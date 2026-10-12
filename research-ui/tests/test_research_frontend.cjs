@@ -97,6 +97,10 @@ assert.match(fs.readFileSync('research-ui/static/app.js','utf8'),/\/collect/,'ma
 const source=fs.readFileSync('research-ui/static/app.js','utf8');
 assert.match(source,/body\.expected_revision=state\.editingSampleRevision/,'sample edits send the revision they loaded');
 assert.match(source,/body\.correction=\{reason,source\}/,'correction metadata is sent when supplied');
+assert.match(source,/saving\?\(evolution\?'正在保存案例…':'正在保存标注…'\)/,'the save button exposes its in-flight state');
+assert.match(source,/renderSamples\(\);toast\(token\.purpose==='evolution'\?'正在保存案例…':'正在保存标注…'\);try\{return await saveSampleCore/,'the pending save toast appears before the network request');
+assert.match(source,/const savedSample=savedResult\?\.sample;if\(savedSample\)\{const savedIndex=state\.samples\.findIndex\(x=>x\.id===savedSample\.id\);if\(savedIndex>=0\)state\.samples\[savedIndex\]=savedSample;else state\.samples\.push\(savedSample\);\}/,'a confirmed save upserts the server-returned sample locally');
+assert.doesNotMatch(source,/else await selectStrategy\(token\.sid,\{internal:true,saveCompletion:true\}\)/,'a confirmed save does not block on reloading the entire strategy');
 assert.match(source,/correction_history/,'historical correction audit is shown as read-only text');
 assert.match(source,/renderScanDiagnostics\(\)/,'scan quality diagnostics are rendered from run data');
 assert.match(source,/component_results:match\.component_results/,'process match detail exposes evaluated component results');

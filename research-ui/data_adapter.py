@@ -36,6 +36,34 @@ _INVENTORY_CACHE: OrderedDict[tuple, list[dict[str, Any]]] = OrderedDict()
 _REGISTERED_CACHE: OrderedDict[tuple, list[dict[str, Any]]] = OrderedDict()
 _EXCLUDED_CACHE: OrderedDict[tuple, set[str]] = OrderedDict()
 _BARS_CACHE: OrderedDict[tuple, dict[str, Any]] = OrderedDict()
+_BAR_LOAD_LOCKS: dict[tuple, tuple[threading.Lock, int]] = {}
+
+class _KeyedBarLoad:
+    """Coalesce cold reads for the same source key without serializing other keys."""
+    def __init__(self, key):
+        self.key = key
+        self.lock = None
+
+    def __enter__(self):
+        with _CACHE_LOCK:
+            entry = _BAR_LOAD_LOCKS.get(self.key)
+            if entry is None:
+                entry = (threading.Lock(), 0)
+            self.lock = entry[0]
+            _BAR_LOAD_LOCKS[self.key] = (self.lock, entry[1] + 1)
+        self.lock.acquire()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.lock.release()
+        with _CACHE_LOCK:
+            entry = _BAR_LOAD_LOCKS.get(self.key)
+            if entry and entry[0] is self.lock:
+                if entry[1] <= 1:
+                    _BAR_LOAD_LOCKS.pop(self.key, None)
+                else:
+                    _BAR_LOAD_LOCKS[self.key] = (self.lock, entry[1] - 1)
+        return False
 
 def _json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -383,7 +411,7 @@ def _bar_dependency_paths(project: Path, symbol: str, frequency: str, rows, used
         paths.add(path)
     return _with_sqlite_sidecars(paths)
 
-def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True) -> dict[str, Any]:
+def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True) -> dict[str, Any]:
     symbol = symbol.strip()
     frequency = frequency_id(frequency)
     prefix = str(contract_id or "").split(":", 1)[0].strip().lower()
@@ -515,6 +543,19 @@ def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract
                                      (key != "open_interest_semantics" or meta[key])}
     _cache_put(_BARS_CACHE, cache_key, result)
     return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
+
+def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True) -> dict[str, Any]:
+    normalized_symbol = symbol.strip()
+    normalized_frequency = frequency_id(frequency)
+    # The full cache key still includes the complete source dependency signature
+    # in _bars_uncached. This narrower lock only prevents parallel requests for
+    # the same contract/period from independently parsing, validating and
+    # computing MAs for a cold dataset; unrelated periods load concurrently.
+    load_key = (str(Path(project).resolve()), normalized_symbol.upper(), normalized_frequency,
+                (contract_id or "").strip().lower())
+    with _KeyedBarLoad(load_key):
+        return _bars_uncached(project, normalized_symbol, normalized_frequency, limit,
+                              contract_id, copy_result=copy_result)
 
 def _epoch(value: str) -> int:
     from datetime import datetime, timezone

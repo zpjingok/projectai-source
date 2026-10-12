@@ -337,22 +337,26 @@ class MatchingStore:
         revision=max((int(x.get("revision",0)) for x in events),default=0)
         return state,revision
     @_matching_locked
-    def get_run(self,sid,rid):
+    def get_run(self,sid,rid,event_index=None):
         p=self._run_folder(sid,rid); m=_read(p/"manifest.json"); matches=_read(p/"matches.json"); feedback=_read(p/"feedback.json"); latest={}
         stored_rule=_read(p/"rule.json") if (p/"rule.json").is_file() else {}
         frozen_datasets={}
-        for dataset_path in (p/"datasets").glob("*.json"):
-            try:
-                data=_read(dataset_path); frozen_datasets[data.get("dataset_id")]=data
-            except (OSError,ValueError): continue
-        for match in matches:
-            if match.get("fingerprint"): continue
+        missing_fingerprints=[match for match in matches if not match.get("fingerprint")]
+        if missing_fingerprints:
+            needed_dataset_ids={match.get("dataset_id") for match in missing_fingerprints if match.get("dataset_id")}
+            for dataset_path in (p/"datasets").glob("*.json"):
+                try:
+                    data=_read(dataset_path)
+                    if data.get("dataset_id") in needed_dataset_ids:
+                        frozen_datasets[data.get("dataset_id")]=data
+                except (OSError,ValueError): continue
+        for match in missing_fingerprints:
             dataset=frozen_datasets.get(match.get("dataset_id"))
             if dataset is not None:
                 target={"contract_id":match.get("contract_id",dataset.get("contract_id")),"timeframe":match.get("timeframe",dataset.get("timeframe"))}
                 data_digest=hashlib.sha256(_canonical(dataset).encode("utf-8")).hexdigest()
                 match["fingerprint"]=_fingerprint(sid,stored_rule,m.get("engine_version"),data_digest,target,match)
-        queue_counts={"pending":0,"reviewed":0,"skipped":0}; decorated=[]; event_index=self._review_event_index(sid)
+        queue_counts={"pending":0,"reviewed":0,"skipped":0}; decorated=[]; event_index=event_index if event_index is not None else self._review_event_index(sid)
         for original in matches:
             match=dict(original); event_key=f"fp:{match.get('fingerprint')}" if match.get("fingerprint") else f"mid:{match.get('match_id')}"; events=event_index.get(event_key) or event_index.get(f"mid:{match.get('match_id')}",[]); state,revision=self._queue_state(events)
             latest_review=_current_feedback(events); review_view=None
@@ -444,11 +448,74 @@ class MatchingStore:
             runs.append({"manifest":result["run"],"manifest_path":str((run_folder/"manifest.json").relative_to(strategy_folder)).replace("\\","/"),"rule_path":str((run_folder/"rule.json").relative_to(strategy_folder)).replace("\\","/"),"matches_path":str((run_folder/"matches.json").relative_to(strategy_folder)).replace("\\","/"),"feedback_path":str((run_folder/"feedback.json").relative_to(strategy_folder)).replace("\\","/"),"rule":_read(run_folder/"rule.json"),"dataset_refs":[str(x.relative_to(strategy_folder)).replace("\\","/") for x in dataset_files],"dataset_metadata":[{k:v for k,v in _read(x).items() if k!="bars"} for x in dataset_files],"matches":result["matches"],"feedback_history":result["feedback"],"latest_feedback":list(latest.values()),"summary":result["summary"]})
         return {"schema_version":"matching-evidence/v1","rules":rules,"runs":runs,"active_runs":active_runs}
 
+    def _reviewed_evidence_source(self,sid):
+        """Build the projection input without loading unrelated frozen bars.
+
+        The reviewed projection needs full match and feedback records for every
+        completed run, but only dataset JSON for reviewed matches.  Manifest
+        coverage rows retain the one-based target position used by the scanner
+        to write D-NNN.json, allowing exact path selection with an ID check.
+        """
+        root=self._root(sid); rules=self.list_rules(sid)["rules"]; all_manifests=self.list_runs(sid)
+        event_index=self._review_event_index(sid)
+        active_runs=[{"run_id":m.get("run_id"),"status":m.get("status"),"progress":m.get("progress")} for m in all_manifests if m.get("status") in ("queued","running")]
+        runs=[]; seen_review_keys=set()
+        for manifest in all_manifests:
+            if manifest.get("status") not in ("completed","partial","failed"): continue
+            run_id=manifest["run_id"]; run_folder=self._run_folder(sid,run_id)
+            result=self.get_run(sid,run_id,event_index=event_index); latest={}
+            for feedback in result["feedback"]:
+                if feedback.get("action"): continue
+                if feedback["match_id"] not in latest or feedback["revision"]>latest[feedback["match_id"]]["revision"]:
+                    latest[feedback["match_id"]]=feedback
+            selected_dataset_ids=set()
+            for match in result["matches"]:
+                fingerprint=match.get("fingerprint"); event_key=f"fp:{fingerprint}" if fingerprint else f"mid:{match.get('match_id')}"
+                events=event_index.get(event_key) or event_index.get(f"mid:{match.get('match_id')}",[])
+                state,_=self._queue_state(events)
+                if not events and _is_reviewed_feedback(latest.get(match.get("match_id"))): state="reviewed"
+                key=fingerprint or f"{run_id}:{match.get('match_id')}"
+                if state=="reviewed" and key not in seen_review_keys:
+                    seen_review_keys.add(key)
+                    if match.get("dataset_id"): selected_dataset_ids.add(match["dataset_id"])
+            dataset_dir=run_folder/"datasets"; dataset_files=sorted(dataset_dir.glob("*.json"))
+            refs=[]; metadata=[]; found=set()
+            coverage=manifest.get("coverage")
+            if isinstance(coverage,list):
+                for target_index,row in enumerate(coverage):
+                    if not isinstance(row,dict): continue
+                    dataset_id=row.get("dataset_id")
+                    if dataset_id not in selected_dataset_ids: continue
+                    expected=dataset_dir/f"D-{target_index+1:03d}.json"
+                    if not expected.is_file(): continue
+                    data=_read(expected)
+                    if data.get("dataset_id") != dataset_id:
+                        raise ValueError(f"reviewed frozen dataset id mismatch for {run_id}/{expected.name}")
+                    rel=str(expected.relative_to(self.store._folder_path(self.store._item(sid)))).replace("\\","/")
+                    refs.append(rel); metadata.append({k:v for k,v in data.items() if k!="bars"}); found.add(dataset_id)
+            else:
+                # Legacy manifests without positional coverage cannot be
+                # mapped safely. Read candidates to establish exact IDs.
+                for dataset_path in dataset_files:
+                    try: data=_read(dataset_path)
+                    except (OSError,ValueError): continue
+                    dataset_id=data.get("dataset_id")
+                    if dataset_id not in selected_dataset_ids: continue
+                    rel=str(dataset_path.relative_to(self.store._folder_path(self.store._item(sid)))).replace("\\","/")
+                    refs.append(rel); metadata.append({k:v for k,v in data.items() if k!="bars"}); found.add(dataset_id)
+            missing=selected_dataset_ids-found
+            if missing:
+                raise ValueError("已评价命中缺少可核验冻结行情元数据，无法生成可复现递归文件："+", ".join(sorted(str(x) for x in missing)))
+            stored_rule=_read(run_folder/"rule.json") if (run_folder/"rule.json").is_file() else {}
+            strategy_folder=self.store._folder_path(self.store._item(sid))
+            runs.append({"manifest":result["run"],"manifest_path":str((run_folder/"manifest.json").relative_to(strategy_folder)).replace("\\","/"),"rule_path":str((run_folder/"rule.json").relative_to(strategy_folder)).replace("\\","/"),"matches_path":str((run_folder/"matches.json").relative_to(strategy_folder)).replace("\\","/"),"feedback_path":str((run_folder/"feedback.json").relative_to(strategy_folder)).replace("\\","/"),"rule":stored_rule,"dataset_refs":refs,"dataset_metadata":metadata,"matches":result["matches"],"feedback_history":result["feedback"],"latest_feedback":list(latest.values()),"summary":result["summary"]})
+        return {"schema_version":"matching-evidence/v1","rules":rules,"runs":runs,"active_runs":active_runs,"_event_index":event_index}
+
     @_matching_locked
     def reviewed_evidence(self,sid,source=None):
         """Freeze a reviewed-only projection from one full evidence snapshot."""
-        source=source if source is not None else self.immutable_evidence(sid)
-        projected=[]; rule_keys=set(); reviewed_count=unreviewed_count=0; seen_fingerprints=set(); event_index=self._review_event_index(sid)
+        source=source if source is not None else self._reviewed_evidence_source(sid)
+        projected=[]; rule_keys=set(); reviewed_count=unreviewed_count=0; seen_fingerprints=set(); event_index=source.get("_event_index") or self._review_event_index(sid)
         for pack in source.get("runs",[]):
             all_matches=pack.get("matches",[]); latest_by_id={x.get("match_id"):x for x in pack.get("latest_feedback",[]) if x.get("match_id")}
             selected=[]; latest_selected={}

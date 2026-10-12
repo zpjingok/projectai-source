@@ -1,4 +1,5 @@
-import sys, unittest, tempfile
+import sys, unittest, tempfile, time, threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -35,6 +36,49 @@ class RollingContractTest(unittest.TestCase):
                 q.append(v); q=q[-3:]; got.append(sum(q)/3 if len(q)==3 else None)
             else: got.append(None)
         self.assertEqual(got,[None,None,2,None,None,None,6,None,None,9])
+
+    def test_simultaneous_cold_bar_requests_share_one_read_and_keep_defensive_copies(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            csv_path = root / "bars.csv"
+            csv_path.write_text(
+                "time,open,high,low,close,is_complete\n"
+                "2026-01-01,1,2,0,1,true\n"
+                "2026-01-02,2,3,1,2,true\n"
+                "2026-01-03,3,4,2,3,true\n",
+                encoding="utf-8",
+            )
+            rows = [{"source": "Tianqin", "symbol": "TEST", "frequency": "1d",
+                     "path": "bars.csv", "enabled": True, "native": True}]
+            original_read = data_adapter._read_file
+            reads = 0
+            reads_lock = threading.Lock()
+            start = threading.Barrier(3)
+
+            def slow_read(path):
+                nonlocal reads
+                with reads_lock:
+                    reads += 1
+                time.sleep(0.05)
+                return original_read(path)
+
+            data_adapter.clear_caches()
+            with patch.object(data_adapter, "inventory_rows", return_value=rows), \
+                 patch.object(data_adapter, "_read_file", side_effect=slow_read):
+                def load():
+                    start.wait(timeout=2)
+                    return data_adapter.bars(root, "TEST", "1d", contract_id="tianqin:TEST")
+
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    futures = [pool.submit(load) for _ in range(2)]
+                    start.wait(timeout=2)
+                    first, second = (future.result(timeout=3) for future in futures)
+
+            self.assertEqual(reads, 1)
+            self.assertEqual(first["dataset_id"], second["dataset_id"])
+            self.assertEqual(len(first["bars"]), 3)
+            self.assertIsNot(first, second)
+            self.assertIsNot(first["bars"], second["bars"])
 
 
 class TianqinMarketIndexTest(unittest.TestCase):

@@ -41,7 +41,7 @@ python3.12 "$PROJECT_ROOT/migration/restore_assets.py" --root "$PROJECT_ROOT/mar
 
 恢复工具先核验全部压缩包及所有成员，再安装缺失文件。Git 文件与附件互斥；已存在但摘要不同的文件不会覆盖。重跑时仍需使用原下载目录，不混入其他版本。压缩包中的研究路径从主仓根起算，行情 ZIP 成员包含 `market-data/` 前缀，`--kind market` 会严格去掉一次此前缀后写入行情仓根，勿手工重复套目录。中断后保留错误记录和已下载包，核对后可重跑恢复工具；不得直接执行整体目录替换。
 
-4. 阅读 `README-MAC.md`，从项目根运行 `bash start-research-ui.sh`。脚本创建项目内 `.venv`，使用独立的 Mac 依赖清单，存储根指向 `strategy-research-v2/`。浏览器打开 `http://127.0.0.1:8780/`。需要运行策略研究脚本时，再在该环境中安装 `requirements-research-extra.txt`；先检查 Pillow 等依赖是否已经存在。
+4. 阅读 `README-MAC.md`，从项目根运行 `./start-research-ui-mac.sh`，或双击 `启动研究台.command`。两者选择项目内 CPython 3.12.10，复用 `.venv` 和依赖安装标记，不会每次启动都重新安装依赖；存储根指向 `strategy-research-v2/`，端口为8780。需要运行策略研究脚本时，再在该环境中安装 `requirements-research-extra.txt`；先检查 Pillow 等依赖是否已经存在。
 
 ## Mac 验收与接续
 
@@ -49,6 +49,7 @@ python3.12 "$PROJECT_ROOT/migration/restore_assets.py" --root "$PROJECT_ROOT/mar
 - 研究台应只显示 Tianqin 数据来源，270 个数据集对应 15 个品种、18 个周期。用至少一个日线和一个分钟周期验证真实 bars，不以首页能打开为成功。
 - 核对 9 个策略及迁移记录中的样本数量，打开保留样本，检查备注、均线标注、revision、冻结图表；打开一项旧扫描和已评价命中，确认反馈可读。保持软删除状态及已用编号不复用。
 - 原始研究目录先只读；使用项目内隔离副本检查保存、重启和再读取。未完成真实资料验收之前，不运行新扫描、规则归纳或 `migrate_continuous.py --apply`。
+- 隔离验收必须复制完整研究台代码和研究树到一个独立项目根，并从该根启动；只传另一个 `--storage-root` 不构成隔离，因为研究索引中的相对路径按项目根解析。
 - 验收后在主仓切换到 `main`（确认其指向本批次已验收 commit）或用户明确的维护分支，再开始源码和研究写入；行情仓保持本批次只读版本。记录 Mac 接管时间。Windows 不再写研究。
 - 研究从具体策略的 `研究进度.md` → `当前研究/开始研究.md` 接续。样本 JSON 是原始备注和 revision 的权威来源；人工已评价投影才进入下一轮递归，不把机器命中或形态吻合当作盈利证据。
 - 默认研究提示词唯一源仍是 `research-ui/prompts/research_review.md`；策略中的生成副本不能独立维护通用要求。
@@ -63,3 +64,39 @@ Windows 后续只发布 `market-data` 的新批次；不把 Windows 的旧主仓
 ## 已知历史资料边界
 
 历史天勤 checkpoint 中仍有指向 `market-data/catalog/contracts.json` 的来源记录，该文件在本次 Windows 源目录也已不存在。本批保留原 checkpoint，不补造或恢复混合来源的 contracts。270 条现行 catalog 的数据与 manifest 引用已验证；这不代表所有历史来源引用或在线采集环境完整。Mac 首次使用不需要该旧文件；后续审计历史采集链时必须标记此缺项。
+
+## 2026-10-12 Mac 部署与接管结果
+
+- 项目路径：`/Users/zpjing/Downloads/ProjectAI/S_Research`。macOS 27.0.1 arm64。主仓 `main`、tag `migration-tianqin-20261012-v1` 与远端 `origin/main` 指向同一已验收提交；市场仓停留在本批标签提交，不更新。接管时间：2026-10-12 21:53:20 Asia/Shanghai（8780 首次通过实际 API 验收并可用）。
+- 当前用户目标内的 Python.org framework 安装路径无法运行；未用管理员权限，未替换 `/usr/bin/python3`。运行时改用 uv 管理的 Astral python-build-standalone CPython 3.12.10，系统 Python 3.9.6 保留。此为独立 CPython 构建分发，不是 Python.org framework 安装。
+- 研究和行情 Release 分别6个、11个 ZIP；仓内恢复器最终 verify-only 分别核过322和7275个文件，没有覆盖不同内容。市场 catalog 有270个启用的 Tianqin 数据集、15个品种、18个周期；每项登记路径均存在。8780 的只读 API 验收：Tianqin 数据源、15合约、18周期、9策略；CFFEX.IM 日线1019根、30分钟8056根。
+- 独立完整项目副本 `runtime/tests/mac-isolated-project/` 完成保存、实际停止与重启、重新打开检查；46份样本冻结行情及46张冻结图均可经 API 读取，累计147399根冻结行情；9策略46样本（34有效、12软删除）及71份当前修订文件对数核验通过。界面保存了显式的 Mac 隔离验收备注，仅存在隔离副本。旧扫描 `STR-V2-0006 / R-20261010T172029.112734Z-f12f3fc2` 显示2/2已评价反馈，并读到 IM 30m 冻结行情。
+- 验收过程中发现仅设置不同存储根并不能避免 UI 相对路径写回正式研究目录。立即停止了初始两个测试服务；按本仓恢复器和 pre-UI 副本恢复所有确认改动，保留事件报告/截图，再用独立项目根重做完整 UI 验收。恢复完成时正式树849个文件与当时快照逐项一致。此后用户在正式界面自行运行了 `R-20261012T135905.941336Z-82734a36`；这是后续合法研究变更，不属于迁移恢复快照的一部分，本次性能施工未覆盖或恢复该运行资料。具体差异列表、恢复路径与早期证据归档于 `runtime/logs/original-write-incident/`。正式树性能验收期间只使用 catalog、bars、scan-date-bounds 等只读 GET，没有调用写研究状态的 API。
+- 启动、版本、Git 指向、ZIP清单、恢复器输出、API 结果及树比较记录于 `runtime/logs/mac-environment-final.json`、`runtime/logs/research-restore-verify-final.json`、`runtime/logs/market-restore-verify-final.json`、`runtime/logs/mac-api-acceptance-final.json`；隔离 UI 截图为 `runtime/logs/mac-ui-reopened.png`、`runtime/logs/mac-ui-feedback.png`。完整验收文档为 `验收-Mac天勤迁移.md`。
+- 范围限制：性能施工未启动新扫描、未做新规则归纳、未改写策略结论、未在线采集或接入 Wind/MT4 数据。用户在正式页面自行启动的扫描已完成并保留；不是本次性能验收触发。270个 catalog 文件引用与实际 bars 已验其中所需路径，但没有逐一对全部270数据文件的每根 bars 做质量/连续性审计；历史缺失来源记录仍按上文说明保留。
+
+## 2026-10-12 行情加载性能跟进
+
+- 观察到加载延迟时，正式服务正在处理用户已完成的一次扫描；此时 CPU/GIL 竞争与已连到 exec 输出管道的标准错误回溯输出会加重其他 GET 延迟。扫描完成后目录 inventory 冷/暖读取分别约0.097/0.041秒、依赖签名约0.074秒，空闲 catalog 约0.09秒；证据分别见 `runtime/logs/perf-sample-8780.txt` 与 `runtime/logs/perf-baseline-8780.json`。现有测量不支持把文件枚举本身认定为此前十几秒延迟的主因。
+- 同一个冷行情会被 `/api/scan-date-bounds` 与 `/api/bars` 并发读取，两条路径会重复解析、质量检查、去重并计算均线。`research-ui/data_adapter.py` 对同一项目/品种/周期/来源键增加按键加载锁，完整依赖签名仍由原缓存逻辑计算，数据更新与删除仍会失效；其他键不共用此锁。`research-ui/server.py` 对客户端断连只抑制二次 `BrokenPipeError`/`ConnectionResetError` 回溯，不将断连误报为业务 500。单测确认同一冷键并发只读一次，且可变响应仍是互相隔离的防御性副本。
+- 隐藏隔离 UI 在 `runtime/tests/mac-isolated-project/` 完成周期切换/日期范围加载实测：collect 模式切换至 IM 60m 后图表约589毫秒加载；之后进入 match 模式恢复历史 IM 30m 冻结行情，完整日期也已加载但没有单独计时。图表已显示、空态已隐藏；存储项目根和研究树均为独立副本。API 冷并发请求 bars/date-bounds 均200，5095根完整 bars 的范围结果一致，最慢约0.54秒（隔离）及0.79秒（正式8780重启后）。暖请求 bars 约0.137秒、范围约0.092秒。连接中途关闭大响应后隔离服务日志无新增回溯。证据见 `runtime/logs/perf-ui-loaded.png`、`runtime/logs/perf-ui-loaded-state.txt`、`runtime/logs/perf-concurrent-cold-8782.json`、`runtime/logs/perf-client-disconnect-8782.json` 和 `runtime/logs/perf-formal-api.json`。
+- 当前正式8780已在2026-10-12 22:13左右重启至修复代码，PID 16493；日志重定向到 `runtime/logs/research-ui-server.log`，catalog GET 200/约0.09秒，正式冷并发 bars/date-bounds GET 均200。重启前只读检查30份扫描 manifest，无 queued/running 项且服务无已建立连接；最新的 `R-20261012T135905.941336Z-82734a36` 已完成，是用户操作形成的有效研究记录。没有重新加载用户浏览器或调用会写研究状态的 API。
+- 性能修复限于同键冷加载去重及断连日志处理。扫描本身仍消耗 CPU/GIL，高 CPU 的长扫描期间仍可能增加其他请求延迟；尚未改成独立进程，也未实现日期专用轻量计算路径。此记录不是对任意全市场/全周期范围请求的延迟保证。
+
+## 2026-10-12 当前样本区紧凑布局
+
+用户反馈右侧当前样本表单下方留白过多、图表顶部工具占高。仅调整 `research-ui/static/styles.css`，不改 HTML 字段、保存逻辑或研究行为：当前样本字段不再用 `flex:1` 撑满整栏；保存区回到正常文档流，主保存按钮独占一行、另两个操作并排；样本备注初始高度约两行且仍可纵向拖动扩展；表单标签/控件间距适度缩小。行情标题区高度改为64px，周期按钮及均线工具条压缩了垂直留白，未隐藏或移除工具。
+
+隔离 UI 在实际1280x720视口验证：保存区紧跟表单，间隔约5px；两个副按钮同排；右栏宽度收至340px时无横向溢出；既有4段人工均线备注仍完整，样本备注可纵向调整。未在1382x865视口测试，也未测量图表最终增加的像素高度。视觉证据：`runtime/logs/layout-compact-before.png`、`runtime/logs/layout-compact-after.png`、`runtime/logs/layout-compact-narrow.png`。正式浏览器有未保存的两段MA高亮草稿，本次没有刷新或保存；用户先保存该草稿再刷新页面后可看到新版式，服务无需重启。
+
+
+## 样本保存性能跟进（2026-10-12）
+
+优化方案的基准测试与投影对照使用完整隔离项目副本：遍历全部14个历史run与2,221条match及反馈，只读取已评价命中所需的3个dataset metadata；结果与旧完整算法逐字段完全一致。旧证据加载约22.809秒、新路径约2.909秒，投影阶段约1.372秒降至约0.003秒。性能工作早期的两个 profile 入口存在项目根解析错误，曾把 S-0008 测试PATCH和S-0009测试POST写入正式研究树；这是真实事故，不能描述为所有写入都在隔离副本。正式 S-0008 已从核实过的用户 r2 精确恢复，测试生成的 r3/S-0009 文件移入 `runtime/logs/save-original-write-incident/formal-profile-test-artifacts/` 留证，编号9保留不复用（下一个编号10）。恢复核查确认用户 r1/r2 修订、SVG、冻结数据与三份手写研究文件保持原值；7项受管投影从独立恢复副本重建，未复制研究版本归档。详见 `runtime/logs/save-original-write-incident/formal-repair-result.json`。
+
+完整隔离副本中PATCH约3.765秒、POST copy约2.264秒；保存结果经过服务重启后回读，包含8040根冻结 bars、2段MA、SVG与revision。父代理随后在隔离 UI 验证了保存按钮 pending/禁用、服务端成功响应后提示完成并清空草稿，以及本地 upsert 更新列表；截图为 `runtime/logs/save-ui-local-upsert.png`。该次浏览器操作的精确端到端耗时未测量，API耗时不代表浏览器等待。正式研究树仅在早期错误 profile 阶段被写入，之后按事故记录精确修复并通过正式只读验收；最终正式 S-0008 为用户 r2（空测试备注），8个有效样本，冻结行情8040 bars。正式服务由父代理启动，监听 `127.0.0.1:8780`，最终健康检查见 `runtime/logs/mac-save-repair-acceptance.json`。前端保存反馈优化只有收到真实服务端成功响应后才提示完成；成功后用返回的样本/策略数据本地更新列表。扫描CPU/GIL竞争仍可能增加等待。
+
+
+## Current complete research checkpoint
+
+The current Mac source checkpoint is `mac-research-sync-20261012-v1` on private source `main`. Its Release carries a full Tianqin research snapshot; restore instructions and exact file coverage are in `checkpoints/mac-research-sync-20261012-v1/README.md`. Keep `zpjingok/market-data` pinned to `migration-tianqin-20261012-v1`; this research sync does not publish market data. The complete manifest covers 527 Git files plus 333 Release files. Cold recovery must download all six ZIPs, run `migration/restore_assets.py`, then run `migration/verify_research_checkpoint.py`; do not combine older and newer ZIPs or apply this checkpoint as an incremental overlay.

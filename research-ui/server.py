@@ -647,6 +647,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json_bytes(_bars_json_bytes(dataset)); return
             self.send({"error":"not_found"},404)
         except (KeyError,ValueError,StopIteration) as e: self.send({"error":str(e)},404)
+        except (BrokenPipeError, ConnectionResetError): return
         except Exception as e: self.send({"error":str(e)},500)
     def do_POST(self):
         u=urlparse(self.path); parts=[x for x in u.path.split('/') if x]

@@ -1641,3 +1641,17 @@ dialog input {
 .saved-frozen-box-label{font:11px sans-serif;fill:#334155;pointer-events:none}.saved-frozen-box.exit-ma-box{stroke-dasharray:none}
 
 .saved-ma-label{font:10px sans-serif;fill:#5b21b6;paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round;pointer-events:none}.saved-ma-dot{fill:#7c3aed;opacity:.5;pointer-events:none}
+
+/* Compact current-sample form and reclaim vertical room for the chart. */
+.market-head { height:64px; min-height:64px; flex:0 0 64px; gap:16px; }
+.timeframes { min-height:30px; padding:2px 0; row-gap:1px; }
+.timeframes button { padding:3px 6px; }
+.chart-toolbar { min-height:38px; gap:7px; }
+.annotation-tools { padding:8px 10px; }
+.annotation-tools .sample-fields { flex:0 0 auto; gap:6px; margin:3px 0 0; padding:4px 0 0; overflow:visible; }
+.annotation-tools .sample-fields .field-row { gap:6px; margin-bottom:0; }
+.annotation-tools .sample-fields label { margin:0; gap:3px; }
+.annotation-tools .sample-fields select,
+.annotation-tools .sample-fields textarea { margin-top:0; padding:5px 7px; }
+.annotation-tools .sample-fields #sampleNote { height:42px; min-height:42px; resize:vertical; }
+.annotation-tools .draft-actions { position:static; bottom:auto; flex:0 0 auto; margin:5px 0 0; padding:7px 0 0; gap:6px; box-shadow:none; }

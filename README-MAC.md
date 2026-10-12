@@ -9,11 +9,15 @@ This working set is organized as a full local source workspace:
 
 ## Start the research workbench on macOS
 
-Use Python 3.12. From this directory, run:
+Use the project-local Python 3.12 runtime. From this directory, run:
 
 ```bash
-./start-research-ui.sh
+./start-research-ui-mac.sh
 ```
+
+You can also double-click `启动研究台.command` in Finder. This opens the formal workbench on `127.0.0.1:8780` using the project runtime and the `strategy-research-v2/` store.
+
+For validation that writes study data, a different `RESEARCH_UI_STORAGE_ROOT` alone does not isolate the application: file paths are resolved relative to the workbench project root. Copy the workbench source and the full research store into a separate project directory, then launch `research-ui/server.py` from that copied project root with the copied store as `--storage-root` and a separate port. Do not use the formal project root for save/restart/reopen tests.
 
 On first start, the script creates the project-local `.venv`, `.pip-cache`, and `.tmp` folders and installs the pinned workbench dependencies from `requirements.txt`. It uses the sibling `strategy-research-v2/` as the research store. The actual authorized study files must be present there before the workbench starts. Set `RESEARCH_UI_PORT` or `RESEARCH_UI_STORAGE_ROOT` to override the defaults for a local run.
 
@@ -27,4 +31,10 @@ MT4 collection source and tests are retained for reference. Compiled `.ex4` bina
 
 ## Validation boundary
 
-This package is staged on Windows from the current project source. Windows Python tests can validate the copied service and offline Tianqin code. Bash syntax checks only establish that the launcher parses; they do not prove that it runs on a Mac. Complete a real macOS startup and data-path check on the target Mac before treating the setup as accepted.
+This workspace was deployed and exercised on macOS 27.0.1 arm64 with the project-local CPython 3.12 runtime. Acceptance evidence, including the isolated save/restart/reopen UI checks, API checks, and original-tree comparison, is recorded in `验收-Mac天勤迁移.md` and `runtime/logs/`.
+
+
+
+## Current complete research checkpoint
+
+The current Mac source checkpoint is `mac-research-sync-20261012-v1` on private source `main`. Its Release carries a full Tianqin research snapshot; restore instructions and exact file coverage are in `checkpoints/mac-research-sync-20261012-v1/README.md`. Keep `zpjingok/market-data` pinned to `migration-tianqin-20261012-v1`; this research sync does not publish market data. The complete manifest covers 527 Git files plus 333 Release files. Cold recovery must download all six ZIPs, run `migration/restore_assets.py`, then run `migration/verify_research_checkpoint.py`; do not combine older and newer ZIPs or apply this checkpoint as an incremental overlay.
