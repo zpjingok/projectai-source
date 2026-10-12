@@ -1,0 +1,9 @@
+{
+  "schema": "tianqin_revision_policy/v1",
+  "enabled": true,
+  "winner": "latest_qualified_supplier_snapshot",
+  "approval_reference": "User instruction dated 2026-09-29: 始终以最新采集的数据为准落盘，并同步修改自动化；保留旧版本、原始 serial 与逐字段修订账本。",
+  "requires_complete_frozen_scope": true,
+  "reject_statuses": ["failed", "validation_failed"],
+  "reject_evidence_flags": ["incomplete_bar", "serial_identity_change", "timestamp_identity_change", "confirmed_serial_gap", "unverified_seam"]
+}

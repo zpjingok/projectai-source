@@ -1,0 +1,177 @@
+"""Trusted reconstruction of human MA-attention segments from frozen bars.
+
+The user supplies only identity, period, endpoints and note. All point values,
+calculation labels and quality explanations are derived here from source bars.
+"""
+from __future__ import annotations
+
+import math
+from typing import Any
+
+from schema import FOCUS_MA_PERIODS
+
+DISPLAY_CALCULATION = "close_sma_display_v1"
+RESEARCH_CALCULATION = "close_sma_completed_gap_reset_v1"
+
+
+def _finite(value: Any) -> bool:
+    try:
+        return math.isfinite(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
+def _gap_before(value: Any) -> bool:
+    if value is True:
+        return True
+    if isinstance(value, str) and value.strip().lower() in ("true", "yes"):
+        return True
+    return _finite(value) and float(value) > 0
+
+
+def validate_ma_segments(segments: Any, *, purpose: str, research_object: str | None) -> None:
+    if not isinstance(segments, list) or len(segments) > 100:
+        raise ValueError("ma_segments must contain at most 100 items")
+    if segments and (purpose not in ("entry", "exit") or research_object != "ma"):
+        raise ValueError("ma_segments are only available for entry/exit MA research")
+    seen: set[str] = set()
+    for i, segment in enumerate(segments):
+        if not isinstance(segment, dict):
+            raise ValueError(f"invalid ma_segments[{i}]")
+        ident = segment.get("id")
+        if not isinstance(ident, str) or not ident.strip() or len(ident) > 200 or ident in seen:
+            raise ValueError("MA annotation ids must be non-empty and unique")
+        seen.add(ident)
+        if type(segment.get("period")) is not int or segment["period"] not in FOCUS_MA_PERIODS:
+            raise ValueError(f"invalid ma_segments[{i}].period")
+        for key in ("start_time", "end_time"):
+            if segment.get(key) in (None, ""):
+                raise ValueError(f"invalid ma_segments[{i}].{key}")
+        if not isinstance(segment.get("note", ""), str) or len(segment.get("note", "")) > 5000:
+            raise ValueError(f"invalid ma_segments[{i}].note")
+        if segment.get("annotation_role", "ma_attention") != "ma_attention":
+            raise ValueError(f"invalid ma_segments[{i}].annotation_role")
+
+
+def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: str,
+                       research_object: str | None) -> list[dict[str, Any]]:
+    """Discard submitted derived fields and rebuild each segment from bars."""
+    segments = [] if segments is None else segments
+    validate_ma_segments(segments, purpose=purpose, research_object=research_object)
+    if not segments:
+        return []
+    by_time: dict[str, tuple[int, dict[str, Any]]] = {}
+    for idx, row in enumerate(rows):
+        if isinstance(row, dict):
+            for key in ("time", "source_time"):
+                if row.get(key) is not None:
+                    by_time[str(row[key])] = (idx, row)
+    resolved = []
+    period_ends: dict[int, int] = {}
+    for seg_idx, raw in enumerate(segments):
+        start = by_time.get(str(raw["start_time"]))
+        end = by_time.get(str(raw["end_time"]))
+        if not start or not end:
+            raise ValueError(f"ma_segments[{seg_idx}] endpoints must match real bars")
+        first, last = start[0], end[0]
+        if first > last:
+            raise ValueError(f"ma_segments[{seg_idx}] time range is invalid")
+        period = raw["period"]
+        if start[1].get("is_complete") is not True or end[1].get("is_complete") is not True:
+            raise ValueError(f"ma_segments[{seg_idx}] endpoints must be completed bars")
+        for idx in range(first, last + 1):
+            if not isinstance(rows[idx], dict) or rows[idx].get("is_complete") is not True:
+                raise ValueError(f"ma_segments[{seg_idx}] contains an incomplete selected bar")
+        resolved.append((seg_idx, raw, start, end, first, last, period))
+        period_ends[period] = max(period_ends.get(period, -1), last)
+
+    # Reuse each period's rolling series across all brushes. A busy topic with
+    # many annotations at the same MA length therefore scans the frozen source
+    # once for that period, independent of annotation count.
+    series: dict[int, tuple[list[float | None], list[float | None]]] = {}
+    for period, through in period_ends.items():
+        display_window: list[float] = []
+        display_sum = 0.0
+        research_window: list[float] = []
+        display_values: list[float | None] = []
+        research_values: list[float | None] = []
+        # displaySma ignores completion and gap flags, skips invalid closes,
+        # and keeps its prior rolling window across those skipped rows.
+        # Strict research resets at gaps, incomplete rows, or invalid closes.
+        for row in rows[:through + 1]:
+            close = row.get("close") if isinstance(row, dict) else None
+            close_ok = _finite(close)
+            if close_ok:
+                display_window.append(float(close)); display_sum += float(close)
+                if len(display_window) > period:
+                    display_sum -= display_window.pop(0)
+                display_values.append(display_sum / period if len(display_window) == period else None)
+            else:
+                display_values.append(None)
+
+            gap = _gap_before(row.get("gap_before")) if isinstance(row, dict) else False
+            complete = isinstance(row, dict) and row.get("is_complete") is True
+            if gap or not complete or not close_ok:
+                research_window = []
+            if complete and close_ok:
+                research_window.append(float(close))
+                if len(research_window) > period:
+                    research_window.pop(0)
+                research_values.append(sum(research_window) / period if len(research_window) == period else None)
+            else:
+                research_values.append(None)
+        series[period] = (display_values, research_values)
+
+    output = []
+    for seg_idx, raw, start, end, first, last, period in resolved:
+        display_values, research_values = series[period]
+        if display_values[first] is None or display_values[last] is None:
+            raise ValueError(f"ma_segments[{seg_idx}] endpoints require finite display MA values")
+        for idx in range(first, last + 1):
+            if display_values[idx] is None:
+                raise ValueError(f"ma_segments[{seg_idx}] contains a bar without finite display MA")
+
+        display_points = []
+        research_points = []
+        unavailable_reasons: set[str] = set()
+        gap_count = 0
+        incomplete_count = 0
+        invalid_close_count = 0
+        values_differ_count = 0
+        for idx in range(first, last + 1):
+            row = rows[idx]
+            val = display_values[idx]
+            gap_before = _gap_before(row.get("gap_before"))
+            display_points.append({"time": row.get("time", row.get("source_time")), "value": val, "gap_before": gap_before})
+            research_value = research_values[idx]
+            research_points.append({"time": row.get("time", row.get("source_time")), "value": research_value})
+            if research_value is None or val is None or not math.isclose(research_value, val, rel_tol=1e-12, abs_tol=1e-12):
+                values_differ_count += 1
+            if gap_before:
+                gap_count += 1
+                unavailable_reasons.add("gap_before resets the strict research SMA")
+            if row.get("is_complete") is not True:
+                incomplete_count += 1
+                unavailable_reasons.add("incomplete bars reset the strict research SMA")
+            if not _finite(row.get("close")):
+                invalid_close_count += 1
+                unavailable_reasons.add("missing or non-finite close resets the strict research SMA")
+            if research_value is None:
+                unavailable_reasons.add("insufficient completed bars after reset for the selected period")
+        output.append({
+            "id": raw["id"], "period": period,
+            "start_time": start[1].get("time", start[1].get("source_time")),
+            "end_time": end[1].get("time", end[1].get("source_time")),
+            "note": raw.get("note", ""), "annotation_role": "ma_attention",
+            "display_points": display_points, "research_points": research_points,
+            "calculation": {"display": DISPLAY_CALCULATION, "research": RESEARCH_CALCULATION},
+            "quality": {
+                "research_available_points": sum(p["value"] is not None for p in research_points),
+                "research_unavailable_points": sum(p["value"] is None for p in research_points),
+                "display_research_differing_points": values_differ_count,
+                "gap_before_count": gap_count, "incomplete_bar_count": incomplete_count,
+                "invalid_close_count": invalid_close_count,
+                "research_explanation": "; ".join(sorted(unavailable_reasons)) if unavailable_reasons else "strict completed-bar SMA is available for every selected bar",
+            },
+        })
+    return output

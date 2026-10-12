@@ -1,0 +1,540 @@
+from __future__ import annotations
+
+import csv
+import json
+import sqlite3
+import math
+from datetime import date, datetime
+import hashlib
+import copy
+import importlib.util
+import threading
+from collections import OrderedDict
+from contextlib import closing
+from pathlib import Path
+from typing import Any
+
+PERIODS = ["1d", "2d", "4d", "5d", "8d", "20d", "1w", "2w", "1mo", "3m", "5m", "10m", "15m", "30m", "60m", "120m", "240m"]
+PERIOD_LABELS = dict(zip(PERIODS, ["日线", "2日", "4日", "5日", "8日", "20日", "周线", "2周", "月线", "3分", "5分", "10分", "15分", "30分", "60分", "120分", "240分"]))
+PERIODS.insert(9, "1m")
+PERIOD_LABELS["1m"] = "1分"
+ALIASES = {"M1":"1m", "M3":"3m", "M5":"5m", "M15":"15m", "M30":"30m", "H1":"60m", "1H":"60m", "H4":"240m", "D1":"1d", "W1":"1w", "MN1":"1mo"}
+
+def frequency_id(value):
+    return ALIASES.get(str(value).upper(), str(value))
+
+MA_PERIODS = [3, 5, 10, 20, 35, 50, 60, 120, 168]
+MA_COLORS = ["#6D7C95", "#3699B5", "#000000", "#E52DB7", "#FF5400", "#C9DDC5", "#2D871B", "#D2D2F4", "#5252EA"]
+MA_WIDTHS = [2, 2, 2, 2, 2, 2, 2, 2, 2]
+
+# Data files are read by several concurrent HTTP workers.  Keep the cache
+# bounded and hold the lock only while looking up or publishing an immutable
+# snapshot; parsing and source reads happen outside the lock.
+_CACHE_LIMIT = 32
+_CACHE_LOCK = threading.RLock()
+_INVENTORY_CACHE: OrderedDict[tuple, list[dict[str, Any]]] = OrderedDict()
+_REGISTERED_CACHE: OrderedDict[tuple, list[dict[str, Any]]] = OrderedDict()
+_EXCLUDED_CACHE: OrderedDict[tuple, set[str]] = OrderedDict()
+_BARS_CACHE: OrderedDict[tuple, dict[str, Any]] = OrderedDict()
+
+def _json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+def _is_retired_wind_row(row: dict[str, Any]) -> bool:
+    source = str(row.get("source") or "").strip().lower()
+    identifiers = (row.get("id"), row.get("contract_id"), row.get("dataset_id"))
+    return source.startswith("wind") or any(str(value or "").strip().lower().startswith("wind:") for value in identifiers)
+
+def _stat_token(path: Path) -> tuple[str, int | None, int | None]:
+    """Return a cheap version token, including missing files."""
+    path = Path(path)
+    try:
+        stat = path.stat()
+        return (str(path.resolve()), stat.st_size, stat.st_mtime_ns)
+    except OSError:
+        return (str(path.resolve()), None, None)
+
+def _with_sqlite_sidecars(paths):
+    result = {Path(path) for path in paths}
+    for path in tuple(result):
+        if path.suffix.lower() in (".sqlite", ".sqlite3", ".db"):
+            # WAL records committed changes that have not been checkpointed.
+            # The shared-memory file is only SQLite coordination state and its
+            # timestamp changes when this read-only process opens the database;
+            # watching it would invalidate the cache on every read.
+            result.add(Path(str(path) + "-wal"))
+    return result
+
+def _inventory_dependency_paths(project: Path) -> set[Path]:
+    """Enumerate metadata and source versions used to build the inventory."""
+    project = Path(project)
+    catalog = project / "market-data" / "catalog"
+    paths = {
+        project / "data-collection" / "inventory.py",
+        project / "research-ui" / "registered-datasets.json",
+        project / "market-data" / "catalog" / "excluded_symbols.json",
+        project / "market-data" / "catalog" / "tianqin-index.json",
+        project / "mt4-history" / "latest_snapshot.txt",
+        project / "market-data" / "curated" / "mt4" / "live-bars" / "closed_bars.sqlite3",
+        project / "data-collection-route" / "mt4-live-bars" / "data" / "closed_bars.sqlite3",
+    }
+    tianqin_catalog = catalog / "tianqin-index.json"
+    try:
+        for row in _json(tianqin_catalog).get("datasets", []):
+            if not isinstance(row, dict):
+                continue
+            for name in (row.get("path"), row.get("manifest")):
+                if name:
+                    paths.add(project / str(name))
+    except (OSError, json.JSONDecodeError, AttributeError, TypeError):
+        pass
+    try:
+        pointer = project / "mt4-history" / "latest_snapshot.txt"
+        if pointer.is_file():
+            snapshot = Path(pointer.read_text(encoding="utf-8-sig").strip())
+            if not snapshot.is_absolute():
+                snapshot = project / snapshot
+            paths.add(snapshot / "manifest.json")
+            paths.add(snapshot / "monthly_coverage.csv")
+    except (OSError, UnicodeError):
+        pass
+    try:
+        registered = _json(project / "research-ui" / "registered-datasets.json")
+        for row in registered.get("datasets", []):
+            for name in (row.get("path"), row.get("manifest")):
+                if name:
+                    # Registered rows themselves are the source of the
+                    # inventory metadata.  Their manifest/data file changes
+                    # must invalidate this cache, but files belonging to
+                    # unrelated registered rows must not be traversed.
+                    paths.add(project / str(name))
+    except (OSError, json.JSONDecodeError, AttributeError, TypeError):
+        pass
+    return _with_sqlite_sidecars(paths)
+
+def _dependency_signature(paths) -> tuple:
+    return tuple(sorted(_stat_token(Path(path)) for path in set(paths)))
+
+def _cache_get(cache, key, *, copy_value=True):
+    with _CACHE_LOCK:
+        value = cache.get(key)
+        if value is None:
+            return None
+        cache.move_to_end(key)
+    # Most callers receive a deep copy, protecting nested bar rows and
+    # metadata lists from accidental mutation.  The loopback response path is
+    # explicitly read-only and may request the immutable stored snapshot to
+    # avoid copying thousands of bars only to JSON-encode them immediately.
+    return copy.deepcopy(value) if copy_value else value
+
+def _cache_put(cache, key, value):
+    stored = copy.deepcopy(value)
+    with _CACHE_LOCK:
+        cache[key] = stored
+        cache.move_to_end(key)
+        while len(cache) > _CACHE_LIMIT:
+            cache.popitem(last=False)
+
+def clear_caches():
+    """Clear adapter caches; useful for tests and controlled service reloads."""
+    with _CACHE_LOCK:
+        _INVENTORY_CACHE.clear(); _REGISTERED_CACHE.clear(); _EXCLUDED_CACHE.clear(); _BARS_CACHE.clear()
+
+def registered_rows(project):
+    path = project / "research-ui" / "registered-datasets.json"
+    key = (str(project.resolve()), _stat_token(path))
+    cached = _cache_get(_REGISTERED_CACHE, key)
+    if cached is not None:
+        filtered = [row for row in cached if isinstance(row, dict) and not _is_retired_wind_row(row)]
+        if len(filtered) != len(cached):
+            _cache_put(_REGISTERED_CACHE, key, filtered)
+        return filtered
+    result = _json(path).get("datasets", []) if path.is_file() else []
+    result = [row for row in result if isinstance(row, dict) and not _is_retired_wind_row(row)]
+    _cache_put(_REGISTERED_CACHE, key, result)
+    return copy.deepcopy(result)
+
+def excluded_symbols(project: Path) -> set[str]:
+    path = project / "market-data" / "catalog" / "excluded_symbols.json"
+    key = (str(project.resolve()), _stat_token(path))
+    cached = _cache_get(_EXCLUDED_CACHE, key)
+    if cached is not None:
+        return cached
+    try:
+        data = _json(path)
+        result = {str(item.get("symbol", "")).strip().upper() for item in data.get("symbols", []) if item.get("status") == "excluded"}
+    except (OSError, json.JSONDecodeError, AttributeError):
+        result = set()
+    _cache_put(_EXCLUDED_CACHE, key, result)
+    return copy.deepcopy(result)
+
+def inventory_rows(project: Path) -> list[dict[str, Any]]:
+    dependencies = _inventory_dependency_paths(project)
+    key = (str(project.resolve()), _dependency_signature(dependencies))
+    cached = _cache_get(_INVENTORY_CACHE, key)
+    if cached is not None:
+        filtered = [row for row in cached if isinstance(row, dict) and not _is_retired_wind_row(row)]
+        if len(filtered) != len(cached):
+            _cache_put(_INVENTORY_CACHE, key, filtered)
+        return filtered
+    # Import by path so the adapter remains usable from the local server.
+    inventory_file = project / "data-collection" / "inventory.py"
+    tianqin_path = project / "market-data" / "catalog" / "tianqin-index.json"
+    try:
+        catalog = _json(tianqin_path) if tianqin_path.is_file() else {}
+        current = {}
+        for row in catalog.get("datasets", []):
+            if not isinstance(row, dict) or row.get("source") != "Tianqin" or not row.get("enabled", True):
+                continue
+            current[(str(row.get("symbol", "")), frequency_id(row.get("frequency", "")))] = row
+        native_versions = {(symbol, frequency): row.get("version") for (symbol, frequency), row in current.items()
+                           if row.get("native", True)}
+        tianqin = []
+        for (symbol, frequency), row in current.items():
+            item = dict(row, _catalog_path=str(tianqin_path), frequency=frequency)
+            flags = list(item.get("review_flags") or [])
+            parent_versions = item.get("parent_versions") or {}
+            stale = []
+            if item.get("native", True) is False and isinstance(parent_versions, dict):
+                for parent_frequency, parent in parent_versions.items():
+                    expected = parent.get("version") if isinstance(parent, dict) else parent
+                    current_version = native_versions.get((symbol, frequency_id(parent_frequency)))
+                    if current_version is not None and expected is not None and str(expected) != str(current_version):
+                        stale.append({"frequency": frequency_id(parent_frequency), "parent_version": expected,
+                                      "current_version": current_version})
+            if stale and "derived_parent_version_stale" not in flags:
+                flags.append("derived_parent_version_stale")
+            item["review_flags"] = flags
+            item["stale_parent_versions"] = stale
+            tianqin.append(item)
+    except (OSError, json.JSONDecodeError, AttributeError, TypeError):
+        tianqin = []
+    if not inventory_file.is_file():
+        result = [row for row in [*registered_rows(project), *tianqin] if str(row.get("symbol", "")).upper() not in excluded_symbols(project)]
+        _cache_put(_INVENTORY_CACHE, key, result)
+        return copy.deepcopy(result)
+    spec = importlib.util.spec_from_file_location("project_inventory", inventory_file)
+    if not spec or not spec.loader:
+        return []
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    excluded = excluded_symbols(project)
+    base_rows = [row for row in mod.collect(project) if row.get("source") != "Tianqin"]
+    result = [row for row in [*base_rows, *registered_rows(project), *tianqin]
+              if not _is_retired_wind_row(row) and str(row.get("symbol", "")).upper() not in excluded]
+    _cache_put(_INVENTORY_CACHE, key, result)
+    return copy.deepcopy(result)
+
+def contracts(project: Path) -> list[dict[str, Any]]:
+    grouped: dict[str, dict[str, Any]] = {}
+    for row in inventory_rows(project):
+        if row.get("source") == "Tianqin":
+            symbol = str(row.get("symbol") or "")
+            key = f"tianqin|{symbol}"
+            candidate_name = str(row.get("name") or "").strip()
+            item = grouped.setdefault(key, {"id": f"tianqin:{symbol}", "symbol": row.get("symbol"), "name": candidate_name or symbol, "source": "Tianqin", "time_basis": "Asia/Shanghai", "timeframes": [], "first": None, "last": None, "status": row.get("status"), "versions": [], "series_kind": row.get("series_kind", "weighted_index"), "open_interest_semantics": row.get("open_interest_semantics"), "aggregation_policy": row.get("aggregation_policy", "supplier_native_clock"), "review_flags": list(row.get("review_flags") or [])})
+            if row.get("open_interest_semantics"):
+                item["open_interest_semantics"] = row["open_interest_semantics"]
+            else:
+                item.pop("open_interest_semantics", None)
+            existing_name = str(item.get("name") or "").strip()
+            native = row.get("native", True)
+            if isinstance(native, str):
+                native = native.strip().lower() not in ("false", "0", "no")
+            if (not existing_name or existing_name == symbol) and native and candidate_name and candidate_name != symbol:
+                item["name"] = candidate_name
+            tf = frequency_id(row.get("frequency"))
+            ready = row.get("enabled", True) and bool(row.get("path")) and (project / row["path"]).is_file()
+            item.setdefault("period_status", {})[tf] = "available" if ready else "not_registered"
+            item.setdefault("period_metadata", {})[tf] = {field: row[field] for field in (
+                "native", "aggregation_policy", "rule_version", "parent_versions", "components_count",
+                "series_kind", "open_interest_semantics",
+                "stale_parent_versions", "review_flags") if field in row and
+                (field != "open_interest_semantics" or row[field])}
+            if ready and tf not in item["timeframes"]: item["timeframes"].append(tf)
+            for flag in row.get("review_flags") or []:
+                if flag not in item["review_flags"]: item["review_flags"].append(flag)
+            if row.get("version") and row["version"] not in item["versions"]: item["versions"].append(row["version"])
+            item["first"] = min(x for x in [item["first"], row.get("first")] if x) if any([item["first"], row.get("first")]) else None
+            item["last"] = max(x for x in [item["last"], row.get("last")] if x) if any([item["last"], row.get("last")]) else None
+            continue
+        if _is_retired_wind_row(row) or "MT4" not in str(row.get("source") or ""): continue
+        key = f"mt4|{row.get('symbol')}"
+        item = grouped.setdefault(key, {"id": f"mt4:{row.get('symbol')}", "symbol": row.get("symbol"), "name": row.get("name") or row.get("symbol"), "source": row.get("source"), "time_basis": "broker_server", "timeframes": [], "first": None, "last": None, "status": row.get("status"), "versions": []})
+        tf = frequency_id(row.get("frequency"))
+        item.setdefault("sources", [])
+        if row["source"] not in item["sources"]: item["sources"].append(row["source"])
+        item["source"] = "MT4 历史＋EA" if len(item["sources"]) > 1 else row["source"]
+        ready = row.get("enabled", True) and (not row.get("path") or (project / row["path"]).is_file())
+        statuses = item.setdefault("period_status", {})
+        if ready or tf not in statuses: statuses[tf] = "available" if ready else "not_registered"
+        if ready and tf not in item["timeframes"]: item["timeframes"].append(tf)
+        if row.get("version") and row["version"] not in item["versions"]: item["versions"].append(row["version"])
+        item["first"] = min(x for x in [item["first"], row.get("first")] if x) if any([item["first"], row.get("first")]) else None
+        item["last"] = max(x for x in [item["last"], row.get("last")] if x) if any([item["last"], row.get("last")]) else None
+    for item in grouped.values():
+        for tf in PERIODS: item["period_status"].setdefault(tf, "not_found")
+    return sorted(grouped.values(), key=lambda x: (x["symbol"] or "", x["source"] or ""))
+
+def _read_file(path: Path) -> list[dict[str, Any]]:
+    if path.suffix.lower() == ".csv":
+        with path.open(encoding="utf-8-sig", newline="") as f: return list(csv.DictReader(f))
+    if path.suffix.lower() == ".parquet":
+        try:
+            import pandas as pd
+            import pyarrow  # noqa: F401
+            return pd.read_parquet(path).to_dict("records")
+        except Exception as exc:
+            raise RuntimeError(f"cannot read parquet {path}: {exc}") from exc
+    return []
+
+def _normal(row: dict[str, Any]) -> dict[str, Any] | None:
+    lowered = {str(k).lower(): v for k, v in row.items()}
+    def get(*names):
+        for n in names:
+            if n in lowered and lowered[n] not in (None, ""): return lowered[n]
+        return None
+    t = get("time", "datetime", "date", "bar_time_server_text", "time_server", "eob", "timestamp")
+    close = get("close", "close_price", "last")
+    if t is None or close is None: return {"_load_quality_error": "missing_time_or_close", "_source_row": dict(row)}
+    def clean(v):
+        if v is None: return None
+        if isinstance(v, str) and v.strip().lower() in ("true", "false"): return v.strip().lower() == "true"
+        if str(v) in ("NaT", "NaN", "nan", "NaTType"): return None
+        try:
+            if hasattr(v, "isna") and bool(v.isna()): return None
+        except Exception: pass
+        if isinstance(v, (datetime, date)):
+            return v.isoformat()
+        return v
+    out = {"time": str(t), "open": get("open", "open_price"), "high": get("high", "high_price"), "low": get("low", "low_price"), "close": close, "volume": get("volume", "vol", "tick_volume"), "open_interest": get("open_interest", "oi"), "is_complete": get("is_complete", "complete", "entry_allowed"), "is_last_cached_bar": get("is_last_cached_bar"), "gap_before": get("gap_before", "gap"), "bar_start": get("bar_start", "begin_time"), "bar_end": get("bar_end", "end_time"), "available_at": get("available_at"), "native": get("native"), "aggregation_policy": get("aggregation_policy"), "rule_version": get("rule_version"), "parent_versions": get("parent_versions"), "components_count": get("components_count")}
+    for k in ("volume","open_interest","is_complete","is_last_cached_bar","gap_before","bar_start","bar_end","available_at","native","aggregation_policy","rule_version","parent_versions","components_count"): out[k]=clean(out[k])
+    for k in ("trading_date", "active_eligible", "entry_allowed", "warmup_sufficient", "quality_flags", "known_time", "timestamp_label", "serial_id", "source_run", "calendar_status", "timestamp_ns", "gap_reason", "gap_status", "continuity_status", "session_status"):
+        if k in lowered and lowered[k] not in (None, ""): out[k] = clean(lowered[k])
+    for k in ("open", "high", "low", "close", "volume", "open_interest"):
+        if out[k] is not None:
+            try: out[k] = float(out[k])
+            except (ValueError, TypeError): pass
+    if out["components_count"] is not None:
+        try: out["components_count"] = int(out["components_count"])
+        except (ValueError, TypeError): pass
+    if any(not isinstance(out[k], (int,float)) or not math.isfinite(out[k]) for k in ("open","high","low","close")):
+        out["_load_quality_error"] = "invalid_required_ohlc"
+    elif out["high"] < max(out["open"],out["close"]) or out["low"] > min(out["open"],out["close"]) or out["low"] > out["high"]:
+        out["_load_quality_error"] = "invalid_ohlc_shape"
+    return out
+
+def _source_paths(project: Path, symbol: str, frequency: str, rows=None) -> list[tuple[str, Path]]:
+    found = []
+    for row in inventory_rows(project) if rows is None else rows:
+        if not row.get("enabled", True): continue
+        if _is_retired_wind_row(row): continue
+        if row.get("symbol") == symbol and frequency_id(row.get("frequency")) == frequency and row.get("path"):
+            p = project / row["path"]
+            if p.is_file(): found.append((row["source"], p))
+            continue
+        aliases={"M1":"1m","M5":"5m","M15":"15m","M30":"30m","H1":"60m","H4":"240m","D1":"1d","W1":"1w","MN1":"1mo"}
+        if row.get("symbol") != symbol or (row.get("frequency") != frequency and aliases.get(str(row.get("frequency")).upper()) != frequency): continue
+        manifest = project / row["manifest"]
+        # Follow catalog manifests only through their declared dataset paths.
+        if manifest.name.endswith(".json") and manifest.exists():
+            try:
+                payload = _json(manifest)
+                items=payload.get("files", payload.get("datasets", []))
+                for item in items:
+                    item_freq=item.get("frequency",item.get("timeframe"))
+                    if item.get("symbol") != symbol or item_freq != frequency:
+                        # MT4 uses M15/M5; UI uses 15m/5m.
+                        aliases={"M1":"1m","M5":"5m","M15":"15m","M30":"30m","H1":"60m","H4":"240m","D1":"1d","W1":"1w","MN1":"1mo"}
+                        if item.get("symbol") != symbol or aliases.get(str(item_freq).upper()) != frequency: continue
+                    raw=item.get("path") or item.get("csv_file")
+                    if not raw: continue
+                    if manifest.parts and "catalog" in manifest.parts:
+                        p = project / "market-data" / str(raw)
+                    else:
+                        p = manifest.parent / str(raw)
+                    if p.is_file(): found.append((row["source"], p))
+            except (OSError, json.JSONDecodeError): pass
+        elif manifest.suffix.lower() == ".sqlite3": found.append((row["source"], manifest))
+    return list(dict.fromkeys(found))
+
+def _bar_dependency_paths(project: Path, symbol: str, frequency: str, rows, used_paths) -> set[Path]:
+    """Return the source versions that can affect one bars() response."""
+    paths = {
+        project / "research-ui" / "registered-datasets.json",
+        project / "market-data" / "catalog" / "excluded_symbols.json",
+    }
+    aliases = {"M1":"1m", "M5":"5m", "M15":"15m", "M30":"30m", "H1":"60m", "H4":"240m", "D1":"1d", "W1":"1w", "MN1":"1mo"}
+    for row in rows:
+        if str(row.get("symbol", "")).strip().upper() != symbol.strip().upper():
+            continue
+        if frequency_id(row.get("frequency")) != frequency and aliases.get(str(row.get("frequency")).upper()) != frequency:
+            continue
+        if row.get("source") == "Tianqin":
+            paths.add(project / "market-data" / "catalog" / "tianqin-index.json")
+        # A manifest itself changes whenever its mapping or review flags
+        # change.  Do not recursively stat every other symbol/period declared
+        # in a shared manifest: the actual selected source files are added
+        # below, and unrelated file timestamps must not make one timeframe
+        # switch scan the entire market catalog.
+        for name in (row.get("path"), row.get("manifest")):
+            if name:
+                paths.add(project / str(name))
+    for _, path in used_paths:
+        paths.add(path)
+    return _with_sqlite_sidecars(paths)
+
+def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True) -> dict[str, Any]:
+    symbol = symbol.strip()
+    frequency = frequency_id(frequency)
+    prefix = str(contract_id or "").split(":", 1)[0].strip().lower()
+    if prefix == "wind": raise ValueError("来源已退役：Wind")
+    if prefix not in ("mt4", "tianqin"):
+        raise ValueError("未知行情来源；必须指定 MT4 或天勤数据集")
+    if symbol.upper() in excluded_symbols(project):
+        raise ValueError(f"symbol excluded by project policy: {symbol}")
+    if frequency not in PERIODS: raise ValueError("unsupported period")
+    inventory = inventory_rows(project)
+    rows: list[dict[str, Any]] = []; sources = set()
+    wanted = "MT4" if prefix == "mt4" else "Tianqin"
+    used_paths = []
+    source_candidates = _source_paths(project, symbol, frequency, rows=inventory)
+    dependency_paths = _bar_dependency_paths(project, symbol, frequency, inventory, source_candidates)
+    cache_key = (str(project.resolve()), symbol.upper(), frequency, (contract_id or "").strip().lower(), _dependency_signature(dependency_paths))
+    cached = _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
+    if cached is not None:
+        if _is_retired_wind_row(cached):
+            raise ValueError("来源已退役：Wind 缓存行情不可读取")
+        return cached
+    excluded = 0; load_quality_errors=[]
+    for source, path in source_candidates:
+        if wanted == "MT4" and "MT4" not in source: continue
+        if wanted == "Tianqin" and source != "Tianqin": continue
+        if source.lower().startswith("wind"): continue
+        used_paths.append((source, path))
+        if path.suffix.lower() == ".sqlite3":
+            with closing(sqlite3.connect(path.resolve().as_uri()+"?mode=ro", uri=True)) as db:
+                aliases = [frequency] + [k for k,v in ALIASES.items() if v == frequency]
+                tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                table = "canonical_bars" if "canonical_bars" in tables else "completed_bars"
+                columns = {r[1] for r in db.execute(f"PRAGMA table_info({table})")}
+                volume = "tick_volume" if "tick_volume" in columns else "volume" if "volume" in columns else "NULL"
+                oi = "open_interest" if "open_interest" in columns else "NULL"
+                origin = "origin_source" if "origin_source" in columns else "source" if "source" in columns else "NULL"
+                order = "bar_time_server_epoch" if "bar_time_server_epoch" in columns else "bar_time_server_text"
+                cur = db.execute(f"SELECT {origin},bar_time_server_text,open,high,low,close,{volume},{oi} FROM {table} WHERE symbol=? AND timeframe IN (" + ",".join("?" for _ in aliases) + f") AND is_closed=1 ORDER BY {order}", (symbol, *aliases))
+                file_rows = [dict(zip(["_origin", "time", "open", "high", "low", "close", "volume", "open_interest"], r), is_complete=True) for r in cur.fetchall()]
+        else:
+            file_rows = _read_file(path)
+        for r in file_rows:
+            n = _normal(r)
+            if not n: continue
+            if n.get("_load_quality_error"):
+                load_quality_errors.append({"source":source,"path":str(path),"reason":n["_load_quality_error"],"source_time":n.get("time"),"row_index":r.get("row_index")})
+                continue
+            if n.get("is_last_cached_bar") in (True, "True", "1", 1): excluded += 1; continue
+            source_time = n["time"]
+            drawing_time = _epoch_shanghai_wall_clock(source_time) if source == "Tianqin" else _epoch(source_time)
+            n.update(time=drawing_time, source_time=source_time, row_source=source, origin=str(r.get("_origin") or source))
+            rows.append(n); sources.add(source)
+    unique = {}; conflicts = []
+    for r in sorted(rows, key=lambda x: x["time"]):
+        previous = unique.get(r["time"])
+        if previous and any(previous[k] != r[k] for k in ("open","high","low","close","volume","open_interest")):
+            conflicts.append({"time":r["time"], "sources":[previous["origin"],r["origin"]]})
+            previous["is_complete"] = False; previous["source_conflict"] = True
+            continue
+        if not previous: unique[r["time"]] = r
+    rows = list(unique.values())
+    out=[]
+    queues={p:[] for p in MA_PERIODS}; previous=None
+    for r in rows:
+        if r.get("is_last_cached_bar") in (True, "True", "1", 1): excluded += 1; continue
+        complete = r.get("is_complete") not in (False, "False", "0", 0)
+        gv=r.get("gap_before")
+        try: numeric_gap=float(gv)
+        except (TypeError,ValueError): numeric_gap=0
+        gap = gv is True or str(gv).lower() in ("true", "yes") or numeric_gap>0
+        if gap or not complete:
+            for q in queues.values(): q.clear()
+        if complete:
+            for p,q in queues.items():
+                q.append(r["close"])
+                if len(q)>p: q.pop(0)
+                r[f"ma{p}"]=sum(q)/p if len(q)==p else None
+        else:
+            for p in MA_PERIODS: r[f"ma{p}"]=None
+        value={**r, "is_complete": complete}
+        if not complete:
+            for p in MA_PERIODS: value[f"ma{p}"]=None
+        out.append(value)
+        previous = r
+    source=" + ".join(sorted(sources)) if sources else None; mt4=wanted == "MT4"; tianqin=wanted == "Tianqin"
+    meta=next((r for r in inventory if str(r.get("symbol", "")).strip().upper()==symbol.upper() and frequency_id(r.get("frequency"))==frequency and ((r.get("source") == "Tianqin") if tianqin else ("MT4" in r.get("source", ""))==mt4 and r.get("source") != "Tianqin")),None)
+    manifest=meta.get("manifest") if meta else None
+    # Reuse the pre-read dependency token used by the cache key.  For SQLite,
+    # that token includes the WAL sidecar, so same-count in-place edits advance
+    # the dataset version even when the main database file is unchanged.
+    version = hashlib.sha256(json.dumps(cache_key[-1], sort_keys=True).encode()).hexdigest()[:20]
+    manifest_path=project/manifest if manifest else None
+    manifest_payload=_json(manifest_path) if manifest_path and manifest_path.is_file() and manifest_path.suffix.lower()==".json" else {}
+    pending = any(r.get("symbol")==symbol and frequency_id(r.get("frequency"))==frequency for r in registered_rows(project))
+    warnings = []
+    if conflicts: warnings.append(f"{len(conflicts)} 条来源冲突已标记，禁止用于入场")
+    gap_count = sum(1 for row in out if row.get("gap_before") is True or str(row.get("gap_before", "")).lower() in ("true", "yes", "1"))
+    if gap_count:
+        warnings.append(f"当前周期有 {gap_count} 处已标记的数据缺口")
+    warning = "；".join(warnings) if warnings else (None if out else "有数据待接入或文件不可用" if pending else "未发现已登记的本地数据")
+    # The full list remains in source_paths; the primary manifest is an index,
+    # not a claim that all merged rows came from that single source.
+    aggregation = {"native": not mt4, "status": manifest_payload.get("status"), "calendar_completeness": manifest_payload.get("calendar_completeness"), "policy": "no synthetic weekly/monthly bars"}
+    if tianqin and meta:
+        is_native = meta.get("native", True)
+        if isinstance(is_native, str):
+            is_native = is_native.strip().lower() not in ("false", "0", "no")
+        aggregation = {"native": is_native, "policy": meta.get("aggregation_policy", "supplier_native_clock" if is_native else None), "series_kind": meta.get("series_kind", "weighted_index")}
+        if meta.get("open_interest_semantics"):
+            aggregation["open_interest_semantics"] = meta["open_interest_semantics"]
+        for field in ("rule_version", "parent_versions", "components_count", "available_at", "aggregation_manifest"):
+            if field in meta:
+                aggregation[field] = meta[field]
+        if meta.get("stale_parent_versions"):
+            aggregation["stale_parent_versions"] = meta["stale_parent_versions"]
+            warnings.append("派生周期引用的原生父版本已更新；当前派生数据可能过期")
+        if meta.get("series_kind") == "market_index" and meta.get("open_interest_semantics") == "not_applicable":
+            warnings.append("中证1000为现货指数；持仓量不适用，表中的供应商零值不代表期货持仓")
+    if warnings:
+        warning = "；".join(warnings)
+    review_flags = meta.get("review_flags", []) if tianqin and meta else manifest_payload.get("issues", [])
+    data_status = meta.get("status") if tianqin and meta else ("available" if out else "not_registered" if pending else "not_found")
+    if tianqin and data_status == "review_required":
+        warnings.append("天勤数据标记为待复核，仅供研究")
+        warning = "；".join(warnings)
+    result = {"dataset_id": f"{'tianqin' if tianqin else 'mt4'}:{symbol}:{frequency}:{version}", "contract_id": f"tianqin:{symbol}" if tianqin else f"mt4:{symbol}", "symbol": symbol, "timeframe": frequency, "source": source, "time_basis": "Asia/Shanghai" if tianqin else "MT4 server wall time; UTC offset and historical DST unverified", "source_manifest": manifest, "source_paths": [str(path) for _,path in used_paths], "aggregation_policy": aggregation, "native": meta.get("native", True) if tianqin and meta else None, "rule_version": meta.get("rule_version") if tianqin and meta else None, "parent_versions": meta.get("parent_versions") if tianqin and meta else None, "stale_parent_versions": meta.get("stale_parent_versions", []) if tianqin and meta else [], "components_count": meta.get("components_count") if tianqin and meta else None, "review_flags": review_flags, "status": data_status if out else "not_registered" if pending else "not_found", "warning": warning, "conflicts": conflicts, "excluded_count": excluded, "load_quality_errors": load_quality_errors, "bars": out}
+    if tianqin and meta:
+        result["source_metadata"] = {key: meta.get(key) for key in ("version", "count", "first", "last", "series_kind", "open_interest_semantics", "native", "aggregation_policy", "rule_version", "parent_versions", "components_count", "available_at", "aggregation_manifest") if key in meta and
+                                     (key != "open_interest_semantics" or meta[key])}
+    _cache_put(_BARS_CACHE, cache_key, result)
+    return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
+
+def _epoch(value: str) -> int:
+    from datetime import datetime, timezone
+    s = str(value).replace("Z", "+00:00")
+    if len(s) >= 10 and s[4] == "." and s[7] == ".": s = s[:10].replace(".", "-") + s[10:]
+    try: dt = datetime.fromisoformat(s)
+    except ValueError: dt = datetime.strptime(value[:19], "%Y-%m-%d %H:%M:%S")
+    return int((dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).timestamp())
+
+def _epoch_shanghai_wall_clock(value: str) -> int:
+    """Encode the provider's Shanghai wall-clock fields for UTC-rendered charts.
+
+    Keep the original offset-aware value separately as source_time; this epoch
+    is a plotting coordinate, not a claim about the instant in UTC.
+    """
+    from datetime import datetime, timezone
+    text = str(value).replace("Z", "+00:00")
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        parsed = datetime.strptime(str(value)[:19], "%Y-%m-%d %H:%M:%S")
+    wall = parsed.replace(tzinfo=None)
+    return int(wall.replace(tzinfo=timezone.utc).timestamp())

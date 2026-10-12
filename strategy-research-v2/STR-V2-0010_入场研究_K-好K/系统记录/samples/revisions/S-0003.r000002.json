@@ -1,0 +1,154 @@
+{
+  "schema_version": 2,
+  "contract_id": "tianqin:KQ.i@CFFEX.IM",
+  "timeframe": "30m",
+  "dataset_id": "tianqin:KQ.i@CFFEX.IM:30m:48f750dad00489df26ee",
+  "context": null,
+  "context_note": "",
+  "entry_ma": null,
+  "entry_candles": {
+    "start_time": 1790778600,
+    "end_time": 1791451800,
+    "low": 7122.708745305836,
+    "high": 7186.963026922126,
+    "note": ""
+  },
+  "entry_stop_loss": null,
+  "add_position_points": [],
+  "add_position_stop_losses": [],
+  "ma_segments": [],
+  "entry_time": 1791451800,
+  "entry_price_mode": "close",
+  "exit_ma": null,
+  "exit_candles": null,
+  "exit_time": null,
+  "exit_price_mode": "close",
+  "direction": "short",
+  "category": "pending",
+  "outcome": "success",
+  "note": "",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    }
+  ],
+  "entry_region": null,
+  "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": ""
+  },
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "purpose": "entry",
+  "research_object": "candles",
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "entry",
+    "research_object": "candles",
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "entry_price": 7116.9,
+  "exit_price": null,
+  "entry_feature_cutoff": "decision_bar_close",
+  "exit_feature_cutoff": null,
+  "feature_cutoff": "decision_bar_close",
+  "decision_time": 1791451800,
+  "source": "Tianqin",
+  "source_manifest": "market-data/raw/tianqin/index/20261010_104757_d0a39502_resolution/checkpoint.json",
+  "source_paths": [
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\market-data\\curated\\tianqin\\KQ.i@CFFEX.IM\\30m\\20261010_104757_d0a39502_resolution.csv"
+  ],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "native": true,
+    "policy": "supplier_native_clock",
+    "series_kind": "weighted_index",
+    "open_interest_semantics": "exchange_open_interest"
+  },
+  "review_flags": [
+    "historical_sessions_not_independently_verified"
+  ],
+  "status": "review_required",
+  "warning": "天勤数据标记为待复核，仅供研究",
+  "conflicts": [],
+  "id": "S-0003",
+  "strategy_id": "STR-V2-0010",
+  "revision": 2,
+  "deleted": false,
+  "created_at": "2026-10-12T07:32:07.102872Z",
+  "updated_at": "2026-10-12T07:33:53.028542Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_KQ.i@CFFEX.IM_30m_48f750dad00489df26ee-896234c4f18e2c58197e22e8.json",
+  "chart_snapshot_status": "created",
+  "snapshot_image_status": "created",
+  "snapshot_status": "created",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-10-12T07:33:53.028542Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "direction",
+          "old": "long",
+          "new": "short"
+        },
+        {
+          "field": "outcome",
+          "old": "pending",
+          "new": "success"
+        }
+      ]
+    }
+  ],
+  "chart_snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/snapshots/S-0003.r000002.svg",
+  "snapshot_image_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/snapshots/S-0003.r000002.svg"
+}

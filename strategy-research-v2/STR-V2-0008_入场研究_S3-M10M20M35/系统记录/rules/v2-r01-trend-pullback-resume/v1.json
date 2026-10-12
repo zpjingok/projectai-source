@@ -1,0 +1,102 @@
+{
+  "schema": "research.process-rule/v1",
+  "rule_id": "v2-r01-trend-pullback-resume",
+  "version": "v1",
+  "name": "趋势回调后恢复候选 A",
+  "status": "candidate",
+  "purpose": "entry",
+  "directions": [
+    "long",
+    "short"
+  ],
+  "decision": "completed_bar_close",
+  "dedup": "first_confirmation",
+  "quality": {
+    "require_warmup_sufficient": true
+  },
+  "description": "AI推导首轮工程候选；3根趋势、1至8根回调、1根恢复。正负斜率由direction镜像解释。不得解释为收益或交易有效性。",
+  "stages": [
+    {
+      "id": "trend",
+      "name": "趋势背景",
+      "min_bars": 3,
+      "max_bars": 3,
+      "max_failures": 0,
+      "conditions": [
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 5,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        },
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 35,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        }
+      ]
+    },
+    {
+      "id": "pullback",
+      "name": "短均线回调且慢均线保持方向",
+      "min_bars": 1,
+      "max_bars": 8,
+      "max_failures": 0,
+      "conditions": [
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 5,
+            "lookback": 1
+          },
+          "op": "lte",
+          "threshold": 0
+        },
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 35,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        }
+      ]
+    },
+    {
+      "id": "resume",
+      "name": "短均线恢复顺势",
+      "min_bars": 1,
+      "max_bars": 1,
+      "max_failures": 0,
+      "conditions": [
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 5,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        },
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 35,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        }
+      ]
+    }
+  ],
+  "imported_at": "2026-10-04T16:49:03.465928Z"
+}

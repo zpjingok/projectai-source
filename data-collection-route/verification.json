@@ -1,0 +1,110 @@
+{
+  "schema": "channel_retirement_verification/v1",
+  "date": "2026-10-12",
+  "status": "passed_for_project_wind_retirement",
+  "active_routes": [
+    "mt4-live-bars",
+    "tianqin"
+  ],
+  "wind_project_roots_absent": true,
+  "backup_created": false,
+  "counted_deletion": {
+    "files": 8921,
+    "bytes": 1926968206,
+    "includes": [
+      "initial purge",
+      "supplement purge",
+      "generated previews and orphan bytecode",
+      "local release orphan bytecode"
+    ],
+    "additional_removed_tools": "Wind-only register_dataset.py and both local release copies"
+  },
+  "protected_files": {
+    "compared": 8612,
+    "missing": 0,
+    "changed": 0,
+    "scope": "MT4 and Tianqin raw/curated including sidecars"
+  },
+  "regression": {
+    "research_ui": 200,
+    "mt4": 32,
+    "data_collection": 8,
+    "tianqin": 136,
+    "frontend_suites": 7,
+    "all_passed": true
+  },
+  "tianqin": {
+    "independent_scope": true,
+    "products": 15,
+    "native_jobs": 120,
+    "catalog_entries": 270,
+    "published_versions_unchanged": true
+  },
+  "inventory": {
+    "entries": 288,
+    "tianqin": 270,
+    "mt4": 18,
+    "contracts": 17,
+    "wind": 0
+  },
+  "research_ui": {
+    "base_url": "http://127.0.0.1:8780",
+    "started_current_source": true,
+    "actual_read_pairs": 34,
+    "wind_bars_rejected": true,
+    "deleted_wind_sample_http_status": 404,
+    "strategies_checked_after_notes_cleanup": 7,
+    "strategy_api_wind_source_residuals": 0,
+    "current_listener_pid": 4872,
+    "local_release_copies_synced": [
+      "releases/strategy-research-workbench",
+      "rt"
+    ],
+    "browser_visual_retest": false
+  },
+  "residual_audit": {
+    "source_marked_metadata_only": 13,
+    "wind_price_payload_files": 0,
+    "wind_generated_images": 0
+  },
+  "live_collection_performed": false,
+  "additional_research_notes_cleanup_status": "completed_and_independently_verified",
+  "research_notes_cleanup": {
+    "legacy_deleted_files": 580,
+    "legacy_mixed_edited_files": 7,
+    "v2_deleted_files": 79,
+    "v2_edited_files": 19,
+    "mixed_document_files_redacted": 23,
+    "wind_research_sections_redacted": 67,
+    "protected_nonwind_files": 354,
+    "missing": 0,
+    "changed": 0,
+    "v2_source_residuals": 0,
+    "backup_created": false,
+    "body_logged": false,
+    "dependent_mixed_aggregates": "withdrawn_pending_revalidation"
+  },
+  "github_sync": "not_committed_or_pushed",
+  "full_history_quality_recertified": false,
+  "external_wind_application_uninstalled": false,
+  "git_history_rewritten": false,
+  "evidence_root": "runtime/state/channel-retirement-20261012",
+  "evidence": [
+    "deletion-result.json",
+    "deletion-supplement-result.json",
+    "preview-deletion.json",
+    "release-bytecode-deletion.json",
+    "protected-verification.json",
+    "remaining-sources.json",
+    "residual-audit.json",
+    "regression.json",
+    "sample-sequence-tests.log",
+    "data-collection-tests-full.log",
+    "tianqin-tests-full.log",
+    "http-verification.json",
+    "notes-independent-verification.json",
+    "legacy-notes-cleanup-log.json",
+    "v2-notes-dryrun-plan.json",
+    "doc-sections-cleanup.json"
+  ]
+}

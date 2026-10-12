@@ -1,0 +1,32 @@
+{
+  "schema": "research.evolution-rule/v1",
+  "rule_id": "example-evolution-shape",
+  "version": "v1",
+  "name": "行情演变格式示例 / 未验证",
+  "status": "candidate",
+  "purpose": "evolution",
+  "decision": "completed_bar_close",
+  "orientations": ["up", "down"],
+  "dedup": "first_confirmation",
+  "stages": [
+    {
+      "id": "stage-a",
+      "name": "阶段 A",
+      "start_offset": -2,
+      "end_offset": -1,
+      "conditions": [
+        {"feature": "ma_slope", "params": {"period": 5, "lookback": 1}, "op": "gte", "threshold": 0}
+      ]
+    },
+    {
+      "id": "stage-b",
+      "name": "阶段 B",
+      "start_offset": 0,
+      "end_offset": 0,
+      "conditions": [
+        {"feature": "ma_slope", "params": {"period": 5, "lookback": 1}, "op": "gte", "threshold": 0}
+      ]
+    }
+  ],
+  "description": "仅用于验证导入和扫描链路的中性示例；不代表 STR-0006 结论或有效策略。"
+}

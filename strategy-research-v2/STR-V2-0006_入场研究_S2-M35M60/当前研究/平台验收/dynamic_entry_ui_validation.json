@@ -1,0 +1,139 @@
+{
+  "schema": "str-v2-0006-dynamic-entry-ui-validation/v1",
+  "status": "completed",
+  "checked_at_utc": "2026-10-12T10:16:25.006051+00:00",
+  "current_candidate": {
+    "rule_id": "str-v2-0006-s2-m35m60-ma10-return",
+    "version": "v3",
+    "candidate_sha256": "45bea738c05abe74cd0f4253f5098040a17a3448eb56cf1fd38f47f2f76265df"
+  },
+  "checks": {
+    "stage_boxes_and_automatic_jump_visible": true,
+    "history_rule_stays_frozen": true,
+    "hidden_ma_stays_hidden": true,
+    "review_cursor_restored": true,
+    "protected_files_equal_to_pre_scan": true,
+    "existing_feedback_files_equal_to_pre_scan": true
+  },
+  "human_feedback_submitted": false,
+  "screenshot_paths": [
+    {
+      "path": "E:/BaiduSyncdisk/ProjectAI/123/strategy-research-v2/STR-V2-0006_入场研究_S2-M35M60/当前研究/平台验收/v3-历史v2仍按冻结规则.jpg",
+      "label": "历史 v2 冻结显示"
+    },
+    {
+      "path": "E:/BaiduSyncdisk/ProjectAI/123/strategy-research-v2/STR-V2-0006_入场研究_S2-M35M60/当前研究/平台验收/v3-生猪共同恢复.jpg",
+      "label": "生猪空头共同恢复"
+    },
+    {
+      "path": "E:/BaiduSyncdisk/ProjectAI/123/strategy-research-v2/STR-V2-0006_入场研究_S2-M35M60/当前研究/平台验收/v3-棕榈油多头镜像.jpg",
+      "label": "棕榈油多头镜像"
+    }
+  ],
+  "evidence": {
+    "observations_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_ui_observations.json",
+    "matches": {
+      "s5": {
+        "signal_source_time": "2025-08-20T00:00:00+08:00",
+        "highlight_count": 14,
+        "stages": [
+          "joint_wait",
+          "pre_adjustment",
+          "resume",
+          "slow_background"
+        ],
+        "color_by_period": {
+          "35": "#FF5400",
+          "60": "#2D871B",
+          "5": "#3699B5",
+          "10": "#000000"
+        },
+        "automatic_jump_completed": true
+      },
+      "s6": {
+        "signal_source_time": "2026-08-13T10:00:00+08:00",
+        "highlight_count": 14,
+        "stages": [
+          "joint_wait",
+          "pre_adjustment",
+          "resume",
+          "slow_background"
+        ],
+        "color_by_period": {
+          "35": "#FF5400",
+          "60": "#2D871B",
+          "5": "#3699B5",
+          "10": "#000000"
+        },
+        "automatic_jump_completed": true
+      }
+    },
+    "history_rule_frozen": {
+      "old_v2_sha256": "4b43755e8d9322a107d6fc059a624a5783b9f5d559138e0c729187e674033f02",
+      "v2_stage_count": 3,
+      "dependencies": [
+        "MA35",
+        "MA60",
+        "MA10"
+      ],
+      "MA5_dependency": false,
+      "current_candidate_version": "v3"
+    },
+    "line_visibility": {
+      "MA60_hidden_highlight_count": 0,
+      "MA60_aria_pressed_after_hide": false,
+      "MA60_aria_pressed_after_restore": true,
+      "match_exit_to_collection_highlight_count": 0
+    },
+    "cursor": {
+      "before_ui_restore": {
+        "run_id": "R-20261012T100248.849078Z-84c15815",
+        "match_id": null,
+        "filter": "pending"
+      },
+      "restored": {
+        "run_id": "R-20261012T081003.687306Z-b8051b2d",
+        "match_id": "M-000021",
+        "filter": "pending"
+      },
+      "match_exists": true,
+      "match_pattern_fit": null,
+      "match_outcome": null,
+      "pattern_fit": "pending",
+      "outcome": "success",
+      "feedback_revision": 1
+    },
+    "publisher_protection": {
+      "locked_sample_snapshot_records_verified": 14,
+      "baseline_reviewed_feedback_events_verified": 13,
+      "existing_feedback_files_unchanged": 9,
+      "old_v2_frozen_rule_unchanged": true,
+      "new_scan_feedback_empty": true,
+      "analysis_sha256_unchanged": true,
+      "sample_or_snapshot_modified": false,
+      "derived_artifacts": {
+        "sample_index": {
+          "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\current-index.json",
+          "pre_scan_sha256": "ca6284822911dfa4c8d46d79e8a37424628f8692abd8e731e1738458cff211d9",
+          "current_sha256": "099b79a849a77d9cd706c74924c43a453dd98cf5e87bb7c1b3f4d510435bf6ce",
+          "changed": true,
+          "interpretation": "derived index/projection may refresh after candidate import, scans or UI navigation; underlying samples/snapshots/raw feedback separately verified"
+        },
+        "reviewed_projection": {
+          "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\history\\current-evaluated-evidence.json",
+          "pre_scan_sha256": "0286d299ad32a6f5d1cefcbfe1cfbf9576b68fb55b62b00d6a9c75faaaa6b59b",
+          "current_sha256": "a4cadedd8d7c50bf9d89505f3e77d5230081cceaf4df8d0c1ea2ca11d23738fa",
+          "changed": true,
+          "interpretation": "derived index/projection may refresh after candidate import, scans or UI navigation; underlying samples/snapshots/raw feedback separately verified"
+        },
+        "root_index": {
+          "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\index.json",
+          "pre_scan_sha256": "5c42b085a53259567f96f5b307ed5c80b28314f315a4e8d420adcbceaa7d87b6",
+          "current_sha256": "f18b8769f712bb7565c00683ec27915a0d843fdd253152e69fb8b00235914692",
+          "changed": true,
+          "interpretation": "derived index/projection may refresh after candidate import, scans or UI navigation; underlying samples/snapshots/raw feedback separately verified"
+        }
+      }
+    }
+  }
+}

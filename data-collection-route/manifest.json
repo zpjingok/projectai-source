@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "status": "active_routes_verified_after_wind_retirement",
+  "updated_at": "2026-10-12",
+  "project_root": ".",
+  "authoritative_routes": [
+    {
+      "route": "mt4-live-bars",
+      "path": "data-collection-route/mt4-live-bars",
+      "source_kind": "MT4 completed bars EA and collector",
+      "entrypoint": "data-collection-route/mt4-live-bars/run-mt4.ps1",
+      "data_root": "market-data/curated/mt4/live-bars",
+      "notes": "Restricted HST gap recovery remains governed by AGENTS.md; this declaration does not imply an active collector process."
+    },
+    {
+      "route": "tianqin",
+      "path": "data-collection-route/tianqin",
+      "source_kind": "TqSdk historical market data collection and publishing",
+      "entrypoint": "data-collection-route/tianqin/run-tianqin.ps1",
+      "scope_config": "data-collection-route/tianqin/index_scope.json",
+      "scope_loader": "data-collection-route/tianqin/scope.py",
+      "scope_config_status": "verified_independent",
+      "contracts_dependency_status": "removed",
+      "outputs": [
+        "market-data/raw/tianqin/index",
+        "market-data/raw/tianqin/references",
+        "market-data/curated/tianqin",
+        "market-data/catalog/tianqin-index.json"
+      ],
+      "notes": "Scope equivalence verified. No new online collection was performed during retirement."
+    }
+  ],
+  "route_count": 2,
+  "retirement": {
+    "wind": {
+      "status": "permanently_retired",
+      "effective_date": "2026-10-12",
+      "project_data_and_code_deleted": true,
+      "backup_created": false,
+      "rejection_criteria": [
+        "direct_wind_instrument_id",
+        "restore_old_wind_frozen_dataset_or_image",
+        "implicit_cross_provider_fallback"
+      ],
+      "wind_research_notes_deletion_required": true,
+      "wind_research_notes_cleanup_status": "completed_and_independently_verified",
+      "maintenance_records_must_not_copy_deleted_content": true
+    }
+  },
+  "verification": "data-collection-route/verification.json",
+  "handoff": "handoff.md"
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "tianqin_index_scope/v3",
+  "source": "Tianqin-owned canonical collection scope; independent of retired Wind contract metadata",
+  "native_periods": ["1m", "5m", "15m", "30m", "60m", "120m", "240m", "1d"],
+  "requested_length": 8000,
+  "products": [
+    {"symbol": "KQ.i@CFFEX.IM", "name": "IM中证1000股指期货加权指数", "exchange": "CFFEX", "product": "IM", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@CZCE.OI", "name": "菜籽油加权指数", "exchange": "CZCE", "product": "OI", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@CZCE.SA", "name": "纯碱加权指数", "exchange": "CZCE", "product": "SA", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@CZCE.SH", "name": "烧碱加权指数", "exchange": "CZCE", "product": "SH", "series_kind": "weighted_index", "scope_provenance": "tianqin_only_addition", "enabled": true},
+    {"symbol": "KQ.i@DCE.jm", "name": "焦煤加权指数", "exchange": "DCE", "product": "jm", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@DCE.lh", "name": "生猪加权指数", "exchange": "DCE", "product": "lh", "series_kind": "weighted_index", "scope_provenance": "tianqin_only_addition", "enabled": true},
+    {"symbol": "KQ.i@DCE.p", "name": "棕榈油加权指数", "exchange": "DCE", "product": "p", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@GFEX.lc", "name": "碳酸锂加权指数", "exchange": "GFEX", "product": "lc", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@INE.sc", "name": "原油加权指数", "exchange": "INE", "product": "sc", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@SHFE.ao", "name": "氧化铝加权指数", "exchange": "SHFE", "product": "ao", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@SHFE.br", "name": "丁二烯橡胶加权指数", "exchange": "SHFE", "product": "br", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@SHFE.ni", "name": "沪镍加权指数", "exchange": "SHFE", "product": "ni", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@SHFE.ru", "name": "天然橡胶加权指数", "exchange": "SHFE", "product": "ru", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "KQ.i@SHFE.sp", "name": "纸浆加权指数", "exchange": "SHFE", "product": "sp", "series_kind": "weighted_index", "enabled": true},
+    {"symbol": "SSE.000852", "name": "中证1000指数", "exchange": "SSE", "product": "000852", "series_kind": "market_index", "open_interest_semantics": "not_applicable", "scope_provenance": "tianqin_only_addition", "enabled": true}
+  ]
+}

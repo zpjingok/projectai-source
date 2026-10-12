@@ -1,0 +1,9 @@
+# Dynamic MA view: `dynamic-ma/v1.0`
+
+`window.ResearchDynamicMa.compute({bars, metric, mainPeriod, auxPeriod})` calculates trailing simple moving averages from completed closes. `diff1` is `SMA(main,t)-SMA(main,t-1)` in price per bar; `diff2` is the second difference of the main SMA in price per bar squared; `spread` is `SMA(main)-SMA(aux)` in price; `spread_change` is the first difference of that spread in price per bar. There is no direction multiplier: the selected long/short direction is shown as context only.
+
+The calculation reads the complete supplied history before the renderer clips points to the chart's visible time range. It uses the chart time scale's `timeToCoordinate` for every x coordinate, then adds the optional `xOffset` (default `0`) so callers can align padded panels with the chart plot. A supplied hover time is drawn as a vertical guide using the same offset.
+
+Non-finite or geometrically invalid OHLC, incomplete bars, explicit gap/conflict/unknown quality flags, and `warmup_sufficient: false` break the SMA queues. After any break, the display waits for each requested moving average to warm up again, then waits for enough adjacent valid averages to calculate a difference. This is a conservative display policy: a false warmup flag restarts the display's SMA history as well as suppressing output at that bar. Legacy absence of optional gap/conflict fields is tolerated; a present but unrecognized value is treated as unknown and breaks the series. Frozen rows are not modified.
+
+The renderer caches its full-history calculation by bars-array identity, metric, and periods. Viewport movement and hover updates only redraw the visible slice; a new bars array or changed parameter recomputes the result. Invalid UI parameters clear the SVG and report a readable status message instead of throwing into the page.

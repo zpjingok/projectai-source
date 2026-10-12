@@ -1,0 +1,25 @@
+{
+  "schema": "research.rule/v1",
+  "rule_id": "example-completed-bar-ma",
+  "version": "v1",
+  "name": "格式示例 / 未验证",
+  "status": "candidate",
+  "purpose": "entry",
+  "directions": ["long", "short"],
+  "decision": "completed_bar_close",
+  "conditions": [
+    {
+      "feature": "ma_spread",
+      "params": {"period": 5, "other_period": 20},
+      "op": "gt",
+      "threshold": 0,
+      "offset": 0
+    }
+  ],
+  "boxes": {
+    "context": {"bars_before": 8, "bars_after": 3},
+    "entry_ma": {"bars_before": 2, "bars_after": 0},
+    "entry_candles": {"bars_before": 1, "bars_after": 0}
+  },
+  "description": "格式示例，未验证；不代表有效策略。"
+}

@@ -1,0 +1,1072 @@
+{
+  "schema_version": "matching-evidence-reviewed/v1",
+  "review_policy": "latest-pattern-fit-or-explicit-outcome/v1",
+  "reviewed_count": 1,
+  "unreviewed_count": 1891,
+  "rules": [
+    {
+      "schema": "research.process-rule/v1",
+      "rule_id": "s2-m5m10-ma5-pullback-ma10",
+      "version": "v1",
+      "name": "S2-M5M10｜MA10保持方向、MA5调整后恢复",
+      "status": "candidate",
+      "purpose": "entry",
+      "directions": [
+        "long",
+        "short"
+      ],
+      "decision": "completed_bar_close",
+      "dedup": "first_confirmation",
+      "quality": {
+        "require_warmup_sufficient": true
+      },
+      "stages": [
+        {
+          "id": "trend",
+          "name": "趋势背景",
+          "min_bars": 3,
+          "max_bars": 3,
+          "max_failures": 0,
+          "conditions": [
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0
+            }
+          ]
+        },
+        {
+          "id": "pullback",
+          "name": "MA5调整且MA10保持方向",
+          "min_bars": 1,
+          "max_bars": 8,
+          "max_failures": 0,
+          "conditions": [
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "lte",
+              "threshold": 0
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0
+            }
+          ]
+        },
+        {
+          "id": "resume",
+          "name": "MA5恢复顺势",
+          "min_bars": 1,
+          "max_bars": 1,
+          "max_failures": 0,
+          "conditions": [
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0
+            }
+          ]
+        }
+      ],
+      "description": "候选形态规则：3根趋势、1至8根调整、1根恢复；短均线使用MA5，背景方向使用MA10。窗口沿用冻结旧规则工程窗口，并非从本轮小样本优化所得。仅描述形态识别，不代表交易有效性。",
+      "imported_at": "2026-10-07T19:25:51.729383Z"
+    }
+  ],
+  "runs": [
+    {
+      "manifest": {
+        "run_id": "R-20261011T071059.341633Z-4a9aa4d3",
+        "strategy_id": "STR-V2-0002",
+        "rule_id": "s2-m5m10-ma5-pullback-ma10",
+        "rule_version": "v1",
+        "engine_version": "process-rule-engine/v1.1",
+        "formula_version": "process-contiguous/v2",
+        "quality_policy_version": "review-required-research/v1",
+        "status": "completed",
+        "created_at": "2026-10-11T07:10:59.776999Z",
+        "completed_at": "2026-10-11T07:11:06.667321Z",
+        "progress": {
+          "done": 1,
+          "total": 1
+        },
+        "target_count": 1,
+        "target_outcomes": {
+          "matched": 1,
+          "zero_match": 0,
+          "skipped": 0,
+          "failed": 0,
+          "unprocessed": 0
+        },
+        "diagnostics": {
+          "total_rows": 1019,
+          "direction_count": 2,
+          "in_range_rows": 1019,
+          "evaluated_candidates": 2010,
+          "matched_candidates": 39,
+          "nonmatching_candidates": 1971,
+          "excluded_candidates": 28,
+          "unprocessed_candidates": 0,
+          "reasons": {
+            "legacy_optional_flag_missing": 4077,
+            "insufficient_history": 10,
+            "history_quality_or_feature_unavailable": 18
+          }
+        },
+        "match_limit": 5000,
+        "from_time": null,
+        "to_time": null,
+        "dataset_ids": [
+          "tianqin:KQ.i@CFFEX.IM:1d:ae0a9a1e5b665ae696aa"
+        ]
+      },
+      "manifest_path": "系统记录/scans/R-20261011T071059.341633Z-4a9aa4d3/manifest.json",
+      "rule_path": "系统记录/scans/R-20261011T071059.341633Z-4a9aa4d3/rule.json",
+      "rule": {
+        "schema": "research.process-rule/v1",
+        "rule_id": "s2-m5m10-ma5-pullback-ma10",
+        "version": "v1",
+        "name": "S2-M5M10｜MA10保持方向、MA5调整后恢复",
+        "status": "candidate",
+        "purpose": "entry",
+        "directions": [
+          "long",
+          "short"
+        ],
+        "decision": "completed_bar_close",
+        "dedup": "first_confirmation",
+        "quality": {
+          "require_warmup_sufficient": true
+        },
+        "stages": [
+          {
+            "id": "trend",
+            "name": "趋势背景",
+            "min_bars": 3,
+            "max_bars": 3,
+            "max_failures": 0,
+            "conditions": [
+              {
+                "feature": "ma_slope",
+                "params": {
+                  "period": 5,
+                  "lookback": 1
+                },
+                "op": "gt",
+                "threshold": 0
+              },
+              {
+                "feature": "ma_slope",
+                "params": {
+                  "period": 10,
+                  "lookback": 1
+                },
+                "op": "gt",
+                "threshold": 0
+              }
+            ]
+          },
+          {
+            "id": "pullback",
+            "name": "MA5调整且MA10保持方向",
+            "min_bars": 1,
+            "max_bars": 8,
+            "max_failures": 0,
+            "conditions": [
+              {
+                "feature": "ma_slope",
+                "params": {
+                  "period": 5,
+                  "lookback": 1
+                },
+                "op": "lte",
+                "threshold": 0
+              },
+              {
+                "feature": "ma_slope",
+                "params": {
+                  "period": 10,
+                  "lookback": 1
+                },
+                "op": "gt",
+                "threshold": 0
+              }
+            ]
+          },
+          {
+            "id": "resume",
+            "name": "MA5恢复顺势",
+            "min_bars": 1,
+            "max_bars": 1,
+            "max_failures": 0,
+            "conditions": [
+              {
+                "feature": "ma_slope",
+                "params": {
+                  "period": 5,
+                  "lookback": 1
+                },
+                "op": "gt",
+                "threshold": 0
+              },
+              {
+                "feature": "ma_slope",
+                "params": {
+                  "period": 10,
+                  "lookback": 1
+                },
+                "op": "gt",
+                "threshold": 0
+              }
+            ]
+          }
+        ],
+        "description": "候选形态规则：3根趋势、1至8根调整、1根恢复；短均线使用MA5，背景方向使用MA10。窗口沿用冻结旧规则工程窗口，并非从本轮小样本优化所得。仅描述形态识别，不代表交易有效性。"
+      },
+      "dataset_refs": [
+        "系统记录/scans/R-20261011T071059.341633Z-4a9aa4d3/datasets/D-001.json"
+      ],
+      "dataset_metadata": [
+        {
+          "dataset_id": "tianqin:KQ.i@CFFEX.IM:1d:ae0a9a1e5b665ae696aa",
+          "contract_id": "tianqin:KQ.i@CFFEX.IM",
+          "symbol": "KQ.i@CFFEX.IM",
+          "timeframe": "1d",
+          "source": "Tianqin",
+          "time_basis": "Asia/Shanghai",
+          "source_manifest": "market-data/raw/tianqin/index/20261010_104757_d0a39502_resolution/checkpoint.json",
+          "source_paths": [
+            "E:\\BaiduSyncdisk\\ProjectAI\\123\\market-data\\curated\\tianqin\\KQ.i@CFFEX.IM\\1d\\20261010_104757_d0a39502_resolution.csv"
+          ],
+          "aggregation_policy": {
+            "native": true,
+            "policy": "supplier_native_clock",
+            "series_kind": "weighted_index",
+            "open_interest_semantics": "exchange_open_interest"
+          },
+          "native": true,
+          "rule_version": null,
+          "parent_versions": null,
+          "stale_parent_versions": [],
+          "components_count": null,
+          "review_flags": [
+            "historical_sessions_not_independently_verified"
+          ],
+          "status": "review_required",
+          "warning": "天勤数据标记为待复核，仅供研究",
+          "conflicts": [],
+          "excluded_count": 0,
+          "load_quality_errors": [],
+          "source_metadata": {
+            "version": "20261010_104757_d0a39502_resolution",
+            "count": 1019,
+            "first": "2022-07-25T00:00:00+08:00",
+            "last": "2026-10-09T00:00:00+08:00",
+            "series_kind": "weighted_index",
+            "open_interest_semantics": "exchange_open_interest",
+            "native": true,
+            "aggregation_policy": "supplier_native_clock"
+          }
+        }
+      ],
+      "matches": [
+        {
+          "contract_id": "tianqin:KQ.i@CFFEX.IM",
+          "symbol": "KQ.i@CFFEX.IM",
+          "timeframe": "1d",
+          "dataset_id": "tianqin:KQ.i@CFFEX.IM:1d:ae0a9a1e5b665ae696aa",
+          "direction": "short",
+          "signal_time": 1663113600,
+          "signal_source_time": "2022-09-14T00:00:00+08:00",
+          "signal_index": 36,
+          "conditions_evaluated": [
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 37.220000000000255,
+              "passed": true,
+              "offset": -7
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 49.710000000000036,
+              "passed": true,
+              "offset": -7
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 40.94000000000051,
+              "passed": true,
+              "offset": -6
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 50.030000000000655,
+              "passed": true,
+              "offset": -6
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 12.959999999999127,
+              "passed": true,
+              "offset": -5
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 38.67000000000007,
+              "passed": true,
+              "offset": -5
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "lte",
+              "threshold": 0,
+              "value": -41.30000000000018,
+              "passed": true,
+              "offset": -4
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 5.68999999999869,
+              "passed": true,
+              "offset": -4
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "lte",
+              "threshold": 0,
+              "value": -36.159999999998945,
+              "passed": true,
+              "offset": -3
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 7.760000000001128,
+              "passed": true,
+              "offset": -3
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "lte",
+              "threshold": 0,
+              "value": -36.26000000000022,
+              "passed": true,
+              "offset": -2
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.48000000000047294,
+              "passed": true,
+              "offset": -2
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "lte",
+              "threshold": 0,
+              "value": -27.199999999999818,
+              "passed": true,
+              "offset": -1
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 6.869999999998981,
+              "passed": true,
+              "offset": -1
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 5,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 13.260000000000218,
+              "passed": true,
+              "offset": 0
+            },
+            {
+              "feature": "ma_slope",
+              "params": {
+                "period": 10,
+                "lookback": 1
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 13.110000000000582,
+              "passed": true,
+              "offset": 0
+            }
+          ],
+          "process_stages": [
+            {
+              "id": "trend",
+              "name": "趋势背景",
+              "box": {
+                "start_time": 1662076800,
+                "end_time": 1662422400,
+                "low": 6578.5,
+                "high": 6790.4,
+                "start_index": 29,
+                "end_index": 31
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 5,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 37.220000000000255,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 49.710000000000036,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 5,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 40.94000000000051,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 50.030000000000655,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 5,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 12.959999999999127,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 38.67000000000007,
+                  "passed": true,
+                  "offset": -5
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "pullback",
+              "name": "MA5调整且MA10保持方向",
+              "box": {
+                "start_time": 1662508800,
+                "end_time": 1663027200,
+                "low": 6740.9,
+                "high": 6860.4,
+                "start_index": 32,
+                "end_index": 35
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 5,
+                    "lookback": 1
+                  },
+                  "op": "lte",
+                  "threshold": 0,
+                  "value": -41.30000000000018,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 5.68999999999869,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 5,
+                    "lookback": 1
+                  },
+                  "op": "lte",
+                  "threshold": 0,
+                  "value": -36.159999999998945,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 7.760000000001128,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 5,
+                    "lookback": 1
+                  },
+                  "op": "lte",
+                  "threshold": 0,
+                  "value": -36.26000000000022,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 0.48000000000047294,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 5,
+                    "lookback": 1
+                  },
+                  "op": "lte",
+                  "threshold": 0,
+                  "value": -27.199999999999818,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 6.869999999998981,
+                  "passed": true,
+                  "offset": -1
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "resume",
+              "name": "MA5恢复顺势",
+              "box": {
+                "start_time": 1663113600,
+                "end_time": 1663113600,
+                "low": 6680.7,
+                "high": 6748.7,
+                "start_index": 36,
+                "end_index": 36
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 5,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 13.260000000000218,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 13.110000000000582,
+                  "passed": true,
+                  "offset": 0
+                }
+              ],
+              "failures": 0
+            }
+          ],
+          "overall_range": {
+            "start_time": 1662076800,
+            "end_time": 1663113600,
+            "low": 6578.5,
+            "high": 6860.4,
+            "start_index": 29,
+            "end_index": 36
+          },
+          "component_results": {
+            "stages": [
+              {
+                "id": "trend",
+                "name": "趋势背景",
+                "box": {
+                  "start_time": 1662076800,
+                  "end_time": 1662422400,
+                  "low": 6578.5,
+                  "high": 6790.4,
+                  "start_index": 29,
+                  "end_index": 31
+                },
+                "conditions_evaluated": [
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 5,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 37.220000000000255,
+                    "passed": true,
+                    "offset": -7
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 10,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 49.710000000000036,
+                    "passed": true,
+                    "offset": -7
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 5,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 40.94000000000051,
+                    "passed": true,
+                    "offset": -6
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 10,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 50.030000000000655,
+                    "passed": true,
+                    "offset": -6
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 5,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 12.959999999999127,
+                    "passed": true,
+                    "offset": -5
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 10,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 38.67000000000007,
+                    "passed": true,
+                    "offset": -5
+                  }
+                ],
+                "failures": 0
+              },
+              {
+                "id": "pullback",
+                "name": "MA5调整且MA10保持方向",
+                "box": {
+                  "start_time": 1662508800,
+                  "end_time": 1663027200,
+                  "low": 6740.9,
+                  "high": 6860.4,
+                  "start_index": 32,
+                  "end_index": 35
+                },
+                "conditions_evaluated": [
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 5,
+                      "lookback": 1
+                    },
+                    "op": "lte",
+                    "threshold": 0,
+                    "value": -41.30000000000018,
+                    "passed": true,
+                    "offset": -4
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 10,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 5.68999999999869,
+                    "passed": true,
+                    "offset": -4
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 5,
+                      "lookback": 1
+                    },
+                    "op": "lte",
+                    "threshold": 0,
+                    "value": -36.159999999998945,
+                    "passed": true,
+                    "offset": -3
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 10,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 7.760000000001128,
+                    "passed": true,
+                    "offset": -3
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 5,
+                      "lookback": 1
+                    },
+                    "op": "lte",
+                    "threshold": 0,
+                    "value": -36.26000000000022,
+                    "passed": true,
+                    "offset": -2
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 10,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 0.48000000000047294,
+                    "passed": true,
+                    "offset": -2
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 5,
+                      "lookback": 1
+                    },
+                    "op": "lte",
+                    "threshold": 0,
+                    "value": -27.199999999999818,
+                    "passed": true,
+                    "offset": -1
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 10,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 6.869999999998981,
+                    "passed": true,
+                    "offset": -1
+                  }
+                ],
+                "failures": 0
+              },
+              {
+                "id": "resume",
+                "name": "MA5恢复顺势",
+                "box": {
+                  "start_time": 1663113600,
+                  "end_time": 1663113600,
+                  "low": 6680.7,
+                  "high": 6748.7,
+                  "start_index": 36,
+                  "end_index": 36
+                },
+                "conditions_evaluated": [
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 5,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 13.260000000000218,
+                    "passed": true,
+                    "offset": 0
+                  },
+                  {
+                    "feature": "ma_slope",
+                    "params": {
+                      "period": 10,
+                      "lookback": 1
+                    },
+                    "op": "gt",
+                    "threshold": 0,
+                    "value": 13.110000000000582,
+                    "passed": true,
+                    "offset": 0
+                  }
+                ],
+                "failures": 0
+              }
+            ],
+            "confirmation_conditions": null
+          },
+          "match_id": "M-000001",
+          "run_id": "R-20261011T071059.341633Z-4a9aa4d3",
+          "rule_id": "s2-m5m10-ma5-pullback-ma10",
+          "rule_version": "v1",
+          "context": {
+            "start_time": 1662076800,
+            "end_time": 1663113600,
+            "low": 6578.5,
+            "high": 6860.4,
+            "start_index": 29,
+            "end_index": 36
+          },
+          "entry_ma": null,
+          "entry_candles": null,
+          "exit_ma": null,
+          "exit_candles": null,
+          "quality_flags": [
+            "historical_sessions_not_independently_verified",
+            "warmup_derived_from_rule_dependencies"
+          ],
+          "fingerprint": "1708aadb696a023a55dfd1c8ad49ab7e4b46bad45b2e795cc83148e312f8be6d",
+          "queue_state": "reviewed",
+          "review_revision": 1,
+          "latest_feedback": {
+            "feedback_id": "F-cc9fc56fb6b1",
+            "match_id": "M-000001",
+            "run_id": "R-20261011T071059.341633Z-4a9aa4d3",
+            "revision": 1,
+            "pattern_fit": "pending",
+            "note": "",
+            "box_notes": {},
+            "created_at": "2026-10-11T07:17:19.064792Z",
+            "outcome": "success"
+          }
+        }
+      ],
+      "feedback_history": [
+        {
+          "feedback_id": "F-cc9fc56fb6b1",
+          "match_id": "M-000001",
+          "run_id": "R-20261011T071059.341633Z-4a9aa4d3",
+          "revision": 1,
+          "pattern_fit": "pending",
+          "note": "",
+          "box_notes": {},
+          "created_at": "2026-10-11T07:17:19.064792Z",
+          "outcome": "success"
+        }
+      ],
+      "latest_feedback": [
+        {
+          "feedback_id": "F-cc9fc56fb6b1",
+          "match_id": "M-000001",
+          "run_id": "R-20261011T071059.341633Z-4a9aa4d3",
+          "revision": 1,
+          "pattern_fit": "pending",
+          "note": "",
+          "box_notes": {},
+          "created_at": "2026-10-11T07:17:19.064792Z",
+          "outcome": "success",
+          "fingerprint": "1708aadb696a023a55dfd1c8ad49ab7e4b46bad45b2e795cc83148e312f8be6d",
+          "source_run_id": "R-20261011T071059.341633Z-4a9aa4d3",
+          "source_match_id": "M-000001"
+        }
+      ],
+      "summary": {
+        "reviewed_count": 1,
+        "source_match_count": 39,
+        "unreviewed_count": 38
+      }
+    }
+  ],
+  "active_runs": []
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "research.process-rule/v1",
+  "rule_id": "str-v2-0006-s2-m35m60-ma10-return",
+  "version": "v2",
+  "name": "S2-M35M60｜MA35/60趋势背景中MA10逆向后恢复（多空镜像）",
+  "status": "candidate",
+  "purpose": "entry",
+  "directions": [
+    "long",
+    "short"
+  ],
+  "decision": "completed_bar_close",
+  "dedup": "first_confirmation",
+  "quality": {
+    "require_warmup_sufficient": true
+  },
+  "stages": [
+    {
+      "id": "background",
+      "name": "MA35和MA60保持趋势方向",
+      "min_bars": 5,
+      "max_bars": 5,
+      "max_failures": 0,
+      "conditions": [
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 35,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        },
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 60,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        }
+      ]
+    },
+    {
+      "id": "countermove",
+      "name": "MA10短暂逆向调整",
+      "min_bars": 1,
+      "max_bars": 8,
+      "max_failures": 0,
+      "conditions": [
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 35,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        },
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 60,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        },
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 10,
+            "lookback": 1
+          },
+          "op": "lt",
+          "threshold": 0
+        }
+      ]
+    },
+    {
+      "id": "resumption",
+      "name": "MA10恢复并与背景同向",
+      "min_bars": 1,
+      "max_bars": 1,
+      "max_failures": 0,
+      "conditions": [
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 35,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        },
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 60,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        },
+        {
+          "feature": "ma_slope",
+          "params": {
+            "period": 10,
+            "lookback": 1
+          },
+          "op": "gt",
+          "threshold": 0
+        }
+      ]
+    }
+  ],
+  "description": "v2在v1基础上启用多空镜像，条件算子、阈值与阶段窗口不变。共同过程为5根MA35与MA60保持趋势方向，其后搜索连续1至8根MA10逆向调整的局部片段，再于1根完成柱确认MA35、MA60与MA10同向。多头为慢线向上、MA10短暂向下后恢复向上；空头为慢线向下、MA10短暂向上后恢复向下。阶段连续相接；背景阶段不约束MA10，最多8根限制局部片段而非整轮调整总长度。研究台按long=+1、short=-1归一化斜率，现有比较条件不再二次翻转。阶段窗口仍是待复核的工程候选，未因方向扩展重新优化。v1历史扫描与人工评价保留原版本；多头镜像尚未取得本版人工案例验证，待扫描与复核，不能沿用空头的成功标签或验证结论。仅用于候选形态识别，不构成收益、可交易性或实时可用性证据。"
+}

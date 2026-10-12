@@ -1,0 +1,2047 @@
+{
+  "schema": "prefix-cutoff-engine-check/v1",
+  "rule_id": "str-v2-0006-s2-m35m60-ma10-return",
+  "version": "v1",
+  "engine_version": "rule-engine/v1.3",
+  "quality_policy": "review-required-research/v1",
+  "source": "load_verified_snapshot from active strategy; byte source unchanged",
+  "method": "run actual process-rule engine on full frozen bars and on in-memory prefix through each sample entry_time; use same lower development scope, preserve admission metadata; compare signal time, full stage boxes, evaluated values",
+  "results": [
+    {
+      "sample_id": "S-0001",
+      "revision": 4,
+      "dataset_id": "tianqin:KQ.i@CFFEX.IM:30m:b9d1a5158053d6e6293e",
+      "snapshot_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets\\tianqin_KQ.i@CFFEX.IM_30m_b9d1a5158053d6e6293e-b6aabd28388a155b240e9d80.json",
+      "dataset_sha256": "89ce842dcd2e36b69d745977d5b66bb4d923900c908545249c729578bb3c2fce",
+      "anchor_field": "entry_time used only as a frozen cutoff, not asserted as a human decision",
+      "anchor_time": 1791451800,
+      "anchor_index": 8040,
+      "anchor_is_complete": true,
+      "prefix_bar_count": 8041,
+      "scope_from": 1790254800,
+      "scope_to_anchor": 1791451800,
+      "full_history_engine_hits_by_anchor": 2,
+      "prefix_engine_hits_by_anchor": 2,
+      "signals_and_stage_condition_values_identical": true,
+      "full_engine_errors": [],
+      "prefix_engine_errors": [],
+      "full_only_signals": [],
+      "prefix_only_signals": [],
+      "signals": [
+        {
+          "signal_time": 1790775000,
+          "direction": "short",
+          "overall_range": {
+            "start_time": 1790674200,
+            "end_time": 1790775000,
+            "low": 7116.7,
+            "high": 7222.2,
+            "start_index": 8024,
+            "end_index": 8037
+          },
+          "process_stages": [
+            {
+              "id": "background",
+              "name": "MA35和MA60保持下行背景",
+              "box": {
+                "start_time": 1790674200,
+                "end_time": 1790686800,
+                "low": 7119.3,
+                "high": 7196.0,
+                "start_index": 8024,
+                "end_index": 8028
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.04857142857145,
+                  "passed": true,
+                  "offset": -13
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.449999999999818,
+                  "passed": true,
+                  "offset": -13
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.10285714285692,
+                  "passed": true,
+                  "offset": -12
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.346666666666351,
+                  "passed": true,
+                  "offset": -12
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.794285714286161,
+                  "passed": true,
+                  "offset": -11
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.4066666666667516,
+                  "passed": true,
+                  "offset": -11
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 13.9399999999996,
+                  "passed": true,
+                  "offset": -10
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.1850000000004,
+                  "passed": true,
+                  "offset": -10
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 14.234285714285761,
+                  "passed": true,
+                  "offset": -9
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.9216666666661695,
+                  "passed": true,
+                  "offset": -9
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "countermove",
+              "name": "MA10短暂逆向上行",
+              "box": {
+                "start_time": 1790688600,
+                "end_time": 1790773200,
+                "low": 7116.7,
+                "high": 7222.2,
+                "start_index": 8029,
+                "end_index": 8036
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 13.517142857142971,
+                  "passed": true,
+                  "offset": -8
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.5700000000006185,
+                  "passed": true,
+                  "offset": -8
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -5.130000000000109,
+                  "passed": true,
+                  "offset": -8
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.877142857142644,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.0299999999997453,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -10.489999999999782,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.751428571428733,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.0866666666670426,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -7.889999999999418,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.348571428570722,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.194999999999709,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -7.270000000000437,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 10.95714285714348,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.9183333333330665,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -3.6299999999991996,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.27714285714319,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.4433333333327028,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -2.930000000000291,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.800000000000182,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.4800000000013824,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -0.7900000000008731,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.965714285713148,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.676666666666279,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -2.609999999998763,
+                  "passed": true,
+                  "offset": -1
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "resumption",
+              "name": "MA10恢复并与背景同向",
+              "box": {
+                "start_time": 1790775000,
+                "end_time": 1790775000,
+                "low": 7159.0,
+                "high": 7194.5,
+                "start_index": 8037,
+                "end_index": 8037
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 12.300000000000182,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.408333333332848,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 0.7599999999983993,
+                  "passed": true,
+                  "offset": 0
+                }
+              ],
+              "failures": 0
+            }
+          ]
+        },
+        {
+          "signal_time": 1791451800,
+          "direction": "short",
+          "overall_range": {
+            "start_time": 1790762400,
+            "end_time": 1791451800,
+            "low": 7116.9,
+            "high": 7239.1,
+            "start_index": 8033,
+            "end_index": 8040
+          },
+          "process_stages": [
+            {
+              "id": "background",
+              "name": "MA35和MA60保持下行背景",
+              "box": {
+                "start_time": 1790762400,
+                "end_time": 1790775000,
+                "low": 7144.0,
+                "high": 7222.2,
+                "start_index": 8033,
+                "end_index": 8037
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 10.95714285714348,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.9183333333330665,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.27714285714319,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.4433333333327028,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.800000000000182,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.4800000000013824,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.965714285713148,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.676666666666279,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 12.300000000000182,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.408333333332848,
+                  "passed": true,
+                  "offset": -3
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "countermove",
+              "name": "MA10短暂逆向上行",
+              "box": {
+                "start_time": 1790776800,
+                "end_time": 1790778600,
+                "low": 7158.7,
+                "high": 7177.6,
+                "start_index": 8038,
+                "end_index": 8039
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 11.611428571428405,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.686666666667406,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -2.529999999998836,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 12.165714285714785,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 5.638333333332412,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -0.47000000000116415,
+                  "passed": true,
+                  "offset": -1
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "resumption",
+              "name": "MA10恢复并与背景同向",
+              "box": {
+                "start_time": 1791451800,
+                "end_time": 1791451800,
+                "low": 7116.9,
+                "high": 7239.1,
+                "start_index": 8040,
+                "end_index": 8040
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 13.274285714285725,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 6.481666666667479,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 8.380000000001019,
+                  "passed": true,
+                  "offset": 0
+                }
+              ],
+              "failures": 0
+            }
+          ]
+        }
+      ],
+      "quality_admission": {
+        "allowed": true,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "historical_sessions_not_independently_verified"
+        ],
+        "blocking_reasons": [],
+        "source_status": "review_required"
+      }
+    },
+    {
+      "sample_id": "S-0002",
+      "revision": 1,
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:240m:8b873913f085580d4e07",
+      "snapshot_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets\\tianqin_KQ.i@CZCE.SH_240m_8b873913f085580d4e07-9fb7c100c966fa3f2c1a325a.json",
+      "dataset_sha256": "0fdda9a8d699449af652cf5f933ca62a07fffe770fbab999094c2df58fa4cfa0",
+      "anchor_field": "entry_time used only as a frozen cutoff, not asserted as a human decision",
+      "anchor_time": 1764705600,
+      "anchor_index": 1585,
+      "anchor_is_complete": true,
+      "prefix_bar_count": 1586,
+      "scope_from": 1763640000,
+      "scope_to_anchor": 1764705600,
+      "full_history_engine_hits_by_anchor": 3,
+      "prefix_engine_hits_by_anchor": 3,
+      "signals_and_stage_condition_values_identical": true,
+      "full_engine_errors": [],
+      "prefix_engine_errors": [],
+      "full_only_signals": [],
+      "prefix_only_signals": [],
+      "signals": [
+        {
+          "signal_time": 1764072000,
+          "direction": "short",
+          "overall_range": {
+            "start_time": 1763726400,
+            "end_time": 1764072000,
+            "low": 2252.0,
+            "high": 2285.0,
+            "start_index": 1563,
+            "end_index": 1569
+          },
+          "process_stages": [
+            {
+              "id": "background",
+              "name": "MA35和MA60保持下行背景",
+              "box": {
+                "start_time": 1763726400,
+                "end_time": 1764014400,
+                "low": 2252.0,
+                "high": 2281.0,
+                "start_index": 1563,
+                "end_index": 1567
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.542857142856974,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.966666666666697,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.0857142857144026,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.783333333333303,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.142857142856883,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.650000000000091,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.3142857142856883,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.816666666666606,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.200000000000273,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.933333333333394,
+                  "passed": true,
+                  "offset": -2
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "countermove",
+              "name": "MA10短暂逆向上行",
+              "box": {
+                "start_time": 1764057600,
+                "end_time": 1764057600,
+                "low": 2264.0,
+                "high": 2285.0,
+                "start_index": 1568,
+                "end_index": 1568
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.599999999999909,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.7666666666668789,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -0.1999999999998181,
+                  "passed": true,
+                  "offset": -1
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "resumption",
+              "name": "MA10恢复并与背景同向",
+              "box": {
+                "start_time": 1764072000,
+                "end_time": 1764072000,
+                "low": 2272.0,
+                "high": 2285.0,
+                "start_index": 1569,
+                "end_index": 1569
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.88571428571413,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.349999999999909,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.099999999999909,
+                  "passed": true,
+                  "offset": 0
+                }
+              ],
+              "failures": 0
+            }
+          ]
+        },
+        {
+          "signal_time": 1764590400,
+          "direction": "short",
+          "overall_range": {
+            "start_time": 1764244800,
+            "end_time": 1764590400,
+            "low": 2233.0,
+            "high": 2276.0,
+            "start_index": 1575,
+            "end_index": 1581
+          },
+          "process_stages": [
+            {
+              "id": "background",
+              "name": "MA35和MA60保持下行背景",
+              "box": {
+                "start_time": 1764244800,
+                "end_time": 1764360000,
+                "low": 2233.0,
+                "high": 2276.0,
+                "start_index": 1575,
+                "end_index": 1579
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.1142857142854155,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.2666666666668789,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.1714285714288053,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.3666666666663332,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.2285714285712857,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.150000000000091,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.8857142857145845,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.316666666666606,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.9142857142855974,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.283333333333303,
+                  "passed": true,
+                  "offset": -2
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "countermove",
+              "name": "MA10短暂逆向上行",
+              "box": {
+                "start_time": 1764576000,
+                "end_time": 1764576000,
+                "low": 2234.0,
+                "high": 2269.0,
+                "start_index": 1580,
+                "end_index": 1580
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.142857142856883,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.866666666666788,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -0.5,
+                  "passed": true,
+                  "offset": -1
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "resumption",
+              "name": "MA10恢复并与背景同向",
+              "box": {
+                "start_time": 1764590400,
+                "end_time": 1764590400,
+                "low": 2251.0,
+                "high": 2266.0,
+                "start_index": 1581,
+                "end_index": 1581
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.11428571428587,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.083333333333485,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 0.900000000000091,
+                  "passed": true,
+                  "offset": 0
+                }
+              ],
+              "failures": 0
+            }
+          ]
+        },
+        {
+          "signal_time": 1764705600,
+          "direction": "short",
+          "overall_range": {
+            "start_time": 1764331200,
+            "end_time": 1764705600,
+            "low": 2233.0,
+            "high": 2273.0,
+            "start_index": 1578,
+            "end_index": 1585
+          },
+          "process_stages": [
+            {
+              "id": "background",
+              "name": "MA35和MA60保持下行背景",
+              "box": {
+                "start_time": 1764331200,
+                "end_time": 1764619200,
+                "low": 2233.0,
+                "high": 2272.0,
+                "start_index": 1578,
+                "end_index": 1582
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.8857142857145845,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.316666666666606,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.9142857142855974,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.283333333333303,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.142857142856883,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.866666666666788,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.11428571428587,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.083333333333485,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 3.400000000000091,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.099999999999909,
+                  "passed": true,
+                  "offset": -3
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "countermove",
+              "name": "MA10短暂逆向上行",
+              "box": {
+                "start_time": 1764662400,
+                "end_time": 1764676800,
+                "low": 2237.0,
+                "high": 2271.0,
+                "start_index": 1583,
+                "end_index": 1584
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.657142857142844,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.566666666666606,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -1.400000000000091,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.4285714285715585,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.7000000000002728,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -0.1999999999998181,
+                  "passed": true,
+                  "offset": -1
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "resumption",
+              "name": "MA10恢复并与背景同向",
+              "box": {
+                "start_time": 1764705600,
+                "end_time": 1764705600,
+                "low": 2240.0,
+                "high": 2273.0,
+                "start_index": 1585,
+                "end_index": 1585
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.9714285714285325,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.283333333333303,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.199999999999818,
+                  "passed": true,
+                  "offset": 0
+                }
+              ],
+              "failures": 0
+            }
+          ]
+        }
+      ],
+      "quality_admission": {
+        "allowed": true,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "historical_sessions_not_independently_verified"
+        ],
+        "blocking_reasons": [],
+        "source_status": "review_required"
+      }
+    },
+    {
+      "sample_id": "S-0003",
+      "revision": 1,
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:2d:88fd21e22f8c2fa798c0",
+      "snapshot_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets\\tianqin_KQ.i@CZCE.SH_2d_88fd21e22f8c2fa798c0-2009bb99f8900655f35f505a.json",
+      "dataset_sha256": "503207ba2006165271e38197cab213f19e35c85674d404fd3db6848d4371063c",
+      "anchor_field": "entry_time used only as a frozen cutoff, not asserted as a human decision",
+      "anchor_time": 1768262400,
+      "anchor_index": 280,
+      "anchor_is_complete": true,
+      "prefix_bar_count": 281,
+      "scope_from": 1763424000,
+      "scope_to_anchor": 1768262400,
+      "full_history_engine_hits_by_anchor": 1,
+      "prefix_engine_hits_by_anchor": 1,
+      "signals_and_stage_condition_values_identical": true,
+      "full_engine_errors": [],
+      "prefix_engine_errors": [],
+      "full_only_signals": [],
+      "prefix_only_signals": [],
+      "signals": [
+        {
+          "signal_time": 1768262400,
+          "direction": "short",
+          "overall_range": {
+            "start_time": 1765843200,
+            "end_time": 1768262400,
+            "low": 2125.0,
+            "high": 2312.0,
+            "start_index": 271,
+            "end_index": 280
+          },
+          "process_stages": [
+            {
+              "id": "background",
+              "name": "MA35和MA60保持下行背景",
+              "box": {
+                "start_time": 1765843200,
+                "end_time": 1766707200,
+                "low": 2151.0,
+                "high": 2305.0,
+                "start_index": 271,
+                "end_index": 275
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 14.857142857143117,
+                  "passed": true,
+                  "offset": -9
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.0,
+                  "passed": true,
+                  "offset": -9
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 12.342857142857156,
+                  "passed": true,
+                  "offset": -8
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.316666666666606,
+                  "passed": true,
+                  "offset": -8
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 10.314285714285688,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 1.650000000000091,
+                  "passed": true,
+                  "offset": -7
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 9.571428571428442,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.58333333333303,
+                  "passed": true,
+                  "offset": -6
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 8.971428571428532,
+                  "passed": true,
+                  "offset": -5
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.350000000000364,
+                  "passed": true,
+                  "offset": -5
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "countermove",
+              "name": "MA10短暂逆向上行",
+              "box": {
+                "start_time": 1767052800,
+                "end_time": 1767916800,
+                "low": 2171.0,
+                "high": 2312.0,
+                "start_index": 276,
+                "end_index": 279
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 8.942857142857065,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.633333333333212,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -2.300000000000182,
+                  "passed": true,
+                  "offset": -4
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 9.857142857143117,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.883333333333212,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -6.199999999999818,
+                  "passed": true,
+                  "offset": -3
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 9.628571428571377,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.733333333333576,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -10.800000000000182,
+                  "passed": true,
+                  "offset": -2
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 8.88571428571413,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 4.0,
+                  "passed": true,
+                  "offset": -1
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "lt",
+                  "threshold": 0,
+                  "value": -10.900000000000091,
+                  "passed": true,
+                  "offset": -1
+                }
+              ],
+              "failures": 0
+            },
+            {
+              "id": "resumption",
+              "name": "MA10恢复并与背景同向",
+              "box": {
+                "start_time": 1768262400,
+                "end_time": 1768262400,
+                "low": 2125.0,
+                "high": 2215.0,
+                "start_index": 280,
+                "end_index": 280
+              },
+              "conditions_evaluated": [
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 35,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 10.857142857143117,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 60,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 5.449999999999818,
+                  "passed": true,
+                  "offset": 0
+                },
+                {
+                  "feature": "ma_slope",
+                  "params": {
+                    "period": 10,
+                    "lookback": 1
+                  },
+                  "op": "gt",
+                  "threshold": 0,
+                  "value": 2.900000000000091,
+                  "passed": true,
+                  "offset": 0
+                }
+              ],
+              "failures": 0
+            }
+          ]
+        }
+      ],
+      "quality_admission": {
+        "allowed": true,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "current_session_template_not_historical_proof",
+          "historical_sessions_not_independently_verified"
+        ],
+        "blocking_reasons": [],
+        "source_status": "review_required"
+      }
+    }
+  ],
+  "all_pass": true
+}

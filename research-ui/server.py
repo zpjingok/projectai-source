@@ -1,0 +1,803 @@
+from __future__ import annotations
+import json, os, sys, mimetypes, subprocess
+import math
+import threading
+from collections import OrderedDict
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+HERE=Path(__file__).resolve().parent; PROJECT=HERE.parent
+sys.path.insert(0, str(HERE))
+from data_adapter import PERIODS, PERIOD_LABELS, MA_PERIODS, MA_COLORS, MA_WIDTHS, contracts, bars
+from store import Store
+from schema import BOXES, LINE_PRICE_SOURCES, bar_key, normalize_sample
+from matching_store import MatchingStore
+from research_metadata import validate_time_anchors
+from snapshot_resolver import load_verified_snapshot, resolve_snapshot
+from ma_annotations import enrich_ma_segments
+from saved_annotation_geometry import build_saved_annotation_geometry
+
+# The adapter validates source versions before returning a dataset.  Once that
+# validation has happened, reuse the encoded response for the same immutable
+# dataset id so a large intraday payload is not JSON-encoded again for every
+# period switch.  This cache never supplies data without first calling bars().
+_BARS_JSON_LOCK = threading.RLock()
+_BARS_JSON_CACHE = OrderedDict()
+_BARS_JSON_CACHE_LIMIT = 24
+
+
+def _bars_json_bytes(dataset):
+    _reject_retired_wind_dataset(dataset)
+    key = (dataset.get("contract_id"), dataset.get("timeframe"), dataset.get("dataset_id"))
+    with _BARS_JSON_LOCK:
+        raw = _BARS_JSON_CACHE.get(key)
+        if raw is not None:
+            _BARS_JSON_CACHE.move_to_end(key)
+            return raw
+    raw = json.dumps(dataset, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    with _BARS_JSON_LOCK:
+        _BARS_JSON_CACHE[key] = raw
+        _BARS_JSON_CACHE.move_to_end(key)
+        while len(_BARS_JSON_CACHE) > _BARS_JSON_CACHE_LIMIT:
+            _BARS_JSON_CACHE.popitem(last=False)
+    return raw
+
+
+def _clear_bars_json_cache():
+    with _BARS_JSON_LOCK:
+        _BARS_JSON_CACHE.clear()
+
+
+class DatasetVersionUnavailable(ValueError):
+    code = "dataset_version_unavailable"
+
+    def __init__(self):
+        super().__init__("当前页面使用的行情版本已不可用，标注尚未保存。请保留当前页面和备注，不要直接刷新或清空草稿。")
+
+
+def _reject_retired_wind_dataset(dataset):
+    if not isinstance(dataset, dict):
+        return
+    identifiers = (dataset.get("contract_id"), dataset.get("dataset_id"))
+    source = str(dataset.get("source") or "").strip().lower()
+    if source.startswith("wind") or any(str(value or "").strip().lower().startswith("wind:") for value in identifiers):
+        raise ValueError("来源已退役：Wind 冻结行情不可读取或恢复")
+
+
+def _sample_api_view(sample):
+    view = dict(sample)
+    try:
+        _reject_retired_wind_dataset(view)
+        _reject_retired_wind_dataset(view.get("dataset_snapshot"))
+    except ValueError:
+        view.pop("dataset_snapshot", None)
+        view["dataset_source_status"] = "source_retired"
+        view["dataset_source_message"] = "来源已退役：Wind 冻结行情不可读取或恢复"
+    return view
+
+
+def _canonical_timeframe(value):
+    value = str(value or "").strip().lower()
+    aliases = {"m1":"1m", "m3":"3m", "m5":"5m", "m10":"10m", "m15":"15m", "m30":"30m", "m60":"60m", "m120":"120m", "m240":"240m", "1h":"60m", "2h":"120m", "4h":"240m", "d1":"1d", "w1":"1w", "mo1":"1mo", "mn1":"1mo"}
+    return aliases.get(value, value)
+
+def _saved_annotation_projection(store, contract_id, timeframe):
+    """Lightweight projection for the live chart; deliberately never loads snapshots."""
+    rows, errors = [], []
+    for strategy in store.list():
+        try:
+            sid = strategy["id"]
+            if hasattr(store, "_item") and hasattr(store, "_machine_dir"):
+                item = store._item(sid)
+                root = store._machine_dir(item, "samples")
+                samples = []
+                for sample_id in item.get("sample_ids", []):
+                    path = root / (str(sample_id) + ".json")
+                    try:
+                        sample = json.loads(path.read_text(encoding="utf-8"))
+                    except FileNotFoundError:
+                        errors.append({"strategy_id": sid, "sample_id": str(sample_id), "message": "sample file is missing"})
+                        continue
+                    except Exception as exc:
+                        errors.append({"strategy_id": sid, "sample_id": str(sample_id), "message": str(exc)})
+                        continue
+                    if not sample.get("deleted"):
+                        samples.append(sample)
+            else:
+                samples = store.samples(sid)
+            for sample in samples:
+                if sample.get("contract_id") != contract_id or _canonical_timeframe(sample.get("timeframe")) != _canonical_timeframe(timeframe):
+                    continue
+                box_fields = ("start_time", "end_time", "low", "high", "price", "reference_time", "note")
+                def box(value):
+                    return {key: value.get(key) for key in box_fields if key in value} if isinstance(value, dict) else None
+                sample_fields = ("id", "revision", "contract_id", "timeframe", "dataset_id", "time_basis", "purpose",
+                                 "entry_time", "entry_price", "exit_time", "exit_price", "decision_time", "observation_time",
+                                 "confirmation_time", "note", "title", "narrative", "source_match", "source_annotation",
+                                 "manual_capture_source", "created_at", "updated_at", "chart_snapshot_status")
+                view = {key: sample.get(key) for key in sample_fields}
+                for key in ("context", "entry_ma", "entry_candles", "exit_ma", "exit_candles", "entry_region", "overall_range"):
+                    if key in sample: view[key] = box(sample.get(key))
+                for key in ("entry_stop_loss",):
+                    if key in sample: view[key] = box(sample.get(key))
+                view["add_position_points"] = [{key: point.get(key) for key in ("id", "time", "price", "note") if key in point}
+                                                for point in sample.get("add_position_points", []) if isinstance(point, dict)]
+                view["add_position_stop_losses"] = [box(point) for point in sample.get("add_position_stop_losses", []) if isinstance(point, dict)]
+                for key in ("ma_segments",):
+                    view[key] = [{field: segment.get(field) for field in ("id", "period", "start_time", "end_time", "note") if field in segment}
+                                 for segment in sample.get(key, []) if isinstance(segment, dict)]
+                for key in ("process_stages", "stages"):
+                    view[key] = [{field: stage.get(field) for field in ("id", "name", "note", "ma_periods") if field in stage}
+                                 | ({"box": box(stage.get("box"))} if isinstance(stage.get("box"), dict) else {})
+                                 for stage in sample.get(key, []) if isinstance(stage, dict)]
+                periods = set()
+                for period in strategy.get("focus_ma_periods", []) or []:
+                    try:
+                        value = int(period)
+                        if value > 0: periods.add(value)
+                    except (TypeError, ValueError):
+                        continue
+                for segment in view.get("ma_segments", []):
+                    try:
+                        value = int(segment.get("period"))
+                        if value > 0: periods.add(value)
+                    except (AttributeError, TypeError, ValueError):
+                        continue
+                for stage in view.get("process_stages", []):
+                    for period in stage.get("ma_periods", []) or []:
+                        try:
+                            value = int(period)
+                            if value > 0: periods.add(value)
+                        except (TypeError, ValueError):
+                            continue
+                rows.append({**view, "sample_id": sample.get("id"), "strategy_id": sid,
+                             "strategy_name": strategy.get("name", ""), "strategy_purpose": strategy.get("purpose", "entry"),
+                             "research_object": strategy.get("research_object"), "ma_periods": sorted(periods)})
+        except Exception as exc:
+            errors.append({"strategy_id": strategy.get("id"), "message": str(exc)})
+    return {"samples": rows, "errors": errors}
+
+
+def _dataset_for_match(matching, sid, run_id, match_id):
+    try:
+        result = matching.dataset_for_match(sid, run_id, match_id)
+    except KeyError as missing:
+        # Run manifests and match rows retain provider identity after a
+        # deleted D-xxx frozen file can no longer be opened.
+        run = matching.get_run(sid, run_id)
+        match = next((row for row in run.get("matches", []) if row.get("match_id") == match_id), None)
+        if match is None:
+            raise missing
+        dataset_id = match.get("dataset_id")
+        coverage = next((row for row in run.get("run", {}).get("coverage", [])
+                         if dataset_id and row.get("dataset_id") == dataset_id), {})
+        _reject_retired_wind_dataset({**coverage, **match})
+        raise missing
+    _reject_retired_wind_dataset(result.get("dataset"))
+    return result
+
+
+def _trusted_manual_capture_source(matching, sid, payload):
+    """Resolve a user-created sample against a server-owned frozen scan dataset."""
+    reference = payload.get("source_match_capture")
+    fields = {"strategy_id", "run_id", "match_id", "contract_id", "timeframe", "dataset_id"}
+    if not isinstance(reference, dict) or set(reference) != fields:
+        raise ValueError("source_match_capture must identify one frozen match and dataset")
+    if reference.get("strategy_id") != sid or any(not isinstance(reference.get(key), str) or not reference[key] for key in fields - {"strategy_id"}):
+        raise ValueError("source_match_capture has an invalid strategy or identity")
+    frozen = _dataset_for_match(matching, sid, reference["run_id"], reference["match_id"])
+    match, dataset = frozen["match"], frozen["dataset"]
+    _reject_retired_wind_dataset(dataset)
+    expected = {
+        "contract_id": match.get("contract_id", dataset.get("contract_id")),
+        "timeframe": match.get("timeframe", dataset.get("timeframe")),
+        "dataset_id": dataset.get("dataset_id"),
+    }
+    for key, value in expected.items():
+        if reference.get(key) != value or payload.get(key) != value:
+            raise ValueError(f"manual capture {key} does not match its frozen match")
+    if match.get("dataset_id") != dataset.get("dataset_id"):
+        raise ValueError("frozen match dataset identity is inconsistent")
+    payload.pop("source_match_capture", None)
+    payload.pop("dataset_snapshot", None)
+    payload.pop("snapshot", None)
+    payload["manual_capture_source"] = {
+        "schema": "manual-capture-from-match/v1",
+        "run_id": reference["run_id"], "match_id": reference["match_id"],
+        "contract_id": expected["contract_id"], "timeframe": expected["timeframe"],
+        "dataset_id": expected["dataset_id"],
+    }
+    return dataset
+
+
+def _dataset_for_new_sample(payload):
+    """Resolve the exact dataset version a new sample was built against."""
+    contract_id = payload.get("contract_id")
+    timeframe = payload.get("timeframe")
+    dataset_id = payload.get("dataset_id")
+    _reject_retired_wind_dataset({"contract_id": contract_id, "dataset_id": dataset_id})
+    key = (contract_id, timeframe, dataset_id)
+    with _BARS_JSON_LOCK:
+        raw = _BARS_JSON_CACHE.get(key)
+        if raw is not None:
+            _BARS_JSON_CACHE.move_to_end(key)
+    if raw is not None:
+        try:
+            dataset = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise DatasetVersionUnavailable() from None
+        if (not isinstance(dataset, dict)
+                or dataset.get("contract_id") != contract_id
+                or dataset.get("timeframe") != timeframe
+                or dataset.get("dataset_id") != dataset_id
+                or not isinstance(dataset.get("bars"), list)):
+            raise DatasetVersionUnavailable()
+        _reject_retired_wind_dataset(dataset)
+        return dataset
+
+    # A cache miss can still be current (for example after a server restart).
+    # Never substitute a newer version for the id the client submitted.
+    symbol = str(contract_id or "").split(":")[-1]
+    dataset = bars(PROJECT, symbol, timeframe or "1d", 0, contract_id)
+    if (dataset.get("contract_id") != contract_id
+            or dataset.get("timeframe") != timeframe
+            or dataset.get("dataset_id") != dataset_id):
+        raise DatasetVersionUnavailable()
+    return dataset
+
+
+def _open_strategy_folder(folder, *, os_name=None, platform_name=None):
+    os_name = os.name if os_name is None else os_name
+    platform_name = sys.platform if platform_name is None else platform_name
+    if os_name == "nt": command = ["explorer.exe", str(folder)]
+    elif platform_name == "darwin": command = ["open", str(folder)]
+    else: command = ["xdg-open", str(folder)]
+    subprocess.Popen(command, close_fds=True)
+
+
+def scan_date_bounds(targets):
+    """Return bounds from complete bars for validated catalog targets."""
+    if not isinstance(targets, list) or not targets or len(targets) > 64:
+        raise ValueError("targets must contain between 1 and 64 items")
+    catalog = {item.get("id"): item for item in contracts(PROJECT)}
+    times = []
+    for target in targets:
+        if not isinstance(target, dict):
+            raise ValueError("invalid scan target")
+        contract_id = str(target.get("contract_id") or "")
+        timeframe = str(target.get("timeframe") or "")
+        item = catalog.get(contract_id)
+        if not item or timeframe not in item.get("timeframes", []):
+            raise ValueError("scan target is not available in the local catalog")
+        dataset = bars(PROJECT, str(item.get("symbol") or ""), timeframe, 0, contract_id, copy_result=False)
+        times.extend(row.get("time") for row in dataset.get("bars", [])
+                     if row.get("is_complete") is True and isinstance(row.get("time"), (int, float)))
+    if not times:
+        return {"from_time": None, "to_time": None, "complete_bar_count": 0}
+    return {"from_time": min(times), "to_time": max(times), "complete_bar_count": len(times)}
+
+def _legacy_unanchored_line(value):
+    """Return true only for an old manual line with no candle reference."""
+    return (isinstance(value, dict)
+            and value.get("price_source", "manual") == "manual"
+            and value.get("reference_time") in (None, ""))
+
+
+def _legacy_line_unchanged(old_value, new_value):
+    """Allow note-only edits of a pre-anchor line, without inferring a bar."""
+    if not (_legacy_unanchored_line(old_value) and _legacy_unanchored_line(new_value)):
+        return False
+    return all(old_value.get(key) == new_value.get(key) for key in ("start_time", "end_time", "price"))
+
+
+def enrich_sample(payload, data=None, *, allow_legacy_unanchored=True):
+    payload = normalize_sample(payload)
+    evolution_sample = payload.get("purpose") == "evolution"
+    if evolution_sample:
+        from evolution import validate_evolution_bars, validate_evolution_structure
+        validate_evolution_structure(payload)
+    else:
+        for key in ("entry_price_mode", "exit_price_mode"):
+            if payload.get(key) not in ("open", "close"): raise ValueError(f"{key} must be open or close")
+    cid=payload.get("contract_id",""); symbol=cid.split(":")[-1]
+    data=data or bars(PROJECT,symbol,payload.get("timeframe","1d"),0,cid)
+    _reject_retired_wind_dataset(data)
+    if payload.get("dataset_id") != data.get("dataset_id"): raise ValueError("dataset_id does not match loaded dataset")
+    if data.get("contract_id") and cid != data.get("contract_id"): raise ValueError("contract_id does not match loaded dataset")
+    if data.get("timeframe") and payload.get("timeframe") != data.get("timeframe"): raise ValueError("timeframe does not match loaded dataset")
+    rows = list(data.get("bars", []))
+    if evolution_sample:
+        validate_evolution_bars(payload, rows)
+        evolution_by_time = {}
+        for index, row in enumerate(rows):
+            for t in (row.get("time"), row.get("source_time")):
+                if t is not None: evolution_by_time[str(t)] = (index, row)
+        validate_time_anchors(payload, evolution_by_time)
+        payload["dataset_snapshot"]={"dataset_id":data["dataset_id"],"contract_id":data.get("contract_id",cid),"symbol":data.get("symbol",symbol),"timeframe":data.get("timeframe",payload.get("timeframe")),"source":data.get("source"),"bars":rows,"source_manifest":data.get("source_manifest"),"source_paths":data.get("source_paths",[]),"time_basis":data.get("time_basis"),"aggregation_policy":data.get("aggregation_policy"),"review_flags":data.get("review_flags",[]),"status":data.get("status"),"warning":data.get("warning"),"conflicts":data.get("conflicts",[])}
+        for key in ("source", "source_manifest", "source_paths", "time_basis", "aggregation_policy", "review_flags", "status", "warning", "conflicts"):
+            if key in data: payload[key] = data[key]
+        return payload
+    by_time = {}
+    for index, row in enumerate(rows):
+        for t in (row.get("time"), row.get("source_time")):
+            if t is not None: by_time[str(t)] = (index, row)
+    validate_time_anchors(payload, by_time)
+    # Client-supplied derived points/calculation/quality are untrusted. Rebuild
+    # from the actual loaded bars, which for PATCH are the immutable snapshot.
+    payload["ma_segments"] = enrich_ma_segments(payload.get("ma_segments", []), rows,
+                                                purpose=payload.get("purpose", "entry"),
+                                                research_object=payload.get("research_object", "ma"))
+    for i, annotation in enumerate(payload.get("add_position_points", [])):
+        if str(annotation.get("reference_time")) != str(annotation.get("time")):
+            raise ValueError(f"add_position_points[{i}].reference_time must equal time")
+        row = by_time[str(annotation["time"])][1]
+        source = annotation["price_source"]
+        if source != "manual":
+            expected = row.get(source)
+            if not isinstance(expected, (int, float)) or not math.isfinite(float(expected)):
+                raise ValueError(f"invalid add_position_points[{i}] reference price")
+            if not math.isclose(float(annotation["price"]), float(expected), rel_tol=0.0, abs_tol=max(1e-9, abs(float(expected)) * 1e-12)):
+                raise ValueError(f"add_position_points[{i}] price does not match reference {source}")
+    points_by_id = {item.get("id"): item for item in payload.get("add_position_points", [])}
+    def point(name, mode):
+        value = payload.get(name)
+        if value is None: return None
+        found = by_time.get(str(value))
+        if not found: raise ValueError(f"{name} does not match a real bar")
+        index, row = found
+        if row.get("is_complete") is not True: raise ValueError(f"{name} bar is incomplete")
+        price = row.get("open" if mode == "open" else "close")
+        if not isinstance(price, (int,float)) or not math.isfinite(float(price)): raise ValueError(f"invalid {name} price")
+        return index, row, float(price)
+    def box(name, required=False):
+        value = payload.get(name)
+        if value is None:
+            if required: raise ValueError(f"{name} is required")
+            return
+        if not isinstance(value, dict): raise ValueError(f"invalid {name}")
+        for k in ("start_time", "end_time", "low", "high"):
+            if k not in value: raise ValueError(f"missing {name}.{k}")
+        if not all(math.isfinite(float(value[k])) for k in ("low","high")): raise ValueError(f"invalid {name} price")
+        a, z = by_time.get(str(value["start_time"])), by_time.get(str(value["end_time"]))
+        if not a or not z: raise ValueError(f"{name} endpoint does not match a real bar")
+        if a[1].get("is_complete") is not True or z[1].get("is_complete") is not True: raise ValueError(f"{name} endpoint bar is incomplete")
+        if float(value["low"]) > float(value["high"]) or a[0] > z[0]: raise ValueError(f"invalid {name} range")
+    def line(name, required=False, value_override=None):
+        value = payload.get(name) if value_override is None else value_override
+        if value is None:
+            if required: raise ValueError(f"{name} is required")
+            return
+        if not isinstance(value, dict): raise ValueError(f"invalid {name}")
+        for k in ("start_time", "end_time", "price"):
+            if k not in value: raise ValueError(f"missing {name}.{k}")
+        if not math.isfinite(float(value["price"])): raise ValueError(f"invalid {name} price")
+        a, z = by_time.get(str(value["start_time"])), by_time.get(str(value["end_time"]))
+        if not a or not z: raise ValueError(f"{name} endpoint does not match a real bar")
+        if a[0] > z[0]: raise ValueError(f"invalid {name} range")
+        source = value.get("price_source", "manual")
+        if source not in LINE_PRICE_SOURCES: raise ValueError(f"invalid {name} price_source")
+        reference = value.get("reference_time")
+        if reference in (None, ""):
+            if source == "manual" and allow_legacy_unanchored:
+                return
+            raise ValueError(f"{name} reference_time does not match a real bar")
+        found = by_time.get(str(reference))
+        if not found: raise ValueError(f"{name} reference_time does not match a real bar")
+        index, row = found
+        if row.get("is_complete") is not True: raise ValueError(f"{name} reference bar is incomplete")
+        if source == "manual":
+            return
+        if source in ("open", "high", "low", "close"):
+            expected = row.get(source)
+            if not isinstance(expected, (int, float)) or not math.isfinite(float(expected)): raise ValueError(f"invalid {name} reference price")
+            if not math.isclose(float(value["price"]), float(expected), rel_tol=0.0, abs_tol=max(1e-9, abs(float(expected)) * 1e-12)):
+                raise ValueError(f"{name} price does not match reference {source}")
+    box("context"); box("entry_region")
+    for name in BOXES: box(name)
+    line("entry_stop_loss")
+    for i, annotation in enumerate(payload.get("add_position_stop_losses", [])):
+        line_name = f"add_position_stop_losses[{i}]"
+        line(line_name, value_override=annotation)
+        if str(annotation.get("reference_time")) not in by_time:
+            raise ValueError(f"{line_name}.reference_time does not match a real bar")
+        if annotation.get("point_id") is not None:
+            linked_point = points_by_id.get(annotation.get("point_id"))
+            if linked_point is None:
+                raise ValueError(f"{line_name} linked supplemental entry point does not exist")
+            if str(annotation.get("reference_time")) != str(linked_point.get("time")):
+                raise ValueError(f"{line_name} anchor does not match its linked point")
+        if annotation.get("source") == "auto":
+            linked_point = points_by_id.get(annotation.get("point_id"))
+            if linked_point is None:
+                raise ValueError(f"{line_name} automatic stop has no linked supplemental entry point")
+            row = by_time[str(linked_point["time"])][1]
+            if row.get("is_complete") is not True:
+                raise ValueError(f"{line_name} linked entry point bar is incomplete")
+            expected_source = "low" if payload.get("direction", "long") == "long" else "high"
+            expected = row.get(expected_source)
+            if not isinstance(expected, (int, float)) or not math.isfinite(float(expected)):
+                raise ValueError(f"invalid {line_name} linked {expected_source} price")
+            if annotation.get("price_source") != expected_source or not math.isclose(float(annotation.get("price")), float(expected), rel_tol=0.0, abs_tol=max(1e-9, abs(float(expected)) * 1e-12)):
+                raise ValueError(f"{line_name} automatic price does not match linked point {expected_source}")
+    ep, xp = point("entry_time", payload["entry_price_mode"]), point("exit_time", payload["exit_price_mode"])
+    if ep and xp and bar_key(ep[0], payload["entry_price_mode"]) >= bar_key(xp[0], payload["exit_price_mode"]): raise ValueError("exit must be later than entry")
+    payload["entry_price"] = ep[2] if ep else None
+    payload["exit_price"] = xp[2] if xp else None
+    payload["entry_feature_cutoff"] = ("previous_completed_bar_plus_open" if payload["entry_price_mode"] == "open" else "decision_bar_close") if ep else None
+    payload["exit_feature_cutoff"] = ("previous_completed_bar_plus_open" if payload["exit_price_mode"] == "open" else "decision_bar_close") if xp else None
+    payload["feature_cutoff"] = payload["entry_feature_cutoff"]
+    payload["decision_time"] = payload.get("entry_time")
+    # Source provenance is always copied from the loaded data/snapshot.  A
+    # client may annotate a sample, but cannot replace its evidence metadata.
+    for key in ("source", "source_manifest", "source_paths", "time_basis", "aggregation_policy", "review_flags", "status", "warning", "conflicts"):
+        if key in data: payload[key] = data[key]
+    payload["dataset_snapshot"]={"dataset_id":data["dataset_id"],"contract_id":data.get("contract_id",cid),"symbol":data.get("symbol",symbol),"timeframe":data.get("timeframe",payload.get("timeframe")),"source":data.get("source"),"bars":rows,"source_manifest":data.get("source_manifest"),"source_paths":data.get("source_paths",[]),"time_basis":data.get("time_basis"),"aggregation_policy":data.get("aggregation_policy"),"review_flags":data.get("review_flags",[]),"status":data.get("status"),"warning":data.get("warning"),"conflicts":data.get("conflicts",[])}
+    return payload
+
+def _trusted_snapshot(store, sid, sample):
+    """Load a sample's immutable snapshot after checking its strategy boundary."""
+    strategy = next(x for x in store.list() if x["id"] == sid)
+    sp = resolve_snapshot(store.project, store._folder_path(strategy), sample)
+    try:
+        z = json.loads(sp.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError("source sample snapshot is unavailable") from exc
+    _reject_retired_wind_dataset(z)
+    expected = {"dataset_id": sample.get("dataset_id"), "contract_id": sample.get("contract_id"), "timeframe": sample.get("timeframe")}
+    for key, value in expected.items():
+        if z.get(key, value) != value:
+            raise ValueError(f"source snapshot {key} does not match sample")
+    return {"dataset_id":z.get("dataset_id", expected["dataset_id"]),"contract_id":z.get("contract_id", expected["contract_id"]),"symbol":z.get("symbol", expected["contract_id"].split(":")[-1]),"timeframe":z.get("timeframe", expected["timeframe"]),"source":z.get("source"),"bars":z.get("bars",[]),"source_manifest":z.get("source_manifest"),"source_paths":z.get("source_paths",[]),"time_basis":z.get("time_basis"),"aggregation_policy":z.get("aggregation_policy"),"review_flags":z.get("review_flags",[]),"status":z.get("status"),"warning":z.get("warning"),"conflicts":z.get("conflicts",[])}
+
+def prepare_copied_sample(store, sid, payload):
+    """Prepare a POST copy from a trusted same-strategy sample snapshot."""
+    copy_id = payload.get("copy_from_sample_id")
+    if not isinstance(copy_id, str) or not copy_id.startswith("S-"):
+        raise ValueError("invalid copy_from_sample_id")
+    origin = next((x for x in store.samples(sid, include_deleted=True) if x["id"] == copy_id), None)
+    if not origin or origin.get("deleted"):
+        raise ValueError("copy source sample not found")
+    for key in ("contract_id", "timeframe", "dataset_id"):
+        if key in payload and payload[key] != origin.get(key):
+            raise ValueError(f"{key} does not match copy source sample")
+    trusted = _trusted_snapshot(store, sid, origin)
+    copied = dict(payload)
+    copied["contract_id"] = origin["contract_id"]
+    copied["timeframe"] = origin["timeframe"]
+    copied["dataset_id"] = origin["dataset_id"]
+    copied.pop("copy_from_sample_id", None)
+    copied["copied_from_sample_id"] = copy_id
+    # Any client dataset_snapshot is intentionally discarded by enrich_sample,
+    # which reconstructs it from this trusted data object.
+    copied["_legacy_line_unchanged"] = _legacy_line_unchanged(origin.get("entry_stop_loss"), copied.get("entry_stop_loss"))
+    return copied, trusted
+
+
+def bind_strategy_context(store, sid, payload, *, old=None):
+    """Derive immutable research semantics from the trusted strategy record."""
+    strategy = store._item(sid)
+    context = old.get("strategy_context") if old else None
+    if context is None:
+        purpose = strategy.get("purpose", "entry")
+        context = {"purpose": purpose,
+                   "research_object": strategy.get("research_object", None if purpose == "evolution" else "ma"),
+                   "focus_ma_periods": list(strategy.get("focus_ma_periods", []))}
+    for key, expected in context.items():
+        if key in payload and payload[key] != expected:
+            raise ValueError(f"sample {key} does not match its strategy context")
+    payload["purpose"] = context["purpose"]
+    payload["research_object"] = context["research_object"]
+    payload["focus_ma_periods"] = list(context["focus_ma_periods"])
+    payload["strategy_context"] = dict(context)
+    payload["storage_generation"] = "v2"
+    return payload
+
+class Handler(BaseHTTPRequestHandler):
+    store=Store(PROJECT)
+    _matching=None
+    _matching_lock=threading.Lock()
+    def matching(self):
+        cls=self.__class__
+        with cls._matching_lock:
+            if cls._matching is None or cls._matching.store is not self.store:
+                cls._matching=MatchingStore(self.store, lambda symbol, timeframe, cid: bars(PROJECT,symbol,timeframe,0,cid))
+            return cls._matching
+    def _reject_evolution_rules(self, sid):
+        # Kept as a strategy existence check for legacy route call sites.
+        # MatchingStore dispatches by schema and rejects cross-purpose rules.
+        self.store._item(sid)
+    def log_message(self,*args): pass
+    def send(self, obj, code=200):
+        raw=json.dumps(obj,ensure_ascii=False,allow_nan=False).encode(); self.send_response(code); self.send_header("Content-Type","application/json; charset=utf-8"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw)
+    def send_json_bytes(self, raw, code=200):
+        self.send_response(code); self.send_header("Content-Type","application/json; charset=utf-8"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw)
+    def send_text(self, value, code=200):
+        raw=value.encode("utf-8"); self.send_response(code); self.send_header("Content-Type","text/plain; charset=utf-8"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw)
+    def _write_guard(self):
+        host=self.headers.get("Host","").split(":")[0].lower()
+        if host not in ("127.0.0.1","localhost"): raise PermissionError("loopback host required")
+        origin=self.headers.get("Origin")
+        port=getattr(self.server,"server_port",8780)
+        if origin:
+            from urllib.parse import urlparse
+            parsed=urlparse(origin)
+            if parsed.hostname not in ("127.0.0.1","localhost") or parsed.port not in (None,port): raise PermissionError("cross-origin write denied")
+    def body(self):
+        if self.headers.get("Content-Type","").split(";",1)[0].lower()!="application/json": raise ValueError("application/json required")
+        n=int(self.headers.get("Content-Length",0));
+        if n>5_000_000: raise ValueError("request too large")
+        value=json.loads(self.rfile.read(n) or b"{}")
+        def check(x):
+            if isinstance(x,float) and not math.isfinite(x): raise ValueError("non-finite number")
+            if isinstance(x,dict): [check(v) for v in x.values()]
+            if isinstance(x,list): [check(v) for v in x]
+        check(value); return value
+    def do_OPTIONS(self): self.send({},204)
+    def do_GET(self):
+        u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
+        try:
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+                rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
+                root=HERE/"static"
+                target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
+                if u.path=="/app.js": target=(root/"app.js").resolve()
+                if u.path=="/styles.css": target=(root/"styles.css").resolve()
+                allowed_root=root/"vendor" if rel.startswith("vendor/") else root
+                if not target.is_file() or not target.is_relative_to(allowed_root.resolve()): self.send({"error":"not_found"},404); return
+                raw=target.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(target))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw); return
+            if u.path=="/api/catalog":
+                ma=[{"period":p,"color":c,"width":w} for p,c,w in zip(MA_PERIODS,MA_COLORS,MA_WIDTHS)]
+                self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
+            if u.path=="/api/scan-date-bounds":
+                raw=q.get("targets", [""])[0]
+                self.send(scan_date_bounds(json.loads(raw))); return
+            if u.path=="/api/saved-annotations":
+                cid=q.get("contract_id",[""])[0]; tf=_canonical_timeframe(q.get("timeframe",[""])[0])
+                if not cid or not tf: self.send({"error":"contract_id and timeframe are required"},400); return
+                self.send(_saved_annotation_projection(self.store,cid,tf)); return
+            if u.path=="/api/rule-template":
+                if q.get("purpose", [None])[0] == "evolution":
+                    self.send({"rule":{"schema":"research.evolution-rule/v1","rule_id":"example-evolution-shape","version":"v1","name":"行情演变格式示例 / 未验证","status":"candidate","purpose":"evolution","decision":"completed_bar_close","orientations":["up","down"],"dedup":"first_confirmation","stages":[{"id":"stage-a","name":"阶段 A","start_offset":-2,"end_offset":-1,"conditions":[{"feature":"ma_slope","params":{"period":5,"lookback":1},"op":"gte","threshold":0}]},{"id":"stage-b","name":"阶段 B","start_offset":0,"end_offset":0,"conditions":[{"feature":"ma_slope","params":{"period":5,"lookback":1},"op":"gte","threshold":0}]}],"description":"仅用于验证导入和扫描链路的中性示例；不代表 STR-0006 结论或有效策略。"}}); return
+                self.send({"rule":{"schema":"research.rule/v1","rule_id":"example-completed-bar-ma","version":"v1","name":"格式示例 / 未验证","status":"candidate","purpose":"entry","directions":["long","short"],"decision":"completed_bar_close","conditions":[{"feature":"ma_spread","params":{"period":5,"other_period":20},"op":"gt","threshold":0,"offset":0}],"boxes":{"context":{"bars_before":8,"bars_after":3},"entry_ma":{"bars_before":2,"bars_after":0},"entry_candles":{"bars_before":1,"bars_after":0}},"description":"格式示例，未验证；方向值按 long/short 镜像解释。"}}); return
+            if u.path=="/api/strategies": self.send({"strategies":[{**x,"sample_count":len(self.store.samples(x["id"])),"path":x["folder"],"markdown_url":f"/api/strategies/{x['id']}/markdown","markdown_path":str(self.store.markdown_path(x).resolve()),"legacy_markdown_path":str(self.store.legacy_markdown_path(x).resolve())} for x in self.store.list()]}); return
+            if len(parts)==3 and parts[:2]==["api","strategies"]:
+                sid=parts[2]; x=next(x for x in self.store.list() if x["id"]==sid); self.send({"strategy":x,"samples":[_sample_api_view(s) for s in self.store.samples(sid)],"folder_delete_supported":True}); return
+            if len(parts)==5 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[4]:
+                sid,sample_id=parts[2],parts[4]
+                strategy=next(x for x in self.store.list() if x["id"]==sid)
+                sample=next(x for x in self.store.samples(sid) if x.get("id")==sample_id)
+                view=_sample_api_view(sample); view.pop("dataset_snapshot",None); view.pop("snapshot",None)
+                self.send({"strategy":{"id":strategy["id"],"name":strategy.get("name"),"purpose":strategy.get("purpose")},"sample":view}); return
+            if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5]=="annotation-geometry":
+                sid,sample_id=parts[2],parts[4]
+                strategy=next(x for x in self.store.list() if x["id"]==sid)
+                sample=next(x for x in self.store.samples(sid) if x.get("id")==sample_id)
+                try:
+                    _,snapshot=load_verified_snapshot(self.store.project,self.store._folder_path(strategy),sample)
+                    self.send(build_saved_annotation_geometry(sample,snapshot))
+                except ValueError as exc:
+                    self.send({"error":"annotation_geometry_unavailable","message":str(exc)},404)
+                return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="rules": self._reject_evolution_rules(parts[2]); self.send(self.matching().list_rules(parts[2])); return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="research": self.send(self.store.research_contract(parts[2])); return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="review-progress": self.send({"review_progress":self.store.review_progress(parts[2])}); return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="scans": self._reject_evolution_rules(parts[2]); self.send({"runs":self.matching().list_runs(parts[2])}); return
+            if len(parts)==5 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="scans": self._reject_evolution_rules(parts[2]); self.send(self.matching().get_run(parts[2],parts[4])); return
+            if len(parts)==8 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="scans" and parts[5]=="matches" and parts[7]=="dataset":
+                self._reject_evolution_rules(parts[2]); result=_dataset_for_match(self.matching(),parts[2],parts[4],parts[6]); self.send(result); return
+            if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5]=="dataset":
+                sid,sample_id=parts[2],parts[4]; sample=next(x for x in self.store.samples(sid,include_deleted=True) if x["id"]==sample_id)
+                try: p,snap=load_verified_snapshot(self.store.project, self.store._folder_path(next(x for x in self.store.list() if x["id"]==sid)), sample)
+                except ValueError as exc:
+                    if "来源已退役" in str(exc): self.send({"error":"source_retired","message":str(exc)},410)
+                    else: self.send({"error":"snapshot_not_found"},404)
+                    return
+                response={"dataset_id":sample["dataset_id"],"contract_id":sample["contract_id"],"symbol":sample["contract_id"].split(":")[-1],"timeframe":sample["timeframe"],"status":snap.get("status","available"),"source":snap.get("source"),"bars":snap.get("bars",[]),"time_basis":snap.get("time_basis"),"source_manifest":snap.get("source_manifest"),"source_paths":snap.get("source_paths",[]),"aggregation_policy":snap.get("aggregation_policy"),"review_flags":snap.get("review_flags",[]),"warning":snap.get("warning"),"conflicts":snap.get("conflicts",[])}
+                raw=json.dumps(response,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode("utf-8")
+                self.send_json_bytes(raw); return
+            if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5] in ("snapshot", "chart"):
+                sid, sample_id = parts[2], parts[4]
+                sample = next(x for x in self.store.samples(sid, include_deleted=True) if x["id"] == sample_id)
+                try:
+                    _reject_retired_wind_dataset(sample)
+                except ValueError as exc:
+                    self.send({"error":"source_retired","message":str(exc)},410); return
+                raw_path = sample.get("chart_snapshot_path") or sample.get("snapshot_image_path")
+                p = ((self.store.project / raw_path).resolve() if raw_path and not Path(raw_path).is_absolute() else Path(raw_path).resolve()) if raw_path else None
+                strategy_root = self.store._folder_path(self.store._item(sid))
+                allowed = False
+                if p:
+                    for root in (self.store._machine_dir(self.store._item(sid), "snapshots"), strategy_root / "snapshots"):
+                        try:
+                            relative = p.relative_to(root.resolve())
+                            current = root
+                            unsafe = False
+                            for part in relative.parts:
+                                current = current / part
+                                try: info = os.lstat(current)
+                                except FileNotFoundError: unsafe = True; break
+                                if os.path.islink(current) or getattr(info, "st_file_attributes", 0) & 0x400: unsafe = True; break
+                            if not unsafe and p.is_file(): allowed = True; break
+                        except (ValueError, OSError):
+                            continue
+                if not allowed: self.send({"error":"snapshot_image_not_found","status":sample.get("chart_snapshot_status","unavailable")},404); return
+                raw = p.read_bytes(); self.send_response(200); self.send_header("Content-Type", "image/svg+xml; charset=utf-8"); self.send_header("Content-Length", str(len(raw))); self.end_headers(); self.wfile.write(raw); return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="markdown":
+                x=next(x for x in self.store.list() if x["id"]==parts[2]); p=self.store.markdown_path(x); p = p if p.exists() else self.store.legacy_markdown_path(x); self.send_text(p.read_text(encoding="utf-8")); return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="reviewed-export":
+                result=self.store.latest_reviewed_export(parts[2]);
+                if not result: self.send({"export":None}); return
+                result["historical"]=True; result["current_entrypoint_url"]=f"/api/strategies/{parts[2]}/markdown"; result["markdown_url"]=f"/api/strategies/{parts[2]}/batches/{result['batch_id']}/reviewed-matches.md"; result["json_url"]=f"/api/strategies/{parts[2]}/batches/{result['batch_id']}/reviewed-matches.json"; self.send({"export":result}); return
+            if len(parts)==6 and parts[:2]==["api","strategies"] and parts[3]=="batches" and parts[5] in ("reviewed-matches.md","reviewed-matches.json"):
+                strategy=next((x for x in self.store.list() if x["id"]==parts[2]),None)
+                if not strategy: self.send({"error":"strategy not found"},404); return
+                suffix=".md" if parts[5].endswith(".md") else ".json"
+                path=self.store._machine_dir(strategy,"batches")/f"{parts[4]}.reviewed-matches{suffix}"
+                if not path.is_file(): self.send({"error":"reviewed export not found"},404); return
+                if suffix==".json": self.send(json.loads(path.read_text(encoding="utf-8"))); return
+                self.send_text("> 历史复核资料：仅供追溯，不是当前研究入口。当前研究请从策略的研究进度与当前研究资料进入。\n\n" + path.read_text(encoding="utf-8")); return
+            if u.path=="/api/bars":
+                cid=q.get("contract_id",[""])[0]; symbol=q.get("symbol",[cid.split(":")[-1]])[0]
+                # The HTTP handler treats this object as read-only and encodes
+                # it immediately.  Avoid a full deep copy of thousands of
+                # bars on a warm adapter cache hit; all mutable sample flows
+                # keep the default defensive-copy behavior.
+                dataset=bars(PROJECT,symbol,q.get("timeframe",["1d"])[0],int(q.get("limit",[2000])[0]),cid,copy_result=False)
+                self.send_json_bytes(_bars_json_bytes(dataset)); return
+            self.send({"error":"not_found"},404)
+        except (KeyError,ValueError,StopIteration) as e: self.send({"error":str(e)},404)
+        except Exception as e: self.send({"error":str(e)},500)
+    def do_POST(self):
+        u=urlparse(self.path); parts=[x for x in u.path.split('/') if x]
+        try: self._write_guard(); b=self.body()
+        except Exception as e: self.send({"error":str(e)},403 if isinstance(e,PermissionError) else 400); return
+        try:
+            if u.path=="/api/strategies": self.send({"strategy":self.store.create(str(b["name"]), b.get("purpose", "entry"), b.get("research_object"), b.get("focus_ma_periods", []))},201); return
+            if len(parts)==5 and parts[:3]==["api","strategies",parts[2]] and parts[3:]==["research","refresh"]: self.send(self.store.refresh_research(parts[2])); return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="rules":
+                self._reject_evolution_rules(parts[2])
+                if set(b)!={"rule"}: raise ValueError("body must contain rule")
+                self.send({"rule":self.matching().put_rule(parts[2],b["rule"])},201); return
+            if len(parts)==5 and parts[:3]==["api","strategies",parts[2]] and parts[3:]==["rules","reload"]:
+                self._reject_evolution_rules(parts[2])
+                self.send(self.matching().reload_rules(parts[2])); return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="scans":
+                self._reject_evolution_rules(parts[2])
+                self.send({"run":self.matching().start_scan(parts[2],b)},202); return
+            if len(parts)==8 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="scans" and parts[5]=="matches" and parts[7]=="feedback":
+                self._reject_evolution_rules(parts[2])
+                result=self.matching().add_feedback(parts[2],parts[4],parts[6],b)
+                try: self.store.refresh_markdown(parts[2])
+                except Exception: result["markdown_refresh_warning"]="评价已保存，研究说明尚未刷新；生成下一轮资料时重试。"
+                self.send(result); return
+            if len(parts)==8 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="scans" and parts[5]=="matches" and parts[7]=="disposition":
+                self.send(self.matching().set_disposition(parts[2],parts[4],parts[6],b)); return
+            if len(parts)==8 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="scans" and parts[5]=="matches" and parts[7]=="collect":
+                sid,rid,mid=parts[2],parts[4],parts[6]
+                if b not in ({},None): raise ValueError("collect body must be empty")
+                frozen=_dataset_for_match(self.matching(),sid,rid,mid); match=frozen["match"]; strategy=self.store._item(sid)
+                fingerprint=match.get("fingerprint")
+                if not isinstance(fingerprint,str) or len(fingerprint)!=64 or any(c not in "0123456789abcdef" for c in fingerprint): raise ValueError("match fingerprint is missing or invalid")
+                run_folder=self.matching()._run_folder(sid,rid); rule=json.loads((run_folder/"rule.json").read_text(encoding="utf-8"))
+                source_match={"fingerprint":fingerprint,"run_id":rid,"match_id":mid,"rule_id":match.get("rule_id"),"rule_version":match.get("rule_version")}
+                source_annotation={"schema":"machine-match-source/v1","fingerprint":fingerprint,"run_id":rid,"match_id":mid,"rule_id":match.get("rule_id"),"rule_version":match.get("rule_version"),"rule_schema":rule.get("schema"),"signal_time":match.get("signal_time"),"signal_source_time":match.get("signal_source_time"),"overall_range":match.get("overall_range"),"process_stages":match.get("process_stages"),"original_match":match,"latest_user_feedback":frozen.get("feedback")}
+                common={"contract_id":match.get("contract_id",frozen["dataset"].get("contract_id")),"timeframe":match.get("timeframe",frozen["dataset"].get("timeframe")),"dataset_id":match.get("dataset_id",frozen["dataset"].get("dataset_id")),"ma_config":{"periods":list(strategy.get("focus_ma_periods") or [3,5,10,20,35,50,60])},"dataset_snapshot":frozen["dataset"]}
+                if strategy.get("purpose")=="evolution":
+                    stages=[dict(x) for x in match.get("stages",[]) if isinstance(x,dict)]
+                    if not stages: raise ValueError("machine match has no stage annotations and cannot be collected as an evolution sample")
+                    payload={**common,"purpose":"evolution","schema_version":3,"title":f"扫描候选 {rule.get('rule_id')}@{rule.get('version')}","narrative":"由机器规则命中生成的候选观察；不表示人工画框、独立重复证据或已验证结论。","overall_range":match.get("overall_range"),"stages":stages,"relations":[],"confirmation_time":match.get("signal_time")}
+                elif rule.get("schema")=="research.process-rule/v1":
+                    feedback=frozen.get("feedback") or {}
+                    payload={**common,"purpose":strategy.get("purpose"),"direction":match.get("direction"),"category":"pending","outcome":feedback.get("outcome"),"context":match.get("context"),"overall_range":match.get("overall_range"),"process_stages":[dict(x) for x in (match.get("process_stages") or []) if isinstance(x,dict)],"entry_ma":match.get("entry_ma"),"entry_candles":match.get("entry_candles"),"exit_ma":match.get("exit_ma"),"exit_candles":match.get("exit_candles"),"entry_time":None,"exit_time":None,"confirmation_time":match.get("signal_time"),"note":"由机器规则命中收录的候选观察；不表示人工画框或独立重复证据。"}
+                    payload=bind_strategy_context(self.store,sid,payload)
+                else:
+                    feedback=frozen.get("feedback") or {}
+                    payload={**common,"purpose":strategy.get("purpose"),"direction":match.get("direction"),"category":"pending","outcome":feedback.get("outcome"),"context":match.get("context"),"entry_ma":match.get("entry_ma"),"entry_candles":match.get("entry_candles"),"exit_ma":match.get("exit_ma"),"exit_candles":match.get("exit_candles"),"entry_time":None,"exit_time":None,"confirmation_time":match.get("signal_time"),"note":"由机器规则命中收录的候选观察；不表示人工画框或独立重复证据。"}
+                    payload=bind_strategy_context(self.store,sid,payload)
+                collected=self.store.add_sample(sid,enrich_sample(payload,frozen["dataset"]),source_match=source_match,source_annotation=source_annotation,idempotent=True)
+                self.send(collected,200 if collected["already_exists"] else 201); return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="open-folder":
+                strategy=next(x for x in self.store.list() if x["id"]==parts[2])
+                folder=self.store.validate_strategy_folder(strategy)
+                if not folder.is_dir():
+                    raise ValueError("strategy folder is unavailable")
+                # Use an argument list and a validated path.  No shell parsing
+                # is involved, and the strategy folder cannot escape the
+                # configured strategy root.
+                _open_strategy_folder(folder)
+                self.send({"opened":True,"path":str(folder)}); return
+            if len(parts)==4 and parts[0:2]==["api","strategies"] and parts[3]=="samples":
+                b = bind_strategy_context(self.store, parts[2], b)
+                if "manual_capture_source" in b: raise ValueError("manual_capture_source is server-owned")
+                trusted = None
+                allow_legacy = False
+                if b.get("copy_from_sample_id") is not None:
+                    b, trusted = prepare_copied_sample(self.store, parts[2], b)
+                    allow_legacy = bool(b.pop("_legacy_line_unchanged", False))
+                if trusted is None and b.get("source_match_capture") is not None:
+                    data = _trusted_manual_capture_source(self.matching(), parts[2], b)
+                else:
+                    data = trusted if trusted is not None else _dataset_for_new_sample(b)
+                self.send({"sample":self.store.add_sample(parts[2],enrich_sample(b, data, allow_legacy_unanchored=allow_legacy)),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])},201); return
+            if len(parts)==4 and parts[0:2]==["api","strategies"] and parts[3]=="batches":
+                self.store._item(parts[2])
+                self.send({"error":"batch_creation_retired","message":"当前研究不再创建批次；连续研究请从研究进度入口更新当前研究资料。","replacement":"POST /api/strategies/{strategy_id}/research/refresh","migration":"python scripts/migrate_continuous.py --dry-run"},410); return
+            self.send({"error":"not_found"},404)
+        except Exception as e:
+            if isinstance(e, DatasetVersionUnavailable): self.send({"error":str(e),"code":e.code},409)
+            else: self.send({"error":str(e)},409 if "revision_conflict" in str(e) or "already exists with different content" in str(e) else 404 if isinstance(e,KeyError) else 400)
+    def do_PATCH(self):
+        u=urlparse(self.path); parts=[x for x in u.path.split('/') if x]
+        try: self._write_guard(); b=self.body()
+        except Exception as e: self.send({"error":str(e)},403 if isinstance(e,PermissionError) else 400); return
+        try:
+            if len(parts)==3 and parts[:2]==["api","strategies"]:
+                if "research_progress" in b:
+                    if len(b) != 1: raise ValueError("research_progress must be patched separately")
+                    self.send({"strategy":self.store.update_research_progress(parts[2], b["research_progress"])}); return
+                self.send({"strategy":self.store.update_strategy(parts[2], b)}); return
+            if len(parts)==5 and parts[:2]==["api","strategies"] and parts[3]=="samples":
+                old=next(x for x in self.store.samples(parts[2],include_deleted=True) if x["id"]==parts[4])
+                if "correction_history" in b: raise ValueError("correction_history is server-owned")
+                if "manual_capture_source" in b and b["manual_capture_source"] != old.get("manual_capture_source"): raise ValueError("manual_capture_source is server-owned")
+                expected_revision=b.pop("expected_revision", None)
+                correction=b.pop("correction", None)
+                if correction is not None and (not isinstance(correction,dict) or not isinstance(correction.get("reason"),str) or not correction["reason"].strip() or not isinstance(correction.get("source"),str) or not correction["source"].strip()):
+                    raise ValueError("correction.reason and correction.source are required")
+                if expected_revision is not None and expected_revision != old.get("revision",1): raise ValueError("revision_conflict")
+                # Old UI PATCH uses decision_time.  Map it before merging so an
+                # existing canonical entry_time cannot mask the user's edit.
+                if "decision_time" in b and "entry_time" not in b: b["entry_time"] = b["decision_time"]
+                for key in ("contract_id", "timeframe", "dataset_id"):
+                    if key in b and b[key] != old.get(key): raise ValueError(f"{key} is immutable for a sample")
+                if "snapshot_path" in b and b["snapshot_path"] != old.get("snapshot_path"): raise ValueError("snapshot_path is immutable for a sample")
+                b = bind_strategy_context(self.store, parts[2], b, old=old)
+                merged={**old,**b}; trusted=None
+                allow_legacy = _legacy_line_unchanged(old.get("entry_stop_loss"), merged.get("entry_stop_loss"))
+                if merged.get("dataset_id")==old.get("dataset_id") and old.get("snapshot_path"):
+                    trusted = _trusted_snapshot(self.store, parts[2], old)
+                self.send({"sample":self.store.update_sample(parts[2],parts[4],enrich_sample(merged,trusted,allow_legacy_unanchored=allow_legacy), expected_revision=expected_revision, correction=correction),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])}); return
+            self.send({"error":"not_found"},404)
+        except Exception as e: self.send({"error":str(e)},409 if "revision_conflict" in str(e) else 400)
+    def do_PUT(self):
+        parts=[x for x in urlparse(self.path).path.split('/') if x]
+        try: self._write_guard(); b=self.body()
+        except Exception as e: self.send({"error":str(e)},403 if isinstance(e,PermissionError) else 400); return
+        try:
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="review-progress": self.send({"review_progress":self.store.update_review_progress(parts[2],b)}); return
+            self.send({"error":"not_found"},404)
+        except Exception as e: self.send({"error":str(e)},409 if "revision_conflict" in str(e) else 400)
+    def do_DELETE(self):
+        parts=[x for x in self.path.split('/') if x]
+        try: self._write_guard()
+        except Exception as e: self.send({"error":str(e)},403); return
+        try:
+            n=int(self.headers.get("Content-Length",0) or 0)
+            if n:
+                b=self.body()
+                if not isinstance(b,dict) or set(b)-{"delete_folder","expected_folder_path"}:
+                    raise ValueError("delete body may contain only delete_folder and expected_folder_path")
+                if "delete_folder" in b and type(b["delete_folder"]) is not bool:
+                    raise ValueError("delete_folder must be a boolean")
+                if "expected_folder_path" in b and not isinstance(b["expected_folder_path"],str):
+                    raise ValueError("expected_folder_path must be a string")
+            else:
+                b={}
+            if len(parts)==3 and parts[:2]==["api","strategies"]:
+                result=self.matching().delete_strategy(parts[2],delete_folder=b.get("delete_folder",False),expected_folder_path=b.get("expected_folder_path"))
+                self.send({"deleted":True,**result}); return
+            if len(parts)==5 and parts[:2]==["api","strategies"] and parts[3]=="samples": self.store.delete_sample(parts[2],parts[4]); self.send({"deleted":True,"strategy":next(x for x in self.store.list() if x["id"]==parts[2])}); return
+            self.send({"error":"not_found"},404)
+        except Exception as e:
+            from matching_store import ActiveScanConflict
+            code=409 if isinstance(e,ActiveScanConflict) else 500 if isinstance(e,RuntimeError) else 400
+            if isinstance(e,KeyError): code=404
+            self.send({"error":str(e)},code)
+
+def main():
+    import argparse
+    ap=argparse.ArgumentParser(); ap.add_argument("--port",type=int,default=int(os.environ.get("RESEARCH_UI_PORT","8780"))); ap.add_argument("--storage-root",type=Path,default=None); args=ap.parse_args()
+    if args.storage_root: Handler.store=Store(PROJECT,args.storage_root)
+    ThreadingHTTPServer(("127.0.0.1",args.port),Handler).serve_forever()
+if __name__=="__main__": main()

@@ -1,0 +1,90 @@
+{
+  "schema": "dynamic-entry-engine-validation/v1",
+  "recorded_at_utc": "2026-10-12T09:51:29.641490+00:00",
+  "engine_version": "process-rule-engine/v1.2",
+  "status": "passed_frozen_pending_root_publish_authorization",
+  "checks": [
+    {
+      "name": "python_rule_matching_process_evolution",
+      "command": "python -m unittest tests.test_rule_matching tests.test_process_rule_engine tests.test_evolution_rule_engine",
+      "workdir": "research-ui",
+      "exit_code": 0,
+      "tests_run": 45,
+      "result": "passed",
+      "output": "Ran 45 tests in 4.201s; OK"
+    },
+    {
+      "name": "frontend_pure_tests",
+      "command": "node research-ui/tests/test_frontend.cjs",
+      "workdir": ".",
+      "exit_code": 0,
+      "tests_run": null,
+      "result": "passed",
+      "output": "frontend pure tests passed"
+    },
+    {
+      "name": "publisher_prepare_read_only",
+      "command": "dynamic_entry_publish.prepare()",
+      "result": "passed_read_only",
+      "analysis_sha256": "04633f50eef4ca1e8dc74e75720aff9a31dddc3e6e826db7aac4ccdefd00d1f4",
+      "target_count": 2,
+      "protected_input_count": 19,
+      "baseline_feedback_event_count": 13,
+      "receipt_absent": true
+    }
+  ],
+  "equivalence_evidence": {
+    "test": "test_optimized_scan_matches_unoptimized_reference_exactly",
+    "oracle_method": "Compile current engine source in-memory after reversing the needed-row gate and suffix feasible-length pruning; compare full matches, errors, stage evidence, and diagnostics across four fixtures.",
+    "lazy_stage_materialization": "Not reversed by the oracle; reviewed as deferred output construction after the successful-path decision, without changing match predicates or branch ordering.",
+    "window_gate_call_count": "1000-row fixture with two target rows invokes _match_at exactly 3 times: immediately preceding row plus both targets."
+  },
+  "scope": "No publish, scan, receipt write, feedback write, service restart, or engine source edit after validation.",
+  "source_fingerprints": [
+    {
+      "path": "research-ui/process_rule_engine.py",
+      "size_bytes": 17144,
+      "sha256": "eca925feff4202a1319b30b107d13aa959832cb23de283302fadab688828078d"
+    },
+    {
+      "path": "research-ui/rule_engine.py",
+      "size_bytes": 16060,
+      "sha256": "4c8afb4bc900b3258de87dfa87e5f466fd71c6a6e2dd998b90761556bcb2acfc"
+    },
+    {
+      "path": "research-ui/quality.py",
+      "size_bytes": 8952,
+      "sha256": "c020c2ace94f4e1bfc291ab9cef1ba96036e94e1b9ead23d375e5e14d414be75"
+    },
+    {
+      "path": "research-ui/static/app.js",
+      "size_bytes": 283446,
+      "sha256": "ed4fac7e84886584684a20ec5070b6c0b54126440e8acded7cdc9840be1eb75e"
+    },
+    {
+      "path": "research-ui/tests/test_process_rule_engine.py",
+      "size_bytes": 10929,
+      "sha256": "8a057e4bb01dd02754e74c797ecd2992843707ef28024721b2c9bf86754108bb"
+    },
+    {
+      "path": "research-ui/tests/test_rule_matching.py",
+      "size_bytes": 26864,
+      "sha256": "822e8c3f68666730d720355bea33a1ef28faf2b41e3f7fbd4aa7409d3d2943b7"
+    },
+    {
+      "path": "research-ui/tests/test_evolution_rule_engine.py",
+      "size_bytes": 6352,
+      "sha256": "e742b9e6b173c4fa9520bfc33ed0dab11cb8af9b6683d3897aaaa3e8e50d1f11"
+    },
+    {
+      "path": "research-ui/tests/test_frontend.cjs",
+      "size_bytes": 102017,
+      "sha256": "e883e7f6cb2318a2b23a8ae4bfaf3162913fc759b0321bddea61fad087d12ff9"
+    },
+    {
+      "path": "strategy-research-v2/STR-V2-0006_入场研究_S2-M35M60/当前研究/平台验收/dynamic_entry_publish.py",
+      "size_bytes": 24462,
+      "sha256": "5f797f2f50228bf16a3cb20edb812d11fc5f718c5c79f636d06bda31e6da28e2"
+    }
+  ]
+}

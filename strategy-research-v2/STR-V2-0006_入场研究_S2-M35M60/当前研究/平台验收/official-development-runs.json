@@ -1,0 +1,356 @@
+{
+  "receipt_id": "56e26390-262c-4632-b458-02c23e62e61c",
+  "created_at": "2026-10-10T17:20:29.099686+00:00",
+  "strategy_id": "STR-V2-0006",
+  "candidate_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\候选规则.json",
+  "candidate_sha256": "9362bcad8e69e1e2a01dac3121234016dd35eaaea5e91ea19071ed3a4c3f567a",
+  "rule_id": "str-v2-0006-s2-m35m60-ma10-return",
+  "version": "v1",
+  "engine_expected": "process-rule-engine/v1.1",
+  "quality_policy_expected": "review-required-research/v1",
+  "store_root": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2",
+  "scan_classification": "development-fit only; not independent validation",
+  "dataset_loader": "snapshot_resolver.load_verified_snapshot; no live market adapter",
+  "protected_before": {
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples": {
+      "current-index.json": "7375e1ffb2c5db5c9537ba95a8bc6ac5a900183830898b8167654a33b0ff2e00",
+      "S-0001.json": "c3dc5871c4300d7a0ea0603ce0f04f679f50e17ce25413f207cca53dadc03c48",
+      "S-0002.json": "6c2f3a3fb3ee55bdc9c2161f31342901b129a6bda79e5bdbb6dd693642da1217",
+      "S-0003.json": "66467152586a0e29327630a9eac696005663174f932a5461ab717926b906d057",
+      "revisions\\S-0001.r000001.json": "8abafce837245313d1250e17c1a656bca9ea3214a355c4a2a9c44f6748276428",
+      "revisions\\S-0001.r000002.json": "0aa4125bbf66d8f5b573cbdf419911bed233de89a4bb3f5e8a5911e4e1dd5150",
+      "revisions\\S-0001.r000003.json": "ce0367b97116e9a813824e40278a8d974dad95188dde9661b65d7c024c2c5911",
+      "revisions\\S-0001.r000004.json": "c3dc5871c4300d7a0ea0603ce0f04f679f50e17ce25413f207cca53dadc03c48",
+      "revisions\\S-0002.r000001.json": "6c2f3a3fb3ee55bdc9c2161f31342901b129a6bda79e5bdbb6dd693642da1217",
+      "revisions\\S-0003.r000001.json": "66467152586a0e29327630a9eac696005663174f932a5461ab717926b906d057"
+    },
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets": {
+      "tianqin_KQ.i@CFFEX.IM_30m_b9d1a5158053d6e6293e-b6aabd28388a155b240e9d80.json": "89ce842dcd2e36b69d745977d5b66bb4d923900c908545249c729578bb3c2fce",
+      "tianqin_KQ.i@CZCE.SH_240m_8b873913f085580d4e07-9fb7c100c966fa3f2c1a325a.json": "0fdda9a8d699449af652cf5f933ca62a07fffe770fbab999094c2df58fa4cfa0",
+      "tianqin_KQ.i@CZCE.SH_2d_88fd21e22f8c2fa798c0-2009bb99f8900655f35f505a.json": "503207ba2006165271e38197cab213f19e35c85674d404fd3db6848d4371063c"
+    },
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\研究依据.json": "d696316f21e4be4cab2ba280377c6212b6c6dad376c3ec215ea437f28033293e",
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\已评价命中.json": "d416c6b4a779db334e0d436b9e8d2a3210c9be54838a2d9ca1a872eef10f4717",
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\index.json": "7c2716e5edd9d9c9881069c350d031b9184ad22a136c69f1ea26b566c574b0be"
+  },
+  "runs": [
+    {
+      "sample_id": "S-0001",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "timeframe": "30m",
+      "dataset_id": "tianqin:KQ.i@CFFEX.IM:30m:b9d1a5158053d6e6293e",
+      "from_time": 1790254800,
+      "to_time": 1791550800,
+      "status": "completed",
+      "run_id": "R-20261010T172029.112734Z-f12f3fc2",
+      "manifest_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172029.112734Z-f12f3fc2\\manifest.json",
+      "matches_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172029.112734Z-f12f3fc2\\matches.json",
+      "engine_version": "process-rule-engine/v1.1",
+      "quality_policy_version": "review-required-research/v1",
+      "match_count": 2,
+      "coverage": [
+        {
+          "contract_id": "tianqin:KQ.i@CFFEX.IM",
+          "timeframe": "30m",
+          "dataset_id": "tianqin:KQ.i@CFFEX.IM:30m:b9d1a5158053d6e6293e",
+          "row_count": 8056,
+          "scanned_row_count": 41,
+          "diagnostics": {
+            "total_rows": 8056,
+            "direction_count": 1,
+            "in_range_rows": 41,
+            "evaluated_candidates": 41,
+            "matched_candidates": 2,
+            "nonmatching_candidates": 39,
+            "excluded_candidates": 0,
+            "unprocessed_candidates": 0,
+            "reasons": {
+              "legacy_optional_flag_missing": 164
+            }
+          },
+          "first_source_time": "2022-08-10T09:30:00+08:00",
+          "last_source_time": "2026-10-09T14:30:00+08:00",
+          "source": "Tianqin",
+          "source_manifest": "market-data/raw/tianqin/index/20261009_151135_ccb8ebce/checkpoint.json",
+          "source_paths": [
+            "E:\\BaiduSyncdisk\\ProjectAI\\123\\market-data\\curated\\tianqin\\KQ.i@CFFEX.IM\\30m\\20261009_151135_ccb8ebce.csv"
+          ],
+          "time_basis": "Asia/Shanghai",
+          "aggregation_policy": {
+            "native": true,
+            "policy": "supplier_native_clock",
+            "series_kind": "weighted_index",
+            "open_interest_semantics": "exchange_open_interest"
+          },
+          "review_flags": [
+            "historical_sessions_not_independently_verified"
+          ],
+          "status": "review_required",
+          "warning": "天勤数据标记为待复核，仅供研究",
+          "conflicts": [],
+          "active_eligible": null,
+          "entry_allowed": null,
+          "quality_gate": {
+            "field": "warmup_sufficient",
+            "required_value": true,
+            "true_count": 0,
+            "false_count": 0,
+            "unknown_count": 8056,
+            "invalid_explicit_count": 0,
+            "warmup_basis": "derived_from_rule_dependencies",
+            "policy_version": "review-required-research/v1"
+          },
+          "research_admission": {
+            "allowed": true,
+            "policy_version": "review-required-research/v1",
+            "warning_flags": [
+              "historical_sessions_not_independently_verified"
+            ],
+            "blocking_reasons": [],
+            "source_status": "review_required"
+          },
+          "target_outcome": "matched",
+          "match_count": 2,
+          "evaluated_candidates": 41,
+          "excluded_candidates": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sample_id": "S-0002",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "timeframe": "240m",
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:240m:8b873913f085580d4e07",
+      "from_time": 1763640000,
+      "to_time": 1764964800,
+      "status": "completed",
+      "run_id": "R-20261010T172035.604264Z-6824abc2",
+      "manifest_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172035.604264Z-6824abc2\\manifest.json",
+      "matches_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172035.604264Z-6824abc2\\matches.json",
+      "engine_version": "process-rule-engine/v1.1",
+      "quality_policy_version": "review-required-research/v1",
+      "match_count": 3,
+      "coverage": [
+        {
+          "contract_id": "tianqin:KQ.i@CZCE.SH",
+          "timeframe": "240m",
+          "dataset_id": "tianqin:KQ.i@CZCE.SH:240m:8b873913f085580d4e07",
+          "row_count": 2190,
+          "scanned_row_count": 35,
+          "diagnostics": {
+            "total_rows": 2190,
+            "direction_count": 1,
+            "in_range_rows": 35,
+            "evaluated_candidates": 35,
+            "matched_candidates": 3,
+            "nonmatching_candidates": 32,
+            "excluded_candidates": 0,
+            "unprocessed_candidates": 0,
+            "reasons": {
+              "legacy_optional_flag_missing": 140
+            }
+          },
+          "first_source_time": "2023-09-15T20:00:00+08:00",
+          "last_source_time": "2026-10-09T12:00:00+08:00",
+          "source": "Tianqin",
+          "source_manifest": "market-data/raw/tianqin/index/20261009_151135_ccb8ebce/checkpoint.json",
+          "source_paths": [
+            "E:\\BaiduSyncdisk\\ProjectAI\\123\\market-data\\curated\\tianqin\\KQ.i@CZCE.SH\\240m\\20261009_151135_ccb8ebce.csv"
+          ],
+          "time_basis": "Asia/Shanghai",
+          "aggregation_policy": {
+            "native": true,
+            "policy": "supplier_native_clock",
+            "series_kind": "weighted_index",
+            "open_interest_semantics": "exchange_open_interest"
+          },
+          "review_flags": [
+            "historical_sessions_not_independently_verified"
+          ],
+          "status": "review_required",
+          "warning": "天勤数据标记为待复核，仅供研究",
+          "conflicts": [],
+          "active_eligible": null,
+          "entry_allowed": null,
+          "quality_gate": {
+            "field": "warmup_sufficient",
+            "required_value": true,
+            "true_count": 0,
+            "false_count": 0,
+            "unknown_count": 2190,
+            "invalid_explicit_count": 0,
+            "warmup_basis": "derived_from_rule_dependencies",
+            "policy_version": "review-required-research/v1"
+          },
+          "research_admission": {
+            "allowed": true,
+            "policy_version": "review-required-research/v1",
+            "warning_flags": [
+              "historical_sessions_not_independently_verified"
+            ],
+            "blocking_reasons": [],
+            "source_status": "review_required"
+          },
+          "target_outcome": "matched",
+          "match_count": 3,
+          "evaluated_candidates": 35,
+          "excluded_candidates": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "sample_id": "S-0003",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "timeframe": "2d",
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:2d:88fd21e22f8c2fa798c0",
+      "from_time": 1763424000,
+      "to_time": 1768780800,
+      "status": "completed",
+      "run_id": "R-20261010T172037.722563Z-132fa336",
+      "manifest_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172037.722563Z-132fa336\\manifest.json",
+      "matches_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172037.722563Z-132fa336\\matches.json",
+      "engine_version": "process-rule-engine/v1.1",
+      "quality_policy_version": "review-required-research/v1",
+      "match_count": 1,
+      "coverage": [
+        {
+          "contract_id": "tianqin:KQ.i@CZCE.SH",
+          "timeframe": "2d",
+          "dataset_id": "tianqin:KQ.i@CZCE.SH:2d:88fd21e22f8c2fa798c0",
+          "row_count": 368,
+          "scanned_row_count": 22,
+          "diagnostics": {
+            "total_rows": 368,
+            "direction_count": 1,
+            "in_range_rows": 22,
+            "evaluated_candidates": 22,
+            "matched_candidates": 1,
+            "nonmatching_candidates": 21,
+            "excluded_candidates": 0,
+            "unprocessed_candidates": 0,
+            "reasons": {
+              "legacy_optional_flag_missing": 88
+            }
+          },
+          "first_source_time": "2023-09-18T00:00:00+08:00",
+          "last_source_time": "2026-09-30T00:00:00+08:00",
+          "source": "Tianqin",
+          "source_manifest": "market-data/curated/tianqin/derived/KQ.i@CZCE.SH/2d/20261009_151135_ccb8ebce-agg-d861ecbfc4f8.manifest.json",
+          "source_paths": [
+            "E:\\BaiduSyncdisk\\ProjectAI\\123\\market-data\\curated\\tianqin\\derived\\KQ.i@CZCE.SH\\2d\\20261009_151135_ccb8ebce-agg-d861ecbfc4f8.csv"
+          ],
+          "time_basis": "Asia/Shanghai",
+          "aggregation_policy": {
+            "native": false,
+            "policy": "complete_only_1d_to_2d",
+            "series_kind": "weighted_index",
+            "open_interest_semantics": "exchange_open_interest",
+            "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+            "parent_versions": {
+              "1d": "20261009_151135_ccb8ebce"
+            }
+          },
+          "review_flags": [
+            "current_session_template_not_historical_proof",
+            "historical_sessions_not_independently_verified"
+          ],
+          "status": "review_required",
+          "warning": "当前周期有 1 处已标记的数据缺口；天勤数据标记为待复核，仅供研究",
+          "conflicts": [],
+          "active_eligible": null,
+          "entry_allowed": null,
+          "quality_gate": {
+            "field": "warmup_sufficient",
+            "required_value": true,
+            "true_count": 0,
+            "false_count": 0,
+            "unknown_count": 368,
+            "invalid_explicit_count": 0,
+            "warmup_basis": "derived_from_rule_dependencies",
+            "policy_version": "review-required-research/v1"
+          },
+          "research_admission": {
+            "allowed": true,
+            "policy_version": "review-required-research/v1",
+            "warning_flags": [
+              "current_session_template_not_historical_proof",
+              "historical_sessions_not_independently_verified"
+            ],
+            "blocking_reasons": [],
+            "source_status": "review_required"
+          },
+          "target_outcome": "matched",
+          "match_count": 1,
+          "evaluated_candidates": 22,
+          "excluded_candidates": 0
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "protected_unchanged": true,
+  "protected_after": {
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples": {
+      "current-index.json": "7375e1ffb2c5db5c9537ba95a8bc6ac5a900183830898b8167654a33b0ff2e00",
+      "S-0001.json": "c3dc5871c4300d7a0ea0603ce0f04f679f50e17ce25413f207cca53dadc03c48",
+      "S-0002.json": "6c2f3a3fb3ee55bdc9c2161f31342901b129a6bda79e5bdbb6dd693642da1217",
+      "S-0003.json": "66467152586a0e29327630a9eac696005663174f932a5461ab717926b906d057",
+      "revisions\\S-0001.r000001.json": "8abafce837245313d1250e17c1a656bca9ea3214a355c4a2a9c44f6748276428",
+      "revisions\\S-0001.r000002.json": "0aa4125bbf66d8f5b573cbdf419911bed233de89a4bb3f5e8a5911e4e1dd5150",
+      "revisions\\S-0001.r000003.json": "ce0367b97116e9a813824e40278a8d974dad95188dde9661b65d7c024c2c5911",
+      "revisions\\S-0001.r000004.json": "c3dc5871c4300d7a0ea0603ce0f04f679f50e17ce25413f207cca53dadc03c48",
+      "revisions\\S-0002.r000001.json": "6c2f3a3fb3ee55bdc9c2161f31342901b129a6bda79e5bdbb6dd693642da1217",
+      "revisions\\S-0003.r000001.json": "66467152586a0e29327630a9eac696005663174f932a5461ab717926b906d057"
+    },
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets": {
+      "tianqin_KQ.i@CFFEX.IM_30m_b9d1a5158053d6e6293e-b6aabd28388a155b240e9d80.json": "89ce842dcd2e36b69d745977d5b66bb4d923900c908545249c729578bb3c2fce",
+      "tianqin_KQ.i@CZCE.SH_240m_8b873913f085580d4e07-9fb7c100c966fa3f2c1a325a.json": "0fdda9a8d699449af652cf5f933ca62a07fffe770fbab999094c2df58fa4cfa0",
+      "tianqin_KQ.i@CZCE.SH_2d_88fd21e22f8c2fa798c0-2009bb99f8900655f35f505a.json": "503207ba2006165271e38197cab213f19e35c85674d404fd3db6848d4371063c"
+    },
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\研究依据.json": "d696316f21e4be4cab2ba280377c6212b6c6dad376c3ec215ea437f28033293e",
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\已评价命中.json": "d416c6b4a779db334e0d436b9e8d2a3210c9be54838a2d9ca1a872eef10f4717",
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\index.json": "7c2716e5edd9d9c9881069c350d031b9184ad22a136c69f1ea26b566c574b0be"
+  },
+  "completed_at": "2026-10-10T17:20:38.755402+00:00",
+  "final_verification": {
+    "verified_after_store_progress_update": true,
+    "sample_json_bytes_unchanged": true,
+    "frozen_dataset_bytes_unchanged": true,
+    "current_sample_index": {
+      "sample_count": 3,
+      "samples": [
+        [
+          "S-0001",
+          4
+        ],
+        [
+          "S-0002",
+          1
+        ],
+        [
+          "S-0003",
+          1
+        ]
+      ]
+    },
+    "research_basis_projection": {
+      "reviewed_count": 0,
+      "unreviewed_count": 6,
+      "evaluated_fingerprints": 0
+    },
+    "evaluated_match_projection": {
+      "reviewed_count": 0,
+      "unreviewed_count": 6,
+      "reviewed_runs": 0
+    },
+    "review_progress_preserved": {
+      "run_id": null,
+      "match_id": null,
+      "filter": "pending"
+    },
+    "research_progress_status": "reviewing",
+    "note": "Store.update_research_progress updated root index/研究进度.md. Separately the generated current-index/research_basis/evaluated_match projections refreshed after official scans: sample IDs/revisions remain S-0001/r4, S-0002/r1, S-0003/r1; reviewed remains 0, unreviewed is 6 matching the three development scans. Raw sample JSON and frozen dataset files match pre-scan hashes. The cause of projection refresh is not isolated to this call."
+  }
+}

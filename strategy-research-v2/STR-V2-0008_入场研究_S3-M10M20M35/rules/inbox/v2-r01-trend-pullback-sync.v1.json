@@ -1,0 +1,31 @@
+{
+  "schema": "research.process-rule/v1",
+  "rule_id": "v2-r01-trend-pullback-sync",
+  "version": "v1",
+  "name": "趋势回调后恢复并同步候选 B",
+  "status": "candidate",
+  "purpose": "entry",
+  "directions": ["long", "short"],
+  "decision": "completed_bar_close",
+  "dedup": "first_confirmation",
+  "quality": {"require_warmup_sufficient": true},
+  "description": "A规则加确认根MA10和MA20顺向斜率条件；仅用于比较，不声称A/B已验证优劣。",
+  "stages": [
+    {"id": "trend", "name": "趋势背景", "min_bars": 3, "max_bars": 3, "max_failures": 0, "conditions": [
+      {"feature": "ma_slope", "params": {"period": 5, "lookback": 1}, "op": "gt", "threshold": 0},
+      {"feature": "ma_slope", "params": {"period": 35, "lookback": 1}, "op": "gt", "threshold": 0}
+    ]},
+    {"id": "pullback", "name": "短均线回调且慢均线保持方向", "min_bars": 1, "max_bars": 8, "max_failures": 0, "conditions": [
+      {"feature": "ma_slope", "params": {"period": 5, "lookback": 1}, "op": "lte", "threshold": 0},
+      {"feature": "ma_slope", "params": {"period": 35, "lookback": 1}, "op": "gt", "threshold": 0}
+    ]},
+    {"id": "resume", "name": "短均线恢复顺势", "min_bars": 1, "max_bars": 1, "max_failures": 0, "conditions": [
+      {"feature": "ma_slope", "params": {"period": 5, "lookback": 1}, "op": "gt", "threshold": 0},
+      {"feature": "ma_slope", "params": {"period": 35, "lookback": 1}, "op": "gt", "threshold": 0}
+    ]}
+  ],
+  "confirmation_conditions": [
+    {"feature": "ma_slope", "params": {"period": 10, "lookback": 1}, "op": "gt", "threshold": 0},
+    {"feature": "ma_slope", "params": {"period": 20, "lookback": 1}, "op": "gt", "threshold": 0}
+  ]
+}

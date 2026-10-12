@@ -1,0 +1,157 @@
+{
+  "schema_version": 2,
+  "contract_id": "tianqin:KQ.i@GFEX.lc",
+  "timeframe": "4d",
+  "dataset_id": "tianqin:KQ.i@GFEX.lc:4d:2205bdca0b54058f87fa",
+  "context": {
+    "start_time": 1757548800,
+    "end_time": 1768262400,
+    "low": 59795.51330962132,
+    "high": 162255.2992296032,
+    "note": ""
+  },
+  "context_note": "",
+  "entry_ma": {
+    "start_time": 1758067200,
+    "end_time": 1765497600,
+    "low": 66481.97804827485,
+    "high": 117220.20445448293,
+    "note": ""
+  },
+  "entry_candles": null,
+  "entry_stop_loss": {
+    "start_time": 1765497600,
+    "end_time": 1778112000,
+    "price": 97066,
+    "price_source": "low",
+    "reference_time": 1765497600,
+    "note": ""
+  },
+  "entry_time": 1765497600,
+  "entry_price_mode": "close",
+  "exit_ma": null,
+  "exit_candles": null,
+  "exit_time": null,
+  "exit_price_mode": "close",
+  "direction": "long",
+  "category": "pending",
+  "outcome": "pending",
+  "note": "",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    }
+  ],
+  "entry_region": null,
+  "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": ""
+  },
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "purpose": "entry",
+  "research_object": "ma",
+  "focus_ma_periods": [
+    10,
+    20,
+    35
+  ],
+  "strategy_context": {
+    "purpose": "entry",
+    "research_object": "ma",
+    "focus_ma_periods": [
+      10,
+      20,
+      35
+    ]
+  },
+  "storage_generation": "v2",
+  "entry_price": 108379.0,
+  "exit_price": null,
+  "entry_feature_cutoff": "decision_bar_close",
+  "exit_feature_cutoff": null,
+  "feature_cutoff": "decision_bar_close",
+  "decision_time": 1765497600,
+  "source": "Tianqin",
+  "source_manifest": "market-data/curated/tianqin/derived/KQ.i@GFEX.lc/4d/20260930_150807_5711edb4_resolution-agg-ac56bd08ebcd.manifest.json",
+  "source_paths": [
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\market-data\\curated\\tianqin\\derived\\KQ.i@GFEX.lc\\4d\\20260930_150807_5711edb4_resolution-agg-ac56bd08ebcd.csv"
+  ],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "native": false,
+    "policy": "complete_only_1d_to_4d",
+    "series_kind": "weighted_index",
+    "open_interest_semantics": "exchange_open_interest",
+    "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+    "parent_versions": {
+      "1d": "20260930_150807_5711edb4_resolution"
+    }
+  },
+  "review_flags": [
+    "current_session_template_not_historical_proof",
+    "historical_sessions_not_independently_verified"
+  ],
+  "status": "review_required",
+  "warning": "当前周期有 1 处已标记的数据缺口；天勤数据标记为待复核，仅供研究",
+  "conflicts": [],
+  "id": "S-0005",
+  "strategy_id": "STR-V2-0008",
+  "revision": 1,
+  "deleted": false,
+  "created_at": "2026-10-04T16:15:38.901789Z",
+  "updated_at": "2026-10-04T16:15:38.901789Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0008_入场研究_S3-M10M20M35/datasets/tianqin_KQ.i@GFEX.lc_4d_2205bdca0b54058f87fa-74dc37536629560114ecb433.json",
+  "chart_snapshot_status": "created",
+  "snapshot_image_status": "created",
+  "snapshot_status": "created",
+  "chart_snapshot_path": "strategy-research-v2/STR-V2-0008_入场研究_S3-M10M20M35/snapshots/S-0005.r000001.svg",
+  "snapshot_image_path": "strategy-research-v2/STR-V2-0008_入场研究_S3-M10M20M35/snapshots/S-0005.r000001.svg"
+}

@@ -1,0 +1,555 @@
+{
+  "schema": "str-v2-0006-dynamic-entry-finalization/v1",
+  "status": "completed",
+  "created_at_utc": "2026-10-12T10:17:02.069900+00:00",
+  "strategy_id": "STR-V2-0006",
+  "rule_id": "str-v2-0006-s2-m35m60-ma10-return",
+  "rule_version": "v3",
+  "input_sha256": {
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\dynamic_entry_iteration.json": "378d86a265fe2fce53e69edb5828706736b2a9387a4491ce35551a50180713d0",
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_publish_receipt.json": "aee23fd43d84a64a746d0557a0ed5a3c50cb4b6d64626ae1f7a416528eb8f885",
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_engine_validation.json": "662195e45c00582a35ae024f4db4a5f68ea0617e83fdb85aa7dd3fa187be215c",
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_ui_validation.json": "9a6c0520be7756666398bd618f0acdcd8c3cb7e77caa7831560b216767bf706d",
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\候选规则.json": "f2c5a1e011cd7f86762a697bdad4f38dcca1cdfe318f82955493d6649da11a65",
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\rules\\str-v2-0006-s2-m35m60-ma10-return\\v2.json": "4b43755e8d9322a107d6fc059a624a5783b9f5d559138e0c729187e674033f02"
+  },
+  "documents_before_sha256": {
+    "study_note": "de8aa829a1109d41ca942dcaf62727bd2af189c9e402178aa77f840751a69c01",
+    "validation_record": "777bcd41842544f83c38835141592d09ed17de1d6e9ed0ff316e665c433ff2d1",
+    "requirements": "3eebeb5a3498efd16ebdf3ddd1500e276b29ec7ade2fb60c3ecd521eaa214657",
+    "acceptance": "ab465c5b0c0d94ae8e044c5103d13fe736cd1307933e06c346b1eb08e0ceae9f",
+    "handoff": "c97d69391156830b79da465c5300374e7963dfe60c647bf35fc238ffd8c1109c"
+  },
+  "documents_prepared_sha256": {
+    "study_note": "f25d553bffbab3aadb7a01fad167184ca8ca368b10967eb179ad1ded71b9e69b",
+    "validation_record": "b0c60cc28815c1d0bff59fb7c20f0b258ccc2cde55b9c388d8c0e7ab4346d445",
+    "requirements": "f3e2cdee78a772d085c25f89433867aa86db2c9ecbc544e5c1ec7795c0b28594",
+    "acceptance": "81707b01ed5a177a58f596b0f3aa93d3ec8b62e7220981b821151ac1001afcb1",
+    "handoff": "759afda005b212fa84cebe2e9e5a88dd70f038e6568862fa565a1fe3a47d9000"
+  },
+  "protected_before": {
+    "locked_samples_and_snapshots": {
+      "sample:S-0001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0001.json",
+        "sha256": "c3dc5871c4300d7a0ea0603ce0f04f679f50e17ce25413f207cca53dadc03c48"
+      },
+      "snapshot:S-0001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets\\tianqin_KQ.i@CFFEX.IM_30m_b9d1a5158053d6e6293e-b6aabd28388a155b240e9d80.json",
+        "sha256": "89ce842dcd2e36b69d745977d5b66bb4d923900c908545249c729578bb3c2fce"
+      },
+      "sample:S-0002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0002.json",
+        "sha256": "6c2f3a3fb3ee55bdc9c2161f31342901b129a6bda79e5bdbb6dd693642da1217"
+      },
+      "snapshot:S-0002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets\\tianqin_KQ.i@CZCE.SH_240m_8b873913f085580d4e07-9fb7c100c966fa3f2c1a325a.json",
+        "sha256": "0fdda9a8d699449af652cf5f933ca62a07fffe770fbab999094c2df58fa4cfa0"
+      },
+      "sample:S-0003": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0003.json",
+        "sha256": "66467152586a0e29327630a9eac696005663174f932a5461ab717926b906d057"
+      },
+      "snapshot:S-0003": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets\\tianqin_KQ.i@CZCE.SH_2d_88fd21e22f8c2fa798c0-2009bb99f8900655f35f505a.json",
+        "sha256": "503207ba2006165271e38197cab213f19e35c85674d404fd3db6848d4371063c"
+      },
+      "sample:S-0004": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0004.json",
+        "sha256": "b1f0de44d46c2585aae42b83d04aef2371b0dcc38347dca7b8426eb88a6a8a71"
+      },
+      "snapshot:S-0004": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\datasets\\tianqin_KQ.i@CZCE.SH_5d_7df34d51d9745b9d145e-460e72b617ef1708c3726782.json",
+        "sha256": "134597af78325a9b140ebf5b7dbae7ab9f9f6ca64f82e2bf9fad5e591373c579"
+      },
+      "sample:S-0005": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0005.json",
+        "sha256": "d5e0b37d28f8600834b1e2500f20aa8ee416a9f1671255e964089e2900673991"
+      },
+      "snapshot:S-0005": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\datasets\\tianqin_KQ.i@DCE.lh_8d_b9af3bb5c9c17a8447b5-b7b41d5690cc2e6899348d76.json",
+        "sha256": "b8361d911ebb8104f3f4f1d9fcd4f9b5d2194f0db4ed372aa44a32bbe81f5a69"
+      },
+      "sample:S-0006": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0006.json",
+        "sha256": "f4d78dd60184d1f339eb593f39fe25e68b8378dac8e95915c6c1385e73a3788b"
+      },
+      "snapshot:S-0006": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\datasets\\tianqin_KQ.i@DCE.p_60m_b2329d5efe9d95e86e22-9f570299428a9151615d2088.json",
+        "sha256": "7a9b6ed13d050cc144e6dd7e015d682a13068ceecceea2743d0fcdf75d044cdd"
+      },
+      "sample:S-0007": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0007.json",
+        "sha256": "52dd92494329ccc14b18bd62204c7c1ce70cf9549de6b613e1bd0365a984da78"
+      },
+      "snapshot:S-0007": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\datasets\\tianqin_KQ.i@DCE.p_60m_b2329d5efe9d95e86e22-9f570299428a9151615d2088.json",
+        "sha256": "7a9b6ed13d050cc144e6dd7e015d682a13068ceecceea2743d0fcdf75d044cdd"
+      }
+    },
+    "raw_samples": {
+      "S-0001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0001.json",
+        "revision": 4,
+        "sha256": "c3dc5871c4300d7a0ea0603ce0f04f679f50e17ce25413f207cca53dadc03c48"
+      },
+      "S-0002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0002.json",
+        "revision": 1,
+        "sha256": "6c2f3a3fb3ee55bdc9c2161f31342901b129a6bda79e5bdbb6dd693642da1217"
+      },
+      "S-0003": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0003.json",
+        "revision": 1,
+        "sha256": "66467152586a0e29327630a9eac696005663174f932a5461ab717926b906d057"
+      },
+      "S-0004": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0004.json",
+        "revision": 2,
+        "sha256": "b1f0de44d46c2585aae42b83d04aef2371b0dcc38347dca7b8426eb88a6a8a71"
+      },
+      "S-0005": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0005.json",
+        "revision": 2,
+        "sha256": "d5e0b37d28f8600834b1e2500f20aa8ee416a9f1671255e964089e2900673991"
+      },
+      "S-0006": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0006.json",
+        "revision": 1,
+        "sha256": "f4d78dd60184d1f339eb593f39fe25e68b8378dac8e95915c6c1385e73a3788b"
+      },
+      "S-0007": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0007.json",
+        "revision": 1,
+        "sha256": "52dd92494329ccc14b18bd62204c7c1ce70cf9549de6b613e1bd0365a984da78"
+      }
+    },
+    "raw_feedback_files": {
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172029.112734Z-f12f3fc2\\feedback.json": "d09c3ea3f4475afff935c13a5732c7568acd3540fcc609acdf39f987e44d85e9",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172035.604264Z-6824abc2\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172037.722563Z-132fa336\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json": "501da57a36cbc294be1e76a441c8a1c06e9b7cf759fd6e98856e97f153b2641a",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261011T071506.284693Z-fe9e2fd6\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T044512.845313Z-c0c88ec6\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T044514.830411Z-d36290a6\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T050755.378758Z-60f2895e\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T081003.687306Z-b8051b2d\\feedback.json": "69382e74c91d93803ec61d9b3038c29582cba9566c08a365b45c9370ece0e837",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T100241.711832Z-9c1d5a20\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T100248.849078Z-84c15815\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    },
+    "baseline_feedback_events": {
+      "R-20261012T081003.687306Z-b8051b2d/M-000001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T081003.687306Z-b8051b2d\\feedback.json",
+        "revision": 2,
+        "projection_sha256": "28860e94a20c9a936a2227031e412301040488e0b6e0e2fadd4803252a4e5a21",
+        "raw_event_sha256": "28860e94a20c9a936a2227031e412301040488e0b6e0e2fadd4803252a4e5a21"
+      },
+      "R-20261012T081003.687306Z-b8051b2d/M-000021": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T081003.687306Z-b8051b2d\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "9a47227b6d621cbc3b38d85dc33f2013374907bb957cacb940e9f616520259f8",
+        "raw_event_sha256": "9a47227b6d621cbc3b38d85dc33f2013374907bb957cacb940e9f616520259f8"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "8410b03d05abf1f740050796ebb7b483f3517794d9b7ed4054fd627963c6e443",
+        "raw_event_sha256": "8653b4200baa7c1b55c19f490580407bd94c608939ecadea2188f393aafde4b4"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "9176da4db50a3aeefab788d33dd0e12f3ea839af267cb4cab9059ca7ca6a8b40",
+        "raw_event_sha256": "9176da4db50a3aeefab788d33dd0e12f3ea839af267cb4cab9059ca7ca6a8b40"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000003": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "15f085c7252bbc774574882530d0b2ad84bb24288b1b48e8f9da8335e7d33b1d",
+        "raw_event_sha256": "15f085c7252bbc774574882530d0b2ad84bb24288b1b48e8f9da8335e7d33b1d"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000004": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "505053302296c64e9aa950fd95b159559a877af27d4dbbe4e25abd6c0aa60270",
+        "raw_event_sha256": "d268c3cece7aaa9531bd13b8f487c48122d4cab4e08abd41e27b0678d288b248"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000005": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "20070f8847a41d7c1599e82cc93f850be3143ca03bed51a2db2959d5b24966eb",
+        "raw_event_sha256": "20070f8847a41d7c1599e82cc93f850be3143ca03bed51a2db2959d5b24966eb"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000006": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "b65146b3e4a21e6a895c428054f118156c8bc623734d1315d663940b5313c472",
+        "raw_event_sha256": "eecdef85c23d0f0f985e9eb393834374675d87812d8edefb097a5bf35b31bc25"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000007": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "a59c037abdf45219ce77fd60bb54b323ee702be7acc1ae86bfaad40fa68ed290",
+        "raw_event_sha256": "c9aa1ba833bca5c58a3015dfb621843030d04bae6eedd464f8ad89b66223a1e3"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000008": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "11ad16353006247c56e57a46908d7e87220d747f75701c908b47e935802de799",
+        "raw_event_sha256": "11ad16353006247c56e57a46908d7e87220d747f75701c908b47e935802de799"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000009": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "410bef2789cbc8ae3255fb9b92562bb8c752c6b110b29b16124cd8fbaf396803",
+        "raw_event_sha256": "410bef2789cbc8ae3255fb9b92562bb8c752c6b110b29b16124cd8fbaf396803"
+      },
+      "R-20261010T172029.112734Z-f12f3fc2/M-000001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172029.112734Z-f12f3fc2\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "04a0bef6b39d145e56757835475afd48f6f496cd10f65600933864f9de7a1a00",
+        "raw_event_sha256": "0a72537e3366bb6f7d20fd3ebdd360b90e9f12ec5ea6e2b71ad0cab1401c0442"
+      },
+      "R-20261010T172029.112734Z-f12f3fc2/M-000002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172029.112734Z-f12f3fc2\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "48b3982ea24a118df43423e19e59b569d5af8512aa09d83840cafd7b44a053c8",
+        "raw_event_sha256": "e2252ca92bded8c1a27fca50d0cdc82180f5fa1bd212e2d493701fa24ed3b66c"
+      }
+    },
+    "review_cursor": {
+      "run_id": "R-20261012T081003.687306Z-b8051b2d",
+      "match_id": "M-000021",
+      "filter": "pending"
+    },
+    "old_v2_rule": {
+      "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\rules\\str-v2-0006-s2-m35m60-ma10-return\\v2.json",
+      "sha256": "4b43755e8d9322a107d6fc059a624a5783b9f5d559138e0c729187e674033f02"
+    }
+  },
+  "review_cursor_before": {
+    "run_id": "R-20261012T081003.687306Z-b8051b2d",
+    "match_id": "M-000021",
+    "filter": "pending"
+  },
+  "paths_to_validate_after_write": {
+    "study_note": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\研究说明.md",
+    "validation_record": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\验证记录.md",
+    "requirements": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\需求文档.md",
+    "acceptance": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\验收文档.md",
+    "handoff": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\handoff.md"
+  },
+  "publish_receipt_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_publish_receipt.json",
+  "engine_validation_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_engine_validation.json",
+  "ui_validation_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_ui_validation.json",
+  "markdown_updates_complete": true,
+  "store_progress_updated": true,
+  "research_refresh_complete": true,
+  "documents_after_sha256": {
+    "study_note": "c47b7fa491144afbe8e5d858be5a1c144c2bbc9c53cf316f563900a1085beac9",
+    "validation_record": "b0c60cc28815c1d0bff59fb7c20f0b258ccc2cde55b9c388d8c0e7ab4346d445",
+    "requirements": "ea1810dc01b2b20c1fff67ece94486795899c3b7204427bc5430b3a261b5c84d",
+    "acceptance": "6a893b64401e2b174f25e21c1a13f23d011c1c3a4bf1846eb8b5aae4c6667b15",
+    "handoff": "68eb75ed901b5ca01323d7d43b34e78d0283303758244433d33fbc975b4ffb94"
+  },
+  "research_progress": {
+    "status": "reviewing",
+    "note": "str-v2-0006-s2-m35m60-ma10-return v3 为当前扫描候选；工程与 UI 验收已完成，独立留出=0，尚无正式交易采用确认。",
+    "artifacts": [
+      {
+        "label": "当前候选规则",
+        "path": "strategy-research-v2/STR-V2-0006_入场研究_S2-M35M60/当前研究/候选规则.json"
+      },
+      {
+        "label": "最终研究分析",
+        "path": "strategy-research-v2/STR-V2-0006_入场研究_S2-M35M60/当前研究/dynamic_entry_iteration.json"
+      },
+      {
+        "label": "开发扫描回执",
+        "path": "strategy-research-v2/STR-V2-0006_入场研究_S2-M35M60/当前研究/平台验收/dynamic_entry_publish_receipt.json"
+      },
+      {
+        "label": "引擎验证",
+        "path": "strategy-research-v2/STR-V2-0006_入场研究_S2-M35M60/当前研究/平台验收/dynamic_entry_engine_validation.json"
+      },
+      {
+        "label": "UI 验收",
+        "path": "strategy-research-v2/STR-V2-0006_入场研究_S2-M35M60/当前研究/平台验收/dynamic_entry_ui_validation.json"
+      }
+    ]
+  },
+  "refresh_summary": {
+    "refreshed": true,
+    "sample_index_count": 7,
+    "reviewed_count": 13,
+    "source_prompt_version": "shape-research-handoff-v5",
+    "prompt_version": "continuous-research/v2"
+  },
+  "protected_after": {
+    "locked_samples_and_snapshots": {
+      "sample:S-0001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0001.json",
+        "sha256": "c3dc5871c4300d7a0ea0603ce0f04f679f50e17ce25413f207cca53dadc03c48"
+      },
+      "snapshot:S-0001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets\\tianqin_KQ.i@CFFEX.IM_30m_b9d1a5158053d6e6293e-b6aabd28388a155b240e9d80.json",
+        "sha256": "89ce842dcd2e36b69d745977d5b66bb4d923900c908545249c729578bb3c2fce"
+      },
+      "sample:S-0002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0002.json",
+        "sha256": "6c2f3a3fb3ee55bdc9c2161f31342901b129a6bda79e5bdbb6dd693642da1217"
+      },
+      "snapshot:S-0002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets\\tianqin_KQ.i@CZCE.SH_240m_8b873913f085580d4e07-9fb7c100c966fa3f2c1a325a.json",
+        "sha256": "0fdda9a8d699449af652cf5f933ca62a07fffe770fbab999094c2df58fa4cfa0"
+      },
+      "sample:S-0003": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0003.json",
+        "sha256": "66467152586a0e29327630a9eac696005663174f932a5461ab717926b906d057"
+      },
+      "snapshot:S-0003": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\datasets\\tianqin_KQ.i@CZCE.SH_2d_88fd21e22f8c2fa798c0-2009bb99f8900655f35f505a.json",
+        "sha256": "503207ba2006165271e38197cab213f19e35c85674d404fd3db6848d4371063c"
+      },
+      "sample:S-0004": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0004.json",
+        "sha256": "b1f0de44d46c2585aae42b83d04aef2371b0dcc38347dca7b8426eb88a6a8a71"
+      },
+      "snapshot:S-0004": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\datasets\\tianqin_KQ.i@CZCE.SH_5d_7df34d51d9745b9d145e-460e72b617ef1708c3726782.json",
+        "sha256": "134597af78325a9b140ebf5b7dbae7ab9f9f6ca64f82e2bf9fad5e591373c579"
+      },
+      "sample:S-0005": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0005.json",
+        "sha256": "d5e0b37d28f8600834b1e2500f20aa8ee416a9f1671255e964089e2900673991"
+      },
+      "snapshot:S-0005": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\datasets\\tianqin_KQ.i@DCE.lh_8d_b9af3bb5c9c17a8447b5-b7b41d5690cc2e6899348d76.json",
+        "sha256": "b8361d911ebb8104f3f4f1d9fcd4f9b5d2194f0db4ed372aa44a32bbe81f5a69"
+      },
+      "sample:S-0006": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0006.json",
+        "sha256": "f4d78dd60184d1f339eb593f39fe25e68b8378dac8e95915c6c1385e73a3788b"
+      },
+      "snapshot:S-0006": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\datasets\\tianqin_KQ.i@DCE.p_60m_b2329d5efe9d95e86e22-9f570299428a9151615d2088.json",
+        "sha256": "7a9b6ed13d050cc144e6dd7e015d682a13068ceecceea2743d0fcdf75d044cdd"
+      },
+      "sample:S-0007": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0007.json",
+        "sha256": "52dd92494329ccc14b18bd62204c7c1ce70cf9549de6b613e1bd0365a984da78"
+      },
+      "snapshot:S-0007": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\datasets\\tianqin_KQ.i@DCE.p_60m_b2329d5efe9d95e86e22-9f570299428a9151615d2088.json",
+        "sha256": "7a9b6ed13d050cc144e6dd7e015d682a13068ceecceea2743d0fcdf75d044cdd"
+      }
+    },
+    "raw_samples": {
+      "S-0001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0001.json",
+        "revision": 4,
+        "sha256": "c3dc5871c4300d7a0ea0603ce0f04f679f50e17ce25413f207cca53dadc03c48"
+      },
+      "S-0002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0002.json",
+        "revision": 1,
+        "sha256": "6c2f3a3fb3ee55bdc9c2161f31342901b129a6bda79e5bdbb6dd693642da1217"
+      },
+      "S-0003": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0003.json",
+        "revision": 1,
+        "sha256": "66467152586a0e29327630a9eac696005663174f932a5461ab717926b906d057"
+      },
+      "S-0004": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0004.json",
+        "revision": 2,
+        "sha256": "b1f0de44d46c2585aae42b83d04aef2371b0dcc38347dca7b8426eb88a6a8a71"
+      },
+      "S-0005": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0005.json",
+        "revision": 2,
+        "sha256": "d5e0b37d28f8600834b1e2500f20aa8ee416a9f1671255e964089e2900673991"
+      },
+      "S-0006": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0006.json",
+        "revision": 1,
+        "sha256": "f4d78dd60184d1f339eb593f39fe25e68b8378dac8e95915c6c1385e73a3788b"
+      },
+      "S-0007": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\samples\\S-0007.json",
+        "revision": 1,
+        "sha256": "52dd92494329ccc14b18bd62204c7c1ce70cf9549de6b613e1bd0365a984da78"
+      }
+    },
+    "raw_feedback_files": {
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172029.112734Z-f12f3fc2\\feedback.json": "d09c3ea3f4475afff935c13a5732c7568acd3540fcc609acdf39f987e44d85e9",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172035.604264Z-6824abc2\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172037.722563Z-132fa336\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json": "501da57a36cbc294be1e76a441c8a1c06e9b7cf759fd6e98856e97f153b2641a",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261011T071506.284693Z-fe9e2fd6\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T044512.845313Z-c0c88ec6\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T044514.830411Z-d36290a6\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T050755.378758Z-60f2895e\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T081003.687306Z-b8051b2d\\feedback.json": "69382e74c91d93803ec61d9b3038c29582cba9566c08a365b45c9370ece0e837",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T100241.711832Z-9c1d5a20\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+      "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T100248.849078Z-84c15815\\feedback.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    },
+    "baseline_feedback_events": {
+      "R-20261012T081003.687306Z-b8051b2d/M-000001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T081003.687306Z-b8051b2d\\feedback.json",
+        "revision": 2,
+        "projection_sha256": "28860e94a20c9a936a2227031e412301040488e0b6e0e2fadd4803252a4e5a21",
+        "raw_event_sha256": "28860e94a20c9a936a2227031e412301040488e0b6e0e2fadd4803252a4e5a21"
+      },
+      "R-20261012T081003.687306Z-b8051b2d/M-000021": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261012T081003.687306Z-b8051b2d\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "9a47227b6d621cbc3b38d85dc33f2013374907bb957cacb940e9f616520259f8",
+        "raw_event_sha256": "9a47227b6d621cbc3b38d85dc33f2013374907bb957cacb940e9f616520259f8"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "8410b03d05abf1f740050796ebb7b483f3517794d9b7ed4054fd627963c6e443",
+        "raw_event_sha256": "8653b4200baa7c1b55c19f490580407bd94c608939ecadea2188f393aafde4b4"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "9176da4db50a3aeefab788d33dd0e12f3ea839af267cb4cab9059ca7ca6a8b40",
+        "raw_event_sha256": "9176da4db50a3aeefab788d33dd0e12f3ea839af267cb4cab9059ca7ca6a8b40"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000003": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "15f085c7252bbc774574882530d0b2ad84bb24288b1b48e8f9da8335e7d33b1d",
+        "raw_event_sha256": "15f085c7252bbc774574882530d0b2ad84bb24288b1b48e8f9da8335e7d33b1d"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000004": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "505053302296c64e9aa950fd95b159559a877af27d4dbbe4e25abd6c0aa60270",
+        "raw_event_sha256": "d268c3cece7aaa9531bd13b8f487c48122d4cab4e08abd41e27b0678d288b248"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000005": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "20070f8847a41d7c1599e82cc93f850be3143ca03bed51a2db2959d5b24966eb",
+        "raw_event_sha256": "20070f8847a41d7c1599e82cc93f850be3143ca03bed51a2db2959d5b24966eb"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000006": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "b65146b3e4a21e6a895c428054f118156c8bc623734d1315d663940b5313c472",
+        "raw_event_sha256": "eecdef85c23d0f0f985e9eb393834374675d87812d8edefb097a5bf35b31bc25"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000007": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "a59c037abdf45219ce77fd60bb54b323ee702be7acc1ae86bfaad40fa68ed290",
+        "raw_event_sha256": "c9aa1ba833bca5c58a3015dfb621843030d04bae6eedd464f8ad89b66223a1e3"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000008": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "11ad16353006247c56e57a46908d7e87220d747f75701c908b47e935802de799",
+        "raw_event_sha256": "11ad16353006247c56e57a46908d7e87220d747f75701c908b47e935802de799"
+      },
+      "R-20261010T173147.210709Z-b0144459/M-000009": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T173147.210709Z-b0144459\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "410bef2789cbc8ae3255fb9b92562bb8c752c6b110b29b16124cd8fbaf396803",
+        "raw_event_sha256": "410bef2789cbc8ae3255fb9b92562bb8c752c6b110b29b16124cd8fbaf396803"
+      },
+      "R-20261010T172029.112734Z-f12f3fc2/M-000001": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172029.112734Z-f12f3fc2\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "04a0bef6b39d145e56757835475afd48f6f496cd10f65600933864f9de7a1a00",
+        "raw_event_sha256": "0a72537e3366bb6f7d20fd3ebdd360b90e9f12ec5ea6e2b71ad0cab1401c0442"
+      },
+      "R-20261010T172029.112734Z-f12f3fc2/M-000002": {
+        "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\scans\\R-20261010T172029.112734Z-f12f3fc2\\feedback.json",
+        "revision": 1,
+        "projection_sha256": "48b3982ea24a118df43423e19e59b569d5af8512aa09d83840cafd7b44a053c8",
+        "raw_event_sha256": "e2252ca92bded8c1a27fca50d0cdc82180f5fa1bd212e2d493701fa24ed3b66c"
+      }
+    },
+    "review_cursor": {
+      "run_id": "R-20261012T081003.687306Z-b8051b2d",
+      "match_id": "M-000021",
+      "filter": "pending"
+    },
+    "old_v2_rule": {
+      "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\rules\\str-v2-0006-s2-m35m60-ma10-return\\v2.json",
+      "sha256": "4b43755e8d9322a107d6fc059a624a5783b9f5d559138e0c729187e674033f02"
+    }
+  },
+  "paths_exist_after": {
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\研究说明.md": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\验证记录.md": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\需求文档.md": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\验收文档.md": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\handoff.md": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\dynamic_entry_iteration.json": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_publish_receipt.json": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_engine_validation.json": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_ui_validation.json": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\候选规则.json": true,
+    "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\系统记录\\rules\\str-v2-0006-s2-m35m60-ma10-return\\v2.json": true
+  },
+  "finalization_json_path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\平台验收\\dynamic_entry_finalization.json",
+  "finalization_json_exists_after": true,
+  "completed_at_utc": "2026-10-12T10:18:05.317939+00:00",
+  "post_finalization_amendments": [
+    {
+      "recorded_at_utc": "2026-10-12T10:19:26.682234+00:00",
+      "kind": "post_finalization_narrow_document_corrections",
+      "reason": "clarify direction-normalized slope semantics and replace stale current-status wording after UI acceptance completed",
+      "changed_documents": {
+        "study_note": {
+          "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\研究说明.md",
+          "before_sha256": "f25d553bffbab3aadb7a01fad167184ca8ca368b10967eb179ad1ded71b9e69b",
+          "after_sha256": "c47b7fa491144afbe8e5d858be5a1c144c2bbc9c53cf316f563900a1085beac9",
+          "changed": true
+        },
+        "validation_record": {
+          "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\STR-V2-0006_入场研究_S2-M35M60\\当前研究\\验证记录.md",
+          "before_sha256": "b0c60cc28815c1d0bff59fb7c20f0b258ccc2cde55b9c388d8c0e7ab4346d445",
+          "after_sha256": "b0c60cc28815c1d0bff59fb7c20f0b258ccc2cde55b9c388d8c0e7ab4346d445",
+          "changed": false
+        },
+        "requirements": {
+          "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\需求文档.md",
+          "before_sha256": "f3e2cdee78a772d085c25f89433867aa86db2c9ecbc544e5c1ec7795c0b28594",
+          "after_sha256": "ea1810dc01b2b20c1fff67ece94486795899c3b7204427bc5430b3a261b5c84d",
+          "changed": true
+        },
+        "acceptance": {
+          "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\验收文档.md",
+          "before_sha256": "81707b01ed5a177a58f596b0f3aa93d3ec8b62e7220981b821151ac1001afcb1",
+          "after_sha256": "6a893b64401e2b174f25e21c1a13f23d011c1c3a4bf1846eb8b5aae4c6667b15",
+          "changed": true
+        },
+        "handoff": {
+          "path": "E:\\BaiduSyncdisk\\ProjectAI\\123\\strategy-research-v2\\handoff.md",
+          "before_sha256": "759afda005b212fa84cebe2e9e5a88dd70f038e6568862fa565a1fe3a47d9000",
+          "after_sha256": "68eb75ed901b5ca01323d7d43b34e78d0283303758244433d33fbc975b4ffb94",
+          "changed": true
+        }
+      },
+      "study_note_clarification": "all slope conditions are direction-normalized; positive means trend-aligned (long up, short down)",
+      "fixed_material_refresh": {
+        "refreshed": true,
+        "sample_index_count": 7,
+        "reviewed_count": 13,
+        "source_prompt_version": "shape-research-handoff-v5",
+        "prompt_version": "continuous-research/v2"
+      },
+      "protected_state_unchanged": true,
+      "review_cursor": {
+        "run_id": "R-20261012T081003.687306Z-b8051b2d",
+        "match_id": "M-000021",
+        "filter": "pending"
+      }
+    }
+  ]
+}

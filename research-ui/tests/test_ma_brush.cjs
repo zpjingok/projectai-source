@@ -1,0 +1,158 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const markup = fs.readFileSync(path.join(__dirname, '..', 'static', 'index.html'), 'utf8');
+const styles = fs.readFileSync(path.join(__dirname, '..', 'static', 'styles.css'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'static', 'app.js'), 'utf8');
+assert.match(markup, /id="maBrushModeBtn"[^>]*>均线高亮笔/);
+assert.match(markup, /id="undoMaHighlightBtn"[^>]*>撤销高亮/);
+assert.match(markup, /id="maSegmentList"/);
+assert.match(styles, /\.ma-user-highlight-preview/);
+assert.match(styles, /\.ma-segment-list\s*\{[^}]*gap:\s*3px/s,
+  'the segment list keeps rows compact');
+assert.doesNotMatch(styles, /\.ma-segment-list\s*\{[^}]*max-height:/s,
+  'the segment list grows inside the annotation panel scroll area');
+assert.match(markup, /id="sampleNote"[\s\S]*id="maSegmentPanel"[\s\S]*class="draft-actions"/,
+  'the MA segment editor sits after the sample note and before sticky save actions');
+assert.match(source, /state\.mode==='ma-brush'\|\|/,
+  'the generic box handler must leave brush pointer input to its dedicated handler');
+assert.match(source, /function setRightPane\([^]*?renderQuickDrawingTools\(\)/,
+  'changing between current and saved panes refreshes brush availability');
+assert.match(source, /finally\{state\.sampleSaveInFlight=null;[^]*?renderQuickDrawingTools\(\);\}/,
+  'settling a save refreshes tools after the save lock is released');
+
+const elements = new Proxy({}, { get: (o, k) => o[k] ||= {
+  innerHTML: '', textContent: '', value: '', hidden: false, disabled: false,
+  checked: false, dataset: {}, options: [], style: {}, clientWidth: 1000, clientHeight: 400,
+  classList: { toggle() {}, add() {}, remove() {} },
+  previousElementSibling: { classList: { toggle() {} } },
+  addEventListener() {}, setAttribute() {}, showPicker() {}, querySelector() { return null; },
+} });
+const context = {
+  window: { LightweightCharts: null, addEventListener() {}, setInterval() { return 0; }, confirm() { return false; } },
+  document: { getElementById: id => elements[id], querySelector: () => null, querySelectorAll: () => [] },
+  fetch: () => new Promise(() => {}),
+  ResizeObserver: class { observe() {} disconnect() {} },
+  requestAnimationFrame: fn => fn(), console, setTimeout, clearTimeout, setInterval: () => 0,
+};
+vm.createContext(context);
+vm.runInContext(source, context);
+
+const ui = context.window.ResearchUI;
+const state = context.window.__sampleFocusTest.getState();
+const bars = [
+  { time: 10, close: 50, is_complete: true },
+  { time: 20, close: 50, is_complete: true },
+  { time: 30, close: 53, is_complete: false },
+  { time: 40, close: 55, is_complete: true },
+];
+state.strategy = { id: 'STR-MA', purpose: 'entry', research_object: 'ma' };
+state.rightPane = 'current';
+state.scanEvidence = null;
+state.bars = bars;
+state.hiddenMa = new Set();
+state.activeMaConfig = [{ period: 2, color: '#f00', width: 1 }, { period: 5, color: '#3699B5', width: 2 }, { period: 10, color: '#000000', width: 2 }];
+state.maCache = new Map([
+  [2, new Map([[10, 50], [20, 50], [30, 50], [40, 50]])],
+  [5, new Map([[10, 50], [20, 50], [30, 53], [40, 55]])],
+  [10, new Map([[10, 70], [20, 50], [30, 70], [40, 40]])],
+]);
+state.chart = { timeScale: () => ({ timeToCoordinate: t => Number(t), coordinateToLogical: x => Number(x) / 10 - 1, getVisibleRange: () => ({ from: 0, to: 100 }), getVisibleLogicalRange: () => ({ from: 0, to: 3 }), width: () => 1000, height: () => 360 }) };
+state.candle = { priceToCoordinate: value => 200 - Number(value) };
+
+assert.equal(ui.maBrushEligible(), true, 'the manual brush is available in an MA entry study');
+assert.equal(ui.maBrushCandidateAt(20, 150).period, 5, 'unsupported visible periods are filtered at a crossing');
+assert.equal(ui.maBrushCandidateAt(10, 130).period, 10, 'hover snapping follows the closest visible MA');
+assert.equal(ui.maBrushCandidateAt(10, 137).period, 10, 'the snap tolerance includes a seven-pixel offset');
+assert.equal(ui.maBrushCandidateAt(10, 139), null, 'the snap tolerance rejects points beyond eight pixels');
+assert.equal(ui.closestMaRowAtX(20, 5).period, 5,
+  'a drag that crosses another MA continues to use its locked period');
+assert.equal(ui.closestMaRowAtX(30, 5), null,
+  'the endpoint search will not jump across an incomplete bar to a distant completed bar');
+state.hiddenMa.add(10);
+assert.equal(ui.maBrushCandidateAt(10, 130), null, 'hidden MA lines are not eligible for snapping');
+state.hiddenMa.clear();
+
+const reversed = ui.maSegmentFromDrag(5, bars[1], bars[0], 'ma-segment-test');
+assert.deepEqual(JSON.parse(JSON.stringify(reversed)), {
+  id: 'ma-segment-test', period: 5, start_time: 10, end_time: 20, note: '',
+}, 'reverse drags are ordered by actual bar sequence');
+assert.equal(ui.maSegmentFromDrag(5, bars[2], bars[3], 'bad'), null,
+  'an incomplete bar cannot become a segment endpoint');
+assert.equal(ui.maSegmentFromDrag(5, bars[0], bars[3], 'crosses-incomplete'), null,
+  'a segment cannot silently span an incomplete bar');
+assert.equal(ui.maSegmentFromDrag(300, bars[0], bars[1], 'unsupported'), null,
+  'only MA periods supported by the persisted v2 contract can be saved');
+
+const saved = ui.sampleToDraft({ ma_segments: [{
+  id: 'frozen-1', period: 5, start_time: 10, end_time: 40, note: 'recheck',
+  annotation_role: 'ma_attention',
+  display_points: [{ time: 10, value: 50 }, { time: 20, value: 51, gap_before: true }, { time: 40, value: 55 }],
+  research_points: [{ time: 10, value: null }, { time: 20, value: 51 }],
+  calculation: { version: 'test' }, quality: { status: 'warmup' },
+}] });
+assert.equal(saved.ma_segments[0].display_points.length, 3, 'frozen display values reopen for drawing');
+assert.equal(saved.ma_segments[0].research_points[0].value, null, 'unknown research values stay null');
+assert.equal(ui.canSaveDraft(saved), true, 'an MA brush segment alone is sufficient to save a sample');
+assert.equal(ui.canSaveDraft(ui.emptyDraft()), false, 'an empty MA segment list does not enable save');
+
+state.draft = saved;
+state.sampleSaveInFlight = null;
+state.rightPane = 'current';
+ui.renderQuickDrawingTools();
+assert.equal(elements.maBrushModeBtn.hidden, false, 'the brush is available again in current-sample editing');
+assert.equal(elements.maSegmentPanel.hidden, false, 'saved highlights reappear in the current-sample panel');
+state.rightPane = 'saved';
+ui.renderQuickDrawingTools();
+assert.equal(elements.maBrushModeBtn.hidden, true, 'the brush is inactive in the saved-samples pane');
+assert.equal(elements.maSegmentPanel.hidden, true, 'the current-sample editor is hidden in the saved-samples pane');
+state.rightPane = 'current';
+state.sampleSaveInFlight = {};
+ui.renderQuickDrawingTools();
+assert.equal(elements.maBrushModeBtn.hidden, true, 'the brush remains locked while a sample save is in flight');
+state.sampleSaveInFlight = null;
+ui.renderQuickDrawingTools();
+assert.equal(elements.maBrushModeBtn.hidden, false, 'the brush returns after the save lock clears');
+
+state.contract = { id: 'wind:TEST' };
+state.timeframe = '1d';
+state.datasetId = 'DATA-1';
+state.draft = saved;
+const payload = ui.serializePayload();
+assert.deepEqual(JSON.parse(JSON.stringify(payload.ma_segments)), [{
+  id: 'frozen-1', period: 5, start_time: 10, end_time: 40, note: 'recheck',
+}], 'POST/PATCH payloads contain only the five user-authored fields');
+
+const range = ui.sampleFocusRange({ ma_segments: [{ start_time: 20, end_time: 40 }] }, bars);
+assert.ok(range.from <= 20 && range.to >= 40, 'saved chart focus includes segment endpoints');
+
+state.draft = { ...saved, context: { start_time: 10, end_time: 20, low: 45, high: 55 } };
+state.maSegmentUndo = [];
+ui.updateMaSegmentNote('frozen-1', 'edited note');
+assert.equal(state.draft.ma_segments[0].note, 'edited note', 'note input updates the draft immediately');
+assert.equal(state.maSegmentUndo.length, 0, 'typing alone does not create an undo step');
+ui.commitMaSegmentNoteEdit();
+assert.equal(state.maSegmentUndo.length, 1, 'committing the note creates one MA-only undo step');
+assert.equal(ui.undoMaSegment(), true, 'the dedicated undo restores a committed MA note');
+assert.equal(state.draft.ma_segments[0].note, 'recheck');
+assert.deepEqual(JSON.parse(JSON.stringify(state.draft.context)), { start_time: 10, end_time: 20, low: 45, high: 55 },
+  'undo leaves unrelated context annotations intact');
+
+state.draft = saved;
+state.maCache = new Map([[5, new Map([[10, 50], [20, 51], [40, 55]])], [10, new Map()]]);
+elements.maLayer.innerHTML = '';
+ui.drawMALayer();
+assert.match(elements.maLayer.innerHTML, /ma-user-highlight/,
+  'manual attention renders in its own layer class, separately from rule highlights');
+assert.equal((elements.maLayer.innerHTML.match(/<circle class="ma-user-highlight/g) || []).length, 1,
+  'a one-bar piece before a gap is visible as a dot');
+assert.equal((elements.maLayer.innerHTML.match(/<path class="ma-user-highlight/g) || []).length, 1,
+  'the post-gap display path is separate and cannot connect across the gap');
+state.rightPane = 'match';
+ui.drawMALayer();
+assert.doesNotMatch(elements.maLayer.innerHTML, /ma-user-highlight/,
+  'manual study attention clears when the chart enters match review');
+
+console.log('MA brush tests passed');

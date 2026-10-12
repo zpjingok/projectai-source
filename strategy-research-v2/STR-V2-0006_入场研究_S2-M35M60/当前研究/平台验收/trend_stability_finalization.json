@@ -1,0 +1,233 @@
+{
+  "schema": "trend-stability-finalization/v1",
+  "strategy_id": "STR-V2-0006",
+  "completed_at_utc": "2026-10-12T07:48:23Z",
+  "analysis": {
+    "method_version": "ASTRA-TREND-STABILITY-DESC/1.2",
+    "input_source_provenance_complete": true,
+    "verified_sample_count": 7,
+    "verified_unique_snapshot_count": 6,
+    "verified_reviewed_run_dataset_count": 2,
+    "anchor_full_feature_prefix_count": 19,
+    "anchor_full_feature_prefixes_passed": true,
+    "s7_trajectory_prefix_count": 33,
+    "s7_trajectory_prefixes_passed": true,
+    "independent_ma5_ma10_prefix_checks": true,
+    "sample_ma_attention_points": 740,
+    "sample_ma_attention_mismatches": 0
+  },
+  "store_refresh_already_performed": {
+    "evidence": "current sample index refreshed_at 2026-10-12T07:43:10.946641Z; current reviewed projections contain 7 samples and 11 reviewed items",
+    "review_progress_status": "reviewing",
+    "review_progress_note": "已完成7个样本与11条已评价命中的趋势持续时间、累计幅度及均线稳定性描述测量；不设长短或鱼尾阈值。11命中属于3组相关背景，无独立留出。等待用户再次匹配复核后决定规则修改；现存候选尚未加入鱼尾过滤及完整MA5/MA10等待，不要求保留v2对照副本。",
+    "artifacts": [
+      {
+        "label": "当前研究说明",
+        "path": "STR-V2-0006_入场研究_S2-M35M60/当前研究/研究说明.md"
+      },
+      {
+        "label": "验证记录",
+        "path": "STR-V2-0006_入场研究_S2-M35M60/当前研究/验证记录.md"
+      },
+      {
+        "label": "候选规则",
+        "path": "STR-V2-0006_入场研究_S2-M35M60/当前研究/候选规则.json"
+      }
+    ],
+    "sample_index_refreshed_at": "2026-10-12T07:43:10.946641Z",
+    "reviewed_count": 11,
+    "fingerprint_count": 11,
+    "shape_counts": {
+      "match": 3,
+      "mismatch": 1,
+      "uncertain": 2,
+      "not_evaluated": 5
+    },
+    "outcome_counts": {
+      "success": 4,
+      "failure": 1,
+      "not_evaluated": 6
+    },
+    "review_cursor_current": {
+      "run_id": "R-20261012T050755.378758Z-60f2895e",
+      "match_id": "M-000005",
+      "filter": "pending"
+    },
+    "review_cursor_matches_root_read_value": true
+  },
+  "input_verification": {
+    "sample_revisions": [
+      {
+        "sample_id": "S-0001",
+        "revision": 4,
+        "current_and_revision_raw_sha_match_measurement": true,
+        "snapshot_content_and_identity_match_measurement": true
+      },
+      {
+        "sample_id": "S-0002",
+        "revision": 1,
+        "current_and_revision_raw_sha_match_measurement": true,
+        "snapshot_content_and_identity_match_measurement": true
+      },
+      {
+        "sample_id": "S-0003",
+        "revision": 1,
+        "current_and_revision_raw_sha_match_measurement": true,
+        "snapshot_content_and_identity_match_measurement": true
+      },
+      {
+        "sample_id": "S-0004",
+        "revision": 2,
+        "current_and_revision_raw_sha_match_measurement": true,
+        "snapshot_content_and_identity_match_measurement": true
+      },
+      {
+        "sample_id": "S-0005",
+        "revision": 2,
+        "current_and_revision_raw_sha_match_measurement": true,
+        "snapshot_content_and_identity_match_measurement": true
+      },
+      {
+        "sample_id": "S-0006",
+        "revision": 1,
+        "current_and_revision_raw_sha_match_measurement": true,
+        "snapshot_content_and_identity_match_measurement": true
+      },
+      {
+        "sample_id": "S-0007",
+        "revision": 1,
+        "current_and_revision_raw_sha_match_measurement": true,
+        "snapshot_content_and_identity_match_measurement": true
+      }
+    ],
+    "all_current_and_revision_raw_hashes_match_measurement": true,
+    "unique_snapshots": [
+      {
+        "path": "STR-V2-0006_入场研究_S2-M35M60/datasets/tianqin_KQ.i@CFFEX.IM_30m_b9d1a5158053d6e6293e-b6aabd28388a155b240e9d80.json",
+        "content_digest": "b6aabd28388a155b240e9d8008ba2eeb163bc1a8b8e9f43351b118be28498129",
+        "identity_digest": "a6eadf21f3994f37ffb9db6a2c985cfa42ae0f9d274724e0d1fad005f5cedd0f",
+        "verified": true
+      },
+      {
+        "path": "STR-V2-0006_入场研究_S2-M35M60/datasets/tianqin_KQ.i@CZCE.SH_240m_8b873913f085580d4e07-9fb7c100c966fa3f2c1a325a.json",
+        "content_digest": "9fb7c100c966fa3f2c1a325a96659eb38923e75971b7c73d08f0aea0b9be92f3",
+        "identity_digest": "18d64ac9042315621393df006640fcdf5bb295acab1722a92ce5ea05afa2e1c5",
+        "verified": true
+      },
+      {
+        "path": "STR-V2-0006_入场研究_S2-M35M60/datasets/tianqin_KQ.i@CZCE.SH_2d_88fd21e22f8c2fa798c0-2009bb99f8900655f35f505a.json",
+        "content_digest": "2009bb99f8900655f35f505a3fff829b6b29f46b8e744e49fe926cd9209ff55f",
+        "identity_digest": "9b9f36ae24386fd0e36ff1e99d1e1fe775c1dc2d2fc2277128894459fe59992d",
+        "verified": true
+      },
+      {
+        "path": "STR-V2-0006_入场研究_S2-M35M60/系统记录/datasets/tianqin_KQ.i@CZCE.SH_5d_7df34d51d9745b9d145e-460e72b617ef1708c3726782.json",
+        "content_digest": "460e72b617ef1708c3726782950ba8b86a49746f5871dac4c6b18cda6de725f3",
+        "identity_digest": "23dbcc6a7669c6f151933bcf7d1ab0cb7783b61275cb9263dd288fbb6978b37f",
+        "verified": true
+      },
+      {
+        "path": "STR-V2-0006_入场研究_S2-M35M60/系统记录/datasets/tianqin_KQ.i@DCE.lh_8d_b9af3bb5c9c17a8447b5-b7b41d5690cc2e6899348d76.json",
+        "content_digest": "b7b41d5690cc2e6899348d761c871a00f0c30e75fd02c366dabcca3c3b402a12",
+        "identity_digest": "e146e805a7cb587575672e098bf9944da263b2d67c3ebadb0607f24f54739f31",
+        "verified": true
+      },
+      {
+        "path": "STR-V2-0006_入场研究_S2-M35M60/系统记录/datasets/tianqin_KQ.i@DCE.p_60m_b2329d5efe9d95e86e22-9f570299428a9151615d2088.json",
+        "content_digest": "9f570299428a9151615d208893aee054ca657cb14311a6c196612233886e1515",
+        "identity_digest": "5b0df0a40ad924afae2d4dd5494fd78c41def4967ec4e28b53dcb42fd140d85e",
+        "verified": true
+      }
+    ],
+    "all_snapshot_content_and_identity_digests_match_measurement": true,
+    "reviewed_run_datasets": [
+      {
+        "run_id": "R-20261010T173147.210709Z-b0144459",
+        "dataset_path": "STR-V2-0006_入场研究_S2-M35M60/系统记录/scans/R-20261010T173147.210709Z-b0144459/datasets/D-001.json",
+        "dataset_content_and_identity_match_measurement": true,
+        "feedback_file_exists": true,
+        "feedback_raw_hash_pre_post_available": false,
+        "manifest_exists": true
+      },
+      {
+        "run_id": "R-20261010T172029.112734Z-f12f3fc2",
+        "dataset_path": "STR-V2-0006_入场研究_S2-M35M60/系统记录/scans/R-20261010T172029.112734Z-f12f3fc2/datasets/D-001.json",
+        "dataset_content_and_identity_match_measurement": true,
+        "feedback_file_exists": true,
+        "feedback_raw_hash_pre_post_available": false,
+        "manifest_exists": true
+      }
+    ],
+    "all_reviewed_run_dataset_content_and_identity_digests_match_measurement": true,
+    "reviewed_projection_sha256_expected": "e7b9420350dfdd578b15754730e08d4693b9f751744654e522f9b36ef2fd0eb2",
+    "reviewed_projection_sha256_current": "e7b9420350dfdd578b15754730e08d4693b9f751744654e522f9b36ef2fd0eb2",
+    "reviewed_projection_and_evaluated_matches_identical": true,
+    "reviewed_projection_matches_measurement_input": true,
+    "reviewed_fingerprints_and_feedback_label_counts": {
+      "distinct_fingerprints": 11,
+      "shape": {
+        "match": 3,
+        "mismatch": 1,
+        "uncertain": 2,
+        "not_evaluated": 5
+      },
+      "outcome": {
+        "success": 4,
+        "failure": 1,
+        "not_evaluated": 6
+      },
+      "matches_measurement_input": true
+    },
+    "candidate_current_sha256": "0e692a4149d32a1f956d37a9e22bf5d116edae9e2a465a5eeb6e8ba0e2175085",
+    "candidate_matches_RV000009_archived_candidate": true,
+    "raw_run_feedback_pre_post_hash_comparison": "not_available; initial finalization process did not persist pre-mutation hashes",
+    "review_cursor_pre_post_raw_hash_comparison": "not_available; initial finalization process did not persist pre-mutation hashes; current API/file match prior root-read cursor"
+  },
+  "archive_and_docs": {
+    "latest_research_version": "RV-000010",
+    "latest_version_created_at": "2026-10-12T07:43:10.873337Z",
+    "current_study_matches_RV000010_archive": true,
+    "current_validation_matches_RV000010_archive": true,
+    "local_links_present_before_receipt": 12,
+    "receipt_links_expected_before_receipt": 3,
+    "table_column_checks_before_receipt": [
+      {
+        "columns": 9,
+        "separator_cells": 9,
+        "aligned": true
+      },
+      {
+        "columns": 10,
+        "separator_cells": 10,
+        "aligned": true
+      }
+    ],
+    "local_links_present_after_receipt": 15,
+    "missing_local_links_after_receipt": [],
+    "table_column_checks_after_receipt": [
+      {
+        "columns": 9,
+        "separator_cells": 9,
+        "aligned": true
+      },
+      {
+        "columns": 10,
+        "separator_cells": 10,
+        "aligned": true
+      }
+    ],
+    "all_receipt_links_resolve": true,
+    "all_table_columns_aligned": true
+  },
+  "first_attempt": {
+    "store_update_and_refresh": "completed; current-research progress/index/projections refreshed and RV-000010 archived",
+    "receipt_write": "not reached",
+    "failure_note": "The inline audit script checked top-section receipt links with nav(False) before writing the receipt, making those three links necessarily absent; the outer exec discarded the nested process stderr, so an earlier failed postcondition cannot be ruled out. No second Store mutation was attempted."
+  },
+  "scope_limits": [
+    "No further Store mutation, scan, batch, or feedback write was performed during recovery.",
+    "No raw feedback text or unreviewed hit details are included in this receipt.",
+    "The refreshed evaluated projection is byte-identical to the measurement input projection and preserves 11 reviewed fingerprints and both evaluation axes; raw run feedback file before/after SHA comparison is unavailable.",
+    "No independent holdout and no manually labeled fish-tail examples exist; candidate has no fish-tail filter or complete MA5/MA10 waiting logic."
+  ]
+}
