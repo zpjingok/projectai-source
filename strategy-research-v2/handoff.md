@@ -13,6 +13,8 @@
 - 部署：正式服务PID32951，解释器 .venv/bin/python，端口8780，cwd与storage-root均为正式项目绝对路径。首页/static/API200，正式真浏览器重开旧样本、未分类高亮和停留已存页通过；未向正式库保存测试样本，未刷新用户原有浏览器草稿。
 - 证据：[隔离重开编辑截图](../runtime/logs/brush-semantics-20261013/ui-final-restored-editor.jpg)、[已存页截图](../runtime/logs/brush-semantics-20261013/ui-final-saved-tab.jpg)、[正式旧样本详情](../runtime/logs/brush-semantics-20261013/ui-formal-legacy-detail.jpg)。详细记录统一位于 runtime/logs/brush-semantics-20261013/。
 - GitHub同步：本功能源码、回归用例及需求/交接文档已整理为本次限定提交；凭证、runtime本地测试/日志/状态及其他未同步工作排除。使用前保存未存草稿再刷新原页面即可加载新版。
+- GitHub同步回执（2026-10-13）：功能及文档提交 `dbe163f` 已推送至 `zpjingok/projectai-source` 的 `main`。推送范围31文件；凭证、本地测试数据、运行日志与其他未同步任务排除。远端限定副本相关后端76项及前端3套件通过。
+
 
 # 本轮最终需求、验收与交接（2026-10-12）
 
