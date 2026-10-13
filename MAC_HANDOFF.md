@@ -1,6 +1,6 @@
 # 2026-10-13 当前均线基准施工
 
-本轮研究台已加载归一化特征与v8默认提示词；0006/0007新候选和正式离线扫描正在执行。当前结果、回执、保护验证与UI阻塞唯一记录见 [strategy-research-v2/handoff.md](strategy-research-v2/handoff.md)。运行步骤见 [WORKFLOW.md](WORKFLOW.md)。此项不改变行情采集权限与既有迁移边界；未提交/推送本轮变更。
+本轮研究台已加载归一化特征与v8默认提示词；0006/0007新候选和正式离线扫描正在执行。当前结果、回执、保护验证与UI阻塞唯一记录见 [strategy-research-v2/handoff.md](strategy-research-v2/handoff.md)。运行步骤见 [WORKFLOW.md](WORKFLOW.md)。此项不改变行情采集权限与既有迁移边界。源码与研究记录已由 `029d70f` 推送至 `zpjingok/projectai-source` 的 `main`；新的冻结行情 JSON 仍留在本机。
 
 ---
 
