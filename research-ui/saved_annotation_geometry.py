@@ -18,9 +18,9 @@ def _finite(value: Any) -> bool:
         return False
 
 
-def _bar_time(row: dict[str, Any]) -> str | None:
-    value = row.get("time", row.get("source_time"))
-    return None if value is None else str(value)
+def _bar_time(row: dict[str, Any]) -> Any:
+    value = row.get("time") if row.get("time") is not None else row.get("source_time")
+    return value
 
 
 def _canonical_timeframe(value: Any) -> str:
@@ -38,13 +38,17 @@ def _index_by_time(bars: list[dict[str, Any]]) -> dict[str, int]:
         if isinstance(row, dict):
             value = _bar_time(row)
             if value is not None:
-                result[value] = index
+                result[str(value)] = index
     return result
 
 
 def _geometry(sample: dict[str, Any]) -> dict[str, Any]:
     """Copy only fields needed to paint the saved sample on the live chart."""
     result: dict[str, Any] = {}
+    if "purpose" in sample:
+        result["purpose"] = sample["purpose"]
+    if "main_judgment_time" in sample:
+        result["main_judgment_time"] = sample["main_judgment_time"]
     for key in BOX_FIELDS:
         value = sample.get(key)
         if isinstance(value, dict):
@@ -55,9 +59,10 @@ def _geometry(sample: dict[str, Any]) -> dict[str, Any]:
             result[key] = [dict(item) for item in value if isinstance(item, dict)]
     segments = sample.get("ma_segments")
     if isinstance(segments, list):
-        allowed = ("id", "period", "start_time", "end_time", "note", "color", "display_points")
+        allowed = ("id", "period", "start_time", "end_time", "note", "color", "display_points", "semantic_role")
         result["ma_segments"] = [
-            {key: segment[key] for key in allowed if key in segment}
+            {**{key: segment[key] for key in allowed if key in segment},
+             "semantic_role": segment.get("semantic_role", "unclassified")}
             for segment in segments if isinstance(segment, dict)
         ]
     ma_config = sample.get("ma_config")
@@ -98,8 +103,16 @@ def _collect_intervals(geometry: dict[str, Any], index: dict[str, int], bars: li
             add(box.get("start_time"), box.get("end_time"))
             if box.get("reference_time") is not None:
                 add(box["reference_time"])
-    for key in ("entry_time", "exit_time", "decision_time", "observation_time", "confirmation_time"):
+    for key in ("entry_time", "exit_time", "decision_time", "observation_time", "confirmation_time", "main_judgment_time"):
         add(geometry.get(key))
+    judgment_time = geometry.get("main_judgment_time")
+    judgment_index = index.get(str(judgment_time)) if judgment_time not in (None, "") else None
+    if judgment_time not in (None, "") and judgment_index is None:
+        raise ValueError("main judgment anchor is unavailable in its frozen snapshot")
+    if judgment_index is not None:
+        judgment_bar = bars[judgment_index]
+        if judgment_bar.get("is_complete") is not True or not _finite(judgment_bar.get("close")):
+            raise ValueError("main judgment anchor must be a completed bar with a finite close")
     for point in geometry.get("add_position_points", []):
         add(point.get("time"))
     for line in geometry.get("add_position_stop_losses", []):
@@ -125,6 +138,9 @@ def _collect_intervals(geometry: dict[str, Any], index: dict[str, int], bars: li
                 valid_closes += 1
         if valid_closes < period - 1:
             raise ValueError("MA annotation has insufficient frozen warmup bars")
+        role = segment.get("semantic_role", "unclassified")
+        if judgment_index is not None and role != "unclassified" and last > judgment_index:
+            raise ValueError("classified MA annotation ends after main judgment anchor")
         intervals.append((warmup, last))
     return _merge_intervals(intervals)
 
@@ -141,7 +157,7 @@ def _merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:
 
 def _dependency_bar(row: dict[str, Any]) -> dict[str, Any]:
     return {
-        "time": row.get("time", row.get("source_time")),
+        "time": _bar_time(row),
         "open": row.get("open"),
         "high": row.get("high"),
         "low": row.get("low"),

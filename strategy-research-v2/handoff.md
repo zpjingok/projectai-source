@@ -1,3 +1,19 @@
+# 两类均线高亮当前交接
+
+## 2026-10-13 两类均线高亮与独立判断点（已验证）
+
+- 用户确认：趋势背景高亮笔、回调结束判断高亮笔；一个样本对应一次主要判断，支持多根均线，判断点独立记录；旧高亮未分类；停止新静态图；已存样本点击保留已存页。
+- 实际模型：规划 gpt-6-astra / high；后端与前端施工 gpt-6-luna / high。规划和施工实际调度，研究有效性不在本次范围。
+- 数据：沿用 ma_segments 与 ma_attention，新增逐段 semantic_role（trend_context / pullback_end_evidence / unclassified）及样本 main_judgment_time。缺失用途只在读取时显示未分类，不批量重写旧样本。主要判断点为真实完成柱收盘的信息截点，与入场点和机器确认点独立；两类已分类片段不得结束于截点之后。用途、备注、位置、冻结数据、索引和提示词均贯通。
+- 范围：两类笔及主要判断点用于入场均线研究；离场均线保留普通关注笔，不强套回调结束语义。
+- 新保存、修改、另存、演变及匹配采集不生成样本静态图；render_chart=True 明确拒绝。历史图片保留原样且旧读取兼容。
+- 真浏览器验收：隔离完整项目 runtime/tests/brush-semantics-20261013/project，8783。实际画 MA120/168 趋势背景、MA3/50 回调结束依据，各有备注；主要判断10:56、入场11:13。第一次保存暴露逐段用途串成最后用途的缺陷，已修复并加入混合用途回归。实际修订 S-0001 r2、另存 S-0002 r1 正确；服务停止再启动后重新打开还原四段用途/备注、独立点。点击已存样本自动加载冻结数据，仍留已存页；绘图禁用，手动当前页才编辑。旧 STR-V2-0002 / S-0002 显示五段未分类及判断点待完善，无写回。
+- 验证：相关后端98项通过，MA专题12项通过（包含于相关范围，不叠加计算）；提示词2项通过；3个前端套件及语法检查通过。相关日志为 runtime/logs/brush-semantics-20261013/ui-role-backend-regression.log、prompt-related-tests.log、test_frontend.log、test_ma_brush.log、test_research_frontend.log。
+- 保护：正式研究树测试前839文件与原始基线一致；提示词正式刷新9份全部与唯一源一致，247份样本/历史/图片及研究者材料保护核对未变化。隔离原有14静态图片不变，新样本静态图片0。结果见 formal-prompt-sync.json、final-verification.json；UI截图为验收证据，不是样本生成图片。
+- 部署：正式服务PID32951，解释器 .venv/bin/python，端口8780，cwd与storage-root均为正式项目绝对路径。首页/static/API200，正式真浏览器重开旧样本、未分类高亮和停留已存页通过；未向正式库保存测试样本，未刷新用户原有浏览器草稿。
+- 证据：[隔离重开编辑截图](../runtime/logs/brush-semantics-20261013/ui-final-restored-editor.jpg)、[已存页截图](../runtime/logs/brush-semantics-20261013/ui-final-saved-tab.jpg)、[正式旧样本详情](../runtime/logs/brush-semantics-20261013/ui-formal-legacy-detail.jpg)。详细记录统一位于 runtime/logs/brush-semantics-20261013/。
+- GitHub同步：本功能源码、回归用例及需求/交接文档已整理为本次限定提交；凭证、runtime本地测试/日志/状态及其他未同步工作排除。使用前保存未存草稿再刷新原页面即可加载新版。
+
 # 本轮最终需求、验收与交接（2026-10-12）
 
 交接状态：v3 候选发布、开发扫描、工程回归与 UI 验收均已完成；下一步待用户复核新候选。独立留出=0，未正式交易采用；扫描计数不代表独立验证或交易表现。

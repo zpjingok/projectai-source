@@ -84,6 +84,88 @@ class MaAnnotationTests(unittest.TestCase):
             enrich_ma_segments([{"id": "a", "period": 3, "start_time": 3, "end_time": 6}], make_rows(),
                                purpose="evolution", research_object=None)
 
+    def test_semantic_roles_are_explicit_and_legacy_missing_role_stays_unclassified(self):
+        legacy = enrich_ma_segments([{"id": "legacy", "period": 3, "start_time": 3, "end_time": 4}],
+                                    make_rows(), purpose="entry", research_object="ma")[0]
+        self.assertNotIn("semantic_role", legacy)
+        validate_structure({"contract_id": "x", "timeframe": "1d", "dataset_id": "d", "direction": "long",
+                            "category": "pending", "ma_config": [], "purpose": "exit", "research_object": "ma",
+                            "ma_segments": [{"id": "old", "period": 3, "start_time": 3, "end_time": 4}]})
+        with self.assertRaisesRegex(ValueError, "only available for entry MA"):
+            enrich_ma_segments([{"id": "classified", "period": 3, "start_time": 3, "end_time": 4,
+                                "semantic_role": "trend_context"}], make_rows(), purpose="exit", research_object="ma")
+        with self.assertRaisesRegex(ValueError, "semantic_role"):
+            enrich_ma_segments([{"id": "bad", "period": 3, "start_time": 3, "end_time": 4,
+                                "semantic_role": "entry_signal"}], make_rows(), purpose="entry", research_object="ma")
+
+    def test_mixed_semantic_roles_keep_each_segment_id_period_and_order(self):
+        rows = [
+            {"time": index, "open": 100 + index, "high": 102 + index, "low": 99 + index,
+             "close": 101 + index, "is_complete": True, "gap_before": False}
+            for index in range(180)
+        ]
+        segments = [
+            {"id": "trend-120", "period": 120, "start_time": 170, "end_time": 171,
+             "semantic_role": "trend_context"},
+            {"id": "trend-168", "period": 168, "start_time": 170, "end_time": 171,
+             "semantic_role": "trend_context"},
+            {"id": "pullback-3", "period": 3, "start_time": 172, "end_time": 173,
+             "semantic_role": "pullback_end_evidence"},
+            {"id": "pullback-50", "period": 50, "start_time": 172, "end_time": 173,
+             "semantic_role": "pullback_end_evidence"},
+            {"id": "legacy-unclassified", "period": 10, "start_time": 176, "end_time": 178},
+        ]
+
+        enriched = enrich_ma_segments(segments, rows, purpose="entry", research_object="ma",
+                                      main_judgment_time=175)
+        self.assertEqual([segment["id"] for segment in enriched],
+                         ["trend-120", "trend-168", "pullback-3", "pullback-50", "legacy-unclassified"])
+        self.assertEqual([segment["period"] for segment in enriched], [120, 168, 3, 50, 10])
+        self.assertEqual([segment.get("semantic_role", "unclassified") for segment in enriched],
+                         ["trend_context", "trend_context", "pullback_end_evidence",
+                          "pullback_end_evidence", "unclassified"])
+
+    def test_main_judgment_is_an_independent_completed_close_point(self):
+        rows = make_rows()
+        rows[5]["time"] = None
+        payload = make_payload(rows, {"id": "trend", "period": 3, "start_time": 3, "end_time": 4,
+                                      "semantic_role": "trend_context"})
+        payload["main_judgment_time"] = rows[5]["source_time"]
+        payload["entry_time"] = 2
+        payload["decision_time"] = 2
+        payload["confirmation_time"] = 1
+        enriched = enrich_sample(payload, {"dataset_id": payload["dataset_id"], "contract_id": payload["contract_id"],
+                                           "timeframe": payload["timeframe"], "bars": rows})
+        self.assertEqual(enriched["main_judgment_time"], rows[5]["source_time"])
+        self.assertEqual(enriched["entry_time"], 2)
+        self.assertEqual(enriched["decision_time"], 2)
+        self.assertEqual(enriched["confirmation_time"], 1)
+
+        payload["ma_segments"][0]["end_time"] = 6
+        with self.assertRaisesRegex(ValueError, "at or before main_judgment_time"):
+            enrich_sample(payload, {"dataset_id": payload["dataset_id"], "contract_id": payload["contract_id"],
+                                    "timeframe": payload["timeframe"], "bars": rows})
+        payload["ma_segments"][0]["semantic_role"] = "unclassified"
+        self.assertEqual(enrich_sample(payload, {"dataset_id": payload["dataset_id"], "contract_id": payload["contract_id"],
+                                                 "timeframe": payload["timeframe"], "bars": rows})["main_judgment_time"], rows[5]["source_time"])
+
+        rows[5]["is_complete"] = False
+        with self.assertRaisesRegex(ValueError, "main_judgment_time bar is incomplete"):
+            enrich_sample(payload, {"dataset_id": payload["dataset_id"], "contract_id": payload["contract_id"],
+                                    "timeframe": payload["timeframe"], "bars": rows})
+
+    def test_main_judgment_alone_is_valid_pending_annotation(self):
+        rows = make_rows()
+        payload = make_payload(rows)
+        payload.update(entry_time=None, decision_time=None, confirmation_time=None, ma_segments=[], context=None)
+        payload["main_judgment_time"] = 5
+        result = enrich_sample(payload, {"dataset_id": payload["dataset_id"], "contract_id": payload["contract_id"],
+                                         "timeframe": payload["timeframe"], "bars": rows})
+        validate_structure(result)
+        self.assertEqual(result["main_judgment_time"], 5)
+        self.assertIsNone(result["entry_time"])
+        self.assertEqual(result["category"], "pending")
+
     def test_old_samples_normalize_without_manufacturing_revision(self):
         old = {"id": "S-0001", "contract_id": "test:DEMO", "entry_price_mode": "close", "exit_price_mode": "close",
                "add_position_points": [], "add_position_stop_losses": []}
@@ -92,29 +174,27 @@ class MaAnnotationTests(unittest.TestCase):
         self.assertEqual(observed_changes(old, new), [])
 
     def test_save_reopen_revision_and_compact_markdown_preserve_brush_in_json(self):
-        tmp_root = Path(__file__).resolve().parents[1] / "runtime" / "tests"
+        tmp_root = Path(__file__).resolve().parents[1] / "runtime" / "tests" / "brush-semantics-20261013"
         tmp_root.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=tmp_root) as td:
             root = Path(td)
             store = Store(root, root / "store")
             strategy = store.create("MA brush")
-            payload = enrich_sample(make_payload(make_rows()), {
+            raw_payload = make_payload(make_rows())
+            raw_payload["main_judgment_time"] = 6
+            payload = enrich_sample(raw_payload, {
                 "dataset_id": "test:DEMO:1d:brush-v1", "contract_id": "test:DEMO", "timeframe": "1d", "bars": make_rows()
             })
             saved = store.add_sample(strategy["id"], payload)
             seg = saved["ma_segments"][0]
             self.assertEqual(seg["id"], "brush-1")
-            svg_path = root / saved["chart_snapshot_path"]
-            svg = svg_path.read_text(encoding="utf-8")
-            self.assertIn('stroke-width="3"', svg)
-            self.assertIn('stroke="#000000"', svg)
-            self.assertIn('stroke="#f8fafc"', svg)
-            self.assertIn('x="72" y="649"', svg)
-            self.assertIn('x="72" y="666"', svg)
-            self.assertIn("人工 MA 路径", svg)
-            self.assertIn("MA3 人工关注", svg)
+            self.assertEqual(saved["chart_snapshot_status"], "not_requested")
+            self.assertFalse(list((Path(strategy["folder_path"]) / "系统记录" / "snapshots").glob("*.svg")))
             markdown = store.markdown_path(store._item(strategy["id"])).read_text(encoding="utf-8")
             self.assertIn("[打开样本总览]", markdown)
+            overview = (Path(strategy["folder_path"]) / "样本总览.md").read_text(encoding="utf-8")
+            self.assertIn("- 用途：entry", overview)
+            self.assertIn("- 主要判断点：6", overview)
             self.assertNotIn("人工 MA 关注段", markdown)
             self.assertNotIn("观察回踩", markdown)
             original_json = json.loads((Path(strategy["folder_path"]) / "系统记录" / "samples" / f"{saved['id']}.json").read_text(encoding="utf-8"))
@@ -128,14 +208,30 @@ class MaAnnotationTests(unittest.TestCase):
             revised = store.update_sample(strategy["id"], saved["id"], rebuilt)
             self.assertEqual(revised["revision"], 2)
             self.assertEqual(revised["ma_segments"][0]["display_points"][0]["value"], 12.0)
-            self.assertEqual(svg_path.read_text(encoding="utf-8"), svg)
-            self.assertTrue((root / revised["chart_snapshot_path"]).is_file())
+            self.assertEqual(revised["snapshot_path"], saved["snapshot_path"])
+            self.assertFalse(list((Path(strategy["folder_path"]) / "系统记录" / "snapshots").glob("*.svg")))
             reopened = Store(root, root / "store")
             self.assertEqual(reopened.samples(strategy["id"])[0]["ma_segments"], revised["ma_segments"])
             old_revision = json.loads((Path(strategy["folder_path"]) / "系统记录" / "samples" / "revisions" / "S-0001.r000001.json").read_text(encoding="utf-8"))
             self.assertEqual(old_revision["ma_segments"][0], seg)
             current_revision = json.loads((Path(strategy["folder_path"]) / "系统记录" / "samples" / "S-0001.json").read_text(encoding="utf-8"))
             self.assertEqual(current_revision["ma_segments"], revised["ma_segments"])
+            contract = reopened.refresh_research(strategy["id"])
+            index = json.loads(Path(contract["paths"]["sample_index"]["absolute_path"]).read_text(encoding="utf-8"))
+            row = index["samples"][0]
+            self.assertEqual(row["purpose"], "entry")
+            self.assertEqual(row["main_judgment_time"], 6)
+            self.assertEqual(row["ma_attention"][0]["semantic_role"], "unclassified")
+
+    def test_legacy_role_default_does_not_create_semantic_change(self):
+        rows = make_rows()
+        full = enrich_ma_segments([{"id": "old", "period": 3, "start_time": 3, "end_time": 4}], rows,
+                                  purpose="entry", research_object="ma")
+        old = {"ma_segments": [dict(full[0])]}
+        old["ma_segments"][0].pop("semantic_role", None)
+        rebuilt = enrich_ma_segments(old["ma_segments"], rows, purpose="entry", research_object="ma")
+        self.assertNotIn("semantic_role", rebuilt[0])
+        self.assertEqual(observed_changes(old, {"ma_segments": rebuilt}), [])
 
     def test_duplicate_ids_and_period_validation(self):
         with self.assertRaisesRegex(ValueError, "unique"):

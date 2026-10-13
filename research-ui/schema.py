@@ -68,6 +68,7 @@ def normalize_sample(payload: dict[str, Any], *, legacy_default: bool = False) -
     # MA-attention segments were added within schema v2. Older samples read as
     # an empty list without manufacturing a revision on a no-op PATCH.
     p.setdefault("ma_segments", [])
+    p.setdefault("main_judgment_time", None)
     # Older samples stored only the horizontal line geometry.  Preserve them
     # as explicit manual lines; never infer a candle source retrospectively.
     line = p.get("entry_stop_loss")
@@ -142,6 +143,11 @@ def validate_structure(payload: dict[str, Any]) -> None:
     for key in ("observation_time", "confirmation_time"):
         if payload.get(key) == "":
             raise ValueError(f"invalid {key}")
+    if payload.get("main_judgment_time") == "":
+        raise ValueError("invalid main_judgment_time")
+    if payload.get("main_judgment_time") not in (None, "") and (
+            payload.get("purpose", "entry") != "entry" or payload.get("research_object", "ma") != "ma"):
+        raise ValueError("main_judgment_time is only available for entry MA research")
     from ma_annotations import validate_ma_segments
     validate_ma_segments(payload.get("ma_segments", []), purpose=payload.get("purpose", "entry"),
                          research_object=payload.get("research_object", "ma"))
@@ -178,8 +184,8 @@ def validate_structure(payload: dict[str, Any]) -> None:
     validate_box(payload.get("entry_region"), "entry_region")
     validate_add_position_annotations(payload)
     any_research = any(payload.get(key) is not None for key in BOXES + LINES)
-    if not any_research and payload.get("entry_region") is None and payload.get("entry_time") is None and payload.get("exit_time") is None and not payload.get("process_stages") and not payload.get("add_position_points") and not payload.get("add_position_stop_losses") and not payload.get("ma_segments"):
-        raise ValueError("at least one research frame, process stage, stop-loss line, entry_region, point, or MA-attention segment is required")
+    if not any_research and payload.get("entry_region") is None and payload.get("entry_time") is None and payload.get("exit_time") is None and not payload.get("process_stages") and not payload.get("add_position_points") and not payload.get("add_position_stop_losses") and not payload.get("ma_segments") and payload.get("main_judgment_time") is None:
+        raise ValueError("at least one research frame, process stage, stop-loss line, entry_region, point, main judgment, or MA-attention segment is required")
     for key in BOXES:
         validate_box(payload.get(key), key)
     for key in LINES:

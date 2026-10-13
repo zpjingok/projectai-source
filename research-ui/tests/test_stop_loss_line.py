@@ -134,7 +134,7 @@ class StopLossLineTests(unittest.TestCase):
             enrich_sample(payload, data, allow_legacy_unanchored=False)
         self.assertEqual(enrich_sample(payload, data)["entry_stop_loss"]["price_source"], "manual")
 
-    def test_sample_revision_markdown_and_frozen_svg_keep_line_and_note(self):
+    def test_sample_revision_markdown_and_frozen_json_keep_line_and_note(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             store = Store(root, root / "store")
@@ -145,10 +145,8 @@ class StopLossLineTests(unittest.TestCase):
             self.assertEqual(stored["entry_stop_loss"]["price"], 1.5)
             self.assertEqual(stored["entry_stop_loss"]["note"], "止损依据\n保留原文")
             self.assertTrue((store._machine_dir(store._item(strategy["id"]),"samples") / "revisions" / "S-0001.r000001.json").exists())
-            svg = root / stored["chart_snapshot_path"]
-            svg_text = svg.read_text(encoding="utf-8")
-            self.assertIn("ENTRY STOP-LOSS", svg_text)
-            self.assertIn("stroke=\"#dc2626\"", svg_text)
+            self.assertEqual(stored["chart_snapshot_status"], "not_requested")
+            self.assertFalse(list((Path(strategy["folder_path"]) / "系统记录" / "snapshots").glob("*.svg")))
             markdown = store.markdown_path(store._item(strategy["id"])).read_text(encoding="utf-8")
             self.assertIn("[打开样本总览]", markdown)
             self.assertNotIn("止损依据", markdown)

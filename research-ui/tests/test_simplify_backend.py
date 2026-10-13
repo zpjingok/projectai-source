@@ -114,7 +114,7 @@ class SimplifyBackendTests(unittest.TestCase):
         self.assertNotIn("outcome=success", progress)
         self.assertIn("旧研究经验摘要（可选", progress)
 
-    def test_completed_bar_endpoint_gate_and_ma120_168_svg(self):
+    def test_completed_bar_endpoint_gate_and_ma120_168_data_without_sample_svg(self):
         item = self.store.create("svg", "entry", "ma", [])
         invalid = frame_sample()
         incomplete = snapshot()
@@ -122,15 +122,10 @@ class SimplifyBackendTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "endpoint bar is incomplete"):
             enrich_sample(invalid, incomplete)
         sample = self.store.add_sample(item["id"], frame_sample(process_stages=[{"id": "stage-a", "name": "sample stage", "box": {"start_time": 170, "end_time": 175, "low": 100, "high": 103}}]))
-        svg_path = self.project / sample["chart_snapshot_path"]
-        svg = svg_path.read_text(encoding="utf-8")
-        self.assertIn('stroke="#D2D2F4" stroke-width="2"', svg)
-        self.assertIn('stroke="#5252EA" stroke-width="2"', svg)
-        self.assertIn('stroke="#2563eb"', svg)
-        self.assertIn("168", svg)
-        evolution_svg = self.store._evolution_chart_svg({"id": "E-1", "title": "evolution", "contract_id": "mt4:FIXTURE", "timeframe": "1d", "time_basis": "UTC", "overall_range": {"start_time": 0, "end_time": 199, "low": 99, "high": 120}, "stages": [], "ma_config": [{"period": 120, "color": "#D2D2F4", "width": 2}, {"period": 168, "color": "#5252EA", "width": 2}]}, snapshot())
-        self.assertIn('stroke="#D2D2F4" stroke-width="2"', evolution_svg)
-        self.assertIn('stroke="#5252EA" stroke-width="2"', evolution_svg)
+        self.assertEqual(sample["chart_snapshot_status"], "not_requested")
+        self.assertEqual(sample["snapshot_status"], "created")
+        with self.assertRaisesRegex(ValueError, "static_chart_generation_disabled"):
+            self.store._evolution_chart_svg({"id": "E-1", "title": "evolution", "contract_id": "mt4:FIXTURE", "timeframe": "1d", "time_basis": "UTC", "overall_range": {"start_time": 0, "end_time": 199, "low": 99, "high": 120}, "stages": [], "ma_config": [{"period": 120, "color": "#D2D2F4", "width": 2}, {"period": 168, "color": "#5252EA", "width": 2}]}, snapshot())
 
 
 if __name__ == "__main__":

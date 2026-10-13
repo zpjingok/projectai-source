@@ -20,10 +20,12 @@ class SavedGeometryTests(unittest.TestCase):
             "id": "S-1", "revision": 2, "updated_at": "now",
             "contract_id": "test:DEMO", "timeframe": "1d",
             "dataset_id": "frozen-v1", "time_basis": "utc-close",
+            "purpose": "entry", "main_judgment_time": 10,
             "entry_time": 8, "entry_price": 10,
             "entry_stop_loss": {"start_time": 8, "end_time": 9, "price": 7, "reference_time": 8},
             "ma_segments": [{"id": "ma35", "period": 3, "start_time": 8,
-                             "end_time": 10, "display_points": [{"time": 8, "value": 8}],
+                             "end_time": 10, "semantic_role": "pullback_end_evidence",
+                             "display_points": [{"time": 8, "value": 8}],
                              "research_points": [{"time": 8, "value": -999}]}],
             "ma_config": [{"period": 3, "color": "#ff5400"}],
         }
@@ -35,9 +37,24 @@ class SavedGeometryTests(unittest.TestCase):
         self.assertEqual(result["sample_id"], "S-1")
         self.assertEqual(result["geometry"]["ma_config"]["mas"][0]["color"], "#ff5400")
         self.assertNotIn("research_points", result["geometry"]["ma_segments"][0])
+        self.assertEqual(result["geometry"]["ma_segments"][0]["semantic_role"], "pullback_end_evidence")
+        self.assertEqual(result["geometry"]["main_judgment_time"], 10)
         self.assertEqual(result["dependencies"][0]["bars"][0]["time"], 6)
         self.assertEqual(result["dependencies"][0]["bars"][-1]["time"], 10)
         self.assertLess(sum(len(window["bars"]) for window in result["dependencies"]), len(self.snapshot["bars"]))
+
+    def test_classified_segments_cannot_extend_after_main_judgment_point(self):
+        sample = {**self.sample, "main_judgment_time": 9}
+        with self.assertRaisesRegex(ValueError, "after main judgment anchor"):
+            build_saved_annotation_geometry(sample, self.snapshot)
+
+    def test_legacy_segment_projects_as_unclassified(self):
+        sample = dict(self.sample)
+        sample["main_judgment_time"] = None
+        sample["ma_segments"] = [{key: value for key, value in self.sample["ma_segments"][0].items()
+                                  if key != "semantic_role"}]
+        result = build_saved_annotation_geometry(sample, self.snapshot)
+        self.assertEqual(result["geometry"]["ma_segments"][0]["semantic_role"], "unclassified")
 
     def test_snapshot_identity_includes_contract_timeframe_dataset_and_basis(self):
         for field, value in (("contract_id", "test:OTHER"), ("timeframe", "60m"),

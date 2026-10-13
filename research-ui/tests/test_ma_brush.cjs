@@ -77,7 +77,7 @@ state.hiddenMa.clear();
 
 const reversed = ui.maSegmentFromDrag(5, bars[1], bars[0], 'ma-segment-test');
 assert.deepEqual(JSON.parse(JSON.stringify(reversed)), {
-  id: 'ma-segment-test', period: 5, start_time: 10, end_time: 20, note: '',
+  id: 'ma-segment-test', period: 5, start_time: 10, end_time: 20, semantic_role: 'unclassified', note: '',
 }, 'reverse drags are ordered by actual bar sequence');
 assert.equal(ui.maSegmentFromDrag(5, bars[2], bars[3], 'bad'), null,
   'an incomplete bar cannot become a segment endpoint');
@@ -87,7 +87,7 @@ assert.equal(ui.maSegmentFromDrag(300, bars[0], bars[1], 'unsupported'), null,
   'only MA periods supported by the persisted v2 contract can be saved');
 
 const saved = ui.sampleToDraft({ ma_segments: [{
-  id: 'frozen-1', period: 5, start_time: 10, end_time: 40, note: 'recheck',
+  id: 'frozen-1', period: 5, start_time: 10, end_time: 40, semantic_role: 'unclassified', note: 'recheck',
   annotation_role: 'ma_attention',
   display_points: [{ time: 10, value: 50 }, { time: 20, value: 51, gap_before: true }, { time: 40, value: 55 }],
   research_points: [{ time: 10, value: null }, { time: 20, value: 51 }],
@@ -102,19 +102,24 @@ state.draft = saved;
 state.sampleSaveInFlight = null;
 state.rightPane = 'current';
 ui.renderQuickDrawingTools();
-assert.equal(elements.maBrushModeBtn.hidden, false, 'the brush is available again in current-sample editing');
+assert.equal(elements.maBrushModeBtn.hidden, true, 'entry MA uses the two purpose-labeled pens');
+assert.equal(elements.trendContextBrushBtn.hidden, false, 'trend-context pen is available in current-sample editing');
+assert.equal(elements.pullbackEndBrushBtn.hidden, false, 'pullback-end pen is available in current-sample editing');
+assert.equal(elements.mainJudgmentPointBtn.hidden, false, 'main judgment point is available in current-sample editing');
 assert.equal(elements.maSegmentPanel.hidden, false, 'saved highlights reappear in the current-sample panel');
 state.rightPane = 'saved';
 ui.renderQuickDrawingTools();
 assert.equal(elements.maBrushModeBtn.hidden, true, 'the brush is inactive in the saved-samples pane');
+assert.equal(elements.trendContextBrushBtn.hidden, true, 'the semantic pen is inactive in the saved-samples pane');
+assert.equal(elements.mainJudgmentPointBtn.hidden, true, 'the judgment point is inactive in the saved-samples pane');
 assert.equal(elements.maSegmentPanel.hidden, true, 'the current-sample editor is hidden in the saved-samples pane');
 state.rightPane = 'current';
 state.sampleSaveInFlight = {};
 ui.renderQuickDrawingTools();
-assert.equal(elements.maBrushModeBtn.hidden, true, 'the brush remains locked while a sample save is in flight');
+assert.equal(elements.pullbackEndBrushBtn.hidden, true, 'the semantic pen remains locked while a sample save is in flight');
 state.sampleSaveInFlight = null;
 ui.renderQuickDrawingTools();
-assert.equal(elements.maBrushModeBtn.hidden, false, 'the brush returns after the save lock clears');
+assert.equal(elements.trendContextBrushBtn.hidden, false, 'the semantic pen returns after the save lock clears');
 
 state.contract = { id: 'wind:TEST' };
 state.timeframe = '1d';
@@ -122,8 +127,8 @@ state.datasetId = 'DATA-1';
 state.draft = saved;
 const payload = ui.serializePayload();
 assert.deepEqual(JSON.parse(JSON.stringify(payload.ma_segments)), [{
-  id: 'frozen-1', period: 5, start_time: 10, end_time: 40, note: 'recheck',
-}], 'POST/PATCH payloads contain only the five user-authored fields');
+  id: 'frozen-1', period: 5, start_time: 10, end_time: 40, semantic_role: 'unclassified', note: 'recheck',
+}], 'POST/PATCH payloads retain the semantic role with the user-authored segment');
 
 const range = ui.sampleFocusRange({ ma_segments: [{ start_time: 20, end_time: 40 }] }, bars);
 assert.ok(range.from <= 20 && range.to >= 40, 'saved chart focus includes segment endpoints');

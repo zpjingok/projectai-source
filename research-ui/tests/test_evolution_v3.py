@@ -92,15 +92,13 @@ class EvolutionV3Tests(unittest.TestCase):
             self.assertIn("改名后的主题", progress_md)
             self.assertEqual(json.loads((Path(strategy["folder_path"])/"系统记录"/"samples"/"revisions"/"S-0001.r000001.json").read_text(encoding="utf-8"))["title"],old_title)
 
-    def test_svg_legend_handles_more_than_four_stages(self):
+    def test_direct_evolution_svg_rendering_is_disabled(self):
         sample = evolution_sample()
         for i in range(3, 8):
             sample["stages"].append({"id": f"stage-{i}", "name": f"阶段{i}", "box": {"start_time": 0, "end_time": 2, "low": 10, "high": 13}, "note": ""})
         data = {"dataset_id": "ds-evo-v1", "bars": bars()}
-        svg = Store._evolution_chart_svg(sample, data, data["bars"])
-        self.assertIn("7. 阶段7", svg)
-        self.assertIn('width="1440" height="882"', svg)
-        self.assertIn("完整冻结历史", svg)
+        with self.assertRaisesRegex(ValueError, "static_chart_generation_disabled"):
+            Store._evolution_chart_svg(sample, data, data["bars"])
 
     def test_evolution_snapshot_failure_does_not_create_sample(self):
         with tempfile.TemporaryDirectory() as td:
@@ -132,26 +130,22 @@ class EvolutionV3Tests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"schema_version=3"):
                 store.add_sample(strategy["id"],payload)
 
-    def test_svg_failure_on_patch_does_not_reuse_prior_revision_image(self):
+    def test_explicit_render_is_rejected_without_changing_existing_sample(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); store=Store(root,root/"strategy-research")
             strategy=store.create("图失败修订", "evolution")
             payload=evolution_sample()
             payload["dataset_snapshot"]={"dataset_id":payload["dataset_id"],"contract_id":payload["contract_id"],"timeframe":payload["timeframe"],"bars":bars()}
             original=store.add_sample(strategy["id"],payload)
-            old_svg=root/original["chart_snapshot_path"]
-            self.assertTrue(old_svg.is_file())
             old_revision=json.loads((Path(strategy["folder_path"])/"系统记录"/"samples"/"revisions"/"S-0001.r000001.json").read_text(encoding="utf-8"))
-            with patch.object(Store,"_chart_svg",side_effect=ValueError("simulated svg error")):
-                with self.assertRaisesRegex(ValueError,"frozen snapshot failed"):
-                    store.update_sample(strategy["id"],original["id"],{"title":"新修订没有新图"})
+            with self.assertRaisesRegex(ValueError,"static_chart_generation_disabled"):
+                store.update_sample(strategy["id"],original["id"],{"title":"新修订没有新图"},render_chart=True)
             current=store.samples(strategy["id"])[0]
             self.assertEqual(current["revision"],1)
-            self.assertEqual(current["chart_snapshot_path"],original["chart_snapshot_path"])
-            self.assertTrue(old_svg.is_file(),"older revision image should remain intact")
+            self.assertNotIn("chart_snapshot_path",current)
             main_md=store.markdown_path(strategy).read_text(encoding="utf-8")
             self.assertIn("[打开样本总览]",main_md)
-            self.assertEqual(old_revision["chart_snapshot_path"],original["chart_snapshot_path"])
+            self.assertNotIn("chart_snapshot_path",old_revision)
 
     def test_wall_clock_labels_use_frozen_source_time_without_timezone_shift(self):
         raw_bars=[
@@ -163,9 +157,8 @@ class EvolutionV3Tests(unittest.TestCase):
         for stage in sample["stages"]:
             stage["box"]={"start_time":1784805300,"end_time":1784808900,"low":10,"high":13}
         sample["ma_config"]=[]
-        svg=Store._evolution_chart_svg(sample,{"dataset_id":"ds-wall","bars":raw_bars},raw_bars)
-        self.assertIn("2026-07-23T11:15:00+08:00",svg)
-        self.assertNotIn("2026-07-23 19:15:00",svg)
+        with self.assertRaisesRegex(ValueError,"static_chart_generation_disabled"):
+            Store._evolution_chart_svg(sample,{"dataset_id":"ds-wall","bars":raw_bars},raw_bars)
 
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); store=Store(root,root/"strategy-research")

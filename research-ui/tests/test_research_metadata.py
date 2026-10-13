@@ -45,13 +45,12 @@ class ResearchMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"incomplete"):
             enrich_sample(payload(),incomplete)
 
-    def test_stage_only_sample_saves_renders_and_freezes_metadata(self):
+    def test_stage_only_sample_saves_and_freezes_metadata_without_static_chart(self):
         with tempfile.TemporaryDirectory(dir=TMP_DIR) as td:
             root=Path(td); store=Store(root,root/"store"); strategy=store.create("过程标注")
             saved=store.add_sample(strategy["id"],enrich_sample({**payload(),"dataset_snapshot":market()},market()))
-            svg=(root/saved["chart_snapshot_path"]).read_text(encoding="utf-8")
-            self.assertIn("PROCESS 1",svg)
-            self.assertIn("OBSERVATION",svg)
+            self.assertEqual(saved["chart_snapshot_status"],"not_requested")
+            self.assertFalse(list((Path(strategy["folder_path"])/"系统记录"/"snapshots").glob("*.svg")))
             saved_json=json.loads((Path(strategy["folder_path"])/"系统记录"/"samples"/f"{saved['id']}.json").read_text(encoding="utf-8"))
             self.assertEqual(saved_json["process_stages"],payload()["process_stages"])
             self.assertEqual(saved_json["observation_time"],"t1")

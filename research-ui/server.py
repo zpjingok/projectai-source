@@ -113,10 +113,12 @@ def _saved_annotation_projection(store, contract_id, timeframe):
                 def box(value):
                     return {key: value.get(key) for key in box_fields if key in value} if isinstance(value, dict) else None
                 sample_fields = ("id", "revision", "contract_id", "timeframe", "dataset_id", "time_basis", "purpose",
+                                 "main_judgment_time",
                                  "entry_time", "entry_price", "exit_time", "exit_price", "decision_time", "observation_time",
                                  "confirmation_time", "note", "title", "narrative", "source_match", "source_annotation",
                                  "manual_capture_source", "created_at", "updated_at", "chart_snapshot_status")
                 view = {key: sample.get(key) for key in sample_fields}
+                view["purpose"] = sample.get("purpose", strategy.get("purpose", "entry"))
                 for key in ("context", "entry_ma", "entry_candles", "exit_ma", "exit_candles", "entry_region", "overall_range"):
                     if key in sample: view[key] = box(sample.get(key))
                 for key in ("entry_stop_loss",):
@@ -125,7 +127,8 @@ def _saved_annotation_projection(store, contract_id, timeframe):
                                                 for point in sample.get("add_position_points", []) if isinstance(point, dict)]
                 view["add_position_stop_losses"] = [box(point) for point in sample.get("add_position_stop_losses", []) if isinstance(point, dict)]
                 for key in ("ma_segments",):
-                    view[key] = [{field: segment.get(field) for field in ("id", "period", "start_time", "end_time", "note") if field in segment}
+                    view[key] = [{**{field: segment.get(field) for field in ("id", "period", "start_time", "end_time", "note") if field in segment},
+                                  "semantic_role": segment.get("semantic_role", "unclassified")}
                                  for segment in sample.get(key, []) if isinstance(segment, dict)]
                 for key in ("process_stages", "stages"):
                     view[key] = [{field: stage.get(field) for field in ("id", "name", "note", "ma_periods") if field in stage}
@@ -325,9 +328,26 @@ def enrich_sample(payload, data=None, *, allow_legacy_unanchored=True):
     validate_time_anchors(payload, by_time)
     # Client-supplied derived points/calculation/quality are untrusted. Rebuild
     # from the actual loaded bars, which for PATCH are the immutable snapshot.
+    main_judgment_time = payload.get("main_judgment_time")
+    if main_judgment_time not in (None, ""):
+        if payload.get("purpose", "entry") != "entry" or payload.get("research_object", "ma") != "ma":
+            raise ValueError("main_judgment_time is only available for entry MA research")
+        found = by_time.get(str(main_judgment_time))
+        if not found:
+            raise ValueError("main_judgment_time must match a real bar")
+        row = found[1]
+        if row.get("is_complete") is not True:
+            raise ValueError("main_judgment_time bar is incomplete")
+        if not isinstance(row.get("close"), (int, float)) or not math.isfinite(float(row["close"])):
+            raise ValueError("main_judgment_time bar requires a finite close")
+        main_judgment_time = row.get("time") if row.get("time") is not None else row.get("source_time")
+        payload["main_judgment_time"] = main_judgment_time
+    else:
+        payload["main_judgment_time"] = None
     payload["ma_segments"] = enrich_ma_segments(payload.get("ma_segments", []), rows,
                                                 purpose=payload.get("purpose", "entry"),
-                                                research_object=payload.get("research_object", "ma"))
+                                                research_object=payload.get("research_object", "ma"),
+                                                main_judgment_time=main_judgment_time)
     for i, annotation in enumerate(payload.get("add_position_points", [])):
         if str(annotation.get("reference_time")) != str(annotation.get("time")):
             raise ValueError(f"add_position_points[{i}].reference_time must equal time")
@@ -711,6 +731,9 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts)==4 and parts[0:2]==["api","strategies"] and parts[3]=="samples":
                 b = bind_strategy_context(self.store, parts[2], b)
                 if "manual_capture_source" in b: raise ValueError("manual_capture_source is server-owned")
+                render_chart = b.pop("render_chart", False)
+                if type(render_chart) is not bool: raise ValueError("render_chart must be a boolean")
+                if render_chart: raise ValueError("static_chart_generation_disabled")
                 trusted = None
                 allow_legacy = False
                 if b.get("copy_from_sample_id") is not None:
@@ -720,13 +743,14 @@ class Handler(BaseHTTPRequestHandler):
                     data = _trusted_manual_capture_source(self.matching(), parts[2], b)
                 else:
                     data = trusted if trusted is not None else _dataset_for_new_sample(b)
-                self.send({"sample":self.store.add_sample(parts[2],enrich_sample(b, data, allow_legacy_unanchored=allow_legacy)),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])},201); return
+                self.send({"sample":self.store.add_sample(parts[2],enrich_sample(b, data, allow_legacy_unanchored=allow_legacy), render_chart=render_chart),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])},201); return
             if len(parts)==4 and parts[0:2]==["api","strategies"] and parts[3]=="batches":
                 self.store._item(parts[2])
                 self.send({"error":"batch_creation_retired","message":"当前研究不再创建批次；连续研究请从研究进度入口更新当前研究资料。","replacement":"POST /api/strategies/{strategy_id}/research/refresh","migration":"python scripts/migrate_continuous.py --dry-run"},410); return
             self.send({"error":"not_found"},404)
         except Exception as e:
             if isinstance(e, DatasetVersionUnavailable): self.send({"error":str(e),"code":e.code},409)
+            elif str(e) == "static_chart_generation_disabled": self.send({"error":str(e),"code":str(e)},400)
             else: self.send({"error":str(e)},409 if "revision_conflict" in str(e) or "already exists with different content" in str(e) else 404 if isinstance(e,KeyError) else 400)
     def do_PATCH(self):
         u=urlparse(self.path); parts=[x for x in u.path.split('/') if x]
@@ -744,6 +768,9 @@ class Handler(BaseHTTPRequestHandler):
                 if "manual_capture_source" in b and b["manual_capture_source"] != old.get("manual_capture_source"): raise ValueError("manual_capture_source is server-owned")
                 expected_revision=b.pop("expected_revision", None)
                 correction=b.pop("correction", None)
+                render_chart=b.pop("render_chart", False)
+                if type(render_chart) is not bool: raise ValueError("render_chart must be a boolean")
+                if render_chart: raise ValueError("static_chart_generation_disabled")
                 if correction is not None and (not isinstance(correction,dict) or not isinstance(correction.get("reason"),str) or not correction["reason"].strip() or not isinstance(correction.get("source"),str) or not correction["source"].strip()):
                     raise ValueError("correction.reason and correction.source are required")
                 if expected_revision is not None and expected_revision != old.get("revision",1): raise ValueError("revision_conflict")
@@ -758,9 +785,11 @@ class Handler(BaseHTTPRequestHandler):
                 allow_legacy = _legacy_line_unchanged(old.get("entry_stop_loss"), merged.get("entry_stop_loss"))
                 if merged.get("dataset_id")==old.get("dataset_id") and old.get("snapshot_path"):
                     trusted = _trusted_snapshot(self.store, parts[2], old)
-                self.send({"sample":self.store.update_sample(parts[2],parts[4],enrich_sample(merged,trusted,allow_legacy_unanchored=allow_legacy), expected_revision=expected_revision, correction=correction),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])}); return
+                self.send({"sample":self.store.update_sample(parts[2],parts[4],enrich_sample(merged,trusted,allow_legacy_unanchored=allow_legacy), expected_revision=expected_revision, correction=correction, render_chart=render_chart),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])}); return
             self.send({"error":"not_found"},404)
-        except Exception as e: self.send({"error":str(e)},409 if "revision_conflict" in str(e) else 400)
+        except Exception as e:
+            if str(e) == "static_chart_generation_disabled": self.send({"error":str(e),"code":str(e)},400)
+            else: self.send({"error":str(e)},409 if "revision_conflict" in str(e) else 400)
     def do_PUT(self):
         parts=[x for x in urlparse(self.path).path.split('/') if x]
         try: self._write_guard(); b=self.body()

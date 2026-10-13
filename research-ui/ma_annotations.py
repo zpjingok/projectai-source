@@ -12,6 +12,7 @@ from schema import FOCUS_MA_PERIODS
 
 DISPLAY_CALCULATION = "close_sma_display_v1"
 RESEARCH_CALCULATION = "close_sma_completed_gap_reset_v1"
+SEMANTIC_ROLES = ("trend_context", "pullback_end_evidence", "unclassified")
 
 
 def _finite(value: Any) -> bool:
@@ -27,6 +28,10 @@ def _gap_before(value: Any) -> bool:
     if isinstance(value, str) and value.strip().lower() in ("true", "yes"):
         return True
     return _finite(value) and float(value) > 0
+
+
+def _bar_time(row: dict[str, Any]) -> Any:
+    return row.get("time") if row.get("time") is not None else row.get("source_time")
 
 
 def validate_ma_segments(segments: Any, *, purpose: str, research_object: str | None) -> None:
@@ -51,10 +56,15 @@ def validate_ma_segments(segments: Any, *, purpose: str, research_object: str | 
             raise ValueError(f"invalid ma_segments[{i}].note")
         if segment.get("annotation_role", "ma_attention") != "ma_attention":
             raise ValueError(f"invalid ma_segments[{i}].annotation_role")
+        semantic_role = segment.get("semantic_role", "unclassified")
+        if semantic_role not in SEMANTIC_ROLES:
+            raise ValueError(f"invalid ma_segments[{i}].semantic_role")
+        if semantic_role != "unclassified" and purpose != "entry":
+            raise ValueError(f"classified ma_segments[{i}] are only available for entry MA research")
 
 
 def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: str,
-                       research_object: str | None) -> list[dict[str, Any]]:
+                       research_object: str | None, main_judgment_time: Any = None) -> list[dict[str, Any]]:
     """Discard submitted derived fields and rebuild each segment from bars."""
     segments = [] if segments is None else segments
     validate_ma_segments(segments, purpose=purpose, research_object=research_object)
@@ -66,6 +76,9 @@ def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: st
             for key in ("time", "source_time"):
                 if row.get(key) is not None:
                     by_time[str(row[key])] = (idx, row)
+    judgment = by_time.get(str(main_judgment_time)) if main_judgment_time not in (None, "") else None
+    if main_judgment_time not in (None, "") and not judgment:
+        raise ValueError("main_judgment_time must match a real bar")
     resolved = []
     period_ends: dict[int, int] = {}
     for seg_idx, raw in enumerate(segments):
@@ -77,6 +90,9 @@ def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: st
         if first > last:
             raise ValueError(f"ma_segments[{seg_idx}] time range is invalid")
         period = raw["period"]
+        semantic_role = raw.get("semantic_role", "unclassified")
+        if judgment and semantic_role != "unclassified" and last > judgment[0]:
+            raise ValueError(f"ma_segments[{seg_idx}] classified segment must end at or before main_judgment_time")
         if start[1].get("is_complete") is not True or end[1].get("is_complete") is not True:
             raise ValueError(f"ma_segments[{seg_idx}] endpoints must be completed bars")
         for idx in range(first, last + 1):
@@ -142,9 +158,9 @@ def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: st
             row = rows[idx]
             val = display_values[idx]
             gap_before = _gap_before(row.get("gap_before"))
-            display_points.append({"time": row.get("time", row.get("source_time")), "value": val, "gap_before": gap_before})
+            display_points.append({"time": _bar_time(row), "value": val, "gap_before": gap_before})
             research_value = research_values[idx]
-            research_points.append({"time": row.get("time", row.get("source_time")), "value": research_value})
+            research_points.append({"time": _bar_time(row), "value": research_value})
             if research_value is None or val is None or not math.isclose(research_value, val, rel_tol=1e-12, abs_tol=1e-12):
                 values_differ_count += 1
             if gap_before:
@@ -158,10 +174,10 @@ def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: st
                 unavailable_reasons.add("missing or non-finite close resets the strict research SMA")
             if research_value is None:
                 unavailable_reasons.add("insufficient completed bars after reset for the selected period")
-        output.append({
+        enriched = {
             "id": raw["id"], "period": period,
-            "start_time": start[1].get("time", start[1].get("source_time")),
-            "end_time": end[1].get("time", end[1].get("source_time")),
+            "start_time": _bar_time(start[1]),
+            "end_time": _bar_time(end[1]),
             "note": raw.get("note", ""), "annotation_role": "ma_attention",
             "display_points": display_points, "research_points": research_points,
             "calculation": {"display": DISPLAY_CALCULATION, "research": RESEARCH_CALCULATION},
@@ -173,5 +189,11 @@ def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: st
                 "invalid_close_count": invalid_close_count,
                 "research_explanation": "; ".join(sorted(unavailable_reasons)) if unavailable_reasons else "strict completed-bar SMA is available for every selected bar",
             },
-        })
+        }
+        # Keep absent fields absent for legacy samples. This prevents a no-op
+        # edit from manufacturing a semantic-classification revision.
+        semantic_role = raw.get("semantic_role", "unclassified")
+        if "semantic_role" in raw:
+            enriched["semantic_role"] = semantic_role
+        output.append(enriched)
     return output

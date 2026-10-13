@@ -48,8 +48,8 @@ class StoreTests(unittest.TestCase):
             self.assertEqual(json.loads((s._machine_dir(s._item(st["id"]),"samples") / "S-0001.json").read_text(encoding="utf-8"))["dataset_id"], dataset_id)
             snapshot_path = root / saved["snapshot_path"]
             self.assertEqual(json.loads(snapshot_path.read_text(encoding="utf-8"))["dataset_id"], dataset_id)
-            chart_path = root / saved["chart_snapshot_path"]
-            self.assertTrue(chart_path.is_file())
+            self.assertEqual(saved["chart_snapshot_status"], "not_requested")
+            self.assertFalse(list((Path(st["folder_path"]) / "系统记录" / "snapshots").glob("*.svg")))
 
             revised = s.update_sample(st["id"], saved["id"], {"note": "revision keeps channel id"})
             self.assertEqual(revised["revision"], 2)
@@ -59,11 +59,11 @@ class StoreTests(unittest.TestCase):
             current_sample = json.loads((s._machine_dir(s._item(st["id"]), "samples") / "S-0001.json").read_text(encoding="utf-8"))
             self.assertEqual(current_sample["dataset_id"], dataset_id)
             self.assertEqual(current_sample["revision"], 2)
-            self.assertEqual(current_sample["chart_snapshot_path"], revised["chart_snapshot_path"])
+            self.assertEqual(current_sample["snapshot_path"], revised["snapshot_path"])
             overview = (Path(st["folder_path"]) / "样本总览.md").read_text(encoding="utf-8")
             self.assertIn("S-0001", overview)
             self.assertNotIn("研究图快照", overview)
-            self.assertTrue((s._machine_dir(s._item(st["id"]),"snapshots") / "S-0001.r000002.svg").is_file())
+            self.assertFalse(list((s._machine_dir(s._item(st["id"]),"snapshots")).glob("*.svg")))
 
     def test_existing_wind_and_mt4_dataset_ids_remain_accepted(self):
         with tempfile.TemporaryDirectory() as td:

@@ -15,8 +15,8 @@ from research_metadata import observed_changes, validate_research_progress
 from snapshot_resolver import resolve_snapshot
 
 
-PROMPT_VERSION = "shape-research-handoff-v5"
-EVOLUTION_PROMPT_VERSION = "shape-research-handoff-v5"
+PROMPT_VERSION = "shape-research-handoff-v8"
+EVOLUTION_PROMPT_VERSION = "shape-research-handoff-v8"
 CONTINUOUS_LAYOUT = "continuous/v1"
 
 
@@ -258,10 +258,11 @@ class Store:
         root=self._folder_path(self._item(sid)); refs=[]
         index=[]
         for s in samples:
-            row={k:s.get(k) for k in ("id","revision","contract_id","timeframe","dataset_id") if k in s}
+            row={k:s.get(k) for k in ("id","revision","purpose","main_judgment_time","contract_id","timeframe","dataset_id") if k in s}
             sample_file=self._machine_dir(self._item(sid),"samples")/f"{s['id']}.json"
             row["sample_path"]=str(sample_file.relative_to(root)).replace("\\","/")
-            row["ma_attention"]=[{k:segment.get(k) for k in ("id","period","start_time","end_time")} for segment in (s.get("ma_segments") or [])]
+            row["ma_attention"]=[{**{k:segment.get(k) for k in ("id","period","start_time","end_time")},
+                                  "semantic_role":segment.get("semantic_role","unclassified")} for segment in (s.get("ma_segments") or [])]
             index.append(row)
             refs.append({"sample_id":s["id"],"revision":s.get("revision",1),"sample_path":row["sample_path"],"dataset_id":s.get("dataset_id"),"snapshot_path":s.get("snapshot_path")})
         self._write(paths["sample_index"],{"schema":"continuous-sample-index/v1","strategy_id":sid,"storage_epoch":contract["storage_epoch"],"refreshed_at":now(),"sample_count":len(index),"samples":index})
@@ -274,7 +275,7 @@ class Store:
         source_prompt_version=EVOLUTION_PROMPT_VERSION if self._item(sid).get("purpose")=="evolution" else PROMPT_VERSION
         prompt=read_review_prompt(source_prompt_version)
         paths["prompt"].write_text(prompt,encoding="utf-8")
-        entry=("# 开始研究\n\n持续研究入口：先读取本目录的研究说明.md、验证记录.md 和候选规则.json，再读取根目录研究进度.md、样本总览.md；随后阅读系统记录/持续研究提示词.md、系统记录/samples/current-index.json 与系统记录/history/current-evaluated-evidence.json。索引中的 sample_path 指向完整样本 JSON，必须逐个读取以查看 ma_segments 的验证点值及其它完整注释。\n\n不要创建新批次。需要完整行情时，按完整样本 JSON 中的 snapshot_path 读取并核验对应冻结文件。\n")
+        entry=("# 开始研究\n\n持续研究入口：先读取本目录的研究说明.md、验证记录.md 和候选规则.json，再读取根目录研究进度.md、样本总览.md；随后阅读系统记录/持续研究提示词.md、系统记录/samples/current-index.json 与系统记录/history/current-evaluated-evidence.json。索引中的 sample_path 指向完整样本 JSON，必须逐个读取以查看 main_judgment_time、ma_segments 的 semantic_role 与验证点值及其它完整注释。旧样本缺少 semantic_role 时按 unclassified 读取，不得据此追溯生成信号。\n\n不要创建新批次。需要完整行情时，按完整样本 JSON 中的 snapshot_path 读取并核验对应冻结文件。\n")
         paths["entrypoint"].write_text(entry,encoding="utf-8")
         self._archive_research_version(sid,paths,refs,evidence)
         contract["status"]["sample_count"]=len(samples); contract["status"]["last_refreshed_at"]=json.loads(paths["sample_index"].read_text(encoding="utf-8"))["refreshed_at"]
@@ -389,6 +390,7 @@ class Store:
         Markdown link without the server or the current live dataset.  All
         geometry comes from the bars stored in the immutable dataset snapshot.
         """
+        raise ValueError("static_chart_generation_disabled")
         plot_rows = cls._snapshot_rows(snapshot)
         if not plot_rows:
             raise ValueError("snapshot contains no plottable bars")
@@ -603,6 +605,7 @@ class Store:
     @classmethod
     def _evolution_chart_svg(cls, sample, snapshot, rows=None):
         """Render the overall range and ordered narrative stages from frozen bars."""
+        raise ValueError("static_chart_generation_disabled")
         rows = rows or cls._snapshot_rows(snapshot)
         if not rows: raise ValueError("snapshot contains no plottable bars")
         esc = lambda value: html.escape(str(value), quote=True)
@@ -717,33 +720,27 @@ class Store:
         parts += [f'<text x="{left}" y="{height-24}" fill="#475569" font-family="Microsoft YaHei, sans-serif" font-size="12">{len(visible)} 根范围内K线 · MA periods={esc(periods_label)} · 完成柱 SMA 在不完整/无效柱及 gap_before 处重置，使用总体范围前完整冻结历史预热 · 数据集 {esc(snapshot.get("dataset_id"))}</text>','</svg>']
         return "".join(parts)
 
-    def _save_snapshot(self, item, sample, snapshot):
+    def _save_snapshot(self, item, sample, snapshot, *, render_chart=False):
+        if type(render_chart) is not bool: raise ValueError("render_chart must be a boolean")
+        if render_chart: raise ValueError("static_chart_generation_disabled")
+        if not self._snapshot_rows(snapshot):
+            raise ValueError("snapshot contains no plottable bars")
         raw = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(); digest = hashlib.sha256(raw).hexdigest()[:24]
         path = self._machine_dir(item, "datasets") / f"{safe_name(str(sample['dataset_id']))}-{digest}.json"; self._write(path, snapshot)
         sample["snapshot_path"] = str(path.relative_to(self.project)).replace("\\", "/") if path.is_relative_to(self.project) else str(path)
         for key in ("source", "source_manifest", "source_paths", "time_basis", "aggregation_policy", "review_flags"):
             if key in snapshot and key not in sample: sample[key] = snapshot[key]
-        sample["chart_snapshot_status"] = "failed"
-        sample["snapshot_image_status"] = "failed"
         sample["snapshot_status"] = "created"
-        # Preserve older revision files on disk, but never let this revision
-        # silently point at an image rendered from older sample content.
-        sample.pop("chart_snapshot_path", None)
-        sample.pop("snapshot_image_path", None)
-        try:
-            charts = self._machine_dir(item, "snapshots"); charts.mkdir(parents=True, exist_ok=True)
-            chart = charts / f"{sample['id']}.r{int(sample.get('revision', 1)):06d}.svg"
-            if chart.exists(): chart = charts / f"{sample['id']}.r{int(sample.get('revision', 1)):06d}.{uuid.uuid4().hex[:8]}.svg"
-            chart_sample = {**sample, "_strategy_watermark": {"id": item.get("id"), "name": item.get("name")}}
-            chart.write_text(self._chart_svg(chart_sample, snapshot), encoding="utf-8", newline="\n")
-            rel = str(chart.relative_to(self.project)).replace("\\", "/") if chart.is_relative_to(self.project) else str(chart)
-            sample["chart_snapshot_path"] = rel; sample["snapshot_image_path"] = rel
-            sample["chart_snapshot_status"] = "created"; sample["snapshot_image_status"] = "created"
-        except Exception as exc:  # evidence failure must not discard the sample
-            message = str(exc)[:500] or exc.__class__.__name__
-            sample["snapshot_status"] = "chart_failed"; sample["chart_snapshot_error"] = message; sample["snapshot_image_error"] = message
-    def add_sample(self, sid, payload, *, source_match=None, source_annotation=None, idempotent=False):
+        # Each current revision describes only artifacts created for that
+        # revision. Older revision JSON and SVG files remain available.
+        for key in ("chart_snapshot_path", "snapshot_image_path", "chart_snapshot_error", "snapshot_image_error", "snapshot_error"):
+            sample.pop(key, None)
+        sample["chart_snapshot_status"] = "not_requested"
+        sample["snapshot_image_status"] = "not_requested"
+    def add_sample(self, sid, payload, *, source_match=None, source_annotation=None, idempotent=False, render_chart=False):
         if type(idempotent) is not bool: raise ValueError("idempotent must be a boolean")
+        if type(render_chart) is not bool: raise ValueError("render_chart must be a boolean")
+        if render_chart: raise ValueError("static_chart_generation_disabled")
         if idempotent and source_match is None: raise ValueError("idempotent collection requires source_match")
         payload = normalize_sample(payload)
         if "correction_history" in payload: raise ValueError("correction_history is server-owned")
@@ -798,15 +795,17 @@ class Store:
             snapshot = sample.pop("dataset_snapshot", None) or sample.pop("snapshot", None)
             if snapshot is not None:
                 try:
-                    self._save_snapshot(item, sample, snapshot)
-                    if sample.get("snapshot_status") != "created" or sample.get("chart_snapshot_status") != "created": raise ValueError(sample.get("snapshot_error") or sample.get("chart_snapshot_error") or "snapshot generation failed")
+                    self._save_snapshot(item, sample, snapshot, render_chart=render_chart)
+                    if sample.get("snapshot_status") != "created" or (render_chart and sample.get("chart_snapshot_status") != "created"): raise ValueError(sample.get("snapshot_error") or sample.get("chart_snapshot_error") or "snapshot generation failed")
                 except Exception as exc:
                     raise ValueError(f"frozen snapshot failed: {exc}") from exc
             else:
                 if item.get("purpose") == "evolution": raise ValueError("evolution frozen snapshot is required")
                 sample["chart_snapshot_status"] = "unavailable"; sample["snapshot_image_status"] = "unavailable"; sample["snapshot_status"] = "unavailable"
             self._write(current_path, sample); self._write(revision_path, sample); item.setdefault("sample_ids", []).append(sample_id); item["updated_at"] = now(); self._save(d); self._write_md(item, self.samples(sid)); return {"sample":sample,"already_exists":False} if idempotent else sample
-    def update_sample(self, sid, sample_id, payload, *, expected_revision=None, correction=None):
+    def update_sample(self, sid, sample_id, payload, *, expected_revision=None, correction=None, render_chart=False):
+        if type(render_chart) is not bool: raise ValueError("render_chart must be a boolean")
+        if render_chart: raise ValueError("static_chart_generation_disabled")
         if not re.fullmatch(r"S-\d{4,}", str(sample_id)): raise ValueError("invalid sample id")
         with self._lock():
             item = self._item(sid); p = self._machine_dir(item, "samples") / f"{sample_id}.json"
@@ -835,6 +834,8 @@ class Store:
                 merged["entry_price_mode"] = merged.get("entry_price_mode", "close")
                 merged["exit_price_mode"] = merged.get("exit_price_mode", "close")
             changes=observed_changes(old,merged)
+            if old.get("main_judgment_time") != merged.get("main_judgment_time"):
+                changes.append({"field":"main_judgment_time","old":old.get("main_judgment_time"),"new":merged.get("main_judgment_time")})
             history=list(old.get("correction_history",[]))
             if changes:
                 reason,source=(correction or {}).get("reason","未提供（兼容旧客户端）"),(correction or {}).get("source","legacy_client")
@@ -851,12 +852,14 @@ class Store:
                     snapshot = None
             if snapshot is not None:
                 try:
-                    self._save_snapshot(item, merged, snapshot)
-                    if merged.get("snapshot_status") != "created" or merged.get("chart_snapshot_status") != "created": raise ValueError(merged.get("snapshot_error") or merged.get("chart_snapshot_error") or "snapshot generation failed")
+                    self._save_snapshot(item, merged, snapshot, render_chart=render_chart)
+                    if merged.get("snapshot_status") != "created" or (render_chart and merged.get("chart_snapshot_status") != "created"): raise ValueError(merged.get("snapshot_error") or merged.get("chart_snapshot_error") or "snapshot generation failed")
                 except Exception as exc:
                     raise ValueError(f"frozen snapshot failed: {exc}") from exc
             else:
                 if item.get("purpose") == "evolution": raise ValueError("evolution frozen snapshot is required")
+                for key in ("chart_snapshot_path", "snapshot_image_path", "chart_snapshot_error", "snapshot_image_error"):
+                    merged.pop(key, None)
                 merged["chart_snapshot_status"] = "unavailable"; merged["snapshot_image_status"] = "unavailable"; merged["snapshot_status"] = "unavailable"
             self._write(p, merged); self._write(p.parent / "revisions" / f"{sample_id}.r{merged['revision']:06d}.json", merged); d = self._load(); d["strategies"][sid]["updated_at"] = now(); self._save(d); self._write_md(d["strategies"][sid], self.samples(sid)); return merged
     def delete_sample(self, sid, sample_id, *, expected_revision=None):
@@ -1203,6 +1206,8 @@ class Store:
                 sample_ref = str(sample_path)
             overview.extend([
                 f"## {sample.get('id')} · revision {sample.get('revision', 1)}", "",
+                f"- 用途：{sample.get('purpose') or item.get('purpose') or '未记录'}",
+                f"- 主要判断点：{sample.get('main_judgment_time') or '未记录（待完善）'}",
                 f"- 品种：{sample.get('contract_id') or '未记录'}",
                 f"- 周期：{sample.get('timeframe') or '未记录'}",
                 f"- 样本 JSON：[打开 {sample.get('id')} JSON]({sample_ref})", "",

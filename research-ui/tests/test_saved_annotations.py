@@ -13,7 +13,7 @@ class ProjectionTests(unittest.TestCase):
                 return [{"id":"STR-A","name":"均线","purpose":"entry"},{"id":"STR-B","name":"K线","purpose":"entry"}]
             def samples(self, sid):
                 return {
-                    "STR-A":[{"id":"S-0001","contract_id":"tianqin:TEST","timeframe":"1d","dataset_id":"v2","time_basis":"exchange","ma_segments":[{"period":35,"start_time":1,"end_time":2,"display_points":[{"time":1,"value":999999}]}],"note":"A"},
+                "STR-A":[{"id":"S-0001","contract_id":"tianqin:TEST","timeframe":"1d","dataset_id":"v2","time_basis":"exchange","purpose":"entry","main_judgment_time":2,"ma_segments":[{"period":35,"start_time":1,"end_time":2,"semantic_role":"pullback_end_evidence","display_points":[{"time":1,"value":999999}]}],"note":"A"},
                              {"id":"S-0002","contract_id":"tianqin:OTHER","timeframe":"1d","dataset_id":"v2"},
                              {"id":"S-0003","contract_id":"tianqin:TEST","timeframe":"60m","dataset_id":"v2"}],
                     "STR-B":[{"id":"S-0001","contract_id":"tianqin:TEST","timeframe":"1d","dataset_id":"old","time_basis":"unknown","entry_candles":{"start_time":1,"end_time":2,"low":1,"high":2},"source_match":{"match_id":"M-1"},"note":"B"}]
@@ -21,6 +21,9 @@ class ProjectionTests(unittest.TestCase):
         result=server._saved_annotation_projection(FakeStore(),"tianqin:TEST","1d")
         self.assertEqual([(x["strategy_id"],x["sample_id"]) for x in result["samples"]],[("STR-A","S-0001"),("STR-B","S-0001")])
         self.assertEqual(result["samples"][0]["ma_periods"],[35])
+        self.assertEqual(result["samples"][0]["purpose"],"entry")
+        self.assertEqual(result["samples"][0]["main_judgment_time"],2)
+        self.assertEqual(result["samples"][0]["ma_segments"][0]["semantic_role"],"pullback_end_evidence")
         self.assertNotIn("display_points",result["samples"][0]["ma_segments"][0])
         self.assertEqual(result["samples"][1]["source_match"]["match_id"],"M-1")
         self.assertNotIn("dataset_snapshot",result["samples"][0])
