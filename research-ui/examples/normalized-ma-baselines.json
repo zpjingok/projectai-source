@@ -1,0 +1,171 @@
+{
+  "schema": "normalized-ma-baselines/v1",
+  "status": "non_binding_templates",
+  "notes": [
+    "这些是模式1-3的可复现规则形状示例，不绑定任何策略主题，也不自动导入扫描。",
+    "min_spread=0.0005（0.05%）仅为模式1、2的暂定探索值；不是校准结果或最优值。",
+    "方向归一后的相对指标仅使用完成柱，非正/不可用分母使条件不可计算。"
+  ],
+  "templates": [
+    {
+      "mode": 1,
+      "name": "趋势初发",
+      "candidate_rule": {
+        "schema": "research.process-rule/v1",
+        "rule_id": "template-trend-onset",
+        "version": "v1",
+        "name": "Trend onset template",
+        "status": "candidate",
+        "purpose": "entry",
+        "directions": [
+          "long",
+          "short"
+        ],
+        "decision": "completed_bar_close",
+        "dedup": "first_confirmation",
+        "quality": {
+          "require_warmup_sufficient": true
+        },
+        "stages": [
+          {
+            "id": "onset",
+            "name": "onset and widening",
+            "min_bars": 1,
+            "max_bars": 1,
+            "max_failures": 0,
+            "conditions": [
+              {
+                "feature": "ma_relative_spread",
+                "params": {
+                  "period": 5,
+                  "other_period": 10
+                },
+                "op": "gt",
+                "threshold": 0.0005
+              },
+              {
+                "feature": "ma_spread_change",
+                "params": {
+                  "period": 5,
+                  "other_period": 10,
+                  "lookback": 3
+                },
+                "op": "gt",
+                "threshold": 0
+              },
+              {
+                "feature": "ma_relative_slope",
+                "params": {
+                  "period": 5,
+                  "lookback": 3
+                },
+                "op": "gt",
+                "threshold": 0
+              },
+              {
+                "feature": "ma_relative_slope",
+                "params": {
+                  "period": 10,
+                  "lookback": 3
+                },
+                "op": "gt",
+                "threshold": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": 2,
+      "name": "全均线顺势排列",
+      "candidate_rule": {
+        "schema": "research.process-rule/v1",
+        "rule_id": "template-full-arrangement",
+        "version": "v1",
+        "name": "Full arrangement template",
+        "status": "candidate",
+        "purpose": "entry",
+        "directions": [
+          "long",
+          "short"
+        ],
+        "decision": "completed_bar_close",
+        "dedup": "first_confirmation",
+        "quality": {
+          "require_warmup_sufficient": true
+        },
+        "stages": [
+          {
+            "id": "arrangement",
+            "name": "adjacent spread window",
+            "min_bars": 1,
+            "max_bars": 1,
+            "max_failures": 0,
+            "conditions": [
+              {
+                "feature": "ma_spread_window_min",
+                "params": {
+                  "period": 5,
+                  "other_period": 10,
+                  "window": 8
+                },
+                "op": "gt",
+                "threshold": 0.0005
+              },
+              {
+                "feature": "ma_spread_window_min",
+                "params": {
+                  "period": 10,
+                  "other_period": 20,
+                  "window": 8
+                },
+                "op": "gt",
+                "threshold": 0.0005
+              },
+              {
+                "feature": "ma_relative_slope",
+                "params": {
+                  "period": 5,
+                  "lookback": 3
+                },
+                "op": "gt",
+                "threshold": 0
+              },
+              {
+                "feature": "ma_relative_slope",
+                "params": {
+                  "period": 10,
+                  "lookback": 3
+                },
+                "op": "gt",
+                "threshold": 0
+              },
+              {
+                "feature": "ma_relative_slope",
+                "params": {
+                  "period": 20,
+                  "lookback": 3
+                },
+                "op": "gt",
+                "threshold": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "mode": 3,
+      "name": "趋势中回调恢复",
+      "strategy_candidate_template_ids": [
+        "str-v2-0006-s2-m35m60-normalized-kink",
+        "str-v2-0007-s3-m5m10m20-normalized-kink"
+      ],
+      "notes": [
+        "候选各自存于对应策略当前研究/候选规则.json。",
+        "模式3排列窗口不额外添加min_spread或扩散增长条件。"
+      ]
+    }
+  ]
+}

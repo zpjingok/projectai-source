@@ -1,5 +1,9 @@
 # 天勤加权指数采集路线
 
+## Mac 入口（2026-10-13）
+
+独立环境为 `runtime/venvs/collectors/`，依赖使用 `runtime/requirements-collectors-mac.txt`。Mac 从项目根调用 `runtime/venvs/collectors/bin/python data-collection-route/tianqin/index_pipeline.py`；`--collect` 新建增量批次，`--resume <RUN_DIR>` 恢复同一冻结批次，凭证路径通过 `--credentials-file` 显式指定。工作步骤见根 `WORKFLOW.md`，实际结果见本目录 `tq-handoff.md`。Mac 单品种断点试验及全 15 品种正式采集发布均已验证；正式批次 `20261013_114841_4b8282cd` 的 270 项已通过研究台逐行读取与图表抽查。
+
 长期有效的采集、尾柱、发布、研究台与文档交接规则以项目根 `handoff/天勤采集渠道_通用规则.md` 为准。本页下方的日期化数量和批次是历史快照；当前范围应由 `--plan`、正式目录和运行检查点现场核对。以后不再为每轮变更新增日期化验收 MD。
 
 ## 当前独立范围与 Wind 退役边界

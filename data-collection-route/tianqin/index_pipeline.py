@@ -756,7 +756,7 @@ def _run_collect(run_dir: Path, checkpoint: dict, login_dialog: bool,
                                  count=len(merged["rows"]), completed_at=datetime.now(SHANGHAI).isoformat())
                 _save_checkpoint(run_dir, checkpoint)
             except Exception as exc:
-                entry.update(status="failed", error_type=type(exc).__name__, error_message=str(exc),
+                entry.update(status="failed", error_type=type(exc).__name__, error_message=type(exc).__name__,
                              request_seconds=round(time.monotonic() - started, 3))
                 _save_checkpoint(run_dir, checkpoint)
                 print(f"任务失败 {entry['symbol']} {entry['frequency']}: {type(exc).__name__}", flush=True)

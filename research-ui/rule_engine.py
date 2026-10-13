@@ -5,9 +5,9 @@ import re
 from typing import Any
 from quality import valid_row as _quality_valid_row, new_diagnostics, count_reason, parse_flag, row_quality, condition_window_start, window_quality, cached_row_quality
 
-FEATURES = {"ma_spread", "ma_slope", "ma_pair_slope_min", "ma_curvature", "close_ma_gap", "candle_body_ratio", "candle_wick_balance"}
+FEATURES = {"ma_spread", "ma_relative_spread", "ma_spread_change", "ma_spread_window_min", "ma_slope", "ma_relative_slope", "ma_pair_slope_min", "ma_pair_relative_slope_min", "ma_slope_window_min", "ma_curvature", "close_ma_gap", "candle_body_ratio", "candle_wick_balance"}
 OPS = {"gt", "gte", "lt", "lte", "eq"}
-ENGINE_VERSION = "rule-engine/v1.4"
+ENGINE_VERSION = "rule-engine/v1.5"
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$")
 
 def _finite_number(value: Any, name: str) -> float:
@@ -45,11 +45,11 @@ def validate_rule(rule: Any) -> dict:
         feat, params = c["feature"], c["params"]
         if feat not in FEATURES: raise ValueError(f"unsupported feature: {feat}")
         if not isinstance(params, dict): raise ValueError(f"conditions[{i}].params must be an object")
-        expected = {"ma_spread": {"period", "other_period"}, "ma_slope": {"period", "lookback"}, "ma_pair_slope_min": {"period", "other_period", "lookback"}, "ma_curvature": {"period", "lookback"}, "close_ma_gap": {"period"}, "candle_body_ratio": set(), "candle_wick_balance": set()}[feat]
+        expected = {"ma_spread": {"period", "other_period"}, "ma_relative_spread": {"period", "other_period"}, "ma_spread_change": {"period", "other_period", "lookback"}, "ma_spread_window_min": {"period", "other_period", "window"}, "ma_slope": {"period", "lookback"}, "ma_relative_slope": {"period", "lookback"}, "ma_pair_slope_min": {"period", "other_period", "lookback"}, "ma_pair_relative_slope_min": {"period", "other_period", "lookback"}, "ma_slope_window_min": {"period", "lookback", "window"}, "ma_curvature": {"period", "lookback"}, "close_ma_gap": {"period"}, "candle_body_ratio": set(), "candle_wick_balance": set()}[feat]
         if set(params) != expected: raise ValueError(f"conditions[{i}].params has unknown or missing fields")
         for k, v in params.items():
             if isinstance(v, bool) or not isinstance(v, int) or v < 1 or v > 1000: raise ValueError(f"conditions[{i}].params.{k} must be an integer in 1..1000")
-        if feat in ("ma_spread", "ma_pair_slope_min") and params["period"] == params["other_period"]: raise ValueError(f"{feat} periods must differ")
+        if feat in ("ma_spread", "ma_relative_spread", "ma_spread_change", "ma_spread_window_min", "ma_pair_slope_min", "ma_pair_relative_slope_min") and params["period"] == params["other_period"]: raise ValueError(f"{feat} periods must differ")
         if c["op"] not in OPS: raise ValueError(f"unsupported operation: {c['op']}")
         _finite_number(c["threshold"], f"conditions[{i}].threshold")
         off = c["offset"]
@@ -78,27 +78,53 @@ def _feature(rows, idx, condition, direction, research_context=False, quality_ca
     if i < 0 or i >= len(rows) or any(not _valid_row(rows[x],research_context,quality_cache,x) for x in range(i,idx+1)): return None
     p = c["params"]
     f = c["feature"]
-    if f == "ma_spread": earliest=i-max(p["period"],p["other_period"])+1
-    elif f in ("ma_slope","ma_curvature"):
+    if f in ("ma_spread", "ma_relative_spread"): earliest=i-max(p["period"],p["other_period"])+1
+    elif f == "ma_spread_change": earliest=i-p["lookback"]-max(p["period"],p["other_period"])+1
+    elif f == "ma_spread_window_min": earliest=i-p["window"]+1-max(p["period"],p["other_period"])+1
+    elif f in ("ma_slope", "ma_relative_slope", "ma_curvature"):
         lag=p["lookback"]*(2 if f=="ma_curvature" else 1)
         earliest=i-lag-p["period"]+1
-    elif f == "ma_pair_slope_min": earliest=i-p["lookback"]-max(p["period"],p["other_period"])+1
+    elif f in ("ma_pair_slope_min", "ma_pair_relative_slope_min"): earliest=i-p["lookback"]-max(p["period"],p["other_period"])+1
+    elif f == "ma_slope_window_min": earliest=i-p["window"]-p["lookback"]-p["period"]+1
     elif f == "close_ma_gap": earliest=i-p["period"]+1
     else: earliest=i
     if earliest<0 or any(not _valid_row(rows[x],research_context,quality_cache,x) for x in range(earliest,i+1)): return None
+    sma_cache=quality_cache if quality_cache is not None else {}
     def sma(end, period):
+        key=("sma",end,period,research_context)
+        if key in sma_cache: return sma_cache[key]
         start = end - period + 1
-        if start < 0 or any(not _valid_row(rows[x],research_context,quality_cache,x) for x in range(start, end + 1)): return None
-        return sum(float(rows[x]["close"]) for x in range(start, end + 1)) / period
+        if end >= len(rows) or start < 0 or any(not _valid_row(rows[x],research_context,quality_cache,x) for x in range(start, end + 1)):
+            value=None
+        else:
+            value=sum(float(rows[x]["close"]) for x in range(start, end + 1)) / period
+            if not math.isfinite(value): value=None
+        sma_cache[key]=value
+        return value
     if f in ("candle_body_ratio", "candle_wick_balance"):
         row=rows[i]; o,c0,h,l=(float(row[k]) for k in ("open","close","high","low")); width=h-l
         if width<=0: return None
         if f=="candle_body_ratio": value=(c0-o)/width
         else: value=(min(o,c0)-l-(h-max(o,c0)))/width
-    elif f == "ma_spread":
+    elif f in ("ma_spread", "ma_relative_spread", "ma_spread_change", "ma_spread_window_min"):
         n=p["period"]
-        a, b = sma(i, n), sma(i, p["other_period"])
-        value = None if a is None or b is None else a - b
+        def spread_at(end):
+            a,b=sma(end,n),sma(end,p["other_period"])
+            if a is None or b is None: return None
+            if f == "ma_spread": return a-b
+            if b <= 0 or not math.isfinite(b): return None
+            value=(a-b)/b
+            return value if math.isfinite(value) else None
+        if f in ("ma_spread", "ma_relative_spread"):
+            value=spread_at(i)
+            if f == "ma_relative_spread": value=None if value is not None and not math.isfinite(value) else value
+        elif f == "ma_spread_change":
+            now,previous=spread_at(i),spread_at(i-p["lookback"])
+            value=None if now is None or previous is None else now-previous
+        else:
+            values=[spread_at(j) for j in range(i-p["window"]+1,i+1)]
+            value=None if any(x is None for x in values) else min(direction*x for x in values)
+            if value is not None: return value
     elif f == "close_ma_gap":
         n=p["period"]
         ma = sma(i, n); value = None if ma is None else float(rows[i]["close"]) - ma
@@ -106,21 +132,40 @@ def _feature(rows, idx, condition, direction, research_context=False, quality_ca
         n=p["period"]
         a, b = sma(i, n), sma(i - p["lookback"], n)
         value = None if a is None or b is None else (a - b) / p["lookback"]
-    elif f == "ma_pair_slope_min":
+    elif f == "ma_relative_slope":
+        n=p["period"]; previous=sma(i-p["lookback"],n); current=sma(i,n)
+        value=None if current is None or previous is None or previous<=0 else (current-previous)/previous
+    elif f in ("ma_pair_slope_min", "ma_pair_relative_slope_min"):
         lookback=p["lookback"]
         slopes=[]
         for n in (p["period"],p["other_period"]):
             current, previous=sma(i,n),sma(i-lookback,n)
             if current is None or previous is None: return None
-            slopes.append(direction*(current-previous)/lookback)
+            if f == "ma_pair_relative_slope_min":
+                if previous<=0: return None
+                relative=direction*(current-previous)/previous
+                if not math.isfinite(relative): return None
+                slopes.append(relative)
+            else:
+                slopes.append(direction*(current-previous)/lookback)
         # Normalize each slope before taking min so the result means the weaker
         # direction-adjusted recovery for both long and short candidates.
+        return min(slopes)
+    elif f == "ma_slope_window_min":
+        lookback,window=p["lookback"],p["window"]
+        slopes=[]
+        for end in range(i-window,i):
+            current,previous=sma(end,p["period"]),sma(end-lookback,p["period"])
+            if current is None or previous is None or previous<=0: return None
+            slope=direction*(current-previous)/previous
+            if not math.isfinite(slope): return None
+            slopes.append(slope)
         return min(slopes)
     else:
         n=p["period"]
         a, b, d = sma(i, n), sma(i - p["lookback"], n), sma(i - 2 * p["lookback"], n)
         value = None if a is None or b is None or d is None else (a - 2 * b + d) / (p["lookback"] ** 2)
-    return None if value is None else value * direction
+    return None if value is None or not math.isfinite(value) else value * direction
 
 def _compare(value, op, threshold):
     if op == "gt": return value > threshold

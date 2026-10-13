@@ -90,6 +90,7 @@ class EvolutionReviewPromptTests(unittest.TestCase):
                     current_prompt = Path(contract['paths']['prompt']['absolute_path']).read_text(encoding='utf-8')
                     self.assertIn('当前研究/开始研究.md', current_md)
                     self.assertEqual(current_prompt, source)
+                    self.assertIn('## 日常研究的展示方式', current_prompt)
                     self.assertEqual(current_prompt.count('## 候选规则逐条解释、用户确认与行情复现'), 1)
                     self.assertEqual(current_prompt.count('## 当前默认入场研究：均线动态环境'), 1)
                     self.assertNotIn('研究提示词正文', current_md)

@@ -17,6 +17,7 @@ from research_metadata import validate_time_anchors
 from snapshot_resolver import load_verified_snapshot, resolve_snapshot
 from ma_annotations import enrich_ma_segments
 from saved_annotation_geometry import build_saved_annotation_geometry
+from aesthetic import api as aesthetic_api
 
 # The adapter validates source versions before returning a dataset.  Once that
 # validation has happened, reuse the encoded response for the same immutable
@@ -523,6 +524,8 @@ class Handler(BaseHTTPRequestHandler):
             if cls._matching is None or cls._matching.store is not self.store:
                 cls._matching=MatchingStore(self.store, lambda symbol, timeframe, cid: bars(PROJECT,symbol,timeframe,0,cid))
             return cls._matching
+    def aesthetic(self):
+        return aesthetic_api.workspace(PROJECT, lambda cid, tf: bars(PROJECT, cid.split(":")[-1], tf, 0, cid), lambda: [c["id"] for c in contracts(PROJECT)])
     def _reject_evolution_rules(self, sid):
         # Kept as a strategy existence check for legacy route call sites.
         # MatchingStore dispatches by schema and rejects cross-purpose rules.
@@ -557,7 +560,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/aesthetic.html", "/aesthetic.js") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -657,6 +660,8 @@ class Handler(BaseHTTPRequestHandler):
                 if not path.is_file(): self.send({"error":"reviewed export not found"},404); return
                 if suffix==".json": self.send(json.loads(path.read_text(encoding="utf-8"))); return
                 self.send_text("> 历史复核资料：仅供追溯，不是当前研究入口。当前研究请从策略的研究进度与当前研究资料进入。\n\n" + path.read_text(encoding="utf-8")); return
+            if parts[:2]==["api","aesthetic"]:
+                self.send(aesthetic_api.handle_get(self.aesthetic(),parts[2:],q)); return
             if u.path=="/api/bars":
                 cid=q.get("contract_id",[""])[0]; symbol=q.get("symbol",[cid.split(":")[-1]])[0]
                 # The HTTP handler treats this object as read-only and encodes
@@ -674,6 +679,8 @@ class Handler(BaseHTTPRequestHandler):
         try: self._write_guard(); b=self.body()
         except Exception as e: self.send({"error":str(e)},403 if isinstance(e,PermissionError) else 400); return
         try:
+            if parts[:2]==["api","aesthetic"]:
+                self.send(aesthetic_api.handle_post(self.aesthetic(),parts[2:],b)); return
             if u.path=="/api/strategies": self.send({"strategy":self.store.create(str(b["name"]), b.get("purpose", "entry"), b.get("research_object"), b.get("focus_ma_periods", []))},201); return
             if len(parts)==5 and parts[:3]==["api","strategies",parts[2]] and parts[3:]==["research","refresh"]: self.send(self.store.refresh_research(parts[2])); return
             if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="rules":

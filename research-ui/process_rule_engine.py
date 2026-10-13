@@ -6,7 +6,7 @@ from typing import Any
 from quality import valid_row, parse_flag, row_quality, new_diagnostics, count_reason, condition_window_start, window_quality, cached_row_quality
 from rule_engine import FEATURES, OPS, _feature, _compare, _finite_number
 
-ENGINE_VERSION = "process-rule-engine/v1.2"
+ENGINE_VERSION = "process-rule-engine/v1.3"
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$")
 
 def _validate_conditions(conds, label):
@@ -15,11 +15,11 @@ def _validate_conditions(conds, label):
         if not isinstance(c,dict) or set(c)!={"feature","params","op","threshold"}: raise ValueError(f"invalid {label}[{i}]")
         f,p=c["feature"],c["params"]
         if f not in FEATURES: raise ValueError(f"unsupported feature: {f}")
-        expected={"ma_spread":{"period","other_period"},"ma_slope":{"period","lookback"},"ma_pair_slope_min":{"period","other_period","lookback"},"ma_curvature":{"period","lookback"},"close_ma_gap":{"period"},"candle_body_ratio":set(),"candle_wick_balance":set()}[f]
+        expected={"ma_spread":{"period","other_period"},"ma_relative_spread":{"period","other_period"},"ma_spread_change":{"period","other_period","lookback"},"ma_spread_window_min":{"period","other_period","window"},"ma_slope":{"period","lookback"},"ma_relative_slope":{"period","lookback"},"ma_pair_slope_min":{"period","other_period","lookback"},"ma_pair_relative_slope_min":{"period","other_period","lookback"},"ma_slope_window_min":{"period","lookback","window"},"ma_curvature":{"period","lookback"},"close_ma_gap":{"period"},"candle_body_ratio":set(),"candle_wick_balance":set()}[f]
         if not isinstance(p,dict) or set(p)!=expected: raise ValueError(f"invalid {label}[{i}].params")
         for k,v in p.items():
             if isinstance(v,bool) or not isinstance(v,int) or not 1<=v<=1000: raise ValueError(f"{label}[{i}].params.{k} must be 1..1000")
-        if f in ("ma_spread","ma_pair_slope_min") and p["period"]==p["other_period"]: raise ValueError(f"{f} periods must differ")
+        if f in ("ma_spread","ma_relative_spread","ma_spread_change","ma_spread_window_min","ma_pair_slope_min","ma_pair_relative_slope_min") and p["period"]==p["other_period"]: raise ValueError(f"{f} periods must differ")
         if c["op"] not in OPS: raise ValueError("unsupported operation")
         _finite_number(c["threshold"],f"{label}[{i}].threshold")
 

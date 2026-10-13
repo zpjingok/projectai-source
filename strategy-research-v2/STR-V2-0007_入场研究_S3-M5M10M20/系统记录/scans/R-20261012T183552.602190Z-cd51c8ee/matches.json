@@ -1,0 +1,798 @@
+[
+  {
+    "contract_id": "tianqin:KQ.i@DCE.lh",
+    "symbol": "KQ.i@DCE.lh",
+    "timeframe": "8d",
+    "dataset_id": "tianqin:KQ.i@DCE.lh:8d:b9af3bb5c9c17a8447b5",
+    "direction": "short",
+    "signal_time": 1646611200,
+    "signal_source_time": "2022-03-07T00:00:00+08:00",
+    "signal_index": 34,
+    "conditions_evaluated": [
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 5,
+          "other_period": 10
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.0010720063410799327,
+        "passed": true,
+        "offset": -7
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 10,
+          "other_period": 20
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.12209965549496934,
+        "passed": true,
+        "offset": -7
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 5,
+          "other_period": 10
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.00834370292750014,
+        "passed": true,
+        "offset": -6
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 10,
+          "other_period": 20
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.1043550435387038,
+        "passed": true,
+        "offset": -6
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 5,
+          "other_period": 10
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.019091826967205638,
+        "passed": true,
+        "offset": -5
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 10,
+          "other_period": 20
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.08267176674364898,
+        "passed": true,
+        "offset": -5
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 5,
+          "other_period": 10
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.04358954268850063,
+        "passed": true,
+        "offset": -4
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 10,
+          "other_period": 20
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.05963399920794997,
+        "passed": true,
+        "offset": -4
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 5,
+          "other_period": 10
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.03732249656974416,
+        "passed": true,
+        "offset": -3
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 10,
+          "other_period": 20
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.0504980613631547,
+        "passed": true,
+        "offset": -3
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 5,
+          "other_period": 10
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.025047501583386162,
+        "passed": true,
+        "offset": -2
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 10,
+          "other_period": 20
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.05428580435673529,
+        "passed": true,
+        "offset": -2
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 5,
+          "other_period": 10
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.01616702571020163,
+        "passed": true,
+        "offset": -1
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 10,
+          "other_period": 20
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.04953052841068558,
+        "passed": true,
+        "offset": -1
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 5,
+          "other_period": 10
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.012198009620393684,
+        "passed": true,
+        "offset": 0
+      },
+      {
+        "feature": "ma_relative_spread",
+        "params": {
+          "period": 10,
+          "other_period": 20
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.04485549506470006,
+        "passed": true,
+        "offset": 0
+      },
+      {
+        "feature": "ma_relative_slope",
+        "params": {
+          "period": 5,
+          "lookback": 3
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.004282713658310448,
+        "passed": true,
+        "offset": 0
+      },
+      {
+        "feature": "ma_relative_slope",
+        "params": {
+          "period": 10,
+          "lookback": 3
+        },
+        "op": "gt",
+        "threshold": 0,
+        "value": 0.02960852410370205,
+        "passed": true,
+        "offset": 0
+      },
+      {
+        "feature": "ma_slope_window_min",
+        "params": {
+          "period": 5,
+          "lookback": 3,
+          "window": 7
+        },
+        "op": "lte",
+        "threshold": 0,
+        "value": -0.0008055707263789782,
+        "passed": true,
+        "offset": 0
+      }
+    ],
+    "process_stages": [
+      {
+        "id": "three_line_arrangement",
+        "name": "7柱三线相邻相对排列保持",
+        "box": {
+          "start_time": 1639008000,
+          "end_time": 1645574400,
+          "low": 14131.0,
+          "high": 15630.0,
+          "start_index": 27,
+          "end_index": 33
+        },
+        "conditions_evaluated": [
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.0010720063410799327,
+            "passed": true,
+            "offset": -7
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.12209965549496934,
+            "passed": true,
+            "offset": -7
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.00834370292750014,
+            "passed": true,
+            "offset": -6
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.1043550435387038,
+            "passed": true,
+            "offset": -6
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.019091826967205638,
+            "passed": true,
+            "offset": -5
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.08267176674364898,
+            "passed": true,
+            "offset": -5
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.04358954268850063,
+            "passed": true,
+            "offset": -4
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.05963399920794997,
+            "passed": true,
+            "offset": -4
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.03732249656974416,
+            "passed": true,
+            "offset": -3
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.0504980613631547,
+            "passed": true,
+            "offset": -3
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.025047501583386162,
+            "passed": true,
+            "offset": -2
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.05428580435673529,
+            "passed": true,
+            "offset": -2
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.01616702571020163,
+            "passed": true,
+            "offset": -1
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.04953052841068558,
+            "passed": true,
+            "offset": -1
+          }
+        ],
+        "failures": 0
+      },
+      {
+        "id": "recovery",
+        "name": "第8柱短线恢复并保持排列",
+        "box": {
+          "start_time": 1646611200,
+          "end_time": 1646611200,
+          "low": 14344.0,
+          "high": 15510.0,
+          "start_index": 34,
+          "end_index": 34
+        },
+        "conditions_evaluated": [
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.012198009620393684,
+            "passed": true,
+            "offset": 0
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.04485549506470006,
+            "passed": true,
+            "offset": 0
+          },
+          {
+            "feature": "ma_relative_slope",
+            "params": {
+              "period": 5,
+              "lookback": 3
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.004282713658310448,
+            "passed": true,
+            "offset": 0
+          },
+          {
+            "feature": "ma_relative_slope",
+            "params": {
+              "period": 10,
+              "lookback": 3
+            },
+            "op": "gt",
+            "threshold": 0,
+            "value": 0.02960852410370205,
+            "passed": true,
+            "offset": 0
+          },
+          {
+            "feature": "ma_slope_window_min",
+            "params": {
+              "period": 5,
+              "lookback": 3,
+              "window": 7
+            },
+            "op": "lte",
+            "threshold": 0,
+            "value": -0.0008055707263789782,
+            "passed": true,
+            "offset": 0
+          }
+        ],
+        "failures": 0
+      }
+    ],
+    "overall_range": {
+      "start_time": 1639008000,
+      "end_time": 1646611200,
+      "low": 14131.0,
+      "high": 15630.0,
+      "start_index": 27,
+      "end_index": 34
+    },
+    "component_results": {
+      "stages": [
+        {
+          "id": "three_line_arrangement",
+          "name": "7柱三线相邻相对排列保持",
+          "box": {
+            "start_time": 1639008000,
+            "end_time": 1645574400,
+            "low": 14131.0,
+            "high": 15630.0,
+            "start_index": 27,
+            "end_index": 33
+          },
+          "conditions_evaluated": [
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 5,
+                "other_period": 10
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.0010720063410799327,
+              "passed": true,
+              "offset": -7
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 10,
+                "other_period": 20
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.12209965549496934,
+              "passed": true,
+              "offset": -7
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 5,
+                "other_period": 10
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.00834370292750014,
+              "passed": true,
+              "offset": -6
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 10,
+                "other_period": 20
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.1043550435387038,
+              "passed": true,
+              "offset": -6
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 5,
+                "other_period": 10
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.019091826967205638,
+              "passed": true,
+              "offset": -5
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 10,
+                "other_period": 20
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.08267176674364898,
+              "passed": true,
+              "offset": -5
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 5,
+                "other_period": 10
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.04358954268850063,
+              "passed": true,
+              "offset": -4
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 10,
+                "other_period": 20
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.05963399920794997,
+              "passed": true,
+              "offset": -4
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 5,
+                "other_period": 10
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.03732249656974416,
+              "passed": true,
+              "offset": -3
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 10,
+                "other_period": 20
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.0504980613631547,
+              "passed": true,
+              "offset": -3
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 5,
+                "other_period": 10
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.025047501583386162,
+              "passed": true,
+              "offset": -2
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 10,
+                "other_period": 20
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.05428580435673529,
+              "passed": true,
+              "offset": -2
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 5,
+                "other_period": 10
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.01616702571020163,
+              "passed": true,
+              "offset": -1
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 10,
+                "other_period": 20
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.04953052841068558,
+              "passed": true,
+              "offset": -1
+            }
+          ],
+          "failures": 0
+        },
+        {
+          "id": "recovery",
+          "name": "第8柱短线恢复并保持排列",
+          "box": {
+            "start_time": 1646611200,
+            "end_time": 1646611200,
+            "low": 14344.0,
+            "high": 15510.0,
+            "start_index": 34,
+            "end_index": 34
+          },
+          "conditions_evaluated": [
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 5,
+                "other_period": 10
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.012198009620393684,
+              "passed": true,
+              "offset": 0
+            },
+            {
+              "feature": "ma_relative_spread",
+              "params": {
+                "period": 10,
+                "other_period": 20
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.04485549506470006,
+              "passed": true,
+              "offset": 0
+            },
+            {
+              "feature": "ma_relative_slope",
+              "params": {
+                "period": 5,
+                "lookback": 3
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.004282713658310448,
+              "passed": true,
+              "offset": 0
+            },
+            {
+              "feature": "ma_relative_slope",
+              "params": {
+                "period": 10,
+                "lookback": 3
+              },
+              "op": "gt",
+              "threshold": 0,
+              "value": 0.02960852410370205,
+              "passed": true,
+              "offset": 0
+            },
+            {
+              "feature": "ma_slope_window_min",
+              "params": {
+                "period": 5,
+                "lookback": 3,
+                "window": 7
+              },
+              "op": "lte",
+              "threshold": 0,
+              "value": -0.0008055707263789782,
+              "passed": true,
+              "offset": 0
+            }
+          ],
+          "failures": 0
+        }
+      ],
+      "confirmation_conditions": null
+    },
+    "match_id": "M-000001",
+    "run_id": "R-20261012T183552.602190Z-cd51c8ee",
+    "rule_id": "str-v2-0007-s3-m5m10m20-normalized-kink",
+    "rule_version": "v1",
+    "context": {
+      "start_time": 1639008000,
+      "end_time": 1646611200,
+      "low": 14131.0,
+      "high": 15630.0,
+      "start_index": 27,
+      "end_index": 34
+    },
+    "entry_ma": null,
+    "entry_candles": null,
+    "exit_ma": null,
+    "exit_candles": null,
+    "quality_flags": [
+      "current_session_template_not_historical_proof",
+      "historical_sessions_not_independently_verified",
+      "warmup_derived_from_rule_dependencies"
+    ],
+    "fingerprint": "c5e202ba6c864d1cca2a8ab25c08dbbf37cc4f1ca0d94f40f78e209ded02f54e"
+  }
+]

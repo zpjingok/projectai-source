@@ -1,4 +1,14 @@
+# 2026-10-13 当前均线基准施工
+
+本轮研究台已加载归一化特征与v8默认提示词；0006/0007新候选和正式离线扫描正在执行。当前结果、回执、保护验证与UI阻塞唯一记录见 [strategy-research-v2/handoff.md](strategy-research-v2/handoff.md)。运行步骤见 [WORKFLOW.md](WORKFLOW.md)。此项不改变行情采集权限与既有迁移边界；未提交/推送本轮变更。
+
+---
+
 # Mac 接手：天勤研究与源码开发
+
+## 当前采集分工更新（2026-10-13）
+
+用户已明确授权并完成 Mac 全 15 品种天勤直接增量采集与正式发布，不再必须经 Windows/GitHub 转移。当前行情批次为 `20261013_114841_4b8282cd`，120 原生及 150 派生发布成功，研究台 270 项逐行实读及图表抽查通过；旧版本与修订账本保留。标准见根《天勤指数采集_需求与验收.md》，结果见 `data-collection-route/tianqin/tq-handoff.md`，运行入口见 `WORKFLOW.md`。下方 Windows 负责采集、行情仓只读的描述属于 10 月 12 日迁移批次的历史分工，不限制本次已授权的本机采集。此次未上传 GitHub 或设自动任务。
 
 本批次：`migration-tianqin-20261012-v1`。这是用户明确授权的三仓迁移，Mac 只研究天勤；Windows 后续负责采集和行情发布。请先阅读本文件、根 `AGENTS.md` 和 `research-ui/AGENTS.md`，再执行部署。发布完整性以 GitHub 上本批次的两份 Release 和本仓 manifest 为准；不要把原 Windows 路径当作 Mac 路径。
 
@@ -100,3 +110,7 @@ Windows 后续只发布 `market-data` 的新批次；不把 Windows 的旧主仓
 ## Current complete research checkpoint
 
 The current Mac source checkpoint is `mac-research-sync-20261012-v1` on private source `main`. Its Release carries a full Tianqin research snapshot; restore instructions and exact file coverage are in `checkpoints/mac-research-sync-20261012-v1/README.md`. Keep `zpjingok/market-data` pinned to `migration-tianqin-20261012-v1`; this research sync does not publish market data. The complete manifest covers 527 Git files plus 333 Release files. Cold recovery must download all six ZIPs, run `migration/restore_assets.py`, then run `migration/verify_research_checkpoint.py`; do not combine older and newer ZIPs or apply this checkpoint as an incremental overlay.
+
+## 2026-10-13 本地静态研究图清理与研究台更新
+
+用户要求删除正式 `strategy-research-v2/` 下全部历史 SVG；本机按97项路径清单移除（92,033,470 bytes），保留样本 JSON、revision、冻结 JSON 和历史图像元数据。已发布 GitHub Release/checkpoint 未修改；从旧 Release 冷恢复会恢复原 SVG。研究台默认 data-only 保存与 v7提示词已就绪。正式 8780 在提示词 v7 就绪后以 PID 48040 重启；catalog 与策略 GET 均返回 200；结果和局限见 [研究台施工交接](strategy-research-v2/handoff.md) 与验收记录。

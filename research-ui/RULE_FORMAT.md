@@ -42,19 +42,25 @@ The optional `quality` object currently accepts only `require_warmup_sufficient`
 
 All moving averages are equal-weight simple moving averages (SMA) over completed closes. Missing warmup, incomplete bars, gaps, source-conflicted bars, or non-finite OHLC make the feature unavailable for that candidate. No future bar is used to calculate a condition.
 
-The MA spread, slope, curvature, and close-to-MA gap use raw price units. Their thresholds are not automatically comparable across contracts with different quote scales.
+`ma_spread`, `ma_slope`, `ma_pair_slope_min`, `ma_curvature`, and `close_ma_gap` retain their v1 raw-price semantics. Relative features use ratios and are unavailable when their denominator SMA is not strictly positive. Relative thresholds are ratios (`0.01` means 1%).
 
 | Feature | Parameters | Signed value before direction mirror |
 |---|---|---|
 | `ma_spread` | `period`, `other_period` | `SMA(period) - SMA(other_period)` |
+| `ma_relative_spread` | `period`, `other_period` | `[SMA(period) - SMA(other_period)] / SMA(other_period)` |
+| `ma_spread_change` | `period`, `other_period`, `lookback` | direction-adjusted `ma_relative_spread(t) - ma_relative_spread(t-lookback)`; no division by lookback |
+| `ma_spread_window_min` | `period`, `other_period`, `window` | minimum direction-adjusted relative spread over `t-window+1 .. t`, including the current completed bar |
 | `ma_slope` | `period`, `lookback` | `[SMA(period, t) - SMA(period, t-lookback)] / lookback` (price units per bar) |
+| `ma_relative_slope` | `period`, `lookback` | `[SMA(period, t) - SMA(period, t-lookback)] / SMA(period, t-lookback)`; total relative change over the lookback, no extra division by lookback |
 | `ma_pair_slope_min` | `period`, `other_period`, `lookback` | the smaller of the two direction-adjusted SMA slopes, `[SMA(n, t) - SMA(n, t-lookback)] / lookback`, for `n = period` and `other_period` |
+| `ma_pair_relative_slope_min` | `period`, `other_period`, `lookback` | the smaller of the two direction-adjusted relative SMA changes, `[SMA(n,t)-SMA(n,t-lookback)] / SMA(n,t-lookback)`, for both periods |
+| `ma_slope_window_min` | `period`, `lookback`, `window` | minimum direction-adjusted relative slope across the `window` bars before the current bar, `t-window .. t-1`; each value is `[SMA(t)-SMA(t-lookback)] / SMA(t-lookback)` and excludes the current bar |
 | `ma_curvature` | `period`, `lookback` | `[SMA(t) - 2*SMA(t-lookback) + SMA(t-2*lookback)] / lookback^2` (price units per bar squared) |
 | `close_ma_gap` | `period` | `close(t) - SMA(period, t)` |
 | `candle_body_ratio` | `{}` | `(close - open) / (high - low)` |
 | `candle_wick_balance` | `{}` | `[(lower wick) - (upper wick)] / (high - low)` |
 
-Periods and lookbacks are integers from 1 to 1000. The two periods in `ma_pair_slope_min` must differ. For this feature, each slope is multiplied by the direction sign before taking the minimum: this measures whether both averages have resumed in the candidate direction, and avoids reversing the meaning for short rules. Candle ratios are unavailable when `high == low`. Other signed features are direction-mirrored with the same +1/-1 rule. Put one condition per candle offset to describe a multi-bar pattern. Normalized moving-average gaps are unsupported in v1.
+Periods, lookbacks, and window lengths are integers from 1 to 1000. The two periods in each pair feature must differ. For pair-min and window-min features, direction normalization is applied to each value before taking the minimum. Thus `ma_slope_window_min <= threshold` means at least one of the prior window's direction-adjusted relative slopes is at or below the threshold; the signal bar does not satisfy this historical check by itself. A historical `window: 7` checks `t-7 .. t-1`; `ma_spread_window_min` with `window: 8` checks `t-7 .. t`. Every bar in a feature's full dependency interval must be valid and contiguous; a missing or gapped bar makes the feature unavailable instead of being skipped. Relative spread and relative slope require a finite, positive denominator SMA. Candle ratios are unavailable when `high == low`. Other signed features are direction-mirrored with the same +1/-1 rule. Put one condition per candle offset to describe a multi-bar pattern.
 
 ## Annotation boxes
 

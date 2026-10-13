@@ -70,3 +70,10 @@
 - 当前源码主仓指向新私有检查点 `mac-research-sync-20261012-v1`；原 `migration-tianqin-20261012-v1` tag/Release 未修改。行情仓仍使用固定 `migration-tianqin-20261012-v1`。
 - 检查点 manifest 分列 527 个 Git 文件和 333 个 Release 文件，合计覆盖研究树860个文件；六个ZIP逐成员与冻结副本匹配。恢复说明位于 `checkpoints/mac-research-sync-20261012-v1/README.md`，完整树比较工具为 `migration/verify_research_checkpoint.py`。冷恢复以新source tag checkout和整套Release为单位，不做跨版本增量叠加。
 - 活跃S-0008保留核实过的用户r2；profile测试r3/S-0009仅在本机事故证据归档，编号9已预留；用户最新已完成运行在检查点中。恢复验证不启动扫描。
+
+## 2026-10-13 data-only 与旧图清理
+
+- 全套隔离 Python unittest：225 passed、11 skipped（236 total）；前端 Node 回归通过。显式缺图 `img.onerror` 用 Node DOM mock 验证：图像隐藏、中性提示显示、研究台查看/编辑入口保持可用。默认提示词单一来源生成测试2项通过；v7同步至9份此前逐行等同旧源的生成副本。
+- 正式研究目录精确删除97个SVG，共92,033,470 bytes；复核本地正式树SVG为0。未更改样本/修订/冻结JSON和历史图像元数据；没有改写GitHub Release/checkpoint。
+- 8783隔离 fixture 的旧图API在删除SVG后返回404，冻结数据接口返回200；父代理已只读查看默认 data-only 与原有SVG界面。缺图弹窗最终视觉状态受浏览器控制通道阻塞，未做截图验收。正式8780在提示词v7就绪后重启为PID 48040；catalog与策略GET均200（3.744s/0.885s）；正式页面未刷新、未写入样本。
+- 证据：[本轮日志](runtime/logs/data-only-20261013-validation.md)、[SVG路径与字节清单](runtime/logs/formal-svg-removal-20261013.txt)、[v5生成副本备份](runtime/logs/data-only-prompt-v5-backup/)。未来重复数据存储架构另待评估，本轮未实施。

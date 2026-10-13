@@ -96,6 +96,81 @@ class RuleValidationAndMatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"periods must differ"): validate_rule(same)
         self.assertEqual(condition_window_start(20,rule["conditions"][0]),9,"the dependency window starts lookback bars before the longer SMA window")
 
+    def test_new_relative_and_window_features_are_causal_and_mirrored(self):
+        closes=[100,102,104,106,108,110,112,114,116,118,120,122,122,122,122,122,122]
+        rows=dataset(closes)["bars"]
+        idx=12
+        condition=lambda feature,params:{"feature":feature,"params":params,"op":"gte","threshold":0,"offset":0}
+        rel=condition("ma_relative_spread",{"period":2,"other_period":4})
+        raw=condition("ma_spread",{"period":2,"other_period":4})
+        sma=lambda end,n:sum(closes[end-n+1:end+1])/n
+        self.assertAlmostEqual(_feature(rows,idx,raw,1),sma(idx,2)-sma(idx,4))
+        self.assertAlmostEqual(_feature(rows,idx,rel,1),(sma(idx,2)-sma(idx,4))/sma(idx,4))
+        self.assertEqual(_feature(rows,idx,rel,1),-_feature(rows,idx,rel,-1))
+
+        slope_window=condition("ma_slope_window_min",{"period":2,"lookback":3,"window":7})
+        prior_slopes=[(sma(end,2)-sma(end-3,2))/sma(end-3,2) for end in range(idx-7,idx)]
+        window_min=_feature(rows,idx,slope_window,1)
+        self.assertAlmostEqual(window_min,min(prior_slopes))
+        self.assertGreater(window_min,0.01,"the historical minimum uses relative change, not price-units-per-bar")
+        self.assertGreater(_feature(rows,idx,slope_window,1),0,"the current flat slope at idx=12 is excluded from the historical seven bars")
+        mirrored_slope=condition("ma_slope_window_min",{"period":2,"lookback":3,"window":7})
+        self.assertAlmostEqual(_feature(rows,idx,mirrored_slope,-1),min(-x for x in prior_slopes))
+        scaled_rows=dataset([10*x for x in closes])["bars"]
+        self.assertAlmostEqual(_feature(scaled_rows,idx,slope_window,1),window_min,"relative slope is invariant to positive price scaling")
+
+        spread_window=condition("ma_spread_window_min",{"period":2,"other_period":4,"window":8})
+        prior_spreads=[(sma(end,2)-sma(end,4))/sma(end,4) for end in range(idx-7,idx+1)]
+        self.assertAlmostEqual(_feature(rows,idx,spread_window,1),min(prior_spreads))
+        change=condition("ma_spread_change",{"period":2,"other_period":4,"lookback":3})
+        expected=(sma(idx,2)-sma(idx,4))/sma(idx,4)-(sma(idx-3,2)-sma(idx-3,4))/sma(idx-3,4)
+        self.assertAlmostEqual(_feature(rows,idx,change,1),expected)
+
+        relative=condition("ma_relative_slope",{"period":2,"lookback":3})
+        relative_value=(sma(idx,2)-sma(idx-3,2))/sma(idx-3,2)
+        self.assertAlmostEqual(_feature(rows,idx,relative,1),relative_value)
+        pair_relative=condition("ma_pair_relative_slope_min",{"period":2,"other_period":4,"lookback":3})
+        slopes=[(sma(idx,n)-sma(idx-3,n))/sma(idx-3,n) for n in (2,4)]
+        self.assertAlmostEqual(_feature(rows,idx,pair_relative,1),min(slopes))
+
+    def test_new_feature_dependencies_reject_gaps_and_truncated_history(self):
+        features=[
+            ("ma_relative_spread",{"period":2,"other_period":4},9),
+            ("ma_spread_change",{"period":2,"other_period":4,"lookback":3},6),
+            ("ma_spread_window_min",{"period":2,"other_period":4,"window":8},2),
+            ("ma_relative_slope",{"period":2,"lookback":3},8),
+            ("ma_pair_relative_slope_min",{"period":2,"other_period":4,"lookback":3},6),
+            ("ma_slope_window_min",{"period":2,"lookback":3,"window":7},1),
+        ]
+        rows=dataset([100+i for i in range(20)])["bars"]
+        for feature,params,expected_start in features:
+            c={"feature":feature,"params":params,"op":"gte","threshold":0,"offset":0}
+            self.assertEqual(condition_window_start(12,c),expected_start)
+            self.assertIsNotNone(_feature(rows,12,c,1))
+            full_value=_feature(rows,12,c,1)
+            prefix_value=_feature(rows[:13],12,c,1)
+            self.assertAlmostEqual(prefix_value,full_value,msg=feature)
+            short_end=2
+            self.assertIsNone(_feature(rows[:short_end+1],short_end,c,1),feature+" requires its complete history")
+            dirty=copy.deepcopy(rows)
+            dirty[expected_start+1]["gap_before"]=True
+            self.assertIsNone(_feature(dirty,12,c,1),feature)
+
+        bad={"feature":"ma_relative_slope","params":{"period":2,"lookback":3},"op":"gte","threshold":0,"offset":0}
+        negative=dataset([-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3])["bars"]
+        self.assertIsNone(_feature(negative,12,bad,1),"relative slope has no positive reference denominator")
+
+    def test_new_feature_parameter_validation_and_version_stability(self):
+        rule=copy.deepcopy(RULE)
+        rule["conditions"]=[{"feature":"ma_relative_spread","params":{"period":2,"other_period":4},"op":"gt","threshold":0,"offset":0}]
+        self.assertEqual(validate_rule(rule)["conditions"],rule["conditions"])
+        for feature,params in (("ma_spread_window_min",{"period":2,"other_period":2,"window":8}),("ma_slope_window_min",{"period":2,"lookback":3,"window":0}),("ma_relative_slope",{"period":2,"lookback":3,"window":7})):
+            invalid=copy.deepcopy(rule); invalid["conditions"][0]={**invalid["conditions"][0],"feature":feature,"params":params}
+            with self.assertRaises(ValueError): validate_rule(invalid)
+        previous={"feature":"ma_slope","params":{"period":5,"lookback":3},"op":"gt","threshold":0,"offset":0}
+        unchanged=copy.deepcopy(RULE); unchanged["conditions"]=[previous]
+        self.assertEqual(validate_rule(unchanged)["conditions"][0],previous)
+
     def test_existing_v2_feature_values_and_matches_are_unchanged(self):
         rows=dataset([5,6,7,8,9])["bars"]
         self.assertAlmostEqual(_feature(rows,4,RULE["conditions"][0],1),0.5)

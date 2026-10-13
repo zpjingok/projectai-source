@@ -1,4 +1,55 @@
-# 两类均线高亮当前交接
+# 施工交接｜2026-10-13 审美打分与每日复核（第一阶段已完成，待正式使用）
+
+需求标准见根目录 `行情标注研究界面_需求.md` 顶节“审美标注与结果统计分轴的研究循环”。方案讨论见对话 57b52aec-30ab-4a21-8b3e-c7a893ba7ed6。接手者从第一个未完成步骤继续，每完成一步更新本节状态和验证结果。
+
+施工约束：新功能放在独立包 `research-ui/aesthetic/`，现有大文件（`store.py`、`app.js` 等）只做最小挂接；不改既有样本、反馈、扫描、规则、提示词。研究数据写在 `strategy-research-v2/AES-审美复核/`。研究环境无 sklearn/scipy，模型用 numpy 自写，不新增依赖。所有特征只用决策柱及之前的已完成柱，缺口/未完成柱使均线重新预热。
+
+| 步骤 | 内容 | 文件 | 状态 |
+|---|---|---|---|
+| 1 | 特征计算 + 宽松候选生成；种子样本（0002、0003、0005–0009 的 30m/60m 有效样本）转为“像”标签，另把已评价形态的机器命中（pattern_fit）转为起步标签 | `aesthetic/features.py`、`aesthetic/candidates.py`、`aesthetic/seeds.py` | 已完成：IM 30m 8068 柱 → 1535 候选，60m 5102 柱 → 965 候选；起步标签 7 条（用户样本 2 像；0006 命中 像2/不像1/不确定2），4 个样本因无决策时间跳过 |
+| 2 | 截断前缀一致性、多空镜像测试 | `tests/test_aesthetic_features.py` | 已完成：4 项通过（截断前缀、缺口重置预热、特征镜像、候选镜像） |
+| 3 | 标签存储（追加式、可撤销）、打分器（numpy 逻辑回归）、每日队列（随机/边界/相似三类） | `aesthetic/labels.py`、`aesthetic/scorer.py`、`aesthetic/workspace.py`、`tests/test_aesthetic_loop.py` | 已完成：3 项测试通过；15 品种 × 30m/60m 候选池 75,912 个，队列 50 条（每级别随机10/边界10/相似5），每日首次生成约 30 秒 |
+| 4 | API 挂接与每日复核页面（决策柱靠右、标注前不给后续行情、1/2/3 键与原因键、撤销） | `aesthetic/api.py`、`static/aesthetic.html`、`static/aesthetic.js`、`server.py` 最小挂接、`static/index.html` 顶栏入口 | 已完成，隔离端口 8791 真浏览器验证（见下） |
+| 5 | 周报脚本 | `aesthetic/report.py` | 已完成：隔离数据上生成成功 |
+| 6 | 正式 8780 重启后由用户实际使用 | — | 待用户重启研究台 |
+
+### 运行方式
+
+- 页面：研究台顶栏“每日审美复核”，或 `http://127.0.0.1:8780/aesthetic.html`。8780 需重启才加载新代码（`start-research-ui-mac.sh`）。
+- 每天第一次打开时：重新读取种子（用户样本 + 已评价形态命中）与全部标注，按级别重训打分器，生成当天队列 `strategy-research-v2/AES-审美复核/queues/<日期>.json`；当天之内队列固定，次日才反映当天标注。
+- 记录：`AES-审美复核/labels.jsonl`（追加式事件，含候选冻结特征）、`seeds.json`、`models/<级别>-<标签版本>.json`、`reports/`。候选池缓存 `runtime/state/aesthetic/pool.json`（约 57MB，已被 .gitignore 排除，可随时重建）。
+- 周报：在 `research-ui/` 下运行 `../.venv/bin/python -m aesthetic.report`。
+- 隔离测试：设置环境变量 `RESEARCH_UI_AESTHETIC_ROOT=<目录>` 后启动 server，所有审美记录写入该目录。
+
+### 验证结果（2026-10-13）
+
+- 单元测试：`tests/test_aesthetic_features.py`（4）与 `tests/test_aesthetic_loop.py`（3）通过。全量 255 项中 2 项失败（`test_continuous_backend` 与 `test_current_documents` 的索引字段断言，因索引新增 `main_judgment_time`/`purpose`），属于此前两类高亮笔改动，与本功能无关，未处理。
+- 接口（8791 隔离）：标注前条目只返回到决策柱的 250 根，`reveal=1` 无效；标注后返回后续 120 根；“不像”无原因被拒绝；撤销恢复上一状态。
+- 页面（8791 真浏览器）：决策柱位于最右侧并有箭头；短期判断组加粗、顺势较长均线中粗、其余淡显；按 2 展开原因、再按数字保存并自动跳到下一条；U 撤销；R 查看后续。修复两处问题：空状态遮罩不隐藏，以及快速翻页时显示条目与序号错位（现按屏幕上实际显示的条目保存，并丢弃过期的加载结果）。截图：`runtime/tests/aesthetic-smoke/01-before-label.png`、`02-after-label-revealed.png`。
+- `static/index.html` 曾整份变成 LF 换行，已恢复为与 HEAD 一致的 CRLF，内容只改顶栏入口一行。
+
+### 依赖边界（修改研究台时别动或需同步检查）
+
+根 `AGENTS.md`“每日审美复核的依赖边界”一节为简要约束，本节为完整清单。
+
+1. `research-ui/server.py`：`do_GET`、`do_POST` 中 `parts[:2]==["api","aesthetic"]` 的转发；静态文件元组中的 `"/aesthetic.html", "/aesthetic.js"`；`Handler.aesthetic()` 方法。改坏会导致页面打不开。
+2. `data_adapter.bars()`、`contracts()` 与 `quality.valid_row(research_context=True)`、`gap_before_row()`：决定 K 线来源、有效柱与缺口重置，改动会改变特征值。
+3. 种子读取依赖：样本 `main_judgment_time`/`entry_time`/`confirmation_time`、`direction`、`contract_id`、`timeframe`、`ma_segments[].semantic_role`；`系统记录/samples/current-index.json` 的 `samples[].sample_path`/`timeframe`；`当前研究/已评价命中.json` 的 `runs[].matches[]`（`match_id`、`signal_time`、`direction`）与 `runs[].latest_feedback[]`（`match_id`、`pattern_fit`）。
+4. `static/vendor/lightweight-charts.js`（v5 写法：`addSeries`、`createSeriesMarkers`），升级大版本须改 `static/aesthetic.js`。
+5. `static/index.html` 顶栏“每日审美复核”链接，仅为入口；该文件为 CRLF 换行，编辑后保持 CRLF。
+6. `strategy-research-v2/AES-审美复核/` 不得手动删改。
+
+### 已知限制与下一步
+
+- 起步阶段 30m 只有 像3/不像1、60m 像1/不像0，均未达到每类 5 条，打分使用按用户描述设定的起步分（`scorer.prior_score`），随机抽样中会有较多明显不像的图，属预期。
+- 候选规则较宽（任一较长均线顺势即可），若用户觉得明显不像的太多，可把 `candidates.is_event` 的 `trend_count >= 1` 提高到 2。
+- 4 个已有样本因没有决策时间被跳过（0003 S-0002、0006 S-0007/S-0008、0009 S-0002），补上主要判断点后会自动成为种子。
+- 后续阶段（自动走势统计、K 线叠加对比）尚未施工。
+- GitHub：本轮未提交、未推送。
+
+---
+
+# 当前交接｜2026-10-13 归一化均线基准
 
 ## 2026-10-13 两类均线高亮与独立判断点（已验证）
 
@@ -12,9 +63,29 @@
 - 保护：正式研究树测试前839文件与原始基线一致；提示词正式刷新9份全部与唯一源一致，247份样本/历史/图片及研究者材料保护核对未变化。隔离原有14静态图片不变，新样本静态图片0。结果见 formal-prompt-sync.json、final-verification.json；UI截图为验收证据，不是样本生成图片。
 - 部署：正式服务PID32951，解释器 .venv/bin/python，端口8780，cwd与storage-root均为正式项目绝对路径。首页/static/API200，正式真浏览器重开旧样本、未分类高亮和停留已存页通过；未向正式库保存测试样本，未刷新用户原有浏览器草稿。
 - 证据：[隔离重开编辑截图](../runtime/logs/brush-semantics-20261013/ui-final-restored-editor.jpg)、[已存页截图](../runtime/logs/brush-semantics-20261013/ui-final-saved-tab.jpg)、[正式旧样本详情](../runtime/logs/brush-semantics-20261013/ui-formal-legacy-detail.jpg)。详细记录统一位于 runtime/logs/brush-semantics-20261013/。
-- GitHub同步：本功能源码、回归用例及需求/交接文档已整理为本次限定提交；凭证、runtime本地测试/日志/状态及其他未同步工作排除。使用前保存未存草稿再刷新原页面即可加载新版。
-- GitHub同步回执（2026-10-13）：功能及文档提交 `dbe163f` 已推送至 `zpjingok/projectai-source` 的 `main`。推送范围31文件；凭证、本地测试数据、运行日志与其他未同步任务排除。远端限定副本相关后端76项及前端3套件通过。
+- GitHub同步回执（2026-10-13）：功能及文档提交 `dbe163f` 已推送至 `zpjingok/projectai-source` 的 `main`。推送范围31文件；凭证、本地测试数据、运行日志与其他未同步任务排除。远端限定副本相关后端76项及前端3套件通过。 使用前保存未存草稿再刷新原页面即可加载新版。
 
+目标：将三类均线形态从模糊观察改为参数翻译、标定和逐点复核。主需求见根目录 `行情标注研究界面_需求.md` 当前首节；默认提示词唯一源为 `research-ui/prompts/research_review.md` v8，9份策略生成副本一致。旧文本与当前候选修改前快照见 `handoff/archive/20261013-均线基准模板/`，快照不参与当前生成。
+
+- 实际模型调度：方案子代理 gpt-6-astra / ultra；引擎、候选/扫描、前端施工子代理 gpt-6-luna / high，均由当前可用接口实际调用。研究结论不以模型共识作为验证。
+- 新引擎 `process-rule-engine/v1.3` / `rule-engine/v1.5` 支持6项因果相对特征，旧原价 slope/spread 不变。3柱斜率是总相对变化率，分母为历史MA，不除3；历史走平窗口排当前。
+- 0006/0007各一份 `normalized-kink` v1：前7柱主排列保持+当前恢复，完整窗口8根；0006主35/60、辅助5/10，并沿用慢线方向过滤；0007主5/10/20、5/10恢复，0有效人工样本，首批只为机器探索。外部64%/10根和1800+到约100仅为用户陈述，未取得可复核统计资料。
+- 每个选中冻结输入固定最近至多1000根合格完成柱，完整历史用于预热。8个当前有效0006样本映射到7个唯一合约/周期，不合并不同冻结快照；每主题7个正式扫描目标。新扫描、旧规则与原人工反馈分开保留，未评价命中不作为负例。
+- 当前阶段：扫描执行中，实际run与状态唯一回执为 `runtime/logs/normalized-ma-20261013-receipt.json`。已完成0006首5个目标，共76条机器候选；这是阶段快照，不是最终数量。首IM run 为 `R-20261012T175638.799272Z-acf07576`，34条，completed，errors=[]。
+- 既有质量、规则回归57项（rule相关49、scan admission8）、提示词2项与前端测试通过。高亮实现按当前命中冻结条件识别主/辅线，历史窗口按真实信号时间与offset取局部片段，不借用跨数据集index。
+- **UI验收受阻**：真实页面曾显示0006新候选已载入；后续cua控制通道连续超时，Chrome控制入口不可用，未取得最终命中截图，未完成两策略多空/隐藏/历史规则的真实可视检查。主页、rules和scans接口已核实200；API与程序测试不能代替这项验收。
+- 运行入口 `http://127.0.0.1:8780/`，服务已加载新代码；操作与恢复方法见根 `WORKFLOW.md`。未写人工反馈、未为新命中继承旧标签。最终保护核对等待脚本完成。
+- GitHub：本轮未提交、未推送、未发布；保留进入任务前已有未提交修改。
+
+---
+
+# 交接补记｜2026-10-13 默认 data-only 保存
+
+冻结行情 JSON 与注释为常规完整证据；新建/修订默认跳过静态图，但独立校验冻结 bars。内部 opt-in 图像生成与 revision 保留。唯一默认提示词主源升至 v7，9 份确认未手改的生成副本已同步；旧副本备份及测试结果见 [runtime/logs/data-only-20261013-validation.md](../runtime/logs/data-only-20261013-validation.md)。正式 8780 已由 `start-research-ui-mac.sh` 重启，PID 48040（提示词 v7 就绪后）；catalog 与策略 GET 均返回 200。实施由 Luna High 完成；规划沿用 Astra Medium。未来存储去重架构待 Astra ExtraHigh 评估，本轮未实施；研究结论和历史数据未迁移。用户随后明确要求删除本地正式研究树的旧静态 SVG：按 97 路径 allowlist 删除，合计 92,033,470 bytes；JSON、revision、快照与旧图状态/path字段未重写，已发布 GitHub Release 和 checkpoint 未改。
+
+缺图弹窗 DOM 回归通过 Node 模拟 `img.onerror`：旧图隐藏、显示中性提示、冻结行情编辑按钮仍可用。8783 fixture 中删除遗留SVG后，旧 chart API 为 404、冻结数据 API 为 200；父代理已实际查看删除前 data-only 与旧SVG样本界面。最终浏览器控制通道阻塞，缺图后的视觉弹窗未做人眼截图验收。
+
+---
 
 # 本轮最终需求、验收与交接（2026-10-12）
 

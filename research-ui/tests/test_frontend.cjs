@@ -425,6 +425,13 @@ const stagedMaRule = { rule_id: 'stage-rule', version: 'v3', stages: [
   { id: 'resume', conditions: [{ feature: 'ma_slope', params: { period: 10 } }] }
 ] };
 assert.deepEqual([...scanUI.maDependencyPeriods({ conditions: [{ feature: 'ma_pair_slope_min', params: { period: 5, other_period: 10, lookback: 2 } }] }).values()].sort((a, b) => a - b), [5, 10], 'the paired slope feature highlights both actual MA dependencies');
+assert.deepEqual([...scanUI.maDependencyPeriods({ conditions: [
+  { feature: 'ma_spread_change', params: { period: 5, other_period: 10, lookback: 3 } },
+  { feature: 'ma_spread_window_min', params: { period: 10, other_period: 20, window: 8 } },
+  { feature: 'ma_relative_slope', params: { period: 35, lookback: 4 } },
+  { feature: 'ma_slope_window_min', params: { period: 60, lookback: 4, window: 8 } },
+  { feature: 'ma_pair_relative_slope_min', params: { period: 120, other_period: 168, lookback: 4 } }
+] })].sort((a, b) => a - b), [5, 10, 20, 35, 60, 120, 168], 'new spread and paired-relative-slope features highlight both MA periods, while relative-slope features highlight one period');
 const stageEvidence = { process_stages: [
   { id: 'trend', box: { start_time: 10, end_time: 20, low: 1, high: 4 }, conditions_evaluated: [{ feature: 'ma_slope', params: { period: 5 } }] },
   { id: 'pullback', box: { start_time: 30, end_time: 40, low: 1, high: 4 }, conditions_evaluated: [] },
@@ -436,6 +443,22 @@ assert.deepEqual(JSON.parse(JSON.stringify(stageRegions.map(region => [region.id
 ], 'each process stage uses evaluated conditions, falling back to exact rule stage IDs only when absent');
 assert.equal(scanUI.maHighlightRegions({ process_stages: [{ id: 'unknown', box: { start_time: 10, end_time: 20, low: 1, high: 4 }, conditions_evaluated: [] }] }, stagedMaRule).length, 0, 'unknown historical stage conditions do not inherit another stage by position');
 assert.equal(scanUI.maHighlightRegions({ process_stages: [{ box: { start_time: 10, end_time: 20, low: 1, high: 4 }, conditions_evaluated: [] }] }, stagedMaRule).length, 0, 'stages without a stable ID do not guess rule conditions from array order');
+const windowStage = scanUI.maHighlightRegions({ process_stages: [{ id: 'trend', box: { start_time: 100, end_time: 108, low: 1, high: 4 }, conditions_evaluated: [{ feature: 'ma_spread_window_min', params: { period: 5, other_period: 10, window: 8 } }] }] }, stagedMaRule);
+assert.deepEqual(JSON.parse(JSON.stringify(windowStage.map(region => [region.start_time, region.end_time, [...region.periods].sort((a, b) => a - b)]))), [[100, 108, [5, 10]]], 'window features keep the existing actual stage range and do not extend it for lookback or recovery bars');
+scanState.bars = Array.from({ length: 20 }, (_, index) => ({ time: (index + 1) * 10 }));
+const recoveryEvidence = { signal_time: 120, signal_index: 11, overall_range: { start_time: 40, end_time: 120, low: 1, high: 5 }, process_stages: [{ id: 'resume', box: { start_time: 110, end_time: 120, low: 1, high: 5 }, conditions_evaluated: [
+  { feature: 'ma_slope_window_min', params: { period: 5, lookback: 3, window: 7 }, offset: 0 },
+  { feature: 'ma_spread_window_min', params: { period: 5, other_period: 10, window: 7 }, offset: 0 },
+  { feature: 'ma_slope', params: { period: 10, lookback: 7 }, offset: 0 },
+  { feature: 'ma_spread_window_min', params: { period: 5, other_period: 10, window: 7 }, offset: -1 }
+]}] };
+const recoveryRegions = scanUI.maHighlightRegions(recoveryEvidence, { stages: [{ id: 'resume', conditions: [{ feature: 'ma_slope_window_min', params: { period: 35, window: 3 } }] }] });
+const recoveryWindows = recoveryRegions.filter(region => region.id.startsWith('resume-window-'));
+assert.deepEqual(JSON.parse(JSON.stringify(recoveryWindows.map(region => [region.id, region.start_time, region.end_time, [...region.periods].sort((a, b) => a - b)]))), [
+  ['resume-window-0-0', 50, 110, [5]], ['resume-window-1-0', 60, 120, [5, 10]], ['resume-window-3--1', 50, 110, [5, 10]]
+], 'window history follows evaluated offsets and the actual feature window, clips to the match range, and ignores ordinary slope lookback and conflicting selected-rule conditions');
+assert.equal(scanUI.maHighlightRegions({ ...recoveryEvidence, signal_time: 999 }, null).some(region => region.id.startsWith('resume-window-')), false, 'unknown signal time does not use a stale evidence index to invent historical bars');
+assert.equal(scanUI.maHighlightRegions({ ...recoveryEvidence, signal_time: undefined }, null).some(region => region.id.startsWith('resume-window-')), false, 'missing signal time does not use signal_index across an unverified dataset');
 scanState.strategy = { id: 'STR-MA', focus_ma_periods: [5] };
 scanState.rightPane = 'match';
 scanState.ruleList = [stagedMaRule];

@@ -124,10 +124,13 @@ def condition_window_start(index, condition, *, evolution=False):
     feature = condition.get("feature")
     params = condition.get("params") or {}
     period = params.get("period", 1)
-    if feature == "ma_spread": return index - max(period, params.get("other_period", period)) + 1
-    if feature == "ma_pair_slope_min": return index - params.get("lookback", 1) - max(period, params.get("other_period", period)) + 1
+    if feature in ("ma_spread", "ma_relative_spread"): return index - max(period, params.get("other_period", period)) + 1
+    if feature in ("ma_spread_change",): return index - params.get("lookback", 1) - max(period, params.get("other_period", period)) + 1
+    if feature == "ma_spread_window_min": return index - params.get("window", 1) - max(period, params.get("other_period", period)) + 2
+    if feature in ("ma_pair_slope_min", "ma_pair_relative_slope_min"): return index - params.get("lookback", 1) - max(period, params.get("other_period", period)) + 1
     if feature == "close_ma_gap": return index - period + 1
-    if feature == "ma_slope": return index - params.get("lookback", 1) - period + 1
+    if feature in ("ma_slope", "ma_relative_slope"): return index - params.get("lookback", 1) - period + 1
+    if feature == "ma_slope_window_min": return index - params.get("window", 1) - params.get("lookback", 1) - period + 1
     if feature == "ma_curvature": return index - 2 * params.get("lookback", 1) - period + 1
     if feature == "ma_slope_ols": return index - params.get("lookback", 2) - period + 2
     return index

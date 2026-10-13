@@ -1,5 +1,28 @@
 # 天勤指数八周期交接
 
+## 2026-10-13 Mac 全清单正式增量采集与发布完成
+
+- 用户明确授权 Mac 采集全部 15 个现役品种，以最新合格天勤快照处理历史数值修订，保留旧版本、原始证据和修订账本，发布后检查研究台。规划实际 `gpt-6-astra / high`，采集/发布和验证执行实际 `gpt-6-luna / high`；主代理独立复核增量与 UI。采集运行环境保持 Mac arm64、Python 3.12.10、TqSdk 3.10.2；凭证由程序读取本机指定文件，输出丢弃，不记录秘密。
+- 正式批次 `20261013_114841_4b8282cd` 于上海时间 11:48:41 开始，11:51:18 完成采集。120/120 原生任务 success，全部 old_count > 0，均接续 `20261010_104757_d0a39502_resolution` 基线；新增 9,629 行、供应商窗口重叠 766,054 行，按品种/周期分别计数。原始 serial、日历、元数据、合并行情和检查点保存在 `market-data/raw/tianqin/index/20261013_114841_4b8282cd/`。
+- 本轮历史数值修订为 0；独立逐键比较确认全部旧时间键保留，旧 OHLC、量/持仓、serial 身份和 known_time 不变。因此本轮直接发布 source run，没有伪造空修订子批次或空账本。之前 11:38 隔离试验的 P 5m 差异仍保留在隔离证据，本轮供应商值与旧版一致，不能混用两批快照的数值。
+- 对明确运行目录执行 offline postprocess；原生发布 120、派生聚合与发布 150、inventory 刷新全部成功，catalog 共 270 项、933,136 行，每个品种 18 周期。全部原生版本为本 run；派生父版本一致，stale=0、缺失路径=0。15 品种日线均至 2026-10-12；分钟尾点按该次快照和完成边界记录，不发布当日未完成日线。
+- 发布前备份 catalog 和生成后的 inventory。根 inventory 在初始检查时不存在，本轮先生成再备份，不冒称已有旧 inventory。旧 catalog 引用版本、旧 raw JSON/CSV 等共 2,486 个文件/约 2.64 GB，发布后复核缺失=0、变更=0；10 份既有修订账本文件包括在保护基线。本轮开始后创建的 source 文件曾误纳入基线扩展，已按明确 run_id 排除并保留校正记录，仅对真实既有材料作保护结论。
+- 2026-10-13 11:57:21 完成正式 8780 全量 HTTP 核对：15 合约×18 周期=270/270，933,136 条 bars 与发布 CSV 的时间、精确 timestamp_ns、OHLC、成交量、持仓量、known_time、完整标志逐行一致，唯一且递增，OHLC 有效，0 异常数据集；120 原生 manifest/job 与本 run 关联，150 派生父版本与 API stale 检查通过。没有重启正式服务；数据依赖签名正确使新目录生效。
+- 独立隐藏检查页实测 IM 日线 1,020 根（截至 10 月 12 日）、P 1m 11,345 根（截至 10 月 13 日 11:29）、P 3m 3,781 根（截至 11:27），K 线及均线正常绘制。检查页已关闭，没有保存标注或启动策略扫描。截图：`runtime/logs/mac-tq-full-20261013/ui-im-daily.jpg`、`ui-p-1m.jpg`、`ui-p-3m.jpg`，派生页面文字状态另有 `ui-p-3m-state.txt`。
+- 证据入口：`runtime/logs/mac-tq-full-20261013/final-safe-summary.json`、`independent-increment-verification.json`、`publication-verification-summary.json`、`publication-verification-datasets.json`、`postpublish-baseline-check.json` 与 `safe-baseline/`。完整 HTTP 验证器为同目录 `verify_publication.py`，使用明确 `--expected-run`，不把旧版本读取成功算作新批次成功。
+- 本轮正式采集、最新值核对、旧版保护、发布和研究台读取要求全部完成。历史会话审核保持 review_required，仅供研究；未做全历史交易时段独立认证或策略/实盘验收。未修改研究样本、冻结快照或策略；未提交/推送 GitHub，未启用定时或实时提醒。下一轮新行情用新 collect；同轮异常使用明确 resume/postprocess-run，不重发旧 Windows 批次或用裸 publish 自动选目录。
+
+## 2026-10-13 Mac 直接增量与断点试验结果
+
+- 本次用户授权试验，规划实际调度 `gpt-6-astra / high`，执行实际调度 `gpt-6-luna / high`，主代理独立核验；没有切换全局模型配置。独立采集环境为 Mac arm64 / Python 3.12.10 / TqSdk 3.10.2。
+- 首次连接在 WebSocket SOCKS 代理路径抛出 ImportError，未进入任务。安全堆栈定位后在采集环境补 `python-socks[asyncio]==3.1.1`，不修改系统代理；依赖登记 `runtime/requirements-collectors-mac.txt`。失败批次保留，仅记录异常类型，不保存认证响应。
+- 隔离项目 `runtime/tests/mac-tq-20261013/` 使用独立复制的源码、正式 catalog、棕榈油 8 个原生 CSV 与父 checkpoint。批次 `20261013_113737_67a69342` 基于正式 `20261010_104757_d0a39502_resolution` 版本，8 周期实采，7 success / 1 conflict_pending / 0 failed。成功周期共追加 549 行；8 周期重叠共 57,673 行，不代表独立市场样本数。
+- 1m 首任务保存后通过测试 wrapper 受控退出，随后独立进程恢复其余任务。1m 从 10,865 根追加 480 根至 11,345 根，末根 2026-10-13 11:29（上海）；恢复前后 CSV 字节及 attempts=1 不变。再次 resume 时任务账本不变，新的 K 线请求 guard 未触发。该测试是人为注入中断，未模拟断电或所有网络故障。
+- 5m 一根历史柱（2026-08-12 09:45 上海）最低价由 9617 变成 9618，因此按现行规则隔离，不伪报成功。原批次整体 partial_failure / exit 1 是质量门结果；本轮未运行修订 resolver 或发布。7 个成功 CSV 经独立行数、时间键唯一性、OHLC/serial 校验，接缝风险标志均为 false；这不等于独立完成全部历史交易时段审计。
+- 正式 catalog、P 的 8 个 curated CSV 和父 checkpoint 共 10 个输入逐文件比对保持一致。没有运行正式采集或发布、没有更新研究台行情或研究样本。用户指定凭证文件保留，权限 0600、Git 忽略命中，程序仅报告格式合法；任务异常文本改为只存异常类型。
+- 证据：`runtime/logs/mac-tq-20261013/final-safe-summary.json`、`independent-verification.json`、`environment.json`、`constructor-trace.json`；断点与幂等详情在隔离根 `resume-summary.json`、`idempotency-summary.json`。17 项凭证、存储和离线断点测试通过。
+- 范围限制及下一步：未执行第二个新 collect 批次、全 15 品种补采、派生/正式发布或新行情 UI 验收。正式部署须继续处理修订并核对发布与研究台读取；Windows 原始路径历史证据仍保留，现采集基线使用 curated fallback，未覆盖历史 checkpoint。GitHub 未提交、未推送。
+
 ## 2026-10-12 独立范围清单迁移
 
 在 Wind 合约目录退役前，按当时 resolver 输出冻结并核对现役基线；此后天勤采集计划和参考快照统一读取本目录 `index_scope.json`，不再读取 Wind 合约目录或来源字段。基线为以下15个品种：`KQ.i@CFFEX.IM`、`KQ.i@CZCE.OI`、`KQ.i@CZCE.SA`、`KQ.i@CZCE.SH`、`KQ.i@DCE.jm`、`KQ.i@DCE.lh`、`KQ.i@DCE.p`、`KQ.i@GFEX.lc`、`KQ.i@INE.sc`、`KQ.i@SHFE.ao`、`KQ.i@SHFE.br`、`KQ.i@SHFE.ni`、`KQ.i@SHFE.ru`、`KQ.i@SHFE.sp`、`SSE.000852`。对应8个原生周期为1m、5m、15m、30m、60m、120m、240m、1d，共120个原生任务，每项请求长度8000。品种代码大小写按原 resolver 结果保留；`SSE.000852`继续标记为`market_index`，持仓量语义为`not_applicable`。该记录是范围配置迁移证据，不代表本次执行了行情采集或发布；以下日期条目保留为历史交接。

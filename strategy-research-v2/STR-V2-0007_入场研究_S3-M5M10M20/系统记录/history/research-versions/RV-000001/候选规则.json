@@ -1,0 +1,105 @@
+{
+  "strategy_id": "STR-V2-0007",
+  "rule": {
+    "schema": "research.process-rule/v1",
+    "rule_id": "str-v2-0007-s3-m5m10m20-normalized-kink",
+    "version": "v1",
+    "name": "S3-M5M10M20｜三线相对排列·快线回调恢复（百分比基准）",
+    "status": "candidate",
+    "purpose": "entry",
+    "directions": [
+      "long",
+      "short"
+    ],
+    "decision": "completed_bar_close",
+    "dedup": "first_confirmation",
+    "quality": {
+      "require_warmup_sufficient": true
+    },
+    "stages": [
+      {
+        "id": "three_line_arrangement",
+        "name": "7柱三线相邻相对排列保持",
+        "min_bars": 7,
+        "max_bars": 7,
+        "max_failures": 0,
+        "conditions": [
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0
+          }
+        ]
+      },
+      {
+        "id": "recovery",
+        "name": "第8柱短线恢复并保持排列",
+        "min_bars": 1,
+        "max_bars": 1,
+        "max_failures": 0,
+        "conditions": [
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 5,
+              "other_period": 10
+            },
+            "op": "gt",
+            "threshold": 0
+          },
+          {
+            "feature": "ma_relative_spread",
+            "params": {
+              "period": 10,
+              "other_period": 20
+            },
+            "op": "gt",
+            "threshold": 0
+          },
+          {
+            "feature": "ma_relative_slope",
+            "params": {
+              "period": 5,
+              "lookback": 3
+            },
+            "op": "gt",
+            "threshold": 0
+          },
+          {
+            "feature": "ma_relative_slope",
+            "params": {
+              "period": 10,
+              "lookback": 3
+            },
+            "op": "gt",
+            "threshold": 0
+          },
+          {
+            "feature": "ma_slope_window_min",
+            "params": {
+              "period": 5,
+              "lookback": 3,
+              "window": 7
+            },
+            "op": "lte",
+            "threshold": 0
+          }
+        ]
+      }
+    ],
+    "description": "MA5/MA10与MA10/MA20的相对间距在7柱背景阶段及当前确认柱均保持方向化为正，覆盖完整8柱窗口。确认柱要求MA5与MA10的3柱总相对斜率均顺势为正；MA5过去7柱（不含确认柱）的3柱方向化斜率最小值须<=0，表达历史回调。多空先方向归一，再比较。全部判定只用完成柱；相对分母SMA须有限且大于0，质量未知/不合格窗口不匹配。模式3探索候选，不要求MA20斜率，不加最小间距或扩散阈值，不代表有效策略。STR-V2-0007当前有效人工样本与已评价命中为0；跨主题冻结数据扫描只作机器探索，不能作为0007人工证据。"
+  }
+}

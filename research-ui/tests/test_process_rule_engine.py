@@ -37,6 +37,19 @@ def unoptimized_reference():
     return namespace["scan_dataset"]
 
 class ProcessRuleTests(unittest.TestCase):
+    def test_process_schema_accepts_new_historical_window_feature_and_rejects_bad_params(self):
+        rule=copy.deepcopy(RULE)
+        rule["stages"][0]["min_bars"]=1; rule["stages"][0]["max_bars"]=1; rule["stages"][0]["max_failures"]=0
+        rule["stages"][0]["conditions"]=[{"feature":"ma_slope_window_min","params":{"period":2,"lookback":3,"window":7},"op":"gt","threshold":0}]
+        data=ds([True]*24)
+        closes=[100+2*i for i in range(24)]
+        for row,close in zip(data["bars"],closes): row.update(open=close,close=close,low=close-1,high=close+1)
+        hits,errors=scan_dataset(rule,data)
+        self.assertFalse(errors)
+        self.assertEqual([x["signal_time"] for x in hits],[12],"the historical feature first has enough data at t-7..t-1; the signal bar is not in that window")
+        invalid=copy.deepcopy(rule); invalid["stages"][0]["conditions"][0]["params"]["window"]=0
+        with self.assertRaises(ValueError): validate_rule(invalid)
+
     def test_pair_slope_process_condition_then_both_ma_confirmation(self):
         rule=copy.deepcopy(RULE)
         rule["directions"]=["long"]

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>每日审美复核</title>
+<style>
+  body { margin: 0; font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #f6f7f9; color: #1d2430; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #e3e6eb; }
+  header strong { font-size: 16px; }
+  #progress { font-variant-numeric: tabular-nums; }
+  header a, header button { font: inherit; font-size: 13px; }
+  main { display: grid; grid-template-columns: 1fr 300px; height: calc(100vh - 49px); }
+  #chartWrap { position: relative; }
+  #chart { position: absolute; inset: 0; }
+  #empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #738196; }
+  #empty[hidden] { display: none; }
+  aside { background: #fff; border-left: 1px solid #e3e6eb; padding: 14px; overflow: auto; font-size: 14px; }
+  .meta div { margin: 4px 0; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 4px; background: #eef1f5; margin-right: 4px; }
+  .keys button { display: block; width: 100%; margin: 6px 0; padding: 8px; font: inherit; text-align: left; border: 1px solid #d5dae1; background: #fff; border-radius: 6px; cursor: pointer; }
+  .keys button kbd { display: inline-block; min-width: 18px; text-align: center; margin-right: 8px; background: #eef1f5; border-radius: 3px; }
+  .keys button.chosen { border-color: #3699B5; background: #eaf5f8; }
+  #reasons { display: none; border-top: 1px dashed #d5dae1; margin-top: 8px; padding-top: 6px; }
+  #reasons.open { display: block; }
+  textarea { width: 100%; box-sizing: border-box; height: 48px; font: inherit; font-size: 13px; }
+  .hint { color: #738196; font-size: 12px; line-height: 1.6; }
+  #legend span { display: inline-block; margin-right: 8px; font-size: 12px; }
+  #status { min-height: 18px; color: #b5532a; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <strong>每日审美复核</strong>
+  <span id="progress">正在准备今日队列…</span>
+  <button id="undoBtn" type="button">撤销上一条（U）</button>
+  <span id="status"></span>
+  <span style="flex:1"></span>
+  <a href="/">返回研究台</a>
+</header>
+<main>
+  <div id="chartWrap"><div id="chart"></div><div id="empty">每天第一次打开需要约半分钟准备队列</div></div>
+  <aside>
+    <div class="meta" id="meta"></div>
+    <div id="legend"></div>
+    <div class="keys">
+      <button type="button" data-label="like"><kbd>1</kbd>像</button>
+      <button type="button" data-label="dislike"><kbd>2</kbd>不像…</button>
+      <div id="reasons"></div>
+      <button type="button" data-label="unsure"><kbd>3</kbd>不确定</button>
+    </div>
+    <textarea id="note" placeholder="可选备注（点这里输入，输入时快捷键暂停）"></textarea>
+    <div class="keys"><button id="revealBtn" type="button" disabled><kbd>R</kbd>查看后续走势（标注后可用）</button></div>
+    <p class="hint">← / → 切换上一条、下一条。图表最右侧就是决策柱（箭头标记）；标注前不显示之后的行情。粗线是机器认为的短期判断组，中粗线是顺势的较长均线。</p>
+  </aside>
+</main>
+<script src="/vendor/lightweight-charts.js"></script>
+<script src="/aesthetic.js"></script>
+</body>
+</html>

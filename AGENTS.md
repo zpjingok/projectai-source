@@ -158,6 +158,16 @@ H1 以下的级别 可以直接入场（或者 止损达到账户总额5%时，�
 本项目知识库接入：归档到 personal-knowledge-base；本目录映射的稳定项目ID 为 strategy-program。阶段完成先更新本项目根需求文档、handoff 文档及可复用笔记；临时问答不存入知识库。用户明确“归档本项目”时，在已定位的 PERSONAL_KB_ROOT 运行知识库 scripts/import_materials.py，先 dry-run 再执行，不能执行库中业务脚本。定时任务从登记的源项目拉取；本机默认 Vault 为 E:\BaiduSyncdisk\ProjectAI\Obsidian，其他设备须由环境变量或本地映射配置，未配置则标记待配置，不猜路径。自动接入不等于 AGENTS 后台监听。本项目已有完整对话归档规定，继续完整保留并执行，不以本段覆盖或削弱。
 <!-- END KB MANAGED -->
 
+## 每日审美复核的依赖边界（2026-10-13）
+
+研究台内的“每日审美复核”页面（`/aesthetic.html`）由独立包 `research-ui/aesthetic/` 与 `research-ui/static/aesthetic.*` 实现，需求见根目录 `行情标注研究界面_需求.md` 顶节，详细清单见 `strategy-research-v2/handoff.md` 顶节。修改研究台时：
+
+- 可以自由修改原研究台界面（`app.js`、`styles.css`、`index.html` 的其余部分）。
+- 不要删除或改变 `server.py` 中的 `api/aesthetic` 转发、静态文件列表里的 `/aesthetic.html`、`/aesthetic.js` 以及 `aesthetic()` 方法。
+- 修改 `data_adapter.bars()`/`contracts()`、`quality.valid_row()`/`gap_before_row()`、样本字段（`main_judgment_time`、`entry_time`、`direction`、`ma_segments.semantic_role`）、样本索引或 `已评价命中.json` 结构时，须同步检查 `aesthetic/features.py` 与 `aesthetic/seeds.py`。
+- 不得手动删改 `strategy-research-v2/AES-审美复核/`（用户标注记录，追加式保存）。
+- 改动后运行 `cd research-ui && ../.venv/bin/python -m unittest tests.test_aesthetic_features tests.test_aesthetic_loop`，并实际打开 `/aesthetic.html` 确认能出图。
+
 ## 均线颜色识别映射
 
 用于从期货软件截图或图表中，根据均线颜色识别对应的 MA 周期。颜色统一记录为 `#RRGGBB` 十六进制；白底公式中的 `COLORFFxxxxxx` 视为 `FF` 透明度前缀，识别颜色时去掉前缀，保留后六位颜色值。颜色识别应结合线宽、图例文字、当前指标配置和局部像素采样，不能只凭单个抗锯齿像素下结论。

@@ -1,0 +1,124 @@
+{
+  "run_id": "R-20261012T181559.504165Z-e4a4fe46",
+  "strategy_id": "STR-V2-0006",
+  "rule_id": "str-v2-0006-s2-m35m60-normalized-kink",
+  "rule_version": "v1",
+  "engine_version": "process-rule-engine/v1.3",
+  "formula_version": "process-contiguous/v2",
+  "quality_policy_version": "review-required-research/v1",
+  "status": "completed",
+  "created_at": "2026-10-12T18:15:59.869661Z",
+  "completed_at": "2026-10-12T18:23:13.645119Z",
+  "progress": {
+    "done": 1,
+    "total": 1
+  },
+  "errors": [],
+  "target_count": 1,
+  "dataset_ids": [
+    "tianqin:SSE.000852:30m:8d9a7560857222195491"
+  ],
+  "coverage": [
+    {
+      "contract_id": "tianqin:SSE.000852",
+      "timeframe": "30m",
+      "dataset_id": "tianqin:SSE.000852:30m:8d9a7560857222195491",
+      "row_count": 8040,
+      "scanned_row_count": 1000,
+      "diagnostics": {
+        "total_rows": 8040,
+        "direction_count": 2,
+        "in_range_rows": 1000,
+        "evaluated_candidates": 2000,
+        "matched_candidates": 32,
+        "nonmatching_candidates": 1864,
+        "excluded_candidates": 0,
+        "unprocessed_candidates": 0,
+        "reasons": {
+          "legacy_optional_flag_missing": 4000,
+          "dedup_suppressed": 104
+        }
+      },
+      "first_source_time": "2022-08-12T09:30:00+08:00",
+      "last_source_time": "2026-10-09T14:30:00+08:00",
+      "source": "Tianqin",
+      "source_manifest": "market-data/raw/tianqin/index/20261010_104757_d0a39502_resolution/checkpoint.json",
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/SSE.000852/30m/20261010_104757_d0a39502_resolution.csv"
+      ],
+      "time_basis": "Asia/Shanghai",
+      "aggregation_policy": {
+        "native": true,
+        "policy": "supplier_native_clock",
+        "series_kind": "market_index",
+        "open_interest_semantics": "not_applicable"
+      },
+      "review_flags": [
+        "historical_sessions_not_independently_verified",
+        "open_interest_not_applicable"
+      ],
+      "status": "review_required",
+      "warning": "中证1000为现货指数；持仓量不适用，表中的供应商零值不代表期货持仓；天勤数据标记为待复核，仅供研究",
+      "conflicts": [],
+      "active_eligible": null,
+      "entry_allowed": null,
+      "quality_gate": {
+        "field": "warmup_sufficient",
+        "required_value": true,
+        "true_count": 0,
+        "false_count": 0,
+        "unknown_count": 8040,
+        "invalid_explicit_count": 0,
+        "warmup_basis": "derived_from_rule_dependencies",
+        "policy_version": "review-required-research/v1"
+      },
+      "research_admission": {
+        "allowed": true,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "historical_sessions_not_independently_verified",
+          "open_interest_not_applicable"
+        ],
+        "blocking_reasons": [],
+        "source_status": "review_required"
+      },
+      "target_outcome": "matched",
+      "match_count": 32,
+      "evaluated_candidates": 2000,
+      "excluded_candidates": 0
+    }
+  ],
+  "target_outcomes": {
+    "matched": 1,
+    "zero_match": 0,
+    "skipped": 0,
+    "failed": 0,
+    "unprocessed": 0
+  },
+  "diagnostics": {
+    "total_rows": 8040,
+    "direction_count": 2,
+    "in_range_rows": 1000,
+    "evaluated_candidates": 2000,
+    "matched_candidates": 32,
+    "nonmatching_candidates": 1864,
+    "excluded_candidates": 0,
+    "unprocessed_candidates": 0,
+    "reasons": {
+      "legacy_optional_flag_missing": 4000,
+      "dedup_suppressed": 104
+    }
+  },
+  "performance_evaluated": false,
+  "match_count": 32,
+  "match_limit": 5000,
+  "from_time": 1775208600.0,
+  "to_time": 1791556200.0,
+  "targets": [
+    {
+      "contract_id": "tianqin:SSE.000852",
+      "timeframe": "30m"
+    }
+  ],
+  "unscanned_targets": []
+}

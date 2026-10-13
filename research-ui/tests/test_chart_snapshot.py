@@ -36,11 +36,11 @@ def payload(snapshot=True):
 
 
 class ChartSnapshotTests(unittest.TestCase):
-    def test_save_freezes_chart_and_progress_links_to_compact_sample_index(self):
+    def test_default_save_and_revision_freeze_json_without_static_chart(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             store = Store(root, root / "store")
-            strategy = store.create("chart")
+            strategy = store.create("data only")
             sample = store.add_sample(strategy["id"], payload())
             folder = Path(strategy["folder_path"])
             self.assertEqual(sample["snapshot_status"], "created")
