@@ -1,23 +1,34 @@
-# 发布交接｜2026-10-14 完整冻结研究恢复点（候选准备中）
+## 2026-10-14 策略排序、最近选择与样本直接查看
+
+- **用户范围：**策略支持自定义顺序，启动恢复上次选中策略；点击已存样本直接加载冻结行情和标注，不弹详情框。回调结束判断点时间约束本轮不变。
+- **实现：**`research-ui/static/app.js`、`index.html`、`styles.css`。选择框旁的“上移/下移”移动当前策略；稳定 ID 顺序与最近成功选择保存在当前浏览器。失效 ID 回退排序首项。详情弹窗不再用于单样本查看，重叠样本只保留目标选择。
+- **查看与保护：**保存原编辑器及行情上下文；读取失败、过期请求不能覆盖用户新状态；进入编辑前沿用未保存确认。所选样本冻结标注不受总历史标记开关影响；冻结均线采用保存点、缺口断开与单点圆标，避免重新计算改变原标注。历史与所选样本按身份去重。
+- **实际浏览器：**独立验证页将 STR-V2-0012 连续上移三次，刷新后顺序与选中策略均保持，再恢复原列表顺序；最近选择仍为 STR-V2-0012。点击其 S-0001 直接显示 SSE.000852 / 30m / 8052 根冻结行情，无打开的 dialog；关闭历史标记后仍有7条正确彩色均线高亮 path。截图：`../runtime/tests/strategy-preferences-20261014/direct-sample.jpg`。同时打开 S-0002 验证碳酸锂60m冻结行情，未保存任何正式样本。
+- **浏览器限制：**确认框的取消操作在控制通道中未稳定完成，因此实际浏览器“取消后保留草稿”不标为通过；以隔离前端测试覆盖逻辑。原用户页面含7段草稿，未刷新或修改；保留独立新版页供使用。需先保存原页工作，再刷新原页使用新代码。
+- **审美依赖检查：**`tests.test_aesthetic_features` 与 `tests.test_aesthetic_loop` 共11项通过。实际打开 `/aesthetic.html` 时一直显示“正在准备今日队列”，未取得出图证据；未更改审美代码/定义，也未提交人工评价，此独立页面加载状态仍待排查。
+- **执行分工：**Astra High 规划及只读复核，Luna High 实施；主代理完成浏览器核验与文档。GitHub 未同步，本轮不触碰其他既有暂存和未暂存修改。
+- **自动回归：**7/7套前端 CJS 测试通过，含排序记忆、取消编辑、连续请求、读取失败、冻结均线断段和单点检查；语法检查与保留CRLF的diff检查通过。结果见 `../runtime/tests/strategy-preferences-20261014/frontend-tests.txt`。Astra最终只读复核无阻塞问题。
+
+# 发布交接｜2026-10-14 完整冻结研究恢复点（已发布）
 
 ## 当前状态
 
-为私有 `zpjingok/projectai-source` 准备新 tag `mac-shared-research-20261014-v1` 和完整 Release。当前尚未创建候选提交、推送或 Release。已获用户授权，同步恢复当前研究台所需的完整 AES 代码、测试和两张用户原始手绘图；root `AGENTS.md`、`data-collection/`、`market-data/`、凭据及全部 `runtime/` 本地备份不在上传范围。
+完整恢复点已发布到私有 `zpjingok/projectai-source`：[Release](https://github.com/zpjingok/projectai-source/releases/tag/mac-shared-research-20261014-v1)，tag `mac-shared-research-20261014-v1` 指向 commit `5c401092419af687eb8a483d23a9b4f271ead08f`。本次包含经授权的当前研究台 AES 必要源码、测试和两张用户原始手绘图；`root AGENTS.md`、`data-collection/`、`market-data/`、凭据及全部 `runtime/` 本地备份均未上传。该tag固定2026-10-14冻结快照；后续 main 和本机工作树的变化不自动进入此恢复点。
 
 ## 稳定冻结快照
 
 - 已在正式 Store 的 `strategy-research-v2/.store.lock` 下取得短锁。锁持有期间，复制前后源路径集与 SHA-256 均一致，且与本地副本逐文件一致；锁已释放，正式研究台仍运行。
-- 冻结研究树为556个文件、166,814,789 bytes。短时 `.store.lock` 与唯一 macOS `.DS_Store` 明确排除；本次 Git/Release manifest 以该精确路径集为依据。
+- 冻结研究树为556个文件、166,817,534 bytes。短时 `.store.lock` 与唯一 macOS `.DS_Store` 明确排除；本次 Git/Release manifest 以该精确路径集为依据。
 - 冻结引用图包含85个引用、69个对象、62种 dataset identity、264,018,526 bytes 解压数据，未发现孤儿对象。所有引用行记录引用文件摘要、对象相对路径、gzip 摘要和长度、原始摘要和长度及 dataset identity；校验器逐对象解压并检查 gzip CRC、原始字节摘要与数据字段。
-- 计划的 Git/Release 分区为329个 Git 文件和227个 Release ZIP 文件，并集556、交集0。`research-data-01.zip` 已通过现有恢复器的只读校验，227个 ZIP 成员与 manifest 一致；候选 tag 的隔离冷恢复尚未完成。
+- Git/Release 分区为329个 Git 文件和227个 Release ZIP 文件，并集556、交集0。唯一资产 `research-data-01.zip` 为29,780,339 bytes；本地和 GitHub SHA-256 一致。新建tag的隔离冷恢复及真实远端下载恢复均通过。
 
 ## 验证与接手入口
 
 - AES 特征与循环的定向测试：11/11 通过。新引用图校验器的有效样本、缺失对象、坏 gzip、畸形 JSON 和内部软链接拒绝样本：5/5 通过。
-- 快照与关系清单：根目录 `checkpoints/mac-shared-research-20261014-v1/README.md`、`research-manifest.json`、`frozen-graph-manifest.json`、`research-assets.json`。本机完整快照位于 `checkpoints/mac-shared-research-20261014-v1/research/`；ZIP 位于 `release-assets/`。这两目录已在 `.gitignore` 中精确排除，避免把数据重复加入 Git。
+- 快照与关系清单：根目录 `checkpoints/mac-shared-research-20261014-v1/README.md`、`research-manifest.json`、`frozen-graph-manifest.json`、`research-assets.json`。GitHub恢复回执为 `checkpoints/mac-shared-research-20261014-v1/PUBLICATION.json`；本机完整快照和ZIP staging仍在 `.gitignore` 精确排除的 `research/` 与 `release-assets/`。
 - 引用/对象独立验证：`migration/verify_shared_checkpoint.py`；其损坏样例：`migration/tests/test_verify_shared_checkpoint.py`。
-- 当前没有启动新扫描、训练或 AES 队列，也没有刷新用户草稿。线上服务 PID 38307 仍运行于正式 `strategy-research-v2`。
-- 待完成：独立 validator 复核源码与 manifest、在候选源码的全新隔离 checkout 中下载并冷恢复完整 ZIP、更新本交接与根需求状态、提交并正常快进 push `main`，再发布新 tag 的完整 Release 并下载远端资产复验。所有 `runtime/migration/20261014-shared-frozen-production/` 备份原样保留。
+- 冷恢复报告：`runtime/migration/mac-shared-research-20261014-v1/verification/prepublish-cold-restore-final.md` 与 `remote-cold-restore-final.md`。最终源码检出恢复227/227，精确文件集合556=329+227；85个引用、69个对象、0孤儿对象逐项与图清单一致，84个current/revision样本路径均可解析。AES定向测试11/11通过。远端clone的冻结图表API返回HTTP 200及8052根bars。
+- GitHub当前 `main` 已包含此tag提交及后续发布记录文档；固定tag和Release资产未变。后续并行策略排序/样本直开改动和2026-10-14冻结之后的研究树变化未进入此checkpoint，继续留在本机。`runtime/migration/20261014-shared-frozen-production/` 下全部备份原样保留。
 
 # 交接｜2026-10-14 冻结行情共享压缩存储（正式转换已完成）
 

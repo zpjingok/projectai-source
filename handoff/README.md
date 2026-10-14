@@ -32,3 +32,12 @@ Mac 天勤全清单发布里程碑快照：[2026-10-13 归档](archive/20261013-
 - 验收入口：`../runtime/migration/20261014-shared-frozen-production/verification/preapply-v4-conservation.json`、`postapply-readonly.json`、`postapply-conclusion.json`、`ui-acceptance.json`、`regression-final.log`。`root-tests-current.json`是补丁前的29项记录，最终30项以`regression-final.log`为准。`postapply-readonly.json` 的原始 `pass:false` 保留；`postapply-conclusion.json` 单独记录数据验收通过及并行 handoff 文档差异。
 - 压缩 scan 父目录修复、30项相关回归与隔离 scan+restart fixture 均通过；证据见 `../runtime/migration/20261014-shared-frozen-production/verification/writer-restart-validation.json`、`writer-restart-source-proof.json`、`regression-final.log`、`service-final-health.json`。
 - 本阶段快照：[正式迁移归档](archive/20261014-正式冻结行情共享压缩/README.md)。该快照只含需求、strategy handoff、WORKFLOW 与本索引，不含研究树或运行备份。
+
+## 2026-10-14 策略排序与样本直接查看
+
+标准见[根需求](../行情标注研究界面_需求.md)顶节，实际结果见[当前交接](../strategy-research-v2/handoff.md)顶节，证据见 `../runtime/tests/strategy-preferences-20261014/`。浏览器偏好限本浏览器；原页面草稿保留，新版在独立页验证。
+## 2026-10-14 完整冻结研究恢复点
+
+- 固定 GitHub 恢复入口：[Release `mac-shared-research-20261014-v1`](https://github.com/zpjingok/projectai-source/releases/tag/mac-shared-research-20261014-v1)，源码tag指向 `5c401092419af687eb8a483d23a9b4f271ead08f`。
+- 覆盖556项正式研究树资料：329项随Git检出，227项由单个Release ZIP恢复；恢复说明与精确清单见 [`checkpoints/mac-shared-research-20261014-v1/README.md`](../checkpoints/mac-shared-research-20261014-v1/README.md)，发布与远端冷验回执见 [`PUBLICATION.json`](../checkpoints/mac-shared-research-20261014-v1/PUBLICATION.json)。
+- 后续研究数据、市场数据和本机运行备份不会自动进入固定tag；本机 `runtime/` 备份均保留。
