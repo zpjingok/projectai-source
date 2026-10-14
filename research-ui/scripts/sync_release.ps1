@@ -35,7 +35,7 @@ if (-not ($allowedReleaseRoots | Where-Object { [string]::Equals($_, $releaseRes
   throw "ReleaseRoot must resolve to releases/strategy-research-workbench or rt under ProjectRoot: $releaseResolved"
 }
 $relativeFiles = @(
-  'research-ui/__init__.py','research-ui/data_adapter.py','research-ui/evolution.py','research-ui/snapshot_resolver.py','research-ui/ma_annotations.py','research-ui/saved_annotation_geometry.py',
+  'research-ui/__init__.py','research-ui/data_adapter.py','research-ui/evolution.py','research-ui/frozen_datasets.py','research-ui/snapshot_resolver.py','research-ui/ma_annotations.py','research-ui/saved_annotation_geometry.py',
   'research-ui/continuous_migration.py','research-ui/scripts/migrate_continuous.py','research-ui/scripts/verify_continuous_migration.py',
   'research-ui/evolution_rule_engine.py','research-ui/matching_store.py','research-ui/process_rule_engine.py',
   'research-ui/quality.py','research-ui/research_metadata.py','research-ui/rule_engine.py',

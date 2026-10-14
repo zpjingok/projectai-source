@@ -8,4 +8,5 @@ if [[ ! -x "$PYTHON" ]]; then
   exit 2
 fi
 export PYTHON
+export RESEARCH_FROZEN_DATASET_COMPRESSION="${RESEARCH_FROZEN_DATASET_COMPRESSION:-1}"
 exec bash "$PROJECT_ROOT/start-research-ui.sh" "$@"

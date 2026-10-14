@@ -22,3 +22,13 @@ Mac 天勤全清单发布里程碑快照：[2026-10-13 归档](archive/20261013-
 ## 2026-10-13 两类高亮当前入口
 
 标准仍为根《行情标注研究界面_需求.md》首节；结果仍为 strategy-research-v2/handoff.md 两类高亮节；操作为根 WORKFLOW.md 两类均线标注节。证据 runtime/logs/brush-semantics-20261013/。里程碑快照见 [两类均线高亮](archive/20261013-两类均线高亮/README.md)，不作为另一份当前依据。
+
+## 2026-10-14 冻结行情共享压缩存储（正式转换已完成）
+
+- 标准与验收口径：[根需求](../行情标注研究界面_需求.md)顶节。
+- 实施结果、真实 UI、模型路由、未决项和数据差异说明：[当前交接](../strategy-research-v2/handoff.md)顶节。
+- 运行、production-backup/apply/rollback 命令及启动环境：[WORKFLOW](../WORKFLOW.md)顶节。
+- 最终可恢复点：`../runtime/migration/20261014-shared-frozen-production/BACKUP-v4/project`；清单 `MANIFEST-v4.json`；冷恢复树 `RESTORE-CHECK-v4`；转换与配置清单 `APPLY-MANIFEST-v4.json`、`CONFIG-MANIFEST-v4.json`。
+- 验收入口：`../runtime/migration/20261014-shared-frozen-production/verification/preapply-v4-conservation.json`、`postapply-readonly.json`、`postapply-conclusion.json`、`ui-acceptance.json`、`regression-final.log`。`root-tests-current.json`是补丁前的29项记录，最终30项以`regression-final.log`为准。`postapply-readonly.json` 的原始 `pass:false` 保留；`postapply-conclusion.json` 单独记录数据验收通过及并行 handoff 文档差异。
+- 压缩 scan 父目录修复、30项相关回归与隔离 scan+restart fixture 均通过；证据见 `../runtime/migration/20261014-shared-frozen-production/verification/writer-restart-validation.json`、`writer-restart-source-proof.json`、`regression-final.log`、`service-final-health.json`。
+- 本阶段快照：[正式迁移归档](archive/20261014-正式冻结行情共享压缩/README.md)。该快照只含需求、strategy handoff、WORKFLOW 与本索引，不含研究树或运行备份。

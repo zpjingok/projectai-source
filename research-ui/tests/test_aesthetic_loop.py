@@ -14,7 +14,7 @@ def cand(i, tf="30m", **over):
     f = {k: 0.0 for k in FEATURE_NAMES}
     f.update(over)
     return {"id": f"c{i}", "contract_id": "test:X", "timeframe": tf, "time": i, "index": i,
-            "direction": "long", "pair": [5, 10], "features": f}
+            "direction": "long", "s_period": 10, "features": f}
 
 
 class Labels(unittest.TestCase):
@@ -47,18 +47,29 @@ class Scorer(unittest.TestCase):
         for i in range(4):
             labels.append({"candidate": cand(i, s_present=1.0), "label": "like"})
             labels.append({"candidate": cand(100 + i), "label": "dislike"})
-        self.assertEqual(scorer.train("30m", labels)["kind"], "prior")
+        self.assertEqual(scorer.train(labels)["kind"], "prior")
         for i in range(4, 30):
             labels.append({"candidate": cand(i, s_present=1.0, trend_count=rnd.random()), "label": "like"})
             labels.append({"candidate": cand(100 + i, trend_count=rnd.random()), "label": "dislike"})
         labels.append({"candidate": cand(500, s_present=1.0), "label": "unsure"})
-        model = scorer.train("30m", labels)
+        model = scorer.train(labels)
         self.assertEqual(model["kind"], "logistic")
         self.assertEqual((model["n_like"], model["n_dislike"]), (30, 30))
         self.assertGreater(scorer.score(model, cand(900, s_present=1.0)), 0.8)
         self.assertLess(scorer.score(model, cand(901)), 0.2)
         self.assertEqual(scorer.explain(model, 1)[0]["feature"], "s_present")
-        self.assertEqual(scorer.train("60m", labels)["kind"], "prior")
+        self.assertEqual(model["by_level"]["30m"], {"like": 30, "dislike": 30})
+
+    def test_level_does_not_change_score(self):
+        labels = []
+        for i in range(10):
+            labels.append({"candidate": cand(i, tf="1d", s_present=1.0), "label": "like"})
+            labels.append({"candidate": cand(100 + i, tf="1m"), "label": "dislike"})
+        model = scorer.train(labels)
+        self.assertEqual(model["kind"], "logistic")
+        same = cand(900, s_present=1.0)
+        self.assertEqual(scorer.score(model, {**same, "timeframe": "1m"}),
+                         scorer.score(model, {**same, "timeframe": "1mo"}))
 
 
 if __name__ == "__main__":

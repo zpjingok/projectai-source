@@ -1,4 +1,4 @@
-import copy, json, math, os, sys, tempfile, time, unittest, threading, urllib.request
+import copy, gzip, hashlib, json, math, os, sys, tempfile, time, unittest, threading, urllib.request
 from unittest.mock import patch
 from pathlib import Path
 
@@ -10,6 +10,7 @@ from rule_engine import scan_dataset, validate_rule, _feature
 from matching_store import MatchingStore, _box
 from store import Store
 from quality import condition_window_start
+from frozen_datasets import canonical_json_bytes, object_root, read_dataset_file
 import server
 from server import _trusted_manual_capture_source
 
@@ -216,6 +217,39 @@ class MatchingPersistenceTests(unittest.TestCase):
             if x["run"]["status"] not in ("queued","running"): return x
             time.sleep(.01)
         self.fail("scan timed out")
+
+    def test_compressed_scan_creates_run_dataset_directory_and_reopens(self):
+        store=Store(self.project)
+        sid=store.create("compressed-fixture")["id"]
+        live=dataset([5,6,7,8,9])
+        matching=MatchingStore(store,lambda *_:copy.deepcopy(live))
+        matching.put_rule(sid,RULE)
+        request={"rule_id":"ma-rule","rule_version":"v1","targets":[{"contract_id":"mt4:TEST","timeframe":"60m"}]}
+
+        with patch.dict(os.environ,{"RESEARCH_FROZEN_DATASET_COMPRESSION":"1"}):
+            run=matching.start_scan(sid,request)
+            result=self._wait_for_run(matching,sid,run["run_id"])
+            reopened=MatchingStore(Store(self.project),lambda *_:None,recover=True)
+            frozen=reopened.dataset_for_match(sid,run["run_id"],result["matches"][0]["match_id"])["dataset"]
+
+        dataset_path=store._machine_dir(store._item(sid),"scans")/run["run_id"]/"datasets"/"D-001.json"
+        self.assertTrue(dataset_path.is_file())
+        self.assertEqual(frozen,live)
+        reference=json.loads(dataset_path.read_text(encoding="utf-8"))
+        raw=canonical_json_bytes(live)
+        self.assertEqual(read_dataset_file(self.project,dataset_path,store.root),live)
+        self.assertEqual(reference["sha256"],hashlib.sha256(raw).hexdigest())
+        object_path=object_root(self.project)/f"{reference['sha256']}.json.gz"
+        self.assertEqual(gzip.decompress(object_path.read_bytes()),raw)
+
+    @staticmethod
+    def _wait_for_run(matching,sid,run_id):
+        for _ in range(300):
+            result=matching.get_run(sid,run_id)
+            if result["run"]["status"] not in ("queued","running"):
+                return result
+            time.sleep(.01)
+        raise AssertionError("scan timed out")
 
     def test_version_is_immutable_and_idempotent(self):
         self.assertEqual(self.ms.put_rule(self.sid,RULE)["rule_id"],"ma-rule")

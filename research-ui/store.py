@@ -12,7 +12,8 @@ except ImportError:  # pragma: no cover - Python versions with no zoneinfo
 
 from schema import normalize_sample, validate_structure, validate_strategy_research
 from research_metadata import observed_changes, validate_research_progress
-from snapshot_resolver import resolve_snapshot
+from snapshot_resolver import load_verified_snapshot, resolve_snapshot
+from frozen_datasets import assert_default_research_root, canonical_json_bytes, compression_enabled, write_reference_file
 
 
 PROMPT_VERSION = "shape-research-handoff-v8"
@@ -725,8 +726,19 @@ class Store:
         if render_chart: raise ValueError("static_chart_generation_disabled")
         if not self._snapshot_rows(snapshot):
             raise ValueError("snapshot contains no plottable bars")
-        raw = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(); digest = hashlib.sha256(raw).hexdigest()[:24]
-        path = self._machine_dir(item, "datasets") / f"{safe_name(str(sample['dataset_id']))}-{digest}.json"; self._write(path, snapshot)
+        raw = canonical_json_bytes(snapshot); digest = hashlib.sha256(raw).hexdigest()[:24]
+        path = self._machine_dir(item, "datasets") / f"{safe_name(str(sample['dataset_id']))}-{digest}.json"
+        if compression_enabled():
+            assert_default_research_root(self.project, self.root)
+            if path.exists():
+                existing_sample = {**sample, "snapshot_path": str(path.relative_to(self.project)).replace("\\", "/")}
+                _, existing = load_verified_snapshot(self.project, self._folder_path(item), existing_sample)
+                if canonical_json_bytes(existing) != raw:
+                    raise ValueError("existing snapshot path contains different data")
+            else:
+                write_reference_file(self.project, path, raw)
+        else:
+            self._write(path, snapshot)
         sample["snapshot_path"] = str(path.relative_to(self.project)).replace("\\", "/") if path.is_relative_to(self.project) else str(path)
         for key in ("source", "source_manifest", "source_paths", "time_basis", "aggregation_policy", "review_flags"):
             if key in snapshot and key not in sample: sample[key] = snapshot[key]
@@ -846,8 +858,7 @@ class Store:
             snapshot = merged.pop("dataset_snapshot", None) or merged.pop("snapshot", None)
             if snapshot is None and old.get("snapshot_path"):
                 try:
-                    old_snapshot = resolve_snapshot(self.project, self._folder_path(item), old)
-                    snapshot = json.loads(old_snapshot.read_text(encoding="utf-8"))
+                    _, snapshot = load_verified_snapshot(self.project, self._folder_path(item), old)
                 except (OSError, ValueError, json.JSONDecodeError):
                     snapshot = None
             if snapshot is not None:
@@ -1027,8 +1038,7 @@ class Store:
     def _snapshot_source_time_lookup(sample, strategy_folder, project):
         """Map exact frozen plotting keys to the source wall clock without conversion."""
         try:
-            path = resolve_snapshot(project, strategy_folder, sample)
-            snapshot = json.loads(path.read_text(encoding="utf-8"))
+            _, snapshot = load_verified_snapshot(project, strategy_folder, sample)
         except (OSError, ValueError, json.JSONDecodeError):
             return {}
         rows = snapshot.get("bars")

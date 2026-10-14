@@ -459,9 +459,8 @@ def enrich_sample(payload, data=None, *, allow_legacy_unanchored=True):
 def _trusted_snapshot(store, sid, sample):
     """Load a sample's immutable snapshot after checking its strategy boundary."""
     strategy = next(x for x in store.list() if x["id"] == sid)
-    sp = resolve_snapshot(store.project, store._folder_path(strategy), sample)
     try:
-        z = json.loads(sp.read_text(encoding="utf-8"))
+        _, z = load_verified_snapshot(store.project, store._folder_path(strategy), sample)
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError("source sample snapshot is unavailable") from exc
     _reject_retired_wind_dataset(z)

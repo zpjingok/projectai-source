@@ -8,6 +8,7 @@ from rule_engine import ENGINE_VERSION, scan_dataset, validate_rule
 from process_rule_engine import ENGINE_VERSION as PROCESS_ENGINE_VERSION
 from evolution_rule_engine import ENGINE_VERSION as EVOLUTION_ENGINE_VERSION
 from quality import valid_row, new_diagnostics, parse_flag, research_admission, RESEARCH_ADMISSION_POLICY, row_quality, window_quality
+from frozen_datasets import assert_default_research_root, canonical_json_bytes, compression_enabled, read_dataset_file, write_reference_file
 
 def _now(): return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
 def _safe_id(value, label):
@@ -114,6 +115,8 @@ class MatchingStore:
         p=path.resolve()
         if not p.is_relative_to(root.resolve()): raise ValueError("path escapes strategy rules folder")
         return p
+    def _read_dataset(self, path):
+        return read_dataset_file(self.store.project, path, self.store.root)
     def _rule_path(self,sid,rid,version): return self._root(sid)/rid/(version+".json")
     def _recover(self,sid):
         root=self._scan_root(sid)
@@ -217,7 +220,13 @@ class MatchingStore:
                     if ds.get("contract_id") and ds["contract_id"]!=cid: raise ValueError("loaded dataset contract_id mismatch")
                     if ds.get("timeframe") and ds["timeframe"]!=target["timeframe"]: raise ValueError("loaded dataset timeframe mismatch")
                     if not isinstance(ds.get("dataset_id"),str) or not ds["dataset_id"]: raise ValueError("dataset has no stable dataset_id")
-                    ds=copy.deepcopy(ds); dataset_digest=hashlib.sha256(_canonical(ds).encode("utf-8")).hexdigest(); ds_path=folder/"datasets"/(f"D-{i+1:03d}.json"); _write(ds_path,ds); frozen_count+=1; dataset_ids.append(ds["dataset_id"])
+                    ds=copy.deepcopy(ds); dataset_digest=hashlib.sha256(_canonical(ds).encode("utf-8")).hexdigest(); ds_path=folder/"datasets"/(f"D-{i+1:03d}.json")
+                    if compression_enabled():
+                        assert_default_research_root(self.store.project, self.store.root)
+                        ds_path.parent.mkdir(parents=True, exist_ok=True)
+                        write_reference_file(self.store.project, ds_path, canonical_json_bytes(ds))
+                    else: _write(ds_path,ds)
+                    frozen_count+=1; dataset_ids.append(ds["dataset_id"])
                     rows=ds.get("bars",[])
                     admission=research_admission(ds)
                     if not admission["allowed"]:
@@ -346,7 +355,7 @@ class MatchingStore:
             needed_dataset_ids={match.get("dataset_id") for match in missing_fingerprints if match.get("dataset_id")}
             for dataset_path in (p/"datasets").glob("*.json"):
                 try:
-                    data=_read(dataset_path)
+                    data=self._read_dataset(dataset_path)
                     if data.get("dataset_id") in needed_dataset_ids:
                         frozen_datasets[data.get("dataset_id")]=data
                 except (OSError,ValueError): continue
@@ -380,7 +389,7 @@ class MatchingStore:
         if match is None: raise KeyError("match not found")
         datasets=list((p/"datasets").glob("*.json")); dataset=None
         for f in datasets:
-            obj=_read(f)
+            obj=self._read_dataset(f)
             if obj.get("dataset_id")==match.get("dataset_id"): dataset=obj; break
         if dataset is None: raise KeyError("frozen dataset not found")
         events=self._fingerprint_events(sid,match.get("fingerprint"),mid); feedback=_current_feedback(events)
@@ -445,7 +454,7 @@ class MatchingStore:
             run_folder=self._run_folder(sid,m["run_id"])
             dataset_files=sorted((run_folder/"datasets").glob("*.json"))
             strategy_folder=self.store._folder_path(self.store._item(sid))
-            runs.append({"manifest":result["run"],"manifest_path":str((run_folder/"manifest.json").relative_to(strategy_folder)).replace("\\","/"),"rule_path":str((run_folder/"rule.json").relative_to(strategy_folder)).replace("\\","/"),"matches_path":str((run_folder/"matches.json").relative_to(strategy_folder)).replace("\\","/"),"feedback_path":str((run_folder/"feedback.json").relative_to(strategy_folder)).replace("\\","/"),"rule":_read(run_folder/"rule.json"),"dataset_refs":[str(x.relative_to(strategy_folder)).replace("\\","/") for x in dataset_files],"dataset_metadata":[{k:v for k,v in _read(x).items() if k!="bars"} for x in dataset_files],"matches":result["matches"],"feedback_history":result["feedback"],"latest_feedback":list(latest.values()),"summary":result["summary"]})
+            runs.append({"manifest":result["run"],"manifest_path":str((run_folder/"manifest.json").relative_to(strategy_folder)).replace("\\","/"),"rule_path":str((run_folder/"rule.json").relative_to(strategy_folder)).replace("\\","/"),"matches_path":str((run_folder/"matches.json").relative_to(strategy_folder)).replace("\\","/"),"feedback_path":str((run_folder/"feedback.json").relative_to(strategy_folder)).replace("\\","/"),"rule":_read(run_folder/"rule.json"),"dataset_refs":[str(x.relative_to(strategy_folder)).replace("\\","/") for x in dataset_files],"dataset_metadata":[{k:v for k,v in self._read_dataset(x).items() if k!="bars"} for x in dataset_files],"matches":result["matches"],"feedback_history":result["feedback"],"latest_feedback":list(latest.values()),"summary":result["summary"]})
         return {"schema_version":"matching-evidence/v1","rules":rules,"runs":runs,"active_runs":active_runs}
 
     def _reviewed_evidence_source(self,sid):
@@ -488,7 +497,7 @@ class MatchingStore:
                     if dataset_id not in selected_dataset_ids: continue
                     expected=dataset_dir/f"D-{target_index+1:03d}.json"
                     if not expected.is_file(): continue
-                    data=_read(expected)
+                    data=self._read_dataset(expected)
                     if data.get("dataset_id") != dataset_id:
                         raise ValueError(f"reviewed frozen dataset id mismatch for {run_id}/{expected.name}")
                     rel=str(expected.relative_to(self.store._folder_path(self.store._item(sid)))).replace("\\","/")
@@ -497,7 +506,7 @@ class MatchingStore:
                 # Legacy manifests without positional coverage cannot be
                 # mapped safely. Read candidates to establish exact IDs.
                 for dataset_path in dataset_files:
-                    try: data=_read(dataset_path)
+                    try: data=self._read_dataset(dataset_path)
                     except (OSError,ValueError): continue
                     dataset_id=data.get("dataset_id")
                     if dataset_id not in selected_dataset_ids: continue

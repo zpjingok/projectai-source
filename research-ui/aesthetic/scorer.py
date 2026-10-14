@@ -1,10 +1,11 @@
-"""Per-timeframe aesthetic scorer.
+"""Aesthetic scorer pooled across all levels.
 
-L2-regularized logistic regression (numpy Newton steps) on standardized
-features, trained on every effective like/dislike label of that timeframe;
-``unsure`` labels are kept but not used for fitting.  Until a timeframe has
-MIN_PER_CLASS labels of each class, a fixed prior score built from the user's
-stated structure is used and the model is marked ``prior``.
+One L2-regularized logistic regression (numpy Newton steps) on standardized
+features, trained on every effective like/dislike label of every level.
+Features are bar counts and ATR-normalized distances, so the same picture
+scores the same on any level.  ``unsure`` labels are kept but not used for fitting.  Until there
+are MIN_PER_CLASS labels of each class, a fixed prior score built from the
+user's stated structure is used and the model is marked ``prior``.
 """
 from __future__ import annotations
 
@@ -14,19 +15,32 @@ from typing import Any
 
 import numpy as np
 
-from .features import FEATURE_NAMES, SHORT_PAIRS
+from .features import FEATURE_NAMES, S_LINES
 
+LEVELS = ("1m", "3m", "5m", "10m", "15m", "30m", "60m", "120m", "240m",
+          "1d", "2d", "4d", "5d", "8d", "20d", "1w", "2w", "1mo")
 MIN_PER_CLASS = 5
 L2 = 1.0
-PAIR_NAMES = tuple(f"pair_{a}_{b}" for a, b in SHORT_PAIRS)
-COLUMNS = FEATURE_NAMES + PAIR_NAMES
+S_NAMES = tuple(f"s_ma{p}" for p in S_LINES)
+# The level is deliberately not a feature: the structure is meant to hold on every level.
+COLUMNS = FEATURE_NAMES + S_NAMES
+
+
+def s_period(candidate: dict[str, Any]) -> int:
+    """Labels saved before S lines were decoupled from pairs carry ``pair = [fast, slow]``."""
+    return int(candidate.get("s_period") or candidate["pair"][1])
+
+
+def level_value(timeframe: str) -> float:
+    return float(LEVELS.index(timeframe)) if timeframe in LEVELS else float(len(LEVELS))
 
 
 def vector(candidate: dict[str, Any]) -> np.ndarray:
-    f = candidate["features"]
-    pair = tuple(candidate["pair"])
+    f = dict(candidate["features"])
+    f.setdefault("cross_gap", 1.0 if f.get("cross_recent") else 0.0)
+    s = s_period(candidate)
     values = [float(f.get(k, 0.0)) for k in FEATURE_NAMES]
-    values += [1.0 if pair == p else 0.0 for p in SHORT_PAIRS]
+    values += [1.0 if s == p else 0.0 for p in S_LINES]
     return np.array(values, dtype=float)
 
 
@@ -62,12 +76,16 @@ def _fit(X: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, float]:
     return w[:-1], float(w[-1])
 
 
-def train(timeframe: str, labels: list[dict[str, Any]]) -> dict[str, Any]:
-    rows = [x for x in labels if x["candidate"]["timeframe"] == timeframe and x["label"] in ("like", "dislike")]
+def train(labels: list[dict[str, Any]]) -> dict[str, Any]:
+    rows = [x for x in labels if x["label"] in ("like", "dislike")]
     n_like = sum(1 for x in rows if x["label"] == "like")
     n_dislike = len(rows) - n_like
-    base = {"schema": "aesthetic-model/v1", "timeframe": timeframe, "columns": list(COLUMNS),
-            "n_like": n_like, "n_dislike": n_dislike, "label_version": label_version(rows)}
+    by_level = {}
+    for x in rows:
+        tf = x["candidate"]["timeframe"]
+        by_level.setdefault(tf, {"like": 0, "dislike": 0})[x["label"]] += 1
+    base = {"schema": "aesthetic-model/v2", "scope": "all_levels", "columns": list(COLUMNS),
+            "n_like": n_like, "n_dislike": n_dislike, "by_level": by_level, "label_version": label_version(rows)}
     if n_like < MIN_PER_CLASS or n_dislike < MIN_PER_CLASS:
         return {**base, "kind": "prior", "min_per_class": MIN_PER_CLASS}
     X = np.array([vector(x["candidate"]) for x in rows])

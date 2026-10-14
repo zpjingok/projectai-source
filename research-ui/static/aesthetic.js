@@ -40,10 +40,10 @@ function drawChart(view) {
   });
   const candle = chart.addSeries(L.CandlestickSeries, {upColor: '#fff', downColor: '#171b22', borderUpColor: '#d64b4b', borderDownColor: '#171b22', wickUpColor: '#d64b4b', wickDownColor: '#171b22'});
   candle.setData(view.bars);
-  const [fast, slow] = view.item.pair;
+  const {s_period: slow, cross_period: fast} = view.item;
   Object.entries(view.ma).forEach(([p, pts]) => {
     const period = Number(p);
-    const focus = period === fast || period === slow;
+    const focus = period === slow || (fast != null && period === fast);
     const trend = view.trend_periods.includes(period);
     const s = chart.addSeries(L.LineSeries, {
       color: MA_COLORS[period], lineWidth: focus ? 4 : trend ? 2 : 1,
@@ -63,13 +63,13 @@ function drawChart(view) {
 
 function renderMeta(view) {
   const it = view.item;
-  const [fast, slow] = it.pair;
+  const {s_period: slow, cross_period: fast} = it;
   $('meta').innerHTML = `
     <div><span class="tag">${it.contract_id.split(':').pop()}</span><span class="tag">${it.timeframe}</span><span class="tag">${it.direction === 'long' ? '多头' : '空头'}</span></div>
-    <div>短期判断组：MA${slow} 走 S 形，MA${fast} 触发交叉</div>
+    <div>S 线：MA${slow}；${fast != null ? `近期 MA${fast} 顺势交叉 MA${slow}` : '近期没有更短均线交叉'}</div>
     <div>顺势的较长均线：${view.trend_periods.length ? view.trend_periods.map(p => 'MA' + p).join('、') : '无'}</div>
     <div>当前标注：${it.label ? LABEL_TEXT[it.label] + (it.reason ? '（' + it.reason + '）' : '') : '未标'}</div>`;
-  const shown = [fast, slow, ...view.trend_periods];
+  const shown = [...(fast != null ? [fast] : []), slow, ...view.trend_periods];
   $('legend').innerHTML = shown.map(p => `<span style="color:${MA_COLORS[p]}">━ MA${p}</span>`).join('');
   document.querySelectorAll('[data-label]').forEach(b => b.classList.toggle('chosen', b.dataset.label === it.label));
   $('revealBtn').disabled = !view.can_reveal || view.revealed;

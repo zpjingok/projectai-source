@@ -1,6 +1,7 @@
 """Turn existing human judgments into starting labels.
 
-Two sources, both read-only:
+Strategies are found through ``strategy-research-v2/index.json``: every
+entry strategy with ``research_object == "ma"``.  Two sources, both read-only:
 
 * user samples of the MA strategies (label ``like``): the decision bar is the
   user's main judgment / entry / confirmation time; samples without one are
@@ -9,7 +10,7 @@ Two sources, both read-only:
   match / mismatch / uncertain -> like / dislike / unsure).  Outcome-only
   feedback is not a shape verdict and is ignored.
 
-The short pair comes from user-marked pullback-end segments when present,
+The S line is the slowest MA the user marked with the pullback-end pen,
 otherwise it is inferred from the nearest candidate event and recorded as
 inferred.
 """
@@ -19,18 +20,28 @@ import json
 from pathlib import Path
 from typing import Any, Callable
 
-from .candidates import candidate_id, is_event
-from .features import SHORT_PAIRS, compute, prepare
+from .candidates import is_event, make_candidate
+from .features import S_LINES, compute, prepare
 
-MA_STRATEGY_PREFIXES = ("STR-V2-0002", "STR-V2-0003", "STR-V2-0005", "STR-V2-0006",
-                        "STR-V2-0007", "STR-V2-0008", "STR-V2-0009")
 TIME_FIELDS = ("main_judgment_time", "entry_time", "confirmation_time")
 PATTERN_FIT_LABEL = {"match": "like", "mismatch": "dislike", "uncertain": "unsure"}
 LOOKBACK_EVENT_BARS = 5
 
 
 def _ma_folders(strategy_root: Path):
-    return [f for f in sorted(strategy_root.iterdir()) if f.is_dir() and f.name.startswith(MA_STRATEGY_PREFIXES)]
+    """Folders of every registered entry strategy whose research object is MA."""
+    index_path = strategy_root / "index.json"
+    if not index_path.is_file():
+        return []
+    strategies = json.loads(index_path.read_text(encoding="utf-8")).get("strategies", {})
+    folders = []
+    for item in strategies.values():
+        if item.get("purpose") != "entry" or item.get("research_object") != "ma" or not item.get("folder"):
+            continue
+        folder = strategy_root.parent / item["folder"]
+        if folder.is_dir():
+            folders.append(folder)
+    return sorted(folders)
 
 
 def iter_samples(strategy_root: Path, timeframes: list[str]):
@@ -64,18 +75,17 @@ def iter_reviewed_hits(strategy_root: Path, timeframes: list[str]):
                 yield folder.name, m, fb, label
 
 
-def _pair_from_segments(sample: dict[str, Any]) -> tuple[int, int] | None:
+def _s_from_segments(sample: dict[str, Any]) -> int | None:
+    """The slowest MA highlighted with the pullback-end pen is the S line; faster ones are crosses."""
     periods = {s.get("period") for s in sample.get("ma_segments") or []
                if s.get("semantic_role") == "pullback_end_evidence"}
-    for pair in SHORT_PAIRS:
-        if set(pair) <= periods:
-            return pair
-    return None
+    marked = [p for p in S_LINES if p in periods]
+    return marked[-1] if marked else None
 
 
-def _infer_pair(prep, direction, idx):
+def _infer_s(prep, direction, idx):
     best = None
-    for p in SHORT_PAIRS:
+    for p in S_LINES:
         feats = compute(prep, direction, p)
         for back in range(LOOKBACK_EVENT_BARS + 1):
             j = idx - back
@@ -83,13 +93,13 @@ def _infer_pair(prep, direction, idx):
                 if best is None or back < best[0]:
                     best = (back, p)
                 break
-    return best[1] if best else (5, 10)
+    return best[1] if best else 10
 
 
 def build_seeds(strategy_root: Path, timeframes: list[str], load: Callable[[str, str], dict[str, Any]]) -> dict[str, Any]:
     seeds, skipped, cache = [], [], {}
 
-    def add(contract_id, timeframe, t0, direction, pair, label, ref):
+    def add(contract_id, timeframe, t0, direction, s_period, label, ref):
         key = (contract_id, timeframe)
         if key not in cache:
             ds = load(*key)
@@ -98,24 +108,22 @@ def build_seeds(strategy_root: Path, timeframes: list[str], load: Callable[[str,
         idx = next((i for i, t in enumerate(prep["time"]) if t == int(t0)), None)
         if idx is None:
             skipped.append({**ref, "reason": "decision bar not in current data"}); return
-        pair_source = "user" if pair else "inferred"
-        pair = pair or _infer_pair(prep, direction, idx)
-        f = compute(prep, direction, pair)[idx]
+        s_source = "user" if s_period else "inferred"
+        s_period = s_period or _infer_s(prep, direction, idx)
+        f = compute(prep, direction, s_period)[idx]
         if f is None:
             skipped.append({**ref, "reason": "features unavailable at decision bar"}); return
-        seeds.append({
-            "id": candidate_id(contract_id, timeframe, int(t0), direction, pair),
-            "contract_id": contract_id, "timeframe": timeframe, "dataset_id": ds.get("dataset_id"),
-            "time": int(t0), "index": idx, "direction": direction, "pair": list(pair),
-            "pair_source": pair_source, "features": f, "label": label, "source": ref,
-        })
+        seeds.append({**make_candidate(contract_id, timeframe, ds.get("dataset_id"), t0, idx, direction, s_period, f),
+                      "s_source": s_source, "label": label, "source": ref})
 
     for strategy, sample in iter_samples(strategy_root, timeframes):
         ref = {"kind": "user_sample", "strategy": strategy, "sample_id": sample.get("id"), "revision": sample.get("revision")}
         t0 = next((sample.get(k) for k in TIME_FIELDS if isinstance(sample.get(k), (int, float))), None)
         if t0 is None or sample.get("direction") not in ("long", "short"):
             skipped.append({**ref, "reason": "no decision time or direction"}); continue
-        add(sample["contract_id"], sample["timeframe"], t0, sample["direction"], _pair_from_segments(sample), "like", ref)
+        ref["pullback_end_periods"] = sorted({s.get("period") for s in sample.get("ma_segments") or []
+                                              if s.get("semantic_role") == "pullback_end_evidence"} - {None})
+        add(sample["contract_id"], sample["timeframe"], t0, sample["direction"], _s_from_segments(sample), "like", ref)
 
     for strategy, m, fb, label in iter_reviewed_hits(strategy_root, timeframes):
         ref = {"kind": "reviewed_match", "strategy": strategy, "run_id": fb.get("run_id"),

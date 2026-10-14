@@ -15,6 +15,8 @@ import stat
 from pathlib import Path
 from typing import Any
 
+from frozen_datasets import SCHEMA as FROZEN_REF_SCHEMA, parse_dataset_bytes, read_reference
+
 
 _DIGEST_SUFFIX = re.compile(r"-([0-9a-f]{24})\.json$")
 
@@ -89,6 +91,28 @@ def _inside(path: Path, root: Path) -> bool:
         return False
 
 
+def _reject_snapshot_path_links(raw_path: Path, root: Path) -> Path:
+    lexical = raw_path.absolute()
+    lexical_root = root.absolute()
+    try:
+        relative = lexical.relative_to(lexical_root)
+    except ValueError as exc:
+        raise ValueError("source sample snapshot is unavailable") from exc
+    current = lexical_root
+    for part in relative.parts:
+        if part in (".", ".."):
+            raise ValueError("source sample snapshot is unavailable")
+        current = current / part
+        try:
+            info = os.lstat(current)
+        except FileNotFoundError:
+            break
+        attributes = getattr(info, "st_file_attributes", 0)
+        if stat.S_ISLNK(info.st_mode) or attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+            raise ValueError("source sample snapshot path contains a symlink or reparse point")
+    return lexical
+
+
 def load_verified_snapshot(project: Path | str, strategy_folder: Path | str,
                            sample: dict[str, Any]) -> tuple[Path, dict[str, Any]]:
     """Return a trusted snapshot path and its already-verified decoded value.
@@ -107,7 +131,9 @@ def load_verified_snapshot(project: Path | str, strategy_folder: Path | str,
     project = Path(project).resolve()
     root = _safe_snapshot_root(project, strategy_folder, raw_path)
     raw = Path(raw_path)
-    expected = (raw if raw.is_absolute() else project / raw).resolve()
+    raw_lexical = raw if raw.is_absolute() else project / raw
+    raw_lexical = _reject_snapshot_path_links(raw_lexical, root)
+    expected = raw_lexical.resolve()
     if not _inside(expected, root):
         raise ValueError("source sample snapshot is unavailable")
 
@@ -118,9 +144,18 @@ def load_verified_snapshot(project: Path | str, strategy_folder: Path | str,
         if not _inside(path, root) or not path.is_file():
             return None
         try:
-            value = json.loads(path.read_text(encoding="utf-8"))
+            info = os.lstat(path)
+            attributes = getattr(info, "st_file_attributes", 0)
+            if stat.S_ISLNK(info.st_mode) or attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400):
+                return None
+            text = path.read_text(encoding="utf-8")
+            raw = text.encode("utf-8")
+            value = json.loads(text)
         except (OSError, UnicodeError, json.JSONDecodeError):
             return None
+        if isinstance(value, dict) and value.get("schema") == FROZEN_REF_SCHEMA:
+            raw = read_reference(project, value)
+            value = parse_dataset_bytes(raw)
         if not _identity_matches(value, sample, require_all=require_identity):
             return None
         if _is_retired_wind(sample, value):

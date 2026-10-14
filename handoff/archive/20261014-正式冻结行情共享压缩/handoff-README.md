@@ -1,0 +1,28 @@
+# 当前交接入口
+
+本批次 `migration-tianqin-20261012-v1` 的唯一 Mac 部署与接续入口是根目录 [MAC_HANDOFF.md](../MAC_HANDOFF.md)。仓库分工见 [README.md](../README.md)，验收证据见 [migration/VALIDATION.md](../migration/VALIDATION.md)，研究范围与逐文件来源见 `migration/`。
+
+研究台需求沿用根目录《行情标注研究界面_需求.md》；采集规则沿用《天勤采集渠道_通用规则.md》。2026-10-13 用户另行授权的 Mac 单品种试验及全 15 品种正式采集发布均已完成，标准见根《天勤指数采集_需求与验收.md》，结果见路线 `tq-handoff.md`，证据见 `runtime/logs/mac-tq-full-20261013/`；原迁移阶段的 Mac 不采集分工不限制后续本机采集。Windows 路径与旧归档引用只作历史记录，不能用来恢复退役 Wind 或本批排除的 MT4 数据。
+
+本次上传保留 Windows 原资料。Mac 完成真机验收后，记录实际目录、两个 commit、启动和资料检查结果以及研究写入接管时间。未完成前不宣称 Mac 部署成功。
+
+## 当前研究台施工入口
+
+Mac 天勤全清单发布里程碑快照：[2026-10-13 归档](archive/20261013-Mac天勤全清单发布/README.md)。该目录只保存阶段版本；当前采集需求、交接和运行方法仍以上述现行文件为准。
+
+- 标准：[行情标注研究界面_需求.md](../行情标注研究界面_需求.md)。
+- 结果与证据：[strategy-research-v2/handoff.md](../strategy-research-v2/handoff.md)、[本轮验证日志](../runtime/logs/data-only-20261013-validation.md)。
+- 运行说明：[README-MAC.md](../README-MAC.md)；提示词唯一源与规则：[research-ui/AGENTS.md](../research-ui/AGENTS.md)。
+- 流程索引：[WORKFLOW.md](../WORKFLOW.md)（正式运行细节仍以 README-MAC 为准）。
+
+## 2026-10-13 归一化均线当前入口
+
+标准：[根需求](../行情标注研究界面_需求.md)；结果：[当前交接](../strategy-research-v2/handoff.md)；复现：[流程](../WORKFLOW.md)；变更前追溯：[快照](archive/20261013-均线基准模板/README.md)。实际扫描回执在 `../runtime/logs/normalized-ma-20261013-receipt.json`。真实UI截图验收当前受控制通道限制，不能以引擎成功代替。
+
+## 2026-10-13 两类高亮当前入口
+
+标准仍为根《行情标注研究界面_需求.md》首节；结果仍为 strategy-research-v2/handoff.md 两类高亮节；操作为根 WORKFLOW.md 两类均线标注节。证据 runtime/logs/brush-semantics-20261013/。里程碑快照见 [两类均线高亮](archive/20261013-两类均线高亮/README.md)，不作为另一份当前依据。
+
+## 2026-10-14 冻结行情共享压缩存储（隔离验收完成）
+
+标准：[根需求](../行情标注研究界面_需求.md)顶节；施工结果、验证证据与未决项：[当前交接](../strategy-research-v2/handoff.md)顶节；隔离操作入口：[WORKFLOW](../WORKFLOW.md)顶节。隔离验收通过，正式研究树未迁移。实施计划快照：[2026-10-13归档](archive/20261013-冻结行情共享压缩/README.md)；阶段结果快照：[2026-10-14归档](archive/20261014-冻结行情共享压缩验收/README.md)。

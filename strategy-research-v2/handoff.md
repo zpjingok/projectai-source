@@ -1,3 +1,63 @@
+# 发布交接｜2026-10-14 完整冻结研究恢复点（候选准备中）
+
+## 当前状态
+
+为私有 `zpjingok/projectai-source` 准备新 tag `mac-shared-research-20261014-v1` 和完整 Release。当前尚未创建候选提交、推送或 Release。已获用户授权，同步恢复当前研究台所需的完整 AES 代码、测试和两张用户原始手绘图；root `AGENTS.md`、`data-collection/`、`market-data/`、凭据及全部 `runtime/` 本地备份不在上传范围。
+
+## 稳定冻结快照
+
+- 已在正式 Store 的 `strategy-research-v2/.store.lock` 下取得短锁。锁持有期间，复制前后源路径集与 SHA-256 均一致，且与本地副本逐文件一致；锁已释放，正式研究台仍运行。
+- 冻结研究树为556个文件、166,814,789 bytes。短时 `.store.lock` 与唯一 macOS `.DS_Store` 明确排除；本次 Git/Release manifest 以该精确路径集为依据。
+- 冻结引用图包含85个引用、69个对象、62种 dataset identity、264,018,526 bytes 解压数据，未发现孤儿对象。所有引用行记录引用文件摘要、对象相对路径、gzip 摘要和长度、原始摘要和长度及 dataset identity；校验器逐对象解压并检查 gzip CRC、原始字节摘要与数据字段。
+- 计划的 Git/Release 分区为329个 Git 文件和227个 Release ZIP 文件，并集556、交集0。`research-data-01.zip` 已通过现有恢复器的只读校验，227个 ZIP 成员与 manifest 一致；候选 tag 的隔离冷恢复尚未完成。
+
+## 验证与接手入口
+
+- AES 特征与循环的定向测试：11/11 通过。新引用图校验器的有效样本、缺失对象、坏 gzip、畸形 JSON 和内部软链接拒绝样本：5/5 通过。
+- 快照与关系清单：根目录 `checkpoints/mac-shared-research-20261014-v1/README.md`、`research-manifest.json`、`frozen-graph-manifest.json`、`research-assets.json`。本机完整快照位于 `checkpoints/mac-shared-research-20261014-v1/research/`；ZIP 位于 `release-assets/`。这两目录已在 `.gitignore` 中精确排除，避免把数据重复加入 Git。
+- 引用/对象独立验证：`migration/verify_shared_checkpoint.py`；其损坏样例：`migration/tests/test_verify_shared_checkpoint.py`。
+- 当前没有启动新扫描、训练或 AES 队列，也没有刷新用户草稿。线上服务 PID 38307 仍运行于正式 `strategy-research-v2`。
+- 待完成：独立 validator 复核源码与 manifest、在候选源码的全新隔离 checkout 中下载并冷恢复完整 ZIP、更新本交接与根需求状态、提交并正常快进 push `main`，再发布新 tag 的完整 Release 并下载远端资产复验。所有 `runtime/migration/20261014-shared-frozen-production/` 备份原样保留。
+
+# 交接｜2026-10-14 冻结行情共享压缩存储（正式转换已完成）
+
+最终验收时间：2026-10-14 01:40:47（Asia/Shanghai）。完成记录见 `runtime/migration/20261014-shared-frozen-production/COMPLETION.json`；正式研究台保持运行。
+
+## 实施结果
+
+冻结行情共享存储已在正式研究树应用。数据对象使用原 JSON 字节 SHA-256 定址，gzip `mtime=0`；研究文件中的 stub 固定记录 schema、digest 和原始长度。所有读取继续校验边界、长度、哈希和解析结果，旧 JSON 仍可读；引用损坏时失败关闭。样本、revision、备注、规则、索引、反馈、扫描命中和 AES 研究材料没有因数据转换而重写。
+
+正式转换覆盖84个合格数据 JSON，共347,101,758个逻辑原字节，形成68个唯一gzip对象；转换清单逐文件保留原 hash/size、reference 和预期 stub hash。策略树转换后551个文件，165,982,531 logical bytes。对象在不同样本、修订和历史匹配扫描间复用。正式对象不执行垃圾回收。
+
+Mac 启动器 `start-research-ui-mac.sh` 当前默认持久启用 `RESEARCH_FROZEN_DATASET_COMPRESSION=1`。在调用启动器前显式设置 `RESEARCH_FROZEN_DATASET_COMPRESSION=0` 可覆盖。初次 UI 进程 PID 36106 使用项目 `.venv` Python 3.12；run 数据目录修复后，最终进程 PID 38307 从持久 Mac 启动器启动，项目根及 storage root 均为本项目正式路径，压缩默认环境值为1。
+
+## 备份、迁移和回滚
+
+- 最终迁移前备份为 `runtime/migration/20261014-shared-frozen-production/BACKUP-v4/project`。`MANIFEST-v4.json`、718文件备份和 `RESTORE-CHECK-v4` 逐文件一致；正式 apply 前源树也与该版本清单一致。清单排除 `.git`、`.venv`、`runtime`、`market-data`、临时缓存和进程锁。先前 v1/v2/v3 及其他证据均保留。v4是apply前源快照；压缩 scan 新run暴露目录创建缺陷后，对`matching_store.py`作了后续最小代码修复并加入回归测试，因此v4不包含这两个post-apply代码文件改动。该修复未写正式研究资料；fixture source-proof确认隔离副本与当前源码hash相同。数据回滚命令只恢复被迁移的数据文件与启动器配置，不会覆盖该修复。
+- `BACKUP-READY-v4.json` 记录冷恢复718文件、36个 current 样本文件与44个 revision 文件（共80个 current/revision 路径）、96个数据 JSON。隔离实读器已解析80/80 current/revision，数据 reader 解码96/96；冷恢复与备份逐文件一致。正式 apply 后验证再确认84引用、68对象、80个 current/revision 样本路径、96数据 JSON 及匹配证据读取与备份一致。
+- 生产命令在 `research-ui/scripts/shared_frozen_storage.py` 中分为 `production-backup`、`production-apply --apply`、`production-enable-compression --apply` 和 `production-rollback --apply`；现有隔离命令仍受隔离根保护。apply/rollback要求项目根、精确 migration 目录和完整可核验备份；apply前须停止正式服务并确认8780无监听、无真实 server 进程、无 queued/running scans。具体命令见根 `WORKFLOW.md` 与 `runtime/migration/20261014-shared-frozen-production/RESTORE-v4.md`。
+- 备份 READY 本地时间约01:09、转换 manifest 完成约01:13、压缩启动配置完成约01:24（2026-10-14）。之前检查到的空0字节 stale `.store.lock` 在确认无进程持有后原子保留到 migration evidence；正式操作期间使用 Store 同一路径排他锁。
+
+正式数据及启动配置回滚命令（停止服务并确认8780无监听、无活动扫描后执行）：
+
+```sh
+runtime/python/cpython-3.12.10-macos-aarch64-none/bin/python3.12 research-ui/scripts/shared_frozen_storage.py production-rollback --project-root "$PWD" --migration-dir "$PWD/runtime/migration/20261014-shared-frozen-production" --apply
+```
+
+## 验证与差异说明
+
+- 正式 apply 后 read-only 报告验证84/84 reference 与68个gzip对象、80/80 current/revision读取、96/96 dataset解码、21个历史run和38个run数据集，内容与转换前一致；同日根级独立核对也逐对象确认84/84原字节。见 `runtime/migration/20261014-shared-frozen-production/verification/postapply-readonly.json`、`postapply-conclusion.json` 和 `preapply-v4-conservation.json`。
+- `postapply-readonly.json` 原样保留 `pass:false`：其中唯一差异是 apply 后并行 AES 任务追加的 `handoff.md` S形中段进展，不涉及正式研究数据。独立结论文件将数据验收标为通过，并记录该文档差异来自其他既有并行工作；本次 handoff 的正式迁移内容是此后追加。不要将报告的原始false改写为true。
+- 正式UI由 root 实际打开验收：两个现存样本及 MA 片段、用户备注准确显示；历史run 127条命中，10条已评价（形态2、走势成功4/失败4），旧冻结hit 2016-04-14、2612根bar图表正常打开。没有保存正式样本或反馈。8795 AES 使用固定日期2026-10-13的已有只读队列，50条可见，图表MA3/5与120/168可见，没有创建新队列。详情见 `verification/ui-acceptance.json`。
+- 新增压缩写入回归测试并通过：真实 `MatchingStore.start_scan` 在新 run 的 `datasets/` 目录不存在时执行压缩冻结，`MatchingStore` 重开后能够读 current run data；stub hash、reader解码对象及gzip展开字节均一致。此测试发现并修复了压缩分支未创建 run 数据目录的问题。隔离 validator 以保留原失败run并另建新run的方式复验通过：2个新样本的current/revision、1个completed压缩scan在fresh Python进程均解析成功；样本与scan复用一个SHA-256对象，mtime及样本stub在复用后不变。fixture源码与正式源码hash相同。正式树没有运行测试写入。证据为 `verification/writer-restart-validation.json` 与 `writer-restart-source-proof.json`。
+- 项目相关回归：新增scan压缩回归包含在root最终记录的30项冻结数据、resolver、AES相关测试中，30/30通过。修复文件先在源码定向1/1通过，再同步到隔离fixture并通过source hash核对。既有 backend continuous semantic_role 旧断言基线差异仍不属于本次，不更改无关语义。结果见 `verification/regression-final.log`、`writer-restart-source-proof.json` 与 `service-final-health.json`。
+
+## 本轮边界与交接
+
+未启动扫描、collector、训练或新 AES 队列；未执行策略研究结论更新。保留源工作区既有未提交修改和17MB/273个历史删除等用户状态。无 GitHub push，无清理 runtime/旧备份。正式服务和浏览器由 root 管理；最终服务已重启为 PID 38307，catalog、strategies、S-0006冻结dataset及AES固定2026-10-13队列均返回200，默认压缩环境值1。真浏览器历史命中/冻结图与只读AES图表复核完成，细节见 `verification/ui-acceptance.json`。
+
+模型路由：方案审查 Astra Extra High；施工 Luna High；独立存储验证 Luna High。路由按本轮任务约定执行；不把模型意见当作数据验收证据。
+
 # 施工交接｜2026-10-13 审美打分与每日复核（第一阶段已完成，待正式使用）
 
 需求标准见根目录 `行情标注研究界面_需求.md` 顶节“审美标注与结果统计分轴的研究循环”。方案讨论见对话 57b52aec-30ab-4a21-8b3e-c7a893ba7ed6。接手者从第一个未完成步骤继续，每完成一步更新本节状态和验证结果。
@@ -16,7 +76,16 @@
 ### 运行方式
 
 - 页面：研究台顶栏“每日审美复核”，或 `http://127.0.0.1:8780/aesthetic.html`。8780 需重启才加载新代码（`start-research-ui-mac.sh`）。
-- 每天第一次打开时：重新读取种子（用户样本 + 已评价形态命中）与全部标注，按级别重训打分器，生成当天队列 `strategy-research-v2/AES-审美复核/queues/<日期>.json`；当天之内队列固定，次日才反映当天标注。
+- 每天第一次打开时：重新读取种子（用户样本 + 已评价形态命中）与全部标注，**所有级别合并重训一个打分器**（级别不作为特征，模型存 `models/all-<版本>.json`；旧的 `30m-*/60m-*` 文件为合并前记录，保留不删），生成当天队列 `strategy-research-v2/AES-审美复核/queues/<日期>.json`；当天之内队列固定，次日才反映当天标注。
+- 种子来源：`strategy-research-v2/index.json` 中所有 `purpose=entry` 且 `research_object=ma` 的策略（不再按编号写死），读其样本与已评价命中。2026-10-13 用户计划删除旧均线策略前，已把当时 7 条种子固定保存为 `AES-审美复核/imported_labels.json`；合并级别后又追加其余级别的 13 条，共 20 条（30m 6、1d 5、2d 2、8d 2、15m 2、60m 1、240m 1、5d 1）。该文件只追加、不删改，记录在 `additions`，训练时始终读入。
+- 合并级别（2026-10-13 晚）：候选池纳入全部 18 个级别（1m 至 1mo），隔离实测 321,171 个候选、缓存约 240MB，每日首次生成约 150 秒；队列 50 条＝随机 20（先等概率选级别再抽，避免小级别被淹没）＋边界 20（各级别轮流）＋相似 10（全级别一起找）。隔离实测 18 个级别都有条目。8 项测试通过（含“同一形态换级别得分不变”）。
+- S 线放宽（2026-10-14）：候选由“短均线配对”改为“一根 S 线”（MA3/5/10/20/35/50），任一更短均线顺势交叉都算可选触发，新增特征 `cross_gap`，S 线种类以独热特征进入打分器。为控制体量，候选池每个品种×级别随机保留至多 800 个（按日期换一批）：隔离实测共发现 637,153 个、保留 137,770 个，缓存约 108MB，每日首次生成约 4 分钟。随机抽样先等概率选级别、再等概率选 S 线。旧标注（按配对保存）仍可读：S 线取原配对的慢线，缺少的 `cross_gap` 按相邻处理。种子与冻结种子改按来源样本／扫描批次+命中编号对应（编号格式已变），隔离实测训练集 70 条＝每日 50＋现存种子 15＋已删策略的冻结种子 5。9 项测试通过（新增“任一更短均线都能被识别为交叉线”）；8791 隔离页面实测显示“S 线：MA5；近期 MA3 顺势交叉 MA5”。
+- S 形中段放宽（2026-10-14）：走平/明显放缓也算回调（见需求文档同日条目），新增 `s_pullback_turned`、`s_slowdown`，走平时回调深度记 0。训练时按当前定义从行情重新计算每条标注的特征（数据中找不到该柱时保留保存时的副本），新旧标注口径一致。候选池格式升为 v3，旧缓存自动重建。隔离实测：发现 611,107、保留 137,935 个，S 形完整的候选中真拐头 51,052、只走平 6,634；每日首次生成约 4.5 分钟；打分器目前倾向“放缓程度较小”（权重 −0.61），与“调整太深”最常见一致。10 项测试通过（新增“只走平不拐头也识别为 S”）。
+- 三种手绘关系与曲率拐头（2026-10-14）：见需求文档同日条目；原图保存在 `shotcut/均线S形态手绘/`。候选池格式升为 v5。隔离实测（标注副本）：发现 898,887、保留 149,546 个；每日首次生成约 6 分钟；队列＝随机 20＋对照 9（图1/2/3 各 3）＋边界 13＋相似 8。重算特征后，34 条“像”中 32 条被识别为 S 已形成（修改前 11 条）。临时核对（任一 S 线、决策柱及前 2 根，未写入周报）：图2 判像 7/10、图3 19/31、图1 2/8、都不是 6/18，整体 34/67。样本很少，且标注并非随机抽样、种子全为“像”，只能作为方向参考。周报的分类只按机器为该候选选的 S 线计算，会低估匹配程度。10 项测试通过。
+- S 形识别核对（2026-10-14 新增 `aesthetic/recognition.py`）：对每个用户样本，在用户的回调结束判断点上检查机器是否认出 S，未认出时给出是哪一条不满足（无顺势较长均线／斜率没降到 1/3 以下／回调前顺势段太短／斜率尚未拐头／回调太短），并列出前后 3 根内的候选事件和对应的手绘类型；用户标了机器不支持的 S 线（如 MA60）也会列出。基线（标注副本，2026-10-14）：可核对 6 个样本全部认出，但 6 个的 S 线都是机器推断（旧样本没有用回调结束判断高亮笔），所以还不算真正的核对；另有 3 个缺回调结束判断点（0006 S-0007、S-0008，0012 S-0001）。运行方式与处理原则写入根 `AGENTS.md`。
+- 多个 S（2026-10-14）：新增 `s_group_below`、`s_group_above`、`s_prior_waves`，候选池格式升为 v6；11 项测试通过（新增“同一根线第二个 S 被计数”）；单个数据集（IM 30m，8068 根）生成候选 1.85 秒，增量可忽略。核对用户新画的 STR-V2-0012 两个样本：S-0001（SSE.000852 30m 空，MA5/10/20 同时走 S）在 MA20 末段识别为 S 已形成、下方 3 根同时走 S；S-0002（GFEX.lc 60m 多，MA5/10）在 MA10 末段识别为 S 已形成、下方 2 根同时走 S；两个都是各线只走一个 S。两个样本都缺回调结束判断点，用户表示会在研究台补上，补上前不计入种子。识别核对报告已加“同时走 S 的相邻均线”“之前已走过的 S”两列。
+- 当前种子的 S 线全部为机器推断：旧样本没有用回调结束判断高亮笔标出 S 线。新策略 STR-V2-0012 的 S-0001 缺少回调结束判断点，暂未计入种子。
+- 级别不作为特征（用户说明：规则在任何级别都适用）。曾短暂加入级别特征，模型因大级别只有种子“像”而学到“级别越大越像”，属样本来源偏差，已随该特征一并移除。
 - 记录：`AES-审美复核/labels.jsonl`（追加式事件，含候选冻结特征）、`seeds.json`、`models/<级别>-<标签版本>.json`、`reports/`。候选池缓存 `runtime/state/aesthetic/pool.json`（约 57MB，已被 .gitignore 排除，可随时重建）。
 - 周报：在 `research-ui/` 下运行 `../.venv/bin/python -m aesthetic.report`。
 - 隔离测试：设置环境变量 `RESEARCH_UI_AESTHETIC_ROOT=<目录>` 后启动 server，所有审美记录写入该目录。

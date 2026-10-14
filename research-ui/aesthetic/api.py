@@ -14,6 +14,7 @@ from typing import Any
 
 from .features import MA_LADDER, prepare
 from .labels import REASONS
+from .scorer import s_period
 from .workspace import Workspace
 
 HISTORY_BARS = 250
@@ -37,7 +38,8 @@ def workspace(project, load, contract_ids) -> Workspace:
 def _public(item: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
     done = current.get(item["id"])
     return {"id": item["id"], "contract_id": item["contract_id"], "timeframe": item["timeframe"],
-            "time": item["time"], "direction": item["direction"], "pair": item["pair"],
+            "time": item["time"], "direction": item["direction"], "s_period": s_period(item),
+            "cross_period": item.get("cross_period", item.get("pair", [None])[0]),
             "label": done["label"] if done else None, "reason": done.get("reason") if done else None}
 
 
@@ -69,7 +71,7 @@ def handle_get(ws: Workspace, parts: list[str], q: dict[str, list[str]]) -> dict
         start = max(0, idx - HISTORY_BARS + 1)
         end = min(len(rows), idx + 1 + (REVEAL_BARS if reveal else 0))
         d = 1 if item["direction"] == "long" else -1
-        slow = item["pair"][1]
+        slow = s_period(item)
         trend = [p for p in MA_LADDER if p > slow and idx >= 3 and prep["ma"][p][idx] is not None
                  and prep["ma"][p][idx - 3] is not None and d * (prep["ma"][p][idx] - prep["ma"][p][idx - 3]) > 0]
         bars = [{k: rows[i][k] for k in ("time", "open", "high", "low", "close")} for i in range(start, end)]

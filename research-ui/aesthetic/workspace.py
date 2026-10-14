@@ -17,11 +17,13 @@ import numpy as np
 
 from . import scorer
 from .candidates import build_pool
+from .drawings import DRAWINGS, drawing
+from .features import compute, cross_period, prepare
 from .labels import LabelLog
 from .seeds import build_seeds
 
-TIMEFRAMES = ("30m", "60m")
-PER_TIMEFRAME = {"random": 10, "boundary": 10, "similar": 5}
+LEVELS = scorer.LEVELS
+QUOTA = {"random": 20, "drawing": 9, "boundary": 13, "similar": 8}
 NEAR_BARS = 10
 
 _build_lock = threading.Lock()
@@ -50,36 +52,81 @@ class Workspace:
         path = self.state / "pool.json"
         if path.is_file():
             cached = json.loads(path.read_text(encoding="utf-8"))
-            if cached.get("built_for") == today:
+            if cached.get("built_for") == today and cached.get("schema") == "aesthetic-candidate-pool/v6":
                 return cached
-        pool = build_pool(self.contract_ids(), list(TIMEFRAMES), self.load)
+        pool = build_pool(self.contract_ids(), list(LEVELS), self.load, sample_key=today)
         pool["built_for"] = today
         pool["built_at"] = datetime.now(timezone.utc).isoformat()
         _write_json(path, pool)
         return pool
 
     def seeds(self) -> dict[str, Any]:
-        result = build_seeds(self.project / "strategy-research-v2", list(TIMEFRAMES), self.load)
+        result = build_seeds(self.project / "strategy-research-v2", list(LEVELS), self.load)
         _write_json(self.root / "seeds.json", result)
         return result
 
+    def imported(self) -> list[dict[str, Any]]:
+        path = self.root / "imported_labels.json"
+        return json.loads(path.read_text(encoding="utf-8"))["seeds"] if path.is_file() else []
+
+    def freeze_seeds(self, note: str) -> dict[str, Any]:
+        """Keep the current seeds permanently so they survive deletion of their source strategies."""
+        path = self.root / "imported_labels.json"
+        now = datetime.now(timezone.utc).isoformat()
+        doc = (json.loads(path.read_text(encoding="utf-8")) if path.is_file()
+               else {"schema": "aesthetic-imported-labels/v1", "frozen_at": now, "note": note, "seeds": []})
+        known = {_seed_key(s) for s in doc["seeds"]}
+        added = [s for s in self.seeds()["seeds"] if _seed_key(s) not in known]
+        if added:
+            doc["seeds"].extend(added)
+            doc.setdefault("additions", []).append({"at": now, "note": note, "ids": [s["id"] for s in added]})
+            _write_json(path, doc)
+        return doc
+
     # training ---------------------------------------------------------------
     def training_labels(self, seeds: dict[str, Any]) -> list[dict[str, Any]]:
-        merged = {s["id"]: {"candidate": s, "label": s["label"], "origin": "seed"} for s in seeds["seeds"]}
+        merged = {_seed_key(s): {"candidate": s, "label": s["label"], "origin": "imported"} for s in self.imported()}
+        merged.update({_seed_key(s): {"candidate": s, "label": s["label"], "origin": "seed"} for s in seeds["seeds"]})
         for cid, event in self.labels.current().items():
             merged[cid] = {"candidate": event["candidate"], "label": event["label"], "origin": "daily",
                            "reason": event.get("reason")}
-        return list(merged.values())
+        return self._refresh(list(merged.values()))
 
-    def train(self, seeds: dict[str, Any]) -> dict[str, dict[str, Any]]:
-        labels = self.training_labels(seeds)
-        models = {}
-        for tf in TIMEFRAMES:
-            model = scorer.train(tf, labels)
-            model["trained_at"] = datetime.now(timezone.utc).isoformat()
-            _write_json(self.root / "models" / f"{tf}-{model['label_version']}.json", model)
-            models[tf] = model
-        return models
+    def _refresh(self, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Recompute features with the current definitions, so labels saved under older ones stay comparable.
+
+        The stored copy is kept when the bar is no longer in the data or features are unavailable there.
+        """
+        cache: dict[tuple, Any] = {}
+        out = []
+        for e in entries:
+            c = e["candidate"]
+            key = (c["contract_id"], c["timeframe"])
+            if key not in cache:
+                try:
+                    prep = prepare(self.load(*key)["bars"])
+                    cache[key] = (prep, {int(t): i for i, t in enumerate(prep["time"]) if t is not None})
+                except Exception:
+                    cache[key] = None
+            hit = cache[key]
+            idx = hit[1].get(int(c["time"])) if hit else None
+            s = scorer.s_period(c)
+            f = None
+            if idx is not None:
+                fkey = (key, c["direction"], s)
+                if fkey not in cache:
+                    cache[fkey] = compute(hit[0], c["direction"], s)
+                f = cache[fkey][idx]
+            if f is not None:
+                c = {**c, "index": idx, "s_period": s, "cross_period": cross_period(s, f["cross_gap"]), "features": f}
+            out.append({**e, "candidate": c})
+        return out
+
+    def train(self, seeds: dict[str, Any]) -> dict[str, Any]:
+        model = scorer.train(self.training_labels(seeds))
+        model["trained_at"] = datetime.now(timezone.utc).isoformat()
+        _write_json(self.root / "models" / f"all-{model['label_version']}.json", model)
+        return model
 
     # queue ------------------------------------------------------------------
     def queue_path(self, day: str) -> Path:
@@ -100,45 +147,90 @@ class Workspace:
     def _build_queue(self, day: str) -> dict[str, Any]:
         rng = random.Random(f"aesthetic-{day}")
         seeds = self.seeds()
-        models = self.train(seeds)
+        model = self.train(seeds)
         labels = self.training_labels(seeds)
         pool = self.pool(today=day)
-        items = []
-        for tf in TIMEFRAMES:
-            model = models[tf]
-            labeled = [x["candidate"] for x in labels if x["candidate"]["timeframe"] == tf]
-            avail = [c for c in pool["candidates"] if c["timeframe"] == tf and not _near_any(c, labeled)]
-            if not avail:
-                continue
-            for c in avail:
-                c["score"] = scorer.score(model, c)
-            chosen: list[dict[str, Any]] = []
+        labeled_keys = _near_keys([x["candidate"] for x in labels])
+        avail = [c for c in pool["candidates"] if not _near_key_hit(c, labeled_keys)]
+        for c in avail:
+            c["score"] = scorer.score(model, c)
+        by_level: dict[str, list[dict[str, Any]]] = {}
+        for c in avail:
+            by_level.setdefault(c["timeframe"], []).append(c)
+        levels = [tf for tf in LEVELS if by_level.get(tf)]
+        chosen: list[dict[str, Any]] = []
+        chosen_keys: set = set()
 
-            def take(ordered, source, n):
-                got = 0
-                for c in ordered:
-                    if got >= n:
+        def add(c, source) -> bool:
+            if _near_key_hit(c, chosen_keys):
+                return False
+            chosen.append({**c, "queue_source": source})
+            chosen_keys.update(_near_keys([c]))
+            return True
+
+        # random: pick a level, then an S line, uniformly, so small levels and long S lines are not drowned out
+        buckets: dict[str, dict[int, list[dict[str, Any]]]] = {}
+        for tf in levels:
+            for c in by_level[tf]:
+                buckets.setdefault(tf, {}).setdefault(c["s_period"], []).append(c)
+        for per_s in buckets.values():
+            for s, cs in per_s.items():
+                per_s[s] = rng.sample(cs, len(cs))
+        got, tries = 0, 0
+        while levels and got < QUOTA["random"] and tries < QUOTA["random"] * 20:
+            tries += 1
+            per_s = buckets[rng.choice(levels)]
+            bucket = per_s[rng.choice(sorted(per_s))]
+            while bucket:
+                if add(bucket.pop(), "random"):
+                    got += 1
+                    break
+        # drawing: real examples of each of the user's three drawings, any level
+        per_drawing = QUOTA["drawing"] // len(DRAWINGS)
+        tagged = {k: [] for k in DRAWINGS}
+        for c in avail:
+            k = drawing(c["features"])
+            if k:
+                tagged[k].append(c)
+        for k in DRAWINGS:
+            got = 0
+            for c in rng.sample(tagged[k], len(tagged[k])):
+                if got >= per_drawing:
+                    break
+                if add(c, "drawing"):
+                    got += 1
+        # boundary: round-robin over levels, each sorted by closeness to 0.5
+        ordered = {tf: sorted(by_level[tf], key=lambda c: abs(c["score"] - 0.5)) for tf in levels}
+        pos = {tf: 0 for tf in levels}
+        got = 0
+        while got < QUOTA["boundary"] and any(pos[tf] < len(ordered[tf]) for tf in levels):
+            for tf in levels:
+                while got < QUOTA["boundary"] and pos[tf] < len(ordered[tf]):
+                    c = ordered[tf][pos[tf]]; pos[tf] += 1
+                    if add(c, "boundary"):
+                        got += 1
                         break
-                    if _near_any(c, chosen):
-                        continue
-                    chosen.append({**c, "queue_source": source}); got += 1
-
-            take(rng.sample(avail, len(avail)), "random", PER_TIMEFRAME["random"])
-            take(sorted(avail, key=lambda c: abs(c["score"] - 0.5)), "boundary", PER_TIMEFRAME["boundary"])
-            likes = [x["candidate"] for x in labels if x["candidate"]["timeframe"] == tf and x["label"] == "like"]
-            if likes:
-                X = np.array([scorer.vector(c) for c in avail])
-                mean, std = X.mean(axis=0), X.std(axis=0); std[std == 0] = 1.0
-                L = (np.array([scorer.vector(c) for c in likes]) - mean) / std
-                dist = np.min(np.linalg.norm(((X - mean) / std)[:, None, :] - L[None, :, :], axis=2), axis=1)
-                take([avail[i] for i in np.argsort(dist)], "similar", PER_TIMEFRAME["similar"])
-            items.extend(chosen)
-        rng.shuffle(items)
-        return {"schema": "aesthetic-queue/v1", "date": day,
+        # similar: nearest to any liked example, all levels together
+        likes = [x["candidate"] for x in labels if x["label"] == "like"]
+        if likes and avail:
+            X = np.array([scorer.vector(c) for c in avail])
+            mean, std = X.mean(axis=0), X.std(axis=0); std[std == 0] = 1.0
+            Z = (X - mean) / std
+            dist = np.full(len(avail), np.inf)
+            for v in (np.array([scorer.vector(c) for c in likes]) - mean) / std:
+                dist = np.minimum(dist, np.linalg.norm(Z - v, axis=1))
+            got = 0
+            for i in np.argsort(dist):
+                if got >= QUOTA["similar"]:
+                    break
+                if add(avail[int(i)], "similar"):
+                    got += 1
+        rng.shuffle(chosen)
+        return {"schema": "aesthetic-queue/v2", "date": day,
                 "created_at": datetime.now(timezone.utc).isoformat(),
-                "models": {tf: {"kind": m["kind"], "label_version": m["label_version"],
-                                "n_like": m["n_like"], "n_dislike": m["n_dislike"]} for tf, m in models.items()},
-                "pool_built_at": pool.get("built_at"), "items": items}
+                "model": {"kind": model["kind"], "label_version": model["label_version"],
+                          "n_like": model["n_like"], "n_dislike": model["n_dislike"]},
+                "pool_built_at": pool.get("built_at"), "items": chosen}
 
     def status(self, day: str | None = None) -> dict[str, Any]:
         queue = self.queue(day)
@@ -147,9 +239,20 @@ class Workspace:
         return {"date": queue["date"], "total": len(queue["items"]), "done": len(done)}
 
 
-def _near_any(c: dict[str, Any], others: list[dict[str, Any]]) -> bool:
-    for o in others:
-        if (o["contract_id"] == c["contract_id"] and o["timeframe"] == c["timeframe"]
-                and o["direction"] == c["direction"] and abs(o["index"] - c["index"]) <= NEAR_BARS):
-            return True
-    return False
+def _seed_key(seed: dict[str, Any]) -> tuple:
+    """Same human judgment across candidate-id schemes: the source sample or reviewed hit."""
+    src = seed.get("source") or {}
+    if src.get("kind") == "user_sample":
+        return ("sample", src.get("strategy"), src.get("sample_id"))
+    if src.get("kind") == "reviewed_match":
+        return ("match", src.get("strategy"), src.get("run_id"), src.get("match_id"))
+    return ("id", seed["id"])
+
+
+def _near_keys(items: list[dict[str, Any]]) -> set:
+    return {(o["contract_id"], o["timeframe"], o["direction"], o["index"] + d)
+            for o in items for d in range(-NEAR_BARS, NEAR_BARS + 1)}
+
+
+def _near_key_hit(c: dict[str, Any], keys: set) -> bool:
+    return (c["contract_id"], c["timeframe"], c["direction"], c["index"]) in keys

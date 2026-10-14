@@ -2,6 +2,31 @@
 
 Mac 正式研究台启动及隔离运行规则统一见 [README-MAC.md](README-MAC.md)。需求与交接文档索引见 [handoff/README.md](handoff/README.md)。
 
+## 冻结行情共享压缩存储（2026-10-14，正式转换完成）
+
+1. 当前标准、范围和状态见根 `行情标注研究界面_需求.md` 顶节；实际变更、验证和证据见 `strategy-research-v2/handoff.md` 顶节。对象位于 `strategy-research-v2/_objects/datasets/v1/sha256/`。旧 JSON 可读；Mac launcher 默认开启压缩新写，`RESEARCH_FROZEN_DATASET_COMPRESSION=0` 可显式覆盖。
+2. 正式操作入口为 `research-ui/scripts/shared_frozen_storage.py` 的 `production-backup`、`production-apply --apply`、`production-enable-compression --apply`、`production-rollback --apply`。旧 `dry-run`、`convert --apply`、`export-expanded`、`compact-backup` 和 `restore` 保留在隔离路径保护下，不承担正式迁移。
+3. 正式写入前，确认8780无监听、没有研究 server 进程、没有 queued/running scan；通过正式 Store 同一 `strategy-research-v2/.store.lock` 获取排他权。本CLI当前将生产迁移目录固定为 `runtime/migration/20261014-shared-frozen-production/`，不接受任意 migration ID。本次先用受支持命令在该路径生成备份，再核验完整 manifest 与独立 cold restore，然后执行正式 apply。`runtime`、`.git`、`.venv`、`market-data`、缓存及 `.store.lock` 不属于研究备份载荷。apply 还会在锁内核对源快照和备份，不一致即停。若未来要使用其他迁移目录，须先扩展并审查路径 guard、清单/恢复前置条件和对应数据清点验证，不可只改命令参数。
+4. 仅转换策略目录下 `系统记录/datasets/*.json` 与 `系统记录/scans/*/datasets/*.json` 中符合条件的普通 JSON bars 数据。样本、修订、备注和其他非目标文件保持原内容。执行后逐条核验 stub、源字节、80个current/revision读取、96个正式dataset解码及匹配证据；不开始正式扫描或训练作为验收手段。
+5. **本次正式迁移已完成，不要重复运行 backup/apply 到同一目录。**本轮证据与可恢复副本：`runtime/migration/20261014-shared-frozen-production/`，最终备份 `BACKUP-v4/project`、`MANIFEST-v4.json`、`RESTORE-CHECK-v4`、`APPLY-MANIFEST-v4.json`、`CONFIG-MANIFEST-v4.json`。本轮84/84转换成功、68个共享对象、80个样本及96个数据集读取通过；压缩配置默认已开启。run 新目录压缩冻结回归修复已加入（新目录先创建），最终30项相关测试通过；隔离 validator 对完整 scan+restart fixture 也通过。此前失败run、旧备份和日志均保留，不自动清理。
+6. 以下为本次已经执行过的命令路径示例，CLI 只接受这一固定正式目录。备份、apply 和配置开启均已完成；不要重复运行这些写命令：
+
+```sh
+runtime/python/cpython-3.12.10-macos-aarch64-none/bin/python3.12 research-ui/scripts/shared_frozen_storage.py production-backup --project-root "$PWD" --migration-dir "$PWD/runtime/migration/20261014-shared-frozen-production"
+runtime/python/cpython-3.12.10-macos-aarch64-none/bin/python3.12 research-ui/scripts/shared_frozen_storage.py production-apply --project-root "$PWD" --migration-dir "$PWD/runtime/migration/20261014-shared-frozen-production" --apply
+runtime/python/cpython-3.12.10-macos-aarch64-none/bin/python3.12 research-ui/scripts/shared_frozen_storage.py production-enable-compression --project-root "$PWD" --migration-dir "$PWD/runtime/migration/20261014-shared-frozen-production" --apply
+```
+
+若后续需要新的正式迁移，先扩展和验证CLI固定路径 guard、备份及冷恢复契约、source/target清点口径；在这项工作完成前，不要传入其他目录或执行上述命令。
+
+7. 如本轮转换需要回滚，先停止研究台并确认8780无监听、没有真实服务进程、没有 queued/running scans。只在验证当前正式 tree 与 backup 条件后，运行下面的确切命令；命令会拒绝与迁移记录不符的目标，恢复原 bytes 与启动器状态，并保留共享对象，不做 GC：
+
+```sh
+runtime/python/cpython-3.12.10-macos-aarch64-none/bin/python3.12 research-ui/scripts/shared_frozen_storage.py production-rollback --project-root "$PWD" --migration-dir "$PWD/runtime/migration/20261014-shared-frozen-production" --apply
+```
+
+8. 正式验收由 root 使用真实8780界面完成；迁移代理不启动或停止正式服务。证据索引在 `handoff/README.md`。此流程不启动行情采集、扫描、训练或 AES 队列，也不改写研究结论。
+
 ## Mac 天勤按需采集入口（2026-10-13）
 
 1. 独立环境为 `runtime/venvs/collectors/`，Mac 依赖清单为 `runtime/requirements-collectors-mac.txt`。安装到采集环境，不升级研究环境；SOCKS 代理依赖随 Mac 清单安装。

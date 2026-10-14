@@ -16,7 +16,7 @@ from typing import Any
 
 LABELS = ("like", "dislike", "unsure")
 REASONS = ("背景趋势不足", "调整太深", "调整太短", "恢复未确认", "均线缠绕", "位置太晚", "其他")
-CANDIDATE_KEYS = ("id", "contract_id", "timeframe", "dataset_id", "time", "index", "direction", "pair", "features")
+CANDIDATE_KEYS = ("id", "contract_id", "timeframe", "dataset_id", "time", "index", "direction", "s_period", "cross_period", "pair", "features")
 
 _lock = threading.Lock()
 
