@@ -27,7 +27,7 @@
 - AES 特征与循环的定向测试：11/11 通过。新引用图校验器的有效样本、缺失对象、坏 gzip、畸形 JSON 和内部软链接拒绝样本：5/5 通过。
 - 快照与关系清单：根目录 `checkpoints/mac-shared-research-20261014-v1/README.md`、`research-manifest.json`、`frozen-graph-manifest.json`、`research-assets.json`。GitHub恢复回执为 `checkpoints/mac-shared-research-20261014-v1/PUBLICATION.json`；本机完整快照和ZIP staging仍在 `.gitignore` 精确排除的 `research/` 与 `release-assets/`。
 - 引用/对象独立验证：`migration/verify_shared_checkpoint.py`；其损坏样例：`migration/tests/test_verify_shared_checkpoint.py`。
-- 冷恢复报告：`runtime/migration/mac-shared-research-20261014-v1/verification/prepublish-cold-restore-final.md` 与 `remote-cold-restore-final.md`。最终源码检出恢复227/227，精确文件集合556=329+227；85个引用、69个对象、0孤儿对象逐项与图清单一致，84个current/revision样本路径均可解析。AES定向测试11/11通过。远端clone的冻结图表API返回HTTP 200及8052根bars。
+- 冷恢复报告：`runtime/migration/mac-shared-research-20261014-v1/verification/prepublish-cold-restore-final.md` 与 `remote-cold-restore-final.md`。最终源码检出恢复227/227，精确文件集合556=329+227；85个引用、69个对象、0孤儿对象逐项与图清单一致，84个current/revision样本路径均可解析。AES定向测试11/11通过。远端clone的冻结图表API返回HTTP 200及8052根bars。 Root随后在隔离冷clone UI中只读查看 STR-V2-0012/S-0001/r2：Tianqin SSE.000852/30m/8052根K线和7段彩色均线高亮可见，API/树复核未发现写入。结果和截图为 `runtime/migration/mac-shared-research-20261014-v1/verification/remote-cold-ui-result.json` 与 `remote-cold-sample-ui.png`；runtime证据未上传。
 - GitHub当前 `main` 已包含此tag提交及后续发布记录文档；固定tag和Release资产未变。后续并行策略排序/样本直开改动和2026-10-14冻结之后的研究树变化未进入此checkpoint，继续留在本机。`runtime/migration/20261014-shared-frozen-production/` 下全部备份原样保留。
 
 # 交接｜2026-10-14 冻结行情共享压缩存储（正式转换已完成）
