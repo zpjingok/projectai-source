@@ -1,3 +1,18 @@
+## 2026-10-15 本次GitHub同步范围
+
+- 同步单行快捷入口、MA画笔取消事件归属修复、对应回归及需求/交接，共6个文件至私有仓zpjingok/projectai-source/main。下节“未同步”为修复完成时的历史状态；本次推送结果以对话中远程核对为准。其他算法、采集及正式样本改动保留本机。
+
+## 2026-10-15 S0030 MA20画出后消失排查
+
+- 用户澄清为画出后消失。STR0012/S0030 r2、SA120m8056柱；全部完整OHLC有限，MA20已存27点与冻结SMA一致、无gap。MA10/MA20有精确交叉会优先较小周期，但不能以此解释该次消失。
+- 确定复现的错误：MA拖动pointer7可被无关pointer99 cancel/lost清除，generic pointercancel无自身drag也退出mode。修复按自身drag/pointerId及lost target归属过滤；匹配真正取消toast，Esc/blur语义不变。轻量console.debug记录start/commit/cancel，不记录bars/价格；尚无用户原失败事件实录，不能断言唯一根因或全部偶发已消除。
+- 回归覆盖无关pointer、子canvas旧lost、匹配cancel、正常提交后迟到lost；Astra独立三组复核通过，全部8组CJS与18项AES测试通过。真实8780新tab只读加载S0030原8段，测试MA10后9、MA20后10，退出按钮+scroll重绘后仍10。截图`../runtime/tests/ma-cancel-s0030-20261015/after.jpg`。未点击保存，正式样本不改，原用户页未刷新。GitHub未同步。
+
+## 2026-10-15 快捷入口单行自适应
+
+- 仅调整CSS及对应布局断言：标题固定64px单行，nav按剩余宽度container query隐藏后排按钮，按钮96px，最多6项。无ResizeObserver/JS计量循环，原排序/切换不改。
+- 实际1604宽显示4个入口同top69.25，1100宽只显示1个，同高无横向溢出；视口恢复默认，测试页关闭。截图`../runtime/tests/top-strategy-inline-20261015/inline.jpg`。frontend回归及diff检查通过。本轮简单UI改动未另调度模型，档位未核实；未改正式数据/未刷新原页面，GitHub未同步。
+
 ## 2026-10-15 本轮GitHub同步范围
 
 - 目标为私有仓zpjingok/projectai-source/main。本批9文件包含均线空心阳线/画笔命中、样本跳转保留缩放、最多6策略入口、离场K线统一工具、缓存及合帧优化、相关测试和需求/交接。采集、审美识别算法、提示词、正式样本和行情数据不在本批范围。

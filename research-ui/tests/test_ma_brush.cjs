@@ -24,19 +24,29 @@ assert.match(source, /function setRightPane\([^]*?renderQuickDrawingTools\(\)/,
 assert.match(source, /finally\{state\.sampleSaveInFlight=null;[^]*?renderQuickDrawingTools\(\);if\(token\.keepEditor&&token\.savedIdentity\)drawAnnotations\(\);\}/,
   'a retained editor redraws after the save lock is released');
 
-const elements = new Proxy({}, { get: (o, k) => o[k] ||= {
-  innerHTML: '', textContent: '', value: '', hidden: false, disabled: false,
-  checked: false, dataset: {}, options: [], style: {}, clientWidth: 1000, clientHeight: 400,
-  classList: { toggle() {}, add() {}, remove() {} },
-  previousElementSibling: { classList: { toggle() {} } },
-  addEventListener() {}, setAttribute() {}, showPicker() {}, querySelector() { return null; },
-} });
+function makeElement() {
+  return {
+    innerHTML: '', textContent: '', value: '', hidden: false, disabled: false,
+    checked: false, dataset: {}, options: [], style: {}, clientWidth: 1000, clientHeight: 400,
+    listeners: [], capturedPointers: new Set(),
+    classList: { toggle() {}, add() {}, remove() {} },
+    previousElementSibling: { classList: { toggle() {} } },
+    addEventListener(type, handler, options) { this.listeners.push({ type, handler, capture: options === true || Boolean(options?.capture) }); },
+    setPointerCapture(id) { this.capturedPointers.add(id); },
+    hasPointerCapture(id) { return this.capturedPointers.has(id); },
+    releasePointerCapture(id) { this.capturedPointers.delete(id); },
+    getBoundingClientRect() { return { left: 0, top: 0, width: this.clientWidth, height: this.clientHeight }; },
+    setAttribute() {}, showPicker() {}, querySelector() { return null; },
+  };
+}
+const elements = new Proxy({}, { get: (o, k) => o[k] ||= makeElement() });
+const debugLogs = [];
 const context = {
   window: { LightweightCharts: null, addEventListener() {}, setInterval() { return 0; }, confirm() { return false; } },
   document: { getElementById: id => elements[id], querySelector: () => null, querySelectorAll: () => [] },
   fetch: () => new Promise(() => {}),
   ResizeObserver: class { observe() {} disconnect() {} },
-  requestAnimationFrame: fn => fn(), console, setTimeout, clearTimeout, setInterval: () => 0,
+  requestAnimationFrame: fn => fn(), console: { ...console, debug: (...args) => debugLogs.push(args) }, setTimeout, clearTimeout, setInterval: () => 0,
 };
 vm.createContext(context);
 vm.runInContext(source, context);
@@ -182,5 +192,61 @@ state.rightPane = 'match';
 ui.drawMALayer();
 assert.doesNotMatch(elements.maLayer.innerHTML, /ma-user-highlight/,
   'manual study attention clears when the chart enters match review');
+
+function dispatchChart(type, pointerId, { target = elements.chart, x = 10, y = 150 } = {}) {
+  const event = {
+    type, target, pointerId, button: 0, isPrimary: true, clientX: x, clientY: y,
+    preventDefault() {}, stopPropagation() {},
+  };
+  const listeners = elements.chart.listeners.filter(item => item.type === type);
+  for (const item of [...listeners.filter(x => x.capture), ...listeners.filter(x => !x.capture)]) item.handler(event);
+}
+state.bars = bars.map(row => ({ ...row, is_complete: true }));
+state.maCache.set(5, new Map([[10, 50], [20, 51], [30, 53], [40, 55]]));
+state.hiddenMa.add(2); state.hiddenMa.add(10);
+state.strategy = { id: 'STR-MA', purpose: 'entry', research_object: 'ma' };
+state.rightPane = 'current';
+state.scanEvidence = null;
+state.draft = ui.emptyDraft();
+state.sampleSaveInFlight = null;
+assert.equal(ui.setMode('ma-brush'), true);
+dispatchChart('pointerdown', 7, { x: 10, y: 150 });
+assert.equal(state.maBrushDrag?.id, 7, 'the active pointer owns the MA brush drag');
+dispatchChart('pointercancel', 99);
+assert.equal(state.maBrushDrag?.id, 7, 'an unrelated pointercancel does not cancel the MA brush drag');
+assert.equal(state.mode, 'ma-brush', 'an unrelated pointercancel does not exit MA brush mode');
+const childCanvas = {};
+dispatchChart('lostpointercapture', 7, { target: childCanvas });
+assert.equal(state.maBrushDrag?.id, 7, 'a bubbled child-canvas lost capture does not cancel the chart-owned drag');
+dispatchChart('lostpointercapture', 99);
+assert.equal(state.maBrushDrag?.id, 7, 'a lost capture from another pointer does not cancel the MA brush drag');
+dispatchChart('lostpointercapture', 7);
+assert.equal(state.maBrushDrag, null, 'the matching chart lost capture cancels the active preview');
+assert.equal(state.mode, 'ma-brush', 'cancelling one stroke leaves the brush ready for another stroke');
+assert.match(elements.toast.textContent, /本次高亮已取消，请重新划线/,
+  'a matching cancellation explains that only the in-progress highlight was cancelled');
+dispatchChart('pointerdown', 9, { x: 10, y: 150 });
+dispatchChart('pointercancel', 9);
+assert.equal(state.maBrushDrag, null, 'the matching pointercancel cancels its in-progress preview');
+assert.equal(state.mode, 'ma-brush', 'a pointercancel leaves the brush mode ready for another stroke');
+dispatchChart('pointerdown', 8, { x: 10, y: 150 });
+dispatchChart('pointerup', 8, { x: 20, y: 149 });
+assert.equal(state.draft.ma_segments.length, 1, 'a matching pointerup commits the MA segment');
+assert.equal(state.mode, 'ma-brush', 'the brush remains active after a successful commit');
+dispatchChart('lostpointercapture', 8);
+assert.equal(state.draft.ma_segments.length, 1, 'a late lost capture after pointerup cannot remove the committed segment');
+const lifecycleLogs = debugLogs.map(([message]) => JSON.parse(message.slice('[MA brush] '.length)));
+assert.ok(lifecycleLogs.some(event => event.type === 'start'), 'debug lifecycle includes a gesture start');
+assert.ok(lifecycleLogs.some(event => event.type === 'cancel' && event.reason === 'pointercancel'),
+  'debug lifecycle records pointer cancellation reasons');
+assert.ok(lifecycleLogs.some(event => event.type === 'commit' && event.segmentCount === 1 && event.segmentId),
+  'debug lifecycle records the committed segment identity and draft count');
+assert.equal(ui.setMode('context'), true);
+dispatchChart('pointerdown', 11, { x: 20, y: 150 });
+assert.ok(state.mode === 'context', 'a generic annotation tool starts normally');
+dispatchChart('pointercancel', 99);
+assert.equal(state.mode, 'context', 'an unrelated pointercancel cannot cancel another tool drag');
+dispatchChart('pointercancel', 11);
+assert.equal(state.mode, null, 'the owning pointercancel still cancels a generic annotation drag');
 
 console.log('MA brush tests passed');
