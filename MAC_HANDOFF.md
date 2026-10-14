@@ -109,7 +109,7 @@ Windows 后续只发布 `market-data` 的新批次；不把 Windows 的旧主仓
 
 ## Current complete research checkpoint
 
-The current Mac source checkpoint is `mac-research-sync-20261012-v1` on private source `main`. Its Release carries a full Tianqin research snapshot; restore instructions and exact file coverage are in `checkpoints/mac-research-sync-20261012-v1/README.md`. Keep `zpjingok/market-data` pinned to `migration-tianqin-20261012-v1`; this research sync does not publish market data. The complete manifest covers 527 Git files plus 333 Release files. Cold recovery must download all six ZIPs, run `migration/restore_assets.py`, then run `migration/verify_research_checkpoint.py`; do not combine older and newer ZIPs or apply this checkpoint as an incremental overlay.
+The complete research checkpoint prepared on 2026-10-14 is `mac-shared-research-20261014-v1` on private source `main`. Its restore guide and exact file coverage are in `checkpoints/mac-shared-research-20261014-v1/README.md`. The full frozen research tree has 556 files: 329 Git files plus 227 files in one Release asset, `research-data-01.zip`. The graph audit covers 85 references and 69 objects. The research snapshot includes the frozen bars used by its saved materials; this release does not publish the separate market-data repository or its live 2026-10-13 update. For cold recovery, clone the tag, download the Release ZIP, run `migration/restore_assets.py`, then run `migration/verify_research_checkpoint.py` and `migration/verify_shared_checkpoint.py`. Do not combine this snapshot with files from an older checkpoint or restore over an existing research tree.
 
 ## 2026-10-13 本地静态研究图清理与研究台更新
 
