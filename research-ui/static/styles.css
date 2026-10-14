@@ -1119,7 +1119,8 @@ body.layout-resizing * {
   vector-effect: non-scaling-stroke;
 }
 
-.annotation-layer .entry-candles-box.selected {
+.annotation-layer .entry-candles-box.selected,
+.annotation-layer .exit-candles-box.selected {
   fill: rgba(0, 112, 192, .19);
   stroke: rgba(0, 112, 192, .96);
   stroke-width: 2.2;
@@ -1133,9 +1134,9 @@ body.layout-resizing * {
 }
 
 .annotation-layer .exit-candles-box {
-  fill: rgba(22, 138, 103, .05);
-  stroke: #168a67;
-  stroke-width: 1.2;
+  fill: rgba(0, 112, 192, .15);
+  stroke: rgba(0, 112, 192, .82);
+  stroke-width: 1.4;
   stroke-dasharray: 5 3;
   vector-effect: non-scaling-stroke;
 }
@@ -1148,7 +1149,8 @@ body.layout-resizing * {
   vector-effect: non-scaling-stroke;
 }
 
-.annotation-layer .entry-candles-preview {
+.annotation-layer .entry-candles-preview,
+.annotation-layer .exit-candles-preview {
   fill: rgba(0, 112, 192, .15);
   stroke: rgba(0, 112, 192, .82);
   stroke-width: 1.4;
@@ -1653,7 +1655,7 @@ dialog input {
 
 .saved-mark{pointer-events:none}.saved-ma-curve{pointer-events:none}.saved-point{pointer-events:all}.annotation-drawing .saved-sample-layer,.annotation-drawing .saved-sample-layer *{pointer-events:none}.saved-cluster-choice{display:block;width:100%;text-align:left;margin-top:5px}.saved-dialog-body{max-height:44vh;overflow:auto}.saved-chart-status{padding:8px;background:#f3f4f6;color:#475569;border:1px solid #e2e8f0;border-radius:5px}
 .saved-frozen-mark,.saved-annotation-status,.saved-cluster{pointer-events:all;cursor:pointer}.saved-frozen-ma{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.saved-frozen-ma-dot{stroke:#fff;stroke-width:1.5;pointer-events:none}.saved-frozen-stop{stroke:#dc2626;stroke-width:2;stroke-dasharray:8 4;vector-effect:non-scaling-stroke;pointer-events:none}.saved-frozen-guide{stroke:#b04c42;stroke-width:1;stroke-dasharray:4 3;pointer-events:none}.saved-frozen-point{fill:#fff;stroke:#b04c42;stroke-width:2;pointer-events:none}.saved-frozen-label{fill:#7f1d1d;font:11px sans-serif;pointer-events:none}.saved-frozen-box{fill:rgba(123,132,144,.07);stroke:#7b8490;stroke-width:1.3;stroke-dasharray:4 3;pointer-events:none}.saved-annotation-status{fill:#64748b;font:11px sans-serif;text-decoration:underline}.saved-cluster rect{fill:#f3e8ff;stroke:#7c3aed;stroke-width:1}.saved-cluster text{font:11px sans-serif;text-anchor:middle;fill:#4c1d95}.annotation-drawing .saved-sample-layer,.annotation-drawing .saved-sample-layer *{pointer-events:none}
-.saved-frozen-box.context-box,.saved-frozen-box.overall-box{fill:rgba(45,108,223,.09);stroke:#2d6cdf;stroke-width:1.2;stroke-dasharray:none}.saved-frozen-box.entry-box,.saved-frozen-box.entry-ma-box{fill:rgba(225,121,41,.09);stroke:#e17929;stroke-width:1.4;stroke-dasharray:none}.saved-frozen-box.entry-candles-box{fill:rgba(0,112,192,.15);stroke:rgba(0,112,192,.82);stroke-width:1.4;stroke-dasharray:5 3}.saved-frozen-box.exit-ma-box,.saved-frozen-box.exit-candles-box{fill:rgba(22,138,103,.06);stroke:#168a67;stroke-width:1.3}.saved-frozen-box.exit-candles-box{stroke-dasharray:5 3}.saved-frozen-add-point{fill:#f59e0b;stroke:#92400e;stroke-width:1.5;pointer-events:none}
+.saved-frozen-box.context-box,.saved-frozen-box.overall-box{fill:rgba(45,108,223,.09);stroke:#2d6cdf;stroke-width:1.2;stroke-dasharray:none}.saved-frozen-box.entry-box,.saved-frozen-box.entry-ma-box{fill:rgba(225,121,41,.09);stroke:#e17929;stroke-width:1.4;stroke-dasharray:none}.saved-frozen-box.entry-candles-box,.saved-frozen-box.exit-candles-box{fill:rgba(0,112,192,.15);stroke:rgba(0,112,192,.82);stroke-width:1.4;stroke-dasharray:5 3}.saved-frozen-box.exit-ma-box{fill:rgba(22,138,103,.06);stroke:#168a67;stroke-width:1.3}.saved-frozen-add-point{fill:#f59e0b;stroke:#92400e;stroke-width:1.5;pointer-events:none}
 .saved-frozen-box-label{font:11px sans-serif;fill:#334155;pointer-events:none}.saved-frozen-box.exit-ma-box{stroke-dasharray:none}
 
 .saved-ma-label{font:10px sans-serif;fill:#5b21b6;paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round;pointer-events:none}.saved-ma-dot{fill:#7c3aed;opacity:.5;pointer-events:none}
@@ -1675,3 +1677,17 @@ dialog input {
 .ma-role-field{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:9pt}.ma-role-field select{flex:1;min-width:0;padding:4px 6px;border:1px solid #cbd7e1;border-radius:5px;background:#fff;color:var(--ink);font:9pt var(--sans)}.main-judgment-point{fill:#fff;stroke:#dc2626;stroke-width:2.5;vector-effect:non-scaling-stroke}.ma-segment-row .ma-segment-controls{display:flex;gap:4px;align-items:center}.ma-segment-row .ma-segment-select{flex:1;min-width:0}
 .quick-drawing-tools button[data-brush-role].active{border-color:#7c3aed;background:#ede9fe;color:#4c1d95}
 .saved-main-judgment-point{fill:#fff;stroke:#dc2626;stroke-width:2.5;vector-effect:non-scaling-stroke}
+
+/* Frequently used strategies in the market header. */
+.market-head { height:auto; min-height:64px; flex:0 0 auto; flex-wrap:wrap; row-gap:5px; padding:6px 0; }
+.top-strategy-shortcuts { display:flex; align-items:center; justify-content:flex-start; gap:5px; flex:1 0 100%; flex-wrap:wrap; min-width:0; max-width:100%; margin-left:0; }
+.top-strategy-shortcut { display:flex; align-items:center; gap:7px; min-width:0; max-width:104px; flex:0 1 104px; padding:5px 7px; border:1px solid rgba(0,112,192,.22); border-radius:7px; background:rgba(0,112,192,.08); color:#24516f; cursor:pointer; }
+.top-strategy-shortcut:hover { background:rgba(0,112,192,.14); border-color:rgba(0,112,192,.4); }
+.top-strategy-shortcut.active { border-color:rgba(0,112,192,.65); background:rgba(0,112,192,.17); color:#123f60; box-shadow:inset 0 0 0 1px rgba(0,112,192,.12); }
+.top-strategy-shortcut.active::before { content:""; width:6px; height:6px; flex:0 0 6px; border-radius:50%; background:#0070c0; }
+.top-strategy-shortcut-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:600; }
+.top-strategy-shortcut small { flex:0 0 auto; color:#58738a; font-size:10px; white-space:nowrap; }
+@media (max-width:1100px) {
+  .market-head { height:auto; min-height:64px; flex:0 0 auto; flex-wrap:wrap; align-content:center; row-gap:6px; padding:6px 0; }
+  .top-strategy-shortcuts { flex:1 0 100%; max-width:100%; justify-content:flex-start; margin-left:0; }
+}

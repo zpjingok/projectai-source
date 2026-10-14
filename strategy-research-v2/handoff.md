@@ -1,3 +1,43 @@
+## 2026-10-15 本轮GitHub同步范围
+
+- 目标为私有仓zpjingok/projectai-source/main。本批9文件包含均线空心阳线/画笔命中、样本跳转保留缩放、最多6策略入口、离场K线统一工具、缓存及合帧优化、相关测试和需求/交接。采集、审美识别算法、提示词、正式样本和行情数据不在本批范围。
+- 最近验证：8组前端CJS及39项缓存/保存缓存/AES测试通过；实际UI及性能证据见下方各节。推送结果以本批提交与远程main核对为准；下方“GitHub未同步”为各节当时状态。
+
+## 2026-10-15 行情/保存卡顿检查及局部优化
+
+- 证据目录`../runtime/tests/performance-20261015/`。API-before：IM1d冷1.061s/暖.032s；lc15m冷.805s/暖.032s，7395452bytes。单独geometry当前IM仅1条.070s，不能将fanout断言为用户卡顿主因；快捷入口不在每帧加载路径。机器另有高CPU系统进程，但未建立因果且未停止应用。
+- 改动：scheduleOverlayRedraw pending标志合并事件，geometry成功/失败/过期的必要重绘汇入调度器，原身份序号守卫保持；测试12次同批调度只重绘1次。data_adapter._cache_put默认仍deepcopy，仅全新bars结果转移所有权；默认取值仍deepcopy，readonly契约与LRU/数据集锁不变。
+- 可比只读cold微基准（copy_result=False）：before [.3568,.3020,.3150]s，after [.2828,.1965,.1965]s；CPU/文件系统缓存会影响结果，不能外推端到端加速比例。agent另测默认复制返回约.304s，与readonly口径不同。
+- 保存profile用全新隔离project/Store，断言cwd/storage及策略folder均在runtime/tests/performance-20261015/store-profile-024728，未复制正式index。8150柱无profile已有样本update普通JSON .436/.413/.419s、压缩 .411/.428/.427s；不能依据profile放大的编码时间宣称压缩显著加速。本轮未改保存逻辑/冻结校验，未保存正式样本。
+- 全部8组前端CJS、缓存/server bars/save cache/AES共39项通过；Astra只读复核通过。正式服务PID79183→35247，保留解释器/8780/storage根。API-after IM1d冷.117/暖.029s；lc15m冷.248/暖.029s；只是本次观测非严格端到端对照。浏览器lc15m8150柱、7canvas且loading隐藏，截图`../runtime/tests/performance-20261015/chart-after.jpg`。原用户页未刷新，GitHub未同步。
+
+## 2026-10-15 扩展策略快捷入口
+
+- renderTopStrategies上限6并纳入零样本，CSS快捷行全宽wrap，避免按钮只挤标题右侧。实际显示当前4策略含危险K(0)。截图`../runtime/tests/top-strategy-more-20261015/more.jpg`。frontend回归及diff检查通过，aesthetic相关18项通过；本轮未另调度模型，实际模型档位未核实。未改正式样本/未刷新用户原页，GitHub未同步。
+
+## 2026-10-15 离场K线工具同步
+
+- 增加exit-candles统一模式及独立提交，复用真实柱选择/单柱组合包络、中点边界、持续模式和Esc。快捷键1按purpose选择entry/exit；current/preview/历史/冻结离场框同样浅蓝及midpoint几何。未改后端schema，旧exit字段兼容。
+- 实际8780选择“离场研究·K线｜危险K”：仅离场K线工具；1启用，点击后exit框1/entry框0，保存可用；持续反拖生成宽41.714px框（fill .15/stroke .82），exitPriceMode close；Esc回浏览，备注输入1不触发。截图`../runtime/tests/exit-k-20261015/exit-combo.jpg`。未保存正式样本，用户原页未刷新；GitHub未同步。8组前端CJS、JS语法和diff检查通过，aesthetic相关18项通过。独立打开/aesthetic.html仍停留“正在准备今日队列”，未确认本轮实际出图；未改其识别/队列或记录，不把单元测试表述为出图验收。
+
+## 2026-10-15 行情标题策略快捷入口
+
+- market-head添加topStrategyShortcuts，renderStrategies统一刷新按sample_count排序的副本top3（仅正数）；点击selectTopStrategy复用selectStrategy，active no-op。浅蓝按钮、ellipsis/title/count/aria-pressed，窄屏换行。
+- frontend定向测试、JS语法及diff检查通过；Astra独立复核通过；aesthetic相关18项通过。实际8780显示19/10/6样本策略；点击S-Trend入口后下拉/选中状态/均线工具同步，行情标题无横向溢出。截图`../runtime/tests/top-strategy-20261015/shortcuts.jpg`。未改正式样本，未刷新用户原页；GitHub未同步。
+
+## 2026-10-15 已存样本跳转保留K线缩放
+
+- 原因：loadSnapshot按sampleFocusRange重设visible time range，会反推新柱宽。现只在样本载入路径捕获barSpacing，创建图表与timeScale传递原spacing，scrollToPosition以rightOffset定位未经padding的样本锚点中心；首帧旧chart守卫后按真实plotWidth校准平移。该分支不fitContent、不setVisibleLogicalRange，其他初始化不改。
+- 初版保留logical span及按新width反算span仍受价格轴异步布局影响，实际出现5.2→4.5px漂移，故弃用。最终实测SVG平均柱距：IM日线5.18534px→S-0015/60m5.18586→S-0021/15m5.18657→S-0023/15m5.18533；差异为SVG坐标取整误差。末个样本7段标注加载。截图`../runtime/tests/saved-zoom-20261015/after.jpg`。未保存正式样本，用户原页未刷新。
+- 全部8组前端CJS回归通过，Astra独立复核通过，aesthetic相关18项通过；短数据及新绘图区宽变化有回归断言。GitHub未同步。
+
+## 2026-10-15 空心阳线透出高亮与画笔偶发失败
+
+- 显示根因：阳线原upColor白色不透明，挡住下方4px原生高亮，只剩上层普通细MA。按用户澄清改为透明内部，边框/影线及阴线实体保留；underlay层级/宽度不变。
+- 起笔根因：旧候选仅比较最近柱节点y值，陡线中点在线上也可能超过8px。新closestMaStrokeAt计算相邻有效完整柱的屏幕线段距离；不跨gap/缺值/未完成柱，真实时间锚定和锁周期不变。
+- 回归fixture：点(10,150)到(20,100)线段中点(15,125)旧法返回null，新法可命中，另有gap拒绝断言。Astra独立brush/underlay/frontend复核通过；全部8组前端CJS通过，aesthetic相关18项通过。实际8780独立页陡线中间起笔成功，正向MA10及反向MA20均生成高亮，空心阳线透出粗线、黑实体仍遮挡。截图`../runtime/tests/ma-hollow-hit-20261015/after.jpg`。未保存正式样本；原用户页未刷新；GitHub未同步。
+- 边界：修复了可重复证明的节点命中失败，不宣称已排除所有偶发情况。
+
 ## 2026-10-14 本轮研究台源码上传范围
 
 - 目标：私有仓zpjingok/projectai-source的main。本批纳入研究台静态界面、均线底层绘制、MA标注保存及冻结几何修复、相关测试、当前需求和本交接。采集改动、提示词/发布脚本、审美识别算法、正式样本与对象数据保持本机，未纳入本批。

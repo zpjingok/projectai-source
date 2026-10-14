@@ -3,7 +3,9 @@ import json
 import sqlite3
 import sys
 import tempfile
+import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
@@ -45,6 +47,43 @@ class AdapterCacheTests(unittest.TestCase):
             writer.writeheader()
             writer.writerow({"time": "2026-09-14 09:00:00", "open": 10, "high": 12, "low": 9, "close": 11})
         return path
+
+    def test_bar_cache_takes_ownership_and_preserves_copy_on_return(self):
+        path = self.csv_source()
+        self.register({"source": "MT4 EA已收盘K线", "symbol": "OILUSD", "frequency": "M5",
+                       "path": path.name})
+        first = adapter.bars(self.root, "OILUSD", "5m", contract_id="mt4:OILUSD")
+        cache_key = next(iter(adapter._BARS_CACHE))
+        stored = adapter._BARS_CACHE[cache_key]
+        self.assertIsNot(first, stored)
+        first["bars"][0]["close"] = 999
+        warm = adapter.bars(self.root, "OILUSD", "5m", contract_id="mt4:OILUSD")
+        self.assertEqual(warm["bars"][0]["close"], 11)
+        self.assertIsNot(warm, stored)
+        read_only = adapter.bars(self.root, "OILUSD", "5m", contract_id="mt4:OILUSD", copy_result=False)
+        self.assertIs(read_only, stored)
+
+    def test_parallel_cold_bar_reads_share_one_cache_build_and_return_isolated_values(self):
+        path = self.csv_source()
+        self.register({"source": "MT4 EA已收盘K线", "symbol": "OILUSD", "frequency": "M5",
+                       "path": path.name})
+        original_read = adapter._read_file
+
+        def slow_read(source_path):
+            time.sleep(0.02)
+            return original_read(source_path)
+
+        with patch.object(adapter, "_read_file", side_effect=slow_read) as read_file:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(
+                    lambda _: adapter.bars(self.root, "OILUSD", "5m", contract_id="mt4:OILUSD"),
+                    range(8),
+                ))
+        self.assertEqual(read_file.call_count, 1)
+        self.assertEqual([item["bars"][0]["close"] for item in results], [11] * 8)
+        self.assertTrue(all(item is not results[0] for item in results[1:]))
+        results[0]["bars"][0]["close"] = 999
+        self.assertEqual(results[1]["bars"][0]["close"], 11)
 
     def test_wind_registration_and_source_file_never_enter_bars_cache(self):
         path = self.csv_source()

@@ -67,7 +67,17 @@ assert.equal(ui.maBrushEligible(), true, 'the manual brush is available in an MA
 assert.equal(ui.maBrushCandidateAt(20, 150).period, 5, 'unsupported visible periods are filtered at a crossing');
 assert.equal(ui.maBrushCandidateAt(10, 130).period, 10, 'hover snapping follows the closest visible MA');
 assert.equal(ui.maBrushCandidateAt(10, 137).period, 10, 'the snap tolerance includes a seven-pixel offset');
-assert.equal(ui.maBrushCandidateAt(10, 139), null, 'the snap tolerance rejects points beyond eight pixels');
+assert.equal(ui.maBrushCandidateAt(10, 139).period, 10, 'snap distance follows the visible MA segment, not only its nearest bar node');
+assert.equal(ui.maBrushCandidateAt(10, 140, 3), null, 'the snap tolerance still rejects points too far from every stroke');
+const priorMa5 = state.maCache.get(5);
+state.hiddenMa.add(2); state.hiddenMa.add(10);
+state.maCache.set(5, new Map([[10, 50], [20, 100], [30, 50], [40, 50]]));
+assert.equal(ui.maBrushCandidateAt(15, 125)?.period, 5,
+  'a visible MA segment can be selected between its bar nodes');
+state.bars = bars.map((row, index) => index === 1 ? { ...row, gap_before: true } : row);
+assert.equal(ui.maBrushCandidateAt(15, 125), null,
+  'stroke hit testing does not interpolate across an explicit market gap');
+state.bars = bars; state.maCache.set(5, priorMa5); state.hiddenMa.clear();
 assert.equal(ui.closestMaRowAtX(20, 5).period, 5,
   'a drag that crosses another MA continues to use its locked period');
 assert.equal(ui.closestMaRowAtX(30, 5), null,

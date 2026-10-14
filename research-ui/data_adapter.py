@@ -155,8 +155,8 @@ def _cache_get(cache, key, *, copy_value=True):
     # avoid copying thousands of bars only to JSON-encode them immediately.
     return copy.deepcopy(value) if copy_value else value
 
-def _cache_put(cache, key, value):
-    stored = copy.deepcopy(value)
+def _cache_put(cache, key, value, *, copy_value=True):
+    stored = copy.deepcopy(value) if copy_value else value
     with _CACHE_LOCK:
         cache[key] = stored
         cache.move_to_end(key)
@@ -541,7 +541,10 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
     if tianqin and meta:
         result["source_metadata"] = {key: meta.get(key) for key in ("version", "count", "first", "last", "series_kind", "open_interest_semantics", "native", "aggregation_policy", "rule_version", "parent_versions", "components_count", "available_at", "aggregation_manifest") if key in meta and
                                      (key != "open_interest_semantics" or meta[key])}
-    _cache_put(_BARS_CACHE, cache_key, result)
+    # This newly-built result is local and is not mutated after insertion.  Let
+    # the bar cache take ownership instead of deep-copying the full dataset;
+    # callers still get the requested copy behavior from _cache_get below.
+    _cache_put(_BARS_CACHE, cache_key, result, copy_value=False)
     return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
 
 def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True) -> dict[str, Any]:
