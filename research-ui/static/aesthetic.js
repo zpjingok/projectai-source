@@ -65,8 +65,8 @@ function renderMeta(view) {
   const it = view.item;
   const {s_period: slow, cross_period: fast} = it;
   $('meta').innerHTML = `
-    <div><span class="tag">${it.contract_id.split(':').pop()}</span><span class="tag">${it.timeframe}</span><span class="tag">${it.direction === 'long' ? '多头' : '空头'}</span></div>
-    <div>S 线：MA${slow}；${fast != null ? `近期 MA${fast} 顺势交叉 MA${slow}` : '近期没有更短均线交叉'}</div>
+    <div><span class="tag">${it.contract_id.split(':').pop()}</span><span class="tag">${it.timeframe}</span><span class="tag ${it.direction === 'long' ? 'direction-long' : 'direction-short'}">${it.direction === 'long' ? '多头' : '空头'}</span></div>
+    <div><span class="s-line-summary">S 线：MA${slow}；</span>${fast != null ? `近期 MA${fast} 顺势交叉 MA${slow}` : '近期没有更短均线交叉'}</div>
     <div>顺势的较长均线：${view.trend_periods.length ? view.trend_periods.map(p => 'MA' + p).join('、') : '无'}</div>
     <div>当前标注：${it.label ? LABEL_TEXT[it.label] + (it.reason ? '（' + it.reason + '）' : '') : '未标'}</div>`;
   const shown = [...(fast != null ? [fast] : []), slow, ...view.trend_periods];

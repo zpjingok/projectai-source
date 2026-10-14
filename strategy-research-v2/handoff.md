@@ -1,3 +1,100 @@
+## 2026-10-14 本轮研究台源码上传范围
+
+- 目标：私有仓zpjingok/projectai-source的main。本批纳入研究台静态界面、均线底层绘制、MA标注保存及冻结几何修复、相关测试、当前需求和本交接。采集改动、提示词/发布脚本、审美识别算法、正式样本与对象数据保持本机，未纳入本批。
+- 发布前核对：8组前端CJS回归、MA标注/冻结几何/审美features-loop共37项Python测试；实际UI证据见下方各节。推送结果以本批Git提交与远程main核对为准，下方旧节“GitHub未同步”为当时状态。
+
+## 2026-10-14 入场K线快捷键与持续绘制
+
+- 裸1经输入/弹框/IME/修饰键/研究类型保护后复用setMode；提交K框保持entry-candles模式。Esc先清drag/preview再释放capture，正常pointerup同样先清drag，防lostpointercapture误退及取消后误提交。保存逻辑不改。
+- frontend定向及JS语法通过，Astra独立复核通过；aesthetic相关18项通过。8780独立tab按1，点单K后工具active，直接拖选组合后仍active，框宽42.857px；Esc回浏览且框保留；备注输入1保持浏览。未保存正式样本，用户原页未刷新。截图`../runtime/tests/sticky-entry-k-20261014/sticky.jpg`。GitHub未同步。
+
+## 2026-10-14 统一入场K线工具
+
+- index.html两处工具入口合并，app.js统一pointerup提交按首末柱判定单K/组合；click不再二次提交。工具过滤、提示、preview、saved页新建入口同步，保存字段不变。
+- frontend回归及语法通过；Astra独立复核通过；aesthetic相关18项通过。正式8780独立tab点击生成宽3.896px单K框，拖动550到590生成宽42.857px组合框，均保存可用；未保存正式样本，原用户页面未刷新。截图`../runtime/tests/unified-entry-k-20261014/combo.jpg`。GitHub未同步。
+
+## 2026-10-14 审美复核信息颜色
+
+- 仅改static/aesthetic.html样式、aesthetic.js renderMeta展示class/span；无后端、识别、队列、保存或用户记录改动。实际模型/档位未核实，本轮小型可逆UI改动未另调度。
+- JS语法通过；aesthetic features/loop共18项通过。独立浏览器实际出图，多头背景rgb(253,232,232)、空头rgb(228,244,233)、S线文字rgb(124,58,237)；右箭头由第1条切到第2条，已标仍50/50。未提交评价、未修改备注。截图`../runtime/tests/aesthetic-colors-20261014/long.jpg`、`short.jpg`。用户原页未刷新；GitHub未同步。
+
+## 2026-10-14 均线高亮笔右侧空白区松手修复
+
+- 根因：拖动端点只搜索指针附近的真实柱；松手位置超过最后一根柱后返回空，沿用上一事件的端点。快速拖动时该端点可能仍是起点，形成难以察觉的单柱标记。
+- 修改 `research-ui/static/app.js`：拖动与松手在右侧空白区时吸附到当前可见的最后一个已完成且该均线有值的柱；普通线内吸附、左侧空白区及范围完整性校验保持原规则。保存失败的提示补充“范围内”的限制。`tests/test_ma_brush.cjs` 增加右端、左端和末柱未完成的用例，并对齐已存页直接新建的现行工具状态。
+- 验证：`node --check research-ui/static/app.js`、`tests/test_ma_brush.cjs`、`tests/test_frontend.cjs`、审美相关 18 项均通过。正式 8780 服务的独立浏览器页上，MA50 从 2026-09-22 拖至 10-14 最后行情右侧空白区，首次即生成 1 段，末端为 2026-10-14 00:00；未点击保存，验证页已关闭，用户原页未刷新。`/aesthetic.html` 实际出图确认。GitHub 未同步。
+- 限制：本次只核对了一个真实画笔拖动样本，尚未覆盖用户所有偶发路径。若原页面有未保存草稿，先保存，再刷新以加载新代码。实际模型/思考档位未核实，本轮未另行调度。
+
+## 2026-10-14 已存页直接绘图新建
+
+- app.js区分普通saved工具入口与inline旧样本编辑。新建清editingId/revision/context、预览及旧异步令牌，保留chart/bars/dataset及视窗；旧编辑上下文不转新建。当前与savedBrowseOrigin隐藏草稿均有取消保护，reviewCaptureSession排除。
+- frontend定向回归及JS语法通过，Astra独立复核通过；aesthetic相关11项通过。实际8780普通saved页可见且启用趋势线笔、S线笔、回调结束点等，点趋势线笔转current空草稿并进入ma-brush，合约保持IM，尚无标注时保存禁用。截图`../runtime/tests/saved-tools-new-20261014/saved-tools.jpg`。未保存或改写正式样本，未刷新用户原页；GitHub未同步。
+
+## 2026-10-14 行情直接显示已存标注
+
+- 有效renderer删除cluster/status输出；历史均线用冻结display_points，K框保留原价位，缺失时间断线。修复geometry导出过时的跨判断点拒绝，不改研究因果cutoff。
+- frontend、underlay通过，geometry+MA标注19项、aesthetic相关11项通过；Astra独立复核通过。8780只读载入S-Trend-Pullback-Resume/S-0006，均线高亮与历史K框可见，cluster为0，无历史行情状态文字。截图`../runtime/tests/saved-overlay-clean-20261014/clean-overlay.jpg`。
+- 正式服务按原命令重启PID79183，未保存正式样本、未刷新用户原页，GitHub未同步。任意live窗口视觉验收未完成，当前截图是载入样本后的视图。
+
+## 2026-10-14 当前编辑层入场辅助线隐藏
+
+- 根因：上一轮仅处理历史及冻结层，载入样本后的drawAnnotations仍输出主入场虚线和文字。现对主入场保留圆点，移除line/text；离场及入场数据不变。
+- 实际浏览器只读加载STR-V2-0010/S-0013：已存样本直接编辑、切换当前样本均为0条主入场线、0个“入场点”文字、1个编辑圆点。蓝色K框保留。截图：`../runtime/tests/entry-editor-guide-fix-20261014/entry-fixed.jpg`。未保存正式数据，未刷新用户原页。
+- frontend定向回归、JS语法通过；Astra独立复核通过；11项aesthetic相关单元测试通过。实际每日审美出图未在本次验证。GitHub未同步。
+
+## 2026-10-14 K线入场框浅蓝色
+
+- 修改styles.css的entry-candles当前/selected/preview/历史/frozen样式；app.js仅为预览补专属展示class，不改框坐标或保存数据。普通stroke为rgba(0,112,192,0.82)，fill为rgba(0,112,192,0.15)，保留5/3虚线；选中态更强。
+- 正式页面只读载入STR-V2-0010/S-0013，当前框及两个历史框计算样式均与上述一致。未保存正式样本，未刷新原用户页面；只读验证页已关闭。截图 `../runtime/tests/candle-box-blue-20261014/blue-box.jpg`。
+- Astra只读确认样式覆盖和范围通过；JS语法/CRLF diff通过，11项AES相关测试通过；未为纯视觉改动新增测试文件或运行完整前端回归。GitHub未同步。
+
+## 2026-10-14 历史入场线/标签隐藏与默认成功
+
+- **改动：**只改实际生效的历史geometry与冻结点renderer，entry_time/decision_time标记不再输出guide/text，圆点和框保留；同柱同价entry/exit仍正确显示exit。新草稿outcome默认为success，所有旧样本仍按存值/缺失pending载入，category不变。
+- **验证：**frontend定向回归、语法/diff通过，Astra独立只读复核通过。8798隔离UI：空草稿success，载入fixture S-0001保持pending，清空后success，S-0002保持failure；历史层2个circle、0条line、可见文字仅两个入场K框与簇标签，无“入场点”。截图 `../runtime/tests/entry-overlay-default-20261014/overlay-default.jpg`，结果 `validation.json`。未保存/删除正式样本；测试服务已停止，副本保留。
+- **fixture说明：**初次复用此前K线fixture发现样本已soft-delete，原因是前次删除验收的copytree保留project-relative folder引用，实际删除发生在更早的runtime/tests/candle-entry-20261014/store，而非新的auto-confirm-store子目录；两者均为隔离测试资料，正式树未触及。当前8798改为Store新建策略并断言所有folder都在新fixture root，再用只读取得的正式行情/标注创建pending/failure测试资料。前次删除验收的UI结论不变，其实际隔离样本路径在此纠正；不能将copytree视为Store完整隔离。
+- **部署：**仅前端，原页保存工作后刷新生效；未自动刷新用户原页面。GitHub未同步。
+
+## 2026-10-14 已存删除后保留标签页
+
+- **根因与修改：**原删除成功后调用selectStrategy重新载入，默认切回current并重置编辑器。现改为局部移除列表、更新计数，不调用selectStrategy或setRightPane；删除其他样本保留草稿/行情，删除当前样本清理其编辑身份并继续留在saved。
+- **保护与测试：**保存/载入期间拒删，成功响应核对策略及选择序号；取消和失败不改上下文，删除成功才使旧预检失效。frontend定向测试覆盖上述路径并通过，语法/diff通过；Astra独立只读复核无阻塞。11项AES相关测试通过。
+- **实际浏览器限制：**8796使用先前K线隔离fixture的副本，未访问正式样本执行删除。第一次实际点击测试删除时，原生confirm使CDP控制阻塞，getJsDialog未识别对话框；请求用户手动取消。未将这次尝试标为实际UI通过，未绕过受限的Codex原生应用控制。
+- **证据与状态：**`runtime/tests/saved-delete-20261014/fixture.json`记录隔离根与进程；自动确认测试fixture8797亦因同一原生对话框阻塞导致点击不生效，未标为通过；两个隔离根回读均保留2样本，没有实际删除。验证记录 `../runtime/tests/saved-delete-20261014/validation.json`。用户已手动取消8796确认框；随后重启8797测试fixture并实际验证：删除S-0002后仍saved、S-0001未保存备注保留且保存可用；删除正在编辑的S-0001后仍saved，计数0。后端回读为空列表，正式删除0。截图 `../runtime/tests/saved-delete-20261014/after-delete.jpg`，`validation.json`已更新passed。测试服务再次停止，副本保留。代码修复与隔离UI验证已完成，GitHub未同步。
+
+## 2026-10-14 取消排序与K线入场专用工具（已实现、隔离UI通过）
+
+- **用户范围：**取消自定义顺序及上下移，保留最近策略；入场K线研究仅单K点击与组合K拖选，自动入场K为本柱/组合最后柱。单K虚框上下为high/low，左右为邻柱中点。
+- **设计：**沿用entry_candles与entry_time，schema和服务均允许start=end，无需后台格式变更；重新选柱时自动收盘口径，不将完整OHLC回填开盘。旧样本打开不改写，重选才更新。仅适用entry+candles，保留MA/evolution工具。
+- **隔离环境：**`runtime/tests/candle-entry-20261014/store`复制正式STR-V2-0010中两个样本及其冻结行情，用新身份创建副本；8794进程仅使用该根。正式树只读。元数据见 `../runtime/tests/candle-entry-20261014/fixture.json`。
+- **分工：**Astra High方案和只读复核，Luna High施工，主代理实际UI与保存回读验证。其他已有改动保留，未做GitHub同步。
+- **实现：**app.js/index.html/styles.css取消排序控件、事件、读取旧顺序和对应样式；保留last strategy。新增入场单K/入场K线组合，current/preview/frozen/history/scan/命中检测共用半柱边界几何；只在新选择时更新entry_candles/entry_time/close，未放宽后台。
+- **实际UI：**8794副本S-0001原revision1；点击单K保存revision2，start=end=entry_time=1783555200，low4672/high4869与冻结柱相等；虚框宽12px。反向拖选11柱保存revision3，high4926/low4623，入场为末柱；正向拖选10柱保存revision4，high4975/low4623，entry_time=end。刷新并重开后虚框宽120px、工具仍仅两项，排序控件数0。结果 `../runtime/tests/candle-entry-20261014/browser-evidence.json`，截图 `single-k.jpg`、`combo-k.jpg`。
+- **自动与复核：**8套CJS前端测试、语法与diff检查通过；schema等时间框验证通过。11项AES相关测试通过。自动日志 `../runtime/tests/candle-entry-20261014/frontend-tests.json`。Astra独立只读复核无阻塞项。此前每日审美队列准备问题不在本轮修改范围，未提交AES评价。
+- **状态：**功能与隔离UI通过，未执行正式样本测试保存；本轮仅前端刷新即可生效，不重启后台。未清除用户原浏览器偏好或旧样本，不自动刷新用户原页面。另开正式新版，选STR-V2-0010后刷新确认仍恢复K-好K、两项工具可见；截图 `../runtime/tests/candle-entry-20261014/production-tools.jpg`。8794隔离服务验收后停止，副本和证据保留。
+
+## 2026-10-14 已存列表直接编辑与行内保存（已实现、隔离UI通过）
+
+- **本轮范围：**当前样本保存区移至备注下；已存列表点击即进入可编辑状态，列表仍可见且工具与新建一致；每行编辑左侧增加保存，复用同一保存管线。取代此前“已存只读、切当前才可编辑”行为。
+- **高亮位置：**用户已明确确认笔迹位于蜡烛背后。新增 `static/ma-underlay.js` 作为维护源，生成内联副本置于app.js；当前服务 `/static/ma-underlay.js` 404，因此页面不依赖此地址。前端测试强制源码与内联副本一致；原生LineSeries在candle以下，4px替代旧SVG6px，基础均线与其它注释保持原职责。只消费冻结兼容几何数据，gap/缺值断段、单点保留。
+- **保护：**保留未保存确认、版本号及并发保护；列表非当前编辑行禁止保存。保存后继续编辑原样本并保留更新后revision，切页签仅切面板不重新载入。
+- **隔离验收准备：**8793服务使用 `runtime/tests/saved-inline-edit-20261014/store`，由正式STR-V2-0012/S-0001与S-0003只读取得行情和标注创建副本。早期准备尝试因server-owned字段拒绝，未写入样本；移除这些服务端身份字段后创建两个副本。正式树未用于测试保存。服务与样本信息见 `../runtime/tests/saved-inline-edit-20261014/fixture.json`。
+- **模型分工：**Astra High只读规划与复核，Luna High实施编辑流程及独立高亮模块，主代理进行真实UI与隔离保存验证。其他已有脏改动继续保留，不做GitHub同步。
+- **实际UI验证：**8793副本已存页点击S-0001后仍留列表，完整画笔启用，备注面板隐藏。切当前填写备注再回列表，S-0001保存启用，S-0002禁用。连续两次真实行内保存使revision1→2→3；再在已存页用趋势线笔实际新增MA60段（7→8段），保存revision4，总样本数仍2，S-0002维持revision1。未执行正式样本测试保存。回读证据：`../runtime/tests/saved-inline-edit-20261014/browser-save-evidence.json`。
+- **布局与截图：**按钮矩形实测noteBottom227.5、saveTop246.5、maTop332.5，顺序正确。截图 `../runtime/tests/saved-inline-edit-20261014/saved-inline.jpg`、`save-below-note.jpg`。实际页面无JS错误，原生高亮加载后蜡烛边界保持可见。
+- **自动验证：**8套CJS前端回归、11项AES相关测试通过；发布同步测试10项因本机缺PowerShell全部跳过，不记为通过。日志 `../runtime/tests/saved-inline-edit-20261014/frontend-tests.txt`。Astra最终只读复核无阻塞问题；每日审美页面此前持续准备队列的独立问题本轮未解决，未提交AES评价。
+- **状态：**功能与隔离UI通过；正式保存未以测试方式写入。无需重启后台，本轮前端刷新生效；用户原页面不自动刷新，以保护未保存工作。已另开8780正式新版并载入S-0001，仅进入编辑未写入；截图 `../runtime/tests/saved-inline-edit-20261014/production-ui.jpg`。8793隔离服务验收后已停止，副本及证据保留。
+
+## 2026-10-14 12:56 长高亮保存400的正式部署修复
+
+- **用户报错：**`ma_segments[0] classified segment must end at or before main_judgment_time`。截图为碳酸锂60m，回调结束点早于趋势线/S线高亮终点。
+- **根因：**磁盘 `ma_annotations.py` 于12:06修改、前端12:07修改，正式Python PID38307却于01:34启动；静态前端已新、内存后端仍旧。此前8792隔离保存成功并未部署到8780。
+- **实际操作：**核对旧进程绝对路径和正式storage root；未发现queued/running扫描manifest；仅停止PID38307并启动PID24631，仍使用本项目`.venv`、8780和`strategy-research-v2`，压缩环境值1。未修改业务代码/策略定义，未刷新浏览器。
+- **验证：**`tests.test_ma_annotations` 12项通过；正式strategies接口HTTP200，新进程12:56:07启动。服务证据：`../runtime/logs/save-fix-20261014/restart.txt`、`service-check.json`、`server.log`。
+- **草稿与限制：**检查时浏览器已转到SSE.000852/30m的S-0001，与用户截图lc/60m不同；返回保留的编辑上下文仍为该SSE样本，故未代存无关样本、未新增正式测试修订。截图中的失败草稿未执行最终重试，不声称已经保存该草稿。用户可回原碳酸锂草稿直接再点保存，无需先刷新。
+- **因果边界：**长段以pre_judgment_end_time/post_judgment_bar_count标出前后范围，不物理删去后段research_points；入场研究仍需按main_judgment_time截断。本轮不声称完成所有消费方前视偏差验证。
+- **隔离保存验证：**已通过：使用现有fixture在 `runtime/tests/save-fix-20261014/isolated-store` 新增、更新到revision2并重开Store回读；判断点3，高亮end5→6，前段截止3，后段根数2→3，备注保持。证据 `../runtime/tests/save-fix-20261014/evidence.json`。未访问正式研究树执行测试写入。Astra High只读定位，Luna High隔离验证，主代理执行正式重启与页面检查。未做GitHub同步。
+
 ## 2026-10-14 策略排序、最近选择与样本直接查看
 
 - **用户范围：**策略支持自定义顺序，启动恢复上次选中策略；点击已存样本直接加载冻结行情和标注，不弹详情框。回调结束判断点时间约束本轮不变。
@@ -95,6 +192,10 @@ runtime/python/cpython-3.12.10-macos-aarch64-none/bin/python3.12 research-ui/scr
 - 三种手绘关系与曲率拐头（2026-10-14）：见需求文档同日条目；原图保存在 `shotcut/均线S形态手绘/`。候选池格式升为 v5。隔离实测（标注副本）：发现 898,887、保留 149,546 个；每日首次生成约 6 分钟；队列＝随机 20＋对照 9（图1/2/3 各 3）＋边界 13＋相似 8。重算特征后，34 条“像”中 32 条被识别为 S 已形成（修改前 11 条）。临时核对（任一 S 线、决策柱及前 2 根，未写入周报）：图2 判像 7/10、图3 19/31、图1 2/8、都不是 6/18，整体 34/67。样本很少，且标注并非随机抽样、种子全为“像”，只能作为方向参考。周报的分类只按机器为该候选选的 S 线计算，会低估匹配程度。10 项测试通过。
 - S 形识别核对（2026-10-14 新增 `aesthetic/recognition.py`）：对每个用户样本，在用户的回调结束判断点上检查机器是否认出 S，未认出时给出是哪一条不满足（无顺势较长均线／斜率没降到 1/3 以下／回调前顺势段太短／斜率尚未拐头／回调太短），并列出前后 3 根内的候选事件和对应的手绘类型；用户标了机器不支持的 S 线（如 MA60）也会列出。基线（标注副本，2026-10-14）：可核对 6 个样本全部认出，但 6 个的 S 线都是机器推断（旧样本没有用回调结束判断高亮笔），所以还不算真正的核对；另有 3 个缺回调结束判断点（0006 S-0007、S-0008，0012 S-0001）。运行方式与处理原则写入根 `AGENTS.md`。
 - 多个 S（2026-10-14）：新增 `s_group_below`、`s_group_above`、`s_prior_waves`，候选池格式升为 v6；11 项测试通过（新增“同一根线第二个 S 被计数”）；单个数据集（IM 30m，8068 根）生成候选 1.85 秒，增量可忽略。核对用户新画的 STR-V2-0012 两个样本：S-0001（SSE.000852 30m 空，MA5/10/20 同时走 S）在 MA20 末段识别为 S 已形成、下方 3 根同时走 S；S-0002（GFEX.lc 60m 多，MA5/10）在 MA10 末段识别为 S 已形成、下方 2 根同时走 S；两个都是各线只走一个 S。两个样本都缺回调结束判断点，用户表示会在研究台补上，补上前不计入种子。识别核对报告已加“同时走 S 的相邻均线”“之前已走过的 S”两列。
+- 共振（2026-10-14，用户就 S-0007 说明）：MA20 在 12-31 收盘那根斜率仍为正，但相对近端从约 1547 降到 605，判断点（01-05 16:00）回升到约 951，与 MA10 拐头相差 1 根。旧的“降到很久以前均速的 1/3”看不到这次轻微加速。新增 `local_bend`、`turn_sync_count`、`turn_sync_strength`（最近 8 根、彼此相差不超过 3 根）；候选池升为 v8。判断点上 MA10 的同步根数为 5，MA20 这次放缓 0.63（小于 1，即轻微）。识别核对在各 S 线后追加“近 N 根前斜率再放缓后回升”。18 项审美测试通过。
+- 多根 S 线取拐头最近的一根（2026-10-14 用户接受）：不再取所标最慢均线。`_s_from_marked` 在回调结束点及之前为每根已标 S 线找斜率见底，取最靠近该点的一根作触发 S 线（并列取较短周期）；都还没拐头则仍用最慢的，以免改成机器推断。其余已标线仍计入 `s_group_*`。16 项审美测试通过。核对：S-0007 由 MA20（40 根前见底、点附近无事件）改为 MA10（1 根前见底、点上有事件、图2）；S-0015 改为 MA5。S-0011／S-0012 只标了一根，时机问题仍在。
+- 1 根即可（2026-10-14，用户就 S-0014 说明）：去掉“回调前顺势 / 回调至少 2 根”的硬门槛（`MIN_RUN=1`），1 根趋势后走平也算进入回调。`s_present`、拐头事件、候选恢复事件、识别核对文案一并改。候选池升为 v7。新增测试 2 项，审美测试 13 项通过。重跑识别：S-0014 现为已识别、图1（回调 1 根、间距 0.87 ATR）；用户指定 S 线的样本 11/11 已识别。
+- 研究台画笔调整（2026-10-14）：①`ma_annotations.py` 取消越过判断点即报错，改为记 `pre_judgment_end_time`／`post_judgment_bar_count`（仅越过时出现，旧样本无变化）；②`static/app.js` 去掉放置判断点与画笔时的两处拦截，`mainJudgmentAllowsSegment` 恒为真；③按钮与提示文字改名为趋势线笔／S 线笔／回调结束点；④默认研究提示词唯一源 `prompts/research_review.md` 第 66、68 行改为新规则（越过部分仅供后续持仓／离场研究，不得作为入场特征），已刷新 0006、0010、0011、0012 的生成副本（只变提示词与索引刷新时间），`test_evolution_review_prompt` 通过；⑤`aesthetic/recognition.py` 增加“各 S 线笔均线在判断点前的状态”列。验证：前端纯测试通过；后端 270 项中仅原有 2 项（索引字段 `main_judgment_time`、`purpose`）失败，与本次无关；`test_ma_annotations` 已改为断言越过时可保存并带两个新字段。隔离服务 8792（策略副本 `runtime/tests/ui-s-line/store`）实测：给 0012 S-0001 副本设回调结束点 10-08 19:00，MA5/10/20 与四根趋势线越过 1–10 根仍保存成功；页面截图 `runtime/tests/ui-s-line/01-S线笔越过回调结束点.png`。正式 8780 需用户重启后生效。
 - 当前种子的 S 线全部为机器推断：旧样本没有用回调结束判断高亮笔标出 S 线。新策略 STR-V2-0012 的 S-0001 缺少回调结束判断点，暂未计入种子。
 - 级别不作为特征（用户说明：规则在任何级别都适用）。曾短暂加入级别特征，模型因大级别只有种子“像”而学到“级别越大越像”，属样本来源偏差，已随该特征一并移除。
 - 记录：`AES-审美复核/labels.jsonl`（追加式事件，含候选冻结特征）、`seeds.json`、`models/<级别>-<标签版本>.json`、`reports/`。候选池缓存 `runtime/state/aesthetic/pool.json`（约 57MB，已被 .gitignore 排除，可随时重建）。

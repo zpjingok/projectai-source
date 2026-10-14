@@ -14,14 +14,15 @@ assert.match(styles, /\.ma-segment-list\s*\{[^}]*gap:\s*3px/s,
   'the segment list keeps rows compact');
 assert.doesNotMatch(styles, /\.ma-segment-list\s*\{[^}]*max-height:/s,
   'the segment list grows inside the annotation panel scroll area');
-assert.match(markup, /id="sampleNote"[\s\S]*id="maSegmentPanel"[\s\S]*class="draft-actions"/,
-  'the MA segment editor sits after the sample note and before sticky save actions');
+assert.match(markup, /id="sampleNote"[\s\S]*class="draft-actions"[\s\S]*id="maSegmentPanel"/,
+  'save actions sit after the sample note and before the MA segment list');
+assert.match(source, /ResearchMAUnderlay\?\.sync\(/, 'user MA strokes use the native underlay below candles');
 assert.match(source, /state\.mode==='ma-brush'\|\|/,
   'the generic box handler must leave brush pointer input to its dedicated handler');
 assert.match(source, /function setRightPane\([^]*?renderQuickDrawingTools\(\)/,
   'changing between current and saved panes refreshes brush availability');
-assert.match(source, /finally\{state\.sampleSaveInFlight=null;[^]*?renderQuickDrawingTools\(\);\}/,
-  'settling a save refreshes tools after the save lock is released');
+assert.match(source, /finally\{state\.sampleSaveInFlight=null;[^]*?renderQuickDrawingTools\(\);if\(token\.keepEditor&&token\.savedIdentity\)drawAnnotations\(\);\}/,
+  'a retained editor redraws after the save lock is released');
 
 const elements = new Proxy({}, { get: (o, k) => o[k] ||= {
   innerHTML: '', textContent: '', value: '', hidden: false, disabled: false,
@@ -71,6 +72,18 @@ assert.equal(ui.closestMaRowAtX(20, 5).period, 5,
   'a drag that crosses another MA continues to use its locked period');
 assert.equal(ui.closestMaRowAtX(30, 5), null,
   'the endpoint search will not jump across an incomplete bar to a distant completed bar');
+assert.equal(ui.maBrushEndpointAtX(90, 5).row.time, 40,
+  'a release in the empty space to the right reaches the last visible completed MA bar');
+assert.equal(ui.maBrushEndpointAtX(-20, 5), null,
+  'the right-edge fallback does not change drags into empty space on the left');
+assert.equal(ui.maSegmentFromDrag(5, bars[3], ui.maBrushEndpointAtX(90, 5).row, 'right-edge').end_time, 40,
+  'a right-edge release can commit at the last completed bar');
+state.bars = [...bars.slice(0, 2), { ...bars[2], is_complete: false }];
+state.chart = { timeScale: () => ({ timeToCoordinate: t => Number(t), coordinateToLogical: x => Number(x) / 10 - 1, getVisibleLogicalRange: () => ({ from: 0, to: 2 }), width: () => 1000 }) };
+assert.equal(ui.maBrushEndpointAtX(90, 5).row.time, 20,
+  'the fallback stops before an unfinished final bar');
+state.bars = bars;
+state.chart = { timeScale: () => ({ timeToCoordinate: t => Number(t), coordinateToLogical: x => Number(x) / 10 - 1, getVisibleRange: () => ({ from: 0, to: 100 }), getVisibleLogicalRange: () => ({ from: 0, to: 3 }), width: () => 1000, height: () => 360 }) };
 state.hiddenMa.add(10);
 assert.equal(ui.maBrushCandidateAt(10, 130), null, 'hidden MA lines are not eligible for snapping');
 state.hiddenMa.clear();
@@ -109,10 +122,10 @@ assert.equal(elements.mainJudgmentPointBtn.hidden, false, 'main judgment point i
 assert.equal(elements.maSegmentPanel.hidden, false, 'saved highlights reappear in the current-sample panel');
 state.rightPane = 'saved';
 ui.renderQuickDrawingTools();
-assert.equal(elements.maBrushModeBtn.hidden, true, 'the brush is inactive in the saved-samples pane');
-assert.equal(elements.trendContextBrushBtn.hidden, true, 'the semantic pen is inactive in the saved-samples pane');
-assert.equal(elements.mainJudgmentPointBtn.hidden, true, 'the judgment point is inactive in the saved-samples pane');
-assert.equal(elements.maSegmentPanel.hidden, true, 'the current-sample editor is hidden in the saved-samples pane');
+assert.equal(elements.maBrushModeBtn.hidden, true, 'entry MA still uses the two purpose-labeled pens in the saved-samples pane');
+assert.equal(elements.trendContextBrushBtn.hidden, false, 'the semantic pen can start a new sample from the saved-samples pane');
+assert.equal(elements.mainJudgmentPointBtn.hidden, false, 'the judgment point can start a new sample from the saved-samples pane');
+assert.equal(elements.maSegmentPanel.hidden, false, 'the brush controls stay available when saved view allows a new sample');
 state.rightPane = 'current';
 state.sampleSaveInFlight = {};
 ui.renderQuickDrawingTools();

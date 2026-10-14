@@ -91,8 +91,6 @@ def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: st
             raise ValueError(f"ma_segments[{seg_idx}] time range is invalid")
         period = raw["period"]
         semantic_role = raw.get("semantic_role", "unclassified")
-        if judgment and semantic_role != "unclassified" and last > judgment[0]:
-            raise ValueError(f"ma_segments[{seg_idx}] classified segment must end at or before main_judgment_time")
         if start[1].get("is_complete") is not True or end[1].get("is_complete") is not True:
             raise ValueError(f"ma_segments[{seg_idx}] endpoints must be completed bars")
         for idx in range(first, last + 1):
@@ -195,5 +193,12 @@ def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: st
         semantic_role = raw.get("semantic_role", "unclassified")
         if "semantic_role" in raw:
             enriched["semantic_role"] = semantic_role
+        # A classified segment may run past the judgment bar to record what the
+        # user watched afterwards (hold / reduce / exit research).  Only the part
+        # up to the judgment bar is entry evidence.  Fields appear only when the
+        # segment actually extends past it, so older samples stay unchanged.
+        if judgment and semantic_role != "unclassified" and last > judgment[0]:
+            enriched["pre_judgment_end_time"] = _bar_time(judgment[1]) if first <= judgment[0] else None
+            enriched["post_judgment_bar_count"] = last - max(judgment[0], first - 1)
         output.append(enriched)
     return output

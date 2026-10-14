@@ -138,9 +138,9 @@ def _collect_intervals(geometry: dict[str, Any], index: dict[str, int], bars: li
                 valid_closes += 1
         if valid_closes < period - 1:
             raise ValueError("MA annotation has insufficient frozen warmup bars")
-        role = segment.get("semantic_role", "unclassified")
-        if judgment_index is not None and role != "unclassified" and last > judgment_index:
-            raise ValueError("classified MA annotation ends after main judgment anchor")
+        # The saved drawing may intentionally extend beyond the main judgment point.
+        # Keep the full frozen display points here; downstream research evidence still
+        # uses pre_judgment_end_time from ma_annotations.py for causal evaluation.
         intervals.append((warmup, last))
     return _merge_intervals(intervals)
 

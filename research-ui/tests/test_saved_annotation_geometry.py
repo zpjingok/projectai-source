@@ -43,10 +43,15 @@ class SavedGeometryTests(unittest.TestCase):
         self.assertEqual(result["dependencies"][0]["bars"][-1]["time"], 10)
         self.assertLess(sum(len(window["bars"]) for window in result["dependencies"]), len(self.snapshot["bars"]))
 
-    def test_classified_segments_cannot_extend_after_main_judgment_point(self):
-        sample = {**self.sample, "main_judgment_time": 9}
-        with self.assertRaisesRegex(ValueError, "after main judgment anchor"):
-            build_saved_annotation_geometry(sample, self.snapshot)
+    def test_classified_segment_keeps_full_display_geometry_after_judgment(self):
+        segment = {**self.sample["ma_segments"][0], "end_time": 11,
+                   "display_points": [{"time": 8, "value": 8}, {"time": 9, "value": 9},
+                                      {"time": 10, "value": 10}, {"time": 11, "value": 11}]}
+        sample = {**self.sample, "main_judgment_time": 9, "ma_segments": [segment]}
+        result = build_saved_annotation_geometry(sample, self.snapshot)
+        self.assertEqual(result["geometry"]["main_judgment_time"], 9)
+        self.assertEqual(result["geometry"]["ma_segments"][0]["end_time"], 11)
+        self.assertEqual(result["dependencies"][0]["bars"][-1]["time"], 11)
 
     def test_legacy_segment_projects_as_unclassified(self):
         sample = dict(self.sample)

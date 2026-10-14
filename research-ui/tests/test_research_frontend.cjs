@@ -9,7 +9,7 @@ for (const id of ['researchMetaTools','metaFamily','metaGroups','metaMainMa','me
 }
 assert.match(markup,/data-mode="observation-point"/,'observation anchor click mode is present');
 assert.match(markup,/data-mode="confirmation-point"/,'confirmation anchor click mode is present');
-assert.match(markup, /<script src="\/dynamic-ma\.js"><\/script><script src="app\.js"><\/script>/);
+assert.match(markup, /<script src="\/dynamic-ma\.js"><\/script><script>[\s\S]*ResearchMAUnderlay[\s\S]*<\/script><script src="app\.js"><\/script>/);
 assert.match(styles, /\.research-meta-tools input,[\s\S]*width:\s*100%/);
 assert.match(styles, /font:\s*9pt var\(--sans\)/);
 assert.match(markup,/id="candidateRuleStatus"[\s\S]*id="refreshRulesBtn"[\s\S]*id="openRuleImportBtn"/,'research rules are discovered from the strategy, with manual JSON import under advanced controls');

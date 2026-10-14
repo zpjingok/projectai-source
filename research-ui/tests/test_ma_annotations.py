@@ -141,13 +141,17 @@ class MaAnnotationTests(unittest.TestCase):
         self.assertEqual(enriched["decision_time"], 2)
         self.assertEqual(enriched["confirmation_time"], 1)
 
+        self.assertNotIn("post_judgment_bar_count", enriched["ma_segments"][0])
         payload["ma_segments"][0]["end_time"] = 6
-        with self.assertRaisesRegex(ValueError, "at or before main_judgment_time"):
-            enrich_sample(payload, {"dataset_id": payload["dataset_id"], "contract_id": payload["contract_id"],
-                                    "timeframe": payload["timeframe"], "bars": rows})
+        seg = enrich_sample(payload, {"dataset_id": payload["dataset_id"], "contract_id": payload["contract_id"],
+                                      "timeframe": payload["timeframe"], "bars": rows})["ma_segments"][0]
+        self.assertEqual(seg["end_time"], 6)
+        self.assertEqual(seg["pre_judgment_end_time"], rows[5]["source_time"])
+        self.assertEqual(seg["post_judgment_bar_count"], 1)
         payload["ma_segments"][0]["semantic_role"] = "unclassified"
-        self.assertEqual(enrich_sample(payload, {"dataset_id": payload["dataset_id"], "contract_id": payload["contract_id"],
-                                                 "timeframe": payload["timeframe"], "bars": rows})["main_judgment_time"], rows[5]["source_time"])
+        seg = enrich_sample(payload, {"dataset_id": payload["dataset_id"], "contract_id": payload["contract_id"],
+                                      "timeframe": payload["timeframe"], "bars": rows})["ma_segments"][0]
+        self.assertNotIn("post_judgment_bar_count", seg)
 
         rows[5]["is_complete"] = False
         with self.assertRaisesRegex(ValueError, "main_judgment_time bar is incomplete"):
