@@ -116,7 +116,7 @@ def _saved_annotation_projection(store, contract_id, timeframe):
                 sample_fields = ("id", "revision", "contract_id", "timeframe", "dataset_id", "time_basis", "purpose",
                                  "main_judgment_time",
                                  "entry_time", "entry_price", "exit_time", "exit_price", "decision_time", "observation_time",
-                                 "confirmation_time", "note", "title", "narrative", "source_match", "source_annotation",
+                                 "confirmation_time", "direction", "note", "title", "narrative", "source_match", "source_annotation",
                                  "manual_capture_source", "created_at", "updated_at", "chart_snapshot_status")
                 view = {key: sample.get(key) for key in sample_fields}
                 view["purpose"] = sample.get("purpose", strategy.get("purpose", "entry"))

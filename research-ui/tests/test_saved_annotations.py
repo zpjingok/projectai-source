@@ -29,6 +29,19 @@ class ProjectionTests(unittest.TestCase):
         self.assertNotIn("dataset_snapshot",result["samples"][0])
         self.assertEqual(result["errors"],[])
 
+    def test_direction_is_projected_without_loading_snapshots(self):
+        class FakeStore:
+            def list(self): return [{"id": "STR", "name": "方向"}]
+            def samples(self, sid):
+                return [
+                    {"id": "LONG", "contract_id": "tianqin:TEST", "timeframe": "1d", "direction": "long"},
+                    {"id": "SHORT", "contract_id": "tianqin:TEST", "timeframe": "1d", "direction": "short"},
+                    {"id": "UNKNOWN", "contract_id": "tianqin:TEST", "timeframe": "1d", "direction": "unknown"},
+                ]
+        result = server._saved_annotation_projection(FakeStore(), "tianqin:TEST", "1d")
+        self.assertEqual([sample["direction"] for sample in result["samples"]], ["long", "short", "unknown"])
+        self.assertTrue(all("dataset_snapshot" not in sample for sample in result["samples"]))
+
     def test_deleted_sample_is_excluded_and_timeframe_alias_is_canonicalized(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

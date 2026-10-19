@@ -1,5 +1,9 @@
 # 当前交接入口
 
+2026-10-19 新手工样本首段趋势线自动初选多空已实现并验证，手选优先且每个草稿只初选一次。标准见[根需求](../行情标注研究界面_需求.md)顶节，结果与证据见[研究台交接](../strategy-research-v2/handoff.md)顶节，使用见[WORKFLOW](../WORKFLOW.md)“首段趋势线初选方向”。本次未同步GitHub。
+
+2026-10-17 研究台“随机150根”及跳转后价格轴自动适配已实现并验证；手动调整价格轴造成的跳转空白已复现并修复。标准见[根需求](../行情标注研究界面_需求.md)顶节，实际结果与证据见[研究台交接](../strategy-research-v2/handoff.md)顶节，使用步骤见[WORKFLOW](../WORKFLOW.md)“随机查看未标注行情”。本轮代码尚未同步GitHub。
+
 本批次 `migration-tianqin-20261012-v1` 的唯一 Mac 部署与接续入口是根目录 [MAC_HANDOFF.md](../MAC_HANDOFF.md)。仓库分工见 [README.md](../README.md)，验收证据见 [migration/VALIDATION.md](../migration/VALIDATION.md)，研究范围与逐文件来源见 `migration/`。
 
 研究台需求沿用根目录《行情标注研究界面_需求.md》；采集规则沿用《天勤采集渠道_通用规则.md》。2026-10-13 用户另行授权的 Mac 单品种试验及全 15 品种正式采集发布均已完成，标准见根《天勤指数采集_需求与验收.md》，结果见路线 `tq-handoff.md`，证据见 `runtime/logs/mac-tq-full-20261013/`；原迁移阶段的 Mac 不采集分工不限制后续本机采集。Windows 路径与旧归档引用只作历史记录，不能用来恢复退役 Wind 或本批排除的 MT4 数据。
@@ -41,3 +45,11 @@ Mac 天勤全清单发布里程碑快照：[2026-10-13 归档](archive/20261013-
 - 固定 GitHub 恢复入口：[Release `mac-shared-research-20261014-v1`](https://github.com/zpjingok/projectai-source/releases/tag/mac-shared-research-20261014-v1)，源码tag指向 `5c401092419af687eb8a483d23a9b4f271ead08f`。
 - 覆盖556项正式研究树资料：329项随Git检出，227项由单个Release ZIP恢复；恢复说明与精确清单见 [`checkpoints/mac-shared-research-20261014-v1/README.md`](../checkpoints/mac-shared-research-20261014-v1/README.md)，发布与远端冷验回执见 [`PUBLICATION.json`](../checkpoints/mac-shared-research-20261014-v1/PUBLICATION.json)。
 - 后续研究数据、市场数据和本机运行备份不会自动进入固定tag；本机 `runtime/` 备份均保留。
+
+## 2026-10-14 已存样本直接编辑与行内保存
+
+本轮取代之前已存只读流程；标准见[根需求](../行情标注研究界面_需求.md)顶节，结果见[当前交接](../strategy-research-v2/handoff.md)顶节。截图和隔离保存回读证据位于 `../runtime/tests/saved-inline-edit-20261014/`。
+
+## 2026-10-14 取消排序与K线入场选择
+
+现行标准见[根需求](../行情标注研究界面_需求.md)顶节，结果见[当前交接](../strategy-research-v2/handoff.md)顶节。实际单K、正反组合及保存重开证据位于 `../runtime/tests/candle-entry-20261014/`。

@@ -42,7 +42,7 @@ function makeElement() {
 const elements = new Proxy({}, { get: (o, k) => o[k] ||= makeElement() });
 const debugLogs = [];
 const context = {
-  window: { LightweightCharts: null, addEventListener() {}, setInterval() { return 0; }, confirm() { return false; } },
+  window: { LightweightCharts: null, listeners: [], addEventListener(type, handler, options) { this.listeners.push({ type, handler, capture: options === true || Boolean(options?.capture) }); }, setInterval() { return 0; }, confirm() { return false; } },
   document: { getElementById: id => elements[id], querySelector: () => null, querySelectorAll: () => [] },
   fetch: () => new Promise(() => {}),
   ResizeObserver: class { observe() {} disconnect() {} },
@@ -193,13 +193,33 @@ ui.drawMALayer();
 assert.doesNotMatch(elements.maLayer.innerHTML, /ma-user-highlight/,
   'manual study attention clears when the chart enters match review');
 
-function dispatchChart(type, pointerId, { target = elements.chart, x = 10, y = 150 } = {}) {
-  const event = {
-    type, target, pointerId, button: 0, isPrimary: true, clientX: x, clientY: y,
-    preventDefault() {}, stopPropagation() {},
+function makePointerEvent(type, pointerId, { target, x = 10, y = 150, pointerType = 'mouse', buttons = type === 'pointerup' ? 0 : 1 } = {}) {
+  let stopped = false;
+  return {
+    type, target, pointerId, pointerType, buttons, key: arguments[2]?.key, button: 0,
+    isPrimary: arguments[2]?.isPrimary !== false, clientX: x, clientY: y,
+    preventDefault() {}, stopPropagation() { stopped = true; }, get propagationStopped() { return stopped; },
   };
+}
+function dispatchChart(type, pointerId, opts = {}) {
+  const event = makePointerEvent(type, pointerId, { target: opts.target || elements.chart, ...opts });
+  for (const item of context.window.listeners.filter(x => x.type === type && x.capture)) item.handler(event);
+  if (event.propagationStopped) return event;
   const listeners = elements.chart.listeners.filter(item => item.type === type);
-  for (const item of [...listeners.filter(x => x.capture), ...listeners.filter(x => !x.capture)]) item.handler(event);
+  for (const item of [...listeners.filter(x => x.capture), ...listeners.filter(x => !x.capture)]) {
+    item.handler(event);
+    if (event.propagationStopped) break;
+  }
+  return event;
+}
+function dispatchWindow(type, pointerId, opts = {}) {
+  const event = makePointerEvent(type, pointerId, { target: opts.target || { id: 'outside-control', tagName: 'BUTTON' }, ...opts });
+  const listeners = context.window.listeners.filter(item => item.type === type);
+  for (const item of [...listeners.filter(x => x.capture), ...listeners.filter(x => !x.capture)]) {
+    item.handler(event);
+    if (event.propagationStopped) break;
+  }
+  return event;
 }
 state.bars = bars.map(row => ({ ...row, is_complete: true }));
 state.maCache.set(5, new Map([[10, 50], [20, 51], [30, 53], [40, 55]]));
@@ -210,37 +230,183 @@ state.scanEvidence = null;
 state.draft = ui.emptyDraft();
 state.sampleSaveInFlight = null;
 assert.equal(ui.setMode('ma-brush'), true);
+state.maBrushRole = 'trend_context';
+dispatchChart('pointerdown', 13, { x: 10, y: 150 });
+dispatchWindow('pointercancel', 13);
+assert.equal(state.draft.firstTrendStrokeCommitted, false, 'cancelling a trend-line preview does not consume the attempt');
+dispatchChart('pointerdown', 14, { x: 10, y: 150 });
+const validMaCache = state.maCache.get(5);
+validMaCache.delete(10);
+dispatchWindow('pointerup', 14, { x: 10, y: 150 });
+state.maCache.set(5, validMaCache);
+validMaCache.set(10, 50);
+assert.equal(state.draft.ma_segments.length, 0, 'an invalid committed range is rejected');
+assert.equal(state.draft.firstTrendStrokeCommitted, false, 'an invalid trend stroke does not consume the attempt');
 dispatchChart('pointerdown', 7, { x: 10, y: 150 });
-assert.equal(state.maBrushDrag?.id, 7, 'the active pointer owns the MA brush drag');
-dispatchChart('pointercancel', 99);
+assert.equal(state.maBrushDrag?.id, 7, 'the chart pointerdown starts the MA brush drag');
+dispatchWindow('pointercancel', 99);
 assert.equal(state.maBrushDrag?.id, 7, 'an unrelated pointercancel does not cancel the MA brush drag');
 assert.equal(state.mode, 'ma-brush', 'an unrelated pointercancel does not exit MA brush mode');
-const childCanvas = {};
+const childCanvas = { id: 'lw-canvas', tagName: 'CANVAS' };
 dispatchChart('lostpointercapture', 7, { target: childCanvas });
 assert.equal(state.maBrushDrag?.id, 7, 'a bubbled child-canvas lost capture does not cancel the chart-owned drag');
 dispatchChart('lostpointercapture', 99);
 assert.equal(state.maBrushDrag?.id, 7, 'a lost capture from another pointer does not cancel the MA brush drag');
 dispatchChart('lostpointercapture', 7);
-assert.equal(state.maBrushDrag, null, 'the matching chart lost capture cancels the active preview');
-assert.equal(state.mode, 'ma-brush', 'cancelling one stroke leaves the brush ready for another stroke');
+assert.equal(state.maBrushDrag?.id, 7, 'matching lost capture is logged but retains the in-progress preview');
+dispatchWindow('pointermove', 7, { x: 20, y: 149, target: { id: 'outside-panel', tagName: 'DIV' } });
+assert.ok(state.maBrushDrag?.end?.time === 20, 'window capture continues tracking after chart lost capture');
+dispatchWindow('pointerup', 7, { x: 20, y: 149, target: { id: 'outside-panel', tagName: 'DIV' } });
+assert.equal(state.draft.ma_segments.length, 1, 'window pointerup commits once after capture loss');
+assert.equal(state.draft.ma_segments[0].semantic_role, 'trend_context', 'the stroke keeps the role chosen at pointerdown');
+assert.equal(elements.directionField.value, 'long', 'the first rising trend-line stroke roughly selects long');
+assert.equal(state.draft.firstTrendStrokeCommitted, true, 'a successful trend stroke consumes the one-time opportunity');
+assert.equal(state.draft.directionManuallySelected, false, 'automatic direction selection does not mark a manual choice');
+const storedPayload = ui.serializePayload();
+assert.equal(Object.hasOwn(storedPayload, 'directionManuallySelected'), false, 'manual-selection state is not persisted');
+assert.equal(Object.hasOwn(storedPayload, 'firstTrendStrokeCommitted'), false, 'the one-time flag is not persisted');
+assert.equal(state.mode, 'ma-brush', 'the brush remains active after a successful commit');
+dispatchChart('lostpointercapture', 7);
+assert.equal(state.draft.ma_segments.length, 1, 'a late lost capture after pointerup cannot remove the committed segment');
+
+state.maBrushRole = 'pullback_end_evidence';
+dispatchChart('pointerdown', 9, { x: 10, y: 150 });
+dispatchChart('lostpointercapture', 9);
+assert.equal(state.maBrushDrag?.id, 9, 'lost capture alone does not submit or discard a second stroke');
+dispatchWindow('pointercancel', 9);
+assert.equal(state.maBrushDrag, null, 'matching window pointercancel cancels the active preview');
+assert.equal(state.draft.ma_segments.length, 1, 'lost capture followed by pointercancel does not submit a segment');
 assert.match(elements.toast.textContent, /本次高亮已取消，请重新划线/,
   'a matching cancellation explains that only the in-progress highlight was cancelled');
-dispatchChart('pointerdown', 9, { x: 10, y: 150 });
-dispatchChart('pointercancel', 9);
-assert.equal(state.maBrushDrag, null, 'the matching pointercancel cancels its in-progress preview');
-assert.equal(state.mode, 'ma-brush', 'a pointercancel leaves the brush mode ready for another stroke');
+
 dispatchChart('pointerdown', 8, { x: 10, y: 150 });
-dispatchChart('pointerup', 8, { x: 20, y: 149 });
-assert.equal(state.draft.ma_segments.length, 1, 'a matching pointerup commits the MA segment');
-assert.equal(state.mode, 'ma-brush', 'the brush remains active after a successful commit');
 dispatchChart('lostpointercapture', 8);
-assert.equal(state.draft.ma_segments.length, 1, 'a late lost capture after pointerup cannot remove the committed segment');
+dispatchWindow('pointerup', 8, { x: 20, y: 149, target: { id: 'outside-panel', tagName: 'DIV' } });
+assert.equal(state.draft.ma_segments.length, 2, 'a second lost-capture stroke commits only on matching pointerup');
+assert.equal(state.draft.ma_segments[1].semantic_role, 'pullback_end_evidence', 'S-line role survives the capture-loss path');
+
+// Normal pointerup also commits once; a later lost-capture event is informational only.
+state.maBrushRole = 'unclassified';
+dispatchChart('pointerdown', 10, { x: 10, y: 150 });
+dispatchWindow('pointerup', 10, { x: 20, y: 149 });
+assert.equal(state.draft.ma_segments.length, 3, 'normal window pointerup commits the stroke');
+dispatchChart('lostpointercapture', 10);
+assert.equal(state.draft.ma_segments.length, 3, 'late lost capture after normal pointerup does not duplicate or delete the segment');
+
+dispatchChart('pointerdown', 12, { x: 10, y: 150, isPrimary: false });
+assert.equal(state.maBrushDrag, null, 'non-primary pointers cannot start a brush gesture');
+
+// A second pointer cannot replace the active stroke or commit it.
+dispatchChart('pointerdown', 40, { x: 10, y: 150 });
+dispatchChart('pointerdown', 41, { x: 20, y: 149 });
+assert.equal(state.maBrushDrag?.id, 40, 'a new pointer cannot overwrite an active brush drag');
+dispatchWindow('pointerup', 41, { x: 20, y: 149 });
+assert.equal(state.maBrushDrag?.id, 40, 'an unrelated pointerup cannot finish the active brush drag');
+dispatchWindow('pointercancel', 40);
+assert.equal(state.draft.ma_segments.length, 3, 'the owning pointercancel leaves committed segments unchanged');
+
+// Replacing the editor while a stroke is active cancels it instead of writing into the new draft.
+dispatchChart('pointerdown', 50, { x: 10, y: 150 });
+state.draft = ui.emptyDraft();
+dispatchWindow('pointerup', 50, { x: 20, y: 149 });
+assert.equal(state.draft.ma_segments.length, 0, 'a stale stroke cannot write into a replacement draft');
+assert.equal(state.maBrushDrag, null, 'context change clears the stale gesture');
+dispatchChart('pointerdown', 51, { x: 10, y: 150 });
+state.draft = ui.emptyDraft();
+dispatchWindow('pointercancel', 51);
+assert.equal(state.maBrushDrag, null, 'a matching pointercancel clears stale drag state after the editor changes');
+
+// Pointer capture is requested once, but its failure does not block window-capture completion.
+const originalSetPointerCapture = elements.chart.setPointerCapture;
+let captureAttempts = 0;
+elements.chart.setPointerCapture = () => { captureAttempts++; throw new Error('capture unavailable'); };
+state.maBrushRole = 'trend_context';
+dispatchChart('pointerdown', 52, { x: 10, y: 150 });
+assert.equal(state.maBrushDrag?.id, 52, 'a failed capture request keeps the brush preview active');
+dispatchWindow('pointerup', 52, { x: 20, y: 149, target: { id: 'outside-panel', tagName: 'DIV' } });
+elements.chart.setPointerCapture = originalSetPointerCapture;
+assert.equal(captureAttempts, 1, 'the brush makes one best-effort capture request per stroke');
+assert.equal(state.maBrushDrag, null, 'window pointerup clears the preview when capture was unavailable');
+assert.equal(state.draft.ma_segments.length, 1, 'window pointerup commits after a failed capture request');
+assert.equal(state.draft.ma_segments[0].semantic_role, 'trend_context', 'capture failure preserves the selected role');
+
+// Explicit Escape and window blur still cancel active previews.
+dispatchChart('pointerdown', 60, { x: 10, y: 150 });
+dispatchWindow('keydown', 0, { key: 'Escape', target: context.window });
+assert.equal(state.maBrushDrag, null, 'Escape cancels an active preview');
+assert.equal(state.mode, null, 'Escape exits the drawing tool');
+assert.equal(ui.setMode('ma-brush'), true);
+dispatchChart('pointerdown', 61, { x: 10, y: 150 });
+dispatchWindow('blur', 0, { target: context.window });
+assert.equal(state.maBrushDrag, null, 'window blur cancels an active preview');
+assert.equal(state.draft.ma_segments.length, 1, 'Escape and blur never submit a preview');
+
+// Direction selection uses only the normalized segment endpoints and preserves draft-local state.
+const inferDirection = (segment, values, { editingId = null, reviewCaptureSession = null, manual = false } = {}) => {
+  state.draft = ui.emptyDraft(); state.editingId = editingId; state.reviewCaptureSession = reviewCaptureSession;
+  state.maCache.set(segment.period, new Map(values)); elements.directionField.value = 'long';
+  if (manual) ui.markDirectionManual();
+  return ui.inferDirectionFromFirstTrendStroke(segment);
+};
+const directionSegment = (start_time, end_time, semantic_role = 'trend_context') => ({ period: 5, start_time, end_time, semantic_role });
+assert.equal(inferDirection(directionSegment(10, 20), [[10, 53], [20, 50], [30, 99]]), 'short',
+  'a falling segment selects short and a later MA value cannot affect the comparison');
+assert.equal(inferDirection(directionSegment(10, 20), [[10, 50], [20, 50]]), null,
+  'a flat segment consumes the attempt without changing the current direction');
+assert.equal(state.draft.firstTrendStrokeCommitted, true, 'flat trend segments still consume the first-trend opportunity');
+assert.equal(elements.directionField.value, 'long');
+assert.equal(inferDirection(directionSegment(10, 10), [[10, 50]]), null,
+  'a one-point trend segment does not infer a direction');
+assert.equal(state.draft.firstTrendStrokeCommitted, true, 'a one-point trend segment consumes the opportunity');
+state.draft = ui.emptyDraft(); state.editingId = null; state.reviewCaptureSession = null;
+assert.equal(ui.inferDirectionFromFirstTrendStroke(directionSegment(10, 20, 'pullback_end_evidence')), null,
+  'an S-line stroke does not consume the trend-line opportunity');
+assert.equal(state.draft.firstTrendStrokeCommitted, false);
+assert.equal(ui.inferDirectionFromFirstTrendStroke(directionSegment(10, 20, 'unclassified')), null,
+  'an unclassified stroke does not consume the trend-line opportunity');
+assert.equal(state.draft.firstTrendStrokeCommitted, false);
+assert.equal(inferDirection(directionSegment(10, 20), [[10, 50], [20, 51]], { manual: true }), null,
+  'a manual direction choice takes priority over the first trend line');
+assert.equal(state.draft.firstTrendStrokeCommitted, true, 'the successful first trend line is consumed after a manual choice');
+assert.equal(state.draft.directionManuallySelected, true);
+state.draft = ui.emptyDraft(); state.editingId = 'loaded-sample'; state.reviewCaptureSession = null;
+assert.equal(ui.inferDirectionFromFirstTrendStroke(directionSegment(10, 20)), null,
+  'editing an existing sample blocks automatic direction selection');
+assert.equal(state.draft.firstTrendStrokeCommitted, false, 'editing a stored sample does not consume the new-draft opportunity');
+state.editingId = null; state.reviewCaptureSession = { captureMode: true };
+assert.equal(ui.inferDirectionFromFirstTrendStroke(directionSegment(10, 20)), null,
+  'matching review capture blocks automatic direction selection');
+assert.equal(state.draft.firstTrendStrokeCommitted, false);
+state.reviewCaptureSession = null; state.draft = ui.emptyDraft(); elements.directionField.value = 'long'; state.dirty = false; elements.toast.textContent = '';
+assert.equal(ui.handleDirectionShortcut({ key: 'w', repeat: false, isComposing: false, keyCode: 87, ctrlKey: false, altKey: false, metaKey: false, shiftKey: false, defaultPrevented: false, preventDefault() {} }), true,
+  'W selection of the current direction is accepted');
+assert.equal(state.draft.directionManuallySelected, true, 'same-value manual selection protects the draft from inference');
+assert.equal(state.dirty, false, 'same-value W/E selection does not make the draft dirty');
+assert.match(elements.toast.textContent, /手动选择多头方向/, 'same-value W/E selection explains that the choice is manual');
+state.draft = ui.emptyDraft(); state.draft.add_position_points = [{ id: 'p', time: 10 }];
+state.draft.add_position_stop_losses = [{ point_id: 'p', source: 'auto', price: 9, price_source: 'low' }];
+state.bars = [{ time: 10, low: 8, high: 12, is_complete: true }]; elements.directionField.value = 'short'; state.dirty = false;
+ui.applyManualDirectionChange();
+assert.equal(state.draft.directionManuallySelected, true, 'a dropdown direction change marks a manual selection');
+assert.equal(state.draft.add_position_stop_losses[0].price, 12, 'manual direction changes retain automatic-stop side effects');
+assert.equal(state.dirty, true, 'a changed dropdown selection keeps the existing dirty behavior');
+
 const lifecycleLogs = debugLogs.map(([message]) => JSON.parse(message.slice('[MA brush] '.length)));
-assert.ok(lifecycleLogs.some(event => event.type === 'start'), 'debug lifecycle includes a gesture start');
-assert.ok(lifecycleLogs.some(event => event.type === 'cancel' && event.reason === 'pointercancel'),
+assert.ok(lifecycleLogs.some(event => event.phase === 'start'), 'debug lifecycle includes a gesture start');
+assert.ok(lifecycleLogs.some(event => event.phase === 'cancel' && event.reason === 'pointercancel'),
   'debug lifecycle records pointer cancellation reasons');
-assert.ok(lifecycleLogs.some(event => event.type === 'commit' && event.segmentCount === 1 && event.segmentId),
+assert.ok(lifecycleLogs.some(event => event.phase === 'cancel' && event.reason === 'context-change' && event.pointerId === 51),
+  'a matching pointercancel clears a stroke after its editor context changes');
+assert.ok(lifecycleLogs.some(event => event.phase === 'capture-request-failed' && event.pointerId === 52),
+  'debug lifecycle records a failed best-effort capture request');
+assert.ok(lifecycleLogs.some(event => event.phase === 'commit' && event.segmentId),
   'debug lifecycle records the committed segment identity and draft count');
+assert.ok(lifecycleLogs.some(event => event.phase === 'capture-lost' && event.pointerType === 'mouse' && event.target === 'chart'),
+  'debug lifecycle records capture loss and its pointer target');
+assert.ok(lifecycleLogs.some(event => event.phase === 'up' && event.buttons === 0 && event.target === 'outside-panel'),
+  'debug lifecycle records release details outside the chart');
+assert.ok(lifecycleLogs.every(event => !('price' in event) && !('value' in event) && !('bars' in event) && !('note' in event)),
+  'debug lifecycle excludes bar prices, notes, and bar arrays');
 assert.equal(ui.setMode('context'), true);
 dispatchChart('pointerdown', 11, { x: 20, y: 150 });
 assert.ok(state.mode === 'context', 'a generic annotation tool starts normally');

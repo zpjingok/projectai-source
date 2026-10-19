@@ -1,3 +1,81 @@
+## 2026-10-19 首段趋势线初选方向
+
+- 仅在新手工草稿首段有效 `trend_context` 片段加入后，比较时间先后两端的原有均线缓存值初选 long/short；不读结束时点之后的值。平坦或单点不改方向，但消耗首次机会；S线、未分类、失败/取消笔画及改用途不触发。提示中注明粗略初选、可手动修改。
+- 草稿增加两个UI内部标记：手选优先、首段趋势线已提交。下拉change及W/E（含当前同值）保留手选；已有样本editingId和复核采集阻止推断。标记随完整draft快照挂起/恢复，清除框线保留，真正新草稿重置；撤销/删除高亮不重新初选。自动方向变更同步原自动补充止损参考、dirty和重绘。保存载荷仍显式组装，未增加后端或落盘字段；未修改审美模块。
+- Astra High规划及只读复核、Luna High施工均实际调度。9套现有CJS、JS语法及AES features/loop 26项通过，新增行为回归覆盖指针提交/失捕/取消、端点方向、一次性、手选、已有样本/复核保护和保存元数据边界。完整挂起恢复及重置链由现有流程静态核对，未逐条做浏览器验收。[测试与修改前副本](../runtime/tests/trend-direction-20261019/)。
+- 独立8780页面CZCE.SA701日线178柱实测：MA35下降段正向/反向划线均从默认多头改为空头；先按同值W再画同段仍保持多头；MA3上升段提示初选多头，随后增加下降MA60仍保持多头。测试中一次起笔未命中均线，未提交或改变方向；待悬停提示布局稳定后按实际位置重画成功，不能记作自动方向错误。[页面结果](../runtime/tests/trend-direction-20261019/browser-checks.json)、[下降初选截图](../runtime/tests/trend-direction-20261019/down.jpg)、[上升初选截图](../runtime/tests/trend-direction-20261019/up.jpg)。
+- 项目要求的审美兼容页实际出图，7个canvas，无warning/error；未点击评价/撤销/补抽。[兼容截图](../runtime/tests/trend-direction-20261019/aesthetic-compat.jpg)。未刷新或修改原用户页，未保存测试标注或删除正式样本；独立测试页已关闭，服务未重启。刷新后加载静态修复前应先保存原页草稿。本轮未同步GitHub。
+
+## 2026-10-17 随机跳转价格轴恢复
+
+- 实际复现：手动缩放/纵向移动价格轴后，旧随机跳转只更改横向范围，自动价格缩放仍关闭，导致新行情留在画面外。旧页面CZCE.SA701日线跳到52根后完全空白，全部可见MA坐标落在绘图区下方（绘图区高314，MA的Y为379.4–460.3）。[修复前截图](../runtime/tests/random-price-fit-20261017/before-blank.jpg)。
+- `app.js` 仅在随机窗口成功提交、`setVisibleLogicalRange` 后恢复右侧价格轴 `autoScale:true`，由图表按新可见K线适配。无延时二次重置；失败、无候选、过期响应和普通手动操作不触发。未改变候选规则、数据接口、草稿或样本身份。
+- Astra High只读规划、Luna High施工已真实调度。新增回归在本轮改前源码上按预期失败；修复后随机窗口、前端基础、MA下层3套CJS及AES features/loop 18项通过。覆盖150/149/1根成功恢复及失败/过期不改价格轴；语法及目标差异空白检查通过。[改前失败日志](../runtime/tests/random-price-fit-20261017/baseline-test.log)、[回归日志](../runtime/tests/random-price-fit-20261017/regression.log)。
+- 实际8780独立页：SA701日线先将行情拖到下方画面外，随机52根后恢复；IM日线先将行情拖到上方画面外，随机150根后恢复，MA坐标回到48.7–251的可见区间。截图确认K线与均线可见，浏览器无warning/error。[页面检查](../runtime/tests/random-price-fit-20261017/browser-checks.json)、[短片段截图](../runtime/tests/random-price-fit-20261017/after-short.jpg)、[150根截图](../runtime/tests/random-price-fit-20261017/after-full.jpg)。
+- 按项目兼容要求，只读打开独立审美复核页确认出图，未修改该页代码或点击评价操作，7个canvas且无warning/error。[兼容截图](../runtime/tests/random-price-fit-20261017/aesthetic-compat.jpg)。原用户页未刷新；测试展开的指数组已恢复折叠，测试页已关闭。未保存/删除正式样本，未重启服务；新载入页面使用本次静态修复。本轮未同步GitHub。
+
+## 2026-10-17 随机150根未标注行情
+
+- 原“最近150根”按钮替换为“随机150根”，保持单行。每次点击读取当前合约/周期的全策略轻量标注投影，按实际标注时间区间并集排除；包括草稿及同合约/周期悬置草稿，不依赖显示开关，不自动更换当前冻结数据。未触及后端、数据格式或审美算法。
+- 优先随机选择连续150根合格柱；无完整窗口时选最长片段并报告实际根数；全部已标注时提示并保留视窗。候选优先避开当前/上次窗口，无其他候选时明确重复。标注端点缺失于当前柱列表时仍按时间覆盖范围排除，相邻柱之间的标注也拆段。
+- 只调整视窗；保留草稿、编辑样本及修订身份，编辑时提示样本编号。预检加载、保存、删除、绘图/复核期间阻止导航；请求期间工作区、手势或视窗发生变化时取消旧跳转。投影读取失败、部分错误、范围无效或已知时间基准冲突均保留视窗。新增绘图序号和拖动状态只用于这些保护。
+- Astra High 规划/只读复核、Luna High 施工真实调度。复核修正了“标注落在两柱间仍被跨过”和“样本预检未设 loadingSampleId 时可跳转”；候选索引直接访问，避免长行情反复线性查找。9套 CJS（含新 `test_random_unannotated.cjs`）及 AES features/loop 18项通过；50,000柱、全已标注、失效响应、请求期间平移、150/149/1根等有回归覆盖。语法及目标差异空白检查通过。[测试日志](../runtime/tests/random-unannotated-20261017/frontend-tests.log)。
+- 实际独立研究台页面：CZCE.SA701 日线178根中跳到最长52根并正确提示；IM日线1024根连续随机跳到不同150根窗口，关闭历史显示仍避开标注，底部没有已存标签，临时备注在跳转后完整保留。新按钮样式已重载核对；浏览器未记录 warning/error。未保存测试草稿或删除正式样本。[页面检查](../runtime/tests/random-unannotated-20261017/browser-checks.json)、[150根截图](../runtime/tests/random-unannotated-20261017/verified.jpg)、[52根截图](../runtime/tests/random-unannotated-20261017/short-52.jpg)。
+- 用同一图表组件在独立模拟行情页验证150、3、1根实际可见柱数，前后邻柱均在视窗外，单柱放宽组件默认最大柱宽；这是组件边界证据，非正式行情数据验证。[验证页](../runtime/tests/random-unannotated-20261017/vendor-window.html)、[单柱截图](../runtime/tests/random-unannotated-20261017/vendor-one.jpg)。最初验证页语法错误已修正，正式研究台无此错误。
+- 原用户页未刷新，8780服务PID39805未重启，原storage-root不变；新加载页面使用当前静态代码。未打开审美复核页。测试页和8791临时静态服务完成后关闭。本轮尚未同步GitHub。
+
+## 2026-10-17 历史标注开关与底部标签分离
+
+- 用户要求关闭“显示已标注”后仍保留底部样本入口，便于逐个查看重叠样本。本节替代下方底部标签初版“关闭开关 0 标签”的行为；历史验证记录保留。
+- `drawSavedAnnotations` 的标签候选、布局与溢出入口独立于开关；普通历史 SVG 几何在缓存读取/请求前受开关控制，native MA 历史层沿用原条件。当前编辑草稿及显式冻结预览保留；点击标签沿用原直接编辑、冻结行情、密度保持及未保存保护。未增加额外选中状态或改变保存接口。
+- 裸 Tab 调用原复选框 `.click()` / change，界面显示“显示已标注（Tab）”。输入/下拉/可编辑内容、弹窗/菜单、IME、长按重复、修饰键和已处理事件保留原行为。
+- Astra High 只读规划/复核、Luna High 施工真实调度。新增回归覆盖关闭仍有标签及溢出入口、隐藏历史几何、关闭不发几何请求、编辑/冻结预览兼容、Tab 注册和保护。8 套 CJS、AES 18 项测试及语法检查通过，[前端测试日志](../runtime/tests/saved-label-toggle-20261017/frontend-tests.log)。未打开审美复核页。
+- 独立 8780 页面实测 CZCE.SA701 日线 178 柱，Tab 关闭后 5 个标签保留、普通历史 SVG 几何为 0；点击 S-0040 进入当前样本并显示自身 2 段，Tab 开启恢复另 4 个历史组且当前样本不重复；再次关闭后点 S-0059 显示自身 4 段、历史几何仍 0。备注框内 Tab 将焦点移到保存按钮，开关保持关闭。截图确认当前高亮与标签均可见，浏览器无 warning/error。[页面检查](../runtime/tests/saved-label-toggle-20261017/browser-checks.json)，[截图](../runtime/tests/saved-label-toggle-20261017/verified.jpg)。
+- 未保存或删除正式样本；原用户页保留，独立测试页已关闭。静态代码由新载入页面使用，服务 PID 39805、8780 及 storage-root 未变。本轮尚未同步 GitHub。
+
+## 2026-10-17 高亮笔与 S 线笔画后消失复发修复
+
+- 取得用户原页面实际事件记录：14 次 start 中 6 次以 lostpointercapture 取消、8 次提交；同周期重画可成功。直接原因已定位为 MA 处理器将失去捕获等同取消并清预览，尚不能确认浏览器为何失捕。日志读取时间不能作为原操作耗时证据。原始证据：[user-events-before.json](../runtime/tests/ma-brush-release-20261017/user-events-before.json)。
+- chart 保留起笔与一次 best-effort 捕获请求，window 捕获阶段按 pointerId 接收 move/up/cancel；lost 只记日志、保留预览，不自动提交、不循环重捕获。松开才按原规则提交，固定起笔用途；Esc/blur/真正取消仍清理。起笔保存 chart/draft/strategy/editingId/dataset 身份，新指针不能覆盖活动笔迹，切换上下文后松开或取消均不写新草稿。捕获请求失败仍有 window 兜底。
+- 新事件回归对 Git HEAD 旧交互实际失败于“失捕后应保留预览”；[baseline-regression.json](../runtime/tests/ma-brush-release-20261017/baseline-regression.json)。还复现并修复初版中 context 变化后 pointercancel 残留旧 drag。Astra High 规划/只读复核、Luna High 施工均实际调度；前端 8 套与 AES 18 项测试通过，JS 语法/目标差异空白检查通过。本轮未打开审美页面。
+- 独立 8780 页面在 CZCE.SA701 日线 178 柱中连续添加趋势线 MA35/60/50 与 S 线 MA20/10/5，共 6 段；包括反向拖动、移出图表后松开，Esc 回浏览及平移重绘后仍 6 段，日志均 start/up/commit。未保存测试草稿或改正式样本。[页面检查与事件](../runtime/tests/ma-brush-release-20261017/browser-checks.json)，[截图](../runtime/tests/ma-brush-release-20261017/verified.jpg)。真实失捕不能按需稳定触发，失捕分支由事件级回归覆盖，不能据此声称所有偶发来源均已消除。
+- 最终 8 套前端检查再次通过，输出见 [frontend-tests.log](../runtime/tests/ma-brush-release-20261017/frontend-tests.log)。独立验证页已关闭。
+- 用户原页尚有 5 段未保存标注，且显示行情版本不可用的 409 保存提示；保留原页，不刷新、不清空，并只读保存 [可见字段记录](../runtime/tests/ma-brush-release-20261017/original-visible-fields.json)（不含冻结行情，不是完整可导入样本）。前端修复由新载入页面使用，未重启服务、未同步 GitHub。
+
+## 2026-10-17 编辑进入当前样本及取消编辑
+
+- 显式“编辑”按钮、底部标签及溢出选择共用editSavedSampleOnCurrent：先复用行内载入成功，再核对策略/样本身份并切current，避免savedBrowseOrigin恢复覆盖新编辑器。普通行点击保持原行内行为。
+- 当前页仅editingId存在时显示cancelEditSampleBtn；取消无修改直接退出，有修改做样本级放弃确认（不丢弃独立研究进度），清空编辑身份/修订/草稿/演变/预览/绘图和撤销状态，递增预览序号，返回saved。保留现有行情与视窗；不恢复其他旧编辑器，不调用保存/删除接口。载入/保存/切换/提交等忙碌状态阻止取消。
+- Astra High只读规划/复核、Luna High施工已实际调度。修复备注弹窗关闭后取消按钮可能持续禁用：运行时仍检查弹窗，但不将弹窗状态缓存进按钮disabled。事件级测试覆盖干净取消、脏取消拒绝/接受、同一行内编辑转当前保留内容、忙碌/异步身份保护及无写接口；8套CJS通过，末次弹窗修复后frontend与语法再次通过。AES18单元测试通过，本轮未打开审美页面或改动其文件。
+- 独立8780页实际点S0005列表“编辑”进入current，取消按钮出现；干净取消回saved并隐藏按钮，行情仍GFEX.lc240m/1560柱，视窗保留；再次编辑及取消通过。未保存、未删除正式样本。截图`../runtime/tests/edit-cancel-20261017/verified.jpg`，测试页已关闭。GitHub未同步本轮改动。
+
+## 2026-10-17 图表底部样本标签与直接编辑
+
+- 在savedSampleLayer底部按样本时间添加两行10px标签，策略前5个Unicode字符+完整样本ID，title保留全名。long/short使用与列表一致的浅红/浅绿，未知方向中性。底部错行/邻近横移避让、48px署名预留，正常尺寸空间不足时“+N 样本”选择器列出剩余项。
+- 只筛当前合约/周期及可见标注；编辑中/预览中的样本标签均保留。原MA/K线框等几何不变。新标签直接编辑与原几何预览分开，复用selectStrategy及editSavedSampleInPlace，含绘图/忙碌/未保存保护与原缩放密度；溢出选择器关闭不增加预览序号，避免误取消后续编辑。可见柱坐标每轮重绘缓存。
+- API轻量投影补充已有direction字段，既有样本结构和读写规则不变，不增加冻结数据读取。正式服务原27622已替换为39805：绝对解释器`.venv/bin/python`、根目录及port8780、storage-root strategy-research-v2核对一致，日志`../runtime/logs/research-ui-bottom-labels-20261017.log`。原用户页未刷新，未做样本保存/删除。
+- 验证：8套CJS通过，projection4+AES18共22测试通过；最终两处保护/署名修复后frontend再次通过。独立8780页显示S0040红、S0042/S0043绿，策略S-Tre两行标签；关闭开关0标签，开启恢复3。S0043同策略、从K-好K点S0040跨策略均进入已存编辑，无详情框，编辑标签仍在；实际使用冻结行情且沿用密度保持。截图`../runtime/tests/bottom-sample-labels-20261017/verified.jpg`。
+- 审美复核验证边界：按现有AGENTS条款打开了独立aesthetic页，但当日队列仍在准备，未完成出图验证；用户指出与本次UI无直接关系，已关闭测试页，不再继续该项检查。未提交审美标注或改识别算法。本次功能验证以图表标签和编辑流程为准。
+- Astra High规划及只读复核、Luna High施工真实调度。密集布局/Unicode截断/身份与取消保护有回归覆盖；极小到绘图区仅一行且宽度不足署名预留的情况不在正常研究台尺寸范围，尚无可用入口。GitHub尚未同步本轮。
+
+## 2026-10-15 已存样本整行方向配色
+
+- app.js普通样本按direction添加sample-long/sample-short，styles.css仅在#sampleList作用：浅红rgba(220,53,69,.065)、浅绿rgba(22,163,74,.07)，悬停透明度.12。未知/演变分支中性，无数据改动。
+- Luna High实际施工；frontend与语法检查通过，AES18通过，aesthetic.html实际出图。独立8780页核对S0005/S0007浅红、S0008浅绿及computed背景；截图`../runtime/tests/sample-row-colors-20261015/verified.jpg`。未操作保存/编辑/删除，测试页已关闭。GitHub未同步。
+
+## 2026-10-15 S保存快捷键
+
+- S调用当前保存按钮click，复用原保存路径；当前采集草稿可保存，已存行内身份匹配时沿用当前保存按钮原有行为，普通已存浏览/匹配页不触发。不改变保存后编辑器行为。排除输入/弹窗/菜单/修饰键/长按/IME及五类忙碌状态，要求按钮存在且启用。
+- 保存当前标注/案例动态标签含（S），另存新样本不继承S提示。事件级测试通过点击替身确认一次调用和保护分支，不写正式样本。实际独立8780页核对禁用S无动作，备注输入s正常，最终按钮提示正确；未执行正式样本保存。截图`../runtime/tests/save-shortcut-20261015/verified.jpg`。
+- 全部8套CJS、AES18测试通过，aesthetic.html出图正常；最终提示小修后frontend及语法通过。Astra High只读规划、Luna High施工均实际调度。本轮GitHub未同步。
+
+## 2026-10-15 方向快捷键与天勤目录分组
+
+- 完成W多头/E空头，复用原生方向change处理自动止损、脏状态和标注重绘；输入/IME/修饰键/弹窗/忙碌保护，普通已存浏览不隐式建样本，行内已存编辑可用。界面有快捷键提示。
+- 天勤合约在上、天勤指数在下；首次展开，新折叠键不继承旧总组折叠，手动状态仍保留。合约按已发布版本所属采集批次排序（北京时间转统一毫秒），版本缺失回退last；真实run哈希、resolution及agg后缀已覆盖。仅展示层变更，不改数据接口/数据。分类字段纳入目录刷新指纹。
+- 实际8780独立页核对2合约/15指数、两组展开、收起/恢复、按组名搜索、E变short/W变long，备注输入w不改变方向；完成版再次验证W/E。未点击保存或写入正式样本，原用户页未刷新。截图：`../runtime/tests/direction-contract-groups-20261015/verified.jpg`。
+- 全部8套CJS通过，AES features+loop 18测试通过，aesthetic.html实际出图；JS语法及CRLF适配的差异空白检查通过。测试页已关闭。Astra High规划/复核，Luna High施工，均实际调度；复核发现并修正版本后缀、时间尺度及元数据刷新遗漏。GitHub尚未同步本轮改动。
+
 ## 2026-10-15 本次GitHub同步范围
 
 - 同步单行快捷入口、MA画笔取消事件归属修复、对应回归及需求/交接，共6个文件至私有仓zpjingok/projectai-source/main。下节“未同步”为修复完成时的历史状态；本次推送结果以对话中远程核对为准。其他算法、采集及正式样本改动保留本机。

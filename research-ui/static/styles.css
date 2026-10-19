@@ -596,6 +596,11 @@ body.layout-resizing * {
   background: #fff;
 }
 
+#resetBtn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .chart-tools button:hover,
 .annotation-actions button:hover,
 .annotation-actions button.active {
@@ -993,6 +998,11 @@ body.layout-resizing * {
 .sample:hover {
   background: #f7faff;
 }
+
+#sampleList .sample.sample-long { background: rgba(220, 53, 69, .065); }
+#sampleList .sample.sample-short { background: rgba(22, 163, 74, .07); }
+#sampleList .sample.sample-long:hover { background: rgba(220, 53, 69, .12); }
+#sampleList .sample.sample-short:hover { background: rgba(22, 163, 74, .12); }
 
 .sample small {
   display: block;
@@ -1694,3 +1704,7 @@ dialog input {
 @container strategy-shortcuts (max-width:297px) { .top-strategy-shortcut:nth-child(n+3) { display:none; } }
 @container strategy-shortcuts (max-width:196px) { .top-strategy-shortcut:nth-child(n+2) { display:none; } }
 @container strategy-shortcuts (max-width:95px) { .top-strategy-shortcut { display:none; } }
+
+.saved-annotation-label{pointer-events:all;cursor:pointer}.saved-annotation-label rect{stroke:#94a3b8;stroke-width:1;fill:rgba(148,163,184,.08)}.saved-annotation-label.sample-long rect{fill:rgba(220,53,69,.065);stroke:rgba(220,53,69,.42)}.saved-annotation-label.sample-short rect{fill:rgba(22,163,74,.07);stroke:rgba(22,163,74,.42)}.saved-annotation-label text{font:10px sans-serif;fill:#334155;pointer-events:none}.saved-annotation-label:focus rect{stroke:#2563eb;stroke-width:2}
+
+.saved-label-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:5px;color:#334155;background:rgba(148,163,184,.08);text-align:left;cursor:pointer}.saved-label-choice.sample-long{background:rgba(220,53,69,.065)}.saved-label-choice.sample-short{background:rgba(22,163,74,.07)}.saved-label-choice span:first-child{font-size:12px;font-weight:600}.saved-label-choice span:last-child{font-size:11px}
