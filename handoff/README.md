@@ -1,5 +1,7 @@
 # 当前交接入口
 
+2026-10-22 代码与文档已同步至 GitHub `zpjingok/projectai-source/main`，功能提交 `c95c8e7`；范围与测试边界见[研究台交接](../strategy-research-v2/handoff.md)顶节。下方旧“尚未同步”是实施时记录。
+
 2026-10-22 入场K线框主入场圆点已隐藏，保留框及其他点；标准见根需求、结果见当前交接顶节，尚未同步GitHub。
 
 2026-10-22 凌晨天勤当前 20 项清单在同批断点恢复后采集并发布：160 个原生任务全部成功，正式目录及研究台接口 378 项、1,191,118 行一致，旧 SH2611 历史保留。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节；证据见 `../runtime/logs/tq-20261022-0453-resume/verification/publication-verification-summary.json`。04:17 初次连接超时记录仍保留在其后历史条目。
