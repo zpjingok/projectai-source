@@ -167,6 +167,7 @@ H1 以下的级别 可以直接入场（或者 止损达到账户总额5%时，�
 - 修改 `data_adapter.bars()`/`contracts()`、`quality.valid_row()`/`gap_before_row()`、样本字段（`main_judgment_time`、`entry_time`、`direction`、`ma_segments.semantic_role`）、样本索引或 `已评价命中.json` 结构时，须同步检查 `aesthetic/features.py` 与 `aesthetic/seeds.py`。
 - 不得手动删改 `strategy-research-v2/AES-审美复核/`（用户标注记录，追加式保存）。
 - 改动后运行 `cd research-ui && ../.venv/bin/python -m unittest tests.test_aesthetic_features tests.test_aesthetic_loop`，并实际打开 `/aesthetic.html` 确认能出图。
+- S 形识别核对（用户 2026-10-14 要求定期做）：用户在研究台正常划线，部分样本机器认不出。用户说“跑一下 S 形识别核对”或做周报时，运行 `cd research-ui && ../.venv/bin/python -m aesthetic.recognition`，报告存于 `strategy-research-v2/AES-审美复核/reports/<日期>-S形识别核对.md`。按“未识别原因”汇总给用户；同一原因反复出现才提议改 `aesthetic/features.py` 的定义或阈值，改前先征得用户同意，单个样本不改代码。只有用户用回调结束判断高亮笔指定了 S 线的样本才算真正的核对。
 
 ## 均线颜色识别映射
 

@@ -42,7 +42,7 @@ $relativeFiles = @(
   'research-ui/schema.py','research-ui/server.py','research-ui/store.py',
   'research-ui/DYNAMIC_MA_FORMAT.md','research-ui/EVOLUTION_RULE_FORMAT.md',
   'research-ui/PROCESS_RULE_FORMAT.md','research-ui/RULE_FORMAT.md',
-  'research-ui/static/index.html','research-ui/static/app.js','research-ui/static/styles.css','research-ui/static/dynamic-ma.js',
+  'research-ui/static/index.html','research-ui/static/app.js','research-ui/static/styles.css','research-ui/static/dynamic-ma.js','research-ui/static/ma-underlay.js',
   'research-ui/static/vendor/LICENSE.txt','research-ui/static/vendor/NOTICE.txt','research-ui/static/vendor/provenance.json',
   'research-ui/static/vendor/lightweight-charts.js','research-ui/static/vendor/typings.d.ts',
   'research-ui/prompts/research_review.md','research-ui/prompts/evolution_research_review.md',

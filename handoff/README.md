@@ -1,12 +1,50 @@
 # 当前交接入口
 
+2026-10-22 入场K线框主入场圆点已隐藏，保留框及其他点；标准见根需求、结果见当前交接顶节，尚未同步GitHub。
+
+2026-10-22 凌晨天勤当前 20 项清单在同批断点恢复后采集并发布：160 个原生任务全部成功，正式目录及研究台接口 378 项、1,191,118 行一致，旧 SH2611 历史保留。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节；证据见 `../runtime/logs/tq-20261022-0453-resume/verification/publication-verification-summary.json`。04:17 初次连接超时记录仍保留在其后历史条目。
+
+
+2026-10-21 天勤当前 20 项清单（15 指数、5 具体合约，含 OI2701）已按需采集并发布；正式目录及研究台接口 378 项、1,186,915 行一致，旧 SH2611 历史保留。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节；证据见 `../runtime/logs/tq-20261021-154517-on-demand/final-summary.json` 和同目录 `verification/publication-verification-summary.json`。
+
+2026-10-20 夜盘 23:30 天勤当前 19 项清单已采集并发布；正式目录及研究台接口 360 项、1,137,784 行一致，旧 SH2611 历史保留。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节；证据见 `../runtime/logs/tq-20261020-233017-on-demand/final-summary.json` 和同目录 `verification/publication-verification-summary.json`。
+
+
+2026-10-20 晚间天勤当前 19 项清单已采集并发布，1 分钟末柱至 14:59；旧 SH2611 历史保留。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节；证据见 `../runtime/logs/tq-20261020-205416-on-demand/final-summary.json` 和同目录 `verification/publication-verification-summary.json`。
+
+2026-10-20 天勤当前 19 项清单已采集并发布；SH2701 新增、SH2611 历史保留。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节；证据见 `../runtime/logs/tq-20261020-115940-on-demand/final-summary.json` 和同目录 `verification/publication-verification-summary.json`。
+
+
+2026-10-20 天勤清单新增保存及逐行删除已实现，正式后端已载入。标准见根需求、结果见当前交接顶节；尚未同步GitHub。
+
+2026-10-20 K线1键开关与Esc清空草稿已实现并验证。标准见根需求顶节，结果见当前交接顶节。本批尚未同步GitHub。
+
+2026-10-19 均线研究1趋势线笔、2 S线笔、3回调结束点已实现并验证，包含输入/忙碌/活动拖动保护，原K线1键保留。标准见[根需求](../行情标注研究界面_需求.md)顶节，结果见[当前交接](../strategy-research-v2/handoff.md)顶节；本次新增尚未同步GitHub。
+
+2026-10-19 K线单根/组合按末根开收盘初选多空已实现并验证，入场/离场均支持重选及手选保护。标准见[根需求](../行情标注研究界面_需求.md)顶节，结果见[当前交接](../strategy-research-v2/handoff.md)顶节；本次新增尚未同步GitHub。
+
+2026-10-19 傍晚天勤全清单按需采集并发布，含 15 指数、4 具体合约。当前结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节；证据见 `../runtime/logs/tq-20261019-180650-on-demand/final-summary.json` 和同目录 `verification/publication-verification-summary.json`。
+
+
+2026-10-19 天勤按 10 月 18 日 18:00 行情柱截止点采集并发布；包含当前 15 指数、4 具体合约。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节，证据见 `../runtime/logs/tq-20261019-cutoff-20261018-1800/final-summary.json` 与同目录 `verification/publication-verification-summary.json`。
+
+
 2026-10-19 研究台UI批次已同步至 `zpjingok/projectai-source/main`，功能提交 `107e640` 已与远端核对。包含首段趋势线方向初选及此前未上传的标注/快捷键/随机行情改动；独立采集、审美模块和正式数据留本机。完整范围与验证见[同步回执](../strategy-research-v2/handoff.md)顶节。下方未同步描述保留为功能实施时的历史状态。
 
 2026-10-19 新手工样本首段趋势线自动初选多空已实现并验证，手选优先且每个草稿只初选一次。标准见[根需求](../行情标注研究界面_需求.md)顶节，结果与证据见[研究台交接](../strategy-research-v2/handoff.md)顶节，使用见[WORKFLOW](../WORKFLOW.md)“首段趋势线初选方向”。本次未同步GitHub。
 
+每日审美复核「再复核 50 个」按钮外观已与「撤销上一条」统一，功能不变。标准见[根需求](../行情标注研究界面_需求.md)“每日审美复核可以连续再抽一批”，结果见[研究台交接](../strategy-research-v2/handoff.md)同名功能顶节。
+
 2026-10-17 研究台“随机150根”及跳转后价格轴自动适配已实现并验证；手动调整价格轴造成的跳转空白已复现并修复。标准见[根需求](../行情标注研究界面_需求.md)顶节，实际结果与证据见[研究台交接](../strategy-research-v2/handoff.md)顶节，使用步骤见[WORKFLOW](../WORKFLOW.md)“随机查看未标注行情”。本轮代码尚未同步GitHub。
 
+2026-10-17 天勤指数及具体合约按需断点续采已发布。当前结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节，证据见 `../runtime/logs/tq-20261017-0050-on-demand/final-summary.json` 与同目录 `verification/publication-verification-summary.json`。
+
+
+2026-10-15 下午天勤按需续采与发布已验证：最新结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节，证据见 `../runtime/logs/tq-20261015-afternoon/final-summary.json` 与同目录 `verification/publication-verification-summary.json`。
+
 本批次 `migration-tianqin-20261012-v1` 的唯一 Mac 部署与接续入口是根目录 [MAC_HANDOFF.md](../MAC_HANDOFF.md)。仓库分工见 [README.md](../README.md)，验收证据见 [migration/VALIDATION.md](../migration/VALIDATION.md)，研究范围与逐文件来源见 `migration/`。
+
+2026-10-15 最新一轮天勤按需续采已完成；当前结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节，证据见 `../runtime/logs/tq-20261015-on-demand/final-summary.json`。
 
 研究台需求沿用根目录《行情标注研究界面_需求.md》；采集规则沿用《天勤采集渠道_通用规则.md》。2026-10-13 用户另行授权的 Mac 单品种试验及全 15 品种正式采集发布均已完成，标准见根《天勤指数采集_需求与验收.md》，结果见路线 `tq-handoff.md`，证据见 `runtime/logs/mac-tq-full-20261013/`；原迁移阶段的 Mac 不采集分工不限制后续本机采集。Windows 路径与旧归档引用只作历史记录，不能用来恢复退役 Wind 或本批排除的 MT4 数据。
 

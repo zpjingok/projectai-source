@@ -7,7 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from aesthetic.candidates import dataset_candidates
 from aesthetic.drawings import DRAWINGS, drawing
-from aesthetic.features import FEATURE_NAMES, MA_LADDER, S_LINES, compute, prepare
+from aesthetic.features import FEATURE_NAMES, MA_LADDER, MIN_RUN, S_LINES, _Swing, compute, local_bend, prepare, turn_sync
+from aesthetic.seeds import _s_from_marked
 
 
 def synthetic_rows(n=700, seed=7, gap_at=None):
@@ -92,6 +93,98 @@ class FlatteningS(unittest.TestCase):
         self.assertEqual(f["s_pullback_depth_atr"], 0.0)
         self.assertGreater(f["s_pb_min_gap_trend1_atr"], 0.0)
         self.assertIn(drawing(f), DRAWINGS)
+
+
+class OneBarS(unittest.TestCase):
+    def test_one_bar_trend_and_one_bar_pullback_still_counts(self):
+        # User (2026-10-14): 1 trend MA + 1 S line is enough; each of the three
+        # stages may last 1 bar. Quality of spread/slow/turn is learned from likes.
+        self.assertEqual(MIN_RUN, 1)
+        sw = _Swing()
+        d = 1.0
+        # bar 0 has no previous value; bar 1 starts the run (+2); bar 2 turns (-1);
+        # bar 3 resumes (+1.2, which is above RESUME_RATIO * 2).
+        series = [10.0, 12.0, 11.0, 12.2]
+        for i in range(len(series)):
+            sw.update(i, series, d)
+        self.assertEqual(sw.pre_len, 1)
+        self.assertEqual(sw.pb_len, 1)
+        self.assertTrue(sw.recovering)
+        self.assertEqual(sw.pos_run, 1)
+
+    def test_slowdown_after_one_trend_bar_counts_as_pullback(self):
+        sw = _Swing()
+        d = 1.0
+        series = [10.0, 12.0, 12.4]  # +2 then +0.4 < SLOW_RATIO * 2
+        for i in range(len(series)):
+            sw.update(i, series, d)
+        self.assertEqual(sw.pre_len, 1)
+        self.assertEqual(sw.neg_run, 1)
+        self.assertFalse(sw.recovering)
+
+
+def _series_from_diffs(diffs):
+    values = [100.0]
+    for ds in diffs:
+        values.append(values[-1] + ds)
+    return values
+
+
+class ClosestMarkedS(unittest.TestCase):
+    def test_closest_turn_before_point_wins_over_slowest(self):
+        idx = 15
+        # MA5 bottoms 1 bar before idx; MA20 bottomed much earlier and has already resumed.
+        ma5 = _series_from_diffs([2.0] * 13 + [-1.0, 3.0])
+        ma20 = _series_from_diffs([2.0] * 4 + [-1.0, -1.0] + [2.0] * 9)
+        self.assertEqual(len(ma5), idx + 1)
+        prep = {"ma": {5: ma5, 20: ma20}}
+        self.assertEqual(_s_from_marked(prep, "long", idx, [5, 20]), 5)
+
+    def test_tie_picks_the_faster_marked_line(self):
+        idx = 8
+        same = _series_from_diffs([2.0] * 6 + [-1.0, 3.0])
+        prep = {"ma": {5: list(same), 10: list(same)}}
+        self.assertEqual(_s_from_marked(prep, "long", idx, [5, 10]), 5)
+
+    def test_fallback_to_slowest_when_none_have_turned(self):
+        idx = 6
+        rising = _series_from_diffs([2.0] * idx)
+        prep = {"ma": {5: rising, 20: list(rising)}}
+        self.assertEqual(_s_from_marked(prep, "long", idx, [5, 20]), 20)
+        self.assertIsNone(_s_from_marked(prep, "long", idx, []))
+
+
+def _from_steps(steps):
+    values = [100.0]
+    for step in steps:
+        values.append(values[-1] + step)
+    return values
+
+
+class Resonance(unittest.TestCase):
+    def test_mild_slower_line_joins_the_faster_turn(self):
+        # S-0007 shape, abstracted: the fast line turns through negative slope,
+        # the slower line only eases (stays positive) and speeds up again,
+        # a steadily rising line does not count.
+        i = 9
+        fast = local_bend(_from_steps([2.0] * 6 + [-1.0, -0.5, 1.5]), i, 1.0)
+        slow = local_bend(_from_steps([2.0] * 6 + [0.7, 0.8, 1.3]), i, 1.0)
+        steady = local_bend(_from_steps([2.0] * 9), i, 1.0)
+        self.assertIsNotNone(fast)
+        self.assertIsNotNone(slow)
+        self.assertIsNone(steady)
+        self.assertGreater(fast[1], 1.0)
+        self.assertLess(slow[1], 1.0)
+        self.assertGreater(slow[1], 0.3)
+        count, strength = turn_sync({10: fast, 20: slow}, 10)
+        self.assertEqual(count, 2.0)
+        self.assertGreater(strength, fast[1])
+
+    def test_a_dip_far_from_the_s_line_does_not_count_as_sync(self):
+        count, strength = turn_sync({10: (1, 1.2), 20: (2, 0.5), 60: (8, 0.9)}, 10)
+        self.assertEqual(count, 2.0)
+        self.assertAlmostEqual(strength, 1.7)
+        self.assertEqual(turn_sync({}, 10), (0.0, 0.0))
 
 
 class RepeatedS(unittest.TestCase):

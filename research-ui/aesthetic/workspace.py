@@ -6,8 +6,10 @@ runtime cache in ``runtime/state/aesthetic/``.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import random
+import re
 import threading
 from datetime import date as Date, datetime, timezone
 from pathlib import Path
@@ -23,8 +25,9 @@ from .labels import LabelLog
 from .seeds import build_seeds
 
 LEVELS = scorer.LEVELS
-QUOTA = {"random": 20, "drawing": 9, "boundary": 13, "similar": 8}
+QUOTA = {"boundary": 25, "similar": 11, "drawing": 9, "random": 5}
 NEAR_BARS = 10
+_DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 _build_lock = threading.Lock()
 
@@ -46,13 +49,15 @@ class Workspace:
         self.root = research_root or self.project / "strategy-research-v2" / "AES-审美复核"
         self.state = state_root or self.project / "runtime" / "state" / "aesthetic"
         self.labels = LabelLog(self.root / "labels.jsonl")
+        self._cached_training_labels: tuple[tuple, list[dict[str, Any]]] | None = None
+        self._prep_cache: dict[tuple, Any] = {}
 
     # pool and seeds -------------------------------------------------------
     def pool(self, *, today: str) -> dict[str, Any]:
         path = self.state / "pool.json"
         if path.is_file():
             cached = json.loads(path.read_text(encoding="utf-8"))
-            if cached.get("built_for") == today and cached.get("schema") == "aesthetic-candidate-pool/v6":
+            if cached.get("built_for") == today and cached.get("schema") == "aesthetic-candidate-pool/v8":
                 return cached
         pool = build_pool(self.contract_ids(), list(LEVELS), self.load, sample_key=today)
         pool["built_for"] = today
@@ -61,8 +66,16 @@ class Workspace:
         return pool
 
     def seeds(self) -> dict[str, Any]:
+        path = self.root / "seeds.json"
+        if path.is_file():
+            index_path = self.project / "strategy-research-v2" / "index.json"
+            if not index_path.is_file() or index_path.stat().st_mtime <= path.stat().st_mtime:
+                try:
+                    return json.loads(path.read_text(encoding="utf-8"))
+                except Exception:
+                    pass
         result = build_seeds(self.project / "strategy-research-v2", list(LEVELS), self.load)
-        _write_json(self.root / "seeds.json", result)
+        _write_json(path, result)
         return result
 
     def imported(self) -> list[dict[str, Any]]:
@@ -85,22 +98,48 @@ class Workspace:
 
     # training ---------------------------------------------------------------
     def training_labels(self, seeds: dict[str, Any]) -> list[dict[str, Any]]:
+        current_labels = self.labels.current()
+        cache_key = (_label_fingerprint(current_labels), len(seeds.get("seeds", [])))
+        if self._cached_training_labels and self._cached_training_labels[0] == cache_key:
+            return self._cached_training_labels[1]
         merged = {_seed_key(s): {"candidate": s, "label": s["label"], "origin": "imported"} for s in self.imported()}
         merged.update({_seed_key(s): {"candidate": s, "label": s["label"], "origin": "seed"} for s in seeds["seeds"]})
-        for cid, event in self.labels.current().items():
+        for cid, event in current_labels.items():
             merged[cid] = {"candidate": event["candidate"], "label": event["label"], "origin": "daily",
                            "reason": event.get("reason")}
-        return self._refresh(list(merged.values()))
+        res = self._refresh(list(merged.values()))
+        self._cached_training_labels = (cache_key, res)
+        return res
 
     def _refresh(self, entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Recompute features with the current definitions, so labels saved under older ones stay comparable.
 
         The stored copy is kept when the bar is no longer in the data or features are unavailable there.
         """
-        cache: dict[tuple, Any] = {}
+        cache: dict[tuple, Any] = getattr(self, "_prep_cache", {})
+        refreshed_cache_path = self.state / "refreshed_features_cache.json"
+        disk_cache: dict[str, dict[str, Any]] = {}
+        if refreshed_cache_path.is_file():
+            try:
+                disk_cache = json.loads(refreshed_cache_path.read_text(encoding="utf-8"))
+            except Exception:
+                disk_cache = {}
+
+        disk_cache_dirty = False
         out = []
         for e in entries:
             c = e["candidate"]
+            cid = c.get("id")
+            existing_f = c.get("features")
+            if existing_f and all(k in existing_f for k in scorer.FEATURE_NAMES):
+                out.append({**e, "candidate": c})
+                continue
+            if cid and cid in disk_cache:
+                cached_c = disk_cache[cid]
+                if all(k in cached_c.get("features", {}) for k in scorer.FEATURE_NAMES):
+                    out.append({**e, "candidate": {**c, **cached_c}})
+                    continue
+
             key = (c["contract_id"], c["timeframe"])
             if key not in cache:
                 try:
@@ -119,39 +158,197 @@ class Workspace:
                 f = cache[fkey][idx]
             if f is not None:
                 c = {**c, "index": idx, "s_period": s, "cross_period": cross_period(s, f["cross_gap"]), "features": f}
+                if cid:
+                    disk_cache[cid] = {"index": idx, "s_period": s, "cross_period": cross_period(s, f["cross_gap"]), "features": f}
+                    disk_cache_dirty = True
             out.append({**e, "candidate": c})
+
+        if disk_cache_dirty:
+            try:
+                _write_json(refreshed_cache_path, disk_cache)
+            except Exception:
+                pass
         return out
 
     def train(self, seeds: dict[str, Any]) -> dict[str, Any]:
-        model = scorer.train(self.training_labels(seeds))
+        labels = self.training_labels(seeds)
+        fingerprint = _label_fingerprint({x["candidate"]["id"]: x for x in labels})
+        version = f"all-{fingerprint[:16]}.json"
+        cached_file = self.root / "models" / version
+        if cached_file.is_file():
+            try:
+                cached_model = json.loads(cached_file.read_text(encoding="utf-8"))
+                if cached_model.get("label_version") and "eval" in cached_model:
+                    return cached_model
+            except Exception:
+                pass
+        model = scorer.train(labels)
         model["trained_at"] = datetime.now(timezone.utc).isoformat()
+        try:
+            model["eval"] = scorer.evaluate(labels)
+        except Exception:
+            pass
         _write_json(self.root / "models" / f"all-{model['label_version']}.json", model)
         return model
 
+    def latest_model(self) -> dict[str, Any] | None:
+        folder = self.root / "models"
+        if not folder.is_dir():
+            return None
+        files = [p for p in folder.glob("all-*.json") if p.is_file()]
+        if not files:
+            return None
+        files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+        try:
+            return json.loads(files[0].read_text(encoding="utf-8"))
+        except Exception:
+            return None
+
     # queue ------------------------------------------------------------------
     def queue_path(self, day: str) -> Path:
-        return self.root / "queues" / f"{day}.json"
+        """Batch 1. Later batches of the same day are ``{day}.b02.json`` and so on."""
+        return self.batch_path(day, 1)
+
+    def batch_path(self, day: str, batch: int) -> Path:
+        day = _require_day(day)
+        batch = int(batch)
+        if batch < 1:
+            raise ValueError("invalid batch")
+        name = f"{day}.json" if batch == 1 else f"{day}.b{batch:02d}.json"
+        return self.root / "queues" / name
+
+    def list_batches(self, day: str) -> list[dict[str, Any]]:
+        """Frozen batches for one day, oldest first. Does not create a batch."""
+        day = _require_day(day)
+        folder = self.root / "queues"
+        found: list[tuple[int, Path]] = []
+        primary = folder / f"{day}.json"
+        if primary.is_file():
+            found.append((1, primary))
+        if folder.is_dir():
+            numbered = re.compile(rf"{re.escape(day)}\.b(\d+)\.json")
+            for path in folder.iterdir():
+                match = numbered.fullmatch(path.name)
+                if match and path.is_file():
+                    number = int(match.group(1))
+                    if number >= 2:
+                        found.append((number, path))
+        found.sort(key=lambda pair: pair[0])
+        return [_read_queue(path, number) for number, path in found]
 
     def queue(self, day: str | None = None) -> dict[str, Any]:
-        day = day or Date.today().isoformat()
-        path = self.queue_path(day)
+        """Active batch: the earliest unfinished one, or the latest when all are finished.
+
+        Creates batch 1 the first time a day is opened. Existing files are not rewritten.
+        """
+        return self.view(day)["queue"]
+
+    def view(self, day: str | None = None) -> dict[str, Any]:
+        day = _require_day(day or Date.today().isoformat())
+        queues = self.list_batches(day)
+        if not queues:
+            self._ensure_batch_one(day)
+            queues = self.list_batches(day)
+        current = self.labels.current()
+        active = next((q for q in queues if not _batch_done(q, current)), queues[-1])
+        done = sum(1 for item in active["items"] if item["id"] in current)
+        today_total = sum(len(q["items"]) for q in queues)
+        today_done = sum(1 for q in queues for item in q["items"] if item["id"] in current)
+        is_today = day == Date.today().isoformat()
+        all_done = all(_batch_done(q, current) for q in queues)
+        latest = queues[-1]
+        full = bool(latest["items"]) and len(latest["items"]) >= sum(QUOTA.values())
+        marked = self._no_more_marked(day, latest["batch"], current)
+        can_extend = bool(is_today and all_done and full and not marked)
+        model = self.latest_model()
+        model_eval = model.get("eval") if model else None
+        if model_eval is None and model:
+            seeds = self.seeds()
+            labels = self.training_labels(seeds)
+            model_eval = scorer.evaluate(labels)
+            model["eval"] = model_eval
+            try:
+                _write_json(self.root / "models" / f"all-{model['label_version']}.json", model)
+            except Exception:
+                pass
+        return {"date": day, "batch": active["batch"], "queue": active, "queues": queues,
+                "total": len(active["items"]), "done": done, "can_extend": can_extend,
+                "no_more": bool(is_today and all_done and not can_extend),
+                "today_done": today_done, "today_total": today_total,
+                "extend_size": sum(QUOTA.values()),
+                "model_eval": model_eval}
+
+    def extend(self, day: str) -> dict[str, Any]:
+        """Freeze the next batch of ``day`` when every current batch is fully labeled."""
+        day = _require_day(day)
+        if day != Date.today().isoformat():
+            return {"created": False, "reason": "not_today"}
+        with _build_lock:
+            queues = self.list_batches(day)
+            if not queues:
+                return {"created": False, "reason": "missing"}
+            current = self.labels.current()
+            if any(not _batch_done(q, current) for q in queues):
+                return {"created": False, "reason": "unfinished"}
+            latest = queues[-1]
+            if not latest["items"] or len(latest["items"]) < sum(QUOTA.values()) or self._no_more_marked(day, latest["batch"], current):
+                return {"created": False, "reason": "no_more"}
+            prior = [item for q in queues for item in q["items"]]
+            batch = latest["batch"] + 1
+            built = self._build_queue(day, batch, prior)
+            if not built["items"]:
+                self._mark_no_more(day, latest["batch"], current)
+                return {"created": False, "reason": "no_more"}
+            _write_json(self.batch_path(day, batch), built)
+            return {"created": True, "reason": None}
+
+    def find_item(self, day: str, item_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
+        for queue in self.list_batches(_require_day(day)):
+            for item in queue["items"]:
+                if item["id"] == item_id:
+                    return queue, item
+        raise KeyError("queue item not found")
+
+    def _ensure_batch_one(self, day: str) -> dict[str, Any]:
+        path = self.batch_path(day, 1)
         if path.is_file():
-            return json.loads(path.read_text(encoding="utf-8"))
+            return _read_queue(path, 1)
         with _build_lock:
             if path.is_file():
-                return json.loads(path.read_text(encoding="utf-8"))
-            queue = self._build_queue(day)
+                return _read_queue(path, 1)
+            queue = self._build_queue(day, 1, [])
             _write_json(path, queue)
             return queue
 
-    def _build_queue(self, day: str) -> dict[str, Any]:
-        rng = random.Random(f"aesthetic-{day}")
+    def _exhausted_path(self, day: str) -> Path:
+        return self.root / "queues" / f"{_require_day(day)}.exhausted.json"
+
+    def _no_more_marked(self, day: str, after_batch: int, current: dict[str, Any]) -> bool:
+        path = self._exhausted_path(day)
+        if not path.is_file():
+            return False
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            return False
+        return doc.get("after_batch") == after_batch and doc.get("label_fingerprint") == _label_fingerprint(current)
+
+    def _mark_no_more(self, day: str, after_batch: int, current: dict[str, Any]) -> None:
+        _write_json(self._exhausted_path(day), {
+            "schema": "aesthetic-queue-exhausted/v1", "date": day, "after_batch": after_batch,
+            "label_fingerprint": _label_fingerprint(current),
+            "created_at": datetime.now(timezone.utc).isoformat()})
+
+    def _build_queue(self, day: str, batch: int = 1, prior_items: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+        seed = f"aesthetic-{day}" if batch == 1 else f"aesthetic-{day}-b{batch:02d}"
+        rng = random.Random(seed)
         seeds = self.seeds()
         model = self.train(seeds)
         labels = self.training_labels(seeds)
         pool = self.pool(today=day)
-        labeled_keys = _near_keys([x["candidate"] for x in labels])
-        avail = [c for c in pool["candidates"] if not _near_key_hit(c, labeled_keys)]
+        blocked = _near_keys([x["candidate"] for x in labels])
+        blocked |= _near_keys(prior_items or [])
+        avail = [c for c in pool["candidates"] if not _near_key_hit(c, blocked)]
         for c in avail:
             c["score"] = scorer.score(model, c)
         by_level: dict[str, list[dict[str, Any]]] = {}
@@ -226,17 +423,38 @@ class Workspace:
                 if add(avail[int(i)], "similar"):
                     got += 1
         rng.shuffle(chosen)
-        return {"schema": "aesthetic-queue/v2", "date": day,
+        return {"schema": "aesthetic-queue/v2", "date": day, "batch": batch,
                 "created_at": datetime.now(timezone.utc).isoformat(),
                 "model": {"kind": model["kind"], "label_version": model["label_version"],
                           "n_like": model["n_like"], "n_dislike": model["n_dislike"]},
                 "pool_built_at": pool.get("built_at"), "items": chosen}
 
     def status(self, day: str | None = None) -> dict[str, Any]:
-        queue = self.queue(day)
-        current = self.labels.current()
-        done = [i["id"] for i in queue["items"] if i["id"] in current]
-        return {"date": queue["date"], "total": len(queue["items"]), "done": len(done)}
+        view = self.view(day)
+        return {k: view[k] for k in ("date", "batch", "total", "done", "can_extend", "no_more",
+                                     "today_done", "today_total", "extend_size", "model_eval")}
+
+
+def _require_day(day: str) -> str:
+    if not isinstance(day, str) or _DAY_RE.fullmatch(day) is None:
+        raise ValueError("invalid date")
+    return day
+
+
+def _read_queue(path: Path, batch: int) -> dict[str, Any]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["batch"] = batch
+    data.setdefault("items", [])
+    return data
+
+
+def _batch_done(queue: dict[str, Any], current: dict[str, Any]) -> bool:
+    return all(item["id"] in current for item in queue["items"])
+
+
+def _label_fingerprint(current: dict[str, Any]) -> str:
+    rows = sorted(f"{item_id}:{event['label']}" for item_id, event in current.items())
+    return hashlib.sha256("|".join(rows).encode()).hexdigest()[:16]
 
 
 def _seed_key(seed: dict[str, Any]) -> tuple:

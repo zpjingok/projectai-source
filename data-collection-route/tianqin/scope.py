@@ -34,6 +34,21 @@ def load_scope(path: Path | None = None) -> list[dict]:
             if (symbol, exchange, product, item.get("open_interest_semantics")) != (
                     "SSE.000852", "SSE", "000852", "not_applicable"):
                 raise ValueError(f"unsupported Tianqin market-index scope symbol: {symbol!r}")
+        elif kind == "futures_contract":
+            match = (re.fullmatch(r"CZCE\.([A-Z]+)([0-9]{3})", symbol) if exchange == "CZCE"
+                     else re.fullmatch(r"CFFEX\.([A-Z]+)([0-9]{4})", symbol) if exchange == "CFFEX"
+                     else re.fullmatch(re.escape(exchange) + r"\.([a-z]+)([0-9]{4})", symbol)
+                     if exchange in {"DCE", "SHFE", "INE", "GFEX"} else None)
+            month = str(item.get("contract_month", ""))
+            if not match or match.group(1) != product:
+                raise ValueError(f"invalid Tianqin futures-contract scope symbol: {symbol!r}")
+            if not re.fullmatch(r"20[0-9]{2}-(0[1-9]|1[0-2])", month):
+                raise ValueError(f"invalid Tianqin futures-contract month: {symbol!r}")
+            year, calendar_month = (int(part) for part in month.split("-"))
+            expected_code = (f"{year % 10}{calendar_month:02d}" if exchange == "CZCE"
+                             else f"{year % 100:02d}{calendar_month:02d}")
+            if match.group(2) != expected_code:
+                raise ValueError(f"Tianqin contract symbol/month mismatch: {symbol!r}")
         else:
             match = re.fullmatch(r"KQ\.i@([A-Z]+)\.([A-Za-z]+)", symbol)
             if not match or exchange not in EXCHANGES or not product:

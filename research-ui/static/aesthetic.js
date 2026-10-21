@@ -14,9 +14,45 @@ async function api(path, body) {
   return data;
 }
 
+function applyStatus(status) {
+  ['done', 'total', 'can_extend', 'no_more', 'today_done', 'today_total', 'batch', 'extend_size', 'model_eval'].forEach(key => {
+    if (status && Object.prototype.hasOwnProperty.call(status, key)) state.queue[key] = status[key];
+  });
+}
+
 function renderProgress() {
   const q = state.queue;
-  $('progress').textContent = `${q.date}　已标 ${q.done} / ${q.total}　当前第 ${state.pos + 1} 条`;
+  if (!q) return;
+  const shown = q.total ? `　当前第 ${state.pos + 1} 条` : '';
+  const cum = q.today_total > q.total ? `　今天累计 ${q.today_done}` : '';
+  $('progress').textContent = `${q.date}　第 ${q.batch || 1} 批　已标 ${q.done} / ${q.total}${shown}${cum}`;
+  const statNode = $('modelStat');
+  if (statNode) {
+    const ev = q.model_eval;
+    if (ev && ev.status === 'ready') {
+      const acc = (ev.accuracy * 100).toFixed(1);
+      const like = (ev.like_recall * 100).toFixed(1);
+      const dislike = (ev.dislike_recall * 100).toFixed(1);
+      statNode.textContent = `模型水平：已学 ${ev.n_eval} 条｜真实准确率 ${acc}%（好形态认出率 ${like}%，劣质排除率 ${dislike}%）`;
+      statNode.hidden = false;
+    } else if (ev && ev.status === 'prior') {
+      statNode.textContent = `模型水平：先验冷启动中（累计 ${ev.n_eval || 0} 条）`;
+      statNode.hidden = false;
+    } else {
+      statNode.hidden = true;
+    }
+  }
+  const btn = $('extendBtn');
+  const note = $('batchNote');
+  if (btn) {
+    btn.hidden = !q.can_extend;
+    btn.textContent = `再复核 ${q.extend_size || 50} 个`;
+  }
+  if (note) {
+    if (q.can_extend) note.textContent = '这一批已复核完。';
+    else if (q.no_more) note.textContent = q.total ? '这一批已复核完，今天没有更多可复核的候选。' : '今天没有更多可复核的候选。';
+    else note.textContent = '';
+  }
 }
 
 function renderReasons() {
@@ -77,7 +113,12 @@ function renderMeta(view) {
 
 async function show(pos, reveal = false) {
   const items = state.queue.items;
-  if (!items.length) { $('empty').textContent = '今天的队列为空'; return; }
+  if (!items.length) {
+    $('empty').hidden = false;
+    $('empty').textContent = state.queue.no_more ? '今天没有更多可复核的候选' : '今天的队列为空';
+    renderProgress();
+    return;
+  }
   state.pos = Math.max(0, Math.min(items.length - 1, pos));
   setReasonOpen(false);
   $('note').value = '';
@@ -116,8 +157,14 @@ async function label(value, reason = null) {
     const it = state.queue.items.find(x => x.id === state.view.item.id);
     const res = await api('/api/aesthetic/labels', {date: state.queue.date, id: it.id, label: value, reason, note: $('note').value});
     it.label = value; it.reason = reason;
-    state.queue.done = res.status.done;
-    if (state.queue.done >= state.queue.total) status('今天的复核已全部完成，辛苦了！');
+    const switched = res.status.batch !== state.queue.batch;
+    applyStatus(res.status);
+    if (switched) {
+      await loadQueue();
+      await show(nextUnlabeled(-1));
+      status(`第 ${state.queue.batch} 批还没复核完，先继续这一批`);
+      return;
+    }
     await show(nextUnlabeled(state.queue.items.indexOf(it)));
   } catch (e) { status('保存失败：' + e.message); }
   finally { state.busy = false; }
@@ -128,12 +175,49 @@ async function undo() {
   state.busy = true;
   try {
     const res = await api('/api/aesthetic/undo', {});
+    const previous = state.queue.batch;
     await loadQueue();
     const i = state.queue.items.findIndex(x => x.id === res.undone);
     await show(i >= 0 ? i : state.pos);
-    status(res.undone ? '已撤销上一条标注' : '没有可撤销的标注');
+    if (!res.undone) status('没有可撤销的标注');
+    else if (state.queue.batch !== previous) status(`已撤销上一条标注，回到第 ${state.queue.batch} 批`);
+    else status('已撤销上一条标注');
   } catch (e) { status('撤销失败：' + e.message); }
   finally { state.busy = false; }
+}
+
+async function extendBatch() {
+  const btn = $('extendBtn');
+  if (state.busy || !state.queue?.can_extend || !btn || btn.disabled) return;
+  const size = state.queue.extend_size || 50;
+  btn.disabled = true;
+  let accepted = false;
+  try {
+    accepted = window.confirm(`再抽 ${size} 个？抽出来就会固定成这一批，没标完之前不会开始下一批。`);
+    if (!accepted) return;
+    state.busy = true;
+    status('正在准备下一批…');
+    const res = await api('/api/aesthetic/queue/next', {date: state.queue.date});
+    if (!res.created) {
+      if (res.queue) state.queue = res.queue;
+      else { state.queue.can_extend = false; state.queue.no_more = true; }
+      renderReasons();
+      renderProgress();
+      status('今天没有更多可复核的候选');
+      return;
+    }
+    state.queue = res.queue;
+    renderReasons();
+    await show(nextUnlabeled(-1));
+    const short = state.queue.total < (state.queue.extend_size || size);
+    status(short
+      ? `已开始第 ${state.queue.batch} 批，共 ${state.queue.total} 个（能抽到的只剩这些）`
+      : `已开始第 ${state.queue.batch} 批，共 ${state.queue.total} 个`);
+  } catch (e) { status('下一批准备失败：' + e.message); }
+  finally {
+    state.busy = false;
+    btn.disabled = false;
+  }
 }
 
 document.addEventListener('keydown', e => {
@@ -161,12 +245,30 @@ document.addEventListener('click', e => {
   else if (b.dataset.label) label(b.dataset.label);
   else if (b.dataset.reason) label('dislike', b.dataset.reason);
   else if (b.id === 'undoBtn') undo();
+  else if (b.id === 'extendBtn') extendBatch();
   else if (b.id === 'revealBtn') show(state.pos, true);
+  else if (b.id === 'retryInitBtn') initQueue();
 });
 
-(async () => {
-  try {
-    await loadQueue();
-    await show(nextUnlabeled(-1));
-  } catch (e) { status('队列准备失败：' + e.message); }
-})();
+async function initQueue() {
+  $('progress').textContent = '正在准备今日队列…';
+  status('');
+  for (let attempt = 1; attempt <= 10; attempt++) {
+    try {
+      await loadQueue();
+      await show(nextUnlabeled(-1));
+      status('');
+      return;
+    } catch (e) {
+      if (attempt < 10) {
+        status(`队列准备中（第 ${attempt} 次尝试）…`);
+        await new Promise(r => setTimeout(r, 2000));
+      } else {
+        $('progress').innerHTML = '<span style="color:#b5532a">队列载入未完成</span> <button id="retryInitBtn" type="button" style="margin-left:8px;padding:2px 8px;font-size:12px;cursor:pointer">重新尝试</button>';
+        status('队列准备失败：' + e.message);
+      }
+    }
+  }
+}
+
+initQueue();

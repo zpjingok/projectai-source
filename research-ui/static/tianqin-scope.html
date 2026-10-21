@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天勤采集清单</title>
+<style>
+  :root{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#e9edf5;background:#111827}
+  *{box-sizing:border-box}body{margin:0 auto;max-width:980px;padding:28px 18px 70px;line-height:1.6}
+  a{color:#7dd3fc}h1{margin:12px 0 0;font-size:28px}h2{margin:0 0 14px;font-size:19px}
+  .muted{color:#aebbd0}.lead{margin:4px 0 25px}.card{border:1px solid #364254;border-radius:14px;background:#1c2738;padding:20px;margin:18px 0}
+  .row{display:flex;align-items:center;gap:14px;padding:12px 3px;border-bottom:1px solid #324052}
+  .row:last-child{border:0}.row input{width:22px;height:22px;accent-color:#53c8a4}.row .contract-choice{display:flex;align-items:center;gap:14px;flex:1;cursor:pointer}.row .contract-info{flex:1}.row .delete{padding:6px 12px;background:#fca5a5;color:#3b1010}.row strong{display:block}.row small{display:block;color:#aebbd0}
+  .grid{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:12px;align-items:end}
+  label{display:block}select,input[type=month],button{font:inherit}select,input[type=month]{width:100%;margin-top:5px;padding:10px;border:1px solid #58677b;border-radius:8px;color:#f6f8fb;background:#152132}
+  button{border:0;border-radius:8px;padding:10px 18px;cursor:pointer;background:#70d6b4;color:#10251e;font-weight:700}button:disabled{opacity:.55;cursor:not-allowed}
+  #status{min-height:26px;margin:14px 0;color:#bbf7d0}#status.error{color:#fca5a5}
+  .actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
+  .note{border-left:3px solid #7dd3fc;padding-left:13px;color:#c2cddd}
+  @media(max-width:650px){.grid{grid-template-columns:1fr}.row{align-items:flex-start}}
+</style>
+</head>
+<body>
+<a href="/">← 返回研究台</a>
+<h1>天勤采集清单</h1>
+<p class="lead muted">勾选需要继续下载的具体合约，取消勾选表示以后不再采集。已下载的历史行情不会因此删除。</p>
+<section class="card"><h2>具体合约</h2><div id="contracts">正在读取…</div></section>
+<section class="card"><h2>新增具体合约</h2><p class="muted">选择品种、年份和月份，不用输入代码。新增合约保存后自动勾选。</p><div class="grid"><label>品种<select id="product"><option value="">暂不新增</option></select></label><label>年份<select id="year"><option value="">选择年份</option></select></label><label>月份<select id="month"><option value="">选择月份</option></select></label><button id="saveAdd" type="button">保存</button></div><p id="contractPreview" class="muted">请选择品种和年月。</p><p class="muted">页面只核对合约代码格式；该合约是否已上市、能否下载，将在实际采集时核实。</p></section>
+<p class="note">新增和删除会立即更新下次采集使用的清单；删除只移除清单项，不会删除已下载的历史行情。勾选状态仍需点击“保存采集清单”。</p>
+<div class="actions"><button id="save" type="button" disabled>保存采集清单</button><span id="status" role="status" aria-live="polite"></span></div>
+<details class="card"><summary>查看指数采集范围</summary><p class="muted">指数保持现有采集范围，本页只调整具体合约。</p><div id="indexes"></div></details>
+<script>
+const contracts=document.getElementById('contracts'), indexes=document.getElementById('indexes');
+const product=document.getElementById('product'), year=document.getElementById('year'), month=document.getElementById('month');
+const saveButton=document.getElementById('save'), status=document.getElementById('status');
+let current=null,busy=false;
+function message(value,error=false){status.textContent=value;status.classList.toggle('error',error)}
+function updatePreview(){
+  const preview=document.getElementById('contractPreview');
+  if(!product.value||!year.value||!month.value){preview.textContent='请选择品种和年月。';return}
+  const [exchange,code]=product.value.split('|');
+  const suffix=exchange==='CZCE'?year.value.slice(-1)+month.value:year.value.slice(-2)+month.value;
+  const symbol=exchange+'.'+code+suffix;
+  const registered=current.contracts.some(row=>row.symbol===symbol);
+  preview.textContent='将新增：'+symbol+'（'+year.value+'年'+Number(month.value)+'月）'+(registered?'；已在清单中，请勾选已有合约。':'');return symbol;
+}
+function render(scope){
+  current=scope;contracts.replaceChildren();indexes.replaceChildren();
+  for(const item of scope.contracts){
+    const row=document.createElement('div');row.className='row';
+    const choice=document.createElement('label');choice.className='contract-choice';
+    const input=document.createElement('input');input.type='checkbox';input.value=item.symbol;input.checked=item.enabled;input.setAttribute('aria-label',item.name+' '+item.symbol);
+    const body=document.createElement('span');body.className='contract-info';const title=document.createElement('strong'), code=document.createElement('small');
+    title.textContent=item.name;code.textContent=item.symbol+' · '+item.contract_month;body.append(title,code);choice.append(input,body);
+    const remove=document.createElement('button');remove.type='button';remove.className='delete';remove.textContent='删除';remove.setAttribute('aria-label','删除 '+item.symbol);remove.onclick=()=>removeContract(item.symbol);
+    row.append(choice,remove);contracts.append(row);
+  }
+  if(!scope.contracts.length) contracts.textContent='尚未登记具体合约';
+  for(const item of scope.indexes){const row=document.createElement('div');row.className='row';row.textContent=item.name+' · '+item.symbol;indexes.append(row)}
+  product.replaceChildren(new Option('暂不新增',''));
+  for(const item of scope.products) product.add(new Option(item.name+' · '+item.exchange+'.'+item.product,item.exchange+'|'+item.product));
+  year.replaceChildren(new Option('选择年份',''));
+  for(const value of scope.year_options) year.add(new Option(value+'年',String(value)));
+  month.replaceChildren(new Option('选择月份',''));
+  for(let value=1;value<=12;value++)month.add(new Option(value+'月',String(value).padStart(2,'0')));
+  updatePreview();
+  saveButton.disabled=busy;setBusy(busy);
+}
+function setBusy(value){busy=value;saveButton.disabled=value||!current;document.getElementById('saveAdd').disabled=value;product.disabled=value;year.disabled=value;month.disabled=value;contracts.querySelectorAll('input,button').forEach(control=>control.disabled=value)}
+function checkboxDraft(){return new Map([...contracts.querySelectorAll('input')].map(input=>[input.value,input.checked]))}
+function restoreCheckboxDraft(draft){for(const input of contracts.querySelectorAll('input'))if(draft.has(input.value))input.checked=draft.get(input.value)}
+function persistedEnabled(exclude=[]){const excluded=new Set(exclude);return current.contracts.filter(item=>item.enabled&&!excluded.has(item.symbol)).map(item=>item.symbol)}
+function newContract(){
+  if(!product.value||!year.value||!month.value){message('新增合约时，请同时选择品种、年份和月份。',true);return null}
+  const [exchange,code]=product.value.split('|');return {exchange,product:code,contract_month:year.value+'-'+month.value};
+}
+async function mutate(payload,successText,draft=null,clearAdd=false){
+  setBusy(true);message('正在保存…');
+  const addDraft={product:product.value,year:year.value,month:month.value};
+  try{const response=await fetch('/api/tianqin-scope',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();if(!response.ok)throw Error(data.error||'保存失败');render(data.scope);setBusy(false);if(draft)restoreCheckboxDraft(draft);if(clearAdd){product.value='';year.value='';month.value=''}else{product.value=addDraft.product;year.value=addDraft.year;month.value=addDraft.month}updatePreview();message(successText)}
+  catch(error){setBusy(false);message('保存失败：'+error.message,true)}
+}
+async function load(){
+  saveButton.disabled=true;
+  try{const response=await fetch('/api/tianqin-scope',{cache:'no-store'});const data=await response.json();if(!response.ok)throw Error(data.error||'读取失败');render(data);message('清单已读取。');}
+  catch(error){message('无法读取采集清单：'+error.message,true)}
+}
+product.onchange=year.onchange=month.onchange=updatePreview;
+document.getElementById('saveAdd').onclick=()=>{if(!current)return;const add=newContract();if(!add)return;const symbol=updatePreview();if(current.contracts.some(item=>item.symbol===symbol)){message('此合约已在清单中，请使用已有合约的勾选框。',true);return}mutate({version:current.version,enabled_contracts:persistedEnabled(),add,remove_contracts:[]},'新增合约已保存。',checkboxDraft(),true)};
+async function removeContract(symbol){if(!current)return;const draft=checkboxDraft();await mutate({version:current.version,enabled_contracts:persistedEnabled([symbol]),add:null,remove_contracts:[symbol]},'合约已从后续采集清单删除；历史行情保留。',draft)}
+saveButton.onclick=async()=>{
+  if(!current)return;
+  const add=null;
+  const enabled_contracts=[...contracts.querySelectorAll('input:checked')].map(input=>input.value);
+  await mutate({version:current.version,enabled_contracts,add,remove_contracts:[]},'勾选状态已保存。');
+};
+load();
+</script>
+</body></html>

@@ -10,9 +10,10 @@ entry strategy with ``research_object == "ma"``.  Two sources, both read-only:
   match / mismatch / uncertain -> like / dislike / unsure).  Outcome-only
   feedback is not a shape verdict and is ignored.
 
-The S line is the slowest MA the user marked with the pullback-end pen,
-otherwise it is inferred from the nearest candidate event and recorded as
-inferred.
+The S line is the marked pullback-end MA whose slope bottom is closest at
+or before the decision bar (the trigger).  Other marked lines still count
+toward the several-MAs-in-S features.  If the user marked none, it is
+inferred from the nearest candidate event and recorded as inferred.
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .candidates import is_event, make_candidate
-from .features import S_LINES, compute, prepare
+from .features import S_LINES, _Swing, compute, prepare
 
 TIME_FIELDS = ("main_judgment_time", "entry_time", "confirmation_time")
 PATTERN_FIT_LABEL = {"match": "like", "mismatch": "dislike", "uncertain": "unsure"}
@@ -75,12 +76,36 @@ def iter_reviewed_hits(strategy_root: Path, timeframes: list[str]):
                 yield folder.name, m, fb, label
 
 
-def _s_from_segments(sample: dict[str, Any]) -> int | None:
-    """The slowest MA highlighted with the pullback-end pen is the S line; faster ones are crosses."""
+def _marked_s_periods(sample: dict[str, Any]) -> list[int]:
     periods = {s.get("period") for s in sample.get("ma_segments") or []
                if s.get("semantic_role") == "pullback_end_evidence"}
-    marked = [p for p in S_LINES if p in periods]
-    return marked[-1] if marked else None
+    return [p for p in S_LINES if p in periods]
+
+
+def _s_from_marked(prep, direction: str, idx: int, marked: list[int]) -> int | None:
+    """Among marked S lines, the one whose slope bottom is closest at or before idx.
+
+    On a tie the faster (shorter-period) MA wins, matching the line the user
+    times the 回调结束点 on.  If none have a recorded bottom by idx, fall back
+    to the slowest marked line so the seed stays user-specified.
+    """
+    if not marked:
+        return None
+    d = 1.0 if direction == "long" else -1.0
+    best = None  # (ago, period): smaller ago wins; on a tie, shorter period
+    for p in marked:
+        series = prep["ma"].get(p)
+        if series is None:
+            continue
+        sw = _Swing()
+        for i in range(idx + 1):
+            sw.update(i, series, d)
+        if not (sw.recovering or sw.neg_run > 0) or sw.pb_min_idx is None:
+            continue
+        cand = (sw.since_bottom(idx), p)
+        if best is None or cand < best:
+            best = cand
+    return best[1] if best else marked[-1]
 
 
 def _infer_s(prep, direction, idx):
@@ -99,7 +124,7 @@ def _infer_s(prep, direction, idx):
 def build_seeds(strategy_root: Path, timeframes: list[str], load: Callable[[str, str], dict[str, Any]]) -> dict[str, Any]:
     seeds, skipped, cache = [], [], {}
 
-    def add(contract_id, timeframe, t0, direction, s_period, label, ref):
+    def add(contract_id, timeframe, t0, direction, marked, label, ref):
         key = (contract_id, timeframe)
         if key not in cache:
             ds = load(*key)
@@ -108,8 +133,9 @@ def build_seeds(strategy_root: Path, timeframes: list[str], load: Callable[[str,
         idx = next((i for i, t in enumerate(prep["time"]) if t == int(t0)), None)
         if idx is None:
             skipped.append({**ref, "reason": "decision bar not in current data"}); return
-        s_source = "user" if s_period else "inferred"
-        s_period = s_period or _infer_s(prep, direction, idx)
+        marked = list(marked or [])
+        s_source = "user" if marked else "inferred"
+        s_period = _s_from_marked(prep, direction, idx, marked) if marked else _infer_s(prep, direction, idx)
         f = compute(prep, direction, s_period)[idx]
         if f is None:
             skipped.append({**ref, "reason": "features unavailable at decision bar"}); return
@@ -123,7 +149,7 @@ def build_seeds(strategy_root: Path, timeframes: list[str], load: Callable[[str,
             skipped.append({**ref, "reason": "no decision time or direction"}); continue
         ref["pullback_end_periods"] = sorted({s.get("period") for s in sample.get("ma_segments") or []
                                               if s.get("semantic_role") == "pullback_end_evidence"} - {None})
-        add(sample["contract_id"], sample["timeframe"], t0, sample["direction"], _s_from_segments(sample), "like", ref)
+        add(sample["contract_id"], sample["timeframe"], t0, sample["direction"], _marked_s_periods(sample), "like", ref)
 
     for strategy, m, fb, label in iter_reviewed_hits(strategy_root, timeframes):
         ref = {"kind": "reviewed_match", "strategy": strategy, "run_id": fb.get("run_id"),

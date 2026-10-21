@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <title>每日审美复核</title>
 <style>
-  body { margin: 0; font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #f6f7f9; color: #1d2430; }
-  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #e3e6eb; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; background: #f6f7f9; color: #1d2430; }
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 16px; background: #fff; border-bottom: 1px solid #e3e6eb; }
   header strong { font-size: 16px; }
   #progress { font-variant-numeric: tabular-nums; }
+  #batchNote { color: #3d6b4f; font-size: 13px; }
+  #extendBtn[hidden] { display: none; }
   header a, header button { font: inherit; font-size: 13px; }
-  main { display: grid; grid-template-columns: 1fr 300px; height: calc(100vh - 49px); }
+  main { display: grid; grid-template-columns: 1fr 300px; flex: 1; min-height: 0; }
   #chartWrap { position: relative; }
   #chart { position: absolute; inset: 0; }
   #empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #738196; }
@@ -35,6 +37,9 @@
 <header>
   <strong>每日审美复核</strong>
   <span id="progress">正在准备今日队列…</span>
+  <span id="modelStat" style="font-size: 13px; color: #1e5a84; background: #eef6fc; padding: 2px 8px; border-radius: 4px; border: 1px solid #cce3f6;" hidden></span>
+  <span id="batchNote"></span>
+  <button id="extendBtn" type="button" hidden>再复核 50 个</button>
   <button id="undoBtn" type="button">撤销上一条（U）</button>
   <span id="status"></span>
   <span style="flex:1"></span>

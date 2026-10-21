@@ -2,6 +2,7 @@
 import tempfile
 import types
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -15,6 +16,41 @@ class Frame:
 
 
 class ResumeAcceptance(unittest.TestCase):
+    def test_frozen_cutoff_excludes_newer_supplier_bars_before_merge(self):
+        symbol = "KQ.i@INE.sc"
+        stamps = ["2026-10-17T00:58:00+08:00", "2026-10-17T00:59:00+08:00",
+                  "2026-10-19T09:01:00+08:00"]
+        rows = [dict(datetime=int(datetime.fromisoformat(value).timestamp()) * 1_000_000_000,
+                     id=n + 100, symbol=symbol, duration=60,
+                     open=10, high=12, low=9, close=11, volume=100,
+                     open_oi=1000, close_oi=1100) for n, value in enumerate(stamps)]
+
+        class FakeApi:
+            def __init__(self, *_a, **_kw): pass
+            def get_quote(self, requested): return {"instrument_id": requested}
+            def get_kline_serial(self, *_a, **_kw): return Frame(rows)
+            def is_serial_ready(self, _): return True
+            def close(self): pass
+
+        fake_sdk = types.SimpleNamespace(TqApi=FakeApi, TqAuth=lambda *_: None,
+                                         TqSim=lambda: None, __version__="offline-test")
+        product = {"symbol": symbol, "name": "test index", "enabled": True}
+        cutoff = "2026-10-18T18:00:00+08:00"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with patch.multiple(p, ROOT=root, RAW_ROOT=root / "raw", REQUEST_LENGTH=3,
+                                PERIODS={60: "1m"}), \
+                 patch.object(p, "derive_universe", return_value=[product]), \
+                 patch.object(p, "_credential_pair", return_value=("test", "test")), \
+                 patch.object(p, "_calendar", return_value={"dates": []}), \
+                 patch.dict("sys.modules", {"tqsdk": fake_sdk}):
+                run, checkpoint = p.create_run(cutoff_at=cutoff)
+                self.assertEqual(p._run_collect(run, checkpoint, False), 0)
+                job = checkpoint["jobs"][f"{symbol}|1m"]
+                self.assertEqual((job["count"], job["cutoff_excluded_count"]), (2, 1))
+                self.assertEqual(job["last"], rows[1]["datetime"])
+                self.assertEqual(p.load_run(run)["cutoff_at"], cutoff)
+
     def test_raw_committed_before_checkpoint_is_recovered_without_redownload(self):
         calls = []
         rows = [dict(datetime=1789434000000000000 + n * 60_000_000_000,

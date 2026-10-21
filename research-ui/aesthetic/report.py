@@ -22,7 +22,7 @@ from .labels import LabelLog, REASONS
 from .workspace import LEVELS
 
 FEATURE_TEXT = {
-    "s_present": "S 线走出完整 S 形（先顺势、再回调至少 2 根、现在恢复）",
+    "s_present": "S 线走出完整 S 形（先顺势、再回调、现在恢复；各段可以只有 1 根）",
     "s_pre_len": "回调前 S 线顺势走了多少根",
     "s_pullback_len": "S 线回调持续根数",
     "s_recovery_len": "S 线恢复顺势已有多少根",
@@ -50,6 +50,8 @@ FEATURE_TEXT = {
     "s_group_below": "S 线下方还有几根相邻短均线也在走 S（多线嵌套）",
     "s_group_above": "S 线上方还有几根相邻较长均线也在走 S（多线嵌套）",
     "s_prior_waves": "本段趋势里 S 线之前已经走过几个 S（0＝第一个）",
+    "turn_sync_count": "与 S 线差不多同时重新加速的均线根数（含只轻微放缓的慢线，共振）",
+    "turn_sync_strength": "这些同步放缓的深度合计（小于 1 是轻微放缓，大于 1 是真拐头）",
     "cross_gap": "交叉均线与 S 线隔了几档（1＝相邻，0＝没有交叉）",
     "s_ma3": "S 线为 MA3",
     "s_ma5": "S 线为 MA5",
@@ -123,6 +125,9 @@ def build(root: Path, end: Date) -> str:
             for w in scorer.explain(model, 5):
                 sign = "+" if w["weight"] > 0 else "−"
                 lines.append(f"  - {sign} {FEATURE_TEXT.get(w['feature'], w['feature'])}（权重 {w['weight']}）")
+            if "eval" in model and model["eval"].get("status") == "ready":
+                ev = model["eval"]
+                lines.append(f"  - 【真实泛化评估（5折交叉验证）】未见样本总准确率 {ev['accuracy']:.1%}，好形态认出率 {ev['like_recall']:.1%}，劣质排除率 {ev['dislike_recall']:.1%}")
     lines += ["", "## 4. 本周标注量",
               f"- 共 {len(this_week)} 条：像 {sum(1 for e in this_week if e['label'] == 'like')}，"
               f"不像 {sum(1 for e in this_week if e['label'] == 'dislike')}，"

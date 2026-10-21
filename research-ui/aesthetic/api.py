@@ -43,23 +43,23 @@ def _public(item: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
             "label": done["label"] if done else None, "reason": done.get("reason") if done else None}
 
 
-def _find(ws: Workspace, day: str, item_id: str) -> dict[str, Any]:
-    for item in ws.queue(day)["items"]:
-        if item["id"] == item_id:
-            return item
-    raise KeyError("queue item not found")
+def _view_payload(ws: Workspace, day: str) -> dict[str, Any]:
+    view = ws.view(day)
+    current = ws.labels.current()
+    items = [_public(i, current) for i in view["queue"]["items"]]
+    payload = {k: view[k] for k in ("date", "batch", "total", "done", "can_extend", "no_more",
+                                    "today_done", "today_total", "extend_size", "model_eval")}
+    payload["reasons"] = list(REASONS)
+    payload["items"] = items
+    return payload
 
 
 def handle_get(ws: Workspace, parts: list[str], q: dict[str, list[str]]) -> dict[str, Any]:
     day = q.get("date", [Date.today().isoformat()])[0]
     if parts == ["queue"]:
-        queue = ws.queue(day)
-        current = ws.labels.current()
-        items = [_public(i, current) for i in queue["items"]]
-        return {"date": queue["date"], "total": len(items), "done": sum(1 for i in items if i["label"]),
-                "reasons": list(REASONS), "items": items}
+        return _view_payload(ws, day)
     if len(parts) == 2 and parts[0] == "item":
-        item = _find(ws, day, parts[1])
+        _queue, item = ws.find_item(day, parts[1])
         labeled = item["id"] in ws.labels.current()
         reveal = labeled and q.get("reveal", ["0"])[0] == "1"
         ds = ws.load(item["contract_id"], item["timeframe"])
@@ -86,11 +86,18 @@ def handle_get(ws: Workspace, parts: list[str], q: dict[str, list[str]]) -> dict
 def handle_post(ws: Workspace, parts: list[str], body: dict[str, Any]) -> dict[str, Any]:
     if parts == ["labels"]:
         day = body.get("date") or Date.today().isoformat()
-        item = _find(ws, day, str(body.get("id")))
+        queue, item = ws.find_item(day, str(body.get("id")))
         event = ws.labels.add(item, body.get("label"), reason=body.get("reason"), note=body.get("note") or "",
-                              queue_date=day, queue_source=item.get("queue_source"))
+                              queue_date=day, queue_source=item.get("queue_source"), queue_batch=queue["batch"])
         return {"saved": True, "event_id": event["event_id"], "status": ws.status(day)}
     if parts == ["undo"]:
         target = ws.labels.undo()
         return {"undone": target["candidate"]["id"] if target else None}
+    if parts == ["queue", "next"]:
+        day = str(body.get("date") or Date.today().isoformat())
+        result = ws.extend(day)
+        payload: dict[str, Any] = {"created": result["created"], "reason": result["reason"]}
+        if result["reason"] not in ("not_today", "missing"):
+            payload["queue"] = _view_payload(ws, day)
+        return payload
     raise KeyError("not found")

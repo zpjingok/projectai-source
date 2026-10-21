@@ -330,16 +330,26 @@ assert.equal(state.maBrushDrag, null, 'window pointerup clears the preview when 
 assert.equal(state.draft.ma_segments.length, 1, 'window pointerup commits after a failed capture request');
 assert.equal(state.draft.ma_segments[0].semantic_role, 'trend_context', 'capture failure preserves the selected role');
 
-// Explicit Escape and window blur still cancel active previews.
+// Escape clears the whole editable draft, including an active MA preview.
+state.draft.ma_segments.push({ id: 'escape-clear-saved', period: 20, start_time: 1, end_time: 2 });
+state.editingId = 'escape-clear-edit'; state.editingSampleRevision = 4;
+state.savedEditingContext = { strategyId: state.strategy.id, sampleId: 'escape-clear-edit', datasetId: state.datasetId, revision: 4 };
 dispatchChart('pointerdown', 60, { x: 10, y: 150 });
 dispatchWindow('keydown', 0, { key: 'Escape', target: context.window });
-assert.equal(state.maBrushDrag, null, 'Escape cancels an active preview');
+assert.equal(state.maBrushDrag, null, 'Escape cancels the private MA pointer gesture');
 assert.equal(state.mode, null, 'Escape exits the drawing tool');
+assert.equal(state.draft.ma_segments.length, 0, 'Escape clears committed draft annotations as the clear button does');
+assert.equal(state.editingId, null, 'Escape resets the local editing identity');
+assert.equal(state.savedEditingContext, null, 'Escape clears the local saved-edit context without deleting the saved sample');
+dispatchWindow('pointerup', 60, { x: 20, y: 149, target: context.window });
+assert.equal(state.draft.ma_segments.length, 0, 'late MA pointerup cannot restore an annotation after Escape');
 assert.equal(ui.setMode('ma-brush'), true);
+// Recreate a separate draft before checking the independent blur cancellation path.
+state.draft.ma_segments.push({ id: 'blur-preserved', period: 20, start_time: 1, end_time: 2 });
 dispatchChart('pointerdown', 61, { x: 10, y: 150 });
 dispatchWindow('blur', 0, { target: context.window });
 assert.equal(state.maBrushDrag, null, 'window blur cancels an active preview');
-assert.equal(state.draft.ma_segments.length, 1, 'Escape and blur never submit a preview');
+assert.equal(state.draft.ma_segments.length, 1, 'window blur cancels only its preview');
 
 // Direction selection uses only the normalized segment endpoints and preserves draft-local state.
 const inferDirection = (segment, values, { editingId = null, reviewCaptureSession = null, manual = false } = {}) => {

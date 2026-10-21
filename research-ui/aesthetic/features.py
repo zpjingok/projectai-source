@@ -21,9 +21,20 @@ CROSS_MEMORY = 20
 AGE_CAP = 500
 SLOW_RATIO = 0.33
 RESUME_RATIO = 0.5
+# User (2026-10-14, S-0014): a 1-bar pre-trend and a 1-bar pullback can still
+# be the pattern. Quality of the two-line spread / slow pullback / turn is
+# learned from likes, not from a longer bar-count gate.
+MIN_RUN = 1
+# Several MAs turning within a few bars of each other (共振). The slower line
+# may only ease and re-accelerate, staying positive, so it never enters the
+# 1/3 pullback state. Lookback/sync are starter windows from S-0007 (the two
+# troughs were 1 bar apart); how deep a dip must be is left to the strength
+# value and to likes, not a hard gate.
+RESONANCE_LOOKBACK = 8
+RESONANCE_SYNC = 3
 
 FEATURE_NAMES = (
-    "s_present",            # S line: prior trend run, pullback run >=2, now recovering
+    "s_present",            # S line: prior trend run, pullback, now recovering (each run can be 1 bar)
     "s_pre_len",            # bars of trend-direction slope before the pullback
     "s_pullback_len",       # bars of counter/flat slope in the pullback
     "s_recovery_len",       # bars since the S line resumed trend-direction slope
@@ -52,6 +63,8 @@ FEATURE_NAMES = (
     "s_group_below",        # adjacent shorter MAs also in their own S right now (nested S, downward)
     "s_group_above",        # adjacent longer MAs also in their own S right now (nested S, upward)
     "s_prior_waves",        # earlier completed S waves on the S line within the current trend (0 = first S)
+    "turn_sync_count",      # MAs whose recent slope dip is re-accelerating within RESONANCE_SYNC bars of the S line's dip
+    "turn_sync_strength",   # sum of those dips' depth (mild slowdown < 1, a real turn can exceed 1, each clipped at 2)
 )
 
 
@@ -102,6 +115,41 @@ def prepare(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {"n": n, "close": closes, "ma": ma, "atr": atr, "time": [row.get("time") for row in rows]}
 
 
+def local_bend(series, i: int, d: float) -> tuple[int, float] | None:
+    """A recent slope dip that has started rising, or None.
+
+    The pace it fell from is the fastest trend-direction slope at or before
+    the trough inside the lookback. Depth is ``1 - trough/pace`` clipped to
+    [0, 2]: below 1 the line only slowed, above 1 it turned against the trend.
+    A line that never dipped, or is still making a new slope low, returns None.
+    """
+    if i < 2:
+        return None
+    slopes: list[float] = []
+    for j in range(i - RESONANCE_LOOKBACK, i + 1):
+        ds = _diff(series, j, 1, d)
+        if ds is None:
+            return None
+        slopes.append(ds)
+    past = slopes[:-1]
+    k = min(range(len(past)), key=lambda t: past[t])
+    trough = past[k]
+    pace = max(slopes[: k + 1])
+    if slopes[-1] <= trough or pace <= 0 or trough >= pace:
+        return None
+    ago = RESONANCE_LOOKBACK - k
+    return ago, max(0.0, min(2.0, 1.0 - trough / pace))
+
+
+def turn_sync(bends: dict[int, tuple[int, float]], s_period: int) -> tuple[float, float]:
+    """How many MAs re-accelerate together with the S line, and how deep those dips were."""
+    anchor = bends.get(s_period)
+    if anchor is None:
+        return 0.0, 0.0
+    synced = [depth for ago, depth in bends.values() if abs(ago - anchor[0]) <= RESONANCE_SYNC]
+    return float(len(synced)), float(sum(synced))
+
+
 def _diff(series, i, lag, d):
     if i - lag < 0:
         return None
@@ -122,7 +170,7 @@ def _strong(ds: float, pos_run: int, neg_run: int, run_sum: float, pre_mean: flo
         return False
     if neg_run > 0:
         return pre_mean is None or ds >= RESUME_RATIO * pre_mean
-    if pos_run >= 2:
+    if pos_run >= 1:
         return ds >= SLOW_RATIO * run_sum / pos_run
     return True
 
@@ -149,7 +197,7 @@ class _Swing:
 
     def turning(self, i: int) -> bool:
         """Still in the pullback, but the slope has bent back toward the trend."""
-        return self.neg_run >= 2 and self.pre_len >= 2 and self.since_bottom(i) >= 1
+        return self.neg_run >= MIN_RUN and self.pre_len >= MIN_RUN and self.since_bottom(i) >= 1
 
     @property
     def recovering(self) -> bool:
@@ -235,7 +283,7 @@ def compute(prep: dict[str, Any], direction: str, s_period: int) -> list[dict[st
         ds = sw.update(i, ms, d)
         if ds is None:
             waves = []
-        elif sw.last_rec == i and sw.pb_len >= 2:
+        elif sw.last_rec == i and sw.pb_len >= MIN_RUN:
             waves.append(i)
         tw.update(i, t1, d)
         g = (d * (ms[i] - t1[i]) / a) if (ms[i] is not None and t1[i] is not None and a) else None
@@ -280,7 +328,7 @@ def compute(prep: dict[str, Any], direction: str, s_period: int) -> list[dict[st
         order_ratio = ordered / (len(trending) - 1) if len(trending) > 1 else 0.0
 
         recovering = pos_run > 0 and pb_len > 0
-        s_present = 1.0 if recovering and pb_len >= 2 and pre_len >= 2 else 0.0
+        s_present = 1.0 if recovering and pb_len >= MIN_RUN and pre_len >= MIN_RUN else 0.0
         in_pb = recovering or neg_run > 0
         depth = max(0.0, pb_anchor - pb_extreme) / a if (pb_anchor is not None and pb_extreme is not None and in_pb) else 0.0
         turned = 1.0 if in_pb and pb_min is not None and pb_min <= 0 else 0.0
@@ -300,6 +348,12 @@ def compute(prep: dict[str, Any], direction: str, s_period: int) -> list[dict[st
         # earlier completed S waves on the S line while the first longer MA has kept trending
         current = rec_start if recovering else None
         prior_waves = sum(1 for w in waves if w != current and i - w <= age)
+        bends = {}
+        for p in MA_LADDER:
+            bend = local_bend(ma[p], i, d)
+            if bend is not None:
+                bends[p] = bend
+        sync_count, sync_strength = turn_sync(bends, slow)
         # most recent cross; on a tie the nearest (shortest-gap) MA wins
         crossed = [(last_cross[p], p) for p in shorter if last_cross[p] is not None]
         latest, cp = max(crossed) if crossed else (None, None)
@@ -337,5 +391,7 @@ def compute(prep: dict[str, Any], direction: str, s_period: int) -> list[dict[st
             "s_group_below": float(below),
             "s_group_above": float(above),
             "s_prior_waves": float(min(prior_waves, 10)),
+            "turn_sync_count": sync_count,
+            "turn_sync_strength": sync_strength,
         }
     return out

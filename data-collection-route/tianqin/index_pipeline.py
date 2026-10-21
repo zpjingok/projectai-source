@@ -84,7 +84,7 @@ def _select_symbols(universe: list[dict], symbols: list[str] | None) -> list[dic
     return [item for item in universe if item["symbol"] in selected]
 
 
-def create_run(symbols: list[str] | None = None) -> tuple[Path, dict]:
+def create_run(symbols: list[str] | None = None, cutoff_at: str | None = None) -> tuple[Path, dict]:
     universe = derive_universe()
     universe = _select_symbols(universe, symbols)
     jobs = build_jobs(universe)
@@ -100,6 +100,7 @@ def create_run(symbols: list[str] | None = None) -> tuple[Path, dict]:
         "universe_frozen": True,
         "scope_mode": "selected_symbols" if symbols else "default_universe",
         "scope_selector": list(symbols or []),
+        "cutoff_at": cutoff_at,
         "universe": universe,
         "jobs": {job_key(j): {**j, "status": "pending", "attempts": 0} for j in jobs},
         "research_only": True,
@@ -318,6 +319,39 @@ def _timestamp_iso(timestamp_ns: int) -> str:
     dt = datetime.fromtimestamp(seconds, timezone.utc).astimezone(SHANGHAI)
     dt += timedelta(microseconds=nanos // 1000)
     return dt.isoformat(timespec="seconds")
+
+
+def _parse_cutoff_at(value: str) -> str:
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError("--cutoff-at must be an ISO date-time with timezone") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("--cutoff-at must include a timezone")
+    parsed = parsed.astimezone(SHANGHAI)
+    if parsed > datetime.now(SHANGHAI):
+        raise ValueError("--cutoff-at cannot be in the future")
+    return parsed.isoformat(timespec="seconds")
+
+
+def _cutoff_rows(rows: list[dict], raw_evidence: list[dict], duration_seconds: int,
+                 quote_meta: dict | None, calendar_payload: dict | None,
+                 cutoff_at: str) -> tuple[list[dict], int, dict]:
+    """Keep only bars already complete at the frozen market-time cutoff."""
+    cutoff_ns = int(datetime.fromisoformat(cutoff_at).timestamp()) * 1_000_000_000
+    eligible = [row for row in rows if int(row["timestamp_ns"]) < cutoff_ns]
+    excluded = len(rows) - len(eligible)
+    if not eligible:
+        return eligible, excluded, {"closed": False, "reason": "no_bar_before_cutoff"}
+    last_stamp = int(eligible[-1]["timestamp_ns"])
+    raw_tail = next((row for row in reversed(raw_evidence)
+                     if str(row.get("datetime", "")) == str(last_stamp)), None)
+    decision = _tail_completion_decision(raw_tail, duration_seconds, quote_meta,
+                                         calendar_payload, cutoff_at)
+    if not decision["closed"]:
+        eligible.pop()
+        excluded += 1
+    return eligible, excluded, decision
 
 
 def audit_rows(rows: list[dict], duration_seconds: int, calendar_payload=None, quote_meta=None, now=None) -> dict:
@@ -709,15 +743,27 @@ def _run_collect(run_dir: Path, checkpoint: dict, login_dialog: bool,
                 new_rows, placeholder_count, slot_count = _completed_serial(
                     raw_evidence, entry["symbol"], entry["frequency"], int(entry["duration_seconds"]),
                     include_final_valid_slot=bool(tail_decision["closed"]))
+                cutoff_at = checkpoint.get("cutoff_at")
+                cutoff_excluded_count = 0
+                if cutoff_at:
+                    new_rows, cutoff_excluded_count, cutoff_decision = _cutoff_rows(
+                        new_rows, raw_evidence, int(entry["duration_seconds"]),
+                        quotes.get(entry["symbol"]), calendar_payload, cutoff_at)
+                    tail_decision = cutoff_decision
                 for row in new_rows:
                     row["known_time"] = captured_at
                 parent = _latest_successful_snapshot(entry["symbol"], entry["frequency"])
                 old_rows = parent["rows"]
+                if cutoff_at:
+                    cutoff_ns = int(datetime.fromisoformat(cutoff_at).timestamp()) * 1_000_000_000
+                    if any(int(row["timestamp_ns"]) >= cutoff_ns for row in old_rows):
+                        raise ValueError("published parent extends beyond frozen cutoff")
                 merged = store.merge_rows(old_rows, new_rows, entry["symbol"], entry["frequency"])
                 entry.update({"request_seconds": round(time.monotonic() - started, 3),
                               "known_time": captured_at,
                               "raw_serial_path": str(serial_file.relative_to(ROOT)),
                               "placeholder_count": placeholder_count, "serial_slot_count": slot_count,
+                              "cutoff_at": cutoff_at, "cutoff_excluded_count": cutoff_excluded_count,
                               "overlap_count": merged["overlap_count"], "appended_count": merged["appended_count"],
                               "old_count": len(old_rows), "parent_version": parent.get("version"),
                               "parent_raw_path": parent.get("raw_path"), "parent_manifest": parent.get("manifest"),
@@ -1142,18 +1188,30 @@ def _mark_derived_stale(catalog: dict, affected_symbols: set[str] | None = None,
     return catalog
 
 
+def _effective_postprocess_symbols(checkpoint: dict, requested: set[str] | None,
+                                   catalog: dict) -> set[str] | None:
+    """Keep retired catalog symbols outside a new run's publication scope."""
+    frozen = {str(item.get("symbol")) for item in checkpoint.get("universe", [])}
+    if requested is not None:
+        selected = {str(symbol) for symbol in requested}
+        if not selected or not selected.issubset(frozen):
+            raise ValueError("postprocess symbols must be a nonempty subset of the frozen run universe")
+        return selected
+    if checkpoint.get("scope_mode") == "selected_symbols":
+        return frozen
+    catalog_symbols = {str(item.get("symbol")) for item in catalog.get("datasets", [])
+                       if item.get("source") == "Tianqin"}
+    return frozen if catalog_symbols - frozen else None
+
+
 def _postprocess_run(run_dir: Path, checkpoint: dict, reference_dir: Path | None = None,
                      affected_symbols: set[str] | None = None) -> int:
     """Offline and online shared postprocess path. Collection evidence stays immutable."""
     run_dir = Path(run_dir).resolve()
     reference_dir = Path(reference_dir).resolve() if reference_dir is not None else None
-    frozen_symbols = {str(item.get("symbol")) for item in checkpoint.get("universe", [])}
-    if affected_symbols is not None:
-        affected_symbols = {str(symbol) for symbol in affected_symbols}
-        if not affected_symbols or not affected_symbols.issubset(frozen_symbols):
-            raise ValueError("postprocess symbols must be a nonempty subset of the frozen run universe")
-    elif checkpoint.get("scope_mode") == "selected_symbols":
-        affected_symbols = frozen_symbols
+    affected_symbols = _effective_postprocess_symbols(
+        checkpoint, affected_symbols,
+        _json(PUBLISH_CATALOG) if PUBLISH_CATALOG.is_file() else {"datasets": []})
     scoped_postprocess = affected_symbols is not None
     stages = checkpoint.setdefault("stages", {})
     only_keys = ({key for key, item in checkpoint.get("jobs", {}).items()
@@ -1367,6 +1425,8 @@ def parse_args(argv=None):
     parser.add_argument("--reference-dir", type=Path)
     parser.add_argument("--symbols", nargs="+", metavar="SYMBOL",
                         help="Limit collection to registered symbols; for postprocess, limit to symbols frozen in that run")
+    parser.add_argument("--cutoff-at", metavar="ISO_TIME",
+                        help="Freeze the latest eligible market bar at this timezone-aware time")
     return parser.parse_args(argv)
 
 
@@ -1380,6 +1440,10 @@ def _resolve_cli_paths(args):
 
 def main(argv=None) -> int:
     args = _resolve_cli_paths(parse_args(argv))
+    if args.cutoff_at:
+        if not args.collect:
+            raise ValueError("--cutoff-at is only valid with a new --collect run; resume uses its frozen cutoff")
+        args.cutoff_at = _parse_cutoff_at(args.cutoff_at)
     if args.symbols and (args.resume or (args.publish and not args.collect and not args.import_legacy)
                          or args.import_legacy or args.plan):
         raise ValueError("--symbols cannot change a resumed, legacy-import, plan, or latest-publish scope")
@@ -1401,7 +1465,8 @@ def main(argv=None) -> int:
             return _postprocess_or_resolve(run_dir, checkpoint, args.reference_dir, affected_symbols=selected)
     if args.collect or args.import_legacy:
         with _single_writer_lock():
-            run_dir, checkpoint = create_run(args.symbols if args.collect else None)
+            run_dir, checkpoint = create_run(args.symbols if args.collect else None,
+                                             args.cutoff_at if args.collect else None)
             print(f"RUN_DIR={run_dir}", flush=True)
             result = _run_collect(run_dir, checkpoint, args.login_dialog, args.credentials_file) if args.collect else _import_legacy(run_dir, checkpoint, args.reference_dir)
             if args.publish:

@@ -51,6 +51,7 @@ def prior_score(candidate: dict[str, Any]) -> float:
          + 0.4 * min(f["trend_count"], 4.0)
          + 0.5 * f["trend_order_ratio"]
          + 0.2 * max(-3.0, min(3.0, f["trend1_straightness"]))
+         + 0.35 * min(3.0, max(0.0, f.get("turn_sync_count", 0.0) - 1.0))
          - 0.5 * max(0.0, f["s_pullback_depth_atr"] - 3.0))
     return 1.0 / (1.0 + math.exp(-z))
 
@@ -76,6 +77,76 @@ def _fit(X: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, float]:
     return w[:-1], float(w[-1])
 
 
+def evaluate(labels: list[dict[str, Any]], n_folds: int = 5) -> dict[str, Any]:
+    """5-fold cross-validation on labeled like/dislike rows to evaluate out-of-fold generalization."""
+    rows = [x for x in labels if x["label"] in ("like", "dislike")]
+    n_like = sum(1 for x in rows if x["label"] == "like")
+    n_dislike = len(rows) - n_like
+    if n_like < MIN_PER_CLASS or n_dislike < MIN_PER_CLASS or len(rows) < n_folds * 2:
+        return {"status": "prior", "n_eval": len(rows), "accuracy": None, "like_recall": None, "dislike_recall": None}
+
+    import random
+    rng = random.Random(42)
+    indices = list(range(len(rows)))
+    rng.shuffle(indices)
+
+    fold_size = len(indices) // n_folds
+    all_correct = 0
+    all_total = 0
+    like_correct = 0
+    like_total = 0
+    dislike_correct = 0
+    dislike_total = 0
+
+    for fold in range(n_folds):
+        test_start = fold * fold_size
+        test_end = test_start + fold_size if fold < n_folds - 1 else len(indices)
+        test_idx = set(indices[test_start:test_end])
+
+        train_rows = [rows[i] for i in range(len(rows)) if i not in test_idx]
+        test_rows = [rows[i] for i in range(len(rows)) if i in test_idx]
+
+        train_like = sum(1 for x in train_rows if x["label"] == "like")
+        train_dislike = len(train_rows) - train_like
+        if train_like < MIN_PER_CLASS or train_dislike < MIN_PER_CLASS:
+            continue
+
+        X_tr = np.array([vector(x["candidate"]) for x in train_rows])
+        y_tr = np.array([1.0 if x["label"] == "like" else 0.0 for x in train_rows])
+        mean = X_tr.mean(axis=0)
+        std = X_tr.std(axis=0)
+        std[std == 0] = 1.0
+        w, b = _fit((X_tr - mean) / std, y_tr)
+        sub_model = {"kind": "logistic", "mean": mean.tolist(), "std": std.tolist(), "weights": w.tolist(), "bias": b}
+
+        for item in test_rows:
+            s = score(sub_model, item["candidate"])
+            pred = "like" if s >= 0.5 else "dislike"
+            act = item["label"]
+            if pred == act:
+                all_correct += 1
+            if act == "like":
+                like_total += 1
+                if pred == "like":
+                    like_correct += 1
+            else:
+                dislike_total += 1
+                if pred == "dislike":
+                    dislike_correct += 1
+            all_total += 1
+
+    if all_total == 0:
+        return {"status": "insufficient_data", "n_eval": len(rows), "accuracy": None, "like_recall": None, "dislike_recall": None}
+
+    return {
+        "status": "ready",
+        "n_eval": all_total,
+        "accuracy": round(all_correct / all_total, 3),
+        "like_recall": round(like_correct / like_total, 3) if like_total else 0.0,
+        "dislike_recall": round(dislike_correct / dislike_total, 3) if dislike_total else 0.0,
+    }
+
+
 def train(labels: list[dict[str, Any]]) -> dict[str, Any]:
     rows = [x for x in labels if x["label"] in ("like", "dislike")]
     n_like = sum(1 for x in rows if x["label"] == "like")
@@ -84,8 +155,10 @@ def train(labels: list[dict[str, Any]]) -> dict[str, Any]:
     for x in rows:
         tf = x["candidate"]["timeframe"]
         by_level.setdefault(tf, {"like": 0, "dislike": 0})[x["label"]] += 1
+    ev = evaluate(rows)
     base = {"schema": "aesthetic-model/v2", "scope": "all_levels", "columns": list(COLUMNS),
-            "n_like": n_like, "n_dislike": n_dislike, "by_level": by_level, "label_version": label_version(rows)}
+            "n_like": n_like, "n_dislike": n_dislike, "by_level": by_level, "label_version": label_version(rows),
+            "eval": ev}
     if n_like < MIN_PER_CLASS or n_dislike < MIN_PER_CLASS:
         return {**base, "kind": "prior", "min_per_class": MIN_PER_CLASS}
     X = np.array([vector(x["candidate"]) for x in rows])

@@ -13,13 +13,15 @@ import hashlib
 import random
 from typing import Any, Callable
 
-from .features import S_LINES, compute, cross_period, prepare
+from .features import MIN_RUN, S_LINES, compute, cross_period, prepare
 
 DIRECTIONS = ("long", "short")
 DEDUP_BARS = 3
 # Per contract and level, keep a random subset so the daily pool stays a manageable size;
 # the subset changes with the pool date, so every candidate gets its turn over time.
-POOL_CAP_PER_DATASET = 800
+POOL_CAP_PER_DATASET = 60
+
+_DATASET_CANDIDATES_CACHE: dict[str, list[dict[str, Any]]] = {}
 
 
 def candidate_id(contract_id: str, timeframe: str, time: int, direction: str, s_period: int) -> str:
@@ -30,7 +32,7 @@ def candidate_id(contract_id: str, timeframe: str, time: int, direction: str, s_
 def is_event(cur: dict[str, float], prev: dict[str, float] | None) -> bool:
     if cur["trend_count"] < 1:
         return False
-    resumed = cur["s_recovery_len"] == 1 and cur["s_pullback_len"] >= 2
+    resumed = cur["s_recovery_len"] == 1 and cur["s_pullback_len"] >= MIN_RUN
     crossed = cur["cross_recent"] == 1 and cur["cross_bars_ago"] == 0
     bent = cur["s_turning"] == 1 and cur["s_since_bottom"] == 1
     return resumed or crossed or bent
@@ -78,11 +80,17 @@ def build_pool(contract_ids: list[str], timeframes: list[str], load: Callable[[s
             if not ds.get("bars"):
                 sources.append({"contract_id": cid, "timeframe": tf, "error": "no bars"})
                 continue
-            found = dataset_candidates(ds)
+            did = ds.get("dataset_id")
+            if did and did in _DATASET_CANDIDATES_CACHE:
+                found = _DATASET_CANDIDATES_CACHE[did]
+            else:
+                found = dataset_candidates(ds)
+                if did:
+                    _DATASET_CANDIDATES_CACHE[did] = found
             kept = found
             if len(found) > POOL_CAP_PER_DATASET:
                 kept = random.Random(f"{sample_key}|{cid}|{tf}").sample(found, POOL_CAP_PER_DATASET)
             candidates.extend(kept)
             sources.append({"contract_id": cid, "timeframe": tf, "dataset_id": ds.get("dataset_id"),
                             "bars": len(ds["bars"]), "candidates": len(found), "kept": len(kept)})
-    return {"schema": "aesthetic-candidate-pool/v6", "sources": sources, "candidates": candidates}
+    return {"schema": "aesthetic-candidate-pool/v8", "sources": sources, "candidates": candidates}

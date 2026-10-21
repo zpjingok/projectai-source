@@ -107,18 +107,29 @@ def _truthy(value: object) -> bool:
     return str(value).strip().lower() in {"1", "true", "yes"}
 
 
-def _validate_numeric_identity(rows: list[dict]) -> None:
+def _validate_numeric_identity(rows: list[dict], *, allow_legacy_missing: bool = False,
+                               expected_duration: int | None = None) -> None:
     for row in rows:
         timestamp = _decimal(row.get("timestamp_ns"), "timestamp_ns")
-        provider_time = _decimal(row.get("provider_time"), "provider_time")
-        duration = _decimal(row.get("duration_seconds"), "duration_seconds")
-        if timestamp != provider_time:
+        provider_value = row.get("provider_time")
+        duration_value = row.get("duration_seconds")
+        provider_missing = allow_legacy_missing and provider_value in (None, "")
+        duration_missing = allow_legacy_missing and duration_value in (None, "")
+        provider_time = None if provider_missing else _decimal(provider_value, "provider_time")
+        duration = None if duration_missing else _decimal(duration_value, "duration_seconds")
+        if provider_time is not None and timestamp != provider_time:
             raise ValueError("provider_time must exactly equal timestamp_ns")
-        if timestamp != timestamp.to_integral_value() or duration != duration.to_integral_value():
+        if timestamp != timestamp.to_integral_value() or any(
+                value is not None and value != value.to_integral_value()
+                for value in (provider_time, duration)):
             raise ValueError("timestamp_ns, provider_time, and duration_seconds must be exact integers")
+        if duration is not None and expected_duration is not None and duration != expected_duration:
+            raise ValueError("duration_seconds does not match the frozen frequency")
         row["timestamp_ns"] = str(int(timestamp))
-        row["provider_time"] = str(int(provider_time))
-        row["duration_seconds"] = str(int(duration))
+        if provider_time is not None:
+            row["provider_time"] = str(int(provider_time))
+        if duration is not None:
+            row["duration_seconds"] = str(int(duration))
 
 
 def _csv_bytes(rows: list[dict], fields: tuple[str, ...]) -> bytes:
@@ -180,6 +191,10 @@ def _source_scope(source_cp: dict, *, allow_unpublished_source: bool = False) ->
 
 def _revision_merge(root: Path, source_run: str, entry: dict) -> tuple[list[dict], list[dict], list[int], dict]:
     symbol, frequency = entry["symbol"], entry["frequency"]
+    expected_duration = next((seconds for seconds, label in pipeline.PERIODS.items()
+                              if label == frequency), None)
+    if expected_duration is None:
+        raise ValueError("unknown frozen frequency")
     parent_path = _project_path(root, entry["parent_raw_path"])
     quarantine_path = _project_path(root, entry["quarantine_path"])
     serial_value = entry.get("raw_serial_path")
@@ -193,8 +208,9 @@ def _revision_merge(root: Path, source_run: str, entry: dict) -> tuple[list[dict
     old_rows = store.read_csv(parent_path)
     new_rows = store.read_csv(quarantine_path)
     serial_rows = store.read_csv(serial_path)
-    _validate_numeric_identity(old_rows)
-    _validate_numeric_identity(new_rows)
+    _validate_numeric_identity(old_rows, allow_legacy_missing=True,
+                               expected_duration=expected_duration)
+    _validate_numeric_identity(new_rows, expected_duration=expected_duration)
     old_rows = store.validate_rows(old_rows, symbol, frequency)
     new_rows = store.validate_rows(new_rows, symbol, frequency)
     serial_by_time = {}
@@ -260,7 +276,12 @@ def _revision_merge(root: Path, source_run: str, entry: dict) -> tuple[list[dict
             if str(old_row.get(field, "")) != str(new_row.get(field, "")):
                 raise ValueError(f"non-revisable identity/time field changed: {field} at {ts}")
         for field in ("timestamp_ns", "provider_time", "duration_seconds"):
-            if not _same_value(old_row.get(field), new_row.get(field), field):
+            old_value = old_row.get(field)
+            if old_value in (None, "") and field == "provider_time":
+                old_value = old_row["timestamp_ns"]
+            elif old_value in (None, "") and field == "duration_seconds":
+                old_value = expected_duration
+            if not _same_value(old_value, new_row.get(field), field):
                 raise ValueError(f"non-revisable identity/time field changed: {field} at {ts}")
         changed = [field for field in store.PRICE_FIELDS
                    if not _same_value(old_row.get(field), new_row.get(field), field)]
@@ -335,25 +356,35 @@ def _catalog_preflight(root: Path, source_cp: dict, child_id: str, *, unpublishe
                if item.get("source") == "Tianqin" and item.get("native", True)}
     source_manifest = (Path("market-data/raw/tianqin/index") / source_cp["run_id"] / "checkpoint.json").as_posix()
     child_manifest = (Path("market-data/raw/tianqin/index") / child_id / "checkpoint.json").as_posix()
-    if unpublished and not set(source_cp["jobs"]).issubset(
-            {f"{item.get('symbol')}|{item.get('frequency')}" for item in current.values()}):
-        raise ValueError("native catalog does not contain the complete unpublished source scope")
     for entry in source_cp["jobs"].values():
         key = (entry["symbol"], entry["frequency"])
         item = current.get(key)
+        new_native = (unpublished and entry.get("status") == "success"
+                      and str(entry.get("old_count")) == "0"
+                      and not any(entry.get(field) for field in
+                                  ("parent_version", "parent_manifest", "parent_raw_path"))
+                      and bool(entry.get("raw_path")))
         if item is None:
+            if new_native:
+                continue
+            if unpublished:
+                raise ValueError("native catalog does not contain the complete unpublished source scope")
             raise ValueError(f"native catalog key disappeared during revision preflight: {key}")
         if unpublished:
+            child_version = (str(item.get("version", "")) == child_id
+                             or bool(re.fullmatch(re.escape(child_id) + r"_v\d+",
+                                                  str(item.get("version", "")))))
+            child_binding = (item.get("manifest") == child_manifest and child_version)
+            if new_native:
+                if not child_binding:
+                    raise ValueError(f"new native catalog key appeared before resolution publication: {key}")
+                continue
             expected_manifest = Path(str(entry.get("parent_manifest", "")).replace("\\", "/")).as_posix()
             expected_version = str(entry.get("parent_version", ""))
             if not expected_manifest or not expected_version:
                 raise ValueError(f"unpublished source parent binding is missing for {key}")
-            child_version = (str(item.get("version", "")) == child_id
-                             or bool(re.fullmatch(re.escape(child_id) + r"_v\d+",
-                                                  str(item.get("version", "")))))
             parent_binding = (item.get("manifest") == expected_manifest
                               and str(item.get("version", "")) == expected_version)
-            child_binding = (item.get("manifest") == child_manifest and child_version)
             if not (parent_binding or child_binding):
                 raise ValueError(f"unpublished source parent binding differs from native catalog for {key}")
             continue
@@ -518,6 +549,7 @@ def _make_child(source_dir: Path, source_cp: dict, source_bytes: bytes, fingerpr
         "schema": "tianqin_weighted_index_run/v1", "run_id": child_id,
         "created_at": created_at, "status": "revision_prepared",
         "source_scope": source_cp.get("source_scope", "data-collection-route/tianqin/index_scope.json"),
+        "cutoff_at": source_cp.get("cutoff_at"),
         "universe_frozen": True,
         "scope_mode": source_cp.get("scope_mode"),
         "universe": source_cp["universe"], "jobs": child_jobs, "research_only": True,

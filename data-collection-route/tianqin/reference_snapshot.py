@@ -81,12 +81,13 @@ def run(project=PROJECT):
         allowed = {"instrument_id", "instrument_name", "ins_class", "class", "name", "exchange_id", "product_id", "expired", "trading_time", "underlying_symbol", "expire_datetime", "delivery_year", "delivery_month", "pre_open_interest"}
         selected = {}
         for index, spec in products.items():
-            if spec.get("series_kind") == "market_index":
+            if spec.get("series_kind") in {"market_index", "futures_contract"}:
                 meta = symbols.get(index, {})
                 selected[index] = {"index_metadata": {k: v for k, v in meta.items() if k in allowed},
                                    "present_in_supplier_directory": index in symbols,
                                    "current_listed_contracts": {},
-                                   "component_scope": "not_applicable_market_index"}
+                                   "component_scope": ("not_applicable_market_index" if spec["series_kind"] == "market_index"
+                                                       else "not_applicable_futures_contract")}
                 continue
             prefix = spec["exchange"] + "." + spec["product"]
             components = {}

@@ -41,7 +41,8 @@ class LabelLog:
         return event
 
     def add(self, candidate: dict[str, Any], label: str, *, reason: str | None = None, note: str = "",
-            queue_date: str | None = None, queue_source: str | None = None) -> dict[str, Any]:
+            queue_date: str | None = None, queue_source: str | None = None,
+            queue_batch: int | None = None) -> dict[str, Any]:
         if label not in LABELS:
             raise ValueError(f"label must be one of {LABELS}")
         if label == "dislike":
@@ -54,10 +55,16 @@ class LabelLog:
         frozen = {k: candidate[k] for k in CANDIDATE_KEYS if k in candidate}
         if "id" not in frozen or "features" not in frozen:
             raise ValueError("candidate id and features are required")
+        event = {"event_id": uuid.uuid4().hex, "action": "label", "created_at": _now(),
+                 "candidate": frozen, "label": label, "reason": reason, "note": note,
+                 "queue_date": queue_date, "queue_source": queue_source}
+        if queue_batch is not None:
+            batch = int(queue_batch)
+            if batch < 1:
+                raise ValueError("queue batch must be positive")
+            event["queue_batch"] = batch
         with _lock:
-            return self._append({"event_id": uuid.uuid4().hex, "action": "label", "created_at": _now(),
-                                 "candidate": frozen, "label": label, "reason": reason, "note": note,
-                                 "queue_date": queue_date, "queue_source": queue_source})
+            return self._append(event)
 
     def undo(self) -> dict[str, Any] | None:
         with _lock:

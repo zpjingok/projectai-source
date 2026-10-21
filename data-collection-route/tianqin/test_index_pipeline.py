@@ -14,17 +14,20 @@ class IndexPipelineTests(unittest.TestCase):
         expected = {
             "KQ.i@CFFEX.IM": "IM中证1000股指期货加权指数",
             "KQ.i@CZCE.OI": "菜籽油加权指数", "KQ.i@CZCE.SA": "纯碱加权指数",
+            "CZCE.SH701": "烧碱 SH2701", "CZCE.SA701": "纯碱 SA2701",
             "KQ.i@CZCE.SH": "烧碱加权指数", "KQ.i@DCE.jm": "焦煤加权指数",
+            "DCE.p2701": "棕榈油 P2701",
             "KQ.i@DCE.lh": "生猪加权指数", "KQ.i@DCE.p": "棕榈油加权指数",
             "KQ.i@GFEX.lc": "碳酸锂加权指数", "KQ.i@INE.sc": "原油加权指数",
             "KQ.i@SHFE.ao": "氧化铝加权指数", "KQ.i@SHFE.br": "丁二烯橡胶加权指数",
             "KQ.i@SHFE.ni": "沪镍加权指数", "KQ.i@SHFE.ru": "天然橡胶加权指数",
             "KQ.i@SHFE.sp": "纸浆加权指数", "SSE.000852": "中证1000指数",
+            "SHFE.sp2701": "纸浆 SP2701",
         }
         universe = pipeline.derive_universe()
         self.assertEqual({item["symbol"]: item["name"] for item in universe}, expected)
         jobs = pipeline.build_jobs(universe)
-        self.assertEqual(len(jobs), 120)
+        self.assertEqual(len(jobs), 152)
         self.assertTrue(all(item["requested_length"] == 8000 for item in jobs))
 
     def test_canonical_scope_generates_one_job_per_native_period(self):
@@ -56,6 +59,49 @@ class IndexPipelineTests(unittest.TestCase):
         self.assertIn("KQ.i@CZCE.SA", {item["symbol"] for item in universe})
         self.assertNotEqual(sh["symbol"], "KQ.i@CZCE.SA")
 
+    def test_specific_contracts_use_exchange_native_supplier_symbols(self):
+        universe = pipeline.derive_universe()
+        contracts = {item["symbol"]: item for item in universe
+                     if item["series_kind"] == "futures_contract"}
+        self.assertEqual({symbol: (item["name"], item["contract_month"])
+                          for symbol, item in contracts.items()}, {
+            "CZCE.SH701": ("烧碱 SH2701", "2027-01"),
+            "CZCE.SA701": ("纯碱 SA2701", "2027-01"),
+            "DCE.p2701": ("棕榈油 P2701", "2027-01"),
+            "SHFE.sp2701": ("纸浆 SP2701", "2027-01"),
+        })
+        jobs = pipeline.build_jobs(list(contracts.values()))
+        self.assertEqual(len(jobs), 32)
+        self.assertTrue(all(job["requested_length"] == 8000 and
+                            job["series_kind"] == "futures_contract" for job in jobs))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "scope.json"
+            payload = json.loads((pipeline.ROUTE_DIR / "index_scope.json").read_text())
+            bad = next(item for item in payload["products"] if item["symbol"] == "CZCE.SH701")
+            bad["contract_month"] = "2027-11"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "symbol/month mismatch"):
+                load_scope(path)
+            bad["contract_month"] = "2027-01"
+            dce = next(item for item in payload["products"] if item["symbol"] == "DCE.p2701")
+            dce["symbol"] = "DCE.p7021"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "symbol/month mismatch"):
+                load_scope(path)
+
+    def test_postprocess_preserves_retired_catalog_symbols(self):
+        checkpoint = {"universe": [{"symbol": "CZCE.SH701"}], "scope_mode": "default_universe"}
+        current_only = {"datasets": [{"source": "Tianqin", "symbol": "CZCE.SH701"}]}
+        with_retired = {"datasets": [*current_only["datasets"],
+                                     {"source": "Tianqin", "symbol": "CZCE.SH611"}]}
+        self.assertIsNone(pipeline._effective_postprocess_symbols(checkpoint, None, current_only))
+        self.assertEqual(pipeline._effective_postprocess_symbols(checkpoint, None, with_retired),
+                         {"CZCE.SH701"})
+        self.assertEqual(pipeline._effective_postprocess_symbols(checkpoint, {"CZCE.SH701"}, with_retired),
+                         {"CZCE.SH701"})
+        with self.assertRaisesRegex(ValueError, "subset of the frozen run universe"):
+            pipeline._effective_postprocess_symbols(checkpoint, {"CZCE.SH611"}, with_retired)
+
     def test_reference_scope_accepts_czce_sh_without_changing_sa(self):
         import reference_snapshot
 
@@ -65,6 +111,26 @@ class IndexPipelineTests(unittest.TestCase):
             "series_kind": "weighted_index",
         })
         self.assertIn("KQ.i@CZCE.SA", requested)
+
+    def test_specific_contract_scope_accepts_all_registered_futures_exchanges(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "scope.json"
+            payload = json.loads((pipeline.ROUTE_DIR / "index_scope.json").read_text())
+            examples = [("CFFEX.IM2703", "CFFEX", "IM", "2027-03"),
+                        ("SHFE.ru2709", "SHFE", "ru", "2027-09"),
+                        ("INE.sc2703", "INE", "sc", "2027-03"),
+                        ("GFEX.lc2709", "GFEX", "lc", "2027-09")]
+            for symbol, exchange, product, month in examples:
+                payload["products"].append({"symbol": symbol, "name": symbol,
+                                            "exchange": exchange, "product": product,
+                                            "contract_month": month,
+                                            "series_kind": "futures_contract", "enabled": True})
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            self.assertTrue({row[0] for row in examples}.issubset({item["symbol"] for item in load_scope(path)}))
+            payload["products"][-1]["exchange"] = "SHFE"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid Tianqin futures-contract"):
+                load_scope(path)
 
     def test_symbol_selection_is_registered_and_freezes_only_eight_tasks(self):
         selected = pipeline._select_symbols(pipeline.derive_universe(), ["SSE.000852"])
@@ -81,6 +147,28 @@ class IndexPipelineTests(unittest.TestCase):
         self.assertEqual(args.symbols, ["SSE.000852"])
         with self.assertRaisesRegex(ValueError, "cannot change a resumed"):
             pipeline.main(["--resume", "frozen-run", "--symbols", "SSE.000852"])
+
+    def test_cutoff_is_frozen_and_filters_bars_after_requested_time(self):
+        from datetime import datetime
+        from unittest.mock import patch
+
+        cutoff = pipeline._parse_cutoff_at("2026-10-18T18:00:00+08:00")
+        stamp = lambda value: int(datetime.fromisoformat(value).timestamp()) * 1_000_000_000
+        friday = stamp("2026-10-17T00:59:00+08:00")
+        monday = stamp("2026-10-19T09:01:00+08:00")
+        rows = [{"timestamp_ns": friday}, {"timestamp_ns": monday}]
+        raw = [{"datetime": str(friday), "id": "1"}, {"datetime": str(monday), "id": "2"}]
+        kept, excluded, decision = pipeline._cutoff_rows(rows, raw, 60, None, None, cutoff)
+        self.assertEqual((kept, excluded, decision["closed"]), ([rows[0]], 1, True))
+        with self.assertRaisesRegex(ValueError, "timezone"):
+            pipeline._parse_cutoff_at("2026-10-18T18:00:00")
+        with self.assertRaisesRegex(ValueError, "only valid with a new"):
+            pipeline.main(["--resume", "frozen-run", "--cutoff-at", cutoff])
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(pipeline, "RAW_ROOT", Path(folder)):
+                run_dir, checkpoint = pipeline.create_run(["SSE.000852"], cutoff)
+                self.assertEqual(checkpoint["cutoff_at"], cutoff)
+                self.assertEqual(pipeline.load_run(run_dir)["cutoff_at"], cutoff)
 
     def test_create_run_freezes_selected_symbol_only(self):
         import tempfile
@@ -202,7 +290,7 @@ class IndexPipelineTests(unittest.TestCase):
              patch.object(pipeline, "_run_collect", return_value=0), \
              patch.object(pipeline, "_postprocess_run", return_value=0) as postprocess:
             self.assertEqual(pipeline.main(["--collect", "--symbols", "SSE.000852", "--publish"]), 0)
-        create.assert_called_once_with(["SSE.000852"])
+        create.assert_called_once_with(["SSE.000852"], None)
         postprocess.assert_called_once()
 
     def test_publish_policy_blocks_any_failed_job_before_postprocess(self):
@@ -474,8 +562,8 @@ class IndexPipelineTests(unittest.TestCase):
             isolated_jobs = pipeline.build_jobs(isolated)
             import reference_snapshot
             reference = reference_snapshot.requested_products(root)
-            self.assertEqual(len(isolated), 15)
-            self.assertEqual(len(isolated_jobs), 120)
+            self.assertEqual(len(isolated), 19)
+            self.assertEqual(len(isolated_jobs), 152)
             self.assertEqual({item["symbol"] for item in isolated}, set(reference))
             self.assertEqual({(job["symbol"], job["frequency"]) for job in isolated_jobs},
                              {(symbol, frequency) for symbol in reference

@@ -30,13 +30,14 @@ MA_WIDTHS = [2, 2, 2, 2, 2, 2, 2, 2, 2]
 # Data files are read by several concurrent HTTP workers.  Keep the cache
 # bounded and hold the lock only while looking up or publishing an immutable
 # snapshot; parsing and source reads happen outside the lock.
-_CACHE_LIMIT = 32
+_CACHE_LIMIT = 128
 _CACHE_LOCK = threading.RLock()
 _INVENTORY_CACHE: OrderedDict[tuple, list[dict[str, Any]]] = OrderedDict()
 _REGISTERED_CACHE: OrderedDict[tuple, list[dict[str, Any]]] = OrderedDict()
 _EXCLUDED_CACHE: OrderedDict[tuple, set[str]] = OrderedDict()
 _BARS_CACHE: OrderedDict[tuple, dict[str, Any]] = OrderedDict()
 _BAR_LOAD_LOCKS: dict[tuple, tuple[threading.Lock, int]] = {}
+_INVENTORY_DEPS_CACHE: dict[tuple, tuple[tuple, set[Path]]] = {}
 
 class _KeyedBarLoad:
     """Coalesce cold reads for the same source key without serializing other keys."""
@@ -78,9 +79,9 @@ def _stat_token(path: Path) -> tuple[str, int | None, int | None]:
     path = Path(path)
     try:
         stat = path.stat()
-        return (str(path.resolve()), stat.st_size, stat.st_mtime_ns)
+        return (str(path), stat.st_size, stat.st_mtime_ns)
     except OSError:
-        return (str(path.resolve()), None, None)
+        return (str(path), None, None)
 
 def _with_sqlite_sidecars(paths):
     result = {Path(path) for path in paths}
@@ -97,16 +98,25 @@ def _inventory_dependency_paths(project: Path) -> set[Path]:
     """Enumerate metadata and source versions used to build the inventory."""
     project = Path(project)
     catalog = project / "market-data" / "catalog"
+    tianqin_catalog = catalog / "tianqin-index.json"
+    registered_catalog = project / "research-ui" / "registered-datasets.json"
+    tq_sig = _stat_token(tianqin_catalog)
+    reg_sig = _stat_token(registered_catalog)
+    cache_key = (str(project), tq_sig, reg_sig)
+    with _CACHE_LOCK:
+        hit = _INVENTORY_DEPS_CACHE.get(str(project))
+        if hit and hit[0] == cache_key:
+            return set(hit[1])
+
     paths = {
         project / "data-collection" / "inventory.py",
-        project / "research-ui" / "registered-datasets.json",
-        project / "market-data" / "catalog" / "excluded_symbols.json",
-        project / "market-data" / "catalog" / "tianqin-index.json",
+        registered_catalog,
+        catalog / "excluded_symbols.json",
+        tianqin_catalog,
         project / "mt4-history" / "latest_snapshot.txt",
         project / "market-data" / "curated" / "mt4" / "live-bars" / "closed_bars.sqlite3",
         project / "data-collection-route" / "mt4-live-bars" / "data" / "closed_bars.sqlite3",
     }
-    tianqin_catalog = catalog / "tianqin-index.json"
     try:
         for row in _json(tianqin_catalog).get("datasets", []):
             if not isinstance(row, dict):
@@ -127,7 +137,7 @@ def _inventory_dependency_paths(project: Path) -> set[Path]:
     except (OSError, UnicodeError):
         pass
     try:
-        registered = _json(project / "research-ui" / "registered-datasets.json")
+        registered = _json(registered_catalog)
         for row in registered.get("datasets", []):
             for name in (row.get("path"), row.get("manifest")):
                 if name:
@@ -138,7 +148,10 @@ def _inventory_dependency_paths(project: Path) -> set[Path]:
                     paths.add(project / str(name))
     except (OSError, json.JSONDecodeError, AttributeError, TypeError):
         pass
-    return _with_sqlite_sidecars(paths)
+    result = _with_sqlite_sidecars(paths)
+    with _CACHE_LOCK:
+        _INVENTORY_DEPS_CACHE[str(project)] = (cache_key, set(result))
+    return result
 
 def _dependency_signature(paths) -> tuple:
     return tuple(sorted(_stat_token(Path(path)) for path in set(paths)))
@@ -167,8 +180,10 @@ def clear_caches():
     """Clear adapter caches; useful for tests and controlled service reloads."""
     with _CACHE_LOCK:
         _INVENTORY_CACHE.clear(); _REGISTERED_CACHE.clear(); _EXCLUDED_CACHE.clear(); _BARS_CACHE.clear()
+        _INVENTORY_DEPS_CACHE.clear()
 
 def registered_rows(project):
+    project = Path(project)
     path = project / "research-ui" / "registered-datasets.json"
     key = (str(project.resolve()), _stat_token(path))
     cached = _cache_get(_REGISTERED_CACHE, key)
@@ -183,6 +198,7 @@ def registered_rows(project):
     return copy.deepcopy(result)
 
 def excluded_symbols(project: Path) -> set[str]:
+    project = Path(project)
     path = project / "market-data" / "catalog" / "excluded_symbols.json"
     key = (str(project.resolve()), _stat_token(path))
     cached = _cache_get(_EXCLUDED_CACHE, key)
@@ -197,14 +213,15 @@ def excluded_symbols(project: Path) -> set[str]:
     return copy.deepcopy(result)
 
 def inventory_rows(project: Path) -> list[dict[str, Any]]:
+    project = Path(project)
     dependencies = _inventory_dependency_paths(project)
     key = (str(project.resolve()), _dependency_signature(dependencies))
-    cached = _cache_get(_INVENTORY_CACHE, key)
+    cached = _cache_get(_INVENTORY_CACHE, key, copy_value=False)
     if cached is not None:
         filtered = [row for row in cached if isinstance(row, dict) and not _is_retired_wind_row(row)]
         if len(filtered) != len(cached):
-            _cache_put(_INVENTORY_CACHE, key, filtered)
-        return filtered
+            _cache_put(_INVENTORY_CACHE, key, filtered, copy_value=False)
+        return list(filtered)
     # Import by path so the adapter remains usable from the local server.
     inventory_file = project / "data-collection" / "inventory.py"
     tianqin_path = project / "market-data" / "catalog" / "tianqin-index.json"
@@ -249,8 +266,8 @@ def inventory_rows(project: Path) -> list[dict[str, Any]]:
     base_rows = [row for row in mod.collect(project) if row.get("source") != "Tianqin"]
     result = [row for row in [*base_rows, *registered_rows(project), *tianqin]
               if not _is_retired_wind_row(row) and str(row.get("symbol", "")).upper() not in excluded]
-    _cache_put(_INVENTORY_CACHE, key, result)
-    return copy.deepcopy(result)
+    _cache_put(_INVENTORY_CACHE, key, result, copy_value=False)
+    return list(result)
 
 def contracts(project: Path) -> list[dict[str, Any]]:
     grouped: dict[str, dict[str, Any]] = {}

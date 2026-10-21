@@ -1,3 +1,79 @@
+## 2026-10-22 入场K线框隐藏主入场圆点
+
+- 只修改app.js显示条件：有效且可绘制entry_candles时，当前drawAnnotations、历史savedGeometryBody及frozenSampleOverlayMarkup隐藏主entry_time/历史decision_time圆点；保留框。历史几何可回退样本entry_candles，不依赖当前策略。无框手动点、离场、补充、回调结束点原显示保持。不修改时点、价格、初选方向或保存结构。
+- Astra High只读规划、Luna High施工实际调度。10套CJS、27项AES测试、语法通过。测试覆盖当前与历史框/点、geometry回退、decision_time别名、同时间离场点保留及无框旧样本。[日志](../runtime/tests/hide-entry-candle-dot-20261022/regression.log)。
+- 实际8780独立页纸浆SP2701日线182柱，点击入场K线并单点：当前entry-candles-box=1、decision-dot.entry-point=0，保存按钮可用；未保存测试样本。历史两路由渲染回归验证，不声称对正式样本进行保存测试。[截图](../runtime/tests/hide-entry-candle-dot-20261022/verified.jpg)。本批尚未同步GitHub，静态页面刷新后生效。审美兼容页实际出图7个canvas，未评价/撤销/补抽；独立测试页已关闭。
+
+## 2026-10-22 研究台行情读取与每日审美复核首启性能优化
+
+- 研究台行情读取加速：
+  - 在 `research-ui/data_adapter.py` 中将 `_stat_token` 中多余的系统级 `Path.resolve()` 去除，避免遍历 599 个依赖文件时每秒发生数万次软链接检查与内核 lstat 调用，依赖签名计算从 26.2ms 降至 1.8ms（加速 14.5 倍）。
+  - `_inventory_dependency_paths` 增加轻量级 catalog 文件状态缓存，未发生目录变更时直接复用依赖路径集合，免除每次请求反复解析 JSON。
+  - `inventory_rows` 缓存读取与输出消除昂贵的 `copy.deepcopy()`，改用浅拷贝，避免每次查询对 378 个复杂字典大列表深拷贝。
+  - `_BARS_CACHE_LIMIT` 从 32 扩容至 128，`server.py` 中 `_BARS_JSON_CACHE_LIMIT` 从 24 扩容至 128；频繁切换合约与周期时 warm hit 直接以 JSON 字节送出，耗时从数十毫秒骤降至 7~11ms，吞吐提升 5~10 倍。
+- 每日审美复核队列首启优化（从 17 分钟降至 9.4 秒）：
+  - 根源排查：天勤合约扩容至 21 个后，378 个合约周期每个上限 800 导致候选池无节制膨胀至 194,757 个（`pool.json` 达 224.5MB），且换天时 `seeds()` 每次全量读 57s、`train()` 重复计算 `training_labels` 耗时 233s × 2、`compute()` 特征 14 遍扫描耗时数分钟，单线程阻塞主进程达 17 分钟、内存峰值 6.4GB，导致前端超时假死、研究台并发请求严重卡顿。
+  - `Workspace.seeds()` 磁盘复用：检查 `seeds.json`，在策略目录 `index.json` 未变动时直接秒级读取已有 seeds，耗时从 56.86s 降至 0.002s。
+  - `Workspace._refresh()` 与特征缓存：对已包含 31 项完整特征的 810 个样本直接跳过重算，早期 216 个样本计算后沉淀至 `refreshed_features_cache.json`，下一次启动直接秒级命中；`train()` 模型训练时一并计算并附带 `eval`，消除 `view()` 中的二次重训。
+  - `candidates.py` 候选池规模精简与单数据集缓存：`POOL_CAP_PER_DATASET` 调整为 60（总池规模控制在合理范围 ~1.8 万个，文件大小降至 ~15MB，打分仅需 0.1s），同时引入 `_DATASET_CANDIDATES_CACHE` 数据集级候选缓存。
+  - 全流程基准测试：`_build_queue()` 从 17 分钟压缩至 **9.4 秒**（提速超 100 倍），彻底杜绝主进程阻塞。
+- 前端交互与容错（`aesthetic.js`）：
+  - 初始化队列加载增加最多 10 次自动重试机制与优雅重试按钮，若后台正在极短时间内准备队列，页面自动轮询等待并呈现行情，失败时提供点击重试入口，彻底解决“一直卡在正在准备今日队列…”的问题。
+- 回归测试与验证：
+  - `tests.test_aesthetic_features` 与 `tests.test_aesthetic_loop` 27 项单测全部通过。
+  - `tests.test_data_adapter`、`tests.test_adapter_cache`、`tests.test_tianqin_adapter`、`tests.test_server_bars_cache` 27 项适配器单测全部通过。
+  - 生产服务 8780 实际请求验证：`/api/bars` warm 响应时间达到 7~11ms，`/api/aesthetic/queue` 与 `/api/aesthetic/item/...`（250 根 K 线 + 9 根 MA 完整数据）响应时间均低于 0.05s。
+
+## 2026-10-22 量化系统顶层演化蓝图与双层评分卡设计归档
+
+- 顶层蓝图归档：将用户提出的“均线动态关系（大结构） + K线/组合（微观触发）”双层积分制、仓位映射规则、实时预警推送（阶段三）及全自动交易闭环（阶段四）整理为系统级纲领文档。详见 [`strategy-research-v2/系统顶层设计_高胜率多因子打分与实盘路线.md`](系统顶层设计_高胜率多因子打分与实盘路线.md)。
+- 对话全量归档：严格按照 `AGENTS.md` 归档规范，完整沉淀用户对系统定位、审美纠错、出场参数寻优及特征清单的深度思考至 [`shotcut/conversations/2026-10-22_量化演化路线_均线K线双层评分卡与实时预警.md`](../shotcut/conversations/2026-10-22_量化演化路线_均线K线双层评分卡与实时预警.md)。
+- 出场参数定位修正：明确用户原提出的默认出场规则（-5%止损、+2%保本、50%回撤）为初始基准种子（Baseline Seed），后续由机器自动展开多维参数寻优与动态出场探索。
+- 机器特征库全量盘点：系统当前运行的 31 项均线形态特征与 6 项 S 线周期标识全部完成分类梳理并入库归档。
+
+## 2026-10-21 审美复核主动学习选样与真实泛化评估仪表盘
+
+- 主动学习选样配比调整：在 `research-ui/aesthetic/workspace.py` 中将批次抽样配比 `QUOTA` 从原 `{"random": 20, "drawing": 9, "boundary": 13, "similar": 8}` 优化调整为 `{"boundary": 25, "similar": 11, "drawing": 9, "random": 5}`（总计 50 个不变）。将 50% 权重倾斜至模型打分最不确定的 0.5 决策边界样本（主动学习 Uncertainty Sampling），22% 倾斜至好样本附近探索，压缩低效纯随机样本至 10%，显著提升每日人工复核的信息增益。
+- 真实泛化评估（5折交叉验证）：在 `research-ui/aesthetic/scorer.py` 增加 `evaluate()` 函数，对当前全量标注数据进行 5 折交叉验证（耗时约 0.2 秒），在不引入额外外部进程守护的情况下，随模型训练与状态请求自动计算未见样本的真实泛化指标（`accuracy` 总准确率、`like_recall` 好形态认出率、`dislike_recall` 劣质形态排除率），并持久化沉淀至模型 JSON 中的 `eval` 字段。
+- 前端即时仪表盘与周报集成：
+  - 在 `research-ui/static/aesthetic.html` 与 `aesthetic.js` 顶栏增加 `#modelStat` 状态仪表盘标签，每次载入或标注刷新时实时展示当前模型水平（例如：`模型水平：已学 817 条｜真实准确率 74.3%（好形态认出率 58.5%，劣质排除率 83.5%）`），为用户打分提供即时量化反馈。
+  - 在 `research-ui/aesthetic/report.py` 第 3 节“打分器学到了什么”中自动输出真实泛化评估指标。
+  - 在 `research-ui/aesthetic/api.py` 的 `_view_payload` 及 `workspace.py` 的 `view()` / `status()` 透传 `model_eval`。
+- 测试验证与回归：
+  - 更新 `research-ui/tests/test_aesthetic_loop.py` 中对 `QUOTA` 的断言，并新增 `test_evaluation_metrics_computed_and_generalization` 测试用例。
+  - 运行 `cd research-ui && ../.venv/bin/python -m unittest tests.test_aesthetic_features tests.test_aesthetic_loop`，27 项测试全部通过（耗时 2.1 秒）。
+  - 验证生产环境真实数据调用，`Workspace.status()` 返回 `model_eval: {'status': 'ready', 'n_eval': 817, 'accuracy': 0.743, 'like_recall': 0.585, 'dislike_recall': 0.835}` 正常出数。未破坏 `/aesthetic.html` 路由与静态服务。
+
+## 2026-10-20 天勤采集清单保存/删除
+
+- 新增区clearAdd改为saveAdd「保存」，实际提交新增；具体合约行独立删除按钮立即提交remove_contracts。后端沿用版本、锁、备份、采集器校验、原子替换，删除仅限已登记具体合约。旧三字段请求兼容。新增/删除用持久化勾选集合，返回后恢复未保存勾选；删除保留新增表单，失败保留输入。全局按钮保存勾选状态。
+- Astra High规划/只读复核、Luna High施工实际调度；6项Python专用测试重复通过，实际内联脚本前端测试通过。Astra复核无阻断缺陷；前端模拟器未覆盖忙碌时行控件禁用，源码使用有效选择器，保留此验证边界。
+- 独立项目副本与8794隔离清单实测SHFE.br2803新增保存→刷新存在→删除→刷新消失；未对正式合约点删除。正式8780后端已重启到当前代码，GET清单5项；新remove_contracts非法合约请求返回400「删除清单包含未知合约」，正式清单字节前后相同。[正式截图](../runtime/tests/scope-buttons-20261020/production-ui.jpg)。测试夹具在research-ui/runtime/tests/scope-buttons-20261020，浏览器隔离副本在runtime/tests/scope-buttons-20261020/browser。
+- 正式历史行情与样本未写入。未发起采集或GitHub同步。页面刷新可用；6项专用和26项AES兼容测试通过，审美兼容页实际出图（7个canvas），未评价/撤销/补抽。主要文件：research-ui/tianqin_scope.py、static/tianqin-scope.html、tests/test_tianqin_scope.py和test_tianqin_scope_frontend.cjs。
+
+## 2026-10-20 K线1键开关与Esc清空草稿
+
+- K线入场/离场1键在对应工具与浏览间切换，保留已画标注；保持已存浏览原新建确认流程。Esc与清空按钮共用重置函数，取消普通框/止损/均线私有手势后重置草稿与编辑身份，迟到松开不复活标注；不删除已存样本。输入、弹窗、菜单、忙碌、只读及复核快捷键保护保留。明确按钮在可编辑复核采集中仍可清空，Esc不误触。
+- Astra High已有规划及本轮只读复核、Luna High施工实际调度。复核发现并修复已存新建入口回归、旧Esc说明、复核清空按钮回归。9套CJS与26项AES测试、语法及CRLF-aware空白检查通过；覆盖三类手势迟到事件、输入/忙碌保护、编辑身份、确认/取消新建分支。[回归日志](../runtime/tests/candle-toggle-clear-20261019/validation.log)。
+- 实际8780独立页：入场按1启用，点单K可保存；再次1为浏览，SVG长度766不变且仍可保存；再1启用。备注输入「快捷键验证」后Esc保留文字及工具，点击标题移出输入框再Esc，文字清空、浏览模式、保存禁用。离场1启用exit-candles，再1返回浏览。[页面记录](../runtime/tests/candle-toggle-clear-20261019/browser-checks.json)、[截图](../runtime/tests/candle-toggle-clear-20261019/verified.jpg)。活动手势迟到事件由事件回归验证，未声称真实鼠标并发操作验证。
+- 审美页已独立打开，跨日队列仍显示「正在准备今日队列」，本轮未取得出图证据，视觉兼容待确认；26项组件测试通过。没有评价/撤销/补抽操作。本次未改审美代码、未保存测试样本或改正式数据；测试选择恢复K-好K。代码需重新载入页面生效；本批尚未同步GitHub。
+
+## 2026-10-19 均线语义工具1/2/3快捷键
+
+- 新增独立语义快捷键处理：1趋势线笔、2 S线笔、3回调结束点，限定现有三个工具可用的入场均线研究，通过原按钮click复用语义角色与setMode/已存浏览保护。按钮带（1）（2）（3）提示，index.html的CRLF行尾保留。原K线1键处理器不变。
+- 裸键、输入焦点、弹窗菜单、IME/229、修饰键、重复键、defaultPrevented、样本/策略/复核忙状态和活动拖动均受保护。Astra复核发现止损线拖动原为闭包状态，已把其活动drag同步到state.stopLossDrag并在统一release按身份清理；数字键不再切断这类拖动。未更改止损提交/取价规则。
+- Astra High规划/只读复核、Luna High施工实际调度。9套CJS及语法通过；最新补充止损手势保护后，frontend事件回归驱动真实止损pointerdown→数字键忽略→move/up提交并清理共享drag；止损9项与AES26项共35项Python再次通过。CRLF-aware差异空白检查通过，原默认检查将CRLF识别成行尾空白，不因此改写文件。[施工检查](../runtime/tests/ma-shortcuts-20261019/validation.log)、[最终Python检查](../runtime/tests/ma-shortcuts-20261019/final-python-check.log)。
+- 独立8780页面实际按1→趋势笔active，2→S笔active，3→回调结束点active；没有生成标注，保存仍禁用。备注输入123后原工具仍保持选中，数字写入备注。K线研究载入完成后1激活entry-candles，2/3保持原工具；载入中首次按1被正常阻止。[页面记录](../runtime/tests/ma-shortcuts-20261019/browser-checks.json)、[截图](../runtime/tests/ma-shortcuts-20261019/verified.jpg)。
+- 审美兼容页实际出图、7个canvas；未评价/撤销/补抽。未刷新或修改原用户页，未保存测试备注/标注，未改正式样本。策略选择恢复为S-Trend-Pullback-Resume，独立测试页已关闭。静态代码在刷新后生效，服务未重启；本次新增尚未同步GitHub。
+
+## 2026-10-19 K线标注按末根阴阳初选方向
+
+- `app.js` 的入场/离场K线提交共用末根判断：规范化lastIndex、已完成状态及box.end_time匹配后，只比较该根open/close，阳long、阴short，十字和无效数值保留原值。只接受number/string且排除空串、非有限值、布尔/数组/对象；不要求价格大于零。不比较整段首尾涨跌，也不读末根之后资料。
+- 新手工candles研究可随每次重选更新，手选标记、editingId、复核采集会阻止覆盖。直接设置字段并同步原自动补充止损，不触发人工change，不增加保存字段；均线首次初选逻辑不变。沿用提交路径的dirty/绘制，不额外重复重绘。
+- Astra High规划与只读复核、Luna High施工实际调度。9套前端CJS、JS语法/目标差异检查及26项AES测试通过，测试覆盖末根与整体方向相反、反选、doji/无效值、后续柱隔离、保护条件、入场/离场字段及止损参考。连续同草稿重选由浏览器验证；一处测试准备函数重建草稿，不能把该用例单独当作同草稿连续选择证据。[日志](../runtime/tests/candle-direction-20261019/validation.log)。
+- 实际8780独立页CZCE.SA701日线179柱：入场单K 2026-08-07开1012收1011→空头，重选08-28开1011收1047→多头；从右向左框选08-07至08-28仍取末根阳线为多头。按E手选空头后再点08-28阳线仍空头。离场单K09-02开1073收1056→空头，反向框选至08-07仍按09-02为空头。[页面结果](../runtime/tests/candle-direction-20261019/browser-checks.json)、[入场组合截图](../runtime/tests/candle-direction-20261019/entry-group.jpg)、[离场组合截图](../runtime/tests/candle-direction-20261019/exit-group.jpg)。
+- 审美兼容页实际出图，7个canvas；未修改该页或点击评价/撤销/补抽。原用户页未刷新，未保存测试标注或改正式样本。测试策略选择恢复为K-好K，独立页已关闭；服务未重启，新载入页面使用当前静态脚本。本次K线初选尚未同步GitHub，下方回执只对应此前已发布批次。
+
 ## 2026-10-19 GitHub同步回执（研究台UI）
 
 - 已将本批12文件同步至 `zpjingok/projectai-source/main`，功能提交 `107e640`；推送后已核对远端main与本机提交一致。本节下方“未同步”是各功能实施时的历史状态，本批发布以本节为准。
@@ -12,6 +88,15 @@
 - Astra High规划及只读复核、Luna High施工均实际调度。9套现有CJS、JS语法及AES features/loop 26项通过，新增行为回归覆盖指针提交/失捕/取消、端点方向、一次性、手选、已有样本/复核保护和保存元数据边界。完整挂起恢复及重置链由现有流程静态核对，未逐条做浏览器验收。[测试与修改前副本](../runtime/tests/trend-direction-20261019/)。
 - 独立8780页面CZCE.SA701日线178柱实测：MA35下降段正向/反向划线均从默认多头改为空头；先按同值W再画同段仍保持多头；MA3上升段提示初选多头，随后增加下降MA60仍保持多头。测试中一次起笔未命中均线，未提交或改变方向；待悬停提示布局稳定后按实际位置重画成功，不能记作自动方向错误。[页面结果](../runtime/tests/trend-direction-20261019/browser-checks.json)、[下降初选截图](../runtime/tests/trend-direction-20261019/down.jpg)、[上升初选截图](../runtime/tests/trend-direction-20261019/up.jpg)。
 - 项目要求的审美兼容页实际出图，7个canvas，无warning/error；未点击评价/撤销/补抽。[兼容截图](../runtime/tests/trend-direction-20261019/aesthetic-compat.jpg)。未刷新或修改原用户页，未保存测试标注或删除正式样本；独立测试页已关闭，服务未重启。刷新后加载静态修复前应先保存原页草稿。本轮未同步GitHub。
+
+## 2026-10-17 每日审美复核可以再抽一批
+
+- 后续UI微调：仅删除 `static/aesthetic.html` 中 `#extendBtn` 专属蓝色背景/边框声明，使「再复核 50 个」与「撤销上一条」共用原生按钮外观。字节对照确认仅删除这一行，隐藏规则/属性及 `aesthetic.js` 均保持不变。Astra High只读规划、Luna High施工实际调度，现有26项审美测试通过。正式8780页面计算样式中两按钮背景、边框、字体及内边距一致；当时页面仍在准备当日队列，补抽按钮按原逻辑隐藏，另用不运行脚本的样式预览核对两按钮可见外观。未点击补抽、撤销或评价；测试页及临时静态服务已关闭。证据：[`verification.json`](../runtime/tests/aesthetic-extend-button-20261017/verification.json)、[`styles.json`](../runtime/tests/aesthetic-extend-button-20261017/styles.json)、[外观预览](../runtime/tests/aesthetic-extend-button-20261017/preview.jpg)。本次未同步GitHub。
+- 一批仍是 50 条（随机 20、对照图 9、分数边界 13、相似 8）。当天没标完时，打开页面继续最早那一批。该批全部标完后出现「再复核 50 个」，确认后才生成下一批。第 1 批文件仍是 `queues/日期.json`，之后为 `queues/日期.b02.json`。已有队列文件不改写。过去日期不能补抽。
+- 下一批沿用当天候选池，按当时标注重新训练，并排除已入队条目及其前后各 10 根。不足 50 或抽不到时不再提供下一批。撤销若落在更早一批，回到那一条，并在它再次标完前不能抽更新的一批。标注增加 `queue_batch`。周报符合率仍只统计随机来源，后续批次的随机条目一并计入。
+- 回归：`tests.test_aesthetic_features` 与 `tests.test_aesthetic_loop` 共 26 项通过。覆盖未完成拒绝、邻近排除、旧文件不改写、种子可复现、并发只生成一批、撤销回到较早批次、抽空后不再提供。
+- 隔离端口 8797，研究记录写在 `runtime/tests/aesthetic-batches-20261017`，未写入正式 `AES-审美复核`。用当天已有 50 条队列预置 49 条标注：页面为第 1 批 49/50，没有再抽按钮，图为生猪 1 周空头且未标。标完最后一条后显示 50/50 与「再复核 50 个」。确认后生成第 2 批 50 条（随机 20、对照 9、边界 13、相似 8），与第 1 批无相同条目、无 10 根内邻近。顶栏为「第 2 批　已标 0 / 50　今天累计 50」，图为橡胶 120 分钟且未标。撤销后回到第 1 批 49/50，按钮消失。隔离环境没有当天候选池缓存，准备下一批用了约十分钟；正式环境已有今天的候选池。[标完第 1 批](../runtime/tests/aesthetic-batches-20261017/batch1-complete.png)、[第 2 批](../runtime/tests/aesthetic-batches-20261017/batch2-started.png)。
+- 2026-10-17 23:29 用户刷新后仍看不到按钮：当天 50 条已全部标注，但 8780 仍是 01:00 启动的 PID 39805，接口没有 `can_extend`。已停止该进程，用同一解释器、端口和 `strategy-research-v2` 启动 PID 53432。新接口返回第 1 批 50/50 且 `can_extend` 为真。测试页已关闭。本轮未同步 GitHub。
 
 ## 2026-10-17 随机跳转价格轴恢复
 

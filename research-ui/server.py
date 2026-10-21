@@ -18,6 +18,7 @@ from snapshot_resolver import load_verified_snapshot, resolve_snapshot
 from ma_annotations import enrich_ma_segments
 from saved_annotation_geometry import build_saved_annotation_geometry
 from aesthetic import api as aesthetic_api
+import tianqin_scope
 
 # The adapter validates source versions before returning a dataset.  Once that
 # validation has happened, reuse the encoded response for the same immutable
@@ -25,7 +26,7 @@ from aesthetic import api as aesthetic_api
 # period switch.  This cache never supplies data without first calling bars().
 _BARS_JSON_LOCK = threading.RLock()
 _BARS_JSON_CACHE = OrderedDict()
-_BARS_JSON_CACHE_LIMIT = 24
+_BARS_JSON_CACHE_LIMIT = 128
 
 
 def _bars_json_bytes(dataset):
@@ -559,7 +560,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/aesthetic.html", "/aesthetic.js") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/aesthetic.html", "/aesthetic.js", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -571,6 +572,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/catalog":
                 ma=[{"period":p,"color":c,"width":w} for p,c,w in zip(MA_PERIODS,MA_COLORS,MA_WIDTHS)]
                 self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
+            if u.path=="/api/tianqin-scope": self.send(tianqin_scope.view()); return
             if u.path=="/api/scan-date-bounds":
                 raw=q.get("targets", [""])[0]
                 self.send(scan_date_bounds(json.loads(raw))); return
@@ -678,6 +680,8 @@ class Handler(BaseHTTPRequestHandler):
         try: self._write_guard(); b=self.body()
         except Exception as e: self.send({"error":str(e)},403 if isinstance(e,PermissionError) else 400); return
         try:
+            if u.path=="/api/tianqin-scope":
+                self.send(tianqin_scope.save(b)); return
             if parts[:2]==["api","aesthetic"]:
                 self.send(aesthetic_api.handle_post(self.aesthetic(),parts[2:],b)); return
             if u.path=="/api/strategies": self.send({"strategy":self.store.create(str(b["name"]), b.get("purpose", "entry"), b.get("research_object"), b.get("focus_ma_periods", []))},201); return

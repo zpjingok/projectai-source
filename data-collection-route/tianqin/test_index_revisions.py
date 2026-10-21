@@ -20,9 +20,10 @@ FREQUENCIES = list(pipeline.PERIODS.values())
 
 
 def make_row(symbol: str, frequency: str, ts: int, serial: int, *, close="100", known="2026-09-24T10:00:00+08:00"):
+    duration = next(seconds for seconds, label in pipeline.PERIODS.items() if label == frequency)
     return {
         "symbol": symbol, "frequency": frequency, "timestamp_ns": ts,
-        "serial_id": serial, "provider_time": ts, "duration_seconds": 60,
+        "serial_id": serial, "provider_time": ts, "duration_seconds": duration,
         "open": "100", "high": str(max(101, float(close))), "low": "99", "close": str(close),
         "volume": "10", "open_oi": "20", "close_oi": "21", "open_interest": "21",
         "known_time": known, "known_time_provenance": "supplier_snapshot", "gap_before": "False",
@@ -67,7 +68,8 @@ class IndexRevisionResolverTests(unittest.TestCase):
                     store.atomic_write_csv(serial_path, new_rows)
                     parent_version = "parent_v2"
                     jobs[key] = {
-                        "symbol": symbol, "frequency": frequency, "duration_seconds": 60,
+                        "symbol": symbol, "frequency": frequency,
+                        "duration_seconds": next(seconds for seconds, label in pipeline.PERIODS.items() if label == frequency),
                         "name": symbol, "status": "conflict_pending", "conflict_timestamps": [200],
                         "parent_raw_path": str(parent_rel), "parent_manifest": "market-data/raw/tianqin/index/parent/checkpoint.json",
                         "parent_version": parent_version, "quarantine_path": str(quarantine_rel),
@@ -78,7 +80,8 @@ class IndexRevisionResolverTests(unittest.TestCase):
                     raw_rel = Path("market-data/raw/tianqin/index") / self.source_id / "bars" / slug / f"{frequency}.csv"
                     raw_path = self.root / raw_rel
                     store.atomic_write_csv(raw_path, [make_row(symbol, frequency, 100, 1)])
-                    jobs[key] = {"symbol": symbol, "frequency": frequency, "duration_seconds": 60,
+                    jobs[key] = {"symbol": symbol, "frequency": frequency,
+                                 "duration_seconds": next(seconds for seconds, label in pipeline.PERIODS.items() if label == frequency),
                                  "name": symbol, "status": "success", "raw_path": str(raw_rel)}
                     version, manifest = self.source_id, f"market-data/raw/tianqin/index/{self.source_id}/checkpoint.json"
                 datasets.append({"source": "Tianqin", "symbol": symbol, "frequency": frequency,
@@ -172,6 +175,23 @@ class IndexRevisionResolverTests(unittest.TestCase):
         self.catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "parent binding differs"):
             resolver._catalog_preflight(self.root, cp, f"{cp['run_id']}_resolution", unpublished=True)
+
+    def test_unpublished_preflight_allows_only_genuinely_new_native_keys(self):
+        cp = self._unpublished_profile()
+        for frequency in FREQUENCIES:
+            cp["jobs"][f"SHFE.sp2701|{frequency}"] = {
+                "symbol": "SHFE.sp2701", "frequency": frequency, "status": "success",
+                "old_count": 0, "raw_path": f"new/SHFE.sp2701/{frequency}.csv",
+            }
+        child = f"{cp['run_id']}_resolution"
+        resolver._catalog_preflight(self.root, cp, child, unpublished=True)
+        catalog = json.loads(self.catalog_path.read_text(encoding="utf-8"))
+        catalog["datasets"].append({"source": "Tianqin", "native": True,
+                                    "symbol": "SHFE.sp2701", "frequency": "1m",
+                                    "version": "unrelated", "manifest": "unrelated/checkpoint.json"})
+        self.catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "appeared before resolution"):
+            resolver._catalog_preflight(self.root, cp, child, unpublished=True)
 
     def test_unpublished_inherited_raw_files_are_in_resolution_fingerprint(self):
         cp = self._unpublished_profile()
@@ -496,6 +516,28 @@ class IndexRevisionResolverTests(unittest.TestCase):
         entry["conflict_timestamps"] = [int(old["timestamp_ns"])]
         with self.assertRaisesRegex(ValueError, "timestamp identity changed for serial_id"):
             resolver._revision_merge(root, "source", entry)
+
+    def test_legacy_parent_missing_identity_fields_are_preserved(self):
+        entry = next(item for item in json.loads(self.original_checkpoint)["jobs"].values()
+                     if item["status"] == "conflict_pending" and item["frequency"] == "1m")
+        parent = self.root / entry["parent_raw_path"]
+        old_rows = store.read_csv(parent)
+        for row in old_rows:
+            row["provider_time"] = ""
+            row["duration_seconds"] = ""
+        store.atomic_write_csv(parent, old_rows)
+        rows, ledger, changed, _ = resolver._revision_merge(self.root, self.source_id, entry)
+        self.assertGreaterEqual(len(ledger), 1)
+        self.assertEqual(changed, [200])
+        self.assertEqual([row["provider_time"] for row in rows[:2]], ["", ""])
+        self.assertEqual([row["duration_seconds"] for row in rows[:2]], ["", ""])
+        self.assertEqual(rows[2]["provider_time"], "300")
+        self.assertEqual(store.read_csv(parent), old_rows)
+
+        old_rows[0]["provider_time"] = "101"
+        store.atomic_write_csv(parent, old_rows)
+        with self.assertRaisesRegex(ValueError, "provider_time must exactly equal timestamp_ns"):
+            resolver._revision_merge(self.root, self.source_id, entry)
 
 
 if __name__ == "__main__":
