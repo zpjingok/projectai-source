@@ -1,3 +1,51 @@
+## 2026-10-23 入场识别研究闭环升级与施工前备份
+
+- 当前状态：本轮功能已实现，正式8780已载入新版；后端、前端独立复核和真实浏览器关键流程验收通过。用户授权为先备份，再完成施工与各项功能验收；范围是 S-Trend-Pullback-Resume 入场识别研究，批量复核不要求文字。
+- 备份：[pre-research-upgrade-20261023](https://github.com/zpjingok/projectai-source/releases/tag/pre-research-upgrade-20261023)，私有仓库中的21个附件。源码257项、研究/截图1195项、行情19181项，共20,633项，展开13.21 GB；全部附件从远端下载到空目录逐文件校验，冻结对象引用也验证通过。恢复入口见 [备份回执](../checkpoints/pre-research-upgrade-20261023/README.md)。Git tag锚定dc60bd0；当时未提交状态和STR-V2-0011删除状态由ZIP恢复，不能只检出tag或覆盖旧目录。
+- 新增精修闭环：AES当前候选以同一冻结来源打开研究台；趋势/S线、判断点及K框与机器解释分层。形态、解释、时点独立，可留空；失败保留草稿，追加保存有请求幂等和修订冲突保护。保存返回精确日期/批次/候选/解释；旧队列侧车标明重新冻结，不改原队列。
+- 均线组合：S10/背景20、S10/背景25、S10/背景60、S10/辅助20/背景35分别计算和绘制。各组合有独立capture身份/草稿/评价，切换不复制标签。MA25显示能力与旧31维打分器分开版本管理。
+- 冻结研究实验：`/lab.html` 支持候选盲评与完整区间漏识别，冻结行情完整前缀、模型、训练来源、规则、预算和候选并集。现行候选生成器、四种组合、简单基准、手工K模板可在同一实验比较。跨周期/同产品重叠事件分组，事件级一对一匹配最大化配对数，再最小化时间误差。
+- K模板：读取现有K-好K人工单根/组合框，53条有效来源；提供MA、K、两者交集对照。模板相似度不作收益概率，重叠来源事件排除。旧每日100个配额和like/dislike流程保留。
+- 指标口径：旧“真实准确率”明确为历史行级交叉验证；界面分别显示批次冻结模型和最新模型。未评价/未完成/分母为零保持未知。完成抽样预算不代表完整覆盖。完整区间的人工标记匹配可报告漏识别；未评价额外机器命中时精确率保持未知。历史10月21日“真实泛化”、10月22日“高胜率”的说法保留为历史记录，以本节口径为准；形态高分尚未证明胜率或仓位意义。
+- 训练边界：精修反馈与实验结果已能追加、回读、对照，但本版不自动混入旧31维打分器训练。原每日标签仍按原训练流程工作。新版规则和K模板需要真实人工评价后才能判断识别效果；本次不宣称排序器提升、独立样本外优势或盈利能力。
+- 计算边界：完整历史前缀100,000根、K模板目标区间2,500根、完整区间图25,000根，超限明确拒绝，不静默截断或用600根替代长历史。完整前缀负载不因仅缩短起点消失。
+- 自动回归：Python运行322项，311通过、11跳过。跳过包含需要Windows/PowerShell的发布同步测试，未声称Windows端实测。2个旧断言在施工前备份中同样失败，按当前字段契约更新后通过。12套CJS前端行为回归和3个JS语法检查通过。日志：[Python](../runtime/tests/research-upgrade-20261023/final-python-regression.log)、[前端](../runtime/tests/research-upgrade-20261023/final-frontend-regression.log)。
+- 独立复核：冻结后源数据/模型改变、未来柱不变性、长前缀反例、多空/事件分组、非空K模板两种实验、同产品重叠排除均通过；时点匹配1000组随机小集合与穷举最优结果一致。见 [独立复核](../runtime/tests/research-upgrade-20261023/review/final-review.md)，候选/区间实际响应的前端六组关闭结果见 `../runtime/tests/research-upgrade-20261023/review/frontend-final-results.json`。模拟价格只用于软件检验，未作为研究收益证据。
+- 真实浏览器：8794完整隔离副本实测MA25趋势/S片段、5根K框、无文字保存/回读/精确返回；MA60未知轴保存、三线切换、组合标签隔离、原研究台未存草稿保留；候选单条与连续两条盲评、完整区间确认门槛/多空标点/保存/揭示/重开；MA-only/K-only/交集显示与已保存评价只读；候选MA20无交集不显示K证据，切MA25显示该角色实际交集；人工目标与每组漏识别的文案分开。证据：[持久化](../runtime/tests/research-upgrade-20261023/browser-final-persistence.json)、[精修回读图](../runtime/tests/research-upgrade-20261023/capture-saved-reloaded.jpg)、[交集图](../runtime/tests/research-upgrade-20261023/lab-combined.jpg)。测试标签不代表ZPJ真实形态判断。
+- 正式部署：仅停止原Python服务PID15608，未停止其IDE父进程；新版PID8898，cwd与storage root均核对为本项目，端口8780绑定127.0.0.1。catalog读取21合约/18周期；正式主研究页出图且S-Trend列表154样本；正式Lab实验列表为空，无测试记录混入。日志 `runtime/logs/research-ui-20261023-upgrade.log`；[部署回执](../runtime/tests/research-upgrade-20261023/production-deployment.json)、[正式图](../runtime/tests/research-upgrade-20261023/production-workbench.jpg)。用户已有页面没有被强制刷新；新Lab默认日期按浏览器本地年月日显示，LA跨UTC日实测为2026-10-23。
+- 数据保护：正式研究数据1190项与施工前备份逐文件相同，无新增、丢失或改写；handoff文档是单独记录的预期变更。见 [保护核对](../runtime/tests/research-upgrade-20261023/formal-data-final-preservation.json)。没有运行正式扫描、训练、采集或收益回测来制造验收结果。
+- 发布清单：补全aesthetic包、AES/Lab静态文件及新测试；Windows发布脚本的实际执行因当前设备是Mac而未验证。
+- 实际分工：研究方案与独立研究复核为gpt-6-astra/ultra，工程方案为gpt-6-astra/high，三路施工为gpt-6-luna/high。按真实调用参数记录，未修改全局设置。
+- 使用步骤见 [WORKFLOW](../WORKFLOW.md)“入场识别研究”；标准见根需求。施工前文档快照见 [归档](../handoff/archive/20261023-识别研究升级前/README.md)。GitHub新版源码同步待最终复核后执行；备份Release已经发布且保持不变。
+
+## 2026-10-22 每日审美复核配额扩容至100个与高分好形态优先供给
+
+- **背景与痛点根因**：
+  - 用户反馈近期复核体验较差，每日推送图形大量不符合审美预期，频繁点击 dislike 且看不到正向进展；同时要求将每日复核批次容量由 50 个提升至 100 个，期望看到越来越接近手绘种子（seed）的高胜率入场形态。
+  - 核心排查：原抽样机制采用主动学习不确定性边界采样（Uncertainty Sampling），`boundary` 规则专门挑选模型打分接近 0.5 的模糊样本（`abs(score - 0.5)` 最小），在真实金融 K 线中打分 0.5 的往往是均线混乱、形态破损的瑕疵样本，导致高达 67.3% 的 dislike 率；而模型实际上对候选池中 2.3 万+ 样本给出了 >= 0.7 的高分（>= 0.9 高达 7,473 个），却因“确定性太高”而被过滤。
+- **机制重构与配额翻倍（50 -> 100）**：
+  - 在 `research-ui/aesthetic/workspace.py` 中重构抽样配比：
+    - `QUOTA = {"top_score": 60, "similar": 25, "drawing": 10, "random": 5}`（总计恰好 100 个）。
+    - 废弃原 `boundary`（挑 0.5 模糊图）逻辑，替换为 `top_score`：按各个周期级别（round-robin）降序选取模型预测分最高的优质候选（`-c["score"]`），保证各周期顶尖形态均衡呈现。
+    - 扩大 `similar` 配额至 25 个（基于特征空间与用户历史点赞 seed 欧氏距离最近的样本，历史满意度高达 66.4%）。
+    - `drawing`（10 个）：匹配三种典型手绘特征的样本，并按模型打分降序优选，自动消除缠绕杂乱图。
+    - `random`（5 个）：保留少量探索采样，供周报无偏估算基础审美符合率。
+  - 向后兼容机制：`_build_queue()` 兼容 `top_score` 与旧 `boundary` 键；`target_size` 沉淀到队列 JSON 中；`view()` 与 `extend()` 的满额检查使用 `target = latest.get("target_size", min(50, sum(QUOTA.values())))`，确保从历史 50 个批次无缝平滑过渡至 100 个批次。
+- **前端与交互更新**：
+  - `research-ui/static/aesthetic.html`：扩展按钮更新为 `<button id="extendBtn" type="button" hidden>再复核 100 个</button>`。
+  - `research-ui/static/aesthetic.js`：`extend_size` 降级默认值更新为 100，提示文案自动匹配实际批次容量。
+- **实盘批次与生产验证**：
+  - 重新生成今日第 8 批次队列（`2026-10-22.b08.json`），实测结构：
+    - 总计 100 个样本（`top_score`: 60, `similar`: 25, `drawing`: 10, `random`: 5）。
+    - 质量分布：平均打分 **0.8605**，打分 >= 0.7 达 **79 个**，打分 >= 0.9 达 **71 个**（超 70% 极高置信度好形态）。
+  - 重启 8780 端口研究台服务守护进程，curl 实测 `/api/aesthetic/queue` 状态：
+    - `date: 2026-10-22`, `batch: 8`, `total: 100`, `done: 0`, `extend_size: 100`。
+    - 首个 item 请求 `/api/aesthetic/item/...` 正常返回 250 根历史 K 线与 9 组 MA 指标数据。
+- **回归测试**：
+  - 更新 `research-ui/tests/test_aesthetic_loop.py` 中 `test_quota_totals_one_hundred`。
+  - 运行 `cd research-ui && ../.venv/bin/python -m unittest tests.test_aesthetic_features tests.test_aesthetic_loop`：27 项单测全部通过（耗时 2.18s）。
+  - 本批改动尚未同步至 GitHub。
+
 ## 2026-10-22 GitHub 同步回执（代码与文档）
 
 - 已将研究台、天勤清单工作流和项目文档的 46 个明确选定文件提交到 `zpjingok/projectai-source/main`，提交 `c95c8e7`；推送成功。下方各功能的“尚未同步”是当时实施状态。

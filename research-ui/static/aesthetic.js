@@ -1,8 +1,13 @@
 'use strict';
-const MA_COLORS = {3: '#6D7C95', 5: '#3699B5', 10: '#000000', 20: '#E52DB7', 35: '#FF5400', 50: '#C9DDC5', 60: '#2D871B', 120: '#D2D2F4', 168: '#5252EA'};
+const MA_COLORS = {3: '#6D7C95', 5: '#3699B5', 10: '#000000', 20: '#E52DB7', 25: '#c45ad7', 35: '#FF5400', 50: '#C9DDC5', 60: '#2D871B', 120: '#D2D2F4', 168: '#5252EA'};
 const LABEL_TEXT = {like: '像', dislike: '不像', unsure: '不确定'};
 const $ = id => document.getElementById(id);
-const state = {queue: null, pos: 0, chart: null, view: null, reasonOpen: false, busy: false, seq: 0};
+const route = new URLSearchParams(location.search);
+const routeDate = route.get('date');
+const routeBatch = route.get('batch');
+const routeItem = route.get('item');
+const routeInterpretation = route.get('interpretation');
+const state = {queue: null, pos: 0, chart: null, view: null, reasonOpen: false, busy: false, seq: 0, selectedInterpretation: routeInterpretation};
 
 function status(text) { $('status').textContent = text || ''; }
 
@@ -15,7 +20,7 @@ async function api(path, body) {
 }
 
 function applyStatus(status) {
-  ['done', 'total', 'can_extend', 'no_more', 'today_done', 'today_total', 'batch', 'extend_size', 'model_eval'].forEach(key => {
+  ['done', 'total', 'can_extend', 'no_more', 'today_done', 'today_total', 'batch', 'extend_size', 'model_eval', 'batch_model', 'latest_model'].forEach(key => {
     if (status && Object.prototype.hasOwnProperty.call(status, key)) state.queue[key] = status[key];
   });
 }
@@ -28,25 +33,28 @@ function renderProgress() {
   $('progress').textContent = `${q.date}　第 ${q.batch || 1} 批　已标 ${q.done} / ${q.total}${shown}${cum}`;
   const statNode = $('modelStat');
   if (statNode) {
-    const ev = q.model_eval;
-    if (ev && ev.status === 'ready') {
-      const acc = (ev.accuracy * 100).toFixed(1);
-      const like = (ev.like_recall * 100).toFixed(1);
-      const dislike = (ev.dislike_recall * 100).toFixed(1);
-      statNode.textContent = `模型水平：已学 ${ev.n_eval} 条｜真实准确率 ${acc}%（好形态认出率 ${like}%，劣质排除率 ${dislike}%）`;
-      statNode.hidden = false;
-    } else if (ev && ev.status === 'prior') {
-      statNode.textContent = `模型水平：先验冷启动中（累计 ${ev.n_eval || 0} 条）`;
-      statNode.hidden = false;
-    } else {
-      statNode.hidden = true;
-    }
+    const latest = q.latest_model || {eval: q.model_eval};
+    const frozen = q.batch_model || null;
+    const describe = (label, model) => {
+      const ev = model?.eval || model?.model_eval;
+      const version = model?.version || model?.model_version || model?.label_version;
+      if (ev?.status === 'ready' && Number.isFinite(Number(ev.accuracy))) {
+        return `${label}${version ? ' v' + version : ''}：历史行级交叉验证 ${((Number(ev.accuracy))*100).toFixed(1)}%（${ev.n_eval ?? '—'} 条）`;
+      }
+      if (ev?.status === 'prior') return `${label}${version ? ' v' + version : ''}：先验冷启动（${ev.n_eval ?? 0} 条）`;
+      return `${label}${version ? ' v' + version : ''}：评估未提供`;
+    };
+    const rows = [];
+    if (frozen) rows.push(describe('本批冻结模型', frozen));
+    if (latest && (latest.eval || latest.model_eval || latest.version || latest.model_version)) rows.push(describe('最新模型', latest));
+    statNode.textContent = rows.join(' ｜ ') + (rows.length ? '｜准确率不代表交易胜率' : '');
+    statNode.hidden = rows.length === 0;
   }
   const btn = $('extendBtn');
   const note = $('batchNote');
   if (btn) {
     btn.hidden = !q.can_extend;
-    btn.textContent = `再复核 ${q.extend_size || 50} 个`;
+    btn.textContent = `再复核 ${q.extend_size || 100} 个`;
   }
   if (note) {
     if (q.can_extend) note.textContent = '这一批已复核完。';
@@ -77,19 +85,34 @@ function drawChart(view) {
   const candle = chart.addSeries(L.CandlestickSeries, {upColor: '#fff', downColor: '#171b22', borderUpColor: '#d64b4b', borderDownColor: '#171b22', wickUpColor: '#d64b4b', wickDownColor: '#171b22'});
   candle.setData(view.bars);
   const {s_period: slow, cross_period: fast} = view.item;
+  const selectedId = $('interpretationPicker')?.value || state.selectedInterpretation;
+  const selectedInterpretation = (view.interpretations || []).find(x => String(x.interpretation_id || x.id) === String(selectedId));
+  const roles = new Map((selectedInterpretation?.annotations?.ma_segments || []).map(x => [Number(x.period), x.semantic_role || '组合均线']));
+  const configured = view.ma_config?.mas || [];
   Object.entries(view.ma).forEach(([p, pts]) => {
     const period = Number(p);
-    const focus = period === slow || (fast != null && period === fast);
+    const focus = period === slow || (fast != null && period === fast) || roles.has(period);
     const trend = view.trend_periods.includes(period);
+    const cfg = configured.find(x => Number(x.period) === period);
     const s = chart.addSeries(L.LineSeries, {
-      color: MA_COLORS[period], lineWidth: focus ? 4 : trend ? 2 : 1,
+      color: cfg?.color || MA_COLORS[period] || '#805ad5', lineWidth: roles.has(period) ? 4 : focus ? 3 : trend ? 2 : 1,
       priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
     });
     s.setData(pts);
-    if (!focus && !trend) s.applyOptions({color: MA_COLORS[period] + '55'});
+    if (!focus && !trend) s.applyOptions({color: (cfg?.color || MA_COLORS[period] || '#805ad5') + '55'});
   });
   const up = view.item.direction === 'long';
   L.createSeriesMarkers(candle, [{time: view.decision_time, position: up ? 'belowBar' : 'aboveBar', color: '#d64b4b', shape: up ? 'arrowUp' : 'arrowDown', text: '决策柱'}]);
+  if (selectedInterpretation?.ma_points) {
+    const known = new Set(Object.keys(view.ma || {}).map(Number));
+    selectedInterpretation.ma_points.forEach(entry => {
+      const period = Number(entry.period); if (!Array.isArray(entry.points)) return;
+      if (known.has(period)) return;
+      const cfg = configured.find(x => Number(x.period) === period);
+      const line = chart.addSeries(L.LineSeries, {color: cfg?.color || MA_COLORS[period] || '#805ad5', lineWidth: roles.has(period) ? 4 : 2, priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+      line.setData(entry.points);
+    });
+  }
   const idx = view.bars.findIndex(b => b.time === view.decision_time);
   const to = view.revealed ? view.bars.length + 4 : idx + 4;
   chart.timeScale().setVisibleLogicalRange({from: Math.max(0, idx - 150), to});
@@ -100,12 +123,16 @@ function drawChart(view) {
 function renderMeta(view) {
   const it = view.item;
   const {s_period: slow, cross_period: fast} = it;
+  const chosen = (view.interpretations || []).find(x => String(x.interpretation_id || x.id) === String($('interpretationPicker')?.value || state.selectedInterpretation));
+  const roles = new Map((chosen?.annotations?.ma_segments || []).map(x => [Number(x.period), x.semantic_role || '组合均线']));
+  const roleNames = {ma10_20:'MA10 / MA20',ma10_25:'MA10 / MA25',ma10_60:'MA10 / MA60',ma10_20_35:'MA10 + MA20 / MA35'};
   $('meta').innerHTML = `
     <div><span class="tag">${it.contract_id.split(':').pop()}</span><span class="tag">${it.timeframe}</span><span class="tag ${it.direction === 'long' ? 'direction-long' : 'direction-short'}">${it.direction === 'long' ? '多头' : '空头'}</span></div>
     <div><span class="s-line-summary">S 线：MA${slow}；</span>${fast != null ? `近期 MA${fast} 顺势交叉 MA${slow}` : '近期没有更短均线交叉'}</div>
     <div>顺势的较长均线：${view.trend_periods.length ? view.trend_periods.map(p => 'MA' + p).join('、') : '无'}</div>
-    <div>当前标注：${it.label ? LABEL_TEXT[it.label] + (it.reason ? '（' + it.reason + '）' : '') : '未标'}</div>`;
-  const shown = [...(fast != null ? [fast] : []), slow, ...view.trend_periods];
+    <div>当前标注：${it.label ? LABEL_TEXT[it.label] + (it.reason ? '（' + it.reason + '）' : '') : '未标'}（AES 旧标签）</div>
+    ${chosen ? `<div>当前解释组合：${roleNames[chosen.role_id] || chosen.role_id} · ${chosen.status === 'formed' ? '形成' : chosen.status === 'not_formed' ? '未形成' : '待判断'}；线条按机器组合角色高亮。</div>` : ''}`;
+  const shown = [...new Set([...(fast != null ? [fast] : []), slow, ...view.trend_periods, ...roles.keys()])];
   $('legend').innerHTML = shown.map(p => `<span style="color:${MA_COLORS[p]}">━ MA${p}</span>`).join('');
   document.querySelectorAll('[data-label]').forEach(b => b.classList.toggle('chosen', b.dataset.label === it.label));
   $('revealBtn').disabled = !view.can_reveal || view.revealed;
@@ -127,17 +154,58 @@ async function show(pos, reveal = false) {
   const seq = ++state.seq;
   state.view = null;
   try {
-    const view = await api(`/api/aesthetic/item/${it.id}?date=${state.queue.date}${reveal ? '&reveal=1' : ''}`);
+    const view = await api(`/api/aesthetic/item/${encodeURIComponent(it.id)}?date=${encodeURIComponent(state.queue.date)}&batch=${encodeURIComponent(state.queue.batch || 1)}${reveal ? '&reveal=1' : ''}`);
     if (seq !== state.seq) return;
     state.view = view;
+    renderInterpretations(view);
     drawChart(view);
     renderMeta(view);
     status('');
   } catch (e) { status('读取失败：' + e.message); }
 }
 
+
+function renderInterpretations(view) {
+  const wrap = $('interpretationPickerWrap'), picker = $('interpretationPicker'), button = $('captureReviewBtn');
+  const items = Array.isArray(view?.interpretations) ? view.interpretations : [];
+  if (wrap) wrap.hidden = items.length === 0;
+  if (picker) {
+    picker.innerHTML = items.map(item => {
+      const role = item.role_id || item.interpretation_id || item.id || '';
+      const label = role.replaceAll('_', ' ') + ' · ' + (item.status === 'formed' ? '形成' : item.status === 'not_formed' ? '未形成' : '待判断') + (item.spec_version ? ' · ' + item.spec_version : '');
+      return `<option value="${String(item.interpretation_id || item.id || role).replaceAll('&','&amp;').replaceAll('"','&quot;')}">${label}</option>`;
+    }).join('');
+    const wanted = state.selectedInterpretation || view.interpretation_id || items[0]?.interpretation_id || items[0]?.id;
+    if (wanted && items.some(item => String(item.interpretation_id || item.id) === String(wanted))) picker.value = wanted;
+    state.selectedInterpretation = picker.value || null;
+  }
+  if (button) button.disabled = !state.view;
+}
+
+async function openCaptureReview() {
+  const item = state.queue?.items?.[state.pos], view = state.view;
+  if (!item || !view || state.busy) return;
+  const popup = window.open('about:blank', '_blank');
+  state.busy = true;
+  try {
+    const body = {date: state.queue.date, batch: Number(state.queue.batch || 1), candidate_id: item.id};
+    const selected = $('interpretationPicker')?.value || state.selectedInterpretation || view.interpretation_id;
+    if (selected) body.interpretation_id = selected;
+    const result = await api('/api/aesthetic/captures', body);
+    const ref = result.capture_ref || result.capture?.capture_ref;
+    if (!ref) throw new Error('服务未返回 capture_ref');
+    const url = '/?aesthetic_capture=' + encodeURIComponent(ref);
+    if (popup) popup.location = url;
+    else window.location.assign(url);
+  } catch (error) {
+    popup?.close();
+    status('打开复核失败：' + error.message);
+  } finally { state.busy = false; }
+}
+
 async function loadQueue() {
-  state.queue = await api('/api/aesthetic/queue');
+  const params = new URLSearchParams(); if(routeDate)params.set('date',routeDate); if(routeBatch)params.set('batch',routeBatch);
+  state.queue = await api('/api/aesthetic/queue' + (params.size ? '?' + params.toString() : ''));
   renderReasons();
 }
 
@@ -161,7 +229,8 @@ async function label(value, reason = null) {
     applyStatus(res.status);
     if (switched) {
       await loadQueue();
-      await show(nextUnlabeled(-1));
+      const targetIndex = routeItem ? state.queue.items.findIndex(item => String(item.id) === routeItem) : -1;
+      await show(targetIndex >= 0 ? targetIndex : nextUnlabeled(-1));
       status(`第 ${state.queue.batch} 批还没复核完，先继续这一批`);
       return;
     }
@@ -189,7 +258,7 @@ async function undo() {
 async function extendBatch() {
   const btn = $('extendBtn');
   if (state.busy || !state.queue?.can_extend || !btn || btn.disabled) return;
-  const size = state.queue.extend_size || 50;
+  const size = state.queue.extend_size || 100;
   btn.disabled = true;
   let accepted = false;
   try {
@@ -220,6 +289,8 @@ async function extendBatch() {
   }
 }
 
+$('captureReviewBtn')?.addEventListener('click', () => { void openCaptureReview(); });
+$('interpretationPicker')?.addEventListener('change', e => { state.selectedInterpretation = e.target.value || null; if(state.view){drawChart(state.view);renderMeta(state.view);} });
 document.addEventListener('keydown', e => {
   if (e.target === $('note') || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
@@ -256,7 +327,8 @@ async function initQueue() {
   for (let attempt = 1; attempt <= 10; attempt++) {
     try {
       await loadQueue();
-      await show(nextUnlabeled(-1));
+      const targetIndex = routeItem ? state.queue.items.findIndex(item => String(item.id) === routeItem) : -1;
+      await show(targetIndex >= 0 ? targetIndex : nextUnlabeled(-1));
       status('');
       return;
     } catch (e) {

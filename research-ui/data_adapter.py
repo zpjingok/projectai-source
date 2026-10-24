@@ -23,9 +23,9 @@ ALIASES = {"M1":"1m", "M3":"3m", "M5":"5m", "M15":"15m", "M30":"30m", "H1":"60m"
 def frequency_id(value):
     return ALIASES.get(str(value).upper(), str(value))
 
-MA_PERIODS = [3, 5, 10, 20, 35, 50, 60, 120, 168]
-MA_COLORS = ["#6D7C95", "#3699B5", "#000000", "#E52DB7", "#FF5400", "#C9DDC5", "#2D871B", "#D2D2F4", "#5252EA"]
-MA_WIDTHS = [2, 2, 2, 2, 2, 2, 2, 2, 2]
+MA_PERIODS = [3, 5, 10, 20, 25, 35, 50, 60, 120, 168]
+MA_COLORS = ["#6D7C95", "#3699B5", "#000000", "#E52DB7", "#7950F2", "#FF5400", "#C9DDC5", "#2D871B", "#D2D2F4", "#5252EA"]
+MA_WIDTHS = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
 
 # Data files are read by several concurrent HTTP workers.  Keep the cache
 # bounded and hold the lock only while looking up or publishing an immutable

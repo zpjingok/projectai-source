@@ -129,8 +129,8 @@ class CurrentDocumentsTests(unittest.TestCase):
         index_path = Path(refreshed["paths"]["sample_index"]["absolute_path"])
         index = json.loads(index_path.read_text(encoding="utf-8"))
         row = index["samples"][0]
-        self.assertEqual(set(row), {"id", "revision", "contract_id", "timeframe", "dataset_id", "sample_path", "ma_attention"})
-        self.assertEqual(row["ma_attention"], [{"id": "seg-1", "period": 20, "start_time": "2026-01-02T00:00:00Z", "end_time": "2026-01-03T00:00:00Z"}])
+        self.assertEqual(set(row), {"id", "revision", "purpose", "main_judgment_time", "contract_id", "timeframe", "dataset_id", "sample_path", "ma_attention"})
+        self.assertEqual(row["ma_attention"], [{"id": "seg-1", "period": 20, "start_time": "2026-01-02T00:00:00Z", "end_time": "2026-01-03T00:00:00Z", "semantic_role": "unclassified"}])
         self.assertNotIn("note", row)
         self.assertNotIn("context", row)
         self.assertNotIn("process_stages", row)

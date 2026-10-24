@@ -77,6 +77,29 @@ def _latest_model(root: Path):
     return json.loads(files[-1].read_text(encoding="utf-8")) if files else None
 
 
+def _capture_feedback(root: Path, start: Date, end: Date):
+    """Read isolated capture-review events without mixing legacy labels."""
+    counts = {"pattern_fit": Counter(), "explanation_fit": Counter(), "timing": Counter()}
+    base = root / "captures" / "records"
+    if not base.is_dir():
+        return counts
+    for path in base.glob("*.events.jsonl"):
+        try:
+            for line in path.read_text(encoding="utf-8").splitlines():
+                event = json.loads(line)
+                stamp = event.get("created_at", "")[:10]
+                if not stamp or not start.isoformat() <= stamp <= end.isoformat():
+                    continue
+                request = event.get("request", {})
+                for axis in counts:
+                    value = request.get(axis)
+                    if value is not None:
+                        counts[axis][value] += 1
+        except (OSError, ValueError, TypeError):
+            continue
+    return counts
+
+
 def build(root: Path, end: Date) -> str:
     current = list(LabelLog(root / "labels.jsonl").current().values())
     start = end - timedelta(days=6)
@@ -132,6 +155,13 @@ def build(root: Path, end: Date) -> str:
               f"- 共 {len(this_week)} 条：像 {sum(1 for e in this_week if e['label'] == 'like')}，"
               f"不像 {sum(1 for e in this_week if e['label'] == 'dislike')}，"
               f"不确定 {sum(1 for e in this_week if e['label'] == 'unsure')}", ""]
+    capture_counts = _capture_feedback(root, start, end)
+    lines.append("## 5. 捕获复核（三轴语义评价；与旧版像/不像标签分开）")
+    for axis, label in (("pattern_fit", "形态符合"), ("explanation_fit", "机器解释符合"), ("timing", "判断时机")):
+        values = capture_counts[axis]
+        detail = "、".join(f"{key} {values[key]}" for key in sorted(values)) or "本周无反馈"
+        lines.append(f"- {label}：{detail}")
+    lines.extend(["- 这些反馈只用于复核识别形态、解释和时机，不代表策略盈利表现。", ""])
     return "\n".join(lines)
 
 

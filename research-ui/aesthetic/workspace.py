@@ -19,13 +19,14 @@ import numpy as np
 
 from . import scorer
 from .candidates import build_pool
+from .captures import CaptureStore
 from .drawings import DRAWINGS, drawing
 from .features import compute, cross_period, prepare
 from .labels import LabelLog
 from .seeds import build_seeds
 
 LEVELS = scorer.LEVELS
-QUOTA = {"boundary": 25, "similar": 11, "drawing": 9, "random": 5}
+QUOTA = {"top_score": 60, "similar": 25, "drawing": 10, "random": 5}
 NEAR_BARS = 10
 _DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -42,26 +43,39 @@ def _write_json(path: Path, value: Any) -> None:
 class Workspace:
     def __init__(self, project: Path, load: Callable[[str, str], dict[str, Any]],
                  contract_ids: Callable[[], list[str]], *, research_root: Path | None = None,
-                 state_root: Path | None = None):
+                 state_root: Path | None = None, freeze_sources: bool = True):
         self.project = Path(project)
         self.load = load
         self.contract_ids = contract_ids
         self.root = research_root or self.project / "strategy-research-v2" / "AES-审美复核"
         self.state = state_root or self.project / "runtime" / "state" / "aesthetic"
         self.labels = LabelLog(self.root / "labels.jsonl")
+        self.captures = CaptureStore(self.root / "captures")
         self._cached_training_labels: tuple[tuple, list[dict[str, Any]]] | None = None
         self._prep_cache: dict[tuple, Any] = {}
+        self.freeze_sources = freeze_sources
 
     # pool and seeds -------------------------------------------------------
     def pool(self, *, today: str) -> dict[str, Any]:
         path = self.state / "pool.json"
+        from .candidates import DEDUP_BARS, POOL_CAP_PER_DATASET, CANDIDATE_GENERATOR_VERSION
+        from .features import FEATURES_VERSION
+        cache_config = {"feature_names": list(scorer.FEATURE_NAMES), "quota": QUOTA,
+                        "dedup_bars": DEDUP_BARS, "pool_cap_per_dataset": POOL_CAP_PER_DATASET,
+                        "candidate_generator_version": CANDIDATE_GENERATOR_VERSION,
+                        "feature_version": FEATURES_VERSION}
+        config_id = hashlib.sha256(_canonical_json(cache_config)).hexdigest()[:16]
         if path.is_file():
             cached = json.loads(path.read_text(encoding="utf-8"))
-            if cached.get("built_for") == today and cached.get("schema") == "aesthetic-candidate-pool/v8":
+            if (cached.get("built_for") == today and cached.get("schema") == "aesthetic-candidate-pool/v9"
+                    and cached.get("cache_config_id") == config_id):
                 return cached
         pool = build_pool(self.contract_ids(), list(LEVELS), self.load, sample_key=today)
         pool["built_for"] = today
         pool["built_at"] = datetime.now(timezone.utc).isoformat()
+        pool["cache_config"] = cache_config
+        pool["cache_config_id"] = config_id
+        pool["schema"] = "aesthetic-candidate-pool/v9"
         _write_json(path, pool)
         return pool
 
@@ -257,7 +271,8 @@ class Workspace:
         is_today = day == Date.today().isoformat()
         all_done = all(_batch_done(q, current) for q in queues)
         latest = queues[-1]
-        full = bool(latest["items"]) and len(latest["items"]) >= sum(QUOTA.values())
+        target = latest.get("target_size", min(50, sum(QUOTA.values())))
+        full = bool(latest["items"]) and len(latest["items"]) >= target
         marked = self._no_more_marked(day, latest["batch"], current)
         can_extend = bool(is_today and all_done and full and not marked)
         model = self.latest_model()
@@ -276,7 +291,117 @@ class Workspace:
                 "no_more": bool(is_today and all_done and not can_extend),
                 "today_done": today_done, "today_total": today_total,
                 "extend_size": sum(QUOTA.values()),
-                "model_eval": model_eval}
+                "model_eval": model_eval,
+                "batch_model": {"version": active.get("model_version", active.get("model", {}).get("label_version")),
+                                "eval": active.get("model_eval")},
+                "latest_model": {"version": model.get("label_version") if model else None,
+                                 "eval": model_eval}}
+
+    def view_batch(self, day: str, batch: int) -> dict[str, Any]:
+        """Return one exact frozen batch, without selecting or creating another."""
+        day = _require_day(day)
+        if type(batch) is not int or batch < 1:
+            raise ValueError("invalid batch")
+        queue = next((q for q in self.list_batches(day) if q["batch"] == batch), None)
+        if queue is None:
+            raise KeyError("queue batch not found")
+        current = self.labels.current()
+        done = sum(1 for item in queue["items"] if item["id"] in current)
+        queues = self.list_batches(day)
+        today_done = sum(1 for q in queues for item in q["items"] if item["id"] in current)
+        latest_model = self.latest_model()
+        latest_eval = latest_model.get("eval") if latest_model else None
+        return {"date": day, "batch": batch, "queue": queue, "queues": queues,
+                "total": len(queue["items"]), "done": done, "can_extend": False,
+                "no_more": False, "today_done": today_done,
+                "today_total": sum(len(q["items"]) for q in queues),
+                "extend_size": sum(QUOTA.values()), "model_eval": latest_eval,
+                "batch_model": {"version": queue.get("model_version", queue.get("model", {}).get("label_version")),
+                                "eval": queue.get("model_eval")},
+                "latest_model": {"version": latest_model.get("label_version") if latest_model else None,
+                                 "eval": latest_eval}}
+
+    def find_item(self, day: str, item_id: str, batch: int | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+        queues = self.list_batches(_require_day(day))
+        if batch is not None:
+            if type(batch) is not int or batch < 1:
+                raise ValueError("invalid batch")
+            queues = [q for q in queues if q["batch"] == batch]
+        for queue in queues:
+            for item in queue["items"]:
+                if item["id"] == item_id:
+                    return queue, item
+        raise KeyError("queue item not found")
+
+    def resolve_queue_source(self, day: str, batch: int, candidate_id: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+        """Resolve a candidate only within its exact frozen queue identity."""
+        queue, item = self.find_item(day, candidate_id, batch)
+        ref = item.get("source_ref") and {
+            "source_ref": item.get("source_ref"), "snapshot_ref": item.get("snapshot_ref"),
+            "provenance_status": item.get("provenance_status", "source_frozen")}
+        if ref is None:
+            ref = self.captures.queue_source(day, batch, candidate_id)
+        if ref is None:
+            self._freeze_legacy_queue_sources(day, batch, queue)
+            ref = self.captures.queue_source(day, batch, candidate_id)
+            if ref is None:
+                raise ValueError("legacy candidate is not present on a completed bar in current data")
+        source = self.captures.read_source(ref["source_ref"])
+        return queue, item, {**source, **ref}
+
+    def _freeze_legacy_queue_sources(self, day: str, batch: int, queue: dict[str, Any]) -> None:
+        """Refreeze available source datasets for one legacy batch in a sidecar."""
+        by_dataset: dict[tuple[str, str], dict[str, Any]] = {}
+        mappings: dict[str, dict[str, str]] = {}
+        for candidate in queue.get("items", []):
+            if self.captures.queue_source(day, batch, candidate["id"]):
+                continue
+            key = (candidate["contract_id"], candidate["timeframe"])
+            if key not in by_dataset:
+                by_dataset[key] = self.load(*key)
+            dataset = by_dataset[key]
+            found = any(row.get("time") == candidate.get("time") and row.get("is_complete") is True
+                        for row in dataset.get("bars", []) if isinstance(row, dict))
+            if not found:
+                continue
+            ref = self.captures.freeze_source(dataset, provenance_status="legacy_refrozen")
+            ref["original_dataset_id"] = candidate.get("dataset_id")
+            ref["refrozen_dataset_id"] = dataset.get("dataset_id")
+            mappings[candidate["id"]] = ref
+        if mappings:
+            self.captures.bind_queue_sources(day, batch, mappings)
+
+    def create_capture(self, payload: dict[str, Any]) -> dict[str, Any]:
+        day = _require_day(payload.get("date"))
+        batch = payload.get("batch")
+        if type(batch) is not int or batch < 1:
+            raise ValueError("batch is required")
+        candidate_id = payload.get("candidate_id")
+        if not isinstance(candidate_id, str) or not candidate_id:
+            raise ValueError("candidate_id is required")
+        queue, item, source = self.resolve_queue_source(day, batch, candidate_id)
+        position = next((i for i, x in enumerate(queue["items"]) if x["id"] == candidate_id), None)
+        from .combinations import interpretations_for_event
+        interpretations = interpretations_for_event(source["dataset"], item["time"], item["direction"])
+        from data_adapter import MA_PERIODS, MA_COLORS, MA_WIDTHS
+        ma_config = {"mas": [{"period": p, "color": color, "width": width}
+                             for p, color, width in zip(MA_PERIODS, MA_COLORS, MA_WIDTHS)]}
+        return self.captures.create(day=day, batch=batch, item=item, source=source,
+                                    interpretation_id=payload.get("interpretation_id"),
+                                    interpretations=interpretations, ma_config=ma_config, position=position)
+
+    def get_capture(self, capture_ref: str) -> dict[str, Any]:
+        capture = self.captures.get(capture_ref)
+        source = self.captures.read_source(capture["source_ref"])
+        dataset = source["dataset"]
+        cutoff = capture["decision_time"]
+        prefix = [row for row in dataset["bars"] if _time_le(row.get("time"), cutoff)]
+        if not prefix or prefix[-1].get("time") != cutoff or prefix[-1].get("is_complete") is not True:
+            raise ValueError("decision bar is missing or incomplete in frozen source")
+        capture["dataset"] = {**dataset, "bars": prefix}
+        capture["source_metadata"] = {key: source.get(key) for key in
+                                       ("source_ref", "snapshot_ref", "dataset_hash", "provenance_status", "frozen_at")}
+        return capture
 
     def extend(self, day: str) -> dict[str, Any]:
         """Freeze the next batch of ``day`` when every current batch is fully labeled."""
@@ -291,7 +416,8 @@ class Workspace:
             if any(not _batch_done(q, current) for q in queues):
                 return {"created": False, "reason": "unfinished"}
             latest = queues[-1]
-            if not latest["items"] or len(latest["items"]) < sum(QUOTA.values()) or self._no_more_marked(day, latest["batch"], current):
+            target = latest.get("target_size", min(50, sum(QUOTA.values())))
+            if not latest["items"] or len(latest["items"]) < target or self._no_more_marked(day, latest["batch"], current):
                 return {"created": False, "reason": "no_more"}
             prior = [item for q in queues for item in q["items"]]
             batch = latest["batch"] + 1
@@ -299,15 +425,10 @@ class Workspace:
             if not built["items"]:
                 self._mark_no_more(day, latest["batch"], current)
                 return {"created": False, "reason": "no_more"}
+            if self.freeze_sources:
+                built = self._freeze_queue_sources(built)
             _write_json(self.batch_path(day, batch), built)
             return {"created": True, "reason": None}
-
-    def find_item(self, day: str, item_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
-        for queue in self.list_batches(_require_day(day)):
-            for item in queue["items"]:
-                if item["id"] == item_id:
-                    return queue, item
-        raise KeyError("queue item not found")
 
     def _ensure_batch_one(self, day: str) -> dict[str, Any]:
         path = self.batch_path(day, 1)
@@ -317,8 +438,36 @@ class Workspace:
             if path.is_file():
                 return _read_queue(path, 1)
             queue = self._build_queue(day, 1, [])
+            if self.freeze_sources:
+                queue = self._freeze_queue_sources(queue)
             _write_json(path, queue)
             return queue
+
+    def _freeze_queue_sources(self, queue: dict[str, Any]) -> dict[str, Any]:
+        """Freeze full source datasets when a new queue batch is generated."""
+        mappings: dict[str, dict[str, str]] = {}
+        datasets: dict[tuple[str, str], dict[str, Any]] = {}
+        frozen: dict[tuple[str, str, str], dict[str, str]] = {}
+        for item in queue.get("items", []):
+            dataset_key = (item["contract_id"], item["timeframe"])
+            if dataset_key not in datasets:
+                datasets[dataset_key] = self.load(*dataset_key)
+            dataset = datasets[dataset_key]
+            if not isinstance(dataset, dict) or not dataset.get("bars"):
+                raise ValueError("cannot freeze queue source: dataset is empty")
+            if item.get("dataset_id") and item["dataset_id"] != dataset.get("dataset_id"):
+                raise ValueError("candidate source version changed before queue freeze; rebuild the candidate queue")
+            if not any(row.get("time") == item["time"] and row.get("is_complete") is True
+                       for row in dataset["bars"] if isinstance(row, dict)):
+                raise ValueError("cannot freeze queue source: candidate decision bar is unavailable")
+            identity = (item["contract_id"], item["timeframe"], str(dataset.get("dataset_id") or ""))
+            if identity not in frozen:
+                frozen[identity] = self.captures.freeze_source(dataset)
+            ref = frozen[identity]
+            item.update(ref)
+            mappings[item["id"]] = ref
+        queue["source_ref_schema"] = "aesthetic-source/v1"
+        return queue
 
     def _exhausted_path(self, day: str) -> Path:
         return self.root / "queues" / f"{_require_day(day)}.exhausted.json"
@@ -374,7 +523,8 @@ class Workspace:
             for s, cs in per_s.items():
                 per_s[s] = rng.sample(cs, len(cs))
         got, tries = 0, 0
-        while levels and got < QUOTA["random"] and tries < QUOTA["random"] * 20:
+        quota_random = QUOTA.get("random", 0)
+        while levels and got < quota_random and tries < quota_random * 20:
             tries += 1
             per_s = buckets[rng.choice(levels)]
             bucket = per_s[rng.choice(sorted(per_s))]
@@ -382,34 +532,40 @@ class Workspace:
                 if add(bucket.pop(), "random"):
                     got += 1
                     break
-        # drawing: real examples of each of the user's three drawings, any level
-        per_drawing = QUOTA["drawing"] // len(DRAWINGS)
+        # drawing: real examples of each of the user's three drawings, any level, sorted by highest model score
+        quota_drawing = QUOTA.get("drawing", 0)
+        per_drawing = quota_drawing // len(DRAWINGS) if DRAWINGS else 0
+        rem = quota_drawing % len(DRAWINGS) if DRAWINGS else 0
         tagged = {k: [] for k in DRAWINGS}
         for c in avail:
             k = drawing(c["features"])
             if k:
                 tagged[k].append(c)
-        for k in DRAWINGS:
+        for i, k in enumerate(DRAWINGS):
             got = 0
-            for c in rng.sample(tagged[k], len(tagged[k])):
-                if got >= per_drawing:
+            limit = per_drawing + (1 if i < rem else 0)
+            for c in sorted(tagged[k], key=lambda c: -c["score"]):
+                if got >= limit:
                     break
                 if add(c, "drawing"):
                     got += 1
-        # boundary: round-robin over levels, each sorted by closeness to 0.5
-        ordered = {tf: sorted(by_level[tf], key=lambda c: abs(c["score"] - 0.5)) for tf in levels}
+        # top_score: round-robin over levels, each sorted by score descending (highest confidence first)
+        quota_top = QUOTA.get("top_score", QUOTA.get("boundary", 0))
+        ordered = {tf: sorted(by_level[tf], key=lambda c: -c["score"]) for tf in levels}
         pos = {tf: 0 for tf in levels}
         got = 0
-        while got < QUOTA["boundary"] and any(pos[tf] < len(ordered[tf]) for tf in levels):
+        top_source = "top_score" if "top_score" in QUOTA else "boundary"
+        while got < quota_top and any(pos[tf] < len(ordered[tf]) for tf in levels):
             for tf in levels:
-                while got < QUOTA["boundary"] and pos[tf] < len(ordered[tf]):
+                while got < quota_top and pos[tf] < len(ordered[tf]):
                     c = ordered[tf][pos[tf]]; pos[tf] += 1
-                    if add(c, "boundary"):
+                    if add(c, top_source):
                         got += 1
                         break
         # similar: nearest to any liked example, all levels together
+        quota_similar = QUOTA.get("similar", 0)
         likes = [x["candidate"] for x in labels if x["label"] == "like"]
-        if likes and avail:
+        if likes and avail and quota_similar > 0:
             X = np.array([scorer.vector(c) for c in avail])
             mean, std = X.mean(axis=0), X.std(axis=0); std[std == 0] = 1.0
             Z = (X - mean) / std
@@ -418,13 +574,15 @@ class Workspace:
                 dist = np.minimum(dist, np.linalg.norm(Z - v, axis=1))
             got = 0
             for i in np.argsort(dist):
-                if got >= QUOTA["similar"]:
+                if got >= quota_similar:
                     break
                 if add(avail[int(i)], "similar"):
                     got += 1
         rng.shuffle(chosen)
         return {"schema": "aesthetic-queue/v2", "date": day, "batch": batch,
+                "target_size": sum(QUOTA.values()),
                 "created_at": datetime.now(timezone.utc).isoformat(),
+                "model_version": model.get("label_version"), "model_eval": model.get("eval"),
                 "model": {"kind": model["kind"], "label_version": model["label_version"],
                           "n_like": model["n_like"], "n_dislike": model["n_dislike"]},
                 "pool_built_at": pool.get("built_at"), "items": chosen}
@@ -439,6 +597,17 @@ def _require_day(day: str) -> str:
     if not isinstance(day, str) or _DAY_RE.fullmatch(day) is None:
         raise ValueError("invalid date")
     return day
+
+
+def _canonical_json(value: Any) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _time_le(value: Any, cutoff: Any) -> bool:
+    try:
+        return float(value) <= float(cutoff)
+    except (TypeError, ValueError):
+        return str(value) <= str(cutoff)
 
 
 def _read_queue(path: Path, batch: int) -> dict[str, Any]:

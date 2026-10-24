@@ -115,7 +115,7 @@ def _install(ws, candidates, training=None):
 def _ws(tmp):
     root = Path(tmp)
     return Workspace(root, lambda cid, tf: {"bars": []}, lambda: [],
-                     research_root=root / "research", state_root=root / "state")
+                     research_root=root / "research", state_root=root / "state", freeze_sources=False)
 
 
 @contextmanager
@@ -134,9 +134,9 @@ def _label_all(ws, day, items, batch):
 
 
 class QueueBatches(unittest.TestCase):
-    def test_quota_totals_fifty(self):
-        self.assertEqual(workspace.QUOTA, {"boundary": 25, "similar": 11, "drawing": 9, "random": 5})
-        self.assertEqual(sum(workspace.QUOTA.values()), 50)
+    def test_quota_totals_one_hundred(self):
+        self.assertEqual(workspace.QUOTA, {"top_score": 60, "similar": 25, "drawing": 10, "random": 5})
+        self.assertEqual(sum(workspace.QUOTA.values()), 100)
 
     def test_same_seed_repeats_and_next_batch_stays_apart(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as tmp2:

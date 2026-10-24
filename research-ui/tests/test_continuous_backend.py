@@ -167,7 +167,7 @@ class ContinuousBackendTests(unittest.TestCase):
         index=json.loads(Path(paths["sample_index"]["absolute_path"]).read_text(encoding="utf-8"))
         sample=index["samples"][0]
         self.assertEqual(sample["sample_path"],"系统记录/samples/S-0001.json")
-        self.assertEqual(sample["ma_attention"][0],{"id":"attention-1","period":3,"start_time":3,"end_time":5})
+        self.assertEqual(sample["ma_attention"][0],{"id":"attention-1","period":3,"start_time":3,"end_time":5,"semantic_role":"unclassified"})
         self.assertNotIn("note",sample["ma_attention"][0])
         root=Path(self.strategy["folder_path"])
         saved=json.loads((root/sample["sample_path"]).read_text(encoding="utf-8"))

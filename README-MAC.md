@@ -37,4 +37,8 @@ This workspace was deployed and exercised on macOS 27.0.1 arm64 with the project
 
 ## Current complete research checkpoint
 
+The pre-upgrade checkpoint published on 2026-10-23 is [`pre-research-upgrade-20261023`](https://github.com/zpjingok/projectai-source/releases/tag/pre-research-upgrade-20261023). See [its recovery guide](checkpoints/pre-research-upgrade-20261023/README.md). It includes the current uncommitted source worktree, full research snapshot, and market-data snapshot in Release assets. Restore those assets into one new empty directory; the tag alone does not contain the uncommitted worktree. All 20,633 files were downloaded and cold-restored with per-file verification. It remains a fixed pre-upgrade snapshot.
+
+## Historical 2026-10-14 checkpoint
+
 The complete research checkpoint published on 2026-10-14 is [`mac-shared-research-20261014-v1`](https://github.com/zpjingok/projectai-source/releases/tag/mac-shared-research-20261014-v1) on private source `main`. Its restore guide and exact file coverage are in `checkpoints/mac-shared-research-20261014-v1/README.md`. The full frozen research tree has 556 files: 329 Git files plus 227 files in one Release asset, `research-data-01.zip`. The graph audit covers 85 references and 69 objects. The research snapshot includes the frozen bars used by its saved materials; this release does not publish the separate market-data repository or its live 2026-10-13 update. For cold recovery, clone the tag, download the Release ZIP, run `migration/restore_assets.py`, then run `migration/verify_research_checkpoint.py` and `migration/verify_shared_checkpoint.py`. Do not combine this snapshot with files from an older checkpoint or restore over an existing research tree.

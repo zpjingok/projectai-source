@@ -13,15 +13,16 @@ import hashlib
 import random
 from typing import Any, Callable
 
-from .features import MIN_RUN, S_LINES, compute, cross_period, prepare
+from .features import FEATURES_VERSION, MIN_RUN, S_LINES, compute, cross_period, prepare
 
 DIRECTIONS = ("long", "short")
 DEDUP_BARS = 3
 # Per contract and level, keep a random subset so the daily pool stays a manageable size;
 # the subset changes with the pool date, so every candidate gets its turn over time.
 POOL_CAP_PER_DATASET = 60
+CANDIDATE_GENERATOR_VERSION = "loose-events-v2"
 
-_DATASET_CANDIDATES_CACHE: dict[str, list[dict[str, Any]]] = {}
+_DATASET_CANDIDATES_CACHE: dict[tuple[str, str, str, int], list[dict[str, Any]]] = {}
 
 
 def candidate_id(contract_id: str, timeframe: str, time: int, direction: str, s_period: int) -> str:
@@ -81,16 +82,17 @@ def build_pool(contract_ids: list[str], timeframes: list[str], load: Callable[[s
                 sources.append({"contract_id": cid, "timeframe": tf, "error": "no bars"})
                 continue
             did = ds.get("dataset_id")
-            if did and did in _DATASET_CANDIDATES_CACHE:
-                found = _DATASET_CANDIDATES_CACHE[did]
+            cache_key = (str(did or ""), FEATURES_VERSION, CANDIDATE_GENERATOR_VERSION, DEDUP_BARS)
+            if did and cache_key in _DATASET_CANDIDATES_CACHE:
+                found = _DATASET_CANDIDATES_CACHE[cache_key]
             else:
                 found = dataset_candidates(ds)
                 if did:
-                    _DATASET_CANDIDATES_CACHE[did] = found
+                    _DATASET_CANDIDATES_CACHE[cache_key] = found
             kept = found
             if len(found) > POOL_CAP_PER_DATASET:
                 kept = random.Random(f"{sample_key}|{cid}|{tf}").sample(found, POOL_CAP_PER_DATASET)
             candidates.extend(kept)
             sources.append({"contract_id": cid, "timeframe": tf, "dataset_id": ds.get("dataset_id"),
                             "bars": len(ds["bars"]), "candidates": len(found), "kept": len(kept)})
-    return {"schema": "aesthetic-candidate-pool/v8", "sources": sources, "candidates": candidates}
+    return {"schema": "aesthetic-candidate-pool/v9", "sources": sources, "candidates": candidates}

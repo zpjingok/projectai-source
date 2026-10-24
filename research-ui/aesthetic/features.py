@@ -12,6 +12,7 @@ from typing import Any
 
 from quality import gap_before_row, valid_row
 
+FEATURES_VERSION = "causal-ma-ladder-v1"
 MA_LADDER = (3, 5, 10, 20, 35, 50, 60, 120, 168)
 # MAs that may form the S; any shorter MA crossing it counts as the optional trigger.
 S_LINES = (3, 5, 10, 20, 35, 50)

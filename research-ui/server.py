@@ -18,6 +18,7 @@ from snapshot_resolver import load_verified_snapshot, resolve_snapshot
 from ma_annotations import enrich_ma_segments
 from saved_annotation_geometry import build_saved_annotation_geometry
 from aesthetic import api as aesthetic_api
+from aesthetic.lab import Lab
 import tianqin_scope
 
 # The adapter validates source versions before returning a dataset.  Once that
@@ -518,6 +519,8 @@ class Handler(BaseHTTPRequestHandler):
     store=Store(PROJECT)
     _matching=None
     _matching_lock=threading.Lock()
+    _lab=None
+    _lab_lock=threading.Lock()
     def matching(self):
         cls=self.__class__
         with cls._matching_lock:
@@ -526,6 +529,13 @@ class Handler(BaseHTTPRequestHandler):
             return cls._matching
     def aesthetic(self):
         return aesthetic_api.workspace(PROJECT, lambda cid, tf: bars(PROJECT, cid.split(":")[-1], tf, 0, cid), lambda: [c["id"] for c in contracts(PROJECT)])
+    def lab(self):
+        cls=self.__class__
+        with cls._lab_lock:
+            if cls._lab is None:
+                ws=self.aesthetic()
+                cls._lab=Lab(ws, ws.captures)
+            return cls._lab
     def _reject_evolution_rules(self, sid):
         # Kept as a strategy existence check for legacy route call sites.
         # MatchingStore dispatches by schema and rejects cross-purpose rules.
@@ -560,7 +570,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/aesthetic.html", "/aesthetic.js", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/lab.js", "/lab.css", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -573,6 +583,13 @@ class Handler(BaseHTTPRequestHandler):
                 ma=[{"period":p,"color":c,"width":w} for p,c,w in zip(MA_PERIODS,MA_COLORS,MA_WIDTHS)]
                 self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
             if u.path=="/api/tianqin-scope": self.send(tianqin_scope.view()); return
+            if parts[:3]==["api","aesthetic","lab"]:
+                rest=parts[3:]
+                lab=self.lab()
+                if rest==["experiments"]: self.send(lab.list_experiments()); return
+                if len(rest)==2 and rest[0]=="experiments": self.send(lab.get_experiment(rest[1])); return
+                if len(rest)==3 and rest[0]=="experiments" and rest[2]=="report": self.send(lab.report(rest[1])); return
+                raise KeyError("not found")
             if u.path=="/api/scan-date-bounds":
                 raw=q.get("targets", [""])[0]
                 self.send(scan_date_bounds(json.loads(raw))); return
@@ -672,6 +689,7 @@ class Handler(BaseHTTPRequestHandler):
                 dataset=bars(PROJECT,symbol,q.get("timeframe",["1d"])[0],int(q.get("limit",[2000])[0]),cid,copy_result=False)
                 self.send_json_bytes(_bars_json_bytes(dataset)); return
             self.send({"error":"not_found"},404)
+        except aesthetic_api.RevisionConflict as e: self.send({"error":str(e),"code":"stale_revision","revision":e.revision},409)
         except (KeyError,ValueError,StopIteration) as e: self.send({"error":str(e)},404)
         except (BrokenPipeError, ConnectionResetError): return
         except Exception as e: self.send({"error":str(e)},500)
@@ -682,6 +700,16 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path=="/api/tianqin-scope":
                 self.send(tianqin_scope.save(b)); return
+            if parts[:3]==["api","aesthetic","lab"]:
+                rest=parts[3:]
+                lab=self.lab()
+                if rest==["experiments"]: self.send(lab.create_experiment(b),201); return
+                if len(rest)==3 and rest[0]=="experiments" and rest[2]=="reviews":
+                    self.send(lab.append_review(rest[1],b)); return
+                if len(rest)==3 and rest[0]=="experiments" and rest[2]=="reveal":
+                    if b not in ({},None): raise ValueError("reveal body must be empty")
+                    self.send(lab.reveal(rest[1])); return
+                raise KeyError("not found")
             if parts[:2]==["api","aesthetic"]:
                 self.send(aesthetic_api.handle_post(self.aesthetic(),parts[2:],b)); return
             if u.path=="/api/strategies": self.send({"strategy":self.store.create(str(b["name"]), b.get("purpose", "entry"), b.get("research_object"), b.get("focus_ma_periods", []))},201); return
@@ -758,6 +786,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.store._item(parts[2])
                 self.send({"error":"batch_creation_retired","message":"当前研究不再创建批次；连续研究请从研究进度入口更新当前研究资料。","replacement":"POST /api/strategies/{strategy_id}/research/refresh","migration":"python scripts/migrate_continuous.py --dry-run"},410); return
             self.send({"error":"not_found"},404)
+        except aesthetic_api.RevisionConflict as e:
+            self.send({"error":str(e),"code":"stale_revision","revision":e.revision},409)
         except Exception as e:
             if isinstance(e, DatasetVersionUnavailable): self.send({"error":str(e),"code":e.code},409)
             elif str(e) == "static_chart_generation_disabled": self.send({"error":str(e),"code":str(e)},400)

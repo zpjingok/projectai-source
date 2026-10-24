@@ -1708,3 +1708,29 @@ dialog input {
 .saved-annotation-label{pointer-events:all;cursor:pointer}.saved-annotation-label rect{stroke:#94a3b8;stroke-width:1;fill:rgba(148,163,184,.08)}.saved-annotation-label.sample-long rect{fill:rgba(220,53,69,.065);stroke:rgba(220,53,69,.42)}.saved-annotation-label.sample-short rect{fill:rgba(22,163,74,.07);stroke:rgba(22,163,74,.42)}.saved-annotation-label text{font:10px sans-serif;fill:#334155;pointer-events:none}.saved-annotation-label:focus rect{stroke:#2563eb;stroke-width:2}
 
 .saved-label-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:5px;color:#334155;background:rgba(148,163,184,.08);text-align:left;cursor:pointer}.saved-label-choice.sample-long{background:rgba(220,53,69,.065)}.saved-label-choice.sample-short{background:rgba(22,163,74,.07)}.saved-label-choice span:first-child{font-size:12px;font-weight:600}.saved-label-choice span:last-child{font-size:11px}
+/* Frozen AES capture and machine-versus-human annotation layers. */
+.machine-annotation-layer { position:absolute; inset:0; width:100%; height:100%; z-index:3; opacity:.58; pointer-events:none; }
+.aesthetic-capture-panel { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border:1px solid #c9b8ef; border-radius:8px; background:#faf8ff; color:#322750; margin:8px 0; }
+.capture-heading,.capture-combinations,.capture-feedback,.capture-feedback>div { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.capture-heading { justify-content:space-between; }
+.capture-heading span,.capture-combinations small,#captureStatus { color:#667085; font-size:12px; }
+.capture-combinations { align-items:flex-start; }
+.capture-combinations>span,.capture-feedback strong { font-size:12px; font-weight:600; margin-right:4px; }
+.capture-combinations button,.capture-feedback button { border:1px solid #d7d0e6; border-radius:5px; background:#fff; padding:4px 8px; cursor:pointer; font:inherit; font-size:12px; }
+.capture-combinations button.active,.capture-feedback button.chosen { color:#5424a8; border-color:#7d55bd; background:#f1eafe; }
+.capture-combinations small { flex-basis:100%; margin-left:0; }
+.capture-feedback { align-items:flex-start; }
+.capture-feedback>div { padding-right:10px; }
+.capture-feedback label { display:flex; gap:6px; align-items:center; font-size:12px; }
+.capture-feedback textarea { width:180px; min-height:30px; height:30px; }
+body.aesthetic-capture-mode .topbar .strategy-picker,body.aesthetic-capture-mode #newStrategyBtn,body.aesthetic-capture-mode #strategySettingsBtn,body.aesthetic-capture-mode .mode-switch,body.aesthetic-capture-mode #toggleContractsBtn,body.aesthetic-capture-mode #toggleStrategyResearchBtn,body.aesthetic-capture-mode #topOpenStrategyFolderBtn,body.aesthetic-capture-mode #refreshBtn,body.aesthetic-capture-mode #contractsPanel,body.aesthetic-capture-mode #rightPanePanel,body.aesthetic-capture-mode #layoutSplitter { display:none!important; }
+body.aesthetic-capture-mode #workspaceLayout { grid-template-columns:minmax(0,1fr); }
+body.aesthetic-capture-mode #quickDrawingTools [data-mode]:not([data-mode="ma-brush"]):not([data-mode="context"]):not([data-mode="entry_ma"]):not([data-mode="entry-candles"]):not([data-mode="entry-point"]):not([data-mode="main-judgment-point"]) { display:none!important; }
+body.aesthetic-capture-mode #annotationToolsPanel { display:none!important; }
+body.aesthetic-capture-mode #timeframes,body.aesthetic-capture-mode .chart-tools,body.aesthetic-capture-mode #marketContextMenu,body.aesthetic-capture-mode .saved-overlay-toggle,body.aesthetic-capture-mode #quickReviewPanel,body.aesthetic-capture-mode #scanAnnotationLegend { display:none!important; }
+
+.machine-ma-layer { position:absolute; inset:0; width:100%; height:100%; z-index:2; opacity:.5; pointer-events:none; }
+
+body.aesthetic-capture-mode #captureSaveBtn { background-color:#5134a5!important; color:#fff!important; border-color:#5134a5!important; }
+body.aesthetic-capture-mode #captureSaveBtn:disabled { background-color:#75629b!important; color:#fff!important; opacity:1; }
+body.aesthetic-capture-mode #mainJudgmentPointBtn[hidden] { display:none!important; }
