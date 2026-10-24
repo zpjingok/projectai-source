@@ -16,7 +16,7 @@
 - 数据保护：正式研究数据1190项与施工前备份逐文件相同，无新增、丢失或改写；handoff文档是单独记录的预期变更。见 [保护核对](../runtime/tests/research-upgrade-20261023/formal-data-final-preservation.json)。没有运行正式扫描、训练、采集或收益回测来制造验收结果。
 - 发布清单：补全aesthetic包、AES/Lab静态文件及新测试；Windows发布脚本的实际执行因当前设备是Mac而未验证。
 - 实际分工：研究方案与独立研究复核为gpt-6-astra/ultra，工程方案为gpt-6-astra/high，三路施工为gpt-6-luna/high。按真实调用参数记录，未修改全局设置。
-- 使用步骤见 [WORKFLOW](../WORKFLOW.md)“入场识别研究”；标准见根需求。施工前文档快照见 [归档](../handoff/archive/20261023-识别研究升级前/README.md)。GitHub新版源码同步待最终复核后执行；备份Release已经发布且保持不变。
+- 使用步骤见 [WORKFLOW](../WORKFLOW.md)“入场识别研究”；标准见根需求。施工前文档快照见 [归档](../handoff/archive/20261023-识别研究升级前/README.md)。GitHub源码已同步至 `zpjingok/projectai-source/main`，功能提交 `9193aad`，43个明确选定的源码/测试/文档/备份回执文件。正式研究资料的既有本地改动与STR-V2-0011删除未混入源码提交，已由施工前Release保全；备份Release保持不变。
 
 ## 2026-10-22 每日审美复核配额扩容至100个与高分好形态优先供给
 
