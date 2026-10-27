@@ -1,5 +1,7 @@
 # 当前交接入口
 
+2026-10-26 三项研究台UI功能：离场K线方向修订、撤销高亮Command+Z、可见策略Command+1至4。标准见根需求顶节，结果见研究交接顶节。
+
 2026-10-23 入场识别研究升级已实现并通过Mac自动回归、独立复核和真实界面验收；正式8780已部署，源码功能提交 `9193aad` 已推送 `zpjingok/projectai-source/main`；标准见[根需求](../行情标注研究界面_需求.md)，结果见[当前交接](../strategy-research-v2/handoff.md)顶节。施工前完整备份已发布，详情与验证证据见当前交接。旧文档快照见[升级前归档](archive/20261023-识别研究升级前/README.md)。
 
 2026-10-22 代码与文档已同步至 GitHub `zpjingok/projectai-source/main`，功能提交 `c95c8e7`；范围与测试边界见[研究台交接](../strategy-research-v2/handoff.md)顶节。下方旧“尚未同步”是实施时记录。
