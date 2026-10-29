@@ -6,7 +6,7 @@
 - 本轮未重复性能测量或真实界面验收；现有真实保存/重开、正式AES出图及首开性能证据仍见相应部署条目。Windows运行未验证，独立新行情首开仍约14分41秒，不能表述为秒开。
 - 源码/测试与隔离副本逐文件核对一致；默认提示词与本机离场MA生成副本一致；补齐SOURCE-FILE-MANIFEST的exit_review.py与对应测试。按CRLF现状检查，暂存检查仅报告5处新文件的末尾空行；保留原源码与历史归档，排除该格式提示后检查通过；常见凭据模式扫描无命中，不等于全面安全审计。
 - 本轮证据：`runtime/tests/github-sync-20261028/selected-paths.json`、`test-results.json`、`python-isolated-final.log`、`python-local-readonly.log`、`frontend-regression.log`。这些是本机验证材料，不随本次源码提交上传。实际执行模型/档位：未核实；本轮仅同步与验证，未重新调度功能规划或施工。
-- 发布状态：验证完成，准备提交并推送私有源仓`zpjingok/projectai-source`的`main`；提交与远端核验结果将在本节补充。
+- 发布结果：功能与文档提交`59003f2`已推送私有源仓`zpjingok/projectai-source`的`main`，`git ls-remote`独立核对远端提交一致，共93个文件。本条为本批发布回执；此前各功能的“未同步”状态由此覆盖。提交使用GitHub noreply身份，未修改全局Git配置。隔离测试副本与临时目录已清理，保留测试日志与清单。
 
 ## 2026-10-28 离场均线持仓判断已部署
 
