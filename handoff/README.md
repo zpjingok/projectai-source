@@ -1,6 +1,6 @@
 # 当前交接入口
 
-2026-10-28 策略冻结行情补充发布：147个策略文件及71个依赖对象将作为约39.6 MB的Release附件保存。范围、恢复入口和发布回执见[研究交接](../strategy-research-v2/handoff.md)顶节；market-data与AES冻结来源排除。
+2026-10-28 策略冻结行情补充发布：147个策略文件及71个依赖对象已作为约39.6 MB的Release附件发布，并完成下载与恢复核验。范围、恢复入口和发布回执见[研究交接](../strategy-research-v2/handoff.md)顶节；market-data与AES冻结来源排除。
 
 2026-10-28 研究资料补充同步：样本、评价和策略资料已推送并核对远端；`market-data`排除，研究冻结行情是否另行上传待明确。范围与发布回执见[研究交接](../strategy-research-v2/handoff.md)顶节。
 

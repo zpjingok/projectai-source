@@ -1,5 +1,7 @@
 # 2026-10-28 策略资料与冻结行情恢复
 
+已发布：[策略冻结行情Release](https://github.com/zpjingok/projectai-source/releases/tag/strategy-frozen-20261028)。
+
 本检查点覆盖Git中的研究文字、人工样本、历史修订和代码，以及Release附件中的策略冻结行情。它不是完整的审美复核或行情库备份。
 
 ## 附件范围
@@ -29,3 +31,5 @@ python3.12 "$PROJECT_ROOT/migration/verify_shared_checkpoint.py" --research-root
 仅有本附件和Git资料可以还原本批策略样本冻结证据；浏览新行情和重新采集仍需单独配置`market-data`。恢复验证无需采集行情、运行扫描、训练模型或生成AES队列。
 
 实际发布和验证回执见根项目`strategy-research-v2/handoff.md`相应日期条目；本机测试证据位于`runtime/tests/github-strategy-frozen-20261028/`。
+
+本次验证结果：空白源码副本恢复218文件成功；当前277条有效样本及620份样本/历史修订文件均能读取原冻结数据；147个数据集解码通过；GitHub下载回来的压缩包及全部成员与清单一致。未重复真实界面或盈利验证。
