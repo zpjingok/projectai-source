@@ -1,0 +1,138 @@
+{
+  "schema_version": 2,
+  "contract_id": "tianqin:CZCE.SA701",
+  "timeframe": "2d",
+  "dataset_id": "tianqin:CZCE.SA701:2d:71144c41792fbe3b786b",
+  "context": null,
+  "context_note": "",
+  "entry_ma": null,
+  "entry_candles": {
+    "start_time": 1789084800,
+    "end_time": 1789084800,
+    "low": 1016,
+    "high": 1108,
+    "note": ""
+  },
+  "entry_stop_loss": null,
+  "add_position_points": [],
+  "add_position_stop_losses": [],
+  "ma_segments": [],
+  "main_judgment_time": null,
+  "entry_time": 1789084800,
+  "entry_price_mode": "close",
+  "exit_ma": null,
+  "exit_candles": null,
+  "exit_time": null,
+  "exit_price_mode": "close",
+  "direction": "short",
+  "category": "pending",
+  "outcome": "success",
+  "note": "",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    }
+  ],
+  "entry_region": null,
+  "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": ""
+  },
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "purpose": "entry",
+  "research_object": "candles",
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "entry",
+    "research_object": "candles",
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "entry_price": 1019.0,
+  "exit_price": null,
+  "entry_feature_cutoff": "decision_bar_close",
+  "exit_feature_cutoff": null,
+  "feature_cutoff": "decision_bar_close",
+  "decision_time": 1789084800,
+  "source": "Tianqin",
+  "source_manifest": "market-data/curated/tianqin/derived/CZCE.SA701/2d/20261020_205420_477c24eb-agg-bb6a87916e2e.manifest.json",
+  "source_paths": [
+    "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/derived/CZCE.SA701/2d/20261020_205420_477c24eb-agg-bb6a87916e2e.csv"
+  ],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "native": false,
+    "policy": "complete_only_1d_to_2d",
+    "series_kind": "futures_contract",
+    "open_interest_semantics": "exchange_open_interest",
+    "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+    "parent_versions": {
+      "1d": "20261020_205420_477c24eb"
+    }
+  },
+  "review_flags": [
+    "current_session_template_not_historical_proof",
+    "historical_sessions_not_independently_verified"
+  ],
+  "status": "review_required",
+  "warning": "当前周期有 1 处已标记的数据缺口；天勤数据标记为待复核，仅供研究",
+  "conflicts": [],
+  "id": "S-0063",
+  "strategy_id": "STR-V2-0010",
+  "revision": 1,
+  "deleted": false,
+  "created_at": "2026-10-20T13:26:24.157004Z",
+  "updated_at": "2026-10-20T13:26:24.157004Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_CZCE.SA701_2d_71144c41792fbe3b786b-1bfc59fdcf9af8447bd00610.json",
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested"
+}

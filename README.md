@@ -1,11 +1,13 @@
 # ProjectAI：源码与天勤策略研究
 
+2026-10-28 同步范围：源码及研究文字/样本记录已按当前本机状态整理；研究冻结行情尚未随本批上传，`market-data`明确排除。当前范围与状态见[研究交接](strategy-research-v2/handoff.md)顶节，文件清单见[本批清单](checkpoints/research-materials-20261028/publication-manifest.json)。本批不能单独恢复样本图表；下方迁移与完整检查点说明各自仅对应历史批次。
+
 这是个人私有维护仓。Mac 负责研究台开发和策略研究；Windows 负责数据采集与行情发布。首次迁移批次为 `migration-tianqin-20261012-v1`。
 
 **Mac 接手从 [MAC_HANDOFF.md](MAC_HANDOFF.md) 开始。** 仅克隆 Git 不会得到行情和大型研究证据，必须下载两仓同批 Release，并用清单验证、恢复附件。
 
 - `research-ui/`：研究台源码、测试、默认提示词唯一源。
-- `strategy-research-v2/`：9 个策略的天勤研究资料，是本仓普通目录；大型冻结文件在本仓 Release。
+- `strategy-research-v2/`：当前4个策略及审美复核研究资料，是本仓普通目录；历史完整检查点的大型冻结文件在对应Release，本批冻结文件状态见上述清单。
 - `market-data/`：单独克隆私有 `zpjingok/market-data` 后下载行情附件。此目录不由本仓跟踪。
 - `data-collection/`、`data-collection-route/`：采集工程源码。Mac 不运行在线采集，也不安装 MT4；采集凭据、运行数据库与日志不在仓内。
 - `migration/`：本批研究范围、附件清单、恢复工具与核验记录。
