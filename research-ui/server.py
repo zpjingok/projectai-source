@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, os, sys, mimetypes, subprocess
+import json, os, sys, mimetypes, subprocess, hashlib
 import math
 import threading
 from collections import OrderedDict
@@ -27,6 +27,7 @@ import tianqin_scope
 # period switch.  This cache never supplies data without first calling bars().
 _BARS_JSON_LOCK = threading.RLock()
 _BARS_JSON_CACHE = OrderedDict()
+_BARS_ETAG_CACHE = {}
 _BARS_JSON_CACHE_LIMIT = 128
 
 
@@ -43,13 +44,47 @@ def _bars_json_bytes(dataset):
         _BARS_JSON_CACHE[key] = raw
         _BARS_JSON_CACHE.move_to_end(key)
         while len(_BARS_JSON_CACHE) > _BARS_JSON_CACHE_LIMIT:
-            _BARS_JSON_CACHE.popitem(last=False)
+            evicted, _ = _BARS_JSON_CACHE.popitem(last=False)
+            _BARS_ETAG_CACHE.pop(evicted, None)
     return raw
+
+
+def _bars_json_etag(dataset, raw=None):
+    """Return a strong validator for the exact cached JSON response bytes."""
+    key = (dataset.get("contract_id"), dataset.get("timeframe"), dataset.get("dataset_id"))
+    with _BARS_JSON_LOCK:
+        cached = _BARS_ETAG_CACHE.get(key)
+        if cached is not None and cached[0] is raw and _BARS_JSON_CACHE.get(key) is raw:
+            etag = cached[1]
+            return etag
+    raw = raw if raw is not None else _bars_json_bytes(dataset)
+    etag = '"' + hashlib.sha256(raw).hexdigest() + '"'
+    with _BARS_JSON_LOCK:
+        if _BARS_JSON_CACHE.get(key) is raw:
+            _BARS_ETAG_CACHE[key] = (raw, etag)
+            _BARS_JSON_CACHE.move_to_end(key)
+    return etag
+
+
+def _if_none_match_matches(header, etag):
+    """Apply GET's weak comparison rules to an If-None-Match field value."""
+    if not header:
+        return False
+    for candidate in str(header).split(","):
+        candidate = candidate.strip()
+        if candidate == "*":
+            return True
+        if candidate.startswith("W/"):
+            candidate = candidate[2:].strip()
+        if candidate == etag:
+            return True
+    return False
 
 
 def _clear_bars_json_cache():
     with _BARS_JSON_LOCK:
         _BARS_JSON_CACHE.clear()
+        _BARS_ETAG_CACHE.clear()
 
 
 class DatasetVersionUnavailable(ValueError):
@@ -116,7 +151,7 @@ def _saved_annotation_projection(store, contract_id, timeframe):
                 def box(value):
                     return {key: value.get(key) for key in box_fields if key in value} if isinstance(value, dict) else None
                 sample_fields = ("id", "revision", "contract_id", "timeframe", "dataset_id", "time_basis", "purpose",
-                                 "main_judgment_time",
+                                 "main_judgment_time", "exit_review",
                                  "entry_time", "entry_price", "exit_time", "exit_price", "decision_time", "observation_time",
                                  "confirmation_time", "direction", "note", "title", "narrative", "source_match", "source_annotation",
                                  "manual_capture_source", "created_at", "updated_at", "chart_snapshot_status")
@@ -329,6 +364,20 @@ def enrich_sample(payload, data=None, *, allow_legacy_unanchored=True):
         for t in (row.get("time"), row.get("source_time")):
             if t is not None: by_time[str(t)] = (index, row)
     validate_time_anchors(payload, by_time)
+    from exit_review import validate_exit_review
+    review = payload.get("exit_review")
+    validate_exit_review(review, payload.get("purpose", "entry"), payload.get("research_object", "ma"))
+    if review is not None and review["judgment_time"] is not None:
+        found = by_time.get(str(review["judgment_time"]))
+        if not found:
+            raise ValueError("exit_review judgment_time must match a real bar")
+        row = found[1]
+        if row.get("is_complete") is not True:
+            raise ValueError("exit_review judgment bar is incomplete")
+        close = row.get("close")
+        if isinstance(close, bool) or not isinstance(close, (int, float)) or not math.isfinite(float(close)):
+            raise ValueError("exit_review judgment bar requires a finite close")
+        payload["exit_review"] = {**review, "judgment_time": row.get("time") if row.get("time") is not None else row.get("source_time")}
     # Client-supplied derived points/calculation/quality are untrusted. Rebuild
     # from the actual loaded bars, which for PATCH are the immutable snapshot.
     main_judgment_time = payload.get("main_judgment_time")
@@ -516,7 +565,9 @@ def bind_strategy_context(store, sid, payload, *, old=None):
     return payload
 
 class Handler(BaseHTTPRequestHandler):
-    store=Store(PROJECT)
+    # Process-spawn imports must not create the default storage directory.
+    # The serving entrypoint assigns the configured Store after argument parse.
+    store=None
     _matching=None
     _matching_lock=threading.Lock()
     _lab=None
@@ -570,15 +621,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/lab.js", "/lab.css", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
                 if u.path=="/app.js": target=(root/"app.js").resolve()
                 if u.path=="/styles.css": target=(root/"styles.css").resolve()
+                resolved=target.resolve()
+                if resolved==(root/"lab.html").resolve() or (u.path.startswith("/static/") and Path(u.path).name=="lab.html"):
+                    self.send_response(302); self.send_header("Location","/aesthetic.html"); self.send_header("Cache-Control","no-store"); self.send_header("Content-Length","0"); self.end_headers(); return
+                if resolved in ((root/"lab.js").resolve(),(root/"lab.css").resolve()) or (u.path.startswith("/static/") and Path(u.path).name in ("lab.js","lab.css")):
+                    self.send({"error":"not_found"},404); return
                 allowed_root=root/"vendor" if rel.startswith("vendor/") else root
-                if not target.is_file() or not target.is_relative_to(allowed_root.resolve()): self.send({"error":"not_found"},404); return
-                raw=target.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(target))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw); return
+                if not resolved.is_file() or not resolved.is_relative_to(allowed_root.resolve()): self.send({"error":"not_found"},404); return
+                raw=resolved.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(resolved))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw); return
             if u.path=="/api/catalog":
                 ma=[{"period":p,"color":c,"width":w} for p,c,w in zip(MA_PERIODS,MA_COLORS,MA_WIDTHS)]
                 self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
@@ -687,7 +743,22 @@ class Handler(BaseHTTPRequestHandler):
                 # bars on a warm adapter cache hit; all mutable sample flows
                 # keep the default defensive-copy behavior.
                 dataset=bars(PROJECT,symbol,q.get("timeframe",["1d"])[0],int(q.get("limit",[2000])[0]),cid,copy_result=False)
-                self.send_json_bytes(_bars_json_bytes(dataset)); return
+                raw = _bars_json_bytes(dataset)
+                etag = _bars_json_etag(dataset, raw)
+                if _if_none_match_matches(self.headers.get("If-None-Match"), etag):
+                    self.send_response(304)
+                    self.send_header("ETag", etag)
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("ETag", etag)
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(raw)
+                return
             self.send({"error":"not_found"},404)
         except aesthetic_api.RevisionConflict as e: self.send({"error":str(e),"code":"stale_revision","revision":e.revision},409)
         except (KeyError,ValueError,StopIteration) as e: self.send({"error":str(e)},404)
@@ -868,6 +939,6 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     import argparse
     ap=argparse.ArgumentParser(); ap.add_argument("--port",type=int,default=int(os.environ.get("RESEARCH_UI_PORT","8780"))); ap.add_argument("--storage-root",type=Path,default=None); args=ap.parse_args()
-    if args.storage_root: Handler.store=Store(PROJECT,args.storage_root)
+    Handler.store=Store(PROJECT,args.storage_root)
     ThreadingHTTPServer(("127.0.0.1",args.port),Handler).serve_forever()
 if __name__=="__main__": main()

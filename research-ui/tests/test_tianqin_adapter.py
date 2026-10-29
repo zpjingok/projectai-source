@@ -101,16 +101,16 @@ class TianqinAdapterTests(unittest.TestCase):
     def test_csv_and_catalog_replacement_invalidate_cached_bars(self):
         first_path = "market-data/curated/tianqin/first.csv"
         self.publish(first_path)
-        with patch.object(adapter, "_read_file", wraps=adapter._read_file) as read_file:
+        with patch.object(adapter, "_read_csv_normalized", wraps=adapter._read_csv_normalized) as read_csv:
             first = adapter.bars(self.root, "KQ.i@DCE.p", "60m", contract_id="tianqin:KQ.i@DCE.p")
             manifest_path = self.root / "market-data" / "curated" / "tianqin" / "manifest.json"
             manifest_path.write_text(json.dumps({"status": "revised", "revision": 2}), encoding="utf-8")
             adapter.bars(self.root, "KQ.i@DCE.p", "60m", contract_id="tianqin:KQ.i@DCE.p")
-            self.assertEqual(read_file.call_count, 2)
+            self.assertEqual(read_csv.call_count, 2)
 
             self.write_bars(first_path, 111)
             changed_csv = adapter.bars(self.root, "KQ.i@DCE.p", "60m", contract_id="tianqin:KQ.i@DCE.p")
-            self.assertEqual(read_file.call_count, 3)
+            self.assertEqual(read_csv.call_count, 3)
             self.assertEqual(changed_csv["bars"][0]["close"], 111)
             self.assertNotEqual(first["dataset_id"], changed_csv["dataset_id"])
 
@@ -120,7 +120,7 @@ class TianqinAdapterTests(unittest.TestCase):
             payload["datasets"][0].update(path=second_path, version="v2", status="review_required", review_flags=["manual_review"])
             self.catalog_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
             changed_catalog = adapter.bars(self.root, "KQ.i@DCE.p", "60m", contract_id="tianqin:KQ.i@DCE.p")
-            self.assertEqual(read_file.call_count, 4)
+            self.assertEqual(read_csv.call_count, 4)
         self.assertEqual(changed_catalog["bars"][0]["close"], 121)
         self.assertEqual(changed_catalog["status"], "review_required")
         self.assertEqual(changed_catalog["review_flags"], ["manual_review"])

@@ -49,6 +49,8 @@ def _geometry(sample: dict[str, Any]) -> dict[str, Any]:
         result["purpose"] = sample["purpose"]
     if "main_judgment_time" in sample:
         result["main_judgment_time"] = sample["main_judgment_time"]
+    if isinstance(sample.get("exit_review"), dict):
+        result["exit_review"] = {"judgment_time": sample["exit_review"].get("judgment_time")}
     for key in BOX_FIELDS:
         value = sample.get(key)
         if isinstance(value, dict):
@@ -105,6 +107,12 @@ def _collect_intervals(geometry: dict[str, Any], index: dict[str, int], bars: li
                 add(box["reference_time"])
     for key in ("entry_time", "exit_time", "decision_time", "observation_time", "confirmation_time", "main_judgment_time"):
         add(geometry.get(key))
+    exit_time = (geometry.get("exit_review") or {}).get("judgment_time")
+    add(exit_time)
+    if exit_time is not None:
+        exit_bar = bars[index[str(exit_time)]]
+        if exit_bar.get("is_complete") is not True or not _finite(exit_bar.get("close")):
+            raise ValueError("exit judgment anchor must be a completed bar with a finite close")
     judgment_time = geometry.get("main_judgment_time")
     judgment_index = index.get(str(judgment_time)) if judgment_time not in (None, "") else None
     if judgment_time not in (None, "") and judgment_index is None:

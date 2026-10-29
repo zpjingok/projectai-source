@@ -39,6 +39,10 @@ FEATURE_TEXT = {
     "trend1_age": "最近一根较长均线持续顺势的根数",
     "slow_minus_trend1_atr": "S 线与较长均线的距离",
     "close_minus_slow_atr": "收盘价离 S 线的距离",
+    "close_sweet_spot": "收盘价处于离 S 线 0–1.2 ATR 且约 0.5 ATR 最佳的区间（固定其他变量）",
+    "close_overextended_atr": "收盘价超过离 S 线 1.5 ATR 的部分；越大只会降低分数（固定其他变量）",
+    "pullback_overdeep_atr": "S 线回调超过 2.5 ATR 的部分；越大只会降低分数（固定其他变量）",
+    "support_similarity": "K 形状在请求方向上相对反向模板的支持度；需要方向诊断明确同向，不是胜率或概率",
     "s_pullback_turned": "S 线回调时真的拐头（否则只是走平/放缓）",
     "s_slowdown": "S 线回调时放缓的程度（1＝走平，大于 1＝拐头）",
     "s_pb_min_gap_trend1_atr": "回调中 S 线离下一根较长均线最近时的距离（正数＝没碰到）",
@@ -150,7 +154,7 @@ def build(root: Path, end: Date) -> str:
                 lines.append(f"  - {sign} {FEATURE_TEXT.get(w['feature'], w['feature'])}（权重 {w['weight']}）")
             if "eval" in model and model["eval"].get("status") == "ready":
                 ev = model["eval"]
-                lines.append(f"  - 【真实泛化评估（5折交叉验证）】未见样本总准确率 {ev['accuracy']:.1%}，好形态认出率 {ev['like_recall']:.1%}，劣质排除率 {ev['dislike_recall']:.1%}")
+                lines.append(f"  - 【历史内部诊断（5折交叉验证；不是独立样本外）】未见折总准确率 {ev['accuracy']:.1%}，好形态认出率 {ev['like_recall']:.1%}，劣质排除率 {ev['dislike_recall']:.1%}")
     lines += ["", "## 4. 本周标注量",
               f"- 共 {len(this_week)} 条：像 {sum(1 for e in this_week if e['label'] == 'like')}，"
               f"不像 {sum(1 for e in this_week if e['label'] == 'dislike')}，"

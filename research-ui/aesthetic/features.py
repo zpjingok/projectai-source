@@ -8,6 +8,7 @@ features exact under the long/short price mirror ``p -> C - p``.
 from __future__ import annotations
 
 import math
+from collections import deque
 from typing import Any
 
 from quality import gap_before_row, valid_row
@@ -240,6 +241,12 @@ class _Swing:
         return ds
 
 
+def _prune_waves(waves: deque[int], index: int) -> None:
+    """Keep exactly the earlier-wave window that can affect ``s_prior_waves``."""
+    while waves and index - waves[0] > AGE_CAP:
+        waves.popleft()
+
+
 def _in_s(prep: dict[str, Any], d: float, period: int) -> list[bool]:
     """Per bar: is this MA in its own S (in a pullback, or recovered within CROSS_MEMORY bars)?  Cached on prep."""
     cache = prep.setdefault("_in_s", {})
@@ -275,7 +282,7 @@ def compute(prep: dict[str, Any], direction: str, s_period: int) -> list[dict[st
     tw = _Swing()           # the first longer MA, which may form a smaller S of its own
     pb_gap_min = None       # closest the S line came to the first longer MA during the pullback
     in_s = {p: _in_s(prep, d, p) for p in MA_LADDER if p != slow}
-    waves: list[int] = []   # bars where the S line completed an earlier S (recovery after a >=2-bar pullback)
+    waves: deque[int] = deque()  # completed S bars no more than AGE_CAP bars old
     last_cross = {p: None for p in shorter}
     prev_cx = {p: None for p in shorter}
     age = 0
@@ -283,9 +290,12 @@ def compute(prep: dict[str, Any], direction: str, s_period: int) -> list[dict[st
         a = atr[i]
         ds = sw.update(i, ms, d)
         if ds is None:
-            waves = []
+            waves.clear()
         elif sw.last_rec == i and sw.pb_len >= MIN_RUN:
             waves.append(i)
+        # age is capped at AGE_CAP, so older waves can never contribute.
+        # Prune by absolute bar distance, not by age (which can reset).
+        _prune_waves(waves, i)
         tw.update(i, t1, d)
         g = (d * (ms[i] - t1[i]) / a) if (ms[i] is not None and t1[i] is not None and a) else None
         if ds is None or sw.neg_run == 0 and not sw.recovering:

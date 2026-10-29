@@ -50,7 +50,7 @@ class RollingContractTest(unittest.TestCase):
             )
             rows = [{"source": "Tianqin", "symbol": "TEST", "frequency": "1d",
                      "path": "bars.csv", "enabled": True, "native": True}]
-            original_read = data_adapter._read_file
+            original_read = data_adapter._read_csv_normalized
             reads = 0
             reads_lock = threading.Lock()
             start = threading.Barrier(3)
@@ -64,7 +64,7 @@ class RollingContractTest(unittest.TestCase):
 
             data_adapter.clear_caches()
             with patch.object(data_adapter, "inventory_rows", return_value=rows), \
-                 patch.object(data_adapter, "_read_file", side_effect=slow_read):
+                 patch.object(data_adapter, "_read_csv_normalized", side_effect=slow_read):
                 def load():
                     start.wait(timeout=2)
                     return data_adapter.bars(root, "TEST", "1d", contract_id="tianqin:TEST")

@@ -67,19 +67,19 @@ class AdapterCacheTests(unittest.TestCase):
         path = self.csv_source()
         self.register({"source": "MT4 EA已收盘K线", "symbol": "OILUSD", "frequency": "M5",
                        "path": path.name})
-        original_read = adapter._read_file
+        original_read = adapter._read_csv_normalized
 
         def slow_read(source_path):
             time.sleep(0.02)
             return original_read(source_path)
 
-        with patch.object(adapter, "_read_file", side_effect=slow_read) as read_file:
+        with patch.object(adapter, "_read_csv_normalized", side_effect=slow_read) as read_csv:
             with ThreadPoolExecutor(max_workers=8) as pool:
                 results = list(pool.map(
                     lambda _: adapter.bars(self.root, "OILUSD", "5m", contract_id="mt4:OILUSD"),
                     range(8),
                 ))
-        self.assertEqual(read_file.call_count, 1)
+        self.assertEqual(read_csv.call_count, 1)
         self.assertEqual([item["bars"][0]["close"] for item in results], [11] * 8)
         self.assertTrue(all(item is not results[0] for item in results[1:]))
         results[0]["bars"][0]["close"] = 999

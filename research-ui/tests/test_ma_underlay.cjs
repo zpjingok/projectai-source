@@ -8,8 +8,8 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../static/ma-underlay.js'), 'utf8');
 const html = fs.readFileSync(path.join(__dirname, '../static/index.html'), 'utf8').replace(/\r\n/g, '\n');
 const inlineStart = html.indexOf('<script>\n');
-const inlineEnd = html.indexOf('\n</script><script src="app.js"></script>', inlineStart);
-assert.ok(inlineStart >= 0 && inlineEnd > inlineStart, 'the helper is loaded inline before app.js because the running static route does not resolve /static/*');
+const inlineEnd = html.indexOf('\n</script><script src="bars-dataset-cache.js"></script><script src="app.js"></script>', inlineStart);
+assert.ok(inlineStart >= 0 && inlineEnd > inlineStart, 'the inline helper and bars cache are loaded before app.js');
 assert.equal(html.slice(inlineStart + '<script>\n'.length, inlineEnd).trim(), source.trim(), 'the inline runtime helper must match its standalone tested source');
 
 function createEnvironment() {

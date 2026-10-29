@@ -35,18 +35,19 @@ if (-not ($allowedReleaseRoots | Where-Object { [string]::Equals($_, $releaseRes
   throw "ReleaseRoot must resolve to releases/strategy-research-workbench or rt under ProjectRoot: $releaseResolved"
 }
 $relativeFiles = @(
-  'research-ui/__init__.py','research-ui/data_adapter.py','research-ui/evolution.py','research-ui/frozen_datasets.py','research-ui/snapshot_resolver.py','research-ui/ma_annotations.py','research-ui/saved_annotation_geometry.py',
-  'research-ui/aesthetic/__init__.py','research-ui/aesthetic/api.py','research-ui/aesthetic/candidates.py','research-ui/aesthetic/candle_templates.py','research-ui/aesthetic/captures.py','research-ui/aesthetic/combinations.py','research-ui/aesthetic/drawings.py','research-ui/aesthetic/evaluation.py','research-ui/aesthetic/features.py','research-ui/aesthetic/lab.py','research-ui/aesthetic/labels.py','research-ui/aesthetic/recognition.py','research-ui/aesthetic/report.py','research-ui/aesthetic/scorer.py','research-ui/aesthetic/seeds.py','research-ui/aesthetic/workspace.py',
+  'research-ui/__init__.py','research-ui/data_adapter.py','research-ui/evolution.py','research-ui/frozen_datasets.py','research-ui/snapshot_resolver.py','research-ui/ma_annotations.py','research-ui/exit_review.py','research-ui/saved_annotation_geometry.py',
+  'research-ui/aesthetic/__init__.py','research-ui/aesthetic/api.py','research-ui/aesthetic/candidates.py','research-ui/aesthetic/candidate_cache.py','research-ui/aesthetic/source_cache.py','research-ui/aesthetic/training_cache.py','research-ui/aesthetic/candle_templates.py','research-ui/aesthetic/captures.py','research-ui/aesthetic/combinations.py','research-ui/aesthetic/drawings.py','research-ui/aesthetic/dynamic_roles.py','research-ui/aesthetic/evaluation.py','research-ui/aesthetic/features.py','research-ui/aesthetic/k_evidence.py','research-ui/aesthetic/k_workers.py','research-ui/aesthetic/lab.py','research-ui/aesthetic/labels.py','research-ui/aesthetic/recognition.py','research-ui/aesthetic/report.py','research-ui/aesthetic/scorer.py','research-ui/aesthetic/seeds.py','research-ui/aesthetic/workspace.py',
   'research-ui/continuous_migration.py','research-ui/scripts/migrate_continuous.py','research-ui/scripts/verify_continuous_migration.py',
   'research-ui/evolution_rule_engine.py','research-ui/matching_store.py','research-ui/process_rule_engine.py',
   'research-ui/quality.py','research-ui/research_metadata.py','research-ui/rule_engine.py',
   'research-ui/schema.py','research-ui/server.py','research-ui/store.py',
   'research-ui/DYNAMIC_MA_FORMAT.md','research-ui/EVOLUTION_RULE_FORMAT.md',
   'research-ui/PROCESS_RULE_FORMAT.md','research-ui/RULE_FORMAT.md',
-  'research-ui/static/index.html','research-ui/static/app.js','research-ui/static/styles.css','research-ui/static/dynamic-ma.js','research-ui/static/ma-underlay.js',
-  'research-ui/static/aesthetic.html','research-ui/static/aesthetic.js','research-ui/static/lab.html','research-ui/static/lab.js','research-ui/static/lab.css',
+  'research-ui/static/index.html','research-ui/static/app.js','research-ui/static/styles.css','research-ui/static/dynamic-ma.js','research-ui/static/bars-dataset-cache.js','research-ui/static/ma-underlay.js',
+  'research-ui/static/aesthetic.html','research-ui/static/aesthetic.js','research-ui/static/lab.html',
   'research-ui/static/vendor/LICENSE.txt','research-ui/static/vendor/NOTICE.txt','research-ui/static/vendor/provenance.json',
   'research-ui/static/vendor/lightweight-charts.js','research-ui/static/vendor/typings.d.ts',
+  'research-ui/tests/test_bars_etag_http.py','research-ui/tests/test_bars_dataset_cache.cjs',
   'research-ui/prompts/research_review.md','research-ui/prompts/evolution_research_review.md',
   'research-ui/README.md','research-ui/规则匹配使用说明.md',
   'research-ui/examples/example-completed-bar-ma.json','research-ui/examples/evolution-rule-neutral-example.json',

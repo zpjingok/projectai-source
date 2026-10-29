@@ -8,12 +8,18 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
+import re
 import threading
+import tempfile
+import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
 from schema import validate_box, validate_line
+from .candidate_cache import _exclusive_file_lock, _regular_file, _safe_directory
 
 SHAPE_FIT = ("match", "mismatch", "uncertain")
 TIMING = ("on_time", "too_early", "too_late", "uncertain")
@@ -25,10 +31,25 @@ ANNOTATION_FIELDS = (
     "entry_region", "research_meta",
 )
 BOX_FIELDS = ("context", "entry_ma", "entry_candles", "exit_ma", "exit_candles", "entry_region")
+_JSON_OUTSIDE_EVENT = re.compile(
+    rb'(?P<string>"(?:\\.|[^"\\])*")'
+    rb'|(?P<open>"(?:\\.|[^"\\]|\\\Z)*\Z)'
+    rb'|(?P<word>[A-Za-z-]+)'
+)
+_JSON_STRING_CONTINUATION = re.compile(rb'(?:\\.|[^"\\]|\\\Z)*(?P<close>"|\Z)')
+_NONFINITE_JSON = {b"NaN", b"Infinity", b"-Infinity"}
 
 
 def _canonical(value: Any) -> bytes:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _utcnow() -> str:
@@ -52,34 +73,345 @@ def _read_json(path: Path) -> dict[str, Any]:
 class CaptureStore:
     """Store trusted frozen datasets, capture records, and feedback events."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, *, source_ref_cache: Path | None = None, budget=None):
         self.root = Path(root)
         self.sources = self.root / "sources"
         self.records = self.root / "records"
         self.queue_refs = self.root / "queue_sources"
+        self.source_ref_cache = Path(source_ref_cache) if source_ref_cache is not None else None
+        self.budget = budget
+        if self.source_ref_cache is not None and budget is not None and hasattr(budget, "register"):
+            budget.register(self.source_ref_cache)
         self._lock = threading.RLock()
+
+    @contextmanager
+    def _write_lock(self):
+        """Serialize feedback across threads and POSIX service processes."""
+        self.root.mkdir(parents=True, exist_ok=True)
+        with self._lock, (self.root / ".feedback.lock").open("a+b") as lock_file:
+            try:
+                import fcntl
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX)
+            except ImportError:  # pragma: no cover - non-POSIX fallback
+                fcntl = None
+            try:
+                yield
+            finally:
+                if fcntl is not None:
+                    fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
     def freeze_source(self, dataset: dict[str, Any], *, provenance_status: str = "source_frozen") -> dict[str, str]:
         if not isinstance(dataset, dict) or not isinstance(dataset.get("bars"), list):
             raise ValueError("complete source dataset is required")
         raw = _canonical(dataset)
         digest = hashlib.sha256(raw).hexdigest()
-        source_ref = "src_" + digest
-        snapshot_ref = "snap_" + digest
-        doc = {"schema": "aesthetic-source/v1", "source_ref": source_ref,
-               "snapshot_ref": snapshot_ref, "dataset_hash": digest,
-               "provenance_status": provenance_status, "frozen_at": _utcnow(),
-               "dataset": dataset}
+        # Both object-based and source-cache streaming freezes use one
+        # no-clobber publication protocol for this immutable digest path.
+        return self.freeze_source_bytes((raw,), expected_dataset_hash=digest,
+                                        provenance_status=provenance_status,
+                                        json_already_validated=True)
+
+    def freeze_source_bytes(self, chunks, *, expected_dataset_hash: str,
+                             provenance_status: str = "source_frozen",
+                             json_already_validated: bool = False) -> dict[str, str]:
+        """Freeze canonical dataset bytes without decoding the complete dataset.
+
+        The incoming stream is independently hashed while it is copied. The
+        immutable snapshot is made visible only after the stream, snapshot
+        checksum, and on-disk bytes have all been verified.
+
+        ``json_already_validated`` is an internal fast-path for a producer
+        that guarantees strict canonical finite JSON for the fully exhausted
+        stream. It skips only this method's duplicate lexical scan; it does
+        not skip stream exhaustion, dataset hashing, or snapshot verification.
+        Generic callers must keep the default ``False``.
+        """
+        digest = str(expected_dataset_hash)
+        if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError("invalid expected dataset hash")
+        if type(json_already_validated) is not bool:
+            raise TypeError("json_already_validated must be a bool")
+        source_ref, snapshot_ref = "src_" + digest, "snap_" + digest
         path = self.sources / (digest + ".json")
-        with self._lock:
-            if not path.is_file():
-                _write_json(path, doc)
-        return {"source_ref": source_ref, "snapshot_ref": snapshot_ref,
-                "provenance_status": provenance_status}
+
+        def verified_existing():
+            existing = self.verified_source_ref(source_ref, expected_dataset_hash=digest)
+            if existing is not None:
+                return existing
+            try:
+                # During another process's atomic hard-link publication the
+                # final path briefly has two links. Wait for its temp unlink;
+                # a corrupt ordinary file (one link) is rejected at once.
+                if path.lstat().st_nlink > 1:
+                    for _ in range(100):
+                        time.sleep(0.01)
+                        existing = self.verified_source_ref(source_ref, expected_dataset_hash=digest)
+                        if existing is not None:
+                            return existing
+            except OSError:
+                pass
+            return None
+
+        existing = self.verified_source_ref(source_ref, expected_dataset_hash=digest)
+        if existing is not None:
+            return existing
+        if path.exists() or path.is_symlink():
+            existing = verified_existing()
+            if existing is None:
+                raise ValueError("immutable source snapshot exists but failed integrity verification")
+            return existing
+        if not _safe_directory(self.sources):
+            raise ValueError("unsafe source snapshot path")
+        self.sources.mkdir(parents=True, exist_ok=True)
+        if not _safe_directory(self.sources) or path.is_symlink():
+            raise ValueError("unsafe source snapshot path")
+
+        frozen_at = _utcnow()
+        suffix = b"," + _canonical({
+            "dataset_hash": digest, "frozen_at": frozen_at,
+            "provenance_status": provenance_status, "schema": "aesthetic-source/v1",
+            "snapshot_ref": snapshot_ref, "source_ref": source_ref,
+        })[1:]
+        tmp_name = None
+        dataset_digest = hashlib.sha256()
+        snapshot_digest = hashlib.sha256()
+        dataset_size = 0
+        snapshot_size = 0
+        # The regex engine scans complete JSON strings in C. Keep only string
+        # continuation state and an unfinished outside-string word between
+        # chunks so tokens split at arbitrary boundaries remain verifiable.
+        in_string = False
+        escaped_at_boundary = False
+        pending_word = b""
+
+        def write_snapshot(stream, data: bytes):
+            nonlocal snapshot_size
+            if data:
+                stream.write(data)
+                snapshot_digest.update(data)
+                snapshot_size += len(data)
+
+        def check_nonfinite(data: bytes, *, final: bool = False):
+            nonlocal in_string, escaped_at_boundary, pending_word
+            if escaped_at_boundary and data:
+                # The prior chunk ended at a backslash inside a string.
+                data = data[1:]
+                escaped_at_boundary = False
+            if pending_word:
+                data = pending_word + data
+                pending_word = b""
+            position = 0
+            while position < len(data):
+                if in_string:
+                    match = _JSON_STRING_CONTINUATION.match(data, position)
+                    if match is None:
+                        break
+                    position = match.end()
+                    in_string = match.group("close") != b'"'
+                    trailing_slashes = len(data) - len(data.rstrip(b"\\"))
+                    if in_string and trailing_slashes % 2:
+                        escaped_at_boundary = True
+                    continue
+                match = _JSON_OUTSIDE_EVENT.search(data, position)
+                if match is None:
+                    break
+                word = match.group("word")
+                position = match.end()
+                if match.group("string") is not None:
+                    continue
+                if match.group("open") is not None:
+                    in_string = True
+                    trailing_slashes = len(data) - len(data.rstrip(b"\\"))
+                    if trailing_slashes % 2:
+                        escaped_at_boundary = True
+                elif word in _NONFINITE_JSON:
+                    if position == len(data) and not final:
+                        pending_word = word
+                    else:
+                        raise ValueError("non-finite JSON number in source dataset")
+                elif position == len(data) and not final:
+                    # A finite keyword can also continue in the next chunk;
+                    # retain only short words that could still become a
+                    # non-finite token.
+                    if len(word) <= 9:
+                        pending_word = word
+            if final:
+                if pending_word in _NONFINITE_JSON:
+                    raise ValueError("non-finite JSON number in source dataset")
+                pending_word = b""
+
+        # Snapshots are durable research evidence, not regenerable cache bytes.
+        # The shared cache lock is therefore reserved for the optional index
+        # sidecar, which is written after leaving this lock.
+        budget_lock = self._lock
+        try:
+            with budget_lock:
+                fd, tmp_name = tempfile.mkstemp(prefix=".source-snapshot-", suffix=".tmp", dir=self.sources)
+                with os.fdopen(fd, "wb") as stream:
+                    prefix = b'{"dataset":'
+                    write_snapshot(stream, prefix)
+                    for chunk in chunks:
+                        if not isinstance(chunk, (bytes, bytearray, memoryview)):
+                            raise ValueError("source byte iterator yielded a non-byte chunk")
+                        data = bytes(chunk)
+                        dataset_digest.update(data)
+                        dataset_size += len(data)
+                        if not json_already_validated:
+                            check_nonfinite(data)
+                        write_snapshot(stream, data)
+                    if not json_already_validated:
+                        check_nonfinite(b"", final=True)
+                    if dataset_digest.hexdigest() != digest or dataset_size == 0:
+                        raise ValueError("source dataset bytes do not match described hash")
+                    write_snapshot(stream, suffix)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                tmp_path = Path(tmp_name)
+                if not _regular_file(tmp_path) or not _safe_directory(self.sources):
+                    raise ValueError("unsafe temporary source snapshot")
+                expected_snapshot_hash = snapshot_digest.hexdigest()
+                if (_sha256_file(tmp_path) != expected_snapshot_hash
+                        or tmp_path.stat().st_size != snapshot_size):
+                    raise ValueError("streamed source snapshot failed write verification")
+                if path.exists() or path.is_symlink():
+                    existing = verified_existing()
+                    if existing is None:
+                        raise ValueError("immutable source snapshot exists but failed integrity verification")
+                    return existing
+                try:
+                    # link() publishes atomically without replacing another
+                    # writer's immutable same-digest snapshot.
+                    os.link(tmp_path, path)
+                except FileExistsError:
+                    existing = verified_existing()
+                    if existing is None:
+                        raise ValueError("concurrent immutable snapshot failed integrity verification")
+                    return existing
+                os.unlink(tmp_name)
+                tmp_name = None
+                if (_sha256_file(path) != expected_snapshot_hash
+                        or path.stat().st_size != snapshot_size):
+                    raise ValueError("published source snapshot failed write verification")
+                self._write_source_ref_index(source_ref, digest, provenance_status,
+                                             snapshot_sha256=expected_snapshot_hash,
+                                             snapshot_size=snapshot_size)
+                verified = self.verified_source_ref(source_ref, expected_dataset_hash=digest)
+                if verified is None:
+                    raise ValueError("source snapshot failed post-write integrity verification")
+                return verified
+        except Exception:
+            # If this call published the final path and a subsequent integrity
+            # check failed, retain it as immutable evidence; never overwrite or
+            # silently delete a possibly concurrent writer's file.
+            raise
+        finally:
+            if tmp_name:
+                try:
+                    os.unlink(tmp_name)
+                except OSError:
+                    pass
+
+    def verified_source_ref(self, source_ref: str, *, expected_dataset_hash: str | None = None) -> dict[str, str] | None:
+        """Verify a frozen snapshot by hashing its complete bytes without JSON decoding."""
+        try:
+            digest = _digest_ref(source_ref, "src_")
+        except ValueError:
+            return None
+        if expected_dataset_hash is not None and digest != expected_dataset_hash:
+            return None
+        path = self.sources / (digest + ".json")
+        if not _safe_directory(self.sources) or not _regular_file(path):
+            return None
+        meta_path = self._source_ref_index_path(digest)
+        try:
+            if self.source_ref_cache is not None and _safe_directory(self.source_ref_cache) and _regular_file(meta_path):
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                index_checksum = meta.get("index_sha256") if isinstance(meta, dict) else None
+                core = {k: v for k, v in meta.items() if k != "index_sha256"} if isinstance(meta, dict) else {}
+                if (isinstance(meta, dict)
+                        and meta.get("schema") == "aesthetic-source-ref-index/v1"
+                        and isinstance(index_checksum, str)
+                        and hashlib.sha256(_canonical(core)).hexdigest() == index_checksum
+                        and meta.get("source_ref") == source_ref
+                        and meta.get("dataset_hash") == digest
+                        and meta.get("snapshot_size") == path.stat().st_size):
+                    actual = _sha256_file(path)
+                    if actual == meta.get("snapshot_sha256"):
+                        return {"source_ref": source_ref,
+                                "snapshot_ref": meta["snapshot_ref"],
+                                "provenance_status": meta.get("provenance_status", "source_frozen")}
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            pass
+        # Upgrade legacy frozen references once. This performs full JSON and
+        # canonical dataset verification before writing the small index.
+        try:
+            raw = path.read_bytes()
+            doc = json.loads(raw.decode("utf-8"))
+            actual_dataset_hash = hashlib.sha256(_canonical(doc.get("dataset"))).hexdigest()
+            if (not isinstance(doc, dict) or doc.get("source_ref") != source_ref
+                    or doc.get("dataset_hash") != digest or actual_dataset_hash != digest):
+                return None
+            if expected_dataset_hash is not None and doc.get("dataset_hash") != expected_dataset_hash:
+                return None
+            status = doc.get("provenance_status", "source_frozen")
+            raw_hash = hashlib.sha256(raw).hexdigest()
+            self._write_source_ref_index(source_ref, digest, status,
+                                         snapshot_sha256=raw_hash, snapshot_size=len(raw))
+            if _sha256_file(path) != raw_hash:
+                return None
+            return {"source_ref": source_ref, "snapshot_ref": doc["snapshot_ref"],
+                    "provenance_status": status}
+        except Exception:
+            return None
+
+    def _source_ref_index_path(self, digest: str) -> Path:
+        root = self.source_ref_cache or (self.root / "source_ref_index")
+        return root / (digest + ".source")
+
+    def _write_source_ref_index(self, source_ref: str, digest: str, status: str, *,
+                                snapshot_sha256: str, snapshot_size: int) -> None:
+        if self.source_ref_cache is None:
+            return
+        path = self.sources / (digest + ".json")
+        meta_path = self._source_ref_index_path(digest)
+        if not _safe_directory(self.source_ref_cache) or not _regular_file(path):
+            return
+        try:
+            if path.stat().st_size != snapshot_size or _sha256_file(path) != snapshot_sha256:
+                return
+            core = {"schema": "aesthetic-source-ref-index/v1", "source_ref": source_ref,
+                    "snapshot_ref": "snap_" + digest, "dataset_hash": digest,
+                    "snapshot_size": snapshot_size, "snapshot_sha256": snapshot_sha256,
+                    "provenance_status": status}
+            raw = _canonical({**core, "index_sha256": hashlib.sha256(_canonical(core)).hexdigest()})
+            lock = self.budget.locked() if self.budget is not None and hasattr(self.budget, "locked") else self._lock
+            with lock:
+                if not _safe_directory(self.source_ref_cache):
+                    return
+                if meta_path.is_symlink() or (meta_path.exists() and not _regular_file(meta_path)):
+                    return
+                if self.budget is not None and not self.budget.reserve(meta_path, len(raw)):
+                    return
+                self.source_ref_cache.mkdir(parents=True, exist_ok=True)
+                fd, name = tempfile.mkstemp(prefix=".source-", suffix=".tmp", dir=self.source_ref_cache)
+                try:
+                    with os.fdopen(fd, "wb") as stream:
+                        stream.write(raw); stream.flush(); os.fsync(stream.fileno())
+                    if not _regular_file(Path(name)) or not _safe_directory(self.source_ref_cache):
+                        return
+                    os.replace(name, meta_path)
+                finally:
+                    try: os.unlink(name)
+                    except OSError: pass
+        except (OSError, ValueError, RuntimeError):
+            return
 
     def read_source(self, source_ref: str) -> dict[str, Any]:
         digest = _digest_ref(source_ref, "src_")
-        doc = _read_json(self.sources / (digest + ".json"))
+        path = self.sources / (digest + ".json")
+        if not _safe_directory(self.sources) or not _regular_file(path):
+            raise ValueError("source snapshot is missing or unsafe")
+        doc = _read_json(path)
         actual = hashlib.sha256(_canonical(doc.get("dataset"))).hexdigest()
         if (doc.get("source_ref") != source_ref or doc.get("dataset_hash") != digest
                 or actual != digest):
@@ -136,7 +468,12 @@ class CaptureStore:
                    "direction": item["direction"],
                    "interpretation_id": chosen_id, "provenance_status": source["provenance_status"],
                    "machine_annotations": machine, "machine_ma_points": machine_points,
+                   "roles": selected.get("roles", machine.get("roles")),
+                   "k_match": selected.get("k_match", machine.get("k_match")),
+                   "k_similarity": selected.get("k_similarity", machine.get("k_similarity")),
+                   "k_provenance": selected.get("k_provenance", machine.get("k_provenance")),
                    "interpretations": interpretations, "ma_config": ma_config,
+                   "display_ma_config": selected.get("display_ma_config", ma_config),
                    "position": position, "return_context": {"date": day, "batch": int(batch),
                    "item_id": item["id"], "position": position, "interpretation_id": chosen_id},
                    "annotations": initial,
@@ -188,11 +525,12 @@ class CaptureStore:
         event_body = {"request_id": request_id, "expected_revision": expected,
                       "annotations": annotations, "pattern_fit": pattern,
                       "explanation_fit": explanation, "timing": timing, "note": note}
-        with self._lock:
+        with self._write_lock():
             events = self._events(capture_ref)
             existing = next((e for e in events if e.get("request_id") == request_id), None)
             if existing:
-                if existing.get("request") != event_body:
+                old_request = existing.get("request", {})
+                if {k: old_request.get(k) for k in event_body} != event_body:
                     raise ValueError("request_id was already used with different feedback")
                 context = self._return_context(capture_ref)
                 return {"saved": True, "review_event_id": existing["event_id"],
@@ -203,6 +541,7 @@ class CaptureStore:
                 raise RevisionConflict(revision)
             event = {"event_id": "evt_" + hashlib.sha256(f"{capture_ref}|{request_id}".encode()).hexdigest()[:24],
                      "request_id": request_id, "revision": revision + 1, "request": event_body,
+                     "sync_intent_version": "capture-label-projection/v1",
                      "created_at": _utcnow()}
             path = self._event_path(capture_ref)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -247,8 +586,11 @@ class CaptureStore:
     @staticmethod
     def public_record(doc: dict[str, Any]) -> dict[str, Any]:
         return {k: doc[k] for k in ("capture_ref", "source_ref", "snapshot_ref", "decision_time",
+                                     "date", "batch", "candidate_id", "item_id", "direction",
                                      "provenance_status", "return_context", "interpretation_id",
-                                     "machine_annotations", "machine_ma_points", "annotations", "created_at") if k in doc}
+                                     "machine_annotations", "machine_ma_points", "annotations", "created_at",
+                                     "roles", "k_match", "k_similarity", "k_provenance", "ma_config",
+                                     "display_ma_config") if k in doc}
 
 
 class RevisionConflict(ValueError):
@@ -379,7 +721,10 @@ def _finite(value: Any) -> bool:
         return False
 
 
-def _return_url(context: dict[str, Any]) -> str:
+def _return_url(context: dict[str, Any], *, resume: str | None = None) -> str:
     from urllib.parse import urlencode
-    return "/aesthetic.html?" + urlencode({"date": context["date"], "batch": context["batch"],
-                                          "item": context["item_id"], "interpretation": context["interpretation_id"]})
+    values = {"date": context["date"], "batch": context["batch"],
+              "item": context["item_id"], "interpretation": context["interpretation_id"]}
+    if resume == "next":
+        values["resume"] = "next"
+    return "/aesthetic.html?" + urlencode(values)

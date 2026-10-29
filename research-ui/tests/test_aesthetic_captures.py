@@ -4,12 +4,14 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
 from aesthetic.captures import CaptureStore, RevisionConflict, _validate_annotations
-from aesthetic import api
+from aesthetic import api, dynamic_roles
 from aesthetic.workspace import Workspace
+from aesthetic.workspace import _marked_periods, _override_unavailable_reason
 from data_adapter import MA_PERIODS
 from ma_annotations import validate_ma_segments
 
@@ -91,7 +93,7 @@ class CaptureStorageTests(unittest.TestCase):
             source = ws.captures.read_source(frozen["items"][0]["source_ref"])
             self.assertEqual(len(source["dataset"]["bars"]), len(dataset["bars"]))
 
-    def test_exact_batch_item_capture_detail_and_ma25_use_same_legacy_source(self):
+    def test_exact_batch_item_capture_detail_uses_dynamic_roles_and_nine_line_config(self):
         with self.isolated() as tmp:
             project = Path(tmp) / "project"
             dataset = _dataset()
@@ -103,7 +105,12 @@ class CaptureStorageTests(unittest.TestCase):
             day = "2026-01-02"
             base = {"contract_id": "tianqin:TEST", "timeframe": "1h", "dataset_id": dataset["dataset_id"],
                     "time": 25, "index": 25, "direction": "long", "s_period": 10,
-                    "features": {"s_present": 1}, "queue_source": "random"}
+                    "features": {"s_present": 1}, "queue_source": "random",
+                    "k_template_version": "frozen-templates-v1",
+                    "k_match": {"kind": "shape_similarity", "similarity": 0.73, "bars": 3,
+                                "template_id": "template-old", "template_version": "frozen-templates-v1",
+                                "start_time": 23, "end_time": 25},
+                    "k_similarity": 0.73, "k_status": "matched", "k_match_reason": None}
             for batch, item_id, time in ((1, "first", 20), (2, "second", 25)):
                 item = {**base, "id": item_id, "time": time, "index": time}
                 path = root / (f"{day}.json" if batch == 1 else f"{day}.b{batch:02d}.json")
@@ -112,18 +119,39 @@ class CaptureStorageTests(unittest.TestCase):
             ws = Workspace(project, lambda *_: dataset, lambda: [])
             batch_view = api.handle_get(ws, ["queue"], {"date": [day], "batch": ["2"]})
             self.assertEqual((batch_view["batch"], batch_view["items"][0]["id"]), (2, "second"))
-            item_view = api.handle_get(ws, ["item", "second"], {"date": [day], "batch": ["2"]})
+            current_bundle = {"version": "current-k-v2", "templates": [{
+                "k": 1, "template_id": "current-one-k", "source_event_id": "other-contract:1",
+                "contract_id": "DCE.i2609", "direction": "long",
+                "vector": [[0, 0.5, 0.5, 0, 0, 0, 0]], "start_time": -2, "end_time": -2}]}
+            with patch("aesthetic.k_evidence.templates_for", return_value=current_bundle):
+                item_view = api.handle_get(ws, ["item", "second"], {"date": [day], "batch": ["2"]})
             self.assertEqual(item_view["source_ref"], ws.resolve_queue_source(day, 2, "second")[2]["source_ref"])
-            self.assertEqual(item_view["ma"]["25"][-1]["time"], 25)
-            self.assertEqual(len(item_view["interpretations"]), 4)
+            self.assertEqual(item_view["k_match"]["template_id"], "template-old")
+            self.assertEqual(item_view["current_diagnostic"]["provenance"], "current")
+            self.assertEqual(item_view["current_diagnostic"]["frozen_template_version"], "frozen-templates-v1")
+            self.assertEqual(item_view["current_diagnostic"]["k_match"]["template_id"], "current-one-k")
+            self.assertEqual(item_view["current_diagnostic"]["k_match"]["bars"], 1)
+            self.assertEqual((item_view["current_diagnostic"]["k_match"]["start_time"],
+                              item_view["current_diagnostic"]["k_match"]["end_time"]), (25, 25))
+            self.assertEqual(item_view["item"]["k_match"]["template_id"], "template-old")
+            self.assertEqual(item_view["item"]["machine_annotations"]["k_match"]["template_id"], "template-old")
+            self.assertEqual(item_view["item"]["k_provenance"]["source"], "frozen_queue")
+            self.assertNotIn("25", item_view["ma"])
+            self.assertEqual(item_view["item"]["roles"]["s_period"], 10)
+            self.assertEqual(item_view["item"]["machine_annotations"]["ma_segments"][0]["semantic_role"], "pullback_end_evidence")
+            self.assertEqual(len(item_view["interpretations"]), 1)
+            self.assertEqual(item_view["interpretations"][0]["interpretation_id"], "dynamic-ma-roles/v1")
             created = api.handle_post(ws, ["captures"], {"date": day, "batch": 2, "candidate_id": "second",
-                                                        "interpretation_id": item_view["interpretations"][1]["interpretation_id"]})
+                                                        "interpretation_id": "dynamic-ma-roles/v1"})
             detail = api.handle_get(ws, ["captures", created["capture_ref"]], {})
             self.assertEqual(detail["source_ref"], item_view["source_ref"])
             self.assertEqual(detail["dataset"]["bars"][-1]["time"], 25)
             self.assertTrue(all(row["time"] <= 25 for row in detail["dataset"]["bars"]))
-            self.assertIn(25, [row["period"] for row in detail["ma_config"]["mas"]])
-            self.assertEqual(len(detail["interpretations"]), 4)
+            self.assertNotIn(25, [row["period"] for row in detail["ma_config"]["mas"]])
+            self.assertEqual(detail["interpretation_id"], "dynamic-ma-roles/v1")
+            self.assertEqual(len(detail["interpretations"]), 1)
+            self.assertEqual(detail["k_match"]["template_id"], "template-old")
+            self.assertEqual(detail["k_provenance"]["source"], "frozen_queue")
 
     def test_capture_feedback_is_idempotent_revisioned_and_cutoff_safe(self):
         with self.isolated() as tmp:
@@ -185,11 +213,69 @@ class CaptureStorageTests(unittest.TestCase):
             self.assertEqual(sum(isinstance(x, RevisionConflict) for x in results), 1)
             self.assertEqual(len(store.feedback_events(capture["capture_ref"])), 1)
 
-    def test_ma25_is_public_and_strictly_valid_for_review_segments(self):
-        self.assertIn(25, MA_PERIODS)
+    def test_ma25_is_removed_and_full_standard_ladder_remains(self):
+        self.assertEqual(MA_PERIODS, [3, 5, 10, 20, 35, 50, 60, 120, 168])
+        self.assertEqual(len(dynamic_roles.standard_display_ma_config()["mas"]), 9)
+        # Legacy annotation validation remains readable; new AES display is the nine-line catalog.
         validate_ma_segments([{"id": "ma25", "period": 25, "start_time": 10,
                                "end_time": 25, "semantic_role": "trend_context"}],
                              purpose="entry", research_object="ma")
+
+    def test_dynamic_roles_are_causal_and_explicit_unsupported_s_never_falls_back(self):
+        rows = _dataset(70)["bars"]
+        candidate = {"id": "c", "time": 35, "direction": "long", "s_period": 10, "cross_period": 5}
+        before = dynamic_roles.roles_for(candidate, rows)
+        changed_future = [dict(x) for x in rows]
+        for row in changed_future[36:]:
+            row["close"] = row["open"] = row["high"] = row["low"] = 1e8
+        after = dynamic_roles.roles_for(candidate, changed_future)
+        self.assertEqual(before, after)
+        self.assertEqual(_marked_periods({"ma_segments": [{"period": 60, "semantic_role": "pullback_end_evidence"}]}),
+                         ([], "unsupported_marked_s"))
+
+    def test_future_manual_s_or_k_annotation_is_unavailable_for_training(self):
+        rows = _dataset(30)["bars"]
+        annotations = {"main_judgment_time": 20,
+                       "ma_segments": [{"period": 10, "semantic_role": "pullback_end_evidence",
+                                        "start_time": 10, "end_time": 21}],
+                       "entry_candles": {"start_time": 18, "end_time": 22}}
+        self.assertEqual(_override_unavailable_reason(annotations, 20, rows), "future_annotation")
+
+    def test_capture_feedback_projects_labels_idempotently_and_undo_does_not_resurrect(self):
+        with self.isolated() as tmp:
+            project = Path(tmp) / "project"
+            dataset = _dataset()
+            day = "2026-01-02"
+            queue_root = project / "strategy-research-v2" / "AES-审美复核" / "queues"
+            queue_root.mkdir(parents=True)
+            item = {"id": "candidate-one", "contract_id": dataset["contract_id"],
+                    "timeframe": dataset["timeframe"], "dataset_id": dataset["dataset_id"],
+                    "time": 25, "index": 25, "direction": "long", "s_period": 10,
+                    "cross_period": 5, "features": {"s_present": 1}, "queue_source": "random"}
+            ws = Workspace(project, lambda *_: dataset, lambda: [])
+            refs = ws.captures.freeze_source(dataset)
+            item.update(refs)
+            (queue_root / f"{day}.json").write_text(json.dumps({"schema": "aesthetic-queue/v2",
+                "date": day, "batch": 1, "items": [item]}), encoding="utf-8")
+            capture = ws.create_capture({"date": day, "batch": 1, "candidate_id": item["id"]})
+            annotations = {"direction": "long", "ma_config": capture["display_ma_config"],
+                           "main_judgment_time": 25, "entry_time": 25}
+            body = {"request_id": "feedback-one", "expected_revision": 0, "annotations": annotations,
+                    "pattern_fit": "match", "explanation_fit": "uncertain", "timing": "on_time", "note": "shape"}
+            first = ws.save_capture_feedback(capture["capture_ref"], body)
+            again = ws.save_capture_feedback(capture["capture_ref"], body)
+            self.assertEqual(first["label_sync"], "synced")
+            self.assertEqual(again["label_sync"], "already_synced")
+            self.assertEqual(first["review_event_id"], again["review_event_id"])
+            self.assertEqual(len(ws.labels.events()), 1)
+            event = ws.labels.current()[item["id"]]
+            self.assertEqual(event["label"], "like")
+            self.assertEqual(event["external_event_id"], first["review_event_id"])
+            self.assertEqual(event["candidate"]["training_override"]["revision"], 1)
+            ws.labels.undo()
+            replay = ws.save_capture_feedback(capture["capture_ref"], body)
+            self.assertEqual(replay["label_sync"], "already_synced")
+            self.assertNotIn(item["id"], ws.labels.current())
 
 
 if __name__ == "__main__":

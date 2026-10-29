@@ -23,9 +23,9 @@ ALIASES = {"M1":"1m", "M3":"3m", "M5":"5m", "M15":"15m", "M30":"30m", "H1":"60m"
 def frequency_id(value):
     return ALIASES.get(str(value).upper(), str(value))
 
-MA_PERIODS = [3, 5, 10, 20, 25, 35, 50, 60, 120, 168]
-MA_COLORS = ["#6D7C95", "#3699B5", "#000000", "#E52DB7", "#7950F2", "#FF5400", "#C9DDC5", "#2D871B", "#D2D2F4", "#5252EA"]
-MA_WIDTHS = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+MA_PERIODS = [3, 5, 10, 20, 35, 50, 60, 120, 168]
+MA_COLORS = ["#6D7C95", "#3699B5", "#000000", "#E52DB7", "#FF5400", "#C9DDC5", "#2D871B", "#D2D2F4", "#5252EA"]
+MA_WIDTHS = [2, 2, 2, 2, 2, 2, 2, 2, 2]
 
 # Data files are read by several concurrent HTTP workers.  Keep the cache
 # bounded and hold the lock only while looking up or publishing an immutable
@@ -368,6 +368,101 @@ def _normal(row: dict[str, Any]) -> dict[str, Any] | None:
         out["_load_quality_error"] = "invalid_ohlc_shape"
     return out
 
+_CSV_NORMAL_GROUPS = {
+    "time": ("time", "datetime", "date", "bar_time_server_text", "time_server", "eob", "timestamp"),
+    "close": ("close", "close_price", "last"),
+    "open": ("open", "open_price"), "high": ("high", "high_price"), "low": ("low", "low_price"),
+    "volume": ("volume", "vol", "tick_volume"), "open_interest": ("open_interest", "oi"),
+    "is_complete": ("is_complete", "complete", "entry_allowed"),
+    "is_last_cached_bar": ("is_last_cached_bar",), "gap_before": ("gap_before", "gap"),
+    "bar_start": ("bar_start", "begin_time"), "bar_end": ("bar_end", "end_time"),
+    "available_at": ("available_at",), "native": ("native",),
+    "aggregation_policy": ("aggregation_policy",), "rule_version": ("rule_version",),
+    "parent_versions": ("parent_versions",), "components_count": ("components_count",),
+}
+_CSV_NORMAL_OPTIONAL = ("trading_date", "active_eligible", "entry_allowed", "warmup_sufficient", "quality_flags", "known_time", "timestamp_label", "serial_id", "source_run", "calendar_status", "timestamp_ns", "gap_reason", "gap_status", "continuity_status", "session_status")
+_CSV_NORMAL_CLEAN = ("volume", "open_interest", "is_complete", "is_last_cached_bar", "gap_before", "bar_start", "bar_end", "available_at", "native", "aggregation_policy", "rule_version", "parent_versions", "components_count")
+
+def _csv_normal_plan(header):
+    """Build one safe parser plan for plain lowercase CSV headers."""
+    if not header or any(not isinstance(key, str) or key != key.lower() for key in header):
+        return None
+    if len(set(header)) != len(header):
+        return None
+    # These input-only fields affect source attribution and quality diagnostics
+    # after normalization, so retain the exact DictReader path for them.
+    if "_origin" in header or "row_index" in header:
+        return None
+    positions = {name: index for index, name in enumerate(header)}
+    groups = {key: tuple(positions[name] for name in names if name in positions)
+              for key, names in _CSV_NORMAL_GROUPS.items()}
+    optional = tuple((name, positions[name]) for name in _CSV_NORMAL_OPTIONAL if name in positions)
+    return groups, optional
+
+def _normal_csv_values(values, header, plan):
+    """Fast equivalent of _normal for validated str/None CSV records."""
+    groups, optional = plan
+    def get(name):
+        for index in groups[name]:
+            value = values[index]
+            if value not in (None, ""):
+                return value
+        return None
+    timestamp, close = get("time"), get("close")
+    if timestamp is None or close is None:
+        return {"_load_quality_error": "missing_time_or_close", "_source_row": dict(zip(header, values))}
+    def clean(value):
+        if value is None:
+            return None
+        lowered = value.strip().lower()
+        if lowered in ("true", "false"):
+            return lowered == "true"
+        if value in ("NaT", "NaN", "nan", "NaTType"):
+            return None
+        return value
+    out = {"time": str(timestamp), "open": get("open"), "high": get("high"), "low": get("low"), "close": close,
+           "volume": get("volume"), "open_interest": get("open_interest"), "is_complete": get("is_complete"),
+           "is_last_cached_bar": get("is_last_cached_bar"), "gap_before": get("gap_before"),
+           "bar_start": get("bar_start"), "bar_end": get("bar_end"), "available_at": get("available_at"),
+           "native": get("native"), "aggregation_policy": get("aggregation_policy"), "rule_version": get("rule_version"),
+           "parent_versions": get("parent_versions"), "components_count": get("components_count")}
+    for key in _CSV_NORMAL_CLEAN:
+        out[key] = clean(out[key])
+    for key, index in optional:
+        if values[index] not in (None, ""):
+            out[key] = clean(values[index])
+    for key in ("open", "high", "low", "close", "volume", "open_interest"):
+        if out[key] is not None:
+            try:
+                out[key] = float(out[key])
+            except (ValueError, TypeError):
+                pass
+    if out["components_count"] is not None:
+        try:
+            out["components_count"] = int(out["components_count"])
+        except (ValueError, TypeError):
+            pass
+    if any(not isinstance(out[key], (int, float)) or not math.isfinite(out[key]) for key in ("open", "high", "low", "close")):
+        out["_load_quality_error"] = "invalid_required_ohlc"
+    elif out["high"] < max(out["open"], out["close"]) or out["low"] > min(out["open"], out["close"]) or out["low"] > out["high"]:
+        out["_load_quality_error"] = "invalid_ohlc_shape"
+    return out
+
+def _read_csv_normalized(path):
+    """Read and normalize CSV rows with a header plan; return None to use _normal."""
+    with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream)
+        header = next(reader, None)
+        plan = _csv_normal_plan(header)
+        if plan is None:
+            return None
+        result = []
+        for values in reader:
+            if len(values) != len(header) or any(not isinstance(value, str) for value in values):
+                return None
+            result.append(_normal_csv_values(values, header, plan))
+        return result
+
 def _source_paths(project: Path, symbol: str, frequency: str, rows=None) -> list[tuple[str, Path]]:
     found = []
     for row in inventory_rows(project) if rows is None else rows:
@@ -468,10 +563,20 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
                 order = "bar_time_server_epoch" if "bar_time_server_epoch" in columns else "bar_time_server_text"
                 cur = db.execute(f"SELECT {origin},bar_time_server_text,open,high,low,close,{volume},{oi} FROM {table} WHERE symbol=? AND timeframe IN (" + ",".join("?" for _ in aliases) + f") AND is_closed=1 ORDER BY {order}", (symbol, *aliases))
                 file_rows = [dict(zip(["_origin", "time", "open", "high", "low", "close", "volume", "open_interest"], r), is_complete=True) for r in cur.fetchall()]
+        elif path.suffix.lower() == ".csv":
+            normalized = _read_csv_normalized(path)
+            if normalized is None:
+                file_rows = _read_file(path)
+                row_normalized = ((r, _normal(r)) for r in file_rows)
+            else:
+                row_normalized = (({}, n) for n in normalized)
         else:
             file_rows = _read_file(path)
-        for r in file_rows:
-            n = _normal(r)
+            row_normalized = ((r, _normal(r)) for r in file_rows)
+        if path.suffix.lower() == ".sqlite3":
+            row_normalized = ((r, _normal(r)) for r in file_rows)
+        for r, n in row_normalized:
+            if r is None: r = {}
             if not n: continue
             if n.get("_load_quality_error"):
                 load_quality_errors.append({"source":source,"path":str(path),"reason":n["_load_quality_error"],"source_time":n.get("time"),"row_index":r.get("row_index")})
@@ -576,6 +681,18 @@ def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract
     with _KeyedBarLoad(load_key):
         return _bars_uncached(project, normalized_symbol, normalized_frequency, limit,
                               contract_id, copy_result=copy_result)
+
+def bar_dependency_paths(project: Path, symbol: str, frequency: str) -> set[Path]:
+    """Describe the complete file set that can affect one normalized bars result.
+
+    This read-only helper intentionally shares the adapter's source discovery
+    rules; callers that need content validation must hash every returned file.
+    """
+    project = Path(project)
+    normalized_frequency = frequency_id(frequency)
+    rows = inventory_rows(project)
+    sources = _source_paths(project, symbol, normalized_frequency, rows=rows)
+    return _bar_dependency_paths(project, symbol, normalized_frequency, rows, sources)
 
 def _epoch(value: str) -> int:
     from datetime import datetime, timezone

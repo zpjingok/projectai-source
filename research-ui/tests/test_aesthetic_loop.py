@@ -7,10 +7,14 @@ import unittest
 from contextlib import contextmanager
 from datetime import date as Date
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+_TEST_TMP = Path(__file__).resolve().parents[2] / "runtime" / "tests" / "aesthetic-loop-tmp"
+_TEST_TMP.mkdir(parents=True, exist_ok=True)
+tempfile.tempdir = str(_TEST_TMP)
 from aesthetic import api, scorer, workspace
-from aesthetic.features import FEATURE_NAMES
+from aesthetic.features import FEATURE_NAMES, compute as feature_compute
 from aesthetic.labels import LabelLog
 from aesthetic.workspace import Workspace
 
@@ -43,6 +47,31 @@ class Labels(unittest.TestCase):
                 log.add(cand(1), "dislike")
             with self.assertRaises(ValueError):
                 log.add(cand(1), "like", reason="调整太深")
+
+    def test_out_of_order_capture_projection_uses_source_time_not_sync_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = LabelLog(Path(tmp) / "labels.jsonl")
+            candidate = cand(1)
+            later = log.add(candidate, "like", external_event_id="review-B",
+                            source_created_at="2026-10-24T02:00:00+00:00")
+            older = log.add(candidate, "dislike", reason="其他", external_event_id="review-A",
+                            source_created_at="2026-10-24T01:00:00+00:00")
+            self.assertEqual(older["action"], "projection_superseded")
+            self.assertEqual(log.current()["c1"]["event_id"], later["event_id"])
+            retry = log.add(candidate, "dislike", reason="其他", external_event_id="review-A",
+                            source_created_at="2026-10-24T01:00:00+00:00")
+            self.assertEqual(retry["event_id"], older["event_id"])
+            self.assertEqual(log.current()["c1"]["label"], "like")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log = LabelLog(Path(tmp) / "labels.jsonl")
+            candidate = cand(1)
+            first = log.add(candidate, "dislike", reason="其他", external_event_id="review-A",
+                            source_created_at="2026-10-24T01:00:00+00:00")
+            second = log.add(candidate, "like", external_event_id="review-B",
+                             source_created_at="2026-10-24T02:00:00+00:00")
+            self.assertEqual(log.current()["c1"]["event_id"], second["event_id"])
+            self.assertNotEqual(first["event_id"], second["event_id"])
 
 
 class Scorer(unittest.TestCase):
@@ -135,13 +164,50 @@ def _label_all(ws, day, items, batch):
 
 class QueueBatches(unittest.TestCase):
     def test_quota_totals_one_hundred(self):
-        self.assertEqual(workspace.QUOTA, {"top_score": 60, "similar": 25, "drawing": 10, "random": 5})
+        self.assertEqual(workspace.QUOTA, {"top_score": 55, "similar": 25, "drawing": 10, "random": 5, "explore": 5})
         self.assertEqual(sum(workspace.QUOTA.values()), 100)
+
+    def test_feature_vector_cache_reuses_values_and_misses_on_source_time_direction_or_s_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rows = []
+            for i in range(80):
+                close = 100.0 + i * 0.1
+                rows.append({"time": i, "open": close, "high": close + 1, "low": close - 1,
+                             "close": close, "is_complete": True, "gap_before": False,
+                             "is_gap": False, "conflict": False, "quality_flags": []})
+            dataset = {"dataset_id": "test:cache-v1", "contract_id": "test:X", "timeframe": "30m", "bars": rows}
+            root = Path(tmp)
+            ws = Workspace(root, lambda *_: dataset, lambda: [],
+                           research_root=root / "research", state_root=root / "runtime" / "state" / "aesthetic")
+            candidate = {"id": "cache-candidate", "contract_id": "test:X", "timeframe": "30m",
+                         "dataset_id": dataset["dataset_id"], "time": 55, "direction": "long",
+                         "s_period": 10, "features": {}}
+            entry = {"candidate": candidate, "label": "like"}
+            with patch("aesthetic.workspace.compute", wraps=feature_compute) as compute_mock:
+                first = ws._refresh([entry])
+                self.assertEqual(compute_mock.call_count, 1)
+                second = ws._refresh([entry])
+                self.assertEqual(compute_mock.call_count, 1)
+                self.assertEqual(first[0]["candidate"]["features"], second[0]["candidate"]["features"])
+                for changed in ({**candidate, "time": 56}, {**candidate, "direction": "short"},
+                                {**candidate, "s_period": 5}):
+                    ws._refresh([{**entry, "candidate": changed}])
+                self.assertEqual(compute_mock.call_count, 4)
+                dataset["dataset_id"] = "test:cache-v2"
+                dataset["bars"][55]["close"] += 4
+                dataset["bars"][55]["open"] = dataset["bars"][55]["close"]
+                ws._refresh([entry])
+                self.assertEqual(compute_mock.call_count, 5)
+            cache_path = ws.state / "feature-cache-v4.json"
+            cache_doc = json.loads(cache_path.read_text(encoding="utf-8"))
+            self.assertEqual(cache_doc["schema"], "aesthetic-feature-cache/v4")
+            self.assertTrue(cache_doc["vectors"])
+            self.assertTrue(all(len(vector) == len(FEATURE_NAMES) for vector in cache_doc["vectors"].values()))
 
     def test_same_seed_repeats_and_next_batch_stays_apart(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as tmp2:
             first, second = _ws(tmp), _ws(tmp2)
-            pool = _spaced(80)
+            pool = _spaced(160)
             _install(first, pool)
             _install(second, pool)
             day = "2026-01-02"

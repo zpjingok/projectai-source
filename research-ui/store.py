@@ -264,8 +264,21 @@ class Store:
             row["sample_path"]=str(sample_file.relative_to(root)).replace("\\","/")
             row["ma_attention"]=[{**{k:segment.get(k) for k in ("id","period","start_time","end_time")},
                                   "semantic_role":segment.get("semantic_role","unclassified")} for segment in (s.get("ma_segments") or [])]
+            if s.get("purpose") == "exit" and s.get("research_object") == "ma":
+                from exit_review import project_exit_evidence
+                projection_file = self._machine_dir(self._item(sid), "samples") / "exit-review-evidence" / f"{s['id']}.r{int(s.get('revision', 1)):06d}.json"
+                try:
+                    _, snapshot = load_verified_snapshot(self.project, root, s)
+                    projection = project_exit_evidence(s, snapshot)
+                except (OSError, ValueError, json.JSONDecodeError):
+                    projection = project_exit_evidence({**s, "exit_review":{**(s.get("exit_review") or {}), "judgment_time":None}}, {"bars": []})
+                    projection["cutoff"] = (s.get("exit_review") or {}).get("judgment_time")
+                    projection["evidence_id"] = f"exit-review-evidence:{s.get('strategy_id', '')}:{s['id']}:{s.get('revision', 1)}:{projection['cutoff']}"
+                    if projection["cutoff"] is not None: projection["status"] = "snapshot_unavailable"
+                self._write(projection_file, projection)
+                row["exit_review_evidence_path"] = str(projection_file.relative_to(root)).replace("\\", "/")
             index.append(row)
-            refs.append({"sample_id":s["id"],"revision":s.get("revision",1),"sample_path":row["sample_path"],"dataset_id":s.get("dataset_id"),"snapshot_path":s.get("snapshot_path")})
+            refs.append({"sample_id":s["id"],"revision":s.get("revision",1),"sample_path":row["sample_path"],"dataset_id":s.get("dataset_id"),"snapshot_path":s.get("snapshot_path"),**({"exit_review_evidence_path":row["exit_review_evidence_path"]} if "exit_review_evidence_path" in row else {})})
         self._write(paths["sample_index"],{"schema":"continuous-sample-index/v1","strategy_id":sid,"storage_epoch":contract["storage_epoch"],"refreshed_at":now(),"sample_count":len(index),"samples":index})
         from matching_store import MatchingStore
         evidence=MatchingStore(self,lambda *_:None,recover=False).reviewed_evidence(sid)
@@ -276,7 +289,7 @@ class Store:
         source_prompt_version=EVOLUTION_PROMPT_VERSION if self._item(sid).get("purpose")=="evolution" else PROMPT_VERSION
         prompt=read_review_prompt(source_prompt_version)
         paths["prompt"].write_text(prompt,encoding="utf-8")
-        entry=("# 开始研究\n\n持续研究入口：先读取本目录的研究说明.md、验证记录.md 和候选规则.json，再读取根目录研究进度.md、样本总览.md；随后阅读系统记录/持续研究提示词.md、系统记录/samples/current-index.json 与系统记录/history/current-evaluated-evidence.json。索引中的 sample_path 指向完整样本 JSON，必须逐个读取以查看 main_judgment_time、ma_segments 的 semantic_role 与验证点值及其它完整注释。旧样本缺少 semantic_role 时按 unclassified 读取，不得据此追溯生成信号。\n\n不要创建新批次。需要完整行情时，按完整样本 JSON 中的 snapshot_path 读取并核验对应冻结文件。\n")
+        entry=("# 开始研究\n\n持续研究入口：先读取本目录的研究说明.md、验证记录.md 和候选规则.json，再读取根目录研究进度.md、样本总览.md；随后阅读系统记录/持续研究提示词.md、系统记录/samples/current-index.json 与系统记录/history/current-evaluated-evidence.json。离场均线先读取索引的 exit_review_evidence_path，按 cutoff 研究，状态 pending 或 snapshot_unavailable 不可作为判断证据；完整样本与未来行情仅供事后复核。索引中的 sample_path 指向完整样本 JSON，必须逐个读取以查看 main_judgment_time、ma_segments 的 semantic_role 与验证点值及其它完整注释。旧样本缺少 semantic_role 时按 unclassified 读取，不得据此追溯生成信号。\n\n不要创建新批次。需要完整行情时，按完整样本 JSON 中的 snapshot_path 读取并核验对应冻结文件。\n")
         paths["entrypoint"].write_text(entry,encoding="utf-8")
         self._archive_research_version(sid,paths,refs,evidence)
         contract["status"]["sample_count"]=len(samples); contract["status"]["last_refreshed_at"]=json.loads(paths["sample_index"].read_text(encoding="utf-8"))["refreshed_at"]
@@ -845,6 +858,35 @@ class Store:
             if item.get("purpose") != "evolution":
                 merged["entry_price_mode"] = merged.get("entry_price_mode", "close")
                 merged["exit_price_mode"] = merged.get("exit_price_mode", "close")
+            # No-op updates preserve the existing revision, including old samples
+            # for which newer optional fields were absent.
+            comparable_old = normalize_sample(old)
+            comparable_new = {k:v for k,v in merged.items() if k not in ("dataset_snapshot", "snapshot")}
+            if old_purpose == "exit":
+                # Enrichment may add absent empty source-status fields; they
+                # are not a user change and must not manufacture a revision.
+                for key in ("status", "warning", "conflicts"):
+                    if key not in comparable_old and comparable_new.get(key) in (None, []):
+                        comparable_new.pop(key, None)
+            # Treat a legacy missing role as the UI's explicit unclassified
+            # value only for equality; do not rewrite the stored sample.
+            def roles_for_comparison(value):
+                value = dict(value)
+                if isinstance(value.get("ma_segments"), list):
+                    value["ma_segments"] = [({**segment, "semantic_role": segment.get("semantic_role", "unclassified")} if isinstance(segment, dict) else segment) for segment in value["ma_segments"]]
+                return value
+            legacy_role_roundtrip = any(isinstance(before, dict) and isinstance(after, dict) and "semantic_role" not in before and after.get("semantic_role") == "unclassified" and "semantic_role" in after for before, after in zip(old.get("ma_segments", []), merged.get("ma_segments", [])))
+            if roles_for_comparison(comparable_new) == roles_for_comparison(comparable_old):
+                submitted_snapshot = payload.get("dataset_snapshot", payload.get("snapshot"))
+                if submitted_snapshot is None:
+                    return old
+                if (old_purpose == "exit" or legacy_role_roundtrip) and old.get("snapshot_path"):
+                    try:
+                        _, old_snapshot = load_verified_snapshot(self.project, self._folder_path(item), old)
+                    except (OSError, ValueError, json.JSONDecodeError):
+                        old_snapshot = None
+                    if old_snapshot is not None and submitted_snapshot == old_snapshot:
+                        return old
             changes=observed_changes(old,merged)
             if old.get("main_judgment_time") != merged.get("main_judgment_time"):
                 changes.append({"field":"main_judgment_time","old":old.get("main_judgment_time"),"new":merged.get("main_judgment_time")})

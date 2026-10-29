@@ -1,13 +1,13 @@
 'use strict';
 const MA_COLORS = {3: '#6D7C95', 5: '#3699B5', 10: '#000000', 20: '#E52DB7', 25: '#c45ad7', 35: '#FF5400', 50: '#C9DDC5', 60: '#2D871B', 120: '#D2D2F4', 168: '#5252EA'};
-const LABEL_TEXT = {like: '像', dislike: '不像', unsure: '不确定'};
+const LABEL_TEXT = {like: '均线像', dislike: '均线不像', unsure: '均线不确定'};
 const $ = id => document.getElementById(id);
 const route = new URLSearchParams(location.search);
 const routeDate = route.get('date');
 const routeBatch = route.get('batch');
 const routeItem = route.get('item');
-const routeInterpretation = route.get('interpretation');
-const state = {queue: null, pos: 0, chart: null, view: null, reasonOpen: false, busy: false, seq: 0, selectedInterpretation: routeInterpretation};
+const routeResumeNext = route.get('resume') === 'next';
+const state = {queue: null, pos: 0, chart: null, candle: null, view: null, reasonOpen: false, busy: false, seq: 0, resumeNext: routeResumeNext, resumeSourceItem: route.get('item')};
 
 function status(text) { $('status').textContent = text || ''; }
 
@@ -84,18 +84,19 @@ function drawChart(view) {
   });
   const candle = chart.addSeries(L.CandlestickSeries, {upColor: '#fff', downColor: '#171b22', borderUpColor: '#d64b4b', borderDownColor: '#171b22', wickUpColor: '#d64b4b', wickDownColor: '#171b22'});
   candle.setData(view.bars);
-  const {s_period: slow, cross_period: fast} = view.item;
-  const selectedId = $('interpretationPicker')?.value || state.selectedInterpretation;
-  const selectedInterpretation = (view.interpretations || []).find(x => String(x.interpretation_id || x.id) === String(selectedId));
-  const roles = new Map((selectedInterpretation?.annotations?.ma_segments || []).map(x => [Number(x.period), x.semantic_role || '组合均线']));
-  const configured = view.ma_config?.mas || [];
+  const roles = view.roles || {};
+  const slow = Number(roles.s_period ?? view.item.s_period), fast = roles.cross_period ?? view.item.cross_period;
+  const trendPeriods = Array.isArray(roles.trend_periods) ? roles.trend_periods.map(Number) : (view.trend_periods || []).map(Number);
+  const machinePoints = Array.isArray(view.machine_ma_points) ? view.machine_ma_points : [];
+  const configured = (view.display_ma_config || view.ma_config)?.mas || [];
+  const rolePeriods = new Set([slow, ...(fast == null ? [] : [Number(fast)]), ...trendPeriods]);
   Object.entries(view.ma).forEach(([p, pts]) => {
     const period = Number(p);
-    const focus = period === slow || (fast != null && period === fast) || roles.has(period);
-    const trend = view.trend_periods.includes(period);
+    const focus = rolePeriods.has(period);
+    const trend = trendPeriods.includes(period);
     const cfg = configured.find(x => Number(x.period) === period);
     const s = chart.addSeries(L.LineSeries, {
-      color: cfg?.color || MA_COLORS[period] || '#805ad5', lineWidth: roles.has(period) ? 4 : focus ? 3 : trend ? 2 : 1,
+      color: cfg?.color || MA_COLORS[period] || '#805ad5', lineWidth: focus ? 4 : trend ? 2 : 1,
       priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
     });
     s.setData(pts);
@@ -103,13 +104,13 @@ function drawChart(view) {
   });
   const up = view.item.direction === 'long';
   L.createSeriesMarkers(candle, [{time: view.decision_time, position: up ? 'belowBar' : 'aboveBar', color: '#d64b4b', shape: up ? 'arrowUp' : 'arrowDown', text: '决策柱'}]);
-  if (selectedInterpretation?.ma_points) {
+  if (machinePoints.length) {
     const known = new Set(Object.keys(view.ma || {}).map(Number));
-    selectedInterpretation.ma_points.forEach(entry => {
+    machinePoints.forEach(entry => {
       const period = Number(entry.period); if (!Array.isArray(entry.points)) return;
       if (known.has(period)) return;
       const cfg = configured.find(x => Number(x.period) === period);
-      const line = chart.addSeries(L.LineSeries, {color: cfg?.color || MA_COLORS[period] || '#805ad5', lineWidth: roles.has(period) ? 4 : 2, priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+      const line = chart.addSeries(L.LineSeries, {color: cfg?.color || MA_COLORS[period] || '#805ad5', lineWidth: rolePeriods.has(period) ? 4 : 2, priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
       line.setData(entry.points);
     });
   }
@@ -117,26 +118,89 @@ function drawChart(view) {
   const to = view.revealed ? view.bars.length + 4 : idx + 4;
   chart.timeScale().setVisibleLogicalRange({from: Math.max(0, idx - 150), to});
   state.chart = chart;
+  state.candle = candle;
+  chart.timeScale().subscribeVisibleLogicalRangeChange?.(() => renderKMatchOverlay(view));
+  requestAnimationFrame(() => renderKMatchOverlay(view));
   $('empty').hidden = true;
+}
+
+function renderKMatchOverlay(view) {
+  const svg = $('kMatchOverlay');
+  if (!svg) return;
+  const diagnostic = view?.current_diagnostic;
+  const match = diagnostic ? diagnostic.k_match : view?.k_match;
+  const score = Number(diagnostic ? diagnostic.k_similarity : (match?.similarity ?? match?.score));
+  if (!state.chart) { svg.innerHTML = ''; return; }
+  const width = svg.clientWidth, height = svg.clientHeight, scale = state.chart.timeScale();
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  let markup = '';
+  const drawBox = (box, css, label, title) => {
+    if (!box || box.start_time == null || box.end_time == null) return;
+    const x1 = scale.timeToCoordinate(box.start_time), x2 = scale.timeToCoordinate(box.end_time);
+    if (x1 == null || x2 == null) return;
+    const rows = (view.bars || []).filter(bar => Number(bar.time) >= Number(box.start_time) && Number(bar.time) <= Number(box.end_time));
+    const low = Number.isFinite(Number(box.low)) ? Number(box.low) : Math.min(...rows.map(row => Number(row.low)).filter(Number.isFinite));
+    const high = Number.isFinite(Number(box.high)) ? Number(box.high) : Math.max(...rows.map(row => Number(row.high)).filter(Number.isFinite));
+    if (!Number.isFinite(low) || !Number.isFinite(high)) return;
+    const y1 = state.candle?.priceToCoordinate?.(high), y2 = state.candle?.priceToCoordinate?.(low);
+    if (y1 == null || y2 == null) return;
+    const x = Math.min(Number(x1), Number(x2)), right = Math.max(Number(x1), Number(x2));
+    const y = Math.min(Number(y1), Number(y2)), bottom = Math.max(Number(y1), Number(y2));
+    // The current decision bar is at the right edge. Keep its label inside
+    // the chart so the direction text remains readable.
+    const labelAtEnd = x > width / 2;
+    const labelX = labelAtEnd ? Math.min(width - 6, right) : Math.max(6, x + 5);
+    markup += `<rect class="${css}" x="${x}" y="${y}" width="${Math.max(4,right-x)}" height="${Math.max(4,bottom-y)}"><title>${title}</title></rect><text class="k-match-text ${css}-text" text-anchor="${labelAtEnd ? 'end' : 'start'}" x="${labelX}" y="${Math.max(14,y-5)}">${label}</text>`;
+  };
+  const direction = diagnostic ? diagnostic.k_direction : view?.k_direction;
+  const shownScore = direction?.status === 'opposite_direction' ? Number(direction.opposite_similarity) : score;
+  if (match && Number.isFinite(shownScore) && shownScore >= 0.65) {
+    const css = direction?.status === 'same_direction' ? 'k-direction-same' : direction?.status === 'opposite_direction' ? 'k-direction-opposite' : 'k-direction-unclear';
+    const state = direction?.status === 'same_direction' ? '同向配合' : direction?.status === 'opposite_direction' ? '反向' : '方向不明确';
+    drawBox(match, css, `K形状 ${Math.round(shownScore*100)}% · ${state}`, `${state}的形态相似度 ${Math.round(shownScore*100)}%；形态相似度不是成功概率`);
+  }
+  const human = view.review_annotations?.entry_candles || view.review_annotations?.annotations?.entry_candles;
+  if (human) drawBox(human, 'human-entry-frame', '人工入场K线标记', '人工复核标记');
+  svg.innerHTML = markup;
 }
 
 function renderMeta(view) {
   const it = view.item;
-  const {s_period: slow, cross_period: fast} = it;
-  const chosen = (view.interpretations || []).find(x => String(x.interpretation_id || x.id) === String($('interpretationPicker')?.value || state.selectedInterpretation));
-  const roles = new Map((chosen?.annotations?.ma_segments || []).map(x => [Number(x.period), x.semantic_role || '组合均线']));
-  const roleNames = {ma10_20:'MA10 / MA20',ma10_25:'MA10 / MA25',ma10_60:'MA10 / MA60',ma10_20_35:'MA10 + MA20 / MA35'};
+  const role = view.roles || {};
+  const slow = Number(role.s_period ?? it.s_period), fast = role.cross_period ?? it.cross_period;
+  const trends = Array.isArray(role.trend_periods) ? role.trend_periods : (view.trend_periods || []);
+  const diagnostic = view.current_diagnostic;
+  const match = diagnostic ? diagnostic.k_match : view.k_match;
+  const score = Number(diagnostic ? diagnostic.k_similarity : (match?.similarity ?? match?.score));
+  const direction = diagnostic ? diagnostic.k_direction : (view.k_direction || it.k_direction);
+  const directionStatus = direction?.status;
+  const directionLabel = directionStatus === 'same_direction' ? '同向配合'
+    : directionStatus === 'opposite_direction' ? '反向' : directionStatus === 'unclear' ? '不明确'
+    : '不可用';
+  const pct = value => value != null && Number.isFinite(Number(value)) ? `${Math.round(Number(value) * 100)}%` : '—';
+  const reasonText = direction?.reason === 'no_typical_shape' ? '没有明显典型形态'
+    : direction?.reason === 'direction_margin_below_threshold' ? '同向与反向差异不足'
+    : direction?.reason ? '方向诊断不可用' : '';
+  const directionTitle = direction ? `阈值为研究默认值，未经效果校准；同向模板 ${direction.same_template_id || '无'}；反向模板 ${direction.opposite_template_id || '无'}；窗口 ${direction.bars || '未知'} 根 ${direction.start_time ?? '?'}–${direction.end_time ?? '?'}；版本 ${direction.template_version || '未知'}；来源 ${direction.provenance || '未知'}${reasonText ? '；原因 '+reasonText : ''}` : '';
+  const kDirectionText = direction
+    ? `<div class="k-direction-${directionStatus === 'same_direction' ? 'same' : directionStatus === 'opposite_direction' ? 'opposite' : 'unclear'}" title="${escapeHtml(directionTitle)}">K线方向：${directionLabel}（请求${direction.requested_direction === 'long' ? '做多' : direction.requested_direction === 'short' ? '做空' : '方向未知'}；同向 ${pct(direction.same_similarity)}，反向 ${pct(direction.opposite_similarity)}；差值 ${pct(direction.margin)}）</div><div class="muted">形状相似度不是成功概率；方向阈值尚未经效果校准</div>`
+    : '<div>K线方向：暂无诊断</div>';
+  const provenanceNote = diagnostic?.differs_from_frozen
+    ? `<div title="当前诊断的K窗口可能与队列冻结结果不同">当前K线框与方向诊断使用新模板窗口；历史冻结相似度 ${pct(view.k_similarity)}（${escapeHtml(view.k_template_version || '版本未知')}）仍保留</div>` : '';
   $('meta').innerHTML = `
     <div><span class="tag">${it.contract_id.split(':').pop()}</span><span class="tag">${it.timeframe}</span><span class="tag ${it.direction === 'long' ? 'direction-long' : 'direction-short'}">${it.direction === 'long' ? '多头' : '空头'}</span></div>
-    <div><span class="s-line-summary">S 线：MA${slow}；</span>${fast != null ? `近期 MA${fast} 顺势交叉 MA${slow}` : '近期没有更短均线交叉'}</div>
-    <div>顺势的较长均线：${view.trend_periods.length ? view.trend_periods.map(p => 'MA' + p).join('、') : '无'}</div>
-    <div>当前标注：${it.label ? LABEL_TEXT[it.label] + (it.reason ? '（' + it.reason + '）' : '') : '未标'}（AES 旧标签）</div>
-    ${chosen ? `<div>当前解释组合：${roleNames[chosen.role_id] || chosen.role_id} · ${chosen.status === 'formed' ? '形成' : chosen.status === 'not_formed' ? '未形成' : '待判断'}；线条按机器组合角色高亮。</div>` : ''}`;
-  const shown = [...new Set([...(fast != null ? [fast] : []), slow, ...view.trend_periods, ...roles.keys()])];
+    <div><span class="s-line-summary">S 线：${Number.isFinite(slow)?'MA'+slow:'未识别'}；</span>${fast != null ? `近期 MA${fast} 顺势交叉 MA${slow}` : '近期没有更短均线交叉'}</div>
+    <div>顺势的较长均线：${trends.length ? trends.map(p => 'MA' + p).join('、') : '无'}</div>
+    <div>当前标注：${it.label ? LABEL_TEXT[it.label] + (it.reason ? '（' + it.reason + '）' : '') : '未标'}</div>
+    <div class="muted">上方按钮只评价均线，K线方向单独诊断</div>
+    ${kDirectionText}${provenanceNote}`;
+  const shown = [...new Set([...(fast != null ? [Number(fast)] : []), ...(Number.isFinite(slow)?[slow]:[]), ...trends.map(Number)])];
   $('legend').innerHTML = shown.map(p => `<span style="color:${MA_COLORS[p]}">━ MA${p}</span>`).join('');
   document.querySelectorAll('[data-label]').forEach(b => b.classList.toggle('chosen', b.dataset.label === it.label));
   $('revealBtn').disabled = !view.can_reveal || view.revealed;
 }
+
+function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
 
 async function show(pos, reveal = false) {
   const items = state.queue.items;
@@ -153,11 +217,12 @@ async function show(pos, reveal = false) {
   const it = items[state.pos];
   const seq = ++state.seq;
   state.view = null;
+    $('kMatchOverlay').innerHTML = '';
   try {
     const view = await api(`/api/aesthetic/item/${encodeURIComponent(it.id)}?date=${encodeURIComponent(state.queue.date)}&batch=${encodeURIComponent(state.queue.batch || 1)}${reveal ? '&reveal=1' : ''}`);
     if (seq !== state.seq) return;
     state.view = view;
-    renderInterpretations(view);
+    renderCaptureButton(view);
     drawChart(view);
     renderMeta(view);
     status('');
@@ -165,20 +230,8 @@ async function show(pos, reveal = false) {
 }
 
 
-function renderInterpretations(view) {
-  const wrap = $('interpretationPickerWrap'), picker = $('interpretationPicker'), button = $('captureReviewBtn');
-  const items = Array.isArray(view?.interpretations) ? view.interpretations : [];
-  if (wrap) wrap.hidden = items.length === 0;
-  if (picker) {
-    picker.innerHTML = items.map(item => {
-      const role = item.role_id || item.interpretation_id || item.id || '';
-      const label = role.replaceAll('_', ' ') + ' · ' + (item.status === 'formed' ? '形成' : item.status === 'not_formed' ? '未形成' : '待判断') + (item.spec_version ? ' · ' + item.spec_version : '');
-      return `<option value="${String(item.interpretation_id || item.id || role).replaceAll('&','&amp;').replaceAll('"','&quot;')}">${label}</option>`;
-    }).join('');
-    const wanted = state.selectedInterpretation || view.interpretation_id || items[0]?.interpretation_id || items[0]?.id;
-    if (wanted && items.some(item => String(item.interpretation_id || item.id) === String(wanted))) picker.value = wanted;
-    state.selectedInterpretation = picker.value || null;
-  }
+function renderCaptureButton(view) {
+  const button = $('captureReviewBtn');
   if (button) button.disabled = !state.view;
 }
 
@@ -189,8 +242,6 @@ async function openCaptureReview() {
   state.busy = true;
   try {
     const body = {date: state.queue.date, batch: Number(state.queue.batch || 1), candidate_id: item.id};
-    const selected = $('interpretationPicker')?.value || state.selectedInterpretation || view.interpretation_id;
-    if (selected) body.interpretation_id = selected;
     const result = await api('/api/aesthetic/captures', body);
     const ref = result.capture_ref || result.capture?.capture_ref;
     if (!ref) throw new Error('服务未返回 capture_ref');
@@ -218,6 +269,18 @@ function nextUnlabeled(from) {
   return Math.min(from + 1, items.length - 1);
 }
 
+function resumeNextUnlabeled() {
+  if (!state.resumeNext || !state.resumeSourceItem || !state.queue?.items?.length) return -1;
+  const sourceIndex = state.queue.items.findIndex(item => String(item.id) === String(state.resumeSourceItem));
+  if (sourceIndex < 0) return -1;
+  for (let step = 1; step < state.queue.items.length; step++) {
+    const index = sourceIndex + step;
+    if (index >= state.queue.items.length) break;
+    if (!state.queue.items[index].label) return index;
+  }
+  return -1;
+}
+
 async function label(value, reason = null) {
   if (state.busy || !state.view) return;
   state.busy = true;
@@ -229,8 +292,10 @@ async function label(value, reason = null) {
     applyStatus(res.status);
     if (switched) {
       await loadQueue();
+      const resumeTarget = resumeNextUnlabeled();
       const targetIndex = routeItem ? state.queue.items.findIndex(item => String(item.id) === routeItem) : -1;
-      await show(targetIndex >= 0 ? targetIndex : nextUnlabeled(-1));
+      await show(resumeTarget >= 0 ? resumeTarget : targetIndex >= 0 ? targetIndex : nextUnlabeled(-1));
+      state.resumeNext = false;
       status(`第 ${state.queue.batch} 批还没复核完，先继续这一批`);
       return;
     }
@@ -290,7 +355,6 @@ async function extendBatch() {
 }
 
 $('captureReviewBtn')?.addEventListener('click', () => { void openCaptureReview(); });
-$('interpretationPicker')?.addEventListener('change', e => { state.selectedInterpretation = e.target.value || null; if(state.view){drawChart(state.view);renderMeta(state.view);} });
 document.addEventListener('keydown', e => {
   if (e.target === $('note') || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
@@ -328,8 +392,12 @@ async function initQueue() {
     try {
       await loadQueue();
       const targetIndex = routeItem ? state.queue.items.findIndex(item => String(item.id) === routeItem) : -1;
-      await show(targetIndex >= 0 ? targetIndex : nextUnlabeled(-1));
-      status('');
+      if (state.resumeNext) {
+        const resumeIndex = resumeNextUnlabeled();
+        state.resumeNext = false;
+        if (resumeIndex >= 0) await show(resumeIndex);
+        else { await show(targetIndex >= 0 ? targetIndex : nextUnlabeled(-1)); status('来源条目之后没有待标候选；本次没有自动开始新批。'); }
+      } else { await show(targetIndex >= 0 ? targetIndex : nextUnlabeled(-1)); status(''); }
       return;
     } catch (e) {
       if (attempt < 10) {

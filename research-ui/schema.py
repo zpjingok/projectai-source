@@ -138,6 +138,8 @@ def validate_line(value: Any, name: str, *, required: bool = False) -> None:
 
 
 def validate_structure(payload: dict[str, Any]) -> None:
+    from exit_review import validate_exit_review
+    validate_exit_review(payload.get("exit_review"), payload.get("purpose", "entry"), payload.get("research_object", "ma"))
     validate_research_meta(payload.get("research_meta"))
     validate_process_stages(payload.get("process_stages"))
     for key in ("observation_time", "confirmation_time"):
@@ -184,7 +186,7 @@ def validate_structure(payload: dict[str, Any]) -> None:
     validate_box(payload.get("entry_region"), "entry_region")
     validate_add_position_annotations(payload)
     any_research = any(payload.get(key) is not None for key in BOXES + LINES)
-    if not any_research and payload.get("entry_region") is None and payload.get("entry_time") is None and payload.get("exit_time") is None and not payload.get("process_stages") and not payload.get("add_position_points") and not payload.get("add_position_stop_losses") and not payload.get("ma_segments") and payload.get("main_judgment_time") is None:
+    if not any_research and payload.get("entry_region") is None and payload.get("entry_time") is None and payload.get("exit_time") is None and not payload.get("process_stages") and not payload.get("add_position_points") and not payload.get("add_position_stop_losses") and not payload.get("ma_segments") and payload.get("main_judgment_time") is None and (payload.get("exit_review") or {}).get("judgment_time") is None:
         raise ValueError("at least one research frame, process stage, stop-loss line, entry_region, point, main judgment, or MA-attention segment is required")
     for key in BOXES:
         validate_box(payload.get(key), key)

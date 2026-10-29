@@ -12,29 +12,36 @@ TEST_TEMP_ROOT = PROJECT_ROOT / 'runtime' / 'tests' / 'rs12'
 STATIC_ALLOWLIST = (
     'research-ui/__init__.py research-ui/data_adapter.py research-ui/evolution.py research-ui/frozen_datasets.py '
     'research-ui/aesthetic/__init__.py research-ui/aesthetic/api.py research-ui/aesthetic/candidates.py '
+    'research-ui/aesthetic/candidate_cache.py '
+    'research-ui/aesthetic/source_cache.py research-ui/aesthetic/training_cache.py '
     'research-ui/aesthetic/candle_templates.py research-ui/aesthetic/captures.py research-ui/aesthetic/combinations.py '
-    'research-ui/aesthetic/drawings.py research-ui/aesthetic/evaluation.py research-ui/aesthetic/features.py '
+    'research-ui/aesthetic/drawings.py research-ui/aesthetic/dynamic_roles.py research-ui/aesthetic/evaluation.py research-ui/aesthetic/features.py '
+    'research-ui/aesthetic/k_evidence.py '
+    'research-ui/aesthetic/k_workers.py '
     'research-ui/aesthetic/lab.py research-ui/aesthetic/labels.py research-ui/aesthetic/recognition.py '
     'research-ui/aesthetic/report.py research-ui/aesthetic/scorer.py research-ui/aesthetic/seeds.py '
     'research-ui/aesthetic/workspace.py '
-    'research-ui/snapshot_resolver.py research-ui/ma_annotations.py research-ui/saved_annotation_geometry.py '
+    'research-ui/snapshot_resolver.py research-ui/ma_annotations.py research-ui/exit_review.py research-ui/saved_annotation_geometry.py '
     'research-ui/continuous_migration.py research-ui/scripts/migrate_continuous.py '
     'research-ui/scripts/verify_continuous_migration.py research-ui/evolution_rule_engine.py '
     'research-ui/matching_store.py research-ui/process_rule_engine.py research-ui/quality.py '
     'research-ui/research_metadata.py research-ui/rule_engine.py research-ui/schema.py research-ui/server.py '
     'research-ui/store.py research-ui/DYNAMIC_MA_FORMAT.md research-ui/EVOLUTION_RULE_FORMAT.md '
     'research-ui/PROCESS_RULE_FORMAT.md research-ui/RULE_FORMAT.md research-ui/static/index.html '
-    'research-ui/static/app.js research-ui/static/styles.css research-ui/static/dynamic-ma.js '
+    'research-ui/static/app.js research-ui/static/styles.css research-ui/static/dynamic-ma.js research-ui/static/bars-dataset-cache.js research-ui/static/ma-underlay.js '
     'research-ui/static/aesthetic.html research-ui/static/aesthetic.js research-ui/static/lab.html '
-    'research-ui/static/lab.js research-ui/static/lab.css '
     'research-ui/static/vendor/LICENSE.txt research-ui/static/vendor/NOTICE.txt '
     'research-ui/static/vendor/provenance.json research-ui/static/vendor/lightweight-charts.js '
-    'research-ui/static/vendor/typings.d.ts research-ui/prompts/research_review.md '
+    'research-ui/static/vendor/typings.d.ts research-ui/tests/test_bars_etag_http.py research-ui/tests/test_bars_dataset_cache.cjs research-ui/prompts/research_review.md '
     'research-ui/prompts/evolution_research_review.md research-ui/README.md '
     'research-ui/规则匹配使用说明.md research-ui/examples/example-completed-bar-ma.json '
     'research-ui/examples/evolution-rule-neutral-example.json research-ui/AGENTS.md '
     'research-ui/scripts/sync_release.ps1 data-collection/inventory.py'
-    ' research-ui/tests/test_aesthetic_captures.py'
+    ' research-ui/tests/test_aesthetic_captures.py research-ui/tests/test_aesthetic_scoring_upgrade.py '
+    'research-ui/tests/test_aesthetic_k_evidence.py research-ui/tests/test_aesthetic_k_performance.py '
+    'research-ui/tests/test_aesthetic_candidate_cache.py '
+    'research-ui/tests/test_aesthetic_source_ref_index.py research-ui/tests/test_aesthetic_stream_freeze.py '
+    'research-ui/tests/test_aesthetic_candidate_index_cache.py research-ui/tests/test_aesthetic_source_cache.py research-ui/tests/test_aesthetic_training_cache.py research-ui/tests/test_aesthetic_template_content_cache.py'
 ).split()
 
 
@@ -104,8 +111,26 @@ class ReleaseSyncTests(unittest.TestCase):
         self.assertIn('"research-ui/AGENTS.md","AGENTS.md"', manifest)
         self.assertIn('"research-ui/scripts/sync_release.ps1","research-ui/scripts/sync_release.ps1"', manifest)
         self.assertIn('"research-ui/aesthetic/captures.py","research-ui/aesthetic/captures.py"', manifest)
+        self.assertIn('"research-ui/aesthetic/dynamic_roles.py","research-ui/aesthetic/dynamic_roles.py"', manifest)
+        self.assertIn('"research-ui/aesthetic/k_evidence.py","research-ui/aesthetic/k_evidence.py"', manifest)
+        self.assertIn('"research-ui/aesthetic/k_workers.py","research-ui/aesthetic/k_workers.py"', manifest)
+        self.assertIn('"research-ui/aesthetic/candidate_cache.py","research-ui/aesthetic/candidate_cache.py"', manifest)
+        self.assertIn('"research-ui/aesthetic/source_cache.py","research-ui/aesthetic/source_cache.py"', manifest)
+        self.assertIn('"research-ui/aesthetic/training_cache.py","research-ui/aesthetic/training_cache.py"', manifest)
+        self.assertIn('"research-ui/tests/test_aesthetic_candidate_index_cache.py","research-ui/tests/test_aesthetic_candidate_index_cache.py"', manifest)
+        self.assertIn('"research-ui/tests/test_aesthetic_source_cache.py","research-ui/tests/test_aesthetic_source_cache.py"', manifest)
+        self.assertIn('"research-ui/tests/test_aesthetic_training_cache.py","research-ui/tests/test_aesthetic_training_cache.py"', manifest)
+        self.assertIn('"research-ui/tests/test_aesthetic_template_content_cache.py","research-ui/tests/test_aesthetic_template_content_cache.py"', manifest)
         self.assertIn('"research-ui/static/lab.html","research-ui/static/lab.html"', manifest)
+        self.assertIn('"research-ui/static/bars-dataset-cache.js","research-ui/static/bars-dataset-cache.js"', manifest)
+        self.assertIn('"research-ui/tests/test_bars_etag_http.py","research-ui/tests/test_bars_etag_http.py"', manifest)
+        self.assertIn('"research-ui/tests/test_bars_dataset_cache.cjs","research-ui/tests/test_bars_dataset_cache.cjs"', manifest)
         self.assertIn('"research-ui/tests/test_aesthetic_captures.py","research-ui/tests/test_aesthetic_captures.py"', manifest)
+        self.assertIn('"research-ui/tests/test_aesthetic_scoring_upgrade.py","research-ui/tests/test_aesthetic_scoring_upgrade.py"', manifest)
+        self.assertIn('"research-ui/tests/test_aesthetic_k_evidence.py","research-ui/tests/test_aesthetic_k_evidence.py"', manifest)
+        self.assertIn('"research-ui/tests/test_aesthetic_k_workers.py","research-ui/tests/test_aesthetic_k_workers.py"', manifest)
+        self.assertIn('"research-ui/tests/test_aesthetic_k_performance.py","research-ui/tests/test_aesthetic_k_performance.py"', manifest)
+        self.assertIn('"research-ui/tests/test_aesthetic_candidate_cache.py","research-ui/tests/test_aesthetic_candidate_cache.py"', manifest)
 
     def test_scoped_sync_preserves_unrelated_file_and_retires_legacy_with_prompt_pair(self):
         sentinel = self.release / 'keep.txt'

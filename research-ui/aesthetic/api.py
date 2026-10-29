@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from .features import MA_LADDER, prepare
+from . import dynamic_roles
 from .captures import RevisionConflict
 from .labels import REASONS
 from .scorer import s_period
@@ -32,7 +33,7 @@ def workspace(project, load, contract_ids) -> Workspace:
         if _ws is None:
             override = os.environ.get("RESEARCH_UI_AESTHETIC_ROOT")
             roots = {"research_root": Path(override) / "research", "state_root": Path(override) / "state"} if override else {}
-            _ws = Workspace(project, load, contract_ids, **roots)
+            _ws = Workspace(project, load, contract_ids, source_provider=True, **roots)
         return _ws
 
 
@@ -41,7 +42,12 @@ def _public(item: dict[str, Any], current: dict[str, Any]) -> dict[str, Any]:
     return {"id": item["id"], "contract_id": item["contract_id"], "timeframe": item["timeframe"],
             "time": item["time"], "direction": item["direction"], "s_period": s_period(item),
             "cross_period": item.get("cross_period", item.get("pair", [None])[0]),
-            "label": done["label"] if done else None, "reason": done.get("reason") if done else None}
+            "label": done["label"] if done else None, "reason": done.get("reason") if done else None,
+            "roles": item.get("roles"), "k_match": item.get("k_match"),
+            "k_similarity": item.get("k_similarity"), "k_match_reason": item.get("k_match_reason"),
+            "k_direction": item.get("k_direction"), "support_similarity": item.get("support_similarity", 0.0),
+            "k_template_version": item.get("k_template_version"),
+            "k_provenance": item.get("k_provenance")}
 
 
 def _view_payload(ws: Workspace, day: str) -> dict[str, Any]:
@@ -72,11 +78,6 @@ def _ma_config() -> dict[str, Any]:
     from data_adapter import MA_PERIODS, MA_COLORS, MA_WIDTHS
     return {"mas": [{"period": p, "color": color, "width": width}
                      for p, color, width in zip(MA_PERIODS, MA_COLORS, MA_WIDTHS)]}
-
-
-def _interpretations(dataset: dict[str, Any], item: dict[str, Any]) -> list[dict[str, Any]]:
-    from .combinations import interpretations_for_event
-    return interpretations_for_event(dataset, item["time"], item["direction"])
 
 
 def _capture_detail(ws: Workspace, capture_ref: str) -> dict[str, Any]:
@@ -121,21 +122,67 @@ def handle_get(ws: Workspace, parts: list[str], q: dict[str, list[str]]) -> dict
         start = max(0, idx - HISTORY_BARS + 1)
         end = min(len(rows), idx + 1 + (REVEAL_BARS if reveal else 0))
         d = 1 if item["direction"] == "long" else -1
-        slow = s_period(item)
-        trend = [p for p in MA_LADDER if p > slow and idx >= 3 and prep["ma"][p][idx] is not None
-                 and prep["ma"][p][idx - 3] is not None and d * (prep["ma"][p][idx] - prep["ma"][p][idx - 3]) > 0]
         bars = [{k: rows[i][k] for k in rows[i] if k in ("time", "open", "high", "low", "close", "is_complete", "gap_before", "quality_flags", "warmup_sufficient")} for i in range(start, end)]
         mas = {str(p): [{"time": prep["time"][i], "value": prep["ma"][p][i]} for i in range(start, end)
                         if prep["ma"][p][i] is not None] for p in MA_LADDER}
-        for p in (25,):
-            if any(row.get(f"ma{p}") is not None for row in rows):
-                mas[str(p)] = [{"time": row["time"], "value": row[f"ma{p}"]} for row in rows[start:end]
-                               if row.get(f"ma{p}") is not None]
-        return {"item": _public(item, ws.labels.current()), "bars": bars, "ma": mas,
-                "decision_time": item["time"], "trend_periods": trend, "revealed": reveal,
+        enriched = ws._enrich_candidate(item, frozen["dataset"])
+        frozen_enriched = enriched
+        # Persisted queue K fields stay frozen. Add a separately versioned
+        # current diagnostic when its direction result is absent or stale.
+        from . import k_evidence
+        current_bundle = k_evidence.templates_for(ws.project)
+        if (not enriched.get("k_direction") or
+                enriched.get("k_template_version") != current_bundle.get("version")):
+            enriched = k_evidence.enrich_candidate(item, frozen["dataset"], current_bundle)
+            enriched["k_provenance"] = {"template_version": current_bundle.get("version"),
+                                        "source": "current_diagnostic"}
+        derived = dynamic_roles.roles_for(enriched, rows[:idx + 1])
+        k_payload = dynamic_roles.k_payload(enriched)
+        frozen_k_payload = dynamic_roles.k_payload(frozen_enriched)
+        current_direction = k_payload.get("k_direction") or {}
+        current_diagnostic = {"k_direction": current_direction or None,
+                              "k_match": k_payload.get("k_match"),
+                              "k_similarity": k_payload.get("k_similarity"),
+                              "k_match_reason": k_payload.get("k_match_reason"),
+                              "k_status": k_payload.get("k_status"),
+                              "k_bars": k_payload.get("k_bars"),
+                              "k_template_id": k_payload.get("k_template_id"),
+                              "template_version": current_direction.get("template_version"),
+                              "k_provenance": k_payload.get("k_provenance"),
+                              "support_similarity": k_payload.get("support_similarity", 0.0),
+                              "provenance": "current" if (enriched.get("k_provenance") or {}).get("source") == "current_diagnostic" else "frozen_queue_current_version",
+                              "frozen_template_version": item.get("k_template_version"),
+                              "differs_from_frozen": bool(item.get("k_template_version") and
+                                  item.get("k_template_version") != current_direction.get("template_version"))}
+        current = ws.labels.current().get(item["id"])
+        review_annotations = ((current or {}).get("candidate", {}).get("training_override", {}).get("annotations")) if current else None
+        machine_annotations = {**derived["machine_annotations"], **frozen_k_payload,
+                               "k_direction": k_payload.get("k_direction")}
+        interpretation = {"id": dynamic_roles.INTERPRETATION_ID,
+                          "interpretation_id": dynamic_roles.INTERPRETATION_ID,
+                          "annotations": machine_annotations,
+                          "ma_points": derived["machine_ma_points"], "roles": derived["roles"],
+                          **frozen_k_payload, "k_direction": k_payload.get("k_direction"),
+                          "display_ma_config": dynamic_roles.standard_display_ma_config()}
+        result_item = {**_public(item, ws.labels.current()), **derived,
+                       "machine_annotations": machine_annotations,
+                       "k_provenance": frozen_enriched.get("k_provenance", item.get("k_provenance")),
+                       "current_diagnostic": current_diagnostic,
+                       "review_annotations": review_annotations}
+        return {**derived, "machine_annotations": machine_annotations,
+                "k_match": frozen_k_payload.get("k_match"), "k_similarity": frozen_k_payload.get("k_similarity"),
+                "k_match_reason": frozen_k_payload.get("k_match_reason"),
+                "k_template_version": frozen_k_payload.get("k_template_version"),
+                "k_direction": k_payload.get("k_direction"),
+                "current_diagnostic": current_diagnostic,
+                "review_annotations": review_annotations,
+                "item": result_item, "bars": bars, "ma": mas,
+                "decision_time": item["time"], "trend_periods": derived["roles"]["trend_periods"], "revealed": reveal,
                 "can_reveal": labeled, "source_ref": frozen["source_ref"],
                 "snapshot_ref": frozen["snapshot_ref"], "provenance_status": frozen["provenance_status"],
-                "ma_config": _ma_config(), "interpretations": _interpretations(ds, item)}
+                "ma_config": dynamic_roles.standard_display_ma_config(),
+                "display_ma_config": dynamic_roles.standard_display_ma_config(),
+                "interpretations": [interpretation]}
     raise KeyError("not found")
 
 
@@ -154,9 +201,7 @@ def handle_post(ws: Workspace, parts: list[str], body: dict[str, Any]) -> dict[s
         result["return_url"] = _return_url(context) if context else None
         return result
     if len(parts) == 3 and parts[0] == "captures" and parts[2] == "feedback":
-        capture = ws.captures.get(parts[1])
-        source = ws.captures.read_source(capture["source_ref"])
-        return ws.captures.feedback(parts[1], body, source["dataset"])
+        return ws.save_capture_feedback(parts[1], body)
     if parts == ["labels"]:
         day = body.get("date") or Date.today().isoformat()
         queue, item = ws.find_item(day, str(body.get("id")))

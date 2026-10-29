@@ -3,11 +3,90 @@ from __future__ import annotations
 
 import json
 import math
+import re
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from frozen_datasets import read_dataset_file
 from quality import gap_before_row, valid_row
+
+CANDLE_TEMPLATE_VERSION = "aesthetic-k-templates/v2"
+
+
+def _period_seconds(timeframe: Any) -> float | None:
+    match = re.fullmatch(r"\s*(\d+)\s*(m|h|d|w|mo)\s*", str(timeframe or "").casefold())
+    if not match:
+        return None
+    count, unit = int(match.group(1)), match.group(2)
+    seconds = {"m": 60, "h": 3600, "d": 86400, "w": 604800, "mo": 2592000}[unit]
+    return count * seconds
+
+
+def _time_epoch(value: Any, *, time_basis: str | None = None) -> float | None:
+    """Normalize source/coverage labels to real epoch seconds.
+
+    Tianqin ``time`` is a chart-only fake-UTC encoding of Shanghai wall time.
+    Prefer offset-aware source/coverage labels; when only that plotting number
+    exists, subtract the Shanghai offset indicated by ``time_basis``.
+    """
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        if not isinstance(value, str):
+            return None
+        try:
+            parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        except (ValueError, OverflowError):
+            return None
+        if parsed.tzinfo is None:
+            if str(time_basis or "").casefold() in ("asia/shanghai", "shanghai", "utc+08:00"):
+                parsed = parsed.replace(tzinfo=timezone(timedelta(hours=8)))
+            else:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(timezone.utc).timestamp()
+    if abs(number) >= 1e17:
+        number /= 1e9
+    elif abs(number) >= 1e12:
+        number /= 1e3
+    if str(time_basis or "").casefold() in ("asia/shanghai", "shanghai", "utc+08:00"):
+        number -= 8 * 3600
+    return number
+
+
+def bar_coverage(row: dict[str, Any], *, timeframe: str | None = None,
+                 time_basis: str | None = None) -> tuple[float | None, float | None]:
+    """Canonical UTC interval for one bar with evidence-based fallbacks."""
+    source = row.get("source_time")
+    start_raw = row.get("bar_start")
+    end_raw = row.get("bar_end")
+    # Offset-aware source_time is authoritative when explicit coverage is absent.
+    start_source = _time_epoch(source, time_basis=time_basis) if source not in (None, "") else None
+    start = _time_epoch(start_raw, time_basis=time_basis) if start_raw not in (None, "") else start_source
+    if start is None:
+        # A numeric Tianqin plotting key is not a real UTC instant.
+        start = _time_epoch(row.get("time"), time_basis=time_basis)
+    end = _time_epoch(end_raw, time_basis=time_basis) if end_raw not in (None, "") else None
+    if start is not None and end is None:
+        duration = _period_seconds(timeframe)
+        if duration is not None:
+            end = start + duration
+        elif row.get("available_at") not in (None, ""):
+            end = _time_epoch(row.get("available_at"), time_basis=time_basis)
+        else:
+            end = start
+    return start, end
+
+
+def coverage_interval(rows: list[dict[str, Any]], *, timeframe: str | None = None,
+                      time_basis: str | None = None) -> tuple[float | None, float | None]:
+    if not rows:
+        return None, None
+    start, _ = bar_coverage(rows[0], timeframe=timeframe, time_basis=time_basis)
+    _, end = bar_coverage(rows[-1], timeframe=timeframe, time_basis=time_basis)
+    if start is None or end is None:
+        return start, end
+    return min(start, end), max(start, end)
 
 
 def normalized_candle(row: dict[str, Any], direction: str, atr: float | None = None) -> list[float]:
@@ -44,7 +123,9 @@ def template_from_sample(sample: dict[str, Any], dataset: dict[str, Any]) -> dic
         return None
     rows = dataset.get("bars") or []
     start = _at_time(rows, box.get("start_time")); end = _at_time(rows, box.get("end_time"))
-    decision = _at_time(rows, sample.get("entry_time", sample.get("decision_time")))
+    # A null main judgment falls through to the frozen entry/decision time.
+    cutoff = sample.get("main_judgment_time") or sample.get("entry_time") or sample.get("decision_time")
+    decision = _at_time(rows, cutoff)
     if start is None or end is None or start > end:
         return None
     if decision is None or end > decision:
@@ -72,7 +153,15 @@ def template_from_sample(sample: dict[str, Any], dataset: dict[str, Any]) -> dic
             "source_event_id": f"{sample.get('contract_id')}:{sample.get('timeframe')}:{box.get('start_time')}:{box.get('end_time')}",
             "contract_id": sample.get("contract_id"), "timeframe": sample.get("timeframe"),
             "direction": sample["direction"], "start_time": box["start_time"],
-            "end_time": box["end_time"], "decision_time": sample.get("entry_time", sample.get("decision_time")),
+            "end_time": box["end_time"], "decision_time": cutoff,
+            # Bar coverage, rather than the bar-label point, is used to prevent
+            # leakage between nested timeframes (for example 60m vs 5m).
+            "coverage_start_time": coverage_interval(selected, timeframe=sample.get("timeframe"),
+                                                       time_basis=dataset.get("time_basis"))[0],
+            "coverage_end_time": coverage_interval(selected, timeframe=sample.get("timeframe"),
+                                                     time_basis=dataset.get("time_basis"))[1],
+            "coverage_basis": "canonical_utc_seconds",
+            "available_at": selected[-1].get("available_at"),
             "k": len(vector), "vector": vector,
             "feature_names": ["directional_body_fraction", "directional_upper_wick_fraction",
                               "directional_lower_wick_fraction", "directional_close_location", "range_over_group_mean",
@@ -81,13 +170,27 @@ def template_from_sample(sample: dict[str, Any], dataset: dict[str, Any]) -> dic
                        "revision": sample.get("revision"), "dataset_id": dataset.get("dataset_id")}}
 
 
+def template_from_training_box(sample: dict[str, Any], dataset: dict[str, Any]) -> dict[str, Any] | None:
+    """Optional template from an explicitly human-drawn K box, never a machine box."""
+    box = sample.get("k_box")
+    if not isinstance(box, dict) or box.get("source") not in ("human", "manual"):
+        return None
+    decision = sample.get("manual_decision_time") or sample.get("main_judgment_time") or sample.get("entry_time")
+    if not decision:
+        return None
+    copied = dict(sample)
+    copied["entry_candles"] = {"start_time": box.get("start_time"), "end_time": box.get("end_time")}
+    copied["main_judgment_time"] = decision
+    return template_from_sample(copied, dataset)
+
+
 def load_frozen_templates(project: Path, *, max_templates: int = 500) -> dict[str, Any]:
     """Read current K-好K samples and their frozen dataset snapshots, without outcomes."""
     project = Path(project)
     folder = project / "strategy-research-v2" / "STR-V2-0010_入场研究_K-好K"
     index = folder / "系统记录" / "samples" / "current-index.json"
     if not index.is_file():
-        return {"schema": "aesthetic-k-templates/v1", "templates": [], "skipped": ["current-index-missing"]}
+        return {"schema": CANDLE_TEMPLATE_VERSION, "templates": [], "skipped": ["current-index-missing"]}
     entries = json.loads(index.read_text(encoding="utf-8")).get("samples", [])
     templates, skipped = [], []
     for entry in entries[:max_templates]:
@@ -107,7 +210,7 @@ def load_frozen_templates(project: Path, *, max_templates: int = 500) -> dict[st
                 skipped.append({"sample_id": sample.get("id"), "reason": "entry_candles_or_cutoff_unavailable"})
         except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
             skipped.append({"sample_id": entry.get("id"), "reason": type(exc).__name__})
-    return {"schema": "aesthetic-k-templates/v1", "source": "STR-V2-0010 entry_candles",
+    return {"schema": CANDLE_TEMPLATE_VERSION, "source": "STR-V2-0010 entry_candles",
             "outcome_used": False, "templates": templates, "skipped": skipped}
 
 

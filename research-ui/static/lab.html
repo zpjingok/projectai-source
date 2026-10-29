@@ -1,23 +1,14 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>冻结版本盲评实验</title><link rel="stylesheet" href="/lab.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0;url=/aesthetic.html">
+<meta name="robots" content="noindex">
+<title>每日审美复核</title>
 </head>
 <body>
-<header><a href="/">← 返回研究台</a><strong>冻结版本研究实验</strong><span id="labStatus" role="status"></span><span class="spacer"></span><button id="reloadExperiments" type="button">刷新实验列表</button></header>
-<main>
-<section class="panel create-panel"><h1>新建冻结实验</h1><div class="grid">
-<label>实验模式<select id="mode"><option value="candidate_review">候选解释盲评</option><option value="interval_miss">完整区间漏识别</option></select></label>
-<label>输入来源<select id="sourceKind"><option value="range">冻结完整区间</option><option value="capture">当前候选捕获</option></select></label>
-<label id="captureRefField" hidden>候选来源<span id="captureSourceLabel">由 AES 复核页自动带入</span></label>
-<label id="dateField">日期<input id="rangeDate" type="date"></label><label id="batchField">AES 批次<input id="rangeBatch" type="number" min="1" value="1"></label>
-<label id="fromField">区间起点<input id="fromTime" type="datetime-local"></label><label id="toField">区间终点<input id="toTime" type="datetime-local"></label>
-<label id="contractField">合约<select id="contractId"><option value="">读取合约目录中…</option></select></label><label id="timeframeField">周期<select id="timeframe"><option value="">先选择合约</option></select></label>
-
-<label>最大复核条目<input id="maxItems" type="number" min="1" value="80"></label>
-</div><fieldset id="armChoices"><legend>冻结比较组</legend><label><input type="checkbox" value="legacy_current" checked>现行规则</label><label><input type="checkbox" value="ma10_20" checked>MA10 / MA20</label><label><input type="checkbox" value="ma10_25" checked>MA10 / MA25</label><label><input type="checkbox" value="ma10_60">MA10 / MA60</label><label><input type="checkbox" value="ma10_20_35">MA10 + MA20 / MA35</label><label><input type="checkbox" value="simple_ma10_ma60">简单基准</label><label><input type="checkbox" value="k_template">K线模板</label></fieldset><button id="createExperiment" class="primary" type="button">冻结并开始</button><p class="hint">盲评期间隐藏模型来源和预测。完整区间需先完成全部人工标注，再揭示机器结果。K 模式只比较图形标注，不代表盈利能力。</p></section>
-<section class="panel experiment-panel"><h2>实验列表</h2><div id="experimentList" class="experiment-list"></div></section>
-<section id="reviewPanel" class="panel review-panel" hidden><div class="review-head"><h2 id="reviewTitle">盲评</h2><span id="reviewProgress"></span><span class="spacer"></span><button id="backToList" type="button">返回列表</button></div><div id="reviewChart" class="chart"></div><div id="blindBanner" class="blind-banner">盲评中：当前不显示模型来源或机器预测。</div><div class="review-inputs"><div id="candidateLabels"><label>图形符合<select id="patternFit"><option value="">请选择</option><option value="match">符合</option><option value="mismatch">不符合</option><option value="uncertain">不确定</option></select></label><label>解释符合<select id="explanationFit"><option value="">请选择</option><option value="match">符合</option><option value="mismatch">不符合</option><option value="uncertain">不确定</option></select><small id="explanationBlindHint">本次盲评只记录图形和时点；解释符合度留空，不计入本次评分</small></label><label>时点<select id="timing"><option value="">请选择</option><option value="on_time">及时</option><option value="too_early">过早</option><option value="too_late">过晚</option><option value="uncertain">不确定</option></select></label></div><div id="missControls" hidden><strong>人工目标位置</strong><span>选择方向后点击完整图表，可标多个目标位置；机器是否识别由揭示后的报告判断。</span><button type="button" data-miss-direction="long" class="active">多头</button><button type="button" data-miss-direction="short">空头</button><button id="clearMissPoint" type="button">清除目标</button><label><input id="coverageComplete" type="checkbox">我已检查完整冻结区间</label><output id="missPointStatus">尚未标目标</output></div><label id="maRoleField">均线组合<select id="maRole"><option value="ma10_20">MA10 / MA20</option><option value="ma10_25">MA10 / MA25</option><option value="ma10_60">MA10 / MA60</option><option value="ma10_20_35">MA10 + MA20 / MA35</option></select></label><div id="kModes" hidden><strong>模板对照</strong><button type="button" data-k-mode="ma_only">仅均线</button><button type="button" data-k-mode="k_only">仅K线</button><button type="button" data-k-mode="combined">均线 + K线</button><span id="kModeNote"></span></div><label>备注（可选）<textarea id="reviewNote" rows="2"></textarea></label><button id="saveReview" class="primary" type="button">保存本条盲评</button><button id="revealExperiment" type="button" hidden>完成人工标注并揭示机器结果</button></div><div id="reportPanel" class="report-panel" hidden></div></section>
-</main>
-<script src="/vendor/lightweight-charts.js"></script><script src="/lab.js"></script>
-</body></html>
+<p>正在打开每日审美复核。如果页面没有自动跳转，请<a href="/aesthetic.html">继续前往每日审美复核</a>。</p>
+<script>location.replace('/aesthetic.html');</script>
+</body>
+</html>

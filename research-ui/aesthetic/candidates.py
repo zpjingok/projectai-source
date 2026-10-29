@@ -13,7 +13,8 @@ import hashlib
 import random
 from typing import Any, Callable
 
-from .features import FEATURES_VERSION, MIN_RUN, S_LINES, compute, cross_period, prepare
+from .features import MIN_RUN, S_LINES, compute, cross_period, prepare
+from .candidate_cache import CandidateCache
 
 DIRECTIONS = ("long", "short")
 DEDUP_BARS = 3
@@ -22,7 +23,8 @@ DEDUP_BARS = 3
 POOL_CAP_PER_DATASET = 60
 CANDIDATE_GENERATOR_VERSION = "loose-events-v2"
 
-_DATASET_CANDIDATES_CACHE: dict[tuple[str, str, str, int], list[dict[str, Any]]] = {}
+# Candidate persistence belongs to Workspace's runtime/state cache.  Do not keep
+# a second unbounded process-wide copy here.
 
 
 def candidate_id(contract_id: str, timeframe: str, time: int, direction: str, s_period: int) -> str:
@@ -69,30 +71,54 @@ def dataset_candidates(dataset: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def build_pool(contract_ids: list[str], timeframes: list[str], load: Callable[[str, str], dict[str, Any]],
-               *, sample_key: str = "") -> dict[str, Any]:
+               *, sample_key: str = "", candidate_cache: CandidateCache | None = None,
+               source_session=None) -> dict[str, Any]:
     candidates, sources = [], []
     for cid in contract_ids:
         for tf in timeframes:
             try:
-                ds = load(cid, tf)
+                ds = (None if source_session is not None and candidate_cache is not None
+                      else source_session.load(cid, tf) if source_session is not None else load(cid, tf))
             except Exception as exc:  # unavailable timeframe for this contract
                 sources.append({"contract_id": cid, "timeframe": tf, "error": str(exc)})
                 continue
-            if not ds.get("bars"):
+            if ds is not None and not ds.get("bars"):
                 sources.append({"contract_id": cid, "timeframe": tf, "error": "no bars"})
                 continue
-            did = ds.get("dataset_id")
-            cache_key = (str(did or ""), FEATURES_VERSION, CANDIDATE_GENERATOR_VERSION, DEDUP_BARS)
-            if did and cache_key in _DATASET_CANDIDATES_CACHE:
-                found = _DATASET_CANDIDATES_CACHE[cache_key]
+            did = ds.get("dataset_id") if ds is not None else None
+            if source_session is not None and candidate_cache is not None:
+                try:
+                    kept, signature, complete_count = candidate_cache.sample_or_build(
+                        source_session, lambda source_ds: dataset_candidates(source_ds),
+                        sample_seed=f"{sample_key}|{cid}|{tf}", limit=POOL_CAP_PER_DATASET,
+                        contract_id=cid, timeframe=tf, generator_version=CANDIDATE_GENERATOR_VERSION,
+                        dedup_bars=DEDUP_BARS, refresh_stats=False)
+                    description = source_session.describe(cid, tf)
+                    did = description.get("dataset_id")
+                    bar_count = description.get("bars_count", 0)
+                    candidates.extend(kept)
+                    sources.append({"contract_id": cid, "timeframe": tf, "dataset_id": did,
+                                    "bars": bar_count, "candidates": complete_count, "kept": len(kept),
+                                    "input_signature": signature})
+                    continue
+                except Exception as exc:
+                    sources.append({"contract_id": cid, "timeframe": tf, "error": str(exc)})
+                    continue
+            if candidate_cache is not None:
+                found, signature = candidate_cache.get_or_build(
+                    ds, lambda: dataset_candidates(ds), contract_id=cid, timeframe=tf,
+                    generator_version=CANDIDATE_GENERATOR_VERSION, dedup_bars=DEDUP_BARS)
             else:
                 found = dataset_candidates(ds)
-                if did:
-                    _DATASET_CANDIDATES_CACHE[cache_key] = found
+                from .candidate_cache import dataset_signature
+                signature = dataset_signature(ds, contract_id=cid, timeframe=tf)
             kept = found
             if len(found) > POOL_CAP_PER_DATASET:
                 kept = random.Random(f"{sample_key}|{cid}|{tf}").sample(found, POOL_CAP_PER_DATASET)
             candidates.extend(kept)
             sources.append({"contract_id": cid, "timeframe": tf, "dataset_id": ds.get("dataset_id"),
-                            "bars": len(ds["bars"]), "candidates": len(found), "kept": len(kept)})
+                            "bars": len(ds["bars"]), "candidates": len(found), "kept": len(kept),
+                            "input_signature": signature})
+    if candidate_cache is not None and source_session is not None:
+        candidate_cache.stats["bytes"] = candidate_cache._total_bytes()
     return {"schema": "aesthetic-candidate-pool/v9", "sources": sources, "candidates": candidates}
