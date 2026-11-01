@@ -1,0 +1,340 @@
+{
+  "id": "e08",
+  "short_name": "MA-K-SYN",
+  "status": "hypothesis_only_unverified",
+  "basis": "chart_landed_summaries_ma_k_v1",
+  "one_sentence_idea": "Most chart-landed entries share one cycle: with a tilted (or, in V3, flat) MA backbone, the signed short-fan width M5-M20 collapses, stops collapsing and recoils while several MAs turn up together, and a key K bar closes through the small base or pullback that contains the collapse; the entry is that recoil-plus-key-bar event, not any MA order or level break alone.",
+  "source": {
+    "ma_summary": "summaries/ma_entry_patterns_v1.json",
+    "k_summary": "summaries/kline_entry_patterns_v1.json",
+    "n_ma_records_cited": 108,
+    "n_k_records_cited": 120,
+    "count_note": "Records absorbed via summary membership: MA groups A,B10,B20,B30,B60,C,D,F = 108 of 118 (core C,B10,B20,D = 69); K union of F1,F2,F3,F7 = 120 unique IDs. Only the 8 records below were opened.",
+    "spot_checked_records": [
+      "records/ma/002612_1D_0427_cc90e59bf709.json",
+      "records/ma/BR2611_5m_15ae24edc0ee.json",
+      "records/ma/600011_1D_81f80e1dfa9a.json",
+      "records/ma/JM2701_5m_ead651bf6e14.json",
+      "records/kline/ma_entangle_then_expand_oilusd_m30.json",
+      "records/kline/OILUSD_M30_white_arrow_pullback_end.json",
+      "records/kline/chase_ban_ma_ok_k_veto_3yang_20261029.json",
+      "records/kline/BR2611_15m_keyk_ma3ma5_only.json"
+    ]
+  },
+  "phenomenon_to_math": {
+    "raw_prior": [
+      "MA groups C and B10-B60 and mirror D: short MAs fall back onto a slower MA that keeps rising, then open upward again; the only large difference between them is how deep the fall-back reaches.",
+      "MA group A and mirror F: all MAs entangle, then unfold; MA5/10 cut quickly through MA20/35/60.",
+      "K families F1, F2, F3, F7 and tag pullback_end: small candles or a shallow pullback, then one key bar with a full body closes through the structure. Env and K are separate tracks: env_pass does not mean enter."
+    ],
+    "characterizations_considered": [
+      {
+        "name": "single-MA curvature (second difference of M5 or M10)",
+        "verdict": "rejected as the main variable: on M5 it mostly restates the last few bars, so it collapses toward the K-only baseline. Kept only through the velocity counts U_t and S_t."
+      },
+      {
+        "name": "damped path of adverse bars into an anchor MA",
+        "verdict": "rejected as the main variable: it fits B groups but says nothing about C or A, and the K summary marks pullback-size quality as hard_gate=false. Kept as logged features in V2."
+      },
+      {
+        "name": "signed fan-width phase cycle (collapse, arrest, recoil) plus multi-MA velocity sync",
+        "verdict": "CHOSEN: one state variable covers A, B, C, D and F, measures depth instead of multiplying strategies, and gives K a causal window to bind to."
+      }
+    ],
+    "why_signed": "Unsigned dispersion also re-expands when M5 falls through M10 and M20 during a pullback, so it reads a deepening pullback as expansion. Signed E_t keeps falling in that case.",
+    "sign_convention": "Every predicate is written for s=+1. For s=-1 evaluate the same predicates on the mirrored series O'=-O, C'=-C, H'=-L, L'=-H, M'=-M; a bull bar then means C'>O'. Each side is evaluated independently.",
+    "definitions": {
+      "M_k": "SMA of close with k in {5,10,20,35,60}. Use 30 in place of 35 where the chart family used MA30 (see open_ambiguities).",
+      "A_t": "ATR14 known at the close of bar t",
+      "dM_k_t": "M_k_t - M_k_(t-1)",
+      "v_k_t": "(M_k_t - M_k_(t-n_slope)) / A_t",
+      "W_t": "M5_t - M20_t",
+      "E_t": "W_t / A_t (signed short-fan width)",
+      "e_t": "(W_t - W_(t-1)) / A_(t-1) (fan velocity; lagged ATR so a large bar cannot shrink it through its own ATR)",
+      "D_S_t": "(max(M5,M10,M20) - min(M5,M10,M20)) / A_t",
+      "D_F_t": "(max(M5,M10,M20,M35,M60) - min(same)) / A_t",
+      "U_t": "count of k in {5,10,20,35,60} with dM_k_t > 0",
+      "S_t": "U_t - min(U_i for i in [t-w_s, t-1]) (number of MAs newly rising inside the sync window)",
+      "tau_p": "latest argmax of E_i over i in [t-L, t-1] (fan peak)",
+      "P_t": "E at tau_p",
+      "tau_m": "latest argmin of E_i over i in (tau_p, t-1] (fan trough)",
+      "phi_t": "E at tau_m / P_t (collapse ratio; may be negative when the fan inverted)",
+      "R_t": "(W_t - min(W_i for i in [t-w_re, t-1])) / A_(t-1) (recoil size)",
+      "PI_t": "the episode bars (tau_p, t-1]",
+      "j_star": "measured depth: the slowest k in {10,20,35,60} with L_i <= M_k_i + k_touch*A_i for some i in PI_t, or none",
+      "body_t": "abs(C_t - O_t)",
+      "range_t": "H_t - L_t",
+      "adverse_bar": "C_i < O_i"
+    },
+    "causality": "All values are computed from bars <= t at the close of t. tau_p and tau_m search only completed bars before t. Signal on close of t, fill next open."
+  },
+  "core_stack": {
+    "absorbs": {
+      "ma_groups": ["C", "B10", "B20", "D (mirror, depth 10/20 only)"],
+      "k_families": ["F1_base_breakout", "F2_pause_resumption", "F3_pullback_bullish_reversal", "F7_bear_breakdown (mirror of F1)"],
+      "k_tags": ["pullback_end", "chase_consec_veto"]
+    },
+    "ma_environment": {
+      "name": "TILTED_BACKBONE_FAN_RECOIL",
+      "predicates": [
+        "E1 backbone: M20_t > M35_t > M60_t AND v_35_t >= slope_min AND v_60_t >= slope_min",
+        "E2 no mid cross: M20_i >= M35_i for all i in (tau_p, t]",
+        "E3 prior impulse: P_t >= e_min AND t-1 > tau_p",
+        "E4 collapse: phi_t <= kappa AND tau_m - tau_p >= 2",
+        "E5 recoil: e_t > 0 AND R_t >= k_expand",
+        "E6 multi-MA sync: S_t >= S_min (first-class evidence, not ablated; slow MAs need not have turned, see timing note)",
+        "E7 anchor hold: j_star in {none,10,20}; with a = j_star (a = 20 when none), C_i >= M_a_i - k_break*A_i for all i in PI_t at or after the first touch of a (all of PI_t when none)"
+      ],
+      "env_state": {
+        "env_pass": "E1 AND E2 AND E3. Only here may K triggers fire.",
+        "env_watch": "not env_pass AND M10_t > M20_t AND dM_10_t > 0 AND dM_20_t > 0. Observe only: log the bar, never signal.",
+        "env_fail": "anything else"
+      },
+      "timing_note": "BR2611_15m_keyk_ma3ma5_only: the key K first moves only fast MAs, and waiting for slow MAs misses the window. So S_t never requires M35 or M60 to flip on the key bar.",
+      "params": {
+        "n_slope": "5 [draft:new]",
+        "slope_min": "0.10 [draft:new]",
+        "L": "60 [draft:new; chosen so long bases of 30-60 bars stay inside the episode]",
+        "e_min": "1.0 [draft:new]",
+        "kappa": "0.5 [draft:new]",
+        "w_re": "3 [draft:new]",
+        "k_expand": "0.15 [draft:new]",
+        "w_s": "3 [draft:new]",
+        "S_min": "2 [draft:new]",
+        "k_touch": "0.25 [draft:new]",
+        "k_break": "0.25 [draft:new]"
+      }
+    },
+    "k_trigger": {
+      "name": "EPISODE_BOUND_KEY_BAR",
+      "rule": "Signal bar t must be bullish and body_t/range_t >= body_share. Then T1a OR T1b OR T2 must hold.",
+      "predicates": [
+        "T1a base break (F1, F7 mirror): b = largest value in [b_min, b_max] with (max H - min L over [t-b, t-1]) / A_t <= h_max; at least q_small of those bars have body <= small_body*A_t; tau_m lies inside [t-b, t-1]; C_t > max H over [t-b, t-1]; body_t >= base_body_mult * mean body over [t-b, t-1]",
+        "T1b pause resumption (F2): c = largest value in [c_min, c_max] such that every bar in [t-c, t-1] has body <= pause_body*A_t or body <= pause_share*range; tau_m lies inside [t-c, t-1]; I = C_(t-c-1) - min L over the imp_n bars before t-c, with I >= imp_atr*A_t; (C_(t-c-1) - min L over [t-c, t-1]) <= pause_depth*I; C_t > max H over [t-c, t-1]; body_t >= resume_body*A_t",
+        "T2 pullback end (F3, pullback_end): tau_h = latest argmax of H over [tau_p, t-1]; a = the last adverse bar in (tau_h, t-1], and it must exist; pullback length t-1-tau_h <= pull_max; C_t > H_a; AND (body_t >= reclaim_mult * mean body of adverse bars in (tau_h, t-1], OR (O_t <= C_a AND C_t >= O_a))"
+      ],
+      "binding_note": "K shapes stay price-only (ma_entangle record: entanglement is not a K rule). The only MA coupling: the base contains the fan trough, or the pullback lies in the same episode.",
+      "params": {
+        "body_share": "0.6 [draft:K_summary F1]",
+        "b_min": "5 [K_summary F1]",
+        "b_max": "40 [K_summary F1]",
+        "h_max": "2.5 [draft:K_summary F1]",
+        "small_body": "0.5 [draft:K_summary F1]",
+        "q_small": "0.8 [draft:new; the summary says every bar]",
+        "base_body_mult": "2.0 [draft:K_summary F1]",
+        "c_min": "2 [K_summary F2]",
+        "c_max": "8 [K_summary F2]",
+        "pause_body": "0.3 [draft:K_summary F2]",
+        "pause_share": "0.25 [draft:K_summary F2]",
+        "imp_n": "8 [K_summary F2 range 3-8; upper end used]",
+        "imp_atr": "2.0 [draft:K_summary F2]",
+        "pause_depth": "0.38 [draft:K_summary F2]",
+        "resume_body": "1.5 [draft:K_summary F2]",
+        "pull_max": "15 [K_summary F3]",
+        "reclaim_mult": "1.5 [draft:K_summary F3]"
+      }
+    },
+    "optional_vetoes": [
+      {
+        "id": "aging_leg",
+        "rule": "leg_index >= 3, where leg_index = 1 + the number of completed recoil episodes since backbone E1 was last false",
+        "default": "off; stratify and report",
+        "basis": "K summary trend_aging_warnings says down-weight, not forbid; MA summary says record entry_index_in_wave as a feature, not a filter"
+      },
+      {
+        "id": "aging_gap",
+        "rule": "gap_count >= 3 in the current leg, where a gap is O_i > H_(i-1) and low of that bar stays above H_(i-1)",
+        "default": "off; stratify and report",
+        "basis": "K summary F6 gap_count; 300809, 300402, 000937"
+      }
+    ],
+    "dropped_inputs": {
+      "volume": "Not a gate. The F1 draft (break volume >= 1.5x base mean) is at most an optional logged note.",
+      "macd": "Not used.",
+      "climax_veto": "Summary version needs volume; its wick half is covered by body_share."
+    },
+    "execution": {
+      "initial_stop": "combo_low: min L of bar t and the 2 bars before it (mirror: combo_high), from the pullback_end stop and stop_at_key_k_extreme. Log the risk in ATR; no risk cap is set here.",
+      "fill": "next open"
+    }
+  },
+  "variants": [
+    {
+      "id": "V1_STEP_RECONV",
+      "maps_from_ma_groups": ["C", "D"],
+      "maps_from_k_families": ["F1_base_breakout", "F2_pause_resumption", "F7_bear_breakdown"],
+      "when_to_use": "After a first push: M5, M10 and M20 pinch together above a rising M60 and M35, then open again (stair-step).",
+      "ma_environment": {
+        "inherit": "core E1-E7",
+        "add": [
+          "pinch: count of i in [t-w_conv, t-1] with D_S_i <= k_conv_s is >= n_conv_s",
+          "M5_t, M10_t, M20_t all > M60_t"
+        ],
+        "params": {
+          "k_conv_s": "1.0 [draft:new]",
+          "n_conv_s": "8 [draft:K_summary typical base 8-15]",
+          "w_conv": "1.25*n_conv [draft:new]"
+        }
+      },
+      "k_trigger": {
+        "use": ["T1a", "T1b"]
+      },
+      "incremental_claim_vs_core": "A short-fan pinch separates clean stair-steps from generic collapses; fails if no better than core signals lacking a pinch."
+    },
+    {
+      "id": "V2_ANCHOR_DEPTH",
+      "maps_from_ma_groups": ["B10", "B20", "B30", "B60", "D"],
+      "maps_from_k_families": ["F3_pullback_bullish_reversal"],
+      "when_to_use": "Trend pullback that reaches a rising MA and holds; also pullback_end after a fan has already unfolded. B10/B20/B30/B60 are one family, with depth measured as j_star.",
+      "ma_environment": {
+        "inherit": "core E3-E6",
+        "replace_E1_E2_E7": {
+          "require": "j_star is not none; j_star in depth_allowed; C_i >= M_j_i - k_break*A_i for all i in PI_t at or after the first touch of j = j_star",
+          "backbone_by_depth": {
+            "10": "M10>M20>M35>M60 at t; v_10, v_20, v_35, v_60 all >= slope_min",
+            "20": "M20>M35>M60 at t; v_20, v_35, v_60 all >= slope_min; M10_i >= M20_i for all i in PI_t",
+            "35": "M35>M60 at t; v_35, v_60 >= slope_min; M20_i >= M35_i for all i in PI_t (M10 and M5 may be inverted)",
+            "60": "v_60 >= slope_min; C_t > M60_t; no order required (separate arm, see open_ambiguities)"
+          }
+        },
+        "params": {
+          "depth_allowed": "{10,20,35} default; {10,20,35,60} as a separate arm"
+        }
+      },
+      "k_trigger": {
+        "use": ["T2"],
+        "logged_not_gated": [
+          "yang1_body / yin2_body / yang3_break (pullback_end scan fields)",
+          "force ratio: mean adverse body in the pullback / body of the last bull bar before it",
+          "adverse damping: least-squares slope of adverse bodies over the pullback, when there are >= 3 adverse bars",
+          "entry_index_in_wave and j_star"
+        ]
+      },
+      "incremental_claim_vs_core": "Measured depth replaces separate B strategies. To test: response differs by j_star, and the shallow-clean vs deep-rescue quality split shows up in logged features without gating."
+    },
+    {
+      "id": "V3_FIRST_UNFOLD",
+      "maps_from_ma_groups": ["A", "F"],
+      "maps_from_k_families": ["F1_base_breakout", "F7_bear_breakdown"],
+      "when_to_use": "No trend yet: the whole fan entangled over a flat or just-turning backbone; first unfold. F is the mirror, per the MA summary.",
+      "ma_environment": {
+        "replaces_core": true,
+        "predicates": [
+          "long pinch: count of i in [t-w_conv, t-1] with D_F_i <= k_conv_f is >= n_conv_f",
+          "flat or turning backbone: v_20_t >= -slope_flat AND v_60_t >= -slope_flat",
+          "first: max E_i over i in [t-L, t-1] < e_min",
+          "unfold: C_t > max(M5,M10,M20,M35,M60)_t AND e_t > 0 AND R_t >= k_expand",
+          "sync: S_t >= S_min_v3"
+        ],
+        "params": {
+          "k_conv_f": "2.0 [draft:new]",
+          "n_conv_f": "15 [draft:new; the summary says long-duration]",
+          "slope_flat": "0.05 [draft:new]",
+          "S_min_v3": "3 [draft:new]"
+        }
+      },
+      "k_trigger": {
+        "use": ["T1a"],
+        "modify": "Replace the tau_m containment test with: bar t-1 is a pinch bar (D_F <= k_conv_f). Add: min L of the base >= min L of the 20 bars before the base (F1 direction rule; 20 is [draft:new]).",
+        "latch": "One signal per pinch; re-arm only after the pinch condition has reset."
+      },
+      "incremental_claim_vs_core": "Opposite backbone state to the core. Stronger sync (S_min 3) must separate true unfolds from range breaks, against B_donchian in the same flat regime."
+    }
+  ],
+  "hard_filters": [
+    {"id": "signal_on_close", "rule": "Evaluate only on completed bars; fill next open; no use of future bars or post-hoc arrows."},
+    {"id": "warmup", "rule": "Need at least 60 + max(n_slope, L) bars on the trigger timeframe and A_t > 0."},
+    {"id": "single_contract_series", "rule": "Do not compute MA or ATR across a roll unless the test brief specifies an adjusted series."},
+    {"id": "one_signal_per_episode", "rule": "Latch on tau_p: first qualifying bar only. A new signal needs a new tau_p. Signals during an open position are ignored and logged."},
+    {"id": "no_required_volume_or_macd", "rule": "Volume, order flow, option surfaces and MACD are never required inputs."},
+    {"id": "same_tf_only", "rule": "All predicates use the trigger timeframe. No HTF or lower_tf conditions in this pack."}
+  ],
+  "chase_veto": {
+    "id": "chase_consec_veto",
+    "aliases": ["chase_ban", "chase_veto", "no_chase_after_n_same_color"],
+    "n_default": 3,
+    "rule": "c_t = consecutive bull bars ending at t, including t; a bar with C=O ends the run. If c_t >= n, block the new long even under env_pass. Mirror: bear bars block the new short.",
+    "scope": "trigger timeframe only",
+    "action_instead": "Wait for the next pullback_end (T2); do not chase.",
+    "not": "Not an MA veto and not env_fail.",
+    "status": "collecting_samples_not_hard_filter_full_universe",
+    "test_as": "Paired arms: veto_on (pack default) vs veto_off.",
+    "caution_from_summary": "The summary notes an older, different chase rule (up-run plus distance from MA20) hurt expectancy in a daily full-library scan; hence an arm, not a filter.",
+    "source_records": ["chase_ban_ma_ok_k_veto_3yang_20261029", "BR2611_15m_keyk_ma3ma5_only"]
+  },
+  "comparison_protocol": {
+    "baselines": ["B_donchian", "B_ma_env_only", "B_k_trigger_only", "B_first_order_stack"],
+    "baseline_definitions": {
+      "B_donchian": "Close beyond the prior 20-bar high or low [draft:new]; no MA conditions.",
+      "B_ma_env_only": "E1-E7, entering on the first qualifying bar with no K trigger and no chase veto.",
+      "B_k_trigger_only": "T1a, T1b, T2 with no MA input. Episodes come from price: tau_h = latest 60-bar high, and T1a/T1b drop the tau_m containment test. Direction comes from the K summary higher-low / lower-high rule.",
+      "B_first_order_stack": "M5>M10>M20>M35>M60 and M5 has just crossed M10, with no fan phase, sync or K shape. This is the obvious first-order reading of the summaries."
+    },
+    "later_exit_assume": "trail_MA3x5",
+    "incremental_claim": "For the same exit, costs treatment, universe and split, the fan-phase-bound signal has a better held-out forward-outcome distribution than each baseline: fan phase adds information to a same-shape K break, the key bar adds information to the same fan phase, and the second-order phase beats the first-order stack. If any one fails, the synthesis has not added what it claims.",
+    "ablation_policy": "Ablate env vs K and price-break vs full stack. Do NOT ablate multi-MA sync as mechanical noise (project rule, 2026-10-30). Instead report outcomes stratified by S_t.",
+    "report_strata": ["variant", "j_star", "S_t", "leg_index", "gap_count", "stock vs futures", "timeframe bucket", "long vs short", "veto_on vs veto_off"],
+    "pre_registered_grid": {
+      "kappa": [0.35, 0.5, 0.65],
+      "k_expand": [0.1, 0.15, 0.25],
+      "S_min": [1, 2, 3],
+      "note": "27 cells, fixed before any data is touched. All other draft params stay frozen. Choose on in-sample only, then one held-out pass."
+    },
+    "recognition_first": "Before any PnL test, run frozen defaults on bars matching each record's symbol, timeframe and date; report hit, miss, early/late, plus the lookalike list. Label each miss bad observation or wrong encoding."
+  },
+  "kill_criteria": [
+    "IS win / OOS lose → discard; do not retune",
+    "no increment vs B_donchian or vs ma_env_only / k_trigger_only",
+    "no increment vs B_first_order_stack → the dynamic layer is decoration; discard the higher-order claim",
+    "recognition: under frozen defaults, fewer than 50% [draft:new] of resolvable cited positives in the absorbed groups fire within 3 bars of the marked entry → stop before PnL testing and decide whether the observation or the encoding is wrong",
+    "gate is decoration: at least 80% [draft:new] of pack signals coincide with B_k_trigger_only signals, or at least 80% coincide with B_ma_env_only signals",
+    "fragile: passes only in isolated grid cells, with immediate neighbours failing",
+    "concentrated: passes only in a single market class or a single timeframe bucket → no portable claim survives",
+    "short mirror fails while long passes → withdraw the mirror claim (D, F, F7) and report long bias; do not retune the short side",
+    "too few held-out signals to judge → undecided, which never counts as a pass",
+    "veto_on is not better than veto_off → drop chase_consec_veto from this pack; that alone does not kill the pack"
+  ],
+  "open_ambiguities": [
+    "Hindsight corpus: hand-picked positive charts, many validated after the fact; they support recognition work and are not evidence of an edge.",
+    "Direction mix: MA records are long 88 / short 19 / unclear 11, so the mirror rests on far fewer samples (D, F, F7).",
+    "Group labels live only in the summary (none of the 4 MA records opened has entry_group), come from manual text classification, and give one primary group even for multi-arrow charts (600011 is B20 but its arrows cover MA10, MA20, MA30).",
+    "K summary counts disagree internally: summary_zh says F1=88 and F3=53, while the family blocks say 90 and 58; F3 direction counts sum to 56 of 58. Family block counts were used here.",
+    "MA and K record IDs use different schemes (002612_1D_0427_cc90e59bf709 vs 002612_1d_20210427), so joining an MA label to a K label requires a screenshot or symbol-date mapping that does not yet exist.",
+    "Stock vs futures mix: stock charts use MA30, futures use MA35. Default rule is 35 for futures and 30 for stocks; whether that matters is untested. Some samples use other sets (MA3/5/10/20 in the chase record).",
+    "Mixed instruments and timeframes: 1m to monthly, option premium charts (SC2612P650, SC2612C800) and unlabelled crops (douyin, crop_unknown, unknown_*) may not share one ATR-scaled param set.",
+    "Chase count conflict: records say the key K may enter, but also that the third same-color bar is blocked. Decision here: the count includes bar t, so a key K that is itself the third bar is blocked.",
+    "env_gate conflict: the 2026-10-29 note wants 10/20/35 aligned or a fan already expanded, while B60 allows flat MA20/30. Decision here: depth 60 is a separate arm. Depth 35 allows M10 and M5 inverted at the trigger (600011 right edge: MA5<MA10<MA20).",
+    "F3 says 3-15 pullback bars, but pullback_end is a yang-yin-yang combo with one adverse bar. Decision here: T2 has no minimum pullback length, though E4 still requires a fan collapse.",
+    "Touch is one-sided here (L <= M + k_touch*A), whereas the summary uses abs(low-MA)/ATR; deep wicks count as touches, which may blur adjacent depth labels.",
+    "SMA velocity is (C_t - C_(t-k))/k, so a sign flip can come from an old bar leaving the window; the K trigger is the guard.",
+    "U_t flickers in long flat bases, so S_min=2 may be too loose for T1a there.",
+    "Not encoded: E and G (5 each, direction mostly unclear), F4 and F5 as triggers, F6 as an entry (aging stratum only).",
+    "Deferred: lower_tf tier and htf_good_k_bias / oilusd continuation bias; both need multi-timeframe alignment."
+  ],
+  "recognition_notes": {
+    "basis": "Expected mappings from record text only. None has been checked on bars, and these are not verified hits.",
+    "true_examples": [
+      {"record": "002612_1D_0427_cc90e59bf709", "expect": "V1: MA5/10/20 pinch in the 38-41 range with MA30/MA60 rising, then the first close through 41.09."},
+      {"record": "BR2611_5m_15ae24edc0ee", "expect": "V3 at the 15:00 unfold after entanglement; later V2 depth 10 at the 21:05-21:40 fall-back near MA10 that did not break MA20."},
+      {"record": "600011_1D_81f80e1dfa9a", "expect": "V2 three times with j_star 10, 20, then 35 (MA30), one family measured by depth."},
+      {"record": "BR2611_15m_keyk_ma3ma5_only", "expect": "T1a on the arrow bar: about 10-bar base, close through the top near 16080."},
+      {"record": "ma_entangle_then_expand_oilusd_m30", "expect": "V2 T2 in the right box only, after the unfold. Entanglement is an optional MA pre-label."},
+      {"record": "OILUSD_M30_white_arrow_pullback_end", "expect": "V2 T2, MA companion class B20. Deep pullback with a large reclaim, so its logged quality may read as the weaker rescue form."}
+    ],
+    "lookalike_false": [
+      {"record": "chase_ban_ma_ok_k_veto_3yang_20261029", "expect": "Env holds, but the third consecutive yang must be blocked by the chase veto."},
+      {"record": "BR2611_15m_keyk_ma3ma5_only", "expect": "Bars after the key K during the run to 16395 must not fire: episode latch and chase veto."},
+      {"record": "env_watch state (K summary env_gate)", "expect": "Only M10/M20 aligned: observe, no signal, even with a good K bar."},
+      {"record": "300809, 300402, 000937 (gap_count >= 3); 000937, 002160, 300083, 301081 (climax warnings)", "expect": "May fire. Should land in aged strata; if they dominate the signals, enable the aging arms."},
+      {"record": "encoding-level, no specific record", "expect": "M5 falling through M10 and M20 re-widens unsigned dispersion but must not count as recoil, because signed E_t is still falling."},
+      {"record": "encoding-level, no specific record", "expect": "S_t jumps only from old bars leaving the SMA windows, with no key bar: the K trigger must reject it."}
+    ],
+    "likely_misses": [
+      {"record": "JM2701_5m_ead651bf6e14", "why": "The trade was noted while MA5 and MA10 were pinched under MA20 and had not yet reopened. The pack waits for recoil and a key bar, so it would fire later or not at all."},
+      {"record": "BR2611_10m_keyk_vs15m", "why": "The lower timeframe fires first by the user's account, and this pack has no cross-timeframe logic."},
+      {"record": "F6 samples with limit-up or small-body gap bars", "why": "Small body fails body_share and the body multiples."},
+      {"record": "Long bases of more than 40 bars", "why": "b_max caps T1a at 40, though the summary notes bases up to 30-60."}
+    ]
+  },
+  "citations": []
+}
