@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[3]
 HERE=Path(__file__).resolve().parent
 for p in (ROOT,ROOT/'research-ui',ROOT/'e08_backtest'):
     if str(p) not in sys.path:sys.path.insert(0,str(p))

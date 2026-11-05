@@ -5,7 +5,7 @@
 > **信号执行口径**：严格按 `e08/e08_ma-k-synpack.json` 因果口径（当柱 `t` 收盘确认信号，次柱 `t+1` 开盘成交，严禁未来函数，严格多空镜像 `s=+1 / s=-1`）  
 > **离场口径（用户指定主口径）**：`default_plus_ma3x5` = **默认离场规则（`-5%` 止损 / 浮盈达 `+2%` 保本并启动 `50%` 最高利润回撤止盈） + `MA3` 反向交叉 `MA5` 次柱开盘离场**（同时对比附带 `combo_low` 初始止损及纯默认离场、纯 `MA3×MA5` 离场）。  
 > **代码与数据文件**：
-> - 回测引擎：[`e08_backtest/engine.py`](./engine.py)
+> - 回测引擎：[`e08_backtest/engine.py`](../../engine.py)
 > - 全周期运行脚本：[`e08_backtest/run_p_backtest.py`](./run_p_backtest.py)
 > - 完整 JSON 结果：[`e08_backtest/p_index_backtest_results.json`](./p_index_backtest_results.json)
 > - 逐笔交易明细 CSV：[`e08_backtest/p_index_trades.csv`](./p_index_trades.csv)
@@ -173,8 +173,8 @@
 
 ## 八、 修正版实测对比（加入 `MA3` 同步 + 修复 `E7` 破位误杀）
 
-> **运行脚本**：[`e08_backtest/run_p_fixed_comparison.py`](./run_p_fixed_comparison.py)  
-> **结果 JSON**：[`e08_backtest/p_index_fixed_comparison.json`](./p_index_fixed_comparison.json)
+> **运行脚本**：[`e08_backtest/run_p_fixed_comparison.py`](../../run_p_fixed_comparison.py)  
+> **结果 JSON**：[`e08_backtest/p_index_fixed_comparison.json`](../2026-10-30_02_棕榈油固定对比/p_index_fixed_comparison.json)
 
 我们严格控制其他参数与离场规则（`default_plus_ma3x5`）完全不变，仅针对上述两个数学 Bug 做了 5 组受控消融对比：
 

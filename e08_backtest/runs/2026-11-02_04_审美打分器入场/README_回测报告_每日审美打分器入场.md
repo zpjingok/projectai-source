@@ -1,8 +1,8 @@
 # 每日审美复核打分器 (`aesthetic-scorer/v4`) 作为入场策略 · 全量回测与病灶解剖报告
 
 > **回测日期**：2026-11-02  
-> **测试模型**：[`strategy-research-v2/AES-审美复核/models/all-38b9d9ea9ff4b5a9-9c49a1a51def.json`](../strategy-research-v2/AES-审美复核/models/all-38b9d9ea9ff4b5a9-9c49a1a51def.json)（基于 2,101 条人工审美标注训练：`like` 1,234 条 / `dislike` 867 条，5 折内部交叉验证准确率 `77.5%`）  
-> **回测方法与口径**：完全沿用对话 `34c27be2-dd1e-4440-88de-5ce30e9ef9da`（`e08` 回测）的零未来函数因果回测框架（[`e08_backtest/engine.py`](./engine.py)）：
+> **测试模型**：[`strategy-research-v2/AES-审美复核/models/all-38b9d9ea9ff4b5a9-9c49a1a51def.json`](../../../strategy-research-v2/AES-审美复核/models/all-38b9d9ea9ff4b5a9-9c49a1a51def.json)（基于 2,101 条人工审美标注训练：`like` 1,234 条 / `dislike` 867 条，5 折内部交叉验证准确率 `77.5%`）  
+> **回测方法与口径**：完全沿用对话 `34c27be2-dd1e-4440-88de-5ce30e9ef9da`（`e08` 回测）的零未来函数因果回测框架（[`e08_backtest/engine.py`](../../engine.py)）：
 > - 当柱 `t` 收盘确认候选事件与审美打分，次柱 `t+1` 开盘成交；持仓期间忽略后续同品种同周期新信号；严格满足多空镜像原则（`s = +1 / -1`）。
 > - 主离场规则采用 `default_plus_ma3x5`：**默认机械离场（`-5%` 硬止损 / 浮盈达 `+2%` 保本并启动 `50%` 最高利润回撤止盈） + `MA3` 反向交叉 `MA5` 次柱开盘离场**（并同步对比纯默认离场与附带 `combo_stop` 初始止损）。  
 > **关联脚本与数据**：

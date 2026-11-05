@@ -8,7 +8,7 @@ from pathlib import Path
 from datetime import datetime,timezone
 
 HERE=Path(__file__).resolve().parent
-ROOT=HERE.parent
+ROOT=HERE.parents[2]
 
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()

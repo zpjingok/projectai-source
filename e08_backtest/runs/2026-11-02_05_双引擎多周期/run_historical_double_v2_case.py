@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 sys.dont_write_bytecode=True
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[3]
 HERE=ROOT/'runtime/tests/dual-engine-v2-20261102/historical-double'
 sys.path.insert(0,str(ROOT))
 import json
@@ -22,7 +22,7 @@ def save(name,value):
 
 def main():
     HERE.mkdir(parents=True,exist_ok=True)
-    result=json.loads((ROOT/'e08_backtest/dual_engine_mtf_results.json').read_text(encoding='utf-8'))
+    result=json.loads((Path(__file__).resolve().parent/'dual_engine_mtf_results.json').read_text(encoding='utf-8'))
     target=result['resonance_summary']['latest_verified_executed_example']
     resources=load_resources(ROOT)
     assert resources['model_sha256']==result['resources']['model_sha256']

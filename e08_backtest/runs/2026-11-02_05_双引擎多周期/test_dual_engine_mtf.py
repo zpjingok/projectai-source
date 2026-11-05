@@ -7,6 +7,7 @@ import math
 import unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from dual_engine import load_resources, load_dataset, ROOT, detect_frame, mtf_context, normalize_dataset
 from dual_simulation import simulate, summarize
 from scorer_v5 import score_v5

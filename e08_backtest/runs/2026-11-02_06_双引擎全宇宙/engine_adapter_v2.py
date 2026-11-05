@@ -11,7 +11,7 @@ import math
 import time
 from collections import Counter
 from pathlib import Path
-HERE=Path(__file__).resolve().parent;ROOT=HERE.parent
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[2]
 for p in (HERE,ROOT):
     if str(p) not in sys.path:sys.path.insert(0,str(p))
 from engine_adapter import (TIMEFRAMES,PRODUCTION_TFS,EIGHT_TFS,metrics,atomic_gzip,read_gzip,

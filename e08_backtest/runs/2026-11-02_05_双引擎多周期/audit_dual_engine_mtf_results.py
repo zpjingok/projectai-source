@@ -13,13 +13,14 @@ from collections import Counter,defaultdict
 from datetime import datetime,timezone
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from dual_engine import ROOT,load_resources,load_dataset,detect_frame
 from dual_simulation import summarize
 from run_dual_engine_mtf_backtest import MODES,EXPECTED_SYMBOLS,TIMEFRAMES,report as render_report
 
 
 def main():
-    path=ROOT/'e08_backtest/dual_engine_mtf_results.json'
+    path=Path(__file__).resolve().parent/'dual_engine_mtf_results.json'
     data=json.loads(path.read_text(encoding='utf-8'))
     assert not data['errors'],data['errors']
     expected={(s,tf) for s in EXPECTED_SYMBOLS for tf in TIMEFRAMES}
@@ -105,7 +106,7 @@ def main():
                                      'verified_at':datetime.now(timezone.utc).isoformat()}
     path.write_text(json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False),encoding='utf-8')
     json.loads(path.read_text(encoding='utf-8'))
-    report=ROOT/'e08_backtest/README_回测报告_双引擎与多周期联立.md'
+    report=Path(__file__).resolve().parent/'README_回测报告_双引擎与多周期联立.md'
     marker='\n## 真实同柱双引擎共振与输出核对\n'
     text=render_report(data)+marker+'\n'
     text+=f"共检测到 **{sum(resonance_by_symbol.values())}** 个同柱同方向双引擎行动事件（未加MTF及持仓抑制）。该数不能与双引擎已成交笔数混同。\n\n"

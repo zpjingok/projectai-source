@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from dual_engine import (ROOT, TIMEFRAMES, HTF_MAP, ENGINE_VERSION, data_adapter,
                          load_dataset,load_resources,detect_frame,mtf_context,epoch)
 from dual_simulation import simulate,summarize,EXIT_MODE
@@ -192,7 +193,7 @@ def main():
         payload['execution_audit'][m]={k:sum(len(vm[m][k]) if isinstance(vm[m][k],list) else vm[m][k]
                                     for r in results for vm in r['by_timeframe'].values())
                                     for k in ('unresolved_positions','pending_entries','cancelled_entries','direction_conflicts_skipped','signals_ignored_during_position')}
-    out=ROOT/'e08_backtest';stem=args.output_stem
+    out=Path(__file__).resolve().parent;stem=args.output_stem
     if errors:stem+='_failed'
     if Path(stem).name!=stem:raise ValueError('output-stem must be a filename stem')
     jsonpath=out/(stem+'_results.json')

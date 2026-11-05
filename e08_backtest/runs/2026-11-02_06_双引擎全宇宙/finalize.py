@@ -5,7 +5,7 @@ os.environ['PYTHONDONTWRITEBYTECODE']='1'
 import sys
 sys.dont_write_bytecode=True
 from pathlib import Path
-HERE=Path(__file__).resolve().parent;ROOT=HERE.parent
+HERE=Path(__file__).resolve().parent;ROOT=HERE.parents[2]
 sys.path.insert(0,str(HERE))
 import json
 from engine_adapter import load_dataset,atomic_gzip,MODES,scope

@@ -7,7 +7,7 @@ import sys
 sys.dont_write_bytecode=True
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-ROOT=HERE.parent
+ROOT=HERE.parents[2]
 sys.path.insert(0,str(HERE))
 import argparse
 import gzip
@@ -159,7 +159,7 @@ def aggregate(job,contracts,manifest,partial=False):
                for k in ('pending_entries','cancelled_entries','unresolved_positions','direction_conflicts_skipped','signals_ignored_during_position',
                          'legacy_entry_clock_violations','legacy_marked_gap_crossings','terminal_marks')}
     result['coverage']=[{k:v for k,v in d.items() if k not in ('modes','raw_double_events')} for d in data]
-    old_path=ROOT/'e08_backtest/dual_engine_mtf_results.json'
+    old_path=ROOT/'e08_backtest/runs/2026-11-02_05_双引擎多周期/dual_engine_mtf_results.json'
     if old_path.exists():
         old=json.loads(old_path.read_text(encoding='utf-8'))
         oldstats=old['summary']['Combo_2_MTF_Highway_Filter'];newstats=result['universes']['indices_15']['scopes']['previous_8tf']['gross']['V2_entry_causal_e08_exit']
@@ -167,7 +167,7 @@ def aggregate(job,contracts,manifest,partial=False):
              'same_frozen_model':old['resources']['model_sha256']==manifest['model_sha256'],
              'same_k_templates':old['resources']['k_template_version']==manifest['k_template_version'],
              'count_difference':newstats['count']-oldstats['count'],'sum_return_difference':newstats['sum_ret_pct']-oldstats['sum_ret_pct']}
-    old_b_path=ROOT/'e08_backtest/full_tianqin_15symbols_results.json'
+    old_b_path=ROOT/'e08_backtest/runs/2026-10-30_03_天勤15品种/full_tianqin_15symbols_results.json'
     if old_b_path.exists():
         old=json.loads(old_b_path.read_text(encoding='utf-8'))
         result['comparisons']['original_e08_variant6']={'old_index_bars':old['total_bars_15_indices'],

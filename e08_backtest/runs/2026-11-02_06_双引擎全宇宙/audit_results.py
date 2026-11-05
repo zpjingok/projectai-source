@@ -6,7 +6,7 @@ import sys
 sys.dont_write_bytecode=True
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-ROOT=HERE.parent
+ROOT=HERE.parents[2]
 sys.path.insert(0,str(HERE))
 import argparse
 import copy
