@@ -1,0 +1,459 @@
+{
+  "blocked_count": 9,
+  "blocked_bars": 1067,
+  "blocked": [
+    {
+      "symbol": "CZCE.OI701",
+      "timeframe": "1d",
+      "dataset_id": "tianqin:CZCE.OI701:1d:b29e27ef476cdd324161",
+      "status": "review_required",
+      "review_flags": [
+        "calendar_audit_status:review_required",
+        "historical_sessions_not_independently_verified",
+        "missing_daily_dates"
+      ],
+      "research_admission": {
+        "allowed": false,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "calendar_audit_status:review_required",
+          "historical_sessions_not_independently_verified",
+          "missing_daily_dates"
+        ],
+        "blocking_reasons": [
+          "unapproved_review_flags"
+        ],
+        "source_status": "review_required",
+        "full_dataset_diagnostics": [
+          "unapproved_review_flags"
+        ]
+      },
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/CZCE.OI701/1d/20261101_213417_2275210f_resolution.csv"
+      ],
+      "source_metadata": {
+        "version": "20261101_213417_2275210f_resolution",
+        "count": 432,
+        "first": "2016-01-18T00:00:00+08:00",
+        "last": "2026-10-30T00:00:00+08:00",
+        "series_kind": "futures_contract",
+        "open_interest_semantics": "exchange_open_interest",
+        "native": true,
+        "aggregation_policy": "supplier_native_clock"
+      },
+      "load_quality_errors": [],
+      "clock_audit": {
+        "trading_date_day_session_close_15h": 432
+      },
+      "bars": 432
+    },
+    {
+      "symbol": "CZCE.OI701",
+      "timeframe": "2d",
+      "dataset_id": "tianqin:CZCE.OI701:2d:99c1437671a018a4fad1",
+      "status": "review_required",
+      "review_flags": [
+        "calendar_audit_status:review_required",
+        "current_session_template_not_historical_proof",
+        "historical_sessions_not_independently_verified",
+        "missing_daily_dates"
+      ],
+      "research_admission": {
+        "allowed": false,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "calendar_audit_status:review_required",
+          "current_session_template_not_historical_proof",
+          "historical_sessions_not_independently_verified",
+          "missing_daily_dates"
+        ],
+        "blocking_reasons": [
+          "unapproved_review_flags"
+        ],
+        "source_status": "review_required",
+        "full_dataset_diagnostics": [
+          "unapproved_review_flags"
+        ]
+      },
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/derived/CZCE.OI701/2d/20261101_213417_2275210f_resolution-agg-135fee4635ae.csv"
+      ],
+      "source_metadata": {
+        "version": "20261101_213417_2275210f_resolution-agg-135fee4635ae",
+        "count": 216,
+        "first": "2016-01-18T00:00:00+08:00",
+        "last": "2026-10-29T00:00:00+08:00",
+        "series_kind": "futures_contract",
+        "open_interest_semantics": "exchange_open_interest",
+        "native": false,
+        "aggregation_policy": "complete_only_1d_to_2d",
+        "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+        "parent_versions": {
+          "1d": "20261101_213417_2275210f_resolution"
+        }
+      },
+      "load_quality_errors": [],
+      "clock_audit": {
+        "explicit_bar_end": 216
+      },
+      "bars": 216
+    },
+    {
+      "symbol": "CZCE.OI701",
+      "timeframe": "4d",
+      "dataset_id": "tianqin:CZCE.OI701:4d:f0d2ce1a0615c1606b83",
+      "status": "review_required",
+      "review_flags": [
+        "calendar_audit_status:review_required",
+        "current_session_template_not_historical_proof",
+        "historical_sessions_not_independently_verified",
+        "missing_daily_dates"
+      ],
+      "research_admission": {
+        "allowed": false,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "calendar_audit_status:review_required",
+          "current_session_template_not_historical_proof",
+          "historical_sessions_not_independently_verified",
+          "missing_daily_dates"
+        ],
+        "blocking_reasons": [
+          "unapproved_review_flags"
+        ],
+        "source_status": "review_required",
+        "full_dataset_diagnostics": [
+          "unapproved_review_flags"
+        ]
+      },
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/derived/CZCE.OI701/4d/20261101_213417_2275210f_resolution-agg-6aac0cdda2fa.csv"
+      ],
+      "source_metadata": {
+        "version": "20261101_213417_2275210f_resolution-agg-6aac0cdda2fa",
+        "count": 107,
+        "first": "2016-01-20T00:00:00+08:00",
+        "last": "2026-10-27T00:00:00+08:00",
+        "series_kind": "futures_contract",
+        "open_interest_semantics": "exchange_open_interest",
+        "native": false,
+        "aggregation_policy": "complete_only_1d_to_4d",
+        "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+        "parent_versions": {
+          "1d": "20261101_213417_2275210f_resolution"
+        }
+      },
+      "load_quality_errors": [],
+      "clock_audit": {
+        "explicit_bar_end": 107
+      },
+      "bars": 107
+    },
+    {
+      "symbol": "CZCE.OI701",
+      "timeframe": "5d",
+      "dataset_id": "tianqin:CZCE.OI701:5d:9b59aeda4033816a65bb",
+      "status": "review_required",
+      "review_flags": [
+        "calendar_audit_status:review_required",
+        "current_session_template_not_historical_proof",
+        "historical_sessions_not_independently_verified",
+        "missing_daily_dates"
+      ],
+      "research_admission": {
+        "allowed": false,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "calendar_audit_status:review_required",
+          "current_session_template_not_historical_proof",
+          "historical_sessions_not_independently_verified",
+          "missing_daily_dates"
+        ],
+        "blocking_reasons": [
+          "unapproved_review_flags"
+        ],
+        "source_status": "review_required",
+        "full_dataset_diagnostics": [
+          "unapproved_review_flags"
+        ]
+      },
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/derived/CZCE.OI701/5d/20261101_213417_2275210f_resolution-agg-45ee8eff7677.csv"
+      ],
+      "source_metadata": {
+        "version": "20261101_213417_2275210f_resolution-agg-45ee8eff7677",
+        "count": 85,
+        "first": "2016-01-19T00:00:00+08:00",
+        "last": "2026-10-22T00:00:00+08:00",
+        "series_kind": "futures_contract",
+        "open_interest_semantics": "exchange_open_interest",
+        "native": false,
+        "aggregation_policy": "complete_only_1d_to_5d",
+        "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+        "parent_versions": {
+          "1d": "20261101_213417_2275210f_resolution"
+        }
+      },
+      "load_quality_errors": [],
+      "clock_audit": {
+        "explicit_bar_end": 85
+      },
+      "bars": 85
+    },
+    {
+      "symbol": "CZCE.OI701",
+      "timeframe": "8d",
+      "dataset_id": "tianqin:CZCE.OI701:8d:f16e04d95a99a91a95aa",
+      "status": "review_required",
+      "review_flags": [
+        "calendar_audit_status:review_required",
+        "current_session_template_not_historical_proof",
+        "historical_sessions_not_independently_verified",
+        "missing_daily_dates"
+      ],
+      "research_admission": {
+        "allowed": false,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "calendar_audit_status:review_required",
+          "current_session_template_not_historical_proof",
+          "historical_sessions_not_independently_verified",
+          "missing_daily_dates"
+        ],
+        "blocking_reasons": [
+          "unapproved_review_flags"
+        ],
+        "source_status": "review_required",
+        "full_dataset_diagnostics": [
+          "unapproved_review_flags"
+        ]
+      },
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/derived/CZCE.OI701/8d/20261101_213417_2275210f_resolution-agg-d7d9fcd9ea5f.csv"
+      ],
+      "source_metadata": {
+        "version": "20261101_213417_2275210f_resolution-agg-d7d9fcd9ea5f",
+        "count": 53,
+        "first": "2016-01-20T00:00:00+08:00",
+        "last": "2026-10-21T00:00:00+08:00",
+        "series_kind": "futures_contract",
+        "open_interest_semantics": "exchange_open_interest",
+        "native": false,
+        "aggregation_policy": "complete_only_1d_to_8d",
+        "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+        "parent_versions": {
+          "1d": "20261101_213417_2275210f_resolution"
+        }
+      },
+      "load_quality_errors": [],
+      "clock_audit": {
+        "explicit_bar_end": 53
+      },
+      "bars": 53
+    },
+    {
+      "symbol": "CZCE.OI701",
+      "timeframe": "20d",
+      "dataset_id": "tianqin:CZCE.OI701:20d:cd949d7a515cd1c5d73d",
+      "status": "review_required",
+      "review_flags": [
+        "calendar_audit_status:review_required",
+        "current_session_template_not_historical_proof",
+        "historical_sessions_not_independently_verified",
+        "missing_daily_dates"
+      ],
+      "research_admission": {
+        "allowed": false,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "calendar_audit_status:review_required",
+          "current_session_template_not_historical_proof",
+          "historical_sessions_not_independently_verified",
+          "missing_daily_dates"
+        ],
+        "blocking_reasons": [
+          "unapproved_review_flags"
+        ],
+        "source_status": "review_required",
+        "full_dataset_diagnostics": [
+          "unapproved_review_flags"
+        ]
+      },
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/derived/CZCE.OI701/20d/20261101_213417_2275210f_resolution-agg-63beb34da15c.csv"
+      ],
+      "source_metadata": {
+        "version": "20261101_213417_2275210f_resolution-agg-63beb34da15c",
+        "count": 19,
+        "first": "2016-01-26T00:00:00+08:00",
+        "last": "2026-09-09T00:00:00+08:00",
+        "series_kind": "futures_contract",
+        "open_interest_semantics": "exchange_open_interest",
+        "native": false,
+        "aggregation_policy": "complete_only_1d_to_20d",
+        "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+        "parent_versions": {
+          "1d": "20261101_213417_2275210f_resolution"
+        }
+      },
+      "load_quality_errors": [],
+      "clock_audit": {
+        "explicit_bar_end": 19
+      },
+      "bars": 19
+    },
+    {
+      "symbol": "CZCE.OI701",
+      "timeframe": "1w",
+      "dataset_id": "tianqin:CZCE.OI701:1w:d7f7246674e0aec36cdd",
+      "status": "review_required",
+      "review_flags": [
+        "calendar_audit_status:review_required",
+        "current_session_template_not_historical_proof",
+        "historical_sessions_not_independently_verified",
+        "missing_daily_dates"
+      ],
+      "research_admission": {
+        "allowed": false,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "calendar_audit_status:review_required",
+          "current_session_template_not_historical_proof",
+          "historical_sessions_not_independently_verified",
+          "missing_daily_dates"
+        ],
+        "blocking_reasons": [
+          "unapproved_review_flags"
+        ],
+        "source_status": "review_required",
+        "full_dataset_diagnostics": [
+          "unapproved_review_flags"
+        ]
+      },
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/derived/CZCE.OI701/1w/20261101_213417_2275210f_resolution-agg-d50f11095c0c.csv"
+      ],
+      "source_metadata": {
+        "version": "20261101_213417_2275210f_resolution-agg-d50f11095c0c",
+        "count": 90,
+        "first": "2016-01-18T00:00:00+08:00",
+        "last": "2026-10-26T00:00:00+08:00",
+        "series_kind": "futures_contract",
+        "open_interest_semantics": "exchange_open_interest",
+        "native": false,
+        "aggregation_policy": "complete_only_1d_to_1w",
+        "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+        "parent_versions": {
+          "1d": "20261101_213417_2275210f_resolution"
+        }
+      },
+      "load_quality_errors": [],
+      "clock_audit": {
+        "explicit_bar_end": 90
+      },
+      "bars": 90
+    },
+    {
+      "symbol": "CZCE.OI701",
+      "timeframe": "2w",
+      "dataset_id": "tianqin:CZCE.OI701:2w:845e3e7de7fe1891421d",
+      "status": "review_required",
+      "review_flags": [
+        "calendar_audit_status:review_required",
+        "current_session_template_not_historical_proof",
+        "historical_sessions_not_independently_verified",
+        "missing_daily_dates"
+      ],
+      "research_admission": {
+        "allowed": false,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "calendar_audit_status:review_required",
+          "current_session_template_not_historical_proof",
+          "historical_sessions_not_independently_verified",
+          "missing_daily_dates"
+        ],
+        "blocking_reasons": [
+          "unapproved_review_flags"
+        ],
+        "source_status": "review_required",
+        "full_dataset_diagnostics": [
+          "unapproved_review_flags"
+        ]
+      },
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/derived/CZCE.OI701/2w/20261101_213417_2275210f_resolution-agg-a3481d0da68b.csv"
+      ],
+      "source_metadata": {
+        "version": "20261101_213417_2275210f_resolution-agg-a3481d0da68b",
+        "count": 45,
+        "first": "2016-01-25T00:00:00+08:00",
+        "last": "2026-10-19T00:00:00+08:00",
+        "series_kind": "futures_contract",
+        "open_interest_semantics": "exchange_open_interest",
+        "native": false,
+        "aggregation_policy": "complete_only_1d_to_2w",
+        "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+        "parent_versions": {
+          "1d": "20261101_213417_2275210f_resolution"
+        }
+      },
+      "load_quality_errors": [],
+      "clock_audit": {
+        "explicit_bar_end": 45
+      },
+      "bars": 45
+    },
+    {
+      "symbol": "CZCE.OI701",
+      "timeframe": "1mo",
+      "dataset_id": "tianqin:CZCE.OI701:1mo:2303702ce91e078fc7b7",
+      "status": "review_required",
+      "review_flags": [
+        "calendar_audit_status:review_required",
+        "current_session_template_not_historical_proof",
+        "historical_sessions_not_independently_verified",
+        "missing_daily_dates"
+      ],
+      "research_admission": {
+        "allowed": false,
+        "policy_version": "review-required-research/v1",
+        "warning_flags": [
+          "calendar_audit_status:review_required",
+          "current_session_template_not_historical_proof",
+          "historical_sessions_not_independently_verified",
+          "missing_daily_dates"
+        ],
+        "blocking_reasons": [
+          "unapproved_review_flags"
+        ],
+        "source_status": "review_required",
+        "full_dataset_diagnostics": [
+          "unapproved_review_flags"
+        ]
+      },
+      "source_paths": [
+        "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/derived/CZCE.OI701/1mo/20261101_213417_2275210f_resolution-agg-0bc3e20a02ca.csv"
+      ],
+      "source_metadata": {
+        "version": "20261101_213417_2275210f_resolution-agg-0bc3e20a02ca",
+        "count": 20,
+        "first": "2016-02-01T00:00:00+08:00",
+        "last": "2026-10-08T00:00:00+08:00",
+        "series_kind": "futures_contract",
+        "open_interest_semantics": "exchange_open_interest",
+        "native": false,
+        "aggregation_policy": "complete_only_1d_to_1mo",
+        "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+        "parent_versions": {
+          "1d": "20261101_213417_2275210f_resolution"
+        }
+      },
+      "load_quality_errors": [],
+      "clock_audit": {
+        "explicit_bar_end": 20
+      },
+      "bars": 20
+    }
+  ]
+}
