@@ -12,7 +12,10 @@ from schema import FOCUS_MA_PERIODS
 
 DISPLAY_CALCULATION = "close_sma_display_v1"
 RESEARCH_CALCULATION = "close_sma_completed_gap_reset_v1"
-SEMANTIC_ROLES = ("trend_context", "pullback_end_evidence", "unclassified")
+ENTRY_ROLES = ("trend_context", "pullback_end_evidence", "unclassified")
+EXIT_ROLES = ("exit_warning", "exit_trigger", "exit_reference_leg", "post_entry_evolution", "entry_background", "unclassified")
+SEMANTIC_ROLES = ("trend_context", "pullback_end_evidence", *EXIT_ROLES)
+EVOLUTION_ROLES = ("evolution_trend_ma", "evolution_entry_ma", "evolution_exit_ma")
 
 
 def _finite(value: Any) -> bool:
@@ -37,7 +40,7 @@ def _bar_time(row: dict[str, Any]) -> Any:
 def validate_ma_segments(segments: Any, *, purpose: str, research_object: str | None) -> None:
     if not isinstance(segments, list) or len(segments) > 100:
         raise ValueError("ma_segments must contain at most 100 items")
-    if segments and (purpose not in ("entry", "exit") or research_object != "ma"):
+    if segments and not (purpose == "evolution" or (purpose in ("entry", "exit") and research_object == "ma")):
         raise ValueError("ma_segments are only available for entry/exit MA research")
     seen: set[str] = set()
     for i, segment in enumerate(segments):
@@ -57,10 +60,39 @@ def validate_ma_segments(segments: Any, *, purpose: str, research_object: str | 
         if segment.get("annotation_role", "ma_attention") != "ma_attention":
             raise ValueError(f"invalid ma_segments[{i}].annotation_role")
         semantic_role = segment.get("semantic_role", "unclassified")
+        if purpose == "evolution":
+            if semantic_role not in EVOLUTION_ROLES:
+                raise ValueError(f"ma_segments[{i}].semantic_role is only available for evolution MA research with an evolution role")
+            continue
         if semantic_role not in SEMANTIC_ROLES:
             raise ValueError(f"invalid ma_segments[{i}].semantic_role")
-        if semantic_role != "unclassified" and purpose != "entry":
+        if semantic_role in ("trend_context", "pullback_end_evidence") and purpose != "entry":
             raise ValueError(f"classified ma_segments[{i}] are only available for entry MA research")
+        if semantic_role in EXIT_ROLES and semantic_role != "unclassified" and purpose != "exit":
+            raise ValueError(f"exit ma_segments[{i}] are only available for exit MA research")
+        if semantic_role != "unclassified" and purpose not in ("entry", "exit"):
+            raise ValueError(f"classified ma_segments[{i}] are only available for entry/exit MA research")
+
+
+def compute_research_sma(rows: list[dict[str, Any]], period: int) -> list[float | None]:
+    """Calculate strict completed-bar research SMA, resetting on gap/incomplete/invalid close."""
+    research_window: list[float] = []
+    research_values: list[float | None] = []
+    for row in rows:
+        close = row.get("close") if isinstance(row, dict) else None
+        close_ok = _finite(close)
+        gap = _gap_before(row.get("gap_before")) if isinstance(row, dict) else False
+        complete = isinstance(row, dict) and row.get("is_complete") is True
+        if gap or not complete or not close_ok:
+            research_window = []
+        if complete and close_ok:
+            research_window.append(float(close))
+            if len(research_window) > period:
+                research_window.pop(0)
+            research_values.append(sum(research_window) / period if len(research_window) == period else None)
+        else:
+            research_values.append(None)
+    return research_values
 
 
 def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: str,
@@ -106,12 +138,8 @@ def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: st
     for period, through in period_ends.items():
         display_window: list[float] = []
         display_sum = 0.0
-        research_window: list[float] = []
         display_values: list[float | None] = []
-        research_values: list[float | None] = []
-        # displaySma ignores completion and gap flags, skips invalid closes,
-        # and keeps its prior rolling window across those skipped rows.
-        # Strict research resets at gaps, incomplete rows, or invalid closes.
+        research_values = compute_research_sma(rows[:through + 1], period)
         for row in rows[:through + 1]:
             close = row.get("close") if isinstance(row, dict) else None
             close_ok = _finite(close)
@@ -122,18 +150,6 @@ def enrich_ma_segments(segments: Any, rows: list[dict[str, Any]], *, purpose: st
                 display_values.append(display_sum / period if len(display_window) == period else None)
             else:
                 display_values.append(None)
-
-            gap = _gap_before(row.get("gap_before")) if isinstance(row, dict) else False
-            complete = isinstance(row, dict) and row.get("is_complete") is True
-            if gap or not complete or not close_ok:
-                research_window = []
-            if complete and close_ok:
-                research_window.append(float(close))
-                if len(research_window) > period:
-                    research_window.pop(0)
-                research_values.append(sum(research_window) / period if len(research_window) == period else None)
-            else:
-                research_values.append(None)
         series[period] = (display_values, research_values)
 
     output = []

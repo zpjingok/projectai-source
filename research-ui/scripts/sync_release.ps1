@@ -35,7 +35,8 @@ if (-not ($allowedReleaseRoots | Where-Object { [string]::Equals($_, $releaseRes
   throw "ReleaseRoot must resolve to releases/strategy-research-workbench or rt under ProjectRoot: $releaseResolved"
 }
 $relativeFiles = @(
-  'research-ui/__init__.py','research-ui/data_adapter.py','research-ui/evolution.py','research-ui/frozen_datasets.py','research-ui/snapshot_resolver.py','research-ui/ma_annotations.py','research-ui/exit_review.py','research-ui/saved_annotation_geometry.py',
+  'research-ui/post_entry_evolution.py',
+  'research-ui/__init__.py','research-ui/data_adapter.py','research-ui/evolution.py','research-ui/frozen_datasets.py','research-ui/snapshot_resolver.py','research-ui/ma_annotations.py','research-ui/exit_measurements.py','research-ui/exit_review.py','research-ui/saved_annotation_geometry.py',
   'research-ui/aesthetic/__init__.py','research-ui/aesthetic/api.py','research-ui/aesthetic/candidates.py','research-ui/aesthetic/candidate_cache.py','research-ui/aesthetic/source_cache.py','research-ui/aesthetic/training_cache.py','research-ui/aesthetic/candle_templates.py','research-ui/aesthetic/captures.py','research-ui/aesthetic/combinations.py','research-ui/aesthetic/drawings.py','research-ui/aesthetic/dynamic_roles.py','research-ui/aesthetic/evaluation.py','research-ui/aesthetic/features.py','research-ui/aesthetic/k_evidence.py','research-ui/aesthetic/k_workers.py','research-ui/aesthetic/lab.py','research-ui/aesthetic/labels.py','research-ui/aesthetic/recognition.py','research-ui/aesthetic/report.py','research-ui/aesthetic/scorer.py','research-ui/aesthetic/seeds.py','research-ui/aesthetic/workspace.py',
   'research-ui/continuous_migration.py','research-ui/scripts/migrate_continuous.py','research-ui/scripts/verify_continuous_migration.py',
   'research-ui/evolution_rule_engine.py','research-ui/matching_store.py','research-ui/process_rule_engine.py',

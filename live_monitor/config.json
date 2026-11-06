@@ -1,0 +1,33 @@
+{
+  "schema": "e08_live_monitor_config/v2",
+  "poll_align_seconds": 5,
+  "kline_length": 300,
+  "timeframes": ["5m", "10m", "15m", "30m", "60m", "120m", "1d"],
+  "fractal_pairs": [
+    {"macro": "60m",  "micro": "10m", "role": "👑 日内主力", "tag": "main_swing_60_10", "ratio": "6:1"},
+    {"macro": "60m",  "micro": "15m", "role": "🎯 日内波段", "tag": "swing_60_15", "ratio": "4:1"},
+    {"macro": "30m",  "micro": "5m",  "role": "⚡ 敏捷狙击", "tag": "agile_30_5", "ratio": "6:1"},
+    {"macro": "120m", "micro": "10m", "role": "🏹 深度穿透", "tag": "deep_penetration_120_10", "ratio": "12:1"},
+    {"macro": "120m", "micro": "30m", "role": "🌊 隔夜波段", "tag": "overnight_swing_120_30", "ratio": "4:1"}
+  ],
+  "symbols": [
+    {"symbol": "KQ.i@DCE.p",   "contract_id": "tianqin:KQ.i@DCE.p",   "name": "棕榈油加权指数"},
+    {"symbol": "DCE.p2701",    "contract_id": "tianqin:DCE.p2701",    "name": "棕榈油 P2701"},
+    {"symbol": "KQ.i@CZCE.OI", "contract_id": "tianqin:KQ.i@CZCE.OI", "name": "菜籽油加权指数"},
+    {"symbol": "CZCE.OI701",   "contract_id": "tianqin:CZCE.OI701",   "name": "菜籽油 OI2701"},
+    {"symbol": "KQ.i@CZCE.SA", "contract_id": "tianqin:KQ.i@CZCE.SA", "name": "纯碱加权指数"},
+    {"symbol": "KQ.i@CZCE.SH", "contract_id": "tianqin:KQ.i@CZCE.SH", "name": "烧碱加权指数"},
+    {"symbol": "KQ.i@DCE.jm",  "contract_id": "tianqin:KQ.i@DCE.jm",  "name": "焦煤加权指数"},
+    {"symbol": "KQ.i@DCE.lh",  "contract_id": "tianqin:KQ.i@DCE.lh",  "name": "生猪加权指数"},
+    {"symbol": "KQ.i@GFEX.lc", "contract_id": "tianqin:KQ.i@GFEX.lc", "name": "碳酸锂加权指数"},
+    {"symbol": "KQ.i@INE.sc",  "contract_id": "tianqin:KQ.i@INE.sc",  "name": "原油加权指数"},
+    {"symbol": "KQ.i@SHFE.ao", "contract_id": "tianqin:KQ.i@SHFE.ao", "name": "氧化铝加权指数"},
+    {"symbol": "KQ.i@SHFE.br", "contract_id": "tianqin:KQ.i@SHFE.br", "name": "丁二烯橡胶加权指数"},
+    {"symbol": "KQ.i@SHFE.ni", "contract_id": "tianqin:KQ.i@SHFE.ni", "name": "沪镍加权指数"},
+    {"symbol": "KQ.i@SHFE.ru", "contract_id": "tianqin:KQ.i@SHFE.ru", "name": "天然橡胶加权指数"},
+    {"symbol": "KQ.i@SHFE.sn", "contract_id": "tianqin:KQ.i@SHFE.sn", "name": "沪锡加权指数"},
+    {"symbol": "KQ.i@SHFE.sp", "contract_id": "tianqin:KQ.i@SHFE.sp", "name": "纸浆加权指数"},
+    {"symbol": "KQ.i@CFFEX.IM","contract_id": "tianqin:KQ.i@CFFEX.IM","name": "中证1000股指指数"}
+  ],
+  "target_strategy_id_for_review": "STR-V2-0012"
+}

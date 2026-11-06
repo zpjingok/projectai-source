@@ -1,0 +1,4356 @@
+{
+  "schema_version": 2,
+  "contract_id": "tianqin:KQ.i@SHFE.ru",
+  "timeframe": "30m",
+  "dataset_id": "tianqin:KQ.i@SHFE.ru:30m:c838e2f3fa5d0d002b98",
+  "context": null,
+  "context_note": "",
+  "entry_ma": null,
+  "entry_candles": null,
+  "entry_stop_loss": null,
+  "add_position_points": [],
+  "add_position_stop_losses": [],
+  "ma_segments": [
+    {
+      "id": "ma-segment-63d6e063-d1f1-435f-9b2d-c7bb9f1586e2",
+      "period": 3,
+      "start_time": 1790258400,
+      "end_time": 1790586000,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1790258400,
+          "value": 19406.0,
+          "gap_before": false
+        },
+        {
+          "time": 1790260200,
+          "value": 19487.666666666668,
+          "gap_before": false
+        },
+        {
+          "time": 1790586000,
+          "value": 19530.0,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1790258400,
+          "value": 19406.0
+        },
+        {
+          "time": 1790260200,
+          "value": 19487.666666666668
+        },
+        {
+          "time": 1790586000,
+          "value": 19530.0
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 3,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "post_entry_evolution"
+    },
+    {
+      "id": "ma-segment-be8f89a6-e294-4724-9c1b-d4d0ceb61a26",
+      "period": 5,
+      "start_time": 1790256600,
+      "end_time": 1790589600,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1790256600,
+          "value": 19374.4,
+          "gap_before": false
+        },
+        {
+          "time": 1790258400,
+          "value": 19396.4,
+          "gap_before": false
+        },
+        {
+          "time": 1790260200,
+          "value": 19432.0,
+          "gap_before": false
+        },
+        {
+          "time": 1790586000,
+          "value": 19464.2,
+          "gap_before": false
+        },
+        {
+          "time": 1790587800,
+          "value": 19487.6,
+          "gap_before": false
+        },
+        {
+          "time": 1790589600,
+          "value": 19501.4,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1790256600,
+          "value": 19374.4
+        },
+        {
+          "time": 1790258400,
+          "value": 19396.4
+        },
+        {
+          "time": 1790260200,
+          "value": 19432.0
+        },
+        {
+          "time": 1790586000,
+          "value": 19464.2
+        },
+        {
+          "time": 1790587800,
+          "value": 19487.6
+        },
+        {
+          "time": 1790589600,
+          "value": 19501.4
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 6,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "post_entry_evolution"
+    },
+    {
+      "id": "ma-segment-15593edb-647a-4567-9bd6-9f703d9972e1",
+      "period": 10,
+      "start_time": 1790256600,
+      "end_time": 1790589600,
+      "note": "MA10 没有跟随 ma3 ma5 的拉升而上升.且 ma10 和 ma20 反而缩小.这时候 应该等 ma10 和 ma20 再次打开.",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1790256600,
+          "value": 19386.6,
+          "gap_before": false
+        },
+        {
+          "time": 1790258400,
+          "value": 19392.7,
+          "gap_before": false
+        },
+        {
+          "time": 1790260200,
+          "value": 19415.5,
+          "gap_before": false
+        },
+        {
+          "time": 1790586000,
+          "value": 19427.5,
+          "gap_before": false
+        },
+        {
+          "time": 1790587800,
+          "value": 19434.4,
+          "gap_before": false
+        },
+        {
+          "time": 1790589600,
+          "value": 19437.9,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1790256600,
+          "value": 19386.6
+        },
+        {
+          "time": 1790258400,
+          "value": 19392.7
+        },
+        {
+          "time": 1790260200,
+          "value": 19415.5
+        },
+        {
+          "time": 1790586000,
+          "value": 19427.5
+        },
+        {
+          "time": 1790587800,
+          "value": 19434.4
+        },
+        {
+          "time": 1790589600,
+          "value": 19437.9
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 6,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "post_entry_evolution"
+    },
+    {
+      "id": "ma-segment-c82478f3-1abe-46be-a721-a64e60688d8d",
+      "period": 20,
+      "start_time": 1790256600,
+      "end_time": 1790589600,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1790256600,
+          "value": 19272.2,
+          "gap_before": false
+        },
+        {
+          "time": 1790258400,
+          "value": 19297.8,
+          "gap_before": false
+        },
+        {
+          "time": 1790260200,
+          "value": 19327.65,
+          "gap_before": false
+        },
+        {
+          "time": 1790586000,
+          "value": 19349.6,
+          "gap_before": false
+        },
+        {
+          "time": 1790587800,
+          "value": 19367.85,
+          "gap_before": false
+        },
+        {
+          "time": 1790589600,
+          "value": 19387.9,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1790256600,
+          "value": 19272.2
+        },
+        {
+          "time": 1790258400,
+          "value": 19297.8
+        },
+        {
+          "time": 1790260200,
+          "value": 19327.65
+        },
+        {
+          "time": 1790586000,
+          "value": 19349.6
+        },
+        {
+          "time": 1790587800,
+          "value": 19367.85
+        },
+        {
+          "time": 1790589600,
+          "value": 19387.9
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 6,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "post_entry_evolution"
+    },
+    {
+      "id": "ma-segment-c281005f-2940-4e37-9452-25a9941bca45",
+      "period": 10,
+      "start_time": 1790157600,
+      "end_time": 1790247600,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1790157600,
+          "value": 18993.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790159400,
+          "value": 19012.2,
+          "gap_before": false
+        },
+        {
+          "time": 1790161200,
+          "value": 19030.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790170200,
+          "value": 19059.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790172000,
+          "value": 19106.8,
+          "gap_before": false
+        },
+        {
+          "time": 1790173800,
+          "value": 19157.8,
+          "gap_before": false
+        },
+        {
+          "time": 1790197200,
+          "value": 19202.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790199000,
+          "value": 19239.8,
+          "gap_before": false
+        },
+        {
+          "time": 1790200800,
+          "value": 19271.7,
+          "gap_before": false
+        },
+        {
+          "time": 1790202600,
+          "value": 19301.3,
+          "gap_before": false
+        },
+        {
+          "time": 1790240400,
+          "value": 19337.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790242200,
+          "value": 19361.7,
+          "gap_before": false
+        },
+        {
+          "time": 1790244000,
+          "value": 19382.8,
+          "gap_before": false
+        },
+        {
+          "time": 1790245800,
+          "value": 19394.6,
+          "gap_before": false
+        },
+        {
+          "time": 1790247600,
+          "value": 19391.2,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1790157600,
+          "value": 18993.9
+        },
+        {
+          "time": 1790159400,
+          "value": 19012.2
+        },
+        {
+          "time": 1790161200,
+          "value": 19030.9
+        },
+        {
+          "time": 1790170200,
+          "value": 19059.9
+        },
+        {
+          "time": 1790172000,
+          "value": 19106.8
+        },
+        {
+          "time": 1790173800,
+          "value": 19157.8
+        },
+        {
+          "time": 1790197200,
+          "value": 19202.9
+        },
+        {
+          "time": 1790199000,
+          "value": 19239.8
+        },
+        {
+          "time": 1790200800,
+          "value": 19271.7
+        },
+        {
+          "time": 1790202600,
+          "value": 19301.3
+        },
+        {
+          "time": 1790240400,
+          "value": 19337.9
+        },
+        {
+          "time": 1790242200,
+          "value": 19361.7
+        },
+        {
+          "time": 1790244000,
+          "value": 19382.8
+        },
+        {
+          "time": 1790245800,
+          "value": 19394.6
+        },
+        {
+          "time": 1790247600,
+          "value": 19391.2
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 15,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "entry_background"
+    },
+    {
+      "id": "ma-segment-b3e9b12d-22cd-4c41-8c52-070111a724a2",
+      "period": 20,
+      "start_time": 1790154000,
+      "end_time": 1790256600,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1790154000,
+          "value": 18920.35,
+          "gap_before": false
+        },
+        {
+          "time": 1790155800,
+          "value": 18933.45,
+          "gap_before": false
+        },
+        {
+          "time": 1790157600,
+          "value": 18949.2,
+          "gap_before": false
+        },
+        {
+          "time": 1790159400,
+          "value": 18966.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790161200,
+          "value": 18978.45,
+          "gap_before": false
+        },
+        {
+          "time": 1790170200,
+          "value": 18996.95,
+          "gap_before": false
+        },
+        {
+          "time": 1790172000,
+          "value": 19020.7,
+          "gap_before": false
+        },
+        {
+          "time": 1790173800,
+          "value": 19046.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790197200,
+          "value": 19073.8,
+          "gap_before": false
+        },
+        {
+          "time": 1790199000,
+          "value": 19098.45,
+          "gap_before": false
+        },
+        {
+          "time": 1790200800,
+          "value": 19124.45,
+          "gap_before": false
+        },
+        {
+          "time": 1790202600,
+          "value": 19144.5,
+          "gap_before": false
+        },
+        {
+          "time": 1790240400,
+          "value": 19165.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790242200,
+          "value": 19186.95,
+          "gap_before": false
+        },
+        {
+          "time": 1790244000,
+          "value": 19206.85,
+          "gap_before": false
+        },
+        {
+          "time": 1790245800,
+          "value": 19227.25,
+          "gap_before": false
+        },
+        {
+          "time": 1790247600,
+          "value": 19249.0,
+          "gap_before": false
+        },
+        {
+          "time": 1790256600,
+          "value": 19272.2,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1790154000,
+          "value": 18920.35
+        },
+        {
+          "time": 1790155800,
+          "value": 18933.45
+        },
+        {
+          "time": 1790157600,
+          "value": 18949.2
+        },
+        {
+          "time": 1790159400,
+          "value": 18966.9
+        },
+        {
+          "time": 1790161200,
+          "value": 18978.45
+        },
+        {
+          "time": 1790170200,
+          "value": 18996.95
+        },
+        {
+          "time": 1790172000,
+          "value": 19020.7
+        },
+        {
+          "time": 1790173800,
+          "value": 19046.9
+        },
+        {
+          "time": 1790197200,
+          "value": 19073.8
+        },
+        {
+          "time": 1790199000,
+          "value": 19098.45
+        },
+        {
+          "time": 1790200800,
+          "value": 19124.45
+        },
+        {
+          "time": 1790202600,
+          "value": 19144.5
+        },
+        {
+          "time": 1790240400,
+          "value": 19165.9
+        },
+        {
+          "time": 1790242200,
+          "value": 19186.95
+        },
+        {
+          "time": 1790244000,
+          "value": 19206.85
+        },
+        {
+          "time": 1790245800,
+          "value": 19227.25
+        },
+        {
+          "time": 1790247600,
+          "value": 19249.0
+        },
+        {
+          "time": 1790256600,
+          "value": 19272.2
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 18,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "entry_background"
+    },
+    {
+      "id": "ma-segment-c494474a-2535-421e-83de-606d6bc6df9f",
+      "period": 35,
+      "start_time": 1790114400,
+      "end_time": 1790591400,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1790114400,
+          "value": 18839.22857142857,
+          "gap_before": false
+        },
+        {
+          "time": 1790116200,
+          "value": 18846.0,
+          "gap_before": false
+        },
+        {
+          "time": 1790154000,
+          "value": 18855.628571428573,
+          "gap_before": false
+        },
+        {
+          "time": 1790155800,
+          "value": 18865.885714285716,
+          "gap_before": false
+        },
+        {
+          "time": 1790157600,
+          "value": 18875.942857142858,
+          "gap_before": false
+        },
+        {
+          "time": 1790159400,
+          "value": 18890.514285714286,
+          "gap_before": false
+        },
+        {
+          "time": 1790161200,
+          "value": 18903.85714285714,
+          "gap_before": false
+        },
+        {
+          "time": 1790170200,
+          "value": 18920.457142857143,
+          "gap_before": false
+        },
+        {
+          "time": 1790172000,
+          "value": 18941.057142857142,
+          "gap_before": false
+        },
+        {
+          "time": 1790173800,
+          "value": 18959.057142857142,
+          "gap_before": false
+        },
+        {
+          "time": 1790197200,
+          "value": 18976.742857142857,
+          "gap_before": false
+        },
+        {
+          "time": 1790199000,
+          "value": 18992.02857142857,
+          "gap_before": false
+        },
+        {
+          "time": 1790200800,
+          "value": 19008.4,
+          "gap_before": false
+        },
+        {
+          "time": 1790202600,
+          "value": 19024.371428571427,
+          "gap_before": false
+        },
+        {
+          "time": 1790240400,
+          "value": 19041.114285714284,
+          "gap_before": false
+        },
+        {
+          "time": 1790242200,
+          "value": 19056.514285714286,
+          "gap_before": false
+        },
+        {
+          "time": 1790244000,
+          "value": 19072.77142857143,
+          "gap_before": false
+        },
+        {
+          "time": 1790245800,
+          "value": 19087.942857142858,
+          "gap_before": false
+        },
+        {
+          "time": 1790247600,
+          "value": 19102.514285714286,
+          "gap_before": false
+        },
+        {
+          "time": 1790256600,
+          "value": 19121.0,
+          "gap_before": false
+        },
+        {
+          "time": 1790258400,
+          "value": 19141.057142857142,
+          "gap_before": false
+        },
+        {
+          "time": 1790260200,
+          "value": 19158.77142857143,
+          "gap_before": false
+        },
+        {
+          "time": 1790586000,
+          "value": 19177.314285714285,
+          "gap_before": false
+        },
+        {
+          "time": 1790587800,
+          "value": 19193.257142857143,
+          "gap_before": false
+        },
+        {
+          "time": 1790589600,
+          "value": 19208.885714285716,
+          "gap_before": false
+        },
+        {
+          "time": 1790591400,
+          "value": 19224.085714285713,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1790114400,
+          "value": 18839.22857142857
+        },
+        {
+          "time": 1790116200,
+          "value": 18846.0
+        },
+        {
+          "time": 1790154000,
+          "value": 18855.628571428573
+        },
+        {
+          "time": 1790155800,
+          "value": 18865.885714285716
+        },
+        {
+          "time": 1790157600,
+          "value": 18875.942857142858
+        },
+        {
+          "time": 1790159400,
+          "value": 18890.514285714286
+        },
+        {
+          "time": 1790161200,
+          "value": 18903.85714285714
+        },
+        {
+          "time": 1790170200,
+          "value": 18920.457142857143
+        },
+        {
+          "time": 1790172000,
+          "value": 18941.057142857142
+        },
+        {
+          "time": 1790173800,
+          "value": 18959.057142857142
+        },
+        {
+          "time": 1790197200,
+          "value": 18976.742857142857
+        },
+        {
+          "time": 1790199000,
+          "value": 18992.02857142857
+        },
+        {
+          "time": 1790200800,
+          "value": 19008.4
+        },
+        {
+          "time": 1790202600,
+          "value": 19024.371428571427
+        },
+        {
+          "time": 1790240400,
+          "value": 19041.114285714284
+        },
+        {
+          "time": 1790242200,
+          "value": 19056.514285714286
+        },
+        {
+          "time": 1790244000,
+          "value": 19072.77142857143
+        },
+        {
+          "time": 1790245800,
+          "value": 19087.942857142858
+        },
+        {
+          "time": 1790247600,
+          "value": 19102.514285714286
+        },
+        {
+          "time": 1790256600,
+          "value": 19121.0
+        },
+        {
+          "time": 1790258400,
+          "value": 19141.057142857142
+        },
+        {
+          "time": 1790260200,
+          "value": 19158.77142857143
+        },
+        {
+          "time": 1790586000,
+          "value": 19177.314285714285
+        },
+        {
+          "time": 1790587800,
+          "value": 19193.257142857143
+        },
+        {
+          "time": 1790589600,
+          "value": 19208.885714285716
+        },
+        {
+          "time": 1790591400,
+          "value": 19224.085714285713
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 26,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "entry_background"
+    },
+    {
+      "id": "ma-segment-287dadbe-ac9e-42a7-bc23-47075cbd7a82",
+      "period": 50,
+      "start_time": 1790155800,
+      "end_time": 1790593200,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1790155800,
+          "value": 18857.66,
+          "gap_before": false
+        },
+        {
+          "time": 1790157600,
+          "value": 18861.14,
+          "gap_before": false
+        },
+        {
+          "time": 1790159400,
+          "value": 18865.86,
+          "gap_before": false
+        },
+        {
+          "time": 1790161200,
+          "value": 18872.0,
+          "gap_before": false
+        },
+        {
+          "time": 1790170200,
+          "value": 18875.86,
+          "gap_before": false
+        },
+        {
+          "time": 1790172000,
+          "value": 18881.82,
+          "gap_before": false
+        },
+        {
+          "time": 1790173800,
+          "value": 18893.24,
+          "gap_before": false
+        },
+        {
+          "time": 1790197200,
+          "value": 18905.68,
+          "gap_before": false
+        },
+        {
+          "time": 1790199000,
+          "value": 18916.78,
+          "gap_before": false
+        },
+        {
+          "time": 1790200800,
+          "value": 18928.64,
+          "gap_before": false
+        },
+        {
+          "time": 1790202600,
+          "value": 18941.04,
+          "gap_before": false
+        },
+        {
+          "time": 1790240400,
+          "value": 18954.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790242200,
+          "value": 18966.94,
+          "gap_before": false
+        },
+        {
+          "time": 1790244000,
+          "value": 18980.06,
+          "gap_before": false
+        },
+        {
+          "time": 1790245800,
+          "value": 18992.36,
+          "gap_before": false
+        },
+        {
+          "time": 1790247600,
+          "value": 19004.5,
+          "gap_before": false
+        },
+        {
+          "time": 1790256600,
+          "value": 19018.18,
+          "gap_before": false
+        },
+        {
+          "time": 1790258400,
+          "value": 19035.34,
+          "gap_before": false
+        },
+        {
+          "time": 1790260200,
+          "value": 19052.46,
+          "gap_before": false
+        },
+        {
+          "time": 1790586000,
+          "value": 19069.66,
+          "gap_before": false
+        },
+        {
+          "time": 1790587800,
+          "value": 19085.74,
+          "gap_before": false
+        },
+        {
+          "time": 1790589600,
+          "value": 19098.8,
+          "gap_before": false
+        },
+        {
+          "time": 1790591400,
+          "value": 19111.06,
+          "gap_before": false
+        },
+        {
+          "time": 1790593200,
+          "value": 19122.22,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1790155800,
+          "value": 18857.66
+        },
+        {
+          "time": 1790157600,
+          "value": 18861.14
+        },
+        {
+          "time": 1790159400,
+          "value": 18865.86
+        },
+        {
+          "time": 1790161200,
+          "value": 18872.0
+        },
+        {
+          "time": 1790170200,
+          "value": 18875.86
+        },
+        {
+          "time": 1790172000,
+          "value": 18881.82
+        },
+        {
+          "time": 1790173800,
+          "value": 18893.24
+        },
+        {
+          "time": 1790197200,
+          "value": 18905.68
+        },
+        {
+          "time": 1790199000,
+          "value": 18916.78
+        },
+        {
+          "time": 1790200800,
+          "value": 18928.64
+        },
+        {
+          "time": 1790202600,
+          "value": 18941.04
+        },
+        {
+          "time": 1790240400,
+          "value": 18954.9
+        },
+        {
+          "time": 1790242200,
+          "value": 18966.94
+        },
+        {
+          "time": 1790244000,
+          "value": 18980.06
+        },
+        {
+          "time": 1790245800,
+          "value": 18992.36
+        },
+        {
+          "time": 1790247600,
+          "value": 19004.5
+        },
+        {
+          "time": 1790256600,
+          "value": 19018.18
+        },
+        {
+          "time": 1790258400,
+          "value": 19035.34
+        },
+        {
+          "time": 1790260200,
+          "value": 19052.46
+        },
+        {
+          "time": 1790586000,
+          "value": 19069.66
+        },
+        {
+          "time": 1790587800,
+          "value": 19085.74
+        },
+        {
+          "time": 1790589600,
+          "value": 19098.8
+        },
+        {
+          "time": 1790591400,
+          "value": 19111.06
+        },
+        {
+          "time": 1790593200,
+          "value": 19122.22
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 24,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "entry_background"
+    },
+    {
+      "id": "ma-segment-1b3af455-455c-4bd7-b8b1-ca9008338546",
+      "period": 60,
+      "start_time": 1790154000,
+      "end_time": 1790593200,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1790154000,
+          "value": 18853.25,
+          "gap_before": false
+        },
+        {
+          "time": 1790155800,
+          "value": 18857.216666666667,
+          "gap_before": false
+        },
+        {
+          "time": 1790157600,
+          "value": 18861.133333333335,
+          "gap_before": false
+        },
+        {
+          "time": 1790159400,
+          "value": 18865.8,
+          "gap_before": false
+        },
+        {
+          "time": 1790161200,
+          "value": 18870.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790170200,
+          "value": 18876.816666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1790172000,
+          "value": 18884.65,
+          "gap_before": false
+        },
+        {
+          "time": 1790173800,
+          "value": 18894.5,
+          "gap_before": false
+        },
+        {
+          "time": 1790197200,
+          "value": 18904.1,
+          "gap_before": false
+        },
+        {
+          "time": 1790199000,
+          "value": 18912.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790200800,
+          "value": 18922.283333333333,
+          "gap_before": false
+        },
+        {
+          "time": 1790202600,
+          "value": 18931.6,
+          "gap_before": false
+        },
+        {
+          "time": 1790240400,
+          "value": 18940.6,
+          "gap_before": false
+        },
+        {
+          "time": 1790242200,
+          "value": 18948.5,
+          "gap_before": false
+        },
+        {
+          "time": 1790244000,
+          "value": 18957.133333333335,
+          "gap_before": false
+        },
+        {
+          "time": 1790245800,
+          "value": 18962.316666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1790247600,
+          "value": 18966.716666666667,
+          "gap_before": false
+        },
+        {
+          "time": 1790256600,
+          "value": 18975.466666666667,
+          "gap_before": false
+        },
+        {
+          "time": 1790258400,
+          "value": 18986.85,
+          "gap_before": false
+        },
+        {
+          "time": 1790260200,
+          "value": 18999.9,
+          "gap_before": false
+        },
+        {
+          "time": 1790586000,
+          "value": 19011.783333333333,
+          "gap_before": false
+        },
+        {
+          "time": 1790587800,
+          "value": 19023.266666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1790589600,
+          "value": 19035.4,
+          "gap_before": false
+        },
+        {
+          "time": 1790591400,
+          "value": 19046.15,
+          "gap_before": false
+        },
+        {
+          "time": 1790593200,
+          "value": 19056.633333333335,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1790154000,
+          "value": 18853.25
+        },
+        {
+          "time": 1790155800,
+          "value": 18857.216666666667
+        },
+        {
+          "time": 1790157600,
+          "value": 18861.133333333335
+        },
+        {
+          "time": 1790159400,
+          "value": 18865.8
+        },
+        {
+          "time": 1790161200,
+          "value": 18870.9
+        },
+        {
+          "time": 1790170200,
+          "value": 18876.816666666666
+        },
+        {
+          "time": 1790172000,
+          "value": 18884.65
+        },
+        {
+          "time": 1790173800,
+          "value": 18894.5
+        },
+        {
+          "time": 1790197200,
+          "value": 18904.1
+        },
+        {
+          "time": 1790199000,
+          "value": 18912.9
+        },
+        {
+          "time": 1790200800,
+          "value": 18922.283333333333
+        },
+        {
+          "time": 1790202600,
+          "value": 18931.6
+        },
+        {
+          "time": 1790240400,
+          "value": 18940.6
+        },
+        {
+          "time": 1790242200,
+          "value": 18948.5
+        },
+        {
+          "time": 1790244000,
+          "value": 18957.133333333335
+        },
+        {
+          "time": 1790245800,
+          "value": 18962.316666666666
+        },
+        {
+          "time": 1790247600,
+          "value": 18966.716666666667
+        },
+        {
+          "time": 1790256600,
+          "value": 18975.466666666667
+        },
+        {
+          "time": 1790258400,
+          "value": 18986.85
+        },
+        {
+          "time": 1790260200,
+          "value": 18999.9
+        },
+        {
+          "time": 1790586000,
+          "value": 19011.783333333333
+        },
+        {
+          "time": 1790587800,
+          "value": 19023.266666666666
+        },
+        {
+          "time": 1790589600,
+          "value": 19035.4
+        },
+        {
+          "time": 1790591400,
+          "value": 19046.15
+        },
+        {
+          "time": 1790593200,
+          "value": 19056.633333333335
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 25,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "entry_background"
+    }
+  ],
+  "main_judgment_time": null,
+  "entry_time": null,
+  "entry_price_mode": "close",
+  "exit_ma": null,
+  "exit_candles": null,
+  "exit_time": null,
+  "exit_price_mode": "close",
+  "direction": "long",
+  "category": "pending",
+  "outcome": "pending",
+  "note": "",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    }
+  ],
+  "entry_region": null,
+  "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": ""
+  },
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "exit_review": {
+    "judgment_time": 1790589600,
+    "intent": null,
+    "note": ""
+  },
+  "post_entry_evolution": {
+    "state": "adverse",
+    "direction_mode": "auto",
+    "linked_entry": null,
+    "overall_range": {
+      "start_time": 1790114400,
+      "end_time": 1790593200
+    },
+    "evidence_cutoff": 1790589600,
+    "direction_basis": {
+      "source": "entry_background",
+      "time": 1790589600,
+      "fast_period": 10,
+      "slow_period": 60,
+      "period_selection": "human_attention_configuration_at_cutoff",
+      "fast_value": 19437.9,
+      "slow_value": 19035.4
+    }
+  },
+  "client_request_id": "7844f651-99f1-449b-af83-ed0c90e47ce6",
+  "purpose": "exit",
+  "research_object": "ma",
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "exit",
+    "research_object": "ma",
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "entry_price": null,
+  "exit_price": null,
+  "entry_feature_cutoff": null,
+  "exit_feature_cutoff": null,
+  "feature_cutoff": null,
+  "decision_time": null,
+  "source": "Tianqin",
+  "source_manifest": "market-data/raw/tianqin/index/20261101_213417_2275210f_resolution/checkpoint.json",
+  "source_paths": [
+    "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/KQ.i@SHFE.ru/30m/20261101_213417_2275210f_resolution.csv"
+  ],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "native": true,
+    "open_interest_semantics": "exchange_open_interest",
+    "policy": "supplier_native_clock",
+    "series_kind": "weighted_index"
+  },
+  "review_flags": [
+    "historical_sessions_not_independently_verified"
+  ],
+  "status": "review_required",
+  "warning": "天勤数据标记为待复核，仅供研究",
+  "conflicts": [],
+  "id": "S-0003",
+  "strategy_id": "STR-V2-0014",
+  "revision": 2,
+  "deleted": false,
+  "created_at": "2026-11-03T15:55:50.936342Z",
+  "updated_at": "2026-11-03T15:57:42.107971Z",
+  "client_request_digest": "e3dd2fa8e79c4f0210f179126834480588cb42abb64c0d60bfafedaa51611da3",
+  "snapshot_path": "strategy-research-v2/STR-V2-0014_离场研究_均线离场/系统记录/datasets/tianqin_KQ.i@SHFE.ru_30m_c838e2f3fa5d0d002b98-5b3e2225d90d6296e8ad9456.json",
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-03T15:57:42.107938Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "ma_segments",
+          "old": [
+            {
+              "id": "ma-segment-63d6e063-d1f1-435f-9b2d-c7bb9f1586e2",
+              "period": 3,
+              "start_time": 1790258400,
+              "end_time": 1790586000,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790258400,
+                  "value": 19406.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19487.666666666668,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19530.0,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790258400,
+                  "value": 19406.0
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19487.666666666668
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19530.0
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 3,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "post_entry_evolution"
+            },
+            {
+              "id": "ma-segment-be8f89a6-e294-4724-9c1b-d4d0ceb61a26",
+              "period": 5,
+              "start_time": 1790256600,
+              "end_time": 1790589600,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19374.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19396.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19432.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19464.2,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19487.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19501.4,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19374.4
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19396.4
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19432.0
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19464.2
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19487.6
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19501.4
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 6,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "post_entry_evolution"
+            },
+            {
+              "id": "ma-segment-15593edb-647a-4567-9bd6-9f703d9972e1",
+              "period": 10,
+              "start_time": 1790256600,
+              "end_time": 1790589600,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19386.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19392.7,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19415.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19427.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19434.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19437.9,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19386.6
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19392.7
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19415.5
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19427.5
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19434.4
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19437.9
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 6,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "post_entry_evolution"
+            },
+            {
+              "id": "ma-segment-c82478f3-1abe-46be-a721-a64e60688d8d",
+              "period": 20,
+              "start_time": 1790256600,
+              "end_time": 1790589600,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19272.2,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19297.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19327.65,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19349.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19367.85,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19387.9,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19272.2
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19297.8
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19327.65
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19349.6
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19367.85
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19387.9
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 6,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "post_entry_evolution"
+            },
+            {
+              "id": "ma-segment-c281005f-2940-4e37-9452-25a9941bca45",
+              "period": 10,
+              "start_time": 1790157600,
+              "end_time": 1790247600,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790157600,
+                  "value": 18993.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 19012.2,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 19030.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 19059.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 19106.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 19157.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 19202.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 19239.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19271.7,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19301.3,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19337.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19361.7,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19382.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19394.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19391.2,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790157600,
+                  "value": 18993.9
+                },
+                {
+                  "time": 1790159400,
+                  "value": 19012.2
+                },
+                {
+                  "time": 1790161200,
+                  "value": 19030.9
+                },
+                {
+                  "time": 1790170200,
+                  "value": 19059.9
+                },
+                {
+                  "time": 1790172000,
+                  "value": 19106.8
+                },
+                {
+                  "time": 1790173800,
+                  "value": 19157.8
+                },
+                {
+                  "time": 1790197200,
+                  "value": 19202.9
+                },
+                {
+                  "time": 1790199000,
+                  "value": 19239.8
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19271.7
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19301.3
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19337.9
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19361.7
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19382.8
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19394.6
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19391.2
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 15,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            },
+            {
+              "id": "ma-segment-b3e9b12d-22cd-4c41-8c52-070111a724a2",
+              "period": 20,
+              "start_time": 1790154000,
+              "end_time": 1790256600,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790154000,
+                  "value": 18920.35,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18933.45,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18949.2,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18966.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18978.45,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18996.95,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 19020.7,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 19046.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 19073.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 19098.45,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19124.45,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19144.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19165.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19186.95,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19206.85,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19227.25,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19249.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19272.2,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790154000,
+                  "value": 18920.35
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18933.45
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18949.2
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18966.9
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18978.45
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18996.95
+                },
+                {
+                  "time": 1790172000,
+                  "value": 19020.7
+                },
+                {
+                  "time": 1790173800,
+                  "value": 19046.9
+                },
+                {
+                  "time": 1790197200,
+                  "value": 19073.8
+                },
+                {
+                  "time": 1790199000,
+                  "value": 19098.45
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19124.45
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19144.5
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19165.9
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19186.95
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19206.85
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19227.25
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19249.0
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19272.2
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 18,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            },
+            {
+              "id": "ma-segment-c494474a-2535-421e-83de-606d6bc6df9f",
+              "period": 35,
+              "start_time": 1790114400,
+              "end_time": 1790591400,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790114400,
+                  "value": 18839.22857142857,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790116200,
+                  "value": 18846.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790154000,
+                  "value": 18855.628571428573,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18865.885714285716,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18875.942857142858,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18890.514285714286,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18903.85714285714,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18920.457142857143,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18941.057142857142,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18959.057142857142,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18976.742857142857,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18992.02857142857,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19008.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19024.371428571427,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19041.114285714284,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19056.514285714286,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19072.77142857143,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19087.942857142858,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19102.514285714286,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19121.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19141.057142857142,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19158.77142857143,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19177.314285714285,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19193.257142857143,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19208.885714285716,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19224.085714285713,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790114400,
+                  "value": 18839.22857142857
+                },
+                {
+                  "time": 1790116200,
+                  "value": 18846.0
+                },
+                {
+                  "time": 1790154000,
+                  "value": 18855.628571428573
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18865.885714285716
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18875.942857142858
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18890.514285714286
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18903.85714285714
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18920.457142857143
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18941.057142857142
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18959.057142857142
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18976.742857142857
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18992.02857142857
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19008.4
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19024.371428571427
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19041.114285714284
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19056.514285714286
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19072.77142857143
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19087.942857142858
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19102.514285714286
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19121.0
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19141.057142857142
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19158.77142857143
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19177.314285714285
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19193.257142857143
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19208.885714285716
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19224.085714285713
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 26,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            },
+            {
+              "id": "ma-segment-287dadbe-ac9e-42a7-bc23-47075cbd7a82",
+              "period": 50,
+              "start_time": 1790155800,
+              "end_time": 1790593200,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790155800,
+                  "value": 18857.66,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18861.14,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18865.86,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18872.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18875.86,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18881.82,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18893.24,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18905.68,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18916.78,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 18928.64,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 18941.04,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 18954.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 18966.94,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 18980.06,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 18992.36,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19004.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19018.18,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19035.34,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19052.46,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19069.66,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19085.74,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19098.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19111.06,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790593200,
+                  "value": 19122.22,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790155800,
+                  "value": 18857.66
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18861.14
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18865.86
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18872.0
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18875.86
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18881.82
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18893.24
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18905.68
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18916.78
+                },
+                {
+                  "time": 1790200800,
+                  "value": 18928.64
+                },
+                {
+                  "time": 1790202600,
+                  "value": 18941.04
+                },
+                {
+                  "time": 1790240400,
+                  "value": 18954.9
+                },
+                {
+                  "time": 1790242200,
+                  "value": 18966.94
+                },
+                {
+                  "time": 1790244000,
+                  "value": 18980.06
+                },
+                {
+                  "time": 1790245800,
+                  "value": 18992.36
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19004.5
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19018.18
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19035.34
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19052.46
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19069.66
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19085.74
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19098.8
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19111.06
+                },
+                {
+                  "time": 1790593200,
+                  "value": 19122.22
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 24,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            },
+            {
+              "id": "ma-segment-1b3af455-455c-4bd7-b8b1-ca9008338546",
+              "period": 60,
+              "start_time": 1790154000,
+              "end_time": 1790593200,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790154000,
+                  "value": 18853.25,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18857.216666666667,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18861.133333333335,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18865.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18870.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18876.816666666666,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18884.65,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18894.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18904.1,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18912.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 18922.283333333333,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 18931.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 18940.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 18948.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 18957.133333333335,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 18962.316666666666,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 18966.716666666667,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790256600,
+                  "value": 18975.466666666667,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 18986.85,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 18999.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19011.783333333333,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19023.266666666666,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19035.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19046.15,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790593200,
+                  "value": 19056.633333333335,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790154000,
+                  "value": 18853.25
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18857.216666666667
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18861.133333333335
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18865.8
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18870.9
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18876.816666666666
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18884.65
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18894.5
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18904.1
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18912.9
+                },
+                {
+                  "time": 1790200800,
+                  "value": 18922.283333333333
+                },
+                {
+                  "time": 1790202600,
+                  "value": 18931.6
+                },
+                {
+                  "time": 1790240400,
+                  "value": 18940.6
+                },
+                {
+                  "time": 1790242200,
+                  "value": 18948.5
+                },
+                {
+                  "time": 1790244000,
+                  "value": 18957.133333333335
+                },
+                {
+                  "time": 1790245800,
+                  "value": 18962.316666666666
+                },
+                {
+                  "time": 1790247600,
+                  "value": 18966.716666666667
+                },
+                {
+                  "time": 1790256600,
+                  "value": 18975.466666666667
+                },
+                {
+                  "time": 1790258400,
+                  "value": 18986.85
+                },
+                {
+                  "time": 1790260200,
+                  "value": 18999.9
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19011.783333333333
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19023.266666666666
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19035.4
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19046.15
+                },
+                {
+                  "time": 1790593200,
+                  "value": 19056.633333333335
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 25,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            }
+          ],
+          "new": [
+            {
+              "id": "ma-segment-63d6e063-d1f1-435f-9b2d-c7bb9f1586e2",
+              "period": 3,
+              "start_time": 1790258400,
+              "end_time": 1790586000,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790258400,
+                  "value": 19406.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19487.666666666668,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19530.0,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790258400,
+                  "value": 19406.0
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19487.666666666668
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19530.0
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 3,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "post_entry_evolution"
+            },
+            {
+              "id": "ma-segment-be8f89a6-e294-4724-9c1b-d4d0ceb61a26",
+              "period": 5,
+              "start_time": 1790256600,
+              "end_time": 1790589600,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19374.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19396.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19432.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19464.2,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19487.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19501.4,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19374.4
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19396.4
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19432.0
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19464.2
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19487.6
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19501.4
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 6,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "post_entry_evolution"
+            },
+            {
+              "id": "ma-segment-15593edb-647a-4567-9bd6-9f703d9972e1",
+              "period": 10,
+              "start_time": 1790256600,
+              "end_time": 1790589600,
+              "note": "MA10 没有跟随 ma3 ma5 的拉升而上升.且 ma10 和 ma20 反而缩小.这时候 应该等 ma10 和 ma20 再次打开.",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19386.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19392.7,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19415.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19427.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19434.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19437.9,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19386.6
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19392.7
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19415.5
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19427.5
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19434.4
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19437.9
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 6,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "post_entry_evolution"
+            },
+            {
+              "id": "ma-segment-c82478f3-1abe-46be-a721-a64e60688d8d",
+              "period": 20,
+              "start_time": 1790256600,
+              "end_time": 1790589600,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19272.2,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19297.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19327.65,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19349.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19367.85,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19387.9,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790256600,
+                  "value": 19272.2
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19297.8
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19327.65
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19349.6
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19367.85
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19387.9
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 6,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "post_entry_evolution"
+            },
+            {
+              "id": "ma-segment-c281005f-2940-4e37-9452-25a9941bca45",
+              "period": 10,
+              "start_time": 1790157600,
+              "end_time": 1790247600,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790157600,
+                  "value": 18993.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 19012.2,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 19030.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 19059.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 19106.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 19157.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 19202.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 19239.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19271.7,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19301.3,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19337.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19361.7,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19382.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19394.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19391.2,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790157600,
+                  "value": 18993.9
+                },
+                {
+                  "time": 1790159400,
+                  "value": 19012.2
+                },
+                {
+                  "time": 1790161200,
+                  "value": 19030.9
+                },
+                {
+                  "time": 1790170200,
+                  "value": 19059.9
+                },
+                {
+                  "time": 1790172000,
+                  "value": 19106.8
+                },
+                {
+                  "time": 1790173800,
+                  "value": 19157.8
+                },
+                {
+                  "time": 1790197200,
+                  "value": 19202.9
+                },
+                {
+                  "time": 1790199000,
+                  "value": 19239.8
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19271.7
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19301.3
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19337.9
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19361.7
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19382.8
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19394.6
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19391.2
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 15,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            },
+            {
+              "id": "ma-segment-b3e9b12d-22cd-4c41-8c52-070111a724a2",
+              "period": 20,
+              "start_time": 1790154000,
+              "end_time": 1790256600,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790154000,
+                  "value": 18920.35,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18933.45,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18949.2,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18966.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18978.45,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18996.95,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 19020.7,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 19046.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 19073.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 19098.45,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19124.45,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19144.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19165.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19186.95,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19206.85,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19227.25,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19249.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19272.2,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790154000,
+                  "value": 18920.35
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18933.45
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18949.2
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18966.9
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18978.45
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18996.95
+                },
+                {
+                  "time": 1790172000,
+                  "value": 19020.7
+                },
+                {
+                  "time": 1790173800,
+                  "value": 19046.9
+                },
+                {
+                  "time": 1790197200,
+                  "value": 19073.8
+                },
+                {
+                  "time": 1790199000,
+                  "value": 19098.45
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19124.45
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19144.5
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19165.9
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19186.95
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19206.85
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19227.25
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19249.0
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19272.2
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 18,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            },
+            {
+              "id": "ma-segment-c494474a-2535-421e-83de-606d6bc6df9f",
+              "period": 35,
+              "start_time": 1790114400,
+              "end_time": 1790591400,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790114400,
+                  "value": 18839.22857142857,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790116200,
+                  "value": 18846.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790154000,
+                  "value": 18855.628571428573,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18865.885714285716,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18875.942857142858,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18890.514285714286,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18903.85714285714,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18920.457142857143,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18941.057142857142,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18959.057142857142,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18976.742857142857,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18992.02857142857,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19008.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19024.371428571427,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19041.114285714284,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19056.514285714286,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19072.77142857143,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19087.942857142858,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19102.514285714286,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19121.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19141.057142857142,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19158.77142857143,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19177.314285714285,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19193.257142857143,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19208.885714285716,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19224.085714285713,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790114400,
+                  "value": 18839.22857142857
+                },
+                {
+                  "time": 1790116200,
+                  "value": 18846.0
+                },
+                {
+                  "time": 1790154000,
+                  "value": 18855.628571428573
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18865.885714285716
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18875.942857142858
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18890.514285714286
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18903.85714285714
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18920.457142857143
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18941.057142857142
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18959.057142857142
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18976.742857142857
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18992.02857142857
+                },
+                {
+                  "time": 1790200800,
+                  "value": 19008.4
+                },
+                {
+                  "time": 1790202600,
+                  "value": 19024.371428571427
+                },
+                {
+                  "time": 1790240400,
+                  "value": 19041.114285714284
+                },
+                {
+                  "time": 1790242200,
+                  "value": 19056.514285714286
+                },
+                {
+                  "time": 1790244000,
+                  "value": 19072.77142857143
+                },
+                {
+                  "time": 1790245800,
+                  "value": 19087.942857142858
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19102.514285714286
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19121.0
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19141.057142857142
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19158.77142857143
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19177.314285714285
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19193.257142857143
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19208.885714285716
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19224.085714285713
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 26,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            },
+            {
+              "id": "ma-segment-287dadbe-ac9e-42a7-bc23-47075cbd7a82",
+              "period": 50,
+              "start_time": 1790155800,
+              "end_time": 1790593200,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790155800,
+                  "value": 18857.66,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18861.14,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18865.86,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18872.0,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18875.86,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18881.82,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18893.24,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18905.68,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18916.78,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 18928.64,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 18941.04,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 18954.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 18966.94,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 18980.06,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 18992.36,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19004.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19018.18,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19035.34,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19052.46,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19069.66,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19085.74,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19098.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19111.06,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790593200,
+                  "value": 19122.22,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790155800,
+                  "value": 18857.66
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18861.14
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18865.86
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18872.0
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18875.86
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18881.82
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18893.24
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18905.68
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18916.78
+                },
+                {
+                  "time": 1790200800,
+                  "value": 18928.64
+                },
+                {
+                  "time": 1790202600,
+                  "value": 18941.04
+                },
+                {
+                  "time": 1790240400,
+                  "value": 18954.9
+                },
+                {
+                  "time": 1790242200,
+                  "value": 18966.94
+                },
+                {
+                  "time": 1790244000,
+                  "value": 18980.06
+                },
+                {
+                  "time": 1790245800,
+                  "value": 18992.36
+                },
+                {
+                  "time": 1790247600,
+                  "value": 19004.5
+                },
+                {
+                  "time": 1790256600,
+                  "value": 19018.18
+                },
+                {
+                  "time": 1790258400,
+                  "value": 19035.34
+                },
+                {
+                  "time": 1790260200,
+                  "value": 19052.46
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19069.66
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19085.74
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19098.8
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19111.06
+                },
+                {
+                  "time": 1790593200,
+                  "value": 19122.22
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 24,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            },
+            {
+              "id": "ma-segment-1b3af455-455c-4bd7-b8b1-ca9008338546",
+              "period": 60,
+              "start_time": 1790154000,
+              "end_time": 1790593200,
+              "note": "",
+              "annotation_role": "ma_attention",
+              "display_points": [
+                {
+                  "time": 1790154000,
+                  "value": 18853.25,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18857.216666666667,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18861.133333333335,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18865.8,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18870.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18876.816666666666,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18884.65,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18894.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18904.1,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18912.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790200800,
+                  "value": 18922.283333333333,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790202600,
+                  "value": 18931.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790240400,
+                  "value": 18940.6,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790242200,
+                  "value": 18948.5,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790244000,
+                  "value": 18957.133333333335,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790245800,
+                  "value": 18962.316666666666,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790247600,
+                  "value": 18966.716666666667,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790256600,
+                  "value": 18975.466666666667,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790258400,
+                  "value": 18986.85,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790260200,
+                  "value": 18999.9,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19011.783333333333,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19023.266666666666,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19035.4,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19046.15,
+                  "gap_before": false
+                },
+                {
+                  "time": 1790593200,
+                  "value": 19056.633333333335,
+                  "gap_before": false
+                }
+              ],
+              "research_points": [
+                {
+                  "time": 1790154000,
+                  "value": 18853.25
+                },
+                {
+                  "time": 1790155800,
+                  "value": 18857.216666666667
+                },
+                {
+                  "time": 1790157600,
+                  "value": 18861.133333333335
+                },
+                {
+                  "time": 1790159400,
+                  "value": 18865.8
+                },
+                {
+                  "time": 1790161200,
+                  "value": 18870.9
+                },
+                {
+                  "time": 1790170200,
+                  "value": 18876.816666666666
+                },
+                {
+                  "time": 1790172000,
+                  "value": 18884.65
+                },
+                {
+                  "time": 1790173800,
+                  "value": 18894.5
+                },
+                {
+                  "time": 1790197200,
+                  "value": 18904.1
+                },
+                {
+                  "time": 1790199000,
+                  "value": 18912.9
+                },
+                {
+                  "time": 1790200800,
+                  "value": 18922.283333333333
+                },
+                {
+                  "time": 1790202600,
+                  "value": 18931.6
+                },
+                {
+                  "time": 1790240400,
+                  "value": 18940.6
+                },
+                {
+                  "time": 1790242200,
+                  "value": 18948.5
+                },
+                {
+                  "time": 1790244000,
+                  "value": 18957.133333333335
+                },
+                {
+                  "time": 1790245800,
+                  "value": 18962.316666666666
+                },
+                {
+                  "time": 1790247600,
+                  "value": 18966.716666666667
+                },
+                {
+                  "time": 1790256600,
+                  "value": 18975.466666666667
+                },
+                {
+                  "time": 1790258400,
+                  "value": 18986.85
+                },
+                {
+                  "time": 1790260200,
+                  "value": 18999.9
+                },
+                {
+                  "time": 1790586000,
+                  "value": 19011.783333333333
+                },
+                {
+                  "time": 1790587800,
+                  "value": 19023.266666666666
+                },
+                {
+                  "time": 1790589600,
+                  "value": 19035.4
+                },
+                {
+                  "time": 1790591400,
+                  "value": 19046.15
+                },
+                {
+                  "time": 1790593200,
+                  "value": 19056.633333333335
+                }
+              ],
+              "calculation": {
+                "display": "close_sma_display_v1",
+                "research": "close_sma_completed_gap_reset_v1"
+              },
+              "quality": {
+                "research_available_points": 25,
+                "research_unavailable_points": 0,
+                "display_research_differing_points": 0,
+                "gap_before_count": 0,
+                "incomplete_bar_count": 0,
+                "invalid_close_count": 0,
+                "research_explanation": "strict completed-bar SMA is available for every selected bar"
+              },
+              "semantic_role": "entry_background"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

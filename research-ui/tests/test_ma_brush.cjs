@@ -7,7 +7,7 @@ const markup = fs.readFileSync(path.join(__dirname, '..', 'static', 'index.html'
 const styles = fs.readFileSync(path.join(__dirname, '..', 'static', 'styles.css'), 'utf8');
 const source = fs.readFileSync(path.join(__dirname, '..', 'static', 'app.js'), 'utf8');
 assert.match(markup, /id="maBrushModeBtn"[^>]*>均线高亮笔/);
-assert.match(markup, /id="undoMaHighlightBtn"[^>]*>撤销高亮/);
+assert.match(markup, /id="undoMaHighlightBtn"[^>]*>撤销标注/);
 assert.match(markup, /id="maSegmentList"/);
 assert.match(styles, /\.ma-user-highlight-preview/);
 assert.match(styles, /\.ma-segment-list\s*\{[^}]*gap:\s*3px/s,

@@ -160,15 +160,13 @@ def _immutable_write(path: Path, data: bytes) -> None:
 
 def _source_scope(source_cp: dict, *, allow_unpublished_source: bool = False) -> dict:
     jobs = source_cp.get("jobs", {})
-    expected_frequencies = set(pipeline.PERIODS.values())
+    expected_frequencies = pipeline.frozen_native_frequencies(source_cp)
     universe = source_cp.get("universe", [])
     symbols = {item.get("symbol") for item in universe}
     if not symbols or None in symbols or len(symbols) != len(universe):
         raise ValueError("source run does not contain a unique frozen symbol universe")
     if len(jobs) != len(symbols) * len(expected_frequencies):
         raise ValueError("source run does not contain a complete frozen native-frequency scope")
-    if {item.get("frequency") for item in jobs.values()} != expected_frequencies:
-        raise ValueError("source run frequency scope differs from the approved 8 native periods")
     expected = {f"{symbol}|{frequency}" for symbol in symbols for frequency in expected_frequencies}
     if set(jobs) != expected:
         raise ValueError("source run jobs do not match its frozen universe")
@@ -186,7 +184,7 @@ def _source_scope(source_cp: dict, *, allow_unpublished_source: bool = False) ->
         if source_cp.get("stages", {}).get("inventory", {}).get("status") != "complete":
             raise ValueError("published source postprocessing must be complete before revision resolution")
     return {"profile": profile, "symbols": symbols, "native_count": len(jobs),
-            "derived_count": len(symbols) * 10}
+            "derived_count": len(symbols) * len(pipeline.frozen_derived_frequencies(source_cp))}
 
 
 def _revision_merge(root: Path, source_run: str, entry: dict) -> tuple[list[dict], list[dict], list[int], dict]:
@@ -549,6 +547,7 @@ def _make_child(source_dir: Path, source_cp: dict, source_bytes: bytes, fingerpr
         "schema": "tianqin_weighted_index_run/v1", "run_id": child_id,
         "created_at": created_at, "status": "revision_prepared",
         "source_scope": source_cp.get("source_scope", "data-collection-route/tianqin/index_scope.json"),
+        **({"native_periods": source_cp["native_periods"]} if "native_periods" in source_cp else {}),
         "cutoff_at": source_cp.get("cutoff_at"),
         "universe_frozen": True,
         "scope_mode": source_cp.get("scope_mode"),
@@ -578,8 +577,8 @@ def _make_child(source_dir: Path, source_cp: dict, source_bytes: bytes, fingerpr
 
 
 def _verify_postprocess(root: Path, child_dir: Path, checkpoint: dict, *, unpublished: bool = False) -> None:
-    native_count = len(checkpoint.get("universe", [])) * len(pipeline.PERIODS)
-    derived_count = len(checkpoint.get("universe", [])) * 10
+    native_count = len(checkpoint.get("universe", [])) * len(pipeline.frozen_native_frequencies(checkpoint))
+    derived_count = len(checkpoint.get("universe", [])) * len(pipeline.frozen_derived_frequencies(checkpoint))
     stages = checkpoint.get("stages", {})
     expected = {"native_publish", "aggregation", "derived_publish", "inventory"}
     if any(stages.get(key, {}).get("status") not in {"complete", "success"} for key in expected):
@@ -605,13 +604,13 @@ def _verify_postprocess(root: Path, child_dir: Path, checkpoint: dict, *, unpubl
     checkpoint["resolution"]["catalog_native_count"] = len(native)
     checkpoint["resolution"]["catalog_derived_count"] = len(derived)
     if unpublished:
-        checkpoint["resolution"]["scope_profile"] = f"unpublished_{len(checkpoint.get('universe', []))}x{len(pipeline.PERIODS)}"
+        checkpoint["resolution"]["scope_profile"] = f"unpublished_{len(checkpoint.get('universe', []))}x{len(pipeline.frozen_native_frequencies(checkpoint))}"
     pipeline._save_checkpoint(child_dir, checkpoint)
 
 
 def _verify_existing_published(root: Path, child_dir: Path, checkpoint: dict, *, unpublished: bool = False) -> None:
-    native_count = len(checkpoint.get("universe", [])) * len(pipeline.PERIODS)
-    derived_count = len(checkpoint.get("universe", [])) * 10
+    native_count = len(checkpoint.get("universe", [])) * len(pipeline.frozen_native_frequencies(checkpoint))
+    derived_count = len(checkpoint.get("universe", [])) * len(pipeline.frozen_derived_frequencies(checkpoint))
     stages = checkpoint.get("stages", {})
     for name in ("native_publish", "aggregation", "derived_publish", "inventory"):
         if stages.get(name, {}).get("status") not in {"complete", "success"}:
@@ -646,7 +645,7 @@ def _verify_existing_published(root: Path, child_dir: Path, checkpoint: dict, *,
 
 
 def _require_publishable_jobs(checkpoint: dict) -> None:
-    expected_jobs = len(checkpoint.get("universe", [])) * len(pipeline.PERIODS)
+    expected_jobs = len(checkpoint.get("universe", [])) * len(pipeline.frozen_native_frequencies(checkpoint))
     jobs = checkpoint.get("jobs", {})
     if len(jobs) != expected_jobs or any(job.get("status") != "success" for job in jobs.values()):
         raise RuntimeError(f"resolution child must have all {expected_jobs} jobs successful before publication")

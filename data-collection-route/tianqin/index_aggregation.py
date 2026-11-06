@@ -433,6 +433,8 @@ def aggregate_and_stage(*, native_datasets: list[dict], normalized_metadata: dic
         sessions = _parse_sessions(meta)
         for frequency, parent_frequency in [("3m", "1m"), ("10m", "1m"),
                                            *((p, "1d") for p in DAY_PERIODS)]:
+            if ("derived_frequencies" in rules and frequency not in rules["derived_frequencies"]) or (symbol, frequency) in index:
+                continue
             parent = index.get((symbol, parent_frequency))
             if not parent:
                 continue

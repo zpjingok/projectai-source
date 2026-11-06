@@ -15,6 +15,8 @@ import urllib.request
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sandbox_http import sandbox_http_server, temporary_directory
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -65,7 +67,7 @@ def _bundle():
 
 class KWorkerTests(unittest.TestCase):
     def test_workspace_worker_count_accepts_four_and_caps_default_at_four(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             project = Path(temp)
             self.assertEqual(Workspace(project, lambda *_: {}, lambda: [],
                                        state_root=project / "s0", k_worker_count=0)._k_worker_limit(), 0)
@@ -119,7 +121,7 @@ class KWorkerTests(unittest.TestCase):
     def test_worker_window_and_enrichment_match_serial_source_path(self):
         from aesthetic.k_workers import _read_k_evidence_window
 
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             session, descriptor, dataset, _ = self._fixture(Path(temp))
             task = self._task(descriptor)
             candidate = task["items"][0][1]
@@ -139,7 +141,7 @@ class KWorkerTests(unittest.TestCase):
                              descriptor["source_header"])
 
     def test_spawned_process_reads_cache_and_returns_same_enrichment(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             _session, descriptor, _dataset, _ = self._fixture(Path(temp))
             task = self._task(descriptor)
             bundle = _bundle()
@@ -155,7 +157,7 @@ class KWorkerTests(unittest.TestCase):
             self.assertEqual(result["results"][0]["candidate"], expected)
 
     def test_changed_chunk_requests_main_fallback(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             _session, descriptor, _dataset, _ = self._fixture(Path(temp))
             chunk = descriptor["source_header"]["chunks"][1]
             payload_base = (len(b"ASRCC02") + 4 + 32 + descriptor["source_header_size"])
@@ -170,7 +172,7 @@ class KWorkerTests(unittest.TestCase):
             self.assertEqual(result["results"][0]["status"], "needs_main_fallback")
 
     def test_descriptor_is_unavailable_for_manual_window_or_bad_index(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             _session, descriptor, _dataset, _ = self._fixture(Path(temp))
             task = self._task(descriptor)
             task["items"][0][1]["k_window"] = {"start_time": 20, "end_time": 22}
@@ -179,7 +181,7 @@ class KWorkerTests(unittest.TestCase):
             self.assertEqual(result["results"][0]["status"], "needs_main_fallback")
 
     def test_two_worker_results_match_serial_candidate_order_and_values(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             session, descriptor, _dataset, _ = self._fixture(Path(temp))
             bundle = _bundle()
             tasks = []
@@ -202,7 +204,7 @@ class KWorkerTests(unittest.TestCase):
                              [expected[i] for i in (0, 1)])
 
     def test_k_worker_exception_propagates_after_process_cleanup(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             _session, descriptor, _dataset, _ = self._fixture(Path(temp))
             before = {child.pid for child in active_children()}
             task = self._task(descriptor)
@@ -218,7 +220,7 @@ class KWorkerTests(unittest.TestCase):
             self.assertEqual(after - before, set())
 
     def test_worker_timeout_terminates_and_reaps_hung_child(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             _session, descriptor, _dataset, _ = self._fixture(Path(temp))
             task = self._task(descriptor)
             before = {child.pid for child in active_children()}
@@ -231,7 +233,7 @@ class KWorkerTests(unittest.TestCase):
             self.assertEqual(after - before, set())
 
     def test_worker_rejects_wrong_source_version_envelope(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             _session, descriptor, _dataset, _ = self._fixture(Path(temp))
             task = self._task(descriptor)
             task["worker_version"] = "stale-worker"
@@ -240,7 +242,7 @@ class KWorkerTests(unittest.TestCase):
                 run_dataset_task(task)
 
     def test_same_stat_source_change_after_worker_blocks_queue_freeze(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             session, descriptor, _dataset, source_path = self._fixture(Path(temp))
             task = self._task(descriptor)
             result = Workspace._run_k_worker_tasks([task], _bundle(), 2)
@@ -253,7 +255,7 @@ class KWorkerTests(unittest.TestCase):
 
     @unittest.skipUnless(hasattr(os, "mkfifo"), "requires POSIX FIFO support")
     def test_fifo_replacement_after_precheck_does_not_block_reader(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             _session, descriptor, _dataset, source_path = self._fixture(Path(temp))
             original_regular = k_workers._regular_file
 
@@ -272,7 +274,7 @@ class KWorkerTests(unittest.TestCase):
                 Path(descriptor["source_path"]).unlink(missing_ok=True)
 
     def test_serial_enrichment_still_uses_workspace_loader_without_source_session(self):
-        with tempfile.TemporaryDirectory() as temp:
+        with temporary_directory() as temp:
             dataset = {"bars": _bars(), "contract_id": "mt4:TEST", "timeframe": "1m"}
             workspace = Workspace(Path(temp), lambda *_: dataset, lambda: [],
                                   state_root=Path(temp) / "state")
@@ -285,7 +287,7 @@ class KWorkerTests(unittest.TestCase):
     @unittest.skipIf(os.name == "nt", "select on subprocess pipes is unsupported on Windows")
     def test_http_request_thread_can_spawn_without_importing_default_store(self):
         research_ui = Path(__file__).parents[1]
-        with tempfile.TemporaryDirectory(dir=Path(__file__).parents[3]) as temp:
+        with temporary_directory() as temp:
             project = Path(temp) / "project"
             isolated_ui = project / "research-ui"
             isolated_ui.mkdir(parents=True)
@@ -296,10 +298,13 @@ class KWorkerTests(unittest.TestCase):
                 import sys
                 sys.path.insert(0, {str(isolated_ui)!r})
                 sys.path.insert(1, {str(research_ui)!r})
+                sys.path.insert(2, {str(research_ui / "tests")!r})
                 import server
+                assert server.PROJECT == __import__("pathlib").Path({str(project)!r})
                 from concurrent.futures import ProcessPoolExecutor
                 from multiprocessing import get_context
-                from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+                from http.server import BaseHTTPRequestHandler
+                from sandbox_http import sandbox_http_server
 
                 def child_ping():
                     return server.Handler.store is None
@@ -315,7 +320,7 @@ class KWorkerTests(unittest.TestCase):
                         pass
 
                 if __name__ == '__main__':
-                    httpd = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+                    httpd = sandbox_http_server(Handler)
                     print(httpd.server_port, flush=True)
                     httpd.serve_forever()
             """)

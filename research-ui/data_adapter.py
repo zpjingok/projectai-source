@@ -4,7 +4,8 @@ import csv
 import json
 import sqlite3
 import math
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
+SHANGHAI = timezone(timedelta(hours=8))
 import hashlib
 import copy
 import importlib.util
@@ -100,9 +101,13 @@ def _inventory_dependency_paths(project: Path) -> set[Path]:
     catalog = project / "market-data" / "catalog"
     tianqin_catalog = catalog / "tianqin-index.json"
     registered_catalog = project / "research-ui" / "registered-datasets.json"
+    scope_path = project / "data-collection-route" / "tianqin" / "index_scope.json"
+    manifest_path = project / "runtime" / "state" / "tianqin-live-market" / "manifest.json"
     tq_sig = _stat_token(tianqin_catalog)
     reg_sig = _stat_token(registered_catalog)
-    cache_key = (str(project), tq_sig, reg_sig)
+    scope_sig = _stat_token(scope_path)
+    manifest_sig = _stat_token(manifest_path)
+    cache_key = (str(project), tq_sig, reg_sig, scope_sig, manifest_sig)
     with _CACHE_LOCK:
         hit = _INVENTORY_DEPS_CACHE.get(str(project))
         if hit and hit[0] == cache_key:
@@ -113,6 +118,8 @@ def _inventory_dependency_paths(project: Path) -> set[Path]:
         registered_catalog,
         catalog / "excluded_symbols.json",
         tianqin_catalog,
+        scope_path,
+        manifest_path,
         project / "mt4-history" / "latest_snapshot.txt",
         project / "market-data" / "curated" / "mt4" / "live-bars" / "closed_bars.sqlite3",
         project / "data-collection-route" / "mt4-live-bars" / "data" / "closed_bars.sqlite3",
@@ -316,6 +323,45 @@ def contracts(project: Path) -> list[dict[str, Any]]:
         if row.get("version") and row["version"] not in item["versions"]: item["versions"].append(row["version"])
         item["first"] = min(x for x in [item["first"], row.get("first")] if x) if any([item["first"], row.get("first")]) else None
         item["last"] = max(x for x in [item["last"], row.get("last")] if x) if any([item["last"], row.get("last")]) else None
+    scope_file = project / "data-collection-route" / "tianqin" / "index_scope.json"
+    if scope_file.is_file():
+        try:
+            scope_payload = _json(scope_file)
+            for prod in scope_payload.get("products", []):
+                if not prod.get("enabled", True):
+                    continue
+                symbol = prod.get("symbol")
+                if not symbol:
+                    continue
+                key = f"tianqin|{symbol}"
+                name = prod.get("name") or symbol
+                item = grouped.setdefault(key, {
+                    "id": f"tianqin:{symbol}",
+                    "symbol": symbol,
+                    "name": name,
+                    "source": "Tianqin",
+                    "time_basis": "Asia/Shanghai",
+                    "timeframes": [],
+                    "first": None,
+                    "last": None,
+                    "status": "available",
+                    "versions": [],
+                    "series_kind": prod.get("series_kind", "weighted_index"),
+                    "open_interest_semantics": prod.get("open_interest_semantics"),
+                    "aggregation_policy": "supplier_native_clock",
+                    "review_flags": [],
+                    "period_status": {},
+                    "period_metadata": {},
+                })
+                live_bars_dir = project / "runtime" / "state" / "tianqin-live-market" / "bars" / symbol
+                if live_bars_dir.is_dir():
+                    for tf in PERIODS:
+                        if (live_bars_dir / f"{tf}.json").is_file():
+                            item.setdefault("period_status", {})[tf] = "available"
+                            if tf not in item["timeframes"]:
+                                item["timeframes"].append(tf)
+        except Exception:
+            pass
     for item in grouped.values():
         for tf in PERIODS: item["period_status"].setdefault(tf, "not_found")
     return sorted(grouped.values(), key=lambda x: (x["symbol"] or "", x["source"] or ""))
@@ -519,6 +565,9 @@ def _bar_dependency_paths(project: Path, symbol: str, frequency: str, rows, used
         for name in (row.get("path"), row.get("manifest")):
             if name:
                 paths.add(project / str(name))
+    live_bar_file = project / "runtime" / "state" / "tianqin-live-market" / "bars" / symbol / f"{frequency}.json"
+    if live_bar_file.is_file():
+        paths.add(live_bar_file)
     for _, path in used_paths:
         paths.add(path)
     return _with_sqlite_sidecars(paths)
@@ -595,6 +644,64 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
             continue
         if not previous: unique[r["time"]] = r
     rows = list(unique.values())
+    if wanted == "Tianqin":
+        live_path = project / "runtime" / "state" / "tianqin-live-market" / "bars" / symbol / f"{frequency}.json"
+        if live_path.is_file():
+            try:
+                live_bars = _json(live_path).get("bars", [])
+                if live_bars:
+                    # For direct multi-day and weekly periods, Tianqin supplies up to 8000 full-depth bars.
+                    # Legacy local aggregation must not be mixed into direct history to prevent timestamp misalignment.
+                    if frequency in ("2d", "4d", "5d", "8d", "20d", "1w", "2w") or not rows:
+                        merged_rows = []
+                        for mb in live_bars:
+                            st = mb.get("source_time")
+                            if not st and mb.get("time"):
+                                st = datetime.fromtimestamp(int(mb["time"]), timezone.utc).astimezone(SHANGHAI).isoformat(timespec="seconds")
+                            merged_rows.append({
+                                **mb,
+                                "source_time": st,
+                                "row_source": "tianqin_live",
+                                "origin": "tianqin_live",
+                            })
+                        rows = merged_rows
+                        sources = {"tianqin_live"}
+                    else:
+                        from live_market_merge import merge_chart_rows
+                        hist_for_merge = []
+                        for b in rows:
+                            hist_for_merge.append({
+                                "time": int(b["time"]),
+                                "open": float(b["open"]),
+                                "high": float(b["high"]),
+                                "low": float(b["low"]),
+                                "close": float(b["close"]),
+                                "volume": float(b.get("volume") or 0.0),
+                                "open_interest": float(b.get("open_interest") or 0.0),
+                                "is_complete": bool(b.get("is_complete", True)),
+                                "source_time": b.get("source_time"),
+                            })
+                        merge_result = merge_chart_rows(hist_for_merge, live_bars)
+                        hist_map = {b["time"]: b for b in rows}
+                        merged_rows = []
+                        for mb in merge_result["bars"]:
+                            orig = hist_map.get(mb["time"])
+                            if orig and mb.get("row_source_kind") == "published_history":
+                                merged_rows.append({**orig, **mb})
+                            else:
+                                st = mb.get("source_time")
+                                if not st and mb.get("time"):
+                                    st = datetime.fromtimestamp(int(mb["time"]), timezone.utc).astimezone(SHANGHAI).isoformat(timespec="seconds")
+                                merged_rows.append({
+                                    **mb,
+                                    "source_time": st,
+                                    "row_source": "tianqin_live",
+                                    "origin": "tianqin_live",
+                                })
+                        rows = merged_rows
+                        sources.add("tianqin_live")
+            except Exception:
+                pass
     out=[]
     queues={p:[] for p in MA_PERIODS}; previous=None
     for r in rows:

@@ -159,3 +159,89 @@ assert.match(renderSvg.innerHTML, /最早确认 · 向下/, 'the confirmation ma
 console.log('evolution frontend behavior tests passed');
 
 
+
+// New evolution annotations are optional additions, and do not change legacy cases.
+const fiveTools = ['evolutionTrendBrushBtn','evolutionEntryBrushBtn','evolutionExitBrushBtn','evolutionEntryCandlesBtn','evolutionExitCandlesBtn'];
+for (const id of fiveTools) assert.match(markup, new RegExp('id="'+id+'"'), `${id} is present`);
+const allFive = { title:'', stages:[], relations:[], ma_segments: [
+  {id:'trend',period:5,start_time:100,end_time:200,semantic_role:'evolution_trend_ma',note:'trend'},
+  {id:'entry',period:10,start_time:100,end_time:200,semantic_role:'evolution_entry_ma',note:''},
+  {id:'exit',period:20,start_time:100,end_time:200,semantic_role:'evolution_exit_ma',note:''},
+], entry_candles:{start_time:100,end_time:200,low:9,high:12},exit_candles:{start_time:200,end_time:300,low:10,high:13}, evolution_direction:'short', evolution_direction_source:'manual' };
+assert.equal(ui.evolutionCanSave(allFive),true,'annotation-only case does not require a legacy stage');
+const normalizedNew=ui.normalizeEvolution(allFive), newPayload=ui.serializeEvolutionPayload(normalizedNew);
+assert.deepEqual(JSON.parse(JSON.stringify(newPayload.ma_segments.map(x=>x.semantic_role))),['evolution_trend_ma','evolution_entry_ma','evolution_exit_ma']);
+assert.equal(newPayload.entry_candles.start_time,100);assert.equal(newPayload.exit_candles.end_time,300);
+assert.equal(newPayload.evolution_direction,'short');assert.equal(newPayload.evolution_direction_source,'manual');
+for(const key of ['direction','entry_time','exit_time','entry_price','exit_price'])assert.equal(Object.hasOwn(newPayload,key),false);
+const restored=ui.sampleToDraft(newPayload);assert.equal(restored.ma_segments.length,3);assert.equal(restored.entry_candles.start_time,100);assert.equal(restored.exit_candles.end_time,300);
+const legacyNormalized=ui.normalizeEvolution({title:'old',overall_range:overall,stages:[],relations:[]});
+for(const key of ['ma_segments','entry_candles','exit_candles','evolution_direction','evolution_direction_source'])assert.equal(Object.hasOwn(legacyNormalized,key),false,'legacy case does not gain empty new fields');
+const rows=[{time:100,open:10,close:11,is_complete:true},{time:200,open:11,close:10,is_complete:true},{time:300,open:10,close:9,is_complete:true}];
+const cache=new Map([[5,new Map([[100,3],[200,5]])]]);
+const infer=(d)=>JSON.parse(JSON.stringify(ui.evolutionDirectionSuggestion(d,rows,cache)));
+assert.deepEqual(infer(restored),{direction:'long',source:'auto_trend_ma'},'trend takes priority');
+assert.deepEqual(infer({...restored,ma_segments:restored.ma_segments.slice(1)}),{direction:'short',source:'auto_entry_candles'},'entry and exit MA roles do not infer direction');
+assert.deepEqual(infer({ma_segments:[],exit_candles:{start_time:100,end_time:100,low:9,high:12}}),{direction:'short',source:'auto_exit_candles'},'single exit candle is inverted');
+assert.deepEqual(infer({ma_segments:[],exit_candles:{start_time:100,end_time:200,low:9,high:12}}),{direction:null,source:null},'equal exit candle counts are unknown');
+assert.deepEqual(infer({ma_segments:[],exit_candles:{start_time:100,end_time:300,low:9,high:12}}),{direction:'short',source:'auto_exit_candles'},'multiple exit candles use majority');
+renderContext.__renderState.draft=renderContext.window.ResearchUI.sampleToDraft(allFive);
+renderContext.__renderState.evolution=renderContext.window.ResearchUI.normalizeEvolution(allFive);
+renderContext.__renderState.scanEvidence=null;
+renderContext.__renderState.bars=rows;
+renderContext.window.ResearchUI.drawAnnotations(false);
+assert.match(renderSvg.innerHTML,/data-box-key="entry_candles"/);assert.match(renderSvg.innerHTML,/data-box-key="exit_candles"/);
+renderContext.__renderState.maCache=new Map([[5,new Map([[100,3],[200,5]])]]);
+renderContext.__renderState.evolution.evolution_direction='short';renderContext.__renderState.evolution.evolution_direction_source='manual';
+renderContext.window.ResearchUI.syncEvolutionAnnotations();
+assert.equal(renderContext.__renderState.evolution.evolution_direction,'short','manual direction is protected from inference');
+renderContext.__renderState.editingId='S-1';renderContext.__renderState.evolution.evolution_direction='short';renderContext.__renderState.evolution.evolution_direction_source='auto_entry_candles';
+renderContext.window.ResearchUI.syncEvolutionAnnotations();
+assert.equal(renderContext.__renderState.evolution.evolution_direction,'short','saved direction survives editing and reopening');
+console.log('five-tool evolution tests passed');
+
+// PATCH merges fields with the persisted case: deletions must be explicit.
+const savedFive=ui.serializeEvolutionPayload(allFive,{title:'已存案例'});
+const editedFive=ui.rememberEvolutionOriginalFields(ui.normalizeEvolution(savedFive),savedFive);
+const editDraft=ui.sampleToDraft(savedFive);
+editDraft.ma_segments=[];editDraft.entry_candles=null;
+editedFive.ma_segments=editDraft.ma_segments;editedFive.entry_candles=editDraft.entry_candles;
+editedFive.evolution_direction=null;editedFive.evolution_direction_source='manual';
+const clearedPatch=ui.serializeEvolutionPayload(editedFive);
+assert.deepEqual(JSON.parse(JSON.stringify(clearedPatch.ma_segments)),[],'clearing all MA segments sends an explicit empty list');
+assert.equal(clearedPatch.entry_candles,null,'clearing an existing candle box sends explicit null');
+assert.equal(clearedPatch.evolution_direction,null,'manually unknown direction clears the previously saved direction');
+assert.equal(clearedPatch.evolution_direction_source,'manual','manual unknown remains protected from inference');
+assert.ok(clearedPatch.exit_candles,'the remaining exit candle box is retained');
+const mergedAfterPatch={...savedFive,...JSON.parse(JSON.stringify(clearedPatch))};
+const frozenReload=ui.sampleToDraft(mergedAfterPatch);
+assert.equal(frozenReload.ma_segments.length,0);assert.equal(frozenReload.entry_candles,null);
+assert.ok(frozenReload.exit_candles);assert.equal(mergedAfterPatch.evolution_direction,null);
+assert.equal(mergedAfterPatch.evolution_direction_source,'manual');
+const untouchedLegacy=ui.rememberEvolutionOriginalFields(ui.normalizeEvolution({title:'旧案例',overall_range:overall,stages:[],relations:[]}),{title:'旧案例',overall_range:overall,stages:[],relations:[]});
+const legacyPatch=ui.serializeEvolutionPayload(untouchedLegacy);
+for(const key of ['ma_segments','entry_candles','exit_candles','evolution_direction','evolution_direction_source'])assert.equal(Object.hasOwn(legacyPatch,key),false,'editing legacy case does not introduce absent fields');
+const newlySaved={...savedFive,ma_segments:[savedFive.ma_segments[0]]};
+const legacyEditor=ui.rememberEvolutionOriginalFields(ui.normalizeEvolution(legacyPatch),legacyPatch);
+ui.rememberEvolutionOriginalFields(legacyEditor,newlySaved);
+legacyEditor.ma_segments=[];
+assert.deepEqual(JSON.parse(JSON.stringify(ui.serializeEvolutionPayload(legacyEditor).ma_segments)),[],'later saves track newly persisted fields too');
+const directionField={value:'unknown',disabled:false};
+const manualContext={window:{},document:{getElementById(id){return id==='directionField'?directionField:null;}},console,setTimeout,clearTimeout};
+vm.runInNewContext(source.slice(start,bootstrapStart)+'\nglobalThis.__manualState=state;\n})();',manualContext);
+manualContext.__manualState.strategy={purpose:'evolution'};manualContext.__manualState.draft=manualContext.window.ResearchUI.sampleToDraft(allFive);
+manualContext.__manualState.evolution=manualContext.window.ResearchUI.normalizeEvolution(allFive);
+manualContext.__manualState.bars=rows;manualContext.__manualState.maCache=cache;
+manualContext.window.ResearchUI.markDirectionManual();manualContext.window.ResearchUI.syncEvolutionAnnotations();
+assert.equal(manualContext.__manualState.evolution.evolution_direction,null);
+assert.equal(manualContext.__manualState.evolution.evolution_direction_source,'manual','manual unknown is not replaced by the trend suggestion');
+console.log('evolution explicit clear and manual unknown tests passed');
+
+const focusBars=Array.from({length:900},(_,i)=>({time:i+1}));
+const ordinaryFocus={context:{start_time:101,end_time:200,low:1,high:2},entry_candles:{start_time:800,end_time:805,low:1,high:2}};
+const ordinaryRange=ui.sampleFocusRange(ordinaryFocus,focusBars,'entry');
+assert.deepEqual(JSON.parse(JSON.stringify(ordinaryRange)),{from:101,to:200},'ordinary context still takes precedence over distant candle annotations');
+const mixedEvolution={overall_range:{start_time:101,end_time:200,low:1,high:2},entry_candles:{start_time:800,end_time:805,low:1,high:2}};
+const mixedRange=ui.sampleFocusRange(mixedEvolution,focusBars,'evolution');
+assert.ok(mixedRange.from<=101&&mixedRange.to>=805,'evolution includes both legacy and new annotation anchors');
+console.log('evolution and ordinary focus regression tests passed');

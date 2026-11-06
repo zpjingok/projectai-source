@@ -272,13 +272,38 @@ class Store:
                     projection = project_exit_evidence(s, snapshot)
                 except (OSError, ValueError, json.JSONDecodeError):
                     projection = project_exit_evidence({**s, "exit_review":{**(s.get("exit_review") or {}), "judgment_time":None}}, {"bars": []})
-                    projection["cutoff"] = (s.get("exit_review") or {}).get("judgment_time")
-                    projection["evidence_id"] = f"exit-review-evidence:{s.get('strategy_id', '')}:{s['id']}:{s.get('revision', 1)}:{projection['cutoff']}"
+                    projection["cutoff"] = (s.get('post_entry_evolution') or {}).get('evidence_cutoff', (s.get("exit_review") or {}).get("judgment_time"))
+                    if s.get('post_entry_evolution') is None:
+                        projection["evidence_id"] = f"exit-review-evidence:{s.get('strategy_id', '')}:{s['id']}:{s.get('revision', 1)}:{projection['cutoff']}"
                     if projection["cutoff"] is not None: projection["status"] = "snapshot_unavailable"
                 self._write(projection_file, projection)
                 row["exit_review_evidence_path"] = str(projection_file.relative_to(root)).replace("\\", "/")
+                if s.get('post_entry_evolution') is not None:
+                    observation = s['post_entry_evolution']
+                    row['post_entry_evolution_evidence_path'] = row['exit_review_evidence_path']
+                    row['post_entry_evolution'] = {k: observation.get(k) for k in
+                        ('state', 'direction_mode', 'direction_basis', 'linked_entry', 'overall_range', 'evidence_cutoff')}
+                    row['post_entry_evolution']['state'] = projection.get('human_review', {}).get('state')
+                    row['direction'] = s.get('direction')
+                    row['automatic_intervals'] = projection.get('automatic_intervals', [])
+                    row['state_availability'] = projection.get('human_review', {}).get('state_status')
+                er = s.get("exit_review") or {}
+                row["warning_type"] = er.get("warning_type")
+                row["intent"] = er.get("intent")
+                if er.get("s_anchor"):
+                    row["s_anchor"] = {"time": er["s_anchor"].get("time"), "s_period": er["s_anchor"].get("s_period")}
+                row["event_id"] = (s.get("research_meta") or {}).get("event_id")
+                row["looked_at"] = er.get("looked_at", [])
+                m = projection.get("measurements") or {}
+                row["measurements_summary"] = {
+                    "status": m.get("status", "unknown"),
+                    "reference_leg_status": (m.get("reference_leg") or {}).get("status", "unknown"),
+                    "items_count": len(m.get("items", [])),
+                }
             index.append(row)
             refs.append({"sample_id":s["id"],"revision":s.get("revision",1),"sample_path":row["sample_path"],"dataset_id":s.get("dataset_id"),"snapshot_path":s.get("snapshot_path"),**({"exit_review_evidence_path":row["exit_review_evidence_path"]} if "exit_review_evidence_path" in row else {})})
+            if 'post_entry_evolution_evidence_path' in row:
+                refs[-1]['post_entry_evolution_evidence_path'] = row['post_entry_evolution_evidence_path']
         self._write(paths["sample_index"],{"schema":"continuous-sample-index/v1","strategy_id":sid,"storage_epoch":contract["storage_epoch"],"refreshed_at":now(),"sample_count":len(index),"samples":index})
         from matching_store import MatchingStore
         evidence=MatchingStore(self,lambda *_:None,recover=False).reviewed_evidence(sid)
@@ -768,12 +793,48 @@ class Store:
         if render_chart: raise ValueError("static_chart_generation_disabled")
         if idempotent and source_match is None: raise ValueError("idempotent collection requires source_match")
         payload = normalize_sample(payload)
+        from post_entry_evolution import is_observation, resolve_link, enrich_observation
+        if is_observation(payload):
+            payload, linked_snapshot = resolve_link(self, sid, payload)
+            snapshot = linked_snapshot or payload.get('dataset_snapshot') or payload.get('snapshot')
+            if not snapshot:
+                raise ValueError('post-entry observation requires a frozen snapshot')
+            payload = enrich_observation(payload, snapshot['bars'])
+            if linked_snapshot is not None:
+                payload['dataset_snapshot'] = linked_snapshot
         if "correction_history" in payload: raise ValueError("correction_history is server-owned")
         if "source_match" in payload: raise ValueError("source_match is server-owned")
         if "source_annotation" in payload: raise ValueError("source_annotation is server-owned")
         with self._lock():
             d = self._load(); item = d["strategies"].get(sid)
             if not item: raise KeyError("strategy not found")
+            entry_continuation = item.get('purpose', 'entry') == 'entry' and item.get('research_object', 'ma') == 'ma'
+            request_id = payload.get('client_request_id') if is_observation(payload) or entry_continuation else None
+            request_digest = None
+            if request_id:
+                if not isinstance(request_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{8,128}', request_id):
+                    raise ValueError('invalid client_request_id')
+                # Keep retry identity independent of generated provenance and
+                # snapshot serialization. The request still covers every
+                # editable annotation and the fixed market-data identity.
+                request_content = {k: payload.get(k) for k in (
+                    'schema_version', 'purpose', 'research_object', 'focus_ma_periods',
+                    'contract_id', 'timeframe', 'dataset_id', 'direction', 'category',
+                    'outcome', 'ma_config', 'note', 'title', 'entry_time', 'exit_time',
+                    'entry_price_mode', 'exit_price_mode', 'main_judgment_time',
+                    'observation_time', 'confirmation_time', 'context', 'context_note', 'entry_region',
+                    'entry_ma', 'entry_candles', 'exit_ma', 'exit_candles',
+                    'entry_stop_loss', 'process_stages', 'research_meta',
+                    'add_position_points', 'add_position_stop_losses', 'exit_review',
+                    'post_entry_evolution', 'ma_segments')}
+                request_digest = hashlib.sha256(canonical_json_bytes(request_content)).hexdigest()
+                prior = next((s for s in self.samples(sid, include_deleted=True) if s.get('client_request_id') == request_id), None)
+                if prior is not None:
+                    if prior.get('client_request_digest') != request_digest:
+                        raise ValueError('client_request_id already exists with different content')
+                    return prior
+            if 'client_request_digest' in payload:
+                raise ValueError('client_request_digest is server-owned')
             if payload.get("purpose", item.get("purpose", "entry")) != item.get("purpose", "entry"):
                 raise ValueError("sample purpose does not match strategy purpose")
             payload.setdefault("purpose", item.get("purpose", "entry"))
@@ -813,6 +874,8 @@ class Store:
             self._save(d)
             stamp = now()
             sample = {**payload, "id": sample_id, "strategy_id": sid, "revision": 1, "deleted": False, "created_at": stamp, "updated_at": stamp}
+            if request_digest:
+                sample['client_request_digest'] = request_digest
             if item.get("purpose") != "evolution":
                 sample["entry_price_mode"] = payload.get("entry_price_mode", "close")
                 sample["exit_price_mode"] = payload.get("exit_price_mode", "close")
@@ -836,6 +899,17 @@ class Store:
             item = self._item(sid); p = self._machine_dir(item, "samples") / f"{sample_id}.json"
             if not p.exists(): raise KeyError("sample not found")
             old = json.loads(p.read_text(encoding="utf-8"))
+            from post_entry_evolution import is_observation, resolve_link, enrich_observation
+            if is_observation(old) and 'post_entry_evolution' in payload and payload['post_entry_evolution'] is None:
+                raise ValueError('post-entry observation type is immutable')
+            if is_observation(old) and 'post_entry_evolution' in payload:
+                before = old['post_entry_evolution'].get('linked_entry') or {}
+                after = (payload['post_entry_evolution'] or {}).get('linked_entry') or {}
+                if any(before.get(key) != after.get(key) for key in ('strategy_id', 'sample_id', 'revision')):
+                    raise ValueError('linked entry provenance is immutable; save a new observation')
+            for key in ('client_request_id', 'client_request_digest'):
+                if key in payload and payload[key] != old.get(key):
+                    raise ValueError(f'{key} is immutable for a sample')
             if expected_revision is not None and expected_revision != old.get("revision",1): raise ValueError("revision_conflict")
             old_purpose=old.get("purpose",self._item(sid).get("purpose","entry"))
             if old_purpose != self._item(sid).get("purpose", "entry"):
@@ -854,6 +928,13 @@ class Store:
             if "decision_time" in patch and "entry_time" not in patch: patch["entry_time"] = patch["decision_time"]
             if "correction_history" in patch and patch["correction_history"] != old.get("correction_history",[]): raise ValueError("correction_history is server-owned")
             merged = normalize_sample({**old, **patch}); merged["purpose"]=old_purpose; merged.update({"id": sample_id, "strategy_id": sid, "deleted": False}); self._validate(merged)
+            if is_observation(merged):
+                merged, linked_snapshot = resolve_link(self, sid, merged)
+                _, frozen = load_verified_snapshot(self.project, self._folder_path(item), old)
+                merged = enrich_observation(merged, frozen['bars'])
+                # An observation always retains its original frozen market view.
+                if linked_snapshot is not None and canonical_json_bytes(linked_snapshot) != canonical_json_bytes(frozen):
+                    raise ValueError('linked entry snapshot differs from observation snapshot')
             read_review_prompt(EVOLUTION_PROMPT_VERSION if item.get("purpose") == "evolution" else PROMPT_VERSION)
             if item.get("purpose") != "evolution":
                 merged["entry_price_mode"] = merged.get("entry_price_mode", "close")
@@ -862,7 +943,7 @@ class Store:
             # for which newer optional fields were absent.
             comparable_old = normalize_sample(old)
             comparable_new = {k:v for k,v in merged.items() if k not in ("dataset_snapshot", "snapshot")}
-            if old_purpose == "exit":
+            if old_purpose in ("exit", "evolution"):
                 # Enrichment may add absent empty source-status fields; they
                 # are not a user change and must not manufacture a revision.
                 for key in ("status", "warning", "conflicts"):
@@ -880,7 +961,7 @@ class Store:
                 submitted_snapshot = payload.get("dataset_snapshot", payload.get("snapshot"))
                 if submitted_snapshot is None:
                     return old
-                if (old_purpose == "exit" or legacy_role_roundtrip) and old.get("snapshot_path"):
+                if (old_purpose in ("exit", "evolution") or legacy_role_roundtrip) and old.get("snapshot_path"):
                     try:
                         _, old_snapshot = load_verified_snapshot(self.project, self._folder_path(item), old)
                     except (OSError, ValueError, json.JSONDecodeError):

@@ -1,0 +1,59 @@
+== 30m-240m odd n=7 bg n=259968
+  (cond. AUC: positives with counter body>=0.5u n=3 vs bg counter bars n=43368)
+  T1_snap                      AUC=0.730  condAUC=0.709  pos_med=0.68 bg_med=0.28
+  T2_frac_x_newext             AUC=0.765  condAUC=0.779  pos_med=0.45 bg_med=0.00
+  T3_stretchP                  AUC=0.739  condAUC=0.827  pos_med=3.26 bg_med=2.04
+  T4_stretchP_x_frac           AUC=0.753  condAUC=0.754  pos_med=1.40 bg_med=0.68
+  T5_cb_minus_legmax           AUC=0.704  condAUC=0.668  pos_med=-0.67 bg_med=-1.11
+  T6_range_expansion           AUC=0.588  condAUC=0.627  pos_med=1.13 bg_med=1.00
+  T7_stretchP_x_rangeexp       AUC=0.611  condAUC=0.835  pos_med=0.53 bg_med=0.00
+  T8_snap_plus_stretch         AUC=0.759  condAUC=0.811  pos_med=2.46 bg_med=1.51
+  T9_Xp_pct120                 AUC=0.731  condAUC=0.817  pos_med=0.90 bg_med=0.70
+  T10_Xp_x_drop                AUC=0.741  condAUC=0.807  pos_med=2.26 bg_med=1.14
+  T11_Xpct_x_frac              AUC=0.712  condAUC=0.635  pos_med=0.43 bg_med=0.24
+  T12_cmove_over_q90           AUC=0.818  condAUC=0.689  pos_med=0.67 bg_med=-0.03
+  T13_K_vs_MA5_velocity        AUC=0.917  condAUC=0.782  pos_med=0.84 bg_med=0.04
+  T14_snap_v5prior_minus_v1    AUC=0.905  condAUC=0.843  pos_med=1.11 bg_med=0.05
+  T15_multiMA_vel_plus_cmove   AUC=0.905  condAUC=0.827  pos_med=0.87 bg_med=0.04
+  T16_snap_x_Xpct              AUC=0.921  condAUC=0.892  pos_med=0.98 bg_med=0.02
+  T17_snap_x_posprior          AUC=0.868  condAUC=0.924  pos_med=0.30 bg_med=0.00
+  T18_climax_Xpct_x_rangeexp   AUC=0.602  condAUC=0.779  pos_med=0.12 bg_med=-0.00
+== 1d+ odd n=10 bg n=29254
+  (cond. AUC: positives with counter body>=0.5u n=3 vs bg counter bars n=5402)
+  T1_snap                      AUC=0.614  condAUC=0.798  pos_med=1.00 bg_med=0.27
+  T2_frac_x_newext             AUC=0.690  condAUC=0.917  pos_med=0.29 bg_med=0.00
+  T3_stretchP                  AUC=0.669  condAUC=0.820  pos_med=2.99 bg_med=1.94
+  T4_stretchP_x_frac           AUC=0.638  condAUC=0.886  pos_med=1.38 bg_med=0.65
+  T5_cb_minus_legmax           AUC=0.524  condAUC=0.763  pos_med=-0.94 bg_med=-1.12
+  T6_range_expansion           AUC=0.664  condAUC=0.795  pos_med=1.48 bg_med=1.00
+  T7_stretchP_x_rangeexp       AUC=0.695  condAUC=0.874  pos_med=1.19 bg_med=0.00
+  T8_snap_plus_stretch         AUC=0.668  condAUC=0.809  pos_med=2.84 bg_med=1.44
+  T9_Xp_pct120                 AUC=0.689  condAUC=0.715  pos_med=0.88 bg_med=0.71
+  T10_Xp_x_drop                AUC=0.651  condAUC=0.807  pos_med=4.01 bg_med=1.07
+  T11_Xpct_x_frac              AUC=0.639  condAUC=0.842  pos_med=0.31 bg_med=0.24
+  T12_cmove_over_q90           AUC=0.620  condAUC=0.763  pos_med=0.17 bg_med=-0.03
+  T13_K_vs_MA5_velocity        AUC=0.711  condAUC=0.876  pos_med=0.58 bg_med=0.03
+  T14_snap_v5prior_minus_v1    AUC=0.686  condAUC=0.838  pos_med=0.60 bg_med=0.04
+  T15_multiMA_vel_plus_cmove   AUC=0.698  condAUC=0.857  pos_med=0.51 bg_med=0.03
+  T16_snap_x_Xpct              AUC=0.689  condAUC=0.838  pos_med=0.52 bg_med=0.02
+  T17_snap_x_posprior          AUC=0.734  condAUC=0.855  pos_med=0.08 bg_med=0.00
+  T18_climax_Xpct_x_rangeexp   AUC=0.693  condAUC=0.847  pos_med=0.32 bg_med=0.00
+
+per-sample (odd):
+  S-0001 30m   T1_=1.27 T2_=0.48 T3_=4.96 T4_=2.40 T5_=0.13 T6_=1.46 T7_=1.88 T8_=3.75 T9_=0.90 T10=6.31 T11=0.43 T12=1.11 T13=1.86 T14=2.01 T15=1.83 T16=1.81 T17=0.97 T18=0.34
+  S-0003 1d    T1_=3.00 T2_=1.00 T3_=5.99 T4_=5.99 T5_=1.73 T6_=2.79 T7_=6.14 T8_=5.99 T9_=0.97 T10=17.97 T11=0.97 T12=2.83 T13=3.15 T14=3.99 T15=2.95 T16=3.89 T17=3.42 T18=1.00
+  S-0005 1d    T1_=-0.60 T2_=0.00 T3_=1.65 T4_=0.44 T5_=-2.61 T6_=0.38 T7_=-1.58 T8_=0.22 T9_=0.76 T10=0.49 T11=0.20 T12=0.02 T13=0.40 T14=0.29 T15=0.21 T16=0.22 T17=0.01 T18=-0.73
+  S-0007 1d    T1_=0.37 T2_=0.30 T3_=3.27 T4_=0.99 T5_=-0.75 T6_=0.95 T7_=-0.18 T8_=2.01 T9_=0.98 T10=1.22 T11=0.30 T12=0.21 T13=0.75 T14=0.84 T15=0.60 T16=0.83 T17=0.13 T18=-0.05
+  S-0009 240m  T1_=0.28 T2_=0.00 T3_=1.76 T4_=1.27 T5_=-0.82 T6_=0.94 T7_=-0.11 T8_=1.16 T9_=0.71 T10=1.28 T11=0.51 T12=0.46 T13=0.84 T14=0.83 T15=0.61 T16=0.59 T17=0.17 T18=-0.04
+  S-0011 2d    T1_=1.17 T2_=0.50 T3_=3.93 T4_=1.96 T5_=-0.85 T6_=1.39 T7_=1.29 T8_=3.13 T9_=0.99 T10=4.59 T11=0.49 T12=0.56 T13=1.05 T14=1.11 T15=0.97 T16=1.10 T17=0.31 T18=0.33
+  S-0013 2d    T1_=1.17 T2_=0.28 T3_=5.72 T4_=1.63 T5_=-1.04 T6_=1.47 T7_=2.20 T8_=4.03 T9_=1.00 T10=6.68 T11=0.28 T12=-0.35 T13=0.31 T14=0.20 T15=0.31 T16=0.20 T17=0.00 T18=0.38
+  S-0015 120m  T1_=0.34 T2_=0.17 T3_=4.24 T4_=0.70 T5_=-1.89 T6_=1.13 T7_=0.53 T8_=2.46 T9_=0.97 T10=1.46 T11=0.16 T12=-0.11 T13=0.56 T14=0.69 T15=0.42 T16=0.67 T17=0.00 T18=0.12
+  S-0017 30m   T1_=0.57 T2_=0.35 T3_=2.25 T4_=0.80 T5_=-1.01 T6_=0.55 T7_=-1.36 T8_=1.69 T9_=0.72 T10=1.28 T11=0.25 T12=0.46 T13=0.71 T14=0.66 T15=0.70 T16=0.47 T17=0.10 T18=-0.43
+  S-0019 120m  T1_=0.68 T2_=0.45 T3_=3.34 T4_=1.52 T5_=-0.67 T6_=0.93 T7_=-0.25 T8_=2.35 T9_=0.93 T10=2.26 T11=0.42 T12=0.67 T13=1.09 T14=1.11 T15=0.92 T16=1.02 T17=0.30 T18=-0.07
+  S-0021 60m   T1_=1.40 T2_=0.58 T3_=2.43 T4_=1.40 T5_=-0.34 T6_=1.62 T7_=1.16 T8_=2.62 T9_=0.83 T10=3.40 T11=0.48 T12=1.03 T13=0.76 T14=1.18 T15=0.87 T16=0.98 T17=0.33 T18=0.40
+  S-0023 2d    T1_=0.84 T2_=0.21 T3_=5.39 T4_=1.12 T5_=-2.32 T6_=2.05 T7_=3.87 T8_=3.54 T9_=1.00 T10=4.54 T11=0.21 T12=-1.67 T13=-0.55 T14=-0.74 T15=-0.62 T16=-0.74 T17=0.00 T18=0.72
+  S-0025 60m   T1_=2.08 T2_=0.97 T3_=3.26 T4_=3.17 T5_=0.62 T6_=1.93 T7_=2.14 T8_=3.72 T9_=0.95 T10=6.80 T11=0.92 T12=1.47 T13=1.39 T14=1.97 T15=1.41 T16=1.87 T17=0.81 T18=0.62
+  S-0027 2d    T1_=1.70 T2_=0.87 T3_=2.71 T4_=2.35 T5_=-0.05 T6_=1.50 T7_=1.09 T8_=3.05 T9_=0.77 T10=4.60 T11=0.67 T12=1.05 T13=1.15 T14=1.27 T15=1.06 T16=0.98 T17=0.24 T18=0.31
+  S-0029 1d    T1_=-1.11 T2_=0.00 T3_=-0.16 T4_=0.00 T5_=-1.90 T6_=1.64 T7_=0.00 T8_=-1.11 T9_=0.53 T10=0.00 T11=0.33 T12=-0.22 T13=-0.92 T14=-0.80 T15=-0.76 T16=-0.42 T17=0.00 T18=0.26
+  S-0031 5d    T1_=-1.96 T2_=0.00 T3_=-0.26 T4_=0.00 T5_=-1.58 T6_=0.54 T7_=-0.00 T8_=-1.96 T9_=0.19 T10=0.00 T11=0.04 T12=0.13 T13=0.35 T14=0.37 T15=0.41 T16=0.07 T17=0.03 T18=-0.12
+  S-0033 5d    T1_=1.29 T2_=0.92 T3_=2.69 T4_=2.46 T5_=0.02 T6_=1.71 T7_=1.44 T8_=2.64 T9_=0.78 T10=3.47 T11=0.71 T12=1.08 T13=1.18 T14=1.36 T15=1.10 T16=1.05 T17=0.37 T18=0.42

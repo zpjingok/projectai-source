@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MA20 Slope Review</title>
+<style>
+/* Layout: small multiples, one card per reviewed example, all on the same speed scale. Offline: system fonts only. */
+:root {
+  color-scheme: light;
+  --paper: #f3f4f7; --surface: #ffffff; --ink: #1a1e26; --ink-2: #555c69; --ink-3: #8a909c; --rule: #dce0e6;
+  --accent: #3446c4; --veil: rgba(243, 244, 247, 0.75); --ok: #1f7a46; --bad: #b3261e; --soso: #8a6d00;
+  --ma10: #1a1e26; --ma20: #e52db7; --ma35: #ff5400; --ma60: #2d871b;
+  --f-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --f-data: "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --paper: #111318; --surface: #191c22; --ink: #e9ebef; --ink-2: #a6adb9; --ink-3: #737a87; --rule: #2b3039;
+    --accent: #95a1ff; --veil: rgba(17, 19, 24, 0.75); --ok: #52c383; --bad: #f07a72; --soso: #d9b54a; --ma10: #e9ebef; --ma60: #52b843; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+.wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: 16px; }
+h1 { font-size: 26px; margin: 0; text-wrap: balance; }
+.zh { display: block; font-size: 0.82em; color: var(--ink-2); font-weight: 400; }
+.zhi { font-size: 0.82em; color: var(--ink-2); margin-left: 4px; }
+.lede { margin: 0; max-width: 80ch; color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 18px; height: 2px; vertical-align: middle; margin-right: 4px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 7px); height: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; min-width: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; }
+.title { font-weight: 700; }
+.mono { font-family: var(--f-data); font-variant-numeric: tabular-nums; font-size: 12px; color: var(--ink-2); }
+.pill { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.pill.ok { color: var(--ok); } .pill.bad { color: var(--bad); } .pill.so-so { color: var(--soso); }
+.note { font-size: 12px; color: var(--ink-2); }
+svg { display: block; width: 100%; height: auto; }
+.facts { font-size: 12px; color: var(--ink-2); font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+.foot { font-size: 12px; color: var(--ink-2); max-width: 90ch; display: grid; gap: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:grid;gap:6px">
+    <h1>MA20 Slope Review<span class="zh">MA20 斜率复盘</span></h1>
+    <p class="lede">The 8 examples you reviewed. Each card shows how fast each MA moves per bar (in u, positive = in the trade direction), from 60 bars before to 20 bars after the drawn bar. The dashed line is what was already decided at the drawn bar: MA20's speed if price simply stopped moving.
+      <span class="zh">你看过的 8 个例子。每张卡是各条均线每根 K 走多快（单位 u，正 = 顺着交易方向），从画的那根之前 60 根到之后 20 根。虚线 = 在画的那根就已经确定的东西：如果价格停住不动，MA20 接下来的速度。</span></p>
+    <div class="legend">
+      <span><i style="background:var(--ma10)"></i>MA10</span>
+      <span><i style="background:var(--ma20);height:3px"></i>MA20</span>
+      <span><i style="background:var(--ma35)"></i>MA35</span>
+      <span><i style="background:var(--ma60)"></i>MA60</span>
+      <span><i class="dash"></i>MA20 if price stops <span class="zhi">价格不动时的 MA20</span></span>
+    </div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <div class="foot">
+    <div>Grey area = after the drawn bar. You could see it in the anatomy page; nothing at the drawn bar can use it.<span class="zh">灰色 = 画之后。解剖台里你看得到，但画的那根当时用不到。</span></div>
+    <div>Speed = MA change per bar ÷ u at the drawn bar, so all cards share one scale. Zero line = flat.<span class="zh">速度 = 每根 K 均线变化 ÷ 画的那根的 u，所有卡同一把尺子。零线 = 走平。</span></div>
+    <div class="mono">e08_backtest/runs/2026-11-05_24_入场解剖演示_claude/ma20_slope.html</div>
+  </div>
+</div>
+<script>
+const D = __DATA__;
+const VERD = { ok: ["OK", "你说好"], bad: ["Not good", "你说不好"], "so-so": ["So-so", "稍微好点"] };
+const NOTE_EN = { "MA10 and MA20 formed a worsening evolution (劣性演变)": "MA10 and MA20 formed a worsening evolution", "MA20 visibly slowing (减缓)": "MA20 visibly slowing", "slightly better (稍微好点)": "slightly better" };
+const NOTE_ZH = { "MA10 and MA20 formed a worsening evolution (劣性演变)": "MA10 和 MA20 形成了劣性演变", "MA20 visibly slowing (减缓)": "MA20 肉眼看减缓了", "slightly better (稍微好点)": "稍微好点" };
+let lo = 0, hi = 0;
+D.forEach((e) => { Object.values(e.speed).forEach((a) => a.forEach((v) => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } })); e.frozen20.forEach((v) => { lo = Math.min(lo, v); hi = Math.max(hi, v); }); });
+lo = Math.max(lo, -0.6); hi = Math.min(hi, 0.8);
+const W = 520, H = 200, PL = 34, PR = 8, PT = 8, PB = 22;
+const fmt = (x) => (x >= 0 ? "+" : "") + x.toFixed(3);
+function card(e) {
+  const n = e.speed["20"].length, at = e.at;
+  const xs = (i) => PL + (i + 0.5) * (W - PL - PR) / n;
+  const ys = (v) => PT + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * (H - PT - PB);
+  const p = [];
+  [-0.4, -0.2, 0, 0.2, 0.4, 0.6].filter((v) => v >= lo && v <= hi).forEach((v) => {
+    p.push(`<line x1="${PL}" x2="${W - PR}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--rule)" stroke-width="${v === 0 ? 1.4 : 1}"/>`);
+    p.push(`<text x="${PL - 4}" y="${ys(v) + 4}" text-anchor="end" font-size="10" fill="var(--ink-3)" font-family="var(--f-data)">${v.toFixed(1)}</text>`);
+  });
+  const line = (arr, col, w) => { const pts = []; arr.forEach((v, i) => { if (v != null) pts.push(`${xs(i).toFixed(1)},${ys(v).toFixed(1)}`); }); return `<polyline fill="none" stroke="${col}" stroke-width="${w}" points="${pts.join(" ")}"/>`; };
+  p.push(line(e.speed["60"], "var(--ma60)", 1.2), line(e.speed["35"], "var(--ma35)", 1.2), line(e.speed["10"], "var(--ma10)", 1.2), line(e.speed["20"], "var(--ma20)", 2.6));
+  const fz = [[xs(at), ys(e.speed["20"][at])]].concat(e.frozen20.map((v, h) => [xs(at + h + 1), ys(v)])).filter((q) => q[0] <= W - PR);
+  p.push(`<polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" points="${fz.map((q) => q.join(",")).join(" ")}"/>`);
+  const x0 = xs(at) + (W - PL - PR) / n / 2;
+  p.push(`<rect x="${x0}" y="${PT}" width="${W - PR - x0}" height="${H - PT - PB}" fill="var(--veil)"/>`);
+  p.push(`<line x1="${xs(at)}" x2="${xs(at)}" y1="${PT}" y2="${H - PB}" stroke="var(--ink)" stroke-width="1"/>`);
+  p.push(`<text x="${xs(at)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--ink-2)">drawn bar 画的那根</text>`);
+  p.push(`<text x="${PL}" y="${H - 6}" font-size="10" fill="var(--ink-3)">−60</text><text x="${W - PR}" y="${H - 6}" text-anchor="end" font-size="10" fill="var(--ink-3)">+20</text>`);
+  const v20 = e.speed["20"], pre = v20.slice(at - 20, at + 1).filter((v) => v != null);
+  const peak = Math.max(...v20.slice(0, at + 1).filter((v) => v != null));
+  const [ven, vzh] = VERD[e.verdict];
+  const noteEn = NOTE_EN[e.note] || "", noteZh = NOTE_ZH[e.note] || "";
+  return `<div class="card">
+    <div class="head"><span class="title">${e.contract} · ${e.tf} · ${e.dir === "long" ? "Long 多" : "Short 空"}</span><span class="pill ${e.verdict}">${ven} · ${vzh}</span></div>
+    <div class="mono">${e.time} · 1u ≈ ${e.u} pts</div>
+    ${noteEn ? `<div class="note">${noteEn}<span class="zhi">${noteZh}</span></div>` : ""}
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="MA speeds around the drawn bar">${p.join("")}</svg>
+    <div class="facts">MA20 at drawn bar ${fmt(v20[at])} · 60-bar peak ${fmt(peak)} · if price stops, 5 bars later ${fmt(e.frozen20[4])}<span class="zhi">画的那根 MA20 速度 / 60 根峰值 / 价格不动 5 根后</span></div>
+  </div>`;
+}
+document.getElementById("grid").innerHTML = D.map(card).join("");
+</script>
+</body>
+</html>

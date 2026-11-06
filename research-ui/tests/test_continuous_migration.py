@@ -8,6 +8,8 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sandbox_http import sandbox_http_server, temporary_directory
 from unittest.mock import patch
 
 HERE = Path(__file__).parents[1]
@@ -225,7 +227,7 @@ class ContinuousMigrationTests(unittest.TestCase):
         (batch_root / "B-legacy.reviewed-matches.json").write_text(json.dumps({"matching_evidence": {"reviewed_count": 1, "unreviewed_count": 0}}), encoding="utf-8")
         old_store = Handler.store
         Handler.store = self.store
-        httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        httpd = sandbox_http_server(Handler)
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
         thread.start()
         try:

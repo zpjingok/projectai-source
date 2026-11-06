@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+sys.path.insert(0, str(Path(__file__).parent))
 import store as store_module
 from store import Store, PROMPT_VERSION, EVOLUTION_PROMPT_VERSION
 from test_evolution_v3 import evolution_sample, bars

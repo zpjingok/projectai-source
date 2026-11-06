@@ -1,0 +1,290 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+from typing import Any, Callable, Dict
+
+from ma_annotations import enrich_ma_segments
+
+
+def _live_state_dir(project_root: Path) -> Path:
+    return Path(project_root) / "live_monitor" / "state"
+
+
+def _read_json(path: Path, default: Any) -> Any:
+    if not path.is_file():
+        return default
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def _atomic_write_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(path)
+
+
+def _refresh_markdown_board(project_root: Path) -> None:
+    try:
+        live_dir = Path(project_root) / "live_monitor"
+        if str(live_dir) not in sys.path:
+            sys.path.insert(0, str(live_dir))
+        import paper_ledger
+        paper_ledger.write_markdown_board(_live_state_dir(project_root))
+    except Exception:
+        pass
+
+
+def get_summary(project_root: Path) -> Dict[str, Any]:
+    state_dir = _live_state_dir(project_root)
+    cfg = _read_json(Path(project_root) / "live_monitor" / "config.json", {})
+    heartbeat = _read_json(state_dir / "heartbeat.json", {"status": "not_started"})
+    signals_doc = _read_json(state_dir / "signals_index.json", {"signals": []})
+    positions_doc = _read_json(state_dir / "positions.json", {"open_positions": {}, "closed_positions": []})
+
+    signals = list(signals_doc.get("signals", []))
+    raw_open = positions_doc.get("open_positions") or []
+    open_positions = list(raw_open.values()) if isinstance(raw_open, dict) else list(raw_open)
+    closed_positions = list(positions_doc.get("closed_positions") or [])
+
+    norm_signals: list[dict[str, Any]] = []
+    for s in signals:
+        sc = dict(s)
+        sc["signal_dt"] = sc.get("signal_dt") or (sc.get("signal_source_time") or "")[:19].replace("T", " ")
+        if sc.get("exit_marker"):
+            em = dict(sc["exit_marker"])
+            if em.get("pnl_pct") is None:
+                em["pnl_pct"] = round(float(em.get("realized_return_pct") or 0.0) * 100, 2)
+            if em.get("bars_held") is None:
+                em["bars_held"] = em.get("hold_bars", 0)
+            if not em.get("exit_reason"):
+                em["exit_reason"] = em.get("exit_reason_cn") or "平仓"
+            sc["exit_marker"] = em
+        norm_signals.append(sc)
+
+    norm_open: list[dict[str, Any]] = []
+    for p in open_positions:
+        pc = dict(p)
+        pc["entry_dt"] = pc.get("entry_dt") or (pc.get("signal_source_time") or "")[:19].replace("T", " ")
+        pc["bars_held"] = pc.get("bars_held") if pc.get("bars_held") is not None else pc.get("hold_bars", 0)
+        pc["last_price"] = pc.get("current_price", pc.get("entry_price"))
+        if pc.get("unrealized_pnl_pct") is None:
+            pc["unrealized_pnl_pct"] = round(float(pc.get("unrealized_return_pct") or 0.0) * 100, 2)
+        norm_open.append(pc)
+
+    norm_closed: list[dict[str, Any]] = []
+    for p in closed_positions:
+        pc = dict(p)
+        pc["entry_dt"] = pc.get("entry_dt") or (pc.get("signal_source_time") or "")[:19].replace("T", " ")
+        pc["exit_dt"] = pc.get("exit_dt") or (pc.get("exit_source_time") or "")[:19].replace("T", " ")
+        pc["bars_held"] = pc.get("bars_held") if pc.get("bars_held") is not None else pc.get("hold_bars", 0)
+        pc["exit_reason"] = pc.get("exit_reason_cn") or pc.get("exit_reason", "平仓")
+        pc["last_price"] = pc.get("exit_price", pc.get("current_price", pc.get("entry_price")))
+        if pc.get("pnl_pct") is None:
+            pc["pnl_pct"] = round(float(pc.get("realized_return_pct") or 0.0) * 100, 2)
+        norm_closed.append(pc)
+
+    tier1_count = sum(1 for s in signals if s.get("tier") == "tier1_action")
+    tier2_count = sum(1 for s in signals if s.get("tier") == "tier2_watch")
+    fractal_count = sum(1 for s in signals if s.get("signal_type") == "fractal_penetration")
+    unreviewed_count = sum(1 for s in signals if not s.get("reviewed"))
+
+    return {
+        "heartbeat": heartbeat,
+        "signals": norm_signals,
+        "open_positions": norm_open,
+        "closed_positions": norm_closed[:50],
+        "counts": {
+            "total_signals": len(signals),
+            "tier1_count": tier1_count,
+            "tier2_count": tier2_count,
+            "fractal_count": fractal_count,
+            "unreviewed_count": unreviewed_count,
+            "open_positions_count": len(open_positions),
+        },
+        "target_strategy_id": cfg.get("target_strategy_id_for_review", "STR-V2-0012"),
+    }
+
+
+def get_signal_detail(project_root: Path, signal_id: str) -> Dict[str, Any]:
+    state_dir = _live_state_dir(project_root)
+    signals_doc = _read_json(state_dir / "signals_index.json", {"signals": []})
+    signals = signals_doc.get("signals", [])
+    sig = next((s for s in signals if s.get("signal_id") == signal_id), None)
+    if sig is None:
+        raise KeyError(f"live signal not found: {signal_id}")
+
+    rel_snap = sig.get("snapshot_path") or f"snapshots/{signal_id}.json"
+    snap_path = (state_dir / rel_snap).resolve()
+    if not snap_path.is_file() or not snap_path.is_relative_to(state_dir.resolve()):
+        raise KeyError(f"live signal snapshot not found: {signal_id}")
+
+    snapshot = _read_json(snap_path, None)
+    if not isinstance(snapshot, dict) or not isinstance(snapshot.get("bars"), list):
+        raise ValueError(f"live signal snapshot is invalid: {signal_id}")
+
+    raw_draft = dict(sig.get("prefilled_sample_draft") or {})
+    rows = snapshot.get("bars", [])
+    main_jt = raw_draft.get("main_judgment_time")
+    raw_segments = list(raw_draft.get("ma_segments") or [])
+    try:
+        enriched_segments = enrich_ma_segments(
+            raw_segments,
+            rows,
+            purpose="entry",
+            research_object="ma",
+            main_judgment_time=main_jt,
+        )
+    except Exception:
+        enriched_segments = raw_segments
+
+    enriched_draft = {
+        **raw_draft,
+        "contract_id": snapshot.get("contract_id", sig.get("contract_id")),
+        "timeframe": snapshot.get("timeframe", sig.get("timeframe")),
+        "dataset_id": snapshot.get("dataset_id", sig.get("dataset_id")),
+        "ma_segments": enriched_segments,
+    }
+    return {
+        "signal": sig,
+        "dataset": snapshot,
+        "enriched_draft": enriched_draft,
+    }
+
+
+def mark_signal_reviewed(
+    project_root: Path,
+    signal_id: str,
+    *,
+    reviewed: bool = True,
+    review_note: str | None = None,
+) -> Dict[str, Any]:
+    state_dir = _live_state_dir(project_root)
+    idx_path = state_dir / "signals_index.json"
+    signals_doc = _read_json(idx_path, {"signals": []})
+    signals = signals_doc.get("signals", [])
+    sig = next((s for s in signals if s.get("signal_id") == signal_id), None)
+    if sig is None:
+        raise KeyError(f"live signal not found: {signal_id}")
+    sig["reviewed"] = bool(reviewed)
+    if review_note is not None:
+        sig["review_note"] = str(review_note)
+    _atomic_write_json(idx_path, signals_doc)
+    _refresh_markdown_board(project_root)
+    return {"signal": sig}
+
+
+def save_reviewed_sample(
+    project_root: Path,
+    store: Any,
+    signal_id: str,
+    body: Dict[str, Any],
+    bind_strategy_context_fn: Callable[..., Dict[str, Any]],
+    enrich_sample_fn: Callable[..., Dict[str, Any]],
+) -> Dict[str, Any]:
+    detail = get_signal_detail(project_root, signal_id)
+    sig = detail["signal"]
+    snapshot = detail["dataset"]
+
+    cfg = _read_json(Path(project_root) / "live_monitor" / "config.json", {})
+    default_sid = cfg.get("target_strategy_id_for_review", "STR-V2-0012")
+    requested_sid = body.get("strategy_id") or default_sid
+
+    strategies = store.list()
+    target_strategy = next((s for s in strategies if s["id"] == requested_sid), None)
+    if target_strategy is None or target_strategy.get("purpose") != "entry":
+        # Never fall back to an exit / evolution strategy: the draft is an entry MA sample.
+        target_strategy = next(
+            (s for s in strategies if s.get("purpose") == "entry" and s.get("research_object") == "ma"),
+            None,
+        )
+    if target_strategy is None:
+        raise ValueError("no available entry MA strategy found in store")
+
+    sid = target_strategy["id"]
+    payload = dict(body.get("sample") if isinstance(body.get("sample"), dict) else body)
+    payload.pop("strategy_id", None)
+    payload.pop("manual_capture_source", None)
+    payload.pop("source_match_capture", None)
+    payload["contract_id"] = snapshot["contract_id"]
+    payload["timeframe"] = snapshot["timeframe"]
+    payload["dataset_id"] = snapshot["dataset_id"]
+    payload.setdefault("direction", sig.get("direction", "long"))
+    payload.setdefault("category", "pending")
+    payload.setdefault("outcome", "success")
+    payload.setdefault("ma_config", {"periods": list(target_strategy.get("focus_ma_periods") or [3, 5, 10, 20, 35, 50, 60])})
+
+    bound = bind_strategy_context_fn(store, sid, payload)
+    enriched = enrich_sample_fn(bound, snapshot)
+    saved_sample = store.add_sample(sid, enriched, render_chart=False)
+
+    # Update signal status in signals_index.json
+    state_dir = _live_state_dir(project_root)
+    idx_path = state_dir / "signals_index.json"
+    signals_doc = _read_json(idx_path, {"signals": []})
+    for row in signals_doc.get("signals", []):
+        if row.get("signal_id") == signal_id:
+            row["reviewed"] = True
+            row["saved_sample_id"] = saved_sample["id"]
+            row["saved_strategy_id"] = sid
+            sig = row
+            break
+    _atomic_write_json(idx_path, signals_doc)
+    _refresh_markdown_board(project_root)
+
+    updated_strategy = next(x for x in store.list() if x["id"] == sid)
+    return {
+        "sample": saved_sample,
+        "strategy": updated_strategy,
+        "signal": sig,
+    }
+
+
+def _live_snapshot_digest(bars: list) -> str:
+    # Same digest as live_monitor/signal_detector.py build_snapshot_dataset().
+    return hashlib.sha256(
+        json.dumps([(b["time"], b["open"], b["high"], b["low"], b["close"]) for b in bars],
+                   separators=(",", ":")).encode("utf-8")
+    ).hexdigest()[:16]
+
+
+def resolve_live_snapshot_dataset(
+    project_root: Path,
+    contract_id: str,
+    timeframe: str,
+    dataset_id: str,
+) -> Dict[str, Any] | None:
+    """Resolve a `live_snapshot:<signal_id>:<digest>` dataset for normal sample saving (`POST /api/strategies/<sid>/samples`).
+
+    Fails closed (returns None) when the snapshot file is gone, changed, or
+    belongs to another contract/timeframe.  Rebuilding bars from current local
+    data would save a different dataset under the same frozen id.
+    """
+    if not isinstance(dataset_id, str) or not dataset_id.startswith("live_snapshot:"):
+        return None
+    parts = dataset_id.split(":")
+    if len(parts) != 3 or not parts[1] or not parts[2]:
+        return None
+    signal_id, digest = parts[1], parts[2]
+    state_dir = _live_state_dir(project_root)
+    snap_path = (state_dir / "snapshots" / f"{signal_id}.json").resolve()
+    if not snap_path.is_file() or not snap_path.is_relative_to(state_dir.resolve()):
+        return None
+    snap = _read_json(snap_path, None)
+    if not isinstance(snap, dict) or not isinstance(snap.get("bars"), list):
+        return None
+    if (snap.get("dataset_id") != dataset_id
+            or snap.get("contract_id") != contract_id
+            or snap.get("timeframe") != timeframe):
+        return None
+    try:
+        if _live_snapshot_digest(snap["bars"]) != digest:
+            return None
+    except (KeyError, TypeError):
+        return None
+    return snap

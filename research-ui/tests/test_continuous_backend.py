@@ -6,6 +6,8 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sandbox_http import sandbox_http_server, temporary_directory
 
 HERE=Path(__file__).parents[1]
 sys.path.insert(0,str(HERE))
@@ -21,7 +23,7 @@ def fixture_dataset():
 
 class ContinuousBackendTests(unittest.TestCase):
     def setUp(self):
-        self.temp=tempfile.TemporaryDirectory(prefix="continuous-backend-")
+        self.temp=temporary_directory(prefix="continuous-backend-")
         self.project=Path(self.temp.name)/"project"; self.project.mkdir()
         self.store=Store(self.project,self.project/"strategy-research-v2")
         self.strategy=self.store.create("continuous fixture")
@@ -193,7 +195,7 @@ class ContinuousBackendTests(unittest.TestCase):
         run=self.matching.start_scan(self.sid,{"rule_id":"continuous-ma","rule_version":"v1","targets":[{"contract_id":"mt4:TEST","timeframe":"60m"}]})
         result=self.wait_run(run["run_id"]); match=result["matches"][0]
         old_store,old_matching=server.Handler.store,server.Handler._matching
-        httpd=ThreadingHTTPServer(("127.0.0.1",0),server.Handler)
+        httpd=sandbox_http_server(server.Handler)
         thread=__import__("threading").Thread(target=httpd.serve_forever,daemon=True)
         try:
             server.Handler.store=self.store; server.Handler._matching=self.matching; thread.start()
@@ -225,7 +227,7 @@ class ContinuousBackendTests(unittest.TestCase):
         match=self.wait_run(run["run_id"])["matches"][0]
         self.matching.add_feedback(self.sid,run["run_id"],match["match_id"],{"outcome":"failure","pattern_fit":"mismatch","expected_revision":0})
         old_store,old_matching=server.Handler.store,server.Handler._matching
-        httpd=ThreadingHTTPServer(("127.0.0.1",0),server.Handler); thread=__import__("threading").Thread(target=httpd.serve_forever,daemon=True)
+        httpd=sandbox_http_server(server.Handler); thread=__import__("threading").Thread(target=httpd.serve_forever,daemon=True)
         try:
             server.Handler.store=self.store; server.Handler._matching=self.matching; thread.start()
             import urllib.request

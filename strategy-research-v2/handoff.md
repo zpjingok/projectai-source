@@ -1,3 +1,171 @@
+## 2026-11-06 GitHub同步检查点（发布中）
+
+- 用户确认同步，目标仍为私有zpjingok/projectai-source。含研究台46项源码/测试变更、采集及监控源码、样本/修订/研究资料和e08结果；排除运行状态、锁、AES冻结来源、未引用对象、缓存和临时测试文件。补齐.gitignore避免生成状态误入版本库。
+- 新策略冻结附件399文件（276数据集、98共享依赖、25演变证据），压缩83,657,368 bytes；逐文件ZIP及干净检出冷恢复校验通过。清单/恢复说明在checkpoints/research-materials-20261106。旧Release不覆盖。
+- 本轮重新运行frontend、MA brush、evolution、live-refresh及29项审美，全部退出码0；日志在runtime/tests/github-sync-20261106。diff --check报告既有及变更文件中的行尾/空白，未为发布批量格式化或改变人工记录。发布和远端下载结果待后续回执。
+
+## 2026-11-05 实时监控多周期穿透演进（Top 5 黄金周期对落地）
+
+- 基于 Run 21/Run 22 回测实证与用户关于“不等大级别收盘能否扣扳机、避免大止损追单”的诉求，在 `live_monitor` 中新增 `fractal_detector.py`，实现宏观定势（60m/120m/1d）与微观（3m/15m/30m）拒止扣扳机。
+- 全量接入回测排名前 5 的王牌组合：🥇 `60m -> 15m`（日内主力，PF 1.50）、🥈 `10m -> 3m`（敏捷起爆，PF 1.48）、🥉 `120m -> 30m`（隔夜波段，PF 1.47）、`1d -> 30m`（日线大波段，PF 1.46）、`120m -> 15m`（深度穿透，PF 1.44）。
+- 止损机制升级：原生记录微观尖端极窄结构止损（极值 ± 1 tick），并在 `paper_ledger.py` 中引入 `structural_stop` 真实止损撮合；相比传统 30m 大级别等收盘，单笔止损由 34 点腰斩至 10~15 点。
+- 界面与复盘联动：`research-ui`（端口 8780）看板新增 `🔥 跨周期穿透` 筛选标签；信号卡片与复盘横幅直观展示宏微观周期角色及极窄止损点；点击复盘直接载入微观执行图表与预填结构。
+- 验证：本地回放 9 个监控品种（棕榈油 P/P2701、原油 SC、菜油 OI、橡胶 RU、焦煤 JM 等），已生成 27 笔穿透信号并正确写入 snapshots；运行 172 项前端与审美测试全部通过，8780 接口与页面 200 正常响应。
+
+## 2026-11-05 样本点击聚焦切换
+
+- Astra xhigh复核、Terra high实现。独立savedAnnotationFocus按strategyId+sampleId筛选历史SVG和MA underlay，避免跨策略同号误匹配；保留底部全部标签及当前编辑草稿。首击沿用现有编辑入口，重复点击只恢复全部图层。普通保存结束编辑、新草稿、取消、策略/周期/快照切换清聚焦，keepEditor保存保留。
+- 正式8780独立页、K-好K的S-0120：样本行首击聚焦，仅编辑框可见、历史marks=0，底部labels=5；再击恢复历史marks=4、labels=5。底部S-0120标签同样验证0→4且labels=5。[聚焦画面](../runtime/tests/sample-focus-toggle-20261105/focused.jpg)、[全部画面](../runtime/tests/sample-focus-toggle-20261105/all.jpg)。未保存或修改正式记录，测试页已关闭。
+- 浏览器验收后额外补齐保存重置与快速A/B预检乱序保护，新增真实列表handler和保存路径回归；这些追加边界通过前端测试，未另做浏览器乱序回放。frontend、MA brush、research frontend通过；额外保存重置回归及日志在[frontend.log](../runtime/tests/sample-focus-toggle-20261105/frontend.log)。每日审美29项通过，既有11/3批次实际7画布出图，未评价。未同步GitHub。
+
+## 2026-11-04 标记模式滚轮缩放
+
+- 原因：setMode把handleScale.mouseWheel设为!state.mode，选工具时关闭缩放。Terra high最小修复为始终允许滚轮缩放，保留绘图模式拖动平移禁用；wheel在所有模式安排标注重绘，实际绘制手势中capture拦截滚轮。
+- 正式8780独立页面：趋势笔选中时向上滚轮，可见范围从约4月至10月变为5月至11月，工具仍选中；K-好K选入场K线后反向滚轮也正常。[验证画面](../runtime/tests/annotation-wheel-20261104/verified.jpg)。未保存正式测试样本，测试标签已关闭。
+- frontend、ma_brush、evolution_frontend三组Node通过；每日审美14+15项通过，既有11/3批次实际7画布出图，未评价。未同步GitHub。修改前快照及证据在runtime/tests/annotation-wheel-20261104。
+
+## 2026-11-04 点位与高亮统一撤销
+
+- Astra xhigh核对操作字段及边界，Terra high实施。沿用原50步历史，增加类型化点位恢复；按钮改「撤销标注（⌘Z）」。支持普通离场点、回调结束点、持仓/考虑离场点的新增、移动、取消及清除，并保持MA备注历史顺序。
+- 专项覆盖实际图表点击和清除事件、无效/同值不入栈、实时信号裁线原子恢复、无关备注保持、混合顺序、清空草稿及K线覆盖后失效。旧编辑器快照保留对应历史。代码审查额外检查后续独立入场纠正、只读页及可编辑复核采集会话。
+- 正式8780独立未保存草稿：考虑离场点从2026-08-20移到09-21，⌘Z恢复原x坐标376.20；再点按钮圆点数变0且撤销禁用。[验证画面](../runtime/tests/annotation-undo-20261104/verified.jpg)。没有保存测试样本。浏览器通道随后曾超时，已恢复并实际打开既有11/3审美批次，7画布正常，未评价或追加。
+- 每日审美14+15项Python通过；5组前端（frontend/research/evolution/ma_brush/live_auto_refresh）全部通过，日志为runtime/tests/annotation-undo-20261104/test_*.cjs.log。复核三项边界已修复并回归：后续入场纠正保留、只读不截获、可编辑复核会话按钮保持可用。未同步GitHub。编辑前文件保存在runtime/tests/annotation-undo-20261104，防止覆盖其他未提交改动。
+
+## 2026-11-04 入场后 MA 演变默认劣性
+
+- Terra（gpt-6.1-terra，high）对两处新建初始化设置adverse：ensurePostEntryEvolution与关联入场新观察。既有对象原样返回，healthy/uncertain/null/缺失状态不回填；不改后端或正式样本。
+- 前端新增独立新建、既有状态保持和真实关联新建函数用例，主前端及演变回归通过。正式8780独立页选择STR-V2-0014后adverse的aria-pressed=true；手改良性再清空，恢复劣性，未画标注时保存按钮仍禁用。[实际画面](../runtime/tests/post-entry-default-adverse-20261104/verified.jpg)。7项入场后演变、29项每日审美测试通过，既有审美批次实际7画布出图未评价。未刷新用户原页面，未保存测试样本，未同步GitHub。
+
+## 2026-11-04 实时跳动白屏与视窗漂移修复
+
+- 用户报告不操作时行情暂时白屏后恢复。已确定并回放旧代码缺陷：数据版本变化也全量setData；每轮可见跨度+3（153→156→159→162→165）；OHLC空值会setData([])；后端暂退历史/较短包会让现有视窗落在数据外。现场357份实时文件、1,362,453根的只读检查无空OHLC/逆序/重复，故不能断言用户当次故障由坏包触发。
+- 自动刷新改为先验证，再原位增量更新尾根/追加；历史修订才全量替换并保护写入失败回滚。拒绝旧尾、无重叠及丢失整个可见历史段的包，保留旧图与身份。304不触碰图表与周期状态；元数据变化更新身份，完成/缺口/时间口径变更只按需刷新覆盖层。
+- 视窗保持逻辑跨度；历史段按原可见时刻锚定，插入中间历史时不能同时保证两端时刻与固定跨度，优先左锚+缩放。原本在右端时保持右侧留白，包括固定100根窗口去首增尾连续6次、同尾补历史及追加，避免最新柱移出屏幕。
+- 轮询请求和响应两层保护关闭开关、合约/周期/图表/fetchSeq身份、冻结编辑、审美捕获、扫描证据、实时信号冻结、绘图与拖动。初始/手动切换的原加载流程未改。施工中一次替换范围过大已从匹配的项目试验副本恢复；根代理重新逐段核对selectTimeframe/selectContract/loadSnapshot/loadLiveSignalSnapshot与施工前副本相同，[恢复记录](../runtime/tests/live-whiteout-20261104/recovery-comparison.txt)。
+- Astra（gpt-6-astra,xhigh）规划并多轮独立复核；Terra（gpt-6.1-terra,high）实施。Node真实函数回归覆盖更新/元数据/304/空价/逆序/重复/旧包/截短/历史修订/插入/滚动/回滚/迟到响应；主前端、演变、实时监控面板回归及29项每日审美通过。见[刷新测试](../runtime/tests/live-whiteout-20261104/live-tests.log)、[前端](../runtime/tests/live-whiteout-20261104/frontend-tests.log)、[演变](../runtime/tests/live-whiteout-20261104/evolution-tests.log)、[实时面板](../runtime/tests/live-whiteout-20261104/live-panel-tests.log)、[审美](../runtime/tests/live-whiteout-20261104/aesthetic-tests.log)。测试日志中的simulated错误为故意验证回滚。
+- 8798独立浏览器使用正式436根OI日线副本作模拟回放：报价10187→10197；坏价包及仅218根旧包均保留436根及10197；最终新增模拟柱得到437根与10207。各次实际图形可见，7个画布，未出现空图。完整请求序列、前后截图和摘要在[runtime/tests/live-whiteout-20261104](../runtime/tests/live-whiteout-20261104/verification.json)。这些模拟报价不写正式数据。
+- 正式8780独立页读取正常、实时跳动仍开启；[正式图](../runtime/tests/live-whiteout-20261104/formal-chart.jpg)。每日审美既有11/3批次实际7画布出图，未评价/撤销/扩展。未刷新用户原页面、未写正式样本，独立回放服务已停止，临时页由浏览器自动清理。静态JS需用户先保存草稿再刷新生效；未同步GitHub。
+
+## 2026-11-04 行情演变五工具已实现
+
+- 常规栏改为趋势/入场/离场均线高亮笔及入场/离场K线框，快捷键1–5。旧总体框、阶段和关联折叠保留。首次趋势坡向优先给自动方向，再参考入场/离场K规则；W/E、下拉或手选未知优先，编辑已有方向不重推。
+- Astra（gpt-6-astra，xhigh）规划并独立复核；Terra（gpt-6.1-terra，high）分别实施前后端。schema3保存新角色、双框、演变方向/来源，不混入V2交易时点字段。后端按完成的冻结柱重建MA及K框，旧样本不注默认字段，清除必须显式[]/null，原快照不可变。
+- 隔离8797真实浏览器：3条MA20/MA3/MA35笔分别为趋势/入场/离场，入场单K与离场组合K均画出，自动long/auto_trend_ma；HTTP保存r1后从已存编辑恢复435根冻结行情与五类标注。[保存JSON](../runtime/tests/evolution-five-tools-20261104/after-save.json)、[冻结重开画面](../runtime/tests/evolution-five-tools-20261104/reopened.jpg)。
+- 随后实际清空旧标注，手选未知并重画离场组合K，保存r2；再次编辑只剩离场框，无MA/入场框，方向null/manual。dataset_id和snapshot_path相同，未被实时436根新行情替换。[r2JSON](../runtime/tests/evolution-five-tools-20261104/after-clear.json)、[核对摘要](../runtime/tests/evolution-five-tools-20261104/verification.json)。实时刷新在请求前和响应应用两层保护冻结编辑，含在途竞态回归。
+- 正式8780独立页NiceTrend已显示五工具、仍0正式案例，[正式画面](../runtime/tests/evolution-five-tools-20261104/formal-toolbar.jpg)。未刷新用户原标签页，未写正式样本。期间正式服务由既有运行流程重启，独立测试服务曾中断；无重复样本，保存前核对revision后恢复。最终读取与浏览器验证通过。
+- 根代理复跑80项Python（含旧schema/MA/审计/几何/每日审美29项）及前端主回归、演变、MA笔/底图、实时刷新5组Node全部通过；提示词改动后另跑2项生成回归通过。日志在[后端](../runtime/tests/evolution-five-tools-20261104/backend-tests.log)、[前端](../runtime/tests/evolution-five-tools-20261104/frontend-tests.log)、[刷新竞态](../runtime/tests/evolution-five-tools-20261104/live-refresh-tests.log)、[提示词](../runtime/tests/evolution-five-tools-20261104/prompt-tests.log)。
+- 每日审美使用既有2026-11-03批次实际出图（7个画布），未评价、撤销或追加批次。独立测试服务已停止，正常测试页已关闭；早先断连页受浏览器错误页控制限制未能手工关闭，交由临时页自动清理。
+- 研究提示词单一源补充schema3角色与方向解释，NiceTrend原生成稿修改前与源完全相同，已从新源生成并逐字节核对相同。未改独立入场后MA演变/审美定义。未提交或推送GitHub。
+
+## 2026-11-03 实时行情末根完成判定
+
+- Astra xhigh规划/复核，Terra high实施。live_collector复用 index_pipeline 尾柱判断，先规范化验证再识别真实尾行，记录 native_tail_completion_decision。共享历史判定与冻结样本未改。
+- 先备份实时缓存，再按原清单20合约×10原生周期单轮采集，200/200就绪；正常退出仍为 stopped，未开启后台常驻。碳酸锂30m 11/3 14:30柱 false→true，对应close_at15:00，收盘价88697及2000条数量不变；1m/120m/240m/1d也为true。[核对JSON](../runtime/tests/live-tail-completion-20261103/verification.json)、[采集日志](../runtime/tests/live-tail-completion-20261103/collection.log)、[采集前备份](../runtime/tests/live-tail-completion-20261103/before-live-cache.tar.gz)。
+- 最终专项9项、实时合并等9项、共享尾柱5项、每日审美29项通过。历史pipeline全套37项中36通过，1项因既有backTs/source-probes旧目录缺失失败，未改动该历史材料。恢复边界已补齐：日历刷新失败保留已有参考；旧缓存读取/合并失败跳过写入。新增模拟完整单轮测试触发真实合并拒绝并验证旧文件逐字节不变。最终专项通过，成功采集路径逻辑不变，无重复真实采集。[专项日志](../runtime/tests/live-tail-completion-20261103/completion-tests.log)。
+- 8780核对时连接被拒绝，未擅自重启其他任务管理的研究台；直接调用同一data_adapter确认30m读取为true。实际浏览器复查未执行。未同步GitHub。其他实时接入任务仍以其独立交接为准。
+
+## 2026-11-03 Safari 顶部策略快捷键
+
+- 增加 Option+1–4，保留 Command 入口；Option 使用 Digit1–Digit4 识别特殊字符，沿用可见顺序、上下文/手势保护与自动首工具选择。按钮 title 优先显示 ⌥，aria-keyshortcuts 同时声明 Alt 和 Meta。
+- Terra（gpt-6.1-terra，high）实施，主代理核对代码和回归。前端回归与29项每日审美测试通过。
+- Safari 实际独立标签页：原 K-好K，按 Option+1 后变为 S-Trend-Pullback-Resume，趋势线笔已选中。后续 Safari 窗口被用户切换，停止桌面操作；未声称其余三个组合已完成 Safari 实测。独立内置浏览器 Option+2 也切到入场K线并选中工具；每日审美7个画布正常出图，未评价。截图：[Option+2 后的工具状态](../runtime/tests/safari-strategy-shortcuts-20261103/verified.jpg)。无样本写入，未改浏览器快捷键设置，未同步 GitHub。
+
+## 2026-11-03 底部提示恢复时分
+
+- 用户选择沿用原有 K 线时间，暂不改为收盘时间。底部提示现为 `yyyy-mm-dd HH:mm`，复用 timeLabel，保留既有墙钟口径。此前仅日期格式由此取代。
+- 前端回归通过，验证非零时分 `2026-05-11 13:05` 与 BusinessDay 午夜。29 项每日审美测试通过。8780 实际显示 `2026-08-04 00:00`，截图见 [显示证据](../runtime/tests/chart-datetime-20261103/verified.jpg)。未保存样本，未同步 GitHub。
+
+## 2026-11-02 底部日期提示
+
+- 研究台图表底部十字光标提示改为 `yyyy-mm-dd`，仅修改显示格式，复用图表现有时间值，不改变行情时间或缩放。每日审美页面代码未改。前端回归与 29 项每日审美测试通过；8780 实际底部显示 `2026-08-07`，每日审美 7 个画布正常出图，未进行评价。截图：[显示证据](../runtime/tests/chart-date-20261102/verified.jpg)。本次未同步 GitHub。
+
+## 2026-11-02 入场均线常规绘图栏
+
+- 常规绘图栏现在只显示趋势线笔、S 线笔、回调结束点。正式本机 8780 已核对三个快捷键与对应按钮，并切到已存样本再返回当前样本，两个视图都只显示这三项。[实际画面](../runtime/tests/entry-ma-toolbar-20261102/verified.jpg)
+- 6.1 Sol 实施，Astra 独立复核专用复核与普通草稿之间的工具切换。只读核对旧样本 S-0230，冻结图的入场点、入场时刻与取价均可还原。本次只改本机，未提交或推送。
+
+## 2026-11-02 入场后 MA 演变已在本机启用
+
+- **后续界面修订：**独立和关联的新式观察均移除右栏的「考虑离场点／持仓意图」面板，停用 5–8，保留历史意图。图下的 3 可标点、移动或取消。已在 8780 独立浏览器页验证：点 7 月 24 日，移动至 8 月 18 日，再点原柱后截止恢复未标；未保存正式观察。[修订后画面](../runtime/tests/post-entry-ma-20261102/sidebar-simplified.jpg)。下列“暂不确定＋继续拿”为修订前的验收记录。
+- 6.1 Sol 完成该修订，Astra 独立复核通过：旧样本的意图与高级工具保留，取消时笔迹、证据截止与自动方向正确。前端主回归、离场与演变专项 16 项、每日审美专项 29 项通过；每日审美既有批次已在浏览器出图。
+- Astra（gpt-6-astra，xhigh）规划并独立验收；6.1 Sol（gpt-6.1-sol，high）实施前端、后端、提示词和专项回归。原 0014 显示为「入场后 MA 演变」，保留稳定 ID、旧离场样本格式和旧目录。入场均线页可以保存后原图接画，也可从已存入场接画。操作见[工作流程](../WORKFLOW.md)。
+- 独立观察与关联观察共用画线工具；状态、持仓意图分别保存。合约、周期、入场样本修订及冻结行情由服务端核实。周期可从截止以内的人工选线取得，方向数值只用背景末端或演变起点以前的完成柱。早于演变末端的考虑离场点不会拿到整段事后状态。
+- 真实浏览器隔离保存与重开：源 S-0003 r1 的跨截止笔保留原样，两条子观察的背景都裁至入场柱。相同入场分别追加劣性、良性，源仍为 r1。独立观察另外保留“暂不确定＋继续拿＋空头＋考虑点”。Astra 独立重算 MA20=638.92、MA35=666.12，与界面及 JSON 一致。见[浏览器记录](../runtime/tests/post-entry-ma-20261102/ui-verification.json)、[关联画面](../runtime/tests/post-entry-ma-20261102/linked-final.jpg)和[独立重开](../runtime/tests/post-entry-ma-20261102/independent-final.jpg)。
+- Astra 使用冻结实盘行情资料、隔离 HTTP 服务验收 45 项，包括历史修订、方向镜像、错开画线、可选考虑点、开盘入场引用边界、幂等重试与未来信息隔离。见[接口记录](../runtime/tests/post-entry-ma-20261102/astra/result.json)与[终验记录](../runtime/tests/post-entry-ma-20261102/astra/ui-and-material-check.json)。
+- 回归：Python 全套运行 482 项（11 项跳过），均无失败；修改后的专项回归 66 项与请求重试回归 7 项通过。前端 13 套均通过。[Python](../runtime/tests/post-entry-ma-20261102/full-python.log) · [专项](../runtime/tests/post-entry-ma-20261102/backend-regression.log) · [前端](../runtime/tests/post-entry-ma-20261102/all-frontend.log)。
+- 正式服务已通过项目启动器重新启动并验明静态文件；正式页面两个入口可见，每日审美 11 月 2 日第 1 批已实际出图。348 项原始标注与审美材料逐文件未变，隔离测试仓留作复现。见[部署回执](../runtime/tests/post-entry-ma-20261102/deployment.json)。Live Monitor V2 的专用冻结信号导入路径须先保存入场，从已存入场接画。此次是研究工具验收，尚未检验离场交易表现；仅本机更新，未提交或推送 GitHub。
+
+## 2026-11-02 顶部策略鼠标点击自动选首工具
+
+- 顶部委托click仅新增activateFirstTool:true，复用已有selectTopStrategy异步选笔链；当前策略点击保留草稿。下拉/侧栏入口不改，不增加通用busy前置阻断，原取消/失败/序号过期保护保留。本节替代旧记录中顶部鼠标保持浏览的行为。
+- 实际调度Astra xhigh只读规划、gpt-6.1-terra high施工。经真实注册委托listener和子元素事件目标回归验证同策略保留草稿、跨策略加载后激活，原取消/失败/过期测试继续通过；13套CJS、29项AES组件测试及语法/空白检查通过。[日志](../runtime/tests/mouse-strategy-first-tool-20261102/regression.log)。
+- 8780独立页OI2701日线432柱，鼠标点均线→趋势线笔，点K-好K→入场K线，点危险K→离场K线。退出工具后为当前危险K输入「鼠标同策略草稿保留」，再点危险K，文字保留、离场K线active。清空测试草稿并返回均线策略，加载结束后趋势笔active。[截图](../runtime/tests/mouse-strategy-first-tool-20261102/verified.jpg)。未保存标注或修改正式样本；未刷新用户页。
+- 静态刷新后生效，服务未重启，本次尚未同步GitHub。审美兼容页准备结束后实际出图7个canvas；独立测试页已关闭，策略保留S-Trend-Pullback-Resume；未修改审美模块，未评价/撤销/补抽。
+
+## 2026-11-02 实时信号监控模块（/live_monitor/）与研究台实时信号复盘功能完成
+
+- **施工范围（阶段 A / B / C 全部完成）**：
+  - **阶段 A（`/live_monitor/` 独立监控与虚拟持仓引擎）**：新建 `live_monitor/config.json`、`signal_detector.py`、`paper_ledger.py`、`monitor_daemon.py`、`test_live_monitor.py`。支持 9 个核心天勤品种 × 3 个周期（`5m / 15m / 30m`）在已完成 K 线（`iloc[:-1]`，零未来函数）上评估 `STR-LIB-0002 (6_adaptive_depth_sync)`，输出 Tier 1 行动信号与 Tier 2 形态观察提示，自动提取预填均线高亮草稿（`MA3+MA5` 或 `MA5+MA10` 拐头段 + `MA20/35/60` 趋势背景段）与 320 根居中 K 线快照；单合约单周期持仓锁与 `default_plus_ma3x5` 虚拟跟踪平仓已生成 `live_monitor/state/实时监控看板.md`。
+  - **阶段 B（`/research-ui/` 实时信号复盘面板与高亮修正）**：新建 `research-ui/live_monitor_bridge.py` 与 `research-ui/static/live-monitor.js`，在 `server.py` 新增 `/api/live-monitor/summary`、`/api/live-monitor/signals/<id>`、`/api/live-monitor/signals/<id>/save-reviewed-sample`、`/api/live-monitor/signals/<id>/mark-reviewed` 接口；在研究台顶部新增「📡 实时信号复盘」入口与抽屉面板，支持一键跳转信号冻结快照、自动点亮拐头均线与入场/离场点，并可用右侧画笔 `1/2/3` 修改后存入 `STR-V2-0012` 样本库。
+  - **阶段 C（启动脚本与联调验收）**：新增 `live_monitor/start_live_monitor.sh`；运行 `tests.test_live_monitor_bridge`、`tests.test_aesthetic_features`、`tests.test_aesthetic_loop` 共 30 项单测通过；本机 `127.0.0.1:8780` 现役进程已重启并核验 `/`、`/aesthetic.html`、`/api/live-monitor/summary` 均返回 HTTP 200。
+
+## 2026-10-30 离场均线改为快捷键画线输入
+
+- 用户确认四种持仓选择，但明确不想打字或说话解释。已把日常流程收为`1`关注均线笔、`2`判断点、四个意图按钮或`5/6/7/8`、`S`保存；`W/E`方向与`Command+Z`撤销沿用。新意图默认未选，重复选择可清空；预警/触发、S锚点、旧均线框、备注等保留在可选折叠内。
+- 修复了原`1`优先预警笔，以及普通笔可能继承上次预警/触发角色的问题。中性笔显式写`unclassified`，不修改已有片段。取消意图同时更新表单及草稿，序列化不再回退旧值。通用样本备注移动原节点，进入入场研究时恢复；片段用途及备注仅离场折叠。
+- 默认研究提示词只在用户明确填写分类时使用预警类型；高亮只是关注区域，空备注仍可研究，AI解释仍须确认。单一源与0014生成副本逐字节一致；未改其他策略生成副本、样本/索引、候选算法或后端数据结构。
+- 真实隔离验收：在原油日线用快捷键画MA20与MA35两段、标判断点、按6选减仓，空备注/无锚点保存为S-0001 r1；退出工具重开后两段及减仓恢复。再次按6取消并保存为r2，刷新重开仍未选，原两段与空备注保持。保存文件核对两段均为unclassified，包括先选触发笔再按1后的新笔段。Command+Z撤销、入场1/2/3和输入框数字保护均实际通过。所有测试样本仅在隔离项目。
+- 回归：Terra使用现役项目`.venv`运行`tests.test_exit_review`、`tests.test_evolution_review_prompt`、`tests.test_aesthetic_features`、`tests.test_aesthetic_loop`，共40项通过；主代理跑13套前端CJS全部通过。最初使用系统Python因缺少numpy未运行成功，改用现役环境通过。没有据此声称策略有效。
+- 正式8780已读取新静态文件，选中均线离场后主栏只有关注笔与判断点，四意图均未选、样本数仍0。打开2026-10-29已冻结AES第1批正常出图，未评价、撤销或生成新批次；正式两页及隔离页控制台无错误。没有重启正式服务，已有页面需保存草稿后刷新。
+- 证据：[正式界面](../runtime/tests/exit-drawing-input-20261030/formal-exit-ready.jpg)、[隔离保存重开](../runtime/tests/exit-drawing-input-20261030/saved-reopened.jpg)、[AES出图](../runtime/tests/exit-drawing-input-20261030/formal-aesthetic.jpg)、[前端结果](../runtime/tests/exit-drawing-input-20261030/all-frontend.log)、[核验回执](../runtime/tests/exit-drawing-input-20261030/verification.json)。施工前版本保留在同目录`before/`，隔离验证项目保留供复现；临时服务结束后关闭。
+- 实际调度：`gpt-6-astra / xhigh`规划和只读复核，`gpt-6.1-terra / high`施工，主代理真实界面和数据核验。此条修正10月29日高级工具先行的日常流程，保留原功能和历史。用户仍未给出案例A判断，不增加正式人工标签；候选研究仍待用户画线反馈。只在本机更新，未提交或推送GitHub。
+
+## 2026-10-30 均线离场首轮候选与案例准备
+
+- 用户同意先完成小样本研究，再决定研究台如何调整。现行STR-V2-0014人工MA离场样本为0；未把危险K样本或入场MA标签改成离场判断。
+- 已执行AI假设“MA20与MA35共同减速或转逆向”。从117条≤60分钟有效入场样本的冻结行情导航中，按预先定义的最长合格连续段选择单一原油加权指数1m来源；24个按时间和类别配额取样的观察点已完成毛价格诊断。源状态为review_required，不能称实盘可用或24笔独立交易。
+- 24例前缀重算、多空合成镜像、取价/ATR复算、跨方向11柱间隔与时间顺序检查通过。初版按方向分开间隔的偏差已按原协议纠正，仅内部1例替换；旧证据保留，修正版明确为已接触数据的内部复核，非独立样本外。三个人工判断用案例字节不变，只到判断点。
+- 结论：保留v0作为待用户纠正的假设，暂不采用为交易规则。开发与内部段结果方向不一致；当前无用户反馈、真实订单或原离场对照，不能解释亏损原因或声称盈利优势。引擎不能精确表达该比例条件，候选规则JSON仍为null。
+- 唯一研究入口：[研究说明](STR-V2-0014_离场研究_均线离场/当前研究/研究说明.md)、[验证记录](STR-V2-0014_离场研究_均线离场/当前研究/验证记录.md)。图表供用户直接选“拿/减/走/不确定”，第一轮先看案例A；不先透露各例后果。
+- 实际调度：`gpt-6-astra / ultra`研究方案和复核，`gpt-6.1-terra / high`脚本和图表施工；主代理独立复核及交付。未修改研究台、审美、行情或正式标注，不启动新扫描/训练/交易。当前资料只在本机，未提交或推送GitHub。
+- 最终核验：301份既有标注/索引及AES保护文件字节未变，图表内数据与三个冻结前缀逐项相同、无后续结果。实际浏览器3例切换、均线开关与360px布局通过，控制台无错误；测试3项及只读独立计算复核通过。证据见[最终核验](../runtime/tests/exit-rule-discovery-20261030/final-verification.json)，实现纠错前的名单/结果和施工前文档均保留。
+
+## 2026-10-29 离场均线研究功能升级施工完成
+
+- **施工内容与交付结果**：
+  - **P1 角色与预警类型**：扩展 `ma_annotations.py` 与 `exit_review.py`，新增离场专用角色 `exit_warning`（预警均线）、`exit_trigger`（触发均线）、`exit_reference_leg`（手动前段基准段），严格与入场角色隔离校验；在 `exit_review` 中引入 `warning_type`（slowdown/sprint/none/other）。工具栏快捷键映射：`1` 预警笔、`2` 判断点、`3` 触发笔。
+  - **P2 S锚点与连贯标注**：实现 `s_anchor`（time, s_period, source, linked_entry）数据模型与图表垂直虚线标注；新增快捷键 `4` S 锚点工具；新增服务端 `GET /api/strategies/<sid>/entry-anchor-candidates` 接口与前端弹窗，支持一键从历史入场样本带入 S 锚点；新增「同段新增判断」功能，复用 `event_id`，继承合约、周期、多空方向与 S 锚点，清空判断柱与意图，实现持仓多阶段连贯跟踪标注。
+  - **P3 因果测量与证据投影**：建立纯函数因果对比测量模块 `research-ui/exit_measurements.py`（schema `exit-measure/v1`），基于前段基准（锚点前）与后段发展（锚点至判断点），计算 ATR(14) 归一化斜率、曲率、开口差、面积积分、冲刺分位（250根回看）与触发指标；服务端提供 `POST /api/strategies/<sid>/exit-measurements` 接口；右栏提供可折叠「机器测量核对」表与 `looked_at` 勾选交互；离场证据投影升级为 `exit-review-evidence/v2`，完整存档测量值与用户勾选陈述。
+  - **P4 索引与提示词完善**：`store.refresh_research` 将 `warning_type`、`intent`、`s_anchor`、`event_id`、`looked_at` 及 `measurements_summary` 写入 `sample_index.json`；更新默认研究提示词 `research-ui/prompts/research_review.md`，规范 AI 按 `event_id` 连贯复述、分类探讨走缓/冲刺/无预警、对比 `looked_at` 与测量值、保留 `hold` 作为负例，并强调多头离场为空仓而非做空；通过提示词生成副本一致性校验。
+  - **清单与同步维护**：`SOURCE-FILE-MANIFEST.txt` 与 `research-ui/scripts/sync_release.ps1` 登记新模块 `research-ui/exit_measurements.py`。
+- **验证证据与测试结果**：
+  - **Python 单测与全量回归**：
+    - `PYTHONPATH=tests ../.venv/bin/python -m unittest tests.test_exit_review`：9项单测通过（包含 warning_type、角色隔离校验、s_anchor 约束、linked_entry 验证、因果截断与未来数据独立性验证、sample_index 索引等）。
+    - `PYTHONPATH=tests ../.venv/bin/python -m unittest tests.test_ma_annotations`：12项通过。
+    - `PYTHONPATH=tests ../.venv/bin/python -m unittest tests.test_evolution_review_prompt`：2项通过（源与生成副本一致性核验）。
+    - 审美依赖边界核验：`PYTHONPATH=tests ../.venv/bin/python -m unittest tests.test_aesthetic_features tests.test_aesthetic_loop`：29项测试全部通过。
+    - 全量回归：`PYTHONPATH=tests ../.venv/bin/python -m unittest discover -s tests -p "test_*.py"`：474 项测试全部通过（11 项跳过）。
+  - **前端功能与行为测试**：
+    - `node research-ui/tests/test_frontend.cjs`：包含快捷键 1/2/3/4、warning_type、s_anchor、looked_at 以及 payload 序列化向后兼容测试通过。
+    - 13套前端测试套件全部执行通过（`test_bars_dataset_cache.cjs`、`test_dynamic_ma.cjs`、`test_evolution_frontend.cjs`、`test_feedback_timeout.cjs`、`test_frontend.cjs`、`test_ma_brush.cjs`、`test_ma_underlay.cjs`、`test_random_unannotated.cjs`、`test_research_frontend.cjs`、`test_research_upgrade_aesthetic_behavior.cjs`、`test_research_upgrade_capture_behavior.cjs`、`test_strategy_folder_frontend.cjs`、`test_tianqin_scope_frontend.cjs`）。
+  - **真实服务部署核验**：
+    - Mac 本机 8780 守护进程已重启运行，HTTP 状态检测 `http://127.0.0.1:8780/` 返回 200，`http://127.0.0.1:8780/aesthetic.html` 返回 200。
+  - **数据完整性与向后兼容**：
+    - 严格遵循向后兼容原则：旧版未携带新字段的离场样本无改动重存时不追加空字段，不产生多余 revision，字节级一致。
+    - 正式样本保护：未向正式策略样本库写入测试样本；`strategy-research-v2/AES-审美复核/` 原用户标注与评价记录未受任何修改。
+- **已知限制与边界**：
+  - 本次施工聚焦于用户主观感知收集、因果特征计算核对与连贯标注工具，不包含离场自动打分器、强化学习训练或实盘交易执行。
+  - 冲刺分位统计采用 250 根历史柱回看基准，后续可根据用户标注样本分布微调参数。
+- **Git 状态**：
+  - 本地所有源码、测试与文档均已完成并验证，工作区文件待提交与同步。
+
+## 2026-10-29 同步范围约定已记录
+
+- 用户要求将最终同步范围写入项目Markdown。已在根需求顶节建立唯一现行范围，README与交接索引提供入口，恢复说明区分现行规则与固定批次；历史讨论和阶段回执保留，不作为当前范围。
+- 上次实际发布：源码与研究小文件已进私有源仓；策略附件`strategy-frozen-20261028`含147个策略冻结文件及71个依赖对象，ZIP约39.6 MB。已验证218文件恢复、277条有效样本及620份样本/修订读取、远端下载一致。具体证据见下方原发布条目。
+- 本轮只修改同步范围相关Markdown，已回读并检查本地链接。没有修改研究样本、评价记录、代码、附件或忽略规则；开始时发现AES labels.jsonl已有变化，保留未处理。
+- 本轮文档状态：仅更新本机，尚未提交或推送；不把上次GitHub发布状态当成本轮文档同步结果。不新增定时任务或自动上传。
+
 ## 2026-10-28 策略冻结行情单独发布
 
 - 用户授权上传约271 MB的策略冻结行情；同步包含其直接依赖的71个共享压缩对象约20.6 MB，避免只上传引用文件而无法恢复。范围为147个策略文件及71个对象，共218文件；market-data和约1.72 GB的审美复核冻结来源不上传。

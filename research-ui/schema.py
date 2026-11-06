@@ -138,6 +138,10 @@ def validate_line(value: Any, name: str, *, required: bool = False) -> None:
 
 
 def validate_structure(payload: dict[str, Any]) -> None:
+    from post_entry_evolution import is_observation, validate_observation, ROLES
+    validate_observation(payload)
+    if not is_observation(payload) and any(s.get('semantic_role') in ROLES for s in payload.get('ma_segments', []) if isinstance(s, dict)):
+        raise ValueError('post-entry roles require post_entry_evolution')
     from exit_review import validate_exit_review
     validate_exit_review(payload.get("exit_review"), payload.get("purpose", "entry"), payload.get("research_object", "ma"))
     validate_research_meta(payload.get("research_meta"))
@@ -171,7 +175,7 @@ def validate_structure(payload: dict[str, Any]) -> None:
     missing = [key for key in required if key not in payload]
     if missing:
         raise ValueError("missing sample fields: " + ", ".join(missing))
-    if payload["direction"] not in ("long", "short"):
+    if payload["direction"] not in (("long", "short", "unknown") if is_observation(payload) else ("long", "short")):
         raise ValueError("invalid direction")
     if payload["category"] not in ("positive", "failed", "excluded", "pending"):
         raise ValueError("invalid category")

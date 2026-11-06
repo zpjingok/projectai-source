@@ -41,10 +41,27 @@ def validate_evolution_structure(sample: dict[str, Any]) -> None:
         raise ValueError("contract_id, timeframe, and dataset_id are required")
     if any(k in sample for k in ("direction", "category", "entry_time", "exit_time", "entry_price_mode", "exit_price_mode", "entry_price", "exit_price", "entry_feature_cutoff", "exit_feature_cutoff")):
         raise ValueError("evolution samples cannot contain trade direction, category, or entry/exit fields")
-    _box(sample.get("overall_range"), "overall_range")
     stages = sample.get("stages")
-    if not isinstance(stages, list) or not stages:
-        raise ValueError("evolution requires at least one stage")
+    if not isinstance(stages, list):
+        raise ValueError("evolution stages must be a list")
+    from ma_annotations import validate_ma_segments
+    segments = sample.get("ma_segments", [])
+    validate_ma_segments(segments, purpose="evolution", research_object=None)
+    for key in ("entry_candles", "exit_candles"):
+        if sample.get(key) is not None:
+            _box(sample[key], key)
+    if sample.get("evolution_direction") not in (None, "long", "short"):
+        raise ValueError("invalid evolution_direction")
+    if sample.get("evolution_direction_source") not in (None, "manual", "auto_trend_ma", "auto_entry_candles", "auto_exit_candles"):
+        raise ValueError("invalid evolution_direction_source")
+    has_new = bool(segments or sample.get("entry_candles") is not None or sample.get("exit_candles") is not None)
+    if sample.get("overall_range") is None:
+        if stages or not has_new:
+            raise ValueError("evolution requires overall_range and stages or new annotations")
+    else:
+        _box(sample["overall_range"], "overall_range")
+        if not stages:
+            raise ValueError("evolution requires at least one stage with overall_range")
     stage_ids: set[str] = set()
     overall = sample["overall_range"]
     for i, stage in enumerate(stages):
@@ -103,11 +120,36 @@ def validate_evolution_bars(sample: dict[str, Any], bars: list[dict[str, Any]]) 
             raise ValueError(f"invalid {name} time range")
         return found[0][0], found[1][0]
 
-    overall_indexes = check_box(overall, "overall_range")
-    for index in range(overall_indexes[0], overall_indexes[1] + 1):
-        if bars[index].get("is_complete") is not True:
-            raise ValueError("overall_range contains an incomplete bar")
-    for stage in sample["stages"]:
-        span = check_box(stage["box"], f"stage {stage['id']}.box")
-        if span[0] < overall_indexes[0] or span[1] > overall_indexes[1]:
-            raise ValueError(f"stage {stage['id']} time range must stay within overall_range")
+    if overall is not None:
+        overall_indexes = check_box(overall, "overall_range")
+        for index in range(overall_indexes[0], overall_indexes[1] + 1):
+            if bars[index].get("is_complete") is not True:
+                raise ValueError("overall_range contains an incomplete bar")
+        for stage in sample["stages"]:
+            span = check_box(stage["box"], f"stage {stage['id']}.box")
+            if span[0] < overall_indexes[0] or span[1] > overall_indexes[1]:
+                raise ValueError(f"stage {stage['id']} time range must stay within overall_range")
+
+
+def enrich_evolution_annotations(sample: dict[str, Any], bars: list[dict[str, Any]]) -> None:
+    """Rebuild optional geometry from trusted frozen OHLC and MA values."""
+    from ma_annotations import enrich_ma_segments
+    from quality import valid_row
+    if "ma_segments" in sample:
+        sample["ma_segments"] = enrich_ma_segments(sample["ma_segments"], bars, purpose="evolution", research_object=None)
+    by_time = {str(row[key]): i for i, row in enumerate(bars) if isinstance(row, dict)
+               for key in ("time", "source_time") if row.get(key) is not None}
+    for key in ("entry_candles", "exit_candles"):
+        box = sample.get(key)
+        if box is None:
+            continue
+        _box(box, key)
+        start, end = by_time.get(str(box["start_time"])), by_time.get(str(box["end_time"]))
+        if start is None or end is None or start > end:
+            raise ValueError(f"{key} endpoints must match ordered real bars")
+        selected = bars[start:end + 1]
+        if any(row.get("is_complete") is not True or not valid_row(row, research_context=True) for row in selected):
+            raise ValueError(f"{key} contains an incomplete or invalid bar")
+        sample[key] = {**box, "start_time": bars[start].get("time", bars[start].get("source_time")),
+                       "end_time": bars[end].get("time", bars[end].get("source_time")),
+                       "low": min(row["low"] for row in selected), "high": max(row["high"] for row in selected)}

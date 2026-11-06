@@ -1,0 +1,17 @@
+{
+  "schema": "exit-deceleration-validation/v0",
+  "selection_frozen_before_events": true,
+  "events_frozen_before_outcomes": true,
+  "events_independently_recomputed": 24,
+  "outcomes_independently_recomputed": 24,
+  "event_cap_and_all_direction_spacing_and_strict_order": "passed",
+  "case_bytes_unchanged_and_same_selected_events": "passed",
+  "revision_note": "间隔实现纠错，内部复核已接触旧结果，非独立样本外",
+  "development_cutoff_excludes_cross_boundary_outcomes": "passed",
+  "case_prefix_only": "passed",
+  "synthetic_mirror": true,
+  "prefix_recompute": true,
+  "fixture_tests": "3 passed: gap/incomplete/unknown, threshold, prefix/mirror",
+  "engine_support": "v1.5 has fixed-threshold slope but no exact cross-window dynamic slope ratio; no importable rule generated",
+  "availability_limitation": "已验证计算只使用前缀；历史发布时点和供应商事后修订未知，不能证明历史实时可交易。bar_end/available_at缺失，不作补造。"
+}

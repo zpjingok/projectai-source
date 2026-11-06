@@ -32,10 +32,15 @@ ROUTE_DIR = Path(__file__).resolve().parent
 RAW_ROOT = ROOT / "market-data" / "raw" / "tianqin" / "index"
 CURATED_ROOT = ROOT / "market-data" / "curated" / "tianqin"
 PUBLISH_CATALOG = ROOT / "market-data" / "catalog" / "tianqin-index.json"
-PERIODS = {
+LEGACY_PERIODS = {
     60: "1m", 300: "5m", 900: "15m", 1800: "30m",
     3600: "60m", 7200: "120m", 14400: "240m", 86400: "1d",
 }
+PERIODS = {
+    60: "1m", 180: "3m", 300: "5m", 600: "10m", 900: "15m", 1800: "30m",
+    3600: "60m", 7200: "120m", 14400: "240m", 86400: "1d",
+}
+DERIVED_PERIODS = ("3m", "10m", "2d", "4d", "5d", "8d", "20d", "1w", "2w", "1mo")
 REQUEST_LENGTH = 8000
 REQUEST_TIMEOUT_SECONDS = 40
 WATCHDOG_SECONDS = 90
@@ -101,6 +106,7 @@ def create_run(symbols: list[str] | None = None, cutoff_at: str | None = None) -
         "scope_mode": "selected_symbols" if symbols else "default_universe",
         "scope_selector": list(symbols or []),
         "cutoff_at": cutoff_at,
+        "native_periods": list(PERIODS.values()),
         "universe": universe,
         "jobs": {job_key(j): {**j, "status": "pending", "attempts": 0} for j in jobs},
         "research_only": True,
@@ -112,6 +118,36 @@ def create_run(symbols: list[str] | None = None, cutoff_at: str | None = None) -
 
 def job_key(job: dict) -> str:
     return f"{job['symbol']}|{job['frequency']}"
+
+
+def frozen_native_frequencies(checkpoint: dict) -> set[str]:
+    """Validate the immutable job scope, including batches frozen before 3m/10m migration."""
+    universe = checkpoint.get("universe", [])
+    symbols = {item.get("symbol") for item in universe}
+    jobs = checkpoint.get("jobs", {})
+    if not checkpoint.get("universe_frozen") or not symbols or None in symbols or len(symbols) != len(universe) or not isinstance(jobs, dict):
+        raise ValueError("publication requires a unique frozen universe and job ledger")
+    frequencies = {item.get("frequency") for item in jobs.values()}
+    allowed = (set(LEGACY_PERIODS.values()), set(PERIODS.values()))
+    if frequencies not in allowed:
+        raise ValueError("frozen native-frequency scope is not a supported complete profile")
+    if set(jobs) != {f"{symbol}|{frequency}" for symbol in symbols for frequency in frequencies}:
+        raise ValueError("frozen job keys do not match the universe and native periods")
+    declared = checkpoint.get("native_periods")
+    if declared is not None and (not isinstance(declared, list) or set(declared) != frequencies or len(declared) != len(frequencies)):
+        raise ValueError("declared native periods differ from the frozen job ledger")
+    for key, item in jobs.items():
+        if item.get("symbol") not in symbols or key != job_key(item):
+            raise ValueError("frozen job identity does not match its key")
+        expected = next(seconds for seconds, label in PERIODS.items() if label == item["frequency"])
+        if item.get("duration_seconds") is not None and int(item["duration_seconds"]) != expected:
+            raise ValueError("frozen job duration does not match its native period")
+    return frequencies
+
+
+def frozen_derived_frequencies(checkpoint: dict) -> list[str]:
+    native = frozen_native_frequencies(checkpoint)
+    return [frequency for frequency in DERIVED_PERIODS if frequency not in native]
 
 
 def _save_checkpoint(run_dir: Path, checkpoint: dict) -> None:
@@ -1045,6 +1081,8 @@ def _publish(run_dir: Path, checkpoint: dict, reference_dir: Path | None = None,
             prior_item = next((d for d in datasets if d.get("source") == "Tianqin"
                                and d.get("symbol") == entry["symbol"]
                                and d.get("frequency") == entry["frequency"]), None)
+            if prior_item and prior_item.get("native") is False and entry["frequency"] in {"3m", "10m"}:
+                entry.setdefault("replaced_derived_catalog_entry", dict(prior_item))
             version = (prior_item.get("version") if prior_item
                        and prior_item.get("manifest") == manifest_path.as_posix()
                        and prior_item.get("native", True) else checkpoint["run_id"])
@@ -1259,9 +1297,10 @@ def _postprocess_run(run_dir: Path, checkpoint: dict, reference_dir: Path | None
         from index_aggregation import aggregate_and_stage
         normalized = _read_run_artifact(run_dir, checkpoint, "normalized_metadata", "instrument-metadata.normalized.json", {})
         calendar_payload = _read_run_artifact(run_dir, checkpoint, "calendar", "calendar.json", {})
+        frozen_native = frozen_native_frequencies(checkpoint)
         rules = {
-            "derived_frequencies": ["3m", "10m", "2d", "4d", "5d", "8d", "20d", "1w", "2w", "1mo"],
-            "native_frequencies": list(PERIODS.values()), "source": "Tianqin",
+            "derived_frequencies": frozen_derived_frequencies(checkpoint),
+            "native_frequencies": sorted(frozen_native), "source": "Tianqin",
             "raw_basis": "frozen_native_published_versions", "calendar_anchor": "fixed_trading_day_anchor",
         }
         if scoped_postprocess:
@@ -1333,9 +1372,7 @@ def _postprocess_or_resolve(run_dir: Path, checkpoint: dict, reference_dir: Path
                             affected_symbols: set[str] | None = None) -> int:
     """Publish a complete frozen run, resolving supplier revisions before any source publication."""
     jobs = checkpoint.get("jobs", {})
-    expected = len(checkpoint.get("universe", [])) * len(PERIODS)
-    if not checkpoint.get("universe_frozen") or not jobs or len(jobs) != expected:
-        raise ValueError("publication requires the complete frozen native job scope")
+    frozen_native_frequencies(checkpoint)
     for key, job in jobs.items():
         blocked_flags = [name for name in ("confirmed_serial_gap", "unverified_seam", "outside_recent_window")
                          if str(job.get(name, "")).strip().lower() in {"1", "true", "yes"}]

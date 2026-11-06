@@ -15,7 +15,7 @@ OBSERVED_FIELDS = (
     "exit_price_mode",
     "add_position_points", "add_position_stop_losses",
     "ma_segments",
-    "overall_range", "stages", "narrative", "relations",
+    "overall_range", "stages", "narrative", "relations", "evolution_direction", "evolution_direction_source",
 )
 
 

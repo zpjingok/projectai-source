@@ -6,6 +6,8 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sandbox_http import sandbox_http_server, temporary_directory
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -50,7 +52,7 @@ class SaveDatasetCacheTests(unittest.TestCase):
         self.old_cache_limit = server._BARS_JSON_CACHE_LIMIT
         server.Handler.store, server.Handler._matching = self.store, None
         server._clear_bars_json_cache()
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        self.httpd = sandbox_http_server(server.Handler)
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
         self.thread.start()
 

@@ -16,7 +16,7 @@ import resolve_index_revisions as resolver
 ROUTE = Path(__file__).resolve().parent
 PROJECT = ROUTE.parents[1]
 TEST_TEMP = PROJECT / "runtime" / "tests" / "tianqin" / "index-revisions"
-FREQUENCIES = list(pipeline.PERIODS.values())
+FREQUENCIES = list(pipeline.LEGACY_PERIODS.values())
 
 
 def make_row(symbol: str, frequency: str, ts: int, serial: int, *, close="100", known="2026-09-24T10:00:00+08:00"):
@@ -268,6 +268,7 @@ class IndexRevisionResolverTests(unittest.TestCase):
             child_jobs[key] = {**item, "status": "success"}
         child_cp = {
             "run_id": child_id, "source_run": source_cp["run_id"],
+            "universe_frozen": True,
             "universe": source_cp["universe"], "jobs": child_jobs,
             "resolution": {"status": "published", "input_fingerprint": fingerprint},
             "stages": {
@@ -309,6 +310,7 @@ class IndexRevisionResolverTests(unittest.TestCase):
                 for symbol in symbols for frequency in FREQUENCIES}
         checkpoint = {
             "run_id": "unpublished_resolution", "universe": [{"symbol": symbol} for symbol in symbols],
+            "universe_frozen": True,
             "jobs": jobs, "resolution": {}, "stages": {
                 "native_publish": {"status": "complete", "published_count": 112},
                 "aggregation": {"status": "success", "dataset_count": 140},

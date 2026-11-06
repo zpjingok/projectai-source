@@ -10,10 +10,11 @@ from scope import load_scope
 
 
 class IndexPipelineTests(unittest.TestCase):
-    def test_frozen_scope_matches_the_pre_retirement_resolver_baseline(self):
+    def test_current_scope_and_native_job_count(self):
         expected = {
             "KQ.i@CFFEX.IM": "IM中证1000股指期货加权指数",
             "KQ.i@CZCE.OI": "菜籽油加权指数", "KQ.i@CZCE.SA": "纯碱加权指数",
+            "CZCE.OI701": "菜籽油 OI2701",
             "CZCE.SH701": "烧碱 SH2701", "CZCE.SA701": "纯碱 SA2701",
             "KQ.i@CZCE.SH": "烧碱加权指数", "KQ.i@DCE.jm": "焦煤加权指数",
             "DCE.p2701": "棕榈油 P2701",
@@ -27,7 +28,7 @@ class IndexPipelineTests(unittest.TestCase):
         universe = pipeline.derive_universe()
         self.assertEqual({item["symbol"]: item["name"] for item in universe}, expected)
         jobs = pipeline.build_jobs(universe)
-        self.assertEqual(len(jobs), 152)
+        self.assertEqual(len(jobs), 200)
         self.assertTrue(all(item["requested_length"] == 8000 for item in jobs))
 
     def test_canonical_scope_generates_one_job_per_native_period(self):
@@ -46,14 +47,14 @@ class IndexPipelineTests(unittest.TestCase):
         self.assertEqual((market["name"], market["series_kind"], market["open_interest_semantics"]),
                          ("中证1000指数", "market_index", "not_applicable"))
 
-    def test_czce_sh_is_a_separate_weighted_index_with_eight_8000_slot_jobs(self):
+    def test_czce_sh_is_a_separate_weighted_index_with_ten_8000_slot_jobs(self):
         universe = pipeline.derive_universe()
         sh = next(item for item in universe if item["symbol"] == "KQ.i@CZCE.SH")
         jobs = [item for item in pipeline.build_jobs(universe) if item["symbol"] == "KQ.i@CZCE.SH"]
 
         self.assertEqual((sh["name"], sh["series_kind"], sh["scope_provenance"]),
                          ("烧碱加权指数", "weighted_index", "tianqin_only_addition"))
-        self.assertEqual(len(jobs), 8)
+        self.assertEqual(len(jobs), 10)
         self.assertEqual({item["frequency"] for item in jobs}, set(pipeline.PERIODS.values()))
         self.assertTrue(all(item["requested_length"] == 8000 for item in jobs))
         self.assertIn("KQ.i@CZCE.SA", {item["symbol"] for item in universe})
@@ -65,13 +66,14 @@ class IndexPipelineTests(unittest.TestCase):
                      if item["series_kind"] == "futures_contract"}
         self.assertEqual({symbol: (item["name"], item["contract_month"])
                           for symbol, item in contracts.items()}, {
+            "CZCE.OI701": ("菜籽油 OI2701", "2027-01"),
             "CZCE.SH701": ("烧碱 SH2701", "2027-01"),
             "CZCE.SA701": ("纯碱 SA2701", "2027-01"),
             "DCE.p2701": ("棕榈油 P2701", "2027-01"),
             "SHFE.sp2701": ("纸浆 SP2701", "2027-01"),
         })
         jobs = pipeline.build_jobs(list(contracts.values()))
-        self.assertEqual(len(jobs), 32)
+        self.assertEqual(len(jobs), 50)
         self.assertTrue(all(job["requested_length"] == 8000 and
                             job["series_kind"] == "futures_contract" for job in jobs))
         with tempfile.TemporaryDirectory() as folder:
@@ -132,11 +134,11 @@ class IndexPipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid Tianqin futures-contract"):
                 load_scope(path)
 
-    def test_symbol_selection_is_registered_and_freezes_only_eight_tasks(self):
+    def test_symbol_selection_is_registered_and_freezes_ten_tasks(self):
         selected = pipeline._select_symbols(pipeline.derive_universe(), ["SSE.000852"])
         jobs = pipeline.build_jobs(selected)
         self.assertEqual([item["symbol"] for item in selected], ["SSE.000852"])
-        self.assertEqual(len(jobs), 8)
+        self.assertEqual(len(jobs), 10)
         self.assertTrue(all(item["requested_length"] == 8000 for item in jobs))
         with self.assertRaisesRegex(ValueError, "unregistered Tianqin symbol"):
             pipeline._select_symbols(pipeline.derive_universe(), ["SSE.OTHER"])
@@ -180,7 +182,7 @@ class IndexPipelineTests(unittest.TestCase):
                 self.assertTrue(checkpoint["universe_frozen"])
                 self.assertEqual(checkpoint["scope_mode"], "selected_symbols")
                 self.assertEqual([item["symbol"] for item in checkpoint["universe"]], ["SSE.000852"])
-                self.assertEqual(len(checkpoint["jobs"]), 8)
+                self.assertEqual(len(checkpoint["jobs"]), 10)
                 self.assertEqual(pipeline.load_run(run_dir)["scope_selector"], ["SSE.000852"])
 
     def test_published_resolution_child_clears_only_its_linked_conflict(self):
@@ -562,8 +564,8 @@ class IndexPipelineTests(unittest.TestCase):
             isolated_jobs = pipeline.build_jobs(isolated)
             import reference_snapshot
             reference = reference_snapshot.requested_products(root)
-            self.assertEqual(len(isolated), 19)
-            self.assertEqual(len(isolated_jobs), 152)
+            self.assertEqual(len(isolated), 20)
+            self.assertEqual(len(isolated_jobs), 200)
             self.assertEqual({item["symbol"] for item in isolated}, set(reference))
             self.assertEqual({(job["symbol"], job["frequency"]) for job in isolated_jobs},
                              {(symbol, frequency) for symbol in reference

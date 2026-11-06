@@ -1,6 +1,39 @@
+2026-11-06：HTTP 测试专用端口与项目内临时目录适配完成，104 项中 103 通过、1 项 Windows 专属跳过，另 29 项回归通过。见 [沙箱 HTTP 测试交接](SANDBOX_HTTP_TESTS.md)。
+
+2026-11-04：实时跳动的全量重绘、缩放漂移与短行情包清空当前视窗已修复；正式页与隔离回放验证结果见[研究交接](../strategy-research-v2/handoff.md)顶节。未同步GitHub。
+
+2026-11-04：行情演变 NiceTrend 的五类绘图、自动方向与冻结保存/编辑已实现；标准见[根需求](../行情标注研究界面_需求.md)，实际结果与隔离证据见[研究交接](../strategy-research-v2/handoff.md)同日顶节。未同步GitHub。
+
+2026-11-03 UTC：双引擎新策略 `role_split_ma20_order_v1` 已实现、完成独立全宇宙/回放终验并切换实时，首轮真实 90/90 及原研究台 V2→V1→V2 通过；小周期 B、中大周期 A，HTF 用完成柱 MA20 斜率与 MA20/35/60 顺序。新 run、冻结资源与版本账本隔离，e08/V1/研究台本轮保护核对通过。生产六周期主规则 1,338 笔、毛 PF 1.2880；研究限制与未实测故障回退明确保留。标准见[根规范](../CODEX_TASK_双引擎联立回测与LiveMonitor_V2施工规范.md)顶节，结果与证据见[本任务交接](dual-engine-live-monitor-v2.md)顶节；以下 11 月 2 日“已完成”是旧策略记录。
+
+2026-11-02 双引擎联立回测与 V2 已实现、测试并启用本机每五分钟轮询；沿用 8780 原监控面板切换 V1/V2，8781 为独立 API。当前结果、原规范例外、研究限制、停止/恢复及证据统一见[本任务交接](dual-engine-live-monitor-v2.md)。未提交或推送 GitHub。
+
 2026-11-01：`e08/` 和 `e08_backtest/` 纳入本次及以后GitHub同步默认范围；规则见[根需求](../行情标注研究界面_需求.md)顶节，发布及核验见[e08同步交接](e08-github-sync.md)。
 
+2026-11-02「入场后 MA 演变」已在正式本机启用。使用方式见[WORKFLOW](../WORKFLOW.md)，独立验收和证据见[研究交接](../strategy-research-v2/handoff.md)。
+
 # 当前交接入口
+
+2026-11-03 实时行情接入研究台：用户要求所有当前指数和具体合约的全部周期自动更新，未完成柱明确标记，旧样本保留冻结行情。方案草稿与待验收边界见 [实时行情接入方案](实时行情接入研究台_方案.md)，尚未施工。
+
+2026-11-02 顶部策略鼠标点击自动选首工具已实现并验证，覆盖均线、入场K、离场K及同策略草稿保留。标准见根需求，结果见研究交接顶节；尚未同步GitHub。
+
+2026-11-01 天勤当前清单已采集并首次发布 3m／10m 直采；固定截止点及 API 核验结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节。
+
+2026-11-01 天勤 3m／10m 直采配置已实现并经真实样本隔离验证；正式目录仍为旧聚合版本，新批次和图表目视待验证。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节及 `../runtime/tests/tianqin-direct-3m-10m-20261101-204322/对比报告.md`。
+
+2026-11-01 天勤当前 20 项清单已采集并发布，目录及研究台 API 已核对；代表图表目视检查待验证。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节，证据见 `../runtime/logs/tq-20261101-173559-on-demand/final-summary.json`。
+
+2026-10-30 离场均线已改为快捷键画线输入，四种持仓选择保留，文字和分类均可省略；真实保存重开、取消选择、入场及AES兼容通过。操作见[WORKFLOW](../WORKFLOW.md)顶节，实际结果与证据见[研究交接](../strategy-research-v2/handoff.md)顶节；尚未同步GitHub。
+
+2026-10-30 均线离场先做实际小样本研究：v0候选已计算、3个静态案例待用户反馈，尚不采用为交易规则；现有界面未改。研究与局限见[当前研究](../strategy-research-v2/STR-V2-0014_离场研究_均线离场/当前研究/研究说明.md)，检查结果和下一步见[研究交接](../strategy-research-v2/handoff.md)顶节。
+
+2026-10-29 离场均线研究功能升级施工完成：已实现预警/触发角色笔、S锚点与入场带入、同段新增判断、因果测量模块（exit-measure/v1）与投影升级（exit-review-evidence/v2），474项Python测试与13套前端测试通过，8780服务部署正常。标准见[根需求](../行情标注研究界面_需求.md)，结果见[研究交接](../strategy-research-v2/handoff.md)顶节，操作见[WORKFLOW](../WORKFLOW.md)。
+
+2026-10-29 17:38 北京时间天勤当前清单已采集并发布。结果见 `../data-collection-route/tianqin/tq-handoff.md` 顶节，证据见 `../runtime/logs/tq-20261029-173839-on-demand/final-summary.json`。
+
+
+2026-10-29 已汇总[现行GitHub同步范围](../行情标注研究界面_需求.md)：此为后续同步的唯一范围依据；[研究交接](../strategy-research-v2/handoff.md)记录实际发布结果。以下历史条目的“待明确/未上传”只反映当时状态。
 
 2026-10-28 策略冻结行情补充发布：147个策略文件及71个依赖对象已作为约39.6 MB的Release附件发布，并完成下载与恢复核验。范围、恢复入口和发布回执见[研究交接](../strategy-research-v2/handoff.md)顶节；market-data与AES冻结来源排除。
 
@@ -46,3 +79,5 @@
 - [10月23日施工前完整备份](../checkpoints/pre-research-upgrade-20261023/README.md)、[10月14日固定恢复点](../checkpoints/mac-shared-research-20261014-v1/README.md)：只覆盖各自冻结时刻，不自动备份之后变化。
 
 本次未提交或推送GitHub。后续更新直接维护对应主题的当前交接，不再在索引重复粘贴完整实施结果；历史档案保持原记录，未决项只能凭闭环证据更新状态。
+
+- 2026-11-04 点位与高亮统一撤销：见 [研究交接](../strategy-research-v2/handoff.md) 顶节及 [阶段记录](../shotcut/conversations/2026-11-04_研究台标注撤销扩展_01.md)。

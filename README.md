@@ -1,5 +1,7 @@
 # ProjectAI：源码与天勤策略研究
 
+**现行GitHub同步边界（2026-10-29）见[根需求“GitHub同步范围（现行约定）”](行情标注研究界面_需求.md)。** 代码与小型研究记录进Git，策略冻结行情及依赖对象进Release；market-data、审美冻结来源、运行缓存及备份不上传。本机保留未上传资料。
+
 2026-10-28 同步范围：源码及研究文字/样本记录已按当前本机状态整理；策略冻结行情及必要共享对象另以Release附件提供，审美复核冻结来源与`market-data`明确排除。当前范围与状态见[研究交接](strategy-research-v2/handoff.md)顶节，文件清单见[本批清单](checkpoints/research-materials-20261028/publication-manifest.json)。策略样本图表需要下载配套附件，见[恢复步骤](checkpoints/research-materials-20261028/README.md)；下方迁移与完整检查点说明各自仅对应历史批次。
 
 这是个人私有维护仓。Mac 负责研究台开发和策略研究；Windows 负责数据采集与行情发布。首次迁移批次为 `migration-tianqin-20261012-v1`。

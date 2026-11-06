@@ -1,6 +1,8 @@
 import copy, gzip, hashlib, json, math, os, sys, tempfile, time, unittest, threading, urllib.request
 from unittest.mock import patch
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sandbox_http import sandbox_http_server, temporary_directory
 
 HERE=Path(__file__).parents[1]
 REVIEW_ROOT=Path(os.environ.get("RESEARCH_UI_TEST_TMP", HERE/"runtime"/"tests"))/"matching"
@@ -345,7 +347,7 @@ class MatchingPersistenceTests(unittest.TestCase):
         run=self.ms.start_scan(self.sid,{"rule_id":"ma-rule","rule_version":"v1","targets":[{"contract_id":"mt4:TEST","timeframe":"60m"}]})
         result=self.wait_run(run["run_id"]); hit=result["matches"][0]
         old_store,old_matching=server.Handler.store,server.Handler._matching
-        httpd=server.ThreadingHTTPServer(("127.0.0.1",0),server.Handler)
+        httpd=sandbox_http_server(server.Handler)
         thread=threading.Thread(target=httpd.serve_forever,daemon=True)
         try:
             server.Handler.store=self.store; server.Handler._matching=self.ms

@@ -7,6 +7,8 @@ import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sandbox_http import sandbox_http_server, temporary_directory
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -137,7 +139,7 @@ class SnapshotResolverTests(unittest.TestCase):
         expected.rename(candidate)
         old_store, old_matching = server.Handler.store, server.Handler._matching
         server.Handler.store, server.Handler._matching = store, None
-        httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        httpd = sandbox_http_server(server.Handler)
         thread = threading.Thread(target=httpd.serve_forever, daemon=True); thread.start()
         try:
             conn = http.client.HTTPConnection("127.0.0.1", httpd.server_port)

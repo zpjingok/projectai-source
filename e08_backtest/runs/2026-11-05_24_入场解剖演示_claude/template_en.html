@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entry Anatomy Desk</title>
+<style>
+/* Layout: a chart desk. Picker strip on top, chart + score heatmap on the left, ZPJ's verdict + the selected student's reading on the right.
+   Offline build: system fonts only, no network requests. Bilingual: English main, Chinese smaller beside/below. */
+:root {
+  color-scheme: light;
+  --paper: #f3f4f7;
+  --surface: #ffffff;
+  --ink: #1a1e26;
+  --ink-2: #555c69;
+  --ink-3: #8a909c;
+  --rule: #dce0e6;
+  --accent: #3446c4;
+  --accent-soft: #e6e9fb;
+  --up: #d23c3c;
+  --down: #1f8a4c;
+  --ok: #1f7a46; --bad: #b3261e; --soso: #8a6d00;
+  --veil: rgba(243, 244, 247, 0.72);
+  --ma3: #6d7c95; --ma5: #3699b5; --ma10: #1a1e26; --ma20: #e52db7; --ma35: #ff5400; --ma60: #2d871b;
+  --f-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", serif;
+  --f-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --f-data: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #111318; --surface: #191c22; --ink: #e9ebef; --ink-2: #a6adb9; --ink-3: #737a87; --rule: #2b3039;
+    --accent: #95a1ff; --accent-soft: #252a4a; --up: #f06b6b; --down: #43bb7a; --veil: rgba(17, 19, 24, 0.72);
+    --ok: #52c383; --bad: #f07a72; --soso: #d9b54a;
+    --ma3: #93a1ba; --ma10: #e9ebef; --ma60: #52b843;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+.wrap { max-width: 1260px; margin: 0 auto; display: grid; gap: 14px; }
+header { display: grid; gap: 4px; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: 28px; margin: 0; text-wrap: balance; }
+.zh { display: block; font-size: 0.8em; color: var(--ink-2); font-weight: 400; }
+.zhi { font-size: 0.8em; color: var(--ink-2); font-weight: 400; margin-left: 4px; }
+.chip[aria-pressed="true"] .zhi, .vbtn[aria-pressed="true"] .zhi { color: inherit; opacity: 0.85; }
+.lede { color: var(--ink-2); margin: 0; max-width: 80ch; }
+.num, .mono { font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+.bar > label { font-size: 11px; color: var(--ink-2); letter-spacing: 0.08em; text-transform: uppercase; }
+select, button, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 10px; }
+select { max-width: 100%; min-width: 0; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.grow { flex: 1 1 280px; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.grow select { flex: 1; }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 14px; align-items: start; }
+@media (max-width: 920px) { .main { grid-template-columns: 1fr; } }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; min-width: 0; }
+.side { display: grid; gap: 12px; }
+.chart-scroll { overflow-x: auto; }
+svg.chart { display: block; width: 100%; min-width: 640px; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
+.legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 4px; }
+.meta { display: grid; gap: 2px; }
+.meta .big { font-size: 18px; font-weight: 700; }
+.kind { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2); }
+.kind.drawn { border-color: var(--accent); color: var(--accent); }
+.verdict { display: grid; gap: 8px; }
+.verdict h2, .lens h2 { font-size: 15px; margin: 0; }
+.vrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.vbtn { border-radius: 6px; padding: 6px 12px; font-weight: 600; }
+.vbtn[data-v="ok"] { color: var(--ok); } .vbtn[data-v="bad"] { color: var(--bad); } .vbtn[data-v="so-so"] { color: var(--soso); }
+.vbtn[aria-pressed="true"][data-v="ok"] { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.vbtn[aria-pressed="true"][data-v="bad"] { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+.vbtn[aria-pressed="true"][data-v="so-so"] { background: var(--soso); border-color: var(--soso); color: var(--surface); }
+textarea { width: 100%; min-height: 56px; resize: vertical; }
+.progress { font-size: 12px; color: var(--ink-2); }
+.exp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.saved { font-size: 12px; color: var(--ok); }
+.scores { display: grid; gap: 6px; }
+.srow { display: grid; grid-template-columns: 112px 1fr 36px; gap: 8px; align-items: center; font-size: 13px; }
+.strack { height: 8px; background: var(--paper); border-radius: 4px; overflow: hidden; }
+.sfill { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.srow.total { font-weight: 700; border-top: 1px solid var(--rule); padding-top: 6px; }
+.lens p { margin: 6px 0 0; color: var(--ink-2); max-width: 65ch; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; margin: 8px 0 0; }
+.facts dt { color: var(--ink-2); }
+.facts dd { margin: 0; font-family: var(--f-data); font-variant-numeric: tabular-nums; }
+.note { font-size: 12px; color: var(--ink-3); }
+.tip { position: fixed; pointer-events: none; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 5; }
+[hidden] { display: none !important; }
+.foot { display: grid; gap: 6px; font-size: 12px; color: var(--ink-2); max-width: 92ch; }
+.foot b { color: var(--ink); font-weight: 600; }
+.pick { display: grid; gap: 4px; padding-block: 6px; border-top: 1px solid var(--rule); }
+#hit { cursor: crosshair; }
+#dump { width: 100%; min-height: 120px; font-family: var(--f-data); font-size: 12px; }
+@media (prefers-reduced-motion: no-preference) { .sfill { transition: width 0.25s ease; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Entry Anatomy Desk<span class="zh">入场解剖台</span></h1>
+    <p class="lede">The four entry students from run 20, drawn on real palm oil bars. Pick a student under "Whose eyes" to see what that student sees. Mark each example OK / Not good / So-so on the right. If you would have entered on a different bar (for example a later fan-out you would wait for), click that bar on the chart. Then export the file for Claude.
+      <span class="zh">run 20 四个入场学生的眼睛，画在棕榈油真实 K 线上。用"谁的眼睛"切换学生。右边给每个例子点 好 / 不好 / 一般。如果你会在别的 K 进（比如你会等的那次扇开），就在图上点那根 K。最后导出文件给 Claude。</span></p>
+  </header>
+
+  <div class="bar" role="group" aria-label="Pick an example">
+    <div class="chips" id="kinds"></div>
+    <div class="grow">
+      <button id="prev" aria-label="Previous example">‹</button>
+      <select id="ex" aria-label="Example"></select>
+      <button id="next" aria-label="Next example">›</button>
+    </div>
+  </div>
+
+  <div class="bar" role="group" aria-label="Whose eyes">
+    <label>Whose eyes <span class="zhi">谁的眼睛</span></label>
+    <div class="chips" id="lenses"></div>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <div class="legend" id="legend"></div>
+      <div class="chart-scroll"><svg class="chart" id="chart" viewBox="0 0 900 560" role="img" aria-label="Bars, moving averages and score strips"></svg></div>
+      <p class="note">Red = up bar, green = down bar. The grey veil covers the bars after the drawn bar: they only show what happened next, and no score uses them. Each strip cell = that bar's percentile among all in-trend bars of this timeframe.
+        <span class="zh">红涨绿跌。灰色遮住的是画之后的 K，只给你看后来怎么走，没有任何分数用到它。色条每一格 = 那根 K 在本周期所有趋势 K 里的百分位。</span></p>
+    </div>
+    <div class="side">
+      <div class="panel meta" id="meta"></div>
+      <div class="panel verdict">
+        <h2>Your verdict <span class="zhi">你的判断</span></h2>
+        <div class="vrow" id="vrow">
+          <button class="vbtn" id="v-ok" data-v="ok" aria-pressed="false">OK <span class="zhi">好</span></button>
+          <button class="vbtn" id="v-bad" data-v="bad" aria-pressed="false">Not good <span class="zhi">不好</span></button>
+          <button class="vbtn" id="v-soso" data-v="so-so" aria-pressed="false">So-so <span class="zhi">一般</span></button>
+          <button id="v-clear" aria-label="Clear verdict">Clear <span class="zhi">清除</span></button>
+        </div>
+        <label for="why" class="note">Why (optional) <span class="zhi">为什么（可不填）</span></label>
+        <textarea id="why" placeholder="e.g. MA10 flat too long before the bar / 例：画之前 MA10 走平太久"></textarea>
+        <div class="pick" id="pickrow">
+          <span class="note">Your own entry bar: click a bar on the chart <span class="zhi">你自己会进的那根：在图上点一下那根 K</span></span>
+          <div><b class="num" id="picktxt">—</b> <button id="pick-clear" hidden>Clear <span class="zhi">清除</span></button></div>
+        </div>
+        <div class="progress" id="progress"></div>
+        <div class="exp">
+          <button id="export">Export labels <span class="zhi">导出判断</span></button>
+          <button id="show">Show as text <span class="zhi">显示文字</span></button>
+          <span class="saved" id="saved" hidden></span>
+        </div>
+        <textarea id="dump" readonly hidden aria-label="Labels as JSON"></textarea>
+      </div>
+      <div class="panel">
+        <div class="scores" id="scores"></div>
+      </div>
+      <div class="panel lens" id="lens"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div><b>Combined score</b> = the average of the five percentiles (added, not stacked as AND conditions). Palm oil pilot (run 23): on 5m–15m the top 10% moved +0.16 to +0.32u more than a random in-trend bar over the next 10 bars; right direction, not yet significant.
+      <span class="zh">整合分 = 五个百分位取平均（加分，不是叠条件）。棕榈油试跑：5m~15m 前 10% 之后 10 根比随便一根多走 +0.16~+0.32u，方向对、没过线。</span></div>
+    <div><b>Saving</b>: verdicts stay in this browser while you work. Export writes <span class="mono">zpj_labels_*.json</span> to your Downloads folder; put it in <span class="mono">e08_backtest/runs/2026-11-05_24_入场解剖演示_claude/</span> or just tell Claude where it is. If the download does not start, use "Show as text" and copy it.
+      <span class="zh">保存：判断先存在这个浏览器里。"导出判断"会把 zpj_labels_*.json 存到"下载"文件夹，放进上面的文件夹或告诉 Claude 在哪就行。下载不动的话，点"显示文字"复制。</span></div>
+    <div><b>u</b> = max(ATR14, 0.5 × ATR100). Times are exchange time. Built <span class="mono" id="gen"></span>; works offline.
+      <span class="zh">u 是项目统一单位。时间是交易所时间。不联网也能用。</span></div>
+  </div>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const DATA = __DATA__;
+const EX = DATA.examples;
+const PARTS = [["body","Body","实体"],["E1","E1 Lid","盖板"],["E3","E3 MA20 kiss","吻MA20"],["E2","E2 Long fan","长扇"],["E4","E4 No drift","没方向"]];
+const KINDS = [["drawn","You drew","你画的"],["high","High score, not drawn","分高没画"],["bodyonly","Big body, low rest","实体大其他低"],["stall","Stall above MA20","高处缠绕"],["solidk","Solid K, not drawn","结实K没画"]];
+const LENSES = [["E3","E3 MA20 kiss","吻MA20"],["E1","E1 Lid","盖板"],["E2","E2 Long fan","长扇"],["E4","E4 No drift","没方向"],["body","Body","实体"]];
+const VERD = { ok: ["OK", "好"], bad: ["Not good", "不好"], "so-so": ["So-so", "一般"] };
+const MAS = ["3","5","10","20","35","60"];
+const STORE = "entry_anatomy_labels_v1";
+const state = { kind: "drawn", idx: 0, lens: "E3" };
+const $ = (id) => document.getElementById(id);
+const fmt = (x, d = 2) => (x == null || !isFinite(x)) ? "—" : (x >= 0 ? "+" : "") + x.toFixed(d);
+const pctTxt = (x) => (x == null) ? "—" : Math.round(x * 100);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dirTxt = (d) => d > 0 ? "Long 多" : "Short 空";
+const keyOf = (e) => `${e.contract}|${e.tf}|${e.dir > 0 ? "long" : "short"}|${e.time}`;
+$("gen").textContent = DATA.generated;
+
+let labels = {};
+try { labels = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (err) { labels = {}; }
+// verdicts ZPJ already gave in chat (zpj_review.json) start pre-filled; anything clicked in the page wins
+EX.forEach((e) => { const p = (DATA.prior_labels || {})[keyOf(e)]; if (p && !labels[keyOf(e)]) labels[keyOf(e)] = Object.assign({ group: e.kind, ids: e.ids, contract: e.contract, tf: e.tf, dir: e.dir > 0 ? "long" : "short", time: e.time, combined: e.comp_at, at: "from chat 2026-11-05" }, p); });
+function persist() { try { localStorage.setItem(STORE, JSON.stringify(labels)); } catch (err) { /* private window: labels live until the tab closes */ } }
+
+function list() { return EX.filter((e) => e.kind === state.kind); }
+
+function buildKinds() {
+  $("kinds").innerHTML = KINDS.map(([k, en, zh]) => {
+    const c = EX.filter((e) => e.kind === k).length;
+    return `<button class="chip" id="kind-${k}" data-k="${k}" aria-pressed="${state.kind === k}">${en}<span class="zhi">${zh}</span> <span class="num">${c}</span></button>`;
+  }).join("");
+  $("kinds").querySelectorAll("button").forEach((b) => b.onclick = () => { state.kind = b.dataset.k; state.idx = 0; buildKinds(); buildSelect(); render(); });
+}
+function buildSelect() {
+  $("ex").innerHTML = list().map((e, i) => {
+    const who = e.ids.length ? e.ids.join(" / ") + " · " : "";
+    const lab = labels[keyOf(e)];
+    const mark = lab && lab.verdict ? `[${VERD[lab.verdict][0]}] ` : "";
+    return `<option value="${i}">${esc(mark + who)}${esc(e.contract)} ${e.tf} ${e.dir > 0 ? "Long" : "Short"} ${e.time} · combined ${pctTxt(e.comp_at)}</option>`;
+  }).join("");
+  $("ex").value = String(state.idx);
+}
+function buildLenses() {
+  $("lenses").innerHTML = LENSES.map(([k, en, zh]) => `<button class="chip" id="lens-${k}" data-k="${k}" aria-pressed="${state.lens === k}">${en}<span class="zhi">${zh}</span></button>`).join("");
+  $("lenses").querySelectorAll("button").forEach((b) => b.onclick = () => { state.lens = b.dataset.k; buildLenses(); render(); });
+}
+$("ex").onchange = () => { state.idx = +$("ex").value; render(); };
+$("prev").onclick = () => { const n = list().length; state.idx = (state.idx - 1 + n) % n; $("ex").value = String(state.idx); render(); };
+$("next").onclick = () => { const n = list().length; state.idx = (state.idx + 1) % n; $("ex").value = String(state.idx); render(); };
+$("legend").innerHTML = MAS.map((m) => `<span><i style="background:var(--ma${m})"></i>MA${m}</span>`).join("");
+
+/* verdicts */
+function base(e) {
+  return { group: e.kind, ids: e.ids, contract: e.contract, tf: e.tf, dir: e.dir > 0 ? "long" : "short", time: e.time, combined: e.comp_at };
+}
+function setVerdict(v) {
+  const e = list()[state.idx]; if (!e) return;
+  const k = keyOf(e), old = labels[k] || {};
+  if (v === null) {
+    if (old.pick) { delete old.verdict; old.note = ""; } else delete labels[k];
+  } else labels[k] = Object.assign(base(e), old.pick ? { pick: old.pick, pick_offset: old.pick_offset } : {},
+                                   { verdict: v, note: $("why").value.trim(), at: new Date().toISOString() });
+  persist(); buildSelect(); showVerdict(e);
+}
+// ZPJ's own entry bar for this example (often a later bar he would have waited for); kept with the verdict
+function setPick(e, i) {
+  const k = keyOf(e);
+  if (i === null) { if (labels[k]) { delete labels[k].pick; delete labels[k].pick_offset; if (!labels[k].verdict) delete labels[k]; } }
+  else labels[k] = Object.assign(labels[k] || base(e), { pick: e.t[i], pick_offset: i - e.at, at: new Date().toISOString() });
+  persist(); render();
+}
+$("pick-clear").onclick = () => { const e = list()[state.idx]; if (e) setPick(e, null); };
+["ok", "bad", "soso"].forEach((id) => $("v-" + id).onclick = () => setVerdict($("v-" + id).dataset.v));
+$("v-clear").onclick = () => { $("why").value = ""; setVerdict(null); };
+$("why").addEventListener("input", () => {
+  const e = list()[state.idx]; if (!e) return;
+  const lab = labels[keyOf(e)];
+  if (lab) { lab.note = $("why").value.trim(); persist(); }
+});
+function showVerdict(e) {
+  const lab = labels[keyOf(e)];
+  ["ok", "bad", "soso"].forEach((id) => $("v-" + id).setAttribute("aria-pressed", String(!!lab && lab.verdict === $("v-" + id).dataset.v)));
+  if (document.activeElement !== $("why")) $("why").value = lab ? (lab.note || "") : "";
+  const off = lab && lab.pick_offset;
+  $("picktxt").textContent = lab && lab.pick ? `${lab.pick} (${off === 0 ? "the drawn bar 就是画的这根" : off > 0 ? `${off} bars after 画之后第 ${off} 根` : `${-off} bars before 画之前第 ${-off} 根`})` : "—";
+  $("pick-clear").hidden = !(lab && lab.pick);
+  const all = Object.values(labels).filter((x) => x.verdict);
+  const c = (v) => all.filter((x) => x.verdict === v).length;
+  $("progress").innerHTML = `Marked ${all.length} of ${EX.length} · OK ${c("ok")} · Not good ${c("bad")} · So-so ${c("so-so")}<span class="zhi">已判 ${all.length}/${EX.length} · 好 ${c("ok")} · 不好 ${c("bad")} · 一般 ${c("so-so")}</span>`;
+}
+function payload() {
+  return JSON.stringify({ exported_at: new Date().toISOString(), page: "entry_anatomy.html", built: DATA.generated,
+    labels: Object.entries(labels).map(([key, v]) => Object.assign({ key }, v)) }, null, 1);
+}
+$("export").onclick = () => {
+  const text = payload();
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const d = new Date();
+    a.download = `zpj_labels_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}_${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    $("saved").textContent = `Saved ${a.download} to Downloads · 已存到"下载"`; $("saved").hidden = false;
+  } catch (err) { $("dump").value = text; $("dump").hidden = false; }
+};
+$("show").onclick = () => { $("dump").value = payload(); $("dump").hidden = !$("dump").hidden; if (!$("dump").hidden) $("dump").select(); };
+
+/* chart */
+const W = 900, PL = 8, PR = 88, PT = 14, PH = 300, GAP2 = 16, SH = 70, GAP3 = 18, ROWH = 14;
+function render() {
+  const e = list()[state.idx];
+  if (!e) return;
+  const n = e.c.length, at = e.at;
+  const cw = (W - PL - PR) / n;
+  const xs = (i) => PL + (i + 0.5) * cw;
+  const bw = Math.max(2, cw * 0.62);
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < n; i++) { if (e.l[i] != null) lo = Math.min(lo, e.l[i]); if (e.h[i] != null) hi = Math.max(hi, e.h[i]); }
+  MAS.forEach((m) => e.ma[m].forEach((v) => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
+  const g = e.geo;
+  [g.E3.stop, ...g.E1.ext].forEach((v) => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const ys = (p) => PT + (hi - p) / (hi - lo) * PH;
+  const parts = [];
+  const step = niceStep((hi - lo) / 5);
+  for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) {
+    parts.push(`<line x1="${PL}" x2="${W - PR}" y1="${ys(p)}" y2="${ys(p)}" stroke="var(--rule)" stroke-width="1"/>`);
+    parts.push(`<text x="${W - PR + 6}" y="${ys(p) + 4}" font-size="11" fill="var(--ink-3)" font-family="var(--f-data)">${p.toFixed(0)}</text>`);
+  }
+  const L = state.lens, A = "var(--accent)";
+  if (L === "E1") band(parts, xs(at + g.E1.pullback_start) - bw, xs(at) + bw, PT, PH);
+  if (L === "E4") band(parts, xs(at + g.E4.start) - bw, xs(at + g.E4.end) + bw, PT, PH);
+  parts.push(`<rect x="${xs(at) - bw}" y="${PT}" width="${bw * 2}" height="${PH}" fill="var(--accent-soft)"/>`);
+  MAS.forEach((m) => {
+    const thick = (L === "E1" && +m === g.E1.lid) || (L === "E3" && m === "20");
+    parts.push(`<polyline fill="none" stroke="var(--ma${m})" stroke-width="${thick ? 3 : 1.4}" stroke-linejoin="round" points="${poly(e.ma[m], xs, ys)}"/>`);
+  });
+  for (let i = 0; i < n; i++) {
+    if (e.o[i] == null) continue;
+    const up = e.c[i] >= e.o[i], col = up ? "var(--up)" : "var(--down)";
+    const y1 = ys(Math.max(e.o[i], e.c[i])), y2 = ys(Math.min(e.o[i], e.c[i]));
+    parts.push(`<line x1="${xs(i)}" x2="${xs(i)}" y1="${ys(e.h[i])}" y2="${ys(e.l[i])}" stroke="${col}" stroke-width="1"/>`);
+    parts.push(`<rect x="${xs(i) - bw / 2}" y="${y1}" width="${bw}" height="${Math.max(1, y2 - y1)}" fill="${up ? "var(--surface)" : col}" stroke="${col}" stroke-width="1"/>`);
+  }
+  if (L === "body") {
+    parts.push(`<rect x="${xs(at) - bw / 2 - 3}" y="${ys(Math.max(e.o[at], e.c[at])) - 3}" width="${bw + 6}" height="${Math.abs(ys(e.o[at]) - ys(e.c[at])) + 6}" fill="none" stroke="${A}" stroke-width="2"/>`);
+    tag(parts, xs(at) + bw + 4, ys(e.c[at]), `Body ${fmt(g.body.body_u)}u`, "实体");
+  }
+  if (L === "E3") {
+    const j = at + g.E3.swing, k = at + g.E3.deep;
+    const jy = ys(e.dir > 0 ? e.h[j] : e.l[j]);
+    parts.push(`<circle cx="${xs(j)}" cy="${jy}" r="4" fill="none" stroke="${A}" stroke-width="2"/>`);
+    tag(parts, xs(j) - 4, jy - 10, "Swing extreme", "顺势极点", "end");
+    parts.push(`<line x1="${xs(j + 1) - bw}" x2="${xs(at) + bw}" y1="${ys(g.E3.top)}" y2="${ys(g.E3.top)}" stroke="${A}" stroke-width="1.6" stroke-dasharray="5 4"/>`);
+    tag(parts, xs(at) + bw + 4, ys(g.E3.top), "Platform top", "平台顶");
+    if (g.E3.ma20_at_deep != null) parts.push(`<line x1="${xs(k)}" x2="${xs(k)}" y1="${ys(g.E3.deep_px)}" y2="${ys(g.E3.ma20_at_deep)}" stroke="${A}" stroke-width="2"/>`);
+    parts.push(`<circle cx="${xs(k)}" cy="${ys(g.E3.deep_px)}" r="5" fill="${A}" stroke="var(--surface)" stroke-width="2"/>`);
+    tag(parts, xs(k) - 8, ys(g.E3.deep_px) + (e.dir > 0 ? 18 : -10), `Deepest vs MA20 ${fmt(g.E3.base_u)}u`, "最深点离MA20", "end");
+    parts.push(`<line x1="${xs(j) - bw}" x2="${xs(at) + bw * 3}" y1="${ys(g.E3.stop)}" y2="${ys(g.E3.stop)}" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="2 3"/>`);
+    tag(parts, xs(at) + bw * 3 + 4, ys(g.E3.stop), "Stop", "结构止损", "start", "var(--ink-2)");
+  }
+  if (L === "E1") {
+    const lid = g.E1.lid, pts = [[xs(at), ys(e.ma[String(lid)][at])]];
+    g.E1.ext.forEach((v, h) => pts.push([xs(at + h + 1), ys(v)]));
+    parts.push(`<polyline fill="none" stroke="${A}" stroke-width="2.4" stroke-dasharray="4 3" points="${pts.map((p) => p.join(",")).join(" ")}"/>`);
+    tag(parts, pts[3][0] + 6, pts[3][1], `MA${lid} if price stays`, "价格不动时");
+    tag(parts, xs(at + g.E1.pullback_start), PT + 14, `Lid = MA${lid}`, "盖板", "start", A);
+  }
+  if (L === "E4") {
+    const b = at + g.E4.start, t1 = at + g.E4.end;
+    parts.push(`<line x1="${xs(b)}" y1="${ys(g.E4.c_start)}" x2="${xs(t1)}" y2="${ys(g.E4.c_end)}" stroke="${A}" stroke-width="2.4"/>`);
+    parts.push(`<circle cx="${xs(b)}" cy="${ys(g.E4.c_start)}" r="3.5" fill="${A}"/><circle cx="${xs(t1)}" cy="${ys(g.E4.c_end)}" r="3.5" fill="${A}"/>`);
+    tag(parts, xs(b), PT + 14, `Pullback ${g.E4.bars} bars · drift t ${fmt(g.E4.drift_t)}`, "回调段·漂移t", "start", A);
+  }
+  if (at < n - 1) {
+    const x0 = xs(at) + bw;
+    parts.push(`<rect x="${x0}" y="${PT}" width="${W - PR - x0}" height="${PH}" fill="var(--veil)"/>`);
+    parts.push(`<text x="${(x0 + W - PR) / 2}" y="${PT + PH - 8}" text-anchor="middle" font-size="11" fill="var(--ink-3)">after the drawn bar <tspan font-size="10">画之后</tspan></text>`);
+  }
+  const y0 = PT + PH + GAP2;
+  let mlo = 0, mhi = 0;
+  e.S.concat(e.F).forEach((v) => { if (v != null) { mlo = Math.min(mlo, v); mhi = Math.max(mhi, v); } });
+  const ym = (v) => y0 + (mhi - v) / ((mhi - mlo) || 1) * SH;
+  parts.push(`<rect x="${PL}" y="${y0}" width="${W - PL - PR}" height="${SH}" fill="var(--paper)"/>`);
+  parts.push(`<line x1="${PL}" x2="${W - PR}" y1="${ym(0)}" y2="${ym(0)}" stroke="var(--rule)"/>`);
+  const e2w = L === "E2" ? 2.4 : 1.4;
+  parts.push(`<polyline fill="none" stroke="var(--ma20)" stroke-width="${e2w}" points="${poly(e.S, xs, ym)}"/>`);
+  parts.push(`<polyline fill="none" stroke="var(--ma60)" stroke-width="${e2w}" points="${poly(e.F, xs, ym)}"/>`);
+  parts.push(`<text x="${W - PR + 6}" y="${y0 + 12}" font-size="11" fill="var(--ma20)">Short fan S <tspan font-size="10">短扇</tspan></text>`);
+  parts.push(`<text x="${W - PR + 6}" y="${y0 + 28}" font-size="11" fill="var(--ma60)">Long fan F <tspan font-size="10">长扇</tspan></text>`);
+  parts.push(`<text x="${W - PR + 6}" y="${y0 + SH - 2}" font-size="10" fill="var(--ink-3)">in u</text>`);
+  if (L === "E2") {
+    [[g.E2.k, "k"], [g.E2.j, "j"]].forEach(([o, nm]) => {
+      const x = xs(at + o);
+      parts.push(`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y0 + SH}" stroke="${A}" stroke-dasharray="3 3"/>`);
+      parts.push(`<text x="${x + 3}" y="${y0 + 11}" font-size="11" fill="${A}" font-family="var(--f-data)">${nm}</text>`);
+    });
+  }
+  if (at < n - 1) { const x0 = xs(at) + bw; parts.push(`<rect x="${x0}" y="${y0}" width="${W - PR - x0}" height="${SH}" fill="var(--veil)"/>`); }
+  const y3 = y0 + SH + GAP3;
+  const rows = PARTS.concat([["comp", "Combined", "整合"]]);
+  rows.forEach(([k, en, zh], r) => {
+    const yy = y3 + r * (ROWH + 2) + (k === "comp" ? 4 : 0);
+    const arr = k === "comp" ? e.comp : e.pct[k];
+    for (let i = 0; i <= at; i++) {
+      const v = arr[i];
+      const fill = v == null ? "var(--paper)" : `color-mix(in oklab, var(--accent) ${Math.round(v * 100)}%, var(--surface))`;
+      parts.push(`<rect x="${xs(i) - cw / 2 + 0.5}" y="${yy}" width="${Math.max(0.5, cw - 1)}" height="${ROWH}" fill="${fill}"/>`);
+    }
+    const hl = (k === L) || (k === "comp");
+    parts.push(`<text x="${W - PR + 6}" y="${yy + 11}" font-size="11" fill="${hl ? "var(--ink)" : "var(--ink-2)"}" font-weight="${hl ? 700 : 400}">${en.replace(/^E\d /, "")} <tspan font-size="9" font-weight="400">${zh}</tspan></text>`);
+  });
+  parts.push(`<rect x="${xs(at) - cw / 2}" y="${y3 - 2}" width="${cw}" height="${rows.length * (ROWH + 2) + 8}" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`);
+  const tstep = Math.ceil(n / 6);
+  for (let i = 0; i < n; i += tstep) parts.push(`<text x="${xs(i)}" y="${y3 + rows.length * (ROWH + 2) + 22}" font-size="10" fill="var(--ink-3)" text-anchor="middle" font-family="var(--f-data)">${e.t[i]}</text>`);
+  const lab = labels[keyOf(e)];
+  if (lab && lab.pick) {
+    const pi = e.t.indexOf(lab.pick);
+    if (pi >= 0) {
+      parts.push(`<line x1="${xs(pi)}" x2="${xs(pi)}" y1="${PT}" y2="${PT + PH}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 3"/>`);
+      tag(parts, xs(pi) + (pi > n * 0.7 ? -6 : 6), PT + 30, "Your entry", "你的入场", pi > n * 0.7 ? "end" : "start", "var(--ink)");
+    }
+  }
+  parts.push(`<line id="cross" x1="0" x2="0" y1="${PT}" y2="${y3 + rows.length * (ROWH + 2) + 6}" stroke="var(--ink-3)" stroke-width="1" visibility="hidden"/>`);
+  parts.push(`<rect id="hit" x="${PL}" y="${PT}" width="${W - PL - PR}" height="${y3 + rows.length * (ROWH + 2) - PT}" fill="transparent"/>`);
+  const svg = $("chart");
+  svg.innerHTML = parts.join("");
+  hover(svg, e, xs, n, cw);
+  side(e);
+  showVerdict(e);
+}
+
+function band(parts, x1, x2, y, h) {
+  parts.push(`<rect x="${x1}" y="${y}" width="${Math.max(0, x2 - x1)}" height="${h}" fill="var(--accent-soft)" opacity="0.7"/>`);
+}
+function tag(parts, x, y, en, zh, anchor = "start", color = "var(--accent)") {
+  parts.push(`<text x="${x}" y="${y + 4}" font-size="12" fill="${color}" text-anchor="${anchor}" paint-order="stroke" stroke="var(--surface)" stroke-width="3" stroke-linejoin="round">${esc(en)} <tspan font-size="10">${esc(zh)}</tspan></text>`);
+}
+function poly(arr, xs, ys) { const p = []; arr.forEach((v, i) => { if (v != null) p.push(`${xs(i).toFixed(1)},${ys(v).toFixed(1)}`); }); return p.join(" "); }
+function niceStep(raw) { const m = Math.pow(10, Math.floor(Math.log10(raw))); const r = raw / m; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * m; }
+
+function hover(svg, e, xs, n, cw) {
+  const hit = svg.querySelector("#hit"), cross = svg.querySelector("#cross"), tip = $("tip");
+  const move = (ev) => {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const i = Math.max(0, Math.min(n - 1, Math.floor((p.x - PL) / cw)));
+    cross.setAttribute("x1", xs(i)); cross.setAttribute("x2", xs(i)); cross.setAttribute("visibility", "visible");
+    const after = i > e.at;
+    const sc = PARTS.map(([k, en, zh]) => `${en} <span class="zhi">${zh}</span> <b class="num">${after ? "—" : pctTxt(e.pct[k][i])}</b>`).join("<br>");
+    tip.innerHTML = `<div class="num">${e.t[i]}${i === e.at ? " · drawn bar 画的这根" : after ? " · after 画之后" : ""}</div>
+      <div class="num">O ${e.o[i]} H ${e.h[i]} L ${e.l[i]} C ${e.c[i]}</div>
+      <div style="margin-top:4px">${sc}<br>Combined <span class="zhi">整合</span> <b class="num">${after ? "—" : pctTxt(e.comp[i])}</b></div>
+      <div class="note" style="margin-top:4px">Click = mark as your entry <span class="zhi">点一下 = 标为你的入场</span></div>`;
+    tip.hidden = false;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + tw > innerWidth - 8) x = ev.clientX - tw - 14;
+    if (y + th > innerHeight - 8) y = ev.clientY - th - 14;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("click", (ev) => {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    setPick(e, Math.max(0, Math.min(n - 1, Math.floor((p.x - PL) / cw))));
+  });
+  hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+}
+
+const LENS_TEXT = {
+  body: { h: ["Body: how big this bar is", "实体：这根 K 有多大"],
+    p: [["The size of this bar's body in the trade direction, in u. It only counts inside an MA trend background.", "当根顺势实体多大（单位 u）。只有在均线趋势背景下才算数。"]] },
+  E1: { h: ["E1: the lid lifts", "E1 盖板掀开"],
+    p: [["The pullback bends a fast MA against the trend, like a lid. The deeper the pullback, the slower the lid: touching MA5 makes MA3 the lid; piercing MA20 makes MA10 the lid.", "回调把一条快均线压弯，像盖板。回调越深盖板越慢：只碰 MA5 盖板是 MA3，刺穿 MA20 盖板是 MA10。"],
+        ["The dashed line shows where the lid MA goes over the next 3 bars if price stays at this close. That is arithmetic at the bar, not a guess.", "虚线 = 价格停在这根收盘不动，盖板接下来 3 根怎么走。当根就能算出来，不是猜。"]] },
+  E3: { h: ["E3: the pullback low kisses MA20", "E3 回调底吻 MA20"],
+    p: [["The lowest point of the pullback lands on MA20 and that bar gets pushed back; then this bar closes above the small pullback platform.", "回调最低点落在 MA20 上、最低那根被托回去；当根收盘突破回调小平台。"],
+        ["Filled dot = deepest point; vertical line = its distance to MA20; dashed line = platform top; dotted line = structural stop.", "实心点 = 最深点；竖线 = 离 MA20 多远；虚线 = 平台顶；点线 = 结构止损。"]] },
+  E2: { h: ["E2: short fan folds, long fan holds", "E2 短扇收拢、长扇撑住"],
+    p: [["Small panel: short fan S = MA3 to MA20; long fan F = fast three (5/10/20) to slow three (35/50/60).", "小图：短扇 S = MA3 到 MA20；长扇 F = 快三条到慢三条。"],
+        ["During the pullback the short fan folds from k to j while the long fan barely shrinks: a pullback paid in time, not in price.", "回调时短扇从 k 收到 j、长扇几乎不丢 = 时间回调。"]] },
+  E4: { h: ["E4: the pullback has no direction", "E4 回调走不出方向"],
+    p: [["Closes chop back and forth during the pullback; the net move is small next to the bar-to-bar noise. Shade = pullback; slanted line = its net move.", "回调期间收盘来回抖，净位移比每根抖动小。阴影 = 回调段，斜线 = 净走了多少。"],
+        ["The closer drift t is to 0, the more directionless. Weak alone, but unrelated to body size.", "漂移 t 越接近 0 越没方向。单独很弱，但和实体无关。"]] },
+};
+
+function side(e) {
+  const g = e.geo;
+  const kd = KINDS.find((k) => k[0] === e.kind);
+  $("meta").innerHTML = `<div><span class="kind ${e.kind}">${kd[1]} · ${kd[2]}</span> ${e.ids.length ? `<span class="mono">${esc(e.ids.join(" / "))}</span>` : ""}</div>
+    <div class="big">${esc(e.contract)} · ${e.tf} · ${dirTxt(e.dir)}</div>
+    <div class="mono">${e.time}</div>
+    ${e.kind === "stall" ? `<p class="note">Like 04-23: tangled far above MA20, then this bar breaks out. Would you enter here? If not, look behind the veil: if the fan-out you would wait for shows up, click that bar. If it never shows up, mark Not good and write "no entry".<span class="zh">和 04-23 同类：在 MA20 上方远处缠绕，这根突破。这里你会进吗？不进的话看遮罩后面：出现你会等的扇开就点那根；一直没出现就点"不好"，写"不进"。</span></p>` : ""}
+    ${e.kind === "solidk" ? `<p class="note">This bar has the shape of your good K (big body, closes at the end, short wick, takes back the bars before), but you never drew it. Would you enter here? Mark OK or Not good, and write what you see outside the K: the MAs, the position, how price got here.<span class="zh">这根 K 的形状和你的好 K 一样（实体大、收在顶端、影线短、反包前面），但你没画过。这里你会进吗？点好或不好，写一句你在 K 之外看到了什么：均线、位置、之前怎么走过来的。</span></p>` : ""}`;
+  const row = (en, zh, v, cls = "") => `<div class="srow ${cls}"><span>${en}<span class="zhi">${zh}</span></span><span class="strack"><span class="sfill" style="width:${v == null ? 0 : Math.round(v * 100)}%"></span></span><span class="num">${pctTxt(v)}</span></div>`;
+  $("scores").innerHTML = `<div class="note">Drawn bar's percentile among in-trend bars (100 = highest)<span class="zh">画的这根在本周期趋势 K 里的百分位</span></div>` +
+    PARTS.map(([k, en, zh]) => row(en, zh, e.score_at[k])).join("") + row("Combined", "整合", e.comp_at, "total");
+  const T = LENS_TEXT[state.lens];
+  let facts = "";
+  const f = (en, zh, v) => `<dt>${en}<span class="zhi">${zh}</span></dt><dd>${v}</dd>`;
+  if (state.lens === "body") facts = f("Body", "实体", `${fmt(g.body.body_u)} u`) + f("1u is about", "1u 约", `${g.body.u.toFixed(1)} pts`);
+  if (state.lens === "E1") facts = f("Lid", "盖板", `MA${g.E1.lid}`) + f("Pierced", "刺穿", Object.entries(g.E1.pierce).filter(([, v]) => v > 0).map(([q, v]) => `MA${q} ${v.toFixed(2)}u`).join(", ") || "none") +
+    f("Lid bent", "被压弯", `${fmt(g.E1.vmin, 3)} u/bar`) + f("Turn if price stays", "不动时回头", `${fmt(g.E1.vhat, 3)} u/bar`) + f("Lift", "掀开度", `${fmt(g.E1.lift)} (−1…+1)`);
+  if (state.lens === "E3") facts = f("Deepest vs MA20", "最深点离MA20", `${fmt(g.E3.base_u)} u`) + f("Deepest bar closed at", "最深那根收在", `${Math.round(g.E3.rej * 100)}%`) +
+    f("Close above platform", "突破平台顶", `${fmt(g.E3.break_u)} u`) + f("Stop distance", "止损距离", `${((e.c[e.at] - g.E3.stop) * e.dir / g.body.u).toFixed(2)} u`);
+  if (state.lens === "E2") facts = f("Short fan S", "短扇", `k ${fmt(g.E2.S_k)} → j ${fmt(g.E2.S_j)} u`) + f("Long fan F", "长扇", `k ${fmt(g.E2.F_k)} → j ${fmt(g.E2.F_j)} u`) + f("ρ", "", fmt(g.E2.rho));
+  if (state.lens === "E4") facts = f("Pullback", "回调段", `${g.E4.bars} bars`) + f("Drift t", "漂移t", fmt(g.E4.drift_t));
+  $("lens").innerHTML = `<h2>${T.h[0]}<span class="zhi">${T.h[1]}</span></h2>${T.p.map(([en, zh]) => `<p>${en}<span class="zh">${zh}</span></p>`).join("")}<dl class="facts">${facts}</dl>`;
+}
+
+buildKinds(); buildSelect(); buildLenses(); render();
+</script>
+</body>
+</html>

@@ -92,6 +92,75 @@ class EvolutionV3Tests(unittest.TestCase):
             self.assertIn("改名后的主题", progress_md)
             self.assertEqual(json.loads((Path(strategy["folder_path"])/"系统记录"/"samples"/"revisions"/"S-0001.r000001.json").read_text(encoding="utf-8"))["title"],old_title)
 
+    def test_five_annotations_and_frozen_patch(self):
+        from server import enrich_sample
+        sample = evolution_sample()
+        sample.update(overall_range=None, stages=[], relations=[], evolution_direction="long", evolution_direction_source="manual")
+        sample["ma_segments"] = [{"id": role, "period": 3, "start_time": 2, "end_time": 4,
+                                  "semantic_role": role, "display_points": [{"value": 999}]}
+                                 for role in ("evolution_trend_ma", "evolution_entry_ma", "evolution_exit_ma")]
+        sample["entry_candles"] = {"start_time": 1, "end_time": 2, "low": -500, "high": 500}
+        sample["exit_candles"] = {"start_time": 3, "end_time": 4, "low": -500, "high": 500}
+        data = {"dataset_id": sample["dataset_id"], "contract_id": sample["contract_id"], "timeframe": sample["timeframe"], "bars": bars()}
+        enriched = enrich_sample(sample, data)
+        validate_structure(enriched)
+        self.assertEqual((enriched["entry_candles"]["low"], enriched["entry_candles"]["high"]), (10, 14))
+        self.assertNotEqual(enriched["ma_segments"][0]["display_points"][0]["value"], 999)
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); store = Store(root, root / "strategies")
+            strategy = store.create("five", "evolution")
+            saved = store.add_sample(strategy["id"], enriched)
+            frozen = json.loads((root / saved["snapshot_path"]).read_text())
+            same = store.update_sample(strategy["id"], saved["id"], enrich_sample(saved, frozen))
+            self.assertEqual(same["revision"], 1)
+            changed = store.update_sample(strategy["id"], saved["id"], enrich_sample({**saved, "evolution_direction": "short"}, frozen))
+            self.assertEqual(changed["revision"], 2)
+            self.assertIn("evolution_direction", [c["field"] for c in changed["correction_history"][-1]["changes"]])
+            patch = {"ma_segments": [], "entry_candles": None, "evolution_direction": None, "evolution_direction_source": None}
+            cleared = store.update_sample(strategy["id"], saved["id"], enrich_sample({**changed, **patch}, frozen))
+            self.assertEqual(cleared["revision"], 3)
+            reopened = store.samples(strategy["id"])[0]
+            for key, value in patch.items():
+                self.assertEqual(reopened[key], value)
+            self.assertEqual(reopened["exit_candles"], changed["exit_candles"])
+            self.assertEqual(store.update_sample(strategy["id"], saved["id"], enrich_sample(reopened, frozen)), reopened)
+
+    def test_annotation_only_rejects_bad_legacy_and_market_evidence(self):
+        from server import enrich_sample
+        sample = evolution_sample(); sample.update(overall_range=None, stages=[], relations=[])
+        sample["entry_candles"] = {"start_time": 1, "end_time": 3, "low": 1, "high": 100}
+        data = {"dataset_id": sample["dataset_id"], "contract_id": sample["contract_id"], "timeframe": sample["timeframe"], "bars": bars()}
+        validate_structure(enrich_sample(sample, data))
+        for gap in (None, True):
+            rows = bars(); rows[2]["gap_before"] = gap
+            validate_structure(enrich_sample(sample, {**data, "bars": rows}))
+        for change in (lambda x: x.update(low=10, high=1), lambda x: x.update(start_time=4, end_time=2), lambda x: x.update(end_time=99)):
+            bad = dict(sample); bad["entry_candles"] = dict(sample["entry_candles"]); change(bad["entry_candles"])
+            with self.assertRaises(ValueError): enrich_sample(bad, data)
+        for mutate in (lambda row: row.update(is_complete=False), lambda row: row.update(high=-2), lambda row: row.update(conflict=True)):
+            rows = bars(); mutate(rows[2])
+            with self.assertRaises(ValueError): enrich_sample(sample, {**data, "bars": rows})
+        with self.assertRaises(ValueError): validate_structure({**sample, "overall_range": {"start_time": 0}})
+        for role in ("unclassified", "trend_context", "bogus"):
+            bad = {**sample, "ma_segments": [{"id": "m", "period": 3, "start_time": 2, "end_time": 3, "semantic_role": role}]}
+            with self.assertRaises(ValueError): validate_structure(bad)
+        for key, value in (("direction", "long"), ("entry_time", None), ("evolution_direction", "unknown"), ("evolution_direction_source", "invented")):
+            with self.assertRaises(ValueError): validate_structure({**sample, key: value})
+
+    def test_legacy_frozen_noop_does_not_add_new_fields_or_revision(self):
+        from server import enrich_sample
+        sample = evolution_sample()
+        data = {"dataset_id": sample["dataset_id"], "contract_id": sample["contract_id"], "timeframe": sample["timeframe"], "bars": bars()}
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); store = Store(root, root / "strategies")
+            strategy = store.create("legacy", "evolution")
+            saved = store.add_sample(strategy["id"], enrich_sample(sample, data))
+            frozen = json.loads((root / saved["snapshot_path"]).read_text())
+            result = store.update_sample(strategy["id"], saved["id"], enrich_sample(saved, frozen))
+            self.assertEqual(result, saved)
+            for field in ("ma_segments", "entry_candles", "exit_candles", "evolution_direction", "evolution_direction_source"):
+                self.assertNotIn(field, result)
+
     def test_direct_evolution_svg_rendering_is_disabled(self):
         sample = evolution_sample()
         for i in range(3, 8):

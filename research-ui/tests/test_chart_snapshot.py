@@ -6,6 +6,8 @@ import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sandbox_http import sandbox_http_server, temporary_directory
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from snapshot_resolver import load_verified_snapshot
@@ -37,7 +39,7 @@ def payload(snapshot=True):
 
 class ChartSnapshotTests(unittest.TestCase):
     def test_default_save_and_revision_freeze_json_without_static_chart(self):
-        with tempfile.TemporaryDirectory() as td:
+        with temporary_directory() as td:
             root = Path(td)
             store = Store(root, root / "store")
             strategy = store.create("data only")
@@ -68,7 +70,7 @@ class ChartSnapshotTests(unittest.TestCase):
             self.assertEqual(reopened_frozen["bars"], frozen["bars"])
 
     def test_explicit_render_request_is_rejected_and_legacy_paths_remain_readable(self):
-        with tempfile.TemporaryDirectory() as td:
+        with temporary_directory() as td:
             root = Path(td)
             store = Store(root, root / "store")
             strategy = store.create("explicit chart")
@@ -84,7 +86,7 @@ class ChartSnapshotTests(unittest.TestCase):
             self.assertTrue(Path(old["chart_snapshot_path"]).is_file())
 
     def test_explicit_render_request_is_rejected_before_create_or_update(self):
-        with tempfile.TemporaryDirectory() as td:
+        with temporary_directory() as td:
             root = Path(td)
             store = Store(root, root / "store")
             strategy = store.create("chart failure")
@@ -102,13 +104,13 @@ class ChartSnapshotTests(unittest.TestCase):
             self.assertEqual(current["chart_snapshot_status"], "not_requested")
 
     def test_http_render_request_returns_stable_frontend_error_code(self):
-        with tempfile.TemporaryDirectory() as td:
+        with temporary_directory() as td:
             root = Path(td)
             store = Store(root, root / "store")
             strategy = store.create("api chart rejection")
             old_store, old_matching = server.Handler.store, server.Handler._matching
             server.Handler.store, server.Handler._matching = store, None
-            httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+            httpd = sandbox_http_server(server.Handler)
             thread = threading.Thread(target=httpd.serve_forever, daemon=True)
             thread.start()
             try:
@@ -130,7 +132,7 @@ class ChartSnapshotTests(unittest.TestCase):
                 server.Handler.store, server.Handler._matching = old_store, old_matching
 
     def test_without_snapshot_remains_unavailable(self):
-        with tempfile.TemporaryDirectory() as td:
+        with temporary_directory() as td:
             root = Path(td)
             store = Store(root, root / "store")
             strategy = store.create("no source")

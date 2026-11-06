@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json, os, sys, mimetypes, subprocess, hashlib
+import json, os, sys, mimetypes, subprocess, hashlib, traceback
 import math
 import threading
 from collections import OrderedDict
@@ -20,6 +20,8 @@ from saved_annotation_geometry import build_saved_annotation_geometry
 from aesthetic import api as aesthetic_api
 from aesthetic.lab import Lab
 import tianqin_scope
+import live_market_snapshots
+import live_monitor_bridge
 
 # The adapter validates source versions before returning a dataset.  Once that
 # validation has happened, reuse the encoded response for the same immutable
@@ -94,6 +96,12 @@ class DatasetVersionUnavailable(ValueError):
         super().__init__("当前页面使用的行情版本已不可用，标注尚未保存。请保留当前页面和备注，不要直接刷新或清空草稿。")
 
 
+def _log_unexpected(exc):
+    """Print a traceback to the server terminal for errors that are not ordinary request rejections."""
+    if not isinstance(exc, (ValueError, LookupError, PermissionError, StopIteration)):
+        traceback.print_exception(exc, file=sys.stderr)
+
+
 def _reject_retired_wind_dataset(dataset):
     if not isinstance(dataset, dict):
         return
@@ -151,9 +159,9 @@ def _saved_annotation_projection(store, contract_id, timeframe):
                 def box(value):
                     return {key: value.get(key) for key in box_fields if key in value} if isinstance(value, dict) else None
                 sample_fields = ("id", "revision", "contract_id", "timeframe", "dataset_id", "time_basis", "purpose",
-                                 "main_judgment_time", "exit_review",
+                                 "main_judgment_time", "exit_review", "post_entry_evolution",
                                  "entry_time", "entry_price", "exit_time", "exit_price", "decision_time", "observation_time",
-                                 "confirmation_time", "direction", "note", "title", "narrative", "source_match", "source_annotation",
+                                 "confirmation_time", "direction", "evolution_direction", "evolution_direction_source", "note", "title", "narrative", "source_match", "source_annotation",
                                  "manual_capture_source", "created_at", "updated_at", "chart_snapshot_status")
                 view = {key: sample.get(key) for key in sample_fields}
                 view["purpose"] = sample.get("purpose", strategy.get("purpose", "entry"))
@@ -279,6 +287,15 @@ def _dataset_for_new_sample(payload):
 
     # A cache miss can still be current (for example after a server restart).
     # Never substitute a newer version for the id the client submitted.
+    if isinstance(dataset_id, str) and dataset_id.startswith("live_snapshot:"):
+        live_ds = live_monitor_bridge.resolve_live_snapshot_dataset(PROJECT, contract_id, timeframe, dataset_id)
+        if live_ds is None: raise DatasetVersionUnavailable()
+        return live_ds
+    if isinstance(dataset_id, str) and dataset_id.startswith(live_market_snapshots.PREFIX):
+        try:
+            return live_market_snapshots.get_snapshot(PROJECT, dataset_id, contract_id, timeframe)
+        except ValueError:
+            raise DatasetVersionUnavailable() from None
     symbol = str(contract_id or "").split(":")[-1]
     dataset = bars(PROJECT, symbol, timeframe or "1d", 0, contract_id)
     if (dataset.get("contract_id") != contract_id
@@ -336,7 +353,7 @@ def enrich_sample(payload, data=None, *, allow_legacy_unanchored=True):
     payload = normalize_sample(payload)
     evolution_sample = payload.get("purpose") == "evolution"
     if evolution_sample:
-        from evolution import validate_evolution_bars, validate_evolution_structure
+        from evolution import validate_evolution_bars, validate_evolution_structure, enrich_evolution_annotations
         validate_evolution_structure(payload)
     else:
         for key in ("entry_price_mode", "exit_price_mode"):
@@ -350,6 +367,7 @@ def enrich_sample(payload, data=None, *, allow_legacy_unanchored=True):
     rows = list(data.get("bars", []))
     if evolution_sample:
         validate_evolution_bars(payload, rows)
+        enrich_evolution_annotations(payload, rows)
         evolution_by_time = {}
         for index, row in enumerate(rows):
             for t in (row.get("time"), row.get("source_time")):
@@ -367,17 +385,43 @@ def enrich_sample(payload, data=None, *, allow_legacy_unanchored=True):
     from exit_review import validate_exit_review
     review = payload.get("exit_review")
     validate_exit_review(review, payload.get("purpose", "entry"), payload.get("research_object", "ma"))
-    if review is not None and review["judgment_time"] is not None:
-        found = by_time.get(str(review["judgment_time"]))
-        if not found:
-            raise ValueError("exit_review judgment_time must match a real bar")
-        row = found[1]
-        if row.get("is_complete") is not True:
-            raise ValueError("exit_review judgment bar is incomplete")
-        close = row.get("close")
-        if isinstance(close, bool) or not isinstance(close, (int, float)) or not math.isfinite(float(close)):
-            raise ValueError("exit_review judgment bar requires a finite close")
-        payload["exit_review"] = {**review, "judgment_time": row.get("time") if row.get("time") is not None else row.get("source_time")}
+    if review is not None:
+        updated_review = dict(review)
+        found = None
+        if review.get("judgment_time") is not None:
+            found = by_time.get(str(review["judgment_time"]))
+            if not found:
+                raise ValueError("exit_review judgment_time must match a real bar")
+            row = found[1]
+            if row.get("is_complete") is not True:
+                raise ValueError("exit_review judgment bar is incomplete")
+            close = row.get("close")
+            if isinstance(close, bool) or not isinstance(close, (int, float)) or not math.isfinite(float(close)):
+                raise ValueError("exit_review judgment bar requires a finite close")
+            updated_review["judgment_time"] = row.get("time") if row.get("time") is not None else row.get("source_time")
+
+        if review.get("s_anchor") is not None:
+            anchor = review["s_anchor"]
+            anchor_found = by_time.get(str(anchor.get("time")))
+            if not anchor_found:
+                raise ValueError("exit_review s_anchor time must match a real bar")
+            anchor_row = anchor_found[1]
+            if anchor_row.get("is_complete") is not True:
+                raise ValueError("exit_review s_anchor bar is incomplete")
+            anchor_close = anchor_row.get("close")
+            if isinstance(anchor_close, bool) or not isinstance(anchor_close, (int, float)) or not math.isfinite(float(anchor_close)):
+                raise ValueError("exit_review s_anchor bar requires a finite close")
+            anchor_time = anchor_row.get("time") if anchor_row.get("time") is not None else anchor_row.get("source_time")
+            updated_review["s_anchor"] = {**anchor, "time": anchor_time}
+            if found is not None and anchor_found[0] > found[0]:
+                raise ValueError("exit_review s_anchor must be earlier than or equal to judgment_time")
+            le = anchor.get("linked_entry")
+            if le is not None and isinstance(le, dict):
+                if le.get("contract_id") and le["contract_id"] != payload.get("contract_id"):
+                    raise ValueError("linked entry sample must match contract_id")
+                if le.get("timeframe") and le["timeframe"] != payload.get("timeframe"):
+                    raise ValueError("linked entry sample must match timeframe")
+        payload["exit_review"] = updated_review
     # Client-supplied derived points/calculation/quality are untrusted. Rebuild
     # from the actual loaded bars, which for PATCH are the immutable snapshot.
     main_judgment_time = payload.get("main_judgment_time")
@@ -400,6 +444,8 @@ def enrich_sample(payload, data=None, *, allow_legacy_unanchored=True):
                                                 purpose=payload.get("purpose", "entry"),
                                                 research_object=payload.get("research_object", "ma"),
                                                 main_judgment_time=main_judgment_time)
+    from post_entry_evolution import enrich_observation
+    payload = enrich_observation(payload, rows)
     for i, annotation in enumerate(payload.get("add_position_points", [])):
         if str(annotation.get("reference_time")) != str(annotation.get("time")):
             raise ValueError(f"add_position_points[{i}].reference_time must equal time")
@@ -621,7 +667,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -634,11 +680,13 @@ class Handler(BaseHTTPRequestHandler):
                     self.send({"error":"not_found"},404); return
                 allowed_root=root/"vendor" if rel.startswith("vendor/") else root
                 if not resolved.is_file() or not resolved.is_relative_to(allowed_root.resolve()): self.send({"error":"not_found"},404); return
-                raw=resolved.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(resolved))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw); return
+                raw=resolved.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(resolved))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-cache, no-store, must-revalidate"); self.send_header("Pragma","no-cache"); self.end_headers(); self.wfile.write(raw); return
             if u.path=="/api/catalog":
                 ma=[{"period":p,"color":c,"width":w} for p,c,w in zip(MA_PERIODS,MA_COLORS,MA_WIDTHS)]
                 self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
             if u.path=="/api/tianqin-scope": self.send(tianqin_scope.view()); return
+            if u.path=="/api/live-monitor/summary": self.send(live_monitor_bridge.get_summary(PROJECT)); return
+            if len(parts)==4 and parts[:3]==["api","live-monitor","signals"]: self.send(live_monitor_bridge.get_signal_detail(PROJECT,parts[3])); return
             if parts[:3]==["api","aesthetic","lab"]:
                 rest=parts[3:]
                 lab=self.lab()
@@ -676,6 +724,18 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError as exc:
                     self.send({"error":"annotation_geometry_unavailable","message":str(exc)},404)
                 return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="entry-anchor-candidates":
+                cid=q.get("contract_id",[""])[0]; tf=_canonical_timeframe(q.get("timeframe",[""])[0])
+                candidates=[]
+                for st in self.store.list():
+                    if st.get("purpose")=="entry" and st.get("research_object")=="ma":
+                        for s in self.store.samples(st["id"]):
+                            if s.get("contract_id")==cid and _canonical_timeframe(s.get("timeframe",""))==tf:
+                                t=s.get("main_judgment_time") or s.get("entry_time")
+                                if t is not None:
+                                    s_per=next((seg.get("period") for seg in s.get("ma_segments",[]) if seg.get("semantic_role")=="pullback_end_evidence"),20)
+                                    candidates.append({"strategy_id":st["id"],"strategy_name":st.get("name",st["id"]),"sample_id":s["id"],"revision":s.get("revision",1),"contract_id":s["contract_id"],"timeframe":s["timeframe"],"time":t,"s_period":s_per,"direction":s.get("direction"),"note":s.get("note","")})
+                self.send({"candidates":candidates}); return
             if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="rules": self._reject_evolution_rules(parts[2]); self.send(self.matching().list_rules(parts[2])); return
             if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="research": self.send(self.store.research_contract(parts[2])); return
             if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="review-progress": self.send({"review_progress":self.store.review_progress(parts[2])}); return
@@ -763,7 +823,7 @@ class Handler(BaseHTTPRequestHandler):
         except aesthetic_api.RevisionConflict as e: self.send({"error":str(e),"code":"stale_revision","revision":e.revision},409)
         except (KeyError,ValueError,StopIteration) as e: self.send({"error":str(e)},404)
         except (BrokenPipeError, ConnectionResetError): return
-        except Exception as e: self.send({"error":str(e)},500)
+        except Exception as e: _log_unexpected(e); self.send({"error":str(e)},500)
     def do_POST(self):
         u=urlparse(self.path); parts=[x for x in u.path.split('/') if x]
         try: self._write_guard(); b=self.body()
@@ -771,6 +831,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path=="/api/tianqin-scope":
                 self.send(tianqin_scope.save(b)); return
+            if len(parts)==5 and parts[:3]==["api","live-monitor","signals"] and parts[4]=="save-reviewed-sample": self.send(live_monitor_bridge.save_reviewed_sample(PROJECT,self.store,parts[3],b,bind_strategy_context,enrich_sample),201); return
+            if len(parts)==5 and parts[:3]==["api","live-monitor","signals"] and parts[4]=="mark-reviewed": self.send(live_monitor_bridge.mark_signal_reviewed(PROJECT,parts[3],reviewed=bool(b.get("reviewed",True)),review_note=b.get("review_note"))); return
             if parts[:3]==["api","aesthetic","lab"]:
                 rest=parts[3:]
                 lab=self.lab()
@@ -784,6 +846,23 @@ class Handler(BaseHTTPRequestHandler):
             if parts[:2]==["api","aesthetic"]:
                 self.send(aesthetic_api.handle_post(self.aesthetic(),parts[2:],b)); return
             if u.path=="/api/strategies": self.send({"strategy":self.store.create(str(b["name"]), b.get("purpose", "entry"), b.get("research_object"), b.get("focus_ma_periods", []))},201); return
+            if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="exit-measurements":
+                from exit_measurements import compute_exit_measurements
+                bars = b.get("bars")
+                if not bars:
+                    if b.get("snapshot_path"):
+                        try:
+                            trusted = _trusted_snapshot(self.store, parts[2], b)
+                            bars = trusted.get("bars", [])
+                        except Exception:
+                            bars = []
+                    if not bars:
+                        try:
+                            ds = _dataset_for_new_sample(b)
+                            bars = ds.get("bars", [])
+                        except Exception:
+                            bars = []
+                self.send({"measurements": compute_exit_measurements(b, bars)}); return
             if len(parts)==5 and parts[:3]==["api","strategies",parts[2]] and parts[3:]==["research","refresh"]: self.send(self.store.refresh_research(parts[2])); return
             if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="rules":
                 self._reject_evolution_rules(parts[2])
@@ -839,11 +918,21 @@ class Handler(BaseHTTPRequestHandler):
                 self.send({"opened":True,"path":str(folder)}); return
             if len(parts)==4 and parts[0:2]==["api","strategies"] and parts[3]=="samples":
                 b = bind_strategy_context(self.store, parts[2], b)
+                from post_entry_evolution import resolve_link
+                b, linked_snapshot = resolve_link(self.store, parts[2], b)
+                if linked_snapshot is not None and b.get('copy_from_sample_id') is not None:
+                    raise ValueError('linked entry and copy source cannot be combined')
                 if "manual_capture_source" in b: raise ValueError("manual_capture_source is server-owned")
                 render_chart = b.pop("render_chart", False)
                 if type(render_chart) is not bool: raise ValueError("render_chart must be a boolean")
                 if render_chart: raise ValueError("static_chart_generation_disabled")
-                trusted = None
+                trusted = linked_snapshot
+                retry_supported = (b.get('purpose') == 'entry' and b.get('research_object') == 'ma') or b.get('post_entry_evolution') is not None
+                if trusted is None and retry_supported and b.get('client_request_id'):
+                    prior = next((sample for sample in self.store.samples(parts[2], include_deleted=True)
+                                  if sample.get('client_request_id') == b['client_request_id']), None)
+                    if prior is not None:
+                        trusted = _trusted_snapshot(self.store, parts[2], prior)
                 allow_legacy = False
                 if b.get("copy_from_sample_id") is not None:
                     b, trusted = prepare_copied_sample(self.store, parts[2], b)
@@ -852,6 +941,13 @@ class Handler(BaseHTTPRequestHandler):
                     data = _trusted_manual_capture_source(self.matching(), parts[2], b)
                 else:
                     data = trusted if trusted is not None else _dataset_for_new_sample(b)
+                le = (b.get("exit_review") or {}).get("s_anchor", {}).get("linked_entry")
+                if le and isinstance(le, dict):
+                    origin_entry = next((x for x in self.store.samples(le.get("strategy_id", ""), include_deleted=True) if x["id"] == le.get("sample_id")), None)
+                    if not origin_entry:
+                        raise ValueError("linked entry sample not found")
+                    if origin_entry.get("contract_id") != b.get("contract_id") or origin_entry.get("timeframe") != b.get("timeframe"):
+                        raise ValueError("linked entry sample must match contract_id and timeframe")
                 self.send({"sample":self.store.add_sample(parts[2],enrich_sample(b, data, allow_legacy_unanchored=allow_legacy), render_chart=render_chart),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])},201); return
             if len(parts)==4 and parts[0:2]==["api","strategies"] and parts[3]=="batches":
                 self.store._item(parts[2])
@@ -860,6 +956,7 @@ class Handler(BaseHTTPRequestHandler):
         except aesthetic_api.RevisionConflict as e:
             self.send({"error":str(e),"code":"stale_revision","revision":e.revision},409)
         except Exception as e:
+            _log_unexpected(e)
             if isinstance(e, DatasetVersionUnavailable): self.send({"error":str(e),"code":e.code},409)
             elif str(e) == "static_chart_generation_disabled": self.send({"error":str(e),"code":str(e)},400)
             else: self.send({"error":str(e)},409 if "revision_conflict" in str(e) or "already exists with different content" in str(e) else 404 if isinstance(e,KeyError) else 400)
@@ -893,12 +990,17 @@ class Handler(BaseHTTPRequestHandler):
                 if "snapshot_path" in b and b["snapshot_path"] != old.get("snapshot_path"): raise ValueError("snapshot_path is immutable for a sample")
                 b = bind_strategy_context(self.store, parts[2], b, old=old)
                 merged={**old,**b}; trusted=None
+                from post_entry_evolution import resolve_link
+                merged, linked_snapshot = resolve_link(self.store, parts[2], merged)
                 allow_legacy = _legacy_line_unchanged(old.get("entry_stop_loss"), merged.get("entry_stop_loss"))
                 if merged.get("dataset_id")==old.get("dataset_id") and old.get("snapshot_path"):
                     trusted = _trusted_snapshot(self.store, parts[2], old)
+                if old.get("purpose") == "evolution" and trusted is None:
+                    raise ValueError("evolution frozen snapshot is required")
                 self.send({"sample":self.store.update_sample(parts[2],parts[4],enrich_sample(merged,trusted,allow_legacy_unanchored=allow_legacy), expected_revision=expected_revision, correction=correction, render_chart=render_chart),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])}); return
             self.send({"error":"not_found"},404)
         except Exception as e:
+            _log_unexpected(e)
             if str(e) == "static_chart_generation_disabled": self.send({"error":str(e),"code":str(e)},400)
             else: self.send({"error":str(e)},409 if "revision_conflict" in str(e) else 400)
     def do_PUT(self):
@@ -908,7 +1010,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="review-progress": self.send({"review_progress":self.store.update_review_progress(parts[2],b)}); return
             self.send({"error":"not_found"},404)
-        except Exception as e: self.send({"error":str(e)},409 if "revision_conflict" in str(e) else 400)
+        except Exception as e: _log_unexpected(e); self.send({"error":str(e)},409 if "revision_conflict" in str(e) else 400)
     def do_DELETE(self):
         parts=[x for x in self.path.split('/') if x]
         try: self._write_guard()
@@ -931,6 +1033,7 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts)==5 and parts[:2]==["api","strategies"] and parts[3]=="samples": self.store.delete_sample(parts[2],parts[4]); self.send({"deleted":True,"strategy":next(x for x in self.store.list() if x["id"]==parts[2])}); return
             self.send({"error":"not_found"},404)
         except Exception as e:
+            _log_unexpected(e)
             from matching_store import ActiveScanConflict
             code=409 if isinstance(e,ActiveScanConflict) else 500 if isinstance(e,RuntimeError) else 400
             if isinstance(e,KeyError): code=404

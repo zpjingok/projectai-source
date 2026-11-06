@@ -1,0 +1,140 @@
+lookahead: {'tianqin:KQ.i@DCE.jm|1d': True, 'tianqin:SSE.000852|120m': True, 'tianqin:KQ.i@SHFE.br|30m': True, 'tianqin:KQ.i@INE.sc|1m': True}
+bg n: {'1m-3m': 222832, '5m-15m': 296085, '30m-240m': 259968, '1d+': 30847}
+top1% danger broken share: {'5m-15m': 0.271, '30m-240m': 0.229, '1d+': 0.1, '1m-3m': 0.203}
+
+## snap
+  1m-3m     odd  0 AUC=None  even  0 AUC=None  all  0 AUC=None (se None) | vs breathing bars: n=0 AUC=None | 0014 n=0 AUC=None | bg q50/q90/q99=[0.051, 1.031, 2.076]
+  5m-15m    odd  0 AUC=None  even  0 AUC=None  all  0 AUC=None (se None) | vs breathing bars: n=0 AUC=None | 0014 n=1 AUC=0.33 | bg q50/q90/q99=[0.052, 0.985, 2.143]
+  30m-240m  odd  7 AUC=0.905  even  6 AUC=0.923  all 13 AUC=0.913 (se 0.054) | vs breathing bars: n=7 AUC=0.727 | 0014 n=6 AUC=0.33 | bg q50/q90/q99=[0.053, 0.976, 2.062]
+  1d+       odd 10 AUC=0.686  even 10 AUC=0.782  all 20 AUC=0.734 (se 0.064) | vs breathing bars: n=10 AUC=0.713 | 0014 n=5 AUC=0.78 | bg q50/q90/q99=[0.044, 0.991, 1.948]
+  true_hits:
+    {"id": "S-0003", "contract_id": "tianqin:KQ.i@DCE.jm", "tf": "1d", "s": 1, "time": "2025-07-28 00:00", "snap": 3.9927, "_cb": 2.657, "_ext20": 2.9951}
+    {"id": "S-0001", "contract_id": "tianqin:SSE.000852", "tf": "30m", "s": -1, "time": "2026-10-23 10:30", "snap": 2.0114, "_cb": 1.2059, "_ext20": 3.6905}
+    {"id": "S-0025", "contract_id": "tianqin:DCE.p2701", "tf": "60m", "s": -1, "time": "2026-10-29 21:00", "snap": 1.9696, "_cb": 1.3892, "_ext20": 1.18}
+    {"id": "S-0016", "contract_id": "tianqin:KQ.i@SHFE.br", "tf": "30m", "s": 1, "time": "2026-09-30 09:00", "snap": 1.7976, "_cb": 0.487, "_ext20": 2.7214}
+    {"id": "S-0028", "contract_id": "tianqin:KQ.i@SHFE.sn", "tf": "4d", "s": 1, "time": "2026-01-28 00:00", "snap": 1.6654, "_cb": 1.0469, "_ext20": 1.7165}
+  lookalike_not_drawn:
+    {"contract_id": "tianqin:KQ.i@SHFE.ni", "tf": "120m", "s": 1, "time": "2022-03-10 20:00", "score": 12.943, "body_against_u": -0.01, "ext20_u": -9.75}
+    {"contract_id": "tianqin:CZCE.SH611", "tf": "30m", "s": 1, "time": "2026-01-05 09:00", "score": 10.155, "body_against_u": 1.68, "ext20_u": -8.64}
+    {"contract_id": "tianqin:CZCE.SH611", "tf": "30m", "s": 1, "time": "2025-12-25 22:00", "score": 9.544, "body_against_u": 9.54, "ext20_u": -8.92}
+    {"contract_id": "tianqin:KQ.i@DCE.jm", "tf": "30m", "s": -1, "time": "2026-05-25 09:00", "score": 7.879, "body_against_u": 0.0, "ext20_u": -6.4}
+    {"contract_id": "tianqin:KQ.i@DCE.jm", "tf": "60m", "s": -1, "time": "2026-05-25 09:00", "score": 6.808, "body_against_u": 0.0, "ext20_u": -4.49}
+  lookalike_close_still_trend_side:
+    {"contract_id": "tianqin:KQ.i@SHFE.ni", "tf": "1d", "s": 1, "time": "2022-03-11 00:00", "score": 4.424, "body_against_u": 0.03, "ext20_u": 2.09}
+    {"contract_id": "tianqin:KQ.i@SHFE.ni", "tf": "2d", "s": 1, "time": "2022-03-10 00:00", "score": 4.326, "body_against_u": 3.1, "ext20_u": 2.53}
+    {"contract_id": "tianqin:CZCE.OI701", "tf": "30m", "s": 1, "time": "2016-10-17 21:30", "score": 4.175, "body_against_u": 2.46, "ext20_u": 7.7}
+    {"contract_id": "tianqin:CZCE.OI701", "tf": "30m", "s": 1, "time": "2017-01-11 09:30", "score": 3.857, "body_against_u": 3.43, "ext20_u": 0.37}
+    {"contract_id": "tianqin:KQ.i@SHFE.br", "tf": "30m", "s": 1, "time": "2026-01-23 22:30", "score": 3.834, "body_against_u": 2.91, "ext20_u": 2.54}
+  missed:
+    {"id": "S-0029", "contract_id": "tianqin:KQ.i@SHFE.sn", "tf": "1d", "s": -1, "time": "2026-03-02 00:00", "snap": -0.7974, "_cb": -0.3589, "_ext20": -1.4937}
+    {"id": "S-0023", "contract_id": "tianqin:KQ.i@GFEX.lc", "tf": "2d", "s": 1, "time": "2025-11-19 00:00", "snap": -0.7368, "_cb": -1.3227, "_ext20": 4.5487}
+    {"id": "S-0032", "contract_id": "tianqin:KQ.i@GFEX.lc", "tf": "5d", "s": 1, "time": "2026-02-26 00:00", "snap": -0.2702, "_cb": 0.6065, "_ext20": 2.0508}
+    {"id": "S-0022", "contract_id": "tianqin:KQ.i@GFEX.lc", "tf": "2d", "s": 1, "time": "2025-12-25 00:00", "snap": -0.0556, "_cb": -1.6874, "_ext20": 4.5664}
+    {"id": "S-0010", "contract_id": "tianqin:SSE.000852", "tf": "2d", "s": -1, "time": "2026-10-13 00:00", "snap": -0.0306, "_cb": 0.0493, "_ext20": 2.6321}
+
+## stretch_pct
+  1m-3m     odd  0 AUC=None  even  0 AUC=None  all  0 AUC=None (se None) | vs breathing bars: n=0 AUC=None | 0014 n=0 AUC=None | bg q50/q90/q99=[0.7, 0.958, 1.0]
+  5m-15m    odd  0 AUC=None  even  0 AUC=None  all  0 AUC=None (se None) | vs breathing bars: n=0 AUC=None | 0014 n=1 AUC=0.226 | bg q50/q90/q99=[0.692, 0.958, 1.0]
+  30m-240m  odd  7 AUC=0.731  even  6 AUC=0.775  all 13 AUC=0.751 (se 0.079) | vs breathing bars: n=7 AUC=0.77 | 0014 n=6 AUC=0.286 | bg q50/q90/q99=[0.7, 0.958, 1.0]
+  1d+       odd 10 AUC=0.69  even 10 AUC=0.728  all 20 AUC=0.709 (se 0.065) | vs breathing bars: n=10 AUC=0.753 | 0014 n=5 AUC=0.601 | bg q50/q90/q99=[0.708, 0.967, 1.0]
+  true_hits:
+    {"id": "S-0006", "contract_id": "tianqin:KQ.i@DCE.jm", "tf": "1d", "s": 1, "time": "2025-06-30 00:00", "stretch_pct": 1.0, "_cb": 0.9254, "_ext20": 1.6979}
+    {"id": "S-0013", "contract_id": "tianqin:SSE.000852", "tf": "2d", "s": 1, "time": "2026-01-12 00:00", "stretch_pct": 1.0, "_cb": -0.0463, "_ext20": 4.5551}
+    {"id": "S-0023", "contract_id": "tianqin:KQ.i@GFEX.lc", "tf": "2d", "s": 1, "time": "2025-11-19 00:00", "stretch_pct": 1.0, "_cb": -1.3227, "_ext20": 4.5487}
+    {"id": "S-0011", "contract_id": "tianqin:SSE.000852", "tf": "2d", "s": -1, "time": "2026-07-21 00:00", "stretch_pct": 0.9917, "_cb": 0.4805, "_ext20": 2.7615}
+    {"id": "S-0007", "contract_id": "tianqin:KQ.i@DCE.jm", "tf": "1d", "s": 1, "time": "2025-07-15 00:00", "stretch_pct": 0.9833, "_cb": 0.1767, "_ext20": 2.8998}
+  lookalike_not_drawn:
+    {"contract_id": "tianqin:KQ.i@CZCE.SH", "tf": "30m", "s": -1, "time": "2026-06-08 14:30", "score": 1.0, "body_against_u": -1.18, "ext20_u": 3.3}
+    {"contract_id": "tianqin:CZCE.SH701", "tf": "60m", "s": 1, "time": "2026-08-11 21:00", "score": 1.0, "body_against_u": -0.0, "ext20_u": 2.8}
+    {"contract_id": "tianqin:KQ.i@SHFE.sn", "tf": "60m", "s": -1, "time": "2024-07-18 10:00", "score": 1.0, "body_against_u": -0.69, "ext20_u": 3.81}
+    {"contract_id": "tianqin:KQ.i@SHFE.br", "tf": "30m", "s": -1, "time": "2025-02-13 14:30", "score": 1.0, "body_against_u": -0.35, "ext20_u": 2.27}
+    {"contract_id": "tianqin:KQ.i@SHFE.br", "tf": "30m", "s": -1, "time": "2025-02-05 10:00", "score": 1.0, "body_against_u": -0.39, "ext20_u": 2.67}
+  lookalike_close_still_trend_side:
+    {"contract_id": "tianqin:KQ.i@DCE.jm", "tf": "60m", "s": -1, "time": "2024-12-19 11:00", "score": 1.0, "body_against_u": -0.77, "ext20_u": 3.5}
+    {"contract_id": "tianqin:KQ.i@INE.sc", "tf": "30m", "s": -1, "time": "2026-06-15 09:00", "score": 1.0, "body_against_u": -0.91, "ext20_u": 5.04}
+    {"contract_id": "tianqin:KQ.i@DCE.p", "tf": "120m", "s": -1, "time": "2023-03-08 08:00", "score": 1.0, "body_against_u": -0.93, "ext20_u": 4.8}
+    {"contract_id": "tianqin:SSE.000852", "tf": "120m", "s": -1, "time": "2023-12-06 08:00", "score": 1.0, "body_against_u": 0.67, "ext20_u": 2.32}
+    {"contract_id": "tianqin:KQ.i@CZCE.SH", "tf": "240m", "s": 1, "time": "2026-09-04 20:00", "score": 1.0, "body_against_u": -1.61, "ext20_u": 2.82}
+  missed:
+    {"id": "S-0031", "contract_id": "tianqin:KQ.i@GFEX.lc", "tf": "5d", "s": -1, "time": "2026-02-06 00:00", "stretch_pct": 0.1917, "_cb": 0.4438, "_ext20": -0.9678}
+    {"id": "S-0012", "contract_id": "tianqin:SSE.000852", "tf": "2d", "s": 1, "time": "2026-06-23 00:00", "stretch_pct": 0.5083, "_cb": 0.1689, "_ext20": 0.7744}
+    {"id": "S-0029", "contract_id": "tianqin:KQ.i@SHFE.sn", "tf": "1d", "s": -1, "time": "2026-03-02 00:00", "stretch_pct": 0.525, "_cb": -0.3589, "_ext20": -1.4937}
+    {"id": "S-0018", "contract_id": "tianqin:KQ.i@SHFE.br", "tf": "30m", "s": 1, "time": "2026-10-27 21:00", "stretch_pct": 0.7083, "_cb": 0.6527, "_ext20": 0.8504}
+    {"id": "S-0009", "contract_id": "tianqin:SHFE.sp2701", "tf": "240m", "s": -1, "time": "2026-09-17 20:00", "stretch_pct": 0.7083, "_cb": 0.056, "_ext20": 1.0276}
+
+## danger
+  1m-3m     odd  0 AUC=None  even  0 AUC=None  all  0 AUC=None (se None) | vs breathing bars: n=0 AUC=None | 0014 n=0 AUC=None | bg q50/q90/q99=[0.017, 0.785, 1.797]
+  5m-15m    odd  0 AUC=None  even  0 AUC=None  all  0 AUC=None (se None) | vs breathing bars: n=0 AUC=None | 0014 n=1 AUC=0.33 | bg q50/q90/q99=[0.02, 0.748, 1.767]
+  30m-240m  odd  7 AUC=0.921  even  6 AUC=0.942  all 13 AUC=0.93 (se 0.049) | vs breathing bars: n=7 AUC=0.802 | 0014 n=6 AUC=0.392 | bg q50/q90/q99=[0.022, 0.732, 1.629]
+  1d+       odd 10 AUC=0.689  even 10 AUC=0.766  all 20 AUC=0.728 (se 0.065) | vs breathing bars: n=10 AUC=0.749 | 0014 n=5 AUC=0.796 | bg q50/q90/q99=[0.018, 0.741, 1.677]
+  true_hits:
+    {"id": "S-0003", "contract_id": "tianqin:KQ.i@DCE.jm", "tf": "1d", "s": 1, "time": "2025-07-28 00:00", "danger": 3.8928, "_cb": 2.657, "_ext20": 2.9951}
+    {"id": "S-0025", "contract_id": "tianqin:DCE.p2701", "tf": "60m", "s": -1, "time": "2026-10-29 21:00", "danger": 1.8711, "_cb": 1.3892, "_ext20": 1.18}
+    {"id": "S-0001", "contract_id": "tianqin:SSE.000852", "tf": "30m", "s": -1, "time": "2026-10-23 10:30", "danger": 1.8103, "_cb": 1.2059, "_ext20": 3.6905}
+    {"id": "S-0016", "contract_id": "tianqin:KQ.i@SHFE.br", "tf": "30m", "s": 1, "time": "2026-09-30 09:00", "danger": 1.7527, "_cb": 0.487, "_ext20": 2.7214}
+    {"id": "S-0006", "contract_id": "tianqin:KQ.i@DCE.jm", "tf": "1d", "s": 1, "time": "2025-06-30 00:00", "danger": 1.4706, "_cb": 0.9254, "_ext20": 1.6979}
+  lookalike_not_drawn:
+    {"contract_id": "tianqin:KQ.i@SHFE.ni", "tf": "120m", "s": 1, "time": "2022-03-10 20:00", "score": 9.492, "body_against_u": -0.01, "ext20_u": -9.75}
+    {"contract_id": "tianqin:KQ.i@DCE.jm", "tf": "60m", "s": -1, "time": "2026-05-25 09:00", "score": 5.56, "body_against_u": 0.0, "ext20_u": -4.49}
+    {"contract_id": "tianqin:KQ.i@SHFE.ni", "tf": "240m", "s": 1, "time": "2020-05-22 00:00", "score": 5.386, "body_against_u": 5.82, "ext20_u": -3.57}
+    {"contract_id": "tianqin:KQ.i@DCE.jm", "tf": "120m", "s": -1, "time": "2026-05-25 08:00", "score": 5.374, "body_against_u": 0.0, "ext20_u": -4.17}
+    {"contract_id": "tianqin:KQ.i@SHFE.ni", "tf": "240m", "s": 1, "time": "2022-03-10 20:00", "score": 5.042, "body_against_u": 0.02, "ext20_u": -1.43}
+  lookalike_close_still_trend_side:
+    {"contract_id": "tianqin:KQ.i@SHFE.ni", "tf": "1d", "s": 1, "time": "2022-03-11 00:00", "score": 4.313, "body_against_u": 0.03, "ext20_u": 2.09}
+    {"contract_id": "tianqin:KQ.i@SHFE.ni", "tf": "2d", "s": 1, "time": "2022-03-10 00:00", "score": 4.29, "body_against_u": 3.1, "ext20_u": 2.53}
+    {"contract_id": "tianqin:CZCE.OI701", "tf": "30m", "s": 1, "time": "2016-10-17 21:30", "score": 4.175, "body_against_u": 2.46, "ext20_u": 7.7}
+    {"contract_id": "tianqin:KQ.i@SHFE.ni", "tf": "4d", "s": 1, "time": "2022-03-10 00:00", "score": 3.662, "body_against_u": 2.62, "ext20_u": 2.72}
+    {"contract_id": "tianqin:KQ.i@SHFE.br", "tf": "30m", "s": 1, "time": "2026-01-23 22:30", "score": 3.611, "body_against_u": 2.91, "ext20_u": 2.54}
+  missed:
+    {"id": "S-0023", "contract_id": "tianqin:KQ.i@GFEX.lc", "tf": "2d", "s": 1, "time": "2025-11-19 00:00", "danger": -0.7368, "_cb": -1.3227, "_ext20": 4.5487}
+    {"id": "S-0029", "contract_id": "tianqin:KQ.i@SHFE.sn", "tf": "1d", "s": -1, "time": "2026-03-02 00:00", "danger": -0.4186, "_cb": -0.3589, "_ext20": -1.4937}
+    {"id": "S-0032", "contract_id": "tianqin:KQ.i@GFEX.lc", "tf": "5d", "s": 1, "time": "2026-02-26 00:00", "danger": -0.2117, "_cb": 0.6065, "_ext20": 2.0508}
+    {"id": "S-0022", "contract_id": "tianqin:KQ.i@GFEX.lc", "tf": "2d", "s": 1, "time": "2025-12-25 00:00", "danger": -0.0537, "_cb": -1.6874, "_ext20": 4.5664}
+    {"id": "S-0010", "contract_id": "tianqin:SSE.000852", "tf": "2d", "s": -1, "time": "2026-10-13 00:00", "danger": -0.0286, "_cb": 0.0493, "_ext20": 2.6321}
+
+## per-sample
+  0013 S-0001 30m   s=-1 2026-10-23 10:30 trend=1 ran=1 snap=2.0114 (0.989) stretch_pct=0.9 (0.781) danger=1.8103 (0.994) cb=1.2059 ext20=3.6905
+  0013 S-0002 1d    s=+1 2026-09-01 00:00 trend=1 ran=1 snap=1.378 (0.958) stretch_pct=0.95 (0.864) danger=1.3091 (0.974) cb=0.688 ext20=3.3222
+  0013 S-0003 1d    s=+1 2025-07-28 00:00 trend=1 ran=1 snap=3.9927 (1.0) stretch_pct=0.975 (0.915) danger=3.8928 (1.0) cb=2.657 ext20=2.9951
+  0013 S-0004 1d    s=+1 2025-08-13 00:00 trend=1 ran=1 snap=1.2057 (0.937) stretch_pct=0.775 (0.578) danger=0.9344 (0.937) cb=0.8399 ext20=1.0277
+  0013 S-0005 1d    s=+1 2025-08-08 00:00 trend=1 ran=1 snap=0.291 (0.642) stretch_pct=0.7583 (0.557) danger=0.2207 (0.684) cb=0.0425 ext20=1.3528
+  0013 S-0006 1d    s=+1 2025-06-30 00:00 trend=0 ran=1 snap=1.4706 (0.967) stretch_pct=1.0 (0.97) danger=1.4706 (0.983) cb=0.9254 ext20=1.6979
+  0013 S-0007 1d    s=+1 2025-07-15 00:00 trend=0 ran=1 snap=0.8416 (0.865) stretch_pct=0.9833 (0.933) danger=0.8276 (0.919) cb=0.1767 ext20=2.8998
+  0013 S-0009 240m  s=-1 2026-09-17 20:00 trend=1 ran=1 snap=0.8288 (0.864) stretch_pct=0.7083 (0.505) danger=0.5871 (0.859) cb=0.056 ext20=1.0276
+  0013 S-0010 2d    s=-1 2026-10-13 00:00 trend=1 ran=1 snap=-0.0306 (0.459) stretch_pct=0.9333 (0.834) danger=-0.0286 (0.431) cb=0.0493 ext20=2.6321
+  0013 S-0011 2d    s=-1 2026-07-21 00:00 trend=1 ran=1 snap=1.1137 (0.923) stretch_pct=0.9917 (0.97) danger=1.1044 (0.956) cb=0.4805 ext20=2.7615
+  0013 S-0012 2d    s=+1 2026-06-23 00:00 trend=1 ran=0 snap=0.8545 (0.868) stretch_pct=0.5083 (0.293) danger=0.4344 (0.801) cb=0.1689 ext20=0.7744
+  0013 S-0013 2d    s=+1 2026-01-12 00:00 trend=1 ran=1 snap=0.202 (0.592) stretch_pct=1.0 (0.97) danger=0.202 (0.671) cb=-0.0463 ext20=4.5551
+  0013 S-0014 120m  s=-1 2026-03-18 10:00 trend=1 ran=1 snap=0.7453 (0.84) stretch_pct=0.9667 (0.917) danger=0.7204 (0.897) cb=0.194 ext20=2.5807
+  0013 S-0015 120m  s=-1 2026-03-24 08:00 trend=1 ran=1 snap=0.6891 (0.821) stretch_pct=0.9667 (0.917) danger=0.6662 (0.883) cb=-1.1721 ext20=3.8908
+  0013 S-0016 30m   s=+1 2026-09-30 09:00 trend=1 ran=1 snap=1.7976 (0.983) stretch_pct=0.975 (0.917) danger=1.7527 (0.993) cb=0.487 ext20=2.7214
+  0013 S-0017 30m   s=+1 2026-10-09 21:30 trend=1 ran=1 snap=0.6603 (0.811) stretch_pct=0.7167 (0.525) danger=0.4732 (0.816) cb=0.4022 ext20=1.6779
+  0013 S-0018 30m   s=+1 2026-10-27 21:00 trend=1 ran=0 snap=0.9956 (0.904) stretch_pct=0.7083 (0.505) danger=0.7052 (0.893) cb=0.6527 ext20=0.8504
+  0013 S-0019 120m  s=+1 2026-10-12 08:00 trend=1 ran=1 snap=1.1052 (0.924) stretch_pct=0.925 (0.824) danger=1.0223 (0.951) cb=0.2548 ext20=2.6606
+  0013 S-0020 60m   s=+1 2026-10-30 21:00 trend=1 ran=1 snap=1.1811 (0.935) stretch_pct=0.8333 (0.674) danger=0.9842 (0.946) cb=0.9523 ext20=1.024
+  0013 S-0021 60m   s=+1 2026-10-30 21:00 trend=1 ran=1 snap=1.1811 (0.935) stretch_pct=0.8333 (0.674) danger=0.9842 (0.946) cb=0.9523 ext20=1.024
+  0013 S-0022 2d    s=+1 2025-12-25 00:00 trend=1 ran=1 snap=-0.0556 (0.444) stretch_pct=0.9667 (0.915) danger=-0.0537 (0.397) cb=-1.6874 ext20=4.5664
+  0013 S-0023 2d    s=+1 2025-11-19 00:00 trend=1 ran=1 snap=-0.7368 (0.137) stretch_pct=1.0 (0.97) danger=-0.7368 (0.063) cb=-1.3227 ext20=4.5487
+  0013 S-0024 30m   s=-1 2026-10-30 09:00 trend=1 ran=1 snap=1.5924 (0.973) stretch_pct=0.8583 (0.712) danger=1.3668 (0.98) cb=1.0025 ext20=2.2384
+  0013 S-0025 60m   s=-1 2026-10-29 21:00 trend=1 ran=1 snap=1.9696 (0.988) stretch_pct=0.95 (0.869) danger=1.8711 (0.994) cb=1.3892 ext20=1.18
+  0013 S-0026 60m   s=-1 2026-11-04 10:00 trend=1 ran=1 snap=0.9966 (0.904) stretch_pct=0.9667 (0.917) danger=0.9634 (0.943) cb=0.5609 ext20=1.881
+  0013 S-0027 2d    s=+1 2026-01-30 00:00 trend=1 ran=1 snap=1.2748 (0.947) stretch_pct=0.7667 (0.578) danger=0.9773 (0.942) cb=1.1324 ext20=1.0064
+  0013 S-0028 4d    s=+1 2026-01-28 00:00 trend=1 ran=1 snap=1.6654 (0.98) stretch_pct=0.8667 (0.728) danger=1.4434 (0.982) cb=1.0469 ext20=1.7165
+  0013 S-0029 1d    s=-1 2026-03-02 00:00 trend=0 ran=1 snap=-0.7974 (0.119) stretch_pct=0.525 (0.309) danger=-0.4186 (0.143) cb=-0.3589 ext20=-1.4937
+  0013 S-0030 4d    s=+1 2025-08-17 00:00 trend=0 ran=1 snap=1.1796 (0.934) stretch_pct=0.95 (0.864) danger=1.1206 (0.958) cb=1.1666 ext20=2.0711
+  0013 S-0031 5d    s=-1 2026-02-06 00:00 trend=0 ran=0 snap=0.365 (0.68) stretch_pct=0.1917 (0.074) danger=0.07 (0.561) cb=0.4438 ext20=-0.9678
+  0013 S-0032 5d    s=+1 2026-02-26 00:00 trend=1 ran=1 snap=-0.2702 (0.329) stretch_pct=0.7833 (0.589) danger=-0.2117 (0.253) cb=0.6065 ext20=2.0508
+  0013 S-0033 5d    s=+1 2026-05-12 00:00 trend=1 ran=1 snap=1.3596 (0.956) stretch_pct=0.775 (0.578) danger=1.0537 (0.952) cb=1.1538 ext20=1.4011
+  0013 S-0034 8d    s=+1 2026-05-12 00:00 trend=1 ran=1 snap=1.2638 (0.945) stretch_pct=0.7982 (0.61) danger=1.0087 (0.947) cb=0.9847 ext20=1.1008
+  0014 S-0001 60m   s=-1 2026-11-02 11:00 trend=1 ran=0 snap=-0.0093 (0.461) stretch_pct=0.075 (0.027) danger=-0.0007 (0.461) cb=-0.186 ext20=-0.307
+  0014 S-0002 15m   s=+1 2026-09-09 14:30 trend=1 ran=1 snap=-0.2324 (0.33) stretch_pct=0.4167 (0.226) danger=-0.0968 (0.33) cb=-0.2703 ext20=0.7338
+  0014 S-0003 30m   s=+1 2026-09-28 11:00 trend=1 ran=1 snap=0.2636 (0.624) stretch_pct=0.4333 (0.233) danger=0.1142 (0.596) cb=0.3754 ext20=-0.3016
+  0014 S-0004 30m   s=-1 2026-11-03 14:00 trend=1 ran=0 snap=-1.2533 (0.045) stretch_pct=0.4583 (0.253) danger=-0.5744 (0.086) cb=-1.1511 ext20=1.2416
+  0014 S-0005 120m  s=-1 2026-11-04 10:00 trend=1 ran=1 snap=-0.9929 (0.076) stretch_pct=0.0 (0.0) danger=-0.0 (0.462) cb=-0.5461 ext20=-1.5291
+  0014 S-0006 120m  s=-1 2026-10-23 14:00 trend=1 ran=1 snap=-0.8 (0.112) stretch_pct=0.8833 (0.753) danger=-0.7067 (0.064) cb=-1.0 ext20=4.0824
+  0014 S-0007 1d    s=+1 2026-01-30 00:00 trend=1 ran=1 snap=1.39 (0.959) stretch_pct=0.5833 (0.367) danger=0.8108 (0.915) cb=1.2617 ext20=0.3403
+  0014 S-0008 1d    s=-1 2026-07-06 00:00 trend=1 ran=1 snap=0.8588 (0.869) stretch_pct=0.8 (0.61) danger=0.6871 (0.885) cb=0.6135 ext20=1.6574
+  0014 S-0009 30m   s=+1 2026-10-31 02:00 trend=1 ran=1 snap=0.335 (0.664) stretch_pct=0.6583 (0.446) danger=0.2206 (0.679) cb=0.0461 ext20=1.5852
+  0014 S-0010 4d    s=+1 2026-05-20 00:00 trend=1 ran=1 snap=0.0279 (0.491) stretch_pct=0.7583 (0.557) danger=0.0211 (0.504) cb=-0.1291 ext20=1.0245
+  0014 S-0011 4d    s=+1 2025-08-25 00:00 trend=0 ran=1 snap=0.4447 (0.717) stretch_pct=0.925 (0.819) danger=0.4113 (0.791) cb=0.4713 ext20=1.1981
+  0014 S-0012 8d    s=+1 2026-05-20 00:00 trend=1 ran=1 snap=0.8395 (0.864) stretch_pct=0.8091 (0.636) danger=0.6792 (0.884) cb=0.4604 ext20=0.5266
