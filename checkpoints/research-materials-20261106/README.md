@@ -24,3 +24,7 @@ python3 "$PROJECT_ROOT/migration/restore_assets.py" --root "$PROJECT_ROOT" --man
 恢复工具先核验附件和每个成员，再安装缺失文件；发现 Git 跟踪文件重叠或已有不同内容时拒绝覆盖。预期验证并安装 399 个文件。正式使用另需配置应用环境与所需行情数据。
 
 本机验证：基于源提交的干净本地检出，恢复工具检查并安装 399 个文件；恢复后独立复核全部 399 个文件的大小和哈希，以及 128 个引用所指对象的解压后大小和哈希。验证记录为 `runtime/tests/github-sync-20261106/verification.json`，该记录属于本地测试产物。尚未验证远端 Release 下载或真实界面使用。
+
+## 发布回执
+
+已发布 [strategy-frozen-20261106](https://github.com/zpjingok/projectai-source/releases/tag/strategy-frozen-20261106)，标签固定源码提交 `e14cd58`。远端源码2626个blob与本地提交树一致；从GitHub完整下载83,657,368 bytes，归档摘要及399个成员摘要全部一致。冷恢复399文件通过。详细回执见PUBLICATION.json。旧Release保持不变。同步期间后续新任务文件仍可能留在本机，不属于本次固定快照。

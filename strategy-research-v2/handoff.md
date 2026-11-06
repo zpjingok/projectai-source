@@ -1,8 +1,8 @@
-## 2026-11-06 GitHub同步检查点（发布中）
+## 2026-11-06 GitHub同步检查点（已发布）
 
 - 用户确认同步，目标仍为私有zpjingok/projectai-source。含研究台46项源码/测试变更、采集及监控源码、样本/修订/研究资料和e08结果；排除运行状态、锁、AES冻结来源、未引用对象、缓存和临时测试文件。补齐.gitignore避免生成状态误入版本库。
 - 新策略冻结附件399文件（276数据集、98共享依赖、25演变证据），压缩83,657,368 bytes；逐文件ZIP及干净检出冷恢复校验通过。清单/恢复说明在checkpoints/research-materials-20261106。旧Release不覆盖。
-- 本轮重新运行frontend、MA brush、evolution、live-refresh及29项审美，全部退出码0；日志在runtime/tests/github-sync-20261106。diff --check报告既有及变更文件中的行尾/空白，未为发布批量格式化或改变人工记录。发布和远端下载结果待后续回执。
+- 本轮重新运行frontend、MA brush、evolution、live-refresh及29项审美，全部退出码0；日志在runtime/tests/github-sync-20261106。diff --check报告既有及变更文件中的行尾/空白，未为发布批量格式化或改变人工记录。源码提交e14cd58已推送，远端2626个blob逐项相同；Release strategy-frozen-20261106已发布并完整下载，ZIP和399成员摘要全部一致。回执在checkpoints/research-materials-20261106/PUBLICATION.json。同步期间其他任务后续生成/修改的文件保留为本地改动，未混入固定快照。
 
 ## 2026-11-05 实时监控多周期穿透演进（Top 5 黄金周期对落地）
 
