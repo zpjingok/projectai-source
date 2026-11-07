@@ -343,7 +343,7 @@ const rows = [
 ];
 assert.deepEqual(Array.from(sma(rows, 3), x => x.value ?? null), [null, null, 2, null, null, null, null, null, 13]);
 assert.deepEqual(Array.from(sma([{time: 1, close: 1}, {time: 2, close: 2, is_complete: false}, {time: 3, close: 3}, {time: 4, close: 4}, {time: 5, close: 5}], 3), x => x.value ?? null), [null, null, null, null, 4]);
-assert.equal(JSON.stringify(MAS.map(x => x.width)), '[2,2,2,2,2,2,2,2,2]');
+assert.equal(JSON.stringify(MAS.map(x => x.width)), '[2,2,2,2,2,2,2,2,2,2,2]');
 assert.equal(MAS.find(x => x.period === 120)?.color, '#D2D2F4');
 assert.equal(MAS.find(x => x.period === 168)?.color, '#5252EA');
 const appState = context.window.__sampleFocusTest.getState();
