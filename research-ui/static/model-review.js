@@ -1,20 +1,32 @@
 (function (root) {
   'use strict';
 
-  // Model Review mode (模型复盘): live-monitor signals reviewed blind in the workbench's own chart.
+  // Model Review mode (模型复盘): live-monitor signals reviewed in the workbench's own chart, later bars and the model trade shown (no blind judging, ZPJ 2026-11-09).
   // The queue replaces the contract list, the judgment panel replaces the right pane. Cards, judgments and
   // filing live on the server (model_review.py). Pens and Esc are the workbench's own; filing (S) comes in P6.
   const POLL_MS = 5 * 60 * 1000;
   const DRAW_STRATEGY = 'STR-V2-0012';   // entry-MA strategy, so pens 1/2/3 are available while reviewing
-  const LABELS = { good: ['Good', '好'], bad: ['Bad', '差'], soso: ['So-so', '一般'] };
-  // Reason chips; each names the run layer it most likely points at.
+  const LABELS = { question: ['Bookmark', '📌 标记有疑问'], clear: ['Clear', '✓ 清除疑问'], good: ['Good', '好'], bad: ['Bad', '差'], soso: ['So-so', '一般'] };
+  // Question / hypothesis chips for AI follow-up; each names the run layer it most likely points at.
+  const QUESTION_CHIPS = [
+    ['Macro headwind', '🚫 大周期压制/为何入场', 'f0'],
+    ['Missed re-entry', '❓ 止损后/漏单为何没再买', 'sync'],
+    ['Exit timing', '📉 离场过早/过晚疑问', null],
+    ['MA interaction', '💡 大小均线联动新假设', 'm35_carrier'],
+    ['Chop / false break', '🌊 震荡假突破诱多/诱空', 'f2'],
+  ];
   const REASONS = {
+    question: QUESTION_CHIPS,
     good: [['Multi-MA sync turn', '多均线同步拐头', 'sync'], ['Clean pullback', '回踩到位', 's1'], ['Macro with trend', '大周期顺势', 'f0'], ['Decisive bar', 'K线干脆', 'kbar'], ['Early position', '位置早', 's3']],
     bad: [['Long wicks', '影线毛刺多', 'kbar'], ['Prior high close', '前高压制', null], ['Sluggish', '拖沓', 'sync'], ['Too late', '位置太晚', 's3'], ['MAs tangled', '均线缠绕', 'f2'], ['Macro flattening', '大周期走平', 'f0']],
   };
-  const EXIT_NAMES = { sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
-    trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中' };
-  const state = { on: false, list: null, error: null, filters: { dir: 'all', status: 'todo', symbol: 'all', pair: 'all', pos: 'all' },
+  const EXIT_NAMES = {
+    leg2_ma20_cross: '二仓破MA20止盈', stagnant_no2r_48: '48根未达2R清理', stagnant_no2r_36: '36根未达2R清理',
+    leg2_ma10_cross_post48: '48根后破MA10止盈', leg2_decel_or_ma20: '减速或破MA20止盈',
+    sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
+    trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中',
+  };
+  const state = { on: false, list: null, error: null, filters: { dir: 'all', status: 'all', symbol: 'all', pair: 'all', pos: 'all', q: '' },
     curId: null, card: null, loadingId: null, saving: false, timer: null, custom: loadCustom(),
     // Two charts: the main one (drawn on) and the small one. mainIsMicro=false after T swaps the macro TF into the main chart.
     macroIdx: 0, mainIsMicro: true, macroOpen: true, drafts: {},
@@ -26,15 +38,22 @@
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtR = r => (r == null || !Number.isFinite(Number(r))) ? '—' : `${r >= 0 ? '+' : ''}${Number(r).toFixed(2)}R`;
+  // return % of R: R x initial risk / entry price (the underlying's move, no leverage)
+  const pctOfR = (R, risk, entry) => (R == null || !(Number(entry) > 0) || !(Number(risk) > 0)) ? null : Number(R) * Number(risk) / Number(entry) * 100;
+  const rPct = (R, risk, entry) => { const p = pctOfR(R, risk, entry); return fmtR(R) + (p == null ? '' : ` · ${p >= 0 ? '+' : ''}${p.toFixed(2)}%`); };
   // Bar times are Beijing wall-clock stored as UTC seconds, so format them as UTC (no extra +8h).
   const fmtT = ts => { const d = new Date(Number(ts) * 1000), p = n => String(n).padStart(2, '0'); return `${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`; };
   const wallDt = ts => { if (ts == null) return ''; const d = new Date(Number(ts) * 1000); return Number.isNaN(d.getTime()) ? '' : d.toISOString().replace('T', ' ').slice(0, 16); };
   const shortName = s => String(s || '').replace('加权指数', '');
   const pairText = c => (c.pairs || []).map(p => p.macro_tf).join('·') + ' → ' + c.micro_tf;
+  const dirTag = (d, long = '多', short = '空') => `<span class="mr-dir ${d === 'long' ? 'long' : 'short'}">${d === 'long' ? long : short}</span>`;
 
   function loadCustom() {
-    try { const v = JSON.parse(root.localStorage?.getItem('model-review-custom-reasons') || 'null'); if (v && Array.isArray(v.good) && Array.isArray(v.bad)) return v; } catch (_) {}
-    return { good: [], bad: [] };
+    try {
+      const v = JSON.parse(root.localStorage?.getItem('model-review-custom-reasons') || 'null');
+      if (v && typeof v === 'object') return { question: Array.isArray(v.question) ? v.question : [], good: Array.isArray(v.good) ? v.good : [], bad: Array.isArray(v.bad) ? v.bad : [] };
+    } catch (_) {}
+    return { question: [], good: [], bad: [] };
   }
   function saveCustom() { try { root.localStorage?.setItem('model-review-custom-reasons', JSON.stringify(state.custom)); } catch (_) {} }
   function toast(msg) { const el = $('toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 3200); }
@@ -50,13 +69,42 @@
   }
 
   // ---- list & filters ----------------------------------------------------
+  // search text: code, name, TF pairs, trigger TF, side
+  const searchText = c => [c.symbol, String(c.symbol || '').replace('KQ.i@', ''), c.name, shortName(c.name), pairText(c), c.micro_tf,
+    c.direction === 'long' ? 'long 多' : 'short 空'].join(' ').toLowerCase();
   function visible() {
-    const f = state.filters, cards = state.list?.cards || [];
-    return cards.filter(c => (f.dir === 'all' || c.direction === f.dir)
+    const f = state.filters, cards = state.list?.cards || [], q = String(f.q || '').trim().toLowerCase();
+    return cards.filter(c => (!q || searchText(c).includes(q))
+      && (f.dir === 'all' || c.direction === f.dir)
       && (f.status === 'all' || c.status === f.status || c.id === state.curId)
       && (f.symbol === 'all' || c.symbol === f.symbol)
       && (f.pair === 'all' || (c.pairs || []).some(p => p.macro_tf + '→' + c.micro_tf === f.pair))
       && (f.pos === 'all' || (f.pos === 'none' ? !position(c) : position(c)?.status === f.pos)));
+  }
+
+  const normSym = s => String(s || '').replace(/^tianqin:/i, '').trim();
+  function signalsFor(symbol, tf) {
+    const sym = normSym(symbol), t = String(tf || '').trim().toLowerCase();
+    if (!sym || !t) return [];
+    return (state.list?.cards || []).filter(c => normSym(c.symbol) === sym && String(c.micro_tf || '').toLowerCase() === t);
+  }
+  function findNearbySignal(symbol, tf, barTime, barTimes = []) {
+    const target = Number(barTime);
+    if (!Number.isFinite(target)) return null;
+    const sigs = signalsFor(symbol, tf);
+    if (!sigs.length) return null;
+    const exact = sigs.find(c => Number(c.signal_time) === target);
+    if (exact) return { signal: exact, offset: 0 };
+    if (Array.isArray(barTimes) && barTimes.length) {
+      const idx = barTimes.findIndex(t => Number(t) === target);
+      if (idx >= 0) {
+        const prevT = idx > 0 ? Number(barTimes[idx - 1]) : null;
+        const nextT = idx + 1 < barTimes.length ? Number(barTimes[idx + 1]) : null;
+        const near = sigs.find(c => Number(c.signal_time) === prevT || Number(c.signal_time) === nextT);
+        if (near) return { signal: near, offset: Number(near.signal_time) === prevT ? -1 : 1 };
+      }
+    }
+    return null;
   }
 
   async function refreshList({ silent = false } = {}) {
@@ -68,6 +116,7 @@
       state.ledgerBySignal = Object.fromEntries(state.ledgerRows.filter(r => r.signal_id).map(r => [r.signal_id, r]));
     } catch (_) { /* the queue still works without the ledger */ }
     renderBadge(); if (state.on) renderQueue();
+    root.ResearchUI?.redrawModelSignals?.();
   }
 
   function renderBadge() {
@@ -85,28 +134,37 @@
     const count = fn => all.filter(fn).length;
     const seg = (key, val, en, zh, n) => `<button type="button" class="${f[key] === val ? 'active' : ''}" data-mr-filter="${key}" data-mr-value="${val}">${en} <span class="mr-zh">${zh}</span>${n == null ? '' : ` <span class="mr-n">${n}</span>`}</button>`;
     const symbols = [...new Set(all.map(c => c.symbol))].sort(), pairs = [...new Set(all.flatMap(c => (c.pairs || []).map(p => p.macro_tf + '→' + c.micro_tf)))].sort();
-    let h = `<div class="mr-queue-head"><strong>Queue <span class="mr-zh">队列</span></strong><span><button type="button" class="quiet-btn" data-mr-act="ledger-page" title="虚拟持仓整页看板">📈 虚拟持仓</button><button type="button" class="quiet-btn" data-mr-act="refresh" title="刷新">↻</button></span></div>
+    let h = `<div class="mr-queue-head"><span class="mr-tabs"><button type="button" class="on">Review <span class="mr-zh">复盘</span></button><button type="button" data-mr-act="ledger-page" title="虚拟持仓整页看板">Paper ledger <span class="mr-zh">虚拟持仓</span></button></span><button type="button" class="quiet-btn" data-mr-act="refresh" title="刷新">↻</button></div>
       ${state.error ? `<div class="mr-error" role="alert">${esc(state.error)}</div>` : ''}
       ${ledgerSummary()}
-      <label class="mr-hint"><input type="checkbox" data-mr-showpos ${state.showPos ? 'checked' : ''}> 显示虚拟持仓 / 盈亏 <span class="mr-zh">（会提前看到结果，想盲判就关掉）</span></label>
+      ${intuitionSummary()}
+      <label class="mr-hint"><input type="checkbox" data-mr-showpos ${state.showPos ? 'checked' : ''}> 显示虚拟持仓 / 盈亏</label>
       <div class="mr-seg">${seg('pos', 'all', 'All', '全部', null)}${seg('pos', 'open', 'Open', '持仓中', count(c => position(c)?.status === 'open'))}${seg('pos', 'closed', 'Closed', '已平', count(c => position(c)?.status === 'closed'))}${seg('pos', 'none', 'None', '未入账', count(c => !position(c)))}</div>
       <div class="mr-seg">${seg('dir', 'all', 'All', '全部', all.length)}${seg('dir', 'long', 'Long', '多', count(c => c.direction === 'long'))}${seg('dir', 'short', 'Short', '空', count(c => c.direction === 'short'))}</div>
-      <div class="mr-seg">${seg('status', 'todo', 'To judge', '未判', count(c => c.status === 'todo'))}${seg('status', 'judged', 'Judged', '已判', count(c => c.status === 'judged'))}${seg('status', 'filed', 'Filed', '已存', count(c => c.status === 'filed'))}${seg('status', 'all', 'All', '全部', null)}</div>
+      <div class="mr-seg">${seg('status', 'todo', 'Unmarked', '未标', count(c => c.status === 'todo'))}${seg('status', 'judged', 'Bookmarked', '📌有疑问', count(c => c.status === 'judged'))}${seg('status', 'all', 'All', '全部', null)}</div>
+      <input type="search" class="mr-search" data-mr-search value="${esc(f.q || '')}" placeholder="⌕ 搜索品种、代码或周期 · search" autocomplete="off">
       <select data-mr-select="symbol"><option value="all">All symbols 全部品种</option>${symbols.map(s => `<option value="${esc(s)}" ${f.symbol === s ? 'selected' : ''}>${esc(s.replace('KQ.i@', ''))} ${esc(shortName(all.find(c => c.symbol === s)?.name))}</option>`).join('')}</select>
       <select data-mr-select="pair"><option value="all">All TF pairs 全部周期对</option>${pairs.map(p => `<option value="${esc(p)}" ${f.pair === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
       <div class="mr-hint">One row = one event (same symbol + bar + side merged). <span class="mr-zh">一行 = 一个事件（同品种同K同方向合并）。</span></div>`;
-    let day = '';
+    let day = '', list = '';
     for (const c of rows) {
       const d = wallDt(c.signal_time).slice(0, 10);
-      if (d !== day) { day = d; h += `<div class="mr-date">${esc(day)}</div>`; }
+      if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
       const res = state.showPos ? positionBadge(c) : '';
-      h += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
+      const tTag = c.timing === 'pre_exit' ? '⚡盘中 ' : (c.timing === 'post_exit' ? '📋盘后 ' : '');
+      const hTag = c.hypothesis_id ? `[${c.hypothesis_id}] ` : '';
+      const qTip = tTag + hTag + (c.note || (c.reasons || []).join(' · '));
+      const qBadge = c.status === 'judged' ? `<span title="${esc(qTip || '已标记有疑问')}">${c.timing === 'pre_exit' ? '⚡📌' : '📌'}</span>` : '';
+      list += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
         <span class="mr-time">${esc(wallDt(c.signal_time).slice(11))}</span>
-        <span class="mr-name"><b>${esc(shortName(c.name))}</b> <span class="lm-tag ${c.direction === 'long' ? 'lm-long' : 'lm-short'}">${c.direction === 'long' ? '多' : '空'}</span><br><span class="mr-pair">${esc(pairText(c))}</span></span>
-        <span class="mr-state"><span class="mr-dot ${c.label || ''}"></span>${c.status === 'filed' ? ' ✓' : ''}<br>${res}</span></button>`;
+        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${esc(pairText(c))}</span></span>
+        <span class="mr-state">${qBadge}<span class="mr-dot ${c.label || ''}"></span>${c.status === 'filed' ? ' ✓' : ''}<br>${res}</span></button>`;
     }
-    if (!rows.length) h += `<div class="empty-copy">${state.list ? '当前筛选下没有事件 · Nothing for this filter' : '正在读取…'}</div>`;
-    el.innerHTML = h;
+    if (!rows.length) list += `<div class="empty-copy">${state.list ? '当前筛选下没有事件 · Nothing for this filter' : '正在读取…'}</div>`;
+    // while the search box has focus, only the rows change (keeps focus and IME composition)
+    const box = el.querySelector?.('[data-mr-search]'), rowsEl = el.querySelector?.('[data-mr-rows]');
+    if (box && rowsEl && root.document?.activeElement === box) { rowsEl.innerHTML = list; return; }
+    el.innerHTML = h + `<div class="mr-rows" data-mr-rows>${list}</div>`;
   }
 
   // ---- card ----------------------------------------------------------------
@@ -152,7 +210,7 @@
     const small = smallView();
     const chips = c.macros.map((m, i) => `<button type="button" class="mr-chip ${i === state.macroIdx ? 'active' : ''}" data-mr-macro="${i}">${esc(m.tf)} ✓ <span class="mr-zh">触发</span></button>`).join('');
     box.innerHTML = `<div class="mr-macro-head">
-        <strong>${small.role === 'macro' ? 'Macro 大周期' : 'Micro 小周期（触发周期）'} ${esc(small.tf || '')}</strong>
+        <strong class="mr-tf-title">${small.role === 'macro' ? 'Macro' : 'Micro'} ${esc(small.tf || '')} <span class="mr-zh">${small.role === 'macro' ? '大周期' : '小周期（操作周期）'}</span></strong>
         <span class="mr-chips">${chips}</span>
         <span class="mr-hint">Main chart 主图: ${esc(state.mainIsMicro ? c.event.micro_tf : c.macros[state.macroIdx].tf)} · pens draw on the main chart 画笔画在主图</span>
         <button type="button" class="quiet-btn" data-mr-act="swap" title="快捷键 T">⇅ Swap 对调 (T)</button>
@@ -190,20 +248,17 @@
     const card = state.card;
     if (!card || state.saving) return false;
     const prev = card.judgment || {};
+    const liveNote = $('mrNote') ? $('mrNote').value : (prev.note ?? '');
+    const liveHyp = $('mrHypothesis') ? ($('mrHypothesis').value || null) : (prev.hypothesis_id ?? null);
     const remark = Object.prototype.hasOwnProperty.call(state.remark, card.card_id) ? state.remark[card.card_id] : (prev.remark_entry_time ?? null);
-    const body = { label, reasons: extra.reasons ?? (prev.label === label ? prev.reasons || [] : []), note: extra.note ?? prev.note ?? '', remark_entry_time: remark };
+    const body = label === 'clear'
+      ? { label: 'clear', reasons: [], note: '', hypothesis_id: null, remark_entry_time: remark }
+      : { label, reasons: extra.reasons ?? (prev.reasons || []), note: extra.note ?? liveNote, hypothesis_id: extra.hypothesis_id !== undefined ? extra.hypothesis_id : liveHyp, remark_entry_time: remark };
     state.saving = true; renderSide();
     try {
       const next = await api('/api/model-review/cards/' + encodeURIComponent(card.card_id) + '/judgment', { method: 'POST', body: JSON.stringify(body) });
       if (state.card?.card_id !== card.card_id) return false;
-      const wasBlind = !card.revealed;
       state.card = next;
-      // Reveal: same frozen datasets, now with the later bars; the pens drawn before judging stay (on both TFs).
-      if (wasBlind) {
-        const v = mainView();
-        await root.ResearchUI?.loadModelReviewCard?.(next, v.dataset, { keepDraft: true, overlay: v.overlay });
-        renderMacro();
-      }
       applyMine();
       void refreshList({ silent: true });
       return true;
@@ -212,8 +267,8 @@
   }
 
   function nextCard() {
-    const rows = visible().filter(c => c.id !== state.curId && c.status === 'todo');
-    if (rows.length) void openCard(rows[0].id); else toast('没有未判断的事件了 · All judged');
+    const rows = visible(), i = rows.findIndex(c => c.id === state.curId), next = rows[i + 1];
+    if (next) void openCard(next.id); else toast('已是最后一张 · Last card');
   }
   function moveCard(step) {
     const rows = visible(), i = rows.findIndex(c => c.id === state.curId), next = rows[Math.max(0, Math.min(rows.length - 1, i + step))];
@@ -276,10 +331,10 @@
     }
     const mine = state.card ? state.remark[state.card.card_id] : null;
     if (mine != null) rows.push(`<div><b>你的入场</b> · ${esc(fmtT(mine))} <button type="button" class="quiet-btn" data-mr-act="clear-remark">清除</button></div>`);
-    const revealed = Boolean(state.card?.revealed), mode = root.ResearchUI?.currentMode?.() || {};
-    const penBtn = (pen, key, label, enabled, active) => `<button type="button" class="mr-chip ${active ? 'active' : ''}" data-mr-pen="${pen}" ${enabled ? '' : 'disabled title="判断后可用"'}><kbd>${key}</kbd> ${label}</button>`;
-    const pens = `<div class="mr-chips">${penBtn('entryk', '4', '入场K线框', true, mode.mode === 'entry-candles')}${penBtn('exitk', '5', '离场K线框', revealed, mode.mode === 'exit-candles')}
-      ${penBtn('evo', '6', '入场后演变笔', revealed, mode.mode === 'ma-brush' && mode.role === 'post_entry_evolution')}${penBtn('remark', 'R', '重新标入场', true, state.remarkArmed)}</div>
+    const mode = root.ResearchUI?.currentMode?.() || {};
+    const penBtn = (pen, key, label, active) => `<button type="button" class="mr-chip ${active ? 'active' : ''}" data-mr-pen="${pen}"><kbd>${key}</kbd> ${label}</button>`;
+    const pens = `<div class="mr-chips">${penBtn('entryk', '4', '入场K线框', mode.mode === 'entry-candles')}${penBtn('exitk', '5', '离场K线框', mode.mode === 'exit-candles')}
+      ${penBtn('evo', '6', '入场后演变笔', mode.mode === 'ma-brush' && mode.role === 'post_entry_evolution')}</div>
       <div class="mr-hint">1 趋势线笔 · 2 S 线笔 · 3 回调结束点 用图下方的工作台按钮或数字键。</div>`;
     return `<div class="mr-block"><div class="mr-title">Your marks <span class="mr-zh">你的画笔（按周期）</span></div>${rows.join('') || '<div class="mr-hint">还没有画笔。</div>'}${pens}</div>`;
   }
@@ -297,11 +352,11 @@
       const last = bars.find(b => b.time === box.end_time);
       if (last && box.end_time > (mine?.time ?? c.micro.trigger_time)) {
         const r = side * (Number(last.close) - ref.entry) / ref.risk;
-        exitHtml = `<tr><td>你的离场 (${esc(fmtT(box.end_time))} 收盘)</td><td class="${r >= 0 ? 'up' : 'down'}">${fmtR(r)}</td></tr>
+        exitHtml = `<tr><td>你的离场 (${esc(fmtT(box.end_time))} 收盘)</td><td class="${r >= 0 ? 'up' : 'down'}">${rPct(r, ref.risk, ref.entry)}</td></tr>
           <tr><td>与${ref.label}的引擎离场相比</td><td>${ref.R == null ? '—' : fmtR(r - ref.R)}</td></tr>`;
       }
     }
-    const mineHtml = mine && mine.R != null ? `<tr><td>你的入场 ${esc(fmtT(mine.time))} · 引擎离场 ${esc(EXIT_NAMES[mine.reason] || mine.reason || '')}</td><td class="${mine.R >= 0 ? 'up' : 'down'}">${fmtR(mine.R)}</td></tr>` : '';
+    const mineHtml = mine && mine.R != null ? `<tr><td>你的入场 ${esc(fmtT(mine.time))} · 引擎离场 ${esc(EXIT_NAMES[mine.reason] || mine.reason || '')}</td><td class="${mine.R >= 0 ? 'up' : 'down'}">${rPct(mine.R, mine.risk, Number(bars.find(b => b.time === mine.time)?.close))}</td></tr>` : '';
     if (!mineHtml && !exitHtml) return '';
     return `<div class="mr-block"><div class="mr-title">Yours <span class="mr-zh">你的入场 / 离场</span></div><table class="lm-pos-table">${mineHtml}${exitHtml}</table></div>`;
   }
@@ -359,11 +414,11 @@
     }
     if (!rows.length) h = '<div class="mr-hint">还没有可存的画笔：画入场（1/2/3 或 4）、离场K线框（5）或入场后演变（6）后会出现在这里。</div>';
     const any = rows.some(r => f.on[r.kind + '|' + r.key]);
-    return `<div class="mr-block"><div class="mr-title">File to strategies <span class="mr-zh">存入策略（手动勾选，默认不存）</span></div>${h}
+    return `<div class="mr-block"><div class="mr-title">Save to strategy <span class="mr-zh">顺手存为独立策略样本（手动勾选，默认不存）</span></div>${h}
       ${negative ? '<div class="mr-hint down">这张卡判「差」且没标更好的入场：自动留作反例（不进入场策略）。</div>' : ''}
-      <button type="button" class="primary-btn" data-mr-act="file" ${any && !state.saving ? '' : 'disabled'}>存入所选 (S)</button>
-      ${(c.filings || []).length ? `<div class="mr-hint up">已存：${c.filings.flatMap(x => x.items).map(x => esc(x.strategy_id + ' ' + x.sample_id + ' (' + x.timeframe + ')')).join('，')}</div>` : ''}
-      <div class="mr-hint">存入的样本带「来自模型复盘」标记（卡片、版本、信号、你的判断），后续走势默认待判断。</div></div>`;
+      <button type="button" class="mr-file-btn" data-mr-act="file" ${any && !state.saving ? '' : 'disabled'}>File selected <kbd>S</kbd><span class="mr-zh-block">存入所选</span></button>
+      ${(c.filings || []).length ? `<div class="mr-hint up">已顺手存入策略库：${c.filings.flatMap(x => x.items).map(x => esc(x.strategy_id + ' ' + x.sample_id + ' (' + x.timeframe + ')')).join('，')}</div>` : ''}
+      <div class="mr-hint">在图上画线存入对应策略库（如 STR-V2-0012），作为独立行情样本保存，不改变当前信号卡的未标/疑问状态。</div></div>`;
   }
   async function fileSelected() {
     const c = state.card;
@@ -383,8 +438,15 @@
     try {
       const res = await api('/api/model-review/cards/' + encodeURIComponent(c.card_id) + '/file', { method: 'POST', body: JSON.stringify({ items }) });
       if (state.card?.card_id === c.card_id) state.card = { ...state.card, filings: res.card?.filings || state.card.filings };
+      const overlapNotes = [];
+      for (const row of filingRows(c)) {
+        if (row.kind !== 'ma' && row.kind !== 'kentry') continue;
+        const t = row.draft?.main_judgment_time ?? row.draft?.entry_time ?? row.draft?.entry_candles?.end_time;
+        const hit = findNearbySignal(c.event?.symbol, row.tf, t, (row.dataset?.bars || []).map(b => b.time));
+        if (hit?.signal) overlapNotes.push(`⚠️ 该位置(${hit.signal.trigger_dt || fmtT(hit.signal.signal_time)})机器已出过信号，非漏单`);
+      }
       f.on = {};
-      toast('已存入：' + res.saved.map(x => x.strategy_id + ' ' + x.sample_id).join('，'));
+      toast('已存入：' + res.saved.map(x => x.strategy_id + ' ' + x.sample_id).join('，') + (overlapNotes.length ? ' · ' + overlapNotes[0] : ''));
       void refreshList({ silent: true });
       return true;
     } catch (err) { toast('存入失败，草稿已保留：' + err.message); return false; }
@@ -426,8 +488,8 @@
     if (!box) return;
     box.hidden = !state.ledgerPage;
     if (box.hidden) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="mr-ledger-head"><h2>📈 Paper ledger <span class="mr-zh">虚拟持仓看板</span></h2>
-        <span class="mr-hint">账本自己的数字（R 不重算）· 这一页能看到结果，想盲判就先在复盘里判断</span>
+    box.innerHTML = `<div class="mr-ledger-head"><span class="mr-tabs"><button type="button" data-mr-act="ledger-close">Review <span class="mr-zh">复盘</span></button><button type="button" class="on">Paper ledger <span class="mr-zh">虚拟持仓</span></button></span>
+        <span class="mr-hint">账本自己的数字（R 不重算）</span>
         <button type="button" class="secondary-btn" data-mr-act="ledger-close">✕ 返回复盘 (Esc)</button></div>
       <div id="modelReviewLedgerBody" class="pl-root">${state.ledgerError ? '<div class="mr-error">虚拟持仓读取失败：' + esc(state.ledgerError) + '</div>' : ''}</div>`;
     if (state.ledgerError) return;
@@ -442,45 +504,132 @@
     const rows = state.ledgerRows, closed = rows.filter(r => r.status === 'closed' && Number.isFinite(Number(r.ret_r)));
     if (!rows.length) return '';
     const wins = closed.filter(r => Number(r.ret_r) > 0).length, sum = closed.reduce((a, r) => a + Number(r.ret_r), 0);
-    return `<div class="mr-hint">虚拟持仓 · ${rows.length - closed.length} 持 / ${closed.length} 平 · 胜率 ${closed.length ? (wins / closed.length * 100).toFixed(1) : '—'}% · 合计 ${fmtR(sum)}</div>`;
+    const pcts = closed.map(r => root.PaperLedgerUI?.pctOf?.(r, 'gross')).filter(Number.isFinite), sumPct = pcts.reduce((a, v) => a + v, 0);
+    return `<div class="mr-hint">虚拟持仓 · ${rows.length - closed.length} 持 / ${closed.length} 平 · 胜率 ${closed.length ? (wins / closed.length * 100).toFixed(1) : '—'}% · 合计 ${fmtR(sum)}${pcts.length ? ` · ${fmtPct(sumPct)}` : ''}</div>`;
+  }
+  function intuitionSummary() {
+    const st = state.list?.intuition_stats;
+    if (!st) return '';
+    const pre = st.pre_exit_marked || { n: 0, avg_r: 0, se_r: 0 }, unm = st.unmarked || { n: 0, avg_r: 0, se_r: 0 };
+    return `<div class="mr-hint" title="${esc(st.verdict || '')}">⚡ 盘中直觉检验：出结果前打标 <b>${pre.n}/${st.min_required || 30}</b> 笔 (${fmtR(pre.avg_r)}±${Number(pre.se_r || 0).toFixed(2)}) vs 未打标 ${unm.n} 笔 (${fmtR(unm.avg_r)}±${Number(unm.se_r || 0).toFixed(2)})</div>`;
   }
 
   function renderBanner() {
-    const el = $('modelReviewBanner');
+    const el = $('modelReviewBanner'), tfTag = $('modelReviewMainTf'), wbBtn = $('modelReviewOpenWbBtn');
     if (!el) return;
     el.hidden = !state.on || !state.card;
-    if (el.hidden) { el.innerHTML = ''; return; }
+    if (tfTag) tfTag.hidden = el.hidden;
+    if (wbBtn) wbBtn.hidden = el.hidden;
+    if (el.hidden) { el.innerHTML = ''; if (tfTag) tfTag.textContent = ''; return; }
     const c = state.card, ev = c.event;
     const mainTf = state.mainIsMicro ? ev.micro_tf : c.macros?.[state.macroIdx]?.tf;
+    // the main chart's own TF label (ZPJ 2026-11-09: the trigger chart showed no timeframe)
+    if (tfTag) tfTag.innerHTML = state.mainIsMicro
+      ? `<strong class="mr-tf-title">Micro ${esc(mainTf)} <span class="mr-zh">小周期（操作周期）</span></strong><span class="mr-badge">Trigger 触发 K ${esc(wallDt(ev.signal_time))} · decide at close <span class="mr-zh">收盘决策</span></span>`
+      : `<strong class="mr-tf-title">Macro ${esc(mainTf)} <span class="mr-zh">大周期（T 换回）</span></strong>`;
     el.innerHTML = `<strong>🧭 ${esc(shortName(ev.name))} · ${esc(ev.micro_tf)}</strong>${state.mainIsMicro ? '' : ` <span class="mr-blind">Main chart 主图 = ${esc(mainTf)} (T 换回)</span>`}
-      <span class="lm-tag ${ev.direction === 'long' ? 'lm-long' : 'lm-short'}">${ev.direction === 'long' ? '做多 Long' : '做空 Short'}</span>
+      ${dirTag(ev.direction, 'Long 做多', 'Short 做空')}
       <span>Trigger 触发 ${esc(wallDt(ev.signal_time))} · ${esc(pairText(ev))}</span>
-      <span class="${c.revealed ? 'mr-revealed' : 'mr-blind'}">${c.revealed ? 'Revealed 已揭晓' : 'Blind — later bars hidden 盲判中（后续K线已遮住）'}</span>
       <button type="button" class="quiet-btn" data-mr-act="help" title="快捷键 ?">? 快捷键</button>
       <button type="button" class="quiet-btn" data-mr-act="exit">✕ Exit 退出模型复盘</button>${state.helpOpen ? HELP : ''}`;
   }
 
   function gateTable(c) {
     const m = c.micro || {}, names = c.gate_names || [], raw = m.raw_at || {};
-    const RAW = { f0: ['macro_slope', 'macro_curv', 'fan', 'accel'], f1: ['ma60_slope'], f2: ['fan', 'crosses_15'], s3: ['sweet_m20', 'sweet_m10'], conv: ['spread_ma3_10'] };
-    return `<details class="mr-block" ${c.revealed ? '' : 'open'}><summary>At the trigger bar <span class="mr-zh">触发柱各层条件</span></summary>
-      <div class="mr-hint">${m.gate_scope === 'run43_base_layers' ? 'run 43 base layers only; a later run may add its own. 仅 run 43 基础层；新版本可能另有入场层。' : ''}
+    const RAW = { f0: ['macro_slope', 'macro_curv', 'fan', 'accel'], m35_carrier: ['macro_m35_slope5', 'macro_sp20_35'],
+      f1: ['ma60_slope'], f2: ['fan', 'crosses_15'], s3: ['sweet_m20', 'sweet_m10'], conv: ['spread_ma3_10'], min3_5ma: ['sweet_m20'] };
+    const branchBadge = m.active_branch ? ` · 命中分支 <b>${esc(m.active_branch)}</b>` : '';
+    return `<details class="mr-block" ${c.revealed ? '' : 'open'}><summary>At the trigger bar <span class="mr-zh">触发柱各层条件${branchBadge}</span></summary>
+      <div class="mr-hint">${m.gate_scope === 'run43_base_layers' ? 'run 43 base layers only; a later run may add its own. 仅 run 43 基础层；新版本可能另有入场层。' : `Run 48 D3_Strict 全层检验${branchBadge}`}
         ${m.gates_verified === false ? '<b>Not all base layers pass here — this signal came in through a newer layer.</b> 这里没有全部通过基础层，信号来自新版本加的层。' : ''}</div>
       <table class="lm-pos-table">${names.map(([k, en, zh, rule]) => { const v = (m.gates_at || {})[k]; const vals = (RAW[k] || []).filter(f => raw[f] != null).map(f => `${f} ${raw[f]}`).join(' · ');
         return `<tr title="${esc(rule)}"><td>${esc(en)} <span class="mr-zh">${esc(zh)}</span>${vals ? `<div class="mr-hint">${esc(vals)}</div>` : ''}</td><td>${v == null ? '—' : v ? '<span class="up">✓</span>' : '<span class="down">✗</span>'}</td></tr>`; }).join('')}</table></details>`;
   }
 
   function resultBlock(c) {
-    if (!c.revealed || !c.model) return '<div class="mr-wait">Judge first — then the later bars and the model trade appear. <span class="mr-zh">先判断，之后显示后续K线和模型交易结果。</span></div>';
+    if (!c.model) return '<div class="mr-wait">No model trade for this card. <span class="mr-zh">本卡没有模型交易。</span></div>';
     const m = c.model;
     const r = m.status === 'open'
-      ? `<div class="mr-big">open <span class="mr-zh">持仓中</span> ${fmtR(m.R)}</div><div class="mr-hint">The ledger has not closed it yet; the card refreshes once it does. 账本还没平仓，平仓后卡片会更新。</div>`
-      : `<div class="mr-big ${Number(m.R) >= 0 ? 'up' : 'down'}">${fmtR(m.R)}</div>`;
+      ? `<div class="mr-big">open <span class="mr-zh">持仓中</span> ${rPct(m.R, m.risk, m.entry)}</div><div class="mr-hint">The ledger has not closed it yet; the card refreshes once it does. 账本还没平仓，平仓后卡片会更新。</div>`
+      : `<div class="mr-big ${Number(m.R) >= 0 ? 'up' : 'down'}">${rPct(m.R, m.risk, m.entry)}</div>`;
     return `<div class="mr-block"><div class="mr-title">Model trade <span class="mr-zh">模型交易</span> · ${esc(c.version?.label || '')}</div>${r}
       <table class="lm-pos-table"><tr><td>Exit 离场</td><td>${esc(EXIT_NAMES[m.reason] || m.reason || '—')}</td></tr>
       <tr><td>Entry → exit 进 → 出</td><td>${esc(m.entry)} → ${esc(m.exit_price ?? m.last_price ?? '—')}</td></tr>
-      <tr><td>Stop 止损 (1R)</td><td>${esc(m.stop0)} (${esc(m.risk)})</td></tr><tr><td>Bars held 持仓根数</td><td>${esc(m.bars_held ?? '—')}</td></tr></table>
+      <tr><td>Stop 止损 (1R)</td><td>${esc(m.stop0)} (${esc(m.risk)})</td></tr><tr><td>Bars held 持仓根数</td><td>${esc(m.bars_held ?? '—')}${m.exit_time ? ` <button type="button" class="quiet-btn" data-mr-act="jump-exit" title="定位到离场K线">📍看离场</button>` : ''} <button type="button" class="quiet-btn" data-mr-act="jump-entry" title="定位到入场K线">📍看入场</button></td></tr></table>
       <div class="mr-hint">Source 来源: ${esc(m.source)}${m.exit_time ? ' · exit 平仓 ' + esc(fmtT(m.exit_time)) : ''}</div></div>`;
+  }
+
+  function cohortBlock(c) {
+    const fp = c.fingerprint, cs = c.cohort_stats;
+    if (!fp && !cs) return '';
+    const fmtSt = s => !s || !s.n ? '0 笔' : `<b>${s.n}</b> 笔 · 胜率 ${s.win_rate}% · <b class="${s.avg_r >= 0 ? 'up' : 'down'}">${fmtR(s.avg_r)}±${Number(s.se_r || 0).toFixed(3)}</b> · 合计 ${fmtR(s.sum_r)} (含盈利单 ${s.winners_n}笔/${fmtR(s.winners_sum_r)})`;
+    const rComp = cs?.river_comparison || {};
+    const rRows = [
+      ['🌊 顺大河共振', rComp.all_aligned_with_river],
+      ['🌀 大均线穿插过渡', rComp.inside_river_tangle],
+      ['🚫 逆大河压制 (合计)', rComp.counter_river_headwind],
+      ['↳ 逆大河×急涨撞板 (is_surge=True)', rComp.counter_river_surge],
+      ['↳ 逆大河×初拐空间 (is_surge=False)', rComp.counter_river_early],
+    ].map(([lbl, s]) => s ? `<tr><td>${lbl}</td><td>${s.n}</td><td>${s.win_rate}%</td><td class="${s.avg_r >= 0 ? 'up' : 'down'}">${fmtR(s.avg_r)}±${Number(s.se_r || 0).toFixed(2)}</td><td>${fmtR(s.sum_r)} (${s.winners_n}赢/${fmtR(s.winners_sum_r)})</td></tr>` : '').join('');
+    const surgeBadge = fp?.is_surge != null ? ` · is_surge=<b>${fp.is_surge ? 'True(急涨)' : 'False(初拐)'}</b>` : '';
+    return `<details class="mr-block" open><summary>Cohort & Fingerprint <span class="mr-zh">同类结构指纹历史统计（截至 ${esc(cs?.cutoff_dt || '触发前')}）</span></summary>
+      <div class="mr-hint">结构指纹：<b>${esc(fp?.river_label || fp?.river_state || '—')}</b>${surgeBadge} · 分支 <b>${esc(fp?.active_branch || '—')}</b> · sweet_m20=${esc(fp?.sweet_m20 ?? '—')}${fp?.dist_to_m120 != null ? ` · 距MA120=${esc(fp.dist_to_m120)}ATR` : ''}</div>
+      ${cs ? `<table class="lm-pos-table">
+        <tr><td>同河道 + 同分支</td><td>${fmtSt(cs.same_river_and_branch)}</td></tr>
+        ${cs.same_river_and_surge ? `<tr><td>同河道 + 同is_surge</td><td>${fmtSt(cs.same_river_and_surge)}</td></tr>` : ''}
+        <tr><td>同大河状态桶</td><td>${fmtSt(cs.same_river)}</td></tr>
+        <tr><td>同入场子分支</td><td>${fmtSt(cs.same_branch)}</td></tr>
+        <tr><td>触发前全部已平</td><td>${fmtSt(cs.all_prior)}</td></tr>
+      </table>
+      ${rRows ? `<div class="mr-hint" style="margin-top:4px">大周期 MA120/168/300 三态及逆大河×is_surge历史对照（不含当前及后续信号）：</div>
+      <table class="lm-pos-table"><thead><tr><th>河道状态</th><th>N</th><th>胜率</th><th>AvgR±SE</th><th>合计(含赢单机会成本)</th></tr></thead><tbody>${rRows}</tbody></table>` : ''}` : ''}
+    </details>`;
+  }
+
+  function nearMissBlock(c) {
+    const nm = c.near_misses || [], opp = c.gate_opportunity_cost || {};
+    const oppKeys = Object.keys(opp);
+    if (!nm.length && !oppKeys.length) return '';
+    const postStop = nm.filter(r => r.kind === 'post_stop');
+    const oneMiss = nm.filter(r => r.kind === 'near_miss').slice(-12);
+    const showRows = postStop.concat(oneMiss);
+    const gateZh = k => (c.gate_names || []).find(x => x[0] === k)?.[2] || k;
+    const rowHtml = showRows.map(r => {
+      const kindBadge = r.kind === 'post_stop'
+        ? `<span class="down">🛑止损后+${r.bars_after_stop}根</span>`
+        : (r.in_position ? '<span class="mr-hint" title="模型持仓未达+2R保本期间，Safe_Pyramiding不允许加仓，不计入机会成本">🔒在场中</span>' : '<span class="mr-hint">🤏差一层(独立首根)</span>');
+      return `<tr>
+        <td>${esc(r.dt?.slice(5) || fmtT(r.time))}</td>
+        <td>${kindBadge}</td>
+        <td><b>${esc((r.failed_gates || []).map(gateZh).join(' + '))}</b></td>
+        <td class="${Number(r.R) >= 0 ? 'up' : 'down'}">${fmtR(r.R)} (MFE ${fmtR(r.mfe_r)})</td>
+      </tr>`;
+    }).join('');
+    const oppHtml = oppKeys.map(k => {
+      const s = opp[k];
+      return `<tr><td><b>${esc(k)}</b> (${esc(gateZh(k))})</td><td>${s.n} 笔 (${fmtR(s.sum_r)})</td><td>${esc(s.run49_verdict || '见 Run 49 全品种结论')}</td></tr>`;
+    }).join('');
+    return `<details class="mr-block" ${postStop.length ? 'open' : ''}><summary>Near-Miss & Post-Stop Ledger <span class="mr-zh">差一层与止损后拦截台账 (${postStop.length} 止损后 / ${nm.filter(r => r.kind === 'near_miss').length} 独立差一层)</span></summary>
+      <div class="mr-hint">连续差一层仅取首根；模型持仓未推保本期间标为「🔒在场中」不计入机会成本；单卡样本少不显示 ±SE。</div>
+      ${rowHtml ? `<table class="lm-pos-table"><thead><tr><th>K线时间</th><th>类型</th><th>拦截门控</th><th>虚拟入场R (MFE)</th></tr></thead><tbody>${rowHtml}</tbody></table>` : ''}
+      ${oppHtml ? `<div class="mr-hint" style="margin-top:4px">本窗口独立差一层明细 vs Run 49 全品种门控机会成本结论：</div>
+      <table class="lm-pos-table"><thead><tr><th>门控层</th><th>本卡独立N(合计)</th><th>Run 49 全品种机会成本结论</th></tr></thead><tbody>${oppHtml}</tbody></table>` : ''}
+    </details>`;
+  }
+
+  function hypothesisBlock(c) {
+    const hyps = c.hypotheses || state.list?.hypotheses || [];
+    if (!hyps.length) return '';
+    const j = c.judgment;
+    const curId = j?.hypothesis_id || '';
+    const matched = c.matched_hypotheses || hyps.filter(h => h.id === curId);
+    const opts = `<option value="">— 关联假说生命周期（自动识别或手动选择）—</option>` + hyps.map(h =>
+      `<option value="${esc(h.id)}" ${curId === h.id ? 'selected' : ''}>${esc(h.id)} · ${esc(h.status_cn)} · ${esc(h.title)}</option>`
+    ).join('');
+    const borderColor = s => s === 'falsified' ? '#e05252' : (s === 'candidate' ? '#f59e0b' : (s === 'merged' ? '#10b981' : '#3b82f6'));
+    const callouts = matched.map(h => `<div class="mr-hint" style="margin-top:4px;padding:6px;border-left:3px solid ${borderColor(h.status)};background:rgba(255,255,255,0.03)">
+      <b>${esc(h.id)} ${esc(h.status_cn)}</b> · ${esc(h.title)}${h.last_reviewed_at ? ` · 复核 ${esc(h.last_reviewed_at)}` : ''}<br>${esc(h.conclusion)}</div>`).join('');
+    return `<div style="margin-top:6px"><select id="mrHypothesis" style="width:100%">${opts}</select>${callouts}</div>`;
   }
 
   function renderSide() {
@@ -489,24 +638,37 @@
     const c = state.card;
     if (!c) { el.innerHTML = '<div class="mr-wait">Pick an event on the left. <span class="mr-zh">在左边队列里选一个事件。</span></div>'; return; }
     const j = c.judgment, ev = c.event;
-    const KEY = { good: 'Q', bad: 'W', soso: 'E' };
-    const btn = k => `<button type="button" class="mr-label ${k} ${j?.label === k ? 'sel' : ''}" data-mr-label="${k}" ${state.saving ? 'disabled' : ''}>${LABELS[k][0]} <kbd>${KEY[k]}</kbd><span class="mr-zh">${LABELS[k][1]}</span></button>`;
-    let reasons = '';
-    if (j && j.label !== 'soso') {
-      const list = REASONS[j.label].concat(state.custom[j.label].map(t => [t, '', null]));
-      reasons = `<div class="mr-block"><div class="mr-title">${j.label === 'good' ? 'Why good? <span class="mr-zh">好在哪（可选）</span>' : 'Why bad? <span class="mr-zh">差在哪（可选）</span>'}</div>
-        <div class="mr-chips">${list.map(([en, zh, g]) => `<button type="button" class="mr-chip ${(j.reasons || []).includes(en) ? 'active' : ''}" data-mr-reason="${esc(en)}">${esc(en)} ${zh ? `<span class="mr-zh">${esc(zh)}</span>` : ''}${g ? `<span class="mr-gate">→ ${esc((c.gate_names || []).find(x => x[0] === g)?.[2] || g)}</span>` : ''}</button>`).join('')}</div>
-        <div class="mr-add"><input id="mrNewReason" type="text" placeholder="Add your own · 自己加一个理由"><button type="button" class="quiet-btn" data-mr-act="add-reason">Add 添加</button></div></div>`;
-    }
-    el.innerHTML = `<div class="mr-side-top"><div class="mr-card-title">${esc(shortName(ev.name))} <span class="mr-zh">${esc(ev.symbol)}</span></div>
-        <div class="mr-hint">${esc(ev.micro_tf)} · ${ev.direction === 'long' ? 'Long 做多' : 'Short 做空'} · ${esc(pairText(ev))} · ${esc(c.version?.label || '')}</div>
-        <div class="mr-labels">${btn('good')}${btn('bad')}${btn('soso')}</div></div>
+    const activeLabel = j?.label || 'question';
+    const baseList = REASONS[activeLabel] || QUESTION_CHIPS;
+    const customList = (state.custom[activeLabel] || state.custom.question || []).map(t => [t, '', null]);
+    const list = baseList.concat(customList);
+    const timingSpan = j?.timing === 'pre_exit'
+      ? ' · <span class="up">⚡ 出结果前打标 (pre_exit)</span>'
+      : (j?.timing === 'post_exit' ? ' · <span class="mr-hint">📋 出结果后打标 (post_exit)</span>' : '');
+    const titleHtml = activeLabel === 'bad'
+      ? 'Why bad? <span class="mr-zh">疑问 / 差在哪（可选）</span>'
+      : `Question / Hypothesis <span class="mr-zh">📌 复盘疑问类型${timingSpan}</span>`;
+    const reasons = `<div class="mr-block"><div class="mr-title">${titleHtml}</div>
+        <div class="mr-chips">${list.map(([en, zh, g]) => `<button type="button" class="mr-chip ${(j?.reasons || []).includes(en) ? 'active' : ''}" data-mr-reason="${esc(en)}">${esc(en)} ${zh ? `<span class="mr-zh">${esc(zh)}</span>` : ''}${g ? `<span class="mr-gate">→ ${esc((c.gate_names || []).find(x => x[0] === g)?.[2] || g)}</span>` : ''}</button>`).join('')}</div>
+        <div class="mr-add"><input id="mrNewReason" type="text" placeholder="Add your own · 自定义疑问标签"><button type="button" class="quiet-btn" data-mr-act="add-reason">Add 添加</button></div>
+        ${hypothesisBlock(c)}</div>`;
+    el.innerHTML = `<div class="mr-side-top"><div class="mr-card-title">${esc(ev.name || ev.symbol)}</div>
+        <div class="mr-qmeta">${esc(ev.symbol)} · ${dirTag(ev.direction, 'Long 做多', 'Short 做空')} · ${ev.source === 'live' || !ev.source ? 'Live signal <span class="mr-zh">实时信号</span>' : esc(ev.source)}</div>
+        <div class="mr-qmeta">${(ev.pairs || []).map(p => `${esc(p.macro_tf)}→${esc(ev.micro_tf)}${p.pair_role ? ' ' + esc(p.pair_role) : ''}`).join(' · ')}</div>
+        <div class="mr-hint">${esc(c.version?.label || '')}</div>
+        <div class="mr-labels">
+          <button type="button" class="mr-label question ${j ? 'sel' : ''}" data-mr-label="question" ${state.saving ? 'disabled' : ''}>Bookmark <kbd>Q</kbd><span class="mr-zh">📌 标记有疑问</span></button>
+          ${j ? `<button type="button" class="mr-label clear" data-mr-label="clear" ${state.saving ? 'disabled' : ''}>Clear <span class="mr-zh">✓ 清除疑问</span></button>` : ''}
+        </div></div>
       <div class="mr-side-mid">${reasons}
-        <textarea id="mrNote" rows="2" placeholder="Card note (optional) · 本卡备注（可选）" ${j ? '' : 'disabled title="先判断再写备注"'}>${esc(j?.note || '')}</textarea>
+        <textarea id="mrNote" rows="2" placeholder="直接写下你对这笔信号的疑问或假设（例如：120m中MA120/168/300向下压制是否不做？止损后为何没再次买入？）">${esc(j?.note || '')}</textarea>
+        <div class="mr-note-actions"><button type="button" class="secondary-btn lm-btn-sm" data-mr-act="save-note" ${state.saving ? 'disabled' : ''}>💾 保存疑问备注</button></div>
+        ${cohortBlock(c)}
+        ${nearMissBlock(c)}
         ${marksBlock()}
         ${gateTable(c)}</div>
       <div class="mr-side-bot">${resultBlock(c)}${yourResults(c)}${filingBlock(c)}
-        <button type="button" class="primary-btn" data-mr-act="next" ${state.saving ? 'disabled' : ''}>Next → <kbd>Space</kbd> <span class="mr-zh">下一张未判断</span></button></div>`;
+        <button type="button" class="mr-next-btn" data-mr-act="next" ${state.saving ? 'disabled' : ''}>Next → <kbd>Space</kbd><span class="mr-zh-block">下一张</span></button></div>`;
     if (c.revealed && !state.strategies) void strategyIds().then(() => renderSide()).catch(() => {});
   }
 
@@ -516,7 +678,7 @@
     for (let i = 0; i < 120 && root.ResearchUI?.isReady && !root.ResearchUI.isReady(); i++) await new Promise(r => setTimeout(r, 250));
   }
 
-  // ---- gate strips under the main chart (P5): one row per run 43 base layer, one cell per micro bar up to the trigger ----
+  // ---- gate strips under the main chart (P5): one row per layer, covering both pre-trigger and post-trigger bars ----
   let gatesFrame = 0;
   function renderGates() {
     if (gatesFrame) return;
@@ -541,7 +703,8 @@
     box.hidden = !show;
     if (!show) { box.innerHTML = ''; return; }
     const names = c.gate_names || [], g = c.micro.gates, start = c.micro.gate_start_time, trig = c.micro.trigger_time;
-    const times = bars.filter(r => r.time >= start && r.time <= trig).map(r => r.time);
+    const maxLen = Math.max(0, ...names.map(n => (g[n[0]] || []).length));
+    const times = bars.filter(r => r.time >= start).slice(0, maxLen || undefined).map(r => r.time);
     const ts = chart.timeScale(), spacing = Number(ts.options?.().barSpacing) || 6;
     const W = box.clientWidth || 800, priceW = Number(chart.priceScale?.('right')?.width?.()) || 64, plotW = W - priceW;
     const ROW = 9, GAP = 2, rows = names.map(n => n[0]).concat(['all']), H = rows.length * (ROW + GAP) + 4;
@@ -552,18 +715,27 @@
       if (time === trig) trigX = Number(x);
       rows.forEach((key, r) => {
         let v;
-        if (key === 'all') { const vs = names.map(n => g[n[0]]?.[k]); v = vs.some(z => z == null) ? null : vs.every(z => z === 1) ? 1 : 0; }
+        if (key === 'all') {
+          if (g.min3_5ma || g.m35_carrier) {
+            const envOk = g.env?.[k] === 1 && (g.f0?.[k] === 1 || g.m35_carrier?.[k] === 1) && g.f1?.[k] === 1 && g.f2?.[k] === 1 && g.s1?.[k] === 1;
+            const trigOk = (g.s3?.[k] === 1 && g.conv?.[k] === 1 && g.sync?.[k] === 1 && g.kbar?.[k] === 1) || g.min3_5ma?.[k] === 1;
+            v = g.env?.[k] == null ? null : (envOk && trigOk ? 1 : 0);
+          } else {
+            const vs = names.map(n => g[n[0]]?.[k]);
+            v = vs.some(z => z == null) ? null : vs.every(z => z === 1) ? 1 : 0;
+          }
+        }
         else v = g[key]?.[k];
         const y = r * (ROW + GAP) + (key === 'all' ? 3 : 0);
         cells += `<rect x="${(x - spacing / 2 + 0.4).toFixed(1)}" y="${y}" width="${Math.max(0.8, spacing - 0.8).toFixed(1)}" height="${ROW}" class="${v == null ? 'na' : v ? 'pass' : 'fail'}"/>`;
       });
     });
     const labels = rows.map((key, r) => {
-      const n = key === 'all' ? ['all', 'All layers', '全部通过', 'all base layers pass'] : names.find(x => x[0] === key);
+      const n = key === 'all' ? ['all', 'All layers', '全部通过', 'all active layers pass'] : names.find(x => x[0] === key);
       return `<text x="${plotW + 4}" y="${r * (ROW + GAP) + (key === 'all' ? 3 : 0) + 8}" class="${key === 'all' ? 'all' : ''}"><title>${esc(n[1])} · ${esc(n[3] || '')}</title>${esc(n[2])}</text>`;
     }).join('');
     const outline = trigX == null ? '' : `<rect x="${(trigX - spacing / 2).toFixed(1)}" y="-1" width="${spacing.toFixed(1)}" height="${H}" class="trig"/>`;
-    box.innerHTML = `<div class="mr-gates-head">Gate strips 条件色条 · run 43 base layers on each bar up to the trigger 每根K线的 run 43 基础层（蓝 = 通过，灰 = 不通过）${c.micro.gates_verified === false ? ' · <b>this signal entered through a newer layer 这条信号来自新版本加的层</b>' : ''}</div>
+    box.innerHTML = `<div class="mr-gates-head">Gate strips 条件色条 · 覆盖触发前与触发后全部K线（蓝 = 通过，灰 = 不通过；直接看止损后哪层拦截了二次入场）${c.micro.gates_verified === false ? ' · <b>this signal entered through a newer layer 这条信号来自新版本加的层</b>' : ''}</div>
       <svg class="mr-gates-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><clipPath id="mrGatesClip"><rect x="0" y="-2" width="${plotW}" height="${H + 4}"/></clipPath><g clip-path="url(#mrGatesClip)">${cells}${outline}</g>${labels}</svg>`;
   }
 
@@ -580,8 +752,23 @@
       toast('这个事件不在当前监控列表里（监控可能已换版本）：' + openId);
     }
     if (state.curId) return true;
+    const back = state.returnTo; state.returnTo = null;
+    if (back && (state.list?.cards || []).some(c => c.id === back)) return openCard(back);
     const first = visible().find(c => c.status === 'todo');
     if (first) await openCard(first.id); else { renderSide(); renderBanner(); }
+    return true;
+  }
+
+  async function openInWorkbench() {
+    const c = state.card, ui = root.ResearchUI || {};
+    if (!c) return false;
+    const cid = c.event?.contract_id, tf = c.event?.micro_tf, t = c.micro?.trigger_time, back = c.card_id;
+    if (!(await exit())) return false;
+    state.returnTo = back;
+    if (cid && ui.selectContract) await ui.selectContract(cid);
+    if (tf && ui.selectTimeframe) await ui.selectTimeframe(tf);
+    if (t != null) ui.jumpChartToTime?.(t);
+    toast('已在研究台打开 ' + shortName(c.event?.name) + ' ' + (tf || '') + ' · 再点 🧭 模型复盘回到这张卡');
     return true;
   }
 
@@ -627,11 +814,10 @@
       if (d && root.ResearchUI?.draftHasAnnotations?.(d)) state.escBackup = d;   // the workbench then clears; ⌘Z restores
       return;
     }
-    if (k === 'q' || k === 'w' || k === 'e') { stop(); void postJudgment({ q: 'good', w: 'bad', e: 'soso' }[k]); return; }
+    if (k === 'q') { stop(); void postJudgment('question'); return; }
     if (k === 'r') { stop(); armRemark(); return; }
     if (PEN_KEYS[k]) {
       stop();
-      if (k !== '4' && !state.card.revealed) { toast('判断后才能用 5 / 6 号笔'); return; }
       root.ResearchUI?.startModelReviewPen?.(PEN_KEYS[k]);
       return;
     }
@@ -641,12 +827,13 @@
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { stop(); moveCard(-1); return; }
     if (e.key === '?') { stop(); state.helpOpen = !state.helpOpen; renderBanner(); }
   }
-  const HELP = `<div class="mr-help"><b>快捷键 Keys</b> · Q 好 · W 差 · E 一般 · 1 趋势线笔 · 2 S 线笔 · 3 回调结束点 · 4 入场K线框 · R 重新标入场（点一根K线）·
-    判断后：5 离场K线框 · 6 入场后演变笔 · S 存入所选 · ⌘Z 撤销（Esc 清空后也能找回）· Esc 清空草稿 · Tab 显示已标注 ·
-    Space 下一张未判断 · ← → 上一张 / 下一张 · T 对调主副图 · ⇧T 收起副图 · ? 本说明。多空自动判断，没有方向键。</div>`;
+  const HELP = `<div class="mr-help"><b>快捷键 Keys</b> · Q 📌标记有疑问 · 1 趋势线笔 · 2 S 线笔 · 3 回调结束点 · 4 入场K线框 ·
+    5 离场K线框 · 6 入场后演变笔 · S 存入所选 · ⌘Z 撤销（Esc 清空后也能找回）· Esc 清空草稿 · Tab 显示已标注 ·
+    Space 下一张 · ← → 上一张 / 下一张 · T 对调主副图 · ⇧T 收起副图 · ? 本说明。直接点击疑问分类标签或写下问题即可保存，供与 AI 深度复盘。</div>`;
 
   function bindEvents() {
     $('modelReviewToggleBtn')?.addEventListener('click', () => { void (state.on ? exit() : enter()); });
+    $('modelReviewOpenWbBtn')?.addEventListener('click', () => { void openInWorkbench(); });
     $('modelReviewQueue')?.addEventListener('click', e => {
       const f = e.target.closest('[data-mr-filter]');
       if (f) { state.filters[f.dataset.mrFilter] = f.dataset.mrValue; renderQueue(); return; }
@@ -654,6 +841,14 @@
       if (card) { void openCard(card.dataset.mrCard); return; }
       if (e.target.closest('[data-mr-act="refresh"]')) void refreshList();
       else if (e.target.closest('[data-mr-act="ledger-page"]')) void openLedgerPage();
+    });
+    $('modelReviewQueue')?.addEventListener('input', e => {
+      if (!e.target.hasAttribute?.('data-mr-search')) return;
+      state.filters.q = e.target.value;
+      if (!e.isComposing) renderQueue();
+    });
+    $('modelReviewQueue')?.addEventListener('compositionend', e => {
+      if (e.target.hasAttribute?.('data-mr-search')) { state.filters.q = e.target.value; renderQueue(); }
     });
     $('modelReviewQueue')?.addEventListener('change', e => {
       const s = e.target.closest('[data-mr-select]');
@@ -664,9 +859,10 @@
       const l = e.target.closest('[data-mr-label]');
       if (l) { void postJudgment(l.dataset.mrLabel); return; }
       const r = e.target.closest('[data-mr-reason]');
-      if (r && state.card?.judgment) {
-        const cur = state.card.judgment.reasons || [], v = r.dataset.mrReason;
-        void postJudgment(state.card.judgment.label, { reasons: cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v] });
+      if (r && state.card) {
+        const cur = state.card.judgment?.reasons || [], v = r.dataset.mrReason;
+        const lbl = state.card.judgment?.label || 'question';
+        void postJudgment(lbl, { reasons: cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v] });
         return;
       }
       const pen = e.target.closest('[data-mr-pen]')?.dataset.mrPen;
@@ -675,16 +871,34 @@
       if (act === 'next') nextCard();
       else if (act === 'file') void fileSelected();
       else if (act === 'clear-remark') clearRemark();
-      else if (act === 'add-reason' && state.card?.judgment) {
-        const v = String($('mrNewReason')?.value || '').trim(), label = state.card.judgment.label;
-        if (!v || label === 'soso') return;
+      else if (act === 'jump-exit' && state.card?.model?.exit_time != null) root.ResearchUI?.jumpChartToTime?.(state.card.model.exit_time);
+      else if (act === 'jump-entry' && state.card?.micro?.trigger_time != null) root.ResearchUI?.jumpChartToTime?.(state.card.micro.trigger_time);
+      else if (act === 'save-note' && state.card) {
+        const noteVal = String($('mrNote')?.value || '').trim();
+        const lbl = state.card.judgment?.label || 'question';
+        void postJudgment(lbl, { note: noteVal });
+      }
+      else if (act === 'add-reason' && state.card) {
+        const v = String($('mrNewReason')?.value || '').trim();
+        const label = state.card.judgment?.label || 'question';
+        if (!v) return;
+        if (!state.custom[label]) state.custom[label] = [];
         if (!state.custom[label].includes(v)) { state.custom[label].push(v); saveCustom(); }
-        const cur = state.card.judgment.reasons || [];
+        const cur = state.card.judgment?.reasons || [];
         void postJudgment(label, { reasons: cur.includes(v) ? cur : [...cur, v] });
       }
     });
     $('modelReviewSide')?.addEventListener('change', e => {
-      if (e.target.id === 'mrNote' && state.card?.judgment) { void postJudgment(state.card.judgment.label, { note: e.target.value }); return; }
+      if (e.target.id === 'mrNote' && state.card) {
+        const lbl = state.card.judgment?.label || 'question';
+        void postJudgment(lbl, { note: e.target.value });
+        return;
+      }
+      if (e.target.id === 'mrHypothesis' && state.card) {
+        const lbl = state.card.judgment?.label || 'question';
+        void postJudgment(lbl, { hypothesis_id: e.target.value || null });
+        return;
+      }
       if (!state.card) return;
       const f = fileState(state.card);
       if (e.target.dataset?.mrFile) { f.on[e.target.dataset.mrFile] = e.target.checked; renderSide(); }
@@ -707,7 +921,7 @@
   }
 
   root.ModelReviewUI = {
-    enter, exit, openCard, refreshList, visible, state,
+    enter, exit, openCard, refreshList, visible, state, signalsFor, findNearbySignal,
     // S inside the mode (the workbench's save shortcut hands over here): file the selected samples of this card.
     fileFromWorkbench() { void fileSelected(); return false; },
     fileSelected, armRemark, mineInfo, filingRows, samplePayload, tfDrafts, position, openLedgerPage, closeLedgerPage,

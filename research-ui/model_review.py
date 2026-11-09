@@ -16,6 +16,7 @@ Rules:
 from __future__ import annotations
 
 import json
+import math
 import re
 import threading
 from collections import defaultdict
@@ -27,11 +28,28 @@ import live_market_snapshots
 import model_review_engine as mre
 
 MR_DIRNAME = "MR-模型复盘"
-LABELS = ("good", "bad", "soso")
+LABELS = ("good", "bad", "soso", "question", "clear")  # good/bad/soso kept for read compatibility only
+WRITE_LABELS = ("question", "clear")
+RIVER_LABELS = {
+    "all_aligned_with_river": "🌊 顺大河共振 (MA20/35与MA120/168/300同向)",
+    "inside_river_tangle": "🌀 大均线内部穿插过渡 (Inside River)",
+    "counter_river_headwind": "🚫 逆大河压制 (MA120/168/300逆向盖板)",
+}
+HYPOTHESIS_STATUSES = ("falsified", "candidate", "validated", "merged")
 TF_SECONDS = {"1m": 60, "3m": 180, "5m": 300, "10m": 600, "15m": 900, "30m": 1800,
               "60m": 3600, "120m": 7200, "240m": 14400, "1d": 86400}
+RUN49_GATE_OPPORTUNITY_COST: dict[str, dict[str, Any]] = {
+    "conv": {"run49_n": 86, "run49_net1t_avg_r": -0.266, "run49_verdict": "强保护层 (Run 49 全品种 Net1t -0.266R/笔，拦截显著负期望)"},
+    "f1": {"run49_n": 1278, "run49_net1t_avg_r": -0.019, "run49_verdict": "有效过滤层 (Run 49 全品种 Net1t -0.019R/笔，扣费后负期望)"},
+    "s1": {"run49_n": 1706, "run49_net1t_avg_r": -0.007, "run49_verdict": "有效过滤层 (Run 49 全品种 Net1t -0.007R/笔，防凌空追单)"},
+    "sync": {"run49_n": 8982, "run49_net1t_avg_r": 0.020, "run49_verdict": "核心提纯层 (Run 49 全品种 Net1t +0.020R/笔，远低于正选 +0.076R)"},
+    "kbar": {"run49_n": 2306, "run49_net1t_avg_r": 0.065, "run49_verdict": "中性保护层 (Run 49 全品种 Net1t +0.065R/笔，保护顺势收盘确认)"},
+    "f0": {"run49_n": 2591, "run49_net1t_avg_r": 0.086, "run49_verdict": "止损后12根内放宽 f0 (PS1) 挽回174笔 V反 (+0.395R±0.164R)，候选观察"},
+    "f2": {"run49_n": 764, "run49_net1t_avg_r": 0.115, "run49_verdict": "止损后放宽 f2 (PS2) 在 Unified 下倒亏 -0.49R，严禁放宽防横盘"},
+    "s3": {"run49_n": 4226, "run49_net1t_avg_r": 0.109, "run49_verdict": "深扇区 >1.2ATR 已由 D1 (Min3_5MA) 择优回收"},
+}
 MICRO_BEFORE = 1200      # enough history for the workbench's MA600 on the review window
-MICRO_AFTER = 60         # run 43 holds at most 48 bars
+MICRO_AFTER = 180        # run 48 unlim_runner exits have no hold limit; ledger max is 157 bars (2026-11-09)
 MACRO_BEFORE = 600
 GATE_BARS = 300          # gate strips cover this many bars up to the trigger
 REMARK_BEFORE, REMARK_AFTER = 100, 48
@@ -78,6 +96,21 @@ def _now() -> str:
     return datetime.now(_SH).isoformat(timespec="seconds")
 
 
+REFREEZE_SEC = 300  # the live monitor polls every 5 minutes
+
+
+def _card_datasets(card: dict) -> dict:
+    """dataset id -> timeframe for the card's frozen micro and macro charts."""
+    return {card["micro"]["dataset_id"]: card["micro"]["tf"], **{m["dataset_id"]: m["tf"] for m in card["macros"]}}
+
+
+def _age_sec(stamp: str | None) -> float:
+    try:
+        return (datetime.now(_SH) - datetime.fromisoformat(str(stamp))).total_seconds()
+    except (TypeError, ValueError):
+        return float("inf")
+
+
 def version_from_engine(eng: dict[str, Any]) -> dict[str, Any]:
     """Model version = the engine that produced a signal (run + entry + filter + exit + position modes)."""
     run = str(eng.get("run") or "")
@@ -116,9 +149,12 @@ def _ledger_by_signal(project: Path) -> dict[str, dict]:
 def live_events(project: Path) -> list[dict]:
     """Live monitor signals merged into events (same symbol + micro bar + side), newest first."""
     sigs = _read_json(Path(project) / "live_monitor" / "state" / "signals_index.json", {}).get("signals", [])
+    exclude_cr = bool(mre.engine_config(project).get("exclude_counter_river", True))
     ledger = _ledger_by_signal(project)
     groups: dict[tuple, list[dict]] = defaultdict(list)
     for s in sigs:
+        if exclude_cr and (s.get("metrics") or {}).get("river_state") == "counter_river_headwind":
+            continue
         micro_tf = s.get("micro_tf") or s.get("timeframe")
         if not s.get("symbol") or micro_tf not in TF_SECONDS or s.get("signal_time") is None:
             continue
@@ -166,10 +202,10 @@ def _model_from_ledger(event: dict, ledger: dict[str, dict]) -> dict | None:
     return None
 
 
-def _freeze(project: Path, rows_ds: dict, lo: int, hi: int) -> str:
-    """Immutable review dataset for bars[lo:hi]; returns its dataset id."""
+def _freeze(project: Path, rows_ds: dict, lo: int, hi: int, extra_tail: list[dict] | None = None) -> str:
+    """Immutable review dataset for bars[lo:hi] (+ optional live forming tail bar); returns its dataset id."""
     ds = {k: v for k, v in rows_ds.items() if k not in ("dataset_id", "bars")}
-    ds["bars"] = rows_ds["bars"][lo:hi]
+    ds["bars"] = list(rows_ds["bars"][lo:hi]) + list(extra_tail or [])
     return live_market_snapshots.put_snapshot(Path(project), ds)["dataset_id"]
 
 
@@ -180,8 +216,116 @@ def _last_closed(rows: list[dict], sec: int, decision: int) -> int | None:
     return None
 
 
+def _fmt_dt(ts: int) -> str:
+    return datetime.fromtimestamp(int(ts), timezone.utc).strftime("%Y-%m-%d %H:%M")
+
+
+def _bucket_stat(vals: list[float]) -> dict[str, Any]:
+    n = len(vals)
+    if n == 0:
+        return {"n": 0, "win_rate": 0.0, "avg_r": 0.0, "se_r": 0.0, "sum_r": 0.0, "winners_n": 0, "winners_sum_r": 0.0}
+    wins = [v for v in vals if v > 0]
+    avg_r = sum(vals) / n
+    var = sum((v - avg_r) ** 2 for v in vals) / max(1, n - 1) if n > 1 else 0.0
+    se_r = math.sqrt(var) / math.sqrt(n) if n > 1 else 0.0
+    return {
+        "n": n,
+        "win_rate": round(len(wins) / n * 100.0, 1),
+        "avg_r": round(avg_r, 3),
+        "se_r": round(se_r, 3),
+        "sum_r": round(sum(vals), 2),
+        "winners_n": len(wins),
+        "winners_sum_r": round(sum(wins), 2),
+    }
+
+
+def load_hypotheses(project: Path, research_root: Path | None = None) -> list[dict[str, Any]]:
+    """Load hypothesis registry from strategy-research-v2/MR-模型复盘/hypotheses.json."""
+    candidates = []
+    if research_root is not None:
+        candidates.append(Path(research_root) / MR_DIRNAME / "hypotheses.json")
+    candidates.append(Path(project) / "strategy-research-v2" / MR_DIRNAME / "hypotheses.json")
+    for p in candidates:
+        data = _read_json(p, None)
+        if isinstance(data, dict) and isinstance(data.get("hypotheses"), list):
+            return data["hypotheses"]
+        if isinstance(data, list):
+            return data
+    return []
+
+
+def _match_hypotheses(hyps: list[dict[str, Any]], reasons: list[str] | None, note: str | None, hypothesis_id: str | None = None) -> list[dict[str, Any]]:
+    hay = " ".join(list(reasons or []) + [str(note or "")]).lower()
+    matched = []
+    for h in hyps:
+        if hypothesis_id and h["id"] == hypothesis_id:
+            matched.append(h)
+        elif any(kw.lower() in hay for kw in h.get("keywords", [])):
+            matched.append(h)
+    return matched
+
+
+def _cohort_stats(project: Path, event: dict, fingerprint: dict[str, Any]) -> dict[str, Any]:
+    """Strictly causal historical cohort stats: closed trades whose exit_close_ts <= event['decision_time'],
+    excluding this event's own signals and deduplicating same-micro-bar events."""
+    pos = _read_json(Path(project) / "live_monitor" / "state" / "positions.json", {})
+    closed_rows = list(pos.get("closed_positions") or [])
+    cutoff = int(event["decision_time"])
+    self_sigs = {p["signal_id"] for p in event.get("pairs") or []}
+    seen_events: set[tuple] = set()
+    prior: list[dict[str, Any]] = []
+    for r in closed_rows:
+        if r.get("signal_id") in self_sigs or r.get("ret_r") is None:
+            continue
+        tf = str(r.get("timeframe") or "15m")
+        tf_sec = TF_SECONDS.get(tf, 900)
+        exit_ts = r.get("exit_close_ts")
+        if exit_ts is None:
+            raw_exit = r.get("exit_time") or r.get("last_bar_time")
+            exit_ts = (int(raw_exit) + tf_sec) if raw_exit is not None else None
+        if exit_ts is None or int(exit_ts) > cutoff:
+            continue
+        ev_key = (r.get("symbol"), tf, int(r.get("signal_time") or 0), r.get("direction"))
+        if ev_key in seen_events:
+            continue
+        seen_events.add(ev_key)
+        prior.append(r)
+    river = fingerprint.get("river_state") or "inside_river_tangle"
+    branch = fingerprint.get("active_branch") or "L0_Base"
+    surge = bool(fingerprint.get("is_surge"))
+    return {
+        "cutoff_dt": event.get("trigger_dt"),
+        "cutoff_ts": cutoff,
+        "all_prior": _bucket_stat([float(r["ret_r"]) for r in prior]),
+        "same_river": _bucket_stat([float(r["ret_r"]) for r in prior if (r.get("river_state") or "inside_river_tangle") == river]),
+        "same_branch": _bucket_stat([float(r["ret_r"]) for r in prior if (r.get("sub_branch") or "L0_Base") == branch]),
+        "same_river_and_branch": _bucket_stat([
+            float(r["ret_r"]) for r in prior
+            if (r.get("river_state") or "inside_river_tangle") == river and (r.get("sub_branch") or "L0_Base") == branch
+        ]),
+        "same_river_and_surge": _bucket_stat([
+            float(r["ret_r"]) for r in prior
+            if (r.get("river_state") or "inside_river_tangle") == river and bool(r.get("is_surge")) == surge
+        ]),
+        "river_comparison": {
+            "all_aligned_with_river": _bucket_stat([float(r["ret_r"]) for r in prior if (r.get("river_state") or "inside_river_tangle") == "all_aligned_with_river"]),
+            "inside_river_tangle": _bucket_stat([float(r["ret_r"]) for r in prior if (r.get("river_state") or "inside_river_tangle") == "inside_river_tangle"]),
+            "counter_river_headwind": _bucket_stat([float(r["ret_r"]) for r in prior if (r.get("river_state") or "inside_river_tangle") == "counter_river_headwind"]),
+            "counter_river_surge": _bucket_stat([
+                float(r["ret_r"]) for r in prior
+                if (r.get("river_state") or "inside_river_tangle") == "counter_river_headwind" and bool(r.get("is_surge"))
+            ]),
+            "counter_river_early": _bucket_stat([
+                float(r["ret_r"]) for r in prior
+                if (r.get("river_state") or "inside_river_tangle") == "counter_river_headwind" and not bool(r.get("is_surge"))
+            ]),
+        },
+    }
+
+
 def build_card(project: Path, event: dict) -> dict:
-    """Freeze one event: review datasets for the micro and each macro TF, gate strips, re-mark table, model trade."""
+    """Freeze one event: review datasets for the micro and each macro TF, gate strips, re-mark table, model trade,
+    structural fingerprint, and near-miss / post-stop diagnostic ledger."""
     side = 1 if event["direction"] == "long" else -1
     micro_ds = mre.complete_bars(project, event["symbol"], event["micro_tf"], event["contract_id"])
     micro = micro_ds["bars"]
@@ -189,7 +333,17 @@ def build_card(project: Path, event: dict) -> dict:
     if event["signal_time"] not in times:
         raise ValueError("signal bar not in local market data")
     i = times.index(event["signal_time"])
-    lo, hi = max(0, i - MICRO_BEFORE + 1), min(len(micro), i + 1 + MICRO_AFTER)
+    model = _model_from_ledger(event, _ledger_by_signal(project))
+    req_after = MICRO_AFTER
+    if model and model.get("exit_time") in times:
+        req_after = max(MICRO_AFTER, times.index(int(model["exit_time"])) - i + 20)
+    lo, hi = max(0, i - MICRO_BEFORE + 1), min(len(micro), i + 1 + req_after)
+    last_complete_time = int(micro[hi - 1]["time"])
+    micro_tail: list[dict] = []
+    if hi == len(micro):
+        full_micro = mre.data_adapter.bars(project, event["symbol"], event["micro_tf"], 0, event["contract_id"]).get("bars") or []
+        micro_tail = [b for b in full_micro[-3:] if int(b["time"]) > last_complete_time]
+    tail_bar = micro_tail[-1] if micro_tail else micro[hi - 1]
     macros, engine = [], None
     last_micro_close = times[hi - 1] + TF_SECONDS[event["micro_tf"]]
     for p in event["pairs"]:
@@ -204,7 +358,11 @@ def build_card(project: Path, event: dict) -> dict:
         mlo, mhi = max(0, j - MACRO_BEFORE + 1), j + 1
         while mhi < len(mrows) and int(mrows[mhi]["time"]) < last_micro_close:
             mhi += 1
-        macros.append({"tf": tf, "role": "trigger", "dataset_id": _freeze(project, mds, mlo, mhi),
+        macro_tail: list[dict] = []
+        if mhi == len(mrows) and mrows:
+            full_macro = mre.data_adapter.bars(project, event["symbol"], tf, 0, event["contract_id"]).get("bars") or []
+            macro_tail = [b for b in full_macro[-3:] if int(b["time"]) > int(mrows[mhi - 1]["time"])]
+        macros.append({"tf": tf, "role": "trigger", "dataset_id": _freeze(project, mds, mlo, mhi, macro_tail),
                        "last_closed_time": int(mrows[j]["time"])})
         if engine is None:
             engine = mre.PairEngine(project, event["symbol"], event["contract_id"], mrows, micro, tf, eng=event["engine"])
@@ -212,29 +370,149 @@ def build_card(project: Path, event: dict) -> dict:
         raise ValueError("no macro timeframe data for this event")
     g_lo = max(lo, i - GATE_BARS + 1)
     gates = {k: [] for k, *_ in mre.GATES}
-    for k in range(g_lo, i + 1):
-        g, _raw = engine.gates(k, side)
+    per_bar_gates: dict[int, tuple[dict, dict]] = {}
+    for k in range(g_lo, hi):
+        g, raw_k = engine.gates(k, side)
+        per_bar_gates[k] = (g, raw_k)
         for key in gates:
             gates[key].append(None if g[key] is None else int(g[key]))
-    gates_at, raw_at = engine.gates(i, side)
+    gates_at, raw_at = per_bar_gates.get(i) or engine.gates(i, side)
     remark = []
     r_lo, r_hi = max(lo + 2, i - REMARK_BEFORE), min(hi - 1, i + REMARK_AFTER + 1)
+    sim_cache: dict[int, dict[str, Any]] = {}
     for k in range(r_lo, r_hi):
         sim = engine.simulate(k, side)
+        sim_cache[k] = sim
         remark.append([times[k], sim["exit_time"], round(sim["exit_price"], 6), sim["R"], sim["reason"],
                        round(sim["stop0"], 6), round(sim["risk"], 6), sim["still_open"]])
-    model = _model_from_ledger(event, _ledger_by_signal(project))
     if model is None:
-        sim = engine.simulate(i, side)
+        sim = sim_cache.get(i) or engine.simulate(i, side)
         model = {"source": "resim (not in ledger)", "signal_id": None, "status": "open" if sim["still_open"] else "closed",
                  "entry": sim["entry"], "stop0": sim["stop0"], "risk": sim["risk"], "exit_time": sim["exit_time"],
                  "exit_price": sim["exit_price"], "R": sim["R"], "reason": sim["reason"], "bars_held": sim["exit_idx"] - i}
+    base_ok = all(gates_at.get(k) is True for k in ("env", "f0", "f1", "f2", "s1", "s3", "conv", "sync", "kbar"))
+    d3_ok = bool(
+        gates_at.get("env")
+        and (gates_at.get("f0") or gates_at.get("m35_carrier"))
+        and gates_at.get("f1")
+        and gates_at.get("f2")
+        and gates_at.get("s1")
+        and ((gates_at.get("s3") and gates_at.get("conv") and gates_at.get("sync") and gates_at.get("kbar")) or gates_at.get("min3_5ma"))
+    )
+    active_branch = (
+        "M35_Unlock" if (not gates_at.get("f0") and gates_at.get("m35_carrier"))
+        else ("Min3_5MA" if (not base_ok and gates_at.get("min3_5ma")) else "L0_Base")
+    )
+    river_state = str(raw_at.get("river_state") or "inside_river_tangle")
+    sweet_m20 = float(raw_at.get("sweet_m20") or 0.0)
+    dist_bucket = "tight_<=0.6" if sweet_m20 <= 0.6 else ("sweet_0.6_1.2" if sweet_m20 <= 1.2 else "deep_>1.2")
+    fingerprint = {
+        "river_state": river_state,
+        "river_label": RIVER_LABELS.get(river_state, river_state),
+        "is_surge": bool(raw_at.get("is_surge")),
+        "macro_m20_slope5": raw_at.get("macro_m20_slope5"),
+        "macro_sp20_35": raw_at.get("macro_sp20_35"),
+        "active_branch": active_branch,
+        "dist_bucket": dist_bucket,
+        "sweet_m20": sweet_m20,
+        "dist_to_m120": raw_at.get("dist_to_m120"),
+        "macro_m120_slope3": raw_at.get("macro_m120_slope3"),
+    }
+
+    # Build Near-Miss (差一层) & Post-Stop Rebound (止损后反弹拦截) diagnostic ledger
+    sim_i = sim_cache.get(i) or engine.simulate(i, side)
+    sim_cache[i] = sim_i
+    trade_exit_idx = times.index(int(model["exit_time"])) if model.get("exit_time") in times else int(sim_i["exit_idx"])
+    be_idx = sim_i.get("breakeven_idx")
+    stop_exit_idx: int | None = None
+    if model.get("exit_time") in times and (
+        str(model.get("reason") or "").startswith("sl_") or (model.get("R") is not None and float(model["R"]) < 0)
+    ):
+        stop_exit_idx = times.index(int(model["exit_time"]))
+    near_misses: list[dict[str, Any]] = []
+    by_gate_vals: dict[str, list[float]] = defaultdict(list)
+    prev_nm_bar: int | None = None
+    for k in range(g_lo, hi - 1):
+        if k == i:
+            prev_nm_bar = None
+            continue
+        g, raw_k = per_bar_gates[k]
+        if g.get("env") is None:
+            prev_nm_bar = None
+            continue
+        eff_failed: list[str] = []
+        if not g.get("env"):
+            eff_failed.append("env")
+        if not (g.get("f0") or g.get("m35_carrier")):
+            eff_failed.append("f0")
+        if not g.get("f1"):
+            eff_failed.append("f1")
+        if not g.get("f2"):
+            eff_failed.append("f2")
+        if not g.get("s1"):
+            eff_failed.append("s1")
+        if not g.get("min3_5ma"):
+            for gk in ("s3", "conv", "sync", "kbar"):
+                if not g.get(gk):
+                    eff_failed.append(gk)
+        is_post_stop = (
+            stop_exit_idx is not None
+            and stop_exit_idx < k <= min(hi - 2, stop_exit_idx + 12)
+            and (g.get("kbar") is True or side * (float(micro[k]["close"]) - float(micro[k]["open"])) > 0)
+            and 1 <= len(eff_failed) <= 4
+        )
+        raw_near_miss = len(eff_failed) == 1
+        if raw_near_miss:
+            is_first_nm = prev_nm_bar is None or k > prev_nm_bar + 1
+            prev_nm_bar = k
+        else:
+            is_first_nm = False
+            prev_nm_bar = None
+        is_near_miss = raw_near_miss and is_first_nm
+        in_position = (i < k <= trade_exit_idx) and (be_idx is None or k <= int(be_idx))
+        if is_near_miss or is_post_stop:
+            sim = sim_cache.get(k) or engine.simulate(k, side)
+            sim_cache[k] = sim
+            if is_near_miss and not in_position:
+                by_gate_vals[eff_failed[0]].append(float(sim["R"]))
+            near_misses.append({
+                "time": times[k],
+                "dt": _fmt_dt(times[k]),
+                "kind": "post_stop" if is_post_stop else "near_miss",
+                "in_position": in_position,
+                "rel_bar": k - i,
+                "bars_after_stop": (k - stop_exit_idx) if is_post_stop and stop_exit_idx is not None else None,
+                "failed_gates": eff_failed,
+                "R": sim["R"],
+                "mfe_r": sim.get("mfe_r", 0.0),
+                "reason": sim["reason"],
+                "sweet_m20": raw_k.get("sweet_m20"),
+            })
+    gate_opp = {}
+    for gk, vals in by_gate_vals.items():
+        ref = RUN49_GATE_OPPORTUNITY_COST.get(gk, {})
+        wins = [v for v in vals if v > 0]
+        gate_opp[gk] = {
+            "n": len(vals),
+            "sum_r": round(sum(vals), 2),
+            "winners_n": len(wins),
+            "winners_sum_r": round(sum(wins), 2),
+            "run49_n": ref.get("run49_n"),
+            "run49_net1t_avg_r": ref.get("run49_net1t_avg_r"),
+            "run49_verdict": ref.get("run49_verdict", "见 Run 49 全品种结论"),
+        }
     return {
         "card_id": event["id"], "event": event, "frozen_at": _now(),
-        "micro": {"tf": event["micro_tf"], "dataset_id": _freeze(project, micro_ds, lo, hi), "trigger_time": event["signal_time"],
+        "micro": {"tf": event["micro_tf"], "dataset_id": _freeze(project, micro_ds, lo, hi, micro_tail), "trigger_time": event["signal_time"],
+                  "bars_after": hi - 1 - i,
+                  "last_complete_time": last_complete_time,
+                  "last_bar_time": int(tail_bar["time"]),
+                  "last_bar_close": float(tail_bar["close"]),
                   "gate_start_time": times[g_lo], "gates": gates, "gates_at": gates_at, "raw_at": raw_at, "gate_macro": macros[0]["tf"],
-                  # The strips are run 43's base entry layers; a later run may add layers of its own on top.
-                  "gate_scope": "run43_base_layers", "gates_verified": all(v is True for v in gates_at.values())},
+                  "gate_scope": "run48_d3_strict_v4", "gates_verified": d3_ok or base_ok, "active_branch": active_branch},
+        "fingerprint": fingerprint,
+        "near_misses": near_misses,
+        "gate_opportunity_cost": gate_opp,
         "macros": macros,
         "remark": {"columns": ["entry_time", "exit_time", "exit_price", "R", "reason", "stop0", "risk", "still_open"], "rows": remark},
         "model": model,
@@ -264,20 +542,39 @@ class ModelReview:
         return hit
 
     def _frozen(self, card_id: str) -> tuple[dict, Path, dict]:
-        """The card's frozen record; refreezes a card whose ledger trade was open when frozen and has closed since."""
+        """The card's frozen record. Until it holds MICRO_AFTER bars after the trigger, or while its ledger trade is open,
+        it is refrozen every REFREEZE_SEC so the later bars follow the market; a filed card stays as filed."""
         event = self._event(card_id)
         v = version_from_engine(event["engine"])
         d = self._vdir(v["id"])
         path = self._card_path(d, card_id)
         with _LOCK:
-            card = _read_json(path, None)
-            if card is not None and card.get("model", {}).get("status") == "open" and card["model"].get("source") == "ledger":
-                led = _ledger_by_signal(self.project).get(card["model"].get("signal_id"))
-                if led and led["_status"] == "closed" and not self._filed(d, card_id):
+            card = old = _read_json(path, None)
+            if card is not None and not self._filed(d, card_id):
+                is_open = card.get("model", {}).get("status") == "open" and card["model"].get("source") == "ledger"
+                led = _ledger_by_signal(self.project).get(card["model"].get("signal_id")) if is_open else None
+                held = int(card.get("model", {}).get("bars_held") or 0)
+                bars_after = int(card["micro"].get("bars_after") or 0)
+                growing = is_open or bars_after < max(MICRO_AFTER, held)
+                legacy_gates = card["micro"].get("gate_scope") != "run48_d3_strict_v4"
+                market_advanced = False
+                if growing:
+                    full_bars = mre.data_adapter.bars(self.project, event["symbol"], event["micro_tf"], 0, event["contract_id"]).get("bars") or []
+                    if full_bars:
+                        live_tail = full_bars[-1]
+                        live_comp = next((b for b in reversed(full_bars) if b.get("is_complete") is not False), None)
+                        market_advanced = (
+                            card["micro"].get("last_complete_time") != (int(live_comp["time"]) if live_comp else None)
+                            or card["micro"].get("last_bar_time") != int(live_tail["time"])
+                            or card["micro"].get("last_bar_close") != float(live_tail["close"])
+                        )
+                if legacy_gates or held > bars_after or (led and led["_status"] == "closed") or (growing and (market_advanced or _age_sec(card.get("frozen_at")) > REFREEZE_SEC)):
                     card = None
             if card is None:
                 card = build_card(self.project, event)
                 card["version_id"] = v["id"]
+                if old is not None:  # pens drawn on an earlier freeze of this card can still be filed
+                    card["prior_datasets"] = {**old.get("prior_datasets", {}), **_card_datasets(old)}
                 _atomic_write(path, card)
         return v, d, card
 
@@ -290,6 +587,9 @@ class ModelReview:
         versions: dict[str, dict] = {}
         ledger = _ledger_by_signal(self.project)
         cards = []
+        pre_r: list[float] = []
+        post_r: list[float] = []
+        unmarked_r: list[float] = []
         for e in live_events(self.project):
             if e["version_id"] not in logs:
                 d = self._vdir(e["version_id"])
@@ -297,59 +597,113 @@ class ModelReview:
                 versions[e["version_id"]] = {"id": e["version_id"], "label": e["version_label"], "engine": e["engine"]}
             judgments, filed_ids = logs[e["version_id"]]
             j = _latest(judgments, e["id"])
+            if j and j.get("label") == "clear":
+                j = None
             row = {k: e[k] for k in ("id", "source", "version_id", "symbol", "name", "micro_tf", "direction", "signal_time", "decision_time", "trigger_dt", "pairs")}
-            row["status"] = "filed" if e["id"] in filed_ids else ("judged" if j else "todo")
+            row["status"] = "judged" if j else "todo"
+            row["filed_count"] = 1 if e["id"] in filed_ids else 0
             row["label"] = j.get("label") if j else None
-            if j:  # results only after judging
-                m = _model_from_ledger(e, ledger)
-                row["result"] = {"status": m["status"], "R": m["R"], "reason": m["reason"]} if m else None
+            row["note"] = j.get("note", "") if j else ""
+            row["reasons"] = j.get("reasons", []) if j else []
+            row["timing"] = j.get("timing") if j else None
+            row["hypothesis_id"] = j.get("hypothesis_id") if j else None
+            m = _model_from_ledger(e, ledger)  # no blind judging (ZPJ 2026-11-09): results always shown
+            row["result"] = {"status": m["status"], "R": m["R"], "reason": m["reason"]} if m else None
+            if m and m["status"] == "closed" and m.get("R") is not None:
+                rv = float(m["R"])
+                if j and j.get("label") == "question":
+                    if j.get("timing") == "pre_exit":
+                        pre_r.append(rv)
+                    else:
+                        post_r.append(rv)
+                elif not j:
+                    unmarked_r.append(rv)
             cards.append(row)
-        return {"current_version": version(self.project), "versions": list(versions.values()), "cards": cards}
+        pre_st = _bucket_stat(pre_r)
+        unm_st = _bucket_stat(unmarked_r)
+        ready = pre_st["n"] >= 30
+        diff_r = round(unm_st["avg_r"] - pre_st["avg_r"], 3) if pre_st["n"] > 0 and unm_st["n"] > 0 else 0.0
+        joint_se = round(math.hypot(pre_st["se_r"], unm_st["se_r"]), 3) if pre_st["n"] > 0 and unm_st["n"] > 0 else 0.0
+        sig_alpha = ready and joint_se > 0 and abs(diff_r) >= 1.5 * joint_se
+        intuition_stats = {
+            "pre_exit_marked": pre_st,
+            "post_exit_marked": _bucket_stat(post_r),
+            "unmarked": unm_st,
+            "min_required": 30,
+            "ready": ready,
+            "diff_r": diff_r,
+            "joint_se": joint_se,
+            "verdict": (
+                f"出结果前打标已满 {pre_st['n']} 笔（≥30）：{'差异显著，可作为仓位因子检验' if sig_alpha else '差异不足 1.5×SE，人工盘感不介入执行'}"
+                if ready
+                else f"出结果前打标累计 {pre_st['n']} / 30 笔（暂未满 30 笔，人工盘感不介入执行）"
+            ),
+        }
+        hyps = load_hypotheses(self.project, self.research_root)
+        return {
+            "current_version": version(self.project),
+            "versions": list(versions.values()),
+            "hypotheses": hyps,
+            "intuition_stats": intuition_stats,
+            "cards": cards,
+        }
 
     def card(self, card_id: str) -> dict:
         v, d, card = self._frozen(card_id)
         j = _latest(_events(d / "judgments.jsonl"), card_id)
-        datasets = self._datasets(card, revealed=bool(j))
+        if j and j.get("label") == "clear":
+            j = None
+        datasets = self._datasets(card)
         event = card["event"]
         if "machine_pens" not in event:  # cards frozen before machine pens were recorded
             event = {**event, "machine_pens": next((e.get("machine_pens", []) for e in live_events(self.project) if e["id"] == card_id), [])}
         m = card["model"]
         # Known at the decision bar (entry at the trigger close, initial stop / 1R), so shown before judging too.
         entry = {"time": card["micro"]["trigger_time"], "price": m.get("entry"), "stop0": m.get("stop0"), "risk": m.get("risk")}
+        fp = card.get("fingerprint") or {
+            "river_state": (card["micro"].get("raw_at") or {}).get("river_state") or "inside_river_tangle",
+            "river_label": RIVER_LABELS.get((card["micro"].get("raw_at") or {}).get("river_state") or "inside_river_tangle", ""),
+            "active_branch": card["micro"].get("active_branch") or "L0_Base",
+        }
+        cohort_stats = _cohort_stats(self.project, event, fp)
+        hyps = load_hypotheses(self.project, self.research_root)
+        matched_hyps = _match_hypotheses(hyps, j.get("reasons") if j else None, j.get("note") if j else None, j.get("hypothesis_id") if j else None)
         out = {"version": v, "card_id": card_id, "event": event, "frozen_at": card["frozen_at"], "entry": entry,
                "micro": {k: card["micro"].get(k) for k in ("tf", "dataset_id", "trigger_time", "gate_start_time", "gates", "gates_at", "raw_at",
-                                                           "gate_macro", "gate_scope", "gates_verified")},
-               "macros": card["macros"], "datasets": datasets, "judgment": j, "revealed": bool(j),
-               "filings": self._filed(d, card_id), "gate_names": [list(g) for g in mre.GATES]}
-        if j:
-            out["model"] = card["model"]
-            out["remark"] = card["remark"]
+                                                           "gate_macro", "gate_scope", "gates_verified", "active_branch")},
+               "fingerprint": fp, "cohort_stats": cohort_stats,
+               "near_misses": card.get("near_misses") or [],
+               "gate_opportunity_cost": card.get("gate_opportunity_cost") or {},
+               "hypotheses": hyps, "matched_hypotheses": matched_hyps,
+               "macros": card["macros"], "datasets": datasets, "judgment": j, "revealed": True,
+               "filings": self._filed(d, card_id), "gate_names": [list(g) for g in mre.GATES],
+               "model": card["model"], "remark": card["remark"]}
         return out
 
-    def _datasets(self, card: dict, *, revealed: bool) -> dict:
-        """The frozen datasets; before judging, bars after the decision bar are cut off."""
+    def _datasets(self, card: dict) -> dict:
+        """The frozen datasets, later bars included (no blind judging, ZPJ 2026-11-09)."""
         ev = card["event"]
 
-        def load(dataset_id: str, tf: str, visible_until: int | None) -> dict:
-            ds = live_market_snapshots.get_snapshot(self.project, dataset_id, ev["contract_id"], tf)
-            if visible_until is not None:
-                ds = {**ds, "bars": [b for b in ds["bars"] if int(b["time"]) <= visible_until], "visible_until": visible_until}
-            return ds
+        def load(dataset_id: str, tf: str) -> dict:
+            return live_market_snapshots.get_snapshot(self.project, dataset_id, ev["contract_id"], tf)
 
-        micro = load(card["micro"]["dataset_id"], card["micro"]["tf"], None if revealed else card["micro"]["trigger_time"])
-        macros = [load(m["dataset_id"], m["tf"], None if revealed else m["last_closed_time"]) for m in card["macros"]]
-        return {"micro": micro, "macros": macros}
+        return {"micro": load(card["micro"]["dataset_id"], card["micro"]["tf"]),
+                "macros": [load(m["dataset_id"], m["tf"]) for m in card["macros"]]}
 
     def judge(self, card_id: str, body: dict) -> dict:
         label = body.get("label")
-        if label not in LABELS:
-            raise ValueError("label must be good, bad or soso")
+        if label not in WRITE_LABELS:
+            raise ValueError("label must be question or clear")
         reasons = body.get("reasons") or []
         if not isinstance(reasons, list) or len(reasons) > 30 or not all(isinstance(r, str) and 0 < len(r) <= 60 for r in reasons):
             raise ValueError("reasons must be a list of short strings")
         note = body.get("note") or ""
         if not isinstance(note, str) or len(note) > 2000:
             raise ValueError("note must be a string up to 2000 characters")
+        hyps = load_hypotheses(self.project, self.research_root)
+        hypothesis_id = body.get("hypothesis_id") or None
+        if hypothesis_id is not None and not any(h["id"] == hypothesis_id for h in hyps):
+            raise ValueError("unknown hypothesis_id")
         v, d, card = self._frozen(card_id)
         remark_time = body.get("remark_entry_time")
         if remark_time is not None:
@@ -357,7 +711,21 @@ class ModelReview:
             if remark_time not in allowed:
                 raise ValueError("remark_entry_time is not a bar in this card's re-mark range")
         prev = _latest(_events(d / "judgments.jsonl"), card_id)
-        event = {"card_id": card_id, "at": _now(), "label": label, "reasons": reasons, "note": note,
+        live_m = _model_from_ledger(card["event"], _ledger_by_signal(self.project)) or card.get("model") or {}
+        tf_sec = TF_SECONDS.get(card["micro"]["tf"], 900)
+        wall_now_ts = int(body.get("judged_at_ts") or int(datetime.now(_SH).replace(tzinfo=timezone.utc).timestamp()))
+        if label == "clear":
+            timing = None
+        elif prev and prev.get("label") != "clear" and prev.get("timing") in ("pre_exit", "post_exit") and body.get("judged_at_ts") is None:
+            timing = prev["timing"]
+        elif live_m.get("status") == "open" or not live_m.get("exit_time"):
+            timing = "pre_exit"
+        else:
+            exit_close_ts = int(live_m["exit_time"]) + tf_sec
+            timing = "pre_exit" if wall_now_ts < exit_close_ts else "post_exit"
+        matched = [h["id"] for h in _match_hypotheses(hyps, reasons, note, hypothesis_id)]
+        event = {"card_id": card_id, "at": _now(), "judged_wall_ts": wall_now_ts, "timing": timing,
+                 "label": label, "reasons": reasons, "note": note, "hypothesis_id": hypothesis_id or (matched[0] if matched else None),
                  "remark_entry_time": remark_time, "changed_after_reveal": bool(prev and prev.get("label") != label) or bool(prev and prev.get("changed_after_reveal")),
                  "signal_ids": [p["signal_id"] for p in card["event"]["pairs"]]}
         with _LOCK:
@@ -368,20 +736,18 @@ class ModelReview:
              dataset_for_sample_fn: Callable) -> dict:
         """Save samples drawn on this card's frozen datasets into strategies; each one carries model_review provenance."""
         v, d, card = self._frozen(card_id)
-        j = _latest(_events(d / "judgments.jsonl"), card_id)
-        if not j:
-            raise ValueError("judge the card before filing")
+        j = _latest(_events(d / "judgments.jsonl"), card_id) or {}  # a rating is optional
         items = body.get("items")
         if not isinstance(items, list) or not items or len(items) > 8:
             raise ValueError("items must list 1 to 8 samples")
-        allowed = {card["micro"]["dataset_id"]: card["micro"]["tf"], **{m["dataset_id"]: m["tf"] for m in card["macros"]}}
+        allowed = {**card.get("prior_datasets", {}), **_card_datasets(card)}
         strategies = {s["id"]: s for s in store.list()}
         prepared = []
         for item in items:
             sid, sample = item.get("strategy_id"), item.get("sample")
             if sid not in strategies:
                 raise ValueError(f"unknown strategy: {sid}")
-            if j["label"] == "bad" and j.get("remark_entry_time") is None and strategies[sid].get("purpose") == "entry":
+            if j.get("label") == "bad" and j.get("remark_entry_time") is None and strategies[sid].get("purpose") == "entry":
                 raise ValueError("judged Bad with no better entry: kept as a negative, not filed into an entry strategy")
             if not isinstance(sample, dict):
                 raise ValueError("sample must be an object")
@@ -391,8 +757,6 @@ class ModelReview:
             payload = {k: val for k, val in sample.items() if k not in ("model_review", "strategy_id", "manual_capture_source", "source_match_capture")}
             payload.setdefault("outcome", "pending")
             payload.setdefault("ma_config", {"periods": list(strategies[sid].get("focus_ma_periods") or [3, 5, 10, 20, 35, 50, 60])})
-            payload["model_review"] = {"card_id": card_id, "version_id": v["id"], "signal_ids": [p["signal_id"] for p in card["event"]["pairs"]],
-                                       "label": j["label"], "filed_at": _now()}
             prepared.append((sid, payload))
         saved = []
         for sid, payload in prepared:

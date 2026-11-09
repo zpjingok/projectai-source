@@ -2268,3 +2268,124 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 .mr-macro-chart { position:relative; height:220px; }
 .mr-needle { position:absolute; top:0; bottom:26px; width:0; border-left:1.5px dashed #dc2626; pointer-events:none; z-index:3; }
 .mr-needle-label { position:absolute; top:2px; right:4px; white-space:nowrap; font-size:8pt; color:#dc2626; background:rgba(255,255,255,.85); padding:0 3px; }
+
+/* ZPJ 2026-11-09: no 浏览模式 strip under the chart; 清除框线 / 撤销标注 / 退出当前工具 sit at the right end of the pen row */
+.annotation-bar { display:none !important; }
+.quick-drawing-tools .annotation-actions { margin-left:auto; display:flex; gap:5px; }
+/* Model Review: a taller macro chart; the strip between the two charts (contract / price / strategy chips + MA legend) is compact */
+.layout.model-review-mode .mr-macro-chart { height:clamp(240px, 34vh, 380px); }
+.layout.model-review-mode .mr-macro { padding:2px 6px; margin-bottom:3px; }
+.layout.model-review-mode .market-head { height:34px; min-height:34px; flex:0 0 34px; padding:2px 0; gap:10px; }
+.layout.model-review-mode .market-head > div:first-child { display:flex; align-items:baseline; gap:8px; }
+.layout.model-review-mode .market-head h1 { font-size:11pt; margin:0; }
+.layout.model-review-mode .market-head .eyebrow { display:none; }
+.layout.model-review-mode .market-head .quote strong { font-size:11pt; }
+.layout.model-review-mode .top-strategy-shortcuts button { padding-top:2px; padding-bottom:2px; min-height:0; }
+.layout.model-review-mode .chart-toolbar { min-height:24px; padding-top:0; padding-bottom:0; flex:0 0 auto; justify-content:flex-start; }
+.layout.model-review-mode .ma-legend { flex:1 1 auto; min-width:0; gap:2px 8px; }
+.layout.model-review-mode .chart-foot { padding:2px; }
+/* Model Review: the main chart's timeframe tag, left of the MA legend */
+.mr-main-tf { flex-shrink:0; padding:1px 8px; border:1px solid #b6cbed; border-radius:4px; background:var(--blue-soft); color:#1d4f9a; font-size:10pt; white-space:nowrap; }
+.mr-main-tf[hidden] { display:none !important; }
+/* paper ledger: return % row note (ZPJ 2026-11-09) */
+.pl-stats + .pl-stats { margin-top:4px; }
+.pl-pct-note { grid-column:span 3; align-self:center; font-size:8.5pt; line-height:1.35; color:#64748b; }
+@media (max-width: 700px) { .pl-pct-note { grid-column:1 / -1; } }
+/* Model Review right panel: compact (ZPJ 2026-11-09 "纵向太宽松") */
+.mr-side { gap:4px; padding:6px; }
+.mr-side-top { padding-bottom:4px; }
+.mr-side .mr-labels { grid-template-columns:repeat(2, 1fr); gap:4px; margin-top:4px; }
+.mr-side .mr-label { flex-direction:row; justify-content:center; align-items:center; gap:5px; padding:3px 6px; border-radius:5px; }
+.mr-side-mid { gap:4px; }
+.mr-side .mr-block { padding:4px 6px; }
+.mr-side .mr-title { margin-bottom:2px; }
+.mr-side .mr-chips { gap:3px; }
+.mr-side .mr-chip { padding:1px 6px; font-size:7.5pt; line-height:1.35; }
+.mr-side .mr-add { margin-top:3px; }
+.mr-side .mr-add input { padding:2px 5px; }
+.mr-side-mid textarea { padding:3px 5px; line-height:1.35; resize:vertical; }
+.mr-note-actions { display:flex; justify-content:flex-end; margin-top:-2px; }
+.mr-side-bot { gap:4px; padding-top:4px; }
+.mr-side .mr-hint { line-height:1.3; }
+.mr-side .mr-big { font-size:12pt; }
+/* Model Review queue search box (ZPJ 2026-11-09) */
+.mr-search { width:100%; box-sizing:border-box; padding:4px 8px; border:1px solid var(--line); border-radius:6px; font-size:8.5pt; background:#fff; }
+.mr-search:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 2px var(--blue-soft); }
+.mr-rows { display:flex; flex-direction:column; gap:2px; }
+.mr-side .mr-label:only-child { grid-column:1 / -1; }
+/* Model Review queue rows: compact (one line for the name, long names cut with …) */
+.mr-rows { gap:1px; }
+.mr-rows .mr-date { margin-top:2px; }
+.mr-row { padding:2px 5px; line-height:1.25; min-height:0; }
+.mr-row .mr-name { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mr-row .lm-tag { padding:0 4px; line-height:1.3; font-size:7.5pt; }
+/* paper ledger group tables got two % columns: wider cells, and a table never spills into its neighbour */
+.pl-groups { grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); }
+.mr-ledger-page .pl-groups { grid-template-columns:repeat(auto-fit, minmax(560px, 1fr)); }  /* 2 per row on a laptop: all 7 columns fit */
+.pl-group { min-width:0; overflow-x:auto; }
+/* ===== Model Review: UI carried over from the offline mockup (ZPJ 2026-11-09) ===== */
+/* 1. one title style for both charts + the trigger badge */
+.mr-tf-title { font-size:10pt; font-weight:700; color:#1d232b; white-space:nowrap; }
+.mr-tf-title .mr-zh { font-weight:400; }
+.mr-main-tf { display:inline-flex; align-items:center; gap:8px; padding:0; border:0; background:none; color:inherit; font-size:inherit; }
+.mr-badge { font-size:8.5pt; border:1px solid var(--line); border-radius:6px; padding:1px 7px; background:#fafbfc; color:#1d232b; white-space:nowrap; }
+/* 2. the chart's TF as a faint top-left watermark */
+.annotation-layer .mr-tf-watermark { font-size:26px; font-weight:700; fill:#1d4f9a; opacity:.16; }
+.mr-tf-watermark-div { position:absolute; left:10px; top:4px; font-size:22px; font-weight:700; color:#1d4f9a; opacity:.16; pointer-events:none; z-index:3; white-space:nowrap; }
+/* 7. light-yellow band on the trigger bar, light-grey wash over the bars after it */
+.annotation-layer .mr-trigger-band { fill:rgba(255,214,0,.25); pointer-events:none; }
+.annotation-layer .mr-after-band { fill:rgba(100,116,139,.07); pointer-events:none; }
+.mr-trigger-band-div, .mr-after-band-div { position:absolute; top:0; bottom:26px; pointer-events:none; z-index:2; }
+.mr-trigger-band-div { background:rgba(255,214,0,.25); }
+.mr-after-band-div { background:rgba(100,116,139,.07); }
+.mr-trigger-band-div[hidden], .mr-after-band-div[hidden], .mr-tf-watermark-div[hidden] { display:none !important; }
+/* 3. Review / Paper ledger tabs */
+.mr-tabs { display:inline-flex; border:1px solid var(--line); border-radius:7px; overflow:hidden; }
+.mr-tabs button { border:none; border-right:1px solid var(--line); background:#fff; padding:4px 9px; cursor:pointer; font-size:9pt; color:#1d232b; }
+.mr-tabs button:last-child { border-right:none; }
+.mr-tabs button.on { background:#2f6fde; color:#fff; cursor:default; }
+.mr-tabs button.on .mr-zh { color:#dce7fb; }
+.mr-ledger-head .mr-tabs button { font-size:11pt; padding:6px 12px; }
+/* 4. Long red / Short green tag, full name + meta lines in the side panel */
+.mr-dir { display:inline-block; border-radius:4px; padding:0 5px; font-size:8.5pt; font-weight:600; line-height:1.45; }
+.mr-dir.long { background:#fde8e7; color:#e0322b; }
+.mr-dir.short { background:#e6f4ec; color:#1f9d55; }
+.mr-side .mr-card-title { font-size:12pt; font-weight:600; }
+.mr-qmeta { color:#6b7480; font-size:9pt; margin-top:2px; }
+/* 6. big File selected (S) / Next (Space) buttons */
+.mr-zh-block { display:block; font-size:.82em; font-weight:400; margin-top:1px; }
+.mr-file-btn, .mr-next-btn { width:100%; border-radius:8px; padding:7px 8px; font-weight:600; cursor:pointer; text-align:center; font-size:10pt; }
+.mr-file-btn { border:1px solid #1d232b; background:#1d232b; color:#fff; }
+.mr-file-btn .mr-zh-block { color:#d5d9de; }
+.mr-file-btn[disabled] { opacity:.35; cursor:not-allowed; }
+.mr-next-btn { border:none; background:#2f6fde; color:#fff; }
+.mr-next-btn .mr-zh-block { color:#dce7fb; }
+.mr-next-btn[disabled] { opacity:.5; }
+.mr-file-btn kbd, .mr-next-btn kbd { border-color:#fff8; color:#fff; background:none; }
+/* tabs fit the narrow queue; the main-chart title gets its own line so the MA legend stays on one line */
+.mr-queue-head .mr-tabs button { padding:3px 6px; font-size:8pt; white-space:nowrap; }
+.layout.model-review-mode .chart-toolbar { flex-wrap:wrap; row-gap:2px; }
+.layout.model-review-mode .chart-toolbar .mr-main-tf { flex:1 0 100%; }
+/* ZPJ 2026-11-09: chart toggles stacked (显示已标注 on top, 显示机器信号 below), right-aligned */
+.chart-overlay-toggles { position:absolute; z-index:8; right:12px; top:8px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; pointer-events:none; }
+.chart-overlay-toggles .saved-overlay-toggle { position:static; pointer-events:auto; }
+/* 打开本地策略文件夹 now sits left of the 本地数据已连接 status */
+.session #topOpenStrategyFolderBtn { margin-right:10px; }
+/* Open in the workbench: top bar, right of 🧭 模型复盘, blue with white text */
+.mr-open-wb-btn { margin-right:10px; border:1px solid #2f6fde; border-radius:6px; background:#2f6fde; color:#fff; padding:5px 11px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.mr-open-wb-btn:hover { background:#2559b8; border-color:#2559b8; }
+.mr-open-wb-btn[hidden] { display:inline-block !important; visibility:hidden; }  /* slot always kept: nothing in the top bar moves when switching modes */
+/* the top bar never wraps the logo; in 模型复盘 the extra blue button gets room from the subtitle and a narrower strategy picker */
+.topbar .brand, .topbar .session { white-space:nowrap; flex-shrink:0; }
+/* same top bar in both modes (ZPJ 2026-11-09: positions must not change when switching): room for the Open-in-the-workbench slot */
+.topbar .brand small { display:none; }
+.topbar .strategy-picker select { width:190px; min-width:150px; }
+/* machine-signal cards at the foot of each signal line: saved-sample card style, amber so they are not mistaken for samples */
+.annotation-layer .mr-hist-card { pointer-events:all; cursor:pointer; }
+.annotation-layer .mr-hist-card rect { fill:rgba(251,191,36,.22); stroke:#d97706; stroke-width:1; }
+.annotation-layer .mr-hist-card text { font:10px sans-serif; fill:#7c2d12; pointer-events:none; }
+.annotation-layer .mr-hist-card.long .mr-hist-dir { fill:#d64b4b; font-weight:700; }
+.annotation-layer .mr-hist-card.short .mr-hist-dir { fill:#0f766e; font-weight:700; }
+.annotation-layer .mr-hist-card:hover rect, .annotation-layer .mr-hist-card:focus rect { fill:rgba(251,191,36,.42); stroke-width:2; }
+/* macro header stays on one line: the long hint shrinks (…) instead of pushing Collapse to a second line */
+.mr-macro-head .mr-hint { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

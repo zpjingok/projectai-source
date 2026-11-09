@@ -67,6 +67,8 @@ def resolve_run_script(run_spec: str | None = None) -> Path:
         parts = d.name.split("_")
         if len(parts) >= 2 and parts[1] == num_str:
             return (d / "run.py").resolve()
+
+    for d in reversed(folders):
         if spec in d.name:
             return (d / "run.py").resolve()
 
@@ -91,6 +93,18 @@ def load_run_module(run_spec: str | None = None) -> tuple[Any, Path]:
     spec.loader.exec_module(mod)
     _MODULE_CACHE[key] = mod
     return mod, script_path
+
+
+def _sma(vals: list[float], period: int) -> list[float | None]:
+    out: list[float | None] = [None] * len(vals)
+    if len(vals) < period or period <= 0:
+        return out
+    s = sum(vals[:period])
+    out[period - 1] = s / period
+    for idx in range(period, len(vals)):
+        s += vals[idx] - vals[idx - period]
+        out[idx] = s / period
+    return out
 
 
 def get_instrument_tick_size(run_mod: Any, symbol: str) -> float:
@@ -145,6 +159,53 @@ def build_macro_to_micro_map(
     return exec_macro, map_macro_to_micro
 
 
+def _compute_macro_river_fingerprint(
+    prep_macro: dict[str, Any],
+    T_closed: int,
+    side: int,
+) -> dict[str, Any]:
+    """Compute causal macro river state (MA120/168/300 vs MA20/35) at last closed macro bar `T_closed`."""
+    M_mac = prep_macro["M"]
+    river_state = "inside_river_tangle"
+    dist_to_m120 = None
+    macro_m20_slope5 = 0.0
+    macro_sp20_35 = 0.0
+    is_surge = False
+    if T_closed >= 60 and prep_macro["A"][T_closed]:
+        at_T = float(prep_macro["A"][T_closed])
+        m20_T, m35_T = M_mac[20][T_closed], M_mac[35][T_closed]
+        if m20_T is not None and m35_T is not None and at_T > 0:
+            if T_closed >= 5 and M_mac[20][T_closed - 5] is not None:
+                macro_m20_slope5 = round(side * (m20_T - M_mac[20][T_closed - 5]) / at_T, 3)
+            macro_sp20_35 = round(side * (m20_T - m35_T) / at_T, 3)
+            is_surge = bool(macro_m20_slope5 >= 0.45 and macro_sp20_35 >= 0.35)
+        m120_T = M_mac.get(120, [None] * (T_closed + 1))[T_closed]
+        m168_T = M_mac.get(168, [None] * (T_closed + 1))[T_closed]
+        m300_T = M_mac.get(300, [None] * (T_closed + 1))[T_closed]
+        if m120_T is not None and m168_T is not None and m300_T is not None and at_T > 0:
+            s120 = (
+                side * (m120_T - M_mac[120][T_closed - 3]) / at_T
+                if (T_closed >= 3 and M_mac[120][T_closed - 3] is not None)
+                else 0.0
+            )
+            pro_order = (m120_T > m168_T > m300_T) if side > 0 else (m120_T < m168_T < m300_T)
+            con_order = (m120_T < m168_T < m300_T) if side > 0 else (m120_T > m168_T > m300_T)
+            above_river = (m20_T > m120_T and m35_T > m168_T) if side > 0 else (m20_T < m120_T and m35_T < m168_T)
+            below_river = (m20_T < m120_T or m35_T < m168_T) if side > 0 else (m20_T > m120_T or m35_T > m168_T)
+            if pro_order and above_river and s120 >= -0.02:
+                river_state = "all_aligned_with_river"
+            elif con_order and below_river and s120 <= 0.02:
+                river_state = "counter_river_headwind"
+            dist_to_m120 = round(side * (prep_macro["C"][T_closed] - m120_T) / at_T, 3)
+    return {
+        "river_state": river_state,
+        "dist_to_m120": dist_to_m120,
+        "macro_m20_slope5": macro_m20_slope5,
+        "macro_sp20_35": macro_sp20_35,
+        "is_surge": is_surge,
+    }
+
+
 def evaluate_pair_with_run_module(
     macro_bars: list[dict[str, Any]],
     micro_bars: list[dict[str, Any]],
@@ -164,6 +225,7 @@ def evaluate_pair_with_run_module(
     hold_bars_max: int = 48,
     min_signal_idx: int = 0,
     enable_live_tail: bool = True,
+    exclude_counter_river: bool = False,
 ) -> dict[str, Any]:
     """Run the exact `run.py` entry + exit + portfolio filter pipeline on `(macro_bars, micro_bars)`."""
     ds_macro = [b for b in macro_bars if b.get("is_complete", True)]
@@ -178,7 +240,14 @@ def evaluate_pair_with_run_module(
         ds_macro, ds_micro, macro_tf, enable_live_tail=enable_live_tail
     )
     prep_macro = run_mod.prepare_series(exec_macro)
+    for p in (120, 168, 300):
+        if p not in prep_macro["M"]:
+            prep_macro["M"][p] = _sma(prep_macro["C"], p)
     prep_micro = run_mod.prepare_series(ds_micro)
+    T_of_micro: dict[int, int] = {}
+    for T_idx, idxs in map_macro_to_micro.items():
+        for m_idx in idxs:
+            T_of_micro[m_idx] = T_idx - 1
 
     # 1. Exact entry signal generation from `run.py`
     raw_sigs = run_mod.generate_clean_signals(
@@ -195,6 +264,21 @@ def evaluate_pair_with_run_module(
     # Filter to requested evaluation window if specified
     if min_signal_idx > 0:
         raw_sigs = [tr for tr in raw_sigs if tr["entry_idx"] >= min_signal_idx]
+
+    # Attach causal river fingerprint and optionally drop counter_river_headwind BEFORE portfolio sizing
+    filtered_sigs: list[dict[str, Any]] = []
+    for tr in raw_sigs:
+        fp = _compute_macro_river_fingerprint(
+            prep_macro,
+            T_of_micro.get(int(tr["entry_idx"]), -1),
+            int(tr["side"]),
+        )
+        if exclude_counter_river and fp["river_state"] == "counter_river_headwind":
+            continue
+        tr_copy = dict(tr)
+        tr_copy["_fp"] = fp
+        filtered_sigs.append(tr_copy)
+    raw_sigs = filtered_sigs
 
     # 2. Exact exit trajectory simulation from `run.py`
     sim_trades = [
@@ -288,8 +372,32 @@ def evaluate_pair_with_run_module(
                 be_sl = (entry_p - 0.20 * risk) if side == -1 else (entry_p + 0.20 * risk)
                 active_sl = round(min(active_sl, be_sl) if side == -1 else max(active_sl, be_sl), 2)
 
-        breakeven_armed = st.get("breakeven_idx") is not None
+        breakeven_idx_val = st.get("breakeven_idx")
+        breakeven_armed = breakeven_idx_val is not None
+        leg1_closed = bool(st.get("leg1_closed", best_fav_r >= 2.0))
         sub_branch = str(tr.get("branch") or entry_mode)
+        tf_sec = TF_SECONDS.get(micro_tf, 0)
+        entry_close_ts = sig_time + tf_sec
+        exit_close_ts = int(ds_micro[x_idx]["time"]) + tf_sec
+        breakeven_time = (
+            int(ds_micro[int(breakeven_idx_val)]["time"])
+            if breakeven_idx_val is not None and 0 <= int(breakeven_idx_val) < n_micro
+            else None
+        )
+        breakeven_close_ts = (breakeven_time + tf_sec) if breakeven_time is not None else None
+        cost_1t_r = round((2.0 * float(tick_size)) / risk, 4) if risk > 0 else 0.0
+        ret_r_val = round(float(st["ret_r"]), 3)
+        net_ret_r_val = round(float(st["ret_r"]) - cost_1t_r, 3)
+
+        # Compute structural fingerprint (river_state, is_surge, sweet_m20, dist_to_m120) using closed bar data <= trigger
+        fp = tr.get("_fp") or _compute_macro_river_fingerprint(prep_macro, T_of_micro.get(e_idx, -1), side)
+        river_state = fp["river_state"]
+        dist_to_m120 = fp["dist_to_m120"]
+        macro_m20_slope5 = fp["macro_m20_slope5"]
+        macro_sp20_35 = fp["macro_sp20_35"]
+        is_surge = fp["is_surge"]
+        m20_m = prep_micro["M"][20][e_idx]
+        sweet_m20 = round(side * (entry_p - m20_m) / at_m, 3) if (m20_m is not None and at_m > 0) else 0.0
 
         start_seg_idx = max(0, e_idx - 8)
         bg_seg_idx = max(0, e_idx - 25)
@@ -405,8 +513,22 @@ def evaluate_pair_with_run_module(
                 "sideways_filter": sideways_filter,
                 "exit_mode": exit_mode,
                 "position_mode": position_mode,
-                "ret_r": round(float(st["ret_r"]), 3),
+                "ret_r": ret_r_val,
+                "net_ret_r": net_ret_r_val,
+                "cost_1t_r": cost_1t_r,
                 "best_fav_r": round(best_fav_r, 3),
+                "leg1_closed": leg1_closed,
+                "breakeven_armed": breakeven_armed,
+                "breakeven_time": breakeven_time,
+                "entry_close_ts": entry_close_ts,
+                "exit_close_ts": exit_close_ts,
+                "breakeven_close_ts": breakeven_close_ts,
+                "river_state": river_state,
+                "is_surge": is_surge,
+                "macro_m20_slope5": macro_m20_slope5,
+                "macro_sp20_35": macro_sp20_35,
+                "dist_to_m120": dist_to_m120,
+                "sweet_m20": sweet_m20,
             },
             "prefilled_sample_draft": {
                 "purpose": "entry",
@@ -462,8 +584,28 @@ def evaluate_pair_with_run_module(
             "mfe_pct": round(mfe_pct, 6),
             "mae_pct": 0.0,
             "breakeven_armed": breakeven_armed,
-            "ret_r": round(float(st["ret_r"]), 3),
+            "leg1_closed": leg1_closed,
+            "breakeven_time": breakeven_time,
+            "entry_close_ts": entry_close_ts,
+            "exit_close_ts": exit_close_ts,
+            "breakeven_close_ts": breakeven_close_ts,
+            "sub_branch": sub_branch,
+            "strategy_run": run_label,
+            "entry_mode": entry_mode,
+            "sideways_filter": sideways_filter,
+            "exit_mode": exit_mode,
+            "position_mode": position_mode,
+            "tick_size": round(float(tick_size), 6),
+            "cost_1t_r": cost_1t_r,
+            "ret_r": ret_r_val,
+            "net_ret_r": net_ret_r_val,
             "best_fav_r": round(best_fav_r, 3),
+            "river_state": river_state,
+            "is_surge": is_surge,
+            "macro_m20_slope5": macro_m20_slope5,
+            "macro_sp20_35": macro_sp20_35,
+            "dist_to_m120": dist_to_m120,
+            "sweet_m20": sweet_m20,
         }
 
         if is_still_open:

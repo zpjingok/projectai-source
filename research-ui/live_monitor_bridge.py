@@ -51,6 +51,11 @@ def get_summary(project_root: Path) -> Dict[str, Any]:
     raw_open = positions_doc.get("open_positions") or []
     open_positions = list(raw_open.values()) if isinstance(raw_open, dict) else list(raw_open)
     closed_positions = list(positions_doc.get("closed_positions") or [])
+    exclude_cr = bool((cfg.get("strategy_engine") or {}).get("exclude_counter_river", True))
+    if exclude_cr:
+        signals = [s for s in signals if (s.get("metrics") or {}).get("river_state") != "counter_river_headwind"]
+        open_positions = [p for p in open_positions if p.get("river_state") != "counter_river_headwind"]
+        closed_positions = [p for p in closed_positions if p.get("river_state") != "counter_river_headwind"]
 
     norm_signals: list[dict[str, Any]] = []
     for s in signals:
@@ -123,33 +128,91 @@ def get_ledger(project_root: Path) -> Dict[str, Any]:
     heartbeat = _read_json(state_dir / "heartbeat.json", {})
     raw_open = positions_doc.get("open_positions") or []
     open_positions = list(raw_open.values()) if isinstance(raw_open, dict) else list(raw_open)
+    closed_positions = list(positions_doc.get("closed_positions") or [])
+    exclude_cr = bool((cfg.get("strategy_engine") or {}).get("exclude_counter_river", True))
+    if exclude_cr:
+        open_positions = [p for p in open_positions if p.get("river_state") != "counter_river_headwind"]
+        closed_positions = [p for p in closed_positions if p.get("river_state") != "counter_river_headwind"]
+    _tf_sec = {"1m": 60, "3m": 180, "5m": 300, "10m": 600, "15m": 900, "30m": 1800, "60m": 3600, "120m": 7200, "240m": 14400, "1d": 86400}
     rows: list[dict[str, Any]] = []
-    for status, items in (("open", open_positions), ("closed", list(positions_doc.get("closed_positions") or []))):
+    for status, items in (("open", open_positions), ("closed", closed_positions)):
         for p in items:
             ret_r = p.get("ret_r")
+            ret_r_f = float(ret_r) if ret_r is not None else None
+            best_fav_r = p.get("best_fav_r")
+            best_fav_f = float(best_fav_r) if best_fav_r is not None else None
+            cost_1t = float(p.get("cost_1t_r") or 0.0)
+            net_r = p.get("net_ret_r")
+            net_r_f = float(net_r) if net_r is not None else (round(ret_r_f - cost_1t, 3) if ret_r_f is not None else None)
+            tf = str(p.get("timeframe") or "")
+            macro_tf = str(p.get("macro_tf") or "")
+            tf_s = _tf_sec.get(tf, 0)
+            sig_t = int(p.get("signal_time") or 0)
+            ex_t = int(p.get("exit_time") or p.get("last_bar_time") or sig_t)
+            e_close = int(p.get("entry_close_ts") or (sig_t + tf_s))
+            x_close = int(p.get("exit_close_ts") or (ex_t + tf_s))
+            be_close = p.get("breakeven_close_ts")
+            if be_close is None and p.get("breakeven_armed"):
+                # Fallback if older position record did not persist breakeven_close_ts
+                be_close = e_close + tf_s
             rows.append({
                 "position_id": p.get("position_id"),
                 "signal_id": p.get("signal_id"),
                 "symbol": p.get("symbol"),
                 "name": p.get("name") or p.get("symbol"),
-                "timeframe": p.get("timeframe"),
-                "macro_tf": p.get("macro_tf"),
-                "pair": f"{p.get('macro_tf')}→{p.get('timeframe')}" if p.get("macro_tf") else str(p.get("timeframe") or ""),
+                "timeframe": tf,
+                "macro_tf": macro_tf,
+                "pair": f"{macro_tf}→{tf}" if macro_tf else tf,
                 "pair_role": p.get("pair_role") or "",
+                "sub_branch": p.get("sub_branch") or "L0_Base",
+                "strategy_run": p.get("strategy_run") or "",
                 "direction": p.get("direction"),
                 "status": status,
                 "entry_time": p.get("signal_time"),
                 "entry_dt": (p.get("signal_source_time") or "")[:16].replace("T", " "),
                 "entry_price": p.get("entry_price"),
+                "sl_price": p.get("sl_price"),
+                "active_stop_price": p.get("active_stop_price"),
                 "exit_time": p.get("exit_time") if status == "closed" else None,
                 "exit_dt": (p.get("exit_source_time") or "")[:16].replace("T", " ") if status == "closed" else "",
                 "exit_price": p.get("exit_price") if status == "closed" else None,
                 "last_price": p.get("current_price"),
-                "ret_r": float(ret_r) if ret_r is not None else None,
+                "ret_r": ret_r_f,
+                "net_ret_r": net_r_f,
+                "cost_1t_r": round(cost_1t, 4),
+                "best_fav_r": best_fav_f,
+                "leg1_closed": bool(p.get("leg1_closed", (best_fav_f or 0.0) >= 2.0)),
+                "breakeven_armed": bool(p.get("breakeven_armed", False)),
                 "exit_reason": p.get("exit_reason") if status == "closed" else "open",
                 "exit_reason_cn": p.get("exit_reason_cn") or "",
                 "bars_held": p.get("bars_held") if p.get("bars_held") is not None else p.get("hold_bars"),
+                "_e_close": e_close,
+                "_x_close": x_close,
+                "_be_close": int(be_close) if be_close is not None else None,
+                "_macro_s": _tf_sec.get(macro_tf, 0),
+                "_micro_s": tf_s,
             })
+
+    # Compute Unified_Safe_Pyramiding (cross-TF shared account per symbol, ordered by bar close timestamp)
+    by_sym: dict[str, list[dict[str, Any]]] = {}
+    for r in rows:
+        by_sym.setdefault(str(r.get("symbol") or ""), []).append(r)
+    for sym, sym_rows in by_sym.items():
+        sym_rows.sort(key=lambda r: (r["_e_close"], -r["_macro_s"], -r["_micro_s"], str(r.get("signal_id") or "")))
+        active_u: list[dict[str, Any]] = []
+        for r in sym_rows:
+            ec = r["_e_close"]
+            active_u = [old for old in active_u if old["status"] == "open" or old["_x_close"] >= ec]
+            can_add = all(
+                (old["_be_close"] is not None and old["_be_close"] < ec)
+                for old in active_u
+            )
+            r["in_unified"] = bool(can_add)
+            if can_add:
+                active_u.append(r)
+    for r in rows:
+        for k in ("_e_close", "_x_close", "_be_close", "_macro_s", "_micro_s"):
+            r.pop(k, None)
     engine = cfg.get("strategy_engine") or {}
     return {
         "model_version": {
@@ -249,10 +312,19 @@ def save_reviewed_sample(
     default_sid = cfg.get("target_strategy_id_for_review", "STR-V2-0012")
     requested_sid = body.get("strategy_id") or default_sid
 
+    payload = dict(body.get("sample") if isinstance(body.get("sample"), dict) else body)
+    has_exit_marks = bool(
+        payload.get("post_entry_evolution")
+        or payload.get("exit_candles")
+        or any(
+            isinstance(s, dict) and s.get("semantic_role") == "post_entry_evolution"
+            for s in (payload.get("ma_segments") or [])
+        )
+    )
     strategies = store.list()
     target_strategy = next((s for s in strategies if s["id"] == requested_sid), None)
-    if target_strategy is None or target_strategy.get("purpose") != "entry":
-        # Never fall back to an exit / evolution strategy: the draft is an entry MA sample.
+    if target_strategy is None or (target_strategy.get("purpose") != "entry" and not has_exit_marks):
+        # Never fall back to an exit / evolution strategy when the draft is an unannotated entry MA sample.
         target_strategy = next(
             (s for s in strategies if s.get("purpose") == "entry" and s.get("research_object") == "ma"),
             None,
@@ -261,7 +333,6 @@ def save_reviewed_sample(
         raise ValueError("no available entry MA strategy found in store")
 
     sid = target_strategy["id"]
-    payload = dict(body.get("sample") if isinstance(body.get("sample"), dict) else body)
     payload.pop("strategy_id", None)
     payload.pop("manual_capture_source", None)
     payload.pop("source_match_capture", None)

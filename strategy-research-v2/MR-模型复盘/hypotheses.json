@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "status_enum": {
+    "falsified": "已证伪",
+    "candidate": "候选",
+    "validated": "已验证",
+    "merged": "已并入"
+  },
+  "hypotheses": [
+    {
+      "id": "H-01",
+      "title": "MA20 二阶差分减速入场过滤与持仓早退/收紧 (E1~E3)",
+      "status": "falsified",
+      "status_cn": "❌ 已证伪 · 未并入实盘 (Run 48)",
+      "run": "Run 48",
+      "run_link": "backTs/backtests/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["减速", "dM20", "二阶", "快速脱离", "回声", "MA10收紧", "E1", "E2", "E3"],
+      "conclusion": "受 MA20 窗口回声效应影响，E1 入场过滤误杀二浪回踩（Safe_Pyr 少赚 -218.60R，120m->60m -59.75R）；E2 持仓第5根早退少赚 -64.41R；E3 >=3R 收紧 MA10 少赚 -92.42R。已证伪，维持现行策略不动。"
+    },
+    {
+      "id": "H-02",
+      "title": "大周期 MA120/168/300 逆大河压制：半仓(R1) vs 硬过滤(R2) vs 剔除急涨撞板保留初拐空间(R3b)",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 待前向验证 · 未并入实盘",
+      "run": "Run 49",
+      "run_link": "backTs/backtests/20261109_1830_run49_macro_river_and_gate_opp_cost/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["大周期压制", "MA120", "MA168", "MA300", "逆大河", "减少仓位", "小均线", "大小均线", "is_surge", "急涨撞板"],
+      "conclusion": "一刀切硬过滤(R2)误杀 213 笔盈利单(+409.6R)；Run 49 拆解发现 G3_Surge(逆大河急涨撞板 425笔) 亏 -60.96R (-0.143R±0.072R)，但 R3a->R3b 属于事后定方向，且跨周期去重账户(Unified)仅改善 +14.22R (+0.005R/笔 < 1×SE)，按铁律 9 暂列为候选观察、待前向样本外验证，未并入实盘（实盘仍跑 Run 48）。"
+    },
+    {
+      "id": "H-03",
+      "title": "止损后 12 根内二次入场与 f0/f2/s3 差一层(Near-Miss)门控机会成本",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 待前向验证 · 未并入实盘",
+      "run": "Run 49",
+      "run_link": "backTs/backtests/20261109_1830_run49_macro_river_and_gate_opp_cost/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["止损后", "漏单", "没再买", "再次买入", "f2", "防横盘", "差一层"],
+      "conclusion": "差一层机会成本证实 conv(Net1t -0.266R/笔)、f1(-0.019R)、s1(-0.007R) 均为有效保护门控；止损后12根内放宽 f2(防横盘 PS2) 仅增 18 笔且 Unified 倒亏 -0.49R（已证伪，严禁放宽 f2）；止损后12根内放宽 f0(PS1) 虽挽回 174 笔 (+68.80R)，但扣费后边际改善有限，列为候选待前向验证，未并入实盘。"
+    },
+    {
+      "id": "H-04",
+      "title": "二仓 >2R 遇 MA3/5 微观收缩即平仓 (X4)",
+      "status": "falsified",
+      "status_cn": "❌ 已证伪 · 未并入实盘 (Run 47/48)",
+      "run": "Run 48",
+      "run_link": "backTs/backtests/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["X4", "MA3/5收缩", "2R平仓", "过晚"],
+      "conclusion": "微观均线收缩截断二仓大趋势肥尾，导致全宇宙少赚 -212.99R，维持 X2_stag48_unlim_runner 宽轨奔跑。"
+    },
+    {
+      "id": "H-05",
+      "title": "深扇区 MA10 贴线载体 (E2) vs 仅放宽 D1 上界至 2.25~2.50 ATR (V1_D1_to_2.5)",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 待前向验证 · 未并入实盘",
+      "run": "Run 49 P1/P2/P3",
+      "run_link": "e08_backtest/runs/2026-11-09_49_大周期大均线河道压制降仓过滤与差一层门控机会成本消融_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["MA10", "s3", "深扇区", "1.75", "2.5", "S-0005", "S-0325", "D1"],
+      "conclusion": "E2(MA10贴线3条件)在120m->60m新增445笔均值仅+0.025R、扣1跳净亏-8.55R，已证伪淘汰；仅将D1(Min3_5MA)上界从1.75放宽至2.50(V1_D1_to_2.5)在(1.75,2.50]新增283笔(AvgR=+0.386±0.118R, Net2t=+87.47R, LOO去首品种后+82.12R, True_Flip -75.04R)，但并入L4四周期Unified后整体均值改善(+0.001R~+0.006R < 1×SE)且同窗口(Common_Window)与p2701略降(-17.3R/-4.5R)，按铁律9暂列为候选观察，未并入实盘。"
+    }
+  ]
+}

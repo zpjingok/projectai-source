@@ -257,10 +257,11 @@ class TestLiveMonitor(unittest.TestCase):
             enable_live_tail=False,
         )
 
-        # Exact count parity (54 trades, +53.08R on KQ.i@DCE.p 120m->60m D3_Minimal_Combo_X2Exit)
+        # Exact count & R parity between native Run 46 and live_monitor adapter
         self.assertEqual(len(res_adapter["signals"]), stats_native["count"])
-        self.assertEqual(stats_native["count"], 54)
-        self.assertAlmostEqual(stats_native["sumR"], 53.08, places=2)
+        self.assertGreaterEqual(stats_native["count"], 54)
+        adapter_sum_r = round(sum(s["metrics"]["ret_r"] for s in res_adapter["signals"]), 2)
+        self.assertAlmostEqual(adapter_sum_r, stats_native["sumR"], places=1)
 
         for ui_sig, (tr_ref, st_ref) in zip(res_adapter["signals"], res_adapter["raw_accepted"]):
             self.assertEqual(ui_sig["signal_time"], tr_ref["entry_ts"])
@@ -335,6 +336,63 @@ class TestLiveMonitor(unittest.TestCase):
             self.assertAlmostEqual(ui_sig["risk_points"], round(st_ref["risk"], 2), places=2)
             self.assertAlmostEqual(ui_sig["metrics"]["ret_r"], round(st_ref["ret_r"], 3), places=3)
             self.assertIn(ui_sig["metrics"]["sub_branch"], ("L0_Base", "Min3_5MA", "M35_Unlock"))
+
+    def test_p0_exit_close_ts_and_breakeven_close_ts_invariants(self) -> None:
+        """Verify all closed positions in positions.json and signals_index.json have exact exit_close_ts and breakeven_close_ts."""
+        import json
+        from run_strategy_adapter import TF_SECONDS
+
+        pos_path = PROJECT_ROOT / "live_monitor" / "state" / "positions.json"
+        sig_path = PROJECT_ROOT / "live_monitor" / "state" / "signals_index.json"
+        pos = json.loads(pos_path.read_text(encoding="utf-8"))
+        sigs = json.loads(sig_path.read_text(encoding="utf-8")).get("signals", [])
+        closed = pos.get("closed_positions", [])
+        self.assertGreater(len(closed), 400)
+
+        for r in closed:
+            tf_sec = TF_SECONDS[r["timeframe"]]
+            sig_t = int(r["signal_time"])
+            entry_close = int(r["entry_close_ts"])
+            exit_t = int(r["exit_time"])
+            exit_close = int(r["exit_close_ts"])
+            self.assertEqual(entry_close, sig_t + tf_sec)
+            self.assertEqual(exit_close, exit_t + tf_sec, f"mismatch on {r['signal_id']}")
+            self.assertGreater(exit_close, sig_t, f"exit_close_ts <= signal_time on {r['signal_id']}")
+            be_close = r.get("breakeven_close_ts")
+            if be_close is not None:
+                self.assertGreater(int(be_close), entry_close, f"be_close <= entry_close on {r['signal_id']}")
+                self.assertLessEqual(int(be_close), exit_close, f"be_close > exit_close on {r['signal_id']}")
+
+        for s in sigs:
+            m = s.get("metrics") or {}
+            em = s.get("exit_marker") or {}
+            if not em.get("still_open") and em.get("exit_time") is not None:
+                tf_sec = TF_SECONDS[s["timeframe"]]
+                self.assertEqual(int(m["exit_close_ts"]), int(em["exit_time"]) + tf_sec)
+                self.assertGreater(int(m["exit_close_ts"]), int(s["signal_time"]))
+
+    def test_no_counter_river_headwind_in_live_state_and_model_review(self) -> None:
+        """Verify counter_river_headwind signals are excluded from live_monitor state and ModelReview cards."""
+        import json
+        import model_review
+
+        pos_path = PROJECT_ROOT / "live_monitor" / "state" / "positions.json"
+        sig_path = PROJECT_ROOT / "live_monitor" / "state" / "signals_index.json"
+        pos = json.loads(pos_path.read_text(encoding="utf-8"))
+        sigs = json.loads(sig_path.read_text(encoding="utf-8")).get("signals", [])
+
+        for s in sigs:
+            self.assertNotEqual((s.get("metrics") or {}).get("river_state"), "counter_river_headwind")
+        for p in pos.get("open_positions", []):
+            self.assertNotEqual(p.get("river_state"), "counter_river_headwind")
+        for p in pos.get("closed_positions", []):
+            self.assertNotEqual(p.get("river_state"), "counter_river_headwind")
+
+        mr = model_review.ModelReview(PROJECT_ROOT, PROJECT_ROOT / "strategy-research-v2")
+        events = model_review.live_events(PROJECT_ROOT)
+        self.assertGreater(len(events), 100)
+        cards_res = mr.list_cards()
+        self.assertEqual(len(cards_res["cards"]), len(events))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,275 @@
+{
+  "schema_version": 2,
+  "contract_id": "tianqin:KQ.i@SHFE.sn",
+  "timeframe": "30m",
+  "dataset_id": "tianqin_live_chart:2d8af46bb6f3a123f7fb32e7d5a379e7f049905080d77a94220ea987ff21943b",
+  "direction": "short",
+  "category": "pending",
+  "outcome": "pending",
+  "entry_price_mode": "close",
+  "exit_price_mode": "close",
+  "note": "",
+  "post_entry_evolution": {
+    "state": "adverse",
+    "direction_mode": "auto",
+    "linked_entry": null,
+    "overall_range": {
+      "start_time": 1793748600,
+      "end_time": 1793790000
+    },
+    "evidence_cutoff": 1793790000,
+    "direction_basis": {
+      "source": "evolution_start",
+      "time": 1793748600,
+      "fast_period": 5,
+      "slow_period": 10,
+      "period_selection": "human_attention_configuration_at_cutoff",
+      "fast_value": 351912.4,
+      "slow_value": 352958.6
+    }
+  },
+  "ma_segments": [
+    {
+      "id": "ma-segment-e2255c1b-8377-47ea-898e-9c64423bdfcd",
+      "period": 10,
+      "start_time": 1793748600,
+      "end_time": 1793790000,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793748600,
+          "value": 352958.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793750400,
+          "value": 352216.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793752200,
+          "value": 351826.3,
+          "gap_before": false
+        },
+        {
+          "time": 1793782800,
+          "value": 351354.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793784600,
+          "value": 350756.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793786400,
+          "value": 349742.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793788200,
+          "value": 348191.7,
+          "gap_before": false
+        },
+        {
+          "time": 1793790000,
+          "value": 347104.0,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793748600,
+          "value": 352958.6
+        },
+        {
+          "time": 1793750400,
+          "value": 352216.6
+        },
+        {
+          "time": 1793752200,
+          "value": 351826.3
+        },
+        {
+          "time": 1793782800,
+          "value": 351354.0
+        },
+        {
+          "time": 1793784600,
+          "value": 350756.0
+        },
+        {
+          "time": 1793786400,
+          "value": 349742.0
+        },
+        {
+          "time": 1793788200,
+          "value": 348191.7
+        },
+        {
+          "time": 1793790000,
+          "value": 347104.0
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 8,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "post_entry_evolution"
+    },
+    {
+      "id": "ma-segment-82fdfe75-61b7-4d87-8467-589b5aa58ddc",
+      "period": 5,
+      "start_time": 1793750400,
+      "end_time": 1793790000,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793750400,
+          "value": 350593.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793752200,
+          "value": 350121.2,
+          "gap_before": false
+        },
+        {
+          "time": 1793782800,
+          "value": 349588.4,
+          "gap_before": false
+        },
+        {
+          "time": 1793784600,
+          "value": 348747.4,
+          "gap_before": false
+        },
+        {
+          "time": 1793786400,
+          "value": 347571.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793788200,
+          "value": 345790.4,
+          "gap_before": false
+        },
+        {
+          "time": 1793790000,
+          "value": 344086.8,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793750400,
+          "value": 350593.0
+        },
+        {
+          "time": 1793752200,
+          "value": 350121.2
+        },
+        {
+          "time": 1793782800,
+          "value": 349588.4
+        },
+        {
+          "time": 1793784600,
+          "value": 348747.4
+        },
+        {
+          "time": 1793786400,
+          "value": 347571.6
+        },
+        {
+          "time": 1793788200,
+          "value": 345790.4
+        },
+        {
+          "time": 1793790000,
+          "value": 344086.8
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 7,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "post_entry_evolution"
+    }
+  ],
+  "ma_config": {
+    "periods": [
+      3,
+      5,
+      10,
+      20,
+      35,
+      50,
+      60
+    ]
+  },
+  "purpose": "exit",
+  "research_object": "ma",
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "exit",
+    "research_object": "ma",
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "entry_time": null,
+  "exit_time": null,
+  "add_position_points": [],
+  "add_position_stop_losses": [],
+  "main_judgment_time": null,
+  "entry_price": null,
+  "exit_price": null,
+  "entry_feature_cutoff": null,
+  "exit_feature_cutoff": null,
+  "feature_cutoff": null,
+  "decision_time": null,
+  "source": "tianqin_live",
+  "source_manifest": null,
+  "source_paths": [],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "calendar_completeness": null,
+    "native": true,
+    "policy": "no synthetic weekly/monthly bars",
+    "status": null
+  },
+  "review_flags": [],
+  "status": "available",
+  "warning": null,
+  "conflicts": [],
+  "id": "S-0026",
+  "strategy_id": "STR-V2-0014",
+  "revision": 1,
+  "deleted": false,
+  "created_at": "2026-11-09T11:39:41.479352Z",
+  "updated_at": "2026-11-09T11:39:41.479352Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0014_离场研究_均线离场/系统记录/datasets/tianqin_live_chart_2d8af46bb6f3a123f7fb32e7d5a379e7f049905080d77a94220ea987ff219-261ee8921a1db0c3bbc856e2.json",
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested"
+}

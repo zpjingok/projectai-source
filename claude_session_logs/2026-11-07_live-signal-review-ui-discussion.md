@@ -610,17 +610,110 @@ Read `template.html` in full. Couldn't screenshot (the sandbox blocks headless C
 - Files: `research-ui/static/app.js` (`?v=20261109_v14`, patch `$TMPDIR/patch_pan2_app.py`), `research-ui/static/index.html`, `research-ui/tests/test_frontend.cjs` (pan / redraw / no-point-after-pan tests); mockup `template.html` + `model_review_mockup.html` (patched in place, data not rebuilt; patch `$TMPDIR/patch_mockup_pan.py`).
 - **512 Python OK (11 skipped), all `.cjs` pass.** Static only: refresh the browser.
 
-**Still different from the mockup → P6:**
-- Q / W / E keys + key hints.
-- Pens 4 入场K线框 / 5 离场K线框 / 6 入场后演变笔 and R 重新标入场 with "your entry / your exit R".
-- The "Your marks" list, filing (S) per TF draft, ⌘Z after Esc, retire 📡.
-- Possibly hide the market-head strip (contract / price / strategy chips) in the mode.
+## 2026-11-09 — macro line off the chart; drop 浏览模式 strip; taller macro chart (ZPJ: "fix it")
+1. **Macro decision line sat off the candles** (mockup card 沪镍 多 120m → 30m 21:00).
+   - Cause: the 120m bar that holds the 21:00 trigger is still forming at the decision (21:30), so it's hidden while blind. The old rule put the line in that empty hidden slot, to the right of the last visible bar (14:00).
+   - **New rule (mockup + workbench `macro-chart.js`):** the line runs through the middle of the macro bar that contains the trigger bar; **if that bar is still hidden, through the last visible macro bar** (the one the decision reads). After reveal it moves onto the containing bar. ~~Empty-slot rule~~ abandoned.
+2. **Workbench: the 浏览模式 strip under the chart is gone.** 清除框线 / 撤销标注（⌘Z）/ 退出当前工具 now sit at the right end of the pen row (趋势线笔 / S 线笔 / 回调结束点…). Applies to the whole workbench, not only Model Review. (The hidden `#modeText` stays in the DOM for the code.)
+3. **Model Review: taller macro chart** (`height: clamp(240px, 34vh, 380px)`, ≈300px on a 900px-tall window, was 220px). The strip between the two charts is compact: one-line contract / price / strategy chips (the "Tianqin + tianqin_live" caption hidden), thinner MA legend row.
+- Files: `research-ui/static/macro-chart.js` (`?v=20261109_v4`), `research-ui/static/index.html`, `research-ui/static/styles.css` (`?v=20261109_v7`), `research-ui/tests/test_macro_chart.cjs`; mockup `template.html` + `model_review_mockup.html` (patched in place).
+- **512 Python OK (11 skipped), all `.cjs` pass.** Static only: refresh the browser.
 
-## Decisions ZPJ still needs to make
-1. ~~Merge live review into Model Review?~~ → **Yes (ZPJ). Build later.**
-- Look at mockup v4 and list changes. Still open after that: the keymap, retire/fold the 0-use tools, and the build approach (reuse workbench components).
-2. Keymap for 好 / 差 / 一般 on the Model Review page (the W/E conflict).
-3. The 0-use visible tools (0014 / 0015 / live mode): retire or fold.
-4. Page language: Chinese main or bilingual.
-5. Allow pens on the macro chart too, or micro only?
-6. Which mockup changes (1–20) to accept → then Claude updates the mockup (a new run folder) before any workbench build.
+## 2026-11-09 — blind judging dropped (ZPJ decision)
+- **ZPJ:** "mockup 还是不要遮挡后续走势，直接用实时后续行情走势 — 我自己操作是亏钱的，让我看好还是不好，我的判断肯定不准。"
+- **Locked:** every card shows the later bars, the model trade (entry / stop / exit / R) and filing at once. ~~Blind judging (later bars hidden until Q / W / E)~~ is **abandoned**.
+- **What the page is for now:** study what the model's winners vs losers looked like, then mark and file it. The referee is the measured result (ledger R), not ZPJ's gut call.
+- **What changed (workbench + mockup):**
+  - *(Superseded later the same day by another agent: Good/Bad/So-so is gone; the only marks are 疑问 / 清除 — see "Current baseline" below.)* Q / W / E is now an **optional rating** (未评 / 已评). Filing (S) no longer needs one; the sample's `model_review.label` is then `null`. The negative rule stays: rated Bad with no better entry (R) → not filed into an entry strategy.
+  - Queue: R / result shows at once; the default filter is 全部 (was 未判); Space = next card in the list (was next unrated).
+  - Pens 5 / 6 and R work right away. The "Blind / Revealed" badge, "Judge first" box and "想盲判" hints are gone.
+  - **Open trades follow the market:** an open-trade card refreezes every 5 minutes (`REFREEZE_OPEN_SEC = 300`, like the monitor's cadence), unless already filed. A closed trade's card stays frozen. A refreeze gives the card new dataset ids; the old ids are kept in the card's `prior_datasets`, so pens drawn before the refresh still file.
+  - The macro decision line now always sits on the bar that contains the trigger (it's always drawn).
+- Files: `research-ui/model_review.py` (**needs an 8780 restart**), `research-ui/static/model-review.js` (`?v=20261109_v11`), `research-ui/static/paper-ledger.js` (`?v=20261109_v2`), `research-ui/static/index.html`, `research-ui/tests/test_model_review.py`, `research-ui/tests/test_model_review_frontend.cjs`; mockup `template.html` + `model_review_mockup.html` (patched in place) + `README.md`.
+- **513 Python OK (11 skipped), all `.cjs` pass.**
+
+## 2026-11-09 — later bars: how many, and a card stuck at 3 (ZPJ asked)
+- **How many later bars:** up to **60** trigger-TF bars (`MICRO_AFTER = 60`, workbench `model_review.py` and mockup `make_mockup.py`); fewer when the data doesn't reach that far yet. Mockup live cards: 1–60 (median 30); history: 60; batches: 59–60. The macro chart goes up to the time of the last trigger-TF bar shown.
+- ~~60 later bars~~ → ~~120 (ZPJ: ok, 2026-11-09)~~ → now **180, stretched to the exit + 20 bars** (another agent; a 157-bar hold existed). Why: run 48 exits with `X2_stag48_unlim_runner` (no hold limit); 4 of 200 ledger trades held more than 60 bars (max **111**), so their exits fell off the chart.
+  - Workbench `research-ui/model_review.py` `MICRO_AFTER = 120`: existing cards hold fewer than 120 later bars, so they refreeze and grow on their own (needs the 8780 restart).
+  - Mockup `make_mockup.py` `MICRO_AFTER = 120`, rebuilt (4.2 MB): live 41 cards with 6–120 later bars (median 46), history 8 with 120, batches 3 with 74–120. Checks: 35/35 closed live trades match the re-simulation (6 open); run 43 base-layer gates pass on 36/41 live and 3/8 history trigger bars. README updated.
+  - If a hold ever exceeds 120, extend the window to the ledger's actual `bars_held`.
+- **Bug: 沪镍 60m long, trigger 11-06 21:00 (120m → 60m) showed only 3 later bars.**
+  - The trade was stopped out after 1 bar (−1.00R, `sl_normal`). The card was frozen 11-09 10:38 with bars only up to Sat 00:00 (Friday night session; the weekend follows).
+  - Closed-trade cards were never refrozen, so it stayed stuck.
+  - **Fix:** a card now refreezes every 5 min (`REFREEZE_SEC = 300`) while it has fewer than `MICRO_AFTER` later bars **or** its trade is open (cards record `micro.bars_after`). A filed card stays as filed; a full, closed card stays frozen.
+  - Checked on the real card: it now has 8 later bars (Fri 22:00 / 23:00 / Sat 00:00, Mon 09:00–14:00). It re-grows on its own as Monday trades.
+- Files: `research-ui/model_review.py` (needs an 8780 restart for the other cards), `research-ui/tests/test_model_review.py`. **513 Python OK (11 skipped).**
+
+## 2026-11-09 — timeframe shown on the charts (ZPJ: the trigger chart showed no timeframe)
+- **Mockup:** each chart has a faint watermark in its top-left corner ("60m 小周期 trigger TF", "120m 大周期 macro"). Patched `template.html` + `model_review_mockup.html` in place.
+- **Workbench Model Review:** a blue tag at the left of the MA legend, above the main chart: "Micro 60m 小周期". After T it reads "Macro 120m 大周期（T 换回）". (Before, the only TF on screen was in the top banner.) The legend row no longer gets pushed up over the contract row.
+- Files: `research-ui/static/model-review.js` (`?v=20261109_v13`), `research-ui/static/index.html`, `research-ui/static/styles.css` (`?v=20261109_v9`). All `.cjs` pass. Static only: refresh.
+
+## 2026-11-09 — CURRENT BASELINE: build on the current version (ZPJ: "mockup 刚才有修改，后续的功能开发，在当前版本的基础上开发")
+- **"mockup" = the workbench 模型复盘 page** (`#model-review`); the name is kept on purpose. The offline file in `e08_backtest/runs/2026-11-06_43_model_review_mockup_claude/` is a design reference only and is now **behind** (still Good/Bad/So-so, 120 bars).
+- Another agent (antigravity) reworked the page 02:35–04:58 PST on 11-09, on top of Claude's changes. What it holds now:
+  - Marks: **疑问 (question) / 清除 (clear)** only; W/E keys removed; old good/bad/soso records are read-only. Server: `WRITE_LABELS = ("question", "clear")`.
+  - Later bars: `MICRO_AFTER = 180`, stretched to the exit + 20 bars; `📍看离场 / 📍看入场` buttons; an edge hint when the exit is off-screen.
+  - Near-miss records (one gate short; first bar of a run only; bars while the model is in position are marked 🔒 and not counted as opportunity cost).
+  - Cohort stats per structure bucket (only trades closed before the decision), incl. 逆大河 × is_surge buckets.
+  - Hypothesis registry `strategy-research-v2/MR-模型复盘/hypotheses.json` (falsified / candidate / validated / merged).
+  - P0 fix in `live_monitor/run_strategy_adapter.py`: the exit timestamp took the previous trade's bar. Unified ledger after the fix: **298 trades / +41.83R** (was an inflated 437 / +78.76R); per-pair 471 / +74.35R unchanged.
+  - Their notes: `shotcut/conversations/2026-11-09_模型复盘定位重构与疑问驱动全品种验证_49.md` (only section 八 is in the file) and the top entry of `行情标注研究界面_需求.md`.
+- Claude's earlier fixes all survived (pan while drawing, axis stretch, 浏览模式 strip gone, taller macro chart, TF tag, refresh-until-full).
+- **Baseline check (11-09): 515 Python OK (11 skipped), all `.cjs` pass.** `tests/test_model_review.py` changed again right after, so the other agent may still be working.
+- **Working rule from now on:** before any change, read the latest files (never old `$TMPDIR` patch scripts / backups), check what changed since Claude's last edit, run the tests for a baseline, then patch in place.
+
+## 2026-11-09 — option group, queue search, compact panels, return % on the ledger (ZPJ, 4 asks)
+1. **Contract list: 天勤期权 group at the bottom.** ZPJ downloaded `SHFE.sn2612P350000` (tin put, strike 350000; 1m / 3m / 5m, 11-04 → 11-09). It had landed in 天勤指数 because the front end only knew futures / index. Now `series_kind: option_contract` (or a symbol like `SHFE.sn2612P350000` / `DCE.m2701-C-3000`) → its own **天勤期权** section, always last. `app.js`.
+2. **模型复盘 queue: search box above "All symbols"** (matches code, name, TF pair, trigger TF, 多/空). Typing only refreshes the rows, so focus and Chinese input aren't interrupted.
+3. **Compact:** right panel (one-line full-width Bookmark button, smaller gaps / padding / chips, 2-row note box, save button tucked under it; Cohort moved up ~100px) and queue rows (~49px → ~36px, long names end with …).
+4. **Paper-ledger dashboard: return % beside R** (ZPJ: "看 R 不太直观").
+   - % = R × initial stop distance ÷ entry price = the underlying's price move per trade; **no leverage, same capital per trade, summed — not an account return**. On gross R it equals the plain entry → exit move on all 471 closed trades (checked).
+   - New cards: 平均收益率 **+0.13%**, 合计收益率 **+60.75%**, 最大回撤 **−17.27%** (run 48, 482 trades / 471 closed, win 35.9%, avg +0.16R, sum +74.35R, max DD −16.16R).
+   - Every group table has Avg % / Sum % columns; the trade list has a % column; the equity curve has a % / R switch (default %).
+- Files: `research-ui/static/app.js`, `model-review.js`, `paper-ledger.js`, `styles.css`, `index.html`; tests `test_frontend.cjs`, `test_model_review_frontend.cjs`, `test_paper_ledger.cjs`. **515 Python OK (11 skipped), all `.cjs` pass.** Static only: refresh.
+- Another agent was still editing `model-review.js` / `model_review.py` (05:30 / 05:40 PST) while this was built; Claude's edits were re-checked after and are intact.
+
+## 2026-11-09 — follow-ups (ZPJ: "continue")
+- Option data note by another agent: `shotcut/conversations/2026-11-09_天勤期权数据拉取与研究台单次接入标准_01.md` (one-off fetch with `data-collection-route/tianqin/fetch_adhoc_contract.py`; catalog `series_kind: option_contract`; never added to `index_scope.json`). The 天勤期权 group keys on that same field — consistent.
+- **% beside R on the 模型复盘 page too:** model trade (e.g. `−1.00R · −10.00%`), your entry / your exit rows, and the queue ledger summary (`合计 +74.35R · +60.75%`). Same formula: R × initial risk ÷ entry price.
+- Dashboard group tables: 2 per row on the full page (`minmax(560px)`), so all 7 columns show without clipping.
+- Files: `research-ui/static/model-review.js` (`?v=20261109_v18`), `styles.css` (`?v=20261109_v13`), `index.html`, `tests/test_model_review_frontend.cjs`. All `.cjs` pass (no Python change). Refresh to see.
+
+## 2026-11-09 — the offline mockup's look carried into 模型复盘; offline mockup folder deleted (ZPJ)
+- **ZPJ:** the offline mockup had UI worth keeping that "got lost in the real build". **Why it was lost:** the build reused the workbench's own chart / banner / side-panel styles and Claude checked functions only, never the look side by side. Rule saved: [[mockup-to-build-visual-check]].
+- Carried over (all checked in screenshots):
+  1. Same title style on both charts: "Macro 120m 大周期" / "Micro 30m 小周期（操作周期）" + a "Trigger 触发 K … · decide at close 收盘决策" badge; the title has its own row so the MA legend stays on one line.
+  2. Faint top-left TF watermark on both charts ("30m 小周期 trigger TF", "120m 大周期 macro"); in 模型复盘 it replaces the strategy watermark (normal mode unchanged).
+  3. **Review 复盘 / Paper ledger 虚拟持仓** tabs in the queue head and on the dashboard (replaced the "📈 虚拟持仓" button).
+  4. Side panel: full name + "code · Long 做多 (red) / Short 做空 (green) · Live signal 实时信号" + "120m→30m 🌊 隔夜波段". The same red/green tag in queue rows and the banner.
+  5. **Open in the workbench →** (prominent): leaves 模型复盘, opens the same contract at the trigger TF with live data, jumps to the trigger bar; clicking 🧭 模型复盘 again returns to that card (`state.returnTo`). `selectContract` / `selectTimeframe` now exported on `ResearchUI`.
+  6. Big **File selected [S] 存入所选** (dark; grey until something is ticked) and **Next → [Space] 下一张** (blue) buttons.
+  7. Light-yellow band on the bar that holds the trigger + light-grey wash over the later bars, on both charts.
+- Built on top of another agent's same-day additions (⚡ machine-signal markers `modelSignalsOverlay` + "显示机器信号" toggle, "already signalled here" note when filing).
+- **Deleted `e08_backtest/runs/2026-11-06_43_model_review_mockup_claude/`** (ZPJ: "这个文件夹就可以删除了，不需要了"). Only a docstring in `research-ui/model_review_engine.py` mentioned it (updated); no code imported it.
+- Files: `research-ui/static/model-review.js` (`?v=20261109_v20`), `app.js` (`v19`), `macro-chart.js` (`v5`), `styles.css` (`v15`), `index.html`, `research-ui/model_review_engine.py` (comment); tests `test_model_review_frontend.cjs`, `test_macro_chart.cjs`. **515 Python OK (11 skipped), all `.cjs` pass.** Static only: refresh.
+
+## 2026-11-09 — three layout moves (ZPJ)
+1. Chart toggles stacked in one right-aligned column: **显示已标注（Tab）** on top, **显示机器信号 ⚡** below (was side by side). Normal mode and 模型复盘.
+2. **打开本地策略文件夹** moved from the left button group to the right status group, just left of 本地数据已连接.
+3. **Open in the workbench →**: blue with white text, no grey subtitle. ~~Top bar right of 🧭 模型复盘, 模型复盘-only shrinking~~ → replaced (next entry).
+- Files: `research-ui/static/index.html`, `model-review.js` (`?v=20261109_v21`), `styles.css` (`?v=20261109_v17`), `tests/test_model_review_frontend.cjs`. **515 Python OK (11 skipped), all `.cjs` pass.** Static only: refresh.
+
+## 2026-11-09 — top bar never moves (ZPJ: "切换页面顶部功能区会变，不利于记住位置，容易点错")
+- **Open in the workbench →** now sits in the right-hand group, **left of 打开本地策略文件夹**. Its slot is always reserved (`visibility:hidden` in normal mode, not removed), so every top-bar button keeps exactly the same position in both modes (checked side by side at 1500px).
+- The space-saving now applies in both modes, so nothing shifts: the "LOCAL MARKET LAB" subtitle is hidden and the 研究 picker is 190px wide.
+- **Rule:** never make the top bar's layout depend on the mode; reserve the slot instead.
+- Files: `research-ui/static/index.html`, `styles.css` (`?v=20261109_v18`). All `.cjs` pass. Static only: refresh.
+
+## 2026-11-09 — machine-signal cards that open 模型复盘 (ZPJ)
+- Under each machine-signal dashed line (the "显示机器信号 ⚡" overlay another agent added), a **card in the saved-sample card style, amber** so it isn't mistaken for a sample: line 1 "⚡模型 多/空" (direction coloured), line 2 the result (`+1.15R` / `持仓中` / time). Tooltip: "点击打开模型复盘这张卡 · time · side · result".
+- **Click (or Enter) opens that signal's 模型复盘 card**, from normal mode or from inside 模型复盘 (`ModelReviewUI.enter(cardId)`).
+- Cards sit at the foot of the plot and stack upward to avoid your saved-sample cards (drawn after them, `appendModelSignalCards` in `app.js`); hidden when 显示机器信号 is off; the open card's own signal gets none.
+- Also: the macro header stays on one line (the long "Main chart 主图 …" hint now shrinks with …) — it wrapped on cards with two macro TFs.
+- Checked on 沪锡 60m 11-05 22:00 (two neighbouring signals → two cards). Files: `research-ui/static/app.js` (`?v=20261109_v20`), `styles.css` (`?v=20261109_v20`), `index.html`, `tests/test_frontend.cjs`. All `.cjs` pass. Static only: refresh.
+
+## Open items
+1. ~~The offline mockup file: sync or freeze?~~ → **deleted** (ZPJ, 11-09).
+2. ~~Merge live review into Model Review~~ done. ~~Keymap for 好/差/一般~~ moot (疑问/清除). ~~0-use tools~~ retired. ~~Language~~ bilingual. ~~Pens on the macro chart~~ both charts. ~~Mockup changes 1–20~~ done.

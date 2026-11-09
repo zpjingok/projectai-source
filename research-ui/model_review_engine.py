@@ -5,7 +5,7 @@ exactly as the monitor itself does, so a card's gate strips and re-marked-entry 
 the same code that produced the signal. Nothing here writes files.
 
 The gate evaluator mirrors run 43's generate_clean_signals layer by layer (same thresholds). It was
-checked against the engine in e08_backtest/runs/2026-11-06_43_model_review_mockup_claude: every live
+checked against the engine by the offline mockup's build script (that folder was deleted 2026-11-09): every live
 and history trigger bar passed all layers, and every closed ledger trade matched a re-simulation.
 """
 from __future__ import annotations
@@ -20,6 +20,7 @@ import data_adapter
 GATES = [
     ("env", "Macro trend", "大周期环境", "MA20 vs MA35 on the trade side, MA35 not turning back (3 bars)"),
     ("f0", "Macro slope / curvature", "大周期斜率曲率", "MA20 slope > 0.05 ATR, curvature ≥ −0.15, fan ≤ 3.5, accel ≤ 1.2"),
+    ("m35_carrier", "Macro MA35 carrier", "大周期MA35托底", "Run 48 D2: MA35 5-bar slope ≥ 0.25 ATR, MA20−MA35 ≥ 0.35 ATR, MA20 slope > −0.10"),
     ("f1", "MA20/35/60 order", "三线顺序", "MA20 > MA35 > MA60 (mirror for shorts), MA60 5-bar slope ≥ −0.05"),
     ("f2", "Anti-chop", "防横盘", "fan |MA20−MA60| ≥ 0.45 ATR and MA10/MA20 crosses in 15 bars ≤ 1"),
     ("s1", "Bounded pullback zone", "有界回踩带", "touches macro MA5/10/20 band, close on the trend side of macro MA35, ≤ 0.5 ATR past it"),
@@ -27,6 +28,7 @@ GATES = [
     ("conv", "MA3/5/10 converged", "均线收敛", "max−min of MA3/5/10 ≤ 0.8 ATR"),
     ("sync", "Multi-MA sync turn", "多均线同步拐头", "≥ 2 of MA3/5/10/20 bend up from a trough within 3 bars, MA3 rising, MA5 not falling"),
     ("kbar", "Trigger bar", "触发K", "close beyond open and beyond MA5 in the trade direction"),
+    ("min3_5ma", "Deep-fan 5MA coupling", "深扇区3参数耦合", "Run 48 D1: 1.2 < dist_MA20 ≤ 1.75 ATR, 4b above MA20, MA3 touched MA10, MA3/5 turn + break MA3/5/10"),
 ]
 
 
@@ -43,10 +45,10 @@ def engine_config(project: Path) -> dict[str, Any]:
     cfg_path = Path(project) / "live_monitor" / "config.json"
     cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.is_file() else {}
     eng = dict(cfg.get("strategy_engine") or {})
-    eng.setdefault("run", "43")
-    eng.setdefault("entry_mode", "S4B_pure_sync")
+    eng.setdefault("run", "48")
+    eng.setdefault("entry_mode", "D3_Minimal_Combo")
     eng.setdefault("sideways_filter", "F2_anti_chop")
-    eng.setdefault("exit_mode", "X1_mfe_decel")
+    eng.setdefault("exit_mode", "X2_stag48_unlim_runner")
     eng.setdefault("position_mode", "Safe_Pyramiding")
     eng.setdefault("hold_bars_max", 48)
     return eng
@@ -75,6 +77,18 @@ def complete_bars(project: Path, symbol: str, timeframe: str, contract_id: str) 
     return {**ds, "bars": rows}
 
 
+def _sma(vals: list[float], period: int) -> list[float | None]:
+    out: list[float | None] = [None] * len(vals)
+    if len(vals) < period or period <= 0:
+        return out
+    s = sum(vals[:period])
+    out[period - 1] = s / period
+    for idx in range(period, len(vals)):
+        s += vals[idx] - vals[idx - period]
+        out[idx] = s / period
+    return out
+
+
 class PairEngine:
     """Run-engine state for one (macro, micro) pair, prepared the way run_strategy_adapter does."""
 
@@ -87,6 +101,9 @@ class PairEngine:
         self.micro_rows = micro_rows
         self.exec_macro, self.map = rsa.build_macro_to_micro_map(macro_rows, micro_rows, macro_tf)
         self.pM = self.run_mod.prepare_series(self.exec_macro)
+        for p in (120, 168, 300):
+            if p not in self.pM["M"]:
+                self.pM["M"][p] = _sma(self.pM["C"], p)
         self.pm = self.run_mod.prepare_series(micro_rows)
         self.T_of: dict[int, int] = {}
         for T, idxs in self.map.items():
@@ -115,7 +132,17 @@ class PairEngine:
             g["f0"] = not (slope <= 0.05 or curv < -0.15 or fan > 3.5 or accel > 1.2)
         else:
             g["f0"] = not (slope >= -0.05 or curv > 0.15 or fan > 3.5 or accel > 1.2)
-        raw.update(macro_slope=round(slope, 3), macro_curv=round(curv, 3), fan=round(fan, 3), accel=round(accel, 3))
+        if M[35][T - 5] is not None:
+            s35_5 = side * (m35 - M[35][T - 5]) / at
+            sp20_35 = side * (m20 - m35) / at
+            s20_signed = side * slope
+            g["m35_carrier"] = bool(s35_5 >= 0.25 and sp20_35 >= 0.35 and s20_signed > -0.10 and fan <= 3.5 and accel <= 1.2)
+            raw.update(macro_m35_slope5=round(s35_5, 3), macro_sp20_35=round(sp20_35, 3))
+        s20_5 = side * (m20 - M[20][T - 5]) / at if (T >= 5 and M[20][T - 5] is not None) else 0.0
+        sp20_35_all = side * (m20 - m35) / at
+        is_surge = bool(s20_5 >= 0.45 and sp20_35_all >= 0.35)
+        raw.update(macro_slope=round(slope, 3), macro_curv=round(curv, 3), fan=round(fan, 3), accel=round(accel, 3),
+                   macro_m20_slope5=round(s20_5, 3), macro_sp20_35=round(sp20_35_all, 3), is_surge=is_surge)
         if M[60][T - 5] is not None:
             s60 = side * (m60 - M[60][T - 5]) / at
             order = (m20 > m35 > m60) if side > 0 else (m20 < m35 < m60)
@@ -128,6 +155,27 @@ class PairEngine:
                 cross += 1
         g["f2"] = bool(fan >= 0.45 and cross < 2)
         raw.update(crosses_15=cross)
+        m120 = M.get(120, [None] * (T + 1))[T]
+        m168 = M.get(168, [None] * (T + 1))[T]
+        m300 = M.get(300, [None] * (T + 1))[T]
+        river_state = "inside_river_tangle"
+        if m120 is not None and m168 is not None and m300 is not None:
+            s120 = side * (m120 - M[120][T - 3]) / at if (T >= 3 and M[120][T - 3] is not None) else 0.0
+            pro_order = (m120 > m168 > m300) if side > 0 else (m120 < m168 < m300)
+            con_order = (m120 < m168 < m300) if side > 0 else (m120 > m168 > m300)
+            above_river = (m20 > m120 and m35 > m168) if side > 0 else (m20 < m120 and m35 < m168)
+            below_river = (m20 < m120 or m35 < m168) if side > 0 else (m20 > m120 or m35 > m168)
+            if pro_order and above_river and s120 >= -0.02:
+                river_state = "all_aligned_with_river"
+            elif con_order and below_river and s120 <= 0.02:
+                river_state = "counter_river_headwind"
+            raw.update(
+                river_state=river_state,
+                macro_m120_slope3=round(s120, 3),
+                dist_to_m120=round(side * (self.pM["C"][T] - m120) / at, 3),
+            )
+        else:
+            raw.update(river_state=river_state)
         am = Am[i]
         if not self.pm["valid"][i] or i < 25 or not am or am <= 0 or any(Mm[p][i] is None for p in (3, 5, 10, 20)):
             return g, raw
@@ -147,6 +195,13 @@ class PairEngine:
         g["conv"] = bool(spread <= 0.8)
         g["sync"] = bool(self.run_mod.check_true_turn_sync(Mm, i, side))
         g["kbar"] = bool((cm < om and cm < m5m) if side < 0 else (cm > om and cm > m5m))
+        if hasattr(self.run_mod, "check_minimal_3param_5ma"):
+            try:
+                g["min3_5ma"] = bool(self.run_mod.check_minimal_3param_5ma(Mm, C, O, Am, i, side, strict_deep_fan=True))
+            except TypeError:
+                g["min3_5ma"] = bool(self.run_mod.check_minimal_3param_5ma(Mm, C, O, Am, i, side))
+        else:
+            g["min3_5ma"] = False
         raw.update(sweet_m20=round(d20, 3), sweet_m10=round(d10, 3), spread_ma3_10=round(spread, 3))
         return g, raw
 
@@ -161,6 +216,8 @@ class PairEngine:
         tr = {"side": side, "entry_idx": i, "entry_ts": int(self.micro_rows[i]["time"]), "entry_p": entry, "risk": risk}
         st = self.run_mod.simulate_single_exit_trajectory(tr, self.pm, int(self.eng["hold_bars_max"]), self.eng["exit_mode"])
         return {"entry": entry, "stop0": entry - side * risk, "risk": risk, "exit_idx": st["exit_idx"],
+                "breakeven_idx": st.get("breakeven_idx"),
                 "exit_time": int(self.micro_rows[st["exit_idx"]]["time"]), "exit_price": entry + side * st["pnl"],
-                "R": round(float(st["ret_r"]), 4), "reason": st["exit_reason"],
+                "R": round(float(st["ret_r"]), 4), "mfe_r": round(float(st.get("best_fav_r", st.get("mfe_r", 0.0))), 4),
+                "reason": st["exit_reason"],
                 "still_open": st["exit_reason"] == "time" and st["exit_idx"] >= len(self.micro_rows) - 1}

@@ -181,6 +181,7 @@
     const items = filteredSignals();
     let listHtml = '';
     if (state.filter === 'positions') {
+      const fmtRVal = v => (v == null || !Number.isFinite(Number(v))) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(2)}R`;
       const openRowsHtml = openPositions.map(p => {
         const unPnl = Number(p.unrealized_pnl_pct ?? (p.unrealized_return_pct != null ? p.unrealized_return_pct * 100 : 0));
         const entryDt = (p.entry_dt || p.signal_source_time || '').replace('T', ' ').slice(5, 16);
@@ -188,18 +189,24 @@
         const barsHeld = p.bars_held ?? p.hold_bars ?? 0;
         const dirLabel = p.direction === 'long' ? '做多' : '做空';
         const active = p.signal_id === state.activeSignalId ? ' class="active"' : '';
+        const rText = fmtRVal(p.ret_r);
+        const mfeText = fmtRVal(p.best_fav_r);
+        const stageTag = (p.leg1_closed || p.breakeven_armed)
+          ? '<span class="lm-tag lm-long" title="已触及+2R半仓锁利并提保本，二仓无时钟限制奔跑">🛡️已锁+2R</span>'
+          : '<span class="lm-tag" title="尚未触及+2R，48根内需脱离成本">⚡底仓期</span>';
+        const pairStr = p.macro_tf ? `${p.macro_tf}→${p.timeframe}` : p.timeframe;
         return `
           <tr${active}>
             <td><span class="lm-tag ${p.direction === 'long' ? 'lm-long' : 'lm-short'}">${dirLabel}</span></td>
             <td><strong>${esc(p.name || p.symbol)}</strong> <code class="lm-code">${esc(p.symbol)}</code></td>
-            <td><code>${esc(p.timeframe)}</code></td>
+            <td><code>${esc(pairStr)}</code></td>
             <td>${esc(entryDt)}</td>
             <td>${esc(p.entry_price)}</td>
             <td><strong>${esc(lastPrice)}</strong></td>
-            <td><strong class="${unPnl >= 0 ? 'up' : 'down'}">${unPnl >= 0 ? '+' : ''}${unPnl.toFixed(2)}%</strong></td>
+            <td><strong class="${unPnl >= 0 ? 'up' : 'down'}">${rText}</strong> <span class="mr-zh">(${unPnl >= 0 ? '+' : ''}${unPnl.toFixed(2)}% · 峰 ${mfeText})</span></td>
             <td>${barsHeld} 根</td>
-            <td>${esc(p.active_stop_price ?? p.sl_price ?? '—')}</td>
-            <td><span class="lm-role-pill">${esc(p.pair_role || '—')}</span></td>
+            <td>${esc(p.active_stop_price ?? p.sl_price ?? '—')} ${stageTag}</td>
+            <td><span class="lm-role-pill">${esc(p.sub_branch || 'L0_Base')} · ${esc(p.pair_role || '—')}</span></td>
             <td>${p.signal_id ? `<button type="button" class="secondary-btn lm-btn-sm" data-lm-open="${esc(p.signal_id)}">看图 →</button>` : '—'}</td>
           </tr>
         `;
@@ -212,18 +219,22 @@
         const barsHeld = p.bars_held ?? p.hold_bars ?? 0;
         const exitReason = p.exit_reason_cn || p.exit_reason || '已平仓';
         const active = p.signal_id === state.activeSignalId ? ' class="active"' : '';
+        const rText = fmtRVal(p.ret_r);
+        const mfeText = fmtRVal(p.best_fav_r);
+        const pairStr = p.macro_tf ? `${p.macro_tf}→${p.timeframe}` : p.timeframe;
+        const legBadge = (p.leg1_closed || p.breakeven_armed) ? '<span class="lm-tag lm-long">🛡️+2R锁</span> ' : '';
         return `
           <tr${active}>
             <td><span class="lm-tag ${p.direction === 'long' ? 'lm-long' : 'lm-short'}">${p.direction === 'long' ? '多' : '空'}</span></td>
             <td><strong>${esc(p.name || p.symbol)}</strong> <code class="lm-code">${esc(p.symbol)}</code></td>
-            <td><code>${esc(p.timeframe)}</code></td>
+            <td><code>${esc(pairStr)}</code> <span class="mr-zh">${esc(p.sub_branch || '')}</span></td>
             <td>${esc(entryDt)}</td>
             <td>${esc(exitDt)}</td>
             <td>${esc(p.entry_price)}</td>
             <td><strong>${esc(p.exit_price)}</strong></td>
-            <td><strong class="${pnl >= 0 ? 'up' : 'down'}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}%</strong></td>
+            <td><strong class="${Number(p.ret_r ?? pnl) >= 0 ? 'up' : 'down'}">${rText}</strong> <span class="mr-zh">(${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}% · 峰 ${mfeText})</span></td>
             <td>${barsHeld} 根</td>
-            <td><span class="lm-tag lm-exit">${esc(exitReason)}</span></td>
+            <td>${legBadge}<span class="lm-tag lm-exit">${esc(exitReason)}</span></td>
             <td>${p.signal_id ? `<button type="button" class="secondary-btn lm-btn-sm" data-lm-open="${esc(p.signal_id)}">看图 →</button>` : '—'}</td>
           </tr>
         `;

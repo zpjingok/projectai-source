@@ -1588,5 +1588,520 @@ def main() -> None:
     print(f"Saved {res_path}")
 
 
+# ==============================================================================
+# Run 49 ~ Run 51 核心有效功能整合模块 (不影响 live_monitor 原接口，供 1/3/6 个月后一键复验对比)
+# ==============================================================================
+# 整合清单：
+# 1. [Run 49] compute_macro_river_state_v49: 大周期 MA120/168/300 河道顺逆势背景分类
+# 2. [Run 50] QUALITY_PRIO_V50: 同刻收盘跨周期质量优先级 (240->60 > 120->60 > 1d->60 > 120->30 > 60->15 > 120->10 > 60->10)
+# 3. [Run 51] filter_risk_budget_portfolio_v51: 小周期止损厚度准入 (stop_ticks >= 14, 即成本占比 <= 15%)
+#             + 小周期 0.35R 探路 / 大周期 0.65R 主力 + 三层风险预算 (单品种 <= 1R / 同板块 <= 2R / 全账户 <= 5R)
+# 4. [Run 51] simulate_exit_with_daily_mtm_v51 & compute_comprehensive_metrics_v51:
+#             日度盯市 (Daily MtM) 权益曲线、最大回撤、Sharpe、等回撤净收益与 Liang-Zeger 聚类标准误 (Cluster-SE)
+# 5. [1/3/6m 复验入口] run_forward_recheck_1_3_6m(): 运行 `python run.py --recheck` 即可在最新数据上
+#             对比 [现役实盘基准 K=1] vs [S2d 三层风险预算升级版] 在全历史、最近6个月、最近3个月、最近1个月的表现。
+
+SECTOR_MAP_V51: dict[str, str] = {
+    "DCE.p": "Oils_Agri",
+    "CZCE.OI": "Oils_Agri",
+    "DCE.lh": "Oils_Agri",
+    "CZCE.SA": "Energy_Chem",
+    "CZCE.SH": "Energy_Chem",
+    "INE.sc": "Energy_Chem",
+    "SHFE.br": "Energy_Chem",
+    "SHFE.ru": "Energy_Chem",
+    "SHFE.sp": "Energy_Chem",
+    "DCE.jm": "Ferrous",
+    "GFEX.lc": "Metals_NewEnergy",
+    "SHFE.ao": "Metals_NewEnergy",
+    "SHFE.ni": "Metals_NewEnergy",
+    "SHFE.sn": "Metals_NewEnergy",
+    "CFFEX.IM": "Equity_Index",
+}
+
+QUALITY_PRIO_V50: dict[str, int] = {
+    "240m->60m": 0,
+    "120m->60m": 1,
+    "1d->60m": 2,
+    "120m->30m": 3,
+    "60m->15m": 4,
+    "120m->10m": 5,
+    "60m->10m": 6,
+}
+
+
+def get_symbol_sector_v51(symbol: str) -> str:
+    clean = symbol.replace("KQ.i@", "").replace("KQ.m@", "").replace("tianqin:", "")
+    if clean in SECTOR_MAP_V51:
+        return SECTOR_MAP_V51[clean]
+    for code, sec in SECTOR_MAP_V51.items():
+        if clean.startswith(code):
+            return sec
+    return "Other"
+
+
+def compute_macro_river_state_v49(prep_macro: dict[str, Any], T_closed: int, side: int) -> dict[str, Any]:
+    """[Run 49 整合] 计算大周期 MA120/168/300 河道状态与推动斜率指纹。"""
+    ensure_long_mas_v46(prep_macro, (120, 168, 300))
+    M_mac = prep_macro["M"]
+    river_state = "inside_river_tangle"
+    dist_to_m120 = None
+    macro_m20_slope5 = 0.0
+    macro_sp20_35 = 0.0
+    is_surge = False
+    if 60 <= T_closed < prep_macro["n"] and prep_macro["A"][T_closed]:
+        at_T = float(prep_macro["A"][T_closed])
+        m20_T, m35_T = M_mac[20][T_closed], M_mac[35][T_closed]
+        if m20_T is not None and m35_T is not None and at_T > 0:
+            if T_closed >= 5 and M_mac[20][T_closed - 5] is not None:
+                macro_m20_slope5 = round(side * (m20_T - M_mac[20][T_closed - 5]) / at_T, 3)
+            macro_sp20_35 = round(side * (m20_T - m35_T) / at_T, 3)
+            is_surge = bool(macro_m20_slope5 >= 0.45 and macro_sp20_35 >= 0.35)
+        m120_T = M_mac[120][T_closed]
+        m168_T = M_mac[168][T_closed]
+        m300_T = M_mac[300][T_closed]
+        if m120_T is not None and m168_T is not None and m300_T is not None and at_T > 0:
+            s120 = side * (m120_T - M_mac[120][T_closed - 3]) / at_T if (T_closed >= 3 and M_mac[120][T_closed - 3] is not None) else 0.0
+            pro_order = (m120_T > m168_T > m300_T) if side > 0 else (m120_T < m168_T < m300_T)
+            con_order = (m120_T < m168_T < m300_T) if side > 0 else (m120_T > m168_T > m300_T)
+            above_river = (m20_T > m120_T and m35_T > m168_T) if side > 0 else (m20_T < m120_T and m35_T < m168_T)
+            below_river = (m20_T < m120_T or m35_T < m168_T) if side > 0 else (m20_T > m120_T or m35_T > m168_T)
+            if pro_order and above_river and s120 >= -0.02:
+                river_state = "all_aligned_with_river"
+            elif con_order and below_river and s120 <= 0.02:
+                river_state = "counter_river_headwind"
+            dist_to_m120 = round(side * (prep_macro["C"][T_closed] - m120_T) / at_T, 3)
+    return {
+        "river_state": river_state,
+        "dist_to_m120": dist_to_m120,
+        "macro_m20_slope5": macro_m20_slope5,
+        "macro_sp20_35": macro_sp20_35,
+        "is_surge": is_surge,
+    }
+
+
+def simulate_exit_with_daily_mtm_v51(
+    tr: dict[str, Any],
+    prep_micro: dict[str, Any],
+    ds_micro: list[dict[str, Any]],
+    max_bars: int = 48,
+    lock3r_mode: str = "none",
+) -> dict[str, Any]:
+    """
+    [Run 51 整合 · 与 simulate_exit_v46 (X2_stag48_unlim_runner) 100% 逐笔等价]
+    X2 离场模拟 + 逐日盯市 (Daily MtM) 增量盈亏记录。
+    可选 lock3r_mode:
+      - "none": 原版 X2_stag48_unlim_runner (+2R 提至 +0.3R, +4R 提至 0.55*MFE)
+      - "all": 在 +3.0R 处补一档二仓锁利 +1.2R，堵住 +2R~+4R 回吐断档
+      - "non_aligned": 仅非顺大河信号在 +3.0R 锁利 +1.2R，顺大河信号保持原宽轨
+    """
+    O_m, H_m, L_m, C_m = prep_micro["O"], prep_micro["H"], prep_micro["L"], prep_micro["C"]
+    M_m = prep_micro["M"]
+    valid_m = prep_micro["valid"]
+    n_micro = prep_micro["n"]
+
+    side = tr["side"]
+    entry_idx = tr["entry_idx"]
+    entry_p = tr["entry_p"]
+    risk = tr["risk"]
+    init_sl_p = (entry_p + risk) if side == -1 else (entry_p - risk)
+    end_idx = min(entry_idx + 9999, n_micro - 1)
+
+    sl_p = init_sl_p
+    leg2_sl_p = init_sl_p
+    breakeven_idx: int | None = None
+    best_fav = 0.0
+    leg1_closed = False
+    leg1_exit_p = entry_p
+    final_exit_p = entry_p
+    final_exit_idx = entry_idx
+    exit_reason = "time"
+
+    micro_tf = tr.get("micro_tf") or _infer_tf_label(ds_micro)
+    tf_sec = TF_SECONDS.get(micro_tf, 3600)
+    eod_cum_r: dict[str, float] = {}
+    entry_day = dt.datetime.fromtimestamp(ds_micro[entry_idx]["time"] + tf_sec, tz=dt.timezone.utc).strftime("%Y-%m-%d")
+    eod_cum_r[entry_day] = 0.0
+
+    for cur_i in range(entry_idx + 1, end_idx + 1):
+        if not valid_m[cur_i]:
+            continue
+        om, hm, lm, cm = O_m[cur_i], H_m[cur_i], L_m[cur_i], C_m[cur_i]
+        day_str = dt.datetime.fromtimestamp(ds_micro[cur_i]["time"] + tf_sec, tz=dt.timezone.utc).strftime("%Y-%m-%d")
+        active_sl = leg2_sl_p if leg1_closed else sl_p
+
+        if (side == -1 and om >= active_sl) or (side == 1 and om <= active_sl):
+            final_exit_p = om
+            final_exit_idx = cur_i
+            if not leg1_closed:
+                leg1_closed = True
+                leg1_exit_p = om
+            exit_reason = "sl_gap"
+            break
+
+        if (side == -1 and hm >= active_sl) or (side == 1 and lm <= active_sl):
+            final_exit_p = active_sl
+            final_exit_idx = cur_i
+            if not leg1_closed:
+                leg1_closed = True
+                leg1_exit_p = active_sl
+            exit_reason = "sl_normal"
+            break
+
+        fav = (entry_p - lm) if side == -1 else (hm - entry_p)
+        if fav > best_fav:
+            best_fav = fav
+
+        brk_ma20 = (
+            (cm > M_m[20][cur_i] and M_m[5][cur_i] > M_m[20][cur_i])
+            if side == -1
+            else (cm < M_m[20][cur_i] and M_m[5][cur_i] < M_m[20][cur_i])
+        )
+
+        if not leg1_closed and best_fav >= 2.0 * risk:
+            leg1_closed = True
+            leg1_exit_p = (entry_p - 2.0 * risk) if side == -1 else (entry_p + 2.0 * risk)
+
+        bars_held = cur_i - entry_idx
+        if leg1_closed and best_fav >= 3.0 * risk and brk_ma20:
+            final_exit_p = cm
+            final_exit_idx = cur_i
+            exit_reason = "leg2_ma20_cross"
+            break
+
+        new_leg2_sl = leg2_sl_p
+        if best_fav >= 4.0 * risk:
+            t2 = (entry_p - 0.55 * best_fav) if side == -1 else (entry_p + 0.55 * best_fav)
+            new_leg2_sl = min(new_leg2_sl, t2) if side == -1 else max(new_leg2_sl, t2)
+        elif best_fav >= 3.0 * risk and (
+            lock3r_mode == "all"
+            or (lock3r_mode == "non_aligned" and tr.get("river_state") != "all_aligned_with_river")
+        ):
+            t3 = (entry_p - 1.2 * risk) if side == -1 else (entry_p + 1.2 * risk)
+            new_leg2_sl = min(new_leg2_sl, t3) if side == -1 else max(new_leg2_sl, t3)
+        elif best_fav >= 2.0 * risk:
+            b2 = (entry_p - 0.3 * risk) if side == -1 else (entry_p + 0.3 * risk)
+            new_leg2_sl = min(new_leg2_sl, b2) if side == -1 else max(new_leg2_sl, b2)
+
+        if new_leg2_sl != leg2_sl_p:
+            if breakeven_idx is None and ((side == -1 and new_leg2_sl <= entry_p) or (side == 1 and new_leg2_sl >= entry_p)):
+                breakeven_idx = cur_i
+            if (side == -1 and cm >= new_leg2_sl) or (side == 1 and cm <= new_leg2_sl):
+                final_exit_p = new_leg2_sl
+                final_exit_idx = cur_i
+                exit_reason = "sl_intrabar_retrace"
+                break
+        leg2_sl_p = new_leg2_sl
+        final_exit_p = cm
+        final_exit_idx = cur_i
+        if not leg1_closed:
+            leg1_exit_p = cm
+            if bars_held >= max_bars:
+                exit_reason = f"stagnant_no2r_{max_bars}"
+                break
+
+        if leg1_closed:
+            r1 = ((entry_p - leg1_exit_p) if side == -1 else (leg1_exit_p - entry_p)) / risk
+            r2 = ((entry_p - cm) if side == -1 else (cm - entry_p)) / risk
+            eod_cum_r[day_str] = 0.5 * r1 + 0.5 * r2
+        else:
+            eod_cum_r[day_str] = ((entry_p - cm) if side == -1 else (cm - entry_p)) / risk
+
+    r1 = ((entry_p - leg1_exit_p) if side == -1 else (leg1_exit_p - entry_p)) / risk
+    r2 = ((entry_p - final_exit_p) if side == -1 else (final_exit_p - entry_p)) / risk
+    total_r = 0.5 * r1 + 0.5 * r2
+    exit_day = dt.datetime.fromtimestamp(ds_micro[final_exit_idx]["time"] + tf_sec, tz=dt.timezone.utc).strftime("%Y-%m-%d")
+    eod_cum_r[exit_day] = total_r
+
+    tick_size = float(tr.get("tick_size", 1.0))
+    stop_ticks = max(risk / tick_size, 1.0)
+    cost_1t_r = 1.0 / stop_ticks
+
+    entry_close_ts = int(ds_micro[entry_idx]["time"]) + tf_sec
+    exit_close_ts = int(ds_micro[final_exit_idx]["time"]) + tf_sec
+    breakeven_close_ts = (int(ds_micro[breakeven_idx]["time"]) + tf_sec) if breakeven_idx is not None else None
+
+    sorted_days = sorted(eod_cum_r.keys())
+    daily_net2t_delta: dict[str, float] = {}
+    prev_val = 0.0
+    for idx_d, d_str in enumerate(sorted_days):
+        cur_val = eod_cum_r[d_str]
+        dn2 = cur_val - prev_val
+        if idx_d == 0:
+            dn2 -= cost_1t_r
+        if idx_d == len(sorted_days) - 1:
+            dn2 -= cost_1t_r
+        daily_net2t_delta[d_str] = round(dn2, 6)
+        prev_val = cur_val
+
+    return {
+        **tr,
+        "ret_r": round(total_r, 4),
+        "stop_ticks": round(stop_ticks, 2),
+        "cost_1t_r": round(cost_1t_r, 4),
+        "exit_idx": final_exit_idx,
+        "exit_ts": ds_micro[final_exit_idx]["time"],
+        "entry_close_ts": entry_close_ts,
+        "exit_close_ts": exit_close_ts,
+        "breakeven_idx": breakeven_idx,
+        "breakeven_close_ts": breakeven_close_ts,
+        "exit_reason": exit_reason,
+        "daily_net2t_delta": daily_net2t_delta,
+    }
+
+
+def filter_risk_budget_portfolio_v51(
+    trades: list[dict[str, Any]],
+    scheme: str = "A0_K1_1R",
+    small_min_stop_ticks: float = 0.0,
+    skip_counter_river: str = "none",
+) -> tuple[list[dict[str, Any]], dict[str, float]]:
+    """
+    [Run 49 + Run 50 + Run 51 整合] 跨周期占仓优先级、止损跳数准入、逆大河过滤与三层风险预算：
+      - "A0_K1_1R": 现役实盘基准 (单品种 K=1 未保本槽位，每单 1.0R)
+      - "A4_ProbeScale_035_065": 小周期 (<=30m) 0.35R 探路 + 大周期 (60m) 0.65R 主力，单品种未保本 <= 1.0R
+      - "A5_3Tier_RiskBudget" (即 S2d): 小周期 0.35R + 大周期 0.65R + 单品种 <= 1.0R + 同板块 <= 2.0R + 全账户 <= 5.0R
+      - skip_counter_river: "none" (不剔除) / "surge" (剔除逆大河急涨撞盖板) / "all" (剔除全部逆大河)
+    """
+    filtered_cands = [
+        t for t in trades
+        if not (t.get("micro_tf") in ("30m", "15m", "10m", "5m") and float(t.get("stop_ticks", 999.0)) < small_min_stop_ticks)
+        and (
+            skip_counter_river == "none"
+            or (skip_counter_river == "surge" and not (t.get("river_state") == "counter_river_headwind" and bool(t.get("is_surge"))))
+            or (skip_counter_river == "all" and t.get("river_state") != "counter_river_headwind")
+        )
+    ]
+    ordered = [
+        st
+        for _, st in sorted(
+            enumerate(filtered_cands),
+            key=lambda x: (x[1]["entry_close_ts"], QUALITY_PRIO_V50.get(x[1].get("pair", ""), 99), x[0]),
+        )
+    ]
+
+    accepted: list[dict[str, Any]] = []
+    active_all: list[dict[str, Any]] = []
+    peak_sym = peak_sec = peak_port = 0.0
+
+    for st in ordered:
+        e_ts = st["entry_close_ts"]
+        sym = st["sym"]
+        sec = st.get("sector") or get_symbol_sector_v51(sym)
+        is_small = st.get("micro_tf") in ("30m", "15m", "10m", "5m")
+
+        w = (0.35 if is_small else 0.65) if scheme in ("A4_ProbeScale_035_065", "A5_3Tier_RiskBudget") else 1.0
+
+        active_all = [o for o in active_all if o["exit_close_ts"] >= e_ts]
+        unbe_all = [o for o in active_all if not (o.get("breakeven_close_ts") is not None and o["breakeven_close_ts"] < e_ts)]
+        unbe_sym = [o for o in unbe_all if o["sym"] == sym]
+        unbe_sec = [o for o in unbe_all if o.get("sector") == sec]
+
+        cur_sym_r = sum(float(o["weight_r"]) for o in unbe_sym)
+        cur_sec_r = sum(float(o["weight_r"]) for o in unbe_sec)
+        cur_port_r = sum(float(o["weight_r"]) for o in unbe_all)
+
+        admit = False
+        if scheme == "A0_K1_1R":
+            admit = len(unbe_sym) < 1
+        elif scheme == "A4_ProbeScale_035_065":
+            admit = (cur_sym_r + w) <= 1.001
+        elif scheme == "A5_3Tier_RiskBudget":
+            admit = ((cur_sym_r + w) <= 1.001) and ((cur_sec_r + w) <= 2.001) and ((cur_port_r + w) <= 5.001)
+
+        if admit:
+            tr_copy = {**st, "sector": sec, "weight_r": w}
+            accepted.append(tr_copy)
+            active_all.append(tr_copy)
+            peak_sym = max(peak_sym, cur_sym_r + w)
+            peak_sec = max(peak_sec, cur_sec_r + w)
+            peak_port = max(peak_port, cur_port_r + w)
+
+    return accepted, {
+        "peak_sym_unbe_r": round(peak_sym, 2),
+        "peak_sec_unbe_r": round(peak_sec, 2),
+        "peak_port_unbe_r": round(peak_port, 2),
+    }
+
+
+def compute_comprehensive_metrics_v51(
+    trades: list[dict[str, Any]],
+    heat_stats: dict[str, float] | None = None,
+    ref_mtm_dd: float | None = None,
+    min_entry_ts: int | None = None,
+) -> dict[str, Any]:
+    """[Run 51 整合] 计算指定时间窗口内的加权净收益、日度盯市 MaxDD/Sharpe 与聚类标准误 Cluster-SE。"""
+    sub = [t for t in trades if (min_entry_ts is None or int(t["entry_close_ts"]) >= min_entry_ts)]
+    if not sub:
+        return {"n": 0, "net2t_sum_r": 0.0, "mtm_dd_net2": 0.0, "mtm_sharpe": 0.0, "net2t_avg_r": 0.0, "cluster_se_net2": 0.0}
+
+    n = len(sub)
+    raw_rs = [float(t["ret_r"]) for t in sub]
+    c1s = [float(t["cost_1t_r"]) for t in sub]
+    ws = [float(t.get("weight_r", 1.0)) for t in sub]
+
+    w_net2 = [(r - 2.0 * c) * w for r, c, w in zip(raw_rs, c1s, ws)]
+    unw_net2 = [r - 2.0 * c for r, c in zip(raw_rs, c1s)]
+    net2t_sum_r = sum(w_net2)
+    net2t_avg_r = sum(unw_net2) / n
+
+    clusters_n2: dict[tuple[str, str], list[float]] = defaultdict(list)
+    for t, n2_val in zip(sub, unw_net2):
+        dt_obj = dt.datetime.fromtimestamp(int(t["entry_close_ts"]), tz=dt.timezone.utc)
+        iso_y, iso_w, _ = dt_obj.isocalendar()
+        clusters_n2[(t["sym"], f"{iso_y}-W{iso_w:02d}")].append(n2_val)
+    G = len(clusters_n2)
+    if G > 1:
+        sum_sq = sum((sum(vals) - len(vals) * net2t_avg_r) ** 2 for vals in clusters_n2.values())
+        cluster_se_net2 = math.sqrt((G / (G - 1)) * sum_sq / (n * n))
+    else:
+        cluster_se_net2 = 0.0
+
+    min_day_str = dt.datetime.fromtimestamp(min_entry_ts, tz=dt.timezone.utc).strftime("%Y-%m-%d") if min_entry_ts else ""
+    daily_pnl: dict[str, float] = defaultdict(float)
+    for t in sub:
+        w = float(t.get("weight_r", 1.0))
+        for d_str, d_val in t["daily_net2t_delta"].items():
+            if d_str >= min_day_str:
+                daily_pnl[d_str] += d_val * w
+
+    eq_m = pk_m = mtm_dd = 0.0
+    d_rets = []
+    for d_str in sorted(daily_pnl.keys()):
+        dr = daily_pnl[d_str]
+        d_rets.append(dr)
+        eq_m += dr
+        pk_m = max(pk_m, eq_m)
+        mtm_dd = max(mtm_dd, pk_m - eq_m)
+
+    if len(d_rets) > 1:
+        md = sum(d_rets) / len(d_rets)
+        sd = math.sqrt(sum((x - md) ** 2 for x in d_rets) / (len(d_rets) - 1))
+        mtm_sharpe = (md / sd) * math.sqrt(250.0) if sd > 1e-9 else 0.0
+    else:
+        mtm_sharpe = 0.0
+
+    target_dd = ref_mtm_dd if ref_mtm_dd is not None else mtm_dd
+    eq_dd_net2 = net2t_sum_r * (target_dd / max(mtm_dd, 1e-9)) if mtm_dd > 1e-9 else net2t_sum_r
+
+    return {
+        "n": n,
+        "net2t_avg_r": round(net2t_avg_r, 3),
+        "cluster_se_net2": round(cluster_se_net2, 3),
+        "net2t_sum_r": round(net2t_sum_r, 2),
+        "mtm_dd_net2": round(mtm_dd, 2),
+        "mtm_sharpe": round(mtm_sharpe, 2),
+        "equal_dd_net2t": round(eq_dd_net2, 2),
+        **(heat_stats or {}),
+    }
+
+
+def run_forward_recheck_1_3_6m() -> None:
+    """
+    一键复验入口 (`python run.py --recheck`)：
+    在当前最新 market-data 上，按正交单变量阶梯同步对比：
+      0. `B0_Live_K1_NoStopGate`: 现役实盘基准 (K=1, 无止损跳数门槛, 不剔逆大河)
+      1. `S1_K1_StopGe14t`: 单变量加小级别 stop_ticks >= 14 门槛
+      2. `S2_K1_Stop14t_NoCRSurge`: stop_ticks >= 14 + 剔除逆大河急涨撞盖板 (CR + is_surge)
+      3. `S3_K1_Stop14t_NoCRAll`: stop_ticks >= 14 + 剔除全部逆大河 (counter_river_headwind)
+      4. `S4_K1_Stop14t_NoCRSurge_Lock3R`: 在 S2 基础上，+3.0R 处补一档二仓 +1.2R 锁利 (堵住 +2R~+4R 回吐断档)
+      5. `S5_3Tier_StopGe14t`: 三层风险预算 (小0.35R/大0.65R + 1R/2R/5R) + stop_ticks >= 14
+      6. `S6_3Tier_Stop14t_NoCRSurge`: 三层风险预算 + stop_ticks >= 14 + 剔除逆大河急涨撞盖板
+      7. `S7_3Tier_Stop14t_NoCRAll`: 三层风险预算 + stop_ticks >= 14 + 剔除全部逆大河
+    自动按全历史、最近 6 个月、最近 3 个月、最近 1 个月输出对照表。
+    """
+    import bisect
+
+    out_dir = Path(__file__).resolve().parent
+    all_pairs = [("240m", "60m"), ("120m", "60m"), ("120m", "30m"), ("60m", "15m"), ("120m", "10m"), ("60m", "10m")]
+    print("=" * 115)
+    print("Run 48 整合主干复验 (含止损跳数准入、逆大河过滤、+3R断档锁利与三层风控)：全历史与最近 6M / 3M / 1M 滚动对比")
+    print("=" * 115)
+
+    cands_base: list[dict[str, Any]] = []
+    cands_lock3r: list[dict[str, Any]] = []
+    max_bar_ts = 0
+
+    for code, _name, tick in UNIVERSE_INSTRUMENTS:
+        sym = f"KQ.i@{code}"
+        cid = f"tianqin:{sym}"
+        sec = get_symbol_sector_v51(sym)
+        for mtf, utf in all_pairs:
+            try:
+                ds_M, ds_m, pM, pm, mp = load_pair_data(sym, cid, mtf, utf)
+            except Exception:
+                continue
+            if not ds_m:
+                continue
+            max_bar_ts = max(max_bar_ts, int(ds_m[-1]["time"]))
+            ensure_long_mas_v46(pM, (120, 168, 300))
+            mac_times = [b["time"] for b in ds_M]
+            raw_sigs = generate_clean_signals(pM, pm, ds_M, ds_m, mp, "D3_Minimal_Combo", "F2_anti_chop", float(tick))
+            for tr in raw_sigs:
+                e_idx = tr["entry_idx"]
+                T_closed = bisect.bisect_right(mac_times, ds_m[e_idx]["time"]) - 1
+                rv_info = compute_macro_river_state_v49(pM, T_closed, tr["side"])
+                tr_ext = {
+                    **tr,
+                    **rv_info,
+                    "sym": sym,
+                    "symbol": sym,
+                    "sector": sec,
+                    "micro_tf": utf,
+                    "pair": f"{mtf}->{utf}",
+                    "tick_size": float(tick),
+                }
+                cands_base.append(simulate_exit_with_daily_mtm_v51(tr_ext, pm, ds_m, 48, "none"))
+                cands_lock3r.append(simulate_exit_with_daily_mtm_v51(tr_ext, pm, ds_m, 48, "all"))
+
+    schemes = [
+        ("B0_Live_K1_NoStopGate (现役监控基线)", cands_base, "A0_K1_1R", 0.0, "none"),
+        ("S1_K1_StopGe14t (仅加 >=14跳门槛)", cands_base, "A0_K1_1R", 14.0, "none"),
+        ("S2_K1_Stop14t_NoCRSurge (14跳+剔逆大河撞板)", cands_base, "A0_K1_1R", 14.0, "surge"),
+        ("S3_K1_Stop14t_NoCRAll (14跳+剔全部逆大河)", cands_base, "A0_K1_1R", 14.0, "all"),
+        ("S4_K1_Stop14t_NoCRSurge_Lock3R (+3R锁1.2R)", cands_lock3r, "A0_K1_1R", 14.0, "surge"),
+        ("S5_3Tier_StopGe14t (三层风控+14跳)", cands_base, "A5_3Tier_RiskBudget", 14.0, "none"),
+        ("S6_3Tier_Stop14t_NoCRSurge (三层+14跳+剔撞板)", cands_base, "A5_3Tier_RiskBudget", 14.0, "surge"),
+        ("S7_3Tier_Stop14t_NoCRAll (三层+14跳+剔全逆河)", cands_base, "A5_3Tier_RiskBudget", 14.0, "all"),
+    ]
+
+    accepted_by_sch: dict[str, tuple[list[dict[str, Any]], dict[str, float]]] = {}
+    for label, cands, sch_code, min_st, skip_cr in schemes:
+        accepted_by_sch[label] = filter_risk_budget_portfolio_v51(
+            cands, scheme=sch_code, small_min_stop_ticks=min_st, skip_counter_river=skip_cr
+        )
+
+    windows = [
+        ("Full_History (全历史)", None),
+        ("Last_6_Months (最近6个月)", max_bar_ts - 180 * 86400),
+        ("Last_3_Months (最近3个月)", max_bar_ts - 90 * 86400),
+        ("Last_1_Month  (最近1个月)", max_bar_ts - 30 * 86400),
+    ]
+
+    recheck_json: dict[str, Any] = {"max_bar_ts": max_bar_ts, "windows": {}}
+    for w_name, min_ts in windows:
+        print(f"\n--- {w_name} ---")
+        recheck_json["windows"][w_name] = {}
+        ref_tr, ref_h = accepted_by_sch[schemes[0][0]]
+        ref_m = compute_comprehensive_metrics_v51(ref_tr, ref_h, min_entry_ts=min_ts)
+        ref_dd = ref_m["mtm_dd_net2"]
+        for label, *_ in schemes:
+            acc_tr, h_st = accepted_by_sch[label]
+            m = compute_comprehensive_metrics_v51(acc_tr, h_st, ref_mtm_dd=ref_dd, min_entry_ts=min_ts)
+            recheck_json["windows"][w_name][label] = m
+            print(
+                f"  {label:46s} | N={m['n']:4d} | AvgN2={m['net2t_avg_r']:+.3f}±{m['cluster_se_net2']:.3f}(cSE) | "
+                f"Net2t={m['net2t_sum_r']:+7.2f}R | MtM_DD={m['mtm_dd_net2']:5.1f}R | Sharpe={m['mtm_sharpe']:5.2f} | "
+                f"EqDD_Net2t={m['equal_dd_net2t']:+7.2f}R"
+            )
+
+    out_path = out_dir / "run48_consolidated_recheck.json"
+    out_path.write_text(json.dumps(recheck_json, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\nSaved consolidated recheck results to: {out_path}")
+
+
 if __name__ == "__main__":
-    main()
+    if "--recheck" in sys.argv or "--forward-check" in sys.argv:
+        run_forward_recheck_1_3_6m()
+    else:
+        main()

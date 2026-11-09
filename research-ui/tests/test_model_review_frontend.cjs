@@ -43,15 +43,33 @@ const cards = [
   { id: 'live_A_10m_1700000000_short', signal_time: 1700000000, source: 'live', symbol: 'KQ.i@A', name: '甲加权指数', micro_tf: '10m', direction: 'short', trigger_dt: '2026-11-06 10:00', pairs: [{ macro_tf: '60m', signal_id: 'SIG-A60' }, { macro_tf: '120m', signal_id: 'SIG-A120' }], status: 'todo', label: null },
   { id: 'live_B_5m_1700000300_long', source: 'live', symbol: 'KQ.i@B', name: '乙加权指数', micro_tf: '5m', direction: 'long', trigger_dt: '2026-11-05 09:00', pairs: [{ macro_tf: '30m' }], status: 'todo', label: null },
 ];
-const detail = (id, revealed) => ({ card_id: id, revealed, event: { ...cards.find(c => c.id === id), contract_id: 'tianqin:' + id },
+// No blind judging (ZPJ 2026-11-09): every card comes with the later bars and the model trade; judged only adds the rating.
+const detail = (id, judged) => ({ card_id: id, revealed: true, event: { ...cards.find(c => c.id === id), contract_id: 'tianqin:' + id },
   micro: { tf: '10m', trigger_time: 1700000000, gates_at: { env: true }, gate_scope: 'run43_base_layers', gates_verified: true },
-  ...(revealed ? { remark: { rows: [[1, 2, 11, 1.5, 'mfe_decel_exit', 9, 1, false], [2, 2, 11, 0.5, 'time', 9, 1, false]] } } : {}),
+  remark: { rows: [[1, 2, 11, 1.5, 'mfe_decel_exit', 9, 1, false], [2, 2, 11, 0.5, 'time', 9, 1, false]] },
   gate_names: [['env', 'Macro trend', '大周期环境', 'rule']], version: { label: 'run 46 · test' },
   macros: [{ tf: '60m', role: 'trigger', dataset_id: 'tianqin_live_chart:m60', last_closed_time: 1699996400 }],
-  datasets: { micro: { dataset_id: 'tianqin_live_chart:abc', bars: revealed ? [{ time: 1 }, { time: 2 }] : [{ time: 1 }] },
-    macros: [{ dataset_id: 'tianqin_live_chart:m60', bars: revealed ? [{ time: 1 }, { time: 2 }, { time: 3 }] : [{ time: 1 }, { time: 2 }] }] },
-  judgment: revealed ? { label: 'bad', reasons: [], note: '' } : null,
-  ...(revealed ? { model: { source: 'ledger', status: 'closed', R: -1, reason: 'sl_normal', entry: 10, stop0: 11, risk: 1, exit_price: 11, bars_held: 3 } } : {}) });
+  datasets: { micro: { dataset_id: 'tianqin_live_chart:abc', bars: [{ time: 1 }, { time: 2 }] },
+    macros: [{ dataset_id: 'tianqin_live_chart:m60', bars: [{ time: 1 }, { time: 2 }, { time: 3 }] }] },
+  fingerprint: { river_state: 'counter_river_headwind', river_label: '🚫 逆大河压制 (MA120/168/300逆向盖板)', active_branch: 'L0_Base', sweet_m20: 0.45, dist_to_m120: -0.15 },
+  cohort_stats: {
+    cutoff_dt: '2026-11-09 10:30',
+    all_prior: { n: 400, win_rate: 42.0, avg_r: 0.15, se_r: 0.07, sum_r: 60.0, winners_n: 168, winners_sum_r: 220.0 },
+    same_river: { n: 50, win_rate: 34.0, avg_r: -0.05, se_r: 0.18, sum_r: -2.5, winners_n: 17, winners_sum_r: 28.0 },
+    same_branch: { n: 320, win_rate: 41.5, avg_r: 0.14, se_r: 0.08, sum_r: 44.8, winners_n: 133, winners_sum_r: 175.0 },
+    same_river_and_branch: { n: 40, win_rate: 35.0, avg_r: -0.04, se_r: 0.20, sum_r: -1.6, winners_n: 14, winners_sum_r: 22.0 },
+    river_comparison: {
+      all_aligned_with_river: { n: 150, win_rate: 45.0, avg_r: 0.33, se_r: 0.11, sum_r: 49.5, winners_n: 68, winners_sum_r: 95.0 },
+      inside_river_tangle: { n: 200, win_rate: 40.0, avg_r: 0.10, se_r: 0.09, sum_r: 20.0, winners_n: 80, winners_sum_r: 97.0 },
+      counter_river_headwind: { n: 50, win_rate: 34.0, avg_r: -0.05, se_r: 0.18, sum_r: -2.5, winners_n: 17, winners_sum_r: 28.0 },
+    },
+  },
+  near_misses: [{ time: 2, dt: '2026-11-06 21:30', kind: 'post_stop', bars_after_stop: 2, in_position: false, failed_gates: ['f0', 'f2'], R: -0.8, mfe_r: 0.4 }],
+  gate_opportunity_cost: { f2: { n: 5, sum_r: -1.0, winners_n: 2, winners_sum_r: 1.8, run49_n: 1218, run49_net1t_avg_r: -0.048, run49_verdict: 'Run 49 全品种单卡 f2 (N=1,218): 扣1t均值 -0.048R±0.029R → 有效保护墙，严禁放开' } },
+  hypotheses: [{ id: 'H-01', title: 'MA20 二阶差分减速过滤 (E1~E3)', status: 'falsified', status_cn: '❌ 已证伪 (Run 48)', run: 'Run 48', conclusion: '已证伪结论' }],
+  matched_hypotheses: judged ? [{ id: 'H-01', title: 'MA20 二阶差分减速过滤 (E1~E3)', status: 'falsified', status_cn: '❌ 已证伪 (Run 48)', run: 'Run 48', conclusion: '已证伪结论' }] : [],
+  judgment: judged ? { label: 'question', timing: 'pre_exit', hypothesis_id: 'H-01', reasons: ['🚫 大周期压制/为何入场'], note: '测试疑问备注' } : null,
+  model: { source: 'ledger', status: 'closed', R: -1, reason: 'sl_normal', entry: 10, stop0: 11, risk: 1, exit_price: 11, bars_held: 3 } });
 const calls = [], loads = [], macroCalls = [];
 let currentDraft = { pens: [] }, restored = null;
 const pens = [], mines = [];
@@ -96,10 +114,14 @@ const ui = ctx.ModelReviewUI;
   assert.equal(el('modelReviewQueue').hidden, false, 'queue shows in the mode');
   assert.equal(el('workspaceLayout').classList.set.has('model-review-mode'), true);
   assert.equal(loads[0].card, cards[0].id, 'entering opens the newest card to judge');
-  assert.equal(loads[0].bars, 1, 'the card opens blind (only bars up to the trigger)');
+  assert.equal(loads[0].bars, 2, 'the card opens with the later bars (no blind judging)');
   assert.equal(loads[0].opts.strategyId, 'STR-V2-0012', 'reviews draw with the entry-MA pens');
-  assert.match(el('modelReviewSide').innerHTML, /Judge first/, 'no result before judging');
-  assert.match(el('modelReviewQueue').innerHTML, /<b>甲<\/b> <span class="lm-tag lm-short">空/);
+  assert.match(el('modelReviewSide').innerHTML, /-1\.00R/, 'the model trade shows before any rating');
+  assert.equal(el('modelReviewOpenWbBtn').hidden, false, 'the top-bar Open in the workbench button shows while a card is open (ZPJ 2026-11-09)');
+  assert.match(el('modelReviewSide').innerHTML, /mr-file-btn[\s\S]*File selected[\s\S]*mr-next-btn/, 'big File selected / Next buttons');
+  assert.match(el('modelReviewSide').innerHTML, /-1\.00R · -10\.00%/, 'return % beside R: -1R x risk 1 / entry 10 = -10% (ZPJ 2026-11-09)');
+  assert.match(el('modelReviewQueue').innerHTML, /<b>甲<\/b> <span class="mr-dir short">空/, 'mockup-style direction tag (ZPJ 2026-11-09)');
+  assert.match(el('modelReviewQueue').innerHTML, /mr-tabs[\s\S]*Review[\s\S]*data-mr-act="ledger-page"[\s\S]*Paper ledger/, 'Review / Paper ledger tabs');
   assert.match(el('modelReviewQueue').innerHTML, /60m·120m → 10m/, 'merged TF pairs are listed on one row');
   // ZPJ 2026-11-09: each row shows its paper-ledger position (short 100 → 99 = +1.00%); events the ledger never took say 未入账
   assert.match(el('modelReviewQueue').innerHTML, /已平 <b class="up">\+1\.00%<\/b>/);
@@ -108,23 +130,31 @@ const ui = ctx.ModelReviewUI;
   ui.state.filters.pos = 'none';
   assert.deepEqual(JSON.parse(JSON.stringify(ui.visible().map(c => c.id))).includes(cards[1].id), true);
   ui.state.filters.pos = 'all';
+  // queue search (ZPJ 2026-11-09): code, name, TF pair
+  ui.state.filters.q = '乙'; assert.deepEqual(JSON.parse(JSON.stringify(ui.visible().map(c => c.id))), [cards[1].id], 'search by name');
+  ui.state.filters.q = '30m'; assert.deepEqual(JSON.parse(JSON.stringify(ui.visible().map(c => c.id))), [cards[1].id], 'search by TF pair');
+  ui.state.filters.q = 'kq.i@a'; assert.deepEqual(JSON.parse(JSON.stringify(ui.visible().map(c => c.id))), [cards[0].id], 'search by code, any case');
+  ui.state.filters.q = '';
+  assert.match(el('modelReviewQueue').innerHTML, /data-mr-search/, 'the queue has a search box');
   // bar times are Beijing wall-clock stored as UTC: 1700000000 shows as 2023-11-14 22:13, never shifted another +8h
   assert.match(el('modelReviewQueue').innerHTML, /mr-date">2023-11-14<[\s\S]*mr-time">22:13</, 'queue shows the wall-clock time of the bar');
-  assert.doesNotMatch(el('modelReviewQueue').innerHTML, /-1\.00R/, 'no R in the queue before judging');
 
-  // Judge: posts, then reloads the same card with the revealed bars and keeps the pens.
-  el('modelReviewSide').listeners.click({ target: { closest: s => s === '[data-mr-label]' ? { dataset: { mrLabel: 'bad' } } : null } });
+  // Question / Hypothesis Bookmark: posts the question bookmark; the chart is not reloaded, so the pens stay.
+  const loadsBefore = loads.length;
+  el('modelReviewSide').listeners.click({ target: { closest: s => s === '[data-mr-label]' ? { dataset: { mrLabel: 'question' } } : null } });
   await new Promise(r => setTimeout(r, 0)); await new Promise(r => setTimeout(r, 0));
   const post = calls.find(c => c.method === 'POST');
   assert.ok(post.url.endsWith('/judgment'));
-  assert.equal(JSON.parse(post.body).label, 'bad');
-  const reveal = loads[loads.length - 1];
-  assert.equal(reveal.bars, 2, 'after judging, the later bars are loaded');
-  assert.equal(reveal.opts.keepDraft, true, 'the pens drawn before judging are kept');
-  assert.match(el('modelReviewSide').innerHTML, /-1\.00R/, 'the model trade shows after judging');
-  assert.match(el('modelReviewSide').innerHTML, /Why bad\?/, 'reason chips appear for a Bad call');
+  assert.equal(JSON.parse(post.body).label, 'question');
+  assert.equal(loads.length, loadsBefore, 'bookmarking does not reload the chart');
+  assert.match(el('modelReviewSide').innerHTML, /Question \/ Hypothesis/, 'question/hypothesis block appears');
+  assert.match(el('modelReviewSide').innerHTML, /🚫 大周期压制\/为何入场/, 'objective question chips appear directly');
+  assert.match(el('modelReviewSide').innerHTML, /同类结构指纹历史统计/, 'A: cohort stats block renders');
+  assert.match(el('modelReviewSide').innerHTML, /差一层与止损后拦截台账/, 'B: near-miss & post-stop ledger renders');
+  assert.match(el('modelReviewSide').innerHTML, /出结果前打标 \(pre_exit\)/, 'C: pre_exit timing badge renders');
+  assert.match(el('modelReviewSide').innerHTML, /H-01 ❌ 已证伪 \(Run 48\)/, 'D: falsified hypothesis callout renders');
 
-  // The judged current card stays in the "To judge" list until you move on; the direction filter splits long / short.
+  // The marked current card stays in the "Unmarked" list until you move on; the direction filter splits long / short.
   cards[0].status = 'judged';
   assert.deepEqual(ui.visible().map(c => c.id), [cards[0].id, cards[1].id]);
   ui.state.filters.dir = 'long';
@@ -154,13 +184,20 @@ const ui = ctx.ModelReviewUI;
   assert.equal(loads.at(-1), last, 'T while typing does nothing');
   ui.state.macroOpen = true;
 
-  // ---- P6: keymap v3 (capture phase), pens 4/5/6, R, Esc + ⌘Z, filing ----
+  // ---- P6: keymap v3 (capture phase), pens 4/5/6, Q bookmark, Esc + ⌘Z, filing ----
   const tick = () => new Promise(r => setTimeout(r, 0));
   const keyEv = (key, extra = {}) => ({ key, code: '', target: { tagName: 'BODY' }, preventDefault() { this.prevented = true; }, stopImmediatePropagation() { this.stopped = true; }, ...extra });
   const postsBefore = calls.filter(c => c.url.endsWith('/judgment')).length;
-  let ev = keyEv('w'); ui.onKey(ev); await tick(); await tick();
-  assert.equal(ev.stopped, true, 'W judges here and never reaches the workbench long/short key');
-  assert.equal(JSON.parse(calls.filter(c => c.url.endsWith('/judgment')).at(-1).body).label, 'bad');
+  let ev = keyEv('q'); ui.onKey(ev); await tick(); await tick();
+  assert.equal(ev.stopped, true, 'Q bookmarks a question here');
+  assert.equal(JSON.parse(calls.filter(c => c.url.endsWith('/judgment')).at(-1).body).label, 'question');
+  assert.equal(calls.filter(c => c.url.endsWith('/judgment')).length, postsBefore + 1);
+  // P1: W and E shortcuts are removed (do not post bad/soso)
+  ev = keyEv('w'); ui.onKey(ev); await tick();
+  assert.equal(ev.stopped, undefined, 'W shortcut is removed');
+  assert.equal(calls.filter(c => c.url.endsWith('/judgment')).length, postsBefore + 1);
+  ev = keyEv('e'); ui.onKey(ev); await tick();
+  assert.equal(ev.stopped, undefined, 'E shortcut is removed');
   assert.equal(calls.filter(c => c.url.endsWith('/judgment')).length, postsBefore + 1);
   ev = keyEv('1'); ui.onKey(ev); assert.equal(ev.stopped, undefined, '1 / 2 / 3 stay the workbench pens');
   ev = keyEv('s'); ui.onKey(ev); assert.equal(ev.stopped, undefined, 'S goes through the workbench save, which hands over to filing');
@@ -213,13 +250,23 @@ const ui = ctx.ModelReviewUI;
   // 📈 虚拟持仓 opens a full-page dashboard; Esc returns to the review
   await ui.openLedgerPage();
   assert.equal(el('modelReviewLedgerPage').hidden, false);
-  assert.match(el('modelReviewLedgerPage').innerHTML, /虚拟持仓看板/);
+  assert.match(el('modelReviewLedgerPage').innerHTML, /mr-tabs[\s\S]*Review[\s\S]*class="on">Paper ledger/, 'the dashboard shows the tabs with Paper ledger on');
   ev = keyEv('Escape'); ui.onKey(ev);
   assert.equal(el('modelReviewLedgerPage').hidden, true, 'Esc closes the dashboard');
   assert.equal(ev.stopped, true, 'that Esc does not also clear the draft');
 
+  // On-chart machine signal lookup & nearby signal check (prevents accidentally re-annotating already-signaled bars as missed signals)
+  assert.match(index, /id="showModelSignalsOnChart"/, 'chart has toggle for persistent model signals');
+  const sigsA = ui.signalsFor('tianqin:KQ.i@A', '10m');
+  assert.equal(sigsA.length, 1);
+  assert.equal(sigsA[0].id, 'live_A_10m_1700000000_short');
+  assert.equal(ui.findNearbySignal('KQ.i@A', '10m', 1700000000, [1699999400, 1700000000, 1700000600])?.offset, 0);
+  assert.equal(ui.findNearbySignal('KQ.i@A', '10m', 1700000600, [1699999400, 1700000000, 1700000600])?.offset, -1);
+  assert.equal(ui.findNearbySignal('KQ.i@A', '10m', 1700009999, [1699999400, 1700000000, 1700000600, 1700009999]), null);
+
   await ui.exit();
   assert.equal(el('modelReviewQueue').hidden, true);
+  assert.equal(el('modelReviewOpenWbBtn').hidden, true, 'the top-bar button hides when leaving the mode');
   assert.deepEqual(loads[loads.length - 1], { exit: true }, 'leaving the mode reloads normal data');
   console.log('model review frontend ok');
 })().catch(err => { console.error(err); process.exit(1); });

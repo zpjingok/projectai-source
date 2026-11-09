@@ -133,12 +133,14 @@ def resolve_tq_creds() -> tuple[str, str]:
 
 
 def _get_timeframe_throttle_seconds(tf: str) -> float:
-    """分层节流阈值：超短线3分钟/5-60分钟5分钟/大周期60分钟，或K线完结/产生时立即落盘。"""
+    """分层节流阈值：未完结bar盘中走动时的落盘最小间隔。"""
     if tf in ("1m", "3m"):
-        return 180.0
-    if tf in ("5m", "10m", "15m", "30m", "60m"):
+        return 120.0
+    if tf in ("5m", "10m", "15m"):
         return 300.0
-    return 3600.0
+    if tf in ("30m", "60m"):
+        return 600.0
+    return 1800.0
 
 
 def _atomic_write_json(path: Path, data: Any) -> None:
@@ -181,8 +183,7 @@ def run_live_collector(
 
     if not timeframes:
         timeframes = [
-            "1m", "3m", "5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d",
-            "2d", "4d", "5d", "8d", "20d", "1w", "2w",
+            "1m", "3m", "5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d"
         ]
 
     valid_tfs = [tf for tf in timeframes if tf in TF_SECONDS]
@@ -310,6 +311,7 @@ def run_live_collector(
         last_persisted_tail_id: Dict[tuple[str, str], int] = {}
         last_persisted_tail_closed: Dict[tuple[str, str], bool] = {}
         last_manifest_flush = 0.0
+        last_heartbeat_flush = 0.0
 
         while running:
             cycle += 1
@@ -321,6 +323,7 @@ def run_live_collector(
 
             # Extract bars from ready serials
             updated_any = False
+            now_ts = time.time()
             for p in products:
                 sym = p["symbol"]
                 quote_meta = _safe_quote(quotes[sym]) if sym in quotes else {}
@@ -328,19 +331,48 @@ def run_live_collector(
                     sr = serials.get((sym, tf))
                     if sr is None or not api.is_serial_ready(sr):
                         continue
+
+                    # 性能优化 1: 如果已初始化且天勤本轮无变更通知，直接跳过计算
+                    is_initial_flush = (sym, tf) not in last_flushed_at
+                    if not is_initial_flush and hasattr(api, "is_changing") and not api.is_changing(sr):
+                        continue
+
                     try:
                         sr_len = len(sr)
                         if sr_len == 0:
                             continue
-                        tail_row = sr.iloc[-1]
-                        tail_dt = int(tail_row["datetime"])
-                        tail_id = int(tail_row["id"]) if "id" in tail_row and tail_row["id"] == tail_row["id"] else 0
-                        tail_close = float(tail_row["close"])
-                        tail_vol = float(tail_row["volume"])
+
+                        # 性能优化 2: 采用底层标量提取替代重度 iloc[-1] 打包 Series
+                        if hasattr(sr, "iloc"):
+                            try:
+                                dt_arr = sr["datetime"].values
+                                close_arr = sr["close"].values
+                                vol_arr = sr["volume"].values
+                                tail_dt = int(dt_arr[-1])
+                                tail_close = float(close_arr[-1])
+                                tail_vol = float(vol_arr[-1])
+                                if "id" in sr.columns:
+                                    raw_id = sr["id"].values[-1]
+                                    tail_id = int(raw_id) if raw_id == raw_id else 0
+                                else:
+                                    tail_id = 0
+                            except Exception:
+                                tail_row = sr.iloc[-1]
+                                tail_dt = int(tail_row["datetime"])
+                                tail_id = int(tail_row["id"]) if "id" in tail_row and tail_row["id"] == tail_row["id"] else 0
+                                tail_close = float(tail_row["close"])
+                                tail_vol = float(tail_row["volume"])
+                        else:
+                            tail_row = sr[-1] if hasattr(sr, "__getitem__") else sr.iloc[-1]
+                            tail_dt = int(tail_row["datetime"])
+                            tail_id = int(tail_row["id"]) if "id" in tail_row and tail_row["id"] == tail_row["id"] else 0
+                            tail_close = float(tail_row["close"])
+                            tail_vol = float(tail_row["volume"])
+
                         duration_sec = TF_SECONDS[tf]
 
                         # Check completion decision on the tail
-                        captured_at = datetime.now(timezone.utc).isoformat()
+                        captured_at = now_iso
                         tail_ident = {"datetime": tail_dt, "id": tail_id}
                         tail_decision = _tail_completion_decision(
                             tail_ident, duration_sec, quote_meta, calendar_payload, captured_at
@@ -351,19 +383,15 @@ def run_live_collector(
                         key_str = f"{sym}_{tf}"
 
                         if (sym, tf) in last_serial_signature and last_serial_signature[(sym, tf)] == sig:
-                            # Serial has not changed and tail closure state is identical; skip re-serialization
                             continue
 
-                        # 分层节流逻辑：超短线3分钟/5-60分钟5分钟/大周期60分钟，或K线完结/产生新bar时立即落盘
-                        now_ts = time.time()
-                        is_initial_flush = (sym, tf) not in last_flushed_at
-                        bar_advanced = tail_id != last_persisted_tail_id.get((sym, tf))
+                        # 性能优化 3: 严格真节流，严禁盘中跳动的新未完结bar重复刷盘
                         bar_just_closed = is_closed and not last_persisted_tail_closed.get((sym, tf), False)
                         throttle_sec = _get_timeframe_throttle_seconds(tf)
-                        interval_elapsed = (now_ts - last_flushed_at.get((sym, tf), 0.0)) >= throttle_sec
+                        elapsed = now_ts - last_flushed_at.get((sym, tf), 0.0)
+                        interval_elapsed = elapsed >= throttle_sec
 
-                        if not (is_initial_flush or bar_advanced or bar_just_closed or interval_elapsed):
-                            # 数据虽在内存变动，但尚未到达落盘时点；记录签名后跳过重序列化与磁盘写入
+                        if not (is_initial_flush or bar_just_closed or interval_elapsed):
                             last_serial_signature[(sym, tf)] = sig
                             continue
 
@@ -425,8 +453,9 @@ def run_live_collector(
                     except Exception as e:
                         print(f"[LiveCollector] 提取 ({sym}, {tf}) 发生异常: {e}", flush=True)
 
-            # Update manifest & heartbeat (manifest 每 60 秒或有更新时写入，避免无谓磁盘损耗)
-            if updated_any or (time.time() - last_manifest_flush >= 60.0):
+            # Update manifest 每 60 秒或有初始更新时写入
+            now_write_ts = time.time()
+            if (updated_any and not last_manifest_flush) or (now_write_ts - last_manifest_flush >= 60.0):
                 manifest = {
                     "schema": "tianqin_live_market_manifest/v1",
                     "updated_at": now_shanghai_iso,
@@ -436,20 +465,23 @@ def run_live_collector(
                     "latest_bar_times": last_known_bar_times,
                 }
                 _atomic_write_json(state_dir / "manifest.json", manifest)
-                last_manifest_flush = time.time()
+                last_manifest_flush = now_write_ts
 
-            heartbeat = {
-                "schema": "tianqin_live_collector_heartbeat/v1",
-                "status": "running",
-                "mode": "once" if once else "daemon",
-                "pid": os.getpid(),
-                "cycle": cycle,
-                "last_heartbeat": now_shanghai_iso,
-                "symbols_count": len(products),
-                "serials_count": len(serials),
-                "ready_count": ready_count,
-            }
-            _atomic_write_json(state_dir / "heartbeat.json", heartbeat)
+            # Update heartbeat 每 30 秒写入一次，避免无谓磁盘损耗
+            if (now_write_ts - last_heartbeat_flush >= 30.0) or once:
+                heartbeat = {
+                    "schema": "tianqin_live_collector_heartbeat/v1",
+                    "status": "running",
+                    "mode": "once" if once else "daemon",
+                    "pid": os.getpid(),
+                    "cycle": cycle,
+                    "last_heartbeat": now_shanghai_iso,
+                    "symbols_count": len(products),
+                    "serials_count": len(serials),
+                    "ready_count": ready_count,
+                }
+                _atomic_write_json(state_dir / "heartbeat.json", heartbeat)
+                last_heartbeat_flush = now_write_ts
 
             if once:
                 print(f"[LiveCollector] 单轮采集完成，已落盘全部可用行情数据。", flush=True)
