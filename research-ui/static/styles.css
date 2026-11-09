@@ -1598,11 +1598,6 @@ dialog input {
 .ma-dependency-note { flex-basis:100%; color:#8a5b14; font-size:11px; }
 .ma-highlight-overlay { fill:none; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
 .ma-highlight-point { pointer-events:none; }
-.focus-ma-field { margin:8px 0; border:1px solid var(--line); border-radius:6px; padding:8px; }
-.focus-ma-field legend { padding:0 4px; color:#596e86; }
-.focus-ma-options { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
-.focus-ma-option { display:flex; align-items:center; gap:4px; color:#50647b; white-space:nowrap; }
-.focus-ma-option input { margin:0; }
 .research-object-field { margin-top:8px; }
 #strategyList,.strategy-progress-tools,#researchMetaTools,.purpose-tools,.supplementary { display:none!important; }
 @media (max-width:1100px) {
@@ -1996,6 +1991,20 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
   background: #f1f5f9;
   color: #475569;
 }
+/* 虚拟持仓统计 (paper-ledger.js) */
+.pl-root { display: flex; flex-direction: column; gap: 6px; font-size: 8pt; }
+.pl-zh { color: var(--muted); font-size: .9em; font-weight: 400; }
+.pl-head { color: var(--muted); }
+.pl-filters { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.pl-filters select { font-size: 8pt; padding: 1px 4px; }
+.pl-sep { width: 8px; }
+.pl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 4px; }
+.pl-stat { border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 6px; background: #fff; }
+.pl-stat-k { color: #475569; }
+.pl-stat-v { font-size: 12pt; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pl-equity { width: 100%; height: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; }
+.pl-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; align-items: start; }
+.pl-group-title { font-weight: 600; color: #334155; margin-top: 2px; }
 .lm-card-top {
   display: flex;
   align-items: center;

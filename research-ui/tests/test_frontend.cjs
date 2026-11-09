@@ -2,6 +2,20 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
+const liveMonitorSource = fs.readFileSync('research-ui/static/live-monitor.js', 'utf8');
+assert.ok(liveMonitorSource.length > 0, 'live-monitor.js is present');
+vm.runInNewContext(liveMonitorSource, {
+  window: {},
+  document: { readyState: 'complete', addEventListener() {}, getElementById() { return null; } },
+  localStorage: { getItem() { return null; } },
+  setTimeout() {},
+  clearTimeout() {},
+  setInterval() {},
+  clearInterval() {},
+  fetch() {},
+});
+
+
 const indexMarkup = fs.readFileSync('research-ui/static/index.html', 'utf8');
 const styles = fs.readFileSync('research-ui/static/styles.css', 'utf8');
 const appSource = fs.readFileSync('research-ui/static/app.js', 'utf8');
@@ -37,6 +51,10 @@ assert.match(appSource, /clearBoxesBtn'\)\.addEventListener\('click',\(\)=>\{if\
 assert.match(appSource, /clearDraftBtn'\)\.addEventListener\('click',clearCurrentDraft\)/, 'clear button and Escape share the draft reset implementation');assert.match(appSource, /function clearCurrentDraft\(\)\{if\(guardSavedViewMutation\(\)\|\|clearDraftBusy\(\)\)/, 'shared draft reset checks read-only and busy state');assert.match(indexMarkup, /title="快捷键：Esc">清空草稿/, 'the clear-draft button advertises its Escape shortcut');assert.match(indexMarkup, /快捷键：1 开关；Esc 清空草稿/, 'candle tools show the toggle and clear-draft shortcuts');
 assert.match(appSource, /clearMainJudgmentPointBtn'\)\?\.addEventListener\('click',\(\)=>\{if\(guardSavedViewMutation\(\)\)/, 'judgment-point mutation is blocked in saved view');
 assert.match(appSource, /async function saveSample\(asNew=false,options=\{\}\)\{if\(guardSavedViewMutation\(\)\)/, 'sample save requires an editable saved-sample identity');
+// 2026-11-08: one save path for a loaded live signal (S and the banner button both link the sample back to the signal); V2 is gone.
+assert.match(appSource, /async function saveSample\(asNew=false,options=\{\}\)\{if\(guardSavedViewMutation\(\)\)return false;if\(!asNew&&!options\.entryContinuation&&!state\.editingId&&state\.activeLiveSignal&&String\(state\.datasetId\|\|''\)\.startsWith\('live_snapshot:'\)&&window\.LiveMonitorUI\?\.saveReviewedSample\)return window\.LiveMonitorUI\.saveReviewedSample\(\);/, 'S on a new live-signal draft saves through the live monitor path');
+assert.doesNotMatch(appSource + liveMonitorSource, /live_snapshot_v2|8781|saveCurrentV2|updateSavedV2Sample|switchBackend/, 'no V2 live-monitor code remains');
+assert.match(appSource, /\$\('outcomeField'\)\.value='pending';/, 'a loaded live signal starts as pending, not success');
 assert.match(appSource, /async function editSavedSampleInPlace\(strategyId,sampleId\)/, 'saved list selection directly enters the in-place editor');
 assert.match(appSource,/const selected=await selectStrategy\(targetStrategy\)/,'label clicks await the existing guarded strategy switch before editing');
 assert.ok(appSource.includes("if(state.rightPane!=='saved'&&!setRightPane('saved'))return false;")&&appSource.includes('await editSavedSampleOnCurrent(targetStrategy,targetSample)'),'label clicks route through the current-tab edit wrapper');
@@ -67,7 +85,8 @@ for (const tool of ['entry-candles', 'exit_ma', 'exit-candles', 'entry-stop-loss
 assert.doesNotMatch(indexMarkup, /data-mode="add-position-stop-loss"/, 'supplemental stop is created with its point, not as a standalone case');
 assert.match(indexMarkup, /id="dynamicMaPanel"/);
 assert.ok(indexMarkup.indexOf('id="dynamicMaPanel"') > indexMarkup.indexOf('class="strategy-actions"'), 'dynamic MA chart is under the collapsed research materials entry');
-assert.match(indexMarkup, /id="strategyDialog"[\s\S]*id="strategyPurpose"[\s\S]*id="researchObject"[\s\S]*id="focusMaOptions"/);
+assert.match(indexMarkup, /id="strategyDialog"[\s\S]*id="strategyPurpose"[\s\S]*id="researchObject"/);
+assert.doesNotMatch(indexMarkup, /focusMaOptions|重点关注均线/, "the 重点关注均线 setting was removed (ZPJ 2026-11-07)");
 assert.match(indexMarkup, /id="maLegend"/);
 assert.match(appSource, /function setRightPane\(pane\)/);
 assert.match(appSource, /state\.rightPane=valid/);
@@ -175,7 +194,15 @@ assert.equal(elements.mainJudgmentPointBtn.hidden,false,'entry MA research expos
   toolState.savedEditingContext={strategyId:'ENTRY-MA-TOOLS',sampleId:'old-sample',datasetId:'regular-dataset',revision:2};
   for(const mode of retiredModes)assert.equal(ui.setMode(mode),false,'regular saved-sample inline editing cannot reactivate '+mode);
   toolState.rightPane='current';toolState.savedEditingContext=null;toolState.editingId=null;
-  for(const exception of [{reviewCaptureSession:{captureMode:true}},{activeLiveSignal:{id:'live-signal'}},{editingId:'frozen-sample',datasetId:'live_snapshot_v2:frozen-dataset'}]){
+  // 2026-11-08: a loaded live signal no longer re-opens the retired entry/stop tools; only dedicated capture does.
+  Object.assign(toolState,{reviewCaptureSession:null,activeLiveSignal:{id:'live-signal'},editingId:null,datasetId:'live_snapshot:sig:abc'});
+  ui.renderQuickDrawingTools();
+  for(const mode of retiredModes){
+    assert.equal(toolByMode(mode).hidden,true,'live signal review keeps '+mode+' retired');
+    assert.equal(ui.setMode(mode),false,'live signal review cannot activate '+mode);
+  }
+  toolState.activeLiveSignal=null;toolState.datasetId='regular-dataset';
+  for(const exception of [{reviewCaptureSession:{captureMode:true}}]){
     Object.assign(toolState,{reviewCaptureSession:null,activeLiveSignal:null,editingId:null,datasetId:'regular-dataset'},exception);
     ui.renderQuickDrawingTools();
     for(const mode of retiredModes){
@@ -188,7 +215,7 @@ assert.equal(elements.mainJudgmentPointBtn.hidden,false,'entry MA research expos
     assert.equal(toolState.mode,null,'returning to regular entry MA clears an active retired tool');
     assert.equal(elements.drawingOptions.hidden,true,'returning also hides stale entry/stop options');
   }
-  toolState.rightPane='saved';toolState.editingId='stale-frozen-editor';toolState.datasetId='live_snapshot_v2:frozen-dataset';
+  toolState.rightPane='saved';toolState.editingId='stale-frozen-editor';toolState.datasetId='live_snapshot:frozen-dataset';
   const beforeNewDraft=toolState.draft;ui.renderQuickDrawingTools();
   for(const mode of retiredModes){
     assert.equal(toolByMode(mode).hidden,true,'saved frozen history offers only regular tools for a new draft');
@@ -204,7 +231,7 @@ assert.equal(elements.mainJudgmentPointBtn.hidden,false,'entry MA research expos
   assert.equal(toolByMode('add-position-point').hidden,true,'aesthetic capture does not gain a supplemental entry tool');
   assert.equal(ui.setMode('entry-point'),true,'aesthetic entry correction still activates');
   toolState.aestheticCapture=null;ui.renderQuickDrawingTools();
-  toolState.activeLiveSignal={id:'live-signal'};assert.equal(ui.setMode('entry-point'),true);
+  toolState.activeLiveSignal={id:'live-signal'};assert.equal(ui.setMode('entry-point'),false,'a live signal does not re-open the retired entry-point tool');
   ui.clearActiveLiveSignal();
   assert.equal(toolByMode('entry-point').hidden,true,'closing a live signal refreshes the regular toolbar immediately');
   assert.equal(toolState.mode,null,'closing a live signal exits its retired drawing tool');
@@ -1609,7 +1636,7 @@ assert.match(appSource,/if\(!body.post_entry_evolution\?\.linked_entry\)body.cop
  point('exit-point',10);u.commitExitCandleSelection({box:{start_time:10,end_time:20,low:45,high:55},exitTime:20,firstIndex:0,lastIndex:1});assert.equal(u.undoMaSegment(),false,'candle replacement invalidates stale exit point history');assert.equal(st.draft.exit_time,20);
  st.strategy={id:'STR-V2-0014',purpose:'exit',research_object:'ma'};st.draft=u.emptyDraft();st.draft.post_entry_evolution={state:'adverse',direction_mode:'auto',linked_entry:null};st.maSegmentUndo=[];point('main-judgment-point',10);point('main-judgment-point',20);point('main-judgment-point',20);assert.equal(st.draft.exit_review.judgment_time,null);assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.exit_review.judgment_time,20);assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.exit_review.judgment_time,10);elements.clearExitReviewPoint.click();assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.exit_review.judgment_time,10);
  st.draft=u.emptyDraft();st.maSegmentUndo=[];st.strategy={id:'MIXED',purpose:'entry',research_object:'ma'};st.draft.ma_segments=[{id:'a',period:20,start_time:10,end_time:20,note:'old'}];u.updateMaSegmentNote('a','first');point('main-judgment-point',20);u.updateMaSegmentNote('a','second');u.commitMaSegmentNoteEdit();assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.ma_segments[0].note,'first');assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.main_judgment_time,null);assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.ma_segments[0].note,'old');
- st.activeLiveSignal={};st.draft=u.emptyDraft();st.maSegmentUndo=[];st.draft.entry_time=40;point('main-judgment-point',20);point('entry-point',10);assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.entry_time,10,'later explicit entry point remains after undoing earlier live judgment');
+ st.activeLiveSignal={};st.draft=u.emptyDraft();st.maSegmentUndo=[];st.draft.entry_time=40;point('main-judgment-point',20);point('entry-point',10);assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.entry_time,40,'live mode no longer places the retired entry point; undoing the judgment keeps the prefilled entry time');
  st.draft=u.emptyDraft();st.maSegmentUndo=[];st.draft.entry_time=40;point('main-judgment-point',20);u.commitEntryCandleSelection({box:{start_time:10,end_time:10,low:45,high:55},entryTime:10,firstIndex:0,lastIndex:0});assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.entry_time,10,'later candle entry remains after undo');
  st.draft=u.emptyDraft();st.maSegmentUndo=[];st.draft.entry_time=40;point('main-judgment-point',20);elements.clearBoxesBtn.click();assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.entry_time,null,'cleared entry is not resurrected');st.activeLiveSignal=null;
  st.draft=u.emptyDraft();st.maSegmentUndo=[];point('main-judgment-point',10);st.rightPane='saved';st.savedEditingContext=null;st.editingId=null;u.renderQuickDrawingTools();assert.equal(elements.undoMaHighlightBtn.disabled,true,'read-only saved view disables undo');const readOnlyKey={key:'z',metaKey:true,target:{tagName:'BODY'},preventDefault(){this.prevented=true;}};assert.equal(u.handleMaUndoShortcut(readOnlyKey),false);assert.equal(readOnlyKey.prevented,undefined);st.rightPane='current';st.reviewCaptureSession={captureMode:true};u.renderQuickDrawingTools();assert.equal(u.undoMaSegment(),true,'undo button remains available in editable review capture');st.reviewCaptureSession=null;

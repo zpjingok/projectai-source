@@ -22,6 +22,7 @@ from aesthetic.lab import Lab
 import tianqin_scope
 import live_market_snapshots
 import live_monitor_bridge
+import model_review
 
 # The adapter validates source versions before returning a dataset.  Once that
 # validation has happened, reuse the encoded response for the same immutable
@@ -624,6 +625,8 @@ class Handler(BaseHTTPRequestHandler):
             if cls._matching is None or cls._matching.store is not self.store:
                 cls._matching=MatchingStore(self.store, lambda symbol, timeframe, cid: bars(PROJECT,symbol,timeframe,0,cid))
             return cls._matching
+    def model_review(self):
+        return model_review.ModelReview(PROJECT, self.store.root)
     def aesthetic(self):
         return aesthetic_api.workspace(PROJECT, lambda cid, tf: bars(PROJECT, cid.split(":")[-1], tf, 0, cid), lambda: [c["id"] for c in contracts(PROJECT)])
     def lab(self):
@@ -667,7 +670,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -686,6 +689,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
             if u.path=="/api/tianqin-scope": self.send(tianqin_scope.view()); return
             if u.path=="/api/live-monitor/summary": self.send(live_monitor_bridge.get_summary(PROJECT)); return
+            if u.path=="/api/live-monitor/ledger": self.send(live_monitor_bridge.get_ledger(PROJECT)); return
+            if u.path=="/api/model-review/cards": self.send(self.model_review().list_cards()); return
+            if u.path=="/api/model-review/negatives": self.send(self.model_review().negatives()); return
+            if len(parts)==4 and parts[:3]==["api","model-review","cards"]: self.send(self.model_review().card(parts[3])); return
             if len(parts)==4 and parts[:3]==["api","live-monitor","signals"]: self.send(live_monitor_bridge.get_signal_detail(PROJECT,parts[3])); return
             if parts[:3]==["api","aesthetic","lab"]:
                 rest=parts[3:]
@@ -832,6 +839,8 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/tianqin-scope":
                 self.send(tianqin_scope.save(b)); return
             if len(parts)==5 and parts[:3]==["api","live-monitor","signals"] and parts[4]=="save-reviewed-sample": self.send(live_monitor_bridge.save_reviewed_sample(PROJECT,self.store,parts[3],b,bind_strategy_context,enrich_sample),201); return
+            if len(parts)==5 and parts[:3]==["api","model-review","cards"] and parts[4]=="judgment": self.send(self.model_review().judge(parts[3],b)); return
+            if len(parts)==5 and parts[:3]==["api","model-review","cards"] and parts[4]=="file": self.send(self.model_review().file(parts[3],b,self.store,bind_strategy_context,enrich_sample,_dataset_for_new_sample),201); return
             if len(parts)==5 and parts[:3]==["api","live-monitor","signals"] and parts[4]=="mark-reviewed": self.send(live_monitor_bridge.mark_signal_reviewed(PROJECT,parts[3],reviewed=bool(b.get("reviewed",True)),review_note=b.get("review_note"))); return
             if parts[:3]==["api","aesthetic","lab"]:
                 rest=parts[3:]

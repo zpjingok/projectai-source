@@ -1,0 +1,51 @@
+# research-ui — 工作台开发指南（给 AI / 开发者）
+
+本文件是研究台**唯一**的开发规则入口。其他文件分工：
+- [`AGENTS.md`](AGENTS.md)：默认研究提示词的维护规则与发布同步规则（发布时生成发布包根目录的 `AGENTS.md`，不要在这里重复）。
+- [`README.md`](README.md)：给人看的使用说明（启动、标注流程、行情与时间）。
+- 规则格式说明（`matching_store.py` 与发布脚本按路径引用，**不要改名或移动**）：[`RULE_FORMAT.md`](RULE_FORMAT.md)、[`PROCESS_RULE_FORMAT.md`](PROCESS_RULE_FORMAT.md)、[`EVOLUTION_RULE_FORMAT.md`](EVOLUTION_RULE_FORMAT.md)、[`DYNAMIC_MA_FORMAT.md`](DYNAMIC_MA_FORMAT.md)；人工复核流程见 [`规则匹配使用说明.md`](规则匹配使用说明.md)。
+- 提示词正文只在 [`prompts/research_review.md`](prompts/research_review.md)；`prompts/evolution_research_review.md` 是旧链接转向页，`prompts/continuous_research.md` 是空的兼容占位文件（按 AGENTS.md 不得删除）。
+- 已过时的旧文档在 `../handoff/archive/20261107-research-ui-old-docs/`，只作历史，不作现行依据。
+
+## 1. 运行环境与网络边界
+- **本地服务地址**：`http://127.0.0.1:8780/`。纯本地，不依赖外网；禁止请求公网或修改外部代理。
+- **启动（Mac）**：双击项目根的 `启动研究台.command`，或在项目根运行 `./start-research-ui-mac.sh`。服务在终端前台运行，服务端非常规错误（非普通输入校验失败）的详细报错打印在这个终端窗口里，排查时先看它。
+- **重启由用户做**：改了 `server.py` 等后端代码要用户重启才生效；只改 `static/` 下文件，用户刷新浏览器即可（静态文件不缓存）。不要自行重启 8780，用户可能有未保存草稿。
+- **行情数据**：由外部本地采集脚本写入 `market-data/curated/tianqin/`；研究台只读读取或合并，不在此处发起实时行情爬虫。
+
+## 2. 页面与代码目录
+- 前端：`static/index.html`（主工作台）、`static/app.js`（核心逻辑）、`static/styles.css`、`static/live-monitor.js`（实时监控面板）、`static/paper-ledger.js`（虚拟持仓统计，读 `/api/live-monitor/ledger`）、`static/aesthetic.html` + `static/aesthetic.js`（每日审美复核）、`static/dynamic-ma.js`、`static/bars-dataset-cache.js`、`static/vendor/`（图表库）。
+- 后端：`server.py`（服务与路由）、`data_adapter.py`（数据只读适配）、`store.py`（策略、样本修订、冻结行情、研究资料）、`schema.py`（样本校验）、`ma_annotations.py`（均线高亮笔的校验与重算）、`aesthetic/`（审美复核后端）、`model_review.py` + `model_review_engine.py`（模型复盘后端：卡片、冻结复盘行情、判断记录、存入样本；记录在 `strategy-research-v2/MR-模型复盘/<模型版本>/`，引擎经 `live_monitor/run_strategy_adapter.py` 只读加载）。
+- 测试：`tests/`（Python `test_*.py` 与前端 `*.cjs`）。
+
+## 3. 读取页面与调试
+- **严禁使用任何 QEMU 虚拟机**。
+- 读 HTML 或接口：`curl -s http://127.0.0.1:8780/`、`curl -s http://127.0.0.1:8780/api/catalog`、`curl -s "http://127.0.0.1:8780/api/bars?contract_id=tianqin:KQ.i@DCE.p&timeframe=10m"`。
+- 快速看页面文字与截图：`/usr/bin/python3 /Users/zpjing/Downloads/ProjectAI/S_Research/research-ui/scripts/controlled-workbench-browser.py capture [--url <url_or_file_uri>] [--out <png_path>] [--window-size 1440,900]`（默认抓 `http://127.0.0.1:8780/` 并截图至 `research-ui/runtime/artifacts/workbench.png`，也支持传 `--url file:///...` 截取本地 HTML mockup，自定义 `--out` 请存放在 `S_Research/research-ui/runtime/artifacts/` 下以免触发工作区外读取提示；页面底部若出现「持续研究状态读取失败：Failed to fetch」是该工具自身转发造成的，用户浏览器里不出现，忽略即可）。
+- 页面效果：用户在本地浏览器打开 `http://127.0.0.1:8780/` 按 `Cmd+R` 刷新查看。界面操作流程（画笔、按钮）需用户实际点一遍确认。
+
+## 4. 修改原则
+1. **直接编辑源码**：功能或样式改动直接改 `static/` 下文件或后端 `.py`。
+2. **审美复核保护**：保留 `/aesthetic.html`、`/aesthetic.js` 和后端 `api/aesthetic` 路由（`e08_backtest/dual_engine.py`、`scorer_v5.py` 仍 import `aesthetic/`）；涉及均线识别或特征改动时，确保 `aesthetic/features.py` 符合规范。
+3. **新增图表均线要同时改三处**（2026-11-07 教训：只加显示会导致高亮笔用不了、策略设置保存失败）：
+   - `static/app.js` 的 `MAS`（显示、颜色）；
+   - `static/app.js` 的 `MA_SEGMENT_PERIODS`（高亮笔可用周期）；
+   - `schema.py` 的 `FOCUS_MA_PERIODS`（服务端接受的高亮/重点均线周期，`exit_review.py`、`exit_measurements.py` 也用它）。
+   - `data_adapter.py` 的 `MA_PERIODS` 是服务端随K线下发的均线字段，**不用**为新显示均线扩充：前端按收盘价自算，服务端保存高亮时用 `compute_research_sma` 按收盘价重算。
+4. **`static/app.js` 拆分约定**（用户决定 2026-11-06）：约 456 KB、单行很长，暂不整体拆分。等某块出现难以定位的 bug 或要加较大功能时，再把那一块拆成独立模块，按需逐块进行。拆出的模块参照 `live-monitor.js`、`dynamic-ma.js`、`bars-dataset-cache.js`：单独文件、在 `index.html` 按依赖顺序引入（可带 `?v=` 缓存版本号）、通过 `window.ResearchUI` 等既有接口互通，并加入 `server.py` 的静态文件白名单。
+5. **git 由用户自己提交**：改完列出改动文件，不要 commit。
+
+## 5. 回归验证（改动后必须跑）
+本机 `/usr/bin/python3` 是系统 3.9、没有 pandas，**不能**用来跑测试；用项目环境 `.venv`。
+```bash
+# 在 research-ui 目录：全部 Python 测试（含本地端口 HTTP 测试）
+../.venv/bin/python -B -m unittest discover tests
+# 只跑本地端口 HTTP 测试组（在项目根目录）
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -B research-ui/scripts/run_sandbox_http_tests.py
+# 前端测试（必须在项目根目录运行，否则找不到 research-ui/static/...）
+for f in research-ui/tests/*.cjs; do node "$f" >/dev/null || echo "FAIL $f"; done
+# 审美复核相关的针对性测试（在 research-ui 目录）
+../.venv/bin/python -B -m unittest tests.test_aesthetic_features tests.test_aesthetic_loop
+```
+- 改提示词或其生成路径时，按 AGENTS.md 要求运行 `tests.test_evolution_review_prompt`。
+- `index.html` 里的脚本链接带 `?v=` 版本号；前端测试按「可带版本号」匹配，改版本号不用改测试。

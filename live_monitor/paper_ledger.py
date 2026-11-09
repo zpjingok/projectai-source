@@ -93,31 +93,22 @@ class PaperLedger:
         by_id = {item["signal_id"]: item for item in signals}
         sig_id = sig["signal_id"]
 
-        # Always write/refresh snapshot
-        snap = build_snapshot_dataset(
-            bars,
-            symbol=sig["symbol"],
-            contract_id=sig["contract_id"],
-            name=sig["name"],
-            timeframe=sig["timeframe"],
-            signal_id=sig_id,
-        )
-        _atomic_write_json(self.snapshots_dir / f"{sig_id}.json", snap)
-
         if sig_id in by_id:
+            snap = build_snapshot_dataset(
+                bars,
+                symbol=sig["symbol"],
+                contract_id=sig["contract_id"],
+                name=sig["name"],
+                timeframe=sig["timeframe"],
+                signal_id=sig_id,
+            )
+            _atomic_write_json(self.snapshots_dir / f"{sig_id}.json", snap)
             return by_id[sig_id]
 
-        pos_data = self.load_positions()
-        open_pos = pos_data["open_positions"]
-
-        # Same-wave cooldown deduplication:
-        # 1) If a virtual position is already open on (symbol, timeframe), do not emit duplicate cards.
-        # 2) If a signal of the same (symbol, timeframe, direction) was emitted within 6 bars
-        #    (unless upgrading from tier2_watch to tier1_action), suppress the duplicate card.
+        # Run 43 同宏观柱去重 + 微观 6 根 K 线冷却门控（先于写盘检查，杜绝同波段连发重复信号卡）
         tf_sec = {"1m": 60, "3m": 180, "5m": 300, "10m": 600, "15m": 900, "30m": 1800, "60m": 3600, "120m": 7200, "1d": 86400}.get(sig["timeframe"], 300)
         cooldown_sec = tf_sec * 6
-        if any(p["symbol"] == sig["symbol"] and p["timeframe"] == sig["timeframe"] for p in open_pos):
-            return sig
+
         recent_same_wave = [
             s for s in signals
             if s["symbol"] == sig["symbol"]
@@ -128,6 +119,45 @@ class PaperLedger:
         if recent_same_wave:
             if sig["tier"] == "tier2_watch" or any(s["tier"] == "tier1_action" for s in recent_same_wave):
                 return recent_same_wave[0]
+
+        macro_bar_time = sig.get("metrics", {}).get("run43", {}).get("macro_bar_time")
+        if macro_bar_time is not None:
+            same_macro_bar_sigs = [
+                s for s in signals
+                if s["symbol"] == sig["symbol"]
+                and s.get("macro_tf") == sig.get("macro_tf")
+                and s.get("micro_tf") == sig.get("micro_tf")
+                and s["direction"] == sig["direction"]
+                and s.get("metrics", {}).get("run43", {}).get("macro_bar_time") == macro_bar_time
+            ]
+            if same_macro_bar_sigs:
+                return same_macro_bar_sigs[0]
+
+        # 通过去重与冷却后，写入信号快照
+        snap = build_snapshot_dataset(
+            bars,
+            symbol=sig["symbol"],
+            contract_id=sig["contract_id"],
+            name=sig["name"],
+            timeframe=sig["timeframe"],
+            signal_id=sig_id,
+        )
+        _atomic_write_json(self.snapshots_dir / f"{sig_id}.json", snap)
+
+        pos_data = self.load_positions()
+        open_pos = pos_data["open_positions"]
+
+        # run43 Safe_Pyramiding 叠单准入铁律：
+        # 查找当前标的同方向所有未平仓持仓，仅当所有旧单均已触发 +2R 保本提档 (breakeven_armed=True) 时才允许顺势加仓
+        existing_same_symbol = [p for p in open_pos if p["symbol"] == sig["symbol"] and p["direction"] == sig["direction"]]
+        if existing_same_symbol:
+            unprotected = [p for p in existing_same_symbol if not p.get("breakeven_armed", False)]
+            if unprotected:
+                sig["position_status"] = "SKIPPED_UNPROTECTED_OLD"
+                sig["position_status_cn"] = "旧单未保本（Safe_Pyramiding 拒叠单）"
+                signals.append(sig)
+                self.save_signals(signals)
+                return sig
 
         if sig["tier"] == "tier1_action":
             already_open = any(
@@ -284,9 +314,11 @@ class PaperLedger:
                     if lm <= active_sl:
                         exit_px = active_sl
                         exit_ret = (exit_px - entry_price) / entry_price
+                        is_profit_lock = exit_px >= entry_price
                         self._close_position(
                             pos, b, exit_px, exit_ret, atr_entry,
-                            "structural_stop", f"触及结构止损点 {exit_px} 离场"
+                            "trailing_profit_stop" if is_profit_lock else "structural_stop",
+                            f"触及移动保本/锁利线 {exit_px} 离场" if is_profit_lock else f"触及结构止损点 {exit_px} 离场"
                         )
                         exited = True
                         break
@@ -303,9 +335,11 @@ class PaperLedger:
                     if hm >= active_sl:
                         exit_px = active_sl
                         exit_ret = (entry_price - exit_px) / entry_price
+                        is_profit_lock = exit_px <= entry_price
                         self._close_position(
                             pos, b, exit_px, exit_ret, atr_entry,
-                            "structural_stop", f"触及结构止损点 {exit_px} 离场"
+                            "trailing_profit_stop" if is_profit_lock else "structural_stop",
+                            f"触及移动保本/锁利线 {exit_px} 离场" if is_profit_lock else f"触及结构止损点 {exit_px} 离场"
                         )
                         exited = True
                         break
@@ -321,60 +355,63 @@ class PaperLedger:
                     exited = True
                     break
 
-                # 3. Dynamic R-Multiple Trailing & Breakeven Protection (Run 35/36 validated)
-                if s_mult > 0:
-                    fav_pts = hm - entry_price
-                    best_p = max(best_p, hm)
-                    pos["best_price"] = best_p
-                    if fav_pts >= 2.0 * risk:
-                        active_sl = max(active_sl, entry_price)
-                        pos["breakeven_armed"] = True
-                    if fav_pts >= 3.0 * risk:
-                        trail_sl = round(best_p - 1.2 * risk, 2)
-                        active_sl = max(active_sl, trail_sl)
-                else:
-                    fav_pts = entry_price - lm
-                    best_p = min(best_p, lm)
-                    pos["best_price"] = best_p
-                    if fav_pts >= 2.0 * risk:
-                        active_sl = min(active_sl, entry_price)
-                        pos["breakeven_armed"] = True
-                    if fav_pts >= 3.0 * risk:
-                        trail_sl = round(best_p + 1.2 * risk, 2)
-                        active_sl = min(active_sl, trail_sl)
+                # 3. 更新最大顺向浮盈 (MFE)
+                fav_pts = (hm - entry_price) if s_mult > 0 else (entry_price - lm)
+                best_fav = float(pos.get("best_fav_pts") or 0.0)
+                if fav_pts > best_fav:
+                    best_fav = fav_pts
+                pos["best_fav_pts"] = round(best_fav, 2)
 
-                pos["active_stop_price"] = active_sl
+                # 计算微观均线减速信号 (run43 MFE 解剖最高信噪比特征: SNR 3.18x)
+                sp_now = s_mult * (ma3[idx] - ma5[idx]) if (ma3[idx] is not None and ma5[idx] is not None) else 0.0
+                sp_prev1 = s_mult * (ma3[idx - 1] - ma5[idx - 1]) if (idx >= 1 and ma3[idx - 1] is not None and ma5[idx - 1] is not None) else 0.0
+                shrink_1 = sp_now < sp_prev1
+                brk_ma3 = (cm < ma3[idx]) if s_mult > 0 else (cm > ma3[idx]) if ma3[idx] is not None else False
+                combo_decel = shrink_1 and brk_ma3
+                brk_ma5 = ((ma3[idx] < ma5[idx] and cm < ma5[idx]) if s_mult > 0 else (ma3[idx] > ma5[idx] and cm > ma5[idx])) if (ma3[idx] is not None and ma5[idx] is not None) else False
 
-                # 4. Profit retracement 50% fallback (if +2% reached)
+                # 4. run43 X1_mfe_decel 离场判定 (浮盈 >=2.5R 且触发 combo_decel 顶峰锁利; 或 >=3.0R 且逆破 MA5 保底)
+                if (best_fav >= 2.5 * risk and combo_decel) or (best_fav >= 3.0 * risk and brk_ma5):
+                    exit_px = cm
+                    reason_tag = "mfe_decel_exit" if combo_decel else "ma5_cross_3r"
+                    reason_desc = (
+                        f"浮盈达 +{best_fav/risk:.1f}R 后触发 MFE 顶峰均线衰竭 (MA3-5张口收缩+收破MA3) 主动止盈"
+                        if combo_decel
+                        else f"浮盈达 +{best_fav/risk:.1f}R 顺势跌破 MA5 保底离场"
+                    )
+                    self._close_position(pos, b, exit_px, close_ret, atr_entry, reason_tag, reason_desc)
+                    exited = True
+                    break
+
+                # 5. 移动止损提档 (>=2R 保本锁 +0.2R; >=3R 锁 50% 峰值)
+                new_sl_p = active_sl
+                if best_fav >= 3.0 * risk:
+                    trail_sl = (entry_price + 0.50 * best_fav) if s_mult > 0 else (entry_price - 0.50 * best_fav)
+                    new_sl_p = max(new_sl_p, trail_sl) if s_mult > 0 else min(new_sl_p, trail_sl)
+                    pos["breakeven_armed"] = True
+                elif best_fav >= 2.0 * risk:
+                    be_sl = (entry_price + 0.2 * risk) if s_mult > 0 else (entry_price - 0.2 * risk)
+                    new_sl_p = max(new_sl_p, be_sl) if s_mult > 0 else min(new_sl_p, be_sl)
+                    pos["breakeven_armed"] = True
+
+                # 柱内冲高回吐即时检查 (当根收盘回吐跌破新止损立即离场，严禁伪造成跳空)
+                if new_sl_p != active_sl:
+                    if (s_mult > 0 and cm <= new_sl_p) or (s_mult < 0 and cm >= new_sl_p):
+                        exit_px = cm
+                        self._close_position(
+                            pos, b, exit_px, close_ret, atr_entry,
+                            "sl_intrabar_retrace", f"浮盈提档后当根柱内回吐击穿移动止损 {new_sl_p:.2f} 保护离场"
+                        )
+                        exited = True
+                        break
+
+                active_sl = new_sl_p
+                pos["active_stop_price"] = round(active_sl, 2)
+
                 new_mfe = max(prev_mfe, bar_best_ret)
                 new_mae = min(prev_mae, bar_worst_ret)
                 pos["mfe_pct"] = round(new_mfe, 6)
                 pos["mae_pct"] = round(new_mae, 6)
-
-                if prev_mfe >= 0.02:
-                    retrace_stop_ret = 0.5 * prev_mfe
-                    if bar_worst_ret <= retrace_stop_ret:
-                        exit_px = round(entry_price * (1.0 + s_mult * retrace_stop_ret), 2)
-                        self._close_position(
-                            pos, b, exit_px, retrace_stop_ret, atr_entry,
-                            "profit_retrace_50pct", f"浮盈达 +{prev_mfe*100:.2f}% 后利润回撤 50% 离场"
-                        )
-                        exited = True
-                        break
-
-                # 5. Completed bar MA3 reverse cross MA5
-                m3_v, m5_v = ma3[idx], ma5[idx]
-                if m3_v is not None and m5_v is not None and pos["hold_bars"] >= 3:
-                    cross_against = (m3_v < m5_v) if s_mult > 0 else (m3_v > m5_v)
-                    if cross_against:
-                        exit_px = float(b["close"])
-                        self._close_position(
-                            pos, b, exit_px, close_ret, atr_entry,
-                            "ma3_cross_ma5", "MA3 反向交叉 MA5 离场"
-                        )
-                        exited = True
-                        break
-
                 pos["unrealized_return_pct"] = round(close_ret, 6)
                 pos["unrealized_return_atr"] = round(
                     s_mult * (float(b["close"]) - entry_price) / atr_entry if atr_entry > 0 else 0.0, 3

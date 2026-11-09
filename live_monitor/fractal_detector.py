@@ -47,6 +47,61 @@ FRACTAL_TOP5_PAIRS = [
 ]
 
 
+RESONANCE_LOOKBACK = 6
+RESONANCE_SYNC = 3
+
+
+def true_local_bend(
+    series: list[float | None], i: int, direction: int, lookback: int = 8
+) -> tuple[int, float] | None:
+    """严格遵循 run43 与 research-ui/aesthetic/features.py 的 local_bend 定义：
+    1. 窗口内必须存在前期顺势速度 pace > 0；
+    2. 存在回落/走平谷底 trough < pace；
+    3. 当前斜率已从谷底回升 (slopes[-1] > trough) 且方向为正 (slopes[-1] > 0)；
+    4. 返回 (谷底距今根数 ago, 回调深度 depth = 1 - trough / pace)。
+    """
+    if i < lookback + 1:
+        return None
+    slopes: list[float] = []
+    for j in range(i - lookback, i + 1):
+        a, b = series[j], series[j - 1]
+        if a is None or b is None:
+            return None
+        slopes.append(direction * (a - b))
+    past = slopes[:-1]
+    k = min(range(len(past)), key=lambda t: past[t])
+    trough = past[k]
+    pace = max(slopes[: k + 1])
+    if slopes[-1] <= trough or slopes[-1] <= 0 or pace <= 0 or trough >= pace:
+        return None
+    ago = lookback - k
+    depth = max(0.0, min(2.0, 1.0 - trough / pace))
+    return ago, depth
+
+
+def check_true_turn_sync(
+    M_micro: dict[int, list[float | None]], idx_m: int, side: int, min_depth: float = 0.25
+) -> bool:
+    """检查 MA3, MA5, MA10, MA20 是否在 RESONANCE_SYNC (3根) 窗口内发生真实的谷底共振翘头 (run43 标准)。"""
+    bends: dict[int, tuple[int, float]] = {}
+    for p in (3, 5, 10, 20):
+        b = true_local_bend(M_micro[p], idx_m, side, lookback=RESONANCE_LOOKBACK)
+        if b is not None and b[1] >= min_depth:
+            bends[p] = b
+    if len(bends) < 2:
+        return False
+    agos = [v[0] for v in bends.values()]
+    for idx_a in range(len(agos)):
+        synced = sum(1 for idx_b in range(len(agos)) if abs(agos[idx_a] - agos[idx_b]) <= RESONANCE_SYNC)
+        if synced >= 2:
+            m3_now, m3_prev = M_micro[3][idx_m], M_micro[3][idx_m - 1]
+            m5_now, m5_prev = M_micro[5][idx_m], M_micro[5][idx_m - 1]
+            if m3_now is not None and m3_prev is not None and m5_now is not None and m5_prev is not None:
+                if side * (m3_now - m3_prev) > 0 and side * (m5_now - m5_prev) >= 0:
+                    return True
+    return False
+
+
 def find_last_closed_macro_idx(
     macro_times: list[int],
     t_micro: int,
@@ -156,6 +211,7 @@ def evaluate_fractal_penetration(
 
     m3_m, m5_m = m3_m_list[target_m_idx], m5_m_list[target_m_idx]
     m10_m = m10_m_list[target_m_idx]
+    m20_m = m20_m_list[target_m_idx]
     prev_m3_m = m3_m_list[target_m_idx - 1] if target_m_idx > 0 else m3_m
     if m3_m is None or m5_m is None or prev_m3_m is None:
         return []
@@ -191,147 +247,157 @@ def evaluate_fractal_penetration(
     if any(x is None for x in (m5_M, m10_M, m20_M, m35_M, m60_M, m35_M_prev, m20_M_prev)):
         return []
 
-    # Macro trend environment:
-    # Short: MA20 < MA35 and MA35 sloping downwards
+    # 1. Macro trend environment (run43 F0/F1/F2 顺势与反横盘震荡过滤)
     is_short_env = (m20_M < m35_M) and (m35_M <= m35_M_prev)
-    # Long: MA20 > MA35 and MA35 sloping upwards
     is_long_env = (m20_M > m35_M) and (m35_M >= m35_M_prev)
-
     if not (is_short_env or is_long_env):
         return []
 
-    # Macro MA angle expansion & curvature (多 MA 动态走势系统)
-    spread_M = abs(m20_M - m35_M)
-    spread_M_prev = abs(m20_M_prev - m35_M_prev)
-    is_expanding = (spread_M >= spread_M_prev)
-    macro_ma_status = "发散加速" if is_expanding else "收敛减缓"
+    side = -1 if is_short_env else +1
+
+    # F0: 大周期斜率、曲率与防暴冲
+    m20_prev2 = m20_M_list[idx_M - 2] if idx_M >= 2 else m20_M
+    m20_prev4 = m20_M_list[idx_M - 4] if idx_M >= 4 else m20_prev2
+    slope_m20 = (m20_M - m20_prev2) / at_M
+    prev_slope = (m20_prev2 - m20_prev4) / at_M
+    curvature_m20 = slope_m20 - prev_slope
+    fan_spread = abs(m20_M - m60_M) / at_M
+
+    m20_prev5 = m20_M_list[idx_M - 5] if idx_M >= 5 else m20_prev4
+    m20_prev10 = m20_M_list[idx_M - 10] if idx_M >= 10 else m20_prev5
+    d5_recent = (m20_M - m20_prev5) / at_M if idx_M >= 5 else slope_m20
+    d5_prior = (m20_prev5 - m20_prev10) / at_M if idx_M >= 10 else slope_m20
+    true_trend_accel = abs(d5_recent - d5_prior)
+
+    if is_long_env:
+        if slope_m20 <= 0.05 or curvature_m20 < -0.15 or fan_spread > 3.5 or true_trend_accel > 1.2:
+            return []
+    else:
+        if slope_m20 >= -0.05 or curvature_m20 > 0.15 or fan_spread > 3.5 or true_trend_accel > 1.2:
+            return []
+
+    # F1: MA20/MA35/MA60 三线严格顺序排列 + MA60 不逆势走坏
+    m60_prev5 = m60_M_list[idx_M - 5] if idx_M >= 5 else m60_M
+    if m60_prev5 is None:
+        return []
+    slope_m60_5 = side * (m60_M - m60_prev5) / at_M
+    if side == 1:
+        if not (m20_M > m35_M > m60_M) or slope_m60_5 < -0.05:
+            return []
+    else:
+        if not (m20_M < m35_M < m60_M) or slope_m60_5 < -0.05:
+            return []
+
+    # F2: 反横盘纠缠闸门 (扇面最小张开度 >= 0.45 ATR + 过去 15 根内 MA10/MA20 交叉次数 <= 1)
+    if fan_spread < 0.45:
+        return []
+    cross_cnt = 0
+    for k in range(max(1, idx_M - 14), idx_M + 1):
+        c10_cur, c20_cur = m10_M_list[k], m20_M_list[k]
+        c10_prv, c20_prv = m10_M_list[k - 1], m20_M_list[k - 1]
+        if c10_cur is not None and c20_cur is not None and c10_prv is not None and c20_prv is not None:
+            d_curr = c10_cur - c20_cur
+            d_prev = c10_prv - c20_prv
+            if d_curr * d_prev <= 0 and (abs(d_curr) > 1e-9 or abs(d_prev) > 1e-9):
+                cross_cnt += 1
+    if cross_cnt >= 2:
+        return []
 
     om = opens_m[target_m_idx]
     hm = highs_m[target_m_idx]
     lm = lows_m[target_m_idx]
     cm = closes_m[target_m_idx]
     bar_range = hm - lm
+    if bar_range <= 0:
+        return []
 
-    detected: list[dict[str, Any]] = []
+    upper_wick = hm - max(om, cm)
+    lower_wick = min(om, cm) - lm
+    prev_hm = highs_m[target_m_idx - 1] if target_m_idx > 0 else hm
+    prev_lm = lows_m[target_m_idx - 1] if target_m_idx > 0 else lm
 
-    # 3. Check Short condition
-    if is_short_env:
-        # Touch MA zone on macro: micro high touches or approaches macro MA5, MA10, or MA20
-        touch_ma = (
-            (hm >= m5_M - 0.25 * at_M)
-            or (hm >= m10_M - 0.25 * at_M)
-            or (hm >= m20_M - 0.45 * at_M)
-        )
-        # Micro rejection: upper wick >= 30% of bar range (0010 Probe Wick), bearish bar below micro MA5, or micro MA3 hooked down
-        upper_wick = hm - max(om, cm)
-        rejection_wick = (upper_wick >= 0.3 * bar_range and bar_range > 0)
-        rejection_bear = (cm < om and cm < m5_m)
-        rejection_ma3 = (m3_m < prev_m3_m and cm < om)
-        rejection = rejection_wick or rejection_bear or rejection_ma3
+    # 2. 有界支撑/阻力带 (S1: 做空要求收盘不破 MA35 且最高价不越过 MA35 + 0.5*ATR; 做多镜像对称)
+    if side == -1:
+        touch_legacy = (hm >= m5_M - 0.2 * at_M) or (hm >= m10_M - 0.2 * at_M) or (hm >= m20_M - 0.4 * at_M)
+        touch_bounded = touch_legacy and (cm <= m35_M) and (hm <= m35_M + 0.5 * at_M)
+    else:
+        touch_legacy = (lm <= m5_M + 0.2 * at_M) or (lm <= m10_M + 0.2 * at_M) or (lm <= m20_M + 0.4 * at_M)
+        touch_bounded = touch_legacy and (cm >= m35_M) and (lm >= m35_M - 0.5 * at_M)
+    if not touch_bounded:
+        return []
 
-        if touch_ma and rejection:
-            entry_p = cm
-            prev_hm = highs_m[target_m_idx - 1] if target_m_idx > 0 else hm
-            sl_p = round(max(hm, prev_hm) + 1.0, 2)
-            risk = round(sl_p - entry_p, 2)
-            if risk < 0.2 * at_m:
-                risk = round(0.5 * at_m, 2)
-                sl_p = round(entry_p + risk, 2)
+    # 3. 带方向符号的黄金距离甜蜜区 (S3: 顺势微脱离但不可跌破，且离 MA10 不超标)
+    if m20_m is None or m10_m is None:
+        return []
+    signed_dist_m20 = side * (cm - m20_m) / at_m
+    signed_dist_m10 = side * (cm - m10_m) / at_m
+    if not ((-0.3 <= signed_dist_m20 <= 1.2) and (signed_dist_m10 <= 1.0)):
+        return []
 
-            is_micro_sync = (m3_m < m5_m) and (m10_m is not None and m5_m <= m10_m)
-            stars = 3 + (1 if rejection_wick else 0) + (1 if is_expanding and is_micro_sync else 0)
-            star_label = "★" * stars + "☆" * (5 - stars)
+    # 4. 微观触发器 (run43 S4B_pure_sync: 严格要求多MA谷底共振拐头 + 顺势K线突破MA5；探刺好K仅作五星共振加成)
+    M_micro = {3: m3_m_list, 5: m5_m_list, 10: m10_m_list, 20: m20_m_list}
+    is_converged = (max(m3_m, m5_m, m10_m) - min(m3_m, m5_m, m10_m)) <= 0.8 * at_m
+    turn_synced = check_true_turn_sync(M_micro, target_m_idx, side)
 
-            if rejection_wick:
-                rej_reason = "👑 0010好K探刺拒止"
-            elif rejection_bear:
-                rej_reason = "反包跌破MA5"
-            else:
-                rej_reason = "MA3勾头转跌"
+    if side == -1:
+        pure_wick_trig = (upper_wick >= 0.25 * bar_range) and (cm <= lm + 0.45 * bar_range)
+        pure_sync_trig = is_converged and turn_synced and (cm < om) and (cm < m5_m)
+    else:
+        pure_wick_trig = (lower_wick >= 0.25 * bar_range) and (cm >= lm + 0.55 * bar_range)
+        pure_sync_trig = is_converged and turn_synced and (cm > om) and (cm > m5_m)
 
-            sig = _build_fractal_signal_dict(
-                micro_bars,
-                target_m_idx,
-                symbol=symbol,
-                contract_id=contract_id,
-                name=name,
-                macro_tf=macro_tf,
-                micro_tf=micro_tf,
-                direction="short",
-                pair_role=pair_role,
-                pair_tag=pair_tag,
-                entry_p=entry_p,
-                sl_p=sl_p,
-                risk=risk,
-                at_m=at_m,
-                at_M=at_M,
-                macro_ma={"m5": m5_M, "m10": m10_M, "m20": m20_M, "m35": m35_M, "m60": m60_M},
-                rejection_reason=rej_reason,
-                is_probe_wick=rejection_wick,
-                ma_dynamic_stars=star_label,
-                macro_status=macro_ma_status,
-            )
-            detected.append(sig)
+    trigger = pure_sync_trig
+    if not trigger:
+        return []
 
-    # 4. Check Long condition
-    elif is_long_env:
-        # Touch MA zone on macro: micro low touches or approaches macro MA5, MA10, or MA20
-        touch_ma = (
-            (lm <= m5_M + 0.25 * at_M)
-            or (lm <= m10_M + 0.25 * at_M)
-            or (lm <= m20_M + 0.45 * at_M)
-        )
-        lower_wick = min(om, cm) - lm
-        rejection_wick = (lower_wick >= 0.3 * bar_range and bar_range > 0)
-        rejection_bull = (cm > om and cm > m5_m)
-        rejection_ma3 = (m3_m > prev_m3_m and cm > om)
-        rejection = rejection_wick or rejection_bull or rejection_ma3
+    # 5. 结构止损与风险定义
+    tick_size = 1.0
+    entry_p = cm
+    sl_p = round((max(hm, prev_hm) + tick_size) if side == -1 else (min(lm, prev_lm) - tick_size), 2)
+    risk = round(abs(entry_p - sl_p), 2)
+    if risk < 0.5 * at_m:
+        risk = round(0.5 * at_m, 2)
+        sl_p = round((entry_p + risk) if side == -1 else (entry_p - risk), 2)
 
-        if touch_ma and rejection:
-            entry_p = cm
-            prev_lm = lows_m[target_m_idx - 1] if target_m_idx > 0 else lm
-            sl_p = round(min(lm, prev_lm) - 1.0, 2)
-            risk = round(entry_p - sl_p, 2)
-            if risk < 0.2 * at_m:
-                risk = round(0.5 * at_m, 2)
-                sl_p = round(entry_p - risk, 2)
+    rej_reason = "🔥 均线拐头+探刺双共振(S4B+Wick)" if pure_wick_trig else "⚡ 多MA谷底共振拐头(S4B)"
+    star_label = "★★★★★" if pure_wick_trig else "★★★★☆"
+    macro_ma_status = "扇面展开反纠缠(F2)"
 
-            is_micro_sync = (m3_m > m5_m) and (m10_m is not None and m5_m >= m10_m)
-            stars = 3 + (1 if rejection_wick else 0) + (1 if is_expanding and is_micro_sync else 0)
-            star_label = "★" * stars + "☆" * (5 - stars)
-
-            if rejection_wick:
-                rej_reason = "👑 0010好K探刺拒止"
-            elif rejection_bull:
-                rej_reason = "反包突破MA5"
-            else:
-                rej_reason = "MA3勾头转涨"
-
-            sig = _build_fractal_signal_dict(
-                micro_bars,
-                target_m_idx,
-                symbol=symbol,
-                contract_id=contract_id,
-                name=name,
-                macro_tf=macro_tf,
-                micro_tf=micro_tf,
-                direction="long",
-                pair_role=pair_role,
-                pair_tag=pair_tag,
-                entry_p=entry_p,
-                sl_p=sl_p,
-                risk=risk,
-                at_m=at_m,
-                at_M=at_M,
-                macro_ma={"m5": m5_M, "m10": m10_M, "m20": m20_M, "m35": m35_M, "m60": m60_M},
-                rejection_reason=rej_reason,
-                is_probe_wick=rejection_wick,
-                ma_dynamic_stars=star_label,
-                macro_status=macro_ma_status,
-            )
-            detected.append(sig)
-
-    return detected
+    sig = _build_fractal_signal_dict(
+        micro_bars,
+        target_m_idx,
+        symbol=symbol,
+        contract_id=contract_id,
+        name=name,
+        macro_tf=macro_tf,
+        micro_tf=micro_tf,
+        direction="short" if side == -1 else "long",
+        pair_role=pair_role,
+        pair_tag=pair_tag,
+        entry_p=entry_p,
+        sl_p=sl_p,
+        risk=risk,
+        at_m=at_m,
+        at_M=at_M,
+        macro_ma={"m5": m5_M, "m10": m10_M, "m20": m20_M, "m35": m35_M, "m60": m60_M},
+        rejection_reason=rej_reason,
+        is_probe_wick=pure_wick_trig,
+        ma_dynamic_stars=star_label,
+        macro_status=macro_ma_status,
+    )
+    # 注入 run43 专属特征字段
+    sig["metrics"]["run43"] = {
+        "entry_mode": "S4B_pure_sync",
+        "sideways_filter": "F2_anti_chop",
+        "macro_bar_time": int(macro_bars[idx_M]["time"]),
+        "fan_spread": round(fan_spread, 3),
+        "ma10_ma20_cross_cnt": cross_cnt,
+        "signed_dist_m20": round(signed_dist_m20, 3),
+        "signed_dist_m10": round(signed_dist_m10, 3),
+        "pure_wick_trig": pure_wick_trig,
+        "pure_sync_trig": pure_sync_trig,
+    }
+    return [sig]
 
 
 def _build_fractal_signal_dict(
@@ -401,7 +467,7 @@ def _build_fractal_signal_dict(
         })
 
     sig_id = f"FP_{symbol.replace('@', '_').replace('.', '_')}_{macro_tf}_{micro_tf}_{sig_time}_{direction}"
-    tier_label = f"👑 0010好K探刺 · {pair_role}" if is_probe_wick else f"⚡ 跨周期穿透 · {pair_role}"
+    tier_label = f"🔥 双共振S4B · {pair_role}" if is_probe_wick else f"⚡ S4B均线共振 · {pair_role}"
     note_str = (
         f"[{tier_label}] {name} ({symbol}) {macro_tf}->{micro_tf} {dir_cn} | "
         f"宏观 {macro_tf} 顺势({macro_status})触及 S 均线带 + 微观 {micro_tf} {rejection_reason} | "
@@ -411,7 +477,7 @@ def _build_fractal_signal_dict(
     return {
         "signal_id": sig_id,
         "signal_type": "fractal_penetration",
-        "tier": "tier1_action" if is_probe_wick else "tier2_watch",
+        "tier": "tier1_action",
         "tier_label": tier_label,
         "is_probe_wick": is_probe_wick,
         "ma_dynamic_stars": ma_dynamic_stars,

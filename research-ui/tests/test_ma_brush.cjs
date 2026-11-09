@@ -116,8 +116,14 @@ assert.equal(ui.maSegmentFromDrag(5, bars[2], bars[3], 'bad'), null,
   'an incomplete bar cannot become a segment endpoint');
 assert.equal(ui.maSegmentFromDrag(5, bars[0], bars[3], 'crosses-incomplete'), null,
   'a segment cannot silently span an incomplete bar');
-assert.equal(ui.maSegmentFromDrag(300, bars[0], bars[1], 'unsupported'), null,
+assert.equal(ui.maSegmentFromDrag(7, bars[0], bars[1], 'unsupported'), null,
   'only MA periods supported by the persisted v2 contract can be saved');
+for (const period of [300, 600]) {
+  state.maCache.set(period, new Map(bars.map(row => [row.time, 50])));
+  assert.equal(ui.maSegmentFromDrag(period, bars[0], bars[1], `ma${period}`)?.period, period,
+    `MA${period} shown on the chart can be highlighted (ZPJ 2026-11-07)`);
+  state.maCache.delete(period);
+}
 
 const saved = ui.sampleToDraft({ ma_segments: [{
   id: 'frozen-1', period: 5, start_time: 10, end_time: 40, semantic_role: 'unclassified', note: 'recheck',

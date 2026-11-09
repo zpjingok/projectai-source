@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Review — mockup v4</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1d232b; --muted:#6b7480; --line:#e3e6eb;
+  --accent:#2f6fde; --accent-soft:#e8f0fd; --up:#e0322b; --down:#1d232b;
+  --good:#1f9d55; --bad:#d64545; --soso:#c98a12; --veil:#eceef1; --needle:#e0322b;
+  --trend:#2f6fde; --spen:#e07b00; --evo:#7b3fe4; --exitk:#d64545; --entryk:#0e8a8a;
+  --pass:#2f6fde; --fail:#eef0f3;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",Roboto,"Microsoft YaHei",sans-serif;
+  color:var(--ink);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-size:13px}
+button{font:inherit}
+.zh{color:var(--muted);font-size:.86em;font-weight:400}
+.zh-block{display:block;color:var(--muted);font-size:.82em;font-weight:400;margin-top:1px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:none;border-right:1px solid var(--line);background:#fff;padding:5px 10px;cursor:pointer}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button.on .zh{color:#dce7fb}
+.seg button .n{font-variant-numeric:tabular-nums;color:var(--muted);margin-left:3px}
+.seg button.on .n{color:#dce7fb}
+select,input[type=text]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.hgroup{display:flex;align-items:center;gap:6px}
+.live{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+.live .dotlive{width:8px;height:8px;border-radius:50%;background:var(--good)}
+.badge-new{background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
+.mock-note{margin:8px 16px 0;padding:7px 10px;border:1px dashed #d9b44a;background:#fffaf0;border-radius:6px;color:#7a5a00;font-size:12px}
+main{display:grid;grid-template-columns:250px minmax(0,1fr) 350px;gap:12px;padding:12px 16px 20px}
+@media (max-width:1180px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+/* queue */
+.queue{padding:8px;display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+.queue h2{font-size:13px;margin:2px 0 4px}
+.qfilters{display:flex;flex-direction:column;gap:5px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.qfilters .seg button{padding:3px 7px;font-size:12px}
+.qfilters select{width:100%;font-size:12px}
+.qdate{font-size:11px;color:var(--muted);margin:6px 2px 0;font-weight:600}
+.qrow{display:grid;grid-template-columns:38px 1fr auto;gap:6px;align-items:center;border:1px solid transparent;border-radius:6px;padding:4px 6px;cursor:pointer;background:none;text-align:left;width:100%}
+.qrow:hover{background:#f6f8fb}
+.qrow.active{border-color:var(--accent);background:var(--accent-soft)}
+.qrow .tm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.qrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qrow .pr{font-size:11px;color:var(--muted)}
+.qrow .rt{font-size:12px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.dir{display:inline-block;border-radius:4px;padding:0 5px;font-size:11px;font-weight:600}
+.dir.long{background:#fde8e7;color:var(--up)}.dir.short{background:#e6f4ec;color:var(--good)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c3c8cf;vertical-align:middle}
+.dot.good{background:var(--good)}.dot.bad{background:var(--bad)}.dot.soso{background:var(--soso)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+/* charts */
+.charts{padding:8px 10px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.chart-head strong{font-size:13px}
+.tfchips{display:inline-flex;gap:4px;flex-wrap:wrap}
+.tfchip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 9px;cursor:pointer;font-size:12px}
+.tfchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.badge{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:#fafbfc}
+.badge.ref{border-color:#d9b44a;background:#fffaf0;color:#7a5a00}
+svg.chart{display:block;width:100%;touch-action:none;user-select:none;cursor:grab}
+svg.chart.tool{cursor:crosshair}
+svg.chart.panning{cursor:grabbing}
+.toolbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:4px 0}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:12px;border-left-width:4px}
+.tbtn[disabled]{opacity:.45;cursor:not-allowed}
+.tbtn.on{color:#fff}
+.tbtn.on .zh,.tbtn.on kbd{color:#fff;border-color:#fff8}
+.toolbar .hint{color:var(--muted);font-size:12px;margin-left:auto}
+.toolbar.nudge{outline:2px solid var(--bad);outline-offset:2px;border-radius:6px}
+kbd{display:inline-block;font:11px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:3px;padding:0 4px;margin-left:3px;color:var(--muted)}
+.readout{font:12px ui-monospace,Menlo,monospace;color:var(--muted);min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:3px}
+.toggles{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+/* side */
+.side{display:flex;flex-direction:column;align-self:start;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:hidden}
+.side-top{padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+.side-mid{padding:10px 12px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px;min-height:120px}
+.side-bot{padding:10px 12px;border-top:1px solid var(--line);overflow:auto;max-height:52vh;display:flex;flex-direction:column;gap:8px;background:#fcfcfd}
+.side h2{font-size:13px;margin:0 0 5px}
+.cand-title{font-size:15px;font-weight:600}
+.qmeta{color:var(--muted);font-size:12px;margin-top:2px}
+.labels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.lbtn{border:1px solid var(--line);border-radius:8px;padding:7px 4px;background:#fff;cursor:pointer;font-weight:600}
+.lbtn.good.sel{background:var(--good);color:#fff;border-color:var(--good)}
+.lbtn.bad.sel{background:var(--bad);color:#fff;border-color:var(--bad)}
+.lbtn.soso.sel{background:var(--soso);color:#fff;border-color:var(--soso)}
+.lbtn.sel .zh-block,.lbtn.sel kbd{color:#fff;border-color:#fff8}
+.reasons{display:flex;flex-wrap:wrap;gap:5px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;cursor:pointer;font-size:12px}
+.chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chip .gt{font-size:10px;color:#8a929c;margin-left:3px}
+.addreason{display:flex;gap:5px;margin-top:5px}
+.addreason input{flex:1;font-size:12px}
+textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:6px;padding:6px;resize:vertical;min-height:36px}
+.marks{display:flex;flex-direction:column;gap:6px}
+.mark{border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:6px;background:#fff}
+.mark-top{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12px}
+.mark textarea{margin-top:4px;min-height:28px;font-size:12px}
+.x{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px}
+table.mini{border-collapse:collapse;width:100%;font-size:12px}
+table.mini td,table.mini th{padding:3px 3px;border-bottom:1px solid #f0f1f4;text-align:left}
+table.mini td.v,table.mini th.v{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+details summary{cursor:pointer;font-weight:600;font-size:13px}
+.result{border:1px solid var(--line);border-radius:8px;padding:7px 8px;background:#fff}
+.result h3{font-size:12px;margin:0 0 3px}
+.r-big{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.r-big.pos{color:var(--good)}.r-big.neg{color:var(--bad)}
+.srcnote{font-size:11px;color:var(--muted)}
+.filing{border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:7px;background:#fff}
+.file-row{display:grid;grid-template-columns:18px 1fr;gap:6px;align-items:start}
+.file-row.off{opacity:.5}
+.why{font-size:11px;color:var(--muted)}
+.radios{display:flex;gap:8px;font-size:12px;margin-top:3px;flex-wrap:wrap}
+.file-btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:8px;padding:8px;font-weight:600;cursor:pointer}
+.file-btn[disabled]{opacity:.35;cursor:not-allowed}
+.file-btn .zh-block{color:#d5d9de}
+.filed{font-size:12px;color:var(--good)}
+.next{width:100%;border:none;background:var(--accent);color:#fff;border-radius:8px;padding:8px;font-weight:600;cursor:pointer}
+.next .zh-block{color:#dce7fb}
+.wait{color:var(--muted);font-size:12px;text-align:center;padding:10px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.help{position:relative}
+.help-pop{position:absolute;right:0;top:28px;z-index:5;width:330px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 24px #0002;padding:10px;font-size:12px;line-height:1.7;color:var(--ink)}
+/* ledger */
+.ledger{padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.lfilters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{padding:10px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.grid3 .card,.eq,.ltable{padding:10px}
+.ltable{overflow:auto;max-height:520px}
+.warn{font-size:12px;color:#7a5a00}
+</style>
+</head>
+<body>
+<header>
+  <h1>Model Review <span class="zh">模型复盘</span></h1>
+  <div class="seg" id="tabs">
+    <button data-tab="review" class="on">Review <span class="zh">复盘</span></button>
+    <button data-tab="ledger">Paper ledger <span class="zh">虚拟持仓</span></button>
+  </div>
+  <div class="seg" id="sources"></div>
+  <div class="hgroup"><label for="verSel">Model version <span class="zh">模型版本</span></label><select id="verSel"></select></div>
+  <div class="live" id="live"></div>
+  <div class="hgroup help"><span id="progress" class="qmeta"></span><button class="mini-btn" id="helpBtn" title="Keys 快捷键">?</button><div class="help-pop" id="helpPop" hidden></div></div>
+</header>
+<div class="mock-note" id="mockNote"></div>
+<section id="reviewView">
+<main>
+  <nav class="card queue" id="queue"></nav>
+  <section class="card charts" id="charts"></section>
+  <aside class="card side" id="side"><div class="side-top" id="sideTop"></div><div class="side-mid" id="sideMid"></div><div class="side-bot" id="sideBot"></div></aside>
+</main>
+</section>
+<section id="ledgerView" hidden><div class="ledger" id="ledger"></div></section>
+<script>
+const DATA=/*__DATA__*/null;
+const D=DATA, CARDS=D.cards, COLORS=D.colors, PERIODS=Object.keys(COLORS), GATES=D.gates, EXITN=D.exit_names;
+const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtT=ts=>{const d=new Date((ts+8*3600)*1000);const p=n=>String(n).padStart(2,'0');return `${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;};
+const fmtP=v=>v==null?'—':(Math.abs(v)>=1000?(+v).toFixed(0):Math.abs(v)>=100?(+v).toFixed(1):(+v).toFixed(2));
+const fmtR=r=>r==null?'—':`${r>=0?'+':''}${(+r).toFixed(2)}R`;
+const SOURCES=[['live','Live signals','实时信号'],['hist','History','历史候选'],['batch','Sample batches','样本批次']];
+const LABELS={good:['Good','好','Q'],bad:['Bad','差','W'],soso:['So-so','一般','E']};
+const LABEL_KEYS={q:'good',w:'bad',e:'soso'};
+// Reason chips, each tied to the run 43 layer it most likely points at (shown small on the chip).
+const REASONS={
+  good:[['Multi-MA sync turn','多均线同步拐头','sync'],['Clean pullback','回踩到位','s1'],['Macro with trend','大周期顺势','f0'],['Decisive bar','K线干脆','kbar'],['Early position','位置早','s3']],
+  bad:[['Long wicks','影线毛刺多','kbar'],['Prior high close','前高压制',null],['Sluggish','拖沓','sync'],['Too late','位置太晚','s3'],['MAs tangled','均线缠绕','f2'],['Macro flattening','大周期走平','f0']],
+};
+const GATE_NAME=Object.fromEntries(GATES.map(g=>[g[0],g]));
+const GATE_SHORT={env:'Trend',f0:'Slope',f1:'Order',f2:'Anti-chop',s1:'Zone',s3:'Sweet',conv:'Conv',sync:'Sync',kbar:'Trig K'};
+const GATE_RAW={f0:['macro_slope','macro_curv','fan','accel'],f1:['ma60_slope'],f2:['fan','crosses_15'],s3:['sweet_m20','sweet_m10'],conv:['spread_ma3_10']};
+// Pens: the workbench's roles; keys are provisional (ZPJ decides the keymap later).
+const PENS={
+  trend:{key:'1',en:'Trend pen',zh:'趋势线笔',role:'trend_context',color:'var(--trend)',kind:'ma',side:'before'},
+  spen:{key:'2',en:'S pen',zh:'S 线笔',role:'pullback_end_evidence',color:'var(--spen)',kind:'ma',side:'before'},
+  pbend:{key:'3',en:'Pullback end',zh:'回调结束点',color:'var(--spen)',kind:'point',side:'before'},
+  entryk:{key:'4',en:'Entry K box',zh:'入场K线框',color:'var(--entryk)',kind:'box',side:'before'},
+  evo:{key:'5',en:'Post-entry evolution pen',zh:'入场后演变笔',role:'post_entry_evolution',color:'var(--evo)',kind:'ma',side:'after'},
+  exitk:{key:'6',en:'Exit K box',zh:'离场K线框',color:'var(--exitk)',kind:'box',side:'after'},
+  entry:{key:'R',en:'Re-mark entry',zh:'重新标入场',color:'var(--ink)',kind:'entry',side:'any'},
+};
+const PEN_BY_KEY=Object.fromEntries(Object.entries(PENS).map(([k,p])=>[p.key.toLowerCase(),k]));
+const ROLE_COLOR={trend_context:'var(--trend)',pullback_end_evidence:'var(--spen)',post_entry_evolution:'var(--evo)'};
+const ROLE_ZH={trend_context:'趋势线笔',pullback_end_evidence:'S 线笔',post_entry_evolution:'入场后演变笔'};
+
+const S={tab:'review',source:'live',dir:'all',sym:'all',pair:'all',status:'todo',curId:null,
+  labels:{},view:{},macroSel:{},refOpen:{},marks:{},entry:{},file:{},tool:null,drag:null,pan:null,
+  showMachine:true,showOld:true,customReasons:{good:[],bad:[]},
+  pending:[],newCount:0,helpOpen:false,ledger:{dir:'all',pair:'all',sym:'all',status:'all'}};
+// Demo of a signal arriving later: hold back the newest live card until "simulate new signal" is pressed.
+{const live=CARDS.filter(c=>c.source==='live').sort((a,b)=>b.decision_time-a.decision_time);if(live.length>1)S.pending=[live[0].id];}
+const T={};let seq=0;
+const marks=c=>S.marks[c.id]||(S.marks[c.id]={items:[]});
+const fileState=c=>S.file[c.id]||(S.file[c.id]={entry:{},evo:false,evoState:'',evoBg:false,exitk:{},done:null});
+const revealed=c=>Boolean(c&&S.labels[c.id]);
+const entryIdx=c=>S.entry[c.id]?.i??c.micro.trig;
+const macroOf=c=>c.macros[S.macroSel[c.id]||0]||null;
+const refOpen=c=>S.refOpen[c.id]??true;
+const isRef=c=>Boolean(macroOf(c)&&macroOf(c).role==='reference');
+
+function chartOf(c,name){
+  if(name==='micro')return {name,tf:c.micro.tf,sec:c.micro.sec,bars:c.micro.bars,ma:c.micro.ma,cut0:c.micro.trig};
+  const m=macroOf(c);return m?{name,tf:m.tf,sec:m.sec,bars:m.bars,ma:m.ma,cut0:m.last_closed,role:m.role}:null;
+}
+const cutFor=(c,name)=>name==='micro'?entryIdx(c):macroOf(c).last_closed;
+function viewOf(c,name){const v=S.view[c.id]||(S.view[c.id]={});return v[name]||(v[name]={count:name==='macro'?80:130,off:0});}
+
+/* ---------- filters & queue ---------- */
+function sourceCards(src){return CARDS.filter(c=>c.source===src&&!S.pending.includes(c.id));}
+function statusOf(c){const f=S.file[c.id];return f?.done?'filed':S.labels[c.id]?'judged':'todo';}
+function visible(){
+  return sourceCards(S.source).filter(c=>(S.dir==='all'||(S.dir==='long'?c.direction>0:c.direction<0))
+    &&(S.sym==='all'||c.symbol===S.sym)&&(S.pair==='all'||(c.pairs||[]).some(p=>p.macro_tf+'→'+c.micro_tf===S.pair))
+    &&(S.status==='all'||statusOf(c)===S.status||c.id===S.curId)).sort((a,b)=>b.decision_time-a.decision_time);
+}
+function cur(){let v=visible();let c=byId[S.curId];if(!c||!v.includes(c)){c=v[0]||null;S.curId=c?.id||null;}return c;}
+function renderHeader(){
+  $('sources').innerHTML=SOURCES.map(([k,en,zh])=>`<button data-source="${k}" class="${S.source===k?'on':''}">${en} <span class="zh">${zh}</span><span class="n">${sourceCards(k).length}</span></button>`).join('');
+  $('verSel').innerHTML=`<option>${esc(D.version.label)}</option><option disabled>next evolved version — later 进化后的下一版（之后接入，持仓分开统计）</option>`;
+  const m=D.live_meta;
+  $('live').innerHTML=`<span class="dotlive"></span>Live · every 5 min <span class="zh">每 5 分钟</span> · updated ${esc(m.updated)} · ${m.total_signals} signals <span class="zh">条信号</span>
+    ${S.newCount?`<span class="badge-new" title="new since you opened 打开后新到">+${S.newCount} new</span>`:''}
+    ${S.pending.length?`<button class="mini-btn" data-act="arrive">Simulate a new signal <span class="zh">模拟新信号到达</span></button>`:''}`;
+  const all=CARDS.length,done=CARDS.filter(c=>S.labels[c.id]).length;
+  $('progress').innerHTML=`${done} / ${all} judged <span class="zh">已判断</span>`;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
+  $('helpPop').hidden=!S.helpOpen;
+  $('helpPop').innerHTML=`<b>Keys (provisional) 快捷键（暂定，等功能定了再统一）</b><br>Q Good 好 · W Bad 差 · E So-so 一般<br>1 trend pen 趋势线笔 · 2 S pen S 线笔 · 3 pullback end 回调结束点 · 4 entry K box 入场K线框<br>5 post-entry evolution pen 入场后演变笔 · 6 exit K box 离场K线框（判断后）<br>R re-mark entry 重新标入场 · U / ⌘Z undo 撤销 · Esc stop pen 退出画笔<br>S file selected 存入所选 · Space next 下一张 · J / K next / previous 下 / 上一条<br>Wheel = more / fewer bars 滚轮增减根数 · drag = pan 拖动平移`;
+  $('mockNote').innerHTML=`Mockup v4 — <b>Live</b>: the live monitor's own signals and paper ledger (entry / stop / exit / R are the ledger's numbers; ${m.ledger_check.same_R}/${m.ledger_check.closed} closed trades in these cards match a run 43 re-simulation). Charts are embedded for the last ${m.embedded_days} days; the ledger tab uses every trade. <b>History</b>: raw run 43 engine signals from before the ledger starts. <b>Batches</b>: 3 of your STR-V2-0012 samples (single timeframe). Nothing is saved.
+    <span class="zh-block">样式演示 v4 —「实时信号」= 实时监控自己的信号和虚拟持仓（进出场、止损、R 都直接用账本数字；这些卡里 ${m.ledger_check.same_R}/${m.ledger_check.closed} 笔已平仓交易与 run 43 重算一致）。图只内嵌最近 ${m.embedded_days} 天，虚拟持仓页用全部交易。「历史候选」= 账本开始前 run 43 引擎的原始信号。「样本批次」= 你 0012 的 3 个单周期样本。什么都不会保存。</span>`;
+}
+function renderQueue(){
+  const src=sourceCards(S.source),v=visible(),c=cur();
+  const syms=[...new Set(src.map(x=>x.symbol))].sort(),pairs=[...new Set(src.flatMap(x=>(x.pairs||[]).map(p=>p.macro_tf+'→'+x.micro_tf)))].sort();
+  const cnt=f=>src.filter(f).length;
+  const segBtn=(key,val,en,zh,n)=>`<button data-q="${key}" data-v="${val}" class="${S[key]===val?'on':''}">${en}${zh?` <span class="zh">${zh}</span>`:''}${n!=null?`<span class="n">${n}</span>`:''}</button>`;
+  let h=`<h2>Queue <span class="zh">队列</span></h2><div class="qfilters">
+    <div class="seg">${segBtn('dir','all','All','全部',src.length)}${segBtn('dir','long','Long','多',cnt(x=>x.direction>0))}${segBtn('dir','short','Short','空',cnt(x=>x.direction<0))}</div>
+    <div class="seg">${segBtn('status','todo','To judge','未判',cnt(x=>statusOf(x)==='todo'))}${segBtn('status','judged','Judged','已判',cnt(x=>statusOf(x)==='judged'))}${segBtn('status','filed','Filed','已存',cnt(x=>statusOf(x)==='filed'))}${segBtn('status','all','All','全部',null)}</div>
+    <select data-qsel="sym"><option value="all">All symbols 全部品种</option>${syms.map(s=>`<option value="${esc(s)}" ${S.sym===s?'selected':''}>${esc(s.replace('KQ.i@',''))} ${esc(src.find(x=>x.symbol===s).name.replace('加权指数',''))}</option>`).join('')}</select>
+    ${pairs.length?`<select data-qsel="pair"><option value="all">All TF pairs 全部周期对</option>${pairs.map(p=>`<option ${S.pair===p?'selected':''}>${esc(p)}</option>`).join('')}</select>`:''}
+    <div class="why">One row = one event (same symbol + bar + side; several TF pairs merged). Results show only after you judge. <span class="zh-block">一行 = 一个事件（同品种同K同方向，多个周期对合并）。判断后才显示结果。</span></div></div>`;
+  let day='';
+  for(const x of v){
+    if(x.date!==day){day=x.date;h+=`<div class="qdate">${esc(day)}</div>`;}
+    const l=S.labels[x.id],st=statusOf(x),r=x.model;
+    const res=l?(r.status==='open'?'<span class="zh">open 持仓中</span>':`<span class="${r.R>=0?'pos':'neg'}">${fmtR(r.R)}</span>`):'';
+    const pr=x.pairs?.length?x.pairs.map(p=>p.macro_tf).join('·')+' → '+x.micro_tf:(x.macros.length?x.micro_tf+' (ref '+x.macros[0].tf+')':x.micro_tf);
+    h+=`<button class="qrow ${c&&x.id===c.id?'active':''}" data-card="${esc(x.id)}"><span class="tm">${esc(x.trigger_label.slice(11))}</span>
+      <span><div class="nm">${esc(x.name.replace('加权指数',''))} <span class="dir ${x.direction>0?'long':'short'}">${x.direction>0?'多':'空'}</span></div><div class="pr">${esc(pr)}</div></span>
+      <span class="rt"><span class="dot ${l?l.label:''}"></span> ${st==='filed'?'✓':''}<br>${res}</span></button>`;
+  }
+  if(!v.length)h+=`<div class="empty">Nothing for this filter.<span class="zh-block">当前筛选下没有事件</span></div>`;
+  $('queue').innerHTML=h;
+}
+
+/* ---------- charts ---------- */
+function chartSvg(c,name,o){
+  const ch=chartOf(c,name);const bars=ch.bars,rev=revealed(c),v=viewOf(c,name);
+  const baseEnd=rev?bars.length-1:ch.cut0;
+  v.count=Math.max(20,Math.min(v.count,baseEnd+1));v.off=Math.max(0,Math.min(v.off,baseEnd-v.count+1));
+  const end=baseEnd-v.off,count=v.count,start=end-count+1;
+  const veil=rev||v.off>0?0:Math.max(2,Math.round(count*0.07));
+  const W=Math.max(360,$('charts').clientWidth-24),padR=128,padT=8,priceH=o.priceH;
+  const ROWH=9,showStrips=name==='micro',H=priceH+18+(showStrips?(GATES.length+1)*(ROWH+2)+14:0),stripTop=priceH+20;
+  // Price scale follows the visible bars; MAs widen it by at most 12% of that range, so far-away MA300/600 don't squash the candles.
+  let lo=Infinity,hi=-Infinity;
+  for(let k=start;k<=end;k++){lo=Math.min(lo,bars[k][3]);hi=Math.max(hi,bars[k][2]);}
+  {const span=hi-lo,lim0=lo-span*0.12,lim1=hi+span*0.12;
+    for(let k=start;k<=end;k++)for(const p of PERIODS){const m=ch.ma[p][k];if(m!=null){lo=Math.min(lo,Math.max(m,lim0));hi=Math.max(hi,Math.min(m,lim1));}}}
+  const pad=(hi-lo)*0.05||1;lo-=pad;hi+=pad;
+  const slots=count+veil,step=(W-padR)/slots,bw=Math.max(1.2,step*0.62);
+  const x=k=>step*(k-start+0.5),y=val=>padT+(hi-val)/(hi-lo)*(priceH-padT);
+  T[name]={start,end,count,step,lo,hi,priceH,W,H,padR,bars,sec:ch.sec,x,y,baseEnd};
+  let s=`<svg class="chart ${S.tool?'tool':''}" data-chart="${name}" viewBox="0 0 ${W} ${H}" height="${H}">`;
+  s+=`<rect x="0" y="0" width="${W-padR}" height="${priceH}" fill="#fff"/>`;
+  if(rev){const fx=x(ch.cut0)+step/2;if(fx<W-padR)s+=`<rect x="${Math.max(0,fx)}" y="0" width="${W-padR-Math.max(0,fx)}" height="${priceH}" fill="#f4f5f7"/>`;}
+  else if(veil){const vx=step*count;s+=`<rect x="${vx}" y="0" width="${W-padR-vx}" height="${priceH}" fill="var(--veil)"/><text x="${W-padR-6}" y="${priceH/2-6}" text-anchor="end" font-size="11" fill="#6b7480">Future hidden</text><text x="${W-padR-6}" y="${priceH/2+9}" text-anchor="end" font-size="10" fill="#8a929c">未来已遮住</text>`;}
+  for(let k=0;k<=4;k++){const val=lo+(hi-lo)*k/4;s+=`<text x="${W-padR+6}" y="${y(val)+4}" font-size="10" fill="#8a929c">${fmtP(val)}</text>`;}
+  for(let k=start;k<=end;k+=Math.max(1,Math.ceil(count/6)))s+=`<text x="${x(k)}" y="${priceH+13}" text-anchor="middle" font-size="10" fill="#8a929c">${fmtT(bars[k][0])}</text>`;
+  if(name==='micro'&&c.micro.trig>=start&&c.micro.trig<=end)s+=`<rect x="${x(c.micro.trig)-step/2}" y="0" width="${step}" height="${priceH}" fill="#fff3c4"/>`;
+  const items=marks(c).items.filter(it=>it.chart===name&&(name==='micro'||it.tf===ch.tf));
+  for(const it of items.concat(S.drag?.preview&&S.drag.preview.chart===name?[S.drag.preview]:[]))if(it.kind==='seg')s+=segSvg(it,ch,x,y,start,end,ROLE_COLOR[it.role],8,.32,ROLE_ZH[it.role]);
+  if(S.showMachine&&name==='micro')for(const g of c.machine_pens||[])s+=segSvg(g,ch,x,y,start,end,ROLE_COLOR[g.role],3,.9,'',"4 3");
+  if(S.showOld&&name==='micro')for(const g of c.your_old_pens||[])s+=segSvg(g,ch,x,y,start,end,ROLE_COLOR[g.role]||'#888',6,.22,'');
+  s+=`<clipPath id="clip-${name}"><rect x="0" y="0" width="${W-padR}" height="${priceH}"/></clipPath><g clip-path="url(#clip-${name})">`;
+  for(const p of PERIODS){let d='';for(let k=start;k<=end;k++){const m=ch.ma[p][k];if(m!=null)d+=(d?'L':'M')+x(k).toFixed(1)+','+y(m).toFixed(1);}
+    if(d)s+=`<path d="${d}" fill="none" stroke="${COLORS[p]}" stroke-width="${p==='20'?1.8:1.2}"/>`;}
+  s+='</g>';
+  for(let k=start;k<=end;k++){const [t,op,hh,ll,cl]=bars[k],up=cl>=op,cx=x(k),col=up?'var(--up)':'var(--down)';
+    s+=`<line x1="${cx}" x2="${cx}" y1="${y(hh)}" y2="${y(ll)}" stroke="${col}" stroke-width="1"/><rect x="${cx-bw/2}" y="${y(Math.max(op,cl))}" width="${bw}" height="${Math.max(1,Math.abs(y(op)-y(cl)))}" fill="${up?'#fff':'var(--down)'}" stroke="${col}" stroke-width="1"/>`;}
+  for(const it of items.concat(S.drag?.preview&&S.drag.preview.chart===name&&S.drag.preview.kind==='box'?[S.drag.preview]:[])){
+    if(it.kind==='box')s+=boxSvg(it,ch,x,y,step,start,end);
+    if(it.kind==='point'){const k=idxOf(bars,it.t);if(k!=null&&k>=start&&k<=end){const b=bars[k],dir=c.direction,yy=dir>0?y(b[3])+12:y(b[2])-12;
+      s+=`<path d="M${x(k)},${dir>0?yy-8:yy+8} l-5,${dir>0?8:-8} l10,0 z" fill="var(--spen)"/><text x="${x(k)}" y="${dir>0?yy+11:yy-4}" text-anchor="middle" font-size="10" fill="var(--spen)">回调结束</text>`;}}
+  }
+  if(o.needle!=null){const nx=o.needle(step,start);if(nx<=W-padR)s+=`<line x1="${nx}" x2="${nx}" y1="0" y2="${priceH}" stroke="var(--needle)" stroke-width="1.5" stroke-dasharray="4 3" opacity=".85"/><text x="${nx-4}" y="12" text-anchor="end" font-size="10" fill="var(--needle)">decision 决策 ${fmtT(c.decision_time)}</text>`;}
+  if(name==='micro'&&rev){const tr=trades(c);if(tr.model)s+=tradeSvg(tr.model,x,y,start,end,'var(--accent)','Model 模型');if(tr.mine)s+=tradeSvg(tr.mine,x,y,start,end,'var(--ink)','You 你');}
+  const em=S.entry[c.id];if(name==='micro'&&em&&em.i>=start&&em.i<=end){const ex=x(em.i);s+=`<line x1="${ex}" x2="${ex}" y1="0" y2="${priceH}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 3"/><text x="${ex+4}" y="26" font-size="11" fill="var(--ink)">Your entry 你的入场</text>`;}
+  if(showStrips){
+    const rows=GATES.map(g=>g[0]).concat(['all']);
+    rows.forEach((key,r)=>{const yy=stripTop+r*(ROWH+2)+(key==='all'?4:0);
+      for(let k=start;k<=Math.min(end,c.micro.trig);k++){let v;if(key==='all'){const vs=GATES.map(g=>c.gates[g[0]][k]);v=vs.some(z=>z==null)?null:vs.every(z=>z===1)?1:0;}else v=c.gates[key][k];
+        s+=`<rect x="${x(k)-step/2+0.3}" y="${yy}" width="${Math.max(0.6,step-0.6)}" height="${ROWH}" fill="${v==null?'#fafafa':v?'var(--pass)':'var(--fail)'}" ${v==null?'stroke="#eee" stroke-width=".5"':''}/>`;}
+      const g=key==='all'?['all','All','全部通过']:[key,GATE_SHORT[key],GATE_NAME[key][2]];
+      s+=`<text x="${W-padR+6}" y="${yy+8}" font-size="9.5" fill="${key==='all'?'var(--ink)':'#59616b'}" font-weight="${key==='all'?700:400}">${g[1]} <tspan fill="#8a929c">${g[2]}</tspan></text>`;});
+    if(c.micro.trig>=start&&c.micro.trig<=end)s+=`<rect x="${x(c.micro.trig)-step/2}" y="${stripTop-2}" width="${step}" height="${(GATES.length+1)*(ROWH+2)+8}" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+  }
+  s+=`<line class="xh" x1="-10" x2="-10" y1="0" y2="${priceH}" stroke="#8a929c" stroke-width="1" stroke-dasharray="2 2"/>`;
+  return s+'</svg>';
+}
+function idxOf(bars,t){let lo=0,hi=bars.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(bars[m][0]===t)return m;if(bars[m][0]<t)lo=m+1;else hi=m-1;}return null;}
+function idxContaining(bars,sec,t){let lo=0,hi=bars.length-1,ans=null;while(lo<=hi){const m=(lo+hi)>>1;if(bars[m][0]<=t){ans=m;lo=m+1;}else hi=m-1;}return ans!=null&&t<bars[ans][0]+sec?ans:null;}
+function segSvg(g,ch,x,y,start,end,color,width,op,label,dash){
+  const a=idxOf(ch.bars,g.a),b=idxOf(ch.bars,g.b);if(a==null||b==null)return '';
+  const from=Math.max(start,Math.min(a,b)),to=Math.min(end,Math.max(a,b));if(from>to)return '';let d='';
+  for(let k=from;k<=to;k++){const m=ch.ma[String(g.period)][k];if(m!=null)d+=(d?'L':'M')+x(k).toFixed(1)+','+y(m).toFixed(1);}
+  if(!d)return '';const lastV=ch.ma[String(g.period)][to];
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}" ${dash?`stroke-dasharray="${dash}"`:''}/>`+(label&&lastV!=null?`<text x="${x(to)+5}" y="${y(lastV)-6}" font-size="10" fill="${color}">${label} MA${g.period}</text>`:'');
+}
+function boxSvg(it,ch,x,y,step,start,end){
+  const a=idxOf(ch.bars,it.a),b=idxOf(ch.bars,it.b);if(a==null||b==null)return '';
+  const from=Math.min(a,b),to=Math.max(a,b);if(to<start||from>end)return '';let hh=-Infinity,ll=Infinity;
+  for(let k=from;k<=to;k++){hh=Math.max(hh,ch.bars[k][2]);ll=Math.min(ll,ch.bars[k][3]);}
+  const col=PENS[it.pen].color,x0=x(Math.max(from,start))-step/2-2,x1=x(Math.min(to,end))+step/2+2;
+  return `<rect x="${x0}" y="${y(hh)-4}" width="${x1-x0}" height="${y(ll)-y(hh)+8}" fill="none" stroke="${col}" stroke-width="2" rx="2"/><text x="${x0}" y="${y(hh)-8}" font-size="10" fill="${col}">${PENS[it.pen].zh}</text>`;
+}
+function tradeSvg(t,x,y,start,end,col,tag){
+  const xe=x(Math.max(start,t.e)),xi=t.exit_i!=null?x(Math.min(end,t.exit_i)):x(end);
+  let s=`<line x1="${xe}" x2="${xi}" y1="${y(t.entry)}" y2="${y(t.entry)}" stroke="${col}" stroke-width="1.4"/><line x1="${xe}" x2="${xi}" y1="${y(t.stop0)}" y2="${y(t.stop0)}" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="5 3"/>`;
+  if(t.status==='open')return s+`<text x="${xi+4}" y="${y(t.entry)-4}" font-size="10" fill="${col}">${tag} open 持仓中 ${fmtR(t.R)}</text>`;
+  if(t.exit_i!=null&&t.exit_i<=end&&t.exit_p!=null)s+=`<circle cx="${xi}" cy="${y(t.exit_p)}" r="4" fill="${col}" stroke="#fff" stroke-width="1.5"/><text x="${xi+6}" y="${y(t.exit_p)+4}" font-size="10" fill="${col}">${tag} ${fmtR(t.R)}</text>`;
+  return s;
+}
+function trades(c){
+  if(!revealed(c))return {};
+  const m=c.model,rk=c.remark[c.micro.trig];
+  const model={...m,e:c.micro.trig,exit_p:m.exit_p??rk?.[1],exit_i:m.exit_i??rk?.[0]};
+  let mine=null;const e=entryIdx(c);
+  if(e!==c.micro.trig&&c.remark[e]){const r=c.remark[e];mine={e,entry:c.micro.bars[e][4],stop0:r[4],risk:r[5],exit_i:r[0],exit_p:r[1],R:r[2],reason:r[3],held:r[0]-e,status:'closed'};}
+  let myExit=null;const box=marks(c).items.filter(it=>it.kind==='box'&&it.pen==='exitk'&&it.chart==='micro').pop();
+  if(box){const ref=mine||model,b=Math.max(idxOf(c.micro.bars,box.a),idxOf(c.micro.bars,box.b));
+    if(b>ref.e){const px=c.micro.bars[b][4];myExit={e:ref.e,entry:ref.entry,stop0:ref.stop0,risk:ref.risk,exit_i:b,exit_p:px,R:c.direction*(px-ref.entry)/ref.risk,reason:'your_exit',held:b-ref.e,status:'closed'};}}
+  return {model,mine,myExit};
+}
+function penAllowed(c,k){return PENS[k].side==='after'?revealed(c):true;}
+function renderCharts(){
+  const c=cur();
+  if(!c){$('charts').innerHTML=`<div class="empty">No events for this filter right now.<span class="zh-block">当前筛选下暂无事件</span></div>`;return;}
+  const m=macroOf(c),ref=isRef(c),open=refOpen(c);
+  const pens=Object.entries(PENS).map(([k,p])=>{const on=S.tool===k,ok=penAllowed(c,k);
+    return `<button class="tbtn ${on?'on':''}" data-tool="${k}" style="border-left-color:${p.color};${on?`background:${p.color};border-color:${p.color}`:''}" ${ok?'':'disabled title="After you judge 判断后可用"'}>${p.en} <span class="zh">${p.zh}</span><kbd>${p.key}</kbd></button>`;}).join('');
+  const nudge=S.labels[c.id]?.label==='bad'&&!marks(c).items.length&&!S.entry[c.id];
+  const hint=S.tool?({ma:'Press near an MA (either chart) and drag along it <span class="zh">在任一图的均线附近按下并沿线拖动</span>',point:'Click a bar <span class="zh">点一根 K 线</span>',box:'Drag across one or more bars <span class="zh">横向拖过一根或多根 K 线</span>',entry:'Click a micro bar <span class="zh">点小周期的一根 K 线</span>'}[PENS[S.tool].kind])+' · Esc':'Drag = pan · wheel = zoom <span class="zh">拖动平移 · 滚轮缩放</span>';
+  const chips=c.macros.map((mm,k)=>`<button class="tfchip ${(S.macroSel[c.id]||0)===k?'on':''}" data-macro="${k}">${mm.tf} ${mm.role==='trigger'?'✓ trigger 触发':'reference 参考'}</button>`).join('');
+  let h='';
+  if(m){
+    h+=`<div class="chart-head"><span><strong>Macro ${esc(m.tf)} <span class="zh">大周期</span></strong> <span class="tfchips">${chips}</span></span>
+      <span>${ref?`<span class="badge ref">Reference only — not a trigger condition <span class="zh">仅参考，非触发条件</span></span> `:''}<button class="mini-btn" data-act="toggle-ref">${open?'Collapse 收起':'Show 展开'}</button></span></div>`;
+    if(open){const li=m.last_closed,nb=m.bars[li+1],frac=nb?Math.min(0.98,(c.decision_time-nb[0])/m.sec):0.5;
+      h+=chartSvg(c,'macro',{priceH:220,needle:(step,start)=>step*(li+1-start+frac)});}
+  }
+  h+=`<div class="toolbar ${nudge?'nudge':''}">Pens <span class="zh">画笔</span> ${pens}<button class="tbtn" data-act="undo" style="border-left-color:var(--line)">Undo <span class="zh">撤销</span><kbd>U</kbd></button><span class="hint">${hint}</span></div>
+    <div class="chart-head"><strong>Micro ${esc(c.micro_tf)} <span class="zh">小周期（操作周期）</span></strong>
+      <span class="badge">Trigger 触发 K ${esc(c.trigger_label)} · decide at close 收盘决策</span></div>
+    ${chartSvg(c,'micro',{priceH:m&&open?290:380,needle:(step,start)=>step*(c.micro.trig-start+1)})}
+    <div class="readout" id="readout">Hover a bar · 鼠标移到 K 线上看读数（两图十字线联动）</div>
+    <div class="toggles">${c.machine_pens?.length?`<label><input type="checkbox" data-toggle="machine" ${S.showMachine?'checked':''}> Model highlights (dashed) <span class="zh">模型高亮（虚线，机器画的，不算你的笔）</span></label>`:''}
+      ${c.your_old_pens?.length?`<label><input type="checkbox" data-toggle="old" ${S.showOld?'checked':''}> Your pens when you drew this sample <span class="zh">你当时画的笔</span></label>`:''}</div>
+    <div class="legend">${PERIODS.map(p=>`<span><i style="background:${COLORS[p]}"></i>MA${p}</span>`).join('')}<span>· Strip rows = run 43 entry layers on each bar up to the trigger: blue = pass, grey = fail <span class="zh">色条每行 = run 43 的一层入场条件；蓝 = 通过，灰 = 未通过</span></span></div>`;
+  $('charts').innerHTML=h;
+}
+
+/* ---------- side panel ---------- */
+function reasonChips(c,l){
+  if(!l||l.label==='soso')return '';
+  const list=REASONS[l.label].concat(S.customReasons[l.label].map(t=>[t,'',null]));
+  return `<div><h2>${l.label==='good'?'Why good? <span class="zh">好在哪（可选）</span>':'Why bad? <span class="zh">差在哪（可选）</span>'}</h2>
+    ${l.label==='bad'?'<div class="qmeta" style="margin-bottom:4px">If a later bar was a better entry, press R and click it. <span class="zh">后面有更好的入场点就按 R 点一下。</span></div>':''}
+    <div class="reasons">${list.map(([en,zh,g],i)=>`<button class="chip ${l.reasons?.includes(en)?'active':''}" data-reason="${esc(en)}">${esc(en)} ${zh?`<span class="zh">${zh}</span>`:''}${g?`<span class="gt">→ ${GATE_NAME[g][2]}</span>`:''}</button>`).join('')}</div>
+    <div class="addreason"><input type="text" id="newReason" placeholder="Add your own reason · 自己加一个理由"><button class="mini-btn" data-act="add-reason">Add 添加</button></div></div>`;
+}
+function marksHtml(c){
+  const rows=marks(c).items.map(it=>{
+    let title='',col='';
+    if(it.kind==='seg'){col=ROLE_COLOR[it.role];title=`<b>${ROLE_ZH[it.role]}</b> · ${it.tf} MA${it.period} · ${fmtT(Math.min(it.a,it.b))} → ${fmtT(Math.max(it.a,it.b))}`;}
+    if(it.kind==='box'){col=PENS[it.pen].color;title=`<b>${PENS[it.pen].zh}</b> · ${it.tf} · ${fmtT(Math.min(it.a,it.b))} → ${fmtT(Math.max(it.a,it.b))}`;}
+    if(it.kind==='point'){col='var(--spen)';title=`<b>回调结束点</b> · ${it.tf} · ${fmtT(it.t)}`;}
+    return `<div class="mark" style="border-left-color:${col}"><div class="mark-top"><span>${title}</span><button class="x" data-del="${it.id}">×</button></div>${it.kind!=='point'?`<textarea data-note="${it.id}" placeholder="Note · 备注">${esc(it.note||'')}</textarea>`:''}</div>`;});
+  const em=S.entry[c.id];if(em)rows.push(`<div class="mark" style="border-left-color:var(--ink)"><div class="mark-top"><span><b>Your entry 你的入场</b> · ${fmtT(c.micro.bars[em.i][0])}</span><button class="x" data-del="entry">×</button></div></div>`);
+  return rows.length?`<div><h2>Your marks <span class="zh">你的画笔</span></h2><div class="marks">${rows.join('')}</div></div>`:'';
+}
+function gateTable(c){
+  const ra=c.raw_at||{};
+  return `<details ${revealed(c)?'':'open'}><summary>At the ${c.source==='batch'?'judgment':'trigger'} bar: run 43 layers <span class="zh">${c.source==='batch'?'判断柱':'触发柱'}：run 43 各层条件</span> <span class="why">(vs macro 大周期 ${esc(c.gate_macro)})</span></summary><table class="mini">${GATES.map(([k,en,zh,rule])=>{const v=c.gates_at[k];
+    const vals=(GATE_RAW[k]||[]).filter(f=>ra[f]!=null).map(f=>`${f} ${ra[f]}`).join(' · ');
+    return `<tr title="${esc(rule)}"><td>${en} <span class="zh">${zh}</span>${vals?`<div class="why">${esc(vals)}</div>`:''}</td><td class="v">${v==null?'—':v?'<span class="ok">✓</span>':'<span class="no">✗</span>'}</td></tr>`;}).join('')}</table>
+    <div class="why">Not drawn as strips: 6-bar cooldown and "first trigger per macro bar" (run 43 bookkeeping). Hover a row for its rule. <span class="zh">未画成色条：6 根冷却、每根大周期 K 只取第一个触发（run 43 记账规则）。鼠标停在行上看规则。</span></div></details>`;
+}
+function resultHtml(t,title,note){
+  if(!t)return '';const ex=t.reason==='your_exit'?['Your exit K (last bar close)','你的离场K框最后一根收盘']:(EXITN[t.reason]||[t.reason,'']);
+  if(t.status==='open')return `<div class="result"><h3>${title}</h3><div class="r-big">open <span class="zh">持仓中</span> ${fmtR(t.R)}</div><div class="srcnote">Result appears when the ledger closes it; the card comes back to "To judge → result". <span class="zh">账本平仓后出结果，卡片会回到队列提示。</span></div></div>`;
+  return `<div class="result"><h3>${title}</h3><div class="r-big ${t.R>=0?'pos':'neg'}">${fmtR(t.R)}</div>
+    <table class="mini"><tr><td>Exit 离场</td><td class="v">${ex[0]} <span class="zh">${ex[1]}</span></td></tr>
+    <tr><td>Entry → exit 进 → 出</td><td class="v">${fmtP(t.entry)} → ${fmtP(t.exit_p)}</td></tr>
+    <tr><td>Stop 止损 (1R)</td><td class="v">${fmtP(t.stop0)} (${fmtP(t.risk)})</td></tr>
+    <tr><td>Bars held 持仓根数</td><td class="v">${t.held??'—'}</td></tr></table>${note?`<div class="srcnote">${note}</div>`:''}</div>`;
+}
+function filingHtml(c){
+  const l=S.labels[c.id],f=fileState(c),items=marks(c).items,em=S.entry[c.id];
+  const charts=[...new Set(items.filter(it=>it.kind!=='seg'||it.role!=='post_entry_evolution').filter(it=>!(it.kind==='box'&&it.pen==='exitk')).map(it=>it.chart+'|'+it.tf))];
+  const negative=l?.label==='bad'&&!em;
+  let rows='';
+  if(!charts.length)rows+=`<div class="file-row off"><input type="checkbox" disabled><span>Entry sample <span class="zh">入场样本</span><span class="why">Draw entry pens (1–4) on a chart first 先用 1–4 号笔在某张图上画入场</span></span></div>`;
+  for(const key of charts){const [chart,tf]=key.split('|'),fe=f.entry[key]||(f.entry[key]={on:false,target:''});
+    const its=items.filter(it=>it.chart===chart&&it.tf===tf),maPens=its.filter(it=>it.kind==='seg'&&it.role!=='post_entry_evolution').length,kbox=its.some(it=>it.kind==='box'&&it.pen==='entryk');
+    const opt=(id,ok,zh,why)=>`<option value="${id}" ${fe.target===id?'selected':''} ${ok?'':'disabled'}>${id} ${zh}${ok?'':' — '+why}</option>`;
+    if(fe.target==='STR-V2-0012'&&!maPens)fe.target='';if(fe.target==='STR-V2-0010'&&!kbox)fe.target='';
+    const ok=!negative&&(maPens||kbox);if(!ok)fe.on=false;
+    rows+=`<label class="file-row ${ok?'':'off'}"><input type="checkbox" data-file-entry="${key}" ${fe.on?'checked':''} ${ok?'':'disabled'}>
+      <span>Entry sample · ${tf} <span class="zh">入场样本（${chart==='micro'?'小周期':'大周期'} ${tf}）</span> → <select data-file-target="${key}" ${ok?'':'disabled'}><option value="">Choose… 选择策略…</option>${opt('STR-V2-0012',maPens,'入场·均线','needs pen 1/2 需要 1/2 号笔')}${opt('STR-V2-0010',kbox,'入场·K线','needs entry K box 需要入场K线框')}</select>
+      <span class="why">${negative?'Bad with no better entry → kept as a negative (below) 判差且没标更好入场 → 只留作反例':`${em?'your entry 你的入场':'model entry 模型入场'} · ${maPens} MA pens 均线笔${kbox?' · entry K box 入场K线框':''}`}</span></span></label>`;}
+  const evo=items.filter(it=>it.kind==='seg'&&it.role==='post_entry_evolution').length,evoOk=evo>0;if(!evoOk)f.evo=false;
+  rows+=`<label class="file-row ${evoOk?'':'off'}"><input type="checkbox" data-file="evo" ${f.evo?'checked':''} ${evoOk&&f.evoState?'':'disabled'}>
+    <span>Post-entry evolution <span class="zh">入场后演变</span> → STR-V2-0014 均线离场
+    <span class="why">${evoOk?`${evo} pens 笔 · pick a state to enable 先选演变状态：`:'Draw with pen 5 after judging 判断后用 5 号笔画'}</span>
+    ${evoOk?`<span class="radios">${[['healthy','Healthy','良性'],['adverse','Adverse','劣性'],['unsure','Unsure','暂不确定']].map(([k,en,zh])=>`<label><input type="radio" name="evoState" value="${k}" ${f.evoState===k?'checked':''}> ${en} <span class="zh">${zh}</span></label>`).join('')}</span>
+    ${c.machine_pens?.length?`<label class="why"><input type="checkbox" data-file="evoBg" ${f.evoBg?'checked':''}> Use the model highlights as 入场背景 (optional) <span class="zh">把模型高亮带上当入场背景（可选）</span></label>`:''}
+    <span class="why">持仓判断点 is optional in 0014, so it isn't asked here. 0014 的持仓判断点不是必填，这里不问。</span>`:''}</span></label>`;
+  const xbox=items.filter(it=>it.kind==='box'&&it.pen==='exitk'),xOk=xbox.length>0;
+  for(const it of xbox){const key=it.id;if(f.exitk[key]==null)f.exitk[key]=false;
+    rows+=`<label class="file-row"><input type="checkbox" data-file-exit="${key}" ${f.exitk[key]?'checked':''}><span>Exit K <span class="zh">离场K线</span> · ${it.tf} → STR-V2-0013 危险K <span class="why">${fmtT(Math.min(it.a,it.b))} → ${fmtT(Math.max(it.a,it.b))}</span></span></label>`;}
+  if(!xOk)rows+=`<div class="file-row off"><input type="checkbox" disabled><span>Exit K <span class="zh">离场K线</span> → STR-V2-0013 危险K <span class="why">Box bars with pen 6 after judging 判断后用 6 号笔框选</span></span></div>`;
+  if(negative)rows+=`<div class="why" style="color:var(--bad)">This card is kept automatically as a negative (lookalike-false) in model_review/negatives — readable by backtest scripts. <span class="zh-block">这张卡自动留作反例（看着像但不该做），存在 model_review/negatives，回测脚本可以读。</span></div>`;
+  const any=Object.values(f.entry).some(e=>e.on&&e.target)||f.evo||Object.values(f.exitk).some(Boolean);
+  return `<div class="filing"><h2 style="margin:0">File to strategies <span class="zh">存入策略（手动，默认不存）</span></h2>${rows}
+    <button class="file-btn" data-act="file" ${any?'':'disabled'}>File selected <kbd style="border-color:#fff8;color:#fff">S</kbd><span class="zh-block">存入所选</span></button>
+    ${f.done?`<div class="filed">${esc(f.done)}</div>`:''}
+    <div class="why">Filed samples carry <code>source: model_review</code>, the signal id(s) and the model version. Your label and marks always stay in Model Review. <span class="zh-block">存入的样本带「来自 Model Review」标签、信号编号和模型版本；判断和画笔始终留在 Model Review。</span></div></div>`;
+}
+function renderSide(){
+  const c=cur();if(!c){$('sideTop').innerHTML='';$('sideMid').innerHTML='';$('sideBot').innerHTML='';return;}
+  const l=S.labels[c.id],rev=revealed(c);
+  const btn=k=>`<button class="lbtn ${k} ${l?.label===k?'sel':''}" data-label="${k}">${LABELS[k][0]}<kbd>${LABELS[k][2]}</kbd><span class="zh-block">${LABELS[k][1]}</span></button>`;
+  const src={live:'Live signal 实时信号',hist:'History · run 43 engine 历史候选',batch:'Your sample 你的样本'}[c.source];
+  const pairs=c.pairs?.length?c.pairs.map(p=>`${p.macro_tf}→${c.micro_tf}${p.role_cn?' '+p.role_cn:''}${p.in_ledger?'':' (not in ledger 未入账)'}`).join(' · '):(c.macros.length?`single TF 单周期 ${c.micro_tf} · reference 参考 ${c.macros.map(m=>m.tf).join('/')}`:'');
+  $('sideTop').innerHTML=`<div class="cand-title">${esc(c.name)}</div><div class="qmeta">${esc(c.symbol)} · <span class="dir ${c.direction>0?'long':'short'}">${c.direction>0?'Long 做多':'Short 做空'}</span> · ${esc(src)}</div><div class="qmeta">${esc(pairs)}</div>
+    <div class="labels">${btn('good')}${btn('bad')}${btn('soso')}</div>`;
+  $('sideMid').innerHTML=reasonChips(c,l)+`<textarea id="note" placeholder="Card note (optional) · 本卡备注（可选）">${esc(l?.note||'')}</textarea>`+marksHtml(c)+gateTable(c);
+  if(!rev){$('sideBot').innerHTML=`<div class="wait">Judge first (Q / W / E) — then the future bars, the trade result and filing appear.<span class="zh-block">先判断（Q / W / E），之后显示后续K线、交易结果和存档。</span></div>`;return;}
+  const tr=trades(c);
+  $('sideBot').innerHTML=resultHtml(tr.model,'Model entry · run 43 exits <span class="zh">模型入场 · run 43 离场</span>',`Source 来源: ${esc(c.model.source)}`)+
+    resultHtml(tr.mine,'Your entry · same exit rules <span class="zh">你的入场 · 同一套离场（run 43 引擎）</span>')+
+    resultHtml(tr.myExit,'Your exit <span class="zh">你的离场</span>','R vs the model exit: '+(tr.myExit&&tr.model?fmtR(tr.myExit.R-((tr.mine||tr.model).R)):'—')+' <span class="zh">与模型离场相比</span>')+
+    filingHtml(c)+`<button class="next" data-act="next">Next → <kbd style="border-color:#fff8;color:#fff">Space</kbd><span class="zh-block">下一张</span></button>`;
+}
+function renderReview(){renderQueue();renderCharts();renderSide();}
+
+/* ---------- paper ledger ---------- */
+function renderLedger(){
+  const L=D.ledger,F=S.ledger;
+  const rows=L.filter(r=>(F.dir==='all'||(F.dir==='long'?r.dir>0:r.dir<0))&&(F.pair==='all'||r.pair===F.pair)&&(F.sym==='all'||r.symbol===F.sym)&&(F.status==='all'||r.status===F.status));
+  const closed=rows.filter(r=>r.status==='closed'&&r.R!=null);
+  const st=arr=>{const n=arr.length,w=arr.filter(r=>r.R>0).length,sum=arr.reduce((a,r)=>a+r.R,0);return {n,win:n?w/n:0,avg:n?sum/n:0,sum};};
+  const all=st(closed);
+  const group=key=>{const g={};for(const r of closed){const k=typeof key==='function'?key(r):r[key];(g[k]=g[k]||[]).push(r);}return Object.entries(g).map(([k,a])=>[k,st(a)]).sort((a,b)=>b[1].n-a[1].n);};
+  const gtab=(title,zh,arr)=>`<div class="card"><h2 style="font-size:13px;margin:0 0 6px">${title} <span class="zh">${zh}</span></h2><table class="mini"><tr><th></th><th class="v">n</th><th class="v">win 胜率</th><th class="v">avg 平均</th><th class="v">sum 合计</th></tr>${arr.map(([k,s])=>`<tr><td>${esc(k)}</td><td class="v">${s.n}</td><td class="v">${(s.win*100).toFixed(0)}%</td><td class="v ${s.avg>=0?'pos':'neg'}">${fmtR(s.avg)}</td><td class="v ${s.sum>=0?'pos':'neg'}">${fmtR(s.sum)}</td></tr>`).join('')}</table></div>`;
+  const eq=closed.slice().sort((a,b)=>a.exit_t-b.exit_t);let cum=0;const pts=eq.map(r=>(cum+=r.R));
+  const W=900,H=170,mn=Math.min(0,...pts),mx=Math.max(0,...pts),yy=v=>8+(mx-v)/((mx-mn)||1)*(H-24),xx=i=>8+i*(W-16)/Math.max(1,pts.length-1);
+  const path=pts.map((v,i)=>(i?'L':'M')+xx(i).toFixed(1)+','+yy(v).toFixed(1)).join('');
+  const syms=[...new Set(L.map(r=>r.symbol))].sort(),pairs=[...new Set(L.map(r=>r.pair))].sort();
+  const sb=(key,val,en,zh)=>`<button data-lf="${key}" data-v="${val}" class="${F[key]===val?'on':''}">${en} <span class="zh">${zh}</span></button>`;
+  $('ledger').innerHTML=`<div class="warn">This tab shows results. Judge cards in Review first if you want blind calls. <span class="zh">这一页能看到结果；想盲判就先去复盘页判断。</span> Model version 模型版本: ${esc(D.version.label)}</div>
+    <div class="lfilters"><div class="seg">${sb('dir','all','All','全部')}${sb('dir','long','Long','多')}${sb('dir','short','Short','空')}</div>
+      <div class="seg">${sb('status','all','All','全部')}${sb('status','open','Open','持仓中')}${sb('status','closed','Closed','已平仓')}</div>
+      <select data-lsel="pair"><option value="all">All TF pairs 全部周期对</option>${pairs.map(p=>`<option ${F.pair===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
+      <select data-lsel="sym"><option value="all">All symbols 全部品种</option>${syms.map(s=>`<option value="${esc(s)}" ${F.sym===s?'selected':''}>${esc(s.replace('KQ.i@',''))}</option>`).join('')}</select></div>
+    <div class="stats">${[['Trades','笔数',rows.length],['Open','持仓中',rows.filter(r=>r.status==='open').length],['Closed','已平仓',all.n],['Win rate','胜率',(all.win*100).toFixed(1)+'%'],['Avg R','平均 R',fmtR(all.avg)],['Sum R','合计 R',fmtR(all.sum)]].map(([k,zh,v])=>`<div class="card stat"><div class="k">${k} <span class="zh">${zh}</span></div><div class="v">${v}</div></div>`).join('')}</div>
+    <div class="card eq"><h2 style="font-size:13px;margin:0 0 6px">Equity in R (closed trades by exit time) <span class="zh">按 R 累计的资金曲线（按平仓时间）</span></h2>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><line x1="0" x2="${W}" y1="${yy(0)}" y2="${yy(0)}" stroke="#ccd" stroke-dasharray="3 3"/><path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <text x="${W-6}" y="${yy(pts[pts.length-1]||0)-6}" text-anchor="end" font-size="11" fill="var(--accent)">${fmtR(pts[pts.length-1]||0)}</text></svg></div>
+    <div class="grid3">${gtab('By direction','按方向',group(r=>r.dir>0?'Long 多':'Short 空'))}${gtab('By TF pair','按周期对',group('pair'))}${gtab('By micro TF','按小周期',group('tf'))}${gtab('By symbol','按品种',group(r=>r.symbol.replace('KQ.i@','')))}${gtab('By exit','按离场原因',group(r=>(EXITN[r.reason]||[r.reason])[0]))}</div>
+    <div class="card ltable"><table class="mini"><tr><th>Entry 入场</th><th>Symbol 品种</th><th>Pair 周期对</th><th>Side 方向</th><th class="v">R</th><th>Exit 离场</th><th class="v">Held 根数</th><th></th></tr>
+      ${rows.slice().sort((a,b)=>b.entry_t-a.entry_t).map(r=>`<tr><td>${fmtT(r.entry_t)}</td><td>${esc(r.name.replace('加权指数',''))}</td><td>${esc(r.pair)}</td><td><span class="dir ${r.dir>0?'long':'short'}">${r.dir>0?'多':'空'}</span></td>
+        <td class="v ${r.R>=0?'pos':'neg'}">${r.status==='open'?'open '+fmtR(r.R):fmtR(r.R)}</td><td>${esc((EXITN[r.reason]||[r.reason,''])[1])}</td><td class="v">${r.held??''}</td>
+        <td>${byId[r.card]&&!S.pending.includes(r.card)?`<button class="mini-btn" data-open-card="${esc(r.card)}">Open card 看卡</button>`:'<span class="zh">not embedded 未内嵌</span>'}</td></tr>`).join('')}</table></div>`;
+}
+
+function render(){renderHeader();$('reviewView').hidden=S.tab!=='review';$('ledgerView').hidden=S.tab!=='ledger';if(S.tab==='review')renderReview();else renderLedger();}
+
+/* ---------- actions ---------- */
+function setLabel(k){const c=cur();if(!c)return;const prev=S.labels[c.id];
+  S.labels[c.id]={...(prev||{}),label:k,changedAfterReveal:Boolean(prev&&prev.label!==k)||Boolean(prev?.changedAfterReveal),reasons:prev?.label===k?prev.reasons:[]};
+  render();}
+function move(dx){const v=visible();if(!v.length)return;const i=Math.max(0,v.findIndex(c=>c.id===S.curId));S.curId=v[Math.min(v.length-1,Math.max(0,i+dx))].id;S.tool=null;render();}
+function next(){const v=visible(),i=v.findIndex(c=>c.id===S.curId);const j=v.findIndex((c,k)=>k>i&&!S.labels[c.id]);S.curId=(v[j]||v[Math.min(v.length-1,i+1)]||{}).id||S.curId;S.tool=null;render();}
+function setTool(t){const c=cur();if(!c||!penAllowed(c,t))return;S.tool=S.tool===t?null:t;renderCharts();}
+function undo(){const c=cur();if(!c)return;const m=marks(c);if(m.items.length){m.items.pop();render();}}
+function fileSelected(){const c=cur();if(!c||!revealed(c))return;const f=fileState(c),parts=[];
+  for(const [k,e] of Object.entries(f.entry))if(e.on&&e.target)parts.push(e.target+' ('+k.split('|')[1]+')');
+  if(f.evo)parts.push('STR-V2-0014 ('+f.evoState+(f.evoBg?' + model highlights as background':'')+')');
+  for(const [k,on] of Object.entries(f.exitk))if(on)parts.push('STR-V2-0013');
+  if(!parts.length)return;f.done='Mockup: would file to 样式演示，正式版会存入 '+parts.join(' + ')+'（未真正保存）';render();}
+function arrive(){const id=S.pending.shift();if(!id)return;S.newCount++;renderHeader();renderQueue();
+  const t=$('progress');t.textContent='New signal arrived 新信号到达 · '+byId[id].name;setTimeout(renderHeader,2500);}
+
+/* ---------- pointer: pens, pan, crosshair ---------- */
+function pointAt(e,svg){
+  const name=svg.dataset.chart,t=T[name],r=svg.getBoundingClientRect();
+  const px=(e.clientX-r.left)*t.W/r.width,py=(e.clientY-r.top)*t.H/r.height;
+  const k=Math.max(t.start,Math.min(t.end,Math.round(t.start+px/t.step-0.5)));
+  return {name,k,t:t.bars[k][0],px,py,inPrice:py<=t.priceH&&px<=t.W-t.padR};
+}
+function nearestMa(c,name,k,py){const ch=chartOf(c,name),t=T[name];let best=null;
+  for(const p of PERIODS){const m=ch.ma[p][k];if(m==null)continue;const d=Math.abs(t.y(m)-py);if(d<=12&&(!best||d<best.d))best={p:Number(p),d};}
+  return best?.p??null;}
+function clampK(c,name,side,k){const cut=cutFor(c,name);return side==='after'?Math.max(cut,k):Math.min(cut,k);}
+document.addEventListener('pointerdown',e=>{
+  const svg=e.target.closest('svg[data-chart]');if(!svg)return;const c=cur(),pt=pointAt(e,svg);if(!pt.inPrice)return;
+  e.preventDefault();
+  if(!S.tool){S.pan={name:pt.name,x0:e.clientX,off0:viewOf(c,pt.name).off};svg.classList.add('panning');return;}
+  const pen=PENS[S.tool],ch=chartOf(c,pt.name);
+  if(S.tool==='entry'){if(pt.name!=='micro')return;if(c.remark[pt.k]){S.entry[c.id]={i:pt.k,afterReveal:revealed(c)};}S.tool=null;render();return;}
+  if(pen.kind==='point'){if(pt.k<=cutFor(c,pt.name)){marks(c).items=marks(c).items.filter(it=>it.kind!=='point');marks(c).items.push({id:'m'+(++seq),kind:'point',chart:pt.name,tf:ch.tf,t:pt.t,afterReveal:revealed(c)});render();}return;}
+  if(pen.kind==='box'){const k=clampK(c,pt.name,pen.side==='after'?'after':'before',pt.k);if(pen.side==='after'&&k<=cutFor(c,pt.name))return;
+    S.drag={kind:'box',name:pt.name,preview:{id:'preview',kind:'box',pen:S.tool,chart:pt.name,tf:ch.tf,a:ch.bars[k][0],b:ch.bars[k][0]}};renderCharts();return;}
+  const period=nearestMa(c,pt.name,pt.k,pt.py);if(period==null){$('readout').textContent='Press closer to an MA line · 请在均线附近按下';return;}
+  const a=clampK(c,pt.name,pen.side,pt.k);
+  S.drag={kind:'seg',name:pt.name,preview:{id:'preview',kind:'seg',chart:pt.name,tf:ch.tf,role:pen.role,period,a:ch.bars[a][0],b:ch.bars[a][0]}};renderCharts();
+});
+document.addEventListener('pointermove',e=>{
+  const c=cur();if(!c)return;
+  if(S.pan){const t=T[S.pan.name];const svg=document.querySelector(`svg[data-chart="${S.pan.name}"]`);if(!svg)return;const r=svg.getBoundingClientRect();
+    const dk=Math.round((e.clientX-S.pan.x0)*t.W/r.width/t.step);const v=viewOf(c,S.pan.name);const nv=Math.max(0,S.pan.off0+dk);if(nv!==v.off){v.off=nv;renderCharts();document.querySelector(`svg[data-chart="${S.pan.name}"]`)?.classList.add('panning');}return;}
+  if(S.drag){const svg=document.querySelector(`svg[data-chart="${S.drag.name}"]`);if(!svg)return;const pt=pointAt(e,svg),ch=chartOf(c,S.drag.name),pv=S.drag.preview;
+    const side=pv.kind==='seg'?(pv.role==='post_entry_evolution'?'after':'before'):(PENS[pv.pen].side==='after'?'after':'before');
+    let k=clampK(c,S.drag.name,side,pt.k);if(side==='after'&&pv.kind==='box')k=Math.max(k,cutFor(c,S.drag.name)+1);
+    pv.b=ch.bars[k][0];renderCharts();return;}
+  const svg=e.target.closest('svg[data-chart]');if(!svg||!$('readout'))return;const pt=pointAt(e,svg),b=T[pt.name].bars[pt.k];
+  let txt=`${chartOf(c,pt.name).tf} ${fmtT(b[0])}  O ${fmtP(b[1])} H ${fmtP(b[2])} L ${fmtP(b[3])} C ${fmtP(b[4])}`;
+  if(pt.name==='micro'&&pt.k<=c.micro.trig)txt+='  | '+GATES.map(g=>`${g[2]}${c.gates[g[0]][pt.k]==null?'·':c.gates[g[0]][pt.k]?'✓':'✗'}`).join(' ');
+  $('readout').textContent=txt;crosshair(c,pt.name,pt.k);
+});
+function crosshair(c,name,k){
+  const t=T[name];const own=document.querySelector(`svg[data-chart="${name}"] .xh`);if(own){own.setAttribute('x1',t.x(k));own.setAttribute('x2',t.x(k));}
+  const other=name==='micro'?'macro':'micro',to=T[other],line=document.querySelector(`svg[data-chart="${other}"] .xh`);if(!to||!line)return;
+  const time=t.bars[k][0];let j=other==='macro'?idxContaining(to.bars,to.sec,time):to.bars.findIndex(b=>b[0]>=time);
+  const xx=j!=null&&j>=to.start&&j<=to.end?to.x(j):-10;line.setAttribute('x1',xx);line.setAttribute('x2',xx);
+}
+document.addEventListener('pointerup',()=>{
+  if(S.pan){S.pan=null;document.querySelectorAll('svg.panning').forEach(s=>s.classList.remove('panning'));return;}
+  if(!S.drag)return;const c=cur(),d=S.drag.preview;S.drag=null;
+  if(d&&(d.kind==='box'||d.a!==d.b))marks(c).items.push({...d,id:'m'+(++seq),note:'',afterReveal:revealed(c)});
+  render();
+});
+document.addEventListener('wheel',e=>{
+  const svg=e.target.closest('svg[data-chart]');if(!svg)return;e.preventDefault();
+  const c=cur(),name=svg.dataset.chart,v=viewOf(c,name);
+  v.count=Math.round(Math.max(20,v.count*(e.deltaY>0?1.15:1/1.15)));renderCharts();
+},{passive:false});
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const c=cur();
+  if(t.dataset.tab){S.tab=t.dataset.tab;render();}
+  else if(t.dataset.source){S.source=t.dataset.source;S.sym='all';S.pair='all';S.curId=null;S.tool=null;render();}
+  else if(t.dataset.q){S[t.dataset.q]=t.dataset.v;S.tool=null;render();}
+  else if(t.dataset.lf){S.ledger[t.dataset.lf]=t.dataset.v;renderLedger();}
+  else if(t.dataset.card){S.curId=t.dataset.card;S.tool=null;render();}
+  else if(t.dataset.openCard){const x=byId[t.dataset.openCard];S.tab='review';S.source=x.source;S.dir='all';S.sym='all';S.pair='all';S.status='all';S.curId=x.id;render();}
+  else if(t.dataset.macro!=null){S.macroSel[c.id]=Number(t.dataset.macro);renderCharts();}
+  else if(t.dataset.label){setLabel(t.dataset.label);}
+  else if(t.dataset.reason!=null){const l=S.labels[c.id];const r=t.dataset.reason;l.reasons=l.reasons.includes(r)?l.reasons.filter(x=>x!==r):[...l.reasons,r];renderSide();}
+  else if(t.dataset.tool){setTool(t.dataset.tool);}
+  else if(t.dataset.del){if(t.dataset.del==='entry')delete S.entry[c.id];else marks(c).items=marks(c).items.filter(it=>it.id!==t.dataset.del);render();}
+  else if(t.dataset.act==='undo')undo();
+  else if(t.dataset.act==='file')fileSelected();
+  else if(t.dataset.act==='next')next();
+  else if(t.dataset.act==='arrive')arrive();
+  else if(t.dataset.act==='toggle-ref'){S.refOpen[c.id]=!refOpen(c);renderCharts();}
+  else if(t.dataset.act==='add-reason'){const v=$('newReason').value.trim(),l=S.labels[c.id];if(v&&l&&!S.customReasons[l.label].includes(v)){S.customReasons[l.label].push(v);l.reasons=[...l.reasons,v];}renderSide();}
+  else if(t.id==='helpBtn'){S.helpOpen=!S.helpOpen;renderHeader();}
+});
+document.addEventListener('change',e=>{const c=cur();const el=e.target;
+  if(el.dataset.qsel){S[el.dataset.qsel]=el.value;render();return;}
+  if(el.dataset.lsel){S.ledger[el.dataset.lsel]=el.value;renderLedger();return;}
+  if(el.dataset.toggle){if(el.dataset.toggle==='machine')S.showMachine=el.checked;else S.showOld=el.checked;renderCharts();return;}
+  if(!c)return;const f=fileState(c);
+  if(el.dataset.fileEntry){f.entry[el.dataset.fileEntry].on=el.checked;f.done=null;renderSide();}
+  else if(el.dataset.fileTarget){const fe=f.entry[el.dataset.fileTarget];fe.target=el.value;fe.on=Boolean(el.value);f.done=null;renderSide();}
+  else if(el.dataset.fileExit){f.exitk[el.dataset.fileExit]=el.checked;f.done=null;renderSide();}
+  else if(el.dataset.file==='evo'){f.evo=el.checked;f.done=null;renderSide();}
+  else if(el.dataset.file==='evoBg'){f.evoBg=el.checked;renderSide();}
+  else if(el.name==='evoState'){f.evoState=el.value;f.evo=true;f.done=null;renderSide();}
+});
+document.addEventListener('input',e=>{const c=cur();if(!c)return;
+  if(e.target.id==='note'&&S.labels[c.id])S.labels[c.id].note=e.target.value;
+  else if(e.target.dataset.note){const it=marks(c).items.find(x=>x.id===e.target.dataset.note);if(it)it.note=e.target.value;}
+});
+document.addEventListener('keydown',e=>{
+  if(['TEXTAREA','SELECT','INPUT'].includes(e.target.tagName)||S.tab!=='review')return;const k=e.key.toLowerCase();
+  if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();undo();return;}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(LABEL_KEYS[k])setLabel(LABEL_KEYS[k]);
+  else if(PEN_BY_KEY[k])setTool(PEN_BY_KEY[k]);
+  else if(k==='u')undo();
+  else if(k==='s'){e.preventDefault();fileSelected();}
+  else if(k==='escape'){S.tool=null;S.drag=null;renderCharts();}
+  else if(e.key===' '){e.preventDefault();if(revealed(cur()))next();}
+  else if(k==='j'||e.key==='ArrowDown')move(1);else if(k==='k'||e.key==='ArrowUp')move(-1);
+});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.tab==='review')renderCharts();},120);});
+// Screenshot / walkthrough states: #judged (a judged card with marks), #ledger, #batch.
+function demoState(h){
+  if(h==='#ledger')S.tab='ledger';
+  if(h==='#batch')S.source='batch';
+  if(h==='#judged'){S.status='all';const c=CARDS.filter(x=>x.source==='live'&&x.model.status==='closed')[3];S.curId=c.id;const t=c.micro.trig,b=c.micro.bars;
+    S.labels[c.id]={label:'bad',reasons:['Too late']};S.entry[c.id]={i:t-3};
+    marks(c).items.push({id:'m'+(++seq),kind:'seg',chart:'micro',tf:c.micro.tf,role:'trend_context',period:20,a:b[t-40][0],b:b[t-3][0],note:''});
+    marks(c).items.push({id:'m'+(++seq),kind:'seg',chart:'micro',tf:c.micro.tf,role:'post_entry_evolution',period:5,a:b[t][0],b:b[Math.min(b.length-1,t+15)][0],note:''});
+    marks(c).items.push({id:'m'+(++seq),kind:'box',pen:'exitk',chart:'micro',tf:c.micro.tf,a:b[Math.min(b.length-1,t+10)][0],b:b[Math.min(b.length-1,t+12)][0],note:''});}
+}
+demoState(location.hash);
+render();
+</script>
+</body>
+</html>

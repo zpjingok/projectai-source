@@ -10,6 +10,9 @@ from sandbox_http import HOST, PORTS, sandbox_http_server
 class SandboxHTTPTests(unittest.TestCase):
     def test_occupied_first_port_falls_back_with_live_socket(self):
         blocker = socket.socket()
+        # Earlier HTTP tests can leave this port in TIME_WAIT; without SO_REUSEADDR the
+        # blocker would fail to bind while the server (which sets it) still could.
+        blocker.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             try:
                 blocker.bind((HOST, PORTS.start))
@@ -32,6 +35,7 @@ class SandboxHTTPTests(unittest.TestCase):
         try:
             for port in PORTS:
                 sock = socket.socket()
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
                 try:
                     sock.bind((HOST, port))
                     sock.listen()

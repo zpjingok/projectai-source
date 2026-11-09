@@ -2,7 +2,7 @@
 
 ## Backtests
 - Do not backtest, optimize, or invent win rates / profit factors on user data, except runs ZPJ has said go on. Naive baselines are allowed as benchmarks (2026-10-31).
-- On this Mac (2026-11-04): every new backtest round goes in its own `e08_backtest/runs/YYYY-MM-DD_NN_<name>_claude/` (script + results + report). NN continues from the highest number in `runs/`, whichever agent made it; other agents' folders carry their own suffix and are not touched (ZPJ 2026-11-05). Shared code at `e08_backtest/*.py` is read-only (live_monitor_v2 imports it). See `e08_backtest/README.md`.
+- On this Mac (2026-11-04): every new backtest round goes in its own `e08_backtest/runs/YYYY-MM-DD_NN_<name>_claude/` (script + results + report). NN continues from the highest number in `runs/`, whichever agent made it; other agents' folders carry their own suffix and are not touched (ZPJ 2026-11-05). Shared code at `e08_backtest/*.py` is read-only (the V1 live monitor runs `runs/2026-11-06_43_…_antigravity/run.py`, which imports `engine.py`; older runs import it too. live_monitor_v2 was deleted 2026-11-07). See `e08_backtest/README.md`.
 
 ## Primary source (locked 2026-10-30)
 - **Entries:** formalize ZPJ's chart-landed **entry MA & K** samples. Do **not** invent textbook retail entries from public-web prior alone.
@@ -61,6 +61,27 @@ My own discretionary experience so far is only: multi-MA dynamic relationship ch
 - Do **not** dismiss “influential K turns several MAs together” as SMA arithmetic trivia. Not every big move flips multiple MAs; when it does, that **dynamic MA relationship change is itself supportive evidence** to formalize and test.
 - Keep ablation for **other** layers (e.g. MA-env vs K-only, price-break vs full stack). Do **not** require ablating away multi-MA sync as “mechanical noise.”
 
+## Backtest Engineering & Single-Variable Ablation Rules (locked 2026-11-06)
+1. **No hidden `or` shortcuts or bundled changes**:
+   - Every predicate layer (bounded MA support zone, macro slope/curvature filter, signed sweet spot, `pure_wick` rejection bar, `pure_sync` multi-MA turn) must be tested in a strict **Single-Variable Ablation Ladder** (`B0_random_env -> S0 -> S1 -> S2 -> S3 -> S4A -> S4B -> S5`).
+   - Never bundle `sync_explosion or probe_wick` into a single mode and attribute the result to multi-MA sync; report `S4A_pure_wick`, `S4B_pure_sync`, and `S5_dual_union` separately, and never hide intermediate ablation columns in tables.
+2. **Bounded `touch_ma` with defense line**:
+   - Never write a one-sided unbounded inequality like `low <= MA5 + 0.2 * ATR` (which matches >70% of bars, including deep crashes below all macro MAs).
+   - Support/resistance touch must enforce a lower/upper defense bound (e.g., for longs: `close >= MA35_macro` and `low >= MA35_macro - 0.5 * ATR_macro`; mirror for shorts).
+3. **Signed distance sweet spot & authentic `turn_sync`**:
+   - Sweet-spot distance must be signed along the trend direction (`signed_dist = side * (close - ma) / atr`), never unsigned `abs()`.
+   - Multi-MA sync turn must verify prior trend pace (`pace > 0`), pullback dip depth (`dip`), turn recovery (`delta`), and 3-MA synchronization (`MA3/5/10`), matching `research-ui/aesthetic/features.py`.
+4. **Intrabar trailing stop order & honest stop classification**:
+   - When a bar's `high`/`low` hits `+2R`/`+3R` and raises the trailing stop, check whether the **same bar's close** already retraced through the new stop (`sl_intrabar_retrace`) before advancing to the next bar. Never let same-bar pullbacks spill into `cur_i + 1` open and misreport them as overnight gap stops (`sl_gap`).
+5. **Four mandatory baselines in every backtest table**:
+   - `B0_random_env`: random micro-bar entry under the exact same macro trend filter and exit engine.
+   - `Overlap (cooldown)` vs `Strict Single-Position` (no overlapping open trades).
+   - `True Flip` (exact opposite side at the exact same entry bar/price — verify with explicit `side = -side`, never fragile string `.replace()`).
+   - `Common Window` (aligned start timestamp across all timeframes) + active tradable contract verification (`DCE.p2701`).
+6. **Sideways regime rule & Exit exploration**:
+   - Trend-penetration strategies must stay flat when macro MAs (`MA20/35/60`) flatten or entangle; sideways markets may only be traded on micro timeframes (`1m/3m/5m`) with range-bound logic, never held as swing trend trades.
+   - Since exit rules are currently provisional, do not require precise bar-level exit drawings from ZPJ; either analyze post-entry MFE/MAE & MA deceleration trajectories ($\Delta^2 \text{MA} < 0$) automatically, or let ZPJ roughly circle "momentum stalling" zones on charts for AI to formalize.
+
 
 ## Ambition cues (from practice, 2026-10-30)
 - When diagnosing an idea or recognition fail, ask the **goal beyond the rule**: not “does this code run,” but “does this characterization still express the named visual edge under held-out bars?”
@@ -96,3 +117,7 @@ My own discretionary experience so far is only: multi-MA dynamic relationship ch
 4. **What I want from AI.**
    - **(A) Distill what I already found.** Formalize my current approach. Entry is mainly **MA + K**, but I keep hopping between smaller and larger timeframes and cannot lock stable profit. Exit is still undeveloped — help me see what is missing and what can be made consistent.
    - **(B) Discover beyond my eye.** Use statistics, probability, data analysis, and code on the raw bars to find regularities and propose **new** tradeable strategies I would not have spotted by hand — then test them properly.
+
+## Workbench UI Development & Access (ZPJ 2026-11-07)
+- The workbench runs at `http://127.0.0.1:8780/` (local only). Code lives in `research-ui/`; edit it in place. Never use QEMU VM browsers.
+- All dev rules (how to read the page, test commands with `.venv` — not system `python3` — and code conventions) are in [`research-ui/CLAUDE.md`](research-ui/CLAUDE.md).

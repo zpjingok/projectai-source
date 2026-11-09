@@ -111,6 +111,60 @@ def get_summary(project_root: Path) -> Dict[str, Any]:
     }
 
 
+def get_ledger(project_root: Path) -> Dict[str, Any]:
+    """Every paper-ledger trade (open and closed), read-only, for the 虚拟持仓统计 view.
+
+    The summary only carries the latest 50 closed trades; statistics need all of them.
+    R is the ledger's own `ret_r` (run engine), never recomputed here.
+    """
+    state_dir = _live_state_dir(project_root)
+    cfg = _read_json(Path(project_root) / "live_monitor" / "config.json", {})
+    positions_doc = _read_json(state_dir / "positions.json", {"open_positions": {}, "closed_positions": []})
+    heartbeat = _read_json(state_dir / "heartbeat.json", {})
+    raw_open = positions_doc.get("open_positions") or []
+    open_positions = list(raw_open.values()) if isinstance(raw_open, dict) else list(raw_open)
+    rows: list[dict[str, Any]] = []
+    for status, items in (("open", open_positions), ("closed", list(positions_doc.get("closed_positions") or []))):
+        for p in items:
+            ret_r = p.get("ret_r")
+            rows.append({
+                "position_id": p.get("position_id"),
+                "signal_id": p.get("signal_id"),
+                "symbol": p.get("symbol"),
+                "name": p.get("name") or p.get("symbol"),
+                "timeframe": p.get("timeframe"),
+                "macro_tf": p.get("macro_tf"),
+                "pair": f"{p.get('macro_tf')}→{p.get('timeframe')}" if p.get("macro_tf") else str(p.get("timeframe") or ""),
+                "pair_role": p.get("pair_role") or "",
+                "direction": p.get("direction"),
+                "status": status,
+                "entry_time": p.get("signal_time"),
+                "entry_dt": (p.get("signal_source_time") or "")[:16].replace("T", " "),
+                "entry_price": p.get("entry_price"),
+                "exit_time": p.get("exit_time") if status == "closed" else None,
+                "exit_dt": (p.get("exit_source_time") or "")[:16].replace("T", " ") if status == "closed" else "",
+                "exit_price": p.get("exit_price") if status == "closed" else None,
+                "last_price": p.get("current_price"),
+                "ret_r": float(ret_r) if ret_r is not None else None,
+                "exit_reason": p.get("exit_reason") if status == "closed" else "open",
+                "exit_reason_cn": p.get("exit_reason_cn") or "",
+                "bars_held": p.get("bars_held") if p.get("bars_held") is not None else p.get("hold_bars"),
+            })
+    engine = cfg.get("strategy_engine") or {}
+    return {
+        "model_version": {
+            "run": engine.get("run"),
+            "entry_mode": engine.get("entry_mode"),
+            "sideways_filter": engine.get("sideways_filter"),
+            "exit_mode": engine.get("exit_mode"),
+            "position_mode": engine.get("position_mode"),
+            "hold_bars_max": engine.get("hold_bars_max"),
+        },
+        "updated_at": heartbeat.get("updated_at"),
+        "rows": rows,
+    }
+
+
 def get_signal_detail(project_root: Path, signal_id: str) -> Dict[str, Any]:
     state_dir = _live_state_dir(project_root)
     signals_doc = _read_json(state_dir / "signals_index.json", {"signals": []})
@@ -216,7 +270,7 @@ def save_reviewed_sample(
     payload["dataset_id"] = snapshot["dataset_id"]
     payload.setdefault("direction", sig.get("direction", "long"))
     payload.setdefault("category", "pending")
-    payload.setdefault("outcome", "success")
+    payload.setdefault("outcome", "pending")  # a machine-proposed entry is not a known success
     payload.setdefault("ma_config", {"periods": list(target_strategy.get("focus_ma_periods") or [3, 5, 10, 20, 35, 50, 60])})
 
     bound = bind_strategy_context_fn(store, sid, payload)

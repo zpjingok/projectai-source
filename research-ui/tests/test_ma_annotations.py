@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
-from ma_annotations import enrich_ma_segments
+from ma_annotations import enrich_ma_segments, validate_ma_segments
 from research_metadata import observed_changes
 from schema import normalize_sample, validate_structure
 from server import enrich_sample
@@ -246,6 +246,12 @@ class MaAnnotationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "period"):
             enrich_ma_segments([{"id": "a", "period": 4, "start_time": 3, "end_time": 6}], make_rows(),
                                purpose="entry", research_object="ma")
+
+    def test_ma300_and_ma600_shown_on_chart_are_accepted(self):
+        # ZPJ 2026-11-07: MA300/MA600 were added to the chart; highlights on them must save.
+        for period in (300, 600):
+            validate_ma_segments([{"id": f"ma{period}", "period": period, "start_time": 3, "end_time": 6}],
+                                 purpose="entry", research_object="ma")
 
 
 if __name__ == "__main__":

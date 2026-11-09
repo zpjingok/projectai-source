@@ -68,5 +68,59 @@
 5. Release sync (`scripts/sync_release.ps1`) needs PowerShell, which isn't on this Mac. This only matters if the portable release must be updated.
 6. app.js: long lines make edits slower. Per the README decision, split one piece at a time only when needed.
 
+## Round 6 (2026-11-07): Claude can now see the workbench page
+- Tool: `/usr/bin/python3 -B /Users/zpjing/Downloads/ProjectAI/CodexClaude/outputs/controlled-workbench-browser.py capture`.
+  - It's a headless Chromium in a VM that only reaches 127.0.0.1:8780.
+  - It returns the page text and saves a screenshot to `CodexClaude/runtime/controlled-browser/artifacts/workbench.png`.
+  - Read-only: it loads the homepage and can't click.
+- **Reading the screenshot was blocked** (outside the working directories). For the screenshot, ZPJ must allow that read, or the PNG must be saved inside S_Research.
+- What the page shows:
+  - The page loads.
+  - 5 strategies; 0014 is now named 「入场后 MA 演变」.
+  - 22 contracts.
+  - The MA list now includes MA300 and MA600.
+  - The nav still has 每日审美复核 and 📡 实时信号复盘 (208).
+- **Red toast in both captures: `持续研究状态读取失败：Failed to fetch`.**
+  - Source: `loadResearchState()` → `GET /api/strategies/STR-V2-0010/research`, then `/rules`.
+  - Called directly with curl, both return 200 in under 0.05 s. So it's most likely the VM's connection relay (many requests at page load), not the workbench.
+  - **Resolved (ZPJ 2026-11-07): the toast does NOT appear in his own browser.** It's a VM browser relay artifact, not a workbench bug. Ignore it in future captures.
+
+## Round 7 (2026-11-07): access check — read + write OK
+- New rules: CLAUDE.md has "Workbench UI Development & Access", and there's a new `research-ui/CLAUDE.md`.
+  - Read the page via curl. Never use QEMU VM browsers.
+  - Keep `/aesthetic.html` + `/aesthetic.js` + the `api/aesthetic` routes. This fits the Model Review plan: hide the nav entry only.
+- **Read:** all OK via curl.
+  - `/`, `/app.js`, `/styles.css`, `/live-monitor.js`, `/aesthetic.html`: 200.
+  - `/api/catalog`, `/api/strategies`, `/api/strategies/STR-V2-0012/research`, `/api/bars?...10m` (4.6 MB): all 200, ≤0.3 s.
+- **Write:** research-ui files are writable; creating and deleting a file in `research-ui/` works.
+- **Tests (2026-11-07):**
+  - `../.venv/bin/python -m unittest discover tests`: 501 run, 2 fail, 11 skipped. Both failures are in `test_sandbox_http` (port fallback). The same tests **pass via `research-ui/scripts/run_sandbox_http_tests.py`** (104 OK, 1 skip), so this is a test-order/environment interaction under plain discover, not a workbench bug.
+  - JS: 3 of 14 fail because they are **outdated tests**:
+    - `test_ma_underlay.cjs` and `test_research_frontend.cjs` expect `<script src="app.js">`, but `index.html` now has `?v=20261106_v6` cache-busting tags.
+    - `test_research_upgrade_capture_behavior.cjs` expects 9 MAs, but MA300/MA600 were added.
+    - These changes were made by someone else (`index.html` last committed in e14cd58 on 2026-11-06).
+  - Doc problem: `research-ui/CLAUDE.md` says `python3 -m unittest …`. On this Mac `/usr/bin/python3` is 3.9 without pandas, so the right interpreter is `../.venv/bin/python`.
+- ~~Pending ZPJ: update the 3 outdated JS tests and the CLAUDE.md test command?~~ Done in round 8.
+
+## Round 8 (2026-11-07): MA300/MA600 highlight bug fixed + all test failures fixed
+- **Bug (ZPJ):** after he added MA300/MA600 to the chart (commit d46a9df, `app.js` `MAS` only), the highlight pen couldn't be used on them.
+  - Reproduced in the pen harness: the pen grabbed MA20 but returned `null` on MA300/MA600, and the server's `validate_ma_segments` rejected periods 300/600 (`invalid ma_segments[0].period`).
+  - Second hidden bug from the same cause: the strategy settings dialog builds its 重点关注均线 checkboxes from `MAS`, so it offered 300/600, but the server would reject the save.
+  - Third: the exit-review S-anchor dropdown offered `MA558`, which the server never accepted.
+- **Fix:**
+  - `static/app.js` `MA_SEGMENT_PERIODS` += 300, 600
+  - `schema.py` `FOCUS_MA_PERIODS` += 300, 600
+  - `static/index.html` S-anchor option 558 → 600
+  - `data_adapter.MA_PERIODS` not changed: the front end computes 300/600 from closes, and the server recomputes highlights from closes with `compute_research_sma`.
+  - Checked on real palm-oil 10m data: server strokes on MA300 / MA600 get real values (9392.8 / 9589.4).
+  - Side effect: in `exit_measurements`, when the S anchor = MA168 with no warning pens, "next MA" is now MA300 instead of the old MA35 fallback.
+- **Tests:**
+  - `test_ma_brush.cjs`: the old "300 = unsupported" assertion now uses period 7; added MA300/600 positive checks.
+  - `test_ma_annotations.py`: new test that MA300/600 are accepted.
+  - 3 outdated JS tests now accept `?v=` script versions and the 11 MAs.
+  - `test_sandbox_http.py`: the blocker sockets now set `SO_REUSEADDR`. Cause: TIME_WAIT left by earlier HTTP tests made the blocker silently fail to bind, so the server still got 18780.
+  - **Now: full discover 502 OK (11 skipped), HTTP runner OK, JS 14/14 OK.**
+- **⚠️ Restart needed for the server half:** the `schema.py` change only loads after ZPJ restarts 8780. The front-end files are already served (curl shows the new `MA_SEGMENT_PERIODS` and the MA600 option). Until the restart, saving a sample with an MA300/600 stroke is still rejected.
+
 ## Next concrete step
 Restart the workbench (save drafts first) so the bridge, server and polling fixes load. Nothing else is pending from this review.

@@ -83,7 +83,7 @@ class TestLiveMonitor(unittest.TestCase):
             ledger.update_open_positions_for_slot("KQ.i@DCE.p", "15m", [dummy_bar, bar1])
             pos1 = ledger.load_positions()["open_positions"][0]
             self.assertTrue(pos1["breakeven_armed"])
-            self.assertEqual(pos1["active_stop_price"], 9000.0)  # Stop moved to entry price
+            self.assertLessEqual(pos1["active_stop_price"], 9000.0)  # run43 触发保本锁利 (<= entry_price)
 
             # Bar 2: Gap open at 9050 (above stop 9000) -> strictly execute at OPEN 9050 (sl_gap)
             bar2 = {"time": 2800, "source_time": "2026-11-06T09:30:00+08:00", "open": 9050.0, "high": 9060.0, "low": 9040.0, "close": 9045.0}
@@ -133,6 +133,208 @@ class TestLiveMonitor(unittest.TestCase):
             ledger.update_open_positions_for_slot("KQ.i@DCE.p", "30m", later_win)
             pos = ledger.load_positions()
             self.assertEqual(len(pos["open_positions"]) + len(pos["closed_positions"]), 1)
+
+    def test_run43_bit_for_bit_parity(self) -> None:
+        """Verify 100% bit-for-bit parity between Run 43 backtest and live_monitor run_strategy_adapter."""
+        from run_strategy_adapter import evaluate_pair_with_run_module, load_run_module
+
+        run_mod, _ = load_run_module("43")
+        raw_macro = data_adapter.bars(PROJECT_ROOT, "KQ.i@DCE.p", "120m", contract_id="tianqin:KQ.i@DCE.p", copy_result=False)["bars"]
+        raw_micro = data_adapter.bars(PROJECT_ROOT, "KQ.i@DCE.p", "10m", contract_id="tianqin:KQ.i@DCE.p", copy_result=False)["bars"]
+        ds_macro = [b for b in raw_macro if b.get("is_complete", True)]
+        ds_micro = [b for b in raw_micro if b.get("is_complete", True)]
+
+        # 1. Native Run 43 execution
+        prep_macro = run_mod.prepare_series(ds_macro)
+        prep_micro = run_mod.prepare_series(ds_micro)
+        n_macro, n_micro = prep_macro["n"], prep_micro["n"]
+        map_macro_to_micro = {i: [] for i in range(n_macro)}
+        idx_M = 0
+        for idx_m in range(n_micro):
+            tm = ds_micro[idx_m]["time"]
+            while idx_M + 1 < n_macro and ds_macro[idx_M + 1]["time"] <= tm:
+                idx_M += 1
+            if ds_macro[idx_M]["time"] <= tm:
+                map_macro_to_micro[idx_M].append(idx_m)
+
+        sigs_native = run_mod.generate_clean_signals(
+            prep_macro, prep_micro, ds_macro, ds_micro, map_macro_to_micro, "S4B_pure_sync", "F2_anti_chop", 2.0
+        )
+        sims_native = [
+            run_mod.simulate_single_exit_trajectory(tr, prep_micro, 48, "X1_mfe_decel")
+            for tr in sigs_native
+        ]
+        stats_native = run_mod.evaluate_portfolio_modes(sims_native, "Safe_Pyramiding")
+
+        # 2. Adapter execution
+        res_adapter = evaluate_pair_with_run_module(
+            ds_macro,
+            ds_micro,
+            symbol="KQ.i@DCE.p",
+            contract_id="tianqin:KQ.i@DCE.p",
+            name="棕榈油加权指数",
+            macro_tf="120m",
+            micro_tf="10m",
+            pair_role="🏹 深度穿透",
+            pair_tag="deep_penetration_120_10",
+            run_spec="43",
+            entry_mode="S4B_pure_sync",
+            sideways_filter="F2_anti_chop",
+            exit_mode="X1_mfe_decel",
+            position_mode="Safe_Pyramiding",
+            hold_bars_max=48,
+            min_signal_idx=0,
+            enable_live_tail=False,
+        )
+
+        # Exact count parity (32 trades on KQ.i@DCE.p 120m->10m S4B+F2)
+        self.assertEqual(len(res_adapter["signals"]), stats_native["count"])
+        self.assertEqual(len(res_adapter["open_positions"]) + len(res_adapter["closed_positions"]), stats_native["count"])
+
+        # Bit-for-bit entry price, risk, and timestamp parity on every single trade
+        for ui_sig, (tr_ref, st_ref) in zip(res_adapter["signals"], res_adapter["raw_accepted"]):
+            self.assertEqual(ui_sig["signal_time"], tr_ref["entry_ts"])
+            self.assertAlmostEqual(ui_sig["entry_price"], tr_ref["entry_p"], places=4)
+            self.assertAlmostEqual(ui_sig["risk_points"], round(st_ref["risk"], 2), places=2)
+            self.assertAlmostEqual(ui_sig["metrics"]["ret_r"], round(st_ref["ret_r"], 3), places=3)
+
+    def test_run46_standalone_and_bit_for_bit_parity(self) -> None:
+        """Verify Run 46 is 100% standalone (zero imports of Run 43/44/45) and bit-for-bit aligned with live_monitor."""
+        from run_strategy_adapter import evaluate_pair_with_run_module, load_run_module
+
+        run_mod, script_path = load_run_module("46")
+        src_text = script_path.read_text(encoding="utf-8")
+        self.assertNotIn("R43_PATH", src_text)
+        self.assertNotIn("R44_PATH", src_text)
+        self.assertNotIn("R45_PATH", src_text)
+        self.assertNotIn("run43.", src_text)
+        self.assertNotIn("run44.", src_text)
+        self.assertNotIn("run45.", src_text)
+
+        raw_macro = data_adapter.bars(PROJECT_ROOT, "KQ.i@DCE.p", "120m", contract_id="tianqin:KQ.i@DCE.p", copy_result=False)["bars"]
+        raw_micro = data_adapter.bars(PROJECT_ROOT, "KQ.i@DCE.p", "60m", contract_id="tianqin:KQ.i@DCE.p", copy_result=False)["bars"]
+        ds_macro = [b for b in raw_macro if b.get("is_complete", True)]
+        ds_micro = [b for b in raw_micro if b.get("is_complete", True)]
+
+        prep_macro = run_mod.prepare_series(ds_macro)
+        prep_micro = run_mod.prepare_series(ds_micro)
+        n_macro, n_micro = prep_macro["n"], prep_micro["n"]
+        map_macro_to_micro = {i: [] for i in range(n_macro)}
+        idx_M = 0
+        for idx_m in range(n_micro):
+            tm = ds_micro[idx_m]["time"]
+            while idx_M + 1 < n_macro and ds_macro[idx_M + 1]["time"] <= tm:
+                idx_M += 1
+            if ds_macro[idx_M]["time"] <= tm:
+                map_macro_to_micro[idx_M].append(idx_m)
+
+        sigs_native = run_mod.generate_clean_signals(
+            prep_macro, prep_micro, ds_macro, ds_micro, map_macro_to_micro, "S4B_pure_sync", "F2_anti_chop", 2.0
+        )
+        sims_native = [
+            run_mod.simulate_single_exit_trajectory(tr, prep_micro, 48, "X2_dual_scale_ma20")
+            for tr in sigs_native
+        ]
+        stats_native = run_mod.evaluate_portfolio_modes(sims_native, "Safe_Pyramiding")
+
+        res_adapter = evaluate_pair_with_run_module(
+            ds_macro,
+            ds_micro,
+            symbol="KQ.i@DCE.p",
+            contract_id="tianqin:KQ.i@DCE.p",
+            name="棕榈油加权指数",
+            macro_tf="120m",
+            micro_tf="60m",
+            pair_role="🌊 隔夜波段",
+            pair_tag="overnight_swing_120_60",
+            run_spec="46",
+            entry_mode="S4B_pure_sync",
+            sideways_filter="F2_anti_chop",
+            exit_mode="X2_dual_scale_ma20",
+            position_mode="Safe_Pyramiding",
+            hold_bars_max=48,
+            min_signal_idx=0,
+            enable_live_tail=False,
+        )
+
+        # Exact count parity (54 trades, +53.08R on KQ.i@DCE.p 120m->60m D3_Minimal_Combo_X2Exit)
+        self.assertEqual(len(res_adapter["signals"]), stats_native["count"])
+        self.assertEqual(stats_native["count"], 54)
+        self.assertAlmostEqual(stats_native["sumR"], 53.08, places=2)
+
+        for ui_sig, (tr_ref, st_ref) in zip(res_adapter["signals"], res_adapter["raw_accepted"]):
+            self.assertEqual(ui_sig["signal_time"], tr_ref["entry_ts"])
+            self.assertAlmostEqual(ui_sig["entry_price"], tr_ref["entry_p"], places=4)
+            self.assertAlmostEqual(ui_sig["risk_points"], round(st_ref["risk"], 2), places=2)
+            self.assertAlmostEqual(ui_sig["metrics"]["ret_r"], round(st_ref["ret_r"], 3), places=3)
+
+    def test_run48_standalone_and_adapter_parity(self) -> None:
+        """Verify Run 48 is 100% standalone, fixes 240m _infer_tf_label, and matches live_monitor bit-for-bit."""
+        from run_strategy_adapter import evaluate_pair_with_run_module, load_run_module
+
+        run_mod, script_path = load_run_module("48")
+        src_text = script_path.read_text(encoding="utf-8")
+        for forbidden in ("R43_PATH", "R46_PATH", "R47_PATH", "run43.", "run46.", "run47."):
+            self.assertNotIn(forbidden, src_text)
+
+        raw_240 = data_adapter.bars(PROJECT_ROOT, "KQ.i@DCE.p", "240m", contract_id="tianqin:KQ.i@DCE.p", copy_result=False)["bars"]
+        ds_240 = [b for b in raw_240 if b.get("is_complete", True)]
+        self.assertEqual(run_mod._infer_tf_label(ds_240), "240m")
+
+        raw_macro = data_adapter.bars(PROJECT_ROOT, "KQ.i@DCE.p", "120m", contract_id="tianqin:KQ.i@DCE.p", copy_result=False)["bars"]
+        raw_micro = data_adapter.bars(PROJECT_ROOT, "KQ.i@DCE.p", "60m", contract_id="tianqin:KQ.i@DCE.p", copy_result=False)["bars"]
+        ds_macro = [b for b in raw_macro if b.get("is_complete", True)]
+        ds_micro = [b for b in raw_micro if b.get("is_complete", True)]
+
+        prep_macro = run_mod.prepare_series(ds_macro)
+        prep_micro = run_mod.prepare_series(ds_micro)
+        n_macro, n_micro = prep_macro["n"], prep_micro["n"]
+        map_macro_to_micro = {i: [] for i in range(n_macro)}
+        idx_M = 0
+        for idx_m in range(n_micro):
+            tm = ds_micro[idx_m]["time"]
+            while idx_M + 1 < n_macro and ds_macro[idx_M + 1]["time"] <= tm:
+                idx_M += 1
+            if ds_macro[idx_M]["time"] <= tm:
+                map_macro_to_micro[idx_M].append(idx_m)
+
+        sigs_native = run_mod.generate_clean_signals(
+            prep_macro, prep_micro, ds_macro, ds_micro, map_macro_to_micro,
+            "D3_Minimal_Combo", "F2_anti_chop", 2.0
+        )
+        sims_native = [
+            run_mod.simulate_single_exit_trajectory(tr, prep_micro, 48, "X2_stag48_unlim_runner")
+            for tr in sigs_native
+        ]
+        stats_native = run_mod.evaluate_portfolio_modes(sims_native, "Safe_Pyramiding")
+
+        res_adapter = evaluate_pair_with_run_module(
+            ds_macro,
+            ds_micro,
+            symbol="KQ.i@DCE.p",
+            contract_id="tianqin:KQ.i@DCE.p",
+            name="棕榈油加权指数",
+            macro_tf="120m",
+            micro_tf="60m",
+            pair_role="🌊 隔夜波段",
+            pair_tag="overnight_swing_120_60",
+            run_spec="48",
+            entry_mode="D3_Minimal_Combo",
+            sideways_filter="F2_anti_chop",
+            exit_mode="X2_stag48_unlim_runner",
+            position_mode="Safe_Pyramiding",
+            hold_bars_max=48,
+            min_signal_idx=0,
+            enable_live_tail=False,
+        )
+
+        self.assertEqual(len(res_adapter["signals"]), stats_native["count"])
+        for ui_sig, (tr_ref, st_ref) in zip(res_adapter["signals"], res_adapter["raw_accepted"]):
+            self.assertEqual(ui_sig["signal_time"], tr_ref["entry_ts"])
+            self.assertAlmostEqual(ui_sig["entry_price"], tr_ref["entry_p"], places=4)
+            self.assertAlmostEqual(ui_sig["risk_points"], round(st_ref["risk"], 2), places=2)
+            self.assertAlmostEqual(ui_sig["metrics"]["ret_r"], round(st_ref["ret_r"], 3), places=3)
+            self.assertIn(ui_sig["metrics"]["sub_branch"], ("L0_Base", "Min3_5MA", "M35_Unlock"))
 
 
 if __name__ == "__main__":

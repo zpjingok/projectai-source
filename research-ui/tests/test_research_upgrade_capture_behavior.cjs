@@ -35,7 +35,7 @@ vm.createContext(context);vm.runInContext(source,context);const ui=win.ResearchU
   assert.equal(el('captureSaveBtn').textContent,'保存复核（S）','the capture action is explicitly named review save on entry');
   assert.equal(el('captureRevision').textContent,'复核版本 3','new identity shows its revision without an interpretation picker');
   assert.match(el('captureMachineRoles').textContent,/S MA35；交叉 MA10；趋势 MA60、MA120/,'machine roles are displayed from the candidate');
-  assert.deepEqual(Array.from(ui.MAS,ma=>ma.period),[3,5,10,20,35,50,60,120,168],'capture rendering uses the standard nine MA periods');
+  assert.deepEqual(Array.from(ui.MAS,ma=>ma.period),[3,5,10,20,35,50,60,120,168,300,600],'capture rendering uses the standard MA periods (MA300/MA600 added 2026-11-07)');
   assert.equal(ui.captureAnnotations().ma_segments[0].id,'human-legacy','legacy human annotations remain editable and intact');
   assert.equal(ui.captureAnnotations().ma_config,undefined,'display MA config is never sent as editable annotation identity');
   ui.drawMALayer();assert.match(el('maLayer').innerHTML,/ma-role-primary/,'the machine S-line role gets a visible chart highlight');assert.equal(typeof ui.setCaptureMa,'undefined','fixed combination switching is removed');

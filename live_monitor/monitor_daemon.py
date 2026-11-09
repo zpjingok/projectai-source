@@ -1,14 +1,22 @@
 """Persistent 5-minute Tianqin bar-close signal monitor & local replay seed tool.
 
+Architecture (v3 — Direct Strategy Adapter):
+- Zero manual strategy re-implementation: directly loads the target `run.py` (e.g. Run 43, Run 44, Run 45)
+  via `run_strategy_adapter.py` and executes its native `generate_clean_signals`,
+  `simulate_single_exit_trajectory`, and `Safe_Pyramiding` portfolio filter.
+- Supports both historical chart replay (`--replay-local`) and real-time 5-minute monitoring
+  (`--source local` / `--source tq`).
+
 Usage:
-1. Seed / verify from local curated Tianqin data (no network needed):
-   .venv/bin/python live_monitor/monitor_daemon.py --replay-local --lookback-bars 600
+1. Replay from local Tianqin data using default Run (Run 43) or a specific Run:
+   python3 live_monitor/monitor_daemon.py --replay-local --run 43
 
-2. Run one live Tianqin poll cycle:
-   runtime/venvs/collectors/bin/python live_monitor/monitor_daemon.py --once
+2. Run one live poll cycle (local live files or direct Tianqin):
+   python3 live_monitor/monitor_daemon.py --once --source local
+   runtime/venvs/collectors/bin/python live_monitor/monitor_daemon.py --once --source tq
 
-3. Run persistent 5-minute aligned live monitor (Scheme A):
-   runtime/venvs/collectors/bin/python live_monitor/monitor_daemon.py
+3. Run persistent 5-minute aligned live monitor:
+   python3 live_monitor/monitor_daemon.py --source local
 """
 from __future__ import annotations
 
@@ -28,9 +36,15 @@ for p in (HERE, PROJECT_ROOT / "e08_backtest", PROJECT_ROOT / "research-ui", PRO
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from paper_ledger import PaperLedger
-from signal_detector import epoch_shanghai_wall_clock, evaluate_bar_index, normalize_completed_bars
-from fractal_detector import evaluate_fractal_penetration, FRACTAL_TOP5_PAIRS
+from paper_ledger import PaperLedger, _atomic_write_json
+from signal_detector import (
+    build_snapshot_dataset,
+    epoch_shanghai_wall_clock,
+    evaluate_bar_index,
+    normalize_completed_bars,
+)
+from fractal_detector import FRACTAL_TOP5_PAIRS
+from run_strategy_adapter import evaluate_pair_with_run_module, resolve_run_script
 
 BJ = timezone(timedelta(hours=8))
 TF_SECONDS = {
@@ -51,7 +65,6 @@ def serial_df_to_completed_bars(df: Any, max_bars: int = 300) -> list[dict[str, 
     valid = df[(df["id"] >= 0) & (df["datetime"] > 0)].copy()
     if len(valid) <= 1:
         return []
-    # Strictly drop the last forming bar `iloc[-1]` to guarantee zero lookahead
     completed = valid.iloc[:-1].copy()
     if len(completed) > max_bars:
         completed = completed.iloc[-max_bars:].copy()
@@ -78,14 +91,146 @@ def serial_df_to_completed_bars(df: Any, max_bars: int = 300) -> list[dict[str, 
     return normalize_completed_bars(bars, max_bars=max_bars)
 
 
+def sync_all_pairs_with_run_engine(
+    config: dict[str, Any],
+    ledger: PaperLedger,
+    all_bars_cache: dict[tuple[str, str], list[dict[str, Any]]],
+    *,
+    lookback_bars: int | None = None,
+    enable_live_tail: bool = True,
+) -> dict[str, Any]:
+    """Execute the configured `run.py` strategy engine directly across all symbols and fractal pairs,
+    preserving user review marks and writing snapshots, signals_index.json, and positions.json.
+    """
+    eng_cfg = config.get("strategy_engine") or {}
+    run_spec = str(eng_cfg.get("run", "43"))
+    entry_mode = str(eng_cfg.get("entry_mode", "S4B_pure_sync"))
+    sideways_filter = str(eng_cfg.get("sideways_filter", "F2_anti_chop"))
+    exit_mode = str(eng_cfg.get("exit_mode", "X1_mfe_decel"))
+    position_mode = str(eng_cfg.get("position_mode", "Safe_Pyramiding"))
+    hold_bars_max = int(eng_cfg.get("hold_bars_max", 48))
+
+    existing_signals = {s["signal_id"]: s for s in ledger.load_signals()}
+    symbols = config["symbols"]
+    fractal_pairs = config.get("fractal_pairs", FRACTAL_TOP5_PAIRS)
+
+    all_signals: list[dict[str, Any]] = []
+    all_open_positions: list[dict[str, Any]] = []
+    all_closed_positions: list[dict[str, Any]] = []
+    new_signals: list[dict[str, Any]] = []
+    resolved_script = str(resolve_run_script(run_spec).parent.name)
+
+    for item in symbols:
+        sym = item["symbol"]
+        cid = item["contract_id"]
+        name = item["name"]
+        for pair in fractal_pairs:
+            macro_tf = pair["macro"]
+            micro_tf = pair["micro"]
+            role = pair["role"]
+            tag = pair["tag"]
+
+            macro_bars = all_bars_cache.get((sym, macro_tf))
+            micro_bars = all_bars_cache.get((sym, micro_tf))
+            if not macro_bars or not micro_bars or len(macro_bars) < 65 or len(micro_bars) < 65:
+                continue
+
+            min_sig_idx = max(0, len(micro_bars) - lookback_bars) if lookback_bars else 0
+            res = evaluate_pair_with_run_module(
+                macro_bars,
+                micro_bars,
+                symbol=sym,
+                contract_id=cid,
+                name=name,
+                macro_tf=macro_tf,
+                micro_tf=micro_tf,
+                pair_role=role,
+                pair_tag=tag,
+                run_spec=run_spec,
+                entry_mode=entry_mode,
+                sideways_filter=sideways_filter,
+                exit_mode=exit_mode,
+                position_mode=position_mode,
+                hold_bars_max=hold_bars_max,
+                min_signal_idx=min_sig_idx,
+                enable_live_tail=enable_live_tail,
+            )
+
+            n_m = len(micro_bars)
+            for sig in res["signals"]:
+                sig_id = sig["signal_id"]
+                if sig_id in existing_signals:
+                    old = existing_signals[sig_id]
+                    sig["reviewed"] = bool(old.get("reviewed", False))
+                    if old.get("review_note") is not None:
+                        sig["review_note"] = old["review_note"]
+                    if old.get("saved_sample_id") is not None:
+                        sig["saved_sample_id"] = old["saved_sample_id"]
+                    if old.get("saved_strategy_id") is not None:
+                        sig["saved_strategy_id"] = old["saved_strategy_id"]
+                else:
+                    new_signals.append(sig)
+
+                s_idx = int(sig["bar_index"])
+                snap_path = ledger.snapshots_dir / f"{sig_id}.json"
+                needs_snap_write = (
+                    (sig_id not in existing_signals)
+                    or (not snap_path.is_file())
+                    or (sig.get("position_status") == "OPEN")
+                    or ((n_m - 1 - s_idx) <= 85)
+                )
+                if needs_snap_write:
+                    snap_bars = micro_bars[max(0, s_idx - 240) : min(n_m, s_idx + 80)]
+                    snap = build_snapshot_dataset(
+                        snap_bars,
+                        symbol=sym,
+                        contract_id=cid,
+                        name=name,
+                        timeframe=micro_tf,
+                        signal_id=sig_id,
+                    )
+                    _atomic_write_json(snap_path, snap)
+                all_signals.append(sig)
+
+            all_open_positions.extend(res["open_positions"])
+            all_closed_positions.extend(res["closed_positions"])
+
+    all_open_positions.sort(key=lambda x: int(x.get("signal_time") or 0), reverse=True)
+    all_closed_positions.sort(key=lambda x: int(x.get("exit_time") or x.get("signal_time") or 0), reverse=True)
+
+    ledger.save_signals(all_signals)
+    ledger.save_positions({
+        "open_positions": all_open_positions,
+        "closed_positions": all_closed_positions,
+    })
+
+    # Clean up any stale snapshot files no longer in all_signals
+    valid_ids = {s["signal_id"] for s in all_signals}
+    for snap_file in ledger.snapshots_dir.glob("*.json"):
+        if snap_file.stem not in valid_ids:
+            snap_file.unlink(missing_ok=True)
+
+    return {
+        "run_folder": resolved_script,
+        "entry_mode": entry_mode,
+        "sideways_filter": sideways_filter,
+        "exit_mode": exit_mode,
+        "position_mode": position_mode,
+        "total_signals": len(all_signals),
+        "new_signals": new_signals,
+        "open_positions": all_open_positions,
+        "closed_positions": all_closed_positions,
+    }
+
+
 def run_local_replay(
     config: dict[str, Any],
     ledger: PaperLedger,
     *,
-    lookback_bars: int = 500,
+    lookback_bars: int = 450,
     reset_state: bool = True,
 ) -> dict[str, Any]:
-    """Simulate 5-minute bar-by-bar live monitoring over the last `lookback_bars` of local Tianqin data."""
+    """Replay recent local Tianqin bars directly through the configured `run.py` strategy module."""
     import data_adapter
 
     if reset_state:
@@ -99,9 +244,6 @@ def run_local_replay(
     kline_len = int(config.get("kline_length", 300))
 
     slot_states: list[dict[str, Any]] = []
-    total_tier1 = 0
-    total_tier2 = 0
-    total_fractal = 0
     all_bars_cache: dict[tuple[str, str], list[dict[str, Any]]] = {}
 
     for item in symbols:
@@ -110,62 +252,18 @@ def run_local_replay(
         name = item["name"]
         for tf in timeframes:
             try:
-                ds = data_adapter.bars(PROJECT_ROOT, sym, tf, limit=max(1000, lookback_bars + kline_len), contract_id=cid, copy_result=False)
+                ds = data_adapter.bars(
+                    PROJECT_ROOT, sym, tf, limit=max(1000, lookback_bars + kline_len), contract_id=cid, copy_result=False
+                )
                 all_bars = normalize_completed_bars(ds.get("bars", []), max_bars=lookback_bars + kline_len)
                 all_bars_cache[(sym, tf)] = all_bars
             except Exception as exc:
                 slot_states.append({"symbol": sym, "timeframe": tf, "status": f"error:{type(exc).__name__}"})
                 continue
 
-            n = len(all_bars)
-            if n < 130:
-                slot_states.append({"symbol": sym, "timeframe": tf, "status": "insufficient_bars", "bars": n})
+            if len(all_bars) < 65:
+                slot_states.append({"symbol": sym, "timeframe": tf, "status": "insufficient_bars", "bars": len(all_bars)})
                 continue
-
-            start_eval = max(125, n - lookback_bars)
-            for idx in range(start_eval, n):
-                win_start = max(0, idx - kline_len + 1)
-                window_bars = all_bars[win_start : idx + 1]
-                # 1. Update open positions for this slot up to `idx`
-                ledger.update_open_positions_for_slot(sym, tf, window_bars)
-                # 2. Evaluate latest completed bar in `window_bars`
-                sigs = evaluate_bar_index(
-                    window_bars,
-                    len(window_bars) - 1,
-                    symbol=sym,
-                    contract_id=cid,
-                    name=name,
-                    timeframe=tf,
-                )
-                for sig in sigs:
-                    # Keep all Tier 1 signals, and keep Tier 2 signals from the most recent 120 bars so list isn't flooded
-                    if sig["tier"] == "tier1_action" or (n - 1 - idx) <= 80:
-                        ledger.register_signal_and_snapshot(sig, window_bars)
-                        if sig["tier"] == "tier1_action":
-                            total_tier1 += 1
-                        else:
-                            total_tier2 += 1
-
-            # Refresh snapshots of any signal on this (sym, tf) with [sig_idx - 240 : sig_idx + 80]
-            signals = ledger.load_signals()
-            time_to_idx = {int(b["time"]): i for i, b in enumerate(all_bars)}
-            for s in signals:
-                if s["symbol"] == sym and s["timeframe"] == tf:
-                    s_idx = time_to_idx.get(int(s["signal_time"]))
-                    if s_idx is not None:
-                        from paper_ledger import _atomic_write_json
-                        from signal_detector import build_snapshot_dataset
-
-                        snap_bars = all_bars[max(0, s_idx - 240) : min(n, s_idx + 80)]
-                        snap = build_snapshot_dataset(
-                            snap_bars,
-                            symbol=sym,
-                            contract_id=cid,
-                            name=name,
-                            timeframe=tf,
-                            signal_id=s["signal_id"],
-                        )
-                        _atomic_write_json(ledger.snapshots_dir / f"{s['signal_id']}.json", snap)
 
             slot_states.append({
                 "symbol": sym,
@@ -176,51 +274,24 @@ def run_local_replay(
                 "last_close": all_bars[-1]["close"],
             })
 
-    # 2. Multi-timeframe Fractal Penetration evaluation (Top 5 Cross-timeframe Pairs)
-    fractal_pairs = config.get("fractal_pairs", FRACTAL_TOP5_PAIRS)
-    for item in symbols:
-        sym = item["symbol"]
-        cid = item["contract_id"]
-        name = item["name"]
-        for pair in fractal_pairs:
-            macro_tf = pair["macro"]
-            micro_tf = pair["micro"]
-            role = pair["role"]
-            tag = pair["tag"]
-
-            macro_bars = all_bars_cache.get((sym, macro_tf))
-            micro_bars = all_bars_cache.get((sym, micro_tf))
-            if not macro_bars or not micro_bars or len(macro_bars) < 60 or len(micro_bars) < 60:
-                continue
-
-            n_m = len(micro_bars)
-            start_eval_m = max(30, n_m - lookback_bars)
-            for idx in range(start_eval_m, n_m):
-                sigs = evaluate_fractal_penetration(
-                    macro_bars,
-                    micro_bars[:idx + 1],
-                    symbol=sym,
-                    contract_id=cid,
-                    name=name,
-                    macro_tf=macro_tf,
-                    micro_tf=micro_tf,
-                    pair_role=role,
-                    pair_tag=tag,
-                    eval_micro_idx=idx,
-                )
-                for sig in sigs:
-                    win_start = max(0, idx - kline_len + 1)
-                    ledger.register_signal_and_snapshot(sig, micro_bars[win_start : idx + 1])
-                    total_fractal += 1
+    sync_res = sync_all_pairs_with_run_engine(
+        config, ledger, all_bars_cache, lookback_bars=lookback_bars, enable_live_tail=True
+    )
 
     heartbeat = {
-        "schema": "e08_live_heartbeat/v1",
-        "mode": f"replay_local (最近 {lookback_bars} 根已完成柱回放巡检)",
+        "schema": "e08_live_heartbeat/v2",
+        "mode": (
+            f"replay_local [{sync_res['run_folder']} | {sync_res['entry_mode']} + "
+            f"{sync_res['sideways_filter']} + {sync_res['exit_mode']} + {sync_res['position_mode']}]"
+        ),
+        "strategy_run": sync_res["run_folder"],
         "updated_at": datetime.now(BJ).isoformat(timespec="seconds"),
         "slots_count": len(slot_states),
-        "tier1_signals_detected": total_tier1,
-        "tier2_signals_detected": total_tier2,
-        "fractal_signals_detected": total_fractal,
+        "tier1_signals_detected": sync_res["total_signals"],
+        "tier2_signals_detected": 0,
+        "fractal_signals_detected": sync_res["total_signals"],
+        "open_positions_count": len(sync_res["open_positions"]),
+        "closed_positions_count": len(sync_res["closed_positions"]),
         "slots": slot_states,
     }
     ledger.write_heartbeat_and_dashboard(heartbeat)
@@ -246,14 +317,14 @@ def seconds_until_next_5m_boundary(align_offset_sec: int = 5) -> float:
     return max(1.0, next_boundary - now)
 
 
-def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bool = False) -> None:
-    """Connect to Tianqin once and evaluate completed 5m/15m/30m bars every 5 minutes."""
+def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bool = False, lookback_bars: int = 450) -> None:
+    """Connect to Tianqin once and evaluate completed bars every 5 minutes using the configured `run.py`."""
     from tqsdk import TqApi, TqAuth, TqSim
 
     username, password = resolve_tq_credentials()
     symbols = config["symbols"]
     timeframes = config["timeframes"]
-    kline_len = int(config.get("kline_length", 300))
+    kline_len = max(int(config.get("kline_length", 300)), lookback_bars + 200)
     align_sec = int(config.get("poll_align_seconds", 5))
 
     print(f"[LiveMonitor] 正在连接天勤服务器 (监控 {len(symbols)} 个标的 × {len(timeframes)} 个周期)...", flush=True)
@@ -261,8 +332,6 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
     password = None
 
     serial_map: dict[tuple[str, str], Any] = {}
-    last_eval_bar_time: dict[tuple[str, str], int] = {}
-
     try:
         for item in symbols:
             sym = item["symbol"]
@@ -281,50 +350,19 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
             cycle += 1
             t0 = time.perf_counter()
             slot_states: list[dict[str, Any]] = []
-            new_tier1 = 0
-            new_tier2 = 0
-            new_fractal = 0
             cycle_bars: dict[tuple[str, str], list[dict[str, Any]]] = {}
 
             for item in symbols:
                 sym = item["symbol"]
-                cid = item["contract_id"]
                 name = item["name"]
                 for tf in timeframes:
                     sr = serial_map[(sym, tf)]
                     bars = serial_df_to_completed_bars(sr, max_bars=kline_len)
                     cycle_bars[(sym, tf)] = bars
-                    if len(bars) < 130:
+                    if len(bars) < 65:
                         slot_states.append({"symbol": sym, "name": name, "timeframe": tf, "status": "warming_up", "bars": len(bars)})
                         continue
-
                     latest_bar = bars[-1]
-                    b_time = int(latest_bar["time"])
-                    prev_time = last_eval_bar_time.get((sym, tf))
-
-                    if prev_time != b_time:
-                        last_eval_bar_time[(sym, tf)] = b_time
-                        ledger.update_open_positions_for_slot(sym, tf, bars)
-                        sigs = evaluate_bar_index(
-                            bars,
-                            len(bars) - 1,
-                            symbol=sym,
-                            contract_id=cid,
-                            name=name,
-                            timeframe=tf,
-                        )
-                        for sig in sigs:
-                            ledger.register_signal_and_snapshot(sig, bars)
-                            if sig["tier"] == "tier1_action":
-                                new_tier1 += 1
-                                print(
-                                    f"  🔔 [Tier 1 信号] {name} ({sym}) {tf} {sig['direction_cn']} | "
-                                    f"{sig['branch_cn']} + {sig['k_tag']} @ {sig['signal_close']} ({sig['signal_source_time'][:16]})",
-                                    flush=True,
-                                )
-                            else:
-                                new_tier2 += 1
-
                     slot_states.append({
                         "symbol": sym,
                         "name": name,
@@ -334,58 +372,37 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
                         "last_close": latest_bar["close"],
                     })
 
-            # 2. Evaluate fractal penetration pairs on live cycle
-            fractal_pairs = config.get("fractal_pairs", FRACTAL_TOP5_PAIRS)
-            for item in symbols:
-                sym = item["symbol"]
-                cid = item["contract_id"]
-                name = item["name"]
-                for pair in fractal_pairs:
-                    macro_tf = pair["macro"]
-                    micro_tf = pair["micro"]
-                    macro_bars = cycle_bars.get((sym, macro_tf))
-                    micro_bars = cycle_bars.get((sym, micro_tf))
-                    if not macro_bars or not micro_bars or len(macro_bars) < 60 or len(micro_bars) < 60:
-                        continue
-                    if last_eval_bar_time.get((sym, micro_tf)) == int(micro_bars[-1]["time"]):
-                        sigs = evaluate_fractal_penetration(
-                            macro_bars,
-                            micro_bars,
-                            symbol=sym,
-                            contract_id=cid,
-                            name=name,
-                            macro_tf=macro_tf,
-                            micro_tf=micro_tf,
-                            pair_role=pair["role"],
-                            pair_tag=pair["tag"],
-                            eval_micro_idx=len(micro_bars) - 1,
-                        )
-                        for sig in sigs:
-                            ledger.register_signal_and_snapshot(sig, micro_bars)
-                            new_fractal += 1
-                            print(
-                                f"  🔥 [跨周期穿透] {name} ({sym}) {macro_tf}->{micro_tf} {sig['direction_cn']} | "
-                                f"{pair['role']} @ {sig['signal_close']} | 极窄止损 {sig['sl_price']} (风险 {sig['risk_points']} 点)",
-                                flush=True,
-                            )
+            sync_res = sync_all_pairs_with_run_engine(
+                config, ledger, cycle_bars, lookback_bars=lookback_bars, enable_live_tail=True
+            )
+            for sig in sync_res["new_signals"]:
+                print(
+                    f"  🔥 [实时新信号 · {sync_res['run_folder']}] {sig['name']} ({sig['symbol']}) "
+                    f"{sig['pair_name']} {sig['direction_cn']} @ {sig['entry_price']} | "
+                    f"止损 {sig['sl_price']} (1R={sig['risk_points']}点) | {sig['signal_source_time'][:16]}",
+                    flush=True,
+                )
 
             elapsed = round(time.perf_counter() - t0, 3)
             heartbeat = {
-                "schema": "e08_live_heartbeat/v1",
-                "mode": "live_tianqin_once" if once else "live_tianqin_5m_daemon",
+                "schema": "e08_live_heartbeat/v2",
+                "mode": f"{'live_tianqin_once' if once else 'live_tianqin_5m_daemon'} [{sync_res['run_folder']}]",
+                "strategy_run": sync_res["run_folder"],
                 "updated_at": datetime.now(BJ).isoformat(timespec="seconds"),
                 "cycle": cycle,
                 "poll_elapsed_seconds": elapsed,
                 "slots_count": len(slot_states),
-                "new_tier1_this_cycle": new_tier1,
-                "new_tier2_this_cycle": new_tier2,
-                "new_fractal_this_cycle": new_fractal,
+                "tier1_signals_detected": sync_res["total_signals"],
+                "tier2_signals_detected": 0,
+                "new_fractal_this_cycle": len(sync_res["new_signals"]),
+                "open_positions_count": len(sync_res["open_positions"]),
                 "slots": slot_states,
             }
             ledger.write_heartbeat_and_dashboard(heartbeat)
             print(
                 f"[LiveMonitor] 第 {cycle} 轮巡检完成 (耗时 {elapsed:.2f}s) | "
-                f"本轮新增 Tier1={new_tier1}, Tier2={new_tier2}, 穿透={new_fractal} | 看板已更新: {ledger.dashboard_path}",
+                f"策略源={sync_res['run_folder']} | 本轮新增={len(sync_res['new_signals'])}, "
+                f"当前持仓={len(sync_res['open_positions'])}, 历史平仓={len(sync_res['closed_positions'])}",
                 flush=True,
             )
 
@@ -400,23 +417,30 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
         api.close()
 
 
-def run_local_live_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bool = False, poll_interval_sec: float = 5.0) -> dict[str, Any]:
-    """Evaluate signals from local live market data without connecting to Tianqin network."""
+def run_local_live_monitor(
+    config: dict[str, Any],
+    ledger: PaperLedger,
+    *,
+    once: bool = False,
+    poll_interval_sec: float = 5.0,
+    lookback_bars: int = 450,
+) -> dict[str, Any]:
+    """Evaluate signals from local live market data every 5 minutes using the configured `run.py`."""
+    import data_adapter
+
     symbols = config["symbols"]
     timeframes = config["timeframes"]
     kline_len = int(config.get("kline_length", 300))
     align_sec = int(config.get("poll_align_seconds", 5))
 
     print(f"[LiveMonitor Local] 启动纯本地监控守护进程 (监控 {len(symbols)} 个标的 × {len(timeframes)} 个周期)...", flush=True)
-    last_eval_bar_time: dict[tuple[str, str], int] = {}
     cycle = 0
 
     while True:
         cycle += 1
         t0 = time.perf_counter()
         slot_states: list[dict[str, Any]] = []
-        new_tier1 = 0
-        new_tier2 = 0
+        cycle_bars: dict[tuple[str, str], list[dict[str, Any]]] = {}
 
         for item in symbols:
             sym = item["symbol"]
@@ -424,43 +448,20 @@ def run_local_live_monitor(config: dict[str, Any], ledger: PaperLedger, *, once:
             name = item["name"]
             for tf in timeframes:
                 try:
-                    ds = data_adapter.bars(PROJECT_ROOT, sym, tf, limit=kline_len + 50, contract_id=cid, copy_result=False)
-                    bars = normalize_completed_bars(ds.get("bars", []), max_bars=kline_len)
+                    ds = data_adapter.bars(
+                        PROJECT_ROOT, sym, tf, limit=max(1000, lookback_bars + kline_len), contract_id=cid, copy_result=False
+                    )
+                    bars = normalize_completed_bars(ds.get("bars", []), max_bars=lookback_bars + kline_len)
+                    cycle_bars[(sym, tf)] = bars
                 except Exception as exc:
                     slot_states.append({"symbol": sym, "timeframe": tf, "status": f"error:{type(exc).__name__}"})
                     continue
 
-                if len(bars) < 130:
+                if len(bars) < 65:
                     slot_states.append({"symbol": sym, "name": name, "timeframe": tf, "status": "warming_up", "bars": len(bars)})
                     continue
 
                 latest_bar = bars[-1]
-                b_time = int(latest_bar["time"])
-                prev_time = last_eval_bar_time.get((sym, tf))
-
-                if prev_time != b_time:
-                    last_eval_bar_time[(sym, tf)] = b_time
-                    ledger.update_open_positions_for_slot(sym, tf, bars)
-                    sigs = evaluate_bar_index(
-                        bars,
-                        len(bars) - 1,
-                        symbol=sym,
-                        contract_id=cid,
-                        name=name,
-                        timeframe=tf,
-                    )
-                    for sig in sigs:
-                        ledger.register_signal_and_snapshot(sig, bars)
-                        if sig["tier"] == "tier1_action":
-                            new_tier1 += 1
-                            print(
-                                f"  🔔 [Tier 1 信号] {name} ({sym}) {tf} {sig['direction_cn']} | "
-                                f"{sig['branch_cn']} + {sig['k_tag']} @ {sig['signal_close']} ({sig['signal_source_time'][:16]})",
-                                flush=True,
-                            )
-                        else:
-                            new_tier2 += 1
-
                 slot_states.append({
                     "symbol": sym,
                     "name": name,
@@ -471,24 +472,38 @@ def run_local_live_monitor(config: dict[str, Any], ledger: PaperLedger, *, once:
                     "last_close": latest_bar["close"],
                 })
 
+        sync_res = sync_all_pairs_with_run_engine(
+            config, ledger, cycle_bars, lookback_bars=lookback_bars, enable_live_tail=True
+        )
+        for sig in sync_res["new_signals"]:
+            print(
+                f"  🔥 [实时新信号 · {sync_res['run_folder']}] {sig['name']} ({sig['symbol']}) "
+                f"{sig['pair_name']} {sig['direction_cn']} @ {sig['entry_price']} | "
+                f"止损 {sig['sl_price']} (1R={sig['risk_points']}点) | {sig['signal_source_time'][:16]}",
+                flush=True,
+            )
+
         elapsed = time.perf_counter() - t0
         now_dt = datetime.now(BJ)
         heartbeat = {
-            "schema": "e08_live_heartbeat/v1",
-            "mode": "local_live_once" if once else "local_live_daemon",
+            "schema": "e08_live_heartbeat/v2",
+            "mode": f"{'local_live_once' if once else 'local_live_daemon'} [{sync_res['run_folder']}]",
+            "strategy_run": sync_res["run_folder"],
             "cycle": cycle,
             "updated_at": now_dt.isoformat(timespec="seconds"),
             "poll_elapsed_seconds": round(elapsed, 2),
             "slots_count": len(slot_states),
-            "tier1_signals_detected": len([s for s in ledger.load_signals() if s.get("tier") == "tier1_action"]),
-            "tier2_signals_detected": len([s for s in ledger.load_signals() if s.get("tier") == "tier2_watch"]),
-            "open_positions_count": len(ledger.load_positions().get("open_positions", {})),
+            "tier1_signals_detected": sync_res["total_signals"],
+            "tier2_signals_detected": 0,
+            "open_positions_count": len(sync_res["open_positions"]),
+            "closed_positions_count": len(sync_res["closed_positions"]),
             "slots": slot_states,
         }
         ledger.write_heartbeat_and_dashboard(heartbeat)
         print(
             f"[LiveMonitor Local] 第 {cycle} 轮巡检完成 (耗时 {elapsed:.2f}s) | "
-            f"本轮新增 Tier1={new_tier1}, Tier2={new_tier2} | 看板已更新: {ledger.dashboard_path}",
+            f"策略源={sync_res['run_folder']} | 本轮新增={len(sync_res['new_signals'])}, "
+            f"当前持仓={len(sync_res['open_positions'])}, 历史平仓={len(sync_res['closed_positions'])}",
             flush=True,
         )
 
@@ -500,16 +515,33 @@ def run_local_live_monitor(config: dict[str, Any], ledger: PaperLedger, *, once:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="STR-LIB-0002 (e08 Adaptive) 5-Minute Live Signal Monitor")
+    parser = argparse.ArgumentParser(description="Direct Strategy Adapter Live Signal Monitor (Run 43 / Run 44+)")
     parser.add_argument("--config", type=Path, default=HERE / "config.json", help="Path to monitor config.json")
     parser.add_argument("--state-dir", type=Path, default=HERE / "state", help="Path to state output folder")
     parser.add_argument("--replay-local", action="store_true", help="Replay recent local Tianqin bars to populate signals & snapshots")
-    parser.add_argument("--lookback-bars", type=int, default=450, help="Number of recent bars per slot to scan in --replay-local mode")
+    parser.add_argument("--lookback-bars", type=int, default=450, help="Number of recent micro bars per slot to scan (0 = full history)")
     parser.add_argument("--once", action="store_true", help="Run 1 poll cycle and exit")
-    parser.add_argument("--source", choices=["local", "tq"], default="local", help="Data source: local (read local live bars, default) or tq (direct Tianqin API)")
+    parser.add_argument("--source", choices=["local", "tq"], default="local", help="Data source: local (read local live bars) or tq (direct Tianqin API)")
+    parser.add_argument("--run", type=str, default=None, help="Override strategy run (e.g. '43', '44', 'latest', or folder name)")
+    parser.add_argument("--entry-mode", type=str, default=None, help="Override entry_mode (e.g. 'S4B_pure_sync' or 'S5_dual_union')")
+    parser.add_argument("--sideways-filter", type=str, default=None, help="Override sideways_filter (e.g. 'F2_anti_chop')")
+    parser.add_argument("--exit-mode", type=str, default=None, help="Override exit_mode (e.g. 'X1_mfe_decel')")
+    parser.add_argument("--position-mode", type=str, default=None, help="Override position_mode (e.g. 'Safe_Pyramiding' or 'Single_Pos')")
     args = parser.parse_args(argv)
 
     config = load_monitor_config(args.config)
+    eng = config.setdefault("strategy_engine", {})
+    if args.run:
+        eng["run"] = args.run
+    if args.entry_mode:
+        eng["entry_mode"] = args.entry_mode
+    if args.sideways_filter:
+        eng["sideways_filter"] = args.sideways_filter
+    if args.exit_mode:
+        eng["exit_mode"] = args.exit_mode
+    if args.position_mode:
+        eng["position_mode"] = args.position_mode
+
     ledger = PaperLedger(args.state_dir)
 
     if args.replay_local:
@@ -517,16 +549,16 @@ def main(argv: list[str] | None = None) -> None:
         pos = ledger.load_positions()
         sigs = ledger.load_signals()
         print(
-            f"[ReplayLocal] 完成 27 个槽位回放巡检！共生成信号 {len(sigs)} 条 "
-            f"(Tier1={hb['tier1_signals_detected']}, Tier2={hb['tier2_signals_detected']}) | "
-            f"当前虚拟持仓={len(pos['open_positions'])} 笔, 历史已平仓={len(pos['closed_positions'])} 笔。"
+            f"[ReplayLocal] 策略源={hb.get('strategy_run')} | 完成 {hb['slots_count']} 个槽位直通回放！"
+            f"共生成信号 {len(sigs)} 条 | 当前虚拟持仓={len(pos['open_positions'])} 笔, "
+            f"历史已平仓={len(pos['closed_positions'])} 笔。"
         )
         return
 
     if args.source == "local":
-        run_local_live_monitor(config, ledger, once=args.once)
+        run_local_live_monitor(config, ledger, once=args.once, lookback_bars=args.lookback_bars)
     else:
-        run_live_tq_monitor(config, ledger, once=args.once)
+        run_live_tq_monitor(config, ledger, once=args.once, lookback_bars=args.lookback_bars)
 
 
 if __name__ == "__main__":

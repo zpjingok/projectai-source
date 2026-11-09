@@ -80,6 +80,35 @@ class TestLiveMonitorBridge(unittest.TestCase):
         self.assertTrue(result["signal"]["reviewed"])
         self.assertEqual(result["signal"]["saved_sample_id"], result["sample"]["id"])
 
+    def test_ledger_returns_every_trade_with_ledger_r(self) -> None:
+        state = self.project / "live_monitor" / "state"
+        closed = [{"position_id": f"p{i}", "signal_id": f"s{i}", "symbol": "KQ.i@DCE.p", "timeframe": "10m", "macro_tf": "60m",
+                   "direction": "short", "signal_time": 1000 + i, "exit_time": 2000 + i, "ret_r": 0.5, "exit_reason": "sl_normal",
+                   "bars_held": 3} for i in range(60)]
+        open_ = {"o1": {"position_id": "o1", "signal_id": "s-open", "symbol": "KQ.i@DCE.p", "timeframe": "5m", "macro_tf": "30m",
+                        "direction": "long", "signal_time": 5000, "ret_r": 0.1, "current_price": 1.0, "exit_time": 9999}}
+        (state / "positions.json").write_text(json.dumps({"open_positions": open_, "closed_positions": closed}), encoding="utf-8")
+        (self.project / "live_monitor" / "config.json").write_text(json.dumps({"strategy_engine": {"run": "43", "exit_mode": "X1_mfe_decel"}}), encoding="utf-8")
+        ledger = live_monitor_bridge.get_ledger(self.project)
+        self.assertEqual(len(ledger["rows"]), 61, "all closed trades, not just the summary's latest 50")
+        self.assertEqual(ledger["model_version"]["run"], "43")
+        opened = next(r for r in ledger["rows"] if r["status"] == "open")
+        self.assertEqual(opened["pair"], "30m→5m")
+        self.assertIsNone(opened["exit_time"], "an open trade has no exit time even if the ledger row carries one")
+        self.assertEqual(opened["exit_reason"], "open")
+        self.assertAlmostEqual(sum(r["ret_r"] for r in ledger["rows"] if r["status"] == "closed"), 30.0)
+
+    def test_saved_live_sample_without_outcome_is_pending_not_success(self) -> None:
+        store = Store(self.project, self.project / "strategies")
+        sid = store.create("S-Trend-Pullback-Resume", "entry", "ma", [3, 5, 10, 20, 35, 60])["id"]
+        detail = live_monitor_bridge.get_signal_detail(self.project, self.signal["signal_id"])
+        payload = copy.deepcopy(detail["enriched_draft"])
+        payload.pop("outcome", None)
+        result = live_monitor_bridge.save_reviewed_sample(
+            self.project, store, self.signal["signal_id"], {"strategy_id": sid, "sample": payload},
+            bind_strategy_context, enrich_sample)
+        self.assertEqual(result["sample"]["outcome"], "pending")
+
     def test_save_reviewed_sample_never_falls_back_to_a_non_entry_strategy(self) -> None:
         store = Store(self.project, self.project / "strategies")
         exit_sid = store.create("离场研究", "exit", "ma", [])["id"]

@@ -16,7 +16,7 @@ MODES = ("open", "close")
 LINE_PRICE_SOURCES = ("manual", "open", "high", "low", "close")
 OUTCOMES = ("success", "failure", "pending")
 RESEARCH_OBJECTS = ("ma", "candles")
-FOCUS_MA_PERIODS = (3, 5, 10, 20, 25, 35, 50, 60, 120, 168)
+FOCUS_MA_PERIODS = (3, 5, 10, 20, 25, 35, 50, 60, 120, 168, 300, 600)
 
 
 def validate_strategy_research(purpose: Any, research_object: Any, focus_ma_periods: Any) -> tuple[str | None, list[int]]:

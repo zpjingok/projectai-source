@@ -50,6 +50,6 @@
 与交易规则相同，扫描会冻结原始规则、完整数据集、manifest、匹配和反馈历史。人工反馈的 `box_notes` 可用 `overall_range` 和 `stage:<阶段id>` 作为键。规则版本不可覆盖；扫描不会计算收益或绩效。规则文件放入策略目录 `rules/inbox/` 后可刷新导入，也可通过现有 `/rules` API 提交。
 
 STR-0006 首轮 H1/H2 事件使用 trailing OLS5，且有其自身首次进入语义。此 schema 提供单独定义的 `ma_slope_ols` 算子，但任何候选仍需对照原始事件文件逐事件复现、检查未来扰动和镜像结果后，才能声称复现首轮事件。中性示例不是 STR-0006 候选规则。
-# Quality flag interpretation
+## 数据质量标记
 
-Evolution matching uses the same tri-state source-quality parser as point and process rules. Boolean, numeric 0/1 (including 0.0/1.0), and strings `"false"`/`"true"` or `"0"`/`"1"` are recognized. Present unknown quality values exclude the affected bar. Older frozen rows that omit optional gap/conflict fields remain eligible under the documented legacy policy and diagnostics distinguish that omission from an explicit false. Frozen rows are not modified. Run and coverage records include candidate counts and reason counts.
+与入场/离场规则共用同一套三态质量解析，见 [RULE_FORMAT.md › Quality flag interpretation](RULE_FORMAT.md#quality-flag-interpretation-shared-by-all-rule-formats)。冻结行不会被改写；运行与覆盖记录包含候选数和原因计数。

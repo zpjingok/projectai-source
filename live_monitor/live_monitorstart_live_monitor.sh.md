@@ -23,10 +23,10 @@
 
 \# 3. 随时按需启动 Monitor (纯本地极速计算信号与纸面记账)
 
-\# 启动 V2 监控面板或守护进程：
+\# 启动 V1 监控守护进程（V2 已于 2026-11-07 删除）：
 
-./live_monitor_v2/start_live_monitor_v2.sh --live
+./live_monitor/start_live_monitor.sh
 
 \# 或者执行一次单轮扫描：
 
-./live_monitor_v2/start_live_monitor_v2.sh --once
+./live_monitor/start_live_monitor.sh --once
