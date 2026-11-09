@@ -14,7 +14,7 @@
 - **行情数据**：由外部本地采集脚本写入 `market-data/curated/tianqin/`；研究台只读读取或合并，不在此处发起实时行情爬虫。
 
 ## 2. 页面与代码目录
-- 前端：`static/index.html`（主工作台）、`static/app.js`（核心逻辑）、`static/styles.css`、`static/live-monitor.js`（实时监控面板）、`static/paper-ledger.js`（虚拟持仓统计，读 `/api/live-monitor/ledger`）、`static/aesthetic.html` + `static/aesthetic.js`（每日审美复核）、`static/dynamic-ma.js`、`static/bars-dataset-cache.js`、`static/vendor/`（图表库）。
+- 前端：`static/index.html`（主工作台）、`static/app.js`（核心逻辑）、`static/styles.css`、`static/live-monitor.js`（实时监控面板）、`static/paper-ledger.js`（虚拟持仓统计，读 `/api/live-monitor/ledger`）、`static/model-review.js`（模型复盘模式：队列 + 判断面板 + 条件色条 + 存入策略 + 模式内快捷键（捕获阶段注册，先于工作台按键）；卡片载入主图用 `ResearchUI.loadModelReviewCard`；`/#model-review` 直接进入；原 📡 实时信号复盘按钮已隐藏，其虚拟持仓统计在 🧭 里）、`static/macro-chart.js`（模型复盘的小副图：另一个周期、决策时间线、十字线双向联动；T 对调主副图）、`static/aesthetic.html` + `static/aesthetic.js`（每日审美复核）、`static/dynamic-ma.js`、`static/bars-dataset-cache.js`、`static/vendor/`（图表库）。
 - 后端：`server.py`（服务与路由）、`data_adapter.py`（数据只读适配）、`store.py`（策略、样本修订、冻结行情、研究资料）、`schema.py`（样本校验）、`ma_annotations.py`（均线高亮笔的校验与重算）、`aesthetic/`（审美复核后端）、`model_review.py` + `model_review_engine.py`（模型复盘后端：卡片、冻结复盘行情、判断记录、存入样本；记录在 `strategy-research-v2/MR-模型复盘/<模型版本>/`，引擎经 `live_monitor/run_strategy_adapter.py` 只读加载）。
 - 测试：`tests/`（Python `test_*.py` 与前端 `*.cjs`）。
 

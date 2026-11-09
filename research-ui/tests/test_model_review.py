@@ -68,6 +68,14 @@ class TestModelReview(unittest.TestCase):
         for m, ds in zip(card["macros"], card["datasets"]["macros"]):
             self.assertLessEqual(ds["bars"][-1]["time"], m["last_closed_time"], "macro stops at the last closed bar")
         self.assertEqual(len(card["micro"]["gates"]["env"]), len(card["micro"]["gates"]["kbar"]))
+        # Known at the decision bar, so shown blind: entry at the trigger, initial stop / 1R, the model's MA highlights.
+        self.assertEqual(card["entry"]["time"], self.event["signal_time"])
+        self.assertIsNotNone(card["entry"]["price"])
+        self.assertIsNotNone(card["entry"]["stop0"])
+        self.assertNotIn("exit_time", card["entry"], "no exit before judging")
+        self.assertIsInstance(card["event"]["machine_pens"], list)
+        for pen in card["event"]["machine_pens"]:
+            self.assertLessEqual(pen["end_time"], self.event["signal_time"], "model highlights end at the signal bar")
         with self.assertRaises(ValueError):
             self.mr.judge(self.event["id"], {"label": "great"})
         card = self.mr.judge(self.event["id"], {"label": "good", "reasons": ["回踩到位"]})
@@ -109,6 +117,15 @@ class TestModelReview(unittest.TestCase):
         self.assertEqual(sample["dataset_id"], card["micro"]["dataset_id"])
         listed = next(c for c in self.mr.list_cards()["cards"] if c["id"] == self.event["id"])
         self.assertEqual(listed["status"], "filed")
+
+    def test_bad_without_better_entry_is_not_filed_as_an_entry_sample(self) -> None:
+        card = self.mr.card(self.event["id"])
+        draft = copy.deepcopy(live_monitor_bridge.get_signal_detail(PROJECT, self.event["pairs"][0]["signal_id"])["enriched_draft"])
+        draft.update(dataset_id=card["micro"]["dataset_id"], timeframe=card["micro"]["tf"], contract_id=self.event["contract_id"])
+        self.mr.judge(self.event["id"], {"label": "bad"})
+        with self.assertRaises(ValueError):
+            self._file(draft)
+        self.assertEqual(self.store.samples(self.sid), [])
 
     def test_invalid_card_id_is_rejected(self) -> None:
         with self.assertRaises(ValueError):

@@ -38,6 +38,7 @@ sys.path.insert(0, str(PROJECT / "research-ui"))
 sys.path.insert(0, str(PROJECT / "live_monitor"))
 import data_adapter  # noqa: E402
 import run_strategy_adapter as rsa  # noqa: E402
+from model_review import card_id_for  # noqa: E402  (same card id the workbench uses, for the "open in workbench" links)
 
 SH = timezone(timedelta(hours=8))
 TF_SEC = rsa.TF_SECONDS
@@ -75,7 +76,7 @@ _cache: dict = {}
 
 
 def fmt(ts):
-    return datetime.fromtimestamp(ts, SH).strftime("%Y-%m-%d %H:%M")
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M")  # bar times are Beijing wall-clock stored as UTC
 
 
 def load(symbol, tf, contract_id=None):
@@ -299,7 +300,8 @@ def live_cards(ledger):
         led = next((by_sig[s["signal_id"]] for s in group if s["signal_id"] in by_sig), None)
 
         def extra(eng, lo, hi, led=led, side=side, i=i, symbol=symbol, pairs=pairs, group=group):
-            out = {"pairs": pairs, "machine_pens": [], "ledger_id": led["position_id"] if led else None}
+            out = {"pairs": pairs, "machine_pens": [], "ledger_id": led["position_id"] if led else None,
+                   "wb_id": card_id_for(symbol, micro_tf, eng.micro["times"][i], "long" if side > 0 else "short")}
             hl = group[0].get("highlight_mas") or {}
             st_i, bg_i = max(lo, i - 8), max(lo, i - 25)
             for p in hl.get("sync_turning", []):
@@ -350,7 +352,7 @@ def history_cards(cutoff_ts):
                 return {"pairs": [{"macro_tf": mtf, "role_cn": "", "signal_id": None, "in_ledger": False}], "machine_pens": [],
                         "model": {"entry": e, "stop0": e - side * risk, "risk": risk, "exit_i": st["exit_idx"] - lo, "exit_p": None,
                                   "R": round(st["ret_r"], 3), "reason": st["exit_reason"], "held": st["exit_idx"] - i,
-                                  "status": "closed", "source": "run 43 engine, raw signal (no position filter)"}}
+                                  "status": "closed", "source": "run engine (from live_monitor config), raw signal (no position filter)"}}
 
             card, _e, _l = build_card("hist", symbol, name, utf, [(mtf, "trigger")], side, i, extra)
             cards.append(card)
@@ -390,7 +392,7 @@ def batch_cards():
             return {"pairs": [], "machine_pens": [], "your_old_pens": old, "sample_id": d["id"],
                     "model": {"entry": e, "stop0": e - side * risk, "risk": risk, "exit_i": st["exit_idx"] - lo, "exit_p": None,
                               "R": round(st["ret_r"], 3), "reason": st["exit_reason"], "held": st["exit_idx"] - i,
-                              "status": "closed", "source": "run 43 exits from your 回调结束点 bar"}}
+                              "status": "closed", "source": "run engine exits from your 回调结束点 bar"}}
 
         name = d["contract_id"].split("@")[-1]
         card, _e, _l = build_card("batch", symbol, f"STR-V2-0012 {d['id']} · {name}", tf, refs, side, i, extra)
@@ -409,7 +411,8 @@ def main():
         side = 1 if p["direction"] == "long" else -1
         ev = f"live:{p['symbol']}:{p['timeframe']}:{int(p['signal_time'])}:{side}"
         open_ = str(p.get("status")).upper() == "OPEN"
-        led_rows.append({"id": p["position_id"], "card": ev, "symbol": p["symbol"], "name": p.get("name", ""),
+        led_rows.append({"id": p["position_id"], "card": ev, "wb_id": card_id_for(p["symbol"], p["timeframe"], int(p["signal_time"]), p["direction"]),
+                         "symbol": p["symbol"], "name": p.get("name", ""),
                          "tf": p["timeframe"], "macro_tf": p.get("macro_tf"), "pair": f"{p.get('macro_tf')}→{p['timeframe']}",
                          "dir": side, "entry_t": int(p["signal_time"]), "exit_t": int(p.get("exit_time") or 0) or None,
                          "R": p.get("ret_r"), "reason": "open" if open_ else p.get("exit_reason"), "status": "open" if open_ else "closed",
@@ -431,7 +434,7 @@ def main():
     html = template.replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     (RUN_DIR / "model_review_mockup.html").write_text(html, encoding="utf-8")
     print(f"live cards {len(live)} · history {len(hist)} · batch {len(batch)} · ledger rows {len(led_rows)}")
-    print(f"ledger check: {checks['same_R']}/{checks['compared'] - n_open} closed live trades match a run 43 re-simulation within 0.02R ({n_open} still open)")
+    print(f"ledger check: {checks['same_R']}/{checks['compared'] - n_open} closed live trades match a re-simulation with the same engine within 0.02R ({n_open} still open)")
     for line in checks["diffs"][:10]:
         print("  diff:", line)
     for src in ("live", "hist"):

@@ -5,7 +5,9 @@
 - It replaces v3 in the same folder (ZPJ: no new folder).
 
 ## Open it
-- Double-click `model_review_mockup.html` (about 4.5 MB). It's offline: no network, system fonts, English + smaller Chinese (ZPJ: bilingual).
+- Double-click `model_review_mockup.html` (about 3.4 MB). It's offline (system fonts, English + smaller Chinese; ZPJ: bilingual). Its data is a **snapshot taken when `make_mockup.py` ran** (rebuilt 2026-11-08 evening on run 48).
+- **Status (2026-11-08):** design reference only. The real page is the workbench's 🧭 模型复盘, which reads live data. The mockup is not kept in sync.
+- **Jump to the real thing:** every live card has "Open this card in the workbench →" (`http://127.0.0.1:8780/#model-review/<card id>`), the header has "Open the workbench Model Review →", and each paper-ledger row has "Workbench 工作台 →". The workbench must be running on 8780. A card that's no longer in the monitor's list (e.g. after an engine change) shows a message instead.
 - Walkthrough states for screenshots: add `#judged` (a judged card with marks), `#ledger` or `#batch` to the file URL.
 - Nothing is saved. Labels, pens and filing live in page memory only.
 

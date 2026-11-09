@@ -134,8 +134,13 @@ def live_events(project: Path) -> list[dict]:
             "id": card_id_for(symbol, micro_tf, t, direction), "source": "live", "symbol": symbol,
             "contract_id": group[0].get("contract_id") or "tianqin:" + symbol, "name": group[0].get("name") or symbol,
             "micro_tf": micro_tf, "direction": direction, "signal_time": t,
-            "decision_time": t + TF_SECONDS[micro_tf], "trigger_dt": datetime.fromtimestamp(t, _SH).strftime("%Y-%m-%d %H:%M"),
+            "decision_time": t + TF_SECONDS[micro_tf], "trigger_dt": datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d %H:%M"),  # bar times are Beijing wall-clock stored as UTC
             "pairs": pairs, "highlight_mas": group[0].get("highlight_mas") or {},
+            # The model's own MA highlights (the signal's prefilled draft); shown dashed, never counted as the reviewer's pens.
+            "machine_pens": [{"period": s.get("period"), "start_time": s.get("start_time"), "end_time": s.get("end_time"),
+                              "role": s.get("semantic_role")}
+                             for s in (group[0].get("prefilled_sample_draft") or {}).get("ma_segments") or []
+                             if s.get("period") and s.get("start_time") is not None and s.get("end_time") is not None],
         })
     events.sort(key=lambda e: -e["signal_time"])
     return events
@@ -305,7 +310,13 @@ class ModelReview:
         v, d, card = self._frozen(card_id)
         j = _latest(_events(d / "judgments.jsonl"), card_id)
         datasets = self._datasets(card, revealed=bool(j))
-        out = {"version": v, "card_id": card_id, "event": card["event"], "frozen_at": card["frozen_at"],
+        event = card["event"]
+        if "machine_pens" not in event:  # cards frozen before machine pens were recorded
+            event = {**event, "machine_pens": next((e.get("machine_pens", []) for e in live_events(self.project) if e["id"] == card_id), [])}
+        m = card["model"]
+        # Known at the decision bar (entry at the trigger close, initial stop / 1R), so shown before judging too.
+        entry = {"time": card["micro"]["trigger_time"], "price": m.get("entry"), "stop0": m.get("stop0"), "risk": m.get("risk")}
+        out = {"version": v, "card_id": card_id, "event": event, "frozen_at": card["frozen_at"], "entry": entry,
                "micro": {k: card["micro"].get(k) for k in ("tf", "dataset_id", "trigger_time", "gate_start_time", "gates", "gates_at", "raw_at",
                                                            "gate_macro", "gate_scope", "gates_verified")},
                "macros": card["macros"], "datasets": datasets, "judgment": j, "revealed": bool(j),
@@ -370,6 +381,8 @@ class ModelReview:
             sid, sample = item.get("strategy_id"), item.get("sample")
             if sid not in strategies:
                 raise ValueError(f"unknown strategy: {sid}")
+            if j["label"] == "bad" and j.get("remark_entry_time") is None and strategies[sid].get("purpose") == "entry":
+                raise ValueError("judged Bad with no better entry: kept as a negative, not filed into an entry strategy")
             if not isinstance(sample, dict):
                 raise ValueError("sample must be an object")
             ds_id = sample.get("dataset_id")

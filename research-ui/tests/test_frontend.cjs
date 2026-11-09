@@ -52,7 +52,7 @@ assert.match(appSource, /clearDraftBtn'\)\.addEventListener\('click',clearCurren
 assert.match(appSource, /clearMainJudgmentPointBtn'\)\?\.addEventListener\('click',\(\)=>\{if\(guardSavedViewMutation\(\)\)/, 'judgment-point mutation is blocked in saved view');
 assert.match(appSource, /async function saveSample\(asNew=false,options=\{\}\)\{if\(guardSavedViewMutation\(\)\)/, 'sample save requires an editable saved-sample identity');
 // 2026-11-08: one save path for a loaded live signal (S and the banner button both link the sample back to the signal); V2 is gone.
-assert.match(appSource, /async function saveSample\(asNew=false,options=\{\}\)\{if\(guardSavedViewMutation\(\)\)return false;if\(!asNew&&!options\.entryContinuation&&!state\.editingId&&state\.activeLiveSignal&&String\(state\.datasetId\|\|''\)\.startsWith\('live_snapshot:'\)&&window\.LiveMonitorUI\?\.saveReviewedSample\)return window\.LiveMonitorUI\.saveReviewedSample\(\);/, 'S on a new live-signal draft saves through the live monitor path');
+assert.match(appSource, /async function saveSample\(asNew=false,options=\{\}\)\{if\(guardSavedViewMutation\(\)\)return false;if\(state\.modelReviewCard\)return window\.ModelReviewUI\?\.fileFromWorkbench\?\.\(\)\?\?false;if\(!asNew&&!options\.entryContinuation&&!state\.editingId&&state\.activeLiveSignal&&String\(state\.datasetId\|\|''\)\.startsWith\('live_snapshot:'\)&&window\.LiveMonitorUI\?\.saveReviewedSample\)return window\.LiveMonitorUI\.saveReviewedSample\(\);/, 'S on a new live-signal draft saves through the live monitor path');
 assert.doesNotMatch(appSource + liveMonitorSource, /live_snapshot_v2|8781|saveCurrentV2|updateSavedV2Sample|switchBackend/, 'no V2 live-monitor code remains');
 assert.match(appSource, /\$\('outcomeField'\)\.value='pending';/, 'a loaded live signal starts as pending, not success');
 assert.match(appSource, /async function editSavedSampleInPlace\(strategyId,sampleId\)/, 'saved list selection directly enters the in-place editor');
@@ -266,7 +266,7 @@ assert.equal(windowEvents.filter(item=>item.type==='keydown'&&item.handler===con
   toolState.chart={applyOptions(value){options.push(value);}};
   assert.equal(ui.setMode('entry-candles'),true);
   assert.equal(options.at(-1).handleScale.mouseWheel,true,'selected drawing tools retain wheel zoom');
-  assert.equal(options.at(-1).handleScroll.pressedMouseMove,false,'drawing tools keep mouse drag panning disabled');
+  assert.equal(options.at(-1).handleScroll.pressedMouseMove,true,'drag in empty chart space still pans with a tool on; drawing presses block it themselves');
   assert.equal(options.at(-1).handleScroll.mouseWheel,false,'drawing tools keep wheel scrolling disabled');
   const frames=[];context.requestAnimationFrame=fn=>frames.push(fn);
   const wheelHandlers=elements.chart._listeners.wheel;
@@ -275,6 +275,9 @@ assert.equal(windowEvents.filter(item=>item.type==='keydown'&&item.handler===con
   assert.equal(frames.length,1,'wheel zoom schedules annotation redraw with a selected tool');
   for(const active of ['chartInteractionDrag','maBrushDrag','stopLossDrag']){toolState[active]={};const event=fireWheel();assert.equal(event.prevented,true,active+' blocks zoom during a drawing gesture');assert.equal(event.stopped,true,active+' prevents chart handling during the gesture');toolState[active]=null;}
   assert.equal(frames.length,1,'blocked gesture wheels do not schedule a redraw');
+  const fireMove=buttons=>{for(const handler of elements.chart._listeners.pointermove||[])handler({buttons,clientX:0,clientY:0,pointerId:9,preventDefault(){},stopPropagation(){}});};
+  const moveFrames=frames.length;fireMove(0);assert.equal(frames.length,moveFrames,'a hover move with a tool on does not redraw the overlays');
+  fireMove(1);assert.ok(frames.length>moveFrames,'a pressed move (price-axis drag / pan) with a tool on redraws the overlays, MA layer included');
   ui.setMode(null);assert.equal(options.at(-1).handleScale.mouseWheel,true);assert.equal(options.at(-1).handleScroll.pressedMouseMove,true,'browse mode restores drag panning');
   toolState.chart=previousChart;context.requestAnimationFrame=previousRaf;
 }
@@ -1628,6 +1631,7 @@ assert.match(appSource,/if\(!body.post_entry_evolution\?\.linked_entry\)body.cop
  st.bars=[10,20,40].map(time=>({time,open:50,high:55,low:45,close:50,is_complete:true}));
  st.chart={timeScale:()=>({coordinateToTime:x=>x,timeToCoordinate:x=>Number(x),getVisibleRange:()=>({from:0,to:50}),getVisibleLogicalRange:()=>({from:0,to:2})})};st.candle={priceToCoordinate:p=>200-Number(p)};
  const point=(mode,time)=>{u.setMode(mode);fireChart('click',{clientX:time,clientY:100});};
+ u.setMode('main-judgment-point');fireChart('pointerdown',{button:0,clientX:10,clientY:100,pointerId:3});fireChart('click',{clientX:40,clientY:100});assert.equal(st.draft.main_judgment_time??null,null,'a press that turns into a chart pan does not also drop a point');
  st.draft.ma_segments=[{id:'live',period:20,start_time:10,end_time:40,display_points:[{time:10,value:1},{time:40,value:2}],note:'original'}];st.draft.entry_time=40;
  point('main-judgment-point',20);assert.equal(st.draft.main_judgment_time,20);assert.equal(st.draft.ma_segments[0].end_time,20);assert.equal(st.draft.ma_segments[0].display_points.length,1);
  st.draft.ma_segments[0].note='later note';assert.equal(u.undoMaSegment(),true);assert.equal(st.draft.main_judgment_time,null);assert.equal(st.draft.entry_time,40);assert.equal(st.draft.ma_segments[0].end_time,40);assert.equal(st.draft.ma_segments[0].display_points.length,2);assert.equal(st.draft.ma_segments[0].note,'later note');
@@ -1646,6 +1650,36 @@ assert.match(appSource,/if\(!body.post_entry_evolution\?\.linked_entry\)body.cop
 {
  const st=toolState;st.strategy={id:'STR-V2-0014',purpose:'exit',research_object:'ma'};st.rightPane='current';st.scanEvidence=null;st.reviewCaptureSession=null;st.editingId='OLD';st.savedAnnotationFocus={strategyId:'STR-V2-0014',sampleId:'OLD'};st.dirty=false;st.maBrushDrag=null;context.window.confirm=()=>true;
  elements.newPostEntryFromLegacyBtn.click();assert.equal(st.savedAnnotationFocus,null,'new post-entry draft clears prior focus');assert.equal(st.editingId,null,'new post-entry draft exits old editor');
+}
+// Model Review overlay (2026-11-08): dashed model highlights + entry + initial stop while blind; exit + R only once revealed.
+{
+ const st=toolState,u=context.window.ResearchUI,prev={chart:st.chart,candle:st.candle,bars:st.bars,maCache:st.maCache,card:st.modelReviewCard};
+ st.bars=[10,20,30,40].map(time=>({time,open:5,high:6,low:4,close:5,is_complete:true}));
+ st.chart={timeScale:()=>({timeToCoordinate:t=>Number(t)*10})};st.candle={priceToCoordinate:p=>300-Number(p)*10};
+ st.maCache=new Map([[5,new Map([[10,5],[20,5.2],[30,5.4],[40,5.6]])]]);
+ const svg={clientHeight:300,clientWidth:500};
+ st.modelReviewCard={card_id:'c',direction:'long',entry:{time:20,price:5,stop0:4,risk:1},model:null};
+ let out=u.modelReviewOverlay(svg);
+ assert.doesNotMatch(out,/mr-machine-pen/,'model highlights are draft pens now (like 实时信号复盘), not an overlay');
+ // The model's prefilled pens become an ordinary draft: workbench colors, editable, plus 回调结束点 at the trigger.
+ const pre=u.modelReviewPrefill({micro:{trigger_time:20},event:{machine_pens:[{period:5,start_time:10,end_time:20,role:'pullback_end_evidence'},{period:20,start_time:10,end_time:20,role:'trend_context'}]}});
+ assert.deepEqual(pre.ma_segments.map(s=>[s.period,s.semantic_role]),[[5,'pullback_end_evidence'],[20,'trend_context']]);
+ assert.equal(pre.main_judgment_time,20);
+ assert.match(out,/⚡ 模型入场 @ 5/,'entry is shown while blind');
+ assert.match(out,/class="mr-stop-line"[^>]*x2="500"/,'the initial stop runs to the right edge while the exit is unknown');
+ assert.doesNotMatch(out,/离场/,'no exit before judging');
+ st.modelReviewCard={...st.modelReviewCard,revealed:true,model:{status:'closed',exit_time:40,exit_price:6,R:1,reason:'mfe_decel_exit'}};
+ out=u.modelReviewOverlay(svg);
+ assert.match(out,/🏁 离场 MFE 减速止盈 \+1\.00R/,'exit with its reason and R after judging');
+ assert.match(out,/class="mr-stop-line"[^>]*x2="400"/,'the stop line ends at the exit');
+ st.modelReviewCard={card_id:'c',direction:'long',entry:{time:40,price:5,stop0:4,risk:1},model:null};
+ assert.match(u.modelReviewOverlay(svg),/x="392" y="62" text-anchor="end">⚡ 模型入场/,'near the right edge the label flips to the left of the line');
+ st.modelReviewCard=null;assert.equal(u.modelReviewOverlay(svg),'','nothing drawn outside the mode');
+ // ZPJ 2026-11-09: a press on the price scale (right of the pane) goes to the chart even while drawing, so the axis can be stretched
+ st.chart={timeScale:()=>({timeToCoordinate:t=>Number(t)*10,width:()=>1000})};const chartNode={getBoundingClientRect:()=>({left:20,top:0,height:400})};
+ assert.equal(u.overChartAxis({clientX:1030,clientY:100},chartNode),true,'price scale');
+ assert.equal(u.overChartAxis({clientX:500,clientY:100},chartNode),false,'plot area stays a drawing area');
+ Object.assign(st,{chart:prev.chart,candle:prev.candle,bars:prev.bars,maCache:prev.maCache,modelReviewCard:prev.card});
 }
 console.log('frontend pure tests passed');
 })().catch(error => { console.error(error); process.exitCode = 1; });

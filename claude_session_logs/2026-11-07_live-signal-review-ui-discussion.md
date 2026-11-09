@@ -392,6 +392,230 @@ Read `template.html` in full. Couldn't screenshot (the sandbox blocks headless C
 - Gate strips for run 46's extra layers need the run to expose per-bar layer diagnostics. A request for the run author, or Claude mirrors them later.
 - Next = P3 (mode shell in the workbench) — waiting for ZPJ's go.
 
+## 2026-11-08 — P3 built (ZPJ: "ok")
+**Entry:** the topbar 「每日审美复核」 link is replaced by **🧭 模型复盘** (badge = events still to judge). `/aesthetic.html` still works by URL. `http://127.0.0.1:8780/#model-review` opens straight into the mode.
+- 📡 实时信号复盘 is **kept for now**; it goes away once Model Review covers filing (P6).
+
+**In the mode** (`static/model-review.js`, `window.ModelReviewUI`):
+- **Left:** the queue replaces the contract list.
+  - Direction 全部 / 多 / 空 and status 未判 / 已判 / 已存 / 全部 segments with counts; symbol and TF-pair selects.
+  - Rows grouped by date: time, name, 多 / 空, the merged TF pairs (e.g. 60m·120m → 10m), label dot, ✓ when filed, R only after judging.
+  - The current card stays listed after judging until you move on. The list refreshes every 5 min.
+- **Middle:** the workbench's **own chart and pens**; the card's frozen dataset loads blind.
+  - A banner shows name / TF / side / trigger / 盲判中 or 已揭晓, plus an exit button.
+  - Hidden in the mode: TF row, period status, 随机150根 / 跳日期, 📡 panel. Pens 1/2/3 use STR-V2-0012 (selected automatically if present).
+- **Right:** the judgment panel replaces the right pane.
+  - 好 / 差 / 一般 → POST judgment → the chart reloads the same dataset with the later bars, **keeping pens drawn before judging** (`keepDraft`).
+  - Reason chips for Good / Bad (each tagged with its run layer) + custom reasons (saved in this browser's localStorage); a note (saved on change).
+  - The gate table at the trigger (run 43 base layers, with the "not all base layers pass" warning); after judging, the model trade (ledger R, exit reason, entry → exit, 1R, bars held, source).
+  - Next → the next card to judge.
+
+**`app.js` hooks** (patch script; backup `$TMPDIR/app.js.before_p3`):
+- `loadModelReviewCard(card, dataset, {strategyId, keepDraft})`, `exitModelReviewCard()` (reloads normal data for the contract), `ResearchUI.modelReviewCard()`.
+- `liveRefreshBlocked` includes `state.modelReviewCard`, so live bars never replace a frozen card.
+- `saveSample` inside the mode hands over to `ModelReviewUI.fileFromWorkbench()`. For now it only shows "存入策略下一阶段接上", so S can't save an unjudged sample without provenance.
+- Switching timeframe leaves the card.
+- Esc keeps the workbench behavior (clears the draft).
+
+**Files:**
+- New: `static/model-review.js`, `tests/test_model_review_frontend.cjs`.
+- Changed: `static/app.js`, `static/index.html` (app.js `?v=20261108_v7`, model-review.js `?v=20261108_v1`), `static/styles.css` (`.mr-*`), `server.py` (whitelist `/model-review.js`), `tests/test_frontend.cjs` (save-path regex now includes the mode check), `research-ui/CLAUDE.md`.
+
+**Tests:** 511 Python OK (11 skipped), all `.cjs` pass. The new frontend test drives the module with a fake DOM / API: blind open → judge → reveal with `keepDraft` → filters → exit.
+**Not yet seen in a real browser:** the sandbox only allows 8780; a temporary 8791 server couldn't be reached and was stopped. **ZPJ must restart 8780** (P0–P3 backend + static whitelist), then open 🧭 模型复盘.
+
+**Next phases:** P4 macro chart (+ needle, crosshair sync, T swap) → P5 gate strips under the chart + trade overlays → P6 filing (S), keymap v3, ⌘Z after Esc, retire 📡.
+
+## 2026-11-08 evening — the monitor is now run 48 (ZPJ pointed it out)
+- `live_monitor/config.json` changed 17:44 (not by Claude) → **run 48** = `2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity`, entry `D3_Minimal_Combo`, exit `X2_stag48_unlim_runner`, Safe_Pyramiding, hold 48.
+- State rebuilt 17:49: 200 signals → 179 events, all run 48. Ledger: 200 trades, 191 closed, win 39.3%, sum +56.41R. The run 46 and run 43 numbers above are superseded.
+- **Model Review handles it automatically** (version per signal): 25 random run 48 cards → **22/22 closed ledger trades = run 48 re-simulation**; run 43 base layers fully pass at the trigger on 19/25 (the rest enter through run 48's added layers).
+- Engine changes keep happening (43 → 46 → 48 within two days). That's why the version comes from each signal; judgments are stored per version folder.
+
+## 2026-11-08 evening — chart overlay in 🧭 + mockup links (ZPJ: "ok go")
+**ZPJ's points and the answers:**
+1. 📡 shows the entry point, MA highlights and (when closed) the exit point; the mockup and 🧭 didn't.
+   - → **Built in the workbench 🧭 mode (moved up from P5).**
+2. The mockup should jump to the signal review. → **Done:** links into the workbench.
+3. Why a snapshot? The mockup was an offline design draft made before the backend existed.
+   - **Decision:** the mockup is a design reference only, **not kept in sync**; the real page = workbench 🧭.
+
+**Overlay (`app.js` `modelReviewOverlay`, drawn on the annotation layer; backup of the pre-patch file not needed — patch script `$TMPDIR/patch_overlay_app.py`):**
+- **While blind:**
+  - The model's MA highlights: the signal's own prefilled-draft segments, drawn **dashed** on the MAs (blue = trend_context, orange = pullback_end_evidence). They are **not** put into the draft, so never counted as ZPJ's pens.
+  - ⚡ 模型入场 @ price (red line + dot).
+  - **Red dashed initial stop with 1R** (known at the decision bar).
+- **After judging:** 🏁 离场 <reason> ±R (purple), the stop line ends at the exit; an open trade shows 持仓中 ±R.
+- Backend: events carry `machine_pens` (from `prefilled_sample_draft.ma_segments`); the card always returns `entry` {time, price, stop0, risk} (decision-time info). `model` (exit) stays hidden until judged.
+
+**Deep link:** `#model-review/<card id>` opens the mode at that card (also on `hashchange`). A card not in the current list shows "不在当前监控列表里（监控可能已换版本）".
+
+**Mockup:**
+- Rebuilt on run 48 data: 33 live events (last 3 days), 8 history, 3 batches, 200 ledger rows; 28/28 closed trades match the engine.
+- Every live card has "Open this card in the workbench →", the header "Open the workbench Model Review →", and ledger rows "Workbench 工作台 →".
+- Card ids come from `model_review.card_id_for` (same as the workbench).
+- Stale "run 43" labels were made engine-generic (the remaining ones correctly describe the run 43 base-layer strips).
+
+**Files:**
+- `research-ui/model_review.py`, `research-ui/static/app.js` (`?v=20261108_v8`), `research-ui/static/model-review.js` (`?v=20261108_v2`), `research-ui/static/styles.css`, `research-ui/static/index.html`.
+- Tests: `tests/test_model_review.py` (blind card returns entry / stop / machine pens, no exit), `tests/test_frontend.cjs` (overlay runs: blind vs revealed), `tests/test_model_review_frontend.cjs` (exports, deep link).
+- Mockup `make_mockup.py` / `template.html` / `model_review_mockup.html` / `README.md`.
+- **511 Python OK (11 skipped), all `.cjs` pass.**
+- Needs the **8780 restart** to show.
+
+## 2026-11-08 night — P4 built: second chart + T swap (ZPJ: "继续先 go")
+**New `static/macro-chart.js` (`window.MacroChartUI`):**
+- A second, view-only lightweight-charts instance in a panel under the 🧭 banner (`#modelReviewMacro`, 220 px).
+- Same candles and the workbench's 11 MAs (via `ResearchUI.MAS` + `displaySma`).
+- A **red dashed decision needle** inside the still-forming macro bar (position = last closed bar + fraction of the bar elapsed at the decision).
+- **Crosshair synced both ways:**
+  - main → small: the bar that contains the hovered time;
+  - small → main: the first main bar at or after the hovered bar's open.
+  - Only real mouse moves are forwarded (`sourceEvent`), so the charts never echo.
+- Blind like the main chart: the macro dataset from the API stops at the last closed bar until the card is judged.
+
+**`model-review.js`:**
+- **TF chips** when several pairs fired (60m ✓ / 120m ✓).
+- **⇅ Swap (T)**: the small chart's TF becomes the main chart so pens can draw on it; **each TF keeps its own draft** (stored in `state.drafts`, restored on swap back).
+  - The ⚡ entry / stop / exit overlay and the dashed model highlights are drawn only when the trigger (micro) TF is the main chart.
+- **Collapse (⇧T).** The banner shows "主图 = 60m (T 换回)" while swapped.
+- Reveal reloads the current main chart (keepDraft) and redraws the small chart with its later bars.
+- T is ignored while typing; T is unused elsewhere in the workbench.
+
+**`app.js` hooks** (patch `$TMPDIR/patch_p4_app.py`, backup `$TMPDIR/app.js.before_p4`):
+- The main crosshair is forwarded to the macro chart; `loadModelReviewCard` takes `opts.draft` (that TF's saved draft) and `opts.overlay`.
+- Exports `mainChart / mainCandle / mainBars / modelReviewDraft / timeLabel`.
+
+**Files:**
+- New: `static/macro-chart.js`, `tests/test_macro_chart.cjs`.
+- Changed: `static/model-review.js` (`?v=20261108_v3`), `static/app.js` (`?v=20261108_v9`), `static/index.html`, `static/styles.css`, `server.py` (whitelist `/macro-chart.js`), `tests/test_model_review_frontend.cjs` (swap / per-TF drafts / T keys), `research-ui/CLAUDE.md`.
+- Checked that the vendored lightweight-charts 5.2.1 has every API used (`logicalToCoordinate`, `setCrosshairPosition`, `clearCrosshairPosition`, `subscribeVisibleLogicalRangeChange`, `removeSeries`, `LineSeries`, crosshair `sourceEvent`).
+- **Tests: 511 Python OK (11 skipped), all `.cjs` pass.** Not seen in a real browser yet (needs the 8780 restart).
+
+**Next:** P5 = gate strips under the main chart (the overlay part of P5 is already done) → P6 = filing (S) per TF draft, keymap v3, ⌘Z after Esc, retire 📡.
+
+## 2026-11-08 late night — ZPJ looked at the real 🧭 page; fixes + P5 built
+**ZPJ:**
+- The workbench UI is far from the mockup.
+- MA highlights should copy 实时信号复盘; the mockup's highlight colors are wrong.
+- "P5 你做吧".
+
+**Found on the real page and fixed (screenshots in `research-ui/runtime/artifacts/wb_mr_*.png`):**
+1. **Wrong strategy / pens:** the 🧭 deep link raced the workbench's start-up, which re-selected the remembered strategy (K-好K), so only "入场K线" showed.
+   - → `app.js` sets `state.initialized` after start-up (`ResearchUI.isReady()`); `model-review.js` `waitReady()` before entering.
+   - Now opens on **STR-V2-0012** with pens 趋势线笔 (1) / S 线笔 (2) / 回调结束点 (3).
+2. **The queue's direction / status filter buttons were invisible:** `overflow:hidden` children collapsed to 0 in the flex column. → `flex-shrink:0`.
+3. **MA highlights now copy 实时信号复盘:** the signal's prefilled pens load into the draft (`modelReviewPrefill`: trend_context / pullback_end_evidence pens + 回调结束点 at the trigger). They are drawn in the workbench's own MA colors and are editable.
+   - ~~The dashed role-colored "machine pen" overlay~~ is **abandoned** (removed).
+   - Only on the trigger TF; a swapped-in macro TF starts empty.
+4. Overlay labels (模型入场 / 初始止损 / 离场) **flip to the left near the right edge** and moved below the "显示已标注 (Tab)" box.
+5. **The macro needle was at the far left:** this lightweight-charts build returns 0 for a fractional logical index → the needle = bar i's x + (0.5 + frac) × bar spacing. Re-placed after layout (rAF + 150 ms).
+6. **Real bug — times were 8 hours late in 🧭 and the mockup.**
+   - Bar `time` = Beijing wall-clock stored as UTC seconds (bar 1794005100 = 22:45, source_time 22:45+08:00).
+   - `model_review.py` `trigger_dt`, `model-review.js` (queue time / date, banner, exit time) and the mockup (`make_mockup.fmt`, template `fmtT`) all added +8h.
+   - Now formatted as UTC; the frontend derives display times from `signal_time`, so this works **without a restart**; the backend `trigger_dt` is corrected after the next restart.
+   - Example card: trigger **2026-11-06 21:00** (was shown 11-07 05:00), decision 22:00.
+   - A regression test was added (queue shows 22:13 for 1700000000).
+
+**P5 built:** gate strips under the main chart (`#modelReviewGates`, drawn by `ModelReviewUI.drawGates`).
+- One row per run 43 base layer + "全部通过", one cell per micro bar from `gate_start_time` to the trigger.
+- Cells are aligned with the main chart's own time axis (`timeToCoordinate`, bar spacing) and redraw on scroll / zoom (called from the overlay redraw, rAF-throttled).
+- Blue = pass, grey = fail; the trigger bar is outlined; labels sit in the price-scale column with the rule on hover.
+- Shown only when the trigger TF is the main chart. The header warns when a signal entered through a newer run's layer.
+
+**Files:**
+- `static/app.js` (`?v=20261108_v10`, backup `$TMPDIR/app.js.before_p5`, patch `$TMPDIR/patch_p5_app.py`), `static/model-review.js` (`?v=20261108_v5`), `static/macro-chart.js` (`?v=20261108_v2`), `static/index.html`, `static/styles.css`, `model_review.py`.
+- Tests: `tests/test_frontend.cjs`, `tests/test_model_review_frontend.cjs`, `tests/test_macro_chart.cjs`.
+- Mockup `make_mockup.py` + `template.html` (rebuilt).
+- **511 Python OK (11 skipped), all `.cjs` pass.**
+- Static-only changes are live after a browser refresh. `model_review.py` (`trigger_dt`) takes effect on the next restart; not needed for display.
+
+## 2026-11-09 — P6 built (ZPJ: "ok go")
+**Keymap v3 in 🧭** (`model-review.js` `onKey`, registered in the **capture phase** so it runs before the workbench's own keys; inactive while typing):
+- Q 好 / W 差 / E 一般 (W/E no longer reach the workbench's long/short key).
+- 4 入场K线框; 5 离场K线框 and 6 入场后演变笔 only after judging; R = re-mark entry (click a bar).
+- Space = next unjudged; ← → / ↑ ↓ = previous / next; T / ⇧T = swap / collapse; ? = key help (also the "? 快捷键" button in the banner).
+- Stay the workbench's own: 1 / 2 / 3 pens, S (the workbench save hands over to Model Review filing), Tab, Esc (clears the draft), ⌘Z.
+- **Esc → ⌘Z restore:** Esc backs the draft up; ⌘Z brings it back when the workbench has cleared it (Model Review only).
+
+**Pens 4 / 5 / 6 on any strategy inside the mode:**
+- `app.js` `startModelReviewPen` → entry-candles / exit-candles / ma-brush with role `post_entry_evolution` (the brush keeps that role only in the mode).
+- They are also buttons in the "Your marks" box (5 / 6 disabled until judged).
+
+**R = your entry:**
+- Click a trigger-TF bar → saved with the judgment (`remark_entry_time`).
+- Drawn as a black dashed line "你的入场"; after reveal "你的离场 ±R" from the run's own exit table.
+- The side panel shows your entry R, and your exit R from the exit K box's last-bar close, vs the engine exit.
+
+**"Your marks"** lists each TF draft (trend / S / evolution pens, 回调结束点, entry / exit K boxes, your entry with "清除"). It refreshes when you draw, but not while you're typing in the panel.
+
+**Filing (S / 存入所选), per TF draft, nothing ticked by default:**
+- trend / S pens + 回调结束点 → **0012**; entry K box + entry_time → **0010**; exit K box + exit_time → **0013**.
+- post-entry evolution pens + **演变状态 (required)** + optionally the trend pens as `entry_background` → **0014**.
+- All on the card's frozen dataset, outcome `pending`, the card note as the sample note.
+- The server adds the `model_review` provenance.
+- Strategy ids come from `/api/strategies` (preferred 0012 / 0010 / 0013; 0014 is required by the store for post-entry evolution).
+- **A probe filing all 4 kinds on a temp store succeeded** (0014 must really be STR-V2-0014).
+- **Negative rule:** judged Bad with no re-marked entry → never filed into an entry strategy. Enforced in the UI and now **also on the server** (`model_review.file`, test added).
+
+**Retired 📡:**
+- The topbar button is hidden (`#liveMonitorToggleBtn hidden`); its paper-ledger statistics moved into 🧭 (**📈 虚拟持仓** in the queue header; "看图" opens that signal's card).
+- `live-monitor.js` is still loaded (not deleted yet).
+
+**Files:**
+- `static/app.js` (`?v=20261109_v11`; backup `$TMPDIR/app.js.before_p6`, patch `$TMPDIR/patch_p6_app.py`), `static/model-review.js` (`?v=20261109_v7`), `static/index.html`, `static/styles.css`, `model_review.py`.
+- Tests: `tests/test_model_review.py` (+ negative test), `tests/test_model_review_frontend.cjs` (keys, R, Esc / ⌘Z, filing payloads, negative block).
+- **512 Python OK (11 skipped), all `.cjs` pass.**
+- The page was checked by screenshot (`runtime/artifacts/wb_mr_p6b.png`). Drawing with 4/5/6, the R click and a real filing were **not** clicked through in a real browser (the sandbox screenshot tool can't click) → ZPJ to try once.
+- The server-side negative guard needs a restart; everything else is static.
+
+## 2026-11-09 — ZPJ feedback round after P6
+1. **Macro decision line not through the middle of a bar.**
+   - New rule (both the workbench `macro-chart.js` and the mockup): the needle runs through **the middle of the macro bar that contains the trigger bar**. If that bar isn't drawn yet (forming, hidden while blind), it goes in that bar's slot.
+   - The mockup's micro needle is also mid-bar now (like the workbench's ⚡ entry line).
+2. **The price axis couldn't be stretched while a pen was on.**
+   - Workbench: the drawing handlers on `#chart` swallowed every pointer-down. Now `overChartAxis()` lets presses right of the pane (the price scale) go to the chart in all three handlers (box / stop / MA brush). A test was added.
+   - Mockup: drag on the right price axis = stretch / compress (yScale; down = compress like the workbench); double-click = reset; works with a pen on; candles and MAs are clipped to the price area.
+   - **ZPJ asked whether the mockup follows workbench changes: no.** It's a separate offline file with its own drawing code; it was updated by hand this time.
+3. **The paper-ledger panel was cut off.**
+   - **Queue rows now show each card's paper-ledger position:** 持仓 ±x.xx% / 已平 ±x.xx% / 未入账 (the % is the ledger's entry → exit or last price; R and the exit reason on hover).
+   - There's a summary line (持 / 平 / 胜率 / 合计 R) and a position filter (全部 / 持仓中 / 已平 / 未入账).
+   - A checkbox **"显示虚拟持仓 / 盈亏"** (default on, per ZPJ) — this shows results before judging, so turn it off for blind calls.
+   - ~~The squeezed ledger panel inside the review~~ is abandoned.
+4. **ZPJ (mid-turn): open the mockup-style dashboard as its own page.**
+   - → **📈 虚拟持仓** in the queue header opens a **full-page dashboard** (`#modelReviewLedgerPage`, fixed over the workspace): the same content as the mockup's Paper ledger tab, larger.
+   - Esc or ✕ returns to the review; 看图 opens that card. Deep link `http://127.0.0.1:8780/#paper-ledger`.
+   - Current ledger (run 48, read 2026-11-09): 200 trades / 191 closed, win 39.3%, avg +0.30R, sum +56.41R, max drawdown −9.76R.
+
+**Side notes:**
+- The strategy chip counts rose (0012 297, 0010 119, 0013 41, 0014 22) from ZPJ's own hand-drawn samples today 04:54–05:13 (normal datasets, no `model_review` tag), not from Claude.
+- Claude's real-server screenshots froze 15 cards under `strategy-research-v2/MR-模型复盘/run48_…/cards/` (no judgments / filings; harmless).
+
+**Files:**
+- `static/app.js` (`?v=20261109_v13`, patch `$TMPDIR/patch_axis_app.py`), `static/macro-chart.js` (`?v=20261109_v3`), `static/model-review.js` (`?v=20261109_v10`), `static/index.html`, `static/styles.css`.
+- Tests: `tests/test_macro_chart.cjs`, `tests/test_model_review_frontend.cjs`, `tests/test_frontend.cjs`.
+- Mockup `template.html` (patch `$TMPDIR/patch_mockup_axis.py`) + rebuilt `model_review_mockup.html`.
+- **512 Python OK (11 skipped), all `.cjs` pass.** All static: a browser refresh shows it.
+
+## 2026-11-09 — fix: MAs follow the axis drag; pan while a tool is on (ZPJ: "fix it")
+1. **Bug: with a tool on, dragging the price axis moved the candles and pen highlights but not the MAs.**
+   - Cause: the workbench draws MAs as its own SVG layer (`#maLayer`). With a tool on, nothing redrew that layer during the drag (only the crosshair redraw, which skips MAs).
+   - Fix: any **pressed** move on the chart (axis drag or pan) now redraws all overlays, MA layer included, with or without a tool on. Hover moves with a tool on still don't redraw.
+2. **With a tool on, a left/right drag didn't pan the chart.**
+   - Workbench: drag-panning stays on while a tool is selected. Each drawing press blocks the chart by itself:
+     - **MA pens (1 / 2 / 6):** a press near an MA draws; a press away from every MA now **pans** (the old "请在可见均线约 8 像素内按下" toast is gone).
+     - **Point tools (3 回调结束点, etc.):** a click still drops the point; a press that moves >5px is a pan and drops nothing.
+     - **Box tools (4 / 5) and the stop line:** drag still draws; no pan from those (the drag is the gesture). Wheel scrolling stays off with a tool on (unchanged earlier rule); wheel zoom works.
+   - Mockup: the same — MA pens pan when pressed away from every MA; the point pen drops on release and pans if dragged.
+- Files: `research-ui/static/app.js` (`?v=20261109_v14`, patch `$TMPDIR/patch_pan2_app.py`), `research-ui/static/index.html`, `research-ui/tests/test_frontend.cjs` (pan / redraw / no-point-after-pan tests); mockup `template.html` + `model_review_mockup.html` (patched in place, data not rebuilt; patch `$TMPDIR/patch_mockup_pan.py`).
+- **512 Python OK (11 skipped), all `.cjs` pass.** Static only: refresh the browser.
+
+**Still different from the mockup → P6:**
+- Q / W / E keys + key hints.
+- Pens 4 入场K线框 / 5 离场K线框 / 6 入场后演变笔 and R 重新标入场 with "your entry / your exit R".
+- The "Your marks" list, filing (S) per TF draft, ⌘Z after Esc, retire 📡.
+- Possibly hide the market-head strip (contract / price / strategy chips) in the mode.
+
 ## Decisions ZPJ still needs to make
 1. ~~Merge live review into Model Review?~~ → **Yes (ZPJ). Build later.**
 - Look at mockup v4 and list changes. Still open after that: the keymap, retire/fold the 0-use tools, and the build approach (reuse workbench components).

@@ -34,6 +34,8 @@ select,input[type=text]{font:inherit;padding:4px 6px;border:1px solid var(--line
 .live .dotlive{width:8px;height:8px;border-radius:50%;background:var(--good)}
 .badge-new{background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700}
 .mini-btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px}
+a.wb-link{color:var(--accent);border-color:var(--accent);text-decoration:none;display:inline-block}
+a.wb-link:hover{background:var(--accent-soft)}
 .mock-note{margin:8px 16px 0;padding:7px 10px;border:1px dashed #d9b44a;background:#fffaf0;border-radius:6px;color:#7a5a00;font-size:12px}
 main{display:grid;grid-template-columns:250px minmax(0,1fr) 350px;gap:12px;padding:12px 16px 20px}
 @media (max-width:1180px){main{grid-template-columns:1fr}}
@@ -67,6 +69,7 @@ main{display:grid;grid-template-columns:250px minmax(0,1fr) 350px;gap:12px;paddi
 .badge{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:#fafbfc}
 .badge.ref{border-color:#d9b44a;background:#fffaf0;color:#7a5a00}
 svg.chart{display:block;width:100%;touch-action:none;user-select:none;cursor:grab}
+.price-axis-hint{cursor:ns-resize}
 svg.chart.tool{cursor:crosshair}
 svg.chart.panning{cursor:grabbing}
 .toolbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:4px 0}
@@ -169,10 +172,13 @@ details summary{cursor:pointer;font-weight:600;font-size:13px}
 <script>
 const DATA=/*__DATA__*/null;
 const D=DATA, CARDS=D.cards, COLORS=D.colors, PERIODS=Object.keys(COLORS), GATES=D.gates, EXITN=D.exit_names;
+// The real Model Review lives in the workbench; live cards link there (it must be running on 8780).
+const WB='http://127.0.0.1:8780/';
 const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmtT=ts=>{const d=new Date((ts+8*3600)*1000);const p=n=>String(n).padStart(2,'0');return `${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;};
+// bar times are Beijing wall-clock stored as UTC seconds
+const fmtT=ts=>{const d=new Date(ts*1000);const p=n=>String(n).padStart(2,'0');return `${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;};
 const fmtP=v=>v==null?'—':(Math.abs(v)>=1000?(+v).toFixed(0):Math.abs(v)>=100?(+v).toFixed(1):(+v).toFixed(2));
 const fmtR=r=>r==null?'—':`${r>=0?'+':''}${(+r).toFixed(2)}R`;
 const SOURCES=[['live','Live signals','实时信号'],['hist','History','历史候选'],['batch','Sample batches','样本批次']];
@@ -220,7 +226,7 @@ function chartOf(c,name){
   const m=macroOf(c);return m?{name,tf:m.tf,sec:m.sec,bars:m.bars,ma:m.ma,cut0:m.last_closed,role:m.role}:null;
 }
 const cutFor=(c,name)=>name==='micro'?entryIdx(c):macroOf(c).last_closed;
-function viewOf(c,name){const v=S.view[c.id]||(S.view[c.id]={});return v[name]||(v[name]={count:name==='macro'?80:130,off:0});}
+function viewOf(c,name){const v=S.view[c.id]||(S.view[c.id]={});return v[name]||(v[name]={count:name==='macro'?80:130,off:0,yScale:1});}
 
 /* ---------- filters & queue ---------- */
 function sourceCards(src){return CARDS.filter(c=>c.source===src&&!S.pending.includes(c.id));}
@@ -237,14 +243,15 @@ function renderHeader(){
   const m=D.live_meta;
   $('live').innerHTML=`<span class="dotlive"></span>Live · every 5 min <span class="zh">每 5 分钟</span> · updated ${esc(m.updated)} · ${m.total_signals} signals <span class="zh">条信号</span>
     ${S.newCount?`<span class="badge-new" title="new since you opened 打开后新到">+${S.newCount} new</span>`:''}
-    ${S.pending.length?`<button class="mini-btn" data-act="arrive">Simulate a new signal <span class="zh">模拟新信号到达</span></button>`:''}`;
+    ${S.pending.length?`<button class="mini-btn" data-act="arrive">Simulate a new signal <span class="zh">模拟新信号到达</span></button>`:''}
+    <a class="mini-btn wb-link" href="${WB}#model-review" target="_blank" rel="noopener">Open the workbench Model Review → <span class="zh">打开工作台模型复盘</span></a>`;
   const all=CARDS.length,done=CARDS.filter(c=>S.labels[c.id]).length;
   $('progress').innerHTML=`${done} / ${all} judged <span class="zh">已判断</span>`;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
   $('helpPop').hidden=!S.helpOpen;
   $('helpPop').innerHTML=`<b>Keys (provisional) 快捷键（暂定，等功能定了再统一）</b><br>Q Good 好 · W Bad 差 · E So-so 一般<br>1 trend pen 趋势线笔 · 2 S pen S 线笔 · 3 pullback end 回调结束点 · 4 entry K box 入场K线框<br>5 post-entry evolution pen 入场后演变笔 · 6 exit K box 离场K线框（判断后）<br>R re-mark entry 重新标入场 · U / ⌘Z undo 撤销 · Esc stop pen 退出画笔<br>S file selected 存入所选 · Space next 下一张 · J / K next / previous 下 / 上一条<br>Wheel = more / fewer bars 滚轮增减根数 · drag = pan 拖动平移`;
-  $('mockNote').innerHTML=`Mockup v4 — <b>Live</b>: the live monitor's own signals and paper ledger (entry / stop / exit / R are the ledger's numbers; ${m.ledger_check.same_R}/${m.ledger_check.closed} closed trades in these cards match a run 43 re-simulation). Charts are embedded for the last ${m.embedded_days} days; the ledger tab uses every trade. <b>History</b>: raw run 43 engine signals from before the ledger starts. <b>Batches</b>: 3 of your STR-V2-0012 samples (single timeframe). Nothing is saved.
-    <span class="zh-block">样式演示 v4 —「实时信号」= 实时监控自己的信号和虚拟持仓（进出场、止损、R 都直接用账本数字；这些卡里 ${m.ledger_check.same_R}/${m.ledger_check.closed} 笔已平仓交易与 run 43 重算一致）。图只内嵌最近 ${m.embedded_days} 天，虚拟持仓页用全部交易。「历史候选」= 账本开始前 run 43 引擎的原始信号。「样本批次」= 你 0012 的 3 个单周期样本。什么都不会保存。</span>`;
+  $('mockNote').innerHTML=`Mockup v4 — <b>Live</b>: the live monitor's own signals and paper ledger (entry / stop / exit / R are the ledger's numbers; ${m.ledger_check.same_R}/${m.ledger_check.closed} closed trades in these cards match a re-simulation with the same engine). Charts are embedded for the last ${m.embedded_days} days; the ledger tab uses every trade. <b>History</b>: raw signals from the current run engine, from before the ledger starts. <b>Batches</b>: 3 of your STR-V2-0012 samples (single timeframe). Nothing is saved.
+    <span class="zh-block">样式演示 v4 —「实时信号」= 实时监控自己的信号和虚拟持仓（进出场、止损、R 都直接用账本数字；这些卡里 ${m.ledger_check.same_R}/${m.ledger_check.closed} 笔已平仓交易与同一引擎重算一致）。图只内嵌最近 ${m.embedded_days} 天，虚拟持仓页用全部交易。「历史候选」= 账本开始前当前引擎的原始信号。「样本批次」= 你 0012 的 3 个单周期样本。什么都不会保存。</span>`;
 }
 function renderQueue(){
   const src=sourceCards(S.source),v=visible(),c=cur();
@@ -286,6 +293,7 @@ function chartSvg(c,name,o){
   {const span=hi-lo,lim0=lo-span*0.12,lim1=hi+span*0.12;
     for(let k=start;k<=end;k++)for(const p of PERIODS){const m=ch.ma[p][k];if(m!=null){lo=Math.min(lo,Math.max(m,lim0));hi=Math.max(hi,Math.min(m,lim1));}}}
   const pad=(hi-lo)*0.05||1;lo-=pad;hi+=pad;
+  {const ys=Number(v.yScale)||1,mid=(lo+hi)/2,half=(hi-lo)/2*ys;lo=mid-half;hi=mid+half;}  // price-axis drag (yScale)
   const slots=count+veil,step=(W-padR)/slots,bw=Math.max(1.2,step*0.62);
   const x=k=>step*(k-start+0.5),y=val=>padT+(hi-val)/(hi-lo)*(priceH-padT);
   T[name]={start,end,count,step,lo,hi,priceH,W,H,padR,bars,sec:ch.sec,x,y,baseEnd};
@@ -303,9 +311,9 @@ function chartSvg(c,name,o){
   s+=`<clipPath id="clip-${name}"><rect x="0" y="0" width="${W-padR}" height="${priceH}"/></clipPath><g clip-path="url(#clip-${name})">`;
   for(const p of PERIODS){let d='';for(let k=start;k<=end;k++){const m=ch.ma[p][k];if(m!=null)d+=(d?'L':'M')+x(k).toFixed(1)+','+y(m).toFixed(1);}
     if(d)s+=`<path d="${d}" fill="none" stroke="${COLORS[p]}" stroke-width="${p==='20'?1.8:1.2}"/>`;}
-  s+='</g>';
   for(let k=start;k<=end;k++){const [t,op,hh,ll,cl]=bars[k],up=cl>=op,cx=x(k),col=up?'var(--up)':'var(--down)';
     s+=`<line x1="${cx}" x2="${cx}" y1="${y(hh)}" y2="${y(ll)}" stroke="${col}" stroke-width="1"/><rect x="${cx-bw/2}" y="${y(Math.max(op,cl))}" width="${bw}" height="${Math.max(1,Math.abs(y(op)-y(cl)))}" fill="${up?'#fff':'var(--down)'}" stroke="${col}" stroke-width="1"/>`;}
+  s+='</g>';  // MAs and candles stay inside the price area when the axis is stretched
   for(const it of items.concat(S.drag?.preview&&S.drag.preview.chart===name&&S.drag.preview.kind==='box'?[S.drag.preview]:[])){
     if(it.kind==='box')s+=boxSvg(it,ch,x,y,step,start,end);
     if(it.kind==='point'){const k=idxOf(bars,it.t);if(k!=null&&k>=start&&k<=end){const b=bars[k],dir=c.direction,yy=dir>0?y(b[3])+12:y(b[2])-12;
@@ -374,17 +382,19 @@ function renderCharts(){
   if(m){
     h+=`<div class="chart-head"><span><strong>Macro ${esc(m.tf)} <span class="zh">大周期</span></strong> <span class="tfchips">${chips}</span></span>
       <span>${ref?`<span class="badge ref">Reference only — not a trigger condition <span class="zh">仅参考，非触发条件</span></span> `:''}<button class="mini-btn" data-act="toggle-ref">${open?'Collapse 收起':'Show 展开'}</button></span></div>`;
-    if(open){const li=m.last_closed,nb=m.bars[li+1],frac=nb?Math.min(0.98,(c.decision_time-nb[0])/m.sec):0.5;
-      h+=chartSvg(c,'macro',{priceH:220,needle:(step,start)=>step*(li+1-start+frac)});}
+    if(open){// the macro bar that contains the trigger bar (its slot if not drawn yet while blind)
+      const trigT=c.micro.bars[c.micro.trig][0];let mk=-1;for(let k=0;k<m.bars.length;k++){if(m.bars[k][0]<=trigT)mk=k;else break;}
+      const slot=mk<0?m.last_closed+1:(trigT<m.bars[mk][0]+m.sec?mk:mk+Math.floor((trigT-m.bars[mk][0])/m.sec));
+      h+=chartSvg(c,'macro',{priceH:220,needle:(step,start)=>step*(slot-start+0.5)});}
   }
   h+=`<div class="toolbar ${nudge?'nudge':''}">Pens <span class="zh">画笔</span> ${pens}<button class="tbtn" data-act="undo" style="border-left-color:var(--line)">Undo <span class="zh">撤销</span><kbd>U</kbd></button><span class="hint">${hint}</span></div>
     <div class="chart-head"><strong>Micro ${esc(c.micro_tf)} <span class="zh">小周期（操作周期）</span></strong>
       <span class="badge">Trigger 触发 K ${esc(c.trigger_label)} · decide at close 收盘决策</span></div>
-    ${chartSvg(c,'micro',{priceH:m&&open?290:380,needle:(step,start)=>step*(c.micro.trig-start+1)})}
+    ${chartSvg(c,'micro',{priceH:m&&open?290:380,needle:(step,start)=>step*(c.micro.trig-start+0.5)})}
     <div class="readout" id="readout">Hover a bar · 鼠标移到 K 线上看读数（两图十字线联动）</div>
     <div class="toggles">${c.machine_pens?.length?`<label><input type="checkbox" data-toggle="machine" ${S.showMachine?'checked':''}> Model highlights (dashed) <span class="zh">模型高亮（虚线，机器画的，不算你的笔）</span></label>`:''}
       ${c.your_old_pens?.length?`<label><input type="checkbox" data-toggle="old" ${S.showOld?'checked':''}> Your pens when you drew this sample <span class="zh">你当时画的笔</span></label>`:''}</div>
-    <div class="legend">${PERIODS.map(p=>`<span><i style="background:${COLORS[p]}"></i>MA${p}</span>`).join('')}<span>· Strip rows = run 43 entry layers on each bar up to the trigger: blue = pass, grey = fail <span class="zh">色条每行 = run 43 的一层入场条件；蓝 = 通过，灰 = 未通过</span></span></div>`;
+    <div class="legend">${PERIODS.map(p=>`<span><i style="background:${COLORS[p]}"></i>MA${p}</span>`).join('')}<span>· Strip rows = run 43 base entry layers on each bar up to the trigger: blue = pass, grey = fail <span class="zh">色条每行 = run 43 的一层入场条件；蓝 = 通过，灰 = 未通过</span></span></div>`;
   $('charts').innerHTML=h;
 }
 
@@ -459,15 +469,17 @@ function renderSide(){
   const c=cur();if(!c){$('sideTop').innerHTML='';$('sideMid').innerHTML='';$('sideBot').innerHTML='';return;}
   const l=S.labels[c.id],rev=revealed(c);
   const btn=k=>`<button class="lbtn ${k} ${l?.label===k?'sel':''}" data-label="${k}">${LABELS[k][0]}<kbd>${LABELS[k][2]}</kbd><span class="zh-block">${LABELS[k][1]}</span></button>`;
-  const src={live:'Live signal 实时信号',hist:'History · run 43 engine 历史候选',batch:'Your sample 你的样本'}[c.source];
+  const src={live:'Live signal 实时信号',hist:'History · run engine 历史候选',batch:'Your sample 你的样本'}[c.source];
+  const wb=c.wb_id?`<a class="mini-btn wb-link" href="${WB}#model-review/${encodeURIComponent(c.wb_id)}" target="_blank" rel="noopener">Open this card in the workbench → <span class="zh">在工作台打开这张卡（真实数据、能保存）</span></a>`
+    :'<span class="why">Only live signals open in the workbench. 只有实时信号能在工作台打开。</span>';
   const pairs=c.pairs?.length?c.pairs.map(p=>`${p.macro_tf}→${c.micro_tf}${p.role_cn?' '+p.role_cn:''}${p.in_ledger?'':' (not in ledger 未入账)'}`).join(' · '):(c.macros.length?`single TF 单周期 ${c.micro_tf} · reference 参考 ${c.macros.map(m=>m.tf).join('/')}`:'');
-  $('sideTop').innerHTML=`<div class="cand-title">${esc(c.name)}</div><div class="qmeta">${esc(c.symbol)} · <span class="dir ${c.direction>0?'long':'short'}">${c.direction>0?'Long 做多':'Short 做空'}</span> · ${esc(src)}</div><div class="qmeta">${esc(pairs)}</div>
+  $('sideTop').innerHTML=`<div class="cand-title">${esc(c.name)}</div><div class="qmeta">${esc(c.symbol)} · <span class="dir ${c.direction>0?'long':'short'}">${c.direction>0?'Long 做多':'Short 做空'}</span> · ${esc(src)}</div><div class="qmeta">${esc(pairs)}</div><div style="margin-top:5px">${wb}</div>
     <div class="labels">${btn('good')}${btn('bad')}${btn('soso')}</div>`;
   $('sideMid').innerHTML=reasonChips(c,l)+`<textarea id="note" placeholder="Card note (optional) · 本卡备注（可选）">${esc(l?.note||'')}</textarea>`+marksHtml(c)+gateTable(c);
   if(!rev){$('sideBot').innerHTML=`<div class="wait">Judge first (Q / W / E) — then the future bars, the trade result and filing appear.<span class="zh-block">先判断（Q / W / E），之后显示后续K线、交易结果和存档。</span></div>`;return;}
   const tr=trades(c);
-  $('sideBot').innerHTML=resultHtml(tr.model,'Model entry · run 43 exits <span class="zh">模型入场 · run 43 离场</span>',`Source 来源: ${esc(c.model.source)}`)+
-    resultHtml(tr.mine,'Your entry · same exit rules <span class="zh">你的入场 · 同一套离场（run 43 引擎）</span>')+
+  $('sideBot').innerHTML=resultHtml(tr.model,'Model entry · engine exits <span class="zh">模型入场 · 引擎离场</span>',`Source 来源: ${esc(c.model.source)}`)+
+    resultHtml(tr.mine,'Your entry · same exit rules <span class="zh">你的入场 · 同一套离场（同一引擎）</span>')+
     resultHtml(tr.myExit,'Your exit <span class="zh">你的离场</span>','R vs the model exit: '+(tr.myExit&&tr.model?fmtR(tr.myExit.R-((tr.mine||tr.model).R)):'—')+' <span class="zh">与模型离场相比</span>')+
     filingHtml(c)+`<button class="next" data-act="next">Next → <kbd style="border-color:#fff8;color:#fff">Space</kbd><span class="zh-block">下一张</span></button>`;
 }
@@ -500,7 +512,8 @@ function renderLedger(){
     <div class="card ltable"><table class="mini"><tr><th>Entry 入场</th><th>Symbol 品种</th><th>Pair 周期对</th><th>Side 方向</th><th class="v">R</th><th>Exit 离场</th><th class="v">Held 根数</th><th></th></tr>
       ${rows.slice().sort((a,b)=>b.entry_t-a.entry_t).map(r=>`<tr><td>${fmtT(r.entry_t)}</td><td>${esc(r.name.replace('加权指数',''))}</td><td>${esc(r.pair)}</td><td><span class="dir ${r.dir>0?'long':'short'}">${r.dir>0?'多':'空'}</span></td>
         <td class="v ${r.R>=0?'pos':'neg'}">${r.status==='open'?'open '+fmtR(r.R):fmtR(r.R)}</td><td>${esc((EXITN[r.reason]||[r.reason,''])[1])}</td><td class="v">${r.held??''}</td>
-        <td>${byId[r.card]&&!S.pending.includes(r.card)?`<button class="mini-btn" data-open-card="${esc(r.card)}">Open card 看卡</button>`:'<span class="zh">not embedded 未内嵌</span>'}</td></tr>`).join('')}</table></div>`;
+        <td>${byId[r.card]&&!S.pending.includes(r.card)?`<button class="mini-btn" data-open-card="${esc(r.card)}">Open card 看卡</button>`:'<span class="zh">not embedded 未内嵌</span>'}
+          ${r.wb_id?`<a class="mini-btn wb-link" href="${WB}#model-review/${encodeURIComponent(r.wb_id)}" target="_blank" rel="noopener">Workbench 工作台 →</a>`:''}</td></tr>`).join('')}</table></div>`;
 }
 
 function render(){renderHeader();$('reviewView').hidden=S.tab!=='review';$('ledgerView').hidden=S.tab!=='ledger';if(S.tab==='review')renderReview();else renderLedger();}
@@ -533,20 +546,25 @@ function nearestMa(c,name,k,py){const ch=chartOf(c,name),t=T[name];let best=null
   return best?.p??null;}
 function clampK(c,name,side,k){const cut=cutFor(c,name);return side==='after'?Math.max(cut,k):Math.min(cut,k);}
 document.addEventListener('pointerdown',e=>{
-  const svg=e.target.closest('svg[data-chart]');if(!svg)return;const c=cur(),pt=pointAt(e,svg);if(!pt.inPrice)return;
+  const svg=e.target.closest('svg[data-chart]');if(!svg)return;const c=cur(),pt=pointAt(e,svg);
+  // the right price axis stretches the price scale, also while a pen is on; double-click resets
+  {const t=T[pt.name];if(pt.px>t.W-t.padR&&pt.py<=t.priceH){e.preventDefault();const v=viewOf(c,pt.name);if(e.detail>=2){v.yScale=1;renderCharts();return;}S.yDrag={name:pt.name,y0:e.clientY,s0:Number(v.yScale)||1};return;}}
+  if(!pt.inPrice)return;
   e.preventDefault();
   if(!S.tool){S.pan={name:pt.name,x0:e.clientX,off0:viewOf(c,pt.name).off};svg.classList.add('panning');return;}
   const pen=PENS[S.tool],ch=chartOf(c,pt.name);
   if(S.tool==='entry'){if(pt.name!=='micro')return;if(c.remark[pt.k]){S.entry[c.id]={i:pt.k,afterReveal:revealed(c)};}S.tool=null;render();return;}
-  if(pen.kind==='point'){if(pt.k<=cutFor(c,pt.name)){marks(c).items=marks(c).items.filter(it=>it.kind!=='point');marks(c).items.push({id:'m'+(++seq),kind:'point',chart:pt.name,tf:ch.tf,t:pt.t,afterReveal:revealed(c)});render();}return;}
+  // point pen: the point drops on release; a press that turns into a drag pans instead
+  if(pen.kind==='point'){S.pan={name:pt.name,x0:e.clientX,off0:viewOf(c,pt.name).off,point:pt.k<=cutFor(c,pt.name)?{chart:pt.name,tf:ch.tf,t:pt.t}:null};svg.classList.add('panning');return;}
   if(pen.kind==='box'){const k=clampK(c,pt.name,pen.side==='after'?'after':'before',pt.k);if(pen.side==='after'&&k<=cutFor(c,pt.name))return;
     S.drag={kind:'box',name:pt.name,preview:{id:'preview',kind:'box',pen:S.tool,chart:pt.name,tf:ch.tf,a:ch.bars[k][0],b:ch.bars[k][0]}};renderCharts();return;}
-  const period=nearestMa(c,pt.name,pt.k,pt.py);if(period==null){$('readout').textContent='Press closer to an MA line · 请在均线附近按下';return;}
+  const period=nearestMa(c,pt.name,pt.k,pt.py);if(period==null){S.pan={name:pt.name,x0:e.clientX,off0:viewOf(c,pt.name).off};svg.classList.add('panning');return;}  // away from every MA: pan
   const a=clampK(c,pt.name,pen.side,pt.k);
   S.drag={kind:'seg',name:pt.name,preview:{id:'preview',kind:'seg',chart:pt.name,tf:ch.tf,role:pen.role,period,a:ch.bars[a][0],b:ch.bars[a][0]}};renderCharts();
 });
 document.addEventListener('pointermove',e=>{
   const c=cur();if(!c)return;
+  if(S.yDrag){const v=viewOf(c,S.yDrag.name);v.yScale=Math.max(0.2,Math.min(8,S.yDrag.s0*Math.exp((e.clientY-S.yDrag.y0)/160)));renderCharts();return;}
   if(S.pan){const t=T[S.pan.name];const svg=document.querySelector(`svg[data-chart="${S.pan.name}"]`);if(!svg)return;const r=svg.getBoundingClientRect();
     const dk=Math.round((e.clientX-S.pan.x0)*t.W/r.width/t.step);const v=viewOf(c,S.pan.name);const nv=Math.max(0,S.pan.off0+dk);if(nv!==v.off){v.off=nv;renderCharts();document.querySelector(`svg[data-chart="${S.pan.name}"]`)?.classList.add('panning');}return;}
   if(S.drag){const svg=document.querySelector(`svg[data-chart="${S.drag.name}"]`);if(!svg)return;const pt=pointAt(e,svg),ch=chartOf(c,S.drag.name),pv=S.drag.preview;
@@ -564,7 +582,9 @@ function crosshair(c,name,k){
   const time=t.bars[k][0];let j=other==='macro'?idxContaining(to.bars,to.sec,time):to.bars.findIndex(b=>b[0]>=time);
   const xx=j!=null&&j>=to.start&&j<=to.end?to.x(j):-10;line.setAttribute('x1',xx);line.setAttribute('x2',xx);
 }
-document.addEventListener('pointerup',()=>{
+document.addEventListener('pointerup',e=>{
+  if(S.yDrag){S.yDrag=null;return;}
+  if(S.pan?.point&&Math.abs(e.clientX-S.pan.x0)<=5){const c=cur();marks(c).items=marks(c).items.filter(it=>it.kind!=='point');marks(c).items.push({id:'m'+(++seq),kind:'point',...S.pan.point,afterReveal:revealed(c)});S.pan=null;render();return;}
   if(S.pan){S.pan=null;document.querySelectorAll('svg.panning').forEach(s=>s.classList.remove('panning'));return;}
   if(!S.drag)return;const c=cur(),d=S.drag.preview;S.drag=null;
   if(d&&(d.kind==='box'||d.a!==d.b))marks(c).items.push({...d,id:'m'+(++seq),note:'',afterReveal:revealed(c)});
