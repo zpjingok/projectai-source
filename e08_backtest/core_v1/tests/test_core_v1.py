@@ -182,7 +182,7 @@ class TestCoreV1Spec17(unittest.TestCase):
                         )
                         by_key = {(int(x["entry_ts"]), int(x["side"])): x for x in sigs2}
                         k_sig = (int(s["entry_ts"]), int(s["side"]))
-                        self.assertIn(k_sig, by_key, f"Anchored signal missing at {code} {mtf}->{utf} {k_sig}")
+                        self.assertTrue(k_sig in by_key, f"Anchored signal missing at {code} {mtf}->{utf} {k_sig}")
                         for fld in ("entry_p", "risk", "river_state", "branch"):
                             self.assertEqual(
                                 s[fld],
@@ -227,14 +227,9 @@ class TestCoreV1Spec17(unittest.TestCase):
         # Part 4: Negative / mutation check — shifting macro-to-micro mapping by 1 bar MUST fail test_01
         orig_map_fn = data_mod.build_macro_to_micro_map
 
-        def shifted_macro_to_micro_map(
-            ds_macro: list[dict[str, Any]],
-            ds_micro: list[dict[str, Any]],
-            macro_tf: str | None = None,
-            micro_tf: str | None = None,
-        ) -> dict[int, list[int]]:
-            mp = orig_map_fn(ds_macro, ds_micro, macro_tf, micro_tf)
-            return {k: mp.get(k - 1, []) for k in mp}
+        def shifted_macro_to_micro_map(*a: Any, **kw: Any) -> tuple[list[int | None], dict[int, list[int]], list[int | None]]:
+            exec_M, mp, Tc = orig_map_fn(*a, **kw)
+            return exec_M, {k: mp.get(k - 1, []) for k in mp}, Tc
 
         try:
             data_mod.build_macro_to_micro_map = shifted_macro_to_micro_map
