@@ -1786,7 +1786,8 @@ def simulate_exit_with_daily_mtm_v51(
         if new_leg2_sl != leg2_sl_p:
             if breakeven_idx is None and ((side == -1 and new_leg2_sl <= entry_p) or (side == 1 and new_leg2_sl >= entry_p)):
                 breakeven_idx = cur_i
-            if (side == -1 and cm >= new_leg2_sl) or (side == 1 and cm <= new_leg2_sl):
+            post_peak_adv = (hm if cm > om else cm) if side == -1 else (lm if cm < om else cm)
+            if (side == -1 and post_peak_adv >= new_leg2_sl) or (side == 1 and post_peak_adv <= new_leg2_sl):
                 final_exit_p = new_leg2_sl
                 final_exit_idx = cur_i
                 exit_reason = "sl_intrabar_retrace"
@@ -2035,11 +2036,14 @@ def run_forward_recheck_1_3_6m() -> None:
                 continue
             max_bar_ts = max(max_bar_ts, int(ds_m[-1]["time"]))
             ensure_long_mas_v46(pM, (120, 168, 300))
-            mac_times = [b["time"] for b in ds_M]
+            T_of_micro: dict[int, int] = {}
+            for T_idx, idxs in mp.items():
+                for m_idx in idxs:
+                    T_of_micro[m_idx] = T_idx - 1
             raw_sigs = generate_clean_signals(pM, pm, ds_M, ds_m, mp, "D3_Minimal_Combo", "F2_anti_chop", float(tick))
             for tr in raw_sigs:
                 e_idx = tr["entry_idx"]
-                T_closed = bisect.bisect_right(mac_times, ds_m[e_idx]["time"]) - 1
+                T_closed = T_of_micro.get(e_idx, -1)
                 rv_info = compute_macro_river_state_v49(pM, T_closed, tr["side"])
                 tr_ext = {
                     **tr,

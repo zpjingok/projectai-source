@@ -37,7 +37,8 @@ RIVER_LABELS = {
 }
 HYPOTHESIS_STATUSES = ("falsified", "candidate", "validated", "merged")
 TF_SECONDS = {"1m": 60, "3m": 180, "5m": 300, "10m": 600, "15m": 900, "30m": 1800,
-              "60m": 3600, "120m": 7200, "240m": 14400, "1d": 86400}
+              "60m": 3600, "120m": 7200, "240m": 14400, "1d": 86400,
+              "2d": 172800, "4d": 345600, "5d": 432000, "8d": 691200, "20d": 1728000, "1w": 604800}
 RUN49_GATE_OPPORTUNITY_COST: dict[str, dict[str, Any]] = {
     "conv": {"run49_n": 86, "run49_net1t_avg_r": -0.266, "run49_verdict": "强保护层 (Run 49 全品种 Net1t -0.266R/笔，拦截显著负期望)"},
     "f1": {"run49_n": 1278, "run49_net1t_avg_r": -0.019, "run49_verdict": "有效过滤层 (Run 49 全品种 Net1t -0.019R/笔，扣费后负期望)"},
@@ -54,7 +55,7 @@ MACRO_BEFORE = 600
 GATE_BARS = 300          # gate strips cover this many bars up to the trigger
 REMARK_BEFORE, REMARK_AFTER = 100, 48
 _SH = timezone(timedelta(hours=8))
-_ID = re.compile(r"^live_[A-Za-z0-9_]+_(?:\d+m|1d)_\d{9,11}_(?:long|short)$")
+_ID = re.compile(r"^live_[A-Za-z0-9_]+_(?:\d+m|\d+d|1w)_\d{9,11}_(?:long|short)$")
 _LOCK = threading.Lock()
 
 
@@ -134,6 +135,15 @@ def card_id_for(symbol: str, micro_tf: str, signal_time: int, direction: str) ->
     return f"live_{re.sub(r'[^A-Za-z0-9]', '_', symbol)}_{micro_tf}_{int(signal_time)}_{direction}"
 
 
+def _candidates_3gear_data(project: Path) -> dict[str, list[dict]]:
+    cand_path = Path(project) / "strategy-research-v2" / MR_DIRNAME / "candidates_3gear_signals.json"
+    data = _read_json(cand_path, {})
+    return {
+        "signals": list(data.get("signals") or []),
+        "positions": list(data.get("positions") or []),
+    }
+
+
 def _ledger_by_signal(project: Path) -> dict[str, dict]:
     pos = _read_json(Path(project) / "live_monitor" / "state" / "positions.json", {})
     raw_open = pos.get("open_positions") or []
@@ -143,28 +153,50 @@ def _ledger_by_signal(project: Path) -> dict[str, dict]:
         out[p.get("signal_id")] = {**p, "_status": "open"}
     for p in pos.get("closed_positions") or []:
         out[p.get("signal_id")] = {**p, "_status": "closed"}
+    for p in _candidates_3gear_data(project)["positions"]:
+        sid = p.get("signal_id")
+        if sid and sid not in out:
+            out[sid] = {**p, "_status": p.get("_status", "closed")}
     return out
 
 
 def live_events(project: Path) -> list[dict]:
     """Live monitor signals merged into events (same symbol + micro bar + side), newest first."""
-    sigs = _read_json(Path(project) / "live_monitor" / "state" / "signals_index.json", {}).get("signals", [])
-    exclude_cr = bool(mre.engine_config(project).get("exclude_counter_river", True))
+    sigs = list(_read_json(Path(project) / "live_monitor" / "state" / "signals_index.json", {}).get("signals", []))
+    sigs.extend(_candidates_3gear_data(project)["signals"])
+    eng_cfg = mre.engine_config(project)
+    exclude_cr = bool(eng_cfg.get("exclude_counter_river", True))
+    small_min_stop_ticks = float(eng_cfg.get("small_min_stop_ticks", 0.0) or 0.0)
     ledger = _ledger_by_signal(project)
     groups: dict[tuple, list[dict]] = defaultdict(list)
     for s in sigs:
-        if exclude_cr and (s.get("metrics") or {}).get("river_state") == "counter_river_headwind":
+        m = s.get("metrics") or {}
+        if exclude_cr and m.get("river_state") == "counter_river_headwind":
             continue
         micro_tf = s.get("micro_tf") or s.get("timeframe")
+        if small_min_stop_ticks > 0 and micro_tf in ("30m", "15m", "10m", "5m"):
+            stop_ticks = float(
+                m.get("stop_ticks")
+                or (
+                    float(m.get("risk_points") or s.get("risk_points") or 0.0) / float(m.get("tick_size") or 1.0)
+                    if float(m.get("tick_size") or 0.0) > 0
+                    else 999.0
+                )
+            )
+            if stop_ticks < small_min_stop_ticks - 1e-9:
+                continue
         if not s.get("symbol") or micro_tf not in TF_SECONDS or s.get("signal_time") is None:
             continue
         groups[(s["symbol"], micro_tf, int(s["signal_time"]), s.get("direction"))].append(s)
     events = []
     for (symbol, micro_tf, t, direction), group in groups.items():
-        group.sort(key=lambda s: TF_SECONDS.get(s.get("macro_tf"), 0))
+        group.sort(key=lambda s: (1 if (s.get("metrics") or {}).get("is_3gear_entry") else 0, TF_SECONDS.get(s.get("macro_tf"), 0)))
         pairs = [{"macro_tf": s.get("macro_tf"), "signal_id": s.get("signal_id"), "pair_role": s.get("pair_role") or "",
                   "in_ledger": s.get("signal_id") in ledger} for s in group]
         v = version_from_engine(mre.signal_engine(project, group[0]))
+        m0 = group[0].get("metrics") or {}
+        s_3g = next((s for s in group if (s.get("metrics") or {}).get("is_3gear_entry")), None)
+        m_3g = (s_3g.get("metrics") or {}) if s_3g else {}
         events.append({
             "version_id": v["id"], "version_label": v["label"], "engine": v["engine"],
             "id": card_id_for(symbol, micro_tf, t, direction), "source": "live", "symbol": symbol,
@@ -172,6 +204,18 @@ def live_events(project: Path) -> list[dict]:
             "micro_tf": micro_tf, "direction": direction, "signal_time": t,
             "decision_time": t + TF_SECONDS[micro_tf], "trigger_dt": datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d %H:%M"),  # bar times are Beijing wall-clock stored as UTC
             "pairs": pairs, "highlight_mas": group[0].get("highlight_mas") or {},
+            "is_climax_non_pouch": bool(m0.get("is_climax_non_pouch")),
+            "g5_10": m0.get("g5_10"),
+            "recent_peak_g5_10": m0.get("recent_peak_g5_10"),
+            "is_micro_ma20_35_counter": bool(m0.get("is_micro_ma20_35_counter")),
+            "micro_d20_35": m0.get("micro_d20_35"),
+            "micro_s20_5": m0.get("micro_s20_5"),
+            "micro_s35_5": m0.get("micro_s35_5"),
+            "is_3gear_entry": bool(m_3g.get("is_3gear_entry")),
+            "gear": m_3g.get("gear"),
+            "gear_branch": m_3g.get("gear_branch"),
+            "gear_label": m_3g.get("gear_label"),
+            "open_dist_c0": m_3g.get("open_dist_c0"),
             # The model's own MA highlights (the signal's prefilled draft); shown dashed, never counted as the reviewer's pens.
             "machine_pens": [{"period": s.get("period"), "start_time": s.get("start_time"), "end_time": s.get("end_time"),
                               "role": s.get("semantic_role")}
@@ -196,7 +240,7 @@ def _model_from_ledger(event: dict, ledger: dict[str, dict]) -> dict | None:
         return {"source": "ledger", "signal_id": p["signal_id"], "status": "open" if is_open else "closed",
                 "entry": led.get("entry_price"), "stop0": led.get("sl_price"), "risk": led.get("risk_points"),
                 "exit_time": None if is_open else led.get("exit_time"), "exit_price": None if is_open else led.get("exit_price"),
-                "last_time": led.get("last_bar_time"), "last_price": led.get("current_price"),
+                "last_time": led.get("last_bar_time") or led.get("exit_time"), "last_price": led.get("current_price") or led.get("last_price") or led.get("exit_price"),
                 "R": led.get("ret_r"), "reason": "open" if is_open else led.get("exit_reason"),
                 "bars_held": led.get("bars_held") if led.get("bars_held") is not None else led.get("hold_bars")}
     return None
@@ -270,6 +314,7 @@ def _cohort_stats(project: Path, event: dict, fingerprint: dict[str, Any]) -> di
     excluding this event's own signals and deduplicating same-micro-bar events."""
     pos = _read_json(Path(project) / "live_monitor" / "state" / "positions.json", {})
     closed_rows = list(pos.get("closed_positions") or [])
+    closed_rows.extend([p for p in _candidates_3gear_data(project)["positions"] if p.get("_status") == "closed"])
     cutoff = int(event["decision_time"])
     self_sigs = {p["signal_id"] for p in event.get("pairs") or []}
     seen_events: set[tuple] = set()
@@ -319,6 +364,15 @@ def _cohort_stats(project: Path, event: dict, fingerprint: dict[str, Any]) -> di
                 float(r["ret_r"]) for r in prior
                 if (r.get("river_state") or "inside_river_tangle") == "counter_river_headwind" and not bool(r.get("is_surge"))
             ]),
+            "climax_non_pouch": _bucket_stat([
+                float(r["ret_r"]) for r in prior if bool(r.get("is_climax_non_pouch"))
+            ]),
+            "micro_ma20_35_counter": _bucket_stat([
+                float(r["ret_r"]) for r in prior if bool(r.get("is_micro_ma20_35_counter"))
+            ]),
+            "three_gear_entry": _bucket_stat([
+                float(r["ret_r"]) for r in prior if bool(r.get("is_3gear_entry"))
+            ]),
         },
     }
 
@@ -367,7 +421,10 @@ def build_card(project: Path, event: dict) -> dict:
         if engine is None:
             engine = mre.PairEngine(project, event["symbol"], event["contract_id"], mrows, micro, tf, eng=event["engine"])
     if engine is None:
-        raise ValueError("no macro timeframe data for this event")
+        tf_self = event["micro_tf"]
+        macros.append({"tf": tf_self, "role": "trigger", "dataset_id": _freeze(project, micro_ds, lo, hi, micro_tail),
+                       "last_closed_time": int(micro[i]["time"])})
+        engine = mre.PairEngine(project, event["symbol"], event["contract_id"], micro, micro, tf_self, eng=event["engine"])
     g_lo = max(lo, i - GATE_BARS + 1)
     gates = {k: [] for k, *_ in mre.GATES}
     per_bar_gates: dict[int, tuple[dict, dict]] = {}
@@ -400,8 +457,11 @@ def build_card(project: Path, event: dict) -> dict:
         and ((gates_at.get("s3") and gates_at.get("conv") and gates_at.get("sync") and gates_at.get("kbar")) or gates_at.get("min3_5ma"))
     )
     active_branch = (
-        "M35_Unlock" if (not gates_at.get("f0") and gates_at.get("m35_carrier"))
-        else ("Min3_5MA" if (not base_ok and gates_at.get("min3_5ma")) else "L0_Base")
+        event.get("gear_branch") if (not (d3_ok or base_ok) and event.get("is_3gear_entry"))
+        else (
+            "M35_Unlock" if (not gates_at.get("f0") and gates_at.get("m35_carrier"))
+            else ("Min3_5MA" if (not base_ok and gates_at.get("min3_5ma")) else "L0_Base")
+        )
     )
     river_state = str(raw_at.get("river_state") or "inside_river_tangle")
     sweet_m20 = float(raw_at.get("sweet_m20") or 0.0)
@@ -410,6 +470,18 @@ def build_card(project: Path, event: dict) -> dict:
         "river_state": river_state,
         "river_label": RIVER_LABELS.get(river_state, river_state),
         "is_surge": bool(raw_at.get("is_surge")),
+        "is_climax_non_pouch": bool(raw_at.get("is_climax_non_pouch")),
+        "g5_10": raw_at.get("g5_10"),
+        "recent_peak_g5_10": raw_at.get("recent_peak_g5_10"),
+        "is_micro_ma20_35_counter": bool(raw_at.get("is_micro_ma20_35_counter")),
+        "micro_d20_35": raw_at.get("micro_d20_35"),
+        "micro_s20_5": raw_at.get("micro_s20_5"),
+        "micro_s35_5": raw_at.get("micro_s35_5"),
+        "is_3gear_entry": bool(event.get("is_3gear_entry")),
+        "gear": event.get("gear"),
+        "gear_branch": event.get("gear_branch"),
+        "gear_label": event.get("gear_label"),
+        "open_dist_c0": event.get("open_dist_c0"),
         "macro_m20_slope5": raw_at.get("macro_m20_slope5"),
         "macro_sp20_35": raw_at.get("macro_sp20_35"),
         "active_branch": active_branch,
@@ -600,6 +672,18 @@ class ModelReview:
             if j and j.get("label") == "clear":
                 j = None
             row = {k: e[k] for k in ("id", "source", "version_id", "symbol", "name", "micro_tf", "direction", "signal_time", "decision_time", "trigger_dt", "pairs")}
+            row["is_climax_non_pouch"] = bool(e.get("is_climax_non_pouch"))
+            row["g5_10"] = e.get("g5_10")
+            row["recent_peak_g5_10"] = e.get("recent_peak_g5_10")
+            row["is_micro_ma20_35_counter"] = bool(e.get("is_micro_ma20_35_counter"))
+            row["micro_d20_35"] = e.get("micro_d20_35")
+            row["micro_s20_5"] = e.get("micro_s20_5")
+            row["micro_s35_5"] = e.get("micro_s35_5")
+            row["is_3gear_entry"] = bool(e.get("is_3gear_entry"))
+            row["gear"] = e.get("gear")
+            row["gear_branch"] = e.get("gear_branch")
+            row["gear_label"] = e.get("gear_label")
+            row["open_dist_c0"] = e.get("open_dist_c0")
             row["status"] = "judged" if j else "todo"
             row["filed_count"] = 1 if e["id"] in filed_ids else 0
             row["label"] = j.get("label") if j else None
@@ -608,7 +692,14 @@ class ModelReview:
             row["timing"] = j.get("timing") if j else None
             row["hypothesis_id"] = j.get("hypothesis_id") if j else None
             m = _model_from_ledger(e, ledger)  # no blind judging (ZPJ 2026-11-09): results always shown
-            row["result"] = {"status": m["status"], "R": m["R"], "reason": m["reason"]} if m else None
+            if m:
+                side_mult = 1.0 if e.get("direction") == "long" else -1.0
+                entry_p = float(m.get("entry") or 0.0)
+                end_p = float((m.get("exit_price") if m.get("status") == "closed" else m.get("last_price")) or 0.0)
+                pct = round(side_mult * (end_p - entry_p) / entry_p * 100.0, 4) if entry_p > 0 and end_p > 0 else None
+                row["result"] = {"status": m["status"], "R": m["R"], "reason": m["reason"], "pct": pct}
+            else:
+                row["result"] = None
             if m and m["status"] == "closed" and m.get("R") is not None:
                 rv = float(m["R"])
                 if j and j.get("label") == "question":
@@ -660,14 +751,27 @@ class ModelReview:
         m = card["model"]
         # Known at the decision bar (entry at the trigger close, initial stop / 1R), so shown before judging too.
         entry = {"time": card["micro"]["trigger_time"], "price": m.get("entry"), "stop0": m.get("stop0"), "risk": m.get("risk")}
-        fp = card.get("fingerprint") or {
+        fp = dict(card.get("fingerprint") or {
             "river_state": (card["micro"].get("raw_at") or {}).get("river_state") or "inside_river_tangle",
             "river_label": RIVER_LABELS.get((card["micro"].get("raw_at") or {}).get("river_state") or "inside_river_tangle", ""),
             "active_branch": card["micro"].get("active_branch") or "L0_Base",
-        }
+        })
+        if "is_climax_non_pouch" not in fp or "is_micro_ma20_35_counter" not in fp:
+            live_ev = next((e for e in live_events(self.project) if e["id"] == card_id), None) or {}
+            fp["is_climax_non_pouch"] = bool(fp.get("is_climax_non_pouch", live_ev.get("is_climax_non_pouch")))
+            fp["g5_10"] = fp.get("g5_10", live_ev.get("g5_10"))
+            fp["recent_peak_g5_10"] = fp.get("recent_peak_g5_10", live_ev.get("recent_peak_g5_10"))
+            fp["is_micro_ma20_35_counter"] = bool(fp.get("is_micro_ma20_35_counter", live_ev.get("is_micro_ma20_35_counter")))
+            fp["micro_d20_35"] = fp.get("micro_d20_35", live_ev.get("micro_d20_35"))
+            fp["micro_s20_5"] = fp.get("micro_s20_5", live_ev.get("micro_s20_5"))
+            fp["micro_s35_5"] = fp.get("micro_s35_5", live_ev.get("micro_s35_5"))
         cohort_stats = _cohort_stats(self.project, event, fp)
         hyps = load_hypotheses(self.project, self.research_root)
         matched_hyps = _match_hypotheses(hyps, j.get("reasons") if j else None, j.get("note") if j else None, j.get("hypothesis_id") if j else None)
+        if fp.get("is_micro_ma20_35_counter") and not any(h["id"] == "H-08" for h in matched_hyps):
+            matched_hyps.extend(h for h in hyps if h["id"] == "H-08")
+        if fp.get("is_climax_non_pouch") and not any(h["id"] == "H-06" for h in matched_hyps):
+            matched_hyps.extend(h for h in hyps if h["id"] == "H-06")
         out = {"version": v, "card_id": card_id, "event": event, "frozen_at": card["frozen_at"], "entry": entry,
                "micro": {k: card["micro"].get(k) for k in ("tf", "dataset_id", "trigger_time", "gate_start_time", "gates", "gates_at", "raw_at",
                                                            "gate_macro", "gate_scope", "gates_verified", "active_branch")},

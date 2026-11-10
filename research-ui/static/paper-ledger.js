@@ -135,25 +135,25 @@
     const pairs = [...new Set(all.map(r => r.pair))].sort(), symbols = [...new Set(all.map(r => r.symbol))].sort();
     const branches = [...new Set(all.map(r => r.sub_branch || 'L0_Base'))].sort();
     const mv = data.model_version || {};
-    const seg = (key, val, en, zh) => `<button type="button" class="lm-subtab-btn ${filters[key] === val ? 'active' : ''}" data-pl-filter="${key}" data-pl-value="${val}">${en} <span class="pl-zh">${zh}</span></button>`;
+    const seg = (key, val, en, zh) => `<button type="button" class="lm-subtab-btn ${filters[key] === val ? 'active' : ''}" data-pl-filter="${key}" data-pl-value="${val}">${en}${zh ? ` <span class="pl-zh">${zh}</span>` : ''}</button>`;
     const card = (en, zh, v) => `<div class="pl-stat"><div class="pl-stat-k">${en} <span class="pl-zh">${zh}</span></div><div class="pl-stat-v">${v}</div></div>`;
     const list = rows.slice().sort((a, b) => (b.entry_time || 0) - (a.entry_time || 0));
     container.innerHTML = `
       <div class="pl-head">Model 模型: run ${esc(mv.run)} · ${esc(mv.entry_mode)} + ${esc(mv.sideways_filter)} + ${esc(mv.exit_mode)} + ${esc(mv.position_mode)} ·
         updated 更新 ${esc(String(data.updated_at || '').slice(0, 16).replace('T', ' '))} · <span class="pl-zh">R 直接用账本数字</span></div>
       <div class="pl-filters">
-        ${seg('window', 'all', 'All', '全部')}${seg('window', '7d', '7d', '近7天')}${seg('window', '30d', '30d', '近1月')}${seg('window', '90d', '90d', '近3月')}${seg('window', '180d', '180d', '近半年')}
+        ${seg('window', 'all', 'All', '')}${seg('window', '7d', '7d', '近7天')}${seg('window', '30d', '30d', '近1月')}${seg('window', '90d', '90d', '近3月')}${seg('window', '180d', '180d', '近半年')}
         <input type="date" class="lm-date-input" data-pl-date="from" value="${esc(filters.from)}" title="起始日期 From">
         <input type="date" class="lm-date-input" data-pl-date="to" value="${esc(filters.to)}" title="截止日期 To">
         <span class="pl-sep"></span>${seg('account', 'all', 'Per-Pair', '单周期独立')}${seg('account', 'unified', 'Unified', '同品种跨周期去重')}
         <span class="pl-sep"></span>${seg('basis', 'gross', 'Gross', '毛R')}${seg('basis', 'net', 'Net 1t', '扣1跳净R')}
       </div>
       <div class="pl-filters">
-        ${seg('dir', 'all', 'All', '全部')}${seg('dir', 'long', 'Long', '多')}${seg('dir', 'short', 'Short', '空')}
-        <span class="pl-sep"></span>${seg('status', 'all', 'All', '全部')}${seg('status', 'open', 'Open', '持仓中')}${seg('status', 'closed', 'Closed', '已平仓')}
-        <select data-pl-select="branch"><option value="all">All branches 全部子分支</option>${branches.map(b => `<option value="${esc(b)}" ${filters.branch === b ? 'selected' : ''}>${esc(branchName(b))}</option>`).join('')}</select>
-        <select data-pl-select="pair"><option value="all">All TF pairs 全部周期对</option>${pairs.map(p => `<option value="${esc(p)}" ${filters.pair === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
-        <select data-pl-select="symbol"><option value="all">All symbols 全部品种</option>${symbols.map(p => `<option value="${esc(p)}" ${filters.symbol === p ? 'selected' : ''}>${esc(shortSymbol(p))}</option>`).join('')}</select>
+        ${seg('dir', 'all', 'All', '')}${seg('dir', 'long', 'Long', '多')}${seg('dir', 'short', 'Short', '空')}
+        <span class="pl-sep"></span>${seg('status', 'all', 'All', '')}${seg('status', 'open', 'Open', '持仓中')}${seg('status', 'closed', 'Closed', '已平仓')}
+        <select data-pl-select="branch"><option value="all">All</option>${branches.map(b => `<option value="${esc(b)}" ${filters.branch === b ? 'selected' : ''}>${esc(branchName(b))}</option>`).join('')}</select>
+        <select data-pl-select="pair"><option value="all">All</option>${pairs.map(p => `<option value="${esc(p)}" ${filters.pair === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+        <select data-pl-select="symbol"><option value="all">All</option>${symbols.map(p => `<option value="${esc(p)}" ${filters.symbol === p ? 'selected' : ''}>${esc(shortSymbol(p))}</option>`).join('')}</select>
       </div>
       <div class="pl-stats">
         ${card('Trades', '笔数', rows.length)}${card('Open', '持仓中', rows.filter(r => r.status === 'open').length)}${card('Closed', '已平仓', s.n)}

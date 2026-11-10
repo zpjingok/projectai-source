@@ -625,7 +625,22 @@ class Handler(BaseHTTPRequestHandler):
             if cls._matching is None or cls._matching.store is not self.store:
                 cls._matching=MatchingStore(self.store, lambda symbol, timeframe, cid: bars(PROJECT,symbol,timeframe,0,cid))
             return cls._matching
+    _mr_mtime=None
+    _mr_lock=threading.Lock()
     def model_review(self):
+        import importlib
+        cls=self.__class__
+        mr_path=HERE/"model_review.py"
+        try:
+            mt=mr_path.stat().st_mtime_ns
+        except OSError:
+            mt=None
+        with cls._mr_lock:
+            if cls._mr_mtime is None:
+                cls._mr_mtime=mt
+            elif mt is not None and mt!=cls._mr_mtime:
+                importlib.reload(model_review)
+                cls._mr_mtime=mt
         return model_review.ModelReview(PROJECT, self.store.root)
     def aesthetic(self):
         return aesthetic_api.workspace(PROJECT, lambda cid, tf: bars(PROJECT, cid.split(":")[-1], tf, 0, cid), lambda: [c["id"] for c in contracts(PROJECT)])
@@ -670,7 +685,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()

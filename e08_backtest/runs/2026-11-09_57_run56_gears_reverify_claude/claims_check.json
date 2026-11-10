@@ -1,0 +1,51 @@
+{
+ "numbers_checked": 198,
+ "numbers_not_found_in_report": 0,
+ "mismatches": [],
+ "claims_not_computed_or_mislabeled": [
+  {
+   "claim": "表一：Run 48（现役基线）召回 0/17",
+   "fact": "run.py 没有任何代码计算 Run 48 的召回；JSON 里只有 4 个齿轮阶梯的召回。17 个样本本来就是挑出来的 Run 48 漏掉的图（对话记录：漏识别样本），0/17 是挑样本时决定的，不是测出来的。",
+   "evidence": "run56_copy.py 第 19 行以后提到 Run 48 / 随机 / 反手的行：第 422 行「\"\"\"与 Run 48 simulate_exit_v46 (X2_stag48_unlim_runner, causa」（都不是计算召回或基线的代码）"
+  },
+  {
+   "claim": "\"17 个样本仅涉及 7 个期货品种，其余 8 个未参与标注的品种构成盲测样本外\"",
+   "fact": "代码里 SAMPLE_TRAIN_CODES 有 8 个品种，所以没参与设计的是 7 个（OI、jm、lh、ao、br、ru、sp），报告和代码注释都写反了；表里的数字是按 7 个算的。",
+   "evidence": "run56_copy.py 第 [60] 行"
+  },
+  {
+   "claim": "文件头写的\"模式 C：与现役 Run 48 S3 实盘基线的独立增量对比\"",
+   "fact": "main() 里没有这一步：没有加载 Run 48、没有和现役账户合并比较。",
+   "evidence": "run56_copy.py 第 17 行（文件头）；main() 第 671~895 行没有对应代码"
+  },
+  {
+   "claim": "\"三档在盲测品种与 P3 最近样本外全部显著为正\"",
+   "fact": "代码只按档拆了全部 15 个品种（by_gear），没有按档 × 未见品种、按档 × P3 拆，这句话没有数据来源。",
+   "evidence": "run56_copy.py 第 [] 行"
+  },
+  {
+   "claim": "表三 15m 行：\"配合 1d/2d 或 60m 下钻时均值跃升至 +0.146R\"",
+   "fact": "+0.146R 是 Ultra_1d_2d 下钻组，下钻池是 15m + 30m + 60m 三个周期合在一起，不是 15m 单独；也没有\"60m 触发\"这一组。",
+   "evidence": "run56_copy.py 第 [] 行"
+  },
+  {
+   "claim": "缺的对照组",
+   "fact": "宪法要求的同环境随机入场、同点反手都没有做；只有齿轮之间互相比较。",
+   "evidence": "run56_copy.py 全文没有随机抽样或反手的代码"
+  }
+ ],
+ "ratio_checks": [
+  {
+   "claim": "120m 顺大河 4.75×cSE",
+   "computed": 4.75
+  },
+  {
+   "claim": "120m 顺大河 收益回撤比 16.06",
+   "computed": 16.08
+  },
+  {
+   "claim": "1d/2d 止损缩小 4.1 倍",
+   "computed": 4.13
+  }
+ ]
+}

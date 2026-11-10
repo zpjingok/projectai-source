@@ -1,9 +1,10 @@
 # 策略回测主干索引 (`MAINLINE_INDEX.md`)
 
-## 唯一现役主干目录
-- **主干路径**：[`e08_backtest/runs/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run.py)
-- **原版冻结备份**：[`run_v48_frozen.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run_v48_frozen.py)（SHA256: `dbd4b5b0d8443481ea516811275285b063078c76d292f10e71a12b37950d7104`）
-- **实盘监控状态**：[`live_monitor/`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/config.json) 保持原版 `Run 48` 接口不变。
+## 唯一现役主干目录与前向检验冻结信息（2026-11-09 冻结）
+- **主干路径**：[`e08_backtest/runs/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run.py)（修复 `post_peak_adv` 与大周期闭合 K 线对齐后 SHA256: `79a4c708786d36f0c51f1bd00f3b9cd2539cf867502c2dae8d9b8f449367247a`）
+- **原版历史哈希记录**：`run_v48_frozen.py`（磁盘已移除，git 历史 SHA256: `dbd4b5b0d8443481ea516811275285b063078c76d292f10e71a12b37950d7104`）
+- **公共回测核心（`core_v1`）**：[`e08_backtest/core_v1/`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/core_v1/__init__.py)（验收对齐报告见 [`Run 58`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-09_58_core_v1与Run48逐笔对齐及17项测试验收_antigravity/report.md)，与 `Run 48` 信号层 4569 笔、账户层 1788 笔 100% 逐笔一致）
+- **实盘监控配置冻结（`S3_K1_Stop14t_NoCRAll`）**：[`live_monitor/config.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/config.json)（SHA256: `a3fb45951b97a46b2a4f0924d73c0a131ae1fc9437432b5ab2f23f8d403e2b22`），已启用 `"exclude_counter_river": true` + `"small_min_stop_ticks": 14.0`，自 `"forward_freeze_date": "2026-11-09"` 起冻结规则；2026-11-09 之后产生的新信号计入严格样本外前向检验（攒满 100 笔平仓单后统一评估）。
 
 ---
 

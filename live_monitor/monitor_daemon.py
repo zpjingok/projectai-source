@@ -110,6 +110,7 @@ def sync_all_pairs_with_run_engine(
     position_mode = str(eng_cfg.get("position_mode", "Safe_Pyramiding"))
     hold_bars_max = int(eng_cfg.get("hold_bars_max", 48))
     exclude_counter_river = bool(eng_cfg.get("exclude_counter_river", True))
+    small_min_stop_ticks = float(eng_cfg.get("small_min_stop_ticks", 0.0))
 
     existing_signals = {s["signal_id"]: s for s in ledger.load_signals()}
     old_pos_state = ledger.load_positions()
@@ -163,6 +164,7 @@ def sync_all_pairs_with_run_engine(
                 min_signal_idx=min_sig_idx,
                 enable_live_tail=enable_live_tail,
                 exclude_counter_river=exclude_counter_river,
+                small_min_stop_ticks=small_min_stop_ticks,
             )
 
             n_m = len(micro_bars)
@@ -216,6 +218,17 @@ def sync_all_pairs_with_run_engine(
             continue
         if exclude_counter_river and m.get("river_state") == "counter_river_headwind":
             continue
+        old_micro_tf = old_sig.get("micro_tf") or old_sig.get("timeframe")
+        old_stop_ticks = float(
+            m.get("stop_ticks")
+            or (
+                float(m.get("risk_points") or old_sig.get("risk_points") or 0.0) / float(m.get("tick_size") or 1.0)
+                if float(m.get("tick_size") or 0.0) > 0
+                else 999.0
+            )
+        )
+        if small_min_stop_ticks > 0 and old_micro_tf in ("30m", "15m", "10m", "5m") and old_stop_ticks < small_min_stop_ticks - 1e-9:
+            continue
         slot_key = (old_sig.get("symbol"), old_sig.get("macro_tf"), old_sig.get("micro_tf") or old_sig.get("timeframe"))
         win_start = window_start_by_slot.get(slot_key)
         sig_t = int(old_sig.get("signal_time") or 0)
@@ -236,6 +249,9 @@ def sync_all_pairs_with_run_engine(
             "sideways_filter": sideways_filter,
             "exit_mode": exit_mode,
             "position_mode": position_mode,
+            "exclude_counter_river": exclude_counter_river,
+            "small_min_stop_ticks": small_min_stop_ticks,
+            "forward_freeze_date": eng_cfg.get("forward_freeze_date", "2026-11-09"),
         },
         "open_positions": all_open_positions,
         "closed_positions": all_closed_positions,

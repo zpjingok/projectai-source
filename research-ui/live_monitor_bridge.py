@@ -51,11 +51,30 @@ def get_summary(project_root: Path) -> Dict[str, Any]:
     raw_open = positions_doc.get("open_positions") or []
     open_positions = list(raw_open.values()) if isinstance(raw_open, dict) else list(raw_open)
     closed_positions = list(positions_doc.get("closed_positions") or [])
-    exclude_cr = bool((cfg.get("strategy_engine") or {}).get("exclude_counter_river", True))
+    eng_cfg = cfg.get("strategy_engine") or {}
+    exclude_cr = bool(eng_cfg.get("exclude_counter_river", True))
+    small_min_stop_ticks = float(eng_cfg.get("small_min_stop_ticks", 0.0) or 0.0)
     if exclude_cr:
         signals = [s for s in signals if (s.get("metrics") or {}).get("river_state") != "counter_river_headwind"]
         open_positions = [p for p in open_positions if p.get("river_state") != "counter_river_headwind"]
         closed_positions = [p for p in closed_positions if p.get("river_state") != "counter_river_headwind"]
+    if small_min_stop_ticks > 0:
+        def _sig_pass_stop_ticks(s: dict[str, Any]) -> bool:
+            mtf = s.get("micro_tf") or s.get("timeframe")
+            if mtf not in ("30m", "15m", "10m", "5m"):
+                return True
+            m = s.get("metrics") or {}
+            st = float(m.get("stop_ticks") or ((float(m.get("risk_points") or s.get("risk_points") or 0.0) / float(m.get("tick_size") or 1.0)) if float(m.get("tick_size") or 0.0) > 0 else 999.0))
+            return st >= small_min_stop_ticks - 1e-9
+        def _pos_pass_stop_ticks(p: dict[str, Any]) -> bool:
+            mtf = p.get("timeframe")
+            if mtf not in ("30m", "15m", "10m", "5m"):
+                return True
+            st = float(p.get("stop_ticks") or ((float(p.get("risk_points") or 0.0) / float(p.get("tick_size") or 1.0)) if float(p.get("tick_size") or 0.0) > 0 else 999.0))
+            return st >= small_min_stop_ticks - 1e-9
+        signals = [s for s in signals if _sig_pass_stop_ticks(s)]
+        open_positions = [p for p in open_positions if _pos_pass_stop_ticks(p)]
+        closed_positions = [p for p in closed_positions if _pos_pass_stop_ticks(p)]
 
     norm_signals: list[dict[str, Any]] = []
     for s in signals:
@@ -129,10 +148,21 @@ def get_ledger(project_root: Path) -> Dict[str, Any]:
     raw_open = positions_doc.get("open_positions") or []
     open_positions = list(raw_open.values()) if isinstance(raw_open, dict) else list(raw_open)
     closed_positions = list(positions_doc.get("closed_positions") or [])
-    exclude_cr = bool((cfg.get("strategy_engine") or {}).get("exclude_counter_river", True))
+    eng_cfg = cfg.get("strategy_engine") or {}
+    exclude_cr = bool(eng_cfg.get("exclude_counter_river", True))
+    small_min_stop_ticks = float(eng_cfg.get("small_min_stop_ticks", 0.0) or 0.0)
     if exclude_cr:
         open_positions = [p for p in open_positions if p.get("river_state") != "counter_river_headwind"]
         closed_positions = [p for p in closed_positions if p.get("river_state") != "counter_river_headwind"]
+    if small_min_stop_ticks > 0:
+        def _pos_pass(p: dict[str, Any]) -> bool:
+            mtf = p.get("timeframe")
+            if mtf not in ("30m", "15m", "10m", "5m"):
+                return True
+            st = float(p.get("stop_ticks") or ((float(p.get("risk_points") or 0.0) / float(p.get("tick_size") or 1.0)) if float(p.get("tick_size") or 0.0) > 0 else 999.0))
+            return st >= small_min_stop_ticks - 1e-9
+        open_positions = [p for p in open_positions if _pos_pass(p)]
+        closed_positions = [p for p in closed_positions if _pos_pass(p)]
     _tf_sec = {"1m": 60, "3m": 180, "5m": 300, "10m": 600, "15m": 900, "30m": 1800, "60m": 3600, "120m": 7200, "240m": 14400, "1d": 86400}
     rows: list[dict[str, Any]] = []
     for status, items in (("open", open_positions), ("closed", closed_positions)):

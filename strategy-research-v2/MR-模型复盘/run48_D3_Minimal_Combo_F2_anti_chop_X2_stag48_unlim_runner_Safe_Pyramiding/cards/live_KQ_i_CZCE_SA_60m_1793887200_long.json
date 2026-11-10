@@ -10,6 +10,9 @@
    "exit_mode": "X2_stag48_unlim_runner",
    "position_mode": "Safe_Pyramiding",
    "hold_bars_max": 48,
+   "exclude_counter_river": true,
+   "small_min_stop_ticks": 14.0,
+   "forward_freeze_date": "2026-11-09",
    "include_legacy_single_tf": false
   },
   "id": "live_KQ_i_CZCE_SA_60m_1793887200_long",
@@ -41,6 +44,9 @@
     60
    ]
   },
+  "is_climax_non_pouch": false,
+  "g5_10": 0.0,
+  "recent_peak_g5_10": 0.366,
   "machine_pens": [
    {
     "period": 3,
@@ -74,12 +80,15 @@
    }
   ]
  },
- "frozen_at": "2026-11-09T20:20:39+08:00",
+ "frozen_at": "2026-11-10T12:14:49+08:00",
  "micro": {
   "tf": "60m",
-  "dataset_id": "tianqin_live_chart:0bc4de32017937d21f5c3cce6d2dcc7ac539fd1bb61a03f27722f342cb1cbd09",
+  "dataset_id": "tianqin_live_chart:dfcc374360cd2709e256ca7f1a1b0b7bd944c19b6f9661aebc425289d06f349a",
   "trigger_time": 1793887200,
-  "bars_after": 14,
+  "bars_after": 19,
+  "last_complete_time": 1794308400,
+  "last_bar_time": 1794308400,
+  "last_bar_close": 978.0,
   "gate_start_time": 1787914800,
   "gates": {
    "env": [
@@ -396,7 +405,12 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    1,
+    0,
+    0
    ],
    "f0": [
     0,
@@ -712,6 +726,11 @@
     1,
     1,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    "m35_carrier": [
@@ -992,6 +1011,11 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1344,6 +1368,11 @@
     1,
     1,
     1,
+    1,
+    1,
+    1,
+    1,
+    1,
     1
    ],
    "f2": [
@@ -1660,7 +1689,12 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
    ],
    "s1": [
     0,
@@ -1976,6 +2010,11 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    "s3": [
@@ -2291,6 +2330,11 @@
     0,
     0,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0
    ],
@@ -2608,6 +2652,11 @@
     1,
     1,
     1,
+    1,
+    1,
+    1,
+    0,
+    1,
     1
    ],
    "sync": [
@@ -2919,6 +2968,11 @@
     0,
     0,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -3240,6 +3294,11 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    1,
+    0,
     0
    ],
    "min3_5ma": [
@@ -3556,6 +3615,11 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
    ]
   },
@@ -3579,6 +3643,8 @@
    "macro_curv": 0.013,
    "fan": 0.748,
    "accel": 0.152,
+   "macro_m20_slope5": 0.352,
+   "is_surge": false,
    "ma60_slope": 0.358,
    "crosses_15": 1,
    "river_state": "inside_river_tangle",
@@ -3586,16 +3652,25 @@
    "dist_to_m120": 1.994,
    "sweet_m20": 0.906,
    "sweet_m10": 0.483,
-   "spread_ma3_10": 0.282
+   "spread_ma3_10": 0.282,
+   "is_climax_non_pouch": false,
+   "g5_10": 0.0,
+   "recent_peak_g5_10": 0.366
   },
   "gate_macro": "120m",
-  "gate_scope": "run48_d3_strict_v2",
+  "gate_scope": "run48_d3_strict_v4",
   "gates_verified": true,
   "active_branch": "L0_Base"
  },
  "fingerprint": {
   "river_state": "inside_river_tangle",
   "river_label": "🌀 大均线内部穿插过渡 (Inside River)",
+  "is_surge": false,
+  "is_climax_non_pouch": false,
+  "g5_10": 0.0,
+  "recent_peak_g5_10": 0.366,
+  "macro_m20_slope5": 0.352,
+  "macro_sp20_35": 0.238,
   "active_branch": "L0_Base",
   "dist_bucket": "sweet_0.6_1.2",
   "sweet_m20": 0.906,
@@ -3607,13 +3682,14 @@
    "time": 1788386400,
    "dt": "2026-09-02 22:00",
    "kind": "near_miss",
+   "in_position": false,
    "rel_bar": -274,
    "bars_after_stop": null,
    "failed_gates": [
     "kbar"
    ],
    "R": -1.0,
-   "mfe_r": 0.0,
+   "mfe_r": 0.2,
    "reason": "sl_normal",
    "sweet_m20": 0.891
   },
@@ -3621,13 +3697,14 @@
    "time": 1788876000,
    "dt": "2026-09-08 14:00",
    "kind": "near_miss",
+   "in_position": false,
    "rel_bar": -248,
    "bars_after_stop": null,
    "failed_gates": [
     "sync"
    ],
    "R": -1.0,
-   "mfe_r": 0.0,
+   "mfe_r": 0.0909,
    "reason": "sl_normal",
    "sweet_m20": 0.31
   },
@@ -3635,6 +3712,7 @@
    "time": 1788904800,
    "dt": "2026-09-08 22:00",
    "kind": "near_miss",
+   "in_position": false,
    "rel_bar": -246,
    "bars_after_stop": null,
    "failed_gates": [
@@ -3649,6 +3727,7 @@
    "time": 1788962400,
    "dt": "2026-09-09 14:00",
    "kind": "near_miss",
+   "in_position": false,
    "rel_bar": -241,
    "bars_after_stop": null,
    "failed_gates": [
@@ -3663,6 +3742,7 @@
    "time": 1793196000,
    "dt": "2026-10-28 14:00",
    "kind": "near_miss",
+   "in_position": false,
    "rel_bar": -42,
    "bars_after_stop": null,
    "failed_gates": [
@@ -3677,34 +3757,22 @@
    "time": 1793264400,
    "dt": "2026-10-29 09:00",
    "kind": "near_miss",
+   "in_position": false,
    "rel_bar": -39,
    "bars_after_stop": null,
    "failed_gates": [
     "sync"
    ],
    "R": -1.0,
-   "mfe_r": 0.0,
+   "mfe_r": 1.0,
    "reason": "sl_normal",
    "sweet_m20": 0.705
-  },
-  {
-   "time": 1793268000,
-   "dt": "2026-10-29 10:00",
-   "kind": "near_miss",
-   "rel_bar": -38,
-   "bars_after_stop": null,
-   "failed_gates": [
-    "sync"
-   ],
-   "R": -1.0,
-   "mfe_r": 0.0,
-   "reason": "sl_normal",
-   "sweet_m20": 0.997
   },
   {
    "time": 1793311200,
    "dt": "2026-10-29 22:00",
    "kind": "near_miss",
+   "in_position": false,
    "rel_bar": -33,
    "bars_after_stop": null,
    "failed_gates": [
@@ -3719,13 +3787,14 @@
    "time": 1793617200,
    "dt": "2026-11-02 11:00",
    "kind": "near_miss",
+   "in_position": false,
    "rel_bar": -23,
    "bars_after_stop": null,
    "failed_gates": [
     "sync"
    ],
    "R": -1.0,
-   "mfe_r": 0.0,
+   "mfe_r": 0.5,
    "reason": "sl_normal",
    "sweet_m20": -0.056
   },
@@ -3733,13 +3802,14 @@
    "time": 1793883600,
    "dt": "2026-11-05 13:00",
    "kind": "near_miss",
+   "in_position": false,
    "rel_bar": -1,
    "bars_after_stop": null,
    "failed_gates": [
     "kbar"
    ],
    "R": -1.0,
-   "mfe_r": 0.0,
+   "mfe_r": 1.8333,
    "reason": "sl_normal",
    "sweet_m20": 0.663
   },
@@ -3747,6 +3817,7 @@
    "time": 1793959200,
    "dt": "2026-11-06 10:00",
    "kind": "post_stop",
+   "in_position": false,
    "rel_bar": 4,
    "bars_after_stop": 1,
    "failed_gates": [
@@ -3754,7 +3825,7 @@
     "kbar"
    ],
    "R": -1.0,
-   "mfe_r": 0.0,
+   "mfe_r": 0.1667,
    "reason": "sl_normal",
    "sweet_m20": -0.005
   },
@@ -3762,6 +3833,7 @@
    "time": 1793998800,
    "dt": "2026-11-06 21:00",
    "kind": "post_stop",
+   "in_position": false,
    "rel_bar": 8,
    "bars_after_stop": 5,
    "failed_gates": [
@@ -3770,8 +3842,8 @@
     "s1",
     "s3"
    ],
-   "R": -0.5429,
-   "mfe_r": 0.0,
+   "R": -0.8286,
+   "mfe_r": 0.1714,
    "reason": "time",
    "sweet_m20": 1.075
   },
@@ -3779,6 +3851,7 @@
    "time": 1794218400,
    "dt": "2026-11-09 10:00",
    "kind": "post_stop",
+   "in_position": false,
    "rel_bar": 11,
    "bars_after_stop": 8,
    "failed_gates": [
@@ -3786,37 +3859,37 @@
     "sync",
     "kbar"
    ],
-   "R": -0.6667,
-   "mfe_r": 0.0,
-   "reason": "time",
+   "R": -1.0,
+   "mfe_r": 0.3333,
+   "reason": "sl_normal",
    "sweet_m20": -0.339
   }
  ],
  "gate_opportunity_cost": {
   "kbar": {
    "n": 2,
-   "win_rate": 0.0,
-   "avg_r": -1.0,
-   "se_r": 0.0,
    "sum_r": -2.0,
    "winners_n": 0,
-   "winners_sum_r": 0
+   "winners_sum_r": 0,
+   "run49_n": 2306,
+   "run49_net1t_avg_r": 0.065,
+   "run49_verdict": "中性保护层 (Run 49 全品种 Net1t +0.065R/笔，保护顺势收盘确认)"
   },
   "sync": {
-   "n": 8,
-   "win_rate": 0.0,
-   "avg_r": -1.0,
-   "se_r": 0.0,
-   "sum_r": -8.0,
+   "n": 7,
+   "sum_r": -7.0,
    "winners_n": 0,
-   "winners_sum_r": 0
+   "winners_sum_r": 0,
+   "run49_n": 8982,
+   "run49_net1t_avg_r": 0.02,
+   "run49_verdict": "核心提纯层 (Run 49 全品种 Net1t +0.020R/笔，远低于正选 +0.076R)"
   }
  },
  "macros": [
   {
    "tf": "120m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:6fb8743de79dc46c1b96ee9d4ca6bdb1eee5b63e180aa07ab1e19b4a10b27dae",
+   "dataset_id": "tianqin_live_chart:5164d6caa51a919a5f02fd19c53e89377b4b7facdeeb3b338f52ccb79e11973d",
    "last_closed_time": 1793880000
   }
  ],
@@ -4564,9 +4637,9 @@
    ],
    [
     1793394000,
-    1794232800,
-    988.0,
-    0.381,
+    1794308400,
+    978.0,
+    -0.0952,
     "time",
     959.0,
     21.0,
@@ -4574,9 +4647,9 @@
    ],
    [
     1793397600,
-    1794232800,
-    988.0,
-    0.16,
+    1794308400,
+    978.0,
+    -0.24,
     "time",
     959.0,
     25.0,
@@ -4914,9 +4987,9 @@
    ],
    [
     1793998800,
-    1794232800,
-    988.0,
-    -0.5429,
+    1794308400,
+    978.0,
+    -0.8286,
     "time",
     972.0,
     35.0,
@@ -4924,9 +4997,9 @@
    ],
    [
     1794002400,
-    1794232800,
-    988.0,
-    -0.5714,
+    1794308400,
+    978.0,
+    -0.8571,
     "time",
     973.0,
     35.0,
@@ -4934,42 +5007,92 @@
    ],
    [
     1794214800,
-    1794232800,
-    988.0,
-    -0.506,
-    "time",
+    1794258000,
+    985.071429,
+    -1.0,
+    "sl_normal",
     985.071429,
     5.928571,
-    true
+    false
    ],
    [
     1794218400,
-    1794232800,
-    988.0,
-    -0.6667,
-    "time",
+    1794258000,
+    986.0,
+    -1.0,
+    "sl_normal",
     986.0,
     6.0,
-    true
+    false
    ],
    [
     1794222000,
-    1794232800,
-    988.0,
-    -0.6667,
-    "time",
+    1794258000,
     986.0,
+    -1.0,
+    "sl_normal",
+    986.0,
+    6.0,
+    false
+   ],
+   [
+    1794229200,
+    1794258000,
+    985.428571,
+    -1.0,
+    "sl_normal",
+    985.428571,
+    5.571429,
+    false
+   ],
+   [
+    1794232800,
+    1794258000,
+    982.678571,
+    -1.0,
+    "sl_normal",
+    982.678571,
+    5.321429,
+    false
+   ],
+   [
+    1794258000,
+    1794308400,
+    978.0,
+    0.0,
+    "time",
+    972.464286,
+    5.535714,
+    true
+   ],
+   [
+    1794261600,
+    1794308400,
+    978.0,
+    -0.3333,
+    "time",
+    974.0,
     6.0,
     true
    ],
    [
-    1794229200,
-    1794232800,
-    988.0,
-    -0.5385,
+    1794301200,
+    1794308400,
+    976.0,
+    -1.0,
+    "sl_normal",
+    976.0,
+    10.0,
+    false
+   ],
+   [
+    1794304800,
+    1794308400,
+    978.0,
+    0.0,
     "time",
-    985.428571,
-    5.571429,
+    972.571429,
+    5.428571,
     true
    ]
   ]
@@ -4992,6 +5115,8 @@
  "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding",
  "prior_datasets": {
   "tianqin_live_chart:0831810d695705939a76dfbdb9576f2f169b3a7fe8b27f87e1fd9943115ed544": "60m",
-  "tianqin_live_chart:9b1a3965ba93dab0f6654ba5c2b7e79f34418a43286610909df75e81a5c0ec78": "120m"
+  "tianqin_live_chart:9b1a3965ba93dab0f6654ba5c2b7e79f34418a43286610909df75e81a5c0ec78": "120m",
+  "tianqin_live_chart:0bc4de32017937d21f5c3cce6d2dcc7ac539fd1bb61a03f27722f342cb1cbd09": "60m",
+  "tianqin_live_chart:6fb8743de79dc46c1b96ee9d4ca6bdb1eee5b63e180aa07ab1e19b4a10b27dae": "120m"
  }
 }

@@ -4,9 +4,10 @@ const vm = require('node:vm');
 
 const markup = fs.readFileSync('research-ui/static/index.html', 'utf8');
 const styles = fs.readFileSync('research-ui/static/styles.css', 'utf8');
-for (const id of ['researchMetaTools','metaFamily','metaGroups','metaMainMa','metaAuxMa','metaEventId','metaHypotheses','processStageList','processStageEditor','correctionReason','correctionSource','correctionHistoryView','researchProgressStatus','researchProgressArtifacts','sampleGroupFilter','dynamicMaPanel','dynamicMaSvg','scanDiagnostics']) {
+for (const id of ['researchMetaTools','metaFamily','metaGroups','metaMainMa','metaAuxMa','metaEventId','metaHypotheses','processStageList','processStageEditor','correctionReason','correctionSource','correctionHistoryView','researchProgressStatus','researchProgressArtifacts','dynamicMaPanel','dynamicMaSvg','scanDiagnostics']) {
   assert.match(markup, new RegExp(`id="${id}"`), `${id} is present in the interface`);
 }
+assert.doesNotMatch(markup,/id="sampleGroupFilter"|id="sampleGroupCount"/,'the 样本分组 filter row was removed (ZPJ 2026-11-09)');
 assert.match(markup,/data-mode="observation-point"/,'observation anchor click mode is present');
 assert.match(markup,/data-mode="confirmation-point"/,'confirmation anchor click mode is present');
 assert.match(markup, /<script src="\/dynamic-ma\.js"><\/script><script>[\s\S]*ResearchMAUnderlay[\s\S]*<\/script>(?:<script src="bars-dataset-cache\.js(?:\?v=[^"]*)?"><\/script>)?<script src="app\.js(?:\?v=[^"]*)?"><\/script>/);

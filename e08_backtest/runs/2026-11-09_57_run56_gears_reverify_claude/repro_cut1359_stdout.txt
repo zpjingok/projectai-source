@@ -1,0 +1,81 @@
+======================================================================================================================
+Run 56: 单图 10 均线三档齿轮 (G1 MA10 / G2 MA20 / G3 MA35) 全周期 (5m~20d) 单变量消融与下钻验证
+======================================================================================================================
+
+【一、STR-V2-0012 17 个漏识别样本 (S-0321 ~ S-0338) 递进阶梯召回率】
+  - G2_MA20_Only          : 10 / 17 (58.8%)
+  - G23_MA20_35           : 12 / 17 (70.6%)
+  - G123_Strict_3Gears    : 15 / 17 (88.2%)
+  - G123_Loose_17of17     : 16 / 17 (94.1%)
+    S-0321 | KQ.i@CFFEX.IM      | 10m  | short | MA=[3, 5, 10, 20, 35]                 -> Strict命中 (2026-10-22T10:00 G1_Sync)
+    S-0322 | DCE.p2701          | 5m   | short | MA=[3, 5, 10, 20, 35]                 -> Loose命中 (2026-11-09T14:30 G1_Min3)
+    S-0323 | SHFE.sn2612P350000 | 1m   | long  | MA=[3, 5, 10, 20, 35, 50, 60, 120, 168, 300] -> Strict命中 (2026-11-05T22:51 G2_Sync)
+    S-0324 | SHFE.sn2612P350000 | 3m   | long  | MA=[3, 5, 10, 20, 35, 50, 60]         -> Strict命中 (2026-11-05T23:00 G1_Sync)
+    S-0325 | KQ.i@GFEX.lc       | 120m | long  | MA=[3, 5, 10, 20, 35, 50, 60, 120]    -> Strict命中 (2025-10-16T14:00 G1_Min3)
+    S-0326 | KQ.i@CZCE.SH       | 15m  | long  | MA=[3, 5, 10, 20, 35, 50, 60, 120]    -> 未命中
+    S-0328 | KQ.i@DCE.p         | 15m  | short | MA=[3, 5, 10, 20, 35, 50, 60, 120, 168, 300, 600] -> Strict命中 (2026-11-09T14:00 G3_Min3)
+    S-0329 | KQ.i@DCE.p         | 240m | short | MA=[3, 5, 10, 20, 35, 50, 60, 120]    -> Strict命中 (2026-10-29T12:00 G1_Sync)
+    S-0330 | KQ.i@DCE.p         | 10m  | short | MA=[10, 20, 35, 50, 60, 120, 168, 300] -> Strict命中 (2026-11-09T14:40 G1_Sync)
+    S-0331 | KQ.i@SHFE.ni       | 15m  | long  | MA=[3, 5, 10, 20, 35, 50, 60]         -> Strict命中 (2026-11-05T00:45 G2_Sync)
+    S-0332 | KQ.i@SHFE.ni       | 10m  | long  | MA=[5, 10, 20, 35, 50, 60, 120, 168]  -> Strict命中 (2026-11-05T00:10 G2_Min3)
+    S-0333 | KQ.i@SHFE.ni       | 15m  | long  | MA=[3, 5, 10, 20, 35, 50, 60, 120]    -> Strict命中 (2026-11-05T00:45 G2_Sync)
+    S-0334 | KQ.i@SHFE.ni       | 30m  | long  | MA=[3, 5, 10, 20, 35, 50, 60]         -> Strict命中 (2026-11-05T00:30 G1_Sync)
+    S-0335 | KQ.i@CZCE.SA       | 2d   | short | MA=[3, 5, 10, 20, 35]                 -> Strict命中 (2026-06-17T00:00 G2_Sync)
+    S-0336 | KQ.i@CZCE.SA       | 240m | short | MA=[3, 5, 10, 20, 35, 60, 120, 168, 600] -> Strict命中 (2026-06-05T08:00 G1_Sync)
+    S-0337 | KQ.i@INE.sc        | 60m  | short | MA=[3, 5, 10, 20, 35, 50, 60]         -> Strict命中 (2026-11-04T23:00 G1_Sync)
+    S-0338 | KQ.i@CFFEX.IM      | 30m  | short | MA=[10, 20, 35]                       -> Strict命中 (2026-10-08T09:30 G3_Min3)
+
+【二、加载 15 品种 × 13 个周期 (5m ~ 20d) 并扫描单图三档齿轮信号】
+  Scanned DCE.p     across 13 TFs | SC_G123_Strict signals = 2838
+  Scanned CZCE.OI   across 13 TFs | SC_G123_Strict signals = 5741
+  Scanned CZCE.SA   across 13 TFs | SC_G123_Strict signals = 8382
+  Scanned CZCE.SH   across 13 TFs | SC_G123_Strict signals = 10468
+  Scanned DCE.jm    across 13 TFs | SC_G123_Strict signals = 13372
+  Scanned DCE.lh    across 13 TFs | SC_G123_Strict signals = 15583
+  Scanned GFEX.lc   across 13 TFs | SC_G123_Strict signals = 17348
+  Scanned INE.sc    across 13 TFs | SC_G123_Strict signals = 19835
+  Scanned SHFE.ao   across 13 TFs | SC_G123_Strict signals = 22079
+  Scanned SHFE.br   across 13 TFs | SC_G123_Strict signals = 24091
+  Scanned SHFE.ni   across 13 TFs | SC_G123_Strict signals = 26880
+  Scanned SHFE.ru   across 13 TFs | SC_G123_Strict signals = 29591
+  Scanned SHFE.sn   across 13 TFs | SC_G123_Strict signals = 32028
+  Scanned SHFE.sp   across 13 TFs | SC_G123_Strict signals = 34674
+  Scanned CFFEX.IM  across 13 TFs | SC_G123_Strict signals = 36809
+
+========================================================================================================================
+【表 1：单图三档齿轮单变量递进消融阶梯 (10m~120m 共享账户 Safe_Pyramiding · 小周期 stop_ticks>=14 · 扣往返2跳净R)】
+  SC_G2_MA20_Only        | [全15品种] N=3859, Win=37.7%, Mean=+0.066±0.029R, Net=+253.03R, DD= 98.2R | [盲测8品种OOS] N=1693, Mean=+0.070R, Net=+117.72R | P1:+210.6R(m=+0.11) / P2: -14.8R(m=-0.01) / P3: +57.2R(m=+0.10)
+    └── 分档拆解: Gear2:n=3859,m=+0.07R,sum=+253.0R
+  SC_G23_MA20_35         | [全15品种] N=4667, Win=37.5%, Mean=+0.064±0.027R, Net=+297.64R, DD= 92.3R | [盲测8品种OOS] N=2062, Mean=+0.043R, Net=+88.61R | P1:+234.5R(m=+0.10) / P2:  -4.3R(m=-0.00) / P3: +67.5R(m=+0.10)
+    └── 分档拆解: Gear2:n=3224,m=+0.09R,sum=+272.8R | Gear3:n=1443,m=+0.02R,sum=+24.9R
+  SC_G123_Strict_3Gears  | [全15品种] N=7145, Win=37.5%, Mean=+0.066±0.024R, Net=+468.14R, DD=147.8R | [盲测8品种OOS] N=3165, Mean=+0.063R, Net=+199.78R | P1:+354.2R(m=+0.10) / P2: -28.7R(m=-0.01) / P3:+142.6R(m=+0.14)
+    └── 分档拆解: Gear1:n=3823,m=+0.07R,sum=+268.2R | Gear2:n=2090,m=+0.08R,sum=+164.2R | Gear3:n=1232,m=+0.03R,sum=+35.7R
+  SC_G123_Full10MA_RiverPro | [全15品种] N=4521, Win=37.6%, Mean=+0.071±0.027R, Net=+321.74R, DD=117.0R | [盲测8品种OOS] N=2140, Mean=+0.087R, Net=+185.55R | P1:+289.2R(m=+0.11) / P2: -64.0R(m=-0.05) / P3: +96.5R(m=+0.18)
+    └── 分档拆解: Gear1:n=2202,m=+0.07R,sum=+158.1R | Gear2:n=1434,m=+0.08R,sum=+109.5R | Gear3:n=885,m=+0.06R,sum=+54.1R
+  SC_G123_Loose_17of17   | [全15品种] N=7607, Win=37.3%, Mean=+0.063±0.023R, Net=+479.80R, DD=134.7R | [盲测8品种OOS] N=3371, Mean=+0.056R, Net=+188.33R | P1:+413.6R(m=+0.10) / P2: -38.6R(m=-0.01) / P3:+104.9R(m=+0.10)
+    └── 分档拆解: Gear1:n=3766,m=+0.08R,sum=+311.6R | Gear2:n=2510,m=+0.04R,sum=+113.8R | Gear3:n=1331,m=+0.04R,sum=+54.4R
+
+========================================================================================================================
+【表 2：全周期无边界分形同构扫描 (5m ~ 20d 共 13 个周期 · Strict_3Gears vs Full10MA_RiverPro · 扣往返2跳净R)】
+  TF=5m   | [非逆大河] N=1821, Win=36.8%, Mean=-0.011±0.044R, Net= -20.75R, DD= 90.6R | [顺大河120/168/300] N= 758, Mean=+0.056±0.064R, Net= +42.46R, DD= 29.5R | MedStop= 27.0t
+  TF=10m  | [非逆大河] N=2028, Win=36.0%, Mean=+0.028±0.044R, Net= +57.75R, DD=103.9R | [顺大河120/168/300] N= 898, Mean=-0.073±0.055R, Net= -65.50R, DD=106.7R | MedStop= 30.9t
+  TF=15m  | [非逆大河] N=2306, Win=36.6%, Mean=-0.013±0.038R, Net= -30.18R, DD=108.5R | [顺大河120/168/300] N= 978, Mean=-0.001±0.059R, Net=  -1.23R, DD= 58.8R | MedStop= 30.8t
+  TF=30m  | [非逆大河] N=2954, Win=38.0%, Mean=+0.059±0.033R, Net=+174.55R, DD= 59.5R | [顺大河120/168/300] N=1190, Mean=+0.064±0.051R, Net= +76.58R, DD= 52.5R | MedStop= 33.6t
+  TF=60m  | [非逆大河] N=3347, Win=37.2%, Mean=+0.057±0.033R, Net=+190.43R, DD= 65.0R | [顺大河120/168/300] N=1343, Mean=+0.090±0.048R, Net=+120.51R, DD= 35.2R | MedStop= 36.6t
+  TF=120m | [非逆大河] N=3163, Win=38.6%, Mean=+0.134±0.032R, Net=+423.40R, DD= 38.1R | [顺大河120/168/300] N=1305, Mean=+0.261±0.055R, Net=+340.35R, DD= 21.2R | MedStop= 44.0t
+  TF=240m | [非逆大河] N=2555, Win=37.9%, Mean=+0.160±0.038R, Net=+408.41R, DD= 42.3R | [顺大河120/168/300] N=1034, Mean=+0.117±0.058R, Net=+121.35R, DD= 43.0R | MedStop= 61.5t
+  TF=1d   | [非逆大河] N= 897, Win=40.9%, Mean=+0.285±0.064R, Net=+255.75R, DD= 24.0R | [顺大河120/168/300] N= 292, Mean=+0.253±0.103R, Net= +73.74R, DD= 22.2R | MedStop=116.0t
+  TF=2d   | [非逆大河] N= 548, Win=38.1%, Mean=+0.183±0.075R, Net=+100.49R, DD= 25.3R | [顺大河120/168/300] N= 184, Mean=+0.063±0.126R, Net= +11.57R, DD= 25.3R | MedStop=162.0t
+  TF=4d   | [非逆大河] N= 347, Win=38.3%, Mean=+0.160±0.092R, Net= +55.48R, DD= 35.8R | [顺大河120/168/300] N=  85, Mean=+0.094±0.171R, Net=  +7.98R, DD= 16.0R | MedStop=218.6t
+  TF=5d   | [非逆大河] N= 269, Win=38.7%, Mean=+0.162±0.100R, Net= +43.52R, DD= 29.2R | [顺大河120/168/300] N=  62, Mean=+0.511±0.224R, Net= +31.67R, DD=  7.9R | MedStop=243.4t
+  TF=8d   | [非逆大河] N= 157, Win=36.3%, Mean=+0.119±0.138R, Net= +18.72R, DD= 24.5R | [顺大河120/168/300] N=   9, Mean=+0.711±1.026R, Net=  +6.40R, DD=  3.0R | MedStop=281.8t
+  TF=20d  | [非逆大河] N=  56, Win=32.1%, Mean=-0.092±0.182R, Net=  -5.14R, DD= 17.3R | [顺大河120/168/300] N=   0, Mean=+0.000±0.000R, Net=  +0.00R, DD=  0.0R | MedStop=639.0t
+
+========================================================================================================================
+【表 3：超大级别 (240m ~ 20d) 出现同构图形后，本图直入 vs 下沉到小级别 (15m/30m/60m) 等待同构买点入场】
+  Ultra_240m               | [本图直入] N=2555, Mean=+0.160R, Net=+408.41R, DD= 42.3R, MedStop= 61.5t | [下钻15m~60m入场] N= 767, Mean=+0.112±0.067R, Net= +85.94R, DD= 38.9R, MedStop= 29.0t
+  Ultra_1d_2d              | [本图直入] N= 991, Mean=+0.258R, Net=+255.79R, DD= 27.6R, MedStop=133.0t | [下钻15m~60m入场] N=1369, Mean=+0.146±0.059R, Net=+200.12R, DD= 33.8R, MedStop= 32.2t
+  Ultra_4d_5d_8d_20d       | [本图直入] N= 391, Mean=+0.177R, Net= +69.19R, DD= 28.4R, MedStop=232.0t | [下钻15m~60m入场] N=1787, Mean=+0.066±0.051R, Net=+118.21R, DD= 75.8R, MedStop= 35.1t
+  Ultra_All_240m_to_20d    | [本图直入] N=2097, Mean=+0.165R, Net=+345.91R, DD= 37.2R, MedStop= 82.0t | [下钻15m~60m入场] N=2708, Mean=+0.054±0.039R, Net=+146.61R, DD= 95.4R, MedStop= 33.4t
+
+Saved full results to: /Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-09_57_run56_gears_reverify_claude/run56_results.json

@@ -1,6 +1,7 @@
 # research-ui — 工作台开发指南（给 AI / 开发者）
 
-本文件是研究台**唯一**的开发规则入口。其他文件分工：
+本文件是研究台**唯一**的开发规则入口，antigravity 和 Claude 改研究台都按它（项目总规则见根目录 [`../AGENTS.md`](../AGENTS.md)）。其他文件分工：
+- [`MA_COLORS.md`](MA_COLORS.md)：期货软件截图里的均线颜色 → MA 周期对照（识别截图用）。
 - [`AGENTS.md`](AGENTS.md)：默认研究提示词的维护规则与发布同步规则（发布时生成发布包根目录的 `AGENTS.md`，不要在这里重复）。
 - [`README.md`](README.md)：给人看的使用说明（启动、标注流程、行情与时间）。
 - 规则格式说明（`matching_store.py` 与发布脚本按路径引用，**不要改名或移动**）：[`RULE_FORMAT.md`](RULE_FORMAT.md)、[`PROCESS_RULE_FORMAT.md`](PROCESS_RULE_FORMAT.md)、[`EVOLUTION_RULE_FORMAT.md`](EVOLUTION_RULE_FORMAT.md)、[`DYNAMIC_MA_FORMAT.md`](DYNAMIC_MA_FORMAT.md)；人工复核流程见 [`规则匹配使用说明.md`](规则匹配使用说明.md)。
@@ -14,7 +15,7 @@
 - **行情数据**：由外部本地采集脚本写入 `market-data/curated/tianqin/`；研究台只读读取或合并，不在此处发起实时行情爬虫。
 
 ## 2. 页面与代码目录
-- 前端：`static/index.html`（主工作台）、`static/app.js`（核心逻辑）、`static/styles.css`、`static/live-monitor.js`（实时监控面板）、`static/paper-ledger.js`（虚拟持仓统计，读 `/api/live-monitor/ledger`）、`static/model-review.js`（模型复盘模式：队列 + 判断面板 + 条件色条 + 存入策略 + 模式内快捷键（捕获阶段注册，先于工作台按键）；卡片载入主图用 `ResearchUI.loadModelReviewCard`；`/#model-review` 直接进入；原 📡 实时信号复盘按钮已隐藏，其虚拟持仓统计在 🧭 里）、`static/macro-chart.js`（模型复盘的小副图：另一个周期、决策时间线、十字线双向联动；T 对调主副图）、`static/aesthetic.html` + `static/aesthetic.js`（每日审美复核）、`static/dynamic-ma.js`、`static/bars-dataset-cache.js`、`static/vendor/`（图表库）。
+- 前端：`static/index.html`（主工作台）、`static/app.js`（核心逻辑）、`static/styles.css`、`static/live-monitor.js`（实时监控面板）、`static/paper-ledger.js`（虚拟持仓统计，读 `/api/live-monitor/ledger`）、`static/model-review.js`（模型复盘模式：队列 + 判断面板 + 条件色条 + 存入策略 + 模式内快捷键（捕获阶段注册，先于工作台按键）；卡片载入主图用 `ResearchUI.loadModelReviewCard`；`/#model-review` 直接进入；原 📡 实时信号复盘按钮已隐藏，其虚拟持仓统计在 🧭 里）、`static/macro-chart.js`（模型复盘的小副图：另一个周期、决策时间线、十字线双向联动；T 对调主副图）、`static/sample-batch.js`（右栏「已存样本」：始终按日期分组、每行常驻勾选框、工具栏只有清空/复制路径/复制路径+编号（点勾选框选，点行其他位置照旧打开行情）、复制样本 JSON 路径 / 「路径+编号」并自动带给 AI 的指令句；`app.js` 的 `renderSamples` 经 `window.SampleBatch` 调用，未加载时退回原列表）、`static/aesthetic.html` + `static/aesthetic.js`（每日审美复核）、`static/dynamic-ma.js`、`static/bars-dataset-cache.js`、`static/vendor/`（图表库）。
 - 后端：`server.py`（服务与路由）、`data_adapter.py`（数据只读适配）、`store.py`（策略、样本修订、冻结行情、研究资料）、`schema.py`（样本校验）、`ma_annotations.py`（均线高亮笔的校验与重算）、`aesthetic/`（审美复核后端）、`model_review.py` + `model_review_engine.py`（模型复盘后端：卡片、冻结复盘行情、判断记录、存入样本；记录在 `strategy-research-v2/MR-模型复盘/<模型版本>/`，引擎经 `live_monitor/run_strategy_adapter.py` 只读加载）。
 - 测试：`tests/`（Python `test_*.py` 与前端 `*.cjs`）。
 
@@ -34,6 +35,7 @@
    - `data_adapter.py` 的 `MA_PERIODS` 是服务端随K线下发的均线字段，**不用**为新显示均线扩充：前端按收盘价自算，服务端保存高亮时用 `compute_research_sma` 按收盘价重算。
 4. **`static/app.js` 拆分约定**（用户决定 2026-11-06）：约 456 KB、单行很长，暂不整体拆分。等某块出现难以定位的 bug 或要加较大功能时，再把那一块拆成独立模块，按需逐块进行。拆出的模块参照 `live-monitor.js`、`dynamic-ma.js`、`bars-dataset-cache.js`：单独文件、在 `index.html` 按依赖顺序引入（可带 `?v=` 缓存版本号）、通过 `window.ResearchUI` 等既有接口互通，并加入 `server.py` 的静态文件白名单。
 5. **git 由用户自己提交**：改完列出改动文件，不要 commit。
+6. **文档**：需求文档写标准（现行需求、完成标准、状态：已实现 / 待验证 / 已验证 / 受阻），handoff 写结果（改了什么、怎么验证的、证据链接、遗留问题）；不再单独新建验收文档。
 
 ## 5. 回归验证（改动后必须跑）
 本机 `/usr/bin/python3` 是系统 3.9、没有 pandas，**不能**用来跑测试；用项目环境 `.venv`。

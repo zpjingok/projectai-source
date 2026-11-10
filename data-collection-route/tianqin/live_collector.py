@@ -133,14 +133,16 @@ def resolve_tq_creds() -> tuple[str, str]:
 
 
 def _get_timeframe_throttle_seconds(tf: str) -> float:
-    """分层节流阈值：未完结bar盘中走动时的落盘最小间隔。"""
+    """分层节流阈值（非盯盘后台模式）：未完结bar盘中走动时的落盘最小间隔。
+    注：当某根 K 线真正收线完结（bar_just_closed）时会立即落盘，不受此盘中节流限制。
+    """
     if tf in ("1m", "3m"):
-        return 120.0
-    if tf in ("5m", "10m", "15m"):
-        return 300.0
-    if tf in ("30m", "60m"):
         return 600.0
-    return 1800.0
+    if tf in ("5m", "10m", "15m"):
+        return 900.0
+    if tf in ("30m", "60m"):
+        return 1800.0
+    return 3600.0
 
 
 def _atomic_write_json(path: Path, data: Any) -> None:
@@ -158,6 +160,50 @@ def _atomic_write_json(path: Path, data: Any) -> None:
                 pass
 
 
+def _incremental_normalize(
+    sr: Any,
+    cached_bars: Optional[list],
+    duration_seconds: int,
+    captured_at: str,
+    quote_meta: dict,
+    calendar_payload: Any,
+) -> tuple[list, dict]:
+    """Incremental tail normalization: avoid re-normalizing all 8000 rows on every flush."""
+    if cached_bars and len(cached_bars) >= 16 and hasattr(sr, "iloc"):
+        try:
+            tail_records = sr.iloc[-12:].to_dict("records")
+            tail_bars, decision = _normalize_with_completion(
+                tail_records, duration_seconds, captured_at, quote_meta, calendar_payload
+            )
+            if tail_bars:
+                first_tail_id = tail_bars[0]["serial_id"]
+                cut_idx = None
+                for idx in range(len(cached_bars) - 1, max(-1, len(cached_bars) - 30), -1):
+                    if cached_bars[idx]["serial_id"] < first_tail_id:
+                        cut_idx = idx + 1
+                        break
+                if (
+                    cut_idx is not None
+                    and cut_idx > 0
+                    and cached_bars[cut_idx - 1]["serial_id"] + 1 == first_tail_id
+                    and int(cached_bars[cut_idx - 1]["timestamp_ns"]) < int(tail_bars[0]["timestamp_ns"])
+                ):
+                    tail_bars[0]["gap_before"] = False
+                    merged = cached_bars[:cut_idx] + tail_bars
+                    if len(merged) > 8000:
+                        merged = merged[-8000:]
+                    return merged, decision
+        except Exception:
+            pass
+
+    records = sr.to_dict("records") if hasattr(sr, "to_dict") else list(sr)
+    if not records:
+        return [], {"closed": False, "reason": "empty_records"}
+    return _normalize_with_completion(
+        records, duration_seconds, captured_at, quote_meta, calendar_payload
+    )
+
+
 def run_live_collector(
     *,
     scope_path: Path = DEFAULT_SCOPE_PATH,
@@ -166,7 +212,7 @@ def run_live_collector(
     symbols_filter: Optional[List[str]] = None,
     kline_length: int = 8000,
     once: bool = False,
-    flush_interval: float = 2.0,
+    flush_interval: float = 5.0,
     init_timeout: float = 60.0,
 ) -> None:
     """Main loop for the Tianqin live collector daemon."""
@@ -306,6 +352,9 @@ def run_live_collector(
         last_known_bar_times: Dict[str, str] = {}
         calendar_day, calendar_payload = None, None
         persisted_prefix: Dict[tuple[str, str], list] = {}
+        cached_norm_bars: Dict[tuple[str, str], list] = {}
+        quote_meta_cache: Dict[str, dict] = {}
+        dirty_serials: set[tuple[str, str]] = set(serials.keys())
         last_serial_signature: Dict[tuple[str, str], tuple[Any, ...]] = {}
         last_flushed_at: Dict[tuple[str, str], float] = {}
         last_persisted_tail_id: Dict[tuple[str, str], int] = {}
@@ -318,24 +367,35 @@ def run_live_collector(
             now_utc = datetime.now(timezone.utc)
             now_iso = now_utc.isoformat()
             now_shanghai_iso = now_utc.astimezone(SHANGHAI).isoformat(timespec="seconds")
+            prev_day = calendar_day
             calendar_day, calendar_payload = _refresh_calendar_for_date(
                 api, now_utc.astimezone(SHANGHAI).date(), calendar_day, calendar_payload)
+            if calendar_day != prev_day:
+                quote_meta_cache.clear()
 
             # Extract bars from ready serials
             updated_any = False
             now_ts = time.time()
             for p in products:
                 sym = p["symbol"]
-                quote_meta = _safe_quote(quotes[sym]) if sym in quotes else {}
+                if sym not in quote_meta_cache:
+                    meta = _safe_quote(quotes[sym]) if sym in quotes else {}
+                    if meta or sym not in quotes:
+                        quote_meta_cache[sym] = meta
+                    else:
+                        quote_meta = {}
+                if sym in quote_meta_cache:
+                    quote_meta = quote_meta_cache[sym]
                 for tf in valid_tfs:
                     sr = serials.get((sym, tf))
                     if sr is None or not api.is_serial_ready(sr):
                         continue
 
-                    # 性能优化 1: 如果已初始化且天勤本轮无变更通知，直接跳过计算
+                    # 性能优化 1: 如果已初始化且自上次扫描以来天勤无任何变更，直接跳过计算
                     is_initial_flush = (sym, tf) not in last_flushed_at
-                    if not is_initial_flush and hasattr(api, "is_changing") and not api.is_changing(sr):
+                    if not is_initial_flush and (sym, tf) not in dirty_serials:
                         continue
+                    dirty_serials.discard((sym, tf))
 
                     try:
                         sr_len = len(sr)
@@ -386,7 +446,10 @@ def run_live_collector(
                             continue
 
                         # 性能优化 3: 严格真节流，严禁盘中跳动的新未完结bar重复刷盘
-                        bar_just_closed = is_closed and not last_persisted_tail_closed.get((sym, tf), False)
+                        # 但当 K 线推进到新的一根 (tail_id 增加) 说明前一根 K 线已自然收线，或当前尾根刚完结时，必须立即落盘
+                        prev_tail_id = last_persisted_tail_id.get((sym, tf))
+                        new_bar_advanced = (prev_tail_id is not None and tail_id > prev_tail_id)
+                        bar_just_closed = (is_closed and not last_persisted_tail_closed.get((sym, tf), False)) or new_bar_advanced
                         throttle_sec = _get_timeframe_throttle_seconds(tf)
                         elapsed = now_ts - last_flushed_at.get((sym, tf), 0.0)
                         interval_elapsed = elapsed >= throttle_sec
@@ -395,14 +458,17 @@ def run_live_collector(
                             last_serial_signature[(sym, tf)] = sig
                             continue
 
-                        records = sr.to_dict("records")
-                        if not records:
-                            continue
-
-                        norm_bars, completion_decision = _normalize_with_completion(
-                            records, duration_sec, captured_at, quote_meta, calendar_payload)
+                        norm_bars, completion_decision = _incremental_normalize(
+                            sr,
+                            cached_norm_bars.get((sym, tf)),
+                            duration_sec,
+                            captured_at,
+                            quote_meta,
+                            calendar_payload,
+                        )
                         if not norm_bars:
                             continue
+                        cached_norm_bars[(sym, tf)] = norm_bars
 
                         bar_file = bars_dir / sym / f"{tf}.json"
 
@@ -453,9 +519,9 @@ def run_live_collector(
                     except Exception as e:
                         print(f"[LiveCollector] 提取 ({sym}, {tf}) 发生异常: {e}", flush=True)
 
-            # Update manifest 每 60 秒或有初始更新时写入
+            # Update manifest 每 120 秒或有初始更新时写入
             now_write_ts = time.time()
-            if (updated_any and not last_manifest_flush) or (now_write_ts - last_manifest_flush >= 60.0):
+            if (updated_any and not last_manifest_flush) or (now_write_ts - last_manifest_flush >= 120.0):
                 manifest = {
                     "schema": "tianqin_live_market_manifest/v1",
                     "updated_at": now_shanghai_iso,
@@ -467,8 +533,8 @@ def run_live_collector(
                 _atomic_write_json(state_dir / "manifest.json", manifest)
                 last_manifest_flush = now_write_ts
 
-            # Update heartbeat 每 30 秒写入一次，避免无谓磁盘损耗
-            if (now_write_ts - last_heartbeat_flush >= 30.0) or once:
+            # Update heartbeat 每 60 秒写入一次，避免无谓磁盘损耗
+            if (now_write_ts - last_heartbeat_flush >= 60.0) or once:
                 heartbeat = {
                     "schema": "tianqin_live_collector_heartbeat/v1",
                     "status": "running",
@@ -487,10 +553,19 @@ def run_live_collector(
                 print(f"[LiveCollector] 单轮采集完成，已落盘全部可用行情数据。", flush=True)
                 break
 
-            # Wait for next update or flush interval
+            # Wait for next update or flush interval: 累加记录变更序列 + 休眠限频，杜绝死循环与漏检
             next_deadline = time.time() + flush_interval
             while running and time.time() < next_deadline:
-                api.wait_update(deadline=min(next_deadline, time.time() + 0.5))
+                api.wait_update(deadline=min(next_deadline, time.time() + 1.0))
+                if hasattr(api, "is_changing"):
+                    for k, s_obj in serials.items():
+                        if k not in dirty_serials and api.is_changing(s_obj):
+                            dirty_serials.add(k)
+                else:
+                    dirty_serials.update(serials.keys())
+                rem = next_deadline - time.time()
+                if rem > 0.05:
+                    time.sleep(min(1.0, rem))
 
     finally:
         # Mark stopped in heartbeat
@@ -526,7 +601,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--symbols", nargs="+", default=None, help="指定合约代码筛选，默认读取清单全部启用合约")
     parser.add_argument("--kline-length", type=int, default=8000, help="每周期请求的 K 线长度 (默认 8000，取天勤最大上限)")
     parser.add_argument("--once", action="store_true", help="单轮执行后退出 (测试/定时增量采集模式)")
-    parser.add_argument("--flush-interval", type=float, default=2.0, help="落盘与心跳检查间隔秒数")
+    parser.add_argument("--flush-interval", type=float, default=5.0, help="落盘与心跳检查间隔秒数")
     parser.add_argument("--init-timeout", type=float, default=60.0, help="初始化序列等待超时秒数")
 
     args = parser.parse_args(argv)

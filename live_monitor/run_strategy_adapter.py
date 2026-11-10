@@ -206,6 +206,79 @@ def _compute_macro_river_fingerprint(
     }
 
 
+def _compute_micro_pouch_fingerprint(
+    prep_micro: dict[str, Any],
+    idx_m: int,
+    side: int,
+) -> dict[str, Any]:
+    """
+    [Run 55 E_B1c] Compute causal micro MA5/10/20 pouch vs post-climax non-pouch inversion state at `idx_m`:
+    - recent_peak_g5_10 >= 1.20 ATR (climax expansion in last 15 bars)
+    - g5_10 = side * (MA5 - MA10) / ATR < -0.10 (MA5 collided through and inverted behind MA10)
+    - not m20_secondary_pouch_ok (MA20 also did not form a decelerating secondary pouch with MA5)
+    """
+    M_m, A_m = prep_micro["M"], prep_micro["A"]
+    if idx_m < 16 or idx_m >= prep_micro["n"] or not A_m[idx_m] or float(A_m[idx_m]) <= 0:
+        return {
+            "is_climax_non_pouch": False,
+            "g5_10": 0.0,
+            "recent_peak_g5_10": 0.0,
+            "is_micro_ma20_35_counter": False,
+            "micro_d20_35": 0.0,
+            "micro_s20_5": 0.0,
+            "micro_s35_5": 0.0,
+        }
+    at = float(A_m[idx_m])
+    m5, m10, m20, m35 = M_m[5][idx_m], M_m[10][idx_m], M_m[20][idx_m], M_m[35][idx_m]
+    if any(x is None for x in (m5, m10, m20, m35, M_m[10][idx_m - 1], M_m[20][idx_m - 1], M_m[20][idx_m - 4], M_m[20][idx_m - 5], M_m[35][idx_m - 5])):
+        return {
+            "is_climax_non_pouch": False,
+            "g5_10": 0.0,
+            "recent_peak_g5_10": 0.0,
+            "is_micro_ma20_35_counter": False,
+            "micro_d20_35": 0.0,
+            "micro_s20_5": 0.0,
+            "micro_s35_5": 0.0,
+        }
+
+    g5_10 = side * (m5 - m10) / at
+    g5_20 = side * (m5 - m20) / at
+    s10 = side * (m10 - M_m[10][idx_m - 1]) / at
+    s20_now = side * (m20 - M_m[20][idx_m - 1]) / at
+    s20_prev3 = side * (M_m[20][idx_m - 3] - M_m[20][idx_m - 4]) / at
+    micro_d20_35 = side * (m20 - m35) / at
+    micro_s20_5 = side * (m20 - M_m[20][idx_m - 5]) / at
+    micro_s35_5 = side * (m35 - M_m[35][idx_m - 5]) / at
+    is_micro_ma20_35_counter = bool((micro_d20_35 < -0.20) and (micro_s20_5 < -0.20) and (micro_s35_5 < -0.05))
+
+    recent_peak_g5_10 = 0.0
+    for k in range(max(1, idx_m - 15), idx_m + 1):
+        ak = A_m[k]
+        if ak and float(ak) > 0 and M_m[5][k] is not None and M_m[10][k] is not None:
+            gk = side * (M_m[5][k] - M_m[10][k]) / float(ak)
+            if gk > recent_peak_g5_10:
+                recent_peak_g5_10 = gk
+
+    m20_secondary_pouch_ok = (
+        (g5_20 >= 0.15)
+        and (recent_peak_g5_10 < 1.40)
+        and (s20_now > 0.0)
+        and (s20_prev3 > 0.0)
+        and (s20_now < 0.85 * s20_prev3)
+        and (s10 >= -0.05)
+    )
+    is_climax_non_pouch = bool((recent_peak_g5_10 >= 1.20) and (g5_10 < -0.10) and (not m20_secondary_pouch_ok))
+    return {
+        "is_climax_non_pouch": is_climax_non_pouch,
+        "g5_10": round(g5_10, 3),
+        "recent_peak_g5_10": round(recent_peak_g5_10, 3),
+        "is_micro_ma20_35_counter": is_micro_ma20_35_counter,
+        "micro_d20_35": round(micro_d20_35, 3),
+        "micro_s20_5": round(micro_s20_5, 3),
+        "micro_s35_5": round(micro_s35_5, 3),
+    }
+
+
 def evaluate_pair_with_run_module(
     macro_bars: list[dict[str, Any]],
     micro_bars: list[dict[str, Any]],
@@ -226,6 +299,7 @@ def evaluate_pair_with_run_module(
     min_signal_idx: int = 0,
     enable_live_tail: bool = True,
     exclude_counter_river: bool = False,
+    small_min_stop_ticks: float = 0.0,
 ) -> dict[str, Any]:
     """Run the exact `run.py` entry + exit + portfolio filter pipeline on `(macro_bars, micro_bars)`."""
     ds_macro = [b for b in macro_bars if b.get("is_complete", True)]
@@ -265,9 +339,12 @@ def evaluate_pair_with_run_module(
     if min_signal_idx > 0:
         raw_sigs = [tr for tr in raw_sigs if tr["entry_idx"] >= min_signal_idx]
 
-    # Attach causal river fingerprint and optionally drop counter_river_headwind BEFORE portfolio sizing
+    # Attach causal river fingerprint and optionally drop counter_river_headwind or thin small-TF stops BEFORE portfolio sizing
     filtered_sigs: list[dict[str, Any]] = []
     for tr in raw_sigs:
+        stop_ticks = float(tr["risk"]) / float(tick_size) if float(tick_size) > 0 else 999.0
+        if small_min_stop_ticks > 0 and micro_tf in ("30m", "15m", "10m", "5m") and stop_ticks < small_min_stop_ticks - 1e-9:
+            continue
         fp = _compute_macro_river_fingerprint(
             prep_macro,
             T_of_micro.get(int(tr["entry_idx"]), -1),
@@ -389,13 +466,21 @@ def evaluate_pair_with_run_module(
         ret_r_val = round(float(st["ret_r"]), 3)
         net_ret_r_val = round(float(st["ret_r"]) - cost_1t_r, 3)
 
-        # Compute structural fingerprint (river_state, is_surge, sweet_m20, dist_to_m120) using closed bar data <= trigger
+        # Compute structural fingerprint (river_state, is_surge, sweet_m20, dist_to_m120, is_climax_non_pouch) using closed bar data <= trigger
         fp = tr.get("_fp") or _compute_macro_river_fingerprint(prep_macro, T_of_micro.get(e_idx, -1), side)
+        pouch_fp = _compute_micro_pouch_fingerprint(prep_micro, e_idx, side)
         river_state = fp["river_state"]
         dist_to_m120 = fp["dist_to_m120"]
         macro_m20_slope5 = fp["macro_m20_slope5"]
         macro_sp20_35 = fp["macro_sp20_35"]
         is_surge = fp["is_surge"]
+        is_climax_non_pouch = pouch_fp["is_climax_non_pouch"]
+        g5_10 = pouch_fp["g5_10"]
+        recent_peak_g5_10 = pouch_fp["recent_peak_g5_10"]
+        is_micro_ma20_35_counter = pouch_fp["is_micro_ma20_35_counter"]
+        micro_d20_35 = pouch_fp["micro_d20_35"]
+        micro_s20_5 = pouch_fp["micro_s20_5"]
+        micro_s35_5 = pouch_fp["micro_s35_5"]
         m20_m = prep_micro["M"][20][e_idx]
         sweet_m20 = round(side * (entry_p - m20_m) / at_m, 3) if (m20_m is not None and at_m > 0) else 0.0
 
@@ -504,6 +589,7 @@ def evaluate_pair_with_run_module(
                 "active_stop_price": active_sl,
                 "risk_points": round(risk, 2),
                 "tick_size": tick_size,
+                "stop_ticks": round(risk / float(tick_size), 2) if float(tick_size) > 0 else 0.0,
                 "macro_tf": macro_tf,
                 "micro_tf": micro_tf,
                 "pair_role": pair_role,
@@ -525,6 +611,13 @@ def evaluate_pair_with_run_module(
                 "breakeven_close_ts": breakeven_close_ts,
                 "river_state": river_state,
                 "is_surge": is_surge,
+                "is_climax_non_pouch": is_climax_non_pouch,
+                "g5_10": g5_10,
+                "recent_peak_g5_10": recent_peak_g5_10,
+                "is_micro_ma20_35_counter": is_micro_ma20_35_counter,
+                "micro_d20_35": micro_d20_35,
+                "micro_s20_5": micro_s20_5,
+                "micro_s35_5": micro_s35_5,
                 "macro_m20_slope5": macro_m20_slope5,
                 "macro_sp20_35": macro_sp20_35,
                 "dist_to_m120": dist_to_m120,
@@ -596,12 +689,20 @@ def evaluate_pair_with_run_module(
             "exit_mode": exit_mode,
             "position_mode": position_mode,
             "tick_size": round(float(tick_size), 6),
+            "stop_ticks": round(risk / float(tick_size), 2) if float(tick_size) > 0 else 0.0,
             "cost_1t_r": cost_1t_r,
             "ret_r": ret_r_val,
             "net_ret_r": net_ret_r_val,
             "best_fav_r": round(best_fav_r, 3),
             "river_state": river_state,
             "is_surge": is_surge,
+            "is_climax_non_pouch": is_climax_non_pouch,
+            "g5_10": g5_10,
+            "recent_peak_g5_10": recent_peak_g5_10,
+            "is_micro_ma20_35_counter": is_micro_ma20_35_counter,
+            "micro_d20_35": micro_d20_35,
+            "micro_s20_5": micro_s20_5,
+            "micro_s35_5": micro_s35_5,
             "macro_m20_slope5": macro_m20_slope5,
             "macro_sp20_35": macro_sp20_35,
             "dist_to_m120": dist_to_m120,

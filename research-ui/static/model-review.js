@@ -26,14 +26,14 @@
     sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
     trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中',
   };
-  const state = { on: false, list: null, error: null, filters: { dir: 'all', status: 'all', symbol: 'all', pair: 'all', pos: 'all', q: '' },
+  const state = { on: false, list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pair: 'all', pos: 'all', q: '' },
     curId: null, card: null, loadingId: null, saving: false, timer: null, custom: loadCustom(),
     // Two charts: the main one (drawn on) and the small one. mainIsMicro=false after T swaps the macro TF into the main chart.
     macroIdx: 0, mainIsMicro: true, macroOpen: true, drafts: {},
     // P6: re-marked entry per card (R), filing choices per card, Esc backup for ⌘Z, help / ledger panels
     remark: {}, file: {}, escBackup: null, helpOpen: false, strategies: null, remarkArmed: false,
     ledgerRows: [], ledgerBySignal: {}, showPos: true, ledgerPage: false, ledgerData: null, ledgerError: null };
-  const TF_SEC = { '1m': 60, '3m': 180, '5m': 300, '10m': 600, '15m': 900, '30m': 1800, '60m': 3600, '120m': 7200, '240m': 14400, '1d': 86400 };
+  const TF_SEC = { '1m': 60, '3m': 180, '5m': 300, '10m': 600, '15m': 900, '30m': 1800, '60m': 3600, '120m': 7200, '240m': 14400, '1d': 86400, '2d': 172800, '4d': 345600, '5d': 432000, '8d': 691200, '20d': 1728000, '1w': 604800 };
 
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -69,12 +69,35 @@
   }
 
   // ---- list & filters ----------------------------------------------------
-  // search text: code, name, TF pairs, trigger TF, side
+  // search text: code, name, TF pairs, trigger TF, side, gear label
   const searchText = c => [c.symbol, String(c.symbol || '').replace('KQ.i@', ''), c.name, shortName(c.name), pairText(c), c.micro_tf,
-    c.direction === 'long' ? 'long 多' : 'short 空'].join(' ').toLowerCase();
+    c.gear_label || '', c.gear_branch || '', c.direction === 'long' ? 'long 多' : 'short 空'].join(' ').toLowerCase();
+  const WIN_DAYS = { '3d': 3, '7d': 7, '14d': 14, '30d': 30, 'all': 0 };
+  function maxCardTime(cards) {
+    let m = 0;
+    for (const c of cards || []) { const t = Number(c.signal_time || 0); if (t > m) m = t; }
+    return m;
+  }
+  function inTimeWindow(c, winKey, maxTs) {
+    const days = WIN_DAYS[winKey] || 0;
+    if (!days || !maxTs) return true;
+    if (c.id === state.curId || c.status === 'judged' || position(c)?.status === 'open') return true;
+    return Number(c.signal_time || 0) >= maxTs - days * 86400;
+  }
+  function matchTrack(c, trk) {
+    if (!trk || trk === 'all') return true;
+    if (trk === 'r48') return !c.is_3gear_entry || (c.pairs || []).some(p => !String(p.signal_id || '').startsWith('FP3G_'));
+    if (trk === '3gear') return Boolean(c.is_3gear_entry);
+    if (trk === 'g1') return Boolean(c.is_3gear_entry) && Number(c.gear) === 1;
+    if (trk === 'g2') return Boolean(c.is_3gear_entry) && Number(c.gear) === 2;
+    if (trk === 'g3') return Boolean(c.is_3gear_entry) && Number(c.gear) === 3;
+    return true;
+  }
   function visible() {
-    const f = state.filters, cards = state.list?.cards || [], q = String(f.q || '').trim().toLowerCase();
+    const f = state.filters, cards = state.list?.cards || [], q = String(f.q || '').trim().toLowerCase(), maxTs = maxCardTime(cards);
     return cards.filter(c => (!q || searchText(c).includes(q))
+      && inTimeWindow(c, f.win, maxTs)
+      && matchTrack(c, f.track)
       && (f.dir === 'all' || c.direction === f.dir)
       && (f.status === 'all' || c.status === f.status || c.id === state.curId)
       && (f.symbol === 'all' || c.symbol === f.symbol)
@@ -122,7 +145,8 @@
   function renderBadge() {
     const badge = $('modelReviewBadge');
     if (!badge) return;
-    const todo = (state.list?.cards || []).filter(c => c.status === 'todo').length;
+    const cards = state.list?.cards || [], maxTs = maxCardTime(cards);
+    const todo = cards.filter(c => c.status === 'todo' && inTimeWindow(c, state.filters.win || '7d', maxTs)).length;
     badge.hidden = !todo; badge.textContent = String(todo);
     badge.className = 'live-monitor-badge' + (todo ? ' has-unreviewed' : '');
   }
@@ -130,21 +154,26 @@
   function renderQueue() {
     const el = $('modelReviewQueue');
     if (!el) return;
-    const all = state.list?.cards || [], f = state.filters, rows = visible();
-    const count = fn => all.filter(fn).length;
-    const seg = (key, val, en, zh, n) => `<button type="button" class="${f[key] === val ? 'active' : ''}" data-mr-filter="${key}" data-mr-value="${val}">${en} <span class="mr-zh">${zh}</span>${n == null ? '' : ` <span class="mr-n">${n}</span>`}</button>`;
-    const symbols = [...new Set(all.map(c => c.symbol))].sort(), pairs = [...new Set(all.flatMap(c => (c.pairs || []).map(p => p.macro_tf + '→' + c.micro_tf)))].sort();
+    const all = state.list?.cards || [], f = state.filters, maxTs = maxCardTime(all), rows = visible();
+    const winPool = all.filter(c => inTimeWindow(c, f.win, maxTs) && matchTrack(c, f.track));
+    const count = fn => winPool.filter(fn).length;
+    const countWin = w => all.filter(c => inTimeWindow(c, w, maxTs) && matchTrack(c, f.track)).length;
+    const countTrk = t => all.filter(c => inTimeWindow(c, f.win, maxTs) && matchTrack(c, t)).length;
+    const seg = (key, val, en, zh, n) => `<button type="button" class="${f[key] === val ? 'active' : ''}" data-mr-filter="${key}" data-mr-value="${val}">${en}${zh ? ` <span class="mr-zh">${zh}</span>` : ''}${n == null ? '' : ` <span class="mr-n">${n}</span>`}</button>`;
+    const symbols = [...new Set(winPool.map(c => c.symbol))].sort(), pairs = [...new Set(winPool.flatMap(c => (c.pairs || []).map(p => p.macro_tf + '→' + c.micro_tf)))].sort();
     let h = `<div class="mr-queue-head"><span class="mr-tabs"><button type="button" class="on">Review <span class="mr-zh">复盘</span></button><button type="button" data-mr-act="ledger-page" title="虚拟持仓整页看板">Paper ledger <span class="mr-zh">虚拟持仓</span></button></span><button type="button" class="quiet-btn" data-mr-act="refresh" title="刷新">↻</button></div>
       ${state.error ? `<div class="mr-error" role="alert">${esc(state.error)}</div>` : ''}
       ${ledgerSummary()}
       ${intuitionSummary()}
-      <label class="mr-hint"><input type="checkbox" data-mr-showpos ${state.showPos ? 'checked' : ''}> 显示虚拟持仓 / 盈亏</label>
-      <div class="mr-seg">${seg('pos', 'all', 'All', '全部', null)}${seg('pos', 'open', 'Open', '持仓中', count(c => position(c)?.status === 'open'))}${seg('pos', 'closed', 'Closed', '已平', count(c => position(c)?.status === 'closed'))}${seg('pos', 'none', 'None', '未入账', count(c => !position(c)))}</div>
-      <div class="mr-seg">${seg('dir', 'all', 'All', '全部', all.length)}${seg('dir', 'long', 'Long', '多', count(c => c.direction === 'long'))}${seg('dir', 'short', 'Short', '空', count(c => c.direction === 'short'))}</div>
-      <div class="mr-seg">${seg('status', 'todo', 'Unmarked', '未标', count(c => c.status === 'todo'))}${seg('status', 'judged', 'Bookmarked', '📌有疑问', count(c => c.status === 'judged'))}${seg('status', 'all', 'All', '全部', null)}</div>
+      <label class="mr-hint"><input type="checkbox" data-mr-showpos ${state.showPos ? 'checked' : ''}> 显示虚拟持仓 / 盈亏（历史底池 ${all.length} 张供右侧统计，队列默认只看近7天 + 在途持仓）</label>
+      <div class="mr-seg">${seg('win', '3d', '3d', '近3天', countWin('3d'))}${seg('win', '7d', '7d', '近7天', countWin('7d'))}${seg('win', '14d', '14d', '近14天', countWin('14d'))}${seg('win', '30d', '30d', '近30天', countWin('30d'))}${seg('win', 'all', 'All', '', countWin('all'))}</div>
+      <div class="mr-seg">${seg('track', 'all', 'All', '', countTrk('all'))}${seg('track', 'r48', '⚡R48', '现役S3', countTrk('r48'))}${seg('track', '3gear', '⚙️3Gear', '三档齿轮', countTrk('3gear'))}${seg('track', 'g1', 'G1', 'MA10', countTrk('g1'))}${seg('track', 'g2', 'G2', 'MA20', countTrk('g2'))}${seg('track', 'g3', 'G3', 'MA35', countTrk('g3'))}</div>
+      <div class="mr-seg">${seg('pos', 'all', 'All', '', null)}${seg('pos', 'open', 'Open', '持仓中', count(c => position(c)?.status === 'open'))}${seg('pos', 'closed', 'Closed', '已平', count(c => position(c)?.status === 'closed'))}${seg('pos', 'none', 'None', '未入账', count(c => !position(c)))}</div>
+      <div class="mr-seg">${seg('dir', 'all', 'All', '', winPool.length)}${seg('dir', 'long', 'Long', '多', count(c => c.direction === 'long'))}${seg('dir', 'short', 'Short', '空', count(c => c.direction === 'short'))}</div>
+      <div class="mr-seg">${seg('status', 'todo', 'Unmarked', '未标', count(c => c.status === 'todo'))}${seg('status', 'judged', 'Bookmarked', '📌有疑问', count(c => c.status === 'judged'))}${seg('status', 'all', 'All', '', null)}</div>
       <input type="search" class="mr-search" data-mr-search value="${esc(f.q || '')}" placeholder="⌕ 搜索品种、代码或周期 · search" autocomplete="off">
-      <select data-mr-select="symbol"><option value="all">All symbols 全部品种</option>${symbols.map(s => `<option value="${esc(s)}" ${f.symbol === s ? 'selected' : ''}>${esc(s.replace('KQ.i@', ''))} ${esc(shortName(all.find(c => c.symbol === s)?.name))}</option>`).join('')}</select>
-      <select data-mr-select="pair"><option value="all">All TF pairs 全部周期对</option>${pairs.map(p => `<option value="${esc(p)}" ${f.pair === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+      <select data-mr-select="symbol"><option value="all">All</option>${symbols.map(s => `<option value="${esc(s)}" ${f.symbol === s ? 'selected' : ''}>${esc(s.replace('KQ.i@', ''))} ${esc(shortName(all.find(c => c.symbol === s)?.name))}</option>`).join('')}</select>
+      <select data-mr-select="pair"><option value="all">All</option>${pairs.map(p => `<option value="${esc(p)}" ${f.pair === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
       <div class="mr-hint">One row = one event (same symbol + bar + side merged). <span class="mr-zh">一行 = 一个事件（同品种同K同方向合并）。</span></div>`;
     let day = '', list = '';
     for (const c of rows) {
@@ -155,9 +184,12 @@
       const hTag = c.hypothesis_id ? `[${c.hypothesis_id}] ` : '';
       const qTip = tTag + hTag + (c.note || (c.reasons || []).join(' · '));
       const qBadge = c.status === 'judged' ? `<span title="${esc(qTip || '已标记有疑问')}">${c.timing === 'pre_exit' ? '⚡📌' : '📌'}</span>` : '';
+      const npBadge = c.is_climax_non_pouch ? `<span class="down" title="⚠️ 大开口非鼓包倒挂 (E_B1c)：前15根张口 ${c.recent_peak_g5_10 ?? ''}ATR ≥ 1.2，当前 MA5/10 倒挂 ${c.g5_10 ?? ''}ATR < -0.10 且无 MA20 次级鼓包">⚠️非鼓包</span> ` : '';
+      const mcBadge = c.is_micro_ma20_35_counter ? `<span class="down" title="⚠️ 微观MA20/35逆势坚决 (H-08)：当前微观 d20_35=${c.micro_d20_35 ?? ''}ATR < -0.20, s20_5=${c.micro_s20_5 ?? ''}ATR < -0.20, s35_5=${c.micro_s35_5 ?? ''}ATR < -0.05">⚠️逆势20/35</span> ` : '';
+      const gBadge = c.is_3gear_entry ? `<span class="up" title="⚙️ Run 56 单图10均线三档齿轮 (${c.gear_label || '三档'} · ${c.gear_branch || ''} · 距载体=${c.open_dist_c0 ?? '—'}ATR)">${esc(c.gear_label || '⚙️三档')}</span> ` : '';
       list += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
         <span class="mr-time">${esc(wallDt(c.signal_time).slice(11))}</span>
-        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${esc(pairText(c))}</span></span>
+        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${gBadge}${npBadge}${mcBadge}${esc(pairText(c))}</span></span>
         <span class="mr-state">${qBadge}<span class="mr-dot ${c.label || ''}"></span>${c.status === 'filed' ? ' ✓' : ''}<br>${res}</span></button>`;
     }
     if (!rows.length) list += `<div class="empty-copy">${state.list ? '当前筛选下没有事件 · Nothing for this filter' : '正在读取…'}</div>`;
@@ -446,6 +478,7 @@
         if (hit?.signal) overlapNotes.push(`⚠️ 该位置(${hit.signal.trigger_dt || fmtT(hit.signal.signal_time)})机器已出过信号，非漏单`);
       }
       f.on = {};
+      root.ResearchUI?.clearModelReviewDirty?.();
       toast('已存入：' + res.saved.map(x => x.strategy_id + ' ' + x.sample_id).join('，') + (overlapNotes.length ? ' · ' + overlapNotes[0] : ''));
       void refreshList({ silent: true });
       return true;
@@ -463,6 +496,9 @@
       const price = Number(r.status === 'closed' ? r.exit_price : r.last_price);
       const pct = entry > 0 && Number.isFinite(price) ? side * (price - entry) / entry * 100 : null;
       return { status: r.status, pct, R: r.ret_r, reason: r.exit_reason };
+    }
+    if (c?.result) {
+      return { status: c.result.status, pct: c.result.pct ?? null, R: c.result.R, reason: c.result.reason };
     }
     return null;
   }
@@ -496,7 +532,7 @@
     root.PaperLedgerUI?.render?.($('modelReviewLedgerBody'), state.ledgerData || null, { onOpen: sid => {
       const card = (state.list?.cards || []).find(c => (c.pairs || []).some(p => p.signal_id === sid));
       if (!card) { toast('这笔交易的信号不在当前列表里'); return; }
-      closeLedgerPage(); state.filters.status = 'all'; state.filters.pos = 'all';
+      closeLedgerPage(); state.filters.win = 'all'; state.filters.track = 'all'; state.filters.status = 'all'; state.filters.pos = 'all';
       if (state.on) void openCard(card.id); else void enter(card.id);
     } });
   }
@@ -527,8 +563,21 @@
     if (tfTag) tfTag.innerHTML = state.mainIsMicro
       ? `<strong class="mr-tf-title">Micro ${esc(mainTf)} <span class="mr-zh">小周期（操作周期）</span></strong><span class="mr-badge">Trigger 触发 K ${esc(wallDt(ev.signal_time))} · decide at close <span class="mr-zh">收盘决策</span></span>`
       : `<strong class="mr-tf-title">Macro ${esc(mainTf)} <span class="mr-zh">大周期（T 换回）</span></strong>`;
+    const fp = c.fingerprint || {};
+    const isNonPouch = Boolean(fp.is_climax_non_pouch || ev.is_climax_non_pouch);
+    const nonPouchBanner = isNonPouch
+      ? ` <span class="mr-badge down" style="border:1px solid #e05252;color:#ff8080;background:rgba(224,82,82,0.14)" title="Run 55 E_B1c 候选风险标签：前15根最大张口 ${fp.recent_peak_g5_10 ?? ev.recent_peak_g5_10 ?? '≥1.2'} ATR，当前 MA5/MA10 倒挂 ${fp.g5_10 ?? ev.g5_10 ?? '<-0.10'} ATR 且无 MA20 次级鼓包（全历史 438 笔均值 -0.108R，合计净亏 -47.45R）">⚠️ 大开口非鼓包倒挂</span>`
+      : '';
+    const isMicroCounter = Boolean(fp.is_micro_ma20_35_counter || ev.is_micro_ma20_35_counter);
+    const microCounterBanner = isMicroCounter
+      ? ` <span class="mr-badge down" style="border:1px solid #e05252;color:#ff8080;background:rgba(224,82,82,0.14)" title="H-08 候选风险标签：微观 MA20/35 反向排列 d20_35=${fp.micro_d20_35 ?? ev.micro_d20_35 ?? '<-0.20'}ATR 且双线坚决逆行 s20_5=${fp.micro_s20_5 ?? ev.micro_s20_5 ?? '<-0.20'}ATR, s35_5=${fp.micro_s35_5 ?? ev.micro_s35_5 ?? '<-0.05'}ATR（全历史 243 笔净亏 -46.49R，S3 池 118 笔净亏 -20.02R，Ex-IM 净亏 -22.68R）">⚠️ 微观MA20/35逆势坚决</span>`
+      : '';
+    const is3Gear = Boolean(fp.is_3gear_entry || ev.is_3gear_entry);
+    const gearBanner = is3Gear
+      ? ` <span class="mr-badge up" style="border:1px solid #10b981;color:#6ee7b7;background:rgba(16,185,129,0.14)" title="Run 56 单图10均线三档齿轮算子 (${fp.gear_label || ev.gear_label || '⚙️三档'} · ${fp.gear_branch || ev.gear_branch || ''} · 距载体=${fp.open_dist_c0 ?? ev.open_dist_c0 ?? '—'}ATR)">${esc(fp.gear_label || ev.gear_label || '⚙️三档齿轮')}</span>`
+      : '';
     el.innerHTML = `<strong>🧭 ${esc(shortName(ev.name))} · ${esc(ev.micro_tf)}</strong>${state.mainIsMicro ? '' : ` <span class="mr-blind">Main chart 主图 = ${esc(mainTf)} (T 换回)</span>`}
-      ${dirTag(ev.direction, 'Long 做多', 'Short 做空')}
+      ${dirTag(ev.direction, 'Long 做多', 'Short 做空')}${gearBanner}${nonPouchBanner}${microCounterBanner}
       <span>Trigger 触发 ${esc(wallDt(ev.signal_time))} · ${esc(pairText(ev))}</span>
       <button type="button" class="quiet-btn" data-mr-act="help" title="快捷键 ?">? 快捷键</button>
       <button type="button" class="quiet-btn" data-mr-act="exit">✕ Exit 退出模型复盘</button>${state.helpOpen ? HELP : ''}`;
@@ -570,10 +619,19 @@
       ['🚫 逆大河压制 (合计)', rComp.counter_river_headwind],
       ['↳ 逆大河×急涨撞板 (is_surge=True)', rComp.counter_river_surge],
       ['↳ 逆大河×初拐空间 (is_surge=False)', rComp.counter_river_early],
+      ['⚠️ 大开口非鼓包倒挂 (E_B1c)', rComp.climax_non_pouch],
+      ['⚠️ 微观MA20/35逆势坚决 (H-08)', rComp.micro_ma20_35_counter],
+      ['⚙️ 单图/下钻三档齿轮 (Run 56)', rComp.three_gear_entry],
     ].map(([lbl, s]) => s ? `<tr><td>${lbl}</td><td>${s.n}</td><td>${s.win_rate}%</td><td class="${s.avg_r >= 0 ? 'up' : 'down'}">${fmtR(s.avg_r)}±${Number(s.se_r || 0).toFixed(2)}</td><td>${fmtR(s.sum_r)} (${s.winners_n}赢/${fmtR(s.winners_sum_r)})</td></tr>` : '').join('');
     const surgeBadge = fp?.is_surge != null ? ` · is_surge=<b>${fp.is_surge ? 'True(急涨)' : 'False(初拐)'}</b>` : '';
+    const pouchBadge = fp?.is_climax_non_pouch
+      ? ` · <b class="down">⚠️ 大开口非鼓包倒挂 (前张口=${esc(fp.recent_peak_g5_10)}ATR, 当前g5_10=${esc(fp.g5_10)}ATR)</b>`
+      : (fp?.g5_10 != null ? ` · g5_10=${esc(fp.g5_10)}ATR (前峰=${esc(fp.recent_peak_g5_10)}ATR)` : '');
+    const mcBadge = fp?.is_micro_ma20_35_counter
+      ? ` · <b class="down">⚠️ 微观MA20/35逆势坚决 (d20_35=${esc(fp.micro_d20_35)}ATR, s20_5=${esc(fp.micro_s20_5)}ATR, s35_5=${esc(fp.micro_s35_5)}ATR)</b>`
+      : (fp?.micro_d20_35 != null ? ` · micro_d20_35=${esc(fp.micro_d20_35)}ATR` : '');
     return `<details class="mr-block" open><summary>Cohort & Fingerprint <span class="mr-zh">同类结构指纹历史统计（截至 ${esc(cs?.cutoff_dt || '触发前')}）</span></summary>
-      <div class="mr-hint">结构指纹：<b>${esc(fp?.river_label || fp?.river_state || '—')}</b>${surgeBadge} · 分支 <b>${esc(fp?.active_branch || '—')}</b> · sweet_m20=${esc(fp?.sweet_m20 ?? '—')}${fp?.dist_to_m120 != null ? ` · 距MA120=${esc(fp.dist_to_m120)}ATR` : ''}</div>
+      <div class="mr-hint">结构指纹：<b>${esc(fp?.river_label || fp?.river_state || '—')}</b>${surgeBadge}${pouchBadge}${mcBadge} · 分支 <b>${esc(fp?.active_branch || '—')}</b> · sweet_m20=${esc(fp?.sweet_m20 ?? '—')}${fp?.dist_to_m120 != null ? ` · 距MA120=${esc(fp.dist_to_m120)}ATR` : ''}</div>
       ${cs ? `<table class="lm-pos-table">
         <tr><td>同河道 + 同分支</td><td>${fmtSt(cs.same_river_and_branch)}</td></tr>
         ${cs.same_river_and_surge ? `<tr><td>同河道 + 同is_surge</td><td>${fmtSt(cs.same_river_and_surge)}</td></tr>` : ''}
@@ -662,12 +720,15 @@
         </div></div>
       <div class="mr-side-mid">${reasons}
         <textarea id="mrNote" rows="2" placeholder="直接写下你对这笔信号的疑问或假设（例如：120m中MA120/168/300向下压制是否不做？止损后为何没再次买入？）">${esc(j?.note || '')}</textarea>
-        <div class="mr-note-actions"><button type="button" class="secondary-btn lm-btn-sm" data-mr-act="save-note" ${state.saving ? 'disabled' : ''}>💾 保存疑问备注</button></div>
+        <div class="mr-note-actions"><button type="button" class="mr-file-btn" style="padding:5px 10px;font-size:9pt" data-mr-act="save-note" ${state.saving ? 'disabled' : ''}>💾 保存备注与当前标注</button></div>
+        ${marksBlock()}
+        ${filingBlock(c)}
+        ${resultBlock(c)}
+        ${yourResults(c)}
         ${cohortBlock(c)}
         ${nearMissBlock(c)}
-        ${marksBlock()}
         ${gateTable(c)}</div>
-      <div class="mr-side-bot">${resultBlock(c)}${yourResults(c)}${filingBlock(c)}
+      <div class="mr-side-bot">
         <button type="button" class="mr-next-btn" data-mr-act="next" ${state.saving ? 'disabled' : ''}>Next → <kbd>Space</kbd><span class="mr-zh-block">下一张</span></button></div>`;
     if (c.revealed && !state.strategies) void strategyIds().then(() => renderSide()).catch(() => {});
   }
@@ -836,7 +897,7 @@
     $('modelReviewOpenWbBtn')?.addEventListener('click', () => { void openInWorkbench(); });
     $('modelReviewQueue')?.addEventListener('click', e => {
       const f = e.target.closest('[data-mr-filter]');
-      if (f) { state.filters[f.dataset.mrFilter] = f.dataset.mrValue; renderQueue(); return; }
+      if (f) { state.filters[f.dataset.mrFilter] = f.dataset.mrValue; renderBadge(); renderQueue(); return; }
       const card = e.target.closest('[data-mr-card]');
       if (card) { void openCard(card.dataset.mrCard); return; }
       if (e.target.closest('[data-mr-act="refresh"]')) void refreshList();
@@ -876,7 +937,14 @@
       else if (act === 'save-note' && state.card) {
         const noteVal = String($('mrNote')?.value || '').trim();
         const lbl = state.card.judgment?.label || 'question';
-        void postJudgment(lbl, { note: noteVal });
+        void (async () => {
+          const ok = await postJudgment(lbl, { note: noteVal });
+          const f = fileState(state.card);
+          const hasChecked = filingRows(state.card).some(r => f.on[r.kind + '|' + r.key]);
+          if (hasChecked) await fileSelected();
+          root.ResearchUI?.clearModelReviewDirty?.();
+          if (ok && !hasChecked) toast('✓ 疑问备注与当前标注状态已保存，可直接切下一张');
+        })();
       }
       else if (act === 'add-reason' && state.card) {
         const v = String($('mrNewReason')?.value || '').trim();

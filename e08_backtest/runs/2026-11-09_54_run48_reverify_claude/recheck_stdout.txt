@@ -1,0 +1,46 @@
+===================================================================================================================
+Run 48 整合主干复验 (含止损跳数准入、逆大河过滤、+3R断档锁利与三层风控)：全历史与最近 6M / 3M / 1M 滚动对比
+===================================================================================================================
+
+--- Full_History (全历史) ---
+  B0_Live_K1_NoStopGate (现役监控基线)                 | N=2815 | AvgN2=+0.011±0.036(cSE) | Net2t= +31.59R | MtM_DD=109.5R | Sharpe= 0.12 | EqDD_Net2t= +31.59R
+  S1_K1_StopGe14t (仅加 >=14跳门槛)                   | N=2145 | AvgN2=+0.096±0.042(cSE) | Net2t=+206.69R | MtM_DD= 53.5R | Sharpe= 0.94 | EqDD_Net2t=+422.81R
+  S2_K1_Stop14t_NoCRSurge (14跳+剔逆大河撞板)           | N=1969 | AvgN2=+0.118±0.044(cSE) | Net2t=+231.65R | MtM_DD= 50.9R | Sharpe= 1.10 | EqDD_Net2t=+498.34R
+  S3_K1_Stop14t_NoCRAll (14跳+剔全部逆大河)             | N=1856 | AvgN2=+0.119±0.046(cSE) | Net2t=+220.55R | MtM_DD= 46.2R | Sharpe= 1.07 | EqDD_Net2t=+522.03R
+  S4_K1_Stop14t_NoCRSurge_Lock3R (+3R锁1.2R)      | N=1969 | AvgN2=+0.119±0.044(cSE) | Net2t=+233.93R | MtM_DD= 47.6R | Sharpe= 1.13 | EqDD_Net2t=+538.24R
+  S5_3Tier_StopGe14t (三层风控+14跳)                  | N=2730 | AvgN2=+0.109±0.043(cSE) | Net2t=+148.67R | MtM_DD= 27.3R | Sharpe= 1.09 | EqDD_Net2t=+595.44R
+  S6_3Tier_Stop14t_NoCRSurge (三层+14跳+剔撞板)        | N=2498 | AvgN2=+0.135±0.046(cSE) | Net2t=+169.33R | MtM_DD= 27.5R | Sharpe= 1.30 | EqDD_Net2t=+675.04R
+  S7_3Tier_Stop14t_NoCRAll (三层+14跳+剔全逆河)         | N=2367 | AvgN2=+0.139±0.048(cSE) | Net2t=+164.48R | MtM_DD= 25.4R | Sharpe= 1.28 | EqDD_Net2t=+709.51R
+
+--- Last_6_Months (最近6个月) ---
+  B0_Live_K1_NoStopGate (现役监控基线)                 | N= 648 | AvgN2=-0.063±0.082(cSE) | Net2t= -40.55R | MtM_DD= 93.9R | Sharpe=-0.96 | EqDD_Net2t= -40.55R
+  S1_K1_StopGe14t (仅加 >=14跳门槛)                   | N= 423 | AvgN2=+0.073±0.100(cSE) | Net2t= +31.07R | MtM_DD= 37.3R | Sharpe= 1.05 | EqDD_Net2t= +78.33R
+  S2_K1_Stop14t_NoCRSurge (14跳+剔逆大河撞板)           | N= 389 | AvgN2=+0.118±0.107(cSE) | Net2t= +45.92R | MtM_DD= 25.9R | Sharpe= 1.60 | EqDD_Net2t=+166.41R
+  S3_K1_Stop14t_NoCRAll (14跳+剔全部逆大河)             | N= 366 | AvgN2=+0.133±0.111(cSE) | Net2t= +48.72R | MtM_DD= 23.2R | Sharpe= 1.67 | EqDD_Net2t=+197.14R
+  S4_K1_Stop14t_NoCRSurge_Lock3R (+3R锁1.2R)      | N= 389 | AvgN2=+0.135±0.107(cSE) | Net2t= +52.69R | MtM_DD= 24.7R | Sharpe= 1.86 | EqDD_Net2t=+200.47R
+  S5_3Tier_StopGe14t (三层风控+14跳)                  | N= 622 | AvgN2=+0.064±0.095(cSE) | Net2t= +23.66R | MtM_DD= 21.1R | Sharpe= 1.31 | EqDD_Net2t=+105.20R
+  S6_3Tier_Stop14t_NoCRSurge (三层+14跳+剔撞板)        | N= 567 | AvgN2=+0.116±0.102(cSE) | Net2t= +35.70R | MtM_DD= 13.8R | Sharpe= 2.01 | EqDD_Net2t=+242.43R
+  S7_3Tier_Stop14t_NoCRAll (三层+14跳+剔全逆河)         | N= 534 | AvgN2=+0.129±0.108(cSE) | Net2t= +37.64R | MtM_DD= 12.8R | Sharpe= 2.08 | EqDD_Net2t=+275.18R
+
+--- Last_3_Months (最近3个月) ---
+  B0_Live_K1_NoStopGate (现役监控基线)                 | N= 325 | AvgN2=+0.058±0.128(cSE) | Net2t= +18.77R | MtM_DD= 23.2R | Sharpe= 0.84 | EqDD_Net2t= +18.77R
+  S1_K1_StopGe14t (仅加 >=14跳门槛)                   | N= 223 | AvgN2=+0.193±0.164(cSE) | Net2t= +43.03R | MtM_DD= 12.3R | Sharpe= 2.47 | EqDD_Net2t= +81.16R
+  S2_K1_Stop14t_NoCRSurge (14跳+剔逆大河撞板)           | N= 215 | AvgN2=+0.189±0.168(cSE) | Net2t= +40.60R | MtM_DD= 12.3R | Sharpe= 2.38 | EqDD_Net2t= +76.57R
+  S3_K1_Stop14t_NoCRAll (14跳+剔全部逆大河)             | N= 204 | AvgN2=+0.220±0.176(cSE) | Net2t= +44.94R | MtM_DD= 12.4R | Sharpe= 2.54 | EqDD_Net2t= +84.01R
+  S4_K1_Stop14t_NoCRSurge_Lock3R (+3R锁1.2R)      | N= 215 | AvgN2=+0.206±0.168(cSE) | Net2t= +44.27R | MtM_DD= 12.4R | Sharpe= 2.65 | EqDD_Net2t= +83.03R
+  S5_3Tier_StopGe14t (三层风控+14跳)                  | N= 327 | AvgN2=+0.100±0.139(cSE) | Net2t= +21.05R | MtM_DD=  9.5R | Sharpe= 2.16 | EqDD_Net2t= +51.55R
+  S6_3Tier_Stop14t_NoCRSurge (三层+14跳+剔撞板)        | N= 313 | AvgN2=+0.111±0.143(cSE) | Net2t= +22.22R | MtM_DD=  8.8R | Sharpe= 2.25 | EqDD_Net2t= +58.50R
+  S7_3Tier_Stop14t_NoCRAll (三层+14跳+剔全逆河)         | N= 295 | AvgN2=+0.131±0.153(cSE) | Net2t= +23.72R | MtM_DD=  8.8R | Sharpe= 2.33 | EqDD_Net2t= +62.46R
+
+--- Last_1_Month  (最近1个月) ---
+  B0_Live_K1_NoStopGate (现役监控基线)                 | N= 131 | AvgN2=+0.168±0.234(cSE) | Net2t= +21.95R | MtM_DD= 23.2R | Sharpe= 2.19 | EqDD_Net2t= +21.96R
+  S1_K1_StopGe14t (仅加 >=14跳门槛)                   | N=  93 | AvgN2=+0.278±0.286(cSE) | Net2t= +25.86R | MtM_DD= 12.3R | Sharpe= 3.37 | EqDD_Net2t= +48.78R
+  S2_K1_Stop14t_NoCRSurge (14跳+剔逆大河撞板)           | N=  91 | AvgN2=+0.300±0.290(cSE) | Net2t= +27.33R | MtM_DD= 12.3R | Sharpe= 3.62 | EqDD_Net2t= +51.55R
+  S3_K1_Stop14t_NoCRAll (14跳+剔全部逆大河)             | N=  84 | AvgN2=+0.403±0.312(cSE) | Net2t= +33.83R | MtM_DD= 12.4R | Sharpe= 4.24 | EqDD_Net2t= +63.24R
+  S4_K1_Stop14t_NoCRSurge_Lock3R (+3R锁1.2R)      | N=  91 | AvgN2=+0.313±0.289(cSE) | Net2t= +28.44R | MtM_DD= 12.4R | Sharpe= 3.89 | EqDD_Net2t= +53.35R
+  S5_3Tier_StopGe14t (三层风控+14跳)                  | N= 149 | AvgN2=+0.183±0.213(cSE) | Net2t= +17.81R | MtM_DD=  7.6R | Sharpe= 4.14 | EqDD_Net2t= +54.36R
+  S6_3Tier_Stop14t_NoCRSurge (三层+14跳+剔撞板)        | N= 143 | AvgN2=+0.232±0.218(cSE) | Net2t= +20.02R | MtM_DD=  7.6R | Sharpe= 4.43 | EqDD_Net2t= +60.79R
+  S7_3Tier_Stop14t_NoCRAll (三层+14跳+剔全逆河)         | N= 131 | AvgN2=+0.282±0.246(cSE) | Net2t= +21.16R | MtM_DD=  7.7R | Sharpe= 4.42 | EqDD_Net2t= +63.93R
+
+Saved consolidated recheck results to: /Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-09_54_run48_reverify_claude/run48_consolidated_recheck.json
+PYTHONDONTWRITEBYTECODE=1 ../../../.venv/bin/python -B run48_current_copy.py   28.72s user 3.29s system 85% cpu 37.527 total

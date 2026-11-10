@@ -1,0 +1,307 @@
+{
+ "meta": {
+  "run": 59,
+  "agent": "claude",
+  "cut_full": "2026-11-10T15:00:00+08:00",
+  "run48_copy_sha12": "79a4c708786d",
+  "core_files_sha12": {
+   "__init__.py": "6841054e96d5",
+   "baselines.py": "88e2b33cbafc",
+   "data.py": "c94209a73d19",
+   "features.py": "cfed0c0662be",
+   "portfolio.py": "2a36cfa7fdba",
+   "report.py": "3119547b291e",
+   "sim.py": "3f14436bfb27",
+   "timeline.py": "10ebfef0647d"
+  },
+  "data_adapter_sha12": "88d489ced686",
+  "seconds": 59.7
+ },
+ "A_parity_vs_run48": {
+  "signals_and_exits": {
+   "n_a": 4577,
+   "n_b": 4577,
+   "only_a": 0,
+   "only_b": 0,
+   "only_a_examples": [],
+   "only_b_examples": [],
+   "field_diffs": {
+    "ret_r": 1042
+   },
+   "examples": [
+    {
+     "key": [
+      "KQ.i@DCE.lh",
+      "240m->60m",
+      1621328400,
+      -1
+     ],
+     "field": "ret_r",
+     "a": 2.919,
+     "b": 2.9189692982456124
+    },
+    {
+     "key": [
+      "KQ.i@SHFE.ru",
+      "120m->30m",
+      1706797800,
+      -1
+     ],
+     "field": "ret_r",
+     "a": 2.2165,
+     "b": 2.2165254237288075
+    },
+    {
+     "key": [
+      "KQ.i@CZCE.SA",
+      "120m->60m",
+      1760691600,
+      -1
+     ],
+     "field": "ret_r",
+     "a": 1.8571,
+     "b": 1.8571428571428572
+    },
+    {
+     "key": [
+      "KQ.i@SHFE.ao",
+      "60m->15m",
+      1764711000,
+      -1
+     ],
+     "field": "ret_r",
+     "a": 4.8889,
+     "b": 4.888888888888889
+    },
+    {
+     "key": [
+      "KQ.i@CZCE.OI",
+      "120m->10m",
+      1786617600,
+      1
+     ],
+     "field": "ret_r",
+     "a": 7.0526,
+     "b": 7.052631578947368
+    }
+   ]
+  },
+  "B0_K1_no_gates": {
+   "accepted": {
+    "n_a": 2684,
+    "n_b": 2684,
+    "only_a": 0,
+    "only_b": 0,
+    "only_a_examples": [],
+    "only_b_examples": [],
+    "field_diffs": {
+     "ret_r": 606
+    },
+    "examples": [
+     {
+      "key": [
+       "KQ.i@DCE.lh",
+       "240m->60m",
+       1621328400,
+       -1
+      ],
+      "field": "ret_r",
+      "a": 2.919,
+      "b": 2.9189692982456124
+     },
+     {
+      "key": [
+       "KQ.i@SHFE.ru",
+       "120m->30m",
+       1706797800,
+       -1
+      ],
+      "field": "ret_r",
+      "a": 2.2165,
+      "b": 2.2165254237288075
+     },
+     {
+      "key": [
+       "KQ.i@SHFE.ao",
+       "60m->15m",
+       1764711000,
+       -1
+      ],
+      "field": "ret_r",
+      "a": 4.8889,
+      "b": 4.888888888888889
+     },
+     {
+      "key": [
+       "KQ.i@SHFE.sp",
+       "240m->60m",
+       1645779600,
+       1
+      ],
+      "field": "ret_r",
+      "a": 4.1278,
+      "b": 4.127777777777778
+     },
+     {
+      "key": [
+       "KQ.i@CZCE.OI",
+       "120m->10m",
+       1786617600,
+       1
+      ],
+      "field": "ret_r",
+      "a": 7.0526,
+      "b": 7.052631578947368
+     }
+    ]
+   },
+   "metrics_run48": {
+    "n": 2684,
+    "net2t_avg_r": 0.025,
+    "cluster_se_net2": 0.037,
+    "net2t_sum_r": 68.15,
+    "mtm_dd_net2": 74.72,
+    "mtm_sharpe": 0.27,
+    "equal_dd_net2t": 68.15,
+    "peak_sym_unbe_r": 1.0,
+    "peak_sec_unbe_r": 5.0,
+    "peak_port_unbe_r": 8.0
+   },
+   "metrics_core": {
+    "n": 2684,
+    "net2t_avg_r": 0.025,
+    "cluster_se_net2": 0.037,
+    "net2t_sum_r": 68.15,
+    "mtm_dd_net2": 74.72,
+    "mtm_sharpe": 0.27,
+    "equal_dd_net2t": 68.15,
+    "peak_sym_unbe_r": 1.0,
+    "peak_sec_unbe_r": 5.0,
+    "peak_port_unbe_r": 8.0
+   }
+  },
+  "S3_K1_Stop14t_NoCRAll": {
+   "accepted": {
+    "n_a": 1791,
+    "n_b": 1791,
+    "only_a": 0,
+    "only_b": 0,
+    "only_a_examples": [],
+    "only_b_examples": [],
+    "field_diffs": {
+     "ret_r": 455
+    },
+    "examples": [
+     {
+      "key": [
+       "KQ.i@DCE.lh",
+       "240m->60m",
+       1621328400,
+       -1
+      ],
+      "field": "ret_r",
+      "a": 2.919,
+      "b": 2.9189692982456124
+     },
+     {
+      "key": [
+       "KQ.i@SHFE.sp",
+       "240m->60m",
+       1645779600,
+       1
+      ],
+      "field": "ret_r",
+      "a": 4.1278,
+      "b": 4.127777777777778
+     },
+     {
+      "key": [
+       "KQ.i@CZCE.OI",
+       "120m->10m",
+       1786617600,
+       1
+      ],
+      "field": "ret_r",
+      "a": 7.0526,
+      "b": 7.052631578947368
+     },
+     {
+      "key": [
+       "KQ.i@CZCE.OI",
+       "120m->30m",
+       1770721200,
+       -1
+      ],
+      "field": "ret_r",
+      "a": 0.4182,
+      "b": 0.41818181818181815
+     },
+     {
+      "key": [
+       "KQ.i@DCE.p",
+       "120m->30m",
+       1793221200,
+       -1
+      ],
+      "field": "ret_r",
+      "a": 1.5732,
+      "b": 1.5731707317073171
+     }
+    ]
+   },
+   "metrics_run48": {
+    "n": 1791,
+    "net2t_avg_r": 0.126,
+    "cluster_se_net2": 0.046,
+    "net2t_sum_r": 225.97,
+    "mtm_dd_net2": 45.13,
+    "mtm_sharpe": 1.13,
+    "equal_dd_net2t": 225.97,
+    "peak_sym_unbe_r": 1.0,
+    "peak_sec_unbe_r": 5.0,
+    "peak_port_unbe_r": 7.0
+   },
+   "metrics_core": {
+    "n": 1791,
+    "net2t_avg_r": 0.126,
+    "cluster_se_net2": 0.046,
+    "net2t_sum_r": 225.97,
+    "mtm_dd_net2": 45.13,
+    "mtm_sharpe": 1.13,
+    "equal_dd_net2t": 225.97,
+    "peak_sym_unbe_r": 1.0,
+    "peak_sec_unbe_r": 5.0,
+    "peak_port_unbe_r": 7.0
+   }
+  }
+ },
+ "B_parity_vs_live_monitor": {
+  "pairs": 75,
+  "pairs_identical": 75,
+  "trades_core": 2628,
+  "trades_live": 2628,
+  "mismatch_pairs": []
+ },
+ "C_no_lookahead_truncation": {
+  "cases": 15,
+  "signal_mismatch": 0,
+  "exit_mismatch": 0,
+  "account_mismatch": 0,
+  "signals_checked": 2287,
+  "exits_checked": 2284,
+  "account_trades_checked": 1118,
+  "examples": [],
+  "truncation_cuts": [
+   "2025-03-12T10:37:00+08:00",
+   "2025-11-20T21:45:00+08:00",
+   "2026-08-05T14:20:00+08:00"
+  ],
+  "symbols": [
+   "DCE.p",
+   "SHFE.ni",
+   "INE.sc",
+   "CFFEX.IM",
+   "GFEX.lc"
+  ]
+ }
+}
