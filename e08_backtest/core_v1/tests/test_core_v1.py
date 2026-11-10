@@ -150,6 +150,99 @@ class TestCoreV1Spec17(unittest.TestCase):
         self.assertGreater(total_exits_checked, 1000)
         self.assertGreater(total_account_checked, 500)
 
+        # Part 3: Signal-anchored and exit-anchored truncation check (catches intra-macro peeking anywhere)
+        import random
+        import e08_backtest.core_v1.data as data_mod
+
+        def run_anchored_truncation_check(syms_subset: list[tuple[str, float]], n_per_pair: int = 3) -> tuple[int, int]:
+            rng = random.Random(59)
+            n_entry_checked = 0
+            n_exit_checked = 0
+            for code, tick_val in syms_subset:
+                sym_full = f"KQ.i@{code}"
+                for mtf, utf in LIVE_5_FRACTAL_PAIRS:
+                    ds_M, ds_m, pM, pm, mp, _ = load_pair_data(
+                        sym_full, mtf, utf, data_cutoff=cut_full, enable_live_tail=False
+                    )
+                    sigs, _ = generate_d3_minimal_combo_signals(
+                        pM, pm, ds_M, ds_m, mp, mtf, utf, symbol=sym_full, tick_size=tick_val
+                    )
+                    if not sigs:
+                        continue
+                    picks = rng.sample(sigs, min(n_per_pair, len(sigs)))
+                    last_ts = int(ds_m[-1]["time"])
+                    for s in picks:
+                        # (3a) Entry-anchored truncation: cut right at signal bar close timestamp
+                        cut_entry = int(s["entry_ts"]) + TF_SECONDS[utf]
+                        ds_M2, ds_m2, pM2, pm2, mp2, _ = load_pair_data(
+                            sym_full, mtf, utf, data_cutoff=cut_entry, enable_live_tail=True
+                        )
+                        sigs2, _ = generate_d3_minimal_combo_signals(
+                            pM2, pm2, ds_M2, ds_m2, mp2, mtf, utf, symbol=sym_full, tick_size=tick_val
+                        )
+                        by_key = {(int(x["entry_ts"]), int(x["side"])): x for x in sigs2}
+                        k_sig = (int(s["entry_ts"]), int(s["side"]))
+                        self.assertIn(k_sig, by_key, f"Anchored signal missing at {code} {mtf}->{utf} {k_sig}")
+                        for fld in ("entry_p", "risk", "river_state", "branch"):
+                            self.assertEqual(
+                                s[fld],
+                                by_key[k_sig][fld],
+                                f"Anchored signal field {fld} mismatch at {code} {mtf}->{utf} {k_sig}",
+                            )
+                        n_entry_checked += 1
+
+                        # (3b) Exit-anchored truncation: cut right at exit bar close timestamp
+                        sim_full = simulate_exit_x2(
+                            s, pm, ds_m, hold_bars_max=48, exit_mode="X2_stag48_unlim_runner"
+                        )
+                        if int(sim_full["exit_ts"]) < last_ts:
+                            cut_exit = int(sim_full["exit_ts"]) + TF_SECONDS[utf]
+                            ds_M3, ds_m3, pM3, pm3, mp3, _ = load_pair_data(
+                                sym_full, mtf, utf, data_cutoff=cut_exit, enable_live_tail=True
+                            )
+                            sigs3, _ = generate_d3_minimal_combo_signals(
+                                pM3, pm3, ds_M3, ds_m3, mp3, mtf, utf, symbol=sym_full, tick_size=tick_val
+                            )
+                            s3 = {(int(x["entry_ts"]), int(x["side"])): x for x in sigs3}.get(k_sig)
+                            self.assertIsNotNone(
+                                s3, f"Signal missing at exit cutoff for {code} {mtf}->{utf} {k_sig}"
+                            )
+                            assert s3 is not None
+                            sim_cut = simulate_exit_x2(
+                                s3, pm3, ds_m3, hold_bars_max=48, exit_mode="X2_stag48_unlim_runner"
+                            )
+                            for efld in ("exit_ts", "exit_reason", "ret_r"):
+                                self.assertEqual(
+                                    sim_full[efld],
+                                    sim_cut[efld],
+                                    f"Anchored exit field {efld} mismatch at {code} {mtf}->{utf} {k_sig}",
+                                )
+                            n_exit_checked += 1
+            return n_entry_checked, n_exit_checked
+
+        n_anc_entry, n_anc_exit = run_anchored_truncation_check(syms, n_per_pair=3)
+        self.assertGreaterEqual(n_anc_entry, 60)
+        self.assertGreaterEqual(n_anc_exit, 50)
+
+        # Part 4: Negative / mutation check — shifting macro-to-micro mapping by 1 bar MUST fail test_01
+        orig_map_fn = data_mod.build_macro_to_micro_map
+
+        def shifted_macro_to_micro_map(
+            ds_macro: list[dict[str, Any]],
+            ds_micro: list[dict[str, Any]],
+            macro_tf: str | None = None,
+            micro_tf: str | None = None,
+        ) -> dict[int, list[int]]:
+            mp = orig_map_fn(ds_macro, ds_micro, macro_tf, micro_tf)
+            return {k: mp.get(k - 1, []) for k in mp}
+
+        try:
+            data_mod.build_macro_to_micro_map = shifted_macro_to_micro_map
+            with self.assertRaises(AssertionError, msg="1-bar macro-to-micro lookahead shift must fail anchored check"):
+                run_anchored_truncation_check(syms[:1], n_per_pair=3)
+        finally:
+            data_mod.build_macro_to_micro_map = orig_map_fn
+
     def test_02_macro_to_micro_causal_alignment_and_240m_inference(self) -> None:
         """Test 2 (大小周期对齐): Micro bar at `t` never sees an unclosed macro bar; 240m is inferred as 240m."""
         self.assertEqual(infer_tf_label(self.ds_macro), "240m")
