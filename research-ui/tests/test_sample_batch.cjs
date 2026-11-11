@@ -15,7 +15,7 @@ assert.match(index, /id="sampleBatchBar"[^>]*><\/div>/, 'toolbar slot is in the 
 assert.match(server, /"\/sample-batch\.js"/, 'server.py whitelists /sample-batch.js');
 assert.match(app, /window\.SampleBatch\?window\.SampleBatch\.render\(shown,sampleRowHtml,\{strategy:s,rerender:renderSamples\}\):shown\.map\(sampleRowHtml\)\.join\(''\)/, 'renderSamples falls back to the plain list without the module');
 assert.match(app, /addEventListener\('click',async e=>\{if\(window\.SampleBatch\?\.handleClick\(e\)\)return;/, 'selection clicks are handled before opening a sample');
-assert.match(app, /window\.ResearchUI=\{renderSamples,/, 'renderSamples is exposed for the module');
+assert.match(app, /window\.ResearchUI=\{[^}]*\brenderSamples,/, 'renderSamples is exposed for the module');
 const moduleSource = fs.readFileSync(path.join(ui, 'static', 'sample-batch.js'), 'utf8');
 assert.doesNotMatch(moduleSource, /按日期分组|全选列表|>已选 /, 'toolbar shows only 清空 / 复制路径 / 复制路径+编号 (ZPJ 2026-11-09)');
 

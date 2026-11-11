@@ -43,8 +43,41 @@
 - 冻结前补第 4 处：第 1 条加锚定截断 + 反向测试（映射错一位必须报红）。脚本：`anchored_check.py`、`mutation_check3.py`（Run 59 文件夹）。
 - 已更新：Run 59 报告第 7 节、RUN_REGISTRY、NOW.md。D-08（周期同构、不锁死均线、离场结构由机器归纳并收集反例）已在本轮之前记入 DECISIONS。
 
+## 第三轮复核（antigravity 补完第 4 处）
+- 只改了测试文件：test_01 加了第 3 部分（锚定截断）和第 4 部分（映射错一位必须报红）。交易逻辑、baselines.py、report.py 的哈希都没变。17/17 通过，实盘 9/9 通过。
+- 从外面故意放错（映射错一位，550/1313 个信号变成偷看）：新的 test_01 立刻报红。合格。
+- 已知局限：错法 A（大河标签偷看下一根，只影响约 1.5% 的信号）在 75 个、300 个抽样下都没抓到，这是抽样检验的分辨率问题。大改动前用 `anchored_check.py` 加大抽样跑一次完整审计。
+- 变异结果分开存了：`mutation3_round2_results.json`（第二轮，从当时脚本输出原样转存）和 `mutation3_round3_results.json`（第三轮）。
+- 同一轮还定了一件事：git 由 antigravity 负责（ZPJ 11-10），已改宪法和 D-46；Claude 照旧不提交。
+
+## 冻结（ZPJ："claude 你这边直接冻结吧"）
+- 冻结前按代码实际行为更正了 README 的 R 值精度说明：`compute_comprehensive_metrics` 默认用 `ret_r_rounded4`，`compute_r_metrics` 用全精度，账户层以前者为准。README 顶部加了冻结声明。
+- `e08_backtest/core_v1/FROZEN.md` + `FROZEN.sha256`：11 个文件的哈希，核对命令 `cd e08_backtest/core_v1 && shasum -a 256 -c FROZEN.sha256`。所有文件已设为只读（`chmod a-w`，需要时可以恢复）。冻结后测试 17/17 通过。
+- 已更新：CORE_V1_SPEC 状态、DECISIONS D-53、RUN_REGISTRY（59）、NOW.md。git 交给 antigravity 提交（D-46），它还要在 MAINLINE_INDEX.md 补一行。
+
+## 冻结后的问答与样本编号（同一晚）
+- **为什么有了 Run 48 还要 core_v1**：Run 48 是一个策略（一道菜），core_v1 是共用的地基和尺子（厨房和秤）。做 core_v1 是为了三件事：不再每轮复制 900 行代码；"怎么写才对"由测试管住；多策略能用同一把尺子量。
+- **实盘跑 Run 48 和换 core_v1 结果一样吗**：一样。验收时和实盘程序 75/75 逐笔一致，账户 1791/1791。现在不用切；以后要切就先并行跑一段对账，并且要 ZPJ 同意（D-53）。
+- **样本编号**：查出同一个 S 号在 5 个研究里都有（例如 H-05 和 H-06 写的"S-0005"其实是两个不同的样本）。处理如下（ZPJ："你都直接改就行"，D-54）：
+  1. 宪法第 7 条：一律写全称 `STR-V2-xxxx/S-xxxx`。
+  2. `hypotheses.json` 每条加 `samples` 全称字段，补全 H-04~H-10，原文件已备份。
+  3. 研究台 `store.py` 新增 `_next_global_sample_number`：新样本取所有研究里最大的 S 号 + 1，下一个是 S-0340，旧样本不改名。加了测试。research-ui 测试 516 条只有 1 条失败，那条早就存在（模型复盘事件数，与这次改动无关），已交给 antigravity。**要 ZPJ 重启研究台才生效。**
+- git：改动文件清单写在 NOW.md，由 antigravity 提交。
+
+## 假说怎么测（ZPJ 问一个个测还是一起测、要不要等样本）
+- 答复：分组测。同一层的假说放一批，每条单独对照，不打包；不用等样本。回测用全部历史，样本只用来提出规则；但样本多了规则会更准，最值钱的是反例。反例可以让机器在全历史上找，再给 ZPJ 看像不像（想法池 #2）。
+- 解释了前向账本：从冻结那天起让规则假装下单、逐笔记账，是唯一不会骗人的考试；影子账本是给候选策略记的同一种账。
+- **三批方案**：`knowledge/TEST_PLAN_2026-11-10.md`。
+  - 第 1 批离场：X-T48 / X-T96 / X-CH3 / X-M20 / X-H10 / X-H11 / X-H12 / X-BRK，必须报砍掉的肥尾。
+  - 第 2 批入场：E-H06 / E-H08 / E-H11 / E-H12 / E-H05 / E-H03。
+  - 第 3 批：P-G120 / P-DRL / 分仓组合 4 个账户 + 影子账本。
+  - 每条只用一个最简版本、不调参；一批里报"共 N 条"；过关的还要 P3 不为负、没参与设计的品种同号。
+- 下一步：ZPJ 点头 → antigravity 按批跑 → Claude 每批复验。
+
 ## 下一步
-- ZPJ 把第 4 处的通知转给 antigravity → 补完 Claude 复核 → ZPJ 同意后冻结。
+- ~~等 ZPJ 点头冻结 core_v1~~ → 已冻结 core_v1.0.0（11-10）。
+- 以后的新研究（影子账本、只换离场、H-10）都基于 core_v1 做。
+- ~~ZPJ 把第 4 处的通知转给 antigravity → 补完 Claude 复核~~ → 已完成。
 - （第一轮）ZPJ 把通知转给 antigravity → antigravity 补 3 处 → Claude 复核测试改动（交易逻辑没变，不用重新对账）→ ZPJ 同意后冻结 core_v1。
 - 已更新：RUN_REGISTRY（59，下一个号 60）、NOW.md、CORE_V1_SPEC 状态、DECISIONS D-53。
 - NOW.md 里 antigravity 新加了一项：H-10，ZPJ 11-10 从棕榈油实战提炼的"10m G3 入场 + 5m 高潮乖离主动止盈"，待测。

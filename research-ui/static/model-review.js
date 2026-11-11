@@ -11,6 +11,7 @@
   const QUESTION_CHIPS = [
     ['Macro headwind', '🚫 大周期压制/为何入场', 'f0'],
     ['Missed re-entry', '❓ 止损后/漏单为何没再买', 'sync'],
+    ['entry timing 入场过早/过晚问题', '', 's3'],
     ['Exit timing', '📉 离场过早/过晚疑问', null],
     ['MA interaction', '💡 大小均线联动新假设', 'm35_carrier'],
     ['Chop / false break', '🌊 震荡假突破诱多/诱空', 'f2'],
@@ -106,10 +107,18 @@
   }
 
   const normSym = s => String(s || '').replace(/^tianqin:/i, '').trim();
+  // Called on every chart frame while panning; index the list once per download (15k+ cards) instead of filtering it.
+  let sigIndex = { list: null, map: null };
   function signalsFor(symbol, tf) {
     const sym = normSym(symbol), t = String(tf || '').trim().toLowerCase();
     if (!sym || !t) return [];
-    return (state.list?.cards || []).filter(c => normSym(c.symbol) === sym && String(c.micro_tf || '').toLowerCase() === t);
+    const cards = state.list?.cards || [];
+    if (sigIndex.list !== cards) {
+      const map = new Map();
+      for (const c of cards) { const k = normSym(c.symbol) + '|' + String(c.micro_tf || '').toLowerCase(); if (!map.has(k)) map.set(k, []); map.get(k).push(c); }
+      sigIndex = { list: cards, map };
+    }
+    return sigIndex.map.get(sym + '|' + t) || [];
   }
   function findNearbySignal(symbol, tf, barTime, barTimes = []) {
     const target = Number(barTime);
@@ -130,8 +139,19 @@
     return null;
   }
 
-  async function refreshList({ silent = false } = {}) {
-    try { state.list = await api('/api/model-review/cards'); state.error = null; }
+  // The card list is ~14 MB: concurrent callers share one download, and a list fetched in the last 15 s is
+  // reused (page start + entering the mode used to download it twice). force: data changed, always refetch.
+  let listInFlight = null, listAt = 0;
+  const prefetched = new Map(), PREFETCH_TTL = 20000;  // next-card prefetch (see fetchCard)
+  async function refreshList({ silent = false, force = false } = {}) {
+    if (force) prefetched.clear();  // a judgment / filing changed data: never reuse a copy fetched before it
+    if (listInFlight) { await listInFlight; if (!force) return; }
+    if (!force && state.list && Date.now() - listAt < 15000) { renderBadge(); if (state.on) renderQueue(); return; }
+    listInFlight = loadList({ silent }).finally(() => { listInFlight = null; });
+    return listInFlight;
+  }
+  async function loadList({ silent = false } = {}) {
+    try { state.list = await api('/api/model-review/cards'); state.error = null; listAt = Date.now(); }
     catch (err) { state.error = '模型复盘列表读取失败：' + err.message; if (!silent) toast(state.error); }
     try {
       const led = await api('/api/live-monitor/ledger');
@@ -200,19 +220,48 @@
   }
 
   // ---- card ----------------------------------------------------------------
+  function restoreDraftMap(card) {
+    const raw = card?.judgment?.draft_marks;
+    const out = {};
+    if (!raw || typeof raw !== 'object' || !root.ResearchUI?.sampleToDraft) return out;
+    for (const [k, val] of Object.entries(raw)) {
+      if (val && typeof val === 'object') out[k] = root.ResearchUI.sampleToDraft(val);
+    }
+    return out;
+  }
+  // The next cards down the queue are fetched in the background once a card is shown, so stepping through the
+  // queue does not wait on the server. A prefetched copy is used once, only while fresh (20 s).
+  function fetchCard(id) {
+    const hit = prefetched.get(id);
+    prefetched.delete(id);
+    if (hit && Date.now() - hit.at < PREFETCH_TTL) return hit.promise;
+    return api('/api/model-review/cards/' + encodeURIComponent(id));
+  }
+  function prefetchAfter(id) {
+    const rows = visible(), k = rows.findIndex(c => c.id === id);
+    if (k < 0) return;
+    for (const c of rows.slice(k + 1, k + 3)) {
+      if (prefetched.has(c.id)) continue;
+      const promise = api('/api/model-review/cards/' + encodeURIComponent(c.id));
+      promise.catch(() => prefetched.delete(c.id));
+      prefetched.set(c.id, { at: Date.now(), promise });
+    }
+  }
   async function openCard(id) {
     if (!id || state.loadingId || state.saving) return false;
     if (id !== state.curId && root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
     state.loadingId = id; renderQueue();
     try {
-      const card = await api('/api/model-review/cards/' + encodeURIComponent(id));
+      const card = await fetchCard(id);
       if (state.loadingId !== id) return false;
-      const ok = await root.ResearchUI?.loadModelReviewCard?.(card, card.datasets.micro, { strategyId: DRAW_STRATEGY });
+      const savedDrafts = restoreDraftMap(card);
+      const ok = await root.ResearchUI?.loadModelReviewCard?.(card, card.datasets.micro, { strategyId: DRAW_STRATEGY, draft: savedDrafts.micro || null });
       if (ok === false) throw new Error('图表载入失败');
       state.curId = id; state.card = card;
-      Object.assign(state, { macroIdx: 0, mainIsMicro: true, drafts: {}, escBackup: null, remarkArmed: false });
+      Object.assign(state, { macroIdx: 0, mainIsMicro: true, drafts: savedDrafts, escBackup: null, remarkArmed: false });
       if (!Object.prototype.hasOwnProperty.call(state.remark, id) && card.judgment?.remark_entry_time != null) state.remark[id] = card.judgment.remark_entry_time;
       renderMacro(); applyMine();
+      setTimeout(() => prefetchAfter(id), 0);
       return true;
     } catch (err) { toast('打开卡片失败：' + err.message); return false; }
     finally { if (state.loadingId === id) state.loadingId = null; renderQueue(); renderSide(); renderBanner(); }
@@ -276,6 +325,32 @@
     renderMacro(); renderBanner(); renderGates(); applyMine();
   }
 
+  function serializeDraftMarks() {
+    if (!state.card) return null;
+    const out = {};
+    const trigT = state.card.micro?.trigger_time ?? null;
+    for (const v of tfDrafts()) {
+      const d = v.draft;
+      if (!d) continue;
+      const segs = (d.ma_segments || []).map(s => ({ id: String(s.id), period: Number(s.period), start_time: s.start_time, end_time: s.end_time, semantic_role: s.semantic_role, annotation_role: s.annotation_role, note: String(s.note || '') }));
+      const hasUserSeg = segs.some(s => !String(s.id).startsWith('model-'));
+      const hasEntryBox = isBox(d.entry_candles);
+      const hasExitBox = isBox(d.exit_candles);
+      const hasCustomMainT = d.main_judgment_time != null && (v.key !== 'micro' || d.main_judgment_time !== trigT);
+      if (hasUserSeg || hasEntryBox || hasExitBox || hasCustomMainT) {
+        out[v.key] = {
+          tf: v.tf,
+          dataset_id: v.dataset?.dataset_id || null,
+          ma_segments: segs,
+          main_judgment_time: d.main_judgment_time ?? null,
+          entry_candles: hasEntryBox ? { ...d.entry_candles } : null,
+          exit_candles: hasExitBox ? { ...d.exit_candles } : null,
+        };
+      }
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
   async function postJudgment(label, extra = {}) {
     const card = state.card;
     if (!card || state.saving) return false;
@@ -283,16 +358,17 @@
     const liveNote = $('mrNote') ? $('mrNote').value : (prev.note ?? '');
     const liveHyp = $('mrHypothesis') ? ($('mrHypothesis').value || null) : (prev.hypothesis_id ?? null);
     const remark = Object.prototype.hasOwnProperty.call(state.remark, card.card_id) ? state.remark[card.card_id] : (prev.remark_entry_time ?? null);
+    const draftMarks = serializeDraftMarks() || prev.draft_marks || null;
     const body = label === 'clear'
-      ? { label: 'clear', reasons: [], note: '', hypothesis_id: null, remark_entry_time: remark }
-      : { label, reasons: extra.reasons ?? (prev.reasons || []), note: extra.note ?? liveNote, hypothesis_id: extra.hypothesis_id !== undefined ? extra.hypothesis_id : liveHyp, remark_entry_time: remark };
+      ? { label: 'clear', reasons: [], note: '', hypothesis_id: null, remark_entry_time: remark, draft_marks: null }
+      : { label, reasons: extra.reasons ?? (prev.reasons || []), note: extra.note ?? liveNote, hypothesis_id: extra.hypothesis_id !== undefined ? extra.hypothesis_id : liveHyp, remark_entry_time: remark, draft_marks: draftMarks };
     state.saving = true; renderSide();
     try {
       const next = await api('/api/model-review/cards/' + encodeURIComponent(card.card_id) + '/judgment', { method: 'POST', body: JSON.stringify(body) });
       if (state.card?.card_id !== card.card_id) return false;
       state.card = next;
       applyMine();
-      void refreshList({ silent: true });
+      void refreshList({ silent: true, force: true });
       return true;
     } catch (err) { toast('保存判断失败：' + err.message); return false; }
     finally { state.saving = false; renderSide(); renderBanner(); }
@@ -480,7 +556,7 @@
       f.on = {};
       root.ResearchUI?.clearModelReviewDirty?.();
       toast('已存入：' + res.saved.map(x => x.strategy_id + ' ' + x.sample_id).join('，') + (overlapNotes.length ? ' · ' + overlapNotes[0] : ''));
-      void refreshList({ silent: true });
+      void refreshList({ silent: true, force: true });
       return true;
     } catch (err) { toast('存入失败，草稿已保留：' + err.message); return false; }
     finally { state.saving = false; renderSide(); }
@@ -489,6 +565,8 @@
   // ---- paper-ledger position of each card (shown on the queue rows; ZPJ 2026-11-09) ----
   // The ledger's own numbers: status, R and the % move from entry to exit (or to the last price while open).
   function position(c) {
+    // The server re-checks open ledger trades against the newest bars; a stale ledger's frozen profit is not shown.
+    if (c?.result?.ledger_stale) return { status: c.result.status, pct: c.result.pct ?? null, R: c.result.R, reason: c.result.reason, stale: true };
     for (const p of c?.pairs || []) {
       const r = state.ledgerBySignal[p.signal_id];
       if (!r) continue;
@@ -506,6 +584,7 @@
   function positionBadge(c) {
     const p = position(c);
     if (!p) return '<span class="mr-pos none">未入账</span>';
+    if (p.status === 'stale') return '<span class="mr-pos stale" title="虚拟账本停在入场后不久，没有跟上最新行情；打开卡片会按同一套离场规则用最新K线重算">账本未更新</span>';
     const cls = p.pct == null ? '' : p.pct >= 0 ? 'up' : 'down';
     return p.status === 'open'
       ? `<span class="mr-pos open" title="持仓中 · 浮动 ${fmtR(p.R)}">持仓 <b class="${cls}">${fmtPct(p.pct)}</b></span>`
@@ -598,10 +677,11 @@
   function resultBlock(c) {
     if (!c.model) return '<div class="mr-wait">No model trade for this card. <span class="mr-zh">本卡没有模型交易。</span></div>';
     const m = c.model;
+    const staleNote = m.ledger_stale ? `<div class="mr-hint mr-stale">The paper ledger stopped at ${esc(fmtT(m.ledger_last_time))} (it showed ${fmtR(m.ledger_R)}); this result is re-simulated with the same exit rules over the newest bars. <span class="mr-zh">虚拟账本停在 ${esc(fmtT(m.ledger_last_time))}（当时显示 ${fmtR(m.ledger_R)}），没跟上后面的行情；这里按同一套离场规则用最新K线重算。</span></div>` : '';
     const r = m.status === 'open'
       ? `<div class="mr-big">open <span class="mr-zh">持仓中</span> ${rPct(m.R, m.risk, m.entry)}</div><div class="mr-hint">The ledger has not closed it yet; the card refreshes once it does. 账本还没平仓，平仓后卡片会更新。</div>`
       : `<div class="mr-big ${Number(m.R) >= 0 ? 'up' : 'down'}">${rPct(m.R, m.risk, m.entry)}</div>`;
-    return `<div class="mr-block"><div class="mr-title">Model trade <span class="mr-zh">模型交易</span> · ${esc(c.version?.label || '')}</div>${r}
+    return `<div class="mr-block"><div class="mr-title">Model trade <span class="mr-zh">模型交易</span> · ${esc(c.version?.label || '')}</div>${r}${staleNote}
       <table class="lm-pos-table"><tr><td>Exit 离场</td><td>${esc(EXIT_NAMES[m.reason] || m.reason || '—')}</td></tr>
       <tr><td>Entry → exit 进 → 出</td><td>${esc(m.entry)} → ${esc(m.exit_price ?? m.last_price ?? '—')}</td></tr>
       <tr><td>Stop 止损 (1R)</td><td>${esc(m.stop0)} (${esc(m.risk)})</td></tr><tr><td>Bars held 持仓根数</td><td>${esc(m.bars_held ?? '—')}${m.exit_time ? ` <button type="button" class="quiet-btn" data-mr-act="jump-exit" title="定位到离场K线">📍看离场</button>` : ''} <button type="button" class="quiet-btn" data-mr-act="jump-entry" title="定位到入场K线">📍看入场</button></td></tr></table>
@@ -698,7 +778,9 @@
     const j = c.judgment, ev = c.event;
     const activeLabel = j?.label || 'question';
     const baseList = REASONS[activeLabel] || QUESTION_CHIPS;
-    const customList = (state.custom[activeLabel] || state.custom.question || []).map(t => [t, '', null]);
+    const baseKeys = new Set(baseList.map(x => x[0]));
+    const mergedCustom = Array.from(new Set([...(state.custom[activeLabel] || []), ...(state.custom.question || []), ...(state.list?.saved_reasons || []), ...(j?.reasons || [])])).filter(t => t && !baseKeys.has(t));
+    const customList = mergedCustom.map(t => [t, '', null]);
     const list = baseList.concat(customList);
     const timingSpan = j?.timing === 'pre_exit'
       ? ' · <span class="up">⚡ 出结果前打标 (pre_exit)</span>'
@@ -900,7 +982,7 @@
       if (f) { state.filters[f.dataset.mrFilter] = f.dataset.mrValue; renderBadge(); renderQueue(); return; }
       const card = e.target.closest('[data-mr-card]');
       if (card) { void openCard(card.dataset.mrCard); return; }
-      if (e.target.closest('[data-mr-act="refresh"]')) void refreshList();
+      if (e.target.closest('[data-mr-act="refresh"]')) void refreshList({ force: true });
       else if (e.target.closest('[data-mr-act="ledger-page"]')) void openLedgerPage();
     });
     $('modelReviewQueue')?.addEventListener('input', e => {

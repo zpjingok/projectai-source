@@ -129,7 +129,48 @@ def _canonical_timeframe(value):
     aliases = {"m1":"1m", "m3":"3m", "m5":"5m", "m10":"10m", "m15":"15m", "m30":"30m", "m60":"60m", "m120":"120m", "m240":"240m", "1h":"60m", "2h":"120m", "4h":"240m", "d1":"1d", "w1":"1w", "mo1":"1mo", "mn1":"1mo"}
     return aliases.get(value, value)
 
+_PROJECTION_CACHE = OrderedDict()
+_PROJECTION_LOCK = threading.Lock()
+
+
+def _sample_files_signature(store):
+    """Stat token of the strategy index and every sample file; changes whenever a sample is saved or deleted."""
+    def token(path):
+        try:
+            st = path.stat()
+            return (st.st_mtime_ns, st.st_size)
+        except OSError:
+            return None
+    sig = [token(store.index)]
+    for strategy in store.list():
+        item = store._item(strategy["id"])
+        root = store._machine_dir(item, "samples")
+        sig.append((strategy["id"], tuple((str(n), token(root / (str(n) + ".json"))) for n in item.get("sample_ids", []))))
+    return tuple(sig)
+
+
 def _saved_annotation_projection(store, contract_id, timeframe):
+    """Cached per (contract, timeframe) until any sample file changes: the live chart asks on every contract /
+    timeframe switch, and the uncached version parses every sample file of every strategy each time."""
+    if not (hasattr(store, "_item") and hasattr(store, "_machine_dir") and hasattr(store, "index")):
+        return _saved_annotation_projection_uncached(store, contract_id, timeframe)
+    key = (str(store.root), contract_id, _canonical_timeframe(timeframe))
+    sig = _sample_files_signature(store)
+    with _PROJECTION_LOCK:
+        hit = _PROJECTION_CACHE.get(key)
+        if hit and hit[0] == sig:
+            _PROJECTION_CACHE.move_to_end(key)
+            return hit[1]
+    result = _saved_annotation_projection_uncached(store, contract_id, timeframe)
+    with _PROJECTION_LOCK:
+        _PROJECTION_CACHE[key] = (sig, result)
+        _PROJECTION_CACHE.move_to_end(key)
+        while len(_PROJECTION_CACHE) > 64:
+            _PROJECTION_CACHE.popitem(last=False)
+    return result
+
+
+def _saved_annotation_projection_uncached(store, contract_id, timeframe):
     """Lightweight projection for the live chart; deliberately never loads snapshots."""
     rows, errors = [], []
     for strategy in store.list():
@@ -168,6 +209,12 @@ def _saved_annotation_projection(store, contract_id, timeframe):
                 view["purpose"] = sample.get("purpose", strategy.get("purpose", "entry"))
                 for key in ("context", "entry_ma", "entry_candles", "exit_ma", "exit_candles", "entry_region", "overall_range"):
                     if key in sample: view[key] = box(sample.get(key))
+                for key in ("extra_entry_candles", "extra_exit_candles"):
+                    if sample.get(key): view[key] = [{**box(b), "id": b.get("id")} for b in sample[key] if isinstance(b, dict)]
+                if sample.get("pullback_end_points"):
+                    view["pullback_end_points"] = [{k: x.get(k) for k in ("id", "time", "note")} for x in sample["pullback_end_points"] if isinstance(x, dict)]
+                synced = ((sample.get("research_meta") or {}).get("synced_from") or {}).get("sample")
+                if synced: view["synced_from"] = synced
                 for key in ("entry_stop_loss",):
                     if key in sample: view[key] = box(sample.get(key))
                 view["add_position_points"] = [{key: point.get(key) for key in ("id", "time", "price", "note") if key in point}
@@ -592,6 +639,19 @@ def prepare_copied_sample(store, sid, payload):
     return copied, trusted
 
 
+def _sync_evolution(store, sid, sample):
+    """After a 行情演变 case is saved / deleted, file its parts into the sub-studies (evolution_sync.py)."""
+    if not isinstance(sample, dict) or sample.get("purpose") != "evolution":
+        return {}
+    import evolution_sync
+    try:
+        trusted = None if sample.get("deleted") else _trusted_snapshot(store, sid, sample)
+        return {"sync": evolution_sync.sync_case(store, sid, sample, trusted=trusted, bind=bind_strategy_context,
+                                                 enrich=lambda payload, data: enrich_sample(payload, data))}
+    except Exception as exc:  # the case itself is saved; report, never fail the request
+        _log_unexpected(exc)
+        return {"sync": {"errors": [{"error": str(exc)}], "created": [], "updated": [], "deleted": []}}
+
 def bind_strategy_context(store, sid, payload, *, old=None):
     """Derive immutable research semantics from the trusted strategy record."""
     strategy = store._item(sid)
@@ -685,7 +745,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -739,7 +799,7 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5]=="annotation-geometry":
                 sid,sample_id=parts[2],parts[4]
                 strategy=next(x for x in self.store.list() if x["id"]==sid)
-                sample=next(x for x in self.store.samples(sid) if x.get("id")==sample_id)
+                sample=self.store.sample(sid,sample_id)  # one file, not all of the strategy's samples
                 try:
                     _,snapshot=load_verified_snapshot(self.store.project,self.store._folder_path(strategy),sample)
                     self.send(build_saved_annotation_geometry(sample,snapshot))
@@ -972,7 +1032,8 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError("linked entry sample not found")
                     if origin_entry.get("contract_id") != b.get("contract_id") or origin_entry.get("timeframe") != b.get("timeframe"):
                         raise ValueError("linked entry sample must match contract_id and timeframe")
-                self.send({"sample":self.store.add_sample(parts[2],enrich_sample(b, data, allow_legacy_unanchored=allow_legacy), render_chart=render_chart),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])},201); return
+                saved=self.store.add_sample(parts[2],enrich_sample(b, data, allow_legacy_unanchored=allow_legacy), render_chart=render_chart)
+                self.send({"sample":saved,"strategy":next(x for x in self.store.list() if x["id"]==parts[2]),**_sync_evolution(self.store, parts[2], saved)},201); return
             if len(parts)==4 and parts[0:2]==["api","strategies"] and parts[3]=="batches":
                 self.store._item(parts[2])
                 self.send({"error":"batch_creation_retired","message":"当前研究不再创建批次；连续研究请从研究进度入口更新当前研究资料。","replacement":"POST /api/strategies/{strategy_id}/research/refresh","migration":"python scripts/migrate_continuous.py --dry-run"},410); return
@@ -1021,7 +1082,8 @@ class Handler(BaseHTTPRequestHandler):
                     trusted = _trusted_snapshot(self.store, parts[2], old)
                 if old.get("purpose") == "evolution" and trusted is None:
                     raise ValueError("evolution frozen snapshot is required")
-                self.send({"sample":self.store.update_sample(parts[2],parts[4],enrich_sample(merged,trusted,allow_legacy_unanchored=allow_legacy), expected_revision=expected_revision, correction=correction, render_chart=render_chart),"strategy":next(x for x in self.store.list() if x["id"]==parts[2])}); return
+                saved=self.store.update_sample(parts[2],parts[4],enrich_sample(merged,trusted,allow_legacy_unanchored=allow_legacy), expected_revision=expected_revision, correction=correction, render_chart=render_chart)
+                self.send({"sample":saved,"strategy":next(x for x in self.store.list() if x["id"]==parts[2]),**_sync_evolution(self.store, parts[2], saved)}); return
             self.send({"error":"not_found"},404)
         except Exception as e:
             _log_unexpected(e)
@@ -1054,7 +1116,7 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts)==3 and parts[:2]==["api","strategies"]:
                 result=self.matching().delete_strategy(parts[2],delete_folder=b.get("delete_folder",False),expected_folder_path=b.get("expected_folder_path"))
                 self.send({"deleted":True,**result}); return
-            if len(parts)==5 and parts[:2]==["api","strategies"] and parts[3]=="samples": self.store.delete_sample(parts[2],parts[4]); self.send({"deleted":True,"strategy":next(x for x in self.store.list() if x["id"]==parts[2])}); return
+            if len(parts)==5 and parts[:2]==["api","strategies"] and parts[3]=="samples": gone=self.store.delete_sample(parts[2],parts[4]); self.send({"deleted":True,"strategy":next(x for x in self.store.list() if x["id"]==parts[2]),**_sync_evolution(self.store, parts[2], gone)}); return
             self.send({"error":"not_found"},404)
         except Exception as e:
             _log_unexpected(e)
@@ -1067,5 +1129,12 @@ def main():
     import argparse
     ap=argparse.ArgumentParser(); ap.add_argument("--port",type=int,default=int(os.environ.get("RESEARCH_UI_PORT","8780"))); ap.add_argument("--storage-root",type=Path,default=None); args=ap.parse_args()
     Handler.store=Store(PROJECT,args.storage_root)
+    def warm_model_review():
+        # The first Model Review list after a restart reads every signal, the ledger and the newest bars (~5 s);
+        # do it in the background so opening the queue is not the one that waits.
+        try: model_review.ModelReview(PROJECT, Handler.store.root).list_cards()
+        except Exception as exc: traceback.print_exception(exc, file=sys.stderr)
+    if os.environ.get("RESEARCH_UI_NO_WARMUP")!="1":
+        threading.Thread(target=warm_model_review,name="model-review-warmup",daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1",args.port),Handler).serve_forever()
 if __name__=="__main__": main()

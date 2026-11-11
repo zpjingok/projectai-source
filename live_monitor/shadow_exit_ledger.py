@@ -1,0 +1,502 @@
+"""Shadow Paper Ledgers for Exit Candidates X-CH3 (Primary) and X-M20 (D-19).
+
+Tracks X-CH3 and X-M20 alongside active baseline X-0 from forward_freeze_date (2026-11-09)
+using their exact Run 60 parameters on core_v1.0.0, without modifying live_monitor/config.json
+or the active X-0 ledger in live_monitor/state/positions.json.
+Each shadow ledger accumulates forward closed trades toward the 100-trade evaluation target.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+PROJECT_ROOT = HERE.parent
+for p in (HERE, PROJECT_ROOT, PROJECT_ROOT / "research-ui"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+import data_adapter
+from e08_backtest import core_v1 as core
+from paper_ledger import _atomic_write_json
+from signal_detector import normalize_completed_bars
+
+BJ = dt.timezone(dt.timedelta(hours=8))
+FORWARD_FREEZE_DATE = "2026-11-09"
+# Note: data_adapter stores Beijing wall-clock times as UTC epoch seconds
+FORWARD_FREEZE_TS = int(dt.datetime(2026, 11, 9, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
+TARGET_CLOSED_TRADES = 100
+
+
+def _finalize_shadow_trade(
+    tr: dict[str, Any],
+    ds_micro: list[dict[str, Any]],
+    tf_sec: int,
+    final_exit_idx: int,
+    final_exit_p: float,
+    leg1_closed: bool,
+    leg1_exit_p: float,
+    use_half_scale: bool,
+    breakeven_idx: int | None,
+    best_fav: float,
+    exit_reason: str,
+    still_open: bool,
+) -> dict[str, Any]:
+    side = int(tr["side"])
+    entry_idx = int(tr["entry_idx"])
+    entry_p = float(tr["entry_p"])
+    risk = float(tr["risk"])
+
+    if use_half_scale:
+        r1 = ((entry_p - leg1_exit_p) if side == -1 else (leg1_exit_p - entry_p)) / risk
+        r2 = ((entry_p - final_exit_p) if side == -1 else (final_exit_p - entry_p)) / risk
+        total_r = 0.5 * r1 + 0.5 * r2
+        pnl = total_r * risk
+    else:
+        total_r = ((entry_p - final_exit_p) if side == -1 else (final_exit_p - entry_p)) / risk
+        pnl = total_r * risk
+
+    tick_size = float(tr.get("tick_size", 1.0))
+    stop_ticks = max(risk / tick_size, 1.0)
+    cost_1t_r = 1.0 / stop_ticks
+    cost_2t_r = 2.0 / stop_ticks
+    net_1t_r = total_r - cost_1t_r
+    net_2t_r = total_r - cost_2t_r
+
+    entry_open_ts = int(ds_micro[entry_idx]["time"])
+    exit_open_ts = int(ds_micro[final_exit_idx]["time"])
+    entry_close_ts = entry_open_ts + tf_sec
+    exit_close_ts = exit_open_ts + tf_sec
+    breakeven_close_ts = (int(ds_micro[breakeven_idx]["time"]) + tf_sec) if breakeven_idx is not None else None
+
+    return {
+        "signal_id": tr.get("signal_id", f"{tr.get('sym')}_{tr.get('pair')}_{entry_open_ts}_{side}"),
+        "symbol": tr.get("sym"),
+        "name": tr.get("name", tr.get("sym")),
+        "pair": tr.get("pair"),
+        "macro_tf": tr.get("macro_tf"),
+        "micro_tf": tr.get("micro_tf"),
+        "side": side,
+        "direction": "long" if side == 1 else "short",
+        "entry_idx": entry_idx,
+        "exit_idx": final_exit_idx,
+        "bars_held": final_exit_idx - entry_idx,
+        "signal_time": entry_open_ts,
+        "signal_source_time": ds_micro[entry_idx].get("source_time", ""),
+        "entry_close_ts": entry_close_ts,
+        "exit_time": exit_open_ts,
+        "exit_source_time": ds_micro[final_exit_idx].get("source_time", ""),
+        "exit_close_ts": exit_close_ts,
+        "breakeven_idx": breakeven_idx,
+        "breakeven_close_ts": breakeven_close_ts,
+        "entry_price": round(entry_p, 4),
+        "exit_price": round(final_exit_p, 4),
+        "risk": round(risk, 4),
+        "stop_ticks": round(stop_ticks, 2),
+        "pnl": round(pnl, 4),
+        "ret_r": round(total_r, 4),
+        "net_1t_r": round(net_1t_r, 4),
+        "net_2t_r": round(net_2t_r, 4),
+        "best_fav_r": round(best_fav / risk, 4),
+        "exit_reason": "open_live_tail" if still_open else exit_reason,
+        "still_open": still_open,
+        "status": "OPEN" if still_open else "CLOSED",
+    }
+
+
+def simulate_shadow_exit(
+    tr: dict[str, Any],
+    scheme_code: str,
+    prep_micro: dict[str, Any],
+    ds_micro: list[dict[str, Any]],
+    prep_macro: dict[str, Any],
+    micro_to_closed_macro: list[int],
+    enable_live_tail: bool = True,
+) -> dict[str, Any]:
+    """Simulate X-0, X-CH3, or X-M20 using exact Run 60 parameters on core_v1."""
+    O_m, H_m, L_m, C_m = prep_micro["O"], prep_micro["H"], prep_micro["L"], prep_micro["C"]
+    M_m, A_m = prep_micro["M"], prep_micro["A"]
+    valid_m = prep_micro["valid"]
+    n_micro = prep_micro["n"]
+
+    side = int(tr["side"])
+    entry_idx = int(tr["entry_idx"])
+    entry_p = float(tr["entry_p"])
+    risk = float(tr["risk"])
+    init_sl_p = (entry_p + risk) if side == -1 else (entry_p - risk)
+    micro_tf = str(tr.get("micro_tf") or core.infer_tf_label(ds_micro))
+    tf_sec = core.TF_SECONDS.get(micro_tf, 3600)
+
+    sl_p = init_sl_p
+    leg2_sl_p = init_sl_p
+    breakeven_idx: int | None = None
+    best_fav = 0.0
+    leg1_closed = False
+    leg1_exit_p = entry_p
+    final_exit_p = entry_p
+    final_exit_idx = entry_idx
+    exit_reason = "time"
+    exited = False
+
+    end_idx = min(entry_idx + 9999, n_micro - 1)
+    use_half_scale = scheme_code == "X-0"
+
+    for cur_i in range(entry_idx + 1, end_idx + 1):
+        if not valid_m[cur_i]:
+            continue
+        om, hm, lm, cm = O_m[cur_i], H_m[cur_i], L_m[cur_i], C_m[cur_i]
+        active_sl = leg2_sl_p if (use_half_scale and leg1_closed) else sl_p
+
+        if (side == -1 and om >= active_sl) or (side == 1 and om <= active_sl):
+            final_exit_p = om
+            final_exit_idx = cur_i
+            if use_half_scale and not leg1_closed:
+                leg1_closed = True
+                leg1_exit_p = om
+            exit_reason = "sl_gap"
+            exited = True
+            break
+
+        if (side == -1 and hm >= active_sl) or (side == 1 and lm <= active_sl):
+            final_exit_p = active_sl
+            final_exit_idx = cur_i
+            if use_half_scale and not leg1_closed:
+                leg1_closed = True
+                leg1_exit_p = active_sl
+            exit_reason = "sl_normal"
+            exited = True
+            break
+
+        fav = (entry_p - lm) if side == -1 else (hm - entry_p)
+        if fav > best_fav:
+            best_fav = fav
+
+        bars_held = cur_i - entry_idx
+
+        if scheme_code == "X-0":
+            brk_ma20 = (
+                (cm > M_m[20][cur_i] and M_m[5][cur_i] > M_m[20][cur_i])
+                if side == -1
+                else (cm < M_m[20][cur_i] and M_m[5][cur_i] < M_m[20][cur_i])
+            )
+            if not leg1_closed and best_fav >= 2.0 * risk:
+                leg1_closed = True
+                leg1_exit_p = (entry_p - 2.0 * risk) if side == -1 else (entry_p + 2.0 * risk)
+
+            if leg1_closed and best_fav >= 3.0 * risk and brk_ma20:
+                final_exit_p = cm
+                final_exit_idx = cur_i
+                exit_reason = "leg2_ma20_cross"
+                exited = True
+                break
+
+            new_leg2_sl = leg2_sl_p
+            if best_fav >= 4.0 * risk:
+                t2 = (entry_p - 0.55 * best_fav) if side == -1 else (entry_p + 0.55 * best_fav)
+                new_leg2_sl = min(new_leg2_sl, t2) if side == -1 else max(new_leg2_sl, t2)
+            elif best_fav >= 2.0 * risk:
+                b2 = (entry_p - 0.3 * risk) if side == -1 else (entry_p + 0.3 * risk)
+                new_leg2_sl = min(new_leg2_sl, b2) if side == -1 else max(new_leg2_sl, b2)
+
+            if leg1_closed and new_leg2_sl != leg2_sl_p:
+                if breakeven_idx is None and ((side == -1 and new_leg2_sl <= entry_p) or (side == 1 and new_leg2_sl >= entry_p)):
+                    breakeven_idx = cur_i
+                post_peak_adv = (hm if cm > om else cm) if side == -1 else (lm if cm < om else cm)
+                if (side == -1 and post_peak_adv >= new_leg2_sl) or (side == 1 and post_peak_adv <= new_leg2_sl):
+                    final_exit_p = new_leg2_sl
+                    final_exit_idx = cur_i
+                    exit_reason = "sl_intrabar_retrace"
+                    exited = True
+                    break
+            leg2_sl_p = new_leg2_sl
+            final_exit_p = cm
+            final_exit_idx = cur_i
+            if not leg1_closed:
+                leg1_exit_p = cm
+                if bars_held >= 48:
+                    exit_reason = "stagnant_no2r_48"
+                    exited = True
+                    break
+
+        elif scheme_code == "X-CH3":
+            final_exit_p = cm
+            final_exit_idx = cur_i
+            if best_fav < 2.0 * risk and bars_held >= 48:
+                exit_reason = "stagnant_no2r_48"
+                exited = True
+                break
+
+            # Strict causal X-CH3 (D-56 / Run 67): compute new_sl at bar close using A_m[cur_i];
+            # effective starting NEXT bar (cur_i + 1), never exit on bar cur_i via new_sl.
+            at_cur = A_m[cur_i]
+            if best_fav >= 3.0 * risk and at_cur is not None and at_cur > 0:
+                best_p = (entry_p - best_fav) if side == -1 else (entry_p + best_fav)
+                cand_sl = (best_p + 3.0 * float(at_cur)) if side == -1 else (best_p - 3.0 * float(at_cur))
+                new_sl = min(sl_p, cand_sl) if side == -1 else max(sl_p, cand_sl)
+                if new_sl != sl_p:
+                    if breakeven_idx is None:
+                        if (side == -1 and new_sl <= entry_p) or (side == 1 and new_sl >= entry_p):
+                            breakeven_idx = cur_i
+                    sl_p = new_sl
+
+        elif scheme_code == "X-M20":
+            if best_fav >= 2.0 * risk:
+                t_mac = micro_to_closed_macro[cur_i]
+                if 0 <= t_mac < prep_macro["n"] and prep_macro["valid"][t_mac] and prep_macro["M"][20][t_mac] is not None:
+                    c_mac = prep_macro["C"][t_mac]
+                    m20_mac = prep_macro["M"][20][t_mac]
+                    if (side == 1 and c_mac < m20_mac) or (side == -1 and c_mac > m20_mac):
+                        final_exit_p = cm
+                        final_exit_idx = cur_i
+                        exit_reason = "macro_ma20_rev_cross"
+                        exited = True
+                        break
+            final_exit_p = cm
+            final_exit_idx = cur_i
+            if best_fav < 2.0 * risk and bars_held >= 48:
+                exit_reason = "stagnant_no2r_48"
+                exited = True
+                break
+
+    still_open = bool(enable_live_tail and (not exited) and final_exit_idx == (n_micro - 1))
+    return _finalize_shadow_trade(
+        tr=tr,
+        ds_micro=ds_micro,
+        tf_sec=tf_sec,
+        final_exit_idx=final_exit_idx,
+        final_exit_p=final_exit_p,
+        leg1_closed=leg1_closed,
+        leg1_exit_p=leg1_exit_p,
+        use_half_scale=use_half_scale,
+        breakeven_idx=breakeven_idx,
+        best_fav=best_fav,
+        exit_reason=exit_reason,
+        still_open=still_open,
+    )
+
+
+def _summarize_trades(trades: list[dict[str, Any]], ref_closed_by_id: dict[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+    open_pos = [t for t in trades if t.get("still_open")]
+    closed_pos = [t for t in trades if not t.get("still_open")]
+    n_c = len(closed_pos)
+    gross_sum = round(sum(float(t["ret_r"]) for t in closed_pos), 2)
+    net1_sum = round(sum(float(t["net_1t_r"]) for t in closed_pos), 2)
+    net2_sum = round(sum(float(t["net_2t_r"]) for t in closed_pos), 2)
+    net2_avg = round(net2_sum / n_c, 3) if n_c > 0 else 0.0
+    win_rate = round(sum(1 for t in closed_pos if float(t["net_2t_r"]) > 0) / n_c * 100.0, 1) if n_c > 0 else 0.0
+
+    paired_n = 0
+    paired_delta_net2t = 0.0
+    if ref_closed_by_id is not None:
+        for t in closed_pos:
+            sid = t["signal_id"]
+            if sid in ref_closed_by_id:
+                paired_n += 1
+                paired_delta_net2t += float(t["net_2t_r"]) - float(ref_closed_by_id[sid]["net_2t_r"])
+
+    return {
+        "closed_count": n_c,
+        "open_count": len(open_pos),
+        "target_closed_trades": TARGET_CLOSED_TRADES,
+        "progress_to_100_pct": round(min(100.0, n_c / TARGET_CLOSED_TRADES * 100.0), 1),
+        "win_rate_net2t_pct": win_rate,
+        "gross_sum_r": gross_sum,
+        "net1t_sum_r": net1_sum,
+        "net2t_sum_r": net2_sum,
+        "net2t_avg_r": net2_avg,
+        "paired_closed_n": paired_n,
+        "paired_delta_net2t_r": round(paired_delta_net2t, 2),
+        "open_positions": sorted(open_pos, key=lambda x: int(x["signal_time"]), reverse=True),
+        "closed_positions": sorted(closed_pos, key=lambda x: int(x["exit_close_ts"]), reverse=True),
+    }
+
+
+def render_shadow_dashboard_md(payload: dict[str, Any]) -> str:
+    lines = [
+        "# 影子离场纸面账本看板（D-19：X-CH3 主候选 & X-M20 对照 X-0）",
+        "",
+        f"- **更新时间**：`{payload['updated_at']}`",
+        f"- **前向冻结起点**：`{payload['forward_freeze_date']}`（`ts >= {payload['forward_freeze_ts']}`，不改实盘 `live_monitor/config.json`）",
+        f"- **评估门槛（D-17 / D-18 / D-19）**：各攒满 `{TARGET_CLOSED_TRADES}` 笔前向已平仓单后，按扣 2 tick 逐笔配对（`z >= 2`）及同等回撤收益不劣化评估是否切换。",
+        "",
+        "## 1. 2026-11-09 起前向样本外账本进度（Forward OOS >= 2026-11-09）",
+        "",
+        "| 账本编号 | 角色说明 | 已平仓 / 目标 | 进度 | 在途持仓 | 扣1t SumR | 扣2t SumR | 扣2t AvgR | 相对 X-0 同单配对 ΔNet2t |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    roles = {
+        "X-0": "现役实盘离场基线 (+2R半仓+保本+MA20)",
+        "X-CH3": "主候选影子账 (不平半仓+3R起3ATR吊灯)",
+        "X-M20": "副候选影子账 (不平半仓+2R起大周期MA20反穿)",
+    }
+    for code in ("X-0", "X-CH3", "X-M20"):
+        s = payload["forward_since_2026_11_09"][code]
+        lines.append(
+            f"| `{code}` | {roles[code]} | `{s['closed_count']} / {s['target_closed_trades']}` | `{s['progress_to_100_pct']:.1f}%` | "
+            f"`{s['open_count']}` | `{s['net1t_sum_r']:+.2f}R` | `{s['net2t_sum_r']:+.2f}R` | `{s['net2t_avg_r']:+.3f}R` | "
+            f"`{s['paired_delta_net2t_r']:+.2f}R` (n={s['paired_closed_n']}) |"
+        )
+
+    lines.extend([
+        "",
+        "## 2. 最近 900 根 K 线滚动窗口对账（Rolling Window 参照）",
+        "",
+        "| 账本编号 | 已平仓笔数 | 在途持仓 | 毛总收益 SumR | 扣1t SumR | 扣2t SumR | 扣2t AvgR | 相对 X-0 同单配对 ΔNet2t |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for code in ("X-0", "X-CH3", "X-M20"):
+        r = payload["rolling_window"][code]
+        lines.append(
+            f"| `{code}` | `{r['closed_count']}` | `{r['open_count']}` | `{r['gross_sum_r']:+.2f}R` | "
+            f"`{r['net1t_sum_r']:+.2f}R` | `{r['net2t_sum_r']:+.2f}R` | `{r['net2t_avg_r']:+.3f}R` | "
+            f"`{r['paired_delta_net2t_r']:+.2f}R` (n={r['paired_closed_n']}) |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def update_shadow_exit_ledgers(
+    config: dict[str, Any],
+    state_dir: Path,
+    all_bars_cache: dict[tuple[str, str], list[dict[str, Any]]] | None = None,
+    *,
+    lookback_bars: int | None = 900,
+) -> dict[str, Any]:
+    """Compute and persist shadow paper ledgers for X-0, X-CH3, and X-M20."""
+    state_dir = Path(state_dir)
+    state_dir.mkdir(parents=True, exist_ok=True)
+
+    symbols = config["symbols"]
+    fractal_pairs = config.get("fractal_pairs", [])
+    eng_cfg = config.get("strategy_engine") or {}
+    small_min_stop_ticks = float(eng_cfg.get("small_min_stop_ticks", 14.0))
+    exclude_counter_river = bool(eng_cfg.get("exclude_counter_river", True))
+    kline_len = int(config.get("kline_length", 300))
+    lb = int(lookback_bars if lookback_bars is not None else config.get("lookback_bars", 900))
+
+    if all_bars_cache is None:
+        all_bars_cache = {}
+        for item in symbols:
+            sym = item["symbol"]
+            cid = item["contract_id"]
+            for tf in config["timeframes"]:
+                ds = data_adapter.bars(
+                    PROJECT_ROOT, sym, tf, limit=max(1000, lb + kline_len), contract_id=cid, copy_result=False
+                )
+                all_bars_cache[(sym, tf)] = normalize_completed_bars(ds.get("bars", []), max_bars=lb + kline_len)
+
+    cands_by_scheme: dict[str, list[dict[str, Any]]] = {"X-0": [], "X-CH3": [], "X-M20": []}
+
+    for item in symbols:
+        sym = item["symbol"]
+        name = item["name"]
+        tick = core.get_symbol_tick(sym)
+        sec = core.get_symbol_sector(sym)
+        for pair in fractal_pairs:
+            mtf = pair["macro"]
+            utf = pair["micro"]
+            pk = f"{mtf}->{utf}"
+            macro_bars = all_bars_cache.get((sym, mtf))
+            micro_bars = all_bars_cache.get((sym, utf))
+            if not macro_bars or not micro_bars or len(macro_bars) < 65 or len(micro_bars) < 65:
+                continue
+
+            ds_M = [b for b in macro_bars if b.get("is_complete", True)]
+            ds_m = [b for b in micro_bars if b.get("is_complete", True)]
+            if len(ds_M) < 65 or len(ds_m) < 65:
+                continue
+
+            exec_M, mp, _ = core.build_macro_to_micro_map(ds_M, ds_m, mtf, enable_live_tail=True)
+            pM = core.prepare_series(exec_M)
+            pM_closed = core.prepare_series(ds_M)
+            pm = core.prepare_series(ds_m)
+            macro_sec = core.TF_SECONDS[mtf]
+            micro_sec = core.TF_SECONDS[utf]
+            macro_close_times = [int(b["time"]) + macro_sec for b in ds_M]
+            import bisect
+            m2M = [
+                min(len(ds_M) - 1, bisect.bisect_right(macro_close_times, int(b_m["time"]) + micro_sec) - 1)
+                for b_m in ds_m
+            ]
+            min_sig_idx = max(0, len(ds_m) - lb) if lb else 0
+
+            sigs, _ = core.generate_d3_minimal_combo_signals(
+                pM, pm, exec_M, ds_m, mp, mtf, utf, symbol=sym, tick_size=tick
+            )
+            for sig in sigs:
+                if int(sig["entry_idx"]) < min_sig_idx:
+                    continue
+                rv = core.compute_macro_river_state(pM, sig["T_closed"], sig["side"])
+                sig_ext = {
+                    **sig,
+                    **rv,
+                    "sym": sym,
+                    "name": name,
+                    "sector": sec,
+                    "macro_tf": mtf,
+                    "micro_tf": utf,
+                    "pair": pk,
+                    "tick_size": tick,
+                    "signal_id": f"{sym}_{pk}_{ds_m[sig['entry_idx']]['time']}_{sig['side']}",
+                }
+                for code in ("X-0", "X-CH3", "X-M20"):
+                    sim = simulate_shadow_exit(sig_ext, code, pm, ds_m, pM_closed, m2M, enable_live_tail=True)
+                    cands_by_scheme[code].append({**sig_ext, **sim})
+
+    accepted_by_scheme: dict[str, list[dict[str, Any]]] = {}
+    for code in ("X-0", "X-CH3", "X-M20"):
+        acc, _ = core.filter_risk_budget_portfolio(
+            cands_by_scheme[code],
+            scheme="A0_K1_1R",
+            small_min_stop_ticks=small_min_stop_ticks,
+            skip_counter_river="all" if exclude_counter_river else "none",
+        )
+        accepted_by_scheme[code] = acc
+
+    x0_roll_closed = {t["signal_id"]: t for t in accepted_by_scheme["X-0"] if not t.get("still_open")}
+    x0_fwd_closed = {
+        t["signal_id"]: t
+        for t in accepted_by_scheme["X-0"]
+        if not t.get("still_open") and int(t["entry_close_ts"]) >= FORWARD_FREEZE_TS
+    }
+
+    rolling_summary: dict[str, Any] = {}
+    forward_summary: dict[str, Any] = {}
+    for code in ("X-0", "X-CH3", "X-M20"):
+        roll_trades = accepted_by_scheme[code]
+        fwd_trades = [t for t in roll_trades if int(t["entry_close_ts"]) >= FORWARD_FREEZE_TS]
+        rolling_summary[code] = _summarize_trades(roll_trades, x0_roll_closed)
+        forward_summary[code] = _summarize_trades(fwd_trades, x0_fwd_closed)
+
+    payload = {
+        "schema": "e08_shadow_exit_ledgers/v1",
+        "decision_ref": "D-19 (X-CH3 primary shadow candidate, X-M20 secondary shadow candidate, X-0 active forward baseline)",
+        "updated_at": dt.datetime.now(BJ).isoformat(timespec="seconds"),
+        "forward_freeze_date": FORWARD_FREEZE_DATE,
+        "forward_freeze_ts": FORWARD_FREEZE_TS,
+        "target_closed_trades": TARGET_CLOSED_TRADES,
+        "forward_since_2026_11_09": forward_summary,
+        "rolling_window": rolling_summary,
+    }
+
+    json_path = state_dir / "shadow_exit_ledgers.json"
+    md_path = state_dir / "影子离场账本看板.md"
+    _atomic_write_json(json_path, payload)
+    md_path.write_text(render_shadow_dashboard_md(payload), encoding="utf-8")
+    return payload
+
+
+if __name__ == "__main__":
+    cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
+    res = update_shadow_exit_ledgers(cfg, HERE / "state", None, lookback_bars=int(cfg.get("lookback_bars", 900)))
+    for k in ("X-0", "X-CH3", "X-M20"):
+        f = res["forward_since_2026_11_09"][k]
+        r = res["rolling_window"][k]
+        print(
+            f"[{k}] Forward(>=11-09): closed={f['closed_count']}/{f['target_closed_trades']}, open={f['open_count']}, "
+            f"Net2t={f['net2t_sum_r']:+.2f}R (ΔvsX0={f['paired_delta_net2t_r']:+.2f}R) | "
+            f"Rolling900: closed={r['closed_count']}, open={r['open_count']}, Net2t={r['net2t_sum_r']:+.2f}R"
+        )

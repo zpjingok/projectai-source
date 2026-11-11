@@ -600,8 +600,15 @@ context.window.LightweightCharts={CandlestickSeries:{},CrosshairMode:{Normal:0},
 sampleState.bars=focusBars;
 sampleUI.renderChart({visibleRange:{from:focusBars[100].time,to:focusBars[120].time}});
 sampleUI.renderChart({visibleRange:{from:focusBars[300].time,to:focusBars[330].time}});
-assert.equal(renderedCharts[0].chartOptions.localization.timeFormatter(Date.UTC(2026,4,11,13,5)/1000),'2026-05-11 13:05');
-assert.equal(renderedCharts[0].chartOptions.localization.timeFormatter({year:2026,month:1,day:2}),'2026-01-02 00:00');
+{const tfBefore=sampleState.timeframe,barsBefore=sampleState.bars,fmt=renderedCharts[0].chartOptions.localization.timeFormatter;
+sampleState.timeframe='5m';
+assert.equal(fmt(Date.UTC(2026,4,11,13,5)/1000),'2026-05-11 13:05');
+assert.equal(fmt({year:2026,month:1,day:2}),'2026-01-02 00:00');
+sampleState.timeframe='1d';
+assert.equal(fmt(Date.UTC(2026,10,4)/1000),'2026-11-04','daily bars drop the meaningless 00:00');
+sampleState.timeframe='4d';sampleState.bars=[{time:Date.UTC(2026,10,4)/1000,trading_date:'2026-11-09'}];
+assert.equal(fmt(Date.UTC(2026,10,4)/1000),'2026-11-04~11-09','multi-day bars show first day~last trading day');
+sampleState.timeframe=tfBefore;sampleState.bars=barsBefore;}
 assert.equal(rafQueue.length,2,'each chart render schedules only its post-render overlay callback');
 assert.equal(renderedCharts[0].calls.length,1,'the first chart range is applied before its first overlay');
 assert.equal(renderedCharts[1].calls.length,1,'the newer sample range is applied before its first overlay');

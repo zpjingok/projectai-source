@@ -394,6 +394,94 @@ class TestLiveMonitor(unittest.TestCase):
         cards_res = mr.list_cards()
         self.assertEqual(len(cards_res["cards"]), len(events))
 
+    def test_shadow_exit_ledgers_d19(self) -> None:
+        """Verify D-19 shadow exit ledgers (X-CH3 primary, X-M20 secondary) are tracked without altering config.json."""
+        cfg = json.loads((PROJECT_ROOT / "live_monitor" / "config.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["strategy_engine"]["exit_mode"], "X2_stag48_unlim_runner")
+
+        shadow_json = PROJECT_ROOT / "live_monitor" / "state" / "shadow_exit_ledgers.json"
+        shadow_md = PROJECT_ROOT / "live_monitor" / "state" / "影子离场账本看板.md"
+        self.assertTrue(shadow_json.is_file())
+        self.assertTrue(shadow_md.is_file())
+        payload = json.loads(shadow_json.read_text(encoding="utf-8"))
+        self.assertEqual(payload["target_closed_trades"], 100)
+        self.assertEqual(payload["forward_freeze_date"], "2026-11-09")
+        for k in ("X-0", "X-CH3", "X-M20"):
+            self.assertIn(k, payload["forward_since_2026_11_09"])
+            self.assertIn(k, payload["rolling_window"])
+
+    def test_shadow_strategy_ledgers_d20(self) -> None:
+        """Verify D-20 / D-56 shadow strategy & portfolio ledgers (Core3 x strict causal X-CH3 x Cap7) without touching config.json."""
+        from shadow_strategy_ledger import _combine_separate_slots_with_cap
+
+        cfg = json.loads((PROJECT_ROOT / "live_monitor" / "config.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["strategy_engine"]["exit_mode"], "X2_stag48_unlim_runner")
+
+        strat_json = PROJECT_ROOT / "live_monitor" / "state" / "shadow_strategy_ledgers.json"
+        strat_md = PROJECT_ROOT / "live_monitor" / "state" / "影子策略与组合账本看板.md"
+        self.assertTrue(strat_json.is_file())
+        self.assertTrue(strat_md.is_file())
+        payload = json.loads(strat_json.read_text(encoding="utf-8"))
+        self.assertEqual(payload["target_closed_trades"], 100)
+        self.assertEqual(payload["portfolio_unbreakeven_cap"], 7)
+        self.assertEqual(payload["forward_freeze_date"], "2026-11-09")
+        self.assertEqual(
+            payload["same_timestamp_priority_order"]["strategy_order"],
+            ["Run48_Base", "P-G120", "P-H05", "P-DRL"],
+        )
+        for s_k in ("Run48_Base", "P-G120", "P-H05", "P-DRL"):
+            self.assertIn(s_k, payload["standalone_strategies"]["forward_since_2026_11_09"])
+            self.assertIn(s_k, payload["standalone_strategies"]["rolling_window"])
+
+        expected_portfolios = (
+            "PORT_Core3_XCH3_Cap7",
+            "PORT_Core3_X0_Cap7",
+            "PORT_Core3_XCH3_Uncapped",
+            "PORT_Core3_X0_Uncapped",
+            "PORT_R48_G120_XCH3_Cap7",
+            "PORT_R48_G120_X0_Cap7",
+        )
+        for p_k in expected_portfolios:
+            self.assertIn(p_k, payload["portfolio_ledgers"]["forward_since_2026_11_09"])
+            self.assertIn(p_k, payload["portfolio_ledgers"]["rolling_window"])
+            if p_k.endswith("_Cap7"):
+                self.assertLessEqual(
+                    payload["portfolio_ledgers"]["rolling_window"][p_k]["peak_unbreakeven_positions"], 7
+                )
+            if "XCH3" in p_k:
+                for tr in payload["portfolio_ledgers"]["rolling_window"][p_k]["closed_positions"]:
+                    self.assertNotEqual(tr.get("exit_reason"), "sl_intrabar_retrace")
+
+        # Verify X-M20 is NOT in portfolio ledgers (D-56)
+        for k in payload["portfolio_ledgers"]["rolling_window"]:
+            self.assertNotIn("M20", k)
+
+        # Verify hardcoded same-timestamp tie-breaking order: Run48_Base -> P-G120 -> P-H05 -> symbol -> pair
+        t_same = 1762700000
+        mock_h05 = [{"entry_close_ts": t_same, "exit_close_ts": t_same + 3600, "breakeven_close_ts": None, "symbol": "KQ.i@DCE.p", "pair": "30m->5m", "side": 1}]
+        mock_g120 = [
+            {"entry_close_ts": t_same, "exit_close_ts": t_same + 3600, "breakeven_close_ts": None, "symbol": "KQ.i@SHFE.sn", "pair": "Single:120m", "side": 1},
+            {"entry_close_ts": t_same, "exit_close_ts": t_same + 3600, "breakeven_close_ts": None, "symbol": "KQ.i@DCE.jm", "pair": "Single:120m", "side": 1},
+        ]
+        mock_r48 = [
+            {"entry_close_ts": t_same, "exit_close_ts": t_same + 3600, "breakeven_close_ts": None, "symbol": "KQ.i@DCE.p", "pair": "60m->10m", "side": 1},
+            {"entry_close_ts": t_same, "exit_close_ts": t_same + 3600, "breakeven_close_ts": None, "symbol": "KQ.i@DCE.p", "pair": "30m->5m", "side": 1},
+        ]
+        combined, skipped = _combine_separate_slots_with_cap(
+            [("P-H05", 2, mock_h05), ("P-G120", 1, mock_g120), ("Run48_Base", 0, mock_r48)],
+            cap=4,
+        )
+        self.assertEqual(skipped, 1)
+        self.assertEqual(
+            [(x["strategy_id"], x["symbol"], x["pair"]) for x in combined],
+            [
+                ("Run48_Base", "KQ.i@DCE.p", "30m->5m"),
+                ("Run48_Base", "KQ.i@DCE.p", "60m->10m"),
+                ("P-G120", "KQ.i@DCE.jm", "Single:120m"),
+                ("P-G120", "KQ.i@SHFE.sn", "Single:120m"),
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

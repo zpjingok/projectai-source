@@ -24,12 +24,12 @@
 4. 一次只改一个变量，逐层列出结果，不把两个改动绑在一起报功劳；比入场时离场固定，比离场时入场固定。
 5. 分清事实 / 计算结果 / 推测；一次成功、一张图、样本内结果都不能叫"有效策略"。
 6. 不改别人的 run 文件夹；复验过、记了哈希的脚本不原地改，修复顺延新编号。
-7. ZPJ 的样本和标注（`strategy-research-v2/` 下样本 JSON、AES 标签）只读，追加式保存。
+7. ZPJ 的样本和标注（`strategy-research-v2/` 下样本 JSON、AES 标签）只读，追加式保存。提到样本一律写全称 `STR-V2-xxxx/S-xxxx`（同一个 S 号在多个研究里都有）；假说 / 想法池条目要列出用到的全部样本。
 8. 公共核心的测试必须通过（`knowledge/CORE_V1_SPEC.md`）。
 
 ## 多策略组合与门槛（ZPJ 2026-11-09；门槛只管进组合 / 改实盘，研究和探索不受限）
 - 不做一个越改越复杂的主干：策略库里每个策略（含参数版本、子策略）单独登记、单独记账；组合层给各策略分仓，不抢同一个仓位，总风险封顶。组合规则事先定、少而简单（默认等风险），"轮换"要先打败"不轮换"。
-- 新策略进组合：① 扣 2 tick、至少 30 笔，明显好过同环境随机入场（z ≥ 2）；② 分仓加进组合后，组合的收益 / 回撤变好，没参与设计的品种上也改善，组合回撤不比原来差 20% 以上。
+- 新策略进组合：① 扣 2 tick、至少 30 笔，明显好过同环境随机入场（z ≥ 2）；② 分仓加进组合后，组合的收益 / 回撤变好，没参与设计的品种上也改善，把仓位缩到和原来同样的回撤时收益不比原来差（绝对回撤照报）。
 - 改已有策略（比如换离场）：只比受影响的交易、逐笔配对，z ≥ 2，并满足 ② 的后两条。
 - 参数改一版记一次数（`RUN_REGISTRY.md` / `hypotheses.json`）；最终裁判是前向（影子）纸面账本。原因和细节见 `knowledge/DECISIONS.md` D-17、D-36。
 
@@ -39,9 +39,9 @@
 - 默认多空镜像；硬盘上所有周期都在范围内，结果按周期分开报；品种 = `market-data/curated/tianqin/` 全部。
 
 ## 和 ZPJ 合作
-- ZPJ 画图、说感觉；AI 负责归纳成规则。不让他定死规则，不让他盲判；结果是裁判。
+- ZPJ 画图、说感觉；AI 收到样本先自动查重（含同行情异号）、按特征归入同类簇，攒够或定期集中用统计/机器学习归纳成规则。不让他定死规则，不让他盲判；结果是裁判。
 - 用大白话讲清：这个条件在看什么、怎么算、什么时候会判错。不吹捧、不客套，第一句给结论；发现漏洞直接指出并给反例。
-- 并入主干、改实盘配置、删东西前先问 ZPJ。git 在 ZPJ 明确指令下代理提交。
+- 并入主干、改实盘配置、删东西前先问 ZPJ。git 由 antigravity 负责（ZPJ 2026-11-10）；Claude 不提交，改完列出改动文件。
 
 ## 两个 agent 的分工（ZPJ 2026-11-09）
 - antigravity = 主跑：做新回测、改主干（Run 48 系）、改 `live_monitor/` 配置、改研究台。
@@ -53,6 +53,6 @@
 ## 地图
 - 行情 `market-data/curated/tianqin/<品种>/<周期>/`，用 `research-ui/data_adapter.py` 读。样本 `strategy-research-v2/STR-V2-*/系统记录/samples/`。
 - 现役主干与冻结信息 `e08_backtest/runs/MAINLINE_INDEX.md`；前向纸面账本 `live_monitor/`。
-- ZPJ 的决定 `knowledge/DECISIONS.md`；数据结论与想法池 `knowledge/FINDINGS.md`；假说登记 `strategy-research-v2/MR-模型复盘/hypotheses.json`。
+- ZPJ 的决定 `knowledge/DECISIONS.md`；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
 - 研究台开发规则 `research-ui/CLAUDE.md`（两个 agent 都适用）。研究与回测用项目根 `.venv`，采集器用 `runtime/venvs/collectors/`。
 - 旧版规则原文（只作历史）：`handoff/archive/20261109-rules-before-cleanup/`。

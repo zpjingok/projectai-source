@@ -45,6 +45,8 @@ from signal_detector import (
 )
 from fractal_detector import FRACTAL_TOP5_PAIRS
 from run_strategy_adapter import evaluate_pair_with_run_module, resolve_run_script
+from shadow_exit_ledger import update_shadow_exit_ledgers
+from shadow_strategy_ledger import update_shadow_strategy_ledgers
 
 BJ = timezone(timedelta(hours=8))
 TF_SECONDS = {
@@ -262,6 +264,22 @@ def sync_all_pairs_with_run_engine(
     for snap_file in ledger.snapshots_dir.glob("*.json"):
         if snap_file.stem not in valid_ids:
             snap_file.unlink(missing_ok=True)
+
+    # Update D-19 shadow exit paper ledgers (X-CH3 primary, X-M20 secondary) alongside X-0
+    try:
+        update_shadow_exit_ledgers(
+            config, ledger.state_dir, all_bars_cache, lookback_bars=lookback_bars
+        )
+    except Exception as exc:
+        print(f"[ShadowLedger] Warning: shadow exit ledger sync failed: {exc}", flush=True)
+
+    # Update D-20 shadow strategy paper ledgers (P-G120 primary, P-H05, P-DRL + Cap-7 portfolios)
+    try:
+        update_shadow_strategy_ledgers(
+            config, ledger.state_dir, all_bars_cache, lookback_bars=lookback_bars
+        )
+    except Exception as exc:
+        print(f"[ShadowStrategyLedger] Warning: shadow strategy ledger sync failed: {exc}", flush=True)
 
     return {
         "run_folder": resolved_script,
@@ -563,7 +581,7 @@ def run_local_live_monitor(
         if once:
             return heartbeat
 
-        wait_sec = min(poll_interval_sec, seconds_until_next_5m_boundary(align_sec))
+        wait_sec = seconds_until_next_5m_boundary(align_sec)
         time.sleep(wait_sec)
 
 

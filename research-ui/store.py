@@ -78,6 +78,15 @@ class Store:
                     if match:
                         highest = max(highest, self._sample_number(match.group(1)))
         return highest + 1
+    def _next_global_sample_number(self, d, item, base):
+        """New sample IDs never repeat across studies (ZPJ 2026-11-10): highest S number used in any study + 1.
+        Existing samples keep their IDs."""
+        highest = self._next_sample_number(item, base) - 1
+        for other in d.get("strategies", {}).values():
+            if other is item:
+                continue
+            highest = max(highest, self._next_sample_number(other, self._machine_dir(other, "samples")) - 1)
+        return highest + 1
     def _folder_path(self, item):
         p = Path(item["folder"]); return p if p.is_absolute() else (self.project / p).resolve()
     def _machine_dir(self, item, name):
@@ -264,6 +273,19 @@ class Store:
             row["sample_path"]=str(sample_file.relative_to(root)).replace("\\","/")
             row["ma_attention"]=[{**{k:segment.get(k) for k in ("id","period","start_time","end_time")},
                                   "semantic_role":segment.get("semantic_role","unclassified")} for segment in (s.get("ma_segments") or [])]
+            if s.get("purpose") == "evolution":
+                # One move marked on several timeframes = one sample per timeframe sharing an event (ZPJ 2026-11-10):
+                # research_meta.event_id, or the sample's own full name when empty (the first timeframe's sample).
+                row["event_group"] = str((s.get("research_meta") or {}).get("event_id") or "").strip() or f"{sid}/{s['id']}"
+                row["linked_samples"] = list((s.get("research_meta") or {}).get("linked_samples") or [])
+                row["pullback_end_points"] = [p.get("time") for p in s.get("pullback_end_points") or [] if isinstance(p, dict)]
+                row["entry_candle_boxes"] = int(s.get("entry_candles") is not None) + len(s.get("extra_entry_candles") or [])
+                row["exit_candle_boxes"] = int(s.get("exit_candles") is not None) + len(s.get("extra_exit_candles") or [])
+            synced = (s.get("research_meta") or {}).get("synced_from")
+            if isinstance(synced, dict) and synced.get("sample"):
+                # Filed from one part of a 行情演变 case (evolution_sync.py): same move as that case, count once.
+                row["synced_from"] = synced.get("sample")
+                row["event_group"] = str((s.get("research_meta") or {}).get("event_id") or "").strip() or synced["sample"]
             if s.get("purpose") == "exit" and s.get("research_object") == "ma":
                 from exit_review import project_exit_evidence
                 projection_file = self._machine_dir(self._item(sid), "samples") / "exit-review-evidence" / f"{s['id']}.r{int(s.get('revision', 1)):06d}.json"
@@ -391,6 +413,18 @@ class Store:
             except Exception as exc:
                 raise RuntimeError(f"策略索引保存失败；目录可能已删除，请保留策略 {sid} 的登记并重试: {exc}") from exc
             return {**item, "strategy": item, "folder_path": folder_path, "folder_deleted": folder_deleted, "folder_was_missing": bool(delete_folder and folder_was_missing)}
+    def sample(self, sid, sample_id, include_deleted=False):
+        """One sample by id, reading only its own file. KeyError when unknown, missing or deleted."""
+        item = self._item(sid)
+        if str(sample_id) not in [str(n) for n in item.get("sample_ids", [])]:
+            raise KeyError(f"sample not found: {sample_id}")
+        p = self._machine_dir(item, "samples") / f"{sample_id}.json"
+        if not p.exists():
+            raise KeyError(f"sample not found: {sample_id}")
+        x = json.loads(p.read_text(encoding="utf-8"))
+        if x.get("deleted") and not include_deleted:
+            raise KeyError(f"sample not found: {sample_id}")
+        return x
     def samples(self, sid, include_deleted=False):
         item = self._item(sid); out = []
         for n in item.get("sample_ids", []):
@@ -863,7 +897,7 @@ class Store:
             self._validate(payload)
             read_review_prompt(EVOLUTION_PROMPT_VERSION if item.get("purpose") == "evolution" else PROMPT_VERSION)
             base = self._machine_dir(item, "samples")
-            n = self._next_sample_number(item, base); sample_id = f"S-{n:04d}"
+            n = self._next_global_sample_number(d, item, base); sample_id = f"S-{n:04d}"
             current_path = base / f"{sample_id}.json"
             revision_path = base / "revisions" / f"{sample_id}.r000001.json"
             if current_path.exists() or revision_path.exists():

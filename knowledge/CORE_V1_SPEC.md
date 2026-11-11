@@ -2,7 +2,7 @@
 
 > 给 antigravity 施工、Claude 验收。目的有两个：把"代码该怎么写对"从规则文件挪进测试（写错了测试报红，agent 不用背）；结束每轮复制 900 行 Run 48 代码。
 > **状态：ZPJ 2026-11-09 批准施工（"go"）。antigravity 施工，Claude 验收；验收通过、ZPJ 同意后冻结发布。**
-> **2026-11-10：antigravity 完工（Run 58）；Claude 验收通过（Run 59）。冻结前补 3 处测试 / 核对工具（见 Run 59 报告第 5 节），再经 ZPJ 同意冻结。**
+> **2026-11-10：已冻结为 core_v1.0.0**（ZPJ 指示 Claude 冻结）。antigravity 施工（Run 58）→ Claude 验收（Run 59，补齐 4 处测试 / 工具，三轮复核）。各文件 sha256 见 `e08_backtest/core_v1/FROZEN.md`；文件已设为只读。以后要改就出 core_v2。
 
 ## 为什么要有它
 - 以前两条规矩打架：一条说共享代码只读、各轮 import 它；另一条说每轮 run.py 100% 自包含、不许跨轮 import。后者的起因是共享代码被改了以后旧轮跑不了；结果是代码一轮轮地复制、越走越分叉。

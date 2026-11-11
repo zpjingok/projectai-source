@@ -84,6 +84,20 @@ class SampleSequenceTests(unittest.TestCase):
         self.assertEqual((self.samples_dir / "S-0020.json").read_bytes(), first_bytes)
         self.assertEqual(self.store._item(self.sid)["next_sample_number"], 22)
 
+    def test_new_sample_ids_never_repeat_across_studies(self):
+        other = self.store.create("another study")
+        for i in range(1, 4):
+            self.store.add_sample(other["id"], sample_payload(i))
+        index = self.store._load()
+        index["strategies"][other["id"]]["next_sample_number"] = 40
+        self.store._save(index)
+
+        here = self.store.add_sample(self.sid, sample_payload(1))
+        there = self.store.add_sample(other["id"], sample_payload(4))
+        self.assertEqual(here["id"], "S-0040")
+        self.assertEqual(there["id"], "S-0041")
+        self.assertEqual(self.store._item(self.sid)["next_sample_number"], 41)
+
     def test_orphan_current_and_revision_files_are_included_in_high_water_mark(self):
         (self.samples_dir / "revisions").mkdir(parents=True, exist_ok=True)
         (self.samples_dir / "S-0030.json").write_text("{}\n", encoding="utf-8")

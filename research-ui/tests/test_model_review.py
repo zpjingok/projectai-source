@@ -48,7 +48,12 @@ class TestModelReview(unittest.TestCase):
         ids = [e["id"] for e in events]
         self.assertEqual(len(ids), len(set(ids)), "one card per symbol + micro bar + side")
         sigs = json.loads((PROJECT / "live_monitor" / "state" / "signals_index.json").read_text(encoding="utf-8"))["signals"]
-        self.assertEqual(sum(len(e["pairs"]) for e in events), len([s for s in sigs if s.get("signal_time") is not None]))
+        # live_events also merges the 3-gear candidates and drops filtered signals (counter-river, too-small stop),
+        # so pairs no longer equal signals_index one-for-one. Merging must still never duplicate or invent a signal.
+        known = {s.get("signal_id") for s in sigs} | {s.get("signal_id") for s in model_review._candidates_3gear_data(PROJECT)["signals"]}
+        pair_ids = [p["signal_id"] for e in events for p in e["pairs"]]
+        self.assertEqual(len(pair_ids), len(set(pair_ids)), "each signal is in exactly one event")
+        self.assertTrue(set(pair_ids) <= known, "every merged pair is a real monitor signal")
         run = (sigs[0].get("metrics") or {}).get("strategy_run")
         if run:
             ev = next(e for e in events if any(p["signal_id"] == sigs[0]["signal_id"] for p in e["pairs"]))
@@ -94,7 +99,7 @@ class TestModelReview(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.mr.judge(self.event["id"], {"label": legacy_lbl})
         card = self.mr.judge(self.event["id"], {"label": "question", "reasons": ["🚫 大周期压制/为何入场"]})
-        self.assertIn(card["model"]["source"], ("ledger", "resim (not in ledger)"))
+        self.assertIn(card["model"]["source"], ("ledger", "resim (not in ledger)", "resim (ledger stale)"))
         row = next(r for r in card["remark"]["rows"] if r[0] == self.event["signal_time"])
         if card["model"]["source"] == "ledger" and card["model"]["status"] == "closed":
             self.assertAlmostEqual(float(card["model"]["R"]), row[3], delta=0.02, msg="ledger R = the run's own exit re-simulated")
@@ -270,6 +275,20 @@ class TestModelReview(unittest.TestCase):
         c3 = self.mr.judge(cid, {"label": "question", "note": "平仓后5分钟内打标"})
         self.assertEqual(c3["judgment"]["timing"], "post_exit", "实时 positions.json 已平仓时，即使冻结卡片未刷新也应判为 post_exit")
         self.mr.judge(cid, {"label": "clear"})
+
+
+class TestStaleLedger(unittest.TestCase):
+    """ZPJ 2026-11-10: a 沪锡 5m short showed 'open +0.10R' from the 14:55 ledger snapshot after the night bars
+    had already closed it. An open ledger trade older than the newest complete bar must not be shown as current."""
+
+    def test_open_ledger_trade_behind_the_newest_bar_is_stale(self) -> None:
+        open_led = {"source": "ledger", "status": "open", "last_time": 1794322500, "R": 0.102}
+        self.assertTrue(model_review._ledger_stale(open_led, 1794349800))
+        self.assertFalse(model_review._ledger_stale(open_led, 1794322500), "up to date with the newest bar")
+        self.assertFalse(model_review._ledger_stale({**open_led, "status": "closed"}, 1794349800), "closed trades are final")
+        self.assertFalse(model_review._ledger_stale({**open_led, "source": "resim (not in ledger)"}, 1794349800))
+        self.assertFalse(model_review._ledger_stale(open_led, None), "no local bars: keep the ledger")
+        self.assertFalse(model_review._ledger_stale(None, 1794349800))
 
 
 if __name__ == "__main__":

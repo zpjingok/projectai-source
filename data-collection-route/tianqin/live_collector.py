@@ -132,17 +132,36 @@ def resolve_tq_creds() -> tuple[str, str]:
     raise RuntimeError("天勤凭据缺失：请配置 data-collection-route/新建文本文档.txt 或 TQ_AUTH_* 环境变量")
 
 
+# ZPJ 2026-11-11: the collector feeds strategy research, nobody watches it live; small periods are saved
+# once every 30 minutes (not on every new bar). Revisit when a strategy goes to real-time trading.
+SMALL_TFS = ("1m", "3m", "5m", "10m", "15m")
+SESSION_IDLE_SECONDS = 120.0     # tail bar ended this long ago and no new bar: session break / close
+UNSETTLED_RECHECK_SECONDS = 30.0  # how often an unfinished saved tail is re-checked without new ticks
+
+
 def _get_timeframe_throttle_seconds(tf: str) -> float:
-    """分层节流阈值（非盯盘后台模式）：未完结bar盘中走动时的落盘最小间隔。
-    注：当某根 K 线真正收线完结（bar_just_closed）时会立即落盘，不受此盘中节流限制。
+    """分层节流阈值（非盯盘后台模式）：盘中两次落盘的最小间隔。
+    1m~30m、60m：30 分钟；更大周期：60 分钟。30m 及以上周期在某根 K 线收线时还会立即落盘；
+    小周期不按每根收线落盘，只在 30 分钟到点、或收盘 / 休市时（_should_flush）落盘。
     """
-    if tf in ("1m", "3m"):
-        return 600.0
-    if tf in ("5m", "10m", "15m"):
-        return 900.0
-    if tf in ("30m", "60m"):
+    if tf in SMALL_TFS or tf in ("30m", "60m"):
         return 1800.0
     return 3600.0
+
+
+def _should_flush(tf: str, *, is_initial: bool, is_closed: bool, prev_closed: bool, new_bar_advanced: bool,
+                  elapsed: float, tail_end_ts: float, now_ts: float) -> bool:
+    """Write this period's file now?
+    The last bar of a session used to stay half-written until the next session (ZPJ 2026-11-11: SH701 30m
+    14:30 bar kept its first seconds): after the close no ticks arrive, so nothing triggered a save.
+    A saved tail that is unfinished is now re-checked on the clock, and saved once it has closed."""
+    if is_initial or elapsed >= _get_timeframe_throttle_seconds(tf):
+        return True
+    just_closed = is_closed and not prev_closed
+    if tf in SMALL_TFS:
+        # Only at a break / close: the tail has closed and no new bar followed for a while.
+        return just_closed and now_ts - tail_end_ts >= SESSION_IDLE_SECONDS
+    return just_closed or new_bar_advanced
 
 
 def _atomic_write_json(path: Path, data: Any) -> None:
@@ -190,8 +209,8 @@ def _incremental_normalize(
                 ):
                     tail_bars[0]["gap_before"] = False
                     merged = cached_bars[:cut_idx] + tail_bars
-                    if len(merged) > 8000:
-                        merged = merged[-8000:]
+                    if len(merged) > 50000:
+                        merged = merged[-50000:]
                     return merged, decision
         except Exception:
             pass
@@ -359,6 +378,8 @@ def run_live_collector(
         last_flushed_at: Dict[tuple[str, str], float] = {}
         last_persisted_tail_id: Dict[tuple[str, str], int] = {}
         last_persisted_tail_closed: Dict[tuple[str, str], bool] = {}
+        unsettled: set[tuple[str, str]] = set()          # latest state not saved yet, or saved tail unfinished
+        last_recheck: Dict[tuple[str, str], float] = {}
         last_manifest_flush = 0.0
         last_heartbeat_flush = 0.0
 
@@ -393,8 +414,11 @@ def run_live_collector(
 
                     # 性能优化 1: 如果已初始化且自上次扫描以来天勤无任何变更，直接跳过计算
                     is_initial_flush = (sym, tf) not in last_flushed_at
-                    if not is_initial_flush and (sym, tf) not in dirty_serials:
+                    recheck = (sym, tf) in unsettled and now_ts - last_recheck.get((sym, tf), 0.0) >= UNSETTLED_RECHECK_SECONDS
+                    if not is_initial_flush and (sym, tf) not in dirty_serials and not recheck:
                         continue
+                    if recheck:
+                        last_recheck[(sym, tf)] = now_ts
                     dirty_serials.discard((sym, tf))
 
                     try:
@@ -449,13 +473,14 @@ def run_live_collector(
                         # 但当 K 线推进到新的一根 (tail_id 增加) 说明前一根 K 线已自然收线，或当前尾根刚完结时，必须立即落盘
                         prev_tail_id = last_persisted_tail_id.get((sym, tf))
                         new_bar_advanced = (prev_tail_id is not None and tail_id > prev_tail_id)
-                        bar_just_closed = (is_closed and not last_persisted_tail_closed.get((sym, tf), False)) or new_bar_advanced
-                        throttle_sec = _get_timeframe_throttle_seconds(tf)
                         elapsed = now_ts - last_flushed_at.get((sym, tf), 0.0)
-                        interval_elapsed = elapsed >= throttle_sec
-
-                        if not (is_initial_flush or bar_just_closed or interval_elapsed):
-                            last_serial_signature[(sym, tf)] = sig
+                        if not _should_flush(tf, is_initial=is_initial_flush, is_closed=is_closed,
+                                             prev_closed=last_persisted_tail_closed.get((sym, tf), False),
+                                             new_bar_advanced=new_bar_advanced, elapsed=elapsed,
+                                             tail_end_ts=tail_dt / 1e9 + duration_sec, now_ts=now_ts):
+                            # Not saved now: keep watching on the clock, so the close is not missed without ticks.
+                            # (The signature is not recorded, so the next check re-evaluates this state.)
+                            unsettled.add((sym, tf))
                             continue
 
                         norm_bars, completion_decision = _incremental_normalize(
@@ -468,11 +493,13 @@ def run_live_collector(
                         )
                         if not norm_bars:
                             continue
+                        prev_norm = cached_norm_bars.get((sym, tf)) or []
                         cached_norm_bars[(sym, tf)] = norm_bars
 
                         bar_file = bars_dir / sym / f"{tf}.json"
 
-                        # Maintain persistent history prefix across restarts without repeated disk re-reads
+                        # Maintain persistent history prefix across restarts AND sliding kline_length windows
+                        first_norm_time = norm_bars[0]["time"]
                         if (sym, tf) not in persisted_prefix:
                             persisted_prefix[(sym, tf)] = []
                             if bar_file.is_file():
@@ -480,18 +507,26 @@ def run_live_collector(
                                     old_data = json.loads(bar_file.read_text(encoding="utf-8"))
                                     old_bars = old_data.get("bars", [])
                                     if old_bars and norm_bars:
-                                        first_norm_time = norm_bars[0]["time"]
                                         persisted_prefix[(sym, tf)] = [
                                             {k: b[k] for k in ("time", "open", "high", "low", "close", "volume", "open_interest", "is_complete", "source_time") if k in b}
                                             for b in old_bars if b.get("time", 0) < first_norm_time
                                         ]
                                 except Exception as exc:
                                     print(f"[LiveCollector] 读取已有历史前缀 ({sym}, {tf}) 失败: {exc}", flush=True)
+                        elif prev_norm and prev_norm[0]["time"] < first_norm_time:
+                            existing_times = {b.get("time") for b in persisted_prefix[(sym, tf)]}
+                            for b in prev_norm:
+                                bt = b.get("time", 0)
+                                if bt < first_norm_time and bt not in existing_times:
+                                    persisted_prefix[(sym, tf)].append(
+                                        {k: b[k] for k in ("time", "open", "high", "low", "close", "volume", "open_interest", "is_complete", "source_time") if k in b}
+                                    )
+                                    existing_times.add(bt)
 
                         pref = persisted_prefix.get((sym, tf), [])
                         final_bars = (pref + norm_bars) if pref else norm_bars
-                        if len(final_bars) > 10000:
-                            final_bars = final_bars[-10000:]
+                        if len(final_bars) > 50000:
+                            final_bars = final_bars[-50000:]
 
                         latest_bar = final_bars[-1]
                         latest_src_time = latest_bar.get("source_time")
@@ -512,6 +547,10 @@ def run_live_collector(
                         last_flushed_at[(sym, tf)] = now_ts
                         last_persisted_tail_id[(sym, tf)] = tail_id
                         last_persisted_tail_closed[(sym, tf)] = is_closed
+                        if is_closed:
+                            unsettled.discard((sym, tf))
+                        else:
+                            unsettled.add((sym, tf))
                         last_known_bar_times[key_str] = str(latest_src_time)
                         last_serial_signature[(sym, tf)] = sig
                         updated_any = True

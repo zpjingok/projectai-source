@@ -225,7 +225,7 @@ class TianqinAdapterTests(unittest.TestCase):
 
         contract = next(row for row in adapter.contracts(self.root) if row["id"] == "tianqin:KQ.i@DCE.p")
         self.assertEqual(contract["name"], "棕榈油加权指数")
-        self.assertEqual(contract["timeframes"], ["10m", "1d"])
+        self.assertEqual(contract["timeframes"], ["10m", "1d", "2d", "4d", "5d", "8d", "20d", "1w", "2w", "1mo"])  # built from 1d (data_adapter DAILY_GROUP_PERIODS)
 
 if __name__ == "__main__":
     unittest.main()

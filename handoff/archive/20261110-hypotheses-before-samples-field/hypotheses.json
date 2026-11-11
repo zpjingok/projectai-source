@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "status_enum": {
+    "falsified": "已证伪",
+    "candidate": "候选",
+    "validated": "已验证",
+    "merged": "已并入"
+  },
+  "hypotheses": [
+    {
+      "id": "H-01",
+      "title": "MA20 二阶差分减速入场过滤与持仓早退/收紧 (E1~E3)",
+      "status": "falsified",
+      "status_cn": "❌ 已证伪 · 未并入实盘 (Run 48)",
+      "run": "Run 48",
+      "run_link": "backTs/backtests/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["减速", "dM20", "二阶", "快速脱离", "回声", "MA10收紧", "E1", "E2", "E3"],
+      "conclusion": "受 MA20 窗口回声效应影响，E1 入场过滤误杀二浪回踩（Safe_Pyr 少赚 -218.60R，120m->60m -59.75R）；E2 持仓第5根早退少赚 -64.41R；E3 >=3R 收紧 MA10 少赚 -92.42R。已证伪，维持现行策略不动。"
+    },
+    {
+      "id": "H-02",
+      "title": "大周期 MA120/168/300 逆大河压制：半仓(R1) vs 硬过滤(R2) vs 剔除急涨撞板保留初拐空间(R3b)",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 待前向验证 · 未并入实盘",
+      "run": "Run 49",
+      "run_link": "backTs/backtests/20261109_1830_run49_macro_river_and_gate_opp_cost/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["大周期压制", "MA120", "MA168", "MA300", "逆大河", "减少仓位", "小均线", "大小均线", "is_surge", "急涨撞板"],
+      "conclusion": "一刀切硬过滤(R2)误杀 213 笔盈利单(+409.6R)；Run 49 拆解发现 G3_Surge(逆大河急涨撞板 425笔) 亏 -60.96R (-0.143R±0.072R)，但 R3a->R3b 属于事后定方向，且跨周期去重账户(Unified)仅改善 +14.22R (+0.005R/笔 < 1×SE)，按铁律 9 暂列为候选观察、待前向样本外验证，未并入实盘（实盘仍跑 Run 48）。"
+    },
+    {
+      "id": "H-03",
+      "title": "止损后 12 根内二次入场与 f0/f2/s3 差一层(Near-Miss)门控机会成本",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 待前向验证 · 未并入实盘",
+      "run": "Run 49",
+      "run_link": "backTs/backtests/20261109_1830_run49_macro_river_and_gate_opp_cost/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["止损后", "漏单", "没再买", "再次买入", "f2", "防横盘", "差一层"],
+      "conclusion": "差一层机会成本证实 conv(Net1t -0.266R/笔)、f1(-0.019R)、s1(-0.007R) 均为有效保护门控；止损后12根内放宽 f2(防横盘 PS2) 仅增 18 笔且 Unified 倒亏 -0.49R（已证伪，严禁放宽 f2）；止损后12根内放宽 f0(PS1) 虽挽回 174 笔 (+68.80R)，但扣费后边际改善有限，列为候选待前向验证，未并入实盘。"
+    },
+    {
+      "id": "H-04",
+      "title": "二仓 >2R 遇 MA3/5 微观收缩即平仓 (X4)",
+      "status": "falsified",
+      "status_cn": "❌ 已证伪 · 未并入实盘 (Run 47/48)",
+      "run": "Run 48",
+      "run_link": "backTs/backtests/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["X4", "MA3/5收缩", "2R平仓", "过晚"],
+      "conclusion": "微观均线收缩截断二仓大趋势肥尾，导致全宇宙少赚 -212.99R，维持 X2_stag48_unlim_runner 宽轨奔跑。"
+    },
+    {
+      "id": "H-05",
+      "title": "深扇区 MA10 贴线载体 (E2) vs 仅放宽 D1 上界至 2.25~2.50 ATR (V1_D1_to_2.5)",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 待前向验证 · 未并入实盘",
+      "run": "Run 49 P1/P2/P3",
+      "run_link": "e08_backtest/runs/2026-11-09_49_大周期大均线河道压制降仓过滤与差一层门控机会成本消融_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["MA10", "s3", "深扇区", "1.75", "2.5", "S-0005", "S-0325", "D1"],
+      "conclusion": "E2(MA10贴线3条件)在120m->60m新增445笔均值仅+0.025R、扣1跳净亏-8.55R，已证伪淘汰；仅将D1(Min3_5MA)上界从1.75放宽至2.50(V1_D1_to_2.5)在(1.75,2.50]新增283笔(AvgR=+0.386±0.118R, Net2t=+87.47R, LOO去首品种后+82.12R, True_Flip -75.04R)，但并入L4四周期Unified后整体均值改善(+0.001R~+0.006R < 1×SE)且同窗口(Common_Window)与p2701略降(-17.3R/-4.5R)，按铁律9暂列为候选观察，未并入实盘。"
+    },
+    {
+      "id": "H-06",
+      "title": "大开口透支后 MA5/MA10 非鼓包倒挂入场拦截 (E_B1c, S-0005 vs S-0006)",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 卡片已挂 ⚠️ 提示标签 · 待前向验证 (Run 55)",
+      "run": "Run 55",
+      "run_link": "e08_backtest/runs/2026-11-09_55_均线缩口离场与鼓包非鼓包全品种消融_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["鼓包", "非鼓包", "倒挂", "E_B1c", "S-0005", "S-0006", "大开口"],
+      "conclusion": "不限定前序大开口的宽泛拦截(E_B1a/b)误杀正常回踩盈利单(+57.6R/+114.4R)；绑定「前15根张口 >=1.2 ATR + 当下 MA5/MA10 撞穿倒挂 < -0.10 ATR + 无 MA20 减速次级鼓包」(E_B1c)后，全历史拦掉 438 笔负期望信号(均值 -0.108±0.082R，合计净亏 -47.45R，剔除沪锡 Ex-sn 净亏 -42.73R，P1/P2/P3 三期全为负，11/15 品种受益)，跨周期账户提升 +35.40±31.33R(S3 账户 +14.79±27.89R)。现已在卡片上挂载「⚠️ 大开口非鼓包倒挂」提示标签持续追踪。"
+    },
+    {
+      "id": "H-07",
+      "title": "二仓大幅发散后三线缩口 >=85% (X_A1) 或非鼓包反穿 MA10 (X_A2/X_B2a) 提前离场 (S-0027)",
+      "status": "falsified",
+      "status_cn": "❌ 已证伪 · 未并入实盘 (Run 55)",
+      "run": "Run 55",
+      "run_link": "e08_backtest/runs/2026-11-09_55_均线缩口离场与鼓包非鼓包全品种消融_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["缩口", "85%", "S-0027", "X_A1", "X_A2", "X_B2a", "反穿MA10", "提前离场"],
+      "conclusion": "同信号逐笔配对检验显示：X_A1(改判328笔)虽有 64.0%(210笔)改好(均增+0.60R)，但 35.7%(117笔)改坏时因提前砍断 MA20 承接的大趋势肥尾而均损 -1.78R，逐笔净差 -83.38R(-0.254±0.092R, Ex-sn -85.48R)；X_A2 净差 -20.11R，X_B2a 净差 -34.61R。全部证伪，维持 X2 宽轨奔跑。"
+    },
+    {
+      "id": "H-08",
+      "title": "微观 MA20/MA35 反向排列且双线坚决逆行入场冲突 (d20_35 < -0.20 & s20_5 < -0.20 & s35_5 < -0.05)",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 卡片已挂 ⚠️ 提示标签 · 待前向验证",
+      "run": "Run 48 / IM 60m 复盘",
+      "run_link": "e08_backtest/runs/2026-11-08_48_全品种复验修复与48根时钟离场解剖及趋势衰减替代研究_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["ma20 ma35", "多头方向走势很坚决", "微观MA20", "微观MA35", "d20_35", "逆势坚决", "H-08"],
+      "conclusion": "L0_Base 仅检查微观 MA3/5/10 拐头而未检查微观 MA20/MA35 方向。15 品种 5.6 年验证显示：单纯微观 MA20/35 倒挂(d20_35 < 0)在 S3 池内 468 笔仍盈利 +61.98R(+0.132±0.095R)，不可一刀切；但当微观 MA20/35 反向排列且双线坚决逆行(d20_35 < -0.20 ATR 且 s20_5 < -0.20 ATR 且 s35_5 < -0.05 ATR)时，全量 243 笔净亏 -46.49R(-0.191±0.114R)，S3 池内 118 笔净亏 -20.02R(-0.170±0.158R)，剔除 IM(Ex-IM)后 14 品种 100 笔净亏 -22.68R(-0.227±0.175R)。现已在卡片挂载「⚠️ 微观MA20/35逆势坚决」提示标签，在前向 100 笔检验期同步追踪。"
+    },
+    {
+      "id": "H-09",
+      "title": "单图 10 均线三档齿轮算子 (G1 MA10 / G2 MA20 / G3 MA35) 与日线/2日下钻联动 (S-0321~S-0338)",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 待 Claude 复验与 ZPJ 确认是否并入 (Run 56)",
+      "run": "Run 56",
+      "run_link": "e08_backtest/runs/2026-11-09_56_单图10均线三档齿轮全周期消融与下钻联动验证_antigravity/run.py",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-09",
+      "keywords": ["三档", "齿轮", "G1", "G2", "G3", "单图", "2d", "下钻", "S-0321", "S-0338", "Run 56"],
+      "conclusion": "从 17 个漏识别样本(S-0321~S-0338)提炼出单图 10 均线三档齿轮算子(G1 MA10 急冲浅踩 / G2 MA20 标准波段 / G3 MA35 深回踩)，严格版召回 15/17 (88.2%)。15 品种×13 周期(5m~20d)验证显示：单图 120m(顺大河) N=1,305 笔 Net2t=+340.38R (+0.261±0.055R, Ret/DD=16.08)，单图 240m N=2,555 笔 Net2t=+408.41R (+0.160±0.038R, Ret/DD=9.66)；1d/2d 出现三档图形后在 5 根内下钻 15m/30m/60m 将中位止损从 133.0 ticks 压缩 4.1 倍至 32.2 ticks (N=1,369, Net2t=+200.12R)。待 Claude Run 57 复验与 ZPJ 决定是否并入。"
+    },
+    {
+      "id": "H-10",
+      "title": "本级入场 + 降一级周期高潮乖离主动止盈 (S-0011 10m G3 入场 + S-0012 5m 极值乖离离场)",
+      "status": "candidate",
+      "status_cn": "🔬 候选 · 实战提炼待测 (STR-V2-0015/S-0011 & S-0012)",
+      "run": "Pending (想法池 #9)",
+      "run_link": "strategy-research-v2/STR-V2-0015_行情演变研究_NiceTrend/系统记录/samples/S-0011.json",
+      "merged_to_live": false,
+      "last_reviewed_at": "2026-11-10",
+      "keywords": ["S-0011", "S-0012", "P 实战", "10m入场", "5m离场", "降维离场", "高乖离", "MA10", "MA20", "止盈"],
+      "conclusion": "源自 ZPJ 2026-11-10 棕榈油 DCE.p2701 空头实战：10m (S-0011) 在 MA35<MA50<MA60<MA120<MA168<MA300 顺大河背景下反弹触 MA35，10:30 收阴破 MA3..20 入场（Run 56 10m G3_Sync 已命中）；入场后急跌加速，切到下一级 5m (S-0012) 观察离场：当 5m (MA10-Low)/ATR 达 4.06、(MA20-Low)/ATR 达 4.59、g3_5 达 1.10 ATR 后，在 10:55~11:10 出现快线开口连续收缩 + d(MA3)/dt 走平 + 双长下影(0.70/0.83 ATR) + 收盘站上 5m MA5，主动止盈锁定 +1.83R(10m)/+2.23R(5m)，避免机械 X2 等 10m MA20 反穿而在 13:30 跳空回吐至 +0.55R。已提炼 X1(乖离极值+g3_5收缩)/X2(双下影)/X3(切换5m MA5棘轮) 三种刻画记入 FINDINGS.md 想法池 #9 待测。"
+    }
+  ]
+}

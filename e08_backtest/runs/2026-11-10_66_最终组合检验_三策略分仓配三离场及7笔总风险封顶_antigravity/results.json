@@ -1,0 +1,2242 @@
+{
+  "title": "Run 66: 最终组合检验（Run 48 + P-G120 + P-H05 三策略分仓 × X-0 / X-CH3 / X-M20 × 不封顶 / 封顶 7 笔）全历史报告",
+  "batch_info": {
+    "pre_registered_groups_count": 6,
+    "cap_unbreakeven_limit": 7,
+    "data_cutoff": "2026-11-10T15:00:00+08:00",
+    "n_random_seeds": 200,
+    "years_covered": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "group_index_tokens": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "fixed_x0_k1_counts": {
+      "Run48": 1791,
+      "P_G120": 3163,
+      "P_H05": 199,
+      "Total": 5153
+    },
+    "reference_hashes": {
+      "run48": "79a4c708786d",
+      "run56": "416d9bde938f",
+      "run60": "4244abfe72d2",
+      "run64": "b6265649834a"
+    }
+  },
+  "manifest": {
+    "core_version": "core_v1.0.0",
+    "core_files_sha256": {
+      "__init__.py": "6841054e96d54210dfc01d26ea92ffdf51cc8c73850986fe48de45dc69127434",
+      "baselines.py": "f093621b609695ce982c9e8199e0cdc92234c134888cd4f7aff34470c24ba7a8",
+      "data.py": "c94209a73d19e88ea0f29118f0377a22a89b864cf7e81a9c6c9c007072db4241",
+      "features.py": "cfed0c0662bec2f387ee870376d1f98e38b886ed7b8583c888d4d4209dc77e61",
+      "portfolio.py": "2a36cfa7fdba6f640435c4e65f315ef5f22c895ccc14c02e94fe7441c83f863e",
+      "report.py": "73a71a2cdda895f87dff934167d2e75f8cff0e7bb6869706903e853b9e53042d",
+      "sim.py": "3f14436bfb279290cc683a5c435bfd5f610cbb7b6f0cdfcd05ce1ce77e31461d",
+      "timeline.py": "10ebfef0647d82477d13fa120c4ebca4ac8efb4cb889bc4175804e4635d3a42a"
+    },
+    "data_adapter_sha256": "cc59c14e71b38eb14ee66bf35a2b3666995eb873327f9ddeea38b2b482ee2485",
+    "data_cutoff_ts": 1794322800,
+    "data_cutoff_iso": "2026-11-10T15:00:00+08:00"
+  },
+  "lookahead_audit": {
+    "anchored_exit_checked": 48,
+    "anchored_exit_mismatches": 0,
+    "negative_mutation_checked": 48,
+    "negative_mutation_caught": 13,
+    "passed": true
+  },
+  "account_summary": {
+    "REF_R48_X0": {
+      "n": 1791,
+      "net2t_avg_r": 0.126,
+      "cluster_se_net2": 0.046,
+      "net2t_sum_r": 225.97,
+      "mtm_dd_net2": 45.13,
+      "mtm_sharpe": 1.13,
+      "equal_dd_net2t": 225.97,
+      "peak_sym_unbe_r": 1.0,
+      "peak_sec_unbe_r": 5.0,
+      "peak_port_unbe_r": 7.0
+    },
+    "G1_X0_Uncapped": {
+      "n": 5153,
+      "net2t_avg_r": 0.137,
+      "cluster_se_net2": 0.03,
+      "net2t_sum_r": 704.91,
+      "mtm_dd_net2": 73.71,
+      "mtm_sharpe": 1.31,
+      "equal_dd_net2t": 431.62,
+      "peak_sym_unbe_r": 3.0,
+      "peak_sec_unbe_r": 9.0,
+      "peak_port_unbe_r": 18.0
+    },
+    "G2_X0_Cap7": {
+      "n": 4318,
+      "net2t_avg_r": 0.147,
+      "cluster_se_net2": 0.032,
+      "net2t_sum_r": 636.56,
+      "mtm_dd_net2": 57.99,
+      "mtm_sharpe": 1.4,
+      "equal_dd_net2t": 495.43,
+      "peak_sym_unbe_r": 3.0,
+      "peak_sec_unbe_r": 7.0,
+      "peak_port_unbe_r": 7.0
+    },
+    "G3_XCH3_Uncapped": {
+      "n": 4559,
+      "net2t_avg_r": 0.298,
+      "cluster_se_net2": 0.052,
+      "net2t_sum_r": 1359.04,
+      "mtm_dd_net2": 101.51,
+      "mtm_sharpe": 1.69,
+      "equal_dd_net2t": 604.21,
+      "peak_sym_unbe_r": 3.0,
+      "peak_sec_unbe_r": 10.0,
+      "peak_port_unbe_r": 18.0
+    },
+    "G4_XCH3_Cap7": {
+      "n": 3435,
+      "net2t_avg_r": 0.294,
+      "cluster_se_net2": 0.055,
+      "net2t_sum_r": 1010.81,
+      "mtm_dd_net2": 74.83,
+      "mtm_sharpe": 1.62,
+      "equal_dd_net2t": 609.63,
+      "peak_sym_unbe_r": 3.0,
+      "peak_sec_unbe_r": 6.0,
+      "peak_port_unbe_r": 7.0
+    },
+    "G5_XM20_Uncapped": {
+      "n": 4060,
+      "net2t_avg_r": 0.272,
+      "cluster_se_net2": 0.057,
+      "net2t_sum_r": 1104.19,
+      "mtm_dd_net2": 117.87,
+      "mtm_sharpe": 1.39,
+      "equal_dd_net2t": 422.76,
+      "peak_sym_unbe_r": 3.0,
+      "peak_sec_unbe_r": 10.0,
+      "peak_port_unbe_r": 23.0
+    },
+    "G6_XM20_Cap7": {
+      "n": 2760,
+      "net2t_avg_r": 0.266,
+      "cluster_se_net2": 0.061,
+      "net2t_sum_r": 733.7,
+      "mtm_dd_net2": 84.65,
+      "mtm_sharpe": 1.4,
+      "equal_dd_net2t": 391.16,
+      "peak_sym_unbe_r": 3.0,
+      "peak_sec_unbe_r": 7.0,
+      "peak_port_unbe_r": 7.0
+    }
+  },
+  "by_pair": {
+    "240m->60m": {
+      "strategy": {
+        "n": 669,
+        "sumR": 183.75,
+        "avgR": 0.275,
+        "pfR": 1.44,
+        "win": 38.9,
+        "maxDD_R": 28.03,
+        "net_1tick_sumR": 155.92,
+        "net_1tick_avgR": 0.233,
+        "net_2tick_sumR": 128.09,
+        "net_2tick_avgR": 0.191,
+        "pre2607_n": 611,
+        "pre2607_sumR": 141.43,
+        "post2607_n": 58,
+        "post2607_sumR": 42.31,
+        "long_n": 327,
+        "long_sumR": 107.41,
+        "short_n": 342,
+        "short_sumR": 76.33
+      },
+      "flip": {
+        "n": 660,
+        "sumR": -94.23,
+        "avgR": -0.143,
+        "pfR": 0.81,
+        "win": 28.8,
+        "maxDD_R": 104.86,
+        "net_1tick_sumR": -121.81,
+        "net_1tick_avgR": -0.185,
+        "net_2tick_sumR": -149.39,
+        "net_2tick_avgR": -0.226,
+        "pre2607_n": 601,
+        "pre2607_sumR": -71.99,
+        "post2607_n": 59,
+        "post2607_sumR": -22.24,
+        "long_n": 340,
+        "long_sumR": -63.87,
+        "short_n": 320,
+        "short_sumR": -30.36
+      },
+      "random": {
+        "p50_sumR": 72.14,
+        "p50_avgR": 0.111,
+        "z_avgR": 2.03,
+        "net2t_p50_sumR": -1.78,
+        "net2t_p50_avgR": -0.003,
+        "z_net2t_avgR": 2.38
+      }
+    },
+    "120m->60m": {
+      "strategy": {
+        "n": 744,
+        "sumR": 175.19,
+        "avgR": 0.235,
+        "pfR": 1.38,
+        "win": 39.8,
+        "maxDD_R": 19.05,
+        "net_1tick_sumR": 144.74,
+        "net_1tick_avgR": 0.195,
+        "net_2tick_sumR": 114.3,
+        "net_2tick_avgR": 0.154,
+        "pre2607_n": 668,
+        "pre2607_sumR": 149.45,
+        "post2607_n": 76,
+        "post2607_sumR": 25.73,
+        "long_n": 363,
+        "long_sumR": 65.48,
+        "short_n": 381,
+        "short_sumR": 109.71
+      },
+      "flip": {
+        "n": 758,
+        "sumR": -83.1,
+        "avgR": -0.11,
+        "pfR": 0.85,
+        "win": 30.5,
+        "maxDD_R": 109.85,
+        "net_1tick_sumR": -114.16,
+        "net_1tick_avgR": -0.151,
+        "net_2tick_sumR": -145.21,
+        "net_2tick_avgR": -0.192,
+        "pre2607_n": 678,
+        "pre2607_sumR": -44.82,
+        "post2607_n": 80,
+        "post2607_sumR": -38.28,
+        "long_n": 390,
+        "long_sumR": -36.9,
+        "short_n": 368,
+        "short_sumR": -46.2
+      },
+      "random": {
+        "p50_sumR": 83.43,
+        "p50_avgR": 0.115,
+        "z_avgR": 1.87,
+        "net2t_p50_sumR": 2.56,
+        "net2t_p50_avgR": 0.004,
+        "z_net2t_avgR": 2.32
+      }
+    },
+    "120m->30m": {
+      "strategy": {
+        "n": 583,
+        "sumR": 71.61,
+        "avgR": 0.123,
+        "pfR": 1.18,
+        "win": 37.4,
+        "maxDD_R": 27.9,
+        "net_1tick_sumR": 52.43,
+        "net_1tick_avgR": 0.09,
+        "net_2tick_sumR": 33.26,
+        "net_2tick_avgR": 0.057,
+        "pre2607_n": 507,
+        "pre2607_sumR": 27.85,
+        "post2607_n": 76,
+        "post2607_sumR": 43.75,
+        "long_n": 290,
+        "long_sumR": 44.0,
+        "short_n": 293,
+        "short_sumR": 27.61
+      },
+      "flip": {
+        "n": 576,
+        "sumR": -2.72,
+        "avgR": -0.005,
+        "pfR": 0.99,
+        "win": 35.8,
+        "maxDD_R": 35.89,
+        "net_1tick_sumR": -21.89,
+        "net_1tick_avgR": -0.038,
+        "net_2tick_sumR": -41.06,
+        "net_2tick_avgR": -0.071,
+        "pre2607_n": 497,
+        "pre2607_sumR": 14.26,
+        "post2607_n": 79,
+        "post2607_sumR": -16.98,
+        "long_n": 288,
+        "long_sumR": 16.93,
+        "short_n": 288,
+        "short_sumR": -19.65
+      },
+      "random": {
+        "p50_sumR": 40.25,
+        "p50_avgR": 0.072,
+        "z_avgR": 0.61,
+        "net2t_p50_sumR": -0.51,
+        "net2t_p50_avgR": -0.001,
+        "z_net2t_avgR": 0.71
+      }
+    },
+    "60m->15m": {
+      "strategy": {
+        "n": 361,
+        "sumR": 84.99,
+        "avgR": 0.235,
+        "pfR": 1.36,
+        "win": 35.7,
+        "maxDD_R": 15.28,
+        "net_1tick_sumR": 72.27,
+        "net_1tick_avgR": 0.2,
+        "net_2tick_sumR": 59.54,
+        "net_2tick_avgR": 0.165,
+        "pre2607_n": 252,
+        "pre2607_sumR": 76.38,
+        "post2607_n": 109,
+        "post2607_sumR": 8.62,
+        "long_n": 220,
+        "long_sumR": 35.52,
+        "short_n": 141,
+        "short_sumR": 49.47
+      },
+      "flip": {
+        "n": 354,
+        "sumR": -9.14,
+        "avgR": -0.026,
+        "pfR": 0.96,
+        "win": 32.2,
+        "maxDD_R": 38.12,
+        "net_1tick_sumR": -21.41,
+        "net_1tick_avgR": -0.06,
+        "net_2tick_sumR": -33.69,
+        "net_2tick_avgR": -0.095,
+        "pre2607_n": 249,
+        "pre2607_sumR": -19.6,
+        "post2607_n": 105,
+        "post2607_sumR": 10.46,
+        "long_n": 135,
+        "long_sumR": -25.32,
+        "short_n": 219,
+        "short_sumR": 16.18
+      },
+      "random": {
+        "p50_sumR": 29.83,
+        "p50_avgR": 0.084,
+        "z_avgR": 1.42,
+        "net2t_p50_sumR": 3.89,
+        "net2t_p50_avgR": 0.011,
+        "z_net2t_avgR": 1.45
+      }
+    },
+    "120m->10m": {
+      "strategy": {
+        "n": 271,
+        "sumR": 79.2,
+        "avgR": 0.292,
+        "pfR": 1.46,
+        "win": 40.2,
+        "maxDD_R": 20.76,
+        "net_1tick_sumR": 70.14,
+        "net_1tick_avgR": 0.259,
+        "net_2tick_sumR": 61.09,
+        "net_2tick_avgR": 0.225,
+        "pre2607_n": 159,
+        "pre2607_sumR": 69.5,
+        "post2607_n": 112,
+        "post2607_sumR": 9.69,
+        "long_n": 142,
+        "long_sumR": 31.59,
+        "short_n": 129,
+        "short_sumR": 47.6
+      },
+      "flip": {
+        "n": 259,
+        "sumR": -48.98,
+        "avgR": -0.189,
+        "pfR": 0.75,
+        "win": 30.5,
+        "maxDD_R": 57.24,
+        "net_1tick_sumR": -57.62,
+        "net_1tick_avgR": -0.222,
+        "net_2tick_sumR": -66.26,
+        "net_2tick_avgR": -0.256,
+        "pre2607_n": 157,
+        "pre2607_sumR": -41.06,
+        "post2607_n": 102,
+        "post2607_sumR": -7.92,
+        "long_n": 124,
+        "long_sumR": -28.87,
+        "short_n": 135,
+        "short_sumR": -20.11
+      },
+      "random": {
+        "p50_sumR": 4.7,
+        "p50_avgR": 0.018,
+        "z_avgR": 2.36,
+        "net2t_p50_sumR": -14.24,
+        "net2t_p50_avgR": -0.054,
+        "z_net2t_avgR": 2.39
+      }
+    }
+  },
+  "six_group_evaluations": {
+    "REF_R48_X0": {
+      "group_code": "REF_R48_X0",
+      "description": "现役 Run 48 单独 · X-0 (基准标尺)",
+      "exit_scheme": "X-0",
+      "cap_mode": "Baseline_K1",
+      "n": 1791,
+      "net1t_sum_r": 295.16,
+      "net2t_sum_r": 225.97,
+      "net2t_avg_r": 0.126,
+      "cluster_se": 0.046,
+      "mtm_dd_r": 45.13,
+      "mtm_equal_dd_net2t_r": 225.96,
+      "mtm_sharpe": 1.13,
+      "closed_dd_r": 47.43,
+      "closed_equal_dd_net2t_r": 225.97,
+      "peak_unbreakeven_positions": 7,
+      "open_at_data_end_count": 0,
+      "closed_only_net2t_sum_r": 225.97,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 0,
+        "delta_cluster_se_r": 0.0,
+        "z_delta": 0.0,
+        "active_clusters": 0
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 79.33,
+          "delta_vs_r48_r": 0.0
+        },
+        "P2": {
+          "sum_r": 83.43,
+          "delta_vs_r48_r": 0.0
+        },
+        "P3": {
+          "sum_r": 63.21,
+          "delta_vs_r48_r": 0.0
+        }
+      },
+      "by_year": {
+        "2021": 1.88,
+        "2022": 6.02,
+        "2023": 33.89,
+        "2024": 38.21,
+        "2025": 50.5,
+        "2026": 95.47
+      },
+      "unseen_sums": {
+        "global_unseen3": 66.4,
+        "h09_unseen7": 51.71,
+        "h05_unseen6": 124.61,
+        "pure_unseen7_run48": 171.85
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 0.0,
+        "h09_unseen7": 0.0,
+        "h05_unseen6": 0.0,
+        "pure_unseen7_run48": 0.0
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1791,
+          "net2t_sum_r": 225.97,
+          "open_at_end": 0
+        },
+        "P-G120": {
+          "n": 0,
+          "net2t_sum_r": 0,
+          "open_at_end": 0
+        },
+        "P-H05": {
+          "n": 0,
+          "net2t_sum_r": 0,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 1791,
+        "net2t_avg_r": 0.126,
+        "cluster_se_net2": 0.046,
+        "net2t_sum_r": 225.97,
+        "mtm_dd_net2": 45.13,
+        "mtm_sharpe": 1.13,
+        "equal_dd_net2t": 225.96,
+        "peak_sym_unbe_r": 1.0,
+        "peak_sec_unbe_r": 5.0,
+        "peak_port_unbe_r": 7.0
+      }
+    },
+    "G1_X0_Uncapped": {
+      "group_code": "G1_X0_Uncapped",
+      "description": "Run48 + P-G120 + P-H05 · X-0 · 不封顶",
+      "exit_scheme": "X-0",
+      "cap_mode": "Uncapped",
+      "n": 5153,
+      "net1t_sum_r": 874.92,
+      "net2t_sum_r": 704.91,
+      "net2t_avg_r": 0.137,
+      "cluster_se": 0.03,
+      "mtm_dd_r": 73.71,
+      "mtm_equal_dd_net2t_r": 431.62,
+      "mtm_sharpe": 1.31,
+      "closed_dd_r": 70.89,
+      "closed_equal_dd_net2t_r": 471.63,
+      "peak_unbreakeven_positions": 18,
+      "open_at_data_end_count": 0,
+      "closed_only_net2t_sum_r": 704.9,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 478.93,
+        "delta_cluster_se_r": 111.19,
+        "z_delta": 4.31,
+        "active_clusters": 2291
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 415.27,
+          "delta_vs_r48_r": 335.94
+        },
+        "P2": {
+          "sum_r": 150.16,
+          "delta_vs_r48_r": 66.73
+        },
+        "P3": {
+          "sum_r": 139.47,
+          "delta_vs_r48_r": 76.26
+        }
+      },
+      "by_year": {
+        "2021": 18.44,
+        "2022": 81.88,
+        "2023": 176.11,
+        "2024": 99.31,
+        "2025": 161.03,
+        "2026": 168.13
+      },
+      "unseen_sums": {
+        "global_unseen3": 215.88,
+        "h09_unseen7": 334.97,
+        "h05_unseen6": 301.69,
+        "pure_unseen7_run48": 420.49
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 149.48,
+        "h09_unseen7": 283.26,
+        "h05_unseen6": 177.08,
+        "pure_unseen7_run48": 248.64
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1791,
+          "net2t_sum_r": 225.97,
+          "open_at_end": 0
+        },
+        "P-G120": {
+          "n": 3163,
+          "net2t_sum_r": 417.51,
+          "open_at_end": 0
+        },
+        "P-H05": {
+          "n": 199,
+          "net2t_sum_r": 61.42,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 5153,
+        "net2t_avg_r": 0.137,
+        "cluster_se_net2": 0.03,
+        "net2t_sum_r": 704.91,
+        "mtm_dd_net2": 73.71,
+        "mtm_sharpe": 1.31,
+        "equal_dd_net2t": 431.62,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 9.0,
+        "peak_port_unbe_r": 18.0
+      }
+    },
+    "G2_X0_Cap7": {
+      "group_code": "G2_X0_Cap7",
+      "description": "Run48 + P-G120 + P-H05 · X-0 · 封顶7笔",
+      "exit_scheme": "X-0",
+      "cap_mode": "Cap7",
+      "n": 4318,
+      "net1t_sum_r": 775.95,
+      "net2t_sum_r": 636.56,
+      "net2t_avg_r": 0.147,
+      "cluster_se": 0.032,
+      "mtm_dd_r": 57.99,
+      "mtm_equal_dd_net2t_r": 495.43,
+      "mtm_sharpe": 1.4,
+      "closed_dd_r": 55.12,
+      "closed_equal_dd_net2t_r": 547.75,
+      "peak_unbreakeven_positions": 7,
+      "open_at_data_end_count": 0,
+      "closed_only_net2t_sum_r": 636.54,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 410.58,
+        "delta_cluster_se_r": 102.11,
+        "z_delta": 4.02,
+        "active_clusters": 2160
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 421.13,
+          "delta_vs_r48_r": 341.8
+        },
+        "P2": {
+          "sum_r": 110.42,
+          "delta_vs_r48_r": 26.99
+        },
+        "P3": {
+          "sum_r": 104.99,
+          "delta_vs_r48_r": 41.78
+        }
+      },
+      "by_year": {
+        "2021": 18.44,
+        "2022": 93.46,
+        "2023": 142.3,
+        "2024": 102.83,
+        "2025": 153.25,
+        "2026": 126.24
+      },
+      "unseen_sums": {
+        "global_unseen3": 184.7,
+        "h09_unseen7": 324.86,
+        "h05_unseen6": 211.6,
+        "pure_unseen7_run48": 315.57
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 118.3,
+        "h09_unseen7": 273.15,
+        "h05_unseen6": 86.99,
+        "pure_unseen7_run48": 143.72
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1471,
+          "net2t_sum_r": 187.37,
+          "open_at_end": 0
+        },
+        "P-G120": {
+          "n": 2697,
+          "net2t_sum_r": 412.66,
+          "open_at_end": 0
+        },
+        "P-H05": {
+          "n": 150,
+          "net2t_sum_r": 36.51,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 4318,
+        "net2t_avg_r": 0.147,
+        "cluster_se_net2": 0.032,
+        "net2t_sum_r": 636.56,
+        "mtm_dd_net2": 57.99,
+        "mtm_sharpe": 1.4,
+        "equal_dd_net2t": 495.43,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 7.0,
+        "peak_port_unbe_r": 7.0
+      }
+    },
+    "G3_XCH3_Uncapped": {
+      "group_code": "G3_XCH3_Uncapped",
+      "description": "Run48 + P-G120 + P-H05 · X-CH3 · 不封顶",
+      "exit_scheme": "X-CH3",
+      "cap_mode": "Uncapped",
+      "n": 4559,
+      "net1t_sum_r": 1508.77,
+      "net2t_sum_r": 1359.04,
+      "net2t_avg_r": 0.298,
+      "cluster_se": 0.052,
+      "mtm_dd_r": 101.51,
+      "mtm_equal_dd_net2t_r": 604.21,
+      "mtm_sharpe": 1.69,
+      "closed_dd_r": 87.42,
+      "closed_equal_dd_net2t_r": 737.35,
+      "peak_unbreakeven_positions": 18,
+      "open_at_data_end_count": 5,
+      "closed_only_net2t_sum_r": 1349.82,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 1133.07,
+        "delta_cluster_se_r": 201.16,
+        "z_delta": 5.63,
+        "active_clusters": 2480
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 765.33,
+          "delta_vs_r48_r": 686.0
+        },
+        "P2": {
+          "sum_r": 327.05,
+          "delta_vs_r48_r": 243.62
+        },
+        "P3": {
+          "sum_r": 266.66,
+          "delta_vs_r48_r": 203.45
+        }
+      },
+      "by_year": {
+        "2021": 49.84,
+        "2022": 188.01,
+        "2023": 285.75,
+        "2024": 176.3,
+        "2025": 340.12,
+        "2026": 319.0
+      },
+      "unseen_sums": {
+        "global_unseen3": 363.8,
+        "h09_unseen7": 639.32,
+        "h05_unseen6": 599.18,
+        "pure_unseen7_run48": 761.48
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 297.4,
+        "h09_unseen7": 587.61,
+        "h05_unseen6": 474.57,
+        "pure_unseen7_run48": 589.63
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1634,
+          "net2t_sum_r": 452.33,
+          "open_at_end": 2
+        },
+        "P-G120": {
+          "n": 2727,
+          "net2t_sum_r": 815.95,
+          "open_at_end": 3
+        },
+        "P-H05": {
+          "n": 198,
+          "net2t_sum_r": 90.75,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 4559,
+        "net2t_avg_r": 0.298,
+        "cluster_se_net2": 0.052,
+        "net2t_sum_r": 1359.04,
+        "mtm_dd_net2": 101.51,
+        "mtm_sharpe": 1.69,
+        "equal_dd_net2t": 604.21,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 10.0,
+        "peak_port_unbe_r": 18.0
+      }
+    },
+    "G4_XCH3_Cap7": {
+      "group_code": "G4_XCH3_Cap7",
+      "description": "Run48 + P-G120 + P-H05 · X-CH3 · 封顶7笔",
+      "exit_scheme": "X-CH3",
+      "cap_mode": "Cap7",
+      "n": 3435,
+      "net1t_sum_r": 1121.09,
+      "net2t_sum_r": 1010.81,
+      "net2t_avg_r": 0.294,
+      "cluster_se": 0.055,
+      "mtm_dd_r": 74.83,
+      "mtm_equal_dd_net2t_r": 609.63,
+      "mtm_sharpe": 1.62,
+      "closed_dd_r": 67.84,
+      "closed_equal_dd_net2t_r": 706.7,
+      "peak_unbreakeven_positions": 7,
+      "open_at_data_end_count": 4,
+      "closed_only_net2t_sum_r": 1003.04,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 784.85,
+        "delta_cluster_se_r": 167.82,
+        "z_delta": 4.68,
+        "active_clusters": 2309
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 657.2,
+          "delta_vs_r48_r": 577.87
+        },
+        "P2": {
+          "sum_r": 202.27,
+          "delta_vs_r48_r": 118.84
+        },
+        "P3": {
+          "sum_r": 151.34,
+          "delta_vs_r48_r": 88.13
+        }
+      },
+      "by_year": {
+        "2021": 49.84,
+        "2022": 190.47,
+        "2023": 213.99,
+        "2024": 157.42,
+        "2025": 191.1,
+        "2026": 208.0
+      },
+      "unseen_sums": {
+        "global_unseen3": 263.01,
+        "h09_unseen7": 445.94,
+        "h05_unseen6": 386.75,
+        "pure_unseen7_run48": 493.83
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 196.61,
+        "h09_unseen7": 394.23,
+        "h05_unseen6": 262.14,
+        "pure_unseen7_run48": 321.98
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1203,
+          "net2t_sum_r": 286.38,
+          "open_at_end": 2
+        },
+        "P-G120": {
+          "n": 2105,
+          "net2t_sum_r": 673.53,
+          "open_at_end": 2
+        },
+        "P-H05": {
+          "n": 127,
+          "net2t_sum_r": 50.9,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 3435,
+        "net2t_avg_r": 0.294,
+        "cluster_se_net2": 0.055,
+        "net2t_sum_r": 1010.81,
+        "mtm_dd_net2": 74.83,
+        "mtm_sharpe": 1.62,
+        "equal_dd_net2t": 609.63,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 6.0,
+        "peak_port_unbe_r": 7.0
+      }
+    },
+    "G5_XM20_Uncapped": {
+      "group_code": "G5_XM20_Uncapped",
+      "description": "Run48 + P-G120 + P-H05 · X-M20 · 不封顶",
+      "exit_scheme": "X-M20",
+      "cap_mode": "Uncapped",
+      "n": 4060,
+      "net1t_sum_r": 1239.34,
+      "net2t_sum_r": 1104.19,
+      "net2t_avg_r": 0.272,
+      "cluster_se": 0.057,
+      "mtm_dd_r": 117.87,
+      "mtm_equal_dd_net2t_r": 422.76,
+      "mtm_sharpe": 1.39,
+      "closed_dd_r": 95.21,
+      "closed_equal_dd_net2t_r": 550.07,
+      "peak_unbreakeven_positions": 23,
+      "open_at_data_end_count": 5,
+      "closed_only_net2t_sum_r": 1078.27,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 878.23,
+        "delta_cluster_se_r": 198.88,
+        "z_delta": 4.42,
+        "active_clusters": 2435
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 661.17,
+          "delta_vs_r48_r": 581.84
+        },
+        "P2": {
+          "sum_r": 218.71,
+          "delta_vs_r48_r": 135.28
+        },
+        "P3": {
+          "sum_r": 224.32,
+          "delta_vs_r48_r": 161.11
+        }
+      },
+      "by_year": {
+        "2021": 102.97,
+        "2022": 40.06,
+        "2023": 307.79,
+        "2024": 76.0,
+        "2025": 325.85,
+        "2026": 251.53
+      },
+      "unseen_sums": {
+        "global_unseen3": 409.74,
+        "h09_unseen7": 622.45,
+        "h05_unseen6": 516.29,
+        "pure_unseen7_run48": 714.29
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 343.34,
+        "h09_unseen7": 570.74,
+        "h05_unseen6": 391.68,
+        "pure_unseen7_run48": 542.44
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1423,
+          "net2t_sum_r": 452.74,
+          "open_at_end": 4
+        },
+        "P-G120": {
+          "n": 2444,
+          "net2t_sum_r": 547.94,
+          "open_at_end": 1
+        },
+        "P-H05": {
+          "n": 193,
+          "net2t_sum_r": 103.52,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 4060,
+        "net2t_avg_r": 0.272,
+        "cluster_se_net2": 0.057,
+        "net2t_sum_r": 1104.19,
+        "mtm_dd_net2": 117.87,
+        "mtm_sharpe": 1.39,
+        "equal_dd_net2t": 422.76,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 10.0,
+        "peak_port_unbe_r": 23.0
+      }
+    },
+    "G6_XM20_Cap7": {
+      "group_code": "G6_XM20_Cap7",
+      "description": "Run48 + P-G120 + P-H05 · X-M20 · 封顶7笔",
+      "exit_scheme": "X-M20",
+      "cap_mode": "Cap7",
+      "n": 2760,
+      "net1t_sum_r": 822.1,
+      "net2t_sum_r": 733.7,
+      "net2t_avg_r": 0.266,
+      "cluster_se": 0.061,
+      "mtm_dd_r": 84.65,
+      "mtm_equal_dd_net2t_r": 391.16,
+      "mtm_sharpe": 1.4,
+      "closed_dd_r": 74.04,
+      "closed_equal_dd_net2t_r": 470.01,
+      "peak_unbreakeven_positions": 7,
+      "open_at_data_end_count": 4,
+      "closed_only_net2t_sum_r": 724.91,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 507.74,
+        "delta_cluster_se_r": 153.38,
+        "z_delta": 3.31,
+        "active_clusters": 2168
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 458.95,
+          "delta_vs_r48_r": 379.62
+        },
+        "P2": {
+          "sum_r": 187.54,
+          "delta_vs_r48_r": 104.11
+        },
+        "P3": {
+          "sum_r": 87.22,
+          "delta_vs_r48_r": 24.01
+        }
+      },
+      "by_year": {
+        "2021": 104.03,
+        "2022": 16.29,
+        "2023": 215.24,
+        "2024": 81.61,
+        "2025": 170.61,
+        "2026": 145.93
+      },
+      "unseen_sums": {
+        "global_unseen3": 308.8,
+        "h09_unseen7": 437.31,
+        "h05_unseen6": 330.57,
+        "pure_unseen7_run48": 437.09
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 242.4,
+        "h09_unseen7": 385.6,
+        "h05_unseen6": 205.96,
+        "pure_unseen7_run48": 265.24
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 938,
+          "net2t_sum_r": 300.23,
+          "open_at_end": 3
+        },
+        "P-G120": {
+          "n": 1720,
+          "net2t_sum_r": 404.25,
+          "open_at_end": 1
+        },
+        "P-H05": {
+          "n": 102,
+          "net2t_sum_r": 29.22,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 2760,
+        "net2t_avg_r": 0.266,
+        "cluster_se_net2": 0.061,
+        "net2t_sum_r": 733.7,
+        "mtm_dd_net2": 84.65,
+        "mtm_sharpe": 1.4,
+        "equal_dd_net2t": 391.16,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 7.0,
+        "peak_port_unbe_r": 7.0
+      }
+    }
+  },
+  "fixed_x0_entry_evaluations": {
+    "G1_X0_Uncapped": {
+      "group_code": "G1_X0_Uncapped_FixedX0K1",
+      "description": "Run48 + P-G120 + P-H05 · X-0 · 不封顶 (固定X-0入场集合)",
+      "exit_scheme": "X-0",
+      "cap_mode": "Uncapped",
+      "n": 5153,
+      "net1t_sum_r": 874.92,
+      "net2t_sum_r": 704.91,
+      "net2t_avg_r": 0.137,
+      "cluster_se": 0.03,
+      "mtm_dd_r": 73.71,
+      "mtm_equal_dd_net2t_r": 431.62,
+      "mtm_sharpe": 1.31,
+      "closed_dd_r": 70.89,
+      "closed_equal_dd_net2t_r": 471.63,
+      "peak_unbreakeven_positions": 18,
+      "open_at_data_end_count": 0,
+      "closed_only_net2t_sum_r": 704.9,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 478.93,
+        "delta_cluster_se_r": 111.19,
+        "z_delta": 4.31,
+        "active_clusters": 2291
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 415.27,
+          "delta_vs_r48_r": 335.94
+        },
+        "P2": {
+          "sum_r": 150.16,
+          "delta_vs_r48_r": 66.73
+        },
+        "P3": {
+          "sum_r": 139.47,
+          "delta_vs_r48_r": 76.26
+        }
+      },
+      "by_year": {
+        "2021": 18.44,
+        "2022": 81.88,
+        "2023": 176.11,
+        "2024": 99.31,
+        "2025": 161.03,
+        "2026": 168.13
+      },
+      "unseen_sums": {
+        "global_unseen3": 215.88,
+        "h09_unseen7": 334.97,
+        "h05_unseen6": 301.69,
+        "pure_unseen7_run48": 420.49
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 149.48,
+        "h09_unseen7": 283.26,
+        "h05_unseen6": 177.08,
+        "pure_unseen7_run48": 248.64
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1791,
+          "net2t_sum_r": 225.97,
+          "open_at_end": 0
+        },
+        "P-G120": {
+          "n": 3163,
+          "net2t_sum_r": 417.51,
+          "open_at_end": 0
+        },
+        "P-H05": {
+          "n": 199,
+          "net2t_sum_r": 61.42,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 5153,
+        "net2t_avg_r": 0.137,
+        "cluster_se_net2": 0.03,
+        "net2t_sum_r": 704.91,
+        "mtm_dd_net2": 73.71,
+        "mtm_sharpe": 1.31,
+        "equal_dd_net2t": 431.62,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 9.0,
+        "peak_port_unbe_r": 18.0
+      }
+    },
+    "G2_X0_Cap7": {
+      "group_code": "G2_X0_Cap7_FixedX0K1",
+      "description": "Run48 + P-G120 + P-H05 · X-0 · 封顶7笔 (固定X-0入场集合)",
+      "exit_scheme": "X-0",
+      "cap_mode": "Cap7",
+      "n": 4318,
+      "net1t_sum_r": 775.95,
+      "net2t_sum_r": 636.56,
+      "net2t_avg_r": 0.147,
+      "cluster_se": 0.032,
+      "mtm_dd_r": 57.99,
+      "mtm_equal_dd_net2t_r": 495.43,
+      "mtm_sharpe": 1.4,
+      "closed_dd_r": 55.12,
+      "closed_equal_dd_net2t_r": 547.75,
+      "peak_unbreakeven_positions": 7,
+      "open_at_data_end_count": 0,
+      "closed_only_net2t_sum_r": 636.54,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 410.58,
+        "delta_cluster_se_r": 102.11,
+        "z_delta": 4.02,
+        "active_clusters": 2160
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 421.13,
+          "delta_vs_r48_r": 341.8
+        },
+        "P2": {
+          "sum_r": 110.42,
+          "delta_vs_r48_r": 26.99
+        },
+        "P3": {
+          "sum_r": 104.99,
+          "delta_vs_r48_r": 41.78
+        }
+      },
+      "by_year": {
+        "2021": 18.44,
+        "2022": 93.46,
+        "2023": 142.3,
+        "2024": 102.83,
+        "2025": 153.25,
+        "2026": 126.24
+      },
+      "unseen_sums": {
+        "global_unseen3": 184.7,
+        "h09_unseen7": 324.86,
+        "h05_unseen6": 211.6,
+        "pure_unseen7_run48": 315.57
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 118.3,
+        "h09_unseen7": 273.15,
+        "h05_unseen6": 86.99,
+        "pure_unseen7_run48": 143.72
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1471,
+          "net2t_sum_r": 187.37,
+          "open_at_end": 0
+        },
+        "P-G120": {
+          "n": 2697,
+          "net2t_sum_r": 412.66,
+          "open_at_end": 0
+        },
+        "P-H05": {
+          "n": 150,
+          "net2t_sum_r": 36.51,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 4318,
+        "net2t_avg_r": 0.147,
+        "cluster_se_net2": 0.032,
+        "net2t_sum_r": 636.56,
+        "mtm_dd_net2": 57.99,
+        "mtm_sharpe": 1.4,
+        "equal_dd_net2t": 495.43,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 7.0,
+        "peak_port_unbe_r": 7.0
+      }
+    },
+    "G3_XCH3_Uncapped": {
+      "group_code": "G3_XCH3_Uncapped_FixedX0K1",
+      "description": "Run48 + P-G120 + P-H05 · X-CH3 · 不封顶 (固定X-0入场集合)",
+      "exit_scheme": "X-CH3",
+      "cap_mode": "Uncapped",
+      "n": 5153,
+      "net1t_sum_r": 1733.17,
+      "net2t_sum_r": 1563.15,
+      "net2t_avg_r": 0.303,
+      "cluster_se": 0.053,
+      "mtm_dd_r": 119.67,
+      "mtm_equal_dd_net2t_r": 589.47,
+      "mtm_sharpe": 1.67,
+      "closed_dd_r": 112.59,
+      "closed_equal_dd_net2t_r": 658.5,
+      "peak_unbreakeven_positions": 25,
+      "open_at_data_end_count": 6,
+      "closed_only_net2t_sum_r": 1552.97,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 1337.18,
+        "delta_cluster_se_r": 233.84,
+        "z_delta": 5.72,
+        "active_clusters": 2555
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 911.08,
+          "delta_vs_r48_r": 831.75
+        },
+        "P2": {
+          "sum_r": 300.54,
+          "delta_vs_r48_r": 217.11
+        },
+        "P3": {
+          "sum_r": 351.53,
+          "delta_vs_r48_r": 288.32
+        }
+      },
+      "by_year": {
+        "2021": 63.87,
+        "2022": 199.03,
+        "2023": 318.43,
+        "2024": 223.51,
+        "2025": 362.22,
+        "2026": 396.09
+      },
+      "unseen_sums": {
+        "global_unseen3": 370.16,
+        "h09_unseen7": 754.83,
+        "h05_unseen6": 637.8,
+        "pure_unseen7_run48": 817.81
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 303.76,
+        "h09_unseen7": 703.12,
+        "h05_unseen6": 513.19,
+        "pure_unseen7_run48": 645.96
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1791,
+          "net2t_sum_r": 524.05,
+          "open_at_end": 3
+        },
+        "P-G120": {
+          "n": 3163,
+          "net2t_sum_r": 926.05,
+          "open_at_end": 3
+        },
+        "P-H05": {
+          "n": 199,
+          "net2t_sum_r": 113.04,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 5153,
+        "net2t_avg_r": 0.303,
+        "cluster_se_net2": 0.053,
+        "net2t_sum_r": 1563.15,
+        "mtm_dd_net2": 119.67,
+        "mtm_sharpe": 1.67,
+        "equal_dd_net2t": 589.47,
+        "peak_sym_unbe_r": 5.0,
+        "peak_sec_unbe_r": 12.0,
+        "peak_port_unbe_r": 25.0
+      }
+    },
+    "G4_XCH3_Cap7": {
+      "group_code": "G4_XCH3_Cap7_FixedX0K1",
+      "description": "Run48 + P-G120 + P-H05 · X-CH3 · 封顶7笔 (固定X-0入场集合)",
+      "exit_scheme": "X-CH3",
+      "cap_mode": "Cap7",
+      "n": 3569,
+      "net1t_sum_r": 1239.2,
+      "net2t_sum_r": 1124.68,
+      "net2t_avg_r": 0.315,
+      "cluster_se": 0.056,
+      "mtm_dd_r": 67.51,
+      "mtm_equal_dd_net2t_r": 751.86,
+      "mtm_sharpe": 1.7,
+      "closed_dd_r": 63.65,
+      "closed_equal_dd_net2t_r": 838.08,
+      "peak_unbreakeven_positions": 7,
+      "open_at_data_end_count": 5,
+      "closed_only_net2t_sum_r": 1115.95,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 898.72,
+        "delta_cluster_se_r": 176.78,
+        "z_delta": 5.08,
+        "active_clusters": 2304
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 764.41,
+          "delta_vs_r48_r": 685.08
+        },
+        "P2": {
+          "sum_r": 219.81,
+          "delta_vs_r48_r": 136.38
+        },
+        "P3": {
+          "sum_r": 140.47,
+          "delta_vs_r48_r": 77.26
+        }
+      },
+      "by_year": {
+        "2021": 64.54,
+        "2022": 203.76,
+        "2023": 207.87,
+        "2024": 182.82,
+        "2025": 252.09,
+        "2026": 213.61
+      },
+      "unseen_sums": {
+        "global_unseen3": 303.19,
+        "h09_unseen7": 542.88,
+        "h05_unseen6": 350.86,
+        "pure_unseen7_run48": 479.82
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 236.79,
+        "h09_unseen7": 491.17,
+        "h05_unseen6": 226.25,
+        "pure_unseen7_run48": 307.97
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1216,
+          "net2t_sum_r": 339.63,
+          "open_at_end": 3
+        },
+        "P-G120": {
+          "n": 2245,
+          "net2t_sum_r": 750.84,
+          "open_at_end": 2
+        },
+        "P-H05": {
+          "n": 108,
+          "net2t_sum_r": 34.22,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 3569,
+        "net2t_avg_r": 0.315,
+        "cluster_se_net2": 0.056,
+        "net2t_sum_r": 1124.68,
+        "mtm_dd_net2": 67.51,
+        "mtm_sharpe": 1.7,
+        "equal_dd_net2t": 751.86,
+        "peak_sym_unbe_r": 4.0,
+        "peak_sec_unbe_r": 6.0,
+        "peak_port_unbe_r": 7.0
+      }
+    },
+    "G5_XM20_Uncapped": {
+      "group_code": "G5_XM20_Uncapped_FixedX0K1",
+      "description": "Run48 + P-G120 + P-H05 · X-M20 · 不封顶 (固定X-0入场集合)",
+      "exit_scheme": "X-M20",
+      "cap_mode": "Uncapped",
+      "n": 5153,
+      "net1t_sum_r": 1504.3,
+      "net2t_sum_r": 1334.28,
+      "net2t_avg_r": 0.259,
+      "cluster_se": 0.056,
+      "mtm_dd_r": 157.65,
+      "mtm_equal_dd_net2t_r": 381.97,
+      "mtm_sharpe": 1.18,
+      "closed_dd_r": 122.77,
+      "closed_equal_dd_net2t_r": 515.48,
+      "peak_unbreakeven_positions": 33,
+      "open_at_data_end_count": 5,
+      "closed_only_net2t_sum_r": 1308.17,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 1108.31,
+        "delta_cluster_se_r": 250.19,
+        "z_delta": 4.43,
+        "active_clusters": 2555
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 835.95,
+          "delta_vs_r48_r": 756.62
+        },
+        "P2": {
+          "sum_r": 198.63,
+          "delta_vs_r48_r": 115.2
+        },
+        "P3": {
+          "sum_r": 299.7,
+          "delta_vs_r48_r": 236.49
+        }
+      },
+      "by_year": {
+        "2021": 131.23,
+        "2022": 35.86,
+        "2023": 410.21,
+        "2024": 101.69,
+        "2025": 363.83,
+        "2026": 291.47
+      },
+      "unseen_sums": {
+        "global_unseen3": 535.37,
+        "h09_unseen7": 789.37,
+        "h05_unseen6": 662.75,
+        "pure_unseen7_run48": 881.48
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 468.97,
+        "h09_unseen7": 737.66,
+        "h05_unseen6": 538.14,
+        "pure_unseen7_run48": 709.63
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1791,
+          "net2t_sum_r": 548.35,
+          "open_at_end": 4
+        },
+        "P-G120": {
+          "n": 3163,
+          "net2t_sum_r": 642.94,
+          "open_at_end": 1
+        },
+        "P-H05": {
+          "n": 199,
+          "net2t_sum_r": 142.98,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 5153,
+        "net2t_avg_r": 0.259,
+        "cluster_se_net2": 0.056,
+        "net2t_sum_r": 1334.28,
+        "mtm_dd_net2": 157.65,
+        "mtm_sharpe": 1.18,
+        "equal_dd_net2t": 381.97,
+        "peak_sym_unbe_r": 10.0,
+        "peak_sec_unbe_r": 18.0,
+        "peak_port_unbe_r": 33.0
+      }
+    },
+    "G6_XM20_Cap7": {
+      "group_code": "G6_XM20_Cap7_FixedX0K1",
+      "description": "Run48 + P-G120 + P-H05 · X-M20 · 封顶7笔 (固定X-0入场集合)",
+      "exit_scheme": "X-M20",
+      "cap_mode": "Cap7",
+      "n": 2932,
+      "net1t_sum_r": 732.67,
+      "net2t_sum_r": 638.85,
+      "net2t_avg_r": 0.218,
+      "cluster_se": 0.057,
+      "mtm_dd_r": 101.25,
+      "mtm_equal_dd_net2t_r": 284.76,
+      "mtm_sharpe": 1.07,
+      "closed_dd_r": 94.78,
+      "closed_equal_dd_net2t_r": 319.69,
+      "peak_unbreakeven_positions": 7,
+      "open_at_data_end_count": 4,
+      "closed_only_net2t_sum_r": 629.88,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 412.89,
+        "delta_cluster_se_r": 153.12,
+        "z_delta": 2.7,
+        "active_clusters": 2191
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 439.88,
+          "delta_vs_r48_r": 360.55
+        },
+        "P2": {
+          "sum_r": 115.34,
+          "delta_vs_r48_r": 31.91
+        },
+        "P3": {
+          "sum_r": 83.64,
+          "delta_vs_r48_r": 20.43
+        }
+      },
+      "by_year": {
+        "2021": 122.55,
+        "2022": 11.0,
+        "2023": 179.57,
+        "2024": 68.67,
+        "2025": 159.13,
+        "2026": 97.95
+      },
+      "unseen_sums": {
+        "global_unseen3": 286.41,
+        "h09_unseen7": 434.67,
+        "h05_unseen6": 268.15,
+        "pure_unseen7_run48": 359.57
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 220.01,
+        "h09_unseen7": 382.96,
+        "h05_unseen6": 143.54,
+        "pure_unseen7_run48": 187.72
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 987,
+          "net2t_sum_r": 233.43,
+          "open_at_end": 3
+        },
+        "P-G120": {
+          "n": 1863,
+          "net2t_sum_r": 373.06,
+          "open_at_end": 1
+        },
+        "P-H05": {
+          "n": 82,
+          "net2t_sum_r": 32.36,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 2932,
+        "net2t_avg_r": 0.218,
+        "cluster_se_net2": 0.057,
+        "net2t_sum_r": 638.85,
+        "mtm_dd_net2": 101.25,
+        "mtm_sharpe": 1.07,
+        "equal_dd_net2t": 284.76,
+        "peak_sym_unbe_r": 6.0,
+        "peak_sec_unbe_r": 7.0,
+        "peak_port_unbe_r": 7.0
+      }
+    }
+  },
+  "diagnostic_xm20_g120_uses_240m": {
+    "G5_XM20_G120Uses240m_Uncapped": {
+      "group_code": "G5_XM20_240m_Uncapped",
+      "description": "G5 (P-G120 用 240m MA20) · 不封顶",
+      "exit_scheme": "X-M20",
+      "cap_mode": "Uncapped",
+      "n": 3704,
+      "net1t_sum_r": 1328.15,
+      "net2t_sum_r": 1202.52,
+      "net2t_avg_r": 0.325,
+      "cluster_se": 0.066,
+      "mtm_dd_r": 117.05,
+      "mtm_equal_dd_net2t_r": 463.64,
+      "mtm_sharpe": 1.37,
+      "closed_dd_r": 92.65,
+      "closed_equal_dd_net2t_r": 615.6,
+      "peak_unbreakeven_positions": 23,
+      "open_at_data_end_count": 8,
+      "closed_only_net2t_sum_r": 1164.53,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 976.55,
+        "delta_cluster_se_r": 215.11,
+        "z_delta": 4.54,
+        "active_clusters": 2323
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 744.32,
+          "delta_vs_r48_r": 664.99
+        },
+        "P2": {
+          "sum_r": 220.16,
+          "delta_vs_r48_r": 136.73
+        },
+        "P3": {
+          "sum_r": 238.04,
+          "delta_vs_r48_r": 174.83
+        }
+      },
+      "by_year": {
+        "2021": 120.29,
+        "2022": 130.31,
+        "2023": 271.83,
+        "2024": 117.14,
+        "2025": 324.21,
+        "2026": 238.74
+      },
+      "unseen_sums": {
+        "global_unseen3": 424.55,
+        "h09_unseen7": 638.22,
+        "h05_unseen6": 564.79,
+        "pure_unseen7_run48": 758.54
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 358.15,
+        "h09_unseen7": 586.51,
+        "h05_unseen6": 440.18,
+        "pure_unseen7_run48": 586.69
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 1423,
+          "net2t_sum_r": 452.74,
+          "open_at_end": 4
+        },
+        "P-G120": {
+          "n": 2088,
+          "net2t_sum_r": 646.26,
+          "open_at_end": 4
+        },
+        "P-H05": {
+          "n": 193,
+          "net2t_sum_r": 103.52,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 3704,
+        "net2t_avg_r": 0.325,
+        "cluster_se_net2": 0.066,
+        "net2t_sum_r": 1202.52,
+        "mtm_dd_net2": 117.05,
+        "mtm_sharpe": 1.37,
+        "equal_dd_net2t": 463.64,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 11.0,
+        "peak_port_unbe_r": 23.0
+      }
+    },
+    "G6_XM20_G120Uses240m_Cap7": {
+      "group_code": "G6_XM20_240m_Cap7",
+      "description": "G6 (P-G120 用 240m MA20) · 封顶7笔",
+      "exit_scheme": "X-M20",
+      "cap_mode": "Cap7",
+      "n": 2357,
+      "net1t_sum_r": 849.33,
+      "net2t_sum_r": 770.47,
+      "net2t_avg_r": 0.327,
+      "cluster_se": 0.077,
+      "mtm_dd_r": 78.31,
+      "mtm_equal_dd_net2t_r": 444.0,
+      "mtm_sharpe": 1.33,
+      "closed_dd_r": 76.04,
+      "closed_equal_dd_net2t_r": 480.58,
+      "peak_unbreakeven_positions": 7,
+      "open_at_data_end_count": 4,
+      "closed_only_net2t_sum_r": 762.52,
+      "diff_vs_run48_x0": {
+        "delta_sum_r": 544.51,
+        "delta_cluster_se_r": 170.85,
+        "z_delta": 3.19,
+        "active_clusters": 2059
+      },
+      "by_period": {
+        "P1": {
+          "sum_r": 519.73,
+          "delta_vs_r48_r": 440.4
+        },
+        "P2": {
+          "sum_r": 155.43,
+          "delta_vs_r48_r": 72.0
+        },
+        "P3": {
+          "sum_r": 95.31,
+          "delta_vs_r48_r": 32.1
+        }
+      },
+      "by_year": {
+        "2021": 117.57,
+        "2022": 80.93,
+        "2023": 182.35,
+        "2024": 86.42,
+        "2025": 173.92,
+        "2026": 129.29
+      },
+      "unseen_sums": {
+        "global_unseen3": 286.52,
+        "h09_unseen7": 431.82,
+        "h05_unseen6": 316.13,
+        "pure_unseen7_run48": 417.38
+      },
+      "unseen_deltas_vs_run48_x0": {
+        "global_unseen3": 220.12,
+        "h09_unseen7": 380.11,
+        "h05_unseen6": 191.52,
+        "pure_unseen7_run48": 245.53
+      },
+      "by_strategy_contribution": {
+        "Run48": {
+          "n": 859,
+          "net2t_sum_r": 238.97,
+          "open_at_end": 2
+        },
+        "P-G120": {
+          "n": 1400,
+          "net2t_sum_r": 496.48,
+          "open_at_end": 2
+        },
+        "P-H05": {
+          "n": 98,
+          "net2t_sum_r": 35.02,
+          "open_at_end": 0
+        }
+      },
+      "comprehensive_metrics": {
+        "n": 2357,
+        "net2t_avg_r": 0.327,
+        "cluster_se_net2": 0.077,
+        "net2t_sum_r": 770.47,
+        "mtm_dd_net2": 78.31,
+        "mtm_sharpe": 1.33,
+        "equal_dd_net2t": 444.0,
+        "peak_sym_unbe_r": 3.0,
+        "peak_sec_unbe_r": 7.0,
+        "peak_port_unbe_r": 7.0
+      }
+    }
+  },
+  "sections": [
+    {
+      "heading": "Pre-Registration Declaration (D-20) & Anti-Lookahead Audit",
+      "bullets": [
+        "本轮严格执行 `DECISIONS.md` `D-20` 预登记指令：**只跑预登记的 `6` 组最终组合**（策略组固定为 `Run 48 + P-G120 + P-H05` 三策略独立分仓、每笔 `1.0R`；离场统一换成 `X-0` / `X-CH3` / `X-M20` 之一；每种离场各报 `Uncapped` 不封顶与 `Cap7` 全账户同时未保本 `<= 7` 笔两个账户），不加任何额外策略或调参版本。",
+        "所有参数原样沿用 `Run 48`（`79a4c708786d`）、`Run 56`（`416d9bde938f`）、`Run 60`（`4244abfe72d2`）、`Run 62/64`（`b6265649834a`）冻结参数；数据截点钉死 `2026-11-10T15:00:00+08:00`，全程扣 `2` tick 往返成本。",
+        "防偷看锚定截断核验（`anchored_exit_check`）：对 `P-G120` 在新离场 `X-CH3` / `X-M20` 下抽检 `48` 笔交易离场时刻截断重算，不一致笔数 = `0`；反向变异检验（`negative_mutation_check`）在 `48` 次测试中捕获 `13` 次差异。"
+      ]
+    },
+    {
+      "heading": "1. 最终组合 6 组主裁判表（净 R、双口径回撤 MtM DD / Closed DD、同等回撤下净 R、同时未保本峰值）",
+      "bullets": [
+        "基准标尺 `REF_R48_X0`（现役 `Run 48` 单独 + `X-0` 离场）：`1791` 笔，扣 `2` tick 净 R `+225.97R`，逐日盯市回撤 `MtM DD = 45.13R`，已平仓权益回撤 `Closed DD = 47.43R`，全账户同时未保本峰值 `7` 笔。",
+        "`MtM Equal-DD Net2t` 为按 D-18 将组合仓位缩放到与 `REF_R48_X0` 相同的逐日盯市回撤（`45.13R`）时的净收益；`Closed Equal-DD Net2t` 为缩放到与 `REF_R48_X0` 相同的已平仓权益回撤（`47.43R`，与 Claude `Run 61/65` `dd()` 同口径）时的净收益。",
+        "为什么 `G4_XCH3_Cap7` 与 `G6_XM20_Cap7` 的总笔数比 `G2_X0_Cap7` 少？因为 `X-0` 在浮盈达到 `+2.0R` 时平半仓并将止损移至 `+0.3R` 保本，立刻释放“未保本”风险额度；而 `X-CH3` 需等浮盈 `>=3.0R` 且 `3×ATR` 吊灯止损跨过入场价才释放未保本额度，`X-M20` 全程不移动初始止损（直到大周期 `MA20` 反穿平仓才释放未保本额度），因此单笔占用未保本额度的时长更长。"
+      ],
+      "table": {
+        "columns": [
+          [
+            "group",
+            "Group"
+          ],
+          [
+            "exit_cap",
+            "Exit / Cap"
+          ],
+          [
+            "n",
+            "N"
+          ],
+          [
+            "net1t_sum",
+            "Net-1t SumR"
+          ],
+          [
+            "net2t_sum",
+            "Net-2t SumR"
+          ],
+          [
+            "delta_z",
+            "ΔNet2t vs R48 (z)"
+          ],
+          [
+            "mtm_dd",
+            "MtM DD"
+          ],
+          [
+            "mtm_eq_dd",
+            "MtM Equal-DD R"
+          ],
+          [
+            "closed_dd",
+            "Closed DD"
+          ],
+          [
+            "closed_eq_dd",
+            "Closed Equal-DD R"
+          ],
+          [
+            "peak_unbe",
+            "Peak Unbe"
+          ],
+          [
+            "open_end",
+            "Open@End"
+          ]
+        ],
+        "rows": [
+          {
+            "group": "REF_R48_X0",
+            "exit_cap": "X-0 / Baseline_K1",
+            "n": 1791,
+            "net1t_sum": "+295.16",
+            "net2t_sum": "+225.97",
+            "delta_z": "+0.00 (z=+0.00)",
+            "mtm_dd": "45.13",
+            "mtm_eq_dd": "+225.96",
+            "closed_dd": "47.43",
+            "closed_eq_dd": "+225.97",
+            "peak_unbe": 7,
+            "open_end": 0
+          },
+          {
+            "group": "G1_X0_Uncapped",
+            "exit_cap": "X-0 / Uncapped",
+            "n": 5153,
+            "net1t_sum": "+874.92",
+            "net2t_sum": "+704.91",
+            "delta_z": "+478.93 (z=+4.31)",
+            "mtm_dd": "73.71",
+            "mtm_eq_dd": "+431.62",
+            "closed_dd": "70.89",
+            "closed_eq_dd": "+471.63",
+            "peak_unbe": 18,
+            "open_end": 0
+          },
+          {
+            "group": "G2_X0_Cap7",
+            "exit_cap": "X-0 / Cap7",
+            "n": 4318,
+            "net1t_sum": "+775.95",
+            "net2t_sum": "+636.56",
+            "delta_z": "+410.58 (z=+4.02)",
+            "mtm_dd": "57.99",
+            "mtm_eq_dd": "+495.43",
+            "closed_dd": "55.12",
+            "closed_eq_dd": "+547.75",
+            "peak_unbe": 7,
+            "open_end": 0
+          },
+          {
+            "group": "G3_XCH3_Uncapped",
+            "exit_cap": "X-CH3 / Uncapped",
+            "n": 4559,
+            "net1t_sum": "+1508.77",
+            "net2t_sum": "+1359.04",
+            "delta_z": "+1133.07 (z=+5.63)",
+            "mtm_dd": "101.51",
+            "mtm_eq_dd": "+604.21",
+            "closed_dd": "87.42",
+            "closed_eq_dd": "+737.35",
+            "peak_unbe": 18,
+            "open_end": 5
+          },
+          {
+            "group": "G4_XCH3_Cap7",
+            "exit_cap": "X-CH3 / Cap7",
+            "n": 3435,
+            "net1t_sum": "+1121.09",
+            "net2t_sum": "+1010.81",
+            "delta_z": "+784.85 (z=+4.68)",
+            "mtm_dd": "74.83",
+            "mtm_eq_dd": "+609.63",
+            "closed_dd": "67.84",
+            "closed_eq_dd": "+706.70",
+            "peak_unbe": 7,
+            "open_end": 4
+          },
+          {
+            "group": "G5_XM20_Uncapped",
+            "exit_cap": "X-M20 / Uncapped",
+            "n": 4060,
+            "net1t_sum": "+1239.34",
+            "net2t_sum": "+1104.19",
+            "delta_z": "+878.23 (z=+4.42)",
+            "mtm_dd": "117.87",
+            "mtm_eq_dd": "+422.76",
+            "closed_dd": "95.21",
+            "closed_eq_dd": "+550.07",
+            "peak_unbe": 23,
+            "open_end": 5
+          },
+          {
+            "group": "G6_XM20_Cap7",
+            "exit_cap": "X-M20 / Cap7",
+            "n": 2760,
+            "net1t_sum": "+822.10",
+            "net2t_sum": "+733.70",
+            "delta_z": "+507.74 (z=+3.31)",
+            "mtm_dd": "84.65",
+            "mtm_eq_dd": "+391.16",
+            "closed_dd": "74.04",
+            "closed_eq_dd": "+470.01",
+            "peak_unbe": 7,
+            "open_end": 4
+          }
+        ]
+      }
+    },
+    {
+      "heading": "2. 最终组合 6 组分时期（P1 / P2 / P3）与四套未参与设计品种表现（净 R 及相对 REF_R48_X0 增量 ΔR）",
+      "bullets": [
+        "`P1` (`<2025-06-01`)、`P2` (`2025-06-01~2026-07-01`)、`P3` (`>=2026-07-01`) 括号内为相对 `REF_R48_X0` 的净增量 `ΔR`。",
+        "`Global Unseen3` 为全项目从未用于任何样本设计的 3 个纯盲测品种（`DCE.lh, SHFE.ao, SHFE.br`）；`H09 Unseen7` 为剔除 `H-09` 样本 8 品种后的 7 个品种（`CZCE.OI, DCE.jm, DCE.lh, SHFE.ao, SHFE.br, SHFE.ru, SHFE.sp`）；`H05 Unseen6` 为剔除 `GFEX.lc` 与 `SHFE.sn` 后的 6 个品种（`CZCE.SH, DCE.lh, INE.sc, SHFE.ao, SHFE.br, SHFE.ni`）；`Pure Unseen7` 为 `Run 48` 剔除 `SHFE.sn` 后的 7 个品种。"
+      ],
+      "table": {
+        "columns": [
+          [
+            "group",
+            "Group"
+          ],
+          [
+            "p1",
+            "P1 (<2025-06-01) R (Δ)"
+          ],
+          [
+            "p2",
+            "P2 (2025-06-01~2026-07-01) R (Δ)"
+          ],
+          [
+            "p3",
+            "P3 (>=2026-07-01) R (Δ)"
+          ],
+          [
+            "u_g3",
+            "Global Unseen3 R (Δ)"
+          ],
+          [
+            "u_h09",
+            "H09 Unseen7 R (Δ)"
+          ],
+          [
+            "u_h05",
+            "H05 Unseen6 R (Δ)"
+          ],
+          [
+            "u_r48",
+            "Pure Unseen7 R (Δ)"
+          ]
+        ],
+        "rows": [
+          {
+            "group": "REF_R48_X0",
+            "p1": "+79.33 (+0.00)",
+            "p2": "+83.43 (+0.00)",
+            "p3": "+63.21 (+0.00)",
+            "u_g3": "+66.40 (+0.00)",
+            "u_h09": "+51.71 (+0.00)",
+            "u_h05": "+124.61 (+0.00)",
+            "u_r48": "+171.85 (+0.00)"
+          },
+          {
+            "group": "G1_X0_Uncapped",
+            "p1": "+415.27 (+335.94)",
+            "p2": "+150.16 (+66.73)",
+            "p3": "+139.47 (+76.26)",
+            "u_g3": "+215.88 (+149.48)",
+            "u_h09": "+334.97 (+283.26)",
+            "u_h05": "+301.69 (+177.08)",
+            "u_r48": "+420.49 (+248.64)"
+          },
+          {
+            "group": "G2_X0_Cap7",
+            "p1": "+421.13 (+341.80)",
+            "p2": "+110.42 (+26.99)",
+            "p3": "+104.99 (+41.78)",
+            "u_g3": "+184.70 (+118.30)",
+            "u_h09": "+324.86 (+273.15)",
+            "u_h05": "+211.60 (+86.99)",
+            "u_r48": "+315.57 (+143.72)"
+          },
+          {
+            "group": "G3_XCH3_Uncapped",
+            "p1": "+765.33 (+686.00)",
+            "p2": "+327.05 (+243.62)",
+            "p3": "+266.66 (+203.45)",
+            "u_g3": "+363.80 (+297.40)",
+            "u_h09": "+639.32 (+587.61)",
+            "u_h05": "+599.18 (+474.57)",
+            "u_r48": "+761.48 (+589.63)"
+          },
+          {
+            "group": "G4_XCH3_Cap7",
+            "p1": "+657.20 (+577.87)",
+            "p2": "+202.27 (+118.84)",
+            "p3": "+151.34 (+88.13)",
+            "u_g3": "+263.01 (+196.61)",
+            "u_h09": "+445.94 (+394.23)",
+            "u_h05": "+386.75 (+262.14)",
+            "u_r48": "+493.83 (+321.98)"
+          },
+          {
+            "group": "G5_XM20_Uncapped",
+            "p1": "+661.17 (+581.84)",
+            "p2": "+218.71 (+135.28)",
+            "p3": "+224.32 (+161.11)",
+            "u_g3": "+409.74 (+343.34)",
+            "u_h09": "+622.45 (+570.74)",
+            "u_h05": "+516.29 (+391.68)",
+            "u_r48": "+714.29 (+542.44)"
+          },
+          {
+            "group": "G6_XM20_Cap7",
+            "p1": "+458.95 (+379.62)",
+            "p2": "+187.54 (+104.11)",
+            "p3": "+87.22 (+24.01)",
+            "u_g3": "+308.80 (+242.40)",
+            "u_h09": "+437.31 (+385.60)",
+            "u_h05": "+330.57 (+205.96)",
+            "u_r48": "+437.09 (+265.24)"
+          }
+        ]
+      }
+    },
+    {
+      "heading": "3. 最终组合 6 组逐年表现（2021 ~ 2026）与组合内三策略各自贡献拆解",
+      "bullets": [
+        "逐年净收益按入场收盘时刻归属年份统计（扣 `2` tick 往返成本）；右侧三列列出组合内 `Run 48`、`P-G120`、`P-H05` 各自实际成交的笔数与扣 `2` tick 净 R 贡献。",
+        "注：针对 `P-G120`（`120m` 单图策略）在 `X-M20` 离场下的大周期定义，主表按其策略自身的 `macro_tf = 120m`（收盘反穿 `120m MA20`）计算；若将 `P-G120` 的上级大周期设为 `240m`（收盘反穿 `240m MA20`），则不封顶 `G5` 为 `3704` 笔 / `+1202.52R`（`MtM DD 117.05R`，`MtM Equal-DD +463.64R`），封顶 7 笔 `G6` 为 `2357` 笔 / `+770.47R`（`MtM DD 78.31R`，`MtM Equal-DD +444.00R`）。"
+      ],
+      "table": {
+        "columns": [
+          [
+            "group",
+            "Group"
+          ],
+          [
+            "y2021",
+            "2021 R"
+          ],
+          [
+            "y2022",
+            "2022 R"
+          ],
+          [
+            "y2023",
+            "2023 R"
+          ],
+          [
+            "y2024",
+            "2024 R"
+          ],
+          [
+            "y2025",
+            "2025 R"
+          ],
+          [
+            "y2026",
+            "2026 R"
+          ],
+          [
+            "r48_contrib",
+            "Run48 (N / R)"
+          ],
+          [
+            "g120_contrib",
+            "P-G120 (N / R)"
+          ],
+          [
+            "h05_contrib",
+            "P-H05 (N / R)"
+          ]
+        ],
+        "rows": [
+          {
+            "group": "REF_R48_X0",
+            "y2021": "+1.88",
+            "y2022": "+6.02",
+            "y2023": "+33.89",
+            "y2024": "+38.21",
+            "y2025": "+50.50",
+            "y2026": "+95.47",
+            "r48_contrib": "1791 / +225.97",
+            "g120_contrib": "0 / +0.00",
+            "h05_contrib": "0 / +0.00"
+          },
+          {
+            "group": "G1_X0_Uncapped",
+            "y2021": "+18.44",
+            "y2022": "+81.88",
+            "y2023": "+176.11",
+            "y2024": "+99.31",
+            "y2025": "+161.03",
+            "y2026": "+168.13",
+            "r48_contrib": "1791 / +225.97",
+            "g120_contrib": "3163 / +417.51",
+            "h05_contrib": "199 / +61.42"
+          },
+          {
+            "group": "G2_X0_Cap7",
+            "y2021": "+18.44",
+            "y2022": "+93.46",
+            "y2023": "+142.30",
+            "y2024": "+102.83",
+            "y2025": "+153.25",
+            "y2026": "+126.24",
+            "r48_contrib": "1471 / +187.37",
+            "g120_contrib": "2697 / +412.66",
+            "h05_contrib": "150 / +36.51"
+          },
+          {
+            "group": "G3_XCH3_Uncapped",
+            "y2021": "+49.84",
+            "y2022": "+188.01",
+            "y2023": "+285.75",
+            "y2024": "+176.30",
+            "y2025": "+340.12",
+            "y2026": "+319.00",
+            "r48_contrib": "1634 / +452.33",
+            "g120_contrib": "2727 / +815.95",
+            "h05_contrib": "198 / +90.75"
+          },
+          {
+            "group": "G4_XCH3_Cap7",
+            "y2021": "+49.84",
+            "y2022": "+190.47",
+            "y2023": "+213.99",
+            "y2024": "+157.42",
+            "y2025": "+191.10",
+            "y2026": "+208.00",
+            "r48_contrib": "1203 / +286.38",
+            "g120_contrib": "2105 / +673.53",
+            "h05_contrib": "127 / +50.90"
+          },
+          {
+            "group": "G5_XM20_Uncapped",
+            "y2021": "+102.97",
+            "y2022": "+40.06",
+            "y2023": "+307.79",
+            "y2024": "+76.00",
+            "y2025": "+325.85",
+            "y2026": "+251.53",
+            "r48_contrib": "1423 / +452.74",
+            "g120_contrib": "2444 / +547.94",
+            "h05_contrib": "193 / +103.52"
+          },
+          {
+            "group": "G6_XM20_Cap7",
+            "y2021": "+104.03",
+            "y2022": "+16.29",
+            "y2023": "+215.24",
+            "y2024": "+81.61",
+            "y2025": "+170.61",
+            "y2026": "+145.93",
+            "r48_contrib": "938 / +300.23",
+            "g120_contrib": "1720 / +404.25",
+            "h05_contrib": "102 / +29.22"
+          }
+        ]
+      }
+    },
+    {
+      "heading": "4. 双口径交叉核对表：各策略按新离场重做 K=1 占仓（主表实盘口径） vs 固定 X-0 的 K=1 入场集合仅替换离场（Run 61 配对口径）",
+      "bullets": [
+        "主表（`Re-gated K=1 per Exit`）反映实盘真实运行：各策略自身的单品种 `K=1` 槽位何时释放由当前离场规则（`X-0 / X-CH3 / X-M20`）的真实保本/平仓时刻决定。",
+        "对照口径（`Fixed X-0 K=1 Entries`）固定 `X-0` 下各策略已接受的 `1791 + 3163 + 199 = 5153` 笔入场交易不变，仅将每笔离场替换为 `X-0 / X-CH3 / X-M20` 后再做 `Uncapped / Cap7` 组合过滤，便于与 `Run 60/61` 固定入场配对表直接对照。"
+      ],
+      "table": {
+        "columns": [
+          [
+            "group",
+            "Group"
+          ],
+          [
+            "regat_n_net2t",
+            "ReGated K1: N / Net2t R"
+          ],
+          [
+            "regat_dd_eq",
+            "ReGated: MtM DD (EqR) / Closed DD (EqR)"
+          ],
+          [
+            "fixed_n_net2t",
+            "Fixed X0 K1: N / Net2t R"
+          ],
+          [
+            "fixed_dd_eq",
+            "Fixed X0: MtM DD (EqR) / Closed DD (EqR)"
+          ],
+          [
+            "fixed_p1_p2_p3",
+            "Fixed X0: P1 / P2 / P3 R"
+          ],
+          [
+            "fixed_peak_unbe",
+            "Fixed Peak Unbe"
+          ]
+        ],
+        "rows": [
+          {
+            "group": "G1_X0_Uncapped",
+            "regat_n_net2t": "5153 / +704.91",
+            "regat_dd_eq": "73.71 (+431.62) / 70.89 (+471.63)",
+            "fixed_n_net2t": "5153 / +704.91",
+            "fixed_dd_eq": "73.71 (+431.62) / 70.89 (+471.63)",
+            "fixed_p1_p2_p3": "+415.3 / +150.2 / +139.5",
+            "fixed_peak_unbe": 18
+          },
+          {
+            "group": "G2_X0_Cap7",
+            "regat_n_net2t": "4318 / +636.56",
+            "regat_dd_eq": "57.99 (+495.43) / 55.12 (+547.75)",
+            "fixed_n_net2t": "4318 / +636.56",
+            "fixed_dd_eq": "57.99 (+495.43) / 55.12 (+547.75)",
+            "fixed_p1_p2_p3": "+421.1 / +110.4 / +105.0",
+            "fixed_peak_unbe": 7
+          },
+          {
+            "group": "G3_XCH3_Uncapped",
+            "regat_n_net2t": "4559 / +1359.04",
+            "regat_dd_eq": "101.51 (+604.21) / 87.42 (+737.35)",
+            "fixed_n_net2t": "5153 / +1563.15",
+            "fixed_dd_eq": "119.67 (+589.47) / 112.59 (+658.50)",
+            "fixed_p1_p2_p3": "+911.1 / +300.5 / +351.5",
+            "fixed_peak_unbe": 25
+          },
+          {
+            "group": "G4_XCH3_Cap7",
+            "regat_n_net2t": "3435 / +1010.81",
+            "regat_dd_eq": "74.83 (+609.63) / 67.84 (+706.70)",
+            "fixed_n_net2t": "3569 / +1124.68",
+            "fixed_dd_eq": "67.51 (+751.86) / 63.65 (+838.08)",
+            "fixed_p1_p2_p3": "+764.4 / +219.8 / +140.5",
+            "fixed_peak_unbe": 7
+          },
+          {
+            "group": "G5_XM20_Uncapped",
+            "regat_n_net2t": "4060 / +1104.19",
+            "regat_dd_eq": "117.87 (+422.76) / 95.21 (+550.07)",
+            "fixed_n_net2t": "5153 / +1334.28",
+            "fixed_dd_eq": "157.65 (+381.97) / 122.77 (+515.48)",
+            "fixed_p1_p2_p3": "+836.0 / +198.6 / +299.7",
+            "fixed_peak_unbe": 33
+          },
+          {
+            "group": "G6_XM20_Cap7",
+            "regat_n_net2t": "2760 / +733.70",
+            "regat_dd_eq": "84.65 (+391.16) / 74.04 (+470.01)",
+            "fixed_n_net2t": "2932 / +638.85",
+            "fixed_dd_eq": "101.25 (+284.76) / 94.78 (+319.69)",
+            "fixed_p1_p2_p3": "+439.9 / +115.3 / +83.6",
+            "fixed_peak_unbe": 7
+          }
+        ]
+      }
+    }
+  ]
+}

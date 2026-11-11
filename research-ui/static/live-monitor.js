@@ -589,7 +589,9 @@
   const SUMMARY_POLL_MS = 5 * 60 * 1000;
   function start() {
     bindEvents();
-    void refreshSummary({ silent: true });
+    // The panel's button is hidden since it moved into 🧭 模型复盘 (2026-11-09); its ~13 MB summary was still
+    // downloaded on every page load just for that hidden badge. Opening the panel still loads it.
+    if (!$('liveMonitorToggleBtn')?.hidden) void refreshSummary({ silent: true });
     setInterval(() => { if (state.open) void refreshSummary({ silent: true }); }, SUMMARY_POLL_MS);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

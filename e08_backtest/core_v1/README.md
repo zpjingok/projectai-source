@@ -1,5 +1,8 @@
 # `e08_backtest/core_v1` — 公共回测核心 v1
 
+> **已冻结：`core_v1.0.0`，2026-11-10（ZPJ："claude 你这边直接冻结吧"）。** 本文件夹里的任何文件都不再修改；要改就新建 `e08_backtest/core_v2/`。
+> 各文件 sha256 见 [`FROZEN.md`](FROZEN.md)；验收见 `e08_backtest/runs/2026-11-10_59_core_v1_acceptance_claude/report.md`（Run 58 施工对齐，Run 59 独立验收，三轮复核）。
+
 > 依据 [`knowledge/CORE_V1_SPEC.md`](../../knowledge/CORE_V1_SPEC.md) 实现。
 > 只收现役主干 `Run 48`（`S3_K1_Stop14t_NoCRAll`：`D3_Minimal_Combo + F2_anti_chop + X2_stag48_unlim_runner + Safe_Pyramiding K=1`，剔除 `counter_river_headwind`，小周期 `stop_ticks >= 14.0`，5 个实盘周期对 `240m->60m, 120m->60m, 120m->30m, 60m->15m, 120m->10m`）+ 同环境随机入场基准 + 同点反手基准 + 自检 A/B + 报告生成器。
 > **零外部旧引擎依赖**：不 import `e08_backtest/engine.py` 或任何 `e08_backtest/runs/*` 代码；行情统一经 `research-ui/data_adapter.py` 读取。
@@ -73,7 +76,10 @@ metrics = compute_comprehensive_metrics(accepted, heat)
 
 ## 4. 结果 JSON 规范结构与 R 值精度约定
 
-- **R 值精度约定**：`simulate_exit_x2` 内部与组合汇总（`compute_r_metrics` / `compute_comprehensive_metrics`）对 `ret_r` 保留全精度 IEEE-754 浮点数并在汇总输出时做标准舍入；同时每笔交易附带四舍五入至小数点后 4 位的 `ret_r_rounded4` 字段，用于与历史 `Run 48`（逐笔 `round(..., 4)`）做逐笔精确对账。
+- **R 值精度约定**（2026-11-10 冻结时按代码实际行为更正）：`simulate_exit_x2` 每笔输出全精度的 `ret_r`，同时附带四舍五入到小数点后 4 位的 `ret_r_rounded4`（与历史 `Run 48` 逐笔 `round(..., 4)` 一致）。
+  - `compute_r_metrics` 用全精度 `ret_r` 汇总。
+  - `compute_comprehensive_metrics` **默认用 `ret_r_rounded4`**（参数 `use_rounded4_ret_r=True`），这样账户层数字和 Run 48 逐分一致；传 `use_rounded4_ret_r=False` 则用全精度。两者每笔最多差 0.00005R（Run 59 实测）。
+  - 账户层结果（净 R、回撤、Sharpe）以 `compute_comprehensive_metrics` 的默认口径为准。
 
 所有基于 `core_v1` 产出的结果 JSON 顶层必须包含 `"manifest"` 字段：
 

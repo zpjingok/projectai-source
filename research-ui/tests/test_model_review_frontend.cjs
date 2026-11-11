@@ -41,7 +41,7 @@ const el = id => els[id] || (els[id] = { id, innerHTML: '', hidden: true, value:
   setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(type, fn) { this.listeners[type] = fn; } });
 const cards = [
   { id: 'live_A_10m_1700000000_short', signal_time: 1700000000, source: 'live', symbol: 'KQ.i@A', name: '甲加权指数', micro_tf: '10m', direction: 'short', trigger_dt: '2026-11-06 10:00', pairs: [{ macro_tf: '60m', signal_id: 'SIG-A60' }, { macro_tf: '120m', signal_id: 'SIG-A120' }], status: 'todo', label: null },
-  { id: 'live_B_5m_1700000300_long', source: 'live', symbol: 'KQ.i@B', name: '乙加权指数', micro_tf: '5m', direction: 'long', trigger_dt: '2026-11-05 09:00', pairs: [{ macro_tf: '30m' }], status: 'todo', label: null },
+  { id: 'live_B_5m_1700000300_long', signal_time: 1700000300, source: 'live', symbol: 'KQ.i@B', name: '乙加权指数', micro_tf: '5m', direction: 'long', trigger_dt: '2026-11-05 09:00', pairs: [{ macro_tf: '30m' }], status: 'todo', label: null },
 ];
 // No blind judging (ZPJ 2026-11-09): every card comes with the later bars and the model trade; judged only adds the rating.
 const detail = (id, judged) => ({ card_id: id, revealed: true, event: { ...cards.find(c => c.id === id), contract_id: 'tianqin:' + id },

@@ -76,7 +76,7 @@ for item in NS["next"]:
     w(f"- {item}")
 w("")
 MU1 = HERE / "mutation_results.json"
-MU3 = HERE / "mutation3_results.json"
+MU3 = HERE / "mutation3_round2_results.json"
 ANC = HERE / "anchored_results.json"
 if MU1.exists() and MU3.exists() and ANC.exists():
     mu1 = json.loads(MU1.read_text(encoding="utf-8"))
@@ -94,6 +94,19 @@ if MU1.exists() and MU3.exists() and ANC.exists():
     w(f"- **改用锚在信号上的截断，重新检验没改过的 core_v1**（每个信号都截在它自己收盘的那一刻重算；每笔离场截在它自己离场收盘的那一刻重算）：15 品种 × 5 对，"
       f"入场 {anc['entry_checked']} 个不一致 {anc['entry_mismatch']} 个，离场 {anc['exit_checked']} 个不一致 {anc['exit_mismatch']} 个。**结论：core_v1 没有偷看未来。**")
     w("- **冻结前还要补第 4 处**：第 1 条测试加上\"锚在信号上的截断\"（参考 `anchored_check.py`），并附一个反向测试：把大小周期映射错一位，测试必须报红（参考 `mutation_check3.py`）。")
+    w("")
+
+MU3R3 = HERE / "mutation3_round3_results.json"
+if MU3R3.exists():
+    r3 = json.loads(MU3R3.read_text(encoding="utf-8"))
+    w("## 8. 复核第 4 处（第三轮）")
+    w("")
+    w("- 交易逻辑 5 个文件、baselines.py、report.py 的哈希都和第二轮相同；只改了测试文件（第 1 条加了第 3 部分\"锚在信号上的截断\"和第 4 部分\"映射错一位必须报红\"）。17 条测试 Claude 重跑全过，实盘测试 9/9 过。")
+    w(f"- 从外面故意放错（映射错一位，全量 {r3['1_patch_effect_full_data']['signals_unmodified']:,} 个信号里 {r3['1_patch_effect_full_data']['signals_added_or_removed']:,} 个变成偷看）："
+      f"新的第 1 条测试 **{'报红（抓到了）' if r3['verdict']['test01_caught'] else '仍然通过（没抓到）'}**，报错信息：{r3['2_new_test01_on_peeking_code']['first_message']}。")
+    w("- 已知局限：只在极少数信号上偷看一个很粗的标签（错法 A，影响约 1.5% 的信号），抽样检验可能碰不上。Claude 用 300 个抽样（`anchored_check.py`）对错法 A 再测一次，也没抓到。"
+      "这是抽样检验本身的分辨率，不是 core_v1 的问题。建议：大改动或冻结新版本前，用 `anchored_check.py` 加大抽样（甚至全部信号）跑一次完整审计。")
+    w("- **结论：第 4 处合格，core_v1 可以冻结，等 ZPJ 点头。**")
     w("")
 
 w("## 文件")

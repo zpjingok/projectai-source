@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -40,10 +41,33 @@ def _adapter(project: Path):
     return run_strategy_adapter
 
 
+_ENGINE_CFG_CACHE: dict[str, tuple[Any, dict[str, Any], float]] = {}
+
+
+def _monitor_config(project: Path) -> dict[str, Any]:
+    """live_monitor/config.json, re-read only when the file changes (called once per signal, 15k+ times per queue)."""
+    cfg_path = Path(project) / "live_monitor" / "config.json"
+    key = str(cfg_path)
+    hit = _ENGINE_CFG_CACHE.get(key)
+    now = time.monotonic()
+    if hit and now - hit[2] < 1.0:  # one stat per second at most, not one per signal
+        return hit[1]
+    try:
+        st = cfg_path.stat()
+        token: Any = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        token = None
+    if hit and hit[0] == token:
+        _ENGINE_CFG_CACHE[key] = (token, hit[1], now)
+        return hit[1]
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if token is not None else {}
+    _ENGINE_CFG_CACHE[key] = (token, cfg, now)
+    return cfg
+
+
 def engine_config(project: Path) -> dict[str, Any]:
     """The monitor's current engine settings (used only when a signal does not record its own)."""
-    cfg_path = Path(project) / "live_monitor" / "config.json"
-    cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.is_file() else {}
+    cfg = _monitor_config(project)
     eng = dict(cfg.get("strategy_engine") or {})
     eng.setdefault("run", "48")
     eng.setdefault("entry_mode", "D3_Minimal_Combo")

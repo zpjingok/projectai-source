@@ -2209,6 +2209,8 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 .mr-pos b { font-weight:700; }
 .mr-pos.open { color:#1d4ed8; }
 .mr-pos.none { color:#a4afbd; }
+.mr-pos.stale { color:#b7791f; }
+.mr-hint.mr-stale { color:#9a6412; background:#fff7e6; border-radius:4px; padding:4px 6px; }
 .mr-queue-head .quiet-btn { padding:2px 6px; }
 .mr-queue-head { display:flex; justify-content:space-between; align-items:center; }
 .mr-error { color: var(--red); font-size: 8pt; }
@@ -2406,3 +2408,43 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 .sample-pick-box input { margin: 0; pointer-events: none; }
 .sample-pick > .sample { flex: 1 1 auto; min-width: 0; }
 .sample-pick.picked { background: var(--blue-soft); box-shadow: inset 3px 0 0 var(--blue); }
+
+/* 行情演变：同一段行情的几个周期（evolution-event.js，ZPJ 2026-11-10） */
+.evolution-event-layer{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
+.evo-band rect{fill:rgba(217,119,6,.07);stroke:rgba(217,119,6,.55);stroke-width:1;stroke-dasharray:5 4}
+.evo-band text{fill:#b45309;font:11px sans-serif}
+.evolution-event-panel{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px dashed #e7c28b;border-radius:8px;background:#fffaf2}
+.evolution-event-panel .evo-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.evolution-event-panel .evo-head strong{color:#92400e;font-size:12px}
+.evolution-event-panel .evo-key{color:#a16207;font-size:11px;font-family:ui-monospace,Menlo,monospace}
+.evolution-event-panel .evo-tfs{display:flex;flex-wrap:wrap;gap:4px}
+.evo-tf{border:1px solid #d6dee6;background:#fff;color:#334155;border-radius:5px;padding:2px 7px;font-size:12px;line-height:18px;cursor:pointer}
+.evo-tf:hover{border-color:#d97706}
+.evo-tf.done{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.evo-tf.current{outline:2px solid #0e7490;outline-offset:-1px;cursor:default}
+span.evo-tf{display:inline-block}
+.sample-event-tfs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:-2px 0 6px 30px;font-size:11px;color:#92400e}
+.sample-event-tfs .evo-tf{font-size:11px;padding:0 6px}
+.evolution-event-panel .evo-need{color:#9a3412;font-size:12px;background:#ffedd5;border-radius:5px;padding:4px 6px}
+.evolution-event-panel .evo-related{display:flex;flex-direction:column;gap:4px;margin-top:4px;padding-top:6px;border-top:1px dashed #e7c28b}
+.evolution-event-panel .evo-related strong{color:#92400e;font-size:12px}
+.evolution-event-panel .evo-rel-row{display:flex;align-items:center;gap:6px;font-size:12px;color:#334155}
+.evolution-event-panel .evo-rel-name{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evolution-event-panel .evo-rel-what{flex:1 1 auto;color:#64748b;font-size:11px}
+.evolution-event-panel .evo-rel-done{color:#15803d;font-size:11px}
+
+/* 行情演变：多个K线框、回调结束点、同步预览（evolution-parts.js） */
+.evolution-parts-layer{z-index:2}
+.evo-xbox rect{fill:rgba(249,115,22,.08);stroke:#f97316;stroke-width:1.5}
+.evo-xbox.exit rect{fill:rgba(167,139,250,.10);stroke:#a78bfa}
+.evo-xbox text{fill:#c2410c;font:11px sans-serif}
+.evo-xbox.exit text{fill:#7c3aed}
+.evo-point line{stroke:#0f766e;stroke-width:1.5;stroke-dasharray:4 3}
+.evo-point text{fill:#0f766e;font:11px sans-serif}
+.evo-parts{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px}
+.evo-parts b{font-weight:600;margin-right:2px}
+.evo-part{display:inline-flex;align-items:center;gap:2px;padding:1px 4px;border:1px solid #e5e7eb;border-radius:4px;background:#fff}
+.evo-part button{border:0;background:none;color:#9ca3af;cursor:pointer;padding:0 2px;font-size:11px}
+.evo-part button:hover{color:#dc2626}
+.evo-sync{font-size:12px;color:#0f766e}
+#evolutionPullbackPointBtn.active{outline:2px solid #0f766e}

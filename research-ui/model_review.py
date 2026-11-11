@@ -15,11 +15,13 @@ Rules:
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import re
 import threading
-from collections import defaultdict
+import time
+from collections import OrderedDict, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -57,6 +59,7 @@ REMARK_BEFORE, REMARK_AFTER = 100, 48
 _SH = timezone(timedelta(hours=8))
 _ID = re.compile(r"^live_[A-Za-z0-9_]+_(?:\d+m|\d+d|1w)_\d{9,11}_(?:long|short)$")
 _LOCK = threading.Lock()
+_LOCK_ENGINE = threading.Lock()
 
 
 def _read_json(path: Path, default: Any) -> Any:
@@ -144,7 +147,49 @@ def _candidates_3gear_data(project: Path) -> dict[str, list[dict]]:
     }
 
 
+_FILE_CACHE: dict[tuple, tuple[tuple, Any]] = {}
+
+
+def _files_token(paths: list[Path]) -> tuple:
+    out = []
+    for p in paths:
+        try:
+            st = p.stat()
+            out.append((str(p), st.st_mtime_ns, st.st_size))
+        except OSError:
+            out.append((str(p), None))
+    return tuple(out)
+
+
+def _cached_on_files(name: str, project: Path, paths: list[Path], build: Callable[[], Any]) -> Any:
+    """Reuse build() until one of its input files changes (shared, read-only result: callers must not mutate it)."""
+    key = (name, str(project))
+    token = _files_token(paths)
+    hit = _FILE_CACHE.get(key)
+    if hit and hit[0] == token:
+        return hit[1]
+    value = build()
+    _FILE_CACHE[key] = (token, value)
+    return value
+
+
+def _ledger_inputs(project: Path) -> list[Path]:
+    return [Path(project) / "live_monitor" / "state" / "positions.json",
+            Path(project) / "strategy-research-v2" / MR_DIRNAME / "candidates_3gear_signals.json"]
+
+
 def _ledger_by_signal(project: Path) -> dict[str, dict]:
+    return _cached_on_files("ledger", project, _ledger_inputs(project), lambda: _ledger_by_signal_uncached(project))
+
+
+def live_events(project: Path) -> list[dict]:
+    """Live monitor signals merged into events (same symbol + micro bar + side), newest first. Shared, read-only."""
+    paths = _ledger_inputs(project) + [Path(project) / "live_monitor" / "state" / "signals_index.json",
+                                        Path(project) / "live_monitor" / "config.json"]
+    return _cached_on_files("events", project, paths, lambda: _live_events_uncached(project))
+
+
+def _ledger_by_signal_uncached(project: Path) -> dict[str, dict]:
     pos = _read_json(Path(project) / "live_monitor" / "state" / "positions.json", {})
     raw_open = pos.get("open_positions") or []
     rows = list(raw_open.values()) if isinstance(raw_open, dict) else list(raw_open)
@@ -160,8 +205,7 @@ def _ledger_by_signal(project: Path) -> dict[str, dict]:
     return out
 
 
-def live_events(project: Path) -> list[dict]:
-    """Live monitor signals merged into events (same symbol + micro bar + side), newest first."""
+def _live_events_uncached(project: Path) -> list[dict]:
     sigs = list(_read_json(Path(project) / "live_monitor" / "state" / "signals_index.json", {}).get("signals", []))
     sigs.extend(_candidates_3gear_data(project)["signals"])
     eng_cfg = mre.engine_config(project)
@@ -246,6 +290,35 @@ def _model_from_ledger(event: dict, ledger: dict[str, dict]) -> dict | None:
     return None
 
 
+_LATEST_BAR_CACHE: dict[tuple, tuple[float, int | None]] = {}
+_LATEST_BAR_TTL = 60.0
+
+
+def _latest_complete_time(project: Path, symbol: str, tf: str, contract_id: str) -> int | None:
+    """Newest complete local bar time for (symbol, tf); cached for a minute so the queue stays fast."""
+    key = (str(project), symbol, tf, contract_id)
+    hit = _LATEST_BAR_CACHE.get(key)
+    now = time.monotonic()
+    if hit and now - hit[0] < _LATEST_BAR_TTL:
+        return hit[1]
+    try:
+        rows = mre.complete_bars(project, symbol, tf, contract_id)["bars"]
+        value = int(rows[-1]["time"]) if rows else None
+    except Exception:
+        value = None
+    _LATEST_BAR_CACHE[key] = (now, value)
+    return value
+
+
+def _ledger_stale(model: dict | None, latest_complete_time: int | None) -> bool:
+    """The paper ledger only advances while the live monitor runs. An open ledger trade whose last bar is older than
+    the newest complete local bar is stale: its R / last price stop at that bar (ZPJ 2026-11-10: a 沪锡 5m short still
+    showed 'open +0.10R' from 14:55 after the 21:00 night bar had already closed it)."""
+    return bool(model and model.get("source") == "ledger" and model.get("status") == "open"
+                and latest_complete_time is not None and model.get("last_time") is not None
+                and int(model["last_time"]) < int(latest_complete_time))
+
+
 def _freeze(project: Path, rows_ds: dict, lo: int, hi: int, extra_tail: list[dict] | None = None) -> str:
     """Immutable review dataset for bars[lo:hi] (+ optional live forming tail bar); returns its dataset id."""
     ds = {k: v for k, v in rows_ds.items() if k not in ("dataset_id", "bars")}
@@ -309,12 +382,17 @@ def _match_hypotheses(hyps: list[dict[str, Any]], reasons: list[str] | None, not
     return matched
 
 
-def _cohort_stats(project: Path, event: dict, fingerprint: dict[str, Any]) -> dict[str, Any]:
-    """Strictly causal historical cohort stats: closed trades whose exit_close_ts <= event['decision_time'],
-    excluding this event's own signals and deduplicating same-micro-bar events."""
+def _closed_rows_uncached(project: Path) -> list[dict]:
     pos = _read_json(Path(project) / "live_monitor" / "state" / "positions.json", {})
     closed_rows = list(pos.get("closed_positions") or [])
     closed_rows.extend([p for p in _candidates_3gear_data(project)["positions"] if p.get("_status") == "closed"])
+    return closed_rows
+
+
+def _cohort_stats(project: Path, event: dict, fingerprint: dict[str, Any]) -> dict[str, Any]:
+    """Strictly causal historical cohort stats: closed trades whose exit_close_ts <= event['decision_time'],
+    excluding this event's own signals and deduplicating same-micro-bar events."""
+    closed_rows = _cached_on_files("closed_rows", project, _ledger_inputs(project), lambda: _closed_rows_uncached(project))
     cutoff = int(event["decision_time"])
     self_sigs = {p["signal_id"] for p in event.get("pairs") or []}
     seen_events: set[tuple] = set()
@@ -377,6 +455,28 @@ def _cohort_stats(project: Path, event: dict, fingerprint: dict[str, Any]) -> di
     }
 
 
+_ENGINE_CACHE: "OrderedDict[tuple, Any]" = OrderedDict()
+_ENGINE_CACHE_MAX = 24
+
+
+def _pair_engine(project: Path, event: dict, macro_ds: dict, micro_ds: dict, macro_tf: str) -> Any:
+    """PairEngine for one (macro, micro) pair, reused while both datasets and the engine settings are unchanged.
+    Preparing the run's full-history series is most of a card rebuild; the engine only reads it afterwards."""
+    key = (str(project), event["symbol"], event["contract_id"], macro_tf, macro_ds.get("dataset_id"), micro_ds.get("dataset_id"),
+           len(macro_ds["bars"]), len(micro_ds["bars"]), json.dumps(event.get("engine") or {}, sort_keys=True, default=str))
+    with _LOCK_ENGINE:
+        hit = _ENGINE_CACHE.get(key)
+        if hit is not None:
+            _ENGINE_CACHE.move_to_end(key)
+            return hit
+    engine = mre.PairEngine(project, event["symbol"], event["contract_id"], macro_ds["bars"], micro_ds["bars"], macro_tf, eng=event["engine"])
+    with _LOCK_ENGINE:
+        _ENGINE_CACHE[key] = engine
+        while len(_ENGINE_CACHE) > _ENGINE_CACHE_MAX:
+            _ENGINE_CACHE.popitem(last=False)
+    return engine
+
+
 def build_card(project: Path, event: dict) -> dict:
     """Freeze one event: review datasets for the micro and each macro TF, gate strips, re-mark table, model trade,
     structural fingerprint, and near-miss / post-stop diagnostic ledger."""
@@ -388,6 +488,7 @@ def build_card(project: Path, event: dict) -> dict:
         raise ValueError("signal bar not in local market data")
     i = times.index(event["signal_time"])
     model = _model_from_ledger(event, _ledger_by_signal(project))
+    stale_ledger = model if _ledger_stale(model, times[-1]) else None
     req_after = MICRO_AFTER
     if model and model.get("exit_time") in times:
         req_after = max(MICRO_AFTER, times.index(int(model["exit_time"])) - i + 20)
@@ -395,8 +496,9 @@ def build_card(project: Path, event: dict) -> dict:
     last_complete_time = int(micro[hi - 1]["time"])
     micro_tail: list[dict] = []
     if hi == len(micro):
-        full_micro = mre.data_adapter.bars(project, event["symbol"], event["micro_tf"], 0, event["contract_id"]).get("bars") or []
-        micro_tail = [b for b in full_micro[-3:] if int(b["time"]) > last_complete_time]
+        # Read the cached dataset without a deep copy (8000+ bars) and copy only the tail rows kept here.
+        full_micro = mre.data_adapter.bars(project, event["symbol"], event["micro_tf"], 0, event["contract_id"], copy_result=False).get("bars") or []
+        micro_tail = [dict(b) for b in full_micro[-3:] if int(b["time"]) > last_complete_time]
     tail_bar = micro_tail[-1] if micro_tail else micro[hi - 1]
     macros, engine = [], None
     last_micro_close = times[hi - 1] + TF_SECONDS[event["micro_tf"]]
@@ -414,17 +516,17 @@ def build_card(project: Path, event: dict) -> dict:
             mhi += 1
         macro_tail: list[dict] = []
         if mhi == len(mrows) and mrows:
-            full_macro = mre.data_adapter.bars(project, event["symbol"], tf, 0, event["contract_id"]).get("bars") or []
-            macro_tail = [b for b in full_macro[-3:] if int(b["time"]) > int(mrows[mhi - 1]["time"])]
+            full_macro = mre.data_adapter.bars(project, event["symbol"], tf, 0, event["contract_id"], copy_result=False).get("bars") or []
+            macro_tail = [dict(b) for b in full_macro[-3:] if int(b["time"]) > int(mrows[mhi - 1]["time"])]
         macros.append({"tf": tf, "role": "trigger", "dataset_id": _freeze(project, mds, mlo, mhi, macro_tail),
                        "last_closed_time": int(mrows[j]["time"])})
         if engine is None:
-            engine = mre.PairEngine(project, event["symbol"], event["contract_id"], mrows, micro, tf, eng=event["engine"])
+            engine = _pair_engine(project, event, mds, micro_ds, tf)
     if engine is None:
         tf_self = event["micro_tf"]
         macros.append({"tf": tf_self, "role": "trigger", "dataset_id": _freeze(project, micro_ds, lo, hi, micro_tail),
                        "last_closed_time": int(micro[i]["time"])})
-        engine = mre.PairEngine(project, event["symbol"], event["contract_id"], micro, micro, tf_self, eng=event["engine"])
+        engine = _pair_engine(project, event, micro_ds, micro_ds, tf_self)
     g_lo = max(lo, i - GATE_BARS + 1)
     gates = {k: [] for k, *_ in mre.GATES}
     per_bar_gates: dict[int, tuple[dict, dict]] = {}
@@ -442,11 +544,17 @@ def build_card(project: Path, event: dict) -> dict:
         sim_cache[k] = sim
         remark.append([times[k], sim["exit_time"], round(sim["exit_price"], 6), sim["R"], sim["reason"],
                        round(sim["stop0"], 6), round(sim["risk"], 6), sim["still_open"]])
-    if model is None:
+    if model is None or stale_ledger:
+        # Same exit path as the ledger (the run's own simulate_single_exit_trajectory) over the newest complete bars.
         sim = sim_cache.get(i) or engine.simulate(i, side)
-        model = {"source": "resim (not in ledger)", "signal_id": None, "status": "open" if sim["still_open"] else "closed",
+        model = {"source": "resim (ledger stale)" if stale_ledger else "resim (not in ledger)",
+                 "signal_id": stale_ledger.get("signal_id") if stale_ledger else None,
+                 "status": "open" if sim["still_open"] else "closed",
                  "entry": sim["entry"], "stop0": sim["stop0"], "risk": sim["risk"], "exit_time": sim["exit_time"],
                  "exit_price": sim["exit_price"], "R": sim["R"], "reason": sim["reason"], "bars_held": sim["exit_idx"] - i}
+        if stale_ledger:
+            model.update({"ledger_stale": True, "ledger_last_time": stale_ledger.get("last_time"),
+                          "ledger_last_price": stale_ledger.get("last_price"), "ledger_R": stale_ledger.get("R")})
     base_ok = all(gates_at.get(k) is True for k in ("env", "f0", "f1", "f2", "s1", "s3", "conv", "sync", "kbar"))
     d3_ok = bool(
         gates_at.get("env")
@@ -611,7 +719,7 @@ class ModelReview:
         hit = next((e for e in live_events(self.project) if e["id"] == card_id), None)
         if hit is None:
             raise KeyError("card not found")
-        return hit
+        return copy.deepcopy(hit)
 
     def _frozen(self, card_id: str) -> tuple[dict, Path, dict]:
         """The card's frozen record. Until it holds MICRO_AFTER bars after the trigger, or while its ledger trade is open,
@@ -623,15 +731,16 @@ class ModelReview:
         with _LOCK:
             card = old = _read_json(path, None)
             if card is not None and not self._filed(d, card_id):
-                is_open = card.get("model", {}).get("status") == "open" and card["model"].get("source") == "ledger"
-                led = _ledger_by_signal(self.project).get(card["model"].get("signal_id")) if is_open else None
+                # Any open model trade (ledger or re-simulated over a stale ledger) keeps following the market.
+                is_open = card.get("model", {}).get("status") == "open"
+                led = _ledger_by_signal(self.project).get(card["model"].get("signal_id")) if is_open and card["model"].get("signal_id") else None
                 held = int(card.get("model", {}).get("bars_held") or 0)
                 bars_after = int(card["micro"].get("bars_after") or 0)
                 growing = is_open or bars_after < max(MICRO_AFTER, held)
                 legacy_gates = card["micro"].get("gate_scope") != "run48_d3_strict_v4"
                 market_advanced = False
                 if growing:
-                    full_bars = mre.data_adapter.bars(self.project, event["symbol"], event["micro_tf"], 0, event["contract_id"]).get("bars") or []
+                    full_bars = mre.data_adapter.bars(self.project, event["symbol"], event["micro_tf"], 0, event["contract_id"], copy_result=False).get("bars") or []  # read-only
                     if full_bars:
                         live_tail = full_bars[-1]
                         live_comp = next((b for b in reversed(full_bars) if b.get("is_complete") is not False), None)
@@ -655,7 +764,28 @@ class ModelReview:
 
     # -- API -----------------------------------------------------------
     def list_cards(self) -> dict:
+        """Queue rows; reused until a judgment, filing, card freeze, signal or ledger file changes, or for at most
+        _LATEST_BAR_TTL seconds (stale-ledger checks follow new bars). Shared, read-only result."""
+        mr = Path(self.research_root) / MR_DIRNAME
+        paths = _ledger_inputs(self.project) + [
+            Path(self.project) / "live_monitor" / "state" / "signals_index.json",
+            Path(self.project) / "live_monitor" / "config.json",
+            mr, mr / "hypotheses.json", Path(self.project) / "strategy-research-v2" / MR_DIRNAME / "hypotheses.json"]
+        for d in sorted(p for p in mr.glob("*") if p.is_dir()):
+            paths += [d, d / "judgments.jsonl", d / "filings.jsonl", d / "cards"]
+        token = (_files_token(paths), str(self.research_root))
+        key = ("list", str(self.project))
+        hit = _FILE_CACHE.get(key)
+        now = time.monotonic()
+        if hit and hit[0][0] == token and now - hit[0][1] < _LATEST_BAR_TTL:
+            return hit[1]
+        value = self._list_cards_uncached()
+        _FILE_CACHE[key] = ((token, now), value)
+        return value
+
+    def _list_cards_uncached(self) -> dict:
         logs: dict[str, tuple[list[dict], set]] = {}
+        latest_by_card: dict[str, dict[str, dict]] = {}
         versions: dict[str, dict] = {}
         ledger = _ledger_by_signal(self.project)
         cards = []
@@ -666,9 +796,10 @@ class ModelReview:
             if e["version_id"] not in logs:
                 d = self._vdir(e["version_id"])
                 logs[e["version_id"]] = (_events(d / "judgments.jsonl"), {x.get("card_id") for x in _events(d / "filings.jsonl")})
+                latest_by_card[e["version_id"]] = {x.get("card_id"): x for x in logs[e["version_id"]][0]}
                 versions[e["version_id"]] = {"id": e["version_id"], "label": e["version_label"], "engine": e["engine"]}
             judgments, filed_ids = logs[e["version_id"]]
-            j = _latest(judgments, e["id"])
+            j = latest_by_card[e["version_id"]].get(e["id"])
             if j and j.get("label") == "clear":
                 j = None
             row = {k: e[k] for k in ("id", "source", "version_id", "symbol", "name", "micro_tf", "direction", "signal_time", "decision_time", "trigger_dt", "pairs")}
@@ -692,12 +823,22 @@ class ModelReview:
             row["timing"] = j.get("timing") if j else None
             row["hypothesis_id"] = j.get("hypothesis_id") if j else None
             m = _model_from_ledger(e, ledger)  # no blind judging (ZPJ 2026-11-09): results always shown
+            stale = False
+            if m and m["status"] == "open":
+                if _ledger_stale(m, _latest_complete_time(self.project, e["symbol"], e["micro_tf"], e["contract_id"])):
+                    stale = True
+                    # An opened card has already re-simulated the trade over the newest bars; otherwise say the
+                    # ledger is behind instead of showing its frozen profit.
+                    frozen_m = (_read_json(self._card_path(self._vdir(e["version_id"]), e["id"]), None) or {}).get("model") or {}
+                    m = frozen_m if frozen_m.get("ledger_stale") else {**m, "status": "stale", "R": None, "reason": "ledger_stale"}
             if m:
                 side_mult = 1.0 if e.get("direction") == "long" else -1.0
                 entry_p = float(m.get("entry") or 0.0)
-                end_p = float((m.get("exit_price") if m.get("status") == "closed" else m.get("last_price")) or 0.0)
+                end_p = float((m.get("exit_price") if m.get("status") == "closed" else m.get("last_price") if m.get("status") == "open" else None) or 0.0)
                 pct = round(side_mult * (end_p - entry_p) / entry_p * 100.0, 4) if entry_p > 0 and end_p > 0 else None
                 row["result"] = {"status": m["status"], "R": m["R"], "reason": m["reason"], "pct": pct}
+                if stale:
+                    row["result"]["ledger_stale"] = True
             else:
                 row["result"] = None
             if m and m["status"] == "closed" and m.get("R") is not None:
@@ -731,10 +872,17 @@ class ModelReview:
             ),
         }
         hyps = load_hypotheses(self.project, self.research_root)
+        saved_reasons: set[str] = set()
+        for j_list, _ in logs.values():
+            for ev_j in j_list:
+                for r_str in ev_j.get("reasons") or []:
+                    if isinstance(r_str, str) and r_str.strip():
+                        saved_reasons.add(r_str.strip())
         return {
             "current_version": version(self.project),
             "versions": list(versions.values()),
             "hypotheses": hyps,
+            "saved_reasons": sorted(saved_reasons),
             "intuition_stats": intuition_stats,
             "cards": cards,
         }
@@ -828,9 +976,17 @@ class ModelReview:
             exit_close_ts = int(live_m["exit_time"]) + tf_sec
             timing = "pre_exit" if wall_now_ts < exit_close_ts else "post_exit"
         matched = [h["id"] for h in _match_hypotheses(hyps, reasons, note, hypothesis_id)]
+        raw_marks = body.get("draft_marks")
+        if label == "clear":
+            draft_marks = None
+        elif isinstance(raw_marks, dict) and raw_marks:
+            draft_marks = raw_marks
+        else:
+            draft_marks = prev.get("draft_marks") if prev else None
         event = {"card_id": card_id, "at": _now(), "judged_wall_ts": wall_now_ts, "timing": timing,
                  "label": label, "reasons": reasons, "note": note, "hypothesis_id": hypothesis_id or (matched[0] if matched else None),
-                 "remark_entry_time": remark_time, "changed_after_reveal": bool(prev and prev.get("label") != label) or bool(prev and prev.get("changed_after_reveal")),
+                 "remark_entry_time": remark_time, "draft_marks": draft_marks,
+                 "changed_after_reveal": bool(prev and prev.get("label") != label) or bool(prev and prev.get("changed_after_reveal")),
                  "signal_ids": [p["signal_id"] for p in card["event"]["pairs"]]}
         with _LOCK:
             _append(d / "judgments.jsonl", event)

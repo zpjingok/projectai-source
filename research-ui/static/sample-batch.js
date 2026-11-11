@@ -4,7 +4,9 @@
  *    工具栏只有「清空 / 复制路径 / 复制路径+编号」（ZPJ 2026-11-09：不显示分组开关、已选数、全选）；
  *    复制样本 JSON 的绝对路径，或「路径 + 策略编号 + 样本编号」并自动带给 AI 的指令句。
  * app.js 的 renderSamples 调用 SampleBatch.render(shown, rowHtml, ctx)；sampleList 点击先交给 handleClick。
- * 选择按「策略编号|样本编号」记住，切换策略后仍保留，所以可以跨策略一起复制。 */
+ * 选择按「策略编号|样本编号」记住，切换策略后仍保留，所以可以跨策略一起复制。
+ * 行情演变（ZPJ 2026-11-10）：同一段行情在几个周期上各存的样本（同一事件编号，见 evolution-event.js）
+ * 合成一行显示（最近保存的那个），下面列出各周期「60m · 15m · 5m」，点哪个周期就打开哪个样本；勾这一行 = 勾整个事件。 */
 (function (root) {
   'use strict';
 
@@ -94,16 +96,46 @@
     return '<div class="sample-pick' + (on ? ' picked' : '') + '"><span class="sample-pick-box" data-pick="' + esc(sample.id) + '" title="勾选以复制路径"><input type="checkbox" tabindex="-1" aria-label="选择 ' + esc(sample.id) + '"' + (on ? ' checked' : '') + '></span>' + html + '</div>';
   }
 
+  const TF_ORDER = ['1m', '3m', '5m', '10m', '15m', '30m', '60m', '120m', '240m', '1d', '2d', '4d', '5d', '8d', '20d', '1w', '2w', '1mo'];
+  const tfRank = tf => { const i = TF_ORDER.indexOf(String(tf || '')); return i < 0 ? -1 : i; };
+  function eventKeyOf(strategy, x) {
+    if (root.EvolutionEvent?.eventKey) return root.EvolutionEvent.eventKey(x, strategy.id);
+    return String(x?.research_meta?.event_id || '').trim() || String(strategy.id) + '/' + String(x.id);
+  }
+  // Evolution only: one row per event (its most recently saved sample); groups maps that row's id -> all members.
+  function collapseEvents(shown, strategy) {
+    const groups = new Map();
+    if (strategy?.purpose !== 'evolution') return { rows: shown, groups };
+    const byKey = new Map();
+    for (const x of shown) { const k = eventKeyOf(strategy, x); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(x); }
+    const rep = new Set();
+    for (const list of byKey.values()) {
+      const top = list.slice().sort((a, b) => savedMs(b) - savedMs(a))[0];
+      rep.add(top);
+      if (list.length > 1) groups.set(String(top.id), list.slice().sort((a, b) => tfRank(b.timeframe) - tfRank(a.timeframe) || savedMs(b) - savedMs(a)));
+    }
+    return { rows: shown.filter(x => rep.has(x)), groups };
+  }
+  function eventChips(x) {
+    const list = state.ctx?.groups?.get(String(x.id));
+    if (!list) return '';
+    return '<div class="sample-event-tfs" title="同一段行情在各周期的样本，点周期打开">同一段行情：' + list.map(m =>
+      '<button type="button" class="evo-tf' + (m === x ? ' current' : '') + '" data-sample="' + esc(m.id) + '" title="' + esc(m.id) + '">' + esc(m.timeframe) + '</button>').join('') + '</div>';
+  }
+  const membersOf = x => state.ctx?.groups?.get(String(x.id)) || [x];
+
   function render(shown, rowHtml, ctx) {
-    state.ctx = { ...ctx, shown };
     const strategy = ctx.strategy;
+    const { rows, groups } = collapseEvents(shown, strategy);
+    state.ctx = { ...ctx, shown, rows, groups };
     renderBar();
-    if (!shown.length || !strategy) return '';
-    if (!state.groupByDate) return shown.map(x => rowWrap(strategy, x, rowHtml(x))).join('');
-    return groupByDay(shown).map(([day, items]) => {
+    if (!rows.length || !strategy) return '';
+    const line = x => rowWrap(strategy, x, rowHtml(x)) + eventChips(x);
+    if (!state.groupByDate) return rows.map(line).join('');
+    return groupByDay(rows).map(([day, items]) => {
       const head = '<div class="sample-day-head"><strong>' + esc(day || '日期未知') + '</strong><span>' + items.length + ' 个</span>' +
         '<button type="button" class="quiet-btn" data-pick-day="' + esc(day) + '">选这一天</button></div>';
-      return head + items.map(x => rowWrap(strategy, x, rowHtml(x))).join('');
+      return head + items.map(line).join('');
     }).join('');
   }
 
@@ -111,8 +143,11 @@
   function toggle(sample) {
     const strategy = state.ctx?.strategy;
     if (!strategy || !sample) return;
-    const k = keyOf(strategy.id, sample.id);
-    if (state.selected.has(k)) state.selected.delete(k); else state.selected.set(k, entryFor(strategy, sample));
+    const on = state.selected.has(keyOf(strategy.id, sample.id));
+    for (const m of membersOf(sample)) {
+      const k = keyOf(strategy.id, m.id);
+      if (on) state.selected.delete(k); else state.selected.set(k, entryFor(strategy, m));
+    }
   }
 
   // Returns true when the click was a selection action (app.js then skips opening / editing the sample).
@@ -120,7 +155,7 @@
     const ctx = state.ctx;
     const dayBtn = e.target.closest?.('[data-pick-day]');
     if (dayBtn && ctx) {
-      const day = dayBtn.dataset.pickDay, items = ctx.shown.filter(x => localDay(savedAt(x)) === day);
+      const day = dayBtn.dataset.pickDay, items = (ctx.rows || ctx.shown).filter(x => localDay(savedAt(x)) === day).flatMap(membersOf);
       const allOn = items.every(x => state.selected.has(keyOf(ctx.strategy.id, x.id)));
       for (const x of items) {
         const k = keyOf(ctx.strategy.id, x.id);
@@ -173,7 +208,7 @@
   // The list may already have been drawn before this file loaded.
   root.ResearchUI?.renderSamples?.();
 
-  const api = { render, handleClick, groupByDay, localDay, samplePath, strategyType, buildCopyText, _state: state };
+  const api = { render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, _state: state };
   root.SampleBatch = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

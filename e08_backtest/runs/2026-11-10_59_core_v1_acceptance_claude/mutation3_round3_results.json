@@ -5,16 +5,17 @@
  },
  "2_new_test01_on_peeking_code": {
   "ran": 1,
-  "failures": 0,
+  "failures": 1,
   "errors": 0,
-  "first_message": ""
+  "first_message": "AssertionError: False is not true : Anchored signal missing at DCE.p 240m->60m (1693566000, 1)"
  },
  "3_anchored_on_peeking_code": {
   "signals_checked": 75,
   "mismatches": 75
  },
  "verdict": {
-  "test01_caught": false,
+  "test01_caught": true,
   "anchored_caught": true
- }
+ },
+ "note": "第三轮（antigravity 补第 4 处之后）mutation_check3.py 运行输出"
 }

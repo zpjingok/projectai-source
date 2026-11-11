@@ -27,6 +27,9 @@ def frequency_id(value):
 MA_PERIODS = [3, 5, 10, 20, 35, 50, 60, 120, 168]
 MA_COLORS = ["#6D7C95", "#3699B5", "#000000", "#E52DB7", "#FF5400", "#C9DDC5", "#2D871B", "#D2D2F4", "#5252EA"]
 MA_WIDTHS = [2, 2, 2, 2, 2, 2, 2, 2, 2]
+# MA fields stored on every bar (and so in every frozen sample dataset). Wider than the default chart lines:
+# MA300/MA600 are included so K-line samples carry them too (ZPJ 2026-11-10); None where history is too short.
+STORED_MA_PERIODS = MA_PERIODS + [300, 600]
 
 # Data files are read by several concurrent HTTP workers.  Keep the cache
 # bounded and hold the lock only while looking up or publishing an immutable
@@ -363,6 +366,12 @@ def contracts(project: Path) -> list[dict[str, Any]]:
         except Exception:
             pass
     for item in grouped.values():
+        # Multi-day / week / month bars are built from 1d on request (_trading_day_group_bars), so any Tianqin
+        # symbol with 1d has them, whether or not an old pre-built file exists (沪锡 was added later and had none).
+        if item.get("source") == "Tianqin" and "1d" in item["timeframes"]:
+            for tf in DAILY_GROUP_PERIODS:
+                item["period_status"][tf] = "available"
+                if tf not in item["timeframes"]: item["timeframes"].append(tf)
         for tf in PERIODS: item["period_status"].setdefault(tf, "not_found")
     return sorted(grouped.values(), key=lambda x: (x["symbol"] or "", x["source"] or ""))
 
@@ -572,6 +581,147 @@ def _bar_dependency_paths(project: Path, symbol: str, frequency: str, rows, used
         paths.add(path)
     return _with_sqlite_sidecars(paths)
 
+def _apply_mas(rows, excluded=0):
+    out=[]
+    queues={p:[] for p in STORED_MA_PERIODS}
+    for r in rows:
+        if r.get("is_last_cached_bar") in (True, "True", "1", 1): excluded += 1; continue
+        complete = r.get("is_complete") not in (False, "False", "0", 0)
+        gv=r.get("gap_before")
+        try: numeric_gap=float(gv)
+        except (TypeError,ValueError): numeric_gap=0
+        gap = gv is True or str(gv).lower() in ("true", "yes") or numeric_gap>0
+        if gap or not complete:
+            for q in queues.values(): q.clear()
+        if complete:
+            for p,q in queues.items():
+                q.append(r["close"])
+                if len(q)>p: q.pop(0)
+                r[f"ma{p}"]=sum(q)/p if len(q)==p else None
+        else:
+            for p in STORED_MA_PERIODS: r[f"ma{p}"]=None
+        value={**r, "is_complete": complete}
+        if not complete:
+            for p in STORED_MA_PERIODS: value[f"ma{p}"]=None
+        out.append(value)
+    return out, excluded
+
+# Tianqin 2d/4d/5d/8d/20d are built here from the (live-merged) 1d bars as
+# consecutive N-trading-day groups, like 文华/通达信.  Tianqin's own direct
+# multi-day bars are 4/5/8/20 *calendar*-day buckets and are not used.  Night
+# sessions need no handling: Tianqin's 1d bar already starts at 21:00 of the
+# previous evening.  1w/2w are built the same way from Monday-started weeks
+# (Tianqin's direct weekly files were a one-off 11-09 download and went stale).
+TRADING_DAY_GROUP_PERIODS = {"2d": 2, "4d": 4, "5d": 5, "8d": 8, "20d": 20}
+WEEK_GROUP_PERIODS = {"1w": 1, "2w": 2}
+# 1mo = the trading days of one calendar month, labelled with its first trading day (ZPJ 2026-11-10: symbols added later,
+# e.g. 沪锡, had no old monthly file; every Tianqin symbol with 1d now gets all of these periods).
+MONTH_GROUP_PERIODS = {"1mo": 1}
+DAILY_GROUP_PERIODS = {**TRADING_DAY_GROUP_PERIODS, **WEEK_GROUP_PERIODS, **MONTH_GROUP_PERIODS}
+DEFAULT_WEEK_ANCHOR = "2000-01-03"   # 2w phase: same as Tianqin's direct 2w bars and the old collector build
+# Group phase: the first trading day of any one bar.  Same default as the old
+# collector-side aggregation (index_aggregation.py), so older samples line up.
+# Per-symbol overrides in multi_day_anchors.json:
+#   {"KQ.i@DCE.jm": "2026-10-27"} or {"KQ.i@DCE.jm": {"4d": "2026-11-02", "5d": "2026-10-29"}}.
+DEFAULT_MULTI_DAY_ANCHOR = "2015-01-05"
+_CALENDAR_CACHE: dict[str, tuple[tuple, list[str]]] = {}
+
+def _trading_calendar(project: Path) -> tuple[list[str], list[Path]]:
+    """Trading dates from the newest collector calendar.json (empty if none)."""
+    files = sorted((project / "market-data" / "raw" / "tianqin" / "index").glob("*/calendar.json"), key=lambda p: p.stat().st_mtime_ns)
+    if not files: return [], []
+    path = files[-1]; st = path.stat(); sig = (str(path), st.st_mtime_ns, st.st_size)
+    hit = _CALENDAR_CACHE.get(str(project))
+    if hit and hit[0] == sig: return hit[1], [path]
+    days = sorted(str(x["date"])[:10] for x in _json(path).get("dates", []) if isinstance(x, dict) and x.get("trading") is True)
+    _CALENDAR_CACHE[str(project)] = (sig, days)
+    return days, [path]
+
+def _multi_day_anchor(project: Path, symbol: str, frequency: str, default: str = DEFAULT_MULTI_DAY_ANCHOR) -> str:
+    """Anchor for one symbol/period: a date string, or {"4d": date, ...} per period."""
+    path = Path(__file__).resolve().parent / "multi_day_anchors.json"
+    try: overrides = _json(path) if path.is_file() else {}
+    except Exception: overrides = {}
+    for key in (symbol, symbol.upper(), "default"):
+        value = overrides.get(key)
+        if isinstance(value, dict): value = value.get(frequency)
+        if value: return str(value)[:10]
+    return default
+
+def _trading_day_group_rows(daily_bars: list[dict], n: int, calendar_days: list[str], anchor: str, *, weeks: int = 0, months: int = 0) -> list[dict]:
+    """n consecutive trading days per bar; or, with weeks=1/2, the trading days of one/two Monday-started
+    weeks (labelled with that Monday, like Tianqin's direct weekly bars; 2w phase from `anchor`)."""
+    day_of = lambda b: datetime.fromtimestamp(int(b["time"]), timezone.utc).strftime("%Y-%m-%d")
+    members_by_day = {day_of(b): b for b in daily_bars}
+    # Calendar days cover the past and up to a few weeks ahead; days the
+    # calendar does not list yet (after its end) are taken from the 1d bars.
+    days = sorted(set(calendar_days) | set(members_by_day))
+    groups: dict[int, list[str]] = {}
+    if months:
+        for d in days:
+            groups.setdefault(int(d[:4]) * 12 + int(d[5:7]) - 1, []).append(d)
+        label = None   # first trading day of the month, like the old pre-built monthly files
+    elif weeks:
+        a = date.fromisoformat(anchor); a -= timedelta(days=a.weekday())
+        for d in days:
+            groups.setdefault((date.fromisoformat(d) - a).days // 7 // weeks, []).append(d)
+        label = lambda key: int(datetime.combine(a + timedelta(days=7 * weeks * key), datetime.min.time(), timezone.utc).timestamp())
+    else:
+        pos = {d: i for i, d in enumerate(days)}
+        base = next((i for i, d in enumerate(days) if d >= anchor), len(days))
+        for d in days: groups.setdefault((pos[d] - base) // n, []).append(d)
+        label = None
+    first_day = min(members_by_day) if members_by_day else None
+    last_day = max(members_by_day) if members_by_day else None
+    out = []; skipped = False
+    for key in sorted(groups):
+        expected = groups[key]
+        if last_day is None or expected[0] > last_day: break
+        open_tail = expected[-1] > last_day            # still being formed
+        if expected[0] < first_day or (not weeks and not months and len(expected) != n and not open_tail): continue   # bucket cut by the start of the data/calendar
+        present = [members_by_day[d] for d in expected if d in members_by_day]
+        if not open_tail and len(present) != len(expected):
+            skipped = True; continue                   # parent day missing: drop, reset MAs
+        if not present: continue
+        first, last = present[0], present[-1]
+        complete = not open_tail and (weeks or months or len(expected) == n) and all(b.get("is_complete") not in (False, "False", "0", 0) for b in present)
+        t = label(key) if label else int(first["time"])
+        out.append({
+            "time": t, "source_time": datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT00:00:00+08:00") if label else first.get("source_time"),
+            "open": float(first["open"]), "high": max(float(b["high"]) for b in present),
+            "low": min(float(b["low"]) for b in present), "close": float(last["close"]),
+            "volume": sum(float(b.get("volume") or 0.0) for b in present),
+            "open_interest": float(last.get("open_interest") or 0.0),
+            "is_complete": complete, "gap_before": skipped,
+            "trading_date": expected[-1], "bar_start": first.get("source_time"),
+            "bar_end": f"{expected[-1]}T15:00:00+08:00",
+            "member_days": [d for d in expected if d in members_by_day],
+            "row_source": "tianqin_1d_trading_day_groups", "origin": "tianqin_1d_trading_day_groups",
+        })
+        skipped = False
+    return out
+
+def _trading_day_group_bars(project: Path, symbol: str, frequency: str, limit: int, contract_id: str | None, *, copy_result: bool) -> dict[str, Any]:
+    weeks = WEEK_GROUP_PERIODS.get(frequency, 0)
+    months = MONTH_GROUP_PERIODS.get(frequency, 0)
+    n = TRADING_DAY_GROUP_PERIODS.get(frequency, 0)
+    daily = bars(project, symbol, "1d", limit, contract_id, copy_result=False)
+    calendar_days, calendar_paths = _trading_calendar(project)
+    anchor = _multi_day_anchor(project, symbol, frequency, DEFAULT_WEEK_ANCHOR if weeks else DEFAULT_MULTI_DAY_ANCHOR)
+    cache_key = (str(project.resolve()), symbol.upper(), frequency, (contract_id or "").strip().lower(), "trading_day_groups", daily["dataset_id"], anchor, len(calendar_days), calendar_days[-1] if calendar_days else None)
+    cached = _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
+    if cached is not None: return cached
+    out, excluded = _apply_mas(_trading_day_group_rows(daily["bars"], n, calendar_days, anchor, weeks=weeks, months=months))
+    version = hashlib.sha256(json.dumps(cache_key[4:], sort_keys=True, default=str).encode()).hexdigest()[:20]
+    policy = {"native": False, "policy": f"trading_day_groups_from_1d_{frequency}", "anchor": anchor, "parent_dataset_id": daily["dataset_id"], "series_kind": (daily.get("aggregation_policy") or {}).get("series_kind")}
+    result = {k: v for k, v in daily.items() if k not in ("bars", "source_metadata")}
+    result.update({"dataset_id": f"tianqin:{symbol}:{frequency}:{version}", "timeframe": frequency, "aggregation_policy": policy, "native": False,
+                   "rule_version": "research-ui-trading-day-groups/v1", "parent_versions": {"1d": daily["dataset_id"]},
+                   "source_paths": list(daily.get("source_paths") or []) + [str(p) for p in calendar_paths],
+                   "excluded_count": excluded, "bars": out})
+    _cache_put(_BARS_CACHE, cache_key, result, copy_value=False)
+    return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
+
 def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True) -> dict[str, Any]:
     symbol = symbol.strip()
     frequency = frequency_id(frequency)
@@ -582,6 +732,8 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
     if symbol.upper() in excluded_symbols(project):
         raise ValueError(f"symbol excluded by project policy: {symbol}")
     if frequency not in PERIODS: raise ValueError("unsupported period")
+    if prefix == "tianqin" and frequency in DAILY_GROUP_PERIODS:
+        return _trading_day_group_bars(project, symbol, frequency, limit, contract_id, copy_result=copy_result)
     inventory = inventory_rows(project)
     rows: list[dict[str, Any]] = []; sources = set()
     wanted = "MT4" if prefix == "mt4" else "Tianqin"
@@ -650,9 +802,9 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
             try:
                 live_bars = _json(live_path).get("bars", [])
                 if live_bars:
-                    # For direct multi-day and weekly periods, Tianqin supplies up to 8000 full-depth bars.
-                    # Legacy local aggregation must not be mixed into direct history to prevent timestamp misalignment.
-                    if frequency in ("2d", "4d", "5d", "8d", "20d", "1w", "2w") or not rows:
+                    # Periods above 1d never reach here (built from 1d in _trading_day_group_bars);
+                    # without local history the live file is used as is.
+                    if not rows:
                         merged_rows = []
                         for mb in live_bars:
                             st = mb.get("source_time")
@@ -702,29 +854,7 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
                         sources.add("tianqin_live")
             except Exception:
                 pass
-    out=[]
-    queues={p:[] for p in MA_PERIODS}; previous=None
-    for r in rows:
-        if r.get("is_last_cached_bar") in (True, "True", "1", 1): excluded += 1; continue
-        complete = r.get("is_complete") not in (False, "False", "0", 0)
-        gv=r.get("gap_before")
-        try: numeric_gap=float(gv)
-        except (TypeError,ValueError): numeric_gap=0
-        gap = gv is True or str(gv).lower() in ("true", "yes") or numeric_gap>0
-        if gap or not complete:
-            for q in queues.values(): q.clear()
-        if complete:
-            for p,q in queues.items():
-                q.append(r["close"])
-                if len(q)>p: q.pop(0)
-                r[f"ma{p}"]=sum(q)/p if len(q)==p else None
-        else:
-            for p in MA_PERIODS: r[f"ma{p}"]=None
-        value={**r, "is_complete": complete}
-        if not complete:
-            for p in MA_PERIODS: value[f"ma{p}"]=None
-        out.append(value)
-        previous = r
+    out, excluded = _apply_mas(rows, excluded)
     source=" + ".join(sorted(sources)) if sources else None; mt4=wanted == "MT4"; tianqin=wanted == "Tianqin"
     meta=next((r for r in inventory if str(r.get("symbol", "")).strip().upper()==symbol.upper() and frequency_id(r.get("frequency"))==frequency and ((r.get("source") == "Tianqin") if tianqin else ("MT4" in r.get("source", ""))==mt4 and r.get("source") != "Tianqin")),None)
     manifest=meta.get("manifest") if meta else None
@@ -797,6 +927,9 @@ def bar_dependency_paths(project: Path, symbol: str, frequency: str) -> set[Path
     """
     project = Path(project)
     normalized_frequency = frequency_id(frequency)
+    if normalized_frequency in DAILY_GROUP_PERIODS:
+        anchors = Path(__file__).resolve().parent / "multi_day_anchors.json"
+        return bar_dependency_paths(project, symbol, "1d") | set(_trading_calendar(project)[1]) | ({anchors} if anchors.is_file() else set())
     rows = inventory_rows(project)
     sources = _source_paths(project, symbol, normalized_frequency, rows=rows)
     return _bar_dependency_paths(project, symbol, normalized_frequency, rows, sources)

@@ -1,0 +1,1018 @@
+"""Shadow Paper Ledgers for Strategy Candidates P-G120 (Primary), P-H05, P-DRL & Cap-7 Portfolio Layer (D-20).
+
+Tracks standalone candidate strategies (P-G120, P-H05, P-DRL) and separate-slot multi-strategy
+portfolios with pre-fixed total concurrent un-breakeven cap <= 7 positions (1R per trade)
+from forward_freeze_date (2026-11-09) and over the rolling 900-bar window, without modifying
+live_monitor/config.json or the active Run 48 ledger in live_monitor/state/positions.json.
+"""
+from __future__ import annotations
+
+import bisect
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+PROJECT_ROOT = HERE.parent
+for p in (HERE, PROJECT_ROOT, PROJECT_ROOT / "research-ui"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+
+import data_adapter
+from e08_backtest import core_v1 as core
+from paper_ledger import _atomic_write_json
+from shadow_exit_ledger import simulate_shadow_exit
+from signal_detector import normalize_completed_bars
+
+BJ = dt.timezone(dt.timedelta(hours=8))
+FORWARD_FREEZE_DATE = "2026-11-09"
+FORWARD_FREEZE_TS = int(dt.datetime(2026, 11, 9, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
+TARGET_CLOSED_TRADES = 100
+PORTFOLIO_UNBE_CAP = 7
+STRATEGY_PRIORITY_ORDER: dict[str, int] = {
+    "Run48_Base": 0,
+    "P-G120": 1,
+    "P-H05": 2,
+    "P-DRL": 3,
+}
+
+
+def _true_local_bend(series: list[float | None], i: int, direction: int, lookback: int = 6) -> tuple[int, float] | None:
+    if i < lookback + 1:
+        return None
+    slopes: list[float] = []
+    for j in range(i - lookback, i + 1):
+        a, b = series[j], series[j - 1]
+        if a is None or b is None:
+            return None
+        slopes.append(direction * (a - b))
+    past = slopes[:-1]
+    k = min(range(len(past)), key=lambda t: past[t])
+    trough = past[k]
+    pace = max(slopes[: k + 1])
+    if slopes[-1] <= trough or slopes[-1] <= 0 or pace <= 0 or trough >= pace:
+        return None
+    ago = lookback - k
+    depth = max(0.0, min(2.0, 1.0 - trough / pace))
+    return ago, depth
+
+
+def _check_gear_turn_sync(M: dict[int, list[float | None]], idx: int, side: int, pb_ps: tuple[int, ...], min_depth: float = 0.22) -> bool:
+    bends: dict[int, tuple[int, float]] = {}
+    for p in pb_ps:
+        b = _true_local_bend(M[p], idx, side, lookback=6)
+        if b is not None and b[1] >= min_depth:
+            bends[p] = b
+    if len(bends) < 2:
+        return False
+    agos = [v[0] for v in bends.values()]
+    for idx_a in range(len(agos)):
+        synced = sum(1 for idx_b in range(len(agos)) if abs(agos[idx_a] - agos[idx_b]) <= 3)
+        if synced >= 2:
+            m3_now, m3_prev = M[3][idx], M[3][idx - 1]
+            m5_now, m5_prev = M[5][idx], M[5][idx - 1]
+            if m3_now is not None and m3_prev is not None and m5_now is not None and m5_prev is not None:
+                if side * (m3_now - m3_prev) > 0 and side * (m5_now - m5_prev) >= 0:
+                    return True
+    return False
+
+
+def _compute_single_chart_river_state(prep: dict[str, Any], idx: int, side: int) -> str:
+    M = prep["M"]
+    A = prep["A"]
+    at = A[idx]
+    if at is None or at <= 0 or idx < 40:
+        return "inside_river_tangle"
+    m20, m35 = M[20][idx], M[35][idx]
+    m120, m168, m300 = M[120][idx], M[168][idx], M[300][idx]
+    if m20 is None or m35 is None or m120 is None or m168 is None or m300 is None:
+        return "inside_river_tangle"
+    s120 = side * (m120 - M[120][idx - 3]) / at if (idx >= 3 and M[120][idx - 3] is not None) else 0.0
+    pro_order = (m120 > m168 > m300) if side > 0 else (m120 < m168 < m300)
+    con_order = (m120 < m168 < m300) if side > 0 else (m120 > m168 > m300)
+    above_river = (m20 > m120 and m35 > m168) if side > 0 else (m20 < m120 and m35 < m168)
+    below_river = (m20 < m120 or m35 < m168) if side > 0 else (m20 > m120 or m35 > m168)
+    if pro_order and above_river and s120 >= -0.02:
+        return "all_aligned_with_river"
+    if con_order and below_river and s120 <= 0.02:
+        return "counter_river_headwind"
+    return "inside_river_tangle"
+
+
+def _eval_single_chart_gear(prep: dict[str, Any], idx: int, side: int, gear: int) -> tuple[bool, dict[str, Any]]:
+    M = prep["M"]
+    O, H, L, C, A = prep["O"], prep["H"], prep["L"], prep["C"], prep["A"]
+    if idx < 42 or idx >= prep["n"] or not prep["valid"][idx]:
+        return False, {"reason": "idx<42"}
+    at = A[idx]
+    if at is None or at <= 0:
+        return False, {"reason": "no_atr"}
+
+    if gear == 1:
+        pb_ps = (3, 5, 10)
+        pb_core = (3, 5)
+        ctx_ps = (10, 20, 35)
+    elif gear == 2:
+        pb_ps = (3, 5, 10, 20)
+        pb_core = (3, 5, 10)
+        ctx_ps = (20, 35, 60)
+    else:
+        pb_ps = (3, 5, 10, 20)
+        pb_core = (3, 5, 10, 20)
+        ctx_ps = (35, 60, 120)
+
+    c0, c1, c2 = ctx_ps[0], ctx_ps[1], ctx_ps[2]
+    for p in (3, 5, 10, 20, 35):
+        if M[p][idx] is None or M[p][idx - 5] is None:
+            return False, {"reason": f"no_ma_{p}"}
+
+    m_c0, m_c1 = M[c0][idx], M[c1][idx]
+    if m_c0 is None or m_c1 is None or M[c0][idx - 3] is None or M[c1][idx - 5] is None:
+        return False, {"reason": "no_carrier_ma"}
+    m_c2 = M[c2][idx] if (M[c2][idx] is not None and M[c2][idx - 5] is not None) else None
+
+    slp3_c0 = side * (m_c0 - M[c0][idx - 3]) / at
+    slp5_c1 = side * (m_c1 - M[c1][idx - 5]) / at
+    d_c0_c1_now = side * (m_c0 - m_c1) / at
+    d_c0_c1_prev3 = side * (M[c0][idx - 3] - M[c1][idx - 3]) / at
+
+    floor_ma_p = c1
+    if gear == 3 and (m_c2 is None or d_c0_c1_now <= 0.12):
+        d_20_35 = side * (M[20][idx] - M[35][idx]) / at
+        slp3_35 = side * (M[35][idx] - M[35][idx - 3]) / at
+        if d_20_35 >= 0.35 and slp3_35 >= 0.45:
+            floor_ma_p = 35
+            d_c0_c1_now = d_20_35
+            d_c0_c1_prev3 = d_20_35
+            slp5_c1 = slp3_35
+
+    if d_c0_c1_now <= 0.12:
+        return False, {"reason": "C1_order_c0_c1"}
+
+    if m_c2 is not None and floor_ma_p == c1:
+        slp5_c2 = side * (m_c2 - M[c2][idx - 5]) / at
+        c2_aligned = (side * (m_c1 - m_c2) >= 0.0) and (slp5_c2 >= -0.05)
+    else:
+        c2_aligned = True
+
+    if not c2_aligned and not (slp3_c0 >= 0.45 and slp5_c1 >= 0.25):
+        return False, {"reason": "C1_c2_nor_steep"}
+
+    min_slp_c0 = 0.32 if gear == 1 else 0.16
+    min_slp_c1 = 0.22 if gear == 1 else 0.08
+    if slp3_c0 < min_slp_c0 or slp5_c1 < min_slp_c1:
+        return False, {"reason": "C1_slope"}
+
+    if d_c0_c1_now < d_c0_c1_prev3 - 0.05:
+        return False, {"reason": "C1_contracting"}
+
+    cross_cnt = 0
+    for k in range(max(1, idx - 14), idx + 1):
+        if M[c0][k] is not None and M[floor_ma_p][k] is not None and M[c0][k - 1] is not None and M[floor_ma_p][k - 1] is not None:
+            d_curr = M[c0][k] - M[floor_ma_p][k]
+            d_prev = M[c0][k - 1] - M[floor_ma_p][k - 1]
+            if d_curr * d_prev <= 0 and (abs(d_curr) > 1e-9 or abs(d_prev) > 1e-9):
+                cross_cnt += 1
+    if cross_cnt > 1:
+        return False, {"reason": "C1_chop"}
+
+    rv_state = _compute_single_chart_river_state(prep, idx, side)
+    if rv_state == "counter_river_headwind":
+        return False, {"reason": "C1_counter_river"}
+
+    om, hm, lm, cm = O[idx], H[idx], L[idx], C[idx]
+    open_dist_c0 = side * (om - m_c0) / at
+    close_dist_c0 = side * (cm - m_c0) / at
+    ext_adv = lm if side > 0 else hm
+
+    touch_ok = any(
+        side * ((L[k] if side > 0 else H[k]) - M[c0][k]) <= 1.40 * at
+        for k in range(max(0, idx - 3), idx + 1)
+    )
+    floor_ok = (side * (cm - M[floor_ma_p][idx]) >= 0.0) and (side * (ext_adv - M[floor_ma_p][idx]) >= -0.35 * at)
+    dist_ok = (-0.35 <= open_dist_c0 <= 1.65) and (0.05 <= close_dist_c0 <= 3.00)
+    if not (touch_ok and floor_ok and dist_ok):
+        return False, {"reason": "C2_dist_touch"}
+
+    pb_vals = [M[p][idx] for p in pb_core]
+    pb_spread = (max(pb_vals) - min(pb_vals)) / at
+    slp1_m3 = side * (M[3][idx] - M[3][idx - 1]) / at
+    slp1_m5 = side * (M[5][idx] - M[5][idx - 1]) / at
+    body = side * (cm - om) / at
+    candle_dir = (cm > om and cm >= max(pb_vals)) if side > 0 else (cm < om and cm <= min(pb_vals))
+
+    trig_sync = (pb_spread <= 1.00) and _check_gear_turn_sync(M, idx, side, pb_ps) and candle_dir
+
+    pb_slow = pb_core[-1]
+    dipped_to_slow = any(
+        side * (M[pb_slow][k] - M[3][k]) >= -0.10 * at
+        for k in range(idx - 4, idx)
+    )
+    held_above_c0 = all(
+        side * (C[k] - M[c0][k]) >= -0.25 * at
+        for k in range(idx - 3, idx + 1)
+    )
+    trig_min3 = (
+        dipped_to_slow
+        and held_above_c0
+        and (slp1_m3 > 0.05)
+        and (slp1_m5 > 0.0)
+        and candle_dir
+        and (body >= 0.20)
+    )
+
+    if not (trig_sync or trig_min3):
+        return False, {"reason": "C3_no_trig"}
+
+    return True, {
+        "gear": gear,
+        "branch": f"G{gear}_{'Sync' if trig_sync else 'Min3'}",
+        "river_state": rv_state,
+    }
+
+
+def _scan_single_chart_gear(
+    prep: dict[str, Any],
+    bars: list[dict[str, Any]],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    tick_size: float,
+    min_sig_idx: int = 0,
+) -> list[dict[str, Any]]:
+    n = prep["n"]
+    O, H, L, C, A = prep["O"], prep["H"], prep["L"], prep["C"], prep["A"]
+    out: list[dict[str, Any]] = []
+    last_idx = -999
+    for idx in range(65, n):
+        if not prep["valid"][idx]:
+            continue
+        at = A[idx]
+        if at is None or at <= 0:
+            continue
+        om, hm, lm, cm = O[idx], H[idx], L[idx], C[idx]
+        if hm <= lm or (idx - last_idx < 6):
+            continue
+        side = 1 if cm > om else (-1 if cm < om else 0)
+        if side == 0:
+            continue
+        matched_info = None
+        for g in (2, 3, 1):
+            ok, info = _eval_single_chart_gear(prep, idx, side, g)
+            if ok:
+                matched_info = info
+                break
+        if matched_info is not None:
+            last_idx = idx
+            if idx < min_sig_idx:
+                continue
+            prev_hm, prev_lm = H[idx - 1], L[idx - 1]
+            entry_p = cm
+            sl_p = (max(hm, prev_hm) + tick_size) if side == -1 else (min(lm, prev_lm) - tick_size)
+            risk = max(abs(entry_p - sl_p), 0.5 * at)
+            out.append({
+                "sym": sym,
+                "symbol": sym,
+                "name": name,
+                "sector": sector,
+                "side": side,
+                "entry_idx": idx,
+                "entry_ts": int(bars[idx]["time"]),
+                "entry_time": bars[idx].get("source_time", ""),
+                "entry_p": entry_p,
+                "sl_p": sl_p,
+                "risk": risk,
+                "tick_size": tick_size,
+                "pair": f"Single:{tf}",
+                "macro_tf": tf,
+                "micro_tf": tf,
+                "gear": matched_info["gear"],
+                "branch": matched_info["branch"],
+                "river_state": matched_info["river_state"],
+                "signal_id": f"{sym}_Single:{tf}_{bars[idx]['time']}_{side}",
+            })
+    return out
+
+
+def _check_minimal_3param_5ma_upper(
+    M_micro: dict[int, list[float | None]],
+    C_micro: list[float],
+    O_micro: list[float],
+    A_micro: list[float | None],
+    idx_m: int,
+    side: int,
+    upper_bound: float = 2.50,
+) -> bool:
+    if idx_m < 40 or idx_m >= len(C_micro):
+        return False
+    at = A_micro[idx_m]
+    if at is None or at <= 0:
+        return False
+    for k in range(idx_m - 4, idx_m + 1):
+        if any(M_micro[p][k] is None for p in (3, 5, 10, 20, 35)):
+            return False
+    d20_35_now = side * (M_micro[20][idx_m] - M_micro[35][idx_m])
+    d20_35_prev3 = side * (M_micro[20][idx_m - 3] - M_micro[35][idx_m - 3])
+    if d20_35_now <= 0 or d20_35_now < d20_35_prev3:
+        return False
+    for k in range(idx_m - 3, idx_m + 1):
+        if side * (C_micro[k] - M_micro[20][k]) < 0.0:
+            return False
+    if not any(side * (M_micro[10][k] - M_micro[3][k]) >= -0.05 * at for k in range(idx_m - 3, idx_m)):
+        return False
+    if side * (M_micro[3][idx_m] - M_micro[3][idx_m - 1]) <= 0 or side * (M_micro[5][idx_m] - M_micro[5][idx_m - 1]) <= 0:
+        return False
+    cm, om = C_micro[idx_m], O_micro[idx_m]
+    if side == -1:
+        if not (cm < om and cm <= min(M_micro[3][idx_m], M_micro[5][idx_m], M_micro[10][idx_m])):
+            return False
+    else:
+        if not (cm > om and cm >= max(M_micro[3][idx_m], M_micro[5][idx_m], M_micro[10][idx_m])):
+            return False
+    signed_dist_m20 = side * (cm - M_micro[20][idx_m]) / at
+    return 1.200001 <= signed_dist_m20 <= upper_bound
+
+
+def _scan_eh05_deep_fan_only(
+    pM: dict[str, Any],
+    pm: dict[str, Any],
+    ds_m: list[dict[str, Any]],
+    mp: dict[int, list[int]],
+    mtf: str,
+    utf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    tick_size: float,
+    min_sig_idx: int = 0,
+) -> list[dict[str, Any]]:
+    core.ensure_long_mas(pM)
+    core.ensure_long_mas(pm)
+    use_macro_river = (mtf, utf) in (("15m", "3m"), ("15m", "5m"))
+    warmup = 175 if use_macro_river else 65
+    n_macro = pM["n"]
+    M_macro, A_macro = pM["M"], pM["A"]
+    M_micro, A_micro = pm["M"], pm["A"]
+    O_micro, H_micro, L_micro, C_micro = pm["O"], pm["H"], pm["L"], pm["C"]
+    valid_micro = pm["valid"]
+    pk = f"{mtf}->{utf}"
+
+    def _run_mode(is_eh05: bool) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        last_micro_idx = -999
+        for T in range(warmup, n_macro - 1):
+            at_M = A_macro[T]
+            if at_M is None or at_M <= 0:
+                continue
+            if any(M_macro[p][T] is None for p in (3, 5, 10, 20, 35, 60)):
+                continue
+            if any(M_macro[p][T - 5] is None for p in (10, 20, 35, 60)):
+                continue
+            m5_M, m10_M, m20_M, m35_M, m60_M = M_macro[5][T], M_macro[10][T], M_macro[20][T], M_macro[35][T], M_macro[60][T]
+            is_short_env = (m20_M < m35_M) and (m35_M <= M_macro[35][T - 3])
+            is_long_env = (m20_M > m35_M) and (m35_M >= M_macro[35][T - 3])
+            if not (is_short_env or is_long_env):
+                continue
+            side = -1 if is_short_env else +1
+            slope_m20 = side * (m20_M - M_macro[20][T - 2]) / at_M
+            prev_slope_m20 = side * (M_macro[20][T - 2] - M_macro[20][T - 4]) / at_M
+            curvature_m20 = slope_m20 - prev_slope_m20
+            fan_spread = abs(m20_M - m60_M) / at_M
+            d5_recent = side * (m20_M - M_macro[20][T - 5]) / at_M if T >= 10 and M_macro[20][T - 5] is not None else slope_m20
+            d5_prior = side * (M_macro[20][T - 5] - M_macro[20][T - 10]) / at_M if T >= 10 and M_macro[20][T - 10] is not None else slope_m20
+            true_trend_accel = abs(d5_recent - d5_prior)
+            std_m20_ok = (slope_m20 > 0.05) and (curvature_m20 >= -0.15) and (fan_spread <= 3.5) and (true_trend_accel <= 1.2)
+            slope_m35_5 = side * (m35_M - M_macro[35][T - 5]) / at_M
+            spread_20_35_now = side * (m20_M - m35_M) / at_M
+            m35_carrier_ok = (slope_m35_5 >= 0.25) and (spread_20_35_now >= 0.35) and (slope_m20 > -0.10) and (fan_spread <= 3.5) and (true_trend_accel <= 1.2)
+            is_m35_unlock_branch = (not std_m20_ok) and m35_carrier_ok
+            if not (std_m20_ok or m35_carrier_ok):
+                continue
+            if use_macro_river:
+                if not core.check_macro_river_120_168(M_macro, A_macro, T, side):
+                    continue
+            else:
+                slope_m60_5 = side * (m60_M - M_macro[60][T - 5]) / at_M
+                std_f2_order = (m20_M > m35_M > m60_M) if side == 1 else (m20_M < m35_M < m60_M)
+                if not std_f2_order or slope_m60_5 < -0.05 or fan_spread < 0.45:
+                    continue
+                cross_cnt = 0
+                for k in range(max(1, T - 14), T + 1):
+                    d_curr = M_macro[10][k] - M_macro[20][k]
+                    d_prev = M_macro[10][k - 1] - M_macro[20][k - 1]
+                    if d_curr * d_prev <= 0 and (abs(d_curr) > 1e-9 or abs(d_prev) > 1e-9):
+                        cross_cnt += 1
+                if cross_cnt > (2 if is_m35_unlock_branch else 1):
+                    continue
+            bars_m_inside = mp.get(T + 1, [])
+            for idx_m in bars_m_inside:
+                if idx_m - last_micro_idx < 6 or not valid_micro[idx_m] or idx_m < 35:
+                    continue
+                at_m = A_micro[idx_m]
+                if at_m is None or at_m <= 0 or any(M_micro[p][idx_m] is None for p in (3, 5, 10, 20, 35)):
+                    continue
+                om, hm, lm, cm = O_micro[idx_m], H_micro[idx_m], L_micro[idx_m], C_micro[idx_m]
+                if hm - lm <= 0:
+                    continue
+                prev_hm, prev_lm = H_micro[idx_m - 1], L_micro[idx_m - 1]
+                m3_m, m5_m, m10_m, m20_m = M_micro[3][idx_m], M_micro[5][idx_m], M_micro[10][idx_m], M_micro[20][idx_m]
+                if is_m35_unlock_branch:
+                    if side * (cm - m20_M) < -0.05 * at_M or side * (M_macro[10][T] - M_macro[10][T - 1]) / at_M < -0.03:
+                        continue
+                if side == -1:
+                    touch_ok = ((hm >= m5_M - 0.2 * at_M) or (hm >= m10_M - 0.2 * at_M) or (hm >= m20_M - 0.4 * at_M)) and (cm <= m35_M) and (hm <= m35_M + 0.5 * at_M)
+                else:
+                    touch_ok = ((lm <= m5_M + 0.2 * at_M) or (lm <= m10_M + 0.2 * at_M) or (lm <= m20_M + 0.4 * at_M)) and (cm >= m35_M) and (lm >= m35_M - 0.5 * at_M)
+                if not touch_ok:
+                    continue
+                signed_dist_m20 = side * (cm - m20_m) / at_m
+                signed_dist_m10 = side * (cm - m10_m) / at_m
+                is_converged = (max(m3_m, m5_m, m10_m) - min(m3_m, m5_m, m10_m)) <= 0.8 * at_m
+                if side == -1:
+                    std_sync_trig = is_converged and core.check_true_turn_sync(M_micro, idx_m, side) and (cm < om) and (cm < m5_m)
+                else:
+                    std_sync_trig = is_converged and core.check_true_turn_sync(M_micro, idx_m, side) and (cm > om) and (cm > m5_m)
+                trig_base = (-0.3 <= signed_dist_m20 <= 1.2) and (signed_dist_m10 <= 1.0) and std_sync_trig
+                trig_min3 = False
+                if not trig_base:
+                    if is_eh05:
+                        trig_min3 = _check_minimal_3param_5ma_upper(M_micro, C_micro, O_micro, A_micro, idx_m, side, 2.50)
+                    else:
+                        trig_min3 = core.check_minimal_3param_5ma(M_micro, C_micro, O_micro, A_micro, idx_m, side, strict_deep_fan=True)
+                if trig_base or trig_min3:
+                    last_micro_idx = idx_m
+                    if idx_m < min_sig_idx:
+                        break
+                    entry_p = C_micro[idx_m]
+                    sl_p = (max(H_micro[idx_m], prev_hm) + tick_size) if side == -1 else (min(L_micro[idx_m], prev_lm) - tick_size)
+                    risk = max(abs(entry_p - sl_p), 0.5 * at_m)
+                    rv = core.compute_macro_river_state(pM, T, side)
+                    out.append({
+                        "sym": sym,
+                        "symbol": sym,
+                        "name": name,
+                        "sector": sector,
+                        "side": side,
+                        "entry_idx": idx_m,
+                        "entry_ts": int(ds_m[idx_m]["time"]),
+                        "entry_time": ds_m[idx_m].get("source_time", ""),
+                        "entry_p": entry_p,
+                        "sl_p": sl_p,
+                        "risk": risk,
+                        "tick_size": tick_size,
+                        "T_closed": T,
+                        "macro_tf": mtf,
+                        "micro_tf": utf,
+                        "pair": pk,
+                        "branch": "D1_Ext_250" if (trig_min3 and signed_dist_m20 > 1.75) else "Min3_5MA",
+                        "dist_m20": round(signed_dist_m20, 3),
+                        "signal_id": f"{sym}_H05_{pk}_{ds_m[idx_m]['time']}_{side}",
+                        **rv,
+                    })
+                    break
+        return out
+
+    e0_list = _run_mode(False)
+    eh05_list = _run_mode(True)
+    e0_keys = {(int(x["entry_idx"]), int(x["side"])) for x in e0_list}
+    return [x for x in eh05_list if (int(x["entry_idx"]), int(x["side"])) not in e0_keys]
+
+
+def _peak_unbreakeven_count(trades: list[dict[str, Any]]) -> int:
+    ev: list[tuple[int, int]] = []
+    for t in trades:
+        e_ts = int(t["entry_close_ts"])
+        be_ts = t.get("breakeven_close_ts")
+        if be_ts is not None:
+            end_ts = int(be_ts)
+        elif t.get("still_open"):
+            end_ts = int(t["exit_close_ts"]) + 86400 * 365
+        else:
+            end_ts = int(t["exit_close_ts"])
+        ev.append((e_ts, 1))
+        ev.append((end_ts, -1))
+    cur = mx = 0
+    for _ts, d in sorted(ev, key=lambda z: (z[0], z[1])):
+        cur += d
+        mx = max(mx, cur)
+    return mx
+
+
+def _combine_separate_slots_with_cap(
+    strat_lists: list[tuple[str, int, list[dict[str, Any]]]],
+    cap: int | None = PORTFOLIO_UNBE_CAP,
+) -> tuple[list[dict[str, Any]], int]:
+    """Combine per-strategy K=1 accepted trade lists under total un-breakeven cap.
+
+    Hardcoded same-timestamp tie-breaking order (D-56):
+      1) entry_close_ts (ascending)
+      2) strategy priority: Run48_Base (0) -> P-G120 (1) -> P-H05 (2) -> P-DRL (3)
+      3) symbol code alphabetical order (e.g. CFFEX.IM < CZCE.OI2701 < ... < SHFE.sp2701)
+      4) fractal pair alphabetical order (e.g. 120m->10m < 120m->15m < ... < Single:120m)
+    """
+    merged: list[dict[str, Any]] = []
+    for s_name, s_ord, tr_list in strat_lists:
+        prio = int(STRATEGY_PRIORITY_ORDER.get(s_name, s_ord))
+        for idx_t, t in enumerate(tr_list):
+            sym_code = str(t.get("symbol") or t.get("sym") or "")
+            pair_code = str(t.get("pair") or "")
+            merged.append({**t, "strategy_id": s_name, "strat_order": prio, "symbol": sym_code, "pair": pair_code, "orig_idx": idx_t})
+    ordered = sorted(
+        merged,
+        key=lambda t: (
+            int(t["entry_close_ts"]),
+            int(STRATEGY_PRIORITY_ORDER.get(str(t.get("strategy_id", "")), int(t.get("strat_order", 99)))),
+            str(t.get("symbol", "")),
+            str(t.get("pair", "")),
+            int(t.get("side", 0)),
+            int(t["orig_idx"]),
+        ),
+    )
+    if cap is None:
+        return ordered, 0
+    accepted: list[dict[str, Any]] = []
+    active: list[dict[str, Any]] = []
+    skipped_by_cap = 0
+    for t in ordered:
+        e_ts = int(t["entry_close_ts"])
+        new_active: list[dict[str, Any]] = []
+        for o in active:
+            be_ts = o.get("breakeven_close_ts")
+            if be_ts is not None:
+                end_ts = int(be_ts)
+            elif o.get("still_open"):
+                end_ts = int(o["exit_close_ts"]) + 86400 * 365
+            else:
+                end_ts = int(o["exit_close_ts"])
+            if end_ts > e_ts:
+                new_active.append(o)
+        active = new_active
+        if len(active) < cap:
+            accepted.append(t)
+            active.append(t)
+        else:
+            skipped_by_cap += 1
+    return accepted, skipped_by_cap
+
+
+def _summarize_ledger(trades: list[dict[str, Any]], skipped_by_cap: int = 0) -> dict[str, Any]:
+    open_pos = [t for t in trades if t.get("still_open")]
+    closed_pos = [t for t in trades if not t.get("still_open")]
+    open_unbe = [t for t in open_pos if t.get("breakeven_close_ts") is None]
+    n_c = len(closed_pos)
+    gross_sum = round(sum(float(t["ret_r"]) for t in closed_pos), 2)
+    net1_sum = round(sum(float(t["net_1t_r"]) for t in closed_pos), 2)
+    net2_sum = round(sum(float(t["net_2t_r"]) for t in closed_pos), 2)
+    net2_avg = round(net2_sum / n_c, 3) if n_c > 0 else 0.0
+    win_rate = round(sum(1 for t in closed_pos if float(t["net_2t_r"]) > 0) / n_c * 100.0, 1) if n_c > 0 else 0.0
+
+    return {
+        "closed_count": n_c,
+        "open_count": len(open_pos),
+        "open_unbreakeven_count": len(open_unbe),
+        "peak_unbreakeven_positions": _peak_unbreakeven_count(trades),
+        "skipped_by_cap_count": skipped_by_cap,
+        "target_closed_trades": TARGET_CLOSED_TRADES,
+        "progress_to_100_pct": round(min(100.0, n_c / TARGET_CLOSED_TRADES * 100.0), 1),
+        "win_rate_net2t_pct": win_rate,
+        "gross_sum_r": gross_sum,
+        "net1t_sum_r": net1_sum,
+        "net2t_sum_r": net2_sum,
+        "net2t_avg_r": net2_avg,
+        "open_positions": sorted(open_pos, key=lambda x: int(x["signal_time"]), reverse=True),
+        "closed_positions": sorted(closed_pos, key=lambda x: int(x["exit_close_ts"]), reverse=True),
+    }
+
+
+def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
+    lines = [
+        "# 影子策略与分仓封顶组合纸面账本看板（D-20 / D-56：Run48 + P-G120 + P-H05 × 严格因果 X-CH3 × 封顶 7）",
+        "",
+        f"- **更新时间**：`{payload['updated_at']}`",
+        f"- **前向冻结起点**：`{payload['forward_freeze_date']}`（`ts >= {payload['forward_freeze_ts']}`，不改实盘 `live_monitor/config.json`，不影响 11-09 起 `Run 48 + X-0` 前向检验）",
+        f"- **组合层预登记硬规则（D-20 / D-56）**：各策略独立分仓（本策略内单品种 `K=1`、每笔 `1.0R`），**全账户同时在途未保本仓位上限 `<= {PORTFOLIO_UNBE_CAP}` 笔**；同时刻信号优先级写死：`Run48_Base (0) -> P-G120 (1) -> P-H05 (2) -> P-DRL (3)`，同策略内按品种代码字母序、再按周期对字母序。`X-M20` 不进组合。",
+        f"- **主账本与对照（D-56）**：主账本 `PORT_Core3_XCH3_Cap7`（三策略 × 严格因果 `X-CH3` × 封顶 7，收盘后用本根 ATR 定新止损、下一根才生效，同根不按新止损离场）；对照账本 `PORT_Core3_X0_Cap7`（三策略 × `X-0` × 封顶 7）。各攒满 `{TARGET_CLOSED_TRADES}` 笔已平仓单后按门槛评估。",
+        "",
+        "## 1. 独立策略影子账本 —— 2026-11-09 起前向样本外进度（Forward OOS >= 2026-11-09）",
+        "",
+        "| 策略编号 | 角色说明 | 已平仓 / 目标 | 进度 | 在途(未保本) | 历史未保本峰值 | X-0 扣2t SumR | 严格因果 X-CH3 扣2t SumR |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    strat_roles = {
+        "Run48_Base": "现役双周期主干基线 (5 周期对)",
+        "P-G120": "主候选影子账 (120m 单图三档均线齿轮)",
+        "P-H05": "深扇区独立子策略影子账 (1.75<d<=2.50)",
+        "P-DRL": "日线/2日线触发->15m~60m 下钻影子账",
+    }
+    for code in ("Run48_Base", "P-G120", "P-H05", "P-DRL"):
+        s = payload["standalone_strategies"]["forward_since_2026_11_09"][code]
+        lines.append(
+            f"| `{code}` | {strat_roles[code]} | `{s['closed_count']} / {s['target_closed_trades']}` | `{s['progress_to_100_pct']:.1f}%` | "
+            f"`{s['open_count']} ({s['open_unbreakeven_count']})` | `{s['peak_unbreakeven_positions']}` | "
+            f"`{s['net2t_sum_r']:+.2f}R` | `{s.get('xch3_net2t_sum_r', 0.0):+.2f}R` |"
+        )
+
+    lines.extend([
+        "",
+        "## 2. 分仓封顶组合影子账本（全账户同时未保本 ≤ 7 笔 · D-56）—— 2026-11-09 起前向表现",
+        "",
+        "| 组合账本编号 | 组合构成与角色（D-56） | 离场规则 | 已平仓笔数 | 在途(未保本) | 同时未保本峰值 | 因超7笔跳过 | 扣1t SumR | 扣2t SumR | 扣2t AvgR |",
+        "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    port_order = (
+        "PORT_Core3_XCH3_Cap7",
+        "PORT_Core3_X0_Cap7",
+        "PORT_Core3_XCH3_Uncapped",
+        "PORT_Core3_X0_Uncapped",
+        "PORT_R48_G120_XCH3_Cap7",
+        "PORT_R48_G120_X0_Cap7",
+    )
+    port_roles = {
+        "PORT_Core3_XCH3_Cap7": "主账本：Run48 + P-G120 + P-H05 (分仓 · 封顶≤7)",
+        "PORT_Core3_X0_Cap7": "对照账本：Run48 + P-G120 + P-H05 (分仓 · 封顶≤7)",
+        "PORT_Core3_XCH3_Uncapped": "参考：Run48 + P-G120 + P-H05 (分仓 · 不封顶)",
+        "PORT_Core3_X0_Uncapped": "参考：Run48 + P-G120 + P-H05 (分仓 · 不封顶)",
+        "PORT_R48_G120_XCH3_Cap7": "参考：Run48 + P-G120 (分仓 · 封顶≤7)",
+        "PORT_R48_G120_X0_Cap7": "参考：Run48 + P-G120 (分仓 · 封顶≤7)",
+    }
+    for p_code in port_order:
+        p = payload["portfolio_ledgers"]["forward_since_2026_11_09"][p_code]
+        lines.append(
+            f"| `{p_code}` | {port_roles[p_code]} | `{p['exit_scheme']}` | `{p['closed_count']}` | `{p['open_count']} ({p['open_unbreakeven_count']})` | "
+            f"`{p['peak_unbreakeven_positions']}` | `{p['skipped_by_cap_count']}` | "
+            f"`{p['net1t_sum_r']:+.2f}R` | `{p['net2t_sum_r']:+.2f}R` | `{p['net2t_avg_r']:+.3f}R` |"
+        )
+
+    lines.extend([
+        "",
+        "## 3. 最近 900 根 K 线滚动窗口对账（Rolling Window 参照）",
+        "",
+        "| 账本编号 | 类别 / 离场 | 已平仓笔数 | 在途(未保本) | 同时未保本峰值 | 因超7笔跳过 | 毛 SumR | 扣1t SumR | 扣2t SumR | 扣2t AvgR |",
+        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ])
+    for code in ("Run48_Base", "P-G120", "P-H05", "P-DRL"):
+        r = payload["standalone_strategies"]["rolling_window"][code]
+        lines.append(
+            f"| `{code}` | 独立策略 (`X-0` / `X-CH3`: `{r.get('xch3_net2t_sum_r', 0.0):+.2f}R`) | `{r['closed_count']}` | `{r['open_count']} ({r['open_unbreakeven_count']})` | "
+            f"`{r['peak_unbreakeven_positions']}` | `0` | `{r['gross_sum_r']:+.2f}R` | "
+            f"`{r['net1t_sum_r']:+.2f}R` | `{r['net2t_sum_r']:+.2f}R` | `{r['net2t_avg_r']:+.3f}R` |"
+        )
+    for p_code in port_order:
+        r = payload["portfolio_ledgers"]["rolling_window"][p_code]
+        lines.append(
+            f"| `{p_code}` | 分仓组合 (`{r['exit_scheme']}`) | `{r['closed_count']}` | `{r['open_count']} ({r['open_unbreakeven_count']})` | "
+            f"`{r['peak_unbreakeven_positions']}` | `{r['skipped_by_cap_count']}` | `{r['gross_sum_r']:+.2f}R` | "
+            f"`{r['net1t_sum_r']:+.2f}R` | `{r['net2t_sum_r']:+.2f}R` | `{r['net2t_avg_r']:+.3f}R` |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _clean_for_k1_filter(cand: dict[str, Any]) -> dict[str, Any]:
+    """Ensure no stale breakeven_ts overrides breakeven_close_ts in core.filter_risk_budget_portfolio."""
+    out = dict(cand)
+    out.pop("breakeven_ts", None)
+    return out
+
+
+def update_shadow_strategy_ledgers(
+    config: dict[str, Any],
+    state_dir: Path,
+    all_bars_cache: dict[tuple[str, str], list[dict[str, Any]]] | None = None,
+    *,
+    lookback_bars: int | None = 900,
+) -> dict[str, Any]:
+    """Compute and persist D-20 / D-56 shadow paper ledgers for P-G120, P-H05, P-DRL and Cap-7 portfolios."""
+    state_dir = Path(state_dir)
+    state_dir.mkdir(parents=True, exist_ok=True)
+
+    symbols = config["symbols"]
+    fractal_pairs = config.get("fractal_pairs", [])
+    eng_cfg = config.get("strategy_engine") or {}
+    small_min_stop_ticks = float(eng_cfg.get("small_min_stop_ticks", 14.0))
+    exclude_counter_river = bool(eng_cfg.get("exclude_counter_river", True))
+    kline_len = int(config.get("kline_length", 300))
+    lb = int(lookback_bars if lookback_bars is not None else config.get("lookback_bars", 900))
+
+    if all_bars_cache is None:
+        all_bars_cache = {}
+    # Ensure required timeframes (including 1d and 2d for P-DRL, 120m for P-G120) are cached
+    needed_tfs = list(dict.fromkeys(list(config.get("timeframes", [])) + ["120m", "60m", "30m", "15m", "10m", "1d", "2d"]))
+    for item in symbols:
+        sym = item["symbol"]
+        cid = item["contract_id"]
+        for tf in needed_tfs:
+            if (sym, tf) not in all_bars_cache:
+                ds = data_adapter.bars(
+                    PROJECT_ROOT, sym, tf, limit=max(1000, lb + kline_len), contract_id=cid, copy_result=False
+                )
+                all_bars_cache[(sym, tf)] = normalize_completed_bars(ds.get("bars", []), max_bars=lb + kline_len)
+
+    for k_p, v_p in (("Drill1d2d->60m", 0), ("Drill1d2d->30m", 1), ("Drill1d2d->15m", 2), ("Single:120m", 0)):
+        core.QUALITY_PRIO[k_p] = v_p
+
+    cands_r48_x0: list[dict[str, Any]] = []
+    cands_r48_xch3: list[dict[str, Any]] = []
+    cands_h05_x0: list[dict[str, Any]] = []
+    cands_h05_xch3: list[dict[str, Any]] = []
+    cands_g120_x0: list[dict[str, Any]] = []
+    cands_g120_xch3: list[dict[str, Any]] = []
+    cands_drl_x0: list[dict[str, Any]] = []
+    cands_drl_xch3: list[dict[str, Any]] = []
+
+    for item in symbols:
+        sym = item["symbol"]
+        name = item["name"]
+        tick = core.get_symbol_tick(sym)
+        sec = core.get_symbol_sector(sym)
+
+        # 1. Run 48 & P-H05 across 5 live fractal pairs
+        for pair in fractal_pairs:
+            mtf = pair["macro"]
+            utf = pair["micro"]
+            pk = f"{mtf}->{utf}"
+            macro_bars = all_bars_cache.get((sym, mtf)) or []
+            micro_bars = all_bars_cache.get((sym, utf)) or []
+            ds_M = [b for b in macro_bars if b.get("is_complete", True)]
+            ds_m = [b for b in micro_bars if b.get("is_complete", True)]
+            if len(ds_M) < 65 or len(ds_m) < 65:
+                continue
+
+            exec_M, mp, _ = core.build_macro_to_micro_map(ds_M, ds_m, mtf, enable_live_tail=True)
+            pM = core.prepare_series(exec_M)
+            pM_closed = core.prepare_series(ds_M)
+            pm = core.prepare_series(ds_m)
+            macro_sec = core.TF_SECONDS[mtf]
+            micro_sec = core.TF_SECONDS[utf]
+            macro_close_times = [int(b["time"]) + macro_sec for b in ds_M]
+            m2M = [
+                min(len(ds_M) - 1, bisect.bisect_right(macro_close_times, int(b_m["time"]) + micro_sec) - 1)
+                for b_m in ds_m
+            ]
+            min_sig_idx = max(0, len(ds_m) - lb) if lb else 0
+
+            sigs_48, _ = core.generate_d3_minimal_combo_signals(
+                pM, pm, exec_M, ds_m, mp, mtf, utf, symbol=sym, tick_size=tick
+            )
+            for sig in sigs_48:
+                if int(sig["entry_idx"]) < min_sig_idx:
+                    continue
+                rv = core.compute_macro_river_state(pM, sig["T_closed"], sig["side"])
+                sig_ext = {
+                    **sig,
+                    **rv,
+                    "sym": sym,
+                    "name": name,
+                    "sector": sec,
+                    "macro_tf": mtf,
+                    "micro_tf": utf,
+                    "pair": pk,
+                    "tick_size": tick,
+                    "signal_id": f"{sym}_{pk}_{ds_m[sig['entry_idx']]['time']}_{sig['side']}",
+                }
+                sim_x0 = simulate_shadow_exit(sig_ext, "X-0", pm, ds_m, pM_closed, m2M, enable_live_tail=True)
+                sim_xch3 = simulate_shadow_exit(sig_ext, "X-CH3", pm, ds_m, pM_closed, m2M, enable_live_tail=True)
+                cands_r48_x0.append(_clean_for_k1_filter({**sig_ext, **sim_x0}))
+                cands_r48_xch3.append(_clean_for_k1_filter({**sig_ext, **sim_xch3}))
+
+            sigs_h05 = _scan_eh05_deep_fan_only(
+                pM, pm, ds_m, mp, mtf, utf, sym, name, sec, tick, min_sig_idx=min_sig_idx
+            )
+            for sig_h in sigs_h05:
+                sim_h_x0 = simulate_shadow_exit(sig_h, "X-0", pm, ds_m, pM_closed, m2M, enable_live_tail=True)
+                sim_h_xch3 = simulate_shadow_exit(sig_h, "X-CH3", pm, ds_m, pM_closed, m2M, enable_live_tail=True)
+                cands_h05_x0.append(_clean_for_k1_filter({**sig_h, **sim_h_x0}))
+                cands_h05_xch3.append(_clean_for_k1_filter({**sig_h, **sim_h_xch3}))
+
+        # 2. P-G120 (120m single-chart 3-gear)
+        bars_120 = [b for b in (all_bars_cache.get((sym, "120m")) or []) if b.get("is_complete", True)]
+        if len(bars_120) >= 70:
+            prep_120 = core.prepare_series(bars_120, include_long_mas=True)
+            core.ensure_long_mas(prep_120, (50, 600))
+            min_idx_120 = max(0, len(bars_120) - lb) if lb else 0
+            sigs_120 = _scan_single_chart_gear(prep_120, bars_120, "120m", sym, name, sec, tick, min_sig_idx=min_idx_120)
+            m2M_120 = list(range(len(bars_120)))
+            for s120 in sigs_120:
+                sim_120_x0 = simulate_shadow_exit(s120, "X-0", prep_120, bars_120, prep_120, m2M_120, enable_live_tail=True)
+                sim_120_xch3 = simulate_shadow_exit(s120, "X-CH3", prep_120, bars_120, prep_120, m2M_120, enable_live_tail=True)
+                cands_g120_x0.append(_clean_for_k1_filter({**s120, **sim_120_x0}))
+                cands_g120_xch3.append(_clean_for_k1_filter({**s120, **sim_120_xch3}))
+
+        # 3. P-DRL (1d/2d trigger -> 5 macro bars window -> 60m/30m/15m 3-gear)
+        macro_trig_windows: list[tuple[int, int, int]] = []
+        for mtf_d in ("1d", "2d"):
+            bars_d = [b for b in (all_bars_cache.get((sym, mtf_d)) or []) if b.get("is_complete", True)]
+            if len(bars_d) < 70:
+                continue
+            prep_d = core.prepare_series(bars_d, include_long_mas=True)
+            core.ensure_long_mas(prep_d, (50, 600))
+            sigs_d = _scan_single_chart_gear(prep_d, bars_d, mtf_d, sym, name, sec, tick, min_sig_idx=0)
+            sec_d = core.TF_SECONDS[mtf_d]
+            for sd in sigs_d:
+                e_close = int(sd["entry_ts"]) + sec_d
+                macro_trig_windows.append((e_close, e_close + 5 * sec_d, int(sd["side"])))
+
+        if macro_trig_windows:
+            for utf_sub in ("60m", "30m", "15m"):
+                bars_sub = [b for b in (all_bars_cache.get((sym, utf_sub)) or []) if b.get("is_complete", True)]
+                if len(bars_sub) < 70:
+                    continue
+                prep_sub = core.prepare_series(bars_sub, include_long_mas=True)
+                core.ensure_long_mas(prep_sub, (50, 600))
+                min_idx_sub = max(0, len(bars_sub) - lb) if lb else 0
+                sigs_sub = _scan_single_chart_gear(prep_sub, bars_sub, utf_sub, sym, name, sec, tick, min_sig_idx=min_idx_sub)
+                sec_sub = core.TF_SECONDS[utf_sub]
+                m2M_sub = list(range(len(bars_sub)))
+                for s_sub in sigs_sub:
+                    e_close_sub = int(s_sub["entry_ts"]) + sec_sub
+                    side_sub = int(s_sub["side"])
+                    if any(w_side == side_sub and w0 <= e_close_sub <= w1 for w0, w1, w_side in macro_trig_windows):
+                        s_drl = {
+                            **s_sub,
+                            "pair": f"Drill1d2d->{utf_sub}",
+                            "signal_id": f"{sym}_Drill1d2d->{utf_sub}_{bars_sub[s_sub['entry_idx']]['time']}_{side_sub}",
+                        }
+                        sim_drl_x0 = simulate_shadow_exit(s_drl, "X-0", prep_sub, bars_sub, prep_sub, m2M_sub, enable_live_tail=True)
+                        sim_drl_xch3 = simulate_shadow_exit(s_drl, "X-CH3", prep_sub, bars_sub, prep_sub, m2M_sub, enable_live_tail=True)
+                        cands_drl_x0.append(_clean_for_k1_filter({**s_drl, **sim_drl_x0}))
+                        cands_drl_xch3.append(_clean_for_k1_filter({**s_drl, **sim_drl_xch3}))
+
+    # Per-strategy K=1 filtering under X-0 and under strict causal X-CH3
+    skip_cr = "all" if exclude_counter_river else "none"
+    acc_r48_x0, _ = core.filter_risk_budget_portfolio(cands_r48_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_g120_x0, _ = core.filter_risk_budget_portfolio(cands_g120_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_h05_x0, _ = core.filter_risk_budget_portfolio(cands_h05_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_drl_x0, _ = core.filter_risk_budget_portfolio(cands_drl_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+
+    acc_r48_xch3, _ = core.filter_risk_budget_portfolio(cands_r48_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_g120_xch3, _ = core.filter_risk_budget_portfolio(cands_g120_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_h05_xch3, _ = core.filter_risk_budget_portfolio(cands_h05_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_drl_xch3, _ = core.filter_risk_budget_portfolio(cands_drl_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+
+    standalone_map_x0 = {
+        "Run48_Base": acc_r48_x0,
+        "P-G120": acc_g120_x0,
+        "P-H05": acc_h05_x0,
+        "P-DRL": acc_drl_x0,
+    }
+    standalone_map_xch3 = {
+        "Run48_Base": acc_r48_xch3,
+        "P-G120": acc_g120_xch3,
+        "P-H05": acc_h05_xch3,
+        "P-DRL": acc_drl_xch3,
+    }
+
+    standalone_rolling: dict[str, Any] = {}
+    standalone_forward: dict[str, Any] = {}
+    for s_code, s_trades in standalone_map_x0.items():
+        s_trades_xch3 = standalone_map_xch3[s_code]
+        sum_roll_x0 = _summarize_ledger(s_trades)
+        sum_roll_xch3 = _summarize_ledger(s_trades_xch3)
+        sum_roll_x0["xch3_closed_count"] = sum_roll_xch3["closed_count"]
+        sum_roll_x0["xch3_net2t_sum_r"] = sum_roll_xch3["net2t_sum_r"]
+        sum_roll_x0["xch3_net2t_avg_r"] = sum_roll_xch3["net2t_avg_r"]
+        standalone_rolling[s_code] = sum_roll_x0
+
+        fwd_s = [t for t in s_trades if int(t["entry_close_ts"]) >= FORWARD_FREEZE_TS]
+        fwd_s_xch3 = [t for t in s_trades_xch3 if int(t["entry_close_ts"]) >= FORWARD_FREEZE_TS]
+        sum_fwd_x0 = _summarize_ledger(fwd_s)
+        sum_fwd_xch3 = _summarize_ledger(fwd_s_xch3)
+        sum_fwd_x0["xch3_closed_count"] = sum_fwd_xch3["closed_count"]
+        sum_fwd_x0["xch3_net2t_sum_r"] = sum_fwd_xch3["net2t_sum_r"]
+        sum_fwd_x0["xch3_net2t_avg_r"] = sum_fwd_xch3["net2t_avg_r"]
+        standalone_forward[s_code] = sum_fwd_x0
+
+    # Multi-strategy separate-slot portfolio ledgers under D-56 (no X-M20; Primary = Core3 x X-CH3 strict causal x Cap 7, Control = Core3 x X-0 x Cap 7)
+    portfolio_configs = [
+        (
+            "PORT_Core3_XCH3_Cap7",
+            "primary",
+            "X-CH3_strict_causal",
+            [("Run48_Base", 0, acc_r48_xch3), ("P-G120", 1, acc_g120_xch3), ("P-H05", 2, acc_h05_xch3)],
+            PORTFOLIO_UNBE_CAP,
+        ),
+        (
+            "PORT_Core3_X0_Cap7",
+            "control",
+            "X-0",
+            [("Run48_Base", 0, acc_r48_x0), ("P-G120", 1, acc_g120_x0), ("P-H05", 2, acc_h05_x0)],
+            PORTFOLIO_UNBE_CAP,
+        ),
+        (
+            "PORT_Core3_XCH3_Uncapped",
+            "diagnostic",
+            "X-CH3_strict_causal",
+            [("Run48_Base", 0, acc_r48_xch3), ("P-G120", 1, acc_g120_xch3), ("P-H05", 2, acc_h05_xch3)],
+            None,
+        ),
+        (
+            "PORT_Core3_X0_Uncapped",
+            "diagnostic",
+            "X-0",
+            [("Run48_Base", 0, acc_r48_x0), ("P-G120", 1, acc_g120_x0), ("P-H05", 2, acc_h05_x0)],
+            None,
+        ),
+        (
+            "PORT_R48_G120_XCH3_Cap7",
+            "diagnostic",
+            "X-CH3_strict_causal",
+            [("Run48_Base", 0, acc_r48_xch3), ("P-G120", 1, acc_g120_xch3)],
+            PORTFOLIO_UNBE_CAP,
+        ),
+        (
+            "PORT_R48_G120_X0_Cap7",
+            "diagnostic",
+            "X-0",
+            [("Run48_Base", 0, acc_r48_x0), ("P-G120", 1, acc_g120_x0)],
+            PORTFOLIO_UNBE_CAP,
+        ),
+    ]
+
+    portfolio_rolling: dict[str, Any] = {}
+    portfolio_forward: dict[str, Any] = {}
+    for p_code, p_role, p_exit, s_lists, cap_v in portfolio_configs:
+        roll_acc, roll_skip = _combine_separate_slots_with_cap(s_lists, cap=cap_v)
+        r_sum = _summarize_ledger(roll_acc, skipped_by_cap=roll_skip)
+        r_sum["role"] = p_role
+        r_sum["exit_scheme"] = p_exit
+        r_sum["strategies"] = [sn for sn, _, _ in s_lists]
+        r_sum["unbreakeven_cap"] = cap_v
+        portfolio_rolling[p_code] = r_sum
+
+        fwd_lists = [
+            (sn, so, [t for t in sl if int(t["entry_close_ts"]) >= FORWARD_FREEZE_TS])
+            for sn, so, sl in s_lists
+        ]
+        fwd_acc, fwd_skip = _combine_separate_slots_with_cap(fwd_lists, cap=cap_v)
+        f_sum = _summarize_ledger(fwd_acc, skipped_by_cap=fwd_skip)
+        f_sum["role"] = p_role
+        f_sum["exit_scheme"] = p_exit
+        f_sum["strategies"] = [sn for sn, _, _ in s_lists]
+        f_sum["unbreakeven_cap"] = cap_v
+        portfolio_forward[p_code] = f_sum
+
+    # Annotate primary vs control deltas (PORT_Core3_XCH3_Cap7 vs PORT_Core3_X0_Cap7)
+    for scope_dict in (portfolio_rolling, portfolio_forward):
+        base_net2t = scope_dict["PORT_Core3_X0_Cap7"]["net2t_sum_r"]
+        scope_dict["PORT_Core3_XCH3_Cap7"]["delta_vs_X0_Cap7_net2t_r"] = round(
+            scope_dict["PORT_Core3_XCH3_Cap7"]["net2t_sum_r"] - base_net2t, 2
+        )
+
+    payload = {
+        "schema": "e08_shadow_strategy_ledgers/v2",
+        "decision_ref": "D-20 / D-56 (Primary portfolio = Run48 + P-G120 + P-H05 x strict causal X-CH3 x Cap 7; Control = Core3 x X-0 x Cap 7; X-M20 excluded)",
+        "updated_at": dt.datetime.now(BJ).isoformat(timespec="seconds"),
+        "forward_freeze_date": FORWARD_FREEZE_DATE,
+        "forward_freeze_ts": FORWARD_FREEZE_TS,
+        "target_closed_trades": TARGET_CLOSED_TRADES,
+        "portfolio_unbreakeven_cap": PORTFOLIO_UNBE_CAP,
+        "same_timestamp_priority_order": {
+            "strategy_order": ["Run48_Base", "P-G120", "P-H05", "P-DRL"],
+            "tie_breakers": ["entry_close_ts", "strategy_order", "symbol_alphabetical", "pair_alphabetical", "side"],
+        },
+        "standalone_strategies": {
+            "forward_since_2026_11_09": standalone_forward,
+            "rolling_window": standalone_rolling,
+        },
+        "portfolio_ledgers": {
+            "forward_since_2026_11_09": portfolio_forward,
+            "rolling_window": portfolio_rolling,
+        },
+    }
+
+    json_path = state_dir / "shadow_strategy_ledgers.json"
+    md_path = state_dir / "影子策略与组合账本看板.md"
+    _atomic_write_json(json_path, payload)
+    md_path.write_text(render_shadow_strategy_dashboard_md(payload), encoding="utf-8")
+    return payload
+
+
+if __name__ == "__main__":
+    cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
+    res = update_shadow_strategy_ledgers(cfg, HERE / "state", None, lookback_bars=int(cfg.get("lookback_bars", 900)))
+    for k in ("Run48_Base", "P-G120", "P-H05", "P-DRL"):
+        f = res["standalone_strategies"]["forward_since_2026_11_09"][k]
+        r = res["standalone_strategies"]["rolling_window"][k]
+        print(
+            f"[Strategy {k:10s}] Forward(>=11-09): closed={f['closed_count']}/{f['target_closed_trades']}, open={f['open_count']}, "
+            f"X0_Net2t={f['net2t_sum_r']:+.2f}R, XCH3_Net2t={f['xch3_net2t_sum_r']:+.2f}R | "
+            f"Rolling900: closed={r['closed_count']}, open={r['open_count']}, X0_Net2t={r['net2t_sum_r']:+.2f}R, XCH3_Net2t={r['xch3_net2t_sum_r']:+.2f}R"
+        )
+    for k in (
+        "PORT_Core3_XCH3_Cap7",
+        "PORT_Core3_X0_Cap7",
+        "PORT_Core3_XCH3_Uncapped",
+        "PORT_Core3_X0_Uncapped",
+        "PORT_R48_G120_XCH3_Cap7",
+        "PORT_R48_G120_X0_Cap7",
+    ):
+        f = res["portfolio_ledgers"]["forward_since_2026_11_09"][k]
+        r = res["portfolio_ledgers"]["rolling_window"][k]
+        print(
+            f"[Portfolio {k:26s}] Forward(>=11-09): closed={f['closed_count']}, open={f['open_count']} (unbe={f['open_unbreakeven_count']}), "
+            f"peak_unbe={f['peak_unbreakeven_positions']}, skipped={f['skipped_by_cap_count']}, Net2t={f['net2t_sum_r']:+.2f}R | "
+            f"Rolling900: closed={r['closed_count']}, peak_unbe={r['peak_unbreakeven_positions']}, skipped={r['skipped_by_cap_count']}, Net2t={r['net2t_sum_r']:+.2f}R"
+        )

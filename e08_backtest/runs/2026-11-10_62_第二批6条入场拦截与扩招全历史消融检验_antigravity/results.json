@@ -1,0 +1,4115 @@
+{
+  "title": "Run 62: 第二批入场假说（6 条：4 拦截 + 2 扩招）全历史消融、逐笔配对与误杀/挤占审计报告",
+  "batch_info": {
+    "batch_number": 2,
+    "total_schemes_tested": 6,
+    "veto_schemes_count": 4,
+    "expand_schemes_count": 2,
+    "fixed_exit_mode": "X-0 (X2_stag48_unlim_runner)",
+    "baseline_k1_n": 1791,
+    "baseline_all_s3_n": 2907,
+    "pure_unseen_7_symbols": [
+      "CZCE.SH",
+      "DCE.lh",
+      "GFEX.lc",
+      "INE.sc",
+      "SHFE.ao",
+      "SHFE.br",
+      "SHFE.ni"
+    ],
+    "run46_unseen_8_symbols": [
+      "CZCE.SH",
+      "DCE.lh",
+      "GFEX.lc",
+      "INE.sc",
+      "SHFE.ao",
+      "SHFE.br",
+      "SHFE.ni",
+      "SHFE.sn"
+    ]
+  },
+  "manifest": {
+    "core_version": "core_v1.0.0",
+    "core_files_sha256": {
+      "__init__.py": "6841054e96d54210dfc01d26ea92ffdf51cc8c73850986fe48de45dc69127434",
+      "baselines.py": "f093621b609695ce982c9e8199e0cdc92234c134888cd4f7aff34470c24ba7a8",
+      "data.py": "c94209a73d19e88ea0f29118f0377a22a89b864cf7e81a9c6c9c007072db4241",
+      "features.py": "cfed0c0662bec2f387ee870376d1f98e38b886ed7b8583c888d4d4209dc77e61",
+      "portfolio.py": "2a36cfa7fdba6f640435c4e65f315ef5f22c895ccc14c02e94fe7441c83f863e",
+      "report.py": "73a71a2cdda895f87dff934167d2e75f8cff0e7bb6869706903e853b9e53042d",
+      "sim.py": "3f14436bfb279290cc683a5c435bfd5f610cbb7b6f0cdfcd05ce1ce77e31461d",
+      "timeline.py": "10ebfef0647d82477d13fa120c4ebca4ac8efb4cb889bc4175804e4635d3a42a"
+    },
+    "data_adapter_sha256": "16bd84e4489e341d3321160885cc316fa4cbca39f285db849ec12823be5a30e1",
+    "data_cutoff_ts": 1794322800,
+    "data_cutoff_iso": "2026-11-10T15:00:00+08:00"
+  },
+  "lookahead_audit": {
+    "anchored_entry_checked": 490,
+    "anchored_entry_mismatches": 0,
+    "negative_mutation_checked": 9,
+    "negative_mutation_caught": 9
+  },
+  "account_summary": {
+    "E-0": {
+      "n": 1791,
+      "net2t_avg_r": 0.126,
+      "cluster_se_net2": 0.046,
+      "net2t_sum_r": 225.97,
+      "mtm_dd_net2": 45.13,
+      "mtm_sharpe": 1.13,
+      "equal_dd_net2t": 225.96
+    },
+    "E-H06": {
+      "n": 1652,
+      "net2t_avg_r": 0.148,
+      "cluster_se_net2": 0.049,
+      "net2t_sum_r": 244.91,
+      "mtm_dd_net2": 49.5,
+      "mtm_sharpe": 1.26,
+      "equal_dd_net2t": 223.31
+    },
+    "E-H08": {
+      "n": 1715,
+      "net2t_avg_r": 0.148,
+      "cluster_se_net2": 0.048,
+      "net2t_sum_r": 253.05,
+      "mtm_dd_net2": 42.17,
+      "mtm_sharpe": 1.3,
+      "equal_dd_net2t": 270.83
+    },
+    "E-H11": {
+      "n": 1776,
+      "net2t_avg_r": 0.127,
+      "cluster_se_net2": 0.047,
+      "net2t_sum_r": 226.35,
+      "mtm_dd_net2": 46.06,
+      "mtm_sharpe": 1.13,
+      "equal_dd_net2t": 221.76
+    },
+    "E-H12": {
+      "n": 1785,
+      "net2t_avg_r": 0.129,
+      "cluster_se_net2": 0.047,
+      "net2t_sum_r": 230.03,
+      "mtm_dd_net2": 44.1,
+      "mtm_sharpe": 1.15,
+      "equal_dd_net2t": 235.37
+    },
+    "E-H05": {
+      "n": 1896,
+      "net2t_avg_r": 0.139,
+      "cluster_se_net2": 0.044,
+      "net2t_sum_r": 263.05,
+      "mtm_dd_net2": 44.66,
+      "mtm_sharpe": 1.26,
+      "equal_dd_net2t": 265.82
+    },
+    "E-H03": {
+      "n": 1823,
+      "net2t_avg_r": 0.139,
+      "cluster_se_net2": 0.046,
+      "net2t_sum_r": 253.81,
+      "mtm_dd_net2": 43.77,
+      "mtm_sharpe": 1.25,
+      "equal_dd_net2t": 261.71
+    }
+  },
+  "by_pair": {
+    "240m->60m": {
+      "strategy": {
+        "n": 669,
+        "sumR": 183.75,
+        "avgR": 0.275,
+        "pfR": 1.44,
+        "win": 38.9,
+        "maxDD_R": 28.03,
+        "net_1tick_sumR": 155.92,
+        "net_1tick_avgR": 0.233,
+        "net_2tick_sumR": 128.09,
+        "net_2tick_avgR": 0.191,
+        "pre2607_n": 611,
+        "pre2607_sumR": 141.43,
+        "post2607_n": 58,
+        "post2607_sumR": 42.31,
+        "long_n": 327,
+        "long_sumR": 107.41,
+        "short_n": 342,
+        "short_sumR": 76.33
+      },
+      "flip": {
+        "n": 660,
+        "sumR": -94.23,
+        "avgR": -0.143,
+        "pfR": 0.81,
+        "win": 28.8,
+        "maxDD_R": 104.86,
+        "net_1tick_sumR": -121.81,
+        "net_1tick_avgR": -0.185,
+        "net_2tick_sumR": -149.39,
+        "net_2tick_avgR": -0.226,
+        "pre2607_n": 601,
+        "pre2607_sumR": -71.99,
+        "post2607_n": 59,
+        "post2607_sumR": -22.24,
+        "long_n": 340,
+        "long_sumR": -63.87,
+        "short_n": 320,
+        "short_sumR": -30.36,
+        "net2t_safe_then_s3_sumR": -149.39,
+        "net2t_safe_then_s3_avgR": -0.226,
+        "net2t_s3_then_safe_n": 660,
+        "net2t_s3_then_safe_sumR": -94.23,
+        "net2t_s3_then_safe_avgR": -0.143
+      },
+      "random": {
+        "p50_sumR": 63.56,
+        "p50_avgR": 0.098,
+        "z_avgR": 2.079,
+        "gross_200seed_p50_sumR": 72.15,
+        "gross_200seed_p50_avgR": 0.111,
+        "gross_200seed_z_avgR": 2.032,
+        "net2t_200seed_p50_sumR": -1.78,
+        "net2t_200seed_p50_avgR": -0.003,
+        "net2t_200seed_z_avgR": 2.383
+      }
+    },
+    "120m->60m": {
+      "strategy": {
+        "n": 744,
+        "sumR": 175.19,
+        "avgR": 0.235,
+        "pfR": 1.38,
+        "win": 39.8,
+        "maxDD_R": 19.05,
+        "net_1tick_sumR": 144.74,
+        "net_1tick_avgR": 0.195,
+        "net_2tick_sumR": 114.3,
+        "net_2tick_avgR": 0.154,
+        "pre2607_n": 668,
+        "pre2607_sumR": 149.45,
+        "post2607_n": 76,
+        "post2607_sumR": 25.73,
+        "long_n": 363,
+        "long_sumR": 65.48,
+        "short_n": 381,
+        "short_sumR": 109.71
+      },
+      "flip": {
+        "n": 758,
+        "sumR": -83.1,
+        "avgR": -0.11,
+        "pfR": 0.85,
+        "win": 30.5,
+        "maxDD_R": 109.85,
+        "net_1tick_sumR": -114.16,
+        "net_1tick_avgR": -0.151,
+        "net_2tick_sumR": -145.21,
+        "net_2tick_avgR": -0.192,
+        "pre2607_n": 678,
+        "pre2607_sumR": -44.82,
+        "post2607_n": 80,
+        "post2607_sumR": -38.28,
+        "long_n": 390,
+        "long_sumR": -36.9,
+        "short_n": 368,
+        "short_sumR": -46.2,
+        "net2t_safe_then_s3_sumR": -145.21,
+        "net2t_safe_then_s3_avgR": -0.192,
+        "net2t_s3_then_safe_n": 758,
+        "net2t_s3_then_safe_sumR": -83.1,
+        "net2t_s3_then_safe_avgR": -0.11
+      },
+      "random": {
+        "p50_sumR": 91.09,
+        "p50_avgR": 0.125,
+        "z_avgR": 2.029,
+        "gross_200seed_p50_sumR": 83.44,
+        "gross_200seed_p50_avgR": 0.115,
+        "gross_200seed_z_avgR": 1.867,
+        "net2t_200seed_p50_sumR": 2.56,
+        "net2t_200seed_p50_avgR": 0.004,
+        "net2t_200seed_z_avgR": 2.322
+      }
+    },
+    "120m->30m": {
+      "strategy": {
+        "n": 583,
+        "sumR": 71.61,
+        "avgR": 0.123,
+        "pfR": 1.18,
+        "win": 37.4,
+        "maxDD_R": 27.9,
+        "net_1tick_sumR": 52.43,
+        "net_1tick_avgR": 0.09,
+        "net_2tick_sumR": 33.26,
+        "net_2tick_avgR": 0.057,
+        "pre2607_n": 507,
+        "pre2607_sumR": 27.85,
+        "post2607_n": 76,
+        "post2607_sumR": 43.75,
+        "long_n": 290,
+        "long_sumR": 44.0,
+        "short_n": 293,
+        "short_sumR": 27.61
+      },
+      "flip": {
+        "n": 576,
+        "sumR": -2.72,
+        "avgR": -0.005,
+        "pfR": 0.99,
+        "win": 35.8,
+        "maxDD_R": 35.89,
+        "net_1tick_sumR": -21.89,
+        "net_1tick_avgR": -0.038,
+        "net_2tick_sumR": -41.06,
+        "net_2tick_avgR": -0.071,
+        "pre2607_n": 497,
+        "pre2607_sumR": 14.26,
+        "post2607_n": 79,
+        "post2607_sumR": -16.98,
+        "long_n": 288,
+        "long_sumR": 16.93,
+        "short_n": 288,
+        "short_sumR": -19.65,
+        "net2t_safe_then_s3_sumR": -41.06,
+        "net2t_safe_then_s3_avgR": -0.071,
+        "net2t_s3_then_safe_n": 576,
+        "net2t_s3_then_safe_sumR": -2.72,
+        "net2t_s3_then_safe_avgR": -0.005
+      },
+      "random": {
+        "p50_sumR": 32.9,
+        "p50_avgR": 0.058,
+        "z_avgR": 0.898,
+        "gross_200seed_p50_sumR": 43.74,
+        "gross_200seed_p50_avgR": 0.077,
+        "gross_200seed_z_avgR": 0.641,
+        "net2t_200seed_p50_sumR": -31.96,
+        "net2t_200seed_p50_avgR": -0.056,
+        "net2t_200seed_z_avgR": 1.525
+      }
+    },
+    "60m->15m": {
+      "strategy": {
+        "n": 361,
+        "sumR": 84.99,
+        "avgR": 0.235,
+        "pfR": 1.36,
+        "win": 35.7,
+        "maxDD_R": 15.28,
+        "net_1tick_sumR": 72.27,
+        "net_1tick_avgR": 0.2,
+        "net_2tick_sumR": 59.54,
+        "net_2tick_avgR": 0.165,
+        "pre2607_n": 252,
+        "pre2607_sumR": 76.38,
+        "post2607_n": 109,
+        "post2607_sumR": 8.62,
+        "long_n": 220,
+        "long_sumR": 35.52,
+        "short_n": 141,
+        "short_sumR": 49.47
+      },
+      "flip": {
+        "n": 354,
+        "sumR": -9.14,
+        "avgR": -0.026,
+        "pfR": 0.96,
+        "win": 32.2,
+        "maxDD_R": 38.12,
+        "net_1tick_sumR": -21.41,
+        "net_1tick_avgR": -0.06,
+        "net_2tick_sumR": -33.69,
+        "net_2tick_avgR": -0.095,
+        "pre2607_n": 249,
+        "pre2607_sumR": -19.6,
+        "post2607_n": 105,
+        "post2607_sumR": 10.46,
+        "long_n": 135,
+        "long_sumR": -25.32,
+        "short_n": 219,
+        "short_sumR": 16.18,
+        "net2t_safe_then_s3_sumR": -33.69,
+        "net2t_safe_then_s3_avgR": -0.095,
+        "net2t_s3_then_safe_n": 354,
+        "net2t_s3_then_safe_sumR": -9.14,
+        "net2t_s3_then_safe_avgR": -0.026
+      },
+      "random": {
+        "p50_sumR": 31.16,
+        "p50_avgR": 0.089,
+        "z_avgR": 1.197,
+        "gross_200seed_p50_sumR": 38.41,
+        "gross_200seed_p50_avgR": 0.108,
+        "gross_200seed_z_avgR": 1.122,
+        "net2t_200seed_p50_sumR": -17.22,
+        "net2t_200seed_p50_avgR": -0.049,
+        "net2t_200seed_z_avgR": 1.935
+      }
+    },
+    "120m->10m": {
+      "strategy": {
+        "n": 271,
+        "sumR": 79.2,
+        "avgR": 0.292,
+        "pfR": 1.46,
+        "win": 40.2,
+        "maxDD_R": 20.76,
+        "net_1tick_sumR": 70.14,
+        "net_1tick_avgR": 0.259,
+        "net_2tick_sumR": 61.09,
+        "net_2tick_avgR": 0.225,
+        "pre2607_n": 159,
+        "pre2607_sumR": 69.5,
+        "post2607_n": 112,
+        "post2607_sumR": 9.69,
+        "long_n": 142,
+        "long_sumR": 31.59,
+        "short_n": 129,
+        "short_sumR": 47.6
+      },
+      "flip": {
+        "n": 259,
+        "sumR": -48.98,
+        "avgR": -0.189,
+        "pfR": 0.75,
+        "win": 30.5,
+        "maxDD_R": 57.24,
+        "net_1tick_sumR": -57.62,
+        "net_1tick_avgR": -0.222,
+        "net_2tick_sumR": -66.26,
+        "net_2tick_avgR": -0.256,
+        "pre2607_n": 157,
+        "pre2607_sumR": -41.06,
+        "post2607_n": 102,
+        "post2607_sumR": -7.92,
+        "long_n": 124,
+        "long_sumR": -28.87,
+        "short_n": 135,
+        "short_sumR": -20.11,
+        "net2t_safe_then_s3_sumR": -66.26,
+        "net2t_safe_then_s3_avgR": -0.256,
+        "net2t_s3_then_safe_n": 259,
+        "net2t_s3_then_safe_sumR": -48.98,
+        "net2t_s3_then_safe_avgR": -0.189
+      },
+      "random": {
+        "p50_sumR": 5.59,
+        "p50_avgR": 0.021,
+        "z_avgR": 2.859,
+        "gross_200seed_p50_sumR": 4.24,
+        "gross_200seed_p50_avgR": 0.016,
+        "gross_200seed_z_avgR": 2.358,
+        "net2t_200seed_p50_sumR": -34.42,
+        "net2t_200seed_p50_avgR": -0.128,
+        "net2t_200seed_z_avgR": 3.018
+      }
+    }
+  },
+  "veto_evaluations": {
+    "E-H06": {
+      "meta": {
+        "name": "Veto_Climax_NonPouch_EB1c",
+        "kind": "veto",
+        "hypothesis_id": "H-06",
+        "desc": "H-06 高潮后非鼓包拦截（近 16 根 g5_10 峰值>=1.20，当前 g5_10<-0.10，且无 MA20 二级鼓包豁免）"
+      },
+      "fixed_k1_paired": {
+        "n_base": 1791,
+        "n_vetoed": 235,
+        "n_kept": 1556,
+        "vetoed_stats": {
+          "n": 235,
+          "win_rate_pct": 34.0,
+          "gross_sum_r": -5.12,
+          "net1t_sum_r": -13.44,
+          "net2t_sum_r": -21.76,
+          "net2t_avg_r": -0.093,
+          "cluster_se": 0.113,
+          "z_vs_zero": -0.82
+        },
+        "kept_stats": {
+          "n": 1556,
+          "win_rate_pct": 38.2,
+          "gross_sum_r": 369.47,
+          "net1t_sum_r": 308.6,
+          "net2t_sum_r": 247.73,
+          "net2t_avg_r": 0.159,
+          "cluster_se": 0.051,
+          "z_vs_zero": 3.13
+        },
+        "paired_delta_sum_r": 21.76,
+        "paired_delta_avg_chg": 0.093,
+        "z_chg": 0.82,
+        "n_saved_losers": 155,
+        "n_killed_winners": 80,
+        "n_killed_big_winners_ge3r": 12,
+        "killed_big_winners_sum_r": 51.98,
+        "top_killed_winners": [
+          {
+            "sym": "GFEX.lc",
+            "pair": "120m->60m",
+            "entry_time": "2023-09-12T14:00",
+            "side": "SHORT",
+            "net_2tick_r": 6.71,
+            "best_fav_r": 14.33,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "60m->15m",
+            "entry_time": "2026-09-15T13:45",
+            "side": "SHORT",
+            "net_2tick_r": 5.8,
+            "best_fav_r": 17.8,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ru",
+            "pair": "240m->60m",
+            "entry_time": "2024-03-12T09:00",
+            "side": "LONG",
+            "net_2tick_r": 5.68,
+            "best_fav_r": 12.87,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "DCE.lh",
+            "pair": "240m->60m",
+            "entry_time": "2024-12-06T11:00",
+            "side": "SHORT",
+            "net_2tick_r": 5.6,
+            "best_fav_r": 13.4,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "240m->60m",
+            "entry_time": "2024-01-19T14:00",
+            "side": "SHORT",
+            "net_2tick_r": 4.52,
+            "best_fav_r": 12.85,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "120m->30m",
+            "entry_time": "2024-02-20T11:00",
+            "side": "LONG",
+            "net_2tick_r": 4.46,
+            "best_fav_r": 10.48,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "GFEX.lc",
+            "pair": "60m->15m",
+            "entry_time": "2025-12-22T14:45",
+            "side": "LONG",
+            "net_2tick_r": 3.66,
+            "best_fav_r": 10.07,
+            "exit_reason": "sl_intrabar_retrace"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "120m->10m",
+            "entry_time": "2026-03-17T10:50",
+            "side": "SHORT",
+            "net_2tick_r": 3.31,
+            "best_fav_r": 6.58,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "GFEX.lc",
+            "pair": "120m->30m",
+            "entry_time": "2025-11-12T09:30",
+            "side": "LONG",
+            "net_2tick_r": 3.09,
+            "best_fav_r": 8.41,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "120m->30m",
+            "entry_time": "2024-10-29T21:00",
+            "side": "SHORT",
+            "net_2tick_r": 3.08,
+            "best_fav_r": 5.21,
+            "exit_reason": "leg2_ma20_cross"
+          }
+        ],
+        "top_saved_losers": [
+          {
+            "sym": "CZCE.OI",
+            "pair": "120m->30m",
+            "entry_time": "2025-04-03T14:30",
+            "side": "LONG",
+            "net_2tick_r": -8.86,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "DCE.lh",
+            "pair": "120m->60m",
+            "entry_time": "2023-06-30T09:00",
+            "side": "SHORT",
+            "net_2tick_r": -2.8,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "DCE.jm",
+            "pair": "120m->30m",
+            "entry_time": "2025-04-09T21:30",
+            "side": "SHORT",
+            "net_2tick_r": -2.3,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "INE.sc",
+            "pair": "240m->60m",
+            "entry_time": "2024-06-05T13:00",
+            "side": "SHORT",
+            "net_2tick_r": -2.06,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "DCE.p",
+            "pair": "120m->30m",
+            "entry_time": "2026-03-09T22:30",
+            "side": "LONG",
+            "net_2tick_r": -2.05,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->60m",
+            "entry_time": "2026-11-03T09:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.83,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "CZCE.OI",
+            "pair": "120m->30m",
+            "entry_time": "2024-03-14T22:30",
+            "side": "LONG",
+            "net_2tick_r": -1.71,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "60m->15m",
+            "entry_time": "2025-11-27T14:15",
+            "side": "LONG",
+            "net_2tick_r": -1.39,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "INE.sc",
+            "pair": "120m->60m",
+            "entry_time": "2026-03-13T23:00",
+            "side": "LONG",
+            "net_2tick_r": -1.36,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "DCE.p",
+            "pair": "120m->30m",
+            "entry_time": "2024-10-25T21:00",
+            "side": "LONG",
+            "net_2tick_r": -1.36,
+            "exit_reason": "sl_gap"
+          }
+        ]
+      },
+      "all_s3_paired": {
+        "n_base": 2907,
+        "n_vetoed": 317,
+        "n_kept": 2590,
+        "vetoed_stats": {
+          "n": 317,
+          "win_rate_pct": 33.8,
+          "gross_sum_r": -0.84,
+          "net1t_sum_r": -11.86,
+          "net2t_sum_r": -22.88,
+          "net2t_avg_r": -0.072,
+          "cluster_se": 0.106,
+          "z_vs_zero": -0.68
+        },
+        "kept_stats": {
+          "n": 2590,
+          "win_rate_pct": 38.4,
+          "gross_sum_r": 642.8,
+          "net1t_sum_r": 543.01,
+          "net2t_sum_r": 443.23,
+          "net2t_avg_r": 0.171,
+          "cluster_se": 0.051,
+          "z_vs_zero": 3.33
+        },
+        "paired_delta_sum_r": 22.88,
+        "paired_delta_avg_chg": 0.072,
+        "z_chg": 0.68,
+        "n_saved_losers": 210,
+        "n_killed_winners": 107,
+        "n_killed_big_winners_ge3r": 18,
+        "killed_big_winners_sum_r": 75.21,
+        "top_killed_winners": [
+          {
+            "sym": "GFEX.lc",
+            "pair": "120m->60m",
+            "entry_time": "2023-09-12T14:00",
+            "side": "SHORT",
+            "net_2tick_r": 6.71,
+            "best_fav_r": 14.33,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "60m->15m",
+            "entry_time": "2026-09-15T13:45",
+            "side": "SHORT",
+            "net_2tick_r": 5.8,
+            "best_fav_r": 17.8,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ru",
+            "pair": "240m->60m",
+            "entry_time": "2024-03-12T09:00",
+            "side": "LONG",
+            "net_2tick_r": 5.68,
+            "best_fav_r": 12.87,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "DCE.lh",
+            "pair": "240m->60m",
+            "entry_time": "2024-12-06T11:00",
+            "side": "SHORT",
+            "net_2tick_r": 5.6,
+            "best_fav_r": 13.4,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "120m->30m",
+            "entry_time": "2026-06-24T10:30",
+            "side": "SHORT",
+            "net_2tick_r": 5.38,
+            "best_fav_r": 11.01,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "240m->60m",
+            "entry_time": "2024-01-19T14:00",
+            "side": "SHORT",
+            "net_2tick_r": 4.52,
+            "best_fav_r": 12.85,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "120m->60m",
+            "entry_time": "2024-01-19T14:00",
+            "side": "SHORT",
+            "net_2tick_r": 4.52,
+            "best_fav_r": 12.85,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "120m->30m",
+            "entry_time": "2024-02-20T11:00",
+            "side": "LONG",
+            "net_2tick_r": 4.46,
+            "best_fav_r": 10.48,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "GFEX.lc",
+            "pair": "60m->15m",
+            "entry_time": "2025-12-22T14:45",
+            "side": "LONG",
+            "net_2tick_r": 3.66,
+            "best_fav_r": 10.07,
+            "exit_reason": "sl_intrabar_retrace"
+          },
+          {
+            "sym": "DCE.p",
+            "pair": "120m->30m",
+            "entry_time": "2026-04-13T13:30",
+            "side": "SHORT",
+            "net_2tick_r": 3.56,
+            "best_fav_r": 6.91,
+            "exit_reason": "leg2_ma20_cross"
+          }
+        ],
+        "top_saved_losers": [
+          {
+            "sym": "CZCE.OI",
+            "pair": "120m->30m",
+            "entry_time": "2025-04-03T14:30",
+            "side": "LONG",
+            "net_2tick_r": -8.86,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "INE.sc",
+            "pair": "120m->10m",
+            "entry_time": "2026-08-19T11:00",
+            "side": "LONG",
+            "net_2tick_r": -3.46,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "DCE.lh",
+            "pair": "120m->60m",
+            "entry_time": "2023-06-30T09:00",
+            "side": "SHORT",
+            "net_2tick_r": -2.8,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "DCE.jm",
+            "pair": "120m->30m",
+            "entry_time": "2025-04-09T21:30",
+            "side": "SHORT",
+            "net_2tick_r": -2.3,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "INE.sc",
+            "pair": "240m->60m",
+            "entry_time": "2024-06-05T13:00",
+            "side": "SHORT",
+            "net_2tick_r": -2.06,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "DCE.p",
+            "pair": "120m->30m",
+            "entry_time": "2026-03-09T22:30",
+            "side": "LONG",
+            "net_2tick_r": -2.05,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "DCE.lh",
+            "pair": "120m->60m",
+            "entry_time": "2025-07-25T09:00",
+            "side": "LONG",
+            "net_2tick_r": -1.86,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->60m",
+            "entry_time": "2026-11-03T09:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.83,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "CZCE.OI",
+            "pair": "120m->30m",
+            "entry_time": "2024-03-14T22:30",
+            "side": "LONG",
+            "net_2tick_r": -1.71,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "60m->15m",
+            "entry_time": "2025-11-27T14:15",
+            "side": "LONG",
+            "net_2tick_r": -1.39,
+            "exit_reason": "sl_gap"
+          }
+        ]
+      },
+      "period_and_unseen_delta_r": {
+        "p1_vetoed_n": 128,
+        "p1_delta_r": 19.5,
+        "p2_vetoed_n": 80,
+        "p2_delta_r": 5.08,
+        "p3_vetoed_n": 27,
+        "p3_delta_r": -2.82,
+        "u7_vetoed_n": 109,
+        "u7_delta_r": -19.22,
+        "u8_vetoed_n": 125,
+        "u8_delta_r": -19.45
+      },
+      "dynamic_k1_account": {
+        "n": 1652,
+        "net2t_avg_r": 0.148,
+        "cluster_se_net2": 0.049,
+        "net2t_sum_r": 244.91,
+        "mtm_dd_net2": 49.5,
+        "mtm_sharpe": 1.26,
+        "equal_dd_net2t": 223.31
+      },
+      "dynamic_k1_delta_r": 18.94,
+      "passes_d17_d18_gate": false
+    },
+    "E-H08": {
+      "meta": {
+        "name": "Veto_Micro_MA20_35_Counter",
+        "kind": "veto",
+        "hypothesis_id": "H-08",
+        "desc": "H-08 小周期 MA20/35 反向排列且双线逆行拦截（d20_35<-0.20 且 s20_5<-0.20 且 s35_5<-0.05）"
+      },
+      "fixed_k1_paired": {
+        "n_base": 1791,
+        "n_vetoed": 95,
+        "n_kept": 1696,
+        "vetoed_stats": {
+          "n": 95,
+          "win_rate_pct": 31.6,
+          "gross_sum_r": -15.33,
+          "net1t_sum_r": -18.28,
+          "net2t_sum_r": -21.23,
+          "net2t_avg_r": -0.223,
+          "cluster_se": 0.183,
+          "z_vs_zero": -1.22
+        },
+        "kept_stats": {
+          "n": 1696,
+          "win_rate_pct": 38.0,
+          "gross_sum_r": 379.68,
+          "net1t_sum_r": 313.44,
+          "net2t_sum_r": 247.19,
+          "net2t_avg_r": 0.146,
+          "cluster_se": 0.048,
+          "z_vs_zero": 3.04
+        },
+        "paired_delta_sum_r": 21.23,
+        "paired_delta_avg_chg": 0.223,
+        "z_chg": 1.22,
+        "n_saved_losers": 65,
+        "n_killed_winners": 30,
+        "n_killed_big_winners_ge3r": 3,
+        "killed_big_winners_sum_r": 18.05,
+        "top_killed_winners": [
+          {
+            "sym": "GFEX.lc",
+            "pair": "240m->60m",
+            "entry_time": "2025-11-06T13:00",
+            "side": "LONG",
+            "net_2tick_r": 9.2,
+            "best_fav_r": 30.29,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "INE.sc",
+            "pair": "60m->15m",
+            "entry_time": "2026-04-25T02:15",
+            "side": "LONG",
+            "net_2tick_r": 4.96,
+            "best_fav_r": 11.07,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "120m->30m",
+            "entry_time": "2024-01-15T13:00",
+            "side": "SHORT",
+            "net_2tick_r": 3.89,
+            "best_fav_r": 10.54,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-06-08T14:50",
+            "side": "SHORT",
+            "net_2tick_r": 2.67,
+            "best_fav_r": 5.13,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "60m->15m",
+            "entry_time": "2026-11-05T21:15",
+            "side": "SHORT",
+            "net_2tick_r": 2.59,
+            "best_fav_r": 5.79,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "120m->10m",
+            "entry_time": "2026-11-02T14:00",
+            "side": "SHORT",
+            "net_2tick_r": 2.37,
+            "best_fav_r": 5.01,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.OI",
+            "pair": "60m->15m",
+            "entry_time": "2025-09-18T14:45",
+            "side": "LONG",
+            "net_2tick_r": 2.24,
+            "best_fav_r": 4.7,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-04-28T10:30",
+            "side": "LONG",
+            "net_2tick_r": 2.12,
+            "best_fav_r": 4.17,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "240m->60m",
+            "entry_time": "2025-09-25T13:00",
+            "side": "SHORT",
+            "net_2tick_r": 2.11,
+            "best_fav_r": 4.47,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "240m->60m",
+            "entry_time": "2025-03-05T14:00",
+            "side": "LONG",
+            "net_2tick_r": 1.22,
+            "best_fav_r": 3.06,
+            "exit_reason": "leg2_ma20_cross"
+          }
+        ],
+        "top_saved_losers": [
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-08-12T14:50",
+            "side": "SHORT",
+            "net_2tick_r": -4.06,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "240m->60m",
+            "entry_time": "2026-11-09T14:00",
+            "side": "SHORT",
+            "net_2tick_r": -2.28,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-03-04T14:50",
+            "side": "SHORT",
+            "net_2tick_r": -2.2,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "CZCE.OI",
+            "pair": "120m->10m",
+            "entry_time": "2026-05-07T14:20",
+            "side": "LONG",
+            "net_2tick_r": -1.63,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "120m->10m",
+            "entry_time": "2026-09-29T09:30",
+            "side": "LONG",
+            "net_2tick_r": -1.54,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-08-15T00:30",
+            "side": "SHORT",
+            "net_2tick_r": -1.38,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "GFEX.lc",
+            "pair": "240m->60m",
+            "entry_time": "2025-01-24T14:00",
+            "side": "LONG",
+            "net_2tick_r": -1.25,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SH",
+            "pair": "240m->60m",
+            "entry_time": "2024-12-12T10:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.2,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SH",
+            "pair": "240m->60m",
+            "entry_time": "2025-12-17T14:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.18,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sp",
+            "pair": "240m->60m",
+            "entry_time": "2025-03-11T21:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.15,
+            "exit_reason": "sl_gap"
+          }
+        ]
+      },
+      "all_s3_paired": {
+        "n_base": 2907,
+        "n_vetoed": 119,
+        "n_kept": 2788,
+        "vetoed_stats": {
+          "n": 119,
+          "win_rate_pct": 33.6,
+          "gross_sum_r": -11.59,
+          "net1t_sum_r": -15.36,
+          "net2t_sum_r": -19.13,
+          "net2t_avg_r": -0.161,
+          "cluster_se": 0.172,
+          "z_vs_zero": -0.93
+        },
+        "kept_stats": {
+          "n": 2788,
+          "win_rate_pct": 38.1,
+          "gross_sum_r": 653.55,
+          "net1t_sum_r": 546.51,
+          "net2t_sum_r": 439.48,
+          "net2t_avg_r": 0.158,
+          "cluster_se": 0.05,
+          "z_vs_zero": 3.18
+        },
+        "paired_delta_sum_r": 19.13,
+        "paired_delta_avg_chg": 0.161,
+        "z_chg": 0.93,
+        "n_saved_losers": 79,
+        "n_killed_winners": 40,
+        "n_killed_big_winners_ge3r": 5,
+        "killed_big_winners_sum_r": 25.93,
+        "top_killed_winners": [
+          {
+            "sym": "GFEX.lc",
+            "pair": "240m->60m",
+            "entry_time": "2025-11-06T13:00",
+            "side": "LONG",
+            "net_2tick_r": 9.2,
+            "best_fav_r": 30.29,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "INE.sc",
+            "pair": "60m->15m",
+            "entry_time": "2026-04-25T02:15",
+            "side": "LONG",
+            "net_2tick_r": 4.96,
+            "best_fav_r": 11.07,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "120m->10m",
+            "entry_time": "2026-11-05T21:20",
+            "side": "SHORT",
+            "net_2tick_r": 4.77,
+            "best_fav_r": 13.77,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "120m->30m",
+            "entry_time": "2024-01-15T13:00",
+            "side": "SHORT",
+            "net_2tick_r": 3.89,
+            "best_fav_r": 10.54,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ao",
+            "pair": "120m->30m",
+            "entry_time": "2026-07-02T10:30",
+            "side": "SHORT",
+            "net_2tick_r": 3.11,
+            "best_fav_r": 6.0,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-06-08T14:50",
+            "side": "SHORT",
+            "net_2tick_r": 2.67,
+            "best_fav_r": 5.13,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "60m->15m",
+            "entry_time": "2026-11-05T21:15",
+            "side": "SHORT",
+            "net_2tick_r": 2.59,
+            "best_fav_r": 5.79,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "120m->10m",
+            "entry_time": "2026-11-02T14:00",
+            "side": "SHORT",
+            "net_2tick_r": 2.37,
+            "best_fav_r": 5.01,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.OI",
+            "pair": "60m->15m",
+            "entry_time": "2025-09-18T14:45",
+            "side": "LONG",
+            "net_2tick_r": 2.24,
+            "best_fav_r": 4.7,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-04-28T10:30",
+            "side": "LONG",
+            "net_2tick_r": 2.12,
+            "best_fav_r": 4.17,
+            "exit_reason": "sl_normal"
+          }
+        ],
+        "top_saved_losers": [
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-08-12T14:50",
+            "side": "SHORT",
+            "net_2tick_r": -4.06,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "240m->60m",
+            "entry_time": "2026-11-09T14:00",
+            "side": "SHORT",
+            "net_2tick_r": -2.28,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "60m->15m",
+            "entry_time": "2026-01-27T00:45",
+            "side": "LONG",
+            "net_2tick_r": -2.21,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-03-04T14:50",
+            "side": "SHORT",
+            "net_2tick_r": -2.2,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "CZCE.OI",
+            "pair": "120m->10m",
+            "entry_time": "2026-05-07T14:20",
+            "side": "LONG",
+            "net_2tick_r": -1.63,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "120m->10m",
+            "entry_time": "2026-09-29T09:30",
+            "side": "LONG",
+            "net_2tick_r": -1.54,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-08-15T00:30",
+            "side": "SHORT",
+            "net_2tick_r": -1.38,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "GFEX.lc",
+            "pair": "240m->60m",
+            "entry_time": "2025-01-24T14:00",
+            "side": "LONG",
+            "net_2tick_r": -1.25,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SH",
+            "pair": "240m->60m",
+            "entry_time": "2024-12-12T10:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.2,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SH",
+            "pair": "240m->60m",
+            "entry_time": "2025-12-17T14:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.18,
+            "exit_reason": "sl_normal"
+          }
+        ]
+      },
+      "period_and_unseen_delta_r": {
+        "p1_vetoed_n": 21,
+        "p1_delta_r": 9.2,
+        "p2_vetoed_n": 46,
+        "p2_delta_r": -0.84,
+        "p3_vetoed_n": 28,
+        "p3_delta_r": 12.86,
+        "u7_vetoed_n": 34,
+        "u7_delta_r": 6.81,
+        "u8_vetoed_n": 50,
+        "u8_delta_r": 9.89
+      },
+      "dynamic_k1_account": {
+        "n": 1715,
+        "net2t_avg_r": 0.148,
+        "cluster_se_net2": 0.048,
+        "net2t_sum_r": 253.05,
+        "mtm_dd_net2": 42.17,
+        "mtm_sharpe": 1.3,
+        "equal_dd_net2t": 270.83
+      },
+      "dynamic_k1_delta_r": 27.08,
+      "passes_d17_d18_gate": false
+    },
+    "E-H11": {
+      "meta": {
+        "name": "Veto_Shock_WeakRebound_H11A",
+        "kind": "veto",
+        "hypothesis_id": "H-11",
+        "desc": "H-11 刻画 A：单根逆势实体>=1.1ATR 后 3~4 根顺势均推进<=0.35×逆势实体 且 决策 K 顺势实体<0.35ATR 禁入"
+      },
+      "fixed_k1_paired": {
+        "n_base": 1791,
+        "n_vetoed": 24,
+        "n_kept": 1767,
+        "vetoed_stats": {
+          "n": 24,
+          "win_rate_pct": 29.2,
+          "gross_sum_r": -3.54,
+          "net1t_sum_r": -5.08,
+          "net2t_sum_r": -6.62,
+          "net2t_avg_r": -0.276,
+          "cluster_se": 0.307,
+          "z_vs_zero": -0.9
+        },
+        "kept_stats": {
+          "n": 1767,
+          "win_rate_pct": 37.8,
+          "gross_sum_r": 367.89,
+          "net1t_sum_r": 300.24,
+          "net2t_sum_r": 232.58,
+          "net2t_avg_r": 0.132,
+          "cluster_se": 0.047,
+          "z_vs_zero": 2.81
+        },
+        "paired_delta_sum_r": 6.62,
+        "paired_delta_avg_chg": 0.276,
+        "z_chg": 0.9,
+        "n_saved_losers": 17,
+        "n_killed_winners": 7,
+        "n_killed_big_winners_ge3r": 1,
+        "killed_big_winners_sum_r": 4.08,
+        "top_killed_winners": [
+          {
+            "sym": "DCE.jm",
+            "pair": "60m->15m",
+            "entry_time": "2026-08-28T14:45",
+            "side": "LONG",
+            "net_2tick_r": 4.08,
+            "best_fav_r": 11.59,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "240m->60m",
+            "entry_time": "2025-12-24T13:00",
+            "side": "LONG",
+            "net_2tick_r": 2.67,
+            "best_fav_r": 6.79,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ao",
+            "pair": "120m->60m",
+            "entry_time": "2025-02-13T14:00",
+            "side": "SHORT",
+            "net_2tick_r": 1.94,
+            "best_fav_r": 4.05,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SH",
+            "pair": "120m->60m",
+            "entry_time": "2026-06-02T22:00",
+            "side": "SHORT",
+            "net_2tick_r": 1.08,
+            "best_fav_r": 2.9,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ru",
+            "pair": "120m->30m",
+            "entry_time": "2026-08-31T10:30",
+            "side": "LONG",
+            "net_2tick_r": 1.04,
+            "best_fav_r": 2.66,
+            "exit_reason": "sl_normal"
+          }
+        ],
+        "top_saved_losers": [
+          {
+            "sym": "DCE.jm",
+            "pair": "240m->60m",
+            "entry_time": "2025-04-30T13:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.53,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "CZCE.SA",
+            "pair": "240m->60m",
+            "entry_time": "2026-09-29T13:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.5,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SA",
+            "pair": "240m->60m",
+            "entry_time": "2026-04-08T14:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.33,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SA",
+            "pair": "240m->60m",
+            "entry_time": "2026-01-13T10:00",
+            "side": "LONG",
+            "net_2tick_r": -1.29,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sp",
+            "pair": "120m->60m",
+            "entry_time": "2023-06-19T14:00",
+            "side": "LONG",
+            "net_2tick_r": -1.15,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sp",
+            "pair": "120m->30m",
+            "entry_time": "2026-09-07T09:00",
+            "side": "LONG",
+            "net_2tick_r": -1.13,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SA",
+            "pair": "240m->60m",
+            "entry_time": "2022-12-21T09:00",
+            "side": "LONG",
+            "net_2tick_r": -1.11,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "DCE.jm",
+            "pair": "240m->60m",
+            "entry_time": "2026-05-07T13:00",
+            "side": "LONG",
+            "net_2tick_r": -1.07,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "120m->30m",
+            "entry_time": "2025-08-08T22:30",
+            "side": "LONG",
+            "net_2tick_r": -1.04,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.OI",
+            "pair": "240m->60m",
+            "entry_time": "2024-01-08T14:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.03,
+            "exit_reason": "sl_normal"
+          }
+        ]
+      },
+      "all_s3_paired": {
+        "n_base": 2907,
+        "n_vetoed": 37,
+        "n_kept": 2870,
+        "vetoed_stats": {
+          "n": 37,
+          "win_rate_pct": 32.4,
+          "gross_sum_r": 8.93,
+          "net1t_sum_r": 6.83,
+          "net2t_sum_r": 4.73,
+          "net2t_avg_r": 0.128,
+          "cluster_se": 0.425,
+          "z_vs_zero": 0.3
+        },
+        "kept_stats": {
+          "n": 2870,
+          "win_rate_pct": 38.0,
+          "gross_sum_r": 633.03,
+          "net1t_sum_r": 524.32,
+          "net2t_sum_r": 415.62,
+          "net2t_avg_r": 0.145,
+          "cluster_se": 0.048,
+          "z_vs_zero": 3.0
+        },
+        "paired_delta_sum_r": -4.73,
+        "paired_delta_avg_chg": -0.128,
+        "z_chg": -0.3,
+        "n_saved_losers": 25,
+        "n_killed_winners": 12,
+        "n_killed_big_winners_ge3r": 4,
+        "killed_big_winners_sum_r": 20.33,
+        "top_killed_winners": [
+          {
+            "sym": "CZCE.SH",
+            "pair": "240m->60m",
+            "entry_time": "2023-12-21T10:00",
+            "side": "LONG",
+            "net_2tick_r": 5.7,
+            "best_fav_r": 17.56,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SH",
+            "pair": "120m->60m",
+            "entry_time": "2023-12-21T10:00",
+            "side": "LONG",
+            "net_2tick_r": 5.7,
+            "best_fav_r": 17.56,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "DCE.p",
+            "pair": "120m->60m",
+            "entry_time": "2025-10-24T21:00",
+            "side": "SHORT",
+            "net_2tick_r": 4.84,
+            "best_fav_r": 10.29,
+            "exit_reason": "leg2_ma20_cross"
+          },
+          {
+            "sym": "DCE.jm",
+            "pair": "60m->15m",
+            "entry_time": "2026-08-28T14:45",
+            "side": "LONG",
+            "net_2tick_r": 4.08,
+            "best_fav_r": 11.59,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "240m->60m",
+            "entry_time": "2025-12-24T13:00",
+            "side": "LONG",
+            "net_2tick_r": 2.67,
+            "best_fav_r": 6.79,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.br",
+            "pair": "120m->60m",
+            "entry_time": "2025-12-24T13:00",
+            "side": "LONG",
+            "net_2tick_r": 2.67,
+            "best_fav_r": 6.79,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ao",
+            "pair": "120m->60m",
+            "entry_time": "2025-02-13T14:00",
+            "side": "SHORT",
+            "net_2tick_r": 1.94,
+            "best_fav_r": 4.05,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SH",
+            "pair": "120m->60m",
+            "entry_time": "2026-06-02T22:00",
+            "side": "SHORT",
+            "net_2tick_r": 1.08,
+            "best_fav_r": 2.9,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.OI",
+            "pair": "120m->10m",
+            "entry_time": "2026-02-10T14:10",
+            "side": "SHORT",
+            "net_2tick_r": 1.06,
+            "best_fav_r": 2.04,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ru",
+            "pair": "120m->30m",
+            "entry_time": "2026-08-31T10:30",
+            "side": "LONG",
+            "net_2tick_r": 1.04,
+            "best_fav_r": 2.66,
+            "exit_reason": "sl_normal"
+          }
+        ],
+        "top_saved_losers": [
+          {
+            "sym": "DCE.jm",
+            "pair": "240m->60m",
+            "entry_time": "2025-04-30T13:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.53,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "CZCE.SA",
+            "pair": "240m->60m",
+            "entry_time": "2026-09-29T13:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.5,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SA",
+            "pair": "240m->60m",
+            "entry_time": "2026-04-08T14:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.33,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SA",
+            "pair": "240m->60m",
+            "entry_time": "2026-01-13T10:00",
+            "side": "LONG",
+            "net_2tick_r": -1.29,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sp",
+            "pair": "120m->60m",
+            "entry_time": "2023-06-19T14:00",
+            "side": "LONG",
+            "net_2tick_r": -1.15,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "120m->30m",
+            "entry_time": "2022-09-05T13:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.14,
+            "exit_reason": "sl_gap"
+          },
+          {
+            "sym": "SHFE.sp",
+            "pair": "120m->30m",
+            "entry_time": "2026-09-07T09:00",
+            "side": "LONG",
+            "net_2tick_r": -1.13,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SH",
+            "pair": "240m->60m",
+            "entry_time": "2025-12-01T21:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.11,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SH",
+            "pair": "120m->30m",
+            "entry_time": "2025-10-29T21:30",
+            "side": "SHORT",
+            "net_2tick_r": -1.11,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CZCE.SA",
+            "pair": "240m->60m",
+            "entry_time": "2022-12-21T09:00",
+            "side": "LONG",
+            "net_2tick_r": -1.11,
+            "exit_reason": "sl_normal"
+          }
+        ]
+      },
+      "period_and_unseen_delta_r": {
+        "p1_vetoed_n": 11,
+        "p1_delta_r": 5.11,
+        "p2_vetoed_n": 8,
+        "p2_delta_r": 2.99,
+        "p3_vetoed_n": 5,
+        "p3_delta_r": -1.48,
+        "u7_vetoed_n": 5,
+        "u7_delta_r": -5.68,
+        "u8_vetoed_n": 9,
+        "u8_delta_r": -1.6
+      },
+      "dynamic_k1_account": {
+        "n": 1776,
+        "net2t_avg_r": 0.127,
+        "cluster_se_net2": 0.047,
+        "net2t_sum_r": 226.35,
+        "mtm_dd_net2": 46.06,
+        "mtm_sharpe": 1.13,
+        "equal_dd_net2t": 221.76
+      },
+      "dynamic_k1_delta_r": 0.38,
+      "passes_d17_d18_gate": false
+    },
+    "E-H12": {
+      "meta": {
+        "name": "Veto_MacroDecel_DistM20Gt15_H12C",
+        "kind": "veto",
+        "hypothesis_id": "H-12",
+        "desc": "H-12 刻画 C：大周期处于 MA20 减速预警 且 小周期离 MA20 > 1.5 ATR 禁入"
+      },
+      "fixed_k1_paired": {
+        "n_base": 1791,
+        "n_vetoed": 6,
+        "n_kept": 1785,
+        "vetoed_stats": {
+          "n": 6,
+          "win_rate_pct": 16.7,
+          "gross_sum_r": -3.85,
+          "net1t_sum_r": -3.95,
+          "net2t_sum_r": -4.05,
+          "net2t_avg_r": -0.676,
+          "cluster_se": 0.34,
+          "z_vs_zero": -1.99
+        },
+        "kept_stats": {
+          "n": 1785,
+          "win_rate_pct": 37.8,
+          "gross_sum_r": 368.2,
+          "net1t_sum_r": 299.11,
+          "net2t_sum_r": 230.02,
+          "net2t_avg_r": 0.129,
+          "cluster_se": 0.047,
+          "z_vs_zero": 2.77
+        },
+        "paired_delta_sum_r": 4.05,
+        "paired_delta_avg_chg": 0.676,
+        "z_chg": 1.99,
+        "n_saved_losers": 5,
+        "n_killed_winners": 1,
+        "n_killed_big_winners_ge3r": 0,
+        "killed_big_winners_sum_r": 0,
+        "top_killed_winners": [
+          {
+            "sym": "CZCE.SH",
+            "pair": "120m->30m",
+            "entry_time": "2024-07-15T13:30",
+            "side": "SHORT",
+            "net_2tick_r": 1.03,
+            "best_fav_r": 2.25,
+            "exit_reason": "sl_normal"
+          }
+        ],
+        "top_saved_losers": [
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->30m",
+            "entry_time": "2024-10-31T21:30",
+            "side": "SHORT",
+            "net_2tick_r": -1.03,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "120m->10m",
+            "entry_time": "2026-09-04T21:50",
+            "side": "SHORT",
+            "net_2tick_r": -1.02,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "60m->15m",
+            "entry_time": "2025-05-12T14:00",
+            "side": "LONG",
+            "net_2tick_r": -1.02,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "120m->10m",
+            "entry_time": "2026-03-24T11:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.01,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "DCE.p",
+            "pair": "240m->60m",
+            "entry_time": "2022-03-10T21:00",
+            "side": "LONG",
+            "net_2tick_r": -1.01,
+            "exit_reason": "sl_normal"
+          }
+        ]
+      },
+      "all_s3_paired": {
+        "n_base": 2907,
+        "n_vetoed": 7,
+        "n_kept": 2900,
+        "vetoed_stats": {
+          "n": 7,
+          "win_rate_pct": 14.3,
+          "gross_sum_r": -4.85,
+          "net1t_sum_r": -4.97,
+          "net2t_sum_r": -5.09,
+          "net2t_avg_r": -0.727,
+          "cluster_se": 0.292,
+          "z_vs_zero": -2.49
+        },
+        "kept_stats": {
+          "n": 2900,
+          "win_rate_pct": 38.0,
+          "gross_sum_r": 646.81,
+          "net1t_sum_r": 536.12,
+          "net2t_sum_r": 425.44,
+          "net2t_avg_r": 0.147,
+          "cluster_se": 0.048,
+          "z_vs_zero": 3.04
+        },
+        "paired_delta_sum_r": 5.09,
+        "paired_delta_avg_chg": 0.727,
+        "z_chg": 2.49,
+        "n_saved_losers": 6,
+        "n_killed_winners": 1,
+        "n_killed_big_winners_ge3r": 0,
+        "killed_big_winners_sum_r": 0,
+        "top_killed_winners": [
+          {
+            "sym": "CZCE.SH",
+            "pair": "120m->30m",
+            "entry_time": "2024-07-15T13:30",
+            "side": "SHORT",
+            "net_2tick_r": 1.03,
+            "best_fav_r": 2.25,
+            "exit_reason": "sl_normal"
+          }
+        ],
+        "top_saved_losers": [
+          {
+            "sym": "CZCE.OI",
+            "pair": "240m->60m",
+            "entry_time": "2023-12-15T13:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.04,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.ni",
+            "pair": "120m->30m",
+            "entry_time": "2024-10-31T21:30",
+            "side": "SHORT",
+            "net_2tick_r": -1.03,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "120m->10m",
+            "entry_time": "2026-09-04T21:50",
+            "side": "SHORT",
+            "net_2tick_r": -1.02,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "CFFEX.IM",
+            "pair": "60m->15m",
+            "entry_time": "2025-05-12T14:00",
+            "side": "LONG",
+            "net_2tick_r": -1.02,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "SHFE.sn",
+            "pair": "120m->10m",
+            "entry_time": "2026-03-24T11:00",
+            "side": "SHORT",
+            "net_2tick_r": -1.01,
+            "exit_reason": "sl_normal"
+          },
+          {
+            "sym": "DCE.p",
+            "pair": "240m->60m",
+            "entry_time": "2022-03-10T21:00",
+            "side": "LONG",
+            "net_2tick_r": -1.01,
+            "exit_reason": "sl_normal"
+          }
+        ]
+      },
+      "period_and_unseen_delta_r": {
+        "p1_vetoed_n": 4,
+        "p1_delta_r": 2.03,
+        "p2_vetoed_n": 1,
+        "p2_delta_r": 1.01,
+        "p3_vetoed_n": 1,
+        "p3_delta_r": 1.02,
+        "u7_vetoed_n": 2,
+        "u7_delta_r": 0.0,
+        "u8_vetoed_n": 4,
+        "u8_delta_r": 2.03
+      },
+      "dynamic_k1_account": {
+        "n": 1785,
+        "net2t_avg_r": 0.129,
+        "cluster_se_net2": 0.047,
+        "net2t_sum_r": 230.03,
+        "mtm_dd_net2": 44.1,
+        "mtm_sharpe": 1.15,
+        "equal_dd_net2t": 235.37
+      },
+      "dynamic_k1_delta_r": 4.06,
+      "passes_d17_d18_gate": false
+    }
+  },
+  "expand_evaluations": {
+    "E-H05": {
+      "meta": {
+        "name": "Expand_DeepFan_D1_To_250",
+        "kind": "expand",
+        "hypothesis_id": "H-05",
+        "desc": "H-05 深扇区 D1 上界从 1.75 放宽至 2.50（仅新增 (1.75, 2.50] 区间）"
+      },
+      "added_s3_stats": {
+        "n": 235,
+        "win_rate_pct": 40.9,
+        "gross_sum_r": 95.32,
+        "net1t_sum_r": 88.23,
+        "net2t_sum_r": 81.14,
+        "net2t_avg_r": 0.345,
+        "cluster_se": 0.167,
+        "z_vs_zero": 2.07
+      },
+      "added_flip_stats": {
+        "n": 235,
+        "win_rate_pct": 32.8,
+        "gross_sum_r": -34.89,
+        "net1t_sum_r": -41.98,
+        "net2t_sum_r": -49.07,
+        "net2t_avg_r": -0.209,
+        "cluster_se": 0.137,
+        "z_vs_zero": -1.52
+      },
+      "lost_s3_count": 18,
+      "entered_k1_stats": {
+        "n": 162,
+        "win_rate_pct": 42.0,
+        "gross_sum_r": 63.97,
+        "net1t_sum_r": 58.85,
+        "net2t_sum_r": 53.73,
+        "net2t_avg_r": 0.332,
+        "cluster_se": 0.154,
+        "z_vs_zero": 2.16
+      },
+      "displaced_k1_stats": {
+        "n": 57,
+        "win_rate_pct": 35.1,
+        "gross_sum_r": 22.17,
+        "net1t_sum_r": 19.41,
+        "net2t_sum_r": 16.66,
+        "net2t_avg_r": 0.292,
+        "cluster_se": 0.402,
+        "z_vs_zero": 0.73
+      },
+      "k1_net_delta_r": 37.08,
+      "k1_z_diff": 1.09,
+      "added_period_unseen": {
+        "p1_n": 111,
+        "p1_sum_r": 26.23,
+        "p2_n": 87,
+        "p2_sum_r": 35.08,
+        "p3_n": 37,
+        "p3_sum_r": 19.82,
+        "u7_n": 120,
+        "u7_sum_r": 78.91,
+        "u8_n": 132,
+        "u8_sum_r": 75.08,
+        "u6_ex_lc_n": 101,
+        "u6_ex_lc_sum_r": 60.39,
+        "u6_ex_lc_avg_r": 0.598,
+        "u7_run46_ex_lc_n": 113,
+        "u7_run46_ex_lc_sum_r": 56.55,
+        "u7_run46_ex_lc_avg_r": 0.5,
+        "lc_seen_n": 19,
+        "lc_seen_sum_r": 18.53
+      },
+      "dynamic_k1_account": {
+        "n": 1896,
+        "net2t_avg_r": 0.139,
+        "cluster_se_net2": 0.044,
+        "net2t_sum_r": 263.05,
+        "mtm_dd_net2": 44.66,
+        "mtm_sharpe": 1.26,
+        "equal_dd_net2t": 265.82
+      },
+      "passes_d17_d18_gate": false
+    },
+    "E-H03": {
+      "meta": {
+        "name": "Expand_PostStop12_RelaxF0_PS1",
+        "kind": "expand",
+        "hypothesis_id": "H-03",
+        "desc": "H-03 止损后 12 根内同品种同方向放宽 f0 一层再入场（PS1 原样）"
+      },
+      "added_s3_stats": {
+        "n": 67,
+        "win_rate_pct": 43.3,
+        "gross_sum_r": 30.39,
+        "net1t_sum_r": 27.92,
+        "net2t_sum_r": 25.46,
+        "net2t_avg_r": 0.38,
+        "cluster_se": 0.287,
+        "z_vs_zero": 1.32
+      },
+      "added_flip_stats": {
+        "n": 67,
+        "win_rate_pct": 19.4,
+        "gross_sum_r": -26.45,
+        "net1t_sum_r": -28.92,
+        "net2t_sum_r": -31.39,
+        "net2t_avg_r": -0.468,
+        "cluster_se": 0.17,
+        "z_vs_zero": -2.75
+      },
+      "lost_s3_count": 2,
+      "entered_k1_stats": {
+        "n": 47,
+        "win_rate_pct": 42.6,
+        "gross_sum_r": 28.02,
+        "net1t_sum_r": 26.51,
+        "net2t_sum_r": 25.01,
+        "net2t_avg_r": 0.532,
+        "cluster_se": 0.368,
+        "z_vs_zero": 1.45
+      },
+      "displaced_k1_stats": {
+        "n": 15,
+        "win_rate_pct": 33.3,
+        "gross_sum_r": -1.9,
+        "net1t_sum_r": -2.36,
+        "net2t_sum_r": -2.83,
+        "net2t_avg_r": -0.189,
+        "cluster_se": 0.34,
+        "z_vs_zero": -0.55
+      },
+      "k1_net_delta_r": 27.84,
+      "k1_z_diff": 1.54,
+      "added_period_unseen": {
+        "p1_n": 37,
+        "p1_sum_r": 21.26,
+        "p2_n": 17,
+        "p2_sum_r": 2.58,
+        "p3_n": 13,
+        "p3_sum_r": 1.61,
+        "u7_n": 33,
+        "u7_sum_r": 12.75,
+        "u8_n": 39,
+        "u8_sum_r": 15.32
+      },
+      "dynamic_k1_account": {
+        "n": 1823,
+        "net2t_avg_r": 0.139,
+        "cluster_se_net2": 0.046,
+        "net2t_sum_r": 253.81,
+        "mtm_dd_net2": 43.77,
+        "mtm_sharpe": 1.25,
+        "equal_dd_net2t": 261.71
+      },
+      "passes_d17_d18_gate": false
+    }
+  },
+  "per_pair_k1_breakdown": {
+    "240m->60m": {
+      "n_base": 576,
+      "schemes": {
+        "E-0": {
+          "n": 576,
+          "net2t_sum_r": 109.64,
+          "delta_vs_e0_r": 0.0
+        },
+        "E-H06": {
+          "n": 527,
+          "net2t_sum_r": 107.88,
+          "delta_vs_e0_r": -1.76
+        },
+        "E-H08": {
+          "n": 563,
+          "net2t_sum_r": 110.45,
+          "delta_vs_e0_r": 0.81
+        },
+        "E-H11": {
+          "n": 569,
+          "net2t_sum_r": 111.18,
+          "delta_vs_e0_r": 1.54
+        },
+        "E-H12": {
+          "n": 576,
+          "net2t_sum_r": 109.59,
+          "delta_vs_e0_r": -0.05
+        },
+        "E-H05": {
+          "n": 601,
+          "net2t_sum_r": 128.72,
+          "delta_vs_e0_r": 19.08
+        },
+        "E-H03": {
+          "n": 584,
+          "net2t_sum_r": 118.08,
+          "delta_vs_e0_r": 8.44
+        }
+      }
+    },
+    "120m->60m": {
+      "n_base": 358,
+      "schemes": {
+        "E-0": {
+          "n": 358,
+          "net2t_sum_r": 44.79,
+          "delta_vs_e0_r": 0.0
+        },
+        "E-H06": {
+          "n": 329,
+          "net2t_sum_r": 43.29,
+          "delta_vs_e0_r": -1.5
+        },
+        "E-H08": {
+          "n": 363,
+          "net2t_sum_r": 39.55,
+          "delta_vs_e0_r": -5.24
+        },
+        "E-H11": {
+          "n": 352,
+          "net2t_sum_r": 43.94,
+          "delta_vs_e0_r": -0.85
+        },
+        "E-H12": {
+          "n": 357,
+          "net2t_sum_r": 45.84,
+          "delta_vs_e0_r": 1.05
+        },
+        "E-H05": {
+          "n": 402,
+          "net2t_sum_r": 50.7,
+          "delta_vs_e0_r": 5.91
+        },
+        "E-H03": {
+          "n": 366,
+          "net2t_sum_r": 61.76,
+          "delta_vs_e0_r": 16.97
+        }
+      }
+    },
+    "120m->30m": {
+      "n_base": 417,
+      "schemes": {
+        "E-0": {
+          "n": 417,
+          "net2t_sum_r": 17.23,
+          "delta_vs_e0_r": 0.0
+        },
+        "E-H06": {
+          "n": 372,
+          "net2t_sum_r": 26.92,
+          "delta_vs_e0_r": 9.69
+        },
+        "E-H08": {
+          "n": 411,
+          "net2t_sum_r": 20.17,
+          "delta_vs_e0_r": 2.94
+        },
+        "E-H11": {
+          "n": 414,
+          "net2t_sum_r": 20.43,
+          "delta_vs_e0_r": 3.2
+        },
+        "E-H12": {
+          "n": 415,
+          "net2t_sum_r": 17.23,
+          "delta_vs_e0_r": 0.0
+        },
+        "E-H05": {
+          "n": 449,
+          "net2t_sum_r": 32.59,
+          "delta_vs_e0_r": 15.36
+        },
+        "E-H03": {
+          "n": 426,
+          "net2t_sum_r": 19.7,
+          "delta_vs_e0_r": 2.47
+        }
+      }
+    },
+    "60m->15m": {
+      "n_base": 267,
+      "schemes": {
+        "E-0": {
+          "n": 267,
+          "net2t_sum_r": 30.32,
+          "delta_vs_e0_r": 0.0
+        },
+        "E-H06": {
+          "n": 251,
+          "net2t_sum_r": 45.0,
+          "delta_vs_e0_r": 14.68
+        },
+        "E-H08": {
+          "n": 240,
+          "net2t_sum_r": 39.51,
+          "delta_vs_e0_r": 9.19
+        },
+        "E-H11": {
+          "n": 267,
+          "net2t_sum_r": 25.12,
+          "delta_vs_e0_r": -5.2
+        },
+        "E-H12": {
+          "n": 266,
+          "net2t_sum_r": 31.33,
+          "delta_vs_e0_r": 1.01
+        },
+        "E-H05": {
+          "n": 270,
+          "net2t_sum_r": 23.35,
+          "delta_vs_e0_r": -6.97
+        },
+        "E-H03": {
+          "n": 271,
+          "net2t_sum_r": 28.19,
+          "delta_vs_e0_r": -2.13
+        }
+      }
+    },
+    "120m->10m": {
+      "n_base": 173,
+      "schemes": {
+        "E-0": {
+          "n": 173,
+          "net2t_sum_r": 23.99,
+          "delta_vs_e0_r": 0.0
+        },
+        "E-H06": {
+          "n": 173,
+          "net2t_sum_r": 21.81,
+          "delta_vs_e0_r": -2.18
+        },
+        "E-H08": {
+          "n": 138,
+          "net2t_sum_r": 43.36,
+          "delta_vs_e0_r": 19.37
+        },
+        "E-H11": {
+          "n": 174,
+          "net2t_sum_r": 25.68,
+          "delta_vs_e0_r": 1.69
+        },
+        "E-H12": {
+          "n": 171,
+          "net2t_sum_r": 26.02,
+          "delta_vs_e0_r": 2.03
+        },
+        "E-H05": {
+          "n": 174,
+          "net2t_sum_r": 27.68,
+          "delta_vs_e0_r": 3.69
+        },
+        "E-H03": {
+          "n": 176,
+          "net2t_sum_r": 26.07,
+          "delta_vs_e0_r": 2.08
+        }
+      }
+    }
+  },
+  "period_unseen_k1_breakdown": {
+    "E-0": {
+      "p1_sum_r": 79.33,
+      "p1_delta_r": 0.0,
+      "p2_sum_r": 83.43,
+      "p2_delta_r": 0.0,
+      "p3_sum_r": 63.21,
+      "p3_delta_r": 0.0,
+      "u7_sum_r": 171.85,
+      "u7_delta_r": 0.0,
+      "u8_sum_r": 191.48,
+      "u8_delta_r": 0.0,
+      "u6_ex_lc_sum_r": 124.61,
+      "u7_run46_ex_lc_sum_r": 144.24
+    },
+    "E-H06": {
+      "p1_sum_r": 86.77,
+      "p1_delta_r": 7.44,
+      "p2_sum_r": 101.81,
+      "p2_delta_r": 18.38,
+      "p3_sum_r": 56.33,
+      "p3_delta_r": -6.88,
+      "u7_sum_r": 165.12,
+      "u7_delta_r": -6.73,
+      "u8_sum_r": 187.25,
+      "u8_delta_r": -4.23
+    },
+    "E-H08": {
+      "p1_sum_r": 90.65,
+      "p1_delta_r": 11.32,
+      "p2_sum_r": 82.86,
+      "p2_delta_r": -0.57,
+      "p3_sum_r": 79.53,
+      "p3_delta_r": 16.32,
+      "u7_sum_r": 180.27,
+      "u7_delta_r": 8.42,
+      "u8_sum_r": 203.92,
+      "u8_delta_r": 12.44
+    },
+    "E-H11": {
+      "p1_sum_r": 80.87,
+      "p1_delta_r": 1.54,
+      "p2_sum_r": 83.83,
+      "p2_delta_r": 0.4,
+      "p3_sum_r": 61.64,
+      "p3_delta_r": -1.57,
+      "u7_sum_r": 165.86,
+      "u7_delta_r": -5.99,
+      "u8_sum_r": 189.57,
+      "u8_delta_r": -1.91
+    },
+    "E-H12": {
+      "p1_sum_r": 81.35,
+      "p1_delta_r": 2.02,
+      "p2_sum_r": 84.44,
+      "p2_delta_r": 1.01,
+      "p3_sum_r": 64.23,
+      "p3_delta_r": 1.02,
+      "u7_sum_r": 171.86,
+      "u7_delta_r": 0.01,
+      "u8_sum_r": 193.51,
+      "u8_delta_r": 2.03
+    },
+    "E-H05": {
+      "p1_sum_r": 101.22,
+      "p1_delta_r": 21.89,
+      "p2_sum_r": 101.85,
+      "p2_delta_r": 18.42,
+      "p3_sum_r": 59.97,
+      "p3_delta_r": -3.24,
+      "u7_sum_r": 194.37,
+      "u7_delta_r": 22.52,
+      "u8_sum_r": 213.29,
+      "u8_delta_r": 21.81,
+      "u6_ex_lc_sum_r": 140.75,
+      "u6_ex_lc_delta_r": 16.14,
+      "u7_run46_ex_lc_sum_r": 159.67,
+      "u7_run46_ex_lc_delta_r": 15.43
+    },
+    "E-H03": {
+      "p1_sum_r": 100.46,
+      "p1_delta_r": 21.13,
+      "p2_sum_r": 89.79,
+      "p2_delta_r": 6.36,
+      "p3_sum_r": 63.55,
+      "p3_delta_r": 0.34,
+      "u7_sum_r": 175.27,
+      "u7_delta_r": 3.42,
+      "u8_sum_r": 196.7,
+      "u8_delta_r": 5.22
+    }
+  },
+  "counter_examples_summary": {
+    "E-H06": {
+      "description": "E-H06 命中拦截但基线实际大赚的反例（被误杀赢家 Top 10）与成功拦住亏损的正例（Top 10）",
+      "false_positive_killed_winners": [
+        {
+          "sym": "GFEX.lc",
+          "pair": "120m->60m",
+          "entry_time": "2023-09-12T14:00",
+          "side": "SHORT",
+          "net_2tick_r": 6.71,
+          "best_fav_r": 14.33,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "SHFE.ni",
+          "pair": "60m->15m",
+          "entry_time": "2026-09-15T13:45",
+          "side": "SHORT",
+          "net_2tick_r": 5.8,
+          "best_fav_r": 17.8,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.ru",
+          "pair": "240m->60m",
+          "entry_time": "2024-03-12T09:00",
+          "side": "LONG",
+          "net_2tick_r": 5.68,
+          "best_fav_r": 12.87,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "DCE.lh",
+          "pair": "240m->60m",
+          "entry_time": "2024-12-06T11:00",
+          "side": "SHORT",
+          "net_2tick_r": 5.6,
+          "best_fav_r": 13.4,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "CFFEX.IM",
+          "pair": "240m->60m",
+          "entry_time": "2024-01-19T14:00",
+          "side": "SHORT",
+          "net_2tick_r": 4.52,
+          "best_fav_r": 12.85,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.br",
+          "pair": "120m->30m",
+          "entry_time": "2024-02-20T11:00",
+          "side": "LONG",
+          "net_2tick_r": 4.46,
+          "best_fav_r": 10.48,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "GFEX.lc",
+          "pair": "60m->15m",
+          "entry_time": "2025-12-22T14:45",
+          "side": "LONG",
+          "net_2tick_r": 3.66,
+          "best_fav_r": 10.07,
+          "exit_reason": "sl_intrabar_retrace"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "120m->10m",
+          "entry_time": "2026-03-17T10:50",
+          "side": "SHORT",
+          "net_2tick_r": 3.31,
+          "best_fav_r": 6.58,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "GFEX.lc",
+          "pair": "120m->30m",
+          "entry_time": "2025-11-12T09:30",
+          "side": "LONG",
+          "net_2tick_r": 3.09,
+          "best_fav_r": 8.41,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "SHFE.br",
+          "pair": "120m->30m",
+          "entry_time": "2024-10-29T21:00",
+          "side": "SHORT",
+          "net_2tick_r": 3.08,
+          "best_fav_r": 5.21,
+          "exit_reason": "leg2_ma20_cross"
+        }
+      ],
+      "true_positive_saved_losers": [
+        {
+          "sym": "CZCE.OI",
+          "pair": "120m->30m",
+          "entry_time": "2025-04-03T14:30",
+          "side": "LONG",
+          "net_2tick_r": -8.86,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "DCE.lh",
+          "pair": "120m->60m",
+          "entry_time": "2023-06-30T09:00",
+          "side": "SHORT",
+          "net_2tick_r": -2.8,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "DCE.jm",
+          "pair": "120m->30m",
+          "entry_time": "2025-04-09T21:30",
+          "side": "SHORT",
+          "net_2tick_r": -2.3,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "INE.sc",
+          "pair": "240m->60m",
+          "entry_time": "2024-06-05T13:00",
+          "side": "SHORT",
+          "net_2tick_r": -2.06,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "DCE.p",
+          "pair": "120m->30m",
+          "entry_time": "2026-03-09T22:30",
+          "side": "LONG",
+          "net_2tick_r": -2.05,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "SHFE.ni",
+          "pair": "120m->60m",
+          "entry_time": "2026-11-03T09:00",
+          "side": "SHORT",
+          "net_2tick_r": -1.83,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "CZCE.OI",
+          "pair": "120m->30m",
+          "entry_time": "2024-03-14T22:30",
+          "side": "LONG",
+          "net_2tick_r": -1.71,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "60m->15m",
+          "entry_time": "2025-11-27T14:15",
+          "side": "LONG",
+          "net_2tick_r": -1.39,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "INE.sc",
+          "pair": "120m->60m",
+          "entry_time": "2026-03-13T23:00",
+          "side": "LONG",
+          "net_2tick_r": -1.36,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "DCE.p",
+          "pair": "120m->30m",
+          "entry_time": "2024-10-25T21:00",
+          "side": "LONG",
+          "net_2tick_r": -1.36,
+          "exit_reason": "sl_gap"
+        }
+      ]
+    },
+    "E-H08": {
+      "description": "E-H08 命中拦截但基线实际大赚的反例（被误杀赢家 Top 10）与成功拦住亏损的正例（Top 10）",
+      "false_positive_killed_winners": [
+        {
+          "sym": "GFEX.lc",
+          "pair": "240m->60m",
+          "entry_time": "2025-11-06T13:00",
+          "side": "LONG",
+          "net_2tick_r": 9.2,
+          "best_fav_r": 30.29,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "INE.sc",
+          "pair": "60m->15m",
+          "entry_time": "2026-04-25T02:15",
+          "side": "LONG",
+          "net_2tick_r": 4.96,
+          "best_fav_r": 11.07,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "CFFEX.IM",
+          "pair": "120m->30m",
+          "entry_time": "2024-01-15T13:00",
+          "side": "SHORT",
+          "net_2tick_r": 3.89,
+          "best_fav_r": 10.54,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.ni",
+          "pair": "120m->10m",
+          "entry_time": "2026-06-08T14:50",
+          "side": "SHORT",
+          "net_2tick_r": 2.67,
+          "best_fav_r": 5.13,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "60m->15m",
+          "entry_time": "2026-11-05T21:15",
+          "side": "SHORT",
+          "net_2tick_r": 2.59,
+          "best_fav_r": 5.79,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "120m->10m",
+          "entry_time": "2026-11-02T14:00",
+          "side": "SHORT",
+          "net_2tick_r": 2.37,
+          "best_fav_r": 5.01,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.OI",
+          "pair": "60m->15m",
+          "entry_time": "2025-09-18T14:45",
+          "side": "LONG",
+          "net_2tick_r": 2.24,
+          "best_fav_r": 4.7,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.ni",
+          "pair": "120m->10m",
+          "entry_time": "2026-04-28T10:30",
+          "side": "LONG",
+          "net_2tick_r": 2.12,
+          "best_fav_r": 4.17,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.br",
+          "pair": "240m->60m",
+          "entry_time": "2025-09-25T13:00",
+          "side": "SHORT",
+          "net_2tick_r": 2.11,
+          "best_fav_r": 4.47,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CFFEX.IM",
+          "pair": "240m->60m",
+          "entry_time": "2025-03-05T14:00",
+          "side": "LONG",
+          "net_2tick_r": 1.22,
+          "best_fav_r": 3.06,
+          "exit_reason": "leg2_ma20_cross"
+        }
+      ],
+      "true_positive_saved_losers": [
+        {
+          "sym": "SHFE.ni",
+          "pair": "120m->10m",
+          "entry_time": "2026-08-12T14:50",
+          "side": "SHORT",
+          "net_2tick_r": -4.06,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "CFFEX.IM",
+          "pair": "240m->60m",
+          "entry_time": "2026-11-09T14:00",
+          "side": "SHORT",
+          "net_2tick_r": -2.28,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "SHFE.ni",
+          "pair": "120m->10m",
+          "entry_time": "2026-03-04T14:50",
+          "side": "SHORT",
+          "net_2tick_r": -2.2,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "CZCE.OI",
+          "pair": "120m->10m",
+          "entry_time": "2026-05-07T14:20",
+          "side": "LONG",
+          "net_2tick_r": -1.63,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "SHFE.br",
+          "pair": "120m->10m",
+          "entry_time": "2026-09-29T09:30",
+          "side": "LONG",
+          "net_2tick_r": -1.54,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "SHFE.ni",
+          "pair": "120m->10m",
+          "entry_time": "2026-08-15T00:30",
+          "side": "SHORT",
+          "net_2tick_r": -1.38,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "GFEX.lc",
+          "pair": "240m->60m",
+          "entry_time": "2025-01-24T14:00",
+          "side": "LONG",
+          "net_2tick_r": -1.25,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SH",
+          "pair": "240m->60m",
+          "entry_time": "2024-12-12T10:00",
+          "side": "SHORT",
+          "net_2tick_r": -1.2,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SH",
+          "pair": "240m->60m",
+          "entry_time": "2025-12-17T14:00",
+          "side": "SHORT",
+          "net_2tick_r": -1.18,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sp",
+          "pair": "240m->60m",
+          "entry_time": "2025-03-11T21:00",
+          "side": "SHORT",
+          "net_2tick_r": -1.15,
+          "exit_reason": "sl_gap"
+        }
+      ]
+    },
+    "E-H11": {
+      "description": "E-H11 命中拦截但基线实际大赚的反例（被误杀赢家 Top 10）与成功拦住亏损的正例（Top 10）",
+      "false_positive_killed_winners": [
+        {
+          "sym": "DCE.jm",
+          "pair": "60m->15m",
+          "entry_time": "2026-08-28T14:45",
+          "side": "LONG",
+          "net_2tick_r": 4.08,
+          "best_fav_r": 11.59,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.br",
+          "pair": "240m->60m",
+          "entry_time": "2025-12-24T13:00",
+          "side": "LONG",
+          "net_2tick_r": 2.67,
+          "best_fav_r": 6.79,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.ao",
+          "pair": "120m->60m",
+          "entry_time": "2025-02-13T14:00",
+          "side": "SHORT",
+          "net_2tick_r": 1.94,
+          "best_fav_r": 4.05,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SH",
+          "pair": "120m->60m",
+          "entry_time": "2026-06-02T22:00",
+          "side": "SHORT",
+          "net_2tick_r": 1.08,
+          "best_fav_r": 2.9,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.ru",
+          "pair": "120m->30m",
+          "entry_time": "2026-08-31T10:30",
+          "side": "LONG",
+          "net_2tick_r": 1.04,
+          "best_fav_r": 2.66,
+          "exit_reason": "sl_normal"
+        }
+      ],
+      "true_positive_saved_losers": [
+        {
+          "sym": "DCE.jm",
+          "pair": "240m->60m",
+          "entry_time": "2025-04-30T13:00",
+          "side": "SHORT",
+          "net_2tick_r": -1.53,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "CZCE.SA",
+          "pair": "240m->60m",
+          "entry_time": "2026-09-29T13:00",
+          "side": "SHORT",
+          "net_2tick_r": -1.5,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SA",
+          "pair": "240m->60m",
+          "entry_time": "2026-04-08T14:00",
+          "side": "SHORT",
+          "net_2tick_r": -1.33,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SA",
+          "pair": "240m->60m",
+          "entry_time": "2026-01-13T10:00",
+          "side": "LONG",
+          "net_2tick_r": -1.29,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sp",
+          "pair": "120m->60m",
+          "entry_time": "2023-06-19T14:00",
+          "side": "LONG",
+          "net_2tick_r": -1.15,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sp",
+          "pair": "120m->30m",
+          "entry_time": "2026-09-07T09:00",
+          "side": "LONG",
+          "net_2tick_r": -1.13,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SA",
+          "pair": "240m->60m",
+          "entry_time": "2022-12-21T09:00",
+          "side": "LONG",
+          "net_2tick_r": -1.11,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "DCE.jm",
+          "pair": "240m->60m",
+          "entry_time": "2026-05-07T13:00",
+          "side": "LONG",
+          "net_2tick_r": -1.07,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "120m->30m",
+          "entry_time": "2025-08-08T22:30",
+          "side": "LONG",
+          "net_2tick_r": -1.04,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.OI",
+          "pair": "240m->60m",
+          "entry_time": "2024-01-08T14:00",
+          "side": "SHORT",
+          "net_2tick_r": -1.03,
+          "exit_reason": "sl_normal"
+        }
+      ]
+    },
+    "E-H12": {
+      "description": "E-H12 命中拦截但基线实际大赚的反例（被误杀赢家 Top 10）与成功拦住亏损的正例（Top 10）",
+      "false_positive_killed_winners": [
+        {
+          "sym": "CZCE.SH",
+          "pair": "120m->30m",
+          "entry_time": "2024-07-15T13:30",
+          "side": "SHORT",
+          "net_2tick_r": 1.03,
+          "best_fav_r": 2.25,
+          "exit_reason": "sl_normal"
+        }
+      ],
+      "true_positive_saved_losers": [
+        {
+          "sym": "SHFE.ni",
+          "pair": "120m->30m",
+          "entry_time": "2024-10-31T21:30",
+          "side": "SHORT",
+          "net_2tick_r": -1.03,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "120m->10m",
+          "entry_time": "2026-09-04T21:50",
+          "side": "SHORT",
+          "net_2tick_r": -1.02,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CFFEX.IM",
+          "pair": "60m->15m",
+          "entry_time": "2025-05-12T14:00",
+          "side": "LONG",
+          "net_2tick_r": -1.02,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "120m->10m",
+          "entry_time": "2026-03-24T11:00",
+          "side": "SHORT",
+          "net_2tick_r": -1.01,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "DCE.p",
+          "pair": "240m->60m",
+          "entry_time": "2022-03-10T21:00",
+          "side": "LONG",
+          "net_2tick_r": -1.01,
+          "exit_reason": "sl_normal"
+        }
+      ]
+    },
+    "E-H05": {
+      "description": "E-H05 扩招新放入但最终亏损的反例（Top 10）与新放入大赚的正例（Top 10）",
+      "false_positive_added_losers": [
+        {
+          "sym": "SHFE.ni",
+          "pair": "120m->30m",
+          "entry_time": "2024-11-15T14:00",
+          "side": "SHORT",
+          "branch": "M35_Unlock",
+          "dist_m20": 2.365,
+          "net_2tick_r": -1.45,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "CZCE.SA",
+          "pair": "240m->60m",
+          "entry_time": "2026-07-08T22:00",
+          "side": "SHORT",
+          "branch": "D1_Ext_250",
+          "dist_m20": 1.845,
+          "net_2tick_r": -1.29,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "INE.sc",
+          "pair": "240m->60m",
+          "entry_time": "2026-08-19T09:00",
+          "side": "LONG",
+          "branch": "D1_Ext_250",
+          "dist_m20": 1.96,
+          "net_2tick_r": -1.25,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "INE.sc",
+          "pair": "120m->60m",
+          "entry_time": "2026-08-19T09:00",
+          "side": "LONG",
+          "branch": "M35_Unlock",
+          "dist_m20": 1.96,
+          "net_2tick_r": -1.25,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "INE.sc",
+          "pair": "120m->60m",
+          "entry_time": "2026-01-08T01:00",
+          "side": "SHORT",
+          "branch": "M35_Unlock",
+          "dist_m20": 2.21,
+          "net_2tick_r": -1.23,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "SHFE.ru",
+          "pair": "240m->60m",
+          "entry_time": "2023-07-07T21:00",
+          "side": "LONG",
+          "branch": "D1_Ext_250",
+          "dist_m20": 1.893,
+          "net_2tick_r": -1.16,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SA",
+          "pair": "120m->30m",
+          "entry_time": "2025-11-20T13:30",
+          "side": "SHORT",
+          "branch": "D1_Ext_250",
+          "dist_m20": 1.789,
+          "net_2tick_r": -1.14,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.br",
+          "pair": "120m->60m",
+          "entry_time": "2026-05-06T09:00",
+          "side": "LONG",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.184,
+          "net_2tick_r": -1.14,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "SHFE.ru",
+          "pair": "120m->60m",
+          "entry_time": "2023-06-08T14:00",
+          "side": "LONG",
+          "branch": "M35_Unlock",
+          "dist_m20": 1.865,
+          "net_2tick_r": -1.13,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.br",
+          "pair": "120m->60m",
+          "entry_time": "2025-01-14T13:00",
+          "side": "LONG",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.061,
+          "net_2tick_r": -1.12,
+          "exit_reason": "sl_normal"
+        }
+      ],
+      "true_positive_added_winners": [
+        {
+          "sym": "DCE.lh",
+          "pair": "240m->60m",
+          "entry_time": "2025-09-22T13:00",
+          "side": "SHORT",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.178,
+          "net_2tick_r": 9.68,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "DCE.lh",
+          "pair": "120m->60m",
+          "entry_time": "2025-09-22T13:00",
+          "side": "SHORT",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.178,
+          "net_2tick_r": 9.68,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "CZCE.SH",
+          "pair": "240m->60m",
+          "entry_time": "2026-09-30T14:00",
+          "side": "SHORT",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.086,
+          "net_2tick_r": 8.68,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "CZCE.SH",
+          "pair": "120m->60m",
+          "entry_time": "2026-09-30T14:00",
+          "side": "SHORT",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.086,
+          "net_2tick_r": 8.68,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "CZCE.SH",
+          "pair": "120m->30m",
+          "entry_time": "2026-10-15T14:30",
+          "side": "SHORT",
+          "branch": "D1_Ext_250",
+          "dist_m20": 1.888,
+          "net_2tick_r": 6.97,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "INE.sc",
+          "pair": "120m->60m",
+          "entry_time": "2025-06-13T01:00",
+          "side": "LONG",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.324,
+          "net_2tick_r": 6.67,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "INE.sc",
+          "pair": "120m->30m",
+          "entry_time": "2025-01-10T14:00",
+          "side": "LONG",
+          "branch": "M35_Unlock",
+          "dist_m20": 1.864,
+          "net_2tick_r": 6.1,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "INE.sc",
+          "pair": "120m->60m",
+          "entry_time": "2025-06-09T22:00",
+          "side": "LONG",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.496,
+          "net_2tick_r": 5.68,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.OI",
+          "pair": "60m->15m",
+          "entry_time": "2025-12-08T09:00",
+          "side": "SHORT",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.082,
+          "net_2tick_r": 4.32,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "SHFE.ru",
+          "pair": "120m->60m",
+          "entry_time": "2023-08-31T21:00",
+          "side": "LONG",
+          "branch": "D1_Ext_250",
+          "dist_m20": 2.182,
+          "net_2tick_r": 4.13,
+          "exit_reason": "sl_normal"
+        }
+      ]
+    },
+    "E-H03": {
+      "description": "E-H03 扩招新放入但最终亏损的反例（Top 10）与新放入大赚的正例（Top 10）",
+      "false_positive_added_losers": [
+        {
+          "sym": "INE.sc",
+          "pair": "60m->15m",
+          "entry_time": "2026-08-19T13:30",
+          "side": "LONG",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 1.005,
+          "net_2tick_r": -3.36,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "120m->60m",
+          "entry_time": "2024-10-25T11:00",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.611,
+          "net_2tick_r": -1.53,
+          "exit_reason": "sl_gap"
+        },
+        {
+          "sym": "DCE.lh",
+          "pair": "240m->60m",
+          "entry_time": "2023-11-21T09:00",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": -0.144,
+          "net_2tick_r": -1.17,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.br",
+          "pair": "60m->15m",
+          "entry_time": "2026-03-30T22:00",
+          "side": "LONG",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.352,
+          "net_2tick_r": -1.14,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SH",
+          "pair": "240m->60m",
+          "entry_time": "2024-05-15T11:00",
+          "side": "LONG",
+          "branch": "PS1_PostStop12",
+          "dist_m20": -0.067,
+          "net_2tick_r": -1.13,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.ao",
+          "pair": "120m->30m",
+          "entry_time": "2024-10-15T10:00",
+          "side": "LONG",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.19,
+          "net_2tick_r": -1.12,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "DCE.jm",
+          "pair": "120m->60m",
+          "entry_time": "2025-04-15T10:00",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.06,
+          "net_2tick_r": -1.12,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sp",
+          "pair": "120m->30m",
+          "entry_time": "2025-07-15T14:30",
+          "side": "LONG",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 1.006,
+          "net_2tick_r": -1.11,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "DCE.jm",
+          "pair": "120m->10m",
+          "entry_time": "2026-09-30T13:30",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.671,
+          "net_2tick_r": -1.11,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sp",
+          "pair": "120m->30m",
+          "entry_time": "2024-03-22T11:00",
+          "side": "LONG",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.753,
+          "net_2tick_r": -1.1,
+          "exit_reason": "sl_normal"
+        }
+      ],
+      "true_positive_added_winners": [
+        {
+          "sym": "DCE.jm",
+          "pair": "120m->60m",
+          "entry_time": "2023-04-19T11:00",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": -0.185,
+          "net_2tick_r": 13.05,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "120m->60m",
+          "entry_time": "2023-08-04T11:00",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.02,
+          "net_2tick_r": 4.84,
+          "exit_reason": "leg2_ma20_cross"
+        },
+        {
+          "sym": "SHFE.ao",
+          "pair": "120m->60m",
+          "entry_time": "2023-12-27T09:00",
+          "side": "LONG",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.729,
+          "net_2tick_r": 4.53,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "GFEX.lc",
+          "pair": "60m->15m",
+          "entry_time": "2026-09-10T14:30",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.574,
+          "net_2tick_r": 3.76,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SH",
+          "pair": "240m->60m",
+          "entry_time": "2024-05-16T13:00",
+          "side": "LONG",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.396,
+          "net_2tick_r": 3.53,
+          "exit_reason": "sl_intrabar_retrace"
+        },
+        {
+          "sym": "CZCE.OI",
+          "pair": "240m->60m",
+          "entry_time": "2025-08-07T21:00",
+          "side": "LONG",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.361,
+          "net_2tick_r": 3.45,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "DCE.jm",
+          "pair": "240m->60m",
+          "entry_time": "2024-11-25T11:00",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 1.072,
+          "net_2tick_r": 3.28,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.sn",
+          "pair": "240m->60m",
+          "entry_time": "2023-03-15T22:00",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.68,
+          "net_2tick_r": 2.29,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "CZCE.SH",
+          "pair": "120m->10m",
+          "entry_time": "2026-04-07T09:50",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": -0.225,
+          "net_2tick_r": 2.25,
+          "exit_reason": "sl_normal"
+        },
+        {
+          "sym": "SHFE.ni",
+          "pair": "240m->60m",
+          "entry_time": "2024-10-28T11:00",
+          "side": "SHORT",
+          "branch": "PS1_PostStop12",
+          "dist_m20": 0.618,
+          "net_2tick_r": 2.22,
+          "exit_reason": "sl_normal"
+        }
+      ]
+    }
+  },
+  "sections": [
+    {
+      "heading": "Batch 2 Declaration & Anti-Lookahead Pre-Flight Check",
+      "bullets": [
+        "本批共测试 `6` 条入场规则（对照基线 `E-0` 不计入检验次数；其中拦截类 `4` 条：`E-H06`、`E-H08`、`E-H11`、`E-H12`；扩招加单类 `2` 条：`E-H05`、`E-H03`）。离场全部固定为现役 `X-0` (`X2_stag48_unlim_runner`)。",
+        "所有参数严格执行 2026-11-10 测试方案预登记原样版本，跑前 `0` 调参、跑后 `0` 改参；数据截点钉死 `2026-11-10T15:00:00+08:00`（与 Run `60` 一致，基线 `E-0` 固定账户 `1791` 笔，全量 `S3` 合格信号池 `2907` 笔）。",
+        "防偷看锚定截断核验（`anchored_entry_check`）：核验 `490` 次入场时刻截断重算，门控与信号不一致数 = `0`。",
+        "反向错位变异检验（`negative_mutation_check`）：将大小周期索引故意后移 `1` 根制造偷看，在 `9` 次受影响判定中捕获 `9` 次差异，防偷看测试有效。"
+      ]
+    },
+    {
+      "heading": "1. 拦截类假说（4 条：E-H06 / E-H08 / E-H11 / E-H12）逐笔配对与误杀赢家审计表",
+      "bullets": [
+        "表中 `Vetoed Net2t SumR` 与 `Vetoed AvgR` 为被该规则拦掉的那些基线信号原本在 `X-0` 下的净收益（数值越负说明拦掉的确实是亏损单；若为正说明被拦掉的整体反而赚钱）。`z (Chg)` 为拦掉这批单子对基线的逐笔配对改善显著性（即 `-z_veto`）。"
+      ],
+      "table": {
+        "columns": [
+          [
+            "scheme",
+            "Scheme"
+          ],
+          [
+            "k1_veto_n",
+            "K1 Vetoed N"
+          ],
+          [
+            "k1_veto_sum",
+            "Vetoed Net2t SumR"
+          ],
+          [
+            "k1_veto_avg",
+            "Vetoed AvgR±cSE"
+          ],
+          [
+            "k1_z_chg",
+            "z (Chg)"
+          ],
+          [
+            "saved_vs_killed",
+            "SavedLose/KilledWin"
+          ],
+          [
+            "killed_ge3r",
+            "Killed >=3R (SumR)"
+          ],
+          [
+            "s3_veto_n",
+            "All S3 Veto N"
+          ],
+          [
+            "s3_veto_sum",
+            "All S3 Veto SumR"
+          ],
+          [
+            "s3_z_chg",
+            "All S3 z"
+          ],
+          [
+            "u7_delta",
+            "Unseen7 ΔR"
+          ],
+          [
+            "p3_delta",
+            "P3 ΔR"
+          ],
+          [
+            "dyn_net2t",
+            "Dyn K1 Net2t (ΔR)"
+          ],
+          [
+            "eq_dd_net2t",
+            "Equal-DD Net2t"
+          ],
+          [
+            "gate",
+            "D-17/D-18 Gate"
+          ]
+        ],
+        "rows": [
+          {
+            "scheme": "E-H06",
+            "k1_veto_n": 235,
+            "k1_veto_sum": "-21.76",
+            "k1_veto_avg": "-0.093±0.113",
+            "k1_z_chg": "+0.82",
+            "saved_vs_killed": "155/80",
+            "killed_ge3r": "12 (+51.98)",
+            "s3_veto_n": 317,
+            "s3_veto_sum": "-22.88",
+            "s3_z_chg": "+0.68",
+            "u7_delta": "-19.22",
+            "p3_delta": "-2.82",
+            "dyn_net2t": "+244.91 (+18.94)",
+            "eq_dd_net2t": "+223.31",
+            "gate": "FAIL"
+          },
+          {
+            "scheme": "E-H08",
+            "k1_veto_n": 95,
+            "k1_veto_sum": "-21.23",
+            "k1_veto_avg": "-0.223±0.183",
+            "k1_z_chg": "+1.22",
+            "saved_vs_killed": "65/30",
+            "killed_ge3r": "3 (+18.05)",
+            "s3_veto_n": 119,
+            "s3_veto_sum": "-19.13",
+            "s3_z_chg": "+0.93",
+            "u7_delta": "+6.81",
+            "p3_delta": "+12.86",
+            "dyn_net2t": "+253.05 (+27.08)",
+            "eq_dd_net2t": "+270.83",
+            "gate": "FAIL"
+          },
+          {
+            "scheme": "E-H11",
+            "k1_veto_n": 24,
+            "k1_veto_sum": "-6.62",
+            "k1_veto_avg": "-0.276±0.307",
+            "k1_z_chg": "+0.90",
+            "saved_vs_killed": "17/7",
+            "killed_ge3r": "1 (+4.08)",
+            "s3_veto_n": 37,
+            "s3_veto_sum": "+4.73",
+            "s3_z_chg": "-0.30",
+            "u7_delta": "-5.68",
+            "p3_delta": "-1.48",
+            "dyn_net2t": "+226.35 (+0.38)",
+            "eq_dd_net2t": "+221.76",
+            "gate": "FAIL"
+          },
+          {
+            "scheme": "E-H12",
+            "k1_veto_n": 6,
+            "k1_veto_sum": "-4.05",
+            "k1_veto_avg": "-0.676±0.340",
+            "k1_z_chg": "+1.99",
+            "saved_vs_killed": "5/1",
+            "killed_ge3r": "0 (+0.00)",
+            "s3_veto_n": 7,
+            "s3_veto_sum": "-5.09",
+            "s3_z_chg": "+2.49",
+            "u7_delta": "+0.00",
+            "p3_delta": "+1.02",
+            "dyn_net2t": "+230.03 (+4.06)",
+            "eq_dd_net2t": "+235.37",
+            "gate": "FAIL"
+          }
+        ]
+      }
+    },
+    {
+      "heading": "2. 拦截类假说误杀的最大赢家清单（各方案被拦掉的前 5 大盈利单）",
+      "table": {
+        "columns": [
+          [
+            "scheme",
+            "Scheme"
+          ],
+          [
+            "sym",
+            "Symbol"
+          ],
+          [
+            "pair",
+            "Pair"
+          ],
+          [
+            "entry_time",
+            "Entry Time"
+          ],
+          [
+            "side",
+            "Side"
+          ],
+          [
+            "net2t_r",
+            "Baseline Net-2t R"
+          ],
+          [
+            "mfe_r",
+            "MFE R"
+          ],
+          [
+            "reason",
+            "Exit Reason"
+          ]
+        ],
+        "rows": [
+          {
+            "scheme": "E-H06",
+            "sym": "GFEX.lc",
+            "pair": "120m->60m",
+            "entry_time": "2023-09-12T14:00",
+            "side": "SHORT",
+            "net2t_r": "+6.71",
+            "mfe_r": "+14.33",
+            "reason": "leg2_ma20_cross"
+          },
+          {
+            "scheme": "E-H06",
+            "sym": "SHFE.ni",
+            "pair": "60m->15m",
+            "entry_time": "2026-09-15T13:45",
+            "side": "SHORT",
+            "net2t_r": "+5.80",
+            "mfe_r": "+17.80",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H06",
+            "sym": "SHFE.ru",
+            "pair": "240m->60m",
+            "entry_time": "2024-03-12T09:00",
+            "side": "LONG",
+            "net2t_r": "+5.68",
+            "mfe_r": "+12.87",
+            "reason": "leg2_ma20_cross"
+          },
+          {
+            "scheme": "E-H06",
+            "sym": "DCE.lh",
+            "pair": "240m->60m",
+            "entry_time": "2024-12-06T11:00",
+            "side": "SHORT",
+            "net2t_r": "+5.60",
+            "mfe_r": "+13.40",
+            "reason": "leg2_ma20_cross"
+          },
+          {
+            "scheme": "E-H06",
+            "sym": "CFFEX.IM",
+            "pair": "240m->60m",
+            "entry_time": "2024-01-19T14:00",
+            "side": "SHORT",
+            "net2t_r": "+4.52",
+            "mfe_r": "+12.85",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H08",
+            "sym": "GFEX.lc",
+            "pair": "240m->60m",
+            "entry_time": "2025-11-06T13:00",
+            "side": "LONG",
+            "net2t_r": "+9.20",
+            "mfe_r": "+30.29",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H08",
+            "sym": "INE.sc",
+            "pair": "60m->15m",
+            "entry_time": "2026-04-25T02:15",
+            "side": "LONG",
+            "net2t_r": "+4.96",
+            "mfe_r": "+11.07",
+            "reason": "leg2_ma20_cross"
+          },
+          {
+            "scheme": "E-H08",
+            "sym": "CFFEX.IM",
+            "pair": "120m->30m",
+            "entry_time": "2024-01-15T13:00",
+            "side": "SHORT",
+            "net2t_r": "+3.89",
+            "mfe_r": "+10.54",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H08",
+            "sym": "SHFE.ni",
+            "pair": "120m->10m",
+            "entry_time": "2026-06-08T14:50",
+            "side": "SHORT",
+            "net2t_r": "+2.67",
+            "mfe_r": "+5.13",
+            "reason": "leg2_ma20_cross"
+          },
+          {
+            "scheme": "E-H08",
+            "sym": "SHFE.sn",
+            "pair": "60m->15m",
+            "entry_time": "2026-11-05T21:15",
+            "side": "SHORT",
+            "net2t_r": "+2.59",
+            "mfe_r": "+5.79",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H11",
+            "sym": "DCE.jm",
+            "pair": "60m->15m",
+            "entry_time": "2026-08-28T14:45",
+            "side": "LONG",
+            "net2t_r": "+4.08",
+            "mfe_r": "+11.59",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H11",
+            "sym": "SHFE.br",
+            "pair": "240m->60m",
+            "entry_time": "2025-12-24T13:00",
+            "side": "LONG",
+            "net2t_r": "+2.67",
+            "mfe_r": "+6.79",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H11",
+            "sym": "SHFE.ao",
+            "pair": "120m->60m",
+            "entry_time": "2025-02-13T14:00",
+            "side": "SHORT",
+            "net2t_r": "+1.94",
+            "mfe_r": "+4.05",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H11",
+            "sym": "CZCE.SH",
+            "pair": "120m->60m",
+            "entry_time": "2026-06-02T22:00",
+            "side": "SHORT",
+            "net2t_r": "+1.08",
+            "mfe_r": "+2.90",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H11",
+            "sym": "SHFE.ru",
+            "pair": "120m->30m",
+            "entry_time": "2026-08-31T10:30",
+            "side": "LONG",
+            "net2t_r": "+1.04",
+            "mfe_r": "+2.66",
+            "reason": "sl_normal"
+          },
+          {
+            "scheme": "E-H12",
+            "sym": "CZCE.SH",
+            "pair": "120m->30m",
+            "entry_time": "2024-07-15T13:30",
+            "side": "SHORT",
+            "net2t_r": "+1.03",
+            "mfe_r": "+2.25",
+            "reason": "sl_normal"
+          }
+        ]
+      }
+    },
+    {
+      "heading": "3. 扩招加单类假说（2 条：E-H05 深扇区 2.50 / E-H03 止损后 12 根 PS1）新增单质量与 K=1 挤占审计表",
+      "bullets": [
+        "`Added S3` 列展示纯粹新增信号的独立表现及同点反手（`True Flip`）；`Entered K1` 与 `Displaced K1` 展示合入单品种 `K=1` 账户后新进场的单子与被挤掉的基线单。",
+        "【Run `63` 复验更正说明】`E-H05` 的两个设计样本 `STR_V2_0012/S_0005`（`240m`）与 `STR_V2_0012/S_0325`（`120m`）均为碳酸锂（`GFEX.lc`）。若将 `GFEX.lc`（新增 `19` 笔，合计 `+18.53R`）从 `Pure Unseen 7` 中剔除，则 `E-H05` 在专属未见品种 `Unseen 6 (Ex-sn, Ex-lc)` 上新增 `101` 笔，合计 `+60.39R`（均值 `+0.598R`，`z=+1.79`）；在 `Unseen 7 (Run46 Ex-lc，含 SHFE.sn)` 上新增 `113` 笔，合计 `+56.55R`（均值 `+0.500R`，`z=+1.65`）。"
+      ],
+      "table": {
+        "columns": [
+          [
+            "scheme",
+            "Scheme"
+          ],
+          [
+            "added_n",
+            "Added S3 N"
+          ],
+          [
+            "added_net1t",
+            "Added Net1t SumR"
+          ],
+          [
+            "added_net2t",
+            "Added Net2t SumR"
+          ],
+          [
+            "added_avg",
+            "Added AvgR±cSE"
+          ],
+          [
+            "added_z",
+            "Added z"
+          ],
+          [
+            "flip_net2t",
+            "Flip Added SumR (Avg)"
+          ],
+          [
+            "entered_k1",
+            "Entered K1 N (SumR)"
+          ],
+          [
+            "displaced_k1",
+            "Displaced K1 N (SumR)"
+          ],
+          [
+            "acct_delta",
+            "K1 ΔNet2t (z)"
+          ],
+          [
+            "u7_sum",
+            "Added Unseen7 R"
+          ],
+          [
+            "p3_sum",
+            "Added P3 R"
+          ],
+          [
+            "eq_dd_net2t",
+            "Equal-DD Net2t"
+          ],
+          [
+            "gate",
+            "D-17/D-18 Gate"
+          ]
+        ],
+        "rows": [
+          {
+            "scheme": "E-H05",
+            "added_n": 235,
+            "added_net1t": "+88.23",
+            "added_net2t": "+81.14",
+            "added_avg": "+0.345±0.167",
+            "added_z": "+2.07",
+            "flip_net2t": "-49.07 (-0.209)",
+            "entered_k1": "162 (+53.73)",
+            "displaced_k1": "57 (+16.66)",
+            "acct_delta": "+37.08 (z=+1.09)",
+            "u7_sum": "+78.91",
+            "p3_sum": "+19.82",
+            "eq_dd_net2t": "+265.82",
+            "gate": "FAIL"
+          },
+          {
+            "scheme": "E-H03",
+            "added_n": 67,
+            "added_net1t": "+27.92",
+            "added_net2t": "+25.46",
+            "added_avg": "+0.380±0.287",
+            "added_z": "+1.32",
+            "flip_net2t": "-31.39 (-0.468)",
+            "entered_k1": "47 (+25.01)",
+            "displaced_k1": "15 (-2.83)",
+            "acct_delta": "+27.84 (z=+1.54)",
+            "u7_sum": "+12.75",
+            "p3_sum": "+1.61",
+            "eq_dd_net2t": "+261.71",
+            "gate": "FAIL"
+          }
+        ]
+      }
+    },
+    {
+      "heading": "4. 按周期对拆解（动态 K=1 账户 · Net-2t SumR 及相对 E-0 差值 ΔR）",
+      "table": {
+        "columns": [
+          [
+            "pair",
+            "Pair"
+          ],
+          [
+            "n_base",
+            "Base N"
+          ],
+          [
+            "E-0",
+            "E-0"
+          ],
+          [
+            "E-H06",
+            "E-H06"
+          ],
+          [
+            "E-H08",
+            "E-H08"
+          ],
+          [
+            "E-H11",
+            "E-H11"
+          ],
+          [
+            "E-H12",
+            "E-H12"
+          ],
+          [
+            "E-H05",
+            "E-H05"
+          ],
+          [
+            "E-H03",
+            "E-H03"
+          ]
+        ],
+        "rows": [
+          {
+            "pair": "240m->60m",
+            "n_base": 576,
+            "E-0": "+109.64 (+0.00)",
+            "E-H06": "+107.88 (-1.76)",
+            "E-H08": "+110.45 (+0.81)",
+            "E-H11": "+111.18 (+1.54)",
+            "E-H12": "+109.59 (-0.05)",
+            "E-H05": "+128.72 (+19.08)",
+            "E-H03": "+118.08 (+8.44)"
+          },
+          {
+            "pair": "120m->60m",
+            "n_base": 358,
+            "E-0": "+44.79 (+0.00)",
+            "E-H06": "+43.29 (-1.50)",
+            "E-H08": "+39.55 (-5.24)",
+            "E-H11": "+43.94 (-0.85)",
+            "E-H12": "+45.84 (+1.05)",
+            "E-H05": "+50.70 (+5.91)",
+            "E-H03": "+61.76 (+16.97)"
+          },
+          {
+            "pair": "120m->30m",
+            "n_base": 417,
+            "E-0": "+17.23 (+0.00)",
+            "E-H06": "+26.92 (+9.69)",
+            "E-H08": "+20.17 (+2.94)",
+            "E-H11": "+20.43 (+3.20)",
+            "E-H12": "+17.23 (+0.00)",
+            "E-H05": "+32.59 (+15.36)",
+            "E-H03": "+19.70 (+2.47)"
+          },
+          {
+            "pair": "60m->15m",
+            "n_base": 267,
+            "E-0": "+30.32 (+0.00)",
+            "E-H06": "+45.00 (+14.68)",
+            "E-H08": "+39.51 (+9.19)",
+            "E-H11": "+25.12 (-5.20)",
+            "E-H12": "+31.33 (+1.01)",
+            "E-H05": "+23.35 (-6.97)",
+            "E-H03": "+28.19 (-2.13)"
+          },
+          {
+            "pair": "120m->10m",
+            "n_base": 173,
+            "E-0": "+23.99 (+0.00)",
+            "E-H06": "+21.81 (-2.18)",
+            "E-H08": "+43.36 (+19.37)",
+            "E-H11": "+25.68 (+1.69)",
+            "E-H12": "+26.02 (+2.03)",
+            "E-H05": "+27.68 (+3.69)",
+            "E-H03": "+26.07 (+2.08)"
+          }
+        ]
+      }
+    },
+    {
+      "heading": "5. P1 / P2 / P3 三段时间切分与未参与设计品种（Unseen 7 & Unseen 8）账户表现",
+      "bullets": [
+        "`Pure Unseen 7 (Ex-sn)`（`7` 个未参与设计品种，不含 `SHFE.sn`）：`CZCE.SH`、`DCE.lh`、`GFEX.lc`、`INE.sc`、`SHFE.ao`、`SHFE.br`、`SHFE.ni`。",
+        "`Run46 Unseen 8`（`8` 个品种，含 `SHFE.sn`）：`CZCE.SH`、`DCE.lh`、`GFEX.lc`、`INE.sc`、`SHFE.ao`、`SHFE.br`、`SHFE.ni`、`SHFE.sn`。",
+        "【`E-H05` 专属未见品种（剔除 `GFEX.lc`）账户表现】在 `Unseen 6 (Ex-sn, Ex-lc)` 上，基线 `E-0` 账户净收益为 `+124.61R`，`E-H05` 账户为 `+140.75R`（差值 `+16.14R`）；在 `Unseen 7 (Run46 Ex-lc)` 上，基线 `E-0` 账户为 `+144.24R`，`E-H05` 账户为 `+159.67R`（差值 `+15.43R`）。"
+      ],
+      "table": {
+        "columns": [
+          [
+            "scheme",
+            "Scheme"
+          ],
+          [
+            "p1",
+            "P1 (<2025-06-01) Net2t (ΔR)"
+          ],
+          [
+            "p2",
+            "P2 (2025-06-01~2026-07-01) Net2t (ΔR)"
+          ],
+          [
+            "p3",
+            "P3 (>=2026-07-01) Net2t (ΔR)"
+          ],
+          [
+            "u7",
+            "Pure Unseen 7 (Ex-sn) Net2t (ΔR)"
+          ],
+          [
+            "u8",
+            "Run46 Unseen 8 Net2t (ΔR)"
+          ]
+        ],
+        "rows": [
+          {
+            "scheme": "E-0",
+            "p1": "+79.33 (+0.00)",
+            "p2": "+83.43 (+0.00)",
+            "p3": "+63.21 (+0.00)",
+            "u7": "+171.85 (+0.00)",
+            "u8": "+191.48 (+0.00)"
+          },
+          {
+            "scheme": "E-H06",
+            "p1": "+86.77 (+7.44)",
+            "p2": "+101.81 (+18.38)",
+            "p3": "+56.33 (-6.88)",
+            "u7": "+165.12 (-6.73)",
+            "u8": "+187.25 (-4.23)"
+          },
+          {
+            "scheme": "E-H08",
+            "p1": "+90.65 (+11.32)",
+            "p2": "+82.86 (-0.57)",
+            "p3": "+79.53 (+16.32)",
+            "u7": "+180.27 (+8.42)",
+            "u8": "+203.92 (+12.44)"
+          },
+          {
+            "scheme": "E-H11",
+            "p1": "+80.87 (+1.54)",
+            "p2": "+83.83 (+0.40)",
+            "p3": "+61.64 (-1.57)",
+            "u7": "+165.86 (-5.99)",
+            "u8": "+189.57 (-1.91)"
+          },
+          {
+            "scheme": "E-H12",
+            "p1": "+81.35 (+2.02)",
+            "p2": "+84.44 (+1.01)",
+            "p3": "+64.23 (+1.02)",
+            "u7": "+171.86 (+0.01)",
+            "u8": "+193.51 (+2.03)"
+          },
+          {
+            "scheme": "E-H05",
+            "p1": "+101.22 (+21.89)",
+            "p2": "+101.85 (+18.42)",
+            "p3": "+59.97 (-3.24)",
+            "u7": "+194.37 (+22.52)",
+            "u8": "+213.29 (+21.81)"
+          },
+          {
+            "scheme": "E-H03",
+            "p1": "+100.46 (+21.13)",
+            "p2": "+89.79 (+6.36)",
+            "p3": "+63.55 (+0.34)",
+            "u7": "+175.27 (+3.42)",
+            "u8": "+196.70 (+5.22)"
+          }
+        ]
+      }
+    },
+    {
+      "heading": "6. Run 63 复验三项订正：按周期对按 Seed 合并随机对照（毛 R 与扣 2 tick 净 R 双口径）、反手口径统一及 120m->10m 漂移根因",
+      "bullets": [
+        "① 按周期对随机对照订正：顶部 `Per-Timeframe Pair Breakdown` 现已与 Run `60` 完全统一（先按 `seed` 合并 `15` 个品种的总 R 与笔数再计算整体 `z_avgR`，消除各品种独立 `z` 直接平均导致的压缩，且统一为毛 R vs 毛 R）。下表同时列出 `30` seeds 毛 R、`200` seeds 毛 R 以及 `200` seeds 扣 `2` tick 净 R（策略净 R vs 随机净 R 同口径）对照。",
+        "② 同点反手（`True Flip`）口径说明：顶部主表与 Run `60` 统一采用「先 `Safe_Pyramiding` 再过 `S3` 门控（`stop_ticks>=14` 且非逆大河）」的毛 R 与扣 `2` tick 净 R；下表一并展示两种口径。",
+        "③ `120m->10m` 随机对照跨进程微差（`-2.64R` vs `-1.55R`）根因查明：`core_v1` 与 `Run 62` 代码本身不存在无序集合遍历；原因是 `15` 个品种中唯独 `KQ.i@SHFE.sn` 在 `market-data/curated/tianqin/` 下无静态历史 CSV，`data_adapter.bars` 仅从 `runtime/state/tianqin-live-market/bars/KQ.i@SHFE.sn/10m.json`（天勤约 `8000` 根滑动窗口）读取。虽然 `data_cutoff` 锁死了右端截点（`<= 2026-11-10T15:00:00+08:00`），但实盘采集器在盘中滚动更新 `8000` 根缓存时，左端最早日期被挤掉 `2` 根 K 线，导致 `SHFE.sn` `120m->10m` 的 `env_pool` 长度从 `2662` 变为 `2660`，改变了 `rng.shuffle` 序列。"
+      ],
+      "table": {
+        "columns": [
+          [
+            "pair",
+            "Pair"
+          ],
+          [
+            "n",
+            "Strat N"
+          ],
+          [
+            "strat_gross",
+            "Strat Gross Sum (Avg)"
+          ],
+          [
+            "strat_net2t",
+            "Strat Net-2t Sum (Avg)"
+          ],
+          [
+            "rand30_gross",
+            "Rand 30-Seed Gross p50 (z)"
+          ],
+          [
+            "rand200_gross",
+            "Rand 200-Seed Gross p50 (z)"
+          ],
+          [
+            "rand200_net2t",
+            "Rand 200-Seed Net-2t p50 (z)"
+          ],
+          [
+            "flip_gross_s3",
+            "Flip Gross Sum (Avg)"
+          ],
+          [
+            "flip_net2t_s3",
+            "Flip Net-2t Sum (Avg)"
+          ]
+        ],
+        "rows": [
+          {
+            "pair": "240m->60m",
+            "n": 669,
+            "strat_gross": "+183.75 (+0.275)",
+            "strat_net2t": "+128.09 (+0.191)",
+            "rand30_gross": "+63.56 (z=+2.079)",
+            "rand200_gross": "+72.15 (z=+2.032)",
+            "rand200_net2t": "-1.78 (z=+2.383)",
+            "flip_gross_s3": "-94.23 (-0.143)",
+            "flip_net2t_s3": "-149.39 (-0.226)"
+          },
+          {
+            "pair": "120m->60m",
+            "n": 744,
+            "strat_gross": "+175.19 (+0.235)",
+            "strat_net2t": "+114.30 (+0.154)",
+            "rand30_gross": "+91.09 (z=+2.029)",
+            "rand200_gross": "+83.44 (z=+1.867)",
+            "rand200_net2t": "+2.56 (z=+2.322)",
+            "flip_gross_s3": "-83.10 (-0.110)",
+            "flip_net2t_s3": "-145.21 (-0.192)"
+          },
+          {
+            "pair": "120m->30m",
+            "n": 583,
+            "strat_gross": "+71.61 (+0.123)",
+            "strat_net2t": "+33.26 (+0.057)",
+            "rand30_gross": "+32.90 (z=+0.898)",
+            "rand200_gross": "+43.74 (z=+0.641)",
+            "rand200_net2t": "-31.96 (z=+1.525)",
+            "flip_gross_s3": "-2.72 (-0.005)",
+            "flip_net2t_s3": "-41.06 (-0.071)"
+          },
+          {
+            "pair": "60m->15m",
+            "n": 361,
+            "strat_gross": "+84.99 (+0.235)",
+            "strat_net2t": "+59.54 (+0.165)",
+            "rand30_gross": "+31.16 (z=+1.197)",
+            "rand200_gross": "+38.41 (z=+1.122)",
+            "rand200_net2t": "-17.22 (z=+1.935)",
+            "flip_gross_s3": "-9.14 (-0.026)",
+            "flip_net2t_s3": "-33.69 (-0.095)"
+          },
+          {
+            "pair": "120m->10m",
+            "n": 271,
+            "strat_gross": "+79.20 (+0.292)",
+            "strat_net2t": "+61.09 (+0.225)",
+            "rand30_gross": "+5.59 (z=+2.859)",
+            "rand200_gross": "+4.24 (z=+2.358)",
+            "rand200_net2t": "-34.42 (z=+3.018)",
+            "flip_gross_s3": "-48.98 (-0.189)",
+            "flip_net2t_s3": "-66.26 (-0.256)"
+          }
+        ]
+      }
+    }
+  ],
+  "run63_corrections_audit": {
+    "n_seeds_30": 30,
+    "n_seeds_200": 200,
+    "1_by_pair_random_and_flip": "Unified with Run 60: random baseline aggregates across all 15 symbols per seed first before computing ensemble z_avgR; reports both Gross vs Gross (30-seed & 200-seed) and Net-2t vs Net-2t (200-seed), plus unified Flip R (both Gross and Net-2t).",
+    "2_eh05_unseen_ex_lc": {
+      "training_samples": [
+        "STR_V2_0012/S_0005 (GFEX.lc 240m)",
+        "STR_V2_0012/S_0325 (GFEX.lc 120m)"
+      ],
+      "added_s3_all_u7_incl_lc": {
+        "n": 120,
+        "net2t_sum_r": 78.91
+      },
+      "added_s3_lc_only": {
+        "n": 19,
+        "net2t_sum_r": 18.53,
+        "net2t_avg_r": 0.975
+      },
+      "added_s3_unseen6_ex_sn_ex_lc": {
+        "n": 101,
+        "net2t_sum_r": 60.39,
+        "net2t_avg_r": 0.598,
+        "z_vs_zero": 1.79
+      },
+      "added_s3_unseen7_run46_ex_lc": {
+        "n": 113,
+        "net2t_sum_r": 56.55,
+        "net2t_avg_r": 0.5,
+        "z_vs_zero": 1.65
+      },
+      "k1_acct_unseen6_ex_sn_ex_lc": {
+        "e0_sum_r": 124.61,
+        "eh05_sum_r": 140.75,
+        "delta_r": 16.14
+      },
+      "k1_acct_unseen7_run46_ex_lc": {
+        "e0_sum_r": 144.24,
+        "eh05_sum_r": 159.67,
+        "delta_r": 15.43
+      }
+    },
+    "3_random_120m_10m_drift_root_cause": {
+      "cause": "KQ.i@SHFE.sn has no published static history in market-data/curated/tianqin/; data_adapter.bars loads it solely from runtime/state/tianqin-live-market/bars/KQ.i@SHFE.sn/10m.json (~8000-bar sliding window). While data_cutoff pins the right tail (<= 2026-11-10T15:00:00+08:00), when the live collector rolls its 8000-bar buffer during trading, 1~2 earliest bars at the left head (2026-02-12) drop off, changing SHFE.sn 120m->10m len(env_pool) (e.g. 2662 -> 2660) and shifting rng.shuffle(list(env_pool)) for SHFE.sn.",
+      "orig_p50_sumR": -2.64,
+      "rerun_p50_sumR": -1.55,
+      "sliding_window_bars": 8000,
+      "sn_env_pool_len_at_run63": 2662,
+      "sn_env_pool_len_after_roll": 2660
+    }
+  }
+}

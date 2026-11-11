@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import re
 from typing import Any
 
 
@@ -43,6 +44,22 @@ def validate_research_meta(value: Any) -> None:
     for key in ("main_ma", "aux_ma"):
         if key in value:
             _positive_int_list(value[key], f"research_meta.{key}")
+    # Other studies' samples whose pens were copied into this one (行情演变「带入」, ZPJ 2026-11-10): full names
+    # "STR-V2-xxxx/S-xxxx", so AI treats them as the same drawing and does not count it twice.
+    if "linked_samples" in value:
+        links = value["linked_samples"]
+        if not isinstance(links, list) or len(links) > 100:
+            raise ValueError("invalid research_meta.linked_samples")
+        if any(not isinstance(x, str) or not re.fullmatch(r"STR-V2-\d{4}/S-\d{4,}", x) for x in links):
+            raise ValueError("research_meta.linked_samples must be full sample names like STR-V2-0010/S-0123")
+    # Written by evolution_sync.py: this sample was filed from one part of a 行情演变 case (ZPJ 2026-11-10).
+    if "synced_from" in value:
+        src = value["synced_from"]
+        if (not isinstance(src, dict) or set(src) - {"sample", "part", "revision"}
+                or not isinstance(src.get("sample"), str) or not re.fullmatch(r"STR-V2-\d{4}/S-\d{4,}", src["sample"])
+                or not isinstance(src.get("part"), str) or not 0 < len(src["part"]) <= 200
+                or type(src.get("revision")) is not int or src["revision"] < 1):
+            raise ValueError("invalid research_meta.synced_from")
 
 
 def validate_process_stages(value: Any) -> None:
