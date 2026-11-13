@@ -1,0 +1,35 @@
+# review_pages · 看图页面（一次性）
+
+> ZPJ 2026-11-12 定：两个 agent 生成的看图 HTML 一律放这里，不为它单开 run 文件夹；标注另存成文件后，页面随时可删（ZPJ 授权，只限本文件夹）。
+
+## 规则
+- 文件名：`YYYY-MM-DD_<agent>_<内容>.html`，英文，例如 `2026-11-12_claude_s_trend_round8.html`、`2026-11-12_antigravity_run93_round7.html`。
+- 只是把已有结果画成图 → 不开 run；生成脚本放 `review_pages/scripts/`。写了新规则、算了新数字 → 开 run（代码 + JSON 在 run 里），页面照样写到这里。
+- 页面必须有"复制标注"按钮；ZPJ 标完后，agent 把标注存进固定文件（S trend 看图：`knowledge/s_trend_eye_labels.jsonl` 或对应 run 里的 labels 文件），再删页面。页面永远不是任何东西的唯一一份。
+- 删了也能重生成：生成脚本留着。旧脚本（复验过、记了哈希的）不改输出路径，重跑后手动把页面挪过来。
+- `_to_delete/`：已确认可删、等 ZPJ 点头的页面。
+
+## 2026-11-12 第一次整理（从 `e08_backtest/runs/` 搬来）
+
+**留着（还在用）**
+| 现在 | 原来 | 为什么留 |
+|---|---|---|
+| `2026-11-12_antigravity_run93_round7.html` | `runs/2026-11-12_93_…_antigravity/round7.html` | 最新一轮；标注在 `round7_labels.json` |
+| `2026-11-12_antigravity_run94_p_sh_gallery.html` | `runs/2026-11-12_94_…_antigravity/gallery.html` | Run 93 在 p / sh 最近 1 年的全部图，刚生成 |
+| `2026-11-12_antigravity_run91_ref_s0388_s0391.html` | `runs/2026-11-12_91_…_antigravity/ref_s0388_s0391.html` | S-0388 / S-0391 参照页，现在的 S 研究还在用 |
+
+**`_to_delete/`（15 个，11.6 MB；标注或反馈都已存在别处）**
+| 现在 | 原来 | 标注 / 反馈在哪 |
+|---|---|---|
+| `2026-11-05_claude_run24_entry_anatomy_cn.html`、`…_entry_anatomy.html`、`…_ma20_slope.html` | `runs/2026-11-05_24_入场解剖演示_claude/` | `zpj_labels_20261105_2053.json`（模板 `template*.html` 留在原处，是脚本的输入） |
+| `2026-11-05_claude_run29_k_templates.html` | `runs/2026-11-05_29_k_geometry_claude/` | 演示页，无标注（`template.html` 留在原处） |
+| `2026-11-06_claude_run37_process_types.html` | `runs/2026-11-06_37_sample_process_types_claude/` | 演示页；结论在 `REPORT.md` |
+| `2026-11-06_claude_run38_label_b.html`、`…_label_batch2.html` | `runs/2026-11-06_38_b_type_dynamics_claude/` | `zpj_labels_20261106.json`、`zpj_labels_batch2_20261106.json` |
+| `2026-11-11_claude_run81_gallery.html` | `runs/2026-11-11_81_bulge_impulse_entry_claude/` | `runs/2026-11-11_82_zpj_reasons_on_run81_claude/zpj_notes.txt` |
+| `2026-11-11_claude_run83_round1.html` ~ `run85_round3.html` | `runs/2026-11-11_83/84/85_s_trend_eye_round*_claude/` | 各自的 `round*_labels.txt` + `knowledge/s_trend_eye_labels.jsonl` |
+| `2026-11-11_claude_run86_folds.html` | `runs/2026-11-11_86_s_trend_fold_marks_claude/` | `fold_marks.txt` |
+| `2026-11-12_antigravity_run90_round4.html` | `runs/2026-11-12_90_…_antigravity/` | ZPJ 的整体反馈记在 `RUN_REGISTRY.md` 第 90 行、`NOW.md`（没有逐图标注） |
+| `2026-11-12_antigravity_run91_round5.html` | `runs/2026-11-12_91_…_antigravity/` | 同上，第 91 行 |
+| `2026-11-12_antigravity_run92_round6.html` | `runs/2026-11-12_92_…_antigravity/` | `round6_labels.json` |
+
+旧文档（FINDINGS、DECISIONS、各 session log）里写的还是原来的路径，按上表对照。
