@@ -71,6 +71,8 @@ def try_screenshot(out_png: Path, url: str = TARGET_URL, window_size: str = '144
     profile.mkdir(parents=True, exist_ok=True, mode=0o700)
     bt.mkdir(parents=True, exist_ok=True, mode=0o700)
     env = os.environ.copy()
+    for proxy_var in ('HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy'):
+        env.pop(proxy_var, None)
     env['TMPDIR'] = str(bt)
     env['MAC_CHROMIUM_TMPDIR'] = str(bt)
     try:
@@ -80,6 +82,8 @@ def try_screenshot(out_png: Path, url: str = TARGET_URL, window_size: str = '144
                 '--headless=new',
                 '--no-sandbox',
                 '--disable-gpu',
+                '--disable-background-networking',
+                '--proxy-server=direct://',
                 '--use-mock-keychain',
                 '--password-store=basic',
                 '--no-first-run',
