@@ -1172,9 +1172,9 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": true,
+    "open_interest_semantics": "exchange_open_interest",
     "policy": "supplier_native_clock",
-    "series_kind": "futures_contract",
-    "open_interest_semantics": "exchange_open_interest"
+    "series_kind": "futures_contract"
   },
   "review_flags": [
     "historical_sessions_not_independently_verified"
@@ -1184,12 +1184,74 @@
   "conflicts": [],
   "id": "S-0163",
   "strategy_id": "STR-V2-0012",
-  "revision": 1,
+  "revision": 3,
   "deleted": false,
   "created_at": "2026-10-27T04:31:41.797343Z",
-  "updated_at": "2026-10-27T04:31:41.797343Z",
+  "updated_at": "2026-11-12T15:59:05.466506Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/datasets/tianqin_DCE.p2701_15m_7c1a5221b402e5067cd6-906dbd350c64065f72cb654f.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-12T15:45:47.483096Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "2-MAs",
+              "MA5-10"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-12T15:59:05.466495Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "2-MAs",
+              "MA5-10"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

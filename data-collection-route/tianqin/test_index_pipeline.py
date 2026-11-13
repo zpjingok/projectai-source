@@ -23,12 +23,13 @@ class IndexPipelineTests(unittest.TestCase):
             "KQ.i@SHFE.ao": "氧化铝加权指数", "KQ.i@SHFE.br": "丁二烯橡胶加权指数",
             "KQ.i@SHFE.ni": "沪镍加权指数", "KQ.i@SHFE.ru": "天然橡胶加权指数",
             "KQ.i@SHFE.sp": "纸浆加权指数", "SSE.000852": "中证1000指数",
+            "KQ.i@SHFE.sn": "沪锡加权指数",   # added to the scope 2026-11
             "SHFE.sp2701": "纸浆 SP2701",
         }
         universe = pipeline.derive_universe()
         self.assertEqual({item["symbol"]: item["name"] for item in universe}, expected)
         jobs = pipeline.build_jobs(universe)
-        self.assertEqual(len(jobs), 200)
+        self.assertEqual(len(jobs), 210)
         self.assertTrue(all(item["requested_length"] == 8000 for item in jobs))
 
     def test_canonical_scope_generates_one_job_per_native_period(self):
@@ -564,8 +565,8 @@ class IndexPipelineTests(unittest.TestCase):
             isolated_jobs = pipeline.build_jobs(isolated)
             import reference_snapshot
             reference = reference_snapshot.requested_products(root)
-            self.assertEqual(len(isolated), 20)
-            self.assertEqual(len(isolated_jobs), 200)
+            self.assertEqual(len(isolated), 21)
+            self.assertEqual(len(isolated_jobs), 210)
             self.assertEqual({item["symbol"] for item in isolated}, set(reference))
             self.assertEqual({(job["symbol"], job["frequency"]) for job in isolated_jobs},
                              {(symbol, frequency) for symbol in reference
@@ -616,7 +617,15 @@ class IndexPipelineTests(unittest.TestCase):
         self.assertIn("continuity_status", pipeline.store.CSV_FIELDS)
 
     def test_legacy_source_inspection_is_read_only_and_time_has_provenance(self):
-        sources = pipeline._legacy_sources()
+        captured, provenance = pipeline._legacy_capture_time(Path("tq_index_20260919_150254_abc123"), {})
+        self.assertEqual(captured, "2026-09-19T15:02:54+08:00")
+        self.assertEqual(provenance, "legacy_run_directory_timestamp")
+        try:
+            sources = pipeline._legacy_sources()
+        except FileNotFoundError:
+            # The 09-19 probe folders (backTs/data/source-probes) were removed; only the one-off legacy import
+            # needs them. Nothing left to inspect read-only.
+            self.skipTest("legacy probe folders removed")
         before = [(path, path.stat().st_size, path.stat().st_mtime_ns)
                   for folder in sources for path in folder.rglob("*") if path.is_file()]
         for folder in sources:

@@ -70,23 +70,20 @@ assert.deepEqual([...batch._state.selected.keys()], ['STR-V2-0012|S-0002']);
 assert.ok(redraws >= 3);
 assert.match(batch.render(samples, row, ctx), /class="sample-pick picked"><span class="sample-pick-box" data-pick="S-0002"[^>]*><input[^>]* checked>/, 'selected row is marked');
 
-// Selection survives a strategy switch, so copies can span strategies.
+// Copy text for the ticked samples of this study.
+const here = [...batch._state.selected.values()];
+assert.equal(batch.buildCopyText(here, 'paths'), '/p/strategy-research-v2/STR-V2-0012_入场研究_S-Trend/系统记录/samples/S-0002.json');
+assert.equal(batch.buildCopyText(here, 'ids'), 'STR-V2-0012/S-0002', 'only the names, comma-separated, no instruction text (ZPJ 2026-11-11)');
+// Switching study clears the ticks (ZPJ 2026-11-12): copies never carry hidden samples of another study.
 const other = { id: 'STR-V2-0010', name: 'K-好K', purpose: 'entry', research_object: 'candles', folder_path: '/p/strategy-research-v2/STR-V2-0010_入场研究_K-好K' };
-batch.render([{ id: 'S-0100', revision: 2, created_at: at(2026, 11, 8, 9) }], row, { strategy: other, rerender() {} });
+batch.render([{ id: 'S-0100', revision: 2, created_at: at(2026, 11, 8, 9) }, { id: 'S-0101', revision: 1, created_at: at(2026, 11, 8, 10) }], row, { strategy: other, rerender() {} });
+assert.equal(batch._state.selected.size, 0, 'ticks from STR-V2-0012 are gone');
 batch.handleClick(click('data-pick', 'S-0100'));
-const entries = [...batch._state.selected.values()].sort((a, b) => a.strategyId.localeCompare(b.strategyId) || a.sampleId.localeCompare(b.sampleId));
-assert.equal(batch.buildCopyText(entries, 'paths'),
-  '/p/strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/samples/S-0100.json\n/p/strategy-research-v2/STR-V2-0012_入场研究_S-Trend/系统记录/samples/S-0002.json');
-const ids = batch.buildCopyText(entries, 'ids').split('\n');
-assert.deepEqual(ids, [
-  '都是模型没识别出来入场好K、入场均线，帮我提炼条件跑全品种验证',
-  '',
-  'STR-V2-0010/ S-0100',
-  'STR-V2-0012/ S-0002',
-], 'instruction line + one "策略编号/ 样本编号" per sample, no paths (ZPJ 2026-11-09)');
+batch.handleClick(click('data-pick', 'S-0101'));
+const entries = [...batch._state.selected.values()].sort((a, b) => a.sampleId.localeCompare(b.sampleId));
+assert.equal(batch.buildCopyText(entries, 'ids'), 'STR-V2-0010/S-0100,STR-V2-0010/S-0101');
 // Type follows purpose + research object, matching the four current strategies.
 assert.deepEqual([['entry', 'ma'], ['entry', 'candles'], ['exit', 'ma'], ['exit', 'candles'], ['evolution', null]].map(([purpose, research_object]) => batch.strategyType({ purpose, research_object })),
   ['入场均线', '入场好K', '离场均线', '离场危险K', '行情演变']);
-const one = batch.buildCopyText([entries[1]], 'ids').split('\n');
-assert.equal(one[0], '都是模型没识别出来入场均线，帮我提炼条件跑全品种验证');
+assert.equal(batch.buildCopyText([entries[1]], 'ids'), 'STR-V2-0010/S-0101');
 console.log('sample batch tests passed');

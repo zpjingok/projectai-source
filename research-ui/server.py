@@ -745,7 +745,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/sample-tags.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()

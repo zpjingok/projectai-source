@@ -4672,12 +4672,74 @@
   "conflicts": [],
   "id": "S-0203",
   "strategy_id": "STR-V2-0012",
-  "revision": 1,
+  "revision": 3,
   "deleted": false,
   "created_at": "2026-11-01T18:50:41.499757Z",
-  "updated_at": "2026-11-01T18:50:41.499757Z",
+  "updated_at": "2026-11-12T15:59:55.266759Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/datasets/tianqin_SSE.000852_15m_d8899d2eaa8e4fe43b3d-5a1190dfb51f859c5869a49d.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-12T15:46:37.005061Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "3-MAs",
+              "MA5-10-20"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-12T15:59:55.266742Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "3-MAs",
+              "MA5-10-20"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

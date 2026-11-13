@@ -107,7 +107,7 @@ assert.match(source,/renderScanDiagnostics\(\)/,'scan quality diagnostics are re
 assert.match(source,/component_results:match\.component_results/,'process match detail exposes evaluated component results');
 assert.match(source,/xOffset/,'dynamic plot receives the chart-to-panel horizontal offset');
 assert.match(source,/尚未画框，请完成阶段框或删除该阶段/,'saving cannot silently drop an unboxed process stage');
-assert.ok(source.includes("if($('processStageTools'))$('processStageTools').hidden=true"),'advanced process-stage controls stay out of the simple annotation flow');
+assert.ok(source.includes("if($('processStageTools'))$('processStageTools').hidden=true"),'the right-pane stage panel stays hidden; stages are added from the drawing toolbar (ZPJ 2026-11-12)');
 
 const progress=context.window.__researchProgressTest, progressState=progress.getState();
 progressState.strategy={id:'STR-P',research_progress:{status:'discussion',note:'server note',artifacts:[],history:[]}};

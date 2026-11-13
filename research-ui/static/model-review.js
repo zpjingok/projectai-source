@@ -34,7 +34,7 @@
     // P6: re-marked entry per card (R), filing choices per card, Esc backup for ⌘Z, help / ledger panels
     remark: {}, file: {}, escBackup: null, helpOpen: false, strategies: null, remarkArmed: false,
     ledgerRows: [], ledgerBySignal: {}, showPos: true, ledgerPage: false, ledgerData: null, ledgerError: null };
-  const TF_SEC = { '1m': 60, '3m': 180, '5m': 300, '10m': 600, '15m': 900, '30m': 1800, '60m': 3600, '120m': 7200, '240m': 14400, '1d': 86400, '2d': 172800, '4d': 345600, '5d': 432000, '8d': 691200, '20d': 1728000, '1w': 604800 };
+  const TF_SEC = { '1m': 60, '3m': 180, '5m': 300, '10m': 600, '15m': 900, '30m': 1800, '60m': 3600, '120m': 7200, '240m': 14400, '1d': 86400, '2d': 172800, '4d': 345600, '5d': 432000, '8d': 691200, '20d': 1728000, '1w': 604800, 's30m': 1800, 's60m': 3600, 's120m': 7200 };
 
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -87,11 +87,14 @@
   }
   function matchTrack(c, trk) {
     if (!trk || trk === 'all') return true;
-    if (trk === 'r48') return !c.is_3gear_entry || (c.pairs || []).some(p => !String(p.signal_id || '').startsWith('FP3G_'));
+    if (trk === 'r48') return !c.is_3gear_entry && !c.is_h05_entry;
     if (trk === '3gear') return Boolean(c.is_3gear_entry);
     if (trk === 'g1') return Boolean(c.is_3gear_entry) && Number(c.gear) === 1;
     if (trk === 'g2') return Boolean(c.is_3gear_entry) && Number(c.gear) === 2;
     if (trk === 'g3') return Boolean(c.is_3gear_entry) && Number(c.gear) === 3;
+    if (trk === 'h05') return Boolean(c.is_h05_entry);
+    if (trk === 'g10m') return Boolean(c.is_g10m_entry);
+    if (trk === 'cap7') return Boolean(c.in_core3_cap7 || c.result?.in_core3_cap7);
     return true;
   }
   function visible() {
@@ -187,7 +190,7 @@
       ${intuitionSummary()}
       <label class="mr-hint"><input type="checkbox" data-mr-showpos ${state.showPos ? 'checked' : ''}> 显示虚拟持仓 / 盈亏（历史底池 ${all.length} 张供右侧统计，队列默认只看近7天 + 在途持仓）</label>
       <div class="mr-seg">${seg('win', '3d', '3d', '近3天', countWin('3d'))}${seg('win', '7d', '7d', '近7天', countWin('7d'))}${seg('win', '14d', '14d', '近14天', countWin('14d'))}${seg('win', '30d', '30d', '近30天', countWin('30d'))}${seg('win', 'all', 'All', '', countWin('all'))}</div>
-      <div class="mr-seg">${seg('track', 'all', 'All', '', countTrk('all'))}${seg('track', 'r48', '⚡R48', '现役S3', countTrk('r48'))}${seg('track', '3gear', '⚙️3Gear', '三档齿轮', countTrk('3gear'))}${seg('track', 'g1', 'G1', 'MA10', countTrk('g1'))}${seg('track', 'g2', 'G2', 'MA20', countTrk('g2'))}${seg('track', 'g3', 'G3', 'MA35', countTrk('g3'))}</div>
+      <div class="mr-seg">${seg('track', 'all', 'All', '', countTrk('all'))}${seg('track', 'r48', '⚡R48', '现役S3', countTrk('r48'))}${seg('track', '3gear', '⚙️3Gear', '三档齿轮', countTrk('3gear'))}${seg('track', 'h05', '🌿H05', '深扇区', countTrk('h05'))}${seg('track', 'g10m', '⏱️10m', '10m齿轮', countTrk('g10m'))}${seg('track', 'cap7', '🛡️Cap7', '主组合', countTrk('cap7'))}${seg('track', 'g1', 'G1', 'MA10', countTrk('g1'))}${seg('track', 'g2', 'G2', 'MA20', countTrk('g2'))}${seg('track', 'g3', 'G3', 'MA35', countTrk('g3'))}</div>
       <div class="mr-seg">${seg('pos', 'all', 'All', '', null)}${seg('pos', 'open', 'Open', '持仓中', count(c => position(c)?.status === 'open'))}${seg('pos', 'closed', 'Closed', '已平', count(c => position(c)?.status === 'closed'))}${seg('pos', 'none', 'None', '未入账', count(c => !position(c)))}</div>
       <div class="mr-seg">${seg('dir', 'all', 'All', '', winPool.length)}${seg('dir', 'long', 'Long', '多', count(c => c.direction === 'long'))}${seg('dir', 'short', 'Short', '空', count(c => c.direction === 'short'))}</div>
       <div class="mr-seg">${seg('status', 'todo', 'Unmarked', '未标', count(c => c.status === 'todo'))}${seg('status', 'judged', 'Bookmarked', '📌有疑问', count(c => c.status === 'judged'))}${seg('status', 'all', 'All', '', null)}</div>
@@ -206,10 +209,13 @@
       const qBadge = c.status === 'judged' ? `<span title="${esc(qTip || '已标记有疑问')}">${c.timing === 'pre_exit' ? '⚡📌' : '📌'}</span>` : '';
       const npBadge = c.is_climax_non_pouch ? `<span class="down" title="⚠️ 大开口非鼓包倒挂 (E_B1c)：前15根张口 ${c.recent_peak_g5_10 ?? ''}ATR ≥ 1.2，当前 MA5/10 倒挂 ${c.g5_10 ?? ''}ATR < -0.10 且无 MA20 次级鼓包">⚠️非鼓包</span> ` : '';
       const mcBadge = c.is_micro_ma20_35_counter ? `<span class="down" title="⚠️ 微观MA20/35逆势坚决 (H-08)：当前微观 d20_35=${c.micro_d20_35 ?? ''}ATR < -0.20, s20_5=${c.micro_s20_5 ?? ''}ATR < -0.20, s35_5=${c.micro_s35_5 ?? ''}ATR < -0.05">⚠️逆势20/35</span> ` : '';
+      const cap7Badge = (c.in_core3_cap7 || c.result?.in_core3_cap7) ? `<span class="up" style="color:#60a5fa" title="🛡️ 入选主组合 PORT_Core3_XCH3_Cap7">🛡️Cap7</span> ` : '';
+      const h05Badge = c.is_h05_entry ? `<span class="up" style="color:#6ee7b7" title="🌿 P-H05 深扇区突破入场 (${c.h05_branch || 'H05'})">🌿H05</span> ` : '';
+      const g10mBadge = c.is_g10m_entry ? `<span class="up" style="color:#fcd34d" title="⏱️ P-G10m 单图10m齿轮入场">⏱️10m</span> ` : '';
       const gBadge = c.is_3gear_entry ? `<span class="up" title="⚙️ Run 56 单图10均线三档齿轮 (${c.gear_label || '三档'} · ${c.gear_branch || ''} · 距载体=${c.open_dist_c0 ?? '—'}ATR)">${esc(c.gear_label || '⚙️三档')}</span> ` : '';
       list += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
         <span class="mr-time">${esc(wallDt(c.signal_time).slice(11))}</span>
-        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${gBadge}${npBadge}${mcBadge}${esc(pairText(c))}</span></span>
+        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${h05Badge}${g10mBadge}${gBadge}${npBadge}${mcBadge}${esc(pairText(c))}</span></span>
         <span class="mr-state">${qBadge}<span class="mr-dot ${c.label || ''}"></span>${c.status === 'filed' ? ' ✓' : ''}<br>${res}</span></button>`;
     }
     if (!rows.length) list += `<div class="empty-copy">${state.list ? '当前筛选下没有事件 · Nothing for this filter' : '正在读取…'}</div>`;
@@ -655,8 +661,20 @@
     const gearBanner = is3Gear
       ? ` <span class="mr-badge up" style="border:1px solid #10b981;color:#6ee7b7;background:rgba(16,185,129,0.14)" title="Run 56 单图10均线三档齿轮算子 (${fp.gear_label || ev.gear_label || '⚙️三档'} · ${fp.gear_branch || ev.gear_branch || ''} · 距载体=${fp.open_dist_c0 ?? ev.open_dist_c0 ?? '—'}ATR)">${esc(fp.gear_label || ev.gear_label || '⚙️三档齿轮')}</span>`
       : '';
+    const isH05 = Boolean(c.is_h05_entry || ev.is_h05_entry);
+    const h05Banner = isH05
+      ? ` <span class="mr-badge up" style="border:1px solid #10b981;color:#6ee7b7;background:rgba(16,185,129,0.14)" title="P-H05 深扇区突破候选入场 (${c.h05_branch || ev.h05_branch || 'H05'})">🌿H05深扇区</span>`
+      : '';
+    const isG10m = Boolean(c.is_g10m_entry || ev.is_g10m_entry);
+    const g10mBanner = isG10m
+      ? ` <span class="mr-badge up" style="border:1px solid #f59e0b;color:#fcd34d;background:rgba(245,158,11,0.14)" title="P-G10m 10m单图齿轮 (Stop>=14t)">⏱️10m齿轮</span>`
+      : '';
+    const isCap7 = Boolean(c.in_core3_cap7 || c.result?.in_core3_cap7 || c.model?.in_core3_cap7);
+    const cap7Banner = isCap7
+      ? ` <span class="mr-badge up" style="border:1px solid #3b82f6;color:#60a5fa;background:rgba(59,130,246,0.14)" title="入选主组合 PORT_Core3_XCH3_Cap7 (Run48 + P-G120 + P-H05 顶格7并发)">🛡️Cap7主组合</span>`
+      : '';
     el.innerHTML = `<strong>🧭 ${esc(shortName(ev.name))} · ${esc(ev.micro_tf)}</strong>${state.mainIsMicro ? '' : ` <span class="mr-blind">Main chart 主图 = ${esc(mainTf)} (T 换回)</span>`}
-      ${dirTag(ev.direction, 'Long 做多', 'Short 做空')}${gearBanner}${nonPouchBanner}${microCounterBanner}
+      ${dirTag(ev.direction, 'Long 做多', 'Short 做空')}${gearBanner}${h05Banner}${g10mBanner}${cap7Banner}${nonPouchBanner}${microCounterBanner}
       <span>Trigger 触发 ${esc(wallDt(ev.signal_time))} · ${esc(pairText(ev))}</span>
       <button type="button" class="quiet-btn" data-mr-act="help" title="快捷键 ?">? 快捷键</button>
       <button type="button" class="quiet-btn" data-mr-act="exit">✕ Exit 退出模型复盘</button>${state.helpOpen ? HELP : ''}`;
@@ -681,8 +699,12 @@
     const r = m.status === 'open'
       ? `<div class="mr-big">open <span class="mr-zh">持仓中</span> ${rPct(m.R, m.risk, m.entry)}</div><div class="mr-hint">The ledger has not closed it yet; the card refreshes once it does. 账本还没平仓，平仓后卡片会更新。</div>`
       : `<div class="mr-big ${Number(m.R) >= 0 ? 'up' : 'down'}">${rPct(m.R, m.risk, m.entry)}</div>`;
+    const stratRow = m.strategy_tag ? `<tr><td>Strategy 所属策略</td><td><b>${esc(m.strategy_tag)}</b>${m.in_core3_cap7 ? ' <span class="up" style="color:#60a5fa">🛡️入选主组合 Cap7</span>' : ''}</td></tr>` : '';
+    const xch3Row = m.xch3 ? `<tr><td>Strict X-CH3 因果离场</td><td>${esc(EXIT_NAMES[m.xch3.exit_reason] || m.xch3.exit_reason || '—')} · <b class="${m.xch3.ret_r >= 0 ? 'up' : 'down'}">${fmtR(m.xch3.ret_r)}</b> (vs X-0 ${fmtR(m.R)}${m.R != null && m.xch3.ret_r != null ? ` · 差值 ${fmtR(m.xch3.ret_r - m.R)}` : ''})</td></tr>` : '';
     return `<div class="mr-block"><div class="mr-title">Model trade <span class="mr-zh">模型交易</span> · ${esc(c.version?.label || '')}</div>${r}${staleNote}
-      <table class="lm-pos-table"><tr><td>Exit 离场</td><td>${esc(EXIT_NAMES[m.reason] || m.reason || '—')}</td></tr>
+      <table class="lm-pos-table">${stratRow}
+      <tr><td>Exit 离场</td><td>${esc(EXIT_NAMES[m.reason] || m.reason || '—')}</td></tr>
+      ${xch3Row}
       <tr><td>Entry → exit 进 → 出</td><td>${esc(m.entry)} → ${esc(m.exit_price ?? m.last_price ?? '—')}</td></tr>
       <tr><td>Stop 止损 (1R)</td><td>${esc(m.stop0)} (${esc(m.risk)})</td></tr><tr><td>Bars held 持仓根数</td><td>${esc(m.bars_held ?? '—')}${m.exit_time ? ` <button type="button" class="quiet-btn" data-mr-act="jump-exit" title="定位到离场K线">📍看离场</button>` : ''} <button type="button" class="quiet-btn" data-mr-act="jump-entry" title="定位到入场K线">📍看入场</button></td></tr></table>
       <div class="mr-hint">Source 来源: ${esc(m.source)}${m.exit_time ? ' · exit 平仓 ' + esc(fmtT(m.exit_time)) : ''}</div></div>`;

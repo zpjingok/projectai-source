@@ -2,16 +2,51 @@
  * 1. 始终按最后保存日期分组（本机日期，按 updated_at，缺失时用 created_at）；组内最近保存的在最上面；
  * 2. 每行左侧常驻勾选框：点勾选框选样本，点行的其他位置照旧打开样本行情；
  *    工具栏只有「清空 / 复制路径 / 复制路径+编号」（ZPJ 2026-11-09：不显示分组开关、已选数、全选）；
- *    复制样本 JSON 的绝对路径，或「路径 + 策略编号 + 样本编号」并自动带给 AI 的指令句。
+ *    复制样本 JSON 的绝对路径，或只复制「策略编号/样本编号」、逗号分隔（ZPJ 2026-11-11：不带指令句）。
  * app.js 的 renderSamples 调用 SampleBatch.render(shown, rowHtml, ctx)；sampleList 点击先交给 handleClick。
- * 选择按「策略编号|样本编号」记住，切换策略后仍保留，所以可以跨策略一起复制。
+ * 行情图下方点某个已存样本的标签后，「已存样本」列表只显示这个样本（行情演变带上同一段行情的其他周期），
+ *   上方写「只看图上点的 …」，点「看全部」恢复（ZPJ 2026-11-12）。
+ * 换研究就清空勾选（ZPJ 2026-11-12：原来跨研究保留，看不见的勾选会混进复制结果），复制的只是当前研究的样本。
  * 行情演变（ZPJ 2026-11-10）：同一段行情在几个周期上各存的样本（同一事件编号，见 evolution-event.js）
- * 合成一行显示（最近保存的那个），下面列出各周期「60m · 15m · 5m」，点哪个周期就打开哪个样本；勾这一行 = 勾整个事件。 */
+ * 合成一行显示（最近保存的那个），下面列出各周期「60m · 15m · 5m」，点哪个周期就打开哪个样本；勾这一行 = 勾整个事件。
+ * 标签（ZPJ 2026-11-12）：存在 research_meta.groups；每行下面显示标签，点标签 = 只看带它的样本；
+ * 勾选样本后「打标签」：点一下标签 = 勾选的都加上，再点一下 = 都去掉（ZPJ 2026-11-12，不分加 / 去模式），可输入新标签；
+ * 标签按首字符分行：数字开头 = 均线条数（2-MAs）、MA 开头 = 均线配对（MA5-10）、其余 = 自定义；
+ * 工具栏下方「按标签筛选」列出本研究所有标签和个数，可多选（同时带这些标签的样本）；当前样本的标签框见 sample-tags.js；
+ * 「按S线笔建议」= 按S线笔画在哪几条均线上加「2-MAs」「MA5-10」（MA3 不算），只在点按钮时做。每改一个样本追加一个新版本。 */
 (function (root) {
   'use strict';
 
   // groupByDate stays a state flag (tests switch it), but the page has no toggle for it.
-  const state = { groupByDate: true, selected: new Map(), ctx: null, copyFallback: '' };
+  const state = { groupByDate: true, selected: new Map(), ctx: null, copyFallback: '', tagFilter: new Set(), tagPanel: false, tagBusy: false, labelFocus: null };
+
+  // ---- 标签（ZPJ 2026-11-12）：存在样本的 research_meta.groups（原「分组」字段，可多个）。----
+  // 预置标签之外可以自己加；「按S线笔建议」只在点按钮时给勾选的样本加，MA3 不算（ZPJ）。
+  const PRESET_TAGS = ['2-MAs', '3-MAs', 'MA5-10', 'MA10-20', 'MA5-20', 'MA20-35'];
+  const tagsOf = x => (Array.isArray(x?.research_meta?.groups) ? x.research_meta.groups : []).map(String).filter(Boolean);
+  const CUSTOM_KEY = 'researchUI.customSampleTags';
+  function customTags() { try { return JSON.parse(root.localStorage?.getItem(CUSTOM_KEY) || '[]').filter(x => typeof x === 'string'); } catch (_) { return []; } }
+  function rememberTag(tag) { try { const list = [...new Set([...customTags(), tag])]; root.localStorage?.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (_) {} }
+  function allTags(samples) {
+    return [...new Set([...PRESET_TAGS, ...customTags(), ...((samples || state.ctx?.all || state.ctx?.shown || []).flatMap(tagsOf))])];
+  }
+  // Rows by first character (ZPJ 2026-11-12): digit = how many MAs (2-MAs), "MA" = the MA pair (MA5-10), else custom.
+  const tagKind = t => /^\d/.test(String(t)) ? 'count' : /^ma/i.test(String(t)) ? 'pair' : 'other';
+  const KIND_ORDER = ['count', 'pair', 'other'];
+  // items: tag strings, or [tag, html] pairs; returns [[kind, values]] in row order, empty rows dropped.
+  function tagRows(items) {
+    const rows = new Map(KIND_ORDER.map(k => [k, []]));
+    for (const it of items) { const [t, v] = Array.isArray(it) ? it : [it, it]; rows.get(tagKind(t)).push(v); }
+    return [...rows.entries()].filter(([, v]) => v.length);
+  }
+  // S-line pens (S-Trend pullback_end_evidence, or the evolution entry pens) -> e.g. ["2-MAs", "MA5-10"]. MA3 is not counted.
+  function suggestTags(x) {
+    const roles = ['pullback_end_evidence', 'evolution_entry_ma'];
+    const periods = [...new Set((x?.ma_segments || []).filter(m => roles.includes(m.semantic_role)).map(m => Number(m.period)).filter(n => Number.isFinite(n) && n !== 3))].sort((a, b) => a - b);
+    if (!periods.length) return [];
+    return [periods.length === 1 ? '1-MA' : periods.length + '-MAs', 'MA' + periods.join('-')];
+  }
+  function cleanTag(t) { return String(t || '').trim().replace(/[,，\s]+/g, '-').slice(0, 60); }
 
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const keyOf = (sid, id) => String(sid) + '|' + String(id);
@@ -68,13 +103,11 @@
   }
 
   // mode 'paths': one absolute path per line.
-  // mode 'ids' (ZPJ 2026-11-09): the instruction line for the AI (type per strategy), a blank line,
-  // then one "策略编号/ 样本编号" line per sample, e.g. "STR-V2-0012/ S-0321".
+  // mode 'ids' (ZPJ 2026-11-11): only the sample names, comma-separated, no instruction text,
+  // e.g. "STR-V2-0015/S-0387,STR-V2-0015/S-0389" (no space after the slash, like everywhere else).
   function buildCopyText(entries, mode) {
     if (mode === 'paths') return entries.map(e => e.path).join('\n');
-    const types = [...new Set(entries.map(e => e.strategyType).filter(Boolean))];
-    return ['都是模型没识别出来' + types.join('、') + '，帮我提炼条件跑全品种验证', '']
-      .concat(entries.map(e => e.strategyId + '/ ' + e.sampleId)).join('\n');
+    return entries.map(e => e.strategyId + '/' + e.sampleId).join(',');
   }
 
   function strategyCount() { return new Set([...state.selected.values()].map(e => e.strategyId)).size; }
@@ -83,9 +116,32 @@
     const bar = root.document?.getElementById('sampleBatchBar');
     if (!bar) return;
     const n = state.selected.size, k = strategyCount();
-    let h = '<button type="button" class="sample-batch-btn" data-batch-act="clear"' + (n ? '' : ' disabled') + ' title="取消全部勾选' + (n ? '（已选 ' + n + (k > 1 ? '，' + k + ' 个策略' : '') + '）' : '') + '">清空</button>';
+    // Quick tag filter on top (ZPJ 2026-11-12): every tag always shown with its count; click = only those samples,
+    // click again = off; several picked = samples carrying all of them. Tags no sample has yet are greyed.
+    const pool = state.ctx?.all || [];
+    const counts = new Map(); for (const x of pool) for (const t of tagsOf(x)) counts.set(t, (counts.get(t) || 0) + 1);
+    const ftags = [...new Set([...allTags(pool), ...state.tagFilter])];
+    const lf = state.labelFocus;
+    let h = lf && lf.strategyId === String(state.ctx?.strategy?.id || '') ? '<div class="sample-label-focus">只看图上点的 <strong>' + esc(lf.strategyId + '/' + lf.sampleId) + '</strong><button type="button" class="sample-batch-btn" data-batch-act="unfocus-label" title="显示全部已存样本">看全部</button></div>' : '';
+    h += '<div class="sample-tag-filterbar"><div class="sample-tag-filterhead"><span class="tool-help">标签筛选' + (state.tagFilter.size ? '：' + (state.ctx?.shown?.length || 0) + ' 个' : '（点一下只看这类，再点取消）') + '</span>' +
+      (state.tagFilter.size ? '<button type="button" class="sample-batch-btn" data-batch-act="untag-filter">清除筛选</button>' : '') + '</div>' +
+      tagRows(ftags.map(t => { const c = counts.get(t) || 0, on = state.tagFilter.has(t);
+        return [t, '<button type="button" class="sample-tag' + (on ? ' on' : c ? '' : ' empty') + '" data-tag-filter="' + esc(t) + '"' + (c || on ? '' : ' disabled') + ' title="' + (c ? (on ? '再点取消筛选' : '只看带「' + esc(t) + '」的 ' + c + ' 个样本') : '还没有样本带这个标签') + '">' + esc(t) + ' ' + c + '</button>']; }))
+        .map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('') + '</div>';
+    h += '<button type="button" class="sample-batch-btn" data-batch-act="clear"' + (n ? '' : ' disabled') + ' title="取消全部勾选' + (n ? '（已选 ' + n + (k > 1 ? '，' + k + ' 个策略' : '') + '）' : '') + '">清空</button>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-paths"' + (n ? '' : ' disabled') + ' title="每行一个样本 JSON 的绝对路径">复制路径</button>';
-    h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-ids"' + (n ? '' : ' disabled') + ' title="开头自动带给 AI 的指令句，每行一个「策略编号/ 样本编号」，可跨策略">复制路径+编号</button>';
+    h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-ids"' + (n ? '' : ' disabled') + ' title="只复制「策略编号/样本编号」，逗号分隔，可跨策略">复制路径+编号</button>';
+    h += '<button type="button" class="sample-batch-btn' + (state.tagPanel ? ' on' : '') + '" data-batch-act="tags"' + (n ? '' : ' disabled') + ' title="给勾选的样本加 / 去标签">打标签</button>';
+    if (state.tagPanel && n) {
+      const sel = selectedSamples();
+      const chip = t => { const k = sel.filter(x => tagsOf(x).includes(t)).length;
+        return [t, '<button type="button" class="sample-tag' + (k === sel.length && k ? ' on' : k ? ' part' : '') + '" data-tag-apply="' + esc(t) + '"' + (state.tagBusy ? ' disabled' : '') +
+          ' title="' + (k === sel.length && k ? '勾选的都有，点一下全部去掉' : '点一下加给勾选的 ' + n + ' 个样本') + '">' + esc(t) + (k && k < sel.length ? ' ' + k + '/' + sel.length : '') + '</button>']; };
+      h += '<div class="sample-tag-panel"><span class="tool-help">点标签 = 勾选的 ' + n + ' 个样本都加上；再点一次 = 都去掉（深色 = 都有，带数字 = 部分有）</span>' +
+        tagRows(allTags().map(chip)).map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('') +
+        '<div class="sample-tag-new"><input id="sampleTagNew" type="text" maxlength="60" placeholder="新标签，回车添加给勾选的样本"><button type="button" class="sample-batch-btn" data-batch-act="tag-new"' + (state.tagBusy ? ' disabled' : '') + '>添加</button>' +
+        '<button type="button" class="sample-batch-btn" data-batch-act="tag-suggest"' + (state.tagBusy ? ' disabled' : '') + ' title="按每个样本的S线笔画在哪几条均线上，加「2-MAs」「MA5-10」这类标签（MA3 不算）">按S线笔建议</button></div></div>';
+    }
     if (state.copyFallback) h += '<textarea class="sample-batch-fallback" readonly rows="3" aria-label="手动复制">' + esc(state.copyFallback) + '</textarea>';
     bar.innerHTML = h;
   }
@@ -96,7 +152,7 @@
     return '<div class="sample-pick' + (on ? ' picked' : '') + '"><span class="sample-pick-box" data-pick="' + esc(sample.id) + '" title="勾选以复制路径"><input type="checkbox" tabindex="-1" aria-label="选择 ' + esc(sample.id) + '"' + (on ? ' checked' : '') + '></span>' + html + '</div>';
   }
 
-  const TF_ORDER = ['1m', '3m', '5m', '10m', '15m', '30m', '60m', '120m', '240m', '1d', '2d', '4d', '5d', '8d', '20d', '1w', '2w', '1mo'];
+  const TF_ORDER = ['1m', '3m', '5m', '10m', '15m', '30m', 's30m', '60m', 's60m', '120m', 's120m', '240m', '1d', '2d', '4d', '5d', '8d', '20d', '1w', '2w', '1mo'];
   const tfRank = tf => { const i = TF_ORDER.indexOf(String(tf || '')); return i < 0 ? -1 : i; };
   function eventKeyOf(strategy, x) {
     if (root.EvolutionEvent?.eventKey) return root.EvolutionEvent.eventKey(x, strategy.id);
@@ -124,13 +180,37 @@
   }
   const membersOf = x => state.ctx?.groups?.get(String(x.id)) || [x];
 
+  function tagChips(x) {
+    const tags = tagsOf(x);
+    if (!tags.length) return '';
+    const ordered = tagRows(tags).flatMap(([, v]) => v);
+    return '<div class="sample-tags">' + ordered.map(t => '<button type="button" class="sample-tag' + (state.tagFilter.has(t) ? ' on' : '') + '" data-tag-filter="' + esc(t) + '" title="筛选：只看带「' + esc(t) + '」的样本（再点取消）">' + esc(t) + '</button>').join('') + '</div>';
+  }
+
   function render(shown, rowHtml, ctx) {
     const strategy = ctx.strategy;
+    // A different study: start with no ticks, no tag panel and no tag filter (tags differ per study).
+    const sid = strategy ? String(strategy.id) : null;
+    if (sid !== state.lastStrategyId) {
+      if (state.lastStrategyId !== undefined) { state.selected.clear(); state.copyFallback = ''; state.tagPanel = false; state.tagFilter.clear();
+        if (state.labelFocus && state.labelFocus.strategyId !== sid) state.labelFocus = null; }
+      state.lastStrategyId = sid;
+    }
+    const all = shown;
+    const lf = state.labelFocus;
+    if (lf && strategy && lf.strategyId === String(strategy.id)) {
+      const hit = shown.find(x => String(x.id) === lf.sampleId);
+      // Evolution: keep the whole event (its other timeframes) together.
+      const key = hit && strategy.purpose === 'evolution' ? eventKeyOf(strategy, hit) : null;
+      shown = shown.filter(x => String(x.id) === lf.sampleId || (key && eventKeyOf(strategy, x) === key));
+    }
+    if (state.tagFilter.size) shown = shown.filter(x => { const t = tagsOf(x); return [...state.tagFilter].every(f => t.includes(f)); });
     const { rows, groups } = collapseEvents(shown, strategy);
-    state.ctx = { ...ctx, shown, rows, groups };
+    state.ctx = { ...ctx, all, shown, rows, groups };
+    root.SampleTags?.render?.();
     renderBar();
     if (!rows.length || !strategy) return '';
-    const line = x => rowWrap(strategy, x, rowHtml(x)) + eventChips(x);
+    const line = x => rowWrap(strategy, x, rowHtml(x)) + tagChips(x) + eventChips(x);
     if (!state.groupByDate) return rows.map(line).join('');
     return groupByDay(rows).map(([day, items]) => {
       const head = '<div class="sample-day-head"><strong>' + esc(day || '日期未知') + '</strong><span>' + items.length + ' 个</span>' +
@@ -164,6 +244,8 @@
       rerender();
       return true;
     }
+    const chip = e.target.closest?.('[data-tag-filter]');
+    if (chip) { toggleFilter(chip.dataset.tagFilter); return true; }
     const box = e.target.closest?.('[data-pick]');
     if (!box || !ctx) return false; // a click on the row itself opens the sample as before
     toggle(ctx.shown.find(x => String(x.id) === box.dataset.pick));
@@ -185,6 +267,58 @@
     renderBar();
   }
 
+  async function saveTags(change) {
+    const ui = root.ResearchUI, app = ui?.evolutionEventState?.();
+    const entries = sortedEntries();
+    if (!entries.length || state.tagBusy) return;
+    state.tagBusy = true; renderBar();
+    let changed = 0, same = 0, failed = 0, skipped = 0;
+    for (const e of entries) {
+      try {
+        const base = '/api/strategies/' + encodeURIComponent(e.strategyId) + '/samples/' + encodeURIComponent(e.sampleId);
+        const got = await (await root.fetch(base)).json();
+        const sample = got?.sample;
+        if (!sample) { failed++; continue; }
+        const before = tagsOf(sample), want = change(sample, before);
+        if (want === null) { skipped++; continue; }
+        if (want.length === before.length && want.every((t, i) => t === before[i])) { same++; continue; }
+        const r = await root.fetch(base, { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ research_meta: { ...(sample.research_meta || {}), groups: want }, expected_revision: sample.revision ?? 1 }) });
+        const out = await r.json();
+        if (!r.ok || !out?.sample) { failed++; console.warn('[标签] 保存失败', e.strategyId + '/' + e.sampleId, out?.error); continue; }
+        changed++;
+        e.revision = out.sample.revision;
+        // Keep the open list and an open editor on the new revision (otherwise its next save would conflict).
+        if (app && String(app.strategy?.id) === e.strategyId) {
+          const i = (app.samples || []).findIndex(x => String(x.id) === e.sampleId);
+          if (i >= 0) app.samples[i] = out.sample;
+          if (String(app.editingId) === e.sampleId) {
+            app.editingSampleRevision = Number(out.sample.revision);
+            if (app.savedEditingContext) app.savedEditingContext.revision = Number(out.sample.revision);
+            if (app.draft) app.draft.research_meta = { ...(app.draft.research_meta || {}), groups: want };
+            const field = root.document?.getElementById('metaGroups'); if (field) field.value = want.join(', ');
+          }
+        }
+      } catch (err) { failed++; console.warn('[标签] 保存失败', e.strategyId + '/' + e.sampleId, err); }
+    }
+    state.tagBusy = false;
+    rerender();
+    toast('标签：' + [changed && '改了 ' + changed + ' 个', same && same + ' 个本来就是', skipped && skipped + ' 个没有S线笔、跳过', failed && failed + ' 个失败（见浏览器控制台）'].filter(Boolean).join('，'));
+  }
+  // Selected samples as currently known on this page (another study's samples are fetched when saving).
+  function selectedSamples() {
+    const list = [...(state.ctx?.all || []), ...(root.ResearchUI?.evolutionEventState?.()?.samples || [])];
+    return sortedEntries().map(e => list.find(x => String(x.id) === e.sampleId && String(state.ctx?.strategy?.id) === e.strategyId) || { id: e.sampleId });
+  }
+  function applyTag(tag, { forceAdd = false } = {}) {
+    const t = cleanTag(tag);
+    if (!t) return;
+    rememberTag(t);
+    const sel = selectedSamples(), allHave = !forceAdd && sel.length && sel.every(x => tagsOf(x).includes(t));
+    if (allHave) void saveTags((x, before) => before.filter(b => b !== t));
+    else void saveTags((x, before) => before.includes(t) ? before : [...before, t]);
+  }
+
   function toast(msg) {
     const el = root.document?.getElementById('toast');
     if (!el) return;
@@ -201,14 +335,39 @@
     if (act === 'clear') { state.selected.clear(); state.copyFallback = ''; rerender(); }
     else if (act === 'copy-paths') void copy('paths');
     else if (act === 'copy-ids') void copy('ids');
+    else if (act === 'tags') { state.tagPanel = !state.tagPanel; renderBar(); }
+    else if (act === 'tag-new') applyTag(root.document?.getElementById('sampleTagNew')?.value, { forceAdd: true });
+    else if (act === 'tag-suggest') void saveTags((x, before) => { const add = suggestTags(x); return add.length ? [...new Set([...before, ...add])] : null; });
+    else if (act === 'untag-filter') { state.tagFilter.clear(); rerender(); }
+    else if (act === 'unfocus-label') { state.labelFocus = null; rerender(); }
   }
+  function onBarClickTag(e) {
+    const b = e.target.closest?.('[data-tag-apply]');
+    if (b && !b.disabled) applyTag(b.dataset.tagApply);
+    const f = e.target.closest?.('[data-tag-filter]');
+    if (f) toggleFilter(f.dataset.tagFilter);
+  }
+  function toggleFilter(t) { if (state.tagFilter.has(t)) state.tagFilter.delete(t); else state.tagFilter.add(t); rerender(); }
 
-  function bind() { root.document?.getElementById('sampleBatchBar')?.addEventListener('click', onBarClick); }
+  function rememberLabel(e) {
+    const label = e.target.closest?.('[data-saved-label]');
+    if (!label || (e.type === 'keydown' && e.key !== 'Enter')) return;
+    state.labelFocus = { strategyId: String(label.dataset.savedStrategy || ''), sampleId: String(label.dataset.savedLabel || '') };
+  }
+  function bind() {
+    const layer = root.document?.getElementById('savedSampleLayer');
+    layer?.addEventListener('click', rememberLabel, true);
+    layer?.addEventListener('keydown', rememberLabel, true);
+    const bar = root.document?.getElementById('sampleBatchBar');
+    bar?.addEventListener('click', onBarClick);
+    bar?.addEventListener('click', onBarClickTag);
+    bar?.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target?.id === 'sampleTagNew') { e.preventDefault(); applyTag(e.target.value, { forceAdd: true }); } });
+  }
   if (root.document?.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', bind); else bind();
   // The list may already have been drawn before this file loaded.
   root.ResearchUI?.renderSamples?.();
 
-  const api = { render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, _state: state };
+  const api = { render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, suggestTags, tagsOf, cleanTag, tagKind, tagRows, allTags, rememberTag, PRESET_TAGS, _state: state };
   root.SampleBatch = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

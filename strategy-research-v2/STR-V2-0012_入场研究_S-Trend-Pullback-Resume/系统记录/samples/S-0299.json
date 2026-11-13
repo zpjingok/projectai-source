@@ -2772,10 +2772,10 @@
   "conflicts": [],
   "id": "S-0299",
   "strategy_id": "STR-V2-0012",
-  "revision": 2,
+  "revision": 4,
   "deleted": false,
   "created_at": "2026-11-06T17:36:50.101649Z",
-  "updated_at": "2026-11-08T19:24:32.630013Z",
+  "updated_at": "2026-11-12T16:01:28.232176Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/datasets/tianqin_DCE.p2701_240m_c2e59a43eaf417b08089-71d575986df20754efaaba39.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
@@ -6592,6 +6592,66 @@
           "field": "main_judgment_time",
           "old": 1789588800,
           "new": 1792008000
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-12T15:48:08.407940Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "2-MAs",
+              "MA5-10"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "confirmed_at": "2026-11-12T16:01:28.232162Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "2-MAs",
+              "MA5-10"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
         }
       ]
     }

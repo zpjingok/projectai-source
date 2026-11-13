@@ -1175,10 +1175,10 @@
   "conflicts": [],
   "id": "S-0125",
   "strategy_id": "STR-V2-0012",
-  "revision": 2,
+  "revision": 4,
   "deleted": false,
   "created_at": "2026-10-19T15:51:58.627320Z",
-  "updated_at": "2026-11-05T17:27:00.694894Z",
+  "updated_at": "2026-11-12T15:58:19.413052Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/datasets/tianqin_KQ.i@CZCE.OI_1m_0250b706be33a0406e84-f932544fe7b19920f3408d81.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
@@ -1194,6 +1194,66 @@
           "field": "direction",
           "old": "short",
           "new": "long"
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-12T15:45:03.422073Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "1-MA",
+              "MA5"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "confirmed_at": "2026-11-12T15:58:19.413042Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "1-MA",
+              "MA5"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
         }
       ]
     }

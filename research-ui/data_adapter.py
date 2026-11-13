@@ -19,6 +19,11 @@ PERIODS = ["1d", "2d", "4d", "5d", "8d", "20d", "1w", "2w", "1mo", "3m", "5m", "
 PERIOD_LABELS = dict(zip(PERIODS, ["日线", "2日", "4日", "5日", "8日", "20日", "周线", "2周", "月线", "3分", "5分", "10分", "15分", "30分", "60分", "120分", "240分"]))
 PERIODS.insert(9, "1m")
 PERIOD_LABELS["1m"] = "1分"
+# Session-glued periods built from 15m like ZPJ's charting app (see SESSION_GROUP_PERIODS below).
+PERIODS += ["s30m", "s60m", "s120m"]
+# ZPJ 2026-11-11: on screen the plain 30分 / 60分 / 120分 are the session-glued bars (same as his app); the native
+# clock-cut bars keep their ids (30m / 60m / 120m, used by backtests and the live monitor) and are labelled 钟点.
+PERIOD_LABELS.update({"s30m": "30分", "s60m": "60分", "s120m": "120分", "30m": "30分钟点", "60m": "60分钟点", "120m": "120分钟点"})
 ALIASES = {"M1":"1m", "M3":"3m", "M5":"5m", "M15":"15m", "M30":"30m", "H1":"60m", "1H":"60m", "H4":"240m", "D1":"1d", "W1":"1w", "MN1":"1mo"}
 
 def frequency_id(value):
@@ -372,6 +377,11 @@ def contracts(project: Path) -> list[dict[str, Any]]:
             for tf in DAILY_GROUP_PERIODS:
                 item["period_status"][tf] = "available"
                 if tf not in item["timeframes"]: item["timeframes"].append(tf)
+        # Session-glued 30m / 60m / 120m are built from 15m on request (_session_group_bars).
+        if item.get("source") == "Tianqin" and SESSION_GROUP_PARENT in item["timeframes"]:
+            for tf in SESSION_GROUP_PERIODS:
+                item["period_status"][tf] = "available"
+                if tf not in item["timeframes"]: item["timeframes"].append(tf)
         for tf in PERIODS: item["period_status"].setdefault(tf, "not_found")
     return sorted(grouped.values(), key=lambda x: (x["symbol"] or "", x["source"] or ""))
 
@@ -722,6 +732,67 @@ def _trading_day_group_bars(project: Path, symbol: str, frequency: str, limit: i
     _cache_put(_BARS_CACHE, cache_key, result, copy_value=False)
     return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
 
+# Session-glued intraday bars (ZPJ 2026-11-11): Chinese charting apps build 30m / 60m / 120m by gluing 2 / 4 / 8
+# consecutive 15m bars and skipping the 10:15-10:30 break and the lunch break, so a 60m day session is
+# 09:00, 10:00-11:15, 11:15-14:15, 14:15-15:00.  Tianqin's native 60m is cut by clock hour instead
+# (09:00, 10:00, 11:00, 13:00, 14:00), which gives different bars and different MAs.  These periods are built
+# here from the (live-merged) 15m bars on request; the native periods are left as they are.  Checked against
+# ZPJ's app on CZCE.OI701 60m (e08_backtest/runs/2026-11-11_78_bar_aggregation_check_claude).
+SESSION_GROUP_PERIODS = {"s30m": 2, "s60m": 4, "s120m": 8}
+SESSION_GROUP_PARENT = "15m"
+SESSION_BLOCK_GAP_SECONDS = 4 * 3600   # longer than the lunch break (2h), shorter than day close -> night open (6h)
+
+def _session_group_rows(parent_bars: list[dict], n: int) -> list[dict]:
+    """Glue n consecutive parent bars per bar, counted from the start of each session block (night session,
+    day session).  A block's last bar may hold fewer than n parents (e.g. 14:15-15:00 on 60m)."""
+    truthy = lambda v: v is True or str(v).lower() in ("true", "yes", "1")
+    blocks: list[list[dict]] = []
+    for b in parent_bars:
+        if blocks and int(b["time"]) - int(blocks[-1][-1]["time"]) <= SESSION_BLOCK_GAP_SECONDS and not truthy(b.get("gap_before")):
+            blocks[-1].append(b)
+        else:
+            blocks.append([b])
+    out = []
+    for bi, block in enumerate(blocks):
+        last_block = bi == len(blocks) - 1
+        for k in range(0, len(block), n):
+            group = block[k:k + n]
+            first, last = group[0], group[-1]
+            last_group = k + n >= len(block)
+            members_complete = all(m.get("is_complete") not in (False, "False", "0", 0) for m in group)
+            # A short group is finished once its block has ended; for the newest block that is only known when
+            # the last 15m bar closes at 15:00 (day close of every product here).
+            closes_at_day_end = datetime.fromtimestamp(int(last["time"]) + 900, timezone.utc).strftime("%H:%M") == "15:00"
+            complete = members_complete and (len(group) == n or not (last_block and last_group) or closes_at_day_end)
+            out.append({
+                "time": int(first["time"]), "source_time": first.get("source_time"),
+                "open": float(first["open"]), "high": max(float(m["high"]) for m in group),
+                "low": min(float(m["low"]) for m in group), "close": float(last["close"]),
+                "volume": sum(float(m.get("volume") or 0.0) for m in group),
+                "open_interest": float(last.get("open_interest") or 0.0),
+                "is_complete": complete, "gap_before": k == 0 and truthy(first.get("gap_before")),
+                "trading_date": last.get("trading_date"), "bar_start": first.get("bar_start") or first.get("source_time"),
+                "bar_end": last.get("bar_end"), "components_count": len(group),
+                "row_source": "tianqin_15m_session_groups", "origin": "tianqin_15m_session_groups",
+            })
+    return out
+
+def _session_group_bars(project: Path, symbol: str, frequency: str, limit: int, contract_id: str | None, *, copy_result: bool) -> dict[str, Any]:
+    n = SESSION_GROUP_PERIODS[frequency]
+    parent = bars(project, symbol, SESSION_GROUP_PARENT, limit, contract_id, copy_result=False)
+    cache_key = (str(project.resolve()), symbol.upper(), frequency, (contract_id or "").strip().lower(), "session_groups", parent["dataset_id"], n)
+    cached = _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
+    if cached is not None: return cached
+    out, excluded = _apply_mas(_session_group_rows(parent["bars"], n))
+    version = hashlib.sha256(json.dumps(cache_key[4:], sort_keys=True, default=str).encode()).hexdigest()[:20]
+    policy = {"native": False, "policy": f"session_groups_from_{SESSION_GROUP_PARENT}_x{n}", "parent_dataset_id": parent["dataset_id"], "series_kind": (parent.get("aggregation_policy") or {}).get("series_kind")}
+    result = {k: v for k, v in parent.items() if k not in ("bars", "source_metadata")}
+    result.update({"dataset_id": f"tianqin:{symbol}:{frequency}:{version}", "timeframe": frequency, "aggregation_policy": policy, "native": False,
+                   "rule_version": "research-ui-session-groups/v1", "parent_versions": {SESSION_GROUP_PARENT: parent["dataset_id"]},
+                   "excluded_count": excluded, "bars": out})
+    _cache_put(_BARS_CACHE, cache_key, result, copy_value=False)
+    return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
+
 def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True) -> dict[str, Any]:
     symbol = symbol.strip()
     frequency = frequency_id(frequency)
@@ -734,6 +805,9 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
     if frequency not in PERIODS: raise ValueError("unsupported period")
     if prefix == "tianqin" and frequency in DAILY_GROUP_PERIODS:
         return _trading_day_group_bars(project, symbol, frequency, limit, contract_id, copy_result=copy_result)
+    if frequency in SESSION_GROUP_PERIODS:
+        if prefix != "tianqin": raise ValueError("unsupported period")
+        return _session_group_bars(project, symbol, frequency, limit, contract_id, copy_result=copy_result)
     inventory = inventory_rows(project)
     rows: list[dict[str, Any]] = []; sources = set()
     wanted = "MT4" if prefix == "mt4" else "Tianqin"
@@ -927,6 +1001,8 @@ def bar_dependency_paths(project: Path, symbol: str, frequency: str) -> set[Path
     """
     project = Path(project)
     normalized_frequency = frequency_id(frequency)
+    if normalized_frequency in SESSION_GROUP_PERIODS:
+        return bar_dependency_paths(project, symbol, SESSION_GROUP_PARENT)
     if normalized_frequency in DAILY_GROUP_PERIODS:
         anchors = Path(__file__).resolve().parent / "multi_day_anchors.json"
         return bar_dependency_paths(project, symbol, "1d") | set(_trading_calendar(project)[1]) | ({anchors} if anchors.is_file() else set())

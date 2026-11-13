@@ -470,10 +470,19 @@ def _calendar(api) -> dict:
 def _calendar_trading_day(calendar_payload, day: date) -> bool | None:
     if not isinstance(calendar_payload, dict):
         return None
-    for item in calendar_payload.get("dates", []):
-        if item.get("date") == day.isoformat() and isinstance(item.get("trading"), bool):
-            return item["trading"]
-    return None
+    dates = calendar_payload.get("dates")
+    if not isinstance(dates, list):
+        return None
+    lookup = calendar_payload.get("_lookup")
+    if not isinstance(lookup, dict) or calendar_payload.get("_lookup_len") != len(dates):
+        lookup = {
+            item.get("date"): item.get("trading")
+            for item in dates
+            if isinstance(item, dict) and isinstance(item.get("trading"), bool)
+        }
+        calendar_payload["_lookup"] = lookup
+        calendar_payload["_lookup_len"] = len(dates)
+    return lookup.get(day.isoformat())
 
 
 def _clock_datetime(anchor: date, value: str) -> datetime | None:

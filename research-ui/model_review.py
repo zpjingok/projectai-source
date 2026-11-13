@@ -40,7 +40,8 @@ RIVER_LABELS = {
 HYPOTHESIS_STATUSES = ("falsified", "candidate", "validated", "merged")
 TF_SECONDS = {"1m": 60, "3m": 180, "5m": 300, "10m": 600, "15m": 900, "30m": 1800,
               "60m": 3600, "120m": 7200, "240m": 14400, "1d": 86400,
-              "2d": 172800, "4d": 345600, "5d": 432000, "8d": 691200, "20d": 1728000, "1w": 604800}
+              "2d": 172800, "4d": 345600, "5d": 432000, "8d": 691200, "20d": 1728000, "1w": 604800,
+              "s30m": 1800, "s60m": 3600, "s120m": 7200}
 RUN49_GATE_OPPORTUNITY_COST: dict[str, dict[str, Any]] = {
     "conv": {"run49_n": 86, "run49_net1t_avg_r": -0.266, "run49_verdict": "强保护层 (Run 49 全品种 Net1t -0.266R/笔，拦截显著负期望)"},
     "f1": {"run49_n": 1278, "run49_net1t_avg_r": -0.019, "run49_verdict": "有效过滤层 (Run 49 全品种 Net1t -0.019R/笔，扣费后负期望)"},
@@ -147,6 +148,176 @@ def _candidates_3gear_data(project: Path) -> dict[str, list[dict]]:
     }
 
 
+def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
+    shadow_path = Path(project) / "live_monitor" / "state" / "shadow_strategy_ledgers.json"
+    exit_path = Path(project) / "live_monitor" / "state" / "shadow_exit_ledgers.json"
+    data = _read_json(shadow_path, {})
+    exit_data = _read_json(exit_path, {})
+
+    cap7_sig_ids: set[str] = set()
+    cap7_card_ids: set[str] = set()
+    xch3_by_signal: dict[str, dict[str, Any]] = {}
+    xch3_by_card_id: dict[str, dict[str, Any]] = {}
+    cap7_closed = data.get("portfolio_ledgers", {}).get("rolling_window", {}).get("PORT_Core3_XCH3_Cap7", {}).get("closed_positions", [])
+    cap7_open = data.get("portfolio_ledgers", {}).get("rolling_window", {}).get("PORT_Core3_XCH3_Cap7", {}).get("open_positions", [])
+    for p in cap7_closed + cap7_open:
+        sid = p.get("signal_id")
+        if sid:
+            cap7_sig_ids.add(str(sid))
+            xch3_by_signal[str(sid)] = {
+                "ret_r": p.get("ret_r"),
+                "exit_reason": p.get("exit_reason"),
+                "exit_time": p.get("exit_time"),
+                "exit_price": p.get("exit_price"),
+            }
+        sym = p.get("symbol") or p.get("sym")
+        micro_tf = p.get("micro_tf")
+        sig_t = int(p.get("signal_time") or p.get("entry_ts") or 0)
+        direction = p.get("direction") or ("long" if (p.get("side") or 0) > 0 else "short")
+        if sym and micro_tf and sig_t and direction:
+            cid = card_id_for(sym, micro_tf, sig_t, direction)
+            cap7_card_ids.add(cid)
+            xch3_by_card_id[cid] = {
+                "ret_r": p.get("ret_r"),
+                "exit_reason": p.get("exit_reason"),
+                "exit_time": p.get("exit_time"),
+                "exit_price": p.get("exit_price"),
+            }
+
+    for p in (exit_data.get("rolling_window", {}).get("X-CH3", {}).get("closed_positions", [])
+              + exit_data.get("rolling_window", {}).get("X-CH3", {}).get("open_positions", [])):
+        sid = p.get("signal_id")
+        sym = p.get("symbol") or p.get("sym")
+        micro_tf = p.get("micro_tf")
+        sig_t = int(p.get("signal_time") or p.get("entry_ts") or 0)
+        direction = p.get("direction") or ("long" if (p.get("side") or 0) > 0 else "short")
+        if sid and str(sid) not in xch3_by_signal:
+            xch3_by_signal[str(sid)] = {
+                "ret_r": p.get("ret_r"),
+                "exit_reason": p.get("exit_reason"),
+                "exit_time": p.get("exit_time"),
+                "exit_price": p.get("exit_price"),
+            }
+        if sym and micro_tf and sig_t and direction:
+            cid = card_id_for(sym, micro_tf, sig_t, direction)
+            if cid not in xch3_by_card_id:
+                xch3_by_card_id[cid] = {
+                    "ret_r": p.get("ret_r"),
+                    "exit_reason": p.get("exit_reason"),
+                    "exit_time": p.get("exit_time"),
+                    "exit_price": p.get("exit_price"),
+                }
+
+    strategy_by_card_id: dict[str, str] = {}
+    signals: list[dict[str, Any]] = []
+    positions: list[dict[str, Any]] = []
+    rw = data.get("standalone_strategies", {}).get("rolling_window", {})
+    for strat_code in ("Run48_Base", "P-H05", "P-G120", "P-G10m", "P-DRL"):
+        strat_sec = rw.get(strat_code, {})
+        trades = list(strat_sec.get("open_positions", [])) + list(strat_sec.get("closed_positions", []))
+        for p in trades:
+            sym = p.get("symbol") or p.get("sym")
+            micro_tf = p.get("micro_tf")
+            macro_tf = p.get("macro_tf") or micro_tf
+            sig_t = int(p.get("signal_time") or p.get("entry_ts") or 0)
+            if not sym or not micro_tf or not sig_t:
+                continue
+            side = int(p.get("side") or (1 if p.get("direction") == "long" else -1))
+            direction = "long" if side > 0 else "short"
+            cid = card_id_for(sym, micro_tf, sig_t, direction)
+            if cid not in strategy_by_card_id:
+                strategy_by_card_id[cid] = strat_code
+            if strat_code == "Run48_Base":
+                continue
+            pair = p.get("pair") or f"{macro_tf}->{micro_tf}"
+            sig_id = str(p.get("signal_id") or f"{sym}_{pair}_{sig_t}_{side}")
+            branch = str(p.get("branch") or "")
+            is_open = bool(p.get("still_open") or p.get("status") == "OPEN")
+
+            sig = {
+                "signal_id": sig_id,
+                "symbol": sym,
+                "contract_id": p.get("contract_id") or ("tianqin:" + sym if not sym.startswith("tianqin:") else sym),
+                "name": p.get("name") or sym,
+                "timeframe": micro_tf,
+                "micro_tf": micro_tf,
+                "macro_tf": macro_tf,
+                "signal_time": sig_t,
+                "direction": direction,
+                "pair_role": pair,
+                "risk_points": float(p.get("risk") or 0.0),
+                "entry_price": float(p.get("entry_p") or p.get("entry_price") or 0.0),
+                "sl_price": float(p.get("sl_p") or 0.0),
+                "tick_size": float(p.get("tick_size") or 1.0),
+                "stop_ticks": float(p.get("stop_ticks") or 0.0),
+                "highlight_mas": {"sync_turning": [3, 5], "trend_backbone": [20, 35, 60]},
+                "strategy_id": strat_code,
+                "metrics": {
+                    "strategy_id": strat_code,
+                    "pair_role": pair,
+                    "macro_tf": macro_tf,
+                    "micro_tf": micro_tf,
+                    "river_state": p.get("river_state") or "all_aligned_with_river",
+                    "is_surge": bool(p.get("is_surge")),
+                    "stop_ticks": float(p.get("stop_ticks") or 0.0),
+                    "tick_size": float(p.get("tick_size") or 1.0),
+                    "risk_points": float(p.get("risk") or 0.0),
+                    "dist_m20": float(p.get("dist_m20") or 0.0) if p.get("dist_m20") is not None else None,
+                    "is_h05_entry": (strat_code == "P-H05"),
+                    "h05_branch": branch if strat_code == "P-H05" else None,
+                    "is_3gear_entry": ("Single:" in pair or strat_code in ("P-G120", "P-G10m")),
+                    "gear": p.get("gear"),
+                    "gear_branch": branch,
+                    "gear_label": (
+                        f"🌿深扇区 {branch}" if strat_code == "P-H05"
+                        else (f"⏱️10m齿轮 {branch}" if strat_code == "P-G10m"
+                        else (f"⚙️120m齿轮 {branch}" if strat_code == "P-G120"
+                        else (f"🎯下钻 {branch}" if strat_code == "P-DRL" else branch)))
+                    ),
+                    "in_core3_cap7": (sig_id in cap7_sig_ids),
+                },
+            }
+            signals.append(sig)
+
+            pos_item = {
+                "signal_id": sig_id,
+                "symbol": sym,
+                "contract_id": sig["contract_id"],
+                "name": sig["name"],
+                "timeframe": micro_tf,
+                "micro_tf": micro_tf,
+                "macro_tf": macro_tf,
+                "signal_time": sig_t,
+                "direction": direction,
+                "entry_price": float(p.get("entry_p") or p.get("entry_price") or 0.0),
+                "sl_price": float(p.get("sl_p") or 0.0),
+                "risk_points": float(p.get("risk") or 0.0),
+                "exit_time": None if is_open else p.get("exit_time"),
+                "exit_price": None if is_open else p.get("exit_price"),
+                "last_time": p.get("last_bar_time") or p.get("exit_time"),
+                "last_price": p.get("current_price") or p.get("last_price") or p.get("exit_price"),
+                "ret_r": p.get("ret_r"),
+                "exit_reason": p.get("exit_reason"),
+                "hold_bars": p.get("bars_held"),
+                "status": "open" if is_open else "closed",
+                "_status": "open" if is_open else "closed",
+                "strategy_tag": strat_code,
+                "in_core3_cap7": (sig_id in cap7_sig_ids),
+                "xch3": xch3_by_signal.get(sig_id),
+            }
+            positions.append(pos_item)
+
+    return {
+        "signals": signals,
+        "positions": positions,
+        "cap7_signal_ids": cap7_sig_ids,
+        "cap7_card_ids": cap7_card_ids,
+        "xch3_by_signal": xch3_by_signal,
+        "xch3_by_card_id": xch3_by_card_id,
+        "strategy_by_card_id": strategy_by_card_id,
+    }
+
+
 _FILE_CACHE: dict[tuple, tuple[tuple, Any]] = {}
 
 
@@ -173,9 +344,21 @@ def _cached_on_files(name: str, project: Path, paths: list[Path], build: Callabl
     return value
 
 
+def _shadow_ledger_data(project: Path) -> dict[str, Any]:
+    paths = [
+        Path(project) / "live_monitor" / "state" / "shadow_strategy_ledgers.json",
+        Path(project) / "live_monitor" / "state" / "shadow_exit_ledgers.json",
+    ]
+    return _cached_on_files("shadow_ledger", project, paths, lambda: _shadow_ledger_data_uncached(project))
+
+
 def _ledger_inputs(project: Path) -> list[Path]:
-    return [Path(project) / "live_monitor" / "state" / "positions.json",
-            Path(project) / "strategy-research-v2" / MR_DIRNAME / "candidates_3gear_signals.json"]
+    return [
+        Path(project) / "live_monitor" / "state" / "positions.json",
+        Path(project) / "live_monitor" / "state" / "shadow_strategy_ledgers.json",
+        Path(project) / "live_monitor" / "state" / "shadow_exit_ledgers.json",
+        Path(project) / "strategy-research-v2" / MR_DIRNAME / "candidates_3gear_signals.json",
+    ]
 
 
 def _ledger_by_signal(project: Path) -> dict[str, dict]:
@@ -202,12 +385,32 @@ def _ledger_by_signal_uncached(project: Path) -> dict[str, dict]:
         sid = p.get("signal_id")
         if sid and sid not in out:
             out[sid] = {**p, "_status": p.get("_status", "closed")}
+    shadow = _shadow_ledger_data(project)
+    for p in shadow["positions"]:
+        sid = p.get("signal_id")
+        if sid and sid not in out:
+            out[sid] = p
+        elif sid and sid in out:
+            if p.get("strategy_tag") and not out[sid].get("strategy_tag"):
+                out[sid]["strategy_tag"] = p["strategy_tag"]
+            if p.get("xch3") and not out[sid].get("xch3"):
+                out[sid]["xch3"] = p["xch3"]
+            if p.get("in_core3_cap7"):
+                out[sid]["in_core3_cap7"] = True
+    xch3_map = shadow.get("xch3_by_signal", {})
+    cap7_set = shadow.get("cap7_signal_ids", set())
+    for sid, p in out.items():
+        if sid in xch3_map and not p.get("xch3"):
+            p["xch3"] = xch3_map[sid]
+        if sid in cap7_set:
+            p["in_core3_cap7"] = True
     return out
 
 
 def _live_events_uncached(project: Path) -> list[dict]:
     sigs = list(_read_json(Path(project) / "live_monitor" / "state" / "signals_index.json", {}).get("signals", []))
     sigs.extend(_candidates_3gear_data(project)["signals"])
+    sigs.extend(_shadow_ledger_data(project)["signals"])
     eng_cfg = mre.engine_config(project)
     exclude_cr = bool(eng_cfg.get("exclude_counter_river", True))
     small_min_stop_ticks = float(eng_cfg.get("small_min_stop_ticks", 0.0) or 0.0)
@@ -241,6 +444,11 @@ def _live_events_uncached(project: Path) -> list[dict]:
         m0 = group[0].get("metrics") or {}
         s_3g = next((s for s in group if (s.get("metrics") or {}).get("is_3gear_entry")), None)
         m_3g = (s_3g.get("metrics") or {}) if s_3g else {}
+        s_h05 = next((s for s in group if (s.get("metrics") or {}).get("is_h05_entry")), None)
+        m_h05 = (s_h05.get("metrics") or {}) if s_h05 else {}
+        s_g10m = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "P-G10m"), None)
+        s_drl = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "P-DRL"), None)
+        in_cap7 = any((s.get("metrics") or {}).get("in_core3_cap7") or (s.get("signal_id") in ledger and ledger[s["signal_id"]].get("in_core3_cap7")) for s in group)
         events.append({
             "version_id": v["id"], "version_label": v["label"], "engine": v["engine"],
             "id": card_id_for(symbol, micro_tf, t, direction), "source": "live", "symbol": symbol,
@@ -260,6 +468,11 @@ def _live_events_uncached(project: Path) -> list[dict]:
             "gear_branch": m_3g.get("gear_branch"),
             "gear_label": m_3g.get("gear_label"),
             "open_dist_c0": m_3g.get("open_dist_c0"),
+            "is_h05_entry": bool(s_h05),
+            "h05_branch": m_h05.get("h05_branch"),
+            "is_g10m_entry": bool(s_g10m),
+            "is_drl_entry": bool(s_drl),
+            "in_core3_cap7": in_cap7,
             # The model's own MA highlights (the signal's prefilled draft); shown dashed, never counted as the reviewer's pens.
             "machine_pens": [{"period": s.get("period"), "start_time": s.get("start_time"), "end_time": s.get("end_time"),
                               "role": s.get("semantic_role")}
@@ -275,19 +488,33 @@ def _latest(events: list[dict], card_id: str) -> dict | None:
     return hit[-1] if hit else None
 
 
-def _model_from_ledger(event: dict, ledger: dict[str, dict]) -> dict | None:
+def _model_from_ledger(event: dict, ledger: dict[str, dict], shadow_data: dict[str, Any] | Path | None = None) -> dict | None:
+    res = None
     for p in event["pairs"]:
         led = ledger.get(p["signal_id"])
         if not led:
             continue
         is_open = led["_status"] == "open"
-        return {"source": "ledger", "signal_id": p["signal_id"], "status": "open" if is_open else "closed",
-                "entry": led.get("entry_price"), "stop0": led.get("sl_price"), "risk": led.get("risk_points"),
-                "exit_time": None if is_open else led.get("exit_time"), "exit_price": None if is_open else led.get("exit_price"),
-                "last_time": led.get("last_bar_time") or led.get("exit_time"), "last_price": led.get("current_price") or led.get("last_price") or led.get("exit_price"),
-                "R": led.get("ret_r"), "reason": "open" if is_open else led.get("exit_reason"),
-                "bars_held": led.get("bars_held") if led.get("bars_held") is not None else led.get("hold_bars")}
-    return None
+        res = {"source": "ledger", "signal_id": p["signal_id"], "status": "open" if is_open else "closed",
+               "entry": led.get("entry_price"), "stop0": led.get("sl_price"), "risk": led.get("risk_points"),
+               "exit_time": None if is_open else led.get("exit_time"), "exit_price": None if is_open else led.get("exit_price"),
+               "last_time": led.get("last_bar_time") or led.get("exit_time"), "last_price": led.get("current_price") or led.get("last_price") or led.get("exit_price"),
+               "R": led.get("ret_r"), "reason": "open" if is_open else led.get("exit_reason"),
+               "bars_held": led.get("bars_held") if led.get("bars_held") is not None else led.get("hold_bars"),
+               "xch3": led.get("xch3"),
+               "in_core3_cap7": bool(led.get("in_core3_cap7", False)),
+               "strategy_tag": led.get("strategy_tag")}
+        break
+    if res and shadow_data:
+        shadow = _shadow_ledger_data(shadow_data) if isinstance(shadow_data, Path) else shadow_data
+        cid = event.get("id")
+        if not res.get("strategy_tag") and cid in shadow.get("strategy_by_card_id", {}):
+            res["strategy_tag"] = shadow["strategy_by_card_id"][cid]
+        if not res.get("in_core3_cap7") and (cid in shadow.get("cap7_card_ids", set())):
+            res["in_core3_cap7"] = True
+        if not res.get("xch3") and cid in shadow.get("xch3_by_card_id", {}):
+            res["xch3"] = shadow["xch3_by_card_id"][cid]
+    return res
 
 
 _LATEST_BAR_CACHE: dict[tuple, tuple[float, int | None]] = {}
@@ -487,7 +714,7 @@ def build_card(project: Path, event: dict) -> dict:
     if event["signal_time"] not in times:
         raise ValueError("signal bar not in local market data")
     i = times.index(event["signal_time"])
-    model = _model_from_ledger(event, _ledger_by_signal(project))
+    model = _model_from_ledger(event, _ledger_by_signal(project), project)
     stale_ledger = model if _ledger_stale(model, times[-1]) else None
     req_after = MICRO_AFTER
     if model and model.get("exit_time") in times:
@@ -788,6 +1015,7 @@ class ModelReview:
         latest_by_card: dict[str, dict[str, dict]] = {}
         versions: dict[str, dict] = {}
         ledger = _ledger_by_signal(self.project)
+        shadow = _shadow_ledger_data(self.project)
         cards = []
         pre_r: list[float] = []
         post_r: list[float] = []
@@ -815,6 +1043,11 @@ class ModelReview:
             row["gear_branch"] = e.get("gear_branch")
             row["gear_label"] = e.get("gear_label")
             row["open_dist_c0"] = e.get("open_dist_c0")
+            row["is_h05_entry"] = bool(e.get("is_h05_entry"))
+            row["h05_branch"] = e.get("h05_branch")
+            row["is_g10m_entry"] = bool(e.get("is_g10m_entry"))
+            row["is_drl_entry"] = bool(e.get("is_drl_entry"))
+            row["in_core3_cap7"] = bool(e.get("in_core3_cap7"))
             row["status"] = "judged" if j else "todo"
             row["filed_count"] = 1 if e["id"] in filed_ids else 0
             row["label"] = j.get("label") if j else None
@@ -822,7 +1055,7 @@ class ModelReview:
             row["reasons"] = j.get("reasons", []) if j else []
             row["timing"] = j.get("timing") if j else None
             row["hypothesis_id"] = j.get("hypothesis_id") if j else None
-            m = _model_from_ledger(e, ledger)  # no blind judging (ZPJ 2026-11-09): results always shown
+            m = _model_from_ledger(e, ledger, shadow)  # no blind judging (ZPJ 2026-11-09): results always shown
             stale = False
             if m and m["status"] == "open":
                 if _ledger_stale(m, _latest_complete_time(self.project, e["symbol"], e["micro_tf"], e["contract_id"])):
@@ -837,6 +1070,17 @@ class ModelReview:
                 end_p = float((m.get("exit_price") if m.get("status") == "closed" else m.get("last_price") if m.get("status") == "open" else None) or 0.0)
                 pct = round(side_mult * (end_p - entry_p) / entry_p * 100.0, 4) if entry_p > 0 and end_p > 0 else None
                 row["result"] = {"status": m["status"], "R": m["R"], "reason": m["reason"], "pct": pct}
+                if m.get("xch3"):
+                    row["result"]["xch3_R"] = m["xch3"].get("ret_r")
+                    row["result"]["xch3_reason"] = m["xch3"].get("exit_reason")
+                    row["result"]["xch3_exit_time"] = m["xch3"].get("exit_time")
+                    row["result"]["xch3_exit_price"] = m["xch3"].get("exit_price")
+                if m.get("in_core3_cap7"):
+                    row["result"]["in_core3_cap7"] = True
+                if m.get("strategy_tag"):
+                    row["result"]["strategy_tag"] = m["strategy_tag"]
+                if stale:
+                    row["result"]["ledger_stale"] = True
                 if stale:
                     row["result"]["ledger_stale"] = True
             else:
@@ -896,7 +1140,14 @@ class ModelReview:
         event = card["event"]
         if "machine_pens" not in event:  # cards frozen before machine pens were recorded
             event = {**event, "machine_pens": next((e.get("machine_pens", []) for e in live_events(self.project) if e["id"] == card_id), [])}
-        m = card["model"]
+        m = dict(card["model"])
+        shadow = _shadow_ledger_data(self.project)
+        if not m.get("strategy_tag") and card_id in shadow.get("strategy_by_card_id", {}):
+            m["strategy_tag"] = shadow["strategy_by_card_id"][card_id]
+        if not m.get("in_core3_cap7") and (card_id in shadow.get("cap7_card_ids", set())):
+            m["in_core3_cap7"] = True
+        if not m.get("xch3") and card_id in shadow.get("xch3_by_card_id", {}):
+            m["xch3"] = shadow["xch3_by_card_id"][card_id]
         # Known at the decision bar (entry at the trigger close, initial stop / 1R), so shown before judging too.
         entry = {"time": card["micro"]["trigger_time"], "price": m.get("entry"), "stop0": m.get("stop0"), "risk": m.get("risk")}
         fp = dict(card.get("fingerprint") or {
@@ -929,7 +1180,7 @@ class ModelReview:
                "hypotheses": hyps, "matched_hypotheses": matched_hyps,
                "macros": card["macros"], "datasets": datasets, "judgment": j, "revealed": True,
                "filings": self._filed(d, card_id), "gate_names": [list(g) for g in mre.GATES],
-               "model": card["model"], "remark": card["remark"]}
+               "model": m, "remark": card["remark"]}
         return out
 
     def _datasets(self, card: dict) -> dict:
@@ -963,7 +1214,7 @@ class ModelReview:
             if remark_time not in allowed:
                 raise ValueError("remark_entry_time is not a bar in this card's re-mark range")
         prev = _latest(_events(d / "judgments.jsonl"), card_id)
-        live_m = _model_from_ledger(card["event"], _ledger_by_signal(self.project)) or card.get("model") or {}
+        live_m = _model_from_ledger(card["event"], _ledger_by_signal(self.project), self.project) or card.get("model") or {}
         tf_sec = TF_SECONDS.get(card["micro"]["tf"], 900)
         wall_now_ts = int(body.get("judged_at_ts") or int(datetime.now(_SH).replace(tzinfo=timezone.utc).timestamp()))
         if label == "clear":

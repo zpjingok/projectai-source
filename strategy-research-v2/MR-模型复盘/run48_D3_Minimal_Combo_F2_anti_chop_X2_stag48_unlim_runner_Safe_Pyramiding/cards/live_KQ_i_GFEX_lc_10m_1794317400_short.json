@@ -33,6 +33,12 @@
     "in_ledger": true
    },
    {
+    "macro_tf": "10m",
+    "signal_id": "KQ.i@GFEX.lc_Single:10m_1794317400_-1",
+    "pair_role": "Single:10m",
+    "in_ledger": true
+   },
+   {
     "macro_tf": "60m",
     "signal_id": "FP3G_GFEX_lc_10m_1794317400_short",
     "pair_role": "Single:10m",
@@ -60,8 +66,13 @@
   "is_3gear_entry": true,
   "gear": 3,
   "gear_branch": "G3_Sync",
-  "gear_label": "⚙️三档 MA35",
-  "open_dist_c0": 1.195,
+  "gear_label": "⏱️10m齿轮 G3_Sync",
+  "open_dist_c0": null,
+  "is_h05_entry": false,
+  "h05_branch": null,
+  "is_g10m_entry": true,
+  "is_drl_entry": false,
+  "in_core3_cap7": false,
   "machine_pens": [
    {
     "period": 3,
@@ -95,15 +106,15 @@
    }
   ]
  },
- "frozen_at": "2026-11-11T11:56:20+08:00",
+ "frozen_at": "2026-11-11T19:23:53+08:00",
  "micro": {
   "tf": "10m",
-  "dataset_id": "tianqin_live_chart:657de053ac2a126dfb96281da711248ae7861c68472ebd528d46fccfcc7a49c4",
+  "dataset_id": "tianqin_live_chart:57f9c5e7b7fef771e34c04311955f87e5e70119f402db3f76920f2b91ddaf579",
   "trigger_time": 1794317400,
-  "bars_after": 21,
-  "last_complete_time": 1794395400,
-  "last_bar_time": 1794396000,
-  "last_bar_close": 89706.0,
+  "bars_after": 31,
+  "last_complete_time": 1794408600,
+  "last_bar_time": 1794408600,
+  "last_bar_close": 88793.0,
   "gate_start_time": 1792675800,
   "gates": {
    "env": [
@@ -427,7 +438,17 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
    ],
    "f0": [
     0,
@@ -750,7 +771,17 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
    ],
    "m35_carrier": [
     0,
@@ -992,6 +1023,16 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1396,7 +1437,17 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
    ],
    "f2": [
     1,
@@ -1701,6 +1752,16 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -2042,7 +2103,17 @@
     1,
     1,
     1,
-    0
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
    ],
    "s3": [
     1,
@@ -2361,6 +2432,16 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -2688,7 +2769,17 @@
     1,
     0,
     0,
-    0
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
    ],
    "sync": [
     0,
@@ -3006,6 +3097,16 @@
     0,
     0,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -3334,9 +3435,29 @@
     0,
     0,
     0,
-    0
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1
    ],
    "min3_5ma": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -3717,8 +3838,8 @@
   "is_3gear_entry": true,
   "gear": 3,
   "gear_branch": "G3_Sync",
-  "gear_label": "⚙️三档 MA35",
-  "open_dist_c0": 1.195,
+  "gear_label": "⏱️10m齿轮 G3_Sync",
+  "open_dist_c0": null,
   "macro_m20_slope5": 0.264,
   "macro_sp20_35": 0.095,
   "active_branch": "L0_Base",
@@ -4053,13 +4174,19 @@
   {
    "tf": "120m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:cee55b44a7282e03c943e480004f07fc70568b3db15bd2e92a61bd9bfc576461",
+   "dataset_id": "tianqin_live_chart:fc5060109dbfc3cb15e40bcd6e200cbaebf065d55da9dce207b0948d23c1820c",
    "last_closed_time": 1794304800
+  },
+  {
+   "tf": "10m",
+   "role": "trigger",
+   "dataset_id": "tianqin_live_chart:44008bac64f497180dcfeed5f116feaa98a588765d73b944c8448480075bde03",
+   "last_closed_time": 1794317400
   },
   {
    "tf": "60m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:6141769194b1c83ccc4e7a3e6002503b42fb162c7e8454649012cc37a2953b46",
+   "dataset_id": "tianqin_live_chart:45b3545d999e9e7db46f8baa1756b66fdf4b0c3f092d90f19636a64b94f86e00",
    "last_closed_time": 1794308400
   }
  ],
@@ -4707,9 +4834,9 @@
    ],
    [
     1794214800,
-    1794395400,
-    88126.5,
-    1.3173,
+    1794408600,
+    87734.0,
+    1.5019,
     "time",
     93053.0,
     2126.0,
@@ -4817,13 +4944,13 @@
    ],
    [
     1794222000,
-    1794395400,
-    89578.0,
-    -0.578,
-    "time",
+    1794396000,
+    89377.0,
+    -0.4844,
+    "stagnant_no2r_48",
     90484.0,
     2147.0,
-    true
+    false
    ],
    [
     1794222600,
@@ -5284,11 +5411,111 @@
     88737.75,
     304.75,
     false
+   ],
+   [
+    1794395400,
+    1794396000,
+    89920.392857,
+    -1.0,
+    "sl_normal",
+    89920.392857,
+    342.392857,
+    false
+   ],
+   [
+    1794396000,
+    1794408600,
+    88793.0,
+    0.7458,
+    "time",
+    90160.0,
+    783.0,
+    true
+   ],
+   [
+    1794403800,
+    1794408600,
+    88793.0,
+    0.1856,
+    "time",
+    90160.0,
+    1153.0,
+    true
+   ],
+   [
+    1794404400,
+    1794406200,
+    89700.0,
+    -1.0,
+    "sl_normal",
+    89700.0,
+    366.0,
+    false
+   ],
+   [
+    1794405000,
+    1794406200,
+    89572.0,
+    -1.0,
+    "sl_normal",
+    89572.0,
+    415.0,
+    false
+   ],
+   [
+    1794405600,
+    1794406200,
+    89603.464286,
+    -1.0,
+    "sl_normal",
+    89603.464286,
+    326.464286,
+    false
+   ],
+   [
+    1794406200,
+    1794408600,
+    88793.0,
+    0.6507,
+    "time",
+    89795.0,
+    607.0,
+    true
+   ],
+   [
+    1794406800,
+    1794408600,
+    88793.0,
+    0.5705,
+    "time",
+    89795.0,
+    638.0,
+    true
+   ],
+   [
+    1794407400,
+    1794408600,
+    88793.0,
+    -0.1313,
+    "time",
+    89428.0,
+    731.0,
+    true
+   ],
+   [
+    1794408000,
+    1794408600,
+    88793.0,
+    0.3063,
+    "time",
+    89292.0,
+    382.0,
+    true
    ]
   ]
  },
  "model": {
-  "source": "resim (ledger stale)",
+  "source": "ledger",
   "signal_id": "FP_KQ_i_GFEX_lc_120m_10m_1794317400_short",
   "status": "closed",
   "entry": 87638.0,
@@ -5296,13 +5523,19 @@
   "risk": 848.0,
   "exit_time": 1794393000,
   "exit_price": 88486.0,
+  "last_time": 1794393000,
+  "last_price": 88547.0,
   "R": -1.0,
   "reason": "sl_normal",
   "bars_held": 17,
-  "ledger_stale": true,
-  "ledger_last_time": 1794322200,
-  "ledger_last_price": 86926.0,
-  "ledger_R": 0.84
+  "xch3": {
+   "ret_r": -1.0,
+   "exit_reason": "sl_normal",
+   "exit_time": 1794393000,
+   "exit_price": 88486.0
+  },
+  "in_core3_cap7": true,
+  "strategy_tag": "Run48_Base"
  },
  "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding",
  "prior_datasets": {
@@ -5316,6 +5549,13 @@
   "tianqin_live_chart:9fd1e8cdea62e5a22a3ed7715925ecd5965969ca2834ea6a21e94a9c31dd3986": "60m",
   "tianqin_live_chart:87ac07fe09900f5b2eee07a0af9bfbf6aa647f7f391585b200010dd585218ea5": "10m",
   "tianqin_live_chart:d9e5724ac7c85ab7d04cdfbaf21a455f4b2f963b3da1d652b6d807cd2377392d": "120m",
-  "tianqin_live_chart:a3e91759430f943625c865b7da0e5e615c335a3636b95010bd1d9fac8894cddd": "60m"
+  "tianqin_live_chart:a3e91759430f943625c865b7da0e5e615c335a3636b95010bd1d9fac8894cddd": "60m",
+  "tianqin_live_chart:657de053ac2a126dfb96281da711248ae7861c68472ebd528d46fccfcc7a49c4": "10m",
+  "tianqin_live_chart:cee55b44a7282e03c943e480004f07fc70568b3db15bd2e92a61bd9bfc576461": "120m",
+  "tianqin_live_chart:6141769194b1c83ccc4e7a3e6002503b42fb162c7e8454649012cc37a2953b46": "60m",
+  "tianqin_live_chart:57f9c5e7b7fef771e34c04311955f87e5e70119f402db3f76920f2b91ddaf579": "10m",
+  "tianqin_live_chart:fc5060109dbfc3cb15e40bcd6e200cbaebf065d55da9dce207b0948d23c1820c": "120m",
+  "tianqin_live_chart:44008bac64f497180dcfeed5f116feaa98a588765d73b944c8448480075bde03": "10m",
+  "tianqin_live_chart:45b3545d999e9e7db46f8baa1756b66fdf4b0c3f092d90f19636a64b94f86e00": "60m"
  }
 }

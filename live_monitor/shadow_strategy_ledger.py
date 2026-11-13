@@ -36,6 +36,7 @@ STRATEGY_PRIORITY_ORDER: dict[str, int] = {
     "P-G120": 1,
     "P-H05": 2,
     "P-DRL": 3,
+    "P-G10m": 4,
 }
 
 
@@ -606,8 +607,9 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
         "P-G120": "主候选影子账 (120m 单图三档均线齿轮)",
         "P-H05": "深扇区独立子策略影子账 (1.75<d<=2.50)",
         "P-DRL": "日线/2日线触发->15m~60m 下钻影子账",
+        "P-G10m": "小周期 B 批过线影子账 (10m 单图三档齿轮 · Stop>=14t · Run 69)",
     }
-    for code in ("Run48_Base", "P-G120", "P-H05", "P-DRL"):
+    for code in ("Run48_Base", "P-G120", "P-H05", "P-DRL", "P-G10m"):
         s = payload["standalone_strategies"]["forward_since_2026_11_09"][code]
         lines.append(
             f"| `{code}` | {strat_roles[code]} | `{s['closed_count']} / {s['target_closed_trades']}` | `{s['progress_to_100_pct']:.1f}%` | "
@@ -653,7 +655,7 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
         "| 账本编号 | 类别 / 离场 | 已平仓笔数 | 在途(未保本) | 同时未保本峰值 | 因超7笔跳过 | 毛 SumR | 扣1t SumR | 扣2t SumR | 扣2t AvgR |",
         "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ])
-    for code in ("Run48_Base", "P-G120", "P-H05", "P-DRL"):
+    for code in ("Run48_Base", "P-G120", "P-H05", "P-DRL", "P-G10m"):
         r = payload["standalone_strategies"]["rolling_window"][code]
         lines.append(
             f"| `{code}` | 独立策略 (`X-0` / `X-CH3`: `{r.get('xch3_net2t_sum_r', 0.0):+.2f}R`) | `{r['closed_count']}` | `{r['open_count']} ({r['open_unbreakeven_count']})` | "
@@ -711,7 +713,7 @@ def update_shadow_strategy_ledgers(
                 )
                 all_bars_cache[(sym, tf)] = normalize_completed_bars(ds.get("bars", []), max_bars=lb + kline_len)
 
-    for k_p, v_p in (("Drill1d2d->60m", 0), ("Drill1d2d->30m", 1), ("Drill1d2d->15m", 2), ("Single:120m", 0)):
+    for k_p, v_p in (("Drill1d2d->60m", 0), ("Drill1d2d->30m", 1), ("Drill1d2d->15m", 2), ("Single:120m", 0), ("Single:10m", 0)):
         core.QUALITY_PRIO[k_p] = v_p
 
     cands_r48_x0: list[dict[str, Any]] = []
@@ -722,6 +724,8 @@ def update_shadow_strategy_ledgers(
     cands_g120_xch3: list[dict[str, Any]] = []
     cands_drl_x0: list[dict[str, Any]] = []
     cands_drl_xch3: list[dict[str, Any]] = []
+    cands_g10m_x0: list[dict[str, Any]] = []
+    cands_g10m_xch3: list[dict[str, Any]] = []
 
     for item in symbols:
         sym = item["symbol"]
@@ -801,6 +805,22 @@ def update_shadow_strategy_ledgers(
                 cands_g120_x0.append(_clean_for_k1_filter({**s120, **sim_120_x0}))
                 cands_g120_xch3.append(_clean_for_k1_filter({**s120, **sim_120_xch3}))
 
+        # 2b. P-G10m (10m single-chart 3-gear, Stop>=14t, passed Run 69 Batch B)
+        bars_10 = [b for b in (all_bars_cache.get((sym, "10m")) or []) if b.get("is_complete", True)]
+        if len(bars_10) >= 70:
+            prep_10 = core.prepare_series(bars_10, include_long_mas=True)
+            core.ensure_long_mas(prep_10, (50, 600))
+            min_idx_10 = max(0, len(bars_10) - lb) if lb else 0
+            sigs_10 = _scan_single_chart_gear(prep_10, bars_10, "10m", sym, name, sec, tick, min_sig_idx=min_idx_10)
+            m2M_10 = list(range(len(bars_10)))
+            for s10 in sigs_10:
+                if float(s10["risk"]) / float(tick) + 1e-9 < small_min_stop_ticks:
+                    continue
+                sim_10_x0 = simulate_shadow_exit(s10, "X-0", prep_10, bars_10, prep_10, m2M_10, enable_live_tail=True)
+                sim_10_xch3 = simulate_shadow_exit(s10, "X-CH3", prep_10, bars_10, prep_10, m2M_10, enable_live_tail=True)
+                cands_g10m_x0.append(_clean_for_k1_filter({**s10, **sim_10_x0}))
+                cands_g10m_xch3.append(_clean_for_k1_filter({**s10, **sim_10_xch3}))
+
         # 3. P-DRL (1d/2d trigger -> 5 macro bars window -> 60m/30m/15m 3-gear)
         macro_trig_windows: list[tuple[int, int, int]] = []
         for mtf_d in ("1d", "2d"):
@@ -846,23 +866,27 @@ def update_shadow_strategy_ledgers(
     acc_g120_x0, _ = core.filter_risk_budget_portfolio(cands_g120_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_h05_x0, _ = core.filter_risk_budget_portfolio(cands_h05_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_drl_x0, _ = core.filter_risk_budget_portfolio(cands_drl_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_g10m_x0, _ = core.filter_risk_budget_portfolio(cands_g10m_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
 
     acc_r48_xch3, _ = core.filter_risk_budget_portfolio(cands_r48_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_g120_xch3, _ = core.filter_risk_budget_portfolio(cands_g120_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_h05_xch3, _ = core.filter_risk_budget_portfolio(cands_h05_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_drl_xch3, _ = core.filter_risk_budget_portfolio(cands_drl_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_g10m_xch3, _ = core.filter_risk_budget_portfolio(cands_g10m_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
 
     standalone_map_x0 = {
         "Run48_Base": acc_r48_x0,
         "P-G120": acc_g120_x0,
         "P-H05": acc_h05_x0,
         "P-DRL": acc_drl_x0,
+        "P-G10m": acc_g10m_x0,
     }
     standalone_map_xch3 = {
         "Run48_Base": acc_r48_xch3,
         "P-G120": acc_g120_xch3,
         "P-H05": acc_h05_xch3,
         "P-DRL": acc_drl_xch3,
+        "P-G10m": acc_g10m_xch3,
     }
 
     standalone_rolling: dict[str, Any] = {}
@@ -993,7 +1017,7 @@ def update_shadow_strategy_ledgers(
 if __name__ == "__main__":
     cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
     res = update_shadow_strategy_ledgers(cfg, HERE / "state", None, lookback_bars=int(cfg.get("lookback_bars", 900)))
-    for k in ("Run48_Base", "P-G120", "P-H05", "P-DRL"):
+    for k in ("Run48_Base", "P-G120", "P-H05", "P-DRL", "P-G10m"):
         f = res["standalone_strategies"]["forward_since_2026_11_09"][k]
         r = res["standalone_strategies"]["rolling_window"][k]
         print(

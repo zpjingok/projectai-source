@@ -1,0 +1,391 @@
+{
+ "round": 2,
+ "labelled": 40,
+ "verdicts": {
+  "unsure": 4,
+  "nofit": 29,
+  "fit": 7
+ },
+ "by_rule": {
+  "v1 就拒掉": {
+   "judged": 7,
+   "fit": 1,
+   "fit_pct": 14.3
+  },
+  "v1 放行但 v2 拒掉": {
+   "judged": 11,
+   "fit": 1,
+   "fit_pct": 9.1
+  },
+  "v2 放行": {
+   "judged": 18,
+   "fit": 5,
+   "fit_pct": 27.8
+  }
+ },
+ "by_pair": {
+  "5/10": {
+   "judged": 36,
+   "fit": 7,
+   "fit_pct": 19.4
+  }
+ },
+ "by_tf": {
+  "120m": {
+   "judged": 5,
+   "fit": 0,
+   "fit_pct": 0.0
+  },
+  "15m": {
+   "judged": 8,
+   "fit": 2,
+   "fit_pct": 25.0
+  },
+  "240m": {
+   "judged": 5,
+   "fit": 2,
+   "fit_pct": 40.0
+  },
+  "30m": {
+   "judged": 8,
+   "fit": 1,
+   "fit_pct": 12.5
+  },
+  "60m": {
+   "judged": 10,
+   "fit": 2,
+   "fit_pct": 20.0
+  }
+ },
+ "reasons": {
+  "没有鼓包": 18,
+  "弧度不连贯": 11,
+  "追大 K": 8,
+  "应早一根": 5,
+  "快线走平没拐头": 3,
+  "走了太久": 3,
+  "大均线不配合": 1
+ },
+ "feature_medians": {
+  "age": {
+   "fit": 0.8,
+   "nofit": 0.7
+  },
+  "K": {
+   "fit": 1.57,
+   "nofit": 1.537
+  },
+  "vf": {
+   "fit": 0.235,
+   "nofit": 0.24
+  },
+  "flips": {
+   "fit": 4,
+   "nofit": 5
+  },
+  "peak_gap": {
+   "fit": 0.629,
+   "nofit": 0.827
+  },
+  "gap_now": {
+   "fit": 0.431,
+   "nofit": 0.383
+  },
+  "pb_len": {
+   "fit": 1.0,
+   "nofit": 1.0
+  },
+  "body": {
+   "fit": 1.397,
+   "nofit": 1.3
+  },
+  "stop_atr": {
+   "fit": 1.74,
+   "nofit": 1.945
+  }
+ },
+ "feature_shares_pct": {
+  "shorter_with": {
+   "fit": 100.0,
+   "nofit": 100.0
+  },
+  "longer_with": {
+   "fit": 100.0,
+   "nofit": 100.0
+  },
+  "chase": {
+   "fit": 0.0,
+   "nofit": 6.9
+  }
+ },
+ "by_reason_features": {
+  "没有鼓包 → peak_gap": {
+   "n_with_reason": 18,
+   "median_with": 0.84,
+   "median_without": 0.758,
+   "values_with": [
+    0.34,
+    0.44,
+    0.44,
+    0.56,
+    0.58,
+    0.6,
+    0.66,
+    0.72,
+    0.83,
+    0.85,
+    0.92,
+    0.92,
+    0.96,
+    1.05,
+    1.1,
+    1.18,
+    1.36,
+    1.43
+   ]
+  },
+  "没有鼓包 → gap_now": {
+   "n_with_reason": 18,
+   "median_with": 0.348,
+   "median_without": 0.408,
+   "values_with": [
+    0.04,
+    0.07,
+    0.11,
+    0.12,
+    0.13,
+    0.14,
+    0.21,
+    0.35,
+    0.35,
+    0.35,
+    0.38,
+    0.4,
+    0.41,
+    0.45,
+    0.54,
+    0.54,
+    0.57,
+    0.87
+   ]
+  },
+  "回调时慢线减缓 → K": {
+   "n_with_reason": 0,
+   "median_with": null,
+   "median_without": 1.587,
+   "values_with": []
+  },
+  "快线走平没拐头 → vf": {
+   "n_with_reason": 3,
+   "median_with": 0.343,
+   "median_without": 0.235,
+   "values_with": [
+    0.09,
+    0.34,
+    0.4
+   ]
+  },
+  "走了太久 → age": {
+   "n_with_reason": 3,
+   "median_with": 0.6,
+   "median_without": 0.8,
+   "values_with": [
+    0.6,
+    0.6,
+    0.9
+   ]
+  },
+  "弧度不连贯 → flips": {
+   "n_with_reason": 11,
+   "median_with": 6,
+   "median_without": 4,
+   "values_with": [
+    2,
+    3,
+    4,
+    5,
+    5,
+    6,
+    6,
+    7,
+    7,
+    8,
+    8
+   ]
+  },
+  "追大 K → body": {
+   "n_with_reason": 8,
+   "median_with": 1.403,
+   "median_without": 1.264,
+   "values_with": [
+    1.15,
+    1.3,
+    1.39,
+    1.4,
+    1.4,
+    1.44,
+    1.6
+   ]
+  }
+ },
+ "outcome_hidden_until_now": {
+  "fit": {
+   "n": 0,
+   "mean_net_R": null,
+   "median": null,
+   "win": 0
+  },
+  "nofit": {
+   "n": 0,
+   "mean_net_R": null,
+   "median": null,
+   "win": 0
+  }
+ },
+ "fit_items": [
+  {
+   "tag": "R2-06",
+   "tf": "240m",
+   "pair": "5/10",
+   "rule_says": "v1 就拒掉",
+   "age": 1.0,
+   "K": 0.7912610591673678,
+   "vf": 0.047235238987818125,
+   "flips": 4,
+   "peak_gap": 1.9945578231296213,
+   "gap_now": 0.74657919400224,
+   "pb_len": 1.0,
+   "body": 1.4039362699156581,
+   "shorter_with": true,
+   "longer_with": true,
+   "chase": false,
+   "reasons": [
+    "追大 K"
+   ],
+   "note": ""
+  },
+  {
+   "tag": "R2-07",
+   "tf": "60m",
+   "pair": "5/10",
+   "rule_says": "v2 放行",
+   "age": 0.9,
+   "K": 1.5701943246609065,
+   "vf": 0.23859117591365273,
+   "flips": 4,
+   "peak_gap": 1.5272917914919175,
+   "gap_now": 0.25608786214733603,
+   "pb_len": 1.0,
+   "body": 1.3917818594963074,
+   "shorter_with": true,
+   "longer_with": true,
+   "chase": false,
+   "reasons": [
+    "追大 K"
+   ],
+   "note": ""
+  },
+  {
+   "tag": "R2-11",
+   "tf": "30m",
+   "pair": "5/10",
+   "rule_says": "v2 放行",
+   "age": 0.8,
+   "K": 3.3880986408814557,
+   "vf": 0.8896290688871964,
+   "flips": 7,
+   "peak_gap": 0.6149265905379987,
+   "gap_now": 0.4314912944736219,
+   "pb_len": null,
+   "body": null,
+   "shorter_with": true,
+   "longer_with": true,
+   "chase": false,
+   "reasons": [
+    "追大 K"
+   ],
+   "note": ""
+  },
+  {
+   "tag": "R2-13",
+   "tf": "15m",
+   "pair": "5/10",
+   "rule_says": "v1 放行但 v2 拒掉",
+   "age": 0.6,
+   "K": 18.161410910310316,
+   "vf": 0.14736842105264647,
+   "flips": 11,
+   "peak_gap": 0.2069565217391452,
+   "gap_now": 0.07777777777776289,
+   "pb_len": 1.0,
+   "body": 1.105263157894737,
+   "shorter_with": true,
+   "longer_with": true,
+   "chase": false,
+   "reasons": [],
+   "note": "MAs有点像 但是 这个 k 线盘整过多了,形成中枢了,这种突破 往往会面临回调.这种以前我也买过."
+  },
+  {
+   "tag": "R2-17",
+   "tf": "60m",
+   "pair": "5/10",
+   "rule_says": "v2 放行",
+   "age": 0.9,
+   "K": 1.0324842344795153,
+   "vf": 0.2347652209887722,
+   "flips": 4,
+   "peak_gap": 1.8274454410622334,
+   "gap_now": 0.8216782734606747,
+   "pb_len": 1.0,
+   "body": 1.4026063573053853,
+   "shorter_with": true,
+   "longer_with": true,
+   "chase": false,
+   "reasons": [
+    "追大 K",
+    "应早一根"
+   ],
+   "note": ""
+  },
+  {
+   "tag": "R2-32",
+   "tf": "240m",
+   "pair": "5/10",
+   "rule_says": "v2 放行",
+   "age": 0.7,
+   "K": 3.2180341333847298,
+   "vf": 0.30446601941748314,
+   "flips": 3,
+   "peak_gap": 0.6285106382978832,
+   "gap_now": 0.2745631067961264,
+   "pb_len": 2.0,
+   "body": 1.603883495145631,
+   "shorter_with": true,
+   "longer_with": true,
+   "chase": false,
+   "reasons": [
+    "追大 K"
+   ],
+   "note": ""
+  },
+  {
+   "tag": "R2-39",
+   "tf": "15m",
+   "pair": "5/10",
+   "rule_says": "v2 放行",
+   "age": 0.8,
+   "K": 1.0276222905500476,
+   "vf": 0.17117903930137676,
+   "flips": 4,
+   "peak_gap": 0.5542857142857559,
+   "gap_now": 0.4585152838427947,
+   "pb_len": 1.0,
+   "body": 0.1222707423580786,
+   "shorter_with": true,
+   "longer_with": true,
+   "chase": false,
+   "reasons": [],
+   "note": "这里的 stredn 鼓包 其实可能看的是 ma5 和 ma20"
+  }
+ ]
+}

@@ -366,11 +366,17 @@ def run_live_collector(
         ready_count = sum(1 for sr in serials.values() if api.is_serial_ready(sr))
         print(f"[LiveCollector] 序列就绪: {ready_count}/{len(serials)} (耗时 {time.time()-t_sub_start:.1f}s)", flush=True)
 
+        # 清空 TqApi 初始化订阅期间因内部 _task 累积在 _sync_diffs 中的全量历史数据包，
+        # 避免后续 api.is_changing() 在无新行情时永远返回 True 并导致内存驻留。
+        if hasattr(api, "_sync_diffs") and isinstance(api._sync_diffs, list):
+            api._sync_diffs.clear()
+        if hasattr(api, "_diffs") and isinstance(api._diffs, list):
+            api._diffs.clear()
+
         cycle = 0
         last_flush_time = 0.0
         last_known_bar_times: Dict[str, str] = {}
         calendar_day, calendar_payload = None, None
-        persisted_prefix: Dict[tuple[str, str], list] = {}
         cached_norm_bars: Dict[tuple[str, str], list] = {}
         quote_meta_cache: Dict[str, dict] = {}
         dirty_serials: set[tuple[str, str]] = set(serials.keys())
@@ -493,40 +499,28 @@ def run_live_collector(
                         )
                         if not norm_bars:
                             continue
-                        prev_norm = cached_norm_bars.get((sym, tf)) or []
-                        cached_norm_bars[(sym, tf)] = norm_bars
 
                         bar_file = bars_dir / sym / f"{tf}.json"
 
-                        # Maintain persistent history prefix across restarts AND sliding kline_length windows
-                        first_norm_time = norm_bars[0]["time"]
-                        if (sym, tf) not in persisted_prefix:
-                            persisted_prefix[(sym, tf)] = []
-                            if bar_file.is_file():
-                                try:
-                                    old_data = json.loads(bar_file.read_text(encoding="utf-8"))
-                                    old_bars = old_data.get("bars", [])
-                                    if old_bars and norm_bars:
-                                        persisted_prefix[(sym, tf)] = [
-                                            {k: b[k] for k in ("time", "open", "high", "low", "close", "volume", "open_interest", "is_complete", "source_time") if k in b}
-                                            for b in old_bars if b.get("time", 0) < first_norm_time
-                                        ]
-                                except Exception as exc:
-                                    print(f"[LiveCollector] 读取已有历史前缀 ({sym}, {tf}) 失败: {exc}", flush=True)
-                        elif prev_norm and prev_norm[0]["time"] < first_norm_time:
-                            existing_times = {b.get("time") for b in persisted_prefix[(sym, tf)]}
-                            for b in prev_norm:
-                                bt = b.get("time", 0)
-                                if bt < first_norm_time and bt not in existing_times:
-                                    persisted_prefix[(sym, tf)].append(
-                                        {k: b[k] for k in ("time", "open", "high", "low", "close", "volume", "open_interest", "is_complete", "source_time") if k in b}
-                                    )
-                                    existing_times.add(bt)
+                        # 首次加载该序列时，将磁盘已有的更早历史前缀直接合并入 cached_norm_bars，
+                        # 避免同时常驻 persisted_prefix 与 cached_norm_bars 两份全量列表导致内存翻倍。
+                        if (sym, tf) not in cached_norm_bars and bar_file.is_file():
+                            first_norm_time = norm_bars[0]["time"]
+                            try:
+                                old_data = json.loads(bar_file.read_text(encoding="utf-8"))
+                                old_bars = old_data.get("bars", [])
+                                if old_bars:
+                                    prefix = [
+                                        {k: b[k] for k in ("time", "open", "high", "low", "close", "volume", "open_interest", "is_complete", "source_time", "serial_id", "timestamp_ns") if k in b}
+                                        for b in old_bars if b.get("time", 0) < first_norm_time
+                                    ]
+                                    if prefix:
+                                        norm_bars = (prefix + norm_bars)[-50000:]
+                            except Exception as exc:
+                                print(f"[LiveCollector] 读取已有历史前缀 ({sym}, {tf}) 失败: {exc}", flush=True)
 
-                        pref = persisted_prefix.get((sym, tf), [])
-                        final_bars = (pref + norm_bars) if pref else norm_bars
-                        if len(final_bars) > 50000:
-                            final_bars = final_bars[-50000:]
+                        cached_norm_bars[(sym, tf)] = norm_bars
+                        final_bars = norm_bars
 
                         latest_bar = final_bars[-1]
                         latest_src_time = latest_bar.get("source_time")
@@ -595,13 +589,14 @@ def run_live_collector(
             # Wait for next update or flush interval: 累加记录变更序列 + 休眠限频，杜绝死循环与漏检
             next_deadline = time.time() + flush_interval
             while running and time.time() < next_deadline:
-                api.wait_update(deadline=min(next_deadline, time.time() + 1.0))
-                if hasattr(api, "is_changing"):
-                    for k, s_obj in serials.items():
-                        if k not in dirty_serials and api.is_changing(s_obj):
-                            dirty_serials.add(k)
-                else:
-                    dirty_serials.update(serials.keys())
+                has_update = api.wait_update(deadline=min(next_deadline, time.time() + 1.0))
+                if has_update is not False:
+                    if hasattr(api, "is_changing"):
+                        for k, s_obj in serials.items():
+                            if k not in dirty_serials and api.is_changing(s_obj):
+                                dirty_serials.add(k)
+                    else:
+                        dirty_serials.update(serials.keys())
                 rem = next_deadline - time.time()
                 if rem > 0.05:
                     time.sleep(min(1.0, rem))

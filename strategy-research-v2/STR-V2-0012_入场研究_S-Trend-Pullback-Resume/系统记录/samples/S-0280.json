@@ -1190,13 +1190,13 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": false,
-    "policy": "complete_only_1d_to_2d",
-    "series_kind": "weighted_index",
     "open_interest_semantics": "exchange_open_interest",
-    "rule_version": "tianqin-index-aggregation/v2-gap-aware",
     "parent_versions": {
       "1d": "20261101_213417_2275210f_resolution"
-    }
+    },
+    "policy": "complete_only_1d_to_2d",
+    "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+    "series_kind": "weighted_index"
   },
   "review_flags": [
     "current_session_template_not_historical_proof",
@@ -1207,12 +1207,74 @@
   "conflicts": [],
   "id": "S-0280",
   "strategy_id": "STR-V2-0012",
-  "revision": 1,
+  "revision": 3,
   "deleted": false,
   "created_at": "2026-11-05T05:56:17.147120Z",
-  "updated_at": "2026-11-05T05:56:17.147120Z",
+  "updated_at": "2026-11-12T16:01:08.341544Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/datasets/tianqin_KQ.i@CZCE.OI_2d_98b8f3733a568ccfb07f-5be0ede625639786d55ad5fa.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-12T15:47:49.612410Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "2-MAs",
+              "MA5-10"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-12T16:01:08.341532Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "2-MAs",
+              "MA5-10"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

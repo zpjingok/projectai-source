@@ -1,0 +1,434 @@
+{
+ "round": 1,
+ "labelled": 40,
+ "verdicts": {
+  "nofit": 29,
+  "fit": 10,
+  "None": 1
+ },
+ "rule_pass": {
+  "judged": 19,
+  "fit": 10,
+  "fit_pct": 52.6
+ },
+ "rule_reject": {
+  "judged": 20,
+  "fit": 0,
+  "fit_pct": 0.0
+ },
+ "by_pair": {
+  "10/20": {
+   "judged": 9,
+   "fit": 1,
+   "fit_pct": 11.1
+  },
+  "20/35": {
+   "judged": 15,
+   "fit": 1,
+   "fit_pct": 6.7
+  },
+  "5/10": {
+   "judged": 15,
+   "fit": 8,
+   "fit_pct": 53.3
+  }
+ },
+ "by_tf": {
+  "120m": {
+   "judged": 7,
+   "fit": 3,
+   "fit_pct": 42.9
+  },
+  "15m": {
+   "judged": 10,
+   "fit": 4,
+   "fit_pct": 40.0
+  },
+  "240m": {
+   "judged": 7,
+   "fit": 0,
+   "fit_pct": 0.0
+  },
+  "30m": {
+   "judged": 7,
+   "fit": 0,
+   "fit_pct": 0.0
+  },
+  "60m": {
+   "judged": 8,
+   "fit": 3,
+   "fit_pct": 37.5
+  }
+ },
+ "reasons": {
+  "没有鼓包": 11,
+  "追大 K": 8,
+  "弧度不连贯": 8,
+  "回调时慢线减缓": 4,
+  "快线走平没拐头": 3,
+  "应早一根": 3,
+  "走了太久": 2
+ },
+ "feature_medians": {
+  "age": {
+   "fit": 0.8,
+   "nofit": 0.9
+  },
+  "K": {
+   "fit": 1.901,
+   "nofit": 0.993
+  },
+  "vf": {
+   "fit": 0.27,
+   "nofit": 0.123
+  },
+  "flips": {
+   "fit": 4.0,
+   "nofit": 4
+  },
+  "peak_gap": {
+   "fit": 1.136,
+   "nofit": 1.158
+  },
+  "gap_now": {
+   "fit": 0.301,
+   "nofit": 0.384
+  },
+  "pb_len": {
+   "fit": 2.0,
+   "nofit": 2.0
+  },
+  "body": {
+   "fit": 1.314,
+   "nofit": 1.189
+  },
+  "stop_atr": {
+   "fit": 1.76,
+   "nofit": 1.872
+  }
+ },
+ "feature_shares_pct": {
+  "shorter_with": {
+   "fit": 100.0,
+   "nofit": 96.6
+  },
+  "longer_with": {
+   "fit": 100.0,
+   "nofit": 93.1
+  },
+  "chase": {
+   "fit": 0.0,
+   "nofit": 10.3
+  }
+ },
+ "by_reason_features": {
+  "没有鼓包 → peak_gap": {
+   "n_with_reason": 11,
+   "median_with": 0.837,
+   "median_without": 1.208,
+   "values_with": [
+    0.4,
+    0.49,
+    0.75,
+    0.77,
+    0.82,
+    0.84,
+    1.16,
+    1.71,
+    2.17,
+    2.2,
+    3.35
+   ]
+  },
+  "没有鼓包 → gap_now": {
+   "n_with_reason": 11,
+   "median_with": 0.354,
+   "median_without": 0.376,
+   "values_with": [
+    0.05,
+    0.15,
+    0.27,
+    0.31,
+    0.35,
+    0.35,
+    0.41,
+    0.41,
+    0.59,
+    0.75,
+    1.26
+   ]
+  },
+  "回调时慢线减缓 → K": {
+   "n_with_reason": 4,
+   "median_with": 0.44,
+   "median_without": 1.117,
+   "values_with": [
+    0.22,
+    0.31,
+    0.57,
+    1.57
+   ]
+  },
+  "快线走平没拐头 → vf": {
+   "n_with_reason": 3,
+   "median_with": 0.053,
+   "median_without": 0.146,
+   "values_with": [
+    0.05,
+    0.05,
+    0.09
+   ]
+  },
+  "走了太久 → age": {
+   "n_with_reason": 2,
+   "median_with": 1.186,
+   "median_without": 0.8,
+   "values_with": [
+    0.77,
+    1.6
+   ]
+  },
+  "弧度不连贯 → flips": {
+   "n_with_reason": 8,
+   "median_with": 4.0,
+   "median_without": 4.0,
+   "values_with": [
+    1,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    5
+   ]
+  },
+  "追大 K → body": {
+   "n_with_reason": 8,
+   "median_with": 1.479,
+   "median_without": 1.183,
+   "values_with": [
+    -0.31,
+    1.04,
+    1.29,
+    1.38,
+    1.57,
+    1.87,
+    2.59,
+    3.69
+   ]
+  }
+ },
+ "outcome_hidden_until_now": {
+  "fit": {
+   "n": 10,
+   "mean_net_R": 0.216,
+   "median": -1.01,
+   "win": 4
+  },
+  "nofit": {
+   "n": 29,
+   "mean_net_R": 0.39,
+   "median": -1.005,
+   "win": 12
+  }
+ },
+ "fit_items": [
+  {
+   "tag": "R1-04",
+   "tf": "60m",
+   "pair": "5/10",
+   "rule_says": "会做",
+   "age": 0.8,
+   "K": 1.0399605877584228,
+   "vf": 0.27905405405405836,
+   "flips": 4,
+   "peak_gap": 1.2145695364238431,
+   "gap_now": 0.3760135135135157,
+   "pb_len": 1.0,
+   "body": 1.1824324324324325,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [],
+   "note": "我会做."
+  },
+  {
+   "tag": "R1-08",
+   "tf": "15m",
+   "pair": "5/10",
+   "rule_says": "会做",
+   "age": 0.8,
+   "K": 2.495528393703002,
+   "vf": 0.6296216216216309,
+   "flips": 6,
+   "peak_gap": 1.0832853025931248,
+   "gap_now": 0.26183783783746073,
+   "pb_len": 3.0,
+   "body": 1.5740540540540602,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [
+    "追大 K"
+   ],
+   "note": "MAs动态关系复核 但是 追高了"
+  },
+  {
+   "tag": "R1-10",
+   "tf": "60m",
+   "pair": "5/10",
+   "rule_says": "会做",
+   "age": 0.7,
+   "K": 7.138977453355147,
+   "vf": 0.30133010882707356,
+   "flips": 4,
+   "peak_gap": 0.797029702970297,
+   "gap_now": 0.12357920193469143,
+   "pb_len": 3.0,
+   "body": 1.2357920193470375,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [],
+   "note": ""
+  },
+  {
+   "tag": "R1-18",
+   "tf": "120m",
+   "pair": "5/10",
+   "rule_says": "会做",
+   "age": 0.8,
+   "K": 1.07803490251615,
+   "vf": 0.23746186699206212,
+   "flips": 3,
+   "peak_gap": 0.9510869565217391,
+   "gap_now": 0.2451494813910828,
+   "pb_len": 2.0,
+   "body": 1.3923123856009763,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [
+    "应早一根"
+   ],
+   "note": ""
+  },
+  {
+   "tag": "R1-19",
+   "tf": "15m",
+   "pair": "5/10",
+   "rule_says": "会做",
+   "age": 0.6,
+   "K": 3.254673123277867,
+   "vf": 0.2916178404878583,
+   "flips": 4,
+   "peak_gap": 1.1880885737388867,
+   "gap_now": 0.658986009805084,
+   "pb_len": 1.0,
+   "body": 1.135836422336482,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [],
+   "note": ""
+  },
+  {
+   "tag": "R1-20",
+   "tf": "15m",
+   "pair": "5/10",
+   "rule_says": "会做",
+   "age": 0.8,
+   "K": 1.725330897473035,
+   "vf": 0.37461406518006796,
+   "flips": 5,
+   "peak_gap": 1.0142335766423543,
+   "gap_now": 0.34099485420237513,
+   "pb_len": 2.0,
+   "body": 1.7530017152658661,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [],
+   "note": ""
+  },
+  {
+   "tag": "R1-26",
+   "tf": "60m",
+   "pair": "10/20",
+   "rule_says": "会做",
+   "age": 0.85,
+   "K": 1.1988470974717096,
+   "vf": 0.12650602409638553,
+   "flips": 2,
+   "peak_gap": 1.374698795180719,
+   "gap_now": 0.628313253012052,
+   "pb_len": 2.0,
+   "body": 1.0963855421686746,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [],
+   "note": "这个 ma10 走下穿 ma20 之后 走的时间 有一点点就 但是 s 好看"
+  },
+  {
+   "tag": "R1-27",
+   "tf": "15m",
+   "pair": "5/10",
+   "rule_says": "会做",
+   "age": 0.7,
+   "K": 2.3557856785685236,
+   "vf": 0.14597156398097025,
+   "flips": 6,
+   "peak_gap": 0.5052173913043035,
+   "gap_now": 0.24549763033168115,
+   "pb_len": 1.0,
+   "body": 0.0,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [],
+   "note": ""
+  },
+  {
+   "tag": "R1-31",
+   "tf": "120m",
+   "pair": "5/10",
+   "rule_says": "会做",
+   "age": 0.8,
+   "K": 2.077577131120782,
+   "vf": 0.26000000000000606,
+   "flips": 3,
+   "peak_gap": 1.2335917312661466,
+   "gap_now": 0.2400000000000091,
+   "pb_len": 2.0,
+   "body": 1.5666666666666667,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [],
+   "note": ""
+  },
+  {
+   "tag": "R1-38",
+   "tf": "120m",
+   "pair": "20/35",
+   "rule_says": "会做",
+   "age": 0.5428571428571428,
+   "K": 1.420892119373225,
+   "vf": 0.12043010752687487,
+   "flips": 2,
+   "peak_gap": 1.662790697674429,
+   "gap_now": 0.6698924731182864,
+   "pb_len": 5.0,
+   "body": 1.6559139784946235,
+   "shorter_with": "True",
+   "longer_with": "True",
+   "chase": "False",
+   "reasons": [
+    "应早一根"
+   ],
+   "note": ""
+  }
+ ]
+}

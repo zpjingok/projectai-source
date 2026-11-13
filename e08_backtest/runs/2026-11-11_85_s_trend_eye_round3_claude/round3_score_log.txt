@@ -1,0 +1,189 @@
+{
+ "round": 3,
+ "labelled": 32,
+ "verdicts": {
+  "None": 6,
+  "nofit": 16,
+  "unsure": 8,
+  "fit": 2
+ },
+ "by_rule": {
+  "v1 放行但 v2 拒掉": {
+   "judged": 6,
+   "fit": 1,
+   "fit_pct": 16.7
+  },
+  "v2 放行": {
+   "judged": 12,
+   "fit": 1,
+   "fit_pct": 8.3
+  }
+ },
+ "by_pair": {
+  "5/10": {
+   "judged": 18,
+   "fit": 2,
+   "fit_pct": 11.1
+  }
+ },
+ "by_tf": {
+  "120m": {
+   "judged": 4,
+   "fit": 0,
+   "fit_pct": 0.0
+  },
+  "15m": {
+   "judged": 5,
+   "fit": 1,
+   "fit_pct": 20.0
+  },
+  "240m": {
+   "judged": 2,
+   "fit": 0,
+   "fit_pct": 0.0
+  },
+  "30m": {
+   "judged": 2,
+   "fit": 1,
+   "fit_pct": 50.0
+  },
+  "60m": {
+   "judged": 5,
+   "fit": 0,
+   "fit_pct": 0.0
+  }
+ },
+ "reasons": {
+  "弧度不连贯": 9,
+  "应早一根": 3,
+  "追大 K": 2,
+  "走了太久": 1
+ },
+ "feature_medians": {
+  "age": {
+   "fit": 0.75,
+   "nofit": 0.8
+  },
+  "K": {
+   "fit": 1.89,
+   "nofit": 1.686
+  },
+  "vf": {
+   "fit": 0.468,
+   "nofit": 0.316
+  },
+  "flips": {
+   "fit": 5.0,
+   "nofit": 5.0
+  },
+  "peak_gap": {
+   "fit": 0.703,
+   "nofit": 0.736
+  },
+  "gap_now": {
+   "fit": 0.299,
+   "nofit": 0.238
+  },
+  "pb_len": {
+   "fit": 1.5,
+   "nofit": 1.0
+  },
+  "body": {
+   "fit": 1.471,
+   "nofit": 1.172
+  },
+  "stop_atr": {
+   "fit": 2.745,
+   "nofit": 1.73
+  }
+ },
+ "feature_shares_pct": {
+  "shorter_with": {
+   "fit": 100.0,
+   "nofit": 100.0
+  },
+  "longer_with": {
+   "fit": 100.0,
+   "nofit": 100.0
+  },
+  "chase": {
+   "fit": 0.0,
+   "nofit": 0.0
+  }
+ },
+ "by_reason_features": {
+  "没有鼓包 → peak_gap": {
+   "n_with_reason": 0,
+   "median_with": null,
+   "median_without": 0.787,
+   "values_with": []
+  },
+  "没有鼓包 → gap_now": {
+   "n_with_reason": 0,
+   "median_with": null,
+   "median_without": 0.29,
+   "values_with": []
+  },
+  "回调时慢线减缓 → K": {
+   "n_with_reason": 0,
+   "median_with": null,
+   "median_without": 1.677,
+   "values_with": []
+  },
+  "快线走平没拐头 → vf": {
+   "n_with_reason": 0,
+   "median_with": null,
+   "median_without": 0.299,
+   "values_with": []
+  },
+  "走了太久 → age": {
+   "n_with_reason": 1,
+   "median_with": 0.9,
+   "median_without": 0.8,
+   "values_with": [
+    0.9
+   ]
+  },
+  "弧度不连贯 → flips": {
+   "n_with_reason": 9,
+   "median_with": 5,
+   "median_without": 5,
+   "values_with": [
+    3,
+    4,
+    4,
+    4,
+    5,
+    7,
+    7,
+    7,
+    7
+   ]
+  },
+  "追大 K → body": {
+   "n_with_reason": 2,
+   "median_with": 1.512,
+   "median_without": 1.182,
+   "values_with": [
+    1.4,
+    1.63
+   ]
+  }
+ },
+ "outcome_hidden_until_now": {
+  "fit": {
+   "n": 0,
+   "mean_net_R": null,
+   "median": null,
+   "win": 0
+  },
+  "nofit": {
+   "n": 0,
+   "mean_net_R": null,
+   "median": null,
+   "win": 0
+  }
+ }
+}
+{'tag': 'R3-07', 'tf': '30m', 'pair': '5/10', 'rule_says': 'v1 放行但 v2 拒掉', 'age': 0.7, 'K': 1.9282130886698732, 'vf': 0.5386569872958443, 'flips': 5, 'peak_gap': 0.4862275449101695, 'gap_now': 0.3201451905626227, 'pb_len': 2.0, 'body': 1.3974591651542652, 'shorter_with': True, 'longer_with': True, 'chase': False, 'reasons': ['追大 K'], 'note': ''}
+{'tag': 'R3-11', 'tf': '15m', 'pair': '5/10', 'rule_says': 'v2 放行', 'age': 0.8, 'K': 1.852163312633882, 'vf': 0.3977682403433411, 'flips': 5, 'peak_gap': 0.9202505219203255, 'gap_now': 0.27859799713845707, 'pb_len': 1.0, 'body': 1.5442060085836982, 'shorter_with': True, 'longer_with': True, 'chase': False, 'reasons': ['应早一根'], 'note': ''}

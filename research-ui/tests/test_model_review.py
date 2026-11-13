@@ -25,10 +25,12 @@ class TestModelReview(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         events = model_review.live_events(PROJECT)
-        multi = [e for e in events if len(e["pairs"]) > 1]
         if not events:
             raise unittest.SkipTest("no live monitor signals on disk")
+        live_sigs = {s.get("signal_id") for s in json.loads((PROJECT / "live_monitor" / "state" / "signals_index.json").read_text(encoding="utf-8")).get("signals", [])}
+        multi = [e for e in events if len(e["pairs"]) > 1 and any(p["signal_id"] in live_sigs for p in e["pairs"])]
         cls.event = (multi or events)[0]
+        cls.sig_id = next((p["signal_id"] for p in cls.event["pairs"] if p["signal_id"] in live_sigs), cls.event["pairs"][0]["signal_id"])
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -50,7 +52,9 @@ class TestModelReview(unittest.TestCase):
         sigs = json.loads((PROJECT / "live_monitor" / "state" / "signals_index.json").read_text(encoding="utf-8"))["signals"]
         # live_events also merges the 3-gear candidates and drops filtered signals (counter-river, too-small stop),
         # so pairs no longer equal signals_index one-for-one. Merging must still never duplicate or invent a signal.
-        known = {s.get("signal_id") for s in sigs} | {s.get("signal_id") for s in model_review._candidates_3gear_data(PROJECT)["signals"]}
+        known = ({s.get("signal_id") for s in sigs}
+                 | {s.get("signal_id") for s in model_review._candidates_3gear_data(PROJECT)["signals"]}
+                 | {s.get("signal_id") for s in model_review._shadow_ledger_data(PROJECT)["signals"]})
         pair_ids = [p["signal_id"] for e in events for p in e["pairs"]]
         self.assertEqual(len(pair_ids), len(set(pair_ids)), "each signal is in exactly one event")
         self.assertTrue(set(pair_ids) <= known, "every merged pair is a real monitor signal")
@@ -120,7 +124,7 @@ class TestModelReview(unittest.TestCase):
 
     def test_file_without_rating_needs_the_cards_own_frozen_dataset(self) -> None:
         card = self.mr.card(self.event["id"])
-        draft = copy.deepcopy(live_monitor_bridge.get_signal_detail(PROJECT, self.event["pairs"][0]["signal_id"])["enriched_draft"])
+        draft = copy.deepcopy(live_monitor_bridge.get_signal_detail(PROJECT, self.sig_id)["enriched_draft"])
         draft.update(dataset_id=card["micro"]["dataset_id"], timeframe=card["micro"]["tf"], contract_id=self.event["contract_id"])
         draft.pop("outcome", None)
         with self.assertRaises(ValueError):
@@ -136,7 +140,7 @@ class TestModelReview(unittest.TestCase):
 
     def test_bad_without_better_entry_is_not_filed_as_an_entry_sample(self) -> None:
         v, d, card = self.mr._frozen(self.event["id"])
-        draft = copy.deepcopy(live_monitor_bridge.get_signal_detail(PROJECT, self.event["pairs"][0]["signal_id"])["enriched_draft"])
+        draft = copy.deepcopy(live_monitor_bridge.get_signal_detail(PROJECT, self.sig_id)["enriched_draft"])
         draft.update(dataset_id=card["micro"]["dataset_id"], timeframe=card["micro"]["tf"], contract_id=self.event["contract_id"])
         model_review._append(d / "judgments.jsonl", {"card_id": self.event["id"], "at": model_review._now(), "label": "bad", "reasons": [], "note": "", "remark_entry_time": None, "signal_ids": []})
         with self.assertRaises(ValueError):

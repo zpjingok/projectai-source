@@ -7,10 +7,10 @@
   "context_note": "",
   "entry_ma": null,
   "entry_candles": {
-    "start_time": 1783382400,
-    "end_time": 1783900800,
-    "low": 1128,
-    "high": 1167,
+    "start_time": 1780531200,
+    "end_time": 1780531200,
+    "low": 1215,
+    "high": 1269,
     "note": ""
   },
   "entry_stop_loss": null,
@@ -18,7 +18,7 @@
   "add_position_stop_losses": [],
   "ma_segments": [],
   "main_judgment_time": null,
-  "entry_time": 1783900800,
+  "entry_time": 1780531200,
   "entry_price_mode": "close",
   "exit_ma": null,
   "exit_candles": null,
@@ -106,12 +106,12 @@
     "focus_ma_periods": []
   },
   "storage_generation": "v2",
-  "entry_price": 1135.0,
+  "entry_price": 1217.0,
   "exit_price": null,
   "entry_feature_cutoff": "decision_bar_close",
   "exit_feature_cutoff": null,
   "feature_cutoff": "decision_bar_close",
-  "decision_time": 1783900800,
+  "decision_time": 1780531200,
   "source": "Tianqin + tianqin_live",
   "source_manifest": "market-data/raw/tianqin/index/20261101_213417_2275210f_resolution/checkpoint.json",
   "source_paths": [
@@ -120,10 +120,10 @@
   ],
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
-    "native": false,
-    "policy": "trading_day_groups_from_1d_2d",
     "anchor": "2015-01-05",
+    "native": false,
     "parent_dataset_id": "tianqin:CZCE.SA701:1d:3332f9d779f224efcaac",
+    "policy": "trading_day_groups_from_1d_2d",
     "series_kind": "futures_contract"
   },
   "review_flags": [
@@ -134,12 +134,44 @@
   "conflicts": [],
   "id": "S-0354",
   "strategy_id": "STR-V2-0010",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-11-10T17:23:40.899607Z",
-  "updated_at": "2026-11-10T17:23:40.899607Z",
+  "updated_at": "2026-11-12T20:05:05.468716Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_CZCE.SA701_2d_2c17bead131c35fc0736-33dc50410d3c7db5c1b03af6.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-12T20:05:05.468672Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "entry_candles",
+          "old": {
+            "start_time": 1783382400,
+            "end_time": 1783900800,
+            "low": 1128,
+            "high": 1167,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1780531200,
+            "end_time": 1780531200,
+            "low": 1215,
+            "high": 1269,
+            "note": ""
+          }
+        },
+        {
+          "field": "entry_time",
+          "old": 1783900800,
+          "new": 1780531200
+        }
+      ]
+    }
+  ]
 }

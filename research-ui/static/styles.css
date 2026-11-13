@@ -2448,3 +2448,37 @@ span.evo-tf{display:inline-block}
 .evo-part button:hover{color:#dc2626}
 .evo-sync{font-size:12px;color:#0f766e}
 #evolutionPullbackPointBtn.active{outline:2px solid #0f766e}
+
+/* 右栏已存样本：按品种 / 代码 / 周期搜索（ZPJ 2026-11-12） */
+.sample-search{display:flex;align-items:center;gap:8px;padding:0 0 6px}
+.sample-search input{flex:1 1 auto;min-width:0;height:26px;padding:0 8px;border:1px solid var(--line);border-radius:5px;font:inherit;font-size:9pt}
+.sample-search .tool-help{white-space:nowrap}
+
+/* 样本标签（sample-batch.js，ZPJ 2026-11-12） */
+.sample-tags{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 6px 26px}
+.sample-tag{height:20px;padding:0 7px;border:1px solid #c7d2fe;border-radius:10px;background:#eef2ff;color:#3730a3;font:inherit;font-size:8.5pt;line-height:18px;cursor:pointer;white-space:nowrap}
+.sample-tag:hover:not(:disabled),.sample-tag.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.sample-tag:disabled{opacity:.5;cursor:default}
+.sample-batch-btn.on{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.sample-tag-filter{display:inline-flex;align-items:center;gap:4px;font-size:9pt;color:#3730a3}
+.sample-tag-filter button{border:0;background:none;color:#6b7280;cursor:pointer}
+.sample-tag-panel{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;padding:6px 8px;border:1px dashed #c7d2fe;border-radius:6px;background:#fafaff}
+.sample-tag-mode,.sample-tag-list,.sample-tag-new{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sample-tag-new input{flex:1 1 120px;min-width:0;height:24px;padding:0 6px;border:1px solid var(--line);border-radius:5px;font:inherit;font-size:9pt}
+.sample-tag.part{background:#e0e7ff;border-style:dashed}
+.sample-tag.hint{background:#fff;border-style:dashed;color:#4f46e5}
+.sample-tag-row{display:flex;flex-wrap:wrap;gap:4px}
+.sample-tag-filterbar{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;padding:4px 0}
+.sample-tag-editor{display:flex;flex-direction:column;gap:5px;padding:6px 8px;margin:4px 0;border:1px solid #e0e7ff;border-radius:6px;background:#fafaff}
+.sample-tag-editor-head{display:flex;gap:8px;align-items:baseline}
+.sample-tag-suggest{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.sample-tag-more summary{cursor:pointer;font-size:9pt;color:#4f46e5}
+.sample-tag-more[open]{display:flex;flex-direction:column;gap:4px}
+.sample-tag-input{width:100%;height:24px;padding:0 6px;border:1px solid var(--line);border-radius:5px;font:inherit;font-size:9pt}
+.sample-tag.empty{background:#fff;border-color:#e5e7eb;color:#9ca3af;cursor:default}
+.sample-tag-filterhead{display:flex;align-items:center;gap:8px}
+/* Stage notes (ZPJ 2026-11-12) */
+.stage-notes{margin:10px 0;padding:10px;border:1px solid var(--line,#dde3ea);border-radius:8px}
+.stage-notes-head{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.stage-notes-head small,.stage-notes-foot{color:var(--muted,#6b7785);font-size:12px}
+.stage-notes-foot{margin:6px 0 0}.stage-notes textarea{width:100%;box-sizing:border-box}
+.sample-label-focus{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;background:#fff7ed;border:1px solid #fed7aa;font-size:9pt;color:#9a3412}
