@@ -238,14 +238,15 @@ class TestModelReview(unittest.TestCase):
         hyps = listed["hypotheses"]
         self.assertGreaterEqual(len(hyps), 4)
         for h in hyps:
-            self.assertIn(h["status"], ("falsified", "candidate", "validated", "merged"))
+            self.assertIn(h["status"], ("falsified", "candidate", "validated", "merged", "tested_pending_review"))  # tested_pending_review: added in hypotheses.json 2026-11-12
             self.assertIn("run_link", h)
             self.assertIn("merged_to_live", h)
             self.assertIn("last_reviewed_at", h)
         h02 = next(h for h in hyps if h["id"] == "H-02")
-        self.assertEqual(h02["status"], "candidate")
-        self.assertIn("候选 · 待前向验证 · 未并入实盘", h02["status_cn"])
-        self.assertFalse(h02["merged_to_live"])
+        # The registry is live (H-02 was merged into live on 2026-11-12): check consistency, not a fixed state.
+        self.assertEqual(h02["merged_to_live"], h02["status"] == "merged")
+        if h02["status"] == "candidate":
+            self.assertIn("候选 · 待前向验证 · 未并入实盘", h02["status_cn"])
         # Clear back to todo
         self.mr.judge(self.event["id"], {"label": "clear"})
 
@@ -293,6 +294,16 @@ class TestStaleLedger(unittest.TestCase):
         self.assertFalse(model_review._ledger_stale({**open_led, "source": "resim (not in ledger)"}, 1794349800))
         self.assertFalse(model_review._ledger_stale(open_led, None), "no local bars: keep the ledger")
         self.assertFalse(model_review._ledger_stale(None, 1794349800))
+
+    def test_open_bridge_row_keeps_its_last_bar_time(self) -> None:
+        """ZPJ 2026-11-13: 棕榈油 10m long hit its stop at 14:30 but the card kept 'open' from the 11:20 ledger row.
+        The live-monitor bridge stores an open trade's last evaluated bar in last_time (exit_time is blank while open);
+        the card must read it, or the stale check above never fires."""
+        led = {"S1": {"_status": "open", "entry_price": 9207.0, "sl_price": 9170.0, "risk_points": 37.0,
+                      "exit_time": None, "last_time": 1794568800, "last_price": 9207.0}}
+        model = model_review._model_from_ledger({"pairs": [{"signal_id": "S1"}]}, led)
+        self.assertEqual(model["last_time"], 1794568800)
+        self.assertTrue(model_review._ledger_stale(model, 1794581400))
 
 
 if __name__ == "__main__":

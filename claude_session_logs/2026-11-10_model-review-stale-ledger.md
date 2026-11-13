@@ -393,3 +393,23 @@ In Model Review, the card 沪锡 · 5m · Short · ⚙️一档 MA10 · trigger 
 - 复制路径带出 0012（ZPJ 报）：不是复制错，是 11-09 设计的跨研究保留勾选，换研究后看不见的旧勾选混进复制结果。ZPJ 选方案 1：换研究自动清空勾选（连同标签面板、标签筛选）。sample-batch.js v7、tests/test_sample_batch.cjs 改为测「换研究清空」。在 8780 只读复测：0012 勾 S-0399 → 换 0015 后只剩 0015 的两个 → 换 0010 后只剩 0010/S-0397。刷新即可。
 - 「＋ Add stage」按钮（addStageBtn，别的 agent 加的）从绘图栏最左挪到画图工具最右（在「清除框线 / 撤销 / 退出」那组之前）。只改 static/index.html 里按钮位置。8780 只读核对：0012 = 趋势线笔、S线笔、回调结束点、＋Add stage；0015 = …回调结束点（6）、＋Add stage，同一行；0010 = 入场K线、＋Add stage。前端测试全过，刷新即可。
 - 图上标签 → 已存样本自动筛选（ZPJ 2026-11-12）：点行情图下方的已存样本标签（data-saved-label，app.js 照旧打开该样本编辑），sample-batch.js 在捕获阶段记下是哪个样本；切到「已存样本」时列表只显示它（行情演变带同一事件的其他周期），上方「只看图上点的 STR-V2-xxxx/S-xxxx」+「看全部」；别的研究的标签不影响当前列表；换研究自动清掉。8780 只读实测：点 STR-V2-0012/S-0401 的标签 → 已存样本只剩 S-0401 → 看全部 339 个。sample-batch.js v8、styles.css、tests/test_sample_tags.cjs、CLAUDE.md。刷新即可。
+
+## 模型复盘：持仓已止损 / 已盈利还显示旧状态（2026-11-13）
+- ZPJ 举例：棕榈油 10m 多 G3_Sync 11:20（价格已到止损线还显示持仓）、中证1000 10m 空 G2_Min3 10:50（已盈利还显示浮亏）。卡片 id：live_KQ_i_DCE_p_10m_1794568800_long、live_KQ_i_CFFEX_IM_10m_1794567000_short。
+- 原因：①前向纸面账本 live_monitor 11-13 只在 13:07（北京）跑了一轮就没再更新（daemon.log：第 1 轮巡检完成）；②卡片读账本时只看 last_bar_time / exit_time，而账本桥把未平仓单的最后一根放在 last_time（exit_time 对未平仓单故意留空）→ 所有未平仓账本单 last_time=None →「账本过期就按最新K线重算」的检查从不触发。核对K线：棕榈油 14:30 那根低点 9168 ≤ 止损 9170，应已止损；中证1000 14:50 收 6224.8（入场 6404.6），止损 6443.2 未触及。
+- 修：model_review._model_from_ledger 的 last_time 加读 led['last_time']。修后两张卡都判为账本过期（11:20 < 最新 14:50），改为按最新K线重算（source = resim (ledger stale)）。新测试 test_open_bridge_row_keeps_its_last_bar_time。顺手修两条被真实数据变化弄坏的旧测试：hypotheses.json 新状态 tested_pending_review（11-12）；H-02 已于 11-12 并入实盘（merged），测试改为检查一致性（merged_to_live 与 status 一致）。Python 539 全过、前端全过。要重启研究台。
+- 未处理（只报告）：live_monitor 守护进程没在持续跑——按分工是 antigravity / ZPJ 的事。
+
+## tq-start 同时启动实时监控（2026-11-13）
+- 发现：status-tianqin-live-collector.sh 只看采集器，不看实时监控；实时监控（live_monitor/start_live_monitor.sh，每 5 分钟一轮）是前台进程，11-13 13:07 跑了 1 轮后停了（多半是终端窗口关了），所以纸面账本没更新。
+- 改（ZPJ 要求绑在一起）：新文件 live-monitor-service.sh（start/stop/status；nohup 后台跑 live_monitor/start_live_monitor.sh，PID 存 runtime/state/live-monitor.pid，日志 runtime/logs/live-monitor.log；用 pid 文件 + pgrep 查重，手动开的也认，不会开两个）。start-tianqin-live-collector.sh 后台模式启动采集器后也启动监控（采集器已在跑时也会补启监控；加 --no-monitor 只开采集器；-f 前台模式照旧只开采集器）；stop 脚本先停监控再停采集器；status 脚本多显示监控状态（是否在跑、最新巡检时间、轮次、持仓数、日志最后一行）。没改 live_monitor/ 里任何文件。
+- 验证：4 个脚本 bash -n 通过；status 实跑：监控未运行，最新巡检 2026-11-13 13:07。没有实际启动（要 ZPJ 自己跑 tq-start）。tq-start 应是指向 start-tianqin-live-collector.sh 的别名（沙箱读不到 ~/.zprofile，未核对）。
+- 双击启动研究台.command 一并启动三个服务（ZPJ 2026-11-13）：先跑 start-tianqin-live-collector.sh（后台采集器 + 实时监控，已在跑就不动），出错只提示不拦研究台，再照旧在本窗口启动研究台。NO_LIVE_SERVICES=1 可只开研究台。关研究台窗口不会停后台两个服务（停用 ./stop-tianqin-live-collector.sh）。bash -n 通过，没实际双击。
+
+## 虚拟持仓（paper ledger）页面检查（2026-11-13，只看未改）
+- 截图看了 8780 的 模型复盘 → Paper ledger 页。数据：2628 笔，入场 2021-03-31 ~ 2026-11-10（2026 年 889、2025 709、2024 535…），即历史回放 + 前向混在一起，页面没区分。
+- 发现：①「🛡️+2R锁」标签 2601/2628 笔都显示，其中 1604 笔峰值不到 2R（leg1_closed 字段含义不是「到过+2R」）→ 标签错；②明细一次渲染 2628 行，页面 13 万像素高；③三个下拉框只写 All，看不出是子分支/周期对/品种；④曲线终点数字被顶边裁掉；⑤明细表吸顶表头压住一行；⑥行高被「看图」按钮撑大；⑦只看到 run48 主账本，11-09 起的影子策略（P-G10m 等）不在这页。
+- 已给 ZPJ 改进清单，等他选。
+- 已全部做（ZPJ：都值得做，go）：paper-ledger.js v6 / model-review.js v24 / styles.css / live_monitor_bridge.py + server.py（新 /api/live-monitor/shadow-ledgers，只读汇总影子策略，要重启）/ tests/test_paper_ledger.cjs。①顶部「前向（2026-11-09 起）/ 历史回放 / 全部」，默认前向（起点取影子账本 forward_freeze_date，缺省 2026-11-09）；②🛡️+2R 改按峰值 ≥2R（全部 2628 笔里 41 笔）；③明细先显示 100 笔 +「再显示 100 笔」；④下拉框加「子分支 / 周期对 / 品种」标题；⑤有持仓时顶部单列「当前持仓」；⑥统计 10 张卡一行，收益率说明改成「? 收益率怎么算」悬停；⑦「看图」改小链接；⑧曲线终点数字不再被切、吸顶表头不再压行；⑨新「影子策略 · 前向」表：Run48_Base 6 平、P-G120 9 平 1 持、P-H05 0、P-DRL 1、P-G10m 40 平 6 持（净R 扣2跳），下面列持仓中的单子带看图。
+- 预览服务器实测：前向 7 笔（胜率 28.6%，合计 -2.55R，回撤 -5.35R），历史回放 2621 笔；全部模式先 100 行，点一次 200 行；无控制台错误。Python 540 / HTTP 104 / 前端全过。注意：主账本前向 7 笔 vs 影子 Run48_Base 已平 6 笔，两本账规则不同（影子按 D-56 组合规则），没深究。
+- 主账本前向 7 笔 vs 影子 Run48_Base 6 笔（ZPJ 让查，2026-11-13）：5 笔两边都有、结果一样。只在主账本：沪锡 60m→15m 11-09 11:00（-1R）、沪锡 120m→30m 11-10 11:00（-1R）；只在影子：沪锡 240m→60m 11-10 11:00（-1R）。原因①规则不同：影子用 core_v1.filter_risk_budget_portfolio A0_K1_1R——同品种同时最多 1 笔未保本仓，按K线收盘时间排、同时按周期对优先级；主账本（positions.json，Safe_Pyramiding）各周期对独立、无此限制。所以 11-09 11:00 那笔被 09:20 的沪锡 120m→10m（持 46 根）挡掉；11-10 11:00 的 120m→30m（11:30 收）被 11:10 收的 120m→10m 挡掉，240m→60m（12:00 收）时 120m→10m 已平仓所以收了。原因②主账本 signals_index 里根本没有这笔 240m→60m（只有 120m→30m、120m→10m）——主监控当时没识别出来；影子账本每轮按完整本地K线重算才找到。推测与 60m K线跨午休（11:00 那根 11:30 后无成交、采集器当时不补存）或监控当时没在跑有关，未证实，归 antigravity。

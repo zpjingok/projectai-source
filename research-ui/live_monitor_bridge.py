@@ -258,6 +258,30 @@ def get_ledger(project_root: Path) -> Dict[str, Any]:
     }
 
 
+def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
+    """Forward shadow strategies (Run48_Base, P-G120, P-H05, P-DRL, P-G10m …) for the 虚拟持仓 page (ZPJ 2026-11-13).
+
+    Read-only summary of live_monitor/state/shadow_strategy_ledgers.json: per strategy the ledger's own counts and
+    sums (never recomputed) plus its open positions; closed trade lists are not sent.
+    """
+    doc = _read_json(_live_state_dir(project_root) / "shadow_strategy_ledgers.json", {})
+    keep = ("closed_count", "open_count", "target_closed_trades", "progress_to_100_pct", "win_rate_net2t_pct",
+            "gross_sum_r", "net1t_sum_r", "net2t_sum_r", "net2t_avg_r", "skipped_by_cap_count")
+    pos_keep = ("symbol", "name", "direction", "entry_time", "entry_p", "sl_p", "pair", "micro_tf", "branch", "signal_id", "bars_held")
+    scopes = {}
+    for scope, strategies in (doc.get("standalone_strategies") or {}).items():
+        rows = []
+        for name, led in (strategies or {}).items():
+            if not isinstance(led, dict):
+                continue
+            opens = led.get("open_positions") if isinstance(led.get("open_positions"), list) else []
+            rows.append({"name": name, **{k: led.get(k) for k in keep},
+                         "open": [{k: p.get(k) for k in pos_keep} for p in opens if isinstance(p, dict)]})
+        scopes[scope] = rows
+    return {"updated_at": doc.get("updated_at"), "forward_freeze_date": doc.get("forward_freeze_date"),
+            "decision_ref": doc.get("decision_ref"), "scopes": scopes}
+
+
 def get_signal_detail(project_root: Path, signal_id: str) -> Dict[str, Any]:
     state_dir = _live_state_dir(project_root)
     signals_doc = _read_json(state_dir / "signals_index.json", {"signals": []})

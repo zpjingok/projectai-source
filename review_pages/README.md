@@ -7,7 +7,7 @@
 - 只是把已有结果画成图 → 不开 run；生成脚本放 `review_pages/scripts/`。写了新规则、算了新数字 → 开 run（代码 + JSON 在 run 里），页面照样写到这里。
 - 页面必须有"复制标注"按钮；ZPJ 标完后，agent 把标注存进固定文件（S trend 看图：`knowledge/s_trend_eye_labels.jsonl` 或对应 run 里的 labels 文件），再删页面。页面永远不是任何东西的唯一一份。
 - 删了也能重生成：生成脚本留着。旧脚本（复验过、记了哈希的）不改输出路径，重跑后手动把页面挪过来。
-- `_to_delete/`：已确认可删、等 ZPJ 点头的页面。
+- 想删又拿不准时，可先放 `_to_delete/` 等 ZPJ 点头。
 
 ## 2026-11-12 第一次整理（从 `e08_backtest/runs/` 搬来）
 
@@ -17,9 +17,11 @@
 | `2026-11-12_antigravity_run93_round7.html` | `runs/2026-11-12_93_…_antigravity/round7.html` | 最新一轮；标注在 `round7_labels.json` |
 | `2026-11-12_antigravity_run94_p_sh_gallery.html` | `runs/2026-11-12_94_…_antigravity/gallery.html` | Run 93 在 p / sh 最近 1 年的全部图，刚生成 |
 | `2026-11-12_antigravity_run91_ref_s0388_s0391.html` | `runs/2026-11-12_91_…_antigravity/ref_s0388_s0391.html` | S-0388 / S-0391 参照页，现在的 S 研究还在用 |
+| `2026-11-13_antigravity_s_background_scorer_review.html` | 新生成（`review_pages/scripts/make_s_background_review.py`） | D-60 Layer ② 静态背景与 1/2/3 层仓位校准页（24 张，含 S-0005 等 6 标杆）；标注已落盘 `runs/..._93_.../s_background_review_labels.json` |
+| `2026-11-13_antigravity_s_fan_relay_review.html` | 新生成（`review_pages/scripts/make_s_fan_relay_review.py`） | D-60 Layer ③ 动态开扇接力、末端识别与 `m2_fractal_v0`（`-2 bar` 顶底分型）复核页（26 张） |
 
-**`_to_delete/`（15 个，11.6 MB；标注或反馈都已存在别处）**
-| 现在 | 原来 | 标注 / 反馈在哪 |
+**已删（15 个，11.6 MB，ZPJ 2026-11-12 删除并提交 git；标注或反馈都在下表右列）**
+| 删前的名字 | 原来 | 标注 / 反馈在哪 |
 |---|---|---|
 | `2026-11-05_claude_run24_entry_anatomy_cn.html`、`…_entry_anatomy.html`、`…_ma20_slope.html` | `runs/2026-11-05_24_入场解剖演示_claude/` | `zpj_labels_20261105_2053.json`（模板 `template*.html` 留在原处，是脚本的输入） |
 | `2026-11-05_claude_run29_k_templates.html` | `runs/2026-11-05_29_k_geometry_claude/` | 演示页，无标注（`template.html` 留在原处） |

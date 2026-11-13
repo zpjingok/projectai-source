@@ -9,6 +9,9 @@ done
 PROJECT_ROOT="$( cd -P "$( dirname "$SOURCE" )" >/dev/null 2>&1 && pwd )"
 STATE_DIR="$PROJECT_ROOT/runtime/state/tianqin-live-market"
 
+# ZPJ 2026-11-13: the live signal monitor is started with the collector, so stop it too.
+"$PROJECT_ROOT/live-monitor-service.sh" stop || true
+
 if [[ ! -f "$STATE_DIR/heartbeat.json" ]]; then
   echo "未检测到采集器心跳文件，采集器可能未运行。"
   exit 0

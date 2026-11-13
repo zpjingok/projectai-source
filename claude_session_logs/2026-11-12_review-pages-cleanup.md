@@ -7,3 +7,4 @@
 - folds.html 其实已标完（`fold_marks.txt`），NOW.md 里"等 ZPJ 标"那句已改。
 - NOW.md 里的页面链接已改到新路径；FINDINGS / DECISIONS / 旧 log 里的旧路径按 README 对照表找。
 - 注意：antigravity 现有的生成脚本仍写到自己的 run 文件夹，重跑后要手动挪；以后新脚本直接写到 `review_pages/`。
+- ZPJ 已自己删掉 `_to_delete/` 的 15 个页面并提交 git；README、NOW.md 已改成"已删"。

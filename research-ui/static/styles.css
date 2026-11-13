@@ -2482,3 +2482,21 @@ span.evo-tf{display:inline-block}
 .stage-notes-head{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.stage-notes-head small,.stage-notes-foot{color:var(--muted,#6b7785);font-size:12px}
 .stage-notes-foot{margin:6px 0 0}.stage-notes textarea{width:100%;box-sizing:border-box}
 .sample-label-focus{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;background:#fff7ed;border:1px solid #fed7aa;font-size:9pt;color:#9a3412}
+
+/* 虚拟持仓页（paper-ledger.js，ZPJ 2026-11-13） */
+.pl-scope{gap:6px}
+.pl-scope-note{font-size:9pt;color:#64748b;margin-left:6px}
+.pl-select{display:inline-flex;align-items:center;gap:4px;color:#475569}
+.pl-help{margin-left:8px;font-size:8.5pt;font-weight:400;color:#64748b;border-bottom:1px dotted #94a3b8;cursor:help}
+.pl-stat-v.up{color:#15803d}.pl-stat-v.down{color:#b91c1c}
+.pl-link{border:0;background:none;color:#2563eb;cursor:pointer;font:inherit;padding:0}
+.pl-link:hover{text-decoration:underline}
+.pl-more{align-self:center;margin-top:4px}
+.pl-open,.pl-shadow{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px}
+.pl-shadow-open{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;font-size:9pt}
+.pl-chip{display:inline-flex;gap:6px;align-items:center;padding:2px 8px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+.mr-ledger-page .pl-stats{grid-template-columns:repeat(auto-fit, minmax(118px, 1fr))}
+.mr-ledger-page .pl-stat{padding:8px 10px}
+.mr-ledger-page .pl-stat-v{font-size:15pt}
+.mr-ledger-page .lm-pos-table th{top:-14px}   /* page has 14px top padding: no row peeking above the sticky header */
+.lm-subtab-btn.active .pl-zh{color:#dbeafe}   /* readable Chinese label on the active (blue) button */

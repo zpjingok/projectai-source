@@ -12,6 +12,8 @@ STATE_DIR="$PROJECT_ROOT/runtime/state/tianqin-live-market"
 echo "=== 天勤实时行情采集器状态 ==="
 if [[ ! -f "$STATE_DIR/heartbeat.json" ]]; then
   echo "状态: 未启动 (未找到 heartbeat.json)"
+  echo
+  "$PROJECT_ROOT/live-monitor-service.sh" status
   exit 0
 fi
 
@@ -39,3 +41,7 @@ if latest_times:
     for k, v in list(latest_times.items())[:8]:
         print(f'  - {k}: {v}')
 "
+
+# ZPJ 2026-11-13: the live signal monitor runs with the collector; show it here too.
+echo
+"$PROJECT_ROOT/live-monitor-service.sh" status

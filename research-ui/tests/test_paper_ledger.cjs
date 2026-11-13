@@ -40,6 +40,17 @@ assert.equal(api.filterRows(rows, { dir: 'long', status: 'all', pair: 'all', sym
 assert.equal(api.filterRows(rows, { dir: 'all', status: 'open', pair: 'all', symbol: 'all' }).length, 1);
 assert.equal(api.filterRows(rows, { dir: 'all', status: 'all', pair: '120m→10m', symbol: 'all' }).length, 1);
 
+// Forward vs replay (ZPJ 2026-11-13): default view = forward only (entered on/after the forward start day).
+assert.equal(api.filters.scope, 'forward');
+const dated = [row('f1', { entry_dt: '2026-11-10 09:00' }), row('f2', { entry_dt: '2026-11-08 21:00' }), row('f3', { entry_dt: '2025-03-01 10:00' })];
+assert.deepEqual(api.scopeRows(dated, 'forward', '2026-11-09').map(r => r.position_id), ['f1']);
+assert.deepEqual(api.scopeRows(dated, 'replay', '2026-11-09').map(r => r.position_id), ['f2', 'f3']);
+assert.equal(api.scopeRows(dated, 'all', '2026-11-09').length, 3);
+// The 🛡️+2R tag follows the trade's real peak, not leg1_closed (set on almost every row).
+assert.equal(api.reached2R({ best_fav_r: 2.1, leg1_closed: true }), true);
+assert.equal(api.reached2R({ best_fav_r: 0, leg1_closed: true }), false);
+api.filters.scope = 'all';   // the rows below carry no year
+
 // Rendering: stat cards, filter buttons and "看图" opening the signal.
 const container = { innerHTML: '', onclick: null, onchange: null };
 let opened = null;

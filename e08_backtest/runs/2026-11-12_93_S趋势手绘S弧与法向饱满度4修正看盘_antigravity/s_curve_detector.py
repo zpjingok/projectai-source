@@ -34,6 +34,127 @@ import numpy as np
 MAS = (3, 5, 10, 20, 35, 60, 120)
 
 
+def check_fractal_turn_v0(
+    ser: Dict[str, Any],
+    pv: Any,
+    J: int,
+    f: int,
+    s: int,
+    side: int,
+    max_entry_body_atr: float = 1.35,
+) -> Tuple[Optional[Dict[str, Any]], str]:
+    """
+    可插拔的 3 根 K 线顶底分型 + MA3 率先拐头触发（v0 占位版，后续凭 STR-V2-0010/0013 分型研究升级）：
+    - 在 J 处构成 3 根分型确认根（J-1 为回调极值，J 高低点顺势抬升/下移，收顺势实体）
+    - MA3 斜率 v3 在 J 处率先顺势拐头或强减速（dv3 >= +0.15 ATR）
+    - 快慢均线对 (f, s) 处于 S 二阶段有效收口腰部且慢线持续托底
+    """
+    if J < 75 or J >= ser["n"]:
+        return None, "idx"
+    at = float(pv.A[J])
+    if not np.isfinite(at) or at <= 0:
+        return None, "atr"
+
+    bars = ser["prep"]["_bars"]
+    M3 = ser["M"][3]
+    g_arr = pv.g / at
+    vf_arr = pv.vf / at
+    vs_arr = pv.vs / at
+
+    b2, b1, b0 = bars[J - 2], bars[J - 1], bars[J]
+    h2, h1, h0 = float(b2["high"]), float(b1["high"]), float(b0["high"])
+    l2, l1, l0 = float(b2["low"]), float(b1["low"]), float(b0["low"])
+    o0, c0 = float(b0["open"]), float(b0["close"])
+    body_J = float(side * (c0 - o0) / at)
+    rng_J = float((h0 - l0) / at)
+
+    is_k_fractal = (h1 >= h2 and h1 > h0 and l0 < l1) if side == -1 else (l1 <= l2 and l1 < l0 and h0 > h1)
+    if not is_k_fractal:
+        return None, "no_3bar_fractal"
+    if not (0.25 <= body_J <= max_entry_body_atr) or rng_J > max_entry_body_atr + 0.65:
+        return None, "fractal_body_bounds"
+
+    v3_J = float(side * (M3[J] - M3[J - 1]) / at)
+    v3_m1 = float(side * (M3[J - 1] - M3[J - 2]) / at)
+    dv3 = v3_J - v3_m1
+    if not (v3_m1 <= 0.02 and dv3 >= 0.15 and v3_J >= -0.08):
+        return None, "ma3_not_turning"
+
+    t_peak = J
+    max_dg_close = 0.030 if f >= 10 else 0.020
+    for t in range(J - 1, max(15, J - 35), -1):
+        if float(g_arr[t + 1] - g_arr[t]) > max_dg_close:
+            break
+        if float(g_arr[t]) >= float(g_arr[t_peak]) - max_dg_close:
+            if float(g_arr[t]) >= float(g_arr[t_peak]):
+                t_peak = t
+        else:
+            break
+
+    tc = t_peak
+    for t in range(t_peak - 1, max(10, t_peak - 35), -1):
+        if float(g_arr[t]) <= 0.0:
+            break
+        if float(g_arr[t + 1] - g_arr[t]) < -0.035:
+            break
+        if float(g_arr[t]) <= float(g_arr[tc]) + 0.035:
+            tc = t
+        else:
+            break
+
+    max_tc_gap = 0.45 if (f, s) == (5, 10) else 0.60
+    if abs(float(g_arr[tc])) > max_tc_gap:
+        return None, "no_tc_converge"
+
+    open_bars = t_peak - tc
+    close_bars = J - t_peak
+    span = J - tc
+    if open_bars < 3 or close_bars < 2 or span < 5:
+        return None, "dof_too_short"
+    if pv.contig[J] != pv.contig[tc] + span:
+        return None, "contig"
+
+    g_seg = g_arr[tc : J + 1]
+    if np.isnan(g_seg).any() or np.isnan(vf_arr[tc : J + 1]).any() or np.isnan(vs_arr[tc : J + 1]).any():
+        return None, "nan"
+    if not bool(np.all(g_seg[1:] > 0.0)):
+        return None, "recross"
+
+    g_peak = float(g_arr[t_peak])
+    g_J = float(g_arr[J])
+    keep = g_J / max(g_peak, 1e-6)
+    drop = g_peak - g_J
+    if not (0.65 <= g_peak <= 3.25 and 0.15 <= keep <= 0.76 and drop >= 0.25 and float(g_arr[J] - g_arr[J - 1]) < 0.0):
+        return None, "pinch_m2"
+
+    vf_s1 = vf_arr[tc + 1 : t_peak + 1]
+    vs_seg = vs_arr[tc + 1 : J + 1]
+    vs_s1 = vs_arr[tc + 1 : t_peak + 1]
+    vs_s2 = vs_arr[t_peak + 1 : J + 1]
+    max_s1_req = 0.14 if f >= 10 else 0.24
+    vs_J_req = 0.075 if f >= 10 else 0.13
+    if float(np.max(vf_s1)) < max_s1_req or float(vf_s1[-1]) > 0.85 * float(np.max(vf_s1)):
+        return None, "s1_arch"
+    if float(np.min(vs_seg)) < 0.02 or float(np.mean(vs_s2)) < 0.95 * float(np.mean(vs_s1)) or float(vs_arr[J]) < vs_J_req:
+        return None, "vs_support"
+
+    return {
+        "mode": "m2_fractal_v0",
+        "tc": int(tc),
+        "t_peak": int(t_peak),
+        "t_trough": int(J),
+        "open_bars": int(open_bars),
+        "close_bars": int(close_bars),
+        "g_peak": round(g_peak, 3),
+        "g_trough": round(g_J, 3),
+        "keep_min": round(keep, 3),
+        "drop": round(drop, 3),
+        "v3_J": round(v3_J, 3),
+        "dv3": round(dv3, 3),
+        "body_J": round(body_J, 2),
+    }, "OK"
+
+
 def check_s_trend_signal(
     ser: Dict[str, Any],
     pv: Any,
@@ -50,8 +171,23 @@ def check_s_trend_signal(
     mode:
       - "m1_preturn": 在回调结束点前一根（快线刚开始减缓/微拐、K线顺势温和恢复时）当根触发
       - "bar0_preturn_filtered": 在回调结束突破根触发，但强制要求前一根（-1 bar）快线已率先减缓
-      - "either": 满足任一即返回（优先标记属于哪一类）
+      - "either": 满足上述任一即返回（优先标记属于哪一类）
+      - "m2_fractal_v0": 3 根 K 线顶底分型 + MA3 率先拐头触发（可插拔 v0 分支）
+      - "any_with_m2": 先检查 "either"，未命中时回退检查 "m2_fractal_v0"
     """
+    if mode == "m2_fractal_v0":
+        return check_fractal_turn_v0(
+            ser, pv, J, f, s, side, max_entry_body_atr=min(max_entry_body_atr, 1.35)
+        )
+    if mode == "any_with_m2":
+        res_e, rsn_e = check_s_trend_signal(
+            ser, pv, J, f, s, side, mode="either", max_entry_body_atr=max_entry_body_atr, ruler=ruler
+        )
+        if res_e is not None:
+            return res_e, rsn_e
+        return check_fractal_turn_v0(
+            ser, pv, J, f, s, side, max_entry_body_atr=min(max_entry_body_atr, 1.35)
+        )
     if J < 75 or J >= ser["n"]:
         return None, "idx"
     at = float(pv.A[J])
@@ -127,11 +263,37 @@ def check_s_trend_signal(
     if not (0.65 <= g_peak <= 3.25):
         return None, "g_peak"
 
+    # Check 3-MA straight-mid underpinning pathway (e.g. STR-V2-0012/S-0005 where MA10 is straight and MA10/20 expands):
+    next_ma_map = {5: 10, 10: 20, 20: 35, 35: 60}
+    s_next = next_ma_map.get(s)
+    has_mid_base = False
+    if s_next is not None and s_next in ser["M"]:
+        ms_seg_all = side * np.array(ser["M"][s][tc : J + 1], dtype=float) / at
+        if len(ms_seg_all) >= 4 and not np.isnan(ms_seg_all).any():
+            tx_s = np.linspace(0.0, 1.0, len(ms_seg_all))
+            p1_s = np.polyval(np.polyfit(tx_s, ms_seg_all, 1), tx_s)
+            r2_s1_line = 1.0 - float(np.sum((ms_seg_all - p1_s) ** 2)) / max(
+                float(np.sum((ms_seg_all - np.mean(ms_seg_all)) ** 2)), 1e-9
+            )
+            g_base_seg = [side * float(ser["M"][s][t] - ser["M"][s_next][t]) / at for t in range(t_peak, J + 1)]
+            dg_base = np.diff(g_base_seg) if len(g_base_seg) >= 2 else np.array([0.0])
+            if (
+                r2_s1_line >= 0.99
+                and float(g_base_seg[0]) > 0.0
+                and bool(np.all(dg_base > 0.05))
+                and float(g_base_seg[-1] - g_base_seg[0]) >= 0.50
+            ):
+                has_mid_base = True
+
     g_trough = float(g_arr[t_trough])
     g_J = float(g_seg[-1])
     keep_min = g_trough / g_peak
-    max_keep = 0.70 if f >= 20 else (0.55 if f >= 10 else 0.45)
-    max_gt = 1.20 if f >= 20 else (0.90 if f >= 10 else 0.48)
+    if has_mid_base and f == 5 and (g_peak - g_trough) >= 0.65:
+        max_keep = 0.50
+        max_gt = 0.68
+    else:
+        max_keep = 0.70 if f >= 20 else (0.55 if f >= 10 else 0.45)
+        max_gt = 1.20 if f >= 20 else (0.90 if f >= 10 else 0.48)
     if not (0.0 <= keep_min <= max_keep and g_trough <= max_gt and (g_peak - g_trough) >= 0.40):
         return None, "pinch"
 
@@ -230,12 +392,18 @@ def check_s_trend_signal(
     vs1_mean = float(np.mean(vs_s1))
     vs2_mean = float(np.mean(vs_s2))
     vs_J_req = 0.075 if f >= 10 else 0.13
-    if not (
+    two_ma_relay_ok = (
         vs1_mean <= 0.65 * float(np.mean(vf_s1))
         and vs2_mean >= 1.05 * vs1_mean
         and float(vs_seg[-1]) >= vs_J_req
         and float(vs_seg[-1]) >= float(vs_seg[rel_peak]) - 0.015
-    ):
+    )
+    three_ma_base_ok = (
+        has_mid_base
+        and float(np.min(vs_s2)) >= 0.80 * vs1_mean
+        and float(vs_seg[-1]) >= vs_J_req
+    )
+    if not (two_ma_relay_ok or three_ma_base_ok):
         return None, "vs_relay"
 
     # 6. Trigger & Stage 2 waist check by mode
@@ -336,12 +504,13 @@ def check_s_trend_signal(
         if not intr_ok:
             return None, "flat_or_small_bulge"
     else:
-        if not pixel_ok:
+        if not (pixel_ok or (has_mid_base and intr_ok)):
             return None, "flat_or_small_bulge"
 
     trig_type = "m1_preturn" if is_m1_preturn else "bar0_preturn_filtered"
     return {
         "trigger_type": trig_type,
+        "has_mid_base": bool(has_mid_base),
         "tc": int(tc),
         "t_peak": int(t_peak),
         "t_trough": int(t_trough),
@@ -576,6 +745,7 @@ if __name__ == "__main__":
         ("S-0376", 10, 20),
         ("S-0393", 10, 20),
         ("S-0030", 20, 35),
+        ("S-0005", 5, 10),
         ("S-0392", 10, 20),
     ]:
         fp = glob.glob(str(ROOT / f"strategy-research-v2/STR-V2-0012*/系统记录/samples/{sid}.json"))[0]

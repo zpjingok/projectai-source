@@ -23,6 +23,20 @@ mkdir -p "$STATE_DIR" "$PROJECT_ROOT/runtime/logs"
 
 LOG_FILE="$PROJECT_ROOT/runtime/logs/tianqin-live-collector.log"
 
+# ZPJ 2026-11-13: one command (tq-start) also starts the live signal monitor (paper ledger) in the background.
+# Pass --no-monitor to start the collector only. Foreground mode (-f) is collector only, as before.
+WITH_MONITOR=1
+ARGS=()
+for a in "$@"; do
+  if [[ "$a" == "--no-monitor" ]]; then WITH_MONITOR=0; else ARGS+=("$a"); fi
+done
+set -- ${ARGS[@]+"${ARGS[@]}"}
+start_monitor() {
+  if [[ "$WITH_MONITOR" == "1" ]]; then
+    "$PROJECT_ROOT/live-monitor-service.sh" start
+  fi
+}
+
 if [[ "${1:-}" == "--foreground" || "${1:-}" == "-f" ]]; then
   echo "正在前台启动天勤实时行情采集器..."
   exec "$PYTHON" "$PROJECT_ROOT/data-collection-route/tianqin/live_collector.py" "${@:2}"
@@ -35,6 +49,7 @@ else
     if [[ "$STATUS" == "running" && -n "$PID" ]] && kill -0 "$PID" 2>/dev/null; then
       echo "天勤实时行情采集器已在运行中 (PID: $PID)。"
       echo "如需重启请先运行: ./stop-tianqin-live-collector.sh"
+      start_monitor
       exit 0
     fi
   fi
@@ -44,6 +59,7 @@ else
   nohup "$PYTHON" -u "$PROJECT_ROOT/data-collection-route/tianqin/live_collector.py" "$@" > "$LOG_FILE" 2>&1 &
   COLLECTOR_PID=$!
   echo "天勤采集器已在后台启动 (PID: $COLLECTOR_PID)。"
+  start_monitor
   echo "查看状态: ./status-tianqin-live-collector.sh"
   echo "停止采集: ./stop-tianqin-live-collector.sh"
 fi

@@ -33,12 +33,12 @@
   {
    "id": "H-02",
    "title": "大周期 MA120/168/300 逆大河压制：半仓(R1) vs 硬过滤(R2) vs 剔除急涨撞板保留初拐空间(R3b)",
-   "status": "candidate",
-   "status_cn": "🔬 候选 · 待前向验证 · 未并入实盘",
+   "status": "merged",
+   "status_cn": "✅ 已并入 · R2 硬剔除逆大河随 Run 48 实盘配置启用（config.json exclude_counter_river=true，11-09 冻结起生效）",
    "run": "Run 49",
    "run_link": "backTs/backtests/20261109_1830_run49_macro_river_and_gate_opp_cost/run.py",
-   "merged_to_live": false,
-   "last_reviewed_at": "2026-11-09",
+   "merged_to_live": true,
+   "last_reviewed_at": "2026-11-12",
    "keywords": [
     "大周期压制",
     "MA120",
@@ -52,7 +52,14 @@
     "急涨撞板"
    ],
    "conclusion": "一刀切硬过滤(R2)误杀 213 笔盈利单(+409.6R)；Run 49 拆解发现 G3_Surge(逆大河急涨撞板 425笔) 亏 -60.96R (-0.143R±0.072R)，但 R3a->R3b 属于事后定方向，且跨周期去重账户(Unified)仅改善 +14.22R (+0.005R/笔 < 1×SE)，按铁律 9 暂列为候选观察、待前向样本外验证，未并入实盘（实盘仍跑 Run 48）。",
-   "samples": []
+   "samples": [],
+   "status_notes": [
+    {
+     "date": "2026-11-12",
+     "by": "claude",
+     "note": "Claude 2026-11-12 按 ZPJ 指示对齐：live_monitor/config.json 自 11-09 冻结起 exclude_counter_river=true（MAINLINE_INDEX 记为 S3_K1_Stop14t_NoCRAll），即 R2 已在实盘前向里跑；原 conclusion 里'未并入实盘'是 11-09 冻结前的说法。R1 半仓 / R3b 仍未测完。"
+    }
+   ]
   },
   {
    "id": "H-03",
@@ -101,12 +108,12 @@
   {
    "id": "H-05",
    "title": "深扇区 MA10 贴线载体 (E2) vs 仅放宽 D1 上界至 2.25~2.50 ATR (V1_D1_to_2.5)",
-   "status": "candidate",
-   "status_cn": "✅ 独立分仓子策略 P-H05 过关并已开影子账本 (Run 64/65 独立分仓 z_rand=+2.33, 组合 z_delta=+2.12 · Run 66 三策略组合 G1~G6 全过关 · D-20 影子账本观察中)",
+   "status": "validated",
+   "status_cn": "✅ 已验证 · P-H05 过关（Run 64/65 z_rand +2.33、组合 z_delta +2.12，Run 66/67 三策略组合）· 在主组合影子账本里记账，未进实盘配置（D-56）",
    "run": "Run 49 / Run 62 (E-H05) / Run 64 (P-H05) / Run 65 / Run 66",
    "run_link": "e08_backtest/runs/2026-11-10_66_最终组合检验_三策略分仓配三离场及7笔总风险封顶_antigravity/run.py",
    "merged_to_live": false,
-   "last_reviewed_at": "2026-11-10",
+   "last_reviewed_at": "2026-11-12",
    "keywords": [
     "MA10",
     "s3",
@@ -127,7 +134,14 @@
     "STR-V2-0012/S-0005",
     "STR-V2-0012/S-0325"
    ],
-   "samples_note": "S-0005 是 STR-V2-0012 的（碳酸锂 240m 多），不是 H-06 用的 STR-V2-0015/S-0005。"
+   "samples_note": "S-0005 是 STR-V2-0012 的（碳酸锂 240m 多），不是 H-06 用的 STR-V2-0015/S-0005。",
+   "status_notes": [
+    {
+     "date": "2026-11-12",
+     "by": "claude",
+     "note": "Claude 2026-11-12 按 ZPJ 指示对齐策略名册（knowledge/STRATEGY_ROSTER.md 现役）：过了进组合门槛、在 D-56 主组合影子账本里，所以从 candidate 改 validated；不是 merged，因为实盘配置只跑 Run 48。"
+    }
+   ]
   },
   {
    "id": "H-06",
@@ -205,12 +219,12 @@
   {
    "id": "H-09",
    "title": "单图 10 均线三档齿轮算子 (G1 MA10 / G2 MA20 / G3 MA35) 与日线/2日下钻联动 (S-0321~S-0338)",
-   "status": "candidate",
-   "status_cn": "✅ P-G120 过关并已开主候选影子账本 · P-DRL 伴随开立影子账本 · Run 66 三策略分仓 × X-CH3 + 封顶7笔 Equal-DD 达 +609.63R (2.70x) (D-20 影子账本观察中)",
+   "status": "validated",
+   "status_cn": "✅ 已验证（P-G120）· 在主组合影子账本里记账，未进实盘配置（D-56）；同一假说下的 P-DRL 只单独记账（同窗口随机对照 z 1.81 < 2，STEP1_WEAK）",
    "run": "Run 56 / Run 57 / Run 64 / Run 65 / Run 66",
    "run_link": "e08_backtest/runs/2026-11-10_66_最终组合检验_三策略分仓配三离场及7笔总风险封顶_antigravity/run.py",
    "merged_to_live": false,
-   "last_reviewed_at": "2026-11-10",
+   "last_reviewed_at": "2026-11-12",
    "keywords": [
     "三档",
     "齿轮",
@@ -248,6 +262,13 @@
     "STR-V2-0012/S-0337",
     "STR-V2-0012/S-0338",
     "STR-V2-0010/S-0341"
+   ],
+   "status_notes": [
+    {
+     "date": "2026-11-12",
+     "by": "claude",
+     "note": "Claude 2026-11-12 按 ZPJ 指示对齐策略名册：P-G120 = 现役（主组合影子账本），P-DRL = 预备役（单独影子账，未过同窗口随机对照）。"
+    }
    ]
   },
   {

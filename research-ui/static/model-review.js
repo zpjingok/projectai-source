@@ -599,7 +599,8 @@
   // Full-page paper-ledger dashboard (like the mockup's Paper ledger tab) over the workspace; Esc / ✕ returns to the review.
   async function openLedgerPage() {
     state.ledgerPage = true; renderLedgerPage();
-    try { state.ledgerData = await api('/api/live-monitor/ledger'); state.ledgerError = null; }
+    try { state.ledgerData = await api('/api/live-monitor/ledger'); state.ledgerError = null;
+      try { state.ledgerData.shadow = await api('/api/live-monitor/shadow-ledgers'); } catch (_) { /* server not restarted yet: no shadow section */ } }
     catch (err) { state.ledgerError = err.message; }
     if (state.ledgerPage) renderLedgerPage();
   }

@@ -498,7 +498,9 @@ def _model_from_ledger(event: dict, ledger: dict[str, dict], shadow_data: dict[s
         res = {"source": "ledger", "signal_id": p["signal_id"], "status": "open" if is_open else "closed",
                "entry": led.get("entry_price"), "stop0": led.get("sl_price"), "risk": led.get("risk_points"),
                "exit_time": None if is_open else led.get("exit_time"), "exit_price": None if is_open else led.get("exit_price"),
-               "last_time": led.get("last_bar_time") or led.get("exit_time"), "last_price": led.get("current_price") or led.get("last_price") or led.get("exit_price"),
+               # The bridge keeps an open trade's last evaluated bar in last_time (exit_time is blank while open). Without it
+               # the stale-ledger check never fired and a stopped-out trade kept showing open (ZPJ 2026-11-13: 棕榈油 10m long).
+               "last_time": led.get("last_bar_time") or led.get("last_time") or led.get("exit_time"), "last_price": led.get("current_price") or led.get("last_price") or led.get("exit_price"),
                "R": led.get("ret_r"), "reason": "open" if is_open else led.get("exit_reason"),
                "bars_held": led.get("bars_held") if led.get("bars_held") is not None else led.get("hold_bars"),
                "xch3": led.get("xch3"),
