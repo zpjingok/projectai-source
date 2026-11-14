@@ -129,9 +129,13 @@ $$A_{\text{slow}} = \frac{(\bar{v}_{s,2,\text{raw}} - \bar{v}_{s,1,\text{raw}}) 
 2. **入场前状态与末端预警（`tail_warning`）**：
    - `inner_bg_key` 严格取**慢于入场对 `(f, s)` 的第一档正交背景齿轮**（`5/10 -> 10/20`, `10/20 -> 20/35`, `20/35 -> 35/60`）；当更外层（`35/60` 或 `60/120`）继续扩张（$\Delta_3 g > 0.03$）而 `inner_bg_key` 已缩口（$\Delta_3 g < -0.02$），或价格远离 $\text{MA}_{60}$（$\text{dist}_{60}(J) \ge 3.2\text{ ATR}$）且内档停滞（$\Delta_3 g < 0.05$ 或 $\rho \ge 0.85$）时，触发 **`TAIL_CAP`**（`initial_layers = min(bg_layers, 1)` 且禁止后加仓）。
    - 否则按 `t_open <= J` 分为 **`FRESH_CASCADE`**（$t_{\text{open}} \ge J-25$ 顺次级联开扇）、**`CRUISE_RAINBOW`**（外层早在 `tc` 前已张开）、**`EARLY_SEED`**（外层尚未全开）。
-3. **入场后延后开扇与 `Safe_Pyramiding`（$t \in [J+1, J+16]$）**：
-   - 追踪入场前未激活的正交外档在 $t_{\text{add}} > J$ 首次 `fan_on`：
-     - **前档撑住（`prev_healthy`）**：要求相邻内档 $P_{k-1}$ 满足 $g_{P_{k-1}}(t_{\text{add}}) \ge 0.15$ 且 $\Delta_3 g_{P_{k-1}}(t_{\text{add}}) \ge -0.03$；若 $\Delta_3 g_{P_{k-1}} < -0.05$ 则标为 **末端背离拒加（`POST_TAIL_REJECT`）**；
-     - **零增风险保本门槛**：在 `prev_healthy=True` 的前提下，需当时浮盈 `side*(C[t_add] - C[J])/ATR >= 0.80`（可将原持仓止损移至成本线），方可执行 **`SAFE_PYRAMID_ADD`**（`max_layers = min(3, bg_layers + 1)`）。
-   - **实测表现**：6 个正例标杆全部健康（`S-0005 / S-0376` 为 `FRESH_CASCADE 3层满仓`，`S-0391 / S-0388 / S-0393 / S-0030` 均以 `2层` 入场并在入场后 `+1..+7 根` 浮盈 `+1.77..+4.20 ATR` 时触发 `SAFE_PYRAMID_ADD` 加至 `3层`）；Round 6+7 40 张 `morph_OK` 图中 3 张命中 `TAIL_CAP`（含 `R6#19` `dist60=+3.77` 与 `R7#32` `dist60=+5.60`）、13 张命中 `SAFE_PYRAMID_ADD`、4 张命中 `POST_TAIL_REJECT`。
-   - 复核看图页（26 张）：[`review_pages/2026-11-13_antigravity_s_fan_relay_review.html`](../../../review_pages/2026-11-13_antigravity_s_fan_relay_review.html)。
+3. **入场后延后开扇与两步法 `Safe_Pyramiding`（$t \in [J+1, J+16]$，按 ZPJ Layer ③ 复核升级）**：
+   - **修复假 `+1 末端背离`**：背景末端背离检查排除入场 S 对 `(f, s)` 自身（`idx_g = 0`）的 S 收口期，仅当某未开外档在 `rel >= 3` 新开扇、而前一档**背景齿轮**（`prev_p[0] >= 10`）已坍塌（$\Delta_3 g_{\text{prev}} < -0.05$ 且 ($v_{a,\text{prev}} \le 0.02$ 或 $g_{\text{prev}} \le 0.35$)）时，才记为 **末端背离拒加（`POST_TAIL_REJECT`）**。
+   - **两步法安全加仓（严禁在刚冲出的浪尖/逆势 K 上直接加仓）**：
+     - **Step A（扇形蓄势 `armed_gears`）**：未开外档首次满足 `fan_on` 且前档健康（$g_{\text{prev}} \ge 0.15, \Delta_3 g_{\text{prev}} \ge -0.05$）时，只标记蓄势 `arm_rel`，当根不加仓；
+     - **Step B（回踩后 `MA3` 拐头 + 顺势 K 触发 `SAFE_PYRAMID_ADD`）**：在 `rel > arm_rel` 出现短回踩/停顿（前 1~2 根有 `v3 <= 0.06` 或逆势/零实体 K）后，当出现**顺势 K 线**（`0.25 <= body_atr <= 1.35`，空头必为阴线 / 多头必为阳线）+ **`MA3` 顺势拐头加速**（`v3 >= 0.10 ATR, dv3 >= 0.06 ATR`）+ **未过伸追高**（`dist10 <= 1.85 ATR`）+ **可移保本门槛**（`unrealized_atr >= 0.80`）且该外档与前档仍保持张开时，才执行加仓 1 层（`max_layers = min(3, bg_layers + 1)`）。
+   - **升级后实测验证**：
+     - 9 张重点标注图全对齐：`S-0005 / S-0376 / S-0393 / R6#04` 的误报 `+1 末端背离` 已全部清零（`post_tail = None`）；`S-0393 / S-0030 / R6#12 / R6#03` 浪尖盲加已拦截为 `WAIT_SAFE_STOP`；`R6#02` 从 `+4` 阳线移至 `+9` 根顺势阴线（`body=0.76, v3=+0.168, dist10=0.03`）；`R7#24` 从 `+7` 阳线精确移至 **`+10` 根**（`+7` 往后数 3 根的顺势阴线 `body=0.60, v3=+0.243, dist10=0.33, 浮盈=+3.05 ATR`）。
+     - 6 个核心正例标杆：`S-0005 / S-0376` 为 `FRESH_CASCADE` (`3层`)；`S-0388` 在 `+11` 根触发 `SAFE_PYRAMID_ADD`（蓄 `@+2`, 浮盈 `+5.00 ATR`, `3层`）；`S-0391 / S-0393 / S-0030` 保持 `2层`（`WAIT_SAFE_STOP`）。
+     - Round 6+7（40 张 `morph_OK` 图）：`SAFE_PYRAMID_ADD = 4`（`R6#02, R6#21, R7#05, R7#24`）、`POST_TAIL_REJECT = 4`（`R6#31, R7#04, R7#08, R7#20`）、`TAIL_CAP = 3`（`R6#13, R6#19, R7#32`）、`WAIT_SAFE_STOP = 24`、`HOLD_INITIAL = 5`。
+   - 复核看图页（26 张，已同步刷新两步法标注）：[`review_pages/2026-11-13_antigravity_s_fan_relay_review.html`](../../../review_pages/2026-11-13_antigravity_s_fan_relay_review.html)（标注存档：[`s_fan_relay_review_labels.json`](./s_fan_relay_review_labels.json)）。

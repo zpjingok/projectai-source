@@ -199,9 +199,13 @@ def evaluate_fan_relay(
     else:
         relay_regime = "EARLY_SEED"
 
-    # Post-entry scan t in [J+1 .. J+post_horizon] for delayed gear opening & tail divergence
+    # Post-entry scan t in [J+1 .. J+post_horizon] for 2-step relay pyramiding & true tail divergence
     unopened_gears = [p for p in slower_gears if not fan_map[f"{p[0]}/{p[1]}"]["fan_on_J"]]
-    already_added = set()
+    bars_all = ser["prep"]["_bars"]
+    ma3 = _ensure_ma(ser, 3)
+    ma10 = _ensure_ma(ser, 10)
+    armed_gears: Dict[Tuple[int, int], Tuple[int, Tuple[int, int]]] = {}
+    rejected_gears = set()
     first_post_add: Optional[Dict[str, Any]] = None
     first_safe_add: Optional[Dict[str, Any]] = None
     first_post_tail: Optional[Dict[str, Any]] = None
@@ -209,51 +213,120 @@ def evaluate_fan_relay(
 
     t_end = min(int(ser["n"]) - 1, J + post_horizon)
     for t in range(J + 1, t_end + 1):
+        rel = int(t - J)
         unreal_atr = float(side * (C[t] - C[J]) / atr_norm)
         max_unrealized_post = max(max_unrealized_post, unreal_atr)
+
+        # Step A: Check newly-opened orthogonal gears for armed status vs true tail divergence
         for idx_g, p in enumerate(slower_gears):
+            if p not in unopened_gears:
+                continue
             st_cur = _check_pair_fan(ser, t, p[0], p[1], side, atr_norm)
+            if not st_cur["fan_on"]:
+                continue
             prev_p = (f, s) if idx_g == 0 else slower_gears[idx_g - 1]
             st_prev = _check_pair_fan(ser, t, prev_p[0], prev_p[1], side, atr_norm)
-
             g_prev_t = float(st_prev["g_J"]) if st_prev["g_J"] is not None else -99.0
             dg3_prev_t = float(st_prev["dg3"]) if st_prev["dg3"] is not None else -99.0
+            va_prev_t = float(st_prev["va_J"]) if st_prev["va_J"] is not None else -99.0
 
-            if st_cur["fan_on"] and dg3_prev_t < -0.05 and first_post_tail is None:
-                first_post_tail = {
-                    "rel_bar": int(t - J),
-                    "t_bar": int(t),
-                    "outer_pair": f"{p[0]}/{p[1]}",
-                    "outer_dg3": st_cur["dg3"],
-                    "prev_pair": f"{prev_p[0]}/{prev_p[1]}",
-                    "prev_g": st_prev["g_J"],
-                    "prev_dg3": st_prev["dg3"],
-                    "unrealized_atr": round(unreal_atr, 2),
-                }
+            if p not in armed_gears and p not in rejected_gears:
+                is_true_tail = bool(
+                    prev_p[0] >= 10
+                    and rel >= 3
+                    and dg3_prev_t < -0.05
+                    and (va_prev_t <= 0.02 or g_prev_t <= 0.35)
+                )
+                if is_true_tail:
+                    rejected_gears.add(p)
+                    tail_ev = {
+                        "rel_bar": rel,
+                        "t_bar": int(t),
+                        "outer_pair": f"{p[0]}/{p[1]}",
+                        "outer_dg3": st_cur["dg3"],
+                        "prev_pair": f"{prev_p[0]}/{prev_p[1]}",
+                        "prev_g": st_prev["g_J"],
+                        "prev_dg3": st_prev["dg3"],
+                        "unrealized_atr": round(unreal_atr, 2),
+                    }
+                    if first_post_tail is None:
+                        first_post_tail = tail_ev
+                    if first_post_add is None:
+                        first_post_add = {
+                            "rel_bar": rel,
+                            "t_bar": int(t),
+                            "arm_rel": None,
+                            "pair": f"{p[0]}/{p[1]}",
+                            "g_pair": st_cur["g_J"],
+                            "dg3_pair": st_cur["dg3"],
+                            "prev_pair": f"{prev_p[0]}/{prev_p[1]}",
+                            "prev_g": st_prev["g_J"],
+                            "prev_dg3": st_prev["dg3"],
+                            "prev_healthy": False,
+                            "post_tail_divergence": True,
+                            "unrealized_atr": round(unreal_atr, 2),
+                            "safe_to_add": False,
+                        }
+                elif g_prev_t >= 0.15 and dg3_prev_t >= -0.05:
+                    armed_gears[p] = (rel, prev_p)
+                    if first_post_add is None:
+                        first_post_add = {
+                            "rel_bar": rel,
+                            "t_bar": int(t),
+                            "arm_rel": rel,
+                            "pair": f"{p[0]}/{p[1]}",
+                            "g_pair": st_cur["g_J"],
+                            "dg3_pair": st_cur["dg3"],
+                            "prev_pair": f"{prev_p[0]}/{prev_p[1]}",
+                            "prev_g": st_prev["g_J"],
+                            "prev_dg3": st_prev["dg3"],
+                            "prev_healthy": True,
+                            "post_tail_divergence": False,
+                            "unrealized_atr": round(unreal_atr, 2),
+                            "safe_to_add": False,
+                        }
 
-            if p in unopened_gears and p not in already_added and st_cur["fan_on"]:
-                already_added.add(p)
-                prev_healthy = bool(g_prev_t >= 0.15 and dg3_prev_t >= -0.03)
-                post_tail_div = bool(dg3_prev_t < -0.05)
-                safe_ok = bool(prev_healthy and unreal_atr >= 0.80)
-                ev = {
-                    "rel_bar": int(t - J),
-                    "t_bar": int(t),
-                    "pair": f"{p[0]}/{p[1]}",
-                    "g_pair": st_cur["g_J"],
-                    "dg3_pair": st_cur["dg3"],
-                    "prev_pair": f"{prev_p[0]}/{prev_p[1]}",
-                    "prev_g": st_prev["g_J"],
-                    "prev_dg3": st_prev["dg3"],
-                    "prev_healthy": prev_healthy,
-                    "post_tail_divergence": post_tail_div,
-                    "unrealized_atr": round(unreal_atr, 2),
-                    "safe_to_add": safe_ok,
-                }
-                if first_post_add is None:
-                    first_post_add = ev
-                if safe_ok and first_safe_add is None:
-                    first_safe_add = ev
+        # Step B: Wait for post-arm pullback pause + MA3 turn + trend K-line trigger
+        if armed_gears and first_safe_add is None and rel >= 2 and t >= 2:
+            b0, bm1, bm2 = bars_all[t], bars_all[t - 1], bars_all[t - 2]
+            body0 = float(side * (float(b0["close"]) - float(b0["open"])) / atr_norm)
+            bodym1 = float(side * (float(bm1["close"]) - float(bm1["open"])) / atr_norm)
+            bodym2 = float(side * (float(bm2["close"]) - float(bm2["open"])) / atr_norm)
+            v3_0 = float(side * (ma3[t] - ma3[t - 1]) / atr_norm)
+            v3_m1 = float(side * (ma3[t - 1] - ma3[t - 2]) / atr_norm)
+            dv3 = v3_0 - v3_m1
+            dist10 = float(side * (float(b0["close"]) - ma10[t]) / atr_norm) if np.isfinite(ma10[t]) else 0.0
+
+            had_pullback = bool(v3_m1 <= 0.06 or bodym1 <= 0.0 or bodym2 <= 0.0)
+            ma3_turn_ok = bool(v3_0 >= 0.10 and dv3 >= 0.06 and (v3_m1 <= 0.02 or bodym1 < 0.0))
+            if had_pullback and ma3_turn_ok and 0.25 <= body0 <= 1.35 and unreal_atr >= 0.80 and dist10 <= 1.85:
+                for p, (arm_rel, prev_p) in armed_gears.items():
+                    if rel <= arm_rel:
+                        continue
+                    st_c = _check_pair_fan(ser, t, p[0], p[1], side, atr_norm)
+                    st_p = _check_pair_fan(ser, t, prev_p[0], prev_p[1], side, atr_norm)
+                    g_p = float(st_p["g_J"]) if st_p["g_J"] is not None else -99.0
+                    dg3_p = float(st_p["dg3"]) if st_p["dg3"] is not None else -99.0
+                    if st_c["fan_on"] and g_p >= 0.15 and dg3_p >= -0.05:
+                        first_safe_add = {
+                            "rel_bar": rel,
+                            "t_bar": int(t),
+                            "arm_rel": int(arm_rel),
+                            "pair": f"{p[0]}/{p[1]}",
+                            "g_pair": st_c["g_J"],
+                            "dg3_pair": st_c["dg3"],
+                            "prev_pair": f"{prev_p[0]}/{prev_p[1]}",
+                            "prev_g": st_p["g_J"],
+                            "prev_dg3": st_p["dg3"],
+                            "prev_healthy": True,
+                            "post_tail_divergence": False,
+                            "unrealized_atr": round(unreal_atr, 2),
+                            "body_atr": round(body0, 2),
+                            "v3": round(v3_0, 3),
+                            "dist10": round(dist10, 2),
+                            "safe_to_add": True,
+                        }
+                        break
 
     bg_layers = int(bg_info["layers"]) if bg_info is not None else 1
     if tail_warning:
@@ -265,10 +338,10 @@ def evaluate_fan_relay(
         if 0 < initial_layers < 3 and first_safe_add is not None:
             max_layers = initial_layers + 1
             relay_action = "SAFE_PYRAMID_ADD"
-        elif first_post_add is not None and first_post_add["post_tail_divergence"]:
+        elif first_post_tail is not None and (first_post_add is None or first_post_add["post_tail_divergence"]):
             max_layers = initial_layers
             relay_action = "POST_TAIL_REJECT"
-        elif first_post_add is not None and not first_post_add["safe_to_add"]:
+        elif armed_gears:
             max_layers = initial_layers
             relay_action = "WAIT_SAFE_STOP"
         else:

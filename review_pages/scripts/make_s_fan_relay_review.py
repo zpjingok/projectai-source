@@ -97,7 +97,8 @@ def render_relay_svg(
 
     cw = max(2.2, min(9.5, (pw / max(n, 1)) * 0.66))
     out: List[str] = [
-        f'<svg viewBox="0 0 {W} {H}" width="100%" height="auto" style="background:#0f1117;border-radius:8px;display:block">'
+        f'<svg class="chart-svg" viewBox="0 0 {W} {H}" width="100%" height="{H}" style="background:#0f1117;border-radius:8px;display:block;overflow:hidden">',
+        f'<rect x="0" y="0" width="{W}" height="{H}" fill="#0f1117"/>',
     ]
 
     for g in range(5):
@@ -187,12 +188,26 @@ def render_relay_svg(
             xa = x_of(ka)
             is_safe = bool(post_add["safe_to_add"])
             acol = "#22c55e" if is_safe else ("#f87171" if post_add["post_tail_divergence"] else "#f59e0b")
-            lbl = f'+{post_add["rel_bar"]} {post_add["pair"]}{" +1层" if is_safe else (" 末端拒加" if post_add["post_tail_divergence"] else " 等保本")}'
+            arm_r = post_add.get("arm_rel")
+            arm_txt = f"(蓄@{arm_r:+d})" if arm_r is not None else ""
+            lbl = (
+                f'+{post_add["rel_bar"]} {post_add["pair"]} +1层{arm_txt}'
+                if is_safe
+                else (
+                    f'+{post_add["rel_bar"]} {post_add["pair"]} 末端拒加'
+                    if post_add["post_tail_divergence"]
+                    else f'+{post_add["rel_bar"]} {post_add["pair"]} 蓄势待拐'
+                )
+            )
             out.append(f'<line x1="{xa:.1f}" y1="{pad_t+14}" x2="{xa:.1f}" y2="{H-pad_b}" stroke="{acol}" stroke-dasharray="3 3" stroke-width="1.3"/>')
             out.append(f'<text x="{xa:.1f}" y="{pad_t+24}" fill="{acol}" font-size="10" font-weight="700" text-anchor="middle">{lbl}</text>')
 
     ptail = relay.get("first_post_tail")
-    if ptail is not None and (post_add is None or ptail["t_bar"] != post_add["t_bar"]):
+    if (
+        relay.get("relay_action") == "POST_TAIL_REJECT"
+        and ptail is not None
+        and (post_add is None or ptail["t_bar"] != post_add["t_bar"])
+    ):
         tb = int(ptail["t_bar"])
         if i0 <= tb <= i1:
             kt = tb - i0
@@ -352,11 +367,18 @@ def main() -> None:
         post_detail = "无入场后新开档"
         if rl.get("first_safe_add"):
             sa = rl["first_safe_add"]
-            post_detail = f"+{sa['rel_bar']}根 {sa['pair']} 开扇 (前档 {sa['prev_pair']} Δ3={sa['prev_dg3']:+.2f}, 浮盈={sa['unrealized_atr']:+.2f} ATR) → ✅ 移保本加1层"
+            arm_r = sa.get("arm_rel")
+            post_detail = (
+                f"扇形蓄势 @+{arm_r}根 ({sa['pair']}) → +{sa['rel_bar']}根回踩后 MA3 顺势拐头+顺势K"
+                f" (实体={sa.get('body_atr', 0):+.2f}, 浮盈={sa['unrealized_atr']:+.2f} ATR) → ✅ 移保本加1层"
+            )
+        elif act == "POST_TAIL_REJECT" and rl.get("first_post_tail"):
+            pt = rl["first_post_tail"]
+            post_detail = f"+{pt['rel_bar']}根 外档 {pt['outer_pair']} 张开而内档 {pt['prev_pair']} 缩口(Δ3={pt['prev_dg3']:+.2f}) → ⛔ 末端背离拒加"
         elif rl.get("first_post_add"):
             pa = rl["first_post_add"]
-            why = "前档已收口(末端背离)" if pa["post_tail_divergence"] else f"浮盈仅 {pa['unrealized_atr']:+.2f} < 0.80 ATR"
-            post_detail = f"+{pa['rel_bar']}根 {pa['pair']} 开扇 (前档 {pa['prev_pair']} Δ3={pa['prev_dg3']:+.2f}) → ⛔ {why}"
+            why = "前档已收口(末端背离)" if pa["post_tail_divergence"] else f"16根内未等到贴近MA10的回踩后MA3拐头+顺势K (浮盈={pa['unrealized_atr']:+.2f} ATR)"
+            post_detail = f"扇形已蓄势 @+{pa['rel_bar']}根 ({pa['pair']}, 前档 Δ3={pa['prev_dg3']:+.2f}) → ⏳ {why}"
         elif rl.get("first_post_tail"):
             pt = rl["first_post_tail"]
             post_detail = f"+{pt['rel_bar']}根 外档 {pt['outer_pair']} 张开而内档 {pt['prev_pair']} 缩口(Δ3={pt['prev_dg3']:+.2f})"
