@@ -19,6 +19,8 @@
 | `2026-11-12_antigravity_run91_ref_s0388_s0391.html` | `runs/2026-11-12_91_…_antigravity/ref_s0388_s0391.html` | S-0388 / S-0391 参照页，现在的 S 研究还在用 |
 | `2026-11-13_antigravity_s_background_scorer_review.html` | 新生成（`review_pages/scripts/make_s_background_review.py`） | D-60 Layer ② 静态背景与 1/2/3 层仓位校准页（24 张，含 S-0005 等 6 标杆）；标注已落盘 `runs/..._93_.../s_background_review_labels.json` |
 | `2026-11-13_antigravity_s_fan_relay_review.html` | 新生成（`review_pages/scripts/make_s_fan_relay_review.py`） | D-60 Layer ③ 动态开扇接力、末端识别与 `m2_fractal_v0`（`-2 bar` 顶底分型）复核页（26 张） |
+| `2026-11-14_antigravity_s_layered_random_review.html` | 新生成（`review_pages/scripts/make_s_layered_random_review.py`） | 三层定型版（Layer ① + ② + 修正后两步法 Layer ③）全新随机抽样复核页（30 张，排除 R6/R7 与 `TAIL_CAP`，种子 `2026111401`）；Key 见 `runs/..._93_.../s_layered_random_round1_key.json`，标注已落盘 `s_layered_random_round1_labels.json` |
+| `2026-11-14_antigravity_s_layered_random_round2.html` | 新生成（`review_pages/scripts/make_s_layered_random_review.py`） | 三层架构 Round 2（含交互式十字光标、Round 1 修正对照 7 张 + 全新随机盲测 30 张，种子 `2026111402`）；Key 见 `runs/..._93_.../s_layered_random_round2_key.json` |
 
 **已删（15 个，11.6 MB，ZPJ 2026-11-12 删除并提交 git；标注或反馈都在下表右列）**
 | 删前的名字 | 原来 | 标注 / 反馈在哪 |

@@ -139,3 +139,21 @@ $$A_{\text{slow}} = \frac{(\bar{v}_{s,2,\text{raw}} - \bar{v}_{s,1,\text{raw}}) 
      - 6 个核心正例标杆：`S-0005 / S-0376` 为 `FRESH_CASCADE` (`3层`)；`S-0388` 在 `+11` 根触发 `SAFE_PYRAMID_ADD`（蓄 `@+2`, 浮盈 `+5.00 ATR`, `3层`）；`S-0391 / S-0393 / S-0030` 保持 `2层`（`WAIT_SAFE_STOP`）。
      - Round 6+7（40 张 `morph_OK` 图）：`SAFE_PYRAMID_ADD = 4`（`R6#02, R6#21, R7#05, R7#24`）、`POST_TAIL_REJECT = 4`（`R6#31, R7#04, R7#08, R7#20`）、`TAIL_CAP = 3`（`R6#13, R6#19, R7#32`）、`WAIT_SAFE_STOP = 24`、`HOLD_INITIAL = 5`。
    - 复核看图页（26 张，已同步刷新两步法标注）：[`review_pages/2026-11-13_antigravity_s_fan_relay_review.html`](../../../review_pages/2026-11-13_antigravity_s_fan_relay_review.html)（标注存档：[`s_fan_relay_review_labels.json`](./s_fan_relay_review_labels.json)）。
+
+### 4.4 三层随机盲测 Round 1（30 张，17 条标注）定量解剖与升级固化（Round 2 交互十字光标版）
+在首轮三层随机盲测页 [`review_pages/2026-11-14_antigravity_s_layered_random_review.html`](../../../review_pages/2026-11-14_antigravity_s_layered_random_review.html)（存档：[`s_layered_random_round1_key.json`](./s_layered_random_round1_key.json)、[`s_layered_random_round1_labels.json`](./s_layered_random_round1_labels.json)）中，13 张未标即认可（`R01, R02, R04, R08, R09, R12, R14, R19, R20, R22, R24, R25, R29`），4 张为 Layer ③ 加仓细节调整（`R03, R05, R06, R07`），13 张为 0-bar 入场形态/位置问题（`R10, R11, R13, R15, R16, R17, R18, R21, R23, R26, R27, R28, R30`）：
+
+1. **Layer ① 新增 5 项均线动态顺畅度与防盖帽/防折点硬过滤（`_check_smooth_cap_kink_filters`，`s_curve_detector.py`）**：
+   - **二阶段防多次来回折向（`s2_zigzag`）**：在 `[tc-55..J+16]` 画面像素坐标下计算快线单根角度 $\theta_f(t) = \arctan2(\text{side}\cdot\Delta\text{MA}_f\cdot d_y,\, d_x)$，二阶段内显著折角（$|\Delta\theta_f| \ge 4.0^\circ$，平腰分型取 $4.6^\circ$）的正负翻转次数 `s2_zigzag >= 2` 时拒入（精准拦截 `R11@0, R13, R16, R30`）；
+   - **二阶段防 V 型深刺硬折点（`s2_v_kink`）**：当 $f=5$ 且 $\min \theta_{f,2} < -30.0^\circ$，或非分型模式下 $\min \theta_{f,2} < -20.0^\circ \land \max |\Delta\theta_{f,2}| > 50.0^\circ$ 时拒入（精准拦截 `R18, R21, R23@0`）；
+   - **二阶段防长笔直逆势下压与逆势圆弧盖帽（`s2_long_straight_cap` / `s2_counter_arch`）**：二阶段负斜率根数 `neg_bars >= 5` 且快线线性 $R^2 \ge 0.82$（拦截 `R17, R27`），或二阶段长度 $\ge 5$（或非分型下 $\ge 3$ 且先扬后抑 $v_{f,2}[1] > v_{f,2}[0]$）且 $v_f(J) < -0.005$ 时拒入（拦截 `R15`）；
+   - **一阶段防阶跃式暴开与单根断崖急刹（`s1_unsmooth_open`）**：一阶段中后段单根张口二阶差分 $\max_{t \ge t_c+2} \Delta^2 g(t) > 0.14\text{ ATR}$ 或全段最小二阶差分 $\min \Delta^2 g(t) < -0.36\text{ ATR}$ 时拒入（拦截 `R13` `-17 bar` 快速暴开与 `R26`）；
+   - **一阶段防慢线首根硬折后减速 & 二阶段防次慢线高位失速拖累（`s1_vs_kink_then_decel` / `snext_decel_drag`）**：$f=5$ 时若慢线首根跳变 $v_s(t_c+1) - v_s(t_c) \ge 0.16\text{ ATR}$ 且一阶段末减速 $v_s(t_{\text{peak}}) < 0.85 \max v_{s,1}$ 则拒入（拦截 `R28`）；若次慢线 $s_{\text{next}}$ 一阶段高速（$\max v_{s_{\text{next}},1} \ge 0.25$）、二阶段明显失速（$\min v_{s_{\text{next}},2} \le 0.62 \max v_{s_{\text{next}},1}$）且已高位张大（$g_{s,s_{\text{next}}}(J) \ge 1.50\text{ ATR}$）则拒入（拦截 `R10@0`）。
+2. **Step 1c 起涨收敛平台截断与 `m2_fractal_v0` 一等公民化**：
+   - Step 1c 向左回溯 $t_c$ 时，若已满足 `open_bars >= 4`、`g(tc) <= 0.18 ATR` 且左侧出现贴合缓爬平台（`vf(t) <= 0.06 ATR`），立即在此真实起涨点截断 $t_c$；
+   - 全量扫描统一采用 `mode="any_with_m2"`：实测在 `R10` 的 **`-10 bar`**（`j=7740, 10/20`）、`R11` 的 **`-1 bar`**（`j=1162, 10/20`）、`R23` 的 **`-2 bar`**（`j=1224, 5/10`）全部以 `m2_fractal_v0` 精准提前捕获，且 6/6 核心标杆与 13/13 OK 图 100% 通过、13/13 问题 `0 bar` 100% 拒入。
+3. **Layer ③ 防 `MA10` 上盖扣分与 3 通路回踩顺势加仓（`s_fan_relay.py`）**：
+   - 新增 **`no_upper_cap`**：要求加仓根 `v10 >= -0.01 ATR` 且 `g(5/10) >= -0.15 ATR`，直接拦截 `R03` 在 `+13 bar` 处于 `MA10` 逆势上盖下的加仓；
+   - 扩充回踩顺势收复为 3 条并列通路（`ma3_turn_ok` 或 `ma5_turn_ok` 或 `goodk_wick_ok` 长反向下影好 K 收复）并允许前 1~2 根已回踩时在 `rel >= arm_rel` 当根触发：实测 `R05` 精准命中 **`+7 bar`**、`R06` 从 `+10` 前移至 **`+8 bar`**、`R07` 精准命中 **`+5 bar`**。
+4. **Round 2 复核看图页（交互十字光标版，37 张 = Round 1 修正对照 7 张 + 全新随机盲测 30 张）**：
+   - 页面路径：[`review_pages/2026-11-14_antigravity_s_layered_random_round2.html`](../../../review_pages/2026-11-14_antigravity_s_layered_random_round2.html)（配套 key：[`s_layered_random_round2_key.json`](./s_layered_random_round2_key.json)）。

@@ -286,22 +286,63 @@ def evaluate_fan_relay(
                             "safe_to_add": False,
                         }
 
-        # Step B: Wait for post-arm pullback pause + MA3 turn + trend K-line trigger
-        if armed_gears and first_safe_add is None and rel >= 2 and t >= 2:
+        # Step B: Wait for post-arm pullback pause + MA3/MA5 turn or trend Good-K trigger (and no MA5/10 cap)
+        if armed_gears and first_safe_add is None and rel >= 2 and t >= 3:
             b0, bm1, bm2 = bars_all[t], bars_all[t - 1], bars_all[t - 2]
-            body0 = float(side * (float(b0["close"]) - float(b0["open"])) / atr_norm)
+            o0, h0, l0, c0 = float(b0["open"]), float(b0["high"]), float(b0["low"]), float(b0["close"])
+            body0 = float(side * (c0 - o0) / atr_norm)
             bodym1 = float(side * (float(bm1["close"]) - float(bm1["open"])) / atr_norm)
             bodym2 = float(side * (float(bm2["close"]) - float(bm2["open"])) / atr_norm)
+            anti_wick = ((h0 - max(o0, c0)) if side == -1 else (min(o0, c0) - l0)) / atr_norm
+            close_near_ext = ((c0 - l0) if side == -1 else (h0 - c0)) / max(h0 - l0, 1e-9)
+
+            ma5 = ser["M"][5]
             v3_0 = float(side * (ma3[t] - ma3[t - 1]) / atr_norm)
             v3_m1 = float(side * (ma3[t - 1] - ma3[t - 2]) / atr_norm)
+            v3_m2 = float(side * (ma3[t - 2] - ma3[t - 3]) / atr_norm)
             dv3 = v3_0 - v3_m1
-            dist10 = float(side * (float(b0["close"]) - ma10[t]) / atr_norm) if np.isfinite(ma10[t]) else 0.0
+            v5_0 = float(side * (ma5[t] - ma5[t - 1]) / atr_norm) if np.isfinite(ma5[t]) else 0.0
+            v5_m1 = float(side * (ma5[t - 1] - ma5[t - 2]) / atr_norm) if np.isfinite(ma5[t - 1]) else 0.0
+            dv5 = v5_0 - v5_m1
+            v10_0 = float(side * (ma10[t] - ma10[t - 1]) / atr_norm) if np.isfinite(ma10[t]) else 0.0
+            g5_10 = float(side * (ma5[t] - ma10[t]) / atr_norm) if (np.isfinite(ma5[t]) and np.isfinite(ma10[t])) else 0.0
+            dist10_close = float(side * (c0 - ma10[t]) / atr_norm) if np.isfinite(ma10[t]) else 0.0
+            dist10_open = float(side * (o0 - ma10[t]) / atr_norm) if np.isfinite(ma10[t]) else 0.0
 
-            had_pullback = bool(v3_m1 <= 0.06 or bodym1 <= 0.0 or bodym2 <= 0.0)
-            ma3_turn_ok = bool(v3_0 >= 0.10 and dv3 >= 0.06 and (v3_m1 <= 0.02 or bodym1 < 0.0))
-            if had_pullback and ma3_turn_ok and 0.25 <= body0 <= 1.35 and unreal_atr >= 0.80 and dist10 <= 1.85:
+            # Fast/mid MAs must NOT form a counter-trend cap ("上盖/下盖", e.g. R03 +13 where v10 < 0 and g5/10 < 0)
+            no_upper_cap = bool(v10_0 >= -0.01 and g5_10 >= -0.15)
+            had_pullback = bool(v3_m1 <= 0.06 or v3_m2 <= 0.03 or bodym1 <= 0.0 or bodym2 <= 0.0)
+            dist10_ok = bool(dist10_close <= 1.85 or dist10_open <= 1.15)
+
+            # Pathway 1: Standard MA3 turn + trend body
+            ma3_turn_ok = bool(
+                v3_0 >= 0.10
+                and dv3 >= 0.06
+                and (v3_m1 <= 0.03 or bodym1 < 0.0)
+                and 0.25 <= body0 <= 1.95
+            )
+            # Pathway 2: Pullback to MA10 with MA5 turning back in trend direction + trend body (e.g. R06 +8)
+            ma5_turn_ok = bool(
+                v5_0 >= 0.06
+                and dv5 >= 0.06
+                and v5_m1 <= 0.02
+                and 0.25 <= body0 <= 1.35
+                and close_near_ext <= 0.25
+                and dist10_close <= 0.85
+            )
+            # Pathway 3: Trend Good-K (long rejection wick off MA5/10 closing near extreme, e.g. R05 +7)
+            goodk_wick_ok = bool(
+                anti_wick >= 0.65
+                and close_near_ext <= 0.18
+                and 0.12 <= body0 <= 1.35
+                and dv3 >= 0.04
+                and v5_0 >= 0.04
+                and dist10_close <= 0.85
+            )
+
+            if no_upper_cap and had_pullback and dist10_ok and unreal_atr >= 0.45 and (ma3_turn_ok or ma5_turn_ok or goodk_wick_ok):
                 for p, (arm_rel, prev_p) in armed_gears.items():
-                    if rel <= arm_rel:
+                    if rel < arm_rel or (rel == arm_rel and not (v3_m2 <= 0.0 or bodym2 < 0.0)):
                         continue
                     st_c = _check_pair_fan(ser, t, p[0], p[1], side, atr_norm)
                     st_p = _check_pair_fan(ser, t, prev_p[0], prev_p[1], side, atr_norm)
@@ -323,7 +364,7 @@ def evaluate_fan_relay(
                             "unrealized_atr": round(unreal_atr, 2),
                             "body_atr": round(body0, 2),
                             "v3": round(v3_0, 3),
-                            "dist10": round(dist10, 2),
+                            "dist10": round(dist10_close, 2),
                             "safe_to_add": True,
                         }
                         break

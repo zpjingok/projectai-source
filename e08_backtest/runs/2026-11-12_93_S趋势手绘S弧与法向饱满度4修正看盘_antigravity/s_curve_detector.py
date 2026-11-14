@@ -34,6 +34,106 @@ import numpy as np
 MAS = (3, 5, 10, 20, 35, 60, 120)
 
 
+def _check_smooth_cap_kink_filters(
+    ser: Dict[str, Any],
+    pv: Any,
+    J: int,
+    f: int,
+    s: int,
+    side: int,
+    tc: int,
+    t_peak: int,
+    is_fractal_mode: bool = False,
+) -> Tuple[bool, str]:
+    """
+    基于 s_layered_random_round1 17 条标注固化的 5 项均线动态顺畅度与防盖帽/防折点硬过滤：
+    1. 二阶段快线禁止多次来回折向（|Δdeg_f| >= 4.0° 的方向翻转次数 s2_zigzag <= 1，防 R11@0, R13, R16, R30）；
+    2. 二阶段快线禁止深度 V 型急折点（5/10 min_deg_f_s2 >= -24.0°，或 min_deg < -20° 且单根折角 > 50°，防 R18, R21, R23@0）；
+    3. 二阶段快线禁止长笔直逆势下压与逆势圆弧上/下盖（neg_bars >= 5 且线性 R² >= 0.82，或长回调 0 bar 仍为负斜率，防 R15, R17, R27）；
+    4. 一阶段禁止中后段阶跃式暴开（max_ddg_s1_late <= 0.14 ATR）或单根断崖急刹（min_ddg_s1 >= -0.36 ATR，防 R13 -17bar, R26）；
+    5. 一阶段禁止慢线首根硬折后全程减速（防 R28, R26, R18），二阶段禁止高位次慢线失速拖累（防 R10@0）。
+    """
+    at = float(pv.A[J])
+    vf = pv.vf / at
+    vs = pv.vs / at
+    dg = vf - vs
+
+    i0 = max(0, J - 55)
+    i1 = min(ser["n"] - 1, J + 16)
+    bars = ser["prep"]["_bars"][i0 : i1 + 1]
+    lo = min(float(b["low"]) for b in bars)
+    hi = max(float(b["high"]) for b in bars)
+    for ma in MAS:
+        if ma in ser["M"]:
+            arr = [float(v) for v in ser["M"][ma][i0 : i1 + 1] if np.isfinite(v)]
+            if arr:
+                lo, hi = min(lo, min(arr)), max(hi, max(arr))
+    dy = 339.0 / max(hi - lo, 1e-9)
+    dx = 864.0 / float(max(i1 - i0 + 1, 1))
+
+    Mf = ser["M"][f]
+    deg_f = [float(np.degrees(np.arctan2(side * (Mf[t] - Mf[t - 1]) * dy, dx))) for t in range(tc, J + 1)]
+    rel_peak = t_peak - tc
+    deg_f_s2 = deg_f[rel_peak:]
+    ddeg_f_s2 = np.diff(deg_f_s2)
+
+    flat_waist = len(deg_f_s2) > 1 and max(abs(x) for x in deg_f_s2[1:]) <= 6.0
+    zigzag_thr = 4.6 if (is_fractal_mode and flat_waist) else 4.0
+    sig_ddeg2 = [x for x in ddeg_f_s2 if abs(x) >= zigzag_thr]
+    s2_zigzag = sum(1 for a, b in zip(sig_ddeg2[:-1], sig_ddeg2[1:]) if a * b < 0)
+    if s2_zigzag >= 2:
+        return False, "s2_zigzag"
+
+    min_deg_f_s2 = float(np.min(deg_f_s2))
+    max_ddeg_f_s2 = float(np.max(np.abs(ddeg_f_s2))) if len(ddeg_f_s2) else 0.0
+    if (f == 5 and min_deg_f_s2 < -30.0) or (
+        not is_fractal_mode and min_deg_f_s2 < -20.0 and max_ddeg_f_s2 > 50.0
+    ):
+        return False, "s2_v_kink"
+
+    vf_J = float(vf[J])
+    vf_s2 = vf[t_peak + 1 : J + 1]
+    neg_bars_s2 = int(np.sum(vf_s2 < -0.005))
+    mf_s2 = np.array([side * (Mf[t] - Mf[t_peak]) / at for t in range(t_peak, J + 1)])
+    if len(mf_s2) >= 4:
+        tx2 = np.linspace(0.0, 1.0, len(mf_s2))
+        p1_2 = np.polyval(np.polyfit(tx2, mf_s2, 1), tx2)
+        r2_mf_s2_line = 1.0 - float(np.sum((mf_s2 - p1_2) ** 2)) / max(
+            float(np.sum((mf_s2 - np.mean(mf_s2)) ** 2)), 1e-9
+        )
+    else:
+        r2_mf_s2_line = 0.0
+    if neg_bars_s2 >= 5 and r2_mf_s2_line >= 0.82:
+        return False, "s2_long_straight_cap"
+    if (len(vf_s2) >= 5 and vf_J < -0.005) or (
+        not is_fractal_mode and len(vf_s2) >= 3 and float(vf_s2[1]) > float(vf_s2[0]) and vf_J < -0.005
+    ):
+        return False, "s2_counter_arch"
+
+    dg_s1 = dg[tc + 1 : t_peak + 1]
+    ddg_s1 = np.diff(dg_s1) if len(dg_s1) >= 2 else np.array([0.0])
+    max_ddg_s1_late = float(np.max(ddg_s1[1:])) if len(ddg_s1) >= 2 else 0.0
+    min_ddg_s1 = float(np.min(ddg_s1)) if len(ddg_s1) else 0.0
+    if max_ddg_s1_late > 0.14 or min_ddg_s1 < -0.36:
+        return False, "s1_unsmooth_open"
+
+    vs_s1 = vs[tc + 1 : t_peak + 1]
+    if f == 5 and len(vs_s1) >= 4:
+        vs_jump1 = float(vs_s1[0] - vs[tc])
+        if vs_jump1 >= 0.16 and float(vs_s1[-1]) < 0.85 * float(np.max(vs_s1)):
+            return False, "s1_vs_kink_then_decel"
+
+    s_next = {5: 10, 10: 20, 20: 35}.get(s)
+    if s_next is not None and s_next in ser["M"]:
+        v_sn_s1 = [side * (ser["M"][s_next][t] - ser["M"][s_next][t - 1]) / at for t in range(tc + 1, t_peak + 1)]
+        v_sn_s2 = [side * (ser["M"][s_next][t] - ser["M"][s_next][t - 1]) / at for t in range(t_peak + 1, J + 1)]
+        g_s_sn_J = side * (ser["M"][s][J] - ser["M"][s_next][J]) / at
+        if max(v_sn_s1) >= 0.25 and min(v_sn_s2) <= 0.62 * max(v_sn_s1) and g_s_sn_J >= 1.50:
+            return False, "snext_decel_drag"
+
+    return True, "OK"
+
+
 def check_fractal_turn_v0(
     ser: Dict[str, Any],
     pv: Any,
@@ -44,7 +144,7 @@ def check_fractal_turn_v0(
     max_entry_body_atr: float = 1.35,
 ) -> Tuple[Optional[Dict[str, Any]], str]:
     """
-    可插拔的 3 根 K 线顶底分型 + MA3 率先拐头触发（v0 占位版，后续凭 STR-V2-0010/0013 分型研究升级）：
+    可插拔的 3 根 K 线顶底分型 + MA3 率先拐头触发（v0 分支）：
     - 在 J 处构成 3 根分型确认根（J-1 为回调极值，J 高低点顺势抬升/下移，收顺势实体）
     - MA3 斜率 v3 在 J 处率先顺势拐头或强减速（dv3 >= +0.15 ATR）
     - 快慢均线对 (f, s) 处于 S 二阶段有效收口腰部且慢线持续托底
@@ -97,6 +197,8 @@ def check_fractal_turn_v0(
             break
         if float(g_arr[t + 1] - g_arr[t]) < -0.035:
             break
+        if (t_peak - tc) >= 4 and float(g_arr[tc]) <= 0.18 and float(vf_arr[t]) <= 0.06:
+            break
         if float(g_arr[t]) <= float(g_arr[tc]) + 0.035:
             tc = t
         else:
@@ -111,20 +213,28 @@ def check_fractal_turn_v0(
     span = J - tc
     if open_bars < 3 or close_bars < 2 or span < 5:
         return None, "dof_too_short"
+    open_frac = open_bars / float(span)
+    if not (0.45 <= open_frac <= 0.82):
+        return None, "open_frac_asym"
     if pv.contig[J] != pv.contig[tc] + span:
         return None, "contig"
 
     g_seg = g_arr[tc : J + 1]
-    if np.isnan(g_seg).any() or np.isnan(vf_arr[tc : J + 1]).any() or np.isnan(vs_arr[tc : J + 1]).any():
+    vf_seg_full = vf_arr[tc : J + 1]
+    vs_seg_full = vs_arr[tc : J + 1]
+    if np.isnan(g_seg).any() or np.isnan(vf_seg_full).any() or np.isnan(vs_seg_full).any():
         return None, "nan"
     if not bool(np.all(g_seg[1:] > 0.0)):
         return None, "recross"
+    rel_peak = t_peak - tc
+    if int(np.argmax(g_seg[1:])) + 1 != rel_peak:
+        return None, "not_global_peak"
 
     g_peak = float(g_arr[t_peak])
     g_J = float(g_arr[J])
     keep = g_J / max(g_peak, 1e-6)
     drop = g_peak - g_J
-    if not (0.65 <= g_peak <= 3.25 and 0.15 <= keep <= 0.76 and drop >= 0.25 and float(g_arr[J] - g_arr[J - 1]) < 0.0):
+    if not (0.65 <= g_peak <= 3.25 and 0.15 <= keep <= 0.76 and drop >= 0.24 and float(g_arr[J] - g_arr[J - 1]) < 0.0):
         return None, "pinch_m2"
 
     vf_s1 = vf_arr[tc + 1 : t_peak + 1]
@@ -135,20 +245,95 @@ def check_fractal_turn_v0(
     vs_J_req = 0.075 if f >= 10 else 0.13
     if float(np.max(vf_s1)) < max_s1_req or float(vf_s1[-1]) > 0.85 * float(np.max(vf_s1)):
         return None, "s1_arch"
-    if float(np.min(vs_seg)) < 0.02 or float(np.mean(vs_s2)) < 0.95 * float(np.mean(vs_s1)) or float(vs_arr[J]) < vs_J_req:
+    vs1_m = float(np.mean(vs_s1))
+    s1_vs_drop = float(np.max(np.maximum.accumulate(vs_s1) - vs_s1))
+    s2_vs_drop = float(np.max(np.maximum.accumulate(vs_s2) - vs_s2))
+    if (
+        float(np.min(vs_seg)) < 0.02
+        or s1_vs_drop > 0.106
+        or s2_vs_drop > 0.080
+        or (float(np.mean(vs_s2)) < 0.95 * vs1_m and float(vs_arr[J]) < 0.95 * vs1_m)
+        or float(vs_arr[J]) < vs_J_req
+    ):
         return None, "vs_support"
 
+    mf_seg = side * np.array(ser["M"][f][tc : J + 1], dtype=float) / at
+    ms_seg = side * np.array(ser["M"][s][tc : J + 1], dtype=float) / at
+    t_x = np.linspace(0.0, 1.0, len(mf_seg))
+    p_f3 = np.polyval(np.polyfit(t_x, mf_seg, 3), t_x)
+    r2_f3 = 1.0 - float(np.sum((mf_seg - p_f3) ** 2)) / max(float(np.sum((mf_seg - np.mean(mf_seg)) ** 2)), 1e-9)
+    s2_coeffs = np.polyfit(t_x, ms_seg, 2)
+    p_s2 = np.polyval(s2_coeffs, t_x)
+    r2_s2 = 1.0 - float(np.sum((ms_seg - p_s2) ** 2)) / max(float(np.sum((ms_seg - np.mean(ms_seg)) ** 2)), 1e-9)
+    if r2_f3 < 0.955 or r2_s2 < 0.965:
+        return None, "poly_r2_low_m2"
+
+    vf_all = vf_seg_full[1:]
+    sg = [1 if x > 0.015 else (-1 if x < -0.015 else 0) for x in vf_all]
+    sg_nz = [x for x in sg if x != 0]
+    if sum(1 for a, b in zip(sg_nz, sg_nz[1:]) if a != b) > 2:
+        return None, "dir_changes_m2"
+    wiggle_thr = 0.055 if f >= 10 else 0.032
+    acc_all = np.diff(vf_all)
+    asg = [1 if x > wiggle_thr else (-1 if x < -wiggle_thr else 0) for x in acc_all]
+    asg_nz = [x for x in asg if x != 0]
+    if sum(1 for a, b in zip(asg_nz, asg_nz[1:]) if a != b) > 2:
+        return None, "vf_wiggles_m2"
+
+    ok_sm, rsn_sm = _check_smooth_cap_kink_filters(ser, pv, J, f, s, side, tc, t_peak, is_fractal_mode=True)
+    if not ok_sm:
+        return None, rsn_sm
+
+    i0 = max(0, J - 71)
+    bars_72 = ser["prep"]["_bars"][i0 : J + 1]
+    lo = min(float(b["low"]) for b in bars_72)
+    hi = max(float(b["high"]) for b in bars_72)
+    for m in MAS:
+        arr = [float(v) for v in ser["M"][m][i0 : J + 1] if np.isfinite(v)]
+        if arr:
+            lo, hi = min(lo, min(arr)), max(hi, max(arr))
+    dy = 318.0 / max(hi - lo, 1e-9)
+    dx = 852.0 / 72.0
+    deg_f1 = float(np.degrees(np.arctan2(side * (ser["M"][f][t_peak] - ser["M"][f][tc]) * dy, (t_peak - tc) * dx)))
+    deg_s1 = float(np.degrees(np.arctan2(side * (ser["M"][s][t_peak] - ser["M"][s][tc]) * dy, (t_peak - tc) * dx)))
+    deg_f2 = float(np.degrees(np.arctan2(side * (ser["M"][f][J] - ser["M"][f][t_peak]) * dy, (J - t_peak) * dx)))
+    deg_s2 = float(np.degrees(np.arctan2(side * (ser["M"][s][J] - ser["M"][s][t_peak]) * dy, (J - t_peak) * dx)))
+    wedge_open = deg_f1 - deg_s1
+    wedge_close = deg_s2 - deg_f2
+    slow_bend_up = deg_s2 - deg_s1
+    dx_bulge = (J - tc) * dx
+    dy_bulge = abs(float(ser["M"][s][J] - ser["M"][s][tc])) * dy
+    cos_theta = dx_bulge / max(float(np.hypot(dx_bulge, dy_bulge)), 1e-9)
+    g_seg_px = np.array([float(pv.g[t]) * dy for t in range(tc, J + 1)])
+    base_g_px = np.linspace(g_seg_px[0], g_seg_px[-1], len(g_seg_px))
+    perp_prom_px = float(np.max(g_seg_px - base_g_px) * cos_theta)
+    if perp_prom_px < (17.5 if f >= 10 else 19.5) or wedge_open < 14.5 or wedge_close < 13.5:
+        return None, "flat_or_small_bulge_m2"
+
     return {
+        "trigger_type": "m2_fractal_v0",
         "mode": "m2_fractal_v0",
+        "has_mid_base": False,
         "tc": int(tc),
         "t_peak": int(t_peak),
         "t_trough": int(J),
+        "J": int(J),
+        "span": int(span),
         "open_bars": int(open_bars),
         "close_bars": int(close_bars),
+        "open_frac": round(open_bars / float(span), 2),
+        "waist_frac": 0.25,
+        "g_peak_atr": round(g_peak, 3),
+        "g_trough_atr": round(g_J, 3),
+        "g_J_atr": round(g_J, 3),
         "g_peak": round(g_peak, 3),
         "g_trough": round(g_J, 3),
         "keep_min": round(keep, 3),
         "drop": round(drop, 3),
+        "perp_px": round(perp_prom_px, 1),
+        "wedge_open": round(wedge_open, 1),
+        "wedge_close": round(wedge_close, 1),
+        "slow_bend": round(slow_bend_up, 1),
         "v3_J": round(v3_J, 3),
         "dv3": round(dv3, 3),
         "body_J": round(body_J, 2),
@@ -185,9 +370,12 @@ def check_s_trend_signal(
         )
         if res_e is not None:
             return res_e, rsn_e
-        return check_fractal_turn_v0(
+        res_m2, rsn_m2 = check_fractal_turn_v0(
             ser, pv, J, f, s, side, max_entry_body_atr=min(max_entry_body_atr, 1.35)
         )
+        if res_m2 is not None:
+            return res_m2, rsn_m2
+        return None, rsn_e
     if J < 75 or J >= ser["n"]:
         return None, "idx"
     at = float(pv.A[J])
@@ -222,6 +410,8 @@ def check_s_trend_signal(
     tc = t_peak
     for t in range(t_peak - 1, max(10, t_peak - 35), -1):
         if float(g_arr[t]) <= 0.0:
+            break
+        if (t_peak - tc) >= 4 and float(g_arr[tc]) <= 0.18 and float(vf_arr[t]) <= 0.06:
             break
         if float(g_arr[t + 1] - g_arr[t]) < -0.035:
             break
@@ -288,13 +478,18 @@ def check_s_trend_signal(
     g_trough = float(g_arr[t_trough])
     g_J = float(g_seg[-1])
     keep_min = g_trough / g_peak
+    min_drop = 0.40
     if has_mid_base and f == 5 and (g_peak - g_trough) >= 0.65:
         max_keep = 0.50
         max_gt = 0.68
+    elif has_mid_base and f == 10 and (g_peak - g_trough) >= 0.33:
+        max_keep = 0.65
+        max_gt = 0.90
+        min_drop = 0.33
     else:
         max_keep = 0.70 if f >= 20 else (0.55 if f >= 10 else 0.45)
         max_gt = 1.20 if f >= 20 else (0.90 if f >= 10 else 0.48)
-    if not (0.0 <= keep_min <= max_keep and g_trough <= max_gt and (g_peak - g_trough) >= 0.40):
+    if not (0.0 <= keep_min <= max_keep and g_trough <= max_gt and (g_peak - g_trough) >= min_drop):
         return None, "pinch"
 
     # 3. Stage 1 fast MA: smooth convex arch + dimensionless cubic inflection on [t_vmax, J]
@@ -506,6 +701,12 @@ def check_s_trend_signal(
     else:
         if not (pixel_ok or (has_mid_base and intr_ok)):
             return None, "flat_or_small_bulge"
+
+    ok_sm, rsn_sm = _check_smooth_cap_kink_filters(
+        ser, pv, J, f, s, side, tc, t_peak, is_fractal_mode=False
+    )
+    if not ok_sm:
+        return None, rsn_sm
 
     trig_type = "m1_preturn" if is_m1_preturn else "bar0_preturn_filtered"
     return {

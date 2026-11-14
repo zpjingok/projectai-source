@@ -1,7 +1,7 @@
 # NOW — 项目现在的状态
 
 > 一页纸。两个 agent 开工先读，收工更新。只放"现在"，历史进 `knowledge/`。
-> 最后更新：2026-11-12 · antigravity
+> 最后更新：2026-11-14 · antigravity
 
 ## 现役主干（冻结；动它要 ZPJ 点头）
 - 脚本：Run 48 `run.py`，sha256 前 12 位 `79a4c708786d`。
@@ -13,6 +13,12 @@
 - antigravity：主跑。Claude：审查。
 
 ## 正在做 / 刚做完
+- **D-60 S-trend 三层模块化系统（Layer ① S弧入场 + Layer ② 静态背景 1/2/3 层 + Layer ③ 两步法动态开扇加仓）与随机盲测 Round 1 → Round 2 校准（Run 93 目录，antigravity 2026-11-14）**：
+  - 公式与实测总览：[`FORMULA_SPEC.md`](e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/FORMULA_SPEC.md)；口述与看图归纳：[`ZPJ_S_TREND_oral_notes.md`](knowledge/ZPJ_S_TREND_oral_notes.md)（1.4~1.7 节）。
+  - 首轮三层随机盲测（[`2026-11-14_antigravity_s_layered_random_review.html`](review_pages/2026-11-14_antigravity_s_layered_random_review.html)，30 张，标注落盘 [`s_layered_random_round1_labels.json`](e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_layered_random_round1_labels.json)）定量解剖与升级：
+    1. **Layer ①（[`s_curve_detector.py`](e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_curve_detector.py)）**：新增 `_check_smooth_cap_kink_filters` 5 项动态顺畅度硬过滤（`s2_zigzag`、`s2_v_kink`、`s2_long_straight_cap / s2_counter_arch`、`s1_unsmooth_open`、`s1_vs_kink_then_decel / snext_decel_drag`）+ Step 1c 起涨平台截断 + `mode="any_with_m2"` 分型一等公民扫描。在 6/6 正例标杆与 13/13 OK 图上 100% 放行，13/13 问题 `0 bar` 100% 拒入，并精准在 `R10@-10`（`j=7740, 10/20`）、`R11@-1`（`j=1162, 10/20`）、`R23@-2`（`j=1224, 5/10`）提前触发 `m2_fractal_v0`。
+    2. **Layer ③（[`s_fan_relay.py`](e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_fan_relay.py)）**：新增 `no_upper_cap`（`v10 >= -0.01 and g5/10 >= -0.15` 拦截 `R03` 在 `+13 bar` 的 `MA10` 上盖加仓）+ 3 通路回踩顺势收复（`ma3_turn_ok / ma5_turn_ok / goodk_wick_ok`），精准命中 `R05@+7`、`R06@+8`（替原 `+10`）、`R07@+5`。
+    3. **Round 2 复核页（新增 SVG 交互式十字光标，含 Round 1 修正对照 7 张 `V01..V07` + 全新随机盲测 30 张 `#R01..#R30`）**：[`review_pages/2026-11-14_antigravity_s_layered_random_round2.html`](review_pages/2026-11-14_antigravity_s_layered_random_round2.html)（Key：[`s_layered_random_round2_key.json`](e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_layered_random_round2_key.json)）。
 - **好K 样本解剖（Run 95，Claude 2026-11-12，描述性诊断，F-36）**：`STR-V2-0010` 135 样本分单根 / 多根，和同图同强度未选窗口比：区分在均线背景（MA20 顺势斜率、均线顺序、框前站在 MA20 顺势侧、回调浅），不在 K 形；穿 MA3/5 不是区分点。单根 OHLC：85% 只有开盘端影线（先逆势试探 MA5 被打回、收在最远端），同大小 K 只 21%；ZPJ 四比例：空单 (h−o)/(h−l) 0.32、(o−c)/(h−o) 1.96、(c−l)/(h−l) 0.05，实体占比不区分（[`ratios_report.md`](e08_backtest/runs/2026-11-12_95_goodk_sample_anatomy_claude/ratios_report.md)；[`single_bar_report.md`](e08_backtest/runs/2026-11-12_95_goodk_sample_anatomy_claude/single_bar_report.md)）。草稿 d1 覆盖 70/135，但同图 33‰ 的 K 也满足，还缺东西。ZPJ：他的规律不是铁律，光头/K 结构/多 K 结构/均线关系都当回测参数 → 参数清单 [`param_space.md`](e08_backtest/runs/2026-11-12_95_goodk_sample_anatomy_claude/param_space.md)，等回测放开后交 antigravity。已登记假说 H-19（单根形状）/ H-20（S-0353 回踩 MA5 拒绝破低）/ H-21（S-0354 MA5 压制续跌），均为候选未回测。报告 [`report.md`](e08_backtest/runs/2026-11-12_95_goodk_sample_anatomy_claude/report.md)。
 - **S trend 第一阶段（均线开始拉开）几何 A 关已跑完（Run 87，antigravity 2026-11-12，未复验，请 Claude 复验）**：方案 [`plan.md`](e08_backtest/runs/2026-11-12_87_S趋势第一阶段拉开几何_antigravity/plan.md)（含 A0 后修订第 9 节），结果 [`report.md`](e08_backtest/runs/2026-11-12_87_S趋势第一阶段拉开几何_antigravity/report.md)，结论 `knowledge/FINDINGS.md` F-32。
   - 279 个 `STR-V2-0012` 样本 vs 22201 个同序列交叉：拉开幅度 AUC 0.67~0.69，但不比"峰值间距÷ATR"多出信息，且越大越像；√f 尺子跨周期不变性不比 ATR 好；快线只减缓不回头的样本占 22.2%（Run 81 候选池漏掉这一类）。
