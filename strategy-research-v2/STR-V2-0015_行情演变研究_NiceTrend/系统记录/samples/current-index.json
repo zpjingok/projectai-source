@@ -2,8 +2,8 @@
   "schema": "continuous-sample-index/v1",
   "strategy_id": "STR-V2-0015",
   "storage_epoch": "4d1d3876dcd54f0d932836b63c7fbd12",
-  "refreshed_at": "2026-11-12T19:52:29.493568Z",
-  "sample_count": 24,
+  "refreshed_at": "2026-11-15T18:10:35.454060Z",
+  "sample_count": 26,
   "samples": [
     {
       "id": "S-0001",
@@ -1433,7 +1433,7 @@
     },
     {
       "id": "S-0400",
-      "revision": 2,
+      "revision": 5,
       "purpose": "evolution",
       "contract_id": "tianqin:CZCE.SA701",
       "timeframe": "2d",
@@ -1460,6 +1460,41 @@
           "start_time": 1778803200,
           "end_time": 1785974400,
           "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-020d2eac-a90a-4fd9-83b0-abcd84d464c1",
+          "period": 20,
+          "start_time": 1775779200,
+          "end_time": 1779321600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-de005a19-0d75-40bb-9a65-93f7c20a8343",
+          "period": 10,
+          "start_time": 1775606400,
+          "end_time": 1779667200,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-e04bbea5-3dc8-4d06-bd9a-c04db5ecda92",
+          "period": 5,
+          "start_time": 1789430400,
+          "end_time": 1791849600,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-63c98f39-0f03-4e31-bb94-9fc1cfbb21a1",
+          "period": 10,
+          "start_time": 1789084800,
+          "end_time": 1792022400,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-51d287bc-659e-4e03-8b29-3c4d448dcdd6",
+          "period": 3,
+          "start_time": 1789430400,
+          "end_time": 1791504000,
+          "semantic_role": "evolution_entry_ma"
         }
       ],
       "event_group": "STR-V2-0015/S-0400",
@@ -1470,7 +1505,372 @@
         "STR-V2-0010/S-0064"
       ],
       "pullback_end_points": [],
-      "entry_candle_boxes": 4,
+      "entry_candle_boxes": 6,
+      "exit_candle_boxes": 2
+    },
+    {
+      "id": "S-0405",
+      "revision": 1,
+      "purpose": "evolution",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "timeframe": "10m",
+      "dataset_id": "tianqin:KQ.i@SHFE.br:10m:75cbec0b87d07e993fef",
+      "sample_path": "系统记录/samples/S-0405.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-e24dd88c-a20d-4d55-b781-71ab98b02800",
+          "period": 35,
+          "start_time": 1794403800,
+          "end_time": 1794561000,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-e2aebdfa-96f1-4e27-b438-70451c71cf80",
+          "period": 60,
+          "start_time": 1794431400,
+          "end_time": 1794561000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-370449c8-539f-498f-b55c-edd11af7549f",
+          "period": 50,
+          "start_time": 1794431400,
+          "end_time": 1794560400,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-c590719c-6e73-4ae8-b092-a8721b6f70c3",
+          "period": 120,
+          "start_time": 1794404400,
+          "end_time": 1794561600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-57986a28-9bac-4a5c-a212-3c70c09cf499",
+          "period": 168,
+          "start_time": 1794404400,
+          "end_time": 1794561000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-6a253ff6-a888-4006-af87-733d1d145bf3",
+          "period": 50,
+          "start_time": 1794408600,
+          "end_time": 1794560400,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-3ff28ce3-68fd-4401-803a-98f5cfae4dae",
+          "period": 20,
+          "start_time": 1794474000,
+          "end_time": 1794609000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-cf8eda12-b1ca-402f-bd28-ebde9e78325b",
+          "period": 35,
+          "start_time": 1794480000,
+          "end_time": 1794609000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-6a3b7ae8-5f26-48a6-bc4c-4e8269a2e7f0",
+          "period": 50,
+          "start_time": 1794482400,
+          "end_time": 1794609600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-648d8695-4480-42cd-8894-6ab43ecebf28",
+          "period": 60,
+          "start_time": 1794491400,
+          "end_time": 1794610200,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-2efb6213-5a61-4349-b910-6f7eba7fd994",
+          "period": 120,
+          "start_time": 1794481200,
+          "end_time": 1794609600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-ce4e51dd-6d1c-441d-9bec-dc2e8d22a41c",
+          "period": 5,
+          "start_time": 1794577200,
+          "end_time": 1794604800,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-acb7837d-f6ce-4e8b-a59d-caa47cbcfab1",
+          "period": 3,
+          "start_time": 1794568800,
+          "end_time": 1794604800,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-330963cc-3806-4539-9940-da969b95ba70",
+          "period": 10,
+          "start_time": 1794567600,
+          "end_time": 1794606600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-4fed69f2-cea6-4e33-b454-642a1db3f588",
+          "period": 20,
+          "start_time": 1794568200,
+          "end_time": 1794606600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-d42f03ed-fb0e-4d80-8b5f-ad08f260da38",
+          "period": 35,
+          "start_time": 1794568800,
+          "end_time": 1794607200,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-04a4bad4-e2dc-4eb0-8242-c4a45af44eb3",
+          "period": 50,
+          "start_time": 1794568200,
+          "end_time": 1794607200,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-b3ba2d99-0168-46e2-a5d5-2833afa2957a",
+          "period": 60,
+          "start_time": 1794576600,
+          "end_time": 1794607200,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-c9747338-1e05-4ed3-bbe0-bb62c412f183",
+          "period": 120,
+          "start_time": 1794566400,
+          "end_time": 1794608400,
+          "semantic_role": "evolution_trend_ma"
+        }
+      ],
+      "event_group": "STR-V2-0015/S-0405",
+      "linked_samples": [],
+      "pullback_end_points": [],
+      "entry_candle_boxes": 2,
+      "exit_candle_boxes": 1
+    },
+    {
+      "id": "S-0411",
+      "revision": 1,
+      "purpose": "evolution",
+      "contract_id": "tianqin:CZCE.SA701",
+      "timeframe": "1d",
+      "dataset_id": "tianqin:CZCE.SA701:1d:741fed10d5941fdbceaf",
+      "sample_path": "系统记录/samples/S-0411.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-mwi56812-5p5g3w",
+          "period": 50,
+          "start_time": 1778630400,
+          "end_time": 1783382400,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi56812-nzeht6",
+          "period": 60,
+          "start_time": 1778112000,
+          "end_time": 1783382400,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi56812-os5cis",
+          "period": 35,
+          "start_time": 1778457600,
+          "end_time": 1783036800,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi56812-rmyvsw",
+          "period": 20,
+          "start_time": 1778544000,
+          "end_time": 1782950400,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi56813-ar612t",
+          "period": 10,
+          "start_time": 1778716800,
+          "end_time": 1781136000,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi56813-qffiyl",
+          "period": 5,
+          "start_time": 1779062400,
+          "end_time": 1781049600,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi56813-7pof28",
+          "period": 3,
+          "start_time": 1778803200,
+          "end_time": 1780963200,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi568jy-cibhby",
+          "period": 60,
+          "start_time": 1781049600,
+          "end_time": 1785110400,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi568jy-gczp1z",
+          "period": 50,
+          "start_time": 1780876800,
+          "end_time": 1784678400,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi568jy-jmxo2f",
+          "period": 35,
+          "start_time": 1780876800,
+          "end_time": 1784505600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi568jy-4wirg2",
+          "period": 20,
+          "start_time": 1781740800,
+          "end_time": 1784073600,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi568v9-fpootn",
+          "period": 60,
+          "start_time": 1779840000,
+          "end_time": 1787788800,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi568v9-2mexub",
+          "period": 50,
+          "start_time": 1779840000,
+          "end_time": 1787616000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi568v9-s74zn2",
+          "period": 35,
+          "start_time": 1778716800,
+          "end_time": 1787184000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi568v9-vmvpij",
+          "period": 20,
+          "start_time": 1778803200,
+          "end_time": 1785974400,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi568v9-y559oj",
+          "period": 10,
+          "start_time": 1780531200,
+          "end_time": 1785715200,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi568v9-wq4iz2",
+          "period": 5,
+          "start_time": 1783987200,
+          "end_time": 1785369600,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi568v9-zcnt3v",
+          "period": 3,
+          "start_time": 1784073600,
+          "end_time": 1785369600,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi56afb-raz238",
+          "period": 35,
+          "start_time": 1776211200,
+          "end_time": 1780012800,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi56afb-msx8vw",
+          "period": 20,
+          "start_time": 1776124800,
+          "end_time": 1779321600,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi56afc-582jkv",
+          "period": 10,
+          "start_time": 1775779200,
+          "end_time": 1778716800,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi56azb-3wkz6t",
+          "period": 20,
+          "start_time": 1785888000,
+          "end_time": 1788480000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi56azb-blapmc",
+          "period": 10,
+          "start_time": 1786320000,
+          "end_time": 1788220800,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi56bfx-ngy36f",
+          "period": 120,
+          "start_time": 1785196800,
+          "end_time": 1792022400,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi56bfx-rnkqsa",
+          "period": 60,
+          "start_time": 1784246400,
+          "end_time": 1792108800,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-mwi56bfx-od96az",
+          "period": 35,
+          "start_time": 1784160000,
+          "end_time": 1792108800,
+          "semantic_role": "evolution_entry_ma"
+        },
+        {
+          "id": "ma-segment-mwi56bfx-jjlde3",
+          "period": 20,
+          "start_time": 1784246400,
+          "end_time": 1792108800,
+          "semantic_role": "evolution_entry_ma"
+        }
+      ],
+      "event_group": "STR-V2-0015/S-0400",
+      "linked_samples": [
+        "STR-V2-0012/S-0042",
+        "STR-V2-0012/S-0068",
+        "STR-V2-0012/S-0194",
+        "STR-V2-0010/S-0055",
+        "STR-V2-0010/S-0057",
+        "STR-V2-0010/S-0056",
+        "STR-V2-0012/S-0043",
+        "STR-V2-0012/S-0040",
+        "STR-V2-0010/S-0054",
+        "STR-V2-0012/S-0059"
+      ],
+      "pullback_end_points": [],
+      "entry_candle_boxes": 3,
       "exit_candle_boxes": 0
     }
   ]

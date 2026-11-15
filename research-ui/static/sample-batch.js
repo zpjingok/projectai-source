@@ -13,7 +13,10 @@
  * 勾选样本后「打标签」：点一下标签 = 勾选的都加上，再点一下 = 都去掉（ZPJ 2026-11-12，不分加 / 去模式），可输入新标签；
  * 标签按首字符分行：数字开头 = 均线条数（2-MAs）、MA 开头 = 均线配对（MA5-10）、其余 = 自定义；
  * 工具栏下方「按标签筛选」列出本研究所有标签和个数，可多选（同时带这些标签的样本）；当前样本的标签框见 sample-tags.js；
- * 「按S线笔建议」= 按S线笔画在哪几条均线上加「2-MAs」「MA5-10」（MA3 不算），只在点按钮时做。每改一个样本追加一个新版本。 */
+ * 「按S线笔建议」= 按S线笔画在哪几条均线上加「2-MAs」「MA5-10」（MA3 不算），只在点按钮时做。每改一个样本追加一个新版本。
+ * K线研究（好K / 危险K，research_object = candles）用另一套标签（ZPJ 2026-11-14）：K1 / K2 / K3 / K>3 = K线框里有几根K，
+ *   加 顶分型 / 底分型 / 顺势K；自定义标签也各存各的，均线研究的标签不出现在K线研究里，反过来也一样。
+ *   「按K线根数建议」按冻结行情数框里的K线根数（接口 /samples/<id>/candle-bars），换掉旧的 K 根数标签，只在点按钮时做。 */
 (function (root) {
   'use strict';
 
@@ -21,31 +24,77 @@
   const state = { groupByDate: true, selected: new Map(), ctx: null, copyFallback: '', tagFilter: new Set(), tagPanel: false, tagBusy: false, labelFocus: null };
 
   // ---- 标签（ZPJ 2026-11-12）：存在样本的 research_meta.groups（原「分组」字段，可多个）。----
-  // 预置标签之外可以自己加；「按S线笔建议」只在点按钮时给勾选的样本加，MA3 不算（ZPJ）。
-  const PRESET_TAGS = ['2-MAs', '3-MAs', 'MA5-10', 'MA10-20', 'MA5-20', 'MA20-35'];
+  // 预置标签之外可以自己加；「按S线笔建议」/「按K线根数建议」只在点按钮时给勾选的样本加，MA3 不算（ZPJ）。
+  // Two separate tag sets (ZPJ 2026-11-14): MA studies (and 行情演变) vs K studies (research_object "candles":
+  // 好K / 危险K). Each has its own presets and its own remembered custom tags; one never shows in the other.
+  const PRESETS = {
+    ma: ['2-MAs', '3-MAs', 'MA5-10', 'MA10-20', 'MA5-20', 'MA20-35'],
+    candles: ['K1', 'K2', 'K3', 'K>3', '顶分型', '底分型', '顺势K'],
+  };
+  const PRESET_TAGS = PRESETS.ma;
+  const K_SHAPE_TAGS = ['顶分型', '底分型', '顺势K'];
+  const tagFamily = strategy => strategy?.research_object === 'candles' ? 'candles' : 'ma';
+  const curFamily = () => tagFamily(state.ctx?.strategy || root.ResearchUI?.evolutionEventState?.()?.strategy);
   const tagsOf = x => (Array.isArray(x?.research_meta?.groups) ? x.research_meta.groups : []).map(String).filter(Boolean);
-  const CUSTOM_KEY = 'researchUI.customSampleTags';
-  function customTags() { try { return JSON.parse(root.localStorage?.getItem(CUSTOM_KEY) || '[]').filter(x => typeof x === 'string'); } catch (_) { return []; } }
-  function rememberTag(tag) { try { const list = [...new Set([...customTags(), tag])]; root.localStorage?.setItem(CUSTOM_KEY, JSON.stringify(list)); } catch (_) {} }
-  function allTags(samples) {
-    return [...new Set([...PRESET_TAGS, ...customTags(), ...((samples || state.ctx?.all || state.ctx?.shown || []).flatMap(tagsOf))])];
+  const CUSTOM_KEYS = { ma: 'researchUI.customSampleTags', candles: 'researchUI.customSampleTags.candles' };
+  function customTags(family = curFamily()) { try { return JSON.parse(root.localStorage?.getItem(CUSTOM_KEYS[family] || CUSTOM_KEYS.ma) || '[]').filter(x => typeof x === 'string'); } catch (_) { return []; } }
+  function rememberTag(tag, family = curFamily()) { try { const list = [...new Set([...customTags(family), tag])]; root.localStorage?.setItem(CUSTOM_KEYS[family] || CUSTOM_KEYS.ma, JSON.stringify(list)); } catch (_) {} }
+  function allTags(samples, family = curFamily()) {
+    return [...new Set([...(PRESETS[family] || PRESETS.ma), ...customTags(family), ...((samples || state.ctx?.all || state.ctx?.shown || []).flatMap(tagsOf))])];
   }
-  // Rows by first character (ZPJ 2026-11-12): digit = how many MAs (2-MAs), "MA" = the MA pair (MA5-10), else custom.
-  const tagKind = t => /^\d/.test(String(t)) ? 'count' : /^ma/i.test(String(t)) ? 'pair' : 'other';
-  const KIND_ORDER = ['count', 'pair', 'other'];
+  // Rows. MA studies by first character (ZPJ 2026-11-12): digit = how many MAs (2-MAs), "MA" = the MA pair (MA5-10), else custom.
+  // K studies: K1/K2/K3/K>3 = how many bars in the K box, then 顶分型/底分型/顺势K, then custom.
+  const isKCount = t => /^K(\d+|>\d+)$/i.test(String(t));
+  function tagKind(t, family = curFamily()) {
+    const s = String(t);
+    if (family === 'candles') return isKCount(s) ? 'count' : K_SHAPE_TAGS.includes(s) ? 'shape' : 'other';
+    return /^\d/.test(s) ? 'count' : /^ma/i.test(s) ? 'pair' : 'other';
+  }
+  const KIND_ORDER = ['count', 'pair', 'shape', 'other'];
   // items: tag strings, or [tag, html] pairs; returns [[kind, values]] in row order, empty rows dropped.
-  function tagRows(items) {
+  function tagRows(items, family = curFamily()) {
     const rows = new Map(KIND_ORDER.map(k => [k, []]));
-    for (const it of items) { const [t, v] = Array.isArray(it) ? it : [it, it]; rows.get(tagKind(t)).push(v); }
+    for (const it of items) { const [t, v] = Array.isArray(it) ? it : [it, it]; rows.get(tagKind(t, family)).push(v); }
     return [...rows.entries()].filter(([, v]) => v.length);
   }
-  // S-line pens (S-Trend pullback_end_evidence, or the evolution entry pens) -> e.g. ["2-MAs", "MA5-10"]. MA3 is not counted.
-  function suggestTags(x) {
+  // Tags made by a suggestion (replaced when the suggestion changes); hand-picked ones are never touched.
+  const isAutoKind = (t, family = curFamily()) => ['count', 'pair'].includes(tagKind(t, family));
+  const kCountTag = n => !(n > 0) ? null : n <= 3 ? 'K' + n : 'K>3';
+  // The K box a K study is about: 好K (entry) -> entry_candles, 危险K (exit) -> exit_candles; else whichever exists.
+  function candleBoxKey(x, strategy) {
+    const purpose = strategy?.purpose || x?.purpose;
+    const first = purpose === 'exit' ? 'exit_candles' : 'entry_candles', second = first === 'exit_candles' ? 'entry_candles' : 'exit_candles';
+    return x?.[first] ? first : x?.[second] ? second : null;
+  }
+  function countBarsInBox(box, bars) {
+    const a = Number(box?.start_time), b = Number(box?.end_time);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || !Array.isArray(bars)) return 0;
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    return bars.filter(r => { const t = Number(r?.time); return Number.isFinite(t) && t >= lo && t <= hi; }).length;
+  }
+  // MA studies: S-line pens (S-Trend pullback_end_evidence, or the evolution entry pens) -> e.g. ["2-MAs", "MA5-10"]. MA3 is not counted.
+  // K studies: bars in the K box -> ["K1"] .. ["K>3"]; counted on opts.bars (the chart), or opts.counts from /candle-bars.
+  function suggestTags(x, opts = {}) {
+    const strategy = opts.strategy || state.ctx?.strategy || root.ResearchUI?.evolutionEventState?.()?.strategy;
+    if (tagFamily(strategy) === 'candles') {
+      const key = candleBoxKey(x, strategy);
+      if (!key) return [];
+      const n = opts.counts ? Number(opts.counts[key]) : countBarsInBox(x[key], opts.bars);
+      const tag = kCountTag(n);
+      return tag ? [tag] : [];
+    }
     const roles = ['pullback_end_evidence', 'evolution_entry_ma'];
     const periods = [...new Set((x?.ma_segments || []).filter(m => roles.includes(m.semantic_role)).map(m => Number(m.period)).filter(n => Number.isFinite(n) && n !== 3))].sort((a, b) => a - b);
     if (!periods.length) return [];
     return [periods.length === 1 ? '1-MA' : periods.length + '-MAs', 'MA' + periods.join('-')];
   }
+  // Apply a suggestion to existing tags: K studies keep one K-count tag (a new count replaces the old one);
+  // MA studies only add (as before).
+  function mergeSuggestion(before, add, family = curFamily()) {
+    if (family === 'candles' && add.some(isKCount)) return [...add, ...before.filter(t => !isKCount(t) && !add.includes(t))];
+    return [...new Set([...before, ...add])];
+  }
+  const suggestLabel = (family = curFamily()) => family === 'candles' ? '按K线根数建议' : '按S线笔建议';
   function cleanTag(t) { return String(t || '').trim().replace(/[,，\s]+/g, '-').slice(0, 60); }
 
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -140,7 +189,7 @@
       h += '<div class="sample-tag-panel"><span class="tool-help">点标签 = 勾选的 ' + n + ' 个样本都加上；再点一次 = 都去掉（深色 = 都有，带数字 = 部分有）</span>' +
         tagRows(allTags().map(chip)).map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('') +
         '<div class="sample-tag-new"><input id="sampleTagNew" type="text" maxlength="60" placeholder="新标签，回车添加给勾选的样本"><button type="button" class="sample-batch-btn" data-batch-act="tag-new"' + (state.tagBusy ? ' disabled' : '') + '>添加</button>' +
-        '<button type="button" class="sample-batch-btn" data-batch-act="tag-suggest"' + (state.tagBusy ? ' disabled' : '') + ' title="按每个样本的S线笔画在哪几条均线上，加「2-MAs」「MA5-10」这类标签（MA3 不算）">按S线笔建议</button></div></div>';
+        '<button type="button" class="sample-batch-btn" data-batch-act="tag-suggest"' + (state.tagBusy ? ' disabled' : '') + ' title="' + (curFamily() === 'candles' ? '按每个样本K线框里有几根K，加「K1」「K2」「K3」「K>3」（换掉原来的根数标签）' : '按每个样本的S线笔画在哪几条均线上，加「2-MAs」「MA5-10」这类标签（MA3 不算）') + '">' + suggestLabel() + '</button></div></div>';
     }
     if (state.copyFallback) h += '<textarea class="sample-batch-fallback" readonly rows="3" aria-label="手动复制">' + esc(state.copyFallback) + '</textarea>';
     bar.innerHTML = h;
@@ -175,8 +224,8 @@
   function eventChips(x) {
     const list = state.ctx?.groups?.get(String(x.id));
     if (!list) return '';
-    return '<div class="sample-event-tfs" title="同一段行情在各周期的样本，点周期打开">同一段行情：' + list.map(m =>
-      '<button type="button" class="evo-tf' + (m === x ? ' current' : '') + '" data-sample="' + esc(m.id) + '" title="' + esc(m.id) + '">' + esc(m.timeframe) + '</button>').join('') + '</div>';
+    return '<span class="sample-event-tfs" title="同一段行情在各周期的样本，点周期打开">同段' + list.map(m =>
+      '<button type="button" class="evo-tf' + (m === x ? ' current' : '') + '" data-sample="' + esc(m.id) + '" title="' + esc(m.id) + '">' + esc(m.timeframe) + '</button>').join('') + '</span>';
   }
   const membersOf = x => state.ctx?.groups?.get(String(x.id)) || [x];
 
@@ -184,7 +233,7 @@
     const tags = tagsOf(x);
     if (!tags.length) return '';
     const ordered = tagRows(tags).flatMap(([, v]) => v);
-    return '<div class="sample-tags">' + ordered.map(t => '<button type="button" class="sample-tag' + (state.tagFilter.has(t) ? ' on' : '') + '" data-tag-filter="' + esc(t) + '" title="筛选：只看带「' + esc(t) + '」的样本（再点取消）">' + esc(t) + '</button>').join('') + '</div>';
+    return '<span class="sample-tags">' + ordered.map(t => '<button type="button" class="sample-tag' + (state.tagFilter.has(t) ? ' on' : '') + '" data-tag-filter="' + esc(t) + '" title="筛选：只看带「' + esc(t) + '」的样本（再点取消）">' + esc(t) + '</button>').join('') + '</span>';
   }
 
   function render(shown, rowHtml, ctx) {
@@ -210,7 +259,9 @@
     root.SampleTags?.render?.();
     renderBar();
     if (!rows.length || !strategy) return '';
-    const line = x => rowWrap(strategy, x, rowHtml(x)) + tagChips(x) + eventChips(x);
+    // app.js puts tags and same-move timeframes on the card's second line (rowHtml.inlineExtras); others get them below.
+    const line = x => rowHtml.inlineExtras ? rowWrap(strategy, x, rowHtml(x, tagChips(x) + eventChips(x)))
+      : rowWrap(strategy, x, rowHtml(x)) + tagChips(x) + eventChips(x);
     if (!state.groupByDate) return rows.map(line).join('');
     return groupByDay(rows).map(([day, items]) => {
       const head = '<div class="sample-day-head"><strong>' + esc(day || '日期未知') + '</strong><span>' + items.length + ' 个</span>' +
@@ -279,7 +330,7 @@
         const got = await (await root.fetch(base)).json();
         const sample = got?.sample;
         if (!sample) { failed++; continue; }
-        const before = tagsOf(sample), want = change(sample, before);
+        const before = tagsOf(sample), want = await change(sample, before, e);
         if (want === null) { skipped++; continue; }
         if (want.length === before.length && want.every((t, i) => t === before[i])) { same++; continue; }
         const r = await root.fetch(base, { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -303,7 +354,7 @@
     }
     state.tagBusy = false;
     rerender();
-    toast('标签：' + [changed && '改了 ' + changed + ' 个', same && same + ' 个本来就是', skipped && skipped + ' 个没有S线笔、跳过', failed && failed + ' 个失败（见浏览器控制台）'].filter(Boolean).join('，'));
+    toast('标签：' + [changed && '改了 ' + changed + ' 个', same && same + ' 个本来就是', skipped && skipped + (curFamily() === 'candles' ? ' 个没有K线框、跳过' : ' 个没有S线笔、跳过'), failed && failed + ' 个失败（见浏览器控制台）'].filter(Boolean).join('，'));
   }
   // Selected samples as currently known on this page (another study's samples are fetched when saving).
   function selectedSamples() {
@@ -317,6 +368,20 @@
     const sel = selectedSamples(), allHave = !forceAdd && sel.length && sel.every(x => tagsOf(x).includes(t));
     if (allHave) void saveTags((x, before) => before.filter(b => b !== t));
     else void saveTags((x, before) => before.includes(t) ? before : [...before, t]);
+  }
+
+  // One sample's change for the suggest button. K studies count the box on the frozen bars (server side, small reply).
+  function suggestChange(family) {
+    if (family !== 'candles') return (x, before) => { const add = suggestTags(x); return add.length ? mergeSuggestion(before, add, family) : null; };
+    return async (x, before, e) => {
+      const strategy = { research_object: 'candles', purpose: x.purpose || state.ctx?.strategy?.purpose };
+      if (!candleBoxKey(x, strategy)) return null;
+      const r = await root.fetch('/api/strategies/' + encodeURIComponent(e.strategyId) + '/samples/' + encodeURIComponent(e.sampleId) + '/candle-bars');
+      const counts = await r.json();
+      if (!r.ok) throw new Error(counts?.error || 'candle-bars ' + r.status);
+      const add = suggestTags(x, { strategy, counts });
+      return add.length ? mergeSuggestion(before, add, family) : null;
+    };
   }
 
   function toast(msg) {
@@ -337,7 +402,7 @@
     else if (act === 'copy-ids') void copy('ids');
     else if (act === 'tags') { state.tagPanel = !state.tagPanel; renderBar(); }
     else if (act === 'tag-new') applyTag(root.document?.getElementById('sampleTagNew')?.value, { forceAdd: true });
-    else if (act === 'tag-suggest') void saveTags((x, before) => { const add = suggestTags(x); return add.length ? [...new Set([...before, ...add])] : null; });
+    else if (act === 'tag-suggest') void saveTags(suggestChange(curFamily()));
     else if (act === 'untag-filter') { state.tagFilter.clear(); rerender(); }
     else if (act === 'unfocus-label') { state.labelFocus = null; rerender(); }
   }
@@ -367,7 +432,7 @@
   // The list may already have been drawn before this file loaded.
   root.ResearchUI?.renderSamples?.();
 
-  const api = { render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, suggestTags, tagsOf, cleanTag, tagKind, tagRows, allTags, rememberTag, PRESET_TAGS, _state: state };
+  const api = { render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, suggestTags, tagsOf, cleanTag, tagKind, tagRows, allTags, rememberTag, PRESET_TAGS, PRESETS, tagFamily, isAutoKind, isKCount, kCountTag, countBarsInBox, candleBoxKey, mergeSuggestion, suggestLabel, suggestChange, _state: state };
   root.SampleBatch = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

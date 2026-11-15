@@ -42,7 +42,7 @@ const { rows, groups } = batch.collapseEvents([first, second, other], strategy);
 assert.deepEqual(rows.map(x => x.id), ['S-0013', 'S-0014']);
 assert.deepEqual(groups.get('S-0013').map(x => x.timeframe), ['60m', '15m']);
 const html = batch.render([first, second, other], x => '<button data-sample="' + x.id + '">' + x.id + '</button>', { strategy, rerender() {} });
-assert.match(html, /同一段行情：<button type="button" class="evo-tf" data-sample="S-0012"[^>]*>60m<\/button><button type="button" class="evo-tf current" data-sample="S-0013"[^>]*>15m<\/button>/);
+assert.match(html, /同段<button type="button" class="evo-tf" data-sample="S-0012"[^>]*>60m<\/button><button type="button" class="evo-tf current" data-sample="S-0013"[^>]*>15m<\/button>/);
 assert.equal((html.match(/data-pick="/g) || []).length, 2, 'one checkbox per event row');
 // Ticking the event row selects every member, so 复制路径 hands the AI the whole move.
 batch._state.selected.clear();
@@ -151,5 +151,15 @@ assert.match(panel.innerHTML, /data-evo-continue="1d"/, 'unmarked timeframe cont
   global.ResearchUI.evolutionEventState = () => bstate;
   const before = bstate.draft.ma_segments.length; evo.bringIn('STR-V2-0012/S-0200');
   assert.equal(bstate.draft.ma_segments.length, before, 'bringing the same sample twice does not duplicate pens');
+  // 全部带入 (ZPJ 2026-11-15): every listed sample not yet linked, once; a second click finds nothing left.
+  const astate = { ...bstate, evolution: {}, draft: { research_meta: { event_id: '' }, ma_segments: [bstate.draft.ma_segments[0]] } };
+  global.ResearchUI.evolutionEventState = () => astate;
+  assert.equal(evo.bringAll(), 4, 'S-0100, S-0101 (moved to overlap above), S-0200, S-0300 brought in together');
+  assert.deepEqual(astate.draft.research_meta.linked_samples.slice().sort(), ['STR-V2-0010/S-0100', 'STR-V2-0010/S-0101', 'STR-V2-0012/S-0200', 'STR-V2-0014/S-0300']);
+  assert.equal(astate.draft.extra_entry_candles.length, 1, 'both K boxes kept');
+  assert.deepEqual(astate.draft.ma_segments.slice(1).map(x => x.semantic_role).sort(), ['evolution_entry_ma', 'evolution_exit_ma', 'evolution_trend_ma']);
+  assert.ok(astate.draft.entry_candles, 'the K box came along');
+  assert.equal(evo.bringAll(), 0, 'nothing left to bring');
+  global.ResearchUI.evolutionEventState = () => bstate;
   console.log('ok test_evolution_event');
 })().catch(e => { console.error(e); process.exit(1); });

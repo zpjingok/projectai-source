@@ -9,6 +9,7 @@
  *   「带入」= 把那边的笔复制进当前案例当草稿（可再改）+ 在 research_meta.linked_samples 记下来源全称（关联），
  *   AI 据此知道是同一笔、统计不重复算（ZPJ 2026-11-10）。K线框全部带入：第一个作主框，之后的加为
  *   extra_entry_candles / extra_exit_candles（完全相同的框不重复加）；保存同步时认得出是原样本，不在原研究另存副本。
+ *   「全部带入」（ZPJ 2026-11-15）= 对列表里每个还没关联的样本各点一次「带入」，最后只提示一次合计。
  * app.js 只在 renderSamples / renderEvolutionTools / drawAnnotations / drawSavedAnnotations 处调用本文件，并通过
  * ResearchUI 暴露 state、selectTimeframe、openListedSample。右栏分组见 sample-batch.js。 */
 (function (root) {
@@ -158,7 +159,9 @@
     const list = relatedSamples(s);
     if (!list.length) return '';
     const linked = new Set(linkedOf(s));
-    return '<div class="evo-related"><strong>其他研究里已有（按远近）</strong>' + list.slice(0, 12).map(row => {
+    const todo = list.slice(0, 12).filter(row => !linked.has(fullName(row))).length;
+    const all = todo > 1 ? '<button type="button" class="evo-tf evo-bring-all" data-evo-bring-all="1" title="把下面列出的、还没关联的 ' + todo + ' 个样本一次全部带入（同一个框、同一条笔不重复）">全部带入（' + todo + '）</button>' : '';
+    return '<div class="evo-related"><div class="evo-related-head"><strong>其他研究里已有（按远近）</strong>' + all + '</div>' + list.slice(0, 12).map(row => {
       const name = fullName(row), on = linked.has(name);
       return '<div class="evo-rel-row"><span class="evo-rel-name" title="' + esc(row.strategy_name || '') + '">' + esc(name) + ' · ' + esc(studyType(row)) + '</span>' +
         '<span class="evo-rel-what">' + esc(whatIsIn(row)) + '</span>' +
@@ -167,7 +170,7 @@
   }
 
   // Copy a related sample's pens into the open draft and record the link. Boxes are re-measured on these bars.
-  function bringIn(name) {
+  function bringIn(name, opts = {}) {
     const s = st(), R = ui();
     if (!s || s.strategy?.purpose !== 'evolution') return false;
     if (s.rightPane && s.rightPane !== 'current' && R?.setRightPane && R.setRightPane('current') === false) return false;
@@ -214,11 +217,33 @@
       dirNote = '；注意：它是' + (rowDir === 'long' ? '多头' : '空头') + '，和本案例方向不同';
     }
     R?.setDirty?.(true);
+    if (opts.quiet) return { name, pens, boxes, keptOnly, skipped, dirNote };
     R?.drawAnnotations?.();
     renderPanel();
     const got = [pens ? pens + ' 条均线笔' : '', ...boxes].filter(Boolean).join('、');
     toast((got ? '已带入 ' + got + '；' : '没有可带入的笔；') + '已关联 ' + name + (keptOnly.length ? '（' + keptOnly.join('，') + '，只做关联）' : '') + (skipped ? '（' + skipped + ' 条笔未带入：角色未分类或K线不在当前行情）' : '') + dirNote);
     return true;
+  }
+
+  // 「全部带入」: every listed sample not yet linked, in list order (nearest first); one redraw and one summary.
+  function bringAll() {
+    const s = st();
+    if (!s || s.strategy?.purpose !== 'evolution') return 0;
+    const linked = new Set(linkedOf(s));
+    const names = relatedSamples(s).slice(0, 12).map(fullName).filter(n => !linked.has(n));
+    const done = [];
+    for (const n of names) { const r = bringIn(n, { quiet: true }); if (r && typeof r === 'object') done.push(r); }
+    if (!done.length) return 0;
+    ui()?.drawAnnotations?.();
+    renderPanel();
+    const pens = done.reduce((a, r) => a + r.pens, 0), boxes = {};
+    for (const r of done) for (const b of r.boxes) boxes[b] = (boxes[b] || 0) + 1;
+    const got = [pens ? pens + ' 条均线笔' : '', ...Object.entries(boxes).map(([k, v]) => v + ' 个' + k)].filter(Boolean).join('、');
+    const skipped = done.reduce((a, r) => a + r.skipped, 0), kept = done.reduce((a, r) => a + r.keptOnly.length, 0);
+    const dir = done.map(r => r.dirNote).filter(Boolean);
+    toast('全部带入：关联 ' + done.length + ' 个样本' + (got ? '，带入 ' + got : '') + (kept ? '；' + kept + ' 个框已有或不在当前行情，只做关联' : '') +
+      (skipped ? '；' + skipped + ' 条笔未带入' : '') + (dir.length ? dir.join('') : ''));
+    return done.length;
   }
 
   async function continueOn(tf) {
@@ -307,6 +332,7 @@
   }
 
   function onPanelClick(e) {
+    if (e.target.closest?.('[data-evo-bring-all]')) { bringAll(); return; }
     const bring = e.target.closest?.('[data-evo-bring]');
     if (bring) { bringIn(bring.dataset.evoBring); return; }
     const open = e.target.closest?.('[data-evo-open]'), cont = e.target.closest?.('[data-evo-continue]');
@@ -325,7 +351,7 @@
   function onSavedAnnotations() { if (st()?.strategy?.purpose === 'evolution') renderPanel(); }
 
   const api = { eventKey, sampleRange, members, groupRange, currentKey, activeKey, renderPanel, continueOn, drawBands, xAt,
-    relatedSamples, bringIn, onSavedAnnotations, ROLE_MAP, TF_SEC };
+    relatedSamples, bringIn, bringAll, onSavedAnnotations, ROLE_MAP, TF_SEC };
   root.EvolutionEvent = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

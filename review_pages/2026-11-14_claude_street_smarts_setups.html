@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Street Smarts setups</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f3f2ee; --surface:#fcfcfb; --line:#dddbd3;
+  --ink:#0b0b0b; --ink2:#52514e; --muted:#85837c;
+  --up:#e34948; --dn:#008300; --fast:#2a78d6;
+  --zone:rgba(11,11,11,.07); --chip:#eceae4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#111110; --surface:#1a1a19; --line:#33322f;
+    --ink:#f0efec; --ink2:#c3c2b7; --muted:#8f8e86;
+    --up:#e66767; --dn:#008300; --fast:#3987e5;
+    --zone:rgba(240,239,236,.09); --chip:#262624;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#111110; --surface:#1a1a19; --line:#33322f;
+  --ink:#f0efec; --ink2:#c3c2b7; --muted:#8f8e86;
+  --up:#e66767; --dn:#008300; --fast:#3987e5;
+  --zone:rgba(240,239,236,.09); --chip:#262624;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.5}
+.wrap{max-width:1560px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:36px 0 4px}
+.zh{color:var(--ink2);font-size:12.5px}
+h1 + .zh{font-size:15px;margin-bottom:18px}
+h2 + .zh{margin-bottom:12px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+.box ul{margin:0;padding-left:18px}
+.box li{margin:6px 0}
+.box li .zh{display:block}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--line)}
+th{font-size:12px;color:var(--ink2);font-weight:600;border-top:0}
+td .zh{display:block}
+.tablewrap{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:16px}
+@media (max-width:500px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;min-width:0}
+.card.home{border-color:var(--ink);border-width:1.5px}
+.chead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}
+.chead .num{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px}
+.chead .name{font-size:17px;font-weight:650}
+.chead .zh{font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chip{background:var(--chip);color:var(--ink2);border-radius:999px;padding:1px 9px;font-size:11.5px;white-space:nowrap}
+.chip.home{background:var(--ink);color:var(--surface)}
+svg{display:block;width:100%;height:auto;background:var(--surface)}
+svg text{font-family:inherit}
+.t1{font-size:11px;font-weight:600;fill:var(--ink)}
+.t2{font-size:10px;fill:var(--ink2)}
+.halo{paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round}
+ol.rules{margin:8px 0 6px;padding-left:20px}
+ol.rules li{margin:5px 0}
+ol.rules .zh{display:block}
+.rel{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:13px}
+.rel b{font-weight:650}
+.rel .zh{display:block}
+.src{color:var(--muted);font-size:11.5px;margin-top:6px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Street Smarts (1995): 13 setups, drawn</h1>
+<div class="zh">《Street Smarts》里的 13 个短线形态（示意图）· Claude 2026-11-14 · 给 ZPJ 看的参考页，不是回测</div>
+
+<div class="box">
+<ul>
+  <li><b>The book.</b> Laurence Connors &amp; Linda Bradford Raschke, <i>Street Smarts: High Probability Short-Term Trading Strategies</i>, 1995. Written for daily bars in US futures and stocks.
+    <span class="zh">这本书：1995 年出版，讲的是美国期货和股票的日线短线打法。</span></li>
+  <li><b>Every drawing is a schematic.</b> I made the bars up to show the idea. They are not real market data and not a backtest.
+    <span class="zh">每张图都是示意图：K 线是我为了讲清意思编的，不是真实行情，也不是回测。</span></li>
+  <li><b>Rules are paraphrased, buy side only.</b> Sells are the mirror image. Each card says whether I checked the rule against the book's text or wrote it from memory.
+    <span class="zh">规则是我转述的，只写做多（做空镜像）。每张卡片注明：对过书的原文，还是凭记忆。</span></li>
+  <li><b>Nothing here is tested on our data.</b> Being published does not mean a setup makes money after costs.
+    <span class="zh">这里没有一条在我们的数据上测过。被写进书里，不等于扣完成本还赚钱。</span></li>
+</ul>
+<div class="legend">
+  <span><svg width="14" height="22" viewBox="0 0 14 22" style="width:14px"><line x1="7" y1="1" x2="7" y2="21" stroke="var(--up)" stroke-width="1.5"/><rect x="2.5" y="6" width="9" height="10" fill="var(--surface)" stroke="var(--up)" stroke-width="1.5"/></svg>up bar 阳线</span>
+  <span><svg width="14" height="22" viewBox="0 0 14 22" style="width:14px"><line x1="7" y1="1" x2="7" y2="21" stroke="var(--dn)" stroke-width="1.5"/><rect x="2.5" y="6" width="9" height="10" fill="var(--dn)" stroke="var(--dn)" stroke-width="1.5"/></svg>down bar 阴线</span>
+  <span><svg width="14" height="14" viewBox="0 0 14 14" style="width:14px"><circle cx="7" cy="7" r="4.5" fill="var(--ink)"/></svg>entry 入场</span>
+  <span><svg width="14" height="14" viewBox="0 0 14 14" style="width:14px"><rect x="3" y="3" width="8" height="8" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"/></svg>stop 止损</span>
+  <span><svg width="26" height="14" viewBox="0 0 26 14" style="width:26px"><line x1="1" y1="7" x2="25" y2="7" stroke="var(--fast)" stroke-width="2"/></svg>fast line / average 快线、均线</span>
+  <span><svg width="26" height="14" viewBox="0 0 26 14" style="width:26px"><line x1="1" y1="7" x2="25" y2="7" stroke="var(--ink2)" stroke-width="1.4" stroke-dasharray="5 3"/></svg>slow line / price level 慢线、价位</span>
+</div>
+</div>
+
+<h2>How the 13 split</h2>
+<div class="zh">13 个形态分成四类</div>
+<div class="box tablewrap">
+<table>
+<tr><th>Family 类别</th><th>Idea 想法</th><th>Setups 形态</th></tr>
+<tr><td><b>Tests</b><span class="zh">试探</span></td>
+    <td>Price tests an earlier extreme, fails, and snaps back. Trade against the failed push.<span class="zh">价格去试前面的高低点，没站住又回来。做"试探失败"的反方向。</span></td>
+    <td>Turtle Soup · Turtle Soup Plus One · 80-20's · Momentum Pinball · 2-Period ROC</td></tr>
+<tr><td><b>Retracements</b><span class="zh">回调</span></td>
+    <td>A strong move, a pullback, then the move resumes. <b>The S trend lives here.</b><span class="zh">先有一段强势，回调，然后原方向继续。<b>S trend 属于这一类。</b></span></td>
+    <td>The "Anti" · The Holy Grail · ADX Gapper</td></tr>
+<tr><td><b>Climax</b><span class="zh">高潮反转</span></td>
+    <td>A move exhausts itself (gap, spike, last wave) and reverses.<span class="zh">一段行情走到力竭（跳空、长针、最后一浪），然后反转。</span></td>
+    <td>Whiplash · Three-Day Unfilled Gap Reversal · Wolfe Waves</td></tr>
+<tr><td><b>Breakout mode</b><span class="zh">收缩后突破</span></td>
+    <td>The range shrinks; trade whichever side breaks.<span class="zh">波动收窄，哪边突破做哪边。</span></td>
+    <td>Range Contraction (ID/NR4) · Historical Volatility 6/100</td></tr>
+</table>
+</div>
+
+<h2>The setups</h2>
+<div class="zh">逐个看。粗框的两张是和 S trend 同一类的。</div>
+<div class="grid" id="grid"></div>
+
+<h2>Chapters I did not draw</h2>
+<div class="zh">没画的几章</div>
+<div class="box tablewrap">
+<table>
+<tr><th>Chapter 章</th><th>What it is 内容</th><th>Why not drawn 为什么没画</th></tr>
+<tr><td>14 · A Picture's Worth a Thousand Words</td>
+    <td>Chart examples of climax moves.<span class="zh">高潮行情的图例。</span></td>
+    <td>Examples only, no rule set.<span class="zh">只有例子，没有成套规则。</span></td></tr>
+<tr><td>16–18 · News, Morning News Reversals, Big Picture News Reversals</td>
+    <td>Fade the first reaction to a news release.<span class="zh">消息出来后，做第一波反应的反方向。</span></td>
+    <td>Needs a news calendar. Our inputs are OHLC only.<span class="zh">要有消息日历；我们只用 OHLC。</span></td></tr>
+<tr><td>21 · Smart Money Indicators</td>
+    <td>An index built from the first and last hour of trading.<span class="zh">用开盘第一小时和收盘最后一小时做的指标。</span></td>
+    <td>An indicator, not an entry pattern.<span class="zh">是指标，不是入场形态。</span></td></tr>
+</table>
+</div>
+
+<h2>Sources</h2>
+<div class="zh">出处</div>
+<div class="box">
+<ul>
+  <li>Book: Connors &amp; Raschke, <i>Street Smarts</i> (M. Gordon Publishing, 1995). Chapter list from the publisher's listing (TradingMarkets store).<span class="zh">章节目录来自出版方的商品页。</span></li>
+  <li>Rule checks: web search on 2026-11-14 against text copies of the book and the "Street Smarts coded for TradeStation" blog. Where copies or summaries disagreed, the card says so.<span class="zh">规则核对：2026-11-14 网上搜到的书本文本和 TradeStation 编码博客。各处说法不一的地方，卡片里写明了。</span></li>
+  <li>2-Period ROC pivot also matches Raschke's 2008 workshop manual: pivot = C[1] + (C[0] − C[2]).<span class="zh">2 日变动率的轴心公式和她 2008 年讲义一致。</span></li>
+  <li>Generated by hand, no run folder. File: <code>review_pages/2026-11-14_claude_street_smarts_setups.html</code><span class="zh">手写页面，没有开 run。</span></li>
+</ul>
+</div>
+
+</div>
+
+<script id="data">
+/* ---------- helpers ---------- */
+var WK=[0.25,0.4,0.15,0.35,0.2,0.3,0.1,0.38];
+function seq(start, deltas, wk){
+  var c=start, out=[];
+  deltas.forEach(function(d,i){
+    if(typeof d==='object'){ out.push({o:d.o,h:d.h,l:d.l,c:d.c}); c=d.c; return; }
+    var o=c; c=Math.round((c+d)*100)/100;
+    out.push({o:o, h:Math.max(o,c)+WK[i%8]*wk, l:Math.min(o,c)-WK[(i+3)%8]*wk, c:c});
+  });
+  return out;
+}
+function smaN(a,n){
+  return a.map(function(_,i){
+    if(i<n-1) return null;
+    var s=0; for(var k=i-n+1;k<=i;k++){ if(a[k]==null) return null; s+=a[k]; }
+    return s/n;
+  });
+}
+var TS_PREFIX=[-1,-1.5,0.5,-2,-1.5,-1,0.5,{o:102,h:102.2,l:100,c:100.8},1.5,1.2,0.8,-0.6,1.3,0.9,-0.7,0.6,-1.0,-0.9,-1.2,-0.9,-0.9];
+var WARM=[0.3,-0.2,0.25,-0.15,0.2,-0.25,0.3,-0.1,0.15,-0.2,0.3,-0.15,0.2,-0.1,0.25,-0.2,0.2,-0.1,0.15,-0.15,0.3,-0.2,0.2,0.1,-0.15,0.2,-0.1,0.25,-0.2,0.15];
+
+/* ---------- the 13 setups ---------- */
+var P=[
+{ch:4, name:'Turtle Soup', zh:'海龟汤', fam:'Tests', famzh:'试探', src:'book',
+ uses:['20-bar low','daily bars'],
+ bars: seq(108, TS_PREFIX.concat([{o:100.9,h:101.7,l:98.8,c:101.4},1.3,1.0,0.7]), 0.8), rpad:5,
+ levels:[{y:100,from:7,to:26,t:'previous 20-day low',zh:'上一个 20 日低点',la:'right',lv:'below',lx:15}],
+ callouts:[
+  {i:7,y:100,kind:'note',t:'4+ sessions earlier',zh:'至少 4 个交易日之前',dx:-20,dy:26},
+  {i:21,y:100.5,kind:'entry',t:'BUY stop',zh:'回到低点上方 → 买',dx:30,dy:20},
+  {i:21,y:98.7,kind:'stop',t:'stop',zh:'今天最低价下方',dx:-14,dy:0}],
+ xlabels:[{i:21,t:'today'}],
+ rules:[
+  ['Today makes a new 20-day low.','今天创 20 日新低。'],
+  ['The previous 20-day low is at least 4 sessions old.','上一个 20 日低点至少在 4 个交易日之前。'],
+  ['After price breaks below it, place a buy stop 5–10 ticks above that old low. Today only.','跌破之后，在旧低点上方 5~10 跳挂买入止损单，只限当天。'],
+  ['Stop: 1 tick under today\'s low.','止损：今天最低价下 1 跳。']],
+ rel:['Bets that a 20-bar breakout fails. The opposite of a Donchian breakout.','赌 20 根的突破是假的，和唐奇安突破正好相反。属于你眼睛以外的东西。']},
+
+{ch:5, name:'Turtle Soup Plus One', zh:'海龟汤 +1', fam:'Tests', famzh:'试探', src:'book',
+ uses:['20-bar low','daily bars'],
+ bars: seq(108, TS_PREFIX.concat([{o:100.9,h:101.1,l:99.2,c:99.6},{o:99.6,h:101.9,l:99.3,c:101.6},1.1,0.8]), 0.8), rpad:5,
+ levels:[{y:100,from:7,to:26,t:'previous 20-day low',zh:'上一个 20 日低点',la:'right',lv:'below',lx:15}],
+ callouts:[
+  {i:21,y:99.6,kind:'note',t:'closes below it',zh:'第 1 天收在低点下方',dx:-16,dy:14},
+  {i:22,y:100,kind:'entry',t:'BUY stop',zh:'第 2 天回到低点买',dx:26,dy:22},
+  {i:21,y:99.1,kind:'stop',t:'',zh:''}],
+ xlabels:[{i:21,t:'d1'},{i:22,t:'d2'}],
+ rules:[
+  ['Day 1 makes a new 20-day low and closes at or below the previous 20-day low, which is at least 3 sessions old.','第 1 天创 20 日新低，并且收在上一个 20 日低点或更低；旧低点至少在 3 个交易日之前。'],
+  ['Day 2: buy stop at the previous 20-day low. Cancel if not filled that day.','第 2 天：在旧低点挂买入止损单，当天没成交就撤。'],
+  ['Stop: 1 tick under the lower of the two days\' lows.','止损：两天里较低的那个最低价下 1 跳。'],
+  ['Take part off within 2–6 bars, trail the rest.','2~6 根内先平一部分，其余跟踪止损。']],
+ rel:['Same bet as Turtle Soup, entered one day later.','和海龟汤同一个赌法，晚一天进。']},
+
+{ch:6, name:"80-20's", zh:'80-20', fam:'Tests', famzh:'试探', src:'part',
+ uses:['bar shape','previous bar low','day trade'],
+ bars: seq(101,[0.6,0.9,-0.4,1.1,0.8,0.7,{o:104.7,h:105,l:100,c:100.4},{o:100.4,h:102.2,l:99.1,c:101.9},0.3],0.8), lpad:2, rpad:7,
+ zones:[{y0:104,y1:105,from:6,to:6,t:'open: top 20%',zh:'开在上 20%',side:'right'},
+        {y0:100,y1:101,from:6,to:6,t:'',zh:'',side:'right'}],
+ levels:[{y:100,from:6,to:13,t:"yesterday's low",zh:'昨天最低价',la:'right',lv:'above'}],
+ callouts:[
+  {i:6,y:100.4,kind:'note',t:'close: bottom 20%',zh:'收在下 20%',dx:-18,dy:20},
+  {i:7,y:100,kind:'entry',t:'BUY stop',zh:'先跌破再回来 → 买',dx:34,dy:24},
+  {i:7,y:99.0,kind:'stop',t:'stop',zh:'',dx:-14,dy:10}],
+ xlabels:[{i:6,t:'d1'},{i:7,t:'d2'}],
+ rules:[
+  ['Day 1 opens in the top 20% of its range and closes in the bottom 20%.','第 1 天开在当天区间的上 20%，收在下 20%。'],
+  ['Day 2 trades 5–15 ticks below day 1\'s low. (from memory)','第 2 天先跌破第 1 天最低价 5~15 跳。（凭记忆）'],
+  ['Buy stop at day 1\'s low.','在第 1 天最低价挂买入止损单。'],
+  ['Stop near day 2\'s low. A day trade.','止损放在第 2 天低点附近。当天进当天出。']],
+ rel:['Bar-shape logic: one bar that opens at one end and closes at the other is often an exhaustion bar.','看的是单根 K 的形状：从一头开、收到另一头的大 K，常常是力竭 K。和好 K / 危险 K 的研究是一路。']},
+
+{ch:7, name:'Momentum Pinball', zh:'动量弹球', fam:'Tests', famzh:'试探', src:'book',
+ uses:['oscillator','first-hour range'],
+ bars: seq(100,[0.8,0.6,-0.2,0.9,0.5,0.4,-0.3,-0.9,-1.6,{o:100.2,h:102.4,l:99.8,c:102.2},0.6],0.7), lpad:1, rpad:6,
+ brackets:[{i:9,y0:99.8,y1:100.9}],
+ callouts:[
+  {i:9,y:100.9,kind:'note',t:'first-hour range',zh:'第一小时的高低',dx:-18,dy:-30},
+  {i:9,y:101.0,kind:'entry',t:'BUY stop',zh:'过第一小时高点 → 买',dx:52,dy:-6},
+  {i:9,y:99.8,kind:'stop',t:'stop',zh:'第一小时低点',dx:18,dy:12}],
+ xlabels:[{i:8,t:'d1'},{i:9,t:'d2'}],
+ sub:{title:'LBR/RSI',range:[0,100],hlines:[{y:30,t:'30'},{y:70,t:'70'}],lines:[],callouts:[]},
+ prep:function(p){
+   var c=p.bars.map(function(b){return b.c;}), x=c.map(function(v,i){return i?v-c[i-1]:null;}), r=c.map(function(){return null;});
+   for(var i=4;i<c.length;i++){ var up=0,dn=0; for(var k=i-2;k<=i;k++){ var d=x[k]-x[k-1]; if(d>0) up+=d; else dn-=d; } r[i]=(up+dn)?100*up/(up+dn):50; }
+   p.sub.lines=[{vals:r,cls:'fast'}];
+   p.sub.callouts=[{i:8,v:r[8],kind:'note',t:'below 30',zh:'低于 30',dx:-14,dy:-16}];
+ },
+ rules:[
+  ['LBR/RSI = a 3-period RSI of the 1-day change in the close.','LBR/RSI = 对"收盘价的 1 日变动"再算 3 周期 RSI。'],
+  ['Day 1: LBR/RSI is below 30.','第 1 天：LBR/RSI 低于 30。'],
+  ['Day 2: buy stop above the first hour\'s high. Stop at the first hour\'s low.','第 2 天：在第一小时最高价上方挂买入止损单，止损在第一小时最低价。'],
+  ['If it closes with a profit, hold overnight and exit next morning.','收盘是赚的就留过夜，第二天早上走。']],
+ rel:['Needs the first-hour range. Your hard boundary: opening-range breaks are not a main entry.','要用开盘第一小时的区间。你定的硬边界是：开盘区间突破不当主入场。']},
+
+{ch:8, name:'2-Period ROC', zh:'2 日变动率', fam:'Tests', famzh:'试探', src:'part',
+ uses:['closes only','choppy markets'],
+ tag:['blue tick = that bar\'s pivot','蓝色短横 = 当根的轴心价'], tagPos:'bl',
+ bars: seq(100,[0.9,-0.6,0.7,-1.1,-0.5,0.4,-0.8,-0.3,1.2,0.6,-0.4,0.9,-1.0,-0.7,0.3],0.7), rpad:5,
+ callouts:[], ticks:[], letters:[],
+ prep:function(p){
+   var c=p.bars.map(function(b){return b.c;}), mode=[], piv=[];
+   for(var t=3;t<c.length;t++){ piv[t]=c[t-2]+(c[t-1]-c[t-3]); mode[t]=c[t]>piv[t]?'B':'S'; p.ticks.push({i:t,y:piv[t]}); p.letters.push({i:t,t:mode[t]}); }
+   var up=null,dn=null;
+   for(t=6;t<c.length;t++){ if(up==null&&mode[t]==='B'&&mode[t-1]==='S') up=t; else if(up!=null&&dn==null&&mode[t]==='S'&&mode[t-1]==='B') dn=t; }
+   if(up!=null) p.callouts.push({i:up,y:c[up],kind:'entry',t:'close above pivot',zh:'收在轴心上方 → 转多',dx:-26,dy:-34});
+   if(dn!=null) p.callouts.push({i:dn,y:c[dn],kind:'entry',t:'close below pivot',zh:'收在轴心下方 → 转空',dx:34,dy:30});
+ },
+ rules:[
+  ['ROC = today\'s close minus the close 2 days ago.','变动率 = 今天收盘 − 两天前收盘。'],
+  ['Tomorrow\'s pivot = yesterday\'s close + ROC.','明天的轴心价 = 昨天收盘 + 变动率。'],
+  ['In sell mode, a close above the pivot flips to buy mode (B). In buy mode, a close below it flips to sell mode (S).','空头状态下收在轴心上方 → 转多（B）；多头状态下收在轴心下方 → 转空（S）。'],
+  ['Trade the new direction, exit the next day. Meant for choppy markets, not strong trends.','按新方向做，第二天就走。适合震荡，不适合强趋势。']],
+ rel:['Closes and arithmetic only, no averages. A 1–2 day swing timer.','只用收盘价做加减，不看均线。是一个 1~2 天的小波段节拍器。']},
+
+{ch:9, name:'The "Anti"', zh:'Anti', fam:'Retracements', famzh:'回调', src:'book', home:true,
+ uses:['two-line oscillator','short hold'],
+ bars: seq(100, WARM.concat([0.9,1.3,1.5,1.2,0.9,0.6,0.3,0.0,-0.1,1.0,1.1,0.9,0.6,0.4]), 0.6), show:20, rpad:3,
+ callouts:[],
+ sub:{title:'3/10 oscillator',lines:[],callouts:[]},
+ prep:function(p){
+   var c=p.bars.map(function(b){return b.c;}), s3=smaN(c,3), s10=smaN(c,10);
+   var fast=c.map(function(_,i){return (s3[i]==null||s10[i]==null)?null:s3[i]-s10[i];}), slow=smaN(fast,16);
+   p.sub.lines=[{vals:fast,cls:'fast'},{vals:slow,cls:'slow'}];
+   var pk=30; for(var i=30;i<=38;i++) if(fast[i]>fast[pk]) pk=i;
+   var k=null; for(i=pk+2;i<c.length;i++){ if(fast[i]>fast[i-1]&&fast[i-1]<fast[i-2]){k=i;break;} }
+   p._pk=pk; p._k=k;
+   p.sub.callouts.push({i:pk,v:fast[pk],kind:'note',t:'impulse',zh:'冲动：快线离开慢线',dx:-24,dy:6,va:'mid'});
+   if(k!=null){
+     p.sub.callouts.push({i:k-1,v:fast[k-1],kind:'note',t:'pullback, no cross',zh:'回收，不穿慢线',dx:20,dy:16});
+     p.callouts.push({i:k,y:c[k],kind:'entry',t:'BUY',zh:'快线钩回 → 进',dx:20,dy:24});
+     p.vguide=k;
+   }
+ },
+ rules:[
+  ['The slow line has a clear slope. That is the trend.','慢线有明确的斜率，这就是趋势。'],
+  ['After an impulse, the fast line pulls back toward the slow line for a few bars.','一段冲动之后，快线往回收几根，靠近慢线。'],
+  ['The fast line hooks back in the slow line\'s direction: enter.','快线重新拐回慢线的方向：入场。'],
+  ['Short hold, a few bars.','短拿，几根就走。']],
+ note:['Book version: a 7-period %K (fast) and a 10-period %D (slow) stochastic. Some summaries give 16 for the slow line. The oscillator shown here is her later 3/10 version.','书里的原版是随机指标：7 周期快线 + 10 周期慢线（有的转述写 16）。图里画的是她后来教学用的 3/10 振荡器。'],
+ rel:['Same structure as the S trend: bulge, pinch without crossing, slow line still rising, fast line turns.','和 S trend 同一个结构：鼓包 → 收口不反穿 → 慢线不回头 → 快线拐头。']},
+
+{ch:10, name:'The Holy Grail', zh:'圣杯', fam:'Retracements', famzh:'回调', src:'book', home:true,
+ uses:['EMA 20','ADX'],
+ bars: seq(100,[0.2,-0.1,0.3,0.1,-0.2,0.2,0.7,1.0,0.6,0.9,-0.2,1.0,0.8,0.7,1.0,-0.1,0.9,0.8,1.0,0.6,-1.4,-1.6,-1.3,-1.0,-0.4,1.6,1.3,1.0,0.9],0.7), rpad:3,
+ lines:[], callouts:[], levels:[],
+ tag:['ADX(14) above 30','ADX(14) 高于 30 = 趋势够强'], tagPos:'tl',
+ prep:function(p){
+   var b=p.bars, c=b.map(function(x){return x.c;}), e=[c[0]], a=2/21;
+   for(var i=1;i<c.length;i++) e[i]=e[i-1]+a*(c[i]-e[i-1]);
+   p.lines.push({pts:e.map(function(v,i){return [i,v];}),cls:'fast',label:{t:'EMA 20',zh:'',at:12,dy:16}});
+   var pk=0; for(i=0;i<b.length;i++) if(b[i].h>b[pk].h&&i<22) pk=i;
+   var touch=null; for(i=pk+1;i<b.length;i++){ if(b[i].l<=e[i]){touch=i;break;} }
+   var j=null; if(touch!=null) for(i=touch+1;i<b.length;i++){ if(b[i].h>b[i-1].h){j=i;break;} }
+   p._pk=pk; p._touch=touch; p._j=j;
+   if(j!=null){
+     var lowi=pk; for(i=pk;i<=j;i++) if(b[i].l<b[lowi].l) lowi=i;
+     p.levels.push({y:b[pk].h,from:pk,to:b.length+1,t:'target: retest the high',zh:'目标：回试前高',la:'right',lv:'above'});
+     p.callouts.push({i:touch,y:e[touch],kind:'note',t:'touches the EMA',zh:'回到均线',dx:-34,dy:26});
+     p.callouts.push({i:j,y:b[j-1].h,kind:'entry',t:'BUY stop',zh:'破前根高点买',dx:26,dy:26});
+     p.callouts.push({i:lowi,y:b[lowi].l,kind:'stop',t:'stop',zh:'回调低点',dx:-12,dy:14});
+   }
+ },
+ rules:[
+  ['The 14-period ADX rises above 30: a strong trend.','14 周期 ADX 升到 30 以上：趋势够强。'],
+  ['Price pulls back to the 20-period EMA.','价格回调到 20 周期 EMA。'],
+  ['Buy stop above the previous bar\'s high.','在前一根 K 的最高价上方挂买入止损单。'],
+  ['Stop at the new swing low. First target: a retest of the recent high.','止损放在新形成的回调低点。第一目标：回试前高。']],
+ rel:['"Pullback to the 20 average in a strong trend." Your family. It measures trend strength with ADX where you use the fan of averages.','"强趋势里回踩 20 均线"，和你是一家。它用 ADX 量趋势强度，你用多条均线的扇形。']},
+
+{ch:11, name:'ADX Gapper', zh:'ADX 跳空', fam:'Retracements', famzh:'回调', src:'book',
+ uses:['ADX + DI','opening gap'],
+ bars: seq(100,[0.9,1.1,-0.3,1.2,0.8,1.0,-0.2,1.1,{o:105.6,h:106.6,l:105.2,c:106.3},{o:104.5,h:106.9,l:104.1,c:106.7},0.5],0.7), lpad:1, rpad:7,
+ levels:[{y:105.2,from:8,to:16,t:"yesterday's low",zh:'昨天最低价',la:'right',lv:'above'}],
+ callouts:[
+  {i:9,y:104.5,kind:'note',t:'opens below it',zh:'跳空开在它下方',dx:-20,dy:16},
+  {i:9,y:105.2,kind:'entry',t:'BUY stop',zh:'回到昨天低点 → 买',dx:34,dy:26},
+  {i:9,y:104.1,kind:'stop',t:'stop',zh:'',dx:16,dy:34}],
+ xlabels:[{i:9,t:'today'}],
+ tag:['ADX(12) above 30, +DI(28) above −DI','趋势向上且够强'], tagPos:'tl',
+ rules:[
+  ['12-period ADX above 30, and the 28-period +DI above −DI: a strong uptrend.','12 周期 ADX 高于 30，且 28 周期 +DI 在 −DI 上方：强上升趋势。'],
+  ['Today opens below yesterday\'s low, a gap against the trend.','今天开盘跳空到昨天最低价下方（逆着趋势跳）。'],
+  ['Buy stop at about yesterday\'s low.','在昨天最低价附近挂买入止损单。'],
+  ['Stop at today\'s low. Trail it; out by the close unless the close is strong.','止损在今天最低价。跟踪止损，收盘不强就当天走。']],
+ rel:['Needs an opening gap. On intraday bars a gap can only happen at a session open.','要有开盘跳空。日内 K 线只有在每节开盘那一根才可能跳空。']},
+
+{ch:12, name:'Whiplash', zh:'甩鞭', fam:'Climax', famzh:'高潮反转', src:'book',
+ uses:['opening gap','close location'],
+ bars: seq(108,[-0.8,-1.0,0.3,-1.1,-0.7,-0.9,{o:103.8,h:104.0,l:102.6,c:102.9},{o:101.9,h:103.5,l:101.2,c:103.2},{o:103.5,h:104.9,l:103.3,c:104.6}],0.7), lpad:1, rpad:8,
+ levels:[{y:102.6,from:6,to:17,t:"yesterday's low",zh:'昨天最低价',la:'right',lv:'above',lx:17}],
+ callouts:[
+  {i:7,y:101.9,kind:'note',t:'opens below it',zh:'跳空低开',dx:-20,dy:18},
+  {i:7,y:103.2,kind:'entry',t:'BUY on the close',zh:'收在上半截且高于开盘 → 收盘买',dx:44,dy:34},
+  {i:8,y:103.5,kind:'note',t:'opens lower? exit',zh:'次日若低开，马上走',dx:26,dy:-30}],
+ xlabels:[{i:7,t:'today'}],
+ rules:[
+  ['Today opens below yesterday\'s low.','今天开盘在昨天最低价下方。'],
+  ['It closes above its open and in the top half of its range.','收盘高于开盘，并且收在当天区间的上半截。'],
+  ['Buy on the close.','收盘时买入。'],
+  ['If tomorrow opens below that close, exit at once.','第二天如果开在这个收盘价下方，立刻离场。']],
+ rel:['Needs an opening gap, same limit as ADX Gapper.','同样要有开盘跳空。']},
+
+{ch:13, name:'Three-Day Unfilled Gap Reversal', zh:'三日未补缺口反转', fam:'Climax', famzh:'高潮反转', src:'part',
+ uses:['unfilled gap','daily bars'],
+ bars: seq(108,[-0.5,0.4,-0.9,-0.6,{o:106.4,h:106.7,l:105.4,c:105.6},{o:103.6,h:104.2,l:102.4,c:102.9},{o:102.9,h:103.9,l:102.6,c:103.5},{o:103.6,h:105.6,l:103.4,c:105.3},0.8,0.5],0.7), lpad:1, rpad:7,
+ zones:[{y0:104.2,y1:105.4,from:5,to:7,t:'unfilled gap',zh:'没补的缺口',side:'left'}],
+ levels:[{y:102.4,from:5,to:16,t:'stop: gap-day low',zh:'止损：缺口日最低价',la:'right',lv:'below'}],
+ callouts:[
+  {i:7,y:104.3,kind:'entry',t:'BUY stop',zh:'3 天内过缺口日高点 → 买',dx:40,dy:14}],
+ xlabels:[{i:5,t:'gap'},{i:6,t:'+1'},{i:7,t:'+2'}],
+ rules:[
+  ['A gap down that is not filled that day.','向下跳空，当天没有补上。'],
+  ['For the next 3 sessions: buy stop 1 tick above the gap day\'s high.','之后 3 个交易日内：在缺口日最高价上方 1 跳挂买入止损单。'],
+  ['Stop at the gap day\'s low. (from memory)','止损在缺口日最低价。（凭记忆）'],
+  ['Not filled within 3 days: cancel.','3 天内没成交就撤单。']],
+ rel:['Needs a true gap between bars.','要有 K 线之间真正的缺口。']},
+
+{ch:15, name:'Wolfe Waves', zh:'沃尔夫波', fam:'Climax', famzh:'高潮反转', src:'mem',
+ uses:['swing points','trendlines'],
+ zig:[[0,104],[2,100],[6,108],[10,96],[14,105],[19,91],[22,99],[26,110]], n:30, ypad:0.12,
+ lines:[{pts:[[2,100],[21,90.5]],cls:'slow'},{pts:[[2,100],[28,110.83]],cls:'slow'}],
+ points:[{i:2,y:100,t:'1',pos:'below'},{i:6,y:108,t:'2',pos:'above'},{i:10,y:96,t:'3',pos:'below'},{i:14,y:105,t:'4',pos:'above'},{i:19,y:91,t:'5',pos:'below'}],
+ callouts:[
+  {i:19,y:91,kind:'entry',t:'BUY at point 5',zh:'第 5 点买',dx:26,dy:6,va:'mid'},
+  {i:26,y:110,kind:'note',t:'target: the 1–4 line',zh:'目标：1–4 连线',dx:-26,dy:-14},
+  {i:8,y:97,kind:'none',t:'1–3 line',zh:'1–3 连线',dx:0,dy:0,plain:true}],
+ rules:[
+  ['Five swing points. Point 3 is lower than point 1. Point 4 is above point 1.','五个摆动点。3 低于 1；4 高于 1。'],
+  ['Extend the line through 1 and 3. Point 5 forms at or just beyond it.','把 1 和 3 的连线延长，第 5 点落在这条线上或稍微刺穿。'],
+  ['Buy at point 5.','在第 5 点买入。'],
+  ['Target: the line through 1 and 4, extended.','目标：1 和 4 的连线的延长线。']],
+ rel:['Swing geometry, no averages. Drawn by eye, hard to make mechanical.','看摆动点的几何，不看均线。靠眼睛画线，很难写成机械规则。']},
+
+{ch:19, name:'Range Contraction (ID/NR4)', zh:'窄幅收缩', fam:'Breakout mode', famzh:'收缩后突破', src:'part',
+ uses:['bar range','both directions'],
+ bars: seq(99,[0.6,-0.8,1.2,{o:100,h:101.6,l:99.6,c:101.2},{o:101.2,h:102.1,l:99.9,c:100.3},{o:100.3,h:102.4,l:100.1,c:102.0},{o:102.0,h:102.5,l:100.7,c:101.0},{o:101.0,h:101.9,l:101.0,c:101.6},{o:101.6,h:103.6,l:101.5,c:103.3},0.8,0.5],0.8), lpad:1, rpad:7,
+ levels:[{y:101.95,from:7,to:16,t:'buy stop',zh:'买入止损单',la:'right',lv:'above'},
+         {y:100.95,from:7,to:16,t:'sell stop',zh:'卖出止损单（成交后变成反手止损）',la:'right',lv:'below'}],
+ callouts:[
+  {i:8,y:101.95,kind:'entry',t:'BUY',zh:'向上突破 → 买',dx:30,dy:-26}],
+ xlabels:[{i:7,t:'ID/NR4'}],
+ rules:[
+  ['An inside day whose range is the narrowest of the last 4 days.','一根内包日，而且是最近 4 天里波幅最窄的一天。'],
+  ['Next day: buy stop 1 tick above its high and sell stop 1 tick below its low.','第二天：在它最高价上方 1 跳挂买入止损单，最低价下方 1 跳挂卖出止损单。'],
+  ['If the buy fills, the sell stop stays as stop-and-reverse.','买单成交后，卖出止损单留着，作为止损兼反手。'],
+  ['Trail the stop. Not in profit within 2 days: exit on the close. (from memory)','跟踪止损。2 天内没盈利就在收盘离场。（凭记忆）']],
+ rel:['No view on direction. Could serve as a background condition ("after a squeeze"), not as an entry shape.','不判断方向。可以当一个背景条件（"刚收缩完"），不算入场形态。']},
+
+{ch:20, name:'Historical Volatility 6/100', zh:'历史波动率收缩', fam:'Breakout mode', famzh:'收缩后突破', src:'part',
+ uses:['volatility ratio','both directions'],
+ bars: seq(100,[2.2,-2.6,2.4,-1.9,1.6,-1.2,0.9,-0.7,0.5,-0.4,0.3,{o:101.1,h:101.2,l:100.85,c:100.95},{o:100.95,h:101.05,l:99.3,c:99.5},-0.9,-0.6],1.0), rpad:6,
+ levels:[{y:101.25,from:11,to:20,t:'buy stop',zh:'买入止损单',la:'right',lv:'above'},
+         {y:100.8,from:11,to:20,t:'sell stop',zh:'卖出止损单',la:'right',lv:'below'}],
+ callouts:[
+  {i:12,y:100.8,kind:'entry',t:'SELL',zh:'向下突破 → 卖',dx:30,dy:30}],
+ xlabels:[{i:11,t:'setup'}],
+ tag:['6-day volatility under half of 100-day','6 日波动率不到 100 日的一半'], tagPos:'bl',
+ rules:[
+  ['6-day historical volatility is less than half of the 100-day figure.','6 日历史波动率不到 100 日历史波动率的一半。'],
+  ['Today is an inside day or an NR4 day.','今天是内包日，或者是最近 4 天里最窄的一天。'],
+  ['Next day: buy stop above the high, sell stop below the low. The one that does not fill becomes the stop-and-reverse.','第二天：最高价上方挂买入止损单，最低价下方挂卖出止损单。没成交的那张变成止损兼反手。']],
+ rel:['Same idea as ID/NR4 with a volatility filter on top.','和 ID/NR4 同一个想法，上面多加一层波动率过滤。']}
+];
+P.forEach(function(p){ if(p.prep) p.prep(p); });
+</script>
+
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; if(parent) parent.appendChild(e); return e; }
+var SRC={book:['Rules checked against the book\'s text.','规则对过书的原文。'],
+         part:['Partly checked against the book\'s text; steps marked "from memory" are not.','部分对过书的原文；标"凭记忆"的几步没有。'],
+         mem:['From memory; not checked against the book.','凭记忆写的，没有对过书。']};
+
+function label(g,x,y,t,zh,anchor,mode){
+  // mode: 'above' (block ends at y), 'below' (block starts at y), 'mid'
+  var two=!!zh, y1,y2;
+  if(mode==='above'){ y1=y-4-(two?12:0); y2=y-4; }
+  else if(mode==='below'){ y1=y+12; y2=y+24; }
+  else { y1=y+(two?-1:4); y2=y+11; }
+  if(t) el('text',{x:x,y:y1,'text-anchor':anchor,'class':'t1 halo'},g,t);
+  if(zh) el('text',{x:x,y:t?y2:y1,'text-anchor':anchor,'class':'t2 halo'},g,zh);
+}
+function callout(g,x,y,c){
+  var ex=x+(c.dx||0), ey=y+(c.dy||0);
+  if(!c.plain&&(c.dx||c.dy)) el('line',{x1:x,y1:y,x2:ex,y2:ey,stroke:'var(--ink2)','stroke-width':0.8},g);
+  if(c.kind==='entry') el('circle',{cx:x,cy:y,r:4.5,fill:'var(--ink)',stroke:'var(--surface)','stroke-width':2},g);
+  else if(c.kind==='stop') el('rect',{x:x-4,y:y-4,width:8,height:8,fill:'var(--surface)',stroke:'var(--ink)','stroke-width':1.6},g);
+  else if(c.kind==='note') el('circle',{cx:x,cy:y,r:2.2,fill:'var(--ink2)'},g);
+  var anchor=(c.dx||0)<-6?'end':((c.dx||0)>6?'start':'middle');
+  var mode=c.va||(Math.abs(c.dy||0)<5?'mid':((c.dy||0)<0?'above':'below'));
+  var tx=ex+(anchor==='start'?4:(anchor==='end'?-4:0));
+  label(g,tx,ey,c.t,c.zh,anchor,mode);
+}
+
+function draw(svg,p){
+  var W=480,padL=12,padR=12,top=18;
+  var hasSub=!!p.sub, priceH=hasSub?158:214, gap=30, subH=64;
+  var H=hasSub?top+priceH+gap+subH+10:top+priceH+(p.xlabels||p.letters?26:12);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  svg.setAttribute('role','img');
+  svg.setAttribute('aria-label',p.name+' schematic');
+  var all=p.bars||[], s0=p.show?all.length-p.show:0, bars=all.slice(s0);
+  var n=p.zig?p.n:bars.length, lp=p.lpad||0, rp=p.rpad||0;
+  var band=(W-padL-padR)/(n+lp+rp);
+  var X=function(i){return padL+(i-s0+lp+0.5)*band;};
+  var lo=Infinity,hi=-Infinity, see=function(v){ if(v<lo)lo=v; if(v>hi)hi=v; };
+  bars.forEach(function(b){see(b.l);see(b.h);});
+  (p.zig||[]).forEach(function(q){see(q[1]);});
+  (p.levels||[]).forEach(function(l){see(l.y);});
+  (p.callouts||[]).forEach(function(c){see(c.y);});
+  (p.ticks||[]).forEach(function(c){see(c.y);});
+  (p.lines||[]).forEach(function(L){L.pts.forEach(function(q){ if(q[0]>=s0) see(q[1]); });});
+  var pad=(hi-lo)*(p.ypad||0.14); lo-=pad; hi+=pad;
+  var Y=function(v){return top+(hi-v)/(hi-lo)*priceH;};
+  var g=el('g',{},svg);
+
+  (p.zones||[]).forEach(function(z){
+    var x0=X(z.from)-band/2,x1=X(z.to)+band/2;
+    el('rect',{x:x0,y:Y(z.y1),width:x1-x0,height:Y(z.y0)-Y(z.y1),fill:'var(--zone)'},g);
+  });
+  if(p.vguide!=null) el('line',{x1:X(p.vguide),y1:top,x2:X(p.vguide),y2:H-10,stroke:'var(--muted)','stroke-width':0.8,'stroke-dasharray':'2 3'},g);
+  (p.levels||[]).forEach(function(l){
+    var x0=X(l.from)-band/2,x1=Math.min(X(l.to)+band/2,W-padR);
+    el('line',{x1:x0,y1:Y(l.y),x2:x1,y2:Y(l.y),stroke:'var(--ink2)','stroke-width':1.2,'stroke-dasharray':'5 3'},g);
+  });
+  // candles
+  var bw=Math.min(band*0.62,13);
+  bars.forEach(function(b,k){
+    var i=k+s0,x=X(i),up=b.c>=b.o,col=up?'var(--up)':'var(--dn)';
+    el('line',{x1:x,y1:Y(b.h),x2:x,y2:Y(b.l),stroke:col,'stroke-width':1.4},g);
+    var yt=Y(Math.max(b.o,b.c)),yb=Y(Math.min(b.o,b.c));
+    el('rect',{x:x-bw/2,y:yt,width:bw,height:Math.max(yb-yt,1.6),fill:up?'var(--surface)':col,stroke:col,'stroke-width':1.4},g);
+  });
+  (p.brackets||[]).forEach(function(b){
+    el('rect',{x:X(b.i)-band*0.48,y:Y(b.y1),width:band*0.96,height:Y(b.y0)-Y(b.y1),fill:'var(--zone)',stroke:'var(--ink2)','stroke-width':1,'stroke-dasharray':'3 2'},g);
+  });
+  if(p.zig){
+    el('polyline',{points:p.zig.map(function(q){return X(q[0])+','+Y(q[1]);}).join(' '),fill:'none',stroke:'var(--fast)','stroke-width':2,'stroke-linejoin':'round'},g);
+  }
+  (p.lines||[]).forEach(function(L){
+    var pts=L.pts.filter(function(q){return q[0]>=s0&&q[1]!=null;});
+    el('polyline',{points:pts.map(function(q){return X(q[0])+','+Y(q[1]);}).join(' '),fill:'none',
+      stroke:L.cls==='fast'?'var(--fast)':'var(--ink2)','stroke-width':L.cls==='fast'?2:1.2,
+      'stroke-dasharray':L.cls==='slow'?'5 3':'none','stroke-linejoin':'round'},g);
+    if(L.label){ var q=L.pts[L.label.at]; label(g,X(q[0]),Y(q[1])+(L.label.dy||0),L.label.t,L.label.zh,'middle','mid'); }
+  });
+  (p.ticks||[]).forEach(function(t){
+    el('line',{x1:X(t.i)-band*0.42,y1:Y(t.y),x2:X(t.i)+band*0.42,y2:Y(t.y),stroke:'var(--fast)','stroke-width':2},g);
+  });
+  // level + zone labels after marks so the halo sits on top
+  (p.levels||[]).forEach(function(l){
+    var x1=Math.min(X(l.to)+band/2,W-padR);
+    var tx=l.lx!=null?X(l.lx):x1;
+    var yy=l.lv==='below'?Y(l.y)+12:Y(l.y)-5;
+    var t=el('text',{x:tx,y:yy,'text-anchor':'end','class':'t1 halo'},g,l.t);
+    if(l.zh){ el('text',{x:tx,y:l.lv==='below'?yy+12:yy-12,'text-anchor':'end','class':'t2 halo'},g,l.zh); }
+  });
+  (p.zones||[]).forEach(function(z){
+    if(!z.t) return;
+    var x0=X(z.from)-band/2,x1=X(z.to)+band/2,ym=(Y(z.y0)+Y(z.y1))/2;
+    if(z.side==='right') label(g,x1+5,ym,z.t,z.zh,'start','mid'); else label(g,x0-5,ym,z.t,z.zh,'end','mid');
+  });
+  (p.points||[]).forEach(function(q){
+    el('circle',{cx:X(q.i),cy:Y(q.y),r:3,fill:'var(--surface)',stroke:'var(--fast)','stroke-width':2},g);
+    el('text',{x:X(q.i),y:Y(q.y)+(q.pos==='above'?-9:17),'text-anchor':'middle','class':'t1 halo'},g,q.t);
+  });
+  (p.callouts||[]).forEach(function(c){ callout(g,X(c.i),Y(c.y),c); });
+  (p.xlabels||[]).forEach(function(xl){
+    el('line',{x1:X(xl.i),y1:top+priceH+2,x2:X(xl.i),y2:top+priceH+6,stroke:'var(--muted)','stroke-width':1},g);
+    el('text',{x:X(xl.i),y:top+priceH+17,'text-anchor':'middle','class':'t2'},g,xl.t);
+  });
+  (p.letters||[]).forEach(function(xl){
+    el('text',{x:X(xl.i),y:top+priceH+17,'text-anchor':'middle','class':'t1'},g,xl.t);
+  });
+  if(p.tag){
+    var tl=p.tagPos!=='bl', ty=tl?top+2:top+priceH-18;
+    el('text',{x:padL+2,y:ty+8,'class':'t1 halo'},g,p.tag[0]);
+    el('text',{x:padL+2,y:ty+20,'class':'t2 halo'},g,p.tag[1]);
+  }
+  // sub panel
+  if(hasSub){
+    var sTop=top+priceH+gap, s=p.sub, slo=Infinity,shi=-Infinity;
+    if(s.range){slo=s.range[0];shi=s.range[1];}
+    else{ s.lines.forEach(function(L){L.vals.forEach(function(v,i){ if(i>=s0&&v!=null){ if(v<slo)slo=v; if(v>shi)shi=v; } });}); var sp=(shi-slo)*0.18; slo-=sp; shi+=sp; }
+    var SY=function(v){return sTop+(shi-v)/(shi-slo)*subH;};
+    el('line',{x1:padL,y1:sTop-6,x2:W-padR,y2:sTop-6,stroke:'var(--line)','stroke-width':1},g);
+    (s.hlines||[]).forEach(function(h){
+      el('line',{x1:padL,y1:SY(h.y),x2:W-padR,y2:SY(h.y),stroke:'var(--muted)','stroke-width':0.8,'stroke-dasharray':'2 3'},g);
+      el('text',{x:W-padR,y:SY(h.y)-3,'text-anchor':'end','class':'t2'},g,h.t);
+    });
+    if(!s.range&&slo<0&&shi>0){ el('line',{x1:padL,y1:SY(0),x2:W-padR,y2:SY(0),stroke:'var(--muted)','stroke-width':0.8,'stroke-dasharray':'2 3'},g); el('text',{x:W-padR,y:SY(0)-3,'text-anchor':'end','class':'t2'},g,'0'); }
+    s.lines.forEach(function(L){
+      var pts=[]; L.vals.forEach(function(v,i){ if(i>=s0&&v!=null) pts.push(X(i)+','+SY(v)); });
+      el('polyline',{points:pts.join(' '),fill:'none',stroke:L.cls==='fast'?'var(--fast)':'var(--ink2)','stroke-width':L.cls==='fast'?2:1.3,'stroke-dasharray':L.cls==='slow'?'5 3':'none','stroke-linejoin':'round'},g);
+    });
+    el('text',{x:padL+2,y:sTop+6,'class':'t2 halo'},g,s.title);
+    (s.callouts||[]).forEach(function(c){ if(c.v!=null) callout(g,X(c.i),SY(c.v),c); });
+  }
+}
+
+var grid=document.getElementById('grid');
+P.forEach(function(p){
+  var card=document.createElement('div'); card.className='card'+(p.home?' home':'');
+  var h='<div class="chead"><span class="num">Ch. '+p.ch+'</span><span class="name">'+p.name+'</span><span class="zh">'+p.zh+'</span></div>';
+  h+='<div class="chips"><span class="chip'+(p.home?' home':'')+'">'+p.fam+' '+p.famzh+(p.home?' · S trend family 同一类':'')+'</span>';
+  p.uses.forEach(function(u){ h+='<span class="chip">'+u+'</span>'; });
+  h+='</div><svg></svg><ol class="rules">';
+  p.rules.forEach(function(r){ h+='<li>'+r[0]+'<span class="zh">'+r[1]+'</span></li>'; });
+  h+='</ol>';
+  if(p.note) h+='<div class="src" style="color:var(--ink2)">'+p.note[0]+'<br>'+p.note[1]+'</div>';
+  h+='<div class="rel"><b>Next to our work.</b> '+p.rel[0]+'<span class="zh">和我们的关系：'+p.rel[1]+'</span></div>';
+  h+='<div class="src">'+SRC[p.src][0]+' '+SRC[p.src][1]+'</div>';
+  card.innerHTML=h; grid.appendChild(card);
+  draw(card.querySelector('svg'),p);
+});
+})();
+</script>
+</body>
+</html>

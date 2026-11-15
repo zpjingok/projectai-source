@@ -244,4 +244,24 @@ assert.deepEqual(JSON.parse(JSON.stringify(ordinaryRange)),{from:101,to:200},'or
 const mixedEvolution={overall_range:{start_time:101,end_time:200,low:1,high:2},entry_candles:{start_time:800,end_time:805,low:1,high:2}};
 const mixedRange=ui.sampleFocusRange(mixedEvolution,focusBars,'evolution');
 assert.ok(mixedRange.from<=101&&mixedRange.to>=805,'evolution includes both legacy and new annotation anchors');
+// "+ Add stage" in an evolution case (ZPJ 2026-11-15, STR-V2-0015/S-0400): the boxes and the drag preview are drawn and
+// selectable there too, and a case whose last stage was removed sends an empty list (the server merges updates).
+assert.match(source, /box\(state\.draft\.exit_candles,'exit_candles','exit-candles-box','离场K线'\)\+\(state\.draft\.process_stages\|\|\[\]\)\.map\(\(x,i\)=>box\(x\.box,'process:'/, 'evolution branch draws Add-stage boxes');
+assert.match(source, /'evolution-overall','evolution-stage','entry-candles','exit-candles','process-stage'\]\.includes\(state\.mode\)/, 'and the drag preview');
+assert.match(source, /'entry_candles','exit_candles',\.\.\.\(state\.draft\.process_stages\|\|\[\]\)\.map\(x=>'process:'\+x\.id\)\]/, 'evolution stage boxes are selectable');
+assert.match(source, /rmp\.process_stages\.length\|\|editingSampleHadProcessStages\(\)\?\{process_stages:rmp\.process_stages\}/, 'removing the last stage is saved');
+// "+ Add stage" edge snapping (ZPJ 2026-11-15): x = time * 10 px, y = price * 2 px in this fake chart.
+{
+  const fnSrc = source.match(/function snapProcessStageBox\(b,skipId\)\{.*?\n/s)[0];
+  const st = { chart: { timeScale: () => ({ timeToCoordinate: t => t * 10 }) }, bars: [{ time: 20, high: 50, low: 30 }, { time: 21, high: 58, low: 33 }, { time: 22, high: 55, low: 31 }],
+    draft: { process_stages: [{ id: 'one', box: { start_time: 10, end_time: 20, low: 0, high: 100 } }, { id: 'me', box: null }] } };
+  const validBox = b => Boolean(b && b.start_time != null && b.end_time != null && b.low != null && b.high != null);
+  const coord = (t, p) => ({ x: t * 10, y: -p * 2 });
+  const snap = new Function('state', 'validBox', 'coord', fnSrc + 'return snapProcessStageBox;')(st, validBox, coord);
+  assert.deepEqual(snap({ start_time: 21, end_time: 22, low: 28, high: 62 }, 'me'), { start_time: 20, end_time: 22, low: 30, high: 58 },
+    'left edge 10 px from Stage 1 end snaps to it; top / bottom within 12 px snap to the highest high / lowest low inside');
+  assert.deepEqual(snap({ start_time: 22, end_time: 22, low: 10, high: 90 }, 'me'), { start_time: 22, end_time: 22, low: 10, high: 90 },
+    'edges farther away stay where they were dragged');
+  assert.deepEqual(snap({ start_time: 9, end_time: 21, low: 0, high: 100 }, 'one'), { start_time: 9, end_time: 21, low: 0, high: 100 }, 'a stage does not snap to itself');
+}
 console.log('evolution and ordinary focus regression tests passed');

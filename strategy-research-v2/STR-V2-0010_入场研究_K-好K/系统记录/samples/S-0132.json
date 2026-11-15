@@ -68,12 +68,80 @@
   "conflicts": [],
   "id": "S-0132",
   "strategy_id": "STR-V2-0010",
-  "revision": 1,
+  "revision": 4,
   "deleted": false,
   "created_at": "2026-11-09T08:47:18.350730Z",
-  "updated_at": "2026-11-09T08:47:18.350730Z",
+  "updated_at": "2026-11-15T10:19:54.378201Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_live_chart_947b5adbe3e7ff0ed8824b4a2e12891984f7346a962574a2b3d103859d4f2-93d3bf68197caecab9323555.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "research_meta": {
+    "groups": [
+      "K>3"
+    ]
+  },
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-15T10:07:11.596770Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": null,
+          "new": {
+            "groups": [
+              "K>3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-15T10:13:36.129546Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "groups": [
+              "K>3"
+            ]
+          },
+          "new": {
+            "groups": [
+              "K>3",
+              "底分型"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "confirmed_at": "2026-11-15T10:19:54.378191Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "groups": [
+              "K>3",
+              "底分型"
+            ]
+          },
+          "new": {
+            "groups": [
+              "K>3"
+            ]
+          }
+        }
+      ]
+    }
+  ]
 }

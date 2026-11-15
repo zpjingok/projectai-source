@@ -88,7 +88,9 @@
   "entry_region": null,
   "research_meta": {
     "family": "",
-    "groups": [],
+    "groups": [
+      "K3"
+    ],
     "main_ma": [],
     "aux_ma": [],
     "event_id": "",
@@ -117,10 +119,10 @@
   "source_paths": [],
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
-    "native": true,
-    "status": null,
     "calendar_completeness": null,
-    "policy": "no synthetic weekly/monthly bars"
+    "native": true,
+    "policy": "no synthetic weekly/monthly bars",
+    "status": null
   },
   "review_flags": [],
   "status": "available",
@@ -128,12 +130,43 @@
   "conflicts": [],
   "id": "S-0361",
   "strategy_id": "STR-V2-0013",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-11-10T22:39:22.680213Z",
-  "updated_at": "2026-11-10T22:39:22.680213Z",
+  "updated_at": "2026-11-15T10:10:37.217783Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_KQ.i@SHFE.sn_30m_f91423e61fdca90528ce-78d739e868667d7f6e2bddf0.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-15T10:10:37.217769Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

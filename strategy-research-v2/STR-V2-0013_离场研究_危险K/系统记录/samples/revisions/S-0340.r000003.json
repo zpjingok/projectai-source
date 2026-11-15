@@ -1,0 +1,278 @@
+{
+  "schema_version": 2,
+  "contract_id": "tianqin:KQ.i@SHFE.sn",
+  "timeframe": "5m",
+  "dataset_id": "tianqin_live_chart:809a55c0658ad4f1f85ad300debe43a5883b967df9548639f3e1b57f7e7a4653",
+  "direction": "short",
+  "category": "pending",
+  "outcome": "success",
+  "entry_price_mode": "close",
+  "exit_price_mode": "close",
+  "note": "我画的离场框 k 线区域 这种一般就很危险 要么不入场,要么小级别见好就收.一个逆势大阳线 然后 3~4 根才跌下去 这个区域 一般预示着 趋势乏力,会再有一次逆趋势回调(这种回调 可能会演变成 行情翻转 也有可能 回调失败 继续延续原有趋势) ",
+  "exit_candles": {
+    "start_time": 1794321000,
+    "end_time": 1794322500,
+    "low": 341514,
+    "high": 343562,
+    "note": ""
+  },
+  "exit_time": 1794322500,
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    },
+    {
+      "period": 300,
+      "color": "#DD0916",
+      "width": 2
+    },
+    {
+      "period": 600,
+      "color": "#F0949A",
+      "width": 2
+    }
+  ],
+  "purpose": "exit",
+  "research_object": "candles",
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "exit",
+    "research_object": "candles",
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "entry_time": null,
+  "add_position_points": [],
+  "add_position_stop_losses": [],
+  "ma_segments": [],
+  "main_judgment_time": null,
+  "entry_price": null,
+  "exit_price": 342083.0,
+  "entry_feature_cutoff": null,
+  "exit_feature_cutoff": "decision_bar_close",
+  "feature_cutoff": null,
+  "decision_time": null,
+  "source": "tianqin_live",
+  "source_manifest": null,
+  "source_paths": [],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "calendar_completeness": null,
+    "native": true,
+    "policy": "no synthetic weekly/monthly bars",
+    "status": null
+  },
+  "review_flags": [],
+  "status": "available",
+  "warning": null,
+  "conflicts": [],
+  "id": "S-0340",
+  "strategy_id": "STR-V2-0013",
+  "revision": 3,
+  "deleted": false,
+  "created_at": "2026-11-10T16:57:15.545819Z",
+  "updated_at": "2026-11-15T10:10:34.959675Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_live_chart_809a55c0658ad4f1f85ad300debe43a5883b967df9548639f3e1b57f7e7a4-52583639cd40cadd2dd31518.json",
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested",
+  "context": null,
+  "context_note": "",
+  "entry_ma": null,
+  "entry_candles": null,
+  "entry_stop_loss": null,
+  "exit_ma": null,
+  "entry_region": null,
+  "research_meta": {
+    "family": "",
+    "groups": [
+      "K>3"
+    ],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": ""
+  },
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-10T17:01:40.313941Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": null,
+          "new": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        },
+        {
+          "field": "process_stages",
+          "old": null,
+          "new": []
+        },
+        {
+          "field": "outcome",
+          "old": "pending",
+          "new": "success"
+        },
+        {
+          "field": "context_note",
+          "old": null,
+          "new": ""
+        },
+        {
+          "field": "ma_config",
+          "old": {
+            "periods": [
+              3,
+              5,
+              10,
+              20,
+              35,
+              50,
+              60
+            ]
+          },
+          "new": [
+            {
+              "period": 3,
+              "color": "#6D7C95",
+              "width": 2
+            },
+            {
+              "period": 5,
+              "color": "#3699B5",
+              "width": 2
+            },
+            {
+              "period": 10,
+              "color": "#000000",
+              "width": 2
+            },
+            {
+              "period": 20,
+              "color": "#E52DB7",
+              "width": 2
+            },
+            {
+              "period": 35,
+              "color": "#FF5400",
+              "width": 2
+            },
+            {
+              "period": 50,
+              "color": "#C9DDC5",
+              "width": 2
+            },
+            {
+              "period": 60,
+              "color": "#2D871B",
+              "width": 2
+            },
+            {
+              "period": 120,
+              "color": "#D2D2F4",
+              "width": 2
+            },
+            {
+              "period": 168,
+              "color": "#5252EA",
+              "width": 2
+            },
+            {
+              "period": 300,
+              "color": "#DD0916",
+              "width": 2
+            },
+            {
+              "period": 600,
+              "color": "#F0949A",
+              "width": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-15T10:10:34.959655Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -20,7 +20,11 @@
 | `2026-11-13_antigravity_s_background_scorer_review.html` | 新生成（`review_pages/scripts/make_s_background_review.py`） | D-60 Layer ② 静态背景与 1/2/3 层仓位校准页（24 张，含 S-0005 等 6 标杆）；标注已落盘 `runs/..._93_.../s_background_review_labels.json` |
 | `2026-11-13_antigravity_s_fan_relay_review.html` | 新生成（`review_pages/scripts/make_s_fan_relay_review.py`） | D-60 Layer ③ 动态开扇接力、末端识别与 `m2_fractal_v0`（`-2 bar` 顶底分型）复核页（26 张） |
 | `2026-11-14_antigravity_s_layered_random_review.html` | 新生成（`review_pages/scripts/make_s_layered_random_review.py`） | 三层定型版（Layer ① + ② + 修正后两步法 Layer ③）全新随机抽样复核页（30 张，排除 R6/R7 与 `TAIL_CAP`，种子 `2026111401`）；Key 见 `runs/..._93_.../s_layered_random_round1_key.json`，标注已落盘 `s_layered_random_round1_labels.json` |
+| `2026-11-14_claude_street_smarts_setups.html` | 手写（无脚本，数据在页面内） | 《Street Smarts》(Connors & Raschke 1995) 13 个短线形态示意图 + 规则 + 和我们研究的关系；参考页，无标注 |
+| `JLaw-offline-safe.html` | ZPJ 放入（11-15，外部笔记，文件名没按规则） | J Law / Minervini VCP 视频笔记（抖音二手讲解，80 张内嵌截图，约 10 MB）；参考资料，无标注；Claude 的阅读和出处核对见 `claude_session_logs/2026-11-15_jlaw-vcp-notes-review.md` |
 | `2026-11-14_antigravity_s_layered_random_round2.html` | 新生成（`review_pages/scripts/make_s_layered_random_review.py`） | 三层架构 Round 2（含交互式十字光标、Round 1 修正对照 7 张 + 全新随机盲测 30 张，种子 `2026111402`）；Key 见 `runs/..._93_.../s_layered_random_round2_key.json` |
+| `2026-11-15_antigravity_kbar_strend_round1.html` | 新生成（`review_pages/scripts/make_kbar_strend_round1.py`） | K线识别器（H-22/H-23/H-24）× S-trend 背景联动第 1 轮看图页（28 张，严格截断至决策 K `0 (e)`）；Key 见 `runs/..._99_.../kbar_strend_round1_key.json`，ZPJ 标注已落盘 `runs/..._99_.../kbar_strend_round1_labels.json` |
+| `2026-11-15_antigravity_kbar_strend_round2.html` | 新生成（`review_pages/scripts/make_kbar_strend_round2.py`） | K线识别器 `v2.1`（H-22/H-23）× S-trend 二阶段腰部联动第 2 轮复核页（26 张：Part 0 第1轮问题卡前移与拦截验证 6 张 + Part 1~3 全新腰部随机抽样 20 张，冻结哈希 `f9d6a6de9483`）；Key 见 `runs/..._99_.../kbar_strend_round2_key.json`，ZPJ 标注已落盘 `runs/..._99_.../kbar_strend_round2_labels.json` |
 
 **已删（15 个，11.6 MB，ZPJ 2026-11-12 删除并提交 git；标注或反馈都在下表右列）**
 | 删前的名字 | 原来 | 标注 / 反馈在哪 |

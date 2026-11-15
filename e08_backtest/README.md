@@ -16,6 +16,7 @@
 | `runs/RUN_REGISTRY.md` | run 编号登记表（建文件夹前先登记） |
 | `runs/MAINLINE_INDEX.md` | 现役主干与前向检验冻结信息（antigravity 维护） |
 | `notes/` | 研究思路、完整对话记录 |
+| `archive/old_engines/` | Run 01~41 老引擎的脚本和报告（11-14 删 run 文件夹前存的，只读、不能跑）；想法和公式见 `../knowledge/OLD_ENGINES_ARCHIVE.md` |
 
 ⚠️ **顶层这 5 个 .py 是共享代码，不要挪、不要原地改。** 现役主干 Run 48 的 `run.py` `from e08_backtest.engine import prepare_series`，实时监控（`live_monitor/`）按 `config.json` 里的 `strategy_engine.run`（现在是 `"48"`）加载它；旧的各轮 run 也 import `engine.py`。
 要改引擎就另起新文件（例如 `engine_v2.py`，或以后的 `core_v1/`）。（`live_monitor_v2/` 已于 2026-11-07 按 ZPJ 决定删除。）

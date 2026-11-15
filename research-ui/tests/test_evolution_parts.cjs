@@ -29,16 +29,29 @@ assert.ok(first);
 state.draft.entry_candles = P.placeBox('entry_candles', b(30, 31));
 assert.strictEqual(state.draft.extra_entry_candles.length, 1);
 assert.strictEqual(state.draft.extra_entry_candles[0].id, first);
-// Overlapping the extra -> that box is replaced (same id), nothing added.
+// Mostly overlapping the extra -> that box is replaced (same id), nothing added.
 state.draft.extra_entry_candles[0].note = '第一次';
-state.draft.entry_candles = P.placeBox('entry_candles', b(11, 12));
+state.draft.entry_candles = P.placeBox('entry_candles', b(10, 12));
 assert.strictEqual(state.draft.entry_candles.id, first);
 assert.strictEqual(state.draft.entry_candles.note, '第一次');
 assert.strictEqual(P.boxesOf(state.draft, 'entry_candles').length, 2);
+// Two good-K groups drawn next to each other (sharing one K) or overlapping a little are two boxes (ZPJ 2026-11-15).
+state.draft.entry_candles = P.placeBox('entry_candles', b(12, 14));
+assert.strictEqual(P.boxesOf(state.draft, 'entry_candles').length, 3, 'touching -> added');
+state.draft.entry_candles = P.placeBox('entry_candles', b(40, 50));
+state.draft.entry_candles = P.placeBox('entry_candles', b(48, 60));
+assert.strictEqual(P.boxesOf(state.draft, 'entry_candles').length, 5, 'a small overlap (2 of 10) -> added');
+state.draft.entry_candles = P.placeBox('entry_candles', b(44, 52));
+assert.strictEqual(P.boxesOf(state.draft, 'entry_candles').length, 5, 'redrawing over most of a box -> that box is changed');
+state.draft.entry_candles = P.placeBox('entry_candles', b(31, 31));
+assert.strictEqual(P.boxesOf(state.draft, 'entry_candles').length, 6, 'a one-K box at the edge of another -> added');
+state.draft.entry_candles = P.placeBox('entry_candles', b(31, 31));
+assert.strictEqual(P.boxesOf(state.draft, 'entry_candles').length, 6, 'the same one K again -> changed, not added');
+
 // Primary deleted -> first extra promoted.
 state.draft.entry_candles = null;
 P.promoteBoxes(state.draft);
-assert.ok(state.draft.entry_candles && state.draft.extra_entry_candles.length === 0);
+assert.ok(state.draft.entry_candles && state.draft.extra_entry_candles.length === 4, "6 boxes, primary deleted -> 1 promoted + 4 extras");
 
 // Preview counts follow the server grouping.
 const H = 3600;

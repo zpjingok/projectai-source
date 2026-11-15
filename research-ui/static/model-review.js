@@ -69,6 +69,23 @@
     } finally { clearTimeout(timer); }
   }
 
+  // Big read-only lists (card list ~16 MB, ledger ~2.5 MB): keep the last reply with its ETag and ask
+  // "changed since?" — the server answers 304 with no body when not, so nothing is downloaded or parsed again
+  // (2026-11-15). The returned object is shared: callers must not modify it.
+  const etagCache = new Map();
+  async function apiCached(path) {
+    const hit = etagCache.get(path), controller = new AbortController(), timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const r = await fetch(path, { cache: 'no-store', signal: controller.signal, headers: hit ? { 'If-None-Match': hit.etag } : {} });
+      if (r.status === 304 && hit) return hit.body;
+      let body = null; try { body = await r.json(); } catch (_) {}
+      if (!r.ok) throw new Error(String(r.status) + (body?.error ? ': ' + body.error : ''));
+      const etag = r.headers?.get?.('ETag');
+      if (etag) etagCache.set(path, { etag, body }); else etagCache.delete(path);
+      return body;
+    } finally { clearTimeout(timer); }
+  }
+
   // ---- list & filters ----------------------------------------------------
   // search text: code, name, TF pairs, trigger TF, side, gear label
   const searchText = c => [c.symbol, String(c.symbol || '').replace('KQ.i@', ''), c.name, shortName(c.name), pairText(c), c.micro_tf,
@@ -142,8 +159,9 @@
     return null;
   }
 
-  // The card list is ~14 MB: concurrent callers share one download, and a list fetched in the last 15 s is
-  // reused (page start + entering the mode used to download it twice). force: data changed, always refetch.
+  // The card list is ~16 MB: concurrent callers share one download, and a list fetched in the last 15 s is
+  // reused (page start + entering the mode used to download it twice). force: data changed, always ask the server
+  // (an unchanged list still comes back as a body-less 304, see apiCached).
   let listInFlight = null, listAt = 0;
   const prefetched = new Map(), PREFETCH_TTL = 20000;  // next-card prefetch (see fetchCard)
   async function refreshList({ silent = false, force = false } = {}) {
@@ -154,10 +172,10 @@
     return listInFlight;
   }
   async function loadList({ silent = false } = {}) {
-    try { state.list = await api('/api/model-review/cards'); state.error = null; listAt = Date.now(); }
+    try { state.list = await apiCached('/api/model-review/cards'); state.error = null; listAt = Date.now(); }
     catch (err) { state.error = '模型复盘列表读取失败：' + err.message; if (!silent) toast(state.error); }
     try {
-      const led = await api('/api/live-monitor/ledger');
+      const led = await apiCached('/api/live-monitor/ledger');
       state.ledgerRows = led?.rows || [];
       state.ledgerBySignal = Object.fromEntries(state.ledgerRows.filter(r => r.signal_id).map(r => [r.signal_id, r]));
     } catch (_) { /* the queue still works without the ledger */ }
@@ -570,7 +588,18 @@
 
   // ---- paper-ledger position of each card (shown on the queue rows; ZPJ 2026-11-09) ----
   // The ledger's own numbers: status, R and the % move from entry to exit (or to the last price while open).
+  // The queue's filter counters call position() many times per card over 15k+ cards on every redraw: remember each
+  // card's answer until the card list or the ledger is replaced (2026-11-15).
+  let posCache = { list: null, led: null, map: new WeakMap() };
   function position(c) {
+    if (!c || typeof c !== 'object') return positionUncached(c);
+    if (posCache.list !== state.list || posCache.led !== state.ledgerBySignal) posCache = { list: state.list, led: state.ledgerBySignal, map: new WeakMap() };
+    if (posCache.map.has(c)) return posCache.map.get(c);
+    const v = positionUncached(c);
+    posCache.map.set(c, v);
+    return v;
+  }
+  function positionUncached(c) {
     // The server re-checks open ledger trades against the newest bars; a stale ledger's frozen profit is not shown.
     if (c?.result?.ledger_stale) return { status: c.result.status, pct: c.result.pct ?? null, R: c.result.R, reason: c.result.reason, stale: true };
     for (const p of c?.pairs || []) {
@@ -599,7 +628,7 @@
   // Full-page paper-ledger dashboard (like the mockup's Paper ledger tab) over the workspace; Esc / ✕ returns to the review.
   async function openLedgerPage() {
     state.ledgerPage = true; renderLedgerPage();
-    try { state.ledgerData = await api('/api/live-monitor/ledger'); state.ledgerError = null;
+    try { state.ledgerData = { ...(await apiCached('/api/live-monitor/ledger')) }; state.ledgerError = null;
       try { state.ledgerData.shadow = await api('/api/live-monitor/shadow-ledgers'); } catch (_) { /* server not restarted yet: no shadow section */ } }
     catch (err) { state.ledgerError = err.message; }
     if (state.ledgerPage) renderLedgerPage();
@@ -1114,7 +1143,9 @@
     if (target) void enter(target.id);   // enter() waits until the workbench has finished starting
   }
   function start() {
-    bindEvents(); void refreshList({ silent: true }); startFromHash();
+    // The card list (~16 MB) and the ledger are only needed for the badge and the chart's signal marks: fetch them
+    // once the workbench has drawn its first chart, so they don't compete with it (2026-11-15).
+    bindEvents(); void waitReady().then(() => refreshList({ silent: true })); startFromHash();
     root.addEventListener?.('hashchange', () => startFromHash());
   }
   if (typeof document !== 'undefined') {

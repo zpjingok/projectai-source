@@ -205,7 +205,9 @@ def render(rows, project: Path):
         dataset["last"] = max(dataset["last"], last)
         dataset["statuses"].add(str(item.get("status", "unknown")))
         dataset["versions"].add(str(item.get("version", "unknown")))
-        dataset["manifests"].add(str(item["manifest"]))
+        manifest_ref = item.get("manifest") or item.get("path")
+        if manifest_ref:
+            dataset["manifests"].add(str(manifest_ref))
 
     for (source, product), item in sorted(products.items()):
         cells = ["＋".join(sorted(item["sources"])), product, "、".join(sorted(item["symbols"])), item["last"] or "—"]

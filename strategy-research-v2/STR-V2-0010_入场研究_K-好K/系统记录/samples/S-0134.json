@@ -88,7 +88,9 @@
   "entry_region": null,
   "research_meta": {
     "family": "",
-    "groups": [],
+    "groups": [
+      "K1"
+    ],
     "main_ma": [],
     "aux_ma": [],
     "event_id": "",
@@ -120,13 +122,13 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": false,
-    "policy": "complete_only_1d_to_2d",
-    "series_kind": "weighted_index",
     "open_interest_semantics": "exchange_open_interest",
-    "rule_version": "tianqin-index-aggregation/v2-gap-aware",
     "parent_versions": {
       "1d": "20261101_213417_2275210f_resolution"
-    }
+    },
+    "policy": "complete_only_1d_to_2d",
+    "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+    "series_kind": "weighted_index"
   },
   "review_flags": [
     "current_session_template_not_historical_proof",
@@ -137,12 +139,107 @@
   "conflicts": [],
   "id": "S-0134",
   "strategy_id": "STR-V2-0010",
-  "revision": 1,
+  "revision": 4,
   "deleted": false,
   "created_at": "2026-11-10T03:31:05.371367Z",
-  "updated_at": "2026-11-10T03:31:05.371367Z",
+  "updated_at": "2026-11-15T10:17:26.084419Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_KQ.i@CZCE.SA_2d_41c3f51884cdad133a4b-f3e8b0307b203ebb9e04fd84.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-15T10:07:12.129346Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K1"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-15T10:13:36.673681Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K1"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K1",
+              "顶分型"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "confirmed_at": "2026-11-15T10:17:26.084409Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K1",
+              "顶分型"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K1"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

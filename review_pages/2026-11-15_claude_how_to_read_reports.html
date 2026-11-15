@@ -1,0 +1,148 @@
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Our Reports</title>
+<style>
+:root{
+  --bg:#f7f6f2;--card:#ffffff;--ink:#1d1d1b;--mute:#6b6a64;--line:#e3e1da;
+  --accent:#2f5d8a;--good:#2e7d4f;--bad:#b3402e;--warn:#a26a00;--chip:#eef2f7;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141413;--card:#1d1d1b;--ink:#ecebe6;--mute:#a3a198;--line:#33322e;
+  --accent:#7fb0e0;--good:#6cc290;--bad:#ef8a76;--warn:#e0b04d;--chip:#232a33;color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#141413;--card:#1d1d1b;--ink:#ecebe6;--mute:#a3a198;--line:#33322e;
+  --accent:#7fb0e0;--good:#6cc290;--bad:#ef8a76;--warn:#e0b04d;--chip:#232a33;color-scheme:dark;}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Segoe UI",Roboto,sans-serif;}
+.wrap{max-width:860px;margin:0 auto;padding:28px 18px 60px;}
+h1{font-size:1.7rem;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:1.15rem;margin:0 0 2px}
+.zh{color:var(--mute);font-size:.85em;font-weight:400}
+.zhb{display:block;color:var(--mute);font-size:.86em;margin-top:2px}
+.lede{color:var(--mute);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+.check{border-left:4px solid var(--accent)}
+.check ol{margin:8px 0 0;padding-left:1.3em}
+.check li{margin:6px 0}
+.num{font-variant-numeric:tabular-nums;font-weight:600}
+.row{display:grid;grid-template-columns:7.5em 1fr;gap:4px 12px;margin-top:8px}
+.row b{color:var(--mute);font-weight:600;font-size:.9em}
+.ex{background:var(--chip);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:.95em}
+.lie{color:var(--bad)}
+.ok{color:var(--good)}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);padding:1px 5px;border-radius:4px}
+.tag{display:inline-block;font-size:.75em;padding:1px 8px;border-radius:99px;background:var(--chip);color:var(--accent);margin-left:6px;vertical-align:2px}
+.bar{height:10px;border-radius:5px;background:var(--line);position:relative;margin:10px 0 4px}
+.bar span{position:absolute;top:0;height:10px;border-radius:5px}
+.small{font-size:.85em;color:var(--mute)}
+.foot{color:var(--mute);font-size:.85em;margin-top:28px}
+@media (max-width:520px){.row{grid-template-columns:1fr}.row b{margin-top:6px}}
+</style>
+
+<div class="wrap">
+<h1>Reading Our Reports <span class="zh">怎么看我们的报告</span></h1>
+<p class="lede">Every number below comes from our own runs (sources in grey). Learn these 10, and you can judge an agent's report yourself.<span class="zhb">下面每个数字都来自我们自己的 run（灰字是出处）。看懂这 10 个，就能自己判断 agent 的报告靠不靠谱。</span></p>
+
+<div class="card check">
+<h2>The 6-question checklist <span class="zh">拿到报告先问这 6 句</span></h2>
+<ol>
+<li><b>After 2 ticks of cost, is it still positive?</b> <span class="zh">扣 2 tick 还赚吗？</span></li>
+<li><b>Does it beat random entries in the same environment, by z ≥ 2?</b> <span class="zh">比同环境随机入场好，z ≥ 2 吗？</span></li>
+<li><b>How many versions were tried before this one?</b> <span class="zh">这是试了第几个版本？</span></li>
+<li><b>Is the profit spread out, or 2–3 symbols?</b> <span class="zh">钱是分散的，还是两三个品种挣的？</span></li>
+<li><b>Could the result come from the definition itself?</b> <span class="zh">这个结果会不会是定义本身带出来的？</span></li>
+<li><b>Was it reproduced from the JSON, with data cut at the entry bar?</b> <span class="zh">有人从 JSON 复现过、截断到入场那根测过偷看吗？</span></li>
+</ol>
+</div>
+
+<div class="card">
+<h2>1 · R — the unit of risk <span class="zh">R：一份风险</span></h2>
+<div class="row">
+<b>What</b><div>1R = distance from entry to stop. +2R = you made twice what you risked. Lets us add trades across symbols.<span class="zhb">1R = 入场到止损的距离。+2R = 赚了两倍的风险。这样不同品种的单才能加在一起比。</span></div>
+<b>Real case</b><div class="ex">Crude oil (sc) 240m→60m short, 11-09: entry <span class="num">623.2</span>, stop <span class="num">631.5</span> → 1R = <span class="num">8.3</span> pts. Exit result <span class="num">+2.80R</span>.<span class="zhb">原油空单：1R = 8.3 点，最后 +2.80R。<span class="small">（live_monitor/state/positions.json）</span></span></div>
+<b class="lie">When it lies</b><div>A huge R number on a tiny stop. If the stop is 3 ticks, slippage alone eats 1R.<span class="zhb">止损很薄时 R 数字很好看，但滑点一下就吃掉 1R。</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>2 · Cost in R <span class="zh">成本换算成 R</span></h2>
+<div class="row">
+<b>How</b><div>cost in R = ticks of cost ÷ stop size in ticks. Same 2 ticks, very different damage.<span class="zhb">成本 R = 成本 tick 数 ÷ 止损 tick 数。同样 2 tick，伤害差很多。</span></div>
+<b>Real case</b><div class="ex">Tin (sn) 10m stop = <span class="num">371</span> ticks → 2 ticks ≈ <span class="num">0.005R</span>. Lithium (lc) 10m stop = <span class="num">17</span> ticks → 2 ticks ≈ <span class="num">0.12R</span> per trade: a −1.00R loss became −1.118R.<span class="zhb">锡止损 371 tick，成本几乎为零；碳酸锂止损 17 tick，每笔多亏 0.12R。这就是为什么要"小周期止损 ≥14 tick"。</span></div>
+<b class="lie">When it lies</b><div>A small edge (+0.06R/trade, F-05) can disappear completely on thin-stop symbols.<span class="zhb">每笔只有 +0.06R 的优势（F-05），在薄止损品种上会被成本全吃掉。</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>3 · Same-environment random entry <span class="zh">同环境随机入场</span></h2>
+<div class="row">
+<b>What</b><div>Same symbols, same trend filter, same exit — but entry bar picked at random. If the strategy can't beat this, the entry trigger adds nothing; the trend did the work.<span class="zhb">同样品种、同样趋势过滤、同样离场，只是入场那根随便挑。打不过它，说明赚钱的是趋势本身，不是入场信号。</span></div>
+<b>Real case</b><div class="ex">60m, 2 ticks: random direction <span class="num">+0.117</span> → plain trend-following <span class="num">+0.201</span> → strategy environment <span class="num">+0.297</span> → strategy signal <span class="num">+0.363</span> R/trade. Each step adds only 0.07–0.10R.<span class="zhb">每加一层只多 0.07~0.10R：利润主要来自"顺势"本身。<span class="small">（F-01，Run 56）</span></span></div>
+<b class="ok">Note</b><div>Losing to random is not a death sentence (D-10): it says "where" the money comes from.<span class="zhb">打不过随机不等于判死刑（D-10），它告诉你钱从哪来。</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>4 · z — is the gap bigger than noise? <span class="zh">z：差距比噪声大多少倍</span></h2>
+<div class="row">
+<b>How</b><div>z = (strategy − random) ÷ standard error. z ≥ 2 ≈ "would happen by luck about 1 time in 40".<span class="zhb">z = 差距 ÷ 噪声。z ≥ 2 大约是"靠运气 40 次出现 1 次"。</span></div>
+<b>Real case</b><div class="ex">10m gear (P-G10m): z = <span class="num">2.16</span> → passes the bar. But it was the best of <span class="num">32</span> versions tested. With 32 tries, pure luck alone would push about <span class="num">1</span> version past z ≥ 2 (32 × ~2.3%).<span class="zhb">10m 齿轮 z 2.16 过了门槛，但它是 32 个版本里挑出来的最好的那个；试 32 次，纯靠运气大约也会有 1 个过 2。所以它只算"候选"，交给前向账本裁判。<span class="small">（Run 69 / 71）</span></span></div>
+<b class="lie">When it lies</b><div>Many tries + report only the winner = fake z. That's why D-61 says: count how many times you looked.<span class="zhb">试很多次只报最好的那个，z 就是假的。所以 D-61 要求记"看了几次"。</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>5 · Concentration <span class="zh">利润集中度</span></h2>
+<div class="row">
+<b>What</b><div>What share of the profit comes from the top 1–3 symbols, or the top 1% of trades.<span class="zhb">利润有多少来自前 1~3 个品种，或最大的 1% 的单子。</span></div>
+<b>Real case</b><div class="ex">P-G10m: sc / lc / IM = <span class="num">106%</span> of profit — the other 12 symbols together lost money. Run 80 short-segment: <span class="num">83%</span> of profit from the biggest 1% of trades.<span class="zhb">P-G10m 三个品种挣了 106%，其余 12 个合起来是亏的。<span class="small">（Run 71、Run 80）</span></span></div>
+<b class="ok">Note</b><div>Trend systems are fat-tailed by nature (ZPJ: "有行情就做"). Concentration isn't fatal — but test on symbols not used in design.<span class="zhb">趋势系统天生肥尾，集中不是死罪；但要在没参与设计的品种上再看一次。</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>6 · Drawdown, compared fairly <span class="zh">回撤要"同等回撤下"比</span></h2>
+<div class="row">
+<b>How</b><div>Shrink position until both versions have the same max drawdown, then compare profit (D-18).<span class="zhb">把仓位缩到两者最大回撤一样，再比收益（D-18）。</span></div>
+<b>Real case</b><div class="ex">No-half-exit exits had <span class="num">1.3–1.44×</span> the absolute drawdown, but at equal drawdown still made <span class="num">+40–70%</span> more.<span class="zhb">不平半仓的离场绝对回撤大 1.3~1.44 倍，但缩到同等回撤后仍多赚 40%~70%。<span class="small">（Run 60 / 61）</span></span></div>
+<b class="lie">When it lies</b><div>Judging only absolute drawdown kills a better system that just needs a smaller size.<span class="zhb">只看绝对回撤，会错杀"更好、只是要小一点仓位"的方案。</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>7 · AUC — can it tell the two groups apart? <span class="zh">AUC：分得开吗</span></h2>
+<div class="row">
+<b>What</b><div>Pick one of ZPJ's samples and one ordinary chart at random: AUC = chance the measure ranks ZPJ's higher. 0.5 = coin flip, 1.0 = perfect.<span class="zhb">随便拿一个 ZPJ 样本、一个普通图，AUC = 这个量把样本排在前面的概率。0.5 = 抛硬币。</span></div>
+<b>Real case</b><div class="ex">Run 87: fancy "pull-apart" measures AUC <span class="num">0.67–0.69</span>, but plain "peak gap ÷ ATR" already gets <span class="num">0.679</span>. The fancy ruler added no information.<span class="zhb">花哨的尺子 0.67~0.69，最简单的"峰值间距 ÷ ATR"就有 0.679——复杂的没多出信息。</span></div>
+<b class="lie">When it lies</b><div>Recognising your charts ≠ making money (D-13). AUC says "looks like", not "will profit".<span class="zhb">认得出 ≠ 能赚钱（D-13）。AUC 只说"像不像"。</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>8 · Results the definition creates <span class="zh">定义自己带出来的结果</span> <span class="tag">found today</span></h2>
+<div class="row">
+<b>What</b><div>Sometimes the comparison group fails the test simply because of how it's defined, so the big z is automatic.<span class="zhb">有时对照组过不了，只是因为定义本身，z 再大也是白给的。</span></div>
+<b>Real case</b><div class="ex">Run 89: two-stage bulge structure found in <span class="num">78.9%</span> of ZPJ's samples vs <span class="num">44.8%</span> of random bars (z +13.8). Looks great — but ZPJ always marks the bar <i>after</i> a pullback, while half of random bars are mid-expansion and fail by definition. The fair comparison, gear signals (also after a pullback): <span class="num">75.4%</span>. Almost the same.<span class="zhb">正例 78.9% 对随机 44.8%（z +13.8）看起来很强，但 ZPJ 标的本来就是回调结束那根，随机点有一半还在拉开，按定义就过不了。公平的对照是同样"回调后"才出信号的齿轮：75.4%，几乎一样。<span class="small">（Claude Run 105）</span></span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>9 · Look-ahead (peeking) <span class="zh">偷看未来</span> <span class="tag">tested today</span></h2>
+<div class="row">
+<b>What</b><div>A signal that secretly uses a bar that hadn't closed yet. Backtests look amazing; live trading never matches.<span class="zhb">信号偷偷用了还没收盘的 K。回测好看，实盘永远对不上。</span></div>
+<b>How we test</b><div>Cut all data at the entry bar's close, rerun, and check the trade is still there with the same price and stop. Control: cut one bar earlier → the trade must vanish.<span class="zhb">把数据截到入场那根收盘，重跑，看那笔单还在不在、价格止损一不一样。对照：再早截一根，那笔单必须消失。</span></div>
+<b>Trap</b><div>Daily bars are labelled 00:00 but finish at 15:00, and last night's session belongs to them. A daily-trigger strategy is where peeking hides.<span class="zhb">日线标的是 00:00，实际 15:00 才收，前一晚夜盘也算在里面——用日线触发的策略最容易在这里偷看。</span></div>
+</div>
+</div>
+
+<div class="card">
+<h2>10 · Small samples are mostly noise <span class="zh">样本少，基本是噪声</span></h2>
+<div class="row">
+<b>What</b><div>With fat-tailed exits, one trade swings about ±3R. Early forward results tell you almost nothing.<span class="zhb">肥尾离场下，一笔单上下大约 ±3R。前向开头几笔几乎说明不了什么。</span></div>
+<b>Real case</b><div class="ex">Main shadow portfolio (X-CH3, cap 7): history says <span class="num">+0.47R</span>/trade, spread <span class="num">±3.08R</span>. After 11 trades: expected <span class="num">+5.2R ± 10.2R</span>. Actual: <span class="num">−7.68R</span> — inside normal noise.
+<span class="zhb">主影子组合：历史每笔 +0.47R，单笔波动 ±3.08R。11 笔后预期 +5.2R ± 10.2R，实际 −7.68R，在正常噪声里。<span class="small">（live_monitor/state/shadow_strategy_ledgers.json 滚动 432 笔）</span></span></div>
+<b class="lie">Hard truth</b><div>Even at 100 trades: expected <span class="num">+47R ± 31R</span>. One 100-trade forward test can't prove much alone — it can only catch a system that's clearly broken.<span class="zhb">就算攒满 100 笔，预期也是 +47R ± 31R。100 笔前向单独证明不了太多，主要用来抓"明显坏了"的系统。</span></div>
+</div>
+</div>
+
+<p class="foot">Facts = what the data says. Calculations = numbers from a script's JSON. Guesses = everything else. Keep the three apart.<br><span class="zh">事实 / 计算结果 / 推测，分开说。· Claude 2026-11-15</span></p>
+</div>

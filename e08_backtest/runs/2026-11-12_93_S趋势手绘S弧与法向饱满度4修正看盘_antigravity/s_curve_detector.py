@@ -44,22 +44,28 @@ def _check_smooth_cap_kink_filters(
     tc: int,
     t_peak: int,
     is_fractal_mode: bool = False,
+    trig_type: str = "bar0_preturn_filtered",
 ) -> Tuple[bool, str]:
     """
-    基于 s_layered_random_round1 17 条标注固化的 5 项均线动态顺畅度与防盖帽/防折点硬过滤：
-    1. 二阶段快线禁止多次来回折向（|Δdeg_f| >= 4.0° 的方向翻转次数 s2_zigzag <= 1，防 R11@0, R13, R16, R30）；
-    2. 二阶段快线禁止深度 V 型急折点（5/10 min_deg_f_s2 >= -24.0°，或 min_deg < -20° 且单根折角 > 50°，防 R18, R21, R23@0）；
-    3. 二阶段快线禁止长笔直逆势下压与逆势圆弧上/下盖（neg_bars >= 5 且线性 R² >= 0.82，或长回调 0 bar 仍为负斜率，防 R15, R17, R27）；
-    4. 一阶段禁止中后段阶跃式暴开（max_ddg_s1_late <= 0.14 ATR）或单根断崖急刹（min_ddg_s1 >= -0.36 ATR，防 R13 -17bar, R26）；
-    5. 一阶段禁止慢线首根硬折后全程减速（防 R28, R26, R18），二阶段禁止高位次慢线失速拖累（防 R10@0）。
+    基于 s_layered_random_round1 + round2 标注固化的均线动态顺畅度、防盖帽/防折点及大周期逆势硬过滤（严格只用 t <= J 历史数据，零未来函数）：
+    1. 二阶段快线禁止多次来回折向（s2_zigzag，防 R1#11@0, R1#13, R1#30）；
+    2. 二阶段快线禁止深度 V 型急折点（5/10 内禀斜率 min(vf_s2) < -0.145 ATR 或单根跳变 > 0.55 ATR，防 R1#18, R1#21, R1#23@0）；
+    3. 二阶段快线禁止长笔直逆势下压与逆势圆弧上/下盖（neg_bars >= 5 且线性 R² >= 0.82，或长回调 0 bar 仍为负斜率，防 R1#15, R1#17, R1#27）；
+    4. 一阶段禁止中后段阶跃式暴开（max_ddg_s1_late <= 0.14 ATR）或单根断崖急刹（min_ddg_s1 >= -0.36 ATR，防 R1#13 -17bar, R1#26）；
+    5. 禁止大周期 MA60/120 双重逆势压顶（v60 < -0.042 且 v120 < -0.010 且 c_ma120 < -1.50 ATR，除非 bar0 强突破 vf[J] >= 0.13，防 R2#12, R2#17, R2#18, R2#30）；
+    6. m1_preturn 慢档（f >= 20）收盘离快线距离 c_mf[J] >= 0.25 ATR（防 R2#21 入场快线不够敏感）；
+    7. bar0_preturn_filtered 5/10 快线加速力度（vf[J] >= 0.15 或 c_mf[J] >= 0.35，防 R2#09）及一阶段起涨点防急坠反弹（防 R2#19）；
+    8. 鼓包内禁止连续 >= 4 根极小十字星平顶横盘（|close - open| <= 0.05 ATR，防 R2#10）；
+    9. m2_fractal_v0 分型提前入场必须有二阶段腰部回弯（min(vf_s2) <= 0.08/0.05 ATR，防 R2#30）且当根快线不继续加速背离（dvf[J] >= -0.035 ATR，防 R2#26）。
     """
     at = float(pv.A[J])
     vf = pv.vf / at
     vs = pv.vs / at
     dg = vf - vs
 
-    i0 = max(0, J - 55)
-    i1 = min(ser["n"] - 1, J + 16)
+    # 严格截断至决策 K 线 J（[J - 71 .. J]，严禁使用 J 之后的任何未来 K 线）
+    i0 = max(0, J - 71)
+    i1 = J
     bars = ser["prep"]["_bars"][i0 : i1 + 1]
     lo = min(float(b["low"]) for b in bars)
     hi = max(float(b["high"]) for b in bars)
@@ -68,8 +74,8 @@ def _check_smooth_cap_kink_filters(
             arr = [float(v) for v in ser["M"][ma][i0 : i1 + 1] if np.isfinite(v)]
             if arr:
                 lo, hi = min(lo, min(arr)), max(hi, max(arr))
-    dy = 339.0 / max(hi - lo, 1e-9)
-    dx = 864.0 / float(max(i1 - i0 + 1, 1))
+    dy = 318.0 / max(hi - lo, 1e-9)
+    dx = 852.0 / 72.0
 
     Mf = ser["M"][f]
     deg_f = [float(np.degrees(np.arctan2(side * (Mf[t] - Mf[t - 1]) * dy, dx))) for t in range(tc, J + 1)]
@@ -77,22 +83,26 @@ def _check_smooth_cap_kink_filters(
     deg_f_s2 = deg_f[rel_peak:]
     ddeg_f_s2 = np.diff(deg_f_s2)
 
+    vf_s2_with_tp = vf[t_peak : J + 1]
+    dvf_s2 = np.diff(vf_s2_with_tp)
+    dvf_thr = 0.032 if is_fractal_mode else 0.025
+    sig_dvf2 = [x for x in dvf_s2 if abs(x) >= dvf_thr]
+    zz_intr = sum(1 for a, b in zip(sig_dvf2[:-1], sig_dvf2[1:]) if a * b < 0)
+
     flat_waist = len(deg_f_s2) > 1 and max(abs(x) for x in deg_f_s2[1:]) <= 6.0
-    zigzag_thr = 4.6 if (is_fractal_mode and flat_waist) else 4.0
+    zigzag_thr = 4.6 if (is_fractal_mode and flat_waist) else 4.2
     sig_ddeg2 = [x for x in ddeg_f_s2 if abs(x) >= zigzag_thr]
     s2_zigzag = sum(1 for a, b in zip(sig_ddeg2[:-1], sig_ddeg2[1:]) if a * b < 0)
-    if s2_zigzag >= 2:
+    if s2_zigzag >= 2 or (f == 10 and zz_intr >= 2):
         return False, "s2_zigzag"
-
-    min_deg_f_s2 = float(np.min(deg_f_s2))
-    max_ddeg_f_s2 = float(np.max(np.abs(ddeg_f_s2))) if len(ddeg_f_s2) else 0.0
-    if (f == 5 and min_deg_f_s2 < -30.0) or (
-        not is_fractal_mode and min_deg_f_s2 < -20.0 and max_ddeg_f_s2 > 50.0
-    ):
-        return False, "s2_v_kink"
 
     vf_J = float(vf[J])
     vf_s2 = vf[t_peak + 1 : J + 1]
+    min_vf_s2 = float(np.min(vf_s2)) if len(vf_s2) else 0.0
+    max_dvf_s2 = float(np.max(np.abs(dvf_s2))) if len(dvf_s2) else 0.0
+    if (f == 5 and min_vf_s2 < -0.145) or (not is_fractal_mode and f == 5 and max_dvf_s2 > 0.55):
+        return False, "s2_v_kink"
+
     neg_bars_s2 = int(np.sum(vf_s2 < -0.005))
     mf_s2 = np.array([side * (Mf[t] - Mf[t_peak]) / at for t in range(t_peak, J + 1)])
     if len(mf_s2) >= 4:
@@ -117,19 +127,58 @@ def _check_smooth_cap_kink_filters(
     if max_ddg_s1_late > 0.14 or min_ddg_s1 < -0.36:
         return False, "s1_unsmooth_open"
 
-    vs_s1 = vs[tc + 1 : t_peak + 1]
-    if f == 5 and len(vs_s1) >= 4:
-        vs_jump1 = float(vs_s1[0] - vs[tc])
-        if vs_jump1 >= 0.16 and float(vs_s1[-1]) < 0.85 * float(np.max(vs_s1)):
-            return False, "s1_vs_kink_then_decel"
+    C = ser["C"]
+    all_bars = ser["prep"]["_bars"]
+    c_mf_J = float(side * (C[J] - Mf[J]) / at)
+    dvf_0 = float(vf[J] - vf[J - 1])
+    v60_0 = (
+        float(side * (ser["M"][60][J] - ser["M"][60][J - 1]) / at)
+        if (60 in ser["M"] and np.isfinite(ser["M"][60][J]) and np.isfinite(ser["M"][60][J - 1]))
+        else 0.0
+    )
+    v120_0 = (
+        float(side * (ser["M"][120][J] - ser["M"][120][J - 1]) / at)
+        if (120 in ser["M"] and np.isfinite(ser["M"][120][J]) and np.isfinite(ser["M"][120][J - 1]))
+        else 0.0
+    )
+    c120_0 = (
+        float(side * (C[J] - ser["M"][120][J]) / at)
+        if (120 in ser["M"] and np.isfinite(ser["M"][120][J]))
+        else 0.0
+    )
 
-    s_next = {5: 10, 10: 20, 20: 35}.get(s)
-    if s_next is not None and s_next in ser["M"]:
-        v_sn_s1 = [side * (ser["M"][s_next][t] - ser["M"][s_next][t - 1]) / at for t in range(tc + 1, t_peak + 1)]
-        v_sn_s2 = [side * (ser["M"][s_next][t] - ser["M"][s_next][t - 1]) / at for t in range(t_peak + 1, J + 1)]
-        g_s_sn_J = side * (ser["M"][s][J] - ser["M"][s_next][J]) / at
-        if max(v_sn_s1) >= 0.25 and min(v_sn_s2) <= 0.62 * max(v_sn_s1) and g_s_sn_J >= 1.50:
-            return False, "snext_decel_drag"
+    if v60_0 < -0.042 and v120_0 < -0.010 and c120_0 < -1.50:
+        if not (trig_type == "bar0_preturn_filtered" and vf_J >= 0.13):
+            return False, "macro_counter_60_120"
+
+    if trig_type == "m1_preturn" and f >= 20 and c_mf_J < 0.25:
+        return False, "m1_fast_insensitive"
+
+    if trig_type == "bar0_preturn_filtered" and f == 5:
+        if vf_J < 0.15 and c_mf_J < 0.35:
+            return False, "bar0_fast_weak"
+        if (t_peak - tc) >= 3:
+            if float(vf[tc] - vf[tc + 1]) > 0.25 and float(vf[tc + 2] - vf[tc + 1]) > 0.12:
+                return False, "s1_tc_dip_rebound"
+
+    bodies_bulge = [abs(float(all_bars[t]["close"]) - float(all_bars[t]["open"])) / at for t in range(tc + 1, J)]
+    max_doji_run = 0
+    cur_run = 0
+    for b_atr in bodies_bulge:
+        if b_atr <= 0.05:
+            cur_run += 1
+            if cur_run > max_doji_run:
+                max_doji_run = cur_run
+        else:
+            cur_run = 0
+    if max_doji_run >= 4:
+        return False, "s1_flat_doji_plateau"
+
+    if is_fractal_mode or trig_type == "m2_fractal_v0":
+        if dvf_0 < -0.035:
+            return False, "m2_fast_still_accelerating_away"
+        if min_vf_s2 > (0.08 if f == 5 else 0.05):
+            return False, "m2_no_waist_dip"
 
     return True, "OK"
 
@@ -234,8 +283,9 @@ def check_fractal_turn_v0(
     g_J = float(g_arr[J])
     keep = g_J / max(g_peak, 1e-6)
     drop = g_peak - g_J
-    if not (0.65 <= g_peak <= 3.25 and 0.15 <= keep <= 0.76 and drop >= 0.24 and float(g_arr[J] - g_arr[J - 1]) < 0.0):
-        return None, "pinch_m2"
+    if not (0.65 <= g_peak <= 3.25 and 0.15 <= keep <= 0.62 and drop >= 0.35 and float(g_arr[J] - g_arr[J - 1]) < 0.0):
+        if not (f == 10 and 0.90 <= g_peak <= 3.25 and 0.15 <= keep <= 0.76 and drop >= 0.24 and float(g_arr[J] - g_arr[J - 1]) < -0.04):
+            return None, "pinch_m2"
 
     vf_s1 = vf_arr[tc + 1 : t_peak + 1]
     vs_seg = vs_arr[tc + 1 : J + 1]
@@ -280,7 +330,9 @@ def check_fractal_turn_v0(
     if sum(1 for a, b in zip(asg_nz, asg_nz[1:]) if a != b) > 2:
         return None, "vf_wiggles_m2"
 
-    ok_sm, rsn_sm = _check_smooth_cap_kink_filters(ser, pv, J, f, s, side, tc, t_peak, is_fractal_mode=True)
+    ok_sm, rsn_sm = _check_smooth_cap_kink_filters(
+        ser, pv, J, f, s, side, tc, t_peak, is_fractal_mode=True, trig_type="m2_fractal_v0"
+    )
     if not ok_sm:
         return None, rsn_sm
 
@@ -702,13 +754,13 @@ def check_s_trend_signal(
         if not (pixel_ok or (has_mid_base and intr_ok)):
             return None, "flat_or_small_bulge"
 
+    trig_type = "m1_preturn" if is_m1_preturn else "bar0_preturn_filtered"
     ok_sm, rsn_sm = _check_smooth_cap_kink_filters(
-        ser, pv, J, f, s, side, tc, t_peak, is_fractal_mode=False
+        ser, pv, J, f, s, side, tc, t_peak, is_fractal_mode=False, trig_type=trig_type
     )
     if not ok_sm:
         return None, rsn_sm
 
-    trig_type = "m1_preturn" if is_m1_preturn else "bar0_preturn_filtered"
     return {
         "trigger_type": trig_type,
         "has_mid_base": bool(has_mid_base),

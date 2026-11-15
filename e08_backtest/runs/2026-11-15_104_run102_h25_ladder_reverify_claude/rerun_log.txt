@@ -1,0 +1,30 @@
+Saved /Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-15_104_run102_h25_ladder_reverify_claude/run102_results.json and /Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-15_104_run102_h25_ladder_reverify_claude/report.md
+Causal check: {"checked_decision_points": 77, "total_feature_dict_comparisons": 2772, "causal_mismatches": 0, "mutated_peek_checks": 77, "mutated_peek_caught": 77, "mutated_catch_rate": 1.0}
+Part A1 (all 335, sqrt_s_scaled_f):
+  Fixed3 (5-10,10-20,20-35)                 : 181/335 ( 54.0%) rand= 17.6% lift=3.06x
+  AddSlow5_All (Fixed3 + 35-50 + 50-60)     : 200/335 ( 59.7%) rand= 21.6% lift=2.76x
+  AddSlow5_Shallowest (刻画B 最浅未反穿)           : 199/335 ( 59.4%) rand= 21.6% lift=2.76x
+  only 5-10                                 :  61/335 ( 18.2%) rand=  8.9% lift=2.04x
+  only 10-20                                :  90/335 ( 26.9%) rand=  5.8% lift=4.64x
+  only 20-35                                :  38/335 ( 11.3%) rand=  4.1% lift=2.75x
+  only 35-50                                :  26/335 (  7.8%) rand=  4.3% lift=1.81x
+  only 50-60                                :   9/335 (  2.7%) rand=  1.5% lift=1.76x
+Part A2 (6 modules ablation, all 335):
+  Base_Skeleton_5Pairs                         : 200/335 ( 59.7%) rand=21.61% lift=2.76x
+  + M1_PerpAngle (法向饱满度与张收角)                   :  82/335 ( 24.5%) rand= 6.46% lift=3.79x
+  + M2_StartPinch (起点均线收敛)                     : 194/335 ( 57.9%) rand=20.68% lift=2.8x
+  + M3_Stage1Clean (一阶段零锯齿)                    : 154/335 ( 46.0%) rand=15.70% lift=2.93x
+  + M4_SlowNoDecel (慢线不减速)                     : 125/335 ( 37.3%) rand= 9.89% lift=3.77x
+  + M5_Stage2Smooth (二阶段无下盖/无急折)               : 194/335 ( 57.9%) rand=18.23% lift=3.18x
+  + M6_GoodK_v22 (好K H-22/H-23 v2.2)           : 107/335 ( 31.9%) rand= 5.88% lift=5.43x
+  + M2 + M5 (起点收敛 + 二阶段无下盖)                    : 189/335 ( 56.4%) rand=17.68% lift=3.19x
+  + M2 + M5 + M6 (精简三模块组合)                     : 102/335 ( 30.4%) rand= 5.71% lift=5.34x
+  + All_6_Modules (6模块全开)                      :  20/335 (  6.0%) rand= 0.79% lift=7.57x
+  Frozen_v2_20Gates (现役20道硬门槛固定三对)             :  10/335 (  3.0%) rand= 0.08% lift=36.71x
+  Frozen_v2_20Gates_5Pairs (现役20道硬门槛扩五对)       :  10/335 (  3.0%) rand= 0.08% lift=36.71x
+Part B (H-27 vs Layer2 on Round 2 blind 30):
+  Layer2_v2_frozen    : {'spearman_rho_layers_vs_zpj_ok': 0.4616, 'spearman_rho_pts_vs_zpj_ok': 0.5115, 'by_tier': {'3层': {'n': 10, 'zpj_ok': 10, 'pass_rate': 1.0}, '2层': {'n': 10, 'zpj_ok': 7, 'pass_rate': 0.7}, '1层': {'n': 10, 'zpj_ok': 5, 'pass_rate': 0.5}}}
+  H27_N15             : {'spearman_rho_layers_vs_zpj_ok': 0.3261, 'spearman_rho_score_vs_zpj_ok': 0.4706, 'by_tier': {'3层': {'n': 4, 'zpj_ok': 4, 'pass_rate': 1.0}, '2层': {'n': 11, 'zpj_ok': 9, 'pass_rate': 0.8182}, '1层': {'n': 15, 'zpj_ok': 9, 'pass_rate': 0.6}}}
+  H27_N20             : {'spearman_rho_layers_vs_zpj_ok': 0.3156, 'spearman_rho_score_vs_zpj_ok': 0.4445, 'by_tier': {'3层': {'n': 4, 'zpj_ok': 4, 'pass_rate': 1.0}, '2层': {'n': 7, 'zpj_ok': 6, 'pass_rate': 0.8571}, '1层': {'n': 19, 'zpj_ok': 12, 'pass_rate': 0.6316}}}
+  H27_N30             : {'spearman_rho_layers_vs_zpj_ok': 0.2483, 'spearman_rho_score_vs_zpj_ok': 0.4707, 'by_tier': {'3层': {'n': 4, 'zpj_ok': 4, 'pass_rate': 1.0}, '2层': {'n': 5, 'zpj_ok': 4, 'pass_rate': 0.8}, '1层': {'n': 21, 'zpj_ok': 14, 'pass_rate': 0.6667}}}
+Part C (H-28 G0.50_M1): {'total_directional_bar_checks': 2320924, 'total_session_open_checks': 468124, 'h28_total_hits': 8226, 'per_1000_all_bars': 3.544, 'per_1000_session_open_bars': 17.572, 'h28_in_trend_bg': 7006, 'h28_in_counter_bg': 1220, 'h22_v22_overlap_all': 659, 'h22_v22_overlap_rate_all': 0.0801, 'h22_v22_overlap_in_trend': 649, 'h22_v22_overlap_rate_in_trend': 0.0926, 'h22_or_h23_overlap_rate_in_trend': 0.1524, 'h22_miss_reasons_in_trend': {'t_R4>0.086': 4018, 'c_below_ma5_or_ma10': 3498, 'not_close_ext_3': 3479, 'c_below_ma5': 2736, 'slope20<0.021': 2295, 'slope5_1<-0.15': 1435}}

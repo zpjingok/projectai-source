@@ -1,0 +1,1206 @@
+{
+  "run_id": 100,
+  "note": "One-sample description of STR-V2-0015/S-0405. Not a statistic, not a backtest.",
+  "sample": {
+    "full_id": "STR-V2-0015/S-0405",
+    "sample_sha256": "51fb5c1aeeae1aae3d3e84f8099b455edc73a6e59bd4f7ef6eb20953f3d64f96",
+    "revision": 1,
+    "contract": "tianqin:KQ.i@SHFE.br",
+    "timeframe": "10m",
+    "direction": "long",
+    "groups": [
+      "3-MAs",
+      "MA5-35-50"
+    ],
+    "title": "S Trend 之后 演变 趋势行情",
+    "narrative": "从 20261111-14:50  20261112 21:00 这个区间 是一段 ma35 ma50 ma60 的 strend 行情, 并且 20261112 21:00  收盘 形成了一个好 k \n之后 又演变成 ma50 和 ma120 的 strend + ma20,ma35,ma50 ma60,ma120 的 趋势行情.\n然后 这就是 我们说的 要在趋势中 交易. 在这段趋势中 可以找小级别 或者 小 ma 的 strend + 好k",
+    "dataset_sha256": "9789600a9e0187c616e08c1fba97b114f7a6413388f6a384305abd88cba4f333",
+    "bars": 8334,
+    "last_bar": "11-13 22:50",
+    "marked_window": [
+      "11-11 13:30",
+      "11-13 22:50"
+    ],
+    "good_k": "11-12 21:00",
+    "entry_k": "11-13 21:10",
+    "exit_box": [
+      "11-13 21:00",
+      "11-13 21:40"
+    ],
+    "ma_segments": [
+      {
+        "ma": 35,
+        "from": "11-11 13:30",
+        "to": "11-13 09:10",
+        "role": "evolution_entry_ma"
+      },
+      {
+        "ma": 60,
+        "from": "11-11 21:10",
+        "to": "11-13 09:10",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 50,
+        "from": "11-11 21:10",
+        "to": "11-13 09:00",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 120,
+        "from": "11-11 13:40",
+        "to": "11-13 09:20",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 168,
+        "from": "11-11 13:40",
+        "to": "11-13 09:10",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 50,
+        "from": "11-11 14:50",
+        "to": "11-13 09:00",
+        "role": "evolution_entry_ma"
+      },
+      {
+        "ma": 20,
+        "from": "11-12 09:00",
+        "to": "11-13 22:30",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 35,
+        "from": "11-12 10:40",
+        "to": "11-13 22:30",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 50,
+        "from": "11-12 11:20",
+        "to": "11-13 22:40",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 60,
+        "from": "11-12 13:50",
+        "to": "11-13 22:50",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 120,
+        "from": "11-12 11:00",
+        "to": "11-13 22:40",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 5,
+        "from": "11-13 13:40",
+        "to": "11-13 21:20",
+        "role": "evolution_entry_ma"
+      },
+      {
+        "ma": 3,
+        "from": "11-13 11:20",
+        "to": "11-13 21:20",
+        "role": "evolution_entry_ma"
+      },
+      {
+        "ma": 10,
+        "from": "11-13 11:00",
+        "to": "11-13 21:50",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 20,
+        "from": "11-13 11:10",
+        "to": "11-13 21:50",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 35,
+        "from": "11-13 11:20",
+        "to": "11-13 22:00",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 50,
+        "from": "11-13 11:10",
+        "to": "11-13 22:00",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 60,
+        "from": "11-13 13:30",
+        "to": "11-13 22:00",
+        "role": "evolution_trend_ma"
+      },
+      {
+        "ma": 120,
+        "from": "11-13 10:40",
+        "to": "11-13 22:20",
+        "role": "evolution_trend_ma"
+      }
+    ]
+  },
+  "recognizer_source": {
+    "path": "e08_backtest/runs/2026-11-15_98_run97_kbar_recognizers_reverify_claude/s_kbar_recognizers.py",
+    "sha256": "3bc909f623ddc214c76db3a13d23e2f98086343c8746e98c60e45cd3e0d2de98"
+  },
+  "a_pairs": {
+    "swing_low_anchor": {
+      "time": "11-10 21:00",
+      "low": 14678.0
+    },
+    "pairs": {
+      "MA3-MA5": {
+        "scanned_by_run93_detector": false,
+        "first_cross_up_after_swing_low": "11-10 21:20",
+        "bulge_peak_gap_atr": 0.42,
+        "bulge_peak_time": "11-10 21:40",
+        "crossed_back_at": "11-10 22:00",
+        "good_k_to_entry_k": {
+          "min_gap_atr": -0.35,
+          "min_time": "11-13 09:40",
+          "bars_with_gap_at_or_below_zero": 10,
+          "gap_at_entry_k": 0.54
+        }
+      },
+      "MA5-MA10": {
+        "scanned_by_run93_detector": true,
+        "first_cross_up_after_swing_low": "11-10 21:50",
+        "bulge_peak_gap_atr": 2.48,
+        "bulge_peak_time": "11-11 09:50",
+        "crossed_back_at": "11-11 14:50",
+        "good_k_to_entry_k": {
+          "min_gap_atr": -0.09,
+          "min_time": "11-13 10:30",
+          "bars_with_gap_at_or_below_zero": 3,
+          "gap_at_entry_k": 0.54
+        }
+      },
+      "MA10-MA20": {
+        "scanned_by_run93_detector": true,
+        "first_cross_up_after_swing_low": "11-11 09:10",
+        "bulge_peak_gap_atr": 2.88,
+        "bulge_peak_time": "11-11 10:40",
+        "crossed_back_at": "11-11 21:30",
+        "good_k_to_entry_k": {
+          "min_gap_atr": 0.36,
+          "min_time": "11-12 21:00",
+          "bars_with_gap_at_or_below_zero": 0,
+          "gap_at_entry_k": 1.07
+        }
+      },
+      "MA20-MA35": {
+        "scanned_by_run93_detector": true,
+        "first_cross_up_after_swing_low": "11-11 10:40",
+        "bulge_peak_gap_atr": 3.14,
+        "bulge_peak_time": "11-11 14:40",
+        "crossed_back_at": "11-12 09:30",
+        "good_k_to_entry_k": {
+          "min_gap_atr": 0.62,
+          "min_time": "11-12 22:00",
+          "bars_with_gap_at_or_below_zero": 0,
+          "gap_at_entry_k": 1.21
+        }
+      },
+      "MA35-MA50": {
+        "scanned_by_run93_detector": false,
+        "first_cross_up_after_swing_low": "11-11 14:40",
+        "bulge_peak_gap_atr": 2.81,
+        "bulge_peak_time": "11-11 22:50",
+        "crossed_back_at": null,
+        "contraction_trough_gap_atr": 0.13,
+        "contraction_trough_time": "11-12 14:40",
+        "trough_over_peak": 0.04,
+        "bars_from_trough_to_good_k": 2,
+        "good_k_to_entry_k": {
+          "min_gap_atr": 0.22,
+          "min_time": "11-12 21:00",
+          "bars_with_gap_at_or_below_zero": 0,
+          "gap_at_entry_k": 1.48
+        }
+      },
+      "MA50-MA60": {
+        "scanned_by_run93_detector": false,
+        "first_cross_up_after_swing_low": "11-11 22:40",
+        "bulge_peak_gap_atr": 1.49,
+        "bulge_peak_time": "11-12 13:40",
+        "crossed_back_at": null,
+        "contraction_trough_gap_atr": 0.15,
+        "contraction_trough_time": "11-13 09:10",
+        "trough_over_peak": 0.1,
+        "bars_from_trough_to_good_k": -13,
+        "good_k_to_entry_k": {
+          "min_gap_atr": 0.15,
+          "min_time": "11-13 09:10",
+          "bars_with_gap_at_or_below_zero": 0,
+          "gap_at_entry_k": 0.76
+        }
+      },
+      "MA60-MA120": {
+        "scanned_by_run93_detector": false,
+        "first_cross_up_after_swing_low": "11-10 21:00",
+        "bulge_peak_gap_atr": 0.18,
+        "bulge_peak_time": "11-10 21:00",
+        "crossed_back_at": "11-10 21:20",
+        "good_k_to_entry_k": {
+          "min_gap_atr": 1.29,
+          "min_time": "11-12 21:10",
+          "bars_with_gap_at_or_below_zero": 0,
+          "gap_at_entry_k": 4.37
+        }
+      }
+    }
+  },
+  "b_carrier_timeline": {
+    "11-11 night open": {
+      "time": "11-11 21:00",
+      "MA3-MA5": {
+        "gap_atr": -0.4,
+        "bars_without_cross": 0
+      },
+      "MA5-MA10": {
+        "gap_atr": -0.32,
+        "bars_without_cross": 0
+      },
+      "MA10-MA20": {
+        "gap_atr": 0.52,
+        "bars_without_cross": 23
+      },
+      "MA20-MA35": {
+        "gap_atr": 3.07,
+        "bars_without_cross": 15
+      },
+      "MA35-MA50": {
+        "gap_atr": 0.73,
+        "bars_without_cross": 3
+      },
+      "MA50-MA60": {
+        "gap_atr": -0.57,
+        "bars_without_cross": 0
+      },
+      "MA60-MA120": {
+        "gap_atr": -2.19,
+        "bars_without_cross": 0
+      },
+      "fastest_pair_with_20plus_bars_no_cross": "MA10-MA20"
+    },
+    "11-12 day open": {
+      "time": "11-12 09:00",
+      "MA3-MA5": {
+        "gap_atr": 0.2,
+        "bars_without_cross": 5
+      },
+      "MA5-MA10": {
+        "gap_atr": 0.59,
+        "bars_without_cross": 5
+      },
+      "MA10-MA20": {
+        "gap_atr": -0.1,
+        "bars_without_cross": 0
+      },
+      "MA20-MA35": {
+        "gap_atr": 0.41,
+        "bars_without_cross": 27
+      },
+      "MA35-MA50": {
+        "gap_atr": 2.63,
+        "bars_without_cross": 15
+      },
+      "MA50-MA60": {
+        "gap_atr": 0.41,
+        "bars_without_cross": 3
+      },
+      "MA60-MA120": {
+        "gap_atr": -2.37,
+        "bars_without_cross": 0
+      },
+      "fastest_pair_with_20plus_bars_no_cross": "MA20-MA35"
+    },
+    "11-12 last day bar": {
+      "time": "11-12 14:50",
+      "MA3-MA5": {
+        "gap_atr": 0.46,
+        "bars_without_cross": 2
+      },
+      "MA5-MA10": {
+        "gap_atr": 0.4,
+        "bars_without_cross": 6
+      },
+      "MA10-MA20": {
+        "gap_atr": 0.31,
+        "bars_without_cross": 21
+      },
+      "MA20-MA35": {
+        "gap_atr": 0.95,
+        "bars_without_cross": 14
+      },
+      "MA35-MA50": {
+        "gap_atr": 0.13,
+        "bars_without_cross": 37
+      },
+      "MA50-MA60": {
+        "gap_atr": 0.83,
+        "bars_without_cross": 25
+      },
+      "MA60-MA120": {
+        "gap_atr": 1.08,
+        "bars_without_cross": 6
+      },
+      "fastest_pair_with_20plus_bars_no_cross": "MA10-MA20"
+    },
+    "good K (11-12 21:00)": {
+      "time": "11-12 21:00",
+      "MA3-MA5": {
+        "gap_atr": 0.39,
+        "bars_without_cross": 3
+      },
+      "MA5-MA10": {
+        "gap_atr": 0.47,
+        "bars_without_cross": 7
+      },
+      "MA10-MA20": {
+        "gap_atr": 0.36,
+        "bars_without_cross": 22
+      },
+      "MA20-MA35": {
+        "gap_atr": 1.06,
+        "bars_without_cross": 15
+      },
+      "MA35-MA50": {
+        "gap_atr": 0.22,
+        "bars_without_cross": 38
+      },
+      "MA50-MA60": {
+        "gap_atr": 0.69,
+        "bars_without_cross": 26
+      },
+      "MA60-MA120": {
+        "gap_atr": 1.33,
+        "bars_without_cross": 7
+      },
+      "fastest_pair_with_20plus_bars_no_cross": "MA10-MA20"
+    },
+    "11-13 day open": {
+      "time": "11-13 09:00",
+      "MA3-MA5": {
+        "gap_atr": 0.36,
+        "bars_without_cross": 4
+      },
+      "MA5-MA10": {
+        "gap_atr": 0.55,
+        "bars_without_cross": 19
+      },
+      "MA10-MA20": {
+        "gap_atr": 0.84,
+        "bars_without_cross": 34
+      },
+      "MA20-MA35": {
+        "gap_atr": 0.92,
+        "bars_without_cross": 27
+      },
+      "MA35-MA50": {
+        "gap_atr": 0.71,
+        "bars_without_cross": 50
+      },
+      "MA50-MA60": {
+        "gap_atr": 0.17,
+        "bars_without_cross": 38
+      },
+      "MA60-MA120": {
+        "gap_atr": 2.08,
+        "bars_without_cross": 19
+      },
+      "fastest_pair_with_20plus_bars_no_cross": "MA10-MA20"
+    },
+    "11-13 last day bar": {
+      "time": "11-13 14:50",
+      "MA3-MA5": {
+        "gap_atr": 0.14,
+        "bars_without_cross": 2
+      },
+      "MA5-MA10": {
+        "gap_atr": 0.45,
+        "bars_without_cross": 13
+      },
+      "MA10-MA20": {
+        "gap_atr": 0.81,
+        "bars_without_cross": 56
+      },
+      "MA20-MA35": {
+        "gap_atr": 1.17,
+        "bars_without_cross": 49
+      },
+      "MA35-MA50": {
+        "gap_atr": 1.4,
+        "bars_without_cross": 72
+      },
+      "MA50-MA60": {
+        "gap_atr": 0.74,
+        "bars_without_cross": 60
+      },
+      "MA60-MA120": {
+        "gap_atr": 4.15,
+        "bars_without_cross": 41
+      },
+      "fastest_pair_with_20plus_bars_no_cross": "MA10-MA20"
+    },
+    "entry K (11-13 21:10)": {
+      "time": "11-13 21:10",
+      "MA3-MA5": {
+        "gap_atr": 0.54,
+        "bars_without_cross": 4
+      },
+      "MA5-MA10": {
+        "gap_atr": 0.54,
+        "bars_without_cross": 15
+      },
+      "MA10-MA20": {
+        "gap_atr": 1.07,
+        "bars_without_cross": 58
+      },
+      "MA20-MA35": {
+        "gap_atr": 1.21,
+        "bars_without_cross": 51
+      },
+      "MA35-MA50": {
+        "gap_atr": 1.48,
+        "bars_without_cross": 74
+      },
+      "MA50-MA60": {
+        "gap_atr": 0.76,
+        "bars_without_cross": 62
+      },
+      "MA60-MA120": {
+        "gap_atr": 4.37,
+        "bars_without_cross": 43
+      },
+      "fastest_pair_with_20plus_bars_no_cross": "MA10-MA20"
+    },
+    "exit box end": {
+      "time": "11-13 21:40",
+      "MA3-MA5": {
+        "gap_atr": 1.04,
+        "bars_without_cross": 7
+      },
+      "MA5-MA10": {
+        "gap_atr": 1.41,
+        "bars_without_cross": 18
+      },
+      "MA10-MA20": {
+        "gap_atr": 1.19,
+        "bars_without_cross": 61
+      },
+      "MA20-MA35": {
+        "gap_atr": 1.17,
+        "bars_without_cross": 54
+      },
+      "MA35-MA50": {
+        "gap_atr": 1.19,
+        "bars_without_cross": 77
+      },
+      "MA50-MA60": {
+        "gap_atr": 0.63,
+        "bars_without_cross": 65
+      },
+      "MA60-MA120": {
+        "gap_atr": 3.6,
+        "bars_without_cross": 46
+      },
+      "fastest_pair_with_20plus_bars_no_cross": "MA10-MA20"
+    }
+  },
+  "c_key_bars": {
+    "good_k": {
+      "time": "11-12 21:00",
+      "open": 15536.0,
+      "high": 15655.0,
+      "low": 15467.0,
+      "close": 15644.0,
+      "atr_prev": 53.6,
+      "body_atr": 2.01,
+      "range_atr": 3.5,
+      "open_gap_vs_prev_close_atr": -1.7,
+      "first_bar_of_session": true,
+      "open_end_wick_share": 0.37,
+      "close_end_wick_share": 0.06,
+      "low_below_ma_then_close_above": [
+        3,
+        5,
+        10,
+        20,
+        35,
+        50
+      ],
+      "close_above_ma": [
+        3,
+        5,
+        10,
+        20,
+        35,
+        50,
+        60,
+        120
+      ],
+      "ma_values": {
+        "MA3": 15631.3,
+        "MA5": 15610.4,
+        "MA10": 15585.2,
+        "MA20": 15565.8,
+        "MA35": 15508.9,
+        "MA50": 15497.0,
+        "MA60": 15459.7,
+        "MA120": 15388.5
+      },
+      "low_minus_ma_atr": {
+        "MA3": -3.06,
+        "MA5": -2.67,
+        "MA10": -2.2,
+        "MA20": -1.84,
+        "MA35": -0.78,
+        "MA50": -0.56,
+        "MA60": 0.14,
+        "MA120": 1.46
+      },
+      "cluster_35_50_60_width_atr": 0.92,
+      "cluster_5_10_20_width_atr": 0.83
+    },
+    "session_open_bar_before_entry": {
+      "time": "11-13 21:00",
+      "open": 15937.0,
+      "high": 16044.0,
+      "low": 15928.0,
+      "close": 16028.0,
+      "atr_prev": 52.1,
+      "body_atr": 1.75,
+      "range_atr": 2.22,
+      "open_gap_vs_prev_close_atr": -1.25,
+      "first_bar_of_session": true,
+      "open_end_wick_share": 0.08,
+      "close_end_wick_share": 0.14,
+      "low_below_ma_then_close_above": [
+        3,
+        5,
+        10
+      ],
+      "close_above_ma": [
+        3,
+        5,
+        10,
+        20,
+        35,
+        50,
+        60,
+        120
+      ],
+      "ma_values": {
+        "MA3": 16003.0,
+        "MA5": 15986.2,
+        "MA10": 15961.4,
+        "MA20": 15908.3,
+        "MA35": 15842.3,
+        "MA50": 15759.9,
+        "MA60": 15718.0,
+        "MA120": 15474.8
+      },
+      "low_minus_ma_atr": {
+        "MA3": -1.44,
+        "MA5": -1.12,
+        "MA10": -0.64,
+        "MA20": 0.38,
+        "MA35": 1.64,
+        "MA50": 3.22,
+        "MA60": 4.03,
+        "MA120": 8.69
+      },
+      "cluster_35_50_60_width_atr": 2.38,
+      "cluster_5_10_20_width_atr": 1.49
+    },
+    "entry_k": {
+      "time": "11-13 21:10",
+      "open": 16028.0,
+      "high": 16099.0,
+      "low": 15996.0,
+      "close": 16099.0,
+      "atr_prev": 56.4,
+      "body_atr": 1.26,
+      "range_atr": 1.83,
+      "open_gap_vs_prev_close_atr": 0.0,
+      "first_bar_of_session": false,
+      "open_end_wick_share": 0.31,
+      "close_end_wick_share": 0.0,
+      "low_below_ma_then_close_above": [
+        3,
+        5
+      ],
+      "close_above_ma": [
+        3,
+        5,
+        10,
+        20,
+        35,
+        50,
+        60,
+        120
+      ],
+      "ma_values": {
+        "MA3": 16043.0,
+        "MA5": 16012.8,
+        "MA10": 15982.2,
+        "MA20": 15922.1,
+        "MA35": 15854.1,
+        "MA50": 15770.6,
+        "MA60": 15727.5,
+        "MA120": 15480.8
+      },
+      "low_minus_ma_atr": {
+        "MA3": -0.83,
+        "MA5": -0.3,
+        "MA10": 0.24,
+        "MA20": 1.31,
+        "MA35": 2.51,
+        "MA50": 3.99,
+        "MA60": 4.76,
+        "MA120": 9.13
+      },
+      "cluster_35_50_60_width_atr": 2.24,
+      "cluster_5_10_20_width_atr": 1.61
+    },
+    "exit_box": [
+      {
+        "time": "11-13 21:00",
+        "open": 15937.0,
+        "high": 16044.0,
+        "low": 15928.0,
+        "close": 16028.0,
+        "atr_prev": 52.1,
+        "body_atr": 1.75,
+        "range_atr": 2.22,
+        "open_gap_vs_prev_close_atr": -1.25,
+        "first_bar_of_session": true,
+        "open_end_wick_share": 0.08,
+        "close_end_wick_share": 0.14,
+        "low_below_ma_then_close_above": [
+          3,
+          5,
+          10
+        ],
+        "close_above_ma": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60,
+          120
+        ],
+        "ma_values": {
+          "MA3": 16003.0,
+          "MA5": 15986.2,
+          "MA10": 15961.4,
+          "MA20": 15908.3,
+          "MA35": 15842.3,
+          "MA50": 15759.9,
+          "MA60": 15718.0,
+          "MA120": 15474.8
+        },
+        "low_minus_ma_atr": {
+          "MA3": -1.44,
+          "MA5": -1.12,
+          "MA10": -0.64,
+          "MA20": 0.38,
+          "MA35": 1.64,
+          "MA50": 3.22,
+          "MA60": 4.03,
+          "MA120": 8.69
+        },
+        "cluster_35_50_60_width_atr": 2.38,
+        "cluster_5_10_20_width_atr": 1.49
+      },
+      {
+        "time": "11-13 21:10",
+        "open": 16028.0,
+        "high": 16099.0,
+        "low": 15996.0,
+        "close": 16099.0,
+        "atr_prev": 56.4,
+        "body_atr": 1.26,
+        "range_atr": 1.83,
+        "open_gap_vs_prev_close_atr": 0.0,
+        "first_bar_of_session": false,
+        "open_end_wick_share": 0.31,
+        "close_end_wick_share": 0.0,
+        "low_below_ma_then_close_above": [
+          3,
+          5
+        ],
+        "close_above_ma": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60,
+          120
+        ],
+        "ma_values": {
+          "MA3": 16043.0,
+          "MA5": 16012.8,
+          "MA10": 15982.2,
+          "MA20": 15922.1,
+          "MA35": 15854.1,
+          "MA50": 15770.6,
+          "MA60": 15727.5,
+          "MA120": 15480.8
+        },
+        "low_minus_ma_atr": {
+          "MA3": -0.83,
+          "MA5": -0.3,
+          "MA10": 0.24,
+          "MA20": 1.31,
+          "MA35": 2.51,
+          "MA50": 3.99,
+          "MA60": 4.76,
+          "MA120": 9.13
+        },
+        "cluster_35_50_60_width_atr": 2.24,
+        "cluster_5_10_20_width_atr": 1.61
+      },
+      {
+        "time": "11-13 21:20",
+        "open": 16099.0,
+        "high": 16226.0,
+        "low": 16079.0,
+        "close": 16226.0,
+        "atr_prev": 60.1,
+        "body_atr": 2.11,
+        "range_atr": 2.44,
+        "open_gap_vs_prev_close_atr": 0.0,
+        "first_bar_of_session": false,
+        "open_end_wick_share": 0.14,
+        "close_end_wick_share": 0.0,
+        "low_below_ma_then_close_above": [
+          3
+        ],
+        "close_above_ma": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60,
+          120
+        ],
+        "ma_values": {
+          "MA3": 16117.7,
+          "MA5": 16066.8,
+          "MA10": 16013.3,
+          "MA20": 15941.5,
+          "MA35": 15869.9,
+          "MA50": 15784.3,
+          "MA60": 15739.6,
+          "MA120": 15488.2
+        },
+        "low_minus_ma_atr": {
+          "MA3": -0.64,
+          "MA5": 0.2,
+          "MA10": 1.09,
+          "MA20": 2.29,
+          "MA35": 3.48,
+          "MA50": 4.9,
+          "MA60": 5.64,
+          "MA120": 9.82
+        },
+        "cluster_35_50_60_width_atr": 2.17,
+        "cluster_5_10_20_width_atr": 2.08
+      },
+      {
+        "time": "11-13 21:30",
+        "open": 16226.0,
+        "high": 16283.0,
+        "low": 16160.0,
+        "close": 16279.0,
+        "atr_prev": 67.4,
+        "body_atr": 0.79,
+        "range_atr": 1.83,
+        "open_gap_vs_prev_close_atr": 0.0,
+        "first_bar_of_session": false,
+        "open_end_wick_share": 0.54,
+        "close_end_wick_share": 0.03,
+        "low_below_ma_then_close_above": [
+          3
+        ],
+        "close_above_ma": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60,
+          120
+        ],
+        "ma_values": {
+          "MA3": 16201.3,
+          "MA5": 16126.8,
+          "MA10": 16046.8,
+          "MA20": 15965.2,
+          "MA35": 15886.8,
+          "MA50": 15799.6,
+          "MA60": 15753.7,
+          "MA120": 15496.2
+        },
+        "low_minus_ma_atr": {
+          "MA3": -0.61,
+          "MA5": 0.49,
+          "MA10": 1.68,
+          "MA20": 2.89,
+          "MA35": 4.06,
+          "MA50": 5.35,
+          "MA60": 6.03,
+          "MA120": 9.85
+        },
+        "cluster_35_50_60_width_atr": 1.98,
+        "cluster_5_10_20_width_atr": 2.4
+      },
+      {
+        "time": "11-13 21:40",
+        "open": 16279.0,
+        "high": 16287.0,
+        "low": 16221.0,
+        "close": 16255.0,
+        "atr_prev": 73.1,
+        "body_atr": -0.33,
+        "range_atr": 0.9,
+        "open_gap_vs_prev_close_atr": 0.0,
+        "first_bar_of_session": false,
+        "open_end_wick_share": 0.52,
+        "close_end_wick_share": 0.12,
+        "low_below_ma_then_close_above": [
+          3
+        ],
+        "close_above_ma": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60,
+          120
+        ],
+        "ma_values": {
+          "MA3": 16253.3,
+          "MA5": 16177.4,
+          "MA10": 16074.3,
+          "MA20": 15987.2,
+          "MA35": 15901.4,
+          "MA50": 15814.0,
+          "MA60": 15767.9,
+          "MA120": 15504.6
+        },
+        "low_minus_ma_atr": {
+          "MA3": -0.44,
+          "MA5": 0.6,
+          "MA10": 2.01,
+          "MA20": 3.2,
+          "MA35": 4.37,
+          "MA50": 5.56,
+          "MA60": 6.19,
+          "MA120": 9.79
+        },
+        "cluster_35_50_60_width_atr": 1.83,
+        "cluster_5_10_20_width_atr": 2.6
+      }
+    ]
+  },
+  "d_recognizers": {
+    "good_k": {
+      "time": "11-12 21:00",
+      "single_entry_H22": {
+        "passed": true,
+        "reason": "ok"
+      },
+      "multi_entry_H23": {
+        "passed": false,
+        "reason": "up_run>2"
+      },
+      "danger_k_H24": {
+        "passed": false,
+        "reason": "not_counter_bar_or_insufficient_history",
+        "features": null
+      }
+    },
+    "session_open_bar_before_entry": {
+      "time": "11-13 21:00",
+      "single_entry_H22": {
+        "passed": false,
+        "reason": "t_R4>0.086"
+      },
+      "multi_entry_H23": {
+        "passed": false,
+        "reason": "up_run>2"
+      },
+      "danger_k_H24": {
+        "passed": false,
+        "reason": "not_counter_bar_or_insufficient_history",
+        "features": null
+      }
+    },
+    "entry_k": {
+      "time": "11-13 21:10",
+      "single_entry_H22": {
+        "passed": true,
+        "reason": "ok"
+      },
+      "multi_entry_H23": {
+        "passed": false,
+        "reason": "up_run>2"
+      },
+      "danger_k_H24": {
+        "passed": false,
+        "reason": "not_counter_bar_or_insufficient_history",
+        "features": null
+      }
+    },
+    "exit_box": [
+      {
+        "time": "11-13 21:00",
+        "single_entry_H22": {
+          "passed": false,
+          "reason": "t_R4>0.086"
+        },
+        "multi_entry_H23": {
+          "passed": false,
+          "reason": "up_run>2"
+        },
+        "danger_k_H24": {
+          "passed": false,
+          "reason": "not_counter_bar_or_insufficient_history",
+          "features": null
+        }
+      },
+      {
+        "time": "11-13 21:10",
+        "single_entry_H22": {
+          "passed": true,
+          "reason": "ok"
+        },
+        "multi_entry_H23": {
+          "passed": false,
+          "reason": "up_run>2"
+        },
+        "danger_k_H24": {
+          "passed": false,
+          "reason": "not_counter_bar_or_insufficient_history",
+          "features": null
+        }
+      },
+      {
+        "time": "11-13 21:20",
+        "single_entry_H22": {
+          "passed": true,
+          "reason": "ok"
+        },
+        "multi_entry_H23": {
+          "passed": false,
+          "reason": "up_run>2"
+        },
+        "danger_k_H24": {
+          "passed": false,
+          "reason": "not_counter_bar_or_insufficient_history",
+          "features": null
+        }
+      },
+      {
+        "time": "11-13 21:30",
+        "single_entry_H22": {
+          "passed": true,
+          "reason": "ok"
+        },
+        "multi_entry_H23": {
+          "passed": false,
+          "reason": "up_run>2"
+        },
+        "danger_k_H24": {
+          "passed": false,
+          "reason": "not_counter_bar_or_insufficient_history",
+          "features": null
+        }
+      },
+      {
+        "time": "11-13 21:40",
+        "single_entry_H22": {
+          "passed": false,
+          "reason": "not_with_trend,t_R4>0.086"
+        },
+        "multi_entry_H23": {
+          "passed": false,
+          "reason": "not_with_trend"
+        },
+        "danger_k_H24": {
+          "passed": true,
+          "reason": "ok",
+          "features": {
+            "run": 6.0,
+            "leg_gain": 4.525,
+            "ext5": 2.081,
+            "acc5": 1.621,
+            "x_body": 0.328,
+            "below5": 0.0
+          }
+        }
+      }
+    ]
+  },
+  "e_forward_ledger": {
+    "ledger_updated_at": "2026-11-15T23:40:40+08:00",
+    "window": [
+      "11-09 13:30",
+      "11-14 22:50"
+    ],
+    "records": [
+      {
+        "strategy": "P-G10m",
+        "state": "closed",
+        "direction": "short",
+        "entry_time": "2026-11-10T09:30:00+08:00",
+        "entry_price": 15346.0,
+        "stop_price": 15481.0,
+        "risk_points": 135.0,
+        "exit_time": "2026-11-10T10:00:00+08:00",
+        "exit_price": 15481.0,
+        "ret_r": -1.0,
+        "bars_held": 3,
+        "branch": "G1_Min3",
+        "at_entry_bar": {
+          "risk_atr": 2.1,
+          "ma35_50_60": [
+            15559.3,
+            15551.6,
+            15541.4
+          ],
+          "stop_minus_cluster_low_atr": -0.94,
+          "stop_minus_ma20_atr": -0.61
+        }
+      },
+      {
+        "strategy": "P-G10m",
+        "state": "closed",
+        "direction": "long",
+        "entry_time": "2026-11-12T14:40:00+08:00",
+        "entry_price": 15623.0,
+        "stop_price": 15544.0,
+        "risk_points": 79.0,
+        "exit_time": "2026-11-12T21:00:00+08:00",
+        "exit_price": 15536.0,
+        "ret_r": -1.1013,
+        "bars_held": 2,
+        "branch": "G2_Sync",
+        "at_entry_bar": {
+          "risk_atr": 1.46,
+          "ma35_50_60": [
+            15496.6,
+            15489.8,
+            15435.4
+          ],
+          "stop_minus_cluster_low_atr": 2.01,
+          "stop_minus_ma20_atr": 0.01
+        }
+      },
+      {
+        "strategy": "P-G10m",
+        "state": "closed",
+        "direction": "long",
+        "entry_time": "2026-11-12T21:40:00+08:00",
+        "entry_price": 15743.0,
+        "stop_price": 15656.0,
+        "risk_points": 87.0,
+        "exit_time": "2026-11-12T22:10:00+08:00",
+        "exit_price": 15656.0,
+        "ret_r": -1.0,
+        "bars_held": 3,
+        "branch": "G1_Sync",
+        "at_entry_bar": {
+          "risk_atr": 1.25,
+          "ma35_50_60": [
+            15542.6,
+            15518.6,
+            15498.6
+          ],
+          "stop_minus_cluster_low_atr": 2.26,
+          "stop_minus_ma20_atr": 0.88
+        }
+      },
+      {
+        "strategy": "P-G10m",
+        "state": "open",
+        "direction": "long",
+        "entry_time": "2026-11-13T10:30:00+08:00",
+        "entry_price": 15922.0,
+        "stop_price": 15775.0,
+        "risk_points": 147.0,
+        "exit_time": "2026-11-13T22:50:00+08:00",
+        "exit_price": 16249.0,
+        "ret_r": 2.1122,
+        "bars_held": 26,
+        "branch": "G2_Sync",
+        "at_entry_bar": {
+          "risk_atr": 2.06,
+          "ma35_50_60": [
+            15686.6,
+            15626.8,
+            15594.2
+          ],
+          "stop_minus_cluster_low_atr": 2.53,
+          "stop_minus_ma20_atr": -0.01
+        }
+      },
+      {
+        "strategy": "P-G120",
+        "state": "open",
+        "direction": "long",
+        "entry_time": "2026-11-13T14:00:00+08:00",
+        "entry_price": 16002.0,
+        "stop_price": 15829.0,
+        "risk_points": 173.0,
+        "exit_time": "2026-11-13T22:00:00+08:00",
+        "exit_price": 16249.0,
+        "ret_r": 1.4277,
+        "bars_held": 2,
+        "branch": "G1_Sync"
+      }
+    ],
+    "run48_live_positions_on_br_in_window": 0
+  },
+  "f_evidence_lines_in_0012": {
+    "study": "STR-V2-0012",
+    "samples": 339,
+    "samples_with_pullback_end_evidence_lines": 338,
+    "evidence_contains_a_detector_pair_5_10_or_10_20_or_20_35": 205,
+    "evidence_contains_ma3_and_ma5": 211,
+    "evidence_is_only_ma3_and_or_ma5": 85,
+    "evidence_contains_ma50_or_slower": 13,
+    "top_evidence_sets": {
+      "3/5/10": 96,
+      "3/5": 76,
+      "3/5/10/20": 23,
+      "5/10/20": 19,
+      "5/10": 18,
+      "10": 17,
+      "10/20": 14,
+      "20": 11,
+      "3/5/10/20/35": 7,
+      "35": 5,
+      "10/20/35": 5,
+      "3": 5
+    },
+    "caveat": "Lines ZPJ drew as evidence, not a statement of which pair forms the S. A set like 3/5/10 may mean a 5/10 S with MA3 turning."
+  }
+}

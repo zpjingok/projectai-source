@@ -124,6 +124,20 @@ def _sample_api_view(sample):
     return view
 
 
+def candle_box_bar_counts(sample, bars):
+    """How many bars each K box of a sample covers, counted on its frozen bars (ZPJ 2026-11-14: K-study tags K1/K2/K3/K>3).
+    None when the sample has no such box."""
+    out = {}
+    for key in ("entry_candles", "exit_candles"):
+        box = sample.get(key)
+        if not isinstance(box, dict) or box.get("start_time") is None or box.get("end_time") is None:
+            out[key] = None
+            continue
+        lo, hi = sorted((float(box["start_time"]), float(box["end_time"])))
+        out[key] = sum(1 for r in bars or [] if isinstance(r, dict) and r.get("time") is not None and lo <= float(r["time"]) <= hi)
+    return out
+
+
 def _canonical_timeframe(value):
     value = str(value or "").strip().lower()
     aliases = {"m1":"1m", "m3":"3m", "m5":"5m", "m10":"10m", "m15":"15m", "m30":"30m", "m60":"60m", "m120":"120m", "m240":"240m", "1h":"60m", "2h":"120m", "4h":"240m", "d1":"1d", "w1":"1w", "mo1":"1mo", "mn1":"1mo"}
@@ -131,6 +145,93 @@ def _canonical_timeframe(value):
 
 _PROJECTION_CACHE = OrderedDict()
 _PROJECTION_LOCK = threading.Lock()
+
+# Per sample file: (stat token, contract_id, canonical timeframe, deleted). Lets the saved-annotation projection skip
+# files of other contracts / timeframes and lets /api/strategies count samples without parsing ~600 sample JSONs
+# (several MB each for S-Trend) on every call. A file is re-read only when its mtime or size changes. (2026-11-15)
+_SAMPLE_META = {}
+_SAMPLE_META_LOCK = threading.Lock()
+
+
+# Big read-only JSON replies (model-review card list ~16 MB, paper ledger ~2.5 MB): serialised once per cached
+# object, tagged with a content hash. A client that already holds the same content gets 304 with no body. (2026-11-15)
+_ETAG_CACHE = {}
+_ETAG_LOCK = threading.Lock()
+
+
+def etag_payload(key, obj):
+    """(raw bytes, etag) of obj; re-serialised only when obj is a different object than last time for this key."""
+    with _ETAG_LOCK:
+        hit = _ETAG_CACHE.get(key)
+    if hit and hit[0] is obj:
+        return hit[1], hit[2]
+    raw = json.dumps(obj, ensure_ascii=False, allow_nan=False).encode()
+    etag = '"' + hashlib.sha1(raw).hexdigest() + '"'
+    with _ETAG_LOCK:
+        _ETAG_CACHE[key] = (obj, raw, etag)
+    return raw, etag
+
+
+_LEDGER_CACHE = {}
+
+
+def _ledger_tokens():
+    """get_ledger reads only these three files (no clock), so its result is reused until one of them changes."""
+    out = []
+    for p in (PROJECT / "live_monitor" / "config.json", PROJECT / "live_monitor" / "state" / "positions.json",
+              PROJECT / "live_monitor" / "state" / "heartbeat.json"):
+        try:
+            st = p.stat(); out.append((st.st_mtime_ns, st.st_size))
+        except OSError:
+            out.append(None)
+    return tuple(out)
+
+
+def _cached_ledger():
+    token = _ledger_tokens()
+    hit = _LEDGER_CACHE.get("ledger")
+    if hit and hit[0] == token:
+        return hit[1]
+    value = live_monitor_bridge.get_ledger(PROJECT)
+    _LEDGER_CACHE["ledger"] = (token, value)
+    return value
+
+
+def _stat_token(path):
+    st = path.stat()   # FileNotFoundError propagates: callers treat it as a missing file
+    return (st.st_mtime_ns, st.st_size)
+
+
+def _remember_sample_meta(path, token, sample):
+    meta = (token, sample.get("contract_id"), _canonical_timeframe(sample.get("timeframe")), bool(sample.get("deleted")))
+    with _SAMPLE_META_LOCK:
+        _SAMPLE_META[str(path)] = meta
+    return meta
+
+
+def _sample_meta(path):
+    """(contract_id, timeframe, deleted) of one sample file, parsed only when the file changed."""
+    token = _stat_token(path)
+    with _SAMPLE_META_LOCK:
+        hit = _SAMPLE_META.get(str(path))
+    if hit and hit[0] == token:
+        return hit[1:]
+    return _remember_sample_meta(path, token, json.loads(path.read_text(encoding="utf-8")))[1:]
+
+
+def _sample_count(store, sid):
+    """Same number as len(store.samples(sid)) (existing, not deleted), from the meta cache."""
+    if not (hasattr(store, "_item") and hasattr(store, "_machine_dir")):
+        return len(store.samples(sid))
+    item = store._item(sid)
+    root = store._machine_dir(item, "samples")
+    n = 0
+    for sample_id in item.get("sample_ids", []):
+        try:
+            if not _sample_meta(root / (str(sample_id) + ".json"))[2]: n += 1
+        except FileNotFoundError:
+            continue
+    return n
 
 
 def _sample_files_signature(store):
@@ -147,6 +248,27 @@ def _sample_files_signature(store):
         root = store._machine_dir(item, "samples")
         sig.append((strategy["id"], tuple((str(n), token(root / (str(n) + ".json"))) for n in item.get("sample_ids", []))))
     return tuple(sig)
+
+
+_STRATEGY_SAMPLES_JSON = {}
+_STRATEGY_SAMPLES_LOCK = threading.Lock()
+
+
+def strategy_samples_json(store, sid):
+    """JSON bytes of the sample list of one study (S-Trend: ~12 MB), rebuilt only when a sample file changes.
+    Same content as [_sample_api_view(s) for s in store.samples(sid)]. (2026-11-15)"""
+    if not (hasattr(store, "_item") and hasattr(store, "_machine_dir") and hasattr(store, "index")):
+        return json.dumps([_sample_api_view(s) for s in store.samples(sid)], ensure_ascii=False, allow_nan=False).encode()
+    key = (str(store.root), sid)
+    sig = _sample_files_signature(store)
+    with _STRATEGY_SAMPLES_LOCK:
+        hit = _STRATEGY_SAMPLES_JSON.get(key)
+    if hit and hit[0] == sig:
+        return hit[1]
+    raw = json.dumps([_sample_api_view(s) for s in store.samples(sid)], ensure_ascii=False, allow_nan=False).encode()
+    with _STRATEGY_SAMPLES_LOCK:
+        _STRATEGY_SAMPLES_JSON[key] = (sig, raw)
+    return raw
 
 
 def _saved_annotation_projection(store, contract_id, timeframe):
@@ -180,10 +302,18 @@ def _saved_annotation_projection_uncached(store, contract_id, timeframe):
                 item = store._item(sid)
                 root = store._machine_dir(item, "samples")
                 samples = []
+                want_tf = _canonical_timeframe(timeframe)
                 for sample_id in item.get("sample_ids", []):
                     path = root / (str(sample_id) + ".json")
                     try:
+                        token = _stat_token(path)
+                        with _SAMPLE_META_LOCK:
+                            hit = _SAMPLE_META.get(str(path))
+                        # Unchanged file of another contract / timeframe, or deleted: skip without parsing.
+                        if hit and hit[0] == token and (hit[3] or hit[1] != contract_id or hit[2] != want_tf):
+                            continue
                         sample = json.loads(path.read_text(encoding="utf-8"))
+                        _remember_sample_meta(path, token, sample)
                     except FileNotFoundError:
                         errors.append({"strategy_id": sid, "sample_id": str(sample_id), "message": "sample file is missing"})
                         continue
@@ -718,6 +848,15 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
     def send(self, obj, code=200):
         raw=json.dumps(obj,ensure_ascii=False,allow_nan=False).encode(); self.send_response(code); self.send_header("Content-Type","application/json; charset=utf-8"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw)
+    def send_etag(self, key, obj):
+        raw, etag = etag_payload(key, obj)
+        self.send_raw_etag(raw, etag)
+    def send_raw_etag(self, raw, etag=None):
+        etag = etag or '"' + hashlib.sha1(raw).hexdigest() + '"'
+        if _if_none_match_matches(self.headers.get("If-None-Match"), etag):
+            self.send_response(304); self.send_header("ETag", etag); self.send_header("Cache-Control", "no-cache"); self.end_headers(); return
+        self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.send_header("Content-Length", str(len(raw)))
+        self.send_header("ETag", etag); self.send_header("Cache-Control", "no-cache"); self.end_headers(); self.wfile.write(raw)
     def send_json_bytes(self, raw, code=200):
         self.send_response(code); self.send_header("Content-Type","application/json; charset=utf-8"); self.send_header("Content-Length",str(len(raw))); self.end_headers(); self.wfile.write(raw)
     def send_text(self, value, code=200):
@@ -764,9 +903,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
             if u.path=="/api/tianqin-scope": self.send(tianqin_scope.view()); return
             if u.path=="/api/live-monitor/summary": self.send(live_monitor_bridge.get_summary(PROJECT)); return
-            if u.path=="/api/live-monitor/ledger": self.send(live_monitor_bridge.get_ledger(PROJECT)); return
+            if u.path=="/api/live-monitor/ledger": self.send_etag("ledger", _cached_ledger()); return
             if u.path=="/api/live-monitor/shadow-ledgers": self.send(live_monitor_bridge.get_shadow_ledgers(PROJECT)); return
-            if u.path=="/api/model-review/cards": self.send(self.model_review().list_cards()); return
+            if u.path=="/api/model-review/cards": self.send_etag("model-review-cards", self.model_review().list_cards()); return
             if u.path=="/api/model-review/negatives": self.send(self.model_review().negatives()); return
             if len(parts)==4 and parts[:3]==["api","model-review","cards"]: self.send(self.model_review().card(parts[3])); return
             if len(parts)==4 and parts[:3]==["api","live-monitor","signals"]: self.send(live_monitor_bridge.get_signal_detail(PROJECT,parts[3])); return
@@ -788,13 +927,16 @@ class Handler(BaseHTTPRequestHandler):
                 if q.get("purpose", [None])[0] == "evolution":
                     self.send({"rule":{"schema":"research.evolution-rule/v1","rule_id":"example-evolution-shape","version":"v1","name":"行情演变格式示例 / 未验证","status":"candidate","purpose":"evolution","decision":"completed_bar_close","orientations":["up","down"],"dedup":"first_confirmation","stages":[{"id":"stage-a","name":"阶段 A","start_offset":-2,"end_offset":-1,"conditions":[{"feature":"ma_slope","params":{"period":5,"lookback":1},"op":"gte","threshold":0}]},{"id":"stage-b","name":"阶段 B","start_offset":0,"end_offset":0,"conditions":[{"feature":"ma_slope","params":{"period":5,"lookback":1},"op":"gte","threshold":0}]}],"description":"仅用于验证导入和扫描链路的中性示例；不代表 STR-0006 结论或有效策略。"}}); return
                 self.send({"rule":{"schema":"research.rule/v1","rule_id":"example-completed-bar-ma","version":"v1","name":"格式示例 / 未验证","status":"candidate","purpose":"entry","directions":["long","short"],"decision":"completed_bar_close","conditions":[{"feature":"ma_spread","params":{"period":5,"other_period":20},"op":"gt","threshold":0,"offset":0}],"boxes":{"context":{"bars_before":8,"bars_after":3},"entry_ma":{"bars_before":2,"bars_after":0},"entry_candles":{"bars_before":1,"bars_after":0}},"description":"格式示例，未验证；方向值按 long/short 镜像解释。"}}); return
-            if u.path=="/api/strategies": self.send({"strategies":[{**x,"sample_count":len(self.store.samples(x["id"])),"path":x["folder"],"markdown_url":f"/api/strategies/{x['id']}/markdown","markdown_path":str(self.store.markdown_path(x).resolve()),"legacy_markdown_path":str(self.store.legacy_markdown_path(x).resolve())} for x in self.store.list()]}); return
+            if u.path=="/api/strategies": self.send({"strategies":[{**x,"sample_count":_sample_count(self.store,x["id"]),"path":x["folder"],"markdown_url":f"/api/strategies/{x['id']}/markdown","markdown_path":str(self.store.markdown_path(x).resolve()),"legacy_markdown_path":str(self.store.legacy_markdown_path(x).resolve())} for x in self.store.list()]}); return
             if len(parts)==3 and parts[:2]==["api","strategies"]:
-                sid=parts[2]; x=next(x for x in self.store.list() if x["id"]==sid); self.send({"strategy":x,"samples":[_sample_api_view(s) for s in self.store.samples(sid)],"folder_delete_supported":True}); return
+                sid=parts[2]; x=next(x for x in self.store.list() if x["id"]==sid)
+                # Sample list cached until a sample file changes; ETag lets the browser reuse its copy (2026-11-15).
+                raw=b'{"strategy":'+json.dumps(x,ensure_ascii=False,allow_nan=False).encode()+b',"samples":'+strategy_samples_json(self.store,sid)+b',"folder_delete_supported":true}'
+                self.send_raw_etag(raw); return
             if len(parts)==5 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[4]:
                 sid,sample_id=parts[2],parts[4]
                 strategy=next(x for x in self.store.list() if x["id"]==sid)
-                sample=next(x for x in self.store.samples(sid) if x.get("id")==sample_id)
+                sample=self.store.sample(sid,sample_id)  # reads one file, not all of them (2026-11-15)
                 view=_sample_api_view(sample); view.pop("dataset_snapshot",None); view.pop("snapshot",None)
                 self.send({"strategy":{"id":strategy["id"],"name":strategy.get("name"),"purpose":strategy.get("purpose")},"sample":view}); return
             if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5]=="annotation-geometry":
@@ -826,8 +968,14 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts)==5 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="scans": self._reject_evolution_rules(parts[2]); self.send(self.matching().get_run(parts[2],parts[4])); return
             if len(parts)==8 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="scans" and parts[5]=="matches" and parts[7]=="dataset":
                 self._reject_evolution_rules(parts[2]); result=_dataset_for_match(self.matching(),parts[2],parts[4],parts[6]); self.send(result); return
+            if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5]=="candle-bars":
+                # Bar count of each K box on the frozen bars only (the dataset itself is several MB per sample).
+                sid,sample_id=parts[2],parts[4]; sample=self.store.sample(sid,sample_id)
+                try: _,snap=load_verified_snapshot(self.store.project, self.store._folder_path(next(x for x in self.store.list() if x["id"]==sid)), sample)
+                except ValueError: self.send({"error":"snapshot_not_found"},404); return
+                self.send({"sample_id":sample_id,"revision":sample.get("revision"),**candle_box_bar_counts(sample, snap.get("bars",[]))}); return
             if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5]=="dataset":
-                sid,sample_id=parts[2],parts[4]; sample=next(x for x in self.store.samples(sid,include_deleted=True) if x["id"]==sample_id)
+                sid,sample_id=parts[2],parts[4]; sample=self.store.sample(sid,sample_id,include_deleted=True)
                 try: p,snap=load_verified_snapshot(self.store.project, self.store._folder_path(next(x for x in self.store.list() if x["id"]==sid)), sample)
                 except ValueError as exc:
                     if "来源已退役" in str(exc): self.send({"error":"source_retired","message":str(exc)},410)
@@ -838,7 +986,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_json_bytes(raw); return
             if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5] in ("snapshot", "chart"):
                 sid, sample_id = parts[2], parts[4]
-                sample = next(x for x in self.store.samples(sid, include_deleted=True) if x["id"] == sample_id)
+                sample = self.store.sample(sid, sample_id, include_deleted=True)
                 try:
                     _reject_retired_wind_dataset(sample)
                 except ValueError as exc:
@@ -1133,6 +1281,12 @@ def main():
     def warm_model_review():
         # The first Model Review list after a restart reads every signal, the ledger and the newest bars (~5 s);
         # do it in the background so opening the queue is not the one that waits.
+        # Sample meta cache first (~0.5 s): the page's first /api/strategies and saved-annotations calls use it.
+        try:
+            for x in Handler.store.list():
+                _sample_count(Handler.store, x["id"]); Handler.store.sample_count(x["id"])
+                strategy_samples_json(Handler.store, x["id"])   # S-Trend list: ~0.3 s to build the first time
+        except Exception as exc: traceback.print_exception(exc, file=sys.stderr)
         try: model_review.ModelReview(PROJECT, Handler.store.root).list_cards()
         except Exception as exc: traceback.print_exception(exc, file=sys.stderr)
     if os.environ.get("RESEARCH_UI_NO_WARMUP")!="1":

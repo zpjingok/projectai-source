@@ -1,0 +1,654 @@
+{
+  "schema_version": 2,
+  "contract_id": "tianqin:KQ.i@CZCE.OI",
+  "timeframe": "5m",
+  "dataset_id": "live_snapshot:KQ_i_CZCE_OI_5m_1793610300_short:940383e1bfc35617",
+  "context": null,
+  "context_note": "",
+  "entry_ma": null,
+  "entry_candles": null,
+  "entry_stop_loss": null,
+  "add_position_points": [],
+  "add_position_stop_losses": [],
+  "ma_segments": [
+    {
+      "id": "live-sync-ma3-1793610300",
+      "period": 3,
+      "start_time": 1793400300,
+      "end_time": 1793610300,
+      "note": "机器识别：浅回调 MA3+MA5 共振（MA3 同步拐头段）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793400300,
+          "value": 10196.666666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1793400600,
+          "value": 10194.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793400900,
+          "value": 10196.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793610000,
+          "value": 10181.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793610300,
+          "value": 10151.333333333334,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793400300,
+          "value": 10196.666666666666
+        },
+        {
+          "time": 1793400600,
+          "value": 10194.0
+        },
+        {
+          "time": 1793400900,
+          "value": 10196.0
+        },
+        {
+          "time": 1793610000,
+          "value": 10181.0
+        },
+        {
+          "time": 1793610300,
+          "value": 10151.333333333334
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 5,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "pullback_end_evidence",
+      "pre_judgment_end_time": 1793610000,
+      "post_judgment_bar_count": 1
+    },
+    {
+      "id": "live-sync-ma5-1793610300",
+      "period": 5,
+      "start_time": 1793400300,
+      "end_time": 1793610300,
+      "note": "机器识别：浅回调 MA3+MA5 共振（MA5 同步拐头段）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793400300,
+          "value": 10192.2,
+          "gap_before": false
+        },
+        {
+          "time": 1793400600,
+          "value": 10194.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793400900,
+          "value": 10196.8,
+          "gap_before": false
+        },
+        {
+          "time": 1793610000,
+          "value": 10186.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793610300,
+          "value": 10168.0,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793400300,
+          "value": 10192.2
+        },
+        {
+          "time": 1793400600,
+          "value": 10194.6
+        },
+        {
+          "time": 1793400900,
+          "value": 10196.8
+        },
+        {
+          "time": 1793610000,
+          "value": 10186.6
+        },
+        {
+          "time": 1793610300,
+          "value": 10168.0
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 5,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "pullback_end_evidence",
+      "pre_judgment_end_time": 1793610000,
+      "post_judgment_bar_count": 1
+    },
+    {
+      "id": "live-sync-ma10-1793610300",
+      "period": 10,
+      "start_time": 1793400300,
+      "end_time": 1793610300,
+      "note": "机器识别：浅回调 MA3+MA5 共振（MA10 同步拐头段）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793400300,
+          "value": 10194.2,
+          "gap_before": false
+        },
+        {
+          "time": 1793400600,
+          "value": 10191.8,
+          "gap_before": false
+        },
+        {
+          "time": 1793400900,
+          "value": 10191.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793610000,
+          "value": 10187.2,
+          "gap_before": false
+        },
+        {
+          "time": 1793610300,
+          "value": 10179.5,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793400300,
+          "value": 10194.2
+        },
+        {
+          "time": 1793400600,
+          "value": 10191.8
+        },
+        {
+          "time": 1793400900,
+          "value": 10191.6
+        },
+        {
+          "time": 1793610000,
+          "value": 10187.2
+        },
+        {
+          "time": 1793610300,
+          "value": 10179.5
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 5,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "pullback_end_evidence",
+      "pre_judgment_end_time": 1793610000,
+      "post_judgment_bar_count": 1
+    },
+    {
+      "id": "live-bg-ma20-1793610300",
+      "period": 20,
+      "start_time": 1793399400,
+      "end_time": 1793610300,
+      "note": "机器识别：顺势骨干 MA20（斜率达标）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793399400,
+          "value": 10212.1,
+          "gap_before": false
+        },
+        {
+          "time": 1793399700,
+          "value": 10211.15,
+          "gap_before": false
+        },
+        {
+          "time": 1793400000,
+          "value": 10209.25,
+          "gap_before": false
+        },
+        {
+          "time": 1793400300,
+          "value": 10207.65,
+          "gap_before": false
+        },
+        {
+          "time": 1793400600,
+          "value": 10205.7,
+          "gap_before": false
+        },
+        {
+          "time": 1793400900,
+          "value": 10204.05,
+          "gap_before": false
+        },
+        {
+          "time": 1793610000,
+          "value": 10199.9,
+          "gap_before": false
+        },
+        {
+          "time": 1793610300,
+          "value": 10193.75,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793399400,
+          "value": 10212.1
+        },
+        {
+          "time": 1793399700,
+          "value": 10211.15
+        },
+        {
+          "time": 1793400000,
+          "value": 10209.25
+        },
+        {
+          "time": 1793400300,
+          "value": 10207.65
+        },
+        {
+          "time": 1793400600,
+          "value": 10205.7
+        },
+        {
+          "time": 1793400900,
+          "value": 10204.05
+        },
+        {
+          "time": 1793610000,
+          "value": 10199.9
+        },
+        {
+          "time": 1793610300,
+          "value": 10193.75
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 8,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "trend_context",
+      "pre_judgment_end_time": 1793610000,
+      "post_judgment_bar_count": 1
+    },
+    {
+      "id": "live-bg-ma35-1793610300",
+      "period": 35,
+      "start_time": 1793399400,
+      "end_time": 1793610300,
+      "note": "机器识别：顺势骨干 MA35（斜率达标）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793399400,
+          "value": 10226.542857142857,
+          "gap_before": false
+        },
+        {
+          "time": 1793399700,
+          "value": 10225.142857142857,
+          "gap_before": false
+        },
+        {
+          "time": 1793400000,
+          "value": 10223.942857142858,
+          "gap_before": false
+        },
+        {
+          "time": 1793400300,
+          "value": 10222.657142857142,
+          "gap_before": false
+        },
+        {
+          "time": 1793400600,
+          "value": 10221.228571428572,
+          "gap_before": false
+        },
+        {
+          "time": 1793400900,
+          "value": 10219.942857142858,
+          "gap_before": false
+        },
+        {
+          "time": 1793610000,
+          "value": 10217.057142857142,
+          "gap_before": false
+        },
+        {
+          "time": 1793610300,
+          "value": 10212.8,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793399400,
+          "value": 10226.542857142857
+        },
+        {
+          "time": 1793399700,
+          "value": 10225.142857142857
+        },
+        {
+          "time": 1793400000,
+          "value": 10223.942857142858
+        },
+        {
+          "time": 1793400300,
+          "value": 10222.657142857142
+        },
+        {
+          "time": 1793400600,
+          "value": 10221.228571428572
+        },
+        {
+          "time": 1793400900,
+          "value": 10219.942857142858
+        },
+        {
+          "time": 1793610000,
+          "value": 10217.057142857142
+        },
+        {
+          "time": 1793610300,
+          "value": 10212.8
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 8,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "trend_context",
+      "pre_judgment_end_time": 1793610000,
+      "post_judgment_bar_count": 1
+    },
+    {
+      "id": "live-bg-ma60-1793610300",
+      "period": 60,
+      "start_time": 1793399400,
+      "end_time": 1793610300,
+      "note": "机器识别：顺势骨干 MA60（斜率达标）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793399400,
+          "value": 10219.966666666667,
+          "gap_before": false
+        },
+        {
+          "time": 1793399700,
+          "value": 10220.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793400000,
+          "value": 10221.033333333333,
+          "gap_before": false
+        },
+        {
+          "time": 1793400300,
+          "value": 10221.016666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1793400600,
+          "value": 10220.55,
+          "gap_before": false
+        },
+        {
+          "time": 1793400900,
+          "value": 10220.283333333333,
+          "gap_before": false
+        },
+        {
+          "time": 1793610000,
+          "value": 10219.233333333334,
+          "gap_before": false
+        },
+        {
+          "time": 1793610300,
+          "value": 10217.566666666668,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793399400,
+          "value": 10219.966666666667
+        },
+        {
+          "time": 1793399700,
+          "value": 10220.6
+        },
+        {
+          "time": 1793400000,
+          "value": 10221.033333333333
+        },
+        {
+          "time": 1793400300,
+          "value": 10221.016666666666
+        },
+        {
+          "time": 1793400600,
+          "value": 10220.55
+        },
+        {
+          "time": 1793400900,
+          "value": 10220.283333333333
+        },
+        {
+          "time": 1793610000,
+          "value": 10219.233333333334
+        },
+        {
+          "time": 1793610300,
+          "value": 10217.566666666668
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 8,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "trend_context",
+      "pre_judgment_end_time": 1793610000,
+      "post_judgment_bar_count": 1
+    }
+  ],
+  "main_judgment_time": 1793610000,
+  "entry_time": 1793610300,
+  "entry_price_mode": "close",
+  "exit_ma": null,
+  "exit_candles": null,
+  "exit_time": null,
+  "exit_price_mode": "close",
+  "direction": "short",
+  "category": "pending",
+  "outcome": "success",
+  "note": "[Tier 2 · 观察哨（均线共振已就绪，K线差临门一脚）] 菜籽油加权指数 (KQ.i@CZCE.OI) 5m 做空 | 浅回调 MA3+MA5 共振 + K_未达标 | 扇宽峰值 P=1.56 ATR -> 谷底 0.53 ATR (塌缩比 0.34) -> 当前 E=1.36 ATR | K线实体=2.42 ATR",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    }
+  ],
+  "entry_region": null,
+  "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": ""
+  },
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "purpose": "entry",
+  "research_object": "ma",
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "entry",
+    "research_object": "ma",
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "entry_price": 10103.0,
+  "exit_price": null,
+  "entry_feature_cutoff": "decision_bar_close",
+  "exit_feature_cutoff": null,
+  "feature_cutoff": "decision_bar_close",
+  "decision_time": 1793610300,
+  "source": "Tianqin",
+  "id": "S-0217",
+  "strategy_id": "STR-V2-0012",
+  "revision": 3,
+  "deleted": true,
+  "created_at": "2026-11-02T15:17:44.304896Z",
+  "updated_at": "2026-11-07T22:54:40.829388Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/datasets/live_snapshot_KQ_i_CZCE_OI_5m_1793610300_short_940383e1bfc35617-30352e34ac7f09f92df7f729.json",
+  "source_manifest": null,
+  "source_paths": [],
+  "time_basis": null,
+  "aggregation_policy": null,
+  "review_flags": [],
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested",
+  "status": null,
+  "warning": null,
+  "conflicts": [],
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-02T15:18:04.290201Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "outcome",
+          "old": "pending",
+          "new": "success"
+        }
+      ]
+    }
+  ],
+  "deleted_at": "2026-11-07T22:54:40.829364Z"
+}

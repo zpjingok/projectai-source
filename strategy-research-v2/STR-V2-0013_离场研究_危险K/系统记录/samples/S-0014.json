@@ -78,7 +78,9 @@
   "entry_region": null,
   "research_meta": {
     "family": "",
-    "groups": [],
+    "groups": [
+      "K>3"
+    ],
     "main_ma": [],
     "aux_ma": [],
     "event_id": "",
@@ -110,9 +112,9 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": true,
+    "open_interest_semantics": "not_applicable",
     "policy": "supplier_native_clock",
-    "series_kind": "market_index",
-    "open_interest_semantics": "not_applicable"
+    "series_kind": "market_index"
   },
   "review_flags": [
     "historical_sessions_not_independently_verified",
@@ -123,12 +125,43 @@
   "conflicts": [],
   "id": "S-0014",
   "strategy_id": "STR-V2-0013",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-10-27T18:13:01.273676Z",
-  "updated_at": "2026-10-27T18:13:01.273676Z",
+  "updated_at": "2026-11-15T10:10:23.855749Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_SSE.000852_120m_c2404b748a05b02e87e0-48f0e3885767ef361176d0dc.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-15T10:10:23.855736Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

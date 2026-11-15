@@ -1,6 +1,6 @@
 /* 行情演变：一处画、多处存（ZPJ 2026-11-10）。
  * - 一个案例可以有多个入场K线框 / 离场K线框（同一段行情多次进场）：第一个存在 entry_candles / exit_candles，
- *   其余存在 extra_entry_candles / extra_exit_candles。新画的框和已有框时间重叠 = 改那个框；不重叠 = 再加一个。
+ *   其余存在 extra_entry_candles / extra_exit_candles。新画的框和已有框大半重叠（≥ 较短那个的一半）= 改那个框；只挨着 / 共用一根K / 少量重叠 = 再加一个（ZPJ 2026-11-15：两组好K挨着画不能互相替换）。
  * - 回调结束点 pullback_end_points（≈ 几条均线同步拐头，不是好K；每个点 = 一个 S-Trend 样本）。
  * - 保存案例时服务端 evolution_sync.py 把各部分同步落档到子研究（好K / 危险K / S-Trend / 入场后演变），
  *   本文件显示「保存时会同步」的预览和保存后的结果。位置信息以行情演变为准；成功 / 失败、备注以子研究为准。
@@ -17,7 +17,14 @@
   const KIND_LABELS = { good_k: '好K', danger_k: '危险K', s_trend: 'S-Trend', post_entry: '入场后演变' };
   const newId = p => p + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   const valid = b => b && b.start_time != null && b.end_time != null && b.low != null && b.high != null;
-  const overlaps = (a, b) => Number(a.start_time) <= Number(b.end_time) && Number(b.start_time) <= Number(a.end_time);
+  // "Mostly the same box": the shared time is at least half of the shorter box. Boxes that only touch (share one K) or
+  // overlap a little are separate groups; a one-K box is "the same" only as the same K.
+  const sameBox = (a, b) => {
+    const a1 = Number(a.start_time), a2 = Number(a.end_time), b1 = Number(b.start_time), b2 = Number(b.end_time);
+    const shared = Math.min(a2, b2) - Math.max(a1, b1), shorter = Math.min(a2 - a1, b2 - b1);
+    if (shorter <= 0) return a1 === b1 && a2 === b2;
+    return shared > 0 && shared >= shorter / 2;
+  };
   const isEvo = s => s?.strategy?.purpose === 'evolution';
 
   // A new K-line box: replaces the box it overlaps in time (same id and note), otherwise is added beside the others.
@@ -28,7 +35,7 @@
     if (!d || !EXTRA[key]) return { ...clean, ...(note ? { note } : {}) };
     const extras = (Array.isArray(d[EXTRA[key]]) ? d[EXTRA[key]] : []).filter(valid);
     const all = [...(valid(d[key]) ? [d[key]] : []), ...extras];
-    const hit = all.find(b => overlaps(b, clean));
+    const hit = all.find(b => sameBox(b, clean));
     const rest = all.filter(b => b !== hit);
     d[EXTRA[key]] = rest.map(b => ({ ...b, id: b.id || newId('box') }));
     return { ...clean, id: hit?.id || newId('box'), note: hit ? String(hit.note || '') : '' };
@@ -132,7 +139,7 @@
       (boxesOf(d, 'entry_candles').length ? '<div class="evo-parts"><b>' + NAMES.entry_candles + '</b>' + list('entry_candles') + '</div>' : '') +
       (boxesOf(d, 'exit_candles').length ? '<div class="evo-parts"><b>' + NAMES.exit_candles + '</b>' + list('exit_candles') + '</div>' : '') +
       (pts ? '<div class="evo-parts"><b>回调结束点（= S-Trend）</b>' + pts + '</div>' : '') +
-      '<div class="tool-help">K线框：新画的和已有框时间重叠 = 改那个框，不重叠 = 再加一个。</div>' + syncLine);
+      '<div class="tool-help">K线框：新画的和已有框大半重叠 = 改那个框；挨着画 / 少量重叠 = 再加一个。</div>' + syncLine);
   }
 
   // Extra boxes and pullback points on the chart (the primary boxes are drawn by app.js).

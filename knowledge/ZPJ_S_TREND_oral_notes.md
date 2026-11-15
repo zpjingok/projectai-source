@@ -89,22 +89,27 @@
        - **第一步（扇形蓄势 `armed`）**：外层未开档满足健康开扇时仅记录“背景已蓄势”，**不在当根加仓**；
        - **第二步（回踩后顺势点确认）**：等出现短停顿/逆势回踩后，在**顺势 K 线（做空必为阴线 / 做多必为阳线，`0.25..1.35 ATR`）+ `MA3` 率先顺势拐头（`v3 >= 0.10 ATR, dv3 >= 0.06`）+ 不追浪尖（`dist10 <= 1.85 ATR`）+ 浮盈 `>= 0.80 ATR` 可移保本**当根才加仓 1 层。升级后：`R7#24` 精确落在 `+10` 根（`+7` 后第 3 根顺势阴线 `body=0.60 ATR`）、`R6#02` 移至 `+9` 根顺势阴线（`body=0.76 ATR`），`S-0393 / S-0030 / R6#12 / R6#03` 的浪尖/逆势 K 加仓全部取消。
 
-### 1.7 2026-11-14 三层随机盲测 Round 1（30 张，17 条标注）定量解剖与升级固化
-- **看图复核结论**（[`s_layered_random_round1_labels.json`](../e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_layered_random_round1_labels.json)）：30 张随机盲测中 13 张未标即认可，4 张为加仓细节（`R03, R05, R06, R07`），13 张为 `0 bar` 形态/时机瑕疵（`R10, R11, R13, R15, R16, R17, R18, R21, R23, R26, R27, R28, R30`），归纳为 4 类硬规则并已固化进 [`s_curve_detector.py`](../e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_curve_detector.py) 与 [`s_fan_relay.py`](../e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_fan_relay.py)：
-  1. **二阶段快线防折返 / 防 V 折 / 防逆势圆弧盖帽（`_check_smooth_cap_kink_filters`）**：
-     - 二阶段 $|\Delta\theta_f| \ge 4.0^\circ$ 的方向翻转 `s2_zigzag >= 2` 拒入（拦截 `R11@0, R13, R16, R30`）；
-     - 二阶段 $f=5$ 深刺 $\min\theta_{f,2} < -30^\circ$ 或非分型下 $\min\theta_{f,2} < -20^\circ \land \max|\Delta\theta_{f,2}| > 50^\circ$ 拒入（拦截 `R18, R21, R23@0`）；
-     - 二阶段负斜率 `neg_bars >= 5` 且线性 $R^2 \ge 0.82$（拦截 `R17, R27` 长直下压）或先扬后抑逆势圆弧且 $v_f(J) < -0.005$（拦截 `R15`）拒入。
-  2. **一阶段防阶跃暴开/断崖急刹 & 防次慢线高位失速拖累**：
-     - 一阶段中后段 $\max \Delta^2 g > 0.14\text{ ATR}$ 或 $\min \Delta^2 g < -0.36\text{ ATR}$ 拒入（拦截 `R13` `-17 bar` 快速张开与 `R26`）；
-     - $f=5$ 慢线首根跳变 $\ge 0.16\text{ ATR}$ 后一阶段末减速 $< 0.85 \max v_{s,1}$ 拒入（拦截 `R28`）；
-     - 次慢线 $s_{\text{next}}$ 一阶段高速 $\ge 0.25$、二阶段失速 $\le 0.62 \max$ 且间距 $g_{s,s_{\text{next}}}(J) \ge 1.50\text{ ATR}$ 拒入（拦截 `R10@0`）。
-  3. **Step 1c 起涨平台截断 + `m2_fractal_v0` 提前锁定 `0 (J)`**：
-     - 回溯 $t_c$ 遇到起涨前贴合缓爬平台（`open_bars >= 4, g(tc) <= 0.18, vf(t) <= 0.06`）即截断，配合 `mode="any_with_m2"`，使 `R10` 在 **`-10 bar`**（`j=7740, 10/20`）、`R11` 在 **`-1 bar`**（`j=1162, 10/20`）、`R23` 在 **`-2 bar`**（`j=1224, 5/10`）全部以分型模式精准提前触发。
-  4. **Layer ③ 防 `MA10` 上盖加仓（`no_upper_cap`）与 3 通路回踩加仓**：
-     - 加仓根强制 `v10 >= -0.01 ATR` 且 `g(5/10) >= -0.15 ATR`（拦截 `R03` 在 `+13 bar` 的 `MA10` 上盖加仓）；
-     - 支持 `ma3_turn_ok` / `ma5_turn_ok` / `goodk_wick_ok` 三通路及前 1~2 根已回踩当根触发（`R05` 命中 **`+7 bar`**、`R06` 前移至 **`+8 bar`**、`R07` 命中 **`+5 bar`**）。
-  5. **看图页面新增交互式十字光标**：在 [`review_pages/2026-11-14_antigravity_s_layered_random_round2.html`](../review_pages/2026-11-14_antigravity_s_layered_random_round2.html) 中，鼠标悬停/点击任意 K 线即可实时显示精确 `rel bar`（如 `-17 bar`）、时间、实体 ATR 与均线间距/视觉角度。
+### 1.7 2026-11-14 三层随机盲测 Round 1（30 张，17 条标注）定量解剖与 Claude 5 点审查修正固化
+- **看图复核与 Claude 审查整改结论**（[`s_layered_random_round1_labels.json`](../e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_layered_random_round1_labels.json)、[`claude_session_logs/2026-11-14_s-trend-layered-review.md`](../claude_session_logs/2026-11-14_s-trend-layered-review.md)）：
+  1. **修复未来数据泄漏（Claude 第 1 条）**：将 `_check_smooth_cap_kink_filters` 画面比例窗口从 `[J-55, J+16]` 严格截断为纯历史 `[J-71, J]`（$t \le J$），并将 `s2_v_kink`（$\min v_{f,2} < -0.145\text{ ATR}$ 或 $\max|\Delta v_{f,2}| > 0.55\text{ ATR}$）与 $f=10$ 的 `s2_zigzag`（$|\Delta v_f| \ge 0.025\text{ ATR}$ 方向翻转 $\ge 2$）改用内禀 ATR 速度表示，彻底消除入场后走势对画面高度的失真影响。
+  2. **防过拟合删减单图特调（Claude 第 3 条）**：移除只为单张图特调的 2 条规则（`s1_vs_kink_then_decel` 与 `snext_decel_drag`），仅保留覆盖多张图的 4 项动态顺畅度规则（`s2_zigzag`、`s2_v_kink`、`s2_long_straight_cap / s2_counter_arch`、`s1_unsmooth_open`）。在 6/6 正例标杆与 13/13 Round 1 OK 图上 100% 放行，13 张 `0 bar` 问题图拦截 10 张，另有 3 张在理想位置提前触发 `m2_fractal_v0`（`R10@-10`、`R11@-1`、`R23@-2`）。同时实测 `STR-V2-0012` 325 个有效手画样本瀑布流：软打分基线召回 `74.2% (241/325)`，20 道硬门槛在 `J±2` 召回 `3.1% (10/325)`（首要卡点为 `pinch` 25.5% 与 `open_frac_asym` 10.8%，新加二阶段顺畅度过滤仅拒 1 个样本 0.3%）。
+  3. **纯 $t \le J$ 抽样 + 后续半透明深色遮盖（按 ZPJ 要求以后一律不加不透明点击遮挡，Claude 第 2 条）**：随机抽样完全不看 $t > J$ 的 `relay_action`，纯按 $t \le J$ 的 `bg_layers × pair × side` 抽取。同时按 ZPJ 明确指示（2026-11-14）：[`review_pages/2026-11-14_antigravity_s_layered_random_round2.html`](../review_pages/2026-11-14_antigravity_s_layered_random_round2.html) 及后续看图页均不加需要点击才揭晓的不透明盲测遮挡；入场后 `[J+1 .. J+16]` 仅铺半透明深色遮盖（`#05070c`, `opacity=0.35`, `pointer-events="none"`），保持前后视觉区分且可直接看图与查看 Layer ③ 标注。
+  4. **主分支与分型分支拆开评估（Claude 第 4 条）**：收紧 `m2_fractal_v0`（`keep <= 0.62, drop >= 0.35`），并将 Round 2 全新 30 张拆为 **24 张主分支（`#R01..#R24`，`mode="either"`，与 Round 1 同口径）+ 6 张分型分支专项检验（`#R25..#R30`，`mode="m2_fractal_v0"`，单列 Part 4）**。
+  5. **Layer ③ 防 `MA10` 上盖加仓（`no_upper_cap`）与 3 通路回踩加仓 + v1 冻结快照（Claude 第 5 条）**：加仓根强制 `v10 >= -0.01 ATR` 且 `g(5/10) >= -0.15 ATR`（拦截 `R03@+13`），支持 `ma3_turn_ok / ma5_turn_ok / goodk_wick_ok` 三通路（命中 `R05@+7`、`R06@+8`、`R07@+5`）；冻结快照 `s_curve_detector_v1_frozen.py`（`f3b576537342`）、`s_background_scorer_v1_frozen.py`（`3263db65d77c`）、`s_fan_relay_v1_frozen.py`（`1ce90af64812`）。
+
+### 1.8 2026-11-15 三层随机盲测 Round 2（D-59 盲评遮帘下 37 张全量复核）结论与离场新线索
+- **盲测复核结果**（[`s_layered_random_round2_labels.json`](../e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_layered_random_round2_labels.json)，25 条显式点击 `100%` 为 `blind_at_pick: true`，未标默认认可）：
+  1. **Part 1-2（Round 1 修正对照 7 张 `V01..V07`）**：**`7 / 7 (100.0%)` 认可**。
+  2. **Part 3（主分支盲测 24 张 `R01..R24`，`mode="either"`，纯 $t \le J$ 抽样）**：严格 `yes` **`15 / 24 (62.5%)`**，加 `adjust`（`R03, R16` 均可入场）达 **`17 / 24 (70.8%)`**，`no` `7 / 24 (29.2%)`。
+     - **按 Layer ② 背景分层呈现强单调梯度**：**`3层仓` `8/8 (100%)` 可入场（`7 yes + 1 adjust, 0% no`）** $\rightarrow$ **`2层仓` `5/8 (62.5%)` 可入场（`3 no`）** $\rightarrow$ **`1层仓` `4/8 (50.0%)` 可入场（`4 no`）**。
+     - **按触发方式**：`bar0_preturn_filtered` 严格 `yes` 达 **`9 / 11 (81.8%)`**；`m1_preturn` 为 `6 / 13 (46.2%)`（加 `adjust` `61.5%`）。
+  3. **Part 4（分型分支盲测 6 张 `R25..R30`，`mode="m2_fractal_v0"`）**：严格 `yes` **`4 / 6 (66.7%)`**，加 `adjust`（`R26`）达 **`5 / 6 (83.3%)`**，`no` `1 / 6 (16.7%)`。
+  4. **30 张盲测合计**：严格 `yes` **`19 / 30 (63.3%)`**，可入场（`yes + adjust`）**`22 / 30 (73.3%)`**，`no` **`8 / 30 (26.7%)`**。且 D-59 遮帘成功解耦事后偏差（ZPJ 对事后亏损但入场形态好的 `R08, R22, R27` 盲评给 `yes`，对事后大赚但 `MA10` 弧度差的 `R26` 盲评给 `adjust`）。
+  5. **8 张 `no` 的两大定量共性**：
+     - **入场根快线抬头过平（`deg_f(0) <= 8.4°` 且 `deg_f(0)/deg_s(0) <= 0.25`）**：占 `R12, R17, R18, R21`（对应 ZPJ 批注“入场点 `ma5 / ma20` 不敏感、没有跟着入场点走势往上拉”）；
+     - **大周期 `MA60 + MA120` 双重逆势（`v60 < -0.04, v120 < -0.01, C - MA120 <= -1.9 ATR`）**：占 `R12, R17, R18, R30`（占全部 `no` 的一半）。
+  6. **ZPJ 提出的“入场后 `+1 ~ +2 bar` 不对劲快速离场”线索（记入离场研究池）**：
+     - 在 `R02`、`R16`、`R22`、`R27`（及失败单 `R03`、`R08`）上，入场后 `+1 ~ +2 bar` 出现**快线斜率未拉起（$\Delta g(+1/+2) < 0$ 且 $v_f$ 停滞/翻负）叠加 `MA3` 掉头逆行（$v_3 < 0$）或长反抽 K**，是机械化的“入场即证伪”快离场（Time/Momentum Stop）信号。
 
 ## 2. Claude 翻成的公式（没验证）
 

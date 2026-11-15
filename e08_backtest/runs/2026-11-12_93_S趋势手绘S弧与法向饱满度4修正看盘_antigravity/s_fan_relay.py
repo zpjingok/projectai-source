@@ -10,7 +10,7 @@ Evaluates dynamic progression of the orthogonal fan chain around and after an S-
 3. Post-entry delayed relay & `Safe_Pyramiding` (`t in [J+1 .. J+post_horizon]`):
    - First newly-opened orthogonal gear `(a, b)` after `J`,
    - Previous gear health check (`g_prev >= 0.15 ATR` and `dg3_prev >= -0.03 ATR`; if `dg3_prev < -0.05`, flag post-tail divergence),
-   - `Safe_Pyramiding`: `prev_healthy == True` and `unrealized_atr >= 0.80` (prior layers move to breakeven so total unhedged risk does not increase).
+   - `Safe_Pyramiding`: `prev_healthy == True` and `unrealized_atr >= 0.45` (prior layers move to breakeven so total unhedged risk does not increase).
 """
 from __future__ import annotations
 

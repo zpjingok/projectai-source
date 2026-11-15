@@ -235,12 +235,12 @@ class Store:
         if not fixed["research_basis"].exists(): self._write(fixed["research_basis"],{"strategy_id":sid,"sample_ids":[],"evaluated_fingerprints":[]})
         if not fixed["review_progress"].exists(): self._write(fixed["review_progress"],self.review_progress(sid))
         paths={k:{"path":str(v.relative_to(self.project)).replace("\\","/") if v.is_relative_to(self.project) else str(v),"absolute_path":str(v)} for k,v in fixed.items()}
-        samples=self.samples(sid); candidate=None
+        candidate=None
         try: candidate=json.loads(fixed["candidate_rule"].read_text(encoding="utf-8"))
         except (OSError,json.JSONDecodeError): pass
         try: last_refreshed=json.loads(fixed["sample_index"].read_text(encoding="utf-8")).get("refreshed_at")
         except (OSError,json.JSONDecodeError): last_refreshed=None
-        return {"strategy_id":sid,"storage_layout":CONTINUOUS_LAYOUT,"storage_epoch":item.get("storage_epoch"),"paths":paths,"review_progress":self.review_progress(sid),"status":{"sample_count":len(samples),"candidate_rule_present":bool(candidate and isinstance(candidate.get("rule"),dict)),"has_study_note":bool(fixed["study_note"].stat().st_size),"has_validation_record":bool(fixed["validation_record"].stat().st_size),"last_refreshed_at":last_refreshed}}
+        return {"strategy_id":sid,"storage_layout":CONTINUOUS_LAYOUT,"storage_epoch":item.get("storage_epoch"),"paths":paths,"review_progress":self.review_progress(sid),"status":{"sample_count":self.sample_count(sid),"candidate_rule_present":bool(candidate and isinstance(candidate.get("rule"),dict)),"has_study_note":bool(fixed["study_note"].stat().st_size),"has_validation_record":bool(fixed["validation_record"].stat().st_size),"last_refreshed_at":last_refreshed}}
     def reset_continuous_strategy(self, sid, folder_path=None):
         """Initialize a fresh continuous/v1 tree after an operator has cleared the old directory."""
         with self._lock():
@@ -425,6 +425,22 @@ class Store:
         if x.get("deleted") and not include_deleted:
             raise KeyError(f"sample not found: {sample_id}")
         return x
+    def sample_count(self, sid):
+        """len(self.samples(sid)) without parsing every sample again: each file's deleted flag is remembered until its
+        mtime or size changes (S-Trend sample files are tens of KB each; 2026-11-15)."""
+        item = self._item(sid); root = self._machine_dir(item, "samples"); n = 0
+        cache = self.__dict__.setdefault("_deleted_flags", {})
+        for sample_id in item.get("sample_ids", []):
+            p = root / f"{sample_id}.json"
+            try:
+                st = p.stat()
+            except FileNotFoundError:
+                continue
+            token = (st.st_mtime_ns, st.st_size); hit = cache.get(str(p))
+            if hit is None or hit[0] != token:
+                hit = (token, bool(json.loads(p.read_text(encoding="utf-8")).get("deleted"))); cache[str(p)] = hit
+            if not hit[1]: n += 1
+        return n
     def samples(self, sid, include_deleted=False):
         item = self._item(sid); out = []
         for n in item.get("sample_ids", []):

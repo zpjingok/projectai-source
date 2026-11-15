@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-11T06:44:09+08:00",
+  "updated_at": "2026-11-15T17:20:00+08:00",
   "batch_ml_threshold": 8,
   "samples": {
     "STR-V2-0012/S-0235": {
@@ -1365,6 +1365,155 @@
       ],
       "match_reason": "登记于 H-12",
       "physical_event_leader": "STR-V2-0015/S-0358"
+    },
+    "STR-V2-0015/S-0405": {
+      "sample_id": "STR-V2-0015/S-0405",
+      "strategy_id": "STR-V2-0015",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "symbol_root": "SHFE.br",
+      "timeframe": "10m",
+      "direction": "long",
+      "purpose": "entry_and_exit",
+      "anchor_ts": 1794517200,
+      "anchor_dt": "2026-11-12 21:00",
+      "entry_ts": 1794604200,
+      "exit_ts": 1794606000,
+      "drawn_ma_periods": [
+        3,
+        5,
+        10,
+        35,
+        50,
+        60
+      ],
+      "title": "S Trend 之后 演变 趋势行情",
+      "note": "Stage A (11-12 21:00): MA35/50/60 S-trend + good_k; Stage B: 3层全扇形彩虹趋势; Stage C (11-13 21:10->21:40): 降档 MA3/5/10 + H-22 v2.2 入场 + H-24 危险K 快进快出",
+      "features": {
+        "closest_carrier_ma": 60,
+        "carrier_gear": "G3_MA35_60",
+        "dist_m10_atr": 0.996,
+        "dist_m20_atr": 1.078,
+        "dist_m35_atr": 1.01,
+        "dist_m60_atr": 3.438,
+        "g3_5_atr": -0.351,
+        "g5_10_atr": -0.256,
+        "g10_20_atr": 0.082,
+        "g20_35_atr": -0.068,
+        "g35_50_atr": 0.123,
+        "g50_60_atr": 2.305,
+        "slope_m35_1_atr": 0.036,
+        "slope_m50_1_atr": 0.2,
+        "slope_m60_1_atr": 0.256,
+        "bar_body_atr": 2.008,
+        "stage_c_entry_dt": "2026-11-13 21:10",
+        "stage_c_exit_dt": "2026-11-13 21:40",
+        "stage_c_dist_m60_atr": 5.166,
+        "stage_c_exit_leg_gain_atr": 4.53,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-22",
+        "H-24",
+        "H-25",
+        "H-26",
+        "H-27",
+        "H-28"
+      ],
+      "match_reason": "登记于 H-25、H-26、H-27、H-28（单样本核对冻结 H-22 v2.2 与 H-24）",
+      "physical_event_leader": "STR-V2-0015/S-0405"
+    },
+    "STR-V2-0015/S-0400": {
+      "sample_id": "STR-V2-0015/S-0400",
+      "strategy_id": "STR-V2-0015",
+      "contract_id": "tianqin:CZCE.SA701",
+      "symbol_root": "CZCE.SA",
+      "timeframe": "2d",
+      "direction": "short",
+      "purpose": "entry_and_exit",
+      "anchor_ts": 1778769000,
+      "anchor_dt": "2026-05-15 15:00",
+      "entry_ts": 1778077800,
+      "exit_ts": 1787841000,
+      "drawn_ma_periods": [
+        3,
+        5,
+        10,
+        20,
+        35
+      ],
+      "title": "MA35-20",
+      "note": "Stage 1 (04-14->05-15): s trend (MA10/20); Stage 2 (05-15->08-04): 演变成了稳定趋势 (MA10/20/35 连续 39 根不反穿, 4 次降档 MA3/5/10 入场); 09-11->10-15: 深反弹 MA20-35/35-50 兜底后二次入场",
+      "features": {
+        "closest_carrier_ma": 20,
+        "carrier_gear": "G2_MA20_35",
+        "g5_10_atr": 1.07,
+        "g10_20_atr": 0.43,
+        "g20_35_atr": 0.25,
+        "stage2_uncrossed_bars_10_20": 39,
+        "stage2_uncrossed_bars_20_35": 39,
+        "deep_pullback_min_g20_35_atr": 0.58,
+        "deep_pullback_min_g35_50_atr": 1.16,
+        "total_bars_on_chart": 99
+      },
+      "clusters": [
+        "H-22",
+        "H-23",
+        "H-24",
+        "H-25",
+        "H-26",
+        "H-27"
+      ],
+      "match_reason": "登记于 H-25、H-26、H-27（与 STR-V2-0015/S-0411 同事件跨周期 2d↔1d 对照）",
+      "physical_event_leader": "STR-V2-0015/S-0400"
+    },
+    "STR-V2-0015/S-0411": {
+      "sample_id": "STR-V2-0015/S-0411",
+      "strategy_id": "STR-V2-0015",
+      "contract_id": "tianqin:CZCE.SA701",
+      "symbol_root": "CZCE.SA",
+      "timeframe": "1d",
+      "direction": "short",
+      "purpose": "entry",
+      "anchor_ts": 1783866600,
+      "anchor_dt": "2026-07-13 15:00",
+      "entry_ts": 1783866600,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        3,
+        5,
+        10,
+        20,
+        35,
+        50,
+        60
+      ],
+      "title": "MA35-20",
+      "note": "与 S-0400 同一波纯碱空头在 1d 周期下的演变：04-14..05-21 MA20-35 S-trend; 05-13..08-27 MA20-35 连续 62 根、MA35-50 连续 87 根、MA50-60 连续 93 根不反穿; 07-08..07-13 彩虹趋势内 MA5-10 收口 + H-22/H-23 入场; 08-10..09-14 深反弹穿破 MA20-35 (-0.39) 由 MA35-50 (+0.15) 与 MA50-60 (+0.51) 兜底",
+      "features": {
+        "closest_carrier_ma": 35,
+        "carrier_gear": "G3_MA35_60",
+        "g3_5_atr": 0.43,
+        "g5_10_atr": 0.60,
+        "g10_20_atr": 1.00,
+        "g20_35_atr": 1.67,
+        "g35_50_atr": 1.18,
+        "g50_60_atr": 0.76,
+        "uncrossed_bars_20_35": 62,
+        "uncrossed_bars_35_50": 87,
+        "uncrossed_bars_50_60": 93,
+        "deep_pullback_min_g20_35_atr": -0.39,
+        "deep_pullback_min_g35_50_atr": 0.15,
+        "deep_pullback_min_g50_60_atr": 0.51
+      },
+      "clusters": [
+        "H-22",
+        "H-23",
+        "H-25",
+        "H-26",
+        "H-27"
+      ],
+      "match_reason": "登记于 H-25、H-26、H-27（与 STR-V2-0015/S-0400 同事件跨周期 1d↔2d 对照）",
+      "physical_event_leader": "STR-V2-0015/S-0400"
     }
   },
   "cluster_summary": {
@@ -1505,6 +1654,52 @@
         "STR-V2-0015/S-0356",
         "STR-V2-0015/S-0357",
         "STR-V2-0015/S-0358"
+      ]
+    },
+    "H-25": {
+      "title": "最浅未反穿载体对自适应 S-trend（沿 (5,10)→(10,20)→(20,35)→(35,50)→(50,60) 自动定位当值鼓包对）+ 慢线载体簇下沿结构止损 (S-0405, S-0400, S-0411)",
+      "status": "candidate",
+      "sample_count": 3,
+      "independent_event_count": 2,
+      "ready_for_batch_ml": false,
+      "samples": [
+        "STR-V2-0015/S-0405",
+        "STR-V2-0015/S-0400",
+        "STR-V2-0015/S-0411"
+      ]
+    },
+    "H-26": {
+      "title": "趋势演变两阶段状态机：S-trend 孵化波段模式 vs 3层彩虹成熟趋势内降档 MA3/5/10 + 好K(H-22/H-23) 入场并强制绑定危险K(H-24) 快进快出模式 (S-0405, S-0400, S-0411)",
+      "status": "candidate",
+      "sample_count": 3,
+      "independent_event_count": 2,
+      "ready_for_batch_ml": false,
+      "samples": [
+        "STR-V2-0015/S-0405",
+        "STR-V2-0015/S-0400",
+        "STR-V2-0015/S-0411"
+      ]
+    },
+    "H-27": {
+      "title": "背景分的简单对照：最快的连续不反穿均线对 + 它已经多少根没反穿 (S-0405, S-0400, S-0411)",
+      "status": "candidate",
+      "sample_count": 3,
+      "independent_event_count": 2,
+      "ready_for_batch_ml": false,
+      "samples": [
+        "STR-V2-0015/S-0405",
+        "STR-V2-0015/S-0400",
+        "STR-V2-0015/S-0411"
+      ]
+    },
+    "H-28": {
+      "title": "好K 子类：顺势背景里，本节第一根 K 逆向跳空开盘 → 探进均线（群）→ 当根收回、收在高位 (S-0405)",
+      "status": "candidate",
+      "sample_count": 1,
+      "independent_event_count": 1,
+      "ready_for_batch_ml": false,
+      "samples": [
+        "STR-V2-0015/S-0405"
       ]
     }
   }

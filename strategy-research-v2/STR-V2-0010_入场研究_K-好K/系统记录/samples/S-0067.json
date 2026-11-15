@@ -78,7 +78,10 @@
   "entry_region": null,
   "research_meta": {
     "family": "",
-    "groups": [],
+    "groups": [
+      "K>3",
+      "顺势K"
+    ],
     "main_ma": [],
     "aux_ma": [],
     "event_id": "",
@@ -110,9 +113,9 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": true,
+    "open_interest_semantics": "exchange_open_interest",
     "policy": "supplier_native_clock",
-    "series_kind": "futures_contract",
-    "open_interest_semantics": "exchange_open_interest"
+    "series_kind": "futures_contract"
   },
   "review_flags": [
     "historical_sessions_not_independently_verified"
@@ -122,12 +125,75 @@
   "conflicts": [],
   "id": "S-0067",
   "strategy_id": "STR-V2-0010",
-  "revision": 1,
+  "revision": 3,
   "deleted": false,
   "created_at": "2026-10-25T08:37:04.532548Z",
-  "updated_at": "2026-10-25T08:37:04.532548Z",
+  "updated_at": "2026-11-15T10:13:20.052594Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_CZCE.SH701_30m_6b2b229503e89289dbaa-a05b72e09f0c90fd9a91d9f2.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-15T10:06:52.445366Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-15T10:13:20.052584Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K>3",
+              "顺势K"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

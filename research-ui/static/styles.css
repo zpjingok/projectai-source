@@ -2425,9 +2425,14 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 span.evo-tf{display:inline-block}
 .sample-event-tfs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:-2px 0 6px 30px;font-size:11px;color:#92400e}
 .sample-event-tfs .evo-tf{font-size:11px;padding:0 6px}
+/* 样本卡两行（ZPJ 2026-11-15）：第二行 = 品种简写 周期 + 小标签 + 同段周期，都在 .sample-sub 里 */
+.sample .sample-event-tfs{display:inline-flex;gap:3px;margin:0 0 0 3px;font-size:10px}
+.sample .sample-event-tfs .evo-tf{height:16px;min-height:0;font-size:10px;line-height:14px;padding:0 4px}
 .evolution-event-panel .evo-need{color:#9a3412;font-size:12px;background:#ffedd5;border-radius:5px;padding:4px 6px}
 .evolution-event-panel .evo-related{display:flex;flex-direction:column;gap:4px;margin-top:4px;padding-top:6px;border-top:1px dashed #e7c28b}
 .evolution-event-panel .evo-related strong{color:#92400e;font-size:12px}
+.evolution-event-panel .evo-related-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.evolution-event-panel .evo-related-head .evo-bring-all{margin-left:auto;font-weight:600}
 .evolution-event-panel .evo-rel-row{display:flex;align-items:center;gap:6px;font-size:12px;color:#334155}
 .evolution-event-panel .evo-rel-name{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .evolution-event-panel .evo-rel-what{flex:1 1 auto;color:#64748b;font-size:11px}
@@ -2456,6 +2461,14 @@ span.evo-tf{display:inline-block}
 
 /* 样本标签（sample-batch.js，ZPJ 2026-11-12） */
 .sample-tags{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 6px 26px}
+.sample .sample-tags{display:contents}
+.sample .sample-tag{height:16px;padding:0 5px;border-radius:8px;font-size:10px;line-height:14px}
+.sample .sample-sub{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:2px;min-width:0}
+.sample .sample-sub .sample-meta{flex:0 0 auto;margin:0 3px 0 0;font-size:10.5px;line-height:16px;color:var(--muted);white-space:nowrap}
+.sample .sample-top .sample-id{flex:0 0 auto;white-space:nowrap}
+.sample .row-actions button{padding:1px 4px;font-size:11px;line-height:1.35}
+#sampleList .sample{padding:3px 4px}
+#sampleList .sample-day-head{padding:3px 4px 2px}
 .sample-tag{height:20px;padding:0 7px;border:1px solid #c7d2fe;border-radius:10px;background:#eef2ff;color:#3730a3;font:inherit;font-size:8.5pt;line-height:18px;cursor:pointer;white-space:nowrap}
 .sample-tag:hover:not(:disabled),.sample-tag.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
 .sample-tag:disabled{opacity:.5;cursor:default}

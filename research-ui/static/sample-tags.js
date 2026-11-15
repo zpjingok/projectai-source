@@ -5,7 +5,9 @@
  *   用户手动加 / 删过之后不再自动改（可点「按S线笔重新建议」）。打开已存样本时不自动改，只显示建议。
  * - 标签按首字符分行：数字开头 = 均线条数（2-MAs），MA 开头 = 均线配对（MA5-10），其余 = 自定义。
  * - 所有标签一次全部列出（不用下拉，ZPJ 2026-11-12）：点了 = 加上（深色），再点 = 取消；虚线框 = S线笔建议但没选上。
- * 规则、预置标签、按S线笔建议的算法都在 sample-batch.js（SampleBatch.suggestTags / tagRows）。 */
+ * K线研究（好K / 危险K）用自己的一套标签（ZPJ 2026-11-14）：画好K线框就按框里几根K自动选上 K1 / K2 / K3 / K>3
+ *   （按图上的K线数，框改了会跟着变），顶分型 / 底分型 / 顺势K 手动点。
+ * 规则、预置标签、建议算法都在 sample-batch.js（SampleBatch.suggestTags / tagRows / tagFamily）。 */
 (function (root) {
   'use strict';
 
@@ -29,7 +31,7 @@
   function autoSuggest(s) {
     const d = s?.draft;
     if (!d || s.editingId || d._tagsManual || !B()?.suggestTags) return;
-    const want = B().suggestTags(d), prev = d._autoTags || [];
+    const want = B().suggestTags(d, { strategy: s.strategy, bars: s.bars }), prev = d._autoTags || [];
     if (same(want, prev)) return;
     const kept = readTags().filter(t => !prev.includes(t));
     d._autoTags = want;
@@ -44,17 +46,18 @@
     if (!boxes.length || !batch) return;
     if (!s?.strategy || !s.draft) { boxes.forEach(b => { b.hidden = true; }); return; }
     autoSuggest(s);
-    const tags = readTags(), suggestion = batch.suggestTags(s.draft);
+    const family = batch.tagFamily ? batch.tagFamily(s.strategy) : 'ma', K = family === 'candles';
+    const tags = readTags(), suggestion = batch.suggestTags(s.draft, { strategy: s.strategy, bars: s.bars });
     // Every tag shown at once (ZPJ 2026-11-12): click = on, click again = off. Dark = on; dashed = S-line suggestion not on.
-    const all = [...new Set([...batch.allTags(s.samples), ...suggestion, ...tags])];
+    const all = [...new Set([...batch.allTags(s.samples, family), ...suggestion, ...tags])];
     const chip = t => { const on = tags.includes(t), hint = !on && suggestion.includes(t);
-      return [t, '<button type="button" class="sample-tag' + (on ? ' on' : hint ? ' hint' : '') + '" data-tag-toggle="' + esc(t) + '" title="' + (on ? '已加，点一下取消' : hint ? 'S线笔建议，点一下加上' : '点一下加上') + '">' + esc(t) + '</button>']; };
+      return [t, '<button type="button" class="sample-tag' + (on ? ' on' : hint ? ' hint' : '') + '" data-tag-toggle="' + esc(t) + '" title="' + (on ? '已加，点一下取消' : hint ? (K ? '按K线根数建议' : 'S线笔建议') + '，点一下加上' : '点一下加上') + '">' + esc(t) + '</button>']; };
     const auto = !s.editingId && !s.draft._tagsManual && (s.draft._autoTags || []).length;
     const missing = suggestion.filter(t => !tags.includes(t));
     let html = '<div class="sample-tag-editor-head"><strong>标签</strong><span class="tool-help">' +
-      (auto ? '已按S线笔自动选上，点标签加 / 取消' : '点标签加上，再点取消') + '</span>' +
-      (missing.length && !auto ? '<button type="button" class="sample-batch-btn" data-tag-resuggest="1" title="按当前S线笔重新选建议标签（保留自定义标签）">按S线笔重新建议</button>' : '') + '</div>';
-    html += batch.tagRows(all.map(chip)).map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('');
+      (auto ? (K ? '已按K线框根数自动选上' : '已按S线笔自动选上') + '，点标签加 / 取消' : '点标签加上，再点取消') + '</span>' +
+      (missing.length && !auto ? '<button type="button" class="sample-batch-btn" data-tag-resuggest="1" title="' + (K ? '按当前K线框的根数重新选（保留其他标签）' : '按当前S线笔重新选建议标签（保留自定义标签）') + '">' + (K ? '按K线根数重新建议' : '按S线笔重新建议') + '</button>' : '') + '</div>';
+    html += batch.tagRows(all.map(chip), family).map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('');
     html += '<div class="sample-tag-new"><input type="text" class="sample-tag-input" maxlength="60" placeholder="新标签，回车添加"></div>';
     boxes.forEach(b => { b.hidden = false; setHtml(b, html); });
   }
@@ -70,8 +73,10 @@
     const tog = e.target.closest?.('[data-tag-toggle]'), re = e.target.closest?.('[data-tag-resuggest]');
     if (tog) { const t = tog.dataset.tagToggle; edit(tags => tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]); }
     else if (re) {
-      const s = app(), want = B().suggestTags(s?.draft);
-      const auto = new Set([...(s?.draft?._autoTags || []), ...readTags().filter(t => B().tagKind(t) !== 'other')]);
+      const s = app(), want = B().suggestTags(s?.draft, { strategy: s?.strategy, bars: s?.bars });
+      const family = B().tagFamily ? B().tagFamily(s?.strategy) : 'ma';
+      // Replace only suggestion-made tags (MA counts / pairs, or K counts); 顶分型 etc. and custom tags stay.
+      const auto = new Set([...(s?.draft?._autoTags || []), ...readTags().filter(t => B().isAutoKind ? B().isAutoKind(t, family) : B().tagKind(t) !== 'other')]);
       if (s?.draft) { s.draft._tagsManual = false; s.draft._autoTags = want; }
       writeTags([...want, ...readTags().filter(t => !auto.has(t))]);
       render();

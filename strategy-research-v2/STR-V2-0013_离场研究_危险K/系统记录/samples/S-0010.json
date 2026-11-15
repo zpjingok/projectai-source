@@ -78,7 +78,9 @@
   "entry_region": null,
   "research_meta": {
     "family": "",
-    "groups": [],
+    "groups": [
+      "K>3"
+    ],
     "main_ma": [],
     "aux_ma": [],
     "event_id": "",
@@ -110,13 +112,13 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": false,
-    "policy": "complete_only_1d_to_2d",
-    "series_kind": "market_index",
     "open_interest_semantics": "not_applicable",
-    "rule_version": "tianqin-index-aggregation/v2-gap-aware",
     "parent_versions": {
       "1d": "20261027_024847_e09f089e"
-    }
+    },
+    "policy": "complete_only_1d_to_2d",
+    "rule_version": "tianqin-index-aggregation/v2-gap-aware",
+    "series_kind": "market_index"
   },
   "review_flags": [
     "current_session_template_not_historical_proof",
@@ -128,12 +130,43 @@
   "conflicts": [],
   "id": "S-0010",
   "strategy_id": "STR-V2-0013",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-10-27T18:01:22.630419Z",
-  "updated_at": "2026-10-27T18:01:22.630419Z",
+  "updated_at": "2026-11-15T10:10:23.484482Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_SSE.000852_2d_b8fa6aca2ef0dd8cf34a-579c32de37f950662d2536e7.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-15T10:10:23.484469Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

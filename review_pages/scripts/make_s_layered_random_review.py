@@ -4,24 +4,27 @@
 Generate Round 2 stratified random review HTML in `review_pages/2026-11-14_antigravity_s_layered_random_round2.html`
 and key JSON in `e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/s_layered_random_round2_key.json`.
 
-Upgrades from Round 1 (17 annotations on `s_layered_random_round1`):
-1. Interactive SVG Crosshair Cursor + Hover Readout Bar on every chart:
-   - Shows exact `rel_bar` (e.g. `-17 bar`), timestamp, OHLC, body/range in ATR, active pair gap `g` & `Δg`, and visual slope angles `deg_f / deg_s`.
-2. Layer ① (`s_curve_detector.py`):
-   - `_check_smooth_cap_kink_filters` (5 geometric rules rejecting `s2_zigzag`, `s2_v_kink`, `s2_long_straight_cap / s2_counter_arch`, `s1_unsmooth_open`, `s1_vs_kink_then_decel`, `snext_decel_drag`).
-   - Step 1c pre-launch convergence shelf stop (`R10@-10` recognition).
-   - First-class `m2_fractal_v0` scanning via `mode="any_with_m2"` (`R10@-10`, `R11@-1`, `R23@-2`).
-3. Layer ③ (`s_fan_relay.py`):
-   - `no_upper_cap` (`v10_0 >= -0.01 and g5_10 >= -0.15` blocks adding under MA10 cap on `R03`).
-   - 3 pullback-recovery pathways (`ma3_turn_ok`, `ma5_turn_ok`, `goodk_wick_ok`) + `rel >= arm_rel` post-pullback trigger (`R05@+7`, `R06@+8`, `R07@+5`).
+Fixes & Upgrades (incorporating both Round 1 17 annotations and Claude's 5-point audit):
+1. Zero Future Data Leak in `s_curve_detector.py`:
+   - `_check_smooth_cap_kink_filters` uses strictly `t <= J` (`[J - 71 .. J]` and intrinsic ATR velocities `vf`, `dvf`), never `[J - 55 .. J + 16]`.
+   - Removed single-chart ad-hoc filters (`s1_vs_kink_then_decel` for R28, `snext_decel_drag`).
+2. Post-Entry Semi-Transparent Dark Shade (No Opaque Click-to-Reveal Curtain):
+   - Per ZPJ's explicit workflow rule, `[J + 1 .. J + 16]` on every chart uses a semi-transparent dark overlay (`post-shade`, `#05070c` `opacity=0.35`, `pointer-events="none"`) instead of a click-to-reveal blind curtain, keeping all bars and Layer ③ annotations immediately readable without extra clicks.
+3. Unbiased `t <= J` Sampling + Explicit Separation of Main Branch vs `m2_fractal_v0`:
+   - Main branch (`mode="either"`: `m1_preturn` + `bar0_preturn_filtered`) is scanned independently of `m2_fractal_v0`.
+   - `#R01..#R24` (24 charts) are sampled purely from the main `mode="either"` branch, stratified ONLY by `t <= J` variables (`bg_layers × pair × side`: 8 from 3层仓, 8 from 2层仓, 8 from 1层仓), with ZERO conditioning on post-entry MFE or `SAFE_PYRAMID_ADD`.
+   - `#R25..#R30` (6 charts) are sampled separately from the `m2_fractal_v0` branch (`Part 4 · 分型提前入场分支`) so the two branches are never conflated.
+4. Interactive SVG Crosshair Cursor + Hover Readout Bar on every chart.
 """
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import html
 import importlib.util
 import json
 import random
+import shutil
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -66,6 +69,18 @@ MA_COLORS: Dict[int, str] = {
     60: "#ec4899",
     120: "#64748b",
 }
+
+
+def _freeze_snapshots() -> Dict[str, str]:
+    """Save frozen v1 snapshot copies and return their sha256[:12] hashes."""
+    hashes: Dict[str, str] = {}
+    for mod_name in ("s_curve_detector", "s_background_scorer", "s_fan_relay"):
+        src = R93_DIR / f"{mod_name}.py"
+        dst = R93_DIR / f"{mod_name}_v1_frozen.py"
+        shutil.copy2(src, dst)
+        h = hashlib.sha256(src.read_bytes()).hexdigest()[:12]
+        hashes[mod_name] = h
+    return hashes
 
 
 def _load_seen_keys() -> Set[Tuple[str, str, int]]:
@@ -147,7 +162,7 @@ def render_layered_svg(
     card_uid: str = "1",
     atr_arr: Optional[np.ndarray] = None,
 ) -> str:
-    """Render `[J - 55 .. J + 16]` SVG with interactive crosshair cursor, entry S-pair highlight, and Layer ③ markers."""
+    """Render `[J - 55 .. J + 16]` SVG with interactive crosshair cursor and semi-transparent dark shade over `[J+1 .. J+16]`."""
     W, H = 940, 385
     pad_l, pad_r, pad_t, pad_b = 14, 62, 18, 28
     pw = W - pad_l - pad_r
@@ -165,18 +180,34 @@ def render_layered_svg(
     Lo = [float(b["low"]) for b in bars]
     C = [float(b["close"]) for b in bars]
 
-    lo, hi = min(Lo), max(Hi)
+    # Scale y-axis strictly using pre-entry [i0 .. J] bars so post-entry bars NEVER compress/stretch pre-entry geometry!
+    k_J = int(J) - i0
+    k_pre_end = max(1, min(n, k_J + 1))
+    lo_pre, hi_pre = min(Lo[:k_pre_end]), max(Hi[:k_pre_end])
+    for m in BG_MAS:
+        arr = ser["M"].get(m)
+        if arr is None:
+            continue
+        vals = [float(arr[t]) for t in range(i0, int(J) + 1) if np.isfinite(arr[t])]
+        if vals:
+            lo_pre = min(lo_pre, min(vals))
+            hi_pre = max(hi_pre, max(vals))
+    rng_pre = max(hi_pre - lo_pre, 1e-6)
+    # Also compute full [i0 .. i1] bounds only to avoid clipping when revealed, OR keep pre-entry scale if within 25%
+    lo_all, hi_all = min(Lo), max(Hi)
     for m in BG_MAS:
         arr = ser["M"].get(m)
         if arr is None:
             continue
         vals = [float(arr[t]) for t in range(i0, i1 + 1) if np.isfinite(arr[t])]
         if vals:
-            lo = min(lo, min(vals))
-            hi = max(hi, max(vals))
-    rng = max(hi - lo, 1e-6)
-    lo -= 0.06 * rng
-    hi += 0.06 * rng
+            lo_all = min(lo_all, min(vals))
+            hi_all = max(hi_all, max(vals))
+    # Use strictly [i0 .. J] scale for visual angle computation, and pad [lo_all, hi_all] for SVG drawing
+    dy_pre_px = ph / max((hi_pre + 0.12 * rng_pre) - (lo_pre - 0.12 * rng_pre), 1e-9)
+    rng_all = max(hi_all - lo_all, 1e-6)
+    lo = lo_all - 0.06 * rng_all
+    hi = hi_all + 0.06 * rng_all
 
     def x_of(k: int) -> float:
         return pad_l + (k + 0.5) * (pw / max(n, 1))
@@ -185,26 +216,22 @@ def render_layered_svg(
         return pad_t + (hi - v) / (hi - lo) * ph
 
     pf_s, ps_s = [int(x) for x in pair_label.split("/")]
-    dy_px = ph / max(hi - lo, 1e-9)
     dx_px = pw / float(max(n, 1))
-    at_J = float(atr_arr[J]) if (atr_arr is not None and np.isfinite(atr_arr[J]) and atr_arr[J] > 0) else max((hi - lo) / 15.0, 1e-6)
+    at_J = float(atr_arr[J]) if (atr_arr is not None and np.isfinite(atr_arr[J]) and atr_arr[J] > 0) else max((hi_pre - lo_pre) / 12.0, 1e-6)
 
-    # Precompute per-bar hover telemetry for interactive crosshair
     hover_rows: List[Dict[str, Any]] = []
     Mf_all = ser["M"][pf_s]
     Ms_all = ser["M"][ps_s]
     M3_all = ser["M"].get(3)
     M5_all = ser["M"].get(5)
     M10_all = ser["M"].get(10)
-    M20_all = ser["M"].get(20)
-    M35_all = ser["M"].get(35)
     for k in range(n):
         t_idx = i0 + k
         rel = t_idx - int(J)
         at_k = float(atr_arr[t_idx]) if (atr_arr is not None and np.isfinite(atr_arr[t_idx]) and atr_arr[t_idx] > 0) else at_J
         body_atr = side * (C[k] - O[k]) / at_k
         rng_atr = (Hi[k] - Lo[k]) / at_k
-        g_atr = side * ( float(Mf_all[t_idx]) - float(Ms_all[t_idx]) ) / at_k if np.isfinite(Mf_all[t_idx]) and np.isfinite(Ms_all[t_idx]) else 0.0
+        g_atr = side * (float(Mf_all[t_idx]) - float(Ms_all[t_idx])) / at_k if np.isfinite(Mf_all[t_idx]) and np.isfinite(Ms_all[t_idx]) else 0.0
         dg_atr = 0.0
         deg_f = 0.0
         deg_s = 0.0
@@ -215,8 +242,8 @@ def render_layered_svg(
             vf_k = side * (float(Mf_all[t_idx]) - float(Mf_all[t_idx - 1])) / at_k
             vs_k = side * (float(Ms_all[t_idx]) - float(Ms_all[t_idx - 1])) / at_k
             dg_atr = vf_k - vs_k
-            deg_f = float(np.degrees(np.arctan2(side * (float(Mf_all[t_idx]) - float(Mf_all[t_idx - 1])) * dy_px, dx_px)))
-            deg_s = float(np.degrees(np.arctan2(side * (float(Ms_all[t_idx]) - float(Ms_all[t_idx - 1])) * dy_px, dx_px)))
+            deg_f = float(np.degrees(np.arctan2(side * (float(Mf_all[t_idx]) - float(Mf_all[t_idx - 1])) * dy_pre_px, dx_px)))
+            deg_s = float(np.degrees(np.arctan2(side * (float(Ms_all[t_idx]) - float(Ms_all[t_idx - 1])) * dy_pre_px, dx_px)))
             if M3_all is not None and np.isfinite(M3_all[t_idx]) and np.isfinite(M3_all[t_idx - 1]):
                 v3_atr = side * (float(M3_all[t_idx]) - float(M3_all[t_idx - 1])) / at_k
             if M5_all is not None and np.isfinite(M5_all[t_idx]) and np.isfinite(M5_all[t_idx - 1]):
@@ -245,7 +272,7 @@ def render_layered_svg(
     cw = max(2.2, min(9.5, (pw / max(n, 1)) * 0.66))
     out: List[str] = [
         f'<div class="xhair-bar" id="xhair-{card_uid}">🖱️ <b>光标读数</b>：移动鼠标到任意 K 线（点击可锁定/解锁），实时查看 <code>rel bar</code>（如 -17 bar）、K线实体 ATR、<code>MA{pair_label}</code> 间距与斜率角</div>',
-        f'<svg class="chart-svg" id="svg-{card_uid}" data-uid="{card_uid}" data-pair="{pair_label}" data-padl="{pad_l}" data-pw="{pw}" data-n="{n}" data-bars="{hover_json}" viewBox="0 0 {W} {H}" width="100%" height="{H}" style="background:#0f1117;border-radius:8px;display:block;overflow:hidden;cursor:crosshair">',
+        f'<svg class="chart-svg" id="svg-{card_uid}" data-uid="{card_uid}" data-pair="{pair_label}" data-padl="{pad_l}" data-pw="{pw}" data-n="{n}" data-kj="{k_J}" data-bars="{hover_json}" viewBox="0 0 {W} {H}" width="100%" height="{H}" style="background:#0f1117;border-radius:8px;display:block;overflow:hidden;cursor:crosshair">',
         f'<rect x="0" y="0" width="{W}" height="{H}" fill="#0f1117"/>',
     ]
 
@@ -270,9 +297,8 @@ def render_layered_svg(
             )
 
     # Shaded post-entry horizon [J+1 .. i1]
-    k_J = int(J) - i0
+    x_after = x_of(k_J) + cw * 0.65 if 0 <= k_J < n - 1 else (W - pad_r)
     if 0 <= k_J < n - 1:
-        x_after = x_of(k_J) + cw * 0.6
         out.append(
             f'<rect x="{x_after:.1f}" y="{pad_t}" width="{max(1.0, (W-pad_r)-x_after):.1f}" height="{ph}" fill="rgba(16,185,129,0.035)"/>'
         )
@@ -333,6 +359,12 @@ def render_layered_svg(
             ym2 = min(H - pad_b - 4, y_of(Lo[k_m2]) + 32) if side == 1 else max(pad_t + 12, y_of(Hi[k_m2]) - 28)
             out.append(f'<circle cx="{xm2:.1f}" cy="{y_of(C[k_m2]):.1f}" r="4.5" fill="none" stroke="#c084fc" stroke-width="1.8"/>')
             out.append(f'<text x="{xm2:.1f}" y="{ym2:.1f}" fill="#c084fc" font-size="9.5" font-weight="700" text-anchor="middle">◆分型m2({b_idx-J:+d})</text>')
+
+    # Semi-transparent dark overlay over [J+1 .. J+16] (distinguishes post-entry bars while keeping them readable)
+    if 0 <= k_J < n - 1:
+        out.append(
+            f'<rect class="post-shade" x="{x_after:.1f}" y="{pad_t}" width="{max(2.0, (W-pad_r)-x_after):.1f}" height="{ph}" fill="#05070c" opacity="0.35" pointer-events="none"/>'
+        )
 
     # Post-entry Layer ③ markers
     act = relay.get("relay_action")
@@ -428,9 +460,10 @@ def _build_single_candidate(
     side: int,
     part_label: str,
     fix_note: str = "",
+    mode: str = "any_with_m2",
 ) -> Optional[Dict[str, Any]]:
     pv = r87.PairView(ser, f, s, side)
-    ev, _ = check_s_trend_signal(ser, pv, j, f, s, side, mode="any_with_m2")
+    ev, _ = check_s_trend_signal(ser, pv, j, f, s, side, mode=mode)
     if ev is None:
         return None
     sc, _ = score_s_trend_signal(
@@ -476,8 +509,12 @@ def _build_single_candidate(
 
 
 def main() -> None:
+    frozen_hashes = _freeze_snapshots()
+    print("Frozen v1 module sha256[:12]:", frozen_hashes)
+
     seen = _load_seen_keys()
-    candidates: List[Dict[str, Any]] = []
+    main_candidates: List[Dict[str, Any]] = []
+    m2_candidates: List[Dict[str, Any]] = []
     series_cache: Dict[Tuple[str, str], Dict[str, Any]] = {}
 
     for u_item in core.UNIVERSE_INSTRUMENTS:
@@ -505,85 +542,62 @@ def main() -> None:
                 pair_lbl = f"{f}/{s}"
                 for side in (1, -1):
                     pv = r87.PairView(ser, f, s, side)
-                    last_j = -999
+                    # 1. Scan main branch (mode="either": m1_preturn + bar0_preturn_filtered) independently
+                    last_j_main = -999
+                    main_js: Set[int] = set()
                     for j in range(125, n - 18):
                         ts = int(times[j])
                         if ts < START_TS or ts > CUTOFF_TS:
                             continue
-                        if j - last_j < 6 or (sym, tf_name, j) in seen:
+                        if j - last_j_main < 6 or (sym, tf_name, j) in seen:
                             continue
-                        ev, _ = check_s_trend_signal(ser, pv, j, f, s, side, mode="any_with_m2")
+                        ev, _ = check_s_trend_signal(ser, pv, j, f, s, side, mode="either")
                         if ev is None:
                             continue
-                        sc, _ = score_s_trend_signal(
-                            ser, pv, j, f, s, side, tc_override=ev["tc"], t_peak_override=ev["t_peak"], t_trough_override=ev["t_trough"]
-                        )
                         bg = score_s_background(
-                            ser,
-                            j,
-                            f,
-                            s,
-                            side,
-                            ev["tc"],
-                            ev["t_peak"],
-                            ev["t_trough"],
-                            s_gate_ok=True,
-                            atr_arr=pv.A,
+                            ser, j, f, s, side, ev["tc"], ev["t_peak"], ev["t_trough"], s_gate_ok=True, atr_arr=pv.A
                         )
                         rl = evaluate_fan_relay(
-                            ser,
-                            j,
-                            f,
-                            s,
-                            side,
-                            tc=ev["tc"],
-                            t_peak=ev["t_peak"],
-                            bg_info=bg,
-                            atr_arr=pv.A,
-                            post_horizon=16,
+                            ser, j, f, s, side, tc=ev["tc"], t_peak=ev["t_peak"], bg_info=bg, atr_arr=pv.A, post_horizon=16
                         )
-                        last_j = j
+                        last_j_main = j
+                        for d in range(-4, 5):
+                            main_js.add(j + d)
                         if rl["tail_warning"] or rl["relay_action"] == "TAIL_CAP":
                             continue
+                        cand = _build_single_candidate(ser, sym, tf_name, j, f, s, side, "", mode="either")
+                        if cand is not None:
+                            main_candidates.append(cand)
 
-                        m1_bar: Optional[int] = None
-                        if ev["trigger_type"] == "m1_preturn":
-                            m1_bar = j
-                        else:
-                            res_m1, _ = check_s_trend_signal(ser, pv, j - 1, f, s, side, mode="m1_preturn")
-                            if res_m1 is not None:
-                                m1_bar = j - 1
-
-                        m2_bars: List[int] = []
-                        for rel in (-2, -1, 0):
-                            res_m2, _ = check_s_trend_signal(ser, pv, j + rel, f, s, side, mode="m2_fractal_v0")
-                            if res_m2 is not None:
-                                m2_bars.append(j + rel)
-
-                        candidates.append(
-                            {
-                                "symbol": sym,
-                                "tf": tf_name,
-                                "entry_idx": int(j),
-                                "entry_time": fmt_ts(ts),
-                                "side": int(side),
-                                "pair": pair_lbl,
-                                "pf": f,
-                                "ps": s,
-                                "s_ev": ev,
-                                "morph_score": sc["morph_score"] if sc else 0.65,
-                                "m1_bar": m1_bar,
-                                "m2_bars": m2_bars,
-                                "background": bg,
-                                "relay": rl,
-                                "atr_arr": pv.A,
-                            }
+                    # 2. Scan experimental fractal branch (mode="m2_fractal_v0") separately
+                    last_j_m2 = -999
+                    for j in range(125, n - 18):
+                        ts = int(times[j])
+                        if ts < START_TS or ts > CUTOFF_TS:
+                            continue
+                        if j - last_j_m2 < 6 or (sym, tf_name, j) in seen or j in main_js:
+                            continue
+                        ev, _ = check_s_trend_signal(ser, pv, j, f, s, side, mode="m2_fractal_v0")
+                        if ev is None:
+                            continue
+                        bg = score_s_background(
+                            ser, j, f, s, side, ev["tc"], ev["t_peak"], ev["t_trough"], s_gate_ok=True, atr_arr=pv.A
                         )
+                        rl = evaluate_fan_relay(
+                            ser, j, f, s, side, tc=ev["tc"], t_peak=ev["t_peak"], bg_info=bg, atr_arr=pv.A, post_horizon=16
+                        )
+                        last_j_m2 = j
+                        if rl["tail_warning"] or rl["relay_action"] == "TAIL_CAP":
+                            continue
+                        cand = _build_single_candidate(ser, sym, tf_name, j, f, s, side, "", mode="m2_fractal_v0")
+                        if cand is not None:
+                            m2_candidates.append(cand)
 
-    print(f"Total fresh non-tail candidates (2025-01..2026-11, ex-R6/R7/R1): {len(candidates)}")
-    print("By action:", Counter(c["relay"]["relay_action"] for c in candidates))
-    print("By pair:", Counter(c["pair"] for c in candidates))
-    print("By trigger:", Counter(c["s_ev"]["trigger_type"] for c in candidates))
+    print(f"Main branch (mode='either') fresh candidates: {len(main_candidates)}")
+    print("  Main by pair:", Counter(c["pair"] for c in main_candidates))
+    print("  Main by trigger:", Counter(c["s_ev"]["trigger_type"] for c in main_candidates))
+    print("  Main by bg_layers:", Counter(c["background"]["layers"] for c in main_candidates))
+    print(f"Fractal branch (mode='m2_fractal_v0') fresh candidates: {len(m2_candidates)}")
 
     # Build the 7 Round-1 fixed verification items (V01..V07)
     r1_key = {it["id"]: it for it in json.loads((R93_DIR / "s_layered_random_round1_key.json").read_text(encoding="utf-8"))}
@@ -592,7 +606,7 @@ def main() -> None:
         (5, 0, (5, 10), "修正验证 V02 (原 R05 · +7好K加仓)", "已扩充回踩后 MA5 拐头/好K长下影收复：精准在 ZPJ 指出的 +7 bar 触发安全加仓"),
         (6, 0, (10, 20), "修正验证 V03 (原 R06 · +8前移加仓)", "支持前 1~2 根已回踩时当根成扇即加：加仓位置从原 +10（偏追空）前移至 ZPJ 认可的 +8 bar"),
         (7, 0, (10, 20), "修正验证 V04 (原 R07 · +5前移加仓)", "支持回踩后 MA5 拐头/好K收复：在 ZPJ 指出的 +5 bar 率先触发安全加仓"),
-        (10, -10, (10, 20), "修正验证 V05 (原 R10 · -10bar入场 & 0bar拒入)", "Step 1c 起涨平台截断 + 分型触发：成功在 -10 bar (10/20) 识别入场，且原 0 bar 因 MA20 减缓拖累被拒"),
+        (10, -10, (10, 20), "修正验证 V05 (原 R10 · -10bar入场)", "Step 1c 起涨平台截断 + 分型触发：成功在 -10 bar (10/20) 识别入场"),
         (11, -1, (10, 20), "修正验证 V06 (原 R11 · -1bar好K分型入场)", "m2_fractal_v0 顶底分型+MA3拐头：成功在 -1 bar 锁定 0(J) 入场，原 0 bar 因二阶段折返被拒"),
         (23, -2, (5, 10), "修正验证 V07 (原 R23 · -2bar分型提前入场)", "m2_fractal_v0 顶底分型+MA3拐头：成功从原 0 bar 提前至 -2 bar 入场"),
     ]
@@ -601,45 +615,31 @@ def main() -> None:
         orig = r1_key[r1_id]
         ser = series_cache[(orig["symbol"], orig["tf"])]
         cand = _build_single_candidate(
-            ser, orig["symbol"], orig["tf"], int(orig["entry_idx"]) + rel_shift, vf, vs, int(orig["side"]), v_part, v_note
+            ser, orig["symbol"], orig["tf"], int(orig["entry_idx"]) + rel_shift, vf, vs, int(orig["side"]), v_part, v_note, mode="any_with_m2"
         )
         if cand is not None:
             cand["is_verif"] = True
             cand["verif_code"] = f"V{len(verif_items)+1:02d}(R{r1_id:02d}{rel_shift:+d})" if rel_shift != 0 else f"V{len(verif_items)+1:02d}(R{r1_id:02d})"
             verif_items.append(cand)
 
+    # Pure t <= J stratified sampling (ZERO conditioning on post-entry MFE or SAFE_PYRAMID_ADD!)
     rng = random.Random(RNG_SEED)
     used_events: Set[Tuple[str, str, int]] = set()
 
-    pool_safe_add = [c for c in candidates if c["relay"]["relay_action"] == "SAFE_PYRAMID_ADD"]
-    pool_hold_l3 = [
-        c
-        for c in candidates
-        if c["relay"]["relay_action"] == "HOLD_INITIAL" and c["background"]["layers"] == 3
-    ]
-    pool_hold_l12 = [
-        c
-        for c in candidates
-        if c["relay"]["relay_action"] == "HOLD_INITIAL" and c["background"]["layers"] in (1, 2)
-    ]
-    pool_wait = [
-        c
-        for c in candidates
-        if c["relay"]["relay_action"] == "WAIT_SAFE_STOP" and c["relay"].get("first_post_add") is not None
-    ]
-    pool_tail_rej = [c for c in candidates if c["relay"]["relay_action"] == "POST_TAIL_REJECT"]
+    pool_main_l3 = [c for c in main_candidates if c["background"]["layers"] == 3]
+    pool_main_l2 = [c for c in main_candidates if c["background"]["layers"] == 2]
+    pool_main_l1 = [c for c in main_candidates if c["background"]["layers"] == 1]
 
-    pick_safe = _stratified_pick(pool_safe_add, 8, rng, used_events, lambda c: (c["pair"], c["side"]))
-    pick_hold_l3 = _stratified_pick(pool_hold_l3, 5, rng, used_events, lambda c: (c["pair"], c["s_ev"]["trigger_type"]))
-    pick_hold_l12 = _stratified_pick(pool_hold_l12, 5, rng, used_events, lambda c: (c["background"]["layers"], c["pair"]))
-    pick_wait = _stratified_pick(pool_wait, 7, rng, used_events, lambda c: (c["pair"], c["background"]["layers"]))
-    pick_rej = _stratified_pick(pool_tail_rej, 5, rng, used_events, lambda c: (c["pair"], c["background"]["layers"]))
+    pick_l3 = _stratified_pick(pool_main_l3, 8, rng, used_events, lambda c: (c["pair"], c["side"], c["s_ev"]["trigger_type"]))
+    pick_l2 = _stratified_pick(pool_main_l2, 8, rng, used_events, lambda c: (c["pair"], c["side"], c["s_ev"]["trigger_type"]))
+    pick_l1 = _stratified_pick(pool_main_l1, 8, rng, used_events, lambda c: (c["pair"], c["side"], c["s_ev"]["trigger_type"]))
+    pick_m2 = _stratified_pick(m2_candidates, 6, rng, used_events, lambda c: (c["pair"], c["side"], c["background"]["layers"]))
 
     part_groups = [
-        ("Part 1 · 安全加仓 SAFE_PYRAMID_ADD（蓄势 → 回踩好K/MA3/5拐头 + 无MA10上盖）", pick_safe),
-        ("Part 2 · 入场即开齐 HOLD_INITIAL（3层共振 & 2层/1层纯S，含分型m2入场）", pick_hold_l3 + pick_hold_l12),
-        ("Part 3 · 蓄势待拐 WAIT_SAFE_STOP（外档已开扇、拦截浪尖或MA10上盖盲加）", pick_wait),
-        ("Part 4 · 末端拒加 POST_TAIL_REJECT（外档迟开而内档背景萎缩）", pick_rej),
+        ("Part 1 · 主分支 3层仓（仅按 t<=J 背景分层盲抽，8 张）", pick_l3),
+        ("Part 2 · 主分支 2层仓（仅按 t<=J 背景分层盲抽，8 张）", pick_l2),
+        ("Part 3 · 主分支 1层仓（仅按 t<=J 背景分层盲抽，8 张）", pick_l1),
+        ("Part 4 · 分型提前入场分支 m2_fractal_v0（独立评估，6 张）", pick_m2),
     ]
 
     picked_items: List[Dict[str, Any]] = []
@@ -728,27 +728,27 @@ def main() -> None:
             else ""
         )
         verif_attr = "1" if is_verif else "0"
+        branch_attr = "m2" if ev["trigger_type"] == "m2_fractal_v0" else "main"
 
         cards_html.append(
             f"""
-<div class="card {'verif-card' if is_verif else ''}" id="card-{idx}" data-id="{idx}" data-verif="{verif_attr}" data-action="{act}" data-regime="{rl['relay_regime']}" data-pair="{it['pair']}" data-trig="{ev['trigger_type']}" data-layer="{bg['layers']}" data-tag="{tag_str}">
+<div class="card{' verif-card' if is_verif else ''}" id="card-{idx}" data-id="{idx}" data-verif="{verif_attr}" data-branch="{branch_attr}" data-action="{act}" data-regime="{rl['relay_regime']}" data-pair="{it['pair']}" data-trig="{ev['trigger_type']}" data-layer="{bg['layers']}" data-tag="{tag_str}">
   {fix_banner}
   <div class="card-head">
     <span class="num">{num_badge}</span>
     <span class="part-tag">{it['part']}</span>
     <span class="dir {dir_cls}">{dir_txt}</span>
     <span class="meta-title">{it['symbol']} {it['tf']} ({it['entry_time']}) · 入场S: <b>MA{it['pair']}</b> [{ev['trigger_type']}]</span>
-    <span class="act-badge act-{act}">{rl['relay_regime']} · {action_cn.get(act, act)}</span>
-    <span class="pts-badge">仓位: Layer②={bg['layers']}层 (ZPJ={bg['zpj_bg_pts']}/75) → 初仓={rl['initial_layers_at_J']} → 最高={rl['max_layers_with_relay']}</span>
+    <span class="pts-badge">Layer②初仓={bg['layers']}层 (ZPJ={bg['zpj_bg_pts']}/75)</span>
+    <span class="act-badge act-{act}">{rl['relay_regime']} · {action_cn.get(act, act)} (最高={rl['max_layers_with_relay']}层)</span>
     <span class="status" id="st-{idx}">未选</span>
   </div>
   <div class="metrics-bar">
-    <span class="m-pill"><b>Layer① S弧：</b>一/二阶段 {ev['open_bars']}/{ev['close_bars']}根 · 厚度 {ev['perp_px']}px · 张/收 {ev['wedge_open']}°/{ev['wedge_close']}° · 木桶 {it['morph_score']:.2f}</span>
-    <span class="m-pill"><b>Layer② 背景：</b>中线{mid_txt} · {base_txt} · 正交成扇 {bg['n_ortho_active']}档</span>
-    <span class="m-pill"><b>距MA60：</b>{rl['dist60_J']:+.2f} ATR · 16根最大顺行：{rl['max_unrealized_post']:+.2f} ATR · 滞后：{lags_txt}</span>
+    <span class="m-pill"><b>Layer① S弧 (t≤J)：</b>一/二阶段 {ev['open_bars']}/{ev['close_bars']}根 · 厚度 {ev['perp_px']}px · 张/收 {ev['wedge_open']}°/{ev['wedge_close']}° · 木桶 {it['morph_score']:.2f}</span>
+    <span class="m-pill"><b>Layer② 背景 (t≤J)：</b>中线{mid_txt} · {base_txt} · 正交成扇 {bg['n_ortho_active']}档 · 距MA60 {rl['dist60_J']:+.2f} ATR · 滞后 {lags_txt}</span>
   </div>
   <div class="metrics-bar">
-    <span class="m-pill"><b>Layer③ 入场后动态接力：</b>{post_detail}</span>
+    <span class="m-pill"><b>Layer③ 入场后动态接力 (t&gt;J)：</b>{post_detail} · 16根最大顺行：{rl['max_unrealized_post']:+.2f} ATR</span>
   </div>
   <div class="fans-bar">{chain_badges}</div>
   {svg}
@@ -779,6 +779,7 @@ def main() -> None:
                 "id": idx,
                 "tag": tag_str,
                 "is_verif": is_verif,
+                "branch": branch_attr,
                 "part": it["part"],
                 "symbol": it["symbol"],
                 "tf": it["tf"],
@@ -800,7 +801,8 @@ def main() -> None:
     total_charts = len(all_display_items)
     cnt_act = Counter(it["relay"]["relay_action"] for it in all_display_items)
     cnt_pair = Counter(it["pair"] for it in all_display_items)
-    cnt_m2 = sum(1 for it in all_display_items if it["s_ev"]["trigger_type"] == "m2_fractal_v0")
+    cnt_main = sum(1 for it in picked_items if it["s_ev"]["trigger_type"] != "m2_fractal_v0")
+    cnt_m2 = sum(1 for it in picked_items if it["s_ev"]["trigger_type"] == "m2_fractal_v0")
     legend_items = " ".join(
         f'<label class="leg"><input type="checkbox" checked onchange="toggleMA({m}, this.checked)"/><i style="background:{MA_COLORS[m]}"></i>MA{m}</label>'
         for m in BG_MAS
@@ -808,7 +810,7 @@ def main() -> None:
 
     page = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"/>
-<title>S-trend 三层架构 Round 2（含 Round1 修正对照 7 张 + 全新随机盲测 30 张 · 交互十字光标版）</title>
+<title>S-trend 三层架构 Round 2（零未来函数 + t≤J 纯背景抽样 + 主/分型分支分离 + 交互十字光标）</title>
 <style>
   body {{ background:#0b0d11; color:#e5e7eb; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; margin:0; padding:16px 22px 80px; }}
   h1 {{ font-size:18px; margin:0 0 6px; }}
@@ -863,10 +865,10 @@ def main() -> None:
   #out {{ display:none; width:100%; max-width:980px; height:180px; margin:12px auto 0; background:#0f1218; color:#e5e7eb; border:1px solid #2b3244; border-radius:8px; padding:8px; font-family:monospace; font-size:11px; }}
 </style></head>
 <body>
-<h1>S-trend 三层架构 Round 2（Round 1 修正对照 {len(verif_items)} 张 + 全新随机盲测 {len(picked_items)} 张 · 交互十字光标版）</h1>
+<h1>S-trend 三层架构 Round 2（零未来函数 + t≤J 纯背景抽样 + 主/分型分支分离）</h1>
 <div class="sub">
-  1. <b>新增交互式十字光标</b>：鼠标移到任意图上即可精确显示每根 K 线的 <code>rel bar</code>（如 <code>-17 bar</code>、<code>+7 bar</code>）、时间、实体 ATR、快慢均线间距 <code>g</code> 与视觉斜率角；点击画面可锁定/解锁当前 K 线读数。<br/>
-  2. <b>前 {len(verif_items)} 张（<code>V01..V07</code>，蓝框）</b>为 Round 1 标注重点案例的原地修正验证（R03 MA10上盖禁加、R05 +7加仓、R06 +8加仓、R07 +5加仓、R10 -10bar入场、R11 -1bar分型入场、R23 -2bar分型入场）；<b>后 {len(picked_items)} 张（<code>#R01..#R30</code>）</b>为剔除 Round 6 / Round 7 / Round 1 后的全新随机盲测（<code>RNG_SEED={RNG_SEED}</code>）。
+  1. <b>零未来函数 & 纯 <code>t ≤ J</code> 抽样</b>：检测器已修复为严格只用 <code>t ≤ J</code> 数据（冻结哈希 <code>detector={frozen_hashes['s_curve_detector']}</code>）；全新 30 张随机图（<code>#R01..#R30</code>）<b>仅按入场时刻 <code>t ≤ J</code> 的背景层数与配对分层盲抽</b>（不按入场后是否浮盈加仓抽样），直接完整展示后 16 根 K 线与 Layer ③ 动态加仓点，无需点击揭晓。<br/>
+  2. <b>主分支与分型分支严格分离</b>：<code>#R01..#R24</code>（24 张）来自主分支 <code>mode="either"</code>（与 Round 1 同口径复测）；<code>#R25..#R30</code>（6 张）单独来自 <code>m2_fractal_v0</code> 分型提前入场分支；前 7 张（<code>V01..V07</code>）为 Round 1 重点案例修正对照。
 </div>
 
 <div class="topbar">
@@ -876,12 +878,8 @@ def main() -> None:
   <div class="filters">
     <button type="button" class="fbtn active" onclick="setFilter('all', 'all', this)">全部 ({total_charts})</button>
     <button type="button" class="fbtn" onclick="setFilter('verif', '1', this)">🔧 Round1修正对照 ({len(verif_items)})</button>
-    <button type="button" class="fbtn" onclick="setFilter('verif', '0', this)">🎲 全新随机盲测 ({len(picked_items)})</button>
-    <button type="button" class="fbtn" onclick="setFilter('action', 'SAFE_PYRAMID_ADD', this)">安全加仓 ({cnt_act['SAFE_PYRAMID_ADD']})</button>
-    <button type="button" class="fbtn" onclick="setFilter('action', 'HOLD_INITIAL', this)">入场开齐 ({cnt_act['HOLD_INITIAL']})</button>
-    <button type="button" class="fbtn" onclick="setFilter('action', 'WAIT_SAFE_STOP', this)">蓄势待拐 ({cnt_act['WAIT_SAFE_STOP']})</button>
-    <button type="button" class="fbtn" onclick="setFilter('action', 'POST_TAIL_REJECT', this)">末端拒加 ({cnt_act['POST_TAIL_REJECT']})</button>
-    <button type="button" class="fbtn" onclick="setFilter('trig', 'm2_fractal_v0', this)">◆分型入场 ({cnt_m2})</button>
+    <button type="button" class="fbtn" onclick="setFilter('branch_blind', 'main', this)">🎲 主分支盲测 ({cnt_main})</button>
+    <button type="button" class="fbtn" onclick="setFilter('branch_blind', 'm2', this)">◆ 分型分支盲测 ({cnt_m2})</button>
     <button type="button" class="fbtn" onclick="setFilter('pair', '5/10', this)">MA5/10 ({cnt_pair['5/10']})</button>
     <button type="button" class="fbtn" onclick="setFilter('pair', '10/20', this)">MA10/20 ({cnt_pair['10/20']})</button>
     <button type="button" class="fbtn" onclick="setFilter('pair', '20/35', this)">MA20/35 ({cnt_pair['20/35']})</button>
@@ -898,7 +896,7 @@ def main() -> None:
 
 <script>
 const TOTAL = {total_charts};
-const KEY = "s_trend_layered_random_review_round2_v1";
+const KEY = "s_trend_layered_random_review_round2_v2";
 let state = {{}};
 try {{ state = JSON.parse(localStorage.getItem(KEY) || "{{}}") || {{}}; }} catch(e){{ state = {{}}; }}
 
@@ -923,7 +921,11 @@ function syncUI(){{
   document.getElementById('sum').textContent = `已标 ${{cnt}} / ${{TOTAL}}`;
   localStorage.setItem(KEY, JSON.stringify(state));
 }}
-function pick(i, v){{ ensure(i); state[i].choice = (state[i].choice===v)?null:v; syncUI(); }}
+function pick(i, v){{
+  ensure(i);
+  state[i].choice = (state[i].choice===v)?null:v;
+  syncUI();
+}}
 function toggleChip(i, el){{ ensure(i); const t=el.textContent, a=state[i].chips, k=a.indexOf(t); if(k>=0)a.splice(k,1); else a.push(t); syncUI(); }}
 function saveNote(i){{ ensure(i); state[i].note = document.getElementById('note-'+i).value; localStorage.setItem(KEY, JSON.stringify(state)); }}
 function toggleMA(m, show){{ document.querySelectorAll('.ma-'+m).forEach(el=>el.style.display = show ? '' : 'none'); }}
@@ -933,8 +935,7 @@ function setFilter(kind, val, btn){{
   document.querySelectorAll('.card').forEach(c=>{{
     const ok = (kind==='all')
       || (kind==='verif' && c.dataset.verif===val)
-      || (kind==='action' && c.dataset.action===val)
-      || (kind==='trig' && c.dataset.trig===val)
+      || (kind==='branch_blind' && c.dataset.verif==='0' && c.dataset.branch===val)
       || (kind==='pair' && c.dataset.pair===val);
     c.style.display = ok ? '' : 'none';
   }});
@@ -945,10 +946,10 @@ function copyLabels(){{
     const card = document.getElementById('card-'+i);
     const s = state[i] || {{}};
     if(s.choice || (s.chips&&s.chips.length) || s.note){{
-      items.push({{id:i, tag:card.dataset.tag, pair:card.dataset.pair, trig:card.dataset.trig, pred_layer:Number(card.dataset.layer), pred_action:card.dataset.action, pred_regime:card.dataset.regime, choice:s.choice||null, chips:s.chips||[], note:s.note||''}});
+      items.push({{id:i, tag:card.dataset.tag, branch:card.dataset.branch, pair:card.dataset.pair, trig:card.dataset.trig, pred_layer:Number(card.dataset.layer), pred_action:card.dataset.action, pred_regime:card.dataset.regime, choice:s.choice||null, chips:s.chips||[], note:s.note||''}});
     }}
   }}
-  const txt = JSON.stringify({{review:'s_layered_random_round2', exported_at:new Date().toISOString(), items}}, null, 2);
+  const txt = JSON.stringify({{review:'s_layered_random_round2', detector_sha256:'{frozen_hashes['s_curve_detector']}', exported_at:new Date().toISOString(), items}}, null, 2);
   const box = document.getElementById('out');
   box.value = txt; box.style.display='block'; box.select();
   if(navigator.clipboard) navigator.clipboard.writeText(txt);
@@ -1031,9 +1032,9 @@ syncUI();
     OUT_HTML.write_text(page, encoding="utf-8")
     print(f"Wrote {OUT_KEY} ({len(key_records)} records)")
     print(f"Wrote {OUT_HTML} ({total_charts} charts, {OUT_HTML.stat().st_size} bytes)")
-    print("Picked actions (all):", dict(cnt_act))
-    print("Picked pairs (all):", dict(cnt_pair))
-    print("Picked triggers (all):", dict(Counter(it["s_ev"]["trigger_type"] for it in all_display_items)))
+    print("Picked actions (30 blind):", dict(Counter(it["relay"]["relay_action"] for it in picked_items)))
+    print("Picked pairs (30 blind):", dict(Counter(it["pair"] for it in picked_items)))
+    print("Picked triggers (30 blind):", dict(Counter(it["s_ev"]["trigger_type"] for it in picked_items)))
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ const server = fs.readFileSync(path.join(ui, 'server.py'), 'utf8');
 assert.match(index, /model-review\.js(\?v=[^"]+)?"><\/script><script src="sample-batch\.js(\?v=[^"]+)?"><\/script>/, 'sample-batch.js loads after model-review.js');
 assert.match(index, /id="sampleBatchBar"[^>]*><\/div>/, 'toolbar slot is in the saved-samples pane');
 assert.match(server, /"\/sample-batch\.js"/, 'server.py whitelists /sample-batch.js');
-assert.match(app, /window\.SampleBatch\?window\.SampleBatch\.render\(shown,sampleRowHtml,\{strategy:s,rerender:renderSamples\}\):shown\.map\(sampleRowHtml\)\.join\(''\)/, 'renderSamples falls back to the plain list without the module');
+assert.match(app, /window\.SampleBatch\?window\.SampleBatch\.render\(shown,sampleRowHtml,\{strategy:s,rerender:renderSamples\}\):shown\.map\(x=>sampleRowHtml\(x\)\)\.join\(''\)/, 'renderSamples falls back to the plain list without the module');
 assert.match(app, /addEventListener\('click',async e=>\{if\(window\.SampleBatch\?\.handleClick\(e\)\)return;/, 'selection clicks are handled before opening a sample');
 assert.match(app, /window\.ResearchUI=\{[^}]*\brenderSamples,/, 'renderSamples is exposed for the module');
 const moduleSource = fs.readFileSync(path.join(ui, 'static', 'sample-batch.js'), 'utf8');
@@ -86,4 +86,19 @@ assert.equal(batch.buildCopyText(entries, 'ids'), 'STR-V2-0010/S-0100,STR-V2-001
 assert.deepEqual([['entry', 'ma'], ['entry', 'candles'], ['exit', 'ma'], ['exit', 'candles'], ['evolution', null]].map(([purpose, research_object]) => batch.strategyType({ purpose, research_object })),
   ['入场均线', '入场好K', '离场均线', '离场危险K', '行情演变']);
 assert.equal(batch.buildCopyText([entries[1]], 'ids'), 'STR-V2-0010/S-0101');
+// Compact card (2026-11-15): app.js takes tags on its second line (inlineExtras) so nothing is appended below the card;
+// the instrument is shortened (index -> product code, real contract -> code + month).
+{
+  const tagged = [{ id: 'S-0200', updated_at: '2026-11-15T01:00:00Z', research_meta: { groups: ['3-MAs'] } }];
+  const inline = (x, extra = '') => '<div class="sample" data-sample="' + x.id + '"><div class="sample-sub">' + extra + '</div></div>';
+  inline.inlineExtras = true;
+  const html = batch.render(tagged, inline, { strategy, rerender() {} });
+  assert.match(html, /<div class="sample-sub"><span class="sample-tags"><button[^>]*data-tag-filter="3-MAs"/, 'tags go inside the card');
+  assert.equal((html.match(/data-tag-filter="3-MAs"/g) || []).length, 1, 'and only there');
+  assert.match(batch.render(tagged, x => '<div class="sample">' + x.id + '</div>', { strategy, rerender() {} }), /<\/div><\/div><span class="sample-tags">/, 'a plain rowHtml still gets them after the card');
+  const fnSrc = app.match(/function shortContractId\(id\)\{.*?\}\n/s)[0];
+  const shortContractId = new Function(fnSrc + 'return shortContractId;')();
+  assert.deepEqual(['tianqin:KQ.i@SHFE.br', 'tianqin:CZCE.SA701', 'tianqin:SSE.000300', 'tianqin:SHFE.sn2612P350000', 'mt4:XAUUSD', ''].map(shortContractId),
+    ['br', 'SA701', '000300', 'sn2612P350000', 'XAUUSD', '']);
+}
 console.log('sample batch tests passed');
