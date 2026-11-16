@@ -250,18 +250,67 @@ assert.match(source, /box\(state\.draft\.exit_candles,'exit_candles','exit-candl
 assert.match(source, /'evolution-overall','evolution-stage','entry-candles','exit-candles','process-stage'\]\.includes\(state\.mode\)/, 'and the drag preview');
 assert.match(source, /'entry_candles','exit_candles',\.\.\.\(state\.draft\.process_stages\|\|\[\]\)\.map\(x=>'process:'\+x\.id\)\]/, 'evolution stage boxes are selectable');
 assert.match(source, /rmp\.process_stages\.length\|\|editingSampleHadProcessStages\(\)\?\{process_stages:rmp\.process_stages\}/, 'removing the last stage is saved');
-// "+ Add stage" edge snapping (ZPJ 2026-11-15): x = time * 10 px, y = price * 2 px in this fake chart.
+// "+ Add stage" box (ZPJ 2026-11-15, revised 2026-11-16): x = time * 10 px in this fake chart. The box always spans the
+// highest high .. lowest low of its bars; next to another stage it starts on the bar after / ends on the bar before.
 {
   const fnSrc = source.match(/function snapProcessStageBox\(b,skipId\)\{.*?\n/s)[0];
-  const st = { chart: { timeScale: () => ({ timeToCoordinate: t => t * 10 }) }, bars: [{ time: 20, high: 50, low: 30 }, { time: 21, high: 58, low: 33 }, { time: 22, high: 55, low: 31 }],
+  const bars = [[20, 50, 30], [21, 58, 33], [22, 55, 31], [23, 60, 35], [24, 70, 40], [25, 66, 44], [26, 61, 45], [27, 63, 46], [28, 64, 47]].map(([time, high, low]) => ({ time, high, low }));
+  const st = { chart: { timeScale: () => ({ timeToCoordinate: t => t * 10 }) }, bars,
     draft: { process_stages: [{ id: 'one', box: { start_time: 10, end_time: 20, low: 0, high: 100 } }, { id: 'me', box: null }] } };
   const validBox = b => Boolean(b && b.start_time != null && b.end_time != null && b.low != null && b.high != null);
-  const coord = (t, p) => ({ x: t * 10, y: -p * 2 });
-  const snap = new Function('state', 'validBox', 'coord', fnSrc + 'return snapProcessStageBox;')(st, validBox, coord);
-  assert.deepEqual(snap({ start_time: 21, end_time: 22, low: 28, high: 62 }, 'me'), { start_time: 20, end_time: 22, low: 30, high: 58 },
-    'left edge 10 px from Stage 1 end snaps to it; top / bottom within 12 px snap to the highest high / lowest low inside');
-  assert.deepEqual(snap({ start_time: 22, end_time: 22, low: 10, high: 90 }, 'me'), { start_time: 22, end_time: 22, low: 10, high: 90 },
-    'edges farther away stay where they were dragged');
-  assert.deepEqual(snap({ start_time: 9, end_time: 21, low: 0, high: 100 }, 'one'), { start_time: 9, end_time: 21, low: 0, high: 100 }, 'a stage does not snap to itself');
+  const snap = new Function('state', 'validBox', fnSrc + 'return snapProcessStageBox;')(st, validBox);
+  assert.deepEqual(snap({ start_time: 20, end_time: 22, low: 28, high: 62 }, 'me'), { start_time: 21, end_time: 22, low: 31, high: 58 },
+    'started on Stage 1\'s last bar -> starts on the bar after it (one shared boundary, no shared bar); top / bottom = highest high / lowest low inside');
+  assert.deepEqual(snap({ start_time: 24, end_time: 25, low: 0, high: 1 }, 'me'), { start_time: 24, end_time: 25, low: 40, high: 70 },
+    'far from other stages: times stay, prices always wrap the bars');
+  assert.deepEqual(snap({ start_time: 1, end_time: 2, low: 5, high: 9 }, 'me'), { start_time: 1, end_time: 2, low: 5, high: 9 }, 'no bars inside: left as dragged');
+  assert.deepEqual(snap({ start_time: 9, end_time: 21, low: 0, high: 100 }, 'one'), { start_time: 9, end_time: 21, low: 30, high: 58 }, 'a stage does not snap to itself');
+  st.draft.process_stages = [{ id: 'late', box: { start_time: 27, end_time: 28, low: 0, high: 1 } }, { id: 'me', box: null }];
+  assert.deepEqual(snap({ start_time: 21, end_time: 27, low: 0, high: 1 }, 'me'), { start_time: 21, end_time: 26, low: 31, high: 70 },
+    'ended on the next stage\'s first bar -> ends on the bar before it');
+}
+assert.match(source, /const stageBox=key\.startsWith\('process:'\)\|\|key\.startsWith\('scan_process_stage:'\)\|\|\(key==='preview'&&state\.mode==='process-stage'\),geometry=stageBox\|\|/, 'stage boxes are drawn from gap to gap between bars, like the K-line boxes');
+// NiceTrend「正在画 … ✓ 画完了」chip (ZPJ 2026-11-16): only while a tool is on in a 行情演变 study; done = exitCurrentTool (keeps the draft).
+{
+  const grab = name => source.match(new RegExp('(?:const|function) ' + name + '[=(].*?\\n', 's'))[0];
+  const st = { mode: 'entry-candles', strategy: { purpose: 'evolution' }, maBrushRole: null };
+  const f = new Function('state', grab('TOOL_CHIP_NAMES') + grab('TOOL_CHIP_BRUSH') + grab('activeToolChipText') + 'return activeToolChipText;')(st);
+  assert.equal(f().name, '好K框'); assert.match(f().tip, /可以接着画下一个/);
+  st.mode = 'exit-candles'; assert.equal(f().name, '危险K框');
+  st.mode = 'process-stage'; assert.equal(f().name, 'Stage 框'); assert.doesNotMatch(f().tip, /接着画/);
+  st.mode = 'ma-brush'; st.maBrushRole = 'evolution_entry_ma'; assert.equal(f().name, 'S线笔');
+  st.mode = null; assert.equal(f(), null, 'no tool, no chip');
+  st.mode = 'entry-candles'; st.strategy.purpose = 'entry'; assert.equal(f(), null, 'single studies keep their own save flow');
+  assert.match(source, /renderBoxToolbar\(\);renderQuickDrawingTools\(\);renderActiveToolChip\(\);return true;\}/, 'setMode keeps the chip in step');
+  assert.match(source, /if\(e\.target\.closest\?\.\('\[data-tool-done\]'\)\)\{e\.preventDefault\(\);e\.stopPropagation\(\);exitCurrentTool\(\);\}/, '✓ 画完了 = exit the tool, nothing cleared');
+  assert.match(source, /好K框已画好（共 '\+\(1\+\(state\.draft\.extra_entry_candles\|\|\[\]\)\.length\)\+' 个）/, 'each box says it is kept and how many there are');
+}
+// ⌘Z also undoes boxes, points, Stage boxes, deletions and 「清空演变框线」 in a 行情演变 case (ZPJ 2026-11-16).
+{
+  const grab = name => source.match(new RegExp('(?:const|function) ' + name + '[=(].*?\\n', 's'))[0];
+  const stack = [], toasts = [];
+  const st = { strategy: { purpose: 'evolution' }, evolution: { overall_range: null, stages: [], relations: [] },
+    draft: { entry_candles: { id: 'a', start_time: 1, end_time: 2 }, extra_entry_candles: [{ id: 'b', start_time: 5, end_time: 6 }], exit_candles: null, pullback_end_points: [{ id: 'p', time: 3 }], process_stages: [], ma_segments: [{ id: 'pen' }] } };
+  const f = new Function('state', 'cloneDraftValue', 'pushMaSegmentUndo', 'hideBoxSelection', 'renderProcessStages', 'renderEvolutionTools', 'toast',
+    grab('UNDO_DRAFT_KEYS') + grab('pushDraftUndo') + grab('restoreDraftUndo') + 'return { pushDraftUndo, restoreDraftUndo };')(
+    st, v => (v == null ? v : JSON.parse(JSON.stringify(v))), e => stack.push(e), () => {}, () => {}, () => {}, m => toasts.push(m));
+  assert.equal(f.pushDraftUndo('清空演变框线'), true);
+  st.draft.entry_candles = null; st.draft.extra_entry_candles = []; st.draft.pullback_end_points.push({ id: 'q', time: 9 });
+  f.restoreDraftUndo(stack.pop());
+  assert.deepEqual(st.draft.entry_candles, { id: 'a', start_time: 1, end_time: 2 });
+  assert.deepEqual(st.draft.extra_entry_candles.map(b => b.id), ['b']);
+  assert.deepEqual(st.draft.pullback_end_points.map(p => p.id), ['p'], 'everything stored comes back as it was');
+  assert.deepEqual(st.draft.ma_segments, [{ id: 'pen' }], 'MA pens keep their own undo snapshots');
+  assert.equal(toasts.at(-1), '已撤销：清空演变框线');
+  st.strategy.purpose = 'entry';
+  assert.equal(f.pushDraftUndo('x'), false, 'single studies keep their own undo rules');
+  assert.equal(stack.length, 0);
+  for (const hook of [/commitEntryCandleSelection\(selection\)\{if\(!selection\)\{[^}]*\}pushDraftUndo\('好K框'\);/, /commitExitCandleSelection\(selection\)\{if\(!selection\)\{[^}]*\}pushDraftUndo\('危险K框'\);/,
+    /pushDraftUndo\(stage\.name\|\|'Stage 框',/, /if\(key\)pushDraftUndo\('删除 '\+\(label\|\|'标注'\)\);/, /\{pushDraftUndo\('清空演变框线'\);state\.evolution\.overall_range=null;/,
+    /else if\(entry\.kind==='draft_parts'\)restoreDraftUndo\(entry\);/, /state\.draft\.extra_entry_candles=\[\];state\.draft\.extra_exit_candles=\[\];setMode\(null\)/])
+    assert.match(source, hook);
+  const parts = fs.readFileSync('research-ui/static/evolution-parts.js', 'utf8');
+  assert.match(parts, /ui\(\)\?\.pushDraftUndo\?\.\('回调结束点'\);/, 'a pullback-end point can be undone');
+  assert.match(parts, /ui\(\)\?\.pushDraftUndo\?\.\(kind === 'point' \? '删除回调结束点' : '删除K线框'\);/, 'so can a deletion in the panel');
 }
 console.log('evolution and ordinary focus regression tests passed');

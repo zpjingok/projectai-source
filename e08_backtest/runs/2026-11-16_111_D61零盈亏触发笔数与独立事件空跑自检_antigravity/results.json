@@ -1,0 +1,1155 @@
+{
+  "run_id": "Run 111",
+  "kind": "D-61 Zero-PnL Trade-Count & Independent Event Dry-Run",
+  "val_look_count_increment": 0,
+  "mt4_look_count_increment": 0,
+  "data_cutoff": "2026-11-10T15:00:00+08:00",
+  "elapsed_sec": 703.27,
+  "causality_truncation_check": {
+    "tested_points": 40,
+    "differences": 0
+  },
+  "summary_by_variant": {
+    "E0_Simple5": {
+      "total_signals": 39545,
+      "total_events": 3059,
+      "val_pre2025_30m_1d": {
+        "signals": 9436,
+        "events": 2314
+      },
+      "design_2025_2026_30m_1d": {
+        "signals": 9959,
+        "events": 1340
+      },
+      "merged_Mid_30m_120m": {
+        "val_pre2025_signals": 6315,
+        "val_pre2025_events": 4031,
+        "design_signals": 8900,
+        "design_events": 3761
+      },
+      "merged_Small_3m_15m": {
+        "all_signals": 20150,
+        "all_events": 7244,
+        "seen_heavy6_signals": 7847,
+        "seen_heavy6_events": 2914,
+        "light_unseen9_signals": 12303,
+        "light_unseen9_events": 4330
+      },
+      "by_pair": {
+        "10/20": 13269,
+        "20/35": 9369,
+        "5/10": 16907
+      },
+      "extra": {},
+      "by_tf": {
+        "3m": {
+          "total_signals": 4801,
+          "total_events": 2163,
+          "heavy6_signals": 1902,
+          "heavy6_events": 873,
+          "light9_signals": 2899,
+          "light9_events": 1290
+        },
+        "5m": {
+          "total_signals": 5565,
+          "total_events": 3018,
+          "heavy6_signals": 2157,
+          "heavy6_events": 1222,
+          "light9_signals": 3408,
+          "light9_events": 1796
+        },
+        "10m": {
+          "total_signals": 4779,
+          "total_events": 3308,
+          "heavy6_signals": 1840,
+          "heavy6_events": 1319,
+          "light9_signals": 2939,
+          "light9_events": 1989
+        },
+        "15m": {
+          "total_signals": 5005,
+          "total_events": 4008,
+          "heavy6_signals": 1948,
+          "heavy6_events": 1593,
+          "light9_signals": 3057,
+          "light9_events": 2415
+        },
+        "30m": {
+          "total_signals": 4882,
+          "total_events": 4633,
+          "val_pre2025_signals": 1490,
+          "val_pre2025_events": 1426,
+          "design_2025_2026_signals": 3392,
+          "design_2025_2026_events": 3207
+        },
+        "s60m": {
+          "total_signals": 1360,
+          "total_events": 1353,
+          "val_pre2025_signals": 53,
+          "val_pre2025_events": 53,
+          "design_2025_2026_signals": 1307,
+          "design_2025_2026_events": 1300
+        },
+        "60m": {
+          "total_signals": 4296,
+          "total_events": 4284,
+          "val_pre2025_signals": 2329,
+          "val_pre2025_events": 2326,
+          "design_2025_2026_signals": 1967,
+          "design_2025_2026_events": 1958
+        },
+        "s120m": {
+          "total_signals": 649,
+          "total_events": 649,
+          "val_pre2025_signals": 20,
+          "val_pre2025_events": 20,
+          "design_2025_2026_signals": 629,
+          "design_2025_2026_events": 629
+        },
+        "120m": {
+          "total_signals": 4028,
+          "total_events": 4028,
+          "val_pre2025_signals": 2423,
+          "val_pre2025_events": 2423,
+          "design_2025_2026_signals": 1605,
+          "design_2025_2026_events": 1605
+        },
+        "240m": {
+          "total_signals": 3211,
+          "total_events": 3211,
+          "val_pre2025_signals": 2382,
+          "val_pre2025_events": 2382,
+          "design_2025_2026_signals": 829,
+          "design_2025_2026_events": 829
+        },
+        "1d": {
+          "total_signals": 969,
+          "total_events": 969,
+          "val_pre2025_signals": 739,
+          "val_pre2025_events": 739,
+          "design_2025_2026_signals": 230,
+          "design_2025_2026_events": 230
+        }
+      }
+    },
+    "E1_SoftScore": {
+      "total_signals": 28771,
+      "total_events": 2919,
+      "val_pre2025_30m_1d": {
+        "signals": 7115,
+        "events": 2124
+      },
+      "design_2025_2026_30m_1d": {
+        "signals": 7080,
+        "events": 1355
+      },
+      "merged_Mid_30m_120m": {
+        "val_pre2025_signals": 4883,
+        "val_pre2025_events": 3368,
+        "design_signals": 6376,
+        "design_events": 3095
+      },
+      "merged_Small_3m_15m": {
+        "all_signals": 14576,
+        "all_events": 6068,
+        "seen_heavy6_signals": 5884,
+        "seen_heavy6_events": 2520,
+        "light_unseen9_signals": 8692,
+        "light_unseen9_events": 3548
+      },
+      "by_pair": {
+        "10/20": 10541,
+        "20/35": 9478,
+        "5/10": 8752
+      },
+      "extra": {},
+      "by_tf": {
+        "3m": {
+          "total_signals": 3403,
+          "total_events": 1728,
+          "heavy6_signals": 1371,
+          "heavy6_events": 718,
+          "light9_signals": 2032,
+          "light9_events": 1010
+        },
+        "5m": {
+          "total_signals": 3954,
+          "total_events": 2352,
+          "heavy6_signals": 1607,
+          "heavy6_events": 980,
+          "light9_signals": 2347,
+          "light9_events": 1372
+        },
+        "10m": {
+          "total_signals": 3524,
+          "total_events": 2564,
+          "heavy6_signals": 1423,
+          "heavy6_events": 1050,
+          "light9_signals": 2101,
+          "light9_events": 1514
+        },
+        "15m": {
+          "total_signals": 3695,
+          "total_events": 3018,
+          "heavy6_signals": 1483,
+          "heavy6_events": 1233,
+          "light9_signals": 2212,
+          "light9_events": 1785
+        },
+        "30m": {
+          "total_signals": 3557,
+          "total_events": 3311,
+          "val_pre2025_signals": 1167,
+          "val_pre2025_events": 1089,
+          "design_2025_2026_signals": 2390,
+          "design_2025_2026_events": 2222
+        },
+        "s60m": {
+          "total_signals": 987,
+          "total_events": 985,
+          "val_pre2025_signals": 38,
+          "val_pre2025_events": 38,
+          "design_2025_2026_signals": 949,
+          "design_2025_2026_events": 947
+        },
+        "60m": {
+          "total_signals": 3219,
+          "total_events": 3217,
+          "val_pre2025_signals": 1767,
+          "val_pre2025_events": 1767,
+          "design_2025_2026_signals": 1452,
+          "design_2025_2026_events": 1450
+        },
+        "s120m": {
+          "total_signals": 446,
+          "total_events": 446,
+          "val_pre2025_signals": 12,
+          "val_pre2025_events": 12,
+          "design_2025_2026_signals": 434,
+          "design_2025_2026_events": 434
+        },
+        "120m": {
+          "total_signals": 3050,
+          "total_events": 3050,
+          "val_pre2025_signals": 1899,
+          "val_pre2025_events": 1899,
+          "design_2025_2026_signals": 1151,
+          "design_2025_2026_events": 1151
+        },
+        "240m": {
+          "total_signals": 2292,
+          "total_events": 2292,
+          "val_pre2025_signals": 1722,
+          "val_pre2025_events": 1722,
+          "design_2025_2026_signals": 570,
+          "design_2025_2026_events": 570
+        },
+        "1d": {
+          "total_signals": 644,
+          "total_events": 644,
+          "val_pre2025_signals": 510,
+          "val_pre2025_events": 510,
+          "design_2025_2026_signals": 134,
+          "design_2025_2026_events": 134
+        }
+      }
+    },
+    "E2_V2_Main": {
+      "total_signals": 309,
+      "total_events": 289,
+      "val_pre2025_30m_1d": {
+        "signals": 93,
+        "events": 89
+      },
+      "design_2025_2026_30m_1d": {
+        "signals": 67,
+        "events": 57
+      },
+      "merged_Mid_30m_120m": {
+        "val_pre2025_signals": 62,
+        "val_pre2025_events": 61,
+        "design_signals": 54,
+        "design_events": 49
+      },
+      "merged_Small_3m_15m": {
+        "all_signals": 149,
+        "all_events": 146,
+        "seen_heavy6_signals": 63,
+        "seen_heavy6_events": 62,
+        "light_unseen9_signals": 86,
+        "light_unseen9_events": 84
+      },
+      "by_pair": {
+        "10/20": 75,
+        "20/35": 23,
+        "5/10": 211
+      },
+      "extra": {
+        "bg_layer_Buckets": {
+          "1": 100,
+          "2": 131,
+          "3": 78
+        }
+      },
+      "by_tf": {
+        "3m": {
+          "total_signals": 40,
+          "total_events": 39,
+          "heavy6_signals": 14,
+          "heavy6_events": 14,
+          "light9_signals": 26,
+          "light9_events": 25
+        },
+        "5m": {
+          "total_signals": 34,
+          "total_events": 33,
+          "heavy6_signals": 13,
+          "heavy6_events": 13,
+          "light9_signals": 21,
+          "light9_events": 20
+        },
+        "10m": {
+          "total_signals": 36,
+          "total_events": 36,
+          "heavy6_signals": 19,
+          "heavy6_events": 19,
+          "light9_signals": 17,
+          "light9_events": 17
+        },
+        "15m": {
+          "total_signals": 39,
+          "total_events": 39,
+          "heavy6_signals": 17,
+          "heavy6_events": 17,
+          "light9_signals": 22,
+          "light9_events": 22
+        },
+        "30m": {
+          "total_signals": 32,
+          "total_events": 32,
+          "val_pre2025_signals": 11,
+          "val_pre2025_events": 11,
+          "design_2025_2026_signals": 21,
+          "design_2025_2026_events": 21
+        },
+        "s60m": {
+          "total_signals": 5,
+          "total_events": 5,
+          "val_pre2025_signals": 0,
+          "val_pre2025_events": 0,
+          "design_2025_2026_signals": 5,
+          "design_2025_2026_events": 5
+        },
+        "60m": {
+          "total_signals": 28,
+          "total_events": 28,
+          "val_pre2025_signals": 20,
+          "val_pre2025_events": 20,
+          "design_2025_2026_signals": 8,
+          "design_2025_2026_events": 8
+        },
+        "s120m": {
+          "total_signals": 9,
+          "total_events": 9,
+          "val_pre2025_signals": 1,
+          "val_pre2025_events": 1,
+          "design_2025_2026_signals": 8,
+          "design_2025_2026_events": 8
+        },
+        "120m": {
+          "total_signals": 42,
+          "total_events": 42,
+          "val_pre2025_signals": 30,
+          "val_pre2025_events": 30,
+          "design_2025_2026_signals": 12,
+          "design_2025_2026_events": 12
+        },
+        "240m": {
+          "total_signals": 33,
+          "total_events": 33,
+          "val_pre2025_signals": 23,
+          "val_pre2025_events": 23,
+          "design_2025_2026_signals": 10,
+          "design_2025_2026_events": 10
+        },
+        "1d": {
+          "total_signals": 11,
+          "total_events": 11,
+          "val_pre2025_signals": 8,
+          "val_pre2025_events": 8,
+          "design_2025_2026_signals": 3,
+          "design_2025_2026_events": 3
+        }
+      }
+    },
+    "E2_V2_Main_Pixel": {
+      "total_signals": 212,
+      "total_events": 196,
+      "val_pre2025_30m_1d": {
+        "signals": 63,
+        "events": 59
+      },
+      "design_2025_2026_30m_1d": {
+        "signals": 47,
+        "events": 38
+      },
+      "merged_Mid_30m_120m": {
+        "val_pre2025_signals": 43,
+        "val_pre2025_events": 42,
+        "design_signals": 38,
+        "design_events": 33
+      },
+      "merged_Small_3m_15m": {
+        "all_signals": 102,
+        "all_events": 100,
+        "seen_heavy6_signals": 41,
+        "seen_heavy6_events": 40,
+        "light_unseen9_signals": 61,
+        "light_unseen9_events": 60
+      },
+      "by_pair": {
+        "10/20": 51,
+        "20/35": 12,
+        "5/10": 149
+      },
+      "extra": {},
+      "by_tf": {
+        "3m": {
+          "total_signals": 24,
+          "total_events": 23,
+          "heavy6_signals": 7,
+          "heavy6_events": 7,
+          "light9_signals": 17,
+          "light9_events": 16
+        },
+        "5m": {
+          "total_signals": 25,
+          "total_events": 25,
+          "heavy6_signals": 10,
+          "heavy6_events": 10,
+          "light9_signals": 15,
+          "light9_events": 15
+        },
+        "10m": {
+          "total_signals": 26,
+          "total_events": 26,
+          "heavy6_signals": 12,
+          "heavy6_events": 12,
+          "light9_signals": 14,
+          "light9_events": 14
+        },
+        "15m": {
+          "total_signals": 27,
+          "total_events": 27,
+          "heavy6_signals": 12,
+          "heavy6_events": 12,
+          "light9_signals": 15,
+          "light9_events": 15
+        },
+        "30m": {
+          "total_signals": 19,
+          "total_events": 19,
+          "val_pre2025_signals": 8,
+          "val_pre2025_events": 8,
+          "design_2025_2026_signals": 11,
+          "design_2025_2026_events": 11
+        },
+        "s60m": {
+          "total_signals": 5,
+          "total_events": 5,
+          "val_pre2025_signals": 0,
+          "val_pre2025_events": 0,
+          "design_2025_2026_signals": 5,
+          "design_2025_2026_events": 5
+        },
+        "60m": {
+          "total_signals": 18,
+          "total_events": 18,
+          "val_pre2025_signals": 12,
+          "val_pre2025_events": 12,
+          "design_2025_2026_signals": 6,
+          "design_2025_2026_events": 6
+        },
+        "s120m": {
+          "total_signals": 6,
+          "total_events": 6,
+          "val_pre2025_signals": 1,
+          "val_pre2025_events": 1,
+          "design_2025_2026_signals": 5,
+          "design_2025_2026_events": 5
+        },
+        "120m": {
+          "total_signals": 33,
+          "total_events": 33,
+          "val_pre2025_signals": 22,
+          "val_pre2025_events": 22,
+          "design_2025_2026_signals": 11,
+          "design_2025_2026_events": 11
+        },
+        "240m": {
+          "total_signals": 22,
+          "total_events": 22,
+          "val_pre2025_signals": 15,
+          "val_pre2025_events": 15,
+          "design_2025_2026_signals": 7,
+          "design_2025_2026_events": 7
+        },
+        "1d": {
+          "total_signals": 7,
+          "total_events": 7,
+          "val_pre2025_signals": 5,
+          "val_pre2025_events": 5,
+          "design_2025_2026_signals": 2,
+          "design_2025_2026_events": 2
+        }
+      }
+    },
+    "E3_V2_WithM2": {
+      "total_signals": 508,
+      "total_events": 450,
+      "val_pre2025_30m_1d": {
+        "signals": 143,
+        "events": 136
+      },
+      "design_2025_2026_30m_1d": {
+        "signals": 108,
+        "events": 89
+      },
+      "merged_Mid_30m_120m": {
+        "val_pre2025_signals": 93,
+        "val_pre2025_events": 90,
+        "design_signals": 90,
+        "design_events": 81
+      },
+      "merged_Small_3m_15m": {
+        "all_signals": 257,
+        "all_events": 245,
+        "seen_heavy6_signals": 105,
+        "seen_heavy6_events": 98,
+        "light_unseen9_signals": 152,
+        "light_unseen9_events": 147
+      },
+      "by_pair": {
+        "10/20": 199,
+        "20/35": 30,
+        "5/10": 279
+      },
+      "extra": {},
+      "by_tf": {
+        "3m": {
+          "total_signals": 59,
+          "total_events": 56,
+          "heavy6_signals": 21,
+          "heavy6_events": 20,
+          "light9_signals": 38,
+          "light9_events": 36
+        },
+        "5m": {
+          "total_signals": 66,
+          "total_events": 65,
+          "heavy6_signals": 28,
+          "heavy6_events": 28,
+          "light9_signals": 38,
+          "light9_events": 37
+        },
+        "10m": {
+          "total_signals": 65,
+          "total_events": 65,
+          "heavy6_signals": 32,
+          "heavy6_events": 32,
+          "light9_signals": 33,
+          "light9_events": 33
+        },
+        "15m": {
+          "total_signals": 67,
+          "total_events": 67,
+          "heavy6_signals": 24,
+          "heavy6_events": 24,
+          "light9_signals": 43,
+          "light9_events": 43
+        },
+        "30m": {
+          "total_signals": 52,
+          "total_events": 52,
+          "val_pre2025_signals": 17,
+          "val_pre2025_events": 17,
+          "design_2025_2026_signals": 35,
+          "design_2025_2026_events": 35
+        },
+        "s60m": {
+          "total_signals": 11,
+          "total_events": 11,
+          "val_pre2025_signals": 0,
+          "val_pre2025_events": 0,
+          "design_2025_2026_signals": 11,
+          "design_2025_2026_events": 11
+        },
+        "60m": {
+          "total_signals": 47,
+          "total_events": 47,
+          "val_pre2025_signals": 32,
+          "val_pre2025_events": 32,
+          "design_2025_2026_signals": 15,
+          "design_2025_2026_events": 15
+        },
+        "s120m": {
+          "total_signals": 12,
+          "total_events": 12,
+          "val_pre2025_signals": 1,
+          "val_pre2025_events": 1,
+          "design_2025_2026_signals": 11,
+          "design_2025_2026_events": 11
+        },
+        "120m": {
+          "total_signals": 61,
+          "total_events": 61,
+          "val_pre2025_signals": 43,
+          "val_pre2025_events": 43,
+          "design_2025_2026_signals": 18,
+          "design_2025_2026_events": 18
+        },
+        "240m": {
+          "total_signals": 53,
+          "total_events": 53,
+          "val_pre2025_signals": 38,
+          "val_pre2025_events": 38,
+          "design_2025_2026_signals": 15,
+          "design_2025_2026_events": 15
+        },
+        "1d": {
+          "total_signals": 15,
+          "total_events": 15,
+          "val_pre2025_signals": 12,
+          "val_pre2025_events": 12,
+          "design_2025_2026_signals": 3,
+          "design_2025_2026_events": 3
+        }
+      }
+    },
+    "E4_V2_WithKBar": {
+      "total_signals": 128,
+      "total_events": 123,
+      "val_pre2025_30m_1d": {
+        "signals": 38,
+        "events": 37
+      },
+      "design_2025_2026_30m_1d": {
+        "signals": 23,
+        "events": 19
+      },
+      "merged_Mid_30m_120m": {
+        "val_pre2025_signals": 23,
+        "val_pre2025_events": 22,
+        "design_signals": 19,
+        "design_events": 17
+      },
+      "merged_Small_3m_15m": {
+        "all_signals": 67,
+        "all_events": 67,
+        "seen_heavy6_signals": 34,
+        "seen_heavy6_events": 34,
+        "light_unseen9_signals": 33,
+        "light_unseen9_events": 33
+      },
+      "by_pair": {
+        "10/20": 38,
+        "20/35": 5,
+        "5/10": 85
+      },
+      "extra": {
+        "bg_layer_Buckets": {
+          "1": 35,
+          "2": 60,
+          "3": 33
+        }
+      },
+      "by_tf": {
+        "3m": {
+          "total_signals": 14,
+          "total_events": 14,
+          "heavy6_signals": 9,
+          "heavy6_events": 9,
+          "light9_signals": 5,
+          "light9_events": 5
+        },
+        "5m": {
+          "total_signals": 19,
+          "total_events": 19,
+          "heavy6_signals": 9,
+          "heavy6_events": 9,
+          "light9_signals": 10,
+          "light9_events": 10
+        },
+        "10m": {
+          "total_signals": 19,
+          "total_events": 19,
+          "heavy6_signals": 7,
+          "heavy6_events": 7,
+          "light9_signals": 12,
+          "light9_events": 12
+        },
+        "15m": {
+          "total_signals": 15,
+          "total_events": 15,
+          "heavy6_signals": 9,
+          "heavy6_events": 9,
+          "light9_signals": 6,
+          "light9_events": 6
+        },
+        "30m": {
+          "total_signals": 12,
+          "total_events": 12,
+          "val_pre2025_signals": 2,
+          "val_pre2025_events": 2,
+          "design_2025_2026_signals": 10,
+          "design_2025_2026_events": 10
+        },
+        "s60m": {
+          "total_signals": 0,
+          "total_events": 0,
+          "val_pre2025_signals": 0,
+          "val_pre2025_events": 0,
+          "design_2025_2026_signals": 0,
+          "design_2025_2026_events": 0
+        },
+        "60m": {
+          "total_signals": 11,
+          "total_events": 11,
+          "val_pre2025_signals": 8,
+          "val_pre2025_events": 8,
+          "design_2025_2026_signals": 3,
+          "design_2025_2026_events": 3
+        },
+        "s120m": {
+          "total_signals": 3,
+          "total_events": 3,
+          "val_pre2025_signals": 0,
+          "val_pre2025_events": 0,
+          "design_2025_2026_signals": 3,
+          "design_2025_2026_events": 3
+        },
+        "120m": {
+          "total_signals": 16,
+          "total_events": 16,
+          "val_pre2025_signals": 13,
+          "val_pre2025_events": 13,
+          "design_2025_2026_signals": 3,
+          "design_2025_2026_events": 3
+        },
+        "240m": {
+          "total_signals": 16,
+          "total_events": 16,
+          "val_pre2025_signals": 13,
+          "val_pre2025_events": 13,
+          "design_2025_2026_signals": 3,
+          "design_2025_2026_events": 3
+        },
+        "1d": {
+          "total_signals": 3,
+          "total_events": 3,
+          "val_pre2025_signals": 2,
+          "val_pre2025_events": 2,
+          "design_2025_2026_signals": 1,
+          "design_2025_2026_events": 1
+        }
+      }
+    },
+    "E5a_H25_Base": {
+      "total_signals": 68919,
+      "total_events": 3147,
+      "val_pre2025_30m_1d": {
+        "signals": 15659,
+        "events": 2636
+      },
+      "design_2025_2026_30m_1d": {
+        "signals": 16570,
+        "events": 1158
+      },
+      "merged_Mid_30m_120m": {
+        "val_pre2025_signals": 10709,
+        "val_pre2025_events": 6443,
+        "design_signals": 14846,
+        "design_events": 5358
+      },
+      "merged_Small_3m_15m": {
+        "all_signals": 36690,
+        "all_events": 10007,
+        "seen_heavy6_signals": 13959,
+        "seen_heavy6_events": 4001,
+        "light_unseen9_signals": 22731,
+        "light_unseen9_events": 6006
+      },
+      "by_pair": {
+        "10/20": 16635,
+        "20/35": 11646,
+        "35/50": 11509,
+        "5/10": 25724,
+        "50/60": 3405
+      },
+      "extra": {},
+      "by_tf": {
+        "3m": {
+          "total_signals": 8794,
+          "total_events": 2816,
+          "heavy6_signals": 3372,
+          "heavy6_events": 1135,
+          "light9_signals": 5422,
+          "light9_events": 1681
+        },
+        "5m": {
+          "total_signals": 10315,
+          "total_events": 4263,
+          "heavy6_signals": 3966,
+          "heavy6_events": 1725,
+          "light9_signals": 6349,
+          "light9_events": 2538
+        },
+        "10m": {
+          "total_signals": 8585,
+          "total_events": 4961,
+          "heavy6_signals": 3227,
+          "heavy6_events": 1940,
+          "light9_signals": 5358,
+          "light9_events": 3021
+        },
+        "15m": {
+          "total_signals": 8996,
+          "total_events": 6326,
+          "heavy6_signals": 3394,
+          "heavy6_events": 2483,
+          "light9_signals": 5602,
+          "light9_events": 3843
+        },
+        "30m": {
+          "total_signals": 8447,
+          "total_events": 7543,
+          "val_pre2025_signals": 2596,
+          "val_pre2025_events": 2358,
+          "design_2025_2026_signals": 5851,
+          "design_2025_2026_events": 5185
+        },
+        "s60m": {
+          "total_signals": 2159,
+          "total_events": 2153,
+          "val_pre2025_signals": 80,
+          "val_pre2025_events": 80,
+          "design_2025_2026_signals": 2079,
+          "design_2025_2026_events": 2073
+        },
+        "60m": {
+          "total_signals": 7190,
+          "total_events": 7175,
+          "val_pre2025_signals": 3885,
+          "val_pre2025_events": 3879,
+          "design_2025_2026_signals": 3305,
+          "design_2025_2026_events": 3296
+        },
+        "s120m": {
+          "total_signals": 994,
+          "total_events": 994,
+          "val_pre2025_signals": 34,
+          "val_pre2025_events": 34,
+          "design_2025_2026_signals": 960,
+          "design_2025_2026_events": 960
+        },
+        "120m": {
+          "total_signals": 6765,
+          "total_events": 6765,
+          "val_pre2025_signals": 4114,
+          "val_pre2025_events": 4114,
+          "design_2025_2026_signals": 2651,
+          "design_2025_2026_events": 2651
+        },
+        "240m": {
+          "total_signals": 5182,
+          "total_events": 5182,
+          "val_pre2025_signals": 3821,
+          "val_pre2025_events": 3821,
+          "design_2025_2026_signals": 1361,
+          "design_2025_2026_events": 1361
+        },
+        "1d": {
+          "total_signals": 1492,
+          "total_events": 1492,
+          "val_pre2025_signals": 1129,
+          "val_pre2025_events": 1129,
+          "design_2025_2026_signals": 363,
+          "design_2025_2026_events": 363
+        }
+      }
+    },
+    "E5b_H25_WithM6": {
+      "total_signals": 24887,
+      "total_events": 2854,
+      "val_pre2025_30m_1d": {
+        "signals": 5646,
+        "events": 2011
+      },
+      "design_2025_2026_30m_1d": {
+        "signals": 5945,
+        "events": 1317
+      },
+      "merged_Mid_30m_120m": {
+        "val_pre2025_signals": 3779,
+        "val_pre2025_events": 2772,
+        "design_signals": 5266,
+        "design_events": 2876
+      },
+      "merged_Small_3m_15m": {
+        "all_signals": 13296,
+        "all_events": 5936,
+        "seen_heavy6_signals": 5330,
+        "seen_heavy6_events": 2420,
+        "light_unseen9_signals": 7966,
+        "light_unseen9_events": 3516
+      },
+      "by_pair": {
+        "10/20": 7616,
+        "20/35": 2958,
+        "35/50": 2481,
+        "5/10": 11216,
+        "50/60": 616
+      },
+      "extra": {
+        "bg_layer_Buckets": {
+          "1": 7626,
+          "2": 9739,
+          "3": 7522
+        },
+        "m6_single_vs_multi_only": {
+          "single": 11910,
+          "multi_only": 12977,
+          "single_pct": 47.9,
+          "multi_only_pct": 52.1
+        }
+      },
+      "by_tf": {
+        "3m": {
+          "total_signals": 3394,
+          "total_events": 1927,
+          "heavy6_signals": 1307,
+          "heavy6_events": 769,
+          "light9_signals": 2087,
+          "light9_events": 1158
+        },
+        "5m": {
+          "total_signals": 3759,
+          "total_events": 2526,
+          "heavy6_signals": 1525,
+          "heavy6_events": 1050,
+          "light9_signals": 2234,
+          "light9_events": 1476
+        },
+        "10m": {
+          "total_signals": 3069,
+          "total_events": 2453,
+          "heavy6_signals": 1257,
+          "heavy6_events": 1010,
+          "light9_signals": 1812,
+          "light9_events": 1443
+        },
+        "15m": {
+          "total_signals": 3074,
+          "total_events": 2715,
+          "heavy6_signals": 1241,
+          "heavy6_events": 1090,
+          "light9_signals": 1833,
+          "light9_events": 1625
+        },
+        "30m": {
+          "total_signals": 2899,
+          "total_events": 2809,
+          "val_pre2025_signals": 882,
+          "val_pre2025_events": 864,
+          "design_2025_2026_signals": 2017,
+          "design_2025_2026_events": 1945
+        },
+        "s60m": {
+          "total_signals": 799,
+          "total_events": 799,
+          "val_pre2025_signals": 29,
+          "val_pre2025_events": 29,
+          "design_2025_2026_signals": 770,
+          "design_2025_2026_events": 770
+        },
+        "60m": {
+          "total_signals": 2546,
+          "total_events": 2545,
+          "val_pre2025_signals": 1387,
+          "val_pre2025_events": 1386,
+          "design_2025_2026_signals": 1159,
+          "design_2025_2026_events": 1159
+        },
+        "s120m": {
+          "total_signals": 392,
+          "total_events": 392,
+          "val_pre2025_signals": 11,
+          "val_pre2025_events": 11,
+          "design_2025_2026_signals": 381,
+          "design_2025_2026_events": 381
+        },
+        "120m": {
+          "total_signals": 2409,
+          "total_events": 2409,
+          "val_pre2025_signals": 1470,
+          "val_pre2025_events": 1470,
+          "design_2025_2026_signals": 939,
+          "design_2025_2026_events": 939
+        },
+        "240m": {
+          "total_signals": 1924,
+          "total_events": 1924,
+          "val_pre2025_signals": 1406,
+          "val_pre2025_events": 1406,
+          "design_2025_2026_signals": 518,
+          "design_2025_2026_events": 518
+        },
+        "1d": {
+          "total_signals": 622,
+          "total_events": 622,
+          "val_pre2025_signals": 461,
+          "val_pre2025_events": 461,
+          "design_2025_2026_signals": 161,
+          "design_2025_2026_events": 161
+        }
+      }
+    },
+    "E5c_H25_ScaleDiff": {
+      "total_signals": 33198,
+      "total_events": 3005,
+      "val_pre2025_30m_1d": {
+        "signals": 7572,
+        "events": 2255
+      },
+      "design_2025_2026_30m_1d": {
+        "signals": 7948,
+        "events": 1283
+      },
+      "merged_Mid_30m_120m": {
+        "val_pre2025_signals": 5060,
+        "val_pre2025_events": 3566,
+        "design_signals": 7051,
+        "design_events": 3589
+      },
+      "merged_Small_3m_15m": {
+        "all_signals": 17678,
+        "all_events": 7169,
+        "seen_heavy6_signals": 7239,
+        "seen_heavy6_events": 2931,
+        "light_unseen9_signals": 10439,
+        "light_unseen9_events": 4238
+      },
+      "by_pair": {
+        "10/20": 9149,
+        "20/35": 3630,
+        "35/50": 4095,
+        "5/10": 12677,
+        "50/60": 3647
+      },
+      "extra": {},
+      "by_tf": {
+        "3m": {
+          "total_signals": 4594,
+          "total_events": 2294,
+          "heavy6_signals": 1825,
+          "heavy6_events": 933,
+          "light9_signals": 2769,
+          "light9_events": 1361
+        },
+        "5m": {
+          "total_signals": 5005,
+          "total_events": 3110,
+          "heavy6_signals": 2075,
+          "heavy6_events": 1299,
+          "light9_signals": 2930,
+          "light9_events": 1811
+        },
+        "10m": {
+          "total_signals": 4026,
+          "total_events": 3099,
+          "heavy6_signals": 1678,
+          "heavy6_events": 1294,
+          "light9_signals": 2348,
+          "light9_events": 1805
+        },
+        "15m": {
+          "total_signals": 4053,
+          "total_events": 3511,
+          "heavy6_signals": 1661,
+          "heavy6_events": 1434,
+          "light9_signals": 2392,
+          "light9_events": 2077
+        },
+        "30m": {
+          "total_signals": 3861,
+          "total_events": 3704,
+          "val_pre2025_signals": 1178,
+          "val_pre2025_events": 1143,
+          "design_2025_2026_signals": 2683,
+          "design_2025_2026_events": 2561
+        },
+        "s60m": {
+          "total_signals": 1072,
+          "total_events": 1072,
+          "val_pre2025_signals": 39,
+          "val_pre2025_events": 39,
+          "design_2025_2026_signals": 1033,
+          "design_2025_2026_events": 1033
+        },
+        "60m": {
+          "total_signals": 3410,
+          "total_events": 3408,
+          "val_pre2025_signals": 1854,
+          "val_pre2025_events": 1853,
+          "design_2025_2026_signals": 1556,
+          "design_2025_2026_events": 1555
+        },
+        "s120m": {
+          "total_signals": 499,
+          "total_events": 499,
+          "val_pre2025_signals": 13,
+          "val_pre2025_events": 13,
+          "design_2025_2026_signals": 486,
+          "design_2025_2026_events": 486
+        },
+        "120m": {
+          "total_signals": 3269,
+          "total_events": 3269,
+          "val_pre2025_signals": 1976,
+          "val_pre2025_events": 1976,
+          "design_2025_2026_signals": 1293,
+          "design_2025_2026_events": 1293
+        },
+        "240m": {
+          "total_signals": 2563,
+          "total_events": 2563,
+          "val_pre2025_signals": 1883,
+          "val_pre2025_events": 1883,
+          "design_2025_2026_signals": 680,
+          "design_2025_2026_events": 680
+        },
+        "1d": {
+          "total_signals": 846,
+          "total_events": 846,
+          "val_pre2025_signals": 629,
+          "val_pre2025_events": 629,
+          "design_2025_2026_signals": 217,
+          "design_2025_2026_events": 217
+        }
+      }
+    }
+  },
+  "idea20_shaved_long_upper_wick_counts": {
+    "total_with_trend_bars": 966336,
+    "shaved_long_upper_wick_bars": 121494,
+    "with_ma10_down_arc": 14971,
+    "with_ext10_ge_15atr": 17288,
+    "with_either_danger_ctx": 32252
+  },
+  "idea21_ma3_5_10_speed_inversion_counts": {
+    "total_trend_bars": 827827,
+    "speed_inv_and_pinch35_hang510": 2441,
+    "h25_35_raw_fires": 57534,
+    "h25_35_blocked_by_hang510": 20654
+  }
+}

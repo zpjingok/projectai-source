@@ -92,6 +92,7 @@
       const d = s.draft;
       d.pullback_end_points = points(d);
       if (d.pullback_end_points.some(x => Number(x.time) === Number(bar.time))) { toast('这根K线已经标了回调结束点'); return; }
+      ui()?.pushDraftUndo?.('回调结束点');   // ⌘Z takes it back (ZPJ 2026-11-16)
       d.pullback_end_points.push({ id: newId('pullback'), time: bar.time, note: '' });
       d.pullback_end_points.sort((a, b) => Number(a.time) - Number(b.time));
       ui()?.setDirty?.(true);
@@ -104,6 +105,7 @@
   function removePart(kind, id) {
     const s = st(), d = s?.draft;
     if (!d) return;
+    ui()?.pushDraftUndo?.(kind === 'point' ? '删除回调结束点' : '删除K线框');
     if (kind === 'point') d.pullback_end_points = points(d).filter(x => String(x.id) !== String(id));
     else {
       const key = kind;
