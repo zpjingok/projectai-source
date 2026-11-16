@@ -32,10 +32,11 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent
-for p in (HERE, PROJECT_ROOT / "e08_backtest", PROJECT_ROOT / "research-ui", PROJECT_ROOT / "data-collection-route" / "tianqin"):
+for p in (HERE, PROJECT_ROOT, PROJECT_ROOT / "e08_backtest", PROJECT_ROOT / "research-ui", PROJECT_ROOT / "data-collection-route" / "tianqin"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
+from e08_backtest import core_v1 as core
 from paper_ledger import PaperLedger, _atomic_write_json
 from signal_detector import (
     build_snapshot_dataset,
@@ -46,7 +47,12 @@ from signal_detector import (
 from fractal_detector import FRACTAL_TOP5_PAIRS
 from run_strategy_adapter import evaluate_pair_with_run_module, resolve_run_script
 from shadow_exit_ledger import update_shadow_exit_ledgers
-from shadow_strategy_ledger import update_shadow_strategy_ledgers
+from shadow_strategy_ledger import (
+    PINNED_SCAN_START_TS,
+    _pinned_min_sig_idx,
+    _trim_bars_keeping_pinned_warmup,
+    update_shadow_strategy_ledgers,
+)
 
 BJ = timezone(timedelta(hours=8))
 TF_SECONDS = {
@@ -127,8 +133,10 @@ def sync_all_pairs_with_run_engine(
     all_open_positions: list[dict[str, Any]] = []
     all_closed_positions: list[dict[str, Any]] = []
     new_signals: list[dict[str, Any]] = []
+    pending_snaps: dict[str, tuple[dict[str, Any], list[dict[str, Any]], str, str, str, str]] = {}
     window_start_by_slot: dict[tuple[str, str, str], int] = {}
     resolved_script = str(resolve_run_script(run_spec).parent.name)
+    pair_eval_pos_mode = "Blind_Overlap" if position_mode == "Safe_Pyramiding" else position_mode
 
     for item in symbols:
         sym = item["symbol"]
@@ -145,7 +153,7 @@ def sync_all_pairs_with_run_engine(
             if not macro_bars or not micro_bars or len(macro_bars) < 65 or len(micro_bars) < 65:
                 continue
 
-            min_sig_idx = max(0, len(micro_bars) - lookback_bars) if lookback_bars else 0
+            min_sig_idx = _pinned_min_sig_idx(micro_bars, lookback_bars)
             window_start_by_slot[(sym, macro_tf, micro_tf)] = int(micro_bars[min_sig_idx]["time"])
             res = evaluate_pair_with_run_module(
                 macro_bars,
@@ -161,7 +169,7 @@ def sync_all_pairs_with_run_engine(
                 entry_mode=entry_mode,
                 sideways_filter=sideways_filter,
                 exit_mode=exit_mode,
-                position_mode=position_mode,
+                position_mode=pair_eval_pos_mode,
                 hold_bars_max=hold_bars_max,
                 min_signal_idx=min_sig_idx,
                 enable_live_tail=enable_live_tail,
@@ -169,9 +177,9 @@ def sync_all_pairs_with_run_engine(
                 small_min_stop_ticks=small_min_stop_ticks,
             )
 
-            n_m = len(micro_bars)
             for sig in res["signals"]:
                 sig_id = sig["signal_id"]
+                sig["metrics"]["position_mode"] = position_mode
                 if sig_id in existing_signals:
                     old = existing_signals[sig_id]
                     sig["reviewed"] = bool(old.get("reviewed", False))
@@ -181,32 +189,15 @@ def sync_all_pairs_with_run_engine(
                         sig["saved_sample_id"] = old["saved_sample_id"]
                     if old.get("saved_strategy_id") is not None:
                         sig["saved_strategy_id"] = old["saved_strategy_id"]
-                else:
-                    new_signals.append(sig)
-
-                s_idx = int(sig["bar_index"])
-                snap_path = ledger.snapshots_dir / f"{sig_id}.json"
-                needs_snap_write = (
-                    (sig_id not in existing_signals)
-                    or (not snap_path.is_file())
-                    or (sig.get("position_status") == "OPEN")
-                    or ((n_m - 1 - s_idx) <= 85)
-                )
-                if needs_snap_write:
-                    snap_bars = micro_bars[max(0, s_idx - 240) : min(n_m, s_idx + 80)]
-                    snap = build_snapshot_dataset(
-                        snap_bars,
-                        symbol=sym,
-                        contract_id=cid,
-                        name=name,
-                        timeframe=micro_tf,
-                        signal_id=sig_id,
-                    )
-                    _atomic_write_json(snap_path, snap)
+                pending_snaps[sig_id] = (sig, micro_bars, sym, cid, name, micro_tf)
                 all_signals.append(sig)
 
-            all_open_positions.extend(res["open_positions"])
-            all_closed_positions.extend(res["closed_positions"])
+            for p_rec in res["open_positions"]:
+                p_rec["position_mode"] = position_mode
+                all_open_positions.append(p_rec)
+            for p_rec in res["closed_positions"]:
+                p_rec["position_mode"] = position_mode
+                all_closed_positions.append(p_rec)
 
     # Preserve historical signals & closed positions generated by the EXACT SAME engine (Run 48)
     # that slid off the left edge of the current rolling window over 1~6 months, while automatically
@@ -239,6 +230,58 @@ def sync_all_pairs_with_run_engine(
             current_sig_ids.add(old_id)
             if old_id in existing_closed:
                 all_closed_positions.append(existing_closed[old_id])
+
+    # Apply validated Run 48 per-symbol K=1 across all 5 fractal pairs (core.filter_risk_budget_portfolio A0_K1_1R)
+    if position_mode == "Safe_Pyramiding":
+        k1_cands: list[dict[str, Any]] = []
+        for p_rec in all_open_positions + all_closed_positions:
+            is_open = p_rec.get("status") == "OPEN"
+            k1_cands.append({
+                **p_rec,
+                "sym": p_rec["symbol"],
+                "pair": p_rec.get("branch_cn") or f"{p_rec.get('macro_tf')}->{p_rec.get('timeframe')}",
+                "micro_tf": p_rec["timeframe"],
+                "sector": core.get_symbol_sector(p_rec["symbol"]),
+                "exit_close_ts": int(p_rec["exit_close_ts"]) + (86400 * 365 if is_open else 0),
+            })
+        acc_k1, _ = core.filter_risk_budget_portfolio(
+            k1_cands,
+            scheme="A0_K1_1R",
+            small_min_stop_ticks=0.0,
+            skip_counter_river="none",
+        )
+        accepted_sig_ids = {str(p_rec["signal_id"]) for p_rec in acc_k1}
+        all_signals = [s for s in all_signals if str(s["signal_id"]) in accepted_sig_ids]
+        all_open_positions = [p_rec for p_rec in all_open_positions if str(p_rec["signal_id"]) in accepted_sig_ids]
+        all_closed_positions = [p_rec for p_rec in all_closed_positions if str(p_rec["signal_id"]) in accepted_sig_ids]
+
+    for sig in all_signals:
+        sig_id = sig["signal_id"]
+        if sig_id not in pending_snaps:
+            continue
+        _sig_obj, micro_bars, sym, cid, name, micro_tf = pending_snaps[sig_id]
+        if sig_id not in existing_signals:
+            new_signals.append(sig)
+        n_m = len(micro_bars)
+        s_idx = int(sig["bar_index"])
+        snap_path = ledger.snapshots_dir / f"{sig_id}.json"
+        needs_snap_write = (
+            (sig_id not in existing_signals)
+            or (not snap_path.is_file())
+            or (sig.get("position_status") == "OPEN")
+            or ((n_m - 1 - s_idx) <= 85)
+        )
+        if needs_snap_write:
+            snap_bars = micro_bars[max(0, s_idx - 240) : min(n_m, s_idx + 80)]
+            snap = build_snapshot_dataset(
+                snap_bars,
+                symbol=sym,
+                contract_id=cid,
+                name=name,
+                timeframe=micro_tf,
+                signal_id=sig_id,
+            )
+            _atomic_write_json(snap_path, snap)
 
     all_open_positions.sort(key=lambda x: int(x.get("signal_time") or 0), reverse=True)
     all_closed_positions.sort(key=lambda x: int(x.get("exit_time") or x.get("signal_time") or 0), reverse=True)
@@ -317,6 +360,7 @@ def run_local_replay(
     slot_states: list[dict[str, Any]] = []
     all_bars_cache: dict[tuple[str, str], list[dict[str, Any]]] = {}
 
+    max_load_bars = max(5000, lookback_bars + kline_len)
     for item in symbols:
         sym = item["symbol"]
         cid = item["contract_id"]
@@ -324,9 +368,10 @@ def run_local_replay(
         for tf in timeframes:
             try:
                 ds = data_adapter.bars(
-                    PROJECT_ROOT, sym, tf, limit=max(1000, lookback_bars + kline_len), contract_id=cid, copy_result=False
+                    PROJECT_ROOT, sym, tf, limit=50000, contract_id=cid, copy_result=False
                 )
-                all_bars = normalize_completed_bars(ds.get("bars", []), max_bars=lookback_bars + kline_len)
+                norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=50000)
+                all_bars = _trim_bars_keeping_pinned_warmup(norm_b, max_load_bars, warmup_before_pin=650)
                 all_bars_cache[(sym, tf)] = all_bars
             except Exception as exc:
                 slot_states.append({"symbol": sym, "timeframe": tf, "status": f"error:{type(exc).__name__}"})
@@ -513,6 +558,7 @@ def run_local_live_monitor(
         slot_states: list[dict[str, Any]] = []
         cycle_bars: dict[tuple[str, str], list[dict[str, Any]]] = {}
 
+        max_load_bars = max(5000, lookback_bars + kline_len)
         for item in symbols:
             sym = item["symbol"]
             cid = item["contract_id"]
@@ -520,9 +566,10 @@ def run_local_live_monitor(
             for tf in timeframes:
                 try:
                     ds = data_adapter.bars(
-                        PROJECT_ROOT, sym, tf, limit=max(1000, lookback_bars + kline_len), contract_id=cid, copy_result=False
+                        PROJECT_ROOT, sym, tf, limit=50000, contract_id=cid, copy_result=False
                     )
-                    bars = normalize_completed_bars(ds.get("bars", []), max_bars=lookback_bars + kline_len)
+                    norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=50000)
+                    bars = _trim_bars_keeping_pinned_warmup(norm_b, max_load_bars, warmup_before_pin=650)
                     cycle_bars[(sym, tf)] = bars
                 except Exception as exc:
                     slot_states.append({"symbol": sym, "timeframe": tf, "status": f"error:{type(exc).__name__}"})

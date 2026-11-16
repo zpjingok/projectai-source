@@ -106,7 +106,8 @@ CHIP_GROUPS: List[Tuple[str, str, List[str]]] = [
 def _freeze_recognizers_snapshot() -> Dict[str, str]:
     src = R99_DIR / "s_kbar_recognizers_v2.py"
     dst = R99_DIR / "s_kbar_recognizers_v2_round1_frozen.py"
-    shutil.copy2(src, dst)
+    if not dst.exists():
+        shutil.copy2(src, dst)
     return {
         "s_kbar_recognizers_v2_round1_frozen.py": hashlib.sha256(dst.read_bytes()).hexdigest()[:12],
         "s_curve_detector_v2_frozen.py": hashlib.sha256((R93_DIR / "s_curve_detector_v2_frozen.py").read_bytes()).hexdigest()[:12],

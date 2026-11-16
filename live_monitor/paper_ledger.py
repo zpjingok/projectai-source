@@ -60,28 +60,31 @@ class PaperLedger:
             },
         )
 
-    def load_positions(self) -> dict[str, list[dict[str, Any]]]:
+    def load_positions(self) -> dict[str, Any]:
         if not self.positions_path.is_file():
             return {"open_positions": [], "closed_positions": []}
         try:
             data = json.loads(self.positions_path.read_text(encoding="utf-8"))
-            return {
+            res: dict[str, Any] = {
                 "open_positions": list(data.get("open_positions", [])),
                 "closed_positions": list(data.get("closed_positions", [])),
             }
+            if "strategy_engine" in data:
+                res["strategy_engine"] = data["strategy_engine"]
+            return res
         except Exception:
             return {"open_positions": [], "closed_positions": []}
 
-    def save_positions(self, pos_data: dict[str, list[dict[str, Any]]]) -> None:
-        _atomic_write_json(
-            self.positions_path,
-            {
-                "schema": "e08_live_positions/v1",
-                "updated_at": datetime.now(BJ).isoformat(timespec="seconds"),
-                "open_positions": pos_data["open_positions"],
-                "closed_positions": pos_data["closed_positions"],
-            },
-        )
+    def save_positions(self, pos_data: dict[str, Any]) -> None:
+        payload: dict[str, Any] = {
+            "schema": "e08_live_positions/v1",
+            "updated_at": datetime.now(BJ).isoformat(timespec="seconds"),
+        }
+        if "strategy_engine" in pos_data:
+            payload["strategy_engine"] = pos_data["strategy_engine"]
+        payload["open_positions"] = pos_data["open_positions"]
+        payload["closed_positions"] = pos_data["closed_positions"]
+        _atomic_write_json(self.positions_path, payload)
 
     def register_signal_and_snapshot(
         self,
@@ -502,11 +505,19 @@ class PaperLedger:
         win_rate = (len(wins) / total_closed * 100.0) if total_closed else 0.0
         sum_ret = sum(float(p.get("realized_return_pct", 0.0)) * 100.0 for p in closed_pos)
 
+        eng_meta = pos_data.get("strategy_engine") or {}
+        run_lbl = eng_meta.get("strategy_run") or heartbeat.get("strategy_run") or "Run 48"
+        entry_lbl = eng_meta.get("entry_mode", "D3_Minimal_Combo")
+        filter_lbl = eng_meta.get("sideways_filter", "F2_anti_chop")
+        exit_lbl = eng_meta.get("exit_mode", "X2_stag48_unlim_runner")
+        pos_lbl = eng_meta.get("position_mode", "Safe_Pyramiding")
+        stop_ticks_lbl = eng_meta.get("small_min_stop_ticks", 14)
+
         lines = [
-            "# 📡 天勤实时信号监控与虚拟持仓看板（`STR-LIB-0002`）",
+            f"# 📡 天勤实时信号监控与虚拟持仓看板（`{run_lbl}`）",
             "",
-            f"> **最后更新时间**：`{heartbeat.get('updated_at', '-')}` ｜ **运行模式**：`{heartbeat.get('mode', '-')}` ｜ **监控槽位数**：`{heartbeat.get('slots_count', 27)}`（9 标的 × `5m / 15m / 30m`）  ",
-            f"> **离场规则**：`default_plus_ma3x5`（`-5%` 硬止损 / `+2%` 保本并启动 `50%` 利润回撤止盈 / `MA3` 反向交叉 `MA5` 离场）  ",
+            f"> **最后更新时间**：`{heartbeat.get('updated_at', '-')}` ｜ **运行模式**：`{heartbeat.get('mode', '-')}` ｜ **监控槽位数**：`{heartbeat.get('slots_count', 120)}`（5 个周期对：`240->60, 120->60, 120->30, 60->15, 120->10`）  ",
+            f"> **现役规则**：入场 `{entry_lbl}` + 过滤 `{filter_lbl}`（剔除逆大河，小周期止损 `>= {stop_ticks_lbl} tick`）+ 离场 `{exit_lbl}`（`X-0`）+ 仓位 `{pos_lbl}`（**每品种跨 5 个周期对最多 1 笔未保本单 `K=1`**）  ",
             f"> **研究台可视化复盘**：打开研究台 `http://127.0.0.1:8780/` 点击顶部 **「📡 实时信号复盘」** 即可一键跳图、查看高亮均线与补画线修正。",
             "",
             "---",

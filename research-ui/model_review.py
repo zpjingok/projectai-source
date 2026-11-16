@@ -618,10 +618,32 @@ def _closed_rows_uncached(project: Path) -> list[dict]:
     return closed_rows
 
 
+_COHORT_CACHE: "OrderedDict[tuple, tuple[Any, dict]]" = OrderedDict()
+_COHORT_CACHE_MAX = 512
+_LOCK_COHORT = threading.Lock()
+
+
 def _cohort_stats(project: Path, event: dict, fingerprint: dict[str, Any]) -> dict[str, Any]:
     """Strictly causal historical cohort stats: closed trades whose exit_close_ts <= event['decision_time'],
-    excluding this event's own signals and deduplicating same-micro-bar events."""
+    excluding this event's own signals and deduplicating same-micro-bar events.
+    Reused per card until the closed-trade table is rebuilt (~0.1 s per card open otherwise; shared, read-only result)."""
     closed_rows = _cached_on_files("closed_rows", project, _ledger_inputs(project), lambda: _closed_rows_uncached(project))
+    key = (str(project), int(event["decision_time"]), event.get("trigger_dt"), tuple(sorted(str(p.get("signal_id")) for p in event.get("pairs") or [])),
+           fingerprint.get("river_state"), fingerprint.get("active_branch"), bool(fingerprint.get("is_surge")))
+    with _LOCK_COHORT:
+        hit = _COHORT_CACHE.get(key)
+        if hit is not None and hit[0] is closed_rows:
+            _COHORT_CACHE.move_to_end(key)
+            return hit[1]
+    out = _cohort_stats_uncached(event, fingerprint, closed_rows)
+    with _LOCK_COHORT:
+        _COHORT_CACHE[key] = (closed_rows, out)
+        while len(_COHORT_CACHE) > _COHORT_CACHE_MAX:
+            _COHORT_CACHE.popitem(last=False)
+    return out
+
+
+def _cohort_stats_uncached(event: dict, fingerprint: dict[str, Any], closed_rows: list[dict]) -> dict[str, Any]:
     cutoff = int(event["decision_time"])
     self_sigs = {p["signal_id"] for p in event.get("pairs") or []}
     seen_events: set[tuple] = set()

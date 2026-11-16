@@ -1,0 +1,772 @@
+{
+  "detector_v2_round1_sha256": "47b3d49eae9c",
+  "detector_v2_round2_sha256": "f9d6a6de9483",
+  "detector_v2_final_frozen_sha256": "d35d7df6fd17",
+  "total_dir_bars_checked": 722366,
+  "r1_stepwise_progression": [
+    {
+      "step": 0,
+      "label": "Step 0: v1 基线 (body>=0.60, R4<=0.086, sl20>=0.021)",
+      "k1_hits": 38,
+      "k1_total": 67,
+      "k1_pct": 56.7,
+      "corpus_hits": 22470,
+      "per_1000_dir_bars": 31.11
+    },
+    {
+      "step": 1,
+      "label": "Step 1: + 精炼探针分支 (0.38<=body<0.60, R1>=0.25, 振幅比>=0.85, sl3_1>0)",
+      "k1_hits": 43,
+      "k1_total": 67,
+      "k1_pct": 64.2,
+      "corpus_hits": 24866,
+      "per_1000_dir_bars": 34.42
+    },
+    {
+      "step": 2,
+      "label": "Step 2: + 破近3根收盘极值 & 收在MA5顺势侧 (close_ext_3==1 & C>MA5)",
+      "k1_hits": 42,
+      "k1_total": 67,
+      "k1_pct": 62.7,
+      "corpus_hits": 22789,
+      "per_1000_dir_bars": 31.55
+    },
+    {
+      "step": 3,
+      "label": "Step 3 (v2.1): + 防连阳追高 (-1根已强触发不重进 & 远离MA10>=1.35ATR不追第3阳)",
+      "k1_hits": 39,
+      "k1_total": 67,
+      "k1_pct": 58.2,
+      "corpus_hits": 19969,
+      "per_1000_dir_bars": 27.64
+    },
+    {
+      "step": 4,
+      "label": "Step 4: + 无MA5/10下盖 (C>MA10 & sl5_1>=-0.15，拦截 R2_K07/K23)",
+      "k1_hits": 37,
+      "k1_total": 67,
+      "k1_pct": 55.2,
+      "corpus_hits": 18846,
+      "per_1000_dir_bars": 26.09
+    },
+    {
+      "step": 5,
+      "label": "Step 5 (v2.2 终版冻结): + 防单根暴拉极度远离MA10 (not [body>=1.85 & c_m10>=2.20]，拦截 R2_K25)",
+      "k1_hits": 36,
+      "k1_total": 67,
+      "k1_pct": 53.7,
+      "corpus_hits": 17112,
+      "per_1000_dir_bars": 23.69
+    }
+  ],
+  "r2_stepwise_progression": [
+    {
+      "step": 0,
+      "label": "Step 0: v1 基线 (body>=0.60, up_run<=2, sl20>=0.097)",
+      "km_hits": 56,
+      "km_total": 77,
+      "km_pct": 72.7,
+      "corpus_hits": 36631,
+      "per_1000_dir_bars": 50.71
+    },
+    {
+      "step": 1,
+      "label": "Step 1: + 框内含回调/停顿K & 末根破框内收盘极值 (pause_share>0 & box_close_ext==1)",
+      "km_hits": 56,
+      "km_total": 77,
+      "km_pct": 72.7,
+      "corpus_hits": 33191,
+      "per_1000_dir_bars": 45.95
+    },
+    {
+      "step": 2,
+      "label": "Step 2: + 末根收在 MA5 与 MA10 顺势侧 (C>MA5 & C>MA10，拦截 K14/K18)",
+      "km_hits": 54,
+      "km_total": 77,
+      "km_pct": 70.1,
+      "corpus_hits": 31056,
+      "per_1000_dir_bars": 42.99
+    },
+    {
+      "step": 3,
+      "label": "Step 3 (v2.1): + 防 -1 bar 已强触发后 0 bar 追高 (拦截 K16)",
+      "km_hits": 54,
+      "km_total": 77,
+      "km_pct": 70.1,
+      "corpus_hits": 29670,
+      "per_1000_dir_bars": 41.07
+    },
+    {
+      "step": 4,
+      "label": "Step 4: + 无MA5急跌下盖 (sl5_1>=-0.15，拦截 R2_K07/K23)",
+      "km_hits": 53,
+      "km_total": 77,
+      "km_pct": 68.8,
+      "corpus_hits": 29396,
+      "per_1000_dir_bars": 40.69
+    },
+    {
+      "step": 5,
+      "label": "Step 5 (v2.2 终版冻结): + 防单根暴拉极度远离MA10 (not [body>=1.85 & c_m10>=2.20]，拦截 R2_K25)",
+      "km_hits": 51,
+      "km_total": 77,
+      "km_pct": 66.2,
+      "corpus_hits": 27157,
+      "per_1000_dir_bars": 37.59
+    }
+  ],
+  "v21_overlap_decomposition": {
+    "single_only": 6593,
+    "multi_only": 16638,
+    "both": 10519,
+    "union": 33750,
+    "single_only_per_1000": 9.13,
+    "multi_only_per_1000": 23.03,
+    "both_per_1000": 14.56,
+    "union_per_1000": 46.72
+  },
+  "v21_box_len_sensitivity": {
+    "2": {
+      "hits": 20401,
+      "per_1000_dir_bars": 28.24
+    },
+    "3": {
+      "hits": 31014,
+      "per_1000_dir_bars": 42.93
+    },
+    "4": {
+      "hits": 29670,
+      "per_1000_dir_bars": 41.07
+    },
+    "5": {
+      "hits": 28121,
+      "per_1000_dir_bars": 38.93
+    },
+    "6": {
+      "hits": 26763,
+      "per_1000_dir_bars": 37.05
+    }
+  },
+  "round1_card_audit_summary": {
+    "entry_cards_approved_by_zpj": 11,
+    "entry_cards_approved_passing_v21": 11,
+    "entry_cards_criticized_by_zpj": 9,
+    "entry_cards_criticized_intercepted_by_v21": 9,
+    "danger_k_cards_approved_by_zpj": 7,
+    "danger_k_cards_total": 8
+  },
+  "round2_card_audit_summary": {
+    "part0_shift_cards_approved": 4,
+    "part0_intercept_cards_confirmed": 2,
+    "fresh_20_cards_approved_by_zpj": 15,
+    "fresh_20_cards_approved_passing_v22": 15,
+    "fresh_20_cards_criticized_by_zpj": 5,
+    "fresh_20_cards_criticized_intercepted_by_v22": 4
+  },
+  "round1_card_audit": [
+    {
+      "card_id": 1,
+      "tag": "K01 · KQ.i@SHFE.ao 5m",
+      "part_id": "part1_single_strong",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 2,
+      "tag": "K02 · KQ.i@CFFEX.IM s120m",
+      "part_id": "part1_single_strong",
+      "pair": "20/35",
+      "zpj_note": "-15 ,-9 , -1 ok,,0bar 有追多嫌疑.",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": false,
+      "v21_reason_0bar": "chasing_after_strong_prev_bar"
+    },
+    {
+      "card_id": 3,
+      "tag": "K03 · KQ.i@DCE.lh 10m",
+      "part_id": "part1_single_strong",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 4,
+      "tag": "K04 · KQ.i@INE.sc 30m",
+      "part_id": "part1_single_strong",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 5,
+      "tag": "K05 · KQ.i@SHFE.sp 30m",
+      "part_id": "part1_single_strong",
+      "pair": "10/20",
+      "zpj_note": "-9~-7 ok;;;-21~-19 ok",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": false,
+      "v21_reason_0bar": "chasing_up3_far_from_ma10"
+    },
+    {
+      "card_id": 6,
+      "tag": "K06 · KQ.i@DCE.p 30m",
+      "part_id": "part1_single_strong",
+      "pair": "10/20",
+      "zpj_note": "-2 也是 ,0bar 也 ok (0bar 之所以 ok 是 -2~0 是一种 顺势 k 组合),,, -22bar 也 ok;;;-9 ~-7 也是一种顺势组合.",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 7,
+      "tag": "K07 · KQ.i@DCE.jm s30m",
+      "part_id": "part2_single_probe",
+      "pair": "20/35",
+      "zpj_note": "-23~ -21 也 ok ;; 0bar 感觉有点 不太明显. 和前面的 k 没有 脱颖而出的感觉.",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": false,
+      "v21_reason_0bar": "t_body<0.6"
+    },
+    {
+      "card_id": 8,
+      "tag": "K08 · KQ.i@GFEX.lc 15m",
+      "part_id": "part2_single_probe",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 9,
+      "tag": "K09 · KQ.i@SHFE.sp 240m",
+      "part_id": "part2_single_probe",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 10,
+      "tag": "K10 · KQ.i@SHFE.sn 15m",
+      "part_id": "part2_single_probe",
+      "pair": "5/10",
+      "zpj_note": "0bar 有点不太明显 干湿 感觉 还行.",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": false,
+      "v21_reason_0bar": "t_body<0.6,not_close_ext_3"
+    },
+    {
+      "card_id": 11,
+      "tag": "K11 · KQ.i@SHFE.ni s30m",
+      "part_id": "part2_single_probe",
+      "pair": "10/20",
+      "zpj_note": "-4 感觉更合适.  0bar 感觉 ma3 和 ma5 的走势 不好看.",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": false,
+      "v21_reason_0bar": "t_body<0.6"
+    },
+    {
+      "card_id": 12,
+      "tag": "K12 · KQ.i@SHFE.ru 5m",
+      "part_id": "part2_single_probe",
+      "pair": "10/20",
+      "zpj_note": "0bar 根据历史经验 有成功 也有失败.我不好说.",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": false,
+      "v21_reason_0bar": "t_body<0.6,not_close_ext_3,c_below_ma5"
+    },
+    {
+      "card_id": 13,
+      "tag": "K13 · KQ.i@SHFE.ni 30m",
+      "part_id": "part3a_multi_only",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 14,
+      "tag": "K14 · KQ.i@CFFEX.IM 5m",
+      "part_id": "part3a_multi_only",
+      "pair": "10/20",
+      "zpj_note": "没有 #13 好看. 没创新低",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": false,
+      "v21_reason_0bar": "c_below_ma5_or_ma10"
+    },
+    {
+      "card_id": 15,
+      "tag": "K15 · KQ.i@CZCE.SH 120m",
+      "part_id": "part3a_multi_only",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 16,
+      "tag": "K16 · KQ.i@DCE.jm 30m",
+      "part_id": "part3a_multi_only",
+      "pair": "20/35",
+      "zpj_note": "有点追高了, 入场的话 不如在 -1 入场",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": false,
+      "v21_reason_0bar": "chasing_after_strong_prev_bar"
+    },
+    {
+      "card_id": 17,
+      "tag": "K17 · KQ.i@CZCE.SA 5m",
+      "part_id": "part3b_multi_both",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 18,
+      "tag": "K18 · KQ.i@INE.sc 15m",
+      "part_id": "part3b_multi_both",
+      "pair": "10/20",
+      "zpj_note": "没有 #17 好看.",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": false,
+      "v21_reason_0bar": "c_below_ma5_or_ma10"
+    },
+    {
+      "card_id": 19,
+      "tag": "K19 · KQ.i@CZCE.SA 240m",
+      "part_id": "part3b_multi_both",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 20,
+      "tag": "K20 · KQ.i@DCE.lh 60m",
+      "part_id": "part3b_multi_both",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok"
+    },
+    {
+      "card_id": 21,
+      "tag": "K21 · KQ.i@SHFE.ru 60m",
+      "part_id": "part4_danger_k",
+      "pair": "5/10",
+      "zpj_note": "-3 or -2 入场 更合适.",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok_danger_k"
+    },
+    {
+      "card_id": 22,
+      "tag": "K22 · KQ.i@DCE.jm 10m",
+      "part_id": "part4_danger_k",
+      "pair": "20/35",
+      "zpj_note": "入场看 ma10 ma20  ma35 动态走势 不合适.. 危险 k 判断是ok, 但是  不是一个 行情中.",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok_danger_k"
+    },
+    {
+      "card_id": 23,
+      "tag": "K23 · KQ.i@CZCE.SA 120m",
+      "part_id": "part4_danger_k",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok_danger_k"
+    },
+    {
+      "card_id": 24,
+      "tag": "K24 · KQ.i@SHFE.ni 10m",
+      "part_id": "part4_danger_k",
+      "pair": "10/20",
+      "zpj_note": "-8 的入场 不合适.  ma5 ma10 形成短期回调真空带  + k 不明显 , 除非 -8 收盘超过-11 ,有大概率 把 ma10 拉上去",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok_danger_k"
+    },
+    {
+      "card_id": 25,
+      "tag": "K25 · KQ.i@DCE.p 10m",
+      "part_id": "part4_danger_k",
+      "pair": "5/10",
+      "zpj_note": "这种 跳空的 危险 k 我也很难判断.",
+      "zpj_approved_0bar": false,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok_danger_k"
+    },
+    {
+      "card_id": 26,
+      "tag": "K26 · KQ.i@GFEX.lc 5m",
+      "part_id": "part4_danger_k",
+      "pair": "10/20",
+      "zpj_note": "ok 确实 危险 k  而且 你看 ma10  在危险 k 位置 变缓了.  ,但是 这个 在这个 tf 上 很难找到卖点 ,可以在 -3 之后 在小级别上 ,找 有没有符合我们 strend 的入场机会",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok_danger_k"
+    },
+    {
+      "card_id": 27,
+      "tag": "K27 · KQ.i@SHFE.sp 10m",
+      "part_id": "part4_danger_k",
+      "pair": "10/20",
+      "zpj_note": "感觉在 -5 位置 入场更合适.危险k ok",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok_danger_k"
+    },
+    {
+      "card_id": 28,
+      "tag": "K28 · KQ.i@CZCE.SA s60m",
+      "part_id": "part4_danger_k",
+      "pair": "20/35",
+      "zpj_note": "都 ok!",
+      "zpj_approved_0bar": true,
+      "v21_passed_0bar": true,
+      "v21_reason_0bar": "ok_danger_k"
+    }
+  ],
+  "round2_card_audit": [
+    {
+      "card_id": 1,
+      "tag": "R2_K01 · KQ.i@CFFEX.IM s120m",
+      "part_id": "part0_round1_verify",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 2,
+      "tag": "R2_K02 · KQ.i@SHFE.sp 30m",
+      "part_id": "part0_round1_verify",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 3,
+      "tag": "R2_K03 · KQ.i@SHFE.ni s30m",
+      "part_id": "part0_round1_verify",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 4,
+      "tag": "R2_K04 · KQ.i@DCE.jm 30m",
+      "part_id": "part0_round1_verify",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 5,
+      "tag": "R2_K05 · KQ.i@CFFEX.IM 5m",
+      "part_id": "part0_round1_verify",
+      "pair": "10/20",
+      "zpj_note": "这个 我觉得 回调没结束. 不过趋势也没结束,可以观望",
+      "zpj_approved": false,
+      "v22_passed": false,
+      "v22_reason": "c_below_ma5_or_ma10"
+    },
+    {
+      "card_id": 6,
+      "tag": "R2_K06 · KQ.i@INE.sc 15m",
+      "part_id": "part0_round1_verify",
+      "pair": "10/20",
+      "zpj_note": "这个 刚才说过了.",
+      "zpj_approved": false,
+      "v22_passed": false,
+      "v22_reason": "c_below_ma5_or_ma10,slope5_1<-0.15,fast_ma10_slope1<=0"
+    },
+    {
+      "card_id": 7,
+      "tag": "R2_K07 · KQ.i@GFEX.lc 10m",
+      "part_id": "part1_single_strong_v21",
+      "pair": "20/35",
+      "zpj_note": "这个 要继续观望. ma5ma10 都形成下盖.  只能说 回调没有结束(在小级别上是下降趋势)",
+      "zpj_approved": false,
+      "v22_passed": false,
+      "v22_reason": "c_below_ma5_or_ma10,slope5_1<-0.15"
+    },
+    {
+      "card_id": 8,
+      "tag": "R2_K08 · KQ.i@DCE.p 5m",
+      "part_id": "part1_single_strong_v21",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 9,
+      "tag": "R2_K09 · KQ.i@INE.sc s30m",
+      "part_id": "part1_single_strong_v21",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 10,
+      "tag": "R2_K10 · KQ.i@SHFE.ru 5m",
+      "part_id": "part1_single_strong_v21",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 11,
+      "tag": "R2_K11 · KQ.i@CZCE.SH 15m",
+      "part_id": "part1_single_strong_v21",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 12,
+      "tag": "R2_K12 · KQ.i@DCE.lh 10m",
+      "part_id": "part1_single_strong_v21",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 13,
+      "tag": "R2_K13 · KQ.i@CZCE.OI 15m",
+      "part_id": "part2_single_probe_v21",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 14,
+      "tag": "R2_K14 · KQ.i@DCE.jm 5m",
+      "part_id": "part2_single_probe_v21",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 15,
+      "tag": "R2_K15 · KQ.i@DCE.lh 5m",
+      "part_id": "part2_single_probe_v21",
+      "pair": "5/10",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 16,
+      "tag": "R2_K16 · KQ.i@DCE.p 30m",
+      "part_id": "part2_single_probe_v21",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 17,
+      "tag": "R2_K17 · KQ.i@DCE.jm 5m",
+      "part_id": "part2_single_probe_v21",
+      "pair": "10/20",
+      "zpj_note": "这个 ma10 还没有 下拐头顺势,,这种 一般 观望, 趋势没有坏 ,鼓包也 ok,只是 ma10  没有下拐头的时间 有点长.",
+      "zpj_approved": false,
+      "v22_passed": false,
+      "v22_reason": "fast_ma10_slope1<=0"
+    },
+    {
+      "card_id": 18,
+      "tag": "R2_K18 · KQ.i@SHFE.br 15m",
+      "part_id": "part2_single_probe_v21",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 19,
+      "tag": "R2_K19 · KQ.i@SHFE.ni 5m",
+      "part_id": "part3a_multi_only_v21",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 20,
+      "tag": "R2_K20 · KQ.i@DCE.p 15m",
+      "part_id": "part3a_multi_only_v21",
+      "pair": "10/20",
+      "zpj_note": "这个 ma10 回调时间有点长.. 这种 理想状态的行情  在 -4bar 位置 如果能一下子拉起,就很棒.但是我以前 也会在-3bar 位置入场,以前经常这种情况下亏钱.",
+      "zpj_approved": false,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 21,
+      "tag": "R2_K21 · KQ.i@CZCE.SA 5m",
+      "part_id": "part3a_multi_only_v21",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 22,
+      "tag": "R2_K22 · KQ.i@SHFE.ni 15m",
+      "part_id": "part3a_multi_only_v21",
+      "pair": "20/35",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 23,
+      "tag": "R2_K23 · KQ.i@CFFEX.IM 5m",
+      "part_id": "part3b_multi_both_v21",
+      "pair": "10/20",
+      "zpj_note": "这种一般我入场,,ma5 回调时间有点短,,前期跳空高开  消耗了 过多动能,然后  连续四根阴线 . 不能说趋势坏了,这种一般我会观望. 而且 ma5 形成 下盖.",
+      "zpj_approved": false,
+      "v22_passed": false,
+      "v22_reason": "slope5_1<-0.15"
+    },
+    {
+      "card_id": 24,
+      "tag": "R2_K24 · KQ.i@DCE.p 10m",
+      "part_id": "part3b_multi_both_v21",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    },
+    {
+      "card_id": 25,
+      "tag": "R2_K25 · KQ.i@SHFE.sn 120m",
+      "part_id": "part3b_multi_both_v21",
+      "pair": "10/20",
+      "zpj_note": "这个 有点 涨幅过大..买入 有点 最高嫌疑,  我以前 也会买入, 但是 可能会形成 #23 -5~-1 的走势. 这种 一般我会在 +1 根 盘中 观察 如果盘中出现 长下影 我可能会盘中买,但是 目前我们研究的都是 收盘或者次日买,这个以后研究 未收盘买入策略的时候 可以研究.",
+      "zpj_approved": false,
+      "v22_passed": false,
+      "v22_reason": "climax_stretch_bar"
+    },
+    {
+      "card_id": 26,
+      "tag": "R2_K26 · KQ.i@SHFE.br s60m",
+      "part_id": "part3b_multi_both_v21",
+      "pair": "10/20",
+      "zpj_note": "OK (未标异议)",
+      "zpj_approved": true,
+      "v22_passed": true,
+      "v22_reason": "ok"
+    }
+  ],
+  "earlier_bar_shifts": [
+    {
+      "card_id": 2,
+      "rel_bar": -1,
+      "description": "K02 改在 -1 bar 入场 (ZPJ: '-1 ok, 0bar 有追多嫌疑')",
+      "rel_r1_passed": true,
+      "rel_r2_passed": true,
+      "bar0_r1_passed": false,
+      "bar0_r2_passed": false,
+      "bar0_reject_reason": "chasing_after_strong_prev_bar"
+    },
+    {
+      "card_id": 5,
+      "rel_bar": -7,
+      "description": "K05 改在 -7 bar 入场 (ZPJ: '-9~-7 ok')",
+      "rel_r1_passed": true,
+      "rel_r2_passed": true,
+      "bar0_r1_passed": false,
+      "bar0_r2_passed": false,
+      "bar0_reject_reason": "chasing_up3_far_from_ma10"
+    },
+    {
+      "card_id": 6,
+      "rel_bar": -2,
+      "description": "K06 在 -2 bar 入场 (ZPJ: '-2 也是, 0bar 也 ok')",
+      "rel_r1_passed": false,
+      "rel_r2_passed": true,
+      "bar0_r1_passed": true,
+      "bar0_r2_passed": true,
+      "bar0_reject_reason": "ok"
+    },
+    {
+      "card_id": 6,
+      "rel_bar": -7,
+      "description": "K06 在 -7 bar 入场 (ZPJ: '-9~-7 也是一种顺势组合')",
+      "rel_r1_passed": false,
+      "rel_r2_passed": true,
+      "bar0_r1_passed": true,
+      "bar0_r2_passed": true,
+      "bar0_reject_reason": "ok"
+    },
+    {
+      "card_id": 11,
+      "rel_bar": -4,
+      "description": "K11 改在 -4 bar 入场 (ZPJ: '-4 感觉更合适')",
+      "rel_r1_passed": true,
+      "rel_r2_passed": true,
+      "bar0_r1_passed": false,
+      "bar0_r2_passed": false,
+      "bar0_reject_reason": "t_body<0.6"
+    },
+    {
+      "card_id": 16,
+      "rel_bar": -1,
+      "description": "K16 改在 -1 bar 入场 (ZPJ: '不如在 -1 入场')",
+      "rel_r1_passed": true,
+      "rel_r2_passed": true,
+      "bar0_r1_passed": false,
+      "bar0_r2_passed": false,
+      "bar0_reject_reason": "chasing_after_strong_prev_bar"
+    }
+  ]
+}

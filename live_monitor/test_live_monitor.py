@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent
-for p in (HERE, PROJECT_ROOT / "research-ui"):
+for p in (HERE, PROJECT_ROOT, PROJECT_ROOT / "research-ui"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -481,6 +481,75 @@ class TestLiveMonitor(unittest.TestCase):
                 ("P-G120", "KQ.i@SHFE.sn", "Single:120m"),
             ],
         )
+
+    def test_run103_cross_pair_k1_and_append_only_archive(self) -> None:
+        """Verify Run 103 fixes: positions.json enforces per-symbol K=1 across all 5 pairs (matching Run48_Base 100%)
+        and shadow forward archives persist >=11-09 trades append-only."""
+        from e08_backtest import core_v1 as core
+        from shadow_strategy_ledger import FORWARD_FREEZE_TS, _sync_forward_archive
+
+        state_dir = PROJECT_ROOT / "live_monitor" / "state"
+        pos = json.loads((state_dir / "positions.json").read_text(encoding="utf-8"))
+        all_p = pos.get("open_positions", []) + pos.get("closed_positions", [])
+        cands = [
+            {
+                **x,
+                "sym": x["symbol"],
+                "pair": x["branch_cn"],
+                "micro_tf": x["timeframe"],
+                "sector": core.get_symbol_sector(x["symbol"]),
+                "exit_close_ts": int(x["exit_close_ts"]) + (86400 * 365 if x.get("status") == "OPEN" else 0),
+            }
+            for x in all_p
+        ]
+        acc, _ = core.filter_risk_budget_portfolio(cands, scheme="A0_K1_1R", small_min_stop_ticks=0.0, skip_counter_river="none")
+        self.assertEqual(len(acc), len(all_p), "positions.json must have 0 extra trades under per-symbol K=1 across pairs")
+
+        shadow = json.loads((state_dir / "shadow_strategy_ledgers.json").read_text(encoding="utf-8"))
+        r48_fwd = (
+            shadow["standalone_strategies"]["forward_since_2026_11_09"]["Run48_Base"]["open_positions"]
+            + shadow["standalone_strategies"]["forward_since_2026_11_09"]["Run48_Base"]["closed_positions"]
+        )
+        live_fwd = [x for x in all_p if int(x["entry_close_ts"]) >= FORWARD_FREEZE_TS]
+        keys_live = sorted((x["symbol"], x["branch_cn"], int(x["entry_close_ts"]), x["direction"]) for x in live_fwd)
+        keys_r48 = sorted((x["symbol"], x["pair"], int(x["entry_close_ts"]), x["direction"]) for x in r48_fwd)
+        self.assertEqual(keys_live, keys_r48, "Forward live positions must match shadow Run48_Base 100%")
+
+        self.assertTrue((state_dir / "shadow_forward_archive.json").is_file())
+        self.assertTrue((state_dir / "shadow_exit_forward_archive.json").is_file())
+
+        # Simulate left-edge slide-off in a temp state_dir: archived trade before min_scanned_ts must be restored
+        with tempfile.TemporaryDirectory() as tmp:
+            t_dir = Path(tmp)
+            fake_trade = {
+                "signal_id": "KQ.i@INE.sc_Single:10m_1794200000_-1",
+                "symbol": "KQ.i@INE.sc",
+                "sym": "KQ.i@INE.sc",
+                "micro_tf": "10m",
+                "signal_time": FORWARD_FREEZE_TS + 600,
+                "entry_close_ts": FORWARD_FREEZE_TS + 1200,
+                "exit_close_ts": FORWARD_FREEZE_TS + 3600,
+                "ret_r": 1.5,
+                "net_1t_r": 1.4,
+                "net_2t_r": 1.3,
+                "still_open": False,
+                "status": "CLOSED",
+            }
+            smap_x0 = {"P-G10m": [fake_trade]}
+            smap_xch3 = {"P-G10m": [fake_trade]}
+            _sync_forward_archive(t_dir, smap_x0, smap_xch3, {("KQ.i@INE.sc", "10m"): FORWARD_FREEZE_TS}, FORWARD_FREEZE_TS + 10000)
+            # Now simulate a future cycle where min_scanned_ts has moved past fake_trade's signal_time
+            smap_x0_later: dict[str, list] = {"P-G10m": []}
+            smap_xch3_later: dict[str, list] = {"P-G10m": []}
+            _sync_forward_archive(
+                t_dir,
+                smap_x0_later,
+                smap_xch3_later,
+                {("KQ.i@INE.sc", "10m"): FORWARD_FREEZE_TS + 5000},
+                FORWARD_FREEZE_TS + 10000,
+            )
+            self.assertEqual(len(smap_x0_later["P-G10m"]), 1)
+            self.assertEqual(smap_x0_later["P-G10m"][0]["signal_id"], fake_trade["signal_id"])
 
 
 if __name__ == "__main__":

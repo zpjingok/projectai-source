@@ -2513,3 +2513,12 @@ span.evo-tf{display:inline-block}
 .mr-ledger-page .pl-stat-v{font-size:15pt}
 .mr-ledger-page .lm-pos-table th{top:-14px}   /* page has 14px top padding: no row peeking above the sticky header */
 .lm-subtab-btn.active .pl-zh{color:#dbeafe}   /* readable Chinese label on the active (blue) button */
+
+/* 复制时间（ZPJ 2026-11-15）：右键「复制时间」；不开工具时 Shift + 拖动框出一段，松手复制起止时间 */
+.copy-time-band{position:absolute;top:0;bottom:0;z-index:6;pointer-events:none;background:rgba(37,99,235,.12);border-left:1px dashed rgba(37,99,235,.7);border-right:1px dashed rgba(37,99,235,.7)}
+.copy-time-band::after{content:attr(data-label);position:absolute;top:6px;left:4px;white-space:nowrap;padding:1px 5px;border-radius:4px;background:rgba(37,99,235,.9);color:#fff;font-size:11px}
+.context-menu .context-copy-time{font-weight:600;color:#1d4ed8;border-bottom:1px solid var(--line)}
+
+/* 模型复盘切卡耗时读数 + 载入中又点的下一张（ZPJ 2026-11-15） */
+.mr-switch-time{margin-left:8px;font-size:11px;color:#94a3b8;font-weight:400;white-space:nowrap}
+.mr-row.pending{outline:1px dashed #60a5fa;outline-offset:-1px}

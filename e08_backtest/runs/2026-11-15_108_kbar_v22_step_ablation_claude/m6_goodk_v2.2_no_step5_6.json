@@ -1,0 +1,60 @@
+{
+ "version": "v2.2_no_step5_6",
+ "decision": "D-62（ZPJ 2026-11-15）",
+ "recognizer_file": "e08_backtest/runs/2026-11-15_99_K线识别器v2修正与S趋势背景联动自检及第一轮看图_antigravity/s_kbar_recognizers_v2_final_frozen.py",
+ "recognizer_sha256_12": "d35d7df6fd17",
+ "how_to_call": "M6 = recognize_single_entry_k(series, e, d, **single_kwargs) OR recognize_multi_entry_k(series, e, d, box_len=4, **multi_kwargs) at the skeleton bar (Run 102 evaluate_6_filter_modules_at_bar with these kwargs). fast_ma_period no longer matters (require_fast_ma_slope1_pos is False).",
+ "single_kwargs": {
+  "allow_hammer_probe": true,
+  "min_probe_body_atr": 0.38,
+  "min_probe_r1": 0.25,
+  "min_probe_rng_ratio": 0.85,
+  "require_probe_slope3_pos": true,
+  "nbar_extreme_n": 3,
+  "nbar_extreme_mode": "close",
+  "require_close_above_ma5": true,
+  "reject_chasing_after_strong_prev": true,
+  "require_close_above_ma5_10": true,
+  "min_slope5_1": -0.15,
+  "require_fast_ma_slope1_pos": false,
+  "reject_climax_stretch": false
+ },
+ "multi_kwargs": {
+  "require_box_pause_and_breakout": true,
+  "require_close_above_ma5_10": true,
+  "reject_chasing_after_strong_prev": true,
+  "single_entry_kwargs": {
+   "allow_hammer_probe": true,
+   "min_probe_body_atr": 0.38,
+   "min_probe_r1": 0.25,
+   "min_probe_rng_ratio": 0.85,
+   "require_probe_slope3_pos": true,
+   "nbar_extreme_n": 3,
+   "nbar_extreme_mode": "close",
+   "require_close_above_ma5": true,
+   "reject_chasing_after_strong_prev": true,
+   "require_close_above_ma5_10": true,
+   "min_slope5_1": -0.15,
+   "require_fast_ma_slope1_pos": false,
+   "reject_climax_stretch": false
+  },
+  "min_slope5_1": -0.15,
+  "require_fast_ma_slope1_pos": false,
+  "reject_climax_stretch": false
+ },
+ "same_as_run108_variant": "S4_no_ma5_cap (= v2.1 + Step 4); multi single_entry_kwargs only feeds is_also_single, not passed",
+ "expected_check_numbers": {
+  "M6_on_STR-V2-0012_335_points": {
+   "hit": 127,
+   "events": 87,
+   "same_chart_random": 0.0651,
+   "lift": 5.83
+  },
+  "STR-V2-0010_147": {
+   "k1_hits_of_67": 37,
+   "multi_hits_of_80": 54,
+   "either_box4_of_147": 101,
+   "either_per_1000_dir_bars": 50.654
+  }
+ }
+}

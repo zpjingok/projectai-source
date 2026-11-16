@@ -29,6 +29,8 @@ from signal_detector import normalize_completed_bars
 BJ = dt.timezone(dt.timedelta(hours=8))
 FORWARD_FREEZE_DATE = "2026-11-09"
 FORWARD_FREEZE_TS = int(dt.datetime(2026, 11, 9, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
+# Pin forward scan start at 2026-11-02 (7 days before 2026-11-09 freeze) so 11-09 trades never drop out of the scan window
+PINNED_SCAN_START_TS = FORWARD_FREEZE_TS - 7 * 86400
 TARGET_CLOSED_TRADES = 100
 PORTFOLIO_UNBE_CAP = 7
 STRATEGY_PRIORITY_ORDER: dict[str, int] = {
@@ -38,6 +40,69 @@ STRATEGY_PRIORITY_ORDER: dict[str, int] = {
     "P-DRL": 3,
     "P-G10m": 4,
 }
+
+
+def _pinned_min_sig_idx(bars: list[dict[str, Any]], lb: int | None) -> int:
+    """Return scan start index that covers at least the last `lb` bars AND never advances past PINNED_SCAN_START_TS (2026-11-02)."""
+    if not lb or lb <= 0:
+        return 0
+    roll_idx = max(0, len(bars) - lb)
+    pin_idx = next((i for i, b in enumerate(bars) if int(b["time"]) >= PINNED_SCAN_START_TS), len(bars))
+    return min(roll_idx, pin_idx)
+
+
+def _trim_bars_keeping_pinned_warmup(bars: list[dict[str, Any]], max_bars: int, warmup_before_pin: int = 650) -> list[dict[str, Any]]:
+    """Keep at least `max_bars` recent bars AND at least `warmup_before_pin` bars before PINNED_SCAN_START_TS (2026-11-02)."""
+    n = len(bars)
+    if n <= max_bars:
+        return bars
+    roll_start = max(0, n - max_bars)
+    pin_idx = next((i for i, b in enumerate(bars) if int(b["time"]) >= PINNED_SCAN_START_TS), n)
+    warm_start = max(0, pin_idx - warmup_before_pin)
+    start_idx = min(roll_start, warm_start)
+    return bars[start_idx:]
+
+
+def _sync_forward_archive(
+    state_dir: Path,
+    standalone_map_x0: dict[str, list[dict[str, Any]]],
+    standalone_map_xch3: dict[str, list[dict[str, Any]]],
+    min_scanned_ts_by_slot: dict[tuple[str, str], int],
+    max_bar_close_ts: int,
+) -> None:
+    """Persist forward trades (>= 2026-11-09) in an append-only archive, freezing CLOSED trades and restoring any trade lost to left-shift/warmup truncation."""
+    arch_path = state_dir / "shadow_forward_archive.json"
+    arch: dict[str, Any] = {"schema": "e08_shadow_forward_archive/v1", "x0": {}, "xch3": {}}
+    if arch_path.is_file():
+        try:
+            loaded = json.loads(arch_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                arch["x0"] = dict(loaded.get("x0") or {})
+                arch["xch3"] = dict(loaded.get("xch3") or {})
+        except Exception:
+            pass
+
+    for scheme_key, smap in (("x0", standalone_map_x0), ("xch3", standalone_map_xch3)):
+        scheme_arch = arch.setdefault(scheme_key, {})
+        for s_code, tr_list in smap.items():
+            s_arch: dict[str, dict[str, Any]] = dict(scheme_arch.get(s_code) or {})
+            by_id: dict[str, dict[str, Any]] = {str(t["signal_id"]): t for t in tr_list}
+            # Restore or freeze any archived forward trade whose entry_close_ts <= max_bar_close_ts
+            for sig_id, old_t in s_arch.items():
+                e_close = int(old_t.get("entry_close_ts") or 0)
+                if e_close < FORWARD_FREEZE_TS or e_close > max_bar_close_ts:
+                    continue
+                old_closed = (old_t.get("status") == "CLOSED") and (int(old_t.get("exit_close_ts") or 0) <= max_bar_close_ts)
+                if sig_id not in by_id or old_closed:
+                    by_id[sig_id] = old_t
+            tr_list[:] = sorted(by_id.values(), key=lambda x: int(x["entry_close_ts"]))
+            for t in tr_list:
+                if int(t["entry_close_ts"]) >= FORWARD_FREEZE_TS:
+                    s_arch[str(t["signal_id"])] = t
+            scheme_arch[s_code] = s_arch
+
+    arch["updated_at"] = dt.datetime.now(BJ).isoformat(timespec="seconds")
+    _atomic_write_json(arch_path, arch)
 
 
 def _true_local_bend(series: list[float | None], i: int, direction: int, lookback: int = 6) -> tuple[int, float] | None:
@@ -703,15 +768,28 @@ def update_shadow_strategy_ledgers(
         all_bars_cache = {}
     # Ensure required timeframes (including 1d and 2d for P-DRL, 120m for P-G120) are cached
     needed_tfs = list(dict.fromkeys(list(config.get("timeframes", [])) + ["120m", "60m", "30m", "15m", "10m", "1d", "2d"]))
+    max_load_bars = max(5000, lb + kline_len)
     for item in symbols:
         sym = item["symbol"]
         cid = item["contract_id"]
         for tf in needed_tfs:
             if (sym, tf) not in all_bars_cache:
                 ds = data_adapter.bars(
-                    PROJECT_ROOT, sym, tf, limit=max(1000, lb + kline_len), contract_id=cid, copy_result=False
+                    PROJECT_ROOT, sym, tf, limit=50000, contract_id=cid, copy_result=False
                 )
-                all_bars_cache[(sym, tf)] = normalize_completed_bars(ds.get("bars", []), max_bars=lb + kline_len)
+                norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=50000)
+                all_bars_cache[(sym, tf)] = _trim_bars_keeping_pinned_warmup(norm_b, max_load_bars, warmup_before_pin=650)
+
+    min_scanned_ts_by_slot: dict[tuple[str, str], int] = {}
+    max_bar_close_ts = 0
+    for (sym_k, tf_k), b_list in all_bars_cache.items():
+        if b_list:
+            tf_s = core.TF_SECONDS.get(tf_k, 3600)
+            c_ts = int(b_list[-1]["time"]) + tf_s
+            if c_ts > max_bar_close_ts:
+                max_bar_close_ts = c_ts
+            m_idx = _pinned_min_sig_idx(b_list, lb)
+            min_scanned_ts_by_slot[(sym_k, tf_k)] = int(b_list[m_idx]["time"]) if m_idx < len(b_list) else 0
 
     for k_p, v_p in (("Drill1d2d->60m", 0), ("Drill1d2d->30m", 1), ("Drill1d2d->15m", 2), ("Single:120m", 0), ("Single:10m", 0)):
         core.QUALITY_PRIO[k_p] = v_p
@@ -756,7 +834,7 @@ def update_shadow_strategy_ledgers(
                 min(len(ds_M) - 1, bisect.bisect_right(macro_close_times, int(b_m["time"]) + micro_sec) - 1)
                 for b_m in ds_m
             ]
-            min_sig_idx = max(0, len(ds_m) - lb) if lb else 0
+            min_sig_idx = _pinned_min_sig_idx(ds_m, lb)
 
             sigs_48, _ = core.generate_d3_minimal_combo_signals(
                 pM, pm, exec_M, ds_m, mp, mtf, utf, symbol=sym, tick_size=tick
@@ -796,7 +874,7 @@ def update_shadow_strategy_ledgers(
         if len(bars_120) >= 70:
             prep_120 = core.prepare_series(bars_120, include_long_mas=True)
             core.ensure_long_mas(prep_120, (50, 600))
-            min_idx_120 = max(0, len(bars_120) - lb) if lb else 0
+            min_idx_120 = _pinned_min_sig_idx(bars_120, lb)
             sigs_120 = _scan_single_chart_gear(prep_120, bars_120, "120m", sym, name, sec, tick, min_sig_idx=min_idx_120)
             m2M_120 = list(range(len(bars_120)))
             for s120 in sigs_120:
@@ -810,7 +888,7 @@ def update_shadow_strategy_ledgers(
         if len(bars_10) >= 70:
             prep_10 = core.prepare_series(bars_10, include_long_mas=True)
             core.ensure_long_mas(prep_10, (50, 600))
-            min_idx_10 = max(0, len(bars_10) - lb) if lb else 0
+            min_idx_10 = _pinned_min_sig_idx(bars_10, lb)
             sigs_10 = _scan_single_chart_gear(prep_10, bars_10, "10m", sym, name, sec, tick, min_sig_idx=min_idx_10)
             m2M_10 = list(range(len(bars_10)))
             for s10 in sigs_10:
@@ -842,7 +920,7 @@ def update_shadow_strategy_ledgers(
                     continue
                 prep_sub = core.prepare_series(bars_sub, include_long_mas=True)
                 core.ensure_long_mas(prep_sub, (50, 600))
-                min_idx_sub = max(0, len(bars_sub) - lb) if lb else 0
+                min_idx_sub = _pinned_min_sig_idx(bars_sub, lb)
                 sigs_sub = _scan_single_chart_gear(prep_sub, bars_sub, utf_sub, sym, name, sec, tick, min_sig_idx=min_idx_sub)
                 sec_sub = core.TF_SECONDS[utf_sub]
                 m2M_sub = list(range(len(bars_sub)))
@@ -888,6 +966,9 @@ def update_shadow_strategy_ledgers(
         "P-DRL": acc_drl_xch3,
         "P-G10m": acc_g10m_xch3,
     }
+
+    # Persist forward trades (>= 2026-11-09) to append-only shadow_forward_archive.json and restore any left-edge slide-offs
+    _sync_forward_archive(state_dir, standalone_map_x0, standalone_map_xch3, min_scanned_ts_by_slot, max_bar_close_ts)
 
     standalone_rolling: dict[str, Any] = {}
     standalone_forward: dict[str, Any] = {}

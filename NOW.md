@@ -2,7 +2,7 @@
 
 > 一页纸，只放"现在"。两个 agent 开工先读，收工改它（改对应那一行，不往下堆长段落；细节写进 run 的 report 或 `knowledge/`，这里放一行 + 链接）。
 > 11-15 之前的完整旧版（356 行，一字没删）：`knowledge/archive/NOW_full_until_2026-11-15.md`。
-> 最后更新：2026-11-15 · Claude（Run 103~105 复验结果）
+> 最后更新：2026-11-15 · Claude（D-62 M6 版本落盘；Run 110 复验存档冻结修复）
 
 ## 现役（冻结；动它要 ZPJ 点头）
 - **实盘前向**：Run 48 `run.py`（`79a4c708786d`）+ `live_monitor/config.json`（`a3fb45951b97`）。5 个周期对（240→60、120→60、120→30、60→15、120→10），剔逆大河，小周期止损 ≥14 tick，离场 X-0，K=1。11-09 起攒 100 笔平仓再评估。详情 `e08_backtest/runs/MAINLINE_INDEX.md`。
@@ -14,28 +14,31 @@
 - **D-59**：看图阶段不跑回测、不逐版报"不行"。**D-60**：S 决定进不进场，背景决定开几层仓。
 - 分工：antigravity 主跑（新回测、主干、`live_monitor/`、研究台、git）；Claude 审查 + 独立诊断。看图页一律放 `review_pages/`。
 
-## 前向账本（11-09 起，截至北京 11-14 凌晨）
-- 实盘 Run 48：7 笔；影子 `Run48_Base` 6 笔；P-G120 9 笔；P-H05 0；P-DRL 1；P-G10m 45 笔；主组合 11 笔 −7.68R、对照 15 笔 −11.28R。都在正常噪声里（单笔波动约 ±3R），还说明不了好坏。
-- **Claude Run 103 核对（11-15）**：影子账本重算一字不差、截断到入场那根也没偷看、数据没缺（11-12 停机没丢东西）。**两个问题等处理**：① 实盘 `positions.json` 的 K=1 是每个周期对各算各的，验证过的 Run 48 是每个品种跨周期对一起算——实盘账比验证规则多出约 32% 的单（含同一根 60m 开两次），评估 Run 48 应以影子 `Run48_Base`（X-0）为准；② 影子账本只看最近 900 根、不存档，11-09 的 10m 单约 2~3 周后会自己掉出去，`Run48_Base` 和组合账本很可能攒不满 100 笔。要 ZPJ 定、antigravity 改。报告 `e08_backtest/runs/2026-11-15_103_forward_ledger_audit_claude/report.md`。
+## 前向账本（11-09 起，截至北京 11-16 上午）
+- 实盘 Run 48：6 笔（已按同品种跨周期对 `K=1` 修复对齐，与影子 `Run48_Base` 6 笔 100% 一致）；P-G120 9 笔；P-H05 0；P-DRL 1；P-G10m 45 笔；主组合 11 笔 −7.68R、对照 15 笔 −11.28R。都在正常噪声里（单笔波动约 ±3R），还说明不了好坏。
+- **Claude Run 103 核对与 antigravity 修复（11-15）**：影子账本重算一字不差、截断无偷看、数据无缺口。Run 103 查出的两处问题与看板抬头已由 antigravity 全部修复并通过 `test_live_monitor.py`（12/12）与 `test_model_review.py`（13/13）单测：① `monitor_daemon.py`（`515ea961ea72`）在汇总 5 个周期对后统一执行 `core.filter_risk_budget_portfolio(scheme="A0_K1_1R")`（每品种跨周期对 `K=1`），旧账备份于 `live_monitor/state/archive_pre_k1_fix_20261115/`，重算后 `positions.json` 全历史 1791 笔 `A0_K1_1R` 零多开、11-09 起 6 笔与 `Run48_Base` 逐笔一致，且已通过 `./live-monitor-service.sh` 重启后台守护进程；② `shadow_strategy_ledger.py`（`32880c2d152d`）与 `shadow_exit_ledger.py`（`4755c50407dc`）将扫描起点钉死在 `2026-11-02`（冻结日前 7 天）并新增只增不删存档 `shadow_forward_archive.json` / `shadow_exit_forward_archive.json`；③ `paper_ledger.py`（`b09095ebaf66`）已更新 `实时监控看板.md` 抬头。报告 `e08_backtest/runs/2026-11-15_103_forward_ledger_audit_claude/report.md`。
 
 ## 正在做（S trend，按 D-59 / D-60 / D-61）
 - **三层系统 v2 已冻结（antigravity，Run 93 目录）**：Layer ① S 弧入场 `s_curve_detector_v2_frozen.py`（`cc1851520002`）、Layer ② 背景定层数 `s_background_scorer_v2_frozen.py`（`3263db65d77c`）、Layer ③ 开扇接力加仓 `s_fan_relay_v2_frozen.py`（`0fc81bdda547`）。说明书 `FORMULA_SPEC.md`，回测预登记 `BACKTEST_PLAN_D61.md`（**Claude 11-14 审查：先别登记别跑，有 8 处要补**，见 `claude_session_logs/2026-11-14_d61-backtest-plan-review.md`）。随机盲测第 2 轮 30 张：严格 yes 19（63%），可入场 22（73%）；3 层仓那档 8/8 可入场。
-- **K 线识别器 v2.2 已冻结（antigravity Run 97 → Claude 复验 Run 98 → 修正 Run 99）**：`s_kbar_recognizers_v2_final_frozen.py`（`d35d7df6fd17`）。H-22 单根入场 K、H-23 多根入场 K（D-61 里只报"多根独有"）、H-24 危险 K 离场（ZPJ 看图 7/8 对）。截断自检 0 不一致、故意埋错 100% 抓到。**Run 99 待 Claude 复验。**
-- **扫哪些均线对与 6 模块拆解消融（H-25 / H-27 / H-28）**：Claude Run 101：加 MA35-50、MA50-60 有识别支持（倍数 2.2 / 2.6），MA3-5、MA60-120 没有。antigravity **Run 102 已完成**（`e08_backtest/runs/2026-11-15_102_H25载体对扩充与6模块消融及H27与H28识别计数自检_antigravity/report.md`，见 F-39）：① `sqrt_s_scaled_f` 挽回 37 个短历史样本（335 全集），刻画 B 最浅未反穿择一认出 `199/335 (59.4%, 2.76x)`；② 6 模块拆解证实 20 道硬门槛把召回砍至 `10/335 (3.0%)`，而精简三模块 `M2+M5+M6` 认出 `102/335 (30.4%, 5.34x)`；③ `H-27` 在盲测 30 图上 $\rho=0.316$ 低于现役 Layer ② 的 $0.462$（触发失败标准不替代 Layer ②，仅保留 `fastest_uncrossed_pair` 与回踩计数 $k$ 作辅助特征）；④ `H-28` 主口径全 K `3.544‰`（顺势中 `9.3%` 被 `H-22` 认出），样本库命中 `2/147` 与 `5/335`，留作低频独立候选。**Claude Run 104 复验（11-15，F-41）**：数字一字不差能复现；但报告第 7 节的"预登记预测"和 PLAN.md 原文不一样（门槛、方向被改过）。按原文：B2 没过（S-0405 阶段 A 回踩 k=2，预测 1）、C2 没过（预测 ≥70% 被 H-22 认出，实测 9.3%）、C 的失败标准触发（好 K 样本命中 2 < 5 → H-28 按事先定的不单立规则）；"M2+M5+M6"是事后组合，且不比 M6 单独好（107/335、5.43×）。**要 antigravity 按原文重写第 7 节和 F-39。**
+- **K 线识别器 v2.2 已冻结（antigravity Run 97 → Claude 复验 Run 98 → 修正 Run 99）**：`s_kbar_recognizers_v2_final_frozen.py`（`d35d7df6fd17`）。H-22 单根入场 K、H-23 多根入场 K（D-61 里只报"多根独有"）、H-24 危险 K 离场（ZPJ 看图 7/8 对）。**Claude Run 106 复验（11-15，F-43）**：能复现；终版补跑截断自检 3478 点 0 不一致、埋错全抓到。但"看图 100% 一致"是按同批卡片调出来的（样本内）；唯一样本外 = v2.1 后 20 张新卡 ZPJ 认可 15/20；v2.2 要下一轮新卡才算检验。**Claude Run 108 逐步消融（F-45）**：M6 在 0012 的 335 个判断点上，Step 5 误杀 17 个、倍数 5.86 → 5.43（两头亏），0010 上误杀 3 个、触发 −7.8%；Step 4 留着（0 误杀、倍数 +0.10）；冻结预设里还有一个校准表没列的"快线当根向上"（只在传快线时生效），不多出信息。**ZPJ 11-15 定了（D-62）：D-61 的 M6 用 `v2.2_no_step5_6`（Step 5 `reject_climax_stretch`、Step 6 `require_fast_ma_slope1_pos` 都关 = v2.1 + Step 4；M6 应得 127/335、倍数 5.83），参数文件 `e08_backtest/runs/2026-11-15_108_kbar_v22_step_ablation_claude/m6_goodk_v2.2_no_step5_6.json`，已记进 `hypotheses.json` H-22 / H-23 / H-25；antigravity 已封装 `s_m6_goodk_v22_no_step5_6.py`（`43066c7fb7d2`）并逐项复现 `127/335 (87 事件, 随机 0.0651, 倍数 5.83x)` 与 `37/67, 54/80, 101/147 (50.654‰)`。**
+- **扫哪些均线对与 6 模块拆解消融（H-25 / H-27 / H-28）**：Claude Run 101：加 MA35-50、MA50-60 有识别支持（倍数 2.2 / 2.6），MA3-5、MA60-120 没有。antigravity **Run 102 已完成**（`e08_backtest/runs/2026-11-15_102_H25载体对扩充与6模块消融及H27与H28识别计数自检_antigravity/report.md`，见 F-39）并经 **Claude Run 104 复验（11-15，F-41）**：① 数字一字不差能复现，`sqrt_s_scaled_f` 挽回 37 个短历史样本（335 全集），刻画 B 最浅未反穿择一认出 `199/335 (59.4%, 2.76x)`（按 `PLAN.md` 原文：A1、A3 过，A2 在采用的 $\sqrt{s}$ 尺子上 `+5.7 < 10` 个百分点没过但未触发失败标准）；② 6 模块拆解证实 20 道硬门槛把召回砍至 `10/335 (3.0%)`，而单模块 **`+ M6_GoodK_v22` 单独认出 `107/335 (31.9%, 5.43x)`**（事后挑的 `M2+M5+M6` 为 `102/335 = 30.4%, 5.34x`，不比 `M6` 单独好，主报 `M6` 单独；A4 一半过）；③ `H-27` 在盲测 30 图上 $\rho=0.316$ 低于现役 Layer ② 的 $0.462$（B1 过但 30 图差距在噪声内；B2 没过，`S-0405` 阶段 A 回踩 $k=2 \neq 1$；保留 `fastest_uncrossed_pair` 与回踩计数 $k$ 作辅助特征）；④ `H-28` 主口径全 K `3.544‰`（C1 过），顺势中仅 `9.3%` 被 `H-22` 认出（C2 没过），好 K 样本命中 `2/147 < 5`（**触发跑前失败标准 $\to$ H-28 不单立规则**）。**antigravity 已按 PLAN.md 原文重写完成 Run 102 第 7 节、F-39、F-34 及 `hypotheses.json`。**
 - **样本解剖**：`STR-V2-0015/S-0405`（Run 100）、`S-0400` / `S-0411` 已登记 H-25~H-28 与想法池 #15~#17。
 - ZPJ 的口述先读 `knowledge/ZPJ_S_TREND_oral_notes.md`。累计看图标注：`knowledge/s_trend_eye_labels.jsonl` 和各 run 的 `*_labels.json`。
 
 ## 待 Claude 复验
-- Run 99（K 线识别器 v2.2）。
-- 结论为"不过"、影响小的：Run 73、74、76、87、88（可以放着）。
-- 11-15 已复验：Run 102 → **Run 104**（见上一节）；Run 89 → **Run 105**：完全复现，结论对样本变动稳；两处说法要改（"L3 鼓包没吃光"实际只查判断点那根；"对随机 z +13.8"大半是定义带出来的，公平对照是齿轮 75.4% 对正例 78.9%）（F-42）。
+- 11-15 存档冻结修复 → **Claude Run 110 已复验（F-47）**：截断 78/78 不偷看；窗口左移到 11-06 / 11-10 / 11-12，前向单 100% 保留（Run48_Base 6/6、P-G120 10/10、P-DRL 2/2、P-G10m 60/60）。剩一个只在模拟里出现的小口子：找回的单在 K=1 之后才塞回，P-G10m 会和没暖机的新单叠出几笔；不急，以后顺手让冻结单先进 K=1。
+- 暂无。`live_monitor/` 修复 → **Claude Run 109 已复验（F-46）**：K=1 修对了（1791 笔再筛不变，前向 6 笔与影子 `Run48_Base` 逐笔一致），影子账本钉时刻重算 0 差，截断测试 77/77 不偷看（早截一根 0/77）。Claude Run 109 指出的“窗口左移切掉暖机口子 + 2027-02 5000 根上限”也已由 antigravity 即时补齐（`monitor_daemon.py` `d2565170a227`、`shadow_strategy_ledger.py` `ca80eb4cb9ea`、`shadow_exit_ledger.py` `35910d74f633`：11-09 后已平仓单以存档为准冻结 + 动态保留 `2026-11-02` 前 650 根暖机，在 `2026-11-06` 与 `2026-11-10` 左移模拟下 `Run48_Base 6/6, P-G120 10/10, P-DRL 2/2, P-G10m 60/60` 全部 100% 保留）。
+- 结论为"不过"、影响小的：Run 73、74、76（ZPJ 11-15：不用复验）。
+- 11-15 已复验：Run 99 → **Run 106**；Run 102 → **Run 104**；Run 89 → **Run 105**；Run 87 / 88 → **Run 107**（F-44：都一字不差复现、没偷看，F-32 / F-33 成立；补三句——M4"锯齿反向"随终点定义变，plan 原登记的终点上正是预测方向；E2 终点上 σ 尺子略好；Run 88 慢线顺风 M6 擦线，也算待查线索）。S-trend 这条线的 run 全部复验完。
 - 复验新教训：样本文件会改（11-12 批量重写约 330 个），以后的 run 请在 JSON 里记样本 id 和文件 sha；报告里的"预登记预测"要逐字引 PLAN.md。
 
 ## 等 ZPJ 决定
-1. Run 103 的两个前向账本问题：用哪本账评估 Run 48；影子账本改成只增不删。
-2. D-61 回测预登记：按 Claude 11-14 的 8 条补完再登记？
-3. H-28：按 Run 102 事先写的失败标准不单立规则（Run 104）——同意就照此办；想继续研究就记成新版本、重写预测。
-4. H-15 预登记改写（Claude 11-11 建议改成 4 个连续变量先做五分位描述）——H-15 已在 Run 73 证伪，可能不再需要，ZPJ 可以直接说"不做了"。
+1. 明天从另一台电脑补齐 MT4 `USDCNH`（离岸人民币）2026-03 以前的历史数据后，将 MT4 跨市场检验集纳入 D-61 并执行只数笔数空跑。
+2. H-15 预登记改写（Claude 11-11 建议改成 4 个连续变量先做五分位描述）——H-15 已在 Run 73 证伪，可能不再需要，ZPJ 可以直接说"不做了"。
+
+## 研究台（11-14~15 Claude 按 ZPJ 要求改，纯前端改动刷新即可，服务端提速要重启一次）
+- 提速（缓存 + 304）、K线研究独立标签、已存样本卡两行、行情演变 Add stage 修好 + 边框吸附、Esc 只退出工具不清空、好K框挨着画不互相替换、「全部带入」、右键 / Shift+拖 复制时间、模型复盘切信号提速（约 0.2 s → 0.1 s，悬停预取）。细节 `claude_session_logs/2026-11-15_workbench-speed.md`、`2026-11-15_sample-card-compact.md`；约定见 `research-ui/CLAUDE.md`。
+- `test_model_review` 全部 13 项单测已通过（`hypotheses.json` 状态名已由 antigravity 对齐白名单，`make_kbar_strend_round1.py` 已加 `if not dst.exists()` 防覆盖保护）。
 
 ## 找东西
 - 决定 `knowledge/DECISIONS.md`；结论和想法池 `knowledge/FINDINGS.md`；假说 `strategy-research-v2/MR-模型复盘/hypotheses.json`。

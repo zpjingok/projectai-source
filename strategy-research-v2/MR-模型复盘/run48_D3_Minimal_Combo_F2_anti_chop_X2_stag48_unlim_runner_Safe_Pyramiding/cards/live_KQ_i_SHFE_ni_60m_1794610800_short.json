@@ -63,15 +63,15 @@
   "in_core3_cap7": false,
   "machine_pens": []
  },
- "frozen_at": "2026-11-15T18:51:37+08:00",
+ "frozen_at": "2026-11-16T13:41:42+08:00",
  "micro": {
   "tf": "60m",
-  "dataset_id": "tianqin_live_chart:e3b3cc84a3bcbafc21af9dd915ad6b000370d6b9ddc9ff31632bcf3b5e9e7422",
+  "dataset_id": "tianqin_live_chart:b1cc5f01da4166552df7eb940d39c3349d871981cc78ab45c2d30fdbfb472daf",
   "trigger_time": 1794610800,
-  "bars_after": 1,
-  "last_complete_time": 1794614400,
-  "last_bar_time": 1794614400,
-  "last_bar_close": 120889.0,
+  "bars_after": 4,
+  "last_complete_time": 1794826800,
+  "last_bar_time": 1794834000,
+  "last_bar_close": 120236.0,
   "gate_start_time": 1789768800,
   "gates": {
    "env": [
@@ -375,7 +375,10 @@
     0,
     0,
     0,
-    0
+    0,
+    0,
+    0,
+    1
    ],
    "f0": [
     0,
@@ -678,6 +681,9 @@
     0,
     1,
     1,
+    1,
+    1,
+    1,
     1
    ],
    "m35_carrier": [
@@ -910,6 +916,9 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1284,7 +1293,10 @@
     0,
     0,
     0,
-    0
+    0,
+    0,
+    0,
+    1
    ],
    "f2": [
     1,
@@ -1587,7 +1599,10 @@
     0,
     0,
     0,
-    0
+    0,
+    0,
+    0,
+    1
    ],
    "s1": [
     0,
@@ -1879,6 +1894,9 @@
     0,
     0,
     1,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -2193,6 +2211,9 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
     0
    ],
    "conv": [
@@ -2494,6 +2515,9 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
     0,
     0,
     0
@@ -2799,7 +2823,10 @@
     1,
     1,
     0,
-    0
+    0,
+    0,
+    0,
+    1
    ],
    "kbar": [
     0,
@@ -3102,6 +3129,9 @@
     1,
     0,
     1,
+    1,
+    1,
+    0,
     1
    ],
    "min3_5ma": [
@@ -3180,6 +3210,9 @@
     0,
     0,
     1,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -3645,7 +3678,7 @@
   {
    "tf": "60m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:0673b475e8f4c40d806d904e746a58f9ef3058fe2138e440b90ff047621440a7",
+   "dataset_id": "tianqin_live_chart:f594eae3858e8764fe636a8602368793b7479bd838e4ee48e74d7293c10e0cb0",
    "last_closed_time": 1794610800
   }
  ],
@@ -4583,9 +4616,9 @@
    ],
    [
     1794528000,
-    1794614400,
-    120870.0,
-    1.9754,
+    1794826800,
+    120543.5,
+    2.3978,
     "time",
     123170.0,
     773.0,
@@ -4643,9 +4676,9 @@
    ],
    [
     1794603600,
-    1794614400,
-    120889.0,
-    0.169,
+    1794826800,
+    120236.0,
+    0.5274,
     "time",
     123019.0,
     1822.0,
@@ -4653,9 +4686,9 @@
    ],
    [
     1794607200,
-    1794614400,
-    120889.0,
-    0.3181,
+    1794826800,
+    120236.0,
+    0.7222,
     "time",
     123019.0,
     1616.0,
@@ -4663,12 +4696,42 @@
    ],
    [
     1794610800,
-    1794614400,
-    120889.0,
-    0.5177,
+    1794826800,
+    120144.5,
+    1.8378,
     "time",
     121745.0,
     564.0,
+    true
+   ],
+   [
+    1794614400,
+    1794826800,
+    120017.5,
+    1.5991,
+    "time",
+    121434.0,
+    545.0,
+    true
+   ],
+   [
+    1794819600,
+    1794826800,
+    120236.0,
+    0.0412,
+    "time",
+    121246.0,
+    970.0,
+    true
+   ],
+   [
+    1794823200,
+    1794826800,
+    120236.0,
+    0.1162,
+    "time",
+    120918.0,
+    611.0,
     true
    ]
   ]
@@ -4682,14 +4745,20 @@
   "risk": 564.0,
   "exit_time": null,
   "exit_price": null,
-  "last_time": 1794614400,
-  "last_price": 120889.0,
-  "R": 0.5177,
+  "last_time": 1794826800,
+  "last_price": 120236.0,
+  "R": 1.8378,
   "reason": "open",
-  "bars_held": 1,
+  "bars_held": 4,
   "xch3": null,
   "in_core3_cap7": false,
   "strategy_tag": "P-DRL"
  },
- "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding"
+ "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding",
+ "prior_datasets": {
+  "tianqin_live_chart:e3b3cc84a3bcbafc21af9dd915ad6b000370d6b9ddc9ff31632bcf3b5e9e7422": "60m",
+  "tianqin_live_chart:0673b475e8f4c40d806d904e746a58f9ef3058fe2138e440b90ff047621440a7": "60m",
+  "tianqin_live_chart:9cf87bd1f74dabe47d3d62fa8b44074f45be1215e741bac232d6281b109176ef": "60m",
+  "tianqin_live_chart:1d474cf2c1af4c395437195ebaa37b5306fcd9666116186dbaf929a6659750c3": "60m"
+ }
 }

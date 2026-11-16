@@ -1,0 +1,136 @@
+recognizer s_kbar_recognizers_v2_final_frozen.py d35d7df6fd17
+=== CAUSALITY & MUTATION CHECK ===
+{
+  "decision_points_checked": 3478,
+  "feature_dict_comparisons": 10431,
+  "truncation_mismatches": 0,
+  "lookahead_mutations_tested": 3461,
+  "lookahead_mutations_caught": 3461,
+  "lookahead_catch_rate": 1.0
+}
+
+=== K1 13 SMALL-BODY SAMPLES STATS ===
+{
+  "count": 13,
+  "sample_ids": [
+    "STR-V2-0010/S-0021",
+    "STR-V2-0010/S-0030",
+    "STR-V2-0010/S-0033",
+    "STR-V2-0010/S-0048",
+    "STR-V2-0010/S-0088",
+    "STR-V2-0010/S-0089",
+    "STR-V2-0010/S-0090",
+    "STR-V2-0010/S-0095",
+    "STR-V2-0010/S-0096",
+    "STR-V2-0010/S-0112",
+    "STR-V2-0010/S-0123",
+    "STR-V2-0010/S-0131",
+    "STR-V2-0010/S-0397"
+  ],
+  "t_body_min": 0.1636,
+  "t_body_max": 0.5824,
+  "t_body_median": 0.4545,
+  "t_body_min_2dp": 0.16,
+  "t_body_max_2dp": 0.58,
+  "t_R1_min": 0.2308,
+  "t_R1_max": 0.8859,
+  "t_R1_median": 0.4627,
+  "t_R1_median_2dp": 0.46,
+  "recovered_by_probe_030": 10,
+  "recovered_by_probe_025": 11
+}
+
+=== H-22 vs H-23 OVERLAP DECOMPOSITION ===
+{
+  "valid_bars_bidir": 241516,
+  "h22_all_hits": 15217,
+  "h22_all_per_1000": 63.01,
+  "h23_all_hits": 24453,
+  "h23_all_per_1000": 101.25,
+  "both_hits": 9688,
+  "both_per_1000": 40.11,
+  "pct_of_h22_also_h23": 63.7,
+  "pct_of_h23_also_h22": 39.6,
+  "single_only_hits": 5529,
+  "single_only_per_1000": 22.89,
+  "multi_only_hits": 14765,
+  "multi_only_per_1000": 61.13,
+  "union_hits": 29982,
+  "union_per_1000": 124.14,
+  "kmulti_75_sharing_last_bar_with_k1_sample": 16,
+  "kmulti_56_hits_also_passing_h22": 28,
+  "kmulti_56_hits_exclusive_h23": 29
+}
+
+=== S-TREND BACKGROUND LINKAGE & DANGER K HOLDING BARS ===
+{
+  "total_series_bars_scanned": 696651,
+  "strend_stage2_soft_background": {
+    "description": "S-trend Stage-2 pullback background (contig, no recross, min vs > 0, morph_score >= 0.58, bg_layers >= 1)",
+    "candidates": 34397,
+    "h22_strong_hits": 1536,
+    "h22_strong_rate": 0.0447,
+    "h22_strong_per_1000_bars": 2.2,
+    "h22_probe_hits": 690,
+    "h22_probe_rate": 0.0201,
+    "h22_probe_per_1000_bars": 0.99,
+    "h23_exclusive_multi_only_hits": 1975,
+    "h23_exclusive_multi_only_rate": 0.0574,
+    "h23_exclusive_per_1000_bars": 2.83,
+    "h23_both_with_single_hits": 1102,
+    "h23_both_with_single_rate": 0.032,
+    "h23_both_per_1000_bars": 1.58,
+    "union_hits": 4201,
+    "union_rate": 0.1221,
+    "union_per_1000_bars": 6.03,
+    "danger_k_within_30_bars_after_entry": {
+      "count": 3485,
+      "min": 1,
+      "p10": 1.0,
+      "p25": 2.0,
+      "median": 6.0,
+      "mean": 8.88,
+      "p75": 14.0,
+      "p90": 22.0,
+      "max": 30
+    }
+  },
+  "strend_frozen_v2_hard_entries": {
+    "description": "Frozen S-trend v2 hard entry signals (s_curve_detector_v2_frozen.py check_s_trend_signal mode='either')",
+    "total_entries": 131,
+    "entries_per_1000_bars": 0.19,
+    "h22_strong_hits": 23,
+    "h22_strong_rate": 0.1756,
+    "h22_probe_hits": 8,
+    "h22_probe_rate": 0.0611,
+    "h23_exclusive_multi_only_hits": 20,
+    "h23_exclusive_multi_only_rate": 0.1527,
+    "h23_both_with_single_hits": 19,
+    "h23_both_with_single_rate": 0.145,
+    "union_hits": 51,
+    "union_rate": 0.3893,
+    "danger_k_within_30_bars_after_entry": {
+      "count": 110,
+      "min": 1,
+      "p10": 2.0,
+      "p25": 3.0,
+      "median": 8.0,
+      "mean": 10.62,
+      "p75": 18.8,
+      "p90": 23.0,
+      "max": 29
+    },
+    "danger_k_trigger_share_within_30_bars": 0.8397
+  },
+  "review_page_candidate_pool_counts": {
+    "pool_single_strong": 1536,
+    "pool_single_probe": 690,
+    "pool_multi_only": 1975,
+    "pool_multi_only_with_fractal": 732,
+    "pool_multi_only_without_fractal": 1243,
+    "pool_multi_both": 1102,
+    "pool_multi_both_with_fractal": 379,
+    "pool_multi_both_without_fractal": 723,
+    "pool_danger_k_after_strend_entry": 110
+  }
+}

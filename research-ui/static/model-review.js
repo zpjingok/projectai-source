@@ -163,7 +163,7 @@
   // reused (page start + entering the mode used to download it twice). force: data changed, always ask the server
   // (an unchanged list still comes back as a body-less 304, see apiCached).
   let listInFlight = null, listAt = 0;
-  const prefetched = new Map(), PREFETCH_TTL = 20000;  // next-card prefetch (see fetchCard)
+  const prefetched = new Map(), PREFETCH_TTL = 20000, PREFETCH_MAX = 6;  // next-card + hover prefetch (see fetchCard)
   async function refreshList({ silent = false, force = false } = {}) {
     if (force) prefetched.clear();  // a judgment / filing changed data: never reuse a copy fetched before it
     if (listInFlight) { await listInFlight; if (!force) return; }
@@ -261,22 +261,52 @@
     if (hit && Date.now() - hit.at < PREFETCH_TTL) return hit.promise;
     return api('/api/model-review/cards/' + encodeURIComponent(id));
   }
+  // Keeps at most PREFETCH_MAX copies (each card is ~1.3 MB); expired ones are dropped first.
+  function prefetchOne(id) {
+    if (!id || id === state.curId || id === state.loadingId) return;
+    const hit = prefetched.get(id);
+    if (hit && Date.now() - hit.at < PREFETCH_TTL) return;
+    for (const [k, v] of prefetched) if (Date.now() - v.at >= PREFETCH_TTL) prefetched.delete(k);
+    while (prefetched.size >= PREFETCH_MAX) prefetched.delete(prefetched.keys().next().value);
+    const promise = api('/api/model-review/cards/' + encodeURIComponent(id));
+    promise.catch(() => { if (prefetched.get(id)?.promise === promise) prefetched.delete(id); });
+    prefetched.set(id, { at: Date.now(), promise });
+  }
   function prefetchAfter(id) {
     const rows = visible(), k = rows.findIndex(c => c.id === id);
     if (k < 0) return;
-    for (const c of rows.slice(k + 1, k + 3)) {
-      if (prefetched.has(c.id)) continue;
-      const promise = api('/api/model-review/cards/' + encodeURIComponent(c.id));
-      promise.catch(() => prefetched.delete(c.id));
-      prefetched.set(c.id, { at: Date.now(), promise });
-    }
+    for (const c of [rows[k + 1], rows[k + 2], rows[k - 1]]) if (c) prefetchOne(c.id);
   }
-  async function openCard(id) {
-    if (!id || state.loadingId || state.saving) return false;
+  // Switching cards only moves the highlight (rebuilding the ~100-row queue twice per click was a third of the lag,
+  // ZPJ 2026-11-15). Returns false when a row is missing, so the caller rebuilds the queue instead.
+  function markQueueRows() {
+    const rows = $('modelReviewQueue')?.querySelectorAll?.('[data-mr-card]');
+    if (!rows?.length) return false;
+    let cur = !state.curId, loading = !state.loadingId;
+    for (const b of rows) {
+      const id = b.dataset?.mrCard;
+      if (id === state.curId) cur = true;
+      if (id === state.loadingId) loading = true;
+      b.classList.toggle('active', id === state.curId);
+      b.classList.toggle('loading', id === state.loadingId);
+    }
+    return cur && loading;
+  }
+  // light: the queue is already on screen with the same filters (row click, next / previous); just move the highlight.
+  // A click while another card is still loading is not dropped: the last one clicked opens right after (ZPJ 2026-11-15
+  // 「点了要等一下才换」). Each switch's time is shown beside the main TF title (取卡 = waiting for the card, 画 = drawing).
+  let pendingOpen = null;
+  async function openCard(id, { light = false } = {}) {
+    if (!id || state.saving) return false;
+    if (state.loadingId) { if (id !== state.loadingId) { pendingOpen = { id, light }; markQueuePending(id); } return false; }
     if (id !== state.curId && root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
-    state.loadingId = id; renderQueue();
+    const queue = () => { if (!light || !markQueueRows()) renderQueue(); };
+    const now = () => root.performance?.now?.() ?? Date.now(), t0 = now();
+    let tCard = null;
+    state.loadingId = id; queue();
     try {
       const card = await fetchCard(id);
+      tCard = now();
       if (state.loadingId !== id) return false;
       const savedDrafts = restoreDraftMap(card);
       const ok = await root.ResearchUI?.loadModelReviewCard?.(card, card.datasets.micro, { strategyId: DRAW_STRATEGY, draft: savedDrafts.micro || null });
@@ -286,9 +316,37 @@
       if (!Object.prototype.hasOwnProperty.call(state.remark, id) && card.judgment?.remark_entry_time != null) state.remark[id] = card.judgment.remark_entry_time;
       renderMacro(); applyMine();
       setTimeout(() => prefetchAfter(id), 0);
+      const raf = root.requestAnimationFrame || (f => setTimeout(f, 16));
+      raf(() => raf(() => {
+        if (state.curId !== id) return;
+        state.lastSwitch = { id, total: now() - t0, card: tCard - t0, draw: now() - tCard };
+        (state.switchTimes ||= []).push(state.lastSwitch); if (state.switchTimes.length > 50) state.switchTimes.shift();
+        renderSwitchTime();
+      }));
       return true;
     } catch (err) { toast('打开卡片失败：' + err.message); return false; }
-    finally { if (state.loadingId === id) state.loadingId = null; renderQueue(); renderSide(); renderBanner(); }
+    finally {
+      if (state.loadingId === id) state.loadingId = null;
+      queue(); renderSide(); renderBanner();
+      const next = pendingOpen; pendingOpen = null;
+      if (next && next.id !== state.curId) setTimeout(() => void openCard(next.id, { light: next.light }), 0);
+    }
+  }
+  function markQueuePending(id) {
+    for (const b of $('modelReviewQueue')?.querySelectorAll?.('[data-mr-card]') || []) b.classList.toggle('pending', b.dataset?.mrCard === id);
+  }
+  function switchTimeHtml() {
+    const s = state.lastSwitch;
+    if (!s || s.id !== state.curId) return '';
+    const f = ms => (ms / 1000).toFixed(2);
+    return ` <span class="mr-switch-time" title="切换耗时：取卡 = 等这张卡的数据（服务器 + 下载），画 = 画主图和副图。卡的话把这个数告诉 Claude">⏱ ${f(s.total)} s（取卡 ${f(s.card)} · 画 ${f(s.draw)}）</span>`;
+  }
+  function renderSwitchTime() {
+    const tag = $('modelReviewMainTf');
+    if (!tag || tag.hidden) return;
+    tag.querySelector?.('.mr-switch-time')?.remove?.();
+    const html = switchTimeHtml();
+    if (html) tag.insertAdjacentHTML?.('beforeend', html);
   }
 
   // ---- the two charts: main (drawn on) + small (view only); T swaps them ----
@@ -400,11 +458,11 @@
 
   function nextCard() {
     const rows = visible(), i = rows.findIndex(c => c.id === state.curId), next = rows[i + 1];
-    if (next) void openCard(next.id); else toast('已是最后一张 · Last card');
+    if (next) void openCard(next.id, { light: true }); else toast('已是最后一张 · Last card');
   }
   function moveCard(step) {
     const rows = visible(), i = rows.findIndex(c => c.id === state.curId), next = rows[Math.max(0, Math.min(rows.length - 1, i + step))];
-    if (next && next.id !== state.curId) void openCard(next.id);
+    if (next && next.id !== state.curId) void openCard(next.id, { light: true });
   }
 
   // ---- R: re-mark the entry (a click on the trigger-TF chart); its result comes from the run's own exit table ----
@@ -678,6 +736,7 @@
     if (tfTag) tfTag.innerHTML = state.mainIsMicro
       ? `<strong class="mr-tf-title">Micro ${esc(mainTf)} <span class="mr-zh">小周期（操作周期）</span></strong><span class="mr-badge">Trigger 触发 K ${esc(wallDt(ev.signal_time))} · decide at close <span class="mr-zh">收盘决策</span></span>`
       : `<strong class="mr-tf-title">Macro ${esc(mainTf)} <span class="mr-zh">大周期（T 换回）</span></strong>`;
+    renderSwitchTime();
     const fp = c.fingerprint || {};
     const isNonPouch = Boolean(fp.is_climax_non_pouch || ev.is_climax_non_pouch);
     const nonPouchBanner = isNonPouch
@@ -1033,9 +1092,15 @@
       const f = e.target.closest('[data-mr-filter]');
       if (f) { state.filters[f.dataset.mrFilter] = f.dataset.mrValue; renderBadge(); renderQueue(); return; }
       const card = e.target.closest('[data-mr-card]');
-      if (card) { void openCard(card.dataset.mrCard); return; }
+      if (card) { void openCard(card.dataset.mrCard, { light: true }); return; }
       if (e.target.closest('[data-mr-act="refresh"]')) void refreshList({ force: true });
       else if (e.target.closest('[data-mr-act="ledger-page"]')) void openLedgerPage();
+    });
+    let hoverTimer = 0;
+    $('modelReviewQueue')?.addEventListener('pointerover', e => {
+      const row = e.target.closest?.('[data-mr-card]');
+      clearTimeout(hoverTimer);
+      if (row) hoverTimer = setTimeout(() => prefetchOne(row.dataset.mrCard), 80);
     });
     $('modelReviewQueue')?.addEventListener('input', e => {
       if (!e.target.hasAttribute?.('data-mr-search')) return;
@@ -1126,7 +1191,7 @@
     enter, exit, openCard, refreshList, visible, state, signalsFor, findNearbySignal,
     // S inside the mode (the workbench's save shortcut hands over here): file the selected samples of this card.
     fileFromWorkbench() { void fileSelected(); return false; },
-    fileSelected, armRemark, mineInfo, filingRows, samplePayload, tfDrafts, position, openLedgerPage, closeLedgerPage,
+    fileSelected, armRemark, mineInfo, filingRows, samplePayload, tfDrafts, position, openLedgerPage, closeLedgerPage, markQueueRows, prefetchOne, switchTimes: () => state.switchTimes || [],
     onCardLeft() { state.card = null; state.curId = null; state.drafts = {}; state.mainIsMicro = true; renderQueue(); renderSide(); renderBanner(); renderMacro(); renderGates(); },
     swap, selectMacro, onKey, renderGates, drawGates,
   };

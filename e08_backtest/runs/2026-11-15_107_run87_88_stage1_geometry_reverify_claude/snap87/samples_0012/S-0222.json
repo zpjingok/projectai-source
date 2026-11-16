@@ -1,0 +1,1068 @@
+{
+  "schema_version": 2,
+  "contract_id": "tianqin:CZCE.OI701",
+  "timeframe": "5m",
+  "dataset_id": "live_snapshot:CZCE_OI701_5m_1793357700_long:87c3aa10a5453546",
+  "context": null,
+  "context_note": "",
+  "entry_ma": null,
+  "entry_candles": null,
+  "entry_stop_loss": null,
+  "add_position_points": [],
+  "add_position_stop_losses": [],
+  "ma_segments": [
+    {
+      "id": "live-sync-ma3-1793357700",
+      "period": 3,
+      "start_time": 1793356800,
+      "end_time": 1793357700,
+      "note": "机器识别：深回调 MA5+MA10 共振（MA3 同步拐头段）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793356800,
+          "value": 10313.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793357100,
+          "value": 10317.333333333334,
+          "gap_before": false
+        },
+        {
+          "time": 1793357400,
+          "value": 10324.333333333334,
+          "gap_before": false
+        },
+        {
+          "time": 1793357700,
+          "value": 10336.333333333334,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793356800,
+          "value": 10313.0
+        },
+        {
+          "time": 1793357100,
+          "value": 10317.333333333334
+        },
+        {
+          "time": 1793357400,
+          "value": 10324.333333333334
+        },
+        {
+          "time": 1793357700,
+          "value": 10336.333333333334
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 4,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "pullback_end_evidence",
+      "pre_judgment_end_time": 1793357100,
+      "post_judgment_bar_count": 2
+    },
+    {
+      "id": "live-sync-ma5-1793357700",
+      "period": 5,
+      "start_time": 1793356800,
+      "end_time": 1793357700,
+      "note": "机器识别：深回调 MA5+MA10 共振（MA5 同步拐头段）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793356800,
+          "value": 10316.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793357100,
+          "value": 10316.4,
+          "gap_before": false
+        },
+        {
+          "time": 1793357400,
+          "value": 10319.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793357700,
+          "value": 10327.0,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793356800,
+          "value": 10316.0
+        },
+        {
+          "time": 1793357100,
+          "value": 10316.4
+        },
+        {
+          "time": 1793357400,
+          "value": 10319.6
+        },
+        {
+          "time": 1793357700,
+          "value": 10327.0
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 4,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "pullback_end_evidence",
+      "pre_judgment_end_time": 1793357100,
+      "post_judgment_bar_count": 2
+    },
+    {
+      "id": "live-sync-ma10-1793357700",
+      "period": 10,
+      "start_time": 1793356800,
+      "end_time": 1793357700,
+      "note": "机器识别：深回调 MA5+MA10 共振（MA10 同步拐头段）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793356800,
+          "value": 10322.3,
+          "gap_before": false
+        },
+        {
+          "time": 1793357100,
+          "value": 10321.4,
+          "gap_before": false
+        },
+        {
+          "time": 1793357400,
+          "value": 10321.8,
+          "gap_before": false
+        },
+        {
+          "time": 1793357700,
+          "value": 10324.9,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793356800,
+          "value": 10322.3
+        },
+        {
+          "time": 1793357100,
+          "value": 10321.4
+        },
+        {
+          "time": 1793357400,
+          "value": 10321.8
+        },
+        {
+          "time": 1793357700,
+          "value": 10324.9
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 4,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "pullback_end_evidence",
+      "pre_judgment_end_time": 1793357100,
+      "post_judgment_bar_count": 2
+    },
+    {
+      "id": "live-bg-ma20-1793357700",
+      "period": 20,
+      "start_time": 1793313600,
+      "end_time": 1793357700,
+      "note": "机器识别：顺势骨干 MA20（斜率达标）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793313600,
+          "value": 10228.8,
+          "gap_before": false
+        },
+        {
+          "time": 1793313900,
+          "value": 10231.45,
+          "gap_before": false
+        },
+        {
+          "time": 1793314200,
+          "value": 10233.4,
+          "gap_before": false
+        },
+        {
+          "time": 1793314500,
+          "value": 10235.45,
+          "gap_before": false
+        },
+        {
+          "time": 1793350800,
+          "value": 10240.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793351100,
+          "value": 10243.7,
+          "gap_before": false
+        },
+        {
+          "time": 1793351400,
+          "value": 10248.85,
+          "gap_before": false
+        },
+        {
+          "time": 1793351700,
+          "value": 10253.45,
+          "gap_before": false
+        },
+        {
+          "time": 1793352000,
+          "value": 10257.95,
+          "gap_before": false
+        },
+        {
+          "time": 1793352300,
+          "value": 10262.5,
+          "gap_before": false
+        },
+        {
+          "time": 1793352600,
+          "value": 10267.45,
+          "gap_before": false
+        },
+        {
+          "time": 1793352900,
+          "value": 10273.75,
+          "gap_before": false
+        },
+        {
+          "time": 1793353200,
+          "value": 10279.2,
+          "gap_before": false
+        },
+        {
+          "time": 1793353500,
+          "value": 10284.2,
+          "gap_before": false
+        },
+        {
+          "time": 1793353800,
+          "value": 10287.8,
+          "gap_before": false
+        },
+        {
+          "time": 1793354100,
+          "value": 10291.35,
+          "gap_before": false
+        },
+        {
+          "time": 1793354400,
+          "value": 10293.45,
+          "gap_before": false
+        },
+        {
+          "time": 1793354700,
+          "value": 10295.2,
+          "gap_before": false
+        },
+        {
+          "time": 1793355000,
+          "value": 10297.0,
+          "gap_before": false
+        },
+        {
+          "time": 1793356200,
+          "value": 10298.9,
+          "gap_before": false
+        },
+        {
+          "time": 1793356500,
+          "value": 10301.1,
+          "gap_before": false
+        },
+        {
+          "time": 1793356800,
+          "value": 10303.7,
+          "gap_before": false
+        },
+        {
+          "time": 1793357100,
+          "value": 10307.65,
+          "gap_before": false
+        },
+        {
+          "time": 1793357400,
+          "value": 10311.95,
+          "gap_before": false
+        },
+        {
+          "time": 1793357700,
+          "value": 10314.75,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793313600,
+          "value": 10228.8
+        },
+        {
+          "time": 1793313900,
+          "value": 10231.45
+        },
+        {
+          "time": 1793314200,
+          "value": 10233.4
+        },
+        {
+          "time": 1793314500,
+          "value": 10235.45
+        },
+        {
+          "time": 1793350800,
+          "value": 10240.0
+        },
+        {
+          "time": 1793351100,
+          "value": 10243.7
+        },
+        {
+          "time": 1793351400,
+          "value": 10248.85
+        },
+        {
+          "time": 1793351700,
+          "value": 10253.45
+        },
+        {
+          "time": 1793352000,
+          "value": 10257.95
+        },
+        {
+          "time": 1793352300,
+          "value": 10262.5
+        },
+        {
+          "time": 1793352600,
+          "value": 10267.45
+        },
+        {
+          "time": 1793352900,
+          "value": 10273.75
+        },
+        {
+          "time": 1793353200,
+          "value": 10279.2
+        },
+        {
+          "time": 1793353500,
+          "value": 10284.2
+        },
+        {
+          "time": 1793353800,
+          "value": 10287.8
+        },
+        {
+          "time": 1793354100,
+          "value": 10291.35
+        },
+        {
+          "time": 1793354400,
+          "value": 10293.45
+        },
+        {
+          "time": 1793354700,
+          "value": 10295.2
+        },
+        {
+          "time": 1793355000,
+          "value": 10297.0
+        },
+        {
+          "time": 1793356200,
+          "value": 10298.9
+        },
+        {
+          "time": 1793356500,
+          "value": 10301.1
+        },
+        {
+          "time": 1793356800,
+          "value": 10303.7
+        },
+        {
+          "time": 1793357100,
+          "value": 10307.65
+        },
+        {
+          "time": 1793357400,
+          "value": 10311.95
+        },
+        {
+          "time": 1793357700,
+          "value": 10314.75
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 25,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "trend_context",
+      "pre_judgment_end_time": 1793357100,
+      "post_judgment_bar_count": 2
+    },
+    {
+      "id": "live-bg-ma35-1793357700",
+      "period": 35,
+      "start_time": 1793313600,
+      "end_time": 1793357700,
+      "note": "机器识别：顺势骨干 MA35（斜率达标）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793313600,
+          "value": 10229.57142857143,
+          "gap_before": false
+        },
+        {
+          "time": 1793313900,
+          "value": 10230.371428571429,
+          "gap_before": false
+        },
+        {
+          "time": 1793314200,
+          "value": 10230.485714285714,
+          "gap_before": false
+        },
+        {
+          "time": 1793314500,
+          "value": 10231.028571428571,
+          "gap_before": false
+        },
+        {
+          "time": 1793350800,
+          "value": 10232.942857142858,
+          "gap_before": false
+        },
+        {
+          "time": 1793351100,
+          "value": 10234.285714285714,
+          "gap_before": false
+        },
+        {
+          "time": 1793351400,
+          "value": 10235.285714285714,
+          "gap_before": false
+        },
+        {
+          "time": 1793351700,
+          "value": 10236.457142857143,
+          "gap_before": false
+        },
+        {
+          "time": 1793352000,
+          "value": 10237.685714285713,
+          "gap_before": false
+        },
+        {
+          "time": 1793352300,
+          "value": 10239.228571428572,
+          "gap_before": false
+        },
+        {
+          "time": 1793352600,
+          "value": 10241.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793352900,
+          "value": 10244.914285714285,
+          "gap_before": false
+        },
+        {
+          "time": 1793353200,
+          "value": 10248.057142857142,
+          "gap_before": false
+        },
+        {
+          "time": 1793353500,
+          "value": 10251.228571428572,
+          "gap_before": false
+        },
+        {
+          "time": 1793353800,
+          "value": 10254.142857142857,
+          "gap_before": false
+        },
+        {
+          "time": 1793354100,
+          "value": 10257.028571428571,
+          "gap_before": false
+        },
+        {
+          "time": 1793354400,
+          "value": 10260.657142857142,
+          "gap_before": false
+        },
+        {
+          "time": 1793354700,
+          "value": 10263.971428571429,
+          "gap_before": false
+        },
+        {
+          "time": 1793355000,
+          "value": 10267.142857142857,
+          "gap_before": false
+        },
+        {
+          "time": 1793356200,
+          "value": 10270.285714285714,
+          "gap_before": false
+        },
+        {
+          "time": 1793356500,
+          "value": 10273.342857142858,
+          "gap_before": false
+        },
+        {
+          "time": 1793356800,
+          "value": 10277.285714285714,
+          "gap_before": false
+        },
+        {
+          "time": 1793357100,
+          "value": 10281.114285714286,
+          "gap_before": false
+        },
+        {
+          "time": 1793357400,
+          "value": 10285.142857142857,
+          "gap_before": false
+        },
+        {
+          "time": 1793357700,
+          "value": 10289.485714285714,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793313600,
+          "value": 10229.57142857143
+        },
+        {
+          "time": 1793313900,
+          "value": 10230.371428571429
+        },
+        {
+          "time": 1793314200,
+          "value": 10230.485714285714
+        },
+        {
+          "time": 1793314500,
+          "value": 10231.028571428571
+        },
+        {
+          "time": 1793350800,
+          "value": 10232.942857142858
+        },
+        {
+          "time": 1793351100,
+          "value": 10234.285714285714
+        },
+        {
+          "time": 1793351400,
+          "value": 10235.285714285714
+        },
+        {
+          "time": 1793351700,
+          "value": 10236.457142857143
+        },
+        {
+          "time": 1793352000,
+          "value": 10237.685714285713
+        },
+        {
+          "time": 1793352300,
+          "value": 10239.228571428572
+        },
+        {
+          "time": 1793352600,
+          "value": 10241.6
+        },
+        {
+          "time": 1793352900,
+          "value": 10244.914285714285
+        },
+        {
+          "time": 1793353200,
+          "value": 10248.057142857142
+        },
+        {
+          "time": 1793353500,
+          "value": 10251.228571428572
+        },
+        {
+          "time": 1793353800,
+          "value": 10254.142857142857
+        },
+        {
+          "time": 1793354100,
+          "value": 10257.028571428571
+        },
+        {
+          "time": 1793354400,
+          "value": 10260.657142857142
+        },
+        {
+          "time": 1793354700,
+          "value": 10263.971428571429
+        },
+        {
+          "time": 1793355000,
+          "value": 10267.142857142857
+        },
+        {
+          "time": 1793356200,
+          "value": 10270.285714285714
+        },
+        {
+          "time": 1793356500,
+          "value": 10273.342857142858
+        },
+        {
+          "time": 1793356800,
+          "value": 10277.285714285714
+        },
+        {
+          "time": 1793357100,
+          "value": 10281.114285714286
+        },
+        {
+          "time": 1793357400,
+          "value": 10285.142857142857
+        },
+        {
+          "time": 1793357700,
+          "value": 10289.485714285714
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 25,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "trend_context",
+      "pre_judgment_end_time": 1793357100,
+      "post_judgment_bar_count": 2
+    },
+    {
+      "id": "live-bg-ma60-1793357700",
+      "period": 60,
+      "start_time": 1793313600,
+      "end_time": 1793357700,
+      "note": "机器识别：顺势骨干 MA60（斜率达标）",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1793313600,
+          "value": 10242.55,
+          "gap_before": false
+        },
+        {
+          "time": 1793313900,
+          "value": 10242.483333333334,
+          "gap_before": false
+        },
+        {
+          "time": 1793314200,
+          "value": 10242.283333333333,
+          "gap_before": false
+        },
+        {
+          "time": 1793314500,
+          "value": 10242.166666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1793350800,
+          "value": 10242.666666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1793351100,
+          "value": 10242.916666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1793351400,
+          "value": 10243.15,
+          "gap_before": false
+        },
+        {
+          "time": 1793351700,
+          "value": 10243.75,
+          "gap_before": false
+        },
+        {
+          "time": 1793352000,
+          "value": 10244.416666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1793352300,
+          "value": 10245.133333333333,
+          "gap_before": false
+        },
+        {
+          "time": 1793352600,
+          "value": 10245.8,
+          "gap_before": false
+        },
+        {
+          "time": 1793352900,
+          "value": 10246.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793353200,
+          "value": 10247.216666666667,
+          "gap_before": false
+        },
+        {
+          "time": 1793353500,
+          "value": 10248.166666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1793353800,
+          "value": 10248.816666666668,
+          "gap_before": false
+        },
+        {
+          "time": 1793354100,
+          "value": 10249.6,
+          "gap_before": false
+        },
+        {
+          "time": 1793354400,
+          "value": 10250.583333333334,
+          "gap_before": false
+        },
+        {
+          "time": 1793354700,
+          "value": 10251.683333333332,
+          "gap_before": false
+        },
+        {
+          "time": 1793355000,
+          "value": 10252.666666666666,
+          "gap_before": false
+        },
+        {
+          "time": 1793356200,
+          "value": 10253.466666666667,
+          "gap_before": false
+        },
+        {
+          "time": 1793356500,
+          "value": 10254.366666666667,
+          "gap_before": false
+        },
+        {
+          "time": 1793356800,
+          "value": 10255.316666666668,
+          "gap_before": false
+        },
+        {
+          "time": 1793357100,
+          "value": 10256.3,
+          "gap_before": false
+        },
+        {
+          "time": 1793357400,
+          "value": 10257.85,
+          "gap_before": false
+        },
+        {
+          "time": 1793357700,
+          "value": 10260.016666666666,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1793313600,
+          "value": 10242.55
+        },
+        {
+          "time": 1793313900,
+          "value": 10242.483333333334
+        },
+        {
+          "time": 1793314200,
+          "value": 10242.283333333333
+        },
+        {
+          "time": 1793314500,
+          "value": 10242.166666666666
+        },
+        {
+          "time": 1793350800,
+          "value": 10242.666666666666
+        },
+        {
+          "time": 1793351100,
+          "value": 10242.916666666666
+        },
+        {
+          "time": 1793351400,
+          "value": 10243.15
+        },
+        {
+          "time": 1793351700,
+          "value": 10243.75
+        },
+        {
+          "time": 1793352000,
+          "value": 10244.416666666666
+        },
+        {
+          "time": 1793352300,
+          "value": 10245.133333333333
+        },
+        {
+          "time": 1793352600,
+          "value": 10245.8
+        },
+        {
+          "time": 1793352900,
+          "value": 10246.6
+        },
+        {
+          "time": 1793353200,
+          "value": 10247.216666666667
+        },
+        {
+          "time": 1793353500,
+          "value": 10248.166666666666
+        },
+        {
+          "time": 1793353800,
+          "value": 10248.816666666668
+        },
+        {
+          "time": 1793354100,
+          "value": 10249.6
+        },
+        {
+          "time": 1793354400,
+          "value": 10250.583333333334
+        },
+        {
+          "time": 1793354700,
+          "value": 10251.683333333332
+        },
+        {
+          "time": 1793355000,
+          "value": 10252.666666666666
+        },
+        {
+          "time": 1793356200,
+          "value": 10253.466666666667
+        },
+        {
+          "time": 1793356500,
+          "value": 10254.366666666667
+        },
+        {
+          "time": 1793356800,
+          "value": 10255.316666666668
+        },
+        {
+          "time": 1793357100,
+          "value": 10256.3
+        },
+        {
+          "time": 1793357400,
+          "value": 10257.85
+        },
+        {
+          "time": 1793357700,
+          "value": 10260.016666666666
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 25,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "trend_context",
+      "pre_judgment_end_time": 1793357100,
+      "post_judgment_bar_count": 2
+    }
+  ],
+  "main_judgment_time": 1793357100,
+  "entry_time": 1793357700,
+  "entry_price_mode": "close",
+  "exit_ma": null,
+  "exit_candles": null,
+  "exit_time": null,
+  "exit_price_mode": "close",
+  "direction": "long",
+  "category": "pending",
+  "outcome": "success",
+  "note": "[Tier 2 · 观察哨（连三同色防追高拦截）] 菜籽油 OI2701 (CZCE.OI701) 5m 做多 | 深回调 MA5+MA10 共振 + T2_回调突破 | 扇宽峰值 P=2.83 ATR -> 谷底 0.46 ATR (塌缩比 0.16) -> 当前 E=0.78 ATR | K线实体=1.08 ATR",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    }
+  ],
+  "entry_region": null,
+  "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": ""
+  },
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "purpose": "entry",
+  "research_object": "ma",
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "entry",
+    "research_object": "ma",
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "entry_price": 10350.0,
+  "exit_price": null,
+  "entry_feature_cutoff": "decision_bar_close",
+  "exit_feature_cutoff": null,
+  "feature_cutoff": "decision_bar_close",
+  "decision_time": 1793357700,
+  "source": "Tianqin",
+  "id": "S-0222",
+  "strategy_id": "STR-V2-0012",
+  "revision": 2,
+  "deleted": true,
+  "created_at": "2026-11-02T15:35:58.088359Z",
+  "updated_at": "2026-11-07T22:54:44.073383Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/datasets/live_snapshot_CZCE_OI701_5m_1793357700_long_87c3aa10a5453546-b97f9d5a07b081a4976fc2bd.json",
+  "source_manifest": null,
+  "source_paths": [],
+  "time_basis": null,
+  "aggregation_policy": null,
+  "review_flags": [],
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested",
+  "deleted_at": "2026-11-07T22:54:44.073373Z"
+}
