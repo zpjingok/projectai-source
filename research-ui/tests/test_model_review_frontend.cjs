@@ -118,7 +118,8 @@ const ui = ctx.ModelReviewUI;
   assert.equal(loads[0].opts.strategyId, 'STR-V2-0012', 'reviews draw with the entry-MA pens');
   assert.match(el('modelReviewSide').innerHTML, /-1\.00R/, 'the model trade shows before any rating');
   assert.equal(el('modelReviewOpenWbBtn').hidden, false, 'the top-bar Open in the workbench button shows while a card is open (ZPJ 2026-11-09)');
-  assert.match(el('modelReviewSide').innerHTML, /mr-file-btn[\s\S]*File selected[\s\S]*mr-next-btn/, 'big File selected / Next buttons');
+  assert.match(el('modelReviewSide').innerHTML, /mr-title-row[\s\S]*mr-card-title[\s\S]*mr-next-btn mr-next-top[\s\S]*💾 保存 <kbd>S<\/kbd>[\s\S]*data-mr-act="nicetrend"/, 'Next on the title line; one 💾 save; To NiceTrend (ZPJ 2026-11-16)');
+  assert.doesNotMatch(el('modelReviewSide').innerHTML, /mr-side-bot/, 'no bottom bar any more');
   assert.match(el('modelReviewSide').innerHTML, /-1\.00R · -10\.00%/, 'return % beside R: -1R x risk 1 / entry 10 = -10% (ZPJ 2026-11-09)');
   assert.match(el('modelReviewQueue').innerHTML, /<b>甲<\/b> <span class="mr-dir short">空/, 'mockup-style direction tag (ZPJ 2026-11-09)');
   assert.match(el('modelReviewQueue').innerHTML, /mr-tabs[\s\S]*Review[\s\S]*data-mr-act="ledger-page"[\s\S]*Paper ledger/, 'Review / Paper ledger tabs');
@@ -160,7 +161,12 @@ const ui = ctx.ModelReviewUI;
   ui.state.filters.dir = 'long';
   assert.deepEqual(ui.visible().map(c => c.id), [cards[1].id]);
   ui.state.filters.dir = 'all';
-  assert.equal(ui.fileFromWorkbench(), false, 'S inside the mode does not file yet');
+  assert.equal(ui.fileFromWorkbench(), false, 'S inside the mode = 💾 save this card (no sample filed)');
+  await new Promise(r => setTimeout(r, 0)); await new Promise(r => setTimeout(r, 0));
+  const saved = JSON.parse(calls.filter(c => c.method === 'POST').at(-1).body);
+  assert.ok(calls.filter(c => c.method === 'POST').at(-1).url.endsWith('/judgment'));
+  assert.equal(saved.label, 'question', 'a bookmarked card stays bookmarked when saved');
+  assert.ok('entry_rating' in saved && 'exit_rating' in saved, 'ratings go with every save');
 
   // T swap: the macro TF becomes the main chart (no card overlay there), each TF keeps its own draft, the small chart shows the other TF.
   assert.equal(macroCalls.at(-1).ds, 'tianqin_live_chart:m60', 'the small chart shows the macro TF');

@@ -2522,3 +2522,56 @@ span.evo-tf{display:inline-block}
 /* 模型复盘切卡耗时读数 + 载入中又点的下一张（ZPJ 2026-11-15） */
 .mr-switch-time{margin-left:8px;font-size:11px;color:#94a3b8;font-weight:400;white-space:nowrap}
 .mr-row.pending{outline:1px dashed #60a5fa;outline-offset:-1px}
+
+/* 模型复盘：入场 / 离场评价 + 转入 NiceTrend（ZPJ 2026-11-16） */
+.mr-ratings{padding:8px 8px 6px!important}
+.mr-ratings .mr-rate-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.mr-ratings .mr-rate-head .mr-title{margin:0}
+.mr-ratings .mr-rate-tip{font-size:11px;color:#94a3b8}
+.mr-ratings .mr-rate-row{position:relative;display:flex;flex-direction:column;gap:4px;padding:5px 0 6px}
+.mr-ratings .mr-rate-row + .mr-rate-row::before{content:"";position:absolute;left:0;right:0;top:0;border-top:1px dashed var(--line)}
+.mr-ratings .mr-rate-name{display:flex;align-items:baseline;gap:5px;height:16px;line-height:16px}
+.mr-ratings .mr-rate-name b{font-size:12px;color:#1e293b}
+.mr-ratings .mr-rate-name small{font-size:11px;color:#64748b}
+.mr-ratings .mr-rate-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.mr-ratings .mr-rate{--c:#64748b;--bg:#f1f5f9;display:grid;grid-template-columns:auto 1fr;grid-template-rows:16px 16px;column-gap:5px;align-items:center;text-align:left;box-sizing:border-box;height:44px;
+  min-width:0;padding:5px 7px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);cursor:pointer;
+  transition:background .12s,border-color .12s,box-shadow .12s,color .12s}
+/* each button keeps its own colour (ZPJ 2026-11-16): light tint when not chosen, solid when chosen */
+.mr-ratings .mr-rate.good{--c:#16a34a;--bg:#dcfce7;--bd:#86efac;--hv:#bbf7d0;--tx:#166534}
+.mr-ratings .mr-rate.not_good{--c:#dc2626;--bg:#fee2e2;--bd:#fca5a5;--hv:#fecaca;--tx:#991b1b}
+.mr-ratings .mr-rate.not_sure{--c:#d97706;--bg:#fef9c3;--bd:#fde047;--hv:#fef08a;--tx:#854d0e}
+.mr-ratings .mr-rate-ic{grid-row:1 / span 2;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+  background:#fff;color:var(--c);font-size:12px;font-weight:700;line-height:1}
+.mr-ratings .mr-rate-en{font-size:12px;line-height:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr-ratings .mr-rate-zh{font-size:11px;line-height:16px;color:var(--tx);opacity:.8;white-space:nowrap}
+.mr-ratings .mr-rate:not(:disabled):not(.sel):hover{border-color:var(--c);background:var(--hv)}
+.mr-ratings .mr-rate:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.mr-ratings .mr-rate.good.sel,.mr-ratings .mr-rate.not_good.sel,.mr-ratings .mr-rate.not_sure.sel{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.18)}
+.mr-ratings .mr-rate.sel .mr-rate-zh{color:#fff;opacity:.9}
+.mr-ratings .mr-rate.sel .mr-rate-ic{background:rgba(255,255,255,.22);color:#fff}
+.mr-ratings .mr-rate:disabled{cursor:default}
+.mr-ratings .mr-rate-row.off .mr-rate-seg{opacity:.35;filter:grayscale(1)}
+.mr-ratings .mr-rate-wait{position:absolute;left:0;right:0;top:calc(50% + 9px);transform:translateY(-50%);text-align:center;font-size:11.5px;color:#475569;pointer-events:none}
+.mr-ratings .mr-rate-wait::before{content:'';position:absolute;inset:-3px 18%;z-index:-1;background:rgba(255,255,255,.92);border-radius:999px}
+.mr-nice .mr-nice-row{display:flex;align-items:center;gap:6px;font-size:12px;padding:2px 0;border-bottom:1px dashed var(--line)}
+.mr-nice .mr-nice-row.cur{font-weight:600}
+.mr-nice .mr-nice-rate{white-space:nowrap;color:#475569}
+.mr-nice .mr-nice-note{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-q-rate{font-size:10px;color:#475569;margin-right:3px;white-space:nowrap}
+/* hypothesis callouts collapsed to one line by default (ZPJ 2026-11-16) */
+.mr-hyp{margin-top:4px;border-left:3px solid #3b82f6;border-radius:0 6px 6px 0;background:#f8fafc;font-size:11.5px;color:#475569}
+.mr-hyp summary{display:flex;align-items:baseline;gap:4px;padding:4px 6px;cursor:pointer;list-style:none;white-space:nowrap;overflow:hidden}
+.mr-hyp summary::-webkit-details-marker{display:none}
+.mr-hyp summary::before{content:'▸';flex-shrink:0;color:#94a3b8;transition:transform .12s}
+.mr-hyp[open] summary::before{transform:rotate(90deg)}
+.mr-hyp summary b{color:#1e293b;flex-shrink:0}
+.mr-hyp .mr-hyp-title{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mr-hyp[open] summary{white-space:normal}
+.mr-hyp[open] summary .mr-hyp-title{display:none}
+.mr-hyp .mr-hyp-body{padding:0 8px 6px 16px;line-height:1.5;white-space:normal}
+/* Next on the side panel's title line, right-aligned (ZPJ 2026-11-16) */
+.mr-side .mr-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mr-side .mr-title-row .mr-card-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mr-side .mr-next-btn.mr-next-top{width:auto;flex-shrink:0;padding:4px 10px;font-size:9.5pt;white-space:nowrap;border-radius:7px}
+.mr-side .mr-next-btn.mr-next-top .mr-zh{color:#dce7fb}

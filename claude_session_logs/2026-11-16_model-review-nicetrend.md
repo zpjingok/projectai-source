@@ -1,0 +1,36 @@
+# 2026-11-16 模型复盘落档改成「评价 + 转入 NiceTrend」（ZPJ 要求，Claude 改研究台）
+
+## ZPJ 要什么
+- 原来两个保存按钮（「💾 保存备注与当前标注」+「File selected 存入所选」）用着乱，只想点一次保存。
+- 模型复盘落档进他手画的 STR-V2-0015 NiceTrend；样本 JSON 带模型信号信息。
+- 一段行情多次触发信号：每个信号先分别备注好（入场 / 离场分开评 Good / Not good / Not sure），再勾选一起转入 NiceTrend。
+- D-44 改：ZPJ「当时功能设计考虑不成熟」；Good / Not good / Not sure 的意思他确认（见 DECISIONS D-44）。
+
+## 查到的旧问题（已随改动解决）
+- 存备注会顺带把卡标成 📌（改：只有 Q / 疑问标签才 📌）。
+- 「存入所选」默认不勾、按钮灰；只用过 5 次；同一张卡点两次会存出重复样本；样本里取的是上次已保存的备注。
+- 存下的样本不带任何模型信息（服务端把 model_review 去掉了，只能从 filings.jsonl 反查）。
+
+## 现在
+- 每张卡：入场 / 离场评价两行 + 疑问 / 备注 + 一个「💾 保存（S）」。队列多一档「Noted 已评/备注」，行上显示「入✓出✗」和「✓NT」。
+- 「To NiceTrend」块：同段信号列表（触发前后 80 根，可「范围扩大」）、勾选、「转入 NiceTrend（N 个信号）」；已在案例的卡显示「已在 STR-V2-0015/S-xxxx」，再转 = 更新。
+- 案例：画笔合并去重（机器笔不带），`model_review.signals` 每个信号一条（含评价、备注、模型入场 / 止损 / 结果、条件、H-xx），注明模型结果只作记录不作入场特征；存完按行情演变规则同步到好K / S-Trend / 危险K / 均线离场。
+- 只同周期：别的周期的同段信号不列，要另转一个那个周期的案例。
+
+## 验证
+- Python：新 `tests/test_model_review_nicetrend.py` 4 项（评价 / 不自动 📌、没画笔拒绝、单信号成案例带模型信息并同步子研究、再转不重复、两个真实同段信号进一个案例各自保留评价），全部 556 项通过。临时研究根，不碰真样本。
+- 前端：新 `tests/test_model_review_nicetrend.cjs`，改 `test_model_review_frontend.cjs`（按钮、S 键）；全过。
+- 无头浏览器只读 8780（写请求拦截）：沪镍 10m 卡显示评价两行、「💾 保存 S」、同段 5 个信号（11-13 21:40 ~ 11-16 13:40），旧「存入所选」不见；真正的保存 / 转入要 ZPJ 在页面上点一次确认。
+- 生效：`model_review.py` 热加载已生效；前端刷新（model-review.js v29、styles.css v24）。
+
+## 文件
+- `research-ui/model_review.py`、`research-ui/static/model-review.js`、`static/styles.css`、`static/index.html`、`research-ui/CLAUDE.md`、`knowledge/DECISIONS.md`（D-44 改、D-63）
+- 测试：新 `research-ui/tests/test_model_review_nicetrend.py`、`tests/test_model_review_nicetrend.cjs`；改 `tests/test_model_review_frontend.cjs`
+
+## 追加：评价区美化（ZPJ「这块区域的 ui 帮忙美化一下」）
+- 每行「Entry 入场 / Exit 离场」在上，下面三格等宽分段按钮：圆形图标 ✓ / ✕ / ? + 英文 + 中文小字；选中整格填色（绿 / 红 / 灰），没选白底、图标带浅色底；悬停描边。没平仓时离场那行变灰，中间写「还没平仓 · 平仓后再评」。标题右侧小字「点了就存 · 再点取消」。
+- 第一版把行名放左边，「Not good」被截成「Not g…」，改成行名在上、按钮占满整行。无头浏览器截了持仓中 / 已平仓 / 未评三种状态核对（只改页面显示，没存）。model-review.js v30、styles.css v26；前端测试全过。
+- 追加（ZPJ「两排行高不一样」）：量过真实页面，原来入场 73.4 px / 离场 74.4 px（分隔虚线占 1 px），按钮内英文 12 px、中文 10.5 px 行高也不同。改：分隔线改成不占高度的 ::before；按钮固定 44 px、两行字各 16 px 行高（中文 11 px）；行名 16 px。现在两排都是 75 px。styles.css v27。
+- 追加（ZPJ「三个按钮分别加个底色」）：Good 浅绿底、Not good 浅红底、Not sure 浅黄底（边框同色系），选中 = 同色实心 + 白字（Not sure 选中是琥珀黄，原来是灰）；图标改白底圆。styles.css v28。
+- 追加（ZPJ「Next → Space 下一张放到首部，加权指数右边右对齐」）：Next 按钮挪到右栏标题行（如「沪镍加权指数」）右侧右对齐，底部那条按钮栏去掉；Space 快捷键不变。model-review.js v31、styles.css v29；测试改 `test_model_review_frontend.cjs`（按钮在标题行、没有底栏），前端全过。
+- 追加（ZPJ「假说解释文字默认缩起来，太长把下面按钮挤下去」）：疑问块里匹配到的假说（如 H-05 / H-06）改成默认收起的一行（▸ 编号 + 简短状态 · 标题，过长省略），点开看全文；同一张卡展开过的，面板重画后保持展开（`state.hypOpen`，toggle 事件捕获）。实测收起 26 px、展开 256 px。model-review.js v33、styles.css v30；前端测试全过。

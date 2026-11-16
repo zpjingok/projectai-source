@@ -40,6 +40,8 @@
 - 提速（缓存 + 304）、K线研究独立标签、已存样本卡两行、行情演变 Add stage 修好 + 边框吸附、Esc 只退出工具不清空、好K框挨着画不互相替换、「全部带入」、右键 / Shift+拖 复制时间、模型复盘切信号提速（约 0.2 s → 0.1 s，悬停预取）。细节 `claude_session_logs/2026-11-15_workbench-speed.md`、`2026-11-15_sample-card-compact.md`；约定见 `research-ui/CLAUDE.md`。
 - `test_model_review` 全部 13 项单测已通过（`hypotheses.json` 状态名已由 antigravity 对齐白名单，`make_kbar_strend_round1.py` 已加 `if not dst.exists()` 防覆盖保护）。
 
+- 11-16 模型复盘落档改了：入场 / 离场分开评 Good / Not good / Not sure，一个「💾 保存（S）」，同段信号勾选「转入 NiceTrend」（STR-V2-0015 一个案例，带模型信号信息）。D-44 改、D-63；细节 `claude_session_logs/2026-11-16_model-review-nicetrend.md`。
+
 ## 找东西
 - 决定 `knowledge/DECISIONS.md`；结论和想法池 `knowledge/FINDINGS.md`；假说 `strategy-research-v2/MR-模型复盘/hypotheses.json`。
 - run 编号 `e08_backtest/runs/RUN_REGISTRY.md`（下一个号以表尾为准）；老引擎 `knowledge/OLD_ENGINES_ARCHIVE.md`。

@@ -27,7 +27,7 @@
     sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
     trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中',
   };
-  const state = { on: false, list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pair: 'all', pos: 'all', q: '' },
+  const state = { nice: {}, on: false, list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pair: 'all', pos: 'all', q: '' },
     curId: null, card: null, loadingId: null, saving: false, timer: null, custom: loadCustom(),
     // Two charts: the main one (drawn on) and the small one. mainIsMicro=false after T swaps the macro TF into the main chart.
     macroIdx: 0, mainIsMicro: true, macroOpen: true, drafts: {},
@@ -211,7 +211,7 @@
       <div class="mr-seg">${seg('track', 'all', 'All', '', countTrk('all'))}${seg('track', 'r48', '⚡R48', '现役S3', countTrk('r48'))}${seg('track', '3gear', '⚙️3Gear', '三档齿轮', countTrk('3gear'))}${seg('track', 'h05', '🌿H05', '深扇区', countTrk('h05'))}${seg('track', 'g10m', '⏱️10m', '10m齿轮', countTrk('g10m'))}${seg('track', 'cap7', '🛡️Cap7', '主组合', countTrk('cap7'))}${seg('track', 'g1', 'G1', 'MA10', countTrk('g1'))}${seg('track', 'g2', 'G2', 'MA20', countTrk('g2'))}${seg('track', 'g3', 'G3', 'MA35', countTrk('g3'))}</div>
       <div class="mr-seg">${seg('pos', 'all', 'All', '', null)}${seg('pos', 'open', 'Open', '持仓中', count(c => position(c)?.status === 'open'))}${seg('pos', 'closed', 'Closed', '已平', count(c => position(c)?.status === 'closed'))}${seg('pos', 'none', 'None', '未入账', count(c => !position(c)))}</div>
       <div class="mr-seg">${seg('dir', 'all', 'All', '', winPool.length)}${seg('dir', 'long', 'Long', '多', count(c => c.direction === 'long'))}${seg('dir', 'short', 'Short', '空', count(c => c.direction === 'short'))}</div>
-      <div class="mr-seg">${seg('status', 'todo', 'Unmarked', '未标', count(c => c.status === 'todo'))}${seg('status', 'judged', 'Bookmarked', '📌有疑问', count(c => c.status === 'judged'))}${seg('status', 'all', 'All', '', null)}</div>
+      <div class="mr-seg">${seg('status', 'todo', 'Unmarked', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', 'Noted', '已评/备注', count(c => c.status === 'noted'))}${seg('status', 'judged', 'Bookmarked', '📌有疑问', count(c => c.status === 'judged'))}${seg('status', 'all', 'All', '', null)}</div>
       <input type="search" class="mr-search" data-mr-search value="${esc(f.q || '')}" placeholder="⌕ 搜索品种、代码或周期 · search" autocomplete="off">
       <select data-mr-select="symbol"><option value="all">All</option>${symbols.map(s => `<option value="${esc(s)}" ${f.symbol === s ? 'selected' : ''}>${esc(s.replace('KQ.i@', ''))} ${esc(shortName(all.find(c => c.symbol === s)?.name))}</option>`).join('')}</select>
       <select data-mr-select="pair"><option value="all">All</option>${pairs.map(p => `<option value="${esc(p)}" ${f.pair === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
@@ -234,7 +234,7 @@
       list += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
         <span class="mr-time">${esc(wallDt(c.signal_time).slice(11))}</span>
         <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${h05Badge}${g10mBadge}${gBadge}${npBadge}${mcBadge}${esc(pairText(c))}</span></span>
-        <span class="mr-state">${qBadge}<span class="mr-dot ${c.label || ''}"></span>${c.status === 'filed' ? ' ✓' : ''}<br>${res}</span></button>`;
+        <span class="mr-state">${qBadge}${c.entry_rating || c.exit_rating ? `<span class="mr-q-rate" title="入场 / 离场评价">入${ratingShort(c.entry_rating) || '–'}出${ratingShort(c.exit_rating) || '–'}</span>` : ''}${c.nicetrend ? `<span class="up" title="已在 ${esc(c.nicetrend)}"> ✓NT</span>` : ''}<span class="mr-dot ${c.label || ''}"></span>${c.status === 'filed' ? ' ✓' : ''}<br>${res}</span></button>`;
     }
     if (!rows.length) list += `<div class="empty-copy">${state.list ? '当前筛选下没有事件 · Nothing for this filter' : '正在读取…'}</div>`;
     // while the search box has focus, only the rows change (keeps focus and IME composition)
@@ -443,7 +443,8 @@
     const draftMarks = serializeDraftMarks() || prev.draft_marks || null;
     const body = label === 'clear'
       ? { label: 'clear', reasons: [], note: '', hypothesis_id: null, remark_entry_time: remark, draft_marks: null }
-      : { label, reasons: extra.reasons ?? (prev.reasons || []), note: extra.note ?? liveNote, hypothesis_id: extra.hypothesis_id !== undefined ? extra.hypothesis_id : liveHyp, remark_entry_time: remark, draft_marks: draftMarks };
+      : { label, reasons: extra.reasons ?? (prev.reasons || []), note: extra.note ?? liveNote, hypothesis_id: extra.hypothesis_id !== undefined ? extra.hypothesis_id : liveHyp, remark_entry_time: remark, draft_marks: draftMarks,
+          entry_rating: extra.entry_rating !== undefined ? extra.entry_rating : (prev.entry_rating ?? null), exit_rating: extra.exit_rating !== undefined ? extra.exit_rating : (prev.exit_rating ?? null) };
     state.saving = true; renderSide();
     try {
       const next = await api('/api/model-review/cards/' + encodeURIComponent(card.card_id) + '/judgment', { method: 'POST', body: JSON.stringify(body) });
@@ -456,6 +457,15 @@
     finally { state.saving = false; renderSide(); renderBanner(); }
   }
 
+  // 📌 only from Q / Bookmark / a question tag (ZPJ 2026-11-16): notes, ratings and pens save without bookmarking.
+  const keepLabel = () => (state.card?.judgment?.label === 'question' ? 'question' : 'note');
+  // 💾 保存 (S): this card's notes, ratings and pens (the one save button of a card).
+  async function saveCard() {
+    if (!state.card) return false;
+    const ok = await postJudgment(keepLabel(), { note: String($('mrNote')?.value || '').trim() });
+    if (ok) { root.ResearchUI?.clearModelReviewDirty?.(); toast('✓ 已保存这张卡的评价、备注和画笔 · 可以切下一张'); }
+    return ok;
+  }
   function nextCard() {
     const rows = visible(), i = rows.findIndex(c => c.id === state.curId), next = rows[i + 1];
     if (next) void openCard(next.id, { light: true }); else toast('已是最后一张 · Last card');
@@ -588,6 +598,83 @@
     return { ...base, post_entry_evolution: { state: f.evoState, direction_mode: 'auto', linked_entry: null },
       ma_segments: segsOf(d, ['post_entry_evolution']).map(seg).concat(bg) };
   }
+  // ---- entry / exit ratings (ZPJ 2026-11-16, D-44 revised): good = looks like the way I trade, the entry / exit I want;
+  // not good = it does not (a counter-example); not sure = can't tell. Click again to unset. Saved at once.
+  const RATING_LABELS = [['good', 'Good', '符合', '✓'], ['not_good', 'Not good', '不符合', '✕'], ['not_sure', 'Not sure', '拿不准', '?']];
+  const ratingShort = v => ({ good: '✓', not_good: '✗', not_sure: '?' })[v] || '';
+  function ratingBlock(c) {
+    const j = c.judgment || {}, exitOpen = c.model?.status === 'open';
+    const row = (key, en, zh, off) => `<div class="mr-rate-row ${off ? 'off' : ''}"><div class="mr-rate-name"><b>${en}</b><small>${zh}</small></div>
+      <div class="mr-rate-seg" role="group" aria-label="${en} ${zh}">${RATING_LABELS.map(([v, l, lz, ic]) =>
+      `<button type="button" class="mr-rate ${v} ${j[key] === v ? 'sel' : ''}" data-mr-rate="${key}" data-mr-value="${v}" aria-pressed="${j[key] === v}" title="${j[key] === v ? '再点一次取消' : l + ' ' + lz}" ${off || state.saving ? 'disabled' : ''}><span class="mr-rate-ic">${ic}</span><span class="mr-rate-en">${l}</span><span class="mr-rate-zh">${lz}</span></button>`).join('')}</div>
+      ${off ? '<div class="mr-rate-wait">还没平仓 · 平仓后再评</div>' : ''}</div>`;
+    return `<div class="mr-block mr-ratings"><div class="mr-rate-head"><span class="mr-title">Rate <span class="mr-zh">评价</span></span><span class="mr-rate-tip">点了就存 · 再点取消</span></div>
+      ${row('entry_rating', 'Entry', '入场', false)}${row('exit_rating', 'Exit', '离场', exitOpen)}</div>`;
+  }
+
+  // ---- 「转入 NiceTrend」(ZPJ 2026-11-16): the signals of one move (same symbol, TF and side, inside this card's bars),
+  // each already noted on its own card, go together into one STR-V2-0015 case; a card already in a case updates it.
+  // A card holds ~1200 bars (weeks): by default only NICE_BARS bars either side of its trigger; 「范围扩大」 = all its bars.
+  // Cards already in this card's case are always listed.
+  const NICE_BARS = 80;
+  function sameMoveCards(c) {
+    const bars = c.datasets?.micro?.bars || [], trig = Number(c.micro?.trigger_time ?? c.event?.signal_time);
+    let k = bars.findIndex(b => Number(b.time) >= trig); if (k < 0) k = bars.length - 1;
+    const wide = state.niceWide?.[c.card_id];
+    const t0 = Number(bars[wide ? 0 : Math.max(0, k - NICE_BARS)]?.time), t1 = Number(bars[wide ? bars.length - 1 : Math.min(bars.length - 1, k + NICE_BARS)]?.time);
+    const all = state.list?.cards || [], own = all.find(r => r.id === c.card_id)?.nicetrend;
+    return all.filter(r => r.symbol === c.event.symbol && r.micro_tf === c.event.micro_tf && r.direction === c.event.direction
+      && ((Number(r.signal_time) >= t0 && Number(r.signal_time) <= t1) || r.id === c.card_id || (own && r.nicetrend === own)))
+      .sort((a, b) => Number(a.signal_time) - Number(b.signal_time));
+  }
+  const reviewed = r => Boolean(r.entry_rating || r.exit_rating || r.note || r.status === 'judged' || r.status === 'noted');
+  function niceTicks(c) {
+    if (!state.nice[c.card_id]) {
+      const own = sameMoveCards(c).find(r => r.id === c.card_id)?.nicetrend;
+      state.nice[c.card_id] = new Set([c.card_id, ...sameMoveCards(c).filter(r => r.id !== c.card_id && (own ? r.nicetrend === own : reviewed(r) && !r.nicetrend)).map(r => r.id)]);
+    }
+    return state.nice[c.card_id];
+  }
+  function nicetrendBlock(c) {
+    const rows = sameMoveCards(c), ticks = niceTicks(c), own = rows.find(r => r.id === c.card_id)?.nicetrend || null;
+    const list = rows.map(r => {
+      const cur = r.id === c.card_id, rate = `入${ratingShort(r.entry_rating) || '–'} 出${ratingShort(r.exit_rating) || '–'}`;
+      const note = String(r.note || '').split('\n')[0].slice(0, 40);
+      return `<label class="mr-nice-row ${cur ? 'cur' : ''}"><input type="checkbox" data-mr-nice="${esc(r.id)}" ${ticks.has(r.id) ? 'checked' : ''} ${cur ? 'disabled' : ''}>
+        <span class="mr-time">${esc(wallDt(r.signal_time).slice(5, 16))}</span><span class="mr-nice-rate">${rate}</span>
+        <span class="mr-nice-note">${cur ? '<b>这张</b> ' : ''}${esc(note)}${r.nicetrend ? ` <span class="up">已在 ${esc(r.nicetrend)}</span>` : ''}</span></label>`;
+    }).join('');
+    const n = [...ticks].length;
+    return `<div class="mr-block mr-nice"><div class="mr-title">To NiceTrend <span class="mr-zh">同一段行情的信号 → 一起转入 STR-V2-0015 NiceTrend</span></div>
+      <div class="mr-hint">同品种、同周期、同方向，触发在这张卡的K线范围里。每张先在自己的卡上评价、备注、画笔并保存，再勾选一起转入；画笔合并到一个案例，评价各归各的。</div>
+      ${list || '<div class="mr-hint">没有同段的其他信号。</div>'}
+      <button type="button" class="quiet-btn mr-nice-wide" data-mr-act="nice-wide">${state.niceWide?.[c.card_id] ? '只看触发前后 ' + NICE_BARS + ' 根' : '范围扩大（这张卡的全部K线）'}</button>
+      <button type="button" class="mr-file-btn" data-mr-act="nicetrend" ${state.saving ? 'disabled' : ''}>${own ? 'Update case' : 'To NiceTrend'} <span class="mr-zh-block">${own ? '更新 ' + esc(own) : '转入 NiceTrend'}（${n} 个信号）</span></button>
+      ${own ? `<div class="mr-hint up">这张卡已在 ${esc(own)}；再转入 = 更新这个案例（新的笔要在它的K线范围里）。</div>` : ''}</div>`;
+  }
+  async function toNiceTrend() {
+    const c = state.card;
+    if (!c || state.saving) return false;
+    const ids = [...niceTicks(c)];
+    if (!(await postJudgment(keepLabel(), { note: String($('mrNote')?.value || '').trim() }))) return false;  // this card's latest marks first
+    state.saving = true; renderSide();
+    try {
+      const res = await api('/api/model-review/cards/' + encodeURIComponent(c.card_id) + '/file', { method: 'POST', body: JSON.stringify({ nicetrend: { card_ids: ids } }) });
+      if (state.card?.card_id === c.card_id && res.card) state.card = { ...state.card, filings: res.card.filings };
+      root.ResearchUI?.clearModelReviewDirty?.();
+      const s = res.saved?.[0], a = res.added || {}, sync = res.sync || {};
+      const got = [a.pens ? a.pens + ' 条笔' : '', a.entry_candles ? a.entry_candles + ' 个入场框' : '', a.exit_candles ? a.exit_candles + ' 个离场框' : '', a.points ? a.points + ' 个回调结束点' : ''].filter(Boolean).join('、');
+      const subs = (sync.created || []).length + (sync.updated || []).length;
+      toast((res.updated ? '已更新 ' : '已转入 ') + s.strategy_id + '/' + s.sample_id + '（' + res.signals + ' 个信号' + (got ? '，新加 ' + got : '') + '）' +
+        (subs ? '；同步子研究 ' + subs + ' 个样本' : '') + ((res.skipped || []).length ? '；' + res.skipped.length + ' 项不在案例K线范围内，没带上' : '') +
+        ((sync.errors || []).length ? '；同步有 ' + sync.errors.length + ' 个错误' : ''));
+      delete state.nice[c.card_id];
+      void refreshList({ silent: true, force: true });
+      return true;
+    } catch (err) { toast('转入 NiceTrend 失败：' + err.message); return false; }
+    finally { state.saving = false; renderSide(); }
+  }
+
   function filingBlock(c) {
     if (!c.revealed) return '';
     const j = c.judgment, f = fileState(c), rows = filingRows(c), ids = state.strategies || {};
@@ -876,8 +963,15 @@
       `<option value="${esc(h.id)}" ${curId === h.id ? 'selected' : ''}>${esc(h.id)} · ${esc(h.status_cn)} · ${esc(h.title)}</option>`
     ).join('');
     const borderColor = s => s === 'falsified' ? '#e05252' : (s === 'candidate' ? '#f59e0b' : (s === 'merged' ? '#10b981' : '#3b82f6'));
-    const callouts = matched.map(h => `<div class="mr-hint" style="margin-top:4px;padding:6px;border-left:3px solid ${borderColor(h.status)};background:rgba(255,255,255,0.03)">
-      <b>${esc(h.id)} ${esc(h.status_cn)}</b> · ${esc(h.title)}${h.last_reviewed_at ? ` · 复核 ${esc(h.last_reviewed_at)}` : ''}<br>${esc(h.conclusion)}</div>`).join('');
+    // Collapsed by default (ZPJ 2026-11-16: the long explanation pushed the buttons below out of view); one line =
+    // id + short status + title; a callout opened on this card stays open while the panel re-renders.
+    const shortStatus = s => String(s || '').split(/\s*[·（(]/)[0].trim();
+    const callouts = matched.map(h => {
+      const key = (c.card_id || '') + '|' + h.id;
+      return `<details class="mr-hyp" data-mr-hyp="${esc(key)}" style="border-left-color:${borderColor(h.status)}" ${state.hypOpen?.[key] ? 'open' : ''}>
+      <summary><b>${esc(h.id)}</b> ${esc(shortStatus(h.status_cn))}<span class="mr-hyp-title"> · ${esc(h.title)}</span></summary>
+      <div class="mr-hyp-body"><b>${esc(h.id)} ${esc(h.status_cn)}</b> · ${esc(h.title)}${h.last_reviewed_at ? ` · 复核 ${esc(h.last_reviewed_at)}` : ''}<br>${esc(h.conclusion)}</div></details>`;
+    }).join('');
     return `<div style="margin-top:6px"><select id="mrHypothesis" style="width:100%">${opts}</select>${callouts}</div>`;
   }
 
@@ -903,26 +997,26 @@
         <div class="mr-chips">${list.map(([en, zh, g]) => `<button type="button" class="mr-chip ${(j?.reasons || []).includes(en) ? 'active' : ''}" data-mr-reason="${esc(en)}">${esc(en)} ${zh ? `<span class="mr-zh">${esc(zh)}</span>` : ''}${g ? `<span class="mr-gate">→ ${esc((c.gate_names || []).find(x => x[0] === g)?.[2] || g)}</span>` : ''}</button>`).join('')}</div>
         <div class="mr-add"><input id="mrNewReason" type="text" placeholder="Add your own · 自定义疑问标签"><button type="button" class="quiet-btn" data-mr-act="add-reason">Add 添加</button></div>
         ${hypothesisBlock(c)}</div>`;
-    el.innerHTML = `<div class="mr-side-top"><div class="mr-card-title">${esc(ev.name || ev.symbol)}</div>
+    // Next sits on the title line, right-aligned (ZPJ 2026-11-16: no scrolling to the bottom for it).
+    el.innerHTML = `<div class="mr-side-top"><div class="mr-title-row"><div class="mr-card-title">${esc(ev.name || ev.symbol)}</div>
+        <button type="button" class="mr-next-btn mr-next-top" data-mr-act="next" ${state.saving ? 'disabled' : ''} title="下一张（快捷键 Space）">Next → <kbd>Space</kbd> <span class="mr-zh">下一张</span></button></div>
         <div class="mr-qmeta">${esc(ev.symbol)} · ${dirTag(ev.direction, 'Long 做多', 'Short 做空')} · ${ev.source === 'live' || !ev.source ? 'Live signal <span class="mr-zh">实时信号</span>' : esc(ev.source)}</div>
         <div class="mr-qmeta">${(ev.pairs || []).map(p => `${esc(p.macro_tf)}→${esc(ev.micro_tf)}${p.pair_role ? ' ' + esc(p.pair_role) : ''}`).join(' · ')}</div>
         <div class="mr-hint">${esc(c.version?.label || '')}</div>
         <div class="mr-labels">
-          <button type="button" class="mr-label question ${j ? 'sel' : ''}" data-mr-label="question" ${state.saving ? 'disabled' : ''}>Bookmark <kbd>Q</kbd><span class="mr-zh">📌 标记有疑问</span></button>
-          ${j ? `<button type="button" class="mr-label clear" data-mr-label="clear" ${state.saving ? 'disabled' : ''}>Clear <span class="mr-zh">✓ 清除疑问</span></button>` : ''}
+          <button type="button" class="mr-label question ${j?.label === 'question' ? 'sel' : ''}" data-mr-label="question" ${state.saving ? 'disabled' : ''}>Bookmark <kbd>Q</kbd><span class="mr-zh">📌 标记有疑问</span></button>
+          ${j?.label === 'question' ? `<button type="button" class="mr-label clear" data-mr-label="note" ${state.saving ? 'disabled' : ''} title="只去掉 📌，评价、备注和画笔都保留">Unbookmark <span class="mr-zh">取消 📌</span></button>` : ''}
         </div></div>
-      <div class="mr-side-mid">${reasons}
+      <div class="mr-side-mid">${ratingBlock(c)}${reasons}
         <textarea id="mrNote" rows="2" placeholder="直接写下你对这笔信号的疑问或假设（例如：120m中MA120/168/300向下压制是否不做？止损后为何没再次买入？）">${esc(j?.note || '')}</textarea>
-        <div class="mr-note-actions"><button type="button" class="mr-file-btn" style="padding:5px 10px;font-size:9pt" data-mr-act="save-note" ${state.saving ? 'disabled' : ''}>💾 保存备注与当前标注</button></div>
+        <div class="mr-note-actions"><button type="button" class="mr-file-btn" style="padding:5px 10px;font-size:9pt" data-mr-act="save-note" ${state.saving ? 'disabled' : ''} title="存这张卡的评价、备注和画笔（快捷键 S）；不会自动标 📌">💾 保存 <kbd>S</kbd></button></div>
         ${marksBlock()}
-        ${filingBlock(c)}
+        ${nicetrendBlock(c)}
         ${resultBlock(c)}
         ${yourResults(c)}
         ${cohortBlock(c)}
         ${nearMissBlock(c)}
-        ${gateTable(c)}</div>
-      <div class="mr-side-bot">
-        <button type="button" class="mr-next-btn" data-mr-act="next" ${state.saving ? 'disabled' : ''}>Next → <kbd>Space</kbd><span class="mr-zh-block">下一张</span></button></div>`;
+        ${gateTable(c)}</div>`;
     if (c.revealed && !state.strategies) void strategyIds().then(() => renderSide()).catch(() => {});
   }
 
@@ -1082,7 +1176,7 @@
     if (e.key === '?') { stop(); state.helpOpen = !state.helpOpen; renderBanner(); }
   }
   const HELP = `<div class="mr-help"><b>快捷键 Keys</b> · Q 📌标记有疑问 · 1 趋势线笔 · 2 S 线笔 · 3 回调结束点 · 4 入场K线框 ·
-    5 离场K线框 · 6 入场后演变笔 · S 存入所选 · ⌘Z 撤销（Esc 清空后也能找回）· Esc 清空草稿 · Tab 显示已标注 ·
+    5 离场K线框 · 6 入场后演变笔 · S 💾 保存这张卡 · ⌘Z 撤销（Esc 清空后也能找回）· Esc 清空草稿 · Tab 显示已标注 ·
     Space 下一张 · ← → 上一张 / 下一张 · T 对调主副图 · ⇧T 收起副图 · ? 本说明。直接点击疑问分类标签或写下问题即可保存，供与 AI 深度复盘。</div>`;
 
   function bindEvents() {
@@ -1118,11 +1212,16 @@
     $('modelReviewSide')?.addEventListener('click', e => {
       const l = e.target.closest('[data-mr-label]');
       if (l) { void postJudgment(l.dataset.mrLabel); return; }
+      const rt = e.target.closest('[data-mr-rate]');
+      if (rt && state.card) {
+        const key = rt.dataset.mrRate, v = rt.dataset.mrValue;
+        void postJudgment(keepLabel(), { [key]: state.card.judgment?.[key] === v ? null : v });
+        return;
+      }
       const r = e.target.closest('[data-mr-reason]');
       if (r && state.card) {
         const cur = state.card.judgment?.reasons || [], v = r.dataset.mrReason;
-        const lbl = state.card.judgment?.label || 'question';
-        void postJudgment(lbl, { reasons: cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v] });
+        void postJudgment(cur.includes(v) ? keepLabel() : 'question', { reasons: cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v] });
         return;
       }
       const pen = e.target.closest('[data-mr-pen]')?.dataset.mrPen;
@@ -1130,21 +1229,12 @@
       const act = e.target.closest('[data-mr-act]')?.dataset.mrAct;
       if (act === 'next') nextCard();
       else if (act === 'file') void fileSelected();
+      else if (act === 'nicetrend') void toNiceTrend();
+      else if (act === 'nice-wide' && state.card) { (state.niceWide ||= {})[state.card.card_id] = !state.niceWide[state.card.card_id]; renderSide(); }
       else if (act === 'clear-remark') clearRemark();
       else if (act === 'jump-exit' && state.card?.model?.exit_time != null) root.ResearchUI?.jumpChartToTime?.(state.card.model.exit_time);
       else if (act === 'jump-entry' && state.card?.micro?.trigger_time != null) root.ResearchUI?.jumpChartToTime?.(state.card.micro.trigger_time);
-      else if (act === 'save-note' && state.card) {
-        const noteVal = String($('mrNote')?.value || '').trim();
-        const lbl = state.card.judgment?.label || 'question';
-        void (async () => {
-          const ok = await postJudgment(lbl, { note: noteVal });
-          const f = fileState(state.card);
-          const hasChecked = filingRows(state.card).some(r => f.on[r.kind + '|' + r.key]);
-          if (hasChecked) await fileSelected();
-          root.ResearchUI?.clearModelReviewDirty?.();
-          if (ok && !hasChecked) toast('✓ 疑问备注与当前标注状态已保存，可直接切下一张');
-        })();
-      }
+      else if (act === 'save-note' && state.card) void saveCard();
       else if (act === 'add-reason' && state.card) {
         const v = String($('mrNewReason')?.value || '').trim();
         const label = state.card.judgment?.label || 'question';
@@ -1155,18 +1245,22 @@
         void postJudgment(label, { reasons: cur.includes(v) ? cur : [...cur, v] });
       }
     });
+    // remember which hypothesis callouts are open ('toggle' does not bubble: capture it)
+    $('modelReviewSide')?.addEventListener('toggle', e => {
+      const key = e.target?.dataset?.mrHyp;
+      if (key) (state.hypOpen ||= {})[key] = Boolean(e.target.open);
+    }, true);
     $('modelReviewSide')?.addEventListener('change', e => {
       if (e.target.id === 'mrNote' && state.card) {
-        const lbl = state.card.judgment?.label || 'question';
-        void postJudgment(lbl, { note: e.target.value });
+        void postJudgment(keepLabel(), { note: e.target.value });
         return;
       }
       if (e.target.id === 'mrHypothesis' && state.card) {
-        const lbl = state.card.judgment?.label || 'question';
-        void postJudgment(lbl, { hypothesis_id: e.target.value || null });
+        void postJudgment(keepLabel(), { hypothesis_id: e.target.value || null });
         return;
       }
       if (!state.card) return;
+      if (e.target.dataset?.mrNice) { const t = niceTicks(state.card); if (e.target.checked) t.add(e.target.dataset.mrNice); else t.delete(e.target.dataset.mrNice); renderSide(); return; }
       const f = fileState(state.card);
       if (e.target.dataset?.mrFile) { f.on[e.target.dataset.mrFile] = e.target.checked; renderSide(); }
       else if (e.target.name === 'mrEvoState') { f.evoState = e.target.value; renderSide(); }
@@ -1189,8 +1283,9 @@
 
   root.ModelReviewUI = {
     enter, exit, openCard, refreshList, visible, state, signalsFor, findNearbySignal,
-    // S inside the mode (the workbench's save shortcut hands over here): file the selected samples of this card.
-    fileFromWorkbench() { void fileSelected(); return false; },
+    // S inside the mode (the workbench's save shortcut hands over here): 💾 save this card (ratings, notes, pens).
+    fileFromWorkbench() { void saveCard(); return false; },
+    saveCard, toNiceTrend, sameMoveCards, niceTicks,
     fileSelected, armRemark, mineInfo, filingRows, samplePayload, tfDrafts, position, openLedgerPage, closeLedgerPage, markQueueRows, prefetchOne, switchTimes: () => state.switchTimes || [],
     onCardLeft() { state.card = null; state.curId = null; state.drafts = {}; state.mainIsMicro = true; renderQueue(); renderSide(); renderBanner(); renderMacro(); renderGates(); },
     swap, selectMacro, onKey, renderGates, drawGates,

@@ -31,7 +31,16 @@ import model_review_engine as mre
 
 MR_DIRNAME = "MR-模型复盘"
 LABELS = ("good", "bad", "soso", "question", "clear")  # good/bad/soso kept for read compatibility only
-WRITE_LABELS = ("question", "clear")
+# question = 📌 bookmarked; note = notes / ratings / pens saved without a bookmark (ZPJ 2026-11-16); clear = wipe.
+WRITE_LABELS = ("question", "clear", "note")
+# Entry and exit are rated separately (ZPJ 2026-11-16, D-44 revised): good = the signal looks like the way I trade,
+# the entry / exit I want; not_good = it does not (kept as a counter-example); not_sure = can't tell. Rated with the
+# result in view: a label on the sample, not a test of ZPJ's foresight.
+RATINGS = ("good", "not_good", "not_sure")
+# 「转入 NiceTrend」: several signals of one move become one 行情演变 case (then synced into the sub-studies).
+NICETREND_SID = "STR-V2-0015"
+_EVO_ROLE = {"trend_context": "evolution_trend_ma", "pullback_end_evidence": "evolution_entry_ma",
+             "post_entry_evolution": "evolution_exit_ma"}
 RIVER_LABELS = {
     "all_aligned_with_river": "🌊 顺大河共振 (MA20/35与MA120/168/300同向)",
     "inside_river_tangle": "🌀 大均线内部穿插过渡 (Inside River)",
@@ -611,6 +620,16 @@ def _match_hypotheses(hyps: list[dict[str, Any]], reasons: list[str] | None, not
     return matched
 
 
+def _nicetrend_by_card(filings: list[dict]) -> dict[str, str]:
+    """card id -> the NiceTrend case it was transferred into ("STR-V2-0015/S-xxxx"); the latest filing wins."""
+    out: dict[str, str] = {}
+    for f in filings:
+        for it in f.get("items") or []:
+            if it.get("kind") == "nicetrend":
+                out[f.get("card_id")] = f"{it.get('strategy_id')}/{it.get('sample_id')}"
+    return out
+
+
 def _closed_rows_uncached(project: Path) -> list[dict]:
     pos = _read_json(Path(project) / "live_monitor" / "state" / "positions.json", {})
     closed_rows = list(pos.get("closed_positions") or [])
@@ -1038,6 +1057,7 @@ class ModelReview:
         logs: dict[str, tuple[list[dict], set]] = {}
         latest_by_card: dict[str, dict[str, dict]] = {}
         versions: dict[str, dict] = {}
+        nice_by_card: dict[str, str] = {}
         ledger = _ledger_by_signal(self.project)
         shadow = _shadow_ledger_data(self.project)
         cards = []
@@ -1047,7 +1067,9 @@ class ModelReview:
         for e in live_events(self.project):
             if e["version_id"] not in logs:
                 d = self._vdir(e["version_id"])
-                logs[e["version_id"]] = (_events(d / "judgments.jsonl"), {x.get("card_id") for x in _events(d / "filings.jsonl")})
+                filings = _events(d / "filings.jsonl")
+                logs[e["version_id"]] = (_events(d / "judgments.jsonl"), {x.get("card_id") for x in filings})
+                nice_by_card.update(_nicetrend_by_card(filings))
                 latest_by_card[e["version_id"]] = {x.get("card_id"): x for x in logs[e["version_id"]][0]}
                 versions[e["version_id"]] = {"id": e["version_id"], "label": e["version_label"], "engine": e["engine"]}
             judgments, filed_ids = logs[e["version_id"]]
@@ -1072,8 +1094,11 @@ class ModelReview:
             row["is_g10m_entry"] = bool(e.get("is_g10m_entry"))
             row["is_drl_entry"] = bool(e.get("is_drl_entry"))
             row["in_core3_cap7"] = bool(e.get("in_core3_cap7"))
-            row["status"] = "judged" if j else "todo"
+            row["status"] = ("judged" if j.get("label") == "question" else "noted") if j else "todo"
             row["filed_count"] = 1 if e["id"] in filed_ids else 0
+            row["nicetrend"] = nice_by_card.get(e["id"])
+            row["entry_rating"] = j.get("entry_rating") if j else None
+            row["exit_rating"] = j.get("exit_rating") if j else None
             row["label"] = j.get("label") if j else None
             row["note"] = j.get("note", "") if j else ""
             row["reasons"] = j.get("reasons", []) if j else []
@@ -1116,7 +1141,7 @@ class ModelReview:
                         pre_r.append(rv)
                     else:
                         post_r.append(rv)
-                elif not j:
+                else:  # not bookmarked (a card with only notes / ratings counts as unmarked here)
                     unmarked_r.append(rv)
             cards.append(row)
         pre_st = _bucket_stat(pre_r)
@@ -1220,7 +1245,10 @@ class ModelReview:
     def judge(self, card_id: str, body: dict) -> dict:
         label = body.get("label")
         if label not in WRITE_LABELS:
-            raise ValueError("label must be question or clear")
+            raise ValueError("label must be question, note or clear")
+        for key in ("entry_rating", "exit_rating"):
+            if body.get(key) not in (None, *RATINGS):
+                raise ValueError(key + " must be good, not_good or not_sure")
         reasons = body.get("reasons") or []
         if not isinstance(reasons, list) or len(reasons) > 30 or not all(isinstance(r, str) and 0 < len(r) <= 60 for r in reasons):
             raise ValueError("reasons must be a list of short strings")
@@ -1258,8 +1286,11 @@ class ModelReview:
             draft_marks = raw_marks
         else:
             draft_marks = prev.get("draft_marks") if prev else None
+        ratings = {}
+        for key in ("entry_rating", "exit_rating"):  # not sent = keep the previous rating
+            ratings[key] = None if label == "clear" else (body[key] if key in body else (prev or {}).get(key))
         event = {"card_id": card_id, "at": _now(), "judged_wall_ts": wall_now_ts, "timing": timing,
-                 "label": label, "reasons": reasons, "note": note, "hypothesis_id": hypothesis_id or (matched[0] if matched else None),
+                 "label": label, **ratings, "reasons": reasons, "note": note, "hypothesis_id": hypothesis_id or (matched[0] if matched else None),
                  "remark_entry_time": remark_time, "draft_marks": draft_marks,
                  "changed_after_reveal": bool(prev and prev.get("label") != label) or bool(prev and prev.get("changed_after_reveal")),
                  "signal_ids": [p["signal_id"] for p in card["event"]["pairs"]]}
@@ -1269,7 +1300,10 @@ class ModelReview:
 
     def file(self, card_id: str, body: dict, store: Any, bind_strategy_context_fn: Callable, enrich_sample_fn: Callable,
              dataset_for_sample_fn: Callable) -> dict:
-        """Save samples drawn on this card's frozen datasets into strategies; each one carries model_review provenance."""
+        """Save samples drawn on this card's frozen datasets into strategies (the card's filings.jsonl links them).
+        body {"nicetrend": {...}}: several signals of one move into one NiceTrend case instead (_file_nicetrend)."""
+        if isinstance(body.get("nicetrend"), dict):
+            return self._file_nicetrend(card_id, body["nicetrend"], store, bind_strategy_context_fn, enrich_sample_fn, dataset_for_sample_fn)
         v, d, card = self._frozen(card_id)
         j = _latest(_events(d / "judgments.jsonl"), card_id) or {}  # a rating is optional
         items = body.get("items")
@@ -1303,6 +1337,192 @@ class ModelReview:
         with _LOCK:
             _append(d / "filings.jsonl", {"card_id": card_id, "at": _now(), "items": saved})
         return {"saved": saved, "card": self.card(card_id)}
+
+    def _signal_record(self, card_id: str, v: dict, card: dict, j: dict | None) -> dict:
+        """What a NiceTrend case keeps about one signal. The model result is known only after the trigger:
+        a record for reading the case, never an entry feature."""
+        ev = card["event"]
+        m = _model_from_ledger(ev, _ledger_by_signal(self.project), self.project) or card.get("model") or {}
+        j = j or {}
+        return {
+            "card_id": card_id, "model_version": v.get("id"), "model_label": v.get("label"),
+            "signal_ids": [p["signal_id"] for p in ev.get("pairs") or []],
+            "symbol": ev.get("symbol"), "timeframe": card["micro"].get("tf"), "direction": ev.get("direction"),
+            "signal_time": ev.get("signal_time"), "decision_time": ev.get("decision_time"), "trigger_dt": ev.get("trigger_dt"),
+            "pairs": [{"macro_tf": p.get("macro_tf"), "pair_role": p.get("pair_role")} for p in ev.get("pairs") or []],
+            "model_entry": {"time": card["micro"].get("trigger_time"), "price": m.get("entry"), "stop0": m.get("stop0"), "risk": m.get("risk")},
+            "model_result": {"status": m.get("status"), "R": m.get("R"), "exit_reason": m.get("reason"),
+                             "exit_time": m.get("exit_time"), "exit_price": m.get("exit_price")},
+            "gates_at_trigger": card["micro"].get("gates_at"),
+            "entry_rating": j.get("entry_rating"), "exit_rating": j.get("exit_rating"),
+            "bookmarked": j.get("label") == "question", "reasons": list(j.get("reasons") or []),
+            "note": j.get("note") or "", "hypothesis_id": j.get("hypothesis_id"),
+            "your_entry_time": j.get("remark_entry_time"),
+        }
+
+    def _file_nicetrend(self, card_id: str, spec: dict, store: Any, bind: Callable, enrich: Callable, dataset_fn: Callable) -> dict:
+        """「转入 NiceTrend」(ZPJ 2026-11-16): the ticked signals of one move (same contract, TF, side) become one
+        行情演变 case in STR-V2-0015. Pens come from each card's saved marks (trigger TF only); the case keeps a
+        model_review list, one entry per signal. A card already in a case updates that case (its bars stay fixed,
+        so only marks inside them are added). Saving the case syncs it into the sub-studies like a hand-drawn one."""
+        ids = spec.get("card_ids") or [card_id]
+        if not isinstance(ids, list) or not all(isinstance(x, str) for x in ids) or len(ids) > 20:
+            raise ValueError("card_ids must list up to 20 cards")
+        ids = list(dict.fromkeys([card_id, *ids]))
+        infos = []
+        for cid in ids:
+            v, d, card = self._frozen(cid)
+            j = _latest(_events(d / "judgments.jsonl"), cid)
+            infos.append((cid, v, d, card, None if j and j.get("label") == "clear" else j))
+        ev0 = infos[0][3]["event"]
+        for cid, _, _, card, _ in infos:
+            ev = card["event"]
+            if (ev["contract_id"], card["micro"]["tf"], ev["direction"]) != (ev0["contract_id"], infos[0][3]["micro"]["tf"], ev0["direction"]):
+                raise ValueError("一起转入的信号要同品种、同周期、同方向：" + cid)
+        strategies = {s["id"]: s for s in store.list()}
+        sid = NICETREND_SID
+        if strategies.get(sid, {}).get("purpose") != "evolution":
+            raise ValueError(sid + " 不是行情演变研究，不能转入")
+        cases: set[str] = set()
+        for cid, _, d, _, _ in infos:
+            for f in self._filed(d, cid):
+                for it in f.get("items", []):
+                    if it.get("kind") == "nicetrend" and it.get("strategy_id") == sid:
+                        cases.add(it["sample_id"])
+        old = None
+        for sample_id in sorted(cases):
+            try:
+                s = store.sample(sid, sample_id)
+            except (KeyError, StopIteration, ValueError):
+                s = None
+            if s and not s.get("deleted"):
+                if old is not None:
+                    raise ValueError("这些信号已分别在不同的 NiceTrend 案例里：" + "、".join(sid + "/" + x for x in sorted(cases)))
+                old = s
+        tf = infos[0][3]["micro"]["tf"]
+        # Marks saved on each card (trigger TF only; the model's own pens are not ZPJ's).
+        marks = []
+        for cid, _, _, _, j in infos:
+            m = ((j or {}).get("draft_marks") or {}).get("micro")
+            if isinstance(m, dict):
+                marks.append((cid, m))
+
+        def covered(data: dict) -> tuple[set[int], int]:
+            times = {int(b["time"]) for b in data.get("bars") or [] if b.get("time") is not None and b.get("is_complete") is not False}
+            hits = 0
+            for _, m in marks:
+                for s in m.get("ma_segments") or []:
+                    hits += int(int(s["start_time"]) in times and int(s["end_time"]) in times)
+                for key in ("entry_candles", "exit_candles"):
+                    b = m.get(key)
+                    hits += int(bool(b) and int(b["start_time"]) in times and int(b["end_time"]) in times)
+                hits += int(m.get("main_judgment_time") is not None and int(m["main_judgment_time"]) in times)
+            return times, hits
+
+        if old is not None:
+            data = dataset_fn({"contract_id": old["contract_id"], "timeframe": old["timeframe"], "dataset_id": old["dataset_id"]})
+        else:  # the card whose bars hold the most marks (ties: the latest signal)
+            best = None
+            for cid, _, _, card, _ in sorted(infos, key=lambda x: -int(x[3]["event"]["signal_time"])):
+                ds = dataset_fn({"contract_id": card["event"]["contract_id"], "timeframe": tf, "dataset_id": card["micro"]["dataset_id"]})
+                score = covered(ds)[1]
+                if best is None or score > best[0]:
+                    best = (score, ds)
+            data = best[1]
+        times = covered(data)[0]
+
+        def new_id(prefix: str, n: list[int] = [0]) -> str:
+            n[0] += 1
+            return f"mr-{prefix}-{int(time.time() * 1000)}-{n[0]}"
+
+        segs = [dict(s) for s in (old or {}).get("ma_segments") or []]
+        seg_keys = {(s.get("semantic_role"), int(s["period"]), int(s["start_time"]), int(s["end_time"])) for s in segs}
+        boxes = {"entry_candles": [], "exit_candles": []}
+        for key in boxes:
+            for b in ([old.get(key)] if old and old.get(key) else []) + list((old or {}).get("extra_" + key) or []):
+                boxes[key].append(dict(b))
+        points = [dict(p) for p in (old or {}).get("pullback_end_points") or []]
+        skipped, added = [], {"pens": 0, "entry_candles": 0, "exit_candles": 0, "points": 0}
+        for cid, m in marks:
+            for s in m.get("ma_segments") or []:
+                role = _EVO_ROLE.get(s.get("semantic_role"))
+                if not role or str(s.get("id", "")).startswith("model-"):
+                    continue
+                k = (role, int(s["period"]), int(s["start_time"]), int(s["end_time"]))
+                if k in seg_keys:
+                    continue
+                if k[2] not in times or k[3] not in times:
+                    skipped.append(cid + " 均线笔")
+                    continue
+                seg_keys.add(k)
+                segs.append({"id": new_id("seg"), "period": k[1], "start_time": k[2], "end_time": k[3], "semantic_role": role,
+                             "annotation_role": "ma_attention", "note": str(s.get("note") or "")})
+                added["pens"] += 1
+            for key in boxes:
+                b = m.get(key)
+                if not b:
+                    continue
+                a, z = int(b["start_time"]), int(b["end_time"])
+                if any(int(x["start_time"]) == a and int(x["end_time"]) == z for x in boxes[key]):
+                    continue
+                if a not in times or z not in times:
+                    skipped.append(cid + (" 入场K线框" if key == "entry_candles" else " 离场K线框"))
+                    continue
+                boxes[key].append({"id": new_id("box"), "start_time": a, "end_time": z, "low": float(b["low"]), "high": float(b["high"]), "note": str(b.get("note") or "")})
+                added[key] += 1
+            t = m.get("main_judgment_time")
+            if t is not None and not any(int(p["time"]) == int(t) for p in points):
+                if int(t) in times:
+                    points.append({"id": new_id("point"), "time": int(t), "note": ""})
+                    added["points"] += 1
+                else:
+                    skipped.append(cid + " 回调结束点")
+        for key in boxes:
+            boxes[key].sort(key=lambda b: int(b["start_time"]))
+        points.sort(key=lambda p: int(p["time"]))
+        if not (segs or boxes["entry_candles"] or boxes["exit_candles"] or points):
+            raise ValueError("这些信号上还没有画笔（均线笔 / K线框 / 回调结束点）：先在卡上画好并保存，再转入")
+        records = {r["card_id"]: r for r in ((old or {}).get("model_review") or {}).get("signals") or []}
+        for cid, v, _, card, j in infos:
+            records[cid] = self._signal_record(cid, v, card, j)
+        signals = sorted(records.values(), key=lambda r: int(r.get("signal_time") or 0))
+        geometry = {
+            "ma_segments": segs,
+            "entry_candles": boxes["entry_candles"][0] if boxes["entry_candles"] else None,
+            "extra_entry_candles": boxes["entry_candles"][1:],
+            "exit_candles": boxes["exit_candles"][0] if boxes["exit_candles"] else None,
+            "extra_exit_candles": boxes["exit_candles"][1:],
+            "pullback_end_points": points,
+            "model_review": {"source": "model_review", "signals": signals, "filed_at": _now(),
+                             "note": "模型结果（model_result）是触发之后才知道的信息，只作记录，不作入场特征。"},
+        }
+        if old is None:
+            zh = {"long": "多", "short": "空"}.get(ev0["direction"], "")
+            name = str(ev0.get("name") or ev0.get("symbol") or "").split()[0]
+            title = str(spec.get("title") or "").strip() or f"{name} {tf} {zh} · 模型复盘 {len(signals)} 个信号"
+            payload = {"schema_version": 3, "purpose": "evolution", "contract_id": ev0["contract_id"], "timeframe": tf,
+                       "dataset_id": data["dataset_id"],
+                       "ma_config": [{"period": p, "color": c, "width": w} for p, c, w in zip(mre.data_adapter.MA_PERIODS, mre.data_adapter.MA_COLORS, mre.data_adapter.MA_WIDTHS)],
+                       "title": title[:200], "narrative": "", "overall_range": None, "stages": [], "relations": [],
+                       "evolution_direction": ev0["direction"], "evolution_direction_source": "manual",
+                       "research_meta": {"family": "", "groups": [], "main_ma": [], "aux_ma": [], "event_id": "", "hypotheses": "", "linked_samples": []},
+                       **geometry}
+            saved = store.add_sample(sid, enrich(bind(store, sid, payload), data), render_chart=False)
+        else:
+            patch = bind(store, sid, dict(geometry), old=old)
+            saved = store.update_sample(sid, old["id"], enrich({**old, **patch}, data), render_chart=False)
+        sync = {}
+        try:
+            import evolution_sync
+            sync = evolution_sync.sync_case(store, sid, saved, trusted=data, bind=bind, enrich=lambda p, dd: enrich(p, dd))
+        except Exception as exc:  # the case is saved; report, never fail
+            sync = {"errors": [{"error": str(exc)}], "created": [], "updated": [], "deleted": []}
+        item = {"strategy_id": sid, "sample_id": saved["id"], "timeframe": tf, "kind": "nicetrend", "cards": ids}
+        with _LOCK:
+            for cid, _, d, _, _ in infos:
+                _append(d / "filings.jsonl", {"card_id": cid, "at": _now(), "items": [item]})
+        return {"saved": [{"strategy_id": sid, "sample_id": saved["id"], "timeframe": tf}], "updated": old is not None,
+                "added": added, "skipped": skipped, "signals": len(signals), "sync": sync, "card": self.card(card_id)}
 
     def negatives(self) -> dict:
         """Latest judgment is Bad with no better entry marked: kept as lookalike-false negatives, per model version."""
