@@ -2434,8 +2434,40 @@
     "STR-V2-0012/S-0268",
     "STR-V2-0012/S-0305"
    ]
+  },
+  {
+   "id": "H-29",
+   "title": "波动率保底动态手数与统一 ATR 风险分母（Lots = 1R ÷ max(结构止损距离, k·ATR14)，替代『1R ÷ 结构止损 + 小周期 ≥14 tick 硬门槛』，并对齐随机对照 R 分母）",
+   "status": "candidate",
+   "status_cn": "🟡 候选（来自 FINDINGS.md 想法池 #19，已纳入 D-61 实验组 B 作为仓位/风险分母单变量对照，待 D-61 回测）",
+   "run": "Pending D-61",
+   "run_link": "e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/BACKTEST_PLAN_D61.md",
+   "merged_to_live": false,
+   "last_reviewed_at": "2026-11-16",
+   "keywords": [
+    "H-29",
+    "动态仓位",
+    "波动率定手数",
+    "ATR保底",
+    "风险分母",
+    "14 tick门槛",
+    "成本占比",
+    "随机对照对齐"
+   ],
+   "pre_registered_spec": {
+    "what_it_looks_at": "现役每笔固定亏 1R，手数 = 1R ÷ 结构止损距离；当结构止损极窄（如 5~10 tick）时，手数被动放大 2~3 倍，导致往返 2 tick 滑点成本吃掉 20%~40% 的 1R（Run 48 中加 ≥14 tick 门槛把 B0 +0.011R/笔 提到 S1 +0.096R/笔，主要即源于拦截窄止损高成本单）。同时，S-trend 的『鼓包回调极值止损』在同环境随机入场点上无定义，导致策略与随机对照的 R 分母不一致。",
+    "characterizations": {
+     "C1_atr_floor_capped_lots_primary": "止损挂单位置不动（仍放在结构止损位或 H-25 慢线载体簇下沿），算手数的风险分母加波动率下限：risk_denom = max(stop_distance, k * ATR_14)（主测 k = 0.5，辅报 k = 0.8），手数 = 1R ÷ risk_denom，取消小周期 Stop >= 14 tick 一刀切门槛。当 stop_distance < k*ATR 时被打止损实际只亏 stop_distance / (k*ATR) < 1R，2 tick 成本占 R 比例封顶于 2*tick / (k*ATR)。",
+     "C2_pure_volatility_unit_denom": "手数 = 1R ÷ (1.0 * ATR_14)，即统一以入场前一已收盘 K 的 1.0 * ATR_14 作为 1R 风险单位，止损仍挂在结构止损位。该口径下策略、同环境随机入场、同点反手三者共享完全相同的 R 分母。",
+     "C3_cost_ratio_gate": "直接将 14 tick 硬门槛改写为跨品种无量纲成本占比门槛 cost_R = (2 * tick) / stop_distance <= 0.10。"
+    },
+    "to_test": "在 D-61 实验组 B 中，入场（E2_V2_Main / E4_V2_WithKBar / E5_H25）与离场（XCH3_Causal / X0_Runner）完全固定，单变量对比：① 传统『1R ÷ stop_distance + 小周期 >=14 tick』基线；② C1『1R ÷ max(stop_distance, 0.5*ATR_14)（不砍 <14 tick 信号）』；③ C2『统一 1.0*ATR_14 分母』；按周期分开报告扣 2 tick 净 R、逐笔配对 z、最大回撤及 Equal-DD Net2t R。",
+    "predictions_and_failure_criteria": "预测：C1 在保留 <14 tick 窄止损信号的同时，扣 2 tick 后的 Equal-DD Net2t R 不低于『传统 1R ÷ stop + >=14 tick 门槛』基线，且在 C2 统一 ATR 分母下策略对同环境随机入场的优势依然成立（z >= 2.0）。失败标准：若 C1 的 Equal-DD Net2t R 低于传统 >=14 tick 基线，或小周期（3m~15m）净 R 显著恶化，则判 C1 未过关，维持 >=14 tick 门槛或 C3 成本占比门槛。"
+   },
+   "conclusion": "尚未回测（已从 FINDINGS.md 想法池 #19 升级登记为 H-29，并写入 BACKTEST_PLAN_D61.md v1.2 实验组 B）。",
+   "samples": []
   }
  ],
  "samples_field_rule": "samples = 用到的样本全称 STR-V2-xxxx/S-xxxx（同一个 S 号在多个研究里都有，必须带研究编号）；没有用样本就写空列表。2026-11-10 起。",
- "updated_at": "2026-11-15"
+ "updated_at": "2026-11-16"
 }
