@@ -395,7 +395,9 @@
     if (state.ledgerLoading) return;
     state.ledgerLoading = true;
     try {
-      state.ledger = await api('/api/live-monitor/ledger');
+      const led = await api('/api/live-monitor/ledger');
+      try { led.shadow = await api('/api/live-monitor/shadow-ledgers'); } catch (_) {}
+      state.ledger = led;
       state.ledgerError = null;
     } catch (err) {
       state.ledgerError = '虚拟持仓统计读取失败：' + err.message;

@@ -1,0 +1,368 @@
+{
+  "schema_version": 3,
+  "purpose": "evolution",
+  "contract_id": "tianqin:SHFE.sp2701",
+  "timeframe": "2d",
+  "dataset_id": "tianqin:SHFE.sp2701:2d:60d46d99f5bf68a02d37",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    },
+    {
+      "period": 300,
+      "color": "#DD0916",
+      "width": 2
+    },
+    {
+      "period": 600,
+      "color": "#F0949A",
+      "width": 2
+    }
+  ],
+  "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": ""
+  },
+  "process_stages": [
+    {
+      "id": "process-ae374625-0746-437d-8e81-b27313ad81fa",
+      "name": "Stage 1",
+      "box": {
+        "start_time": 1775174400,
+        "end_time": 1777507200,
+        "low": 5134,
+        "high": 5452
+      },
+      "note": "这段 ma5 和 ma10 的 动态走势 关系 就不好. ma5 超过一定时间 没有顺势下跌. 这时候 就不能空单入场,继续等机会.然后在 stage2 地方 出现了 ma10 的 s .可以顺势空单入场",
+      "ma_periods": [],
+      "boundary_uncertain": false
+    },
+    {
+      "id": "process-d14f1dae-0f18-466d-b4a4-ef28dd1dcc0a",
+      "name": "Stage 2",
+      "box": {
+        "start_time": 1777334400,
+        "end_time": 1779148800,
+        "low": 5134,
+        "high": 5406
+      },
+      "note": "",
+      "ma_periods": [],
+      "boundary_uncertain": false
+    }
+  ],
+  "ma_segments": [
+    {
+      "id": "ma-segment-55feb5b6-6e05-4b75-9596-65f1ce34d853",
+      "period": 5,
+      "start_time": 1775174400,
+      "end_time": 1777507200,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1775174400,
+          "value": 5481.6,
+          "gap_before": false
+        },
+        {
+          "time": 1775606400,
+          "value": 5441.2,
+          "gap_before": false
+        },
+        {
+          "time": 1775779200,
+          "value": 5398.4,
+          "gap_before": false
+        },
+        {
+          "time": 1776124800,
+          "value": 5359.2,
+          "gap_before": false
+        },
+        {
+          "time": 1776297600,
+          "value": 5338.8,
+          "gap_before": false
+        },
+        {
+          "time": 1776643200,
+          "value": 5334.4,
+          "gap_before": false
+        },
+        {
+          "time": 1776816000,
+          "value": 5331.2,
+          "gap_before": false
+        },
+        {
+          "time": 1776988800,
+          "value": 5330.8,
+          "gap_before": false
+        },
+        {
+          "time": 1777334400,
+          "value": 5331.6,
+          "gap_before": false
+        },
+        {
+          "time": 1777507200,
+          "value": 5328.4,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1775174400,
+          "value": 5481.6
+        },
+        {
+          "time": 1775606400,
+          "value": 5441.2
+        },
+        {
+          "time": 1775779200,
+          "value": 5398.4
+        },
+        {
+          "time": 1776124800,
+          "value": 5359.2
+        },
+        {
+          "time": 1776297600,
+          "value": 5338.8
+        },
+        {
+          "time": 1776643200,
+          "value": 5334.4
+        },
+        {
+          "time": 1776816000,
+          "value": 5331.2
+        },
+        {
+          "time": 1776988800,
+          "value": 5330.8
+        },
+        {
+          "time": 1777334400,
+          "value": 5331.6
+        },
+        {
+          "time": 1777507200,
+          "value": 5328.4
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 10,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "evolution_exit_ma"
+    },
+    {
+      "id": "ma-segment-8b0e975c-615e-4300-aac6-f728967fe7c9",
+      "period": 10,
+      "start_time": 1775174400,
+      "end_time": 1777334400,
+      "note": "",
+      "annotation_role": "ma_attention",
+      "display_points": [
+        {
+          "time": 1775174400,
+          "value": 5481.2,
+          "gap_before": false
+        },
+        {
+          "time": 1775606400,
+          "value": 5467.2,
+          "gap_before": false
+        },
+        {
+          "time": 1775779200,
+          "value": 5446.8,
+          "gap_before": false
+        },
+        {
+          "time": 1776124800,
+          "value": 5433.6,
+          "gap_before": false
+        },
+        {
+          "time": 1776297600,
+          "value": 5422.0,
+          "gap_before": false
+        },
+        {
+          "time": 1776643200,
+          "value": 5408.0,
+          "gap_before": false
+        },
+        {
+          "time": 1776816000,
+          "value": 5386.2,
+          "gap_before": false
+        },
+        {
+          "time": 1776988800,
+          "value": 5364.6,
+          "gap_before": false
+        },
+        {
+          "time": 1777334400,
+          "value": 5345.4,
+          "gap_before": false
+        }
+      ],
+      "research_points": [
+        {
+          "time": 1775174400,
+          "value": 5481.2
+        },
+        {
+          "time": 1775606400,
+          "value": 5467.2
+        },
+        {
+          "time": 1775779200,
+          "value": 5446.8
+        },
+        {
+          "time": 1776124800,
+          "value": 5433.6
+        },
+        {
+          "time": 1776297600,
+          "value": 5422.0
+        },
+        {
+          "time": 1776643200,
+          "value": 5408.0
+        },
+        {
+          "time": 1776816000,
+          "value": 5386.2
+        },
+        {
+          "time": 1776988800,
+          "value": 5364.6
+        },
+        {
+          "time": 1777334400,
+          "value": 5345.4
+        }
+      ],
+      "calculation": {
+        "display": "close_sma_display_v1",
+        "research": "close_sma_completed_gap_reset_v1"
+      },
+      "quality": {
+        "research_available_points": 9,
+        "research_unavailable_points": 0,
+        "display_research_differing_points": 0,
+        "gap_before_count": 0,
+        "incomplete_bar_count": 0,
+        "invalid_close_count": 0,
+        "research_explanation": "strict completed-bar SMA is available for every selected bar"
+      },
+      "semantic_role": "evolution_exit_ma"
+    }
+  ],
+  "title": "S1 failed ,等 S2",
+  "narrative": "",
+  "overall_range": null,
+  "stages": [],
+  "relations": [],
+  "research_object": null,
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "evolution",
+    "research_object": null,
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "source": "Tianqin + tianqin_live",
+  "source_manifest": "market-data/raw/tianqin/index/20261101_213417_2275210f_resolution/checkpoint.json",
+  "source_paths": [
+    "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/SHFE.sp2701/1d/20261101_213417_2275210f_resolution.csv",
+    "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/raw/tianqin/index/20261101_213417_2275210f_resolution/calendar.json"
+  ],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "native": false,
+    "policy": "trading_day_groups_from_1d_2d",
+    "anchor": "2015-01-05",
+    "parent_dataset_id": "tianqin:SHFE.sp2701:1d:a26d47c88236707467be",
+    "series_kind": "futures_contract"
+  },
+  "review_flags": [
+    "historical_sessions_not_independently_verified"
+  ],
+  "status": "review_required",
+  "warning": "天勤数据标记为待复核，仅供研究",
+  "conflicts": [],
+  "id": "S-0487",
+  "strategy_id": "STR-V2-0015",
+  "revision": 1,
+  "deleted": false,
+  "created_at": "2026-11-17T11:02:05.233901Z",
+  "updated_at": "2026-11-17T11:02:05.233901Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0015_行情演变研究_NiceTrend/系统记录/datasets/tianqin_SHFE.sp2701_2d_60d46d99f5bf68a02d37-aa0c6d815053c1d0a9174be1.json",
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested"
+}

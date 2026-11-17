@@ -81,6 +81,84 @@ assert.equal(api.filterRows(r48Rows, { ...api.filters, window: '30d' }).length, 
 assert.equal(api.filterRows(r48Rows, { ...api.filters, window: '90d' }).length, 2, '90d window keeps 3 months');
 assert.ok(Math.abs(api.stats(r48Rows, 'net').sum - 2.4) < 1e-9, 'net basis uses net_ret_r');
 
+// Shadow X-CH3 column, Cap-7 portfolios, and standalone strategy leaderboard rendering.
+const shadowSample = {
+  updated_at: '2026-11-17T18:52:06+08:00',
+  forward_freeze_date: '2026-11-09',
+  decision_ref: 'D-56 / D-65',
+  scopes: {
+    forward_since_2026_11_09: [
+      { name: 'Run48_Base', closed_count: 4, open_count: 1, open_unbreakeven_count: 1, peak_unbreakeven_positions: 2, win_rate_net2t_pct: 50, net1t_sum_r: 1.5, net2t_sum_r: 1.2, net2t_avg_r: 0.3, xch3_closed_count: 3, xch3_net2t_sum_r: 2.1, xch3_net2t_avg_r: 0.7 },
+      { name: 'S-E2_2L3L', closed_count: 2, open_count: 0, open_unbreakeven_count: 0, peak_unbreakeven_positions: 1, win_rate_net2t_pct: 100, net1t_sum_r: 2.0, net2t_sum_r: 1.8, net2t_avg_r: 0.9, xch3_closed_count: 2, xch3_net2t_sum_r: 1.9, xch3_net2t_avg_r: 0.95 },
+    ],
+    rolling_window: [
+      { name: 'Run48_Base', closed_count: 8, open_count: 1, win_rate_net2t_pct: 50, net2t_sum_r: 3.1, net2t_avg_r: 0.39, xch3_closed_count: 7, xch3_net2t_sum_r: 3.5 },
+    ],
+  },
+  portfolios: {
+    forward_since_2026_11_09: [
+      {
+        name: 'PORT_Core3_XCH3_Cap7',
+        role: 'primary',
+        exit_scheme: 'X-CH3_strict_causal',
+        closed_count: 5,
+        open_count: 1,
+        open_unbreakeven_count: 1,
+        peak_unbreakeven_positions: 4,
+        skipped_by_cap_count: 2,
+        win_rate_net2t_pct: 60.0,
+        gross_sum_r: 4.5,
+        net1t_sum_r: 4.1,
+        net2t_sum_r: 3.7,
+        net2t_avg_r: 0.74,
+        delta_vs_X0_Cap7_net2t_r: 0.9,
+        open: [{ symbol: 'KQ.i@CU', name: '沪铜加权指数', direction: 'long', micro_tf: '10m', branch: 'G1_Sync', bars_held: 2, strategy_source: 'P-H05' }],
+      },
+    ],
+    rolling_window: [
+      {
+        name: 'PORT_Core3_XCH3_Cap7',
+        closed_count: 12,
+        open_count: 1,
+        open_unbreakeven_count: 1,
+        peak_unbreakeven_positions: 5,
+        skipped_by_cap_count: 3,
+        win_rate_net2t_pct: 58.3,
+        net2t_sum_r: 6.4,
+        net2t_avg_r: 0.53,
+        delta_vs_X0_Cap7_net2t_r: 1.4,
+      },
+    ],
+  },
+  standalone_leaderboard: [
+    {
+      name: 'S-E2_2L3L',
+      desc: 'S-trend 严选二三阶段',
+      span_years: 6.8,
+      hist_n: 312,
+      ann_d57_pct: 14.2,
+      ann_2t_pct: 12.8,
+      max_dd_pct: 5.1,
+      win_rate_pct: 44.5,
+      payoff_ratio: 2.05,
+      fwd_x0_closed: 2,
+      fwd_xch3_closed: 2,
+      fwd_open: 0,
+      fwd_x0_net2t_sum_r: 1.8,
+      fwd_xch3_net2t_sum_r: 1.9,
+      roll_xch3_closed: 25,
+      roll_xch3_net2t_sum_r: 11.4,
+    },
+  ],
+};
+api.render(container, { model_version: { run: '48', entry_mode: 'D3_Minimal_Combo', exit_mode: 'X2_stag48_unlim_runner' }, updated_at: '2026-11-09T10:00:00+08:00', rows: r48Rows, shadow: shadowSample }, {});
+assert.match(container.innerHTML, /严格因果 X-CH3 净R（已平）/, 'shadow table shows strict-causal X-CH3 column');
+assert.match(container.innerHTML, /Shadow portfolios \(Cap-7\)/, 'renders Cap-7 shadow portfolios section');
+assert.match(container.innerHTML, /PORT_Core3_XCH3_Cap7/, 'renders PORT_Core3_XCH3_Cap7 row');
+assert.match(container.innerHTML, /P-H05/, 'renders Cap-7 open chip strategy_source');
+assert.match(container.innerHTML, /Standalone strategy leaderboard/, 'renders standalone strategy leaderboard section');
+assert.match(container.innerHTML, /S-E2_2L3L/, 'renders S-E2_2L3L on leaderboard');
+
 // Wiring: the module is served, loaded before live-monitor.js, and the panel has the stats sub-tab.
 const index = fs.readFileSync('research-ui/static/index.html', 'utf8');
 assert.match(index, /paper-ledger\.js(\?v=[^"]+)?"><\/script><script src="live-monitor\.js/, 'paper-ledger.js loads before live-monitor.js');
@@ -90,4 +168,5 @@ assert.match(server, /\/api\/live-monitor\/ledger/, 'server.py routes the ledger
 const live = fs.readFileSync('research-ui/static/live-monitor.js', 'utf8');
 assert.match(live, /data-lm-subtab="stats"/, 'the 虚拟持仓 view has a 统计 sub-tab');
 assert.match(live, /api\('\/api\/live-monitor\/ledger'\)/, 'the stats tab reads the full ledger');
+assert.match(live, /api\('\/api\/live-monitor\/shadow-ledgers'\)/, 'refreshLedger reads /api/live-monitor/shadow-ledgers');
 console.log('paper ledger ok');

@@ -254,12 +254,68 @@ const ui = ctx.ModelReviewUI;
   assert.equal(await ui.fileSelected(), false, 'a negative card files nothing into the entry strategy');
 
   // 📈 虚拟持仓 opens a full-page dashboard; Esc returns to the review
+  // Queue renders all new track filter options (DRL, S-E2, S-B1, M1 扇形, M2 轨道).
+  for (const [trk, en, zh] of [
+    ['drl', '🎯DRL', '下钻'],
+    ['se2', '📐S-E2', '严选'],
+    ['sb1', '⚡S-B1', '日内'],
+    ['mfan', '🌈M1', '扇形'],
+    ['mchan', '🛤️M2', '轨道'],
+  ]) {
+    assert.match(
+      el('modelReviewQueue').innerHTML,
+      new RegExp(`value="${trk}"[^>]*>${en}[\\s\\S]*?${zh}`),
+      `queue renders track filter option ${trk}`
+    );
+  }
+
+  // Fallback: when /api/live-monitor/shadow-ledgers lacks portfolios (e.g. un-restarted 8780),
+  // openLedgerPage() falls back to state.list.shadow_summary so Cap-7 and leaderboard still render.
+  let capturedShadowArg = null;
+  const origPaperLedgerUI = ctx.PaperLedgerUI;
+  ctx.PaperLedgerUI = {
+    render(targetEl, ledgerData) {
+      capturedShadowArg = ledgerData?.shadow || null;
+      if (targetEl) targetEl.innerHTML = `<div class="cap7">${capturedShadowArg?.portfolios?.forward_since_2026_11_09?.[0]?.name || ''}</div><div class="lb">${capturedShadowArg?.standalone_leaderboard?.[0]?.name || ''}</div>`;
+    },
+  };
+  await ui.refreshList({ silent: true });
+  ui.state.list.shadow_summary = {
+    scopes: { forward_since_2026_11_09: [{ name: 'S-E2_2L3L', closed_count: 1, open_count: 0, net2t_sum_r: 1.5, xch3_closed_count: 1, xch3_net2t_sum_r: 1.5 }], rolling_window: [] },
+    portfolios: { forward_since_2026_11_09: [{ name: 'PORT_Core3_XCH3_Cap7', closed_count: 2, open_count: 1, net2t_sum_r: 1.1 }], rolling_window: [] },
+    standalone_leaderboard: [{ name: 'S-E2_2L3L', span_years: 6.8, hist_n: 312, ann_2t_pct: 12.8, max_dd_pct: 5.1 }],
+  };
   await ui.openLedgerPage();
   assert.equal(el('modelReviewLedgerPage').hidden, false);
   assert.match(el('modelReviewLedgerPage').innerHTML, /mr-tabs[\s\S]*Review[\s\S]*class="on">Paper ledger/, 'the dashboard shows the tabs with Paper ledger on');
+  assert.equal(capturedShadowArg?.portfolios?.forward_since_2026_11_09?.[0]?.name, 'PORT_Core3_XCH3_Cap7', 'openLedgerPage falls back to state.list.shadow_summary when shadow-ledgers lacks portfolios');
+  assert.equal(capturedShadowArg?.standalone_leaderboard?.[0]?.name, 'S-E2_2L3L', 'openLedgerPage passes standalone_leaderboard from shadow_summary fallback');
+  assert.match(el('modelReviewLedgerBody').innerHTML, /PORT_Core3_XCH3_Cap7[\s\S]*S-E2_2L3L/, 'ledger body receives Cap-7 and leaderboard');
+  ctx.PaperLedgerUI = origPaperLedgerUI;
   ev = keyEv('Escape'); ui.onKey(ev);
   assert.equal(el('modelReviewLedgerPage').hidden, true, 'Esc closes the dashboard');
   assert.equal(ev.stopped, true, 'that Esc does not also clear the draft');
+
+  // Track filtering for drl / se2 / sb1 / mfan / mchan (and exclusion from r48), plus queue badges.
+  const trackCards = [
+    { id: 'c_drl', signal_time: 1700001001, source: 'live', symbol: 'KQ.i@C', name: '丙', micro_tf: '30m', direction: 'long', trigger_dt: '2026-11-06 11:00', pairs: [{ macro_tf: '30m' }], status: 'todo', label: null, is_drl_entry: true },
+    { id: 'c_se2', signal_time: 1700001002, source: 'live', symbol: 'KQ.i@D', name: '丁', micro_tf: '30m', direction: 'long', trigger_dt: '2026-11-06 11:30', pairs: [{ macro_tf: '30m' }], status: 'todo', label: null, is_se2_entry: true },
+    { id: 'c_sb1', signal_time: 1700001003, source: 'live', symbol: 'KQ.i@E', name: '戊', micro_tf: '10m', direction: 'short', trigger_dt: '2026-11-06 12:00', pairs: [{ macro_tf: '10m' }], status: 'todo', label: null, is_sb1_entry: true },
+    { id: 'c_mfan', signal_time: 1700001004, source: 'live', symbol: 'KQ.i@F', name: '己', micro_tf: '60m', direction: 'long', trigger_dt: '2026-11-06 13:00', pairs: [{ macro_tf: '60m' }], status: 'todo', label: null, is_mfan_entry: true },
+    { id: 'c_mchan', signal_time: 1700001005, source: 'live', symbol: 'KQ.i@G', name: '庚', micro_tf: '120m', direction: 'short', trigger_dt: '2026-11-06 14:00', pairs: [{ macro_tf: '120m' }], status: 'todo', label: null, is_mchan_entry: true },
+  ];
+  ui.state.list.cards.push(...trackCards);
+  for (const [trk, cid] of [['drl', 'c_drl'], ['se2', 'c_se2'], ['sb1', 'c_sb1'], ['mfan', 'c_mfan'], ['mchan', 'c_mchan']]) {
+    ui.state.filters.track = trk;
+    assert.deepEqual(JSON.parse(JSON.stringify(ui.visible().map(c => c.id))), [cid], `track filter ${trk} selects only ${cid}`);
+  }
+  ui.state.filters.track = 'r48';
+  const r48Ids = JSON.parse(JSON.stringify(ui.visible().map(c => c.id)));
+  for (const c of trackCards) assert.equal(r48Ids.includes(c.id), false, `r48 excludes ${c.id}`);
+  el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-filter]' ? { dataset: { mrFilter: 'track', mrValue: 'all' } } : null } });
+  for (const badge of ['🎯DRL', '📐S-E2', '⚡S-B1', '🌈M1', '🛤️M2']) {
+    assert.ok(el('modelReviewQueue').innerHTML.includes(badge), `queue row renders ${badge} badge`);
+  }
 
   // On-chart machine signal lookup & nearby signal check (prevents accidentally re-annotating already-signaled bars as missed signals)
   assert.match(index, /id="showModelSignalsOnChart"/, 'chart has toggle for persistent model signals');
@@ -269,6 +325,14 @@ const ui = ctx.ModelReviewUI;
   assert.equal(ui.findNearbySignal('KQ.i@A', '10m', 1700000000, [1699999400, 1700000000, 1700000600])?.offset, 0);
   assert.equal(ui.findNearbySignal('KQ.i@A', '10m', 1700000600, [1699999400, 1700000000, 1700000600])?.offset, -1);
   assert.equal(ui.findNearbySignal('KQ.i@A', '10m', 1700009999, [1699999400, 1700000000, 1700000600, 1700009999]), null);
+
+  // Banner badges render for all 5 tracks when a tagged card is opened.
+  ui.state.list.cards.push({ id: 'c_all_tracks', signal_time: 1700001006, source: 'live', symbol: 'KQ.i@H', name: '辛', micro_tf: '30m', direction: 'long', trigger_dt: '2026-11-06 15:00', pairs: [{ macro_tf: '30m' }], status: 'todo', label: null, is_drl_entry: true, is_se2_entry: true, is_sb1_entry: true, is_mfan_entry: true, is_mchan_entry: true });
+  el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-card]' ? { dataset: { mrCard: 'c_all_tracks' } } : null } });
+  await new Promise(r => setTimeout(r, 0)); await new Promise(r => setTimeout(r, 0));
+  for (const bBadge of ['🎯DRL下钻', '📐S-E2严选', '⚡S-B1日内', '🌈M1扇形', '🛤️M2轨道']) {
+    assert.ok(el('modelReviewBanner').innerHTML.includes(bBadge), `banner renders ${bBadge} badge`);
+  }
 
   await ui.exit();
   assert.equal(el('modelReviewQueue').hidden, true);

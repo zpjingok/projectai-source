@@ -16,6 +16,7 @@ Rules:
 from __future__ import annotations
 
 import copy
+import importlib
 import json
 import math
 import re
@@ -27,7 +28,10 @@ from pathlib import Path
 from typing import Any, Callable
 
 import live_market_snapshots
+import live_monitor_bridge
 import model_review_engine as mre
+
+importlib.reload(live_monitor_bridge)
 
 MR_DIRNAME = "MR-模型复盘"
 LABELS = ("good", "bad", "soso", "question", "clear")  # good/bad/soso kept for read compatibility only
@@ -221,7 +225,17 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
     signals: list[dict[str, Any]] = []
     positions: list[dict[str, Any]] = []
     rw = data.get("standalone_strategies", {}).get("rolling_window", {})
-    for strat_code in ("Run48_Base", "P-H05", "P-G120", "P-G10m", "P-DRL"):
+    for strat_code in (
+        "Run48_Base",
+        "P-H05",
+        "P-G120",
+        "P-G10m",
+        "P-DRL",
+        "S-E2_2L3L",
+        "S-B1_Intra",
+        "M-Fan_Onset",
+        "M-Chan_Turn",
+    ):
         strat_sec = rw.get(strat_code, {})
         trades = list(strat_sec.get("open_positions", [])) + list(strat_sec.get("closed_positions", []))
         for p in trades:
@@ -242,6 +256,9 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
             sig_id = str(p.get("signal_id") or f"{sym}_{pair}_{sig_t}_{side}")
             branch = str(p.get("branch") or "")
             is_open = bool(p.get("still_open") or p.get("status") == "OPEN")
+            tick_sz = float(p.get("tick_size") or 1.0)
+            risk_pts = float(p.get("risk") or 0.0)
+            stop_ticks_val = float(p.get("stop_ticks") or ((risk_pts / tick_sz) if tick_sz > 0 and risk_pts > 0 else 999.0))
 
             sig = {
                 "signal_id": sig_id,
@@ -254,11 +271,11 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
                 "signal_time": sig_t,
                 "direction": direction,
                 "pair_role": pair,
-                "risk_points": float(p.get("risk") or 0.0),
+                "risk_points": risk_pts,
                 "entry_price": float(p.get("entry_p") or p.get("entry_price") or 0.0),
                 "sl_price": float(p.get("sl_p") or 0.0),
-                "tick_size": float(p.get("tick_size") or 1.0),
-                "stop_ticks": float(p.get("stop_ticks") or 0.0),
+                "tick_size": tick_sz,
+                "stop_ticks": stop_ticks_val,
                 "highlight_mas": {"sync_turning": [3, 5], "trend_backbone": [20, 35, 60]},
                 "strategy_id": strat_code,
                 "metrics": {
@@ -268,20 +285,29 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
                     "micro_tf": micro_tf,
                     "river_state": p.get("river_state") or "all_aligned_with_river",
                     "is_surge": bool(p.get("is_surge")),
-                    "stop_ticks": float(p.get("stop_ticks") or 0.0),
-                    "tick_size": float(p.get("tick_size") or 1.0),
-                    "risk_points": float(p.get("risk") or 0.0),
+                    "stop_ticks": stop_ticks_val,
+                    "tick_size": tick_sz,
+                    "risk_points": risk_pts,
                     "dist_m20": float(p.get("dist_m20") or 0.0) if p.get("dist_m20") is not None else None,
                     "is_h05_entry": (strat_code == "P-H05"),
                     "h05_branch": branch if strat_code == "P-H05" else None,
                     "is_3gear_entry": ("Single:" in pair or strat_code in ("P-G120", "P-G10m")),
+                    "is_drl_entry": (strat_code == "P-DRL"),
+                    "is_se2_entry": (strat_code == "S-E2_2L3L"),
+                    "is_sb1_entry": (strat_code == "S-B1_Intra"),
+                    "is_mfan_entry": (strat_code == "M-Fan_Onset"),
+                    "is_mchan_entry": (strat_code == "M-Chan_Turn"),
                     "gear": p.get("gear"),
                     "gear_branch": branch,
                     "gear_label": (
                         f"🌿深扇区 {branch}" if strat_code == "P-H05"
                         else (f"⏱️10m齿轮 {branch}" if strat_code == "P-G10m"
                         else (f"⚙️120m齿轮 {branch}" if strat_code == "P-G120"
-                        else (f"🎯下钻 {branch}" if strat_code == "P-DRL" else branch)))
+                        else (f"🎯下钻 {branch}" if strat_code == "P-DRL"
+                        else (f"📐S严选 {branch}" if strat_code == "S-E2_2L3L"
+                        else (f"⚡S日内B1 {branch}" if strat_code == "S-B1_Intra"
+                        else (f"🌈扇形首根 {branch}" if strat_code == "M-Fan_Onset"
+                        else (f"🛤️轨道拐头 {branch}" if strat_code == "M-Chan_Turn" else branch)))))))
                     ),
                     "in_core3_cap7": (sig_id in cap7_sig_ids),
                 },
@@ -430,7 +456,7 @@ def _live_events_uncached(project: Path) -> list[dict]:
         if exclude_cr and m.get("river_state") == "counter_river_headwind":
             continue
         micro_tf = s.get("micro_tf") or s.get("timeframe")
-        if small_min_stop_ticks > 0 and micro_tf in ("30m", "15m", "10m", "5m"):
+        if small_min_stop_ticks > 0 and micro_tf in ("30m", "15m", "10m", "5m") and s.get("strategy_id") != "S-E2_2L3L":
             stop_ticks = float(
                 m.get("stop_ticks")
                 or (
@@ -445,8 +471,12 @@ def _live_events_uncached(project: Path) -> list[dict]:
             continue
         groups[(s["symbol"], micro_tf, int(s["signal_time"]), s.get("direction"))].append(s)
     events = []
+    shadow_strats = {"P-H05", "P-G120", "P-G10m", "P-DRL", "S-E2_2L3L", "S-B1_Intra", "M-Fan_Onset", "M-Chan_Turn"}
     for (symbol, micro_tf, t, direction), group in groups.items():
-        group.sort(key=lambda s: (1 if (s.get("metrics") or {}).get("is_3gear_entry") else 0, TF_SECONDS.get(s.get("macro_tf"), 0)))
+        group.sort(key=lambda s: (
+            1 if ((s.get("metrics") or {}).get("is_3gear_entry") or s.get("strategy_id") in shadow_strats) else 0,
+            TF_SECONDS.get(s.get("macro_tf"), 0),
+        ))
         pairs = [{"macro_tf": s.get("macro_tf"), "signal_id": s.get("signal_id"), "pair_role": s.get("pair_role") or "",
                   "in_ledger": s.get("signal_id") in ledger} for s in group]
         v = version_from_engine(mre.signal_engine(project, group[0]))
@@ -457,6 +487,11 @@ def _live_events_uncached(project: Path) -> list[dict]:
         m_h05 = (s_h05.get("metrics") or {}) if s_h05 else {}
         s_g10m = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "P-G10m"), None)
         s_drl = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "P-DRL"), None)
+        s_se2 = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "S-E2_2L3L"), None)
+        s_sb1 = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "S-B1_Intra"), None)
+        s_mfan = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "M-Fan_Onset"), None)
+        s_mchan = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "M-Chan_Turn"), None)
+        strat_tag = next((str(s.get("strategy_id")) for s in group if s.get("strategy_id")), "Run48_Base")
         in_cap7 = any((s.get("metrics") or {}).get("in_core3_cap7") or (s.get("signal_id") in ledger and ledger[s["signal_id"]].get("in_core3_cap7")) for s in group)
         events.append({
             "version_id": v["id"], "version_label": v["label"], "engine": v["engine"],
@@ -481,6 +516,11 @@ def _live_events_uncached(project: Path) -> list[dict]:
             "h05_branch": m_h05.get("h05_branch"),
             "is_g10m_entry": bool(s_g10m),
             "is_drl_entry": bool(s_drl),
+            "is_se2_entry": bool(s_se2),
+            "is_sb1_entry": bool(s_sb1),
+            "is_mfan_entry": bool(s_mfan),
+            "is_mchan_entry": bool(s_mchan),
+            "strategy_tag": strat_tag,
             "in_core3_cap7": in_cap7,
             # The model's own MA highlights (the signal's prefilled draft); shown dashed, never counted as the reviewer's pens.
             "machine_pens": [{"period": s.get("period"), "start_time": s.get("start_time"), "end_time": s.get("end_time"),
@@ -1093,6 +1133,11 @@ class ModelReview:
             row["h05_branch"] = e.get("h05_branch")
             row["is_g10m_entry"] = bool(e.get("is_g10m_entry"))
             row["is_drl_entry"] = bool(e.get("is_drl_entry"))
+            row["is_se2_entry"] = bool(e.get("is_se2_entry"))
+            row["is_sb1_entry"] = bool(e.get("is_sb1_entry"))
+            row["is_mfan_entry"] = bool(e.get("is_mfan_entry"))
+            row["is_mchan_entry"] = bool(e.get("is_mchan_entry"))
+            row["strategy_tag"] = e.get("strategy_tag")
             row["in_core3_cap7"] = bool(e.get("in_core3_cap7"))
             row["status"] = ("judged" if j.get("label") == "question" else "noted") if j else "todo"
             row["filed_count"] = 1 if e["id"] in filed_ids else 0
@@ -1177,6 +1222,7 @@ class ModelReview:
             "hypotheses": hyps,
             "saved_reasons": sorted(saved_reasons),
             "intuition_stats": intuition_stats,
+            "shadow_summary": live_monitor_bridge.get_shadow_ledgers(self.project),
             "cards": cards,
         }
 

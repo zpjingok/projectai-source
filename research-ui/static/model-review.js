@@ -27,7 +27,7 @@
     sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
     trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中',
   };
-  const state = { nice: {}, on: false, list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pair: 'all', pos: 'all', q: '' },
+  const state = { nice: {}, on: false, list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pos: 'all', q: '' },
     curId: null, card: null, loadingId: null, saving: false, timer: null, custom: loadCustom(),
     // Two charts: the main one (drawn on) and the small one. mainIsMicro=false after T swaps the macro TF into the main chart.
     macroIdx: 0, mainIsMicro: true, macroOpen: true, drafts: {},
@@ -104,13 +104,18 @@
   }
   function matchTrack(c, trk) {
     if (!trk || trk === 'all') return true;
-    if (trk === 'r48') return !c.is_3gear_entry && !c.is_h05_entry;
+    if (trk === 'r48') return !c.is_3gear_entry && !c.is_h05_entry && !c.is_drl_entry && !c.is_se2_entry && !c.is_sb1_entry && !c.is_mfan_entry && !c.is_mchan_entry;
     if (trk === '3gear') return Boolean(c.is_3gear_entry);
     if (trk === 'g1') return Boolean(c.is_3gear_entry) && Number(c.gear) === 1;
     if (trk === 'g2') return Boolean(c.is_3gear_entry) && Number(c.gear) === 2;
     if (trk === 'g3') return Boolean(c.is_3gear_entry) && Number(c.gear) === 3;
     if (trk === 'h05') return Boolean(c.is_h05_entry);
     if (trk === 'g10m') return Boolean(c.is_g10m_entry);
+    if (trk === 'drl') return Boolean(c.is_drl_entry);
+    if (trk === 'se2') return Boolean(c.is_se2_entry);
+    if (trk === 'sb1') return Boolean(c.is_sb1_entry);
+    if (trk === 'mfan') return Boolean(c.is_mfan_entry);
+    if (trk === 'mchan') return Boolean(c.is_mchan_entry);
     if (trk === 'cap7') return Boolean(c.in_core3_cap7 || c.result?.in_core3_cap7);
     return true;
   }
@@ -122,7 +127,6 @@
       && (f.dir === 'all' || c.direction === f.dir)
       && (f.status === 'all' || c.status === f.status || c.id === state.curId)
       && (f.symbol === 'all' || c.symbol === f.symbol)
-      && (f.pair === 'all' || (c.pairs || []).some(p => p.macro_tf + '→' + c.micro_tf === f.pair))
       && (f.pos === 'all' || (f.pos === 'none' ? !position(c) : position(c)?.status === f.pos)));
   }
 
@@ -201,20 +205,19 @@
     const countWin = w => all.filter(c => inTimeWindow(c, w, maxTs) && matchTrack(c, f.track)).length;
     const countTrk = t => all.filter(c => inTimeWindow(c, f.win, maxTs) && matchTrack(c, t)).length;
     const seg = (key, val, en, zh, n) => `<button type="button" class="${f[key] === val ? 'active' : ''}" data-mr-filter="${key}" data-mr-value="${val}">${en}${zh ? ` <span class="mr-zh">${zh}</span>` : ''}${n == null ? '' : ` <span class="mr-n">${n}</span>`}</button>`;
-    const symbols = [...new Set(winPool.map(c => c.symbol))].sort(), pairs = [...new Set(winPool.flatMap(c => (c.pairs || []).map(p => p.macro_tf + '→' + c.micro_tf)))].sort();
+    const symbols = [...new Set(winPool.map(c => c.symbol))].sort();
     let h = `<div class="mr-queue-head"><span class="mr-tabs"><button type="button" class="on">Review <span class="mr-zh">复盘</span></button><button type="button" data-mr-act="ledger-page" title="虚拟持仓整页看板">Paper ledger <span class="mr-zh">虚拟持仓</span></button></span><button type="button" class="quiet-btn" data-mr-act="refresh" title="刷新">↻</button></div>
       ${state.error ? `<div class="mr-error" role="alert">${esc(state.error)}</div>` : ''}
       ${ledgerSummary()}
       ${intuitionSummary()}
       <label class="mr-hint"><input type="checkbox" data-mr-showpos ${state.showPos ? 'checked' : ''}> 显示虚拟持仓 / 盈亏（历史底池 ${all.length} 张供右侧统计，队列默认只看近7天 + 在途持仓）</label>
       <div class="mr-seg">${seg('win', '3d', '3d', '近3天', countWin('3d'))}${seg('win', '7d', '7d', '近7天', countWin('7d'))}${seg('win', '14d', '14d', '近14天', countWin('14d'))}${seg('win', '30d', '30d', '近30天', countWin('30d'))}${seg('win', 'all', 'All', '', countWin('all'))}</div>
-      <div class="mr-seg">${seg('track', 'all', 'All', '', countTrk('all'))}${seg('track', 'r48', '⚡R48', '现役S3', countTrk('r48'))}${seg('track', '3gear', '⚙️3Gear', '三档齿轮', countTrk('3gear'))}${seg('track', 'h05', '🌿H05', '深扇区', countTrk('h05'))}${seg('track', 'g10m', '⏱️10m', '10m齿轮', countTrk('g10m'))}${seg('track', 'cap7', '🛡️Cap7', '主组合', countTrk('cap7'))}${seg('track', 'g1', 'G1', 'MA10', countTrk('g1'))}${seg('track', 'g2', 'G2', 'MA20', countTrk('g2'))}${seg('track', 'g3', 'G3', 'MA35', countTrk('g3'))}</div>
+      <label class="mr-hint" for="mrStrategyFilter">选择策略</label><select id="mrStrategyFilter" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option><option value="r48" ${f.track === 'r48' ? 'selected' : ''}>⚡R48 · 现役S3 (${countTrk('r48')})</option><option value="3gear" ${f.track === '3gear' ? 'selected' : ''}>⚙️3Gear · 三档齿轮 (${countTrk('3gear')})</option><option value="h05" ${f.track === 'h05' ? 'selected' : ''}>🌿H05 · 深扇区 (${countTrk('h05')})</option><option value="g10m" ${f.track === 'g10m' ? 'selected' : ''}>⏱️10m · 10m齿轮 (${countTrk('g10m')})</option><option value="drl" ${f.track === 'drl' ? 'selected' : ''}>🎯DRL · 下钻 (${countTrk('drl')})</option><option value="se2" ${f.track === 'se2' ? 'selected' : ''}>📐S-E2 · 严选 (${countTrk('se2')})</option><option value="sb1" ${f.track === 'sb1' ? 'selected' : ''}>⚡S-B1 · 日内 (${countTrk('sb1')})</option><option value="mfan" ${f.track === 'mfan' ? 'selected' : ''}>🌈M1 · 扇形 (${countTrk('mfan')})</option><option value="mchan" ${f.track === 'mchan' ? 'selected' : ''}>🛤️M2 · 轨道 (${countTrk('mchan')})</option><option value="cap7" ${f.track === 'cap7' ? 'selected' : ''}>🛡️Cap7 · 主组合 (${countTrk('cap7')})</option><option value="g1" ${f.track === 'g1' ? 'selected' : ''}>G1 · MA10 (${countTrk('g1')})</option><option value="g2" ${f.track === 'g2' ? 'selected' : ''}>G2 · MA20 (${countTrk('g2')})</option><option value="g3" ${f.track === 'g3' ? 'selected' : ''}>G3 · MA35 (${countTrk('g3')})</option></select>
       <div class="mr-seg">${seg('pos', 'all', 'All', '', null)}${seg('pos', 'open', 'Open', '持仓中', count(c => position(c)?.status === 'open'))}${seg('pos', 'closed', 'Closed', '已平', count(c => position(c)?.status === 'closed'))}${seg('pos', 'none', 'None', '未入账', count(c => !position(c)))}</div>
       <div class="mr-seg">${seg('dir', 'all', 'All', '', winPool.length)}${seg('dir', 'long', 'Long', '多', count(c => c.direction === 'long'))}${seg('dir', 'short', 'Short', '空', count(c => c.direction === 'short'))}</div>
       <div class="mr-seg">${seg('status', 'todo', 'Unmarked', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', 'Noted', '已评/备注', count(c => c.status === 'noted'))}${seg('status', 'judged', 'Bookmarked', '📌有疑问', count(c => c.status === 'judged'))}${seg('status', 'all', 'All', '', null)}</div>
       <input type="search" class="mr-search" data-mr-search value="${esc(f.q || '')}" placeholder="⌕ 搜索品种、代码或周期 · search" autocomplete="off">
       <select data-mr-select="symbol"><option value="all">All</option>${symbols.map(s => `<option value="${esc(s)}" ${f.symbol === s ? 'selected' : ''}>${esc(s.replace('KQ.i@', ''))} ${esc(shortName(all.find(c => c.symbol === s)?.name))}</option>`).join('')}</select>
-      <select data-mr-select="pair"><option value="all">All</option>${pairs.map(p => `<option value="${esc(p)}" ${f.pair === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
       <div class="mr-hint">One row = one event (same symbol + bar + side merged). <span class="mr-zh">一行 = 一个事件（同品种同K同方向合并）。</span></div>`;
     let day = '', list = '';
     for (const c of rows) {
@@ -230,10 +233,15 @@
       const cap7Badge = (c.in_core3_cap7 || c.result?.in_core3_cap7) ? `<span class="up" style="color:#60a5fa" title="🛡️ 入选主组合 PORT_Core3_XCH3_Cap7">🛡️Cap7</span> ` : '';
       const h05Badge = c.is_h05_entry ? `<span class="up" style="color:#6ee7b7" title="🌿 P-H05 深扇区突破入场 (${c.h05_branch || 'H05'})">🌿H05</span> ` : '';
       const g10mBadge = c.is_g10m_entry ? `<span class="up" style="color:#fcd34d" title="⏱️ P-G10m 单图10m齿轮入场">⏱️10m</span> ` : '';
+      const drlBadge = c.is_drl_entry ? `<span class="up" style="color:#c4b5fd" title="🎯 P-DRL 日线/2日下钻">🎯DRL</span> ` : '';
+      const se2Badge = c.is_se2_entry ? `<span class="up" style="color:#38bdf8" title="📐 S-E2_2L3L D-61 严选">📐S-E2</span> ` : '';
+      const sb1Badge = c.is_sb1_entry ? `<span class="up" style="color:#f472b6" title="⚡ S-B1_Intra 日内修Bug版">⚡S-B1</span> ` : '';
+      const mfanBadge = c.is_mfan_entry ? `<span class="up" style="color:#34d399" title="🌈 M-Fan_Onset 多均线扇形首根">🌈M1</span> ` : '';
+      const mchanBadge = c.is_mchan_entry ? `<span class="up" style="color:#fbbf24" title="🛤️ M-Chan_Turn 多均线轨道拐头">🛤️M2</span> ` : '';
       const gBadge = c.is_3gear_entry ? `<span class="up" title="⚙️ Run 56 单图10均线三档齿轮 (${c.gear_label || '三档'} · ${c.gear_branch || ''} · 距载体=${c.open_dist_c0 ?? '—'}ATR)">${esc(c.gear_label || '⚙️三档')}</span> ` : '';
       list += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
         <span class="mr-time">${esc(wallDt(c.signal_time).slice(11))}</span>
-        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${h05Badge}${g10mBadge}${gBadge}${npBadge}${mcBadge}${esc(pairText(c))}</span></span>
+        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${h05Badge}${g10mBadge}${drlBadge}${se2Badge}${sb1Badge}${mfanBadge}${mchanBadge}${gBadge}${npBadge}${mcBadge}${esc(pairText(c))}</span></span>
         <span class="mr-state">${qBadge}${c.entry_rating || c.exit_rating ? `<span class="mr-q-rate" title="入场 / 离场评价">入${ratingShort(c.entry_rating) || '–'}出${ratingShort(c.exit_rating) || '–'}</span>` : ''}${c.nicetrend ? `<span class="up" title="已在 ${esc(c.nicetrend)}"> ✓NT</span>` : ''}<span class="mr-dot ${c.label || ''}"></span>${c.status === 'filed' ? ' ✓' : ''}<br>${res}</span></button>`;
     }
     if (!rows.length) list += `<div class="empty-copy">${state.list ? '当前筛选下没有事件 · Nothing for this filter' : '正在读取…'}</div>`;
@@ -774,7 +782,11 @@
   async function openLedgerPage() {
     state.ledgerPage = true; renderLedgerPage();
     try { state.ledgerData = { ...(await apiCached('/api/live-monitor/ledger')) }; state.ledgerError = null;
-      try { state.ledgerData.shadow = await api('/api/live-monitor/shadow-ledgers'); } catch (_) { /* server not restarted yet: no shadow section */ } }
+      try { state.ledgerData.shadow = await api('/api/live-monitor/shadow-ledgers'); } catch (_) { /* server not restarted yet: no shadow section */ }
+      if ((!state.ledgerData.shadow || !state.ledgerData.shadow.portfolios) && state.list?.shadow_summary) {
+        state.ledgerData.shadow = state.list.shadow_summary;
+      }
+    }
     catch (err) { state.ledgerError = err.message; }
     if (state.ledgerPage) renderLedgerPage();
   }
@@ -845,12 +857,32 @@
     const g10mBanner = isG10m
       ? ` <span class="mr-badge up" style="border:1px solid #f59e0b;color:#fcd34d;background:rgba(245,158,11,0.14)" title="P-G10m 10m单图齿轮 (Stop>=14t)">⏱️10m齿轮</span>`
       : '';
+    const isDrl = Boolean(c.is_drl_entry || ev.is_drl_entry);
+    const drlBanner = isDrl
+      ? ` <span class="mr-badge up" style="border:1px solid #a78bfa;color:#ddd6fe;background:rgba(167,139,250,0.14)" title="P-DRL 日线/2日下钻">🎯DRL下钻</span>`
+      : '';
+    const isSe2 = Boolean(c.is_se2_entry || ev.is_se2_entry);
+    const se2Banner = isSe2
+      ? ` <span class="mr-badge up" style="border:1px solid #38bdf8;color:#7dd3fc;background:rgba(56,189,248,0.14)" title="S-E2_2L3L D-61严选">📐S-E2严选</span>`
+      : '';
+    const isSb1 = Boolean(c.is_sb1_entry || ev.is_sb1_entry);
+    const sb1Banner = isSb1
+      ? ` <span class="mr-badge up" style="border:1px solid #f472b6;color:#f9a8d4;background:rgba(244,114,182,0.14)" title="S-B1_Intra 日内B1">⚡S-B1日内</span>`
+      : '';
+    const isMfan = Boolean(c.is_mfan_entry || ev.is_mfan_entry);
+    const mfanBanner = isMfan
+      ? ` <span class="mr-badge up" style="border:1px solid #34d399;color:#6ee7b7;background:rgba(52,211,153,0.14)" title="M-Fan_Onset 多均线扇形展开首根">🌈M1扇形</span>`
+      : '';
+    const isMchan = Boolean(c.is_mchan_entry || ev.is_mchan_entry);
+    const mchanBanner = isMchan
+      ? ` <span class="mr-badge up" style="border:1px solid #fbbf24;color:#fde68a;background:rgba(251,191,36,0.14)" title="M-Chan_Turn 多均线轨道回踩拐头">🛤️M2轨道</span>`
+      : '';
     const isCap7 = Boolean(c.in_core3_cap7 || c.result?.in_core3_cap7 || c.model?.in_core3_cap7);
     const cap7Banner = isCap7
       ? ` <span class="mr-badge up" style="border:1px solid #3b82f6;color:#60a5fa;background:rgba(59,130,246,0.14)" title="入选主组合 PORT_Core3_XCH3_Cap7 (Run48 + P-G120 + P-H05 顶格7并发)">🛡️Cap7主组合</span>`
       : '';
     el.innerHTML = `<strong>🧭 ${esc(shortName(ev.name))} · ${esc(ev.micro_tf)}</strong>${state.mainIsMicro ? '' : ` <span class="mr-blind">Main chart 主图 = ${esc(mainTf)} (T 换回)</span>`}
-      ${dirTag(ev.direction, 'Long 做多', 'Short 做空')}${gearBanner}${h05Banner}${g10mBanner}${cap7Banner}${nonPouchBanner}${microCounterBanner}
+      ${dirTag(ev.direction, 'Long 做多', 'Short 做空')}${gearBanner}${h05Banner}${g10mBanner}${drlBanner}${se2Banner}${sb1Banner}${mfanBanner}${mchanBanner}${cap7Banner}${nonPouchBanner}${microCounterBanner}
       <span>Trigger 触发 ${esc(wallDt(ev.signal_time))} · ${esc(pairText(ev))}</span>
       <button type="button" class="quiet-btn" data-mr-act="help" title="快捷键 ?">? 快捷键</button>
       <button type="button" class="quiet-btn" data-mr-act="exit">✕ Exit 退出模型复盘</button>${state.helpOpen ? HELP : ''}`;

@@ -259,14 +259,18 @@ def get_ledger(project_root: Path) -> Dict[str, Any]:
 
 
 def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
-    """Forward shadow strategies (Run48_Base, P-G120, P-H05, P-DRL, P-G10m …) for the 虚拟持仓 page (ZPJ 2026-11-13).
+    """Forward shadow strategies, Cap-7 portfolios, and D-65 standalone leaderboard for the 虚拟持仓 page.
 
-    Read-only summary of live_monitor/state/shadow_strategy_ledgers.json: per strategy the ledger's own counts and
-    sums (never recomputed) plus its open positions; closed trade lists are not sent.
+    Read-only summary of live_monitor/state/shadow_strategy_ledgers.json (plus Run 123 historical metrics
+    if available on disk): per strategy/portfolio the ledger's own counts and sums plus open positions.
     """
     doc = _read_json(_live_state_dir(project_root) / "shadow_strategy_ledgers.json", {})
-    keep = ("closed_count", "open_count", "target_closed_trades", "progress_to_100_pct", "win_rate_net2t_pct",
-            "gross_sum_r", "net1t_sum_r", "net2t_sum_r", "net2t_avg_r", "skipped_by_cap_count")
+    keep = (
+        "closed_count", "open_count", "open_unbreakeven_count", "peak_unbreakeven_positions",
+        "target_closed_trades", "progress_to_100_pct", "win_rate_net2t_pct",
+        "gross_sum_r", "net1t_sum_r", "net2t_sum_r", "net2t_avg_r", "skipped_by_cap_count",
+        "xch3_closed_count", "xch3_net2t_sum_r", "xch3_net2t_avg_r",
+    )
     pos_keep = ("symbol", "name", "direction", "entry_time", "entry_p", "sl_p", "pair", "micro_tf", "branch", "signal_id", "bars_held")
     scopes = {}
     for scope, strategies in (doc.get("standalone_strategies") or {}).items():
@@ -275,11 +279,127 @@ def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
             if not isinstance(led, dict):
                 continue
             opens = led.get("open_positions") if isinstance(led.get("open_positions"), list) else []
-            rows.append({"name": name, **{k: led.get(k) for k in keep},
-                         "open": [{k: p.get(k) for k in pos_keep} for p in opens if isinstance(p, dict)]})
+            rows.append({
+                "name": name,
+                **{k: led.get(k) for k in keep},
+                "open": [{k: p.get(k) for k in pos_keep} for p in opens if isinstance(p, dict)],
+            })
         scopes[scope] = rows
-    return {"updated_at": doc.get("updated_at"), "forward_freeze_date": doc.get("forward_freeze_date"),
-            "decision_ref": doc.get("decision_ref"), "scopes": scopes}
+
+    port_keep = (
+        "role", "exit_scheme", "strategies", "unbreakeven_cap",
+        "closed_count", "open_count", "open_unbreakeven_count", "peak_unbreakeven_positions",
+        "skipped_by_cap_count", "win_rate_net2t_pct", "gross_sum_r", "net1t_sum_r", "net2t_sum_r", "net2t_avg_r",
+        "delta_vs_X0_Cap7_net2t_r",
+    )
+    portfolios: dict[str, list[dict[str, Any]]] = {}
+    for scope, ports in (doc.get("portfolio_ledgers") or {}).items():
+        p_rows = []
+        for name, led in (ports or {}).items():
+            if not isinstance(led, dict):
+                continue
+            opens = led.get("open_positions") if isinstance(led.get("open_positions"), list) else []
+            p_rows.append({
+                "name": name,
+                **{k: led.get(k) for k in port_keep},
+                "open": [
+                    {**{k: p.get(k) for k in pos_keep}, "strategy_source": p.get("strategy_id") or p.get("strategy_source") or ""}
+                    for p in opens
+                    if isinstance(p, dict)
+                ],
+            })
+        portfolios[scope] = p_rows
+
+    r123_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-17_123_S趋势三阶段多定义按配对周期分布与多均线展开确定性入场及独立账户年化验证_antigravity/results_run123.json"
+    )
+    r128_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-17_128_四槽位积木矩阵正交回测与周期对下钻S趋势阶梯保本立档_antigravity_explore/results_run128.json"
+    )
+    r129_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-17_129_存量老策略换装新积木正交回测与全库帕累托前沿总榜_antigravity_explore/results_run129.json"
+    )
+    hist_lb: dict[str, Any] = {}
+    hist_lb.update((_read_json(r123_path, {}) or {}).get("part2_leaderboard") or {})
+    hist_lb.update((_read_json(r128_path, {}) or {}).get("standalone_strategies_d65") or {})
+    hist_lb.update((_read_json(r129_path, {}) or {}).get("standalone_strategies_d65") or {})
+    lb_order = (
+        "Run48_Base",
+        "P-G120",
+        "P-H05",
+        "P-DRL",
+        "P-G10m",
+        "S-E2_2L3L",
+        "S-B1_Intra",
+        "M-Fan_Onset",
+        "M-Chan_Turn",
+        "F-SB1_StepBE",
+        "S-B1_StepBE_W25",
+        "U3-Wave_Tiered",
+        "P-G10m_StepBE_W25",
+        "P-G120_Tiered",
+    )
+    map_hist = {
+        "Run48_Base": ("Active_Run48_X0", "现役双周期主干 (X-0)"),
+        "P-G120": ("Shadow_PG120_XCH3", "120m 三档均线齿轮 (X-CH3)"),
+        "P-H05": ("", "深扇区独立子策略 (1.75<d<=2.50)"),
+        "P-DRL": ("", "1d/2d 触发 -> 15m~60m 下钻"),
+        "P-G10m": ("Shadow_PG10m_XCH3", "10m 三档均线齿轮 (Stop>=14t, X-CH3)"),
+        "S-E2_2L3L": ("S_E2_2L3L_30m1d", "S-Trend D-61 严选 2L+3L (30m~1d)"),
+        "S-B1_Intra": ("S_Run121_B1_10m30m_XCH3", "S-Trend Run 121 日内 B1 (10m~30m, >=14t)"),
+        "M-Fan_Onset": ("M1_FanExpand_30m1d", "多均线扇形展开首根 (30m~1d, M1, 零随机)"),
+        "M-Chan_Turn": ("M2_ChanPB_30m1d", "多均线轨道回踩拐头 (30m~1d, M2, 零随机)"),
+        "F-SB1_StepBE": ("F-SB1_StepBE", "周期对 5对 × B2_SB1 × W25 × X-CH3_StepBE"),
+        "S-B1_StepBE_W25": ("S-B1_StepBE_W25", "日内 10/15/30m × B2_SB1+River × W25 × X-CH3_StepBE"),
+        "U3-Wave_Tiered": ("U3-Wave_Tiered", "日内 10/30/60m × B3_U3+River × C2分层(0.5~1.4x) × X-CH3"),
+        "P-G10m_StepBE_W25": ("P-G10m_StepBE_W25", "10m 三档齿轮 × W25 × X-CH3_StepBE"),
+        "P-G120_Tiered": ("P-G120_Tiered", "120m 三档齿轮 × W25 × C2分层(0.5~1.4x) × X-CH3"),
+    }
+    fwd_strats = (doc.get("standalone_strategies") or {}).get("forward_since_2026_11_09") or {}
+    rol_strats = (doc.get("standalone_strategies") or {}).get("rolling_window") or {}
+    known_codes = list(dict.fromkeys([*lb_order, *fwd_strats.keys(), *rol_strats.keys()]))
+    standalone_leaderboard: list[dict[str, Any]] = []
+    for code in known_codes:
+        fwd_s = fwd_strats.get(code)
+        rol_s = rol_strats.get(code)
+        if not isinstance(fwd_s, dict) and not isinstance(rol_s, dict):
+            continue
+        fwd_s = fwd_s if isinstance(fwd_s, dict) else {}
+        rol_s = rol_s if isinstance(rol_s, dict) else {}
+        hk, desc = map_hist.get(code, ("", code))
+        h_full = (hist_lb.get(hk) or {}).get("Full") or {} if hk else {}
+        d57 = h_full.get("net_d57") or {}
+        n2t = h_full.get("net2t") or {}
+        standalone_leaderboard.append({
+            "name": code,
+            "desc": desc,
+            "span_years": h_full.get("span_years"),
+            "hist_n": h_full.get("n_trades"),
+            "ann_d57_pct": d57.get("ann_ret_pct"),
+            "ann_2t_pct": n2t.get("ann_ret_pct"),
+            "max_dd_pct": d57.get("max_dd_pct"),
+            "win_rate_pct": d57.get("win_rate_pct"),
+            "payoff_ratio": d57.get("payoff_ratio"),
+            "fwd_x0_closed": fwd_s.get("closed_count"),
+            "fwd_xch3_closed": fwd_s.get("xch3_closed_count"),
+            "fwd_open": fwd_s.get("open_count"),
+            "fwd_x0_net2t_sum_r": fwd_s.get("net2t_sum_r"),
+            "fwd_xch3_net2t_sum_r": fwd_s.get("xch3_net2t_sum_r"),
+            "roll_xch3_closed": rol_s.get("xch3_closed_count"),
+            "roll_xch3_net2t_sum_r": rol_s.get("xch3_net2t_sum_r"),
+        })
+
+    return {
+        "updated_at": doc.get("updated_at"),
+        "forward_freeze_date": doc.get("forward_freeze_date"),
+        "decision_ref": doc.get("decision_ref"),
+        "scopes": scopes,
+        "portfolios": portfolios,
+        "standalone_leaderboard": standalone_leaderboard,
+    }
 
 
 def get_signal_detail(project_root: Path, signal_id: str) -> Dict[str, Any]:

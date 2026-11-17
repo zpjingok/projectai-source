@@ -28,6 +28,7 @@ if str(PROJECT_ROOT / "research-ui") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "research-ui"))
 
 import data_adapter  # noqa: E402
+import frozen_datasets  # noqa: E402
 import live_market_snapshots  # noqa: E402
 from e08_backtest.core_v1 import TF_SECONDS, prepare_series  # noqa: E402
 
@@ -84,8 +85,8 @@ def _fmt_ts(ts: int | None) -> str:
 
 
 def normalize_symbol_root(contract_id: str) -> str:
-    """Normalize `tianqin:DCE.p2701` or `tianqin:KQ.i@DCE.p` to `DCE.p`."""
-    raw = str(contract_id or "").replace("tianqin:", "").replace("KQ.i@", "").strip()
+    """Normalize `tianqin:DCE.p2701`, `tianqin:KQ.i@DCE.p`, or `mt4:OILUSD` to root symbol."""
+    raw = str(contract_id or "").replace("tianqin:", "").replace("mt4:", "").replace("KQ.i@", "").strip()
     m = re.match(r"^([A-Z]+\.[a-zA-Z]+)\d*$", raw)
     return m.group(1) if m else raw
 
@@ -101,13 +102,22 @@ def resolve_sample_path(full_id: str) -> tuple[str, str, Path]:
     return f"{strat_id}/{sample_id}", strat_id, matches[0]
 
 
+def _read_dataset_bars(path: Path) -> list[dict[str, Any]]:
+    """Load bars from a frozen-dataset reference file or legacy snapshot JSON."""
+    research_root = PROJECT_ROOT / "strategy-research-v2"
+    try:
+        data = frozen_datasets.read_dataset_file(PROJECT_ROOT, path, research_root)
+    except Exception:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    return data.get("bars") or (data.get("dataset_snapshot") or {}).get("bars") or []
+
+
 def load_sample_bars(sample: dict[str, Any], sample_path: Path) -> list[dict[str, Any]]:
     snap_rel = sample.get("snapshot_path")
     if snap_rel:
         snap_p = PROJECT_ROOT / snap_rel
         if snap_p.is_file():
-            data = json.loads(snap_p.read_text(encoding="utf-8"))
-            bars = data.get("bars") or (data.get("dataset_snapshot") or {}).get("bars") or []
+            bars = _read_dataset_bars(snap_p)
             if bars:
                 return bars
     ds_id = str(sample.get("dataset_id") or "")
@@ -125,11 +135,10 @@ def load_sample_bars(sample: dict[str, Any], sample_path: Path) -> list[dict[str
     if ds_dir.is_dir() and ds_id:
         short_hash = ds_id.split(":")[-1]
         for cand in sorted(ds_dir.glob(f"*{short_hash}*.json")):
-            data = json.loads(cand.read_text(encoding="utf-8"))
-            bars = data.get("bars") or (data.get("dataset_snapshot") or {}).get("bars") or []
+            bars = _read_dataset_bars(cand)
             if bars:
                 return bars
-    sym = cid.replace("tianqin:", "")
+    sym = re.sub(r"^(tianqin|mt4):", "", cid)
     res = data_adapter.bars(PROJECT_ROOT, sym, tf, 0, cid)
     return res.get("bars") or []
 

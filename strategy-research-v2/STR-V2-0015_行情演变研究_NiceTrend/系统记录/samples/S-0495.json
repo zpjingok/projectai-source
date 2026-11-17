@@ -1,0 +1,179 @@
+{
+  "schema_version": 3,
+  "purpose": "evolution",
+  "contract_id": "tianqin:KQ.i@GFEX.lc",
+  "timeframe": "120m",
+  "dataset_id": "tianqin_live_chart:5e4ed591f8b692c1b670310c56de52850731bb4d194d5601d8539cf9bb332c38",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    }
+  ],
+  "title": "碳酸锂 120m 空 · 模型复盘 1 个信号",
+  "narrative": "",
+  "overall_range": null,
+  "stages": [],
+  "relations": [],
+  "evolution_direction": "short",
+  "evolution_direction_source": "manual",
+  "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": "",
+    "linked_samples": []
+  },
+  "ma_segments": [],
+  "entry_candles": null,
+  "extra_entry_candles": [],
+  "exit_candles": {
+    "id": "mr-box-1794918593978-1",
+    "start_time": 1762243200,
+    "end_time": 1762264800,
+    "low": 77660.0,
+    "high": 82738.0,
+    "note": ""
+  },
+  "extra_exit_candles": [],
+  "pullback_end_points": [],
+  "model_review": {
+    "source": "model_review",
+    "signals": [
+      {
+        "card_id": "live_KQ_i_GFEX_lc_120m_1762257600_short",
+        "model_version": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding",
+        "model_label": "run 48 · D3_Minimal_Combo + F2_anti_chop + X2_stag48_unlim_runner + Safe_Pyramiding",
+        "signal_ids": [
+          "FP3G_GFEX_lc_120m_1762257600_short"
+        ],
+        "symbol": "KQ.i@GFEX.lc",
+        "timeframe": "120m",
+        "direction": "short",
+        "signal_time": 1762257600,
+        "decision_time": 1762264800,
+        "trigger_dt": "2025-11-04 12:00",
+        "pairs": [
+          {
+            "macro_tf": "240m",
+            "pair_role": "Single:120m"
+          }
+        ],
+        "model_entry": {
+          "time": 1762257600,
+          "price": 77978.0,
+          "stop0": 80618.0,
+          "risk": 2640.0
+        },
+        "model_result": {
+          "status": "closed",
+          "R": -1.038,
+          "exit_reason": "sl_normal",
+          "exit_time": 1762437600,
+          "exit_price": 80618.0
+        },
+        "gates_at_trigger": {
+          "env": false,
+          "f0": false,
+          "m35_carrier": false,
+          "f1": false,
+          "f2": true,
+          "s1": false,
+          "s3": false,
+          "conv": false,
+          "sync": true,
+          "kbar": true,
+          "min3_5ma": false
+        },
+        "entry_rating": "not_good",
+        "exit_rating": "not_good",
+        "bookmarked": false,
+        "reasons": [],
+        "note": "就算做空 也是  在 2025-11-04 08:00 \n止损 在 2025-11-04 14:00",
+        "hypothesis_id": null,
+        "your_entry_time": null
+      }
+    ],
+    "filed_at": "2026-11-17T20:29:53+08:00",
+    "note": "模型结果（model_result）是触发之后才知道的信息，只作记录，不作入场特征。"
+  },
+  "research_object": null,
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "evolution",
+    "research_object": null,
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "source": "Tianqin + tianqin_live",
+  "source_manifest": "market-data/raw/tianqin/index/20261101_213417_2275210f_resolution/checkpoint.json",
+  "source_paths": [
+    "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/KQ.i@GFEX.lc/120m/20261101_213417_2275210f_resolution.csv"
+  ],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "native": true,
+    "open_interest_semantics": "exchange_open_interest",
+    "policy": "supplier_native_clock",
+    "series_kind": "weighted_index"
+  },
+  "review_flags": [
+    "historical_sessions_not_independently_verified"
+  ],
+  "status": "review_required",
+  "warning": "天勤数据标记为待复核，仅供研究",
+  "conflicts": [],
+  "id": "S-0495",
+  "strategy_id": "STR-V2-0015",
+  "revision": 1,
+  "deleted": false,
+  "created_at": "2026-11-17T12:29:54.376402Z",
+  "updated_at": "2026-11-17T12:29:54.376402Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0015_行情演变研究_NiceTrend/系统记录/datasets/tianqin_live_chart_5e4ed591f8b692c1b670310c56de52850731bb4d194d5601d8539cf9bb332-2ad2133c2e5bc12fac51f7a3.json",
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested"
+}

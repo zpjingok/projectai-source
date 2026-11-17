@@ -277,7 +277,7 @@ assert.equal(windowEvents.filter(item=>item.type==='keydown'&&item.handler===con
   assert.equal(frames.length,1,'blocked gesture wheels do not schedule a redraw');
   const fireMove=buttons=>{for(const handler of elements.chart._listeners.pointermove||[])handler({buttons,clientX:0,clientY:0,pointerId:9,preventDefault(){},stopPropagation(){}});};
   const moveFrames=frames.length;fireMove(0);assert.equal(frames.length,moveFrames,'a hover move with a tool on does not redraw the overlays');
-  fireMove(1);assert.ok(frames.length>moveFrames,'a pressed move (price-axis drag / pan) with a tool on redraws the overlays, MA layer included');
+  fireMove(1);assert.equal(frames.length,moveFrames,'a pressed move shares the already scheduled full redraw');
   ui.setMode(null);assert.equal(options.at(-1).handleScale.mouseWheel,true);assert.equal(options.at(-1).handleScroll.pressedMouseMove,true,'browse mode restores drag panning');
   toolState.chart=previousChart;context.requestAnimationFrame=previousRaf;
   // Machine-signal cards (ZPJ 2026-11-09): one card at the foot of each signal line; a click opens that 模型复盘 card.

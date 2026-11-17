@@ -282,7 +282,7 @@ def simulate_shadow_exit(
                     exited = True
                     break
 
-        elif scheme_code == "X-CH3":
+        elif scheme_code in ("X-CH3", "X-CH3_StepBE"):
             final_exit_p = cm
             final_exit_idx = cur_i
             if best_fav < 2.0 * risk and bars_held >= 48:
@@ -290,8 +290,19 @@ def simulate_shadow_exit(
                 exited = True
                 break
 
-            # Strict causal X-CH3 (D-56 / Run 67): compute new_sl at bar close using A_m[cur_i];
+            # Strict causal X-CH3 / X-CH3_StepBE: compute new_sl at bar close using risk & A_m[cur_i];
             # effective starting NEXT bar (cur_i + 1), never exit on bar cur_i via new_sl.
+            if scheme_code == "X-CH3_StepBE":
+                if best_fav >= 2.0 * risk:
+                    cand_be = (entry_p - 0.15 * risk) if side == -1 else (entry_p + 0.15 * risk)
+                    sl_p = min(sl_p, cand_be) if side == -1 else max(sl_p, cand_be)
+                    if breakeven_idx is None:
+                        if (side == -1 and sl_p <= entry_p) or (side == 1 and sl_p >= entry_p):
+                            breakeven_idx = cur_i
+                elif best_fav >= 1.4 * risk:
+                    cand_half = (entry_p + 0.35 * risk) if side == -1 else (entry_p - 0.35 * risk)
+                    sl_p = min(sl_p, cand_half) if side == -1 else max(sl_p, cand_half)
+
             at_cur = A_m[cur_i]
             if best_fav >= 3.0 * risk and at_cur is not None and at_cur > 0:
                 best_p = (entry_p - best_fav) if side == -1 else (entry_p + best_fav)

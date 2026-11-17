@@ -172,16 +172,52 @@
         <td>${legTag}${esc(exitName(r.exit_reason)[1] || exitName(r.exit_reason)[0])}</td><td>${r.bars_held ?? ''}</td><td>${chartLink(r.signal_id)}</td></tr>`;
     };
     const tradeHead = '<thead><tr><th>Entry 入场</th><th>Symbol 品种</th><th>Pair 周期对</th><th>Branch 子分支</th><th>Side 方向</th><th>R</th><th>% 收益率</th><th>MFE 峰值</th><th>Exit 离场</th><th>Held 根数</th><th></th></tr></thead>';
-    // Forward shadow strategies (separate ledgers; their own numbers, net of 2 ticks).
+    // Forward shadow strategies (separate ledgers; their own numbers, net of 2 ticks), Cap-7 portfolios, and D-65 leaderboard.
     const sh = data.shadow, fwd = sh?.scopes ? (Object.entries(sh.scopes).find(([k]) => k.startsWith('forward')) || [])[1] : null;
+    const fmtOptR = v => (v == null || !Number.isFinite(Number(v))) ? '—' : fmtR(v);
+    const fmtOptPct = (v, digits = 2) => (v == null || !Number.isFinite(Number(v))) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(digits)}%`;
+    const portFwd = sh?.portfolios ? (Object.entries(sh.portfolios).find(([k]) => k.startsWith('forward')) || [])[1] : null;
+    const portRol = sh?.portfolios ? (Object.entries(sh.portfolios).find(([k]) => k.startsWith('rolling')) || [])[1] : null;
+    const portRolMap = new Map((portRol || []).map(p => [p.name, p]));
+    const lbList = Array.isArray(sh?.standalone_leaderboard) ? sh.standalone_leaderboard : [];
+    const cap7Main = (portFwd || []).find(x => x.name === 'PORT_Core3_XCH3_Cap7');
+
+    const portBlock = !(portFwd && portFwd.length) ? '' : `<div class="pl-group pl-shadow"><div class="pl-group-title">Shadow portfolios (Cap-7) <span class="pl-zh">分仓封顶组合影子账本（D-56：Run48 + P-G120 + P-H05 × 封顶 ≤7 笔未保本）</span></div>
+      <table class="lm-pos-table"><thead><tr><th>组合账本</th><th>角色 / 离场</th><th>前向 已平 / 在途(未保本)</th><th>前向 峰值 / 跳过</th><th>前向 扣1t SumR</th><th>前向 扣2t SumR (均R)</th><th>近 900 根 已平 / 峰值 / 跳过</th><th>近 900 根 扣2t SumR</th></tr></thead><tbody>
+      ${portFwd.map(p => {
+        const rr = portRolMap.get(p.name) || {};
+        return `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.role || '')} · <code>${esc(p.exit_scheme || '')}</code></td>
+          <td>${p.closed_count ?? 0} / ${p.open_count ?? 0} (${p.open_unbreakeven_count ?? 0})</td>
+          <td>${p.peak_unbreakeven_positions ?? 0} / ${p.skipped_by_cap_count ?? 0}</td>
+          <td class="${Number(p.net1t_sum_r) >= 0 ? 'up' : 'down'}">${fmtOptR(p.net1t_sum_r)}</td>
+          <td class="${Number(p.net2t_sum_r) >= 0 ? 'up' : 'down'}"><b>${fmtOptR(p.net2t_sum_r)}</b> (${fmtOptR(p.net2t_avg_r)})</td>
+          <td>${rr.closed_count ?? '—'} / ${rr.peak_unbreakeven_positions ?? '—'} / ${rr.skipped_by_cap_count ?? '—'}</td>
+          <td class="${Number(rr.net2t_sum_r) >= 0 ? 'up' : 'down'}">${fmtOptR(rr.net2t_sum_r)}</td></tr>`;
+      }).join('')}
+      </tbody></table>
+      ${(cap7Main?.open || []).length ? `<div class="pl-shadow-open">主组合在途 (${esc(cap7Main.name)})：${cap7Main.open.map(o => `<span class="pl-chip">${o.strategy_source ? `${esc(o.strategy_source)} · ` : ''}${esc(String(o.name || o.symbol || '').replace('加权指数', ''))} ${esc(o.micro_tf || '')} ${o.direction === 'long' ? '多' : '空'} · ${esc(String(o.entry_time || '').slice(5, 16).replace('T', ' '))}${chartLink(o.signal_id)}</span>`).join('')}</div>` : ''}
+      </div>`;
+
+    const lbBlock = !lbList.length ? '' : `<div class="pl-group pl-shadow"><div class="pl-group-title">Standalone strategy leaderboard <span class="pl-zh">独立策略模拟账户年化与回撤总榜（D-65 标准：100万本金 · 1R=0.5%=5,000 RMB · 单品种 K=1）</span></div>
+      <table class="lm-pos-table"><thead><tr><th>策略代码</th><th>定位说明</th><th>历史跨度</th><th>历史 N</th><th>D-57 年化 (2t 年化)</th><th>历史最大回撤</th><th>胜率 / 盈亏比</th><th>前向 X-0 / X-CH3 净R (在途)</th><th>近 900 根 X-CH3 净R</th></tr></thead><tbody>
+      ${lbList.map(r => `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.desc || '')}</td>
+        <td>${r.span_years != null ? Number(r.span_years).toFixed(2) + 'y' : '—'}</td><td>${r.hist_n ?? '—'}</td>
+        <td class="${Number(r.ann_d57_pct) >= 0 ? 'up' : 'down'}"><b>${fmtOptPct(r.ann_d57_pct)}</b> (${fmtOptPct(r.ann_2t_pct)})</td>
+        <td>${r.max_dd_pct != null ? Number(r.max_dd_pct).toFixed(1) + '%' : '—'}</td>
+        <td>${r.win_rate_pct != null ? `${Number(r.win_rate_pct).toFixed(1)}% / ${Number(r.payoff_ratio ?? 0).toFixed(2)}` : '—'}</td>
+        <td><span class="${Number(r.fwd_x0_net2t_sum_r) >= 0 ? 'up' : 'down'}">${fmtOptR(r.fwd_x0_net2t_sum_r)}</span> / <span class="${Number(r.fwd_xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}"><b>${fmtOptR(r.fwd_xch3_net2t_sum_r)}</b></span> (${r.fwd_xch3_closed ?? 0}平·${r.fwd_open ?? 0}持)</td>
+        <td class="${Number(r.roll_xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}">${fmtOptR(r.roll_xch3_net2t_sum_r)} (${r.roll_xch3_closed ?? 0})</td></tr>`).join('')}
+      </tbody></table></div>`;
+
     const shadowBlock = !fwd ? '' : `<div class="pl-group pl-shadow"><div class="pl-group-title">Shadow strategies, forward <span class="pl-zh">影子策略 · 前向（${esc(sh.forward_freeze_date || since)} 起，各自独立记账，扣 2 跳）</span></div>
-      <table class="lm-pos-table"><thead><tr><th>策略</th><th>已平仓</th><th>持仓中</th><th title="进度：攒满 100 笔已平仓">进度 /100</th><th>胜率（扣2跳）</th><th>合计 毛R</th><th>合计 净R（扣2跳）</th><th>平均 净R</th></tr></thead><tbody>
+      <table class="lm-pos-table"><thead><tr><th>策略</th><th>已平仓</th><th>持仓中</th><th title="进度：攒满 100 笔已平仓">进度 /100</th><th>胜率（扣2跳）</th><th>合计 毛R</th><th>合计 净R（扣2跳）</th><th>平均 净R</th><th>严格因果 X-CH3 净R（已平）</th></tr></thead><tbody>
       ${fwd.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${x.closed_count ?? 0}</td><td>${x.open_count ?? 0}</td><td>${Number(x.progress_to_100_pct ?? 0).toFixed(0)}%</td>
         <td>${Number(x.win_rate_net2t_pct ?? 0).toFixed(1)}%</td><td class="${Number(x.gross_sum_r) >= 0 ? 'up' : 'down'}">${fmtR(x.gross_sum_r)}</td>
-        <td class="${Number(x.net2t_sum_r) >= 0 ? 'up' : 'down'}">${fmtR(x.net2t_sum_r)}</td><td class="${Number(x.net2t_avg_r) >= 0 ? 'up' : 'down'}">${fmtR(x.net2t_avg_r)}</td></tr>`).join('')}
+        <td class="${Number(x.net2t_sum_r) >= 0 ? 'up' : 'down'}">${fmtR(x.net2t_sum_r)}</td><td class="${Number(x.net2t_avg_r) >= 0 ? 'up' : 'down'}">${fmtR(x.net2t_avg_r)}</td>
+        <td class="${Number(x.xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}">${x.xch3_net2t_sum_r != null ? `${fmtR(x.xch3_net2t_sum_r)} (${x.xch3_closed_count ?? 0})` : '—'}</td></tr>`).join('')}
       </tbody></table>
       ${fwd.some(x => (x.open || []).length) ? `<div class="pl-shadow-open">持仓中：${fwd.flatMap(x => (x.open || []).map(o => `<span class="pl-chip">${esc(x.name)} · ${esc(String(o.name || o.symbol || '').replace('加权指数', ''))} ${esc(o.micro_tf || '')} ${o.direction === 'long' ? '多' : '空'} · ${esc(String(o.entry_time || '').slice(5, 16).replace('T', ' '))}${chartLink(o.signal_id)}</span>`)).join('')}</div>` : ''}
-      <div class="pl-zh">更新 ${esc(String(sh.updated_at || '').slice(0, 16).replace('T', ' '))} · ${esc(sh.decision_ref || '')}</div></div>`;
+      <div class="pl-zh">更新 ${esc(String(sh.updated_at || '').slice(0, 16).replace('T', ' '))} · ${esc(sh.decision_ref || '')}</div></div>${portBlock}${lbBlock}`;
     container.innerHTML = `
       <div class="pl-head">Model 模型: run ${esc(mv.run)} · ${esc(mv.entry_mode)} + ${esc(mv.sideways_filter)} + ${esc(mv.exit_mode)} + ${esc(mv.position_mode)} ·
         updated 更新 ${esc(String(data.updated_at || '').slice(0, 16).replace('T', ' '))} · <span class="pl-zh">R 直接用账本数字</span></div>

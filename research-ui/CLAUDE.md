@@ -17,6 +17,10 @@
 - **按交易时间拼的分钟线**（ZPJ 2026-11-11）：`s30m` / `s60m` / `s120m`（界面上就叫「30分 / 60分 / 120分」；天勤原生的 `30m` / `60m` / `120m` 在界面上改叫「30分钟点 / 60分钟点 / 120分钟点」，排在最后。周期按钮列表写死在 `static/app.js` 的 `TIMEFRAMES`，后端 `PERIOD_LABELS` 要和它一致）在 `data_adapter.py` 里用（实时合并后的）15m 按 2 / 4 / 8 根现拼（`_session_group_bars`），跳过 10:15~10:30 和午休，和 ZPJ 行情软件的切法一致（60分拼日盘 = 09:00、10:00~11:15、11:15~14:15、14:15~15:00）。天勤原生的 30m / 60m / 120m 按钟点切，保留不动，回测和实盘监控用的仍是原生周期。凡是有 15m 的天勤品种都自动列出这三个周期；历史长度随 15m。采集脚本不用改。股指期货没有 10:15~10:30 休市，拼出来是 09:30、10:30、13:00、14:00（规则只是"连续的 15m 每 4 根一拼，隔 4 小时以上算新的一段"，不写死休市时间）。已用菜油 OI701 对过软件读数（`e08_backtest/runs/2026-11-11_78_bar_aggregation_check_claude`）；30分拼、120分拼按同一规则做，没单独对过软件。
 - **阶段备注 Stage notes**（ZPJ 2026-11-12）：图下方绘图工具栏的"＋ Add stage"（`#addStageBtn`）→ 在图上拖框 → 用框上方原有的"添加备注"写这一段。复用原来的"过程阶段"（样本字段 `process_stages`）。按框的起点时间自动排序并命名 Stage 1、Stage 2…（改过的名字保留，`app.js` `renumberProcessStages`）；框工具栏"删除此标注"会删掉整个阶段并重新编号；没画框的阶段不保存。S-Trend 和 NiceTrend 都能用，行情演变样本也带 process_stages。右栏那个阶段面板（`#processStageTools`）保留在页面里但隐藏，不要再显示（ZPJ：在右侧写备注不方便，也不要"关注均线"栏）。框内 K 线和均线不单独存，AI 用框的起止时间去冻结行情（`snapshot_path`）里截取。测试 `tests/test_stage_notes.cjs`。
 
+- **MT4 15m 二次性能修复（2026-11-17）**：上一轮仅优化均线层，完整拖动仍卡顿。浏览器分段定位为 `drawSavedAnnotations` 的 MA 样本可见性逐个扫描全历史；现二分定位时间范围，可见标签按逻辑索引切片，空锚点不再全量 find，普通悬停不再额外排队完整 MA 层重绘。XAUUSD 65,602 根15m、双向拖动的完整覆盖层均值约31.5→2.6ms（非整页帧时间）；三品种15m复验。临时计时已移除。
+
+- **长历史图表交互（2026-11-17）**：MT4 缩放/平移的均线覆盖层通过 `barsInTimeRange` 二分截取可见区间，手绘片段按时间截取；`liveBarIndex` 在行情数组/长度/首尾时间变化时重建，普通标注与均线下层共用。全历史行情和 MA 缓存计算不变。回归 `tests/test_ma_visible_range.cjs` 对照原 SVG，含边界视窗及换数据索引失效。
+
 - **读取提速与缓存**（2026-11-15，Claude）：服务端几个读接口按文件的修改时间 + 大小缓存，文件一改就重读，所以从别处直接改样本 JSON 也会被看到（`tests/test_fast_paths.py`）：
   - 每个样本文件记住（品种、周期、是否已删）：`/api/strategies` 的样本数、`/api/saved-annotations`（只解析同品种同周期的文件）、`/research` 的样本数都不再逐个解析全部样本（`server.py` `_sample_meta` / `_sample_count`，`store.py` `sample_count`）。
   - 一个研究的样本列表（S-Trend 约 12 MB）整段 JSON 缓存到任何样本文件变化为止（`strategy_samples_json`），带 ETag，浏览器自动用 304 复用。
@@ -34,6 +38,8 @@
   - 撤销（ZPJ 2026-11-16）：行情演变里「撤销标注（⌘Z）」除了均线笔，也一步步撤销好K / 危险K框、回调结束点、Stage 框、删除标注，以及「清空演变框线」本身（`pushDraftUndo` 在动作前存 `UNDO_DRAFT_KEYS` 这些部分，`restoreDraftUndo` 放回；和均线笔快照共用 `state.maSegmentUndo`，最多 50 步；K线研究及入场后 MA 演变也记录，入场后 MA 的 Stage 框与删除均可逐步撤销）。2026-11-17：行情演变、K线研究及入场后 MA 演变隐藏独立清除框线按钮，统一使用撤销标注。新加会改这些部分的动作时，先调 `pushDraftUndo('名字')`。
   - 复制时间：图上右键菜单第一项「复制时间」；不开工具时 **Shift + 拖动**框出一段，松手复制「起 ~ 止」时间（Shift + 单击复制一根）；普通拖动仍是平移图表。格式同图上十字线，日线及以上只到日期（`copyTimeLabel` / `installTimeCopyDrag`；注意 app.js 另有一个 `barTimeLabel`，别重名）。
   - 行情演变「其他研究里已有」有「全部带入（N）」：对列出的、还没关联的样本逐个带入，最后一次提示合计（`evolution-event.js` `bringAll`）。
+
+- **模型复盘队列筛选（2026-11-17）**：策略按钮组改为“选择策略”下拉框（保留策略计数与原 matchTrack 筛选），移除周期组合筛选及其过滤条件；品种、搜索、日期、持仓和标记状态筛选保留。
 
 - **模型复盘：评价 + 转入 NiceTrend**（ZPJ 2026-11-16，Claude；决定见 `knowledge/DECISIONS.md` D-44 改、D-63）：
   - 每张卡：入场 / 离场各 Good / Not good / Not sure（点了就存，再点取消；没平仓的离场灰着），判断记录 `judgments.jsonl` 多 `entry_rating` / `exit_rating`。存备注 / 评价 / 画笔用 label `note`，**不自动 📌**；📌（`question`）只由 Q、Bookmark、加疑问标签打上，「Unbookmark」只去 📌。队列状态：`todo` / `noted`（已评/备注）/ `judged`（📌）。
