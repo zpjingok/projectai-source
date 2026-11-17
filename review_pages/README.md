@@ -26,6 +26,7 @@
 | `2026-11-15_claude_how_to_read_reports.html` | 手写（无脚本，数字在页面内，出处标在灰字） | 给 ZPJ 的"怎么看报告"：R、成本、同环境随机、z、集中度、同等回撤、AUC、定义带出的结果、偷看、小样本噪声，全用项目里的真实数字；参考页，无标注 |
 | `2026-11-15_antigravity_kbar_strend_round1.html` | 新生成（`review_pages/scripts/make_kbar_strend_round1.py`） | K线识别器（H-22/H-23/H-24）× S-trend 背景联动第 1 轮看图页（28 张，严格截断至决策 K `0 (e)`）；Key 见 `runs/..._99_.../kbar_strend_round1_key.json`，ZPJ 标注已落盘 `runs/..._99_.../kbar_strend_round1_labels.json` |
 | `2026-11-15_antigravity_kbar_strend_round2.html` | 新生成（`review_pages/scripts/make_kbar_strend_round2.py`） | K线识别器 `v2.1`（H-22/H-23）× S-trend 二阶段腰部联动第 2 轮复核页（26 张：Part 0 第1轮问题卡前移与拦截验证 6 张 + Part 1~3 全新腰部随机抽样 20 张，冻结哈希 `f9d6a6de9483`）；Key 见 `runs/..._99_.../kbar_strend_round2_key.json`，ZPJ 标注已落盘 `runs/..._99_.../kbar_strend_round2_labels.json` |
+| `2026-11-16_antigravity_intraday_l3_unseen6_eye.html` | 新生成（`review_pages/scripts/make_intraday_l3_unseen6_eye.py`） | `TrueUnseen6`（`OI, jm, ao, ru, sn, sp`）日内 `3m~30m` `L3` 核心骨架（`R1+R2+R3`）盲审对眼光页（24 张：每品种 2 放行 + 2 仅缺 R1/R2/R3 拒入反例，严格截断至决策 K `0 (e)` 且默认隐藏品种/时间/组别）；Key 见 `runs/..._118_.../intraday_l3_unseen6_eye_key.json`，**ZPJ 24 张盲审标注已落盘 `runs/..._118_.../intraday_l3_unseen6_eye_labels.json`** |
 
 **已删（15 个，11.6 MB，ZPJ 2026-11-12 删除并提交 git；标注或反馈都在下表右列）**
 | 删前的名字 | 原来 | 标注 / 反馈在哪 |
