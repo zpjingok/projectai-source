@@ -53,6 +53,7 @@ from shadow_strategy_ledger import (
     _trim_bars_keeping_pinned_warmup,
     update_shadow_strategy_ledgers,
 )
+from telegram_notifier import notify_strategy_events
 
 BJ = timezone(timedelta(hours=8))
 TF_SECONDS = {
@@ -433,6 +434,57 @@ def seconds_until_next_5m_boundary(align_offset_sec: int = 5) -> float:
     return max(1.0, next_boundary - now)
 
 
+def _dispatch_telegram_alerts(
+    sync_res: dict[str, Any],
+    state_dir: Path,
+    cycle_bars: dict[tuple[str, str], list[dict[str, Any]]],
+) -> None:
+    """Safely send Telegram chart alerts for Run 48 live + shadow strategies without blocking."""
+    targets: list[tuple[str, list[dict[str, Any]], list[dict[str, Any]]]] = [
+        ("实盘·Run48", sync_res["open_positions"], sync_res["closed_positions"]),
+    ]
+    shadow_path = Path(state_dir) / "shadow_strategy_ledgers.json"
+    if shadow_path.is_file():
+        try:
+            shadow_data = json.loads(shadow_path.read_text(encoding="utf-8"))
+            fw = ((shadow_data.get("standalone_strategies") or {}).get("forward_since_2026_11_09")) or {}
+            for label, key in (
+                ("影子·P-G120", "P-G120"),
+                ("影子·P-H05", "P-H05"),
+                ("影子·P-DRL", "P-DRL"),
+                ("影子·P-G10m", "P-G10m"),
+            ):
+                strat = fw.get(key) or {}
+                targets.append((
+                    label,
+                    list(strat.get("open_positions") or []),
+                    list(strat.get("closed_positions") or []),
+                ))
+        except Exception as exc:
+            print(f"[TelegramNotifier] Warning: load shadow ledgers failed: {exc}", flush=True)
+
+    for label, open_list, closed_list in targets:
+        try:
+            notify_res = notify_strategy_events(
+                label,
+                open_list,
+                closed_list,
+                state_dir,
+                max_age_minutes=20.0,
+                bars_cache=cycle_bars,
+            )
+            if notify_res["sent_open"] or notify_res["sent_closed"]:
+                print(
+                    f"[TelegramNotifier] {label} 已推送开仓={len(notify_res['sent_open'])} 笔, "
+                    f"平仓={len(notify_res['sent_closed'])} 笔",
+                    flush=True,
+                )
+            for err in notify_res["errors"]:
+                print(f"[TelegramNotifier] Warning ({label}): {err}", flush=True)
+        except Exception as exc:
+            print(f"[TelegramNotifier] Warning ({label}): notify failed: {exc}", flush=True)
+
+
 def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bool = False, lookback_bars: int = 450) -> None:
     """Connect to Tianqin once and evaluate completed bars every 5 minutes using the configured `run.py`."""
     from tqsdk import TqApi, TqAuth, TqSim
@@ -515,6 +567,7 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
                 "slots": slot_states,
             }
             ledger.write_heartbeat_and_dashboard(heartbeat)
+            _dispatch_telegram_alerts(sync_res, ledger.state_dir, cycle_bars)
             print(
                 f"[LiveMonitor] 第 {cycle} 轮巡检完成 (耗时 {elapsed:.2f}s) | "
                 f"策略源={sync_res['run_folder']} | 本轮新增={len(sync_res['new_signals'])}, "
@@ -618,6 +671,7 @@ def run_local_live_monitor(
             "slots": slot_states,
         }
         ledger.write_heartbeat_and_dashboard(heartbeat)
+        _dispatch_telegram_alerts(sync_res, ledger.state_dir, cycle_bars)
         print(
             f"[LiveMonitor Local] 第 {cycle} 轮巡检完成 (耗时 {elapsed:.2f}s) | "
             f"策略源={sync_res['run_folder']} | 本轮新增={len(sync_res['new_signals'])}, "

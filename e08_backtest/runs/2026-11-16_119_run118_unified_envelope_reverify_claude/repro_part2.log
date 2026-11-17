@@ -1,0 +1,51 @@
+=== 12 Positive Samples Recognition Across R1..R5 Layers ===
+  L0_Base_U2                  : 11/12 -> ['STR-V2-0012/S-0468', 'STR-V2-0012/S-0467', 'STR-V2-0012/S-0300', 'STR-V2-0012/S-0334', 'STR-V2-0012/S-0336', 'STR-V2-0012/S-0337', 'STR-V2-0012/S-0338', 'STR-V2-0012/S-0350', 'STR-V2-0012/S-0366', 'STR-V2-0012/S-0376', 'STR-V2-0012/S-0378']
+  L1_Plus_R1_M6OrBulge10      : 11/12 -> ['STR-V2-0012/S-0468', 'STR-V2-0012/S-0467', 'STR-V2-0012/S-0300', 'STR-V2-0012/S-0334', 'STR-V2-0012/S-0336', 'STR-V2-0012/S-0337', 'STR-V2-0012/S-0338', 'STR-V2-0012/S-0350', 'STR-V2-0012/S-0366', 'STR-V2-0012/S-0376', 'STR-V2-0012/S-0378']
+  L2_Plus_R2_CloseAboveFastMA : 11/12 -> ['STR-V2-0012/S-0468', 'STR-V2-0012/S-0467', 'STR-V2-0012/S-0300', 'STR-V2-0012/S-0334', 'STR-V2-0012/S-0336', 'STR-V2-0012/S-0337', 'STR-V2-0012/S-0338', 'STR-V2-0012/S-0350', 'STR-V2-0012/S-0366', 'STR-V2-0012/S-0376', 'STR-V2-0012/S-0378']
+  L3_Plus_R3_NextSlowFan      : 11/12 -> ['STR-V2-0012/S-0468', 'STR-V2-0012/S-0467', 'STR-V2-0012/S-0300', 'STR-V2-0012/S-0334', 'STR-V2-0012/S-0336', 'STR-V2-0012/S-0337', 'STR-V2-0012/S-0338', 'STR-V2-0012/S-0350', 'STR-V2-0012/S-0366', 'STR-V2-0012/S-0376', 'STR-V2-0012/S-0378']
+  L4_Plus_R4_SlowMAAdvancing  : 11/12 -> ['STR-V2-0012/S-0468', 'STR-V2-0012/S-0467', 'STR-V2-0012/S-0300', 'STR-V2-0012/S-0334', 'STR-V2-0012/S-0336', 'STR-V2-0012/S-0337', 'STR-V2-0012/S-0338', 'STR-V2-0012/S-0350', 'STR-V2-0012/S-0366', 'STR-V2-0012/S-0376', 'STR-V2-0012/S-0378']
+  L5_Plus_R5_RetraceLe76      : 10/12 -> ['STR-V2-0012/S-0468', 'STR-V2-0012/S-0467', 'STR-V2-0012/S-0300', 'STR-V2-0012/S-0334', 'STR-V2-0012/S-0337', 'STR-V2-0012/S-0338', 'STR-V2-0012/S-0350', 'STR-V2-0012/S-0366', 'STR-V2-0012/S-0376', 'STR-V2-0012/S-0378']
+[DCE.lh    ] Part 2 done in 55.6s | rows=7700
+[CFFEX.IM  ] Part 2 done in 56.5s | rows=12086
+[GFEX.lc   ] Part 2 done in 56.5s | rows=12324
+[CZCE.SA   ] Part 2 done in 56.6s | rows=5794
+[CZCE.SH   ] Part 2 done in 60.7s | rows=8141
+[DCE.jm    ] Part 2 done in 63.9s | rows=10878
+[CZCE.OI   ] Part 2 done in 64.1s | rows=11860
+[DCE.p     ] Part 2 done in 64.3s | rows=11739
+[SHFE.br   ] Part 2 done in 55.2s | rows=11739
+[SHFE.sp   ] Part 2 done in 50.4s | rows=7633
+[SHFE.ru   ] Part 2 done in 53.7s | rows=10617
+[SHFE.ao   ] Part 2 done in 58.6s | rows=9414
+[SHFE.sn   ] Part 2 done in 51.8s | rows=13568
+[SHFE.ni   ] Part 2 done in 60.1s | rows=14551
+[INE.sc    ] Part 2 done in 62.5s | rows=16802
+
+=========================================================================================================================
+=== RUN 118 PART 2: RE-SLOTTED R1..R5 ABLATION ACROSS ALL 15 SYMBOLS (1x Unweighted + RS_base + RS_env) ===
+=========================================================================================================================
+Design_30m_4d  | DX_PureNoClock_XCH3  | L0_Base_U2                   (11/12) | n= 7239 | wr=26.7% | 2t_u=+0.0920R (+665.6R, trim1=-0.0439R) | RS_b=+0.0927R (z_b=-0.02) | RS_e=+0.0191R (z_e=+1.96) | Held12=+0.1079R (z_b=+0.12) | Unseen9=+0.0754R (z_b=+0.53)
+Design_30m_4d  | DX_PureNoClock_XCH3  | L1_Plus_R1_M6OrBulge10       (11/12) | n= 4708 | wr=27.9% | 2t_u=+0.1271R (+598.5R, trim1=+0.0024R) | RS_b=+0.1084R (z_b=+0.41) | RS_e=+0.0563R (z_e=+1.56) | Held12=+0.1393R (z_b=+0.32) | Unseen9=+0.0600R (z_b=-0.49)
+Design_30m_4d  | DX_PureNoClock_XCH3  | L2_Plus_R2_CloseAboveFastMA  (11/12) | n= 4040 | wr=28.3% | 2t_u=+0.1166R (+471.2R, trim1=+0.0084R) | RS_b=+0.1131R (z_b=+0.07) | RS_e=+0.0596R (z_e=+1.22) | Held12=+0.1264R (z_b=+0.04) | Unseen9=+0.0446R (z_b=-0.80)
+Design_30m_4d  | DX_PureNoClock_XCH3  | L3_Plus_R3_NextSlowFan       (11/12) | n= 3357 | wr=28.3% | 2t_u=+0.1188R (+398.8R, trim1=+0.0066R) | RS_b=+0.1152R (z_b=+0.07) | RS_e=+0.0721R (z_e=+0.88) | Held12=+0.1138R (z_b=-0.17) | Unseen9=+0.0228R (z_b=-0.93)
+Design_30m_4d  | DX_PureNoClock_XCH3  | L4_Plus_R4_SlowMAAdvancing   (11/12) | n= 3195 | wr=28.4% | 2t_u=+0.1298R (+414.7R, trim1=+0.0172R) | RS_b=+0.1071R (z_b=+0.42) | RS_e=+0.0684R (z_e=+1.14) | Held12=+0.1306R (z_b=+0.30) | Unseen9=+0.0253R (z_b=-0.71)
+Design_30m_4d  | DX_PureNoClock_XCH3  | L5_Plus_R5_RetraceLe76       (10/12) | n= 3187 | wr=28.3% | 2t_u=+0.1321R (+420.9R, trim1=+0.0189R) | RS_b=+0.1077R (z_b=+0.45) | RS_e=+0.0675R (z_e=+1.20) | Held12=+0.1306R (z_b=+0.30) | Unseen9=+0.0165R (z_b=-0.83)
+Design_30m_4d  | X0_Clock48_XCH3      | L0_Base_U2                   (11/12) | n= 8575 | wr=29.3% | 2t_u=+0.0838R (+718.5R, trim1=-0.0502R) | RS_b=+0.0822R (z_b=+0.05) | RS_e=+0.0128R (z_e=+2.17) | Held12=+0.1065R (z_b=+0.44) | Unseen9=+0.0678R (z_b=+0.64)
+Design_30m_4d  | X0_Clock48_XCH3      | L1_Plus_R1_M6OrBulge10       (11/12) | n= 5640 | wr=32.0% | 2t_u=+0.1256R (+708.4R, trim1=+0.0037R) | RS_b=+0.0923R (z_b=+0.85) | RS_e=+0.0447R (z_e=+2.05) | Held12=+0.1391R (z_b=+0.77) | Unseen9=+0.0632R (z_b=-0.09)
+Design_30m_4d  | X0_Clock48_XCH3      | L2_Plus_R2_CloseAboveFastMA  (11/12) | n= 4884 | wr=33.6% | 2t_u=+0.1210R (+591.0R, trim1=+0.0139R) | RS_b=+0.0930R (z_b=+0.69) | RS_e=+0.0470R (z_e=+1.83) | Held12=+0.1355R (z_b=+0.67) | Unseen9=+0.0601R (z_b=-0.22)
+Design_30m_4d  | X0_Clock48_XCH3      | L3_Plus_R3_NextSlowFan       (11/12) | n= 3920 | wr=34.1% | 2t_u=+0.1373R (+538.3R, trim1=+0.0293R) | RS_b=+0.1041R (z_b=+0.73) | RS_e=+0.0621R (z_e=+1.66) | Held12=+0.1401R (z_b=+0.51) | Unseen9=+0.0491R (z_b=-0.53)
+Design_30m_4d  | X0_Clock48_XCH3      | L4_Plus_R4_SlowMAAdvancing   (11/12) | n= 3673 | wr=33.3% | 2t_u=+0.1449R (+532.2R, trim1=+0.0321R) | RS_b=+0.0971R (z_b=+1.00) | RS_e=+0.0597R (z_e=+1.80) | Held12=+0.1504R (z_b=+0.84) | Unseen9=+0.0514R (z_b=-0.39)
+Design_30m_4d  | X0_Clock48_XCH3      | L5_Plus_R5_RetraceLe76       (10/12) | n= 3628 | wr=33.2% | 2t_u=+0.1483R (+538.0R, trim1=+0.0363R) | RS_b=+0.0993R (z_b=+1.01) | RS_e=+0.0596R (z_e=+1.84) | Held12=+0.1525R (z_b=+0.81) | Unseen9=+0.0463R (z_b=-0.50)
+SmallTF_3m_15m | DX_PureNoClock_XCH3  | L0_Base_U2                   (11/12) | n=12379 | wr=27.1% | 2t_u=+0.0338R (+418.3R, trim1=-0.0897R) | RS_b=+0.0465R (z_b=-0.49) | RS_e=+0.0582R (z_e=-0.95) | Held12=+0.0453R (z_b=-0.67) | Unseen9=+0.0135R (z_b=-0.38)
+SmallTF_3m_15m | DX_PureNoClock_XCH3  | L1_Plus_R1_M6OrBulge10       (11/12) | n= 8928 | wr=27.9% | 2t_u=+0.0628R (+560.6R, trim1=-0.0499R) | RS_b=+0.0558R (z_b=+0.25) | RS_e=+0.0790R (z_e=-0.55) | Held12=+0.0646R (z_b=-0.25) | Unseen9=+0.0191R (z_b=-0.71)
+SmallTF_3m_15m | DX_PureNoClock_XCH3  | L2_Plus_R2_CloseAboveFastMA  (11/12) | n= 7867 | wr=28.4% | 2t_u=+0.0718R (+564.5R, trim1=-0.0310R) | RS_b=+0.0560R (z_b=+0.54) | RS_e=+0.0909R (z_e=-0.63) | Held12=+0.0757R (z_b=+0.13) | Unseen9=+0.0305R (z_b=-0.33)
+SmallTF_3m_15m | DX_PureNoClock_XCH3  | L3_Plus_R3_NextSlowFan       (11/12) | n= 6441 | wr=29.3% | 2t_u=+0.1217R (+783.8R, trim1=+0.0153R) | RS_b=+0.0564R (z_b=+1.84) | RS_e=+0.0917R (z_e=+0.85) | Held12=+0.1314R (z_b=+1.56) | Unseen9=+0.0897R (z_b=+1.09)
+SmallTF_3m_15m | DX_PureNoClock_XCH3  | L4_Plus_R4_SlowMAAdvancing   (11/12) | n= 6298 | wr=29.6% | 2t_u=+0.1330R (+837.9R, trim1=+0.0236R) | RS_b=+0.0570R (z_b=+2.10) | RS_e=+0.0829R (z_e=+1.42) | Held12=+0.1465R (z_b=+1.91) | Unseen9=+0.0960R (z_b=+1.31)
+SmallTF_3m_15m | DX_PureNoClock_XCH3  | L5_Plus_R5_RetraceLe76       (10/12) | n= 6194 | wr=29.6% | 2t_u=+0.1325R (+820.4R, trim1=+0.0220R) | RS_b=+0.0541R (z_b=+2.14) | RS_e=+0.0830R (z_e=+1.40) | Held12=+0.1469R (z_b=+1.97) | Unseen9=+0.0971R (z_b=+1.40)
+SmallTF_3m_15m | X0_Clock48_XCH3      | L0_Base_U2                   (11/12) | n=16064 | wr=31.1% | 2t_u=+0.0237R (+380.1R, trim1=-0.0950R) | RS_b=+0.0251R (z_b=-0.06) | RS_e=+0.0317R (z_e=-0.38) | Held12=+0.0338R (z_b=-0.40) | Unseen9=-0.0116R (z_b=-0.55)
+SmallTF_3m_15m | X0_Clock48_XCH3      | L1_Plus_R1_M6OrBulge10       (11/12) | n=11449 | wr=32.7% | 2t_u=+0.0440R (+503.9R, trim1=-0.0671R) | RS_b=+0.0333R (z_b=+0.44) | RS_e=+0.0483R (z_e=-0.18) | Held12=+0.0516R (z_b=+0.13) | Unseen9=-0.0004R (z_b=-0.44)
+SmallTF_3m_15m | X0_Clock48_XCH3      | L2_Plus_R2_CloseAboveFastMA  (11/12) | n=10238 | wr=33.7% | 2t_u=+0.0395R (+404.3R, trim1=-0.0600R) | RS_b=+0.0262R (z_b=+0.55) | RS_e=+0.0499R (z_e=-0.43) | Held12=+0.0487R (z_b=+0.34) | Unseen9=-0.0032R (z_b=-0.35)
+SmallTF_3m_15m | X0_Clock48_XCH3      | L3_Plus_R3_NextSlowFan       (11/12) | n= 8117 | wr=34.8% | 2t_u=+0.0845R (+686.1R, trim1=-0.0179R) | RS_b=+0.0294R (z_b=+1.94) | RS_e=+0.0533R (z_e=+1.10) | Held12=+0.1026R (z_b=+1.92) | Unseen9=+0.0527R (z_b=+1.22)
+SmallTF_3m_15m | X0_Clock48_XCH3      | L4_Plus_R4_SlowMAAdvancing   (11/12) | n= 7498 | wr=34.1% | 2t_u=+0.0954R (+715.7R, trim1=-0.0120R) | RS_b=+0.0337R (z_b=+1.98) | RS_e=+0.0501R (z_e=+1.48) | Held12=+0.1125R (z_b=+1.89) | Unseen9=+0.0534R (z_b=+1.14)
+SmallTF_3m_15m | X0_Clock48_XCH3      | L5_Plus_R5_RetraceLe76       (10/12) | n= 7327 | wr=34.0% | 2t_u=+0.1002R (+734.0R, trim1=-0.0105R) | RS_b=+0.0350R (z_b=+2.05) | RS_e=+0.0495R (z_e=+1.63) | Held12=+0.1193R (z_b=+2.01) | Unseen9=+0.0567R (z_b=+1.17)
+=== Saved results_run118_part2_r1_r5.json in 125.11s ===

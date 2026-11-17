@@ -1,0 +1,44 @@
+# 2026-11-16 · antigravity · 实时交易 Telegram 手机推送上线与 iOS 锁屏弹窗排查
+
+- **最终结论**：已将 `实盘·Run48` 及 `影子·P-G120 / P-H05 / P-DRL / P-G10m` 手机端图文推送正式接入 `live_monitor/monitor_daemon.py` 并重启守护进程（`PID: 71390`）；并补发了 11-17 早盘 `10:00~10:30` 触发的 3 笔新影子信号；iPhone 锁屏无弹窗问题已通过修改 `/Users/zpjing/Downloads/speed20261027-v6-youtube-tuned(1).conf`（`bypass-system = false` + 顶置 Telegram 全段与 `IP-ASN` + Apple APNs 走 `PROXY`）在「配置（Config）」分流模式下验证彻底解决（`message_id=27, 28` 正常锁屏弹出）。
+
+---
+
+## 一、 核心决策与架构
+1. **推送通道选择**：确定「macOS 本地生成双周期图 $\to$ Telegram Bot（`@S_Monitor123_bot`）$\to$ iPhone 接收」。本机 macOS 开启 FlClash TUN 模式，Python 标准库直连 Telegram API（实测传 ~300 KB PNG 耗时 ~14.85s，`send_telegram_photo` 超时设 `30.0s` 并加 3 次网络退避重试）。
+2. **零外部依赖渲染方案**：`.venv` 与 `runtime/venvs/collectors/` 均无 `matplotlib`/`Pillow`；采用**纯 Python 生成 1080×1440 矢量 SVG + macOS 原生 `/usr/bin/sips` 转 PNG**（fallback `qlmanage`），确保在两套环境均零依赖运行。
+3. **图面与配色定稿**：
+   - **白底研究台风格**：画布 `#f6f7f9`、面板 `#ffffff`，阳线白底空心红框（`#d64b4b`）、阴线实心黑柱（`#171b22`）。
+   - **全套 9 条均线**（对齐 `research-ui/data_adapter.py`）：`MA3` (`#6D7C95`)、`MA5` (`#3699B5`)、`MA10` (`#000000`)、`MA20` (`#E52DB7`)、`MA35` (`#FF5400`)、`MA50` (`#C9DDC5`)、`MA60` (`#2D871B`)、`MA120` (`#D2D2F4`)、`MA168` (`#5252EA`)。
+   - **左上角徽章 & 左侧竖条（多红空绿 · 开深平浅）**：
+     - 多单开仓：深红 `#d64b4b` 白字；多单平仓：浅红 `#f8b4b4` + `#d64b4b` 边框 + `#7f1d1d` 字（配文 `🔴`/`📕`）。
+     - 空单开仓：深绿 `#1b8a5a` 白字；空单平仓：浅绿 `#a7e3c5` + `#1b8a5a` 边框 + `#0f5132` 字（配文 `🟢`/`📗`）。
+   - **双周期上下布局**：上图大周期背景（锚定信号时点前 75 根，平仓往后带最多 10 根）；下图小周期信号 + 入场/止损/`+1R`/`+2R`（或离场连线与净盈亏 R）价格标尺胶囊。
+4. **防炸群与扩展性**：
+   - `notify_strategy_events(strategy_label, open_positions, closed_positions, state_dir, max_age_minutes=20.0)` 按 `f"{strategy_label}|{signal_id}"` 去重并落盘 `notified_state.json`；仅推送距收盘 `≤ 20 分钟` 的新事件；`--replay-local` 回放不推送。
+   - 后续接入影子策略（如 `P-G120`、`S-trend`）只需在对应账本更新后传入新的 `strategy_label` 调用同一函数。
+
+---
+
+## 二、 改动文件与验证记录
+- **新增**：`live_monitor/telegram_notifier.py`（sha256: `14e156c1c006`；兼容 Run 48 与 `shadow_strategy_ledgers.json` 影子单结构，`still_open`/`open_live_tail` 状态识别、单图大周期自动配对 `1d`/`60m`/`120m`/`240m`，并在图面标题与配文首行标明 `[策略标签]`）
+- **修改**：`live_monitor/monitor_daemon.py`（sha256: `e69588115bd5`，`_dispatch_telegram_alerts` 统一巡检并推送 `实盘·Run48` 与 `影子·P-G120/P-H05/P-DRL/P-G10m`）
+- **更新**：`NOW.md`（更新顶部及实盘前向状态）
+- **本地状态（`.gitignore` 已忽略 `/live_monitor/state/`）**：
+  - `live_monitor/state/telegram_secret.json`（保存 `bot_token`、`chat_id=7010562359`、`@S_Monitor123_bot`；Token 不入代码仓库）
+  - `live_monitor/state/notified_state.json`（已预写入历史实盘与影子旧单，重启不重发旧单）
+  - `live_monitor/state/alert_images/`（自动清理 7 天前旧 `.png`）
+- **验证通过**：
+  - 11-17 早盘 3 笔新影子信号已正式推至手机并核查图面：`影子·P-G120` 烧碱 `Single:120m` 做空、`影子·P-DRL` 沪锡 `Drill1d2d→30m` 做空、`影子·P-G10m` 原油 `Single:10m` 做空（`errors: []`）。
+  - `.venv/bin/python -m unittest live_monitor/test_live_monitor.py`：12/12 通过（`OK`）。
+  - `./live-monitor-service.sh stop && ./live-monitor-service.sh start && ./live-monitor-service.sh status`：已重启并由 `runtime/venvs/collectors/bin/python` 运行中（`PID: 71390`）。
+
+---
+
+## 三、 iPhone 锁屏不弹窗排查记录与「Config」分流最终修复
+- **排查过程**：确认代码显式传 `disable_notification: false`；关闭 Mac 端 Telegram 客户端及「iPhone 镜像」、开启 iOS 通知三勾与关闭专注模式后，原小火箭「配置（Config）」分流模式下锁屏不弹（`message_id=19~26`），而切为全局「代理（Proxy）」立即弹出（`message_id=17, 18`）。
+- **最终根因与已在 `/Users/zpjing/Downloads/speed20261027-v6-youtube-tuned(1).conf` 落地的修复**：
+  1. `[General]` 将 `bypass-system = true` 改为 `bypass-system = false`（防止 iOS 锁屏后台扩展脱离 VPN 隧道）。
+  2. `[Rule]` 顶部补全并置顶 Telegram 完整域名、`IP-CIDR`（含 `91.105.192.0/23`、`91.108.4.0/22`、`91.108.8.0/22`、`91.108.12.0/22`、`91.108.16.0/22`、`91.108.20.0/22`、`91.108.56.0/22`、`95.161.64.0/20`、`109.239.140.0/24`、`149.154.160.0/20`、`185.76.151.0/24`、IPv6 及 5 个官方 `IP-ASN` `62041, 62014, 59930, 44907, 211157`，均带 `no-resolve`）。
+  3. `[Rule]` 顶部（排在后文 `DOMAIN-SUFFIX,apple.com,DIRECT` 之前）新增 Apple APNs 推送通道走 `PROXY`：`push.apple.com`、`push-apple.com.akadns.net`、`17.249.0.0/16`、`17.57.144.0/22`、`17.188.128.0/18`（均带 `no-resolve`）。
+- **终验通过**：导入该 `.conf` 并切回「配置（Config）」分流模式后，锁屏发送 `message_id=27, 28` 实测正常弹出通知。

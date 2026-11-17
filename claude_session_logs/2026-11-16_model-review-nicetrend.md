@@ -46,3 +46,7 @@
 - 实测（无头浏览器只读、写请求拦截，真实 ⌘Z 按键）：画 2 好K + Stage 1 → ⌘Z 撤 Stage → 撤销按钮撤 1 个好K → 清空 → ⌘Z 恢复 → 再撤到空，按钮变灰。
 - 没做：单独的好K / 危险K / S-Trend 研究的撤销规则没动（它们有自己的时点撤销逻辑）；「清空演变框线」按钮保留。
 - 文件：`research-ui/static/app.js`、`static/evolution-parts.js`、`static/index.html`、`research-ui/CLAUDE.md`；测试 `tests/test_evolution_frontend.cjs`。前端测试全过。
+
+## 追加：好K / 危险K 研究的撤销和清除框线统一（ZPJ）
+- 行情演变里「清空演变框线」按钮已去掉（ZPJ 同意）；好K、危险K 单独研究同样：⌘Z / 「撤销标注」现在能撤销画的K线框（连入场/离场时点一起回到画框前），「清除框线」按钮在这两类研究里隐藏。S-Trend 等其他研究不变。`candleStudyActive()`，app.js v100。
+- 实测 STR-V2-0010：画框 → 撤销按钮亮 → ⌘Z「已撤销：好K框」，框和入场时点都回到空；写请求全拦截。改 test_frontend.cjs（原断言「画框后撤销无效」改为可撤销）、test_evolution_frontend.cjs；前端测试全过。

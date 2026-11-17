@@ -1,0 +1,52 @@
+=== 12 Positive Samples Recognition Under Unified Production Pipeline ===
+  U1_Balanced_S1          : 10/12 -> ['STR-V2-0012/S-0468', 'STR-V2-0012/S-0467', 'STR-V2-0012/S-0300', 'STR-V2-0012/S-0334', 'STR-V2-0012/S-0336', 'STR-V2-0012/S-0337', 'STR-V2-0012/S-0338', 'STR-V2-0012/S-0350', 'STR-V2-0012/S-0376', 'STR-V2-0012/S-0378']
+  U2_AllSwing_S1          : 11/12 -> ['STR-V2-0012/S-0468', 'STR-V2-0012/S-0467', 'STR-V2-0012/S-0300', 'STR-V2-0012/S-0334', 'STR-V2-0012/S-0336', 'STR-V2-0012/S-0337', 'STR-V2-0012/S-0338', 'STR-V2-0012/S-0350', 'STR-V2-0012/S-0366', 'STR-V2-0012/S-0376', 'STR-V2-0012/S-0378']
+  U3_TightStop_PulseTrack : 10/12 -> ['STR-V2-0012/S-0468', 'STR-V2-0012/S-0467', 'STR-V2-0012/S-0300', 'STR-V2-0012/S-0334', 'STR-V2-0012/S-0336', 'STR-V2-0012/S-0337', 'STR-V2-0012/S-0338', 'STR-V2-0012/S-0350', 'STR-V2-0012/S-0376', 'STR-V2-0012/S-0378']
+[CZCE.SA   ] done in 49.4s | trade_rows=9863
+[DCE.lh    ] done in 50.0s | trade_rows=11530
+[CZCE.SH   ] done in 54.1s | trade_rows=13259
+[CFFEX.IM  ] done in 54.9s | trade_rows=24948
+[GFEX.lc   ] done in 55.4s | trade_rows=25037
+[DCE.jm    ] done in 57.9s | trade_rows=19453
+[DCE.p     ] done in 59.0s | trade_rows=19575
+[CZCE.OI   ] done in 60.9s | trade_rows=23429
+[SHFE.ao   ] done in 59.7s | trade_rows=15441
+[SHFE.br   ] done in 57.5s | trade_rows=20045
+[SHFE.ru   ] done in 56.2s | trade_rows=17473
+[SHFE.sp   ] done in 52.7s | trade_rows=12071
+[SHFE.sn   ] done in 57.6s | trade_rows=28987
+[SHFE.ni   ] done in 61.8s | trade_rows=28456
+[INE.sc    ] done in 69.0s | trade_rows=31943
+
+=========================================================================================================
+=== RUN 118 MAIN TABLE (1x Unweighted Primary + 1x/2x Increment + Same-Denominator Paired RS) ===
+=========================================================================================================
+Design_30m_4d  | U1_Balanced_S1          | X0_Clock48_XCH3        | n=6953 | wr=30.7% | 1t_u=+0.1328R | 2t_u=+0.1024R (+712.2R) | RS=+0.0711R | z_RS_u=+0.91 | Held12_u=+0.1165R (RS=+0.0722R, z=+1.15) | w_inc=-0.0103R(z=-1.49)
+Design_30m_4d  | U1_Balanced_S1          | DX_PureNoClock_XCH3    | n=5803 | wr=27.5% | 1t_u=+0.1478R | 2t_u=+0.1171R (+679.4R) | RS=+0.0862R | z_RS_u=+0.77 | Held12_u=+0.1284R (RS=+0.0881R, z=+0.90) | w_inc=-0.0137R(z=-1.63)
+Design_30m_4d  | U1_Balanced_S1          | DX_SlowMACross_NoClock | n=7478 | wr=29.9% | 1t_u=+0.1266R | 2t_u=+0.0963R (+720.1R) | RS=+0.0759R | z_RS_u=+0.61 | Held12_u=+0.1093R (RS=+0.0758R, z=+0.90) | w_inc=-0.0126R(z=-2.02)
+Design_30m_4d  | U1_Balanced_S1          | DX_TruePulse_1.8R      | n=9745 | wr=40.2% | 1t_u=+0.0440R | 2t_u=+0.0148R (+143.9R) | RS=+0.0036R | z_RS_u=+0.63 | Held12_u=+0.0187R (RS=+0.0075R, z=+0.57) | w_inc=+0.0059R(z=+1.45)
+Design_30m_4d  | U2_AllSwing_S1          | X0_Clock48_XCH3        | n=8575 | wr=29.3% | 1t_u=+0.1170R | 2t_u=+0.0838R (+718.5R) | RS=+0.0748R | z_RS_u=+0.27 | Held12_u=+0.1065R (RS=+0.0716R, z=+0.94) | w_inc=-0.0035R(z=-0.57)
+Design_30m_4d  | U2_AllSwing_S1          | DX_PureNoClock_XCH3    | n=7239 | wr=26.7% | 1t_u=+0.1255R | 2t_u=+0.0920R (+665.6R) | RS=+0.0875R | z_RS_u=+0.12 | Held12_u=+0.1079R (RS=+0.0822R, z=+0.62) | w_inc=-0.0050R(z=-0.72)
+Design_30m_4d  | U2_AllSwing_S1          | DX_SlowMACross_NoClock | n=9263 | wr=29.3% | 1t_u=+0.1164R | 2t_u=+0.0832R (+771.1R) | RS=+0.0764R | z_RS_u=+0.22 | Held12_u=+0.0988R (RS=+0.0764R, z=+0.64) | w_inc=+0.0009R(z=+0.17)
+Design_30m_4d  | U2_AllSwing_S1          | DX_TruePulse_1.8R      | n=12136 | wr=39.7% | 1t_u=+0.0315R | 2t_u=-0.0000R (  -0.1R) | RS=-0.0088R | z_RS_u=+0.55 | Held12_u=+0.0084R (RS=-0.0046R, z=+0.72) | w_inc=+0.0033R(z=+0.92)
+Design_30m_4d  | U3_TightStop_PulseTrack | DX_TruePulse_1.8R      | n=17141 | wr=38.1% | 1t_u=+0.0312R | 2t_u=-0.0197R (-338.1R) | RS=-0.0427R | z_RS_u=+1.36 | Held12_u=-0.0115R (RS=-0.0319R, z=+1.08) | w_inc=+0.0052R(z=+1.33)
+SmallTF_3m_15m | U1_Balanced_S1          | X0_Clock48_XCH3        | n=13468 | wr=32.2% | 1t_u=+0.0613R | 2t_u=+0.0245R (+329.7R) | RS=+0.0289R | z_RS_u=-0.20 | Held12_u=+0.0313R (RS=+0.0439R, z=-0.53) | w_inc=+0.0034R(z=+0.57)
+SmallTF_3m_15m | U1_Balanced_S1          | DX_PureNoClock_XCH3    | n=10138 | wr=27.6% | 1t_u=+0.0798R | 2t_u=+0.0433R (+438.6R) | RS=+0.0502R | z_RS_u=-0.25 | Held12_u=+0.0484R (RS=+0.0631R, z=-0.51) | w_inc=+0.0073R(z=+0.93)
+SmallTF_3m_15m | U1_Balanced_S1          | DX_SlowMACross_NoClock | n=14226 | wr=30.5% | 1t_u=+0.0458R | 2t_u=+0.0088R (+125.8R) | RS=+0.0215R | z_RS_u=-0.61 | Held12_u=+0.0144R (RS=+0.0361R, z=-0.95) | w_inc=-0.0020R(z=-0.37)
+SmallTF_3m_15m | U1_Balanced_S1          | DX_TruePulse_1.8R      | n=17952 | wr=39.0% | 1t_u=-0.0136R | 2t_u=-0.0486R (-872.4R) | RS=-0.0388R | z_RS_u=-0.79 | Held12_u=-0.0445R (RS=-0.0315R, z=-0.96) | w_inc=+0.0014R(z=+0.41)
+SmallTF_3m_15m | U2_AllSwing_S1          | X0_Clock48_XCH3        | n=16064 | wr=31.1% | 1t_u=+0.0622R | 2t_u=+0.0237R (+380.1R) | RS=+0.0246R | z_RS_u=-0.04 | Held12_u=+0.0338R (RS=+0.0421R, z=-0.36) | w_inc=+0.0012R(z=+0.23)
+SmallTF_3m_15m | U2_AllSwing_S1          | DX_PureNoClock_XCH3    | n=12379 | wr=27.1% | 1t_u=+0.0719R | 2t_u=+0.0338R (+418.3R) | RS=+0.0410R | z_RS_u=-0.28 | Held12_u=+0.0453R (RS=+0.0560R, z=-0.40) | w_inc=+0.0047R(z=+0.69)
+SmallTF_3m_15m | U2_AllSwing_S1          | DX_SlowMACross_NoClock | n=17089 | wr=29.8% | 1t_u=+0.0519R | 2t_u=+0.0131R (+224.7R) | RS=+0.0177R | z_RS_u=-0.22 | Held12_u=+0.0224R (RS=+0.0344R, z=-0.53) | w_inc=-0.0021R(z=-0.44)
+SmallTF_3m_15m | U2_AllSwing_S1          | DX_TruePulse_1.8R      | n=21639 | wr=38.8% | 1t_u=-0.0109R | 2t_u=-0.0475R (-1028.9R) | RS=-0.0404R | z_RS_u=-0.61 | Held12_u=-0.0437R (RS=-0.0322R, z=-0.91) | w_inc=+0.0004R(z=+0.13)
+SmallTF_3m_15m | U3_TightStop_PulseTrack | DX_TruePulse_1.8R      | n=19487 | wr=37.1% | 1t_u=-0.0157R | 2t_u=-0.0548R (-1067.3R) | RS=-0.0392R | z_RS_u=-1.09 | Held12_u=-0.0514R (RS=-0.0325R, z=-1.28) | w_inc=+0.0021R(z=+0.50)
+
+=== PAIRED EXIT COMPARISON ON IDENTICAL FIXED ENTRIES (Rule #4: Entry Fixed @ X0 Slot) ===
+Design_30m_4d  | U1_Balanced_S1     | All15  | n=6953 | X0=+0.1024R | PureNoClock=+0.1183R (diff=+0.0158R, z=+1.74) | SlowMACross=+0.0921R (diff=-0.0104R, z=-1.04) | TruePulse18R=+0.0152R (diff=-0.0872R, z=-3.71)
+Design_30m_4d  | U1_Balanced_S1     | Held12 | n=5630 | X0=+0.1165R | PureNoClock=+0.1288R (diff=+0.0123R, z=+1.25) | SlowMACross=+0.1012R (diff=-0.0153R, z=-1.35) | TruePulse18R=+0.0202R (diff=-0.0963R, z=-3.61)
+Design_30m_4d  | U2_AllSwing_S1     | All15  | n=8575 | X0=+0.0838R | PureNoClock=+0.1006R (diff=+0.0168R, z=+2.30) | SlowMACross=+0.0675R (diff=-0.0163R, z=-1.85) | TruePulse18R=-0.0083R (diff=-0.0921R, z=-3.96)
+Design_30m_4d  | U2_AllSwing_S1     | Held12 | n=6922 | X0=+0.1065R | PureNoClock=+0.1233R (diff=+0.0168R, z=+2.08) | SlowMACross=+0.0858R (diff=-0.0207R, z=-2.05) | TruePulse18R=+0.0019R (diff=-0.1046R, z=-3.94)
+SmallTF_3m_15m | U1_Balanced_S1     | All15  | n=13468 | X0=+0.0245R | PureNoClock=+0.0421R (diff=+0.0176R, z=+1.84) | SlowMACross=+0.0116R (diff=-0.0128R, z=-1.90) | TruePulse18R=-0.0518R (diff=-0.0763R, z=-5.10)
+SmallTF_3m_15m | U1_Balanced_S1     | Held12 | n=11622 | X0=+0.0313R | PureNoClock=+0.0452R (diff=+0.0139R, z=+1.43) | SlowMACross=+0.0182R (diff=-0.0131R, z=-1.83) | TruePulse18R=-0.0515R (diff=-0.0827R, z=-5.07)
+SmallTF_3m_15m | U2_AllSwing_S1     | All15  | n=16064 | X0=+0.0237R | PureNoClock=+0.0436R (diff=+0.0200R, z=+2.57) | SlowMACross=+0.0168R (diff=-0.0069R, z=-1.17) | TruePulse18R=-0.0518R (diff=-0.0755R, z=-5.23)
+SmallTF_3m_15m | U2_AllSwing_S1     | Held12 | n=13909 | X0=+0.0338R | PureNoClock=+0.0481R (diff=+0.0143R, z=+1.87) | SlowMACross=+0.0264R (diff=-0.0074R, z=-1.18) | TruePulse18R=-0.0508R (diff=-0.0846R, z=-5.35)
+=== Completed Run 118 in 125.26s (saved results_run118.json) ===

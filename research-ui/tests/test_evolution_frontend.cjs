@@ -291,8 +291,8 @@ assert.match(source, /const stageBox=key\.startsWith\('process:'\)\|\|key\.start
   const stack = [], toasts = [];
   const st = { strategy: { purpose: 'evolution' }, evolution: { overall_range: null, stages: [], relations: [] },
     draft: { entry_candles: { id: 'a', start_time: 1, end_time: 2 }, extra_entry_candles: [{ id: 'b', start_time: 5, end_time: 6 }], exit_candles: null, pullback_end_points: [{ id: 'p', time: 3 }], process_stages: [], ma_segments: [{ id: 'pen' }] } };
-  const f = new Function('state', 'cloneDraftValue', 'pushMaSegmentUndo', 'hideBoxSelection', 'renderProcessStages', 'renderEvolutionTools', 'toast',
-    grab('UNDO_DRAFT_KEYS') + grab('pushDraftUndo') + grab('restoreDraftUndo') + 'return { pushDraftUndo, restoreDraftUndo };')(
+  const f = new Function('state', 'cloneDraftValue', 'pushMaSegmentUndo', 'hideBoxSelection', 'renderProcessStages', 'renderEvolutionTools', 'toast', 'syncFormFromDraft',
+    grab('UNDO_DRAFT_KEYS') + grab('candleStudyActive') + grab('pushDraftUndo') + grab('restoreDraftUndo') + 'return { pushDraftUndo, restoreDraftUndo };')(
     st, v => (v == null ? v : JSON.parse(JSON.stringify(v))), e => stack.push(e), () => {}, () => {}, () => {}, m => toasts.push(m));
   assert.equal(f.pushDraftUndo('清空演变框线'), true);
   st.draft.entry_candles = null; st.draft.extra_entry_candles = []; st.draft.pullback_end_points.push({ id: 'q', time: 9 });
