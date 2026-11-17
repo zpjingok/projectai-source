@@ -198,6 +198,14 @@ def _find_bar_index_at_or_before(bars: list[dict[str, Any]], target_ts: int) -> 
     return max(0, pos)
 
 
+def _tf_seconds(tf: str, default: int = 3600) -> int:
+    if tf in TF_SECONDS:
+        return int(TF_SECONDS[tf])
+    if tf == "2d":
+        return 172800
+    return default
+
+
 def _resolve_macro_tf(raw_macro_tf: str, micro_tf: str, pair_display: str) -> str:
     if raw_macro_tf and raw_macro_tf != micro_tf:
         return raw_macro_tf
@@ -208,6 +216,8 @@ def _resolve_macro_tf(raw_macro_tf: str, micro_tf: str, pair_display: str) -> st
         return "1d" if is_drill else "120m"
     if micro_tf == "60m":
         return "1d" if is_drill else "240m"
+    if micro_tf == "1d":
+        return "2d"
     return "1d"
 
 
@@ -278,9 +288,11 @@ def _slice_macro_window(
     micro_tf: str,
 ) -> tuple[int, int, int]:
     sig_time = int(pos.get("signal_time") or 0)
-    entry_close_ts = int(pos.get("entry_close_ts") or (sig_time + TF_SECONDS.get(micro_tf, 900)))
+    entry_close_ts = int(pos.get("entry_close_ts") or (sig_time + _tf_seconds(micro_tf, 900)))
     macro_times = [int(b["time"]) for b in macro_bars]
     anchor_idx = find_last_closed_macro_idx(macro_times, entry_close_ts, macro_tf)
+    if macro_tf == "2d" and anchor_idx == len(macro_times) - 1 and anchor_idx > 0 and macro_times[-1] + 172800 > entry_close_ts:
+        anchor_idx -= 1
     if anchor_idx < 0:
         anchor_idx = _find_bar_index_at_or_before(macro_bars, sig_time)
     end_idx = min(len(macro_bars), anchor_idx + (11 if is_closed else 1))
@@ -879,7 +891,8 @@ def send_telegram_photo(
 
 def _event_age_minutes(pos: dict[str, Any], *, is_closed: bool) -> float:
     now_wall = _now_bj_wall_ts()
-    tf_sec = TF_SECONDS.get(str(pos.get("timeframe") or pos.get("micro_tf") or "15m"), 900)
+    tf_name = str(pos.get("timeframe") or pos.get("micro_tf") or "15m")
+    tf_sec = _tf_seconds(tf_name, 900)
     if is_closed:
         ev_ts = pos.get("exit_close_ts")
         if ev_ts is None and pos.get("exit_time") is not None:

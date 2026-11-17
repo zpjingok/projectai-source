@@ -1,5 +1,15 @@
 {
  "schema_version": "1.0",
+ "val_look_count_ledger": {
+  "D61_Val_Pre2025": {
+   "val_look_count": 1,
+   "mt4_look_count": 0,
+   "run": "Run 122 (frozen engine Run 115 0d94ec7c81cd)",
+   "unlocked_at": "2026-11-17",
+   "results_sha12": "adb0cce393ea",
+   "report": "e08_backtest/runs/2026-11-17_122_D61检验段Val_Pre2025一次性解锁回测结案_antigravity/report.md"
+  }
+ },
  "status_enum": {
   "falsified": "已证伪",
   "candidate": "候选",
@@ -1880,12 +1890,12 @@
   {
    "id": "H-25",
    "title": "最浅未反穿载体对自适应 S-trend（沿 (5,10)→(10,20)→(20,35)→(35,50)→(50,60) 自动定位当值鼓包对）+ 慢线载体簇下沿结构止损（来源 STR-V2-0015/S-0405, S-0400, S-0411）",
-   "status": "candidate",
-   "status_cn": "🟡 候选（Run 100 单样本解剖 + Run 101 5参数梯子检查 + Run 102 335全集与6模块消融自检通过，待 D-61 回测）",
-   "run": "Run 102",
-   "run_link": "e08_backtest/runs/2026-11-15_102_H25载体对扩充与6模块消融及H27与H28识别计数自检_antigravity/report.md",
+   "status": "falsified",
+   "status_cn": "❌ D-61 检验未过线（Run 122 Val_Pre2025 `Val_Look_Count=1`：E5b/E5a/E5c 均未能跑赢纯顺势门控随机 P50 +0.1864R，E5b z=-0.218 [FAIL]、S3 +0.1590R < S1 +0.1740R [FAIL]；同期严门槛 E2_V2_Main 89事件 +0.4561R 记 INSUFFICIENT_POWER）",
+   "run": "Run 122 (D-61 Val Unlocked)",
+   "run_link": "e08_backtest/runs/2026-11-17_122_D61检验段Val_Pre2025一次性解锁回测结案_antigravity/report.md",
    "merged_to_live": false,
-   "last_reviewed_at": "2026-11-15",
+   "last_reviewed_at": "2026-11-17",
    "keywords": [
     "H-25",
     "自适应载体对",
@@ -1907,7 +1917,7 @@
     "carrier_cluster_stop": "止损设在触发好 K 极值与当值慢线载体簇下沿外侧：SL = min(Low_good_k, MA_{s*}, MA_{s*_next}) - 0.15*ATR（多单；空单镜像），禁止止损悬在当值慢线载体上方",
     "to_test": "先在 STR-V2-0012 / STR-V2-0015 样本上做零盈亏识别率与触发率自检（单变量拆开：V1 加 (35,50)/(50,60)；V2 放宽 L2_max(f) 与短历史预热；V3 载体簇止损留待 D-61 配对比）；回测放开后按 D-61 单变量对比固定三对 vs 最浅未反穿自适应，以及前低止损 vs 载体簇下沿止损（逐笔配对）"
    },
-   "conclusion": "单样本解剖与冻结模块核对（Run 100 + antigravity 核对）及 5 参数简单 S 规则识别检查（Run 101，F-38）：11-12 21:00 好 K 已被冻结 H-22 v2.2 (d35d7df6fd17) 与 Layer ③ evaluate_fan_relay (+8 bar 触发 35/60 开扇加仓) 认出；Run 101 确认 (35,50) 倍数 2.21、(50,60) 倍数 2.57 有识别支持，(3,5) 倍数 1.23 与 (60,120) 倍数 1.42 触发失败标准，故梯子从 (5,10) 起步只加 (35,50)、(50,60)。未回测。",
+   "conclusion": "Run 100/101/102 零盈亏识别通过，但在 Run 122（D-61 检验段 Val_Pre2025 一次性解锁，Val_Look_Count=1）正式检验未过线：Val_Pre2025 (30m~1d) 上 E5b_H25_WithM6（3,395 笔 / 1,951 事件，扣 2t +0.1740R，z=-0.218 [FAIL]）、E5a_H25_Base（2,956 事件，+0.1293R，z=+0.407 [FAIL]）、E5c_H25_ScaleDiff（2,224 事件，+0.1813R，z=-0.357 [FAIL]）均未显著跑赢同门控随机基准（Gated_Random_XCH3_Baseline +0.1871R / P50 +0.1864R, z_vs_zero=+5.14），且 S3_H25_ClusterStop（+0.1590R）低于 S1（+0.1740R）。同期严苛 20 道门槛 E2_V2_Main 仅 89 事件（+0.4561R vs +0.1893R, z=+0.758）记 INSUFFICIENT_POWER。",
    "samples": [
     "STR-V2-0015/S-0405",
     "STR-V2-0015/S-0400",
@@ -2438,12 +2448,12 @@
   {
    "id": "H-29",
    "title": "波动率保底动态手数与统一 ATR 风险分母（Lots = 1R ÷ max(结构止损距离, k·ATR14)，替代『1R ÷ 结构止损 + 小周期 ≥14 tick 硬门槛』，并对齐随机对照 R 分母）",
-   "status": "candidate",
-   "status_cn": "🟡 候选（来自 FINDINGS.md 想法池 #19，已纳入 D-61 实验组 B 作为仓位/风险分母单变量对照，待 D-61 回测）",
-   "run": "Pending D-61",
-   "run_link": "e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity/BACKTEST_PLAN_D61.md",
+   "status": "falsified",
+   "status_cn": "❌ D-61 检验未过线：Val_Pre2025 S2 同分母对随机 z=+1.32 < 2.0，SmallTF_All 取消 14 tick 后 S1(-0.0055R) 大幅劣于 S0 >=14t(+0.0554R)，维持 >=14 tick 门槛 (Run 122)",
+   "run": "Run 122 (D-61 Val Unlocked)",
+   "run_link": "e08_backtest/runs/2026-11-17_122_D61检验段Val_Pre2025一次性解锁回测结案_antigravity/report.md",
    "merged_to_live": false,
-   "last_reviewed_at": "2026-11-16",
+   "last_reviewed_at": "2026-11-17",
    "keywords": [
     "H-29",
     "动态仓位",
@@ -2464,10 +2474,10 @@
     "to_test": "在 D-61 实验组 B 中，入场（E2_V2_Main / E4_V2_WithKBar / E5_H25）与离场（XCH3_Causal / X0_Runner）完全固定，单变量对比：① 传统『1R ÷ stop_distance + 小周期 >=14 tick』基线；② C1『1R ÷ max(stop_distance, 0.5*ATR_14)（不砍 <14 tick 信号）』；③ C2『统一 1.0*ATR_14 分母』；按周期分开报告扣 2 tick 净 R、逐笔配对 z、最大回撤及 Equal-DD Net2t R。",
     "predictions_and_failure_criteria": "预测：C1 在保留 <14 tick 窄止损信号的同时，扣 2 tick 后的 Equal-DD Net2t R 不低于『传统 1R ÷ stop + >=14 tick 门槛』基线，且在 C2 统一 ATR 分母下策略对同环境随机入场的优势依然成立（z >= 2.0）。失败标准：若 C1 的 Equal-DD Net2t R 低于传统 >=14 tick 基线，或小周期（3m~15m）净 R 显著恶化，则判 C1 未过关，维持 >=14 tick 门槛或 C3 成本占比门槛。"
    },
-   "conclusion": "尚未回测（已从 FINDINGS.md 想法池 #19 升级登记为 H-29，并写入 BACKTEST_PLAN_D61.md v1.2 实验组 B）。",
+   "conclusion": "Run 122（D-61 检验段 Val_Pre2025 一次性解锁，Val_Look_Count=1）验证未过线：① Val_Pre2025 (30m~1d) E5b 下仅 3 笔 <14t 差异，S1 EqDD=+592.55 vs S0 EqDD=+590.43，但 S2_H29_PureATR10 在相同 1.0 ATR 分母下对同门控随机 z_cSE=+1.32 < 2.0（E2 上 S2 z_cSE=+0.24 < 2.0），触发失败标准；② SmallTF_All (3m~15m) 上保留 >=14 tick 门槛的 S0（5,506 笔）扣 2t 均 R +0.0554R (+304.90R, 回撤 79.96R)，而取消 >=14t 改用 0.5 ATR 保底的 S1（7,778 笔）降至 -0.0055R (-42.56R, 回撤 262.84R, EqDD=-12.95R)，且 S2 恶化至 -0.0590R (-458.80R)。因此否决 H-29 替代方案，小周期维持 >=14 tick（或等价成本占比）硬门槛。",
    "samples": []
   }
  ],
  "samples_field_rule": "samples = 用到的样本全称 STR-V2-xxxx/S-xxxx（同一个 S 号在多个研究里都有，必须带研究编号）；没有用样本就写空列表。2026-11-10 起。",
- "updated_at": "2026-11-16"
+ "updated_at": "2026-11-17"
 }

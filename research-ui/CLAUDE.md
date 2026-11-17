@@ -31,7 +31,7 @@
   - 行情演变的好K / 危险K框：新框和已有框「大半重叠」（共享时间 ≥ 较短框的一半）= 改那个框；挨着画、共用一根K、少量重叠 = 再加一个（`evolution-parts.js` `sameBox`）。
   - 「+ Add stage」在行情演变里也画、能选中。框（ZPJ 2026-11-16 改）：上下边**总是**贴框内K线的最高 / 最低价；左右边画在两根K线之间的缝上（和K线框一样用 `candleBoxCoordinates`），看得出包了哪几根；起点在别的阶段终点 10 px 内 = 从它后一根K开始（两个框共用一条分界线、不共用K），终点在别的阶段起点附近 = 到它前一根K为止（`snapProcessStageBox`）。
   - 行情演变里开着画线工具时，图顶部有「正在画：好K框 … ✓ 画完了 Esc」提示条（`renderActiveToolChip` / `activeToolChipText`，只在 purpose = evolution 时出现），点它 = `exitCurrentTool`（不清空）；右下「退出当前工具」同时变绿。每画完一个好K / 危险K框提示「共 N 个」。
-  - 撤销（ZPJ 2026-11-16）：行情演变里「撤销标注（⌘Z）」除了均线笔，也一步步撤销好K / 危险K框、回调结束点、Stage 框、删除标注，以及「清空演变框线」本身（`pushDraftUndo` 在动作前存 `UNDO_DRAFT_KEYS` 这些部分，`restoreDraftUndo` 放回；和均线笔快照共用 `state.maSegmentUndo`，最多 50 步；非行情演变研究不记）。「清空演变框线」现在连多画的好K / 危险K框（extra_*）一起清，均线笔、回调结束点、Stage 框不动。新加会改这些部分的动作时，先调 `pushDraftUndo('名字')`。
+  - 撤销（ZPJ 2026-11-16）：行情演变里「撤销标注（⌘Z）」除了均线笔，也一步步撤销好K / 危险K框、回调结束点、Stage 框、删除标注，以及「清空演变框线」本身（`pushDraftUndo` 在动作前存 `UNDO_DRAFT_KEYS` 这些部分，`restoreDraftUndo` 放回；和均线笔快照共用 `state.maSegmentUndo`，最多 50 步；K线研究及入场后 MA 演变也记录，入场后 MA 的 Stage 框与删除均可逐步撤销）。2026-11-17：行情演变、K线研究及入场后 MA 演变隐藏独立清除框线按钮，统一使用撤销标注。新加会改这些部分的动作时，先调 `pushDraftUndo('名字')`。
   - 复制时间：图上右键菜单第一项「复制时间」；不开工具时 **Shift + 拖动**框出一段，松手复制「起 ~ 止」时间（Shift + 单击复制一根）；普通拖动仍是平移图表。格式同图上十字线，日线及以上只到日期（`copyTimeLabel` / `installTimeCopyDrag`；注意 app.js 另有一个 `barTimeLabel`，别重名）。
   - 行情演变「其他研究里已有」有「全部带入（N）」：对列出的、还没关联的样本逐个带入，最后一次提示合计（`evolution-event.js` `bringAll`）。
 
@@ -78,3 +78,6 @@ for f in research-ui/tests/*.cjs; do node "$f" >/dev/null || echo "FAIL $f"; don
 ```
 - 改提示词或其生成路径时，按 AGENTS.md 要求运行 `tests.test_evolution_review_prompt`。
 - `index.html` 里的脚本链接带 `?v=` 版本号；前端测试按「可带版本号」匹配，改版本号不用改测试。
+
+- **标签目录删除（2026-11-17）**：当前样本每个标签旁的 × 从当前浏览器的候选目录隐藏标签，同时取消当前草稿的该标签；不改历史样本。均线与K线目录分别保存在 localStorage；预置标签和自动建议也遵守隐藏列表。重新输入同名标签并回车可恢复。测试 `tests/test_sample_tags.cjs`。
+- **只读 AI 研究状态/类别标签（2026-11-17，D-55/D-65）**：`strategy-research-v2/MR-模型复盘/sample_intake.py --sync`（与小批量入库命令）在保持 `strategy-research-v2/STR-V2-*/系统记录/samples/S-*.json` 原文件只读与 `updated_at` 排序不动的前提下，把 `AI:已精剖` / `AI:已入库` / `AI:未研究` 与类别标签（`AI:S-Trend`、`AI:轨道-MA`、`AI:彩虹-Fans`、`AI:好K`、`AI:危险K`、`AI:均线离场`、`AI:反例`）同步写入 `static/sample-batch.js` 的 `AI_SAMPLE_TAGS`；工作台顶部筛选栏与列表芯片支持直接筛选，而 `userTagsOf` / `allTags`（`#metaGroups` 编辑面板）完全隔离、绝不把 `AI:*` 写回样本原文件。测试 `tests/test_sample_tags.cjs`。

@@ -291,9 +291,9 @@ assert.match(source, /const stageBox=key\.startsWith\('process:'\)\|\|key\.start
   const stack = [], toasts = [];
   const st = { strategy: { purpose: 'evolution' }, evolution: { overall_range: null, stages: [], relations: [] },
     draft: { entry_candles: { id: 'a', start_time: 1, end_time: 2 }, extra_entry_candles: [{ id: 'b', start_time: 5, end_time: 6 }], exit_candles: null, pullback_end_points: [{ id: 'p', time: 3 }], process_stages: [], ma_segments: [{ id: 'pen' }] } };
-  const f = new Function('state', 'cloneDraftValue', 'pushMaSegmentUndo', 'hideBoxSelection', 'renderProcessStages', 'renderEvolutionTools', 'toast', 'syncFormFromDraft',
+  const f = new Function('state', 'cloneDraftValue', 'pushMaSegmentUndo', 'hideBoxSelection', 'renderProcessStages', 'renderEvolutionTools', 'toast', 'syncFormFromDraft', 'isPostEntryEvolution',
     grab('UNDO_DRAFT_KEYS') + grab('candleStudyActive') + grab('pushDraftUndo') + grab('restoreDraftUndo') + 'return { pushDraftUndo, restoreDraftUndo };')(
-    st, v => (v == null ? v : JSON.parse(JSON.stringify(v))), e => stack.push(e), () => {}, () => {}, () => {}, m => toasts.push(m));
+    st, v => (v == null ? v : JSON.parse(JSON.stringify(v))), e => stack.push(e), () => {}, () => {}, () => {}, m => toasts.push(m), () => {}, () => st.strategy.id === 'STR-V2-0014');
   assert.equal(f.pushDraftUndo('清空演变框线'), true);
   st.draft.entry_candles = null; st.draft.extra_entry_candles = []; st.draft.pullback_end_points.push({ id: 'q', time: 9 });
   f.restoreDraftUndo(stack.pop());
@@ -305,6 +305,14 @@ assert.match(source, /const stageBox=key\.startsWith\('process:'\)\|\|key\.start
   st.strategy.purpose = 'entry';
   assert.equal(f.pushDraftUndo('x'), false, 'single studies keep their own undo rules');
   assert.equal(stack.length, 0);
+  st.strategy = { id: 'STR-V2-0014', purpose: 'exit', research_object: 'ma' };
+  st.draft.process_stages = [{ id: 'stage', box: { start_time: 1, end_time: 2 }, note: 'keep' }];
+  assert.equal(f.pushDraftUndo('Stage 框'), true);
+  st.draft.process_stages[0].box = null;
+  f.restoreDraftUndo(stack.pop());
+  assert.deepEqual(st.draft.process_stages[0].box, { start_time: 1, end_time: 2 });
+  assert.equal(st.draft.process_stages[0].note, 'keep');
+  assert.match(source, /clearBoxesBtn'\)\.hidden=candleStudyActive\(\)\|\|isPostEntryEvolution\(\)/);
   for (const hook of [/commitEntryCandleSelection\(selection\)\{if\(!selection\)\{[^}]*\}pushDraftUndo\('好K框'\);/, /commitExitCandleSelection\(selection\)\{if\(!selection\)\{[^}]*\}pushDraftUndo\('危险K框'\);/,
     /pushDraftUndo\(stage\.name\|\|'Stage 框',/, /if\(key\)pushDraftUndo\('删除 '\+\(label\|\|'标注'\)\);/, /\{pushDraftUndo\('清空演变框线'\);state\.evolution\.overall_range=null;/,
     /else if\(entry\.kind==='draft_parts'\)restoreDraftUndo\(entry\);/, /state\.draft\.extra_entry_candles=\[\];state\.draft\.extra_exit_candles=\[\];setMode\(null\)/])

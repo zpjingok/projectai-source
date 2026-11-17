@@ -39,7 +39,22 @@ STRATEGY_PRIORITY_ORDER: dict[str, int] = {
     "P-H05": 2,
     "P-DRL": 3,
     "P-G10m": 4,
+    "S-E2_2L3L": 5,
+    "S-B1_Intra": 6,
+    "M-Fan_Onset": 7,
+    "M-Chan_Turn": 8,
 }
+STANDALONE_STRATEGIES_ORDER: tuple[str, ...] = (
+    "Run48_Base",
+    "P-G120",
+    "P-H05",
+    "P-DRL",
+    "P-G10m",
+    "S-E2_2L3L",
+    "S-B1_Intra",
+    "M-Fan_Onset",
+    "M-Chan_Turn",
+)
 
 
 def _pinned_min_sig_idx(bars: list[dict[str, Any]], lb: int | None) -> int:
@@ -547,6 +562,347 @@ def _scan_eh05_deep_fan_only(
     return [x for x in eh05_list if (int(x["entry_idx"]), int(x["side"])) not in e0_keys]
 
 
+_FROZEN_SCAN_DEPS: dict[str, Any] | None = None
+
+
+def _get_frozen_scan_deps() -> dict[str, Any]:
+    """Lazily import frozen D-61 / Run 121 scanner modules without circular imports."""
+    global _FROZEN_SCAN_DEPS
+    if _FROZEN_SCAN_DEPS is not None:
+        return _FROZEN_SCAN_DEPS
+    import importlib.util
+    import numpy as np
+
+    r87_p = PROJECT_ROOT / "e08_backtest/runs/2026-11-12_87_S趋势第一阶段拉开几何_antigravity/run.py"
+    r93_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-12_93_S趋势手绘S弧与法向饱满度4修正看盘_antigravity"
+    r99_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-15_99_K线识别器v2修正与S趋势背景联动自检及第一轮看图_antigravity"
+    r102_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-15_102_H25载体对扩充与6模块消融及H27与H28识别计数自检_antigravity"
+    r116_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-16_116_S趋势动态关系入场离场与好K加权单品种探索_antigravity_explore"
+    r118_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-16_118_S趋势Run117审查修复与单管线同分母验证_antigravity_explore"
+    r121_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-16_121_S趋势反色K与快线压制Bug修复及零自由度河道同载体随机验证_antigravity_explore"
+    for d in (r93_dir, r99_dir, r102_dir, r116_dir, r118_dir, r121_dir):
+        if str(d) not in sys.path:
+            sys.path.insert(0, str(d))
+
+    spec87 = importlib.util.spec_from_file_location("r87_shadow_live", r87_p)
+    assert spec87 is not None and spec87.loader is not None
+    r87 = importlib.util.module_from_spec(spec87)
+    spec87.loader.exec_module(r87)
+
+    import run116_dynamic_strend_explore as r116_p1
+    import run118_unified_same_denom as r118
+    import run121_bugfix_zeroparam_ablation as r121
+    from s_background_scorer_v2_frozen import BG_MAS, score_s_background
+    from s_curve_detector_v2_frozen import check_s_trend_signal
+    from s_curve_detector_v2_1_h25 import (
+        FIXED3_PAIRS,
+        H25_FIVE_PAIRS,
+        compute_h25_cluster_stop,
+        prepare_chart_arrays,
+    )
+    from s_fan_relay_v2_frozen import evaluate_fan_relay
+    from s_m6_goodk_v22_no_step5_6 import check_m6_multi_entry_k, check_m6_single_entry_k, kbar_frozen
+
+    _FROZEN_SCAN_DEPS = {
+        "np": np,
+        "r87": r87,
+        "r116_p1": r116_p1,
+        "r118": r118,
+        "r121": r121,
+        "BG_MAS": BG_MAS,
+        "ALL_MAS": set(BG_MAS) | {3, 5, 10, 20, 35, 50, 60, 120, 168, 300},
+        "FIXED3_PAIRS": FIXED3_PAIRS,
+        "H25_FIVE_PAIRS": H25_FIVE_PAIRS,
+        "score_s_background": score_s_background,
+        "check_s_trend_signal": check_s_trend_signal,
+        "compute_h25_cluster_stop": compute_h25_cluster_stop,
+        "prepare_chart_arrays": prepare_chart_arrays,
+        "evaluate_fan_relay": evaluate_fan_relay,
+        "check_m6_single_entry_k": check_m6_single_entry_k,
+        "check_m6_multi_entry_k": check_m6_multi_entry_k,
+        "kbar_frozen": kbar_frozen,
+    }
+    return _FROZEN_SCAN_DEPS
+
+
+def _scan_m1_fan_onset_live(
+    prep: dict[str, Any],
+    bars: list[dict[str, Any]],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    tick_size: float,
+    min_sig_idx: int = 0,
+) -> list[dict[str, Any]]:
+    """Run 123 M1_FanExpand_Onset scanner for shadow paper ledger."""
+    M, O, H, L, C, A = prep["M"], prep["O"], prep["H"], prep["L"], prep["C"], prep["A"]
+    n = prep["n"]
+    is_small = tf in ("3m", "5m", "10m", "15m", "30m")
+    out: list[dict[str, Any]] = []
+    for side in (1, -1):
+        last_j = -999
+        prev_cond_ok = False
+        for j in range(65, n):
+            if not prep["valid"][j]:
+                prev_cond_ok = False
+                continue
+            at_j = A[j]
+            if at_j is None or at_j <= 0:
+                prev_cond_ok = False
+                continue
+            vals = (M[5][j], M[10][j], M[20][j], M[35][j], M[10][j - 3], M[20][j - 3], M[35][j - 5], M[10][j - 1], M[20][j - 1], M[35][j - 1])
+            if any(v is None for v in vals):
+                prev_cond_ok = False
+                continue
+            order_ok = (M[5][j] > M[10][j] > M[20][j] > M[35][j]) if side == 1 else (M[5][j] < M[10][j] < M[20][j] < M[35][j])
+            slp_ok = (
+                side * (M[10][j] - M[10][j - 3]) > 0.0
+                and side * (M[20][j] - M[20][j - 3]) > 0.0
+                and side * (M[35][j] - M[35][j - 5]) > 0.0
+            )
+            dg10_20 = side * ((M[10][j] - M[20][j]) - (M[10][j - 1] - M[20][j - 1]))
+            dg20_35 = side * ((M[20][j] - M[35][j]) - (M[20][j - 1] - M[35][j - 1]))
+            exp_ok = bool(order_ok and slp_ok and dg10_20 > 0.0 and dg20_35 > 0.0)
+            is_onset = exp_ok and (not prev_cond_ok)
+            prev_cond_ok = exp_ok
+            if not is_onset or (j - last_j < 6):
+                continue
+            cm, om = C[j], O[j]
+            if side * (cm - om) <= 0.0 or side * (cm - M[5][j]) <= 0.0:
+                continue
+            dist20 = side * (cm - M[20][j]) / at_j
+            if not (0.0 < dist20 <= 2.20):
+                continue
+            rv_state = _compute_single_chart_river_state(prep, j, side)
+            if rv_state == "counter_river_headwind":
+                continue
+            sl_p = (min(L[j], L[j - 1], M[10][j]) - tick_size) if side == 1 else (max(H[j], H[j - 1], M[10][j]) + tick_size)
+            stop_dist = max(abs(cm - sl_p), tick_size)
+            if is_small and (stop_dist / tick_size) + 1e-9 < 14.0:
+                continue
+            last_j = j
+            if j < min_sig_idx:
+                continue
+            risk = max(stop_dist, 0.5 * at_j)
+            sl_eff = (cm - risk) if side == 1 else (cm + risk)
+            out.append({
+                "sym": sym, "symbol": sym, "name": name, "sector": sector,
+                "side": side, "entry_idx": j, "entry_ts": int(bars[j]["time"]),
+                "entry_time": bars[j].get("source_time", ""),
+                "entry_p": cm, "sl_p": sl_eff, "risk": risk, "tick_size": tick_size,
+                "pair": f"M1_Fan:{tf}", "macro_tf": tf, "micro_tf": tf,
+                "branch": "M1_FanExpand", "river_state": rv_state,
+                "signal_id": f"{sym}_M1Fan_{tf}_{bars[j]['time']}_{side}",
+            })
+    return out
+
+
+def _scan_m2_chan_turn_live(
+    prep: dict[str, Any],
+    bars: list[dict[str, Any]],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    tick_size: float,
+    min_sig_idx: int = 0,
+) -> list[dict[str, Any]]:
+    """Run 123 M2_ChannelPullback_Turn scanner for shadow paper ledger."""
+    M, O, H, L, C, A = prep["M"], prep["O"], prep["H"], prep["L"], prep["C"], prep["A"]
+    n = prep["n"]
+    is_small = tf in ("3m", "5m", "10m", "15m", "30m")
+    out: list[dict[str, Any]] = []
+    for side in (1, -1):
+        last_j = -999
+        for j in range(65, n):
+            if not prep["valid"][j] or (j - last_j < 6):
+                continue
+            at_j = A[j]
+            if at_j is None or at_j <= 0:
+                continue
+            vals = (M[3][j], M[3][j - 1], M[5][j], M[10][j], M[20][j], M[35][j], M[35][j - 5], M[60][j], M[60][j - 5])
+            if any(v is None for v in vals):
+                continue
+            bg_ord = (M[20][j] > M[35][j] > M[60][j]) if side == 1 else (M[20][j] < M[35][j] < M[60][j])
+            slp35 = side * (M[35][j] - M[35][j - 5]) / at_j
+            slp60 = side * (M[60][j] - M[60][j - 5]) / at_j
+            if not (bg_ord and slp35 >= 0.08 and slp60 >= -0.03):
+                continue
+            cross_cnt = 0
+            for k in range(max(1, j - 14), j + 1):
+                if M[20][k] is not None and M[35][k] is not None and M[20][k - 1] is not None and M[35][k - 1] is not None:
+                    dc = M[20][k] - M[35][k]
+                    dp = M[20][k - 1] - M[35][k - 1]
+                    if dc * dp <= 0 and (abs(dc) > 1e-9 or abs(dp) > 1e-9):
+                        cross_cnt += 1
+            if cross_cnt > 1:
+                continue
+            rv_state = _compute_single_chart_river_state(prep, j, side)
+            if rv_state == "counter_river_headwind":
+                continue
+            touched = False
+            held_35 = True
+            for k in range(j - 4, j + 1):
+                if any(M[p][k] is None for p in (10, 35)):
+                    held_35 = False
+                    break
+                ext_k = L[k] if side == 1 else H[k]
+                if side * (ext_k - M[10][k]) <= 0.15 * at_j:
+                    touched = True
+                if side * (C[k] - M[35][k]) < -0.10 * at_j:
+                    held_35 = False
+                    break
+            if not (touched and held_35):
+                continue
+            if side * (M[3][j] - M[3][j - 1]) <= 0.0:
+                continue
+            cm, om = C[j], O[j]
+            if side * (cm - om) <= 0.0 or side * (cm - M[5][j]) <= 0.0:
+                continue
+            dist20 = side * (cm - M[20][j]) / at_j
+            if not (0.0 <= dist20 <= 2.00):
+                continue
+            sl_p = (min(L[j - 2], L[j - 1], L[j]) - tick_size) if side == 1 else (max(H[j - 2], H[j - 1], H[j]) + tick_size)
+            stop_dist = max(abs(cm - sl_p), tick_size)
+            if is_small and (stop_dist / tick_size) + 1e-9 < 14.0:
+                continue
+            last_j = j
+            if j < min_sig_idx:
+                continue
+            risk = max(stop_dist, 0.5 * at_j)
+            sl_eff = (cm - risk) if side == 1 else (cm + risk)
+            out.append({
+                "sym": sym, "symbol": sym, "name": name, "sector": sector,
+                "side": side, "entry_idx": j, "entry_ts": int(bars[j]["time"]),
+                "entry_time": bars[j].get("source_time", ""),
+                "entry_p": cm, "sl_p": sl_eff, "risk": risk, "tick_size": tick_size,
+                "pair": f"M2_Chan:{tf}", "macro_tf": tf, "micro_tf": tf,
+                "branch": "M2_ChanPB", "river_state": rv_state,
+                "signal_id": f"{sym}_M2Chan_{tf}_{bars[j]['time']}_{side}",
+            })
+    return out
+
+
+def _scan_sb1_intra_live(
+    bars: list[dict[str, Any]],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    tick_size: float,
+    min_sig_idx: int = 0,
+) -> list[dict[str, Any]]:
+    """Run 121 B1_FixOppK_MA35 intraday scanner (`10m/15m/30m`, stop>=14t) for shadow paper ledger."""
+    deps = _get_frozen_scan_deps()
+    np = deps["np"]
+    ch = deps["prepare_chart_arrays"](bars)
+    er15 = deps["r116_p1"].compute_er15(ch["c"])
+    kser = deps["kbar_frozen"].prepare_kbar_series(ch["o"], ch["h"], ch["l"], ch["c"])
+    kser["M"] = dict(ch["ma"])
+    n = len(bars)
+    m6_memo: dict[tuple[int, int], bool] = {}
+
+    def _get_m6(sd: int, jj: int) -> bool:
+        if jj < 35 or jj >= n:
+            return False
+        k = (sd, int(jj))
+        v = m6_memo.get(k)
+        if v is None:
+            s_ok = bool(deps["check_m6_single_entry_k"](kser, jj, sd, return_features_on_fail=False)["passed"])
+            v = s_ok or bool(deps["check_m6_multi_entry_k"](kser, jj, sd, box_len=4, return_features_on_fail=False)["passed"])
+            m6_memo[k] = v
+        return v
+
+    out: list[dict[str, Any]] = []
+    start_j = max(65, int(min_sig_idx))
+    if start_j >= n:
+        return out
+    for side in (1, -1):
+        scans, masks = deps["r118"].build_unified_masks(ch, er15, side, min_j=38)
+        u2_mask = masks["e2_all"] | masks["shallow"]
+        cand_js = [int(x) for x in (np.where(u2_mask[start_j:n])[0] + start_j)]
+        for j_c in cand_js:
+            g = deps["r121"].gate_b0_b3("B1_FixOppK_MA35", j_c, side, ch, scans, masks, _get_m6(side, j_c), tick_size, is_small=True)
+            if g is None:
+                continue
+            fp, _w, sl_box, risk, stop_dist = g
+            if (stop_dist / tick_size) + 1e-9 < 14.0:
+                continue
+            cm = float(ch["c"][j_c])
+            sl_eff = (cm - risk) if side == 1 else (cm + risk)
+            out.append({
+                "sym": sym, "symbol": sym, "name": name, "sector": sector,
+                "side": side, "entry_idx": j_c, "entry_ts": int(bars[j_c]["time"]),
+                "entry_time": bars[j_c].get("source_time", ""),
+                "entry_p": cm, "sl_p": sl_eff, "risk": risk, "tick_size": tick_size,
+                "pair": f"B1:{tf}({fp[0]}/{fp[1]})", "macro_tf": tf, "micro_tf": tf,
+                "branch": "S_B1_Intra", "river_state": "all_aligned_with_river",
+                "signal_id": f"{sym}_SB1_{tf}_{bars[j_c]['time']}_{side}",
+            })
+    return out
+
+
+def _scan_se2_2l3l_live(
+    bars: list[dict[str, Any]],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    tick_size: float,
+    min_sig_idx: int = 0,
+) -> list[dict[str, Any]]:
+    """Run 115 / 122 E2_V2_Main (`2L+3L`, no `TAIL_CAP`) scanner (`30m~1d`) for shadow paper ledger."""
+    deps = _get_frozen_scan_deps()
+    np = deps["np"]
+    ser_cut = deps["r87"].build_series(bars, deps["ALL_MAS"])
+    ch = deps["prepare_chart_arrays"](bars)
+    n = len(bars)
+    start_j = max(65, int(min_sig_idx))
+    if start_j >= n:
+        return out if False else []
+    out: list[dict[str, Any]] = []
+    for side in (1, -1):
+        pvs = {p: deps["r87"].PairView(ser_cut, p[0], p[1], side) for p in deps["FIXED3_PAIRS"]}
+        any_pos = np.zeros(n, dtype=bool)
+        for p in deps["FIXED3_PAIRS"]:
+            any_pos |= (pvs[p].g > 0.0)
+        pos_js = [int(x) for x in (np.where(any_pos[start_j:n])[0] + start_j)]
+        for j_c in pos_js:
+            matched = None
+            for fp in deps["FIXED3_PAIRS"]:
+                pv = pvs[fp]
+                if float(pv.g[j_c]) <= 0.0:
+                    continue
+                ev_int, _ = deps["check_s_trend_signal"](ser_cut, pv, j_c, fp[0], fp[1], side, mode="either", ruler="intrinsic")
+                if ev_int is not None:
+                    matched = (fp, int(ev_int["tc"]), int(ev_int["t_peak"]), int(ev_int["t_trough"]), pv.A)
+                    break
+            if matched is None:
+                continue
+            fp, tc_i, pk_i, tr_i, atr_a = matched
+            bg_r = deps["score_s_background"](ser_cut, j_c, fp[0], fp[1], side, tc_i, pk_i, tr_i, atr_arr=atr_a)
+            rel_r = deps["evaluate_fan_relay"](ser_cut, j_c, fp[0], fp[1], side, tc=tc_i, t_peak=pk_i, bg_info=bg_r, atr_arr=atr_a, post_horizon=16)
+            if int(bg_r.get("layers", 1)) < 2 or bool(rel_r.get("tail_warning")):
+                continue
+            st = deps["compute_h25_cluster_stop"](ch, fp[0], fp[1], side, pk_i, j_c)
+            sl_p = float(st["sl_box_price"])
+            atr_j = max(float(ch["atr_eff"][j_c]), 1e-9)
+            cm = float(ch["c"][j_c])
+            risk = max(abs(cm - sl_p), 0.5 * atr_j, tick_size)
+            sl_eff = (cm - risk) if side == 1 else (cm + risk)
+            out.append({
+                "sym": sym, "symbol": sym, "name": name, "sector": sector,
+                "side": side, "entry_idx": j_c, "entry_ts": int(bars[j_c]["time"]),
+                "entry_time": bars[j_c].get("source_time", ""),
+                "entry_p": cm, "sl_p": sl_eff, "risk": risk, "tick_size": tick_size,
+                "pair": f"E2:{tf}({fp[0]}/{fp[1]})", "macro_tf": tf, "micro_tf": tf,
+                "branch": f"E2_{bg_r.get('layers', 2)}L", "river_state": "all_aligned_with_river",
+                "signal_id": f"{sym}_E2_{tf}_{bars[j_c]['time']}_{side}",
+            })
+    return out
+
+
 def _peak_unbreakeven_count(trades: list[dict[str, Any]]) -> int:
     ev: list[tuple[int, int]] = []
     for t in trades:
@@ -673,8 +1029,12 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
         "P-H05": "深扇区独立子策略影子账 (1.75<d<=2.50)",
         "P-DRL": "日线/2日线触发->15m~60m 下钻影子账",
         "P-G10m": "小周期 B 批过线影子账 (10m 单图三档齿轮 · Stop>=14t · Run 69)",
+        "S-E2_2L3L": "S-Trend D-61 严选 2L+3L (`30m~1d` · PF 2.38 · 低回撤)",
+        "S-B1_Intra": "S-Trend Run 121 日内 B1 (`10m~30m` · Stop>=14t · 修反色K Bug)",
+        "M-Fan_Onset": "多均线展开首根顺势 K (`30m~1d` · M1 确定性落地 · 零随机)",
+        "M-Chan_Turn": "多均线轨道回踩拐头首根 K (`30m~1d` · M2 确定性落地 · 零随机)",
     }
-    for code in ("Run48_Base", "P-G120", "P-H05", "P-DRL", "P-G10m"):
+    for code in STANDALONE_STRATEGIES_ORDER:
         s = payload["standalone_strategies"]["forward_since_2026_11_09"][code]
         lines.append(
             f"| `{code}` | {strat_roles[code]} | `{s['closed_count']} / {s['target_closed_trades']}` | `{s['progress_to_100_pct']:.1f}%` | "
@@ -720,7 +1080,7 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
         "| 账本编号 | 类别 / 离场 | 已平仓笔数 | 在途(未保本) | 同时未保本峰值 | 因超7笔跳过 | 毛 SumR | 扣1t SumR | 扣2t SumR | 扣2t AvgR |",
         "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ])
-    for code in ("Run48_Base", "P-G120", "P-H05", "P-DRL", "P-G10m"):
+    for code in STANDALONE_STRATEGIES_ORDER:
         r = payload["standalone_strategies"]["rolling_window"][code]
         lines.append(
             f"| `{code}` | 独立策略 (`X-0` / `X-CH3`: `{r.get('xch3_net2t_sum_r', 0.0):+.2f}R`) | `{r['closed_count']}` | `{r['open_count']} ({r['open_unbreakeven_count']})` | "
@@ -733,6 +1093,65 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
             f"| `{p_code}` | 分仓组合 (`{r['exit_scheme']}`) | `{r['closed_count']}` | `{r['open_count']} ({r['open_unbreakeven_count']})` | "
             f"`{r['peak_unbreakeven_positions']}` | `{r['skipped_by_cap_count']}` | `{r['gross_sum_r']:+.2f}R` | "
             f"`{r['net1t_sum_r']:+.2f}R` | `{r['net2t_sum_r']:+.2f}R` | `{r['net2t_avg_r']:+.3f}R` |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
+    """Render unified Standalone Strategy Leaderboard combining Run 123 historical account metrics + Live OOS shadow ledgers."""
+    r123_path = (
+        PROJECT_ROOT
+        / "e08_backtest/runs/2026-11-17_123_S趋势三阶段多定义按配对周期分布与多均线展开确定性入场及独立账户年化验证_antigravity/results_run123.json"
+    )
+    r123_lb: dict[str, Any] = {}
+    if r123_path.is_file():
+        try:
+            r123_lb = json.loads(r123_path.read_text(encoding="utf-8")).get("part2_leaderboard") or {}
+        except Exception:
+            r123_lb = {}
+
+    map_hist = {
+        "Run48_Base": ("Active_Run48_X0", "现役双周期主干 (`X-0`)"),
+        "P-G120": ("Shadow_PG120_XCH3", "120m 三档均线齿轮 (`X-CH3`)"),
+        "P-G10m": ("Shadow_PG10m_XCH3", "10m 三档均线齿轮 (`Stop>=14t`, `X-CH3`)"),
+        "S-E2_2L3L": ("S_E2_2L3L_30m1d", "S-Trend D-61 严选 `2L+3L` (`30m~1d`)"),
+        "S-B1_Intra": ("S_Run121_B1_10m30m_XCH3", "S-Trend Run 121 日内 `B1` (`10m~30m`, `>=14t`)"),
+        "M-Fan_Onset": ("M1_FanExpand_30m1d", "多均线扇形展开首根 (`30m~1d`, `M1`, 零随机)"),
+        "M-Chan_Turn": ("M2_ChanPB_30m1d", "多均线轨道回踩拐头 (`30m~1d`, `M2`, 零随机)"),
+    }
+    lines = [
+        "# 独立策略模拟账户年化、回撤与前向影子总榜（D-65 标准）",
+        "",
+        f"- **最后更新**：`{payload['updated_at']}` ｜ **前向冻结起点**：`{payload['forward_freeze_date']}`",
+        "- **独立账户口径**：`1,000,000` RMB 初始资金 · 单笔固定风险 `1R = 0.5% = 5,000` RMB · 本策略内单品种并发 `K=1`（按平仓/保本释放，各策略互不抢仓）。",
+        "",
+        "## 一、全历史回测 vs 前向样本外对照（`D-57` 真实成本与 `2 tick`）",
+        "",
+        "| 策略代码 | 定位说明 | 历史跨度 (年) | 历史 N | 历史年化 (`D-57` / `2t`) | 历史最大回撤 | 胜率 / 盈亏比 | 前向 >=11-09 平仓(在途) | 前向 `X-CH3` (`2t SumR`) | 近 900 根 `X-CH3` (`2t SumR` · N) |",
+        "| :--- | :--- | ---: | ---: | :---: | ---: | :---: | ---: | ---: | ---: |",
+    ]
+    for code in STANDALONE_STRATEGIES_ORDER:
+        fwd = payload["standalone_strategies"]["forward_since_2026_11_09"][code]
+        rol = payload["standalone_strategies"]["rolling_window"][code]
+        hk, desc = map_hist.get(code, ("", code))
+        h_full = (r123_lb.get(hk) or {}).get("Full", {}) if hk else {}
+        if h_full.get("n_trades", 0) > 0:
+            span_s = f"`{h_full['span_years']:.2f}y`"
+            hn_s = f"`{h_full['n_trades']}`"
+            ann_s = f"**`{h_full['net_d57']['ann_ret_pct']:+.2f}%`** / `{h_full['net2t']['ann_ret_pct']:+.2f}%`"
+            dd_s = f"`{h_full['net_d57']['max_dd_pct']:.1f}%`"
+            wp_s = f"`{h_full['net_d57']['win_rate_pct']:.1f}% / {h_full['net_d57']['payoff_ratio']:.2f}`"
+        else:
+            span_s = "—"
+            hn_s = "—"
+            ann_s = "—"
+            dd_s = "—"
+            wp_s = "—"
+        lines.append(
+            f"| `{code}` | {desc} | {span_s} | {hn_s} | {ann_s} | {dd_s} | {wp_s} | "
+            f"`{fwd['xch3_closed_count']} ({fwd['open_count']})` | `{fwd.get('xch3_net2t_sum_r', 0.0):+.2f}R` | "
+            f"`{rol.get('xch3_net2t_sum_r', 0.0):+.2f}R` (`{rol.get('xch3_closed_count', 0)}`) |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -767,7 +1186,7 @@ def update_shadow_strategy_ledgers(
     if all_bars_cache is None:
         all_bars_cache = {}
     # Ensure required timeframes (including 1d and 2d for P-DRL, 120m for P-G120) are cached
-    needed_tfs = list(dict.fromkeys(list(config.get("timeframes", [])) + ["120m", "60m", "30m", "15m", "10m", "1d", "2d"]))
+    needed_tfs = list(dict.fromkeys(list(config.get("timeframes", [])) + ["240m", "120m", "60m", "30m", "15m", "10m", "1d", "2d"]))
     max_load_bars = max(5000, lb + kline_len)
     for item in symbols:
         sym = item["symbol"]
@@ -793,6 +1212,9 @@ def update_shadow_strategy_ledgers(
 
     for k_p, v_p in (("Drill1d2d->60m", 0), ("Drill1d2d->30m", 1), ("Drill1d2d->15m", 2), ("Single:120m", 0), ("Single:10m", 0)):
         core.QUALITY_PRIO[k_p] = v_p
+    for tf_idx, tf_nm in enumerate(("1d", "240m", "120m", "60m", "30m", "15m", "10m")):
+        core.QUALITY_PRIO[f"M1_Fan:{tf_nm}"] = tf_idx
+        core.QUALITY_PRIO[f"M2_Chan:{tf_nm}"] = tf_idx
 
     cands_r48_x0: list[dict[str, Any]] = []
     cands_r48_xch3: list[dict[str, Any]] = []
@@ -804,6 +1226,14 @@ def update_shadow_strategy_ledgers(
     cands_drl_xch3: list[dict[str, Any]] = []
     cands_g10m_x0: list[dict[str, Any]] = []
     cands_g10m_xch3: list[dict[str, Any]] = []
+    cands_se2_x0: list[dict[str, Any]] = []
+    cands_se2_xch3: list[dict[str, Any]] = []
+    cands_sb1_x0: list[dict[str, Any]] = []
+    cands_sb1_xch3: list[dict[str, Any]] = []
+    cands_mfan_x0: list[dict[str, Any]] = []
+    cands_mfan_xch3: list[dict[str, Any]] = []
+    cands_mchan_x0: list[dict[str, Any]] = []
+    cands_mchan_xch3: list[dict[str, Any]] = []
 
     for item in symbols:
         sym = item["symbol"]
@@ -938,6 +1368,40 @@ def update_shadow_strategy_ledgers(
                         cands_drl_x0.append(_clean_for_k1_filter({**s_drl, **sim_drl_x0}))
                         cands_drl_xch3.append(_clean_for_k1_filter({**s_drl, **sim_drl_xch3}))
 
+        # 4. S-E2_2L3L & M-Fan_Onset & M-Chan_Turn (`30m, 60m, 120m, 240m, 1d`)
+        for tf_m in ("1d", "240m", "120m", "60m", "30m"):
+            bars_m = [b for b in (all_bars_cache.get((sym, tf_m)) or []) if b.get("is_complete", True)]
+            if len(bars_m) < 70:
+                continue
+            prep_m = core.prepare_series(bars_m, include_long_mas=True)
+            core.ensure_long_mas(prep_m, (50, 600))
+            min_idx_m = _pinned_min_sig_idx(bars_m, lb)
+            m2M_m = list(range(len(bars_m)))
+
+            for sig_f in _scan_m1_fan_onset_live(prep_m, bars_m, tf_m, sym, name, sec, tick, min_sig_idx=min_idx_m):
+                cands_mfan_x0.append(_clean_for_k1_filter({**sig_f, **simulate_shadow_exit(sig_f, "X-0", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
+                cands_mfan_xch3.append(_clean_for_k1_filter({**sig_f, **simulate_shadow_exit(sig_f, "X-CH3", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
+
+            for sig_c in _scan_m2_chan_turn_live(prep_m, bars_m, tf_m, sym, name, sec, tick, min_sig_idx=min_idx_m):
+                cands_mchan_x0.append(_clean_for_k1_filter({**sig_c, **simulate_shadow_exit(sig_c, "X-0", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
+                cands_mchan_xch3.append(_clean_for_k1_filter({**sig_c, **simulate_shadow_exit(sig_c, "X-CH3", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
+
+            for sig_e2 in _scan_se2_2l3l_live(bars_m, tf_m, sym, name, sec, tick, min_sig_idx=min_idx_m):
+                cands_se2_x0.append(_clean_for_k1_filter({**sig_e2, **simulate_shadow_exit(sig_e2, "X-0", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
+                cands_se2_xch3.append(_clean_for_k1_filter({**sig_e2, **simulate_shadow_exit(sig_e2, "X-CH3", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
+
+        # 5. S-B1_Intra (`10m, 15m, 30m` Run 121 B1_FixOppK_MA35, stop >= 14t)
+        for tf_b1 in ("30m", "15m", "10m"):
+            bars_b1 = [b for b in (all_bars_cache.get((sym, tf_b1)) or []) if b.get("is_complete", True)]
+            if len(bars_b1) < 70:
+                continue
+            prep_b1 = core.prepare_series(bars_b1, include_long_mas=False)
+            min_idx_b1 = _pinned_min_sig_idx(bars_b1, lb)
+            m2M_b1 = list(range(len(bars_b1)))
+            for sig_b1 in _scan_sb1_intra_live(bars_b1, tf_b1, sym, name, sec, tick, min_sig_idx=min_idx_b1):
+                cands_sb1_x0.append(_clean_for_k1_filter({**sig_b1, **simulate_shadow_exit(sig_b1, "X-0", prep_b1, bars_b1, prep_b1, m2M_b1, enable_live_tail=True)}))
+                cands_sb1_xch3.append(_clean_for_k1_filter({**sig_b1, **simulate_shadow_exit(sig_b1, "X-CH3", prep_b1, bars_b1, prep_b1, m2M_b1, enable_live_tail=True)}))
+
     # Per-strategy K=1 filtering under X-0 and under strict causal X-CH3
     skip_cr = "all" if exclude_counter_river else "none"
     acc_r48_x0, _ = core.filter_risk_budget_portfolio(cands_r48_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
@@ -945,12 +1409,20 @@ def update_shadow_strategy_ledgers(
     acc_h05_x0, _ = core.filter_risk_budget_portfolio(cands_h05_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_drl_x0, _ = core.filter_risk_budget_portfolio(cands_drl_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_g10m_x0, _ = core.filter_risk_budget_portfolio(cands_g10m_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_se2_x0, _ = core.filter_risk_budget_portfolio(cands_se2_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_sb1_x0, _ = core.filter_risk_budget_portfolio(cands_sb1_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river="none")
+    acc_mfan_x0, _ = core.filter_risk_budget_portfolio(cands_mfan_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_mchan_x0, _ = core.filter_risk_budget_portfolio(cands_mchan_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
 
     acc_r48_xch3, _ = core.filter_risk_budget_portfolio(cands_r48_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_g120_xch3, _ = core.filter_risk_budget_portfolio(cands_g120_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_h05_xch3, _ = core.filter_risk_budget_portfolio(cands_h05_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_drl_xch3, _ = core.filter_risk_budget_portfolio(cands_drl_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_g10m_xch3, _ = core.filter_risk_budget_portfolio(cands_g10m_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_se2_xch3, _ = core.filter_risk_budget_portfolio(cands_se2_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_sb1_xch3, _ = core.filter_risk_budget_portfolio(cands_sb1_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river="none")
+    acc_mfan_xch3, _ = core.filter_risk_budget_portfolio(cands_mfan_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_mchan_xch3, _ = core.filter_risk_budget_portfolio(cands_mchan_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
 
     standalone_map_x0 = {
         "Run48_Base": acc_r48_x0,
@@ -958,6 +1430,10 @@ def update_shadow_strategy_ledgers(
         "P-H05": acc_h05_x0,
         "P-DRL": acc_drl_x0,
         "P-G10m": acc_g10m_x0,
+        "S-E2_2L3L": acc_se2_x0,
+        "S-B1_Intra": acc_sb1_x0,
+        "M-Fan_Onset": acc_mfan_x0,
+        "M-Chan_Turn": acc_mchan_x0,
     }
     standalone_map_xch3 = {
         "Run48_Base": acc_r48_xch3,
@@ -965,6 +1441,10 @@ def update_shadow_strategy_ledgers(
         "P-H05": acc_h05_xch3,
         "P-DRL": acc_drl_xch3,
         "P-G10m": acc_g10m_xch3,
+        "S-E2_2L3L": acc_se2_xch3,
+        "S-B1_Intra": acc_sb1_xch3,
+        "M-Fan_Onset": acc_mfan_xch3,
+        "M-Chan_Turn": acc_mchan_xch3,
     }
 
     # Persist forward trades (>= 2026-11-09) to append-only shadow_forward_archive.json and restore any left-edge slide-offs
@@ -1090,15 +1570,17 @@ def update_shadow_strategy_ledgers(
 
     json_path = state_dir / "shadow_strategy_ledgers.json"
     md_path = state_dir / "影子策略与组合账本看板.md"
+    lb_md_path = state_dir / "独立策略年化与回撤总榜.md"
     _atomic_write_json(json_path, payload)
     md_path.write_text(render_shadow_strategy_dashboard_md(payload), encoding="utf-8")
+    lb_md_path.write_text(render_standalone_leaderboard_md(payload), encoding="utf-8")
     return payload
 
 
 if __name__ == "__main__":
     cfg = json.loads((HERE / "config.json").read_text(encoding="utf-8"))
     res = update_shadow_strategy_ledgers(cfg, HERE / "state", None, lookback_bars=int(cfg.get("lookback_bars", 900)))
-    for k in ("Run48_Base", "P-G120", "P-H05", "P-DRL", "P-G10m"):
+    for k in STANDALONE_STRATEGIES_ORDER:
         f = res["standalone_strategies"]["forward_since_2026_11_09"][k]
         r = res["standalone_strategies"]["rolling_window"][k]
         print(

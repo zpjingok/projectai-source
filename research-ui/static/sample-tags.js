@@ -49,9 +49,9 @@
     const family = batch.tagFamily ? batch.tagFamily(s.strategy) : 'ma', K = family === 'candles';
     const tags = readTags(), suggestion = batch.suggestTags(s.draft, { strategy: s.strategy, bars: s.bars });
     // Every tag shown at once (ZPJ 2026-11-12): click = on, click again = off. Dark = on; dashed = S-line suggestion not on.
-    const all = [...new Set([...batch.allTags(s.samples, family), ...suggestion, ...tags])];
+    const all = batch.visibleTags([...new Set([...batch.allTags(s.samples, family), ...suggestion, ...tags])], family);
     const chip = t => { const on = tags.includes(t), hint = !on && suggestion.includes(t);
-      return [t, '<button type="button" class="sample-tag' + (on ? ' on' : hint ? ' hint' : '') + '" data-tag-toggle="' + esc(t) + '" title="' + (on ? '已加，点一下取消' : hint ? (K ? '按K线根数建议' : 'S线笔建议') + '，点一下加上' : '点一下加上') + '">' + esc(t) + '</button>']; };
+      return [t, '<span class="sample-tag-item"><button type="button" class="sample-tag' + (on ? ' on' : hint ? ' hint' : '') + '" data-tag-toggle="' + esc(t) + '" title="' + (on ? '已加，点一下取消' : hint ? (K ? '按K线根数建议' : 'S线笔建议') + '，点一下加上' : '点一下加上') + '">' + esc(t) + '</button><button type="button" class="sample-tag-delete" data-tag-delete="' + esc(t) + '" aria-label="从标签目录删除 ' + esc(t) + '" title="从标签目录删除；保留历史样本中的标签">×</button></span>']; };
     const auto = !s.editingId && !s.draft._tagsManual && (s.draft._autoTags || []).length;
     const missing = suggestion.filter(t => !tags.includes(t));
     let html = '<div class="sample-tag-editor-head"><strong>标签</strong><span class="tool-help">' +
@@ -70,8 +70,9 @@
   }
 
   function onClick(e) {
-    const tog = e.target.closest?.('[data-tag-toggle]'), re = e.target.closest?.('[data-tag-resuggest]');
-    if (tog) { const t = tog.dataset.tagToggle; edit(tags => tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]); }
+    const del = e.target.closest?.('[data-tag-delete]'), tog = e.target.closest?.('[data-tag-toggle]'), re = e.target.closest?.('[data-tag-resuggest]');
+    if (del) { const t = del.dataset.tagDelete, s = app(), family = B().tagFamily(s?.strategy); if (!B().deleteTag(t, family)) { root.alert?.('无法保存标签目录，请检查浏览器存储设置'); return; } edit(tags => tags.filter(x => x !== t)); root.ResearchUI?.renderSamples?.(); }
+    else if (tog) { const t = tog.dataset.tagToggle; edit(tags => tags.includes(t) ? tags.filter(x => x !== t) : [...tags, t]); }
     else if (re) {
       const s = app(), want = B().suggestTags(s?.draft, { strategy: s?.strategy, bars: s?.bars });
       const family = B().tagFamily ? B().tagFamily(s?.strategy) : 'ma';

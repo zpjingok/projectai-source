@@ -46,4 +46,43 @@ html = batch.render(samples, rowHtml, { strategy, rerender: () => {} });
 assert.match(html, /data-sample="S-0001"/, 'a label of another study does not filter this list');
 assert.match(html, /data-sample="S-0002"/);
 batch._state.labelFocus = null;
+// Deleting a preset hides it from the catalog and suggestions without changing historical samples.
+const storage = new Map();
+globalThis.localStorage = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) };
+const before = JSON.stringify(samples);
+assert.equal(batch.deleteTag('2-MAs', 'ma'), true);
+assert.ok(!batch.allTags(samples, 'ma').includes('2-MAs'));
+assert.deepEqual(batch.suggestTags({ ma_segments: pens('pullback_end_evidence', 5, 10) }), ['MA5-10']);
+assert.equal(JSON.stringify(samples), before, 'historical samples are untouched');
+assert.ok(batch.allTags([], 'candles').includes('K2'), 'catalog families are independent');
+batch.rememberTag('2-MAs', 'ma');
+assert.ok(batch.allTags(samples, 'ma').includes('2-MAs'), 'explicitly re-adding restores the tag');
+assert.ok(batch.suggestTags({ ma_segments: pens('pullback_end_evidence', 5, 10) }).includes('2-MAs'));
+
+// Non-intrusive read-only AI:* sample tags (2026-11-17): shown & filterable for real contract_id samples, isolated from userTagsOf / allTags.
+assert.deepEqual(batch.aiTagsOf(samples[0], 'STR-V2-0012'), [], 'stub sample without contract_id has no synthetic AI tag');
+const unstudiedReal = { id: 'S-9998', strategy_id: 'STR-V2-0012', contract_id: 'tianqin:KQ.i@DCE.p', updated_at: '2026-11-17T01:00:00Z', research_meta: { groups: ['2-MAs'] } };
+const studiedReal = { id: 'S-9999', strategy_id: 'STR-V2-0012', contract_id: 'tianqin:KQ.i@DCE.p', updated_at: '2026-11-17T02:00:00Z', research_meta: { groups: ['MA5-10'] } };
+batch.AI_SAMPLE_TAGS['STR-V2-0012/S-9999'] = ['AI:已精剖', 'AI:S-Trend'];
+try {
+  assert.deepEqual(batch.aiTagsOf(unstudiedReal), ['AI:未研究']);
+  assert.deepEqual(batch.aiTagsOf(studiedReal), ['AI:已精剖', 'AI:S-Trend']);
+  assert.deepEqual(batch.userTagsOf(studiedReal), ['MA5-10'], 'userTagsOf never includes AI:*');
+  assert.deepEqual(batch.tagsOf(studiedReal), ['MA5-10', 'AI:已精剖', 'AI:S-Trend']);
+  assert.ok(!batch.allTags([studiedReal, unstudiedReal], 'ma').includes('AI:已精剖'), 'allTags for user editor excludes AI:*');
+  assert.equal(batch.tagKind('AI:已精剖', 'ma'), 'ai');
+  assert.deepEqual(batch.tagRows(['MA5-10', 'AI:已精剖'], 'ma'), [['pair', ['MA5-10']], ['ai', ['AI:已精剖']]]);
+  batch._state.tagFilter = new Set(['AI:已精剖']);
+  const filteredHtml = batch.render([unstudiedReal, studiedReal], rowHtml, { strategy, rerender: () => {} });
+  assert.match(filteredHtml, /data-sample="S-9999"/);
+  assert.doesNotMatch(filteredHtml, /data-sample="S-9998"/);
+  assert.match(filteredHtml, /data-tag-filter="AI:已精剖"/);
+  batch._state.tagFilter = new Set(['AI:未研究']);
+  const unstudiedHtml = batch.render([unstudiedReal, studiedReal], rowHtml, { strategy, rerender: () => {} });
+  assert.match(unstudiedHtml, /data-sample="S-9998"/);
+  assert.doesNotMatch(unstudiedHtml, /data-sample="S-9999"/);
+  batch._state.tagFilter = new Set();
+} finally {
+  delete batch.AI_SAMPLE_TAGS['STR-V2-0012/S-9999'];
+}
 console.log('ok test_sample_tags');

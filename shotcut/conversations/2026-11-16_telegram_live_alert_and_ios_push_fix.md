@@ -1,6 +1,6 @@
 # 2026-11-16 · antigravity · 实时交易 Telegram 手机推送上线与 iOS 锁屏弹窗排查
 
-- **最终结论**：已将 `实盘·Run48` 及 `影子·P-G120 / P-H05 / P-DRL / P-G10m` 手机端图文推送正式接入 `live_monitor/monitor_daemon.py` 并重启守护进程（`PID: 71390`）；并补发了 11-17 早盘 `10:00~10:30` 触发的 3 笔新影子信号；iPhone 锁屏无弹窗问题已通过修改 `/Users/zpjing/Downloads/speed20261027-v6-youtube-tuned(1).conf`（`bypass-system = false` + 顶置 Telegram 全段与 `IP-ASN` + Apple APNs 走 `PROXY`）在「配置（Config）」分流模式下验证彻底解决（`message_id=27, 28` 正常锁屏弹出）。
+- **最终结论**：已将 `实盘·Run48`、**全部独立影子策略（`P-G120 / P-H05 / P-DRL / P-G10m` 及 Run 123 新增的 `S-E2_2L3L / S-B1_Intra / M-Fan_Onset / M-Chan_Turn`，后续再增策略也自动涵盖）** 以及主组合 `组合·Cap7_XCH3` 动态接入 `live_monitor/monitor_daemon.py` 并重启守护进程（`PID: 31851`）；iPhone 锁屏无弹窗问题已通过修改 `/Users/zpjing/Downloads/speed20261027-v6-youtube-tuned(1).conf`（`bypass-system = false` + 顶置 Telegram 全段与 `IP-ASN` + Apple APNs 走 `PROXY`）在「配置（Config）」分流模式下验证彻底解决（`message_id=27, 28` 正常锁屏弹出）。
 
 ---
 
@@ -21,17 +21,17 @@
 ---
 
 ## 二、 改动文件与验证记录
-- **新增**：`live_monitor/telegram_notifier.py`（sha256: `14e156c1c006`；兼容 Run 48 与 `shadow_strategy_ledgers.json` 影子单结构，`still_open`/`open_live_tail` 状态识别、单图大周期自动配对 `1d`/`60m`/`120m`/`240m`，并在图面标题与配文首行标明 `[策略标签]`）
-- **修改**：`live_monitor/monitor_daemon.py`（sha256: `e69588115bd5`，`_dispatch_telegram_alerts` 统一巡检并推送 `实盘·Run48` 与 `影子·P-G120/P-H05/P-DRL/P-G10m`）
+- **新增**：`live_monitor/telegram_notifier.py`（sha256: `37b7d99ed70a`；兼容 Run 48 与 `shadow_strategy_ledgers.json` 全策略与组合单结构，`still_open`/`open_live_tail` 状态识别、单图大周期自动配对 `1d→2d` / `120m→1d` / `60m→240m` / `30m→120m` / `10m→60m`，并在图面标题与配文首行标明 `[策略标签]`；`alert_images/` 自动清理 7 天前旧图）
+- **修改**：`live_monitor/monitor_daemon.py`（sha256: `db0d1d346745`，`_dispatch_telegram_alerts` 动态遍历 `standalone_strategies.forward_since_2026_11_09` 全部策略 + `实盘·Run48` + `组合·Cap7_XCH3`）
 - **更新**：`NOW.md`（更新顶部及实盘前向状态）
 - **本地状态（`.gitignore` 已忽略 `/live_monitor/state/`）**：
   - `live_monitor/state/telegram_secret.json`（保存 `bot_token`、`chat_id=7010562359`、`@S_Monitor123_bot`；Token 不入代码仓库）
-  - `live_monitor/state/notified_state.json`（已预写入历史实盘与影子旧单，重启不重发旧单）
+  - `live_monitor/state/notified_state.json`（已预写入 40 笔历史在途 + 1959 笔历史平仓，重启不重发旧单）
   - `live_monitor/state/alert_images/`（自动清理 7 天前旧 `.png`）
 - **验证通过**：
-  - 11-17 早盘 3 笔新影子信号已正式推至手机并核查图面：`影子·P-G120` 烧碱 `Single:120m` 做空、`影子·P-DRL` 沪锡 `Drill1d2d→30m` 做空、`影子·P-G10m` 原油 `Single:10m` 做空（`errors: []`）。
+  - 11-17 新增策略验证：`影子·S-B1_Intra` 沪镍 `B1:30m(10/20)` 做空实推至手机成功（`errors: []`），`影子·M-Chan_Turn` 棕榈油 `1d→2d` 本地渲染图面核查清晰。
   - `.venv/bin/python -m unittest live_monitor/test_live_monitor.py`：12/12 通过（`OK`）。
-  - `./live-monitor-service.sh stop && ./live-monitor-service.sh start && ./live-monitor-service.sh status`：已重启并由 `runtime/venvs/collectors/bin/python` 运行中（`PID: 71390`）。
+  - `./live-monitor-service.sh stop && ./live-monitor-service.sh start && ./live-monitor-service.sh status`：已重启并由 `runtime/venvs/collectors/bin/python` 运行中（`PID: 31851`）。
 
 ---
 

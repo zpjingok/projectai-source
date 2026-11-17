@@ -35,22 +35,47 @@
   const K_SHAPE_TAGS = ['顶分型', '底分型', '顺势K'];
   const tagFamily = strategy => strategy?.research_object === 'candles' ? 'candles' : 'ma';
   const curFamily = () => tagFamily(state.ctx?.strategy || root.ResearchUI?.evolutionEventState?.()?.strategy);
-  const tagsOf = x => (Array.isArray(x?.research_meta?.groups) ? x.research_meta.groups : []).map(String).filter(Boolean);
+  /* __AI_SAMPLE_TAGS_START__ */
+  const AI_SAMPLE_TAGS = {};
+  /* __AI_SAMPLE_TAGS_END__ */
+  const isAiTag = t => /^AI:/i.test(String(t || ''));
+  const userTagsOf = x => (Array.isArray(x?.research_meta?.groups) ? x.research_meta.groups : []).map(String).filter(Boolean);
+  function resolveStrategyId(x, strategyId) {
+    return String(strategyId || x?.strategy_id || state.ctx?.strategy?.id || root.ResearchUI?.evolutionEventState?.()?.strategy?.id || '');
+  }
+  function aiTagsOf(x, strategyId) {
+    if (!x || !x.contract_id) return [];
+    const sid = resolveStrategyId(x, strategyId);
+    const id = String(x.id || '');
+    if (!sid || !id) return [];
+    const mapped = AI_SAMPLE_TAGS[sid + '/' + id];
+    return Array.isArray(mapped) && mapped.length ? [...mapped] : ['AI:未研究'];
+  }
+  const tagsOf = (x, strategyId) => {
+    const user = userTagsOf(x);
+    const ai = aiTagsOf(x, strategyId);
+    return ai.length ? [...new Set([...user, ...ai])] : user;
+  };
   const CUSTOM_KEYS = { ma: 'researchUI.customSampleTags', candles: 'researchUI.customSampleTags.candles' };
   function customTags(family = curFamily()) { try { return JSON.parse(root.localStorage?.getItem(CUSTOM_KEYS[family] || CUSTOM_KEYS.ma) || '[]').filter(x => typeof x === 'string'); } catch (_) { return []; } }
-  function rememberTag(tag, family = curFamily()) { try { const list = [...new Set([...customTags(family), tag])]; root.localStorage?.setItem(CUSTOM_KEYS[family] || CUSTOM_KEYS.ma, JSON.stringify(list)); } catch (_) {} }
+  const HIDDEN_KEYS = { ma: 'researchUI.hiddenSampleTags', candles: 'researchUI.hiddenSampleTags.candles' };
+  function hiddenTags(family = curFamily()) { try { return JSON.parse(root.localStorage?.getItem(HIDDEN_KEYS[family] || HIDDEN_KEYS.ma) || '[]').filter(x => typeof x === 'string'); } catch (_) { return []; } }
+  function rememberTag(tag, family = curFamily()) { try { const list = [...new Set([...customTags(family), tag])]; root.localStorage?.setItem(CUSTOM_KEYS[family] || CUSTOM_KEYS.ma, JSON.stringify(list)); root.localStorage?.setItem(HIDDEN_KEYS[family] || HIDDEN_KEYS.ma, JSON.stringify(hiddenTags(family).filter(t => t !== tag))); } catch (_) {} }
+  function deleteTag(tag, family = curFamily()) { try { if (!root.localStorage) return false; root.localStorage.setItem(HIDDEN_KEYS[family] || HIDDEN_KEYS.ma, JSON.stringify([...new Set([...hiddenTags(family), tag])])); state.tagFilter.delete(tag); return true; } catch (_) { return false; } }
+  const visibleTags = (tags, family = curFamily()) => { const hidden = new Set(hiddenTags(family)); return tags.filter(t => !hidden.has(t)); };
   function allTags(samples, family = curFamily()) {
-    return [...new Set([...(PRESETS[family] || PRESETS.ma), ...customTags(family), ...((samples || state.ctx?.all || state.ctx?.shown || []).flatMap(tagsOf))])];
+    return visibleTags([...new Set([...(PRESETS[family] || PRESETS.ma), ...customTags(family), ...((samples || state.ctx?.all || state.ctx?.shown || []).flatMap(userTagsOf))])], family);
   }
   // Rows. MA studies by first character (ZPJ 2026-11-12): digit = how many MAs (2-MAs), "MA" = the MA pair (MA5-10), else custom.
-  // K studies: K1/K2/K3/K>3 = how many bars in the K box, then 顶分型/底分型/顺势K, then custom.
+  // K studies: K1/K2/K3/K>3 = how many bars in the K box, then 顶分型/底分型/顺势K, then custom. AI:* tags go on their own row.
   const isKCount = t => /^K(\d+|>\d+)$/i.test(String(t));
   function tagKind(t, family = curFamily()) {
     const s = String(t);
+    if (isAiTag(s)) return 'ai';
     if (family === 'candles') return isKCount(s) ? 'count' : K_SHAPE_TAGS.includes(s) ? 'shape' : 'other';
     return /^\d/.test(s) ? 'count' : /^ma/i.test(s) ? 'pair' : 'other';
   }
-  const KIND_ORDER = ['count', 'pair', 'shape', 'other'];
+  const KIND_ORDER = ['count', 'pair', 'shape', 'other', 'ai'];
   // items: tag strings, or [tag, html] pairs; returns [[kind, values]] in row order, empty rows dropped.
   function tagRows(items, family = curFamily()) {
     const rows = new Map(KIND_ORDER.map(k => [k, []]));
@@ -81,12 +106,12 @@
       if (!key) return [];
       const n = opts.counts ? Number(opts.counts[key]) : countBarsInBox(x[key], opts.bars);
       const tag = kCountTag(n);
-      return tag ? [tag] : [];
+      return tag ? visibleTags([tag], 'candles') : [];
     }
     const roles = ['pullback_end_evidence', 'evolution_entry_ma'];
     const periods = [...new Set((x?.ma_segments || []).filter(m => roles.includes(m.semantic_role)).map(m => Number(m.period)).filter(n => Number.isFinite(n) && n !== 3))].sort((a, b) => a - b);
     if (!periods.length) return [];
-    return [periods.length === 1 ? '1-MA' : periods.length + '-MAs', 'MA' + periods.join('-')];
+    return visibleTags([periods.length === 1 ? '1-MA' : periods.length + '-MAs', 'MA' + periods.join('-')], 'ma');
   }
   // Apply a suggestion to existing tags: K studies keep one K-count tag (a new count replaces the old one);
   // MA studies only add (as before).
@@ -169,13 +194,19 @@
     // click again = off; several picked = samples carrying all of them. Tags no sample has yet are greyed.
     const pool = state.ctx?.all || [];
     const counts = new Map(); for (const x of pool) for (const t of tagsOf(x)) counts.set(t, (counts.get(t) || 0) + 1);
-    const ftags = [...new Set([...allTags(pool), ...state.tagFilter])];
+    const AI_STATUS_ORDER = ['AI:已精剖', 'AI:已入库', 'AI:未研究'];
+    const aiPoolTags = [...new Set([...counts.keys()].filter(isAiTag))].sort((a, b) => {
+      const ia = AI_STATUS_ORDER.indexOf(a), ib = AI_STATUS_ORDER.indexOf(b);
+      if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      return a.localeCompare(b);
+    });
+    const ftags = [...new Set([...allTags(pool), ...aiPoolTags, ...state.tagFilter])];
     const lf = state.labelFocus;
     let h = lf && lf.strategyId === String(state.ctx?.strategy?.id || '') ? '<div class="sample-label-focus">只看图上点的 <strong>' + esc(lf.strategyId + '/' + lf.sampleId) + '</strong><button type="button" class="sample-batch-btn" data-batch-act="unfocus-label" title="显示全部已存样本">看全部</button></div>' : '';
     h += '<div class="sample-tag-filterbar"><div class="sample-tag-filterhead"><span class="tool-help">标签筛选' + (state.tagFilter.size ? '：' + (state.ctx?.shown?.length || 0) + ' 个' : '（点一下只看这类，再点取消）') + '</span>' +
       (state.tagFilter.size ? '<button type="button" class="sample-batch-btn" data-batch-act="untag-filter">清除筛选</button>' : '') + '</div>' +
       tagRows(ftags.map(t => { const c = counts.get(t) || 0, on = state.tagFilter.has(t);
-        return [t, '<button type="button" class="sample-tag' + (on ? ' on' : c ? '' : ' empty') + '" data-tag-filter="' + esc(t) + '"' + (c || on ? '' : ' disabled') + ' title="' + (c ? (on ? '再点取消筛选' : '只看带「' + esc(t) + '」的 ' + c + ' 个样本') : '还没有样本带这个标签') + '">' + esc(t) + ' ' + c + '</button>']; }))
+        return [t, '<button type="button" class="sample-tag' + (isAiTag(t) ? ' ai-tag' : '') + (on ? ' on' : c ? '' : ' empty') + '" data-tag-filter="' + esc(t) + '"' + (c || on ? '' : ' disabled') + ' title="' + (c ? (on ? '再点取消筛选' : '只看带「' + esc(t) + '」的 ' + c + ' 个样本') : '还没有样本带这个标签') + '">' + esc(t) + ' ' + c + '</button>']; }))
         .map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('') + '</div>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="clear"' + (n ? '' : ' disabled') + ' title="取消全部勾选' + (n ? '（已选 ' + n + (k > 1 ? '，' + k + ' 个策略' : '') + '）' : '') + '">清空</button>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-paths"' + (n ? '' : ' disabled') + ' title="每行一个样本 JSON 的绝对路径">复制路径</button>';
@@ -183,7 +214,7 @@
     h += '<button type="button" class="sample-batch-btn' + (state.tagPanel ? ' on' : '') + '" data-batch-act="tags"' + (n ? '' : ' disabled') + ' title="给勾选的样本加 / 去标签">打标签</button>';
     if (state.tagPanel && n) {
       const sel = selectedSamples();
-      const chip = t => { const k = sel.filter(x => tagsOf(x).includes(t)).length;
+      const chip = t => { const k = sel.filter(x => userTagsOf(x).includes(t)).length;
         return [t, '<button type="button" class="sample-tag' + (k === sel.length && k ? ' on' : k ? ' part' : '') + '" data-tag-apply="' + esc(t) + '"' + (state.tagBusy ? ' disabled' : '') +
           ' title="' + (k === sel.length && k ? '勾选的都有，点一下全部去掉' : '点一下加给勾选的 ' + n + ' 个样本') + '">' + esc(t) + (k && k < sel.length ? ' ' + k + '/' + sel.length : '') + '</button>']; };
       h += '<div class="sample-tag-panel"><span class="tool-help">点标签 = 勾选的 ' + n + ' 个样本都加上；再点一次 = 都去掉（深色 = 都有，带数字 = 部分有）</span>' +
@@ -233,7 +264,7 @@
     const tags = tagsOf(x);
     if (!tags.length) return '';
     const ordered = tagRows(tags).flatMap(([, v]) => v);
-    return '<span class="sample-tags">' + ordered.map(t => '<button type="button" class="sample-tag' + (state.tagFilter.has(t) ? ' on' : '') + '" data-tag-filter="' + esc(t) + '" title="筛选：只看带「' + esc(t) + '」的样本（再点取消）">' + esc(t) + '</button>').join('') + '</span>';
+    return '<span class="sample-tags">' + ordered.map(t => '<button type="button" class="sample-tag' + (isAiTag(t) ? ' ai-tag' : '') + (state.tagFilter.has(t) ? ' on' : '') + '" data-tag-filter="' + esc(t) + '" title="' + (isAiTag(t) ? 'AI研究标记（只读）：只看带「' + esc(t) + '」的样本（再点取消）' : '筛选：只看带「' + esc(t) + '」的样本（再点取消）') + '">' + esc(t) + '</button>').join('') + '</span>';
   }
 
   function render(shown, rowHtml, ctx) {
@@ -330,7 +361,7 @@
         const got = await (await root.fetch(base)).json();
         const sample = got?.sample;
         if (!sample) { failed++; continue; }
-        const before = tagsOf(sample), want = await change(sample, before, e);
+        const before = userTagsOf(sample), want = await change(sample, before, e);
         if (want === null) { skipped++; continue; }
         if (want.length === before.length && want.every((t, i) => t === before[i])) { same++; continue; }
         const r = await root.fetch(base, { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -363,9 +394,9 @@
   }
   function applyTag(tag, { forceAdd = false } = {}) {
     const t = cleanTag(tag);
-    if (!t) return;
+    if (!t || isAiTag(t)) return;
     rememberTag(t);
-    const sel = selectedSamples(), allHave = !forceAdd && sel.length && sel.every(x => tagsOf(x).includes(t));
+    const sel = selectedSamples(), allHave = !forceAdd && sel.length && sel.every(x => userTagsOf(x).includes(t));
     if (allHave) void saveTags((x, before) => before.filter(b => b !== t));
     else void saveTags((x, before) => before.includes(t) ? before : [...before, t]);
   }
@@ -432,7 +463,7 @@
   // The list may already have been drawn before this file loaded.
   root.ResearchUI?.renderSamples?.();
 
-  const api = { render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, suggestTags, tagsOf, cleanTag, tagKind, tagRows, allTags, rememberTag, PRESET_TAGS, PRESETS, tagFamily, isAutoKind, isKCount, kCountTag, countBarsInBox, candleBoxKey, mergeSuggestion, suggestLabel, suggestChange, _state: state };
+  const api = { render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, suggestTags, tagsOf, userTagsOf, aiTagsOf, isAiTag, AI_SAMPLE_TAGS, cleanTag, tagKind, tagRows, allTags, rememberTag, deleteTag, visibleTags, PRESET_TAGS, PRESETS, tagFamily, isAutoKind, isKCount, kCountTag, countBarsInBox, candleBoxKey, mergeSuggestion, suggestLabel, suggestChange, _state: state };
   root.SampleBatch = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -448,17 +448,20 @@ def _dispatch_telegram_alerts(
         try:
             shadow_data = json.loads(shadow_path.read_text(encoding="utf-8"))
             fw = ((shadow_data.get("standalone_strategies") or {}).get("forward_since_2026_11_09")) or {}
-            for label, key in (
-                ("影子·P-G120", "P-G120"),
-                ("影子·P-H05", "P-H05"),
-                ("影子·P-DRL", "P-DRL"),
-                ("影子·P-G10m", "P-G10m"),
-            ):
-                strat = fw.get(key) or {}
+            for key, strat in fw.items():
+                if key == "Run48_Base" or not isinstance(strat, dict):
+                    continue
                 targets.append((
-                    label,
+                    f"影子·{key}",
                     list(strat.get("open_positions") or []),
                     list(strat.get("closed_positions") or []),
+                ))
+            cap7 = ((shadow_data.get("portfolio_ledgers") or {}).get("forward_since_2026_11_09") or {}).get("PORT_Core3_XCH3_Cap7")
+            if isinstance(cap7, dict):
+                targets.append((
+                    "组合·Cap7_XCH3",
+                    list(cap7.get("open_positions") or []),
+                    list(cap7.get("closed_positions") or []),
                 ))
         except Exception as exc:
             print(f"[TelegramNotifier] Warning: load shadow ledgers failed: {exc}", flush=True)

@@ -34,8 +34,47 @@ from e08_backtest.core_v1 import TF_SECONDS, prepare_series  # noqa: E402
 MR_DIR = PROJECT_ROOT / "strategy-research-v2" / "MR-模型复盘"
 HYP_PATH = MR_DIR / "hypotheses.json"
 LEDGER_PATH = MR_DIR / "sample_intake_ledger.json"
+FINDINGS_PATH = PROJECT_ROOT / "knowledge" / "FINDINGS.md"
+SAMPLE_BATCH_JS_PATH = PROJECT_ROOT / "research-ui" / "static" / "sample-batch.js"
+RUN_ANATOMY_REPORTS = (
+    PROJECT_ROOT / "e08_backtest/runs/2026-11-16_116_S趋势动态关系入场离场与好K加权单品种探索_antigravity_explore/report.md",
+    PROJECT_ROOT / "e08_backtest/runs/2026-11-16_118_S趋势Run117审查修复与单管线同分母验证_antigravity_explore/report.md",
+    PROJECT_ROOT / "e08_backtest/runs/2026-11-16_121_S趋势反色K与快线压制Bug修复及零自由度河道同载体随机验证_antigravity_explore/report.md",
+)
+_CANONICAL_ID_RE = re.compile(r"^STR-V2-\d{4}/S-\d{4}$")
+KNOWN_COUNTER_EXAMPLES = {
+    "STR-V2-0012/S-0026",
+    "STR-V2-0012/S-0339",
+    "STR-V2-0010/S-0341",
+    "STR-V2-0015/S-0444",
+    "STR-V2-0015/S-0449",
+    "STR-V2-0015/S-0451",
+    "STR-V2-0015/S-0454",
+}
+_AI_TAG_ORDER = (
+    "AI:已精剖",
+    "AI:已入库",
+    "AI:S-Trend",
+    "AI:轨道-MA",
+    "AI:彩虹-Fans",
+    "AI:好K",
+    "AI:危险K",
+    "AI:均线离场",
+    "AI:反例",
+)
 BATCH_ML_THRESHOLD = 8
 _SH = timezone(timedelta(hours=8))
+
+
+def _tf_seconds(tf: str) -> int:
+    raw = str(tf or "15m").strip().lower()
+    if raw in TF_SECONDS:
+        return int(TF_SECONDS[raw])
+    if raw.startswith("s") and raw[1:] in TF_SECONDS:
+        return int(TF_SECONDS[raw[1:]])
+    if raw.endswith("mo") and raw[:-2].isdigit():
+        return int(raw[:-2]) * 30 * 86400
+    return 900
 
 
 def _fmt_ts(ts: int | None) -> str:
@@ -135,7 +174,7 @@ def extract_anchor_and_purpose(sample: dict[str, Any], strat_id: str) -> tuple[s
             purpose = "exit"
         elif has_entry_focus and not has_exit_focus:
             purpose = "entry"
-        elif exit_ts and entry_ts and int(sample.get("timeframe", "15m").replace("m", "") if "m" in str(sample.get("timeframe")) else 60) <= 5:
+        elif exit_ts and entry_ts and _tf_seconds(str(sample.get("timeframe") or "15m")) <= 300:
             purpose = "exit"
         else:
             purpose = "entry_and_exit" if (entry_ts and exit_ts) else ("exit" if exit_ts else "entry")
@@ -153,10 +192,20 @@ def infer_direction(sample: dict[str, Any], prep: dict[str, Any], idx: int) -> s
     return "long"
 
 
-def compute_sample_fingerprint(full_id: str) -> dict[str, Any]:
+def compute_sample_fingerprint(
+    full_id: str,
+    _prep_cache: dict[str, tuple[list[dict[str, Any]], dict[str, Any] | None]] | None = None,
+) -> dict[str, Any]:
     norm_id, strat_id, path = resolve_sample_path(full_id)
     sample = json.loads(path.read_text(encoding="utf-8"))
-    bars = load_sample_bars(sample, path)
+    cache_key = str(sample.get("snapshot_path") or f"{sample.get('dataset_id')}|{sample.get('contract_id')}|{sample.get('timeframe')}")
+    if _prep_cache is not None and cache_key in _prep_cache:
+        bars, prep = _prep_cache[cache_key]
+    else:
+        bars = load_sample_bars(sample, path)
+        prep = prepare_series(bars, include_long_mas=True) if bars else None
+        if _prep_cache is not None:
+            _prep_cache[cache_key] = (bars, prep)
     tf = str(sample.get("timeframe") or "15m")
     cid = str(sample.get("contract_id") or "")
     sym_root = normalize_symbol_root(cid)
@@ -170,8 +219,7 @@ def compute_sample_fingerprint(full_id: str) -> dict[str, Any]:
     direction = sample.get("direction") or sample.get("evolution_direction") or "unknown"
     anchor_idx: int | None = None
 
-    if bars and anchor_ts is not None:
-        prep = prepare_series(bars, include_long_mas=True)
+    if bars and prep is not None and anchor_ts is not None:
         time_to_idx = {int(b["time"]): i for i, b in enumerate(bars)}
         if anchor_ts in time_to_idx:
             anchor_idx = time_to_idx[anchor_ts]
@@ -312,7 +360,7 @@ def is_same_physical_event(fp1: dict[str, Any], fp2: dict[str, Any]) -> bool:
     t1, t2 = fp1.get("anchor_ts"), fp2.get("anchor_ts")
     if t1 is None or t2 is None:
         return False
-    tf_sec = TF_SECONDS.get(fp1["timeframe"], 900)
+    tf_sec = _tf_seconds(str(fp1.get("timeframe") or "15m"))
     return abs(int(t1) - int(t2)) <= 3 * tf_sec
 
 
@@ -447,25 +495,185 @@ def save_ledger(ledger: dict[str, Any]) -> None:
     LEDGER_PATH.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def sync_from_hypotheses() -> dict[str, Any]:
+def extract_anatomized_samples() -> set[str]:
+    """Collect canonical sample IDs that underwent small-batch anatomy in FINDINGS.md or Run 116/118/121."""
+    out: set[str] = set()
+    sources = [FINDINGS_PATH, *RUN_ANATOMY_REPORTS]
+    for path in sources:
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for m in re.finditer(r"(STR-V2-\d{4})/(S-\d{4})(?:\s*[,，、]\s*(S-\d{4}))*", text):
+            strat = m.group(1)
+            for sm in re.findall(r"S-\d{4}", m.group(0)):
+                out.add(f"{strat}/{sm}")
+    return out
+
+
+def normalize_ai_tags(raw_tags: str | list[str] | None) -> list[str]:
+    if not raw_tags:
+        return []
+    parts = raw_tags.split(",") if isinstance(raw_tags, str) else list(raw_tags)
+    out: list[str] = []
+    for p in parts:
+        t = str(p or "").strip().replace(" ", "-")
+        if not t:
+            continue
+        if not t.startswith("AI:"):
+            t = f"AI:{t}"
+        if t not in out:
+            out.append(t)
+    return out
+
+
+def compute_ai_tags(
+    sid: str,
+    sample_obj: dict[str, Any],
+    fp: dict[str, Any],
+    clusters: list[str],
+    is_deep: bool,
+    extra_tags: list[str] | None = None,
+) -> list[str]:
+    """Assign read-only research status (`AI:已精剖` / `AI:已入库`) and category tags."""
+    strat_id = sid.split("/")[0]
+    feat = fp.get("features") or {}
+    cset = set(clusters)
+    tags: set[str] = {"AI:已精剖" if is_deep else "AI:已入库"}
+
+    if strat_id == "STR-V2-0012" or (cset & {"H-05", "H-15", "H-16", "H-17", "H-18", "H-25", "H-26"}) or sample_obj.get("pullback_end_points"):
+        tags.add("AI:S-Trend")
+    if (cset & {"H-05", "H-09", "H-14", "H-20", "H-21", "H-26"}) or (
+        feat.get("carrier_gear") in ("G1_MA10", "G2_MA20", "G3_MA35_60") and feat.get("river_state") == "all_aligned_with_river"
+    ):
+        tags.add("AI:轨道-MA")
+    if (cset & {"H-05", "H-26", "H-27"}) or feat.get("river_state") == "all_aligned_with_river":
+        tags.add("AI:彩虹-Fans")
+    if strat_id == "STR-V2-0010" or (cset & {"H-19", "H-20", "H-21", "H-22", "H-23", "H-28"}) or sample_obj.get("entry_candles"):
+        tags.add("AI:好K")
+    if strat_id == "STR-V2-0013" or "H-24" in cset or sample_obj.get("exit_candles"):
+        tags.add("AI:危险K")
+    if strat_id == "STR-V2-0014" or (cset & {"H-04", "H-07", "H-10", "H-12"}) or (
+        sample_obj.get("purpose") == "exit" and sample_obj.get("research_object") == "ma"
+    ):
+        tags.add("AI:均线离场")
+    if sample_obj.get("outcome") == "failure" or sample_obj.get("category") == "failure" or sid in KNOWN_COUNTER_EXAMPLES:
+        tags.add("AI:反例")
+    for et in extra_tags or []:
+        tags.add(et)
+
+    order_map = {t: i for i, t in enumerate(_AI_TAG_ORDER)}
+    return sorted(tags, key=lambda t: (order_map.get(t, 999), t))
+
+
+def sync_ui_ai_tags(ledger: dict[str, Any]) -> int:
+    """Update the read-only AI_SAMPLE_TAGS dictionary embedded in research-ui/static/sample-batch.js."""
+    if not SAMPLE_BATCH_JS_PATH.is_file():
+        return 0
+    mapping = {
+        sid: fp["ai_tags"]
+        for sid, fp in sorted((ledger.get("samples") or {}).items())
+        if _CANONICAL_ID_RE.match(sid) and not fp.get("deleted") and fp.get("ai_tags")
+    }
+    text = SAMPLE_BATCH_JS_PATH.read_text(encoding="utf-8")
+    start_marker = "/* __AI_SAMPLE_TAGS_START__ */"
+    end_marker = "/* __AI_SAMPLE_TAGS_END__ */"
+    i0 = text.find(start_marker)
+    i1 = text.find(end_marker)
+    if i0 == -1 or i1 == -1 or i1 <= i0:
+        raise RuntimeError(f"AI_SAMPLE_TAGS markers not found in {SAMPLE_BATCH_JS_PATH}")
+    payload = json.dumps(mapping, ensure_ascii=False, separators=(",", ":"))
+    block = f"{start_marker}\n  const AI_SAMPLE_TAGS = {payload};\n  {end_marker}"
+    updated = text[:i0] + block + text[i1 + len(end_marker) :]
+    SAMPLE_BATCH_JS_PATH.write_bytes(updated.replace("\r\n", "\n").encode("utf-8"))
+    return len(mapping)
+
+
+def summarize_ui_tag_coverage(ledger: dict[str, Any]) -> list[dict[str, Any]]:
+    """Summarize active UI samples into AI:已精剖 / AI:已入库 / AI:未研究 counts per study."""
+    idx_path = PROJECT_ROOT / "strategy-research-v2" / "index.json"
+    if not idx_path.is_file():
+        return []
+    idx = json.loads(idx_path.read_text(encoding="utf-8"))
+    samples_map = ledger.get("samples") or {}
+    rows: list[dict[str, Any]] = []
+    for sid, item in sorted((idx.get("strategies") or {}).items()):
+        sdir = PROJECT_ROOT / item["folder"] / "系统记录" / "samples"
+        if not sdir.is_dir():
+            continue
+        active = 0
+        deep_cnt = 0
+        bulk_cnt = 0
+        for p in sorted(sdir.glob("S-*.json")):
+            obj = json.loads(p.read_text(encoding="utf-8"))
+            if obj.get("deleted"):
+                continue
+            active += 1
+            full_id = f"{sid}/{obj['id']}"
+            tags = (samples_map.get(full_id) or {}).get("ai_tags") or []
+            if "AI:已精剖" in tags:
+                deep_cnt += 1
+            elif "AI:已入库" in tags:
+                bulk_cnt += 1
+        rows.append({
+            "strategy_id": sid,
+            "name": item.get("name", ""),
+            "active": active,
+            "deep": deep_cnt,
+            "bulk": bulk_cnt,
+            "unstudied": max(0, active - deep_cnt - bulk_cnt),
+        })
+    return rows
+
+
+def sync_from_hypotheses(recompute: bool = False) -> dict[str, Any]:
     hyps_doc = json.loads(HYP_PATH.read_text(encoding="utf-8"))
     hyps = hyps_doc.get("hypotheses") or []
     ledger = load_ledger()
     samples_map: dict[str, Any] = ledger.setdefault("samples", {})
 
+    hyp_clusters_by_sid: dict[str, set[str]] = {}
+    small_batch_sids: set[str] = set()
     for h in hyps:
         hid = h["id"]
-        for sid in h.get("samples") or []:
-            fp = compute_sample_fingerprint(sid)
-            prev_clusters = set((samples_map.get(sid) or {}).get("clusters") or [])
-            prev_clusters.add(hid)
-            fp["clusters"] = sorted(prev_clusters)
-            fp["match_reason"] = f"登记于 {hid}"
-            samples_map[sid] = fp
+        valid_sids = [s for s in (h.get("samples") or []) if _CANONICAL_ID_RE.match(str(s))]
+        if len(valid_sids) <= 30:
+            small_batch_sids.update(valid_sids)
+        for sid in valid_sids:
+            hyp_clusters_by_sid.setdefault(sid, set()).add(hid)
+
+    deep_from_docs = extract_anatomized_samples()
+    existing_sids = {sid for sid in samples_map if _CANONICAL_ID_RE.match(str(sid))}
+    all_sids = sorted(set(hyp_clusters_by_sid.keys()) | deep_from_docs | existing_sids)
+
+    prep_cache: dict[str, tuple[list[dict[str, Any]], dict[str, Any] | None]] = {}
+    for sid in all_sids:
+        try:
+            _, _, path = resolve_sample_path(sid)
+        except FileNotFoundError:
+            continue
+        sample_obj = json.loads(path.read_text(encoding="utf-8"))
+        prev = samples_map.get(sid) or {}
+        if not recompute and prev.get("features"):
+            fp = dict(prev)
+        else:
+            fp = compute_sample_fingerprint(sid, _prep_cache=prep_cache)
+        clusters = sorted(set(prev.get("clusters") or []) | hyp_clusters_by_sid.get(sid, set()))
+        is_deep = (sid in deep_from_docs) or (sid in small_batch_sids) or bool(prev.get("manual_anatomized"))
+        custom_ai_tags = list(prev.get("custom_ai_tags") or [])
+        fp["clusters"] = clusters
+        if not fp.get("match_reason"):
+            fp["match_reason"] = f"登记于 {', '.join(clusters)}" if clusters else ("小批量专项解剖 (FINDINGS)" if is_deep else "已登记")
+        fp["deleted"] = bool(sample_obj.get("deleted"))
+        fp["manual_anatomized"] = bool(prev.get("manual_anatomized"))
+        fp["custom_ai_tags"] = custom_ai_tags
+        fp["research_depth"] = "anatomized" if is_deep else "batch_registered"
+        fp["ai_tags"] = compute_ai_tags(sid, sample_obj, fp, clusters, is_deep=is_deep, extra_tags=custom_ai_tags)
+        samples_map[sid] = fp
 
     # Compute physical event groups and cluster counts
     _refresh_cluster_summary(ledger, hyps)
     save_ledger(ledger)
+    sync_ui_ai_tags(ledger)
     return ledger
 
 
@@ -506,17 +714,25 @@ def _refresh_cluster_summary(ledger: dict[str, Any], hyps: list[dict[str, Any]])
     ledger["cluster_summary"] = cluster_summary
 
 
-def intake_samples(sample_ids: list[str], force_new_title: str | None = None) -> None:
+def intake_samples(
+    sample_ids: list[str],
+    force_new_title: str | None = None,
+    extra_tags: list[str] | None = None,
+) -> None:
     hyps_doc = json.loads(HYP_PATH.read_text(encoding="utf-8"))
     hyps = hyps_doc.get("hypotheses") or []
     ledger = load_ledger()
     if not ledger.get("samples"):
         ledger = sync_from_hypotheses()
     samples_map: dict[str, Any] = ledger["samples"]
+    norm_extra = normalize_ai_tags(extra_tags)
 
     for raw_id in sample_ids:
         fp = compute_sample_fingerprint(raw_id)
         sid = fp["sample_id"]
+        _, _, s_path = resolve_sample_path(sid)
+        sample_obj = json.loads(s_path.read_text(encoding="utf-8"))
+        prev = samples_map.get(sid) or {}
         exact_dup = sid in samples_map
         phys_dups = [
             other_id
@@ -524,10 +740,17 @@ def intake_samples(sample_ids: list[str], force_new_title: str | None = None) ->
             if other_id != sid and is_same_physical_event(fp, other_fp)
         ]
         cid, reason, created_new = suggest_or_create_cluster(fp, hyps, samples_map, force_new_title=force_new_title)
-        prev_clusters = set((samples_map.get(sid) or {}).get("clusters") or [])
+        prev_clusters = set(prev.get("clusters") or [])
         prev_clusters.add(cid)
-        fp["clusters"] = sorted(prev_clusters)
+        clusters = sorted(prev_clusters)
+        custom_tags = sorted(set(prev.get("custom_ai_tags") or []) | set(norm_extra))
+        fp["clusters"] = clusters
         fp["match_reason"] = reason
+        fp["deleted"] = bool(sample_obj.get("deleted"))
+        fp["manual_anatomized"] = True
+        fp["custom_ai_tags"] = custom_tags
+        fp["research_depth"] = "anatomized"
+        fp["ai_tags"] = compute_ai_tags(sid, sample_obj, fp, clusters, is_deep=True, extra_tags=custom_tags)
         samples_map[sid] = fp
 
         # Persist hypotheses.json if newly created or sample added to existing cluster
@@ -547,6 +770,7 @@ def intake_samples(sample_ids: list[str], force_new_title: str | None = None) ->
         print(f"  精确查重       : {'⚠️ 已登记过 (' + ', '.join(fp['clusters']) + ')' if exact_dup else '✅ 新样本编号'}")
         print(f"  同行情异号查重 : {'⚠️ 与 ' + ', '.join(phys_dups) + ' 属于同一笔物理行情' if phys_dups else '✅ 独立物理行情事件'}")
         print(f"  归入假说簇     : {'🆕 ' if created_new else ''}{cid} ({reason})")
+        print(f"  工作台只读 AI 标签 : {', '.join(fp['ai_tags'])}")
         print(
             f"  当前簇累计规模 : 样本 {c_info.get('sample_count', 0)} 个 / 独立事件 {c_info.get('independent_event_count', 0)} 笔 "
             f"(集中机器学习门槛: >={BATCH_ML_THRESHOLD} 笔 -> {'✅ 已满足，可跑 --batch-ml ' + cid if c_info.get('ready_for_batch_ml') else '⏳ 继续积攒中'})"
@@ -554,6 +778,8 @@ def intake_samples(sample_ids: list[str], force_new_title: str | None = None) ->
         print(f"  关键无量纲特征 : {json.dumps(fp['features'], ensure_ascii=False)}")
 
     save_ledger(ledger)
+    synced_cnt = sync_ui_ai_tags(ledger)
+    print(f"已同步更新工作台只读 AI 标签映射（共 {synced_cnt} 个样本）。")
 
 
 def run_batch_ml(cluster_id: str) -> None:
@@ -703,20 +929,25 @@ def run_batch_ml(cluster_id: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sample intake deduplication, clustering, and batch ML tool (D-55).")
     parser.add_argument("samples", nargs="*", help="Sample IDs in format STR-V2-xxxx/S-xxxx")
-    parser.add_argument("--sync", action="store_true", help="Sync all samples from hypotheses.json into ledger")
+    parser.add_argument("--sync", action="store_true", help="Sync all samples from hypotheses/FINDINGS into ledger and UI tags")
+    parser.add_argument("--recompute", action="store_true", help="Recompute bar/MA fingerprints for all samples during --sync")
+    parser.add_argument("--tags", metavar="TAGS", help="Comma-separated extra AI tags (e.g. AI:S-Trend,AI:轨道-MA)")
     parser.add_argument("--new-cluster", metavar="TITLE", help="Force creating a new H-xx cluster with the given title")
     parser.add_argument("--batch-ml", metavar="CLUSTER_ID", help="Run batch interpretable ML on a hypothesis cluster (e.g. H-09)")
     args = parser.parse_args()
 
     if args.sync:
-        ledger = sync_from_hypotheses()
-        print(f"已同步 {len(ledger.get('samples', {}))} 个样本至 {LEDGER_PATH.relative_to(PROJECT_ROOT)}。")
+        ledger = sync_from_hypotheses(recompute=bool(args.recompute))
+        print(f"已同步 {len(ledger.get('samples', {}))} 个样本至 {LEDGER_PATH.relative_to(PROJECT_ROOT)} 与 {SAMPLE_BATCH_JS_PATH.relative_to(PROJECT_ROOT)}。")
         for cid, info in sorted((ledger.get("cluster_summary") or {}).items()):
             if info["sample_count"] > 0:
                 flag = "✅ 可集中ML" if info["ready_for_batch_ml"] else f"⏳ 需>={BATCH_ML_THRESHOLD}笔"
                 print(f"  {cid}: 样本 {info['sample_count']:2d} 个 / 独立事件 {info['independent_event_count']:2d} 笔 [{flag}] · {info['title'][:42]}")
+        print("\n各研究工作台 AI 标签覆盖统计:")
+        for r in summarize_ui_tag_coverage(ledger):
+            print(f"  {r['strategy_id']} ({r['name']}): 有效={r['active']} | AI:已精剖={r['deep']} | AI:已入库={r['bulk']} | AI:未研究={r['unstudied']}")
     if args.samples:
-        intake_samples(args.samples, force_new_title=args.new_cluster)
+        intake_samples(args.samples, force_new_title=args.new_cluster, extra_tags=normalize_ai_tags(args.tags))
     if args.batch_ml:
         run_batch_ml(args.batch_ml)
 
