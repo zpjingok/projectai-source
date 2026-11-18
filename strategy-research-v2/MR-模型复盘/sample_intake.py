@@ -177,9 +177,12 @@ def extract_anchor_and_purpose(sample: dict[str, Any], strat_id: str) -> tuple[s
     elif strat_id in ("STR-V2-0013", "STR-V2-0014"):
         purpose = "exit"
     else:
+        has_entry_box = bool(ec.get("end_time") or sample.get("extra_entry_candles") or sample.get("pullback_end_points"))
         has_exit_focus = bool(xc.get("end_time") or any(s.get("semantic_role") == "evolution_exit_ma" for s in segs))
-        has_entry_focus = bool(ec.get("end_time") or any(s.get("semantic_role") == "evolution_entry_ma" for s in segs))
-        if has_exit_focus and not has_entry_focus:
+        has_entry_focus = bool(has_entry_box or any(s.get("semantic_role") == "evolution_entry_ma" for s in segs))
+        if has_entry_box and not xc.get("end_time"):
+            purpose = "entry"
+        elif has_exit_focus and not has_entry_focus:
             purpose = "exit"
         elif has_entry_focus and not has_exit_focus:
             purpose = "entry"

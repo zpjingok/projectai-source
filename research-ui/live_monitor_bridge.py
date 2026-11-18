@@ -322,10 +322,15 @@ def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
         Path(project_root)
         / "e08_backtest/runs/2026-11-17_129_存量老策略换装新积木正交回测与全库帕累托前沿总榜_antigravity_explore/results_run129.json"
     )
+    r130_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-17_130_P-G10m河内盘整与前两档过滤消融及帕累托前沿刷新_antigravity_explore/results_run130.json"
+    )
     hist_lb: dict[str, Any] = {}
     hist_lb.update((_read_json(r123_path, {}) or {}).get("part2_leaderboard") or {})
     hist_lb.update((_read_json(r128_path, {}) or {}).get("standalone_strategies_d65") or {})
     hist_lb.update((_read_json(r129_path, {}) or {}).get("standalone_strategies_d65") or {})
+    hist_lb.update((_read_json(r130_path, {}) or {}).get("standalone_strategies_d65") or {})
     lb_order = (
         "Run48_Base",
         "P-G120",
@@ -355,7 +360,7 @@ def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
         "F-SB1_StepBE": ("F-SB1_StepBE", "周期对 5对 × B2_SB1 × W25 × X-CH3_StepBE"),
         "S-B1_StepBE_W25": ("S-B1_StepBE_W25", "日内 10/15/30m × B2_SB1+River × W25 × X-CH3_StepBE"),
         "U3-Wave_Tiered": ("U3-Wave_Tiered", "日内 10/30/60m × B3_U3+River × C2分层(0.5~1.4x) × X-CH3"),
-        "P-G10m_StepBE_W25": ("P-G10m_StepBE_W25", "10m 三档齿轮 × W25 × X-CH3_StepBE"),
+        "P-G10m_StepBE_W25": ("P-G10m_StepBE_W25", "10m 齿轮 Tangle+G1/G2 × W25 × X-CH3_StepBE (Run 130 A2)"),
         "P-G120_Tiered": ("P-G120_Tiered", "120m 三档齿轮 × W25 × C2分层(0.5~1.4x) × X-CH3"),
     }
     fwd_strats = (doc.get("standalone_strategies") or {}).get("forward_since_2026_11_09") or {}

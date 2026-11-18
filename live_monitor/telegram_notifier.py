@@ -159,11 +159,11 @@ def _load_bars(
         PROJECT_ROOT,
         symbol,
         timeframe,
-        limit=50000,
+        limit=1000,
         contract_id=contract_id or None,
         copy_result=False,
     )
-    return normalize_completed_bars(ds.get("bars", []), max_bars=50000)
+    return normalize_completed_bars(ds.get("bars", []), max_bars=1000)
 
 
 def _compute_ma_series(
@@ -943,7 +943,14 @@ def notify_strategy_events(
             if not sig_id:
                 continue
             dedup_key = f"{strategy_label}|{sig_id}"
-            if dedup_key in seen_set or sig_id in seen_set:
+            alt_keys = [
+                dedup_key,
+                sig_id,
+                f"影子·P-G10m_StepBE_W25|{sig_id}",
+                f"A2 ★ P-G10m_StepBE_W25|{sig_id}",
+                f"P-G10m_StepBE_W25|{sig_id}",
+            ]
+            if any(k in seen_set for k in alt_keys):
                 continue
             if _event_age_minutes(pos, is_closed=is_closed) > max_age_minutes:
                 continue
@@ -962,6 +969,9 @@ def notify_strategy_events(
                         continue
                     send_telegram_photo(bot_token, chat_id, png_path, caption)
                 seen_set.add(dedup_key)
+                if "P-G10m_StepBE_W25" in strategy_label:
+                    seen_set.add(f"影子·P-G10m_StepBE_W25|{sig_id}")
+                    seen_set.add(f"A2 ★ P-G10m_StepBE_W25|{sig_id}")
                 sent_list.append(sig_id)
             except Exception as exc:
                 errors.append(f"{sig_id}: {exc}")

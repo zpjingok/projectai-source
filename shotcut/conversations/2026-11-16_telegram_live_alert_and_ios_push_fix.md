@@ -42,3 +42,32 @@
   2. `[Rule]` 顶部补全并置顶 Telegram 完整域名、`IP-CIDR`（含 `91.105.192.0/23`、`91.108.4.0/22`、`91.108.8.0/22`、`91.108.12.0/22`、`91.108.16.0/22`、`91.108.20.0/22`、`91.108.56.0/22`、`95.161.64.0/20`、`109.239.140.0/24`、`149.154.160.0/20`、`185.76.151.0/24`、IPv6 及 5 个官方 `IP-ASN` `62041, 62014, 59930, 44907, 211157`，均带 `no-resolve`）。
   3. `[Rule]` 顶部（排在后文 `DOMAIN-SUFFIX,apple.com,DIRECT` 之前）新增 Apple APNs 推送通道走 `PROXY`：`push.apple.com`、`push-apple.com.akadns.net`、`17.249.0.0/16`、`17.57.144.0/22`、`17.188.128.0/18`（均带 `no-resolve`）。
 - **终验通过**：导入该 `.conf` 并切回「配置（Config）」分流模式后，锁屏发送 `message_id=27, 28` 实测正常弹出通知。
+
+---
+
+## 四、 2026-11-17 · 信号推送策略白名单过滤（仅推送 `A2 ★ P-G10m_StepBE_W25`）
+- **需求**：用户指令“以后 只发我 A2 ★ P-G10m_StepBE_W25 这个策略的信号”。
+- **实施改动**：
+  1. `live_monitor/config.json`：新增配置项 `"telegram_alert_strategies": ["P-G10m_StepBE_W25"]`（便于后续扩展与随时维护）。
+  2. `live_monitor/monitor_daemon.py`：`_dispatch_telegram_alerts` 增加 `config` 参数与策略白名单过滤逻辑，默认仅匹配 `P-G10m_StepBE_W25`，推送标签格式为 `A2 ★ P-G10m_StepBE_W25`；屏蔽实盘 Run 48、其余 13 个影子策略及 Cap-7 组合推送。
+  3. `live_monitor/telegram_notifier.py`：去重增加别名 cross-check（`影子·P-G10m_StepBE_W25|*` 与 `A2 ★ P-G10m_StepBE_W25|*` 双向互斥），历史开平仓信号完全对齐，避免重命名标签引起的偶发重复推送。
+  4. `live_monitor/state/notified_state.json`：同步更新已有历史开仓（4 笔）与平仓（49 笔）去重集合。
+  5. **服务验证**：重启 `./live-monitor-service.sh`（新 PID: `76072`），首轮巡检 176.08s 无报错运行完毕，通过 12/12 单元测试。
+
+---
+
+## 五、 2026-11-17 · 增补 5 个策略/组合信号通知（共 6 个策略）
+- **需求**：用户指令“增加 PORT_Core3_XCH3_Uncapped,PORT_R48_G120_XCH3_Cap7,P-G120_Tiered,Run48_Base,P-G120 的信号通知”。
+- **实施改动**：
+  1. `live_monitor/config.json`：更新 `"telegram_alert_strategies"` 列表为：
+     - `P-G10m_StepBE_W25`（保留原选项，标签：`A2 ★ P-G10m_StepBE_W25`）
+     - `PORT_Core3_XCH3_Uncapped`（组合层，标签：`组合·PORT_Core3_XCH3_Uncapped`）
+     - `PORT_R48_G120_XCH3_Cap7`（组合层，标签：`组合·PORT_R48_G120_XCH3_Cap7`）
+     - `P-G120_Tiered`（换装升级席位，标签：`影子·P-G120_Tiered`）
+     - `Run48_Base`（现役基线，关联 `实盘·Run48` 实盘信号通道，标签：`实盘·Run48`）
+     - `P-G120`（原版 120m 齿轮，标签：`影子·P-G120`）
+  2. `live_monitor/monitor_daemon.py`：扩展 `portfolio_ledgers` 动态遍历逻辑，支持精准过滤匹配上述指定的组合账本与独立策略。
+  3. `live_monitor/state/notified_state.json`：预录入两套新增组合账本全部历史已开平仓位（15 笔平仓 + 5 笔在途），杜绝重启后偶发性补发旧信号。
+  4. **服务验证**：
+     - 12/12 单元测试通过（`OK`）。
+     - 重启 `./live-monitor-service.sh`，运行中（`PID: 80525`）。

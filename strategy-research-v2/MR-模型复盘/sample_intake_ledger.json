@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-17T20:03:06+08:00",
+  "updated_at": "2026-11-17T23:26:52+08:00",
   "batch_ml_threshold": 8,
   "samples": {
     "STR-V2-0012/S-0235": {
@@ -31363,6 +31363,77 @@
         "AI:彩虹-Fans"
       ],
       "physical_event_leader": "STR-V2-0012/S-0494"
+    },
+    "STR-V2-0015/S-0506": {
+      "sample_id": "STR-V2-0015/S-0506",
+      "strategy_id": "STR-V2-0015",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "symbol_root": "SHFE.ni",
+      "timeframe": "3m",
+      "direction": "long",
+      "purpose": "entry",
+      "anchor_ts": 1794954060,
+      "anchor_dt": "2026-11-17 22:21",
+      "entry_ts": 1794954060,
+      "exit_ts": 1794956220,
+      "drawn_ma_periods": [
+        3,
+        5,
+        10,
+        20,
+        35,
+        50,
+        60,
+        120,
+        168
+      ],
+      "title": "彩虹顺势",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 1.482,
+        "dist_m20_atr": 2.591,
+        "dist_m35_atr": 4.031,
+        "dist_m60_atr": 4.764,
+        "g3_5_atr": -0.016,
+        "g5_10_atr": 0.434,
+        "g10_20_atr": 1.109,
+        "g20_35_atr": 1.44,
+        "slope_m10_5_atr": 0.652,
+        "slope_m20_5_atr": 1.142,
+        "slope_m35_5_atr": 0.754,
+        "bar_body_atr": 1.506,
+        "recent12_max_dev_m20_atr": 5.338,
+        "recent12_max_g3_5_atr": 1.325,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-09",
+        "H-22",
+        "H-25"
+      ],
+      "match_reason": "已在 H-09 样本列表中登记",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:均线离场",
+        "AI:好K",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans",
+        "AI:好K",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0015/S-0506"
     }
   },
   "cluster_summary": {
@@ -31447,8 +31518,8 @@
     "H-09": {
       "title": "单图 10 均线三档齿轮算子 (G1 MA10 / G2 MA20 / G3 MA35) 与日线/2日下钻联动 (S-0321~S-0338)",
       "status": "validated",
-      "sample_count": 20,
-      "independent_event_count": 19,
+      "sample_count": 21,
+      "independent_event_count": 20,
       "ready_for_batch_ml": true,
       "samples": [
         "STR-V2-0010/S-0341",
@@ -31470,7 +31541,8 @@
         "STR-V2-0012/S-0337",
         "STR-V2-0012/S-0338",
         "STR-V2-0012/S-0468",
-        "STR-V2-0012/S-0494"
+        "STR-V2-0012/S-0494",
+        "STR-V2-0015/S-0506"
       ]
     },
     "H-10": {
@@ -32376,8 +32448,8 @@
     "H-22": {
       "title": "单根入场 K：收盘端影线很小 + 中期均线顺势（MA20 斜率 / MA10 在 MA20 顺势侧拉开）",
       "status": "candidate",
-      "sample_count": 64,
-      "independent_event_count": 56,
+      "sample_count": 65,
+      "independent_event_count": 57,
       "ready_for_batch_ml": true,
       "samples": [
         "STR-V2-0010/S-0013",
@@ -32443,7 +32515,8 @@
         "STR-V2-0010/S-0397",
         "STR-V2-0015/S-0400",
         "STR-V2-0015/S-0405",
-        "STR-V2-0015/S-0411"
+        "STR-V2-0015/S-0411",
+        "STR-V2-0015/S-0506"
       ]
     },
     "H-23": {
@@ -32577,8 +32650,8 @@
     "H-25": {
       "title": "最浅未反穿载体对自适应 S-trend（沿 (5,10)→(10,20)→(20,35)→(35,50)→(50,60) 自动定位当值鼓包对）+ 慢线载体簇下沿结构止损（来源 STR-V2-0015/S-0405, S-0400, S-0411）",
       "status": "falsified",
-      "sample_count": 345,
-      "independent_event_count": 314,
+      "sample_count": 346,
+      "independent_event_count": 315,
       "ready_for_batch_ml": true,
       "samples": [
         "STR-V2-0012/S-0005",
@@ -32925,7 +32998,8 @@
         "STR-V2-0012/S-0494",
         "STR-V2-0015/S-0400",
         "STR-V2-0015/S-0405",
-        "STR-V2-0015/S-0411"
+        "STR-V2-0015/S-0411",
+        "STR-V2-0015/S-0506"
       ]
     },
     "H-26": {

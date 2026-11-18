@@ -361,7 +361,7 @@ def run_local_replay(
     slot_states: list[dict[str, Any]] = []
     all_bars_cache: dict[tuple[str, str], list[dict[str, Any]]] = {}
 
-    max_load_bars = max(5000, lookback_bars + kline_len)
+    max_load_bars = max(3000, lookback_bars + kline_len)
     for item in symbols:
         sym = item["symbol"]
         cid = item["contract_id"]
@@ -369,9 +369,9 @@ def run_local_replay(
         for tf in timeframes:
             try:
                 ds = data_adapter.bars(
-                    PROJECT_ROOT, sym, tf, limit=50000, contract_id=cid, copy_result=False
+                    PROJECT_ROOT, sym, tf, limit=max(3000, max_load_bars), contract_id=cid, copy_result=False
                 )
-                norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=50000)
+                norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=max(3000, max_load_bars))
                 all_bars = _trim_bars_keeping_pinned_warmup(norm_b, max_load_bars, warmup_before_pin=650)
                 all_bars_cache[(sym, tf)] = all_bars
             except Exception as exc:
@@ -438,11 +438,19 @@ def _dispatch_telegram_alerts(
     sync_res: dict[str, Any],
     state_dir: Path,
     cycle_bars: dict[tuple[str, str], list[dict[str, Any]]],
+    config: dict[str, Any] | None = None,
 ) -> None:
-    """Safely send Telegram chart alerts for Run 48 live + shadow strategies without blocking."""
-    targets: list[tuple[str, list[dict[str, Any]], list[dict[str, Any]]]] = [
-        ("实盘·Run48", sync_res["open_positions"], sync_res["closed_positions"]),
-    ]
+    """Safely send Telegram chart alerts for selected strategies without blocking."""
+    # Read user-selected strategy filter from config (defaults to A2 ★ P-G10m_StepBE_W25)
+    allowed_list = (config or {}).get("telegram_alert_strategies", ["P-G10m_StepBE_W25"])
+    allowed_set = {str(x).strip() for x in allowed_list}
+
+    targets: list[tuple[str, list[dict[str, Any]], list[dict[str, Any]]]] = []
+
+    # Check if live Run48 is explicitly requested
+    if any(k in allowed_set for k in ("Run48", "实盘·Run48", "Run48_Base", "all", "*")):
+        targets.append(("实盘·Run48", sync_res["open_positions"], sync_res["closed_positions"]))
+
     shadow_path = Path(state_dir) / "shadow_strategy_ledgers.json"
     if shadow_path.is_file():
         try:
@@ -451,17 +459,39 @@ def _dispatch_telegram_alerts(
             for key, strat in fw.items():
                 if key == "Run48_Base" or not isinstance(strat, dict):
                     continue
+                match = (
+                    "all" in allowed_set
+                    or "*" in allowed_set
+                    or key in allowed_set
+                    or f"影子·{key}" in allowed_set
+                    or (key == "P-G10m_StepBE_W25" and any("P-G10m_StepBE_W25" in a or "A2" in a for a in allowed_set))
+                )
+                if not match:
+                    continue
+                label = "A2 ★ P-G10m_StepBE_W25" if key == "P-G10m_StepBE_W25" else f"影子·{key}"
                 targets.append((
-                    f"影子·{key}",
+                    label,
                     list(strat.get("open_positions") or []),
                     list(strat.get("closed_positions") or []),
                 ))
-            cap7 = ((shadow_data.get("portfolio_ledgers") or {}).get("forward_since_2026_11_09") or {}).get("PORT_Core3_XCH3_Cap7")
-            if isinstance(cap7, dict):
+            pf_fw = ((shadow_data.get("portfolio_ledgers") or {}).get("forward_since_2026_11_09")) or {}
+            for pkey, pstrat in pf_fw.items():
+                if not isinstance(pstrat, dict):
+                    continue
+                match = (
+                    "all" in allowed_set
+                    or "*" in allowed_set
+                    or pkey in allowed_set
+                    or f"组合·{pkey}" in allowed_set
+                    or (pkey == "PORT_Core3_XCH3_Cap7" and any(k in allowed_set for k in ("Cap7", "组合·Cap7_XCH3")))
+                )
+                if not match:
+                    continue
+                label = f"组合·{pkey}"
                 targets.append((
-                    "组合·Cap7_XCH3",
-                    list(cap7.get("open_positions") or []),
-                    list(cap7.get("closed_positions") or []),
+                    label,
+                    list(pstrat.get("open_positions") or []),
+                    list(pstrat.get("closed_positions") or []),
                 ))
         except Exception as exc:
             print(f"[TelegramNotifier] Warning: load shadow ledgers failed: {exc}", flush=True)
@@ -517,12 +547,15 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
         print("[LiveMonitor] 全部 K 线序列初始化就绪！", flush=True)
 
         cycle = 0
+        last_signatures: dict[tuple[str, str], tuple[str, float, int]] = {}
+        cached_sync_res: dict[str, Any] | None = None
         while True:
             cycle += 1
             t0 = time.perf_counter()
             slot_states: list[dict[str, Any]] = []
             cycle_bars: dict[tuple[str, str], list[dict[str, Any]]] = {}
 
+            current_signatures: dict[tuple[str, str], tuple[str, float, int]] = {}
             for item in symbols:
                 sym = item["symbol"]
                 name = item["name"]
@@ -542,10 +575,46 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
                         "last_completed_bar": latest_bar["source_time"],
                         "last_close": latest_bar["close"],
                     })
+                    current_signatures[(sym, tf)] = (
+                        str(latest_bar.get("source_time")),
+                        round(float(latest_bar.get("close", 0.0)), 4),
+                        len(bars),
+                    )
+
+            # 核心防发热优化：若所有监控标的最新收盘 Bar 均无推进变化，跳过耗时数分钟的重复计算
+            if not once and last_signatures and current_signatures == last_signatures and cached_sync_res is not None:
+                elapsed = round(time.perf_counter() - t0, 3)
+                heartbeat = {
+                    "schema": "e08_live_heartbeat/v2",
+                    "mode": f"{'live_tianqin_once' if once else 'live_tianqin_5m_daemon'} [{cached_sync_res['run_folder']}]",
+                    "strategy_run": cached_sync_res["run_folder"],
+                    "updated_at": datetime.now(BJ).isoformat(timespec="seconds"),
+                    "cycle": cycle,
+                    "poll_elapsed_seconds": elapsed,
+                    "slots_count": len(slot_states),
+                    "tier1_signals_detected": cached_sync_res["total_signals"],
+                    "tier2_signals_detected": 0,
+                    "new_fractal_this_cycle": 0,
+                    "open_positions_count": len(cached_sync_res["open_positions"]),
+                    "slots": slot_states,
+                    "status": "idle_waiting_bars",
+                }
+                ledger.write_heartbeat_and_dashboard(heartbeat)
+                print(
+                    f"[LiveMonitor] 第 {cycle} 轮检查: 行情 Bar 未推进，跳过重算 (耗时 {elapsed:.2f}s) | 维持持仓={len(cached_sync_res['open_positions'])}",
+                    flush=True,
+                )
+                wait_sec = seconds_until_next_5m_boundary(align_sec)
+                wake_deadline = time.time() + min(20.0, wait_sec)
+                while time.time() < wake_deadline:
+                    api.wait_update(deadline=min(wake_deadline, time.time() + 1.0))
+                continue
 
             sync_res = sync_all_pairs_with_run_engine(
                 config, ledger, cycle_bars, lookback_bars=lookback_bars, enable_live_tail=True
             )
+            last_signatures = current_signatures
+            cached_sync_res = sync_res
             for sig in sync_res["new_signals"]:
                 print(
                     f"  🔥 [实时新信号 · {sync_res['run_folder']}] {sig['name']} ({sig['symbol']}) "
@@ -570,7 +639,7 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
                 "slots": slot_states,
             }
             ledger.write_heartbeat_and_dashboard(heartbeat)
-            _dispatch_telegram_alerts(sync_res, ledger.state_dir, cycle_bars)
+            _dispatch_telegram_alerts(sync_res, ledger.state_dir, cycle_bars, config=config)
             print(
                 f"[LiveMonitor] 第 {cycle} 轮巡检完成 (耗时 {elapsed:.2f}s) | "
                 f"策略源={sync_res['run_folder']} | 本轮新增={len(sync_res['new_signals'])}, "
@@ -607,14 +676,17 @@ def run_local_live_monitor(
 
     print(f"[LiveMonitor Local] 启动纯本地监控守护进程 (监控 {len(symbols)} 个标的 × {len(timeframes)} 个周期)...", flush=True)
     cycle = 0
+    last_signatures: dict[tuple[str, str], tuple[str, float, int]] = {}
+    cached_sync_res: dict[str, Any] | None = None
 
     while True:
         cycle += 1
         t0 = time.perf_counter()
         slot_states: list[dict[str, Any]] = []
         cycle_bars: dict[tuple[str, str], list[dict[str, Any]]] = {}
+        current_signatures: dict[tuple[str, str], tuple[str, float, int]] = {}
 
-        max_load_bars = max(5000, lookback_bars + kline_len)
+        max_load_bars = max(3000, lookback_bars + kline_len)
         for item in symbols:
             sym = item["symbol"]
             cid = item["contract_id"]
@@ -622,9 +694,9 @@ def run_local_live_monitor(
             for tf in timeframes:
                 try:
                     ds = data_adapter.bars(
-                        PROJECT_ROOT, sym, tf, limit=50000, contract_id=cid, copy_result=False
+                        PROJECT_ROOT, sym, tf, limit=max(3000, max_load_bars), contract_id=cid, copy_result=False
                     )
-                    norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=50000)
+                    norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=max(3000, max_load_bars))
                     bars = _trim_bars_keeping_pinned_warmup(norm_b, max_load_bars, warmup_before_pin=650)
                     cycle_bars[(sym, tf)] = bars
                 except Exception as exc:
@@ -645,10 +717,45 @@ def run_local_live_monitor(
                     "last_completed_bar": latest_bar["source_time"],
                     "last_close": latest_bar["close"],
                 })
+                current_signatures[(sym, tf)] = (
+                    str(latest_bar.get("source_time")),
+                    round(float(latest_bar.get("close", 0.0)), 4),
+                    len(bars),
+                )
+
+        # 核心防发热优化：若所有监控标的最新收盘 Bar 均无推进变化，跳过耗时数分钟的重复计算
+        if not once and last_signatures and current_signatures == last_signatures and cached_sync_res is not None:
+            elapsed = time.perf_counter() - t0
+            now_dt = datetime.now(BJ)
+            heartbeat = {
+                "schema": "e08_live_heartbeat/v2",
+                "mode": f"{'local_live_once' if once else 'local_live_daemon'} [{cached_sync_res['run_folder']}]",
+                "strategy_run": cached_sync_res["run_folder"],
+                "cycle": cycle,
+                "updated_at": now_dt.isoformat(timespec="seconds"),
+                "poll_elapsed_seconds": round(elapsed, 3),
+                "slots_count": len(slot_states),
+                "tier1_signals_detected": cached_sync_res["total_signals"],
+                "tier2_signals_detected": 0,
+                "open_positions_count": len(cached_sync_res["open_positions"]),
+                "closed_positions_count": len(cached_sync_res["closed_positions"]),
+                "slots": slot_states,
+                "status": "idle_waiting_bars",
+            }
+            ledger.write_heartbeat_and_dashboard(heartbeat)
+            print(
+                f"[LiveMonitor Local] 第 {cycle} 轮检查: 行情 Bar 未推进，跳过重算 (耗时 {elapsed:.2f}s) | 维持持仓={len(cached_sync_res['open_positions'])}",
+                flush=True,
+            )
+            wait_sec = seconds_until_next_5m_boundary(align_sec)
+            time.sleep(min(20.0, wait_sec))
+            continue
 
         sync_res = sync_all_pairs_with_run_engine(
             config, ledger, cycle_bars, lookback_bars=lookback_bars, enable_live_tail=True
         )
+        last_signatures = current_signatures
+        cached_sync_res = sync_res
         for sig in sync_res["new_signals"]:
             print(
                 f"  🔥 [实时新信号 · {sync_res['run_folder']}] {sig['name']} ({sig['symbol']}) "
@@ -674,7 +781,7 @@ def run_local_live_monitor(
             "slots": slot_states,
         }
         ledger.write_heartbeat_and_dashboard(heartbeat)
-        _dispatch_telegram_alerts(sync_res, ledger.state_dir, cycle_bars)
+        _dispatch_telegram_alerts(sync_res, ledger.state_dir, cycle_bars, config=config)
         print(
             f"[LiveMonitor Local] 第 {cycle} 轮巡检完成 (耗时 {elapsed:.2f}s) | "
             f"策略源={sync_res['run_folder']} | 本轮新增={len(sync_res['new_signals'])}, "

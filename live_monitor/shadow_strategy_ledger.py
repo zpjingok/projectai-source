@@ -1096,6 +1096,8 @@ def _scan_gear_plugin_live(
     max_atr_stop_mult: float = 2.5,
     min_stop_ticks_small: float = 14.0,
     with_tier: bool = False,
+    allowed_gears: tuple[int, ...] = (1, 2, 3),
+    allowed_river_states: tuple[str, ...] | None = None,
     pair_prefix: str = "Gear",
     sig_tag: str = "Gear",
 ) -> list[dict[str, Any]]:
@@ -1108,7 +1110,12 @@ def _scan_gear_plugin_live(
     raw_sigs = _scan_single_chart_gear(ctx["prep"], bars, tf, sym, name, sector, tick_size, min_sig_idx=min_sig_idx)
     out: list[dict[str, Any]] = []
     for sg in raw_sigs:
-        if sg.get("river_state") == "counter_river_headwind":
+        rv_state = str(sg.get("river_state") or "")
+        if rv_state == "counter_river_headwind":
+            continue
+        if int(sg.get("gear", 0)) not in allowed_gears:
+            continue
+        if allowed_river_states is not None and rv_state not in allowed_river_states:
             continue
         j_e = int(sg["entry_idx"])
         risk = float(sg["risk"])
@@ -1168,7 +1175,7 @@ SHADOW_PLUGIN_SPECS: tuple[dict[str, Any], ...] = (
         "control_exit": "X-0",
         "skip_counter_river": "all",
         "tier_weights": None,
-        "desc": "10m 三档齿轮换装 `<=2.5ATR + X-CH3_StepBE` (原版 `P-G10m` 并列升级)",
+        "desc": "10m 齿轮河内盘整(Tangle)+G1/G2前两档 × <=2.5ATR × X-CH3_StepBE (原版 P-G10m 保留不动 · Run 130 A2)",
     },
     {
         "strategy": "P-G120_Tiered",
@@ -1376,7 +1383,7 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
         "F-SB1_StepBE": "积木插件：周期对 5对 × B2_SB1 × W25 × `X-CH3_StepBE` (主推轨为阶梯保本)",
         "S-B1_StepBE_W25": "积木插件：单图 `10/15/30m` × B2_SB1+River × W25 × `X-CH3_StepBE` (主推轨为阶梯保本)",
         "U3-Wave_Tiered": "积木插件：单图 `10/30/60m` × B3_U3+River × C2分层(0.5~1.4x) × `X-CH3`",
-        "P-G10m_StepBE_W25": "换装升级：10m 齿轮 × W25 × `X-CH3_StepBE` (原版 `P-G10m` 保留不动并列对照)",
+        "P-G10m_StepBE_W25": "换装升级：10m 齿轮河内盘整(Tangle)+G1/G2前两档 × W25 × `X-CH3_StepBE` (Run 130 A2 · 原版 `P-G10m` 保留不动)",
         "P-G120_Tiered": "换装升级：120m 齿轮 × W25 × C2分层(0.5~1.4x) × `X-CH3` (原版 `P-G120` 保留不动并列对照)",
     }
     for code in STANDALONE_STRATEGIES_ORDER:
@@ -1444,7 +1451,7 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
 
 
 def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
-    """Render unified Standalone Strategy Leaderboard combining Run 123, 128, 129 metrics + Live OOS ledgers."""
+    """Render unified Standalone Strategy Leaderboard combining Run 123, 128, 129, 130 metrics + Live OOS ledgers."""
     r123_path = (
         PROJECT_ROOT
         / "e08_backtest/runs/2026-11-17_123_S趋势三阶段多定义按配对周期分布与多均线展开确定性入场及独立账户年化验证_antigravity/results_run123.json"
@@ -1457,13 +1464,17 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
         PROJECT_ROOT
         / "e08_backtest/runs/2026-11-17_129_存量老策略换装新积木正交回测与全库帕累托前沿总榜_antigravity_explore/results_run129.json"
     )
+    r130_path = (
+        PROJECT_ROOT
+        / "e08_backtest/runs/2026-11-17_130_P-G10m河内盘整与前两档过滤消融及帕累托前沿刷新_antigravity_explore/results_run130.json"
+    )
     hist_lb: dict[str, Any] = {}
     if r123_path.is_file():
         try:
             hist_lb.update(json.loads(r123_path.read_text(encoding="utf-8")).get("part2_leaderboard") or {})
         except Exception:
             pass
-    for extra_p in (r128_path, r129_path):
+    for extra_p in (r128_path, r129_path, r130_path):
         if extra_p.is_file():
             try:
                 hist_lb.update(json.loads(extra_p.read_text(encoding="utf-8")).get("standalone_strategies_d65") or {})
@@ -1481,7 +1492,7 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
         "F-SB1_StepBE": ("F-SB1_StepBE", "周期对 5对 × `B2_SB1` × `W25` × `X-CH3_StepBE`"),
         "S-B1_StepBE_W25": ("S-B1_StepBE_W25", "日内 `10/15/30m` × `B2_SB1+River` × `W25` × `X-CH3_StepBE`"),
         "U3-Wave_Tiered": ("U3-Wave_Tiered", "日内 `10/30/60m` × `B3_U3+River` × `C2分层(0.5~1.4x)` × `X-CH3`"),
-        "P-G10m_StepBE_W25": ("P-G10m_StepBE_W25", "10m 三档齿轮 × `W25` × `X-CH3_StepBE`"),
+        "P-G10m_StepBE_W25": ("P-G10m_StepBE_W25", "10m 齿轮 `Tangle+G1/G2` × `W25` × `X-CH3_StepBE` (`Run 130 A2`)"),
         "P-G120_Tiered": ("P-G120_Tiered", "120m 三档齿轮 × `W25` × `C2分层(0.5~1.4x)` × `X-CH3`"),
     }
     lines = [
@@ -1551,16 +1562,16 @@ def update_shadow_strategy_ledgers(
         all_bars_cache = {}
     # Ensure required timeframes (including 1d and 2d for P-DRL, 120m for P-G120) are cached
     needed_tfs = list(dict.fromkeys(list(config.get("timeframes", [])) + ["240m", "120m", "60m", "30m", "15m", "10m", "1d", "2d"]))
-    max_load_bars = max(5000, lb + kline_len)
+    max_load_bars = max(3000, lb + kline_len)
     for item in symbols:
         sym = item["symbol"]
         cid = item["contract_id"]
         for tf in needed_tfs:
             if (sym, tf) not in all_bars_cache:
                 ds = data_adapter.bars(
-                    PROJECT_ROOT, sym, tf, limit=50000, contract_id=cid, copy_result=False
+                    PROJECT_ROOT, sym, tf, limit=max(3000, max_load_bars), contract_id=cid, copy_result=False
                 )
-                norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=50000)
+                norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=max(3000, max_load_bars))
                 all_bars_cache[(sym, tf)] = _trim_bars_keeping_pinned_warmup(norm_b, max_load_bars, warmup_before_pin=650)
 
     min_scanned_ts_by_slot: dict[tuple[str, str], int] = {}
@@ -1828,6 +1839,8 @@ def update_shadow_strategy_ledgers(
                         max_atr_stop_mult=2.5,
                         min_stop_ticks_small=small_min_stop_ticks,
                         with_tier=False,
+                        allowed_gears=(1, 2),
+                        allowed_river_states=("inside_river_tangle",),
                         pair_prefix="G10m_W25",
                         sig_tag="PG10mW25",
                     )

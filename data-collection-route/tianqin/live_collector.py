@@ -552,9 +552,9 @@ def run_live_collector(
                     except Exception as e:
                         print(f"[LiveCollector] 提取 ({sym}, {tf}) 发生异常: {e}", flush=True)
 
-            # Update manifest 每 120 秒或有初始更新时写入
+            # Update manifest 每 15 分钟 (900 秒) 或有初始更新时写入
             now_write_ts = time.time()
-            if (updated_any and not last_manifest_flush) or (now_write_ts - last_manifest_flush >= 120.0):
+            if (updated_any and not last_manifest_flush) or (now_write_ts - last_manifest_flush >= 900.0):
                 manifest = {
                     "schema": "tianqin_live_market_manifest/v1",
                     "updated_at": now_shanghai_iso,
@@ -566,8 +566,8 @@ def run_live_collector(
                 _atomic_write_json(state_dir / "manifest.json", manifest)
                 last_manifest_flush = now_write_ts
 
-            # Update heartbeat 每 60 秒写入一次，避免无谓磁盘损耗
-            if (now_write_ts - last_heartbeat_flush >= 60.0) or once:
+            # Update heartbeat 每 15 分钟 (900 秒) 写入一次，避免无谓磁盘损耗
+            if (now_write_ts - last_heartbeat_flush >= 900.0) or once:
                 heartbeat = {
                     "schema": "tianqin_live_collector_heartbeat/v1",
                     "status": "running",
