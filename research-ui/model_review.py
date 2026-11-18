@@ -908,6 +908,8 @@ def build_card(project: Path, event: dict) -> dict:
         "bf_m10_atr": raw_at.get("bf_m10_atr"),
         "min_bf10_4_atr": raw_at.get("min_bf10_4_atr"),
         "g10_20_ret_ratio": raw_at.get("g10_20_ret_ratio"),
+        "q_pre_5_atr": raw_at.get("q_pre_5_atr"),
+        "vf_over_vs_5_10": raw_at.get("vf_over_vs_5_10"),
         "is_terminal_char1_wobble": bool(raw_at.get("is_terminal_char1_wobble")),
         "is_slow_s_spine_intact": bool(raw_at.get("is_slow_s_spine_intact")),
         "is_3gear_entry": bool(event.get("is_3gear_entry")),
@@ -1275,10 +1277,11 @@ class ModelReview:
             "is_climax_non_pouch" not in fp
             or "is_micro_ma20_35_counter" not in fp
             or "is_terminal_char1_wobble" not in fp
+            or "q_pre_5_atr" not in fp
         ):
             raw_at = dict(card.get("micro", {}).get("raw_at") or {})
             live_ev = next((e for e in live_events(self.project) if e["id"] == card_id), None) or {}
-            if "is_terminal_char1_wobble" not in raw_at and "is_terminal_char1_wobble" not in live_ev:
+            if "q_pre_5_atr" not in raw_at:
                 try:
                     m_bars = (datasets.get("micro") or {}).get("bars") or []
                     t_trig = int(card.get("micro", {}).get("trigger_time") or event.get("signal_time") or 0)
@@ -1290,7 +1293,7 @@ class ModelReview:
                         computed = rsa._compute_micro_pouch_fingerprint(
                             pm_sub, trig_idx, 1 if event.get("direction") == "long" else -1
                         )
-                        raw_at = {**computed, **raw_at}
+                        raw_at = {**raw_at, **computed}
                 except Exception:
                     pass
             fp["is_climax_non_pouch"] = bool(fp.get("is_climax_non_pouch", raw_at.get("is_climax_non_pouch", live_ev.get("is_climax_non_pouch"))))
@@ -1300,12 +1303,14 @@ class ModelReview:
             fp["micro_d20_35"] = fp.get("micro_d20_35", raw_at.get("micro_d20_35", live_ev.get("micro_d20_35")))
             fp["micro_s20_5"] = fp.get("micro_s20_5", raw_at.get("micro_s20_5", live_ev.get("micro_s20_5")))
             fp["micro_s35_5"] = fp.get("micro_s35_5", raw_at.get("micro_s35_5", live_ev.get("micro_s35_5")))
-            fp["bf_m5_atr"] = fp.get("bf_m5_atr", raw_at.get("bf_m5_atr", live_ev.get("bf_m5_atr")))
-            fp["bf_m10_atr"] = fp.get("bf_m10_atr", raw_at.get("bf_m10_atr", live_ev.get("bf_m10_atr")))
-            fp["min_bf10_4_atr"] = fp.get("min_bf10_4_atr", raw_at.get("min_bf10_4_atr", live_ev.get("min_bf10_4_atr")))
-            fp["g10_20_ret_ratio"] = fp.get("g10_20_ret_ratio", raw_at.get("g10_20_ret_ratio", live_ev.get("g10_20_ret_ratio")))
-            fp["is_terminal_char1_wobble"] = bool(fp.get("is_terminal_char1_wobble", raw_at.get("is_terminal_char1_wobble", live_ev.get("is_terminal_char1_wobble"))))
-            fp["is_slow_s_spine_intact"] = bool(fp.get("is_slow_s_spine_intact", raw_at.get("is_slow_s_spine_intact", live_ev.get("is_slow_s_spine_intact"))))
+            fp["bf_m5_atr"] = raw_at.get("bf_m5_atr", fp.get("bf_m5_atr", live_ev.get("bf_m5_atr")))
+            fp["bf_m10_atr"] = raw_at.get("bf_m10_atr", fp.get("bf_m10_atr", live_ev.get("bf_m10_atr")))
+            fp["min_bf10_4_atr"] = raw_at.get("min_bf10_4_atr", fp.get("min_bf10_4_atr", live_ev.get("min_bf10_4_atr")))
+            fp["g10_20_ret_ratio"] = raw_at.get("g10_20_ret_ratio", fp.get("g10_20_ret_ratio", live_ev.get("g10_20_ret_ratio")))
+            fp["q_pre_5_atr"] = raw_at.get("q_pre_5_atr", fp.get("q_pre_5_atr"))
+            fp["vf_over_vs_5_10"] = raw_at.get("vf_over_vs_5_10", fp.get("vf_over_vs_5_10"))
+            fp["is_terminal_char1_wobble"] = bool(raw_at.get("is_terminal_char1_wobble", fp.get("is_terminal_char1_wobble", live_ev.get("is_terminal_char1_wobble"))))
+            fp["is_slow_s_spine_intact"] = bool(raw_at.get("is_slow_s_spine_intact", fp.get("is_slow_s_spine_intact", live_ev.get("is_slow_s_spine_intact"))))
         cohort_stats = _cohort_stats(self.project, event, fp)
         hyps = load_hypotheses(self.project, self.research_root)
         matched_hyps = _match_hypotheses(hyps, j.get("reasons") if j else None, j.get("note") if j else None, j.get("hypothesis_id") if j else None)

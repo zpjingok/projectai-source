@@ -88,3 +88,5 @@ for f in research-ui/tests/*.cjs; do node "$f" >/dev/null || echo "FAIL $f"; don
 
 - **标签目录删除（2026-11-17）**：当前样本每个标签旁的 × 从当前浏览器的候选目录隐藏标签，同时取消当前草稿的该标签；不改历史样本。均线与K线目录分别保存在 localStorage；预置标签和自动建议也遵守隐藏列表。重新输入同名标签并回车可恢复。测试 `tests/test_sample_tags.cjs`。
 - **只读 AI 研究状态/类别标签（2026-11-17，D-55/D-65）**：`strategy-research-v2/MR-模型复盘/sample_intake.py --sync`（与小批量入库命令）在保持 `strategy-research-v2/STR-V2-*/系统记录/samples/S-*.json` 原文件只读与 `updated_at` 排序不动的前提下，把 `AI:已精剖` / `AI:已入库` / `AI:未研究` 与类别标签（`AI:S-Trend`、`AI:轨道-MA`、`AI:彩虹-Fans`、`AI:好K`、`AI:危险K`、`AI:均线离场`、`AI:反例`）同步写入 `static/sample-batch.js` 的 `AI_SAMPLE_TAGS`；工作台顶部筛选栏与列表芯片支持直接筛选，而 `userTagsOf` / `allTags`（`#metaGroups` 编辑面板）完全隔离、绝不把 `AI:*` 写回样本原文件。测试 `tests/test_sample_tags.cjs`。
+
+- **已存样本右键标签（2026-11-18）**：右键样本行弹出当前研究标签目录，已有标签打勾，单击切换并自动追加保存当前样本的修订。使用独立目标列表，不影响批量勾选。AI标签继续只读；点击菜单外、Esc、滚动列表或调整窗口关闭菜单。实现位于 `static/sample-batch.js`，测试 `tests/test_sample_tag_context.cjs`。

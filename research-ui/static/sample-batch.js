@@ -229,7 +229,7 @@
   // The checkbox cell (data-pick) selects; the row itself (data-sample) keeps opening the sample in app.js.
   function rowWrap(strategy, sample, html) {
     const on = state.selected.has(keyOf(strategy.id, sample.id));
-    return '<div class="sample-pick' + (on ? ' picked' : '') + '"><span class="sample-pick-box" data-pick="' + esc(sample.id) + '" title="勾选以复制路径"><input type="checkbox" tabindex="-1" aria-label="选择 ' + esc(sample.id) + '"' + (on ? ' checked' : '') + '></span>' + html + '</div>';
+    return '<div data-tag-sample="' + esc(sample.id) + '" class="sample-pick' + (on ? ' picked' : '') + '"><span class="sample-pick-box" data-pick="' + esc(sample.id) + '" title="勾选以复制路径"><input type="checkbox" tabindex="-1" aria-label="选择 ' + esc(sample.id) + '"' + (on ? ' checked' : '') + '></span>' + html + '</div>';
   }
 
   const TF_ORDER = ['1m', '3m', '5m', '10m', '15m', '30m', 's30m', '60m', 's60m', '120m', 's120m', '240m', '1d', '2d', '4d', '5d', '8d', '20d', '1w', '2w', '1mo'];
@@ -349,9 +349,8 @@
     renderBar();
   }
 
-  async function saveTags(change) {
+  async function saveTags(change, entries = sortedEntries()) {
     const ui = root.ResearchUI, app = ui?.evolutionEventState?.();
-    const entries = sortedEntries();
     if (!entries.length || state.tagBusy) return;
     state.tagBusy = true; renderBar();
     let changed = 0, same = 0, failed = 0, skipped = 0;
@@ -445,12 +444,73 @@
   }
   function toggleFilter(t) { if (state.tagFilter.has(t)) state.tagFilter.delete(t); else state.tagFilter.add(t); rerender(); }
 
+  let tagMenu = null;
+  function closeTagMenu() {
+    if (!tagMenu) return;
+    tagMenu.remove();
+    tagMenu = null;
+  }
+
+  function openTagMenu(e) {
+    const row = e.target.closest?.('[data-tag-sample]'), ctx = state.ctx;
+    if (!row || !ctx?.strategy) return;
+    const sample = ctx.all.find(x => String(x.id) === row.dataset.tagSample);
+    if (!sample) return;
+    e.preventDefault();
+    closeTagMenu();
+    if (state.tagBusy) { toast('标签正在保存，请稍候'); return; }
+    const menu = root.document.createElement('div');
+    menu.className = 'sample-tag-context';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', sample.id + ' 标签');
+    const tags = allTags(ctx.all, tagFamily(ctx.strategy)).filter(t => !isAiTag(t));
+    const existing = userTagsOf(sample);
+    menu.innerHTML = '<div class="sample-tag-context-title">' + esc(sample.id) + ' · 标签</div>' +
+      (tags.length ? tags.map(t => '<button type="button" role="menuitemcheckbox" aria-checked="' + existing.includes(t) +
+        '" data-context-tag="' + esc(t) + '"><span>' + (existing.includes(t) ? '✓' : '') + '</span>' + esc(t) + '</button>').join('') :
+        '<div class="sample-tag-context-title">暂无可选标签</div>');
+    const origin = root.document.activeElement;
+    tagMenu = menu;
+    root.document.body.appendChild(menu);
+    const rect = menu.getBoundingClientRect();
+    menu.style.left = Math.max(4, Math.min(e.clientX, root.innerWidth - rect.width - 4)) + 'px';
+    menu.style.top = Math.max(4, Math.min(e.clientY, root.innerHeight - rect.height - 4)) + 'px';
+    menu.addEventListener('click', ev => {
+      const button = ev.target.closest('[data-context-tag]');
+      if (!button) return;
+      const tag = button.dataset.contextTag;
+      closeTagMenu();
+      void saveTags((item, before) => before.includes(tag) ? before.filter(t => t !== tag) : [...before, tag],
+        [entryFor(ctx.strategy, sample)]);
+    });
+    menu.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault(); ev.stopPropagation(); closeTagMenu(); origin?.focus?.({ preventScroll: true }); return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) return;
+      ev.preventDefault();
+      const buttons = [...menu.querySelectorAll('button')], index = buttons.indexOf(root.document.activeElement);
+      const next = ev.key === 'Home' ? 0 : ev.key === 'End' ? buttons.length - 1 :
+        (index + (ev.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length;
+      buttons[next]?.focus();
+    });
+    menu.querySelector('button')?.focus();
+  }
+
   function rememberLabel(e) {
     const label = e.target.closest?.('[data-saved-label]');
     if (!label || (e.type === 'keydown' && e.key !== 'Enter')) return;
     state.labelFocus = { strategyId: String(label.dataset.savedStrategy || ''), sampleId: String(label.dataset.savedLabel || '') };
   }
   function bind() {
+    root.document?.getElementById('sampleList')?.addEventListener('contextmenu', openTagMenu);
+    root.document?.addEventListener('pointerdown', e => {
+      if (tagMenu && !tagMenu.contains(e.target)) closeTagMenu();
+    }, true);
+    root.document?.addEventListener('scroll', e => {
+      if (tagMenu && !tagMenu.contains(e.target)) closeTagMenu();
+    }, true);
+    root.addEventListener?.('resize', closeTagMenu);
     const layer = root.document?.getElementById('savedSampleLayer');
     layer?.addEventListener('click', rememberLabel, true);
     layer?.addEventListener('keydown', rememberLabel, true);

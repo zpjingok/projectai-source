@@ -18,8 +18,12 @@ mkdir -p "$PROJECT_ROOT/runtime/state" "$PROJECT_ROOT/runtime/logs"
 
 # Every running monitor process: the one we started (pid file) and any started by hand in a terminal.
 running_pids() {
-  { [[ -f "$PID_FILE" ]] && cat "$PID_FILE"; pgrep -f "live_monitor/monitor_daemon.py" 2>/dev/null || true; } \
-    | sort -u | while read -r p; do [[ -n "$p" ]] && kill -0 "$p" 2>/dev/null && echo "$p"; done
+  { [[ -f "$PID_FILE" ]] && cat "$PID_FILE" || true; pgrep -f "live_monitor/monitor_daemon.py" 2>/dev/null || true; } \
+    | sort -u | while read -r p; do
+      if [[ -n "$p" ]] && kill -0 "$p" 2>/dev/null; then
+        echo "$p"
+      fi
+    done
 }
 
 case "${1:-status}" in

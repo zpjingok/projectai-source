@@ -215,10 +215,10 @@ def _pair_char1_at(
     pf: int,
     ps: int,
     peak_thr: float,
-) -> tuple[float, float, float, float, int, bool]:
-    """Causal H-31 Char1 window-exit buffer exhaustion & single-bar wobble at bar `idx_m`."""
+) -> tuple[float, float, float, float, int, bool, float, float]:
+    """Causal H-31 Char1_v2 window-exit buffer exhaustion, queue depletion & trigger pinch at bar `idx_m`."""
     if not C_m or pf not in M_m or ps not in M_m or idx_m < ps + 2 or idx_m >= len(C_m):
-        return 0.0, 0.0, 0.0, 1.0, 0, False
+        return 0.0, 0.0, 0.0, 1.0, 0, False, 99.0, 1.0
     lo = max(ps, idx_m - 60)
     g_arr: list[float] = []
     bf_arr: list[float] = []
@@ -261,14 +261,40 @@ def _pair_char1_at(
     flips = sum(1 for t in range(1, len(post_bf)) if post_bf[t] * post_bf[t - 1] <= 0.0)
     min_bf_4 = min(bf_arr[max(0, len(bf_arr) - 4) :])
     bars_since_pk = len(post_bf) - 1
-    is_char1 = bool(
+    c1_v1 = bool(
         (cur_age >= pf or bars_since_pk >= 4)
         and (eff_g_pk >= peak_thr)
         and (ret_ratio <= 0.65)
         and (min_bf_4 <= 0.05)
         and (neg_b >= 2 or flips >= 1)
     )
-    return round(bf_now, 3), round(min_bf_4, 3), round(g_now, 3), round(ret_ratio, 3), cur_age, is_char1
+
+    # [Run 141 PatchA] Causal pending window-exit queue exhaustion + trigger-bar velocity pinch
+    ak_now = float(A_m[idx_m]) if (A_m[idx_m] and float(A_m[idx_m]) > 0.0) else 1.0
+    q_pre = 99.0
+    if idx_m >= pf + 2 and pf >= 3:
+        q_pre = min(side * (float(C_m[idx_m - 1]) - float(C_m[idx_m - pf + m])) / ak_now for m in (0, 1, 2))
+    vf_now = (
+        side * (float(mf_s[idx_m]) - float(mf_s[idx_m - 1])) / ak_now
+        if (mf_s[idx_m] is not None and mf_s[idx_m - 1] is not None)
+        else 0.0
+    )
+    vs_now = (
+        side * (float(ms_s[idx_m]) - float(ms_s[idx_m - 1])) / ak_now
+        if (ms_s[idx_m] is not None and ms_s[idx_m - 1] is not None)
+        else 0.0
+    )
+    vf_vs = (vf_now / vs_now) if vs_now > 1e-9 else 1.0
+    queue_pinch = bool(
+        (cur_age >= pf)
+        and (eff_g_pk >= peak_thr)
+        and (ret_ratio <= 0.55)
+        and (q_pre <= 0.15)
+        and (vs_now > 0.0)
+        and (vf_now <= 0.45 * vs_now)
+    )
+    is_char1 = bool(c1_v1 or queue_pinch)
+    return round(bf_now, 3), round(min_bf_4, 3), round(g_now, 3), round(ret_ratio, 3), cur_age, is_char1, round(q_pre, 3), round(vf_vs, 3)
 
 
 def _compute_micro_pouch_fingerprint(
@@ -277,9 +303,9 @@ def _compute_micro_pouch_fingerprint(
     side: int,
 ) -> dict[str, Any]:
     """
-    [Run 55 E_B1c + H-31 Char1] Compute causal micro MA5/10/20 pouch & terminal window-buffer wobble state at `idx_m`:
+    [Run 55 E_B1c + H-31 Char1_v2] Compute causal micro MA5/10/20 pouch & terminal window-buffer wobble state at `idx_m`:
     - is_climax_non_pouch: MA5/10 post-climax inversion without MA20 secondary pouch
-    - is_terminal_char1_wobble: H-31 Char1 SMA window-exit replacement buffer exhaustion (B_f <= 0.05 ATR after peak spread)
+    - is_terminal_char1_wobble: H-31 Char1_v2 SMA window-exit buffer/queue exhaustion & trigger-bar pinch
     - is_slow_s_spine_intact: Slow carrier MA20/35 intact & aligned while fast buffer B_f restored (>= 0.30 ATR)
     """
     M_m, A_m, C_m = prep_micro["M"], prep_micro["A"], prep_micro.get("C")
@@ -295,6 +321,8 @@ def _compute_micro_pouch_fingerprint(
         "bf_m10_atr": 0.0,
         "min_bf10_4_atr": 0.0,
         "g10_20_ret_ratio": 1.0,
+        "q_pre_5_atr": 99.0,
+        "vf_over_vs_5_10": 1.0,
         "char1_5_10": False,
         "char1_10_20": False,
         "is_terminal_char1_wobble": False,
@@ -335,8 +363,8 @@ def _compute_micro_pouch_fingerprint(
     )
     is_climax_non_pouch = bool((recent_peak_g5_10 >= 1.20) and (g5_10 < -0.10) and (not m20_secondary_pouch_ok))
 
-    bf_m5, _, _, _, _, char1_5_10 = _pair_char1_at(C_m, M_m, A_m, idx_m, side, 5, 10, 0.85)
-    bf_m10, min_bf10_4, g10_20_now, g10_20_rr, _, char1_10_20 = _pair_char1_at(C_m, M_m, A_m, idx_m, side, 10, 20, 1.20)
+    bf_m5, _, _, _, _, char1_5_10, q_pre_5, vf_vs_5_10 = _pair_char1_at(C_m, M_m, A_m, idx_m, side, 5, 10, 0.85)
+    bf_m10, min_bf10_4, g10_20_now, g10_20_rr, _, char1_10_20, _, _ = _pair_char1_at(C_m, M_m, A_m, idx_m, side, 10, 20, 1.20)
     is_terminal_char1_wobble = bool(char1_5_10 or char1_10_20)
     is_slow_s_spine_intact = bool(
         (not is_terminal_char1_wobble)
@@ -358,6 +386,8 @@ def _compute_micro_pouch_fingerprint(
         "bf_m10_atr": bf_m10,
         "min_bf10_4_atr": min_bf10_4,
         "g10_20_ret_ratio": g10_20_rr,
+        "q_pre_5_atr": q_pre_5,
+        "vf_over_vs_5_10": vf_vs_5_10,
         "char1_5_10": char1_5_10,
         "char1_10_20": char1_10_20,
         "is_terminal_char1_wobble": is_terminal_char1_wobble,

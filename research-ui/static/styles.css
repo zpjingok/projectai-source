@@ -2590,3 +2590,9 @@ span.evo-tf{display:inline-block}
 .sample-tag-item { display: inline-flex; align-items: center; }
 .sample-tag-delete { border: 0; background: transparent; color: #7b8492; cursor: pointer; padding: 2px 5px; font-size: 15px; }
 .sample-tag-delete:hover, .sample-tag-delete:focus-visible { color: #b42318; }
+
+.sample-tag-context{position:fixed;z-index:10000;width:220px;max-width:calc(100vw - 8px);max-height:calc(100vh - 8px);overflow:auto;background:#fff;border:1px solid #d5ddec;border-radius:8px;padding:5px;box-shadow:0 6px 24px #17223c26;color:#17223c;font-family:"Microsoft YaHei",sans-serif;font-size:12px}
+.sample-tag-context-title{padding:7px;color:#738196}
+.sample-tag-context button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:7px;border-radius:4px;font:inherit;color:inherit;cursor:pointer;overflow-wrap:anywhere}
+.sample-tag-context button span{width:14px;flex:none;color:#2563eb}
+.sample-tag-context button:hover,.sample-tag-context button:focus-visible{background:#eef4ff;outline:2px solid #a5c3ff;outline-offset:-2px}
