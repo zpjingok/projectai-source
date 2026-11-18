@@ -177,7 +177,7 @@ def simulate_shadow_exit(
     micro_to_closed_macro: list[int],
     enable_live_tail: bool = True,
 ) -> dict[str, Any]:
-    """Simulate X-0, X-CH3, or X-M20 using exact Run 60 parameters on core_v1."""
+    """Simulate X-0, X-CH3, X-CH3_StepBE, X-M20, or zero-param X-ContFail_D6 causally."""
     O_m, H_m, L_m, C_m = prep_micro["O"], prep_micro["H"], prep_micro["L"], prep_micro["C"]
     M_m, A_m = prep_micro["M"], prep_micro["A"]
     valid_m = prep_micro["valid"]
@@ -190,6 +190,178 @@ def simulate_shadow_exit(
     init_sl_p = (entry_p + risk) if side == -1 else (entry_p - risk)
     micro_tf = str(tr.get("micro_tf") or core.infer_tf_label(ds_micro))
     tf_sec = core.TF_SECONDS.get(micro_tf, 3600)
+    tick_size = float(tr.get("tick_size", 1.0))
+
+    if scheme_code == "X-ContFail_D6":
+        end_idx = min(entry_idx + 9999, n_micro - 1)
+        core_alive = True
+        core_sl = init_sl_p
+        core_best_fav = 0.0
+        breakeven_idx: int | None = None
+
+        swing_alive = True
+        swing_entry_p = entry_p
+        swing_sl = init_sl_p
+        swing_pending_exit = False
+        swing_pending_entry = False
+        pending_swing_sl = init_sl_p
+
+        phase = 0
+        seen_profitable_close = False
+        h1_p = entry_p
+        l1_p = entry_p
+        w2_peak = entry_p
+        rolls_done = 0
+        realized_swing_r = 0.0
+        final_exit_p = entry_p
+        final_exit_idx = entry_idx
+        exit_reason = "time"
+        exited = False
+
+        for cur_i in range(entry_idx + 1, end_idx + 1):
+            if not valid_m[cur_i]:
+                continue
+            om, hm, lm, cm = O_m[cur_i], H_m[cur_i], L_m[cur_i], C_m[cur_i]
+            at_cur = A_m[cur_i]
+
+            if swing_pending_exit and swing_alive:
+                realized_swing_r += 0.5 * (side * (om - swing_entry_p) / risk)
+                swing_alive = False
+                swing_pending_exit = False
+
+            if swing_pending_entry and (not swing_alive) and core_alive:
+                swing_pending_entry = False
+                if (side == 1 and om > core_sl) or (side == -1 and om < core_sl):
+                    swing_alive = True
+                    swing_entry_p = om
+                    if side == 1:
+                        swing_sl = min(om - 2.0 * tick_size, max(pending_swing_sl, om - risk, core_sl))
+                    else:
+                        swing_sl = max(om + 2.0 * tick_size, min(pending_swing_sl, om + risk, core_sl))
+                    rolls_done += 1
+                    phase = 0
+                    h1_p = max(h1_p, om) if side == 1 else min(h1_p, om)
+
+            if swing_alive:
+                if (side == 1 and om <= swing_sl) or (side == -1 and om >= swing_sl):
+                    realized_swing_r += 0.5 * (side * (om - swing_entry_p) / risk)
+                    swing_alive = False
+                elif (side == 1 and lm <= swing_sl) or (side == -1 and hm >= swing_sl):
+                    realized_swing_r += 0.5 * (side * (swing_sl - swing_entry_p) / risk)
+                    swing_alive = False
+
+            if (side == 1 and om <= core_sl) or (side == -1 and om >= core_sl):
+                final_exit_p, final_exit_idx, exit_reason, exited = om, cur_i, "sl_gap", True
+                core_alive = False
+            elif (side == 1 and lm <= core_sl) or (side == -1 and hm >= core_sl):
+                final_exit_p, final_exit_idx, exit_reason, exited = core_sl, cur_i, "sl_normal", True
+                core_alive = False
+            else:
+                fav = (entry_p - lm) if side == -1 else (hm - entry_p)
+                if fav > core_best_fav:
+                    core_best_fav = fav
+                final_exit_p, final_exit_idx = cm, cur_i
+
+            if not core_alive:
+                if swing_alive:
+                    realized_swing_r += 0.5 * (side * (final_exit_p - swing_entry_p) / risk)
+                    swing_alive = False
+                break
+
+            bars_held = cur_i - entry_idx
+            if core_best_fav < 2.0 * risk and bars_held >= 48:
+                final_exit_p, final_exit_idx, exit_reason, exited = cm, cur_i, "stagnant_no2r_48", True
+                if swing_alive:
+                    realized_swing_r += 0.5 * (side * (cm - swing_entry_p) / risk)
+                    swing_alive = False
+                core_alive = False
+                break
+
+            if core_best_fav >= 2.0 * risk:
+                be_offset = max(0.15 * risk, 2.0 * tick_size)
+                cand_be = (entry_p - be_offset) if side == -1 else (entry_p + be_offset)
+                core_sl = min(core_sl, cand_be) if side == -1 else max(core_sl, cand_be)
+                if breakeven_idx is None and ((side == -1 and core_sl <= entry_p) or (side == 1 and core_sl >= entry_p)):
+                    breakeven_idx = cur_i
+            elif core_best_fav >= 1.4 * risk:
+                cand_half = (entry_p + 0.35 * risk) if side == -1 else (entry_p - 0.35 * risk)
+                core_sl = min(core_sl, cand_half) if side == -1 else max(core_sl, cand_half)
+
+            if core_best_fav >= 3.0 * risk and at_cur is not None and at_cur > 0:
+                best_p = (entry_p - core_best_fav) if side == -1 else (entry_p + core_best_fav)
+                cand_sl = (best_p + 3.0 * float(at_cur)) if side == -1 else (best_p - 3.0 * float(at_cur))
+                new_sl = min(core_sl, cand_sl) if side == -1 else max(core_sl, cand_sl)
+                if new_sl != core_sl:
+                    if breakeven_idx is None and ((side == -1 and new_sl <= entry_p) or (side == 1 and new_sl >= entry_p)):
+                        breakeven_idx = cur_i
+                    core_sl = new_sl
+
+            if cur_i >= end_idx:
+                break
+
+            m3_i, m5_i = M_m[3][cur_i], M_m[5][cur_i]
+            if m3_i is None or m5_i is None or M_m[5][cur_i - 1] is None:
+                continue
+            if side * (cm - entry_p) > 2.0 * tick_size:
+                seen_profitable_close = True
+
+            if swing_alive:
+                if phase == 0:
+                    if (side == 1 and hm > h1_p) or (side == -1 and lm < h1_p):
+                        h1_p = hm if side == 1 else lm
+                    if seen_profitable_close and (side * (cm - m5_i) < 0.0) and (side * (h1_p - entry_p) > 0.0):
+                        phase = 1
+                        l1_p = lm if side == 1 else hm
+                elif phase == 1:
+                    if (side == 1 and lm < l1_p) or (side == -1 and hm > l1_p):
+                        l1_p = lm if side == 1 else hm
+                    if side * (cm - m5_i) > 0.0:
+                        if side * (cm - h1_p) > 0.0:
+                            h1_p = hm if side == 1 else lm
+                            phase = 0
+                        else:
+                            phase = 2
+                            w2_peak = hm if side == 1 else lm
+                else:
+                    if (side == 1 and hm > w2_peak) or (side == -1 and lm < w2_peak):
+                        w2_peak = hm if side == 1 else lm
+                    if side * (cm - h1_p) > 0.0:
+                        h1_p = w2_peak
+                        phase = 0
+                    elif (side * (cm - m5_i) < 0.0 and side * (m3_i - m5_i) < 0.0) or (side == 1 and lm < l1_p) or (side == -1 and hm > l1_p):
+                        swing_pending_exit = True
+                        cand_be = (entry_p - 2.0 * tick_size) if side == -1 else (entry_p + 2.0 * tick_size)
+                        core_sl = min(core_sl, cand_be) if side == -1 else max(core_sl, cand_be)
+                        if breakeven_idx is None:
+                            breakeven_idx = cur_i
+            else:
+                if (not swing_pending_exit) and rolls_done < 2 and cur_i < end_idx - 1:
+                    if side * (cm - h1_p) > 0.0 and side * (cm - m5_i) > 0.0 and side * (m5_i - M_m[5][cur_i - 1]) > 0.0:
+                        lo_s = max(entry_idx, cur_i - 2)
+                        pending_swing_sl = (min(L_m[lo_s : cur_i + 1]) - tick_size) if side == 1 else (max(H_m[lo_s : cur_i + 1]) + tick_size)
+                        swing_pending_entry = True
+
+            if swing_alive and rolls_done == 0:
+                swing_sl = min(swing_sl, core_sl) if side == -1 else max(swing_sl, core_sl)
+
+        still_open = bool(enable_live_tail and (not exited) and final_exit_idx == (n_micro - 1))
+        total_swing_r = realized_swing_r + (0.5 * (side * (final_exit_p - swing_entry_p) / risk) if swing_alive else 0.0)
+        total_r = 0.5 * (side * (final_exit_p - entry_p) / risk) + total_swing_r
+        cost_mult = 1.0 + 0.5 * rolls_done
+        out = _finalize_shadow_trade(
+            tr=tr, ds_micro=ds_micro, tf_sec=tf_sec,
+            final_exit_idx=final_exit_idx, final_exit_p=final_exit_p,
+            leg1_closed=False, leg1_exit_p=final_exit_p, use_half_scale=False,
+            breakeven_idx=breakeven_idx, best_fav=core_best_fav,
+            exit_reason=f"{exit_reason}(r={rolls_done})", still_open=still_open,
+        )
+        stop_ticks = max(risk / tick_size, 1.0)
+        out["pnl"] = round(total_r * risk, 4)
+        out["ret_r"] = round(total_r, 4)
+        out["net_1t_r"] = round(total_r - cost_mult * (1.0 / stop_ticks), 4)
+        out["net_2t_r"] = round(total_r - cost_mult * (2.0 / stop_ticks), 4)
+        out["rolls_done"] = rolls_done
+        return out
 
     sl_p = init_sl_p
     leg2_sl_p = init_sl_p
@@ -294,7 +466,8 @@ def simulate_shadow_exit(
             # effective starting NEXT bar (cur_i + 1), never exit on bar cur_i via new_sl.
             if scheme_code == "X-CH3_StepBE":
                 if best_fav >= 2.0 * risk:
-                    cand_be = (entry_p - 0.15 * risk) if side == -1 else (entry_p + 0.15 * risk)
+                    be_offset = max(0.15 * risk, 2.0 * tick_size)
+                    cand_be = (entry_p - be_offset) if side == -1 else (entry_p + be_offset)
                     sl_p = min(sl_p, cand_be) if side == -1 else max(sl_p, cand_be)
                     if breakeven_idx is None:
                         if (side == -1 and sl_p <= entry_p) or (side == 1 and sl_p >= entry_p):

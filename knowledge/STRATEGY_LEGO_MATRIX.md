@@ -1,7 +1,7 @@
 # 四槽位积木（Lego）策略拼装矩阵（`knowledge/STRATEGY_LEGO_MATRIX.md`）
 
 > **立档依据**：[`D-67`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/knowledge/DECISIONS.md#L70)（"两问一离场"研究总纲） · [`D-66`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/knowledge/DECISIONS.md#L76)（四槽位积木架构） · 配合研究逻辑总纲 [`D-65`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/knowledge/DECISIONS.md) 与影子账本看板 [`live_monitor/state/影子策略与组合账本看板.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/state/影子策略与组合账本看板.md) 使用。
-> **核心思想**：任何交易策略拆解为 **4 个正交可替换积木槽位**（`Slot A 背景/周期架构 × Slot B 小级别入场触发器 × Slot C 止损过滤与手数/并发门控 × Slot D 离场与动态提损`），允许在不修改现役 `live_monitor/config.json` 与 `positions.json` 的前提下，正交替换单一积木做归因回测，并按统一流程登记至 [`live_monitor/shadow_strategy_ledger.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/shadow_strategy_ledger.py) 的 `SHADOW_PLUGIN_SPECS` 插件注册表，自动参与 `2026-11-09` 起的前向纸面验证。
+> **核心思想**：任何交易策略拆解为 **4 个正交可替换积木槽位**（`Slot A 背景/周期架构 × Slot B 小级别入场触发器 × Slot C 止损过滤与手数/并发门控 × Slot D 离场与动态提损`），允许在不修改现役 `live_monitor/config.json` 与 `positions.json` 的前提下，正交替换单一积木做归因回测，并按统一流程登记至 [`live_monitor/shadow_strategy_ledger.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/shadow_strategy_ledger.py) 的 `SHADOW_PLUGIN_SPECS` 插件注册表，接入后同步更新[策略名册](STRATEGY_ROSTER.md)。前向验证从各版本实际冻结后计；统一展示窗口内更早的记录为回放。
 
 ---
 
@@ -24,7 +24,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **`A1_SingleChart_River`** | 单图顺大河背景 | 单周期闭合 K 上 `MA20 > MA35` 顺向排列 + 非大级别顶背逆流（`not counter_river_headwind`：`MA60/120` 三线同向逆压时不逆势接飞刀）；在 `10m` 高频三档齿轮上可细分选只做 **`inside_river_tangle` 河内盘整起爆段**（跳过多日末端延伸段 `all_aligned_with_river`，Run 130 显示可将 `DD` 从 `43.7%` 压至 `14.6%`） | `common_core_v1` / Run 123~130 | `ACTIVE_SHADOW` (`P-G10m_StepBE_W25` 用 `Tangle+G1/2`) |
 | **`A2_FractalPair_M2m`** | 实盘 5 组跨周期对 | `LIVE_5_FRACTAL_PAIRS`（`240m->60m, 120m->60m, 120m->30m, 60m->15m, 120m->10m`）：仅依赖**已闭合**大周期 `M` 满足 `MA20 > MA35` 顺势 + `MA20` 斜率顺向 + `Close_M` 位于 `MA20` 顺侧 + `not counter_river_headwind(pM, T_closed)`，只允许同方向下钻至小周期 `m` 找入场 | `core_v1.build_macro_to_micro_map` / Run 48 & Run 128 | `ACTIVE_PAPER` (`Run48_Base`) / `SHADOW_NEW` (`F-SB1_StepBE`) |
-| **`A3_Resonance_2L3L`** | 2 级 / 3 级因果共振链 | 大中小 2~3 个因果闭合级别同方向展开（`2L_Cascade` / `3L_Resonance`） | `shadow_strategy_ledger` (`S-E2_2L3L`) | `SHADOW_LIVE` |
+| **`A3_Resonance_2L3L`** | 单图 S 背景 2/3 层 | 同一周期扫描 S 弧后，按 `score_s_background` 的 `layers >= 2` 并排除 `tail_warning` | `shadow_strategy_ledger` (`S-E2_2L3L`) | `SHADOW_LIVE` |
 | **`A4_DailyHourly_Relay`** | 日线 / 4H 齿轮触发接力 | `1d/2d` 三档齿轮触发后 `5` 根大周期内下钻 `15m/30m/60m`（Run 64 显示主要红利来自 `1d/2d` 触发窗口，`z_net2t=+1.81`） | `shadow_strategy_ledger` (`P-DRL`) | `SHADOW_LIVE` |
 
 ### Slot B：小级别入场触发器（Micro Trigger）
@@ -50,10 +50,10 @@
 | **`D0_X0_Run48`** | 现役 `X-0` | `+1.5R` 提保本，满 `48` 根停滞斩仓，`+2R` 平半仓 + `MA10/MA20` 移动止损 | Run 48 现役 | `ACTIVE_PAPER` |
 | **`D1_XCH3_Wait3R`** | `X-CH3` 宽保护至 `+3R` + 吊灯追踪 | 未达 `+3.0R` 前保持初始结构止损（允许正常回踩），满 `48` 根最高未达 `+2.0R` 时平仓（`stagnant_no2r_48`），收盘确认 `>=+3.0R` 后启用因果 `3.0 * ATR` 吊灯（Chandelier）追踪直到触发 | Run 60/61/66/127；`U3_River` 上表现最佳（`Focus` `+31.31%/y, DD 24.2%, 等15%DD +40.66%/y`） | `SHADOW_LIVE`（含 `U3-Wave_Tiered` 主轨） |
 | **`D2_XCH3_StepBE`** | `X-CH3_StepBE` 阶梯提损保本 | 因果收盘判定：浮盈曾达 **`>=+1.4R`** → 下根起将止损抬升砍半至 **`-0.35R`**；曾达 **`>=+2.0R`** → 下根起将止损抬升锁定 **`+0.15R`（含手续费保本）**；`>=+3.0R` 后同样叠加 `3.0 * ATR` 吊灯追踪，保留 `48` 根停滞检查。**显著适配 `SB1` 窄轨形态**（Run 127 `SB1` 上 `SL2` 比 `SL0` `D-57` 年化高 `+4.11%/y`、`2t` 高 `+4.12%/y`；把 `>=1.4R` 倒亏满额止损数从 `1278` 压至 `45` 笔，在 `U3` 全入场集合仅代价 `-0.0056R, z=-0.84`） | Run 127 (`F-61`) / `shadow_exit_ledger.simulate_shadow_exit` | `SHADOW_NEW`（`F-SB1_StepBE`、`S-B1_StepBE_W25` 主轨） |
-| **`D3_XM20_Buffer`** | 大周期 `MA20` 移动止损 | `>=+2.0R` 后以大周期 `MA20 +/- 0.5*ATR` 追踪（Run 66/67 在组合封顶下槽位周转不如 `X-CH3`） | Run 60 / Run 67 | `SHADOW_EXIT_ONLY` |
+| **`D3_XM20_Buffer`** | 大周期 MA20 收盘反穿离场 | X-M20 达过 +2R 后，以已收盘大周期收盘价反穿 MA20 为退出条件（Run 66/67 在组合封顶下槽位周转不如 `X-CH3`） | Run 60 / Run 67 | `SHADOW_EXIT_ONLY` |
 | **`D3r_Split50_DecelTP`** | `50%` 底仓长拿 + `50%` 减速半仓止盈 | `50%` 底仓走 `X-CH3_StepBE`；`50%` 机动仓浮盈 `>=+1.2R` 后遇 `MA3<MA5 / C<MA5 / H-24` 危险 K 平半仓落袋并把底仓止损保本至 `+0.15R` | Run 131 (`F-65`)：`U3-Wave` 回撤 **`43.7%->25.0%`**、`等15%DD +21.07%->+28.08%/y`、前向 `-3.29R->+0.22R`；但 `P-G120 / P-G10m` 会砍肥尾 | `LOW_DD_BRANCH` (`U3-Wave` 候选) |
 | **`D4_Split50_CorePlusSTrendRoll`** | `50%` 底仓长拿 + `50%` 机动仓 S-Trend 高抛低吸滚动 | 在 `D3r` 基础上，若底仓仍在途且浮盈 `>=+0.4R`，再次触发同向回调重破 `MA5`（3 棒突破）时按 3 棒紧止损接回 `50%` 机动仓高抛低吸（最多滚 2 次） | Run 131 (`F-65`)：固定同入场配对**全线优于 `D3r`**（`P-G120 +64.65% vs +59.17%/y`, `P-G10m +82.78% vs +72.03%/y`, `Run48` 前向 `+2.27R`），仍不如纯 `D1/D2` | `EXPLORE_DONE` |
-| **`D5_Split50_ContFail` / `D6_Roll`** | 零魔法常数「二次延续失败分仓 / 重破接回」 | 首次正常回调只记极值 `[H1→L1]` 绝不减仓；仅当二次上攻未站稳 `H1`（或海龟汤收回）且再破 `MA5/L1` 时平 `50%` 并锁保本；`D6` 在核心仍在途且重破 `H1` 时接回 `50%` | Run 132 (`F-66`, 遵 `D-68`)：比 `D3r` 夺回肥尾至 `72%~93%`（`P-G10m +120.70%/y`）；**`Run48 | D6` 独立 `K=1` `+35.89%/y, DD 22.0%, 等15%DD +24.52%/y` 跃居 `Run48` 第 1** | `CANDIDATE_SHADOW` (`Run48 | D6` 最优) |
+| **`D5_Split50_ContFail` / `D6_Roll`** | 零魔法常数「二次延续失败分仓 / 重破接回」 | 首次正常回调只记极值 `[H1→L1]` 绝不减仓；仅当二次上攻未站稳 `H1`（或海龟汤收回）且再破 `MA5/L1` 时平 `50%` 并锁保本；`D6` 在核心仍在途且重破 `H1` 时接回 `50%` | Run 132 (`F-66`, 遵 `D-68`)：比 `D3r` 夺回肥尾至 `72%~93%`（`P-G10m +120.70%/y`）；**`Run48 | D6` 独立 `K=1` `+35.89%/y, DD 22.0%, 等15%DD +24.52%/y` 跃居 `Run48` 第 1** | `SHADOW_NEW` (`Run48_D6_ContFail` 已入影子 `2026-11-18`) |
 
 ---
 
@@ -136,6 +136,18 @@
 1. **Track 1（去参数超短入场 · `LowCost6`）**：零常数自然回调谷 **`ZP_Policy1_FirstResume`** 在 `10m` 打出 **`+169.5R (+0.260R/笔, +59.0%/y, DD 22.2%, PF 1.40, 前向 +8.06R)`**（碾压 Run 131 固定 `4` 根版 `+43.0R` 与追峰 `Policy3_ChasePeakB +16.4R`），在 `3m` 打出 **`+134.0R (+0.186R/笔, DD 14.4%, PF 1.27, 前向 +18.58R)`**（`GeoSafe PF 1.38 / DD 10.2%`）；唯 `5m` 上因多段微回撤未重置次高谷底（`S-0506` 框 2 宽 `2.85 ATR` 被筛）仍暂落后 Run 131 紧谷版 `+211.8R`。
 2. **Track 2（零常数入场过滤）**：`+Z3_PriorContFail` 与 `+Z2_DeepPB_MA20Unrecov` 实现 **`87%~100%` 肥尾留存**，`P-G120 + Z3` 将回撤由 `27.7% -> 24.2%`、`等15%DD` 由 `+51.74% -> +55.36%/y`。
 3. **Track 3（`D5_ContFail / D6_Roll` 延续失败分仓离场 · 固定同入场）**：成功从 Run 131 `D3` 的 `54%~63%` 肥尾留存夺回至 **`72.2%~92.5%`**（`P-G10m` `D5/D6` `+119.73% / +120.70%/y`、`PF 1.54`；`P-G120` `D6` `+79.33%/y`, 独立 `K=1` `+88.96%/y`）；**`Run48 | D6_Split50_ContFail_PlusRoll`** 在独立 `K=1` 创下 **`+35.89%/y, DD 22.0%, 等15%DD +24.52%/y`**（全面超越 `D0_X0 / D1_Wait3R / D2_StepBE`）。
+
+### 3.7 Run 133 次高谷底 `sub_C` 切分修复与零常数双席位正式接入影子（SHA `fde1f2c02db4`，`F-67`）
+1. **状态机修复与 `S-0506` `2/2` 全命中**：在 `scan_zero_param_subvalley_resume` 中分离“整波谷底 `pb_C`”与“反弹重回 `MA5` 后的局域次谷底 `sub_C` / 肩高 `sub_bounce_high`”，零新增数字常量且自检 `0` 差；`STR-V2-0015/S-0506` `2/2` 框命中（`21:39` `32.8t / 1.86 ATR`、`22:21` `45.8t / 1.84 ATR`）；`5m SubV_InnerFractal LowCost6` 从 `+7.2R` 跃升至 **`+101.9R (+0.272R/笔, DD 12.8%, 等15%DD +69.6%/y, PF 1.40)`**，`10m SubV_FirstResume` 升 **`+186.4R (PF 1.44)`**，`3m` 升 **`+157.5R (+166.8%/y, DD 14.8%, 前向 +12.71R)`**，`5m FirstResume` **`+141.6R (前向 +30.26R)`**。
+2. **`D-65` 立档与双席位并列接入影子（冻结上线日 `2026-11-18`）**：**`ZP-5m10m_LC6`**（`1,276` 笔/`1.44y`, **`D-57 +99.67%/y / 2t +94.39%/y, DD 26.4%, 等15%DD +56.73%/y, PF 1.32`**）与 **`Run48_D6_ContFail`**（`1,955` 笔/`5.63y`, **`D-57 +35.89%/y / 2t +31.79%/y, DD 22.0%, 等15%DD +24.52%/y, PF 1.34`**）已全部写入 `SHADOW_PLUGIN_SPECS` 与研究台总榜；同步实装 `open_float_net2t_r / mtm_net2t_sum_r` 盯市与每策略 `strategy_freeze_date/ts` 独立前向口径（`config.json` 与 `positions.json` 不动）。
+
+### 3.8 Run 134 New Route `Pool 1 (MA35-50-60)` 三分支、青少年旺盛期与跨周期接力探索（SHA `3bd2def2f06f`，`F-68`）
+1. **分池三分支（`15` 品种 × `10` 周期 `3m..2d`）**：**`B3B`（四池大彩虹+`sub_C`）** 在 `LowCost6_Small` 达 **`+148.22%/y (+401.8R, DD 28.0%, 等15%DD +79.37%/y, PF 1.32, 前向 +25.87R)`**，全周期 `+36.70%/y`；**`B1`（`MA20` 坚挺回 `20~35`）** 在 `Mid_15m_60m`（`+23.57%/y, DD 16.3%, 等15%DD +21.72%/y`）与 `Big_120m_2d`（`+0.265R/笔, DD 15.5%, PF 1.46`）最稳、而在超短 `Small` 负期望（`-8.45%/y`）；`B2B` 全表最弱（`+9.00%/y`）。
+2. **青少年旺盛期 & 跨周期接力**：`Youth_Strict` 在超短 `LowCost6_Small` 将期望翻倍至 `+0.148R vs +0.068R`（`+114.64% vs +32.50%/y`，前向 `+17.92R vs -6.56R`），但在 `Big_120m_2d` 不如老化中继（`+0.186R` vs `+0.259R, DD 23.6%`）；因果高一周期处于 `Pool 1` 接力时，全库均值由 `+0.091R` 跃至 **`+0.176R/+0.220R`**（`DD 44.9% -> 30.3%/20.1%`），小周期 `Rainbow_B3` 回撤砍半（`41.5% -> 19.3%~31.9%`）。（下步先修复 `S-0500` `c>MA20` 与 `S-0520` `MA35` 破位记忆锁后再立项 `Pool 2 (MA20-35)`。）
+
+### 3.9 Run 135 `Pool 1 v2` 修复与 `Pool 1~3` 同构三池扩展（SHA `1369f371e686`，`F-69`）
+1. **修复与召回**：修复 `S-0500` 与 `S-0520` 破位锁后 `Pool 1 v2` 实现 **`14/14` 正样本命中 + `S-0520` 100% 拒绝**；全 `STR-V2-0012`（`341` 有效入场）零常数并集召回达 **`283/341 (83.0%)`**（`P1 61.6%, P2 63.0%, P3 57.2%`）。
+2. **超短看 `P1` 骨架、中大看 `P3/P2` 与多池 `>=2`**：`LowCost6_Small` 上 **`NR-P1v2_B3B_LC6_Youth`** 达 **`+151.83%/y (+415.9R, DD 21.3%, 等15%DD +107.04%/y, PF 1.44, 前向 +49.17R)`**（远胜 `P2 +79.19% / P3 +43.09% [-38.08R]`）；相反 `10.68y` 大周期上 **`P3 | Big_120m_2d`** 达 **`+41.31%/y (DD 24.5%, 等15%DD +25.26%/y, PF 1.35)`**；`Stack_2PlusPools` 优于单池及强卡 `Stack_3PoolsAll`（`Mid DD 50.9% vs 85.2%`），`NR-P123_BigMid_StackOrHTF` 跨 `10.68y` 达 **`+58.94%/y (Pre25 +37.1%, Des +157.8%, 等15%DD +21.73%/y)`**。经 ZPJ 拍板，已将 **`NR-P1_B3B_LC6`**（`3m/5m/10m LowCost6`）与 **`NR-P3_Big_120m2d`**（`120m~2d Pool 3`）正式并列接入 `SHADOW_PLUGIN_SPECS`（`18` 席 · `strategy_freeze_date=2026-11-18` · `StepBE` 含 `max(0.15R, 2t)` 净保本保护下限）。
 
 ---
 

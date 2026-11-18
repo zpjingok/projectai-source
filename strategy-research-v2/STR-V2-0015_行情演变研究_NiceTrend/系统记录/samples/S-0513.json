@@ -1,0 +1,179 @@
+{
+  "schema_version": 3,
+  "purpose": "evolution",
+  "contract_id": "tianqin:KQ.i@SHFE.sp",
+  "timeframe": "30m",
+  "dataset_id": "tianqin_live_chart:65d60140ced3dcf647cd07e6df09073207ab63a06f3be67ac2b4d19fb19eb753",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    }
+  ],
+  "title": "纸浆加权指数 30m 多 · 模型复盘 1 个信号",
+  "narrative": "",
+  "overall_range": null,
+  "stages": [],
+  "relations": [],
+  "evolution_direction": "long",
+  "evolution_direction_source": "manual",
+  "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
+    "event_id": "",
+    "hypotheses": "",
+    "linked_samples": []
+  },
+  "ma_segments": [],
+  "entry_candles": null,
+  "extra_entry_candles": [],
+  "exit_candles": {
+    "id": "mr-box-1794972321535-1",
+    "start_time": 1794913200,
+    "end_time": 1794922200,
+    "low": 4651.0,
+    "high": 4699.0,
+    "note": ""
+  },
+  "extra_exit_candles": [],
+  "pullback_end_points": [],
+  "model_review": {
+    "source": "model_review",
+    "signals": [
+      {
+        "card_id": "live_KQ_i_SHFE_sp_30m_1794913200_long",
+        "model_version": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding",
+        "model_label": "run 48 · D3_Minimal_Combo + F2_anti_chop + X2_stag48_unlim_runner + Safe_Pyramiding",
+        "signal_ids": [
+          "KQ.i@SHFE.sp_SB1_30m_1794913200_1"
+        ],
+        "symbol": "KQ.i@SHFE.sp",
+        "timeframe": "30m",
+        "direction": "long",
+        "signal_time": 1794913200,
+        "decision_time": 1794915000,
+        "trigger_dt": "2026-11-17 11:00",
+        "pairs": [
+          {
+            "macro_tf": "30m",
+            "pair_role": "B1:30m(5/10)"
+          }
+        ],
+        "model_entry": {
+          "time": 1794913200,
+          "price": 4688.0,
+          "stop0": 4636.14,
+          "risk": 51.86
+        },
+        "model_result": {
+          "status": "closed",
+          "R": -1.0,
+          "exit_reason": "sl_normal",
+          "exit_time": 1794952800,
+          "exit_price": 4636.14
+        },
+        "gates_at_trigger": {
+          "env": false,
+          "f0": true,
+          "m35_carrier": false,
+          "f1": false,
+          "f2": true,
+          "s1": true,
+          "s3": false,
+          "conv": true,
+          "sync": true,
+          "kbar": true,
+          "min3_5ma": false
+        },
+        "entry_rating": "not_sure",
+        "exit_rating": "not_good",
+        "bookmarked": false,
+        "reasons": [],
+        "note": "",
+        "hypothesis_id": null,
+        "your_entry_time": null
+      }
+    ],
+    "filed_at": "2026-11-18T11:25:21+08:00",
+    "note": "模型结果（model_result）是触发之后才知道的信息，只作记录，不作入场特征。"
+  },
+  "research_object": null,
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "evolution",
+    "research_object": null,
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "source": "Tianqin + tianqin_live",
+  "source_manifest": "market-data/raw/tianqin/index/20261101_213417_2275210f_resolution/checkpoint.json",
+  "source_paths": [
+    "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/KQ.i@SHFE.sp/30m/20261101_213417_2275210f_resolution.csv"
+  ],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "native": true,
+    "open_interest_semantics": "exchange_open_interest",
+    "policy": "supplier_native_clock",
+    "series_kind": "weighted_index"
+  },
+  "review_flags": [
+    "historical_sessions_not_independently_verified"
+  ],
+  "status": "review_required",
+  "warning": "天勤数据标记为待复核，仅供研究",
+  "conflicts": [],
+  "id": "S-0513",
+  "strategy_id": "STR-V2-0015",
+  "revision": 1,
+  "deleted": false,
+  "created_at": "2026-11-18T03:25:21.735945Z",
+  "updated_at": "2026-11-18T03:25:21.735945Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0015_行情演变研究_NiceTrend/系统记录/datasets/tianqin_live_chart_65d60140ced3dcf647cd07e6df09073207ab63a06f3be67ac2b4d19fb19eb-5b200bd353d35f542b357acd.json",
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested"
+}

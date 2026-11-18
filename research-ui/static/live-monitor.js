@@ -385,7 +385,7 @@
     const ledgerEl = panel.querySelector('#lmLedgerStats');
     if (ledgerEl) {
       if (state.ledgerError) ledgerEl.innerHTML = '<div class="empty-copy">' + esc(state.ledgerError) + '</div>';
-      else root.PaperLedgerUI?.render(ledgerEl, state.ledger, { onOpen: id => { void openLiveSignal(id); } });
+      else root.PaperLedgerUI?.render(ledgerEl, state.ledger, { loadStrategy: name => api('/api/live-monitor/shadow-ledgers?strategy=' + encodeURIComponent(name)), onOpen: (id, row) => { void openLiveSignal(row?.signal_id || id); } });
       if (!state.ledger && !state.ledgerError) void refreshLedger();
     }
   }

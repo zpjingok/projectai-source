@@ -33,6 +33,26 @@ FORWARD_FREEZE_TS = int(dt.datetime(2026, 11, 9, 0, 0, 0, tzinfo=dt.timezone.utc
 PINNED_SCAN_START_TS = FORWARD_FREEZE_TS - 7 * 86400
 TARGET_CLOSED_TRADES = 100
 PORTFOLIO_UNBE_CAP = 7
+STRATEGY_FREEZE_DATES: dict[str, str] = {
+    "Run48_Base": "2026-11-09",
+    "P-G120": "2026-11-09",
+    "P-H05": "2026-11-09",
+    "P-DRL": "2026-11-09",
+    "P-G10m": "2026-11-11",
+    "S-E2_2L3L": "2026-11-17",
+    "S-B1_Intra": "2026-11-17",
+    "M-Fan_Onset": "2026-11-17",
+    "M-Chan_Turn": "2026-11-17",
+    "F-SB1_StepBE": "2026-11-17",
+    "S-B1_StepBE_W25": "2026-11-17",
+    "U3-Wave_Tiered": "2026-11-17",
+    "P-G10m_StepBE_W25": "2026-11-17",
+    "P-G120_Tiered": "2026-11-17",
+    "ZP-5m10m_LC6": "2026-11-18",
+    "Run48_D6_ContFail": "2026-11-18",
+    "NR-P1_B3B_LC6": "2026-11-18",
+    "NR-P3_Big_120m2d": "2026-11-18",
+}
 STRATEGY_PRIORITY_ORDER: dict[str, int] = {
     "Run48_Base": 0,
     "P-G120": 1,
@@ -48,6 +68,10 @@ STRATEGY_PRIORITY_ORDER: dict[str, int] = {
     "U3-Wave_Tiered": 11,
     "P-G10m_StepBE_W25": 12,
     "P-G120_Tiered": 13,
+    "ZP-5m10m_LC6": 14,
+    "Run48_D6_ContFail": 15,
+    "NR-P1_B3B_LC6": 16,
+    "NR-P3_Big_120m2d": 17,
 }
 STANDALONE_STRATEGIES_ORDER: tuple[str, ...] = (
     "Run48_Base",
@@ -64,6 +88,10 @@ STANDALONE_STRATEGIES_ORDER: tuple[str, ...] = (
     "U3-Wave_Tiered",
     "P-G10m_StepBE_W25",
     "P-G120_Tiered",
+    "ZP-5m10m_LC6",
+    "Run48_D6_ContFail",
+    "NR-P1_B3B_LC6",
+    "NR-P3_Big_120m2d",
 )
 
 
@@ -593,7 +621,12 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
     r123_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-17_123_S趋势三阶段多定义按配对周期分布与多均线展开确定性入场及独立账户年化验证_antigravity"
     r124_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-17_124_MA20顺势直线与MA35圆弧加速及快线回调重穿3m至60m全品种回测_antigravity_explore"
     r125_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-17_125_S趋势普适三线脊梁直线律与MA30至MA120一至四手分层验证_antigravity_explore"
-    for d in (r93_dir, r99_dir, r102_dir, r116_dir, r118_dir, r121_dir, r123_dir, r124_dir, r125_dir):
+    r131_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_131_暴利大单与打脸单推进力对决及分仓滚动与超短分型回测_antigravity_explore"
+    r132_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_132_无参数回调谷状态机与几何位置比及延续失败离场对决_antigravity_explore"
+    r133_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_133_回调谷状态机次高谷底切分修复与零常数超短及Run48_D6立档_antigravity_explore"
+    r134_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_134_MA35至60趋势池三分支回调与青少年旺盛期序数窗及跨周期接力回测_antigravity_explore"
+    r135_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_135_Pool1状态机修复与Pool1至3三池同构扩展及跨池叠加接力回测_antigravity_explore"
+    for d in (r93_dir, r99_dir, r102_dir, r116_dir, r118_dir, r121_dir, r123_dir, r124_dir, r125_dir, r131_dir, r132_dir, r133_dir, r134_dir, r135_dir):
         if str(d) not in sys.path:
             sys.path.insert(0, str(d))
 
@@ -605,8 +638,12 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
     import run116_dynamic_strend_explore as r116_p1
     import run118_unified_same_denom as r118
     import run121_bugfix_zeroparam_ablation as r121
+    import run123_strend_3stage_and_standalone_accounts as r123
     import run124_ma20_straight_ma35_arc_small_tf_explore as r124
     import run125_universal_spine_and_1to4_lots_explore as r125
+    import run133_subvalley_reset_and_shadow_d65_benchmark_explore as r133
+    import run134_ma35_60_pool1_three_branches_and_youth_window_explore as r134
+    import run135_pool1_v2_and_pool123_stack_relay_explore as r135
     from s_background_scorer_v2_frozen import BG_MAS, score_s_background
     from s_curve_detector_v2_frozen import check_s_trend_signal
     from s_curve_detector_v2_1_h25 import (
@@ -624,8 +661,13 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
         "r116_p1": r116_p1,
         "r118": r118,
         "r121": r121,
+        "r123": r123,
         "r124": r124,
         "r125": r125,
+        "r133": r133,
+        "r134": r134,
+        "r135": r135,
+        "cost_table": r123.load_full_cost_table(),
         "BG_MAS": BG_MAS,
         "ALL_MAS": set(BG_MAS) | {3, 5, 10, 20, 35, 50, 60, 120, 168, 300},
         "FIXED3_PAIRS": FIXED3_PAIRS,
@@ -809,10 +851,13 @@ def _scan_sb1_intra_live(
     sector: str,
     tick_size: float,
     min_sig_idx: int = 0,
+    prep: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Run 121 B1_FixOppK_MA35 intraday scanner (`10m/15m/30m`, stop>=14t) for shadow paper ledger."""
     deps = _get_frozen_scan_deps()
     np = deps["np"]
+    if prep is None:
+        prep = core.prepare_series(bars, include_long_mas=True)
     ch = deps["prepare_chart_arrays"](bars)
     er15 = deps["r116_p1"].compute_er15(ch["c"])
     kser = deps["kbar_frozen"].prepare_kbar_series(ch["o"], ch["h"], ch["l"], ch["c"])
@@ -848,13 +893,14 @@ def _scan_sb1_intra_live(
                 continue
             cm = float(ch["c"][j_c])
             sl_eff = (cm - risk) if side == 1 else (cm + risk)
+            rv_state = _compute_single_chart_river_state(prep, j_c, side)
             out.append({
                 "sym": sym, "symbol": sym, "name": name, "sector": sector,
                 "side": side, "entry_idx": j_c, "entry_ts": int(bars[j_c]["time"]),
                 "entry_time": bars[j_c].get("source_time", ""),
                 "entry_p": cm, "sl_p": sl_eff, "risk": risk, "tick_size": tick_size,
                 "pair": f"B1:{tf}({fp[0]}/{fp[1]})", "macro_tf": tf, "micro_tf": tf,
-                "branch": "S_B1_Intra", "river_state": "all_aligned_with_river",
+                "branch": "S_B1_Intra", "river_state": rv_state,
                 "signal_id": f"{sym}_SB1_{tf}_{bars[j_c]['time']}_{side}",
             })
     return out
@@ -864,7 +910,7 @@ def _prepare_micro_lego_ctx(
     bars: list[dict[str, Any]],
     tick_size: float,
 ) -> dict[str, Any]:
-    """Prepare shared Run 121/124/125 chart arrays & river helpers once per (symbol, tf)."""
+    """Prepare shared Run 121/124/125/135 chart arrays & river helpers once per (symbol, tf)."""
     deps = _get_frozen_scan_deps()
     np = deps["np"]
     prep = core.prepare_series(bars, include_long_mas=True)
@@ -873,6 +919,7 @@ def _prepare_micro_lego_ctx(
     deps["r124"].ensure_extra_mas(ch, periods=deps["r125"].EXTRA_SPINE_MAS)
     for p_l in (120, 168, 300):
         ch["ma"][p_l] = np.array([float(v) if v is not None else np.nan for v in prep["M"][p_l]], dtype=float)
+    deps["r134"]._ensure_ma50(ch)
     return {"bars": bars, "prep": prep, "ch": ch, "tick": tick_size}
 
 
@@ -1137,6 +1184,126 @@ def _scan_gear_plugin_live(
     return out
 
 
+def _scan_zp_subvalley_lc6_live(
+    ctx: dict[str, Any],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    min_sig_idx: int = 0,
+) -> list[dict[str, Any]]:
+    """Zero-parameter sub-valley FirstResume scanner (`5m + 10m`, LowCost6 symbols, `>=8t & cr_d57<=0.18`)."""
+    deps = _get_frozen_scan_deps()
+    root = sym.split("@", 1)[-1]
+    if root not in deps["r133"].LOWCOST6_ROOTS:
+        return []
+    cost_info = deps["cost_table"].get(root)
+    if not cost_info:
+        return []
+    bars = ctx["bars"]
+    ch = ctx["ch"]
+    tick_size = float(ctx["tick"])
+    start_j = max(125, int(min_sig_idx))
+    out: list[dict[str, Any]] = []
+    for side in (1, -1):
+        for sg in deps["r133"].scan_zero_param_subvalley_resume(ch, tick_size, side, min_j=start_j):
+            rk = float(sg["risk"])
+            cr_d57 = float(cost_info["d57_price"]) / max(rk, 1e-9)
+            if float(sg["stop_ticks"]) + 1e-9 < 8.0 or cr_d57 > 0.18 + 1e-9:
+                continue
+            j_c = int(sg["j"])
+            cm = float(ch["c"][j_c])
+            out.append({
+                "sym": sym, "symbol": sym, "name": name, "sector": sector,
+                "side": side, "entry_idx": j_c, "entry_ts": int(bars[j_c]["time"]),
+                "entry_time": bars[j_c].get("source_time", ""),
+                "entry_p": cm, "sl_p": float(sg["sl_p"]), "risk": rk, "tick_size": tick_size,
+                "pair": f"SubV:{tf}", "macro_tf": tf, "micro_tf": tf,
+                "tier": 1, "branch": "ZP_SubV_First", "river_state": str(sg["rv"]),
+                "signal_id": f"{sym}_ZPSubV_{tf}_{bars[j_c]['time']}_{side}",
+            })
+    return out
+
+
+def _scan_nr_p1_b3b_lc6_live(
+    ctx: dict[str, Any],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    min_sig_idx: int = 0,
+) -> list[dict[str, Any]]:
+    """Run 135 NR-P1v2_B3B_LC6_Youth scanner (`3m/5m/10m`, LowCost6 symbols, `>=8t & cr_d57<=0.18`)."""
+    deps = _get_frozen_scan_deps()
+    root = sym.split("@", 1)[-1]
+    if root not in deps["r133"].LOWCOST6_ROOTS:
+        return []
+    cost_info = deps["cost_table"].get(root)
+    if not cost_info:
+        return []
+    bars = ctx["bars"]
+    ch = ctx["ch"]
+    tick_size = float(ctx["tick"])
+    start_j = max(125, int(min_sig_idx))
+    out: list[dict[str, Any]] = []
+    for side in (1, -1):
+        for sg in deps["r135"].scan_pool_v2(
+            ch, tick_size, side, p_sub=5, p_in=10, p_anchor=20, p_spine=35, p_slow=50, p_outer=60, min_j=start_j
+        ):
+            if str(sg.get("branch")) != "B3B" or not bool(sg.get("youth_strict")):
+                continue
+            rk = float(sg["risk"])
+            cr_d57 = float(cost_info["d57_price"]) / max(rk, 1e-9)
+            if float(sg["stop_ticks"]) + 1e-9 < 8.0 or cr_d57 > 0.18 + 1e-9:
+                continue
+            j_c = int(sg["j"])
+            cm = float(ch["c"][j_c])
+            out.append({
+                "sym": sym, "symbol": sym, "name": name, "sector": sector,
+                "side": side, "entry_idx": j_c, "entry_ts": int(bars[j_c]["time"]),
+                "entry_time": bars[j_c].get("source_time", ""),
+                "entry_p": cm, "sl_p": float(sg["sl_p"]), "risk": rk, "tick_size": tick_size,
+                "pair": f"P1B3B:{tf}", "macro_tf": tf, "micro_tf": tf,
+                "tier": 1, "branch": "NR_P1_B3B_Youth", "river_state": str(sg["rv"]),
+                "signal_id": f"{sym}_NRP1B3B_{tf}_{bars[j_c]['time']}_{side}",
+            })
+    return out
+
+
+def _scan_nr_p3_big_live(
+    ctx: dict[str, Any],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    min_sig_idx: int = 0,
+) -> list[dict[str, Any]]:
+    """Run 135 P3|Big_120m_2d (10-20-35 Pool 3) scanner (`120m/240m/1d/2d`, all 15 symbols)."""
+    deps = _get_frozen_scan_deps()
+    bars = ctx["bars"]
+    ch = ctx["ch"]
+    tick_size = float(ctx["tick"])
+    start_j = max(125, int(min_sig_idx))
+    out: list[dict[str, Any]] = []
+    for side in (1, -1):
+        for sg in deps["r135"].scan_pool_v2(
+            ch, tick_size, side, p_sub=3, p_in=5, p_anchor=5, p_spine=10, p_slow=20, p_outer=35, min_j=start_j
+        ):
+            j_c = int(sg["j"])
+            cm = float(ch["c"][j_c])
+            rk = float(sg["risk"])
+            out.append({
+                "sym": sym, "symbol": sym, "name": name, "sector": sector,
+                "side": side, "entry_idx": j_c, "entry_ts": int(bars[j_c]["time"]),
+                "entry_time": bars[j_c].get("source_time", ""),
+                "entry_p": cm, "sl_p": float(sg["sl_p"]), "risk": rk, "tick_size": tick_size,
+                "pair": f"P3Big:{tf}", "macro_tf": tf, "micro_tf": tf,
+                "tier": 1, "branch": f"NR_P3_{sg['branch']}", "river_state": str(sg["rv"]),
+                "signal_id": f"{sym}_NRP3Big_{tf}_{bars[j_c]['time']}_{side}",
+            })
+    return out
+
+
 SHADOW_PLUGIN_SPECS: tuple[dict[str, Any], ...] = (
     {
         "strategy": "F-SB1_StepBE",
@@ -1187,6 +1354,47 @@ SHADOW_PLUGIN_SPECS: tuple[dict[str, Any], ...] = (
         "tier_weights": U3_TIER_WEIGHTS,
         "desc": "120m 三档齿轮换装 `<=2.5ATR + C2分层(0.5~1.4x) + X-CH3` (稳健全榜前列)",
     },
+    {
+        "strategy": "ZP-5m10m_LC6",
+        "mode": "single_tf",
+        "timeframes": ("10m", "5m"),
+        "primary_exit": "X-CH3_StepBE",
+        "control_exit": "X-0",
+        "skip_counter_river": "none",
+        "min_stop_ticks_small": 8.0,
+        "tier_weights": None,
+        "desc": "零参数次谷恢复 × 低摩擦6品种 (`5m+10m · cr<=18% · X-CH3_StepBE · D-68`)",
+    },
+    {
+        "strategy": "Run48_D6_ContFail",
+        "mode": "fractal_pair",
+        "primary_exit": "X-ContFail_D6",
+        "control_exit": "X-0",
+        "skip_counter_river": "all",
+        "tier_weights": None,
+        "desc": "实盘 5 周期对 × 零常数二次延续失败分仓滚动 (`X-ContFail_D6 · D-68`)",
+    },
+    {
+        "strategy": "NR-P1_B3B_LC6",
+        "mode": "single_tf",
+        "timeframes": ("10m", "5m", "3m"),
+        "primary_exit": "X-CH3_StepBE",
+        "control_exit": "X-0",
+        "skip_counter_river": "none",
+        "min_stop_ticks_small": 8.0,
+        "tier_weights": None,
+        "desc": "Pool 1 v2 (35-50-60) × B3B 青少年旺盛期 × 低摩擦6品种 (`3m+5m+10m · cr<=18% · X-CH3_StepBE · Run 135`)",
+    },
+    {
+        "strategy": "NR-P3_Big_120m2d",
+        "mode": "single_tf",
+        "timeframes": ("2d", "1d", "240m", "120m"),
+        "primary_exit": "X-CH3_StepBE",
+        "control_exit": "X-0",
+        "skip_counter_river": "none",
+        "tier_weights": None,
+        "desc": "Pool 3 (10-20-35) 中大周期趋势池 (`120m~2d` · 全15品种 · `X-CH3_StepBE` · Run 135)",
+    },
 )
 
 
@@ -1198,16 +1406,19 @@ def _scan_se2_2l3l_live(
     sector: str,
     tick_size: float,
     min_sig_idx: int = 0,
+    prep: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Run 115 / 122 E2_V2_Main (`2L+3L`, no `TAIL_CAP`) scanner (`30m~1d`) for shadow paper ledger."""
     deps = _get_frozen_scan_deps()
     np = deps["np"]
+    if prep is None:
+        prep = core.prepare_series(bars, include_long_mas=True)
     ser_cut = deps["r87"].build_series(bars, deps["ALL_MAS"])
     ch = deps["prepare_chart_arrays"](bars)
     n = len(bars)
     start_j = max(65, int(min_sig_idx))
     if start_j >= n:
-        return out if False else []
+        return []
     out: list[dict[str, Any]] = []
     for side in (1, -1):
         pvs = {p: deps["r87"].PairView(ser_cut, p[0], p[1], side) for p in deps["FIXED3_PAIRS"]}
@@ -1238,13 +1449,14 @@ def _scan_se2_2l3l_live(
             cm = float(ch["c"][j_c])
             risk = max(abs(cm - sl_p), 0.5 * atr_j, tick_size)
             sl_eff = (cm - risk) if side == 1 else (cm + risk)
+            rv_state = _compute_single_chart_river_state(prep, j_c, side)
             out.append({
                 "sym": sym, "symbol": sym, "name": name, "sector": sector,
                 "side": side, "entry_idx": j_c, "entry_ts": int(bars[j_c]["time"]),
                 "entry_time": bars[j_c].get("source_time", ""),
                 "entry_p": cm, "sl_p": sl_eff, "risk": risk, "tick_size": tick_size,
                 "pair": f"E2:{tf}({fp[0]}/{fp[1]})", "macro_tf": tf, "micro_tf": tf,
-                "branch": f"E2_{bg_r.get('layers', 2)}L", "river_state": "all_aligned_with_river",
+                "branch": f"E2_{bg_r.get('layers', 2)}L", "river_state": rv_state,
                 "signal_id": f"{sym}_E2_{tf}_{bars[j_c]['time']}_{side}",
             })
     return out
@@ -1335,6 +1547,8 @@ def _summarize_ledger(trades: list[dict[str, Any]], skipped_by_cap: int = 0) -> 
     gross_sum = round(sum(float(t["ret_r"]) for t in closed_pos), 2)
     net1_sum = round(sum(float(t["net_1t_r"]) for t in closed_pos), 2)
     net2_sum = round(sum(float(t["net_2t_r"]) for t in closed_pos), 2)
+    open_float_net2 = round(sum(float(t.get("net_2t_r") or 0.0) for t in open_pos), 2)
+    mtm_net2_sum = round(net2_sum + open_float_net2, 2)
     net2_avg = round(net2_sum / n_c, 3) if n_c > 0 else 0.0
     win_rate = round(sum(1 for t in closed_pos if float(t["net_2t_r"]) > 0) / n_c * 100.0, 1) if n_c > 0 else 0.0
 
@@ -1350,6 +1564,8 @@ def _summarize_ledger(trades: list[dict[str, Any]], skipped_by_cap: int = 0) -> 
         "gross_sum_r": gross_sum,
         "net1t_sum_r": net1_sum,
         "net2t_sum_r": net2_sum,
+        "open_float_net2t_r": open_float_net2,
+        "mtm_net2t_sum_r": mtm_net2_sum,
         "net2t_avg_r": net2_avg,
         "open_positions": sorted(open_pos, key=lambda x: int(x["signal_time"]), reverse=True),
         "closed_positions": sorted(closed_pos, key=lambda x: int(x["exit_close_ts"]), reverse=True),
@@ -1367,8 +1583,8 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
         "",
         "## 1. 独立策略影子账本 —— 2026-11-09 起前向样本外进度（Forward OOS >= 2026-11-09）",
         "",
-        "| 策略编号 | 角色说明 | 已平仓 / 目标 | 进度 | 在途(未保本) | 历史未保本峰值 | X-0 扣2t SumR | 严格因果 X-CH3 扣2t SumR |",
-        "| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| 策略编号 | 角色说明 | 冻结上线 | 已平仓 / 目标 | 在途(未保本) | X-0 扣2t SumR | 主离场 已平 (`在途浮盈`) -> **盯市 MtM** | 冻结后真前向 (平仓/MtM) |",
+        "| :--- | :--- | :---: | ---: | ---: | ---: | :---: | :---: |",
     ]
     strat_roles = {
         "Run48_Base": "现役双周期主干基线 (5 周期对)",
@@ -1385,13 +1601,19 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
         "U3-Wave_Tiered": "积木插件：单图 `10/30/60m` × B3_U3+River × C2分层(0.5~1.4x) × `X-CH3`",
         "P-G10m_StepBE_W25": "换装升级：10m 齿轮河内盘整(Tangle)+G1/G2前两档 × W25 × `X-CH3_StepBE` (Run 130 A2 · 原版 `P-G10m` 保留不动)",
         "P-G120_Tiered": "换装升级：120m 齿轮 × W25 × C2分层(0.5~1.4x) × `X-CH3` (原版 `P-G120` 保留不动并列对照)",
+        "ZP-5m10m_LC6": "零常数超短：自然微谷首恢复 × 低摩擦6品种 (`5m+10m · >=8t & cr<=18% · StepBE · D-68`)",
+        "Run48_D6_ContFail": "零常数分仓：实盘 5 周期对 × `Run48_D3` × `X-ContFail_D6` 二次延续失败平半保本+滚动 (`D-68`)",
+        "NR-P1_B3B_LC6": "H-30超短：`Pool 1 v2 (35-50-60)` × `B3B 青少年旺盛期` × 低摩擦6品种 (`3m+5m+10m · cr<=18% · StepBE · Run 135`)",
+        "NR-P3_Big_120m2d": "H-30大周期：`Pool 3 (10-20-35)` 趋势池 (`120m~2d · 全15品种 · StepBE · Run 135`)",
     }
     for code in STANDALONE_STRATEGIES_ORDER:
         s = payload["standalone_strategies"]["forward_since_2026_11_09"][code]
+        f_date = s.get("strategy_freeze_date", "2026-11-09")
         lines.append(
-            f"| `{code}` | {strat_roles[code]} | `{s['closed_count']} / {s['target_closed_trades']}` | `{s['progress_to_100_pct']:.1f}%` | "
-            f"`{s['open_count']} ({s['open_unbreakeven_count']})` | `{s['peak_unbreakeven_positions']}` | "
-            f"`{s['net2t_sum_r']:+.2f}R` | `{s.get('xch3_net2t_sum_r', 0.0):+.2f}R` |"
+            f"| `{code}` | {strat_roles[code]} | `{f_date}` | `{s['closed_count']} / {s['target_closed_trades']}` | "
+            f"`{s['open_count']} ({s['open_unbreakeven_count']})` | "
+            f"`{s['net2t_sum_r']:+.2f}R` | `{s.get('xch3_net2t_sum_r', 0.0):+.2f}R` (`{s.get('xch3_open_float_net2t_r', 0.0):+.2f}R`) -> **`{s.get('xch3_mtm_net2t_sum_r', 0.0):+.2f}R`** | "
+            f"`{s.get('post_freeze_xch3_closed_count', 0)}` 笔 / `{s.get('post_freeze_xch3_mtm_r', 0.0):+.2f}R` |"
         )
 
     lines.extend([
@@ -1468,18 +1690,33 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
         PROJECT_ROOT
         / "e08_backtest/runs/2026-11-17_130_P-G10m河内盘整与前两档过滤消融及帕累托前沿刷新_antigravity_explore/results_run130.json"
     )
+    r133_path = (
+        PROJECT_ROOT
+        / "e08_backtest/runs/2026-11-18_133_回调谷状态机次高谷底切分修复与零常数超短及Run48_D6立档_antigravity_explore/results_run133.json"
+    )
+    r135_path = (
+        PROJECT_ROOT
+        / "e08_backtest/runs/2026-11-18_135_Pool1状态机修复与Pool1至3三池同构扩展及跨池叠加接力回测_antigravity_explore/results_run135.json"
+    )
     hist_lb: dict[str, Any] = {}
     if r123_path.is_file():
         try:
             hist_lb.update(json.loads(r123_path.read_text(encoding="utf-8")).get("part2_leaderboard") or {})
         except Exception:
             pass
-    for extra_p in (r128_path, r129_path, r130_path):
+    for extra_p in (r128_path, r129_path, r130_path, r133_path):
         if extra_p.is_file():
             try:
                 hist_lb.update(json.loads(extra_p.read_text(encoding="utf-8")).get("standalone_strategies_d65") or {})
             except Exception:
                 pass
+    if r135_path.is_file():
+        try:
+            r135_doc = json.loads(r135_path.read_text(encoding="utf-8"))
+            hist_lb.update(r135_doc.get("pool_evals") or {})
+            hist_lb.update(r135_doc.get("standalone_strategies_d65") or {})
+        except Exception:
+            pass
 
     map_hist = {
         "Run48_Base": ("Active_Run48_X0", "现役双周期主干 (`X-0`)"),
@@ -1494,6 +1731,10 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
         "U3-Wave_Tiered": ("U3-Wave_Tiered", "日内 `10/30/60m` × `B3_U3+River` × `C2分层(0.5~1.4x)` × `X-CH3`"),
         "P-G10m_StepBE_W25": ("P-G10m_StepBE_W25", "10m 齿轮 `Tangle+G1/G2` × `W25` × `X-CH3_StepBE` (`Run 130 A2`)"),
         "P-G120_Tiered": ("P-G120_Tiered", "120m 三档齿轮 × `W25` × `C2分层(0.5~1.4x)` × `X-CH3`"),
+        "ZP-5m10m_LC6": ("ZP-5m10m_LC6", "零常数微谷恢复 × `LowCost6` (`5m+10m · StepBE · D-68`)"),
+        "Run48_D6_ContFail": ("Run48_D6_ContFail", "实盘 5 周期对 × `Run48_D3` × 零常数延续失败分仓滚动 (`D6`)"),
+        "NR-P1_B3B_LC6": ("NR-P1v2_B3B_LC6_Youth|StepBE", "H-30 `Pool 1 v2` × `B3B Youth` × `LowCost6` (`3m/5m/10m · StepBE`)"),
+        "NR-P3_Big_120m2d": ("P3|Big_120m_2d|StepBE", "H-30 `Pool 3 (10-20-35)` 中大周期 (`120m~2d · StepBE`)"),
     }
     lines = [
         "# 独立策略模拟账户年化、回撤与前向影子总榜（D-65 标准）",
@@ -1503,8 +1744,8 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
         "",
         "## 一、全历史回测 vs 前向样本外对照（`D-57` 真实成本与 `2 tick`）",
         "",
-        "| 策略代码 | 定位说明 | 历史跨度 (年) | 历史 N | 历史年化 (`D-57` / `2t`) | 历史最大回撤 | 胜率 / 盈亏比 | 前向 >=11-09 平仓(在途) | 前向 `X-CH3 / StepBE` (`2t SumR`) | 近 900 根 `X-CH3 / StepBE` (`2t SumR` · N) |",
-        "| :--- | :--- | ---: | ---: | :---: | ---: | :---: | ---: | ---: | ---: |",
+        "| 策略代码 | 定位说明 | 历史跨度 (年) | 历史 N | 历史年化 (`D-57` / `2t`) | 历史最大回撤 | 胜率 / 盈亏比 | 前向 >=11-09 平仓(在途) | 前向已平 / **盯市 MtM** (`2t SumR`) | 近 900 根已平 / **MtM** (`2t SumR` · N) |",
+        "| :--- | :--- | ---: | ---: | :---: | ---: | :---: | ---: | :---: | :---: |",
     ]
     for code in STANDALONE_STRATEGIES_ORDER:
         fwd = payload["standalone_strategies"]["forward_since_2026_11_09"][code]
@@ -1525,8 +1766,9 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
             wp_s = "—"
         lines.append(
             f"| `{code}` | {desc} | {span_s} | {hn_s} | {ann_s} | {dd_s} | {wp_s} | "
-            f"`{fwd['xch3_closed_count']} ({fwd['open_count']})` | `{fwd.get('xch3_net2t_sum_r', 0.0):+.2f}R` | "
-            f"`{rol.get('xch3_net2t_sum_r', 0.0):+.2f}R` (`{rol.get('xch3_closed_count', 0)}`) |"
+            f"`{fwd['xch3_closed_count']} ({fwd['open_count']})` | "
+            f"`{fwd.get('xch3_net2t_sum_r', 0.0):+.2f}R` / **`{fwd.get('xch3_mtm_net2t_sum_r', 0.0):+.2f}R`** | "
+            f"`{rol.get('xch3_net2t_sum_r', 0.0):+.2f}R` / **`{rol.get('xch3_mtm_net2t_sum_r', 0.0):+.2f}R`** (`{rol.get('xch3_closed_count', 0)}`) |"
         )
     lines.append("")
     return "\n".join(lines)
@@ -1560,8 +1802,8 @@ def update_shadow_strategy_ledgers(
 
     if all_bars_cache is None:
         all_bars_cache = {}
-    # Ensure required timeframes (including 1d and 2d for P-DRL, 120m for P-G120) are cached
-    needed_tfs = list(dict.fromkeys(list(config.get("timeframes", [])) + ["240m", "120m", "60m", "30m", "15m", "10m", "1d", "2d"]))
+    # Ensure required timeframes (including 1d and 2d for P-DRL/NR-P3, 3m for NR-P1, 120m for P-G120) are cached
+    needed_tfs = list(dict.fromkeys(list(config.get("timeframes", [])) + ["240m", "120m", "60m", "30m", "15m", "10m", "5m", "3m", "1d", "2d"]))
     max_load_bars = max(3000, lb + kline_len)
     for item in symbols:
         sym = item["symbol"]
@@ -1587,11 +1829,14 @@ def update_shadow_strategy_ledgers(
 
     for k_p, v_p in (("Drill1d2d->60m", 0), ("Drill1d2d->30m", 1), ("Drill1d2d->15m", 2), ("Single:120m", 0), ("Single:10m", 0), ("G10m_W25:10m", 0), ("G120_Tiered:120m", 0)):
         core.QUALITY_PRIO[k_p] = v_p
-    for tf_idx, tf_nm in enumerate(("1d", "240m", "120m", "60m", "30m", "15m", "10m")):
+    for tf_idx, tf_nm in enumerate(("2d", "1d", "240m", "120m", "60m", "30m", "15m", "10m", "5m", "3m")):
         core.QUALITY_PRIO[f"M1_Fan:{tf_nm}"] = tf_idx
         core.QUALITY_PRIO[f"M2_Chan:{tf_nm}"] = tf_idx
         core.QUALITY_PRIO[f"S-B1_W25:{tf_nm}"] = tf_idx
         core.QUALITY_PRIO[f"U3:{tf_nm}"] = tf_idx
+        core.QUALITY_PRIO[f"SubV:{tf_nm}"] = tf_idx
+        core.QUALITY_PRIO[f"P1B3B:{tf_nm}"] = tf_idx
+        core.QUALITY_PRIO[f"P3Big:{tf_nm}"] = tf_idx
 
     cands_r48_x0: list[dict[str, Any]] = []
     cands_r48_xch3: list[dict[str, Any]] = []
@@ -1621,11 +1866,11 @@ def update_shadow_strategy_ledgers(
         tick = core.get_symbol_tick(sym)
         sec = core.get_symbol_sector(sym)
 
-        # Precompute shared Run 121/124/125 chart context & B2_SB1 candidates once per (sym, tf)
+        # Precompute shared Run 121/124/125/133/135 chart context & B2_SB1 candidates once per (sym, tf)
         micro_lego_ctx: dict[str, dict[str, Any]] = {}
         micro_sb1_raw: dict[str, dict[int, list[tuple[int, str, float, float, float, float, int, str]]]] = {}
         micro_min_idx: dict[str, int] = {}
-        for m_tf in ("120m", "60m", "30m", "15m", "10m"):
+        for m_tf in ("2d", "1d", "240m", "120m", "60m", "30m", "15m", "10m", "5m", "3m"):
             m_bars = [b for b in (all_bars_cache.get((sym, m_tf)) or []) if b.get("is_complete", True)]
             if len(m_bars) >= 140:
                 ctx_m = _prepare_micro_lego_ctx(m_bars, tick)
@@ -1683,6 +1928,14 @@ def update_shadow_strategy_ledgers(
                 sim_xch3 = simulate_shadow_exit(sig_ext, "X-CH3", pm, ds_m, pM_closed, m2M, enable_live_tail=True)
                 cands_r48_x0.append(_clean_for_k1_filter({**sig_ext, **sim_x0}))
                 cands_r48_xch3.append(_clean_for_k1_filter({**sig_ext, **sim_xch3}))
+
+                sp_r48_d6 = spec_by_name.get("Run48_D6_ContFail")
+                if sp_r48_d6 is not None:
+                    sim_r48_d6 = simulate_shadow_exit(
+                        sig_ext, sp_r48_d6["primary_exit"], pm, ds_m, pM_closed, m2M, enable_live_tail=True
+                    )
+                    plugin_cands_x0["Run48_D6_ContFail"].append(_clean_for_k1_filter({**sig_ext, **sim_x0}))
+                    plugin_cands_xprimary["Run48_D6_ContFail"].append(_clean_for_k1_filter({**sig_ext, **sim_r48_d6}))
 
             sigs_h05 = _scan_eh05_deep_fan_only(
                 pM, pm, ds_m, mp, mtf, utf, sym, name, sec, tick, min_sig_idx=min_sig_idx
@@ -1795,7 +2048,7 @@ def update_shadow_strategy_ledgers(
                 cands_mchan_x0.append(_clean_for_k1_filter({**sig_c, **simulate_shadow_exit(sig_c, "X-0", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
                 cands_mchan_xch3.append(_clean_for_k1_filter({**sig_c, **simulate_shadow_exit(sig_c, "X-CH3", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
 
-            for sig_e2 in _scan_se2_2l3l_live(bars_m, tf_m, sym, name, sec, tick, min_sig_idx=min_idx_m):
+            for sig_e2 in _scan_se2_2l3l_live(bars_m, tf_m, sym, name, sec, tick, min_sig_idx=min_idx_m, prep=prep_m):
                 cands_se2_x0.append(_clean_for_k1_filter({**sig_e2, **simulate_shadow_exit(sig_e2, "X-0", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
                 cands_se2_xch3.append(_clean_for_k1_filter({**sig_e2, **simulate_shadow_exit(sig_e2, "X-CH3", prep_m, bars_m, prep_m, m2M_m, enable_live_tail=True)}))
 
@@ -1804,10 +2057,10 @@ def update_shadow_strategy_ledgers(
             bars_b1 = [b for b in (all_bars_cache.get((sym, tf_b1)) or []) if b.get("is_complete", True)]
             if len(bars_b1) < 70:
                 continue
-            prep_b1 = core.prepare_series(bars_b1, include_long_mas=False)
+            prep_b1 = core.prepare_series(bars_b1, include_long_mas=True)
             min_idx_b1 = _pinned_min_sig_idx(bars_b1, lb)
             m2M_b1 = list(range(len(bars_b1)))
-            for sig_b1 in _scan_sb1_intra_live(bars_b1, tf_b1, sym, name, sec, tick, min_sig_idx=min_idx_b1):
+            for sig_b1 in _scan_sb1_intra_live(bars_b1, tf_b1, sym, name, sec, tick, min_sig_idx=min_idx_b1, prep=prep_b1):
                 cands_sb1_x0.append(_clean_for_k1_filter({**sig_b1, **simulate_shadow_exit(sig_b1, "X-0", prep_b1, bars_b1, prep_b1, m2M_b1, enable_live_tail=True)}))
                 cands_sb1_xch3.append(_clean_for_k1_filter({**sig_b1, **simulate_shadow_exit(sig_b1, "X-CH3", prep_b1, bars_b1, prep_b1, m2M_b1, enable_live_tail=True)}))
 
@@ -1858,6 +2111,33 @@ def update_shadow_strategy_ledgers(
                         pair_prefix="G120_Tiered",
                         sig_tag="PG120T",
                     )
+                elif sname == "ZP-5m10m_LC6":
+                    sigs_p = _scan_zp_subvalley_lc6_live(
+                        ctx_p,
+                        tf_p,
+                        sym,
+                        name,
+                        sec,
+                        min_sig_idx=micro_min_idx[tf_p],
+                    )
+                elif sname == "NR-P1_B3B_LC6":
+                    sigs_p = _scan_nr_p1_b3b_lc6_live(
+                        ctx_p,
+                        tf_p,
+                        sym,
+                        name,
+                        sec,
+                        min_sig_idx=micro_min_idx[tf_p],
+                    )
+                elif sname == "NR-P3_Big_120m2d":
+                    sigs_p = _scan_nr_p3_big_live(
+                        ctx_p,
+                        tf_p,
+                        sym,
+                        name,
+                        sec,
+                        min_sig_idx=micro_min_idx[tf_p],
+                    )
                 else:
                     sigs_p = []
                 for sig_p in sigs_p:
@@ -1880,7 +2160,7 @@ def update_shadow_strategy_ledgers(
     acc_h05_x0, _ = core.filter_risk_budget_portfolio(cands_h05_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_drl_x0, _ = core.filter_risk_budget_portfolio(cands_drl_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_g10m_x0, _ = core.filter_risk_budget_portfolio(cands_g10m_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
-    acc_se2_x0, _ = core.filter_risk_budget_portfolio(cands_se2_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_se2_x0, _ = core.filter_risk_budget_portfolio(cands_se2_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river="none")
     acc_sb1_x0, _ = core.filter_risk_budget_portfolio(cands_sb1_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river="none")
     acc_mfan_x0, _ = core.filter_risk_budget_portfolio(cands_mfan_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_mchan_x0, _ = core.filter_risk_budget_portfolio(cands_mchan_x0, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
@@ -1890,7 +2170,7 @@ def update_shadow_strategy_ledgers(
     acc_h05_xch3, _ = core.filter_risk_budget_portfolio(cands_h05_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_drl_xch3, _ = core.filter_risk_budget_portfolio(cands_drl_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_g10m_xch3, _ = core.filter_risk_budget_portfolio(cands_g10m_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
-    acc_se2_xch3, _ = core.filter_risk_budget_portfolio(cands_se2_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
+    acc_se2_xch3, _ = core.filter_risk_budget_portfolio(cands_se2_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river="none")
     acc_sb1_xch3, _ = core.filter_risk_budget_portfolio(cands_sb1_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river="none")
     acc_mfan_xch3, _ = core.filter_risk_budget_portfolio(cands_mfan_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
     acc_mchan_xch3, _ = core.filter_risk_budget_portfolio(cands_mchan_xch3, scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_cr)
@@ -1920,11 +2200,12 @@ def update_shadow_strategy_ledgers(
     for sp in SHADOW_PLUGIN_SPECS:
         sname = sp["strategy"]
         skip_mode = str(sp.get("skip_counter_river") or "none")
+        min_st = float(sp.get("min_stop_ticks_small", small_min_stop_ticks))
         acc_p_x0, _ = core.filter_risk_budget_portfolio(
-            plugin_cands_x0[sname], scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_mode
+            plugin_cands_x0[sname], scheme="A0_K1_1R", small_min_stop_ticks=min_st, skip_counter_river=skip_mode
         )
         acc_p_pr, _ = core.filter_risk_budget_portfolio(
-            plugin_cands_xprimary[sname], scheme="A0_K1_1R", small_min_stop_ticks=small_min_stop_ticks, skip_counter_river=skip_mode
+            plugin_cands_xprimary[sname], scheme="A0_K1_1R", small_min_stop_ticks=min_st, skip_counter_river=skip_mode
         )
         standalone_map_x0[sname] = acc_p_x0
         standalone_map_xch3[sname] = acc_p_pr
@@ -1940,6 +2221,8 @@ def update_shadow_strategy_ledgers(
         sum_roll_xch3 = _summarize_ledger(s_trades_xch3)
         sum_roll_x0["xch3_closed_count"] = sum_roll_xch3["closed_count"]
         sum_roll_x0["xch3_net2t_sum_r"] = sum_roll_xch3["net2t_sum_r"]
+        sum_roll_x0["xch3_open_float_net2t_r"] = sum_roll_xch3["open_float_net2t_r"]
+        sum_roll_x0["xch3_mtm_net2t_sum_r"] = sum_roll_xch3["mtm_net2t_sum_r"]
         sum_roll_x0["xch3_net2t_avg_r"] = sum_roll_xch3["net2t_avg_r"]
         standalone_rolling[s_code] = sum_roll_x0
 
@@ -1947,9 +2230,23 @@ def update_shadow_strategy_ledgers(
         fwd_s_xch3 = [t for t in s_trades_xch3 if int(t["entry_close_ts"]) >= FORWARD_FREEZE_TS]
         sum_fwd_x0 = _summarize_ledger(fwd_s)
         sum_fwd_xch3 = _summarize_ledger(fwd_s_xch3)
+        f_date = STRATEGY_FREEZE_DATES.get(s_code, FORWARD_FREEZE_DATE)
+        f_ts = int(dt.datetime.strptime(f_date, "%Y-%m-%d").replace(tzinfo=dt.timezone.utc).timestamp())
+        post_xch3 = [t for t in s_trades_xch3 if int(t["entry_close_ts"]) >= f_ts]
+        sum_post_xch3 = _summarize_ledger(post_xch3)
+
         sum_fwd_x0["xch3_closed_count"] = sum_fwd_xch3["closed_count"]
         sum_fwd_x0["xch3_net2t_sum_r"] = sum_fwd_xch3["net2t_sum_r"]
+        sum_fwd_x0["xch3_open_float_net2t_r"] = sum_fwd_xch3["open_float_net2t_r"]
+        sum_fwd_x0["xch3_mtm_net2t_sum_r"] = sum_fwd_xch3["mtm_net2t_sum_r"]
         sum_fwd_x0["xch3_net2t_avg_r"] = sum_fwd_xch3["net2t_avg_r"]
+        sum_fwd_x0["strategy_freeze_date"] = f_date
+        sum_fwd_x0["strategy_freeze_ts"] = f_ts
+        sum_fwd_x0["post_freeze_xch3_closed_count"] = sum_post_xch3["closed_count"]
+        sum_fwd_x0["post_freeze_xch3_open_count"] = sum_post_xch3["open_count"]
+        sum_fwd_x0["post_freeze_xch3_open_float_net2t_r"] = sum_post_xch3["open_float_net2t_r"]
+        sum_fwd_x0["post_freeze_xch3_net2t_sum_r"] = sum_post_xch3["net2t_sum_r"]
+        sum_fwd_x0["post_freeze_xch3_mtm_r"] = sum_post_xch3["mtm_net2t_sum_r"]
         standalone_forward[s_code] = sum_fwd_x0
 
     # Multi-strategy separate-slot portfolio ledgers under D-56 (no X-M20; Primary = Core3 x X-CH3 strict causal x Cap 7, Control = Core3 x X-0 x Cap 7)

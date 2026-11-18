@@ -99,25 +99,17 @@
   function inTimeWindow(c, winKey, maxTs) {
     const days = WIN_DAYS[winKey] || 0;
     if (!days || !maxTs) return true;
-    if (c.id === state.curId || c.status === 'judged' || position(c)?.status === 'open') return true;
+    if (c.id === state.curId || c.status === 'judged' || (state.filters.track === 'all' && position(c)?.status === 'open')) return true;
     return Number(c.signal_time || 0) >= maxTs - days * 86400;
+  }
+  function strategyNames() {
+    const shadow = state.shadow || {};
+    if (!shadow.review_memberships) return [];
+    return [...new Set([...Object.values(shadow.scopes || {}).flat().map(x => x.name), ...Object.keys(shadow.review_memberships || {})].filter(Boolean))];
   }
   function matchTrack(c, trk) {
     if (!trk || trk === 'all') return true;
-    if (trk === 'r48') return !c.is_3gear_entry && !c.is_h05_entry && !c.is_drl_entry && !c.is_se2_entry && !c.is_sb1_entry && !c.is_mfan_entry && !c.is_mchan_entry;
-    if (trk === '3gear') return Boolean(c.is_3gear_entry);
-    if (trk === 'g1') return Boolean(c.is_3gear_entry) && Number(c.gear) === 1;
-    if (trk === 'g2') return Boolean(c.is_3gear_entry) && Number(c.gear) === 2;
-    if (trk === 'g3') return Boolean(c.is_3gear_entry) && Number(c.gear) === 3;
-    if (trk === 'h05') return Boolean(c.is_h05_entry);
-    if (trk === 'g10m') return Boolean(c.is_g10m_entry);
-    if (trk === 'drl') return Boolean(c.is_drl_entry);
-    if (trk === 'se2') return Boolean(c.is_se2_entry);
-    if (trk === 'sb1') return Boolean(c.is_sb1_entry);
-    if (trk === 'mfan') return Boolean(c.is_mfan_entry);
-    if (trk === 'mchan') return Boolean(c.is_mchan_entry);
-    if (trk === 'cap7') return Boolean(c.in_core3_cap7 || c.result?.in_core3_cap7);
-    return true;
+    return (state.membershipSets?.get(trk) || new Set()).has(c.card_id || c.id);
   }
   function visible() {
     const f = state.filters, cards = state.list?.cards || [], q = String(f.q || '').trim().toLowerCase(), maxTs = maxCardTime(cards);
@@ -127,7 +119,7 @@
       && (f.dir === 'all' || c.direction === f.dir)
       && (f.status === 'all' || c.status === f.status || c.id === state.curId)
       && (f.symbol === 'all' || c.symbol === f.symbol)
-      && (f.pos === 'all' || (f.pos === 'none' ? !position(c) : position(c)?.status === f.pos)));
+      && (f.track !== 'all' || f.pos === 'all' || (f.pos === 'none' ? !position(c) : position(c)?.status === f.pos)));
   }
 
   const normSym = s => String(s || '').replace(/^tianqin:/i, '').trim();
@@ -183,6 +175,10 @@
       state.ledgerRows = led?.rows || [];
       state.ledgerBySignal = Object.fromEntries(state.ledgerRows.filter(r => r.signal_id).map(r => [r.signal_id, r]));
     } catch (_) { /* the queue still works without the ledger */ }
+    try {
+      state.shadow = await api('/api/live-monitor/shadow-ledgers');
+      state.membershipSets = new Map(Object.entries(state.shadow?.review_memberships || {}).map(([name, ids]) => [name, new Set(ids)]));
+    } catch (_) { state.shadow = null; state.membershipSets = new Map(); }
     renderBadge(); if (state.on) renderQueue();
     root.ResearchUI?.redrawModelSignals?.();
   }
@@ -208,12 +204,12 @@
     const symbols = [...new Set(winPool.map(c => c.symbol))].sort();
     let h = `<div class="mr-queue-head"><span class="mr-tabs"><button type="button" class="on">Review <span class="mr-zh">复盘</span></button><button type="button" data-mr-act="ledger-page" title="虚拟持仓整页看板">Paper ledger <span class="mr-zh">虚拟持仓</span></button></span><button type="button" class="quiet-btn" data-mr-act="refresh" title="刷新">↻</button></div>
       ${state.error ? `<div class="mr-error" role="alert">${esc(state.error)}</div>` : ''}
-      ${ledgerSummary()}
+      ${f.track === 'all' ? ledgerSummary() : ''}
       ${intuitionSummary()}
-      <label class="mr-hint"><input type="checkbox" data-mr-showpos ${state.showPos ? 'checked' : ''}> 显示虚拟持仓 / 盈亏（历史底池 ${all.length} 张供右侧统计，队列默认只看近7天 + 在途持仓）</label>
+      ${f.track === 'all' ? `<label class="mr-hint"><input type="checkbox" data-mr-showpos ${state.showPos ? 'checked' : ''}> 显示 Run48 虚拟持仓 / 盈亏（历史底池 ${all.length} 张供右侧统计，队列默认只看近7天 + 在途持仓）</label>` : ''}
       <div class="mr-seg">${seg('win', '3d', '3d', '近3天', countWin('3d'))}${seg('win', '7d', '7d', '近7天', countWin('7d'))}${seg('win', '14d', '14d', '近14天', countWin('14d'))}${seg('win', '30d', '30d', '近30天', countWin('30d'))}${seg('win', 'all', 'All', '', countWin('all'))}</div>
-      <label class="mr-hint" for="mrStrategyFilter">选择策略</label><select id="mrStrategyFilter" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option><option value="r48" ${f.track === 'r48' ? 'selected' : ''}>⚡R48 · 现役S3 (${countTrk('r48')})</option><option value="3gear" ${f.track === '3gear' ? 'selected' : ''}>⚙️3Gear · 三档齿轮 (${countTrk('3gear')})</option><option value="h05" ${f.track === 'h05' ? 'selected' : ''}>🌿H05 · 深扇区 (${countTrk('h05')})</option><option value="g10m" ${f.track === 'g10m' ? 'selected' : ''}>⏱️10m · 10m齿轮 (${countTrk('g10m')})</option><option value="drl" ${f.track === 'drl' ? 'selected' : ''}>🎯DRL · 下钻 (${countTrk('drl')})</option><option value="se2" ${f.track === 'se2' ? 'selected' : ''}>📐S-E2 · 严选 (${countTrk('se2')})</option><option value="sb1" ${f.track === 'sb1' ? 'selected' : ''}>⚡S-B1 · 日内 (${countTrk('sb1')})</option><option value="mfan" ${f.track === 'mfan' ? 'selected' : ''}>🌈M1 · 扇形 (${countTrk('mfan')})</option><option value="mchan" ${f.track === 'mchan' ? 'selected' : ''}>🛤️M2 · 轨道 (${countTrk('mchan')})</option><option value="cap7" ${f.track === 'cap7' ? 'selected' : ''}>🛡️Cap7 · 主组合 (${countTrk('cap7')})</option><option value="g1" ${f.track === 'g1' ? 'selected' : ''}>G1 · MA10 (${countTrk('g1')})</option><option value="g2" ${f.track === 'g2' ? 'selected' : ''}>G2 · MA20 (${countTrk('g2')})</option><option value="g3" ${f.track === 'g3' ? 'selected' : ''}>G3 · MA35 (${countTrk('g3')})</option></select>
-      <div class="mr-seg">${seg('pos', 'all', 'All', '', null)}${seg('pos', 'open', 'Open', '持仓中', count(c => position(c)?.status === 'open'))}${seg('pos', 'closed', 'Closed', '已平', count(c => position(c)?.status === 'closed'))}${seg('pos', 'none', 'None', '未入账', count(c => !position(c)))}</div>
+      <label class="mr-hint" for="mrStrategyFilter">选择策略</label><div class="mr-hint">${state.shadow?.review_memberships ? '按独立策略账本成员筛选现有复盘卡；卡片可能不覆盖全部交易，完整明细请打开虚拟持仓。不同策略可能包含同一事件。' : '策略成员数据不可用；请重启研究台服务后刷新。'}</div><select id="mrStrategyFilter" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部事件 (${countTrk('all')})</option>${strategyNames().map(name => `<option value="${esc(name)}" ${f.track === name ? 'selected' : ''}>${esc(name)} (${countTrk(name)})</option>`).join('')}</select>
+      ${f.track === 'all' ? `<div class="mr-seg">${seg('pos', 'all', 'All', '', null)}${seg('pos', 'open', 'Open', '持仓中', count(c => position(c)?.status === 'open'))}${seg('pos', 'closed', 'Closed', '已平', count(c => position(c)?.status === 'closed'))}${seg('pos', 'none', 'None', '未入账', count(c => !position(c)))}</div>` : ''}
       <div class="mr-seg">${seg('dir', 'all', 'All', '', winPool.length)}${seg('dir', 'long', 'Long', '多', count(c => c.direction === 'long'))}${seg('dir', 'short', 'Short', '空', count(c => c.direction === 'short'))}</div>
       <div class="mr-seg">${seg('status', 'todo', 'Unmarked', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', 'Noted', '已评/备注', count(c => c.status === 'noted'))}${seg('status', 'judged', 'Bookmarked', '📌有疑问', count(c => c.status === 'judged'))}${seg('status', 'all', 'All', '', null)}</div>
       <input type="search" class="mr-search" data-mr-search value="${esc(f.q || '')}" placeholder="⌕ 搜索品种、代码或周期 · search" autocomplete="off">
@@ -223,13 +219,14 @@
     for (const c of rows) {
       const d = wallDt(c.signal_time).slice(0, 10);
       if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
-      const res = state.showPos ? positionBadge(c) : '';
+      const res = state.showPos && f.track === 'all' ? positionBadge(c) : '';
       const tTag = c.timing === 'pre_exit' ? '⚡盘中 ' : (c.timing === 'post_exit' ? '📋盘后 ' : '');
       const hTag = c.hypothesis_id ? `[${c.hypothesis_id}] ` : '';
       const qTip = tTag + hTag + (c.note || (c.reasons || []).join(' · '));
       const qBadge = c.status === 'judged' ? `<span title="${esc(qTip || '已标记有疑问')}">${c.timing === 'pre_exit' ? '⚡📌' : '📌'}</span>` : '';
       const npBadge = c.is_climax_non_pouch ? `<span class="down" title="⚠️ 大开口非鼓包倒挂 (E_B1c)：前15根张口 ${c.recent_peak_g5_10 ?? ''}ATR ≥ 1.2，当前 MA5/10 倒挂 ${c.g5_10 ?? ''}ATR < -0.10 且无 MA20 次级鼓包">⚠️非鼓包</span> ` : '';
       const mcBadge = c.is_micro_ma20_35_counter ? `<span class="down" title="⚠️ 微观MA20/35逆势坚决 (H-08)：当前微观 d20_35=${c.micro_d20_35 ?? ''}ATR < -0.20, s20_5=${c.micro_s20_5 ?? ''}ATR < -0.20, s35_5=${c.micro_s35_5 ?? ''}ATR < -0.05">⚠️逆势20/35</span> ` : '';
+      const wobBadge = c.is_terminal_char1_wobble ? `<span class="down" title="⚠️ 趋势末端快线退窗摇摆 (H-31 Char1)：B10=${c.bf_m10_atr ?? '—'}ATR · B5=${c.bf_m5_atr ?? '—'}ATR · 间距留存=${c.g10_20_ret_ratio ?? '—'}；单K即可翻转快线斜率，宜防末端震荡/先锁利等慢线S">⚠️末端摇摆</span> ` : '';
       const cap7Badge = (c.in_core3_cap7 || c.result?.in_core3_cap7) ? `<span class="up" style="color:#60a5fa" title="🛡️ 入选主组合 PORT_Core3_XCH3_Cap7">🛡️Cap7</span> ` : '';
       const h05Badge = c.is_h05_entry ? `<span class="up" style="color:#6ee7b7" title="🌿 P-H05 深扇区突破入场 (${c.h05_branch || 'H05'})">🌿H05</span> ` : '';
       const g10mBadge = c.is_g10m_entry ? `<span class="up" style="color:#fcd34d" title="⏱️ P-G10m 单图10m齿轮入场">⏱️10m</span> ` : '';
@@ -241,7 +238,7 @@
       const gBadge = c.is_3gear_entry ? `<span class="up" title="⚙️ Run 56 单图10均线三档齿轮 (${c.gear_label || '三档'} · ${c.gear_branch || ''} · 距载体=${c.open_dist_c0 ?? '—'}ATR)">${esc(c.gear_label || '⚙️三档')}</span> ` : '';
       list += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
         <span class="mr-time">${esc(wallDt(c.signal_time).slice(11))}</span>
-        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${h05Badge}${g10mBadge}${drlBadge}${se2Badge}${sb1Badge}${mfanBadge}${mchanBadge}${gBadge}${npBadge}${mcBadge}${esc(pairText(c))}</span></span>
+        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${h05Badge}${g10mBadge}${drlBadge}${se2Badge}${sb1Badge}${mfanBadge}${mchanBadge}${gBadge}${npBadge}${mcBadge}${wobBadge}${esc(pairText(c))}</span></span>
         <span class="mr-state">${qBadge}${c.entry_rating || c.exit_rating ? `<span class="mr-q-rate" title="入场 / 离场评价">入${ratingShort(c.entry_rating) || '–'}出${ratingShort(c.exit_rating) || '–'}</span>` : ''}${c.nicetrend ? `<span class="up" title="已在 ${esc(c.nicetrend)}"> ✓NT</span>` : ''}<span class="mr-dot ${c.label || ''}"></span>${c.status === 'filed' ? ' ✓' : ''}<br>${res}</span></button>`;
     }
     if (!rows.length) list += `<div class="empty-copy">${state.list ? '当前筛选下没有事件 · Nothing for this filter' : '正在读取…'}</div>`;
@@ -780,7 +777,7 @@
   }
   // Full-page paper-ledger dashboard (like the mockup's Paper ledger tab) over the workspace; Esc / ✕ returns to the review.
   async function openLedgerPage() {
-    state.ledgerPage = true; renderLedgerPage();
+    state.ledgerPage = true; root.PaperLedgerUI?.selectStrategy?.(state.filters.track === 'all' ? '__main__' : state.filters.track); renderLedgerPage();
     try { state.ledgerData = { ...(await apiCached('/api/live-monitor/ledger')) }; state.ledgerError = null;
       try { state.ledgerData.shadow = await api('/api/live-monitor/shadow-ledgers'); } catch (_) { /* server not restarted yet: no shadow section */ }
       if ((!state.ledgerData.shadow || !state.ledgerData.shadow.portfolios) && state.list?.shadow_summary) {
@@ -790,7 +787,7 @@
     catch (err) { state.ledgerError = err.message; }
     if (state.ledgerPage) renderLedgerPage();
   }
-  function closeLedgerPage() { state.ledgerPage = false; renderLedgerPage(); }
+  function closeLedgerPage() { state.ledgerPage = false; renderLedgerPage(); if (state.on) renderQueue(); }
   function renderLedgerPage() {
     const box = $('modelReviewLedgerPage');
     if (!box) return;
@@ -801,10 +798,21 @@
         <button type="button" class="secondary-btn" data-mr-act="ledger-close">✕ 返回复盘 (Esc)</button></div>
       <div id="modelReviewLedgerBody" class="pl-root">${state.ledgerError ? '<div class="mr-error">虚拟持仓读取失败：' + esc(state.ledgerError) + '</div>' : ''}</div>`;
     if (state.ledgerError) return;
-    root.PaperLedgerUI?.render?.($('modelReviewLedgerBody'), state.ledgerData || null, { onOpen: sid => {
-      const card = (state.list?.cards || []).find(c => (c.pairs || []).some(p => p.signal_id === sid));
-      if (!card) { toast('这笔交易的信号不在当前列表里'); return; }
-      closeLedgerPage(); state.filters.win = 'all'; state.filters.track = 'all'; state.filters.status = 'all'; state.filters.pos = 'all';
+    root.PaperLedgerUI?.render?.($('modelReviewLedgerBody'), state.ledgerData || null, { loadStrategy: name => api('/api/live-monitor/shadow-ledgers?strategy=' + encodeURIComponent(name)), onSelectStrategy: name => { state.filters.track = name === '__main__' ? 'all' : name; }, onOpen: async (sid, row) => {
+      const card = (state.list?.cards || []).find(c => c.id === sid || c.card_id === sid || (c.pairs || []).some(p => p.signal_id === sid));
+      if (!card) {
+        const ui = root.ResearchUI || {}, symbol = row?.symbol, tf = row?.timeframe;
+        const wall = String(row?.signal_source_time || row?.entry_dt || '').slice(0, 19).replace(' ', 'T');
+        const parsed = wall ? Date.parse(wall + 'Z') / 1000 : NaN;
+        const time = Number.isFinite(parsed) ? parsed : Number(row?.signal_time || row?.entry_time);
+        if (!symbol || !tf || !Number.isFinite(time) || time <= 0) { toast('没有复盘卡，且缺少定位行情所需的品种、周期或时间'); return; }
+        closeLedgerPage();
+        if (state.on && !(await exit())) return;
+        await ui.selectContract?.(symbol.startsWith('tianqin:') ? symbol : 'tianqin:' + symbol);
+        await ui.selectTimeframe?.(tf); ui.jumpChartToTime?.(time);
+        toast('该交易没有复盘卡，已定位到行情图'); return;
+      }
+      closeLedgerPage(); state.filters.win = 'all'; state.filters.status = 'all'; state.filters.pos = 'all';
       if (state.on) void openCard(card.id); else void enter(card.id);
     } });
   }
@@ -813,7 +821,7 @@
     if (!rows.length) return '';
     const wins = closed.filter(r => Number(r.ret_r) > 0).length, sum = closed.reduce((a, r) => a + Number(r.ret_r), 0);
     const pcts = closed.map(r => root.PaperLedgerUI?.pctOf?.(r, 'gross')).filter(Number.isFinite), sumPct = pcts.reduce((a, v) => a + v, 0);
-    return `<div class="mr-hint">虚拟持仓 · ${rows.length - closed.length} 持 / ${closed.length} 平 · 胜率 ${closed.length ? (wins / closed.length * 100).toFixed(1) : '—'}% · 合计 ${fmtR(sum)}${pcts.length ? ` · ${fmtPct(sumPct)}` : ''}</div>`;
+    return `<div class="mr-hint">Run48 虚拟持仓 · ${rows.length - closed.length} 持 / ${closed.length} 平 · 胜率 ${closed.length ? (wins / closed.length * 100).toFixed(1) : '—'}% · 合计 ${fmtR(sum)}${pcts.length ? ` · ${fmtPct(sumPct)}` : ''}</div>`;
   }
   function intuitionSummary() {
     const st = state.list?.intuition_stats;
@@ -844,6 +852,10 @@
     const isMicroCounter = Boolean(fp.is_micro_ma20_35_counter || ev.is_micro_ma20_35_counter);
     const microCounterBanner = isMicroCounter
       ? ` <span class="mr-badge down" style="border:1px solid #e05252;color:#ff8080;background:rgba(224,82,82,0.14)" title="H-08 候选风险标签：微观 MA20/35 反向排列 d20_35=${fp.micro_d20_35 ?? ev.micro_d20_35 ?? '<-0.20'}ATR 且双线坚决逆行 s20_5=${fp.micro_s20_5 ?? ev.micro_s20_5 ?? '<-0.20'}ATR, s35_5=${fp.micro_s35_5 ?? ev.micro_s35_5 ?? '<-0.05'}ATR（全历史 243 笔净亏 -46.49R，S3 池 118 笔净亏 -20.02R，Ex-IM 净亏 -22.68R）">⚠️ 微观MA20/35逆势坚决</span>`
+      : '';
+    const isTermWobble = Boolean(fp.is_terminal_char1_wobble || ev.is_terminal_char1_wobble);
+    const wobbleBanner = isTermWobble
+      ? ` <span class="mr-badge down" style="border:1px solid #f59e0b;color:#fcd34d;background:rgba(245,158,11,0.16)" title="H-31 Char1 末端退窗缓冲耗尽：B10=${fp.bf_m10_atr ?? ev.bf_m10_atr ?? '—'}ATR · B5=${fp.bf_m5_atr ?? ev.bf_m5_atr ?? '—'}ATR · 间距留存=${fp.g10_20_ret_ratio ?? ev.g10_20_ret_ratio ?? '—'}（旧趋势极值追平退窗位，单K即可翻转快线斜率；前单遇1.5R~3.0R盲区宜收紧止损，空仓宜等慢线S或NR X1d）">⚠️ 末端单K摇摆 (Char1)</span>`
       : '';
     const is3Gear = Boolean(fp.is_3gear_entry || ev.is_3gear_entry);
     const gearBanner = is3Gear
@@ -882,7 +894,7 @@
       ? ` <span class="mr-badge up" style="border:1px solid #3b82f6;color:#60a5fa;background:rgba(59,130,246,0.14)" title="入选主组合 PORT_Core3_XCH3_Cap7 (Run48 + P-G120 + P-H05 顶格7并发)">🛡️Cap7主组合</span>`
       : '';
     el.innerHTML = `<strong>🧭 ${esc(shortName(ev.name))} · ${esc(ev.micro_tf)}</strong>${state.mainIsMicro ? '' : ` <span class="mr-blind">Main chart 主图 = ${esc(mainTf)} (T 换回)</span>`}
-      ${dirTag(ev.direction, 'Long 做多', 'Short 做空')}${gearBanner}${h05Banner}${g10mBanner}${drlBanner}${se2Banner}${sb1Banner}${mfanBanner}${mchanBanner}${cap7Banner}${nonPouchBanner}${microCounterBanner}
+      ${dirTag(ev.direction, 'Long 做多', 'Short 做空')}${gearBanner}${h05Banner}${g10mBanner}${drlBanner}${se2Banner}${sb1Banner}${mfanBanner}${mchanBanner}${cap7Banner}${nonPouchBanner}${microCounterBanner}${wobbleBanner}
       <span>Trigger 触发 ${esc(wallDt(ev.signal_time))} · ${esc(pairText(ev))}</span>
       <button type="button" class="quiet-btn" data-mr-act="help" title="快捷键 ?">? 快捷键</button>
       <button type="button" class="quiet-btn" data-mr-act="exit">✕ Exit 退出模型复盘</button>${state.helpOpen ? HELP : ''}`;
@@ -931,6 +943,7 @@
       ['↳ 逆大河×初拐空间 (is_surge=False)', rComp.counter_river_early],
       ['⚠️ 大开口非鼓包倒挂 (E_B1c)', rComp.climax_non_pouch],
       ['⚠️ 微观MA20/35逆势坚决 (H-08)', rComp.micro_ma20_35_counter],
+      ['⚠️ 末端快线退窗摇摆 (H-31 Char1)', rComp.terminal_char1_wobble],
       ['⚙️ 单图/下钻三档齿轮 (Run 56)', rComp.three_gear_entry],
     ].map(([lbl, s]) => s ? `<tr><td>${lbl}</td><td>${s.n}</td><td>${s.win_rate}%</td><td class="${s.avg_r >= 0 ? 'up' : 'down'}">${fmtR(s.avg_r)}±${Number(s.se_r || 0).toFixed(2)}</td><td>${fmtR(s.sum_r)} (${s.winners_n}赢/${fmtR(s.winners_sum_r)})</td></tr>` : '').join('');
     const surgeBadge = fp?.is_surge != null ? ` · is_surge=<b>${fp.is_surge ? 'True(急涨)' : 'False(初拐)'}</b>` : '';
@@ -940,8 +953,13 @@
     const mcBadge = fp?.is_micro_ma20_35_counter
       ? ` · <b class="down">⚠️ 微观MA20/35逆势坚决 (d20_35=${esc(fp.micro_d20_35)}ATR, s20_5=${esc(fp.micro_s20_5)}ATR, s35_5=${esc(fp.micro_s35_5)}ATR)</b>`
       : (fp?.micro_d20_35 != null ? ` · micro_d20_35=${esc(fp.micro_d20_35)}ATR` : '');
+    const wobFpBadge = fp?.is_terminal_char1_wobble
+      ? ` · <b class="down" style="color:#f59e0b">⚠️ 末端单K摇摆 (Char1: B10=${esc(fp.bf_m10_atr ?? '—')}ATR, B5=${esc(fp.bf_m5_atr ?? '—')}ATR, 留存=${esc(fp.g10_20_ret_ratio ?? '—')})</b>`
+      : (fp?.bf_m10_atr != null
+        ? ` · B10=${esc(fp.bf_m10_atr)}ATR${fp.is_slow_s_spine_intact ? ' · <span class="up">🔄慢线S脊梁完整</span>' : ''}`
+        : '');
     return `<details class="mr-block" open><summary>Cohort & Fingerprint <span class="mr-zh">同类结构指纹历史统计（截至 ${esc(cs?.cutoff_dt || '触发前')}）</span></summary>
-      <div class="mr-hint">结构指纹：<b>${esc(fp?.river_label || fp?.river_state || '—')}</b>${surgeBadge}${pouchBadge}${mcBadge} · 分支 <b>${esc(fp?.active_branch || '—')}</b> · sweet_m20=${esc(fp?.sweet_m20 ?? '—')}${fp?.dist_to_m120 != null ? ` · 距MA120=${esc(fp.dist_to_m120)}ATR` : ''}</div>
+      <div class="mr-hint">结构指纹：<b>${esc(fp?.river_label || fp?.river_state || '—')}</b>${surgeBadge}${pouchBadge}${mcBadge}${wobFpBadge} · 分支 <b>${esc(fp?.active_branch || '—')}</b> · sweet_m20=${esc(fp?.sweet_m20 ?? '—')}${fp?.dist_to_m120 != null ? ` · 距MA120=${esc(fp.dist_to_m120)}ATR` : ''}</div>
       ${cs ? `<table class="lm-pos-table">
         <tr><td>同河道 + 同分支</td><td>${fmtSt(cs.same_river_and_branch)}</td></tr>
         ${cs.same_river_and_surge ? `<tr><td>同河道 + 同is_surge</td><td>${fmtSt(cs.same_river_and_surge)}</td></tr>` : ''}

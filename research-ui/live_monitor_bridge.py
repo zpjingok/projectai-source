@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any, Callable, Dict
 
@@ -258,18 +260,132 @@ def get_ledger(project_root: Path) -> Dict[str, Any]:
     }
 
 
-def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
+_SHANGHAI = ZoneInfo("Asia/Shanghai")
+
+
+def _shadow_card_id(p: dict[str, Any]) -> str | None:
+    # Match model_review._shadow_ledger_data_uncached: side takes precedence.
+    from model_review import card_id_for
+    symbol = p.get("symbol") or p.get("sym")
+    tf = p.get("micro_tf")
+    try:
+        ts = int(p.get("signal_time") or p.get("entry_ts") or 0)
+        side = int(p.get("side") or (1 if p.get("direction") == "long" else -1))
+    except (TypeError, ValueError):
+        return None
+    if not symbol or not tf or not ts:
+        return None
+    return card_id_for(symbol, tf, ts, "long" if side > 0 else "short")
+
+
+def _shadow_time(value: Any) -> tuple[int | None, str]:
+    """Return chart wall-clock seconds and Shanghai display, as used by monitor bars."""
+    if value is None or value == "":
+        return None, ""
+    try:
+        if isinstance(value, (int, float)) or str(value).isdigit():
+            dt = datetime.fromtimestamp(float(value), timezone.utc).replace(tzinfo=_SHANGHAI)
+        else:
+            dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=_SHANGHAI)
+            dt = dt.astimezone(_SHANGHAI)
+        return int(dt.replace(tzinfo=timezone.utc).timestamp()), dt.strftime("%Y-%m-%d %H:%M")
+    except (ValueError, TypeError, OverflowError, OSError):
+        return None, ""
+
+
+def _shadow_rows(ledger: Any) -> list[dict[str, Any]]:
+    if not isinstance(ledger, dict):
+        return []
+    rows = []
+    for status, key in (("open", "open_positions"), ("closed", "closed_positions")):
+        for p in ledger.get(key) or []:
+            if not isinstance(p, dict):
+                continue
+            entry_ts, entry_dt = _shadow_time(p.get("signal_time") or p.get("entry_ts") or p.get("signal_source_time") or p.get("entry_time"))
+            if p.get("signal_source_time") or p.get("entry_time"):
+                _, entry_dt = _shadow_time(p.get("signal_source_time") or p.get("entry_time"))
+            exit_ts, exit_dt = _shadow_time(p.get("exit_time") or p.get("exit_source_time")) if status == "closed" else (None, "")
+            if status == "closed" and p.get("exit_source_time"):
+                _, exit_dt = _shadow_time(p.get("exit_source_time"))
+            micro, macro = p.get("micro_tf") or "", p.get("macro_tf") or ""
+            side = p.get("side")
+            direction = ("long" if side > 0 else "short") if isinstance(side, (int, float)) and side else p.get("direction")
+            rows.append({
+                "position_id": p.get("position_id"), "signal_id": p.get("signal_id"),
+                "card_id": _shadow_card_id(p), "symbol": p.get("symbol") or p.get("sym"),
+                "name": p.get("name") or p.get("symbol") or p.get("sym"),
+                "timeframe": micro, "macro_tf": macro, "pair": (p.get("pair") or (f"{macro}→{micro}" if macro else micro)).replace("->", "→"),
+                "sub_branch": p.get("branch") or p.get("sub_branch") or "",
+                "direction": direction, "status": status,
+                "entry_time": entry_ts, "signal_time": entry_ts, "signal_source_time": p.get("signal_source_time") or p.get("entry_time"),
+                "entry_dt": entry_dt, "exit_time": exit_ts, "exit_dt": exit_dt,
+                "entry_price": p.get("entry_price") if p.get("entry_price") is not None else p.get("entry_p"),
+                "sl_price": p.get("sl_price") if p.get("sl_price") is not None else p.get("sl_p"),
+                "exit_price": p.get("exit_price") if status == "closed" else None,
+                "last_price": p.get("current_price"), "ret_r": p.get("ret_r"),
+                "net_ret_r": p.get("net_1t_r") if p.get("net_1t_r") is not None else p.get("net_ret_r"),
+                "net2t_ret_r": p.get("net_2t_r"), "best_fav_r": p.get("best_fav_r"),
+                "exit_reason": p.get("exit_reason") if status == "closed" else "open",
+                "bars_held": p.get("bars_held") if p.get("bars_held") is not None else p.get("hold_bars"),
+            })
+    return rows
+
+
+def _shadow_detail(doc: dict[str, Any], name: str) -> dict[str, Any]:
+    strategies = doc.get("standalone_strategies") or {}
+    forward = strategies.get("forward_since_2026_11_09") or {}
+    rolling = strategies.get("rolling_window") or {}
+    if name not in forward and name not in rolling:
+        raise KeyError(f"unknown standalone strategy: {name}")
+    fwd = _shadow_rows(forward.get(name))
+    # Identity includes pair because a card can combine multiple independent trades.
+    def key(row: dict[str, Any]) -> tuple:
+        return (row.get("symbol"), row.get("pair"), row.get("entry_time"), row.get("direction"))
+    fwd_keys = {key(row) for row in fwd}
+    since = str(doc.get("forward_freeze_date") or "")[:10]
+    replay = [r for r in _shadow_rows(rolling.get(name))
+              if r.get("entry_dt") and since and r["entry_dt"][:10] < since and key(r) not in fwd_keys]
+    return {"name": name, "scopes": {"forward": fwd, "replay": replay},
+            "replay_rolling": True, "forward_freeze_date": doc.get("forward_freeze_date"),
+            "updated_at": doc.get("updated_at")}
+
+
+def _shadow_memberships(doc: dict[str, Any]) -> dict[str, list[str]]:
+    strategies = doc.get("standalone_strategies") or {}
+    result: dict[str, set[str]] = {}
+    for scope in ("rolling_window", "forward_since_2026_11_09"):
+        for name, ledger in (strategies.get(scope) or {}).items():
+            ids = result.setdefault(name, set())
+            if isinstance(ledger, dict):
+                for key in ("open_positions", "closed_positions"):
+                    for p in ledger.get(key) or []:
+                        if isinstance(p, dict):
+                            cid = _shadow_card_id(p)
+                            if cid:
+                                ids.add(cid)
+    return {name: sorted(ids) for name, ids in result.items()}
+
+
+def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[str, Any]:
     """Forward shadow strategies, Cap-7 portfolios, and D-65 standalone leaderboard for the 虚拟持仓 page.
 
     Read-only summary of live_monitor/state/shadow_strategy_ledgers.json (plus Run 123 historical metrics
     if available on disk): per strategy/portfolio the ledger's own counts and sums plus open positions.
     """
     doc = _read_json(_live_state_dir(project_root) / "shadow_strategy_ledgers.json", {})
+    if strategy is not None:
+        return _shadow_detail(doc, strategy)
     keep = (
         "closed_count", "open_count", "open_unbreakeven_count", "peak_unbreakeven_positions",
         "target_closed_trades", "progress_to_100_pct", "win_rate_net2t_pct",
-        "gross_sum_r", "net1t_sum_r", "net2t_sum_r", "net2t_avg_r", "skipped_by_cap_count",
-        "xch3_closed_count", "xch3_net2t_sum_r", "xch3_net2t_avg_r",
+        "gross_sum_r", "net1t_sum_r", "net2t_sum_r", "open_float_net2t_r", "mtm_net2t_sum_r", "net2t_avg_r",
+        "skipped_by_cap_count",
+        "xch3_closed_count", "xch3_net2t_sum_r", "xch3_open_float_net2t_r", "xch3_mtm_net2t_sum_r", "xch3_net2t_avg_r",
+        "strategy_freeze_date", "strategy_freeze_ts",
+        "post_freeze_xch3_closed_count", "post_freeze_xch3_open_count",
+        "post_freeze_xch3_open_float_net2t_r", "post_freeze_xch3_net2t_sum_r", "post_freeze_xch3_mtm_r",
     )
     pos_keep = ("symbol", "name", "direction", "entry_time", "entry_p", "sl_p", "pair", "micro_tf", "branch", "signal_id", "bars_held")
     scopes = {}
@@ -326,11 +442,23 @@ def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
         Path(project_root)
         / "e08_backtest/runs/2026-11-17_130_P-G10m河内盘整与前两档过滤消融及帕累托前沿刷新_antigravity_explore/results_run130.json"
     )
+    r133_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_133_回调谷状态机次高谷底切分修复与零常数超短及Run48_D6立档_antigravity_explore/results_run133.json"
+    )
+    r135_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_135_Pool1状态机修复与Pool1至3三池同构扩展及跨池叠加接力回测_antigravity_explore/results_run135.json"
+    )
     hist_lb: dict[str, Any] = {}
     hist_lb.update((_read_json(r123_path, {}) or {}).get("part2_leaderboard") or {})
     hist_lb.update((_read_json(r128_path, {}) or {}).get("standalone_strategies_d65") or {})
     hist_lb.update((_read_json(r129_path, {}) or {}).get("standalone_strategies_d65") or {})
     hist_lb.update((_read_json(r130_path, {}) or {}).get("standalone_strategies_d65") or {})
+    hist_lb.update((_read_json(r133_path, {}) or {}).get("standalone_strategies_d65") or {})
+    r135_doc = _read_json(r135_path, {}) or {}
+    hist_lb.update(r135_doc.get("pool_evals") or {})
+    hist_lb.update(r135_doc.get("standalone_strategies_d65") or {})
     lb_order = (
         "Run48_Base",
         "P-G120",
@@ -346,6 +474,10 @@ def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
         "U3-Wave_Tiered",
         "P-G10m_StepBE_W25",
         "P-G120_Tiered",
+        "ZP-5m10m_LC6",
+        "Run48_D6_ContFail",
+        "NR-P1_B3B_LC6",
+        "NR-P3_Big_120m2d",
     )
     map_hist = {
         "Run48_Base": ("Active_Run48_X0", "现役双周期主干 (X-0)"),
@@ -362,6 +494,10 @@ def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
         "U3-Wave_Tiered": ("U3-Wave_Tiered", "日内 10/30/60m × B3_U3+River × C2分层(0.5~1.4x) × X-CH3"),
         "P-G10m_StepBE_W25": ("P-G10m_StepBE_W25", "10m 齿轮 Tangle+G1/G2 × W25 × X-CH3_StepBE (Run 130 A2)"),
         "P-G120_Tiered": ("P-G120_Tiered", "120m 三档齿轮 × W25 × C2分层(0.5~1.4x) × X-CH3"),
+        "ZP-5m10m_LC6": ("ZP-5m10m_LC6", "零常数微谷恢复 × LowCost6 (5m+10m · StepBE · D-68)"),
+        "Run48_D6_ContFail": ("Run48_D6_ContFail", "实盘 5 周期对 × Run48_D3 × 零常数延续失败分仓滚动 (D6)"),
+        "NR-P1_B3B_LC6": ("NR-P1v2_B3B_LC6_Youth|StepBE", "H-30 Pool 1 v2 × B3B Youth × LowCost6 (3m/5m/10m · StepBE)"),
+        "NR-P3_Big_120m2d": ("P3|Big_120m_2d|StepBE", "H-30 Pool 3 (10-20-35) 中大周期 (120m~2d · StepBE)"),
     }
     fwd_strats = (doc.get("standalone_strategies") or {}).get("forward_since_2026_11_09") or {}
     rol_strats = (doc.get("standalone_strategies") or {}).get("rolling_window") or {}
@@ -381,6 +517,7 @@ def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
         standalone_leaderboard.append({
             "name": code,
             "desc": desc,
+            "strategy_freeze_date": fwd_s.get("strategy_freeze_date"),
             "span_years": h_full.get("span_years"),
             "hist_n": h_full.get("n_trades"),
             "ann_d57_pct": d57.get("ann_ret_pct"),
@@ -393,8 +530,15 @@ def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
             "fwd_open": fwd_s.get("open_count"),
             "fwd_x0_net2t_sum_r": fwd_s.get("net2t_sum_r"),
             "fwd_xch3_net2t_sum_r": fwd_s.get("xch3_net2t_sum_r"),
+            "fwd_xch3_open_float_net2t_r": fwd_s.get("xch3_open_float_net2t_r"),
+            "fwd_xch3_mtm_net2t_sum_r": fwd_s.get("xch3_mtm_net2t_sum_r"),
+            "post_freeze_xch3_closed_count": fwd_s.get("post_freeze_xch3_closed_count"),
+            "post_freeze_xch3_open_count": fwd_s.get("post_freeze_xch3_open_count"),
+            "post_freeze_xch3_net2t_sum_r": fwd_s.get("post_freeze_xch3_net2t_sum_r"),
+            "post_freeze_xch3_mtm_r": fwd_s.get("post_freeze_xch3_mtm_r"),
             "roll_xch3_closed": rol_s.get("xch3_closed_count"),
             "roll_xch3_net2t_sum_r": rol_s.get("xch3_net2t_sum_r"),
+            "roll_xch3_mtm_net2t_sum_r": rol_s.get("xch3_mtm_net2t_sum_r"),
         })
 
     return {
@@ -404,6 +548,7 @@ def get_shadow_ledgers(project_root: Path) -> Dict[str, Any]:
         "scopes": scopes,
         "portfolios": portfolios,
         "standalone_leaderboard": standalone_leaderboard,
+        "review_memberships": _shadow_memberships(doc),
     }
 
 

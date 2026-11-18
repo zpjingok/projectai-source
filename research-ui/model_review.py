@@ -507,6 +507,12 @@ def _live_events_uncached(project: Path) -> list[dict]:
             "micro_d20_35": m0.get("micro_d20_35"),
             "micro_s20_5": m0.get("micro_s20_5"),
             "micro_s35_5": m0.get("micro_s35_5"),
+            "bf_m5_atr": m0.get("bf_m5_atr"),
+            "bf_m10_atr": m0.get("bf_m10_atr"),
+            "min_bf10_4_atr": m0.get("min_bf10_4_atr"),
+            "g10_20_ret_ratio": m0.get("g10_20_ret_ratio"),
+            "is_terminal_char1_wobble": bool(m0.get("is_terminal_char1_wobble")),
+            "is_slow_s_spine_intact": bool(m0.get("is_slow_s_spine_intact")),
             "is_3gear_entry": bool(m_3g.get("is_3gear_entry")),
             "gear": m_3g.get("gear"),
             "gear_branch": m_3g.get("gear_branch"),
@@ -758,6 +764,9 @@ def _cohort_stats_uncached(event: dict, fingerprint: dict[str, Any], closed_rows
             "micro_ma20_35_counter": _bucket_stat([
                 float(r["ret_r"]) for r in prior if bool(r.get("is_micro_ma20_35_counter"))
             ]),
+            "terminal_char1_wobble": _bucket_stat([
+                float(r["ret_r"]) for r in prior if bool(r.get("is_terminal_char1_wobble"))
+            ]),
             "three_gear_entry": _bucket_stat([
                 float(r["ret_r"]) for r in prior if bool(r.get("is_3gear_entry"))
             ]),
@@ -895,6 +904,12 @@ def build_card(project: Path, event: dict) -> dict:
         "micro_d20_35": raw_at.get("micro_d20_35"),
         "micro_s20_5": raw_at.get("micro_s20_5"),
         "micro_s35_5": raw_at.get("micro_s35_5"),
+        "bf_m5_atr": raw_at.get("bf_m5_atr"),
+        "bf_m10_atr": raw_at.get("bf_m10_atr"),
+        "min_bf10_4_atr": raw_at.get("min_bf10_4_atr"),
+        "g10_20_ret_ratio": raw_at.get("g10_20_ret_ratio"),
+        "is_terminal_char1_wobble": bool(raw_at.get("is_terminal_char1_wobble")),
+        "is_slow_s_spine_intact": bool(raw_at.get("is_slow_s_spine_intact")),
         "is_3gear_entry": bool(event.get("is_3gear_entry")),
         "gear": event.get("gear"),
         "gear_branch": event.get("gear_branch"),
@@ -1124,6 +1139,12 @@ class ModelReview:
             row["micro_d20_35"] = e.get("micro_d20_35")
             row["micro_s20_5"] = e.get("micro_s20_5")
             row["micro_s35_5"] = e.get("micro_s35_5")
+            row["bf_m5_atr"] = e.get("bf_m5_atr")
+            row["bf_m10_atr"] = e.get("bf_m10_atr")
+            row["min_bf10_4_atr"] = e.get("min_bf10_4_atr")
+            row["g10_20_ret_ratio"] = e.get("g10_20_ret_ratio")
+            row["is_terminal_char1_wobble"] = bool(e.get("is_terminal_char1_wobble"))
+            row["is_slow_s_spine_intact"] = bool(e.get("is_slow_s_spine_intact"))
             row["is_3gear_entry"] = bool(e.get("is_3gear_entry"))
             row["gear"] = e.get("gear")
             row["gear_branch"] = e.get("gear_branch")
@@ -1250,15 +1271,41 @@ class ModelReview:
             "river_label": RIVER_LABELS.get((card["micro"].get("raw_at") or {}).get("river_state") or "inside_river_tangle", ""),
             "active_branch": card["micro"].get("active_branch") or "L0_Base",
         })
-        if "is_climax_non_pouch" not in fp or "is_micro_ma20_35_counter" not in fp:
+        if (
+            "is_climax_non_pouch" not in fp
+            or "is_micro_ma20_35_counter" not in fp
+            or "is_terminal_char1_wobble" not in fp
+        ):
+            raw_at = dict(card.get("micro", {}).get("raw_at") or {})
             live_ev = next((e for e in live_events(self.project) if e["id"] == card_id), None) or {}
-            fp["is_climax_non_pouch"] = bool(fp.get("is_climax_non_pouch", live_ev.get("is_climax_non_pouch")))
-            fp["g5_10"] = fp.get("g5_10", live_ev.get("g5_10"))
-            fp["recent_peak_g5_10"] = fp.get("recent_peak_g5_10", live_ev.get("recent_peak_g5_10"))
-            fp["is_micro_ma20_35_counter"] = bool(fp.get("is_micro_ma20_35_counter", live_ev.get("is_micro_ma20_35_counter")))
-            fp["micro_d20_35"] = fp.get("micro_d20_35", live_ev.get("micro_d20_35"))
-            fp["micro_s20_5"] = fp.get("micro_s20_5", live_ev.get("micro_s20_5"))
-            fp["micro_s35_5"] = fp.get("micro_s35_5", live_ev.get("micro_s35_5"))
+            if "is_terminal_char1_wobble" not in raw_at and "is_terminal_char1_wobble" not in live_ev:
+                try:
+                    m_bars = (datasets.get("micro") or {}).get("bars") or []
+                    t_trig = int(card.get("micro", {}).get("trigger_time") or event.get("signal_time") or 0)
+                    trig_idx = next((k for k, b in enumerate(m_bars) if int(b["time"]) == t_trig), None)
+                    if trig_idx is not None:
+                        rsa = mre._adapter(self.project)
+                        run_mod, _ = rsa.load_run_module(mre.engine_config(self.project)["run"])
+                        pm_sub = run_mod.prepare_series(m_bars[: trig_idx + 1])
+                        computed = rsa._compute_micro_pouch_fingerprint(
+                            pm_sub, trig_idx, 1 if event.get("direction") == "long" else -1
+                        )
+                        raw_at = {**computed, **raw_at}
+                except Exception:
+                    pass
+            fp["is_climax_non_pouch"] = bool(fp.get("is_climax_non_pouch", raw_at.get("is_climax_non_pouch", live_ev.get("is_climax_non_pouch"))))
+            fp["g5_10"] = fp.get("g5_10", raw_at.get("g5_10", live_ev.get("g5_10")))
+            fp["recent_peak_g5_10"] = fp.get("recent_peak_g5_10", raw_at.get("recent_peak_g5_10", live_ev.get("recent_peak_g5_10")))
+            fp["is_micro_ma20_35_counter"] = bool(fp.get("is_micro_ma20_35_counter", raw_at.get("is_micro_ma20_35_counter", live_ev.get("is_micro_ma20_35_counter"))))
+            fp["micro_d20_35"] = fp.get("micro_d20_35", raw_at.get("micro_d20_35", live_ev.get("micro_d20_35")))
+            fp["micro_s20_5"] = fp.get("micro_s20_5", raw_at.get("micro_s20_5", live_ev.get("micro_s20_5")))
+            fp["micro_s35_5"] = fp.get("micro_s35_5", raw_at.get("micro_s35_5", live_ev.get("micro_s35_5")))
+            fp["bf_m5_atr"] = fp.get("bf_m5_atr", raw_at.get("bf_m5_atr", live_ev.get("bf_m5_atr")))
+            fp["bf_m10_atr"] = fp.get("bf_m10_atr", raw_at.get("bf_m10_atr", live_ev.get("bf_m10_atr")))
+            fp["min_bf10_4_atr"] = fp.get("min_bf10_4_atr", raw_at.get("min_bf10_4_atr", live_ev.get("min_bf10_4_atr")))
+            fp["g10_20_ret_ratio"] = fp.get("g10_20_ret_ratio", raw_at.get("g10_20_ret_ratio", live_ev.get("g10_20_ret_ratio")))
+            fp["is_terminal_char1_wobble"] = bool(fp.get("is_terminal_char1_wobble", raw_at.get("is_terminal_char1_wobble", live_ev.get("is_terminal_char1_wobble"))))
+            fp["is_slow_s_spine_intact"] = bool(fp.get("is_slow_s_spine_intact", raw_at.get("is_slow_s_spine_intact", live_ev.get("is_slow_s_spine_intact"))))
         cohort_stats = _cohort_stats(self.project, event, fp)
         hyps = load_hypotheses(self.project, self.research_root)
         matched_hyps = _match_hypotheses(hyps, j.get("reasons") if j else None, j.get("note") if j else None, j.get("hypothesis_id") if j else None)
@@ -1266,6 +1313,8 @@ class ModelReview:
             matched_hyps.extend(h for h in hyps if h["id"] == "H-08")
         if fp.get("is_climax_non_pouch") and not any(h["id"] == "H-06" for h in matched_hyps):
             matched_hyps.extend(h for h in hyps if h["id"] == "H-06")
+        if fp.get("is_terminal_char1_wobble") and not any(h["id"] == "H-31" for h in matched_hyps):
+            matched_hyps.extend(h for h in hyps if h["id"] == "H-31")
         out = {"version": v, "card_id": card_id, "event": event, "frozen_at": card["frozen_at"], "entry": entry,
                "micro": {k: card["micro"].get(k) for k in ("tf", "dataset_id", "trigger_time", "gate_start_time", "gates", "gates_at", "raw_at",
                                                            "gate_macro", "gate_scope", "gates_verified", "active_branch")},

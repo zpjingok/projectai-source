@@ -58,7 +58,7 @@ api.render(container, { model_version: { run: '43', entry_mode: 'S4B_pure_sync' 
 assert.match(container.innerHTML, /Win rate/);
 assert.match(container.innerHTML, /\+1\.50R/, 'sum R is shown');
 assert.match(container.innerHTML, /-2\.00R/, 'max drawdown is shown as a negative R');
-assert.match(container.innerHTML, /data-pl-open="SIG-a"/);
+assert.match(container.innerHTML, /data-pl-row="\d+"/);
 container.onclick({ target: { closest: sel => sel === '[data-pl-open]' ? { dataset: { plOpen: 'SIG-b' } } : null } });
 assert.equal(opened, 'SIG-b', 'clicking 看图 opens that signal');
 container.onclick({ target: { closest: sel => sel === '[data-pl-filter]' ? { dataset: { plFilter: 'dir', plValue: 'long' } } : null } });

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-17T23:26:52+08:00",
+  "updated_at": "2026-11-18T17:51:01+08:00",
   "batch_ml_threshold": 8,
   "samples": {
     "STR-V2-0012/S-0235": {
@@ -112,7 +112,8 @@
         "H-16",
         "H-17",
         "H-25",
-        "H-27"
+        "H-27",
+        "H-30"
       ],
       "match_reason": "登记于 H-05",
       "physical_event_leader": "STR-V2-0012/S-0005",
@@ -176,7 +177,8 @@
         "H-14",
         "H-16",
         "H-17",
-        "H-25"
+        "H-25",
+        "H-30"
       ],
       "match_reason": "登记于 H-09",
       "physical_event_leader": "STR-V2-0012/S-0325",
@@ -295,12 +297,12 @@
         "river_state": "all_aligned_with_river"
       },
       "clusters": [
-        "H-07"
+        "H-07",
+        "H-31"
       ],
-      "match_reason": "登记于 H-07",
-      "physical_event_leader": "STR-V2-0014/S-0027",
+      "match_reason": "已在 H-07 样本列表中登记",
       "deleted": false,
-      "manual_anatomized": false,
+      "manual_anatomized": true,
       "custom_ai_tags": [],
       "research_depth": "anatomized",
       "ai_tags": [
@@ -308,7 +310,8 @@
         "AI:轨道-MA",
         "AI:彩虹-Fans",
         "AI:均线离场"
-      ]
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0027"
     },
     "STR-V2-0012/S-0321": {
       "sample_id": "STR-V2-0012/S-0321",
@@ -542,7 +545,8 @@
         "H-14",
         "H-16",
         "H-17",
-        "H-25"
+        "H-25",
+        "H-30"
       ],
       "match_reason": "登记于 H-09",
       "physical_event_leader": "STR-V2-0012/S-0324",
@@ -8969,15 +8973,16 @@
       "clusters": [
         "H-16",
         "H-17",
-        "H-25"
+        "H-25",
+        "H-30"
       ],
       "match_reason": "登记于 H-16, H-17, H-25",
       "deleted": false,
       "manual_anatomized": false,
       "custom_ai_tags": [],
-      "research_depth": "batch_registered",
+      "research_depth": "anatomized",
       "ai_tags": [
-        "AI:已入库",
+        "AI:已精剖",
         "AI:S-Trend"
       ],
       "physical_event_leader": "STR-V2-0010/S-0093"
@@ -18514,15 +18519,16 @@
       "clusters": [
         "H-16",
         "H-17",
-        "H-25"
+        "H-25",
+        "H-30"
       ],
       "match_reason": "登记于 H-16, H-17, H-25",
       "deleted": false,
       "manual_anatomized": false,
       "custom_ai_tags": [],
-      "research_depth": "batch_registered",
+      "research_depth": "anatomized",
       "ai_tags": [
-        "AI:已入库",
+        "AI:已精剖",
         "AI:S-Trend"
       ],
       "physical_event_leader": "STR-V2-0012/S-0175"
@@ -22827,15 +22833,16 @@
       "clusters": [
         "H-16",
         "H-17",
-        "H-25"
+        "H-25",
+        "H-30"
       ],
       "match_reason": "登记于 H-16, H-17, H-25",
       "deleted": false,
       "manual_anatomized": false,
       "custom_ai_tags": [],
-      "research_depth": "batch_registered",
+      "research_depth": "anatomized",
       "ai_tags": [
-        "AI:已入库",
+        "AI:已精剖",
         "AI:S-Trend"
       ],
       "physical_event_leader": "STR-V2-0010/S-0106"
@@ -26416,7 +26423,8 @@
         "H-15",
         "H-16",
         "H-17",
-        "H-25"
+        "H-25",
+        "H-30"
       ],
       "match_reason": "登记于 H-15, H-16, H-17, H-25",
       "deleted": false,
@@ -26534,7 +26542,8 @@
         "H-15",
         "H-16",
         "H-17",
-        "H-25"
+        "H-25",
+        "H-30"
       ],
       "match_reason": "登记于 H-15, H-16, H-17, H-25",
       "deleted": false,
@@ -30091,10 +30100,13 @@
         "recent12_max_g3_5_atr": 0.608,
         "river_state": "counter_river_headwind"
       },
-      "clusters": [],
-      "match_reason": "小批量专项解剖 (FINDINGS)",
+      "clusters": [
+        "H-07",
+        "H-31"
+      ],
+      "match_reason": "中段浮盈均线缩口/反穿离场类 (dev_m20=2.96 ATR, g3_5=0.12)",
       "deleted": false,
-      "manual_anatomized": false,
+      "manual_anatomized": true,
       "custom_ai_tags": [],
       "research_depth": "anatomized",
       "ai_tags": [
@@ -31434,6 +31446,1149 @@
         "AI:均线离场"
       ],
       "physical_event_leader": "STR-V2-0015/S-0506"
+    },
+    "STR-V2-0012/S-0498": {
+      "sample_id": "STR-V2-0012/S-0498",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "symbol_root": "DCE.jm",
+      "timeframe": "10m",
+      "direction": "short",
+      "purpose": "entry",
+      "anchor_ts": 1794925800,
+      "anchor_dt": "2026-11-17 14:30",
+      "entry_ts": 1794925800,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        3,
+        5,
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "\n",
+      "features": {
+        "closest_carrier_ma": 35,
+        "carrier_gear": "G3_MA35_60",
+        "dist_m10_atr": 0.432,
+        "dist_m20_atr": 0.333,
+        "dist_m35_atr": 1.072,
+        "dist_m60_atr": 2.964,
+        "g3_5_atr": 0.37,
+        "g5_10_atr": -0.042,
+        "g10_20_atr": -0.099,
+        "g20_35_atr": 0.738,
+        "slope_m10_5_atr": -0.17,
+        "slope_m20_5_atr": 0.037,
+        "slope_m35_5_atr": 0.602,
+        "bar_body_atr": 0.519,
+        "recent12_max_dev_m20_atr": 2.195,
+        "recent12_max_g3_5_atr": 0.37,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-30"
+      ],
+      "match_reason": "已在 H-30 样本列表中登记",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0498"
+    },
+    "STR-V2-0012/S-0499": {
+      "sample_id": "STR-V2-0012/S-0499",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "symbol_root": "SHFE.ao",
+      "timeframe": "3m",
+      "direction": "long",
+      "purpose": "entry",
+      "anchor_ts": 1794393000,
+      "anchor_dt": "2026-11-11 10:30",
+      "entry_ts": 1794393000,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        5,
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 0.995,
+        "dist_m20_atr": 0.774,
+        "dist_m35_atr": 2.442,
+        "dist_m60_atr": 3.095,
+        "g3_5_atr": 0.147,
+        "g5_10_atr": 0.111,
+        "g10_20_atr": -0.221,
+        "g20_35_atr": 1.668,
+        "slope_m10_5_atr": -0.626,
+        "slope_m20_5_atr": 0.682,
+        "slope_m35_5_atr": 0.484,
+        "bar_body_atr": 1.105,
+        "recent12_max_dev_m20_atr": 3.017,
+        "recent12_max_g3_5_atr": 0.538,
+        "river_state": "inside_river_tangle"
+      },
+      "clusters": [
+        "H-30"
+      ],
+      "match_reason": "已在 H-30 样本列表中登记",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0499"
+    },
+    "STR-V2-0012/S-0500": {
+      "sample_id": "STR-V2-0012/S-0500",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "symbol_root": "DCE.p",
+      "timeframe": "s60m",
+      "direction": "short",
+      "purpose": "entry",
+      "anchor_ts": 1793715300,
+      "anchor_dt": "2026-11-03 14:15",
+      "entry_ts": 1793715300,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        10,
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 20,
+        "carrier_gear": "G2_MA20",
+        "dist_m10_atr": 0.778,
+        "dist_m20_atr": 0.419,
+        "dist_m35_atr": 0.988,
+        "dist_m60_atr": 3.644,
+        "g3_5_atr": 0.224,
+        "g5_10_atr": 0.435,
+        "g10_20_atr": -0.359,
+        "g20_35_atr": 0.568,
+        "slope_m10_5_atr": 0.495,
+        "slope_m20_5_atr": 0.062,
+        "slope_m35_5_atr": 0.863,
+        "bar_body_atr": -0.265,
+        "recent12_max_dev_m20_atr": 1.137,
+        "recent12_max_g3_5_atr": 0.261,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-30"
+      ],
+      "match_reason": "已在 H-30 样本列表中登记",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0500"
+    },
+    "STR-V2-0012/S-0510": {
+      "sample_id": "STR-V2-0012/S-0510",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "symbol_root": "SHFE.ni",
+      "timeframe": "3m",
+      "direction": "long",
+      "purpose": "entry",
+      "anchor_ts": 1794954060,
+      "anchor_dt": "2026-11-17 22:21",
+      "entry_ts": 1794954060,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        10,
+        20,
+        35,
+        50,
+        60,
+        120,
+        168
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 1.482,
+        "dist_m20_atr": 2.591,
+        "dist_m35_atr": 4.031,
+        "dist_m60_atr": 4.764,
+        "g3_5_atr": -0.016,
+        "g5_10_atr": 0.434,
+        "g10_20_atr": 1.109,
+        "g20_35_atr": 1.44,
+        "slope_m10_5_atr": 0.652,
+        "slope_m20_5_atr": 1.142,
+        "slope_m35_5_atr": 0.754,
+        "bar_body_atr": 1.506,
+        "recent12_max_dev_m20_atr": 5.338,
+        "recent12_max_g3_5_atr": 1.325,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-30"
+      ],
+      "match_reason": "已在 H-30 样本列表中登记",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0015/S-0506"
+    },
+    "STR-V2-0012/S-0520": {
+      "sample_id": "STR-V2-0012/S-0520",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "symbol_root": "CZCE.SA",
+      "timeframe": "2d",
+      "direction": "short",
+      "purpose": "entry",
+      "anchor_ts": 1790726400,
+      "anchor_dt": "2026-09-30 00:00",
+      "entry_ts": 1790726400,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 20,
+        "carrier_gear": "G2_MA20",
+        "dist_m10_atr": 1.078,
+        "dist_m20_atr": 0.9,
+        "dist_m35_atr": 1.154,
+        "dist_m60_atr": 2.867,
+        "g3_5_atr": 0.104,
+        "g5_10_atr": 0.606,
+        "g10_20_atr": -0.178,
+        "g20_35_atr": 0.254,
+        "slope_m10_5_atr": 0.319,
+        "slope_m20_5_atr": -0.181,
+        "slope_m35_5_atr": 0.516,
+        "bar_body_atr": 0.729,
+        "recent12_max_dev_m20_atr": 0.95,
+        "recent12_max_g3_5_atr": 0.637,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-30"
+      ],
+      "match_reason": "已在 H-30 样本列表中登记",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0520"
+    },
+    "STR-V2-0012/S-0521": {
+      "sample_id": "STR-V2-0012/S-0521",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:SSE.000852",
+      "symbol_root": "SSE.000852",
+      "timeframe": "1d",
+      "direction": "short",
+      "purpose": "entry",
+      "anchor_ts": 1794441600,
+      "anchor_dt": "2026-11-12 00:00",
+      "entry_ts": 1794441600,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 35,
+        "carrier_gear": "G3_MA35_60",
+        "dist_m10_atr": -0.345,
+        "dist_m20_atr": 0.04,
+        "dist_m35_atr": 1.662,
+        "dist_m60_atr": 3.17,
+        "g3_5_atr": -0.18,
+        "g5_10_atr": -0.445,
+        "g10_20_atr": 0.385,
+        "g20_35_atr": 1.622,
+        "slope_m10_5_atr": -0.021,
+        "slope_m20_5_atr": 0.482,
+        "slope_m35_5_atr": 0.652,
+        "bar_body_atr": 0.604,
+        "recent12_max_dev_m20_atr": 2.922,
+        "recent12_max_g3_5_atr": 0.434,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-30"
+      ],
+      "match_reason": "已在 H-30 样本列表中登记",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0521"
+    },
+    "STR-V2-0012/S-0522": {
+      "sample_id": "STR-V2-0012/S-0522",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "symbol_root": "GFEX.lc",
+      "timeframe": "1d",
+      "direction": "long",
+      "purpose": "entry",
+      "anchor_ts": 1765411200,
+      "anchor_dt": "2025-12-11 00:00",
+      "entry_ts": 1765411200,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 1.133,
+        "dist_m20_atr": 1.152,
+        "dist_m35_atr": 2.687,
+        "dist_m60_atr": 4.645,
+        "g3_5_atr": 0.288,
+        "g5_10_atr": -0.063,
+        "g10_20_atr": 0.019,
+        "g20_35_atr": 1.535,
+        "slope_m10_5_atr": 0.077,
+        "slope_m20_5_atr": 0.626,
+        "slope_m35_5_atr": 0.757,
+        "bar_body_atr": 0.853,
+        "recent12_max_dev_m20_atr": 2.424,
+        "recent12_max_g3_5_atr": 0.403,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-30"
+      ],
+      "match_reason": "已在 H-30 样本列表中登记",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0522"
+    },
+    "STR-V2-0012/S-0523": {
+      "sample_id": "STR-V2-0012/S-0523",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "symbol_root": "GFEX.lc",
+      "timeframe": "2d",
+      "direction": "short",
+      "purpose": "entry",
+      "anchor_ts": 1788393600,
+      "anchor_dt": "2026-09-03 00:00",
+      "entry_ts": 1788393600,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 35,
+        "carrier_gear": "G3_MA35_60",
+        "dist_m10_atr": 1.149,
+        "dist_m20_atr": 0.682,
+        "dist_m35_atr": 1.558,
+        "dist_m60_atr": 2.436,
+        "g3_5_atr": -0.067,
+        "g5_10_atr": 0.006,
+        "g10_20_atr": -0.467,
+        "g20_35_atr": 0.876,
+        "slope_m10_5_atr": -0.632,
+        "slope_m20_5_atr": 0.269,
+        "slope_m35_5_atr": 0.513,
+        "bar_body_atr": 1.573,
+        "recent12_max_dev_m20_atr": 2.121,
+        "recent12_max_g3_5_atr": 0.106,
+        "river_state": "counter_river_headwind"
+      },
+      "clusters": [
+        "H-30"
+      ],
+      "match_reason": "已在 H-30 样本列表中登记",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0523"
+    },
+    "STR-V2-0012/S-0526": {
+      "sample_id": "STR-V2-0012/S-0526",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "symbol_root": "SHFE.br",
+      "timeframe": "15m",
+      "direction": "short",
+      "purpose": "entry",
+      "anchor_ts": 1794992400,
+      "anchor_dt": "2026-11-18 09:00",
+      "entry_ts": 1794992400,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 0.982,
+        "dist_m20_atr": 0.581,
+        "dist_m35_atr": 1.492,
+        "dist_m60_atr": 3.561,
+        "g3_5_atr": 0.187,
+        "g5_10_atr": -0.233,
+        "g10_20_atr": -0.402,
+        "g20_35_atr": 0.912,
+        "slope_m10_5_atr": -0.295,
+        "slope_m20_5_atr": -0.126,
+        "slope_m35_5_atr": 0.78,
+        "bar_body_atr": 0.862,
+        "recent12_max_dev_m20_atr": 0.936,
+        "recent12_max_g3_5_atr": 0.187,
+        "river_state": "inside_river_tangle"
+      },
+      "clusters": [
+        "H-25",
+        "H-30"
+      ],
+      "match_reason": "登记于 H-25, H-30",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0526"
+    },
+    "STR-V2-0012/S-0527": {
+      "sample_id": "STR-V2-0012/S-0527",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "symbol_root": "SHFE.br",
+      "timeframe": "5m",
+      "direction": "short",
+      "purpose": "entry",
+      "anchor_ts": 1795008600,
+      "anchor_dt": "2026-11-18 13:30",
+      "entry_ts": 1795008600,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 35,
+        "carrier_gear": "G3_MA35_60",
+        "dist_m10_atr": 0.23,
+        "dist_m20_atr": 0.552,
+        "dist_m35_atr": 2.595,
+        "dist_m60_atr": 4.158,
+        "g3_5_atr": 0.044,
+        "g5_10_atr": -0.138,
+        "g10_20_atr": 0.323,
+        "g20_35_atr": 2.043,
+        "slope_m10_5_atr": 0.237,
+        "slope_m20_5_atr": 0.488,
+        "slope_m35_5_atr": 1.013,
+        "bar_body_atr": 1.02,
+        "recent12_max_dev_m20_atr": 2.858,
+        "recent12_max_g3_5_atr": 0.383,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-25",
+        "H-30"
+      ],
+      "match_reason": "登记于 H-25, H-30",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0527"
+    },
+    "STR-V2-0012/S-0528": {
+      "sample_id": "STR-V2-0012/S-0528",
+      "strategy_id": "STR-V2-0012",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "symbol_root": "SHFE.sn",
+      "timeframe": "10m",
+      "direction": "short",
+      "purpose": "entry",
+      "anchor_ts": 1794993000,
+      "anchor_dt": "2026-11-18 09:10",
+      "entry_ts": 1794993000,
+      "exit_ts": null,
+      "drawn_ma_periods": [
+        35,
+        50,
+        60
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 20,
+        "carrier_gear": "G2_MA20",
+        "dist_m10_atr": 1.343,
+        "dist_m20_atr": 1.558,
+        "dist_m35_atr": 3.088,
+        "dist_m60_atr": 4.498,
+        "g3_5_atr": 0.223,
+        "g5_10_atr": -0.262,
+        "g10_20_atr": 0.215,
+        "g20_35_atr": 1.53,
+        "slope_m10_5_atr": 0.141,
+        "slope_m20_5_atr": -0.204,
+        "slope_m35_5_atr": 0.749,
+        "bar_body_atr": 1.881,
+        "recent12_max_dev_m20_atr": 2.372,
+        "recent12_max_g3_5_atr": 0.592,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-25",
+        "H-30"
+      ],
+      "match_reason": "登记于 H-25, H-30",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [
+        "AI:S-Trend",
+        "AI:已精剖",
+        "AI:彩虹-Fans",
+        "AI:轨道-MA"
+      ],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:S-Trend",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans"
+      ],
+      "physical_event_leader": "STR-V2-0012/S-0528"
+    },
+    "STR-V2-0014/S-0029": {
+      "sample_id": "STR-V2-0014/S-0029",
+      "strategy_id": "STR-V2-0014",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "symbol_root": "SHFE.ni",
+      "timeframe": "30m",
+      "direction": "long",
+      "purpose": "exit",
+      "anchor_ts": 1793919600,
+      "anchor_dt": "2026-11-05 23:00",
+      "entry_ts": null,
+      "exit_ts": 1793919600,
+      "drawn_ma_periods": [
+        3,
+        5,
+        10
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 0.245,
+        "dist_m20_atr": 2.668,
+        "dist_m35_atr": 5.595,
+        "dist_m60_atr": 6.979,
+        "g3_5_atr": -0.037,
+        "g5_10_atr": 0.454,
+        "g10_20_atr": 2.423,
+        "g20_35_atr": 2.927,
+        "slope_m10_5_atr": 2.421,
+        "slope_m20_5_atr": 2.261,
+        "slope_m35_5_atr": 1.318,
+        "bar_body_atr": 0.106,
+        "recent12_max_dev_m20_atr": 5.829,
+        "recent12_max_g3_5_atr": 0.873,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-10",
+        "H-31"
+      ],
+      "match_reason": "离场高潮乖离极值 (recent12_max_dev_m20=5.83 ATR >= 3.0)",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0029"
+    },
+    "STR-V2-0014/S-0490": {
+      "sample_id": "STR-V2-0014/S-0490",
+      "strategy_id": "STR-V2-0014",
+      "contract_id": "tianqin:CZCE.SH701",
+      "symbol_root": "CZCE.SH",
+      "timeframe": "3m",
+      "direction": "short",
+      "purpose": "exit",
+      "anchor_ts": 1794610620,
+      "anchor_dt": "2026-11-13 22:57",
+      "entry_ts": null,
+      "exit_ts": 1794610620,
+      "drawn_ma_periods": [
+        5,
+        10,
+        20,
+        35
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 1.061,
+        "dist_m20_atr": 1.506,
+        "dist_m35_atr": 1.539,
+        "dist_m60_atr": 3.96,
+        "g3_5_atr": 0.311,
+        "g5_10_atr": 0.467,
+        "g10_20_atr": 0.445,
+        "g20_35_atr": 0.033,
+        "slope_m10_5_atr": 0.594,
+        "slope_m20_5_atr": 0.212,
+        "slope_m35_5_atr": 0.048,
+        "bar_body_atr": 0.848,
+        "recent12_max_dev_m20_atr": 2.123,
+        "recent12_max_g3_5_atr": 0.331,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-12",
+        "H-31"
+      ],
+      "match_reason": "与新簇 H-12 特征指纹接近 (RMS距离=0.80 <= 1.25)",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0490"
+    },
+    "STR-V2-0014/S-0501": {
+      "sample_id": "STR-V2-0014/S-0501",
+      "strategy_id": "STR-V2-0014",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "symbol_root": "SHFE.ni",
+      "timeframe": "s30m",
+      "direction": "short",
+      "purpose": "exit",
+      "anchor_ts": 1794951000,
+      "anchor_dt": "2026-11-17 21:30",
+      "entry_ts": null,
+      "exit_ts": 1794951000,
+      "drawn_ma_periods": [
+        20,
+        35
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 60,
+        "carrier_gear": "G3_MA35_60",
+        "dist_m10_atr": -2.268,
+        "dist_m20_atr": -2.415,
+        "dist_m35_atr": -1.835,
+        "dist_m60_atr": 0.184,
+        "g3_5_atr": -0.497,
+        "g5_10_atr": -0.196,
+        "g10_20_atr": -0.147,
+        "g20_35_atr": 0.58,
+        "slope_m10_5_atr": -0.371,
+        "slope_m20_5_atr": -0.174,
+        "slope_m35_5_atr": 0.709,
+        "bar_body_atr": -1.736,
+        "recent12_max_dev_m20_atr": 1.814,
+        "recent12_max_g3_5_atr": 0.393,
+        "river_state": "inside_river_tangle"
+      },
+      "clusters": [
+        "H-07",
+        "H-31"
+      ],
+      "match_reason": "中段浮盈均线缩口/反穿离场类 (dev_m20=1.81 ATR, g3_5=-0.50)",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0501"
+    },
+    "STR-V2-0014/S-0502": {
+      "sample_id": "STR-V2-0014/S-0502",
+      "strategy_id": "STR-V2-0014",
+      "contract_id": "tianqin:CZCE.SH701",
+      "symbol_root": "CZCE.SH",
+      "timeframe": "10m",
+      "direction": "short",
+      "purpose": "exit",
+      "anchor_ts": 1794951600,
+      "anchor_dt": "2026-11-17 21:40",
+      "entry_ts": null,
+      "exit_ts": 1794951600,
+      "drawn_ma_periods": [
+        20,
+        35
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 35,
+        "carrier_gear": "G3_MA35_60",
+        "dist_m10_atr": 1.646,
+        "dist_m20_atr": 1.877,
+        "dist_m35_atr": 2.154,
+        "dist_m60_atr": 3.974,
+        "g3_5_atr": 0.051,
+        "g5_10_atr": 0.108,
+        "g10_20_atr": 0.231,
+        "g20_35_atr": 0.277,
+        "slope_m10_5_atr": 0.446,
+        "slope_m20_5_atr": -0.115,
+        "slope_m35_5_atr": 0.58,
+        "bar_body_atr": 2.0,
+        "recent12_max_dev_m20_atr": 1.877,
+        "recent12_max_g3_5_atr": 0.268,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-07",
+        "H-31"
+      ],
+      "match_reason": "中段浮盈均线缩口/反穿离场类 (dev_m20=1.88 ATR, g3_5=0.05)",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0502"
+    },
+    "STR-V2-0014/S-0503": {
+      "sample_id": "STR-V2-0014/S-0503",
+      "strategy_id": "STR-V2-0014",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "symbol_root": "CZCE.SH",
+      "timeframe": "15m",
+      "direction": "short",
+      "purpose": "exit",
+      "anchor_ts": 1794609900,
+      "anchor_dt": "2026-11-13 22:45",
+      "entry_ts": null,
+      "exit_ts": 1794609900,
+      "drawn_ma_periods": [
+        5,
+        10
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 0.649,
+        "dist_m20_atr": 3.055,
+        "dist_m35_atr": 4.378,
+        "dist_m60_atr": 5.515,
+        "g3_5_atr": 0.059,
+        "g5_10_atr": 0.165,
+        "g10_20_atr": 2.405,
+        "g20_35_atr": 1.324,
+        "slope_m10_5_atr": 2.125,
+        "slope_m20_5_atr": 1.476,
+        "slope_m35_5_atr": 0.927,
+        "bar_body_atr": 0.509,
+        "recent12_max_dev_m20_atr": 5.536,
+        "recent12_max_g3_5_atr": 1.216,
+        "river_state": "inside_river_tangle"
+      },
+      "clusters": [
+        "H-10",
+        "H-31"
+      ],
+      "match_reason": "离场高潮乖离极值 (recent12_max_dev_m20=5.54 ATR >= 3.0)",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0503"
+    },
+    "STR-V2-0014/S-0504": {
+      "sample_id": "STR-V2-0014/S-0504",
+      "strategy_id": "STR-V2-0014",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "symbol_root": "CZCE.SH",
+      "timeframe": "s30m",
+      "direction": "short",
+      "purpose": "exit",
+      "anchor_ts": 1794951000,
+      "anchor_dt": "2026-11-17 21:30",
+      "entry_ts": null,
+      "exit_ts": 1794951000,
+      "drawn_ma_periods": [
+        5,
+        10
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 20,
+        "carrier_gear": "G2_MA20",
+        "dist_m10_atr": 0.317,
+        "dist_m20_atr": 1.545,
+        "dist_m35_atr": 1.552,
+        "dist_m60_atr": 2.66,
+        "g3_5_atr": -0.081,
+        "g5_10_atr": -0.131,
+        "g10_20_atr": 1.227,
+        "g20_35_atr": 0.007,
+        "slope_m10_5_atr": 0.877,
+        "slope_m20_5_atr": -0.028,
+        "slope_m35_5_atr": 0.408,
+        "bar_body_atr": 1.12,
+        "recent12_max_dev_m20_atr": 2.205,
+        "recent12_max_g3_5_atr": 0.674,
+        "river_state": "inside_river_tangle"
+      },
+      "clusters": [
+        "H-07",
+        "H-31"
+      ],
+      "match_reason": "中段浮盈均线缩口/反穿离场类 (dev_m20=2.21 ATR, g3_5=-0.08)",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0504"
+    },
+    "STR-V2-0014/S-0529": {
+      "sample_id": "STR-V2-0014/S-0529",
+      "strategy_id": "STR-V2-0014",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "symbol_root": "CZCE.OI",
+      "timeframe": "60m",
+      "direction": "short",
+      "purpose": "exit",
+      "anchor_ts": 1794348000,
+      "anchor_dt": "2026-11-10 22:00",
+      "entry_ts": null,
+      "exit_ts": 1794348000,
+      "drawn_ma_periods": [
+        10,
+        20
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 0.014,
+        "dist_m20_atr": 0.514,
+        "dist_m35_atr": 3.595,
+        "dist_m60_atr": 6.981,
+        "g3_5_atr": 0.233,
+        "g5_10_atr": -0.365,
+        "g10_20_atr": 0.5,
+        "g20_35_atr": 3.081,
+        "slope_m10_5_atr": -0.104,
+        "slope_m20_5_atr": 0.963,
+        "slope_m35_5_atr": 1.359,
+        "bar_body_atr": -0.208,
+        "recent12_max_dev_m20_atr": 3.648,
+        "recent12_max_g3_5_atr": 0.395,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-10",
+        "H-31"
+      ],
+      "match_reason": "离场高潮乖离极值 (recent12_max_dev_m20=3.65 ATR >= 3.0)",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0529"
+    },
+    "STR-V2-0014/S-0530": {
+      "sample_id": "STR-V2-0014/S-0530",
+      "strategy_id": "STR-V2-0014",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "symbol_root": "CZCE.SH",
+      "timeframe": "1d",
+      "direction": "short",
+      "purpose": "exit",
+      "anchor_ts": 1794873600,
+      "anchor_dt": "2026-11-17 00:00",
+      "entry_ts": null,
+      "exit_ts": 1794873600,
+      "drawn_ma_periods": [
+        10,
+        20
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": 0.407,
+        "dist_m20_atr": 0.18,
+        "dist_m35_atr": 2.632,
+        "dist_m60_atr": 5.134,
+        "g3_5_atr": 0.312,
+        "g5_10_atr": -0.066,
+        "g10_20_atr": -0.226,
+        "g20_35_atr": 2.451,
+        "slope_m10_5_atr": -0.77,
+        "slope_m20_5_atr": 0.996,
+        "slope_m35_5_atr": 1.106,
+        "bar_body_atr": 0.591,
+        "recent12_max_dev_m20_atr": 4.21,
+        "recent12_max_g3_5_atr": 0.312,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-10",
+        "H-31"
+      ],
+      "match_reason": "离场高潮乖离极值 (recent12_max_dev_m20=4.21 ATR >= 3.0)",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0530"
+    },
+    "STR-V2-0014/S-0531": {
+      "sample_id": "STR-V2-0014/S-0531",
+      "strategy_id": "STR-V2-0014",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "symbol_root": "DCE.p",
+      "timeframe": "10m",
+      "direction": "short",
+      "purpose": "exit",
+      "anchor_ts": 1795010400,
+      "anchor_dt": "2026-11-18 14:00",
+      "entry_ts": null,
+      "exit_ts": 1795010400,
+      "drawn_ma_periods": [
+        5,
+        10
+      ],
+      "title": "",
+      "note": "",
+      "features": {
+        "closest_carrier_ma": 10,
+        "carrier_gear": "G1_MA10",
+        "dist_m10_atr": -0.345,
+        "dist_m20_atr": 1.97,
+        "dist_m35_atr": 2.794,
+        "dist_m60_atr": 4.68,
+        "g3_5_atr": -0.127,
+        "g5_10_atr": 0.415,
+        "g10_20_atr": 2.315,
+        "g20_35_atr": 0.824,
+        "slope_m10_5_atr": 2.452,
+        "slope_m20_5_atr": 1.08,
+        "slope_m35_5_atr": 0.933,
+        "bar_body_atr": -0.774,
+        "recent12_max_dev_m20_atr": 3.884,
+        "recent12_max_g3_5_atr": 1.269,
+        "river_state": "all_aligned_with_river"
+      },
+      "clusters": [
+        "H-10",
+        "H-31"
+      ],
+      "match_reason": "离场高潮乖离极值 (recent12_max_dev_m20=3.88 ATR >= 3.0)",
+      "deleted": false,
+      "manual_anatomized": true,
+      "custom_ai_tags": [],
+      "research_depth": "anatomized",
+      "ai_tags": [
+        "AI:已精剖",
+        "AI:轨道-MA",
+        "AI:彩虹-Fans",
+        "AI:均线离场"
+      ],
+      "physical_event_leader": "STR-V2-0014/S-0531"
     }
   },
   "cluster_summary": {
@@ -31500,11 +32655,15 @@
     "H-07": {
       "title": "二仓大幅发散后三线缩口 >=85% (X_A1) 或非鼓包反穿 MA10 (X_A2/X_B2a) 提前离场 (S-0027)",
       "status": "falsified",
-      "sample_count": 1,
-      "independent_event_count": 1,
+      "sample_count": 5,
+      "independent_event_count": 5,
       "ready_for_batch_ml": false,
       "samples": [
-        "STR-V2-0014/S-0027"
+        "STR-V2-0014/S-0027",
+        "STR-V2-0014/S-0448",
+        "STR-V2-0014/S-0501",
+        "STR-V2-0014/S-0502",
+        "STR-V2-0014/S-0504"
       ]
     },
     "H-08": {
@@ -31548,10 +32707,15 @@
     "H-10": {
       "title": "本级入场 + 降一级周期高潮乖离主动止盈 (S-0011 10m G3 入场 + S-0012 5m 极值乖离离场)",
       "status": "falsified",
-      "sample_count": 3,
-      "independent_event_count": 3,
-      "ready_for_batch_ml": false,
+      "sample_count": 8,
+      "independent_event_count": 8,
+      "ready_for_batch_ml": true,
       "samples": [
+        "STR-V2-0014/S-0029",
+        "STR-V2-0014/S-0503",
+        "STR-V2-0014/S-0529",
+        "STR-V2-0014/S-0530",
+        "STR-V2-0014/S-0531",
         "STR-V2-0015/S-0011",
         "STR-V2-0015/S-0012",
         "STR-V2-0015/S-0357"
@@ -31574,10 +32738,11 @@
     "H-12": {
       "title": "大周期MA20受回调拖累减速预警 → 少做追单 + 持仓切换小级别(5m/10m)快线缩口/危险K主动离场 (S-0356/S-0357/S-0358)",
       "status": "falsified",
-      "sample_count": 3,
-      "independent_event_count": 3,
+      "sample_count": 4,
+      "independent_event_count": 4,
       "ready_for_batch_ml": false,
       "samples": [
+        "STR-V2-0014/S-0490",
         "STR-V2-0015/S-0356",
         "STR-V2-0015/S-0357",
         "STR-V2-0015/S-0358"
@@ -32650,8 +33815,8 @@
     "H-25": {
       "title": "最浅未反穿载体对自适应 S-trend（沿 (5,10)→(10,20)→(20,35)→(35,50)→(50,60) 自动定位当值鼓包对）+ 慢线载体簇下沿结构止损（来源 STR-V2-0015/S-0405, S-0400, S-0411）",
       "status": "falsified",
-      "sample_count": 346,
-      "independent_event_count": 315,
+      "sample_count": 349,
+      "independent_event_count": 318,
       "ready_for_batch_ml": true,
       "samples": [
         "STR-V2-0012/S-0005",
@@ -32996,6 +34161,9 @@
         "STR-V2-0012/S-0491",
         "STR-V2-0012/S-0492",
         "STR-V2-0012/S-0494",
+        "STR-V2-0012/S-0526",
+        "STR-V2-0012/S-0527",
+        "STR-V2-0012/S-0528",
         "STR-V2-0015/S-0400",
         "STR-V2-0015/S-0405",
         "STR-V2-0015/S-0411",
@@ -33057,6 +34225,54 @@
       "independent_event_count": 0,
       "ready_for_batch_ml": false,
       "samples": []
+    },
+    "H-30": {
+      "title": "四级均线趋势池分治（Pool 1: MA35-50-60 坚挺背景 + 三类回调分支 B1/B2/B3）与青少年旺盛期序数窗（dip20_ord=1）及跨周期接力演变",
+      "status": "candidate",
+      "sample_count": 19,
+      "independent_event_count": 18,
+      "ready_for_batch_ml": true,
+      "samples": [
+        "STR-V2-0012/S-0005",
+        "STR-V2-0012/S-0011",
+        "STR-V2-0012/S-0175",
+        "STR-V2-0012/S-0265",
+        "STR-V2-0012/S-0324",
+        "STR-V2-0012/S-0325",
+        "STR-V2-0012/S-0374",
+        "STR-V2-0012/S-0376",
+        "STR-V2-0012/S-0498",
+        "STR-V2-0012/S-0499",
+        "STR-V2-0012/S-0500",
+        "STR-V2-0012/S-0510",
+        "STR-V2-0012/S-0520",
+        "STR-V2-0012/S-0521",
+        "STR-V2-0012/S-0522",
+        "STR-V2-0012/S-0523",
+        "STR-V2-0012/S-0526",
+        "STR-V2-0012/S-0527",
+        "STR-V2-0012/S-0528"
+      ]
+    },
+    "H-31": {
+      "title": "趋势末端快线退窗缓冲耗尽与单K斜率摇摆（Char1: B_f=(C_t-C_{t-f})/ATR<=0.05 且大开口后深缩口）入场拦截、前单1.5R~3.0R盲区收紧与慢线S等待重接",
+      "status": "candidate",
+      "sample_count": 11,
+      "independent_event_count": 11,
+      "ready_for_batch_ml": true,
+      "samples": [
+        "STR-V2-0014/S-0027",
+        "STR-V2-0014/S-0029",
+        "STR-V2-0014/S-0448",
+        "STR-V2-0014/S-0490",
+        "STR-V2-0014/S-0501",
+        "STR-V2-0014/S-0502",
+        "STR-V2-0014/S-0503",
+        "STR-V2-0014/S-0504",
+        "STR-V2-0014/S-0529",
+        "STR-V2-0014/S-0530",
+        "STR-V2-0014/S-0531"
+      ]
     }
   }
 }

@@ -254,21 +254,6 @@ const ui = ctx.ModelReviewUI;
   assert.equal(await ui.fileSelected(), false, 'a negative card files nothing into the entry strategy');
 
   // 📈 虚拟持仓 opens a full-page dashboard; Esc returns to the review
-  // Queue renders all new track filter options (DRL, S-E2, S-B1, M1 扇形, M2 轨道).
-  for (const [trk, en, zh] of [
-    ['drl', '🎯DRL', '下钻'],
-    ['se2', '📐S-E2', '严选'],
-    ['sb1', '⚡S-B1', '日内'],
-    ['mfan', '🌈M1', '扇形'],
-    ['mchan', '🛤️M2', '轨道'],
-  ]) {
-    assert.match(
-      el('modelReviewQueue').innerHTML,
-      new RegExp(`value="${trk}"[^>]*>${en}[\\s\\S]*?${zh}`),
-      `queue renders track filter option ${trk}`
-    );
-  }
-
   // Fallback: when /api/live-monitor/shadow-ledgers lacks portfolios (e.g. un-restarted 8780),
   // openLedgerPage() falls back to state.list.shadow_summary so Cap-7 and leaderboard still render.
   let capturedShadowArg = null;
@@ -305,14 +290,17 @@ const ui = ctx.ModelReviewUI;
     { id: 'c_mchan', signal_time: 1700001005, source: 'live', symbol: 'KQ.i@G', name: '庚', micro_tf: '120m', direction: 'short', trigger_dt: '2026-11-06 14:00', pairs: [{ macro_tf: '120m' }], status: 'todo', label: null, is_mchan_entry: true },
   ];
   ui.state.list.cards.push(...trackCards);
-  for (const [trk, cid] of [['drl', 'c_drl'], ['se2', 'c_se2'], ['sb1', 'c_sb1'], ['mfan', 'c_mfan'], ['mchan', 'c_mchan']]) {
-    ui.state.filters.track = trk;
-    assert.deepEqual(JSON.parse(JSON.stringify(ui.visible().map(c => c.id))), [cid], `track filter ${trk} selects only ${cid}`);
-  }
-  ui.state.filters.track = 'r48';
-  const r48Ids = JSON.parse(JSON.stringify(ui.visible().map(c => c.id)));
-  for (const c of trackCards) assert.equal(r48Ids.includes(c.id), false, `r48 excludes ${c.id}`);
+  ui.state.shadow = { scopes: { forward: [{ name: 'P-DRL' }, { name: 'P-G120' }, { name: 'Zero' }] }, review_memberships: { 'P-DRL': ['c_drl'], 'P-G120': ['c_drl', 'c_se2'], Zero: [] } };
+  ui.state.membershipSets = new Map(Object.entries(ui.state.shadow.review_memberships).map(([name, ids]) => [name, new Set(ids)]));
+  ui.state.filters.track = 'P-DRL';
+  assert.deepEqual(JSON.parse(JSON.stringify(ui.visible().map(c => c.id))), ['c_drl']);
+  ui.state.filters.track = 'P-G120';
+  assert.deepEqual(JSON.parse(JSON.stringify(ui.visible().map(c => c.id))), ['c_drl', 'c_se2']);
+  ui.state.filters.track = 'Zero';
+  assert.deepEqual(JSON.parse(JSON.stringify(ui.visible().map(c => c.id))), []);
   el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-filter]' ? { dataset: { mrFilter: 'track', mrValue: 'all' } } : null } });
+  assert.match(el('modelReviewQueue').innerHTML, /value="Zero"[^>]*>Zero \(0\)/);
+  assert.match(el('modelReviewQueue').innerHTML, /复盘卡；卡片可能不覆盖全部交易/);
   for (const badge of ['🎯DRL', '📐S-E2', '⚡S-B1', '🌈M1', '🛤️M2']) {
     assert.ok(el('modelReviewQueue').innerHTML.includes(badge), `queue row renders ${badge} badge`);
   }

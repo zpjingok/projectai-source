@@ -904,7 +904,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/tianqin-scope": self.send(tianqin_scope.view()); return
             if u.path=="/api/live-monitor/summary": self.send(live_monitor_bridge.get_summary(PROJECT)); return
             if u.path=="/api/live-monitor/ledger": self.send_etag("ledger", _cached_ledger()); return
-            if u.path=="/api/live-monitor/shadow-ledgers": self.send(live_monitor_bridge.get_shadow_ledgers(PROJECT)); return
+            if u.path=="/api/live-monitor/shadow-ledgers": self.send(live_monitor_bridge.get_shadow_ledgers(PROJECT, q.get("strategy", [None])[0])); return
             if u.path=="/api/model-review/cards": self.send_etag("model-review-cards", self.model_review().list_cards()); return
             if u.path=="/api/model-review/negatives": self.send(self.model_review().negatives()); return
             if len(parts)==4 and parts[:3]==["api","model-review","cards"]: self.send(self.model_review().card(parts[3])); return

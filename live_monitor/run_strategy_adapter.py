@@ -13,7 +13,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent
@@ -206,40 +206,106 @@ def _compute_macro_river_fingerprint(
     }
 
 
+def _pair_char1_at(
+    C_m: Sequence[float] | None,
+    M_m: dict[int, Any],
+    A_m: Sequence[float | None],
+    idx_m: int,
+    side: int,
+    pf: int,
+    ps: int,
+    peak_thr: float,
+) -> tuple[float, float, float, float, int, bool]:
+    """Causal H-31 Char1 window-exit buffer exhaustion & single-bar wobble at bar `idx_m`."""
+    if not C_m or pf not in M_m or ps not in M_m or idx_m < ps + 2 or idx_m >= len(C_m):
+        return 0.0, 0.0, 0.0, 1.0, 0, False
+    lo = max(ps, idx_m - 60)
+    g_arr: list[float] = []
+    bf_arr: list[float] = []
+    cur_age = 0
+    cur_g_pk = 0.0
+    mf_s, ms_s = M_m[pf], M_m[ps]
+    for k in range(lo, idx_m + 1):
+        ak_v = A_m[k]
+        mf_v, ms_v = mf_s[k], ms_s[k]
+        if ak_v is None or float(ak_v) <= 0.0 or mf_v is None or ms_v is None or k < pf:
+            cur_age = 0
+            cur_g_pk = 0.0
+            g_arr.append(0.0)
+            bf_arr.append(0.0)
+            continue
+        ak = float(ak_v)
+        gk = side * (float(mf_v) - float(ms_v)) / ak
+        bfk = side * (float(C_m[k]) - float(C_m[k - pf])) / ak
+        if gk > -0.15:
+            cur_age += 1
+            if gk > cur_g_pk:
+                cur_g_pk = gk
+        else:
+            cur_age = 0
+            cur_g_pk = max(0.0, gk)
+        g_arr.append(gk)
+        bf_arr.append(bfk)
+
+    bf_now = bf_arr[-1]
+    g_now = g_arr[-1]
+    w_len = max(25, int(1.8 * ps))
+    start_w = max(0, len(g_arr) - w_len - 1)
+    g_win = g_arr[start_w:]
+    bf_win = bf_arr[start_w:]
+    loc_pk_pos = max(range(len(g_win)), key=lambda t: g_win[t])
+    eff_g_pk = max(cur_g_pk, g_win[loc_pk_pos])
+    ret_ratio = (g_now / eff_g_pk) if eff_g_pk > 1e-6 else 1.0
+    post_bf = bf_win[loc_pk_pos:]
+    neg_b = sum(1 for x in post_bf if x <= 0.15)
+    flips = sum(1 for t in range(1, len(post_bf)) if post_bf[t] * post_bf[t - 1] <= 0.0)
+    min_bf_4 = min(bf_arr[max(0, len(bf_arr) - 4) :])
+    bars_since_pk = len(post_bf) - 1
+    is_char1 = bool(
+        (cur_age >= pf or bars_since_pk >= 4)
+        and (eff_g_pk >= peak_thr)
+        and (ret_ratio <= 0.65)
+        and (min_bf_4 <= 0.05)
+        and (neg_b >= 2 or flips >= 1)
+    )
+    return round(bf_now, 3), round(min_bf_4, 3), round(g_now, 3), round(ret_ratio, 3), cur_age, is_char1
+
+
 def _compute_micro_pouch_fingerprint(
     prep_micro: dict[str, Any],
     idx_m: int,
     side: int,
 ) -> dict[str, Any]:
     """
-    [Run 55 E_B1c] Compute causal micro MA5/10/20 pouch vs post-climax non-pouch inversion state at `idx_m`:
-    - recent_peak_g5_10 >= 1.20 ATR (climax expansion in last 15 bars)
-    - g5_10 = side * (MA5 - MA10) / ATR < -0.10 (MA5 collided through and inverted behind MA10)
-    - not m20_secondary_pouch_ok (MA20 also did not form a decelerating secondary pouch with MA5)
+    [Run 55 E_B1c + H-31 Char1] Compute causal micro MA5/10/20 pouch & terminal window-buffer wobble state at `idx_m`:
+    - is_climax_non_pouch: MA5/10 post-climax inversion without MA20 secondary pouch
+    - is_terminal_char1_wobble: H-31 Char1 SMA window-exit replacement buffer exhaustion (B_f <= 0.05 ATR after peak spread)
+    - is_slow_s_spine_intact: Slow carrier MA20/35 intact & aligned while fast buffer B_f restored (>= 0.30 ATR)
     """
-    M_m, A_m = prep_micro["M"], prep_micro["A"]
+    M_m, A_m, C_m = prep_micro["M"], prep_micro["A"], prep_micro.get("C")
+    default_out = {
+        "is_climax_non_pouch": False,
+        "g5_10": 0.0,
+        "recent_peak_g5_10": 0.0,
+        "is_micro_ma20_35_counter": False,
+        "micro_d20_35": 0.0,
+        "micro_s20_5": 0.0,
+        "micro_s35_5": 0.0,
+        "bf_m5_atr": 0.0,
+        "bf_m10_atr": 0.0,
+        "min_bf10_4_atr": 0.0,
+        "g10_20_ret_ratio": 1.0,
+        "char1_5_10": False,
+        "char1_10_20": False,
+        "is_terminal_char1_wobble": False,
+        "is_slow_s_spine_intact": False,
+    }
     if idx_m < 16 or idx_m >= prep_micro["n"] or not A_m[idx_m] or float(A_m[idx_m]) <= 0:
-        return {
-            "is_climax_non_pouch": False,
-            "g5_10": 0.0,
-            "recent_peak_g5_10": 0.0,
-            "is_micro_ma20_35_counter": False,
-            "micro_d20_35": 0.0,
-            "micro_s20_5": 0.0,
-            "micro_s35_5": 0.0,
-        }
+        return default_out
     at = float(A_m[idx_m])
     m5, m10, m20, m35 = M_m[5][idx_m], M_m[10][idx_m], M_m[20][idx_m], M_m[35][idx_m]
     if any(x is None for x in (m5, m10, m20, m35, M_m[10][idx_m - 1], M_m[20][idx_m - 1], M_m[20][idx_m - 4], M_m[20][idx_m - 5], M_m[35][idx_m - 5])):
-        return {
-            "is_climax_non_pouch": False,
-            "g5_10": 0.0,
-            "recent_peak_g5_10": 0.0,
-            "is_micro_ma20_35_counter": False,
-            "micro_d20_35": 0.0,
-            "micro_s20_5": 0.0,
-            "micro_s35_5": 0.0,
-        }
+        return default_out
 
     g5_10 = side * (m5 - m10) / at
     g5_20 = side * (m5 - m20) / at
@@ -268,6 +334,18 @@ def _compute_micro_pouch_fingerprint(
         and (s10 >= -0.05)
     )
     is_climax_non_pouch = bool((recent_peak_g5_10 >= 1.20) and (g5_10 < -0.10) and (not m20_secondary_pouch_ok))
+
+    bf_m5, _, _, _, _, char1_5_10 = _pair_char1_at(C_m, M_m, A_m, idx_m, side, 5, 10, 0.85)
+    bf_m10, min_bf10_4, g10_20_now, g10_20_rr, _, char1_10_20 = _pair_char1_at(C_m, M_m, A_m, idx_m, side, 10, 20, 1.20)
+    is_terminal_char1_wobble = bool(char1_5_10 or char1_10_20)
+    is_slow_s_spine_intact = bool(
+        (not is_terminal_char1_wobble)
+        and (
+            (micro_d20_35 >= 0.15 and s20_now > 0.0 and bf_m10 >= 0.30)
+            or (g10_20_now >= 0.20 and s20_now > 0.0 and bf_m5 >= 0.30)
+        )
+    )
+
     return {
         "is_climax_non_pouch": is_climax_non_pouch,
         "g5_10": round(g5_10, 3),
@@ -276,6 +354,14 @@ def _compute_micro_pouch_fingerprint(
         "micro_d20_35": round(micro_d20_35, 3),
         "micro_s20_5": round(micro_s20_5, 3),
         "micro_s35_5": round(micro_s35_5, 3),
+        "bf_m5_atr": bf_m5,
+        "bf_m10_atr": bf_m10,
+        "min_bf10_4_atr": min_bf10_4,
+        "g10_20_ret_ratio": g10_20_rr,
+        "char1_5_10": char1_5_10,
+        "char1_10_20": char1_10_20,
+        "is_terminal_char1_wobble": is_terminal_char1_wobble,
+        "is_slow_s_spine_intact": is_slow_s_spine_intact,
     }
 
 
@@ -618,6 +704,12 @@ def evaluate_pair_with_run_module(
                 "micro_d20_35": micro_d20_35,
                 "micro_s20_5": micro_s20_5,
                 "micro_s35_5": micro_s35_5,
+                "bf_m5_atr": pouch_fp["bf_m5_atr"],
+                "bf_m10_atr": pouch_fp["bf_m10_atr"],
+                "min_bf10_4_atr": pouch_fp["min_bf10_4_atr"],
+                "g10_20_ret_ratio": pouch_fp["g10_20_ret_ratio"],
+                "is_terminal_char1_wobble": pouch_fp["is_terminal_char1_wobble"],
+                "is_slow_s_spine_intact": pouch_fp["is_slow_s_spine_intact"],
                 "macro_m20_slope5": macro_m20_slope5,
                 "macro_sp20_35": macro_sp20_35,
                 "dist_to_m120": dist_to_m120,
@@ -703,6 +795,12 @@ def evaluate_pair_with_run_module(
             "micro_d20_35": micro_d20_35,
             "micro_s20_5": micro_s20_5,
             "micro_s35_5": micro_s35_5,
+            "bf_m5_atr": pouch_fp["bf_m5_atr"],
+            "bf_m10_atr": pouch_fp["bf_m10_atr"],
+            "min_bf10_4_atr": pouch_fp["min_bf10_4_atr"],
+            "g10_20_ret_ratio": pouch_fp["g10_20_ret_ratio"],
+            "is_terminal_char1_wobble": pouch_fp["is_terminal_char1_wobble"],
+            "is_slow_s_spine_intact": pouch_fp["is_slow_s_spine_intact"],
             "macro_m20_slope5": macro_m20_slope5,
             "macro_sp20_35": macro_sp20_35,
             "dist_to_m120": dist_to_m120,

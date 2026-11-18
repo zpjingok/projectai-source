@@ -1,0 +1,623 @@
+{
+  "files_parsed": [
+    "CFMMC_Trades_2026-10-08_to_2026-11-16_UTC+08-00.xlsx"
+  ],
+  "extra_sheets": [],
+  "has_margin_or_equity_sheet": false,
+  "futures_validation": {
+    "n_rows": 894,
+    "exact_0cent_rows": 894,
+    "max_abs_err": 0.0,
+    "outliers": [],
+    "total_fee": 4194.38,
+    "total_realized_pnl": -48385.0,
+    "fee_share_of_abs_pnl_pct": 8.67
+  },
+  "options_validation": {
+    "n_rows": 108,
+    "exact_0cent_rows": 108,
+    "max_abs_err": 0.0,
+    "total_fee": 694.5,
+    "net_premium_flow": -46000.0
+  },
+  "by_product": {
+    "AO": {
+      "symbol": "SHFE.ao",
+      "mult": 20.0,
+      "n_rows": 20,
+      "n_open": 10,
+      "n_close_charged": 10,
+      "n_close_intraday_free": 0,
+      "total_lots": 36,
+      "total_notional": 1888320.0,
+      "total_fee": 190.76,
+      "realized_pnl": 1560.0,
+      "exch_formula": "1.00bps",
+      "broker_markup": "+0.05元/手/边 + 0.0007bps保基",
+      "ci_exempt": false,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 10.58
+    },
+    "BR": {
+      "symbol": "SHFE.br",
+      "mult": 5.0,
+      "n_rows": 78,
+      "n_open": 39,
+      "n_close_charged": 39,
+      "n_close_intraday_free": 0,
+      "total_lots": 110,
+      "total_notional": 8959875.0,
+      "total_fee": 185.33,
+      "realized_pnl": -7875.0,
+      "exch_formula": "0.20bps",
+      "broker_markup": "+0.05元/手/边 + 0.0007bps保基",
+      "ci_exempt": false,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 3.02
+    },
+    "CF": {
+      "symbol": "EXTRA.CF",
+      "mult": 5.0,
+      "n_rows": 4,
+      "n_open": 2,
+      "n_close_charged": 0,
+      "n_close_intraday_free": 2,
+      "total_lots": 6,
+      "total_notional": 465900.0,
+      "total_fee": 13.24,
+      "realized_pnl": -500.0,
+      "exch_formula": "4.3元/手",
+      "broker_markup": "+0.10元/手(开/平昨) · 平今0(+0.0007bps保基)",
+      "ci_exempt": true,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": null
+    },
+    "JM": {
+      "symbol": "DCE.jm",
+      "mult": 60.0,
+      "n_rows": 48,
+      "n_open": 24,
+      "n_close_charged": 24,
+      "n_close_intraday_free": 0,
+      "total_lots": 82,
+      "total_notional": 7483470.0,
+      "total_fee": 752.98,
+      "realized_pnl": -11670.0,
+      "exch_formula": "1.00bps",
+      "broker_markup": "+0.05元/手/边 + 0.0007bps保基",
+      "ci_exempt": false,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 16.71
+    },
+    "NI": {
+      "symbol": "SHFE.ni",
+      "mult": 1.0,
+      "n_rows": 34,
+      "n_open": 18,
+      "n_close_charged": 16,
+      "n_close_intraday_free": 0,
+      "total_lots": 40,
+      "total_notional": 4755880.0,
+      "total_fee": 122.39,
+      "realized_pnl": -200.0,
+      "exch_formula": "3.0元/手",
+      "broker_markup": "+0.05元/手/边 + 0.0007bps保基",
+      "ci_exempt": false,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 6.0
+    },
+    "OI": {
+      "symbol": "CZCE.OI",
+      "mult": 10.0,
+      "n_rows": 294,
+      "n_open": 131,
+      "n_close_charged": 163,
+      "n_close_intraday_free": 0,
+      "total_lots": 376,
+      "total_notional": 38931130.0,
+      "total_fee": 774.14,
+      "realized_pnl": -6810.0,
+      "exch_formula": "2.0元/手",
+      "broker_markup": "+0.05元/手/边 + 0.0007bps保基",
+      "ci_exempt": false,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 4.0
+    },
+    "P": {
+      "symbol": "DCE.p",
+      "mult": 10.0,
+      "n_rows": 69,
+      "n_open": 41,
+      "n_close_charged": 28,
+      "n_close_intraday_free": 0,
+      "total_lots": 114,
+      "total_notional": 10981500.0,
+      "total_fee": 291.61,
+      "realized_pnl": -7020.0,
+      "exch_formula": "2.5元/手",
+      "broker_markup": "+0.05元/手/边 + 0.0007bps保基",
+      "ci_exempt": false,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 5.0
+    },
+    "RU": {
+      "symbol": "SHFE.ru",
+      "mult": 10.0,
+      "n_rows": 9,
+      "n_open": 5,
+      "n_close_charged": 1,
+      "n_close_intraday_free": 3,
+      "total_lots": 17,
+      "total_notional": 3445950.0,
+      "total_fee": 28.14,
+      "realized_pnl": -2250.0,
+      "exch_formula": "3.0元/手",
+      "broker_markup": "+0.10元/手(开/平昨) · 平今0(+0.0007bps保基)",
+      "ci_exempt": true,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 3.0
+    },
+    "SA": {
+      "symbol": "CZCE.SA",
+      "mult": 20.0,
+      "n_rows": 180,
+      "n_open": 72,
+      "n_close_charged": 108,
+      "n_close_intraday_free": 0,
+      "total_lots": 646,
+      "total_notional": 12489760.0,
+      "total_fee": 1282.22,
+      "realized_pnl": -12600.0,
+      "exch_formula": "1.00bps",
+      "broker_markup": "+0.05元/手/边 + 0.0007bps保基",
+      "ci_exempt": false,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 3.88
+    },
+    "SH": {
+      "symbol": "CZCE.SH",
+      "mult": 30.0,
+      "n_rows": 103,
+      "n_open": 46,
+      "n_close_charged": 6,
+      "n_close_intraday_free": 51,
+      "total_lots": 164,
+      "total_notional": 8395350.0,
+      "total_fee": 457.95,
+      "realized_pnl": 810.0,
+      "exch_formula": "1.00bps",
+      "broker_markup": "+0.10元/手(开/平昨) · 平今0(+0.0007bps保基)",
+      "ci_exempt": true,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 4.68
+    },
+    "SN": {
+      "symbol": "SHFE.sn",
+      "mult": 1.0,
+      "n_rows": 2,
+      "n_open": 1,
+      "n_close_charged": 1,
+      "n_close_intraday_free": 0,
+      "total_lots": 2,
+      "total_notional": 768090.0,
+      "total_fee": 6.16,
+      "realized_pnl": 1310.0,
+      "exch_formula": "3.0元/手",
+      "broker_markup": "+0.05元/手/边 + 0.0007bps保基",
+      "ci_exempt": false,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 6.0
+    },
+    "SP": {
+      "symbol": "SHFE.sp",
+      "mult": 10.0,
+      "n_rows": 53,
+      "n_open": 26,
+      "n_close_charged": 1,
+      "n_close_intraday_free": 26,
+      "total_lots": 170,
+      "total_notional": 7938780.0,
+      "total_fee": 89.46,
+      "realized_pnl": -3140.0,
+      "exch_formula": "0.20bps",
+      "broker_markup": "+0.10元/手(开/平昨) · 平今0(+0.0007bps保基)",
+      "ci_exempt": true,
+      "max_abs_err": 0.0,
+      "r77_rt_fee_yuan": 0.94
+    }
+  },
+  "trajectory_bounds": {
+    "carry_in_long": {
+      "RU2701": 1,
+      "BR2611": 1,
+      "OI701": 8,
+      "P2701": 1,
+      "BR2612": 1
+    },
+    "carry_in_short": {
+      "SA701": 4,
+      "NI2611": 3,
+      "P2701": 1,
+      "AO2701": 1,
+      "SN2611": 1,
+      "SP2701": 2,
+      "SH701": 5,
+      "CF701": 2,
+      "NI2612": 1
+    },
+    "peak_concurrent_notional": 4647995.0,
+    "peak_at": "2026-10-12 21:33:29",
+    "peak_positions": {
+      "AO2701": [
+        0,
+        1
+      ],
+      "BR2611": [
+        1,
+        0
+      ],
+      "BR2612": [
+        1,
+        0
+      ],
+      "CF701": [
+        0,
+        2
+      ],
+      "NI2611": [
+        0,
+        1
+      ],
+      "NI2612": [
+        0,
+        1
+      ],
+      "OI701": [
+        29,
+        0
+      ],
+      "P2701": [
+        1,
+        1
+      ],
+      "SA701": [
+        0,
+        4
+      ],
+      "SH701": [
+        0,
+        5
+      ],
+      "SN2611": [
+        0,
+        1
+      ],
+      "SP2701": [
+        0,
+        2
+      ]
+    },
+    "implied_margin_10pct": 464799.5,
+    "implied_margin_12pct": 557759.4,
+    "implied_margin_15pct": 697199.2,
+    "per_product_peak": {
+      "AO": {
+        "max_lots": 10,
+        "max_notional": 531800.0,
+        "m12pct": 63816.0
+      },
+      "BR": {
+        "max_lots": 7,
+        "max_notional": 570325.0,
+        "m12pct": 68439.0
+      },
+      "CF": {
+        "max_lots": 3,
+        "max_notional": 226950.0,
+        "m12pct": 27234.0
+      },
+      "JM": {
+        "max_lots": 6,
+        "max_notional": 561780.0,
+        "m12pct": 67413.6
+      },
+      "NI": {
+        "max_lots": 7,
+        "max_notional": 827540.0,
+        "m12pct": 99304.8
+      },
+      "OI": {
+        "max_lots": 29,
+        "max_notional": 3021510.0,
+        "m12pct": 362581.2
+      },
+      "P": {
+        "max_lots": 14,
+        "max_notional": 1365280.0,
+        "m12pct": 163833.6
+      },
+      "RU": {
+        "max_lots": 4,
+        "max_notional": 817600.0,
+        "m12pct": 98112.0
+      },
+      "SA": {
+        "max_lots": 44,
+        "max_notional": 864160.0,
+        "m12pct": 103699.2
+      },
+      "SH": {
+        "max_lots": 20,
+        "max_notional": 1071000.0,
+        "m12pct": 128520.0
+      },
+      "SN": {
+        "max_lots": 1,
+        "max_notional": 384700.0,
+        "m12pct": 46164.0
+      },
+      "SP": {
+        "max_lots": 11,
+        "max_notional": 512820.0,
+        "m12pct": 61538.4
+      }
+    }
+  },
+  "tianqin_15_specs": [
+    {
+      "root": "CFFEX.IM",
+      "name": "中证1000",
+      "latest_price": 6050.6,
+      "mult": 200.0,
+      "tick": 0.2,
+      "tick_yuan": 40.0,
+      "notional_1lot": 1210120.0,
+      "margin_10pct": 121012.0,
+      "margin_12pct": 145214.4,
+      "margin_15pct": 181518.0,
+      "rt_fee_intraday_real": 306.43,
+      "rt_fee_overnight_real": 55.94,
+      "r77_rt_fee_intraday": 335.4,
+      "min_open_lots": 1,
+      "fee_source": "Run77官方费率+推算加收(未出现在本次CFMMC)"
+    },
+    {
+      "root": "CZCE.OI",
+      "name": "菜籽油",
+      "latest_price": 9854.0,
+      "mult": 10.0,
+      "tick": 1.0,
+      "tick_yuan": 10.0,
+      "notional_1lot": 98540.0,
+      "margin_10pct": 9854.0,
+      "margin_12pct": 11824.8,
+      "margin_15pct": 14781.0,
+      "rt_fee_intraday_real": 4.12,
+      "rt_fee_overnight_real": 4.12,
+      "r77_rt_fee_intraday": 4.0,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证"
+    },
+    {
+      "root": "CZCE.SA",
+      "name": "纯碱",
+      "latest_price": 991.0,
+      "mult": 20.0,
+      "tick": 1.0,
+      "tick_yuan": 20.0,
+      "notional_1lot": 19820.0,
+      "margin_10pct": 1982.0,
+      "margin_12pct": 2378.4,
+      "margin_15pct": 2973.0,
+      "rt_fee_intraday_real": 4.06,
+      "rt_fee_overnight_real": 4.06,
+      "r77_rt_fee_intraday": 3.88,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证"
+    },
+    {
+      "root": "CZCE.SH",
+      "name": "烧碱",
+      "latest_price": 1557.0,
+      "mult": 30.0,
+      "tick": 1.0,
+      "tick_yuan": 30.0,
+      "notional_1lot": 46710.0,
+      "margin_10pct": 4671.0,
+      "margin_12pct": 5605.2,
+      "margin_15pct": 7006.5,
+      "rt_fee_intraday_real": 4.77,
+      "rt_fee_overnight_real": 9.54,
+      "r77_rt_fee_intraday": 4.68,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证(平今免)"
+    },
+    {
+      "root": "DCE.jm",
+      "name": "焦煤",
+      "latest_price": 1387.2,
+      "mult": 60.0,
+      "tick": 0.5,
+      "tick_yuan": 30.0,
+      "notional_1lot": 83232.0,
+      "margin_10pct": 8323.2,
+      "margin_12pct": 9987.8,
+      "margin_15pct": 12484.8,
+      "rt_fee_intraday_real": 16.76,
+      "rt_fee_overnight_real": 16.76,
+      "r77_rt_fee_intraday": 16.71,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证"
+    },
+    {
+      "root": "DCE.lh",
+      "name": "生猪",
+      "latest_price": 10415.0,
+      "mult": 16.0,
+      "tick": 5.0,
+      "tick_yuan": 80.0,
+      "notional_1lot": 166640.0,
+      "margin_10pct": 16664.0,
+      "margin_12pct": 19996.8,
+      "margin_15pct": 24996.0,
+      "rt_fee_intraday_real": 50.12,
+      "rt_fee_overnight_real": 33.46,
+      "r77_rt_fee_intraday": 49.52,
+      "min_open_lots": 1,
+      "fee_source": "Run77费率+推算加收(未出现在本次CFMMC)"
+    },
+    {
+      "root": "DCE.p",
+      "name": "棕榈油",
+      "latest_price": 9125.0,
+      "mult": 10.0,
+      "tick": 2.0,
+      "tick_yuan": 20.0,
+      "notional_1lot": 91250.0,
+      "margin_10pct": 9125.0,
+      "margin_12pct": 10950.0,
+      "margin_15pct": 13687.5,
+      "rt_fee_intraday_real": 5.12,
+      "rt_fee_overnight_real": 5.12,
+      "r77_rt_fee_intraday": 5.0,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证"
+    },
+    {
+      "root": "GFEX.lc",
+      "name": "碳酸锂",
+      "latest_price": 88024.0,
+      "mult": 1.0,
+      "tick": 20.0,
+      "tick_yuan": 20.0,
+      "notional_1lot": 88024.0,
+      "margin_10pct": 8802.4,
+      "margin_12pct": 10562.9,
+      "margin_15pct": 13203.6,
+      "rt_fee_intraday_real": 14.2,
+      "rt_fee_overnight_real": 14.2,
+      "r77_rt_fee_intraday": 14.2,
+      "min_open_lots": 2,
+      "fee_source": "Run77官方费率+推算加收(未出现在本次CFMMC)"
+    },
+    {
+      "root": "INE.sc",
+      "name": "原油",
+      "latest_price": 591.8,
+      "mult": 1000.0,
+      "tick": 0.1,
+      "tick_yuan": 100.0,
+      "notional_1lot": 591800.0,
+      "margin_10pct": 59180.0,
+      "margin_12pct": 71016.0,
+      "margin_15pct": 88770.0,
+      "rt_fee_intraday_real": 20.18,
+      "rt_fee_overnight_real": 40.28,
+      "r77_rt_fee_intraday": 20.0,
+      "min_open_lots": 1,
+      "fee_source": "Run77官方费率+推算加收(平今免,同SHFE/INE惯例)"
+    },
+    {
+      "root": "SHFE.ao",
+      "name": "氧化铝",
+      "latest_price": 2601.0,
+      "mult": 20.0,
+      "tick": 1.0,
+      "tick_yuan": 20.0,
+      "notional_1lot": 52020.0,
+      "margin_10pct": 5202.0,
+      "margin_12pct": 6242.4,
+      "margin_15pct": 7803.0,
+      "rt_fee_intraday_real": 10.52,
+      "rt_fee_overnight_real": 10.52,
+      "r77_rt_fee_intraday": 10.58,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证"
+    },
+    {
+      "root": "SHFE.br",
+      "name": "丁二烯橡胶",
+      "latest_price": 15645.0,
+      "mult": 5.0,
+      "tick": 5.0,
+      "tick_yuan": 25.0,
+      "notional_1lot": 78225.0,
+      "margin_10pct": 7822.5,
+      "margin_12pct": 9387.0,
+      "margin_15pct": 11733.8,
+      "rt_fee_intraday_real": 3.24,
+      "rt_fee_overnight_real": 3.24,
+      "r77_rt_fee_intraday": 3.02,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证"
+    },
+    {
+      "root": "SHFE.ni",
+      "name": "沪镍",
+      "latest_price": 120219.0,
+      "mult": 1.0,
+      "tick": 10.0,
+      "tick_yuan": 10.0,
+      "notional_1lot": 120219.0,
+      "margin_10pct": 12021.9,
+      "margin_12pct": 14426.3,
+      "margin_15pct": 18032.8,
+      "rt_fee_intraday_real": 6.12,
+      "rt_fee_overnight_real": 6.12,
+      "r77_rt_fee_intraday": 6.0,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证"
+    },
+    {
+      "root": "SHFE.ru",
+      "name": "天然橡胶",
+      "latest_price": 19389.0,
+      "mult": 10.0,
+      "tick": 5.0,
+      "tick_yuan": 50.0,
+      "notional_1lot": 193890.0,
+      "margin_10pct": 19389.0,
+      "margin_12pct": 23266.8,
+      "margin_15pct": 29083.5,
+      "rt_fee_intraday_real": 3.12,
+      "rt_fee_overnight_real": 6.22,
+      "r77_rt_fee_intraday": 3.0,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证(平今免)"
+    },
+    {
+      "root": "SHFE.sn",
+      "name": "沪锡",
+      "latest_price": 341403.0,
+      "mult": 1.0,
+      "tick": 10.0,
+      "tick_yuan": 10.0,
+      "notional_1lot": 341403.0,
+      "margin_10pct": 34140.3,
+      "margin_12pct": 40968.4,
+      "margin_15pct": 51210.4,
+      "rt_fee_intraday_real": 6.14,
+      "rt_fee_overnight_real": 6.14,
+      "r77_rt_fee_intraday": 6.0,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证"
+    },
+    {
+      "root": "SHFE.sp",
+      "name": "纸浆",
+      "latest_price": 4652.0,
+      "mult": 10.0,
+      "tick": 2.0,
+      "tick_yuan": 20.0,
+      "notional_1lot": 46520.0,
+      "margin_10pct": 4652.0,
+      "margin_12pct": 5582.4,
+      "margin_15pct": 6978.0,
+      "rt_fee_intraday_real": 1.03,
+      "rt_fee_overnight_real": 2.06,
+      "r77_rt_fee_intraday": 0.94,
+      "min_open_lots": 1,
+      "fee_source": "CFMMC实盘验证(平今免)"
+    }
+  ]
+}

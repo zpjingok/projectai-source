@@ -821,12 +821,17 @@ def format_position_caption(pos: dict[str, Any], *, is_closed: bool, strategy_la
         icon = "🔴" if direction == "long" else "🟢"
         sign = 1.0 if direction == "long" else -1.0
         tp1 = entry_price + sign * risk_points
+        diag_line = ""
+        if bool(pos.get("is_terminal_char1_wobble")):
+            bf10 = pos.get("bf_m10_atr")
+            bf10_s = f"{float(bf10):+.2f}ATR" if bf10 is not None else "—"
+            diag_line = f"\n⚠️ <b>末端诊断</b>: 快线退窗摇摆 (Char1 · B10={html.escape(bf10_s)}) · 防震荡/等慢线S"
         text = (
             f"{icon} <b>[{strat} | 开仓·{dir_cn}] {name}</b> ({sym})\n"
             f"周期: {pair_display} | 时间: {sig_t}\n"
             f"入场: <b>{_fmt_price(entry_price, tick_size)}</b>\n"
             f"止损: <b>{_fmt_price(sl_price, tick_size)}</b> (-{stop_ticks:.1f} ticks | 1R={_fmt_price(risk_points, tick_size)})\n"
-            f"+1R目标: {_fmt_price(tp1, tick_size)}"
+            f"+1R目标: {_fmt_price(tp1, tick_size)}{diag_line}"
         )
     return text[:1020]
 

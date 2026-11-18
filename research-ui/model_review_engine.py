@@ -119,6 +119,7 @@ class PairEngine:
     def __init__(self, project: Path, symbol: str, contract_id: str, macro_rows: list[dict], micro_rows: list[dict], macro_tf: str,
                  eng: dict[str, Any] | None = None):
         rsa = _adapter(project)
+        self.rsa = rsa
         self.eng = eng or engine_config(project)
         self.run_mod, _path = rsa.load_run_module(self.eng["run"])
         self.tick = rsa.get_instrument_tick_size(self.run_mod, symbol)
@@ -226,43 +227,12 @@ class PairEngine:
                 g["min3_5ma"] = bool(self.run_mod.check_minimal_3param_5ma(Mm, C, O, Am, i, side))
         else:
             g["min3_5ma"] = False
-        g5_10 = side * (m5m - m10m) / am
-        g5_20 = side * (m5m - m20m) / am
-        s10 = side * (m10m - Mm[10][i - 1]) / am if (i >= 1 and Mm[10][i - 1] is not None) else 0.0
-        s20_now = side * (m20m - Mm[20][i - 1]) / am if (i >= 1 and Mm[20][i - 1] is not None) else 0.0
-        s20_prev3 = side * (Mm[20][i - 3] - Mm[20][i - 4]) / am if (i >= 4 and Mm[20][i - 3] is not None and Mm[20][i - 4] is not None) else 0.0
-        recent_peak_g5_10 = 0.0
-        for k in range(max(1, i - 15), i + 1):
-            ak = Am[k]
-            if ak and ak > 0 and Mm[5][k] is not None and Mm[10][k] is not None:
-                gk = side * (Mm[5][k] - Mm[10][k]) / ak
-                if gk > recent_peak_g5_10:
-                    recent_peak_g5_10 = gk
-        m20_secondary_pouch_ok = (
-            (g5_20 >= 0.15)
-            and (recent_peak_g5_10 < 1.40)
-            and (s20_now > 0.0)
-            and (s20_prev3 > 0.0)
-            and (s20_now < 0.85 * s20_prev3)
-            and (s10 >= -0.05)
-        )
-        is_climax_non_pouch = bool((recent_peak_g5_10 >= 1.20) and (g5_10 < -0.10) and (not m20_secondary_pouch_ok))
-        m35m = Mm[35][i]
-        micro_d20_35 = side * (m20m - m35m) / am if m35m is not None else 0.0
-        micro_s20_5 = side * (m20m - Mm[20][i - 5]) / am if (i >= 5 and Mm[20][i - 5] is not None) else 0.0
-        micro_s35_5 = side * (m35m - Mm[35][i - 5]) / am if (i >= 5 and m35m is not None and Mm[35][i - 5] is not None) else 0.0
-        is_micro_ma20_35_counter = bool((micro_d20_35 < -0.20) and (micro_s20_5 < -0.20) and (micro_s35_5 < -0.05))
+        pouch_fp = self.rsa._compute_micro_pouch_fingerprint(self.pm, i, side)
         raw.update(
             sweet_m20=round(d20, 3),
             sweet_m10=round(d10, 3),
             spread_ma3_10=round(spread, 3),
-            is_climax_non_pouch=is_climax_non_pouch,
-            g5_10=round(g5_10, 3),
-            recent_peak_g5_10=round(recent_peak_g5_10, 3),
-            is_micro_ma20_35_counter=is_micro_ma20_35_counter,
-            micro_d20_35=round(micro_d20_35, 3),
-            micro_s20_5=round(micro_s20_5, 3),
-            micro_s35_5=round(micro_s35_5, 3),
+            **pouch_fp,
         )
         return g, raw
 

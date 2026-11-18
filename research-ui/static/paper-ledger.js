@@ -28,6 +28,10 @@
   const FORWARD_SINCE_DEFAULT = '2026-11-09';
   const PAGE = 100;
   let shownLimit = PAGE;
+  let shadowNetSort = 'default';
+  let selectedStrategy = '__main__';
+  function selectStrategy(name) { selectedStrategy = name || '__main__'; shownLimit = PAGE; filters.pair = filters.symbol = filters.branch = 'all'; }
+  function sortedShadowRows(rows) { return shadowNetSort === 'default' ? rows : rows.map((row, index) => ({row, index})).sort((a,b) => { const av=Number(a.row.net2t_sum_r), bv=Number(b.row.net2t_sum_r); const af=a.row.net2t_sum_r!=null&&Number.isFinite(av), bf=b.row.net2t_sum_r!=null&&Number.isFinite(bv); return af!==bf ? (af?-1:1) : !af ? a.index-b.index : (shadowNetSort==='asc'?av-bv:bv-av)||a.index-b.index; }).map(x=>x.row); }
   const filters = {
     scope: 'forward',
     dir: 'all', status: 'all', pair: 'all', symbol: 'all',
@@ -39,7 +43,7 @@
   const exitName = reason => EXIT_NAMES[reason] || [reason || '—', reason || '—'];
   const branchName = b => SUB_BRANCH_NAMES[b] || (b || 'L0_Base');
   const shortSymbol = s => String(s || '').replace('KQ.i@', '');
-  const rOf = (r, basis = filters.basis) => (basis === 'net' && r?.net_ret_r != null) ? Number(r.net_ret_r) : Number(r?.ret_r);
+  const rOf = (r, basis = filters.basis) => { const value = basis === 'net2' ? r?.net2t_ret_r : basis === 'net' ? r?.net_ret_r : r?.ret_r; return value == null || value === '' ? NaN : Number(value); };
   const fmtPct = v => (v == null || !Number.isFinite(Number(v))) ? '—' : `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}%`;
   // Return % of one trade: R x initial risk / entry price (the underlying's move; no leverage, same capital per trade).
   // Without a stop price, fall back to the plain price move (gross only).
@@ -47,6 +51,7 @@
     const entry = Number(r?.entry_price), sl = Number(r?.sl_price), rv = rOf(r, basis);
     if (!(entry > 0)) return NaN;
     if (Number.isFinite(sl) && sl !== entry && Number.isFinite(rv)) return rv * Math.abs(entry - sl) / entry * 100;
+    if (basis !== 'gross') return NaN;
     const px = Number(r?.status === 'closed' ? r?.exit_price : (r?.last_price ?? r?.exit_price));
     return Number.isFinite(px) ? (r?.direction === 'short' ? -1 : 1) * (px - entry) / entry * 100 : NaN;
   }
@@ -147,9 +152,27 @@
     if (!container) return;
     if (!data) { container.innerHTML = '<div class="empty-copy">正在读取虚拟持仓…</div>'; return; }
     const since = forwardSince(data);
-    const scoped = scopeRows(data.rows || [], filters.scope, since);
+    const sh = data.shadow;
+    const strategyNames = [...new Set([...Object.values(sh?.scopes || {}).flat().map(x => x.name), ...Object.keys(sh?.review_memberships || {})].filter(Boolean))];
+    const available = Boolean(sh?.review_memberships) && typeof handlers.loadStrategy === 'function';
+    if (!available || (selectedStrategy !== '__main__' && !strategyNames.includes(selectedStrategy))) selectedStrategy = '__main__';
+    const detailsEnabled = available && selectedStrategy !== '__main__';
+    if (detailsEnabled) {
+      data.strategyDetails ||= {};
+      if (!data.strategyDetails[selectedStrategy]) {
+        const name = selectedStrategy;
+        data.strategyDetails[name] = { loading: true };
+        Promise.resolve().then(() => handlers.loadStrategy(name)).then(detail => { data.strategyDetails[name] = detail; if (selectedStrategy === name && container.isConnected !== false) render(container, data, handlers); }).catch(err => { data.strategyDetails[name] = { error: String(err.message || err) }; if (selectedStrategy === name && container.isConnected !== false) render(container, data, handlers); });
+      }
+    }
+    if (!detailsEnabled && filters.basis === 'net2') filters.basis = 'gross';
+    const detail = detailsEnabled ? data.strategyDetails[selectedStrategy] : null;
+    const forward = detailsEnabled ? (detail?.scopes?.forward || []) : scopeRows(data.rows || [], 'forward', since);
+    const replay = detailsEnabled ? (detail?.scopes?.replay || []) : scopeRows(data.rows || [], 'replay', since);
+    // Replay is the rolling history before the common forward start; the two scopes are disjoint.
+    const scoped = filters.scope === 'forward' ? forward : filters.scope === 'replay' ? replay : [...replay, ...forward];
     const all = scoped, rows = filterRows(all), s = stats(rows), eq = equity(rows), eqPct = equity(rows, filters.basis, 'pct');
-    const pairs = [...new Set(all.map(r => r.pair))].sort(), symbols = [...new Set(all.map(r => r.symbol))].sort();
+    const pairs = [...new Set(all.map(r => r.pair).filter(Boolean))].sort(), symbols = [...new Set(all.map(r => r.symbol).filter(Boolean))].sort();
     const branches = [...new Set(all.map(r => r.sub_branch || 'L0_Base'))].sort();
     const mv = data.model_version || {};
     const seg = (key, val, en, zh) => `<button type="button" class="lm-subtab-btn ${filters[key] === val ? 'active' : ''}" data-pl-filter="${key}" data-pl-value="${val}">${en}${zh ? ` <span class="pl-zh">${zh}</span>` : ''}</button>`;
@@ -157,10 +180,12 @@
     const sel = (key, label, opts) => `<label class="pl-select"><span>${label}</span><select data-pl-select="${key}"><option value="all">全部</option>${opts}</select></label>`;
     const list = rows.slice().sort((a, b) => (b.entry_time || 0) - (a.entry_time || 0));
     const page = list.slice(0, shownLimit);
-    const openRows = (data.rows || []).filter(r => r.status === 'open').sort((a, b) => (b.entry_time || 0) - (a.entry_time || 0));
-    const nForward = scopeRows(data.rows || [], 'forward', since).length, nReplay = (data.rows || []).length - nForward;
+    const openRows = (detailsEnabled ? rows : (data.rows || [])).filter(r => r.status === 'open').sort((a, b) => (b.entry_time || 0) - (a.entry_time || 0));
+    const nForward = forward.length, nReplay = replay.length;
     const side = r => `<span class="lm-tag ${r.direction === 'long' ? 'lm-long' : 'lm-short'}">${r.direction === 'long' ? '多' : '空'}</span>`;
     const chartLink = id => id ? `<button type="button" class="pl-link" data-pl-open="${esc(id)}" title="打开这笔的复盘图">看图</button>` : '';
+    const chartRows = [];
+    const rowChart = r => { const i = chartRows.push(r) - 1; return (r.card_id || r.signal_id || (r.symbol && r.timeframe)) ? `<button type="button" class="pl-link" data-pl-row="${i}" title="打开复盘卡或定位行情图">看图</button>` : ''; };
     const tradeRow = r => {
       const rv = rOf(r), pv = pctOf(r);
       const legTag = reached2R(r) ? '<span class="lm-tag lm-long" title="峰值到过 +2R（半仓锁利、提保本）">🛡️+2R</span> ' : '';
@@ -169,11 +194,11 @@
         <td class="${rv >= 0 ? 'up' : 'down'}">${r.status === 'open' ? 'open ' : ''}${fmtR(rv)}</td>
         <td class="${pv >= 0 ? 'up' : 'down'}">${fmtPct(pv)}</td>
         <td>${r.best_fav_r != null ? fmtR(r.best_fav_r) : '—'}</td>
-        <td>${legTag}${esc(exitName(r.exit_reason)[1] || exitName(r.exit_reason)[0])}</td><td>${r.bars_held ?? ''}</td><td>${chartLink(r.signal_id)}</td></tr>`;
+        <td>${legTag}${esc(exitName(r.exit_reason)[1] || exitName(r.exit_reason)[0])}</td><td>${r.bars_held ?? ''}</td><td>${rowChart(r)}</td></tr>`;
     };
     const tradeHead = '<thead><tr><th>Entry 入场</th><th>Symbol 品种</th><th>Pair 周期对</th><th>Branch 子分支</th><th>Side 方向</th><th>R</th><th>% 收益率</th><th>MFE 峰值</th><th>Exit 离场</th><th>Held 根数</th><th></th></tr></thead>';
     // Forward shadow strategies (separate ledgers; their own numbers, net of 2 ticks), Cap-7 portfolios, and D-65 leaderboard.
-    const sh = data.shadow, fwd = sh?.scopes ? (Object.entries(sh.scopes).find(([k]) => k.startsWith('forward')) || [])[1] : null;
+    const fwd = sh?.scopes ? (Object.entries(sh.scopes).find(([k]) => k.startsWith('forward')) || [])[1] : null;
     const fmtOptR = v => (v == null || !Number.isFinite(Number(v))) ? '—' : fmtR(v);
     const fmtOptPct = (v, digits = 2) => (v == null || !Number.isFinite(Number(v))) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(digits)}%`;
     const portFwd = sh?.portfolios ? (Object.entries(sh.portfolios).find(([k]) => k.startsWith('forward')) || [])[1] : null;
@@ -210,8 +235,8 @@
       </tbody></table></div>`;
 
     const shadowBlock = !fwd ? '' : `<div class="pl-group pl-shadow"><div class="pl-group-title">Shadow strategies, forward <span class="pl-zh">影子策略 · 前向（${esc(sh.forward_freeze_date || since)} 起，各自独立记账，扣 2 跳）</span></div>
-      <table class="lm-pos-table"><thead><tr><th>策略</th><th>已平仓</th><th>持仓中</th><th title="进度：攒满 100 笔已平仓">进度 /100</th><th>胜率（扣2跳）</th><th>合计 毛R</th><th>合计 净R（扣2跳）</th><th>平均 净R</th><th>严格因果 X-CH3 净R（已平）</th></tr></thead><tbody>
-      ${fwd.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${x.closed_count ?? 0}</td><td>${x.open_count ?? 0}</td><td>${Number(x.progress_to_100_pct ?? 0).toFixed(0)}%</td>
+      <table class="lm-pos-table"><thead><tr><th>策略</th><th>已平仓</th><th>持仓中</th><th title="进度：攒满 100 笔已平仓">进度 /100</th><th>胜率（扣2跳）</th><th>合计 毛R</th><th aria-sort="${shadowNetSort === 'asc' ? 'ascending' : shadowNetSort === 'desc' ? 'descending' : 'none'}"><button type="button" class="pl-link" data-pl-sort="shadow-net" title="点击切换：升序、降序、默认顺序">合计 净R（扣2跳）${shadowNetSort==='asc'?' ↑':shadowNetSort==='desc'?' ↓':' ↕'}</button></th><th>平均 净R</th><th>严格因果 X-CH3 净R（已平）</th></tr></thead><tbody>
+      ${sortedShadowRows(fwd).map(x => `<tr><td>${available ? `<button type="button" class="pl-link" data-pl-strategy="${esc(x.name)}"><b>${esc(x.name)}</b></button>` : `<b>${esc(x.name)}</b>`}</td><td>${x.closed_count ?? 0}</td><td>${x.open_count ?? 0}</td><td>${Number(x.progress_to_100_pct ?? 0).toFixed(0)}%</td>
         <td>${Number(x.win_rate_net2t_pct ?? 0).toFixed(1)}%</td><td class="${Number(x.gross_sum_r) >= 0 ? 'up' : 'down'}">${fmtR(x.gross_sum_r)}</td>
         <td class="${Number(x.net2t_sum_r) >= 0 ? 'up' : 'down'}">${fmtR(x.net2t_sum_r)}</td><td class="${Number(x.net2t_avg_r) >= 0 ? 'up' : 'down'}">${fmtR(x.net2t_avg_r)}</td>
         <td class="${Number(x.xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}">${x.xch3_net2t_sum_r != null ? `${fmtR(x.xch3_net2t_sum_r)} (${x.xch3_closed_count ?? 0})` : '—'}</td></tr>`).join('')}
@@ -222,17 +247,19 @@
       <div class="pl-head">Model 模型: run ${esc(mv.run)} · ${esc(mv.entry_mode)} + ${esc(mv.sideways_filter)} + ${esc(mv.exit_mode)} + ${esc(mv.position_mode)} ·
         updated 更新 ${esc(String(data.updated_at || '').slice(0, 16).replace('T', ' '))} · <span class="pl-zh">R 直接用账本数字</span></div>
       <div class="pl-filters pl-scope">
-        ${seg('scope', 'forward', 'Forward', '前向（' + since + ' 起，' + nForward + ' 笔）')}${seg('scope', 'replay', 'Replay', '历史回放（' + nReplay + ' 笔）')}${seg('scope', 'all', 'All', '全部')}
-        <span class="pl-scope-note">${filters.scope === 'forward' ? '前向 = 上线以后真实一笔笔记下来的，是最终裁判' : filters.scope === 'replay' ? '历史回放 = 用过去的行情回放出来的，只作参考，不能当前向成绩' : '前向和历史回放混在一起'}</span>
+        ${seg('scope', 'forward', 'Forward', '前向（' + since + ' 起，' + nForward + ' 笔）')}${seg('scope', 'replay', 'Replay', (detail?.replay_rolling ? '滚动历史（前向起点前，' : '历史回放（') + nReplay + ' 笔）')}${seg('scope', 'all', 'All', detailsEnabled ? '前向 + 滚动历史' : '全部')}
+        <span class="pl-scope-note">${filters.scope === 'forward' ? '前向 = 上线以后真实一笔笔记下来的，是最终裁判' : filters.scope === 'replay' ? '回放只作参考，不能当前向成绩；滚动历史只含前向起点前可用记录' : '前向和历史回放混在一起'}</span>
       </div>
       ${shadowBlock}
+      <div class="pl-group-title">策略明细与统计 <select aria-label="选择策略账本" data-pl-strategy-select><option value="__main__" ${selectedStrategy === '__main__' ? 'selected' : ''}>Run48 主模型（原账本）</option>${(available ? strategyNames : []).map(name => `<option value="${esc(name)}" ${name === selectedStrategy ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></div><div class="pl-zh">${selectedStrategy === '__main__' ? 'Run48 主模型原账本' : esc(selectedStrategy) + ' 独立账本'}；${available ? '' : '策略明细需要重启研究台服务后刷新。'}笔数含持仓与已平仓，收益及胜率按已平仓计算。${detail?.loading ? ' 正在读取明细…' : detail?.error ? ' 明细读取失败：' + esc(detail.error) : ''}</div>
+      <div ${detail?.loading || detail?.error ? 'hidden' : ''}>
       ${openRows.length ? `<div class="pl-group pl-open"><div class="pl-group-title">Open positions <span class="pl-zh">当前持仓（${openRows.length}）</span></div><table class="lm-pos-table">${tradeHead}<tbody>${openRows.map(tradeRow).join('')}</tbody></table></div>` : ''}
       <div class="pl-filters">
         ${seg('window', 'all', 'All', '')}${seg('window', '7d', '7d', '近7天')}${seg('window', '30d', '30d', '近1月')}${seg('window', '90d', '90d', '近3月')}${seg('window', '180d', '180d', '近半年')}
         <input type="date" class="lm-date-input" data-pl-date="from" value="${esc(filters.from)}" title="起始日期 From">
         <input type="date" class="lm-date-input" data-pl-date="to" value="${esc(filters.to)}" title="截止日期 To">
         <span class="pl-sep"></span>${seg('account', 'all', 'Per-Pair', '单周期独立')}${seg('account', 'unified', 'Unified', '同品种跨周期去重')}
-        <span class="pl-sep"></span>${seg('basis', 'gross', 'Gross', '毛R')}${seg('basis', 'net', 'Net 1t', '扣1跳净R')}
+        <span class="pl-sep"></span>${seg('basis', 'gross', 'Gross', '毛R')}${seg('basis', 'net', 'Net 1t', '扣1跳净R')}${detailsEnabled ? seg('basis', 'net2', 'Net 2t', '扣2跳净R') : ''}
       </div>
       <div class="pl-filters">
         ${seg('dir', 'all', 'All', '')}${seg('dir', 'long', 'Long', '多')}${seg('dir', 'short', 'Short', '空')}
@@ -260,15 +287,22 @@
       </div>
       <div class="pl-group-title">Trades 明细（显示 ${page.length} / ${list.length}，最新在上）</div>
       <table class="lm-pos-table pl-trades">${tradeHead}<tbody>${page.map(tradeRow).join('')}</tbody></table>
-      ${list.length > page.length ? `<button type="button" class="secondary-btn pl-more" data-pl-more="1">再显示 ${Math.min(PAGE, list.length - page.length)} 笔（还有 ${list.length - page.length} 笔）</button>` : ''}`;
+      ${list.length > page.length ? `<button type="button" class="secondary-btn pl-more" data-pl-more="1">再显示 ${Math.min(PAGE, list.length - page.length)} 笔（还有 ${list.length - page.length} 笔）</button>` : ''}</div>`;
     container.onclick = e => {
+      const strategy = e.target.closest('[data-pl-strategy]');
+      if (strategy && available) { selectStrategy(strategy.dataset.plStrategy); handlers.onSelectStrategy?.(selectedStrategy); render(container, data, handlers); return; }
+      if (e.target.closest('[data-pl-sort="shadow-net"]')) { shadowNetSort = shadowNetSort === 'default' ? 'asc' : shadowNetSort === 'asc' ? 'desc' : 'default'; render(container, data, handlers); return; }
       const f = e.target.closest('[data-pl-filter]');
       if (f) { filters[f.dataset.plFilter] = f.dataset.plValue; shownLimit = PAGE; render(container, data, handlers); return; }
       if (e.target.closest('[data-pl-more]')) { shownLimit += PAGE; render(container, data, handlers); return; }
+      const rowLink = e.target.closest('[data-pl-row]');
+      if (rowLink && typeof handlers.onOpen === 'function') { const row = chartRows[Number(rowLink.dataset.plRow)]; if (row) handlers.onOpen(row.card_id || row.signal_id, row); return; }
       const o = e.target.closest('[data-pl-open]');
       if (o && typeof handlers.onOpen === 'function') handlers.onOpen(o.dataset.plOpen);
     };
     container.onchange = e => {
+      const strategy = e.target.closest('[data-pl-strategy-select]');
+      if (strategy && available) { selectStrategy(strategy.value); handlers.onSelectStrategy?.(selectedStrategy); render(container, data, handlers); return; }
       const sel = e.target.closest('[data-pl-select]');
       if (sel) { filters[sel.dataset.plSelect] = sel.value; shownLimit = PAGE; render(container, data, handlers); return; }
       const dt = e.target.closest('[data-pl-date]');
@@ -276,6 +310,6 @@
     };
   }
 
-  root.PaperLedgerUI = { filterRows, scopeRows, reached2R, stats, groupStats, equity, pctOf, render, filters, EXIT_NAMES, SUB_BRANCH_NAMES };
+  root.PaperLedgerUI = { filterRows, scopeRows, reached2R, stats, groupStats, equity, pctOf, render, filters, selectStrategy, EXIT_NAMES, SUB_BRANCH_NAMES };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PaperLedgerUI;
 })(typeof window === 'undefined' ? globalThis : window);
