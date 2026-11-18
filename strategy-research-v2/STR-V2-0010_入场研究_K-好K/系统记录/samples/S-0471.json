@@ -89,7 +89,8 @@
   "research_meta": {
     "family": "",
     "groups": [
-      "K1"
+      "K1",
+      "穿越均线"
     ],
     "main_ma": [],
     "aux_ma": [],
@@ -122,9 +123,9 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": true,
+    "open_interest_semantics": "exchange_open_interest",
     "policy": "supplier_native_clock",
-    "series_kind": "futures_contract",
-    "open_interest_semantics": "exchange_open_interest"
+    "series_kind": "futures_contract"
   },
   "review_flags": [
     "historical_sessions_not_independently_verified"
@@ -134,12 +135,46 @@
   "conflicts": [],
   "id": "S-0471",
   "strategy_id": "STR-V2-0010",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-11-17T01:09:27.659072Z",
-  "updated_at": "2026-11-17T01:09:27.659072Z",
+  "updated_at": "2026-11-18T15:22:05.866554Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_DCE.p2701_240m_ccd7395200dd6d7accdf-4b855fb1e3bc9f6f983f3799.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-18T15:22:05.866522Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K1"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K1",
+              "穿越均线"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

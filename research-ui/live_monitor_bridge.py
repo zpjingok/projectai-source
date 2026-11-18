@@ -299,7 +299,9 @@ def _shadow_rows(ledger: Any) -> list[dict[str, Any]]:
     if not isinstance(ledger, dict):
         return []
     rows = []
-    for status, key in (("open", "open_positions"), ("closed", "closed_positions")):
+    open_k = "xch3_open_positions" if "xch3_open_positions" in ledger else "open_positions"
+    closed_k = "xch3_closed_positions" if "xch3_closed_positions" in ledger else "closed_positions"
+    for status, key in (("open", open_k), ("closed", closed_k)):
         for p in ledger.get(key) or []:
             if not isinstance(p, dict):
                 continue
@@ -359,7 +361,9 @@ def _shadow_memberships(doc: dict[str, Any]) -> dict[str, list[str]]:
         for name, ledger in (strategies.get(scope) or {}).items():
             ids = result.setdefault(name, set())
             if isinstance(ledger, dict):
-                for key in ("open_positions", "closed_positions"):
+                open_k = "xch3_open_positions" if "xch3_open_positions" in ledger else "open_positions"
+                closed_k = "xch3_closed_positions" if "xch3_closed_positions" in ledger else "closed_positions"
+                for key in (open_k, closed_k):
                     for p in ledger.get(key) or []:
                         if isinstance(p, dict):
                             cid = _shadow_card_id(p)
@@ -450,6 +454,14 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         Path(project_root)
         / "e08_backtest/runs/2026-11-18_135_Pool1状态机修复与Pool1至3三池同构扩展及跨池叠加接力回测_antigravity_explore/results_run135.json"
     )
+    r140_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_140_超短双主力末端摇摆S重接与120m下钻15m30m跨级S重接及UI标签落地_antigravity_explore/results_run140.json"
+    )
+    r141_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_141_末端待退窗队列耗尽与当根缩口假拐头Char1v2补丁及P-G10m消融_antigravity_explore/results_run141.json"
+    )
     hist_lb: dict[str, Any] = {}
     hist_lb.update((_read_json(r123_path, {}) or {}).get("part2_leaderboard") or {})
     hist_lb.update((_read_json(r128_path, {}) or {}).get("standalone_strategies_d65") or {})
@@ -459,6 +471,8 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
     r135_doc = _read_json(r135_path, {}) or {}
     hist_lb.update(r135_doc.get("pool_evals") or {})
     hist_lb.update(r135_doc.get("standalone_strategies_d65") or {})
+    hist_lb.update((_read_json(r140_path, {}) or {}).get("part1_intraday") or {})
+    hist_lb.update((_read_json(r141_path, {}) or {}).get("eval_table") or {})
     lb_order = (
         "Run48_Base",
         "P-G120",
@@ -478,6 +492,10 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         "Run48_D6_ContFail",
         "NR-P1_B3B_LC6",
         "NR-P3_Big_120m2d",
+        "P-G10m_Char1v2_R2",
+        "NR-P1_B3B_X1d",
+        "ZP-5m10m_Skip510",
+        "P-G10m_Char1v1_R2",
     )
     map_hist = {
         "Run48_Base": ("Active_Run48_X0", "现役双周期主干 (X-0)"),
@@ -498,6 +516,10 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         "Run48_D6_ContFail": ("Run48_D6_ContFail", "实盘 5 周期对 × Run48_D3 × 零常数延续失败分仓滚动 (D6)"),
         "NR-P1_B3B_LC6": ("NR-P1v2_B3B_LC6_Youth|StepBE", "H-30 Pool 1 v2 × B3B Youth × LowCost6 (3m/5m/10m · StepBE)"),
         "NR-P3_Big_120m2d": ("P3|Big_120m_2d|StepBE", "H-30 Pool 3 (10-20-35) 中大周期 (120m~2d · StepBE)"),
+        "P-G10m_Char1v2_R2": ("A2_patch_a_Plus_R2", "H-31 10m 齿轮 A2 × Char1_v2 禁入 + R2 慢线 S 重接 (Run 141)"),
+        "NR-P1_B3B_X1d": ("NR_X1d_Band15_30R", "H-31 Pool 1 v2 B3B × 1.5R~3.0R 盲区 Char1 2根收紧 (Run 140)"),
+        "ZP-5m10m_Skip510": ("ZP_E1_Skip510", "H-31 零常数微谷恢复 × SkipChar1(5/10) 末端禁入 (Run 140)"),
+        "P-G10m_Char1v1_R2": ("A2_v1_Plus_R2", "H-31 10m 齿轮 A2 × Char1_v1 禁入 + R2 慢线 S 重接 (Run 139/141)"),
     }
     fwd_strats = (doc.get("standalone_strategies") or {}).get("forward_since_2026_11_09") or {}
     rol_strats = (doc.get("standalone_strategies") or {}).get("rolling_window") or {}

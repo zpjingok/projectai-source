@@ -293,7 +293,7 @@ def _pair_char1_at(
         and (vs_now > 0.0)
         and (vf_now <= 0.45 * vs_now)
     )
-    is_char1 = bool(c1_v1 or queue_pinch)
+    is_char1 = bool(c1_v1)
     return round(bf_now, 3), round(min_bf_4, 3), round(g_now, 3), round(ret_ratio, 3), cur_age, is_char1, round(q_pre, 3), round(vf_vs, 3)
 
 
@@ -363,7 +363,7 @@ def _compute_micro_pouch_fingerprint(
     )
     is_climax_non_pouch = bool((recent_peak_g5_10 >= 1.20) and (g5_10 < -0.10) and (not m20_secondary_pouch_ok))
 
-    bf_m5, _, _, _, _, char1_5_10, q_pre_5, vf_vs_5_10 = _pair_char1_at(C_m, M_m, A_m, idx_m, side, 5, 10, 0.85)
+    bf_m5, _, _, _, _, char1_5_10, q_pre_5, vf_vs_5_10 = _pair_char1_at(C_m, M_m, A_m, idx_m, side, 5, 10, 1.20)
     bf_m10, min_bf10_4, g10_20_now, g10_20_rr, _, char1_10_20, _, _ = _pair_char1_at(C_m, M_m, A_m, idx_m, side, 10, 20, 1.20)
     is_terminal_char1_wobble = bool(char1_5_10 or char1_10_20)
     is_slow_s_spine_intact = bool(

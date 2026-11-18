@@ -675,7 +675,11 @@ def render_position_chart_png(
         badge_text = f"开仓·{direction_cn}"
 
     sig_time_txt = str(pos.get("signal_source_time") or pos.get("entry_time") or _fmt_wall_time(pos.get("signal_time"), "%Y-%m-%d %H:%M"))[:16].replace("T", " ")
-    header_title = f"[{strategy_label}] {name} ({symbol}) · {pair_display}"
+    raw_name = norm["name"]
+    clean_name = raw_name.replace("加权指数", "").replace("股指指数", "").replace("指数", "").strip()
+    clean_pair = (pair_display.split(":")[-1] if ":" in pair_display else pair_display).replace("->", "→")
+    action_cn = "平仓" if is_closed else "开仓"
+    header_title = f"{action_cn}·{direction_cn} #{clean_name} {clean_pair} [{strategy_label}]"
     title_font_size = 20 if len(header_title) > 36 else 22
     line1 = (
         f"触发: {sig_time_txt}  |  入场: {_fmt_price(entry_price, tick_size)}  |  "
@@ -792,9 +796,12 @@ def format_position_caption(pos: dict[str, Any], *, is_closed: bool, strategy_la
     """Build concise HTML-escaped Telegram caption for open or closed position."""
     norm = _normalize_pos_fields(pos)
     tick_size = norm["tick_size"]
-    name = html.escape(norm["name"])
+    raw_name = norm["name"]
+    clean_name = raw_name.replace("加权指数", "").replace("股指指数", "").replace("指数", "").strip()
+    name_display = html.escape(f"#{clean_name}")
     sym = html.escape(norm["symbol"])
-    pair_display = html.escape(norm["pair_display"])
+    pair_display = norm["pair_display"]
+    clean_pair = html.escape(pair_display.split(":")[-1] if ":" in pair_display else pair_display).replace("-&gt;", "→").replace("->", "→")
     direction = norm["direction"]
     dir_cn = html.escape(norm["direction_cn"])
     entry_price = norm["entry_price"]
@@ -804,21 +811,32 @@ def format_position_caption(pos: dict[str, Any], *, is_closed: bool, strategy_la
     sig_t = html.escape(str(pos.get("signal_source_time") or pos.get("entry_time") or _fmt_wall_time(pos.get("signal_time"), "%Y-%m-%d %H:%M"))[:16].replace("T", " "))
     strat = html.escape(strategy_label)
 
+    # Emoji icon rule:
+    # 多头 开仓: 🔴 (原图标)
+    # 多头 平仓: ❌ (新红叉图标)
+    # 空头 开仓: 🈳 (Square 空)
+    # 空头 平仓: ❎ (新绿叉图标)
+    if direction == "long":
+        icon = "🔴" if not is_closed else "❌"
+    else:
+        icon = "🈳" if not is_closed else "❎"
+
+    action_cn = "平仓" if is_closed else "开仓"
+    title_line = f"{icon} <b>{action_cn}·{dir_cn} {name_display} {clean_pair} [{strat}]</b>"
+
     if is_closed:
         net_r = norm["net_ret_r"]
-        icon = "📕" if direction == "long" else "📗"
         ex_price = float(pos.get("exit_price") or norm["cur_price"])
         ex_t = html.escape(str(pos.get("exit_source_time") or _fmt_wall_time(pos.get("exit_time"), "%Y-%m-%d %H:%M"))[:16].replace("T", " "))
         reason = html.escape(str(pos.get("exit_reason_cn") or pos.get("exit_reason") or "已平仓"))
         text = (
-            f"{icon} <b>[{strat} | 平仓·{dir_cn}] {name}</b> ({sym})\n"
-            f"周期: {pair_display} | 净盈亏: <b>{net_r:+.2f}R</b>\n"
+            f"{title_line}\n"
+            f"标的: {sym} | 净盈亏: <b>{net_r:+.2f}R</b>\n"
             f"入场: {_fmt_price(entry_price, tick_size)} ({sig_t})\n"
             f"离场: <b>{_fmt_price(ex_price, tick_size)}</b> ({ex_t})\n"
             f"原因: {reason}"
         )
     else:
-        icon = "🔴" if direction == "long" else "🟢"
         sign = 1.0 if direction == "long" else -1.0
         tp1 = entry_price + sign * risk_points
         diag_line = ""
@@ -827,8 +845,8 @@ def format_position_caption(pos: dict[str, Any], *, is_closed: bool, strategy_la
             bf10_s = f"{float(bf10):+.2f}ATR" if bf10 is not None else "—"
             diag_line = f"\n⚠️ <b>末端诊断</b>: 快线退窗摇摆 (Char1 · B10={html.escape(bf10_s)}) · 防震荡/等慢线S"
         text = (
-            f"{icon} <b>[{strat} | 开仓·{dir_cn}] {name}</b> ({sym})\n"
-            f"周期: {pair_display} | 时间: {sig_t}\n"
+            f"{title_line}\n"
+            f"标的: {sym} | 时间: {sig_t}\n"
             f"入场: <b>{_fmt_price(entry_price, tick_size)}</b>\n"
             f"止损: <b>{_fmt_price(sl_price, tick_size)}</b> (-{stop_ticks:.1f} ticks | 1R={_fmt_price(risk_points, tick_size)})\n"
             f"+1R目标: {_fmt_price(tp1, tick_size)}{diag_line}"

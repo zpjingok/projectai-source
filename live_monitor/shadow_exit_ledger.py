@@ -454,7 +454,7 @@ def simulate_shadow_exit(
                     exited = True
                     break
 
-        elif scheme_code in ("X-CH3", "X-CH3_StepBE"):
+        elif scheme_code in ("X-CH3", "X-CH3_StepBE", "X-CH3_StepBE_Char1X1d"):
             final_exit_p = cm
             final_exit_idx = cur_i
             if best_fav < 2.0 * risk and bars_held >= 48:
@@ -462,9 +462,19 @@ def simulate_shadow_exit(
                 exited = True
                 break
 
-            # Strict causal X-CH3 / X-CH3_StepBE: compute new_sl at bar close using risk & A_m[cur_i];
+            if scheme_code == "X-CH3_StepBE_Char1X1d":
+                wob_mask = tr.get("_wob_mask")
+                is_term = bool(wob_mask[cur_i]) if (wob_mask is not None and cur_i < len(wob_mask)) else False
+                if (1.5 * risk <= best_fav < 3.0 * risk) and bars_held >= 3 and is_term:
+                    adv2 = (min(lm, float(L_m[cur_i - 1])) - tick_size) if side == 1 else (max(hm, float(H_m[cur_i - 1])) + tick_size)
+                    sl_p = min(sl_p, adv2) if side == -1 else max(sl_p, adv2)
+                    if breakeven_idx is None:
+                        if (side == -1 and sl_p <= entry_p) or (side == 1 and sl_p >= entry_p):
+                            breakeven_idx = cur_i
+
+            # Strict causal X-CH3 / X-CH3_StepBE / X-CH3_StepBE_Char1X1d: compute new_sl at bar close using risk & A_m[cur_i];
             # effective starting NEXT bar (cur_i + 1), never exit on bar cur_i via new_sl.
-            if scheme_code == "X-CH3_StepBE":
+            if scheme_code in ("X-CH3_StepBE", "X-CH3_StepBE_Char1X1d"):
                 if best_fav >= 2.0 * risk:
                     be_offset = max(0.15 * risk, 2.0 * tick_size)
                     cand_be = (entry_p - be_offset) if side == -1 else (entry_p + be_offset)

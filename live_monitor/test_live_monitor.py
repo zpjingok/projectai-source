@@ -429,7 +429,16 @@ class TestLiveMonitor(unittest.TestCase):
             payload["same_timestamp_priority_order"]["strategy_order"],
             ["Run48_Base", "P-G120", "P-H05", "P-DRL"],
         )
-        for s_k in ("Run48_Base", "P-G120", "P-H05", "P-DRL"):
+        for s_k in (
+            "Run48_Base",
+            "P-G120",
+            "P-H05",
+            "P-DRL",
+            "P-G10m_Char1v2_R2",
+            "NR-P1_B3B_X1d",
+            "ZP-5m10m_Skip510",
+            "P-G10m_Char1v1_R2",
+        ):
             self.assertIn(s_k, payload["standalone_strategies"]["forward_since_2026_11_09"])
             self.assertIn(s_k, payload["standalone_strategies"]["rolling_window"])
 

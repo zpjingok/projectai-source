@@ -65,7 +65,15 @@
   "outcome": "success",
   "note": "",
   "research_meta": {
+    "family": "",
+    "groups": [
+      "穿越均线",
+      "顺势K"
+    ],
+    "main_ma": [],
+    "aux_ma": [],
     "event_id": "STR-V2-0015/S-0456",
+    "hypotheses": "",
     "linked_samples": [
       "STR-V2-0015/S-0456"
     ],
@@ -78,8 +86,8 @@
   "entry_candles": {
     "start_time": 1794562200,
     "end_time": 1794568500,
-    "low": 1565.0,
-    "high": 1584.0,
+    "low": 1565,
+    "high": 1584,
     "note": ""
   },
   "entry_time": 1794568500,
@@ -125,12 +133,75 @@
   "conflicts": [],
   "id": "S-0457",
   "strategy_id": "STR-V2-0010",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-11-16T18:30:27.038156Z",
-  "updated_at": "2026-11-16T18:30:27.038156Z",
+  "updated_at": "2026-11-18T15:22:31.409204Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_KQ.i@CZCE.SH_s30m_f2f83e897aeb5b6740d3-8bb45ab186a74535522dec50.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "context": null,
+  "context_note": "",
+  "entry_ma": null,
+  "entry_stop_loss": null,
+  "exit_ma": null,
+  "exit_candles": null,
+  "entry_region": null,
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-18T15:22:31.409181Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "event_id": "STR-V2-0015/S-0456",
+            "linked_samples": [
+              "STR-V2-0015/S-0456"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0456",
+              "part": "entry_candles:box-mwjll6ub-8s7kyk",
+              "revision": 1
+            }
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "穿越均线",
+              "顺势K"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "STR-V2-0015/S-0456",
+            "hypotheses": "",
+            "linked_samples": [
+              "STR-V2-0015/S-0456"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0456",
+              "part": "entry_candles:box-mwjll6ub-8s7kyk",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "field": "process_stages",
+          "old": null,
+          "new": []
+        },
+        {
+          "field": "context_note",
+          "old": null,
+          "new": ""
+        }
+      ]
+    }
+  ]
 }

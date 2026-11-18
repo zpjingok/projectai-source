@@ -7,10 +7,10 @@
   "context_note": "",
   "entry_ma": null,
   "entry_candles": {
-    "start_time": 1766577600,
-    "end_time": 1766664000,
-    "low": 116318,
-    "high": 127758,
+    "start_time": 1766044800,
+    "end_time": 1766145600,
+    "low": 104646,
+    "high": 113328,
     "note": ""
   },
   "entry_stop_loss": null,
@@ -18,7 +18,7 @@
   "add_position_stop_losses": [],
   "ma_segments": [],
   "main_judgment_time": null,
-  "entry_time": 1766664000,
+  "entry_time": 1766145600,
   "entry_price_mode": "close",
   "exit_ma": null,
   "exit_candles": null,
@@ -79,7 +79,9 @@
   "research_meta": {
     "family": "",
     "groups": [
-      "K3"
+      "K3",
+      "顶底连k",
+      "底分型"
     ],
     "main_ma": [],
     "aux_ma": [],
@@ -98,12 +100,12 @@
     "focus_ma_periods": []
   },
   "storage_generation": "v2",
-  "entry_price": 123666.0,
+  "entry_price": 111296.0,
   "exit_price": null,
   "entry_feature_cutoff": "decision_bar_close",
   "exit_feature_cutoff": null,
   "feature_cutoff": "decision_bar_close",
-  "decision_time": 1766664000,
+  "decision_time": 1766145600,
   "source": "Tianqin + tianqin_live",
   "source_manifest": "market-data/raw/tianqin/index/20261101_213417_2275210f_resolution/checkpoint.json",
   "source_paths": [
@@ -112,9 +114,9 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": true,
+    "open_interest_semantics": "exchange_open_interest",
     "policy": "supplier_native_clock",
-    "series_kind": "weighted_index",
-    "open_interest_semantics": "exchange_open_interest"
+    "series_kind": "weighted_index"
   },
   "review_flags": [
     "historical_sessions_not_independently_verified"
@@ -124,12 +126,102 @@
   "conflicts": [],
   "id": "S-0473",
   "strategy_id": "STR-V2-0010",
-  "revision": 1,
+  "revision": 3,
   "deleted": false,
   "created_at": "2026-11-17T01:10:27.424737Z",
-  "updated_at": "2026-11-17T01:10:27.424737Z",
+  "updated_at": "2026-11-18T15:01:30.041574Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_KQ.i@GFEX.lc_240m_aa6d5334a8654f792c87-2be1fcb8ecbb90c4e796b43a.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-18T13:59:34.304387Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K3",
+              "顶底连k"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        },
+        {
+          "field": "entry_candles",
+          "old": {
+            "start_time": 1766577600,
+            "end_time": 1766664000,
+            "low": 116318,
+            "high": 127758,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1766044800,
+            "end_time": 1766145600,
+            "low": 104646,
+            "high": 113328,
+            "note": ""
+          }
+        },
+        {
+          "field": "entry_time",
+          "old": 1766664000,
+          "new": 1766145600
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-18T15:01:30.041555Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K3",
+              "顶底连k"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K3",
+              "顶底连k",
+              "底分型"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

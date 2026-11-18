@@ -2564,9 +2564,9 @@
       "id": "H-31",
       "title": "趋势末端快线退窗缓冲耗尽与单K斜率摇摆（Char1: B_f=(C_t-C_{t-f})/ATR<=0.05 且大开口后深缩口）入场拦截、前单1.5R~3.0R盲区收紧与慢线S等待重接",
       "status": "candidate",
-      "status_cn": "🔬 Run 138~141 探索四期闭环 + Char1_v2 UI 只读诊断落地（F-72~F-75）：① Char1_v2 (PatchA_QueueAndPinch) 补齐 SHFE.br 10m 2026-11-03 10:50 假拐头并保住 STR-V2-0014 10/11；② 边际多拦为纯负期望（A2 98笔 -19.0R / Raw 201笔 -37.1R），PatchB 过伸截断切走 +114.2R 已否决；③ P-G10m_StepBE_W25 叠 PatchA+R2 全指标反超基准 (+123.35%/y, 2t +119.11%/y, DD 12.9%, 等15%DD +143.33%/y, PF 1.64, 前向 +16.59R)；④ NR-P1_B3B_LC6+X1d (+164.93%/y) 与 ZP-5m10m+E1_Skip510 (DD 17.0%)；⑤ 研究台/Telegram 只读 ⚠️末端单K摇摆 (Char1_v2) 已上线",
-      "run": "Run 138~141 (Explore)",
-      "run_link": "e08_backtest/runs/2026-11-18_141_末端待退窗队列耗尽与当根缩口假拐头Char1v2补丁及P-G10m消融_antigravity_explore/report.md",
+      "status_cn": "🔬 Run 138~145 探索与审计闭环（F-72~F-79）：① 公平基线（Run 142/144）：Char1_v1 命中 0014 10/11 (4.42x / 并集 2.38x)，零常数 v3a_wave_med 达 9/11 (6.40x, p=3.54e-7)；② 10m 上 v1+R2 在 ±20% 三档全赢 PatchA+R2（151.05% vs 143.33%），30m 独立 Pre2025（Look_Count=2）v2_R2 (+64.1R) 优于 v1_R2 (+46.0R)，Full v3a_R2 在 30m 独立居首 (+116.8R) 但不算通过 OOS；③ ATR>=2*tick 保底在 10m/30m 零交易差异；④ UI/TG (5,10) 统一 1.20 (c1_v1)，三席 (Base/v1_R2/v2_R2) 满 30 笔新平仓后裁判，期间不改公式",
+      "run": "Run 138~145 (Explore & Audit)",
+      "run_link": "e08_backtest/runs/2026-11-18_145_Run143与144跨期15m30m独立分表对齐及涨跌停ATR极值保底与中位数复核_antigravity/report.md",
       "merged_to_live": false,
       "last_reviewed_at": "2026-11-18",
       "keywords": [
@@ -2589,7 +2589,7 @@
         "to_test": "Run 138：11 个 STR-V2-0014 样本识别与背景富集度检验 + 菜籽油 120m (2026-11-05 08:00 & 2026-11-10 20:00) 两单配对复盘 + P-G120 / P-G120_Tiered / P-G10m 全历史 15 品种单变量消融（E1 禁入 vs X1a 全平 vs X1b 2根收紧 vs X1c 平半保本 vs X1d 仅 1.5R~3.0R 吊灯盲区收紧）。",
         "predictions_and_failure_criteria": "见 Run 138 PLAN.md P1~P3。"
       },
-      "conclusion": "Run 138~141 四期系统验证总结（SHA 见各 report.md）：① 【Run 138】Char1 命中 STR-V2-0014 10/11 (90.9%, 5.53x)，OI 120m 案例两笔净增 +2.46R；在 120m 全历史 2,737 笔上仅 X1d_Band15_to_30R 保留 83.9% 肥尾并降回撤 26.2%->21.8%；② 【Run 139】STR-V2-0014/S-0531 (DCE.p 10m) 在 14:00 (8862) 离场并于 14:50 (8830) 二次接回；在 P-G10m_StepBE_W25 上，E1_SkipChar1 + R1/R2 等15%DD 升至 +136.88%~+151.05%/y (PF 1.57~1.60)；③ 【Run 140】NR-P1_B3B_LC6 配 X1d_Band15_30R 全线破顶 (+164.93%/y, 2t +454.4R, 等15%DD +113.13%/y, PF 1.49, 前向 +50.50R)，ZP-5m10m_LC6 配 E1_Skip510 将 DD 由 26.4% 压至 17.0% (+60.11%/y, 前向 +31.28R)；120m 下钻 30m/15m 接回不优于原版 PG120_Base_TieredW25 (+95.65%/y)；④ 【Run 141】针对 KQ.i@SHFE.br 10m 2026-11-03 10:50（q_pre_5=-0.24 ATR, vf/vs=0.316）确立 Char1_v2 (PatchA_QueueAndPinch)：保住 STR-V2-0014 10/11 并精准命中 SHFE.br 假拐头，边际多拦在 A2/Raw 上 98笔 (-19.0R) / 201笔 (-37.1R) 均属纯负期望；反之 PatchB (OverExt>=2.5ATR) 切走 +114.2R (+0.3559R/笔) 已被否决；在 P-G10m_StepBE_W25 上，PatchA+R2 以 +123.35%/y (2t +119.11%/y, DD 12.9%, 等15%DD +143.33%/y, PF 1.64, 前向 +16.59R) 全主指标反超基准；⑤ 已将 Char1_v2 (PatchA) 同步至研究台（live_KQ_i_SHFE_br_10m_1793703000_short 打开自动标 ⚠️ 末端单K摇摆 与 H-31），实盘与 18 席影子规则零改动。",
+      "conclusion": "Run 138~145 验证与复核对齐结论（SHA 见各 report.md）：① 【Run 142/144 公平基线】Char1_v1 命中 0014 10/11 公平富集 4.42x（实盘并集 2.38x），PatchA 因基线膨胀至 24.5%/46.0% 降至 3.71x/1.97x；零常数 v3a_wave_med 命中 9/11 获最高公平富集 6.40x (p=3.54e-7)，v3b 仅 3/11 (1.57x) 淘汰；D2 翻头率单调属 S_f^(1) 定义构造必然，仅后 12 根顺逆漂移（120m_10_20 中位顺逆比 D1 0.988 -> D10 1.178，净中位 0 -> +0.1406 ATR）带实证信息；② 【Run 145 分表对齐与 ATR 保底】修正 Run 143/144 跨期优先顺差（2500t/+138.1R vs 2509t/+101.5R）后，10m 上 v1+R2 在 ±20% 三档均优于 PatchA+R2（+120.92%/+151.05%/+167.85% vs +118.54%/+143.33%/+150.19%），v1 参数维持 1.0x 不改；30m 独立 Pre2025（Look_Count=2）v3a +68.5R / patchA +64.1R / v1 +46.0R，30m Full v3a_R2 居首 (+116.8R, PF 1.15) 但不算通过 OOS；全流程 ATR_eff>=2*tick 保底对 10m/30m 账户笔数与净利均 0 改变；PG120_TW25 上各 X1d 变体均微逊纯 X-CH3 Base (+51.74%)；③ 【前向裁判节点】run_strategy_adapter.py 已将 (5,10) 统一为 1.20 且仅用 c1_v1，第 22 席 P-G10m_Char1v1_R2 与 #19 P-G10m_Char1v2_R2、#13 StepBE_W25 并列前向，各自满 30 笔 2026-11-18 起新平仓后再裁判，期间不改公式。",
       "samples": [
         "STR-V2-0014/S-0027",
         "STR-V2-0014/S-0029",

@@ -161,6 +161,23 @@ def _candidates_3gear_data(project: Path) -> dict[str, list[dict]]:
     }
 
 
+HIGH_RETURN_REVIEW_STRATEGIES = (
+    "Run48_Base",
+    "NR-P1_B3B_X1d",
+    "NR-P1_B3B_LC6",
+    "P-G10m_Char1v2_R2",
+    "P-G10m_StepBE_W25",
+    "ZP-5m10m_Skip510",
+    "ZP-5m10m_LC6",
+    "P-G120_Tiered",
+    "P-G120",
+    "U3-Wave_Tiered",
+    "S-B1_StepBE_W25",
+    "F-SB1_StepBE",
+    "P-H05",
+)
+
+
 def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
     shadow_path = Path(project) / "live_monitor" / "state" / "shadow_strategy_ledgers.json"
     exit_path = Path(project) / "live_monitor" / "state" / "shadow_exit_ledgers.json"
@@ -225,19 +242,14 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
     signals: list[dict[str, Any]] = []
     positions: list[dict[str, Any]] = []
     rw = data.get("standalone_strategies", {}).get("rolling_window", {})
-    for strat_code in (
-        "Run48_Base",
-        "P-H05",
-        "P-G120",
-        "P-G10m",
-        "P-DRL",
-        "S-E2_2L3L",
-        "S-B1_Intra",
-        "M-Fan_Onset",
-        "M-Chan_Turn",
-    ):
+    for strat_code in HIGH_RETURN_REVIEW_STRATEGIES:
         strat_sec = rw.get(strat_code, {})
-        trades = list(strat_sec.get("open_positions", [])) + list(strat_sec.get("closed_positions", []))
+        if strat_code == "Run48_Base":
+            trades = list(strat_sec.get("open_positions", [])) + list(strat_sec.get("closed_positions", []))
+        else:
+            trades = list(strat_sec.get("xch3_open_positions", strat_sec.get("open_positions", []))) + list(
+                strat_sec.get("xch3_closed_positions", strat_sec.get("closed_positions", []))
+            )
         for p in trades:
             sym = p.get("symbol") or p.get("sym")
             micro_tf = p.get("micro_tf")
@@ -254,6 +266,16 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
                 continue
             pair = p.get("pair") or f"{macro_tf}->{micro_tf}"
             sig_id = str(p.get("signal_id") or f"{sym}_{pair}_{sig_t}_{side}")
+            xch3_info = {
+                "ret_r": p.get("ret_r"),
+                "exit_reason": p.get("exit_reason"),
+                "exit_time": p.get("exit_time"),
+                "exit_price": p.get("exit_price"),
+            }
+            if sig_id not in xch3_by_signal:
+                xch3_by_signal[sig_id] = xch3_info
+            if cid not in xch3_by_card_id:
+                xch3_by_card_id[cid] = xch3_info
             branch = str(p.get("branch") or "")
             is_open = bool(p.get("still_open") or p.get("status") == "OPEN")
             tick_sz = float(p.get("tick_size") or 1.0)
@@ -291,23 +313,30 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
                     "dist_m20": float(p.get("dist_m20") or 0.0) if p.get("dist_m20") is not None else None,
                     "is_h05_entry": (strat_code == "P-H05"),
                     "h05_branch": branch if strat_code == "P-H05" else None,
-                    "is_3gear_entry": ("Single:" in pair or strat_code in ("P-G120", "P-G10m")),
+                    "is_3gear_entry": ("Single:" in pair or strat_code in ("P-G120", "P-G120_Tiered", "P-G10m", "P-G10m_StepBE_W25", "P-G10m_Char1v2_R2")),
                     "is_drl_entry": (strat_code == "P-DRL"),
                     "is_se2_entry": (strat_code == "S-E2_2L3L"),
-                    "is_sb1_entry": (strat_code == "S-B1_Intra"),
+                    "is_sb1_entry": (strat_code in ("S-B1_Intra", "S-B1_StepBE_W25", "F-SB1_StepBE")),
                     "is_mfan_entry": (strat_code == "M-Fan_Onset"),
                     "is_mchan_entry": (strat_code == "M-Chan_Turn"),
+                    "is_nrp1_entry": (strat_code in ("NR-P1_B3B_LC6", "NR-P1_B3B_X1d")),
+                    "is_zp_entry": (strat_code in ("ZP-5m10m_LC6", "ZP-5m10m_Skip510")),
+                    "is_u3_entry": (strat_code == "U3-Wave_Tiered"),
                     "gear": p.get("gear"),
                     "gear_branch": branch,
                     "gear_label": (
                         f"🌿深扇区 {branch}" if strat_code == "P-H05"
-                        else (f"⏱️10m齿轮 {branch}" if strat_code == "P-G10m"
-                        else (f"⚙️120m齿轮 {branch}" if strat_code == "P-G120"
+                        else (f"🚀NR-P1 {branch}" if strat_code in ("NR-P1_B3B_LC6", "NR-P1_B3B_X1d")
+                        else (f"🏔️微谷ZP {branch}" if strat_code in ("ZP-5m10m_LC6", "ZP-5m10m_Skip510")
+                        else (f"⏱️10m齿轮 {branch}" if strat_code in ("P-G10m", "P-G10m_StepBE_W25", "P-G10m_Char1v2_R2")
+                        else (f"⚙️120m齿轮 {branch}" if strat_code in ("P-G120", "P-G120_Tiered")
+                        else (f"🌊U3共振 {branch}" if strat_code == "U3-Wave_Tiered"
+                        else (f"🧩分形B1 {branch}" if strat_code == "F-SB1_StepBE"
+                        else (f"⚡S日内B1 {branch}" if strat_code in ("S-B1_Intra", "S-B1_StepBE_W25")
                         else (f"🎯下钻 {branch}" if strat_code == "P-DRL"
                         else (f"📐S严选 {branch}" if strat_code == "S-E2_2L3L"
-                        else (f"⚡S日内B1 {branch}" if strat_code == "S-B1_Intra"
                         else (f"🌈扇形首根 {branch}" if strat_code == "M-Fan_Onset"
-                        else (f"🛤️轨道拐头 {branch}" if strat_code == "M-Chan_Turn" else branch)))))))
+                        else (f"🛤️轨道拐头 {branch}" if strat_code == "M-Chan_Turn" else branch)))))))))))
                     ),
                     "in_core3_cap7": (sig_id in cap7_sig_ids),
                 },
@@ -456,7 +485,12 @@ def _live_events_uncached(project: Path) -> list[dict]:
         if exclude_cr and m.get("river_state") == "counter_river_headwind":
             continue
         micro_tf = s.get("micro_tf") or s.get("timeframe")
-        if small_min_stop_ticks > 0 and micro_tf in ("30m", "15m", "10m", "5m") and s.get("strategy_id") != "S-E2_2L3L":
+        if small_min_stop_ticks > 0 and micro_tf in ("30m", "15m", "10m", "5m", "3m") and s.get("strategy_id") != "S-E2_2L3L":
+            eff_min_ticks = (
+                8.0
+                if s.get("strategy_id") in ("ZP-5m10m_LC6", "ZP-5m10m_Skip510", "NR-P1_B3B_LC6", "NR-P1_B3B_X1d")
+                else small_min_stop_ticks
+            )
             stop_ticks = float(
                 m.get("stop_ticks")
                 or (
@@ -465,13 +499,15 @@ def _live_events_uncached(project: Path) -> list[dict]:
                     else 999.0
                 )
             )
-            if stop_ticks < small_min_stop_ticks - 1e-9:
+            if stop_ticks < eff_min_ticks - 1e-9:
                 continue
         if not s.get("symbol") or micro_tf not in TF_SECONDS or s.get("signal_time") is None:
             continue
         groups[(s["symbol"], micro_tf, int(s["signal_time"]), s.get("direction"))].append(s)
     events = []
-    shadow_strats = {"P-H05", "P-G120", "P-G10m", "P-DRL", "S-E2_2L3L", "S-B1_Intra", "M-Fan_Onset", "M-Chan_Turn"}
+    shadow_strats = (set(HIGH_RETURN_REVIEW_STRATEGIES) - {"Run48_Base"}) | {
+        "P-G10m", "P-DRL", "S-E2_2L3L", "S-B1_Intra", "M-Fan_Onset", "M-Chan_Turn",
+    }
     for (symbol, micro_tf, t, direction), group in groups.items():
         group.sort(key=lambda s: (
             1 if ((s.get("metrics") or {}).get("is_3gear_entry") or s.get("strategy_id") in shadow_strats) else 0,
@@ -485,12 +521,15 @@ def _live_events_uncached(project: Path) -> list[dict]:
         m_3g = (s_3g.get("metrics") or {}) if s_3g else {}
         s_h05 = next((s for s in group if (s.get("metrics") or {}).get("is_h05_entry")), None)
         m_h05 = (s_h05.get("metrics") or {}) if s_h05 else {}
-        s_g10m = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "P-G10m"), None)
+        s_g10m = next((s for s in group if (s.get("metrics") or {}).get("is_g10m_entry") or (s.get("metrics") or {}).get("strategy_id") in ("P-G10m", "P-G10m_StepBE_W25", "P-G10m_Char1v2_R2")), None)
         s_drl = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "P-DRL"), None)
         s_se2 = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "S-E2_2L3L"), None)
-        s_sb1 = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "S-B1_Intra"), None)
+        s_sb1 = next((s for s in group if (s.get("metrics") or {}).get("is_sb1_entry") or (s.get("metrics") or {}).get("strategy_id") in ("S-B1_Intra", "S-B1_StepBE_W25", "F-SB1_StepBE")), None)
         s_mfan = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "M-Fan_Onset"), None)
         s_mchan = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "M-Chan_Turn"), None)
+        s_nrp1 = next((s for s in group if (s.get("metrics") or {}).get("is_nrp1_entry") or (s.get("metrics") or {}).get("strategy_id") in ("NR-P1_B3B_LC6", "NR-P1_B3B_X1d")), None)
+        s_zp = next((s for s in group if (s.get("metrics") or {}).get("is_zp_entry") or (s.get("metrics") or {}).get("strategy_id") in ("ZP-5m10m_LC6", "ZP-5m10m_Skip510")), None)
+        s_u3 = next((s for s in group if (s.get("metrics") or {}).get("is_u3_entry") or (s.get("metrics") or {}).get("strategy_id") == "U3-Wave_Tiered"), None)
         strat_tag = next((str(s.get("strategy_id")) for s in group if s.get("strategy_id")), "Run48_Base")
         in_cap7 = any((s.get("metrics") or {}).get("in_core3_cap7") or (s.get("signal_id") in ledger and ledger[s["signal_id"]].get("in_core3_cap7")) for s in group)
         events.append({
@@ -526,6 +565,9 @@ def _live_events_uncached(project: Path) -> list[dict]:
             "is_sb1_entry": bool(s_sb1),
             "is_mfan_entry": bool(s_mfan),
             "is_mchan_entry": bool(s_mchan),
+            "is_nrp1_entry": bool(s_nrp1),
+            "is_zp_entry": bool(s_zp),
+            "is_u3_entry": bool(s_u3),
             "strategy_tag": strat_tag,
             "in_core3_cap7": in_cap7,
             # The model's own MA highlights (the signal's prefilled draft); shown dashed, never counted as the reviewer's pens.
@@ -1160,6 +1202,9 @@ class ModelReview:
             row["is_sb1_entry"] = bool(e.get("is_sb1_entry"))
             row["is_mfan_entry"] = bool(e.get("is_mfan_entry"))
             row["is_mchan_entry"] = bool(e.get("is_mchan_entry"))
+            row["is_nrp1_entry"] = bool(e.get("is_nrp1_entry"))
+            row["is_zp_entry"] = bool(e.get("is_zp_entry"))
+            row["is_u3_entry"] = bool(e.get("is_u3_entry"))
             row["strategy_tag"] = e.get("strategy_tag")
             row["in_core3_cap7"] = bool(e.get("in_core3_cap7"))
             row["status"] = ("judged" if j.get("label") == "question" else "noted") if j else "todo"

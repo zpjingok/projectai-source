@@ -1,3 +1,11 @@
+## 2026-11-18 新标签保存流程补齐
+
+- 常规 Enter 路径浏览器复现正常，中文输入法确认可能留下尚未提交的输入文字。现已增加失焦提交、显式同步草稿和表单、按当前研究类型记忆目录，Enter 后清空输入防重复。浏览器验证中文标签失焦后进入保存字段；隔离 Store 验证新建保存、重读和编辑修订保留标签；全前端回归通过。证据 research-ui/runtime/ui-verification/sample-tag-input.png。正式样本未用来写入测试。刷新即可启用。
+
+## 2026-11-18 标签排除筛选
+
+- 在sample-batch.js增加独立排除集合及包含/排除选择，跨研究清空条件。AI:*覆盖自动AI:未研究。移除批量标签面板和按钮。浏览器验证好K研究174条中，包含AI:未研究并排除K1得到32条；排除全部AI标签及K1得到0条，清除恢复174条。证据 research-ui/runtime/ui-verification/sample-tag-exclude.png。新增 test_sample_tag_exclude.cjs 覆盖AND、通配、自动AI标签和研究切换。刷新启用。
+
 ## 2026-11-18 样本右键标签
 
 - 在 `sample-batch.js` 复用修订保存接口，为右键样本指定独立保存目标。菜单按研究类型列出可编辑标签并勾出当前标签。浏览器验证正式页面菜单和 Esc；模拟请求验证添加、取消、修订号、失败和批量勾选隔离。正式样本未用于写入测试。刷新页面启用。证据 `research-ui/runtime/ui-verification/sample-tag-context.png`。

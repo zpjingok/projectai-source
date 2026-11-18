@@ -21,7 +21,10 @@
   function writeTags(tags) {
     const f = field();
     if (!f) return;
-    const value = [...new Set(tags)].join(', ');
+    const groups = [...new Set(tags)];
+    const s = app();
+    if (s?.draft) s.draft.research_meta = { ...(s.draft.research_meta || {}), groups };
+    const value = groups.join(', ');
     if (f.value === value) return;
     f.value = value;
     f.dispatchEvent(new Event('input', { bubbles: true }));   // app.js: mark the draft as changed
@@ -83,17 +86,29 @@
       render();
     }
   }
-  function onKey(e) {
-    if (e.key !== 'Enter' || !e.target.classList?.contains('sample-tag-input')) return;
-    e.preventDefault();
-    const t = B()?.cleanTag(e.target.value);
+  function commitTagInput(input) {
+    const t = B()?.cleanTag(input.value);
     if (!t) return;
-    B()?.rememberTag?.(t);
+    input.value = '';
+    B()?.rememberTag?.(t, B()?.tagFamily?.(app()?.strategy));
     edit(tags => [...tags, t]);
   }
 
+  function onKey(e) {
+    if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || !e.target.classList?.contains('sample-tag-input')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    commitTagInput(e.target);
+  }
+
   function bind() {
-    root.document?.querySelectorAll?.('.sample-tag-editor').forEach(b => { b.addEventListener('click', onClick); b.addEventListener('keydown', onKey); });
+    root.document?.querySelectorAll?.('.sample-tag-editor').forEach(b => {
+      b.addEventListener('click', onClick);
+      b.addEventListener('keydown', onKey);
+      b.addEventListener('focusout', e => {
+        if (e.target.classList?.contains('sample-tag-input')) commitTagInput(e.target);
+      });
+    });
     // Typing in the 组别 field itself also counts as a manual edit.
     field()?.addEventListener('input', e => { if (e.isTrusted) { const s = app(); if (s?.draft) s.draft._tagsManual = true; render(); } });
   }

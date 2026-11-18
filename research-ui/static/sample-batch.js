@@ -10,7 +10,8 @@
  * 行情演变（ZPJ 2026-11-10）：同一段行情在几个周期上各存的样本（同一事件编号，见 evolution-event.js）
  * 合成一行显示（最近保存的那个），下面列出各周期「60m · 15m · 5m」，点哪个周期就打开哪个样本；勾这一行 = 勾整个事件。
  * 标签（ZPJ 2026-11-12）：存在 research_meta.groups；每行下面显示标签，点标签 = 只看带它的样本；
- * 勾选样本后「打标签」：点一下标签 = 勾选的都加上，再点一下 = 都去掉（ZPJ 2026-11-12，不分加 / 去模式），可输入新标签；
+ * 标签筛选支持包含与排除，条件同时满足。AI:* 匹配所有 AI: 标签（含 AI:未研究）。
+ * 右键已存样本可添加或取消标签，自动保存该样本的新修订。
  * 标签按首字符分行：数字开头 = 均线条数（2-MAs）、MA 开头 = 均线配对（MA5-10）、其余 = 自定义；
  * 工具栏下方「按标签筛选」列出本研究所有标签和个数，可多选（同时带这些标签的样本）；当前样本的标签框见 sample-tags.js；
  * 「按S线笔建议」= 按S线笔画在哪几条均线上加「2-MAs」「MA5-10」（MA3 不算），只在点按钮时做。每改一个样本追加一个新版本。
@@ -21,7 +22,7 @@
   'use strict';
 
   // groupByDate stays a state flag (tests switch it), but the page has no toggle for it.
-  const state = { groupByDate: true, selected: new Map(), ctx: null, copyFallback: '', tagFilter: new Set(), tagPanel: false, tagBusy: false, labelFocus: null };
+  const state = { groupByDate: true, selected: new Map(), ctx: null, copyFallback: '', tagFilter: new Set(), tagExclude: new Set(), tagFilterMode: 'include', tagBusy: false, labelFocus: null };
 
   // ---- 标签（ZPJ 2026-11-12）：存在样本的 research_meta.groups（原「分组」字段，可多个）。----
   // 预置标签之外可以自己加；「按S线笔建议」/「按K线根数建议」只在点按钮时给勾选的样本加，MA3 不算（ZPJ）。
@@ -200,28 +201,31 @@
       if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
       return a.localeCompare(b);
     });
-    const ftags = [...new Set([...allTags(pool), ...aiPoolTags, ...state.tagFilter])];
+    const ftags = [...new Set([...allTags(pool), ...aiPoolTags, ...state.tagFilter, ...state.tagExclude, 'AI:*'])];
     const lf = state.labelFocus;
     let h = lf && lf.strategyId === String(state.ctx?.strategy?.id || '') ? '<div class="sample-label-focus">只看图上点的 <strong>' + esc(lf.strategyId + '/' + lf.sampleId) + '</strong><button type="button" class="sample-batch-btn" data-batch-act="unfocus-label" title="显示全部已存样本">看全部</button></div>' : '';
-    h += '<div class="sample-tag-filterbar"><div class="sample-tag-filterhead"><span class="tool-help">标签筛选' + (state.tagFilter.size ? '：' + (state.ctx?.shown?.length || 0) + ' 个' : '（点一下只看这类，再点取消）') + '</span>' +
-      (state.tagFilter.size ? '<button type="button" class="sample-batch-btn" data-batch-act="untag-filter">清除筛选</button>' : '') + '</div>' +
-      tagRows(ftags.map(t => { const c = counts.get(t) || 0, on = state.tagFilter.has(t);
-        return [t, '<button type="button" class="sample-tag' + (isAiTag(t) ? ' ai-tag' : '') + (on ? ' on' : c ? '' : ' empty') + '" data-tag-filter="' + esc(t) + '"' + (c || on ? '' : ' disabled') + ' title="' + (c ? (on ? '再点取消筛选' : '只看带「' + esc(t) + '」的 ' + c + ' 个样本') : '还没有样本带这个标签') + '">' + esc(t) + ' ' + c + '</button>']; }))
-        .map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('') + '</div>';
+    const filtering = state.tagFilter.size + state.tagExclude.size;
+    h += '<div class="sample-tag-filterbar"><div class="sample-tag-filterhead"><span class="tool-help">标签筛选' +
+      (filtering ? '：' + (state.ctx?.shown?.length || 0) + ' 个' : '') + '</span>' +
+      (filtering ? '<button type="button" class="sample-batch-btn" data-batch-act="untag-filter">清除筛选</button>' : '') + '</div>' +
+      '<div class="sample-tag-filtermode" role="group" aria-label="标签筛选方式">' +
+      ['include', 'exclude'].map(mode => '<button type="button" class="sample-batch-btn' + (state.tagFilterMode === mode ? ' on' : '') +
+        '" aria-pressed="' + (state.tagFilterMode === mode) + '" data-tag-filter-mode="' + mode + '">' +
+        (mode === 'include' ? '包含标签' : '排除标签') + '</button>').join('') +
+      '<span class="tool-help">多项同时满足，点击已选项取消</span></div>' +
+      tagRows(ftags.map(t => {
+        const c = pool.filter(x => tagMatches(tagsOf(x), t)).length;
+        const included = state.tagFilter.has(t), excluded = state.tagExclude.has(t);
+        const label = t === 'AI:*' ? 'AI:*（含未研究）' : t;
+        return [t, '<button type="button" class="sample-tag' + (isAiTag(t) ? ' ai-tag' : '') +
+          (excluded ? ' excluded' : included ? ' on' : c ? '' : ' empty') + '" data-tag-filter="' + esc(t) +
+          '" aria-pressed="' + (included || excluded) + '" title="' +
+          (excluded ? '正在排除，点击取消' : included ? '必须包含，点击取消' : state.tagFilterMode === 'exclude' ? '排除带此标签的样本' : '筛选带此标签的样本') +
+          '">' + (excluded ? '不含 ' : included ? '包含 ' : '') + esc(label) + ' ' + c + '</button>'];
+      })).map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('') + '</div>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="clear"' + (n ? '' : ' disabled') + ' title="取消全部勾选' + (n ? '（已选 ' + n + (k > 1 ? '，' + k + ' 个策略' : '') + '）' : '') + '">清空</button>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-paths"' + (n ? '' : ' disabled') + ' title="每行一个样本 JSON 的绝对路径">复制路径</button>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-ids"' + (n ? '' : ' disabled') + ' title="只复制「策略编号/样本编号」，逗号分隔，可跨策略">复制路径+编号</button>';
-    h += '<button type="button" class="sample-batch-btn' + (state.tagPanel ? ' on' : '') + '" data-batch-act="tags"' + (n ? '' : ' disabled') + ' title="给勾选的样本加 / 去标签">打标签</button>';
-    if (state.tagPanel && n) {
-      const sel = selectedSamples();
-      const chip = t => { const k = sel.filter(x => userTagsOf(x).includes(t)).length;
-        return [t, '<button type="button" class="sample-tag' + (k === sel.length && k ? ' on' : k ? ' part' : '') + '" data-tag-apply="' + esc(t) + '"' + (state.tagBusy ? ' disabled' : '') +
-          ' title="' + (k === sel.length && k ? '勾选的都有，点一下全部去掉' : '点一下加给勾选的 ' + n + ' 个样本') + '">' + esc(t) + (k && k < sel.length ? ' ' + k + '/' + sel.length : '') + '</button>']; };
-      h += '<div class="sample-tag-panel"><span class="tool-help">点标签 = 勾选的 ' + n + ' 个样本都加上；再点一次 = 都去掉（深色 = 都有，带数字 = 部分有）</span>' +
-        tagRows(allTags().map(chip)).map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('') +
-        '<div class="sample-tag-new"><input id="sampleTagNew" type="text" maxlength="60" placeholder="新标签，回车添加给勾选的样本"><button type="button" class="sample-batch-btn" data-batch-act="tag-new"' + (state.tagBusy ? ' disabled' : '') + '>添加</button>' +
-        '<button type="button" class="sample-batch-btn" data-batch-act="tag-suggest"' + (state.tagBusy ? ' disabled' : '') + ' title="' + (curFamily() === 'candles' ? '按每个样本K线框里有几根K，加「K1」「K2」「K3」「K>3」（换掉原来的根数标签）' : '按每个样本的S线笔画在哪几条均线上，加「2-MAs」「MA5-10」这类标签（MA3 不算）') + '">' + suggestLabel() + '</button></div></div>';
-    }
     if (state.copyFallback) h += '<textarea class="sample-batch-fallback" readonly rows="3" aria-label="手动复制">' + esc(state.copyFallback) + '</textarea>';
     bar.innerHTML = h;
   }
@@ -272,7 +276,7 @@
     // A different study: start with no ticks, no tag panel and no tag filter (tags differ per study).
     const sid = strategy ? String(strategy.id) : null;
     if (sid !== state.lastStrategyId) {
-      if (state.lastStrategyId !== undefined) { state.selected.clear(); state.copyFallback = ''; state.tagPanel = false; state.tagFilter.clear();
+      if (state.lastStrategyId !== undefined) { state.selected.clear(); state.copyFallback = ''; state.tagFilter.clear(); state.tagExclude.clear(); state.tagFilterMode = 'include';
         if (state.labelFocus && state.labelFocus.strategyId !== sid) state.labelFocus = null; }
       state.lastStrategyId = sid;
     }
@@ -284,7 +288,7 @@
       const key = hit && strategy.purpose === 'evolution' ? eventKeyOf(strategy, hit) : null;
       shown = shown.filter(x => String(x.id) === lf.sampleId || (key && eventKeyOf(strategy, x) === key));
     }
-    if (state.tagFilter.size) shown = shown.filter(x => { const t = tagsOf(x); return [...state.tagFilter].every(f => t.includes(f)); });
+    shown = shown.filter(matchesTagFilters);
     const { rows, groups } = collapseEvents(shown, strategy);
     state.ctx = { ...ctx, all, shown, rows, groups };
     root.SampleTags?.render?.();
@@ -386,20 +390,6 @@
     rerender();
     toast('标签：' + [changed && '改了 ' + changed + ' 个', same && same + ' 个本来就是', skipped && skipped + (curFamily() === 'candles' ? ' 个没有K线框、跳过' : ' 个没有S线笔、跳过'), failed && failed + ' 个失败（见浏览器控制台）'].filter(Boolean).join('，'));
   }
-  // Selected samples as currently known on this page (another study's samples are fetched when saving).
-  function selectedSamples() {
-    const list = [...(state.ctx?.all || []), ...(root.ResearchUI?.evolutionEventState?.()?.samples || [])];
-    return sortedEntries().map(e => list.find(x => String(x.id) === e.sampleId && String(state.ctx?.strategy?.id) === e.strategyId) || { id: e.sampleId });
-  }
-  function applyTag(tag, { forceAdd = false } = {}) {
-    const t = cleanTag(tag);
-    if (!t || isAiTag(t)) return;
-    rememberTag(t);
-    const sel = selectedSamples(), allHave = !forceAdd && sel.length && sel.every(x => userTagsOf(x).includes(t));
-    if (allHave) void saveTags((x, before) => before.filter(b => b !== t));
-    else void saveTags((x, before) => before.includes(t) ? before : [...before, t]);
-  }
-
   // One sample's change for the suggest button. K studies count the box on the frozen bars (server side, small reply).
   function suggestChange(family) {
     if (family !== 'candles') return (x, before) => { const add = suggestTags(x); return add.length ? mergeSuggestion(before, add, family) : null; };
@@ -430,19 +420,31 @@
     if (act === 'clear') { state.selected.clear(); state.copyFallback = ''; rerender(); }
     else if (act === 'copy-paths') void copy('paths');
     else if (act === 'copy-ids') void copy('ids');
-    else if (act === 'tags') { state.tagPanel = !state.tagPanel; renderBar(); }
-    else if (act === 'tag-new') applyTag(root.document?.getElementById('sampleTagNew')?.value, { forceAdd: true });
-    else if (act === 'tag-suggest') void saveTags(suggestChange(curFamily()));
-    else if (act === 'untag-filter') { state.tagFilter.clear(); rerender(); }
+    else if (act === 'untag-filter') { state.tagFilter.clear(); state.tagExclude.clear(); rerender(); }
     else if (act === 'unfocus-label') { state.labelFocus = null; rerender(); }
   }
   function onBarClickTag(e) {
-    const b = e.target.closest?.('[data-tag-apply]');
-    if (b && !b.disabled) applyTag(b.dataset.tagApply);
+    const mode = e.target.closest?.('[data-tag-filter-mode]');
+    if (mode) { state.tagFilterMode = mode.dataset.tagFilterMode; renderBar(); return; }
     const f = e.target.closest?.('[data-tag-filter]');
     if (f) toggleFilter(f.dataset.tagFilter);
   }
-  function toggleFilter(t) { if (state.tagFilter.has(t)) state.tagFilter.delete(t); else state.tagFilter.add(t); rerender(); }
+  function tagMatches(tags, pattern) {
+    return pattern === 'AI:*' ? tags.some(isAiTag) : tags.includes(pattern);
+  }
+  function matchesTagFilters(sample) {
+    const tags = tagsOf(sample);
+    return [...state.tagFilter].every(t => tagMatches(tags, t)) &&
+      [...state.tagExclude].every(t => !tagMatches(tags, t));
+  }
+  function toggleFilter(t) {
+    if (state.tagFilter.has(t) || state.tagExclude.has(t)) {
+      state.tagFilter.delete(t); state.tagExclude.delete(t);
+    } else {
+      (state.tagFilterMode === 'exclude' ? state.tagExclude : state.tagFilter).add(t);
+    }
+    rerender();
+  }
 
   let tagMenu = null;
   function closeTagMenu() {
@@ -517,13 +519,12 @@
     const bar = root.document?.getElementById('sampleBatchBar');
     bar?.addEventListener('click', onBarClick);
     bar?.addEventListener('click', onBarClickTag);
-    bar?.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target?.id === 'sampleTagNew') { e.preventDefault(); applyTag(e.target.value, { forceAdd: true }); } });
   }
   if (root.document?.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', bind); else bind();
   // The list may already have been drawn before this file loaded.
   root.ResearchUI?.renderSamples?.();
 
-  const api = { render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, suggestTags, tagsOf, userTagsOf, aiTagsOf, isAiTag, AI_SAMPLE_TAGS, cleanTag, tagKind, tagRows, allTags, rememberTag, deleteTag, visibleTags, PRESET_TAGS, PRESETS, tagFamily, isAutoKind, isKCount, kCountTag, countBarsInBox, candleBoxKey, mergeSuggestion, suggestLabel, suggestChange, _state: state };
+  const api = { matchesTagFilters, tagMatches, render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, suggestTags, tagsOf, userTagsOf, aiTagsOf, isAiTag, AI_SAMPLE_TAGS, cleanTag, tagKind, tagRows, allTags, rememberTag, deleteTag, visibleTags, PRESET_TAGS, PRESETS, tagFamily, isAutoKind, isKCount, kCountTag, countBarsInBox, candleBoxKey, mergeSuggestion, suggestLabel, suggestChange, _state: state };
   root.SampleBatch = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

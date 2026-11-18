@@ -71,3 +71,63 @@
   4. **服务验证**：
      - 12/12 单元测试通过（`OK`）。
      - 重启 `./live-monitor-service.sh`，运行中（`PID: 80525`）。
+
+---
+
+## 六、 2026-11-18 · 推送文案首行格式、品种简称 `#` 标签化与 Emoji 终稿
+- **需求**：
+  - 多头平仓 `❌`、空头平仓 `❎` 新图标保持确认。
+  - 多头开仓换回原图标 `🔴`、空头开仓换回原图标 `🟢`。
+  - 品种名称剔除 "加权指数" / "股指指数" / "指数" 后缀。
+  - 品种简称前面统一增加 `#`（在 Telegram 自动成为可聚合过滤的 hashtag）。
+  - 首行格式固定为：`{icon} 平仓/开仓·做多/空 #{品种简称} {交易周期} [{策略名}]`
+- **实施改动**：
+  1. `live_monitor/telegram_notifier.py`：
+     - `format_position_caption` 与 `render_position_chart_png`：
+       ```python
+       raw_name = norm["name"]
+       clean_name = raw_name.replace("加权指数", "").replace("股指指数", "").replace("指数", "").strip()
+       name_display = html.escape(f"#{clean_name}")
+
+       if direction == "long":
+           icon = "🔴" if not is_closed else "❌"
+       else:
+           icon = "🟢" if not is_closed else "❎"
+
+       clean_pair = html.escape(pair_display.split(":")[-1] if ":" in pair_display else pair_display).replace("-&gt;", "→").replace("->", "→")
+       action_cn = "平仓" if is_closed else "开仓"
+       title_line = f"{icon} <b>{action_cn}·{dir_cn} {name_display} {clean_pair} [{strat}]</b>"
+       ```
+  2. **验证**：
+     - 测试实机推送（空头平仓、空头开仓、多头平仓、多头开仓）已送达手机。
+     - 12/12 单元测试通过（`OK`）。
+     - 重启后台服务 `./live-monitor-service.sh`，运行中（新 PID: `35518`）。
+
+---
+
+## 七、 2026-11-18 · 增补 NR-P1_B3B_LC6、ZP-5m10m_LC6、P-G10m_Char1v2_R2 实时提醒
+- **需求**：用户确认将 `NR-P1_B3B_LC6`、`ZP-5m10m_LC6`、`P-G10m_Char1v2_R2` 加入 Telegram 提醒。
+- **实施改动**：
+  1. `live_monitor/config.json`：`telegram_alert_strategies` 扩充至 9 个策略（追加 `NR-P1_B3B_LC6`、`ZP-5m10m_LC6`、`P-G10m_Char1v2_R2`）。
+  2. `live_monitor/state/notified_state.json`：预写入该 3 个策略历史 10 笔在途持仓与 222 笔前向已平仓单据，彻底杜绝重启后历史信号补发。
+  3. **服务验证**：
+     - 12/12 项单元测试通过（`OK`）。
+     - 重启 `./live-monitor-service.sh`，守护进程平稳运行中（新 PID: `58736`）。
+
+---
+
+## 八、 2026-11-18 · 空开图标优化为 🈳
+- **需求**：用户指令将空头开仓（空开）图标由 `🟢` 修改为 `🈳`。
+- **实施改动**：
+  1. `live_monitor/telegram_notifier.py`：
+     - 调整 `format_position_caption` 的图标映射：
+       ```python
+       if direction == "long":
+           icon = "🔴" if not is_closed else "❌"
+       else:
+           icon = "🈳" if not is_closed else "❎"
+       ```
+  2. **验证**：
+     - 模拟真实持仓测试推送（空开 `🈳` 与 空平 `❎`）实测发送 Telegram 成功。
+     - 12/12 单元测试通过（`OK`）。
+     - 重启后台服务 `./live-monitor-service.sh`（新 PID: `60544`）。

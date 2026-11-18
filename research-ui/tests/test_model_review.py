@@ -196,7 +196,7 @@ class TestModelReview(unittest.TestCase):
             self.assertIn("same_river_and_surge", sp_card["cohort_stats"])
 
         # B: 烧碱 2026-11-06 14:30 60m->15m
-        sh_ev = next((e for e in events if "SH" in e["symbol"] and e["micro_tf"] == "15m" and e["trigger_dt"] == "2026-11-06 14:30"), None)
+        sh_ev = next((e for e in events if "CZCE.SH" in e["symbol"] and e["micro_tf"] == "15m" and e["trigger_dt"] == "2026-11-06 14:30"), None)
         if sh_ev is not None:
             sh_card = self.mr.card(sh_ev["id"])
             post_stop = [r for r in sh_card["near_misses"] if r["kind"] == "post_stop" and "2026-11-06 21:" in r["dt"]]
