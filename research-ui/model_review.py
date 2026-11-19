@@ -166,6 +166,7 @@ HIGH_RETURN_REVIEW_STRATEGIES = (
     "NR-P1_B3B_X1d",
     "NR-P1_B3B_LC6",
     "P-G10m_Char1v2_R2",
+    "P-G10m_Char1v1_R2",
     "P-G10m_StepBE_W25",
     "ZP-5m10m_Skip510",
     "ZP-5m10m_LC6",
@@ -175,6 +176,8 @@ HIGH_RETURN_REVIEW_STRATEGIES = (
     "S-B1_StepBE_W25",
     "F-SB1_StepBE",
     "P-H05",
+    "WTA-E0_ZC3T_Slope",
+    "WTA-Onset_ZC3T_Slope",
 )
 
 
@@ -188,68 +191,89 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
     cap7_card_ids: set[str] = set()
     xch3_by_signal: dict[str, dict[str, Any]] = {}
     xch3_by_card_id: dict[str, dict[str, Any]] = {}
-    cap7_closed = data.get("portfolio_ledgers", {}).get("rolling_window", {}).get("PORT_Core3_XCH3_Cap7", {}).get("closed_positions", [])
-    cap7_open = data.get("portfolio_ledgers", {}).get("rolling_window", {}).get("PORT_Core3_XCH3_Cap7", {}).get("open_positions", [])
-    for p in cap7_closed + cap7_open:
-        sid = p.get("signal_id")
-        if sid:
-            cap7_sig_ids.add(str(sid))
-            xch3_by_signal[str(sid)] = {
-                "ret_r": p.get("ret_r"),
-                "exit_reason": p.get("exit_reason"),
-                "exit_time": p.get("exit_time"),
-                "exit_price": p.get("exit_price"),
-            }
-        sym = p.get("symbol") or p.get("sym")
-        micro_tf = p.get("micro_tf")
-        sig_t = int(p.get("signal_time") or p.get("entry_ts") or 0)
-        direction = p.get("direction") or ("long" if (p.get("side") or 0) > 0 else "short")
-        if sym and micro_tf and sig_t and direction:
-            cid = card_id_for(sym, micro_tf, sig_t, direction)
-            cap7_card_ids.add(cid)
-            xch3_by_card_id[cid] = {
-                "ret_r": p.get("ret_r"),
-                "exit_reason": p.get("exit_reason"),
-                "exit_time": p.get("exit_time"),
-                "exit_price": p.get("exit_price"),
-            }
+    for scope_name in ("forward_since_2026_11_09", "rolling_window"):
+        cap7_sec = data.get("portfolio_ledgers", {}).get(scope_name, {}).get("PORT_Core3_XCH3_Cap7", {})
+        for p in list(cap7_sec.get("closed_positions", [])) + list(cap7_sec.get("open_positions", [])):
+            sid = p.get("signal_id")
+            if sid:
+                cap7_sig_ids.add(str(sid))
+                if str(sid) not in xch3_by_signal:
+                    xch3_by_signal[str(sid)] = {
+                        "ret_r": p.get("ret_r"),
+                        "exit_reason": p.get("exit_reason"),
+                        "exit_time": p.get("exit_time"),
+                        "exit_price": p.get("exit_price"),
+                    }
+            sym = p.get("symbol") or p.get("sym")
+            micro_tf = p.get("micro_tf")
+            sig_t = int(p.get("signal_time") or p.get("entry_ts") or 0)
+            direction = p.get("direction") or ("long" if (p.get("side") or 0) > 0 else "short")
+            if sym and micro_tf and sig_t and direction:
+                cid = card_id_for(sym, micro_tf, sig_t, direction)
+                cap7_card_ids.add(cid)
+                if cid not in xch3_by_card_id:
+                    xch3_by_card_id[cid] = {
+                        "ret_r": p.get("ret_r"),
+                        "exit_reason": p.get("exit_reason"),
+                        "exit_time": p.get("exit_time"),
+                        "exit_price": p.get("exit_price"),
+                    }
 
-    for p in (exit_data.get("rolling_window", {}).get("X-CH3", {}).get("closed_positions", [])
-              + exit_data.get("rolling_window", {}).get("X-CH3", {}).get("open_positions", [])):
-        sid = p.get("signal_id")
-        sym = p.get("symbol") or p.get("sym")
-        micro_tf = p.get("micro_tf")
-        sig_t = int(p.get("signal_time") or p.get("entry_ts") or 0)
-        direction = p.get("direction") or ("long" if (p.get("side") or 0) > 0 else "short")
-        if sid and str(sid) not in xch3_by_signal:
-            xch3_by_signal[str(sid)] = {
-                "ret_r": p.get("ret_r"),
-                "exit_reason": p.get("exit_reason"),
-                "exit_time": p.get("exit_time"),
-                "exit_price": p.get("exit_price"),
-            }
-        if sym and micro_tf and sig_t and direction:
-            cid = card_id_for(sym, micro_tf, sig_t, direction)
-            if cid not in xch3_by_card_id:
-                xch3_by_card_id[cid] = {
+    for scope_name in ("forward_since_2026_11_09", "rolling_window"):
+        xch3_sec = exit_data.get(scope_name, {}).get("X-CH3", {})
+        for p in list(xch3_sec.get("closed_positions", [])) + list(xch3_sec.get("open_positions", [])):
+            sid = p.get("signal_id")
+            sym = p.get("symbol") or p.get("sym")
+            micro_tf = p.get("micro_tf")
+            sig_t = int(p.get("signal_time") or p.get("entry_ts") or 0)
+            direction = p.get("direction") or ("long" if (p.get("side") or 0) > 0 else "short")
+            if sid and str(sid) not in xch3_by_signal:
+                xch3_by_signal[str(sid)] = {
                     "ret_r": p.get("ret_r"),
                     "exit_reason": p.get("exit_reason"),
                     "exit_time": p.get("exit_time"),
                     "exit_price": p.get("exit_price"),
                 }
+            if sym and micro_tf and sig_t and direction:
+                cid = card_id_for(sym, micro_tf, sig_t, direction)
+                if cid not in xch3_by_card_id:
+                    xch3_by_card_id[cid] = {
+                        "ret_r": p.get("ret_r"),
+                        "exit_reason": p.get("exit_reason"),
+                        "exit_time": p.get("exit_time"),
+                        "exit_price": p.get("exit_price"),
+                    }
 
     strategy_by_card_id: dict[str, str] = {}
+    strategies_by_card_id: dict[str, list[str]] = defaultdict(list)
     signals: list[dict[str, Any]] = []
     positions: list[dict[str, Any]] = []
     rw = data.get("standalone_strategies", {}).get("rolling_window", {})
+    fw = data.get("standalone_strategies", {}).get("forward_since_2026_11_09", {})
     for strat_code in HIGH_RETURN_REVIEW_STRATEGIES:
-        strat_sec = rw.get(strat_code, {})
-        if strat_code == "Run48_Base":
-            trades = list(strat_sec.get("open_positions", [])) + list(strat_sec.get("closed_positions", []))
-        else:
-            trades = list(strat_sec.get("xch3_open_positions", strat_sec.get("open_positions", []))) + list(
-                strat_sec.get("xch3_closed_positions", strat_sec.get("closed_positions", []))
-            )
+        seen_strat_keys: set[tuple[str, str, int, int]] = set()
+        trades: list[dict[str, Any]] = []
+        for scope_sec in (fw.get(strat_code, {}), rw.get(strat_code, {})):
+            if not isinstance(scope_sec, dict):
+                continue
+            if strat_code == "Run48_Base":
+                scope_trades = list(scope_sec.get("open_positions", [])) + list(scope_sec.get("closed_positions", []))
+            else:
+                scope_trades = list(scope_sec.get("xch3_open_positions", scope_sec.get("open_positions", []))) + list(
+                    scope_sec.get("xch3_closed_positions", scope_sec.get("closed_positions", []))
+                )
+            for p in scope_trades:
+                sym = p.get("symbol") or p.get("sym")
+                micro_tf = p.get("micro_tf")
+                sig_t = int(p.get("signal_time") or p.get("entry_ts") or 0)
+                if not sym or not micro_tf or not sig_t:
+                    continue
+                side = int(p.get("side") or (1 if p.get("direction") == "long" else -1))
+                tkey = (str(sym), str(micro_tf), sig_t, side)
+                if tkey in seen_strat_keys:
+                    continue
+                seen_strat_keys.add(tkey)
+                trades.append(p)
         for p in trades:
             sym = p.get("symbol") or p.get("sym")
             micro_tf = p.get("micro_tf")
@@ -262,6 +286,8 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
             cid = card_id_for(sym, micro_tf, sig_t, direction)
             if cid not in strategy_by_card_id:
                 strategy_by_card_id[cid] = strat_code
+            if strat_code not in strategies_by_card_id[cid]:
+                strategies_by_card_id[cid].append(strat_code)
             if strat_code == "Run48_Base":
                 continue
             pair = p.get("pair") or f"{macro_tf}->{micro_tf}"
@@ -313,7 +339,7 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
                     "dist_m20": float(p.get("dist_m20") or 0.0) if p.get("dist_m20") is not None else None,
                     "is_h05_entry": (strat_code == "P-H05"),
                     "h05_branch": branch if strat_code == "P-H05" else None,
-                    "is_3gear_entry": ("Single:" in pair or strat_code in ("P-G120", "P-G120_Tiered", "P-G10m", "P-G10m_StepBE_W25", "P-G10m_Char1v2_R2")),
+                    "is_3gear_entry": ("Single:" in pair or strat_code in ("P-G120", "P-G120_Tiered", "P-G10m", "P-G10m_StepBE_W25", "P-G10m_Char1v2_R2", "P-G10m_Char1v1_R2")),
                     "is_drl_entry": (strat_code == "P-DRL"),
                     "is_se2_entry": (strat_code == "S-E2_2L3L"),
                     "is_sb1_entry": (strat_code in ("S-B1_Intra", "S-B1_StepBE_W25", "F-SB1_StepBE")),
@@ -322,21 +348,23 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
                     "is_nrp1_entry": (strat_code in ("NR-P1_B3B_LC6", "NR-P1_B3B_X1d")),
                     "is_zp_entry": (strat_code in ("ZP-5m10m_LC6", "ZP-5m10m_Skip510")),
                     "is_u3_entry": (strat_code == "U3-Wave_Tiered"),
+                    "is_wta_entry": (strat_code in ("WTA-E0_ZC3T_Slope", "WTA-Onset_ZC3T_Slope")),
                     "gear": p.get("gear"),
                     "gear_branch": branch,
                     "gear_label": (
                         f"🌿深扇区 {branch}" if strat_code == "P-H05"
                         else (f"🚀NR-P1 {branch}" if strat_code in ("NR-P1_B3B_LC6", "NR-P1_B3B_X1d")
                         else (f"🏔️微谷ZP {branch}" if strat_code in ("ZP-5m10m_LC6", "ZP-5m10m_Skip510")
-                        else (f"⏱️10m齿轮 {branch}" if strat_code in ("P-G10m", "P-G10m_StepBE_W25", "P-G10m_Char1v2_R2")
+                        else (f"⏱️10m齿轮 {branch}" if strat_code in ("P-G10m", "P-G10m_StepBE_W25", "P-G10m_Char1v2_R2", "P-G10m_Char1v1_R2")
                         else (f"⚙️120m齿轮 {branch}" if strat_code in ("P-G120", "P-G120_Tiered")
                         else (f"🌊U3共振 {branch}" if strat_code == "U3-Wave_Tiered"
+                        else (f"⚡WTA起爆 {branch}" if strat_code in ("WTA-E0_ZC3T_Slope", "WTA-Onset_ZC3T_Slope")
                         else (f"🧩分形B1 {branch}" if strat_code == "F-SB1_StepBE"
                         else (f"⚡S日内B1 {branch}" if strat_code in ("S-B1_Intra", "S-B1_StepBE_W25")
                         else (f"🎯下钻 {branch}" if strat_code == "P-DRL"
                         else (f"📐S严选 {branch}" if strat_code == "S-E2_2L3L"
                         else (f"🌈扇形首根 {branch}" if strat_code == "M-Fan_Onset"
-                        else (f"🛤️轨道拐头 {branch}" if strat_code == "M-Chan_Turn" else branch)))))))))))
+                        else (f"🛤️轨道拐头 {branch}" if strat_code == "M-Chan_Turn" else branch))))))))))))
                     ),
                     "in_core3_cap7": (sig_id in cap7_sig_ids),
                 },
@@ -379,6 +407,7 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
         "xch3_by_signal": xch3_by_signal,
         "xch3_by_card_id": xch3_by_card_id,
         "strategy_by_card_id": strategy_by_card_id,
+        "strategies_by_card_id": dict(strategies_by_card_id),
     }
 
 
@@ -504,6 +533,8 @@ def _live_events_uncached(project: Path) -> list[dict]:
         if not s.get("symbol") or micro_tf not in TF_SECONDS or s.get("signal_time") is None:
             continue
         groups[(s["symbol"], micro_tf, int(s["signal_time"]), s.get("direction"))].append(s)
+    shadow_data = _shadow_ledger_data(project)
+    strat_priority = {name: i for i, name in enumerate(HIGH_RETURN_REVIEW_STRATEGIES)}
     events = []
     shadow_strats = (set(HIGH_RETURN_REVIEW_STRATEGIES) - {"Run48_Base"}) | {
         "P-G10m", "P-DRL", "S-E2_2L3L", "S-B1_Intra", "M-Fan_Onset", "M-Chan_Turn",
@@ -513,6 +544,7 @@ def _live_events_uncached(project: Path) -> list[dict]:
             1 if ((s.get("metrics") or {}).get("is_3gear_entry") or s.get("strategy_id") in shadow_strats) else 0,
             TF_SECONDS.get(s.get("macro_tf"), 0),
         ))
+        cid = card_id_for(symbol, micro_tf, t, direction)
         pairs = [{"macro_tf": s.get("macro_tf"), "signal_id": s.get("signal_id"), "pair_role": s.get("pair_role") or "",
                   "in_ledger": s.get("signal_id") in ledger} for s in group]
         v = version_from_engine(mre.signal_engine(project, group[0]))
@@ -521,7 +553,7 @@ def _live_events_uncached(project: Path) -> list[dict]:
         m_3g = (s_3g.get("metrics") or {}) if s_3g else {}
         s_h05 = next((s for s in group if (s.get("metrics") or {}).get("is_h05_entry")), None)
         m_h05 = (s_h05.get("metrics") or {}) if s_h05 else {}
-        s_g10m = next((s for s in group if (s.get("metrics") or {}).get("is_g10m_entry") or (s.get("metrics") or {}).get("strategy_id") in ("P-G10m", "P-G10m_StepBE_W25", "P-G10m_Char1v2_R2")), None)
+        s_g10m = next((s for s in group if (s.get("metrics") or {}).get("is_g10m_entry") or (s.get("metrics") or {}).get("strategy_id") in ("P-G10m", "P-G10m_StepBE_W25", "P-G10m_Char1v2_R2", "P-G10m_Char1v1_R2")), None)
         s_drl = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "P-DRL"), None)
         s_se2 = next((s for s in group if (s.get("metrics") or {}).get("strategy_id") == "S-E2_2L3L"), None)
         s_sb1 = next((s for s in group if (s.get("metrics") or {}).get("is_sb1_entry") or (s.get("metrics") or {}).get("strategy_id") in ("S-B1_Intra", "S-B1_StepBE_W25", "F-SB1_StepBE")), None)
@@ -530,15 +562,31 @@ def _live_events_uncached(project: Path) -> list[dict]:
         s_nrp1 = next((s for s in group if (s.get("metrics") or {}).get("is_nrp1_entry") or (s.get("metrics") or {}).get("strategy_id") in ("NR-P1_B3B_LC6", "NR-P1_B3B_X1d")), None)
         s_zp = next((s for s in group if (s.get("metrics") or {}).get("is_zp_entry") or (s.get("metrics") or {}).get("strategy_id") in ("ZP-5m10m_LC6", "ZP-5m10m_Skip510")), None)
         s_u3 = next((s for s in group if (s.get("metrics") or {}).get("is_u3_entry") or (s.get("metrics") or {}).get("strategy_id") == "U3-Wave_Tiered"), None)
-        strat_tag = next((str(s.get("strategy_id")) for s in group if s.get("strategy_id")), "Run48_Base")
-        in_cap7 = any((s.get("metrics") or {}).get("in_core3_cap7") or (s.get("signal_id") in ledger and ledger[s["signal_id"]].get("in_core3_cap7")) for s in group)
+        s_wta = next((s for s in group if (s.get("metrics") or {}).get("is_wta_entry") or (s.get("metrics") or {}).get("strategy_id") in ("WTA-E0_ZC3T_Slope", "WTA-Onset_ZC3T_Slope")), None)
+        raw_strats: list[str] = []
+        for s in group:
+            sid_tag = str(s.get("strategy_id") or "").strip()
+            if sid_tag:
+                raw_strats.append(sid_tag)
+            elif s.get("signal_id") in ledger or (s.get("metrics") or {}).get("strategy_run"):
+                raw_strats.append("Run48_Base")
+        for sid_tag in shadow_data.get("strategies_by_card_id", {}).get(cid, []):
+            raw_strats.append(str(sid_tag))
+        strategies = sorted(dict.fromkeys(x for x in raw_strats if x), key=lambda name: (strat_priority.get(name, 999), raw_strats.index(name)))
+        if not strategies:
+            strategies = ["Run48_Base"]
+        strat_tag = strategies[0]
+        in_cap7 = any((s.get("metrics") or {}).get("in_core3_cap7") or (s.get("signal_id") in ledger and ledger[s["signal_id"]].get("in_core3_cap7")) for s in group) or (cid in shadow_data.get("cap7_card_ids", set()))
         events.append({
             "version_id": v["id"], "version_label": v["label"], "engine": v["engine"],
-            "id": card_id_for(symbol, micro_tf, t, direction), "source": "live", "symbol": symbol,
+            "id": cid, "source": "live", "symbol": symbol,
             "contract_id": group[0].get("contract_id") or "tianqin:" + symbol, "name": group[0].get("name") or symbol,
             "micro_tf": micro_tf, "direction": direction, "signal_time": t,
             "decision_time": t + TF_SECONDS[micro_tf], "trigger_dt": datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%d %H:%M"),  # bar times are Beijing wall-clock stored as UTC
             "pairs": pairs, "highlight_mas": group[0].get("highlight_mas") or {},
+            "entry_price": group[0].get("entry_price"),
+            "sl_price": group[0].get("sl_price") if group[0].get("sl_price") is not None else m0.get("sl_price"),
+            "risk_points": group[0].get("risk_points") if group[0].get("risk_points") is not None else m0.get("risk_points"),
             "is_climax_non_pouch": bool(m0.get("is_climax_non_pouch")),
             "g5_10": m0.get("g5_10"),
             "recent_peak_g5_10": m0.get("recent_peak_g5_10"),
@@ -568,7 +616,9 @@ def _live_events_uncached(project: Path) -> list[dict]:
             "is_nrp1_entry": bool(s_nrp1),
             "is_zp_entry": bool(s_zp),
             "is_u3_entry": bool(s_u3),
+            "is_wta_entry": bool(s_wta),
             "strategy_tag": strat_tag,
+            "strategies": strategies,
             "in_core3_cap7": in_cap7,
             # The model's own MA highlights (the signal's prefilled draft); shown dashed, never counted as the reviewer's pens.
             "machine_pens": [{"period": s.get("period"), "start_time": s.get("start_time"), "end_time": s.get("end_time"),
@@ -1205,7 +1255,9 @@ class ModelReview:
             row["is_nrp1_entry"] = bool(e.get("is_nrp1_entry"))
             row["is_zp_entry"] = bool(e.get("is_zp_entry"))
             row["is_u3_entry"] = bool(e.get("is_u3_entry"))
+            row["is_wta_entry"] = bool(e.get("is_wta_entry"))
             row["strategy_tag"] = e.get("strategy_tag")
+            row["strategies"] = list(e.get("strategies") or ([e["strategy_tag"]] if e.get("strategy_tag") else ["Run48_Base"]))
             row["in_core3_cap7"] = bool(e.get("in_core3_cap7"))
             row["status"] = ("judged" if j.get("label") == "question" else "noted") if j else "todo"
             row["filed_count"] = 1 if e["id"] in filed_ids else 0
@@ -1219,19 +1271,37 @@ class ModelReview:
             row["hypothesis_id"] = j.get("hypothesis_id") if j else None
             m = _model_from_ledger(e, ledger, shadow)  # no blind judging (ZPJ 2026-11-09): results always shown
             stale = False
-            if m and m["status"] == "open":
+            if m and m["status"] == "open" and m.get("last_time") is not None:
                 if _ledger_stale(m, _latest_complete_time(self.project, e["symbol"], e["micro_tf"], e["contract_id"])):
                     stale = True
                     # An opened card has already re-simulated the trade over the newest bars; otherwise say the
                     # ledger is behind instead of showing its frozen profit.
                     frozen_m = (_read_json(self._card_path(self._vdir(e["version_id"]), e["id"]), None) or {}).get("model") or {}
                     m = frozen_m if frozen_m.get("ledger_stale") else {**m, "status": "stale", "R": None, "reason": "ledger_stale"}
+            row["entry"] = {
+                "time": e["signal_time"],
+                "price": (m.get("entry") if m else None) if (m and m.get("entry") is not None) else e.get("entry_price"),
+                "stop0": (m.get("stop0") if m else None) if (m and m.get("stop0") is not None) else e.get("sl_price"),
+                "risk": (m.get("risk") if m else None) if (m and m.get("risk") is not None) else e.get("risk_points"),
+            }
             if m:
                 side_mult = 1.0 if e.get("direction") == "long" else -1.0
                 entry_p = float(m.get("entry") or 0.0)
                 end_p = float((m.get("exit_price") if m.get("status") == "closed" else m.get("last_price") if m.get("status") == "open" else None) or 0.0)
                 pct = round(side_mult * (end_p - entry_p) / entry_p * 100.0, 4) if entry_p > 0 and end_p > 0 else None
-                row["result"] = {"status": m["status"], "R": m["R"], "reason": m["reason"], "pct": pct}
+                row["result"] = {
+                    "status": m["status"],
+                    "R": m["R"],
+                    "reason": m["reason"],
+                    "pct": pct,
+                    "entry": m.get("entry"),
+                    "stop0": m.get("stop0"),
+                    "risk": m.get("risk"),
+                    "exit_time": m.get("exit_time"),
+                    "exit_price": m.get("exit_price"),
+                    "bars_held": m.get("bars_held"),
+                    "strategies": row["strategies"],
+                }
                 if m.get("xch3"):
                     row["result"]["xch3_R"] = m["xch3"].get("ret_r")
                     row["result"]["xch3_reason"] = m["xch3"].get("exit_reason")
@@ -1241,8 +1311,6 @@ class ModelReview:
                     row["result"]["in_core3_cap7"] = True
                 if m.get("strategy_tag"):
                     row["result"]["strategy_tag"] = m["strategy_tag"]
-                if stale:
-                    row["result"]["ledger_stale"] = True
                 if stale:
                     row["result"]["ledger_stale"] = True
             else:
@@ -1305,8 +1373,18 @@ class ModelReview:
             event = {**event, "machine_pens": next((e.get("machine_pens", []) for e in live_events(self.project) if e["id"] == card_id), [])}
         m = dict(card["model"])
         shadow = _shadow_ledger_data(self.project)
+        merged_strats = list(dict.fromkeys([
+            *(event.get("strategies") or []),
+            *(shadow.get("strategies_by_card_id", {}).get(card_id, [])),
+            *([m.get("strategy_tag")] if m.get("strategy_tag") else []),
+            *([event.get("strategy_tag")] if event.get("strategy_tag") else []),
+        ]))
+        if not merged_strats:
+            merged_strats = ["Run48_Base"]
+        event = {**event, "strategies": merged_strats, "strategy_tag": event.get("strategy_tag") or merged_strats[0]}
         if not m.get("strategy_tag") and card_id in shadow.get("strategy_by_card_id", {}):
             m["strategy_tag"] = shadow["strategy_by_card_id"][card_id]
+        m["strategies"] = merged_strats
         if not m.get("in_core3_cap7") and (card_id in shadow.get("cap7_card_ids", set())):
             m["in_core3_cap7"] = True
         if not m.get("xch3") and card_id in shadow.get("xch3_by_card_id", {}):
@@ -1322,25 +1400,9 @@ class ModelReview:
             "is_climax_non_pouch" not in fp
             or "is_micro_ma20_35_counter" not in fp
             or "is_terminal_char1_wobble" not in fp
-            or "q_pre_5_atr" not in fp
         ):
             raw_at = dict(card.get("micro", {}).get("raw_at") or {})
             live_ev = next((e for e in live_events(self.project) if e["id"] == card_id), None) or {}
-            if "q_pre_5_atr" not in raw_at:
-                try:
-                    m_bars = (datasets.get("micro") or {}).get("bars") or []
-                    t_trig = int(card.get("micro", {}).get("trigger_time") or event.get("signal_time") or 0)
-                    trig_idx = next((k for k, b in enumerate(m_bars) if int(b["time"]) == t_trig), None)
-                    if trig_idx is not None:
-                        rsa = mre._adapter(self.project)
-                        run_mod, _ = rsa.load_run_module(mre.engine_config(self.project)["run"])
-                        pm_sub = run_mod.prepare_series(m_bars[: trig_idx + 1])
-                        computed = rsa._compute_micro_pouch_fingerprint(
-                            pm_sub, trig_idx, 1 if event.get("direction") == "long" else -1
-                        )
-                        raw_at = {**raw_at, **computed}
-                except Exception:
-                    pass
             fp["is_climax_non_pouch"] = bool(fp.get("is_climax_non_pouch", raw_at.get("is_climax_non_pouch", live_ev.get("is_climax_non_pouch"))))
             fp["g5_10"] = fp.get("g5_10", raw_at.get("g5_10", live_ev.get("g5_10")))
             fp["recent_peak_g5_10"] = fp.get("recent_peak_g5_10", raw_at.get("recent_peak_g5_10", live_ev.get("recent_peak_g5_10")))

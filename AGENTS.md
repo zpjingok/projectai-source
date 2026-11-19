@@ -20,7 +20,7 @@
 ## 证据真实性与验证要求（前视、污染、隐瞒或篡改使相关结论无效）
 1. 信号只用决策 K 收盘前已完成的数据；大周期只用已收盘的 K；时间按收盘时刻（开盘时间 + 周期）对齐排序。
 2. 报告里的数字只能由脚本从结果 JSON 生成；每轮钉死数据截点（行情每天在追加）。
-3. 盈亏结果按周期报真实成本后的收益、风险和不确定性，保留扣 1 / 2 tick 压力测试；成本未量准须标暂估。随机、简单策略与同点反手用于归因和诊断；写明对照保留 / 移除的条件，匹配风险分母、成本、离场及所检验的环境。
+3. 盈亏结果按周期报真实成本后的收益、风险和不确定性，保留扣 1 / 2 tick 压力测试；成本未量准须标暂估。随机、简单策略与同点反手用于归因和诊断；写明对照保留 / 移除的条件，匹配风险分母、成本、离场及所检验的环境；按 品种×周期 报"策略−同门控随机"增量，盈利按大趋势 / 波段 / 震荡失血归因（D-70）。
 4. 归因时做单变量或消融对照；比入场时离场固定，比离场时入场固定。允许预先设计的多因素交互实验，记录全部候选，不把联合改动的收益归功于单个条件；复杂版本须说明比简单对照多出的价值。
 5. 分清事实 / 计算结果 / 推测；一次成功、一张图、样本内结果都不能叫"有效策略"。
 6. 不改别人的 run 文件夹；复验过、记了哈希的脚本不原地改，修复顺延新编号。
@@ -48,12 +48,12 @@
 ## 两个 agent 的分工（ZPJ 2026-11-09）
 - antigravity = 主跑：做新回测、改主干（Run 48 系）、改 `live_monitor/` 配置、改研究台。
 - Claude = 审查：复验 antigravity 的结果、做独立诊断；只在自己的 `_claude` 文件夹里跑，不碰主干和实盘配置。
-- 建 run 文件夹前，先在 `e08_backtest/runs/RUN_REGISTRY.md` 登记一行，编号取表里最大号 + 1。
+- 建 run 文件夹前先在 `e08_backtest/runs/RUN_REGISTRY.md` 登记取最大号 + 1；MT4 外盘放 `e08_backtest/runs/mt4_runs/`，改记 `MT4_RUN_REGISTRY.md`（`MT4-001` 起，见 `D-69`）。
 - 开工先读 `NOW.md`，收工更新它；新结论写进 `knowledge/`。
 - 各自的记录各放各的（antigravity：`shotcut/conversations/`；Claude：`claude_session_logs/`），只记要点：决定、数字、路径、下一步；作废的标明。
 
 ## 地图
-- 行情 `market-data/curated/tianqin/<品种>/<周期>/`，用 `research-ui/data_adapter.py` 读。样本 `strategy-research-v2/STR-V2-*/系统记录/samples/`。
+- 行情 `market-data/curated/tianqin/<品种>/<周期>/`（`research-ui/data_adapter.py` 读）与 `mt4/live-bars/`。样本 `strategy-research-v2/STR-V2-*/系统记录/samples/`。
 - 现役主干与冻结信息 `e08_backtest/runs/MAINLINE_INDEX.md`；前向纸面账本 `live_monitor/`。
 - ZPJ 的决定 `knowledge/DECISIONS.md`；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
 - 研究台开发规则 `research-ui/CLAUDE.md`（两个 agent 都适用）。研究与回测用项目根 `.venv`，采集器用 `runtime/venvs/collectors/`。

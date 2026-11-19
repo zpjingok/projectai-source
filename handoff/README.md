@@ -18,6 +18,8 @@
 
 # 当前交接入口
 
+- 2026-11-18　[STR-V2-0010 好 K 形态研究](../knowledge/goodk_geometry_20261118/report.md) · [本轮落档文件](archive/20261118_goodk_geometry/STR-V2-0010_geometry_record.md)。报告附规则、冻结图、配对对照及复现入口。
+
 - 2026-11-17：[趋势、回调入场与趋势结束完整讨论](../knowledge/2026-11-17_trend_pullback_research_discussion.md)。按 ZPJ 要求保留两轮完整答复、提问和相关进度说明；属于待检验研究思路，不是冻结方案或已验证策略，未新跑回测、未改实盘。
 
 - 2026-11-17：ZPJ 要求完整落档的[海龟汤、两波下跌与深调整均线结构讨论](../knowledge/2026-11-17_turtle_soup_geometry_discussion.md)。包含两轮问题、正式回复全文及过程说明；仅为待验证研究假说，未跑回测或修改策略。

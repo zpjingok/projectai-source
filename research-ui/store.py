@@ -1,6 +1,7 @@
 """Durable JSON storage for strategies, samples, revisions and full batches."""
 from __future__ import annotations
 import hashlib, html, json, math, os, re, shutil, stat, threading, time, uuid
+from collections import OrderedDict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -47,6 +48,8 @@ class Store:
     def __init__(self, project: Path, root: Path | None = None):
         self.project = Path(project).resolve(); self.root = Path(root or self.project / "strategy-research-v2").resolve()
         self.root.mkdir(parents=True, exist_ok=True); self.index = self.root / "index.json"; self.lock_path = self.root / ".store.lock"
+        self._exit_projection_cache = OrderedDict()
+        self._exit_projection_cache_lock = threading.Lock()
         if root is None and not self.index.exists(): self._save(self._load())
     def _load(self):
         if not self.index.exists(): return {"storage_generation": "v2", "next": 1, "strategies": {}}
@@ -222,7 +225,7 @@ class Store:
             if item.get("storage_layout") == CONTINUOUS_LAYOUT:
                 self._write(self._machine_dir(item,"history")/"review-progress.json",progress)
             return progress
-    def research_contract(self, sid):
+    def research_contract(self, sid, *, sample_count=None):
         item=self._item(sid); root=self._folder_path(item); current=root/"当前研究"; records=root/"系统记录"
         self._require_continuous_layout(item)
         fixed={"progress":root/"研究进度.md","samples_overview":root/"样本总览.md","current_research":current,"system_records":records,"study_note":current/"研究说明.md","validation_record":current/"验证记录.md","candidate_rule":current/"候选规则.json","research_basis":current/"研究依据.json","evaluated_matches":current/"已评价命中.json","attachments":current/"附件","entrypoint":current/"开始研究.md","sample_index":records/"samples"/"current-index.json","reviewed_evidence":records/"history"/"current-evaluated-evidence.json","prompt":records/"持续研究提示词.md","review_progress":records/"history"/"review-progress.json"}
@@ -240,7 +243,7 @@ class Store:
         except (OSError,json.JSONDecodeError): pass
         try: last_refreshed=json.loads(fixed["sample_index"].read_text(encoding="utf-8")).get("refreshed_at")
         except (OSError,json.JSONDecodeError): last_refreshed=None
-        return {"strategy_id":sid,"storage_layout":CONTINUOUS_LAYOUT,"storage_epoch":item.get("storage_epoch"),"paths":paths,"review_progress":self.review_progress(sid),"status":{"sample_count":self.sample_count(sid),"candidate_rule_present":bool(candidate and isinstance(candidate.get("rule"),dict)),"has_study_note":bool(fixed["study_note"].stat().st_size),"has_validation_record":bool(fixed["validation_record"].stat().st_size),"last_refreshed_at":last_refreshed}}
+        return {"strategy_id":sid,"storage_layout":CONTINUOUS_LAYOUT,"storage_epoch":item.get("storage_epoch"),"paths":paths,"review_progress":self.review_progress(sid),"status":{"sample_count":self.sample_count(sid) if sample_count is None else sample_count,"candidate_rule_present":bool(candidate and isinstance(candidate.get("rule"),dict)),"has_study_note":bool(fixed["study_note"].stat().st_size),"has_validation_record":bool(fixed["validation_record"].stat().st_size),"last_refreshed_at":last_refreshed}}
     def reset_continuous_strategy(self, sid, folder_path=None):
         """Initialize a fresh continuous/v1 tree after an operator has cleared the old directory."""
         with self._lock():
@@ -261,15 +264,111 @@ class Store:
     def _require_continuous_layout(item):
         if item.get("storage_layout") != CONTINUOUS_LAYOUT:
             raise ValueError("migration_required: strategy must be migrated to continuous/v1 before current research files can be created or refreshed")
-    def refresh_research(self,sid):
+    @staticmethod
+    def _projection_file_signature(path):
+        """Include each path component so replacements and symlinks invalidate reuse."""
+        path = Path(os.path.abspath(path)); chain = []
+        for part in (path, *path.parents):
+            info = os.lstat(part)
+            # Directory timestamps change when unrelated siblings are written;
+            # inode/mode still detect replacement and path-link changes.
+            detail = () if stat.S_ISDIR(info.st_mode) else (info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            chain.append((str(part), info.st_dev, info.st_ino, info.st_mode, *detail))
+        return tuple(chain)
+
+    def _projection_dependencies(self, sample, root):
+        """Conservative fast-path signature for a directly resolved frozen snapshot.
+
+        Missing/recovered paths are never cached. The resolver remains authoritative
+        on every cache miss; this signature only reuses a result already verified by it.
+        """
+        from frozen_datasets import SCHEMA, object_root
+        from snapshot_resolver import _inside, _reject_snapshot_path_links, _safe_snapshot_root
+        raw = sample.get('snapshot_path')
+        if not isinstance(raw, str) or not raw:
+            raise ValueError('missing snapshot path')
+        path = Path(raw); path = path if path.is_absolute() else self.project / path
+        datasets = _safe_snapshot_root(self.project, root, raw)
+        path = _reject_snapshot_path_links(path, datasets)
+        if not _inside(path, datasets):
+            raise ValueError('snapshot escapes strategy datasets')
+        signature = [self._projection_file_signature(path)]
+        # A reference may contain arbitrary JSON whitespace. Do not cache large
+        # files whose type cannot be established cheaply; resolver still reads them.
+        if path.stat().st_size <= 4096:
+            try:
+                reference = json.loads(path.read_text(encoding='utf-8'))
+            except (ValueError, UnicodeError):
+                reference = None
+            if isinstance(reference, dict) and reference.get('schema') == SCHEMA:
+                digest = reference.get('sha256')
+                if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
+                    raise ValueError('invalid frozen reference')
+                signature.append(self._projection_file_signature(object_root(self.project) / f'{digest}.json.gz'))
+        else:
+            raise ValueError('snapshot type not safely identified for caching')
+        for name in ('exit_review.py', 'post_entry_evolution.py', 'exit_measurements.py',
+                     'ma_annotations.py', 'schema.py', 'snapshot_resolver.py', 'frozen_datasets.py'):
+            signature.append(self._projection_file_signature(Path(__file__).parent / name))
+        signature.append(hashlib.sha256(canonical_json_bytes(sample)).hexdigest())
+        signature.append(str(root))
+        return tuple(signature)
+
+    def _exit_projection(self, sample, root, projection_file):
+        from exit_review import project_exit_evidence
+        key = (str(projection_file), sample.get('strategy_id'), sample['id'])
+        try:
+            deps = self._projection_dependencies(sample, root)
+            with self._exit_projection_cache_lock:
+                cached = self._exit_projection_cache.get(key)
+            if cached and cached[0] == deps and cached[1] == self._projection_file_signature(projection_file):
+                with self._exit_projection_cache_lock:
+                    if self._exit_projection_cache.get(key) is cached:
+                        self._exit_projection_cache.move_to_end(key)
+                        return cached[2]
+        except (OSError, ValueError, TypeError):
+            deps = None
+        with self._exit_projection_cache_lock:
+            self._exit_projection_cache.pop(key, None)
+        verified = False
+        try:
+            resolved, snapshot = load_verified_snapshot(self.project, root, sample)
+            raw = Path(sample['snapshot_path']); expected = raw if raw.is_absolute() else self.project / raw
+            verified = resolved == expected.absolute()
+            projection = project_exit_evidence(sample, snapshot)
+        except (OSError, ValueError, json.JSONDecodeError):
+            projection = project_exit_evidence({**sample, "exit_review":{**(sample.get("exit_review") or {}), "judgment_time":None}}, {"bars": []})
+            projection["cutoff"] = (sample.get('post_entry_evolution') or {}).get('evidence_cutoff', (sample.get("exit_review") or {}).get("judgment_time"))
+            if sample.get('post_entry_evolution') is None:
+                projection["evidence_id"] = f"exit-review-evidence:{sample.get('strategy_id', '')}:{sample['id']}:{sample.get('revision', 1)}:{projection['cutoff']}"
+            if projection["cutoff"] is not None: projection["status"] = "snapshot_unavailable"
+        self._write(projection_file, projection)
+        # Retain only fields used to build the index, not the large bar array.
+        compact = {k: projection.get(k) for k in ('human_review', 'automatic_intervals')}
+        measurements = projection.get('measurements') or {}
+        compact['measurements_summary'] = {'status': measurements.get('status', 'unknown'),
+            'reference_leg_status': (measurements.get('reference_leg') or {}).get('status', 'unknown'),
+            'items_count': len(measurements.get('items', []))}
+        try:
+            if verified and deps is not None and deps == self._projection_dependencies(sample, root):
+                projection_signature = self._projection_file_signature(projection_file)
+                with self._exit_projection_cache_lock:
+                    self._exit_projection_cache[key] = (deps, projection_signature, compact)
+                    while len(self._exit_projection_cache) > 512:
+                        self._exit_projection_cache.popitem(last=False)
+        except (OSError, ValueError, TypeError):
+            pass
+        return compact
+    def refresh_research(self,sid, *, _samples=None):
         """Refresh compact continuous-study inputs without creating a batch or touching AI-authored notes."""
-        self._require_continuous_layout(self._item(sid))
-        contract=self.research_contract(sid); paths={k:Path(v["absolute_path"]) for k,v in contract["paths"].items()}; samples=self.samples(sid)
-        root=self._folder_path(self._item(sid)); refs=[]
+        item=self._item(sid); self._require_continuous_layout(item)
+        samples=self.samples(sid) if _samples is None else _samples
+        contract=self.research_contract(sid, sample_count=len(samples)); paths={k:Path(v["absolute_path"]) for k,v in contract["paths"].items()}
+        root=self._folder_path(item); sample_dir=self._machine_dir(item,"samples"); refs=[]
         index=[]
         for s in samples:
             row={k:s.get(k) for k in ("id","revision","purpose","main_judgment_time","contract_id","timeframe","dataset_id") if k in s}
-            sample_file=self._machine_dir(self._item(sid),"samples")/f"{s['id']}.json"
+            sample_file=sample_dir/f"{s['id']}.json"
             row["sample_path"]=str(sample_file.relative_to(root)).replace("\\","/")
             row["ma_attention"]=[{**{k:segment.get(k) for k in ("id","period","start_time","end_time")},
                                   "semantic_role":segment.get("semantic_role","unclassified")} for segment in (s.get("ma_segments") or [])]
@@ -287,18 +386,8 @@ class Store:
                 row["synced_from"] = synced.get("sample")
                 row["event_group"] = str((s.get("research_meta") or {}).get("event_id") or "").strip() or synced["sample"]
             if s.get("purpose") == "exit" and s.get("research_object") == "ma":
-                from exit_review import project_exit_evidence
-                projection_file = self._machine_dir(self._item(sid), "samples") / "exit-review-evidence" / f"{s['id']}.r{int(s.get('revision', 1)):06d}.json"
-                try:
-                    _, snapshot = load_verified_snapshot(self.project, root, s)
-                    projection = project_exit_evidence(s, snapshot)
-                except (OSError, ValueError, json.JSONDecodeError):
-                    projection = project_exit_evidence({**s, "exit_review":{**(s.get("exit_review") or {}), "judgment_time":None}}, {"bars": []})
-                    projection["cutoff"] = (s.get('post_entry_evolution') or {}).get('evidence_cutoff', (s.get("exit_review") or {}).get("judgment_time"))
-                    if s.get('post_entry_evolution') is None:
-                        projection["evidence_id"] = f"exit-review-evidence:{s.get('strategy_id', '')}:{s['id']}:{s.get('revision', 1)}:{projection['cutoff']}"
-                    if projection["cutoff"] is not None: projection["status"] = "snapshot_unavailable"
-                self._write(projection_file, projection)
+                projection_file = sample_dir / "exit-review-evidence" / f"{s['id']}.r{int(s.get('revision', 1)):06d}.json"
+                projection = self._exit_projection(s, root, projection_file)
                 row["exit_review_evidence_path"] = str(projection_file.relative_to(root)).replace("\\", "/")
                 if s.get('post_entry_evolution') is not None:
                     observation = s['post_entry_evolution']
@@ -316,12 +405,7 @@ class Store:
                     row["s_anchor"] = {"time": er["s_anchor"].get("time"), "s_period": er["s_anchor"].get("s_period")}
                 row["event_id"] = (s.get("research_meta") or {}).get("event_id")
                 row["looked_at"] = er.get("looked_at", [])
-                m = projection.get("measurements") or {}
-                row["measurements_summary"] = {
-                    "status": m.get("status", "unknown"),
-                    "reference_leg_status": (m.get("reference_leg") or {}).get("status", "unknown"),
-                    "items_count": len(m.get("items", [])),
-                }
+                row["measurements_summary"] = projection['measurements_summary']
             index.append(row)
             refs.append({"sample_id":s["id"],"revision":s.get("revision",1),"sample_path":row["sample_path"],"dataset_id":s.get("dataset_id"),"snapshot_path":s.get("snapshot_path"),**({"exit_review_evidence_path":row["exit_review_evidence_path"]} if "exit_review_evidence_path" in row else {})})
             if 'post_entry_evolution_evidence_path' in row:
@@ -333,14 +417,14 @@ class Store:
         self._write(paths["evaluated_matches"],evidence)
         basis={"schema":"continuous-research-basis/v1","strategy_id":sid,"storage_epoch":contract["storage_epoch"],"sample_refs":refs,"evaluated_fingerprints":sorted({m.get("fingerprint") for run in evidence.get("runs",[]) for m in run.get("matches",[]) if m.get("fingerprint")}),"reviewed_count":evidence.get("reviewed_count",0),"unreviewed_count":evidence.get("unreviewed_count",0)}
         self._write(paths["research_basis"],basis)
-        source_prompt_version=EVOLUTION_PROMPT_VERSION if self._item(sid).get("purpose")=="evolution" else PROMPT_VERSION
+        source_prompt_version=EVOLUTION_PROMPT_VERSION if item.get("purpose")=="evolution" else PROMPT_VERSION
         prompt=read_review_prompt(source_prompt_version)
         paths["prompt"].write_text(prompt,encoding="utf-8")
         entry=("# 开始研究\n\n持续研究入口：先读取本目录的研究说明.md、验证记录.md 和候选规则.json，再读取根目录研究进度.md、样本总览.md；随后阅读系统记录/持续研究提示词.md、系统记录/samples/current-index.json 与系统记录/history/current-evaluated-evidence.json。离场均线先读取索引的 exit_review_evidence_path，按 cutoff 研究，状态 pending 或 snapshot_unavailable 不可作为判断证据；完整样本与未来行情仅供事后复核。索引中的 sample_path 指向完整样本 JSON，必须逐个读取以查看 main_judgment_time、ma_segments 的 semantic_role 与验证点值及其它完整注释。旧样本缺少 semantic_role 时按 unclassified 读取，不得据此追溯生成信号。\n\n不要创建新批次。需要完整行情时，按完整样本 JSON 中的 snapshot_path 读取并核验对应冻结文件。\n")
         paths["entrypoint"].write_text(entry,encoding="utf-8")
         self._archive_research_version(sid,paths,refs,evidence)
         contract["status"]["sample_count"]=len(samples); contract["status"]["last_refreshed_at"]=json.loads(paths["sample_index"].read_text(encoding="utf-8"))["refreshed_at"]
-        self._write_md(self._item(sid), samples, refresh_inputs=False)
+        self._write_md(item, samples, refresh_inputs=False)
         return {**contract,"refreshed":True,"prompt_version":"continuous-research/v2","source_prompt_version":source_prompt_version,"sample_index_count":len(index),"reviewed_count":evidence.get("reviewed_count",0)}
     def _archive_research_version(self,sid,paths,sample_refs,evidence):
         """Archive only changed current-research files, with their immutable input references."""
@@ -366,14 +450,15 @@ class Store:
         for key,raw in changed.items():
             name=paths[key].name; (folder/name).write_bytes(raw); files[name]=hashlib.sha256(raw).hexdigest()
         refs_by_id={}
+        item=self._item(sid); samples_dir=self._machine_dir(item,"samples"); root=self._folder_path(item)
         for ref in sample_refs:
             immutable_ref=dict(ref)
-            revision_path=str((self._machine_dir(self._item(sid),"samples")/"revisions"/f"{ref['sample_id']}.r{int(ref.get('revision',1)):06d}.json").relative_to(self._folder_path(self._item(sid)))).replace("\\","/")
+            revision_path=str((samples_dir/"revisions"/f"{ref['sample_id']}.r{int(ref.get('revision',1)):06d}.json").relative_to(root)).replace("\\","/")
             immutable_ref["current_sample_path"]=immutable_ref.get("sample_path")
             immutable_ref["sample_path"]=revision_path
             immutable_ref["revision_path"]=revision_path
             refs_by_id[ref["sample_id"]]=immutable_ref
-        manifest={"schema":"continuous-research-version/v1","strategy_id":sid,"storage_epoch":self._item(sid).get("storage_epoch"),"version":version,"version_id":version_id,"previous_version":state.get("latest"),"created_at":now(),"changed_files":files,"current_file_digests":digests,"input_samples":list(refs_by_id.values()),"evaluated_fingerprints":sorted({m.get("fingerprint") for run in evidence.get("runs",[]) for m in run.get("matches",[]) if m.get("fingerprint")})}
+        manifest={"schema":"continuous-research-version/v1","strategy_id":sid,"storage_epoch":item.get("storage_epoch"),"version":version,"version_id":version_id,"previous_version":state.get("latest"),"created_at":now(),"changed_files":files,"current_file_digests":digests,"input_samples":list(refs_by_id.values()),"evaluated_fingerprints":sorted({m.get("fingerprint") for run in evidence.get("runs",[]) for m in run.get("matches",[]) if m.get("fingerprint")})}
         self._write(folder/"manifest.json",manifest)
         self._write(state_path,{"version":version,"latest":version_id,"files":{key:digests[key] for key in tracked}})
     def delete_strategy(self, sid, *, delete_folder=False, expected_folder_path=None):
@@ -1397,7 +1482,7 @@ class Store:
             ])
         overview_path.write_text("\n".join(overview), encoding="utf-8")
         if refresh_inputs and item.get("storage_layout") == CONTINUOUS_LAYOUT:
-            self.refresh_research(item["id"])
+            self.refresh_research(item["id"], _samples=samples)
 
     def _current_matching_evidence(self, item):
         try:

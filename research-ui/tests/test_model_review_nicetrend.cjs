@@ -31,21 +31,17 @@ const grab = name => { const i = src.indexOf('  function ' + name + '('); assert
   assert.deepEqual([...f.niceTicks(c)].sort(), ['cur', 'old'], 'a card already in a case ticks that case\'s cards');
 }
 
-// Wiring.
+// Wiring for lightweight 2-row banner review controls (question, entry/exit ratings, note, AI copy).
 assert.match(src, /const keepLabel = \(\) => \(state\.card\?\.judgment\?\.label === 'question' \? 'question' : 'note'\);/, '📌 only stays, never added by a save');
 assert.match(src, /entry_rating: extra\.entry_rating !== undefined \? extra\.entry_rating : \(prev\.entry_rating \?\? null\)/);
 assert.match(src, /void postJudgment\(keepLabel\(\), \{ \[key\]: state\.card\.judgment\?\.\[key\] === v \? null : v \}\);/, 'click a rating = save; again = unset');
-assert.match(src, /void postJudgment\(cur\.includes\(v\) \? keepLabel\(\) : 'question',/, 'adding a question tag bookmarks');
-assert.match(src, /data-mr-label="note"[^>]*>Unbookmark/, 'unbookmark keeps notes and ratings');
-assert.match(src, /\$\{row\('entry_rating', 'Entry', '入场', false\)\}\$\{row\('exit_rating', 'Exit', '离场', exitOpen\)\}/, 'entry and exit rated separately; exit waits for the close');
+assert.match(src, /else if \(act === 'toggle-question' && state\.card\)/, 'toggle-question button posts question/note');
+assert.match(src, /rateBtns\('entry_rating', false\)[\s\S]*rateBtns\('exit_rating', exitOpen\)/, 'entry and exit rated separately; exit waits for the close');
 assert.match(src, /fileFromWorkbench\(\) \{ void saveCard\(\); return false; \}/, 'S = 💾 save');
 assert.match(src, /body: JSON\.stringify\(\{ nicetrend: \{ card_ids: ids \} \}\)/, 'To NiceTrend posts the ticked cards');
 assert.match(src, /if \(!\(await postJudgment\(keepLabel\(\)/, 'the current card is saved before the transfer');
-assert.doesNotMatch(src, /\$\{filingBlock\(c\)\}/, 'the old File selected block is gone from the panel');
-assert.match(src, /seg\('status', 'noted', 'Noted', '已评\/备注'/, 'queue filter for noted cards');
-assert.match(css, /\.mr-ratings \.mr-rate\.good\.sel[,{]/);
-assert.match(src, /class="mr-rate-seg" role="group"/, "segmented rating buttons");
-assert.match(src, /<details class="mr-hyp" data-mr-hyp="\$\{esc\(key\)\}"[^>]*\$\{state\.hypOpen\?\.\[key\] \? 'open' : ''\}>/, 'hypothesis callouts collapsed by default, remembered when opened');
-assert.match(src, /addEventListener\('toggle', e => \{/, 'open state is remembered across re-renders');
-assert.match(src, /data-mr-act="nice-wide"/, 'range toggle');
+assert.doesNotMatch(src, /\$\{filingBlock\(c\)\}/, 'the old File selected block is gone');
+assert.match(src, /seg\('status', 'noted', '已评\/注'/, 'queue filter for noted cards');
+assert.match(css, /\.mr-banner-rate\.good\.sel\s*[,{]/);
+assert.match(src, /class="mr-banner-rates"/, 'compact rating groups in top banner');
 console.log('model review nicetrend tests passed');

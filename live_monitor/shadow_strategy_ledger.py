@@ -56,6 +56,8 @@ STRATEGY_FREEZE_DATES: dict[str, str] = {
     "NR-P1_B3B_X1d": "2026-11-18",
     "ZP-5m10m_Skip510": "2026-11-18",
     "P-G10m_Char1v1_R2": "2026-11-18",
+    "WTA-E0_ZC3T_Slope": "2026-11-18",
+    "WTA-Onset_ZC3T_Slope": "2026-11-18",
 }
 STRATEGY_PRIORITY_ORDER: dict[str, int] = {
     "Run48_Base": 0,
@@ -80,6 +82,8 @@ STRATEGY_PRIORITY_ORDER: dict[str, int] = {
     "NR-P1_B3B_X1d": 19,
     "ZP-5m10m_Skip510": 20,
     "P-G10m_Char1v1_R2": 21,
+    "WTA-E0_ZC3T_Slope": 22,
+    "WTA-Onset_ZC3T_Slope": 23,
 }
 STANDALONE_STRATEGIES_ORDER: tuple[str, ...] = (
     "Run48_Base",
@@ -104,6 +108,8 @@ STANDALONE_STRATEGIES_ORDER: tuple[str, ...] = (
     "NR-P1_B3B_X1d",
     "ZP-5m10m_Skip510",
     "P-G10m_Char1v1_R2",
+    "WTA-E0_ZC3T_Slope",
+    "WTA-Onset_ZC3T_Slope",
 )
 
 
@@ -640,11 +646,21 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
     r135_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_135_Pool1状态机修复与Pool1至3三池同构扩展及跨池叠加接力回测_antigravity_explore"
     r138_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_138_趋势末端快线退窗失稳与单K摇摆及慢线S等待11样本精剖与P-G120消融_antigravity_explore"
     r139_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_139_末端退窗失稳离场后等慢线S二次接回状态机回测_antigravity_explore"
+    r137_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_137_Pool1v3跳空穿透与B3A次谷解锁修复及S0526至S0528消融回测_antigravity_explore"
     r141_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_141_末端待退窗队列耗尽与当根缩口假拐头Char1v2补丁及P-G10m消融_antigravity_explore"
-    for d in (r93_dir, r99_dir, r102_dir, r116_dir, r118_dir, r121_dir, r123_dir, r124_dir, r125_dir, r131_dir, r132_dir, r133_dir, r134_dir, r135_dir, r138_dir, r139_dir, r141_dir):
+    r147_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_147_双档河道稳定扩张与Codex好K耦合消融及工种AB双策略回测_antigravity_explore"
+    r149_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_149_全15品种全8周期统一物理活跃度门槛与长拿短拿分流普适性回测_antigravity_explore"
+    r151_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_151_十样本起爆与动能衰减解剖及去魔法数字推保本与多账户独立K1回测_antigravity_explore"
+    r152_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_152_单周期三档同构零常数骨架防深长回调与大趋势WTA起爆双席23_24魔法数字清查_antigravity_explore"
+    for d in (
+        r93_dir, r99_dir, r102_dir, r116_dir, r118_dir, r121_dir, r123_dir, r124_dir, r125_dir,
+        r131_dir, r132_dir, r133_dir, r134_dir, r135_dir, r137_dir, r138_dir, r139_dir, r141_dir,
+        r147_dir, r149_dir, r151_dir, r152_dir,
+    ):
         if str(d) not in sys.path:
             sys.path.insert(0, str(d))
 
+    _saved_qp = dict(core.QUALITY_PRIO)
     spec87 = importlib.util.spec_from_file_location("r87_shadow_live", r87_p)
     assert spec87 is not None and spec87.loader is not None
     r87 = importlib.util.module_from_spec(spec87)
@@ -656,12 +672,18 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
     import run123_strend_3stage_and_standalone_accounts as r123
     import run124_ma20_straight_ma35_arc_small_tf_explore as r124
     import run125_universal_spine_and_1to4_lots_explore as r125
+    import run131_fat_tail_push_split_roll_and_3m5m_sniper_explore as r131
     import run133_subvalley_reset_and_shadow_d65_benchmark_explore as r133
     import run134_ma35_60_pool1_three_branches_and_youth_window_explore as r134
     import run135_pool1_v2_and_pool123_stack_relay_explore as r135
+    import run137_pool1_v3_gap_pierce_and_b3a_subvalley_explore as r137
     import run138_terminal_ma_wobble_and_pg120_ablation_explore as r138
     import run139_terminal_wobble_slow_s_reentry_explore as r139
     import run141_char1_v2_queue_pinch_patch_explore as r141
+    import run147_dual_river_expansion_codex_k_and_worktype_ab_explore as r147
+    import run149_universal_phys_gate_and_long_short_routing_explore as r149
+    import run151_onset_momdecay_and_multi_account_k1_explore as r151
+    import run152_wta_3tier_zc_nodeeplong_and_seat23_24_audit_explore as r152
     from s_background_scorer_v2_frozen import BG_MAS, score_s_background
     from s_curve_detector_v2_frozen import check_s_trend_signal
     from s_curve_detector_v2_1_h25 import (
@@ -682,12 +704,18 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
         "r123": r123,
         "r124": r124,
         "r125": r125,
+        "r131": r131,
         "r133": r133,
         "r134": r134,
         "r135": r135,
+        "r137": r137,
         "r138": r138,
         "r139": r139,
         "r141": r141,
+        "r147": r147,
+        "r149": r149,
+        "r151": r151,
+        "r152": r152,
         "cost_table": r123.load_full_cost_table(),
         "BG_MAS": BG_MAS,
         "ALL_MAS": set(BG_MAS) | {3, 5, 10, 20, 35, 50, 60, 120, 168, 300},
@@ -702,6 +730,8 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
         "check_m6_multi_entry_k": check_m6_multi_entry_k,
         "kbar_frozen": kbar_frozen,
     }
+    core.QUALITY_PRIO.clear()
+    core.QUALITY_PRIO.update(_saved_qp)
     return _FROZEN_SCAN_DEPS
 
 
@@ -1482,6 +1512,144 @@ def _scan_nr_p1_b3b_x1d_live(
     return out
 
 
+def _get_wta_zc3t_ctx(ctx: dict[str, Any], tf: str, sym: str) -> dict[str, Any]:
+    """Lazily compute and cache exact Run 152 charts, WT_A, ZC_3Tier_Slope, and E0/Onset candidates per (sym, tf)."""
+    cache = ctx.get("_wta_zc3t_cache")
+    if cache is not None:
+        return cache
+    deps = _get_frozen_scan_deps()
+    np = deps["np"]
+    bars = ctx["bars"]
+    tick_size = float(ctx["tick"])
+    ch, _ = deps["r147"]._prepare_full_ch(bars, prep=None)
+    act20 = deps["r149"].compute_active20_ratio(ch, tick_size)
+    atr_arr = np.asarray(ch["atr"], dtype=float)
+    root = sym.split("@", 1)[-1]
+    cost_info = deps["cost_table"].get(root) or {}
+    sides: dict[int, dict[str, Any]] = {}
+    for sd in (1, -1):
+        rk_m = deps["r147"].compute_regime_and_k_masks(ch, tick_size, sd)
+        mb_mask = rk_m["macro_big"]
+        pm = deps["r152"].compute_all_pullback_masks(ch, tick_size, sd)
+        zc_slope_mask = pm["zc_3tier_slope"]
+        p1_raw = [
+            s
+            for s in deps["r137"].scan_pool_v3(
+                ch, tick_size, sd, min_j=125, fix_gap_pierce=False, fix_b3a_subvalley=True
+            )
+            if bool(s["youth_strict"])
+        ]
+        p1_by_j: dict[int, dict[str, Any]] = {}
+        for s in p1_raw:
+            jj = int(s["j"])
+            if jj not in p1_by_j or float(s["risk"]) < float(p1_by_j[jj]["risk"]):
+                p1_by_j[jj] = s
+        zp_v0 = {
+            int(s["j"]): s
+            for s in deps["r133"].scan_zero_param_subvalley_resume(ch, tick_size, sd, min_j=125)
+        }
+        zp_up = {
+            int(s["j"]): s
+            for s in deps["r151"].scan_zp_onset_upgraded(ch, tick_size, sd, min_j=125)
+        }
+
+        def _merge(zp_map: dict[int, dict[str, Any]]) -> dict[int, dict[str, Any]]:
+            m = dict(zp_map)
+            for jj, sb in p1_by_j.items():
+                if jj not in m or float(sb["risk"]) < float(m[jj]["risk"]):
+                    m[jj] = sb
+            return m
+
+        sides[sd] = {
+            "mb_mask": mb_mask,
+            "zc_slope_mask": zc_slope_mask,
+            "e0_map": _merge(zp_v0),
+            "onset_map": _merge(zp_up),
+        }
+    cache = {
+        "ch": ch,
+        "act20": act20,
+        "atr_arr": atr_arr,
+        "d57_price": float(cost_info.get("d57_price") or 0.0),
+        "has_cost": bool(cost_info),
+        "n": len(bars),
+        "sides": sides,
+    }
+    ctx["_wta_zc3t_cache"] = cache
+    return cache
+
+
+def _scan_wta_zc3t_slope_live(
+    ctx: dict[str, Any],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    min_sig_idx: int = 0,
+    *,
+    use_onset: bool = False,
+    pair_prefix: str = "WTAE0",
+    sig_tag: str = "WTAE0ZC3T",
+) -> list[dict[str, Any]]:
+    """Run 152 WT_A_Only (`All15 x 8TF 3m..240m x U_Gate2 x WT_A x E0/Onset x ~ZC_3Tier_Slope`) scanner."""
+    bars = ctx["bars"]
+    if len(bars) < 145:
+        return []
+    cache = _get_wta_zc3t_ctx(ctx, tf, sym)
+    if not cache["has_cost"]:
+        return []
+    deps = _get_frozen_scan_deps()
+    np = deps["np"]
+    ch = cache["ch"]
+    act20 = cache["act20"]
+    atr_arr = cache["atr_arr"]
+    d57_price = cache["d57_price"]
+    tick_size = float(ctx["tick"])
+    start_j = max(125, int(min_sig_idx))
+    if start_j >= cache["n"]:
+        return []
+    map_key = "onset_map" if use_onset else "e0_map"
+    branch_lbl = "WTA_Onset_ZC3T_Slope" if use_onset else "WTA_E0_ZC3T_Slope"
+    out: list[dict[str, Any]] = []
+    for sd in (1, -1):
+        sdata = cache["sides"][sd]
+        mb_mask = sdata["mb_mask"]
+        zc_slope = sdata["zc_slope_mask"]
+        for j_e, sig in sorted(sdata[map_key].items()):
+            if j_e < start_j:
+                continue
+            if not bool(mb_mask[j_e]) or bool(zc_slope[j_e]):
+                continue
+            atr_v = float(atr_arr[j_e])
+            if not (np.isfinite(atr_v) and atr_v > 0.0):
+                continue
+            rk = float(sig["risk"])
+            sl_p = float(sig["sl_p"])
+            if not deps["r149"].gate_passes(
+                "U_Gate2_LowFriction12",
+                tf,
+                rk / tick_size,
+                rk / atr_v,
+                atr_v / tick_size,
+                d57_price / max(rk, 1e-9),
+                float(act20[j_e]),
+            ):
+                continue
+            cm = float(ch["c"][j_e])
+            rv = str(sig.get("rv") or deps["r123"].compute_river_state_ch(ch, j_e, sd))
+            out.append({
+                "sym": sym, "symbol": sym, "name": name, "sector": sector,
+                "side": sd, "entry_idx": j_e, "entry_ts": int(bars[j_e]["time"]),
+                "entry_time": bars[j_e].get("source_time", ""),
+                "entry_p": cm, "sl_p": sl_p, "risk": rk, "tick_size": tick_size,
+                "pair": f"{pair_prefix}:{tf}", "macro_tf": tf, "micro_tf": tf,
+                "tier": 1, "branch": branch_lbl, "river_state": rv,
+                "signal_id": f"{sym}_{sig_tag}_{tf}_{bars[j_e]['time']}_{sd}",
+            })
+    out.sort(key=lambda x: (int(x["entry_idx"]), int(x["side"])))
+    return out
+
+
 SHADOW_PLUGIN_SPECS: tuple[dict[str, Any], ...] = (
     {
         "strategy": "F-SB1_StepBE",
@@ -1616,6 +1784,28 @@ SHADOW_PLUGIN_SPECS: tuple[dict[str, Any], ...] = (
         "min_stop_ticks_small": 14.0,
         "tier_weights": None,
         "desc": "10m 齿轮 A2 × Char1_v1 末端禁入 + R2 慢线 S 缓冲恢复重接 (`Run 139/141` 并列对照)",
+    },
+    {
+        "strategy": "WTA-E0_ZC3T_Slope",
+        "mode": "single_tf",
+        "timeframes": ("240m", "120m", "60m", "30m", "15m", "10m", "5m", "3m"),
+        "primary_exit": "X-CH3_StepBE",
+        "control_exit": "X-0",
+        "skip_counter_river": "none",
+        "min_stop_ticks_small": 0.0,
+        "tier_weights": None,
+        "desc": "全15×8 零白名单大趋势主推基线：U_Gate2 × WT_A × E0_Base × ~ZC_3Tier_Slope × X-CH3_StepBE (`Run 152`)",
+    },
+    {
+        "strategy": "WTA-Onset_ZC3T_Slope",
+        "mode": "single_tf",
+        "timeframes": ("240m", "120m", "60m", "30m", "15m", "10m", "5m", "3m"),
+        "primary_exit": "X-CH3_StepBE",
+        "control_exit": "X-0",
+        "skip_counter_river": "none",
+        "min_stop_ticks_small": 0.0,
+        "tier_weights": None,
+        "desc": "全15×8 零白名单起爆扩招A/B对照：U_Gate2 × WT_A × Onset(ZP_OnsetUp∪P1) × ~ZC_3Tier_Slope × X-CH3_StepBE (`Run 152`)",
     },
 )
 
@@ -1831,6 +2021,8 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
         "NR-P1_B3B_X1d": "H-31超短锁利：`NR-P1_B3B_LC6` × `1.5R~3.0R` 盲区 `Char1` 2根收紧 (`X1d · Run 140`)",
         "ZP-5m10m_Skip510": "H-31低撤版：`ZP-5m10m_LC6` × `SkipChar1(5/10)` 末端禁入 × `StepBE` (`Run 140`)",
         "P-G10m_Char1v1_R2": "H-31 10m对照：`A2` × `Char1_v1` 禁入 + `R2` 慢线S重接 × `StepBE` (`Run 139/141`)",
+        "WTA-E0_ZC3T_Slope": "全15×8 零白名单主推基线：`U_Gate2` × `WT_A` × `E0_Base` × `~ZC_3Tier_Slope` × `StepBE` (`Run 152` · `K=1`)",
+        "WTA-Onset_ZC3T_Slope": "全15×8 零白名单起爆A/B对照：`U_Gate2` × `WT_A` × `Onset` × `~ZC_3Tier_Slope` × `StepBE` (`Run 152` · `K=1`)",
     }
     for code in STANDALONE_STRATEGIES_ORDER:
         s = payload["standalone_strategies"]["forward_since_2026_11_09"][code]
@@ -1932,6 +2124,10 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
         PROJECT_ROOT
         / "e08_backtest/runs/2026-11-18_141_末端待退窗队列耗尽与当根缩口假拐头Char1v2补丁及P-G10m消融_antigravity_explore/results_run141.json"
     )
+    r152_path = (
+        PROJECT_ROOT
+        / "e08_backtest/runs/2026-11-18_152_单周期三档同构零常数骨架防深长回调与大趋势WTA起爆双席23_24魔法数字清查_antigravity_explore/results_run152.json"
+    )
     hist_lb: dict[str, Any] = {}
     if r123_path.is_file():
         try:
@@ -1961,6 +2157,11 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
             hist_lb.update(json.loads(r141_path.read_text(encoding="utf-8")).get("eval_table") or {})
         except Exception:
             pass
+    if r152_path.is_file():
+        try:
+            hist_lb.update(json.loads(r152_path.read_text(encoding="utf-8")).get("main") or {})
+        except Exception:
+            pass
 
     map_hist = {
         "Run48_Base": ("Active_Run48_X0", "现役双周期主干 (`X-0`)"),
@@ -1983,6 +2184,8 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
         "NR-P1_B3B_X1d": ("NR_X1d_Band15_30R", "H-31 `Pool 1 v2 B3B` × `1.5R~3.0R` 盲区 `Char1` 2根收紧 (`Run 140`)"),
         "ZP-5m10m_Skip510": ("ZP_E1_Skip510", "H-31 零常数微谷恢复 × `SkipChar1(5/10)` 末端禁入 (`Run 140`)"),
         "P-G10m_Char1v1_R2": ("A2_v1_Plus_R2", "H-31 10m 齿轮 A2 × `Char1_v1` 禁入 + `R2` 慢线 S 重接 (`Run 139/141`)"),
+        "WTA-E0_ZC3T_Slope": ("WTA_E0_ZC_3Tier_Slope", "全15×8 零白名单主推：`U_Gate2` × `WT_A` × `E0_Base` × `~ZC_3Tier_Slope` (`Run 152`)"),
+        "WTA-Onset_ZC3T_Slope": ("WTA_Onset_ZC_3Tier_Slope", "全15×8 零白名单起爆A/B：`U_Gate2` × `WT_A` × `Onset` × `~ZC_3Tier_Slope` (`Run 152`)"),
     }
     lines = [
         "# 独立策略模拟账户年化、回撤与前向影子总榜（D-65 标准）",
@@ -2076,6 +2279,7 @@ def update_shadow_strategy_ledgers(
             m_idx = _pinned_min_sig_idx(b_list, lb)
             min_scanned_ts_by_slot[(sym_k, tf_k)] = int(b_list[m_idx]["time"]) if m_idx < len(b_list) else 0
 
+    _get_frozen_scan_deps()
     for k_p, v_p in (("Drill1d2d->60m", 0), ("Drill1d2d->30m", 1), ("Drill1d2d->15m", 2), ("Single:120m", 0), ("Single:10m", 0), ("G10m_W25:10m", 0), ("G10m_C1v2R2:10m", 0), ("G10m_C1v1R2:10m", 0), ("G120_Tiered:120m", 0)):
         core.QUALITY_PRIO[k_p] = v_p
     for tf_idx, tf_nm in enumerate(("2d", "1d", "240m", "120m", "60m", "30m", "15m", "10m", "5m", "3m")):
@@ -2088,6 +2292,8 @@ def update_shadow_strategy_ledgers(
         core.QUALITY_PRIO[f"P1B3B:{tf_nm}"] = tf_idx
         core.QUALITY_PRIO[f"P1B3BX1d:{tf_nm}"] = tf_idx
         core.QUALITY_PRIO[f"P3Big:{tf_nm}"] = tf_idx
+        core.QUALITY_PRIO[f"WTAE0:{tf_nm}"] = tf_idx
+        core.QUALITY_PRIO[f"WTAOn:{tf_nm}"] = tf_idx
 
     cands_r48_x0: list[dict[str, Any]] = []
     cands_r48_xch3: list[dict[str, Any]] = []
@@ -2429,6 +2635,30 @@ def update_shadow_strategy_ledgers(
                         name,
                         sec,
                         min_sig_idx=micro_min_idx[tf_p],
+                    )
+                elif sname == "WTA-E0_ZC3T_Slope":
+                    sigs_p = _scan_wta_zc3t_slope_live(
+                        ctx_p,
+                        tf_p,
+                        sym,
+                        name,
+                        sec,
+                        min_sig_idx=micro_min_idx[tf_p],
+                        use_onset=False,
+                        pair_prefix="WTAE0",
+                        sig_tag="WTAE0ZC3T",
+                    )
+                elif sname == "WTA-Onset_ZC3T_Slope":
+                    sigs_p = _scan_wta_zc3t_slope_live(
+                        ctx_p,
+                        tf_p,
+                        sym,
+                        name,
+                        sec,
+                        min_sig_idx=micro_min_idx[tf_p],
+                        use_onset=True,
+                        pair_prefix="WTAOn",
+                        sig_tag="WTAOnZC3T",
                     )
                 else:
                     sigs_p = []

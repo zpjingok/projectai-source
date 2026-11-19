@@ -438,6 +438,8 @@ class TestLiveMonitor(unittest.TestCase):
             "NR-P1_B3B_X1d",
             "ZP-5m10m_Skip510",
             "P-G10m_Char1v1_R2",
+            "WTA-E0_ZC3T_Slope",
+            "WTA-Onset_ZC3T_Slope",
         ):
             self.assertIn(s_k, payload["standalone_strategies"]["forward_since_2026_11_09"])
             self.assertIn(s_k, payload["standalone_strategies"]["rolling_window"])

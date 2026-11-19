@@ -1,0 +1,3486 @@
+{
+  "run": "146",
+  "cutoff_str": "2026-11-17 08:00:00",
+  "script_sha256": "1d1eb254b932",
+  "elapsed_sec": 33.4,
+  "self_checks": {
+    "truncation_points": 30,
+    "truncation_diffs": 0,
+    "symmetry_diffs": 0
+  },
+  "checks": {
+    "repro_vs_run143": {
+      "NR_Base|3m10m|LC6": {
+        "n": 1499,
+        "sum_2t": 415.76,
+        "ref_n": 1499,
+        "ref_sum_2t": 415.76,
+        "match": true
+      },
+      "NR_Base|3m10m|All15": {
+        "n": 2922,
+        "sum_2t": 295.78,
+        "ref_n": 2922,
+        "ref_sum_2t": 295.78,
+        "match": true
+      },
+      "ZP_Base|5m10m|LC6": {
+        "n": 1276,
+        "sum_2t": 271.03,
+        "ref_n": 1276,
+        "ref_sum_2t": 271.03,
+        "match": true
+      },
+      "NR_Base|15m30m|LC6": {
+        "n": 1020,
+        "sum_2t": 99.38,
+        "ref_n": 1020,
+        "ref_sum_2t": 99.38,
+        "match": true
+      },
+      "ZP_Base|15m30m|LC6": {
+        "n": 1130,
+        "sum_2t": 64.11,
+        "ref_n": 1130,
+        "ref_sum_2t": 64.11,
+        "match": true
+      },
+      "PG_A2_Base|15m": {
+        "n": 1198,
+        "sum_2t": 13.83,
+        "ref_n": 1198,
+        "ref_sum_2t": 13.83,
+        "match": true
+      },
+      "PG_A2_Base|30m": {
+        "n": 1588,
+        "sum_2t": 91.15,
+        "ref_n": 1588,
+        "ref_sum_2t": 91.15,
+        "match": true
+      }
+    },
+    "repro_all_match": true,
+    "k1_subset_mismatches": 0
+  },
+  "tf_ranges": {
+    "3m": {
+      "min": "2026-05-26T22:57:00+08:00",
+      "max": "2026-11-17T08:00:00+08:00"
+    },
+    "5m": {
+      "min": "2025-12-30T17:55:00+08:00",
+      "max": "2026-11-17T08:00:00+08:00"
+    },
+    "10m": {
+      "min": "2025-05-27T22:30:00+08:00",
+      "max": "2026-11-17T08:00:00+08:00"
+    },
+    "15m": {
+      "min": "2024-07-15T22:00:00+08:00",
+      "max": "2026-11-17T08:00:00+08:00"
+    },
+    "30m": {
+      "min": "2022-08-10T18:00:00+08:00",
+      "max": "2026-11-17T08:00:00+08:00"
+    }
+  },
+  "roots_short": [
+    "IM",
+    "OI",
+    "SA",
+    "SH",
+    "jm",
+    "lh",
+    "p",
+    "lc",
+    "sc",
+    "ao",
+    "br",
+    "ni",
+    "ru",
+    "sn",
+    "sp"
+  ],
+  "quasi_oos_15m30m_pre2025_look_count": 3,
+  "part_a": {
+    "NR_Base|3m10m": {
+      "family": "NR_Base",
+      "tfs": [
+        "3m",
+        "5m",
+        "10m"
+      ],
+      "test_quarters": [
+        "2026Q1",
+        "2026Q2",
+        "2026Q3",
+        "2026Q4"
+      ],
+      "test_start": "2026-01-01",
+      "test_years": 0.877,
+      "pre2025_test_quarters": 0,
+      "rules": {
+        "R1_PastBest6_Expanding": {
+          "metrics": {
+            "n": 1295,
+            "years": 0.877,
+            "sum_2t": 137.97,
+            "sum_d57": 164.26,
+            "avg_2t": 0.1065,
+            "ann_d57_pct": 93.64,
+            "max_dd_pct": 23.6,
+            "eq15_ann_pct": 59.52,
+            "pf_d57": 1.192
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lc",
+                "OI",
+                "jm",
+                "sc",
+                "ao",
+                "ni"
+              ],
+              "n": 105,
+              "sum_2t": 20.4,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "br",
+                "lc",
+                "OI",
+                "ao",
+                "sn",
+                "IM"
+              ],
+              "n": 279,
+              "sum_2t": 7.26,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "br",
+                "lc",
+                "ni",
+                "sn",
+                "OI",
+                "ao"
+              ],
+              "n": 582,
+              "sum_2t": 64.22,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "br",
+                "ni",
+                "sc",
+                "lc",
+                "IM",
+                "OI"
+              ],
+              "n": 329,
+              "sum_2t": 46.1,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 137.97,
+          "exact_k1_n": 1295
+        },
+        "R1b_PastBest6_Trailing6m": {
+          "metrics": {
+            "n": 1195,
+            "years": 0.877,
+            "sum_2t": 116.41,
+            "sum_d57": 147.27,
+            "avg_2t": 0.0974,
+            "ann_d57_pct": 83.96,
+            "max_dd_pct": 22.46,
+            "eq15_ann_pct": 56.07,
+            "pf_d57": 1.187
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lc",
+                "OI",
+                "jm",
+                "lh",
+                "sc",
+                "ao"
+              ],
+              "n": 105,
+              "sum_2t": 25.39,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "br",
+                "lc",
+                "OI",
+                "ao",
+                "sn",
+                "sc"
+              ],
+              "n": 273,
+              "sum_2t": 3.84,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "br",
+                "ni",
+                "lc",
+                "sn",
+                "sp",
+                "ao"
+              ],
+              "n": 514,
+              "sum_2t": 51.2,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "ni",
+                "sc",
+                "br",
+                "IM",
+                "lh",
+                "OI"
+              ],
+              "n": 303,
+              "sum_2t": 35.98,
+              "lc6_overlap": 4
+            }
+          ],
+          "exact_k1_sum_2t": 116.41,
+          "exact_k1_n": 1195
+        },
+        "R2_LowestCost6": {
+          "metrics": {
+            "n": 1474,
+            "years": 0.877,
+            "sum_2t": 394.53,
+            "sum_d57": 430.35,
+            "avg_2t": 0.2677,
+            "ann_d57_pct": 245.35,
+            "max_dd_pct": 18.11,
+            "eq15_ann_pct": 203.21,
+            "pf_d57": 1.445
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "OI",
+                "lc",
+                "p",
+                "IM",
+                "sp",
+                "br"
+              ],
+              "n": 147,
+              "sum_2t": 110.38,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "sn",
+                "ni",
+                "lc",
+                "OI",
+                "br",
+                "p"
+              ],
+              "n": 282,
+              "sum_2t": 54.67,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "sn",
+                "lc",
+                "ni",
+                "sc",
+                "OI",
+                "br"
+              ],
+              "n": 678,
+              "sum_2t": 145.67,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "sn",
+                "lc",
+                "sc",
+                "ni",
+                "OI",
+                "br"
+              ],
+              "n": 367,
+              "sum_2t": 83.81,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 394.53,
+          "exact_k1_n": 1474
+        }
+      },
+      "fixed_lc6": {
+        "n": 1405,
+        "years": 0.877,
+        "sum_2t": 396.92,
+        "sum_d57": 414.87,
+        "avg_2t": 0.2825,
+        "ann_d57_pct": 236.52,
+        "max_dd_pct": 21.28,
+        "eq15_ann_pct": 166.75,
+        "pf_d57": 1.447
+      },
+      "all15": {
+        "n": 2743,
+        "years": 0.877,
+        "sum_2t": 290.85,
+        "sum_d57": 375.95,
+        "avg_2t": 0.106,
+        "ann_d57_pct": 214.33,
+        "max_dd_pct": 35.43,
+        "eq15_ann_pct": 90.75,
+        "pf_d57": 1.208
+      },
+      "random6": {
+        "median": 114.46,
+        "p20": 49.87,
+        "p80": 181.28,
+        "mean": 116.32
+      },
+      "r1_pctile_vs_random": 61.5,
+      "r1b_pctile_vs_random": 50.8,
+      "r2_pctile_vs_random": 100.0,
+      "fixed_lc6_pctile_vs_random": 100.0,
+      "verdict_r1": "不确定",
+      "per_symbol_test_sum_2t": {
+        "IM": 21.86,
+        "OI": 4.41,
+        "SA": -10.48,
+        "SH": -12.05,
+        "jm": -39.54,
+        "lh": 10.21,
+        "p": -26.96,
+        "lc": 28.54,
+        "sc": 87.8,
+        "ao": -0.08,
+        "br": 130.15,
+        "ni": 80.21,
+        "ru": -28.97,
+        "sn": 48.35,
+        "sp": -2.61
+      },
+      "causal_violations": 0
+    },
+    "ZP_Base|5m10m": {
+      "family": "ZP_Base",
+      "tfs": [
+        "5m",
+        "10m"
+      ],
+      "test_quarters": [
+        "2026Q1",
+        "2026Q2",
+        "2026Q3",
+        "2026Q4"
+      ],
+      "test_start": "2026-01-01",
+      "test_years": 0.877,
+      "pre2025_test_quarters": 0,
+      "rules": {
+        "R1_PastBest6_Expanding": {
+          "metrics": {
+            "n": 1046,
+            "years": 0.877,
+            "sum_2t": 107.08,
+            "sum_d57": 131.94,
+            "avg_2t": 0.1024,
+            "ann_d57_pct": 75.22,
+            "max_dd_pct": 23.4,
+            "eq15_ann_pct": 48.21,
+            "pf_d57": 1.179
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lc",
+                "OI",
+                "lh",
+                "sp",
+                "sc",
+                "ao"
+              ],
+              "n": 104,
+              "sum_2t": 28.22,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "br",
+                "lc",
+                "ao",
+                "OI",
+                "sn",
+                "ni"
+              ],
+              "n": 288,
+              "sum_2t": 70.72,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "lc",
+                "br",
+                "sn",
+                "ni",
+                "OI",
+                "ao"
+              ],
+              "n": 448,
+              "sum_2t": -27.77,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "lc",
+                "br",
+                "ni",
+                "sc",
+                "jm",
+                "sn"
+              ],
+              "n": 206,
+              "sum_2t": 35.91,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 107.08,
+          "exact_k1_n": 1046
+        },
+        "R1b_PastBest6_Trailing6m": {
+          "metrics": {
+            "n": 983,
+            "years": 0.877,
+            "sum_2t": 140.07,
+            "sum_d57": 162.47,
+            "avg_2t": 0.1425,
+            "ann_d57_pct": 92.63,
+            "max_dd_pct": 28.16,
+            "eq15_ann_pct": 49.34,
+            "pf_d57": 1.238
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lc",
+                "OI",
+                "lh",
+                "sp",
+                "sc",
+                "ao"
+              ],
+              "n": 104,
+              "sum_2t": 28.22,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "lc",
+                "br",
+                "ao",
+                "OI",
+                "sn",
+                "ni"
+              ],
+              "n": 288,
+              "sum_2t": 70.72,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "lc",
+                "br",
+                "sn",
+                "ni",
+                "ao",
+                "SH"
+              ],
+              "n": 387,
+              "sum_2t": -22.25,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "ni",
+                "IM",
+                "jm",
+                "sc",
+                "lc",
+                "sn"
+              ],
+              "n": 204,
+              "sum_2t": 63.38,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 140.07,
+          "exact_k1_n": 983
+        },
+        "R2_LowestCost6": {
+          "metrics": {
+            "n": 1230,
+            "years": 0.877,
+            "sum_2t": 228.02,
+            "sum_d57": 244.01,
+            "avg_2t": 0.1854,
+            "ann_d57_pct": 139.11,
+            "max_dd_pct": 41.12,
+            "eq15_ann_pct": 50.75,
+            "pf_d57": 1.281
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lc",
+                "OI",
+                "IM",
+                "br",
+                "sp",
+                "ru"
+              ],
+              "n": 179,
+              "sum_2t": 29.95,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "sn",
+                "sc",
+                "ni",
+                "lc",
+                "OI",
+                "IM"
+              ],
+              "n": 310,
+              "sum_2t": 63.93,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "sn",
+                "lc",
+                "ni",
+                "sc",
+                "OI",
+                "IM"
+              ],
+              "n": 528,
+              "sum_2t": 37.68,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "sn",
+                "lc",
+                "sc",
+                "ni",
+                "OI",
+                "IM"
+              ],
+              "n": 213,
+              "sum_2t": 96.45,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 228.02,
+          "exact_k1_n": 1230
+        }
+      },
+      "fixed_lc6": {
+        "n": 1162,
+        "years": 0.877,
+        "sum_2t": 260.59,
+        "sum_d57": 276.44,
+        "avg_2t": 0.2243,
+        "ann_d57_pct": 157.6,
+        "max_dd_pct": 26.35,
+        "eq15_ann_pct": 89.71,
+        "pf_d57": 1.339
+      },
+      "all15": {
+        "n": 2226,
+        "years": 0.877,
+        "sum_2t": 238.83,
+        "sum_d57": 311.01,
+        "avg_2t": 0.1073,
+        "ann_d57_pct": 177.31,
+        "max_dd_pct": 28.28,
+        "eq15_ann_pct": 94.05,
+        "pf_d57": 1.2
+      },
+      "random6": {
+        "median": 93.82,
+        "p20": 41.08,
+        "p80": 145.01,
+        "mean": 93.61
+      },
+      "r1_pctile_vs_random": 58.5,
+      "r1b_pctile_vs_random": 77.9,
+      "r2_pctile_vs_random": 98.8,
+      "fixed_lc6_pctile_vs_random": 99.5,
+      "verdict_r1": "不确定",
+      "per_symbol_test_sum_2t": {
+        "IM": 33.55,
+        "OI": 1.53,
+        "SA": -10.2,
+        "SH": 8.73,
+        "jm": 7.36,
+        "lh": 4.85,
+        "p": 12.05,
+        "lc": 46.29,
+        "sc": 17.87,
+        "ao": 9.66,
+        "br": 57.4,
+        "ni": 70.3,
+        "ru": -25.18,
+        "sn": 35.18,
+        "sp": -30.56
+      },
+      "causal_violations": 0
+    },
+    "NR_X1d|3m10m": {
+      "family": "NR_X1d",
+      "tfs": [
+        "3m",
+        "5m",
+        "10m"
+      ],
+      "test_quarters": [
+        "2026Q1",
+        "2026Q2",
+        "2026Q3",
+        "2026Q4"
+      ],
+      "test_start": "2026-01-01",
+      "test_years": 0.877,
+      "pre2025_test_quarters": 0,
+      "rules": {
+        "R1_PastBest6_Expanding": {
+          "metrics": {
+            "n": 1332,
+            "years": 0.877,
+            "sum_2t": 129.52,
+            "sum_d57": 158.02,
+            "avg_2t": 0.0972,
+            "ann_d57_pct": 90.09,
+            "max_dd_pct": 22.13,
+            "eq15_ann_pct": 61.07,
+            "pf_d57": 1.185
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lc",
+                "OI",
+                "jm",
+                "sc",
+                "ao",
+                "ni"
+              ],
+              "n": 109,
+              "sum_2t": 20.12,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "br",
+                "lc",
+                "OI",
+                "ao",
+                "sn",
+                "IM"
+              ],
+              "n": 283,
+              "sum_2t": 20.66,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "br",
+                "lc",
+                "ni",
+                "OI",
+                "sn",
+                "sp"
+              ],
+              "n": 606,
+              "sum_2t": 52.88,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "br",
+                "sc",
+                "ni",
+                "lc",
+                "IM",
+                "OI"
+              ],
+              "n": 334,
+              "sum_2t": 35.86,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 129.52,
+          "exact_k1_n": 1332
+        },
+        "R1b_PastBest6_Trailing6m": {
+          "metrics": {
+            "n": 1229,
+            "years": 0.877,
+            "sum_2t": 113.05,
+            "sum_d57": 139.69,
+            "avg_2t": 0.092,
+            "ann_d57_pct": 79.64,
+            "max_dd_pct": 25.71,
+            "eq15_ann_pct": 46.46,
+            "pf_d57": 1.178
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lc",
+                "OI",
+                "jm",
+                "lh",
+                "sc",
+                "ao"
+              ],
+              "n": 108,
+              "sum_2t": 23.8,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "br",
+                "lc",
+                "OI",
+                "ao",
+                "sn",
+                "IM"
+              ],
+              "n": 283,
+              "sum_2t": 20.66,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "br",
+                "lc",
+                "ni",
+                "sp",
+                "sn",
+                "ao"
+              ],
+              "n": 528,
+              "sum_2t": 41.26,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "sc",
+                "ni",
+                "br",
+                "IM",
+                "lh",
+                "OI"
+              ],
+              "n": 310,
+              "sum_2t": 27.33,
+              "lc6_overlap": 4
+            }
+          ],
+          "exact_k1_sum_2t": 113.05,
+          "exact_k1_n": 1229
+        },
+        "R2_LowestCost6": {
+          "metrics": {
+            "n": 1499,
+            "years": 0.877,
+            "sum_2t": 417.48,
+            "sum_d57": 453.53,
+            "avg_2t": 0.2785,
+            "ann_d57_pct": 258.56,
+            "max_dd_pct": 15.0,
+            "eq15_ann_pct": 258.6,
+            "pf_d57": 1.481
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lc",
+                "OI",
+                "p",
+                "IM",
+                "sp",
+                "br"
+              ],
+              "n": 150,
+              "sum_2t": 116.6,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "sn",
+                "ni",
+                "lc",
+                "OI",
+                "br",
+                "p"
+              ],
+              "n": 285,
+              "sum_2t": 56.89,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "sn",
+                "lc",
+                "ni",
+                "sc",
+                "OI",
+                "br"
+              ],
+              "n": 693,
+              "sum_2t": 158.66,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "sn",
+                "lc",
+                "sc",
+                "ni",
+                "OI",
+                "br"
+              ],
+              "n": 371,
+              "sum_2t": 85.33,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 417.48,
+          "exact_k1_n": 1499
+        }
+      },
+      "fixed_lc6": {
+        "n": 1436,
+        "years": 0.877,
+        "sum_2t": 433.88,
+        "sum_d57": 450.8,
+        "avg_2t": 0.3021,
+        "ann_d57_pct": 257.0,
+        "max_dd_pct": 21.87,
+        "eq15_ann_pct": 176.29,
+        "pf_d57": 1.499
+      },
+      "all15": {
+        "n": 2802,
+        "years": 0.877,
+        "sum_2t": 321.43,
+        "sum_d57": 407.03,
+        "avg_2t": 0.1147,
+        "ann_d57_pct": 232.05,
+        "max_dd_pct": 34.95,
+        "eq15_ann_pct": 99.6,
+        "pf_d57": 1.229
+      },
+      "random6": {
+        "median": 124.37,
+        "p20": 54.47,
+        "p80": 197.86,
+        "mean": 127.49
+      },
+      "r1_pctile_vs_random": 52.8,
+      "r1b_pctile_vs_random": 44.4,
+      "r2_pctile_vs_random": 100.0,
+      "fixed_lc6_pctile_vs_random": 100.0,
+      "verdict_r1": "不确定",
+      "per_symbol_test_sum_2t": {
+        "IM": 28.1,
+        "OI": 3.47,
+        "SA": -2.62,
+        "SH": -31.89,
+        "jm": -43.5,
+        "lh": 15.6,
+        "p": -21.35,
+        "lc": 34.97,
+        "sc": 113.3,
+        "ao": -9.29,
+        "br": 135.26,
+        "ni": 69.18,
+        "ru": -28.28,
+        "sn": 53.07,
+        "sp": 5.4
+      },
+      "causal_violations": 0
+    },
+    "ZP_Skip510|5m10m": {
+      "family": "ZP_Skip510",
+      "tfs": [
+        "5m",
+        "10m"
+      ],
+      "test_quarters": [
+        "2026Q1",
+        "2026Q2",
+        "2026Q3",
+        "2026Q4"
+      ],
+      "test_start": "2026-01-01",
+      "test_years": 0.877,
+      "pre2025_test_quarters": 0,
+      "rules": {
+        "R1_PastBest6_Expanding": {
+          "metrics": {
+            "n": 634,
+            "years": 0.877,
+            "sum_2t": 101.61,
+            "sum_d57": 118.96,
+            "avg_2t": 0.1603,
+            "ann_d57_pct": 67.82,
+            "max_dd_pct": 23.6,
+            "eq15_ann_pct": 43.11,
+            "pf_d57": 1.264
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "OI",
+                "IM",
+                "lh",
+                "lc",
+                "sp",
+                "sc"
+              ],
+              "n": 83,
+              "sum_2t": -19.47,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "OI",
+                "br",
+                "SH",
+                "ni",
+                "lh",
+                "lc"
+              ],
+              "n": 179,
+              "sum_2t": 59.83,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "ni",
+                "OI",
+                "lc",
+                "br",
+                "lh",
+                "ao"
+              ],
+              "n": 228,
+              "sum_2t": -0.76,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "ni",
+                "br",
+                "OI",
+                "IM",
+                "lc",
+                "sc"
+              ],
+              "n": 144,
+              "sum_2t": 62.01,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 101.61,
+          "exact_k1_n": 634
+        },
+        "R1b_PastBest6_Trailing6m": {
+          "metrics": {
+            "n": 625,
+            "years": 0.877,
+            "sum_2t": 80.31,
+            "sum_d57": 97.43,
+            "avg_2t": 0.1285,
+            "ann_d57_pct": 55.54,
+            "max_dd_pct": 23.6,
+            "eq15_ann_pct": 35.31,
+            "pf_d57": 1.217
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "OI",
+                "IM",
+                "lh",
+                "lc",
+                "sp",
+                "sc"
+              ],
+              "n": 83,
+              "sum_2t": -19.47,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "OI",
+                "br",
+                "SH",
+                "ni",
+                "lc",
+                "lh"
+              ],
+              "n": 179,
+              "sum_2t": 59.83,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "ni",
+                "lc",
+                "br",
+                "OI",
+                "lh",
+                "ao"
+              ],
+              "n": 228,
+              "sum_2t": -0.76,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "ni",
+                "IM",
+                "sc",
+                "jm",
+                "lc",
+                "br"
+              ],
+              "n": 135,
+              "sum_2t": 40.71,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 80.31,
+          "exact_k1_n": 625
+        },
+        "R2_LowestCost6": {
+          "metrics": {
+            "n": 794,
+            "years": 0.877,
+            "sum_2t": 154.78,
+            "sum_d57": 166.73,
+            "avg_2t": 0.1949,
+            "ann_d57_pct": 95.06,
+            "max_dd_pct": 27.7,
+            "eq15_ann_pct": 51.47,
+            "pf_d57": 1.297
+          },
+          "per_quarter": [
+            {
+              "q": "2026Q1",
+              "picks": [
+                "OI",
+                "lc",
+                "IM",
+                "br",
+                "sp",
+                "ru"
+              ],
+              "n": 115,
+              "sum_2t": -12.86,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "sn",
+                "sc",
+                "ni",
+                "lc",
+                "OI",
+                "IM"
+              ],
+              "n": 185,
+              "sum_2t": 59.17,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "sn",
+                "lc",
+                "ni",
+                "sc",
+                "OI",
+                "IM"
+              ],
+              "n": 336,
+              "sum_2t": 42.27,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "sn",
+                "lc",
+                "sc",
+                "IM",
+                "ni",
+                "OI"
+              ],
+              "n": 158,
+              "sum_2t": 66.19,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 154.78,
+          "exact_k1_n": 794
+        }
+      },
+      "fixed_lc6": {
+        "n": 729,
+        "years": 0.877,
+        "sum_2t": 169.52,
+        "sum_d57": 180.36,
+        "avg_2t": 0.2325,
+        "ann_d57_pct": 102.82,
+        "max_dd_pct": 17.04,
+        "eq15_ann_pct": 90.53,
+        "pf_d57": 1.352
+      },
+      "all15": {
+        "n": 1472,
+        "years": 0.877,
+        "sum_2t": 142.39,
+        "sum_d57": 193.67,
+        "avg_2t": 0.0967,
+        "ann_d57_pct": 110.41,
+        "max_dd_pct": 27.11,
+        "eq15_ann_pct": 61.08,
+        "pf_d57": 1.187
+      },
+      "random6": {
+        "median": 57.83,
+        "p20": 14.31,
+        "p80": 100.5,
+        "mean": 57.65
+      },
+      "r1_pctile_vs_random": 80.7,
+      "r1b_pctile_vs_random": 67.8,
+      "r2_pctile_vs_random": 97.7,
+      "fixed_lc6_pctile_vs_random": 99.1,
+      "verdict_r1": "通过",
+      "per_symbol_test_sum_2t": {
+        "IM": 48.55,
+        "OI": 19.97,
+        "SA": -2.07,
+        "SH": 13.68,
+        "jm": -2.31,
+        "lh": 4.8,
+        "p": -17.71,
+        "lc": 21.22,
+        "sc": 23.68,
+        "ao": 2.03,
+        "br": 25.97,
+        "ni": 59.53,
+        "ru": -26.04,
+        "sn": -9.43,
+        "sp": -19.47
+      },
+      "causal_violations": 0
+    },
+    "NR_Base|15m30m": {
+      "family": "NR_Base",
+      "tfs": [
+        "15m",
+        "30m"
+      ],
+      "test_quarters": [
+        "2023Q2",
+        "2023Q3",
+        "2023Q4",
+        "2024Q1",
+        "2024Q2",
+        "2024Q3",
+        "2024Q4",
+        "2025Q1",
+        "2025Q2",
+        "2025Q3",
+        "2025Q4",
+        "2026Q1",
+        "2026Q2",
+        "2026Q3",
+        "2026Q4"
+      ],
+      "test_start": "2023-04-01",
+      "test_years": 3.631,
+      "pre2025_test_quarters": 7,
+      "rules": {
+        "R1_PastBest6_Expanding": {
+          "metrics": {
+            "n": 985,
+            "years": 3.631,
+            "sum_2t": -7.09,
+            "sum_d57": 9.35,
+            "avg_2t": -0.0072,
+            "ann_d57_pct": 1.29,
+            "max_dd_pct": 21.99,
+            "eq15_ann_pct": 0.88,
+            "pf_d57": 1.015
+          },
+          "per_quarter": [
+            {
+              "q": "2023Q2",
+              "picks": [
+                "lh",
+                "IM",
+                "OI",
+                "SA",
+                "SH",
+                "jm"
+              ],
+              "n": 11,
+              "sum_2t": -4.08,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2023Q3",
+              "picks": [
+                "lh",
+                "OI",
+                "SA",
+                "SH",
+                "jm",
+                "p"
+              ],
+              "n": 9,
+              "sum_2t": -1.42,
+              "lc6_overlap": 0
+            },
+            {
+              "q": "2023Q4",
+              "picks": [
+                "lh",
+                "lc",
+                "IM",
+                "OI",
+                "SA",
+                "SH"
+              ],
+              "n": 18,
+              "sum_2t": 8.19,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q1",
+              "picks": [
+                "lh",
+                "lc",
+                "IM",
+                "OI",
+                "SA",
+                "SH"
+              ],
+              "n": 42,
+              "sum_2t": 10.45,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q2",
+              "picks": [
+                "lh",
+                "p",
+                "lc",
+                "ru",
+                "IM",
+                "br"
+              ],
+              "n": 39,
+              "sum_2t": -8.59,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2024Q3",
+              "picks": [
+                "lh",
+                "lc",
+                "jm",
+                "p",
+                "ru",
+                "SA"
+              ],
+              "n": 66,
+              "sum_2t": 16.63,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2024Q4",
+              "picks": [
+                "p",
+                "lh",
+                "lc",
+                "jm",
+                "OI",
+                "SA"
+              ],
+              "n": 55,
+              "sum_2t": -5.54,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2025Q1",
+              "picks": [
+                "lh",
+                "p",
+                "jm",
+                "lc",
+                "IM",
+                "sn"
+              ],
+              "n": 55,
+              "sum_2t": -17.26,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q2",
+              "picks": [
+                "lh",
+                "p",
+                "IM",
+                "sn",
+                "jm",
+                "ao"
+              ],
+              "n": 75,
+              "sum_2t": -1.39,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2025Q3",
+              "picks": [
+                "lh",
+                "p",
+                "IM",
+                "sn",
+                "ao",
+                "lc"
+              ],
+              "n": 91,
+              "sum_2t": -4.74,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q4",
+              "picks": [
+                "lh",
+                "IM",
+                "p",
+                "sn",
+                "SA",
+                "jm"
+              ],
+              "n": 114,
+              "sum_2t": -18.32,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lh",
+                "sn",
+                "p",
+                "ni",
+                "lc",
+                "jm"
+              ],
+              "n": 122,
+              "sum_2t": 25.42,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "sn",
+                "lh",
+                "p",
+                "lc",
+                "ni",
+                "IM"
+              ],
+              "n": 110,
+              "sum_2t": 15.46,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "sn",
+                "lh",
+                "p",
+                "IM",
+                "lc",
+                "ao"
+              ],
+              "n": 120,
+              "sum_2t": -18.84,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "lh",
+                "sn",
+                "sc",
+                "IM",
+                "lc",
+                "ao"
+              ],
+              "n": 58,
+              "sum_2t": -3.05,
+              "lc6_overlap": 4
+            }
+          ],
+          "exact_k1_sum_2t": -2.72,
+          "exact_k1_n": 986
+        },
+        "R1b_PastBest6_Trailing6m": {
+          "metrics": {
+            "n": 1002,
+            "years": 3.631,
+            "sum_2t": -74.76,
+            "sum_d57": -55.94,
+            "avg_2t": -0.0746,
+            "ann_d57_pct": -7.7,
+            "max_dd_pct": 35.67,
+            "eq15_ann_pct": -3.24,
+            "pf_d57": 0.915
+          },
+          "per_quarter": [
+            {
+              "q": "2023Q2",
+              "picks": [
+                "lh",
+                "IM",
+                "OI",
+                "SA",
+                "SH",
+                "jm"
+              ],
+              "n": 11,
+              "sum_2t": -4.08,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2023Q3",
+              "picks": [
+                "lh",
+                "OI",
+                "SA",
+                "SH",
+                "jm",
+                "p"
+              ],
+              "n": 9,
+              "sum_2t": -1.42,
+              "lc6_overlap": 0
+            },
+            {
+              "q": "2023Q4",
+              "picks": [
+                "lc",
+                "IM",
+                "OI",
+                "SA",
+                "SH",
+                "jm"
+              ],
+              "n": 14,
+              "sum_2t": 11.37,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q1",
+              "picks": [
+                "lc",
+                "IM",
+                "OI",
+                "SA",
+                "SH",
+                "sc"
+              ],
+              "n": 38,
+              "sum_2t": -4.26,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2024Q2",
+              "picks": [
+                "p",
+                "lh",
+                "ru",
+                "lc",
+                "IM",
+                "br"
+              ],
+              "n": 39,
+              "sum_2t": -8.59,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2024Q3",
+              "picks": [
+                "jm",
+                "p",
+                "lh",
+                "ru",
+                "SA",
+                "lc"
+              ],
+              "n": 66,
+              "sum_2t": 16.63,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2024Q4",
+              "picks": [
+                "jm",
+                "OI",
+                "SA",
+                "p",
+                "lc",
+                "ao"
+              ],
+              "n": 57,
+              "sum_2t": -22.76,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2025Q1",
+              "picks": [
+                "p",
+                "IM",
+                "sn",
+                "lh",
+                "OI",
+                "SA"
+              ],
+              "n": 52,
+              "sum_2t": -10.61,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2025Q2",
+              "picks": [
+                "IM",
+                "sn",
+                "lh",
+                "ao",
+                "sc",
+                "SH"
+              ],
+              "n": 70,
+              "sum_2t": 2.03,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q3",
+              "picks": [
+                "IM",
+                "sn",
+                "ao",
+                "sp",
+                "sc",
+                "SA"
+              ],
+              "n": 95,
+              "sum_2t": -27.14,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q4",
+              "picks": [
+                "OI",
+                "IM",
+                "sn",
+                "lh",
+                "SA",
+                "lc"
+              ],
+              "n": 105,
+              "sum_2t": 3.85,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q1",
+              "picks": [
+                "ni",
+                "lh",
+                "lc",
+                "jm",
+                "sn",
+                "OI"
+              ],
+              "n": 126,
+              "sum_2t": 17.42,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "sn",
+                "ni",
+                "lc",
+                "lh",
+                "sc",
+                "sp"
+              ],
+              "n": 125,
+              "sum_2t": -5.83,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "sn",
+                "ao",
+                "IM",
+                "lh",
+                "OI",
+                "p"
+              ],
+              "n": 133,
+              "sum_2t": -23.58,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "sc",
+                "lh",
+                "IM",
+                "ao",
+                "jm",
+                "OI"
+              ],
+              "n": 62,
+              "sum_2t": -17.79,
+              "lc6_overlap": 2
+            }
+          ],
+          "exact_k1_sum_2t": -70.6,
+          "exact_k1_n": 1005
+        },
+        "R2_LowestCost6": {
+          "metrics": {
+            "n": 1116,
+            "years": 3.631,
+            "sum_2t": 156.27,
+            "sum_d57": 167.13,
+            "avg_2t": 0.14,
+            "ann_d57_pct": 23.01,
+            "max_dd_pct": 29.19,
+            "eq15_ann_pct": 11.83,
+            "pf_d57": 1.231
+          },
+          "per_quarter": [
+            {
+              "q": "2023Q2",
+              "picks": [
+                "IM",
+                "lh",
+                "OI",
+                "SA",
+                "SH",
+                "jm"
+              ],
+              "n": 11,
+              "sum_2t": -4.08,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2023Q3",
+              "picks": [
+                "IM",
+                "lh",
+                "OI",
+                "SA",
+                "SH",
+                "jm"
+              ],
+              "n": 19,
+              "sum_2t": 1.15,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2023Q4",
+              "picks": [
+                "lc",
+                "IM",
+                "lh",
+                "OI",
+                "SA",
+                "SH"
+              ],
+              "n": 18,
+              "sum_2t": 8.19,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q1",
+              "picks": [
+                "lc",
+                "p",
+                "jm",
+                "IM",
+                "lh",
+                "OI"
+              ],
+              "n": 46,
+              "sum_2t": 30.72,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q2",
+              "picks": [
+                "lc",
+                "jm",
+                "OI",
+                "p",
+                "SA",
+                "IM"
+              ],
+              "n": 47,
+              "sum_2t": 31.6,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q3",
+              "picks": [
+                "lc",
+                "OI",
+                "jm",
+                "SA",
+                "IM",
+                "ru"
+              ],
+              "n": 62,
+              "sum_2t": 36.91,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q4",
+              "picks": [
+                "ni",
+                "OI",
+                "lc",
+                "jm",
+                "ru",
+                "SA"
+              ],
+              "n": 54,
+              "sum_2t": -28.01,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2025Q1",
+              "picks": [
+                "sn",
+                "OI",
+                "ni",
+                "lc",
+                "ao",
+                "IM"
+              ],
+              "n": 62,
+              "sum_2t": -9.1,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2025Q2",
+              "picks": [
+                "sn",
+                "OI",
+                "sc",
+                "lc",
+                "ni",
+                "IM"
+              ],
+              "n": 71,
+              "sum_2t": 7.64,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2025Q3",
+              "picks": [
+                "sn",
+                "OI",
+                "sc",
+                "ni",
+                "lc",
+                "IM"
+              ],
+              "n": 92,
+              "sum_2t": -19.45,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2025Q4",
+              "picks": [
+                "sn",
+                "OI",
+                "sc",
+                "ni",
+                "IM",
+                "lc"
+              ],
+              "n": 133,
+              "sum_2t": 58.95,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q1",
+              "picks": [
+                "sn",
+                "OI",
+                "ni",
+                "IM",
+                "lc",
+                "sc"
+              ],
+              "n": 134,
+              "sum_2t": 25.45,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "sn",
+                "ni",
+                "OI",
+                "lc",
+                "IM",
+                "sc"
+              ],
+              "n": 133,
+              "sum_2t": 9.71,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "sn",
+                "ni",
+                "OI",
+                "lc",
+                "sc",
+                "IM"
+              ],
+              "n": 157,
+              "sum_2t": 23.32,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "sn",
+                "ni",
+                "lc",
+                "sc",
+                "OI",
+                "IM"
+              ],
+              "n": 77,
+              "sum_2t": -16.75,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 160.64,
+          "exact_k1_n": 1117
+        }
+      },
+      "fixed_lc6": {
+        "n": 1004,
+        "years": 3.631,
+        "sum_2t": 98.82,
+        "sum_d57": 110.56,
+        "avg_2t": 0.0984,
+        "ann_d57_pct": 15.22,
+        "max_dd_pct": 33.15,
+        "eq15_ann_pct": 6.89,
+        "pf_d57": 1.17
+      },
+      "all15": {
+        "n": 2441,
+        "years": 3.631,
+        "sum_2t": 39.96,
+        "sum_d57": 106.49,
+        "avg_2t": 0.0164,
+        "ann_d57_pct": 14.66,
+        "max_dd_pct": 50.26,
+        "eq15_ann_pct": 4.38,
+        "pf_d57": 1.066
+      },
+      "random6": {
+        "median": 16.16,
+        "p20": -33.86,
+        "p80": 66.77,
+        "mean": 15.81
+      },
+      "r1_pctile_vs_random": 35.3,
+      "r1b_pctile_vs_random": 5.9,
+      "r2_pctile_vs_random": 99.4,
+      "fixed_lc6_pctile_vs_random": 91.5,
+      "verdict_r1": "失败",
+      "per_symbol_test_sum_2t": {
+        "IM": 22.55,
+        "OI": -21.34,
+        "SA": -12.51,
+        "SH": -28.78,
+        "jm": 4.6,
+        "lh": 53.31,
+        "p": 9.04,
+        "lc": 14.6,
+        "sc": 34.09,
+        "ao": 8.4,
+        "br": -43.4,
+        "ni": 13.94,
+        "ru": -43.29,
+        "sn": 57.03,
+        "sp": -28.29
+      },
+      "causal_violations": 0
+    },
+    "ZP_Base|15m30m": {
+      "family": "ZP_Base",
+      "tfs": [
+        "15m",
+        "30m"
+      ],
+      "test_quarters": [
+        "2023Q2",
+        "2023Q3",
+        "2023Q4",
+        "2024Q1",
+        "2024Q2",
+        "2024Q3",
+        "2024Q4",
+        "2025Q1",
+        "2025Q2",
+        "2025Q3",
+        "2025Q4",
+        "2026Q1",
+        "2026Q2",
+        "2026Q3",
+        "2026Q4"
+      ],
+      "test_start": "2023-04-01",
+      "test_years": 3.631,
+      "pre2025_test_quarters": 7,
+      "rules": {
+        "R1_PastBest6_Expanding": {
+          "metrics": {
+            "n": 1139,
+            "years": 3.631,
+            "sum_2t": -72.57,
+            "sum_d57": -48.06,
+            "avg_2t": -0.0637,
+            "ann_d57_pct": -6.62,
+            "max_dd_pct": 66.84,
+            "eq15_ann_pct": -1.49,
+            "pf_d57": 0.94
+          },
+          "per_quarter": [
+            {
+              "q": "2023Q2",
+              "picks": [
+                "lh",
+                "OI",
+                "SA",
+                "SH",
+                "jm",
+                "p"
+              ],
+              "n": 4,
+              "sum_2t": -2.56,
+              "lc6_overlap": 0
+            },
+            {
+              "q": "2023Q3",
+              "picks": [
+                "OI",
+                "SA",
+                "SH",
+                "jm",
+                "p",
+                "lc"
+              ],
+              "n": 2,
+              "sum_2t": 9.67,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2023Q4",
+              "picks": [
+                "lc",
+                "OI",
+                "SA",
+                "SH",
+                "jm",
+                "p"
+              ],
+              "n": 7,
+              "sum_2t": 8.15,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2024Q1",
+              "picks": [
+                "lc",
+                "IM",
+                "jm",
+                "OI",
+                "SA",
+                "SH"
+              ],
+              "n": 60,
+              "sum_2t": -9.79,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q2",
+              "picks": [
+                "lc",
+                "ru",
+                "br",
+                "SH",
+                "IM",
+                "lh"
+              ],
+              "n": 49,
+              "sum_2t": -9.12,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2024Q3",
+              "picks": [
+                "br",
+                "lc",
+                "ru",
+                "IM",
+                "SH",
+                "sp"
+              ],
+              "n": 62,
+              "sum_2t": 12.77,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2024Q4",
+              "picks": [
+                "br",
+                "lc",
+                "OI",
+                "IM",
+                "ru",
+                "SH"
+              ],
+              "n": 76,
+              "sum_2t": -11.33,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q1",
+              "picks": [
+                "br",
+                "lc",
+                "IM",
+                "jm",
+                "ru",
+                "p"
+              ],
+              "n": 52,
+              "sum_2t": -14.78,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q2",
+              "picks": [
+                "SH",
+                "br",
+                "lc",
+                "IM",
+                "jm",
+                "ao"
+              ],
+              "n": 92,
+              "sum_2t": 9.61,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q3",
+              "picks": [
+                "jm",
+                "lc",
+                "SH",
+                "br",
+                "IM",
+                "ao"
+              ],
+              "n": 119,
+              "sum_2t": -13.18,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q4",
+              "picks": [
+                "jm",
+                "lc",
+                "IM",
+                "SH",
+                "br",
+                "ao"
+              ],
+              "n": 119,
+              "sum_2t": -6.42,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q1",
+              "picks": [
+                "lc",
+                "jm",
+                "IM",
+                "OI",
+                "ni",
+                "br"
+              ],
+              "n": 132,
+              "sum_2t": 19.01,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "lc",
+                "ni",
+                "jm",
+                "sn",
+                "p",
+                "SH"
+              ],
+              "n": 123,
+              "sum_2t": -72.99,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "lc",
+                "ni",
+                "SH",
+                "p",
+                "br",
+                "sn"
+              ],
+              "n": 172,
+              "sum_2t": -9.56,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "lc",
+                "ni",
+                "OI",
+                "SH",
+                "br",
+                "p"
+              ],
+              "n": 70,
+              "sum_2t": 17.96,
+              "lc6_overlap": 3
+            }
+          ],
+          "exact_k1_sum_2t": -72.57,
+          "exact_k1_n": 1139
+        },
+        "R1b_PastBest6_Trailing6m": {
+          "metrics": {
+            "n": 1110,
+            "years": 3.631,
+            "sum_2t": -83.34,
+            "sum_d57": -54.62,
+            "avg_2t": -0.0751,
+            "ann_d57_pct": -7.52,
+            "max_dd_pct": 39.62,
+            "eq15_ann_pct": -2.85,
+            "pf_d57": 0.928
+          },
+          "per_quarter": [
+            {
+              "q": "2023Q2",
+              "picks": [
+                "lh",
+                "IM",
+                "OI",
+                "SA",
+                "SH",
+                "jm"
+              ],
+              "n": 13,
+              "sum_2t": -0.01,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2023Q3",
+              "picks": [
+                "IM",
+                "OI",
+                "SA",
+                "SH",
+                "jm",
+                "p"
+              ],
+              "n": 11,
+              "sum_2t": -5.47,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2023Q4",
+              "picks": [
+                "lc",
+                "OI",
+                "SA",
+                "SH",
+                "jm",
+                "p"
+              ],
+              "n": 7,
+              "sum_2t": 8.15,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2024Q1",
+              "picks": [
+                "lc",
+                "IM",
+                "jm",
+                "OI",
+                "SA",
+                "SH"
+              ],
+              "n": 60,
+              "sum_2t": -9.79,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q2",
+              "picks": [
+                "ru",
+                "IM",
+                "br",
+                "SH",
+                "lh",
+                "lc"
+              ],
+              "n": 49,
+              "sum_2t": -9.12,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2024Q3",
+              "picks": [
+                "br",
+                "ru",
+                "SH",
+                "lh",
+                "sp",
+                "sc"
+              ],
+              "n": 52,
+              "sum_2t": -5.15,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q4",
+              "picks": [
+                "OI",
+                "br",
+                "SA",
+                "p",
+                "ni",
+                "IM"
+              ],
+              "n": 87,
+              "sum_2t": -27.59,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q1",
+              "picks": [
+                "jm",
+                "p",
+                "OI",
+                "lh",
+                "ni",
+                "br"
+              ],
+              "n": 46,
+              "sum_2t": -15.59,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2025Q2",
+              "picks": [
+                "SH",
+                "jm",
+                "ao",
+                "lh",
+                "p",
+                "IM"
+              ],
+              "n": 93,
+              "sum_2t": -9.69,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2025Q3",
+              "picks": [
+                "SH",
+                "jm",
+                "lc",
+                "IM",
+                "SA",
+                "sp"
+              ],
+              "n": 130,
+              "sum_2t": 1.34,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2025Q4",
+              "picks": [
+                "jm",
+                "sp",
+                "lc",
+                "sn",
+                "SA",
+                "IM"
+              ],
+              "n": 110,
+              "sum_2t": 12.85,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q1",
+              "picks": [
+                "ni",
+                "lc",
+                "jm",
+                "OI",
+                "lh",
+                "sp"
+              ],
+              "n": 114,
+              "sum_2t": 25.23,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "ni",
+                "sn",
+                "p",
+                "OI",
+                "lc",
+                "lh"
+              ],
+              "n": 117,
+              "sum_2t": -14.65,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "ni",
+                "SH",
+                "ru",
+                "p",
+                "lc",
+                "ao"
+              ],
+              "n": 160,
+              "sum_2t": -22.3,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "lc",
+                "OI",
+                "sc",
+                "br",
+                "SH",
+                "ru"
+              ],
+              "n": 61,
+              "sum_2t": -11.53,
+              "lc6_overlap": 3
+            }
+          ],
+          "exact_k1_sum_2t": -83.34,
+          "exact_k1_n": 1110
+        },
+        "R2_LowestCost6": {
+          "metrics": {
+            "n": 1237,
+            "years": 3.631,
+            "sum_2t": 97.85,
+            "sum_d57": 111.75,
+            "avg_2t": 0.0791,
+            "ann_d57_pct": 15.39,
+            "max_dd_pct": 34.81,
+            "eq15_ann_pct": 6.63,
+            "pf_d57": 1.134
+          },
+          "per_quarter": [
+            {
+              "q": "2023Q2",
+              "picks": [
+                "IM",
+                "lh",
+                "OI",
+                "SA",
+                "SH",
+                "jm"
+              ],
+              "n": 13,
+              "sum_2t": -0.01,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2023Q3",
+              "picks": [
+                "IM",
+                "lh",
+                "OI",
+                "SA",
+                "SH",
+                "jm"
+              ],
+              "n": 19,
+              "sum_2t": -6.03,
+              "lc6_overlap": 1
+            },
+            {
+              "q": "2023Q4",
+              "picks": [
+                "lc",
+                "IM",
+                "lh",
+                "OI",
+                "SA",
+                "SH"
+              ],
+              "n": 17,
+              "sum_2t": 19.11,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q1",
+              "picks": [
+                "lc",
+                "p",
+                "IM",
+                "jm",
+                "lh",
+                "OI"
+              ],
+              "n": 58,
+              "sum_2t": -2.45,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q2",
+              "picks": [
+                "lc",
+                "OI",
+                "jm",
+                "IM",
+                "p",
+                "SA"
+              ],
+              "n": 61,
+              "sum_2t": -21.55,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q3",
+              "picks": [
+                "lc",
+                "OI",
+                "jm",
+                "IM",
+                "p",
+                "SA"
+              ],
+              "n": 76,
+              "sum_2t": 70.78,
+              "lc6_overlap": 2
+            },
+            {
+              "q": "2024Q4",
+              "picks": [
+                "ni",
+                "OI",
+                "lc",
+                "jm",
+                "IM",
+                "p"
+              ],
+              "n": 88,
+              "sum_2t": -21.96,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q1",
+              "picks": [
+                "sn",
+                "ni",
+                "OI",
+                "lc",
+                "ao",
+                "p"
+              ],
+              "n": 54,
+              "sum_2t": -0.44,
+              "lc6_overlap": 3
+            },
+            {
+              "q": "2025Q2",
+              "picks": [
+                "sn",
+                "ni",
+                "OI",
+                "p",
+                "lc",
+                "IM"
+              ],
+              "n": 99,
+              "sum_2t": -15.62,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2025Q3",
+              "picks": [
+                "sn",
+                "OI",
+                "ni",
+                "sc",
+                "IM",
+                "p"
+              ],
+              "n": 120,
+              "sum_2t": -27.37,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2025Q4",
+              "picks": [
+                "sn",
+                "ni",
+                "OI",
+                "IM",
+                "lc",
+                "sc"
+              ],
+              "n": 137,
+              "sum_2t": 51.49,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q1",
+              "picks": [
+                "sn",
+                "OI",
+                "ni",
+                "lc",
+                "IM",
+                "p"
+              ],
+              "n": 132,
+              "sum_2t": 59.11,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q2",
+              "picks": [
+                "sn",
+                "ni",
+                "OI",
+                "lc",
+                "IM",
+                "p"
+              ],
+              "n": 118,
+              "sum_2t": -16.05,
+              "lc6_overlap": 4
+            },
+            {
+              "q": "2026Q3",
+              "picks": [
+                "sn",
+                "ni",
+                "OI",
+                "lc",
+                "IM",
+                "sc"
+              ],
+              "n": 176,
+              "sum_2t": 20.64,
+              "lc6_overlap": 5
+            },
+            {
+              "q": "2026Q4",
+              "picks": [
+                "sn",
+                "ni",
+                "lc",
+                "OI",
+                "IM",
+                "sc"
+              ],
+              "n": 69,
+              "sum_2t": -11.78,
+              "lc6_overlap": 5
+            }
+          ],
+          "exact_k1_sum_2t": 97.85,
+          "exact_k1_n": 1237
+        }
+      },
+      "fixed_lc6": {
+        "n": 1111,
+        "years": 3.631,
+        "sum_2t": 66.75,
+        "sum_d57": 81.25,
+        "avg_2t": 0.0601,
+        "ann_d57_pct": 11.19,
+        "max_dd_pct": 35.24,
+        "eq15_ann_pct": 4.76,
+        "pf_d57": 1.106
+      },
+      "all15": {
+        "n": 2747,
+        "years": 3.631,
+        "sum_2t": -8.01,
+        "sum_d57": 72.69,
+        "avg_2t": -0.0029,
+        "ann_d57_pct": 10.01,
+        "max_dd_pct": 57.5,
+        "eq15_ann_pct": 2.61,
+        "pf_d57": 1.038
+      },
+      "random6": {
+        "median": -0.91,
+        "p20": -51.11,
+        "p80": 44.78,
+        "mean": -2.24
+      },
+      "r1_pctile_vs_random": 11.3,
+      "r1b_pctile_vs_random": 8.2,
+      "r2_pctile_vs_random": 95.7,
+      "fixed_lc6_pctile_vs_random": 88.4,
+      "verdict_r1": "失败",
+      "per_symbol_test_sum_2t": {
+        "IM": 2.96,
+        "OI": 9.78,
+        "SA": -31.51,
+        "SH": 16.92,
+        "jm": -25.48,
+        "lh": -3.07,
+        "p": 25.13,
+        "lc": 52.78,
+        "sc": -18.06,
+        "ao": -12.63,
+        "br": 9.18,
+        "ni": 27.77,
+        "ru": -34.76,
+        "sn": -7.88,
+        "sp": -19.14
+      },
+      "causal_violations": 0
+    }
+  },
+  "part_b": {
+    "PG_A2": {
+      "test_quarters": [
+        "2025Q2",
+        "2025Q3",
+        "2025Q4",
+        "2026Q1",
+        "2026Q2",
+        "2026Q3",
+        "2026Q4"
+      ],
+      "test_start": "2025-04-01",
+      "test_years": 1.63,
+      "eligible_from": {
+        "3m": "2026-11-24",
+        "5m": "2026-06-30",
+        "10m": "2025-11-25",
+        "15m": "2025-01-13",
+        "30m": "2023-02-08"
+      },
+      "rules": {
+        "P1_PastBestTF_Trailing6m": {
+          "metrics": {
+            "n": 1241,
+            "years": 1.63,
+            "sum_2t": 177.07,
+            "sum_d57": 200.12,
+            "avg_2t": 0.1427,
+            "ann_d57_pct": 61.39,
+            "max_dd_pct": 18.58,
+            "eq15_ann_pct": 49.55,
+            "pf_d57": 1.234
+          },
+          "per_quarter": [
+            {
+              "q": "2025Q2",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 126,
+              "sum_2t": 16.25
+            },
+            {
+              "q": "2025Q3",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 150,
+              "sum_2t": -18.09
+            },
+            {
+              "q": "2025Q4",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 111,
+              "sum_2t": 42.37
+            },
+            {
+              "q": "2026Q1",
+              "eligible": [
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 205,
+              "sum_2t": 18.92
+            },
+            {
+              "q": "2026Q2",
+              "eligible": [
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "15m",
+              "n": 191,
+              "sum_2t": 21.04
+            },
+            {
+              "q": "2026Q3",
+              "eligible": [
+                "5m",
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 302,
+              "sum_2t": 35.4
+            },
+            {
+              "q": "2026Q4",
+              "eligible": [
+                "5m",
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 156,
+              "sum_2t": 61.18
+            }
+          ]
+        },
+        "P1b_PastBestTF_ExpandingAnn": {
+          "metrics": {
+            "n": 1305,
+            "years": 1.63,
+            "sum_2t": 278.19,
+            "sum_d57": 301.97,
+            "avg_2t": 0.2132,
+            "ann_d57_pct": 92.63,
+            "max_dd_pct": 18.58,
+            "eq15_ann_pct": 74.77,
+            "pf_d57": 1.337
+          },
+          "per_quarter": [
+            {
+              "q": "2025Q2",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 126,
+              "sum_2t": 16.25
+            },
+            {
+              "q": "2025Q3",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 150,
+              "sum_2t": -18.09
+            },
+            {
+              "q": "2025Q4",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 111,
+              "sum_2t": 42.37
+            },
+            {
+              "q": "2026Q1",
+              "eligible": [
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 205,
+              "sum_2t": 18.92
+            },
+            {
+              "q": "2026Q2",
+              "eligible": [
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 255,
+              "sum_2t": 122.16
+            },
+            {
+              "q": "2026Q3",
+              "eligible": [
+                "5m",
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 302,
+              "sum_2t": 35.4
+            },
+            {
+              "q": "2026Q4",
+              "eligible": [
+                "5m",
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 156,
+              "sum_2t": 61.18
+            }
+          ]
+        }
+      },
+      "equal_all": {
+        "n": 3609,
+        "years": 1.63,
+        "sum_2t": 113.08,
+        "sum_d57": 134.48,
+        "avg_2t": 0.0313,
+        "ann_d57_pct": 41.25,
+        "max_dd_pct": 17.45,
+        "eq15_ann_pct": 35.46,
+        "pf_d57": 1.162
+      },
+      "random_tf": {
+        "median": 111.08,
+        "p20": 42.84,
+        "p80": 178.27
+      },
+      "p1_pctile_vs_random": 79.5,
+      "p1b_pctile_vs_random": 99.7,
+      "verdict_p1": "不确定",
+      "single_tf": {
+        "3m": {
+          "from": "2026-11-24",
+          "n": 0,
+          "sum_2t": 0.0,
+          "sum_d57": 0.0
+        },
+        "3m_full": {
+          "n": 732,
+          "years": 0.477,
+          "sum_2t": 189.99,
+          "sum_d57": 192.81,
+          "avg_2t": 0.2596,
+          "ann_d57_pct": 201.93,
+          "max_dd_pct": 24.09,
+          "eq15_ann_pct": 125.75,
+          "pf_d57": 1.382
+        },
+        "5m": {
+          "from": "2026-06-30",
+          "n": 681,
+          "years": 0.382,
+          "sum_2t": 34.01,
+          "sum_d57": 43.48,
+          "avg_2t": 0.0499,
+          "ann_d57_pct": 56.89,
+          "max_dd_pct": 33.59,
+          "eq15_ann_pct": 25.4,
+          "pf_d57": 1.088
+        },
+        "5m_full": {
+          "n": 972,
+          "years": 0.88,
+          "sum_2t": -4.78,
+          "sum_d57": 4.87,
+          "avg_2t": -0.0049,
+          "ann_d57_pct": 2.77,
+          "max_dd_pct": 33.59,
+          "eq15_ann_pct": 1.24,
+          "pf_d57": 1.007
+        },
+        "10m": {
+          "from": "2025-11-25",
+          "n": 964,
+          "years": 0.976,
+          "sum_2t": 240.79,
+          "sum_d57": 256.95,
+          "avg_2t": 0.2498,
+          "ann_d57_pct": 131.67,
+          "max_dd_pct": 14.64,
+          "eq15_ann_pct": 134.87,
+          "pf_d57": 1.384
+        },
+        "10m_full": {
+          "n": 1043,
+          "years": 1.474,
+          "sum_2t": 341.76,
+          "sum_d57": 356.75,
+          "avg_2t": 0.3277,
+          "ann_d57_pct": 121.01,
+          "max_dd_pct": 14.64,
+          "eq15_ann_pct": 123.96,
+          "pf_d57": 1.495
+        },
+        "15m": {
+          "from": "2025-04-01",
+          "n": 1130,
+          "years": 1.63,
+          "sum_2t": 28.21,
+          "sum_d57": 49.14,
+          "avg_2t": 0.025,
+          "ann_d57_pct": 15.07,
+          "max_dd_pct": 25.94,
+          "eq15_ann_pct": 8.72,
+          "pf_d57": 1.063
+        },
+        "15m_full": {
+          "n": 1198,
+          "years": 2.339,
+          "sum_2t": 13.83,
+          "sum_d57": 34.16,
+          "avg_2t": 0.0115,
+          "ann_d57_pct": 7.3,
+          "max_dd_pct": 25.94,
+          "eq15_ann_pct": 4.22,
+          "pf_d57": 1.042
+        },
+        "30m": {
+          "from": "2025-04-01",
+          "n": 884,
+          "years": 1.63,
+          "sum_2t": 39.87,
+          "sum_d57": 56.79,
+          "avg_2t": 0.0451,
+          "ann_d57_pct": 17.42,
+          "max_dd_pct": 24.55,
+          "eq15_ann_pct": 10.64,
+          "pf_d57": 1.095
+        },
+        "30m_full": {
+          "n": 1588,
+          "years": 4.27,
+          "sum_2t": 91.15,
+          "sum_d57": 121.19,
+          "avg_2t": 0.0574,
+          "ann_d57_pct": 14.19,
+          "max_dd_pct": 27.64,
+          "eq15_ann_pct": 7.7,
+          "pf_d57": 1.116
+        }
+      },
+      "common_window_10m": {
+        "quarters": [
+          "2026Q1",
+          "2026Q2",
+          "2026Q3",
+          "2026Q4"
+        ],
+        "p1_sum_2t": 136.55,
+        "fixed10m_sum_2t": 237.67,
+        "equal_sum_2t": 81.49,
+        "per_tf_sum_2t": {
+          "10m": 237.67,
+          "15m": 5.54,
+          "30m": -0.66
+        }
+      }
+    },
+    "PG_Orig": {
+      "test_quarters": [
+        "2025Q2",
+        "2025Q3",
+        "2025Q4",
+        "2026Q1",
+        "2026Q2",
+        "2026Q3",
+        "2026Q4"
+      ],
+      "test_start": "2025-04-01",
+      "test_years": 1.63,
+      "eligible_from": {
+        "3m": "2026-11-24",
+        "5m": "2026-06-30",
+        "10m": "2025-11-25",
+        "15m": "2025-01-13",
+        "30m": "2023-02-08"
+      },
+      "rules": {
+        "P1_PastBestTF_Trailing6m": {
+          "metrics": {
+            "n": 2192,
+            "years": 1.63,
+            "sum_2t": 188.98,
+            "sum_d57": 228.46,
+            "avg_2t": 0.0862,
+            "ann_d57_pct": 70.08,
+            "max_dd_pct": 40.86,
+            "eq15_ann_pct": 25.73,
+            "pf_d57": 1.13
+          },
+          "per_quarter": [
+            {
+              "q": "2025Q2",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 230,
+              "sum_2t": -11.2
+            },
+            {
+              "q": "2025Q3",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 257,
+              "sum_2t": -19.21
+            },
+            {
+              "q": "2025Q4",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "15m",
+              "n": 312,
+              "sum_2t": 99.81
+            },
+            {
+              "q": "2026Q1",
+              "eligible": [
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "15m",
+              "n": 375,
+              "sum_2t": 41.55
+            },
+            {
+              "q": "2026Q2",
+              "eligible": [
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "15m",
+              "n": 367,
+              "sum_2t": 29.19
+            },
+            {
+              "q": "2026Q3",
+              "eligible": [
+                "5m",
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "15m",
+              "n": 386,
+              "sum_2t": 29.21
+            },
+            {
+              "q": "2026Q4",
+              "eligible": [
+                "5m",
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 265,
+              "sum_2t": 19.64
+            }
+          ]
+        },
+        "P1b_PastBestTF_ExpandingAnn": {
+          "metrics": {
+            "n": 2248,
+            "years": 1.63,
+            "sum_2t": 166.78,
+            "sum_d57": 208.79,
+            "avg_2t": 0.0742,
+            "ann_d57_pct": 64.05,
+            "max_dd_pct": 37.83,
+            "eq15_ann_pct": 25.4,
+            "pf_d57": 1.116
+          },
+          "per_quarter": [
+            {
+              "q": "2025Q2",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 230,
+              "sum_2t": -11.2
+            },
+            {
+              "q": "2025Q3",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 257,
+              "sum_2t": -19.21
+            },
+            {
+              "q": "2025Q4",
+              "eligible": [
+                "15m",
+                "30m"
+              ],
+              "pick": "30m",
+              "n": 222,
+              "sum_2t": 46.56
+            },
+            {
+              "q": "2026Q1",
+              "eligible": [
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 380,
+              "sum_2t": -22.97
+            },
+            {
+              "q": "2026Q2",
+              "eligible": [
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "15m",
+              "n": 367,
+              "sum_2t": 29.19
+            },
+            {
+              "q": "2026Q3",
+              "eligible": [
+                "5m",
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 527,
+              "sum_2t": 124.78
+            },
+            {
+              "q": "2026Q4",
+              "eligible": [
+                "5m",
+                "10m",
+                "15m",
+                "30m"
+              ],
+              "pick": "10m",
+              "n": 265,
+              "sum_2t": 19.64
+            }
+          ]
+        }
+      },
+      "equal_all": {
+        "n": 6438,
+        "years": 1.63,
+        "sum_2t": 197.62,
+        "sum_d57": 236.2,
+        "avg_2t": 0.0307,
+        "ann_d57_pct": 72.46,
+        "max_dd_pct": 31.5,
+        "eq15_ann_pct": 34.5,
+        "pf_d57": 1.137
+      },
+      "random_tf": {
+        "median": 200.06,
+        "p20": 132.55,
+        "p80": 273.46
+      },
+      "p1_pctile_vs_random": 45.0,
+      "p1b_pctile_vs_random": 34.3,
+      "verdict_p1": "失败",
+      "single_tf": {
+        "3m": {
+          "from": "2026-11-24",
+          "n": 0,
+          "sum_2t": 0.0,
+          "sum_d57": 0.0
+        },
+        "3m_full": {
+          "n": 1374,
+          "years": 0.477,
+          "sum_2t": 159.1,
+          "sum_d57": 170.04,
+          "avg_2t": 0.1158,
+          "ann_d57_pct": 178.08,
+          "max_dd_pct": 30.44,
+          "eq15_ann_pct": 87.75,
+          "pf_d57": 1.153
+        },
+        "5m": {
+          "from": "2026-06-30",
+          "n": 1218,
+          "years": 0.382,
+          "sum_2t": 106.11,
+          "sum_d57": 124.58,
+          "avg_2t": 0.0871,
+          "ann_d57_pct": 162.99,
+          "max_dd_pct": 33.43,
+          "eq15_ann_pct": 73.14,
+          "pf_d57": 1.123
+        },
+        "5m_full": {
+          "n": 1770,
+          "years": 0.88,
+          "sum_2t": 155.25,
+          "sum_d57": 177.27,
+          "avg_2t": 0.0877,
+          "ann_d57_pct": 100.67,
+          "max_dd_pct": 33.43,
+          "eq15_ann_pct": 45.18,
+          "pf_d57": 1.12
+        },
+        "10m": {
+          "from": "2025-11-25",
+          "n": 1766,
+          "years": 0.976,
+          "sum_2t": 190.08,
+          "sum_d57": 221.43,
+          "avg_2t": 0.1076,
+          "ann_d57_pct": 113.46,
+          "max_dd_pct": 43.48,
+          "eq15_ann_pct": 39.14,
+          "pf_d57": 1.157
+        },
+        "10m_full": {
+          "n": 1909,
+          "years": 1.474,
+          "sum_2t": 255.25,
+          "sum_d57": 284.74,
+          "avg_2t": 0.1337,
+          "ann_d57_pct": 96.58,
+          "max_dd_pct": 43.48,
+          "eq15_ann_pct": 33.32,
+          "pf_d57": 1.186
+        },
+        "15m": {
+          "from": "2025-04-01",
+          "n": 2049,
+          "years": 1.63,
+          "sum_2t": 210.09,
+          "sum_d57": 248.17,
+          "avg_2t": 0.1025,
+          "ann_d57_pct": 76.13,
+          "max_dd_pct": 40.86,
+          "eq15_ann_pct": 27.95,
+          "pf_d57": 1.152
+        },
+        "15m_full": {
+          "n": 2174,
+          "years": 2.339,
+          "sum_2t": 193.36,
+          "sum_d57": 230.41,
+          "avg_2t": 0.0889,
+          "ann_d57_pct": 49.25,
+          "max_dd_pct": 40.86,
+          "eq15_ann_pct": 18.08,
+          "pf_d57": 1.133
+        },
+        "30m": {
+          "from": "2025-04-01",
+          "n": 1511,
+          "years": 1.63,
+          "sum_2t": 83.74,
+          "sum_d57": 111.18,
+          "avg_2t": 0.0554,
+          "ann_d57_pct": 34.11,
+          "max_dd_pct": 35.48,
+          "eq15_ann_pct": 14.42,
+          "pf_d57": 1.092
+        },
+        "30m_full": {
+          "n": 2668,
+          "years": 4.27,
+          "sum_2t": 212.97,
+          "sum_d57": 262.3,
+          "avg_2t": 0.0798,
+          "ann_d57_pct": 30.71,
+          "max_dd_pct": 40.8,
+          "eq15_ann_pct": 11.29,
+          "pf_d57": 1.126
+        }
+      },
+      "common_window_10m": {
+        "quarters": [
+          "2026Q1",
+          "2026Q2",
+          "2026Q3",
+          "2026Q4"
+        ],
+        "p1_sum_2t": 119.58,
+        "fixed10m_sum_2t": 198.36,
+        "equal_sum_2t": 127.16,
+        "per_tf_sum_2t": {
+          "10m": 198.36,
+          "15m": 85.3,
+          "30m": 67.59
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 /* 已存样本列表的两个工具（ZPJ 2026-11-09）：
  * 1. 始终按最后保存日期分组（本机日期，按 updated_at，缺失时用 created_at）；组内最近保存的在最上面；
  * 2. 每行左侧常驻勾选框：点勾选框选样本，点行的其他位置照旧打开样本行情；
- *    工具栏只有「清空 / 复制路径 / 复制路径+编号」（ZPJ 2026-11-09：不显示分组开关、已选数、全选）；
+ *    工具栏提供「全选 / 清空 / 复制路径 / 复制路径+编号」；全选当前筛选结果（ZPJ 2026-11-19）。
  *    复制样本 JSON 的绝对路径，或只复制「策略编号/样本编号」、逗号分隔（ZPJ 2026-11-11：不带指令句）。
  * app.js 的 renderSamples 调用 SampleBatch.render(shown, rowHtml, ctx)；sampleList 点击先交给 handleClick。
  * 行情图下方点某个已存样本的标签后，「已存样本」列表只显示这个样本（行情演变带上同一段行情的其他周期），
@@ -223,6 +223,7 @@
           (excluded ? '正在排除，点击取消' : included ? '必须包含，点击取消' : state.tagFilterMode === 'exclude' ? '排除带此标签的样本' : '筛选带此标签的样本') +
           '">' + (excluded ? '不含 ' : included ? '包含 ' : '') + esc(label) + ' ' + c + '</button>'];
       })).map(([, v]) => '<div class="sample-tag-row">' + v.join('') + '</div>').join('') + '</div>';
+    h += '<button type="button" class="sample-batch-btn" data-batch-act="select-all"' + (state.ctx?.strategy && state.ctx?.shown?.length ? '' : ' disabled') + ' title="选中当前筛选结果中的全部样本（含未滚动到的样本）">全选</button>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="clear"' + (n ? '' : ' disabled') + ' title="取消全部勾选' + (n ? '（已选 ' + n + (k > 1 ? '，' + k + ' 个策略' : '') + '）' : '') + '">清空</button>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-paths"' + (n ? '' : ' disabled') + ' title="每行一个样本 JSON 的绝对路径">复制路径</button>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-ids"' + (n ? '' : ' disabled') + ' title="只复制「策略编号/样本编号」，逗号分隔，可跨策略">复制路径+编号</button>';
@@ -417,7 +418,14 @@
     const btn = e.target.closest?.('[data-batch-act]');
     if (!btn) return;
     const act = btn.dataset.batchAct;
-    if (act === 'clear') { state.selected.clear(); state.copyFallback = ''; rerender(); }
+    if (act === 'select-all') {
+      const ctx = state.ctx;
+      if (!ctx?.strategy) return;
+      for (const sample of ctx.shown) state.selected.set(keyOf(ctx.strategy.id, sample.id), entryFor(ctx.strategy, sample));
+      state.copyFallback = '';
+      rerender();
+    }
+    else if (act === 'clear') { state.selected.clear(); state.copyFallback = ''; rerender(); }
     else if (act === 'copy-paths') void copy('paths');
     else if (act === 'copy-ids') void copy('ids');
     else if (act === 'untag-filter') { state.tagFilter.clear(); state.tagExclude.clear(); rerender(); }

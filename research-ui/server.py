@@ -884,7 +884,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/sample-tags.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/dynamic-matrix.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/sample-tags.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -905,6 +905,26 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/live-monitor/summary": self.send(live_monitor_bridge.get_summary(PROJECT)); return
             if u.path=="/api/live-monitor/ledger": self.send_etag("ledger", _cached_ledger()); return
             if u.path=="/api/live-monitor/shadow-ledgers": self.send(live_monitor_bridge.get_shadow_ledgers(PROJECT, q.get("strategy", [None])[0])); return
+            if u.path=="/api/dynamic-state/matrix":
+                ver = q.get("version", ["v2"])[0]
+                if ver not in ("v1", "v2"): ver = "v2"
+                ver_file = PROJECT / "live_monitor" / "state" / f"ma_dynamic_state_matrix_{ver}.json"
+                fallback_file = PROJECT / "live_monitor" / "state" / "ma_dynamic_state_matrix.json"
+                matrix_file = ver_file if ver_file.is_file() else fallback_file
+                force_refresh = q.get("refresh", ["0"])[0] == "1"
+                if not force_refresh and matrix_file.is_file():
+                    self.send(json.loads(matrix_file.read_text(encoding="utf-8"))); return
+                import sys as _sys
+                lm_dir = str(PROJECT / "live_monitor")
+                if lm_dir not in _sys.path: _sys.path.insert(0, lm_dir)
+                if ver == "v1":
+                    import ma_dynamic_state_scanner as _scanner
+                else:
+                    import ma_dynamic_state_scanner_v2 as _scanner
+                payload_m = _scanner.scan_all_symbols()
+                ver_file.parent.mkdir(parents=True, exist_ok=True)
+                ver_file.write_text(json.dumps(payload_m, ensure_ascii=False, indent=2), encoding="utf-8")
+                self.send(payload_m); return
             if u.path=="/api/model-review/cards": self.send_etag("model-review-cards", self.model_review().list_cards()); return
             if u.path=="/api/model-review/negatives": self.send(self.model_review().negatives()); return
             if len(parts)==4 and parts[:3]==["api","model-review","cards"]: self.send(self.model_review().card(parts[3])); return

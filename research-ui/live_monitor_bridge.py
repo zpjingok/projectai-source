@@ -462,6 +462,10 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         Path(project_root)
         / "e08_backtest/runs/2026-11-18_141_末端待退窗队列耗尽与当根缩口假拐头Char1v2补丁及P-G10m消融_antigravity_explore/results_run141.json"
     )
+    r152_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_152_单周期三档同构零常数骨架防深长回调与大趋势WTA起爆双席23_24魔法数字清查_antigravity_explore/results_run152.json"
+    )
     hist_lb: dict[str, Any] = {}
     hist_lb.update((_read_json(r123_path, {}) or {}).get("part2_leaderboard") or {})
     hist_lb.update((_read_json(r128_path, {}) or {}).get("standalone_strategies_d65") or {})
@@ -473,6 +477,7 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
     hist_lb.update(r135_doc.get("standalone_strategies_d65") or {})
     hist_lb.update((_read_json(r140_path, {}) or {}).get("part1_intraday") or {})
     hist_lb.update((_read_json(r141_path, {}) or {}).get("eval_table") or {})
+    hist_lb.update((_read_json(r152_path, {}) or {}).get("main") or {})
     lb_order = (
         "Run48_Base",
         "P-G120",
@@ -496,6 +501,8 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         "NR-P1_B3B_X1d",
         "ZP-5m10m_Skip510",
         "P-G10m_Char1v1_R2",
+        "WTA-E0_ZC3T_Slope",
+        "WTA-Onset_ZC3T_Slope",
     )
     map_hist = {
         "Run48_Base": ("Active_Run48_X0", "现役双周期主干 (X-0)"),
@@ -520,6 +527,8 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         "NR-P1_B3B_X1d": ("NR_X1d_Band15_30R", "H-31 Pool 1 v2 B3B × 1.5R~3.0R 盲区 Char1 2根收紧 (Run 140)"),
         "ZP-5m10m_Skip510": ("ZP_E1_Skip510", "H-31 零常数微谷恢复 × SkipChar1(5/10) 末端禁入 (Run 140)"),
         "P-G10m_Char1v1_R2": ("A2_v1_Plus_R2", "H-31 10m 齿轮 A2 × Char1_v1 禁入 + R2 慢线 S 重接 (Run 139/141)"),
+        "WTA-E0_ZC3T_Slope": ("WTA_E0_ZC_3Tier_Slope", "全15×8 零白名单主推：U_Gate2 × WT_A × E0_Base × ~ZC_3Tier_Slope × StepBE (Run 152)"),
+        "WTA-Onset_ZC3T_Slope": ("WTA_Onset_ZC_3Tier_Slope", "全15×8 起爆扩招A/B对照：U_Gate2 × WT_A × Onset × ~ZC_3Tier_Slope × StepBE (Run 152)"),
     }
     fwd_strats = (doc.get("standalone_strategies") or {}).get("forward_since_2026_11_09") or {}
     rol_strats = (doc.get("standalone_strategies") or {}).get("rolling_window") or {}
