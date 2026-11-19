@@ -145,7 +145,7 @@ const ui = ctx.ModelReviewUI;
   assert.equal(el('workspaceLayout').classList.set.has('model-review-mode'), true);
   assert.equal(loads[0].card, cards[0].id, 'entering queue opens newest signal');
   assert.match(el('modelReviewQueue').innerHTML, /<b>甲<\/b> <span class="mr-dir short">空/, 'queue shows name and direction');
-  assert.match(el('modelReviewQueue').innerHTML, /mr-tabs[\s\S]*📦 合约[\s\S]*🧭 信号[\s\S]*data-mr-act="ledger-page"[\s\S]*📈 账本/, 'queue tabs switch contracts/signals/ledger');
+  assert.match(el('modelReviewQueue').innerHTML, /contracts-view-switch[\s\S]*to-contracts[\s\S]*合约[\s\S]*to-matrix[\s\S]*矩阵[\s\S]*active[\s\S]*信号[\s\S]*data-mr-act="ledger-page"[\s\S]*📈 账本/, 'queue tabs switch contracts/signals/ledger');
   assert.match(el('modelReviewQueue').innerHTML, /P-G10m_Char1v2_R2<\/span> <span class="mr-strat-tag">P-G10m_StepBE_W25<\/span>/, 'multi-strategy tags render in queue row');
   assert.match(el('modelReviewQueue').innerHTML, /60m·120m → 10m/, 'merged TF pairs listed');
   assert.match(el('modelReviewQueue').innerHTML, /<span class="mr-pos closed up">\+1\.20R<\/span>/);

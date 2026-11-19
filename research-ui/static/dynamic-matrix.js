@@ -3,6 +3,7 @@
 
   const TRIADS = [[5, 10, 20], [10, 20, 35], [20, 35, 60], [35, 60, 120]];
   const STANDALONE_PAIRS = [[10, 20], [20, 35]];
+  const ORBIT_PAIRS = [[20, 35], [35, 50], [50, 60]];
   const DIV_PAIRS = [[5, 10, 3], [10, 20, 5], [20, 35, 10]];
   const MA_PERIODS = [3, 5, 10, 20, 35, 50, 60, 120];
   const FULL_LADDER = [3, 5, 10, 20, 35, 60, 120];
@@ -22,7 +23,6 @@
     'Stage3_Buy1_CorridorTurn',
     'Stage3_Buy2_ReCrossResume',
     'Stage2_CorridorPullback',
-    'Stage4_ParallelOrbit',
     'Stage1_ImpulseExpand',
     'Stage4_CruiseOrbit',
     'Stage4_SecondExpDecay',
@@ -76,6 +76,7 @@
     filter: 'ALL',
     hoverTime: null,
     lockedTime: null,
+    focusRange: null,
     blindHideFuture: false,
     activeBarKey: '',
     notesByBar: Object.create(null),
@@ -931,23 +932,91 @@
 
   // ==================== v4 Engine (Zero-Magic Triad + Parallel Orbit + Standalone 10-20/20-35 + D(f,m) Divergence) ====================
 
-  function evalOrbitRailV4(closes, smas, atrs, segLens, idx, side, railFast, railSlow, winLen) {
-    const w = Math.max(3, Math.min(winLen, segLens[idx] - 1));
-    if (idx < w || !finite(atrs[idx]) || atrs[idx] <= 0) return false;
-    const d1 = side * (smas[railFast][idx] - smas[railFast][idx - 1]);
-    const d2 = side * (smas[railSlow][idx] - smas[railSlow][idx - 1]);
-    if (d1 <= 0 || d2 <= 0) return false;
-    if (Math.min(d1, d2) / Math.max(d1, d2) < 0.45) return false;
-    const gaps = [];
-    for (let k = idx - w + 1; k <= idx; k++) {
-      if (!finite(smas[railFast][k], smas[railSlow][k], closes[k])) return false;
-      const g = side * (smas[railFast][k] - smas[railSlow][k]);
-      if (g <= 0 || side * (closes[k] - smas[railSlow][k]) <= 0) return false;
-      gaps.push(g);
+  function updateOrbitTrackersV4(orbitTrackers, closes, smas, emas, atr, sl, idx) {
+    if (sl === 1) {
+      for (const k of Object.keys(orbitTrackers)) {
+        orbitTrackers[k].side = 0;
+        orbitTrackers[k].run = 0;
+      }
     }
-    const meanG = gaps.reduce((a, b) => a + b, 0) / gaps.length;
-    if (meanG < 0.30 * atrs[idx]) return false;
-    return (Math.max(...gaps) - Math.min(...gaps)) / meanG <= 0.32;
+    const activePairs = [];
+    let orbitSide = 0;
+    for (const [p1, p2] of ORBIT_PAIRS) {
+      const key = `${p1}-${p2}`;
+      const st = orbitTrackers[key];
+      if (
+        idx < p2 + 2 ||
+        sl < p2 ||
+        !finite(
+          smas[10][idx], smas[20][idx], smas[35][idx], smas[p1][idx], smas[p2][idx],
+          smas[20][idx - 1], smas[35][idx - 1], smas[p1][idx - 1], smas[p2][idx - 1],
+          emas[p1][idx], emas[p1][idx - 1], emas[p2][idx], emas[p2][idx - 1], atr
+        ) ||
+        atr <= 0
+      ) {
+        st.side = 0;
+        st.run = 0;
+        continue;
+      }
+      const rawG = smas[p1][idx] - smas[p2][idx];
+      const s = rawG > 0 ? 1 : (rawG < 0 ? -1 : 0);
+      if (s === 0) {
+        st.side = 0;
+        st.run = 0;
+        continue;
+      }
+      const chain = [10, 20, 35];
+      if (p2 >= 50) chain.push(50);
+      if (p2 >= 60) chain.push(60);
+      let stackOk = true;
+      for (let k = 0; k < chain.length - 1; k++) {
+        if (s * (smas[chain[k]][idx] - smas[chain[k + 1]][idx]) <= 0) {
+          stackOk = false;
+          break;
+        }
+      }
+      let slopesOk = s * (emas[p2][idx] - emas[p2][idx - 1]) > 0;
+      if (slopesOk) {
+        for (let k = 1; k < chain.length; k++) {
+          const p = chain[k];
+          if (s * (smas[p][idx] - smas[p][idx - 1]) <= 0) {
+            slopesOk = false;
+            break;
+          }
+        }
+      }
+      const minGapAtr = Math.max(0.22, 1.0 * (p2 - p1) / p2);
+      const gAtr = Math.abs(rawG) / atr;
+      const cOk = (s * (closes[idx] - smas[35][idx]) > 0) && (s * (closes[idx] - smas[20][idx]) >= -0.35 * atr);
+      const stepOk = stackOk && slopesOk && cOk && (gAtr >= minGapAtr);
+      if (stepOk && s === st.side) {
+        st.run += 1;
+      } else if (stepOk) {
+        st.side = s;
+        st.run = 1;
+      } else {
+        st.side = 0;
+        st.run = 0;
+      }
+      if (st.run >= 5) {
+        const d1 = s * (smas[p1][idx] - smas[p1][idx - 1]);
+        const d2 = s * (smas[p2][idx] - smas[p2][idx - 1]);
+        const de1 = s * (emas[p1][idx] - emas[p1][idx - 1]);
+        const ratio = Math.min(d1, d2) / Math.max(d1, d2);
+        const dgAtr = Math.abs((smas[p1][idx] - smas[p2][idx]) - (smas[p1][idx - 1] - smas[p2][idx - 1])) / atr;
+        const maxDg = 0.25 * ((p2 - p1) / 15.0) + 0.05;
+        if (ratio >= 0.25 && dgAtr <= maxDg && (de1 > 0 || gAtr >= 1.6 * minGapAtr)) {
+          if (orbitSide === 0 || orbitSide === s) {
+            orbitSide = s;
+            activePairs.push(key);
+          }
+        }
+      }
+    }
+    const pSet = new Set();
+    for (const ps of activePairs) for (const part of ps.split('-')) pSet.add(Number(part));
+    const periods = Array.from(pSet).sort((a, b) => a - b);
+    return { side: orbitSide, pairs: activePairs, periods, count: activePairs.length };
   }
 
   function evalTriadAtV4(closes, smas, emas, atrs, segLens, idx, triad) {
@@ -1146,18 +1215,6 @@
       }
     }
 
-    const atrOk = finite(atrs[idx]) && atrs[idx] > 0;
-    const isParallelOrbit = (
-      atrOk &&
-      carrierRun >= f &&
-      gapFmNow > 0 &&
-      gapMsNow > 0 &&
-      (
-        evalOrbitRailV4(closes, smas, atrs, segLens, idx, side, m, s, f) ||
-        evalOrbitRailV4(closes, smas, atrs, segLens, idx, side, f, m, f)
-      )
-    );
-
     let stage;
     if (fPulling || inCorrNow) {
       if (
@@ -1193,13 +1250,10 @@
         stage = (mStalling2Bars || (currDf < 0.55 * prevDfPeak && !fsExpanding))
           ? 'Stage4_SecondExpDecay'
           : 'Stage3_Buy2_ReCrossResume';
-      } else if (isParallelOrbit && atrOk && Math.abs(gapFsNow - gapFsPrev) <= 0.12 * atrs[idx]) {
-        stage = 'Stage4_ParallelOrbit';
       } else if (s1SlopesOk && gapFsNow > gapFsPrev && gapMsNow > 0) {
         stage = 'Stage1_ImpulseExpand';
       } else if (side * dmaF > 0 && side * dmaM > 0 && gapMsNow > 0) {
-        if (isParallelOrbit) stage = 'Stage4_ParallelOrbit';
-        else if (currDf < 0.65 * prevDfPeak && gapFmNow < gapFmPrev) stage = 'Stage4_SecondExpDecay';
+        if (currDf < 0.65 * prevDfPeak && gapFmNow < gapFmPrev) stage = 'Stage4_SecondExpDecay';
         else stage = 'Stage4_CruiseOrbit';
       } else {
         stage = 'Stage2_MidPause';
@@ -1215,7 +1269,7 @@
       side,
       stage,
       isStandalonePair: false,
-      isParallelOrbit: stage === 'Stage4_ParallelOrbit',
+      isParallelOrbit: false,
     };
   }
 
@@ -1286,7 +1340,6 @@
     const fmReexpand = gapFm > gapFmPrev || side * ((emaF[idx] - emaF[idx - 1]) - (emaM[idx] - emaM[idx - 1])) > 0;
     let stage;
     if ((hadPb || hadTightFlag) && d3 > 0 && d5 > 0 && df > 0 && fmReexpand) stage = 'Stage3_Buy2_ReCrossResume';
-    else if (evalOrbitRailV4(closes, smas, atrs, segLens, idx, side, f, m, f) && Math.abs(gapFm - gapFmPrev) <= 0.10 * atr) stage = 'Stage4_ParallelOrbit';
     else if (d3 > 0 && d5 > 0 && df > 0 && gapFm > gapFmPrev) stage = 'Stage1_ImpulseExpand';
     else stage = 'Stage4_CruiseOrbit';
 
@@ -1299,7 +1352,7 @@
       side,
       stage,
       isStandalonePair: true,
-      isParallelOrbit: stage === 'Stage4_ParallelOrbit',
+      isParallelOrbit: false,
     };
   }
 
@@ -1604,17 +1657,21 @@
 
   function composeRowDisplayV4(hasStage3, prevHasStage3, stage3Stage, stage, cascadeState, waveDecayState = 'NONE', overlapCount = 0, highlightTriad = 'NONE', isStandalonePair = false) {
     const s3Num = stage3Stage === 'Stage3_Buy1_CorridorTurn' ? '①' : (stage3Stage === 'Stage3_Buy2_ReCrossResume' ? '②' : '');
+    const isOrbit = stage === 'Stage4_ParallelOrbit';
+    const orbShort = overlapCount >= 2 ? `🟦轨·${overlapCount}重` : '🟦轨道';
+    const orbCompact = overlapCount >= 2 ? `🟦轨${overlapCount}` : '🟦轨';
+
     let kind = 'NEUTRAL';
     if (hasStage3) kind = 'STAGE3';
     else if (waveDecayState === 'WAVE2_DECAY_20_35') kind = 'MACRO_DECAY';
     else if (waveDecayState === 'WAVE2_DECAY_10_20') kind = 'WAVE2_DECAY';
+    else if (cascadeState === 'STATE_C_MA10_REVERSED' || cascadeState === 'STATE_C_CASCADE_DECEL') kind = 'STATE_C';
+    else if (isOrbit) kind = 'ORBIT';
     else if (cascadeState === 'STATE_ARC_FAILED_SHIFT') kind = 'ARC_FAILED';
     else if (cascadeState === 'STATE_ARC_BUILD') kind = 'ARC_BUILD';
-    else if (cascadeState === 'STATE_C_MA10_REVERSED' || cascadeState === 'STATE_C_CASCADE_DECEL') kind = 'STATE_C';
     else if (cascadeState === 'STATE_B_SLOW_THEN_FAST') kind = 'STATE_B';
     else if (cascadeState === 'STATE_A_FAST_SLOW_UP') kind = 'STATE_A';
     else if (stage === 'Stage2_CorridorPullback') kind = 'STAGE2';
-    else if (stage === 'Stage4_ParallelOrbit') kind = 'ORBIT';
     else if (stage === 'Stage1_ImpulseExpand') kind = 'STAGE1';
     else if (stage === 'Stage4_CruiseOrbit') kind = 'CRUISE';
     else if (waveDecayState === 'WAVE2_HANDOVER_5_10') kind = 'HANDOVER_5_10';
@@ -1622,29 +1679,39 @@
     let badge = '';
     if (hasStage3 && waveDecayState === 'WAVE2_DECAY_20_35') badge = `🚀S3${s3Num}+🛑20×35`;
     else if (hasStage3 && waveDecayState === 'WAVE2_DECAY_10_20') badge = `🚀S3${s3Num}+🟠10×20`;
+    else if (hasStage3 && isOrbit && cascadeState === 'STATE_B_SLOW_THEN_FAST') badge = `${orbCompact}+🚀S3${s3Num}+🟠B`;
+    else if (hasStage3 && isOrbit && cascadeState === 'STATE_C_MA10_REVERSED') badge = `${orbCompact}+🚀S3${s3Num}+🔴10逆`;
+    else if (hasStage3 && isOrbit && cascadeState === 'STATE_C_CASCADE_DECEL') badge = `${orbCompact}+🚀S3${s3Num}+🔴C`;
+    else if (hasStage3 && isOrbit) badge = `${orbCompact}+🚀S3${s3Num}`;
     else if (hasStage3 && cascadeState === 'STATE_B_SLOW_THEN_FAST') badge = `🚀S3${s3Num}+🟠B`;
     else if (hasStage3 && cascadeState === 'STATE_C_MA10_REVERSED') badge = `🚀S3${s3Num}+🔴10逆`;
     else if (hasStage3 && cascadeState === 'STATE_C_CASCADE_DECEL') badge = `🚀S3${s3Num}+🔴C`;
     else if (hasStage3) badge = `🚀S3${s3Num}`;
     else if (waveDecayState === 'WAVE2_DECAY_20_35') badge = '🛑20×35衰';
     else if (waveDecayState === 'WAVE2_DECAY_10_20') badge = '🟠10×20背离';
-    else if (cascadeState === 'STATE_ARC_FAILED_SHIFT') badge = '⚠️35缓·转35-60';
-    else if (cascadeState === 'STATE_ARC_BUILD') badge = '🟣成弧';
     else if (cascadeState === 'STATE_C_MA10_REVERSED') badge = '🔴10逆';
     else if (cascadeState === 'STATE_C_CASCADE_DECEL') badge = '🔴C';
+    else if (isOrbit) badge = cascadeState === 'STATE_A_FAST_SLOW_UP' ? '' : orbShort;
+    else if (cascadeState === 'STATE_ARC_FAILED_SHIFT') badge = '⚠️35缓·转35-60';
+    else if (cascadeState === 'STATE_ARC_BUILD') badge = '🟣成弧';
     else if (cascadeState === 'STATE_B_SLOW_THEN_FAST') badge = '🟠B';
     else if (waveDecayState === 'WAVE2_HANDOVER_5_10') badge = '🔄5×10移交';
-    else if (stage === 'Stage4_ParallelOrbit') badge = '🟦轨道';
     else if (stage === 'Stage1_ImpulseExpand' && overlapCount >= 2) badge = `🟢S1·${overlapCount}重`;
 
     let fullBadge = badge || (KIND_META[kind] ? KIND_META[kind].label : '');
-    if (isStandalonePair && highlightTriad && highlightTriad !== 'NONE') {
+    if (isOrbit) {
+      if (hasStage3) fullBadge = `${badge}·${highlightTriad}`;
+      else if (waveDecayState === 'WAVE2_DECAY_20_35' || waveDecayState === 'WAVE2_DECAY_10_20' || cascadeState.startsWith('STATE_C')) {
+        fullBadge = `${badge}·${orbShort}`;
+      } else {
+        fullBadge = `${orbShort}·${highlightTriad}`;
+      }
+    } else if (isStandalonePair && highlightTriad && highlightTriad !== 'NONE') {
       fullBadge = `${fullBadge}·双线${highlightTriad}`;
     } else if (overlapCount >= 2 && highlightTriad && highlightTriad !== 'NONE') {
       if (hasStage3) fullBadge = `${badge}·${highlightTriad}重叠`;
       else if (cascadeState === 'NEUTRAL' && waveDecayState === 'NONE' && stage === 'Stage1_ImpulseExpand') fullBadge = `🟢S1·${highlightTriad}重叠`;
       else if (cascadeState === 'NEUTRAL' && waveDecayState === 'NONE' && stage === 'Stage2_CorridorPullback') fullBadge = `🔵S2·${highlightTriad}重叠`;
-      else if (cascadeState === 'NEUTRAL' && waveDecayState === 'NONE' && stage === 'Stage4_ParallelOrbit') fullBadge = `🟦轨道·${highlightTriad}重叠`;
     }
 
     const freshS3 = hasStage3 && !prevHasStage3;
@@ -1656,8 +1723,8 @@
     );
     let pillPriority = 3;
     if (freshS3 || dangerS3) pillPriority = 0;
-    else if (cascadeState.startsWith('STATE_C') || waveDecayState === 'WAVE2_DECAY_20_35' || waveDecayState === 'WAVE2_DECAY_10_20') pillPriority = 1;
-    else if (cascadeState === 'STATE_B_SLOW_THEN_FAST' || cascadeState === 'STATE_ARC_FAILED_SHIFT' || stage === 'Stage4_ParallelOrbit' || (kind === 'STAGE1' && overlapCount >= 2)) pillPriority = 2;
+    else if (cascadeState.startsWith('STATE_C') || waveDecayState === 'WAVE2_DECAY_20_35' || waveDecayState === 'WAVE2_DECAY_10_20' || (isOrbit && overlapCount >= 2)) pillPriority = 1;
+    else if (cascadeState === 'STATE_B_SLOW_THEN_FAST' || cascadeState === 'STATE_ARC_FAILED_SHIFT' || isOrbit || (kind === 'STAGE1' && overlapCount >= 2)) pillPriority = 2;
 
     return { kind, badge, fullBadge, overlapCount, pillPriority };
   }
@@ -1684,11 +1751,17 @@
       '10-20': { side: 0, pkGap: 0, pkDf: 0, pkDef: 0, sh: 0, sawP: false, w2: false },
       '20-35': { side: 0, pkGap: 0, pkDf: 0, pkDef: 0, sh: 0, sawP: false, w2: false },
     };
+    const orbitTrackers = {
+      '20-35': { side: 0, run: 0 },
+      '35-50': { side: 0, run: 0 },
+      '50-60': { side: 0, run: 0 },
+    };
 
     const rows = new Array(n);
     const byTime = new Map();
     const inflections = [];
     let prevPillSig = '';
+    let maxOrbitInflectionLevel = 0;
 
     for (let i = 0; i < n; i++) {
       const bar = bars[i];
@@ -1697,6 +1770,7 @@
       if (sl === 1) {
         for (const k of Object.keys(pairPeaks)) Object.assign(pairPeaks[k], { side: 0, pkGap: 0 });
         for (const k of Object.keys(divTrackers)) Object.assign(divTrackers[k], { side: 0, pkGap: 0, pkDf: 0, pkDef: 0, sh: 0, sawP: false, w2: false });
+        for (const k of Object.keys(orbitTrackers)) Object.assign(orbitTrackers[k], { side: 0, run: 0 });
       }
       for (const [f, m] of STANDALONE_PAIRS) {
         const pst = pairPeaks[`${f}-${m}`];
@@ -1709,6 +1783,7 @@
         }
       }
       const curDivs = updateDivTrackersV4(divTrackers, closes, smas, emas, atr, sl, i);
+      const orbitInfo = updateOrbitTrackersV4(orbitTrackers, closes, smas, emas, atr, sl, i);
 
       if (i < 25 || sl < 20 || !finite(smas[20][i], smas[20][i - 1], emas[20][i], emas[20][i - 1])) {
         const emptyRow = {
@@ -1741,6 +1816,7 @@
           pairDivergences: {},
           isStandalonePair: false,
           isParallelOrbit: false,
+          orbitPairs: [],
           opposingMacroMa: null,
           decelOnsetIdx: null,
           maRelation: 'NEUTRAL',
@@ -1752,6 +1828,7 @@
         rows[i] = emptyRow;
         byTime.set(String(bar.time), emptyRow);
         prevPillSig = '';
+        maxOrbitInflectionLevel = 0;
         continue;
       }
 
@@ -1797,9 +1874,13 @@
         active = { triadStr: '10-20-35', triad: [10, 20, 35], f: 10, m: 20, s: 35, side: macroSide, stage: 'Chop_NoCarrier', isStandalonePair: false, isParallelOrbit: false };
       }
 
-      const side = Number(active.side || macroSide);
-      let actStage = active.stage;
-      const isStandalonePair = Boolean(active.isStandalonePair);
+      const orbitActive = orbitInfo.count >= 1;
+      const orbitPairs = orbitActive ? orbitInfo.pairs.slice() : [];
+      const side = orbitActive ? Number(orbitInfo.side) : Number(active.side || macroSide);
+      let actStage = orbitActive ? 'Stage4_ParallelOrbit' : active.stage;
+      const actPeriods = orbitActive ? orbitInfo.periods.slice() : active.triad.slice();
+      const isStandalonePair = orbitActive ? false : Boolean(active.isStandalonePair);
+      const isParallelOrbit = orbitActive;
 
       const div20 = curDivs['20-35'];
       const div10 = curDivs['10-20'];
@@ -1808,7 +1889,7 @@
       if (side !== 0) {
         if (div20?.warn && div20.side === side) waveDecayState = 'WAVE2_DECAY_20_35';
         else if (div10?.warn && div10.side === side) waveDecayState = 'WAVE2_DECAY_10_20';
-        else if (div5?.warn && div5.side === side) {
+        else if (div5?.warn && div5.side === side && !orbitActive) {
           if (active.triadStr === '5-10-20' || ['Stage2_CorridorPullback', 'Stage2_MidPause', 'Stage4_SecondExpDecay', 'Chop_NoCarrier'].includes(actStage)) {
             waveDecayState = 'WAVE2_HANDOVER_5_10';
           }
@@ -1821,14 +1902,14 @@
             c.stage = 'Stage4_SecondExpDecay';
           }
         }
-        if (String(actStage).startsWith('Stage3')) actStage = 'Stage4_SecondExpDecay';
+        if (!orbitActive && String(actStage).startsWith('Stage3')) actStage = 'Stage4_SecondExpDecay';
       } else if (waveDecayState === 'WAVE2_DECAY_10_20') {
         for (const c of orderedCandidates) {
           if (['5-10-20', '10-20', '10-20-35'].includes(c.triadStr) && String(c.stage).startsWith('Stage3')) {
             c.stage = 'Stage4_SecondExpDecay';
           }
         }
-        if (['5-10-20', '10-20', '10-20-35'].includes(active.triadStr) && String(actStage).startsWith('Stage3')) {
+        if (!orbitActive && ['5-10-20', '10-20', '10-20-35'].includes(active.triadStr) && String(actStage).startsWith('Stage3')) {
           actStage = 'Stage4_SecondExpDecay';
         }
       }
@@ -1845,12 +1926,17 @@
       }
 
       const prevHasStage3 = i > 0 ? Boolean(rows[i - 1]?.hasStage3) : false;
-      const displayPeriods = (
-        casInfo.cascadeState === 'STATE_ARC_FAILED_SHIFT' &&
-        (active.triadStr === '5-10-20' || active.triadStr === '10-20-35' || actStage === 'Chop_NoCarrier')
-      )
-        ? [20, 35, 60]
-        : ((!hasStage3 && casInfo.cascadeState === 'STATE_ARC_BUILD') ? [10, 20, 35] : active.triad.slice());
+      let displayPeriods = actPeriods.slice();
+      if (!orbitActive) {
+        if (
+          casInfo.cascadeState === 'STATE_ARC_FAILED_SHIFT' &&
+          (active.triadStr === '5-10-20' || active.triadStr === '10-20-35' || actStage === 'Chop_NoCarrier')
+        ) {
+          displayPeriods = [20, 35, 60];
+        } else if (!hasStage3 && casInfo.cascadeState === 'STATE_ARC_BUILD') {
+          displayPeriods = [10, 20, 35];
+        }
+      }
       const displayTriadStr = displayPeriods.join('-');
 
       let opposingMacroMa = null;
@@ -1865,28 +1951,34 @@
       let highlightTriad = 'NONE';
       let overlapCount = 0;
       if (side !== 0) {
-        if (
-          casInfo.cascadeState === 'STATE_ARC_FAILED_SHIFT' ||
-          (!hasStage3 && casInfo.cascadeState === 'STATE_ARC_BUILD') ||
-          isStandalonePair
-        ) {
-          overlapTriads = [displayTriadStr];
+        if (orbitActive) {
+          overlapTriads = orbitPairs.slice();
+          highlightPeriods = actPeriods.slice();
+          highlightTriad = displayTriadStr;
+          overlapCount = orbitPairs.length;
         } else {
-          let targetStages;
-          if (hasStage3) targetStages = ['Stage3_Buy1_CorridorTurn', 'Stage3_Buy2_ReCrossResume', 'Stage1_ImpulseExpand'];
-          else if (actStage === 'Stage1_ImpulseExpand' || actStage === 'Stage2_CorridorPullback') targetStages = ['Stage1_ImpulseExpand', 'Stage2_CorridorPullback'];
-          else if (actStage === 'Stage4_ParallelOrbit') targetStages = ['Stage4_ParallelOrbit'];
-          else targetStages = [actStage];
-          overlapTriads = orderedCandidates
-            .filter(st => !st.isStandalonePair && Number(st.side || 0) === side && targetStages.includes(st.stage))
-            .map(st => st.triadStr);
-          if (displayTriadStr !== 'NONE' && !overlapTriads.includes(displayTriadStr)) overlapTriads.push(displayTriadStr);
+          if (
+            casInfo.cascadeState === 'STATE_ARC_FAILED_SHIFT' ||
+            (!hasStage3 && casInfo.cascadeState === 'STATE_ARC_BUILD') ||
+            isStandalonePair
+          ) {
+            overlapTriads = [displayTriadStr];
+          } else {
+            let targetStages;
+            if (hasStage3) targetStages = ['Stage3_Buy1_CorridorTurn', 'Stage3_Buy2_ReCrossResume', 'Stage1_ImpulseExpand'];
+            else if (actStage === 'Stage1_ImpulseExpand' || actStage === 'Stage2_CorridorPullback') targetStages = ['Stage1_ImpulseExpand', 'Stage2_CorridorPullback'];
+            else targetStages = [actStage];
+            overlapTriads = orderedCandidates
+              .filter(st => !st.isStandalonePair && Number(st.side || 0) === side && targetStages.includes(st.stage))
+              .map(st => st.triadStr);
+            if (displayTriadStr !== 'NONE' && !overlapTriads.includes(displayTriadStr)) overlapTriads.push(displayTriadStr);
+          }
+          const periodSet = new Set();
+          for (const ts of overlapTriads) for (const pStr of ts.split('-')) periodSet.add(Number(pStr));
+          highlightPeriods = periodSet.size ? Array.from(periodSet).sort((a, b) => a - b) : displayPeriods.slice();
+          highlightTriad = highlightPeriods.join('-');
+          overlapCount = overlapTriads.length;
         }
-        const periodSet = new Set();
-        for (const ts of overlapTriads) for (const pStr of ts.split('-')) periodSet.add(Number(pStr));
-        highlightPeriods = periodSet.size ? Array.from(periodSet).sort((a, b) => a - b) : displayPeriods.slice();
-        highlightTriad = highlightPeriods.join('-');
-        overlapCount = overlapTriads.length;
       }
 
       let wideCorridor = { pair: 'NONE', widthAtr: 0.0, dGapAtr: 0.0, expanding: false, isWide: false };
@@ -1939,7 +2031,8 @@
         waveDecayLabel: WAVE_DECAY_LABELS[waveDecayState],
         pairDivergences: curDivs,
         isStandalonePair,
-        isParallelOrbit: actStage === 'Stage4_ParallelOrbit',
+        isParallelOrbit,
+        orbitPairs,
         opposingMacroMa,
         decelOnsetIdx: casInfo.decelOnsetIdx,
         maRelation: casInfo.cascadeState,
@@ -1964,10 +2057,18 @@
       rows[i] = row;
       byTime.set(String(bar.time), row);
 
+      if (actStage !== 'Stage4_ParallelOrbit') maxOrbitInflectionLevel = 0;
       const pillSig = disp.badge
-        ? `${row.hasStage3 ? row.stage3Stage : (disp.kind === 'STAGE1' ? `S1_${overlapCount}` : (disp.kind === 'ORBIT' ? 'ORBIT' : ''))}|${row.cascadeState}|${row.waveDecayState}`
+        ? `${row.hasStage3 ? row.stage3Stage : (disp.kind === 'STAGE1' ? `S1_${overlapCount}` : (disp.kind === 'ORBIT' ? `ORBIT_${overlapCount}` : ''))}|${row.cascadeState}|${row.waveDecayState}`
         : '';
-      if (pillSig && pillSig !== prevPillSig) inflections.push(row);
+      if (disp.kind === 'ORBIT') {
+        if (disp.badge && overlapCount > maxOrbitInflectionLevel) {
+          inflections.push(row);
+          maxOrbitInflectionLevel = overlapCount;
+        }
+      } else if (pillSig && pillSig !== prevPillSig) {
+        inflections.push(row);
+      }
       prevPillSig = pillSig;
     }
 
@@ -2105,6 +2206,41 @@
 
     let out = `<defs><clipPath id="dynPlotClip" clipPathUnits="userSpaceOnUse"><rect x="0" y="0" width="${plotW}" height="${plotH}"></rect></clipPath></defs><g clip-path="url(#dynPlotClip)">`;
 
+    // Target segment highlight band (only when focusRange is set, e.g. jumping from Dynamic Pools)
+    if (state.focusRange && state.focusRange.startTime != null) {
+      const fStart = Number(state.focusRange.startTime);
+      let fEnd = Number(state.focusRange.endTime ?? fStart);
+      if (hideAfterLocked && lockTimeNum != null) fEnd = Math.min(fEnd, lockTimeNum);
+      if (!(hideAfterLocked && fStart > lockTimeNum)) {
+        const nearestBar = target => {
+          let best = tl.bars[0], bestDist = Infinity, bestIdx = 0;
+          for (let bi = 0; bi < tl.bars.length; bi++) {
+            const d = Math.abs(Number(tl.bars[bi].time) - target);
+            if (d < bestDist) { bestDist = d; best = tl.bars[bi]; bestIdx = bi; }
+          }
+          return { bar: best, idx: bestIdx };
+        };
+        const bStart = nearestBar(fStart);
+        const bEnd = nearestBar(fEnd);
+        const cxS = bStart.bar ? ts.timeToCoordinate(bStart.bar.time) : null;
+        const cxE = bEnd.bar ? ts.timeToCoordinate(bEnd.bar.time) : null;
+        const sFinite = cxS != null && Number.isFinite(Number(cxS));
+        const eFinite = cxE != null && Number.isFinite(Number(cxE));
+        if (sFinite || eFinite) {
+          let x1 = sFinite ? (Number(cxS) - halfBar) : (bStart.idx <= bEnd.idx ? 0 : plotW);
+          let x2 = eFinite ? (Number(cxE) + halfBar) : (bEnd.idx >= bStart.idx ? plotW : 0);
+          if (x1 > x2) { const tmp = x1; x1 = x2; x2 = tmp; }
+          if (x2 >= 0 && x1 <= plotW) {
+            const bx = Math.max(0, x1);
+            const bw = Math.max(Math.max(4, barSpacing), Math.min(plotW, x2) - bx);
+            if (bw > 0) {
+              out += `<rect class="dyn-focus-band" x="${bx.toFixed(1)}" y="6" width="${bw.toFixed(1)}" height="${Math.max(12, plotH - 16).toFixed(1)}" fill="rgba(37, 99, 235, 0.09)" stroke="#2563eb" stroke-width="1" stroke-dasharray="4 3"></rect>`;
+            }
+          }
+        }
+      }
+    }
+
     // Track 1 (stage/trend ribbon) & Track 2 (MA10xMA20 cascade risk ribbon)
     for (let i = 0; i < tl.rows.length; i++) {
       const r = tl.rows[i];
@@ -2138,7 +2274,11 @@
       const px = Math.max(2, Math.min(plotW - pillW - 2, xCenter - pillW / 2));
       candPills.push({ row: r, meta, px, pillW, xCenter });
     }
-    candPills.sort((a, b) => (a.row.pillPriority - b.row.pillPriority) || (a.row.index - b.row.index));
+    candPills.sort((a, b) => {
+      const aLock = state.lockedTime != null && String(a.row.time) === String(state.lockedTime) ? 0 : 1;
+      const bLock = state.lockedTime != null && String(b.row.time) === String(state.lockedTime) ? 0 : 1;
+      return (aLock - bLock) || (a.row.pillPriority - b.row.pillPriority) || (a.row.index - b.row.index);
+    });
 
     const taken = collectOccupiedRects();
     const laneYs = [plotH - 28, plotH - 46].filter(y => y >= 8);
@@ -2164,9 +2304,39 @@
       const w2Tip = (r.waveDecayState && r.waveDecayState !== 'NONE') ? ` + ${WAVE_DECAY_LABELS[r.waveDecayState] || r.waveDecayState}` : '';
       const tip = `${r.fullBadge || r.badge} · ${r.stage}${r.cascadeState !== 'NEUTRAL' ? ' + ' + r.cascadeLabel : ''}${w2Tip} · 点击锁定`;
       if (state.lockedTime == null || isActive) {
-        out += `<line class="dyn-pill-guide" x1="${p.xCenter.toFixed(1)}" x2="${p.xCenter.toFixed(1)}" y1="10" y2="${p.py.toFixed(1)}" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3 3" opacity="0.65"></line>`;
+        out += `<line class="dyn-pill-guide" x1="${p.xCenter.toFixed(1)}" x2="${p.xCenter.toFixed(1)}" y1="10" y2="${p.py.toFixed(1)}" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3 3" opacity="${isActive ? '0.95' : '0.65'}"></line>`;
       }
-      out += `<g class="dyn-pill${isActive ? ' active' : ''}" data-dyn-pill-time="${esc(r.time)}" data-dyn-kind="${esc(r.kind)}" data-dyn-stage3="${r.hasStage3 ? '1' : '0'}" data-dyn-cascade="${esc(r.cascadeState)}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title><rect x="${p.px.toFixed(1)}" y="${p.py.toFixed(1)}" width="${p.pillW}" height="15" rx="3" fill="${meta.bg}" stroke="${meta.border}" stroke-width="${isActive ? '1.8' : '1'}"></rect><text x="${(p.px + p.pillW / 2).toFixed(1)}" y="${(p.py + 10.5).toFixed(1)}" text-anchor="middle" fill="${meta.text}">${esc(r.badge)}</text></g>`;
+      out += `<g class="dyn-pill${isActive ? ' active' : ''}" data-dyn-pill-time="${esc(r.time)}" data-dyn-kind="${esc(r.kind)}" data-dyn-stage3="${r.hasStage3 ? '1' : '0'}" data-dyn-cascade="${esc(r.cascadeState)}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title><rect x="${p.px.toFixed(1)}" y="${p.py.toFixed(1)}" width="${p.pillW}" height="15" rx="3" fill="${meta.bg}" stroke="${meta.border}" stroke-width="${isActive ? '2.4' : '1'}"></rect><text x="${(p.px + p.pillW / 2).toFixed(1)}" y="${(p.py + 10.5).toFixed(1)}" text-anchor="middle" fill="${meta.text}">${esc(r.badge)}</text></g>`;
+      if (isActive) {
+        out += `<rect class="dyn-pill-ring" x="${(p.px - 2).toFixed(1)}" y="${(p.py - 2).toFixed(1)}" width="${(p.pillW + 4).toFixed(1)}" height="19" rx="4" fill="none" stroke="#2563eb" stroke-width="1.6" pointer-events="none"></rect>`;
+      }
+    }
+
+    // Fallback forced capsule when locked from Pools on a bar with no native inflection badge (e.g. S1 / S2 / standalone)
+    if (
+      state.lockedTime != null &&
+      state.focusRange != null &&
+      !placed.some(p => String(p.row.time) === String(state.lockedTime)) &&
+      laneYs.length > 0
+    ) {
+      const forcedRow = tl.byTime.get(String(state.lockedTime)) || activeBarRow(tl);
+      if (forcedRow && !(hideAfterLocked && Number(forcedRow.time) > lockTimeNum)) {
+        const cxF = ts.timeToCoordinate(forcedRow.time);
+        if (cxF != null && Number.isFinite(Number(cxF))) {
+          const xCenter = Number(cxF);
+          if (xCenter >= 2 && xCenter <= plotW - 2) {
+            const labelText = forcedRow.badge || state.focusRange.badgeText || (KIND_META[forcedRow.kind]?.label) || forcedRow.stage || '选中';
+            const fMeta = state.focusRange.badgeStyle || KIND_META[forcedRow.kind] || KIND_META.NEUTRAL;
+            const pillW = estimatePillWidth(labelText);
+            const px = Math.max(2, Math.min(plotW - pillW - 2, xCenter - pillW / 2));
+            const py = laneYs.find(ly => !taken.some(t => rectsOverlap([px, ly, pillW, 15], t, 3))) ?? laneYs[0];
+            const tip = `${labelText} · ${forcedRow.stage || ''} · 已选中进入K线`;
+            out += `<line class="dyn-pill-guide" x1="${xCenter.toFixed(1)}" x2="${xCenter.toFixed(1)}" y1="10" y2="${py.toFixed(1)}" stroke="#60a5fa" stroke-width="1" stroke-dasharray="3 3" opacity="0.95"></line>`;
+            out += `<g class="dyn-pill active dyn-pill-forced" data-dyn-pill-time="${esc(forcedRow.time)}" data-dyn-kind="${esc(forcedRow.kind || 'NEUTRAL')}" data-dyn-stage3="${forcedRow.hasStage3 ? '1' : '0'}" data-dyn-cascade="${esc(forcedRow.cascadeState || 'NEUTRAL')}" tabindex="0" role="button" aria-label="${esc(tip)}"><title>${esc(tip)}</title><rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${pillW}" height="15" rx="3" fill="${esc(fMeta.bg)}" stroke="${esc(fMeta.border)}" stroke-width="2.4"></rect><text x="${(px + pillW / 2).toFixed(1)}" y="${(py + 10.5).toFixed(1)}" text-anchor="middle" fill="${esc(fMeta.text)}">${esc(labelText)}</text></g>`;
+            out += `<rect class="dyn-pill-ring" x="${(px - 2).toFixed(1)}" y="${(py - 2).toFixed(1)}" width="${(pillW + 4).toFixed(1)}" height="19" rx="4" fill="none" stroke="#2563eb" stroke-width="1.6" pointer-events="none"></rect>`;
+          }
+        }
+      }
     }
 
     // Active bar t marker + strictly slot-contained t+1 critical ticks (hidden during blind-hide lock)
@@ -2262,6 +2432,13 @@
     const w2 = act.waveDecayState || 'NONE';
     if (w2 === 'WAVE2_DECAY_20_35') return `20×35大周期二段衰减背离，高危离场信号（停新仓、防主波翻转）${wideSuffix}${macroWarnSuffix}`;
     if (w2 === 'WAVE2_DECAY_10_20') return `10×20二段衰减背离：二段推进力度衰减且回撤吞半，谨防假延续与中线撤离${wideSuffix}${macroWarnSuffix}`;
+    if (act.cascadeState === 'STATE_C_MA10_REVERSED') return `MA10已逆向拐头，谨防趋势转弱（空仓观望）${wideSuffix}${macroWarnSuffix}`;
+    if (act.cascadeState === 'STATE_C_CASCADE_DECEL') return `MA5→10→20三级减速且10-20缩口，高危快退${wideSuffix}${macroWarnSuffix}`;
+    if (act.isParallelOrbit) {
+      const ovTxt = act.overlapCount >= 2 && Array.isArray(act.overlapTriads) ? `（${act.overlapTriads.join(' + ')} · ${act.overlapCount}重轨道提权）` : '';
+      if (act.hasStage3) return `平行轨道顺势回踩重启（${hlTriad}轨道托底 + S3合流）${ovTxt}${wideSuffix}${macroWarnSuffix}`;
+      return `平行轨道 ${hlTriad} 同向平行推进，轨距平稳且MA10守轨（顺轨持仓/回踩关注S3）${ovTxt}${wideSuffix}${macroWarnSuffix}`;
+    }
     if (act.hasStage3) return `回踩走廊后同向重启（${hlTriad}${isStandalone ? '双线共振' : (periods.length > 3 ? `${periods.length}线重叠共振` : '三线共振')}）${overlapSuffix}${wideSuffix}${macroWarnSuffix}`;
     if (w2 === 'WAVE2_HANDOVER_5_10') return `5×10二段衰减移交：快级动能衰退（5-10-20已停S3），转观察10-20级别支撑${wideSuffix}${macroWarnSuffix}`;
     if (act.cascadeState === 'STATE_ARC_FAILED_SHIFT') return `MA35减速致10-20-35成弧失败，转观察35-60是否成弧（或等MA35再向趋势加速后回看20-35）${wideSuffix}${macroWarnSuffix}`;
@@ -2271,13 +2448,10 @@
         : 'MA10已穿MA20，正拉动MA20拐头成弧（关注10-20-35蓄势）';
       return `${base}${wideSuffix}${macroWarnSuffix}`;
     }
-    if (act.cascadeState === 'STATE_C_MA10_REVERSED') return `MA10已逆向拐头，谨防趋势转弱（空仓观望）${wideSuffix}${macroWarnSuffix}`;
-    if (act.cascadeState === 'STATE_C_CASCADE_DECEL') return `MA5→10→20三级减速且10-20缩口，高危快退${wideSuffix}${macroWarnSuffix}`;
     if (act.cascadeState === 'STATE_B_SLOW_THEN_FAST') return `MA20减速后快线急冲，慎追防最后一波${wideSuffix}${macroWarnSuffix}`;
     if (act.cascadeState === 'STATE_A_FAST_SLOW_UP') return `快线微缓但MA20与慢线仍稳步推进（良性）${overlapSuffix}${wideSuffix}${macroWarnSuffix}`;
     if (act.stage === 'Stage2_CorridorPullback') return `价格回踩${hlTriad}${isStandalone ? '双线' : ''}走廊蓄势${overlapSuffix}${wideSuffix}${macroWarnSuffix}`;
     if (act.stage === 'Stage1_ImpulseExpand') return `${hlTriad}${lineType}顺势拉开${overlapSuffix}${wideSuffix}${macroWarnSuffix}`;
-    if (act.stage === 'Stage4_ParallelOrbit') return `${lineType} ${hlTriad} 同向平行推进，轨距平稳且未破慢轨（顺轨持仓/回踩快轨关注S3）${overlapSuffix}${wideSuffix}${macroWarnSuffix}`;
     if (act.stage === 'Stage4_CruiseOrbit') return `${lineType} ${hlTriad} 顺势过渡巡航，间距调整中${overlapSuffix}${wideSuffix}${macroWarnSuffix}`;
     return `均线纠缠或暂缺清晰载体${wideSuffix}`;
   }
@@ -2332,7 +2506,9 @@
     const summaryTxt = plainSummary(act);
     const periods = (Array.isArray(act.highlightPeriods) && act.highlightPeriods.length) ? act.highlightPeriods : act.triad;
     const hlTriad = (act.highlightTriad && act.highlightTriad !== 'NONE') ? act.highlightTriad : act.triad.join('-');
-    const linePrefix = act.isStandalonePair ? '双线' : (periods.length > 3 ? `${periods.length}线共振` : '三线');
+    const linePrefix = act.isParallelOrbit
+      ? (act.overlapCount >= 2 ? `${act.overlapCount}重轨道` : '双线轨道')
+      : (act.isStandalonePair ? '双线' : (periods.length > 3 ? `${periods.length}线共振` : '三线'));
     const w2Txt = (act.waveDecayState && act.waveDecayState !== 'NONE') ? ` · ${WAVE_DECAY_LABELS[act.waveDecayState] || act.waveDecayState}` : '';
     const macroTxt = act.opposingMacroMa ? ` · 逆MA${act.opposingMacroMa}` : '';
     const techTip = `${linePrefix} ${hlTriad} · 连续 N*=${act.nStar} · 慢损 ${act.maxBrokenCarrierDepth} · ${slopeTxt}${w2Txt}${macroTxt}`;
@@ -2344,7 +2520,7 @@
     el.hidden = false;
     el.innerHTML = `
       <div class="mr-banner-row mr-banner-top">
-        <div class="mr-banner-info">
+        <div class="mr-banner-info dyn-banner-copy" role="button" tabindex="0" title="点击复制完整动态状态信息" aria-label="复制完整动态状态信息">
           <span class="dyn-badge" style="background:${meta.bg};color:${meta.text};border-color:${meta.border}">${esc(badgeLabel)}</span>
           <strong>${dirTxt}${esc(headSuffix)} ${esc(timeStr)}</strong>
           <span class="mr-banner-meta" title="${esc(techTip)}">${linePrefix} <code>${esc(hlTriad)}</code> · ${esc(summaryTxt)}</span>
@@ -2495,20 +2671,23 @@
     const cas = String(c.cascade_state || 'NEUTRAL');
     const w2 = String(c.wave_decay_state || 'NONE');
     const hasS3 = Boolean(c.has_stage3 || st.includes('Stage3'));
+    const isOrb = st === 'Stage4_ParallelOrbit' || Boolean(c.is_parallel_orbit);
+    const oc = Number(c.overlap_count || 0);
     const dirCh = c.side === 'LONG' ? '多' : (c.side === 'SHORT' ? '空' : '平');
     let cls = 'neu', txt = dirCh;
     if (w2 === 'WAVE2_DECAY_20_35') { cls = 'w2d'; txt = `${dirCh}🛑20×35`; }
     else if (w2 === 'WAVE2_DECAY_10_20') { cls = 'w2d'; txt = `${dirCh}🟠10×20`; }
+    else if (hasS3 && isOrb && !cas.startsWith('STATE_C') && cas !== 'STATE_B_SLOW_THEN_FAST') { cls = 'orb'; txt = `${dirCh}🟦${oc >= 2 ? oc : ''}★`; }
     else if (hasS3 && cas === 'STATE_B_SLOW_THEN_FAST') { cls = 's3b'; txt = `${dirCh}★B`; }
     else if (hasS3) { cls = 's3'; txt = `${dirCh}★`; }
     else if (cas.startsWith('STATE_C')) { cls = 'dec'; txt = cas === 'STATE_C_MA10_REVERSED' ? `${dirCh}10逆` : `${dirCh}C`; }
+    else if (isOrb) { cls = 'orb'; txt = `${dirCh}🟦轨${oc >= 2 ? oc : ''}`; }
     else if (cas === 'STATE_B_SLOW_THEN_FAST') { cls = 's3b'; txt = `${dirCh}🟠B`; }
     else if (w2 === 'WAVE2_HANDOVER_5_10') { cls = 'orb'; txt = `${dirCh}🔄5×10`; }
     else if (cas === 'STATE_A_FAST_SLOW_UP') { cls = 's1'; txt = `${dirCh}🟢A`; }
     else if (st.includes('Decay')) { cls = 'dec'; txt = `${dirCh}⚠`; }
     else if (st.includes('Stage2')) { cls = 's2'; txt = `${dirCh}S2`; }
     else if (st.includes('Stage1')) { cls = 's1'; txt = `${dirCh}S1`; }
-    else if (st === 'Stage4_ParallelOrbit' || c.is_parallel_orbit) { cls = 'orb'; txt = `${dirCh}🟦轨`; }
     else if (st.includes('Orbit')) { cls = 'orb'; txt = `${dirCh}🔹渡`; }
     const title = `${sym} ${tf} | ${c.last_time || ''} | ${st} | ${cas}${w2 !== 'NONE' ? ' | ' + w2 : ''} | N*=${c.continuous_active_depth_N_star ?? '-'} brk=${c.max_broken_carrier_depth ?? '-'}`;
     return `<td><button type="button" class="dyn-cell ${cls}" data-dyn-sym="${esc(sym)}" data-dyn-tf="${esc(tf)}" title="${esc(title)}">${esc(txt)}</button></td>`;
@@ -2572,18 +2751,19 @@
 
     const isFrozen = ['v1', 'v2', 'v3'].includes(state.matrixVersion);
     el.innerHTML = `
-      <div class="panel-head">
-        <div><span class="eyebrow">DYNAMIC STATE MATRIX (${esc(state.matrixVersion)})</span><h2>🌀 动态状态矩阵</h2></div>
-        <div class="panel-head-actions">
-          <select id="dynMatrixVersion" aria-label="矩阵版本">
-            <option value="v4"${state.matrixVersion === 'v4' ? ' selected' : ''}>v4 (现行)</option>
-            <option value="v3"${state.matrixVersion === 'v3' ? ' selected' : ''}>v3 (冻结)</option>
-            <option value="v2"${state.matrixVersion === 'v2' ? ' selected' : ''}>v2 (冻结)</option>
-            <option value="v1"${state.matrixVersion === 'v1' ? ' selected' : ''}>v1 (冻结)</option>
-          </select>
-          <button type="button" class="quiet-btn" id="dynBackToContractsBtn">📦 合约</button>
-          <button type="button" class="quiet-btn" id="dynRefreshMatrixBtn" ${isFrozen ? 'disabled title="冻结版本只读"' : ''}>↻</button>
-        </div>
+      <div class="panel-head contracts-view-head"><nav class="contracts-view-switch" aria-label="左侧面板">
+        <button type="button" id="dynBackToContractsBtn">合约</button>
+        <button type="button" class="active" aria-current="page">矩阵</button>
+        <button type="button" id="dynToSignalsBtn">信号</button>
+      </nav></div>
+      <div class="sidebar-secondary-actions">
+        <select id="dynMatrixVersion" aria-label="矩阵版本">
+          <option value="v4"${state.matrixVersion === 'v4' ? ' selected' : ''}>v4 (现行)</option>
+          <option value="v3"${state.matrixVersion === 'v3' ? ' selected' : ''}>v3 (冻结)</option>
+          <option value="v2"${state.matrixVersion === 'v2' ? ' selected' : ''}>v2 (冻结)</option>
+          <option value="v1"${state.matrixVersion === 'v1' ? ' selected' : ''}>v1 (冻结)</option>
+        </select>
+        <button type="button" class="quiet-btn" id="dynRefreshMatrixBtn" ${isFrozen ? 'disabled title="冻结版本只读"' : ''}>↻</button>
       </div>
       <div class="dyn-filters">
         ${filterBtn('ALL', '全部')}
@@ -2626,11 +2806,11 @@
     }
   }
 
-  function setPanelOpen(open) {
-    state.panelOpen = Boolean(open);
-    if (state.panelOpen && root.ModelReviewUI?.isActive?.()) {
-      void root.ModelReviewUI.exit?.();
+  async function setPanelOpen(open) {
+    if (open && root.ModelReviewUI?.state?.on) {
+      if (!(await root.ModelReviewUI.exit())) return false;
     }
+    state.panelOpen = Boolean(open);
     $('workspaceLayout')?.classList?.toggle('dynamic-matrix-mode', state.panelOpen);
     const panel = $('dynamicMatrixPanel');
     if (panel) panel.hidden = !state.panelOpen;
@@ -2638,6 +2818,7 @@
       renderMatrixPanel();
       if (!state.matrixData && !state.matrixError) void fetchMatrix(false);
     }
+    return true;
   }
 
   function setBlindHideFuture(val) {
@@ -2648,7 +2829,40 @@
   function setLockedTime(t) {
     saveTypedNoteToBar();
     state.lockedTime = t == null ? null : Number(t);
+    if (state.lockedTime == null) state.focusRange = null;
     drawOverlay();
+  }
+
+  function setFocusRange(startTime, endTime, meta = null) {
+    if (startTime == null) {
+      state.focusRange = null;
+    } else {
+      const st = Number(startTime);
+      const et = endTime == null ? st : Number(endTime);
+      state.focusRange = {
+        startTime: Number.isFinite(st) ? st : startTime,
+        endTime: Number.isFinite(et) ? et : st,
+        badgeText: meta?.badgeText ? String(meta.badgeText) : '',
+        badgeStyle: meta?.badgeStyle && typeof meta.badgeStyle === 'object' ? { ...meta.badgeStyle } : null,
+      };
+    }
+    drawOverlay();
+  }
+
+  function resolveFocusPillTime(startTime, endTime) {
+    const tl = ensureTimeline();
+    if (!tl || !tl.inflections.length || startTime == null) return startTime;
+    const sNum = Number(startTime);
+    const eNum = endTime == null ? sNum : Number(endTime);
+    const exact = tl.inflections.find(r => r.badge && String(r.time) === String(startTime));
+    if (exact) return exact.time;
+    if (Number.isFinite(sNum) && Number.isFinite(eNum)) {
+      const lo = Math.min(sNum, eNum);
+      const hi = Math.max(sNum, eNum);
+      const inSpan = tl.inflections.find(r => r.badge && Number(r.time) >= lo && Number(r.time) <= hi);
+      if (inSpan) return inSpan.time;
+    }
+    return startTime;
   }
 
   function bindEvents() {
@@ -2663,6 +2877,7 @@
       saveTypedNoteToBar();
       const t = pill.dataset.dynPillTime;
       state.lockedTime = (state.lockedTime != null && String(state.lockedTime) === String(t)) ? null : Number(t);
+      if (state.lockedTime == null) state.focusRange = null;
       drawOverlay();
     });
 
@@ -2677,11 +2892,38 @@
       }
     });
 
+    const copyBannerInfo = async info => {
+      const text = info.textContent.replace(/\s+/g, ' ').trim();
+      let copied = false;
+      try { await root.navigator.clipboard.writeText(text); copied = true; }
+      catch (_) {
+        const input = document.createElement('textarea');
+        const focus = document.activeElement;
+        input.value = text;
+        input.setAttribute('readonly', '');
+        input.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        document.body.appendChild(input);
+        try { input.select(); copied = Boolean(document.execCommand?.('copy')); }
+        catch (_) { copied = false; }
+        finally { input.remove(); focus?.focus?.({ preventScroll: true }); }
+      }
+      toast(copied ? '已复制动态状态信息' : '复制失败，请手动选择文字复制');
+    };
+    $('dynamicStateBanner')?.addEventListener('keydown', e => {
+      const info = e.target?.closest?.('.dyn-banner-copy');
+      if (info && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); e.stopPropagation(); void copyBannerInfo(info);
+      }
+    });
     $('dynamicStateBanner')?.addEventListener('click', e => {
+      const info = e.target?.closest?.('.dyn-banner-copy');
+      if (info) { void copyBannerInfo(info); return; }
       if (e.target?.id === 'dynLockToggleBtn') {
         saveTypedNoteToBar();
-        if (state.lockedTime != null) state.lockedTime = null;
-        else {
+        if (state.lockedTime != null) {
+          state.lockedTime = null;
+          state.focusRange = null;
+        } else {
           const tl = ensureTimeline();
           const act = activeBarRow(tl);
           if (act) state.lockedTime = act.time;
@@ -2734,7 +2976,8 @@
     });
 
     $('dynamicMatrixPanel')?.addEventListener('click', async e => {
-      if (e.target?.id === 'dynBackToContractsBtn') { setPanelOpen(false); return; }
+      if (e.target?.id === 'dynBackToContractsBtn') { void setPanelOpen(false); return; }
+      if (e.target?.id === 'dynToSignalsBtn') { void root.ModelReviewUI?.enter?.(); return; }
       if (e.target?.id === 'dynRefreshMatrixBtn') { void fetchMatrix(true); return; }
       const fb = e.target?.closest?.('[data-dyn-filter]');
       if (fb) { state.filter = fb.dataset.dynFilter; renderMatrixPanel(); return; }
@@ -2762,6 +3005,7 @@
       if (e.key === 'Escape' && state.lockedTime != null) {
         saveTypedNoteToBar();
         state.lockedTime = null;
+        state.focusRange = null;
         drawOverlay();
       }
     });
@@ -2781,6 +3025,7 @@
     state.cachedKey = '';
     state.cachedTimeline = null;
     state.lockedTime = null;
+    state.focusRange = null;
     state.hoverTime = null;
     state.activeBarKey = '';
     state.lastUnderlaySig = '';
@@ -2804,6 +3049,8 @@
     setPanelOpen,
     setBlindHideFuture,
     setLockedTime,
+    setFocusRange,
+    resolveFocusPillTime,
     renderBanner,
     renderMatrixPanel,
     KIND_META,

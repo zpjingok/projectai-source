@@ -53,13 +53,13 @@ from .v3_engine import (
 
 VERSION = "v4"
 STANDALONE_PAIRS: Tuple[Tuple[int, int], ...] = ((10, 20), (20, 35))
+ORBIT_PAIRS: Tuple[Tuple[int, int], ...] = ((20, 35), (35, 50), (50, 60))
 DIV_PAIRS: Tuple[Tuple[int, int, int], ...] = ((5, 10, 3), (10, 20, 5), (20, 35, 10))
 
 STAGE_PRIORITY_V4: Tuple[str, ...] = (
     "Stage3_Buy1_CorridorTurn",
     "Stage3_Buy2_ReCrossResume",
     "Stage2_CorridorPullback",
-    "Stage4_ParallelOrbit",
     "Stage1_ImpulseExpand",
     "Stage4_CruiseOrbit",
     "Stage4_SecondExpDecay",
@@ -74,39 +74,85 @@ WAVE_DECAY_LABELS: Dict[str, str] = {
 }
 
 
-def eval_orbit_rail_v4(
+def _update_orbit_trackers_v4(
+    orbit_trackers: Dict[Tuple[int, int], Dict[str, Any]],
     closes: Sequence[float],
     smas: Dict[int, Sequence[float]],
-    atrs: Sequence[float],
-    seg_lens: Sequence[int],
+    emas: Dict[int, Sequence[float]],
+    atr: float,
+    sl: int,
     idx: int,
-    side: int,
-    rail_fast: int,
-    rail_slow: int,
-    win_len: int,
-) -> bool:
-    """无额外窗口常数的因果平行轨道校验：近 win_len(随快线周期缩放) 根守轨、斜率平行、轨距极差可控."""
-    w = max(3, min(win_len, seg_lens[idx] - 1))
-    if idx < w or not _finite(atrs[idx]) or atrs[idx] <= 0:
-        return False
-    d1 = side * (smas[rail_fast][idx] - smas[rail_fast][idx - 1])
-    d2 = side * (smas[rail_slow][idx] - smas[rail_slow][idx - 1])
-    if d1 <= 0 or d2 <= 0:
-        return False
-    if min(d1, d2) / max(d1, d2) < 0.45:
-        return False
-    gaps: List[float] = []
-    for k in range(idx - w + 1, idx + 1):
-        if not _finite(smas[rail_fast][k], smas[rail_slow][k], closes[k]):
-            return False
-        g = side * (smas[rail_fast][k] - smas[rail_slow][k])
-        if g <= 0 or side * (closes[k] - smas[rail_slow][k]) <= 0:
-            return False
-        gaps.append(g)
-    mean_g = sum(gaps) / len(gaps)
-    if mean_g < 0.30 * atrs[idx]:
-        return False
-    return (max(gaps) - min(gaps)) / mean_g <= 0.32
+) -> Dict[str, Any]:
+    """严格因果平行轨道双线跟踪算子（仅开放 20-35 / 35-50 / 50-60 并支持重叠提权）.
+
+    设计要点（对齐 9 段正例 + 消除 OI701 1d 2026-05-28 箱体倒排误判）：
+    1. 强迫上游均线从 MA10 起严格顺排且目标轨与前置慢线同向推进，防止高阶均线（如 60-120）在短中均线纠缠时谎报轨道；
+    2. 最小轨距按理论线性斜率差 (p2-p1)/p2 比例缩放，单根轨距变化率 |d_gap|/ATR 与双轨斜率比控制平行稳定度；
+    3. 遇 gap_before (sl==1) 或断档立即归零重置，不引入前视或固定非对齐窗口魔数。
+    """
+    if sl == 1:
+        for st in orbit_trackers.values():
+            st["side"] = 0
+            st["run"] = 0
+
+    active_pairs: List[str] = []
+    orbit_side = 0
+    for p1, p2 in ORBIT_PAIRS:
+        st = orbit_trackers[(p1, p2)]
+        if (
+            idx < p2 + 2
+            or sl < p2
+            or not _finite(
+                smas[10][idx], smas[20][idx], smas[35][idx], smas[p1][idx], smas[p2][idx],
+                smas[20][idx - 1], smas[35][idx - 1], smas[p1][idx - 1], smas[p2][idx - 1],
+                emas[p1][idx], emas[p1][idx - 1], emas[p2][idx], emas[p2][idx - 1], atr,
+            )
+            or atr <= 0
+        ):
+            st["side"] = 0
+            st["run"] = 0
+            continue
+
+        raw_g = smas[p1][idx] - smas[p2][idx]
+        s = 1 if raw_g > 0 else (-1 if raw_g < 0 else 0)
+        if s == 0:
+            st["side"] = 0
+            st["run"] = 0
+            continue
+
+        chain = [10, 20, 35] + ([50] if p2 >= 50 else []) + ([60] if p2 >= 60 else [])
+        stack_ok = all(s * (smas[chain[k]][idx] - smas[chain[k + 1]][idx]) > 0 for k in range(len(chain) - 1))
+        slopes_ok = all(s * (smas[p][idx] - smas[p][idx - 1]) > 0 for p in chain[1:]) and (
+            s * (emas[p2][idx] - emas[p2][idx - 1]) > 0
+        )
+        min_gap_atr = max(0.22, 1.0 * (p2 - p1) / float(p2))
+        g_atr = abs(raw_g) / atr
+        c_ok = (s * (closes[idx] - smas[35][idx]) > 0) and (s * (closes[idx] - smas[20][idx]) >= -0.35 * atr)
+
+        step_ok = stack_ok and slopes_ok and c_ok and (g_atr >= min_gap_atr)
+        if step_ok and s == st["side"]:
+            st["run"] += 1
+        elif step_ok:
+            st["side"] = s
+            st["run"] = 1
+        else:
+            st["side"] = 0
+            st["run"] = 0
+
+        if st["run"] >= 5:
+            d1 = s * (smas[p1][idx] - smas[p1][idx - 1])
+            d2 = s * (smas[p2][idx] - smas[p2][idx - 1])
+            de1 = s * (emas[p1][idx] - emas[p1][idx - 1])
+            ratio = min(d1, d2) / max(d1, d2)
+            dg_atr = abs((smas[p1][idx] - smas[p2][idx]) - (smas[p1][idx - 1] - smas[p2][idx - 1])) / atr
+            max_dg = 0.25 * ((p2 - p1) / 15.0) + 0.05
+            if ratio >= 0.25 and dg_atr <= max_dg and (de1 > 0 or g_atr >= 1.6 * min_gap_atr):
+                if orbit_side == 0 or orbit_side == s:
+                    orbit_side = s
+                    active_pairs.append(f"{p1}-{p2}")
+
+    periods = sorted({int(x) for ps in active_pairs for x in ps.split("-")})
+    return {"side": orbit_side, "pairs": active_pairs, "periods": periods, "count": len(active_pairs)}
 
 
 def _carrier_ok_at_v4(
@@ -344,18 +390,6 @@ def evaluate_triad_at_v4(
         if dm0 < dm1 < dm2 and (dem0 <= dem1 or dm0 < 0.55 * dm2):
             m_stalling_2bars = True
 
-    atr_ok = _finite(atrs[idx]) and atrs[idx] > 0
-    is_parallel_orbit = (
-        atr_ok
-        and carrier_run >= f
-        and gap_fm_now > 0
-        and gap_ms_now > 0
-        and (
-            eval_orbit_rail_v4(closes, smas, atrs, seg_lens, idx, side, m, s, f)
-            or eval_orbit_rail_v4(closes, smas, atrs, seg_lens, idx, side, f, m, f)
-        )
-    )
-
     if f_pulling_back_now or in_corridor_now:
         if (
             in_corridor_now
@@ -397,14 +431,10 @@ def evaluate_triad_at_v4(
                 stage = "Stage4_SecondExpDecay"
             else:
                 stage = "Stage3_Buy2_ReCrossResume"
-        elif is_parallel_orbit and atr_ok and abs(gap_fs_now - gap_fs_prev) <= 0.12 * atrs[idx]:
-            stage = "Stage4_ParallelOrbit"
         elif s1_slopes_ok and gap_fs_now > gap_fs_prev and gap_ms_now > 0:
             stage = "Stage1_ImpulseExpand"
         elif side * dma_f_now > 0 and side * dma_m_now > 0 and gap_ms_now > 0:
-            if is_parallel_orbit:
-                stage = "Stage4_ParallelOrbit"
-            elif curr_df < 0.65 * prev_df_peak and gap_fm_now < gap_fm_prev:
+            if curr_df < 0.65 * prev_df_peak and gap_fm_now < gap_fm_prev:
                 stage = "Stage4_SecondExpDecay"
             else:
                 stage = "Stage4_CruiseOrbit"
@@ -420,7 +450,7 @@ def evaluate_triad_at_v4(
         "side": side,
         "stage": stage,
         "is_standalone_pair": False,
-        "is_parallel_orbit": stage == "Stage4_ParallelOrbit",
+        "is_parallel_orbit": False,
     }
 
 
@@ -519,8 +549,6 @@ def evaluate_standalone_pair_at_v4(
     fm_reexpand = gap_fm > gap_fm_prev or side * ((ema_f[idx] - ema_f[idx - 1]) - (ema_m[idx] - ema_m[idx - 1])) > 0
     if (had_pb or had_tight_flag) and d3 > 0 and d5 > 0 and df > 0 and fm_reexpand:
         stage = "Stage3_Buy2_ReCrossResume"
-    elif eval_orbit_rail_v4(closes, smas, atrs, seg_lens, idx, side, f, m, f) and abs(gap_fm - gap_fm_prev) <= 0.10 * atr:
-        stage = "Stage4_ParallelOrbit"
     elif d3 > 0 and d5 > 0 and df > 0 and gap_fm > gap_fm_prev:
         stage = "Stage1_ImpulseExpand"
     else:
@@ -535,7 +563,7 @@ def evaluate_standalone_pair_at_v4(
         "side": side,
         "stage": stage,
         "is_standalone_pair": True,
-        "is_parallel_orbit": stage == "Stage4_ParallelOrbit",
+        "is_parallel_orbit": False,
     }
 
 
@@ -922,6 +950,7 @@ def _insufficient_row_v4(idx: int, bar: Dict[str, Any], close_val: float, atr_va
         "pair_divergences": {},
         "is_standalone_pair": False,
         "is_parallel_orbit": False,
+        "orbit_pairs": [],
         "opposing_macro_ma": None,
         "decel_onset_idx": None,
         "slopes": {},
@@ -953,6 +982,7 @@ def analyze_timeline_v4(bars: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
         (f, m): {"side": 0, "pk_gap": 0.0, "pk_df": 0.0, "pk_def": 0.0, "sh": 0, "saw_p": False, "w2": False}
         for f, m, _ in DIV_PAIRS
     }
+    orbit_trackers: Dict[Tuple[int, int], Dict[str, Any]] = {p: {"side": 0, "run": 0} for p in ORBIT_PAIRS}
 
     rows: List[Dict[str, Any]] = []
     for idx in range(n):
@@ -964,6 +994,8 @@ def analyze_timeline_v4(bars: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 st.update({"side": 0, "pk_gap": 0.0})
             for st in div_trackers.values():
                 st.update({"side": 0, "pk_gap": 0.0, "pk_df": 0.0, "pk_def": 0.0, "sh": 0, "saw_p": False, "w2": False})
+            for st in orbit_trackers.values():
+                st.update({"side": 0, "run": 0})
 
         for f, m in STANDALONE_PAIRS:
             pst = pair_peaks[(f, m)]
@@ -980,6 +1012,7 @@ def analyze_timeline_v4(bars: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
                     pst["pk_gap"] = max(float(pst["pk_gap"]), abs(raw_g))
 
         cur_divs = _update_div_trackers_v4(div_trackers, closes, smas, emas, atr, sl, idx)
+        orbit_info = _update_orbit_trackers_v4(orbit_trackers, closes, smas, emas, atr, sl, idx)
 
         if idx < 25 or sl < 20 or not _finite(smas[20][idx], smas[20][idx - 1], emas[20][idx], emas[20][idx - 1]):
             rows.append(_insufficient_row_v4(idx, bar, closes[idx], atr))
@@ -1044,10 +1077,17 @@ def analyze_timeline_v4(bars: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 "is_parallel_orbit": False,
             }
 
-        act_side = int(active_triad_info.get("side") or macro_side)
-        act_stage = str(active_triad_info.get("stage") or "Chop_NoCarrier")
-        act_periods = list(active_triad_info.get("periods") or [int(active_triad_info["f"]), int(active_triad_info["m"]), int(active_triad_info["s"])])
-        is_standalone_pair = bool(active_triad_info.get("is_standalone_pair"))
+        orbit_active = int(orbit_info.get("count", 0)) >= 1
+        orbit_pairs = list(orbit_info["pairs"]) if orbit_active else []
+        act_side = int(orbit_info["side"]) if orbit_active else int(active_triad_info.get("side") or macro_side)
+        act_stage = "Stage4_ParallelOrbit" if orbit_active else str(active_triad_info.get("stage") or "Chop_NoCarrier")
+        act_periods = (
+            list(orbit_info["periods"])
+            if orbit_active
+            else list(active_triad_info.get("periods") or [int(active_triad_info["f"]), int(active_triad_info["m"]), int(active_triad_info["s"])])
+        )
+        is_standalone_pair = False if orbit_active else bool(active_triad_info.get("is_standalone_pair"))
+        is_parallel_orbit = orbit_active
 
         # 计算与活跃方向 act_side 同向的三层二段背离信号
         div20 = cur_divs.get("20-35", {})
@@ -1059,8 +1099,8 @@ def analyze_timeline_v4(bars: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 wave_decay_state = "WAVE2_DECAY_20_35"
             elif div10.get("warn") and div10.get("side") == act_side:
                 wave_decay_state = "WAVE2_DECAY_10_20"
-            elif div5.get("warn") and div5.get("side") == act_side:
-                # 仅当当前活跃主线就是 5-10-20 或正处于停顿衰减时提示 5x10 衰竭移交，不在 10-20-35 / 20-35 顺势加速时误报
+            elif div5.get("warn") and div5.get("side") == act_side and not orbit_active:
+                # 仅当当前活跃主线就是 5-10-20 或正处于停顿衰减时提示 5x10 衰竭移交，不在 10-20-35 / 20-35 顺势加速或平行轨道时误报
                 if active_triad_info["triad"] == "5-10-20" or act_stage in ("Stage2_CorridorPullback", "Stage2_MidPause", "Stage4_SecondExpDecay", "Chop_NoCarrier"):
                     wave_decay_state = "WAVE2_HANDOVER_5_10"
 
@@ -1069,13 +1109,13 @@ def analyze_timeline_v4(bars: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
             for c in ordered_candidates:
                 if c.get("triad") in ("5-10-20", "10-20", "10-20-35", "20-35", "20-35-60") and str(c.get("stage", "")).startswith("Stage3"):
                     c["stage"] = "Stage4_SecondExpDecay"
-            if str(act_stage).startswith("Stage3"):
+            if not orbit_active and str(act_stage).startswith("Stage3"):
                 act_stage = "Stage4_SecondExpDecay"
         elif wave_decay_state == "WAVE2_DECAY_10_20":
             for c in ordered_candidates:
                 if c.get("triad") in ("5-10-20", "10-20", "10-20-35") and str(c.get("stage", "")).startswith("Stage3"):
                     c["stage"] = "Stage4_SecondExpDecay"
-            if active_triad_info["triad"] in ("5-10-20", "10-20", "10-20-35") and str(act_stage).startswith("Stage3"):
+            if not orbit_active and active_triad_info["triad"] in ("5-10-20", "10-20", "10-20-35") and str(act_stage).startswith("Stage3"):
                 act_stage = "Stage4_SecondExpDecay"
 
         stage3_hits = [
@@ -1103,8 +1143,69 @@ def analyze_timeline_v4(bars: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
             and act_side * (smas[35][idx] - smas[60][idx]) > 0
         )
 
-        if act_stage == "Stage4_ParallelOrbit":
-            archetype, morphology = "Type2_ParallelOrbit", f"ParallelOrbit({active_triad_info['triad']})"
+        cascade_info = evaluate_ma10_ma20_cascade_v4(closes, smas, emas, seg_lens, idx, act_side)
+        # 一旦 10x20 / 20x35 二段背离成立，绝对禁止继续标注“STATE_A 良性”
+        if wave_decay_state in ("WAVE2_DECAY_10_20", "WAVE2_DECAY_20_35") and cascade_info["cascade_state"] == "STATE_A_FAST_SLOW_UP":
+            cascade_info["cascade_state"] = "NEUTRAL"
+            cascade_info["cascade_label"] = CASCADE_LABELS["NEUTRAL"]
+
+        display_periods = list(act_periods)
+        if not orbit_active:
+            if (
+                cascade_info["cascade_state"] == "STATE_ARC_FAILED_SHIFT"
+                and (active_triad_info["triad"] in ("5-10-20", "10-20-35") or act_stage == "Chop_NoCarrier")
+            ):
+                display_periods = [20, 35, 60]
+            elif not has_stage3 and cascade_info["cascade_state"] == "STATE_ARC_BUILD":
+                display_periods = [10, 20, 35]
+        display_triad_str = "-".join(str(p) for p in display_periods)
+
+        opposing_macro_ma: Optional[int] = None
+        if act_side != 0 and _finite(smas[120][idx], smas[120][idx - 1]) and _finite(emas[120][idx], emas[120][idx - 1]):
+            if act_side * (smas[120][idx] - smas[120][idx - 1]) < 0 and act_side * (emas[120][idx] - emas[120][idx - 1]) < 0:
+                opposing_macro_ma = 120
+
+        overlap_triads: List[str] = []
+        if act_side != 0:
+            if orbit_active:
+                overlap_triads = list(orbit_pairs)
+                highlight_periods = list(act_periods)
+                highlight_triad = display_triad_str
+                overlap_count = len(orbit_pairs)
+            else:
+                if (
+                    cascade_info["cascade_state"] == "STATE_ARC_FAILED_SHIFT"
+                    or (not has_stage3 and cascade_info["cascade_state"] == "STATE_ARC_BUILD")
+                    or is_standalone_pair
+                ):
+                    overlap_triads = [display_triad_str]
+                else:
+                    if has_stage3:
+                        target_stages: Tuple[str, ...] = ("Stage3_Buy1_CorridorTurn", "Stage3_Buy2_ReCrossResume", "Stage1_ImpulseExpand")
+                    elif act_stage in ("Stage1_ImpulseExpand", "Stage2_CorridorPullback"):
+                        target_stages = ("Stage1_ImpulseExpand", "Stage2_CorridorPullback")
+                    else:
+                        target_stages = (act_stage,)
+                    overlap_triads = [
+                        st["triad"]
+                        for st in ordered_candidates
+                        if not st.get("is_standalone_pair") and int(st.get("side") or 0) == act_side and st.get("stage") in target_stages
+                    ]
+                    if display_triad_str != "NONE" and display_triad_str not in overlap_triads:
+                        overlap_triads.append(display_triad_str)
+                highlight_periods = sorted({int(x) for ts in overlap_triads for x in ts.split("-")})
+                if not highlight_periods:
+                    highlight_periods = list(display_periods)
+                highlight_triad = "-".join(str(p) for p in highlight_periods)
+                overlap_count = len(overlap_triads)
+        else:
+            highlight_periods = []
+            highlight_triad = "NONE"
+            overlap_count = 0
+
+        if orbit_active:
+            archetype = "Type2_ParallelOrbit"
+            morphology = f"ParallelOrbit({display_triad_str}·{overlap_count}重)" if overlap_count >= 2 else f"ParallelOrbit({display_triad_str})"
         elif all_carriers_aligned:
             gap_1060_now = act_side * (smas[10][idx] - smas[60][idx])
             gap_1060_prev = act_side * (smas[10][idx - 1] - smas[60][idx - 1])
@@ -1120,61 +1221,6 @@ def analyze_timeline_v4(bars: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
             archetype, morphology = "Type2_Orbit", f"Orbit({active_triad_info['triad']})"
         else:
             archetype, morphology = "Chop_Transition", "Chop(震荡/转换)"
-
-        cascade_info = evaluate_ma10_ma20_cascade_v4(closes, smas, emas, seg_lens, idx, act_side)
-        # 一旦 10x20 / 20x35 二段背离成立，绝对禁止继续标注“STATE_A 良性”
-        if wave_decay_state in ("WAVE2_DECAY_10_20", "WAVE2_DECAY_20_35") and cascade_info["cascade_state"] == "STATE_A_FAST_SLOW_UP":
-            cascade_info["cascade_state"] = "NEUTRAL"
-            cascade_info["cascade_label"] = CASCADE_LABELS["NEUTRAL"]
-
-        display_periods = list(act_periods)
-        if (
-            cascade_info["cascade_state"] == "STATE_ARC_FAILED_SHIFT"
-            and (active_triad_info["triad"] in ("5-10-20", "10-20-35") or act_stage == "Chop_NoCarrier")
-        ):
-            display_periods = [20, 35, 60]
-        elif not has_stage3 and cascade_info["cascade_state"] == "STATE_ARC_BUILD":
-            display_periods = [10, 20, 35]
-        display_triad_str = "-".join(str(p) for p in display_periods)
-
-        opposing_macro_ma: Optional[int] = None
-        if act_side != 0 and _finite(smas[120][idx], smas[120][idx - 1]) and _finite(emas[120][idx], emas[120][idx - 1]):
-            if act_side * (smas[120][idx] - smas[120][idx - 1]) < 0 and act_side * (emas[120][idx] - emas[120][idx - 1]) < 0:
-                opposing_macro_ma = 120
-
-        overlap_triads: List[str] = []
-        if act_side != 0:
-            if (
-                cascade_info["cascade_state"] == "STATE_ARC_FAILED_SHIFT"
-                or (not has_stage3 and cascade_info["cascade_state"] == "STATE_ARC_BUILD")
-                or is_standalone_pair
-            ):
-                overlap_triads = [display_triad_str]
-            else:
-                if has_stage3:
-                    target_stages: Tuple[str, ...] = ("Stage3_Buy1_CorridorTurn", "Stage3_Buy2_ReCrossResume", "Stage1_ImpulseExpand")
-                elif act_stage in ("Stage1_ImpulseExpand", "Stage2_CorridorPullback"):
-                    target_stages = ("Stage1_ImpulseExpand", "Stage2_CorridorPullback")
-                elif act_stage == "Stage4_ParallelOrbit":
-                    target_stages = ("Stage4_ParallelOrbit",)
-                else:
-                    target_stages = (act_stage,)
-                overlap_triads = [
-                    st["triad"]
-                    for st in ordered_candidates
-                    if not st.get("is_standalone_pair") and int(st.get("side") or 0) == act_side and st.get("stage") in target_stages
-                ]
-                if display_triad_str != "NONE" and display_triad_str not in overlap_triads:
-                    overlap_triads.append(display_triad_str)
-            highlight_periods = sorted({int(x) for ts in overlap_triads for x in ts.split("-")})
-            if not highlight_periods:
-                highlight_periods = list(display_periods)
-            highlight_triad = "-".join(str(p) for p in highlight_periods)
-            overlap_count = len(overlap_triads)
-        else:
-            highlight_periods = []
-            highlight_triad = "NONE"
-            overlap_count = 0
 
         wide_corridor: Dict[str, Any] = {
             "pair": "NONE",
@@ -1233,7 +1279,8 @@ def analyze_timeline_v4(bars: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "wave_decay_label": WAVE_DECAY_LABELS[wave_decay_state],
             "pair_divergences": cur_divs,
             "is_standalone_pair": is_standalone_pair,
-            "is_parallel_orbit": act_stage == "Stage4_ParallelOrbit",
+            "is_parallel_orbit": is_parallel_orbit,
+            "orbit_pairs": orbit_pairs,
             "opposing_macro_ma": opposing_macro_ma,
             "decel_onset_idx": cascade_info["decel_onset_idx"],
             "slopes": cascade_info["slopes"],
@@ -1279,6 +1326,7 @@ def analyze_bar_series_v4(bars: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         "wave_decay_label": last["wave_decay_label"],
         "is_standalone_pair": last["is_standalone_pair"],
         "is_parallel_orbit": last["is_parallel_orbit"],
+        "orbit_pairs": last["orbit_pairs"],
         "opposing_macro_ma": last["opposing_macro_ma"],
         "decel_onset_idx": last["decel_onset_idx"],
         "slopes": last["slopes"],
@@ -1376,7 +1424,10 @@ def route_symbol_strategy_pool_v4(tf_map: Dict[str, Dict[str, Any]]) -> Dict[str
             elif sub_has_s3:
                 aligned_exec_routes.append(f"{sub_tf}[{sub_morph} {sub_stage}]: 顺大势 S-Trend 三阶段合流买点")
             elif sub_stage == "Stage4_ParallelOrbit":
-                aligned_exec_routes.append(f"{sub_tf}[🟦平行轨道巡航 {sub.get('active_triad', '')}]: 轨距稳定守慢轨，顺轨持有/等回踩S3")
+                sub_ov = int(sub.get("overlap_count", 1))
+                sub_hl = str(sub.get("highlight_triad") or sub.get("active_triad") or "")
+                boost = f"·{sub_ov}重提权" if sub_ov >= 2 else ""
+                aligned_exec_routes.append(f"{sub_tf}[🟦平行轨道 {sub_hl}{boost}]: 轨距稳定且MA10守轨，顺轨持有/等回踩S3")
             elif sub_cascade == "STATE_A_FAST_SLOW_UP":
                 aligned_exec_routes.append(f"{sub_tf}[🟢快缓慢升]: MA10歇脚但载体稳升，良性等合流")
             elif "Fans" in sub_morph or sub_stage == "Stage1_ImpulseExpand":
@@ -1404,7 +1455,12 @@ def route_symbol_strategy_pool_v4(tf_map: Dict[str, Dict[str, Any]]) -> Dict[str
     elif macro_stage in ("Stage3_Buy1_CorridorTurn", "Stage3_Buy2_ReCrossResume", "Stage1_ImpulseExpand"):
         permission = f"ACTIVE_FULL ({macro_side_str} 主升/主跌共振段 · 全功率顺势策略池)"
     elif macro_stage == "Stage4_ParallelOrbit":
-        permission = f"ACTIVE_ORBIT_HOLD ({macro_side_str} 🟦大周期平行轨道巡航 · 顺轨持仓/接回踩)"
+        macro_ov = int(macro_info.get("overlap_count", 1))
+        macro_hl = str(macro_info.get("highlight_triad") or macro_triad)
+        if macro_ov >= 2:
+            permission = f"ACTIVE_ORBIT_BOOST ({macro_side_str} 🟦大周期平行轨道[{macro_hl}·{macro_ov}重提权] · 顺轨重仓持有/接回踩)"
+        else:
+            permission = f"ACTIVE_ORBIT_HOLD ({macro_side_str} 🟦大周期平行轨道[{macro_hl}] · 顺轨持仓/接回踩)"
     elif macro_stage == "Stage2_CorridorPullback":
         permission = f"WAIT_TURN_OR_DECAY ({macro_side_str} 大周期二阶段走廊回调蓄势)"
     elif macro_stage == "Stage4_SecondExpDecay":

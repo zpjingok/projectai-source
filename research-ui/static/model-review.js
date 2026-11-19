@@ -239,12 +239,13 @@
     const seg = (key, val, label, n) => `<button type="button" class="${f[key] === val ? 'active' : ''}" data-mr-filter="${key}" data-mr-value="${val}">${label}${n == null ? '' : ` <span class="mr-n">${n}</span>`}</button>`;
     const symbols = [...new Set(winPool.map(c => c.symbol))].sort();
     let h = `<div class="mr-queue-head">
-        <span class="mr-tabs">
-          <button type="button" data-mr-act="to-contracts" title="切回本地合约目录">📦 合约</button>
-          <button type="button" class="on">🧭 信号</button>
-          <button type="button" data-mr-act="ledger-page" title="虚拟持仓整页看板">📈 账本</button>
-        </span>
+        <nav class="contracts-view-switch" aria-label="左侧面板">
+          <button type="button" data-mr-act="to-contracts">合约</button>
+          <button type="button" data-mr-act="to-matrix">矩阵</button>
+          <button type="button" class="active" aria-current="page">信号</button>
+        </nav>
         <span class="mr-queue-tools">
+          <button type="button" class="quiet-btn" data-mr-act="ledger-page" title="虚拟持仓整页看板">📈 账本</button>
           <button type="button" class="quiet-btn" data-mr-act="copy-ai" title="将当前筛选下带备注或📌疑问的信号一键复制给 AI 分析">📋 复制给AI</button>
           <button type="button" class="quiet-btn" data-mr-act="refresh" title="刷新">↻</button>
         </span>
@@ -369,7 +370,7 @@
       if (state.loadingId === id) state.loadingId = null;
       queue(); renderSide(); renderBanner();
       const next = pendingOpen; pendingOpen = null;
-      if (next && next.id !== state.curId) setTimeout(() => void openCard(next.id, { light: next.light }), 0);
+      if (next && next.id !== state.curId) setTimeout(() => { if (state.on) void openCard(next.id, { light: next.light }); }, 0);
     }
   }
   function markQueuePending(id) {
@@ -992,6 +993,7 @@
       if (root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
       state.on = true; applyMode();
       await refreshList();
+      if (!state.on) return false;
     }
     if (openId) {
       if ((state.list?.cards || []).some(c => c.id === openId)) { state.filters.status = 'all'; return openCard(openId); }
@@ -1035,6 +1037,7 @@
 
   async function exit() {
     if (!state.on) return true;
+    if (state.loadingId) { toast('信号正在载入，请稍候'); return false; }
     if (root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
     state.on = false; state.card = null; state.curId = null; state.inPlacePreview = false; state.drafts = {}; state.mainIsMicro = true; applyMode();
     await root.ResearchUI?.exitModelReviewCard?.();
@@ -1054,6 +1057,7 @@
   function onKey(e) {
     if (state.ledgerPage && e.key === 'Escape') { e.preventDefault?.(); e.stopImmediatePropagation?.(); closeLedgerPage(); return; }
     if (state.ledgerPage) return;
+    if (e.target?.closest?.('[role=separator]')) return;
     if (!state.card || (!state.on && !state.inPlacePreview) || e.isComposing || e.keyCode === 229) return;
     if (e.target?.id === 'mrNote' && e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault?.(); e.stopImmediatePropagation?.(); void saveCard(); return;
@@ -1083,6 +1087,7 @@
       if (act === 'refresh') void refreshList({ force: true });
       else if (act === 'ledger-page') void openLedgerPage();
       else if (act === 'to-contracts') void exit();
+      else if (act === 'to-matrix') void root.DynamicMatrixUI?.setPanelOpen?.(true);
       else if (act === 'copy-ai') void copySignalsForAI({ single: false });
     });
     let hoverTimer = 0;

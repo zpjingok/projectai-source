@@ -22,6 +22,7 @@ if str(HERE) not in sys.path:
 
 from dynamic_blocks.indicators import load_completed_bars
 from dynamic_blocks.v4_engine import (
+    ORBIT_PAIRS,
     TIMEFRAME_ORDER,
     VERSION,
     analyze_bar_series_v4,
@@ -70,6 +71,7 @@ def scan_all_symbols(
         "timeframes": list(timeframes),
         "triads": ["5-10-20", "10-20-35", "20-35-60", "35-60-120"],
         "standalone_pairs": ["10-20", "20-35"],
+        "orbit_pairs": [f"{a}-{b}" for a, b in ORBIT_PAIRS],
         "symbols": sym_names,
         "routes": routes,
         "matrix": matrix,
@@ -114,8 +116,12 @@ def _short_cell(cell: Dict[str, Any]) -> str:
     n_cont = cell.get("continuous_active_depth_N_star", 0)
     n_brk = cell.get("max_broken_carrier_depth", 0)
     pair_tag = "双线" if cell.get("is_standalone_pair") else ""
+    ov_cnt = int(cell.get("overlap_count", 0))
+    stage_label = stage_map.get(cell["stage"], cell["stage"])
+    if cell.get("stage") == "Stage4_ParallelOrbit" and ov_cnt >= 2:
+        stage_label = f"🟦平行轨道·{ov_cnt}重"
     return (
-        f"{side_icon} `{morph}`({pair_tag}{cell['active_triad']}) {stage_map.get(cell['stage'], cell['stage'])}"
+        f"{side_icon} `{morph}`({pair_tag}{cell['active_triad']}) {stage_label}"
         f"{cas_tag}{decay_tag}{s3_tag} `N*={n_cont}/brk={n_brk}`"
     )
 

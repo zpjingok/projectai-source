@@ -39,6 +39,7 @@ for (const kTest of [10, 45, 80, 95]) {
   assert.strictEqual(truncRow.waveDecayState, fullRow.waveDecayState, `Zero future leakage on waveDecayState at ${kTest}`);
   assert.strictEqual(truncRow.isStandalonePair, fullRow.isStandalonePair, `Zero future leakage on isStandalonePair at ${kTest}`);
   assert.strictEqual(truncRow.isParallelOrbit, fullRow.isParallelOrbit, `Zero future leakage on isParallelOrbit at ${kTest}`);
+  assert.deepStrictEqual(truncRow.orbitPairs, fullRow.orbitPairs, `Zero future leakage on orbitPairs at ${kTest}`);
   assert.strictEqual(truncRow.highlightTriad, fullRow.highlightTriad, `Zero future leakage on highlightTriad at ${kTest}`);
   assert.strictEqual(truncRow.nStar, fullRow.nStar, `Zero future leakage on N* at ${kTest}`);
   assert.strictEqual(truncRow.maxBrokenCarrierDepth, fullRow.maxBrokenCarrierDepth, `Zero future leakage on maxBroken at ${kTest}`);
@@ -61,6 +62,7 @@ for (let i = 40; i < bars.length; i++) {
   assert.strictEqual(tlMir.rows[i].waveDecayState, tlFull.rows[i].waveDecayState, `Mirror waveDecayState match at ${i}`);
   assert.strictEqual(tlMir.rows[i].isStandalonePair, tlFull.rows[i].isStandalonePair, `Mirror isStandalonePair match at ${i}`);
   assert.strictEqual(tlMir.rows[i].isParallelOrbit, tlFull.rows[i].isParallelOrbit, `Mirror isParallelOrbit match at ${i}`);
+  assert.deepStrictEqual(tlMir.rows[i].orbitPairs, tlFull.rows[i].orbitPairs, `Mirror orbitPairs match at ${i}`);
   assert.strictEqual(tlMir.rows[i].highlightTriad, tlFull.rows[i].highlightTriad, `Mirror highlightTriad match at ${i}`);
   assert.strictEqual(tlMir.rows[i].nStar, tlFull.rows[i].nStar, `Mirror nStar match at ${i}`);
   assert.strictEqual(tlMir.rows[i].maxBrokenCarrierDepth, tlFull.rows[i].maxBrokenCarrierDepth, `Mirror maxBroken match at ${i}`);
@@ -265,6 +267,17 @@ global.fetch = async (url, init) => {
   return { ok: true, status: 201, json: async () => ({ sample: { id: 'S-9001' } }) };
 };
 (async () => {
+  global.ModelReviewUI = { state: { on: true }, exit: async () => false };
+  elements.dynamicMatrixPanel.hidden = true;
+  assert.strictEqual(await DynamicMatrixUI.setPanelOpen(true), false, 'refused signal exit must block matrix navigation');
+  assert.strictEqual(elements.dynamicMatrixPanel.hidden, true, 'matrix stays hidden when exit is refused');
+  global.ModelReviewUI.exit = async () => { global.ModelReviewUI.state.on = false; return true; };
+  // Avoid a network refresh in this navigation check.
+  global.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
+  assert.strictEqual(await DynamicMatrixUI.setPanelOpen(true), true, 'successful exit opens matrix');
+  assert.strictEqual(elements.dynamicMatrixPanel.hidden, false);
+  await DynamicMatrixUI.setPanelOpen(false);
+  global.fetch = async (url, init) => { postedUrl = url; postedBody = JSON.parse(init.body); return { ok: true, status: 201, json: async () => ({ sample: { id: 'S-9001' } }) }; };
   const res = await DynamicMatrixUI.saveQuickSample();
   assert.ok(res && res.sample.id === 'S-9001');
   assert.strictEqual(postedUrl, '/api/strategies/STR-V2-0012/samples', 'Must POST independently to STR-V2-0012');
@@ -272,15 +285,25 @@ global.fetch = async (url, init) => {
   assert.strictEqual(global.ResearchUI.evolutionEventState().editingId, 'S-9999', 'Right pane editingId must stay untouched');
   assert.strictEqual(global.ResearchUI.evolutionEventState().strategy.id, 'STR-V2-0015', 'Right pane STR-V2-0015 must stay untouched');
 
-  // Verify Stage4_ParallelOrbit and Stage4_CruiseOrbit UI display (never '均线纠缠')
-  const orbitBar = tlFull.rows.find(r => r.stage === 'Stage4_ParallelOrbit' && r.cascadeState === 'NEUTRAL' && r.waveDecayState === 'NONE');
-  assert.ok(orbitBar, 'Synthetic fixture contains neutral Stage4_ParallelOrbit bar');
-  assert.strictEqual(orbitBar.kind, 'ORBIT', 'Stage4_ParallelOrbit maps to kind=ORBIT');
-  assert.strictEqual(orbitBar.badge, '🟦轨道', 'Stage4_ParallelOrbit emits 🟦轨道 badge');
+  // Verify Stage4_ParallelOrbit (1-pair & overlap 2/3-pair boost) and Stage4_CruiseOrbit UI display (never '均线纠缠')
+  const orbitBar = tlFull.rows.find(r => r.stage === 'Stage4_ParallelOrbit' && !r.hasStage3 && r.cascadeState === 'NEUTRAL' && r.waveDecayState === 'NONE');
+  assert.ok(orbitBar, 'Synthetic fixture contains pure neutral Stage4_ParallelOrbit bar');
+  assert.strictEqual(orbitBar.kind, 'ORBIT', 'Pure Stage4_ParallelOrbit maps to kind=ORBIT');
+  assert.ok(orbitBar.badge.startsWith('🟦轨'), `Pure Stage4_ParallelOrbit emits 🟦轨 badge, got ${orbitBar.badge}`);
   DynamicMatrixUI.setLockedTime(orbitBar.time);
-  assert.ok(elements.dynamicStateBanner.innerHTML.includes('平行推进'), 'Banner describes Stage4_ParallelOrbit as 平行推进');
+  assert.ok(elements.dynamicStateBanner.innerHTML.includes('平行轨道'), 'Banner describes Stage4_ParallelOrbit as 平行轨道');
   assert.ok(!elements.dynamicStateBanner.innerHTML.includes('均线纠缠'), 'Banner must not mislabel Stage4_ParallelOrbit as 均线纠缠');
   DynamicMatrixUI.setLockedTime(null);
+
+  const linearRamp = makeBars(Array.from({ length: 85 }, (_, idx) => 10000 + idx * 20));
+  const tlRamp = DynamicMatrixUI.analyzeSeriesTimeline(linearRamp);
+  const orb1 = tlRamp.rows.find(r => r.isParallelOrbit && !r.hasStage3 && r.orbitPairs.length === 1);
+  const orb2 = tlRamp.rows.find(r => r.isParallelOrbit && !r.hasStage3 && r.orbitPairs.length >= 2 && r.orbitPairs.includes('20-35') && r.orbitPairs.includes('35-50'));
+  assert.ok(orb1 && orb1.badge === '🟦轨道' && orb1.highlightPeriods.join('-') === '20-35', 'Single 20-35 orbit highlights [20, 35] with 🟦轨道');
+  assert.ok(orb2 && orb2.badge === `🟦轨·${orb2.overlapCount}重` && orb2.highlightPeriods.includes(20) && orb2.highlightPeriods.includes(35) && orb2.highlightPeriods.includes(50), 'Multi-rail overlap (20-35 + 35-50) boosts pill and highlights [20, 35, 50]');
+
+  const s3Orbit = tlFull.rows.find(r => r.isParallelOrbit && r.hasStage3 && r.waveDecayState === 'NONE');
+  assert.ok(s3Orbit && s3Orbit.badge.includes('🟦轨') && s3Orbit.badge.includes('🚀S3'), 'Option A merges orbit floor with on-rail S3 resume');
 
   const cruiseBars = Array.from({ length: 70 }, (_, idx) => {
     const c = 10000 + idx * 20;

@@ -813,19 +813,21 @@ def format_position_caption(pos: dict[str, Any], *, is_closed: bool, strategy_la
 
     # Emoji icon rule:
     # 多头 开仓: 🔴 (原图标)
-    # 多头 平仓: ❌ (新红叉图标)
+    # 多头 平仓: ❌ (红叉图标) + 盈利 🎯 / 亏损 💥
     # 空头 开仓: 🈳 (Square 空)
-    # 空头 平仓: ❎ (新绿叉图标)
+    # 空头 平仓: ❎ (绿叉图标) + 盈利 🎯 / 亏损 💥
     if direction == "long":
         icon = "🔴" if not is_closed else "❌"
     else:
         icon = "🈳" if not is_closed else "❎"
 
     action_cn = "平仓" if is_closed else "开仓"
-    title_line = f"{icon} <b>{action_cn}·{dir_cn} {name_display} {clean_pair} [{strat}]</b>"
 
     if is_closed:
         net_r = norm["net_ret_r"]
+        is_profit = net_r > 0 or (net_r == 0 and float(pos.get("pnl") or pos.get("ret_r") or 0.0) > 0)
+        pnl_emoji = "🎯" if is_profit else "💥"
+        title_line = f"{icon}  {pnl_emoji} <b>{action_cn}·{dir_cn} {name_display} {clean_pair} [{strat}]</b>"
         ex_price = float(pos.get("exit_price") or norm["cur_price"])
         ex_t = html.escape(str(pos.get("exit_source_time") or _fmt_wall_time(pos.get("exit_time"), "%Y-%m-%d %H:%M"))[:16].replace("T", " "))
         reason = html.escape(str(pos.get("exit_reason_cn") or pos.get("exit_reason") or "已平仓"))
@@ -837,6 +839,7 @@ def format_position_caption(pos: dict[str, Any], *, is_closed: bool, strategy_la
             f"原因: {reason}"
         )
     else:
+        title_line = f"{icon} <b>{action_cn}·{dir_cn} {name_display} {clean_pair} [{strat}]</b>"
         sign = 1.0 if direction == "long" else -1.0
         tp1 = entry_price + sign * risk_points
         diag_line = ""

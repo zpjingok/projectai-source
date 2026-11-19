@@ -31,6 +31,18 @@
     "signal_id": "KQ.i@CFFEX.IM_ZPSubV_5m_1794994800_-1",
     "pair_role": "SubV:5m",
     "in_ledger": true
+   },
+   {
+    "macro_tf": "5m",
+    "signal_id": "KQ.i@CFFEX.IM_WTAE0ZC3T_5m_1794994800_-1",
+    "pair_role": "WTAE0:5m",
+    "in_ledger": true
+   },
+   {
+    "macro_tf": "5m",
+    "signal_id": "KQ.i@CFFEX.IM_WTAOnZC3T_5m_1794994800_-1",
+    "pair_role": "WTAOn:5m",
+    "in_ledger": true
    }
   ],
   "highlight_mas": {
@@ -44,6 +56,9 @@
     60
    ]
   },
+  "entry_price": 5957.8,
+  "sl_price": 6006.4,
+  "risk_points": 48.6,
   "is_climax_non_pouch": false,
   "g5_10": null,
   "recent_peak_g5_10": null,
@@ -73,14 +88,20 @@
   "is_nrp1_entry": false,
   "is_zp_entry": true,
   "is_u3_entry": false,
+  "is_wta_entry": true,
   "strategy_tag": "ZP-5m10m_LC6",
+  "strategies": [
+   "ZP-5m10m_LC6",
+   "WTA-E0_ZC3T_Slope",
+   "WTA-Onset_ZC3T_Slope"
+  ],
   "in_core3_cap7": false,
   "machine_pens": []
  },
- "frozen_at": "2026-11-19T15:33:53+08:00",
+ "frozen_at": "2026-11-20T01:47:00+08:00",
  "micro": {
   "tf": "5m",
-  "dataset_id": "tianqin_live_chart:206d2e6c18e4f1a29b42a5763fb6be27f600836f2777749ac0abe11f94cf82fd",
+  "dataset_id": "tianqin_live_chart:a9aefbbb721140adaca869194ec3a017655e3da1dc9cfb0aa19d28ef3df8d575",
   "trigger_time": 1794994800,
   "bars_after": 93,
   "last_complete_time": 1795100100,
@@ -4909,7 +4930,7 @@
   {
    "tf": "5m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:792c6df883c2facd5c8a42f84318ea4ffed98fbd0a4652f7f61cce8f56507249",
+   "dataset_id": "tianqin_live_chart:26ab59713dbfa87e22606192e4c7d529c83e5b257149b1c394b7b635cfc5a7dd",
    "last_closed_time": 1794994800
   }
  ],

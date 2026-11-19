@@ -94,6 +94,7 @@ process.stdin.on('end', () => {{
     }}),
     mainCandle: () => ({{ priceToCoordinate: p => 380 - (p - 120000) * 0.04 }}),
   }};
+  D.getState().matrixVersion = 'v3';
   D.onBarsChanged();
   D.onCrosshair(bars[{end_idx}].time);
   const svg = els.dynamicStateLayer.innerHTML;

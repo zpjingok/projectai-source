@@ -23,6 +23,7 @@ import tianqin_scope
 import live_market_snapshots
 import live_monitor_bridge
 import model_review
+import dynamic_pools
 
 # The adapter validates source versions before returning a dataset.  Once that
 # validation has happened, reuse the encoded response for the same immutable
@@ -884,7 +885,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/dynamic-matrix.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/sample-tags.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/dynamic-matrix.js", "/dynamic-pools.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/sample-tags.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -931,6 +932,28 @@ class Handler(BaseHTTPRequestHandler):
                 _scanner._atomic_write_text(state_dir / "ma_dynamic_state_matrix.json", json_txt)
                 _scanner._atomic_write_text(state_dir / "全周期动态均线状态与策略池路由看板.md", md_txt)
                 self.send(payload_m); return
+            if u.path=="/api/dynamic-state/pools":
+                start_date = (q.get("start_date", [None])[0] or "").strip() or None
+                end_date = (q.get("end_date", [None])[0] or "").strip() or None
+                mode = (q.get("mode", ["as_of"])[0] or "as_of").strip()
+                entered_only = str(q.get("entered_only", ["1"])[0]).strip().lower() not in ("0", "false", "no")
+                include_mt4 = str(q.get("include_mt4", ["0"])[0]).strip().lower() in ("1", "true", "yes")
+                raw_syms = [x.strip() for v in q.get("symbols", []) for x in str(v).split(",") if x.strip()]
+                raw_tfs = [x.strip() for v in q.get("timeframes", []) for x in str(v).split(",") if x.strip()]
+                try:
+                    payload_p = dynamic_pools.query_pools(
+                        PROJECT,
+                        start_date=start_date,
+                        end_date=end_date,
+                        mode=mode,
+                        entered_only=entered_only,
+                        symbols=raw_syms or None,
+                        include_mt4=include_mt4,
+                        timeframes=raw_tfs or None,
+                    )
+                except ValueError as exc:
+                    self.send({"error": "invalid_query", "detail": str(exc)}, 400); return
+                self.send(payload_p); return
             if u.path=="/api/model-review/cards": self.send_etag("model-review-cards", self.model_review().list_cards()); return
             if u.path=="/api/model-review/negatives": self.send(self.model_review().negatives()); return
             if len(parts)==4 and parts[:3]==["api","model-review","cards"]: self.send(self.model_review().card(parts[3])); return
