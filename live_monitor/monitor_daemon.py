@@ -751,46 +751,52 @@ def run_local_live_monitor(
             time.sleep(min(20.0, wait_sec))
             continue
 
-        sync_res = sync_all_pairs_with_run_engine(
-            config, ledger, cycle_bars, lookback_bars=lookback_bars, enable_live_tail=True
-        )
-        last_signatures = current_signatures
-        cached_sync_res = sync_res
-        for sig in sync_res["new_signals"]:
+        try:
+            sync_res = sync_all_pairs_with_run_engine(
+                config, ledger, cycle_bars, lookback_bars=lookback_bars, enable_live_tail=True
+            )
+            last_signatures = current_signatures
+            cached_sync_res = sync_res
+            for sig in sync_res["new_signals"]:
+                print(
+                    f"  🔥 [实时新信号 · {sync_res['run_folder']}] {sig['name']} ({sig['symbol']}) "
+                    f"{sig['pair_name']} {sig['direction_cn']} @ {sig['entry_price']} | "
+                    f"止损 {sig['sl_price']} (1R={sig['risk_points']}点) | {sig['signal_source_time'][:16]}",
+                    flush=True,
+                )
+
+            elapsed = time.perf_counter() - t0
+            now_dt = datetime.now(BJ)
+            heartbeat = {
+                "schema": "e08_live_heartbeat/v2",
+                "mode": f"{'local_live_once' if once else 'local_live_daemon'} [{sync_res['run_folder']}]",
+                "strategy_run": sync_res["run_folder"],
+                "cycle": cycle,
+                "updated_at": now_dt.isoformat(timespec="seconds"),
+                "poll_elapsed_seconds": round(elapsed, 2),
+                "slots_count": len(slot_states),
+                "tier1_signals_detected": sync_res["total_signals"],
+                "tier2_signals_detected": 0,
+                "open_positions_count": len(sync_res["open_positions"]),
+                "closed_positions_count": len(sync_res["closed_positions"]),
+                "slots": slot_states,
+            }
+            ledger.write_heartbeat_and_dashboard(heartbeat)
+            _dispatch_telegram_alerts(sync_res, ledger.state_dir, cycle_bars, config=config)
             print(
-                f"  🔥 [实时新信号 · {sync_res['run_folder']}] {sig['name']} ({sig['symbol']}) "
-                f"{sig['pair_name']} {sig['direction_cn']} @ {sig['entry_price']} | "
-                f"止损 {sig['sl_price']} (1R={sig['risk_points']}点) | {sig['signal_source_time'][:16]}",
+                f"[LiveMonitor Local] 第 {cycle} 轮巡检完成 (耗时 {elapsed:.2f}s) | "
+                f"策略源={sync_res['run_folder']} | 本轮新增={len(sync_res['new_signals'])}, "
+                f"当前持仓={len(sync_res['open_positions'])}, 历史平仓={len(sync_res['closed_positions'])}",
                 flush=True,
             )
-
-        elapsed = time.perf_counter() - t0
-        now_dt = datetime.now(BJ)
-        heartbeat = {
-            "schema": "e08_live_heartbeat/v2",
-            "mode": f"{'local_live_once' if once else 'local_live_daemon'} [{sync_res['run_folder']}]",
-            "strategy_run": sync_res["run_folder"],
-            "cycle": cycle,
-            "updated_at": now_dt.isoformat(timespec="seconds"),
-            "poll_elapsed_seconds": round(elapsed, 2),
-            "slots_count": len(slot_states),
-            "tier1_signals_detected": sync_res["total_signals"],
-            "tier2_signals_detected": 0,
-            "open_positions_count": len(sync_res["open_positions"]),
-            "closed_positions_count": len(sync_res["closed_positions"]),
-            "slots": slot_states,
-        }
-        ledger.write_heartbeat_and_dashboard(heartbeat)
-        _dispatch_telegram_alerts(sync_res, ledger.state_dir, cycle_bars, config=config)
-        print(
-            f"[LiveMonitor Local] 第 {cycle} 轮巡检完成 (耗时 {elapsed:.2f}s) | "
-            f"策略源={sync_res['run_folder']} | 本轮新增={len(sync_res['new_signals'])}, "
-            f"当前持仓={len(sync_res['open_positions'])}, 历史平仓={len(sync_res['closed_positions'])}",
-            flush=True,
-        )
-
-        if once:
-            return heartbeat
+            if once:
+                return heartbeat
+        except Exception as exc:
+            import traceback
+            traceback.print_exc()
+            print(f"[LiveMonitor Local] 异常拦截: 本轮巡检发生错误: {exc}，进程保持常驻，将在下轮重试", flush=True)
+            if once:
+                raise
 
         wait_sec = seconds_until_next_5m_boundary(align_sec)
         time.sleep(wait_sec)

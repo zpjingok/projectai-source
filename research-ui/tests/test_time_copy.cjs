@@ -22,6 +22,24 @@ assert.equal(f.nearestBarTime(T(1, 0)), T(11, 14, 50), 'before the data -> first
 assert.equal(f.nearestBarTime(T(20, 0)), T(12, 21, 0), 'after the data -> last bar');
 for (const tf of ['1d', '2d', '1w', '1mo']) { state.timeframe = tf; assert.equal(f.barTimeLabel(T(12, 0)), '2026-11-12', tf + ': date only'); }
 state.timeframe = 's60m'; assert.equal(f.barTimeLabel(T(12, 9, 0)), '2026-11-12 09:00');
+state.contract = { id: 'tianqin:KQ.i@GFEX.lc', symbol: 'KQ.i@GFEX.lc', name: '碳酸锂加权指数' };
+assert.equal(
+  f.timeRangeLabel(Date.UTC(2025, 9, 17, 9, 0) / 1000, Date.UTC(2025, 9, 22, 11, 15) / 1000),
+  '碳酸锂60m 2025-10-17 09:00 ~ 2025-10-22 11:15',
+  'weighted index includes short symbol name + stripped s-prefix tf + time range',
+);
+assert.equal(
+  f.timeRangeLabel(Date.UTC(2025, 9, 17, 9, 0) / 1000, Date.UTC(2025, 9, 17, 9, 0) / 1000),
+  '碳酸锂60m 2025-10-17 09:00',
+  'single-bar Shift+click also includes symbol + tf',
+);
+state.contract = { id: 'tianqin:CZCE.OI701', symbol: 'CZCE.OI701', name: '菜籽油 OI2701' };
+state.timeframe = 's30m';
+assert.equal(
+  f.timeRangeLabel(Date.UTC(2025, 9, 17, 9, 0) / 1000, Date.UTC(2025, 9, 22, 11, 15) / 1000),
+  '菜籽油 OI2701 30m 2025-10-17 09:00 ~ 2025-10-22 11:15',
+  'numbered futures contract separates contract code and tf with space',
+);
 
 // Wiring: the menu offers the copy, Shift + drag only when no tool is on, a plain drag still pans the chart.
 assert.match(app, /data-context-copy-time="'\+copyBar\+'"/, 'right-click menu has 复制时间');

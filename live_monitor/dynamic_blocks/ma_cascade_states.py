@@ -35,25 +35,89 @@ def evaluate_ma10_ma20_cascade(
     g10_20_prev = smas[10][idx - 1] - smas[20][idx - 1]
     d_gap10_20 = side * (g10_20 - g10_20_prev)
 
+    eps_s20 = abs(d20) * 0.05
+    eps_e20 = abs(dema20) * 0.05
+    dema20_prev = emas[20][idx - 1] - emas[20][idx - 2] if not math.isnan(emas[20][idx - 2]) else dema20
+    d2e20 = dema20 - dema20_prev
+    ma20_decel_now = side * dema20 > 0 and side * d2e20 < -eps_e20 and side * d2_20 < -eps_s20
+
+    has_ma35 = 35 in smas and idx >= 35 and not math.isnan(smas[35][idx])
+    has_ma35_d2 = (
+        35 in smas
+        and 35 in emas
+        and idx >= 37
+        and not any(
+            math.isnan(v)
+            for v in (
+                smas[35][idx], smas[35][idx - 1], smas[35][idx - 2],
+                emas[35][idx], emas[35][idx - 1], emas[35][idx - 2],
+            )
+        )
+    )
+    has_ma60 = 60 in smas and idx >= 60 and not math.isnan(smas[60][idx]) and not math.isnan(smas[60][idx - 1])
+    mature20_35 = (not has_ma35) or (side * (smas[20][idx] - smas[35][idx]) > 0)
+
+    d35 = (smas[35][idx] - smas[35][idx - 1]) if has_ma35_d2 else 0.0
+    d2_35 = (d35 - (smas[35][idx - 1] - smas[35][idx - 2])) if has_ma35_d2 else 0.0
+    de35 = (emas[35][idx] - emas[35][idx - 1]) if has_ma35_d2 else 0.0
+    d2e35 = (de35 - (emas[35][idx - 1] - emas[35][idx - 2])) if has_ma35_d2 else 0.0
+
+    counter_side = -side
+    ma35_decel_shift = has_ma35_d2 and (
+        side * de35 <= 0 or side * d2_35 < -abs(d35) * 0.02 or side * d2e35 < -abs(de35) * 0.02
+    )
+    arc_failed_shift = (
+        has_ma35_d2
+        and has_ma60
+        and side * (smas[20][idx] - smas[35][idx]) > 0
+        and side * (smas[35][idx] - smas[60][idx]) > 0
+        and side * d35 > 0
+        and side * g10_20 < 0
+        and counter_side * d20 > 0
+        and counter_side * dema20 > 0
+        and counter_side * d2_20 < -eps_s20
+        and counter_side * d2e20 < -eps_e20
+        and ma35_decel_shift
+    )
+    ma35_support_arc = has_ma35_d2 and (
+        (side * d35 >= 0 and side * de35 >= 0)
+        or (side * de35 > 0 and side * d2_35 > 0 and side * d2e35 > 0)
+    )
+
     cascade_state = "NEUTRAL"
     cascade_label = "常规"
 
-    if side * g10_20 > 0:
+    if arc_failed_shift:
+        cascade_state = "STATE_ARC_FAILED_SHIFT"
+        cascade_label = "⚠️35缓成弧失败(转35-60或等35复归)"
+    elif side * g10_20 > 0:
         if (
-            (side * d5 <= 0 or side * d3 < side * d5)
+            has_ma35
+            and side * (smas[20][idx] - smas[35][idx]) <= 0
+            and side * d20 > 0
+            and side * dema20 > 0
+            and not ma20_decel_now
+            and side * d2e20 >= -eps_e20
+            and ma35_support_arc
+        ):
+            cascade_state = "STATE_ARC_BUILD"
+            cascade_label = "🟣成弧蓄势(10拉20成弧)"
+        elif (
+            mature20_35
+            and (side * d5 <= 0 or side * d3 < side * d5)
             and side * d2_10 < 0
-            and side * d2_20 < 0
+            and side * d2_20 < -eps_s20
             and d_gap10_20 < 0
         ):
             cascade_state = "STATE_C_CASCADE_DECEL"
             cascade_label = "🔴三级减速(空仓/快退)"
-        elif (
-            (side * d20 > 0 and side * d2_20 < 0 and side * d10 > side * d20)
-            or (side * d20 > 0 and side * d2_20 > 0 and d_gap10_20 < 0 and (side * d10 < side * d20 or side * d3 < side * d5))
+        elif mature20_35 and (
+            (side * d20 > 0 and side * d2_20 < -eps_s20 and side * d10 > side * d20)
+            or (side * d20 > 0 and side * d2_20 > eps_s20 and d_gap10_20 < 0 and (side * d10 < side * d20 or side * d3 < side * d5))
         ):
             cascade_state = "STATE_B_SLOW_THEN_FAST"
             cascade_label = "🟠慢缓快冲(慎追防尾涨)"
-        elif (side * d10 <= 0 or side * d2_10 < 0) and side * d20 > 0 and side * dema20 > 0 and side * d2_20 >= 0:
+        elif mature20_35 and (side * d10 <= 0 or side * d2_10 < 0) and side * d20 > 0 and side * dema20 > 0 and side * d2_20 >= -eps_s20:
             cascade_state = "STATE_A_FAST_SLOW_UP"
             cascade_label = "🟢快缓慢升(良性)"
 

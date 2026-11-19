@@ -35,7 +35,9 @@ case "${1:-status}" in
     fi
     echo "正在后台启动实时监控（信号 + 纸面账本）..."
     nohup "$PROJECT_ROOT/live_monitor/start_live_monitor.sh" > "$LOG_FILE" 2>&1 &
-    echo $! > "$PID_FILE"
+    MON_PID=$!
+    disown "$MON_PID" 2>/dev/null || true
+    echo "$MON_PID" > "$PID_FILE"
     echo "实时监控已在后台启动 (PID: $(cat "$PID_FILE"))，日志: $LOG_FILE"
     ;;
   stop)

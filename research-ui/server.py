@@ -906,24 +906,30 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/live-monitor/ledger": self.send_etag("ledger", _cached_ledger()); return
             if u.path=="/api/live-monitor/shadow-ledgers": self.send(live_monitor_bridge.get_shadow_ledgers(PROJECT, q.get("strategy", [None])[0])); return
             if u.path=="/api/dynamic-state/matrix":
-                ver = q.get("version", ["v2"])[0]
-                if ver not in ("v1", "v2"): ver = "v2"
-                ver_file = PROJECT / "live_monitor" / "state" / f"ma_dynamic_state_matrix_{ver}.json"
-                fallback_file = PROJECT / "live_monitor" / "state" / "ma_dynamic_state_matrix.json"
-                matrix_file = ver_file if ver_file.is_file() else fallback_file
+                ver = q.get("version", ["v4"])[0]
+                if ver not in ("v1", "v2", "v3", "v4"):
+                    self.send({"error": "invalid_version", "version": ver}, 400); return
                 force_refresh = q.get("refresh", ["0"])[0] == "1"
-                if not force_refresh and matrix_file.is_file():
-                    self.send(json.loads(matrix_file.read_text(encoding="utf-8"))); return
+                if force_refresh and ver in ("v1", "v2", "v3"):
+                    self.send({"error": "frozen_version_immutable", "version": ver}, 409); return
+                state_dir = PROJECT / "live_monitor" / "state"
+                ver_file = state_dir / f"ma_dynamic_state_matrix_{ver}.json"
+                if not force_refresh:
+                    if not ver_file.is_file():
+                        self.send({"error": "version_not_found", "version": ver}, 404); return
+                    self.send(json.loads(ver_file.read_text(encoding="utf-8"))); return
                 import sys as _sys
                 lm_dir = str(PROJECT / "live_monitor")
                 if lm_dir not in _sys.path: _sys.path.insert(0, lm_dir)
-                if ver == "v1":
-                    import ma_dynamic_state_scanner as _scanner
-                else:
-                    import ma_dynamic_state_scanner_v2 as _scanner
+                import ma_dynamic_state_scanner_v4 as _scanner
                 payload_m = _scanner.scan_all_symbols()
-                ver_file.parent.mkdir(parents=True, exist_ok=True)
-                ver_file.write_text(json.dumps(payload_m, ensure_ascii=False, indent=2), encoding="utf-8")
+                state_dir.mkdir(parents=True, exist_ok=True)
+                json_txt = json.dumps(payload_m, ensure_ascii=False, indent=2)
+                md_txt = _scanner.render_markdown_dashboard(payload_m)
+                _scanner._atomic_write_text(ver_file, json_txt)
+                _scanner._atomic_write_text(state_dir / "全周期动态均线状态与策略池路由看板_v4.md", md_txt)
+                _scanner._atomic_write_text(state_dir / "ma_dynamic_state_matrix.json", json_txt)
+                _scanner._atomic_write_text(state_dir / "全周期动态均线状态与策略池路由看板.md", md_txt)
                 self.send(payload_m); return
             if u.path=="/api/model-review/cards": self.send_etag("model-review-cards", self.model_review().list_cards()); return
             if u.path=="/api/model-review/negatives": self.send(self.model_review().negatives()); return

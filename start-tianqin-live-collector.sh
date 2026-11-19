@@ -58,6 +58,7 @@ else
   echo "日志输出至: $LOG_FILE"
   nohup "$PYTHON" -u "$PROJECT_ROOT/data-collection-route/tianqin/live_collector.py" "$@" > "$LOG_FILE" 2>&1 &
   COLLECTOR_PID=$!
+  disown "$COLLECTOR_PID" 2>/dev/null || true
   echo "天勤采集器已在后台启动 (PID: $COLLECTOR_PID)。"
   start_monitor
   echo "查看状态: ./status-tianqin-live-collector.sh"
