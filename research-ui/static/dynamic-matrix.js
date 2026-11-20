@@ -2751,7 +2751,7 @@
 
     const isFrozen = ['v1', 'v2', 'v3'].includes(state.matrixVersion);
     el.innerHTML = `
-      <div class="panel-head contracts-view-head"><nav class="contracts-view-switch" aria-label="左侧面板">
+      <div class="panel-head contracts-view-head sidebar-nav-head"><nav class="contracts-view-switch" aria-label="左侧面板">
         <button type="button" id="dynBackToContractsBtn">合约</button>
         <button type="button" class="active" aria-current="page">矩阵</button>
         <button type="button" id="dynToSignalsBtn">信号</button>

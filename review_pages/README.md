@@ -27,6 +27,7 @@
 | `2026-11-15_antigravity_kbar_strend_round1.html` | 新生成（`review_pages/scripts/make_kbar_strend_round1.py`） | K线识别器（H-22/H-23/H-24）× S-trend 背景联动第 1 轮看图页（28 张，严格截断至决策 K `0 (e)`）；Key 见 `runs/..._99_.../kbar_strend_round1_key.json`，ZPJ 标注已落盘 `runs/..._99_.../kbar_strend_round1_labels.json` |
 | `2026-11-15_antigravity_kbar_strend_round2.html` | 新生成（`review_pages/scripts/make_kbar_strend_round2.py`） | K线识别器 `v2.1`（H-22/H-23）× S-trend 二阶段腰部联动第 2 轮复核页（26 张：Part 0 第1轮问题卡前移与拦截验证 6 张 + Part 1~3 全新腰部随机抽样 20 张，冻结哈希 `f9d6a6de9483`）；Key 见 `runs/..._99_.../kbar_strend_round2_key.json`，ZPJ 标注已落盘 `runs/..._99_.../kbar_strend_round2_labels.json` |
 | `2026-11-16_antigravity_intraday_l3_unseen6_eye.html` | 新生成（`review_pages/scripts/make_intraday_l3_unseen6_eye.py`） | `TrueUnseen6`（`OI, jm, ao, ru, sn, sp`）日内 `3m~30m` `L3` 核心骨架（`R1+R2+R3`）盲审对眼光页（24 张：每品种 2 放行 + 2 仅缺 R1/R2/R3 拒入反例，严格截断至决策 K `0 (e)` 且默认隐藏品种/时间/组别）；Key 见 `runs/..._118_.../intraday_l3_unseen6_eye_key.json`，**ZPJ 24 张盲审标注已落盘 `runs/..._118_.../intraday_l3_unseen6_eye_labels.json`** |
+| `2026-11-19_antigravity_first_pb_10_20_round1.html` | 新生成（`review_pages/scripts/make_first_pb_10_20_round1.py`） | 小项 1 · 首回 `MA10~MA20` 走廊型（固定 `MA3~35` 零魔数 `C1_BreakPeak`）第 1 轮看图认形页（26 张：2 置顶标尺 `sn 120m` 空 + `jm 5m` 多 + 24 张随机盲审 `14 Pass_C1 + 10 NearMiss_Reject`，严格截断至决策 K `0`、零盈亏、盲审模式 Y 轴改为 ATR 偏移）；Key 见 `runs/2026-11-19_153_..._antigravity_explore/first_pb_10_20_round1_key.json` |
 
 **已删（15 个，11.6 MB，ZPJ 2026-11-12 删除并提交 git；标注或反馈都在下表右列）**
 | 删前的名字 | 原来 | 标注 / 反馈在哪 |

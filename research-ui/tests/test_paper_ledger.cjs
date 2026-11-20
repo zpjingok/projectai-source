@@ -88,7 +88,7 @@ const shadowSample = {
   decision_ref: 'D-56 / D-65',
   scopes: {
     forward_since_2026_11_09: [
-      { name: 'Run48_Base', closed_count: 4, open_count: 1, open_unbreakeven_count: 1, peak_unbreakeven_positions: 2, win_rate_net2t_pct: 50, net1t_sum_r: 1.5, net2t_sum_r: 1.2, net2t_avg_r: 0.3, xch3_closed_count: 3, xch3_net2t_sum_r: 2.1, xch3_net2t_avg_r: 0.7 },
+      { name: 'Run48_Base', open: [{signal_id: 'SHADOW-OPEN', name:'沪锡', direction:'short', micro_tf:'10m'}], closed_count: 4, open_count: 1, open_unbreakeven_count: 1, peak_unbreakeven_positions: 2, win_rate_net2t_pct: 50, net1t_sum_r: 1.5, net2t_sum_r: 1.2, net2t_avg_r: 0.3, xch3_closed_count: 3, xch3_net2t_sum_r: 2.1, xch3_net2t_avg_r: 0.7 },
       { name: 'S-E2_2L3L', closed_count: 2, open_count: 0, open_unbreakeven_count: 0, peak_unbreakeven_positions: 1, win_rate_net2t_pct: 100, net1t_sum_r: 2.0, net2t_sum_r: 1.8, net2t_avg_r: 0.9, xch3_closed_count: 2, xch3_net2t_sum_r: 1.9, xch3_net2t_avg_r: 0.95 },
     ],
     rolling_window: [
@@ -152,6 +152,9 @@ const shadowSample = {
   ],
 };
 api.render(container, { model_version: { run: '48', entry_mode: 'D3_Minimal_Combo', exit_mode: 'X2_stag48_unlim_runner' }, updated_at: '2026-11-09T10:00:00+08:00', rows: r48Rows, shadow: shadowSample }, {});
+assert.match(container.innerHTML, /<details class="pl-shadow-open-details"><summary>影子在途持仓（1）/, 'shadow positions start collapsed');
+assert.match(container.innerHTML, /data-pl-open="SHADOW-OPEN"/, 'collapsed positions retain chart action');
+assert.ok(container.innerHTML.indexOf('pl-detail-panel') < container.innerHTML.indexOf('pl-portfolios'), 'selected strategy details precede portfolios');
 assert.match(container.innerHTML, /严格因果 X-CH3 净R（已平）/, 'shadow table shows strict-causal X-CH3 column');
 assert.match(container.innerHTML, /Shadow portfolios \(Cap-7\)/, 'renders Cap-7 shadow portfolios section');
 assert.match(container.innerHTML, /PORT_Core3_XCH3_Cap7/, 'renders PORT_Core3_XCH3_Cap7 row');

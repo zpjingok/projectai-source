@@ -31,5 +31,35 @@
 3. **小项 3（本级走廊入场 vs 3 倍大周期 `5-10-20` 入场 1 对 1 配对比较）**：固定同一批事件与同一离场，只比“在 `1x TF`（如 `5m/120m`）出 `10-20` 走廊切入”与“在 `2x~3x TF`（如 `15m/240m`）按 `5-10-20` 切入”谁的止损/净 R 更优。
 4. **小项 4（最后固定入场比离场）**：前三项冻结后，仅对比 `StepBE` 与 `Wait3R`。
 
-## 四、改动文件
-- 新增 `shotcut/conversations/2026-11-19_sn120m_jm5m_scale_equivalence_and_subitem_split.md`。未改现役配置、未改影子账本、未跑新回测。
+## 四、改动文件与小项 1 执行进展（2026-11-19 · Run 153）
+- 讨论归档：`shotcut/conversations/2026-11-19_sn120m_jm5m_scale_equivalence_and_subitem_split.md`。未改现役配置、未改影子账本、零盈亏回测。
+- **Run 153（`explore` · 小项 1 纯看图认形已落地）**：
+  - 预登记与报告：[`PLAN.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-19_153_首回10_20走廊型零魔数识别器与第1轮看图认形_antigravity_explore/PLAN.md)、[`report.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-19_153_首回10_20走廊型零魔数识别器与第1轮看图认形_antigravity_explore/report.md)、[`run153_first_pb_10_20_recognizer_explore.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-19_153_首回10_20走廊型零魔数识别器与第1轮看图认形_antigravity_explore/run153_first_pb_10_20_recognizer_explore.py)（SHA `09e4db1e2f48`，耗时 `42.25s`，`DATA_CUTOFF=2026-11-20T02:00:00+08:00`，`Val_Look_Count=0`、`MT4_Look_Count=0`）。
+  - 自检与双标尺：P0 三项全 `0` 差；P1 同时精准命中沪锡 `120m` 空头 `2026-11-17T20:00:00+08:00` 与焦煤 `5m` 多头 `2026-11-19T21:05:00+08:00`（注：在 `5m` 上 `MA35>MA60` 且 `dMA60>0` 归入 `DrawerA_MA60Aligned`，但 `5m MA60 < MA120` 且放大至 `15m` 仍逆 `MA60`）。
+  - 候选池统计（设计段 `>=2025-01-01` 共 `754,618` 根 K）：`Pass_C1` `1,953` 次（`0.2588%`，`9/9` 周期全覆盖；可读图 `1,560` 次；抽屉 A `1,051` / 抽屉 B `902`）；近邻拒入桶 `NoMA5Cross 1,313 (1,075可读)`、`NoPeakBreak 344 (271可读)`、`FoundationDamaged 6,238 (4,766可读)`。
+  - 第 1 轮看图页：[`review_pages/2026-11-19_antigravity_first_pb_10_20_round1.html`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/review_pages/2026-11-19_antigravity_first_pb_10_20_round1.html)（`26` 张 = `2` 标尺 + `24` 盲审打乱卡）与 [`first_pb_10_20_round1_key.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-19_153_首回10_20走廊型零魔数识别器与第1轮看图认形_antigravity_explore/first_pb_10_20_round1_key.json)。
+  - **下一步**：等 ZPJ 打开看图页逐张点选 `✅ 像 / 🔧 差一点 / ❌ 不像` 并复制标注 JSON 粘贴回来，按结果决定微调图形或锁定进入【小项 2】。
+
+## 五、Run 154 (`explore`) 执行成果与核心定案数字（2026-11-19 · ZPJ 豁免 D-59 直接执行）
+
+> 严格 `D-61` 锁定 `Design_2025_2026`（`>=2025-01-01T00:00:00+08:00` 至 `DATA_CUTOFF=2026-11-20T02:00:00+08:00` 共 `754,618` 根闭合 K）；**`Val_Look_Count_Increment=0`、`MT4_Look_Count_Increment=0`**。未改 `live_monitor/`、`research-ui/`、`STRATEGY_ROSTER.md`。
+
+- **脚本与产物**：[`run154_sb1_repro_c1_drawers_tfpair_and_exit_explore.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-19_154_焦煤15m_SB1精剖复刻与首回10_20走廊分背景跨周期及离场单变量回测_antigravity_explore/run154_sb1_repro_c1_drawers_tfpair_and_exit_explore.py)（SHA `06cdef241fc4`，耗时 `178.43s`）、[`PLAN.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-19_154_焦煤15m_SB1精剖复刻与首回10_20走廊分背景跨周期及离场单变量回测_antigravity_explore/PLAN.md)、[`results_run154.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-19_154_焦煤15m_SB1精剖复刻与首回10_20走廊分背景跨周期及离场单变量回测_antigravity_explore/results_run154.json)、[`report.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-19_154_焦煤15m_SB1精剖复刻与首回10_20走廊分背景跨周期及离场单变量回测_antigravity_explore/report.md)（`verify_report_numbers_in_json = True`）、[`workbench_signals_run154.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-19_154_焦煤15m_SB1精剖复刻与首回10_20走廊分背景跨周期及离场单变量回测_antigravity_explore/workbench_signals_run154.json)（`432` 条预览信号/持仓）。
+- **P0 自检**：`30` 点因果截断 `= 0`，价格取反镜像 `= 0`，`min_j` 切片 `= 0`，`StepBE / Wait3R` 模拟器误差 `= 0.00e+00`。
+
+### 锁定实证结果
+1. **`焦煤 15m 21:15 S-B1(5/10)` 解剖 + `沪锡 240m` 双命中 + 零魔数 `ZC510_Curv` 超越（想法池 `#33`）**：
+   - `焦煤 15m` (`j=8805`, 多) 上 `own_turn=False`、`m6=False`，实际由 **`fast35_ok` + `B1_FixOppK_MA35`** 抢先触发（`g_pk=1.123 -> 0.631 ATR`，`SL=1334.24 [14.5t/0.95ATR]`，`DrawerB_NonMA60 / inside_river_tangle`，`+4.4628R`）。同引擎 `(5,10)` 亦精准命中 `沪锡 240m 2026-11-17T20:00`（`SL=345573.31 [1185.5t/2.47ATR], +1.6170R`），此前未出现在影子列表仅因 `S-B1` 白名单锁在 `10m/15m/30m`。
+   - 零经验常数 **`ZC510_Curv`**（`MA5>10>20, dMA10/20>0, dg10_20>0, saw_shrink, saw_touch_m5, dMA5>dMA5_prev, C>O, C>MA5, dMA3/5>0, SL pb_low-1t`）当根双中两锚点（`jm 15m +4.6286R / 14.0t`、`sn 240m +1.6836R / 1138.6t`）；Design 段 `ZC510_Curv_All`（`3,874 K1`）达 **`D-57 +200.56%/y (+754.1R), 2t +182.77%/y (+687.2R/+0.1774R), DD 41.1%, Eq15% +73.14%, PF 1.30, ΔvsRand +0.1202R (z=+2.89)`**，`ZC510_Curv_W1` 达 **`+144.91%/y (+544.8R), Eq15% +62.63%`**，全面胜过 `SB1_Exact_W25_510 (+101.99%)` 与 `SB1_Exact_W25_Full (+121.44%)`。消融对照 `CharB_ZC510_GapTurn`（改等 `dg5_10>0`）因晚发退化至 `+52.35%/y`（淘汰）。
+2. **小项 2（分抽屉 × 全 9 周期 × `D-70`）**：
+   - `CounterRiver_Only` 全系负期望或崩溃；`C1_BreakPeak` (`G_14t_W25`) 仅 `D-57 +10.90% (+40.7R)` 且输随机（`Δ-0.0043R`），`DrawerB` 零期望；去 `2.5 ATR` 上限后升至 `+19.58% (+73.6R)`。
+   - `ZC510_Curv_W1` 在 **`9/9` 周期 `D-57` 全正**（`7/9` 胜同门控随机）；`ZC510_Curv_All` 在 `DrawerA_MA60 (+93.01%, Eq15% +36.08%)` 与 `DrawerB_NonMA60 (+94.21%, Eq15% +49.71%)` 双抽屉均衡；`D-70` 显示盈利全部来自 `BigTrend_Entry`（`42.8%, +0.9344R` vs 随机 `+0.7797R`），`PureSWave (-0.2143R)` 与 `Chop (-0.6312R)` 仍负；`3m` 不足 `1y` 仅靠 `SumR` 参考。
+3. **小项 3（`1x TF C1` vs `2x~3x TF 5-10-20` 配对）**：
+   - 重合度低（`NoCap` 对 `Curv_All` 仅配出 `229` 对），小周期虽领先 `20~30` 分钟（`64.6%`），但整体配对均 R 输大周期（`+0.2077R vs +0.3612R, Δ=-0.1535R`），仅 `5m->15m`（`Δ=+0.3244R`）与 `120m->240m`（`Δ=+0.2706R, z=+2.24`）小周期胜出。
+4. **小项 4（固定入场 `StepBE` vs `Wait3R`）**：
+   - **`C1` 上 `StepBE` 胜 `Wait3R`（`Eq15% +6.59% vs +3.23%`）；但在 `ZC510_Curv_W1` 与 `SB1` 上 `Wait3R` 整体均 R 胜出，且 `DrawerB_NonMA60` 中 `Wait3R`（`Eq15% +59.75%, DD 20.6%`）大幅胜过 `StepBE`（`+38.70%, DD 26.4%`）**（推翻原“非顺大河单更该早推保本”的预设）。
+5. **工作台免 HTML 直推 JSON 可行性确认**：`research-ui/model_review.py:155-162` 与 `dynamic_pools.py` 已现成支持标准 JSON 卡片/信号池；建议增设 `strategy-research-v2/MR-模型复盘/research_queues/*.json` + 两条只读接口，避免污染 `16 MB` 实盘复盘缓存。
+
+- **下一步 concreto 选项（待 ZPJ 拍板）**：
+  1. 授权修改 `research-ui/` 接入 `research_queues/*.json`（用 `workbench_signals_run154.json` 实测工作台直接看图）；
+  2. 或先冻结 **`ZC510_Curv_W1` / `ZC510_Curv_All`（含 `DrawerB + Wait3R` vs `StepBE`）** 准备 D-61 `Val_Pre2025`（`<2025-01-01`）一次性独立验证或仅在设计段进一步隔离 `PureSWave` 失血。

@@ -167,3 +167,14 @@
      - 模拟平仓盈利（`🎯`）与平仓亏损（`💥`）实测发送 Telegram 成功送达。
      - 12/12 单元测试通过（`OK`）。
      - 重启后台服务 `./live-monitor-service.sh`（新 PID: `46968`）。
+
+---
+
+## 十一、 2026-11-19 · 增补 S-B1_StepBE_W25 实时提醒
+- **需求**：将独立影子策略 `S-B1_StepBE_W25` 纳入 Telegram 实时提醒白名单。
+- **实施改动**：
+  1. `live_monitor/config.json`：`telegram_alert_strategies` 扩充至 11 个策略（追加 `"S-B1_StepBE_W25"`）。
+  2. `live_monitor/state/notified_state.json`：预写入 `影子·S-B1_StepBE_W25` 全部历史持仓（11 笔在途持仓 + 87 笔前向平仓单据），防止重启补发历史单刷屏。
+  3. **服务验证**：
+     - 12/12 项单元测试通过（`OK`）。
+     - 重启 `./live-monitor-service.sh`，当前平稳运行中（新 PID: `17679`）。

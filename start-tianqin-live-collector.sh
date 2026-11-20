@@ -42,21 +42,32 @@ if [[ "${1:-}" == "--foreground" || "${1:-}" == "-f" ]]; then
   exec "$PYTHON" "$PROJECT_ROOT/data-collection-route/tianqin/live_collector.py" "${@:2}"
 else
   # Background daemon mode
-  # Check if already running
+  # Check if already running (both via heartbeat PID and via pgrep)
+  RUNNING_PID=""
   if [[ -f "$STATE_DIR/heartbeat.json" ]]; then
-    STATUS=$(python3 -c "import json; print(json.load(open('$STATE_DIR/heartbeat.json')).get('status', ''))" 2>/dev/null || true)
     PID=$(python3 -c "import json; print(json.load(open('$STATE_DIR/heartbeat.json')).get('pid', ''))" 2>/dev/null || true)
-    if [[ "$STATUS" == "running" && -n "$PID" ]] && kill -0 "$PID" 2>/dev/null; then
-      echo "天勤实时行情采集器已在运行中 (PID: $PID)。"
-      echo "如需重启请先运行: ./stop-tianqin-live-collector.sh"
-      start_monitor
-      exit 0
+    STATUS=$(python3 -c "import json; print(json.load(open('$STATE_DIR/heartbeat.json')).get('status', ''))" 2>/dev/null || true)
+    if [[ -n "$PID" && "$STATUS" != "stopped" ]] && kill -0 "$PID" 2>/dev/null; then
+      RUNNING_PID="$PID"
     fi
   fi
+  if [[ -z "$RUNNING_PID" ]]; then
+    RUNNING_PID=$(pgrep -f "data-collection-route/tianqin/live_collector.py" 2>/dev/null | head -n 1 || true)
+  fi
+
+  if [[ -n "$RUNNING_PID" ]]; then
+    echo "天勤实时行情采集器已在运行中 (PID: $RUNNING_PID)。"
+    echo "如需重启请先运行: ./stop-tianqin-live-collector.sh"
+    start_monitor
+    exit 0
+  fi
+
+  # Clear stale lock if no running process
+  rm -f "$STATE_DIR/.collector.lock"
 
   echo "正在后台启动天勤实时行情采集器..."
   echo "日志输出至: $LOG_FILE"
-  nohup "$PYTHON" -u "$PROJECT_ROOT/data-collection-route/tianqin/live_collector.py" "$@" > "$LOG_FILE" 2>&1 &
+  nohup "$PYTHON" -u "$PROJECT_ROOT/data-collection-route/tianqin/live_collector.py" "$@" < /dev/null > "$LOG_FILE" 2>&1 &
   COLLECTOR_PID=$!
   disown "$COLLECTOR_PID" 2>/dev/null || true
   echo "天勤采集器已在后台启动 (PID: $COLLECTOR_PID)。"

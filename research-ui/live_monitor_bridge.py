@@ -466,6 +466,10 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         Path(project_root)
         / "e08_backtest/runs/2026-11-18_152_单周期三档同构零常数骨架防深长回调与大趋势WTA起爆双席23_24魔法数字清查_antigravity_explore/results_run152.json"
     )
+    r158_path = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-19_158_explore_ZC510分周期防走老组合与Swing8止损Wait3R及等风险分账本消融回测_antigravity/results_run158.json"
+    )
     hist_lb: dict[str, Any] = {}
     hist_lb.update((_read_json(r123_path, {}) or {}).get("part2_leaderboard") or {})
     hist_lb.update((_read_json(r128_path, {}) or {}).get("standalone_strategies_d65") or {})
@@ -478,6 +482,41 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
     hist_lb.update((_read_json(r140_path, {}) or {}).get("part1_intraday") or {})
     hist_lb.update((_read_json(r141_path, {}) or {}).get("eval_table") or {})
     hist_lb.update((_read_json(r152_path, {}) or {}).get("main") or {})
+    r158_sum = (
+        (((_read_json(r158_path, {}) or {}).get("by_exit") or {}).get("Wait3R") or {})
+        .get("scopes", {})
+        .get("All9TF_SharedK1", {})
+        .get("summary", {})
+    )
+
+    def _r158_k1_to_full(k1: dict[str, Any]) -> dict[str, Any]:
+        wr = float(k1.get("d57_wr_pct") or 0.0)
+        pf = float(k1.get("d57_pf") or 0.0)
+        payoff = round(pf * (100.0 - wr) / max(wr, 1e-6), 2) if wr > 0.0 else 0.0
+        return {
+            "Full": {
+                "n_trades": int(k1.get("n_trades") or 0),
+                "span_years": float(k1.get("span_years") or 0.0),
+                "net_d57": {
+                    "ann_ret_pct": float(k1.get("d57_ann_pct") or 0.0),
+                    "max_dd_pct": float(k1.get("d57_dd_pct") or 0.0),
+                    "win_rate_pct": wr,
+                    "payoff_ratio": payoff,
+                },
+                "net2t": {
+                    "ann_ret_pct": float(k1.get("net2t_ann_pct") or 0.0),
+                },
+            }
+        }
+
+    for code_dst, k1_key in (
+        ("ZC510_All_NonCR_Wait3R", "M01_Base_pb"),
+        ("ZC510_All_NonCR_BigA2_Wait3R", "M03_BigA2_only_pb"),
+    ):
+        k1_obj = (r158_sum.get(k1_key) or {}).get("k1") or {}
+        if int(k1_obj.get("n_trades") or 0) > 0:
+            hist_lb[code_dst] = _r158_k1_to_full(k1_obj)
+
     lb_order = (
         "Run48_Base",
         "P-G120",
@@ -503,6 +542,8 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         "P-G10m_Char1v1_R2",
         "WTA-E0_ZC3T_Slope",
         "WTA-Onset_ZC3T_Slope",
+        "ZC510_All_NonCR_Wait3R",
+        "ZC510_All_NonCR_BigA2_Wait3R",
     )
     map_hist = {
         "Run48_Base": ("Active_Run48_X0", "现役双周期主干 (X-0)"),
@@ -529,6 +570,8 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         "P-G10m_Char1v1_R2": ("A2_v1_Plus_R2", "H-31 10m 齿轮 A2 × Char1_v1 禁入 + R2 慢线 S 重接 (Run 139/141)"),
         "WTA-E0_ZC3T_Slope": ("WTA_E0_ZC_3Tier_Slope", "全15×8 零白名单主推：U_Gate2 × WT_A × E0_Base × ~ZC_3Tier_Slope × StepBE (Run 152)"),
         "WTA-Onset_ZC3T_Slope": ("WTA_Onset_ZC_3Tier_Slope", "全15×8 起爆扩招A/B对照：U_Gate2 × WT_A × Onset × ~ZC_3Tier_Slope × StepBE (Run 152)"),
+        "ZC510_All_NonCR_Wait3R": ("ZC510_All_NonCR_Wait3R", "全15×9 零常数(5,10)曲率基线：ZC510_Curv_All × NonCR × G_14t_W25 × Wait3R (Run 156 Val 8.91y / Run 158 Des 1.88y)"),
+        "ZC510_All_NonCR_BigA2_Wait3R": ("ZC510_All_NonCR_BigA2_Wait3R", "全15×9 零常数(5,10)曲率+大周期顺河关W2+：ZC510_Curv_All × NonCR × BigA2 × Wait3R (Run 158 M03 Des 1.88y)"),
     }
     fwd_strats = (doc.get("standalone_strategies") or {}).get("forward_since_2026_11_09") or {}
     rol_strats = (doc.get("standalone_strategies") or {}).get("rolling_window") or {}

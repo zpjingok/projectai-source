@@ -34,7 +34,7 @@ case "${1:-status}" in
       exit 0
     fi
     echo "正在后台启动实时监控（信号 + 纸面账本）..."
-    nohup "$PROJECT_ROOT/live_monitor/start_live_monitor.sh" > "$LOG_FILE" 2>&1 &
+    nohup "$PROJECT_ROOT/live_monitor/start_live_monitor.sh" < /dev/null > "$LOG_FILE" 2>&1 &
     MON_PID=$!
     disown "$MON_PID" 2>/dev/null || true
     echo "$MON_PID" > "$PID_FILE"

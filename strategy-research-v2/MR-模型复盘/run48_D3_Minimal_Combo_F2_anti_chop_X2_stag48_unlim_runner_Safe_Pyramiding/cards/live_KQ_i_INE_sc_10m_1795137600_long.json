@@ -84,15 +84,15 @@
   "in_core3_cap7": false,
   "machine_pens": []
  },
- "frozen_at": "2026-11-20T02:09:06+08:00",
+ "frozen_at": "2026-11-20T09:41:54+08:00",
  "micro": {
   "tf": "10m",
-  "dataset_id": "tianqin_live_chart:5c493dcc94d9a75e15147714313bffd20d15d0ce28fb45945cdfe68a3739331c",
+  "dataset_id": "tianqin_live_chart:0ef75fc3ae1a1a501020f4a4c29a2ddb5fd0e578d0a4240fac9938a6ce1e73ae",
   "trigger_time": 1795137600,
-  "bars_after": 3,
-  "last_complete_time": 1795139400,
-  "last_bar_time": 1795139400,
-  "last_bar_close": 584.6,
+  "bars_after": 9,
+  "last_complete_time": 1795166400,
+  "last_bar_time": 1795167000,
+  "last_bar_close": 581.1,
   "gate_start_time": 1794521400,
   "gates": {
    "env": [
@@ -398,7 +398,13 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0
    ],
    "f0": [
     1,
@@ -702,6 +708,12 @@
     0,
     0,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0
    ],
@@ -1008,7 +1020,13 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
    ],
    "f1": [
     0,
@@ -1313,7 +1331,13 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0
    ],
    "f2": [
     0,
@@ -1618,7 +1642,13 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0
    ],
    "s1": [
     1,
@@ -1923,7 +1953,13 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0
    ],
    "s3": [
     1,
@@ -2228,7 +2264,13 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
    ],
    "conv": [
     0,
@@ -2533,7 +2575,13 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
    ],
    "sync": [
     0,
@@ -2838,6 +2886,12 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
     0
    ],
    "kbar": [
@@ -3143,7 +3197,13 @@
     1,
     0,
     0,
-    1
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0
    ],
    "min3_5ma": [
     0,
@@ -3448,6 +3508,12 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0
    ]
   },
@@ -3697,9 +3763,9 @@
    "failed_gates": [
     "kbar"
    ],
-   "R": 0.0,
-   "mfe_r": 0.1944,
-   "reason": "time",
+   "R": -1.0278,
+   "mfe_r": 0.4444,
+   "reason": "sl_gap",
    "sweet_m20": 0.339
   }
  ],
@@ -3763,7 +3829,7 @@
   {
    "tf": "10m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:2e887ed3ac5754c373e7c4a2085a197d88524dd01542dd23b32f500eadc99c54",
+   "dataset_id": "tianqin_live_chart:4e30b81357eb7651d6c41c35047dadb9a424e9d9e29413d44e860185dac7c86c",
    "last_closed_time": 1795137600
   }
  ],
@@ -4511,9 +4577,9 @@
    ],
    [
     1795099800,
-    1795139400,
-    584.6,
-    0.95,
+    1795166400,
+    580.8,
+    0.3167,
     "time",
     572.9,
     6.0,
@@ -4521,9 +4587,9 @@
    ],
    [
     1795122000,
-    1795139400,
-    584.6,
-    1.0526,
+    1795166400,
+    580.8,
+    0.386,
     "time",
     572.9,
     5.7,
@@ -4761,76 +4827,144 @@
    ],
    [
     1795136400,
-    1795139400,
-    583.7,
-    2.5294,
-    "time",
+    1795165200,
+    581.355,
+    1.15,
+    "sl_normal",
     577.7,
     1.7,
-    true
+    false
    ],
    [
     1795137000,
-    1795139400,
-    584.6,
-    0.8649,
-    "time",
+    1795165200,
+    577.7,
+    -1.0,
+    "sl_normal",
     577.7,
     3.7,
-    true
+    false
    ],
    [
     1795137600,
-    1795139400,
-    584.6,
-    -0.0625,
-    "time",
+    1795165200,
+    578.6,
+    -1.0,
+    "sl_normal",
     578.6,
     6.4,
-    true
+    false
    ],
    [
     1795138200,
-    1795139400,
-    584.6,
-    0.0,
-    "time",
+    1795165200,
+    580.9,
+    -1.0278,
+    "sl_gap",
     581.0,
     3.6,
-    true
+    false
    ],
    [
     1795138800,
-    1795139400,
-    584.6,
-    0.3228,
-    "time",
+    1795140600,
+    582.960714,
+    -1.0,
+    "sl_normal",
     582.960714,
     1.239286,
+    false
+   ],
+   [
+    1795139400,
+    1795140600,
+    583.0,
+    -1.0,
+    "sl_normal",
+    583.0,
+    1.4,
+    false
+   ],
+   [
+    1795140000,
+    1795140600,
+    583.0,
+    -1.0,
+    "sl_normal",
+    583.0,
+    1.1,
+    false
+   ],
+   [
+    1795140600,
+    1795165200,
+    583.060714,
+    0.0547,
+    "sl_gap",
+    581.889286,
+    1.110714,
+    false
+   ],
+   [
+    1795141200,
+    1795165200,
+    580.9,
+    -1.5143,
+    "sl_gap",
+    582.7,
+    3.5,
+    false
+   ],
+   [
+    1795165200,
+    1795166400,
+    580.8,
+    0.1321,
+    "time",
+    574.8,
+    5.3,
+    true
+   ],
+   [
+    1795165800,
+    1795166400,
+    580.8,
+    0.1321,
+    "time",
+    574.8,
+    5.3,
     true
    ]
   ]
  },
  "model": {
-  "source": "resim (ledger stale)",
+  "source": "ledger",
   "signal_id": "KQ.i@INE.sc_U3Wave_10m_1795137600_1",
-  "status": "open",
+  "status": "closed",
   "entry": 585.0,
-  "stop0": 578.6,
-  "risk": 6.399999999999977,
-  "exit_time": 1795139400,
-  "exit_price": 584.6,
-  "R": -0.0625,
-  "reason": "time",
-  "bars_held": 3,
-  "ledger_stale": true,
-  "ledger_last_time": 1795137600,
-  "ledger_last_price": 585.0,
-  "ledger_R": 0.0
+  "stop0": 577.6999999999999,
+  "risk": 7.3,
+  "exit_time": 1795165200,
+  "exit_price": 577.7,
+  "last_time": 1795165200,
+  "last_price": 577.7,
+  "R": -1.1,
+  "reason": "sl_normal",
+  "bars_held": 7,
+  "xch3": {
+   "ret_r": -1.1,
+   "exit_reason": "sl_normal",
+   "exit_time": 1795165200,
+   "exit_price": 577.7
+  },
+  "in_core3_cap7": false,
+  "strategy_tag": "U3-Wave_Tiered"
  },
  "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding",
  "prior_datasets": {
   "tianqin_live_chart:6886bc86fff82ee1fdd57685f109680b6f43199d2f37aa872f95a86348977bf3": "10m",
-  "tianqin_live_chart:9db9b0941867415eae6cc0cc69a18cbc16760f79bd66f53270cbe94dfcbafef9": "10m"
+  "tianqin_live_chart:9db9b0941867415eae6cc0cc69a18cbc16760f79bd66f53270cbe94dfcbafef9": "10m",
+  "tianqin_live_chart:5c493dcc94d9a75e15147714313bffd20d15d0ce28fb45945cdfe68a3739331c": "10m",
+  "tianqin_live_chart:2e887ed3ac5754c373e7c4a2085a197d88524dd01542dd23b32f500eadc99c54": "10m"
  }
 }

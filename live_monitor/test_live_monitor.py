@@ -440,6 +440,8 @@ class TestLiveMonitor(unittest.TestCase):
             "P-G10m_Char1v1_R2",
             "WTA-E0_ZC3T_Slope",
             "WTA-Onset_ZC3T_Slope",
+            "ZC510_All_NonCR_Wait3R",
+            "ZC510_All_NonCR_BigA2_Wait3R",
         ):
             self.assertIn(s_k, payload["standalone_strategies"]["forward_since_2026_11_09"])
             self.assertIn(s_k, payload["standalone_strategies"]["rolling_window"])
@@ -561,6 +563,107 @@ class TestLiveMonitor(unittest.TestCase):
             )
             self.assertEqual(len(smap_x0_later["P-G10m"]), 1)
             self.assertEqual(smap_x0_later["P-G10m"][0]["signal_id"], fake_trade["signal_id"])
+
+    def test_zc510_wait3r_and_biga2_parity_and_causality(self) -> None:
+        """Verify X-CH3_Wait3R (no StepBE at +1.4R/+2R, causal >=3R 3-ATR chandelier, 48-bar timeout) and BigA2 subset invariant."""
+        from e08_backtest import core_v1 as core
+        from shadow_exit_ledger import simulate_shadow_exit
+        from shadow_strategy_ledger import _prepare_micro_lego_ctx, _scan_zc510_curv_live
+
+        # 1. Synthetic causal Wait3R test:
+        # Bar 0 (entry): close=100, risk=2 (1R=2, sl_p=98.5 -> tight stop_dist=1.5 < risk=2.0 preserved for Wait3R)
+        # Bar 1: high=104.5 (+2.25R -> StepBE would lock +0.3 at 100.3; Wait3R stays at 98.5)
+        # Bar 2: open=101.0, low=99.8, close=101.0 -> retraces past +0.15R BE, must NOT stop Wait3R (low 99.8 > 98.5)
+        # Bar 3: high=107.0 (+3.5R, ATR=1.0 -> cand_sl=107-3=104), low=102.0 -> must NOT exit on Bar 3 intrabar!
+        # Bar 4: open=104.5, low=103.5, close=104.2 -> hits strict causal Wait3R stop at 104.0 -> sl_normal
+        syn_bars = [
+            {"time": 1000, "source_time": "t0", "open": 99.5, "high": 100.2, "low": 99.0, "close": 100.0},
+            {"time": 1600, "source_time": "t1", "open": 100.0, "high": 104.5, "low": 100.0, "close": 102.0},
+            {"time": 2200, "source_time": "t2", "open": 101.0, "high": 101.5, "low": 99.8, "close": 101.0},
+            {"time": 2800, "source_time": "t3", "open": 101.0, "high": 107.0, "low": 102.0, "close": 105.0},
+            {"time": 3400, "source_time": "t4", "open": 104.5, "high": 105.0, "low": 103.5, "close": 104.2},
+        ]
+        n_syn = len(syn_bars)
+        prep_syn = {
+            "O": [b["open"] for b in syn_bars],
+            "H": [b["high"] for b in syn_bars],
+            "L": [b["low"] for b in syn_bars],
+            "C": [b["close"] for b in syn_bars],
+            "M": {3: [100.0] * n_syn, 5: [100.0] * n_syn, 10: [100.0] * n_syn, 20: [100.0] * n_syn},
+            "A": [1.0] * n_syn,
+            "valid": [True] * n_syn,
+            "n": n_syn,
+        }
+        strict_ts = [1900, 2500, 3100, 3700, 4300]
+        tr_syn = {
+            "sym": "SYN",
+            "side": 1,
+            "entry_idx": 0,
+            "entry_p": 100.0,
+            "sl_p": 98.5,
+            "risk": 2.0,
+            "tick_size": 0.1,
+            "micro_tf": "10m",
+            "macro_tf": "10m",
+            "pair": "ZC510All:10m",
+            "_atr_eff": [1.0] * n_syn,
+            "_strict_close_ts": strict_ts,
+        }
+        res_w3 = simulate_shadow_exit(tr_syn, "X-CH3_Wait3R", prep_syn, syn_bars, prep_syn, list(range(n_syn)), enable_live_tail=False)
+        res_sb = simulate_shadow_exit(tr_syn, "X-CH3_StepBE", prep_syn, syn_bars, prep_syn, list(range(n_syn)), enable_live_tail=False)
+        self.assertEqual(res_sb["exit_idx"], 2, "StepBE stops on bar 2 retrace after +2.25R")
+        self.assertEqual(res_w3["exit_idx"], 4, "Wait3R ignores StepBE and waits until causal >=3R chandelier on bar 4")
+        self.assertEqual(res_w3["exit_reason"], "sl_normal")
+        self.assertAlmostEqual(res_w3["exit_price"], 104.0, places=4)
+        self.assertEqual(res_w3["entry_close_ts"], 1900)
+        self.assertEqual(res_w3["exit_close_ts"], 4300)
+        self.assertEqual(res_w3["breakeven_close_ts"], 3700)
+
+        # 2. Tight stop_dist < 0.5*ATR preserved for Wait3R, and 48-bar stagnant exit works
+        stag_bars = [{"time": 1000 + i * 600, "source_time": f"s{i}", "open": 100.0, "high": 100.5, "low": 99.6, "close": 100.0} for i in range(52)]
+        n_st = len(stag_bars)
+        prep_st = {
+            "O": [100.0] * n_st,
+            "H": [100.5] * n_st,
+            "L": [99.6] * n_st,
+            "C": [100.0] * n_st,
+            "M": {3: [100.0] * n_st, 5: [100.0] * n_st, 10: [100.0] * n_st, 20: [100.0] * n_st},
+            "A": [4.0] * n_st,
+            "valid": [True] * n_st,
+            "n": n_st,
+        }
+        tr_stag = {**tr_syn, "sl_p": 99.7, "_atr_eff": [4.0] * n_st, "_strict_close_ts": None}
+        res_stag = simulate_shadow_exit(tr_stag, "X-CH3_Wait3R", prep_st, stag_bars, prep_st, list(range(n_st)), enable_live_tail=False)
+        self.assertEqual(res_stag["exit_idx"], 1, "Tight sl_p=99.7 < 0.5*ATR triggers at bar 1 low=99.6")
+        tr_stag2 = {**tr_syn, "sl_p": 98.0, "_atr_eff": [4.0] * n_st, "_strict_close_ts": None}
+        res_stag2 = simulate_shadow_exit(tr_stag2, "X-CH3_Wait3R", prep_st, stag_bars, prep_st, list(range(n_st)), enable_live_tail=False)
+        self.assertEqual(res_stag2["exit_reason"], "stagnant_no2r_48")
+        self.assertEqual(res_stag2["exit_idx"], 48)
+
+        # 3. BigA2 invariant on real data (10m untouched; 60m drops ONLY WithRiver & wave_ord>=2)
+        sym = "KQ.i@SHFE.br"
+        tick = core.get_symbol_tick(sym)
+        sec = core.get_symbol_sector(sym)
+        for tf_chk in ("10m", "60m"):
+            ds = data_adapter.bars(PROJECT_ROOT, sym, tf_chk, limit=1200, contract_id=f"tianqin:{sym}", copy_result=False)
+            bars = normalize_completed_bars(ds.get("bars", []), max_bars=1200)
+            ctx = _prepare_micro_lego_ctx(bars, tick)
+            s_all = _scan_zc510_curv_live(ctx, tf_chk, sym, "丁二烯橡胶", sec, min_sig_idx=65, use_big_a2=False)
+            s_a2 = _scan_zc510_curv_live(ctx, tf_chk, sym, "丁二烯橡胶", sec, min_sig_idx=65, use_big_a2=True)
+            k_all = {(x["entry_idx"], x["side"]): x for x in s_all}
+            k_a2 = {(x["entry_idx"], x["side"]): x for x in s_a2}
+            self.assertTrue(set(k_a2.keys()).issubset(set(k_all.keys())))
+            dropped = [k_all[k] for k in sorted(set(k_all.keys()) - set(k_a2.keys()))]
+            if tf_chk == "10m":
+                self.assertEqual(dropped, [])
+            else:
+                for d_sig in dropped:
+                    self.assertEqual(d_sig["river_state"], "all_aligned_with_river")
+                    self.assertGreaterEqual(int(d_sig["wave_ord"]), 2)
+            for k, sig_v in k_all.items():
+                self.assertNotEqual(sig_v["river_state"], "counter_river_headwind")
+                should_drop = (tf_chk == "60m") and (sig_v["river_state"] == "all_aligned_with_river") and (int(sig_v["wave_ord"]) >= 2)
+                self.assertEqual(k not in k_a2, should_drop)
 
 
 if __name__ == "__main__":

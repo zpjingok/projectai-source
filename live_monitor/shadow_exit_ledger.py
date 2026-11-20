@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import math
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent
@@ -105,6 +106,8 @@ def _finalize_shadow_trade(
     best_fav: float,
     exit_reason: str,
     still_open: bool,
+    *,
+    strict_close_ts: Sequence[int] | None = None,
 ) -> dict[str, Any]:
     side = int(tr["side"])
     entry_idx = int(tr["entry_idx"])
@@ -129,9 +132,14 @@ def _finalize_shadow_trade(
 
     entry_open_ts = int(ds_micro[entry_idx]["time"])
     exit_open_ts = int(ds_micro[final_exit_idx]["time"])
-    entry_close_ts = entry_open_ts + tf_sec
-    exit_close_ts = exit_open_ts + tf_sec
-    breakeven_close_ts = (int(ds_micro[breakeven_idx]["time"]) + tf_sec) if breakeven_idx is not None else None
+    if strict_close_ts is not None:
+        entry_close_ts = int(strict_close_ts[entry_idx])
+        exit_close_ts = int(strict_close_ts[final_exit_idx])
+        breakeven_close_ts = int(strict_close_ts[breakeven_idx]) if breakeven_idx is not None else None
+    else:
+        entry_close_ts = entry_open_ts + tf_sec
+        exit_close_ts = exit_open_ts + tf_sec
+        breakeven_close_ts = (int(ds_micro[breakeven_idx]["time"]) + tf_sec) if breakeven_idx is not None else None
 
     return {
         "signal_id": tr.get("signal_id", f"{tr.get('sym')}_{tr.get('pair')}_{entry_open_ts}_{side}"),
@@ -177,7 +185,7 @@ def simulate_shadow_exit(
     micro_to_closed_macro: list[int],
     enable_live_tail: bool = True,
 ) -> dict[str, Any]:
-    """Simulate X-0, X-CH3, X-CH3_StepBE, X-M20, or zero-param X-ContFail_D6 causally."""
+    """Simulate X-0, X-CH3, X-CH3_StepBE, X-CH3_Wait3R, X-M20, or zero-param X-ContFail_D6 causally."""
     O_m, H_m, L_m, C_m = prep_micro["O"], prep_micro["H"], prep_micro["L"], prep_micro["C"]
     M_m, A_m = prep_micro["M"], prep_micro["A"]
     valid_m = prep_micro["valid"]
@@ -363,7 +371,14 @@ def simulate_shadow_exit(
         out["rolls_done"] = rolls_done
         return out
 
-    sl_p = init_sl_p
+    atr_eff_arr = tr.get("_atr_eff") if scheme_code == "X-CH3_Wait3R" else None
+    atr_entry_fallback = 1.0
+    if atr_eff_arr is not None and entry_idx < len(atr_eff_arr):
+        av0 = float(atr_eff_arr[entry_idx])
+        if math.isfinite(av0) and av0 > 0.0:
+            atr_entry_fallback = av0
+
+    sl_p = float(tr["sl_p"]) if (scheme_code == "X-CH3_Wait3R" and tr.get("sl_p") is not None) else init_sl_p
     leg2_sl_p = init_sl_p
     breakeven_idx: int | None = None
     best_fav = 0.0
@@ -497,6 +512,30 @@ def simulate_shadow_exit(
                             breakeven_idx = cur_i
                     sl_p = new_sl
 
+        elif scheme_code == "X-CH3_Wait3R":
+            final_exit_p = cm
+            final_exit_idx = cur_i
+            if best_fav < 2.0 * risk and bars_held >= 48:
+                exit_reason = "stagnant_no2r_48"
+                exited = True
+                break
+
+            # Strict causal Wait3R (Run 156/158): NO StepBE at +1.4R/+2.0R; >=3R trails 3-ATR chandelier (effective cur_i + 1)
+            if atr_eff_arr is not None and cur_i < len(atr_eff_arr):
+                av = float(atr_eff_arr[cur_i])
+                at_cur = av if (math.isfinite(av) and av > 0.0) else atr_entry_fallback
+            else:
+                at_cur = A_m[cur_i]
+            if best_fav >= 3.0 * risk and at_cur is not None and at_cur > 0:
+                best_p = (entry_p - best_fav) if side == -1 else (entry_p + best_fav)
+                cand_sl = (best_p + 3.0 * float(at_cur)) if side == -1 else (best_p - 3.0 * float(at_cur))
+                new_sl = min(sl_p, cand_sl) if side == -1 else max(sl_p, cand_sl)
+                if new_sl != sl_p:
+                    if breakeven_idx is None:
+                        if (side == -1 and new_sl <= entry_p) or (side == 1 and new_sl >= entry_p):
+                            breakeven_idx = cur_i
+                    sl_p = new_sl
+
         elif scheme_code == "X-M20":
             if best_fav >= 2.0 * risk:
                 t_mac = micro_to_closed_macro[cur_i]
@@ -530,6 +569,7 @@ def simulate_shadow_exit(
         best_fav=best_fav,
         exit_reason=exit_reason,
         still_open=still_open,
+        strict_close_ts=tr.get("_strict_close_ts") if scheme_code == "X-CH3_Wait3R" else None,
     )
 
 

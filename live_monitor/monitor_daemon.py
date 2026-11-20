@@ -24,9 +24,10 @@ import argparse
 import getpass
 import json
 import os
+import subprocess
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time as dt_time, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -427,11 +428,45 @@ def resolve_tq_credentials() -> tuple[str, str]:
         return user, pwd
 
 
+def is_market_trading_now(now_dt: Optional[datetime] = None) -> bool:
+    """判断当前时间是否处于国内期货/股指日常交易时段（含准备缓冲期）。"""
+    if now_dt is None:
+        now_dt = datetime.now(BJ)
+    w = now_dt.weekday()  # 0=周一, 6=周日
+    t = now_dt.time()
+
+    # 周六 02:35 之后到周日全天：彻底闭市
+    if w == 5 and t >= dt_time(2, 35):
+        return False
+    if w == 6:
+        return False
+    if w == 0 and t < dt_time(8, 50):
+        return False
+
+    # 工作日日盘: 08:50 ~ 11:35 (商品9:00/股指9:30), 12:55 ~ 15:20 (股指13:00/商品13:30/收盘15:00~15:15)
+    if dt_time(8, 50) <= t <= dt_time(11, 35) or dt_time(12, 55) <= t <= dt_time(15, 20):
+        if w in (0, 1, 2, 3, 4):
+            return True
+
+    # 工作日夜盘: 周一至周五晚 20:50 ~ 23:59:59，或周二至周六凌晨 00:00:00 ~ 02:35
+    if (w in (0, 1, 2, 3, 4) and t >= dt_time(20, 50)) or (w in (1, 2, 3, 4, 5) and t <= dt_time(2, 35)):
+        return True
+
+    return False
+
+
 def seconds_until_next_5m_boundary(align_offset_sec: int = 5) -> float:
     now = time.time()
     period = 300.0
     next_boundary = (int(now // period) + 1) * period + align_offset_sec
     return max(1.0, next_boundary - now)
+
+
+def sleep_seconds_for_next_cycle(align_offset_sec: int = 5) -> float:
+    """计算下一次轮询休眠时间：盘中等待至下一个 5m 边界（整 5 分钟），闭市期间长休眠 60s。"""
+    if is_market_trading_now():
+        return seconds_until_next_5m_boundary(align_offset_sec)
+    return 60.0
 
 
 def _dispatch_telegram_alerts(
@@ -604,8 +639,8 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
                     f"[LiveMonitor] 第 {cycle} 轮检查: 行情 Bar 未推进，跳过重算 (耗时 {elapsed:.2f}s) | 维持持仓={len(cached_sync_res['open_positions'])}",
                     flush=True,
                 )
-                wait_sec = seconds_until_next_5m_boundary(align_sec)
-                wake_deadline = time.time() + min(20.0, wait_sec)
+                wait_sec = sleep_seconds_for_next_cycle(align_sec)
+                wake_deadline = time.time() + wait_sec
                 while time.time() < wake_deadline:
                     api.wait_update(deadline=min(wake_deadline, time.time() + 1.0))
                 continue
@@ -658,6 +693,80 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
         api.close()
 
 
+def is_futures_trading_time(dt: datetime) -> bool:
+    """Check if China domestic futures market is open at dt (Asia/Shanghai timezone).
+    Standard sessions (Mon-Fri):
+      - Morning: 08:55 ~ 11:35
+      - Afternoon: 13:25 ~ 15:05
+      - Night: 20:55 ~ 23:59:59 (Mon-Fri)
+      - Overnight: 00:00 ~ 02:35 (Tue-Sat)
+    """
+    weekday = dt.weekday()  # 0=Mon, 1=Tue, ..., 4=Fri, 5=Sat, 6=Sun
+    cur_time = dt.time()
+
+    if 0 <= weekday <= 4:
+        if dt_time(8, 55) <= cur_time <= dt_time(11, 35):
+            return True
+        if dt_time(13, 25) <= cur_time <= dt_time(15, 5):
+            return True
+        if dt_time(20, 55) <= cur_time <= dt_time(23, 59, 59):
+            return True
+
+    if 1 <= weekday <= 5:
+        if dt_time(0, 0) <= cur_time <= dt_time(2, 35):
+            return True
+
+    return False
+
+
+def check_and_revive_collector_if_needed(project_root: Path) -> None:
+    """Watchdog: during trading hours, auto-revive Tianqin collector if stopped or dead."""
+    now_bj = datetime.now(BJ)
+    if not is_futures_trading_time(now_bj):
+        return
+
+    state_dir = project_root / "runtime" / "state" / "tianqin-live-market"
+    hb_file = state_dir / "heartbeat.json"
+
+    collector_alive = False
+    if hb_file.exists():
+        try:
+            hb = json.loads(hb_file.read_text(encoding="utf-8"))
+            status = hb.get("status")
+            pid = hb.get("pid")
+            if status != "stopped" and pid:
+                try:
+                    os.kill(int(pid), 0)
+                    collector_alive = True
+                except (OSError, ValueError):
+                    collector_alive = False
+        except Exception:
+            collector_alive = False
+
+    if not collector_alive:
+        try:
+            res = subprocess.run(["pgrep", "-f", "data-collection-route/tianqin/live_collector.py"], capture_output=True, text=True)
+            if res.returncode == 0 and res.stdout.strip():
+                collector_alive = True
+        except Exception:
+            pass
+
+    if not collector_alive:
+        print("[LiveMonitor Watchdog] ⚠️ 盘中检测到天勤实时采集器未运行，正在自动拉起采集器守护进程...", flush=True)
+        start_script = project_root / "start-tianqin-live-collector.sh"
+        if start_script.is_file() and os.access(start_script, os.X_OK):
+            try:
+                subprocess.Popen(
+                    [str(start_script), "--no-monitor"],
+                    cwd=str(project_root),
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            except Exception as e:
+                print(f"[LiveMonitor Watchdog] 自动拉起采集器失败: {e}", flush=True)
+
+
 def run_local_live_monitor(
     config: dict[str, Any],
     ledger: PaperLedger,
@@ -681,6 +790,7 @@ def run_local_live_monitor(
 
     while True:
         cycle += 1
+        check_and_revive_collector_if_needed(PROJECT_ROOT)
         t0 = time.perf_counter()
         slot_states: list[dict[str, Any]] = []
         cycle_bars: dict[tuple[str, str], list[dict[str, Any]]] = {}
@@ -747,8 +857,8 @@ def run_local_live_monitor(
                 f"[LiveMonitor Local] 第 {cycle} 轮检查: 行情 Bar 未推进，跳过重算 (耗时 {elapsed:.2f}s) | 维持持仓={len(cached_sync_res['open_positions'])}",
                 flush=True,
             )
-            wait_sec = seconds_until_next_5m_boundary(align_sec)
-            time.sleep(min(20.0, wait_sec))
+            wait_sec = sleep_seconds_for_next_cycle(align_sec)
+            time.sleep(wait_sec)
             continue
 
         try:
@@ -798,7 +908,7 @@ def run_local_live_monitor(
             if once:
                 raise
 
-        wait_sec = seconds_until_next_5m_boundary(align_sec)
+        wait_sec = sleep_seconds_for_next_cycle(align_sec)
         time.sleep(wait_sec)
 
 

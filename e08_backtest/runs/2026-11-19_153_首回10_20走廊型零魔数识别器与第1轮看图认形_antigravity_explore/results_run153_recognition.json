@@ -1,0 +1,457 @@
+{
+  "run_id": 153,
+  "sub_item": 1,
+  "run_date": {
+    "iso": "2026-11-19",
+    "year": 2026,
+    "month": 11,
+    "day": 19
+  },
+  "title": "首回 10-20 走廊型零魔数识别器与第 1 轮看图认形（探索轮 · 零盈亏）",
+  "script_name": "run153_first_pb_10_20_recognizer_explore.py",
+  "script_sha256": "09e4db1e2f48",
+  "elapsed_sec": 42.25,
+  "manifest": {
+    "core_version": "core_v1.0.0",
+    "core_files_sha256": {
+      "__init__.py": "6841054e96d54210dfc01d26ea92ffdf51cc8c73850986fe48de45dc69127434",
+      "baselines.py": "f093621b609695ce982c9e8199e0cdc92234c134888cd4f7aff34470c24ba7a8",
+      "data.py": "c94209a73d19e88ea0f29118f0377a22a89b864cf7e81a9c6c9c007072db4241",
+      "features.py": "cfed0c0662bec2f387ee870376d1f98e38b886ed7b8583c888d4d4209dc77e61",
+      "portfolio.py": "2a36cfa7fdba6f640435c4e65f315ef5f22c895ccc14c02e94fe7441c83f863e",
+      "report.py": "73a71a2cdda895f87dff934167d2e75f8cff0e7bb6869706903e853b9e53042d",
+      "sim.py": "3f14436bfb279290cc683a5c435bfd5f610cbb7b6f0cdfcd05ce1ce77e31461d",
+      "timeline.py": "10ebfef0647d82477d13fa120c4ebca4ac8efb4cb889bc4175804e4635d3a42a"
+    },
+    "data_adapter_sha256": "1b85ea9b8d16a067c61cd91d4e31fe9577bec6dfd2ceccc00ed5ab6d121dbd63",
+    "data_cutoff_ts": 1795140000,
+    "data_cutoff_iso": "2026-11-20T02:00:00+08:00"
+  },
+  "design_spec": {
+    "design_start_iso": "2025-01-01T00:00:00+08:00",
+    "design_start_ts": 1735689600,
+    "universe_symbols": 15,
+    "timeframes_count": 9,
+    "timeframes": [
+      "3m",
+      "5m",
+      "10m",
+      "15m",
+      "30m",
+      "60m",
+      "120m",
+      "240m",
+      "1d"
+    ],
+    "ma_periods_entry": [
+      3,
+      5,
+      10,
+      20,
+      35
+    ],
+    "ma_period_drawer": 60,
+    "readable_atr_ticks_min": 6.0,
+    "zero_pnl_enforced": true,
+    "val_pre2025_evaluated": 0,
+    "val_look_count_increment": 0,
+    "mt4_evaluated": 0,
+    "mt4_look_count_increment": 0
+  },
+  "self_checks_p0": {
+    "standalone_vs_bucket_mismatch": 0,
+    "truncation_checks_total": 50,
+    "truncation_mismatch": 0,
+    "mirror_checks_total": 6,
+    "mirror_mismatch": 0,
+    "p0_pass": true
+  },
+  "anchors_p1": {
+    "all_matched": true,
+    "items": [
+      {
+        "symbol": "KQ.i@SHFE.sn",
+        "tf": "120m",
+        "side": -1,
+        "expected_open_time": "2026-11-17T20:00:00+08:00",
+        "label": "沪锡 120m 空头标尺",
+        "matched": true,
+        "match_detail": {
+          "symbol": "KQ.i@SHFE.sn",
+          "name": "沪锡",
+          "tf": "120m",
+          "tf_sec": 7200,
+          "tick_size": 10.0,
+          "side": -1,
+          "direction": "short",
+          "bucket": "Pass_C1",
+          "drawer": "DrawerA_MA60Aligned",
+          "decision_idx": 8040,
+          "decision_open_ts": 1794945600,
+          "decision_close_ts": 1794952800,
+          "decision_time": "2026-11-17T20:00:00+08:00",
+          "decision_close_time": "2026-11-17T22:00:00+08:00",
+          "t_cross": 8032,
+          "cross_time": "2026-11-16T14:00:00+08:00",
+          "pb_start": 8034,
+          "pb_start_time": "2026-11-16T22:00:00+08:00",
+          "pb_bars": 7,
+          "bars_since_cross": 8,
+          "c_peak": 338815.0,
+          "atr14": 4015.071429,
+          "atr_ticks": 401.51,
+          "readable_grid": true,
+          "g5_10_atr": 0.0723,
+          "g10_20_atr": 0.7905,
+          "g20_35_atr": 0.3614,
+          "dm10_atr": 0.1469,
+          "dm20_atr": 0.1564,
+          "dm35_atr": 0.0748,
+          "body_atr": 2.1245,
+          "min_g5_10_pb_atr": -0.2874
+        }
+      },
+      {
+        "symbol": "KQ.i@DCE.jm",
+        "tf": "5m",
+        "side": 1,
+        "expected_open_time": "2026-11-19T21:05:00+08:00",
+        "label": "焦煤 5m 多头标尺",
+        "matched": true,
+        "match_detail": {
+          "symbol": "KQ.i@DCE.jm",
+          "name": "焦煤",
+          "tf": "5m",
+          "tf_sec": 300,
+          "tick_size": 0.5,
+          "side": 1,
+          "direction": "long",
+          "bucket": "Pass_C1",
+          "drawer": "DrawerA_MA60Aligned",
+          "decision_idx": 10413,
+          "decision_open_ts": 1795122300,
+          "decision_close_ts": 1795122600,
+          "decision_time": "2026-11-19T21:05:00+08:00",
+          "decision_close_time": "2026-11-19T21:10:00+08:00",
+          "t_cross": 10399,
+          "cross_time": "2026-11-19T13:55:00+08:00",
+          "pb_start": 10404,
+          "pb_start_time": "2026-11-19T14:20:00+08:00",
+          "pb_bars": 10,
+          "bars_since_cross": 14,
+          "c_peak": 1338.6,
+          "atr14": 3.807143,
+          "atr_ticks": 7.61,
+          "readable_grid": true,
+          "g5_10_atr": 0.6882,
+          "g10_20_atr": 0.5831,
+          "g20_35_atr": 2.0548,
+          "dm10_atr": 0.3126,
+          "dm20_atr": 0.2811,
+          "dm35_atr": 0.1936,
+          "body_atr": 2.0225,
+          "min_g5_10_pb_atr": -0.2881
+        }
+      }
+    ]
+  },
+  "summary_p2": {
+    "total_design_bars": 754618,
+    "tfs_with_pass_c1": 9,
+    "tfs_total": 9,
+    "pass_c1_total": 1953,
+    "pass_c1_rate_pct": 0.2588,
+    "pass_c1_readable_total": 1560,
+    "drawer_split": {
+      "DrawerA_MA60Aligned": 1051,
+      "DrawerB_RiverTangle": 902
+    },
+    "side_split": {
+      "long": 932,
+      "short": 1021
+    },
+    "bucket_totals": {
+      "Reject_FoundationDamaged": 6238,
+      "Pass_C1": 1953,
+      "Reject_NoPeakBreak": 344,
+      "Reject_NoMA5Cross": 1313
+    },
+    "bucket_readable_totals": {
+      "Reject_FoundationDamaged": 4766,
+      "Pass_C1": 1560,
+      "Reject_NoMA5Cross": 1075,
+      "Reject_NoPeakBreak": 271
+    },
+    "p2_pass": true
+  },
+  "by_timeframe": {
+    "3m": {
+      "design_bars": 143602,
+      "Pass_C1": 332,
+      "Pass_C1_readable": 194,
+      "DrawerA_MA60Aligned": 189,
+      "DrawerB_RiverTangle": 143,
+      "Reject_NoMA5Cross": 208,
+      "Reject_NoPeakBreak": 64,
+      "Reject_FoundationDamaged": 1174
+    },
+    "5m": {
+      "design_bars": 155481,
+      "Pass_C1": 380,
+      "Pass_C1_readable": 253,
+      "DrawerA_MA60Aligned": 221,
+      "DrawerB_RiverTangle": 159,
+      "Reject_NoMA5Cross": 240,
+      "Reject_NoPeakBreak": 75,
+      "Reject_FoundationDamaged": 1280
+    },
+    "10m": {
+      "design_bars": 127182,
+      "Pass_C1": 350,
+      "Pass_C1_readable": 278,
+      "DrawerA_MA60Aligned": 182,
+      "DrawerB_RiverTangle": 168,
+      "Reject_NoMA5Cross": 217,
+      "Reject_NoPeakBreak": 65,
+      "Reject_FoundationDamaged": 1063
+    },
+    "15m": {
+      "design_bars": 127167,
+      "Pass_C1": 354,
+      "Pass_C1_readable": 303,
+      "DrawerA_MA60Aligned": 175,
+      "DrawerB_RiverTangle": 179,
+      "Reject_NoMA5Cross": 254,
+      "Reject_NoPeakBreak": 61,
+      "Reject_FoundationDamaged": 1027
+    },
+    "30m": {
+      "design_bars": 84280,
+      "Pass_C1": 221,
+      "Pass_C1_readable": 216,
+      "DrawerA_MA60Aligned": 127,
+      "DrawerB_RiverTangle": 94,
+      "Reject_NoMA5Cross": 159,
+      "Reject_NoPeakBreak": 33,
+      "Reject_FoundationDamaged": 709
+    },
+    "60m": {
+      "design_bars": 49186,
+      "Pass_C1": 120,
+      "Pass_C1_readable": 120,
+      "DrawerA_MA60Aligned": 67,
+      "DrawerB_RiverTangle": 53,
+      "Reject_NoMA5Cross": 88,
+      "Reject_NoPeakBreak": 17,
+      "Reject_FoundationDamaged": 420
+    },
+    "120m": {
+      "design_bars": 40146,
+      "Pass_C1": 119,
+      "Pass_C1_readable": 119,
+      "DrawerA_MA60Aligned": 57,
+      "DrawerB_RiverTangle": 62,
+      "Reject_NoMA5Cross": 86,
+      "Reject_NoPeakBreak": 14,
+      "Reject_FoundationDamaged": 340
+    },
+    "240m": {
+      "design_bars": 20734,
+      "Pass_C1": 63,
+      "Pass_C1_readable": 63,
+      "DrawerA_MA60Aligned": 29,
+      "DrawerB_RiverTangle": 34,
+      "Reject_NoMA5Cross": 49,
+      "Reject_NoPeakBreak": 13,
+      "Reject_FoundationDamaged": 162
+    },
+    "1d": {
+      "design_bars": 6840,
+      "Pass_C1": 14,
+      "Pass_C1_readable": 14,
+      "DrawerA_MA60Aligned": 4,
+      "DrawerB_RiverTangle": 10,
+      "Reject_NoMA5Cross": 12,
+      "Reject_NoPeakBreak": 2,
+      "Reject_FoundationDamaged": 63
+    }
+  },
+  "by_symbol": {
+    "KQ.i@DCE.p": {
+      "name": "棕榈油",
+      "tick_size": 2.0,
+      "design_bars": 50556,
+      "Pass_C1": 148,
+      "DrawerA_MA60Aligned": 87,
+      "DrawerB_RiverTangle": 61,
+      "Reject_NoMA5Cross": 91,
+      "Reject_NoPeakBreak": 23,
+      "Reject_FoundationDamaged": 409
+    },
+    "KQ.i@CZCE.OI": {
+      "name": "菜籽油",
+      "tick_size": 1.0,
+      "design_bars": 50373,
+      "Pass_C1": 121,
+      "DrawerA_MA60Aligned": 64,
+      "DrawerB_RiverTangle": 57,
+      "Reject_NoMA5Cross": 94,
+      "Reject_NoPeakBreak": 16,
+      "Reject_FoundationDamaged": 417
+    },
+    "KQ.i@CZCE.SA": {
+      "name": "纯碱",
+      "tick_size": 1.0,
+      "design_bars": 50373,
+      "Pass_C1": 110,
+      "DrawerA_MA60Aligned": 65,
+      "DrawerB_RiverTangle": 45,
+      "Reject_NoMA5Cross": 73,
+      "Reject_NoPeakBreak": 20,
+      "Reject_FoundationDamaged": 420
+    },
+    "KQ.i@CZCE.SH": {
+      "name": "烧碱",
+      "tick_size": 1.0,
+      "design_bars": 50129,
+      "Pass_C1": 141,
+      "DrawerA_MA60Aligned": 74,
+      "DrawerB_RiverTangle": 67,
+      "Reject_NoMA5Cross": 77,
+      "Reject_NoPeakBreak": 18,
+      "Reject_FoundationDamaged": 401
+    },
+    "KQ.i@DCE.jm": {
+      "name": "焦煤",
+      "tick_size": 0.5,
+      "design_bars": 50373,
+      "Pass_C1": 139,
+      "DrawerA_MA60Aligned": 66,
+      "DrawerB_RiverTangle": 73,
+      "Reject_NoMA5Cross": 93,
+      "Reject_NoPeakBreak": 22,
+      "Reject_FoundationDamaged": 400
+    },
+    "KQ.i@DCE.lh": {
+      "name": "生猪",
+      "tick_size": 5.0,
+      "design_bars": 42765,
+      "Pass_C1": 119,
+      "DrawerA_MA60Aligned": 61,
+      "DrawerB_RiverTangle": 58,
+      "Reject_NoMA5Cross": 77,
+      "Reject_NoPeakBreak": 21,
+      "Reject_FoundationDamaged": 350
+    },
+    "KQ.i@GFEX.lc": {
+      "name": "碳酸锂",
+      "tick_size": 50.0,
+      "design_bars": 42854,
+      "Pass_C1": 100,
+      "DrawerA_MA60Aligned": 58,
+      "DrawerB_RiverTangle": 42,
+      "Reject_NoMA5Cross": 77,
+      "Reject_NoPeakBreak": 22,
+      "Reject_FoundationDamaged": 354
+    },
+    "KQ.i@INE.sc": {
+      "name": "原油",
+      "tick_size": 0.1,
+      "design_bars": 59726,
+      "Pass_C1": 169,
+      "DrawerA_MA60Aligned": 105,
+      "DrawerB_RiverTangle": 64,
+      "Reject_NoMA5Cross": 115,
+      "Reject_NoPeakBreak": 31,
+      "Reject_FoundationDamaged": 481
+    },
+    "KQ.i@SHFE.ao": {
+      "name": "氧化铝",
+      "tick_size": 1.0,
+      "design_bars": 55730,
+      "Pass_C1": 149,
+      "DrawerA_MA60Aligned": 90,
+      "DrawerB_RiverTangle": 59,
+      "Reject_NoMA5Cross": 74,
+      "Reject_NoPeakBreak": 40,
+      "Reject_FoundationDamaged": 445
+    },
+    "KQ.i@SHFE.br": {
+      "name": "丁二烯橡胶",
+      "tick_size": 5.0,
+      "design_bars": 50370,
+      "Pass_C1": 128,
+      "DrawerA_MA60Aligned": 68,
+      "DrawerB_RiverTangle": 60,
+      "Reject_NoMA5Cross": 92,
+      "Reject_NoPeakBreak": 26,
+      "Reject_FoundationDamaged": 420
+    },
+    "KQ.i@SHFE.ni": {
+      "name": "沪镍",
+      "tick_size": 10.0,
+      "design_bars": 55729,
+      "Pass_C1": 138,
+      "DrawerA_MA60Aligned": 67,
+      "DrawerB_RiverTangle": 71,
+      "Reject_NoMA5Cross": 103,
+      "Reject_NoPeakBreak": 31,
+      "Reject_FoundationDamaged": 462
+    },
+    "KQ.i@SHFE.ru": {
+      "name": "天然橡胶",
+      "tick_size": 5.0,
+      "design_bars": 50370,
+      "Pass_C1": 124,
+      "DrawerA_MA60Aligned": 58,
+      "DrawerB_RiverTangle": 66,
+      "Reject_NoMA5Cross": 92,
+      "Reject_NoPeakBreak": 18,
+      "Reject_FoundationDamaged": 440
+    },
+    "KQ.i@SHFE.sn": {
+      "name": "沪锡",
+      "tick_size": 10.0,
+      "design_bars": 51404,
+      "Pass_C1": 123,
+      "DrawerA_MA60Aligned": 63,
+      "DrawerB_RiverTangle": 60,
+      "Reject_NoMA5Cross": 80,
+      "Reject_NoPeakBreak": 22,
+      "Reject_FoundationDamaged": 466
+    },
+    "KQ.i@SHFE.sp": {
+      "name": "纸浆",
+      "tick_size": 2.0,
+      "design_bars": 50369,
+      "Pass_C1": 124,
+      "DrawerA_MA60Aligned": 63,
+      "DrawerB_RiverTangle": 61,
+      "Reject_NoMA5Cross": 85,
+      "Reject_NoPeakBreak": 17,
+      "Reject_FoundationDamaged": 421
+    },
+    "KQ.i@CFFEX.IM": {
+      "name": "中证1000",
+      "tick_size": 0.2,
+      "design_bars": 43497,
+      "Pass_C1": 120,
+      "DrawerA_MA60Aligned": 62,
+      "DrawerB_RiverTangle": 58,
+      "Reject_NoMA5Cross": 90,
+      "Reject_NoPeakBreak": 17,
+      "Reject_FoundationDamaged": 352
+    }
+  },
+  "review_sampling_spec": {
+    "total_cards": 26,
+    "anchor_cards": 2,
+    "blind_cards": 24,
+    "blind_pass_c1": 14,
+    "blind_drawer_a": 7,
+    "blind_drawer_b": 7,
+    "blind_reject_no_ma5_cross": 4,
+    "blind_reject_no_peak_break": 3,
+    "blind_reject_foundation_damaged": 3
+  }
+}

@@ -1,3 +1,11 @@
+## 2026-11-19 左栏固定导航与 Paper ledger 入口
+
+- 已实现并经本机 Chrome 验证：合约/矩阵/信号导航统一外距、38px高度与三等分按钮；三栏统一预留滚动条空间，切换时不跳宽，左栏滚动时导航吸顶。180/226/600px三种栏宽逐一核对位置和尺寸；支持继续拖动调整栏宽。
+- 顶栏 Paper ledger 直接打开纸面账本，不必先进入信号复盘；Esc/关闭返回原工作台模式。影子在途持仓默认折叠，展开后保留看图入口。策略联动明细紧接第一总览框，Cap-7组合区移至明细后方。账本重绘后影子持仓恢复默认折叠。
+- 验证：Python 583项运行、跳过11项，其余通过；36套前端回归中35套通过，test_model_review_switch.cjs:52 的旧静态断言仍要求无模式检查的延迟openCard，当前HEAD已含state.on防护，非本次改动，未修改该逻辑或断言。本次新增入口/折叠/顺序回归通过，git diff --check通过。
+- 证据：research-ui/runtime/ui-verification/sidebar-ledger/results.json、sidebar.png及verify.cjs；Python日志research-ui/runtime/tests/sidebar-ledger-python.log。未重启8780，未提交Git。
+- 模型实际调度：gpt-6-astra / xhigh只读方案核对；当前代理施工，模型档位未核实。当前工具无Terra，已在施工前说明，未声称已调用Terra。
+
 ## 2026-11-19 左栏调宽与三页一致导航
 
 - 左栏支持拖动右边界调宽（180–600px，默认226px）、本机宽度记忆、双击复位及键盘调整；合约/矩阵/信号三页统一导航，账本/复制/刷新和版本选择保留在次级操作行；矩阵字号、间距收紧，巡检时间和状态保持单行，溢出局部横滚。

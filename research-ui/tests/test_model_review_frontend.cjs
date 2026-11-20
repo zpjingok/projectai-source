@@ -120,6 +120,18 @@ const ui = ctx.ModelReviewUI;
   await new Promise(r => setTimeout(r, 0));
   assert.equal(el('modelReviewBadge').textContent, '2', 'badge counts events still to judge');
 
+  // Top entry opens the ledger without entering signal review or loading a chart.
+  const initialLoads = loads.length;
+  el('modelReviewToggleBtn').listeners.click();
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(ui.state.ledgerPage, true);
+  assert.equal(ui.state.on, false);
+  assert.equal(loads.length, initialLoads);
+  assert.equal(el('modelReviewToggleBtn').attrs['aria-pressed'], 'true');
+  ui.onKey({key:'Escape', preventDefault(){}, stopImmediatePropagation(){}});
+  assert.equal(ui.state.ledgerPage, false);
+  assert.equal(el('modelReviewToggleBtn').attrs['aria-pressed'], 'false');
+
   // 1. In-place preview directly from normal market chart (no mode switch, no bar replacement!)
   const loadsBeforeInPlace = loads.length;
   assert.equal(await ui.previewOnChart(cards[0].id), true, 'previewOnChart draws entry/stop/exit lines in place');

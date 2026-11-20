@@ -126,6 +126,8 @@
     'P-H05',
     'WTA-E0_ZC3T_Slope',
     'WTA-Onset_ZC3T_Slope',
+    'ZC510_All_NonCR_Wait3R',
+    'ZC510_All_NonCR_BigA2_Wait3R',
   ];
   const HIGH_RETURN_SET = new Set(HIGH_RETURN_STRATS);
   const LEGACY_21_HIDDEN = new Set([
@@ -238,12 +240,14 @@
     const countTrk = t => all.filter(c => inTimeWindow(c, f.win, maxTs) && matchTrack(c, t)).length;
     const seg = (key, val, label, n) => `<button type="button" class="${f[key] === val ? 'active' : ''}" data-mr-filter="${key}" data-mr-value="${val}">${label}${n == null ? '' : ` <span class="mr-n">${n}</span>`}</button>`;
     const symbols = [...new Set(winPool.map(c => c.symbol))].sort();
-    let h = `<div class="mr-queue-head">
+    let h = `<div class="mr-queue-head sidebar-nav-head">
         <nav class="contracts-view-switch" aria-label="左侧面板">
           <button type="button" data-mr-act="to-contracts">合约</button>
           <button type="button" data-mr-act="to-matrix">矩阵</button>
           <button type="button" class="active" aria-current="page">信号</button>
         </nav>
+      </div>
+      <div class="sidebar-secondary-actions">
         <span class="mr-queue-tools">
           <button type="button" class="quiet-btn" data-mr-act="ledger-page" title="虚拟持仓整页看板">📈 账本</button>
           <button type="button" class="quiet-btn" data-mr-act="copy-ai" title="将当前筛选下带备注或📌疑问的信号一键复制给 AI 分析">📋 复制给AI</button>
@@ -719,13 +723,14 @@
   }
   function closeLedgerPage() { state.ledgerPage = false; renderLedgerPage(); if (state.on) renderQueue(); }
   function renderLedgerPage() {
+    const btn = $('modelReviewToggleBtn'); if (btn) { btn.classList.toggle('active', state.ledgerPage); btn.setAttribute('aria-pressed', String(state.ledgerPage)); }
     const box = $('modelReviewLedgerPage');
     if (!box) return;
     box.hidden = !state.ledgerPage;
     if (box.hidden) { box.innerHTML = ''; return; }
     box.innerHTML = `<div class="mr-ledger-head"><span class="mr-tabs"><button type="button" data-mr-act="ledger-close">Review <span class="mr-zh">复盘</span></button><button type="button" class="on">Paper ledger <span class="mr-zh">虚拟持仓</span></button></span>
         <span class="mr-hint">账本自己的数字（R 不重算）</span>
-        <button type="button" class="secondary-btn" data-mr-act="ledger-close">✕ 返回复盘 (Esc)</button></div>
+        <button type="button" class="secondary-btn" data-mr-act="ledger-close">✕ 返回工作台 (Esc)</button></div>
       <div id="modelReviewLedgerBody" class="pl-root">${state.ledgerError ? '<div class="mr-error">虚拟持仓读取失败：' + esc(state.ledgerError) + '</div>' : ''}</div>`;
     if (state.ledgerError) return;
     root.PaperLedgerUI?.render?.($('modelReviewLedgerBody'), state.ledgerData || null, { loadStrategy: name => api('/api/live-monitor/shadow-ledgers?strategy=' + encodeURIComponent(name)), onSelectStrategy: name => { state.filters.track = name === '__main__' ? 'all' : name; }, onOpen: async (sid, row) => {
@@ -1031,7 +1036,7 @@
     if (cid && ui.selectContract) await ui.selectContract(cid);
     if (tf && ui.selectTimeframe) await ui.selectTimeframe(tf);
     if (t != null) ui.jumpChartToTime?.(t);
-    toast('已在研究台打开 ' + shortName(c.event?.name) + ' ' + (tf || '') + ' · 再点 🧭 模型复盘回到这张卡');
+    toast('已在研究台打开 ' + shortName(c.event?.name) + ' ' + (tf || '') + ' · 点左侧「信号」回到这张卡');
     return true;
   }
 
@@ -1050,7 +1055,6 @@
     document.body?.classList?.toggle('model-review-active', state.on);
     const qEl = $('modelReviewQueue'); if (qEl) qEl.hidden = !state.on;
     const sEl = $('modelReviewSide'); if (sEl) sEl.hidden = true;
-    const btn = $('modelReviewToggleBtn'); if (btn) { btn.classList.toggle('active', state.on); btn.setAttribute('aria-pressed', String(state.on)); }
     renderQueue(); renderSide(); renderBanner(); renderMacro(); renderGates();
   }
 
@@ -1075,7 +1079,7 @@
   }
 
   function bindEvents() {
-    $('modelReviewToggleBtn')?.addEventListener('click', () => { void (state.on ? exit() : enter()); });
+    $('modelReviewToggleBtn')?.addEventListener('click', () => { void (state.ledgerPage ? closeLedgerPage() : openLedgerPage()); });
     $('switchToSignalsBtn')?.addEventListener('click', () => { void enter(); });
     $('modelReviewOpenWbBtn')?.addEventListener('click', () => { void openInWorkbench(); });
     $('modelReviewQueue')?.addEventListener('click', e => {

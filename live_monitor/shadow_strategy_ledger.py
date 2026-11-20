@@ -58,6 +58,8 @@ STRATEGY_FREEZE_DATES: dict[str, str] = {
     "P-G10m_Char1v1_R2": "2026-11-18",
     "WTA-E0_ZC3T_Slope": "2026-11-18",
     "WTA-Onset_ZC3T_Slope": "2026-11-18",
+    "ZC510_All_NonCR_Wait3R": "2026-11-20",
+    "ZC510_All_NonCR_BigA2_Wait3R": "2026-11-20",
 }
 STRATEGY_PRIORITY_ORDER: dict[str, int] = {
     "Run48_Base": 0,
@@ -84,6 +86,8 @@ STRATEGY_PRIORITY_ORDER: dict[str, int] = {
     "P-G10m_Char1v1_R2": 21,
     "WTA-E0_ZC3T_Slope": 22,
     "WTA-Onset_ZC3T_Slope": 23,
+    "ZC510_All_NonCR_Wait3R": 24,
+    "ZC510_All_NonCR_BigA2_Wait3R": 25,
 }
 STANDALONE_STRATEGIES_ORDER: tuple[str, ...] = (
     "Run48_Base",
@@ -110,6 +114,8 @@ STANDALONE_STRATEGIES_ORDER: tuple[str, ...] = (
     "P-G10m_Char1v1_R2",
     "WTA-E0_ZC3T_Slope",
     "WTA-Onset_ZC3T_Slope",
+    "ZC510_All_NonCR_Wait3R",
+    "ZC510_All_NonCR_BigA2_Wait3R",
 )
 
 
@@ -652,10 +658,11 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
     r149_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_149_全15品种全8周期统一物理活跃度门槛与长拿短拿分流普适性回测_antigravity_explore"
     r151_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_151_十样本起爆与动能衰减解剖及去魔法数字推保本与多账户独立K1回测_antigravity_explore"
     r152_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-18_152_单周期三档同构零常数骨架防深长回调与大趋势WTA起爆双席23_24魔法数字清查_antigravity_explore"
+    r154_dir = PROJECT_ROOT / "e08_backtest/runs/2026-11-19_154_焦煤15m_SB1精剖复刻与首回10_20走廊分背景跨周期及离场单变量回测_antigravity_explore"
     for d in (
         r93_dir, r99_dir, r102_dir, r116_dir, r118_dir, r121_dir, r123_dir, r124_dir, r125_dir,
         r131_dir, r132_dir, r133_dir, r134_dir, r135_dir, r137_dir, r138_dir, r139_dir, r141_dir,
-        r147_dir, r149_dir, r151_dir, r152_dir,
+        r147_dir, r149_dir, r151_dir, r152_dir, r154_dir,
     ):
         if str(d) not in sys.path:
             sys.path.insert(0, str(d))
@@ -684,6 +691,7 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
     import run149_universal_phys_gate_and_long_short_routing_explore as r149
     import run151_onset_momdecay_and_multi_account_k1_explore as r151
     import run152_wta_3tier_zc_nodeeplong_and_seat23_24_audit_explore as r152
+    import run154_sb1_repro_c1_drawers_tfpair_and_exit_explore as r154
     from s_background_scorer_v2_frozen import BG_MAS, score_s_background
     from s_curve_detector_v2_frozen import check_s_trend_signal
     from s_curve_detector_v2_1_h25 import (
@@ -716,6 +724,7 @@ def _get_frozen_scan_deps() -> dict[str, Any]:
         "r149": r149,
         "r151": r151,
         "r152": r152,
+        "r154": r154,
         "cost_table": r123.load_full_cost_table(),
         "BG_MAS": BG_MAS,
         "ALL_MAS": set(BG_MAS) | {3, 5, 10, 20, 35, 50, 60, 120, 168, 300},
@@ -1650,6 +1659,121 @@ def _scan_wta_zc3t_slope_live(
     return out
 
 
+_ZC510_SMALL_TFS: frozenset[str] = frozenset(("5m", "10m", "15m", "30m"))
+
+
+def _strict_bar_close_ts(bar: dict[str, Any], tf: str) -> int:
+    """Zero-lookahead bar close timestamp matching run155.bar_close_ts_strict (handles 2d weekend/holiday span)."""
+    t_open = int(bar["time"])
+    t_base = t_open + int(core.TF_SECONDS[tf])
+    if tf != "2d":
+        return t_base
+    cands = [t_base]
+    td = bar.get("trading_date")
+    if isinstance(td, str) and len(td) >= 10:
+        cands.append(core.epoch_shanghai_wall_clock(f"{td[:10]}T00:00:00+08:00") + 86400)
+    be = bar.get("bar_end")
+    if isinstance(be, str) and len(be) >= 10:
+        cands.append(core.epoch_shanghai_wall_clock(be))
+    return max(cands)
+
+
+def _get_zc510_curv_ctx(ctx: dict[str, Any]) -> dict[str, Any]:
+    """Lazily run and cache Run 154 `ZC510_Curv_All` scan per (sym, tf) for #25/#26 A/B seats."""
+    cache = ctx.get("_zc510_curv_cache")
+    if cache is not None:
+        return cache
+    deps = _get_frozen_scan_deps()
+    prep = ctx["prep"]
+    ch = ctx["ch"]
+    if 3 not in ch["ma"]:
+        deps["r131"]._ensure_ma3(ch)
+    tick_size = float(ctx["tick"])
+    resets = prep["resets"]
+    hits_by_side = {
+        sd: deps["r154"].scan_zc510_variants(ch, tick_size, sd, min_j=65, resets=resets)["ZC510_Curv_All"]
+        for sd in (1, -1)
+    }
+    cache = {"ch": ch, "hits_by_side": hits_by_side}
+    ctx["_zc510_curv_cache"] = cache
+    return cache
+
+
+def _scan_zc510_curv_live(
+    ctx: dict[str, Any],
+    tf: str,
+    sym: str,
+    name: str,
+    sector: str,
+    min_sig_idx: int = 0,
+    *,
+    use_big_a2: bool = False,
+    pair_prefix: str = "ZC510All",
+    sig_tag: str = "ZC510W3",
+    strict_close_ts: list[int] | None = None,
+) -> list[dict[str, Any]]:
+    """Run 155/156/158 `ZC510_Curv_All + NonCR + G_14t_W25` (+ optional `BigA2`) scanner."""
+    bars = ctx["bars"]
+    if len(bars) < 100:
+        return []
+    start_j = max(65, int(min_sig_idx))
+    if start_j >= len(bars):
+        return []
+    deps = _get_frozen_scan_deps()
+    np = deps["np"]
+    zctx = _get_zc510_curv_ctx(ctx)
+    ch = zctx["ch"]
+    tick_size = float(ctx["tick"])
+    is_small = tf in _ZC510_SMALL_TFS
+    branch_prefix = "ZC510_BigA2" if use_big_a2 else "ZC510_All"
+    out: list[dict[str, Any]] = []
+    for sd in (1, -1):
+        for sig in zctx["hits_by_side"][sd]:
+            j_e = int(sig["j"])
+            if j_e < start_j:
+                continue
+            aj = float(ch["atr_eff"][j_e])
+            if not (np.isfinite(aj) and aj > 0.0):
+                continue
+            if float(sig["stop_atr"]) > 2.5 + 1e-9:
+                continue
+            if is_small and float(sig["stop_ticks"]) + 1e-9 < 14.0:
+                continue
+            rv = str(deps["r123"].compute_river_state_ch(ch, j_e, sd))
+            if rv == "counter_river_headwind":
+                continue
+            w_ord = int(sig["wave_ord"])
+            if use_big_a2 and (not is_small) and rv == "all_aligned_with_river" and w_ord >= 2:
+                continue
+            cm = float(ch["c"][j_e])
+            out.append({
+                "sym": sym,
+                "symbol": sym,
+                "name": name,
+                "sector": sector,
+                "side": sd,
+                "entry_idx": j_e,
+                "entry_ts": int(bars[j_e]["time"]),
+                "entry_time": bars[j_e].get("source_time", ""),
+                "entry_p": cm,
+                "sl_p": float(sig["sl_p"]),
+                "risk": float(sig["risk"]),
+                "tick_size": tick_size,
+                "pair": f"{pair_prefix}:{tf}",
+                "macro_tf": tf,
+                "micro_tf": tf,
+                "tier": 1,
+                "branch": f"{branch_prefix}_W{w_ord}",
+                "wave_ord": w_ord,
+                "river_state": rv,
+                "signal_id": f"{sym}_{sig_tag}_{tf}_{bars[j_e]['time']}_{sd}",
+                "_atr_eff": ch["atr_eff"],
+                "_strict_close_ts": strict_close_ts,
+            })
+    out.sort(key=lambda x: (int(x["entry_idx"]), int(x["side"])))
+    return out
+
+
 SHADOW_PLUGIN_SPECS: tuple[dict[str, Any], ...] = (
     {
         "strategy": "F-SB1_StepBE",
@@ -1806,6 +1930,28 @@ SHADOW_PLUGIN_SPECS: tuple[dict[str, Any], ...] = (
         "min_stop_ticks_small": 0.0,
         "tier_weights": None,
         "desc": "全15×8 零白名单起爆扩招A/B对照：U_Gate2 × WT_A × Onset(ZP_OnsetUp∪P1) × ~ZC_3Tier_Slope × X-CH3_StepBE (`Run 152`)",
+    },
+    {
+        "strategy": "ZC510_All_NonCR_Wait3R",
+        "mode": "single_tf",
+        "timeframes": ("2d", "1d", "240m", "120m", "60m", "30m", "15m", "10m", "5m"),
+        "primary_exit": "X-CH3_Wait3R",
+        "control_exit": "X-0",
+        "skip_counter_river": "all",
+        "min_stop_ticks_small": 0.0,
+        "tier_weights": None,
+        "desc": "全15×9 零常数(5,10)曲率基线：ZC510_Curv_All × NonCR × G_14t_W25 × SharedK1 × Wait3R (`Run 156 Val 8.91y 过线 / Run 158 M01`)",
+    },
+    {
+        "strategy": "ZC510_All_NonCR_BigA2_Wait3R",
+        "mode": "single_tf",
+        "timeframes": ("2d", "1d", "240m", "120m", "60m", "30m", "15m", "10m", "5m"),
+        "primary_exit": "X-CH3_Wait3R",
+        "control_exit": "X-0",
+        "skip_counter_river": "all",
+        "min_stop_ticks_small": 0.0,
+        "tier_weights": None,
+        "desc": "全15×9 零常数(5,10)曲率+大周期顺河关W2+ A/B对照：ZC510_Curv_All × NonCR × BigA2(60m..2d) × G_14t_W25 × Wait3R (`Run 158 M03`)",
     },
 )
 
@@ -2023,6 +2169,8 @@ def render_shadow_strategy_dashboard_md(payload: dict[str, Any]) -> str:
         "P-G10m_Char1v1_R2": "H-31 10m对照：`A2` × `Char1_v1` 禁入 + `R2` 慢线S重接 × `StepBE` (`Run 139/141`)",
         "WTA-E0_ZC3T_Slope": "全15×8 零白名单主推基线：`U_Gate2` × `WT_A` × `E0_Base` × `~ZC_3Tier_Slope` × `StepBE` (`Run 152` · `K=1`)",
         "WTA-Onset_ZC3T_Slope": "全15×8 零白名单起爆A/B对照：`U_Gate2` × `WT_A` × `Onset` × `~ZC_3Tier_Slope` × `StepBE` (`Run 152` · `K=1`)",
+        "ZC510_All_NonCR_Wait3R": "全15×9 零常数(5,10)曲率基线：`ZC510_Curv_All` × `NonCR` × `G_14t_W25` × `Wait3R` (`Run 156 Val 8.91y 过线 / Run 158 M01`)",
+        "ZC510_All_NonCR_BigA2_Wait3R": "全15×9 零常数(5,10)曲率+大周期顺河关W2+ A/B对照：`ZC510_Curv_All` × `NonCR` × `BigA2(60m..2d)` × `Wait3R` (`Run 158 M03`)",
     }
     for code in STANDALONE_STRATEGIES_ORDER:
         s = payload["standalone_strategies"]["forward_since_2026_11_09"][code]
@@ -2128,6 +2276,10 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
         PROJECT_ROOT
         / "e08_backtest/runs/2026-11-18_152_单周期三档同构零常数骨架防深长回调与大趋势WTA起爆双席23_24魔法数字清查_antigravity_explore/results_run152.json"
     )
+    r158_path = (
+        PROJECT_ROOT
+        / "e08_backtest/runs/2026-11-19_158_explore_ZC510分周期防走老组合与Swing8止损Wait3R及等风险分账本消融回测_antigravity/results_run158.json"
+    )
     hist_lb: dict[str, Any] = {}
     if r123_path.is_file():
         try:
@@ -2162,6 +2314,45 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
             hist_lb.update(json.loads(r152_path.read_text(encoding="utf-8")).get("main") or {})
         except Exception:
             pass
+    if r158_path.is_file():
+        try:
+            r158_doc = json.loads(r158_path.read_text(encoding="utf-8"))
+            r158_sum = (
+                ((r158_doc.get("by_exit") or {}).get("Wait3R") or {})
+                .get("scopes", {})
+                .get("All9TF_SharedK1", {})
+                .get("summary", {})
+            )
+
+            def _r158_k1_to_full(k1: dict[str, Any]) -> dict[str, Any]:
+                wr = float(k1.get("d57_wr_pct") or 0.0)
+                pf = float(k1.get("d57_pf") or 0.0)
+                payoff = round(pf * (100.0 - wr) / max(wr, 1e-6), 2) if wr > 0.0 else 0.0
+                return {
+                    "Full": {
+                        "n_trades": int(k1.get("n_trades") or 0),
+                        "span_years": float(k1.get("span_years") or 0.0),
+                        "net_d57": {
+                            "ann_ret_pct": float(k1.get("d57_ann_pct") or 0.0),
+                            "max_dd_pct": float(k1.get("d57_dd_pct") or 0.0),
+                            "win_rate_pct": wr,
+                            "payoff_ratio": payoff,
+                        },
+                        "net2t": {
+                            "ann_ret_pct": float(k1.get("net2t_ann_pct") or 0.0),
+                        },
+                    }
+                }
+
+            for code_dst, k1_key in (
+                ("ZC510_All_NonCR_Wait3R", "M01_Base_pb"),
+                ("ZC510_All_NonCR_BigA2_Wait3R", "M03_BigA2_only_pb"),
+            ):
+                k1_obj = (r158_sum.get(k1_key) or {}).get("k1") or {}
+                if int(k1_obj.get("n_trades") or 0) > 0:
+                    hist_lb[code_dst] = _r158_k1_to_full(k1_obj)
+        except Exception:
+            pass
 
     map_hist = {
         "Run48_Base": ("Active_Run48_X0", "现役双周期主干 (`X-0`)"),
@@ -2186,6 +2377,8 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
         "P-G10m_Char1v1_R2": ("A2_v1_Plus_R2", "H-31 10m 齿轮 A2 × `Char1_v1` 禁入 + `R2` 慢线 S 重接 (`Run 139/141`)"),
         "WTA-E0_ZC3T_Slope": ("WTA_E0_ZC_3Tier_Slope", "全15×8 零白名单主推：`U_Gate2` × `WT_A` × `E0_Base` × `~ZC_3Tier_Slope` (`Run 152`)"),
         "WTA-Onset_ZC3T_Slope": ("WTA_Onset_ZC_3Tier_Slope", "全15×8 零白名单起爆A/B：`U_Gate2` × `WT_A` × `Onset` × `~ZC_3Tier_Slope` (`Run 152`)"),
+        "ZC510_All_NonCR_Wait3R": ("ZC510_All_NonCR_Wait3R", "全15×9 零常数(5,10)曲率基线：`ZC510_Curv_All` × `NonCR` × `G_14t_W25` × `Wait3R` (`Run 156 Val 8.91y / Run 158 Des 1.88y`)"),
+        "ZC510_All_NonCR_BigA2_Wait3R": ("ZC510_All_NonCR_BigA2_Wait3R", "全15×9 零常数(5,10)曲率+大周期顺河关W2+：`ZC510_Curv_All` × `NonCR` × `BigA2` × `Wait3R` (`Run 158 M03 Des 1.88y`)"),
     }
     lines = [
         "# 独立策略模拟账户年化、回撤与前向影子总榜（D-65 标准）",
@@ -2226,10 +2419,12 @@ def render_standalone_leaderboard_md(payload: dict[str, Any]) -> str:
 
 
 def _clean_for_k1_filter(cand: dict[str, Any]) -> dict[str, Any]:
-    """Ensure no stale breakeven_ts or numpy mask enters core.filter_risk_budget_portfolio or JSON state."""
+    """Ensure no stale breakeven_ts, numpy mask/array, or temp timestamp list enters core.filter_risk_budget_portfolio or JSON state."""
     out = dict(cand)
     out.pop("breakeven_ts", None)
     out.pop("_wob_mask", None)
+    out.pop("_atr_eff", None)
+    out.pop("_strict_close_ts", None)
     return out
 
 
@@ -2257,6 +2452,7 @@ def update_shadow_strategy_ledgers(
     # Ensure required timeframes (including 1d and 2d for P-DRL/NR-P3, 3m for NR-P1, 120m for P-G120) are cached
     needed_tfs = list(dict.fromkeys(list(config.get("timeframes", [])) + ["240m", "120m", "60m", "30m", "15m", "10m", "5m", "3m", "1d", "2d"]))
     max_load_bars = max(3000, lb + kline_len)
+    strict_2d_close_by_sym: dict[str, dict[int, int]] = {}
     for item in symbols:
         sym = item["symbol"]
         cid = item["contract_id"]
@@ -2265,8 +2461,27 @@ def update_shadow_strategy_ledgers(
                 ds = data_adapter.bars(
                     PROJECT_ROOT, sym, tf, limit=max(3000, max_load_bars), contract_id=cid, copy_result=False
                 )
-                norm_b = normalize_completed_bars(ds.get("bars", []), max_bars=max(3000, max_load_bars))
+                raw_list = ds.get("bars", [])
+                if tf == "2d":
+                    strict_2d_close_by_sym[sym] = {
+                        int(b["time"]): _strict_bar_close_ts(b, "2d")
+                        for b in raw_list
+                        if isinstance(b, dict) and b.get("time") is not None and b.get("is_complete") is not False
+                    }
+                norm_b = normalize_completed_bars(raw_list, max_bars=max(3000, max_load_bars))
                 all_bars_cache[(sym, tf)] = _trim_bars_keeping_pinned_warmup(norm_b, max_load_bars, warmup_before_pin=650)
+        if sym not in strict_2d_close_by_sym:
+            try:
+                ds2 = data_adapter.bars(
+                    PROJECT_ROOT, sym, "2d", limit=max(3000, max_load_bars), contract_id=cid, copy_result=False
+                )
+                strict_2d_close_by_sym[sym] = {
+                    int(b["time"]): _strict_bar_close_ts(b, "2d")
+                    for b in (ds2.get("bars") or [])
+                    if isinstance(b, dict) and b.get("time") is not None and b.get("is_complete") is not False
+                }
+            except Exception:
+                strict_2d_close_by_sym[sym] = {}
 
     min_scanned_ts_by_slot: dict[tuple[str, str], int] = {}
     max_bar_close_ts = 0
@@ -2294,6 +2509,8 @@ def update_shadow_strategy_ledgers(
         core.QUALITY_PRIO[f"P3Big:{tf_nm}"] = tf_idx
         core.QUALITY_PRIO[f"WTAE0:{tf_nm}"] = tf_idx
         core.QUALITY_PRIO[f"WTAOn:{tf_nm}"] = tf_idx
+        core.QUALITY_PRIO[f"ZC510All:{tf_nm}"] = tf_idx
+        core.QUALITY_PRIO[f"ZC510BigA2:{tf_nm}"] = tf_idx
 
     cands_r48_x0: list[dict[str, Any]] = []
     cands_r48_xch3: list[dict[str, Any]] = []
@@ -2659,6 +2876,32 @@ def update_shadow_strategy_ledgers(
                         use_onset=True,
                         pair_prefix="WTAOn",
                         sig_tag="WTAOnZC3T",
+                    )
+                elif sname in ("ZC510_All_NonCR_Wait3R", "ZC510_All_NonCR_BigA2_Wait3R"):
+                    strict_close_ts_p = ctx_p.get("_strict_close_ts_list")
+                    if strict_close_ts_p is None:
+                        if tf_p == "2d":
+                            d2_map = strict_2d_close_by_sym.get(sym, {})
+                            strict_close_ts_p = [
+                                max(_strict_bar_close_ts(b, "2d"), d2_map.get(int(b["time"]), 0))
+                                for b in bars_p
+                            ]
+                        else:
+                            tf_sec_p = int(core.TF_SECONDS[tf_p])
+                            strict_close_ts_p = [int(b["time"]) + tf_sec_p for b in bars_p]
+                        ctx_p["_strict_close_ts_list"] = strict_close_ts_p
+                    use_a2 = sname == "ZC510_All_NonCR_BigA2_Wait3R"
+                    sigs_p = _scan_zc510_curv_live(
+                        ctx_p,
+                        tf_p,
+                        sym,
+                        name,
+                        sec,
+                        min_sig_idx=micro_min_idx[tf_p],
+                        use_big_a2=use_a2,
+                        pair_prefix="ZC510BigA2" if use_a2 else "ZC510All",
+                        sig_tag="ZC510BigA2W3" if use_a2 else "ZC510W3",
+                        strict_close_ts=strict_close_ts_p,
                     )
                 else:
                     sigs_p = []

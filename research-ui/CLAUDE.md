@@ -121,3 +121,5 @@ for f in research-ui/tests/*.cjs; do node "$f" >/dev/null || echo "FAIL $f"; don
 - **动态状态横幅布局（2026-11-19）**：仅 `#dynamicStateBanner` 使用固定单行标题、固定两行描述（CSS两行截断，始终预留两行高度）、首排右对齐导航，避免十字线状态文字长度变化触发图表尺寸反馈。`.dyn-banner-copy` 点击或Enter/空格复制完整textContent；不从可见截断内容取值。测试 `tests/test_dynamic_banner_copy.cjs`。
 
 - **统一左栏导航和调宽（2026-11-19）**：三面板使用 `.contracts-view-switch`，矩阵/信号次级动作单列。`#sidebarSplitter` 是工作区静态绝对定位手柄，`--sidebar-width` 共享三面板，180–600px、localStorage `research:sidebar-width`，双击恢复226；折叠及全页账本/审美截图隐藏。右栏 `splitterLimits` 取当前左轨宽，不读被隐藏的合约面板。调宽中暂停实时刷新。信号捕获快捷键忽略 separator，矩阵打开等待信号退出成功，拒绝退出则保持原模式；信号异步返回要检查仍在信号模式。回归 `test_frontend.cjs` / `test_dynamic_matrix.cjs` / `test_model_review_frontend.cjs`。
+
+- **固定左栏导航与账本入口（2026-11-19）**：三个aside直接子级 `.sidebar-nav-head` 共用sticky/top:0和内外距；统一scrollbar-gutter预留空间，导航38px、按钮30px。信号次级动作移出sticky头。顶栏保留modelReviewToggleBtn ID，点击直接开/关账本，active依据ledgerPage。paper-ledger影子持仓使用默认关闭details，pl-detail-panel紧接总览、Cap7区放在其后。浏览器证据research-ui/runtime/ui-verification/sidebar-ledger/；回归限制见研究handoff顶节。

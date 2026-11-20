@@ -302,9 +302,9 @@
         <td>${x.max_dd_pct != null ? Number(x.max_dd_pct).toFixed(1) + '%' : '—'}${x.win_rate_pct != null ? ` · ${Number(x.win_rate_pct).toFixed(1)}% / ${Number(x.payoff_ratio ?? 0).toFixed(2)}` : ''}</td>
       </tr>`).join('')}
       </tbody></table>
-      ${(fwd || []).some(x => (x.open || []).length) ? `<div class="pl-shadow-open">影子在途持仓：${(fwd || []).flatMap(x => (x.open || []).map(o => `<span class="pl-chip">${esc(x.name)} · ${esc(String(o.name || o.symbol || '').replace('加权指数', ''))} ${esc(o.micro_tf || '')} ${o.direction === 'long' ? '多' : '空'} · ${esc(String(o.entry_time || '').slice(5, 16).replace('T', ' '))}${chartLink(o.signal_id)}</span>`)).join('')}</div>` : ''}
+      ${(fwd || []).some(x => (x.open || []).length) ? `<details class="pl-shadow-open-details"><summary>影子在途持仓（${(fwd || []).reduce((n, x) => n + (x.open || []).length, 0)}）</summary><div class="pl-shadow-open">${(fwd || []).flatMap(x => (x.open || []).map(o => `<span class="pl-chip">${esc(x.name)} · ${esc(String(o.name || o.symbol || '').replace('加权指数', ''))} ${esc(o.micro_tf || '')} ${o.direction === 'long' ? '多' : '空'} · ${esc(String(o.entry_time || '').slice(5, 16).replace('T', ' '))}${chartLink(o.signal_id)}</span>`)).join('')}</div></details>` : ''}
       ${sh ? `<div class="pl-zh">更新 ${esc(String(sh.updated_at || '').slice(0, 16).replace('T', ' '))} · ${esc(sh.decision_ref || '')}</div>` : ''}
-      </div>${portBlock}`;
+      </div>`;
 
     const selectedLabel = selectedStrategy === '__main__' ? 'Run48 主模型（原账本）' : selectedStrategy;
     const selectedDesc = selectedStrategy === '__main__'
@@ -366,7 +366,8 @@
             ${list.length > page.length ? `<button type="button" class="secondary-btn pl-more" data-pl-more="1">再显示 ${Math.min(PAGE, list.length - page.length)} 笔（还有 ${list.length - page.length} 笔）</button>` : ''}
           </div>
         </div>
-      </section>`;
+      </section>
+      ${portBlock}`;
     container.onclick = e => {
       const strategy = e.target.closest('[data-pl-strategy]');
       if (strategy && available) { selectStrategy(strategy.dataset.plStrategy); handlers.onSelectStrategy?.(selectedStrategy); render(container, data, handlers); return; }

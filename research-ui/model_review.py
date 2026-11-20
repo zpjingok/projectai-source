@@ -178,6 +178,8 @@ HIGH_RETURN_REVIEW_STRATEGIES = (
     "P-H05",
     "WTA-E0_ZC3T_Slope",
     "WTA-Onset_ZC3T_Slope",
+    "ZC510_All_NonCR_Wait3R",
+    "ZC510_All_NonCR_BigA2_Wait3R",
 )
 
 
@@ -349,6 +351,7 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
                     "is_zp_entry": (strat_code in ("ZP-5m10m_LC6", "ZP-5m10m_Skip510")),
                     "is_u3_entry": (strat_code == "U3-Wave_Tiered"),
                     "is_wta_entry": (strat_code in ("WTA-E0_ZC3T_Slope", "WTA-Onset_ZC3T_Slope")),
+                    "is_zc510_entry": (strat_code in ("ZC510_All_NonCR_Wait3R", "ZC510_All_NonCR_BigA2_Wait3R")),
                     "gear": p.get("gear"),
                     "gear_branch": branch,
                     "gear_label": (
@@ -359,12 +362,13 @@ def _shadow_ledger_data_uncached(project: Path) -> dict[str, Any]:
                         else (f"⚙️120m齿轮 {branch}" if strat_code in ("P-G120", "P-G120_Tiered")
                         else (f"🌊U3共振 {branch}" if strat_code == "U3-Wave_Tiered"
                         else (f"⚡WTA起爆 {branch}" if strat_code in ("WTA-E0_ZC3T_Slope", "WTA-Onset_ZC3T_Slope")
+                        else (f"🌀ZC510 {branch}" if strat_code in ("ZC510_All_NonCR_Wait3R", "ZC510_All_NonCR_BigA2_Wait3R")
                         else (f"🧩分形B1 {branch}" if strat_code == "F-SB1_StepBE"
                         else (f"⚡S日内B1 {branch}" if strat_code in ("S-B1_Intra", "S-B1_StepBE_W25")
                         else (f"🎯下钻 {branch}" if strat_code == "P-DRL"
                         else (f"📐S严选 {branch}" if strat_code == "S-E2_2L3L"
                         else (f"🌈扇形首根 {branch}" if strat_code == "M-Fan_Onset"
-                        else (f"🛤️轨道拐头 {branch}" if strat_code == "M-Chan_Turn" else branch))))))))))))
+                        else (f"🛤️轨道拐头 {branch}" if strat_code == "M-Chan_Turn" else branch)))))))))))))
                     ),
                     "in_core3_cap7": (sig_id in cap7_sig_ids),
                 },
@@ -563,6 +567,7 @@ def _live_events_uncached(project: Path) -> list[dict]:
         s_zp = next((s for s in group if (s.get("metrics") or {}).get("is_zp_entry") or (s.get("metrics") or {}).get("strategy_id") in ("ZP-5m10m_LC6", "ZP-5m10m_Skip510")), None)
         s_u3 = next((s for s in group if (s.get("metrics") or {}).get("is_u3_entry") or (s.get("metrics") or {}).get("strategy_id") == "U3-Wave_Tiered"), None)
         s_wta = next((s for s in group if (s.get("metrics") or {}).get("is_wta_entry") or (s.get("metrics") or {}).get("strategy_id") in ("WTA-E0_ZC3T_Slope", "WTA-Onset_ZC3T_Slope")), None)
+        s_zc510 = next((s for s in group if (s.get("metrics") or {}).get("is_zc510_entry") or (s.get("metrics") or {}).get("strategy_id") in ("ZC510_All_NonCR_Wait3R", "ZC510_All_NonCR_BigA2_Wait3R")), None)
         raw_strats: list[str] = []
         for s in group:
             sid_tag = str(s.get("strategy_id") or "").strip()
@@ -617,6 +622,7 @@ def _live_events_uncached(project: Path) -> list[dict]:
             "is_zp_entry": bool(s_zp),
             "is_u3_entry": bool(s_u3),
             "is_wta_entry": bool(s_wta),
+            "is_zc510_entry": bool(s_zc510),
             "strategy_tag": strat_tag,
             "strategies": strategies,
             "in_core3_cap7": in_cap7,

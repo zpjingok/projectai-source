@@ -2759,3 +2759,13 @@ body.aesthetic-capture-mode .sidebar-splitter, body:has(#modelReviewLedgerPage:n
 #dynamicMatrixPanel .sidebar-secondary-actions { flex-wrap:nowrap; }
 #dynamicMatrixPanel .sidebar-secondary-actions select { min-width:0; width:auto; flex:1; }
 #dynamicMatrixPanel .sidebar-secondary-actions button { flex:none; }
+
+/* Identical navigation geometry across left views; only content below it scrolls. */
+#contractsPanel, #modelReviewQueue, #dynamicMatrixPanel { padding:0 8px 8px; border-right:1px solid var(--line); overflow-y:auto; scrollbar-gutter:stable; }
+#contractsPanel > .sidebar-nav-head, #modelReviewQueue > .sidebar-nav-head, #dynamicMatrixPanel > .sidebar-nav-head {
+  position:sticky; top:0; z-index:10; display:block; flex:0 0 auto;
+  margin:0 -8px; padding:8px; background:var(--panel);
+}
+.sidebar-nav-head .contracts-view-switch { height:38px; box-sizing:border-box; }
+.sidebar-nav-head .contracts-view-switch button { height:30px; padding:0 2px; box-sizing:border-box; }
+.pl-shadow-open-details > summary { cursor:pointer; font-size:9pt; color:var(--muted); padding:6px 0; }
