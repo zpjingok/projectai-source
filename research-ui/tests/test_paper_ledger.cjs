@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const api = require('../static/paper-ledger.js');
+api.filters.basis = 'gross'; // These legacy fixtures contain only gross returns.
 
 const row = (id, extra) => ({ position_id: id, signal_id: 'SIG-' + id, symbol: 'KQ.i@DCE.p', name: '棕榈油加权指数', timeframe: '10m',
   macro_tf: '60m', pair: '60m→10m', direction: 'short', status: 'closed', entry_time: 100, entry_dt: '11-01 10:00',
@@ -173,3 +174,33 @@ assert.match(live, /data-lm-subtab="stats"/, 'the 虚拟持仓 view has a 统计
 assert.match(live, /api\('\/api\/live-monitor\/ledger'\)/, 'the stats tab reads the full ledger');
 assert.match(live, /api\('\/api\/live-monitor\/shadow-ledgers'\)/, 'refreshLedger reads /api/live-monitor/shadow-ledgers');
 console.log('paper ledger ok');
+
+// The actual R denominator may differ from the stop distance.
+assert.equal(api.pctOf(pr('risk', { risk_points: 5, net_ret_r: 2 }), 'net'), 10);
+assert.ok(Number.isNaN(api.pctOf(pr('bad-risk', { risk_points: null, net_ret_r: 2 }), 'net')));
+const sortShadow = { scopes: { forward_since_2026_11_09: [
+  { name: 'neg', net2t_sum_pct: -2, net2t_sum_r: 3 },
+  { name: 'missing', net2t_sum_pct: null, net2t_sum_r: null },
+  { name: 'zero', net2t_sum_pct: 0, net2t_sum_r: -1 },
+  { name: 'tie1', net2t_sum_pct: 3, net2t_sum_r: 2 },
+  { name: 'tie2', net2t_sum_pct: 3, net2t_sum_r: 2 },
+] } };
+const sortData = { rows: [pr('main', { entry_dt: '2026-11-10', net_ret_r: 2, risk_points: 5 })], shadow: sortShadow };
+api.render(container, sortData, {});
+const order = () => [...container.innerHTML.matchAll(/<b>(neg|missing|zero|tie1|tie2)<\/b>/g)].map(x => x[1]);
+const clickSort = key => container.onclick({ target: { closest: selector => selector === '[data-pl-sort]' ? { dataset: { plSort: key } } : null } });
+assert.match(container.innerHTML, /\+10\.00% <span class="pl-zh">\(1t\)/);
+assert.deepEqual(order(), ['neg', 'missing', 'zero', 'tie1', 'tie2']);
+clickSort('net2t_sum_pct');
+assert.deepEqual(order(), ['neg', 'zero', 'tie1', 'tie2', 'missing']);
+assert.match(container.innerHTML, /aria-sort="ascending"[^>]*><button[^>]*data-pl-sort="net2t_sum_pct"/);
+assert.ok(container.innerHTML.indexOf('Run48 主模型（原账本）') < container.innerHTML.indexOf('<b>neg</b>'));
+clickSort('net2t_sum_pct');
+assert.deepEqual(order(), ['tie1', 'tie2', 'zero', 'neg', 'missing']);
+clickSort('net2t_sum_pct');
+assert.deepEqual(order(), ['neg', 'missing', 'zero', 'tie1', 'tie2']);
+clickSort('net2t_sum_pct');
+clickSort('net2t_sum_r');
+assert.deepEqual(order(), ['zero', 'tie1', 'tie2', 'neg', 'missing']);
+api.render(container, { ...sortData, rows: [...sortData.rows, pr('partial', { entry_dt: '2026-11-10', net_ret_r: null })] }, {});
+assert.match(container.innerHTML, /— <span class="pl-zh">\(1t\)/, 'incomplete main returns stay unknown');

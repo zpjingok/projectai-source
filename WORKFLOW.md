@@ -1,3 +1,11 @@
+## 研究台启动与重启（2026-11-20）
+
+双击根目录启动研究台.command。它会先验证依赖及端口归属，依次停止本项目监控、采集器和目标端口研究台，再启动新服务，确认Web监听后打开浏览器。开始前保存浏览器草稿，避免启动期间保存请求中断。错误会显示在Terminal，启动失败不会打开旧服务页面。
+
+采用启动时替换方案：关闭Terminal后采集器和监控可继续运行，下次双击会统一替换。仅更新研究台时在项目根运行 `NO_LIVE_SERVICES=1 ./启动研究台.command`。端口沿用RESEARCH_UI_PORT，命令行--port优先；研究数据目录沿用RESEARCH_UI_STORAGE_ROOT或--storage-root。
+
+实现research-ui/scripts/workbench_lifecycle.py；验证research-ui/tests/test_workbench_lifecycle.py。独立的采集启动/停止脚本保持原用途。
+
 # 本项目运行流程入口
 
 点击样本行或行情底部标签可单独查看该样本标注；再点同一样本恢复全部。底部标签始终保留，方便切换。编辑仍使用既有入口。

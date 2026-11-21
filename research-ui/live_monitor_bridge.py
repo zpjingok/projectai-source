@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import sys
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -204,6 +205,7 @@ def get_ledger(project_root: Path) -> Dict[str, Any]:
                 "entry_dt": (p.get("signal_source_time") or "")[:16].replace("T", " "),
                 "entry_price": p.get("entry_price"),
                 "sl_price": p.get("sl_price"),
+                **({"risk_points": p["risk_points"]} if "risk_points" in p else {}),
                 "active_stop_price": p.get("active_stop_price"),
                 "exit_time": p.get("exit_time") if status == "closed" else None,
                 "exit_dt": (p.get("exit_source_time") or "")[:16].replace("T", " ") if status == "closed" else "",
@@ -325,6 +327,7 @@ def _shadow_rows(ledger: Any) -> list[dict[str, Any]]:
                 "entry_dt": entry_dt, "exit_time": exit_ts, "exit_dt": exit_dt,
                 "entry_price": p.get("entry_price") if p.get("entry_price") is not None else p.get("entry_p"),
                 "sl_price": p.get("sl_price") if p.get("sl_price") is not None else p.get("sl_p"),
+                **({"risk_points": p["risk"]} if "risk" in p else {"risk_points": p["risk_points"]} if "risk_points" in p else {}),
                 "exit_price": p.get("exit_price") if status == "closed" else None,
                 "last_price": p.get("current_price"), "ret_r": p.get("ret_r"),
                 "net_ret_r": p.get("net_1t_r") if p.get("net_1t_r") is not None else p.get("net_ret_r"),
@@ -372,6 +375,42 @@ def _shadow_memberships(doc: dict[str, Any]) -> dict[str, list[str]]:
     return {name: sorted(ids) for name, ids in result.items()}
 
 
+def _shadow_net2t_sum_pct(ledger: dict[str, Any]) -> float | None:
+    """Use the same closed track as detail; incomplete records never become zero."""
+    xch3 = "xch3_closed_positions" in ledger
+    positions = ledger.get("xch3_closed_positions" if xch3 else "closed_positions")
+    count = ledger.get("xch3_closed_count" if xch3 else "closed_count")
+    if not isinstance(positions, list) or type(count) is not int or count < 0 or count != len(positions):
+        return None
+    def number(value: Any) -> float | None:
+        if value is None or isinstance(value, bool) or value == "":
+            return None
+        try:
+            value = float(value)
+            return value if math.isfinite(value) else None
+        except (TypeError, ValueError, OverflowError):
+            return None
+    result = 0.0
+    for position in positions:
+        if not isinstance(position, dict):
+            return None
+        entry = number(position.get("entry_price") if position.get("entry_price") is not None else position.get("entry_p"))
+        ret = number(position.get("net_2t_r"))
+        if "risk" in position:
+            risk = number(position["risk"])
+        elif "risk_points" in position:
+            risk = number(position["risk_points"])
+        else:
+            stop = number(position.get("sl_price") if position.get("sl_price") is not None else position.get("sl_p"))
+            risk = abs(entry - stop) if entry is not None and stop is not None else None
+        if entry is None or entry <= 0 or ret is None or risk is None or risk <= 0:
+            return None
+        result += 100 * ret * risk / entry
+        if not math.isfinite(result):
+            return None
+    return result
+
+
 def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[str, Any]:
     """Forward shadow strategies, Cap-7 portfolios, and D-65 standalone leaderboard for the 虚拟持仓 page.
 
@@ -402,6 +441,7 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
             rows.append({
                 "name": name,
                 **{k: led.get(k) for k in keep},
+                "net2t_sum_pct": _shadow_net2t_sum_pct(led),
                 "open": [{k: p.get(k) for k in pos_keep} for p in opens if isinstance(p, dict)],
             })
         scopes[scope] = rows

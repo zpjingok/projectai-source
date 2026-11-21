@@ -1,3 +1,5 @@
+2026-11-20：[策略地图](../e08_backtest/runs/STRATEGY_MAP.md)已按Run158、MT4-005及26个独立影子ID整理，含白话判断、子策略关系、未接候选与目录反查。
+
 2026-11-17：已落档[策略登记维护与代码公式审查](../knowledge/2026-11-17_strategy_roster_formula_review.md)，含已核实发现、候选公式与验证顺序。静态审查，未新跑回测。
 
 2026-11-17：ZPJ 授权修订[项目宪法](../AGENTS.md)，以账户长期净盈利为目标，明确分阶段验收及统计门槛用途；修改前原文和替代关系见[修订归档](archive/20261117-profitability-rules/README.md)。既有冻结实验不追溯改判，未改策略或实盘。
@@ -93,3 +95,5 @@
 - 2026-11-04 点位与高亮统一撤销：见 [研究交接](../strategy-research-v2/handoff.md) 顶节及 [阶段记录](../shotcut/conversations/2026-11-04_研究台标注撤销扩展_01.md)。
 
 - 2026-11-17：[前向账本诊断与趋势量化几何完整答复归档](../claude_session_logs/forward_diagnostic_20261117_claude/conversation_archive.md)。含两次正式答复全文、公式及研究步骤；几何指标尚未回测验证。
+2026-11-20：虚拟持仓独立策略总览与默认详情收益率对齐主离场扣2跳；当前实现、测试和待验项见[研究台开发指南](../research-ui/CLAUDE.md)“账本收益率对齐”。
+

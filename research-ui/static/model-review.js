@@ -27,7 +27,7 @@
     sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
     trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中',
   };
-  const state = { nice: {}, on: false, inPlacePreview: false, list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pos: 'all', q: '' },
+  const state = { nice: {}, on: false, inPlacePreview: false, queueSource: 'live', researchQueues: [], list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pos: 'all', q: '' },
     curId: null, card: null, loadingId: null, saving: false, timer: null, custom: loadCustom(),
     // Two charts: the main one (drawn on) and the small one. mainIsMicro=false after T swaps the macro TF into the main chart.
     macroIdx: 0, mainIsMicro: true, macroOpen: false, drafts: {},
@@ -135,6 +135,9 @@
     'M-Fan_Onset', 'M-Chan_Turn', 'Run48_D6_ContFail', 'NR-P3_Big_120m2d',
   ]);
   function strategyNames() {
+    if (state.queueSource && state.queueSource !== 'live') {
+      return [...new Set((state.list?.cards || []).flatMap(cardStrategies).filter(Boolean))];
+    }
     const shadow = state.shadow || {};
     if (!shadow.review_memberships) return [];
     const raw = [...new Set([...Object.values(shadow.scopes || {}).flat().map(x => x.name), ...Object.keys(shadow.review_memberships || {})].filter(Boolean))];
@@ -199,15 +202,28 @@
   let listInFlight = null, listAt = 0;
   const prefetched = new Map(), PREFETCH_TTL = 20000, PREFETCH_MAX = 6;  // next-card + hover prefetch (see fetchCard)
   async function refreshList({ silent = false, force = false } = {}) {
+    if (state.favoriteOpening) return;
     if (force) prefetched.clear();  // a judgment / filing changed data: never reuse a copy fetched before it
     if (listInFlight) { await listInFlight; if (!force) return; }
     if (!force && state.list && Date.now() - listAt < 15000) { renderBadge(); if (state.on) renderQueue(); return; }
     listInFlight = loadList({ silent }).finally(() => { listInFlight = null; });
     return listInFlight;
   }
+  const isResearchQueue = () => !!(state.queueSource && state.queueSource !== 'live');
+  const queueCardUrl = id => isResearchQueue()
+    ? ('/api/research-queues/' + encodeURIComponent(state.queueSource) + '/cards/' + encodeURIComponent(id))
+    : ('/api/model-review/cards/' + encodeURIComponent(id));
   async function loadList({ silent = false } = {}) {
-    try { state.list = await apiCached('/api/model-review/cards'); state.error = null; listAt = Date.now(); }
-    catch (err) { state.error = '模型复盘列表读取失败：' + err.message; if (!silent) toast(state.error); }
+    try {
+      const rq = await api('/api/research-queues');
+      state.researchQueues = rq?.queues || [];
+    } catch (_) { /* optional */ }
+    try {
+      state.list = isResearchQueue()
+        ? await api('/api/research-queues/' + encodeURIComponent(state.queueSource))
+        : await apiCached('/api/model-review/cards');
+      state.error = null; listAt = Date.now();
+    } catch (err) { state.error = '模型复盘列表读取失败：' + err.message; if (!silent) toast(state.error); }
     try {
       const led = await apiCached('/api/live-monitor/ledger');
       state.ledgerRows = led?.rows || [];
@@ -255,6 +271,7 @@
         </span>
       </div>
       ${state.error ? `<div class="mr-error" role="alert">${esc(state.error)}</div>` : ''}
+      ${state.researchQueues?.length ? `<select id="mrQueueSelect" aria-label="队列来源" data-mr-queue><option value="live" ${!isResearchQueue() ? 'selected' : ''}>实盘影子队列</option>${state.researchQueues.map(q => `<option value="${esc(q.id)}" ${state.queueSource === q.id ? 'selected' : ''}>🔬 ${esc(q.title || q.id)} (${q.count})</option>`).join('')}</select>` : ''}
       <select id="mrStrategyFilter" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option>${strategyNames().map(name => `<option value="${esc(name)}" ${f.track === name ? 'selected' : ''}>${esc(name)} (${countTrk(name)})</option>`).join('')}</select>
       <div class="mr-seg">${seg('win', '3d', '3d', countWin('3d'))}${seg('win', '7d', '7d', countWin('7d'))}${seg('win', '14d', '14d', countWin('14d'))}${seg('win', '30d', '30d', countWin('30d'))}${seg('win', 'all', '全部', countWin('all'))}</div>
       <div class="mr-seg">${seg('status', 'todo', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', '已评/注', count(c => c.status === 'noted'))}${seg('status', 'judged', '📌疑问', count(c => c.status === 'judged'))}${seg('status', 'all', '全部', null)}</div>
@@ -283,8 +300,9 @@
     if (!rows.length) list += `<div class="empty-copy">${state.list ? '当前筛选下没有信号' : '正在读取…'}</div>`;
     // while the search box has focus, only the rows change (keeps focus and IME composition)
     const box = el.querySelector?.('[data-mr-search]'), rowsEl = el.querySelector?.('[data-mr-rows]');
-    if (box && rowsEl && root.document?.activeElement === box) { rowsEl.innerHTML = list; return; }
+    if (box && rowsEl && root.document?.activeElement === box) { rowsEl.innerHTML = list; root.FavoritesUI?.decorateSignals?.(); return; }
     el.innerHTML = h + `<div class="mr-rows" data-mr-rows>${list}</div>`;
+    root.FavoritesUI?.decorateSignals?.();
   }
 
   // ---- card ----------------------------------------------------------------
@@ -303,7 +321,7 @@
     const hit = prefetched.get(id);
     prefetched.delete(id);
     if (hit && Date.now() - hit.at < PREFETCH_TTL) return hit.promise;
-    return api('/api/model-review/cards/' + encodeURIComponent(id));
+    return api(queueCardUrl(id));
   }
   // Keeps at most PREFETCH_MAX copies (each card is ~1.3 MB); expired ones are dropped first.
   function prefetchOne(id) {
@@ -312,7 +330,7 @@
     if (hit && Date.now() - hit.at < PREFETCH_TTL) return;
     for (const [k, v] of prefetched) if (Date.now() - v.at >= PREFETCH_TTL) prefetched.delete(k);
     while (prefetched.size >= PREFETCH_MAX) prefetched.delete(prefetched.keys().next().value);
-    const promise = api('/api/model-review/cards/' + encodeURIComponent(id));
+    const promise = api(queueCardUrl(id));
     promise.catch(() => { if (prefetched.get(id)?.promise === promise) prefetched.delete(id); });
     prefetched.set(id, { at: Date.now(), promise });
   }
@@ -340,10 +358,10 @@
   // A click while another card is still loading is not dropped: the last one clicked opens right after (ZPJ 2026-11-15
   // 「点了要等一下才换」). Each switch's time is shown beside the main TF title (取卡 = waiting for the card, 画 = drawing).
   let pendingOpen = null;
-  async function openCard(id, { light = false } = {}) {
-    if (!id || state.saving) return false;
+  async function openCard(id, { light = false, guarded = false } = {}) {
+    if (!id || state.saving || (state.favoriteOpening && !guarded)) return false;
     if (state.loadingId) { if (id !== state.loadingId) { pendingOpen = { id, light }; markQueuePending(id); } return false; }
-    if (id !== state.curId && root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
+    if (!guarded && id !== state.curId && root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
     const queue = () => { if (!light || !markQueueRows()) renderQueue(); };
     const now = () => root.performance?.now?.() ?? Date.now(), t0 = now();
     let tCard = null;
@@ -465,6 +483,7 @@
   }
 
   async function postJudgment(label, extra = {}) {
+    if (state.favoriteOpening) return false;
     const card = state.card;
     if (!card || state.saving) return false;
     const prev = card.judgment || {};
@@ -478,7 +497,7 @@
           entry_rating: extra.entry_rating !== undefined ? extra.entry_rating : (prev.entry_rating ?? null), exit_rating: extra.exit_rating !== undefined ? extra.exit_rating : (prev.exit_rating ?? null) };
     state.saving = true; renderSide();
     try {
-      const next = await api('/api/model-review/cards/' + encodeURIComponent(card.card_id) + '/judgment', { method: 'POST', body: JSON.stringify(body) });
+      const next = await api(queueCardUrl(card.card_id) + '/judgment', { method: 'POST', body: JSON.stringify(body) });
       if (state.card?.card_id !== card.card_id) return false;
       state.card = next;
       applyMine();
@@ -637,6 +656,7 @@
   }
 
   async function fileSelected() {
+    if (state.favoriteOpening) return false;
     const c = state.card;
     if (!c) return false;
     if (!c.revealed) { toast('先判断（Q / W / E），再存入策略'); return false; }
@@ -883,6 +903,7 @@
         <button type="button" class="secondary-btn mr-banner-save" data-mr-act="save-note" ${state.saving ? 'disabled' : ''} title="保存信号评价与备注">💾 保存</button>
         <button type="button" class="quiet-btn" data-mr-act="copy-one" title="复制当前信号信息与备注给 AI">📋 复制此条</button>
       </div>`;
+    root.FavoritesUI?.decorateBanner?.();
   }
 
   function renderSide() {
@@ -1012,6 +1033,35 @@
     return true;
   }
 
+  // Open a named queue and card only after the source has been verified.
+  async function openFavoriteSignal(queueId, cardId) {
+    queueId = String(queueId || 'live'); cardId = String(cardId || '');
+    await waitReady();
+    if (!cardId || state.loadingId || state.saving || listInFlight || state.favoriteOpening) { toast('当前操作尚未完成，请稍后再查看'); return false; }
+    const note = $('mrNote')?.value;
+    if (note != null && note !== String(state.card?.judgment?.note || '')) { toast('请先保存当前信号备注'); return false; }
+    if (root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
+    const before = { source:state.queueSource, card:state.curId, list:state.list, error:state.error, on:state.on, filters:{...state.filters}, stamp:root.ResearchUI?.liveMonitorContext?.().stamp, active:root.FavoritesUI?.state?.active };
+    state.favoriteOpening = true;
+    const banner = $('modelReviewBanner'); if (banner) banner.inert = true;
+    try {
+      const list = await api(queueId === 'live' ? '/api/model-review/cards' : '/api/research-queues/' + encodeURIComponent(queueId));
+      if (!Array.isArray(list?.cards) || !list.cards.some(c => String(c.id) === cardId)) throw new Error('来源队列中没有此信号');
+      if (state.loadingId || state.saving || state.queueSource !== before.source || state.curId !== before.card || root.ResearchUI?.liveMonitorContext?.().stamp !== before.stamp || root.FavoritesUI?.state?.active !== before.active) throw new Error('工作区已变化，请重试');
+      if (($('mrNote')?.value ?? note) !== note) throw new Error('当前备注已变化，请先保存');
+      if (root.FavoritesUI?.state?.active && root.ResearchUI?.setRightPane?.('current') === false) return false;
+      prefetched.clear(); state.queueSource = queueId; state.list = list; state.error = null; listAt = Date.now();
+      state.filters.track = 'all'; state.filters.symbol = 'all'; state.filters.win = 'all'; state.filters.status = 'all';
+      if (!state.on) { state.on = true; applyMode(); }
+      const ok = await openCard(cardId, { guarded:true });
+      if (ok) return true;
+      state.queueSource = before.source; state.list = before.list; state.error = before.error; state.filters = before.filters;
+      if (!before.on) { state.on = false; applyMode(); }
+      renderQueue(); renderBanner(); if (note != null && $('mrNote')) $('mrNote').value = note; return false;
+    } catch (err) { toast('收藏信号不可用：' + err.message); return false; }
+    finally { state.favoriteOpening = false; if (banner) banner.inert = false; }
+  }
+
   async function closeCard() {
     if (!state.card && !state.curId) return true;
     if (state.inPlacePreview && !state.on) {
@@ -1059,6 +1109,7 @@
   }
 
   function onKey(e) {
+    if (state.favoriteOpening || e.target?.closest?.('[data-favorite-item]')) return;
     if (state.ledgerPage && e.key === 'Escape') { e.preventDefault?.(); e.stopImmediatePropagation?.(); closeLedgerPage(); return; }
     if (state.ledgerPage) return;
     if (e.target?.closest?.('[role=separator]')) return;
@@ -1109,6 +1160,17 @@
       if (e.target.hasAttribute?.('data-mr-search')) { state.filters.q = e.target.value; renderQueue(); }
     });
     $('modelReviewQueue')?.addEventListener('change', e => {
+      const qSel = e.target.closest('[data-mr-queue]');
+      if (qSel) {
+        if (state.favoriteOpening || state.loadingId || state.saving) { qSel.value = state.queueSource; toast('当前操作尚未完成，请稍后再切换'); return; }
+        state.queueSource = qSel.value || 'live';
+        state.filters.track = 'all';
+        state.filters.symbol = 'all';
+        state.filters.win = isResearchQueue() ? 'all' : '7d';
+        state.curId = null; state.card = null;
+        void refreshList({ force: true });
+        return;
+      }
       const s = e.target.closest('[data-mr-select]');
       if (s) { state.filters[s.dataset.mrSelect] = s.value; renderQueue(); return; }
       if (e.target.hasAttribute?.('data-mr-showpos')) { state.showPos = e.target.checked; renderQueue(); }
@@ -1175,7 +1237,7 @@
   }
 
   root.ModelReviewUI = {
-    enter, exit, closeCard, openCard, previewOnChart, refreshList, visible, state, signalsFor, findNearbySignal, cardStrategies,
+    enter, exit, closeCard, openCard, openFavoriteSignal, previewOnChart, refreshList, visible, state, signalsFor, findNearbySignal, cardStrategies,
     // S inside the mode (when right pane has no unsaved edits): 💾 save this card's ratings and note.
     fileFromWorkbench() { void saveCard(); return false; },
     saveCard, toNiceTrend, sameMoveCards, niceTicks, formatSignalForAI, copySignalsForAI,

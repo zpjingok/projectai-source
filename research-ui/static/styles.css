@@ -2769,3 +2769,21 @@ body.aesthetic-capture-mode .sidebar-splitter, body:has(#modelReviewLedgerPage:n
 .sidebar-nav-head .contracts-view-switch { height:38px; box-sizing:border-box; }
 .sidebar-nav-head .contracts-view-switch button { height:30px; padding:0 2px; box-sizing:border-box; }
 .pl-shadow-open-details > summary { cursor:pointer; font-size:9pt; color:var(--muted); padding:6px 0; }
+
+/* Persistent favorites */
+.favorites-panel { overflow:auto; padding:10px; min-height:0; }
+.favorites-panel[hidden] { display:none; }
+.favorites-head, .favorite-row { display:flex; align-items:center; gap:6px; }
+.favorites-head strong { flex:1; }
+.favorites-panel input { width:100%; margin:8px 0; }
+.favorites-filters { display:flex; gap:4px; margin-bottom:8px; }
+.favorites-filters .active { background:var(--blue-soft); }
+.favorite-row { border-bottom:1px solid var(--line); padding:5px 0; }
+.favorite-open { flex:1; min-width:0; text-align:left; border:0; background:none; cursor:pointer; }
+.favorite-open strong, .favorite-open small { display:block; overflow-wrap:anywhere; }
+.favorite-open small { color:#64748b; }
+.favorite-star { flex:none; border:0; background:transparent; color:#bb8200; font-size:18px; cursor:pointer; padding:2px 5px; }
+.favorite-star:disabled { opacity:.5; cursor:wait; }
+.mr-rows { position:relative; }
+.mr-row { padding-right:30px; }
+.favorite-queue-star { align-self:flex-end; position:relative; margin-top:-28px; height:26px; z-index:1; }

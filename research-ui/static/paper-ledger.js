@@ -28,15 +28,39 @@
   const FORWARD_SINCE_DEFAULT = '2026-11-09';
   const PAGE = 100;
   let shownLimit = PAGE;
-  let shadowNetSort = 'default';
+  let shadowSort = { key: null, direction: 'default' };
   let selectedStrategy = '__main__';
-  function selectStrategy(name) { selectedStrategy = name || '__main__'; shownLimit = PAGE; filters.pair = filters.symbol = filters.branch = 'all'; }
-  function sortedShadowRows(rows) { return shadowNetSort === 'default' ? rows : rows.map((row, index) => ({row, index})).sort((a,b) => { const av=Number(a.row.net2t_sum_r), bv=Number(b.row.net2t_sum_r); const af=a.row.net2t_sum_r!=null&&Number.isFinite(av), bf=b.row.net2t_sum_r!=null&&Number.isFinite(bv); return af!==bf ? (af?-1:1) : !af ? a.index-b.index : (shadowNetSort==='asc'?av-bv:bv-av)||a.index-b.index; }).map(x=>x.row); }
+  function selectStrategy(name) {
+    const next = name || '__main__';
+    if (next !== selectedStrategy) {
+      Object.assign(filters, { scope: 'forward', dir: 'all', status: 'all', pair: 'all', symbol: 'all', branch: 'all', window: 'all', from: '', to: '', account: 'all', basis: next === '__main__' ? 'net' : 'net2', curve: 'pct' });
+    }
+    selectedStrategy = next;
+    shownLimit = PAGE;
+  }
+  function sortedShadowRows(rows) {
+    if (shadowSort.direction === 'default') return rows;
+    return rows.map((row, index) => ({ row, index })).sort((a, b) => {
+      const av = a.row[shadowSort.key], bv = b.row[shadowSort.key];
+      const af = av != null && av !== '' && Number.isFinite(Number(av));
+      const bf = bv != null && bv !== '' && Number.isFinite(Number(bv));
+      if (af !== bf) return af ? -1 : 1;
+      if (!af) return a.index - b.index;
+      return (shadowSort.direction === 'asc' ? Number(av) - Number(bv) : Number(bv) - Number(av)) || a.index - b.index;
+    }).map(x => x.row);
+  }
+  function advanceShadowSort(key) {
+    shadowSort = key !== shadowSort.key ? { key, direction: 'asc' } : {
+      key, direction: shadowSort.direction === 'default' ? 'asc' : shadowSort.direction === 'asc' ? 'desc' : 'default',
+    };
+  }
+  const sortLabel = key => shadowSort.key === key ? (shadowSort.direction === 'asc' ? ' ↑' : shadowSort.direction === 'desc' ? ' ↓' : ' ↕') : ' ↕';
+  const sortAria = key => shadowSort.key === key ? (shadowSort.direction === 'asc' ? 'ascending' : shadowSort.direction === 'desc' ? 'descending' : 'none') : 'none';
   const filters = {
     scope: 'forward',
     dir: 'all', status: 'all', pair: 'all', symbol: 'all',
     branch: 'all', window: 'all', from: '', to: '',
-    account: 'all', basis: 'gross', curve: 'pct',
+    account: 'all', basis: 'net', curve: 'pct',
   };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtR = r => (r == null || !Number.isFinite(Number(r))) ? '—' : `${r >= 0 ? '+' : ''}${Number(r).toFixed(2)}R`;
@@ -45,12 +69,16 @@
   const shortSymbol = s => String(s || '').replace('KQ.i@', '');
   const rOf = (r, basis = filters.basis) => { const value = basis === 'net2' ? r?.net2t_ret_r : basis === 'net' ? r?.net_ret_r : r?.ret_r; return value == null || value === '' ? NaN : Number(value); };
   const fmtPct = v => (v == null || !Number.isFinite(Number(v))) ? '—' : `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}%`;
-  // Return % of one trade: R x initial risk / entry price (the underlying's move; no leverage, same capital per trade).
+  // Return %: R x recorded engine risk / entry price (no leverage); older records fall back to initial stop distance.
   // Without a stop price, fall back to the plain price move (gross only).
   function pctOf(r, basis = filters.basis) {
-    const entry = Number(r?.entry_price), sl = Number(r?.sl_price), rv = rOf(r, basis);
-    if (!(entry > 0)) return NaN;
-    if (Number.isFinite(sl) && sl !== entry && Number.isFinite(rv)) return rv * Math.abs(entry - sl) / entry * 100;
+    const entry = Number(r?.entry_price), rv = rOf(r, basis);
+    if (r?.entry_price == null || r.entry_price === '' || !Number.isFinite(entry) || !(entry > 0)) return NaN;
+    const hasRisk = r != null && Object.prototype.hasOwnProperty.call(r, 'risk_points');
+    const sl = r?.sl_price == null || r.sl_price === '' ? NaN : Number(r.sl_price);
+    const risk = hasRisk ? Number(r.risk_points) : Math.abs(entry - sl);
+    if (hasRisk && (r.risk_points == null || r.risk_points === '' || !Number.isFinite(risk) || risk <= 0)) return NaN;
+    if (Number.isFinite(risk) && risk > 0 && Number.isFinite(rv)) return rv * risk / entry * 100;
     if (basis !== 'gross') return NaN;
     const px = Number(r?.status === 'closed' ? r?.exit_price : (r?.last_price ?? r?.exit_price));
     return Number.isFinite(px) ? (r?.direction === 'short' ? -1 : 1) * (px - entry) / entry * 100 : NaN;
@@ -167,7 +195,7 @@
     const sh = data.shadow;
     const strategyNames = [...new Set([...Object.values(sh?.scopes || {}).flat().map(x => x.name), ...Object.keys(sh?.review_memberships || {})].filter(Boolean))];
     const available = Boolean(sh?.review_memberships || strategyNames.length) && typeof handlers.loadStrategy === 'function';
-    if (!available || (selectedStrategy !== '__main__' && !strategyNames.includes(selectedStrategy))) selectedStrategy = '__main__';
+    if (!available || (selectedStrategy !== '__main__' && !strategyNames.includes(selectedStrategy))) selectStrategy('__main__');
     const detailsEnabled = available && selectedStrategy !== '__main__';
     if (detailsEnabled) {
       data.strategyDetails ||= {};
@@ -177,7 +205,7 @@
         Promise.resolve().then(() => handlers.loadStrategy(name)).then(detail => { data.strategyDetails[name] = detail; if (selectedStrategy === name && container.isConnected !== false) render(container, data, handlers); }).catch(err => { data.strategyDetails[name] = { error: String(err.message || err) }; if (selectedStrategy === name && container.isConnected !== false) render(container, data, handlers); });
       }
     }
-    if (!detailsEnabled && filters.basis === 'net2') filters.basis = 'gross';
+    if (!detailsEnabled && filters.basis === 'net2') filters.basis = 'net';
     const detail = detailsEnabled ? data.strategyDetails[selectedStrategy] : null;
     const forward = detailsEnabled ? (detail?.scopes?.forward || []) : scopeRows(data.rows || [], 'forward', since);
     const replay = detailsEnabled ? (detail?.scopes?.replay || []) : scopeRows(data.rows || [], 'replay', since);
@@ -232,6 +260,7 @@
         win_rate_net2t_pct: f.win_rate_net2t_pct,
         gross_sum_r: f.gross_sum_r,
         net2t_sum_r: f.net2t_sum_r ?? lb.fwd_x0_net2t_sum_r,
+        net2t_sum_pct: f.net2t_sum_pct,
         net2t_avg_r: f.net2t_avg_r,
         xch3_closed_count: f.xch3_closed_count ?? lb.fwd_xch3_closed,
         xch3_net2t_sum_r: f.xch3_net2t_sum_r ?? lb.fwd_xch3_net2t_sum_r,
@@ -253,6 +282,8 @@
     const mainFwdRows = scopeRows(data.rows || [], 'forward', since);
     const mainFwdStats = stats(mainFwdRows, 'gross');
     const mainFwdNet1Stats = stats(mainFwdRows, 'net');
+    const mainClosedPcts = mainFwdRows.filter(r => r.status === 'closed').map(r => pctOf(r, 'net'));
+    const mainNetPct = Array.isArray(data.rows) && mainClosedPcts.every(Number.isFinite) ? mainClosedPcts.reduce((a, v) => a + v, 0) : null;
     const mainOpenCount = (data.rows || []).filter(r => r.status === 'open').length;
     const mainLb = lbMap.get('Run48_Base') || {};
     const mainRowHtml = `<tr class="pl-strategy-row ${selectedStrategy === '__main__' ? 'active' : ''}">
@@ -262,6 +293,7 @@
       <td>${mainFwdStats.n ? (mainFwdStats.win * 100).toFixed(1) + '%' : '—'}</td>
       <td class="${mainFwdStats.sum >= 0 ? 'up' : 'down'}">${fmtR(mainFwdStats.sum)}</td>
       <td class="${mainFwdNet1Stats.sum >= 0 ? 'up' : 'down'}">${fmtR(mainFwdNet1Stats.sum)} <span class="pl-zh">(1t 均 ${fmtR(mainFwdNet1Stats.avg)})</span></td>
+      <td class="${mainNetPct == null ? '' : mainNetPct >= 0 ? 'up' : 'down'}" title="原账本口径，进出各1跳；沿用净R列的1t标记">${fmtOptPct(mainNetPct)} <span class="pl-zh">(1t)</span></td>
       <td>—</td>
       <td>—</td>
       <td class="${Number(mainLb.ann_d57_pct) >= 0 ? 'up' : 'down'}">${mainLb.ann_d57_pct != null ? `<b>${fmtOptPct(mainLb.ann_d57_pct)}</b> (${fmtOptPct(mainLb.ann_2t_pct)})` : '—'}${mainLb.hist_n != null ? ` · ${mainLb.hist_n}` : ''}</td>
@@ -287,7 +319,7 @@
 
     const overviewBlock = !mergedShadowRows.length && !(data.rows || []).length ? '' : `<div class="pl-group pl-shadow pl-overview">
       <div class="pl-group-title">Standalone strategy leaderboard & Forward shadow <span class="pl-zh">独立策略总览与年化回撤总榜（${esc(sh?.forward_freeze_date || since)} 起 · 点击任意策略行联动下方曲线与明细）</span></div>
-      <table class="lm-pos-table pl-overview-table"><thead><tr><th>策略</th><th>定位说明</th><th>前向 已平 / 持仓 (进度)</th><th>胜率 (2t)</th><th>合计 毛R</th><th aria-sort="${shadowNetSort === 'asc' ? 'ascending' : shadowNetSort === 'desc' ? 'descending' : 'none'}"><button type="button" class="pl-link" data-pl-sort="shadow-net" title="点击切换：升序、降序、默认顺序">合计 净R（扣2跳）${shadowNetSort==='asc'?' ↑':shadowNetSort==='desc'?' ↓':' ↕'}</button></th><th>严格因果 X-CH3 净R（已平）</th><th>近 900 根 X-CH3</th><th>D-57 年化 (2t 年化) / 历史N</th><th>历史回撤 / 胜率·盈亏比</th></tr></thead><tbody>
+      <table class="lm-pos-table pl-overview-table"><thead><tr><th>策略</th><th>定位说明</th><th>前向 已平 / 持仓 (进度)</th><th>胜率 (2t)</th><th>合计 毛R</th><th aria-sort="${sortAria('net2t_sum_r')}"><button type="button" class="pl-link" data-pl-sort="net2t_sum_r" title="点击切换：升序、降序、默认顺序">合计 净R（扣2跳）${sortLabel('net2t_sum_r')}</button></th><th aria-sort="${sortAria('net2t_sum_pct')}"><button type="button" class="pl-link" data-pl-sort="net2t_sum_pct" title="独立策略使用与明细相同的主离场账本（X-CH3 等），逐笔扣2跳收益率相加；缺少该账本时取基础账本。原账本首行另按扣1跳计算；点击切换排序">主离场净收益率 %（扣2跳）${sortLabel('net2t_sum_pct')}</button></th><th>严格因果 X-CH3 净R（已平）</th><th>近 900 根 X-CH3</th><th>D-57 年化 (2t 年化) / 历史N</th><th>历史回撤 / 胜率·盈亏比</th></tr></thead><tbody>
       ${mainRowHtml}
       ${mergedShadowRows.map(x => `<tr class="pl-strategy-row ${selectedStrategy === x.name ? 'active' : ''}">
         <td>${available ? `<button type="button" class="pl-link pl-strat-btn" data-pl-strategy="${esc(x.name)}">${selectedStrategy === x.name ? '▶ ' : ''}<b>${esc(x.name)}</b></button>` : `<b>${esc(x.name)}</b>`}</td>
@@ -296,6 +328,7 @@
         <td>${x.win_rate_net2t_pct != null ? Number(x.win_rate_net2t_pct).toFixed(1) + '%' : '—'}</td>
         <td class="${Number(x.gross_sum_r) >= 0 ? 'up' : 'down'}">${fmtOptR(x.gross_sum_r)}</td>
         <td class="${Number(x.net2t_sum_r) >= 0 ? 'up' : 'down'}"><b>${fmtOptR(x.net2t_sum_r)}</b>${x.net2t_avg_r != null ? ` <span class="pl-zh">(${fmtR(x.net2t_avg_r)})</span>` : ''}</td>
+        <td class="${x.net2t_sum_pct == null || x.net2t_sum_pct === '' || !Number.isFinite(Number(x.net2t_sum_pct)) ? '' : Number(x.net2t_sum_pct) >= 0 ? 'up' : 'down'}">${fmtOptPct(x.net2t_sum_pct)}</td>
         <td class="${Number(x.xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}">${x.xch3_net2t_sum_r != null ? `<b>${fmtR(x.xch3_net2t_sum_r)}</b> (${x.xch3_closed_count ?? 0})` : '—'}</td>
         <td class="${Number(x.roll_xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}">${x.roll_xch3_net2t_sum_r != null ? `${fmtOptR(x.roll_xch3_net2t_sum_r)} (${x.roll_xch3_closed ?? 0})` : '—'}</td>
         <td class="${Number(x.ann_d57_pct) >= 0 ? 'up' : 'down'}">${x.ann_d57_pct != null ? `<b>${fmtOptPct(x.ann_d57_pct)}</b> (${fmtOptPct(x.ann_2t_pct)})` : '—'}${x.hist_n != null ? ` <span class="pl-zh">· ${x.hist_n}</span>` : ''}</td>
@@ -371,7 +404,8 @@
     container.onclick = e => {
       const strategy = e.target.closest('[data-pl-strategy]');
       if (strategy && available) { selectStrategy(strategy.dataset.plStrategy); handlers.onSelectStrategy?.(selectedStrategy); render(container, data, handlers); return; }
-      if (e.target.closest('[data-pl-sort="shadow-net"]')) { shadowNetSort = shadowNetSort === 'default' ? 'asc' : shadowNetSort === 'asc' ? 'desc' : 'default'; render(container, data, handlers); return; }
+      const sort = e.target.closest('[data-pl-sort]');
+      if (sort && ['net2t_sum_r', 'net2t_sum_pct'].includes(sort.dataset.plSort)) { advanceShadowSort(sort.dataset.plSort); render(container, data, handlers); return; }
       const f = e.target.closest('[data-pl-filter]');
       if (f) { filters[f.dataset.plFilter] = f.dataset.plValue; shownLimit = PAGE; render(container, data, handlers); return; }
       if (e.target.closest('[data-pl-more]')) { shownLimit += PAGE; render(container, data, handlers); return; }

@@ -24,6 +24,7 @@ import live_market_snapshots
 import live_monitor_bridge
 import model_review
 import dynamic_pools
+import favorites
 
 # The adapter validates source versions before returning a dataset.  Once that
 # validation has happened, reuse the encoded response for the same immutable
@@ -885,7 +886,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/styles.css", "/dynamic-ma.js", "/dynamic-matrix.js", "/dynamic-pools.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/sample-tags.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/favorites.js", "/styles.css", "/dynamic-ma.js", "/dynamic-matrix.js", "/dynamic-pools.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/sample-tags.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -899,6 +900,7 @@ class Handler(BaseHTTPRequestHandler):
                 allowed_root=root/"vendor" if rel.startswith("vendor/") else root
                 if not resolved.is_file() or not resolved.is_relative_to(allowed_root.resolve()): self.send({"error":"not_found"},404); return
                 raw=resolved.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(resolved))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-cache, no-store, must-revalidate"); self.send_header("Pragma","no-cache"); self.end_headers(); self.wfile.write(raw); return
+            if u.path=="/api/favorites": self.send({"items":favorites.list_items(self.store)}); return
             if u.path=="/api/catalog":
                 ma=[{"period":p,"color":c,"width":w} for p,c,w in zip(MA_PERIODS,MA_COLORS,MA_WIDTHS)]
                 self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
@@ -957,6 +959,9 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/model-review/cards": self.send_etag("model-review-cards", self.model_review().list_cards()); return
             if u.path=="/api/model-review/negatives": self.send(self.model_review().negatives()); return
             if len(parts)==4 and parts[:3]==["api","model-review","cards"]: self.send(self.model_review().card(parts[3])); return
+            if u.path=="/api/research-queues": self.send(self.model_review().list_research_queues()); return
+            if len(parts)==3 and parts[:2]==["api","research-queues"]: self.send(self.model_review().research_queue_cards(parts[2])); return
+            if len(parts)==5 and parts[:2]==["api","research-queues"] and parts[3]=="cards": self.send(self.model_review().research_queue_card(parts[2], parts[4])); return
             if len(parts)==4 and parts[:3]==["api","live-monitor","signals"]: self.send(live_monitor_bridge.get_signal_detail(PROJECT,parts[3])); return
             if parts[:3]==["api","aesthetic","lab"]:
                 rest=parts[3:]
@@ -1113,6 +1118,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(tianqin_scope.save(b)); return
             if len(parts)==5 and parts[:3]==["api","live-monitor","signals"] and parts[4]=="save-reviewed-sample": self.send(live_monitor_bridge.save_reviewed_sample(PROJECT,self.store,parts[3],b,bind_strategy_context,enrich_sample),201); return
             if len(parts)==5 and parts[:3]==["api","model-review","cards"] and parts[4]=="judgment": self.send(self.model_review().judge(parts[3],b)); return
+            if len(parts)==6 and parts[:2]==["api","research-queues"] and parts[3]=="cards" and parts[5]=="judgment": self.send(self.model_review().judge_research_queue_card(parts[2],parts[4],b)); return
             if len(parts)==5 and parts[:3]==["api","model-review","cards"] and parts[4]=="file": self.send(self.model_review().file(parts[3],b,self.store,bind_strategy_context,enrich_sample,_dataset_for_new_sample),201); return
             if len(parts)==5 and parts[:3]==["api","live-monitor","signals"] and parts[4]=="mark-reviewed": self.send(live_monitor_bridge.mark_signal_reviewed(PROJECT,parts[3],reviewed=bool(b.get("reviewed",True)),review_note=b.get("review_note"))); return
             if parts[:3]==["api","aesthetic","lab"]:
@@ -1291,6 +1297,11 @@ class Handler(BaseHTTPRequestHandler):
         parts=[x for x in urlparse(self.path).path.split('/') if x]
         try: self._write_guard(); b=self.body()
         except Exception as e: self.send({"error":str(e)},403 if isinstance(e,PermissionError) else 400); return
+        if parts==["api","favorites"]:
+            try: self.send({"items":favorites.set_favorite(self.store,b)})
+            except ValueError as e: self.send({"error":str(e)},400)
+            except Exception as e: _log_unexpected(e); self.send({"error":str(e)},500)
+            return
         try:
             if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="review-progress": self.send({"review_progress":self.store.update_review_progress(parts[2],b)}); return
             self.send({"error":"not_found"},404)

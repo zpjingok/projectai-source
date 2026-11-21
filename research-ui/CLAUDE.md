@@ -40,6 +40,7 @@
   - 行情演变「其他研究里已有」有「全部带入（N）」：对列出的、还没关联的样本逐个带入，最后一次提示合计（`evolution-event.js` `bringAll`）。
 
 - **模型复盘策略筛选与账本（2026-11-17）**：下拉框从独立账本读取正式策略名称，按卡片 ID 匹配交易归属。完整交易在虚拟持仓中按策略查看，点击汇总行也可切换。缺少复盘卡时，可从交易明细定位行情。默认仍打开 Run48 主模型账本，组合单独展示。独立策略历史取前向起点前的滚动记录。点击“合计净R（扣2跳）”循环升序、降序和默认顺序。
+- **账本收益率对齐（2026-11-20）**：独立策略总览使用与详情相同的主离场已平仓（`xch3_closed_positions` 存在即采用，否则基础账本），逐笔 `net_2t_r × 初始风险 / 入场价` 相加；字段或笔数不完整显示未知。切换策略重置筛选，独立策略默认前向及扣2跳，原账本默认净收益；同策略保留手选筛选。相邻基础净R列口径未变。针对性测试 `tests.test_shadow_net_percent`、`test_strategy_ledger.cjs`、`test_paper_ledger.cjs` 通过；后端需重启及浏览器实测待验。
 - **接口和启用**：`/api/live-monitor/shadow-ledgers` 返回策略汇总和复盘卡片归属，带 `?strategy=正式策略名` 时按需读取对应的前向和滚动历史明细。修改后端后需重启研究台才能启用。
 
 - **模型复盘：评价 + 转入 NiceTrend**（ZPJ 2026-11-16，Claude；决定见 `knowledge/DECISIONS.md` D-44 改、D-63）：
@@ -123,3 +124,5 @@ for f in research-ui/tests/*.cjs; do node "$f" >/dev/null || echo "FAIL $f"; don
 - **统一左栏导航和调宽（2026-11-19）**：三面板使用 `.contracts-view-switch`，矩阵/信号次级动作单列。`#sidebarSplitter` 是工作区静态绝对定位手柄，`--sidebar-width` 共享三面板，180–600px、localStorage `research:sidebar-width`，双击恢复226；折叠及全页账本/审美截图隐藏。右栏 `splitterLimits` 取当前左轨宽，不读被隐藏的合约面板。调宽中暂停实时刷新。信号捕获快捷键忽略 separator，矩阵打开等待信号退出成功，拒绝退出则保持原模式；信号异步返回要检查仍在信号模式。回归 `test_frontend.cjs` / `test_dynamic_matrix.cjs` / `test_model_review_frontend.cjs`。
 
 - **固定左栏导航与账本入口（2026-11-19）**：三个aside直接子级 `.sidebar-nav-head` 共用sticky/top:0和内外距；统一scrollbar-gutter预留空间，导航38px、按钮30px。信号次级动作移出sticky头。顶栏保留modelReviewToggleBtn ID，点击直接开/关账本，active依据ledgerPage。paper-ledger影子持仓使用默认关闭details，pl-detail-panel紧接总览、Cap7区放在其后。浏览器证据research-ui/runtime/ui-verification/sidebar-ledger/；回归限制见研究handoff顶节。
+
+- **收藏夹（2026-11-20）**：static/favorites.js在最后加载，右侧favoritesTab复用saved浏览保护。GET/PUT /api/favorites通过favorites.py在Store.root/favorites.json独立存储，锁与原子写保护。样本按strategy_id/sample_id，信号按queue_id/card_id，取消不要求源仍存在。源样本只读，信号疑问标记独立。新脚本已列入同步清单；回看与验证见研究handoff顶节。

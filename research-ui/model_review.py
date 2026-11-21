@@ -1747,3 +1747,195 @@ class ModelReview:
                 latest[e.get("card_id")] = e
             out += [{**e, "version_id": d.name} for e in latest.values() if e.get("label") == "bad" and e.get("remark_entry_time") is None]
         return {"negatives": out}
+
+    # ---- Drop-in Research JSON Queues (strategy-research-v2/MR-模型复盘/research_queues/*.json) ----
+    def _rq_dir(self) -> Path:
+        return Path(self.research_root) / MR_DIRNAME / "research_queues"
+
+    def _rq_file(self, queue_id: str) -> Path:
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", str(queue_id or "")):
+            raise ValueError("invalid research queue id")
+        p = self._rq_dir() / f"{queue_id}.json"
+        if not p.is_file():
+            raise FileNotFoundError(f"research queue not found: {queue_id}")
+        return p
+
+    def list_research_queues(self) -> dict:
+        d = self._rq_dir()
+        queues = []
+        if d.is_dir():
+            for p in sorted(d.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
+                data = _read_json(p, {})
+                sigs = data.get("signals") or []
+                queues.append({
+                    "id": p.stem,
+                    "title": str(data.get("title") or p.stem),
+                    "count": len(sigs),
+                    "path": str(p),
+                })
+        return {"queues": queues}
+
+    def research_queue_cards(self, queue_id: str) -> dict:
+        p = self._rq_file(queue_id)
+        data = _read_json(p, {})
+        sigs = list(data.get("signals") or [])
+        pos_by_sid = {str(x.get("signal_id")): x for x in (data.get("positions") or []) if x.get("signal_id")}
+        j_map: dict[str, dict] = {}
+        for ev in _events(self._rq_dir() / f"{queue_id}.judgments.jsonl"):
+            j_map[str(ev.get("card_id"))] = ev
+        cards = []
+        for s in sigs:
+            sid = str(s.get("signal_id") or "")
+            if not sid:
+                continue
+            tf = str(s.get("micro_tf") or s.get("timeframe") or "15m")
+            sig_t = int(s.get("signal_time") or 0)
+            direction = str(s.get("direction") or "long")
+            strat = str(s.get("strategy_id") or (s.get("metrics") or {}).get("strategy_id") or "Research")
+            pos = pos_by_sid.get(sid)
+            j = j_map.get(sid)
+            if j and j.get("label") == "clear":
+                j = None
+            result = None
+            if pos:
+                ret_r = pos.get("ret_2t_r", pos.get("ret_r"))
+                result = {
+                    "status": "open" if pos.get("_status") == "open" else "closed",
+                    "R": ret_r,
+                    "reason": pos.get("exit_reason") or "closed",
+                    "entry": pos.get("entry_price") or s.get("entry_price"),
+                    "stop0": pos.get("sl_price") or s.get("sl_price"),
+                    "risk": pos.get("risk_points") or s.get("risk_points"),
+                    "exit_time": pos.get("exit_time"),
+                    "bars_held": pos.get("bars_held"),
+                    "strategies": [strat],
+                    "strategy_tag": strat,
+                }
+            cards.append({
+                "id": sid,
+                "version_id": f"rq_{queue_id}",
+                "symbol": s.get("symbol"),
+                "contract_id": s.get("contract_id") or ("tianqin:" + str(s.get("symbol"))),
+                "name": s.get("name") or s.get("symbol"),
+                "micro_tf": tf,
+                "direction": direction,
+                "signal_time": sig_t,
+                "trigger_dt": _fmt_dt(sig_t),
+                "pairs": [{"macro_tf": s.get("macro_tf") or tf, "signal_id": sid, "pair_role": s.get("pair_role") or strat, "in_ledger": pos is not None}],
+                "strategies": [strat],
+                "strategy_tag": strat,
+                "status": "judged" if (j and j.get("label") == "question") else ("noted" if (j and (j.get("note") or j.get("entry_rating") or j.get("exit_rating"))) else "todo"),
+                "note": (j or {}).get("note"),
+                "reasons": (j or {}).get("reasons") or [],
+                "entry_rating": (j or {}).get("entry_rating"),
+                "exit_rating": (j or {}).get("exit_rating"),
+                "result": result,
+            })
+        cards.sort(key=lambda c: -int(c.get("signal_time") or 0))
+        return {
+            "queue_id": queue_id,
+            "title": str(data.get("title") or queue_id),
+            "hypotheses": load_hypotheses(self.project, self.research_root),
+            "saved_reasons": [],
+            "cards": cards,
+        }
+
+    def research_queue_card(self, queue_id: str, card_id: str) -> dict:
+        p = self._rq_file(queue_id)
+        data = _read_json(p, {})
+        sig = next((s for s in (data.get("signals") or []) if str(s.get("signal_id")) == card_id), None)
+        if sig is None:
+            raise FileNotFoundError(f"card not found in research queue {queue_id}: {card_id}")
+        pos = next((x for x in (data.get("positions") or []) if str(x.get("signal_id")) == card_id), None)
+        tf = str(sig.get("micro_tf") or sig.get("timeframe") or "15m")
+        sig_t = int(sig.get("signal_time") or 0)
+        direction = str(sig.get("direction") or "long")
+        strat = str(sig.get("strategy_id") or (sig.get("metrics") or {}).get("strategy_id") or "Research")
+        cid = sig.get("contract_id") or ("tianqin:" + str(sig.get("symbol")))
+        rows_ds = mre.complete_bars(self.project, sig["symbol"], tf, cid)
+        bars = rows_ds["bars"]
+        times = [int(b["time"]) for b in bars]
+        idx = times.index(sig_t) if sig_t in times else max(0, len(times) - 1)
+        exit_t = int(pos["exit_time"]) if (pos and pos.get("exit_time") is not None) else sig_t
+        exit_idx = times.index(exit_t) if exit_t in times else idx
+        lo = max(0, idx - MICRO_BEFORE + 1)
+        hi = min(len(bars), max(idx + MICRO_AFTER + 1, exit_idx + 20))
+        ds_id = _freeze(self.project, rows_ds, lo, hi)
+        micro_ds = live_market_snapshots.get_snapshot(self.project, ds_id, cid, tf)
+        j = _latest(_events(self._rq_dir() / f"{queue_id}.judgments.jsonl"), card_id)
+        if j and j.get("label") == "clear":
+            j = None
+        entry_p = float((pos or {}).get("entry_price") or sig.get("entry_price") or bars[idx]["close"])
+        sl_p = float((pos or {}).get("sl_price") or sig.get("sl_price") or entry_p)
+        risk = float((pos or {}).get("risk_points") or sig.get("risk_points") or abs(entry_p - sl_p) or 1.0)
+        model = {
+            "source": f"research_queue:{queue_id}",
+            "signal_id": card_id,
+            "status": "open" if (pos and pos.get("_status") == "open") else "closed",
+            "entry": entry_p,
+            "stop0": sl_p,
+            "risk": risk,
+            "exit_time": (pos or {}).get("exit_time"),
+            "exit_price": None,
+            "R": (pos or {}).get("ret_2t_r", (pos or {}).get("ret_r")),
+            "reason": (pos or {}).get("exit_reason") or "closed",
+            "bars_held": (pos or {}).get("bars_held"),
+            "strategy_tag": strat,
+            "strategies": [strat],
+        }
+        event = {
+            "id": card_id,
+            "symbol": sig["symbol"],
+            "contract_id": cid,
+            "name": sig.get("name") or sig["symbol"],
+            "micro_tf": tf,
+            "direction": direction,
+            "signal_time": sig_t,
+            "decision_time": sig_t + TF_SECONDS.get(tf, 900),
+            "trigger_dt": _fmt_dt(sig_t),
+            "pairs": [{"macro_tf": sig.get("macro_tf") or tf, "signal_id": card_id, "pair_role": sig.get("pair_role") or strat, "in_ledger": pos is not None}],
+            "highlight_mas": sig.get("highlight_mas") or {},
+            "entry_price": entry_p,
+            "sl_price": sl_p,
+            "risk_points": risk,
+            "strategies": [strat],
+            "strategy_tag": strat,
+            "machine_pens": [],
+        }
+        return {
+            "version": {"id": f"rq_{queue_id}", "label": str(data.get("title") or queue_id)},
+            "card_id": card_id,
+            "queue_id": queue_id,
+            "event": event,
+            "entry": {"time": sig_t, "price": entry_p, "stop0": sl_p, "risk": risk},
+            "micro": {"tf": tf, "dataset_id": ds_id, "trigger_time": sig_t, "gates": {}},
+            "fingerprint": {"river_state": (sig.get("metrics") or {}).get("river_state") or "inside_river_tangle"},
+            "hypotheses": load_hypotheses(self.project, self.research_root),
+            "matched_hypotheses": [],
+            "macros": [],
+            "datasets": {"micro": micro_ds, "macros": []},
+            "judgment": j,
+            "revealed": True,
+            "filings": [],
+            "gate_names": [],
+            "model": model,
+            "remark": [],
+        }
+
+    def judge_research_queue_card(self, queue_id: str, card_id: str, body: dict) -> dict:
+        self._rq_file(queue_id)
+        label = body.get("label")
+        if label not in WRITE_LABELS:
+            raise ValueError("label must be question, clear, good, bad, soso, or note")
+        rec = {
+            "card_id": card_id,
+            "at": _now(),
+            "label": label,
+            "reasons": list(body.get("reasons") or []),
+            "note": str(body.get("note") or ""),
+            "entry_rating": body.get("entry_rating"),
+            "exit_rating": body.get("exit_rating"),
+        }
+        with _LOCK:
+            _append(self._rq_dir() / f"{queue_id}.judgments.jsonl", rec)
+        return self.research_queue_card(queue_id, card_id)

@@ -63,3 +63,7 @@
 - **下一步 concreto 选项（待 ZPJ 拍板）**：
   1. 授权修改 `research-ui/` 接入 `research_queues/*.json`（用 `workbench_signals_run154.json` 实测工作台直接看图）；
   2. 或先冻结 **`ZC510_Curv_W1` / `ZC510_Curv_All`（含 `DrawerB + Wait3R` vs `StepBE`）** 准备 D-61 `Val_Pre2025`（`<2025-01-01`）一次性独立验证或仅在设计段进一步隔离 `PureSWave` 失血。
+
+## 六、工作台免 HTML 研究 JSON 直推队列已施工完成（2026-11-20）
+- **改动文件**：[`research-ui/model_review.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/research-ui/model_review.py)（新增 `list_research_queues / research_queue_cards / research_queue_card / judge_research_queue_card`）、[`research-ui/server.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/research-ui/server.py)（新增 `/api/research-queues*` 路由）、[`research-ui/static/model-review.js`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/research-ui/static/model-review.js)（左侧 `信号` 队列顶部加 `#mrQueueSelect` 切换 `实盘影子队列` 与 `🔬 研究队列`），并已投递首份队列 [`run154_sb1_zc510_c1_preview.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/strategy-research-v2/MR-模型复盘/research_queues/run154_sb1_zc510_c1_preview.json)（`432` 条）。
+- **验证**：Python 端到端取列表/取卡（`432` 卡 / 首卡 `1216` 根 K）通过，`node research-ui/tests/test_model_review_frontend.cjs` 通过（`model review frontend ok`）；因 `8780` 旧进程在跑，重启 `research-ui` 服务后刷新即可用。

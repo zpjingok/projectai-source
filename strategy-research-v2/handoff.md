@@ -1,3 +1,26 @@
+## 2026-11-20 启动器统一替换旧服务
+
+- 用户授权采用方案2：下次双击启动研究台.command，预检依赖与目标端口，串行停止本项目monitor→collector→目标端口Web，再启动三项并确认新Web监听后打开浏览器。NO_LIVE_SERVICES=1仅替换Web。退出Terminal后后台采集和监控仍可继续，下次启动统一替换；没有承诺退出必清理。
+- 入口委托research-ui/scripts/workbench_lifecycle.py。通过macOS KERN_PROCARGS2读取真实argv，核对脚本路径/cwd/端口，排除python -c、once/replay及自定义state-dir；不使用宽泛pkill或盲信心跳PID。对外来监听预检失败，不停服务。进程停止前及强制终止前重验身份；启动锁覆盖监听确认，旧启动器只等自己的Web子进程。
+- 验证：test_workbench_lifecycle.py 6项通过，含三项真实模拟子进程连续两次启动换PID、Web-only保留采集/监控、并发锁、真实socket就绪后才开页、错误进程/端口/参数保护；bash语法与本次文件diff检查通过。正式进程只读归属识别约0.08秒，当前项目启动依赖预检通过。测试夹具初版曾误尝试重复启动后台服务，采集器因已有锁拒绝；已修正夹具隔离与PID指针，不把初版失败当通过证据。当前正式服务保持可访问；未Git。
+- 实际模型：gpt-6.2-astra xhigh规划，gpt-6.1-terra high主体施工后额度中断；当前代理完成修正与独立复验。用户下次双击将使用新版流程。
+
+## 2026-11-20 收藏正式启用补验
+
+用户已重启但旧后台PID51234仍占8780，favorites.js与API均404。已替换为当前源码服务，正式API正常、浏览器已存样本50个星标可见。证据research-ui/runtime/ui-verification/favorites-20261120/stars-live.jpg。未修改样本或添加测试收藏。
+
+## 2026-11-20 收藏夹（样本与信号）
+
+- 右侧新增收藏夹标签；已存样本与信号列表/信号横幅提供星标，支持收藏/取消、搜索、全部/样本/信号筛选。收藏单独存于研究存储根 favorites.json，身份分别为研究+样本、队列+卡片，不改原始样本或信号疑问标签。
+- 回看样本复用冻结预览与草稿保护；回看信号严格核对队列及卡片，防止异步切换把旧卡标记写到新队列。失败显示提示。信号时间沿用源队列壁钟编码。
+- 验证：隔离18789实测样本/实时信号收藏、刷新保留、正确图形回看、搜索及取消；Python588项运行、跳过11其余通过；收藏及相关前端通过。全前端遗留test_model_review_switch.cjs夹具缺queueCardUrl依赖失败；新增脚本顺序问题已修复、test_evolution_event已复跑通过。证据 research-ui/runtime/ui-verification/favorites-20261120/favorites.jpg 与python.log。
+- 发布清单已加入favorites.py/favorites.js。未提交Git，未重启正式8780。按research-ui/CLAUDE.md需用户保存草稿后重启研究台再刷新，正式收藏接口重启后才生效。隔离验证数据/服务已清理，仅保留证据。
+- 实际分工：gpt-6.2-astra xhigh规划/审阅，gpt-6.1-terra high前后端实施，当前代理独立验收。
+
+
+## 2026-11-20 总览净收益率与排序
+
+已实现并在8780页面验证：新增已平仓累计净收益率%，按账本实际risk换算净R，缺失显示横线；主账本沿用原费用口径。点击表头升序/降序/默认，主模型固定首行。桥接、百分比及排序针对性测试通过；截图research-ui/runtime/ui-verification/net-return-20261120/ledger.jpg。服务已重启加载后端，未Git。实际模型：gpt-6.2-astra xhigh规划，gpt-6.1-terra high施工。
 ## 2026-11-19 左栏固定导航与 Paper ledger 入口
 
 - 已实现并经本机 Chrome 验证：合约/矩阵/信号导航统一外距、38px高度与三等分按钮；三栏统一预留滚动条空间，切换时不跳宽，左栏滚动时导航吸顶。180/226/600px三种栏宽逐一核对位置和尺寸；支持继续拖动调整栏宽。
