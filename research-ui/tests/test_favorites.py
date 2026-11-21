@@ -45,12 +45,17 @@ class FavoritesTests(unittest.TestCase):
         path = self.store.root / 'favorites.json'
         self.assertEqual(self.request(), (200, {'items': []}))
         self.assertFalse(path.exists())
-        a = {'kind': 'sample', 'strategy_id': 'STR-V2-0010', 'sample_id': 'S-0001', 'title': '测试'}
+        a = {'kind': 'sample', 'strategy_id': 'STR-V2-0010', 'sample_id': 'S-0001', 'title': '测试', 'contract_name': '碳酸锂'}
         b = {'kind': 'sample', 'strategy_id': 'STR-V2-0011', 'sample_id': 'S-0001'}
         c = {'kind': 'signal', 'queue_id': 'live', 'card_id': 'live_OI_15m_123_long', 'signal_time': '123'}
         d = {'kind': 'signal', 'queue_id': 'run154_preview', 'card_id': c['card_id']}
-        for item in (a, b, c, d, a):
+        first = self.request('PUT', {'favorite': True, 'item': a})
+        self.assertEqual(first[0], 200)
+        first_time = first[1]['items'][0]['favorite_updated_at']
+        for item in (b, c, d, a):
             self.assertEqual(self.request('PUT', {'favorite': True, 'item': item})[0], 200)
+        stored_a = next(x for x in self.request()[1]['items'] if x['kind'] == 'sample' and x['strategy_id'] == a['strategy_id'])
+        self.assertEqual(stored_a['favorite_updated_at'], first_time, 're-sending unchanged metadata does not make a favorite look newly modified')
         self.assertEqual(len(self.request()[1]['items']), 4)
         self.assertEqual(self.request('PUT', {'favorite': False, 'item': {'kind': 'sample', 'strategy_id': a['strategy_id'], 'sample_id': a['sample_id']}})[0], 200)
         self.assertEqual(len(self.request()[1]['items']), 3)
@@ -84,6 +89,23 @@ class FavoritesTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'limit'):
                 add(31)
             add(1)
+
+    def test_favorite_preview_is_bounded_and_persistent(self):
+        sample = {'dataset_id': 'D', 'contract_id': 'mt4:OILUSD', 'timeframe': '5m',
+                  'revision': 2, 'snapshot_path': 'frozen.json', 'main_judgment_time': 1500,
+                  'ma_segments': [{'start_time': 1400, 'end_time': 1600, 'display_points': [{'time': 1550, 'value': 1.0}]}]}
+        snapshot = {'bars': [{'time': i * 10, 'open': 1, 'high': 2, 'low': 0, 'close': 1} for i in range(300)],
+                    'source': 'fixture', 'time_basis': 'utc-close'}
+        preview = server._favorite_preview_response(sample, snapshot, before=5, after=3)
+        self.assertTrue(preview['preview_only'])
+        self.assertEqual(preview['preview_range'], {'start_index': 135, 'end_index': 164, 'total_bars': 300})
+        self.assertEqual((preview['bars'][0]['time'], preview['bars'][-1]['time']), (1350, 1630))
+        key = server._frozen_sample_json_key('STR-V2-0012', 'S-0613', sample)
+        with patch.object(server, '_FAVORITE_PREVIEW_ROOT', Path(self.tmp.name) / 'preview-cache'):
+            server._write_favorite_preview(key, preview)
+            restored = json.loads(server._read_favorite_preview(key))
+            self.assertEqual(restored['preview_range'], preview['preview_range'])
+            self.assertIsNone(server._read_favorite_preview((*key[:-1], 'changed.json')))
 
 
 if __name__ == '__main__':

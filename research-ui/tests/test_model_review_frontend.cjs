@@ -142,6 +142,11 @@ const ui = ctx.ModelReviewUI;
   assert.match(el('modelReviewBanner').innerHTML, /P-G10m_Char1v2_R2[\s\S]*P-G10m_StepBE_W25/, 'banner shows all matched strategies');
   assert.match(el('modelReviewBanner').innerHTML, /入 <b>100<\/b> · 止损 101/, 'banner shows entry and stop loss');
   assert.doesNotMatch(el('modelReviewBanner').innerHTML, /三档齿轮|非鼓包/, 'no noisy gear/warning tags');
+  assert.match(el('modelReviewBanner').innerHTML, /class="mr-banner-info" role="button" tabindex="0" data-mr-act="copy-id"/);
+  assert.match(el('modelReviewBanner').innerHTML, /<div class="mr-banner-nav"><\/div>/, 'banner navigation leaves only the separately inserted favorite star');
+  el('modelReviewBanner').listeners.click({ target: { closest: s => s === '[data-mr-act]' ? { dataset: { mrAct: 'copy-id' } } : null } });
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(copiedTexts.at(-1), '信号卡片：live/' + cards[0].id, 'clicking signal summary copies a short unique locator');
   // Toggle off by clicking the same in-place card again
   assert.equal(await ui.previewOnChart(cards[0].id), true);
   assert.equal(overlayCleared, 1, 'second click toggles in-place overlay off without reloading contract');

@@ -2255,6 +2255,10 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 .mr-banner-nav { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; margin-left:auto; }
 .mr-banner-nav .quiet-btn { border:1px solid #cbd5e1; border-radius:4px; background:#fff; padding:2px 7px; font-size:8pt; color:#334155; }
 .mr-banner-nav .quiet-btn:hover:not(:disabled) { border-color:var(--blue); color:var(--blue); background:#eff6ff; }
+#modelReviewBanner .mr-banner-top { display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:start; }
+#modelReviewBanner .mr-banner-info { cursor:copy; }
+#modelReviewBanner .mr-banner-info:focus-visible { outline:2px solid var(--blue); outline-offset:2px; border-radius:3px; }
+#modelReviewBanner .mr-banner-nav { grid-column:2; grid-row:1; justify-self:end; flex-wrap:nowrap; white-space:nowrap; }
 .mr-banner-edit { padding-top:5px; border-top:1px dashed #cbd5e1; }
 .mr-banner-q { border:1px solid #cbd5e1; border-radius:5px; background:#fff; padding:3px 8px; font-size:8.5pt; color:#334155; }
 .mr-banner-q.sel { background:#f59e0b; border-color:#d97706; color:#fff; font-weight:700; }
@@ -2778,7 +2782,14 @@ body.aesthetic-capture-mode .sidebar-splitter, body:has(#modelReviewLedgerPage:n
 .favorites-panel input { width:100%; margin:8px 0; }
 .favorites-filters { display:flex; gap:4px; margin-bottom:8px; }
 .favorites-filters .active { background:var(--blue-soft); }
+.favorites-batch { display:flex; gap:4px; margin-bottom:6px; }
+.favorites-batch button { font-size:11px; padding:3px 6px; }
 .favorite-row { border-bottom:1px solid var(--line); padding:5px 0; }
+.favorite-row.sample-long { background:rgba(220,53,69,.065); }
+.favorite-row.sample-short { background:rgba(22,163,74,.07); }
+.favorite-row.sample-long:hover { background:rgba(220,53,69,.12); }
+.favorite-row.sample-short:hover { background:rgba(22,163,74,.12); }
+.favorites-panel .favorite-pick { width:auto; flex:none; margin:0 2px 0 0; cursor:pointer; }
 .favorite-open { flex:1; min-width:0; text-align:left; border:0; background:none; cursor:pointer; }
 .favorite-open strong, .favorite-open small { display:block; overflow-wrap:anywhere; }
 .favorite-open small { color:#64748b; }

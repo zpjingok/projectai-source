@@ -165,11 +165,12 @@
 
   const normSym = s => String(s || '').replace(/^tianqin:/i, '').trim();
   // Called on every chart frame while panning; index the list once per download (15k+ cards) instead of filtering it.
+  let liveSignalList = null;
   let sigIndex = { list: null, map: null };
   function signalsFor(symbol, tf) {
     const sym = normSym(symbol), t = String(tf || '').trim().toLowerCase();
     if (!sym || !t) return [];
-    const cards = state.list?.cards || [];
+    const cards = (liveSignalList || (!isResearchQueue() ? state.list : null))?.cards || [];
     if (sigIndex.list !== cards) {
       const map = new Map();
       for (const c of cards) { const k = normSym(c.symbol) + '|' + String(c.micro_tf || '').toLowerCase(); if (!map.has(k)) map.set(k, []); map.get(k).push(c); }
@@ -222,6 +223,8 @@
       state.list = isResearchQueue()
         ? await api('/api/research-queues/' + encodeURIComponent(state.queueSource))
         : await apiCached('/api/model-review/cards');
+      if (!isResearchQueue()) liveSignalList = state.list;
+      else if (!liveSignalList) liveSignalList = await apiCached('/api/model-review/cards');
       state.error = null; listAt = Date.now();
     } catch (err) { state.error = '模型复盘列表读取失败：' + err.message; if (!silent) toast(state.error); }
     try {
@@ -358,7 +361,7 @@
   // A click while another card is still loading is not dropped: the last one clicked opens right after (ZPJ 2026-11-15
   // 「点了要等一下才换」). Each switch's time is shown beside the main TF title (取卡 = waiting for the card, 画 = drawing).
   let pendingOpen = null;
-  async function openCard(id, { light = false, guarded = false } = {}) {
+  async function openCard(id, { light = false, guarded = false, keepRightPane = false } = {}) {
     if (!id || state.saving || (state.favoriteOpening && !guarded)) return false;
     if (state.loadingId) { if (id !== state.loadingId) { pendingOpen = { id, light }; markQueuePending(id); } return false; }
     if (!guarded && id !== state.curId && root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
@@ -372,7 +375,7 @@
       if (state.loadingId !== id) return false;
       state.inPlacePreview = false;
       const savedDrafts = restoreDraftMap(card);
-      const ok = await root.ResearchUI?.loadModelReviewCard?.(card, card.datasets.micro, { strategyId: DRAW_STRATEGY, draft: savedDrafts.micro || null });
+      const ok = await root.ResearchUI?.loadModelReviewCard?.(card, card.datasets.micro, { strategyId: DRAW_STRATEGY, draft: savedDrafts.micro || null, keepRightPane });
       if (ok === false) throw new Error('图表载入失败');
       state.curId = id; state.card = card;
       Object.assign(state, { macroIdx: 0, mainIsMicro: true, drafts: savedDrafts, escBackup: null, remarkArmed: false });
@@ -854,6 +857,15 @@
     return ok;
   }
 
+  async function copySignalCardId() {
+    const id = state.card?.card_id || state.curId;
+    if (!id) return false;
+    const queue = state.queueSource || 'live';
+    const ok = await copyText(`信号卡片：${queue}/${id}`);
+    toast(ok ? '已复制信号卡片编号，可粘贴给 AI 定位' : '复制失败，请手动复制');
+    return ok;
+  }
+
   function renderBanner() {
     const el = $('modelReviewBanner'), tfTag = $('modelReviewMainTf'), wbBtn = $('modelReviewOpenWbBtn');
     if (!el) return;
@@ -866,9 +878,6 @@
     const stratBadges = strats.map(s => ` <span class="mr-badge mr-strat-badge">${esc(s)}</span>`).join('');
     const isCap7 = Boolean(c.in_core3_cap7 || c.result?.in_core3_cap7 || c.model?.in_core3_cap7);
     const cap7Banner = isCap7 ? ` <span class="mr-badge up" style="border:1px solid #3b82f6;color:#60a5fa;background:rgba(59,130,246,0.14)">🛡️Cap7</span>` : '';
-    const rows = visible();
-    const idx = rows.findIndex(r => r.id === state.curId);
-    const hasPrev = state.on && idx > 0, hasNext = state.on && idx >= 0 && idx < rows.length - 1;
     const isQuestion = j.label === 'question';
     const exitOpen = !m || m.status === 'open';
     const rateBtns = (key, off) => RATE_OPTS.map(([val, lbl]) =>
@@ -881,19 +890,13 @@
       : (entryVal != null ? `入 <b>${esc(entryVal)}</b> · 止损 ${esc(stopVal ?? '—')} <span class="mr-zh">（未入账）</span>` : '<span class="mr-zh">无模型交易</span>');
     el.innerHTML = `
       <div class="mr-banner-row mr-banner-top">
-        <div class="mr-banner-info">
+        <div class="mr-banner-info" role="button" tabindex="0" data-mr-act="copy-id" title="点击复制信号卡片编号，供 AI 在项目中定位" aria-label="复制当前信号卡片编号">
           <strong>🧭 ${esc(shortName(ev.name))} · ${esc(ev.micro_tf)}</strong>
           ${dirTag(ev.direction, '做多', '做空')}${stratBadges}${cap7Banner}
           <span class="mr-banner-meta">触发 ${esc(wallDt(ev.signal_time))} · ${esc(pairText(ev))}</span>
           <span class="mr-banner-trade">${tradeMeta}</span>
         </div>
-        <div class="mr-banner-nav">
-          <button type="button" class="quiet-btn" data-mr-act="jump-entry" title="切回触发周期并居中触发K线">🎯 定位入场</button>
-          ${m?.exit_time != null ? `<button type="button" class="quiet-btn" data-mr-act="jump-exit" title="定位到离场K线">📍 看离场</button>` : ''}
-          ${state.on ? `<button type="button" class="quiet-btn" data-mr-act="prev" ${!hasPrev || state.saving ? 'disabled' : ''} title="上一条 (←)">← 上一条</button>
-          <button type="button" class="quiet-btn" data-mr-act="next" ${!hasNext || state.saving ? 'disabled' : ''} title="下一条 (Space / →)">下一条 →</button>` : ''}
-          <button type="button" class="quiet-btn" data-mr-act="close-card" title="关闭当前信号线与标注栏">✕ 关闭</button>
-        </div>
+        <div class="mr-banner-nav"></div>
       </div>
       <div class="mr-banner-row mr-banner-edit">
         <button type="button" class="mr-banner-q ${isQuestion ? 'sel' : ''}" data-mr-act="toggle-question" ${state.saving ? 'disabled' : ''} title="标记或取消 📌 疑问 (快捷键 Q)">📌 疑问</button>
@@ -901,7 +904,6 @@
         <span class="mr-banner-rates"><span class="mr-zh">离场</span>${rateBtns('exit_rating', exitOpen)}</span>
         <textarea id="mrNote" class="mr-banner-note" rows="1" placeholder="写信号复盘备注（回车或点保存；📌与备注可一键复制给 AI 分析）">${esc(j.note || '')}</textarea>
         <button type="button" class="secondary-btn mr-banner-save" data-mr-act="save-note" ${state.saving ? 'disabled' : ''} title="保存信号评价与备注">💾 保存</button>
-        <button type="button" class="quiet-btn" data-mr-act="copy-one" title="复制当前信号信息与备注给 AI">📋 复制此条</button>
       </div>`;
     root.FavoritesUI?.decorateBanner?.();
   }
@@ -1045,19 +1047,45 @@
     state.favoriteOpening = true;
     const banner = $('modelReviewBanner'); if (banner) banner.inert = true;
     try {
-      const list = await api(queueId === 'live' ? '/api/model-review/cards' : '/api/research-queues/' + encodeURIComponent(queueId));
-      if (!Array.isArray(list?.cards) || !list.cards.some(c => String(c.id) === cardId)) throw new Error('来源队列中没有此信号');
+      // Favorites already contain the exact queue/card identity. Do not download
+      // the live review list (often ~16 MB), enter signal mode, or rebuild the
+      // review queue. Fetch one card and draw its lightweight overlay in place.
+      const cardUrl = queueId === 'live'
+        ? '/api/model-review/cards/' + encodeURIComponent(cardId)
+        : '/api/research-queues/' + encodeURIComponent(queueId) + '/cards/' + encodeURIComponent(cardId);
+      const response = await api(cardUrl);
+      const favoriteCard = response?.card && !response.card.card_id ? response.card : response;
+      if (!favoriteCard || String(favoriteCard.id || favoriteCard.card_id) !== cardId) throw new Error('来源队列中没有此信号');
+      // Single-card endpoints use card_id, while the queue renderer uses id.
+      // Keep both names so the card can be loaded without rebuilding the queue.
+      if (!favoriteCard.id) favoriteCard.id = cardId;
       if (state.loadingId || state.saving || state.queueSource !== before.source || state.curId !== before.card || root.ResearchUI?.liveMonitorContext?.().stamp !== before.stamp || root.FavoritesUI?.state?.active !== before.active) throw new Error('工作区已变化，请重试');
       if (($('mrNote')?.value ?? note) !== note) throw new Error('当前备注已变化，请先保存');
-      if (root.FavoritesUI?.state?.active && root.ResearchUI?.setRightPane?.('current') === false) return false;
-      prefetched.clear(); state.queueSource = queueId; state.list = list; state.error = null; listAt = Date.now();
-      state.filters.track = 'all'; state.filters.symbol = 'all'; state.filters.win = 'all'; state.filters.status = 'all';
-      if (!state.on) { state.on = true; applyMode(); }
-      const ok = await openCard(cardId, { guarded:true });
+      // Do not replace the full signal list with this one card. The chart uses
+      // that list to draw all historical long/short markers after a sample is
+      // opened from Favorites.
+      state.queueSource = queueId; state.error = null;
+      // Load the frozen micro dataset directly. This avoids the signal queue
+      // mode and keeps the Favorites pane selected during the chart switch.
+      state.on = false;
+      const savedDrafts = restoreDraftMap(favoriteCard);
+      const ok = await root.ResearchUI?.loadModelReviewCard?.(
+        favoriteCard,
+        favoriteCard.datasets?.micro,
+        { strategyId: DRAW_STRATEGY, draft: savedDrafts.micro || null, keepRightPane: true }
+      );
+      if (ok) {
+        state.curId = cardId; state.card = favoriteCard; state.drafts = savedDrafts;
+        state.mainIsMicro = true; state.macroIdx = 0;
+        // Match a click on the chart's signal card: show its entry/stop/exit
+        // overlay in place, while leaving the sample and Favorites UI intact.
+        state.inPlacePreview = true;
+        root.ResearchUI?.showModelReviewOverlayInPlace?.(favoriteCard);
+        applyMode();
+      }
       if (ok) return true;
-      state.queueSource = before.source; state.list = before.list; state.error = before.error; state.filters = before.filters;
-      if (!before.on) { state.on = false; applyMode(); }
-      renderQueue(); renderBanner(); if (note != null && $('mrNote')) $('mrNote').value = note; return false;
+      state.queueSource = before.source; state.list = before.list; state.error = before.error; state.filters = before.filters; state.on = before.on;
+      renderBanner(); if (note != null && $('mrNote')) $('mrNote').value = note; return false;
     } catch (err) { toast('收藏信号不可用：' + err.message); return false; }
     finally { state.favoriteOpening = false; if (banner) banner.inert = false; }
   }
@@ -1190,6 +1218,7 @@
         void postJudgment(nextLabel);
       } else if (act === 'save-note' && state.card) void saveCard();
       else if (act === 'copy-one') void copySignalsForAI({ single: true });
+      else if (act === 'copy-id') void copySignalCardId();
       else if (act === 'prev') moveCard(-1);
       else if (act === 'next') nextCard();
       else if (act === 'jump-entry' && state.card?.micro?.trigger_time != null) {
@@ -1218,6 +1247,11 @@
         } else {
           root.ResearchUI?.jumpChartToTime?.(exitT);
         }
+      }
+    });
+    $('modelReviewBanner')?.addEventListener('keydown', e => {
+      if (e.target?.matches?.('.mr-banner-info') && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); void copySignalCardId();
       }
     });
     $('modelReviewBanner')?.addEventListener('change', e => {

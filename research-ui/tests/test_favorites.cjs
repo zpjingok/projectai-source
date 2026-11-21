@@ -22,9 +22,33 @@ const mr = fs.readFileSync(path.join(__dirname, '../static/model-review.js'), 'u
   const fail = f.toggle(a); resolvePut({ok:false,json:async()=>({error:'disk error'})}); await fail;
   assert.equal(f.has(a),true, 'failed write must preserve server-confirmed state'); assert.match(f.state.error,/disk error/);
   const i = f.signalItem({id:'c', signal_time:1700000000}, 'research'); assert.equal(typeof i.signal_time,'string');
+  assert.equal(f.contractName('tianqin:KQ.i@GFEX.lc'), 'lc', 'unknown contracts fall back to an English symbol');
+  const named = f.sampleItem({id:'S-0584',contract_id:'tianqin:KQ.i@GFEX.lc',timeframe:'s60m',direction:'long'},{id:'STR-V2-0012',name:'S-Trend'});
+  assert.equal(named.contract_name, 'lc'); assert.equal(named.timeframe, 's60m'); assert.equal(named.direction, 'long');
   assert.equal(f.dateText({signal_time:'1792573200'}), '2026-10-21 09:00');
   assert.equal(f.dateText({signal_time:'1792621800'}), '2026-10-21 22:30');
+  f.state.items = [a, x, y];
+  f.state.filter = 'signal';
+  assert.equal(f.visibleItems().length, 2);
+  f.state.query = 'same';
+  assert.equal(f.visibleItems().length, 2);
+  f.state.filter = 'all'; f.state.query = '';
+  f.state.items = [
+    {...a, sample_id:'S-old', source_updated_at:'2026-11-19T00:00:00Z'},
+    {...a, sample_id:'S-new-favorite', favorite_updated_at:'2026-11-21T02:00:00Z'},
+    {...a, sample_id:'S-new-edit', source_updated_at:'2026-11-21T03:00:00Z'},
+    {...a, sample_id:'S-legacy'}
+  ];
+  assert.deepEqual(Array.from(f.visibleItems().map(x=>x.sample_id)), ['S-new-edit','S-new-favorite','S-old','S-legacy']);
+  assert.equal(f.sortTime({favorite_updated_at:'2026-11-20T00:00:00Z',source_updated_at:'2026-11-21T00:00:00Z'}),Date.parse('2026-11-21T00:00:00Z'));
+  f.state.items = [a, x, y];
+  f.state.selected.add(f.key(a)); f.state.selected.add(f.key(x));
+  assert.deepEqual(Array.from(f.selectedIds()), ['STR-V2-0001/S-0001', 'live/same']);
+  let copied = '';
+  ctx.navigator = {clipboard:{writeText:async value => { copied = value; }}};
+  await f.copyIds();
+  assert.equal(copied, 'STR-V2-0001/S-0001, live/same');
   const open = mr.slice(mr.indexOf('  async function openFavoriteSignal('), mr.indexOf('\n  async function closeCard()',mr.indexOf('  async function openFavoriteSignal(')));
-  assert.match(open,/list\.cards\.some/); assert.match(open,/setRightPane\?\.\('current'\)/); assert.match(open,/openCard\(cardId, \{ guarded:true \}\)/); assert.doesNotMatch(open,/enter\(/);
+  assert.match(open,/api\(cardUrl\)/); assert.doesNotMatch(open,/setRightPane\?\.\('current'\)/); assert.match(open,/loadModelReviewCard/); assert.match(open,/keepRightPane: true/); assert.match(open,/applyMode\(\)/); assert.doesNotMatch(open,/enter\(/);
   console.log('favorites tests passed');
 })().catch(e => { console.error(e); process.exitCode = 1; });

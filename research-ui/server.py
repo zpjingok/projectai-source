@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json, os, sys, mimetypes, subprocess, hashlib, traceback
 import math
+import bisect
 import threading
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,6 +35,97 @@ _BARS_JSON_LOCK = threading.RLock()
 _BARS_JSON_CACHE = OrderedDict()
 _BARS_ETAG_CACHE = {}
 _BARS_JSON_CACHE_LIMIT = 128
+
+# Frozen favorites can reference very large content-addressed datasets (for
+# example, S-0613 is about 110 MB decoded). Keep only the two most recent
+# verified, encoded responses so reopening a favorite does not repeat gzip
+# decompression, SHA-256 verification, JSON parsing, and JSON encoding.
+_FROZEN_SAMPLE_JSON_LOCK = threading.RLock()
+_FROZEN_SAMPLE_JSON_CACHE = OrderedDict()
+_FROZEN_SAMPLE_JSON_CACHE_LIMIT = 2
+_FAVORITE_PREVIEW_ROOT = PROJECT / "research-ui" / "runtime" / "cache" / "favorite-sample-previews"
+
+
+def _frozen_sample_json_key(sid, sample_id, sample):
+    return (str(sid), str(sample_id), sample.get("revision"), sample.get("dataset_id"), sample.get("snapshot_path"))
+
+
+def _cached_frozen_sample_json(key):
+    with _FROZEN_SAMPLE_JSON_LOCK:
+        raw = _FROZEN_SAMPLE_JSON_CACHE.get(key)
+        if raw is not None:
+            _FROZEN_SAMPLE_JSON_CACHE.move_to_end(key)
+        return raw
+
+
+def _remember_frozen_sample_json(key, raw):
+    with _FROZEN_SAMPLE_JSON_LOCK:
+        _FROZEN_SAMPLE_JSON_CACHE[key] = raw
+        _FROZEN_SAMPLE_JSON_CACHE.move_to_end(key)
+        while len(_FROZEN_SAMPLE_JSON_CACHE) > _FROZEN_SAMPLE_JSON_CACHE_LIMIT:
+            _FROZEN_SAMPLE_JSON_CACHE.popitem(last=False)
+
+
+def _sample_anchor_times(value, parent_key=""):
+    """Collect annotation timestamps without mistaking prices or counters for time."""
+    found = []
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key in ("time", "start_time", "end_time", "entry_time", "exit_time", "observation_time", "confirmation_time", "main_judgment_time") and isinstance(child, (int, float)) and not isinstance(child, bool):
+                found.append(float(child))
+            elif isinstance(child, (dict, list)):
+                found.extend(_sample_anchor_times(child, key))
+    elif isinstance(value, list):
+        for child in value:
+            found.extend(_sample_anchor_times(child, parent_key))
+    return found
+
+
+def _favorite_preview_response(sample, snapshot, *, before=800, after=240):
+    bars = snapshot.get("bars", [])
+    if not bars:
+        raise ValueError("snapshot has no bars")
+    times = [float(row["time"]) for row in bars if isinstance(row, dict) and isinstance(row.get("time"), (int, float))]
+    if len(times) != len(bars):
+        raise ValueError("snapshot bars have invalid times")
+    anchors = _sample_anchor_times(sample)
+    if anchors:
+        left = max(0, bisect.bisect_left(times, min(anchors)) - before)
+        right = min(len(bars), bisect.bisect_right(times, max(anchors)) + after)
+    else:
+        left, right = max(0, len(bars) - (before + after)), len(bars)
+    response={"dataset_id":sample["dataset_id"],"contract_id":sample["contract_id"],"symbol":sample["contract_id"].split(":")[-1],"timeframe":sample["timeframe"],"status":snapshot.get("status","available"),"source":snapshot.get("source"),"bars":bars[left:right],"time_basis":snapshot.get("time_basis"),"source_manifest":snapshot.get("source_manifest"),"source_paths":snapshot.get("source_paths",[]),"aggregation_policy":snapshot.get("aggregation_policy"),"review_flags":snapshot.get("review_flags",[]),"warning":snapshot.get("warning"),"conflicts":snapshot.get("conflicts",[]),"preview_only":True,"preview_range":{"start_index":left,"end_index":right,"total_bars":len(bars)}}
+    return response
+
+
+def _favorite_preview_path(key):
+    token = hashlib.sha256(json.dumps(key, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()[:32]
+    return _FAVORITE_PREVIEW_ROOT / (token + ".json")
+
+
+def _read_favorite_preview(key):
+    path = _favorite_preview_path(key)
+    try:
+        raw = path.read_bytes()
+        value = json.loads(raw)
+        if value.get("_cache_key") != list(key) or not value.get("dataset", {}).get("preview_only"):
+            return None
+        return json.dumps(value["dataset"], ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return None
+
+
+def _write_favorite_preview(key, dataset):
+    path = _favorite_preview_path(key); path.parent.mkdir(parents=True, exist_ok=True)
+    raw = json.dumps({"_cache_key":list(key),"dataset":dataset}, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    temp = path.with_name("." + path.name + ".tmp-" + str(os.getpid()) + "-" + str(threading.get_ident()))
+    try:
+        with temp.open("xb") as stream:
+            stream.write(raw); stream.flush(); os.fsync(stream.fileno())
+        os.replace(temp, path)
+    finally:
+        try: temp.unlink()
+        except FileNotFoundError: pass
 
 
 def _bars_json_bytes(dataset):
@@ -900,7 +992,7 @@ class Handler(BaseHTTPRequestHandler):
                 allowed_root=root/"vendor" if rel.startswith("vendor/") else root
                 if not resolved.is_file() or not resolved.is_relative_to(allowed_root.resolve()): self.send({"error":"not_found"},404); return
                 raw=resolved.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(resolved))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-cache, no-store, must-revalidate"); self.send_header("Pragma","no-cache"); self.end_headers(); self.wfile.write(raw); return
-            if u.path=="/api/favorites": self.send({"items":favorites.list_items(self.store)}); return
+            if u.path=="/api/favorites": self.send({"items":favorites.list_for_api(self.store)}); return
             if u.path=="/api/catalog":
                 ma=[{"period":p,"color":c,"width":w} for p,c,w in zip(MA_PERIODS,MA_COLORS,MA_WIDTHS)]
                 self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
@@ -1030,13 +1122,21 @@ class Handler(BaseHTTPRequestHandler):
                 self.send({"sample_id":sample_id,"revision":sample.get("revision"),**candle_box_bar_counts(sample, snap.get("bars",[]))}); return
             if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5]=="dataset":
                 sid,sample_id=parts[2],parts[4]; sample=self.store.sample(sid,sample_id,include_deleted=True)
+                cache_key=_frozen_sample_json_key(sid,sample_id,sample); cached=_cached_frozen_sample_json(cache_key)
+                preview=str(q.get("preview", ["0"])[0]).lower() in ("1","true","yes")
+                if preview:
+                    preview_raw=_read_favorite_preview(cache_key)
+                    if preview_raw is not None: self.send_json_bytes(preview_raw); return
+                elif cached is not None: self.send_json_bytes(cached); return
                 try: p,snap=load_verified_snapshot(self.store.project, self.store._folder_path(next(x for x in self.store.list() if x["id"]==sid)), sample)
                 except ValueError as exc:
                     if "来源已退役" in str(exc): self.send({"error":"source_retired","message":str(exc)},410)
                     else: self.send({"error":"snapshot_not_found"},404)
                     return
-                response={"dataset_id":sample["dataset_id"],"contract_id":sample["contract_id"],"symbol":sample["contract_id"].split(":")[-1],"timeframe":sample["timeframe"],"status":snap.get("status","available"),"source":snap.get("source"),"bars":snap.get("bars",[]),"time_basis":snap.get("time_basis"),"source_manifest":snap.get("source_manifest"),"source_paths":snap.get("source_paths",[]),"aggregation_policy":snap.get("aggregation_policy"),"review_flags":snap.get("review_flags",[]),"warning":snap.get("warning"),"conflicts":snap.get("conflicts",[])}
+                response=_favorite_preview_response(sample,snap) if preview else {"dataset_id":sample["dataset_id"],"contract_id":sample["contract_id"],"symbol":sample["contract_id"].split(":")[-1],"timeframe":sample["timeframe"],"status":snap.get("status","available"),"source":snap.get("source"),"bars":snap.get("bars",[]),"time_basis":snap.get("time_basis"),"source_manifest":snap.get("source_manifest"),"source_paths":snap.get("source_paths",[]),"aggregation_policy":snap.get("aggregation_policy"),"review_flags":snap.get("review_flags",[]),"warning":snap.get("warning"),"conflicts":snap.get("conflicts",[])}
                 raw=json.dumps(response,ensure_ascii=False,allow_nan=False,separators=(",",":")).encode("utf-8")
+                if preview: _write_favorite_preview(cache_key,response)
+                else: _remember_frozen_sample_json(cache_key,raw)
                 self.send_json_bytes(raw); return
             if len(parts)==6 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="samples" and parts[5] in ("snapshot", "chart"):
                 sid, sample_id = parts[2], parts[4]

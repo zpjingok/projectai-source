@@ -64,7 +64,7 @@ def _run_node_ni56_overlay_v4(bars: list[dict], start_idx: int, end_idx: int, sp
 const D = require({json.dumps(str(JS_PATH))});
 let raw = '';
 process.stdin.on('data', d => raw += d);
-process.stdin.on('end', () => {{
+process.stdin.on('end', async () => {{
   const bars = JSON.parse(raw);
   const els = {{}};
   for (const id of ['dynamicStateLayer','dynamicStateBanner','dynamicMatrixPanel','showDynamicStateOnChart','modelReviewBanner','workspaceLayout','switchToMatrixBtn']) {{
@@ -95,6 +95,9 @@ process.stdin.on('end', () => {{
   }};
   D.onBarsChanged();
   D.onCrosshair(bars[{end_idx}].time);
+  // Long series publish after scheduled chunks, just as in the browser.
+  for (let tries = 0; !D.getState().cachedTimeline && tries < 500; tries++) await new Promise(resolve => setTimeout(resolve, 5));
+  if (!D.getState().cachedTimeline) throw new Error('timeline did not complete');
   const svg = els.dynamicStateLayer.innerHTML;
   const pillTimes = [...svg.matchAll(/data-dyn-pill-time="(\\d+)"/g)].map(m => Number(m[1]));
   const pills = [...svg.matchAll(/data-dyn-pill-time="(\\d+)"[^>]*>.*?<text[^>]*>([^<]+)<\\/text>/g)].map(m => ({{ time: Number(m[1]), text: m[2] }}));

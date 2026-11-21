@@ -126,3 +126,23 @@ for f in research-ui/tests/*.cjs; do node "$f" >/dev/null || echo "FAIL $f"; don
 - **固定左栏导航与账本入口（2026-11-19）**：三个aside直接子级 `.sidebar-nav-head` 共用sticky/top:0和内外距；统一scrollbar-gutter预留空间，导航38px、按钮30px。信号次级动作移出sticky头。顶栏保留modelReviewToggleBtn ID，点击直接开/关账本，active依据ledgerPage。paper-ledger影子持仓使用默认关闭details，pl-detail-panel紧接总览、Cap7区放在其后。浏览器证据research-ui/runtime/ui-verification/sidebar-ledger/；回归限制见研究handoff顶节。
 
 - **收藏夹（2026-11-20）**：static/favorites.js在最后加载，右侧favoritesTab复用saved浏览保护。GET/PUT /api/favorites通过favorites.py在Store.root/favorites.json独立存储，锁与原子写保护。样本按strategy_id/sample_id，信号按queue_id/card_id，取消不要求源仍存在。源样本只读，信号疑问标记独立。新脚本已列入同步清单；回看与验证见研究handoff顶节。
+
+- **MT4加载响应（2026-11-21）**：dynamic-matrix.js的V4同步API与分段UI使用同一generator；2000根起分段，双rAF后启动，8ms软预算，代际+数组+尾部身份校验。覆盖层时间二分后坐标精检；不截历史。测试test_dynamic_matrix_chunked.cjs与等待异步完成的test_dynamic_matrix_v4.py。冷态API仍读取全量，证据和限制见研究handoff顶节。
+
+- **动态状态图层默认关闭（2026-11-21）**：`static/index.html` 的 `#showDynamicStateOnChart` 不带 `checked`。刷新后默认不显示，用户手动勾选可显示、再次取消可隐藏；浏览器及动态矩阵前端测试通过。
+
+- **收藏夹批量编号（2026-11-21）**：`favorites.js` 的收藏行可逐条勾选；全选仅加入当前搜索及“全部/样本/信号”筛选所显示的条目，清空取消全部勾选，复制编号输出样本 `STR-V2-xxxx/S-xxxx` 或信号 `queue_id/card_id`，逗号分隔。已存样本区不再显示“标签筛选”标题，筛选功能保留。`test_favorites.cjs`、`test_sample_batch.cjs` 与浏览器交互已验证。
+
+- **收藏夹样本识别与冻结行情预览（2026-11-21）**：样本收藏首行显示“样本号 品种名称 周期”，目录中文名去掉“加权指数”，无中文名回退英文代码；整行按 long 浅红、short 浅绿复用样本区背景。新收藏持久化 `contract_name`，旧收藏按当前 catalog 动态补名。收藏查看请求 `dataset?preview=1`：首次从完整校验的冻结数据生成“最早标注前 800 根至最晚标注后 240 根”的持久化只读切片，存于 `research-ui/runtime/cache/favorite-sample-previews/`；后续服务重启仍直接读取。真正转入当前样本编辑时才重新加载完整冻结行情，不能把切片用于保存。S-0613 从 165081 根缩至 873 根、响应约 561 KiB；切片生成后重启服务的首次请求 0.02 秒。浏览器另缓存最近 2 条、2 分钟；完整数据服务端缓存最近 2 条。后端需重启。
+
+- **信号收藏保持右栏（2026-11-21）**：从收藏夹点击信号时，`openFavoriteSignal` 通过 `keepRightPane` 把信号行情与横幅载入主图，不调用 `setRightPane('current')`，右栏继续显示收藏列表；普通信号队列打开卡片仍沿用原切换行为。`test_favorites.cjs`、`test_frontend.cjs`、`test_model_review_frontend.cjs` 通过，并在正式 8780 页面验证生猪 30m 信号载入后收藏夹仍为选中且可见。
+
+- **收藏信号轻量图上预览（2026-11-21）**：收藏夹信号不再下载整套模型复盘列表、不进入 `state.on` 信号模式，也不调用完整 `openCard`；直接请求单卡端点，再使用 `previewOnChart` / `showModelReviewOverlayInPlace` 在当前行情图叠加信号。普通信号队列仍保持原流程。`test_favorites.cjs`、`test_frontend.cjs`、`test_model_review_frontend.cjs` 通过。
+
+- **收藏信号跳转与左栏恢复（2026-11-21）**：仅画 overlay 不会把收藏信号对应的冻结行情载入主图，且从信号模式返回时可能留下左栏隐藏状态。现改为单卡端点 + `openCard` 载入卡片微周期冻结行情，但先强制 `state.on=false` 并调用 `applyMode()` 恢复普通行情布局；`keepRightPane` 保持收藏夹。不可只用 `previewOnChart` 代替行情载入。
+
+- **收藏夹最近变化排序（2026-11-21）**：新收藏由服务端写入 `favorite_created_at` / `favorite_updated_at`；GET 时只读源样本的 `updated_at` 作为 `source_updated_at`，不改样本或收藏文件。前端取收藏更新时间与源样本更新时间的较新值倒序；无时间的旧收藏按文件追加顺序倒排。搜索及全部/样本/信号筛选后继续按同一规则。客户端提交的时间字段会被服务端剥离，不能伪造置顶时间；重复发送相同元数据不刷新时间。后端重启后生效。
+
+- **收藏样本与已存样本行情一致（2026-11-21 修订）**：收藏夹打开样本现请求完整 `/dataset`，与已存样本入口使用同一份冻结 K 线及 `loadSnapshot` 聚焦逻辑。旧 `preview=1` 切片会截掉前后行情和对应信号位置，不满足两处显示一致的要求。大样本首次请求和绘制会较慢；不再以切片速度作为该入口的验收指标。
+
+- **信号横幅简化（2026-11-21）**：`#modelReviewBanner` 第一排右侧导航仅保留收藏星标。点击左侧信号信息或聚焦后按 Enter/空格复制 `信号卡片：queue_id/card_id`，供 AI 在项目中定位；前端测试和浏览器反馈已验证。

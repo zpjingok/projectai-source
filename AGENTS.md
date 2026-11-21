@@ -13,7 +13,7 @@
 - 定条件前，先想 2~3 种不同的数学刻画，再选一种落地；没选的记进想法池（`knowledge/FINDINGS.md`）。
 - 历史结论是"当时的证据"：任何条件（含多均线同步拐头）均可通过消融、替换和新数据检验；推翻时写明证据。研究可挑战现役架构，修改现役仍须授权。
 - 大约每 5 轮做 1 轮探索轮（文件夹名带 `explore`）：只受本宪法约束，不受现役架构约束。
-- 跑前写明预测、失败标准、数据分段和评估节点；设计段可迭代，纯看图识别阶段不强制盈亏评价；候选冻结后用未参与选择的数据验证。先读 D-61；不反复看检验结果调参后仍称独立验证。
+- 跑前写明预测、失败标准、数据分段和评估节点；设计段可迭代，纯看图或预备役日常监控孵化期（D-73）不强制跑全量回测；候选冻结后用未参与选择的数据验证。先读 D-61 与 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73）；不反复看检验结果调参后仍称独立验证。
 - 失败先查编码再下结论：先确认代码没错、能认出样本，再看盈亏。
 - 描述 ≠ 预测 ≠ 因果：不从图形编"主力吸筹"之类的故事。
 
@@ -21,7 +21,7 @@
 1. 信号只用决策 K 收盘前已完成的数据；大周期只用已收盘的 K；时间按收盘时刻（开盘时间 + 周期）对齐排序。
 2. 报告里的数字只能由脚本从结果 JSON 生成；每轮钉死数据截点（行情每天在追加）。
 3. 盈亏结果按周期报真实成本后的收益、风险和不确定性，保留扣 1 / 2 tick 压力测试；成本未量准须标暂估。随机、简单策略与同点反手用于归因和诊断；写明对照保留 / 移除的条件，匹配风险分母、成本、离场及所检验的环境；按 品种×周期 报"策略−同门控随机"增量，盈利按大趋势 / 波段 / 震荡失血归因（D-70）。
-4. 归因时做单变量或消融对照；比入场时离场固定，比离场时入场固定。允许预先设计的多因素交互实验，记录全部候选，不把联合改动的收益归功于单个条件；复杂版本须说明比简单对照多出的价值。
+4. 归因时做单变量或消融对照；比入场时离场固定，比离场时入场固定（两步配对 + 流式 K=1；原子子策略独立出表不混池抢坑，组合强制同事件去重与 FreeBE 独立离场锁，见 D-72）。允许预先设计的多因素交互实验，记录全部候选，不把联合改动的收益归功于单个条件；复杂版本须说明比简单对照多出的价值。
 5. 分清事实 / 计算结果 / 推测；一次成功、一张图、样本内结果都不能叫"有效策略"。
 6. 不改别人的 run 文件夹；复验过、记了哈希的脚本不原地改，修复顺延新编号。
 7. ZPJ 的样本和标注（`strategy-research-v2/` 下样本 JSON、AES 标签）只读，追加式保存。提到样本一律写全称 `STR-V2-xxxx/S-xxxx`（同一个 S 号在多个研究里都有）；假说 / 想法池条目要列出用到的全部样本。
@@ -40,21 +40,20 @@
 - 默认多空镜像；硬盘上所有周期都在范围内，结果按周期分开报；品种 = `market-data/curated/tianqin/` 全部。
 
 ## 和 ZPJ 合作
-- ZPJ 画图、说感觉；AI 收到样本先自动查重（含同行情异号）、按特征归入同类簇，攒够或定期集中用统计/机器学习归纳成规则。不让他定死规则，不让他盲判；结果是裁判。
+- ZPJ 画图、说感觉；AI 收到样本先自动查重（含同行情异号）、按特征归入同类簇，结合正式影子+预备役日常监控的真走势盈亏与漏单做三桶定期递归进化（D-73）。不让他定死规则，不单靠肉眼盲判；真走势结果是裁判。
 - 用大白话讲清：这个条件在看什么、怎么算、什么时候会判错。不吹捧、不客套，第一句给结论；发现漏洞直接指出并给反例。
 - 看图页面（HTML）一律放 `review_pages/`（命名见其 README），不为它单开 run；标注另存成文件后，页面随时可删（ZPJ 2026-11-12 授权，只限该文件夹）。
-- 并入主干、改实盘配置、删东西前先问 ZPJ。git 由 antigravity 负责（ZPJ 2026-11-10）；Claude 不提交，改完列出改动文件。
+- 并入主干、改实盘配置、删东西前先问 ZPJ。git 由 antigravity 负责（ZPJ 2026-11-10）。
 
-## 两个 agent 的分工（ZPJ 2026-11-09）
-- antigravity = 主跑：做新回测、改主干（Run 48 系）、改 `live_monitor/` 配置、改研究台。
-- Claude = 审查：复验 antigravity 的结果、做独立诊断；只在自己的 `_claude` 文件夹里跑，不碰主干和实盘配置。
-- 建 run 文件夹前先在 `e08_backtest/runs/RUN_REGISTRY.md` 登记取最大号 + 1；MT4 外盘放 `e08_backtest/runs/mt4_runs/`，改记 `MT4_RUN_REGISTRY.md`（`MT4-001` 起，见 `D-69`）。
-- 开工先读 `NOW.md`，收工更新它；新结论写进 `knowledge/`。
-- 各自的记录各放各的（antigravity：`shotcut/conversations/`；Claude：`claude_session_logs/`），只记要点：决定、数字、路径、下一步；作废的标明。
+## 执行与复验规范（ZPJ 2026-11-21 修订）
+- 单一执行主体：antigravity 负责研究、复验、主干（Run 48 系）、`live_monitor/` 配置、研究台与 git（不再使用 Claude 复验）。
+- 独立复验不占号不建目录：用全新上下文独立 subagent 复验；临时脚本放 `.tmp/` 跑完即删，仅在原 Run 的 `report.md` 与 `RUN_REGISTRY.md` 补记一行复验结论（查出推翻结论的 Bug 时才在原目录留最小复现脚本）。
+- 新 Run 短命名与登记：建目录前先在 `e08_backtest/runs/RUN_REGISTRY.md` 取最大号 + 1（MT4 仍放 `mt4_runs/` 记 `MT4_RUN_REGISTRY.md`，见 `D-69`）；目录改用短名（如 `2026-11-21_165_ma1020_r1_ag_explore`），完整说明写进 `report.md` 与登记表（每行带 `专题 / 核心公式 / 结论` 标签）。
+- 开工先读 `NOW.md`，收工精简更新它；新结论写进 `knowledge/`；会话记录放 `shotcut/conversations/`（只记决定、数字、路径、下一步；作废标明）。
 
 ## 地图
 - 行情 `market-data/curated/tianqin/<品种>/<周期>/`（`research-ui/data_adapter.py` 读）与 `mt4/live-bars/`。样本 `strategy-research-v2/STR-V2-*/系统记录/samples/`。
 - 现役主干与冻结信息 `e08_backtest/runs/MAINLINE_INDEX.md`；前向纸面账本 `live_monitor/`。
-- ZPJ 的决定 `knowledge/DECISIONS.md`；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
-- 研究台开发规则 `research-ui/CLAUDE.md`（两个 agent 都适用）。研究与回测用项目根 `.venv`，采集器用 `runtime/venvs/collectors/`。
+- ZPJ 的决定 `knowledge/DECISIONS.md`；预备役孵化与五阶解耦回测总纲 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73）；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
+- 研究台开发规则 `research-ui/CLAUDE.md`。研究与回测用项目根 `.venv`，采集器用 `runtime/venvs/collectors/`。
 - 旧版规则原文（只作历史）：`handoff/archive/20261109-rules-before-cleanup/`。

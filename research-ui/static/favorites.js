@@ -2,11 +2,11 @@
 (function (root) {
   'use strict';
   const $ = id => root.document?.getElementById(id);
-  const state = { items: [], loaded: false, loading: false, error: '', active: false, filter: 'all', query: '', pending: new Set() };
+  const state = { items: [], loaded: false, loading: false, error: '', active: false, filter: 'all', query: '', pending: new Set(), selected: new Set(), copyFallback: '' };
   const key = x => x.kind === 'sample' ? JSON.stringify(['sample', String(x.strategy_id), String(x.sample_id)]) : JSON.stringify(['signal', String(x.queue_id || 'live'), String(x.card_id)]);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const has = x => state.keys?.has(key(x)) || false;
-  const setItems = items => { state.items = items; state.keys = new Set(items.map(key)); };
+  const setItems = items => { state.items = items; state.keys = new Set(items.map(key)); for (const k of state.selected) if (!state.keys.has(k)) state.selected.delete(k); };
   function showError(message) { state.error = message; const el = $('toast'); if (el) { el.textContent = message; el.classList.add('show'); clearTimeout(showError.timer); showError.timer = setTimeout(() => el.classList.remove('show'), 4500); } }
   function button(item) {
     const b = root.document.createElement('button'); b.type = 'button'; b.className = 'favorite-star';
@@ -46,8 +46,15 @@
     } catch (e) { showError('保存收藏失败：' + e.message); }
     finally { state.pending.delete(k); update(); }
   }
+  function contractName(contractId) {
+    const contract = root.ResearchUI?.evolutionEventState?.()?.contracts?.find(x => String(x.id) === String(contractId));
+    const named = String(contract?.name || '').replace(/加权指数$/, '').trim();
+    if (named) return named;
+    const raw = String(contract?.symbol || contractId || '').split(':').pop().replace(/^KQ\.i@/, '');
+    return raw.split('.').pop() || raw;
+  }
   function sampleItem(sample, strategy) {
-    return {kind:'sample', strategy_id:String(strategy.id), sample_id:String(sample.id), title:String(sample.title || sample.id), strategy_name:String(strategy.name || strategy.id), contract_id:String(sample.contract_id || ''), timeframe:String(sample.timeframe || ''), direction:String(sample.direction || '')};
+    return {kind:'sample', strategy_id:String(strategy.id), sample_id:String(sample.id), title:String(sample.title || sample.id), strategy_name:String(strategy.name || strategy.id), contract_id:String(sample.contract_id || ''), contract_name:contractName(sample.contract_id), timeframe:String(sample.timeframe || ''), direction:String(sample.direction || '')};
   }
   function signalItem(c, queue) {
     const e = c.event || c;
@@ -76,23 +83,45 @@
     if (ui?.card && nav && !nav.querySelector('.favorite-star')) nav.prepend(button(signalItem(ui.card, ui.queueSource)));
   }
   function dateText(x) { const n = Number(x.signal_time); return Number.isFinite(n) && n > 100000000 ? new Date(n * 1000).toISOString().replace('T', ' ').slice(0, 16) : String(x.signal_time || ''); }
+  function itemId(x) { return x.kind === 'sample' ? x.strategy_id + '/' + x.sample_id : (x.queue_id || 'live') + '/' + x.card_id; }
+  function sortTime(x) {
+    const values = [x.favorite_updated_at, x.source_updated_at].map(v => Date.parse(String(v || ''))).filter(Number.isFinite);
+    return values.length ? Math.max(...values) : 0;
+  }
+  function visibleItems() {
+    const q = state.query.toLowerCase().trim();
+    return state.items.map((item,index)=>({item,index})).filter(({item:x}) => (state.filter === 'all' || x.kind === state.filter) && (!q || [...Object.values(x), dateText(x)].some(v => String(v ?? '').toLowerCase().includes(q)))).sort((a,b)=>sortTime(b.item)-sortTime(a.item)||b.index-a.index).map(x=>x.item);
+  }
+  function selectedIds() { return state.items.filter(x => state.selected.has(key(x))).map(itemId); }
+  async function copyIds() {
+    const ids = selectedIds(); if (!ids.length) return;
+    const value = ids.join(', ');
+    try { await root.navigator.clipboard.writeText(value); state.copyFallback = ''; state.error = '已复制 ' + ids.length + ' 个编号'; }
+    catch (_) { state.copyFallback = value; state.error = '自动复制失败，请从下方文本框手动复制'; }
+    render();
+  }
   function render() {
     const el = $('favoritesPanel'); if (!el) return;
-    const q = state.query.toLowerCase().trim();
-    const items = state.items.filter(x => (state.filter === 'all' || x.kind === state.filter) && (!q || [...Object.values(x), dateText(x)].some(v => String(v ?? '').toLowerCase().includes(q))));
+    const items = visibleItems();
     const search = el.querySelector('[data-fav-search]');
-    if (!search) el.innerHTML = '<div class="favorites-head"><strong>收藏夹</strong><button type="button" data-fav-refresh>刷新</button></div><input type="search" data-fav-search placeholder="搜索标题、研究、品种、周期或日期" aria-label="搜索收藏"><div class="favorites-filters"><button type="button" data-fav-filter="all">全部</button><button type="button" data-fav-filter="sample">样本</button><button type="button" data-fav-filter="signal">信号</button></div><div data-fav-status role="status"></div><div data-fav-list></div>';
+    if (!search) el.innerHTML = '<div class="favorites-head"><strong>收藏夹</strong><button type="button" data-fav-refresh>刷新</button></div><input type="search" data-fav-search placeholder="搜索标题、研究、品种、周期或日期" aria-label="搜索收藏"><div class="favorites-filters"><button type="button" data-fav-filter="all">全部</button><button type="button" data-fav-filter="sample">样本</button><button type="button" data-fav-filter="signal">信号</button></div><div class="favorites-batch"><button type="button" data-fav-select-all>全选</button><button type="button" data-fav-clear>清空</button><button type="button" data-fav-copy>复制编号</button></div><div data-fav-status role="status"></div><div data-fav-copy-fallback></div><div data-fav-list></div>';
     el.querySelectorAll('[data-fav-filter]').forEach(b => { b.classList.toggle('active', b.dataset.favFilter === state.filter); b.setAttribute('aria-pressed', String(b.dataset.favFilter === state.filter)); });
-    el.querySelector('[data-fav-status]').textContent = state.error || (state.loading ? '正在读取收藏夹…' : (!state.loaded ? '收藏夹尚未读取' : '共 ' + items.length + ' 条'));
+    el.querySelector('[data-fav-select-all]').disabled = !items.length;
+    el.querySelector('[data-fav-clear]').disabled = !state.selected.size;
+    el.querySelector('[data-fav-copy]').disabled = !state.selected.size;
+    el.querySelector('[data-fav-status]').textContent = state.error || (state.loading ? '正在读取收藏夹…' : (!state.loaded ? '收藏夹尚未读取' : '共 ' + items.length + ' 条 · 已选 ' + state.selected.size + ' 条'));
+    el.querySelector('[data-fav-copy-fallback]').innerHTML = state.copyFallback ? '<textarea readonly aria-label="手动复制编号">' + esc(state.copyFallback) + '</textarea>' : '';
     const list = el.querySelector('[data-fav-list]'); list.innerHTML = '';
     if (!items.length && state.loaded) list.innerHTML = '<div class="empty-copy">没有匹配的收藏。</div>';
     for (const item of items) {
-      const row = root.document.createElement('div'); row.className = 'favorite-row';
+      const row = root.document.createElement('div'); row.className = 'favorite-row' + (item.direction === 'long' ? ' sample-long' : item.direction === 'short' ? ' sample-short' : '');
+      const pick = root.document.createElement('input'); pick.type = 'checkbox'; pick.className = 'favorite-pick'; pick.dataset.favPick = key(item); pick.checked = state.selected.has(key(item)); pick.setAttribute('aria-label', '选择 ' + itemId(item));
       const open = root.document.createElement('button'); open.type = 'button'; open.className = 'favorite-open'; open.dataset.favOpen = JSON.stringify(item);
-      const id = item.kind === 'sample' ? item.strategy_id + '/' + item.sample_id : (item.queue_id || 'live') + '/' + item.card_id;
+      const id = itemId(item);
       const details = [item.strategy_name || item.strategies, item.symbol || item.contract_id, item.timeframe, dateText(item), item.direction].filter(Boolean).join(' · ');
-      open.innerHTML = '<strong>' + esc(item.title || id) + '</strong><small>' + esc(id) + '</small><small>' + esc(details) + '</small>';
-      row.append(open, button(item)); list.append(row);
+      const heading = item.kind === 'sample' ? [item.title || item.sample_id || id, item.contract_name || contractName(item.contract_id), item.timeframe].filter(Boolean).join(' ') : (item.title || id);
+      open.innerHTML = '<strong>' + esc(heading) + '</strong><small>' + esc(id) + '</small><small>' + esc(details) + '</small>';
+      row.append(pick, open, button(item)); list.append(row);
     }
   }
   function onPane(pane) { if (!state.active || pane === 'saved') return; state.active = false; if ($('favoritesPanel')) $('favoritesPanel').hidden = true; if ($('favoritesTab')) { $('favoritesTab').classList.remove('active'); $('favoritesTab').setAttribute('aria-selected', 'false'); } }
@@ -124,11 +153,15 @@
       if (open) { const item = JSON.parse(open.dataset.favOpen); if (item.kind === 'sample') void openSample(item); else void root.ModelReviewUI?.openFavoriteSignal?.(item.queue_id,item.card_id); return; }
       if (e.target.closest?.('#savedSamplesTab') && state.active) onPane('current');
       const filter = e.target.closest?.('[data-fav-filter]'); if (filter) { state.filter = filter.dataset.favFilter; render(); return; }
+      if (e.target.closest?.('[data-fav-select-all]')) { for (const item of visibleItems()) state.selected.add(key(item)); state.error = ''; render(); return; }
+      if (e.target.closest?.('[data-fav-clear]')) { state.selected.clear(); state.error = ''; state.copyFallback = ''; render(); return; }
+      if (e.target.closest?.('[data-fav-copy]')) { void copyIds(); return; }
       if (e.target.closest?.('[data-fav-refresh]')) void refresh();
     }, true);
     $('favoritesPanel')?.addEventListener('input', e => { if (e.target.matches('[data-fav-search]')) { state.query = e.target.value; render(); } });
+    $('favoritesPanel')?.addEventListener('change', e => { if (!e.target.matches('[data-fav-pick]')) return; if (e.target.checked) state.selected.add(e.target.dataset.favPick); else state.selected.delete(e.target.dataset.favPick); state.error = ''; render(); });
     decorateSamples(); decorateSignals(); decorateBanner(); void refresh();
   }
-  root.FavoritesUI = {state, key, has, refresh, toggle, onPane, decorateSamples, decorateSignals, decorateBanner, sampleItem, signalItem, dateText};
+  root.FavoritesUI = {state, key, has, refresh, toggle, onPane, decorateSamples, decorateSignals, decorateBanner, contractName, sampleItem, signalItem, dateText, itemId, sortTime, visibleItems, selectedIds, copyIds};
   if (root.document) { if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', start); else start(); }
 })(typeof window === 'undefined' ? globalThis : window);

@@ -186,6 +186,93 @@
     return out;
   }
 
+  function* segmentLengthsChunked(bars) {
+    const lengths = new Array(bars.length);
+    let cur = 0;
+    for (let i = 0; i < bars.length; i++) {
+      if (i && i % 512 === 0) yield;
+      cur = (i === 0 || isGap(bars[i])) ? 1 : (cur + 1);
+      lengths[i] = cur;
+    }
+    return lengths;
+  }
+
+  function* computeSmaV3Chunked(closes, period, segLens) {
+    const n = closes.length;
+    const out = new Array(n).fill(NaN);
+    if (n === 0 || period <= 0) return out;
+    let rolling = 0.0;
+    for (let i = 0; i < n; i++) {
+      if (i && i % 512 === 0) yield;
+      const c = closes[i];
+      const sl = segLens[i];
+      if (sl === 1) rolling = 0.0;
+      if (!Number.isFinite(c)) { rolling = 0.0; continue; }
+      rolling += c;
+      if (sl > period) rolling -= closes[i - period];
+      if (sl >= period) out[i] = rolling / period;
+    }
+    return out;
+  }
+
+  function* computeEmaV3Chunked(closes, period, segLens) {
+    const n = closes.length;
+    const out = new Array(n).fill(NaN);
+    if (n === 0 || period <= 0) return out;
+    const alpha = 2.0 / (period + 1.0);
+    let rolling = 0.0;
+    let prev = NaN;
+    for (let i = 0; i < n; i++) {
+      if (i && i % 512 === 0) yield;
+      const c = closes[i];
+      const sl = segLens[i];
+      if (sl === 1) { rolling = 0.0; prev = NaN; }
+      if (!Number.isFinite(c)) { rolling = 0.0; prev = NaN; continue; }
+      if (sl <= period) {
+        rolling += c;
+        if (sl === period) {
+          prev = rolling / period;
+          out[i] = prev;
+        }
+      } else {
+        prev = alpha * c + (1.0 - alpha) * prev;
+        out[i] = prev;
+      }
+    }
+    return out;
+  }
+
+  function* computeAtrV3Chunked(bars, segLens, period = 14) {
+    const n = bars.length;
+    const out = new Array(n).fill(NaN);
+    if (n === 0 || period <= 0) return out;
+    const trs = new Array(n);
+    let rolling = 0.0;
+    for (let i = 0; i < n; i++) {
+      if (i && i % 512 === 0) yield;
+      const h = Number(bars[i].high);
+      const l = Number(bars[i].low);
+      let tr;
+      if (segLens[i] === 1) {
+        tr = Math.max(h - l, 1e-9);
+        rolling = 0.0;
+      } else {
+        const pc = Number(bars[i - 1].close);
+        tr = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc), 1e-9);
+      }
+      trs[i] = tr;
+      const sl = segLens[i];
+      rolling += tr;
+      if (sl > period) {
+        rolling -= trs[i - period];
+        out[i] = rolling / period;
+      } else {
+        out[i] = rolling / sl;
+      }
+    }
+    return out;
+  }
+
   function evalTriadAtV3(closes, smas, emas, segLens, idx, triad) {
     const [f, m, s] = triad;
     const triadStr = `${f}-${m}-${s}`;
@@ -1729,19 +1816,23 @@
     return { kind, badge, fullBadge, overlapCount, pillPriority };
   }
 
-  function analyzeSeriesTimelineV4(bars) {
+  function* analyzeSeriesTimelineV4Chunked(bars) {
     const n = Array.isArray(bars) ? bars.length : 0;
     if (n === 0) return { bars: [], smas: {}, emas: {}, rows: [], byTime: new Map(), inflections: [] };
 
-    const closes = bars.map(b => Number(b.close));
-    const segLens = segmentLengths(bars);
+    const closes = new Array(n);
+    for (let i = 0; i < n; i++) {
+      if (i && i % 512 === 0) yield;
+      closes[i] = Number(bars[i].close);
+    }
+    const segLens = yield* segmentLengthsChunked(bars);
     const smas = {};
     const emas = {};
     for (const p of MA_PERIODS) {
-      smas[p] = computeSmaV3(closes, p, segLens);
-      emas[p] = computeEmaV3(closes, p, segLens);
+      smas[p] = yield* computeSmaV3Chunked(closes, p, segLens);
+      emas[p] = yield* computeEmaV3Chunked(closes, p, segLens);
     }
-    const atrs = computeAtrV3(bars, segLens, 14);
+    const atrs = yield* computeAtrV3Chunked(bars, segLens, 14);
     const pairPeaks = {
       '10-20': { side: 0, pkGap: 0 },
       '20-35': { side: 0, pkGap: 0 },
@@ -1764,6 +1855,7 @@
     let maxOrbitInflectionLevel = 0;
 
     for (let i = 0; i < n; i++) {
+      if (i && i % 32 === 0) yield;
       const bar = bars[i];
       const sl = segLens[i];
       const atr = atrs[i];
@@ -2077,23 +2169,104 @@
 
   function analyzeSeriesTimeline(bars, opts = {}) {
     if (opts && opts.version === 'v3') return analyzeSeriesTimelineV3(bars);
-    return analyzeSeriesTimelineV4(bars);
+    const job = analyzeSeriesTimelineV4Chunked(bars);
+    let step;
+    do { step = job.next(); } while (!step.done);
+    return step.value;
   }
+
+  const ASYNC_TIMELINE_THRESHOLD = 2000;
+  let timelineGeneration = 0;
+  let pendingTimeline = null;
+  let cachedBars = null;
+  let deferredFocus = null;
+
+  function cancelTimeline() {
+    timelineGeneration++;
+    pendingTimeline = null;
+  }
+
+  function timelineIdentity(bars, ver, ui) {
+    const tail = bars[bars.length - 1];
+    return `${ver}|${ui.currentContractId?.() || ''}|${ui.currentTimeframe?.() || ''}|${bars.length}|${tail?.time}|${tail?.open}|${tail?.high}|${tail?.low}|${tail?.close}|${tail?.gap_before}`;
+  }
+
+  function timelineWanted() { return isOverlayEnabled() || state.panelOpen; }
 
   function ensureTimeline() {
     const ui = root.ResearchUI;
     const bars = ui?.mainBars?.() || [];
-    if (!bars.length) {
+    if (!bars.length || !timelineWanted()) {
+      cancelTimeline();
       state.cachedKey = '';
       state.cachedTimeline = null;
+      cachedBars = null;
       return null;
     }
     const ver = state.matrixVersion === 'v3' ? 'v3' : 'v4';
-    const key = `${ver}|${ui.currentContractId?.() || ''}|${ui.currentTimeframe?.() || ''}|${bars.length}|${bars[bars.length - 1]?.time}`;
-    if (state.cachedKey === key && state.cachedTimeline) return state.cachedTimeline;
-    state.cachedKey = key;
-    state.cachedTimeline = analyzeSeriesTimeline(bars, { version: ver });
-    return state.cachedTimeline;
+    const key = timelineIdentity(bars, ver, ui);
+    if (cachedBars === bars && state.cachedKey === key && state.cachedTimeline) return state.cachedTimeline;
+    if (pendingTimeline && pendingTimeline.bars === bars && pendingTimeline.key === key) return null;
+    cancelTimeline();
+    state.cachedKey = '';
+    state.cachedTimeline = null;
+    cachedBars = null;
+    if (ver !== 'v4' || bars.length < ASYNC_TIMELINE_THRESHOLD) {
+      state.cachedTimeline = analyzeSeriesTimeline(bars, { version: ver });
+      state.cachedKey = key;
+      cachedBars = bars;
+      return state.cachedTimeline;
+    }
+    const generation = timelineGeneration;
+    const job = analyzeSeriesTimelineV4Chunked(bars);
+    pendingTimeline = { bars, key, generation };
+    const valid = () => generation === timelineGeneration && timelineWanted() &&
+      ui.mainBars?.() === bars && timelineIdentity(bars, state.matrixVersion === 'v3' ? 'v3' : 'v4', ui) === key;
+    const run = () => {
+      if (!valid()) { if (generation === timelineGeneration) cancelTimeline(); return; }
+      const now = () => (root.performance?.now?.() ?? Date.now());
+      const deadline = now() + 8;
+      let step;
+      do { step = job.next(); } while (!step.done && now() < deadline);
+      if (!valid()) { if (generation === timelineGeneration) cancelTimeline(); return; }
+      if (!step.done) { setTimeout(run, 0); return; }
+      pendingTimeline = null;
+      state.cachedKey = key;
+      state.cachedTimeline = step.value;
+      cachedBars = bars;
+      if (deferredFocus && state.focusRange && String(state.lockedTime) === String(deferredFocus.start) &&
+          String(state.focusRange.startTime) === String(deferredFocus.start) && String(state.focusRange.endTime) === String(deferredFocus.end)) {
+        const resolved = resolveFocusPillTime(deferredFocus.start, deferredFocus.end);
+        state.lockedTime = resolved == null ? null : Number(resolved);
+        if (resolved != null) ui.jumpChartToTime?.(resolved);
+      }
+      deferredFocus = null;
+      drawOverlay();
+      if (state.panelOpen) renderMatrixPanel();
+    };
+    // Two frames allow the chart to paint before any full-history analysis starts.
+    const afterPaint = () => setTimeout(run, 0);
+    if (typeof root.requestAnimationFrame === 'function') root.requestAnimationFrame(() => root.requestAnimationFrame(afterPaint));
+    else setTimeout(afterPaint, 0);
+    return null;
+  }
+
+  function visibleIndexBounds(ts, bars) {
+    const range = ts.getVisibleRange?.();
+    const from = range?.from, to = range?.to;
+    if (typeof from !== 'number' || typeof to !== 'number' || !Number.isFinite(from) || !Number.isFinite(to) || from > to) return [0, bars.length];
+    const bound = (value, upper) => {
+      let lo = 0, hi = bars.length;
+      while (lo < hi) { const mid = (lo + hi) >>> 1; const t = Number(bars[mid].time); if (t < value || (upper && t === value)) lo = mid + 1; else hi = mid; }
+      return lo;
+    };
+    return [Math.max(0, bound(from, false) - 2), Math.min(bars.length, bound(to, true) + 2)];
+  }
+
+  function lowerBoundRowIndex(rows, index) {
+    let lo = 0, hi = rows.length;
+    while (lo < hi) { const mid = (lo + hi) >>> 1; if (rows[mid].index < index) lo = mid + 1; else hi = mid; }
+    return lo;
   }
 
   function isOverlayEnabled() {
@@ -2172,6 +2345,7 @@
     const candle = ui?.mainCandle?.();
     if (!svg || !chart || !candle || !isOverlayEnabled()) {
       if (svg) svg.innerHTML = '';
+      if (!timelineWanted()) cancelTimeline();
       if (state.lastUnderlaySig !== 'off') {
         state.lastUnderlaySig = 'off';
         ui?.syncMAUnderlay?.();
@@ -2181,7 +2355,8 @@
     }
     const tl = ensureTimeline();
     if (!tl || !tl.rows.length) {
-      svg.innerHTML = '';
+      svg.innerHTML = pendingTimeline ? '<text x="12" y="20" fill="#738196" font-size="12">动态均线计算中…</text>' : '';
+      if (state.lastUnderlaySig !== 'off') { state.lastUnderlaySig = 'off'; ui?.syncMAUnderlay?.(); }
       renderBanner();
       return;
     }
@@ -2213,12 +2388,11 @@
       if (hideAfterLocked && lockTimeNum != null) fEnd = Math.min(fEnd, lockTimeNum);
       if (!(hideAfterLocked && fStart > lockTimeNum)) {
         const nearestBar = target => {
-          let best = tl.bars[0], bestDist = Infinity, bestIdx = 0;
-          for (let bi = 0; bi < tl.bars.length; bi++) {
-            const d = Math.abs(Number(tl.bars[bi].time) - target);
-            if (d < bestDist) { bestDist = d; best = tl.bars[bi]; bestIdx = bi; }
-          }
-          return { bar: best, idx: bestIdx };
+          let lo = 0, hi = tl.bars.length;
+          while (lo < hi) { const mid = (lo + hi) >>> 1; if (Number(tl.bars[mid].time) < target) lo = mid + 1; else hi = mid; }
+          const right = Math.min(tl.bars.length - 1, lo), left = Math.max(0, right - 1);
+          const bestIdx = Math.abs(Number(tl.bars[left].time) - target) <= Math.abs(Number(tl.bars[right].time) - target) ? left : right;
+          return { bar: tl.bars[bestIdx], idx: bestIdx };
         };
         const bStart = nearestBar(fStart);
         const bEnd = nearestBar(fEnd);
@@ -2242,7 +2416,8 @@
     }
 
     // Track 1 (stage/trend ribbon) & Track 2 (MA10xMA20 cascade risk ribbon)
-    for (let i = 0; i < tl.rows.length; i++) {
+    const [visibleStart, visibleEnd] = visibleIndexBounds(ts, tl.bars);
+    for (let i = visibleStart; i < visibleEnd; i++) {
       const r = tl.rows[i];
       if (hideAfterLocked && Number(r.time) > lockTimeNum) continue;
       const cx = ts.timeToCoordinate(r.time);
@@ -2262,7 +2437,10 @@
 
     // Two-lane priority-sorted deconflicted capsules
     const candPills = [];
-    for (const r of tl.inflections) {
+    const pillStart = lowerBoundRowIndex(tl.inflections, visibleStart);
+    const pillEnd = lowerBoundRowIndex(tl.inflections, visibleEnd);
+    for (let pi = pillStart; pi < pillEnd; pi++) {
+      const r = tl.inflections[pi];
       if (!r.badge) continue;
       if (hideAfterLocked && Number(r.time) > lockTimeNum) continue;
       const cx = ts.timeToCoordinate(r.time);
@@ -2811,6 +2989,7 @@
       if (!(await root.ModelReviewUI.exit())) return false;
     }
     state.panelOpen = Boolean(open);
+    if (!timelineWanted()) cancelTimeline();
     $('workspaceLayout')?.classList?.toggle('dynamic-matrix-mode', state.panelOpen);
     const panel = $('dynamicMatrixPanel');
     if (panel) panel.hidden = !state.panelOpen;
@@ -2851,7 +3030,11 @@
 
   function resolveFocusPillTime(startTime, endTime) {
     const tl = ensureTimeline();
-    if (!tl || !tl.inflections.length || startTime == null) return startTime;
+    if (!tl) {
+      if (pendingTimeline && startTime != null) deferredFocus = { start: startTime, end: endTime == null ? startTime : endTime };
+      return startTime;
+    }
+    if (!tl.inflections.length || startTime == null) return startTime;
     const sNum = Number(startTime);
     const eNum = endTime == null ? sNum : Number(endTime);
     const exact = tl.inflections.find(r => r.badge && String(r.time) === String(startTime));
@@ -3022,8 +3205,11 @@
 
   function onBarsChanged() {
     saveTypedNoteToBar();
+    cancelTimeline();
+    deferredFocus = null;
     state.cachedKey = '';
     state.cachedTimeline = null;
+    cachedBars = null;
     state.lockedTime = null;
     state.focusRange = null;
     state.hoverTime = null;
@@ -3040,6 +3226,8 @@
 
   const apiObj = {
     analyzeSeriesTimeline,
+    analyzeSeriesTimelineV4Chunked,
+    visibleIndexBounds,
     buildQuickSamplePayload,
     saveQuickSample,
     drawOverlay,

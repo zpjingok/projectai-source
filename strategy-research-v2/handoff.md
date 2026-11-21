@@ -1,3 +1,37 @@
+## 2026-11-21 收藏信号改为当前行情图轻量预览
+
+- 用户确认收藏夹信号不需要跳转到信号复盘界面，只要在当前行情图显示信号即可。
+- `openFavoriteSignal` 现在直接请求单张卡片（live 使用 `/api/model-review/cards/<id>`，研究队列使用 `/api/research-queues/<queue>/cards/<id>`），不下载通常约 16 MB 的完整队列，不设置 `state.on`，不调用完整 `openCard`；随后用 `previewOnChart` 和 `showModelReviewOverlayInPlace` 显示信号叠加。收藏夹右栏保持不变。
+- 普通信号队列点击仍使用原来的完整复盘流程。`test_favorites.cjs`、`test_frontend.cjs`、`test_model_review_frontend.cjs` 通过，`git diff --check` 通过。浏览器复验本轮因 CUA tab 已脱离当前控制通道未执行；未 Git。
+
+## 2026-11-21 收藏夹最近收藏与最近修改置顶
+
+- 排序键为 `max(favorite_updated_at, source_updated_at)`，倒序显示。新收藏由服务端生成收藏时间；样本源文件后来修改时，GET 动态读取该样本 `updated_at`，所以无需重新收藏也会置顶。信号发生时间不当作收藏修改时间。
+- 旧收藏没有收藏时间时按现有 JSON 追加顺序倒排。搜索及全部/样本/信号筛选保留该排序。客户端时间字段被剥离；重复提交相同收藏元数据不刷新时间。
+- 验证：`test_favorites.cjs`、`test_favorites.py`、`test_frontend.cjs`、`test_model_review_frontend.cjs` 与 `git diff --check` 通过。隔离 8798 读取当前真实收藏后，最近修改前列依次为 `S-0628 / S-0625 / S-0624 / S-0623 / S-0622 / S-0613`，时间与源样本一致。正式 8780 后端未重启；需保存草稿后重启研究台。未 Git。
+
+## 2026-11-21 信号收藏打开后保持收藏夹
+
+- 点击信号类收藏时，主图照常加载对应信号行情、入场/止损/离场标注和顶部信号横幅；右栏不再切到“当前样本”，继续保持收藏夹可见和选中。样本类收藏行为不变。
+- 实现：`model-review.js` 的收藏入口向 `openCard` 传 `keepRightPane`，再传到 `app.js/loadModelReviewCard`；仅此入口跳过 `setRightPane('current')`，普通信号队列流程不变。
+- 验证：`test_favorites.cjs`、`test_frontend.cjs`、`test_model_review_frontend.cjs` 与 `git diff --check` 通过。正式 8780 浏览器实测 `live/live_KQ_i_DCE_lh_30m_1794925800_short`：主图切至“生猪加权指数”30分钟点并显示信号横幅，`favoritesPanel.hidden=false`、收藏夹 `aria-selected=true`。纯前端改动，刷新生效；未 Git。
+
+## 2026-11-21 收藏夹样本名称、方向底色与加载提速
+
+- 收藏样本首行改为“样本号 品种名称 周期”，例如 `S-0584 碳酸锂 s60m`；中文名去掉“加权指数”，无中文名显示英文代码。旧收藏不要求迁移，按当前 catalog 补名称；新收藏另存 `contract_name`。
+- 收藏卡按方向复用已存样本色：long 浅红、short 浅绿。信号收藏也按其方向使用同一底色。
+- 慢因已核实：`STR-V2-0012/S-0613` 的冻结引用解码后约 110 MB、165081 根；仅做内存缓存不能解决重启后的第一次点击。收藏查看现请求持久化只读预览：取最早标注前 800 根至最晚标注后 240 根，S-0613 实际为 873 根、约 561 KiB。首次生成仍完整校验冻结数据；生成后跨服务重启直接读取。用户转入当前样本编辑时另取完整冻结行情，预览切片不会参与保存。
+- 验证：隔离端口首次生成 S-0613 预览 2.47 秒；停止并重启服务后，第一次及重复预览请求均 0.02 秒。预览范围 164208:165081/165081，覆盖样本全部标注。`test_favorites.cjs`、`test_favorites.py`、`test_frontend.cjs` 及 Python 语法检查通过。正式 8780 未重启，用户保存草稿后重启研究台才能启用预览接口；静态标题和底色刷新即生效。未 Git。
+
+## 2026-11-21 MT4 长历史行情加载
+
+- 已实现：不少于2000根的V4动态状态在图表初次绘制后分段计算完整历史，预处理与状态循环均让出事件循环；旧数组/合约/周期/版本/尾部OHLC任务取消，不覆盖新图。计算期间标示动态均线计算中。状态色带及胶囊按可见时间二分，仅定位当前绘制范围，保留坐标精检、排序、全量数据和EMA递推规则。
+- 独立一致性：实际XAU15m8192根加入缺口/未完成边界，改前后V3/V4全部状态、MA、拐点、Map指纹一致；异步结果同等，换合约取消及非拐点区间延迟定位通过。新增test_dynamic_matrix_chunked.cjs覆盖取消、同根数尾部变化、关闭、数组替换和SVG一致性。
+- 浏览器：XAU/OIL/USDCNH15m和XAU5m均显示全量根数并最终补绘状态；有服务缓存时点击至图表状态就绪约0.86–1.45秒（含工具交互开销，非纯首帧计时），XAU5m仍163272根。证据research-ui/runtime/ui-verification/mt4-load-20261120/。
+- 边界：后端未改，首次MT4全量读取/JSON传输仍需等待：本轮API测量15m42–45MB约1.9–5.1秒，XAU1m198MB约7.9秒。不声称冷启动瞬间完成；此次消除状态计算挡住首屏及每次重绘扫全历史的问题。
+- 前端回归仅旧test_model_review_switch.cjs夹具缺queueCardUrl依赖失败；全量Python594项（11跳过）初次有1项原同步overlay夹具未等异步任务；已改为等待真实任务完成、保留原全部胶囊断言并单独重跑V4组，结果见v4-python.log。未重启8780，静态刷新生效，未Git。
+- 实际分工：gpt-6.2-astra xhigh诊断/独立旧算法对照，gpt-6.1-terra high施工，当前代理浏览器和回归验收。
+
 ## 2026-11-20 启动器统一替换旧服务
 
 - 用户授权采用方案2：下次双击启动研究台.command，预检依赖与目标端口，串行停止本项目monitor→collector→目标端口Web，再启动三项并确认新Web监听后打开浏览器。NO_LIVE_SERVICES=1仅替换Web。退出Terminal后后台采集和监控仍可继续，下次启动统一替换；没有承诺退出必清理。
@@ -550,3 +584,9 @@ A/B实现及review修复已完成并冻结；Astra最终复核完成，主计算
 - [链接核对记录](../handoff/archive/20261026-交接文档整理/链接核对记录.md)逐项说明7处整理前已缺失目标；[核验结果](../handoff/archive/20261026-交接文档整理/verification.json)记录完整历史重建一致及本次文档链接/锚点检查。
 - 本次不设字数目标，优先保存关键状态、未决事项和证据。只维护当前交接、索引及根需求中的整理规则；未修改程序、行情、样本、AES标注、运行服务或既有证据，未重跑业务测试。未新增模型调用，实际模型与思考档位未核实。
 - 后续更新当前主题及未决事项；详细过程放有日期的历史记录并链接。不能仅凭后续“回归通过”关闭旧的具体待验证项，须指向同一场景的闭环证据。当前交接不再逐轮堆叠完整施工日志。
+## 2026-11-21 修复收藏信号卡住与左栏空白
+
+- 上一版只调用 `previewOnChart`，它只绘制信号叠加，不加载该信号的冻结行情，因此收藏夹点击后可能仍停在旧行情；同时只改 `state.on` 不调用 `applyMode`，左栏可能继续隐藏。
+- 现在收藏入口直接请求单卡端点，设置 `state.on=false` 后先调用 `applyMode()` 恢复普通行情布局，再用 `openCard(cardId, {guarded:true, keepRightPane:true})` 把卡片微周期冻结行情载入主图。右栏仍保持收藏夹，普通信号队列流程不变。
+- 验证：`test_favorites.cjs`、`test_frontend.cjs`、`test_model_review_frontend.cjs` 与 `git diff --check` 通过。浏览器复验本轮未执行，之前 CUA 标签已脱离当前控制通道；正式页面刷新后可验证。
+
