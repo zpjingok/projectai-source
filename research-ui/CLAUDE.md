@@ -145,4 +145,12 @@ for f in research-ui/tests/*.cjs; do node "$f" >/dev/null || echo "FAIL $f"; don
 
 - **收藏样本与已存样本行情一致（2026-11-21 修订）**：收藏夹打开样本现请求完整 `/dataset`，与已存样本入口使用同一份冻结 K 线及 `loadSnapshot` 聚焦逻辑。旧 `preview=1` 切片会截掉前后行情和对应信号位置，不满足两处显示一致的要求。大样本首次请求和绘制会较慢；不再以切片速度作为该入口的验收指标。
 
+- **已存样本只读图信号卡（2026-11-21 修订）**：`drawAnnotationsBase` 的只读分支会提前返回；`drawSavedAnnotations` 现在在该分支重绘图底的机器信号卡。信号索引固定引用 live 列表，避免收藏信号切换研究队列后污染行情图。信号只在当前可见窗口且存在精确同时间 K 线时绘制。
+
+- **只读行情信号线修复（2026-11-21）**：只读样本图每次重绘时，`drawSavedAnnotations` 同步重建历史信号虚线、当前卡入场/止损/出场叠加与底部信号卡。此前仅重建底部卡，平移或刷新标注后会出现卡在而虚线和出场点消失。正式页面 `STR-V2-0012/S-0005` 验证：6 个底部卡、8 条历史信号标记；点击 +3.83R 卡后入场线和出场线各 1 条。
+
 - **信号横幅简化（2026-11-21）**：`#modelReviewBanner` 第一排右侧导航仅保留收藏星标。点击左侧信号信息或聚焦后按 Enter/空格复制 `信号卡片：queue_id/card_id`，供 AI 在项目中定位；前端测试和浏览器反馈已验证。
+
+- **预备役前向信号图上标签（2026-11-21~22）**：`server.py` 白名单加入 `/incubator-signals.js` 并新增带 ETag/stat 缓存的只读接口 `GET /api/incubator/signals`（读 `live_monitor/state/incubator/signals_index.json`）；前端新增 `static/incubator-signals.js`、`.chart-overlay-toggles` 独立开关 `#showIncubatorSignalsOnChart`（`显示预备役 🧪`，记忆到 `localStorage`）与靛蓝底色 `.inc-hist-card`（堆叠避让正式影子 `.mr-hist-card`），点击卡片调 `showModelReviewOverlayInPlace` 在位画入场/止损/平仓线，30s 静默轮询与行情刷新同步更新；`static/paper-ledger.js` 最下方新增 `🧪 预备役前向观察区`（`.pl-incubator`），汇总各预备役前向笔数、扣 2 跳胜率/净 R 与明细跳转。测试 `tests/test_incubator_api.py`、`tests/test_incubator_signals.cjs`、`tests/test_paper_ledger.cjs` 通过；后端需重启 8780 生效。
+
+- **预备役 `EXIT_ALERT` 离场警示渲染（2026-11-21）**：`static/incubator-signals.js`、`static/app.js`、`static/styles.css`、`static/index.html` 支持 `signal_kind === 'exit_alert'` 离场警示信号：图上垂直标记为玫红 `#db2777` `⚠️平多`/`⚠️平空`（带 `反+x.xA`），底缘卡片 `.inc-hist-card.exit-alert` 显示 `⚠️离场 平多/平空` 与 `反+x.xA` / `待观察`；点击卡片调 `showModelReviewOverlayInPlace` 在位画 `⚠️ 预备离场`、`二波极值参考` 及事后 5K 反抽/顺延。静态资源版本已升级（`Cmd+R` 刷新浏览器生效；若 `8780` 此前未重启以加载 `/api/incubator/signals`，仍需重启 `8780`）。`test_incubator_signals.cjs`、`test_incubator_api.py` 与 `live_monitor/test_incubator.py` 通过（注：`test_model_review_switch.cjs` 因既有的 `model-review.js` `queueCardUrl` 注入缺失失败，未改动该旧文件）。

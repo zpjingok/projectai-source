@@ -92,10 +92,10 @@
   "in_core3_cap7": false,
   "machine_pens": []
  },
- "frozen_at": "2026-11-20T23:05:40+08:00",
+ "frozen_at": "2026-11-22T04:15:30+08:00",
  "micro": {
   "tf": "10m",
-  "dataset_id": "tianqin_live_chart:795168e7c8471fd7ba08417cf20b9dfb656192d2c0ce33831cf144e58b35276f",
+  "dataset_id": "tianqin_live_chart:ce749fcd808a26b475414aed08a896a4f63bb3b42cead033280d0f4f4ee8a544",
   "trigger_time": 1795212000,
   "bars_after": 5,
   "last_complete_time": 1795215000,
@@ -3507,7 +3507,7 @@
    "crosses_15": 2,
    "river_state": "inside_river_tangle",
    "macro_m120_slope3": 0.046,
-   "dist_to_m120": 0.869,
+   "dist_to_m120": 0.87,
    "sweet_m20": 1.764,
    "sweet_m10": 0.828,
    "spread_ma3_10": 0.559,
@@ -3563,7 +3563,7 @@
   "active_branch": "L0_Base",
   "dist_bucket": "deep_>1.2",
   "sweet_m20": 1.764,
-  "dist_to_m120": 0.869,
+  "dist_to_m120": 0.87,
   "macro_m120_slope3": 0.046
  },
  "near_misses": [
@@ -3610,7 +3610,7 @@
    "R": -1.0,
    "mfe_r": 1.0,
    "reason": "sl_normal",
-   "sweet_m20": 0.309
+   "sweet_m20": 0.311
   }
  ],
  "gate_opportunity_cost": {
@@ -3637,13 +3637,13 @@
   {
    "tf": "10m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:be8fdbca382461c94bc75fb27ab2b97ba15a3abed4ea4a7dd14d39d050fc6aab",
+   "dataset_id": "tianqin_live_chart:7f0754992b5190e7a1a807c5bc942df23dc8ffb8b4d3ab0509131cb8679404d2",
    "last_closed_time": 1795212000
   },
   {
    "tf": "120m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:3f76cc785fb3bacff019e5e4808eb03f8d47f126f7e055cebb27f89a317eb044",
+   "dataset_id": "tianqin_live_chart:f0c91fd1a803a2429ea299d40afc5bd34d760583b63e08d4969b2f8af5c23ad5",
    "last_closed_time": 1795204800
   }
  ],
@@ -3822,11 +3822,11 @@
    [
     1795009200,
     1795095000,
-    15138.45,
+    15144.9,
     1.15,
     "sl_normal",
     15433.0,
-    137.0,
+    134.0,
     false
    ],
    [
@@ -4712,21 +4712,32 @@
   ]
  },
  "model": {
-  "source": "resim (ledger stale)",
+  "source": "ledger",
   "signal_id": "KQ.i@SHFE.br_SB1W25_10m_1795212000_-1",
   "status": "open",
   "entry": 15247.0,
-  "stop0": 15325.0,
-  "risk": 78.0,
-  "exit_time": 1795215000,
-  "exit_price": 15154.0,
-  "R": 1.1923,
-  "reason": "time",
+  "stop0": 15337.86,
+  "risk": 90.86,
+  "exit_time": null,
+  "exit_price": null,
+  "last_time": 1795215000,
+  "last_price": 15154.0,
+  "R": 1.0236,
+  "reason": "open",
   "bars_held": 5,
-  "ledger_stale": true,
-  "ledger_last_time": 1795213200,
-  "ledger_last_price": 15162.0,
-  "ledger_R": 0.9355
+  "xch3": {
+   "ret_r": 1.0236,
+   "exit_reason": "open_live_tail",
+   "exit_time": 1795215000,
+   "exit_price": 15154.0
+  },
+  "in_core3_cap7": false,
+  "strategy_tag": "S-B1_StepBE_W25"
  },
- "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding"
+ "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding",
+ "prior_datasets": {
+  "tianqin_live_chart:795168e7c8471fd7ba08417cf20b9dfb656192d2c0ce33831cf144e58b35276f": "10m",
+  "tianqin_live_chart:be8fdbca382461c94bc75fb27ab2b97ba15a3abed4ea4a7dd14d39d050fc6aab": "10m",
+  "tianqin_live_chart:3f76cc785fb3bacff019e5e4808eb03f8d47f126f7e055cebb27f89a317eb044": "120m"
+ }
 }

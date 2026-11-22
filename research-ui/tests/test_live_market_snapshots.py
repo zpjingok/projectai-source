@@ -47,6 +47,17 @@ class LiveMarketSnapshotsTests(unittest.TestCase):
                 with self.assertRaises(server.DatasetVersionUnavailable):
                     server._dataset_for_new_sample(payload)
 
+    def test_mt4_contract_snapshot_round_trip_and_identity_guard(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = {"contract_id": "mt4:XAUUSD", "timeframe": "30m", "bars": [{"time": 1700000000, "close": 1950.5}]}
+            saved = put_snapshot(root, data)
+            self.assertEqual(get_snapshot(root, saved["dataset_id"], "mt4:XAUUSD", "30m"), saved)
+            with self.assertRaises(ValueError):
+                get_snapshot(root, saved["dataset_id"], "mt4:OILUSD", "30m")
+            with self.assertRaises(ValueError):
+                put_snapshot(root, {"contract_id": "mt4:", "timeframe": "30m", "bars": []})
+
 
 if __name__ == "__main__":
     unittest.main()

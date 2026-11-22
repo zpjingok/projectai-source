@@ -204,3 +204,32 @@ clickSort('net2t_sum_r');
 assert.deepEqual(order(), ['zero', 'tie1', 'tie2', 'neg', 'missing']);
 api.render(container, { ...sortData, rows: [...sortData.rows, pr('partial', { entry_dt: '2026-11-10', net_ret_r: null })] }, {});
 assert.match(container.innerHTML, /— <span class="pl-zh">\(1t\)/, 'incomplete main returns stay unknown');
+assert.match(container.innerHTML, /🧪 预备役前向观察区[\s\S]*当前暂无活跃预备役策略/, 'empty incubator placeholder renders at bottom');
+
+// Incubator section: strategy summary (count, net2t win rate, net2t sum R) and click-to-chart jump.
+let incOpened = null;
+const incSample = {
+  updated_at: '2026-11-22T00:10:00+08:00',
+  strategies: [{
+    id: 'cand_ma102035',
+    label: 'F3启动',
+    start_date: '2026-11-21',
+    exit_scheme: 'X-CH3_StepBE',
+    timeframes: ['60m', '120m'],
+    forward_closed: 2,
+    forward_open: 1,
+    forward_net_r: 1.5,
+    forward_net_2t_r: 1.4,
+  }],
+  signals: [
+    { id: 'inc:cand_ma102035:KQ.i@DCE.p:60m:1763700000:long', strategy_id: 'cand_ma102035', label: 'F3启动', symbol: 'KQ.i@DCE.p', micro_tf: '60m', direction: 'long', signal_time: 1763700000, trigger_dt: '2026-11-21 10:00', is_forward: true, model: { status: 'closed', reason: 'sl_normal', R: 2.5, net_2t_r: 2.45 }, result: { status: 'closed', R: 2.5, net_2t_r: 2.45 } },
+    { id: 'inc:cand_ma102035:KQ.i@DCE.jm:60m:1763690000:short', strategy_id: 'cand_ma102035', label: 'F3启动', symbol: 'KQ.i@DCE.jm', micro_tf: '60m', direction: 'short', signal_time: 1763690000, trigger_dt: '2026-11-21 08:00', is_forward: true, model: { status: 'closed', reason: 'sl_normal', R: -1.0, net_2t_r: -1.05 }, result: { status: 'closed', R: -1.0, net_2t_r: -1.05 } },
+  ],
+};
+api.render(container, { ...sortData, incubator: incSample }, { onOpen: (id, rowMeta) => { incOpened = { id, rowMeta }; } });
+assert.match(container.innerHTML, /F3启动[\s\S]*cand_ma102035[\s\S]*50\.0%[\s\S]*\+1\.40R/, 'incubator summary shows label, win rate, and net2t R');
+container.onclick({ target: { closest: sel => sel === '[data-pl-inc-idx]' ? { dataset: { plIncIdx: '0' } } : null } });
+assert.deepEqual(incOpened, {
+  id: 'inc:cand_ma102035:KQ.i@DCE.p:60m:1763700000:long',
+  rowMeta: { symbol: 'KQ.i@DCE.p', timeframe: '60m', signal_time: 1763700000 },
+});

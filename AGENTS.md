@@ -47,8 +47,8 @@
 
 ## 执行与复验规范（ZPJ 2026-11-21 修订）
 - 单一执行主体：antigravity 负责研究、复验、主干（Run 48 系）、`live_monitor/` 配置、研究台与 git（不再使用 Claude 复验）。
-- 独立复验不占号不建目录：用全新上下文独立 subagent 复验；临时脚本放 `.tmp/` 跑完即删，仅在原 Run 的 `report.md` 与 `RUN_REGISTRY.md` 补记一行复验结论（查出推翻结论的 Bug 时才在原目录留最小复现脚本）。
-- 新 Run 短命名与登记：建目录前先在 `e08_backtest/runs/RUN_REGISTRY.md` 取最大号 + 1（MT4 仍放 `mt4_runs/` 记 `MT4_RUN_REGISTRY.md`，见 `D-69`）；目录改用短名（如 `2026-11-21_165_ma1020_r1_ag_explore`），完整说明写进 `report.md` 与登记表（每行带 `专题 / 核心公式 / 结论` 标签）。
+- 独立复验不占号不建目录：仅正式闭卷（`Val_Pre2025`/MT4）、进影子/实盘或 ZPJ 指定复验时才启动全新上下文独立 subagent 复验（普通 `explore`/看图探索轮主跑自检即可，不强制拉子代理）；临时脚本放 `.tmp/` 跑完即删，仅在原 Run 的 `report.md` 与 `RUN_REGISTRY.md` 补记一行复验结论（查出推翻结论的 Bug 时才在原目录留最小复现脚本）。
+- 新 Run 短命名与登记：建目录前先在 `e08_backtest/runs/RUN_REGISTRY.md` 取最大号 + 1（MT4 仍放 `mt4_runs/` 记 `MT4_RUN_REGISTRY.md`，见 `D-69`）；目录改用短名（如 `2026-11-21_165_ma1020_r1_ag_explore`），**单独研究离场须在文件夹名标 `exit`**（如 `..._wait3r_exit_ag_explore`），完整说明写进 `report.md` 与登记表（每行带 `专题 / 核心公式 / 结论` 标签）。
 - 开工先读 `NOW.md`，收工精简更新它；新结论写进 `knowledge/`；会话记录放 `shotcut/conversations/`（只记决定、数字、路径、下一步；作废标明）。
 
 ## 地图

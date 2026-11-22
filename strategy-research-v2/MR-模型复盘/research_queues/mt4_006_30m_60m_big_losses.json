@@ -1,0 +1,842 @@
+{
+  "queue_id": "mt4_006_30m_60m_big_losses",
+  "title": "MT4-006 30m/60m 老鸭头大亏样本诊断（16例）",
+  "generated_at": "2026-11-22T18:12:15+08:00",
+  "note": "MT4-006 H3+C1 (2023-2024) XAUUSD & OILUSD 30m/60m big-loss sample gallery for F3_Clean(Wait3R) & F4v2_Clean(StepBE).",
+  "signals": [
+    {
+      "signal_id": "MT4006_F3_XAUUSD_30m_1691011800_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "黄金",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1691011800,
+      "direction": "short",
+      "pair_role": "[F3_Clean(Wait3R)] 黄金 30m 空 | -1.11R | BigTrend_Entry · all_aligned_with_river",
+      "entry_price": 1935.077,
+      "sl_price": 1936.867,
+      "risk_points": 1.79,
+      "tick_size": 0.1,
+      "stop_ticks": 17.9,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F3_Clean_Stop8t_Wait3R",
+      "metrics": {
+        "strategy_id": "F3_Clean_Stop8t_Wait3R",
+        "triad": "10-20-35",
+        "trigger_utc": "2023-08-02 21:30",
+        "net_2t_r": -1.1117,
+        "net_harsh_r": -1.1955,
+        "mfe_r": 0.447,
+        "stop_ticks": 17.9,
+        "stop_atr": 0.591,
+        "river_state": "all_aligned_with_river",
+        "entry_loc_2l": "BigTrend_Entry",
+        "note": "F3(10-20-35) s1=9 s2=2 [T1_FastResume]"
+      }
+    },
+    {
+      "signal_id": "MT4006_F3_XAUUSD_30m_1690281000_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "黄金",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1690281000,
+      "direction": "long",
+      "pair_role": "[F3_Clean(Wait3R)] 黄金 30m 多 | -1.06R | Chop_Entry · inside_river_tangle",
+      "entry_price": 1962.737,
+      "sl_price": 1959.127,
+      "risk_points": 3.61,
+      "tick_size": 0.1,
+      "stop_ticks": 36.1,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F3_Clean_Stop8t_Wait3R",
+      "metrics": {
+        "strategy_id": "F3_Clean_Stop8t_Wait3R",
+        "triad": "10-20-35",
+        "trigger_utc": "2023-07-25 10:30",
+        "net_2t_r": -1.0554,
+        "net_harsh_r": -1.097,
+        "mfe_r": 0.222,
+        "stop_ticks": 36.1,
+        "stop_atr": 1.777,
+        "river_state": "inside_river_tangle",
+        "entry_loc_2l": "Chop_Entry",
+        "note": "F3(10-20-35) s1=6 s2=6 [T1_FastResume,T2_VanguardCross,T3_PinBar]"
+      }
+    },
+    {
+      "signal_id": "MT4006_F3_XAUUSD_60m_1693285200_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "黄金",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1693285200,
+      "direction": "long",
+      "pair_role": "[F3_Clean(Wait3R)] 黄金 60m 多 | -1.05R | Chop_Entry · inside_river_tangle",
+      "entry_price": 1925.177,
+      "sl_price": 1920.797,
+      "risk_points": 4.38,
+      "tick_size": 0.1,
+      "stop_ticks": 43.8,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F3_Clean_Stop8t_Wait3R",
+      "metrics": {
+        "strategy_id": "F3_Clean_Stop8t_Wait3R",
+        "triad": "10-20-35",
+        "trigger_utc": "2023-08-29 05:00",
+        "net_2t_r": -1.0457,
+        "net_harsh_r": -1.0799,
+        "mfe_r": 0.066,
+        "stop_ticks": 43.8,
+        "stop_atr": 1.6,
+        "river_state": "inside_river_tangle",
+        "entry_loc_2l": "Chop_Entry",
+        "note": "F3(10-20-35) s1=11 s2=3 [T1_FastResume]"
+      }
+    },
+    {
+      "signal_id": "MT4006_F3_XAUUSD_60m_1683864000_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "黄金",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1683864000,
+      "direction": "short",
+      "pair_role": "[F3_Clean(Wait3R)] 黄金 60m 空 | -1.03R | PureSWave_Entry · inside_river_tangle",
+      "entry_price": 2010.637,
+      "sl_price": 2017.467,
+      "risk_points": 6.83,
+      "tick_size": 0.1,
+      "stop_ticks": 68.3,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F3_Clean_Stop8t_Wait3R",
+      "metrics": {
+        "strategy_id": "F3_Clean_Stop8t_Wait3R",
+        "triad": "10-20-35",
+        "trigger_utc": "2023-05-12 04:00",
+        "net_2t_r": -1.0293,
+        "net_harsh_r": -1.0512,
+        "mfe_r": 1.448,
+        "stop_ticks": 68.3,
+        "stop_atr": 1.069,
+        "river_state": "inside_river_tangle",
+        "entry_loc_2l": "PureSWave_Entry",
+        "note": "F3(10-20-35) s1=9 s2=3 [T1_FastResume]"
+      }
+    },
+    {
+      "signal_id": "MT4006_F3_OILUSD_30m_1714775400_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "原油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1714775400,
+      "direction": "short",
+      "pair_role": "[F3_Clean(Wait3R)] 原油 30m 空 | -2.10R | Chop_Entry · all_aligned_with_river",
+      "entry_price": 78.043,
+      "sl_price": 78.238,
+      "risk_points": 0.195,
+      "tick_size": 0.015,
+      "stop_ticks": 13.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F3_Clean_Stop8t_Wait3R",
+      "metrics": {
+        "strategy_id": "F3_Clean_Stop8t_Wait3R",
+        "triad": "10-20-35",
+        "trigger_utc": "2024-05-03 22:30",
+        "net_2t_r": -2.1026,
+        "net_harsh_r": -2.2051,
+        "mfe_r": 0.0,
+        "stop_ticks": 13.0,
+        "stop_atr": 0.766,
+        "river_state": "all_aligned_with_river",
+        "entry_loc_2l": "Chop_Entry",
+        "note": "F3(10-20-35) s1=14 s2=3 [T1_FastResume]"
+      }
+    },
+    {
+      "signal_id": "MT4006_F3_OILUSD_30m_1712809800_long",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "原油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1712809800,
+      "direction": "long",
+      "pair_role": "[F3_Clean(Wait3R)] 原油 30m 多 | -1.10R | BigTrend_Entry · inside_river_tangle",
+      "entry_price": 86.502,
+      "sl_price": 86.2069,
+      "risk_points": 0.2951,
+      "tick_size": 0.015,
+      "stop_ticks": 19.67,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F3_Clean_Stop8t_Wait3R",
+      "metrics": {
+        "strategy_id": "F3_Clean_Stop8t_Wait3R",
+        "triad": "10-20-35",
+        "trigger_utc": "2024-04-11 04:30",
+        "net_2t_r": -1.1017,
+        "net_harsh_r": -1.1695,
+        "mfe_r": 0.203,
+        "stop_ticks": 19.67,
+        "stop_atr": 2.518,
+        "river_state": "inside_river_tangle",
+        "entry_loc_2l": "BigTrend_Entry",
+        "note": "F3(10-20-35) s1=6 s2=7 [T1_FastResume]"
+      }
+    },
+    {
+      "signal_id": "MT4006_F3_OILUSD_60m_1712325600_long",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "原油",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1712325600,
+      "direction": "long",
+      "pair_role": "[F3_Clean(Wait3R)] 原油 60m 多 | -1.84R | PureSWave_Entry · all_aligned_with_river",
+      "entry_price": 87.112,
+      "sl_price": 86.497,
+      "risk_points": 0.615,
+      "tick_size": 0.015,
+      "stop_ticks": 41.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F3_Clean_Stop8t_Wait3R",
+      "metrics": {
+        "strategy_id": "F3_Clean_Stop8t_Wait3R",
+        "triad": "10-20-35",
+        "trigger_utc": "2024-04-05 14:00",
+        "net_2t_r": -1.8374,
+        "net_harsh_r": -1.8699,
+        "mfe_r": 1.171,
+        "stop_ticks": 41.0,
+        "stop_atr": 1.998,
+        "river_state": "all_aligned_with_river",
+        "entry_loc_2l": "PureSWave_Entry",
+        "note": "F3(10-20-35) s1=8 s2=8 [T1_FastResume,T2_VanguardCross]"
+      }
+    },
+    {
+      "signal_id": "MT4006_F3_OILUSD_60m_1692169200_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "原油",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1692169200,
+      "direction": "short",
+      "pair_role": "[F3_Clean(Wait3R)] 原油 60m 空 | -1.06R | BigTrend_Entry · inside_river_tangle",
+      "entry_price": 80.622,
+      "sl_price": 81.127,
+      "risk_points": 0.505,
+      "tick_size": 0.015,
+      "stop_ticks": 33.67,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F3_Clean_Stop8t_Wait3R",
+      "metrics": {
+        "strategy_id": "F3_Clean_Stop8t_Wait3R",
+        "triad": "10-20-35",
+        "trigger_utc": "2023-08-16 07:00",
+        "net_2t_r": -1.0594,
+        "net_harsh_r": -1.099,
+        "mfe_r": 0.257,
+        "stop_ticks": 33.67,
+        "stop_atr": 1.827,
+        "river_state": "inside_river_tangle",
+        "entry_loc_2l": "BigTrend_Entry",
+        "note": "F3(10-20-35) s1=10 s2=9 [T1_FastResume]"
+      }
+    },
+    {
+      "signal_id": "MT4006_F4v2_XAUUSD_30m_1725489000_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "黄金",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1725489000,
+      "direction": "long",
+      "pair_role": "[F4v2_Clean(StepBE)] 黄金 30m 多 | -1.99R | BigTrend_Entry · counter_river_headwind",
+      "entry_price": 2496.387,
+      "sl_price": 2491.227,
+      "risk_points": 5.16,
+      "tick_size": 0.1,
+      "stop_ticks": 51.6,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+      "metrics": {
+        "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+        "triad": "10-20-35",
+        "trigger_utc": "2024-09-04 22:30",
+        "net_2t_r": -1.9903,
+        "net_harsh_r": -2.0194,
+        "mfe_r": 0.0,
+        "stop_ticks": 51.6,
+        "stop_atr": 1.296,
+        "river_state": "counter_river_headwind",
+        "entry_loc_2l": "BigTrend_Entry",
+        "note": "F4_Std s1=9 s2=5 ret=0.52"
+      }
+    },
+    {
+      "signal_id": "MT4006_F4v2_XAUUSD_30m_1708387200_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "黄金",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1708387200,
+      "direction": "short",
+      "pair_role": "[F4v2_Clean(StepBE)] 黄金 30m 空 | -1.11R | Chop_Entry · inside_river_tangle",
+      "entry_price": 2016.597,
+      "sl_price": 2018.467,
+      "risk_points": 1.87,
+      "tick_size": 0.1,
+      "stop_ticks": 18.7,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+      "metrics": {
+        "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+        "triad": "10-20-35",
+        "trigger_utc": "2024-02-20 00:00",
+        "net_2t_r": -1.107,
+        "net_harsh_r": -1.1872,
+        "mfe_r": 0.941,
+        "stop_ticks": 18.7,
+        "stop_atr": 1.176,
+        "river_state": "inside_river_tangle",
+        "entry_loc_2l": "Chop_Entry",
+        "note": "F4_Std s1=11 s2=7 ret=0.61"
+      }
+    },
+    {
+      "signal_id": "MT4006_F4v2_XAUUSD_60m_1699599600_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "黄金",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1699599600,
+      "direction": "long",
+      "pair_role": "[F4v2_Clean(StepBE)] 黄金 60m 多 | -1.14R | Chop_Entry · counter_river_headwind",
+      "entry_price": 1956.827,
+      "sl_price": 1955.397,
+      "risk_points": 1.43,
+      "tick_size": 0.1,
+      "stop_ticks": 14.3,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+      "metrics": {
+        "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+        "triad": "10-20-35",
+        "trigger_utc": "2023-11-10 07:00",
+        "net_2t_r": -1.1399,
+        "net_harsh_r": -1.2448,
+        "mfe_r": 0.0,
+        "stop_ticks": 14.3,
+        "stop_atr": 0.44,
+        "river_state": "counter_river_headwind",
+        "entry_loc_2l": "Chop_Entry",
+        "note": "F4_Std s1=9 s2=6 ret=0.77"
+      }
+    },
+    {
+      "signal_id": "MT4006_F4v2_XAUUSD_60m_1681711200_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "黄金",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1681711200,
+      "direction": "short",
+      "pair_role": "[F4v2_Clean(StepBE)] 黄金 60m 空 | -1.10R | BigTrend_Entry · inside_river_tangle",
+      "entry_price": 2004.157,
+      "sl_price": 2006.187,
+      "risk_points": 2.03,
+      "tick_size": 0.1,
+      "stop_ticks": 20.3,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+      "metrics": {
+        "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+        "triad": "10-20-35",
+        "trigger_utc": "2023-04-17 06:00",
+        "net_2t_r": -1.0985,
+        "net_harsh_r": -1.1724,
+        "mfe_r": 0.0,
+        "stop_ticks": 20.3,
+        "stop_atr": 0.338,
+        "river_state": "inside_river_tangle",
+        "entry_loc_2l": "BigTrend_Entry",
+        "note": "F4_Std s1=12 s2=5 ret=0.55"
+      }
+    },
+    {
+      "signal_id": "MT4006_F4v2_OILUSD_30m_1722637800_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "原油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1722637800,
+      "direction": "short",
+      "pair_role": "[F4v2_Clean(StepBE)] 原油 30m 空 | -1.43R | BigTrend_Entry · inside_river_tangle",
+      "entry_price": 74.433,
+      "sl_price": 74.6081,
+      "risk_points": 0.175,
+      "tick_size": 0.015,
+      "stop_ticks": 11.67,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+      "metrics": {
+        "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+        "triad": "10-20-35",
+        "trigger_utc": "2024-08-02 22:30",
+        "net_2t_r": -1.4286,
+        "net_harsh_r": -1.5429,
+        "mfe_r": 0.0,
+        "stop_ticks": 11.67,
+        "stop_atr": 0.409,
+        "river_state": "inside_river_tangle",
+        "entry_loc_2l": "BigTrend_Entry",
+        "note": "F4_Std s1=14 s2=7 ret=0.68"
+      }
+    },
+    {
+      "signal_id": "MT4006_F4v2_OILUSD_30m_1725935400_long",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "原油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1725935400,
+      "direction": "long",
+      "pair_role": "[F4v2_Clean(StepBE)] 原油 30m 多 | -1.16R | Chop_Entry · counter_river_headwind",
+      "entry_price": 68.973,
+      "sl_price": 68.788,
+      "risk_points": 0.185,
+      "tick_size": 0.015,
+      "stop_ticks": 12.33,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+      "metrics": {
+        "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+        "triad": "10-20-35",
+        "trigger_utc": "2024-09-10 02:30",
+        "net_2t_r": -1.1622,
+        "net_harsh_r": -1.2703,
+        "mfe_r": 1.243,
+        "stop_ticks": 12.33,
+        "stop_atr": 1.003,
+        "river_state": "counter_river_headwind",
+        "entry_loc_2l": "Chop_Entry",
+        "note": "F4_Std s1=6 s2=6 ret=0.69"
+      }
+    },
+    {
+      "signal_id": "MT4006_F4v2_OILUSD_60m_1712732400_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "原油",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1712732400,
+      "direction": "short",
+      "pair_role": "[F4v2_Clean(StepBE)] 原油 60m 空 | -1.24R | Chop_Entry · inside_river_tangle",
+      "entry_price": 85.422,
+      "sl_price": 85.5469,
+      "risk_points": 0.1249,
+      "tick_size": 0.015,
+      "stop_ticks": 8.33,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+      "metrics": {
+        "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+        "triad": "10-20-35",
+        "trigger_utc": "2024-04-10 07:00",
+        "net_2t_r": -1.24,
+        "net_harsh_r": -1.4,
+        "mfe_r": 0.0,
+        "stop_ticks": 8.33,
+        "stop_atr": 0.545,
+        "river_state": "inside_river_tangle",
+        "entry_loc_2l": "Chop_Entry",
+        "note": "F4_Std s1=12 s2=5 ret=0.48"
+      }
+    },
+    {
+      "signal_id": "MT4006_F4v2_OILUSD_60m_1701241200_long",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "原油",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1701241200,
+      "direction": "long",
+      "pair_role": "[F4v2_Clean(StepBE)] 原油 60m 多 | -1.13R | PureSWave_Entry · counter_river_headwind",
+      "entry_price": 76.432,
+      "sl_price": 76.207,
+      "risk_points": 0.225,
+      "tick_size": 0.015,
+      "stop_ticks": 15.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          120
+        ]
+      },
+      "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+      "metrics": {
+        "strategy_id": "F4v2_Clean_Stop8t_StepBE",
+        "triad": "10-20-35",
+        "trigger_utc": "2023-11-29 07:00",
+        "net_2t_r": -1.1333,
+        "net_harsh_r": -1.2222,
+        "mfe_r": 0.0,
+        "stop_ticks": 15.0,
+        "stop_atr": 0.877,
+        "river_state": "counter_river_headwind",
+        "entry_loc_2l": "PureSWave_Entry",
+        "note": "F4_Std s1=5 s2=5 ret=0.61"
+      }
+    }
+  ],
+  "positions": [
+    {
+      "signal_id": "MT4006_F3_XAUUSD_30m_1691011800_short",
+      "_status": "closed",
+      "entry_price": 1935.077,
+      "sl_price": 1936.867,
+      "risk_points": 1.79,
+      "exit_time": 1691028000,
+      "bars_held": 7,
+      "ret_2t_r": -1.1117,
+      "ret_r": -1.1117,
+      "exit_reason": "MT4_006 -1.11R (BigTrend_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F3_XAUUSD_30m_1690281000_long",
+      "_status": "closed",
+      "entry_price": 1962.737,
+      "sl_price": 1959.127,
+      "risk_points": 3.61,
+      "exit_time": 1690288200,
+      "bars_held": 4,
+      "ret_2t_r": -1.0554,
+      "ret_r": -1.0554,
+      "exit_reason": "MT4_006 -1.06R (Chop_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F3_XAUUSD_60m_1693285200_long",
+      "_status": "closed",
+      "entry_price": 1925.177,
+      "sl_price": 1920.797,
+      "risk_points": 4.38,
+      "exit_time": 1693310400,
+      "bars_held": 7,
+      "ret_2t_r": -1.0457,
+      "ret_r": -1.0457,
+      "exit_reason": "MT4_006 -1.05R (Chop_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F3_XAUUSD_60m_1683864000_short",
+      "_status": "closed",
+      "entry_price": 2010.637,
+      "sl_price": 2017.467,
+      "risk_points": 6.83,
+      "exit_time": 1683903600,
+      "bars_held": 11,
+      "ret_2t_r": -1.0293,
+      "ret_r": -1.0293,
+      "exit_reason": "MT4_006 -1.03R (PureSWave_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F3_OILUSD_30m_1714775400_short",
+      "_status": "closed",
+      "entry_price": 78.043,
+      "sl_price": 78.238,
+      "risk_points": 0.195,
+      "exit_time": 1714953600,
+      "bars_held": 1,
+      "ret_2t_r": -2.1026,
+      "ret_r": -2.1026,
+      "exit_reason": "MT4_006 -2.10R (Chop_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F3_OILUSD_30m_1712809800_long",
+      "_status": "closed",
+      "entry_price": 86.502,
+      "sl_price": 86.2069,
+      "risk_points": 0.2951,
+      "exit_time": 1712824200,
+      "bars_held": 8,
+      "ret_2t_r": -1.1017,
+      "ret_r": -1.1017,
+      "exit_reason": "MT4_006 -1.10R (BigTrend_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F3_OILUSD_60m_1712325600_long",
+      "_status": "closed",
+      "entry_price": 87.112,
+      "sl_price": 86.497,
+      "risk_points": 0.615,
+      "exit_time": 1712534400,
+      "bars_held": 9,
+      "ret_2t_r": -1.8374,
+      "ret_r": -1.8374,
+      "exit_reason": "MT4_006 -1.84R (PureSWave_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F3_OILUSD_60m_1692169200_short",
+      "_status": "closed",
+      "entry_price": 80.622,
+      "sl_price": 81.127,
+      "risk_points": 0.505,
+      "exit_time": 1692176400,
+      "bars_held": 2,
+      "ret_2t_r": -1.0594,
+      "ret_r": -1.0594,
+      "exit_reason": "MT4_006 -1.06R (BigTrend_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F4v2_XAUUSD_30m_1725489000_long",
+      "_status": "closed",
+      "entry_price": 2496.387,
+      "sl_price": 2491.227,
+      "risk_points": 5.16,
+      "exit_time": 1725494400,
+      "bars_held": 1,
+      "ret_2t_r": -1.9903,
+      "ret_r": -1.9903,
+      "exit_reason": "MT4_006 -1.99R (BigTrend_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F4v2_XAUUSD_30m_1708387200_short",
+      "_status": "closed",
+      "entry_price": 2016.597,
+      "sl_price": 2018.467,
+      "risk_points": 1.87,
+      "exit_time": 1708396200,
+      "bars_held": 5,
+      "ret_2t_r": -1.107,
+      "ret_r": -1.107,
+      "exit_reason": "MT4_006 -1.11R (Chop_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F4v2_XAUUSD_60m_1699599600_long",
+      "_status": "closed",
+      "entry_price": 1956.827,
+      "sl_price": 1955.397,
+      "risk_points": 1.43,
+      "exit_time": 1699603200,
+      "bars_held": 1,
+      "ret_2t_r": -1.1399,
+      "ret_r": -1.1399,
+      "exit_reason": "MT4_006 -1.14R (Chop_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F4v2_XAUUSD_60m_1681711200_short",
+      "_status": "closed",
+      "entry_price": 2004.157,
+      "sl_price": 2006.187,
+      "risk_points": 2.03,
+      "exit_time": 1681714800,
+      "bars_held": 1,
+      "ret_2t_r": -1.0985,
+      "ret_r": -1.0985,
+      "exit_reason": "MT4_006 -1.10R (BigTrend_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F4v2_OILUSD_30m_1722637800_short",
+      "_status": "closed",
+      "entry_price": 74.433,
+      "sl_price": 74.6081,
+      "risk_points": 0.175,
+      "exit_time": 1722816000,
+      "bars_held": 1,
+      "ret_2t_r": -1.4286,
+      "ret_r": -1.4286,
+      "exit_reason": "MT4_006 -1.43R (BigTrend_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F4v2_OILUSD_30m_1725935400_long",
+      "_status": "closed",
+      "entry_price": 68.973,
+      "sl_price": 68.788,
+      "risk_points": 0.185,
+      "exit_time": 1725940800,
+      "bars_held": 3,
+      "ret_2t_r": -1.1622,
+      "ret_r": -1.1622,
+      "exit_reason": "MT4_006 -1.16R (Chop_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F4v2_OILUSD_60m_1712732400_short",
+      "_status": "closed",
+      "entry_price": 85.422,
+      "sl_price": 85.5469,
+      "risk_points": 0.1249,
+      "exit_time": 1712736000,
+      "bars_held": 1,
+      "ret_2t_r": -1.24,
+      "ret_r": -1.24,
+      "exit_reason": "MT4_006 -1.24R (Chop_Entry)"
+    },
+    {
+      "signal_id": "MT4006_F4v2_OILUSD_60m_1701241200_long",
+      "_status": "closed",
+      "entry_price": 76.432,
+      "sl_price": 76.207,
+      "risk_points": 0.225,
+      "exit_time": 1701244800,
+      "bars_held": 1,
+      "ret_2t_r": -1.1333,
+      "ret_r": -1.1333,
+      "exit_reason": "MT4_006 -1.13R (PureSWave_Entry)"
+    }
+  ]
+}

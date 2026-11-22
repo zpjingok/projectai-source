@@ -188,6 +188,74 @@
       </tbody></table></div>`;
   }
 
+  function renderIncubatorSection(incData) {
+    const strats = Array.isArray(incData?.strategies) ? incData.strategies : [];
+    const sigs = Array.isArray(incData?.signals) ? incData.signals : [];
+    const updated = incData?.updated_at ? String(incData.updated_at).slice(0, 16).replace('T', ' ') : '—';
+    const sigList = [...sigs].sort((a, b) => Number(b?.signal_time || 0) - Number(a?.signal_time || 0));
+    const recent = sigList.slice(0, 30);
+
+    const rowsHtml = strats.map(st => {
+      const sid = String(st?.id || '');
+      const fwdClosed = sigList.filter(s => s && s.strategy_id === sid && s.is_forward && (s.model?.status || s.result?.status) === 'closed');
+      const winN = fwdClosed.filter(s => Number(s.result?.net_2t_r ?? s.model?.net_2t_r) > 0).length;
+      const winPct = fwdClosed.length ? ((winN / fwdClosed.length) * 100).toFixed(1) + '%' : '—';
+      const netR = Number(st?.forward_net_r || 0);
+      const net2tR = Number(st?.forward_net_2t_r || 0);
+      return `<tr>
+        <td><b>${esc(st?.label || sid)}</b> <span class="pl-zh">(${esc(sid)})</span></td>
+        <td>${esc(st?.start_date || '—')}</td>
+        <td>${esc(Array.isArray(st?.timeframes) ? st.timeframes.join(',') : '—')}</td>
+        <td>${esc(st?.exit_scheme || '—')}</td>
+        <td>${Number(st?.forward_closed || 0)}</td>
+        <td>${Number(st?.forward_open || 0)}</td>
+        <td>${winPct}</td>
+        <td class="${netR >= 0 ? 'up' : 'down'}">${fmtR(netR)}</td>
+        <td class="${net2tR >= 0 ? 'up' : 'down'}"><b>${fmtR(net2tR)}</b></td>
+      </tr>`;
+    }).join('');
+
+    const recentHtml = recent.length ? `<details class="pl-incubator-trades"><summary>最近预备役信号明细（显示 ${recent.length} / ${sigList.length}，最新在上）</summary>
+      <table class="lm-pos-table pl-trades">
+        <thead><tr><th>策略</th><th>品种</th><th>周期</th><th>方向</th><th>触发时间</th><th>区间</th><th>状态/离场</th><th>净R</th><th>扣2跳R</th><th>操作</th></tr></thead>
+        <tbody>${recent.map((s, idx) => {
+          const isLong = s.direction === 'long';
+          const status = s.model?.status || s.result?.status || 'open';
+          const rVal = s.result?.R ?? s.model?.R;
+          const r2t = s.result?.net_2t_r ?? s.model?.net_2t_r;
+          const reason = status === 'open' ? (s.model?.reason === 'pending_open' ? '待成交' : '持仓中') : (exitName(s.model?.reason)[1] || exitName(s.model?.reason)[0]);
+          return `<tr>
+            <td>${esc(s.label || s.strategy_id || '—')}</td>
+            <td>${esc(shortSymbol(s.symbol))}</td>
+            <td>${esc(s.micro_tf || '—')}</td>
+            <td><span class="mr-dir ${isLong ? 'long' : 'short'}">${isLong ? '多' : '空'}</span></td>
+            <td>${esc(s.trigger_dt || '—')}</td>
+            <td>${s.is_forward ? '前向' : '滚动'}</td>
+            <td>${esc(reason)}</td>
+            <td class="${Number(rVal) >= 0 ? 'up' : 'down'}">${rVal != null ? fmtR(rVal) : '—'}</td>
+            <td class="${Number(r2t) >= 0 ? 'up' : 'down'}">${r2t != null ? fmtR(r2t) : '—'}</td>
+            <td><button type="button" class="quiet-btn" data-pl-inc-idx="${idx}">看图</button></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </details>` : '';
+
+    const bodyHtml = strats.length
+      ? `<table class="lm-pos-table">
+          <thead><tr><th>预备役策略</th><th>上线日</th><th>周期</th><th>离场尺</th><th>前向已平</th><th>前向持仓</th><th>胜率 (扣2跳)</th><th>前向净R</th><th>前向扣2跳净R</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>${recentHtml}`
+      : `<div class="pl-zh">当前暂无活跃预备役策略（可将插件 .py 放入 live_monitor/incubator/strategies/ 后运行 runner.py --once 或等待监控周期自动扫描）。</div>`;
+
+    return {
+      recent,
+      html: `<details class="pl-group pl-incubator" open>
+        <summary class="pl-group-title">🧪 预备役前向观察区 <span class="pl-zh">Incubator（${strats.length} 个活跃策略 · 与正式影子隔离 · 更新 ${esc(updated)}）</span></summary>
+        ${bodyHtml}
+      </details>`,
+    };
+  }
+
   function render(container, data, handlers = {}) {
     if (!container) return;
     if (!data) { container.innerHTML = '<div class="empty-copy">正在读取虚拟持仓…</div>'; return; }
@@ -344,6 +412,9 @@
       ? `run ${esc(mv.run)} · ${esc(mv.entry_mode)} + ${esc(mv.sideways_filter)} + ${esc(mv.exit_mode)} + ${esc(mv.position_mode)}`
       : esc(lbMap.get(selectedStrategy)?.desc || `${selectedStrategy} 独立账本`);
 
+    const incData = data?.incubator || root.IncubatorSignalsUI?.state?.data || null;
+    const incSection = renderIncubatorSection(incData);
+
     container.innerHTML = `
       ${overviewBlock}
       <section class="pl-detail-panel" aria-label="当前选中策略联动统计与曲线">
@@ -400,7 +471,8 @@
           </div>
         </div>
       </section>
-      ${portBlock}`;
+      ${portBlock}
+      ${incSection.html}`;
     container.onclick = e => {
       const strategy = e.target.closest('[data-pl-strategy]');
       if (strategy && available) { selectStrategy(strategy.dataset.plStrategy); handlers.onSelectStrategy?.(selectedStrategy); render(container, data, handlers); return; }
@@ -409,6 +481,12 @@
       const f = e.target.closest('[data-pl-filter]');
       if (f) { filters[f.dataset.plFilter] = f.dataset.plValue; shownLimit = PAGE; render(container, data, handlers); return; }
       if (e.target.closest('[data-pl-more]')) { shownLimit += PAGE; render(container, data, handlers); return; }
+      const incBtn = e.target.closest('[data-pl-inc-idx]');
+      if (incBtn && typeof handlers.onOpen === 'function') {
+        const sig = incSection.recent[Number(incBtn.dataset.plIncIdx)];
+        if (sig) handlers.onOpen(sig.id, { symbol: sig.symbol, timeframe: sig.micro_tf, signal_time: sig.signal_time });
+        return;
+      }
       const rowLink = e.target.closest('[data-pl-row]');
       if (rowLink && typeof handlers.onOpen === 'function') { const row = chartRows[Number(rowLink.dataset.plRow)]; if (row) handlers.onOpen(row.card_id || row.signal_id, row); return; }
       const o = e.target.closest('[data-pl-open]');
@@ -424,6 +502,6 @@
     };
   }
 
-  root.PaperLedgerUI = { filterRows, scopeRows, reached2R, stats, groupStats, equity, pctOf, render, filters, selectStrategy, EXIT_NAMES, SUB_BRANCH_NAMES };
+  root.PaperLedgerUI = { filterRows, scopeRows, reached2R, stats, groupStats, equity, pctOf, render, renderIncubatorSection, filters, selectStrategy, EXIT_NAMES, SUB_BRANCH_NAMES };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.PaperLedgerUI;
 })(typeof window === 'undefined' ? globalThis : window);

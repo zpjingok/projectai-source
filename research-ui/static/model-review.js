@@ -734,6 +734,9 @@
   }
   // Full-page paper-ledger dashboard (like the mockup's Paper ledger tab) over the workspace; Esc / ✕ returns to the review.
   async function openLedgerPage() {
+    if (root.IncubatorBoardUI?.isOpen?.()) {
+      try { root.IncubatorBoardUI.close(); } catch (_) {}
+    }
     state.ledgerPage = true; root.PaperLedgerUI?.selectStrategy?.(state.filters.track === 'all' ? '__main__' : state.filters.track); renderLedgerPage();
     try { state.ledgerData = { ...(await apiCached('/api/live-monitor/ledger')) }; state.ledgerError = null;
       try { state.ledgerData.shadow = await api('/api/live-monitor/shadow-ledgers'); } catch (_) { /* server not restarted yet: no shadow section */ }

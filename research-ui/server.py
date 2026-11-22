@@ -291,6 +291,28 @@ def _cached_ledger():
     return value
 
 
+_INCUBATOR_SIGNALS_CACHE = {}
+_INCUBATOR_EMPTY = {"schema": "incubator_signals_index/v1", "updated_at": None, "strategies": [], "signals": []}
+
+
+def _cached_incubator_signals():
+    path = PROJECT / "live_monitor" / "state" / "incubator" / "signals_index.json"
+    try:
+        st = path.stat()
+        token = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return _INCUBATOR_EMPTY
+    key = str(path)
+    hit = _INCUBATOR_SIGNALS_CACHE.get(key)
+    if hit and hit[0] == token:
+        return hit[1]
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        value = dict(_INCUBATOR_EMPTY)
+    _INCUBATOR_SIGNALS_CACHE[key] = (token, value)
+    return value
+
+
 def _stat_token(path):
     st = path.stat()   # FileNotFoundError propagates: callers treat it as a missing file
     return (st.st_mtime_ns, st.st_size)
@@ -978,7 +1000,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u=urlparse(self.path); q=parse_qs(u.query); parts=[x for x in u.path.split('/') if x]
         try:
-            if u.path in ("/", "/index.html", "/app.js", "/favorites.js", "/styles.css", "/dynamic-ma.js", "/dynamic-matrix.js", "/dynamic-pools.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/sample-batch.js", "/sample-tags.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
+            if u.path in ("/", "/index.html", "/app.js", "/favorites.js", "/styles.css", "/dynamic-ma.js", "/dynamic-matrix.js", "/dynamic-pools.js", "/bars-dataset-cache.js", "/live-monitor.js", "/paper-ledger.js", "/model-review.js", "/incubator-signals.js", "/incubator-board.js", "/sample-batch.js", "/sample-tags.js", "/evolution-event.js", "/evolution-parts.js", "/macro-chart.js", "/aesthetic.html", "/aesthetic.js", "/lab.html", "/tianqin-scope.html") or u.path.startswith("/static/") or u.path.startswith("/vendor/"):
                 rel="index.html" if u.path in ("/", "/index.html") else u.path.lstrip("/")
                 root=HERE/"static"
                 target=(root/"vendor"/Path(rel).name).resolve() if rel.startswith("vendor/") else (root/rel).resolve()
@@ -1000,6 +1022,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/live-monitor/summary": self.send(live_monitor_bridge.get_summary(PROJECT)); return
             if u.path=="/api/live-monitor/ledger": self.send_etag("ledger", _cached_ledger()); return
             if u.path=="/api/live-monitor/shadow-ledgers": self.send(live_monitor_bridge.get_shadow_ledgers(PROJECT, q.get("strategy", [None])[0])); return
+            if u.path=="/api/incubator/signals": self.send_etag("incubator_signals", _cached_incubator_signals()); return
             if u.path=="/api/dynamic-state/matrix":
                 ver = q.get("version", ["v4"])[0]
                 if ver not in ("v1", "v2", "v3", "v4"):

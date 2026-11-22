@@ -24,7 +24,9 @@ def _checked_dataset(value: Any) -> dict:
     if not isinstance(value, dict) or not isinstance(value.get("bars"), list):
         raise ValueError("invalid chart dataset")
     contract, period = value.get("contract_id"), value.get("timeframe")
-    if not isinstance(contract, str) or not contract.startswith("tianqin:") or not contract[8:]:
+    if not isinstance(contract, str) or not (
+        (contract.startswith("tianqin:") and contract[8:]) or (contract.startswith("mt4:") and contract[4:])
+    ):
         raise ValueError("invalid live chart contract")
     if not isinstance(period, str) or not period:
         raise ValueError("invalid live chart timeframe")

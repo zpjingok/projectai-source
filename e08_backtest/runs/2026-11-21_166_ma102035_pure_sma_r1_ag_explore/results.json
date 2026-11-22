@@ -1,0 +1,1686 @@
+{
+  "run_id": 166,
+  "run_dir": "2026-11-21_166_ma102035_pure_sma_r1_ag_explore",
+  "script": "run166_ma102035_pure_sma_r1_explore.py",
+  "script_sha12": "20f096e6358d",
+  "generated_at": "2026-11-22T05:10:26+08:00",
+  "elapsed_sec": 158.13,
+  "data_cutoff": "2026-11-20T02:00:00+08:00",
+  "design_start": "2025-01-01T00:00:00+08:00",
+  "val_look_count_increment": 0,
+  "mt4_look_count_increment": 0,
+  "d59_zero_pnl": true,
+  "pure_sma_zero_ema": true,
+  "plan_review_decision": {
+    "prereg_counter_river_expectation_pct": 5.0,
+    "decision": "OptionA_keep_local_3ma_shape_route_river_in_slot_a"
+  },
+  "p0_checks": {
+    "checked_functions": [
+      "compute_atr",
+      "compute_sma",
+      "quad_b2",
+      "scan_f3_pure_sma"
+    ],
+    "ema_references_count": 0,
+    "forbidden_float_literals_count": 0,
+    "allowed_floats": [
+      0.0,
+      1.0,
+      2.0
+    ],
+    "ast_purity_ok": true,
+    "truncation_points_tested": 30,
+    "truncation_signals_checked": 428,
+    "truncation_diffs": 0,
+    "min_j_diffs": 0,
+    "mirror_tfs_tested": 9,
+    "mirror_signals_checked": 490,
+    "mirror_diffs": 0,
+    "strict_2d_bars_checked": 13611,
+    "strict_2d_cutoff_leaks": 0,
+    "core_v1_tests_ok": true,
+    "core_v1_elapsed_sec": 41.57
+  },
+  "p1_anatomy_and_recall": {
+    "intake_dedup": [
+      {
+        "sample_id": "STR-V2-0012/S-0584",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "tf": "s60m",
+        "direction": "long",
+        "anchor_dt": "2025-10-22 09:00",
+        "clusters": [
+          "H-09"
+        ],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0622",
+        "contract_id": "tianqin:SHFE.sp2701",
+        "tf": "3m",
+        "direction": "long",
+        "anchor_dt": "2026-11-19 14:42",
+        "clusters": [
+          "H-30"
+        ],
+        "phys_dups": [
+          "STR-V2-0012/S-0602"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0628",
+        "contract_id": "mt4:OILUSD",
+        "tf": "3m",
+        "direction": "short",
+        "anchor_dt": "2026-11-20 09:06",
+        "clusters": [
+          "H-09"
+        ],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0625",
+        "contract_id": "tianqin:KQ.i@CFFEX.IM",
+        "tf": "120m",
+        "direction": "short",
+        "anchor_dt": "2026-11-19 08:00",
+        "clusters": [
+          "H-20"
+        ],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0623",
+        "contract_id": "tianqin:KQ.i@CFFEX.IM",
+        "tf": "120m",
+        "direction": "short",
+        "anchor_dt": "2026-10-08 08:00",
+        "clusters": [
+          "H-05"
+        ],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0624",
+        "contract_id": "tianqin:KQ.i@CFFEX.IM",
+        "tf": "2d",
+        "direction": "short",
+        "anchor_dt": "2026-11-12 00:00",
+        "clusters": [
+          "H-05"
+        ],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0476",
+        "contract_id": "tianqin:CZCE.SH701",
+        "tf": "2d",
+        "direction": "short",
+        "anchor_dt": "2026-06-18 00:00",
+        "clusters": [
+          "H-21"
+        ],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0388",
+        "contract_id": "tianqin:CZCE.OI701",
+        "tf": "s60m",
+        "direction": "short",
+        "anchor_dt": "2026-11-05 09:00",
+        "clusters": [
+          "H-25",
+          "H-27"
+        ],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0638",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "tf": "15m",
+        "direction": "long",
+        "anchor_dt": "2025-10-16 14:30",
+        "clusters": [
+          "H-05"
+        ],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0607",
+        "contract_id": "tianqin:KQ.i@DCE.jm",
+        "tf": "15m",
+        "direction": "long",
+        "anchor_dt": "2026-11-19 21:15",
+        "clusters": [],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0005",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "tf": "240m",
+        "direction": "long",
+        "anchor_dt": "2025-10-22 08:00",
+        "clusters": [
+          "H-05",
+          "H-16",
+          "H-17",
+          "H-25",
+          "H-27",
+          "H-30"
+        ],
+        "phys_dups": []
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0639",
+        "contract_id": "tianqin:KQ.i@CZCE.SH",
+        "tf": "s60m",
+        "direction": "short",
+        "anchor_dt": "2026-09-29 14:15",
+        "clusters": [
+          "H-05"
+        ],
+        "phys_dups": []
+      }
+    ],
+    "target_9_samples": [
+      {
+        "sample_id": "STR-V2-0012/S-0584",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "tf": "s60m",
+        "direction": "long",
+        "judgment_ts": 1761123600,
+        "judgment_dt_wall": "2025-10-22 09:00",
+        "desc": "碳酸锂指数 s60m 多 · 标准弯谷S+MA20笔直+MA35圆弧",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "v4_j0": true,
+        "shadow_hits_j0": [
+          "Gear",
+          "SB1_10_20",
+          "WTA_Onset"
+        ],
+        "m1_details": {
+          "j": 400,
+          "side": 1,
+          "triad": "10-20-35",
+          "f": 10,
+          "m": 20,
+          "s": 35,
+          "t0": 385,
+          "t_pk": 396,
+          "s1_len": 11,
+          "s2_len": 4,
+          "age": 15,
+          "pk_g_atr": 1.747,
+          "g_fm_atr": 1.022,
+          "g_ms_atr": 1.28,
+          "dm_s1_atr": 2.037,
+          "v_m_s1_atr": 0.185,
+          "v_m_s2_atr": 0.209,
+          "b2_m_atr": 0.002,
+          "vs_j_atr": 0.113,
+          "vf_j_atr": 0.016,
+          "vm_j_atr": 0.213,
+          "crossed_m": false,
+          "shallow_s": false,
+          "trig_tags": [
+            "T1_FastResume",
+            "T2_VanguardCross"
+          ],
+          "sl_price": 75178.0,
+          "stop_dist": 1167.0,
+          "stop_ticks": 58.35,
+          "stop_atr": 1.612,
+          "atr_ticks": 36.21
+        }
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0622",
+        "contract_id": "tianqin:SHFE.sp2701",
+        "tf": "3m",
+        "direction": "long",
+        "judgment_ts": 1795099320,
+        "judgment_dt_wall": "2026-11-19 14:42",
+        "desc": "纸浆2701 3m 多 · 快线回穿中线MA20后反转+MA20弯曲加速",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "v4_j0": false,
+        "shadow_hits_j0": [],
+        "m1_details": {
+          "j": 400,
+          "side": 1,
+          "triad": "10-20-35",
+          "f": 10,
+          "m": 20,
+          "s": 35,
+          "t0": 386,
+          "t_pk": 392,
+          "s1_len": 6,
+          "s2_len": 8,
+          "age": 14,
+          "pk_g_atr": 1.259,
+          "g_fm_atr": -0.167,
+          "g_ms_atr": 0.658,
+          "dm_s1_atr": 0.346,
+          "v_m_s1_atr": 0.058,
+          "v_m_s2_atr": 0.103,
+          "b2_m_atr": 0.0047,
+          "vs_j_atr": 0.068,
+          "vf_j_atr": 0.143,
+          "vm_j_atr": 0.179,
+          "crossed_m": true,
+          "shallow_s": false,
+          "trig_tags": [
+            "T1_FastResume"
+          ],
+          "sl_price": 4554.0,
+          "stop_dist": 28.0,
+          "stop_ticks": 14.0,
+          "stop_atr": 3.34,
+          "atr_ticks": 4.19
+        }
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0628",
+        "contract_id": "mt4:OILUSD",
+        "tf": "3m",
+        "direction": "short",
+        "judgment_ts": 1795165560,
+        "judgment_dt_wall": "2026-11-20 09:06",
+        "desc": "MT4原油 3m 空 · MA3x5顺叉+长上影PinBar",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "v4_j0": false,
+        "shadow_hits_j0": [
+          "WTA_E0"
+        ],
+        "m1_details": {
+          "j": 400,
+          "side": -1,
+          "triad": "10-20-35",
+          "f": 10,
+          "m": 20,
+          "s": 35,
+          "t0": 391,
+          "t_pk": 397,
+          "s1_len": 6,
+          "s2_len": 3,
+          "age": 9,
+          "pk_g_atr": 1.252,
+          "g_fm_atr": 1.017,
+          "g_ms_atr": 0.35,
+          "dm_s1_atr": 0.546,
+          "v_m_s1_atr": 0.091,
+          "v_m_s2_atr": 0.102,
+          "b2_m_atr": 0.0004,
+          "vs_j_atr": 0.072,
+          "vf_j_atr": 0.099,
+          "vm_j_atr": 0.117,
+          "crossed_m": false,
+          "shallow_s": true,
+          "trig_tags": [
+            "T1_FastResume",
+            "T2_VanguardCross",
+            "T3_PinBar"
+          ],
+          "sl_price": 83.343,
+          "stop_dist": 0.4099999999999915,
+          "stop_ticks": 41.0,
+          "stop_atr": 2.143,
+          "atr_ticks": 19.13
+        }
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0625",
+        "contract_id": "tianqin:KQ.i@CFFEX.IM",
+        "tf": "120m",
+        "direction": "short",
+        "judgment_ts": 1795075200,
+        "judgment_dt_wall": "2026-11-19 08:00",
+        "desc": "中证1000指数 120m 空 · 强趋势快线不翻负相对减速浅S",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "v4_j0": false,
+        "shadow_hits_j0": [],
+        "m1_details": {
+          "j": 400,
+          "side": -1,
+          "triad": "10-20-35",
+          "f": 10,
+          "m": 20,
+          "s": 35,
+          "t0": 387,
+          "t_pk": 397,
+          "s1_len": 10,
+          "s2_len": 3,
+          "age": 13,
+          "pk_g_atr": 2.349,
+          "g_fm_atr": 1.776,
+          "g_ms_atr": 1.623,
+          "dm_s1_atr": 2.424,
+          "v_m_s1_atr": 0.242,
+          "v_m_s2_atr": 0.364,
+          "b2_m_atr": 0.0086,
+          "vs_j_atr": 0.18,
+          "vf_j_atr": 0.187,
+          "vm_j_atr": 0.382,
+          "crossed_m": false,
+          "shallow_s": true,
+          "trig_tags": [
+            "T1_FastResume"
+          ],
+          "sl_price": 6170.7,
+          "stop_dist": 284.8000000000002,
+          "stop_ticks": 1424.0,
+          "stop_atr": 3.145,
+          "atr_ticks": 452.8
+        }
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0623",
+        "contract_id": "tianqin:KQ.i@CFFEX.IM",
+        "tf": "120m",
+        "direction": "short",
+        "judgment_ts": 1791446400,
+        "judgment_dt_wall": "2026-10-08 08:00",
+        "desc": "中证1000指数 120m 空 · MA3x5顺叉+长上影PinBar",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "v4_j0": false,
+        "shadow_hits_j0": [
+          "Gear",
+          "SB1_10_20"
+        ],
+        "m1_details": {
+          "j": 400,
+          "side": -1,
+          "triad": "10-20-35",
+          "f": 10,
+          "m": 20,
+          "s": 35,
+          "t0": 387,
+          "t_pk": 395,
+          "s1_len": 8,
+          "s2_len": 5,
+          "age": 13,
+          "pk_g_atr": 2.628,
+          "g_fm_atr": 1.677,
+          "g_ms_atr": 1.581,
+          "dm_s1_atr": 2.133,
+          "v_m_s1_atr": 0.267,
+          "v_m_s2_atr": 0.326,
+          "b2_m_atr": 0.0035,
+          "vs_j_atr": 0.106,
+          "vf_j_atr": -0.018,
+          "vm_j_atr": 0.345,
+          "crossed_m": false,
+          "shallow_s": false,
+          "trig_tags": [
+            "T2_VanguardCross",
+            "T3_PinBar"
+          ],
+          "sl_price": 7239.3,
+          "stop_dist": 122.40000000000077,
+          "stop_ticks": 612.0,
+          "stop_atr": 1.798,
+          "atr_ticks": 340.38
+        }
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0624",
+        "contract_id": "tianqin:KQ.i@CFFEX.IM",
+        "tf": "2d",
+        "direction": "short",
+        "judgment_ts": 1794441600,
+        "judgment_dt_wall": "2026-11-12 00:00",
+        "desc": "中证1000指数 2d 空 · 弯谷S+MA3x5顺叉大阴",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "v4_j0": false,
+        "shadow_hits_j0": [
+          "M2_Chan"
+        ],
+        "m1_details": {
+          "j": 400,
+          "side": -1,
+          "triad": "10-20-35",
+          "f": 10,
+          "m": 20,
+          "s": 35,
+          "t0": 385,
+          "t_pk": 398,
+          "s1_len": 13,
+          "s2_len": 2,
+          "age": 15,
+          "pk_g_atr": 1.433,
+          "g_fm_atr": 1.268,
+          "g_ms_atr": 0.942,
+          "dm_s1_atr": 1.842,
+          "v_m_s1_atr": 0.142,
+          "v_m_s2_atr": 0.174,
+          "b2_m_atr": 0.0042,
+          "vs_j_atr": 0.054,
+          "vf_j_atr": 0.114,
+          "vm_j_atr": 0.197,
+          "crossed_m": false,
+          "shallow_s": true,
+          "trig_tags": [
+            "T1_FastResume"
+          ],
+          "sl_price": 6622.099999999999,
+          "stop_dist": 397.29999999999944,
+          "stop_ticks": 1986.5,
+          "stop_atr": 1.313,
+          "atr_ticks": 1512.54
+        }
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0476",
+        "contract_id": "tianqin:CZCE.SH701",
+        "tf": "2d",
+        "direction": "short",
+        "judgment_ts": 1779321600,
+        "judgment_dt_wall": "2026-05-21 00:00",
+        "desc": "烧碱701 2d 空 · 次新合约仅6根MA35+中线圆弧渐强",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "v4_j0": false,
+        "shadow_hits_j0": [],
+        "m1_details": {
+          "j": 39,
+          "side": -1,
+          "triad": "10-20-35",
+          "f": 10,
+          "m": 20,
+          "s": 35,
+          "t0": 28,
+          "t_pk": 33,
+          "s1_len": 5,
+          "s2_len": 6,
+          "age": 11,
+          "pk_g_atr": 1.089,
+          "g_fm_atr": 0.275,
+          "g_ms_atr": 0.355,
+          "dm_s1_atr": 0.013,
+          "v_m_s1_atr": 0.003,
+          "v_m_s2_atr": 0.129,
+          "b2_m_atr": 0.0115,
+          "vs_j_atr": 0.041,
+          "vf_j_atr": 0.011,
+          "vm_j_atr": 0.233,
+          "crossed_m": false,
+          "shallow_s": false,
+          "trig_tags": [
+            "T1_FastResume"
+          ],
+          "sl_price": 2445.0,
+          "stop_dist": 96.0,
+          "stop_ticks": 96.0,
+          "stop_atr": 1.718,
+          "atr_ticks": 55.87
+        }
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0388",
+        "contract_id": "tianqin:CZCE.OI701",
+        "tf": "s60m",
+        "direction": "short",
+        "judgment_ts": 1793869200,
+        "judgment_dt_wall": "2026-11-05 09:00",
+        "desc": "菜油701 s60m 空 · MA35由平转弧加速+MA3x5顺叉",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "v4_j0": true,
+        "shadow_hits_j0": [
+          "WTA_Onset"
+        ],
+        "m1_details": {
+          "j": 400,
+          "side": -1,
+          "triad": "10-20-35",
+          "f": 10,
+          "m": 20,
+          "s": 35,
+          "t0": 387,
+          "t_pk": 394,
+          "s1_len": 7,
+          "s2_len": 6,
+          "age": 13,
+          "pk_g_atr": 1.079,
+          "g_fm_atr": 0.267,
+          "g_ms_atr": 0.696,
+          "dm_s1_atr": 0.547,
+          "v_m_s1_atr": 0.078,
+          "v_m_s2_atr": 0.115,
+          "b2_m_atr": 0.0031,
+          "vs_j_atr": 0.051,
+          "vf_j_atr": 0.137,
+          "vm_j_atr": 0.2,
+          "crossed_m": false,
+          "shallow_s": false,
+          "trig_tags": [
+            "T1_FastResume",
+            "T2_VanguardCross"
+          ],
+          "sl_price": 10261.0,
+          "stop_dist": 175.0,
+          "stop_ticks": 175.0,
+          "stop_atr": 2.761,
+          "atr_ticks": 63.37
+        }
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0638",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "tf": "15m",
+        "direction": "long",
+        "judgment_ts": 1760625000,
+        "judgment_dt_wall": "2025-10-16 14:30",
+        "desc": "碳酸锂指数 15m 多 · 浅S相对减速+中线稳定拉升",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "v4_j0": true,
+        "shadow_hits_j0": [
+          "NR_P3"
+        ],
+        "m1_details": {
+          "j": 400,
+          "side": 1,
+          "triad": "10-20-35",
+          "f": 10,
+          "m": 20,
+          "s": 35,
+          "t0": 390,
+          "t_pk": 398,
+          "s1_len": 8,
+          "s2_len": 2,
+          "age": 10,
+          "pk_g_atr": 1.546,
+          "g_fm_atr": 1.519,
+          "g_ms_atr": 0.887,
+          "dm_s1_atr": 1.145,
+          "v_m_s1_atr": 0.143,
+          "v_m_s2_atr": 0.243,
+          "b2_m_atr": 0.0084,
+          "vs_j_atr": 0.152,
+          "vf_j_atr": 0.272,
+          "vm_j_atr": 0.262,
+          "crossed_m": false,
+          "shallow_s": true,
+          "trig_tags": [
+            "T1_FastResume"
+          ],
+          "sl_price": 73787.0,
+          "stop_dist": 743.0,
+          "stop_ticks": 37.15,
+          "stop_atr": 2.381,
+          "atr_ticks": 15.6
+        }
+      }
+    ],
+    "counts_j0_out_of_9": {
+      "M1_GeoPoly_SMA": 9,
+      "M2_SecantPhase_SMA": 9,
+      "M3_PureRatio_SMA": 9,
+      "v4_T10_20_35": 3,
+      "Shadow_Gear": 2,
+      "Shadow_SB1_10_20": 2,
+      "Shadow_WTA_E0": 1,
+      "Shadow_WTA_Onset": 2,
+      "Shadow_NR_P3": 1,
+      "Shadow_M1_Fan": 0,
+      "Shadow_M2_Chan": 1
+    },
+    "cross_scale_samples": [
+      {
+        "sample_id": "STR-V2-0012/S-0607",
+        "triad": "5-10-20",
+        "contract_id": "tianqin:KQ.i@DCE.jm",
+        "tf": "15m",
+        "direction": "long",
+        "anchor_dt": "2026-11-19 21:15",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "m1_details": {
+          "j": 8805,
+          "side": 1,
+          "triad": "5-10-20",
+          "f": 5,
+          "m": 10,
+          "s": 20,
+          "t0": 8799,
+          "t_pk": 8803,
+          "s1_len": 4,
+          "s2_len": 2,
+          "age": 6,
+          "pk_g_atr": 1.251,
+          "g_fm_atr": 0.698,
+          "g_ms_atr": 1.002,
+          "dm_s1_atr": 0.899,
+          "v_m_s1_atr": 0.225,
+          "v_m_s2_atr": 0.384,
+          "b2_m_atr": 0.0236,
+          "vs_j_atr": 0.158,
+          "vf_j_atr": 0.172,
+          "vm_j_atr": 0.407,
+          "crossed_m": false,
+          "shallow_s": true,
+          "trig_tags": [
+            "T1_FastResume",
+            "T2_VanguardCross"
+          ],
+          "sl_price": 1324.4,
+          "stop_dist": 17.09999999999991,
+          "stop_ticks": 34.2,
+          "stop_atr": 2.486,
+          "atr_ticks": 13.76
+        },
+        "desc": "焦煤指数 15m 多 · MA5-10-20 浅S加速波段"
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0005",
+        "triad": "5-10-20",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "tf": "240m",
+        "direction": "long",
+        "anchor_dt": "2025-10-22 08:00",
+        "m1_j0": true,
+        "m1_offsets": [
+          0
+        ],
+        "m2_offsets": [
+          0
+        ],
+        "m3_offsets": [
+          0
+        ],
+        "m1_details": {
+          "j": 1086,
+          "side": 1,
+          "triad": "5-10-20",
+          "f": 5,
+          "m": 10,
+          "s": 20,
+          "t0": 1078,
+          "t_pk": 1083,
+          "s1_len": 5,
+          "s2_len": 3,
+          "age": 8,
+          "pk_g_atr": 1.209,
+          "g_fm_atr": 0.606,
+          "g_ms_atr": 1.175,
+          "dm_s1_atr": 1.352,
+          "v_m_s1_atr": 0.27,
+          "v_m_s2_atr": 0.305,
+          "b2_m_atr": 0.0067,
+          "vs_j_atr": 0.158,
+          "vf_j_atr": 0.12,
+          "vm_j_atr": 0.332,
+          "crossed_m": false,
+          "shallow_s": false,
+          "trig_tags": [
+            "T1_FastResume"
+          ],
+          "sl_price": 74893.0,
+          "stop_dist": 1485.0,
+          "stop_ticks": 74.25,
+          "stop_atr": 1.416,
+          "atr_ticks": 52.45
+        },
+        "desc": "碳酸锂指数 240m 多 · MA5-10-20 弯谷起爆"
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0639",
+        "triad": "35-50-60",
+        "contract_id": "tianqin:KQ.i@CZCE.SH",
+        "tf": "s60m",
+        "direction": "short",
+        "segment_window": "2026-09-15 21:00 ~ 2026-09-29 14:15",
+        "m1_hits_in_window": 1,
+        "m1_first_hit": {
+          "j": 2068,
+          "side": -1,
+          "triad": "35-50-60",
+          "f": 35,
+          "m": 50,
+          "s": 60,
+          "t0": 2044,
+          "t_pk": 2060,
+          "s1_len": 16,
+          "s2_len": 8,
+          "age": 24,
+          "pk_g_atr": 1.522,
+          "g_fm_atr": 1.297,
+          "g_ms_atr": 0.798,
+          "dm_s1_atr": 1.229,
+          "v_m_s1_atr": 0.077,
+          "v_m_s2_atr": 0.134,
+          "b2_m_atr": 0.0022,
+          "vs_j_atr": 0.128,
+          "vf_j_atr": 0.05,
+          "vm_j_atr": 0.193,
+          "crossed_m": false,
+          "shallow_s": true,
+          "trig_tags": [
+            "T1_FastResume"
+          ],
+          "sl_price": 1942.0,
+          "stop_dist": 34.0,
+          "stop_ticks": 34.0,
+          "stop_atr": 2.713,
+          "atr_ticks": 12.53,
+          "dt": "2026-09-22 11:15"
+        },
+        "m2_hits_in_window": 1,
+        "m3_hits_in_window": 1,
+        "desc": "烧碱指数 s60m 空 · MA35-50-60 大周期三线演变"
+      }
+    ],
+    "r165_blind_audit": {
+      "total_judged": 12,
+      "summary": {
+        "GeoPoly": {
+          "j0": {
+            "good": 3,
+            "not_good": 1
+          },
+          "pm1": {
+            "good": 3,
+            "not_good": 1
+          }
+        },
+        "Secant": {
+          "j0": {
+            "good": 3,
+            "not_good": 2
+          },
+          "pm1": {
+            "good": 3,
+            "not_good": 2
+          }
+        },
+        "PureRatio": {
+          "j0": {
+            "good": 3,
+            "not_good": 1
+          },
+          "pm1": {
+            "good": 4,
+            "not_good": 2
+          }
+        }
+      },
+      "rows": [
+        {
+          "card_id": "R165_F3_10_20_35_SHFE_ao_30m_1751970600_long",
+          "symbol": "KQ.i@SHFE.ao",
+          "tf": "30m",
+          "direction": "long",
+          "rating": "not_good",
+          "m1_offsets": [],
+          "m2_offsets": [],
+          "m3_offsets": [],
+          "m1_status_or_reject": "stage1_separation_or_coupling_fail"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_DCE_jm_5m_1776679200_long",
+          "symbol": "KQ.i@DCE.jm",
+          "tf": "5m",
+          "direction": "long",
+          "rating": "good",
+          "m1_offsets": [],
+          "m2_offsets": [],
+          "m3_offsets": [
+            1
+          ],
+          "m1_status_or_reject": "fast_s_or_stage3_trigger"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_INE_sc_240m_1764100800_short",
+          "symbol": "KQ.i@INE.sc",
+          "tf": "240m",
+          "direction": "short",
+          "rating": "not_good",
+          "m1_offsets": [],
+          "m2_offsets": [
+            0
+          ],
+          "m3_offsets": [],
+          "m1_status_or_reject": "mid_continuity_or_stall"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_SHFE_sp_120m_1744149600_short",
+          "symbol": "KQ.i@SHFE.sp",
+          "tf": "120m",
+          "direction": "short",
+          "rating": "good",
+          "m1_offsets": [],
+          "m2_offsets": [],
+          "m3_offsets": [],
+          "m1_status_or_reject": "fast_s_or_stage3_trigger"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_SHFE_ni_15m_1767006000_long",
+          "symbol": "KQ.i@SHFE.ni",
+          "tf": "15m",
+          "direction": "long",
+          "rating": "not_good",
+          "m1_offsets": [],
+          "m2_offsets": [],
+          "m3_offsets": [],
+          "m1_status_or_reject": "stage1_separation_or_coupling_fail"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_SHFE_br_60m_1760436000_short",
+          "symbol": "KQ.i@SHFE.br",
+          "tf": "60m",
+          "direction": "short",
+          "rating": "not_good",
+          "m1_offsets": [],
+          "m2_offsets": [],
+          "m3_offsets": [],
+          "m1_status_or_reject": "stage1_separation_or_coupling_fail"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_CFFEX_IM_2d_1771891200_long",
+          "symbol": "KQ.i@CFFEX.IM",
+          "tf": "2d",
+          "direction": "long",
+          "rating": "not_good",
+          "m1_offsets": [
+            0
+          ],
+          "m2_offsets": [
+            0
+          ],
+          "m3_offsets": [
+            0
+          ],
+          "m1_status_or_reject": "matched_j0"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_DCE_p_240m_1737619200_short",
+          "symbol": "KQ.i@DCE.p",
+          "tf": "240m",
+          "direction": "short",
+          "rating": "not_good",
+          "m1_offsets": [],
+          "m2_offsets": [],
+          "m3_offsets": [
+            -1
+          ],
+          "m1_status_or_reject": "fast_s_or_stage3_trigger"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_CZCE_SH_120m_1755115200_long",
+          "symbol": "KQ.i@CZCE.SH",
+          "tf": "120m",
+          "direction": "long",
+          "rating": "not_good",
+          "m1_offsets": [],
+          "m2_offsets": [],
+          "m3_offsets": [],
+          "m1_status_or_reject": "already_fired_earlier_in_wave"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_INE_sc_30m_1787866200_long",
+          "symbol": "KQ.i@INE.sc",
+          "tf": "30m",
+          "direction": "long",
+          "rating": "good",
+          "m1_offsets": [
+            0
+          ],
+          "m2_offsets": [
+            0
+          ],
+          "m3_offsets": [
+            0
+          ],
+          "m1_status_or_reject": "matched_j0"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_SHFE_ni_5m_1780481400_short",
+          "symbol": "KQ.i@SHFE.ni",
+          "tf": "5m",
+          "direction": "short",
+          "rating": "good",
+          "m1_offsets": [
+            0
+          ],
+          "m2_offsets": [
+            0
+          ],
+          "m3_offsets": [
+            0
+          ],
+          "m1_status_or_reject": "matched_j0"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_DCE_jm_30m_1754402400_long",
+          "symbol": "KQ.i@DCE.jm",
+          "tf": "30m",
+          "direction": "long",
+          "rating": "good",
+          "m1_offsets": [
+            0
+          ],
+          "m2_offsets": [
+            0
+          ],
+          "m3_offsets": [
+            0
+          ],
+          "m1_status_or_reject": "matched_j0"
+        }
+      ]
+    },
+    "r1_to_r5_blind_10_20_audit": {
+      "judged_totals": {
+        "not_good": 17,
+        "good": 27,
+        "not_sure": 3
+      },
+      "summary": {
+        "GeoPoly": {
+          "j0": {
+            "good": 8,
+            "not_good": 1,
+            "not_sure": 1
+          },
+          "pm1": {
+            "good": 10,
+            "not_good": 2,
+            "not_sure": 1
+          }
+        },
+        "Secant": {
+          "j0": {
+            "good": 6,
+            "not_good": 1,
+            "not_sure": 1
+          },
+          "pm1": {
+            "good": 10,
+            "not_good": 2,
+            "not_sure": 1
+          }
+        },
+        "PureRatio": {
+          "j0": {
+            "good": 7,
+            "not_good": 2,
+            "not_sure": 1
+          },
+          "pm1": {
+            "good": 9,
+            "not_good": 2,
+            "not_sure": 1
+          }
+        }
+      }
+    },
+    "combined_blind_m1_j0": {
+      "good": 11,
+      "not_good": 2,
+      "not_sure": 1,
+      "purity_pct": 84.6
+    },
+    "library_recall": {
+      "valid_samples": 413,
+      "f3_10_20_35_j0": 39,
+      "f3_10_20_35_j0_pct": 9.44,
+      "f3_10_20_35_pm1": 68,
+      "f3_10_20_35_pm1_pct": 16.46,
+      "f3_union3_pm1": 116,
+      "f3_union3_pm1_pct": 28.09,
+      "group_ma10_20_35_total": 12,
+      "group_ma10_20_35_j0": 6,
+      "group_ma10_20_35_pm1": 8,
+      "group_ma10_20_35_rows": [
+        {
+          "sample_id": "STR-V2-0012/S-0060",
+          "contract_id": "tianqin:CZCE.SA701",
+          "tf": "1d",
+          "offsets_10_20_35": [],
+          "offsets_union3": {}
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0388",
+          "contract_id": "tianqin:CZCE.OI701",
+          "tf": "s60m",
+          "offsets_10_20_35": [
+            0
+          ],
+          "offsets_union3": {
+            "10-20-35": [
+              0
+            ]
+          }
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0393",
+          "contract_id": "tianqin:KQ.i@CFFEX.IM",
+          "tf": "60m",
+          "offsets_10_20_35": [],
+          "offsets_union3": {}
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0476",
+          "contract_id": "tianqin:CZCE.SH701",
+          "tf": "2d",
+          "offsets_10_20_35": [
+            0
+          ],
+          "offsets_union3": {
+            "10-20-35": [
+              0
+            ]
+          }
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0477",
+          "contract_id": "tianqin:SHFE.sp2701",
+          "tf": "15m",
+          "offsets_10_20_35": [
+            0
+          ],
+          "offsets_union3": {
+            "10-20-35": [
+              0
+            ]
+          }
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0478",
+          "contract_id": "tianqin:SHFE.sp2701",
+          "tf": "15m",
+          "offsets_10_20_35": [
+            1
+          ],
+          "offsets_union3": {
+            "10-20-35": [
+              1
+            ]
+          }
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0497",
+          "contract_id": "tianqin:KQ.i@GFEX.lc",
+          "tf": "120m",
+          "offsets_10_20_35": [],
+          "offsets_union3": {}
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0624",
+          "contract_id": "tianqin:KQ.i@CFFEX.IM",
+          "tf": "2d",
+          "offsets_10_20_35": [
+            0
+          ],
+          "offsets_union3": {
+            "10-20-35": [
+              0
+            ]
+          }
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0625",
+          "contract_id": "tianqin:KQ.i@CFFEX.IM",
+          "tf": "120m",
+          "offsets_10_20_35": [
+            0
+          ],
+          "offsets_union3": {
+            "10-20-35": [
+              0
+            ]
+          }
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0633",
+          "contract_id": "tianqin:KQ.i@GFEX.lc",
+          "tf": "60m",
+          "offsets_10_20_35": [
+            1
+          ],
+          "offsets_union3": {
+            "10-20-35": [
+              1
+            ]
+          }
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0638",
+          "contract_id": "tianqin:KQ.i@GFEX.lc",
+          "tf": "15m",
+          "offsets_10_20_35": [
+            0
+          ],
+          "offsets_union3": {
+            "10-20-35": [
+              0
+            ]
+          }
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0641",
+          "contract_id": "tianqin:CZCE.SA701",
+          "tf": "1d",
+          "offsets_10_20_35": [],
+          "offsets_union3": {}
+        }
+      ],
+      "miss_attribution_union3": {
+        "stage1_separation_or_coupling_fail": 127,
+        "no_positive_fm_gap": 48,
+        "already_fired_earlier_in_wave": 43,
+        "fast_s_or_stage3_trigger": 30,
+        "mid_continuity_or_stall": 19,
+        "no_recent_fm_cross": 19,
+        "age_gt_s": 7,
+        "slow_not_yet_aligned": 3,
+        "slow_slope_not_ready": 1
+      }
+    }
+  },
+  "p2_design_scan": {
+    "total_design_bars": 614406,
+    "m1_total_events": 4283,
+    "m2_total_events": 4537,
+    "m3_total_events": 4885,
+    "m1_per_side_rate_pct": 0.3485,
+    "m2_per_side_rate_pct": 0.3692,
+    "m3_per_side_rate_pct": 0.3975,
+    "long_events": 2082,
+    "short_events": 2201,
+    "readable_events": 3700,
+    "readable_pct": 86.4,
+    "u_gate2_events": 3333,
+    "u_gate2_pct": 77.8,
+    "with_river_events": 2010,
+    "with_river_pct": 46.9,
+    "tangle_events": 1585,
+    "tangle_pct": 37.0,
+    "counter_river_events": 688,
+    "counter_river_pct": 16.06,
+    "canon_with_river_events": 1296,
+    "canon_with_river_pct": 30.3,
+    "canon_tangle_events": 2060,
+    "canon_tangle_pct": 48.1,
+    "canon_counter_river_events": 927,
+    "canon_counter_river_pct": 21.64,
+    "crossed_ma20_events": 90,
+    "crossed_ma20_pct": 2.1,
+    "shallow_s_events": 2345,
+    "shallow_s_pct": 54.8,
+    "trig_t1_events": 3954,
+    "trig_t2_events": 1917,
+    "trig_t3_pinbar_events": 468,
+    "median_stop_ticks": 41.0,
+    "median_stop_atr": 2.28,
+    "by_timeframe": {
+      "5m": {
+        "bars": 155481,
+        "count": 981,
+        "per_side_rate_pct": 0.3155,
+        "readable": 659,
+        "u_gate2": 550,
+        "with_river": 449,
+        "tangle": 376,
+        "counter_river": 156
+      },
+      "10m": {
+        "bars": 127182,
+        "count": 904,
+        "per_side_rate_pct": 0.3554,
+        "readable": 726,
+        "u_gate2": 626,
+        "with_river": 424,
+        "tangle": 328,
+        "counter_river": 152
+      },
+      "15m": {
+        "bars": 127167,
+        "count": 877,
+        "per_side_rate_pct": 0.3448,
+        "readable": 799,
+        "u_gate2": 682,
+        "with_river": 436,
+        "tangle": 307,
+        "counter_river": 134
+      },
+      "30m": {
+        "bars": 84280,
+        "count": 617,
+        "per_side_rate_pct": 0.366,
+        "readable": 612,
+        "u_gate2": 580,
+        "with_river": 309,
+        "tangle": 221,
+        "counter_river": 87
+      },
+      "60m": {
+        "bars": 49186,
+        "count": 353,
+        "per_side_rate_pct": 0.3588,
+        "readable": 353,
+        "u_gate2": 347,
+        "with_river": 137,
+        "tangle": 152,
+        "counter_river": 64
+      },
+      "120m": {
+        "bars": 40146,
+        "count": 339,
+        "per_side_rate_pct": 0.4222,
+        "readable": 339,
+        "u_gate2": 336,
+        "with_river": 161,
+        "tangle": 124,
+        "counter_river": 54
+      },
+      "240m": {
+        "bars": 20734,
+        "count": 146,
+        "per_side_rate_pct": 0.3521,
+        "readable": 146,
+        "u_gate2": 146,
+        "with_river": 62,
+        "tangle": 54,
+        "counter_river": 30
+      },
+      "1d": {
+        "bars": 6825,
+        "count": 38,
+        "per_side_rate_pct": 0.2784,
+        "readable": 38,
+        "u_gate2": 38,
+        "with_river": 18,
+        "tangle": 14,
+        "counter_river": 6
+      },
+      "2d": {
+        "bars": 3405,
+        "count": 28,
+        "per_side_rate_pct": 0.4112,
+        "readable": 28,
+        "u_gate2": 28,
+        "with_river": 14,
+        "tangle": 9,
+        "counter_river": 5
+      }
+    }
+  },
+  "p3_queue": {
+    "queue_id": "run166_f3_pure_sma_ma102035_r1",
+    "queue_path": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+    "cards_count": 20,
+    "model_review_ok_count": 20,
+    "r_none_count": 20,
+    "overlap_with_r1_to_r6_count": 0,
+    "manifest": [
+      {
+        "idx": 1,
+        "type": "锚点",
+        "signal_id": "R166_PureSMA_CFFEX_IM_120m_1791446400_short",
+        "symbol": "KQ.i@CFFEX.IM",
+        "name": "中证1000",
+        "tf": "120m",
+        "direction": "short",
+        "signal_dt": "2026-10-08 08:00",
+        "river_state": "WithRiver",
+        "pair_role": "[锚点·S-0623] 中证1000 120m空 (纯SMA MA3x5+PinBar)",
+        "stop_ticks": 612.0,
+        "stop_atr": 1.798
+      },
+      {
+        "idx": 2,
+        "type": "锚点",
+        "signal_id": "R166_PureSMA_GFEX_lc_15m_1760625000_long",
+        "symbol": "KQ.i@GFEX.lc",
+        "name": "碳酸锂",
+        "tf": "15m",
+        "direction": "long",
+        "signal_dt": "2025-10-16 14:30",
+        "river_state": "InsideTangle",
+        "pair_role": "[锚点·S-0638] 碳酸锂 15m多 (纯SMA浅S+中线稳定拉升)",
+        "stop_ticks": 37.15,
+        "stop_atr": 2.381
+      },
+      {
+        "idx": 3,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_DCE_p_5m_1792578600_long",
+        "symbol": "KQ.i@DCE.p",
+        "name": "棕榈油",
+        "tf": "5m",
+        "direction": "long",
+        "signal_dt": "2026-10-21 10:30",
+        "river_state": "WithRiver",
+        "pair_role": "F3_PureSMA·WithRiver·浅S·T3·5m",
+        "stop_ticks": 10.5,
+        "stop_atr": 1.211
+      },
+      {
+        "idx": 4,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_SHFE_br_10m_1789481400_short",
+        "symbol": "KQ.i@SHFE.br",
+        "name": "丁二烯橡胶",
+        "tf": "10m",
+        "direction": "short",
+        "signal_dt": "2026-09-15 14:10",
+        "river_state": "WithRiver",
+        "pair_role": "F3_PureSMA·WithRiver·浅S·T1+T2·10m",
+        "stop_ticks": 52.4,
+        "stop_atr": 3.978
+      },
+      {
+        "idx": 5,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_SHFE_ru_15m_1752748200_long",
+        "symbol": "KQ.i@SHFE.ru",
+        "name": "天然橡胶",
+        "tf": "15m",
+        "direction": "long",
+        "signal_dt": "2025-07-17 10:30",
+        "river_state": "WithRiver",
+        "pair_role": "F3_PureSMA·WithRiver·弯谷S·T1·15m",
+        "stop_ticks": 24.6,
+        "stop_atr": 2.903
+      },
+      {
+        "idx": 6,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_INE_sc_30m_1745935200_short",
+        "symbol": "KQ.i@INE.sc",
+        "name": "原油",
+        "tf": "30m",
+        "direction": "short",
+        "signal_dt": "2025-04-29 14:00",
+        "river_state": "WithRiver",
+        "pair_role": "F3_PureSMA·WithRiver·弯谷S·T1·30m",
+        "stop_ticks": 51.0,
+        "stop_atr": 2.449
+      },
+      {
+        "idx": 7,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_SHFE_sp_60m_1737752400_long",
+        "symbol": "KQ.i@SHFE.sp",
+        "name": "纸浆",
+        "tf": "60m",
+        "direction": "long",
+        "signal_dt": "2025-01-24 21:00",
+        "river_state": "WithRiver",
+        "pair_role": "F3_PureSMA·WithRiver·弯谷S·T1+T2+T3·60m",
+        "stop_ticks": 30.0,
+        "stop_atr": 1.945
+      },
+      {
+        "idx": 8,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_DCE_jm_120m_1770667200_short",
+        "symbol": "KQ.i@DCE.jm",
+        "name": "焦煤",
+        "tf": "120m",
+        "direction": "short",
+        "signal_dt": "2026-02-09 20:00",
+        "river_state": "WithRiver",
+        "pair_role": "F3_PureSMA·WithRiver·浅S·T1·120m",
+        "stop_ticks": 73.2,
+        "stop_atr": 2.299
+      },
+      {
+        "idx": 9,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_SHFE_ao_240m_1788422400_long",
+        "symbol": "KQ.i@SHFE.ao",
+        "name": "氧化铝",
+        "tf": "240m",
+        "direction": "long",
+        "signal_dt": "2026-09-03 08:00",
+        "river_state": "WithRiver",
+        "pair_role": "F3_PureSMA·WithRiver·浅S·T1·240m",
+        "stop_ticks": 45.0,
+        "stop_atr": 2.29
+      },
+      {
+        "idx": 10,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_CZCE_SH_1d_1764806400_short",
+        "symbol": "KQ.i@CZCE.SH",
+        "name": "烧碱",
+        "tf": "1d",
+        "direction": "short",
+        "signal_dt": "2025-12-04 00:00",
+        "river_state": "WithRiver",
+        "pair_role": "F3_PureSMA·WithRiver·浅S·T1·1d",
+        "stop_ticks": 82.0,
+        "stop_atr": 2.09
+      },
+      {
+        "idx": 11,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_GFEX_lc_2d_1765324800_long",
+        "symbol": "KQ.i@GFEX.lc",
+        "name": "碳酸锂",
+        "tf": "2d",
+        "direction": "long",
+        "signal_dt": "2025-12-10 00:00",
+        "river_state": "WithRiver",
+        "pair_role": "F3_PureSMA·WithRiver·浅S·T1·2d",
+        "stop_ticks": 390.0,
+        "stop_atr": 1.658
+      },
+      {
+        "idx": 12,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_CFFEX_IM_5m_1776942000_short",
+        "symbol": "KQ.i@CFFEX.IM",
+        "name": "中证1000",
+        "tf": "5m",
+        "direction": "short",
+        "signal_dt": "2026-04-23 11:00",
+        "river_state": "InsideTangle",
+        "pair_role": "F3_PureSMA·InsideTangle·浅S·T1+T3·5m",
+        "stop_ticks": 177.5,
+        "stop_atr": 1.943
+      },
+      {
+        "idx": 13,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_DCE_jm_10m_1767091800_long",
+        "symbol": "KQ.i@DCE.jm",
+        "name": "焦煤",
+        "tf": "10m",
+        "direction": "long",
+        "signal_dt": "2025-12-30 10:50",
+        "river_state": "InsideTangle",
+        "pair_role": "F3_PureSMA·InsideTangle·浅S·T1+T2·10m",
+        "stop_ticks": 25.6,
+        "stop_atr": 2.249
+      },
+      {
+        "idx": 14,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_DCE_jm_15m_1780999200_short",
+        "symbol": "KQ.i@DCE.jm",
+        "name": "焦煤",
+        "tf": "15m",
+        "direction": "short",
+        "signal_dt": "2026-06-09 10:00",
+        "river_state": "InsideTangle",
+        "pair_role": "F3_PureSMA·InsideTangle·浅S·T1·15m",
+        "stop_ticks": 104.2,
+        "stop_atr": 4.023
+      },
+      {
+        "idx": 15,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_GFEX_lc_30m_1750928400_long",
+        "symbol": "KQ.i@GFEX.lc",
+        "name": "碳酸锂",
+        "tf": "30m",
+        "direction": "long",
+        "signal_dt": "2025-06-26 09:00",
+        "river_state": "InsideTangle",
+        "pair_role": "F3_PureSMA·InsideTangle·浅S·T1·30m",
+        "stop_ticks": 50.9,
+        "stop_atr": 2.282
+      },
+      {
+        "idx": 16,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_INE_sc_60m_1753218000_short",
+        "symbol": "KQ.i@INE.sc",
+        "name": "原油",
+        "tf": "60m",
+        "direction": "short",
+        "signal_dt": "2025-07-22 21:00",
+        "river_state": "InsideTangle",
+        "pair_role": "F3_PureSMA·InsideTangle·浅S·T1+T2·60m",
+        "stop_ticks": 92.0,
+        "stop_atr": 3.699
+      },
+      {
+        "idx": 17,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_SHFE_sn_120m_1756209600_long",
+        "symbol": "KQ.i@SHFE.sn",
+        "name": "沪锡",
+        "tf": "120m",
+        "direction": "long",
+        "signal_dt": "2025-08-26 12:00",
+        "river_state": "InsideTangle",
+        "pair_role": "F3_PureSMA·InsideTangle·浅S·T1+T2+T3·120m",
+        "stop_ticks": 152.8,
+        "stop_atr": 1.634
+      },
+      {
+        "idx": 18,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_SHFE_br_240m_1785484800_short",
+        "symbol": "KQ.i@SHFE.br",
+        "name": "丁二烯橡胶",
+        "tf": "240m",
+        "direction": "short",
+        "signal_dt": "2026-07-31 08:00",
+        "river_state": "InsideTangle",
+        "pair_role": "F3_PureSMA·InsideTangle·浅S·T1+T2·240m",
+        "stop_ticks": 70.6,
+        "stop_atr": 1.722
+      },
+      {
+        "idx": 19,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_CZCE_OI_1d_1779235200_long",
+        "symbol": "KQ.i@CZCE.OI",
+        "name": "菜籽油",
+        "tf": "1d",
+        "direction": "long",
+        "signal_dt": "2026-05-20 00:00",
+        "river_state": "InsideTangle",
+        "pair_role": "F3_PureSMA·InsideTangle·穿中线S·T2·1d",
+        "stop_ticks": 373.0,
+        "stop_atr": 2.756
+      },
+      {
+        "idx": 20,
+        "type": "盲审",
+        "signal_id": "R166_PureSMA_SHFE_ao_2d_1760313600_short",
+        "symbol": "KQ.i@SHFE.ao",
+        "name": "氧化铝",
+        "tf": "2d",
+        "direction": "short",
+        "signal_dt": "2025-10-13 00:00",
+        "river_state": "InsideTangle",
+        "pair_role": "F3_PureSMA·InsideTangle·浅S·T1·2d",
+        "stop_ticks": 208.0,
+        "stop_atr": 2.277
+      }
+    ]
+  }
+}

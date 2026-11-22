@@ -331,6 +331,9 @@
   }
 
   function open() {
+    if (root.IncubatorBoardUI?.isOpen?.()) {
+      try { root.IncubatorBoardUI.close(); } catch (_) {}
+    }
     if (root.ModelReviewUI?.closeLedgerPage) {
       try { root.ModelReviewUI.closeLedgerPage(); } catch (_) {}
     }

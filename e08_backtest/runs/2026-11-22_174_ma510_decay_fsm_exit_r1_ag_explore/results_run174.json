@@ -1,0 +1,272 @@
+{
+  "run_id": 174,
+  "script_sha12": "d1670c6ce5ca",
+  "elapsed_sec": 37.34,
+  "data_cutoff": "2026-11-20T02:00:00+08:00",
+  "design_start": "2025-01-01T00:00:00+08:00",
+  "d59_zero_pnl": true,
+  "val_look_count_increment": 0,
+  "mt4_look_count_increment": 0,
+  "cfg": {
+    "theta_impulse": 1.05,
+    "s1_max_age": 25,
+    "theta_pinch_ratio": 0.55,
+    "theta_pinch_abs": 0.55,
+    "theta_reverse": 0.25,
+    "s2_max_bars": 20,
+    "theta_decay_cap": 0.7,
+    "theta_upgrade": 0.85,
+    "s3_max_bars": 20,
+    "e6_ratio_cap": 0.65,
+    "p6_ratio_cap": 0.4,
+    "abs_g_ratio_cap": 0.8,
+    "theta_rev_body": 1.0
+  },
+  "p0_checks": {
+    "truncation_points": 30,
+    "truncation_diffs": 0,
+    "mirror_events": 65,
+    "mirror_diffs": 0
+  },
+  "p1_benchmarks": [
+    {
+      "id": "ANCHOR_1_SA_15m",
+      "symbol": "KQ.i@CZCE.SA",
+      "tf": "15m",
+      "hit": true,
+      "total_in_window": 1,
+      "target_events": [
+        {
+          "bar_idx": 44,
+          "trend_dir": 1,
+          "s1_start_idx": 29,
+          "s1_peak_idx": 31,
+          "trough_idx": 38,
+          "s3_start_idx": 39,
+          "d_max1": 1.6938,
+          "d_trough": 0.3678,
+          "d_max2": 0.6103,
+          "rho_peak": 0.3603,
+          "e_ratio": 0.27,
+          "p_ratio": 0.0763,
+          "abs_g_ratio": 0.4811,
+          "p_ext1": 1105.0,
+          "p_ext2": 1111.0,
+          "reasons": [
+            "T1_vg",
+            "T2_v5"
+          ],
+          "reason_str": "T1_vg+T2_v5",
+          "armed_bars": 5,
+          "dt": "2026-09-04 22:30"
+        }
+      ]
+    },
+    {
+      "id": "ANCHOR_2_SH_120m",
+      "symbol": "KQ.i@CZCE.SH",
+      "tf": "120m",
+      "hit": true,
+      "total_in_window": 1,
+      "target_events": [
+        {
+          "bar_idx": 59,
+          "trend_dir": -1,
+          "s1_start_idx": 27,
+          "s1_peak_idx": 31,
+          "trough_idx": 52,
+          "s3_start_idx": 53,
+          "d_max1": 2.0822,
+          "d_trough": -0.0288,
+          "d_max2": 0.9393,
+          "rho_peak": 0.4511,
+          "e_ratio": 0.3348,
+          "p_ratio": 0.1344,
+          "abs_g_ratio": 0.7071,
+          "p_ext1": 1500.0,
+          "p_ext2": 1459.0,
+          "reasons": [
+            "T1_vg",
+            "T2_v5",
+            "T3_revBody"
+          ],
+          "reason_str": "T1_vg+T2_v5+T3_revBody",
+          "armed_bars": 6,
+          "dt": "2026-10-29 08:00"
+        }
+      ]
+    },
+    {
+      "id": "ANCHOR_3_SH701_60m",
+      "symbol": "CZCE.SH701",
+      "tf": "60m",
+      "hit": true,
+      "total_in_window": 2,
+      "target_events": [
+        {
+          "bar_idx": 69,
+          "trend_dir": -1,
+          "s1_start_idx": 53,
+          "s1_peak_idx": 56,
+          "trough_idx": 61,
+          "s3_start_idx": 62,
+          "d_max1": 1.3854,
+          "d_trough": -0.0041,
+          "d_max2": 0.7987,
+          "rho_peak": 0.5765,
+          "e_ratio": 0.5039,
+          "p_ratio": 0.274,
+          "abs_g_ratio": 0.6246,
+          "p_ext1": 1478.0,
+          "p_ext2": 1438.0,
+          "reasons": [
+            "T1_vg"
+          ],
+          "reason_str": "T1_vg",
+          "armed_bars": 7,
+          "dt": "2026-10-28 22:00"
+        }
+      ]
+    },
+    {
+      "id": "ANCHOR_4_OI_15m",
+      "symbol": "KQ.i@CZCE.OI",
+      "tf": "15m",
+      "hit": true,
+      "total_in_window": 1,
+      "target_events": [
+        {
+          "bar_idx": 58,
+          "trend_dir": 1,
+          "s1_start_idx": 46,
+          "s1_peak_idx": 47,
+          "trough_idx": 52,
+          "s3_start_idx": 53,
+          "d_max1": 1.1624,
+          "d_trough": 0.3954,
+          "d_max2": 0.3844,
+          "rho_peak": 0.3307,
+          "e_ratio": 0.3314,
+          "p_ratio": 0.1169,
+          "abs_g_ratio": 0.3398,
+          "p_ext1": 10452.0,
+          "p_ext2": 10454.0,
+          "reasons": [
+            "T2_v5"
+          ],
+          "reason_str": "T2_v5",
+          "armed_bars": 5,
+          "dt": "2026-09-08 14:15"
+        }
+      ]
+    },
+    {
+      "id": "ANCHOR_5_SN_1d",
+      "symbol": "KQ.i@SHFE.sn",
+      "tf": "1d",
+      "hit": true,
+      "total_in_window": 1,
+      "target_events": [
+        {
+          "bar_idx": 42,
+          "trend_dir": 1,
+          "s1_start_idx": 31,
+          "s1_peak_idx": 31,
+          "trough_idx": 37,
+          "s3_start_idx": 38,
+          "d_max1": 1.2885,
+          "d_trough": 0.1614,
+          "d_max2": 0.6091,
+          "rho_peak": 0.4727,
+          "e_ratio": 0.3257,
+          "p_ratio": 0.1284,
+          "abs_g_ratio": 0.6638,
+          "p_ext1": 442817.0,
+          "p_ext2": 469753.0,
+          "reasons": [
+            "T1_vg",
+            "T2_v5",
+            "T3_revBody"
+          ],
+          "reason_str": "T1_vg+T2_v5+T3_revBody",
+          "armed_bars": 4,
+          "dt": "2026-01-30 00:00"
+        }
+      ]
+    }
+  ],
+  "p2_design_total_bars": 614406,
+  "p2_design_total_events": 5520,
+  "p2_by_tf": {
+    "5m": {
+      "bars": 155481,
+      "events": 1211,
+      "rate_pct": 0.7789,
+      "long": 585,
+      "short": 626
+    },
+    "10m": {
+      "bars": 127182,
+      "events": 1196,
+      "rate_pct": 0.9404,
+      "long": 572,
+      "short": 624
+    },
+    "15m": {
+      "bars": 127167,
+      "events": 1199,
+      "rate_pct": 0.9429,
+      "long": 583,
+      "short": 616
+    },
+    "30m": {
+      "bars": 84280,
+      "events": 809,
+      "rate_pct": 0.9599,
+      "long": 410,
+      "short": 399
+    },
+    "60m": {
+      "bars": 49186,
+      "events": 452,
+      "rate_pct": 0.919,
+      "long": 227,
+      "short": 225
+    },
+    "120m": {
+      "bars": 40146,
+      "events": 373,
+      "rate_pct": 0.9291,
+      "long": 187,
+      "short": 186
+    },
+    "240m": {
+      "bars": 20734,
+      "events": 214,
+      "rate_pct": 1.0321,
+      "long": 97,
+      "short": 117
+    },
+    "1d": {
+      "bars": 6825,
+      "events": 45,
+      "rate_pct": 0.6593,
+      "long": 22,
+      "short": 23
+    },
+    "2d": {
+      "bars": 3405,
+      "events": 21,
+      "rate_pct": 0.6167,
+      "long": 8,
+      "short": 13
+    }
+  },
+  "p2_reason_counts": {
+    "T1_vg": 3891,
+    "T2_v5": 3270,
+    "T3_revBody": 952
+  },
+  "p3_blind_cards_count": 24,
+  "out_html": "/Users/zpjing/Downloads/ProjectAI/S_Research/review_pages/2026-11-22_antigravity_ma510_decay_fsm_exit_r1.html"
+}

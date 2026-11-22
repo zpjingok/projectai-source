@@ -12,7 +12,7 @@
 | 轨道 | 定位与准入门槛 | 能否随便改公式 | 主要看什么 |
 | :--- | :--- | :---: | :--- |
 | **正式影子账本**<br>（[`shadow_strategy_ledger.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/shadow_strategy_ledger.py) `#1~#26`） | **准实盘考场**：必须先通过研究与回测验收、写入 [`STRATEGY_ROSTER.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/knowledge/STRATEGY_ROSTER.md) 并钉死冻结日 | **严禁乱改**<br>（攒满 `30~50` 笔前向后统一裁判） | 检验冻结候选的真实前向净利、回撤与执行表现 |
-| **预备役日常监控观察轨**<br>（`Incubator Monitor` · 复用 [`research_queues`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/research-ui/model_review.py#L1780-L1941) + [`dynamic_blocks`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/dynamic_blocks) 机制） | **日常孵化实验室**：专供还在打磨中的 `2MA`、`3MA`、`逆大线抢波段`、`危险阶段动态离场` 每日扫描近期行情 | **随时自由迭代**<br>（不占正式影子名额、不触发宪法冻结限制） | ① ZPJ 盘中/盘后打分（`good / not_good / not_sure`）；<br>② **过几天回头看事后走出来的真 K 线和模拟盈亏**（弥补“肉眼当时看好看、后来其实走坏，或肉眼觉得一般、实际走成大行情”的判断偏差） |
+| **预备役日常监控观察轨**<br>（`Incubator Monitor` · 插件目录 [`live_monitor/incubator/strategies/`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/incubator/strategies/_template.py) + Workbench 原位 `🧪预备` 标签） | **日常孵化实验室**：专供还在打磨中的 `2MA`、`3MA`、`逆大线抢波段`、`危险阶段动态离场` 每日扫描近期行情；上线前仅做 `3~5` 张最小代码验真，取消强制多轮盲审，丢 `.py` 进 `strategies/` 即在工作台行情图直出靛蓝底色 `🧪预备` 标签（独立显示/隐藏开关，不占正式影子名额） | **随时自由迭代**<br>（不占正式影子名额、改完重跑即生效，移入 `_archive/` 即下线） | ① 盘中/盘后直接在 Workbench 行情图点 `🧪预备` 标签看入场/止损/平仓线；<br>② **过几天回头看事后走出来的真 K 线和模拟盈亏**（以真走势盈亏当裁判，弥补肉眼盲判偏差） |
 
 ### 0.2 三桶定期复盘递归进化法（每周 / 每阶段集中迭代一次几何公式）
 

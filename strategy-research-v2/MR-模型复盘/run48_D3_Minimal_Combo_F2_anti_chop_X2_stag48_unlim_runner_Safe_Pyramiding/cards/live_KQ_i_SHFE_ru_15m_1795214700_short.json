@@ -33,6 +33,18 @@
     "in_ledger": true
    },
    {
+    "macro_tf": "15m",
+    "signal_id": "KQ.i@SHFE.ru_ZC510W3_15m_1795214700_-1",
+    "pair_role": "ZC510All:15m",
+    "in_ledger": true
+   },
+   {
+    "macro_tf": "15m",
+    "signal_id": "KQ.i@SHFE.ru_ZC510BigA2W3_15m_1795214700_-1",
+    "pair_role": "ZC510BigA2:15m",
+    "in_ledger": true
+   },
+   {
     "macro_tf": "60m",
     "signal_id": "KQ.i@SHFE.ru_FSB1_60m->15m_1795214700_-1",
     "pair_role": "60m->15m",
@@ -83,19 +95,21 @@
   "is_zp_entry": false,
   "is_u3_entry": false,
   "is_wta_entry": false,
-  "is_zc510_entry": false,
+  "is_zc510_entry": true,
   "strategy_tag": "S-B1_StepBE_W25",
   "strategies": [
    "S-B1_StepBE_W25",
-   "F-SB1_StepBE"
+   "F-SB1_StepBE",
+   "ZC510_All_NonCR_Wait3R",
+   "ZC510_All_NonCR_BigA2_Wait3R"
   ],
   "in_core3_cap7": false,
   "machine_pens": []
  },
- "frozen_at": "2026-11-20T23:15:17+08:00",
+ "frozen_at": "2026-11-22T05:59:30+08:00",
  "micro": {
   "tf": "15m",
-  "dataset_id": "tianqin_live_chart:a137ed42eb02ef188d0348f7968c99f4c91a9c75c29291992bc750ddb26e1548",
+  "dataset_id": "tianqin_live_chart:69390d12b4002cee711793a9e367cbd252326ede6904e9f566755e11c8cfa89b",
   "trigger_time": 1795214700,
   "bars_after": 0,
   "last_complete_time": 1795214700,
@@ -3642,13 +3656,13 @@
   {
    "tf": "15m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:1db5e10fad5ae138d430858593e34b8986257071c703aeb7ed6467c12ee6250a",
+   "dataset_id": "tianqin_live_chart:599cd1b2f4845a7f8958af235b49222251bfbe556bfd699e35059466b0eed180",
    "last_closed_time": 1795214700
   },
   {
    "tf": "60m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:152668c772d6481dea7c3f84ffbc1d26cf4f4b22b78f0c20ddf1b8bd158a5a89",
+   "dataset_id": "tianqin_live_chart:28dd4758dd70917814a761f801576ba33c27d7b89acaa345ca0df4ea7410375f",
    "last_closed_time": 1795212000
   }
  ],
@@ -4689,5 +4703,10 @@
   "in_core3_cap7": false,
   "strategy_tag": "S-B1_StepBE_W25"
  },
- "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding"
+ "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding",
+ "prior_datasets": {
+  "tianqin_live_chart:a137ed42eb02ef188d0348f7968c99f4c91a9c75c29291992bc750ddb26e1548": "15m",
+  "tianqin_live_chart:1db5e10fad5ae138d430858593e34b8986257071c703aeb7ed6467c12ee6250a": "15m",
+  "tianqin_live_chart:152668c772d6481dea7c3f84ffbc1d26cf4f4b22b78f0c20ddf1b8bd158a5a89": "60m"
+ }
 }

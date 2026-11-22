@@ -226,7 +226,8 @@ def simulate_shadow_exit(
         exit_reason = "time"
         exited = False
 
-        for cur_i in range(entry_idx + 1, end_idx + 1):
+        start_bar_idx = int(tr.get("sim_start_idx", entry_idx + 1))
+        for cur_i in range(start_bar_idx, end_idx + 1):
             if not valid_m[cur_i]:
                 continue
             om, hm, lm, cm = O_m[cur_i], H_m[cur_i], L_m[cur_i], C_m[cur_i]
@@ -392,7 +393,8 @@ def simulate_shadow_exit(
     end_idx = min(entry_idx + 9999, n_micro - 1)
     use_half_scale = scheme_code == "X-0"
 
-    for cur_i in range(entry_idx + 1, end_idx + 1):
+    start_bar_idx = int(tr.get("sim_start_idx", entry_idx + 1))
+    for cur_i in range(start_bar_idx, end_idx + 1):
         if not valid_m[cur_i]:
             continue
         om, hm, lm, cm = O_m[cur_i], H_m[cur_i], L_m[cur_i], C_m[cur_i]

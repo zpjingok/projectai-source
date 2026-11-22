@@ -54,6 +54,7 @@ from shadow_strategy_ledger import (
     _trim_bars_keeping_pinned_warmup,
     update_shadow_strategy_ledgers,
 )
+from incubator.runner import update_incubator_ledgers
 from telegram_notifier import notify_strategy_events
 
 BJ = timezone(timedelta(hours=8))
@@ -325,6 +326,14 @@ def sync_all_pairs_with_run_engine(
         )
     except Exception as exc:
         print(f"[ShadowStrategyLedger] Warning: shadow strategy ledger sync failed: {exc}", flush=True)
+
+    # Update D-73 forward incubator plugin signals (isolated under state/incubator/)
+    try:
+        update_incubator_ledgers(
+            config, ledger.state_dir, all_bars_cache, lookback_bars=lookback_bars
+        )
+    except Exception as exc:
+        print(f"[Incubator] Warning: incubator ledger sync failed: {exc}", flush=True)
 
     return {
         "run_folder": resolved_script,

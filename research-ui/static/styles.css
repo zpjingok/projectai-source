@@ -2414,6 +2414,19 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 .annotation-layer .mr-hist-card.short .mr-hist-dir { fill:#0f766e; font-weight:700; }
 .annotation-layer .mr-hist-card:hover rect, .annotation-layer .mr-hist-card:focus rect { fill:rgba(251,191,36,.42); stroke-width:2; }
 .annotation-layer .mr-hist-card.active rect { fill:rgba(251,191,36,.52); stroke:#b45309; stroke-width:2.2; }
+/* incubator forward signal cards: indigo/violet tint so they are visually distinct from amber shadow cards */
+.annotation-layer .inc-hist-card { pointer-events:all; cursor:pointer; }
+.annotation-layer .inc-hist-card rect { fill:rgba(99,102,241,.18); stroke:#6366f1; stroke-width:1; }
+.annotation-layer .inc-hist-card text { font:10px sans-serif; fill:#312e81; pointer-events:none; }
+.annotation-layer .inc-hist-card.long .inc-hist-dir { fill:#d64b4b; font-weight:700; }
+.annotation-layer .inc-hist-card.short .inc-hist-dir { fill:#0f766e; font-weight:700; }
+.annotation-layer .inc-hist-card:hover rect, .annotation-layer .inc-hist-card:focus rect { fill:rgba(99,102,241,.36); stroke-width:2; }
+.annotation-layer .inc-hist-card.active rect { fill:rgba(99,102,241,.48); stroke:#4338ca; stroke-width:2.2; }
+/* exit alert cards in incubator: rose/magenta tint to distinguish from entry cards */
+.annotation-layer .inc-hist-card.exit-alert rect { fill:rgba(219,39,119,.16); stroke:#db2777; stroke-width:1; }
+.annotation-layer .inc-hist-card.exit-alert text { fill:#831843; }
+.annotation-layer .inc-hist-card.exit-alert:hover rect, .annotation-layer .inc-hist-card.exit-alert:focus rect { fill:rgba(219,39,119,.34); stroke-width:2; }
+.annotation-layer .inc-hist-card.exit-alert.active rect { fill:rgba(219,39,119,.46); stroke:#9d174d; stroke-width:2.2; }
 /* macro header stays on one line: the long hint shrinks (…) instead of pushing Collapse to a second line */
 .mr-macro-head .mr-hint { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
@@ -2633,6 +2646,10 @@ span.evo-tf{display:inline-block}
 .pl-overview-table .pl-strategy-row.active td { background:#dbeafe; font-weight:600; }
 .pl-strat-btn { font-weight:700; text-align:left; }
 .pl-portfolios summary { cursor:pointer; user-select:none; }
+.pl-incubator { border-left:3px solid #6366f1 !important; }
+.pl-incubator summary { cursor:pointer; user-select:none; }
+.pl-incubator-trades { margin-top:8px; }
+.pl-incubator-trades summary { font-size:9pt; color:#4338ca; cursor:pointer; }
 .pl-detail-panel { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border:1px solid #93c5fd; border-radius:8px; background:#fff; }
 .pl-detail-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; padding-bottom:6px; border-bottom:1px solid #e2e8f0; }
 .pl-detail-head select { font-size:9.5pt; padding:2px 6px; border:1px solid var(--line); border-radius:4px; }
@@ -2798,3 +2815,27 @@ body.aesthetic-capture-mode .sidebar-splitter, body:has(#modelReviewLedgerPage:n
 .mr-rows { position:relative; }
 .mr-row { padding-right:30px; }
 .favorite-queue-star { align-self:flex-end; position:relative; margin-top:-28px; height:26px; z-index:1; }
+
+/* Incubator signal board */
+.inc-view-switch { display:inline-flex; gap:4px; align-items:center; }
+.inc-view-switch .active { background:var(--blue-soft); color:var(--blue); border-color:var(--blue); font-weight:600; }
+.inc-matrix-wrap { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:auto; }
+.inc-matrix-table, .inc-feed-table { width:100%; border-collapse:collapse; font-size:12px; }
+.inc-matrix-table th, .inc-matrix-table td, .inc-feed-table th, .inc-feed-table td { border-bottom:1px solid var(--line); border-right:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+.inc-matrix-table th, .inc-feed-table th { position:sticky; top:0; background:var(--panel); z-index:2; font-weight:600; white-space:nowrap; }
+.inc-sym-col { position:sticky; left:0; background:var(--panel); z-index:3; white-space:nowrap; min-width:128px; }
+.inc-sym-col small { color:var(--muted); font-weight:400; }
+.inc-cell-empty { color:var(--muted); text-align:center; }
+.inc-cell-list { display:flex; flex-direction:column; gap:4px; min-width:118px; }
+.inc-pill { display:flex; align-items:center; gap:4px; flex-wrap:wrap; width:100%; text-align:left; padding:3px 6px; border-radius:4px; border:1px solid var(--line); background:rgba(99,102,241,.08); color:inherit; font-size:11px; cursor:pointer; }
+.inc-pill span { color:var(--muted); margin-left:auto; font-size:10px; }
+.inc-pill-long { background:rgba(220,53,69,.09); border-color:rgba(220,53,69,.32); }
+.inc-pill-short { background:rgba(22,163,74,.09); border-color:rgba(22,163,74,.32); }
+.inc-pill-exit { background:rgba(217,119,6,.11); border-color:rgba(217,119,6,.38); }
+.inc-pill:hover { filter:brightness(.95); }
+.inc-dir-long { color:#dc2626; font-weight:600; }
+.inc-dir-short { color:#16a34a; font-weight:600; }
+.inc-note-cell { max-width:340px; overflow-wrap:anywhere; color:var(--muted); }
+.inc-feed-row { cursor:pointer; }
+.inc-feed-row:hover { background:rgba(59,130,246,.05); }
+.inc-empty { padding:28px; text-align:center; color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:8px; }

@@ -148,7 +148,9 @@
         "STR-V2-0012/S-0492",
         "STR-V2-0012/S-0494",
         "STR-V2-0012/S-0623",
-        "STR-V2-0012/S-0624"
+        "STR-V2-0012/S-0624",
+        "STR-V2-0012/S-0638",
+        "STR-V2-0012/S-0639"
       ],
       "samples_note": "S-0005 是 STR-V2-0012 的（碳酸锂 240m 多），不是 H-06 用的 STR-V2-0015/S-0005。",
       "status_notes": [
@@ -284,7 +286,9 @@
         "STR-V2-0010/S-0341",
         "STR-V2-0012/S-0468",
         "STR-V2-0012/S-0494",
-        "STR-V2-0015/S-0506"
+        "STR-V2-0015/S-0506",
+        "STR-V2-0012/S-0584",
+        "STR-V2-0012/S-0628"
       ],
       "status_notes": [
         {
@@ -1520,7 +1524,8 @@
       "conclusion": "样本描述（Run 95）：只有来源 1 例（另一个相关样本 S-0353 是同一笔行情，不算独立证据）。胜率未测。",
       "samples": [
         "STR-V2-0015/S-0400",
-        "STR-V2-0010/S-0353"
+        "STR-V2-0010/S-0353",
+        "STR-V2-0012/S-0476"
       ]
     },
     {
@@ -2560,7 +2565,8 @@
         "STR-V2-0012/S-0523",
         "STR-V2-0012/S-0526",
         "STR-V2-0012/S-0527",
-        "STR-V2-0012/S-0528"
+        "STR-V2-0012/S-0528",
+        "STR-V2-0012/S-0622"
       ]
     },
     {
@@ -2606,8 +2612,57 @@
         "STR-V2-0014/S-0530",
         "STR-V2-0014/S-0531"
       ]
+    },
+    {
+      "id": "H-32",
+      "title": "急跌/急涨快线勺子减速与双线剪刀差收拢“一体两用”算子（用法A 持仓浮盈离场 X_Spoon_Exhaust & 用法B 空仓防追单禁入锁 G_AntiChase_Spoon）",
+      "status": "candidate",
+      "status_cn": "🧪 第 1 轮看图 19/23 (82.6%) 通过，已升级 M1_Spoon_v1.1 (ΔM5>=3.0ATR + 连续2根收拢，0/3 not_good) 挂入 D-73 预备役观察轨 cand_ma_spoon_v1_1 (sha12=223444d7a888, 2,196 信号)",
+      "run": "Run 168 (Explore) + cand_ma_spoon_v1_1 (D-73 Incubator)",
+      "run_link": "e08_backtest/runs/2026-11-21_168_ma_spoon_exhaust_exit_r1_ag_explore/report.md",
+      "keywords": [
+        "均线勺子",
+        "快线减速",
+        "剪刀差收拢",
+        "一体两用",
+        "浮盈离场",
+        "防追单禁入",
+        "MACD绿柱缩短同源"
+      ],
+      "pre_registered_spec": {
+        "what_it_looks_at": "经过 >=4.0 ATR 大幅急跌/急涨并撑开双线张口 (pk_sp >= 1.0 ATR) 后，快线(如 MA5/10/20) 率先走出勺子底/顶减速走平 (vf <= 0.11 且 <= 0.15*pk_vf)，而慢线(MA10/20/35) 仍在惯性推进 (vs >= 0.07 且 vs - vf >= 0.08)，导致双线剪刀差张口较峰值实质收拢 >=30%。代数上与 MACD 绿柱缩短(ΔDIF>0) 同源但无双重 EMA 滞后。",
+        "characterizations": {
+          "M1_Spoon_Kinematics": "四阶段运动学：前序 >=4.0 ATR 推进 -> 峰值速度与张口 >=1.0 ATR -> 快线走平勺底且慢线惯性滑行 -> 张口收拢 >=30%。",
+          "M2_Spoon_Parabola": "归一化二次抛物线曲率：快线近 L 根拟合 a2 <= -1.8, b1 >= 2.2, u* in [0.65, 1.02], R^2 >= 0.92。",
+          "M3_SMA_PPO_Shrink": "去滞后 SMA-PPO 动量柱：sp >= 1.05 后 sp - SMA3(sp) < -0.10 且连缩 2 根。"
+        },
+        "to_test": "Run 168 第 1 阶（D-59 零盈亏认形 + 24 卡队列看图）；后续在 第 3 阶分别按用法 A（MFE>=1.5R 浮盈离场/收紧止损）与用法 B（K_lock=5 根防追单门控）做单变量配对回测。",
+        "predictions_and_failure_criteria": "见 Run 168 experiment_plan.md。"
+      },
+      "conclusion": "Run 168（sha12=e58942bf4a33, D-59 零盈亏）：P0 全 0 差；19 样本（11 簇）M1 达 17/19 J==0 / 18/19 J±1（MACD 仅 1/19）；Design 单边率 1.5008%、5K 禁追锁 9.59%。2026-11-21 第 1 轮 24 卡复审（已评 23 张）获 19/23 (82.6%) good、3 not_good (#10/#15/#20)、1 not_sure (#24)；据此吸收 ΔM5>=3.0ATR 与连续 2 根收拢两条定律升级 M1_Spoon_v1.1（复审 0/3 not_good、保留 15/19 good），固化为预备役插件 live_monitor/incubator/strategies/cand_ma_spoon_v1_1.py（code_sha12=223444d7a888，单测 10/10 OK，--once 落地 2,196 信号），转入 D-73 日常真走势监控。",
+      "samples": [
+        "STR-V2-0014/S-0005",
+        "STR-V2-0014/S-0026",
+        "STR-V2-0014/S-0463",
+        "STR-V2-0014/S-0490",
+        "STR-V2-0014/S-0501",
+        "STR-V2-0014/S-0503",
+        "STR-V2-0014/S-0505",
+        "STR-V2-0014/S-0530",
+        "STR-V2-0014/S-0531",
+        "STR-V2-0014/S-0634",
+        "STR-V2-0014/S-0635",
+        "STR-V2-0014/S-0637",
+        "STR-V2-0014/S-0640",
+        "STR-V2-0014/S-0642",
+        "STR-V2-0014/S-0643",
+        "STR-V2-0014/S-0644",
+        "STR-V2-0014/S-0645",
+        "STR-V2-0014/S-0646",
+        "STR-V2-0014/S-0647"
+      ]
     }
   ],
   "samples_field_rule": "samples = 用到的样本全称 STR-V2-xxxx/S-xxxx（同一个 S 号在多个研究里都有，必须带研究编号）；没有用样本就写空列表。2026-11-10 起。",
-  "updated_at": "2026-11-18"
+  "updated_at": "2026-11-21"
 }
