@@ -17,9 +17,9 @@ if str(_STRAT_DIR) not in sys.path:
 import _duckhead_core as dhc  # noqa: E402
 
 STRATEGY_ID = "cand_duckhead_f3_5_10_20_macro"
-LABEL = "老鸭头F3微刻度5-10-20(大周期)"
+LABEL = "老鸭头F3微刻度5-10-20(全周期)"
 START_DATE = "2026-11-22"
-TIMEFRAMES = ("240m", "1d", "2d")
+TIMEFRAMES = ("5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d", "2d")
 EXIT_SCHEME = "X-CH3_StepBE"
 
 

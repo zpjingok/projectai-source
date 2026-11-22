@@ -3,6 +3,7 @@
 
   const POLL_MS = 30 * 1000;
   const STORAGE_KEY = 'research:show-incubator-signals';
+  const FILTER_KEY = 'research:incubator-strategy-filter';
   const API_PATH = '/api/incubator/signals';
 
   const state = {
@@ -10,6 +11,7 @@
     etag: null,
     error: null,
     timer: null,
+    selectedStrategyId: '',
   };
 
   let inFlight = null;
@@ -17,6 +19,20 @@
 
   const $ = id => root.document?.getElementById?.(id) || null;
   const normSym = s => String(s || '').replace(/^tianqin:/i, '').trim();
+
+  function inferHighlightMas(sig) {
+    if (!sig) return null;
+    if (Array.isArray(sig.highlight_mas) && sig.highlight_mas.length) {
+      const nums = sig.highlight_mas.map(Number).filter(Number.isFinite);
+      if (nums.length) return nums;
+    }
+    const text = [sig.strategy_id, sig.label, sig.note].filter(Boolean).join(' ');
+    if (/5[_-]10[_-]20/.test(text)) return [5, 10, 20];
+    if (/10[_-]20[_-]35/.test(text)) return [5, 10, 20, 35];
+    if (/20[_-]35[_-]60/.test(text)) return [10, 20, 35, 60];
+    if (/spoon|ts_ma5|ma5/i.test(text)) return [3, 5, 10, 20];
+    return null;
+  }
 
   function signalsFor(symbol, tf) {
     const sym = normSym(symbol);
@@ -33,11 +49,55 @@
       }
       sigIndex = { list, map };
     }
-    return sigIndex.map.get(sym + '|' + t) || [];
+    const hits = sigIndex.map.get(sym + '|' + t) || [];
+    const filterId = state.selectedStrategyId;
+    if (!filterId) return hits;
+    return hits.filter(s => s && s.strategy_id === filterId);
   }
 
   function getStrategies() {
     return Array.isArray(state.data?.strategies) ? state.data.strategies : [];
+  }
+
+  function getStrategyFilter() {
+    return state.selectedStrategyId || '';
+  }
+
+  function setStrategyFilter(strategyId, { persist = true, redraw = true } = {}) {
+    const next = String(strategyId || '').trim();
+    state.selectedStrategyId = next;
+    const sel = $('incubatorStrategyFilter');
+    if (sel && sel.value !== next) sel.value = next;
+    if (persist) {
+      try { root.localStorage?.setItem(FILTER_KEY, next); } catch (_) {}
+    }
+    if (redraw) root.ResearchUI?.redrawModelSignals?.();
+    return next;
+  }
+
+  function renderStrategyFilter() {
+    const sel = $('incubatorStrategyFilter');
+    if (!sel) return;
+    const strategies = getStrategies();
+    if (typeof root.document?.createElement === 'function' && typeof sel.replaceChildren === 'function') {
+      const opts = [];
+      const allOpt = root.document.createElement('option');
+      allOpt.value = '';
+      allOpt.textContent = '全部预备役 (' + strategies.length + ')';
+      opts.push(allOpt);
+      for (const st of strategies) {
+        if (!st || !st.id) continue;
+        const opt = root.document.createElement('option');
+        opt.value = st.id;
+        opt.textContent = st.label || st.id;
+        opts.push(opt);
+      }
+      sel.replaceChildren(...opts);
+    }
+    if (state.selectedStrategyId && strategies.length && !strategies.some(st => st && st.id === state.selectedStrategyId)) {
+      state.selectedStrategyId = '';
+    }
+    sel.value = state.selectedStrategyId || '';
   }
 
   async function fetchSignals({ force = false } = {}) {
@@ -70,6 +130,7 @@
     if (inFlight && !force) return inFlight;
     const task = fetchSignals({ force })
       .then(res => {
+        renderStrategyFilter();
         if (res.changed) root.ResearchUI?.redrawModelSignals?.();
         return res.data;
       })
@@ -124,21 +185,34 @@
       entry: sig.entry || null,
       model: sig.model || sig.result || null,
       result: sig.result || null,
+      highlight_mas: inferHighlightMas(sig),
     };
     return Boolean(root.ResearchUI?.showModelReviewOverlayInPlace?.(card));
   }
 
   function restoreTogglePreference() {
     const toggle = $('showIncubatorSignalsOnChart');
-    if (!toggle) return;
-    try {
-      const saved = root.localStorage?.getItem(STORAGE_KEY);
-      if (saved === '0' || saved === 'false') toggle.checked = false;
-      else if (saved === '1' || saved === 'true') toggle.checked = true;
-    } catch (_) {}
-    toggle.addEventListener?.('change', () => {
-      try { root.localStorage?.setItem(STORAGE_KEY, toggle.checked ? '1' : '0'); } catch (_) {}
-    });
+    if (toggle) {
+      try {
+        const saved = root.localStorage?.getItem(STORAGE_KEY);
+        if (saved === '0' || saved === 'false') toggle.checked = false;
+        else if (saved === '1' || saved === 'true') toggle.checked = true;
+      } catch (_) {}
+      toggle.addEventListener?.('change', () => {
+        try { root.localStorage?.setItem(STORAGE_KEY, toggle.checked ? '1' : '0'); } catch (_) {}
+      });
+    }
+    const sel = $('incubatorStrategyFilter');
+    if (sel) {
+      try {
+        const savedFilter = root.localStorage?.getItem(FILTER_KEY);
+        if (savedFilter) state.selectedStrategyId = String(savedFilter).trim();
+      } catch (_) {}
+      sel.value = state.selectedStrategyId || '';
+      sel.addEventListener?.('change', () => {
+        setStrategyFilter(sel.value, { persist: true, redraw: true });
+      });
+    }
   }
 
   async function waitReady() {
@@ -165,6 +239,9 @@
     signalsFor,
     previewOnChart,
     getStrategies,
+    getStrategyFilter,
+    setStrategyFilter,
+    inferHighlightMas,
     state,
   };
 

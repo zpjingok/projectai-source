@@ -218,5 +218,19 @@ vm.runInContext(incJs, ctx);
   assert.match(appJs, /二波极值参考/);
   assert.match(stylesCss, /\.annotation-layer \.inc-hist-card\.exit-alert/);
 
+  // 4. Strategy filter dropdown & MA highlight inference
+  assert.match(indexHtml, /id="incubatorStrategyFilter"/, 'index.html exposes incubator strategy filter select');
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas({ strategy_id: 'cand_duckhead_f3_5_10_20_macro' }))), [5, 10, 20]);
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas({ strategy_id: 'cand_duckhead_f3_v4_10_20_35' }))), [5, 10, 20, 35]);
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas({ strategy_id: 'cand_duckhead_20_35_60' }))), [10, 20, 35, 60]);
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas(exitSig))), [3, 5, 10, 20]);
+
+  ctx.IncubatorSignalsUI.setStrategyFilter('other_strategy');
+  assert.equal(ctx.IncubatorSignalsUI.signalsFor('KQ.i@A', '60m').length, 0, 'strategy filter hides non-matching strategies');
+  ctx.IncubatorSignalsUI.setStrategyFilter('exit_ts_ma5_exhaust_v1');
+  assert.equal(ctx.IncubatorSignalsUI.signalsFor('KQ.i@A', '60m').length, 1, 'strategy filter shows matching strategy');
+  ctx.IncubatorSignalsUI.setStrategyFilter('');
+  assert.equal(ctx.IncubatorSignalsUI.signalsFor('KQ.i@A', '60m').length, 1, 'clearing filter restores all strategies');
+
   console.log('incubator signals frontend ok');
 })().catch(err => { console.error(err); process.exit(1); });
