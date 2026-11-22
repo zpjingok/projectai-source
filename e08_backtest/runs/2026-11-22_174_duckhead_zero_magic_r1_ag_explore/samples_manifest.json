@@ -1,0 +1,63 @@
+{
+  "run_id": 174,
+  "topic": "真正零魔数（零根数上限 · 零比例常数 · 零 ATR 门槛）中线存活态老鸭头纯认形、9 卡极浅坏卡专项复核及 Codex 协作打包（严格 D-59 零盈亏）",
+  "formula_entry": [
+    {
+      "script": "e08_backtest/runs/2026-11-22_174_duckhead_zero_magic_r1_ag_explore/duckhead_zero_magic.py",
+      "functions": [
+        "scan_duckhead_zero_magic (M1_ZeroMagic_MidlineLife / M2_ZeroMagic_WaveCont / M3_ZeroMagic_ShallowInclude / M4_ZeroMagic_ShallowConvex / M5_ZeroMagic_ConvexAntiRound)"
+      ]
+    },
+    {
+      "script": "e08_backtest/runs/2026-11-22_174_duckhead_zero_magic_r1_ag_explore/run174_duckhead_zero_magic_r1_explore.py",
+      "functions": [
+        "run_p0_checks",
+        "run_p1_audit",
+        "run_p2_scan_and_queue",
+        "build_codex_package"
+      ]
+    }
+  ],
+  "positive_samples": [
+    {"sample_id": "STR-V2-0012/S-0584", "triad": "10-20-35", "note": "碳酸锂 s60m 多 · 标准圆头老鸭头（核心基准）"},
+    {"sample_id": "STR-V2-0012/S-0622", "triad": "10-20-35", "note": "纸浆 3m 多 · 深回踩穿中线弯谷老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0628", "triad": "10-20-35", "note": "原油 3m 空 · 紧凑浅弯老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0623", "triad": "10-20-35", "note": "中证1000 120m 空 · 弯谷老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0624", "triad": "10-20-35", "note": "中证1000 2d 空 · 2K 极浅回调老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0476", "triad": "10-20-35", "note": "烧碱701 2d 空 · 短历史合约标准弯谷老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0388", "triad": "10-20-35", "note": "菜油701 s60m 空 · 经典标准弯谷老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0060", "triad": "10-20-35", "note": "纯碱701 1d 空 · 标准弯谷老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0393", "triad": "10-20-35", "note": "中证1000 60m 空 · 标准弯谷老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0607", "triad": "5-10-20", "note": "焦煤 15m 多 · 5-10-20 紧凑极浅老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0005", "triad": "5-10-20", "note": "碳酸锂 240m 多 · 5-10-20 圆头弯谷老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0639", "triad": "35-50-60", "note": "烧碱 s60m 空 · 35-50-60 跨刻度老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0604", "triad": "60-120-168", "note": "蓝科高新 1d 空 · 60-120-168 超大刻度老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0648", "triad": "10-20-35", "note": "蓝科高新 8d 空 · 与 S-0604 跨周期同源老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0585", "triad": "5-10-20", "note": "碳酸锂 s120m 多 · 5-10-20 圆头平台再起"},
+    {"sample_id": "STR-V2-0012/S-0613", "triad": "5-10-20", "note": "美原油 5m 空 · 5-10-20 外盘空头镜像"},
+    {"sample_id": "STR-V2-0012/S-0086", "triad": "20-35-60", "note": "纯碱701 120m 多 · 20-35-60 跨刻度老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0650", "triad": "10-20-35", "note": "美原油 60m 多 · 外盘标准老鸭头（验证外盘 tick 修复与零魔数识别）"},
+    {"sample_id": "STR-V2-0012/S-0651", "triad": "20-35-60", "note": "美原油 60m 多 · 外盘 20-35-60 极浅蓄势老鸭头（验证 M4/M5 极浅支）"},
+    {"sample_id": "STR-V2-0012/S-0652", "triad": "10-20-35", "note": "美原油 120m 空 · 外盘 12 根长回调老鸭头（证伪 s2<=10 与 1.5x 硬时间魔数）"}
+  ],
+  "negative_samples": [
+    {"card_id": "R169_PureSMAv2_CFFEX_IM_10m_1781098800_short", "rating": "not_good", "cause": "11:00~13:40 形成圆弧底，快线 MA10 未真加速（被 M4 af_gt_as 与 M5 vF[j]>vF[j-2] 拦截）"},
+    {"card_id": "R169_PureSMAv2_CFFEX_IM_2d_1741910400_long", "rating": "not_good", "cause": "MA10 快形成圆弧顶（被 M5 vF[j]>vF[j-2] 拦截，J==0 坏卡清零）"},
+    {"card_id": "R166_PureSMA_DCE_jm_10m_1767091800_long", "rating": "not_good", "cause": "MA20 中线不平稳持续 + MA10 几乎连浅回调都看不到（被 M4 jen_s2 与 vm_chain 拦截）"},
+    {"card_id": "R170_DuckHead_GFEX_lc_5m_1778135700_long", "rating": "not_good", "cause": "MA35 慢线没有弧度"},
+    {"card_id": "R170_DuckHead_SHFE_sn_60m_1740146400_long", "rating": "not_good", "cause": "长浅回调退窗假正，MA10 不敏感"},
+    {"card_id": "R170_DuckHead_CZCE_OI_1d_1743552000_long", "rating": "not_good", "cause": "MA35 无弧度且晚追高"},
+    {"card_id": "ALL_72_REVIEW_CARDS_FRESH_2026_11_22", "rating": "36 good / 31 not_good / 5 not_sure", "cause": "合并 R165/R166/R169/R170 共 72 卡并叠加 2026-11-22 9 卡专项复核纠偏（3 卡改 good、3 卡改 not_sure、3 卡确认真 not_good）"}
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run174_m3_shallow_bad_cards_9.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.judgments.jsonl"
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run174_zero_magic_duckhead_r1.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run174_m3_shallow_bad_cards_9.json"
+  ]
+}

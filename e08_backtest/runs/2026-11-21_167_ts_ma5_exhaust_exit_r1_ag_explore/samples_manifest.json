@@ -1,0 +1,163 @@
+{
+  "run_id": 167,
+  "run_dir": "e08_backtest/runs/2026-11-21_167_ts_ma5_exhaust_exit_r1_ag_explore",
+  "topic": "极致斜率深回调二次冲极值 MA5 失速离场几何算子 TS_MA5_Exhaust（第 1 轮看图）",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-21_167_ts_ma5_exhaust_exit_r1_ag_explore/run167_ts_ma5_exhaust_exit_r1_explore.py",
+    "script_sha12": "ef4de16d23a2",
+    "core_functions": [
+      "scan_ts_ma5_exhaust (variant='M1')",
+      "dedup_events (cooldown=3)"
+    ],
+    "contrast_variants": [
+      "M2 (MA3_5_10_AreaCurv)",
+      "M3 (PPO_3_10_3_Div)",
+      "MACD_DIV (MACD_12_26_9_Div)"
+    ]
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0013/S-0551",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "timeframe": "30m",
+      "direction": "short",
+      "exit_dt_bj": "2026-09-28 21:30",
+      "summary": "W1=5.18ATR极陡杀跌后单根反抽+1.68ATR，二次下探未破前低且反阳受阻（T1_Reject，rv5=0.68，MACD_DIV漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0561",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "timeframe": "1d",
+      "direction": "short",
+      "exit_dt_bj": "2026-11-18 08:00",
+      "summary": "W1=5.26ATR大跌后深反弹破MA5，二次下跌但SMA5退窗锚点对齐致MA5斜率躺平不跟（T2_MA5Flat，rv5=0.15，MACD_DIV漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0563",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "timeframe": "5m",
+      "direction": "short",
+      "exit_dt_bj": "2026-11-19 17:35",
+      "summary": "W1=4.18ATR下跌后深弹52%破MA5，二次刺穿前低假跌破后瞬间拉回收阳（T1_Reject，rej=1.32ATR；与S-0565同物理事件完全重复）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0564",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "timeframe": "5m",
+      "direction": "short",
+      "exit_dt_bj": "2026-11-19 05:50",
+      "summary": "W1=5.20ATR下挫后反抽37%破MA5与MA10，二次摸平前低后反色收阳回吐（T1_Reject，rv5=0.53）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0565",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "timeframe": "5m",
+      "direction": "short",
+      "exit_dt_bj": "2026-11-19 17:35",
+      "summary": "与STR-V2-0013/S-0563为同一品种周期、同一离场框及同一时刻的重复入库样本（T1_Reject，rv5=0.22）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0567",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "timeframe": "15m",
+      "direction": "short",
+      "exit_dt_bj": "2026-11-17 22:45",
+      "summary": "W1=5.44ATR俯冲后反抽破MA5，二次下探后光头反阳线确认离场（T1_Reject，c_pos=0.00，rv5=0.37）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0572",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "timeframe": "15m",
+      "direction": "short",
+      "exit_dt_bj": "2026-11-16 22:15",
+      "summary": "W1=4.47ATR下杀后深反弹54%至MA10上方，二次探底未能加速且MA5走平反阳（T1_Reject，rv5=0.49）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0579",
+      "contract_id": "tianqin:DCE.p2701",
+      "timeframe": "1d",
+      "direction": "long",
+      "exit_dt_bj": "2026-09-08 08:00",
+      "summary": "W1=2.98ATR极致斜率上涨后深回撤41%破MA5，二次冲新高留长上影受阻（T1_Reject，rv5=0.14；与S-0580为同顶相邻K，MACD_DIV漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0580",
+      "contract_id": "tianqin:DCE.p2701",
+      "timeframe": "1d",
+      "direction": "long",
+      "exit_dt_bj": "2026-09-09 08:00",
+      "summary": "与STR-V2-0013/S-0579同波棕榈油日线见顶的次日阴线回落确认点（T1_Reject，rej=0.97ATR，rv5=0.16，MACD_DIV漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0595",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "timeframe": "2d",
+      "direction": "long",
+      "exit_dt_bj": "2026-01-23 08:00",
+      "summary": "W1=5.23ATR极陡暴涨（P99斜率）后单根巨阴回撤36%破MA5，二次冲高留1.60ATR巨长上影阴（T1_Reject，rv5=0.43，MACD_DIV漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0617",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "timeframe": "30m",
+      "direction": "short",
+      "exit_dt_bj": "2026-11-19 22:00",
+      "summary": "W1=4.99ATR急跌后强反拉42%破MA5/MA10，二次砸穿前低后立马反抽收阳（T1_Reject，rv5=0.75）。"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0618",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "timeframe": "30m",
+      "direction": "long",
+      "exit_dt_bj": "2026-11-16 17:30",
+      "summary": "W1=3.98ATR拉升后大阴深回撤58%破MA5，二次冲前高后连续收阴受阻（T1_Reject，rej=0.95ATR，rv5=0.73）。"
+    }
+  ],
+  "library_other_hits": [
+    {
+      "sample_id": "STR-V2-0013/S-0027",
+      "note": "全库94份有效样本扫描中非Turtle-Soup分组下J==0命中的参考样本"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0032",
+      "note": "全库94份有效样本扫描中非Turtle-Soup分组下J==0命中的参考样本"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0340",
+      "note": "ZPJ备注'逆势大阳线然后3~4根才跌下去'的同类深反抽衰竭样本（J==0命中）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0414",
+      "note": "全库94份有效样本扫描中非Turtle-Soup分组下J==0命中的参考样本"
+    }
+  ],
+  "negative_samples": [
+    {
+      "card_id": "R167_TSExit_GFEX_lc_2d_1770163200_long",
+      "queue_index": 13,
+      "symbol": "KQ.i@GFEX.lc",
+      "timeframe": "2d",
+      "direction": "long",
+      "signal_dt_bj": "2026-02-04 08:00",
+      "rating": "not_sure",
+      "cause": "滞后重报：该波顶部已于j=304 (2026-01-23 08:00, 即锚点STR-V2-0013/S-0595) 首发命中，因dedup_events冷却期cooldown=3过短，隔4根在j=308回溯同一t1波次重复触发；ZPJ备注指出正确离场点应在碳酸锂2d 2025-12-30 ~ 2026-01-23（及1d 2026-01-13 ~ 2026-01-28，代码已精准命中j=611）。"
+    }
+  ],
+  "judgments": [
+    {
+      "path": "strategy-research-v2/MR-模型复盘/research_queues/run167_ts_ma5_exhaust_exit_r1.judgments.jsonl",
+      "total_cards": 24,
+      "judged_count": 24,
+      "summary": {
+        "good": 23,
+        "not_sure": 1,
+        "not_good": 0
+      },
+      "note": "4/4锚点与19/20盲审卡均为entry_rating=good（95.8%），仅#13 R167_TSExit_GFEX_lc_2d_1770163200_long 标为not_sure（滞后重报）。"
+    }
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run167_ts_ma5_exhaust_exit_r1.json",
+    "e08_backtest/runs/2026-11-21_167_ts_ma5_exhaust_exit_r1_ag_explore/workbench_queue_run167_exit_r1.json"
+  ]
+}

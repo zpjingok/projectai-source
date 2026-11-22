@@ -1,0 +1,58 @@
+{
+  "run_id": 173,
+  "topic": "F3_v4 与 F4_v2 跨年硬物理律洁净消融、三刻度（5-10-20 / 10-20-35 / 20-35-60）平行基线及 D-73 预备役准入验证",
+  "formula_entry": [
+    {
+      "script": "e08_backtest/runs/2026-11-22_173_duckhead_f3_f4_ablation_ag_explore/run173_duckhead_f3_f4_ablation_explore.py",
+      "functions": [
+        "scan_f4_v2_hoisted",
+        "filter_f3_events",
+        "build_causal_consensus"
+      ]
+    },
+    {
+      "script": "live_monitor/incubator/strategies/_duckhead_core.py",
+      "functions": [
+        "scan_f3_clean",
+        "scan_f4_v2"
+      ]
+    }
+  ],
+  "positive_samples": [
+    {"sample_id": "STR-V2-0012/S-0584", "triad": "10-20-35", "note": "碳酸锂 s60m 多 · 标准首波老鸭头（核心基准）"},
+    {"sample_id": "STR-V2-0012/S-0622", "triad": "10-20-35", "note": "纸浆 3m 多 · 深回踩穿中线弯谷老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0628", "triad": "10-20-35", "note": "原油 3m 空 · 紧凑浅弯老鸭头（PinBar 触发）"},
+    {"sample_id": "STR-V2-0012/S-0623", "triad": "10-20-35", "note": "中证1000 120m 空 · 弯谷老鸭头（先导回勾启动）"},
+    {"sample_id": "STR-V2-0012/S-0624", "triad": "10-20-35", "note": "中证1000 2d 空 · 2K 紧凑浅回调老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0476", "triad": "10-20-35", "note": "烧碱701 2d 空 · 短历史合约标准弯谷老鸭头（验证 min_hist 修复）"},
+    {"sample_id": "STR-V2-0012/S-0388", "triad": "10-20-35", "note": "菜油701 s60m 空 · 经典标准弯谷老鸭头（验证去掉 F4 过严 mean(vS_s2)）"},
+    {"sample_id": "STR-V2-0012/S-0060", "triad": "10-20-35", "note": "纯碱701 1d 空 · 标准弯谷老鸭头（与 S-0641 同源）"},
+    {"sample_id": "STR-V2-0012/S-0393", "triad": "10-20-35", "note": "中证1000 60m 空 · 标准弯谷老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0607", "triad": "5-10-20", "note": "焦煤 15m 多 · 5-10-20 紧凑浅弯老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0005", "triad": "5-10-20", "note": "碳酸锂 240m 多 · 5-10-20 弯谷老鸭头（与 S-0584/S-0585 跨周期同源）"},
+    {"sample_id": "STR-V2-0012/S-0639", "triad": "35-50-60", "note": "烧碱 s60m 空 · 35-50-60 跨刻度老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0604", "triad": "60-120-168", "note": "蓝科高新 1d 空 · 60-120-168 超大刻度老鸭头（验证去掉 F4 过严 mean(vS_s2)）"},
+    {"sample_id": "STR-V2-0012/S-0648", "triad": "10-20-35", "note": "蓝科高新 8d 空 · 与 S-0604 跨周期同源老鸭头"},
+    {"sample_id": "STR-V2-0012/S-0585", "triad": "5-10-20", "note": "碳酸锂 s120m 多 · 新 5-10-20 平台整理再起样本"},
+    {"sample_id": "STR-V2-0012/S-0613", "triad": "5-10-20", "note": "美原油 5m 空 · 新 5-10-20 外盘空头镜像样本"},
+    {"sample_id": "STR-V2-0012/S-0086", "triad": "20-35-60", "note": "纯碱701 120m 多 · 新 20-35-60 跨刻度基准样本"}
+  ],
+  "negative_samples": [
+    {"source": "run170_round3_20_audit", "not_good_count": 6, "representative_ids": ["R170_DuckHead_GFEX_lc_5m_1778135700_long (MA35无弧度)", "R170_DuckHead_INE_sc_30m_1775858400_short (慢线单根微跳假转正)", "R170_DuckHead_SHFE_sn_60m_1740146400_long (长浅回调快线退窗不敏感)", "R170_DuckHead_GFEX_lc_240m_1777276800_long (长浅停顿过早触发)", "R170_DuckHead_CZCE_OI_1d_1743552000_long (MA35无弧度+晚追高)"]},
+    {"source": "run169_round2_20_audit", "not_good_count": 13, "representative_ids": ["R169_PureSMAv2_CFFEX_IM_10m_1781098800_short (圆弧底假抬头)", "R169_PureSMAv2_CFFEX_IM_2d_1741910400_long (MA10圆弧顶)", "R169_PureSMAv2_SHFE_sn_15m_1785230100_short (一阶段耦合不足)"]},
+    {"source": "run166_round1_20_audit", "not_good_count": 11, "representative_ids": ["R166_PureSMA_DCE_jm_10m_1767091800_long (中线不平稳+无浅回调)", "R166_PureSMA_SHFE_sp_60m_1737752400_long (W双谷快线走势差)", "R166_PureSMA_SHFE_br_10m_1789452600_short (开口过大)"]},
+    {"source": "run165_blind_audit", "not_good_count": 7, "representative_ids": ["R165_F3_10_20_35_CZCE_SH_120m_1755115200_long (长浅停顿坏卡)", "R165_F3_10_20_35_DCE_p_240m_1737619200_short (结构不良)"]}
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.judgments.jsonl"
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json"
+  ]
+}

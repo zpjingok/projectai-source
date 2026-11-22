@@ -1,0 +1,68 @@
+{
+  "run_id": 138,
+  "run_dir": "e08_backtest/runs/2026-11-18_138_趋势末端快线退窗失稳与单K摇摆及慢线S等待11样本精剖与P-G120消融_antigravity_explore",
+  "topic": "趋势末端快线退窗失稳与单K摇摆（H-31 Char1_v1）11 样本精剖与 P-G120 / P-G10m 消融",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-18_138_趋势末端快线退窗失稳与单K摇摆及慢线S等待11样本精剖与P-G120消融_antigravity_explore/run138_terminal_ma_wobble_and_pg120_ablation_explore.py",
+    "script_sha12": "4dde81d8c12c",
+    "core_function": "compute_pair_terminal_arrays",
+    "exit_function": "sim_xch3_with_terminal_exit"
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0014/S-0027",
+      "note": "H-31 趋势末端退窗缓冲耗尽与快线单K摇摆正例（Char1_v1 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0029",
+      "note": "H-31 趋势末端退窗缓冲耗尽与快线单K摇摆正例（Char1_v1 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0448",
+      "note": "H-31 趋势末端退窗缓冲耗尽与快线单K摇摆正例（Char1_v1 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0490",
+      "note": "H-31 趋势末端单K摇摆正例（发生在 MA20/35，Char1_v1 在标注对未命中，记为已知漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0501",
+      "note": "H-31 趋势末端退窗缓冲耗尽与快线单K摇摆正例（Char1_v1 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0502",
+      "note": "H-31 趋势末端退窗缓冲耗尽与快线单K摇摆正例（Char1_v1 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0503",
+      "note": "H-31 趋势末端退窗缓冲耗尽与快线单K摇摆正例（Char1_v1 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0504",
+      "note": "H-31 趋势末端退窗缓冲耗尽与快线单K摇摆正例（Char1_v1 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0529",
+      "note": "H-31 趋势末端退窗缓冲耗尽与快线单K摇摆正例（Char1_v1 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0530",
+      "note": "H-31 趋势末端退窗缓冲耗尽与快线单K摇摆正例（Char1_v1 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0531",
+      "note": "H-31 趋势末端退窗缓冲耗尽与慢线 S 等待正例（DCE.p 10m，Char1_v1 命中）。"
+    },
+    {
+      "sample_id": null,
+      "anchor_id": "CASE_OI_120m_20261105_1110",
+      "symbol": "KQ.i@CZCE.OI",
+      "tf": "120m",
+      "note": "菜籽油 120m 两笔配对复盘案例（2026-11-05 08:00 & 2026-11-10 20:00），X1d 收紧净增 +2.46R。"
+    }
+  ],
+  "negative_samples": [],
+  "judgments": [],
+  "review_queues": [],
+  "notes": "本轮基于 STR-V2-0014 全部 11 个设计样本推导 Char1/Char2/Char3 并在 P-G120 / P-G10m 上做单变量消融；未生成独立盲审看图队列。"
+}

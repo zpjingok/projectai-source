@@ -60,11 +60,27 @@ class DuckHeadTriad:
         return self.n_f // 2 + 1
 
 
-def safe_tick(symbol: str) -> float:
+def safe_tick(symbol: str, bars: Optional[Sequence[Dict[str, Any]]] = None) -> float:
+    """Return official domestic tick; for unknown/MT4 symbols, causally infer decimal tick from warmup prefix."""
     try:
         return float(core.get_symbol_tick(symbol))
     except KeyError:
-        return 1.0
+        pass
+    if bars:
+        # Strictly causal: infer from initial warmup prefix only (never touches future bars)
+        prefix = bars[: min(len(bars), 120)]
+        vals: List[float] = []
+        for b in prefix:
+            vals.extend((float(b["open"]), float(b["high"]), float(b["low"]), float(b["close"])))
+        diffs = [round(abs(vals[i] - vals[i - 1]), 6) for i in range(1, len(vals))]
+        pos = [d for d in diffs if d > 1e-7]
+        if pos:
+            md = min(pos)
+            # Snap to clean power-of-10 tick (e.g. 0.001 for OILUSD, 0.01 for XAUUSD/stocks, 0.00001 for FX)
+            import math
+            exp = math.floor(math.log10(md) + 1e-9)
+            return float(10.0 ** exp)
+    return 0.01
 
 
 def bars_to_ohlc(bars: Sequence[Dict[str, Any]]) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -112,7 +128,7 @@ def scan_f3_clean(
     """Scan F3_DuckHead_v4 (+ optional anti-old g_ms < pk_g) causally."""
     if len(bars) < triad[2] + 30:
         return []
-    tick = safe_tick(symbol)
+    tick = safe_tick(symbol, bars)
     o, h, l, c = bars_to_ohlc(bars)
     pack = r171.precompute_pure_sma_pack(h, l, c)
     f, m, s = triad
@@ -165,7 +181,7 @@ def scan_f4_v2(
     n = len(bars)
     if n < triad.n_s + 20:
         return []
-    tick = safe_tick(symbol)
+    tick = safe_tick(symbol, bars)
     o, h, l, c = bars_to_ohlc(bars)
     p0 = float(c[0])
     o_u, h_u, l_u, c_u = o - p0, h - p0, l - p0, c - p0

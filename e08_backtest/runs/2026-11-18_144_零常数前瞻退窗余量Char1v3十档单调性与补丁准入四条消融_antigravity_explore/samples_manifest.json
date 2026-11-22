@@ -1,0 +1,70 @@
+{
+  "run_id": 144,
+  "run_dir": "e08_backtest/runs/2026-11-18_144_零常数前瞻退窗余量Char1v3十档单调性与补丁准入四条消融_antigravity_explore",
+  "topic": "零常数前瞻退窗余量（Char1_v3a / v3b）十档检验、STR-V2-0014 公平富集基线与 ±20% 补丁准入消融",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-18_144_零常数前瞻退窗余量Char1v3十档单调性与补丁准入四条消融_antigravity_explore/run144_zero_param_char1_v3_and_admission_rules_explore.py",
+    "script_sha12": "78c5c1564bff",
+    "core_function": "compute_char1_suite",
+    "enrichment_function": "run_d3_fair_enrichment"
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0014/S-0027",
+      "note": "H-31 公平富集对照样本（v3a 命中情况见 results_run144.json）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0029",
+      "note": "H-31 公平富集对照样本。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0448",
+      "note": "H-31 公平富集对照样本。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0490",
+      "note": "H-31 公平富集对照样本（v1 / PatchA / v3a 均未命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0501",
+      "note": "H-31 公平富集对照样本。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0502",
+      "note": "H-31 公平富集对照样本。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0503",
+      "note": "H-31 公平富集对照样本。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0504",
+      "note": "H-31 公平富集对照样本。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0529",
+      "note": "H-31 公平富集对照样本。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0530",
+      "note": "H-31 公平富集对照样本。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0531",
+      "note": "H-31 公平富集对照样本。"
+    }
+  ],
+  "negative_samples": [
+    {
+      "sample_id": null,
+      "card_id": "live_KQ_i_SHFE_br_10m_1793703000_short",
+      "symbol": "KQ.i@SHFE.br",
+      "tf": "10m",
+      "trigger_dt": "2026-11-03 10:50",
+      "note": "复测反例（idx=8029，S_5(1)=+0.48 > 0，v1/v3a/v3b 均不触发，仅 PatchA 触发）。"
+    }
+  ],
+  "judgments": [],
+  "review_queues": [],
+  "notes": "本轮在 STR-V2-0014 11 样本上验证零常数 Char1_v3a（9/11, 6.40x）与 v3b（3/11, 1.57x 淘汰），并对 v1/PatchA 做 ±20% 扰动检验；15m+30m 合并优先级差异已由 Run 145 修复。"
+}

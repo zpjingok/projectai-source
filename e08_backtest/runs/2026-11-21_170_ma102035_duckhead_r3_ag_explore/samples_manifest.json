@@ -1,0 +1,261 @@
+{
+  "run_id": 170,
+  "run_dir": "e08_backtest/runs/2026-11-21_170_ma102035_duckhead_r3_ag_explore",
+  "topic": "F3_DuckHead_v3 老鸭头四段式（1-1快拉/1-2慢拉中线稳速/2鸭鼻孔真回调反圆弧底/3三线微加速）纯 SMA 零魔数算子与 14 样本解析及第 3 轮看图队列",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-21_170_ma102035_duckhead_r3_ag_explore/run170_ma102035_duckhead_r3_explore.py",
+    "script_sha12": "516dec31bb8d",
+    "core_functions": [
+      "scan_f3_pure_sma(o, h, l, c, atr, sma_dict, tick, triad=(10, 20, 35), variant='DuckHead4Stage', min_j=0)",
+      "diagnose_m1_rejection"
+    ],
+    "selected_variant": "M1_DuckHead4Stage_SMA",
+    "unselected_variants": [
+      "M2_StrictRoundAll_SMA",
+      "M3_Secant4Line_SMA"
+    ]
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "碳酸锂 s60m 多头四段式标杆：1-1 快拉 + 1-2 中线稳速 + 2 鸭鼻孔回调 + 3 三线微加速（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0622",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "纸浆 3m 多头深回穿 MA20 老鸭头，中线全程稳速加速（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0628",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "OILUSD 3m 空头紧凑老鸭头，MA5 贴合回穿 MA10 后以 PinBar 启动（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0623",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 120m 空头标准老鸭头（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0624",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 2d 空头紧凑老鸭头（Run 170 第 3 轮队列锚点 #01，J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0476",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "烧碱 2d 空头老鸭头：1-1/1-2 后阶段 2 深回调等待次新合约 MA35 生成顺排启动（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0388",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "菜籽油 s60m 空头四段式标杆：1-1/1-2/2/3 分段清晰、鸭鼻孔回穿 -0.392 ATR（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0060",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "纯碱 1d 空头非标长等待老鸭头：阶段 2 同步完成鸭鼻孔回穿与 MA20 下穿 MA35 对齐后于 2026-10-12 共振启动（J==0；复本 STR-V2-0012/S-0641 亦 J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0393",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 60m 空头老鸭头（本轮新增核心，Run 170 第 3 轮队列锚点 #02，2026-10-08 09:00 J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0607",
+      "triad": "5-10-20",
+      "role": "cross_scale_positive",
+      "note": "焦煤 15m 多头跨刻度 MA(5,10,20) 老鸭头（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0005",
+      "triad": "5-10-20",
+      "role": "cross_scale_positive",
+      "note": "碳酸锂 240m 多头跨刻度 MA(5,10,20) 老鸭头（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0639",
+      "triad": "35-50-60",
+      "role": "cross_scale_positive",
+      "note": "烧碱 s60m 空头跨刻度 MA(35,50,60) 老鸭头（标注窗内 2026-09-22 11:15 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0604",
+      "triad": "60-120-168",
+      "role": "cross_scale_positive",
+      "note": "蓝科高新 601798 1d 空头大刻度 MA(60,120,168) 老鸭头（本轮新增，2026-10-29 J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0648",
+      "triad": "10-20-35",
+      "role": "cross_tf_homologous_positive",
+      "note": "蓝科高新 601798 8d 空头（S-0604 跨 8x 周期同源，借前置微涟漪重置 t0 精准对齐 2026-05-07，2026-10-21 J==0）。"
+    }
+  ],
+  "negative_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0625",
+      "role": "stripped_out_of_scope_shallow",
+      "failure_reason": "按 ZPJ 指令剥离的非常浅回调样本（MA5 全程未回穿 MA10，划入独立浅回调专题另研）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0638",
+      "role": "stripped_out_of_scope_shallow",
+      "failure_reason": "按 ZPJ 指令剥离的非常浅回调样本（MA5 全程未回穿 MA10，划入独立浅回调专题另研）。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_GFEX_lc_5m_1768298700_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@GFEX.lc",
+      "timeframe": "5m",
+      "direction": "long",
+      "signal_dt": "2026-01-13 10:05",
+      "rating": "not_good",
+      "failure_reason": "stage1_pk_g_gt_3atr：阶段 1 乖离过大（>3 ATR）透支。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_CFFEX_IM_10m_1781098800_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "10m",
+      "direction": "short",
+      "signal_dt": "2026-06-10 13:40",
+      "rating": "not_good",
+      "failure_reason": "background_gms_tpk_neg_bowl：ZPJ 重点点名反例，11:00~13:40 形成圆弧底，多 MA 走势背景不支持继续下跌。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_CFFEX_IM_15m_1786355100_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_dt": "2026-08-10 09:45",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril：极浅停顿无鸭鼻孔（min(g_{5,10}) > 0）。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_SHFE_br_30m_1754046000_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@SHFE.br",
+      "timeframe": "30m",
+      "direction": "short",
+      "signal_dt": "2025-08-01 11:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril：极浅停顿无鸭鼻孔。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_DCE_lh_60m_1766656800_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@DCE.lh",
+      "timeframe": "60m",
+      "direction": "long",
+      "signal_dt": "2025-12-25 10:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril：极浅停顿无鸭鼻孔。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_DCE_lh_1d_1775174400_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@DCE.lh",
+      "timeframe": "1d",
+      "direction": "short",
+      "signal_dt": "2026-04-03 00:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril：极浅停顿无鸭鼻孔。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_CFFEX_IM_2d_1741910400_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "2d",
+      "direction": "long",
+      "signal_dt": "2025-03-14 00:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril：极浅停顿无鸭鼻孔。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_INE_sc_10m_1790074800_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "10m",
+      "direction": "long",
+      "signal_dt": "2026-09-22 11:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril：极浅停顿无鸭鼻孔。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_SHFE_sn_15m_1785230100_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@SHFE.sn",
+      "timeframe": "15m",
+      "direction": "short",
+      "signal_dt": "2026-07-28 09:15",
+      "rating": "not_good",
+      "failure_reason": "stage2_slow_counter_trend / stage1_separation_or_coupling_fail：阶段 2 中慢线逆序过半，慢线背景逆势。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_SHFE_ao_60m_1743195600_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@SHFE.ao",
+      "timeframe": "60m",
+      "direction": "short",
+      "signal_dt": "2025-03-28 21:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril：极浅停顿无鸭鼻孔。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_INE_sc_120m_1764979200_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "120m",
+      "direction": "long",
+      "signal_dt": "2025-12-06 00:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril / stage1_separation_or_coupling_fail：极浅停顿无真实老鸭头回调。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_CZCE_SA_240m_1770969600_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@CZCE.SA",
+      "timeframe": "240m",
+      "direction": "short",
+      "signal_dt": "2026-02-13 08:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril：极浅停顿无鸭鼻孔。"
+    },
+    {
+      "card_id": "R169_PureSMAv2_CFFEX_IM_1d_1777420800_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "1d",
+      "direction": "long",
+      "signal_dt": "2026-04-29 00:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_shallow_no_duck_nostril：极浅停顿无鸭鼻孔。"
+    }
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run159_f2_pure_2ma_round1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run160_f2v2_3pairs_round2.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run161_f2v3_2pairs_round3.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run162_f2v4_2pairs_w1_round4.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run163_f2v5_2pairs_w1_round5.judgments.jsonl"
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json"
+  ]
+}

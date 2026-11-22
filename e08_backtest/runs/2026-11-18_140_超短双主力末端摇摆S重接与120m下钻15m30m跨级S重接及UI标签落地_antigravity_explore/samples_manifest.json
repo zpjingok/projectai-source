@@ -1,0 +1,27 @@
+{
+  "run_id": 140,
+  "run_dir": "e08_backtest/runs/2026-11-18_140_超短双主力末端摇摆S重接与120m下钻15m30m跨级S重接及UI标签落地_antigravity_explore",
+  "topic": "超短双主力（NR-P1 / ZP-5m10m）末端摇摆与 S 重接 + 120m 下钻 15m/30m 跨级重接 + UI/TG 只读标签落地",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-18_140_超短双主力末端摇摆S重接与120m下钻15m30m跨级S重接及UI标签落地_antigravity_explore/run140_intraday_wobble_reentry_and_120m_subtf_relay_explore.py",
+    "script_sha12": "7808560ca70a",
+    "core_function": "process_symbol_worker",
+    "upstream_detectors": [
+      "run138:compute_pair_terminal_arrays",
+      "run139:scan_slow_s_reentry_candidates"
+    ]
+  },
+  "positive_samples": [
+    {
+      "sample_id": null,
+      "anchor_id": "CASE_OI_120m_20261110_2200",
+      "symbol": "KQ.i@CZCE.OI",
+      "tf": "120m",
+      "note": "菜籽油 120m 2026-11-10 22:00 后反拉至 9985 翻转 120m MA20>MA35，用于检验 120m 下钻 15m/30m 因果门控是否安全拒接飞刀。"
+    }
+  ],
+  "negative_samples": [],
+  "judgments": [],
+  "review_queues": [],
+  "notes": "本轮复用 Run 138/139 冻结公式（源自 STR-V2-0014 11 样本）移植到 NR-P1_B3B_LC6、ZP-5m10m_LC6 与 P-G120 跨级下钻，无新增标注样本。"
+}

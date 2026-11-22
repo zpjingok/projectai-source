@@ -1,0 +1,21 @@
+{
+  "run_id": 143,
+  "run_dir": "e08_backtest/runs/2026-11-18_143_冻结策略15m30m跨期Pre2025准样本外与去LowCost6品种名单检验_antigravity",
+  "topic": "冻结策略 15m/30m 跨期 Pre2025 准样本外检验与去 LowCost6 硬编码品种名单检验",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-18_143_冻结策略15m30m跨期Pre2025准样本外与去LowCost6品种名单检验_antigravity/run143_quasi_oos_pre2025_and_unfiltered_symbols.py",
+    "script_sha12": "15268dc1eb0b",
+    "core_function": "process_symbol_worker",
+    "upstream_detectors": [
+      "shadow_strategy_ledger:_scan_single_chart_gear",
+      "run135:scan_pool1_v2_signals",
+      "run133:scan_zero_param_subvalley_resume",
+      "run141:compute_patched_terminal_arrays"
+    ]
+  },
+  "positive_samples": [],
+  "negative_samples": [],
+  "judgments": [],
+  "review_queues": [],
+  "notes": "纯冻结策略跨期准样本外与品种域回测审计（零改参数、不涉及新样本公式推导）；上游策略原样本见 Run 133/135/138/141。"
+}

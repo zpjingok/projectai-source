@@ -1,0 +1,165 @@
+{
+  "run_id": 172,
+  "run_dir": "e08_backtest/runs/2026-11-21_172_duckhead_f3_f4_pnl_diag_ag_explore",
+  "topic": "F3_DuckHead_v4（Run 171）与 F4_DuckHead_Kinematics（f4_duckhead_pure_sma.py）并行全市场固定离场实证及 H1_2025 vs H2_2026 盈亏形态特征归因（Design_2025_2026）",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-21_172_duckhead_f3_f4_pnl_diag_ag_explore/run172_duckhead_f3_f4_pnl_diag_explore.py",
+    "script_sha12": "11c921567c79",
+    "core_functions": [
+      "run171_ma102035_duckhead_r4_explore.scan_f3_pure_sma (A_F3_v4)",
+      "scan_f4_hoisted (B_F4_Std_Dedup / C_F4_Shl_Dedup / D_F4_Std_ATR1，等价提速并加 p0 偏移及同 t_pk 首根去重，原文件 e08_backtest/runs/6768bb7c-30b1-4bb5-b79e-407e41b6ca36/f4_duckhead_pure_sma_bundle/f4_duckhead_pure_sma.py)",
+      "sim_fixed_horizon (H3_Fixed / H5_Fixed / H10_Fixed)",
+      "sim_h3_with_sl (H3_WithSL)",
+      "sim_worktype_wrapper (Wait3R / StepBE / Wait3R_No48 / StepBE_No48)",
+      "sim_x0_wrapper (X-0)"
+    ],
+    "parallel_tracks": [
+      "A_F3_v4",
+      "B_F4_Std_Dedup",
+      "C_F4_Shl_Dedup",
+      "D_F4_Std_ATR1",
+      "E1_Consensus_Causal",
+      "E2_Consensus_Diag (non-causal diagnostic only)"
+    ]
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "triad": "10-20-35",
+      "role": "inherited_reference_audit",
+      "note": "承接 Run 171 核心正例并用于跑前 F4 实测审计（F3_v4 J==0，原版 F4 滞后 +3 根）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0622",
+      "triad": "10-20-35",
+      "role": "inherited_reference_audit",
+      "note": "承接 Run 171 核心正例并用于跑前 F4 实测审计（F3_v4 J==0，原版 F4 漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0628",
+      "triad": "10-20-35",
+      "role": "inherited_reference_audit",
+      "note": "承接 Run 171 核心正例并用于跑前 F4 实测审计（F3_v4 J==0，原版 F4 滞后 +5 根）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0623",
+      "triad": "10-20-35",
+      "role": "inherited_reference_audit",
+      "note": "承接 Run 171 核心正例并用于跑前 F4 实测审计（F3_v4 J==0，原版 F4 滞后 +1 根）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0624",
+      "triad": "10-20-35",
+      "role": "inherited_reference_audit",
+      "note": "承接 Run 171 核心正例并用于跑前 F4 实测审计（F3_v4 J==0，原版 F4 SHL 滞后 +3 根）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0476",
+      "triad": "10-20-35",
+      "role": "inherited_reference_audit",
+      "note": "承接 Run 171 核心正例并用于跑前 F4 实测审计（F3_v4 J==0，原版 F4 因 min_hist=65>j=39 漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0388",
+      "triad": "10-20-35",
+      "role": "inherited_reference_audit",
+      "note": "承接 Run 171 核心正例并用于跑前 F4 实测审计（F3_v4 J==0，原版 F4 漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0060",
+      "triad": "10-20-35",
+      "role": "inherited_reference_audit",
+      "note": "承接 Run 171 核心正例并用于跑前 F4 实测审计（F3_v4 J==0，原版 F4 漏判；复本 STR-V2-0012/S-0641 同）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0393",
+      "triad": "10-20-35",
+      "role": "inherited_reference_audit",
+      "note": "承接 Run 171 核心正例并用于跑前 F4 实测审计（F3_v4 J==0，原版 F4 滞后 +1 根）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0607",
+      "triad": "5-10-20",
+      "role": "cross_scale_reference_audit",
+      "note": "跨刻度 MA(5,10,20) 正例审计（F3_v4 J==0，原版 F4 漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0005",
+      "triad": "5-10-20",
+      "role": "cross_scale_reference_audit",
+      "note": "跨刻度 MA(5,10,20) 正例审计（F3_v4 与原版 F4 均 J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0639",
+      "triad": "35-50-60",
+      "role": "cross_scale_reference_audit",
+      "note": "跨刻度 MA(35,50,60) 正例审计（F3_v4 窗内命中，原版 F4 滞后至 idx=2075）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0604",
+      "triad": "60-120-168",
+      "role": "cross_scale_reference_audit",
+      "note": "蓝科高新 1d 大刻度正例审计（F3_v4 J==0，原版 F4 漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0648",
+      "triad": "10-20-35",
+      "role": "cross_tf_homologous_reference_audit",
+      "note": "蓝科高新 8d 同源正例审计（F3_v4 与原版 F4 均 J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0638",
+      "triad": "10-20-35",
+      "role": "f4_shallow_branch_reference",
+      "note": "F4 高架浅回调分支 README 引用样本（实测原版 F4 在 j=4548 未命中）。"
+    }
+  ],
+  "negative_samples": [
+    {
+      "card_id": "R170_DuckHead_CZCE_OI_1d_1743552000_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "1d",
+      "direction": "long",
+      "rating": "not_good",
+      "failure_reason": "跑前 F4 审计发现原版 F4 在该“MA35 慢线无弧度”坏卡上仍 J==0 误放（STD）。"
+    },
+    {
+      "case_id": "R172_A_F3_v4_TopLoser_1",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "5m",
+      "direction": "short",
+      "signal_dt": "2026-07-31 10:00",
+      "rating": "empirical_top_loser",
+      "failure_reason": "Design_2025_2026 Wait3R 最大实盘亏损案例（2t=-4.422R, MFE=1.289R, 33K，休盘隔夜跳空 sl_gap）。"
+    },
+    {
+      "case_id": "R172_A_F3_v4_TopLoser_2",
+      "symbol": "KQ.i@SHFE.br",
+      "timeframe": "5m",
+      "direction": "long",
+      "signal_dt": "2026-05-22 22:55",
+      "rating": "empirical_top_loser",
+      "failure_reason": "Design_2025_2026 Wait3R 次大实盘亏损案例（2t=-3.942R, CounterRiver, ΔvS=-0.0848, 夜盘尾盘入场第 1 根跳空 sl_gap）。"
+    },
+    {
+      "case_id": "R172_A_F3_v4_TopLoser_3",
+      "symbol": "KQ.i@GFEX.lc",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_dt": "2025-09-05 10:00",
+      "rating": "empirical_top_loser",
+      "failure_reason": "Design_2025_2026 Wait3R 第三大实盘亏损案例（2t=-3.696R, CounterRiver, MFE=2.094R 未锁盈遇跳空 sl_gap）。"
+    }
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.judgments.jsonl"
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json"
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "run_id": 166,
+  "run_dir": "e08_backtest/runs/2026-11-21_166_ma102035_pure_sma_r1_ag_explore",
+  "topic": "完全剔除 EMA 的 100% 纯 SMA 零魔数三线动态演变识别器 F3_PureSMA(f,m,s)（M1_GeoPoly_SMA，第 1 轮看图队列）",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-21_166_ma102035_pure_sma_r1_ag_explore/run166_ma102035_pure_sma_r1_explore.py",
+    "script_sha12": "20f096e6358d",
+    "core_functions": [
+      "scan_f3_pure_sma(o, h, l, c, atr, sma_dict, tick, triad=(10, 20, 35), variant='GeoPoly', min_j=0)",
+      "diagnose_m1_rejection"
+    ],
+    "selected_variant": "M1_GeoPoly_SMA",
+    "unselected_variants": [
+      "M2_SecantPhase_SMA",
+      "M3_PureRatio_SMA"
+    ]
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "碳酸锂 s60m 多头标准三线启动：阶段 1 快中拉开并牵引中线，阶段 2 弯谷回踩后阶段 3 顺势重启（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0622",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "纸浆 3m 多头深回穿中线启动：快线深回穿 MA20 而中线稳速托底，阶段 3 快速收复重启（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0628",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "OILUSD 3m 空头紧凑回调 PinBar 启动：短回调后以 T2/T3_PinBar 触发三线共振（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0625",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 120m 空头浅减速启动：快线减速未翻负而中慢线顺排推进（本轮归入核心，Run 170 起剥离至浅回调专题）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0623",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 120m 空头标准三线回踩重启（Run 166 第 1 轮队列锚点 #01，J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0624",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 2d 空头紧凑浅弯启动：快线短回调 2 根后三线顺排加速（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0476",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "烧碱 2d 空头弯谷回踩启动：阶段 2 深回调等待次新合约 MA35 生成顺排后三线共振（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0388",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "菜籽油 s60m 空头典型大拉开回踩重启：阶段 1 拉开至 2.628 ATR 后弯谷重启（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0638",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "碳酸锂 15m 多头极浅回调启动（Run 166 新增样本，队列锚点 #02；Run 170 起剥离至浅回调专题）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0607",
+      "triad": "5-10-20",
+      "role": "cross_scale_positive",
+      "note": "焦煤 15m 多头不改公式跨刻度验证 MA(5,10,20)（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0005",
+      "triad": "5-10-20",
+      "role": "cross_scale_positive",
+      "note": "碳酸锂 240m 多头不改公式跨刻度验证 MA(5,10,20)（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0639",
+      "triad": "35-50-60",
+      "role": "cross_scale_positive",
+      "note": "烧碱 s60m 空头不改公式跨刻度验证 MA(35,50,60)（标注窗内 2026-09-22 11:15 命中）。"
+    }
+  ],
+  "negative_samples": [
+    {
+      "card_id": "R165_F3_10_20_35_SHFE_ao_30m_1751970600_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json",
+      "symbol": "KQ.i@SHFE.ao",
+      "timeframe": "30m",
+      "direction": "long",
+      "rating": "not_good",
+      "failure_reason": "Run 165 EMA 假阳性反例：阶段 1 展开/耦合不足（stage1_separation_or_coupling_fail），被 M1_GeoPoly_SMA 拦截。"
+    },
+    {
+      "card_id": "R165_F3_10_20_35_INE_sc_240m_1764100800_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "240m",
+      "direction": "short",
+      "rating": "not_good",
+      "failure_reason": "Run 165 EMA 假阳性反例：中线失速/凹弧（mid_continuity_or_stall），被正交二次曲率 b2_m>=0 拦截。"
+    },
+    {
+      "card_id": "R165_F3_10_20_35_SHFE_ni_15m_1767006000_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json",
+      "symbol": "KQ.i@SHFE.ni",
+      "timeframe": "15m",
+      "direction": "long",
+      "rating": "not_good",
+      "failure_reason": "Run 165 EMA 假阳性反例：阶段 1 拉开不足（stage1_separation_or_coupling_fail），被 M1_GeoPoly_SMA 拦截。"
+    },
+    {
+      "card_id": "R165_F3_10_20_35_SHFE_br_60m_1760436000_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json",
+      "symbol": "KQ.i@SHFE.br",
+      "timeframe": "60m",
+      "direction": "short",
+      "rating": "not_good",
+      "failure_reason": "Run 165 EMA 假阳性反例：阶段 1 展开/耦合不足（stage1_separation_or_coupling_fail），被 M1_GeoPoly_SMA 拦截。"
+    },
+    {
+      "card_id": "R165_F3_10_20_35_CFFEX_IM_2d_1771891200_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "2d",
+      "direction": "long",
+      "rating": "not_good",
+      "failure_reason": "Run 165 反例（Run 166 仍放行，后在 Run 169 被 W 谷禁令 stage2_w_double_valley_fail 拦截）。"
+    },
+    {
+      "card_id": "R165_F3_10_20_35_DCE_p_240m_1737619200_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json",
+      "symbol": "KQ.i@DCE.p",
+      "timeframe": "240m",
+      "direction": "short",
+      "rating": "not_good",
+      "failure_reason": "Run 165 反例：快线 S 形/阶段 3 触发不满足（fast_s_or_stage3_trigger），被 M1_GeoPoly_SMA 拦截。"
+    },
+    {
+      "card_id": "R165_F3_10_20_35_CZCE_SH_120m_1755115200_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json",
+      "symbol": "KQ.i@CZCE.SH",
+      "timeframe": "120m",
+      "direction": "long",
+      "rating": "not_good",
+      "failure_reason": "Run 165 反例：同波前序已触发/长浅停顿（Run 166 拦截，后在 Run 171 由快线长回调必弯律彻底根除）。"
+    }
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run159_f2_pure_2ma_round1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run160_f2v2_3pairs_round2.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run161_f2v3_2pairs_round3.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run162_f2v4_2pairs_w1_round4.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run163_f2v5_2pairs_w1_round5.judgments.jsonl"
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json"
+  ]
+}

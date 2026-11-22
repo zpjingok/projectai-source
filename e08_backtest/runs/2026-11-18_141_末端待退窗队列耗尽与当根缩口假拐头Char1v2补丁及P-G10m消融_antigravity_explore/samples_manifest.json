@@ -1,0 +1,69 @@
+{
+  "run_id": 141,
+  "run_dir": "e08_backtest/runs/2026-11-18_141_末端待退窗队列耗尽与当根缩口假拐头Char1v2补丁及P-G10m消融_antigravity_explore",
+  "topic": "末端待退窗队列耗尽与当根缩口假拐头（Char1_v2 / PatchA_QueueAndPinch）补丁及 P-G10m 消融",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-18_141_末端待退窗队列耗尽与当根缩口假拐头Char1v2补丁及P-G10m消融_antigravity_explore/run141_char1_v2_queue_pinch_patch_explore.py",
+    "script_sha12": "f6ba26573c4f",
+    "core_function": "compute_patched_terminal_arrays"
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0014/S-0027",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0029",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0448",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0490",
+      "note": "H-31 末端单K摇摆正例（PatchA 仍未命中，已知漏判）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0501",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0502",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0503",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0504",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0529",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0530",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0531",
+      "note": "H-31 末端单K摇摆正例（PatchA 保持命中）。"
+    }
+  ],
+  "negative_samples": [
+    {
+      "sample_id": null,
+      "card_id": "live_KQ_i_SHFE_br_10m_1793703000_short",
+      "symbol": "KQ.i@SHFE.br",
+      "tf": "10m",
+      "trigger_dt": "2026-11-03 10:50",
+      "note": "ZPJ 聊天反馈的不宜入场反例（idx=8029，q_pre_5=-0.24 ATR，rr=0.453，vf/vs=0.316，Char1_v1 漏拦，PatchA 补拦）。"
+    }
+  ],
+  "judgments": [],
+  "review_queues": [],
+  "notes": "本轮针对丁二烯橡胶 10m 反例推导 PatchA（同时否决切走 +114.2R 趋势赢单的 PatchB）；后续 Run 142/144 复审指出 PatchA 相对 v1 在 10m 未增效，已并列增设第 22 席 v1 对照。"
+}

@@ -1,0 +1,20 @@
+{
+  "run_id": 139,
+  "run_dir": "e08_backtest/runs/2026-11-18_139_末端退窗失稳离场后等慢线S二次接回状态机回测_antigravity_explore",
+  "topic": "末端退窗失稳离场/禁入后等慢线 S 二次接回状态机（R1_SlowS / R2_BufferResetBreak）回测",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-18_139_末端退窗失稳离场后等慢线S二次接回状态机回测_antigravity_explore/run139_terminal_wobble_slow_s_reentry_explore.py",
+    "script_sha12": "604c0d08e637",
+    "core_function": "scan_slow_s_reentry_candidates"
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0014/S-0531",
+      "note": "慢线 S 二次接回核心标杆（DCE.p 10m：14:00 8862 触发 Char1，14:50 8830 由 R1/R2 精确二次接回）。"
+    }
+  ],
+  "negative_samples": [],
+  "judgments": [],
+  "review_queues": [],
+  "notes": "本轮沿用 Run 138 的 Char1_v1（STR-V2-0014 11 样本），重点以 STR-V2-0014/S-0531 验证 R1/R2 二次接回状态机并在 P-G10m_StepBE_W25 与 P-G120 上做全品种回测。"
+}

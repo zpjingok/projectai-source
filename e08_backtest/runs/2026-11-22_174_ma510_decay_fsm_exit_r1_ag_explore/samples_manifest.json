@@ -1,0 +1,65 @@
+{
+  "run_id": 174,
+  "run_dir": "e08_backtest/runs/2026-11-22_174_ma510_decay_fsm_exit_r1_ag_explore",
+  "topic": "MA5-MA10 融合版 FSM 均线动能衰减离场 R1（严格 D-59 零盈亏纯看图认形）",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-22_174_ma510_decay_fsm_exit_r1_ag_explore/run174_ma510_decay_fsm_exit_r1_explore.py",
+    "script_sha12": "d1670c6ce5ca",
+    "core_function": "scan_hybrid_decay_fsm",
+    "indicators_function": "compute_indicators"
+  },
+  "positive_samples": [
+    {
+      "sample_id": null,
+      "anchor_id": "ANCHOR_1_SA_15m",
+      "symbol": "KQ.i@CZCE.SA",
+      "tf": "15m",
+      "window": "Seg1 2026-09-04 09:30~14:00 vs Seg2 2026-09-04 14:45~22:45",
+      "trigger_dt": "2026-09-04 22:30",
+      "note": "ZPJ 对话口头指定标杆（未入库分配 STR-V2 编号）；多头 A 型双峰萎缩，价格新高但开口/功率大幅塌缩，触发 T1_vg+T2_v5。"
+    },
+    {
+      "sample_id": null,
+      "anchor_id": "ANCHOR_2_SH_120m",
+      "symbol": "KQ.i@CZCE.SH",
+      "tf": "120m",
+      "window": "Seg1 2026-10-23 20:00~10-27 08:00 vs Seg2 2026-10-27 20:00~10-28 22:00",
+      "trigger_dt": "2026-10-29 08:00",
+      "note": "ZPJ 对话口头指定标杆（未入库分配 STR-V2 编号）；空头深收口微触 0 轴后弱二次张口，末端大阳反包破 MA5，触发 T1_vg+T2_v5+T3_revBody。"
+    },
+    {
+      "sample_id": null,
+      "anchor_id": "ANCHOR_3_SH701_60m",
+      "symbol": "CZCE.SH701",
+      "tf": "60m",
+      "window": "Seg1 2026-10-23 10:00~10-27 10:00 vs Seg2 2026-10-27 14:00~10-28 22:00",
+      "trigger_dt": "2026-10-28 22:00",
+      "note": "ZPJ 对话口头指定标杆（未入库分配 STR-V2 编号）；空头 A 型双峰萎缩，价格新低后开口拐头，触发 T1_vg。"
+    },
+    {
+      "sample_id": null,
+      "anchor_id": "ANCHOR_4_OI_15m",
+      "symbol": "KQ.i@CZCE.OI",
+      "tf": "15m",
+      "window": "Seg1 2026-09-07 22:00~09-08 10:30 vs Seg2 2026-09-08 10:30~14:00",
+      "trigger_dt": "2026-09-08 14:15",
+      "note": "ZPJ 对话口头指定标杆（未入库分配 STR-V2 编号）；多头 B 型缩口平行贴行缓爬创新高，随后快线拐头，触发 T2_v5。"
+    },
+    {
+      "sample_id": null,
+      "anchor_id": "ANCHOR_5_SN_1d",
+      "symbol": "KQ.i@SHFE.sn",
+      "tf": "1d",
+      "window": "Seg1 2026-01-07~01-19 vs Seg2 2026-01-20~01-29",
+      "trigger_dt": "2026-01-30 00:00",
+      "note": "ZPJ 对话口头指定标杆（未入库分配 STR-V2 编号）；多头 A 型双峰萎缩，末端大阴破 MA5 暴力反转，触发 T1_vg+T2_v5+T3_revBody。"
+    }
+  ],
+  "negative_samples": [],
+  "judgments": [],
+  "review_queues": [
+    "e08_backtest/runs/2026-11-22_174_ma510_decay_fsm_exit_r1_ag_explore/ma510_decay_fsm_exit_r1_key.json",
+    "review_pages/2026-11-22_antigravity_ma510_decay_fsm_exit_r1.html"
+  ],
+  "notes": "本轮为 R1 首次盲审出图，5 组正例锚点来自对话口头指定（暂无 STR-V2-xxxx/S-xxxx 编号），negative_samples 与 judgments 待 ZPJ 完成 24 卡盲审打标后补录。"
+}

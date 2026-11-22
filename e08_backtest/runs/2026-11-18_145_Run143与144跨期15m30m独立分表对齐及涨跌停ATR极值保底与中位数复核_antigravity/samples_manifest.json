@@ -1,0 +1,16 @@
+{
+  "run_id": 145,
+  "run_dir": "e08_backtest/runs/2026-11-18_145_Run143与144跨期15m30m独立分表对齐及涨跌停ATR极值保底与中位数复核_antigravity",
+  "topic": "Run 143/144 跨期 15m/30m 独立分表对齐、撞车优先级复现与涨跌停 ATR>=2*tick 保底及十档中位数复核",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-18_145_Run143与144跨期15m30m独立分表对齐及涨跌停ATR极值保底与中位数复核_antigravity/run145_split_15m_30m_and_atr_floor_audit.py",
+    "script_sha12": "9a3997a597f8",
+    "core_function": "_scan_pg_a2",
+    "floor_function": "_floor_prep_and_ch"
+  },
+  "positive_samples": [],
+  "negative_samples": [],
+  "judgments": [],
+  "review_queues": [],
+  "notes": "纯审计复核 Run：拆分 15m/30m 独立分表并精确复现 Run 143（2500t/+138.1R）与 Run 144（2509t/+101.5R）的 36.6R 撞车优先级差异，验证 ATR_eff>=2*tick 保底对 10m/30m 账户零影响；不涉及新样本公式推导。"
+}

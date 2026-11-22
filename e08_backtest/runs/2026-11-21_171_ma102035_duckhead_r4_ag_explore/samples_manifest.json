@@ -1,0 +1,212 @@
+{
+  "run_id": 171,
+  "run_dir": "e08_backtest/runs/2026-11-21_171_ma102035_duckhead_r4_ag_explore",
+  "topic": "F3_DuckHead_v4 快线敏感必弯（回应 R3#07 退窗滞后）与慢线三阶段弧度纯 SMA 零魔数算子（M1_DuckHeadSens_SMA）及第 4 轮看图队列",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-21_171_ma102035_duckhead_r4_ag_explore/run171_ma102035_duckhead_r4_explore.py",
+    "script_sha12": "2f152df6e78f",
+    "core_functions": [
+      "scan_f3_pure_sma(o, h, l, c, atr, sma_dict, tick, triad=(10, 20, 35), variant='DuckHeadSens', min_j=0)",
+      "diagnose_m1_rejection"
+    ],
+    "selected_variant": "M1_DuckHeadSens_SMA",
+    "unselected_variants": [
+      "M2_StrictBentOnly_SMA",
+      "M3_AllowLongShallow_SMA"
+    ]
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "碳酸锂 s60m 多头老鸭头：快线敏感拐弯、中慢线阶段 3 加速（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0622",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "纸浆 3m 多头深回穿中线老鸭头（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0628",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "OILUSD 3m 空头紧凑老鸭头（s2=3<=u1，受 T3_PinBar 例外保护，J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0623",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 120m 空头标准弯谷老鸭头（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0624",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 2d 空头紧凑短浅老鸭头（s2=2<=u1 且 gu2f(t_pk)>0，验证不可用 M2 一刀切禁短浅，J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0476",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "烧碱 2d 空头弯谷老鸭头（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0388",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "菜籽油 s60m 空头老鸭头（Run 171 第 4 轮队列新锚点 #01，J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0060",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "纯碱 1d 空头老鸭头（Run 171 第 4 轮队列新锚点 #02，J==0；复本 STR-V2-0012/S-0641 亦 J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0393",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 60m 空头老鸭头（2026-10-08 09:00 J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0607",
+      "triad": "5-10-20",
+      "role": "cross_scale_positive",
+      "note": "焦煤 15m 多头跨刻度 MA(5,10,20) 紧凑老鸭头（s2=2<=u1，J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0005",
+      "triad": "5-10-20",
+      "role": "cross_scale_positive",
+      "note": "碳酸锂 240m 多头跨刻度 MA(5,10,20) 老鸭头（J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0639",
+      "triad": "35-50-60",
+      "role": "cross_scale_positive",
+      "note": "烧碱 s60m 空头跨刻度 MA(35,50,60) 老鸭头（s2=8<=u1=10，窗内 2026-09-22 11:15 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0604",
+      "triad": "60-120-168",
+      "role": "cross_scale_positive",
+      "note": "蓝科高新 601798 1d 空头大刻度 MA(60,120,168) 老鸭头（2026-10-29 J==0）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0648",
+      "triad": "10-20-35",
+      "role": "cross_tf_homologous_positive",
+      "note": "蓝科高新 601798 8d 空头同源老鸭头（2026-10-21 J==0）。"
+    }
+  ],
+  "negative_samples": [
+    {
+      "card_id": "R170_DuckHead_GFEX_lc_5m_1778164500_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+      "symbol": "KQ.i@GFEX.lc",
+      "timeframe": "5m",
+      "direction": "long",
+      "signal_dt": "2026-05-07 14:35",
+      "rating": "not_good",
+      "failure_reason": "Fix1 鼻孔负向扩口（gu2f<0 且 vu2<vf）+ Fix5 MA35 慢线无弧度，ZPJ 批注“ma35 慢线 没有弧度”。"
+    },
+    {
+      "card_id": "R170_DuckHead_INE_sc_30m_1775858400_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "30m",
+      "direction": "short",
+      "signal_dt": "2026-04-10 22:00",
+      "rating": "not_good",
+      "failure_reason": "Fix2 slow_3bar_nonpos：连跌 11 根后单根微跳假转正，ms[j]-ms[j-3]=-0.001<=0。"
+    },
+    {
+      "card_id": "R170_DuckHead_SHFE_sn_60m_1740175200_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+      "symbol": "KQ.i@SHFE.sn",
+      "timeframe": "60m",
+      "direction": "long",
+      "signal_dt": "2025-02-21 22:00",
+      "rating": "not_good",
+      "failure_reason": "Fix3 stage1_shallow_echo_gu2f_tpk_neg：核心物理反例，K 线连跌 6 根但 MA10 受低价退窗撑成伪正（t_pk 处 g_{5,10}=-0.05<=0），进入第 4 阶段失速。"
+    },
+    {
+      "card_id": "R170_DuckHead_GFEX_lc_240m_1777276800_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+      "symbol": "KQ.i@GFEX.lc",
+      "timeframe": "240m",
+      "direction": "long",
+      "signal_dt": "2026-04-27 08:00",
+      "rating": "not_good",
+      "failure_reason": "Fix3b stage2_long_shallow_fast_insensitive：s2=6>u1=3 长回调但快线全程未弯（min_vf_pre>0），提前触发。"
+    },
+    {
+      "card_id": "R170_DuckHead_SHFE_sp_2d_1794441600_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+      "symbol": "KQ.i@SHFE.sp",
+      "timeframe": "2d",
+      "direction": "short",
+      "signal_dt": "2026-11-12 00:00",
+      "rating": "not_sure",
+      "failure_reason": "Fix1 鼻孔扩口 + Fix5 slow_line_no_stage3_arc：MA35 慢线无阶段 3 加速弧度。"
+    },
+    {
+      "card_id": "R170_DuckHead_CZCE_OI_5m_1776291600_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "5m",
+      "direction": "short",
+      "signal_dt": "2026-04-15 22:20",
+      "rating": "not_sure",
+      "failure_reason": "Fix3b stage2_long_shallow_fast_insensitive + Fix1 鼻孔扩口：s2=4>u1=3 长浅回调快线不敏感。"
+    },
+    {
+      "card_id": "R170_DuckHead_SHFE_sp_60m_1755766800_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+      "symbol": "KQ.i@SHFE.sp",
+      "timeframe": "60m",
+      "direction": "short",
+      "signal_dt": "2025-08-21 09:00",
+      "rating": "not_good",
+      "failure_reason": "Fix1 鼻孔负向扩口（原 09:00 触发被拦截，并自动推迟至 ZPJ 批注的真弯谷启动根 +5 = 2025-08-21 21:00）。"
+    },
+    {
+      "card_id": "R170_DuckHead_CZCE_OI_1d_1743552000_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "1d",
+      "direction": "long",
+      "signal_dt": "2025-04-02 00:00",
+      "rating": "not_good",
+      "failure_reason": "Fix5 MA35 慢线无弧度（+0 拦截）+ Fix6 反晚追高鸭嘴过宽（+1 = 2025-04-03 g5_10=+0.87>g10_20=+0.58 彻底封死漂移）。"
+    },
+    {
+      "card_id": "R165_F3_10_20_35_CZCE_SH_120m_1755115200_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.json",
+      "symbol": "KQ.i@CZCE.SH",
+      "timeframe": "120m",
+      "direction": "long",
+      "rating": "not_good",
+      "failure_reason": "样本外唯一坏卡（s2=7 长浅停顿，与 R3#07 同根因），被 Fix3b 快线长回调必弯律清除，样本外纯度达 100.0%。"
+    }
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run159_f2_pure_2ma_round1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run160_f2v2_3pairs_round2.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run161_f2v3_2pairs_round3.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run162_f2v4_2pairs_w1_round4.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run163_f2v5_2pairs_w1_round5.judgments.jsonl"
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run171_f3_duckhead_ma102035_r4.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run170_f3_duckhead_ma102035_r3.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json"
+  ]
+}

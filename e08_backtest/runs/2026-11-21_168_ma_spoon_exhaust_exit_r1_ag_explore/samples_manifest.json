@@ -1,0 +1,195 @@
+{
+  "run_id": 168,
+  "run_dir": "e08_backtest/runs/2026-11-21_168_ma_spoon_exhaust_exit_r1_ag_explore",
+  "topic": "急跌/急涨快线勺子减速与双线剪刀差收拢“一体两用”离场（X_Spoon_Exhaust）及防追单禁入锁（G_AntiChase_Spoon）几何算子探索（H-32 · 严格 D-59 零盈亏）",
+  "formula_entry": {
+    "script_path": "e08_backtest/runs/2026-11-21_168_ma_spoon_exhaust_exit_r1_ag_explore/run168_ma_spoon_exhaust_exit_r1_explore.py",
+    "script_sha12": "e58942bf4a33",
+    "core_functions": [
+      "scan_spoon_exhaust",
+      "precompute_spoon_pack",
+      "_scale_params",
+      "dedup_events"
+    ],
+    "primary_variant": "M1_Spoon_Kinematics (variant='M1')",
+    "alternative_variants": [
+      "M2_Spoon_Parabola (variant='M2')",
+      "M3_SMA_PPO_Shrink (variant='M3')",
+      "MACD_12_26_9_Cross (variant='MACD')"
+    ]
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0014/S-0005",
+      "role": "core_target",
+      "summary": "烧碱 120m 空头急跌勺底（MA5/10，张口收拢 75.1%，M1 J==0 命中；队列 #1 锚点；后 15K 先浅破再反抽 +3.41A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0026",
+      "role": "core_target",
+      "summary": "沪锡 30m 空头急跌尖底 V 反（MA5/10，标注终点尚在加速期，勺底出现于标后 +2K，直接 V 反 +4.79A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0463",
+      "role": "core_target",
+      "summary": "焦煤 240m 空头急跌勺底（MA5/10，张口收拢 45.1%，M1 J==0 命中；队列 #2 锚点；后 15K 无新低反抽 +6.25A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0490",
+      "role": "core_target",
+      "summary": "SH701 3m 空头急跌大尺度勺底（MA20/35，与 S-0503 15m MA5/10 跨刻度等效，收拢 97.3%，M1 J==0 命中，反抽 +7.0A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0501",
+      "role": "core_target",
+      "summary": "沪镍 s30m 空头急跌大尺度勺底（MA20/35，张口收拢 75.3%，M1 J==0 命中，后 15K 无新低反抽 +11.62A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0503",
+      "role": "core_target",
+      "summary": "烧碱 15m 空头急跌勺底（MA5/10，收拢 92.0%，M1 在 -1K 命中，后 15K 无新低反抽 +7.25A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0505",
+      "role": "core_target",
+      "summary": "烧碱 1d 空头主跌浪勺底（MA5/10，收拢 55.0%，M1 J==0 命中，后 15K 无新低反抽 +1.82A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0530",
+      "role": "core_target",
+      "summary": "烧碱 1d 放大尺度勺底（MA10/20，同 S-0505 后续演化，收拢 98.5%，M1 J==0 命中，无新低反抽 +1.29A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0531",
+      "role": "core_target",
+      "summary": "棕榈油 10m 空头急跌勺底（MA5/10，收拢 47.4%，M1 J==0 命中；队列 #3 锚点；反抽 +3.11A 后中继再跌边界）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0634",
+      "role": "core_target",
+      "summary": "焦煤 15m 空头急跌勺底（MA5/10，JSON direction 误标 long，实测为空头勺底收拢 74.8%，M1 J==0 命中，反抽 +4.19A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0635",
+      "role": "core_target",
+      "summary": "SH701 15m 空头急跌勺底（MA5/10，JSON direction 误标 long，实测为空头勺底收拢 56.8%，M1 J==0 命中，反抽 +2.50A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0637",
+      "role": "core_target",
+      "summary": "棕榈油 1d 空头急跌勺底（MA5/10，JSON direction 误标 long，实测为空头勺底收拢 87.9%，M1 J==0 命中，假破后大反抽 +4.74A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0640",
+      "role": "core_target",
+      "summary": "生猪 s30m 空头急跌勺底（MA5/10，JSON direction 误标 long，实测为空头勺底收拢 85.0%，M1 J==0 命中，假破后反抽 +3.84A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0642",
+      "role": "core_target",
+      "summary": "SA701 1d 空头急跌勺底（MA5/10，收拢 37.9%，M1 J==0 命中，微破 -0.04A 后反抽 +2.80A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0643",
+      "role": "core_target",
+      "summary": "SH701 1d 空头急跌勺底（MA5/10，收拢 52.2%，M1 J==0 命中，后 15K 无新低反抽 +1.71A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0644",
+      "role": "core_target",
+      "summary": "SH701 2d 空头急跌勺底（MA5/10，收拢 37.5%，M1 J==0 命中，后 15K 无新低反抽 +1.33A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0645",
+      "role": "core_target",
+      "summary": "生猪 s120m 空头急跌勺底（MA5/10，与 S-0640 同簇，收拢 38.3%，M1 J==0 命中，后 15K 无新低大反抽 +5.24A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0646",
+      "role": "core_target",
+      "summary": "菜油 240m 空头急跌勺底（MA5/10，收拢 75.9%，M1 J==0 命中；队列 #4 锚点；后 15K 无新低反抽 +4.34A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0647",
+      "role": "core_target",
+      "summary": "烧碱 2d 空头急跌勺底（MA5/10，收拢 74.2%，M1 J==0 命中，后 15K 无新低横盘反抽 +1.25A）"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0013",
+      "role": "library_extra_hit",
+      "summary": "STR-V2-0014 全库扫描额外 J±1 同族命中样本"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0015",
+      "role": "library_extra_hit",
+      "summary": "STR-V2-0014 全库扫描额外 J±1 同族命中样本"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0029",
+      "role": "library_extra_hit",
+      "summary": "STR-V2-0014 全库扫描额外 J±1 同族命中样本"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0030",
+      "role": "library_extra_hit",
+      "summary": "STR-V2-0014 全库扫描额外 J±1 同族命中样本"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0455",
+      "role": "library_extra_hit",
+      "summary": "STR-V2-0014 全库扫描额外 J±1 同族命中样本"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0502",
+      "role": "library_extra_hit",
+      "summary": "STR-V2-0014 全库扫描额外 J±1 同族命中样本"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0504",
+      "role": "library_extra_hit",
+      "summary": "STR-V2-0014 全库扫描额外 J±1 同族命中样本"
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0636",
+      "role": "library_extra_hit",
+      "summary": "STR-V2-0014 全库扫描额外 J±1 同族命中样本"
+    }
+  ],
+  "negative_samples": [
+    {
+      "card_id": "R168_Spoon_SHFE_ru_120m_1773871200_short",
+      "queue_idx": 10,
+      "rating": "not_good",
+      "reason": "仅单根反弹擦边过 30.3% 收拢线且 MA5 累计净位移仅 2.97 ATR，未形成连续减速勺底（ZPJ 评语：ma5 的这种走势和 ma10 拉的不够开，没能形成比较标准的勺子）"
+    },
+    {
+      "card_id": "R168_Spoon_SHFE_sn_10m_1774050000_long",
+      "queue_idx": 15,
+      "rating": "not_good",
+      "reason": "MA5 金叉 MA10 仅 5 根且均线净推进仅 1.90 ATR，MA10 刚上穿 MA20，属第 1 小波起爆回调入场点而非衰竭（ZPJ 评语：形态 ok，但是上涨太短，这里范围是个多头入场点）"
+    },
+    {
+      "card_id": "R168_Spoon_CFFEX_IM_240m_1783670400_short",
+      "queue_idx": 20,
+      "rating": "not_good",
+      "reason": "MA5 累计净下跌仅 2.72 ATR 且 MA10 刚死叉 MA20，本级别属于趋势启动中继换挡（ZPJ 评语：前期下跌的不太多，在这个级别上属于中继）"
+    },
+    {
+      "card_id": "R168_Spoon_SHFE_ni_30m_1763679600_short",
+      "queue_idx": 24,
+      "rating": "not_sure",
+      "reason": "跨级别换挡边界：22:00 MA3 先成勺提示短线减仓，23:00~23:30 因外层 MA10-MA20 持续稳定发散形成中继二次空单入场点，MA5 未形成标准勺子"
+    }
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run168_ma_spoon_exhaust_exit_r1.judgments.jsonl"
+  ],
+  "judgments_jsonl": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run168_ma_spoon_exhaust_exit_r1.judgments.jsonl"
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run168_ma_spoon_exhaust_exit_r1.json",
+    "e08_backtest/runs/2026-11-21_168_ma_spoon_exhaust_exit_r1_ag_explore/workbench_queue_run168_exit_r1.json",
+    "e08_backtest/runs/2026-11-21_168_ma_spoon_exhaust_exit_r1_ag_explore/queue_manifest_r1.json"
+  ]
+}

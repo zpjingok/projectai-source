@@ -1,0 +1,229 @@
+{
+  "run_id": 169,
+  "run_dir": "e08_backtest/runs/2026-11-21_169_ma102035_pure_sma_r2_ag_explore",
+  "topic": "F3_PureSMA_v2 四线 MA(5,10,20,35) 三阶段耦合纯 SMA 零魔数算子（M1_Coupled4Line_SMA）与 12 样本逐根解析及第 2 轮看图队列",
+  "formula_entry": {
+    "script": "e08_backtest/runs/2026-11-21_169_ma102035_pure_sma_r2_ag_explore/run169_ma102035_pure_sma_r2_explore.py",
+    "script_sha12": "7676df3c6bd3",
+    "core_functions": [
+      "scan_f3_pure_sma(o, h, l, c, atr, sma_dict, tick, triad=(10, 20, 35), variant='Coupled4Line', min_j=0)",
+      "diagnose_m1_rejection"
+    ],
+    "selected_variant": "M1_Coupled4Line_SMA",
+    "unselected_variants": [
+      "M2_StrictRoundAll_SMA",
+      "M3_Secant4Line_SMA"
+    ]
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "碳酸锂 s60m 多头四线耦合标准重启（Run 169 第 2 轮队列锚点 #01，J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0622",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "纸浆 3m 多头深回穿中线、中线借力加速重启（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0628",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "OILUSD 3m 空头紧凑回踩 PinBar 启动（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0625",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 120m 空头浅减速启动（Run 169 第 2 轮队列锚点 #02，J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0623",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 120m 空头弯谷回踩重启（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0624",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "中证 1000 2d 空头紧凑 2 根回调重启（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0476",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "烧碱 2d 空头深回踩等待慢线顺排重启（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0388",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "菜籽油 s60m 空头大拉开后弯谷重启（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0638",
+      "triad": "10-20-35",
+      "role": "core_positive",
+      "note": "碳酸锂 15m 多头极浅回调重启（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0060",
+      "triad": "10-20-35",
+      "role": "rescued_positive",
+      "note": "纯碱 1d 空头复查样本：本轮经短浅 S 末端收圆与阶段 2 约束从提前 2 根救回至精确 [0]（2026-10-12）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0641",
+      "triad": "10-20-35",
+      "role": "rescued_duplicate_positive",
+      "note": "纯碱 1d 空头（S-0060 物理同事件复本，精确 [0] 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0607",
+      "triad": "5-10-20",
+      "role": "cross_scale_positive",
+      "note": "焦煤 15m 多头跨刻度 MA(5,10,20) 验证（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0005",
+      "triad": "5-10-20",
+      "role": "cross_scale_positive",
+      "note": "碳酸锂 240m 多头跨刻度 MA(5,10,20) 验证（J==0 命中）。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0639",
+      "triad": "35-50-60",
+      "role": "cross_scale_positive",
+      "note": "烧碱 s60m 空头跨刻度 MA(35,50,60) 验证（窗内命中）。"
+    }
+  ],
+  "negative_samples": [
+    {
+      "card_id": "R166_PureSMA_DCE_p_5m_1792578600_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@DCE.p",
+      "timeframe": "5m",
+      "direction": "long",
+      "signal_dt": "2026-10-21 10:30",
+      "rating": "not_good",
+      "failure_reason": "stage3_pinbar_or_fast_dvf_neg：PinBar 触发时快线斜率仍在减速，且 MA5/MA10 配合失真。"
+    },
+    {
+      "card_id": "R166_PureSMA_SHFE_br_10m_1789481400_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@SHFE.br",
+      "timeframe": "10m",
+      "direction": "short",
+      "signal_dt": "2026-09-15 14:10",
+      "rating": "not_good",
+      "failure_reason": "stage3_extended_vanguard_nonpos：延长回调触发根前锋线 MA3/MA5 尚未同步转正。"
+    },
+    {
+      "card_id": "R166_PureSMA_SHFE_sp_60m_1737752400_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@SHFE.sp",
+      "timeframe": "60m",
+      "direction": "long",
+      "signal_dt": "2025-01-24 21:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_w_double_valley_fail：阶段 2 快线走出双负谷（W 形坑洼），ZPJ 批注“快线这种走势不好”。"
+    },
+    {
+      "card_id": "R166_PureSMA_DCE_jm_120m_1770667200_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "120m",
+      "direction": "short",
+      "signal_dt": "2026-02-09 20:00",
+      "rating": "not_good",
+      "failure_reason": "stage1_post_peak_surge_arch_fail：阶段 1 峰后二次暴冲坑洼，中线 MA20 不平稳。"
+    },
+    {
+      "card_id": "R166_PureSMA_DCE_jm_10m_1767091800_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "10m",
+      "direction": "long",
+      "signal_dt": "2025-12-30 10:50",
+      "rating": "not_good",
+      "failure_reason": "stage2_extended_shallow_parallel_fail：延长浅回调阶段 MA10/MA20 平行粘滞、中线不平稳持续。"
+    },
+    {
+      "card_id": "R166_PureSMA_DCE_jm_15m_1780999200_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "15m",
+      "direction": "short",
+      "signal_dt": "2026-06-09 10:00",
+      "rating": "not_good",
+      "failure_reason": "stage1_duration_gt_f_plus_u2：阶段 1 过长（s1=16 > f+u2=15）配极短回调（s2=2）。"
+    },
+    {
+      "card_id": "R166_PureSMA_GFEX_lc_30m_1750928400_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@GFEX.lc",
+      "timeframe": "30m",
+      "direction": "long",
+      "signal_dt": "2025-06-26 09:00",
+      "rating": "not_good",
+      "failure_reason": "stage1_post_peak_surge_arch_fail：阶段 1 速度单拱破坏，峰后出现大幅二次反弹。"
+    },
+    {
+      "card_id": "R166_PureSMA_INE_sc_60m_1753218000_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "60m",
+      "direction": "short",
+      "signal_dt": "2025-07-22 21:00",
+      "rating": "not_good",
+      "failure_reason": "stage1_post_peak_surge_arch_fail：中线与快线凌乱，阶段 1 非单拱流畅展开。"
+    },
+    {
+      "card_id": "R166_PureSMA_SHFE_br_240m_1785484800_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@SHFE.br",
+      "timeframe": "240m",
+      "direction": "short",
+      "signal_dt": "2026-07-31 08:00",
+      "rating": "not_good",
+      "failure_reason": "stage1_short_shallow_round_fail：短浅 S 在 t_pk 末端未收圆（dg_end_ratio=0.773 > 0.5）。"
+    },
+    {
+      "card_id": "R166_PureSMA_CZCE_OI_1d_1779235200_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "1d",
+      "direction": "long",
+      "signal_dt": "2026-05-20 00:00",
+      "rating": "not_good",
+      "failure_reason": "time_ratio_s2_too_long_vs_s1：短拉配过长回调（s1=4, s2=8），MA35 弧形下跌、MA10 持续向下。"
+    },
+    {
+      "card_id": "R166_PureSMA_SHFE_ao_2d_1760313600_short",
+      "source_queue": "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json",
+      "symbol": "KQ.i@SHFE.ao",
+      "timeframe": "2d",
+      "direction": "short",
+      "signal_dt": "2025-10-13 00:00",
+      "rating": "not_good",
+      "failure_reason": "stage2_extended_shallow_parallel_fail：快线与中线几乎平行（平行轨道范畴，非本模型目标）。"
+    }
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run165_f3_ma102035_onset_r1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run159_f2_pure_2ma_round1.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run160_f2v2_3pairs_round2.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run161_f2v3_2pairs_round3.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run162_f2v4_2pairs_w1_round4.judgments.jsonl",
+    "strategy-research-v2/MR-模型复盘/research_queues/run163_f2v5_2pairs_w1_round5.judgments.jsonl"
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run169_f3_pure_sma_ma102035_r2.json",
+    "strategy-research-v2/MR-模型复盘/research_queues/run166_f3_pure_sma_ma102035_r1.json"
+  ]
+}
