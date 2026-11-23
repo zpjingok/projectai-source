@@ -590,3 +590,16 @@ A/B实现及review修复已完成并冻结；Astra最终复核完成，主计算
 - 现在收藏入口直接请求单卡端点，设置 `state.on=false` 后先调用 `applyMode()` 恢复普通行情布局，再用 `openCard(cardId, {guarded:true, keepRightPane:true})` 把卡片微周期冻结行情载入主图。右栏仍保持收藏夹，普通信号队列流程不变。
 - 验证：`test_favorites.cjs`、`test_frontend.cjs`、`test_model_review_frontend.cjs` 与 `git diff --check` 通过。浏览器复验本轮未执行，之前 CUA 标签已脱离当前控制通道；正式页面刷新后可验证。
 
+## 2026-11-22 收藏样本后续行情与导出
+
+- `research-ui/static/app.js` 收藏样本复用原样本冻结预览，随后在只读图中加载同合约/周期当前 K 线，按样本时点定位；最近样本先请求末尾 2000 根，锚点不在窗口时回退全量。进入编辑仍读取完整冻结数据。`research-ui/static/favorites.js` 新增“导出选中样本”按钮。
+- `research-ui/favorites.py` 与 `research-ui/server.py` 新增 `POST /api/favorites/export`，只接受已收藏且勾选的样本，每次返回一个 ZIP，包含源样本及修订、冻结数据对象、关联证据、行情源 CSV 和清单。缺失或项目外路径时明确失败，不静默漏文件。
+- 浏览器在旧后端下已核对 `STR-V2-0012/S-0607` 的 15m 图到 2026-11-20 22:45、8835 根，机器信号标记可见。`test_favorites.py` 6 项、`test_favorites.cjs`、`test_frontend.cjs`、`git diff --check` 通过；真实 S-0607 单样本 ZIP 9 文件、1 个 CSV、1 个冻结对象，ZIP 完整性通过。末尾 2000 根接口已隔离测试，正式 8780 待重启验收。
+- 正式 8780 后端未重启；前端刷新可见新按钮和行情续段，导出需 ZPJ 保存草稿后重启研究台。未提交 Git。
+
+## 2026-11-22 MT4 行情首屏提速
+
+- 原因：USDCNH 15m 冷读取约 8.2 秒，其中全市场 inventory 约 3.6 秒；全量 JSON 约 42.6 MB。持续更新的 SQLite 会令内存缓存失效。收藏卡后续行情也会受到全量读取影响。
+- `research-ui/data_adapter.py`：MT4 图表直接定位统一 SQLite，尾窗查询仅取最近 2000 根加 MA600 预热；完整历史仍走原有全量读取。`research-ui/server.py`：`/api/bars?tail=2000` 对 MT4 使用定向查询，完整及预览 JSON 分开缓存。`research-ui/static/app.js`：MT4 普通切换先画最近行情；按钮及旧时间跳转读回全量。服务端保存样本仍取完整行情版本。
+- 独立进程实测：USDCNH 15m 尾窗 0.064 秒、全量 1.189 秒（原全市场扫描路径冷读取约 8.2 秒）；末尾 2000 根及均线与完整行情逐根一致。隔离 8799 浏览器：USDCNH 15m 约 0.65 秒出图，完整历史按钮约 1.21 秒；`STR-V2-0012/S-0654` 收藏跳转约 0.45 秒。正式 8780 未重启；隔离服务已关闭。
+

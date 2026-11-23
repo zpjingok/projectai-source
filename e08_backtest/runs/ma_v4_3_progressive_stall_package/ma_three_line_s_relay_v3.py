@@ -1,0 +1,958 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+STR-V2-0012 · 双反向弯弧四阶段 S 形态识别器 (V4.2 · 动态留白耦合 + 双弯弧曲率衔接版)
+========================================================================================
+默认适用均线组：MA10 - MA20 - MA35（自动挂载超快线 MA5 与先行交叉线 MA3；支持切换其他周期组）。
+
+核心几何与物理体系（100% 严格因果 <= j，零未来函数，100% 多空完全镜像对称）：
+1. 四阶段时间区间魔数 []（针对 MA10-20-35）：
+   - 1-1 主拉升加速期 L1_1 : [4, 9] 根（浅蓝线 MA5 顺畅拉开，达峰前中途掉速比 <= 0.18）
+   - 1-2 逐步失速期 L1_2   : [3, 8] 根（众数 5 根；MA5 先收敛，MA10 维持正斜率缓步递减）
+   - 阶段 1 总长 L1        : [9, 14] 根（阶段 1 整体 MA5 斜率单峰多余折返比 <= 1.70）
+   - 阶段 2 回调期 L2      : [4, 8] 根（二阶段 >= 4 根，确保双反向弯弧完整舒展；可通过 --min-l2 调整）
+   - 全波段总长 L_total    : [13, 20] 根（完整装入 MA20 窗口，保证二阶段绿线均速快于一阶段）
+
+2. 动态拉幅-时长耦合的回调留白底线（dyn_cush_min）：
+   - 一阶段快中线拉得越大 (pull_mult = G_peak / ref_gap) 或时间越长 (L1_bg)，回调越不能太深；
+   - 一阶段拉得温和紧凑 (pull_mult <= 1.85 且 L1_bg <= 7，如 S-0622)，甚至轻触中线 MA20 也没事！
+     dyn_cush_min = clip(-0.15 + 0.11*(pull_mult - 1.80) + 0.035*(L1_bg - 7), -0.15, 0.30)
+
+3. 双反向弯弧（1-2↔2 压顶弯弧 Arc1  vs  2↔3 反向翘头弯弧 Arc2）曲率与衔接度量：
+   - 第一弯弧 Arc1 (曲率 kappa1 < 0)：衡量从快线斜率峰值点 i_pk 到二阶段腰部点 i_w 的归一化转角
+     arc1_turn、平均曲率 |kappa1|、多棒均匀圆润度 arc1_roundness (拒绝单棒死折角) 与上拱弦弓高 sag1；
+   - 第二弯弧 Arc2 (反向曲率 kappa2 > 0)：利用两步零未来函数平盘扣抵速率 (hat_v10_1, hat_v10_2)
+     闭合翘头弧尾，衡量反向转角 arc2_turn、平均反向曲率 kappa2 与下凹反向弦弓深 sag2；
+   - 双弧曲率对称衔接比 arc_kappa_ratio = kappa2 / |kappa1| in [0.35, 1.80]（1.0 为完美对称 S），
+     叠加稳定上推的中线 MA20 与慢线 MA35，精准刻画肉眼和谐好看的完整 S 形态。
+"""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
+from typing import Iterable, List, Optional, Sequence, Tuple
+
+import numpy as np
+import pandas as pd
+
+
+# ==============================================================================
+# 0. 默认周期映射与配置参数 (V4.2 双反向弯弧 + 动态留白耦合基座)
+# ==============================================================================
+
+def default_bg_period(fast_period: int, slow_period: int) -> int:
+    """给定快慢均线周期，返回默认第三条背景均线周期（10-20 -> 35）。"""
+    pair = (int(fast_period), int(slow_period))
+    mapping = {
+        (5, 10): 20,
+        (10, 20): 35,
+        (20, 35): 50,
+        (20, 40): 60,
+        (35, 50): 60,
+        (35, 60): 90,
+        (60, 120): 250,
+    }
+    if pair in mapping:
+        return mapping[pair]
+    return max(slow_period + 5, int(round(slow_period * 1.75)))
+
+
+@dataclass(frozen=True)
+class ThreeLineRelayConfig:
+    fast_period: int = 10
+    slow_period: int = 20
+    bg_period: Optional[int] = None
+
+    # 第三阶段进入模式开关（默认最新两层提前判断；classic 可一键还原旧版谷底后 2 根确认）
+    stage3_mode: str = "tiered_adaptive"
+
+    # === 四阶段与双弯弧横跨时间区间魔数 []（针对 MA10-20-35 归纳）===
+    l1_1_range: Tuple[int, int] = (4, 9)           # 1-1 主拉升加速期 [4, 9] 根
+    l1_2_range: Tuple[int, int] = (3, 8)           # 1-2 逐步失速期 [3, 8] 根（众数 5 根）
+    l1_total_range: Tuple[int, int] = (9, 14)      # 阶段 1 总根数 [9, 14] 根
+    l2_range: Tuple[int, int] = (3, 8)             # 阶段 2 回调期 [3, 8] 根（三线常规 >=4 根；若为 3 根须满足 1-2+2 >= 6 根）
+    l2_std_crown_min: int = 4                      # 标准三线皇冠二阶段下限 4 根（或 1-2+2 >= 6 且双弧跨度 >= 9）
+    l2_std_crown_max: int = 6                      # 大幅拉开型皇冠二阶段上限 6 根（温和拉升轻触中线型允许至 8 根）
+    l12_plus_l2_range: Tuple[int, int] = (6, 14)   # 【1-2 + 2 阶段合计区间】= [6, 14] 根（三线核心带 [8, 14]，中位数 11 根）
+    dual_arc_span_range: Tuple[int, int] = (8, 16) # 【两反向弯弧完整横跨区间】(i_pk -> j) = [8, 16] 根（局部双弯核至少 >= 5 根）
+    ltot_range: Tuple[int, int] = (13, 20)         # 全波段总跨度 [13, 20] 根（完整装入 MA20 记忆窗）
+
+    # === 阶段时长比例魔数 [] ===
+    ratio_12_11_range: Tuple[float, float] = (0.35, 2.05)
+    ratio_2_1_range: Tuple[float, float] = (0.26, 0.85)
+    ratio_2_1_std_crown_max: float = 0.56
+
+    # === 超快线 MA5 一阶段顺畅度与二阶段真穿线回踩魔数 ===
+    min_er_5_pull: float = 0.85
+    max_ma5_pullup_predip: float = 0.18
+    max_ma5_stage1_wiggle: float = 1.70
+    max_v10_stall_end_ratio: float = 0.65
+    max_v10_12_tail_rebound: float = 0.035      # 1-2 终点斜率相对 1-2 最低斜率最大允许反弹比（滤除失速后又二次加速如 S-0678/S-0679）
+    min_sag_12_arch: float = 0.10               # 1-2 阶段 [t5p..tp+1] 蓝线相对直弦最小上拱弓高比（滤除 1-2 段 MA10 笔直硬插如 S-0679）
+    min_ma5_stall_bar_frac: float = 0.60
+    g5_dip_range: Tuple[float, float] = (-0.55, -0.03)
+    g5_dip_crown_range: Tuple[float, float] = (-0.49, -0.04)
+    max_g5_trigger_ratio: float = 0.30
+    min_er_g5_down: float = 0.65
+
+    # === 动态拉幅-时长耦合留白参数 ===
+    bulge_coeff: float = 0.28
+    min_hist_gap_mult: float = 0.90
+    dyn_cush_floor: float = -0.15              # 拉幅温和紧凑时最低允许轻触/贴吻中线 (-0.15)
+    dyn_cush_ceil: float = 0.30                # 拉幅巨大且时间长时要求高位浅回调底线 (+0.30)
+    dyn_cush_pull_slope: float = 0.11          # 每超 1.80 倍基准间距抬高留白底线的斜率
+    dyn_cush_len_slope: float = 0.035          # 每超 7 根蓝绿拉升时长抬高留白底线的斜率
+
+    # === 双反向弯弧 (Arc1: 1-2↔2 压顶弧  vs  Arc2: 2↔3 反向翘头弧) 对称与圆润魔数 ===
+    arc1_turn_range: Tuple[float, float] = (2.20, 9.00)     # 第一弯弧相对中线速度转角区间
+    min_arc2_turn: float = 0.50                             # 第二弯弧反向翘头最小转角
+    arc_kappa_ratio_range: Tuple[float, float] = (0.25, 2.10)        # 双弯弧反向曲率比宽口径
+    arc_kappa_crown_range: Tuple[float, float] = (0.35, 1.80)        # 皇冠级双弯弧反向曲率对称比
+    min_arc1_roundness: float = 0.50                        # 第一弯弧多棒均匀圆润度下限
+    min_arc1_crown_roundness: float = 0.56                  # 皇冠级第一弯弧圆润度下限
+    min_sag1_crown: float = 0.28                            # 皇冠级第一弯弧弦弓高下限
+    min_sag2_crown: float = 0.03                            # 皇冠级第二弯弧反向弦弓深下限
+
+    # === 三线波浪承托魔数 ===
+    raw_waist_range: Tuple[float, float] = (-0.40, 0.06)
+    max_stage2_mean_v10_ratio: float = 0.20
+    min_open_er: float = 0.80
+    min_open_bg_er: float = 0.75
+    min_close_er: float = 0.78
+    min_down_smooth: float = 0.65
+    min_turn_smooth: float = 0.72
+    max_slow_cv: float = 0.58
+    min_slow_keep_ratio: float = 0.38
+    min_v20_stage2_accel: float = 1.05
+    min_bg3_over_v20: float = 0.12
+
+    def resolved_bg_period(self) -> int:
+        if self.bg_period is not None and self.bg_period > self.slow_period:
+            return int(self.bg_period)
+        return default_bg_period(self.fast_period, self.slow_period)
+
+    def aux_periods(self) -> Tuple[int, int]:
+        p_l1 = max(2, int(round(0.3 * self.fast_period)))
+        p_u5 = max(p_l1 + 1, int(round(0.5 * self.fast_period)))
+        return p_l1, p_u5
+
+    def scaled_ranges(self) -> dict:
+        scale = float(self.fast_period) / 10.0
+        gamma = float(self.slow_period) / float(self.fast_period)
+        if self.fast_period <= 1 or self.slow_period <= self.fast_period:
+            raise ValueError(f"要求 1 < fast_period < slow_period，当前为 ({self.fast_period}, {self.slow_period})")
+
+        def _sc(rng: Tuple[int, int], lo_floor: int = 2) -> Tuple[int, int]:
+            a = max(lo_floor, int(round(rng[0] * scale)))
+            b = max(a + 1, int(round(rng[1] * scale)))
+            return (a, b)
+
+        return {
+            "scale": scale,
+            "gamma": gamma,
+            "l1_1": _sc(self.l1_1_range, 3),
+            "l1_2": _sc(self.l1_2_range, 2),
+            "l1_tot": _sc(self.l1_total_range, 6),
+            "l2": _sc(self.l2_range, 3),
+            "l2_std_crown_min": max(3, int(round(self.l2_std_crown_min * scale))),
+            "l2_std_crown_max": max(4, int(round(self.l2_std_crown_max * scale))),
+            "l12_l2": _sc(self.l12_plus_l2_range, 5),
+            "dual_arc": _sc(self.dual_arc_span_range, 6),
+            "ltot": _sc(self.ltot_range, 10),
+            "k_conf": max(2, int(round(2 * np.sqrt(scale)))),
+            "lookback": max(20, int(round(50 * scale))),
+        }
+
+
+# ==============================================================================
+# 1. 严格因果 SMA 与多步零未来函数平盘扣抵算子
+# ==============================================================================
+
+def _is_truthy_gap(val: object) -> bool:
+    if val is None or (isinstance(val, float) and np.isnan(val)):
+        return False
+    if isinstance(val, (bool, np.bool_)):
+        return bool(val)
+    if isinstance(val, (int, np.integer, float, np.floating)):
+        return float(val) != 0.0
+    return str(val).strip().lower() in ("true", "1", "yes", "t")
+
+
+def compute_gap_reset_sma(
+    close: np.ndarray,
+    period: int,
+    gap_before: Optional[np.ndarray] = None,
+    is_complete: Optional[np.ndarray] = None,
+) -> np.ndarray:
+    n = len(close)
+    out = np.full(n, np.nan, dtype=float)
+    buf: List[float] = []
+    for i in range(n):
+        if gap_before is not None and i > 0 and _is_truthy_gap(gap_before[i]):
+            buf.clear()
+        if is_complete is not None and not _is_truthy_gap(is_complete[i]):
+            continue
+        c = float(close[i])
+        if np.isnan(c):
+            buf.clear()
+            continue
+        buf.append(c)
+        if len(buf) > period:
+            buf.pop(0)
+        if len(buf) == period:
+            out[i] = float(np.mean(buf))
+    return out
+
+
+def compute_flat_deduct_velocity(
+    c_sgn: np.ndarray,
+    period: int,
+    gap_prefix: np.ndarray,
+    step_ahead: int = 1,
+) -> np.ndarray:
+    """
+    严格因果“平盘扣抵”第 step_ahead 步预判速率算子（100% 零未来函数）：
+      假设未来收盘价维持当根收盘价 C_j 不变，则第 step_ahead 步均线变化率精确为：
+      hat_v_P^{(m)}(j) = (c_sgn[j] - c_sgn[j - P + m]) / P   (1 <= m < P)
+    仅读取 <= j 的历史已收盘价，绝不触碰 j 之后任何数据。
+    """
+    n = len(c_sgn)
+    out = np.full(n, np.nan, dtype=float)
+    if period <= step_ahead or step_ahead < 1 or n < period:
+        return out
+    idx = np.arange(period - step_ahead, n)
+    prev = idx - period + step_ahead
+    no_gap = (gap_prefix[idx] - np.where(prev > 0, gap_prefix[prev - 1], 0)) == 0
+    valid = no_gap & (~np.isnan(c_sgn[idx])) & (~np.isnan(c_sgn[prev]))
+    out[idx[valid]] = (c_sgn[idx[valid]] - c_sgn[prev[valid]]) / float(period)
+    return out
+
+
+# ==============================================================================
+# 2. 双反向弯弧四阶段主识别引擎
+# ==============================================================================
+
+GRADE_RANK = {"OK": 1, "GOOD": 2, "BEST": 3, "CROWN_BEST": 4}
+
+
+def recognize_three_line_s_relay(
+    df: pd.DataFrame,
+    config: Optional[ThreeLineRelayConfig] = None,
+    directions: Iterable[str] = ("long", "short"),
+    min_grade: str = "OK",
+    only_cascade: bool = False,
+) -> pd.DataFrame:
+    cfg = config or ThreeLineRelayConfig()
+    if cfg.stage3_mode not in ("tiered_adaptive", "classic"):
+        raise ValueError(f"stage3_mode 仅支持 'tiered_adaptive' 或 'classic'，当前为 {cfg.stage3_mode}")
+
+    p_bg = cfg.resolved_bg_period()
+    p_l1, p_u5 = cfg.aux_periods()
+    sr = cfg.scaled_ranges()
+    scale, gamma = sr["scale"], sr["gamma"]
+    L1_1_R, L1_2_R, L1_TOT_R = sr["l1_1"], sr["l1_2"], sr["l1_tot"]
+    L2_R, L2_CROWN_MIN, L2_STD_CROWN_MAX, L12_L2_R, DUAL_ARC_R, LTOT_R = sr["l2"], sr["l2_std_crown_min"], sr["l2_std_crown_max"], sr["l12_l2"], sr["dual_arc"], sr["ltot"]
+    k_conf, lookback = sr["k_conf"], sr["lookback"]
+
+    n = len(df)
+    if n == 0:
+        return pd.DataFrame()
+
+    gap_col = df["gap_before"].values if "gap_before" in df.columns else None
+    comp_col = df["is_complete"].values if "is_complete" in df.columns else None
+    close_raw = df["close"].astype(float).values
+
+    def _get_ma(p: int) -> np.ndarray:
+        col = f"ma{p}"
+        if col in df.columns and df[col].notna().any():
+            return df[col].astype(float).values
+        return compute_gap_reset_sma(close_raw, p, gap_col, comp_col)
+
+    ma3 = _get_ma(p_l1)
+    ma5 = _get_ma(p_u5)
+    ma10 = _get_ma(cfg.fast_period)
+    ma20 = _get_ma(cfg.slow_period)
+    ma35 = _get_ma(p_bg)
+
+    gap_flags = (
+        np.array([_is_truthy_gap(v) for v in gap_col], dtype=bool)
+        if gap_col is not None
+        else np.zeros(n, dtype=bool)
+    )
+    gap_prefix = np.cumsum(gap_flags.astype(int))
+
+    ref_gap = pd.Series(np.abs(ma10 - ma20)).rolling(lookback, min_periods=12).median().values
+    ts_col = (
+        df["source_time"].values
+        if "source_time" in df.columns
+        else (df["time"].values if "time" in df.columns else np.arange(n))
+    )
+
+    w_chord = max(2, int(cfg.fast_period // 8))
+    min_rank = GRADE_RANK.get(min_grade.upper(), 1)
+    candidates: List[dict] = []
+    start_j = max(cfg.slow_period + 10, LTOT_R[0] + 4)
+
+    for direction in directions:
+        if direction not in ("long", "short"):
+            raise ValueError(f"未知方向: {direction}")
+        sgn = 1.0 if direction == "long" else -1.0
+
+        c_sgn = sgn * close_raw
+        F3, U5, F10, S20, Y35 = sgn * ma3, sgn * ma5, sgn * ma10, sgn * ma20, sgn * ma35
+
+        G3_5 = F3 - U5
+        G5_10 = U5 - F10
+        G10_20 = F10 - S20
+        K10_35 = F10 - Y35
+        H20_35 = S20 - Y35
+
+        v3 = np.diff(F3, prepend=np.nan)
+        v5 = np.diff(U5, prepend=np.nan)
+        v10 = np.diff(F10, prepend=np.nan)
+        v20 = np.diff(S20, prepend=np.nan)
+        v35 = np.diff(Y35, prepend=np.nan)
+
+        dG3_5 = v3 - v5
+        dG5_10 = v5 - v10
+        dG10_20 = v10 - v20
+        dK10_35 = v10 - v35
+        dH20_35 = v20 - v35
+
+        v10_c = pd.Series(v10).rolling(w_chord, min_periods=1).mean().values
+        v20_c = pd.Series(v20).rolling(w_chord, min_periods=1).mean().values
+
+        hat_v3 = compute_flat_deduct_velocity(c_sgn, p_l1, gap_prefix, 1)
+        hat_v5 = compute_flat_deduct_velocity(c_sgn, p_u5, gap_prefix, 1)
+        hat_v10_1 = compute_flat_deduct_velocity(c_sgn, cfg.fast_period, gap_prefix, 1)
+        hat_v10_2 = compute_flat_deduct_velocity(c_sgn, cfg.fast_period, gap_prefix, 2)
+        hat_dG3_5 = hat_v3 - hat_v5
+
+        for j in range(start_j, n):
+            if np.isnan(G10_20[j]) or np.isnan(Y35[j]) or np.isnan(ref_gap[j]) or ref_gap[j] <= 1e-12:
+                continue
+            if (
+                np.isnan(G3_5[j])
+                or np.isnan(G5_10[j])
+                or np.isnan(hat_v10_1[j])
+                or np.isnan(hat_v10_2[j])
+                or np.isnan(hat_dG3_5[j])
+            ):
+                continue
+
+            # ------------------------------------------------------------------
+            # Step 1: 定位拱顶 tp 与谷底 tb（二阶段 >= 4 根，保证双弯弧充分舒展）
+            # ------------------------------------------------------------------
+            if cfg.stage3_mode == "classic":
+                tb = j - k_conf
+                if tb < 10 or dG10_20[tb] > 0.0 or not np.all(dG10_20[tb + 1 : j + 1] > 0.0):
+                    continue
+                p_lo, p_hi = max(5, tb - L2_R[1]), tb - L2_R[0]
+                if p_hi < p_lo or np.all(np.isnan(G10_20[p_lo : p_hi + 1])):
+                    continue
+                tp = p_lo + int(np.nanargmax(G10_20[p_lo : p_hi + 1]))
+                if G10_20[tp] <= 0.0 or G10_20[tp] < np.nanmax(G10_20[tp : tb + 1]):
+                    continue
+            else:
+                p_lo = max(6, j - L2_R[1])
+                p_hi = j - L2_R[0]
+                if p_hi < p_lo or np.all(np.isnan(G10_20[p_lo : p_hi + 1])):
+                    continue
+                tp = p_lo + int(np.nanargmax(G10_20[p_lo : p_hi + 1]))
+                if G10_20[tp] <= 0.0 or G10_20[tp] < np.nanmax(G10_20[tp : j + 1]):
+                    continue
+                tb = tp + 1 + int(np.nanargmin(G10_20[tp + 1 : j + 1]))
+                if j - tb > k_conf:
+                    continue
+
+            L2 = (tb - tp) if cfg.stage3_mode == "classic" else (j - tp)
+            if not (L2_R[0] <= L2 <= L2_R[1]):
+                continue
+
+            # ------------------------------------------------------------------
+            # Step 2: 拆分阶段 1 为【1-1 主拉升 [t_start..t5p]】与【1-2 逐步失速 [t5p+1..tp]】
+            # ------------------------------------------------------------------
+            g5_lo = max(3, tp - L1_2_R[1])
+            g5_hi = tp - L1_2_R[0]
+            if g5_hi < g5_lo or np.all(np.isnan(G5_10[g5_lo : g5_hi + 1])):
+                continue
+            t5p = g5_lo + int(np.nanargmax(G5_10[g5_lo : g5_hi + 1]))
+            if G5_10[t5p] < np.nanmax(G5_10[t5p : tp + 1]):
+                continue
+            L1_2 = tp - t5p
+            if not (L1_2_R[0] <= L1_2 <= L1_2_R[1]) or G5_10[t5p] <= 0.0:
+                continue
+
+            t_start: Optional[int] = None
+            scan_s_lo = max(2, t5p - L1_1_R[1] + 1)
+            for cand in range(t5p, scan_s_lo - 1, -1):
+                if np.isnan(G5_10[cand - 1]):
+                    break
+                if G5_10[cand - 1] <= 0.0 < G5_10[cand]:
+                    t_start = cand
+                    break
+                if G5_10[cand] > 0.0 and dG5_10[cand - 1] <= 0.0 < dG5_10[cand] and (t5p - cand + 1) >= L1_1_R[0]:
+                    t_start = cand
+                    break
+            if t_start is None:
+                continue
+
+            t10_0: Optional[int] = None
+            for cand in range(tp - 1, max(2, t_start - 2) - 1, -1):
+                if np.isnan(G10_20[cand - 1]):
+                    break
+                if G10_20[cand - 1] <= 0.0 < G10_20[cand]:
+                    t10_0 = cand
+                    break
+                if (
+                    G10_20[cand] > 0.0
+                    and dG10_20[cand - 1] <= 0.0 < dG10_20[cand]
+                    and (tp - cand + 1) >= max(4, int(round(5 * scale)))
+                ):
+                    t10_0 = cand
+                    break
+            if t10_0 is None:
+                continue
+
+            first_idx = min(t_start, t10_0)
+            if (gap_prefix[j] - gap_prefix[first_idx - 1]) > 0:
+                continue
+            if np.any(np.isnan(F10[first_idx - 1 : j + 1])) or np.any(np.isnan(S20[first_idx - 1 : j + 1])):
+                continue
+
+            L1_1 = t5p - t_start + 1
+            L1 = tp - t_start + 1
+            L1_bg = tp - t10_0 + 1
+            L_tot = (tb - t_start + 1) if cfg.stage3_mode == "classic" else (j - t_start + 1)
+
+            L12_plus_L2 = L1_2 + L2
+            if not (
+                L1_1_R[0] <= L1_1 <= L1_1_R[1]
+                and L1_TOT_R[0] <= L1 <= L1_TOT_R[1]
+                and L12_L2_R[0] <= L12_plus_L2 <= L12_L2_R[1]
+                and LTOT_R[0] <= L_tot <= LTOT_R[1]
+            ):
+                continue
+            ratio_12_11 = L1_2 / float(L1_1)
+            ratio_2_1 = L2 / float(L1)
+            if not (cfg.ratio_12_11_range[0] <= ratio_12_11 <= cfg.ratio_12_11_range[1]):
+                continue
+            if not (cfg.ratio_2_1_range[0] <= ratio_2_1 <= cfg.ratio_2_1_range[1]):
+                continue
+
+            # ------------------------------------------------------------------
+            # Step 3: 一阶段浅蓝线顺畅度、1-2 逐步失速与二阶段 MA5 穿线真回踩
+            # ------------------------------------------------------------------
+            if np.any(G5_10[t_start : t5p + 1] <= 0.0):
+                continue
+            dg5_11 = dG5_10[t_start : t5p + 1]
+            er_5_pull = float(np.sum(dg5_11) / max(np.sum(np.abs(dg5_11)), 1e-12))
+            if er_5_pull < cfg.min_er_5_pull:
+                continue
+
+            v5_11 = v5[t_start : t5p + 1]
+            ip5_11 = int(np.argmax(v5_11))
+            v5_pre_pk = v5_11[: ip5_11 + 1]
+            pre_dip_5 = float(np.max(np.maximum.accumulate(v5_pre_pk) - v5_pre_pk) / max(float(v5_11[ip5_11]), 1e-12))
+
+            v5_s1 = v5[t_start : tp + 1]
+            ip5_s1 = int(np.argmax(v5_s1))
+            ideal_var_5 = float((v5_s1[ip5_s1] - v5_s1[0]) + (v5_s1[ip5_s1] - v5_s1[-1]))
+            wiggle_v5_s1 = (float(np.sum(np.abs(np.diff(v5_s1)))) - ideal_var_5) / max(float(v5_s1[ip5_s1]), 1e-12)
+
+            v10_12 = v10[t5p + 1 : tp + 1]
+            v10_pk1 = float(np.max(v10[t_start : tp + 1]))
+            if v10_pk1 <= 0.0 or np.any(v10_12 <= 0.0):
+                continue
+            v10_tp_ratio = float(v10[tp] / v10_pk1)
+            stall_5_frac = float(np.mean(dG5_10[t5p + 1 : tp + 1] < 0.0))
+            if v10_tp_ratio > cfg.max_v10_stall_end_ratio or stall_5_frac < cfg.min_ma5_stall_bar_frac:
+                continue
+
+            # 1-2 阶段“真实逐步失速”双护栏（精准拦截 S-0678 二次加速 与 S-0679 笔直斜插无弧）：
+            # (a) 禁止 1-2 阶段失速后在末端又加速回升：末端两步不得连续 dv10 > 0，且 v10[tp] 必须处于 1-2 最低点附近 (反弹 <= 3.5% v10_pk1)
+            v10_12_full = v10[t5p : tp + 1]
+            v10_12_tail_rebound = float((v10[tp] - np.min(v10_12_full)) / v10_pk1)
+            if v10_12_tail_rebound > cfg.max_v10_12_tail_rebound:
+                continue
+            if len(v10_12_full) >= 3 and (v10[tp] > v10[tp - 1] > v10[tp - 2]):
+                continue
+
+            # (b) 禁止 1-2 阶段 MA10 笔直无弧度硬插后急折：检验 [t5p .. min(j, tp+1)] 蓝线相对直弦的上拱弓高 sag_12 >= 0.10 * G_peak
+            e_12 = min(j, tp + 1)
+            f10_12_arch = F10[t5p : e_12 + 1]
+            ch_12 = np.linspace(f10_12_arch[0], f10_12_arch[-1], len(f10_12_arch))
+            sag_12 = float(np.max(f10_12_arch - ch_12) / max(float(G10_20[tp]), 1e-12))
+            if sag_12 < cfg.min_sag_12_arch:
+                continue
+
+            g5_pk = float(G5_10[t5p])
+            g5_min_idx = tp + int(np.argmin(G5_10[tp : j + 1]))
+            g5_min2 = float(G5_10[g5_min_idx])
+            g5_dip_ratio = g5_min2 / max(g5_pk, 1e-12)
+            g5_j_ratio = float(G5_10[j] / max(g5_pk, 1e-12))
+            if not (cfg.g5_dip_range[0] <= g5_dip_ratio <= cfg.g5_dip_range[1]):
+                continue
+            if cfg.stage3_mode == "tiered_adaptive" and g5_j_ratio > cfg.max_g5_trigger_ratio:
+                continue
+            er_g5_down = (
+                float((g5_pk - g5_min2) / max(np.sum(np.abs(np.diff(G5_10[t5p : g5_min_idx + 1]))), 1e-12))
+                if g5_min_idx > t5p
+                else 0.0
+            )
+            if er_g5_down < cfg.min_er_g5_down:
+                continue
+
+            v10_pb_seg = v10[tp + 1 : j] if j > tp + 1 else v10[tp + 1 : j + 1]
+            v10_min2 = float(np.min(v10_pb_seg))
+            raw_waist = v10_min2 / v10_pk1
+            mean_v10_2_ratio = float(np.mean(v10_pb_seg) / v10_pk1)
+            if not (cfg.raw_waist_range[0] <= raw_waist <= cfg.raw_waist_range[1]):
+                continue
+            if mean_v10_2_ratio > cfg.max_stage2_mean_v10_ratio:
+                continue
+
+            # ------------------------------------------------------------------
+            # Step 4: 动态拉幅-时长耦合的回调留白底线（拉得大不能深调；拉得温和轻触中线也没事）
+            # ------------------------------------------------------------------
+            G_peak = float(G10_20[tp])
+            G_min_pb = float(np.min(G10_20[tp + 1 : j + 1]))
+            cushion_ratio = G_min_pb / max(G_peak, 1e-12)
+            pull_mult = G_peak / max(float(ref_gap[j]), 1e-12)
+            dS_12 = float(S20[j] - S20[t10_0])
+            if dS_12 <= 0.0 or pull_mult < cfg.min_hist_gap_mult:
+                continue
+            bulge_ratio = (G_peak - max(0.0, float(G10_20[t10_0 - 1]))) / dS_12
+            if bulge_ratio < cfg.bulge_coeff * (gamma - 1.0):
+                continue
+
+            dyn_cush_min = float(
+                np.clip(
+                    cfg.dyn_cush_floor
+                    + cfg.dyn_cush_pull_slope * (pull_mult - 1.80)
+                    + cfg.dyn_cush_len_slope * (L1_bg / scale - 7.0),
+                    cfg.dyn_cush_floor,
+                    cfg.dyn_cush_ceil,
+                )
+            )
+            if not (dyn_cush_min <= cushion_ratio <= 0.92):
+                continue
+            if cushion_ratio < 0.0 and not (F10[tb] > Y35[tb] and F10[j] > Y35[j]):
+                continue
+            if np.any(G10_20[t10_0 : tp + 1] <= 0.0):
+                continue
+
+            dg10_1 = dG10_20[t10_0 : tp + 1]
+            dg10_2 = dG10_20[tp + 1 : tb + 1]
+            er_open = float(np.sum(dg10_1) / max(np.sum(np.abs(dg10_1)), 1e-12))
+            er_close = float(-np.sum(dg10_2) / max(np.sum(np.abs(dg10_2)), 1e-12)) if len(dg10_2) > 0 else 1.0
+            if er_open < cfg.min_open_er or er_close < cfg.min_close_er:
+                continue
+
+            if not np.isnan(K10_35[t10_0]):
+                dk_1 = dK10_35[t10_0 : tp + 1]
+                er_open_bg = float(np.sum(dk_1) / max(np.sum(np.abs(dk_1)), 1e-12))
+                if (
+                    float(np.mean(dk_1)) <= 0.0
+                    or float(K10_35[tp]) <= max(0.0, float(K10_35[t10_0]))
+                    or er_open_bg < cfg.min_open_bg_er
+                ):
+                    continue
+            else:
+                er_open_bg = 1.0
+
+            i1 = t_start + int(np.argmax(v10_c[t_start : tp + 1]))
+            i2 = tp + 1 + int(np.argmin(v10_c[tp + 1 : j])) if j > tp + 1 else tp
+            if i2 <= i1 or j <= i2:
+                continue
+            sd = float((v10_c[i1] - v10_c[i2]) / max(np.sum(np.abs(np.diff(v10_c[i1 : i2 + 1]))), 1e-12))
+            su_j = float((v10_c[j] - v10_c[i2]) / max(np.sum(np.abs(np.diff(v10_c[i2 : j + 1]))), 1e-12))
+            if sd < cfg.min_down_smooth or su_j < cfg.min_turn_smooth:
+                continue
+
+            # ------------------------------------------------------------------
+            # Step 5: 第三阶段两层进入判断（保持最新标准不变）
+            # ------------------------------------------------------------------
+            if v5[j] <= 0.0 or c_sgn[j] <= U5[j] or c_sgn[j] <= F10[j] or not (v10_c[j] > 0.0 or g5_j_ratio >= -0.15):
+                continue
+            h0_gp = float(abs(H20_35[t10_0]) / max(G_peak, 1e-12)) if not np.isnan(H20_35[t10_0]) else 0.15
+
+            if cfg.stage3_mode == "classic":
+                stage3_trig = "classic_2bar"
+            else:
+                is_perfect_pre3 = bool(
+                    er_open >= 0.85
+                    and er_close >= 0.85
+                    and sd >= 0.75
+                    and cushion_ratio >= max(0.0, dyn_cush_min)
+                    and (
+                        h0_gp <= 0.42 * (cfg.slow_period / 20.0)
+                        or (not np.isnan(H20_35[t10_0]) and abs(H20_35[t10_0]) <= max(0.0, G10_20[tb]))
+                    )
+                )
+                had_lead_pb = bool(np.min(G3_5[tp : j]) <= 0.0)
+                hat_fast_turn = bool(hat_v10_1[j] > 0.0 and (hat_v10_1[j] >= v10[j] or v10[j] > v10[j - 1]))
+
+                if (
+                    is_perfect_pre3
+                    and G3_5[j - 1] <= 0.0 < G3_5[j]
+                    and v10[j] >= 0.0
+                    and v10_c[j] >= 0.0
+                    and (v10[j] + hat_v10_1[j] > 0.0)
+                    and (G3_5[j] + hat_dG3_5[j] > 0.0)
+                ):
+                    stage3_trig = "tier1_ma3x5_cross"
+                else:
+                    cond_1_fast = bool(
+                        (G3_5[j] > 0.0 or dG3_5[j] > 0.0)
+                        and v10[j] > 0.0
+                        and v10[j] > v10[j - 1]
+                        and hat_v10_1[j] > 0.0
+                        and dG10_20[j] > dG10_20[j - 1]
+                    )
+                    cond_2_ma35 = bool(
+                        had_lead_pb
+                        and G3_5[j] > 0.0
+                        and dG3_5[j] > 0.0
+                        and v10[j] > 0.0
+                        and (hat_dG3_5[j] > 0.0 or hat_fast_turn)
+                    )
+                    if cond_1_fast:
+                        stage3_trig = "tier2_fast_turn"
+                    elif cond_2_ma35:
+                        stage3_trig = "tier2_ma35_deduct"
+                    else:
+                        continue
+
+            # ------------------------------------------------------------------
+            # Step 6: 绿线加速承托与黄线背景托底
+            # ------------------------------------------------------------------
+            cs = min(tp - 1, t10_0 + max(1, int(round(2.6 * scale))))
+            v20_seg = v20_c[cs : j + 1]
+            mean_v20 = float(np.mean(v20_seg))
+            if mean_v20 <= 0.0:
+                continue
+
+            v20_1_mean = float(np.mean(v20[t10_0 : tp + 1]))
+            v20_2_mean = float(np.mean(v20[tp + 1 : j + 1]))
+            if v20_1_mean <= 0.0 or (v20_2_mean / v20_1_mean) < cfg.min_v20_stage2_accel:
+                continue
+            v20_accel = v20_2_mean / v20_1_mean
+
+            slow_cv = float(np.std(v20_seg) / mean_v20)
+            v20_keep = float(np.min(v20_seg / np.maximum(np.maximum.accumulate(v20_seg), 1e-12)))
+            if slow_cv > cfg.max_slow_cv and v20_accel < 1.50:
+                continue
+            if v20_keep < cfg.min_slow_keep_ratio and not (v20_keep >= 0.12 and v20_accel >= 1.50 and cushion_ratio <= 0.15):
+                continue
+
+            if not (S20[j] > Y35[j] and v35[j] > 0.0):
+                continue
+            dh2_valid = dH20_35[tp + 1 : j + 1]
+            dh2_valid = dh2_valid[~np.isnan(dh2_valid)]
+            if len(dh2_valid) == 0 or float(np.mean(dh2_valid)) <= 0.0:
+                continue
+            bg3_ratio = float(np.mean(v35[max(tp + 1, j - 2) : j + 1]) / v20_2_mean)
+            if np.isnan(bg3_ratio) or bg3_ratio < cfg.min_bg3_over_v20:
+                continue
+
+            # ------------------------------------------------------------------
+            # Step 7: 双反向弯弧 (Arc1: 1-2↔2  vs  Arc2: 2↔3) 曲率、圆润度与对称衔接度量
+            # ------------------------------------------------------------------
+            v20_ref = max(float(np.mean(v20[t10_0 : j + 1])), 1e-12)
+            i_pk_raw = t_start + int(np.argmax(v10[t_start : tp + 1]))
+            i_w_raw = (tp + 1 + int(np.argmin(v10[tp + 1 : j]))) if j > tp + 1 else tp
+
+            # 第一弯弧 Arc1（1-2 与 2 之间的压顶下弯弧，曲率 kappa1 < 0）
+            arc1_turn = float((v10[i_pk_raw] - v10[i_w_raw]) / v20_ref)
+            kappa1 = arc1_turn / float(max(1, i_w_raw - i_pk_raw))
+            dv_arc1 = np.diff(v10[i_pk_raw : i_w_raw + 1])
+            arc1_roundness = 1.0 - (
+                float(np.max(np.abs(dv_arc1)) / max(np.sum(np.abs(dv_arc1)), 1e-12)) if len(dv_arc1) > 0 else 1.0
+            )
+            a1_s, a1_e = t5p, min(j, i_w_raw + 1)
+            chord1 = np.linspace(F10[a1_s], F10[a1_e], a1_e - a1_s + 1)
+            sag1 = float(np.max(F10[a1_s : a1_e + 1] - chord1) / max(G_peak, 1e-12))
+
+            # 第二弯弧 Arc2（2 与 3 之间的反向托底翘头弧，曲率 kappa2 > 0，两步因果平盘闭合）
+            v10_end2 = float(max(v10[j], hat_v10_1[j], hat_v10_2[j]))
+            arc2_turn = float((v10_end2 - v10[i_w_raw]) / v20_ref)
+            kappa2 = arc2_turn / float(max(1, (j + 2) - i_w_raw))
+            arc_kappa_ratio = kappa2 / max(kappa1, 1e-12)
+
+            f10_ext = np.concatenate(
+                [F10[tp : j + 1], [F10[j] + hat_v10_1[j], F10[j] + hat_v10_1[j] + hat_v10_2[j]]]
+            )
+            chord2 = np.linspace(f10_ext[0], f10_ext[-1], len(f10_ext))
+            sag2 = float(np.max(chord2 - f10_ext) / max(G_peak, 1e-12))
+
+            dual_arc_span = int(j - i_pk_raw + 1)
+            local_arc_core = int(j - max(t5p, tp - max(2, int(round(2 * scale)))))  # 拱顶前2根至触发点的纯双弯核跨度 >= 5 根
+            if not (
+                DUAL_ARC_R[0] <= dual_arc_span <= DUAL_ARC_R[1]
+                and local_arc_core >= max(4, int(round(5 * scale)))
+                and cfg.arc1_turn_range[0] <= arc1_turn <= cfg.arc1_turn_range[1]
+                and arc2_turn >= cfg.min_arc2_turn
+                and cfg.arc_kappa_ratio_range[0] <= arc_kappa_ratio <= cfg.arc_kappa_ratio_range[1]
+                and arc1_roundness >= cfg.min_arc1_roundness
+                and sag1 >= 0.19
+            ):
+                continue
+
+            s_arc_harmony = float(
+                0.45 * np.clip(1.0 - abs(arc_kappa_ratio - 0.95) / 0.85, 0.0, 1.0)
+                + 0.35 * np.clip((arc1_roundness - 0.50) / 0.30, 0.0, 1.0)
+                + 0.20 * np.clip(min(sag1 / 0.45, 1.0) * 0.6 + min(sag2 / 0.15, 1.0) * 0.4, 0.0, 1.0)
+            )
+
+            # ------------------------------------------------------------------
+            # Step 8: 皇冠级 (CROWN_BEST) 双路径定级（悬空标准型 + 紧凑轻触中线对称 S 型）
+            # ------------------------------------------------------------------
+            std_crown_ok = (
+                (L2_CROWN_MIN <= L2 <= L2_STD_CROWN_MAX)
+                and ratio_2_1 <= cfg.ratio_2_1_std_crown_max
+                and (max(0.14, dyn_cush_min + 0.03) <= cushion_ratio <= 0.68)
+                and v20_keep >= 0.39
+                and slow_cv <= 0.52
+                and h0_gp <= 0.43
+            )
+            compact_touch_crown_ok = (
+                pull_mult <= 1.85
+                and L1_bg <= int(round(7 * scale))
+                and (-0.15 <= cushion_ratio < 0.14)
+                and (0.50 <= arc_kappa_ratio <= 1.45)
+                and sag1 >= 0.45
+                and sag2 >= 0.20
+                and arc1_roundness >= 0.65
+                and v20_accel >= 1.50
+                and h0_gp <= 0.70
+            )
+
+            is_wave_cascade = bool(
+                cushion_ratio >= dyn_cush_min and (v20_keep >= cfg.min_slow_keep_ratio or compact_touch_crown_ok)
+            )
+            if only_cascade and not is_wave_cascade:
+                continue
+
+            waist_crown_ok = (-0.38 <= raw_waist <= 0.01) or (0.01 < raw_waist <= 0.06 and g5_dip_ratio <= -0.20)
+            is_crown_best = bool(
+                is_wave_cascade
+                and (std_crown_ok or compact_touch_crown_ok)
+                and waist_crown_ok
+                and pre_dip_5 <= cfg.max_ma5_pullup_predip
+                and wiggle_v5_s1 <= cfg.max_ma5_stage1_wiggle
+                and (cfg.g5_dip_crown_range[0] <= g5_dip_ratio <= cfg.g5_dip_crown_range[1])
+                and er_g5_down >= 0.68
+                and mean_v10_2_ratio <= 0.16
+                and (cfg.arc_kappa_crown_range[0] <= arc_kappa_ratio <= cfg.arc_kappa_crown_range[1])
+                and arc1_roundness >= cfg.min_arc1_crown_roundness
+                and sag1 >= cfg.min_sag1_crown
+                and sag2 >= cfg.min_sag2_crown
+                and sd >= 0.75
+                and su_j >= 0.85
+                and v20_accel >= 1.07
+            )
+
+            if is_crown_best:
+                grade = "CROWN_BEST"
+            elif is_wave_cascade and arc1_roundness >= 0.55 and sd >= 0.70 and su_j >= 0.80:
+                grade = "BEST"
+            elif is_wave_cascade:
+                grade = "GOOD"
+            else:
+                grade = "OK"
+
+            if GRADE_RANK[grade] < min_rank:
+                continue
+
+            score = round(
+                26.0 * (0.5 * er_5_pull + 0.5 * er_g5_down)
+                + 30.0 * s_arc_harmony
+                + 24.0 * (0.45 * sd + 0.55 * su_j)
+                + 20.0 * (
+                    0.50 * float(np.clip(v20_keep / 0.85, 0.0, 1.0))
+                    + 0.50 * float(np.clip((v20_accel - 1.0) / 0.8, 0.0, 1.0))
+                ),
+                1,
+            )
+
+            candidates.append(
+                {
+                    "direction": direction,
+                    "grade": grade,
+                    "stage3_mode": cfg.stage3_mode,
+                    "stage3_trigger": stage3_trig,
+                    "is_wave_cascade": is_wave_cascade,
+                    "is_crown_best": is_crown_best,
+                    "relay_score": score,
+                    "t_start_idx": int(t_start),
+                    "t5p_idx": int(t5p),
+                    "t0_idx": int(t10_0),
+                    "tp_idx": int(tp),
+                    "tb_idx": int(tb),
+                    "trigger_j_idx": int(j),
+                    "t_start_time": ts_col[t_start],
+                    "t5p_time": ts_col[t5p],
+                    "tp_time": ts_col[tp],
+                    "trigger_time": ts_col[j],
+                    "L1_1_bars": int(L1_1),
+                    "L1_2_bars": int(L1_2),
+                    "L1_bars": int(L1),
+                    "L2_bars": int(L2),
+                    "L12_plus_L2_bars": int(L12_plus_L2),
+                    "dual_arc_bars": int(dual_arc_span),
+                    "L_total_bars": int(L_tot),
+                    "ratio_2_1": round(ratio_2_1, 2),
+                    "pull_mult": round(pull_mult, 2),
+                    "cushion_ratio": round(cushion_ratio, 3),
+                    "dyn_cush_min": round(dyn_cush_min, 3),
+                    "g5_dip_ratio": round(g5_dip_ratio, 3),
+                    "ma5_pullup_predip": round(pre_dip_5, 3),
+                    "v10_12_tail_rebound": round(v10_12_tail_rebound, 3),
+                    "sag_12": round(sag_12, 3),
+                    "arc1_turn": round(arc1_turn, 2),
+                    "arc2_turn": round(arc2_turn, 2),
+                    "arc_kappa_ratio": round(arc_kappa_ratio, 2),
+                    "arc1_roundness": round(arc1_roundness, 3),
+                    "sag1": round(sag1, 3),
+                    "sag2": round(sag2, 3),
+                    "s_arc_harmony": round(s_arc_harmony, 3),
+                    "v20_stage2_accel": round(v20_accel, 3),
+                }
+            )
+
+    if not candidates:
+        return pd.DataFrame()
+
+    cdf = pd.DataFrame(candidates)
+    cdf["_rk"] = cdf["grade"].map(GRADE_RANK)
+    cdf = cdf.sort_values(["_rk", "trigger_j_idx"], ascending=[False, True]).drop(columns=["_rk"])
+    dedup_gap = max(10, int(round(10 * scale)))
+    kept_rows = []
+    for _, row in cdf.iterrows():
+        conflict = False
+        for prev in kept_rows:
+            if row["direction"] != prev["direction"]:
+                continue
+            if (
+                abs(int(row["tp_idx"]) - int(prev["tp_idx"])) <= 2
+                or abs(int(row["trigger_j_idx"]) - int(prev["trigger_j_idx"])) <= dedup_gap
+            ):
+                conflict = True
+                break
+        if not conflict:
+            kept_rows.append(row)
+    return pd.DataFrame(kept_rows).sort_values("trigger_j_idx").reset_index(drop=True)
+
+
+# ==============================================================================
+# 3. 严格因果性与多空镜像对称性双模式自检
+# ==============================================================================
+
+def run_self_tests(df_sample: pd.DataFrame, config: Optional[ThreeLineRelayConfig] = None) -> None:
+    base_cfg = config or ThreeLineRelayConfig()
+    ma_cols = [c for c in df_sample.columns if c.startswith("ma") and c[2:].isdigit()]
+
+    for mode in ("tiered_adaptive", "classic"):
+        cfg = ThreeLineRelayConfig(
+            fast_period=base_cfg.fast_period,
+            slow_period=base_cfg.slow_period,
+            bg_period=base_cfg.bg_period,
+            stage3_mode=mode,
+            l2_range=base_cfg.l2_range,
+        )
+        hits = recognize_three_line_s_relay(df_sample, cfg)
+
+        df_inv = df_sample.copy()
+        df_inv["close"] = 10000.0 - df_sample["close"].astype(float)
+        for mc in ma_cols:
+            df_inv[mc] = 10000.0 - df_sample[mc].astype(float)
+        hits_inv = recognize_three_line_s_relay(df_inv, cfg)
+
+        assert len(hits) == len(hits_inv), f"[{mode}] 镜像翻转后数量不一致: {len(hits)} vs {len(hits_inv)}"
+        if not hits.empty:
+            for col in ("t_start_idx", "t5p_idx", "tp_idx", "trigger_j_idx", "grade", "v10_12_tail_rebound", "sag_12", "arc_kappa_ratio", "relay_score"):
+                assert hits[col].tolist() == hits_inv[col].tolist(), f"[{mode}] 镜像翻转字段 {col} 不一致"
+            flipped_dir = ["short" if d == "long" else "long" for d in hits["direction"].tolist()]
+            assert flipped_dir == hits_inv["direction"].tolist(), f"[{mode}] 镜像翻转方向不一致"
+
+        if not hits.empty:
+            for _, row in hits.head(5).iterrows():
+                j = int(row["trigger_j_idx"])
+                df_trunc = df_sample.iloc[: j + 1].copy()
+                hits_trunc = recognize_three_line_s_relay(df_trunc, cfg)
+                m1 = hits_trunc[
+                    (hits_trunc["trigger_j_idx"] == j) & (hits_trunc["direction"] == row["direction"])
+                ]
+                assert len(m1) == 1, f"[{mode}] 截断至 j={j} 后信号丢失，违反严格因果！"
+
+                if j + 5 < len(df_sample):
+                    df_shock = df_sample.copy()
+                    df_shock.loc[df_shock.index[j + 1 :], "close"] = df_shock["close"].iloc[j] * 0.35
+                    for mc in ma_cols:
+                        df_shock.loc[df_shock.index[j + 1 :], mc] = np.nan
+                    hits_shock = recognize_three_line_s_relay(df_shock, cfg)
+                    m2 = hits_shock[
+                        (hits_shock["trigger_j_idx"] == j) & (hits_shock["direction"] == row["direction"])
+                    ]
+                    assert len(m2) == 1 and float(m2.iloc[0]["relay_score"]) == float(row["relay_score"]), (
+                        f"[{mode}] 未来数据篡改影响了 j={j} 的历史判定！"
+                    )
+
+    print("[SELF-TEST PASSED] tiered_adaptive 与 classic 双模式均通过 100% 严格因果检验与 100% 多空镜像对称检验！")
+
+
+# ==============================================================================
+# 4. CLI 命令行入口
+# ==============================================================================
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="双反向弯弧四阶段 S 形态识别器 (V4.3 · 1-2逐步失速双护栏 + 动态留白耦合 + 双弯弧对称版)")
+    parser.add_argument("--input", "-i", required=True, help="输入 CSV/JSON 行情文件路径（需含 close 列）")
+    parser.add_argument("--output", "-o", default="", help="输出命中结果 CSV 路径（可选）")
+    parser.add_argument("--fast", type=int, default=10, help="快均线周期（默认 10）")
+    parser.add_argument("--slow", type=int, default=20, help="中慢均线周期（默认 20）")
+    parser.add_argument("--bg", type=int, default=0, help="第三条背景均线周期（默认 0 自动映射，10-20 对应 35）")
+    parser.add_argument("--min-l2", type=int, default=4, help="皇冠级二阶段最少 K 线根数（MA10-20-35 默认 4；双线快速型可设 3）")
+    parser.add_argument(
+        "--stage3-mode",
+        choices=["tiered_adaptive", "classic"],
+        default="tiered_adaptive",
+        help="第三阶段进入模式：tiered_adaptive（默认最新两层提前判断）或 classic（还原旧版 2 根确认）",
+    )
+    parser.add_argument("--min-grade", default="OK", choices=["OK", "GOOD", "BEST", "CROWN_BEST"], help="最低等级过滤")
+    parser.add_argument("--only-cascade", action="store_true", help="仅保留满足动态留白耦合与三线波浪承托的精粹样本")
+    parser.add_argument("--self-test", action="store_true", help="在输入数据上执行双模式严格因果与多空对称自检")
+    args = parser.parse_args(argv)
+
+    if args.input.endswith(".json"):
+        df = pd.read_json(args.input)
+    else:
+        df = pd.read_csv(args.input)
+
+    cfg = ThreeLineRelayConfig(
+        fast_period=args.fast,
+        slow_period=args.slow,
+        bg_period=(args.bg if args.bg > 0 else None),
+        stage3_mode=args.stage3_mode,
+        l2_std_crown_min=args.min_l2,
+    )
+    if args.self_test:
+        run_self_tests(df, cfg)
+
+    hits = recognize_three_line_s_relay(df, cfg, min_grade=args.min_grade, only_cascade=args.only_cascade)
+    print(
+        f"扫描完成 (MA{cfg.fast_period}-{cfg.slow_period}-{cfg.resolved_bg_period()}, L2>={args.min_l2}, "
+        f"stage3_mode={cfg.stage3_mode})：共识别出 {len(hits)} 个信号。"
+    )
+    if not hits.empty:
+        print(hits.to_string(index=False))
+    if args.output:
+        hits.to_csv(args.output, index=False)
+        print(f"已保存至: {args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

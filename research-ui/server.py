@@ -128,9 +128,15 @@ def _write_favorite_preview(key, dataset):
         except FileNotFoundError: pass
 
 
+def _bars_cache_key(dataset):
+    rows=dataset.get("bars") or []
+    window=(len(rows),rows[0].get("time"),rows[-1].get("time")) if dataset.get("preview_only") and rows else None
+    return (dataset.get("contract_id"),dataset.get("timeframe"),dataset.get("dataset_id"),window)
+
+
 def _bars_json_bytes(dataset):
     _reject_retired_wind_dataset(dataset)
-    key = (dataset.get("contract_id"), dataset.get("timeframe"), dataset.get("dataset_id"))
+    key = _bars_cache_key(dataset)
     with _BARS_JSON_LOCK:
         raw = _BARS_JSON_CACHE.get(key)
         if raw is not None:
@@ -148,7 +154,7 @@ def _bars_json_bytes(dataset):
 
 def _bars_json_etag(dataset, raw=None):
     """Return a strong validator for the exact cached JSON response bytes."""
-    key = (dataset.get("contract_id"), dataset.get("timeframe"), dataset.get("dataset_id"))
+    key = _bars_cache_key(dataset)
     with _BARS_JSON_LOCK:
         cached = _BARS_ETAG_CACHE.get(key)
         if cached is not None and cached[0] is raw and _BARS_JSON_CACHE.get(key) is raw:
@@ -560,11 +566,13 @@ def _dataset_for_new_sample(payload):
     timeframe = payload.get("timeframe")
     dataset_id = payload.get("dataset_id")
     _reject_retired_wind_dataset({"contract_id": contract_id, "dataset_id": dataset_id})
-    key = (contract_id, timeframe, dataset_id)
+    key = (contract_id, timeframe, dataset_id, None)
     with _BARS_JSON_LOCK:
         raw = _BARS_JSON_CACHE.get(key)
+        if raw is None:
+            raw = _BARS_JSON_CACHE.get(key[:3])  # compatibility with older full-response cache keys
         if raw is not None:
-            _BARS_JSON_CACHE.move_to_end(key)
+            _BARS_JSON_CACHE.move_to_end(key if key in _BARS_JSON_CACHE else key[:3])
     if raw is not None:
         try:
             dataset = json.loads(raw.decode("utf-8"))
@@ -1210,7 +1218,11 @@ class Handler(BaseHTTPRequestHandler):
                 # it immediately.  Avoid a full deep copy of thousands of
                 # bars on a warm adapter cache hit; all mutable sample flows
                 # keep the default defensive-copy behavior.
-                dataset=bars(PROJECT,symbol,q.get("timeframe",["1d"])[0],int(q.get("limit",[2000])[0]),cid,copy_result=False)
+                tail=int(q["tail"][0]) if "tail" in q else None
+                if tail is not None and not 1 <= tail <= 5000: raise ValueError("tail must be between 1 and 5000")
+                dataset=bars(PROJECT,symbol,q.get("timeframe",["1d"])[0],int(q.get("limit",[2000])[0]),cid,copy_result=False,**({"tail":tail} if tail is not None and cid.startswith("mt4:") else {}))
+                if tail is not None:
+                    dataset={**dataset,"bars":dataset.get("bars",[])[-tail:],"preview_only":True}
                 raw = _bars_json_bytes(dataset)
                 etag = _bars_json_etag(dataset, raw)
                 if _if_none_match_matches(self.headers.get("If-None-Match"), etag):
@@ -1229,7 +1241,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self.send({"error":"not_found"},404)
         except aesthetic_api.RevisionConflict as e: self.send({"error":str(e),"code":"stale_revision","revision":e.revision},409)
-        except (KeyError,ValueError,StopIteration) as e: self.send({"error":str(e)},404)
+        except (KeyError,ValueError,StopIteration,FileNotFoundError) as e: self.send({"error":str(e)},404)
         except (BrokenPipeError, ConnectionResetError): return
         except Exception as e: _log_unexpected(e); self.send({"error":str(e)},500)
     def do_POST(self):
@@ -1237,6 +1249,14 @@ class Handler(BaseHTTPRequestHandler):
         try: self._write_guard(); b=self.body()
         except Exception as e: self.send({"error":str(e)},403 if isinstance(e,PermissionError) else 400); return
         try:
+            if u.path=="/api/favorites/export":
+                raw=favorites.export_selected_samples(self.store,b,model_review=self.model_review())
+                self.send_response(200)
+                self.send_header("Content-Type","application/zip")
+                self.send_header("Content-Disposition",'attachment; filename="favorite-samples.zip"')
+                self.send_header("Content-Length",str(len(raw)))
+                self.send_header("Cache-Control","no-store")
+                self.end_headers(); self.wfile.write(raw); return
             if u.path=="/api/tianqin-scope":
                 self.send(tianqin_scope.save(b)); return
             if len(parts)==5 and parts[:3]==["api","live-monitor","signals"] and parts[4]=="save-reviewed-sample": self.send(live_monitor_bridge.save_reviewed_sample(PROJECT,self.store,parts[3],b,bind_strategy_context,enrich_sample),201); return
@@ -1448,7 +1468,11 @@ class Handler(BaseHTTPRequestHandler):
             if len(parts)==3 and parts[:2]==["api","strategies"]:
                 result=self.matching().delete_strategy(parts[2],delete_folder=b.get("delete_folder",False),expected_folder_path=b.get("expected_folder_path"))
                 self.send({"deleted":True,**result}); return
-            if len(parts)==5 and parts[:2]==["api","strategies"] and parts[3]=="samples": gone=self.store.delete_sample(parts[2],parts[4]); self.send({"deleted":True,"strategy":next(x for x in self.store.list() if x["id"]==parts[2]),**_sync_evolution(self.store, parts[2], gone)}); return
+            if len(parts)==5 and parts[:2]==["api","strategies"] and parts[3]=="samples":
+                gone=self.store.delete_sample(parts[2],parts[4])
+                try: favorites.remove_favorite_sample(self.store, parts[2], parts[4])
+                except Exception: pass
+                self.send({"deleted":True,"strategy":next(x for x in self.store.list() if x["id"]==parts[2]),**_sync_evolution(self.store, parts[2], gone)}); return
             self.send({"error":"not_found"},404)
         except Exception as e:
             _log_unexpected(e)

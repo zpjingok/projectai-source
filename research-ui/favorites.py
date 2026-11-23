@@ -1,9 +1,12 @@
 """Independent, bounded favorites storage; never mutates source records."""
 from __future__ import annotations
 
+import io
+import zipfile
 import json
 import re
 from datetime import datetime, timezone
+from pathlib import Path
 
 MAX_ITEMS = 10000
 MAX_TEXT = 500
@@ -66,10 +69,51 @@ def list_items(store):
         raise RuntimeError("invalid favorites storage") from exc
 
 
+def remove_favorite_sample(store, strategy_id: str, sample_id: str):
+    """Remove a sample from favorites.json if present."""
+    identity = ("sample", str(strategy_id), str(sample_id))
+    with store._lock():
+        items = list_items(store)
+        new_items = [it for it in items if _identity(it) != identity]
+        if len(new_items) != len(items):
+            store._write(store.root / "favorites.json", {"items": new_items})
+
+
+def prune_deleted_favorites(store):
+    """Remove favorited samples that have been deleted from their strategies."""
+    path = store.root / "favorites.json"
+    if not path.exists():
+        return []
+    with store._lock():
+        items = list_items(store)
+        keep = []
+        changed = False
+        strategies = {s["id"]: s for s in store.list()}
+        for item in items:
+            if item["kind"] == "sample":
+                sid = item.get("strategy_id")
+                sample_id = item.get("sample_id")
+                if sid in strategies:
+                    try:
+                        sample = store.sample(sid, sample_id, include_deleted=True)
+                        if sample.get("deleted"):
+                            changed = True
+                            continue
+                    except KeyError:
+                        changed = True
+                        continue
+            keep.append(item)
+        if changed:
+            store._write(path, {"items": keep})
+        return keep
+
+
 def list_for_api(store, items=None):
-    """Add live source modification times without changing favorites.json."""
+    """Add live source modification times, pruning deleted samples."""
     result = []
-    for item in items if items is not None else list_items(store):
+    if items is None:
+        items = prune_deleted_favorites(store)
+    for item in items:
         view = dict(item)
         if item["kind"] == "sample":
             try:
@@ -107,3 +151,148 @@ def set_favorite(store, body):
             items.pop(index)
             store._write(store.root / "favorites.json", {"items": items})
     return list_for_api(store, items)
+
+
+def export_selected_samples(store, body, model_review=None):
+    """Package selected bookmarked sample records and signal cards along with their on-disk evidence."""
+    keys = body.get("samples") if isinstance(body, dict) else None
+    if keys is None:
+        keys = []
+    signal_keys = body.get("signals") if isinstance(body, dict) else None
+    if signal_keys is None:
+        signal_keys = []
+    if not isinstance(keys, list) or not isinstance(signal_keys, list):
+        raise ValueError("invalid selection")
+    if not (1 <= len(keys) + len(signal_keys) <= 100):
+        raise ValueError("select 1 to 100 items")
+    selected_samples = set()
+    for key in keys:
+        if not isinstance(key, dict):
+            raise ValueError("invalid sample selection")
+        selected_samples.add(_identity({"kind": "sample", "strategy_id": key.get("strategy_id"), "sample_id": key.get("sample_id")}))
+    if len(selected_samples) != len(keys):
+        raise ValueError("duplicate sample selection")
+    bookmarked_samples = {_identity(item) for item in list_items(store) if item["kind"] == "sample"}
+    if not selected_samples <= bookmarked_samples:
+        raise ValueError("selection is not bookmarked")
+
+    selected_signals = set()
+    for sig in signal_keys:
+        if not isinstance(sig, dict):
+            raise ValueError("invalid signal selection")
+        selected_signals.add(_identity({"kind": "signal", "queue_id": sig.get("queue_id", "live"), "card_id": sig.get("card_id")}))
+    if len(selected_signals) != len(signal_keys):
+        raise ValueError("duplicate signal selection")
+    bookmarked_signals = {_identity(item) for item in list_items(store) if item["kind"] == "signal"}
+    if not selected_signals <= bookmarked_signals:
+        raise ValueError("selection is not bookmarked")
+
+    project = store.project.resolve()
+    paths = set()
+    sample_manifest = []
+    signal_manifest = []
+
+    def add(raw):
+        if not raw:
+            return
+        path = Path(raw)
+        path = path if path.is_absolute() else project / path
+        path = path.absolute()
+        if not path.is_relative_to(project):
+            raise ValueError("sample evidence is outside project")
+        if not path.is_file():
+            return
+        paths.add(path)
+
+    def add_record_files(record):
+        for field in ("snapshot_path", "chart_snapshot_path", "snapshot_image_path", "exit_review_evidence_path"):
+            add(record.get(field))
+        for source in record.get("source_paths") or []:
+            add(source)
+        ref = record.get("snapshot_path")
+        if ref:
+            path = Path(ref)
+            path = path if path.is_absolute() else project / path
+            if path.is_file():
+                try:
+                    reference = json.loads(path.read_text(encoding="utf-8"))
+                    if reference.get("schema") == "frozen-dataset-ref/v1":
+                        digest = reference.get("sha256", "")
+                        if re.fullmatch(r"[0-9a-f]{64}", digest):
+                            add(project / "strategy-research-v2" / "_objects" / "datasets" / "v1" / "sha256" / f"{digest}.json.gz")
+                except Exception:
+                    pass
+
+    for _, sid, sample_id in sorted(selected_samples):
+        item = store._item(sid)
+        sample_path = store._machine_dir(item, "samples") / f"{sample_id}.json"
+        sample = store.sample(sid, sample_id, include_deleted=True)
+        add(sample_path)
+        revisions = sample_path.parent / "revisions"
+        if revisions.is_dir():
+            for revision in revisions.glob(f"{sample_id}.r*.json"):
+                add(revision)
+                try:
+                    add_record_files(json.loads(revision.read_text(encoding="utf-8")))
+                except Exception:
+                    pass
+        add_record_files(sample)
+        ref = sample.get("snapshot_path")
+        sample_manifest.append({
+            "strategy_id": sid,
+            "sample_id": sample_id,
+            "revision": sample.get("revision"),
+            "sample_path": str(sample_path.relative_to(project)),
+            "snapshot_path": ref,
+            "deleted": bool(sample.get("deleted")),
+        })
+
+    extra_archive_files: dict[str, str] = {}
+    if selected_signals:
+        mr = model_review
+        if mr is None:
+            from model_review import ModelReview
+            mr = ModelReview(project, store.root)
+
+        for _, qid, cid in sorted(selected_signals):
+            try:
+                if qid == "live":
+                    card = mr.card(cid)
+                else:
+                    card = mr.research_queue_card(qid, cid)
+                card_filename = f"signals/{qid}/{cid}.json"
+                extra_archive_files[card_filename] = json.dumps(card, ensure_ascii=False, indent=2)
+                ev = card.get("event") or {}
+                signal_manifest.append({
+                    "queue_id": qid,
+                    "card_id": cid,
+                    "contract_id": ev.get("contract_id"),
+                    "symbol": ev.get("symbol"),
+                    "timeframe": ev.get("timeframe"),
+                    "direction": ev.get("direction"),
+                    "signal_time": ev.get("signal_time"),
+                    "strategies": ev.get("strategy_id") or ev.get("strategies"),
+                    "archive_path": card_filename,
+                })
+            except Exception as exc:
+                signal_manifest.append({
+                    "queue_id": qid,
+                    "card_id": cid,
+                    "status": f"load_failed: {exc}",
+                })
+
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as archive:
+        manifest_data = {
+            "schema": "favorite-samples-export/v1",
+            "samples": sample_manifest,
+            "files": [str(p.relative_to(project)) for p in sorted(paths)] + sorted(extra_archive_files.keys()),
+        }
+        if signal_manifest:
+            manifest_data["signals"] = signal_manifest
+        archive.writestr("manifest.json", json.dumps(manifest_data, ensure_ascii=False, indent=2))
+        for path in sorted(paths):
+            archive.write(path, str(path.relative_to(project)))
+        for rel_name, content in extra_archive_files.items():
+            archive.writestr(rel_name, content)
+    return output.getvalue()

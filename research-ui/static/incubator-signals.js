@@ -3,7 +3,7 @@
 
   const POLL_MS = 30 * 1000;
   const STORAGE_KEY = 'research:show-incubator-signals';
-  const FILTER_KEY = 'research:incubator-strategy-filter';
+  const GOODK_STORAGE_KEY = 'research:show-goodk-on-chart';
   const API_PATH = '/api/incubator/signals';
 
   const state = {
@@ -30,7 +30,7 @@
     if (/5[_-]10[_-]20/.test(text)) return [5, 10, 20];
     if (/10[_-]20[_-]35/.test(text)) return [5, 10, 20, 35];
     if (/20[_-]35[_-]60/.test(text)) return [10, 20, 35, 60];
-    if (/spoon|ts_ma5|ma5/i.test(text)) return [3, 5, 10, 20];
+    if (/spoon|ts_ma5|ma5|goodk|好K/i.test(text)) return [3, 5, 10, 20];
     return null;
   }
 
@@ -50,9 +50,7 @@
       sigIndex = { list, map };
     }
     const hits = sigIndex.map.get(sym + '|' + t) || [];
-    const filterId = state.selectedStrategyId;
-    if (!filterId) return hits;
-    return hits.filter(s => s && s.strategy_id === filterId);
+    return hits;
   }
 
   function getStrategies() {
@@ -183,6 +181,7 @@
       },
       micro: { tf: sig.micro_tf, trigger_time: sig.signal_time },
       entry: sig.entry || null,
+      box: sig.box || null,
       model: sig.model || sig.result || null,
       result: sig.result || null,
       highlight_mas: inferHighlightMas(sig),
@@ -200,17 +199,19 @@
       } catch (_) {}
       toggle.addEventListener?.('change', () => {
         try { root.localStorage?.setItem(STORAGE_KEY, toggle.checked ? '1' : '0'); } catch (_) {}
+        root.ResearchUI?.redrawModelSignals?.();
       });
     }
-    const sel = $('incubatorStrategyFilter');
-    if (sel) {
+    const goodkToggle = $('showGoodKOnChart');
+    if (goodkToggle) {
       try {
-        const savedFilter = root.localStorage?.getItem(FILTER_KEY);
-        if (savedFilter) state.selectedStrategyId = String(savedFilter).trim();
+        const savedGoodk = root.localStorage?.getItem(GOODK_STORAGE_KEY);
+        if (savedGoodk === '0' || savedGoodk === 'false') goodkToggle.checked = false;
+        else if (savedGoodk === '1' || savedGoodk === 'true') goodkToggle.checked = true;
       } catch (_) {}
-      sel.value = state.selectedStrategyId || '';
-      sel.addEventListener?.('change', () => {
-        setStrategyFilter(sel.value, { persist: true, redraw: true });
+      goodkToggle.addEventListener?.('change', () => {
+        try { root.localStorage?.setItem(GOODK_STORAGE_KEY, goodkToggle.checked ? '1' : '0'); } catch (_) {}
+        root.ResearchUI?.redrawModelSignals?.();
       });
     }
   }
@@ -234,10 +235,30 @@
     });
   }
 
+  function fmtUtcWall(ts) {
+    const n = Number(ts);
+    if (!Number.isFinite(n) || n <= 0) return '';
+    const d = new Date(n * 1000);
+    const p = v => String(v).padStart(2, '0');
+    return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+  }
+
+  function formatSignalForAI(sigId) {
+    if (!sigId) return '';
+    const list = state.data?.signals || [];
+    const sig = list.find(s => s && s.id === sigId);
+    if (!sig) return '';
+    const dirTxt = sig.direction === 'long' ? '多' : sig.direction === 'short' ? '空' : String(sig.direction || '');
+    const lbl = sig.box?.label || sig.label || sig.strategy_id;
+    const tm = sig.trigger_dt || fmtUtcWall(sig.signal_time) || sig.signal_time;
+    return [sig.id, `${lbl} ${dirTxt} ${tm}`, sig.note || sig.model?.reason || ''].filter(Boolean).join(' | ');
+  }
+
   root.IncubatorSignalsUI = {
     refresh,
     signalsFor,
     previewOnChart,
+    formatSignalForAI,
     getStrategies,
     getStrategyFilter,
     setStrategyFilter,

@@ -1,0 +1,2392 @@
+{
+  "run_id": 175,
+  "run_dir": "e08_backtest/runs/2026-11-22_175_duckhead_geo_3formulations_ag_explore",
+  "script": "run175_duckhead_geo_3formulations_explore.py",
+  "script_sha12": "e4fb2e1dbf3f",
+  "detector_sha12": "c53b78a9f478",
+  "generated_at": "2026-11-22T22:16:48+08:00",
+  "elapsed_sec": 83.09,
+  "d59_zero_pnl": true,
+  "val_look_count_increment": 0,
+  "mt4_look_count_increment": 0,
+  "p0_checks": {
+    "g1_ast_purity_ok": true,
+    "g1_allowed_floats": [
+      0.0,
+      1.0
+    ],
+    "ema_references_count": 0,
+    "truncation_points_tested": 30,
+    "truncation_signals_checked": 10664,
+    "truncation_diffs": {
+      "G1_KinematicLife": 0,
+      "G2_CurvatureContrast": 0,
+      "G3_PhaseAngle": 0
+    },
+    "mirror_series_tested": 5,
+    "mirror_signals_checked": 581,
+    "mirror_diffs": {
+      "G1_KinematicLife": 0,
+      "G2_CurvatureContrast": 0,
+      "G3_PhaseAngle": 0
+    }
+  },
+  "samples_and_targets": [
+    {
+      "label": "STR-V2-0012/S-0584",
+      "group": "classic",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "s60m",
+      "direction": "long",
+      "triad": "10-20-35",
+      "anchor_ts": 1761123600,
+      "anchor_dt": "2025-10-22 09:00",
+      "anatomy": {
+        "s1_len": 11,
+        "s2_len": 4,
+        "pk_g_atr": 1.758,
+        "retrace": 0.419,
+        "min_vf_pb_atr": -0.028,
+        "vf_over_vm_trough": -0.131,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.711,
+        "min_vm_s2_atr": 0.203,
+        "vm_at_j_atr": 0.213,
+        "vm_at_j_vs_prev_atr": 0.002,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9945,
+        "g_ms_at_pk_atr": 0.899,
+        "g_ms_at_j_atr": 1.28,
+        "min_dg_ms_s2_atr": 0.062,
+        "dg_ms_at_j_atr": 0.101,
+        "vs_at_j_atr": 0.113,
+        "bend_ratio_fm": 2.27,
+        "dth_F": 0.451,
+        "dth_M": 0.206,
+        "dth_ratio": 2.19
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0,
+            5
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0622",
+      "group": "classic",
+      "contract_id": "tianqin:SHFE.sp2701",
+      "tf": "3m",
+      "direction": "long",
+      "triad": "10-20-35",
+      "anchor_ts": 1795099320,
+      "anchor_dt": "2026-11-19 14:42",
+      "anatomy": {
+        "s1_len": 6,
+        "s2_len": 8,
+        "pk_g_atr": 1.252,
+        "retrace": 1.133,
+        "min_vf_pb_atr": -0.167,
+        "vf_over_vm_trough": -2.8,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -2.195,
+        "min_vm_s2_atr": 0.0,
+        "vm_at_j_atr": 0.179,
+        "vm_at_j_vs_prev_atr": 0.06,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.012,
+        "r2_m": 0.9106,
+        "g_ms_at_pk_atr": -0.172,
+        "g_ms_at_j_atr": 0.658,
+        "min_dg_ms_s2_atr": 0.02,
+        "dg_ms_at_j_atr": 0.111,
+        "vs_at_j_atr": 0.068,
+        "bend_ratio_fm": 3.47,
+        "dth_F": 0.591,
+        "dth_M": 0.177,
+        "dth_ratio": 3.34
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0,
+            1
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0628",
+      "group": "classic",
+      "contract_id": "mt4:OILUSD",
+      "tf": "3m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1795165560,
+      "anchor_dt": "2026-11-20 09:06",
+      "anatomy": {
+        "s1_len": 6,
+        "s2_len": 3,
+        "pk_g_atr": 1.124,
+        "retrace": 0.096,
+        "min_vf_pb_atr": 0.02,
+        "vf_over_vm_trough": 0.3,
+        "raw_neg_runs": 0,
+        "min_ext_vs_f_atr": -1.49,
+        "min_vm_s2_atr": 0.068,
+        "vm_at_j_atr": 0.117,
+        "vm_at_j_vs_prev_atr": -0.003,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.005,
+        "r2_m": 0.9963,
+        "g_ms_at_pk_atr": 0.18,
+        "g_ms_at_j_atr": 0.35,
+        "min_dg_ms_s2_atr": 0.046,
+        "dg_ms_at_j_atr": 0.046,
+        "vs_at_j_atr": 0.072,
+        "bend_ratio_fm": 5.89,
+        "dth_F": 0.326,
+        "dth_M": 0.057,
+        "dth_ratio": 5.69
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0623",
+      "group": "classic",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "120m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1791446400,
+      "anchor_dt": "2026-10-08 08:00",
+      "anatomy": {
+        "s1_len": 8,
+        "s2_len": 5,
+        "pk_g_atr": 2.713,
+        "retrace": 0.382,
+        "min_vf_pb_atr": -0.082,
+        "vf_over_vm_trough": -0.271,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -1.138,
+        "min_vm_s2_atr": 0.303,
+        "vm_at_j_atr": 0.345,
+        "vm_at_j_vs_prev_atr": 0.042,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9979,
+        "g_ms_at_pk_atr": 0.465,
+        "g_ms_at_j_atr": 1.581,
+        "min_dg_ms_s2_atr": 0.208,
+        "dg_ms_at_j_atr": 0.239,
+        "vs_at_j_atr": 0.106,
+        "bend_ratio_fm": 2.28,
+        "dth_F": 0.698,
+        "dth_M": 0.333,
+        "dth_ratio": 2.09
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            1,
+            5
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            1
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            1
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0624",
+      "group": "classic",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "2d",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1794441600,
+      "anchor_dt": "2026-11-12 00:00",
+      "anatomy": {
+        "s1_len": 13,
+        "s2_len": 2,
+        "pk_g_atr": 1.429,
+        "retrace": 0.112,
+        "min_vf_pb_atr": 0.073,
+        "vf_over_vm_trough": 0.486,
+        "raw_neg_runs": 0,
+        "min_ext_vs_f_atr": -0.735,
+        "min_vm_s2_atr": 0.151,
+        "vm_at_j_atr": 0.197,
+        "vm_at_j_vs_prev_atr": 0.046,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9818,
+        "g_ms_at_pk_atr": 0.679,
+        "g_ms_at_j_atr": 0.942,
+        "min_dg_ms_s2_atr": 0.113,
+        "dg_ms_at_j_atr": 0.142,
+        "vs_at_j_atr": 0.054,
+        "bend_ratio_fm": 1.1,
+        "dth_F": 0.344,
+        "dth_M": 0.343,
+        "dth_ratio": 1.0
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            1
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            3
+          ],
+          "modes_w6": [
+            "Shallow"
+          ],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0476",
+      "group": "classic",
+      "contract_id": "tianqin:CZCE.SH701",
+      "tf": "2d",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1779667200,
+      "anchor_dt": "2026-05-25 00:00",
+      "anatomy": {
+        "s1_len": 5,
+        "s2_len": 7,
+        "pk_g_atr": 1.29,
+        "retrace": 0.873,
+        "min_vf_pb_atr": -0.059,
+        "vf_over_vm_trough": -0.653,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -1.038,
+        "min_vm_s2_atr": 0.052,
+        "vm_at_j_atr": 0.184,
+        "vm_at_j_vs_prev_atr": -0.049,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.7582,
+        "g_ms_at_pk_atr": null,
+        "g_ms_at_j_atr": 0.484,
+        "min_dg_ms_s2_atr": 0.08,
+        "dg_ms_at_j_atr": 0.128,
+        "vs_at_j_atr": 0.056,
+        "bend_ratio_fm": 1.9,
+        "dth_F": 0.487,
+        "dth_M": 0.267,
+        "dth_ratio": 1.82
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            3
+          ],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            -1
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [
+            -1
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0388",
+      "group": "classic",
+      "contract_id": "tianqin:CZCE.OI701",
+      "tf": "s60m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1793869200,
+      "anchor_dt": "2026-11-05 09:00",
+      "anatomy": {
+        "s1_len": 7,
+        "s2_len": 6,
+        "pk_g_atr": 1.014,
+        "retrace": 0.736,
+        "min_vf_pb_atr": -0.084,
+        "vf_over_vm_trough": -0.835,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -1.482,
+        "min_vm_s2_atr": 0.062,
+        "vm_at_j_atr": 0.2,
+        "vm_at_j_vs_prev_atr": 0.08,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9802,
+        "g_ms_at_pk_atr": 0.109,
+        "g_ms_at_j_atr": 0.696,
+        "min_dg_ms_s2_atr": 0.007,
+        "dg_ms_at_j_atr": 0.149,
+        "vs_at_j_atr": 0.051,
+        "bend_ratio_fm": 2.5,
+        "dth_F": 0.376,
+        "dth_M": 0.151,
+        "dth_ratio": 2.49
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            -1,
+            2
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0060",
+      "group": "classic",
+      "contract_id": "tianqin:CZCE.SA701",
+      "tf": "1d",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1791763200,
+      "anchor_dt": "2026-10-12 00:00",
+      "anatomy": {
+        "s1_len": 5,
+        "s2_len": 5,
+        "pk_g_atr": 1.121,
+        "retrace": 0.381,
+        "min_vf_pb_atr": -0.015,
+        "vf_over_vm_trough": -0.174,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.528,
+        "min_vm_s2_atr": 0.086,
+        "vm_at_j_atr": 0.202,
+        "vm_at_j_vs_prev_atr": 0.116,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9333,
+        "g_ms_at_pk_atr": -0.079,
+        "g_ms_at_j_atr": 0.34,
+        "min_dg_ms_s2_atr": 0.057,
+        "dg_ms_at_j_atr": 0.161,
+        "vs_at_j_atr": 0.041,
+        "bend_ratio_fm": 1.78,
+        "dth_F": 0.326,
+        "dth_M": 0.186,
+        "dth_ratio": 1.75
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            1
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            1
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0393",
+      "group": "classic",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "60m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1791450000,
+      "anchor_dt": "2026-10-08 09:00",
+      "anatomy": {
+        "s1_len": 12,
+        "s2_len": 6,
+        "pk_g_atr": 2.99,
+        "retrace": 0.763,
+        "min_vf_pb_atr": -0.124,
+        "vf_over_vm_trough": -0.362,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -1.238,
+        "min_vm_s2_atr": 0.32,
+        "vm_at_j_atr": 0.338,
+        "vm_at_j_vs_prev_atr": 0.0,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9956,
+        "g_ms_at_pk_atr": 1.532,
+        "g_ms_at_j_atr": 2.622,
+        "min_dg_ms_s2_atr": 0.134,
+        "dg_ms_at_j_atr": 0.134,
+        "vs_at_j_atr": 0.204,
+        "bend_ratio_fm": 2.57,
+        "dth_F": 0.802,
+        "dth_M": 0.34,
+        "dth_ratio": 2.36
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0,
+            5
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0654 (10-22)",
+      "group": "classic",
+      "contract_id": "mt4:XAUUSD",
+      "tf": "240m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1792641600,
+      "anchor_dt": "2026-10-22 04:00",
+      "anatomy": {
+        "s1_len": 7,
+        "s2_len": 5,
+        "pk_g_atr": 0.799,
+        "retrace": 0.462,
+        "min_vf_pb_atr": -0.068,
+        "vf_over_vm_trough": -1.048,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.696,
+        "min_vm_s2_atr": 0.065,
+        "vm_at_j_atr": 0.132,
+        "vm_at_j_vs_prev_atr": 0.046,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9826,
+        "g_ms_at_pk_atr": -0.093,
+        "g_ms_at_j_atr": 0.197,
+        "min_dg_ms_s2_atr": 0.01,
+        "dg_ms_at_j_atr": 0.077,
+        "vs_at_j_atr": 0.055,
+        "bend_ratio_fm": 1.74,
+        "dth_F": 0.28,
+        "dth_M": 0.163,
+        "dth_ratio": 1.73
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0654 (11-11 r1)",
+      "group": "classic",
+      "contract_id": "mt4:XAUUSD",
+      "tf": "240m",
+      "direction": "short",
+      "triad": "5-10-20",
+      "anchor_ts": 1794398400,
+      "anchor_dt": "2026-11-11 12:00",
+      "anatomy": {
+        "s1_len": 3,
+        "s2_len": 3,
+        "pk_g_atr": 1.088,
+        "retrace": 0.55,
+        "min_vf_pb_atr": -0.07,
+        "vf_over_vm_trough": -0.458,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.728,
+        "min_vm_s2_atr": 0.152,
+        "vm_at_j_atr": 0.357,
+        "vm_at_j_vs_prev_atr": 0.204,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.045,
+        "r2_m": 0.9856,
+        "g_ms_at_pk_atr": -0.045,
+        "g_ms_at_j_atr": 0.536,
+        "min_dg_ms_s2_atr": 0.069,
+        "dg_ms_at_j_atr": 0.309,
+        "vs_at_j_atr": 0.048,
+        "bend_ratio_fm": 2.69,
+        "dth_F": 0.643,
+        "dth_M": 0.252,
+        "dth_ratio": 2.55
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            3
+          ],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            1
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0653",
+      "group": "new_pos",
+      "contract_id": "tianqin:CZCE.SH701",
+      "tf": "5m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1795172400,
+      "anchor_dt": "2026-11-20 11:00",
+      "anatomy": {
+        "s1_len": 6,
+        "s2_len": 12,
+        "pk_g_atr": 1.069,
+        "retrace": 0.582,
+        "min_vf_pb_atr": -0.0,
+        "vf_over_vm_trough": -0.0,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.311,
+        "min_vm_s2_atr": 0.068,
+        "vm_at_j_atr": 0.156,
+        "vm_at_j_vs_prev_atr": 0.087,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.015,
+        "r2_m": 0.9795,
+        "g_ms_at_pk_atr": -0.433,
+        "g_ms_at_j_atr": 1.034,
+        "min_dg_ms_s2_atr": 0.024,
+        "dg_ms_at_j_atr": 0.056,
+        "vs_at_j_atr": 0.1,
+        "bend_ratio_fm": 1.45,
+        "dth_F": 0.302,
+        "dth_M": 0.211,
+        "dth_ratio": 1.43
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            -5,
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            -2
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            -2
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0656",
+      "group": "new_pos",
+      "contract_id": "mt4:USDCNH",
+      "tf": "10m",
+      "direction": "long",
+      "triad": "20-35-60",
+      "anchor_ts": 1795101000,
+      "anchor_dt": "2026-11-19 15:10",
+      "anatomy": {
+        "s1_len": 13,
+        "s2_len": 10,
+        "pk_g_atr": 2.255,
+        "retrace": 0.433,
+        "min_vf_pb_atr": 0.04,
+        "vf_over_vm_trough": 0.175,
+        "raw_neg_runs": 0,
+        "min_ext_vs_f_atr": 0.209,
+        "min_vm_s2_atr": 0.192,
+        "vm_at_j_atr": 0.245,
+        "vm_at_j_vs_prev_atr": 0.014,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9616,
+        "g_ms_at_pk_atr": 0.328,
+        "g_ms_at_j_atr": 1.794,
+        "min_dg_ms_s2_atr": 0.078,
+        "dg_ms_at_j_atr": 0.157,
+        "vs_at_j_atr": 0.088,
+        "bend_ratio_fm": 1.44,
+        "dth_F": 0.291,
+        "dth_M": 0.206,
+        "dth_ratio": 1.41
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            2
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            2
+          ],
+          "modes_w6": [
+            "Shallow"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0657",
+      "group": "new_pos",
+      "contract_id": "mt4:USDCNH",
+      "tf": "15m",
+      "direction": "long",
+      "triad": "5-10-20",
+      "anchor_ts": 1795101300,
+      "anchor_dt": "2026-11-19 15:15",
+      "anatomy": {
+        "s1_len": 6,
+        "s2_len": 16,
+        "pk_g_atr": 1.485,
+        "retrace": 1.001,
+        "min_vf_pb_atr": -0.128,
+        "vf_over_vm_trough": -0.564,
+        "raw_neg_runs": 4,
+        "min_ext_vs_f_atr": -0.959,
+        "min_vm_s2_atr": 0.099,
+        "vm_at_j_atr": 0.163,
+        "vm_at_j_vs_prev_atr": 0.054,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 1.019,
+        "r2_m": 0.9501,
+        "g_ms_at_pk_atr": 0.997,
+        "g_ms_at_j_atr": 0.779,
+        "min_dg_ms_s2_atr": -0.212,
+        "dg_ms_at_j_atr": -0.018,
+        "vs_at_j_atr": 0.182,
+        "bend_ratio_fm": 1.53,
+        "dth_F": 0.722,
+        "dth_M": 0.485,
+        "dth_ratio": 1.49
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            -3,
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "label": "STR-V2-0012/S-0655 (excl)",
+      "group": "excluded",
+      "contract_id": "mt4:XAUUSD",
+      "tf": "10m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "anchor_ts": 1795103400,
+      "anchor_dt": "2026-11-19 15:50",
+      "anatomy": {
+        "s1_len": 10,
+        "s2_len": 9,
+        "pk_g_atr": 0.848,
+        "retrace": 0.564,
+        "min_vf_pb_atr": 0.036,
+        "vf_over_vm_trough": 0.262,
+        "raw_neg_runs": 0,
+        "min_ext_vs_f_atr": -1.271,
+        "min_vm_s2_atr": 0.083,
+        "vm_at_j_atr": 0.131,
+        "vm_at_j_vs_prev_atr": 0.015,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.058,
+        "r2_m": 0.9896,
+        "g_ms_at_pk_atr": 0.537,
+        "g_ms_at_j_atr": 0.872,
+        "min_dg_ms_s2_atr": -0.001,
+        "dg_ms_at_j_atr": 0.008,
+        "vs_at_j_atr": 0.124,
+        "bend_ratio_fm": 1.93,
+        "dth_F": 0.249,
+        "dth_M": 0.131,
+        "dth_ratio": 1.9
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            -2
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    }
+  ],
+  "d1_judged_cards": [
+    {
+      "card_id": "D1_DiffBreathing_02_XAUUSD_240m_1792641600_short",
+      "card_num": "02",
+      "rating": "good",
+      "note": "",
+      "contract_id": "mt4:XAUUSD",
+      "tf": "240m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "signal_ts": 1792641600,
+      "signal_dt": "2026-10-22 04:00",
+      "anatomy": {
+        "s1_len": 7,
+        "s2_len": 5,
+        "pk_g_atr": 0.799,
+        "retrace": 0.462,
+        "min_vf_pb_atr": -0.068,
+        "vf_over_vm_trough": -1.048,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.696,
+        "min_vm_s2_atr": 0.065,
+        "vm_at_j_atr": 0.132,
+        "vm_at_j_vs_prev_atr": 0.046,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9826,
+        "g_ms_at_pk_atr": -0.093,
+        "g_ms_at_j_atr": 0.197,
+        "min_dg_ms_s2_atr": 0.01,
+        "dg_ms_at_j_atr": 0.077,
+        "vs_at_j_atr": 0.055,
+        "bend_ratio_fm": 1.74,
+        "dth_F": 0.28,
+        "dth_M": 0.163,
+        "dth_ratio": 1.73
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        }
+      }
+    },
+    {
+      "card_id": "D1_DiffBreathing_06_CZCE_SH701_5m_1795172400_short",
+      "card_num": "06",
+      "rating": "good",
+      "note": "",
+      "contract_id": "tianqin:CZCE.SH701",
+      "tf": "5m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "signal_ts": 1795172400,
+      "signal_dt": "2026-11-20 11:00",
+      "anatomy": {
+        "s1_len": 6,
+        "s2_len": 12,
+        "pk_g_atr": 1.069,
+        "retrace": 0.582,
+        "min_vf_pb_atr": -0.0,
+        "vf_over_vm_trough": -0.0,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.311,
+        "min_vm_s2_atr": 0.068,
+        "vm_at_j_atr": 0.156,
+        "vm_at_j_vs_prev_atr": 0.087,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.015,
+        "r2_m": 0.9795,
+        "g_ms_at_pk_atr": -0.433,
+        "g_ms_at_j_atr": 1.034,
+        "min_dg_ms_s2_atr": 0.024,
+        "dg_ms_at_j_atr": 0.056,
+        "vs_at_j_atr": 0.1,
+        "bend_ratio_fm": 1.45,
+        "dth_F": 0.302,
+        "dth_M": 0.211,
+        "dth_ratio": 1.43
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            -2
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            -2
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": false,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "card_id": "D1_DiffBreathing_08_XAUUSD_240m_1792969200_short",
+      "card_num": "08",
+      "rating": "not_good",
+      "note": "",
+      "contract_id": "mt4:XAUUSD",
+      "tf": "240m",
+      "direction": "short",
+      "triad": "5-10-20",
+      "signal_ts": 1792969200,
+      "signal_dt": "2026-10-25 23:00",
+      "anatomy": {
+        "s1_len": 5,
+        "s2_len": 5,
+        "pk_g_atr": 1.563,
+        "retrace": 0.778,
+        "min_vf_pb_atr": -0.042,
+        "vf_over_vm_trough": -0.126,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.643,
+        "min_vm_s2_atr": 0.321,
+        "vm_at_j_atr": 0.321,
+        "vm_at_j_vs_prev_atr": -0.014,
+        "vm_is_s2_min_and_falling": true,
+        "chord_max_above_atr": 0.067,
+        "r2_m": 0.996,
+        "g_ms_at_pk_atr": 0.938,
+        "g_ms_at_j_atr": 1.808,
+        "min_dg_ms_s2_atr": 0.095,
+        "dg_ms_at_j_atr": 0.095,
+        "vs_at_j_atr": 0.227,
+        "bend_ratio_fm": 2.3,
+        "dth_F": 0.661,
+        "dth_M": 0.3,
+        "dth_ratio": 2.2
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "card_id": "D1_DiffBreathing_13_KQ_i_GFEX_lc_60m_1775224800_short",
+      "card_num": "13",
+      "rating": "not_good",
+      "note": "ma10 不好.",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "60m",
+      "direction": "short",
+      "triad": "10-20-35",
+      "signal_ts": 1775224800,
+      "signal_dt": "2026-04-03 14:00",
+      "anatomy": {
+        "s1_len": 3,
+        "s2_len": 9,
+        "pk_g_atr": 1.392,
+        "retrace": 0.869,
+        "min_vf_pb_atr": -0.075,
+        "vf_over_vm_trough": -0.428,
+        "raw_neg_runs": 3,
+        "min_ext_vs_f_atr": -0.871,
+        "min_vm_s2_atr": 0.046,
+        "vm_at_j_atr": 0.219,
+        "vm_at_j_vs_prev_atr": 0.045,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.8908,
+        "g_ms_at_pk_atr": -1.019,
+        "g_ms_at_j_atr": 0.708,
+        "min_dg_ms_s2_atr": 0.067,
+        "dg_ms_at_j_atr": 0.205,
+        "vs_at_j_atr": 0.014,
+        "bend_ratio_fm": 2.1,
+        "dth_F": 0.475,
+        "dth_M": 0.234,
+        "dth_ratio": 2.03
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "card_id": "D1_DiffBreathing_14_KQ_i_CZCE_SA_10m_1794406200_long",
+      "card_num": "14",
+      "rating": "not_good",
+      "note": "ma10 没有稳定向上 ,中间有波折",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "tf": "10m",
+      "direction": "long",
+      "triad": "5-10-20",
+      "signal_ts": 1794406200,
+      "signal_dt": "2026-11-11 14:10",
+      "anatomy": {
+        "s1_len": 2,
+        "s2_len": 2,
+        "pk_g_atr": 0.687,
+        "retrace": 0.115,
+        "min_vf_pb_atr": 0.106,
+        "vf_over_vm_trough": 0.571,
+        "raw_neg_runs": 0,
+        "min_ext_vs_f_atr": -0.582,
+        "min_vm_s2_atr": 0.079,
+        "vm_at_j_atr": 0.079,
+        "vm_at_j_vs_prev_atr": -0.106,
+        "vm_is_s2_min_and_falling": true,
+        "chord_max_above_atr": 0.099,
+        "r2_m": 0.9745,
+        "g_ms_at_pk_atr": 0.304,
+        "g_ms_at_j_atr": 0.383,
+        "min_dg_ms_s2_atr": -0.013,
+        "dg_ms_at_j_atr": -0.013,
+        "vs_at_j_atr": 0.093,
+        "bend_ratio_fm": 1.78,
+        "dth_F": 0.381,
+        "dth_M": 0.234,
+        "dth_ratio": 1.63
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "card_id": "D1_DiffBreathing_17_KQ_i_CFFEX_IM_15m_1789740900_long",
+      "card_num": "17",
+      "rating": "good",
+      "note": "",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "15m",
+      "direction": "long",
+      "triad": "10-20-35",
+      "signal_ts": 1789740900,
+      "signal_dt": "2026-09-18 14:15",
+      "anatomy": {
+        "s1_len": 8,
+        "s2_len": 4,
+        "pk_g_atr": 1.609,
+        "retrace": 0.093,
+        "min_vf_pb_atr": 0.13,
+        "vf_over_vm_trough": 0.67,
+        "raw_neg_runs": 0,
+        "min_ext_vs_f_atr": -0.508,
+        "min_vm_s2_atr": 0.175,
+        "vm_at_j_atr": 0.175,
+        "vm_at_j_vs_prev_atr": -0.02,
+        "vm_is_s2_min_and_falling": true,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9478,
+        "g_ms_at_pk_atr": 0.205,
+        "g_ms_at_j_atr": 0.762,
+        "min_dg_ms_s2_atr": 0.096,
+        "dg_ms_at_j_atr": 0.113,
+        "vs_at_j_atr": 0.062,
+        "bend_ratio_fm": 1.22,
+        "dth_F": 0.327,
+        "dth_M": 0.29,
+        "dth_ratio": 1.13
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "card_id": "D1_DiffBreathing_18_KQ_i_CZCE_SA_30m_1794999600_short",
+      "card_num": "18",
+      "rating": "not_good",
+      "note": "这里 ma20 没有弯曲 ,和 ma35 平行了 ,属于另外的策略.",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "tf": "30m",
+      "direction": "short",
+      "triad": "20-35-60",
+      "signal_ts": 1794999600,
+      "signal_dt": "2026-11-18 11:00",
+      "anatomy": {
+        "s1_len": 12,
+        "s2_len": 6,
+        "pk_g_atr": 1.218,
+        "retrace": 0.195,
+        "min_vf_pb_atr": 0.053,
+        "vf_over_vm_trough": 0.375,
+        "raw_neg_runs": 0,
+        "min_ext_vs_f_atr": -0.925,
+        "min_vm_s2_atr": 0.126,
+        "vm_at_j_atr": 0.136,
+        "vm_at_j_vs_prev_atr": -0.035,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9655,
+        "g_ms_at_pk_atr": -0.113,
+        "g_ms_at_j_atr": 0.725,
+        "min_dg_ms_s2_atr": 0.112,
+        "dg_ms_at_j_atr": 0.112,
+        "vs_at_j_atr": 0.024,
+        "bend_ratio_fm": 0.96,
+        "dth_F": 0.189,
+        "dth_M": 0.2,
+        "dth_ratio": 0.95
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "card_id": "D1_DiffBreathing_22_KQ_i_SHFE_sn_240m_1778241600_long",
+      "card_num": "22",
+      "rating": "good",
+      "note": "",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "tf": "240m",
+      "direction": "long",
+      "triad": "5-10-20",
+      "signal_ts": 1778241600,
+      "signal_dt": "2026-05-08 12:00",
+      "anatomy": {
+        "s1_len": 4,
+        "s2_len": 5,
+        "pk_g_atr": 2.8,
+        "retrace": 0.822,
+        "min_vf_pb_atr": -0.039,
+        "vf_over_vm_trough": -0.061,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.517,
+        "min_vm_s2_atr": 0.554,
+        "vm_at_j_atr": 0.643,
+        "vm_at_j_vs_prev_atr": 0.008,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.001,
+        "r2_m": 0.9984,
+        "g_ms_at_pk_atr": 1.174,
+        "g_ms_at_j_atr": 3.034,
+        "min_dg_ms_s2_atr": 0.282,
+        "dg_ms_at_j_atr": 0.306,
+        "vs_at_j_atr": 0.337,
+        "bend_ratio_fm": 4.33,
+        "dth_F": 1.004,
+        "dth_M": 0.26,
+        "dth_ratio": 3.87
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [
+            0
+          ],
+          "modes_w6": [
+            "Bent"
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        }
+      }
+    },
+    {
+      "card_id": "D1_DiffBreathing_26_KQ_i_CZCE_OI_15m_1794406500_long",
+      "card_num": "26",
+      "rating": "not_good",
+      "note": "10 在这里 是快线 还是中线? 中线的话 就不符合. 这里最多只符合 10-20 10 是快线",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "tf": "15m",
+      "direction": "long",
+      "triad": "5-10-20",
+      "signal_ts": 1794406500,
+      "signal_dt": "2026-11-11 14:15",
+      "anatomy": {
+        "s1_len": 4,
+        "s2_len": 8,
+        "pk_g_atr": 2.145,
+        "retrace": 0.825,
+        "min_vf_pb_atr": -0.081,
+        "vf_over_vm_trough": -0.278,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -0.542,
+        "min_vm_s2_atr": 0.227,
+        "vm_at_j_atr": 0.227,
+        "vm_at_j_vs_prev_atr": -0.081,
+        "vm_is_s2_min_and_falling": true,
+        "chord_max_above_atr": 0.525,
+        "r2_m": 0.989,
+        "g_ms_at_pk_atr": 0.303,
+        "g_ms_at_j_atr": 2.383,
+        "min_dg_ms_s2_atr": -0.105,
+        "dg_ms_at_j_atr": -0.105,
+        "vs_at_j_atr": 0.332,
+        "bend_ratio_fm": 2.49,
+        "dth_F": 0.918,
+        "dth_M": 0.399,
+        "dth_ratio": 2.3
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            -1,
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    },
+    {
+      "card_id": "D1_DiffBreathing_30_KQ_i_GFEX_lc_240m_1767787200_long",
+      "card_num": "30",
+      "rating": "good",
+      "note": "",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "240m",
+      "direction": "long",
+      "triad": "10-20-35",
+      "signal_ts": 1767787200,
+      "signal_dt": "2026-01-07 12:00",
+      "anatomy": {
+        "s1_len": 21,
+        "s2_len": 12,
+        "pk_g_atr": 1.645,
+        "retrace": 0.689,
+        "min_vf_pb_atr": -0.054,
+        "vf_over_vm_trough": -0.401,
+        "raw_neg_runs": 1,
+        "min_ext_vs_f_atr": -1.557,
+        "min_vm_s2_atr": 0.119,
+        "vm_at_j_atr": 0.278,
+        "vm_at_j_vs_prev_atr": 0.016,
+        "vm_is_s2_min_and_falling": false,
+        "chord_max_above_atr": 0.0,
+        "r2_m": 0.9805,
+        "g_ms_at_pk_atr": 1.587,
+        "g_ms_at_j_atr": 1.873,
+        "min_dg_ms_s2_atr": -0.047,
+        "dg_ms_at_j_atr": 0.027,
+        "vs_at_j_atr": 0.25,
+        "bend_ratio_fm": 1.64,
+        "dth_F": 0.453,
+        "dth_M": 0.3,
+        "dth_ratio": 1.51
+      },
+      "models": {
+        "D1_DiffBreathing": {
+          "offs_w6": [
+            0
+          ],
+          "hit_j0": true,
+          "hit_w2": true,
+          "hit_w4": true,
+          "hit_w6": true
+        },
+        "G1_KinematicLife": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G2_CurvatureContrast": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        },
+        "G3_PhaseAngle": {
+          "offs_w6": [],
+          "modes_w6": [],
+          "hit_j0": false,
+          "hit_w2": false,
+          "hit_w4": false,
+          "hit_w6": false
+        }
+      }
+    }
+  ],
+  "historical_72_audit": {
+    "counts": {
+      "good": 33,
+      "not_good": 37,
+      "not_sure": 2
+    },
+    "summary": {
+      "D1_DiffBreathing": {
+        "good_j0": 12,
+        "good_w2": 21,
+        "ng_j0": 5,
+        "ng_w2": 15,
+        "ns_j0": 0,
+        "ns_w2": 0
+      },
+      "G1_KinematicLife": {
+        "good_j0": 9,
+        "good_w2": 17,
+        "ng_j0": 0,
+        "ng_w2": 5,
+        "ns_j0": 0,
+        "ns_w2": 0
+      },
+      "G2_CurvatureContrast": {
+        "good_j0": 10,
+        "good_w2": 16,
+        "ng_j0": 0,
+        "ng_w2": 6,
+        "ns_j0": 0,
+        "ns_w2": 0
+      },
+      "G3_PhaseAngle": {
+        "good_j0": 7,
+        "good_w2": 11,
+        "ng_j0": 0,
+        "ng_w2": 4,
+        "ns_j0": 0,
+        "ns_w2": 0
+      }
+    },
+    "ng_leaks": {
+      "D1_DiffBreathing": [
+        {
+          "card_id": "R170_DuckHead_GFEX_lc_5m_1778164500_long",
+          "offs": [
+            0
+          ],
+          "j0": true,
+          "note": "ma35 慢线  没有弧度(碳酸锂5m 2026-05-07 14:05 ~ 2026-05-07 14:35)"
+        },
+        {
+          "card_id": "R170_DuckHead_INE_sc_30m_1775858400_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        },
+        {
+          "card_id": "R170_DuckHead_CZCE_OI_1d_1743552000_long",
+          "offs": [
+            -2
+          ],
+          "j0": false,
+          "note": "ma35 慢线 没有弧度!!"
+        },
+        {
+          "card_id": "R169_PureSMAv2_GFEX_lc_5m_1768298700_long",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R169_PureSMAv2_DCE_lh_60m_1766656800_long",
+          "offs": [
+            0
+          ],
+          "j0": true,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R169_PureSMAv2_INE_sc_10m_1790074800_long",
+          "offs": [
+            2
+          ],
+          "j0": false,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R169_PureSMAv2_SHFE_sn_15m_1785230100_short",
+          "offs": [
+            -1,
+            0
+          ],
+          "j0": true,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R169_PureSMAv2_SHFE_ao_60m_1743195600_short",
+          "offs": [
+            0
+          ],
+          "j0": true,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R169_PureSMAv2_CZCE_SA_240m_1770969600_short",
+          "offs": [
+            -2
+          ],
+          "j0": false,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R166_PureSMA_DCE_jm_120m_1770667200_short",
+          "offs": [
+            2
+          ],
+          "j0": false,
+          "note": "3 条线 走的 都是 坑坑洼洼  中线 ma20  也不平稳"
+        },
+        {
+          "card_id": "R166_PureSMA_GFEX_lc_30m_1750928400_long",
+          "offs": [
+            0
+          ],
+          "j0": true,
+          "note": "说不上来 哪里不好..."
+        },
+        {
+          "card_id": "R165_F3_10_20_35_SHFE_ao_30m_1751970600_long",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        },
+        {
+          "card_id": "R165_F3_10_20_35_SHFE_ni_15m_1767006000_long",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        },
+        {
+          "card_id": "R165_F3_10_20_35_CFFEX_IM_2d_1771891200_long",
+          "offs": [
+            -2
+          ],
+          "j0": false,
+          "note": ""
+        },
+        {
+          "card_id": "R165_F3_10_20_35_DCE_p_240m_1737619200_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        }
+      ],
+      "G1_KinematicLife": [
+        {
+          "card_id": "R170_DuckHead_INE_sc_30m_1775858400_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        },
+        {
+          "card_id": "R170_DuckHead_CZCE_OI_1d_1743552000_long",
+          "offs": [
+            -2
+          ],
+          "j0": false,
+          "note": "ma35 慢线 没有弧度!!"
+        },
+        {
+          "card_id": "R169_PureSMAv2_SHFE_sn_15m_1785230100_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R169_PureSMAv2_CZCE_SA_240m_1770969600_short",
+          "offs": [
+            -2
+          ],
+          "j0": false,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_DCE_p_240m_1737619200_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        }
+      ],
+      "G2_CurvatureContrast": [
+        {
+          "card_id": "R170_DuckHead_INE_sc_30m_1775858400_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        },
+        {
+          "card_id": "R170_DuckHead_CZCE_OI_1d_1743552000_long",
+          "offs": [
+            -2
+          ],
+          "j0": false,
+          "note": "ma35 慢线 没有弧度!!"
+        },
+        {
+          "card_id": "R169_PureSMAv2_GFEX_lc_5m_1768298700_long",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R169_PureSMAv2_SHFE_sn_15m_1785230100_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R169_PureSMAv2_CZCE_SA_240m_1770969600_short",
+          "offs": [
+            -2
+          ],
+          "j0": false,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_DCE_p_240m_1737619200_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        }
+      ],
+      "G3_PhaseAngle": [
+        {
+          "card_id": "R170_DuckHead_INE_sc_30m_1775858400_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        },
+        {
+          "card_id": "R170_DuckHead_CZCE_OI_1d_1743552000_long",
+          "offs": [
+            -2
+          ],
+          "j0": false,
+          "note": "ma35 慢线 没有弧度!!"
+        },
+        {
+          "card_id": "R169_PureSMAv2_CZCE_SA_240m_1770969600_short",
+          "offs": [
+            -2
+          ],
+          "j0": false,
+          "note": "未勾选符合(判定为不符合)"
+        },
+        {
+          "card_id": "R165_F3_10_20_35_DCE_p_240m_1737619200_short",
+          "offs": [
+            -1
+          ],
+          "j0": false,
+          "note": ""
+        }
+      ]
+    }
+  },
+  "universe_scan": {
+    "scanned_bars_total": 35100,
+    "counts_by_model": {
+      "D1_DiffBreathing": {
+        "5-10-20": 1914,
+        "10-20-35": 1478,
+        "20-35-60": 985,
+        "total": 4377
+      },
+      "G1_KinematicLife": {
+        "5-10-20": 547,
+        "10-20-35": 396,
+        "20-35-60": 211,
+        "total": 1154
+      },
+      "G2_CurvatureContrast": {
+        "5-10-20": 470,
+        "10-20-35": 348,
+        "20-35-60": 174,
+        "total": 992
+      },
+      "G3_PhaseAngle": {
+        "5-10-20": 294,
+        "10-20-35": 282,
+        "20-35-60": 151,
+        "total": 727
+      }
+    }
+  },
+  "scoreboard": {
+    "D1_DiffBreathing": {
+      "classic_11_j0": 5,
+      "classic_11_w2": 9,
+      "classic_11_w4": 11,
+      "new_pos_3_w4": 3,
+      "new_pos_3_w6": 3,
+      "total_pos_14_w4": 14,
+      "total_pos_14_w6": 14,
+      "d1_good_5_w2": 5,
+      "d1_not_good_5_w2": 5,
+      "s0655_excl_w6": 1,
+      "hist_ng_37_j0": 5,
+      "hist_ng_37_w2": 15,
+      "hist_good_j0": 12,
+      "hist_good_w2": 21,
+      "hist_ns_j0": 0,
+      "universe_counts": {
+        "5-10-20": 1914,
+        "10-20-35": 1478,
+        "20-35-60": 985,
+        "total": 4377
+      }
+    },
+    "G1_KinematicLife": {
+      "classic_11_j0": 5,
+      "classic_11_w2": 8,
+      "classic_11_w4": 8,
+      "new_pos_3_w4": 1,
+      "new_pos_3_w6": 1,
+      "total_pos_14_w4": 9,
+      "total_pos_14_w6": 9,
+      "d1_good_5_w2": 3,
+      "d1_not_good_5_w2": 0,
+      "s0655_excl_w6": 0,
+      "hist_ng_37_j0": 0,
+      "hist_ng_37_w2": 5,
+      "hist_good_j0": 9,
+      "hist_good_w2": 17,
+      "hist_ns_j0": 0,
+      "universe_counts": {
+        "5-10-20": 547,
+        "10-20-35": 396,
+        "20-35-60": 211,
+        "total": 1154
+      }
+    },
+    "G2_CurvatureContrast": {
+      "classic_11_j0": 7,
+      "classic_11_w2": 9,
+      "classic_11_w4": 10,
+      "new_pos_3_w4": 2,
+      "new_pos_3_w6": 2,
+      "total_pos_14_w4": 12,
+      "total_pos_14_w6": 12,
+      "d1_good_5_w2": 3,
+      "d1_not_good_5_w2": 0,
+      "s0655_excl_w6": 0,
+      "hist_ng_37_j0": 0,
+      "hist_ng_37_w2": 6,
+      "hist_good_j0": 10,
+      "hist_good_w2": 16,
+      "hist_ns_j0": 0,
+      "universe_counts": {
+        "5-10-20": 470,
+        "10-20-35": 348,
+        "20-35-60": 174,
+        "total": 992
+      }
+    },
+    "G3_PhaseAngle": {
+      "classic_11_j0": 6,
+      "classic_11_w2": 7,
+      "classic_11_w4": 7,
+      "new_pos_3_w4": 0,
+      "new_pos_3_w6": 0,
+      "total_pos_14_w4": 7,
+      "total_pos_14_w6": 7,
+      "d1_good_5_w2": 2,
+      "d1_not_good_5_w2": 0,
+      "s0655_excl_w6": 0,
+      "hist_ng_37_j0": 0,
+      "hist_ng_37_w2": 4,
+      "hist_good_j0": 7,
+      "hist_good_w2": 11,
+      "hist_ns_j0": 0,
+      "universe_counts": {
+        "5-10-20": 294,
+        "10-20-35": 282,
+        "20-35-60": 151,
+        "total": 727
+      }
+    }
+  },
+  "winner_formulation": "G2_CurvatureContrast",
+  "queue": {
+    "queue_id": "duckhead_geo_v2_r1",
+    "queue_path": "strategy-research-v2/MR-模型复盘/research_queues/duckhead_geo_v2_r1.json",
+    "cards_count": 30,
+    "triad_breakdown": {
+      "5-10-20": 10,
+      "20-35-60": 10,
+      "10-20-35": 10
+    },
+    "mode_breakdown": {
+      "Shallow": 6,
+      "Bent": 24
+    },
+    "r_none_count": 30,
+    "model_review_validated": true
+  }
+}

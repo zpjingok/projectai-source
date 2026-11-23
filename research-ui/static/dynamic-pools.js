@@ -544,6 +544,7 @@
   const apiObj = {
     open,
     close,
+    isOpen: () => Boolean(state.open),
     refresh,
     render,
     jumpToRow,

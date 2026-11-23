@@ -1,0 +1,1101 @@
+{
+  "run_id": 185,
+  "run_dir": "/Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-22_185_local_scurve_rescue_r4_ag_explore",
+  "module_sha12": "9c68df68f2de",
+  "runner_sha12": "c9ee240f54c4",
+  "elapsed_sec": 1584.19,
+  "manifest": {
+    "core_version": "core_v1.0.0",
+    "core_files_sha256": {
+      "__init__.py": "6841054e96d54210dfc01d26ea92ffdf51cc8c73850986fe48de45dc69127434",
+      "baselines.py": "f093621b609695ce982c9e8199e0cdc92234c134888cd4f7aff34470c24ba7a8",
+      "data.py": "c94209a73d19e88ea0f29118f0377a22a89b864cf7e81a9c6c9c007072db4241",
+      "features.py": "cfed0c0662bec2f387ee870376d1f98e38b886ed7b8583c888d4d4209dc77e61",
+      "portfolio.py": "2a36cfa7fdba6f640435c4e65f315ef5f22c895ccc14c02e94fe7441c83f863e",
+      "report.py": "73a71a2cdda895f87dff934167d2e75f8cff0e7bb6869706903e853b9e53042d",
+      "sim.py": "3f14436bfb279290cc683a5c435bfd5f610cbb7b6f0cdfcd05ce1ce77e31461d",
+      "timeline.py": "10ebfef0647d82477d13fa120c4ebca4ac8efb4cb889bc4175804e4635d3a42a"
+    },
+    "data_adapter_sha256": "54156d6be7b7f9afe6feaf6e70ca436c3a60ad7854aa07fe29933549c0c52c2e",
+    "data_cutoff_ts": null,
+    "data_cutoff_iso": "UNPINNED_LATEST"
+  },
+  "d59_zero_pnl": true,
+  "val_look_count_increment": 0,
+  "mt4_look_count_increment": 0,
+  "spec_constants": [
+    -59,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    12,
+    13,
+    14,
+    18,
+    20,
+    30,
+    31,
+    35,
+    40,
+    59,
+    60,
+    120,
+    178,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    2025,
+    2026,
+    0.045,
+    0.06,
+    0.34,
+    0.42,
+    0.43,
+    0.9,
+    0.96,
+    1.04
+  ],
+  "p0_checks": {
+    "truncation_points_checked": 30,
+    "truncation_mismatches": 0,
+    "mirror_series_checked": 5,
+    "mirror_signals_b3": 1069,
+    "mirror_signals_b4": 353,
+    "mirror_mismatches": 0
+  },
+  "p1_rescue_and_core": {
+    "gold6_dj0": {
+      "b3": 6,
+      "b4": 6,
+      "b5": 6
+    },
+    "all12_dj0": {
+      "b3": 12,
+      "b4": 8
+    },
+    "ma1020_pm1": 14,
+    "core_rows": [
+      {
+        "sample_id": "STR-V2-0012/S-0584",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_Clean",
+        "o_eq": 1.836,
+        "kappa": 0.496,
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0622",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_Clean",
+        "o_eq": 3.0,
+        "kappa": 0.362,
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "regimes": [
+          "Regime_River_Arc"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0060",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_Clean",
+        "o_eq": 2.56,
+        "kappa": 0.533,
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0393",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_Clean",
+        "o_eq": 1.874,
+        "kappa": 0.396,
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "regimes": [
+          "Regime_River_Arc"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0654",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_Clean",
+        "o_eq": 2.304,
+        "kappa": 0.498,
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "regimes": [
+          "Regime_River_Arc",
+          "Regime_Fractal_S3"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0494",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_Clean",
+        "o_eq": 2.14,
+        "kappa": 0.443,
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0628",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_B3",
+        "o_eq": 2.376,
+        "kappa": 0.388,
+        "b3": true,
+        "b4": false,
+        "b5": false,
+        "regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0623",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_B3",
+        "o_eq": 1.875,
+        "kappa": 0.479,
+        "b3": true,
+        "b4": false,
+        "b5": false,
+        "regimes": [
+          "Regime_StrongImpulse"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0476",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_B3",
+        "o_eq": 3.173,
+        "kappa": 0.535,
+        "b3": true,
+        "b4": false,
+        "b5": false,
+        "regimes": [
+          "Regime_River_Arc"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0388",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_Clean",
+        "o_eq": 2.129,
+        "kappa": 0.47,
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "regimes": [
+          "Regime_River_Arc",
+          "Regime_Fractal_S3"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0005",
+        "scale_fm": "5/10",
+        "rescue_mode": "R183_Clean",
+        "o_eq": 1.764,
+        "kappa": 0.323,
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ]
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0659",
+        "scale_fm": "10/20",
+        "rescue_mode": "R183_B3",
+        "o_eq": 1.997,
+        "kappa": 0.508,
+        "b3": true,
+        "b4": false,
+        "b5": false,
+        "regimes": [
+          "Regime_River_Arc"
+        ]
+      }
+    ],
+    "named_rescue_total": 10,
+    "named_rescue_b3_hits": 10,
+    "named_rescue_b4_hits": 10,
+    "l3_1020_only_b4_hits": 6,
+    "macro_on_rescue": {
+      "any_macro": 10,
+      "Regime_River_Arc": 9,
+      "Regime_StrongImpulse": 9,
+      "Regime_Squeeze": 8,
+      "Regime_Fractal_S3": 5
+    },
+    "rescue_rows": [
+      {
+        "sample_id": "STR-V2-0012/S-0663",
+        "contract_id": "tianqin:KQ.i@DCE.p",
+        "timeframe": "240m",
+        "direction": "short",
+        "matched_scale": "10/20",
+        "hit_dj": 1,
+        "rescue_mode": "HighSpeedCruise",
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "o_eq": 1.869,
+        "kappa": 0.466,
+        "regimes_readonly": [
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ],
+        "l3_1020_only": true
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0670",
+        "contract_id": "tianqin:KQ.i@INE.sc",
+        "timeframe": "1d",
+        "direction": "short",
+        "matched_scale": "10/20",
+        "hit_dj": 0,
+        "rescue_mode": "HighSpeedCruise",
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "o_eq": 1.9,
+        "kappa": 0.592,
+        "regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ],
+        "l3_1020_only": true
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0671",
+        "contract_id": "tianqin:KQ.i@INE.sc",
+        "timeframe": "30m",
+        "direction": "short",
+        "matched_scale": "10/20",
+        "hit_dj": 0,
+        "rescue_mode": "HighSpeedCruise",
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "o_eq": 1.903,
+        "kappa": 0.474,
+        "regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3"
+        ],
+        "l3_1020_only": true
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0584",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "timeframe": "s60m",
+        "direction": "long",
+        "matched_scale": "10/20",
+        "hit_dj": 0,
+        "rescue_mode": "R183_Clean",
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "o_eq": 1.836,
+        "kappa": 0.496,
+        "regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ],
+        "l3_1020_only": true
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0005",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "timeframe": "240m",
+        "direction": "long",
+        "matched_scale": "5/10",
+        "hit_dj": 0,
+        "rescue_mode": "R183_Clean",
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "o_eq": 1.764,
+        "kappa": 0.323,
+        "regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ],
+        "l3_1020_only": false
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0585",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "timeframe": "s120m",
+        "direction": "long",
+        "matched_scale": "5/10",
+        "hit_dj": 0,
+        "rescue_mode": "R183_Clean",
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "o_eq": 1.774,
+        "kappa": 0.343,
+        "regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ],
+        "l3_1020_only": false
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0638",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "timeframe": "15m",
+        "direction": "long",
+        "matched_scale": "10/20",
+        "hit_dj": 0,
+        "rescue_mode": "StrongImpulseShallowDip",
+        "b3": true,
+        "b4": true,
+        "b5": false,
+        "o_eq": 1.991,
+        "kappa": 0.31,
+        "regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ],
+        "l3_1020_only": true
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0633",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "timeframe": "60m",
+        "direction": "long",
+        "matched_scale": "10/20",
+        "hit_dj": 1,
+        "rescue_mode": "StrongImpulseShallowDip",
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "o_eq": 1.728,
+        "kappa": 0.516,
+        "regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ],
+        "l3_1020_only": true
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0587",
+        "contract_id": "tianqin:KQ.i@GFEX.lc",
+        "timeframe": "2d",
+        "direction": "long",
+        "matched_scale": "5/10",
+        "hit_dj": 1,
+        "rescue_mode": "StrongImpulseShallowDip",
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "o_eq": 1.698,
+        "kappa": 0.542,
+        "regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ],
+        "l3_1020_only": false
+      },
+      {
+        "sample_id": "STR-V2-0012/S-0607",
+        "contract_id": "tianqin:KQ.i@DCE.jm",
+        "timeframe": "15m",
+        "direction": "long",
+        "matched_scale": "5/10",
+        "hit_dj": 1,
+        "rescue_mode": "StrongImpulseShallowDip",
+        "b3": true,
+        "b4": true,
+        "b5": true,
+        "o_eq": 1.638,
+        "kappa": 0.235,
+        "regimes_readonly": [
+          "Regime_StrongImpulse"
+        ],
+        "l3_1020_only": false
+      }
+    ]
+  },
+  "p2_queue_audit": {
+    "prior9_not_good_total": 31,
+    "l1_not_good_b3_leaks": 0,
+    "l1_not_good_b4_leaks": 0,
+    "l2_blanket_not_good_b3_leaks": 20,
+    "l2_blanket_not_good_b4_leaks": 19,
+    "l2_sample_leaks": [
+      "R181_PUREOEQ1020_16_SHFE_sn_15m_1786957200_long",
+      "R181_PUREOEQ1020_17_OILUSD_60m_1794391200_long",
+      "R181_PUREOEQ1020_19_SHFE_sn_240m_1749585600_long",
+      "R180_SMOOTH1020_02_OILUSD_240m_1771329600_short",
+      "R180_SMOOTH1020_10_XAUUSD_10m_1794269400_long",
+      "R180_SMOOTH1020_12_CZCE_OI_15m_1787950800_long",
+      "R179_PURE1020_02_CZCE_SH_60m_1765965600_long",
+      "R179_PURE1020_04_USDCNH_15m_1794512700_long"
+    ],
+    "not_good_signal_ids": [
+      "R181_PUREOEQ1020_16_SHFE_sn_15m_1786957200_long",
+      "R181_PUREOEQ1020_17_OILUSD_60m_1794391200_long",
+      "R181_PUREOEQ1020_19_SHFE_sn_240m_1749585600_long",
+      "R180_SMOOTH1020_02_OILUSD_240m_1771329600_short",
+      "R180_SMOOTH1020_10_XAUUSD_10m_1794269400_long",
+      "R180_SMOOTH1020_12_CZCE_OI_15m_1787950800_long",
+      "R179_PURE1020_02_CZCE_SH_60m_1765965600_long",
+      "R179_PURE1020_04_USDCNH_15m_1794512700_long",
+      "R179_PURE1020_08_CFFEX_IM_60m_1787562000_short",
+      "R179_PURE1020_09_OILUSD_60m_1789390800_long",
+      "R179_PURE1020_11_XAUUSD_60m_1786942800_long",
+      "R179_PURE1020_14_GFEX_lc_30m_1787826600_short",
+      "R179_PURE1020_15_CZCE_OI_30m_1778670000_short",
+      "R179_PURE1020_18_GFEX_lc_240m_1770724800_short",
+      "R179_PURE1020_19_SHFE_sn_240m_1739260800_long",
+      "R176_MA1020_01_USDCNH_60m_1792072800_short",
+      "R176_MA1020_03_CZCE_OI_60m_1792490400_short",
+      "R176_MA1020_05_XAUUSD_60m_1791961200_short",
+      "R176_MA1020_08_CFFEX_IM_1d_1729641600_long",
+      "R176_MA1020_09_CZCE_SH_240m_1757620800_short",
+      "R176_MA1020_13_DCE_p_30m_1785767400_short",
+      "R176_MA1020_14_CZCE_SH_15m_1790604900_short",
+      "R182_4BEAT1020_07_SHFE_sn_15m_1785229200_short",
+      "D1_DiffBreathing_08_XAUUSD_240m_1792969200_short",
+      "D1_DiffBreathing_13_KQ_i_GFEX_lc_60m_1775224800_short",
+      "D1_DiffBreathing_14_KQ_i_CZCE_SA_10m_1794406200_long",
+      "D1_DiffBreathing_18_KQ_i_CZCE_SA_30m_1794999600_short",
+      "D1_DiffBreathing_26_KQ_i_CZCE_OI_15m_1794406500_long",
+      "R175_G2_02_CZCE_OI_15m_1792141200_short",
+      "R175_G2_04_DCE_p_60m_1782162000_long",
+      "R175_G2_10_CZCE_SH_15m_1792098000_short",
+      "R184_FMS_20_35_60_12_SHFE_ru_120m_1769673600_long"
+    ],
+    "r184_not_good_audit": {
+      "not_good_1020_b3": 0,
+      "not_good_2035_b4": 0,
+      "not_good_total": 1
+    },
+    "r183_ok_20_retained": {
+      "total": 20,
+      "b3": 20,
+      "b4": 20,
+      "b5": 20
+    },
+    "r183_macro_diag": {
+      "any_macro": 19,
+      "Regime_Squeeze": 11,
+      "Regime_River_Arc": 18,
+      "Regime_Fractal_S3": 4,
+      "Regime_StrongImpulse": 10
+    },
+    "by_queue": {
+      "smooth_scurve_pure_oeq_ma1020_r2": {
+        "good": {
+          "total": 4,
+          "b3": 4,
+          "b4": 4,
+          "b5": 4
+        },
+        "not_good": {
+          "total": 3,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        },
+        "unjudged": {
+          "total": 13,
+          "b3": 12,
+          "b4": 8,
+          "b5": 8
+        }
+      },
+      "smooth_scurve_relvel_ma1020_r1": {
+        "good": {
+          "total": 1,
+          "b3": 1,
+          "b4": 1,
+          "b5": 1
+        },
+        "not_good": {
+          "total": 3,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        },
+        "unjudged": {
+          "total": 16,
+          "b3": 16,
+          "b4": 16,
+          "b5": 15
+        }
+      },
+      "pure_ma1020_foundation_r1": {
+        "good": {
+          "total": 9,
+          "b3": 7,
+          "b4": 7,
+          "b5": 4
+        },
+        "not_good": {
+          "total": 9,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        },
+        "unjudged": {
+          "total": 2,
+          "b3": 1,
+          "b4": 1,
+          "b5": 1
+        }
+      },
+      "lego_ma1020_pure_r1": {
+        "good": {
+          "total": 13,
+          "b3": 13,
+          "b4": 11,
+          "b5": 8
+        },
+        "not_good": {
+          "total": 7,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        },
+        "unjudged": {
+          "total": 0,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        }
+      },
+      "atomic_single_and_pair_r1": {
+        "good": {
+          "total": 2,
+          "b3": 2,
+          "b4": 0,
+          "b5": 0
+        },
+        "not_good": {
+          "total": 0,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        },
+        "unjudged": {
+          "total": 18,
+          "b3": 8,
+          "b4": 3,
+          "b5": 2
+        }
+      },
+      "ma1020_4beat_relay_showcase_r1": {
+        "good": {
+          "total": 1,
+          "b3": 1,
+          "b4": 1,
+          "b5": 1
+        },
+        "not_good": {
+          "total": 1,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        },
+        "unjudged": {
+          "total": 9,
+          "b3": 8,
+          "b4": 7,
+          "b5": 7
+        }
+      },
+      "lego_ma102035_r1": {
+        "good": {
+          "total": 4,
+          "b3": 2,
+          "b4": 1,
+          "b5": 1
+        },
+        "not_good": {
+          "total": 0,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        },
+        "unjudged": {
+          "total": 16,
+          "b3": 3,
+          "b4": 2,
+          "b5": 1
+        }
+      },
+      "d1_diff_breathing_r1": {
+        "good": {
+          "total": 5,
+          "b3": 1,
+          "b4": 1,
+          "b5": 1
+        },
+        "not_good": {
+          "total": 5,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        },
+        "unjudged": {
+          "total": 20,
+          "b3": 3,
+          "b4": 2,
+          "b5": 2
+        }
+      },
+      "duckhead_geo_v2_r1": {
+        "good": {
+          "total": 5,
+          "b3": 1,
+          "b4": 1,
+          "b5": 0
+        },
+        "not_good": {
+          "total": 3,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0
+        },
+        "unjudged": {
+          "total": 22,
+          "b3": 1,
+          "b4": 0,
+          "b5": 0
+        }
+      }
+    }
+  },
+  "ablation_40": {
+    "counts": {
+      "series": 40,
+      "bars": 92710,
+      "l1_b3": 968,
+      "l1_b4": 446,
+      "l1_b5": 369,
+      "l3_b3": 413,
+      "l3_b4": 171
+    },
+    "b4_by_mode_scale": {
+      "R183_Clean@10/20": 100,
+      "HighSpeedCruise@5/10": 45,
+      "R183_Clean@5/10": 184,
+      "StrongImpulseShallowDip@5/10": 53,
+      "StrongImpulseShallowDip@10/20": 41,
+      "ShallowHoldOrDent@5/10": 8,
+      "HighSpeedCruise@10/20": 12,
+      "ShallowHoldOrDent@10/20": 3
+    },
+    "b4_macro_readonly": {
+      "any_macro": 399,
+      "Regime_Squeeze": 254,
+      "Regime_River_Arc": 347,
+      "Regime_Fractal_S3": 94,
+      "Regime_StrongImpulse": 192
+    }
+  },
+  "full_universe_summary": {
+    "series_scanned": 144,
+    "bars_scanned": 1417715,
+    "design_start_ts": 1735689600,
+    "funnel_dedup": {
+      "B3_All12_Rescue": 14517,
+      "B4_Main_Rescue": 6271,
+      "B5_Clean_Rescue": 5088
+    },
+    "b4_by_mode": {
+      "R183_Clean": 3857,
+      "StrongImpulseShallowDip": 1416,
+      "HighSpeedCruise": 869,
+      "ShallowHoldOrDent": 129
+    },
+    "b4_macro_readonly": {
+      "any_macro": 5550,
+      "Regime_River_Arc": 4776,
+      "Regime_Squeeze": 3430,
+      "Regime_StrongImpulse": 2757,
+      "Regime_Fractal_S3": 1501
+    },
+    "queue_id": "local_scurve_rescue_5_10_20_r4",
+    "queue_cards_exported": 20,
+    "queue_cards_validated": 20
+  },
+  "queue_preview": [
+    {
+      "idx": 1,
+      "signal_id": "R185_LCRES_5_10_01_OILUSD_30m_1749168000_short",
+      "contract_id": "mt4:OILUSD",
+      "timeframe": "30m",
+      "direction": "short",
+      "time_utc": "2025-06-06 00:00",
+      "matched_scale": "5/10",
+      "rescue_mode": "HighSpeedCruise",
+      "o_eq": 2.006,
+      "kappa_ratio": 0.663,
+      "macro_regimes_readonly": []
+    },
+    {
+      "idx": 2,
+      "signal_id": "R185_LCRES_5_10_02_CZCE_SH_15m_1777366800_short",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "timeframe": "15m",
+      "direction": "short",
+      "time_utc": "2026-04-28 09:00",
+      "matched_scale": "5/10",
+      "rescue_mode": "HighSpeedCruise",
+      "o_eq": 1.664,
+      "kappa_ratio": 0.61,
+      "macro_regimes_readonly": [
+        "Regime_River_Arc"
+      ]
+    },
+    {
+      "idx": 3,
+      "signal_id": "R185_LCRES_5_10_03_OILUSD_5m_1749729600_short",
+      "contract_id": "mt4:OILUSD",
+      "timeframe": "5m",
+      "direction": "short",
+      "time_utc": "2025-06-12 12:00",
+      "matched_scale": "5/10",
+      "rescue_mode": "HighSpeedCruise",
+      "o_eq": 1.668,
+      "kappa_ratio": 0.531,
+      "macro_regimes_readonly": [
+        "Regime_Squeeze",
+        "Regime_River_Arc",
+        "Regime_StrongImpulse"
+      ]
+    },
+    {
+      "idx": 4,
+      "signal_id": "R185_LCRES_5_10_04_USDCNH_15m_1771836300_short",
+      "contract_id": "mt4:USDCNH",
+      "timeframe": "15m",
+      "direction": "short",
+      "time_utc": "2026-02-23 08:45",
+      "matched_scale": "5/10",
+      "rescue_mode": "HighSpeedCruise",
+      "o_eq": 1.865,
+      "kappa_ratio": 0.556,
+      "macro_regimes_readonly": [
+        "Regime_River_Arc",
+        "Regime_Fractal_S3"
+      ]
+    },
+    {
+      "idx": 5,
+      "signal_id": "R185_LCRES_5_10_05_XAUUSD_5m_1763402400_long",
+      "contract_id": "mt4:XAUUSD",
+      "timeframe": "5m",
+      "direction": "long",
+      "time_utc": "2025-11-17 18:00",
+      "matched_scale": "5/10",
+      "rescue_mode": "HighSpeedCruise",
+      "o_eq": 2.603,
+      "kappa_ratio": 0.356,
+      "macro_regimes_readonly": []
+    },
+    {
+      "idx": 6,
+      "signal_id": "R185_LCRES_5_10_06_XAUUSD_10m_1740462000_short",
+      "contract_id": "mt4:XAUUSD",
+      "timeframe": "10m",
+      "direction": "short",
+      "time_utc": "2025-02-25 05:40",
+      "matched_scale": "5/10",
+      "rescue_mode": "StrongImpulseShallowDip",
+      "o_eq": 1.742,
+      "kappa_ratio": 0.553,
+      "macro_regimes_readonly": [
+        "Regime_Squeeze",
+        "Regime_River_Arc",
+        "Regime_Fractal_S3",
+        "Regime_StrongImpulse"
+      ]
+    },
+    {
+      "idx": 7,
+      "signal_id": "R185_LCRES_5_10_07_GFEX_lc_60m_1753452000_long",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "timeframe": "60m",
+      "direction": "long",
+      "time_utc": "2025-07-25 14:00",
+      "matched_scale": "5/10",
+      "rescue_mode": "StrongImpulseShallowDip",
+      "o_eq": 1.826,
+      "kappa_ratio": 0.548,
+      "macro_regimes_readonly": [
+        "Regime_River_Arc",
+        "Regime_Fractal_S3",
+        "Regime_StrongImpulse"
+      ]
+    },
+    {
+      "idx": 8,
+      "signal_id": "R185_LCRES_10_20_08_INE_sc_60m_1753822800_long",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "timeframe": "60m",
+      "direction": "long",
+      "time_utc": "2025-07-29 21:00",
+      "matched_scale": "10/20",
+      "rescue_mode": "StrongImpulseShallowDip",
+      "o_eq": 3.502,
+      "kappa_ratio": 0.368,
+      "macro_regimes_readonly": [
+        "Regime_Squeeze",
+        "Regime_River_Arc",
+        "Regime_Fractal_S3",
+        "Regime_StrongImpulse"
+      ]
+    },
+    {
+      "idx": 9,
+      "signal_id": "R185_LCRES_5_10_09_INE_sc_15m_1766755800_short",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "short",
+      "time_utc": "2025-12-26 13:30",
+      "matched_scale": "5/10",
+      "rescue_mode": "StrongImpulseShallowDip",
+      "o_eq": 1.719,
+      "kappa_ratio": 0.316,
+      "macro_regimes_readonly": [
+        "Regime_Squeeze",
+        "Regime_River_Arc"
+      ]
+    },
+    {
+      "idx": 10,
+      "signal_id": "R185_LCRES_5_10_10_CFFEX_IM_1d_1786924800_long",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "timeframe": "1d",
+      "direction": "long",
+      "time_utc": "2026-08-17 00:00",
+      "matched_scale": "5/10",
+      "rescue_mode": "StrongImpulseShallowDip",
+      "o_eq": 1.684,
+      "kappa_ratio": 0.703,
+      "macro_regimes_readonly": [
+        "Regime_Squeeze",
+        "Regime_StrongImpulse"
+      ]
+    },
+    {
+      "idx": 11,
+      "signal_id": "R185_LCRES_5_10_11_CZCE_OI_120m_1746698400_long",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "timeframe": "120m",
+      "direction": "long",
+      "time_utc": "2025-05-08 10:00",
+      "matched_scale": "5/10",
+      "rescue_mode": "R183_Clean",
+      "o_eq": 2.275,
+      "kappa_ratio": 0.381,
+      "macro_regimes_readonly": []
+    },
+    {
+      "idx": 12,
+      "signal_id": "R185_LCRES_5_10_12_DCE_p_10m_1781001600_short",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "timeframe": "10m",
+      "direction": "short",
+      "time_utc": "2026-06-09 10:40",
+      "matched_scale": "5/10",
+      "rescue_mode": "R183_Clean",
+      "o_eq": 1.964,
+      "kappa_ratio": 0.321,
+      "macro_regimes_readonly": [
+        "Regime_Squeeze",
+        "Regime_River_Arc"
+      ]
+    },
+    {
+      "idx": 13,
+      "signal_id": "R185_LCRES_5_10_13_USDCNH_30m_1793007000_short",
+      "contract_id": "mt4:USDCNH",
+      "timeframe": "30m",
+      "direction": "short",
+      "time_utc": "2026-10-26 09:30",
+      "matched_scale": "5/10",
+      "rescue_mode": "R183_Clean",
+      "o_eq": 2.117,
+      "kappa_ratio": 0.415,
+      "macro_regimes_readonly": [
+        "Regime_Squeeze",
+        "Regime_River_Arc"
+      ]
+    },
+    {
+      "idx": 14,
+      "signal_id": "R185_LCRES_5_10_14_SHFE_ao_240m_1764662400_short",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "timeframe": "240m",
+      "direction": "short",
+      "time_utc": "2025-12-02 08:00",
+      "matched_scale": "5/10",
+      "rescue_mode": "R183_Clean",
+      "o_eq": 2.496,
+      "kappa_ratio": 0.641,
+      "macro_regimes_readonly": [
+        "Regime_River_Arc",
+        "Regime_StrongImpulse"
+      ]
+    },
+    {
+      "idx": 15,
+      "signal_id": "R185_LCRES_5_10_15_DCE_p_5m_1793887800_short",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "timeframe": "5m",
+      "direction": "short",
+      "time_utc": "2026-11-05 14:10",
+      "matched_scale": "5/10",
+      "rescue_mode": "R183_Clean",
+      "o_eq": 2.706,
+      "kappa_ratio": 0.462,
+      "macro_regimes_readonly": []
+    },
+    {
+      "idx": 16,
+      "signal_id": "R185_LCRES_10_20_16_CFFEX_IM_15m_1758287700_short",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "timeframe": "15m",
+      "direction": "short",
+      "time_utc": "2025-09-19 13:15",
+      "matched_scale": "10/20",
+      "rescue_mode": "R183_Clean",
+      "o_eq": 2.364,
+      "kappa_ratio": 0.281,
+      "macro_regimes_readonly": [
+        "Regime_River_Arc",
+        "Regime_StrongImpulse"
+      ]
+    },
+    {
+      "idx": 17,
+      "signal_id": "R185_LCRES_10_20_17_SHFE_sn_15m_1768383000_long",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "timeframe": "15m",
+      "direction": "long",
+      "time_utc": "2026-01-14 09:30",
+      "matched_scale": "10/20",
+      "rescue_mode": "ShallowHoldOrDent",
+      "o_eq": 1.642,
+      "kappa_ratio": 0.421,
+      "macro_regimes_readonly": [
+        "Regime_Squeeze",
+        "Regime_River_Arc",
+        "Regime_Fractal_S3",
+        "Regime_StrongImpulse"
+      ]
+    },
+    {
+      "idx": 18,
+      "signal_id": "R185_LCRES_10_20_18_DCE_jm_5m_1792061100_long",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "timeframe": "5m",
+      "direction": "long",
+      "time_utc": "2026-10-15 10:45",
+      "matched_scale": "10/20",
+      "rescue_mode": "ShallowHoldOrDent",
+      "o_eq": 1.952,
+      "kappa_ratio": 0.351,
+      "macro_regimes_readonly": [
+        "Regime_River_Arc",
+        "Regime_StrongImpulse"
+      ]
+    },
+    {
+      "idx": 19,
+      "signal_id": "R185_LCRES_10_20_19_SHFE_br_5m_1776954000_long",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "timeframe": "5m",
+      "direction": "long",
+      "time_utc": "2026-04-23 14:20",
+      "matched_scale": "10/20",
+      "rescue_mode": "R183_Clean",
+      "o_eq": 2.468,
+      "kappa_ratio": 0.418,
+      "macro_regimes_readonly": [
+        "Regime_Squeeze",
+        "Regime_River_Arc"
+      ]
+    },
+    {
+      "idx": 20,
+      "signal_id": "R185_LCRES_10_20_20_DCE_jm_10m_1778683800_long",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "timeframe": "10m",
+      "direction": "long",
+      "time_utc": "2026-05-13 14:50",
+      "matched_scale": "10/20",
+      "rescue_mode": "R183_Clean",
+      "o_eq": 2.042,
+      "kappa_ratio": 0.513,
+      "macro_regimes_readonly": [
+        "Regime_River_Arc"
+      ]
+    }
+  ],
+  "report_num_verify": {
+    "ok": true,
+    "missing": []
+  }
+}

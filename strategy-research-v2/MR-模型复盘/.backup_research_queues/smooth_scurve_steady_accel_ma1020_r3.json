@@ -1,0 +1,1348 @@
+{
+  "queue_id": "smooth_scurve_steady_accel_ma1020_r3",
+  "title": "Run183 中线持续稳定缓慢加速 + 放行合规三角 + 防二阶微弹 (只亮MA10/20) 20卡盲审",
+  "generated_at": "2026-11-23T04:03:31+08:00",
+  "note": "Run 183 Midline (MA20) Continuous Steady Slow-Acceleration C1 + Triangle De-stigmatization + R181 #19 Fix. Strict D-59 Design_2025_2026 R=None.",
+  "signals": [
+    {
+      "signal_id": "R183_STDACC1020_01_DCE_jm_15m_1758894300_short",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1758894300,
+      "direction": "short",
+      "pair_role": "[#01 · 🎯 Run183中线稳加+合规三角 · 顺35-60大线] 焦煤 15m 空 | MA20凸=+0.42/s2K=0.59/s2比=1.48 | Oeq=2.41/κ=0.53",
+      "entry_price": 1220.9,
+      "sl_price": 1233.6,
+      "risk_points": 12.7,
+      "tick_size": 0.5,
+      "stop_ticks": 25.4,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1758837600,
+          "end_time": 1758894300,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1758837600,
+          "end_time": 1758894300,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 19,
+        "ma20_keep_ratio": 1.0,
+        "ma20_s2_keep": 0.589,
+        "ma20_sm2_keep": 0.664,
+        "ma20_convex": 0.416,
+        "ma20_s2_vs_s1": 1.476,
+        "ma20_tail_vs_head": 2.797,
+        "ma20_r2_quad": 0.99124,
+        "ma20_am_cv": 0.411,
+        "s1_len": 7,
+        "s2_len": 7,
+        "tot_len": 14,
+        "crown_ratio": 0.519,
+        "r2_f_s1": 0.99299,
+        "cv_s1": 0.24,
+        "s1_mid_dent": 0.0,
+        "eta_vf": 0.902,
+        "vel_ratio_10": -0.21,
+        "o_eq": 2.411,
+        "kappa_ratio": 0.529,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_02_XAUUSD_15m_1791881100_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1791881100,
+      "direction": "long",
+      "pair_role": "[#02 · 🎯 Run183中线稳加+合规三角 · 顺35-60大线] 国际黄金 15m 多 | MA20凸=+0.34/s2K=0.68/s2比=1.38 | Oeq=1.93/κ=0.47",
+      "entry_price": 4191.577,
+      "sl_price": 4183.697,
+      "risk_points": 7.88,
+      "tick_size": 0.01,
+      "stop_ticks": 788.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1791868500,
+          "end_time": 1791881100,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1791868500,
+          "end_time": 1791881100,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 20,
+        "ma20_keep_ratio": 0.73,
+        "ma20_s2_keep": 0.684,
+        "ma20_sm2_keep": 0.833,
+        "ma20_convex": 0.344,
+        "ma20_s2_vs_s1": 1.379,
+        "ma20_tail_vs_head": 1.644,
+        "ma20_r2_quad": 0.99721,
+        "ma20_am_cv": 0.24,
+        "s1_len": 7,
+        "s2_len": 7,
+        "tot_len": 14,
+        "crown_ratio": 0.796,
+        "r2_f_s1": 0.99723,
+        "cv_s1": 0.183,
+        "s1_mid_dent": 0.026,
+        "eta_vf": 0.962,
+        "vel_ratio_10": -0.102,
+        "o_eq": 1.93,
+        "kappa_ratio": 0.465,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_03_OILUSD_30m_1781841600_long",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1781841600,
+      "direction": "long",
+      "pair_role": "[#03 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 美原油 30m 多 | MA20凸=+0.37/s2K=0.88/s2比=1.74 | Oeq=2.38/κ=0.42",
+      "entry_price": 76.153,
+      "sl_price": 75.472,
+      "risk_points": 0.681,
+      "tick_size": 0.001,
+      "stop_ticks": 681.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1781814600,
+          "end_time": 1781841600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1781814600,
+          "end_time": 1781841600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 21,
+        "ma20_keep_ratio": 1.0,
+        "ma20_s2_keep": 0.875,
+        "ma20_sm2_keep": 0.965,
+        "ma20_convex": 0.37,
+        "ma20_s2_vs_s1": 1.738,
+        "ma20_tail_vs_head": 1.481,
+        "ma20_r2_quad": 0.97463,
+        "ma20_am_cv": 0.29,
+        "s1_len": 8,
+        "s2_len": 5,
+        "tot_len": 13,
+        "crown_ratio": 0.305,
+        "r2_f_s1": 0.95801,
+        "cv_s1": 0.42,
+        "s1_mid_dent": 0.045,
+        "eta_vf": 0.902,
+        "vel_ratio_10": -0.264,
+        "o_eq": 2.38,
+        "kappa_ratio": 0.421,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_04_CFFEX_IM_30m_1742290200_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1742290200,
+      "direction": "long",
+      "pair_role": "[#04 · 🎯 Run183中线稳加+合规三角 · 顺35-60大线] 中证1000 30m 多 | MA20凸=+1.16/s2K=0.95/s2比=3.05 | Oeq=2.83/κ=0.42",
+      "entry_price": 6486.5,
+      "sl_price": 6412.9,
+      "risk_points": 73.6,
+      "tick_size": 0.2,
+      "stop_ticks": 368.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1741960800,
+          "end_time": 1742290200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1741960800,
+          "end_time": 1742290200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 1.0,
+        "ma20_s2_keep": 0.953,
+        "ma20_sm2_keep": 1.0,
+        "ma20_convex": 1.155,
+        "ma20_s2_vs_s1": 3.051,
+        "ma20_tail_vs_head": 6.859,
+        "ma20_r2_quad": 0.99462,
+        "ma20_am_cv": 0.457,
+        "s1_len": 6,
+        "s2_len": 4,
+        "tot_len": 10,
+        "crown_ratio": 0.328,
+        "r2_f_s1": 0.97536,
+        "cv_s1": 0.342,
+        "s1_mid_dent": 0.0,
+        "eta_vf": 0.817,
+        "vel_ratio_10": -0.126,
+        "o_eq": 2.829,
+        "kappa_ratio": 0.424,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_05_DCE_lh_15m_1787320800_long",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "生猪",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1787320800,
+      "direction": "long",
+      "pair_role": "[#05 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 生猪 15m 多 | MA20凸=+0.65/s2K=0.85/s2比=1.94 | Oeq=2.91/κ=0.20",
+      "entry_price": 12454.0,
+      "sl_price": 12398.0,
+      "risk_points": 56.0,
+      "tick_size": 5.0,
+      "stop_ticks": 11.2,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1787303700,
+          "end_time": 1787320800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1787303700,
+          "end_time": 1787320800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 15,
+        "ma20_keep_ratio": 0.962,
+        "ma20_s2_keep": 0.854,
+        "ma20_sm2_keep": 1.0,
+        "ma20_convex": 0.652,
+        "ma20_s2_vs_s1": 1.939,
+        "ma20_tail_vs_head": 2.514,
+        "ma20_r2_quad": 0.99957,
+        "ma20_am_cv": 0.161,
+        "s1_len": 5,
+        "s2_len": 5,
+        "tot_len": 10,
+        "crown_ratio": 0.669,
+        "r2_f_s1": 0.99668,
+        "cv_s1": 0.154,
+        "s1_mid_dent": 0.0,
+        "eta_vf": 1.0,
+        "vel_ratio_10": -0.114,
+        "o_eq": 2.907,
+        "kappa_ratio": 0.205,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_06_SHFE_ru_5m_1776077400_short",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1776077400,
+      "direction": "short",
+      "pair_role": "[#06 · 🎯 Run183中线稳加+合规三角 · 顺35-60大线] 天然橡胶 5m 空 | MA20凸=+0.57/s2K=0.83/s2比=1.88 | Oeq=2.53/κ=0.19",
+      "entry_price": 16671.0,
+      "sl_price": 16718.0,
+      "risk_points": 47.0,
+      "tick_size": 5.0,
+      "stop_ticks": 9.4,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1776073200,
+          "end_time": 1776077400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1776073200,
+          "end_time": 1776077400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 17,
+        "ma20_keep_ratio": 0.877,
+        "ma20_s2_keep": 0.835,
+        "ma20_sm2_keep": 0.968,
+        "ma20_convex": 0.569,
+        "ma20_s2_vs_s1": 1.876,
+        "ma20_tail_vs_head": 2.577,
+        "ma20_r2_quad": 0.99903,
+        "ma20_am_cv": 0.181,
+        "s1_len": 5,
+        "s2_len": 6,
+        "tot_len": 11,
+        "crown_ratio": 0.271,
+        "r2_f_s1": 0.97577,
+        "cv_s1": 0.394,
+        "s1_mid_dent": 0.0,
+        "eta_vf": 0.891,
+        "vel_ratio_10": -0.148,
+        "o_eq": 2.527,
+        "kappa_ratio": 0.187,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_07_XAUUSD_5m_1754565900_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1754565900,
+      "direction": "short",
+      "pair_role": "[#07 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 国际黄金 5m 空 | MA20凸=+0.49/s2K=0.86/s2比=1.66 | Oeq=2.49/κ=0.34",
+      "entry_price": 3376.717,
+      "sl_price": 3381.007,
+      "risk_points": 4.29,
+      "tick_size": 0.01,
+      "stop_ticks": 429.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1754562300,
+          "end_time": 1754565900,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1754562300,
+          "end_time": 1754565900,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 16,
+        "ma20_keep_ratio": 1.0,
+        "ma20_s2_keep": 0.86,
+        "ma20_sm2_keep": 1.0,
+        "ma20_convex": 0.489,
+        "ma20_s2_vs_s1": 1.658,
+        "ma20_tail_vs_head": 1.858,
+        "ma20_r2_quad": 0.99855,
+        "ma20_am_cv": 0.177,
+        "s1_len": 6,
+        "s2_len": 6,
+        "tot_len": 12,
+        "crown_ratio": 0.337,
+        "r2_f_s1": 0.98233,
+        "cv_s1": 0.292,
+        "s1_mid_dent": 0.0,
+        "eta_vf": 1.0,
+        "vel_ratio_10": -0.381,
+        "o_eq": 2.488,
+        "kappa_ratio": 0.337,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_08_USDCNH_10m_1780943400_long",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1780943400,
+      "direction": "long",
+      "pair_role": "[#08 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 离岸人民币 10m 多 | MA20凸=+1.04/s2K=0.75/s2比=3.72 | Oeq=2.99/κ=0.65",
+      "entry_price": 6.78316,
+      "sl_price": 6.78198,
+      "risk_points": 0.00118,
+      "tick_size": 1e-05,
+      "stop_ticks": 118.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1780935600,
+          "end_time": 1780943400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1780935600,
+          "end_time": 1780943400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroTurning",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 13,
+        "ma20_keep_ratio": 0.935,
+        "ma20_s2_keep": 0.749,
+        "ma20_sm2_keep": 0.846,
+        "ma20_convex": 1.042,
+        "ma20_s2_vs_s1": 3.717,
+        "ma20_tail_vs_head": 4.092,
+        "ma20_r2_quad": 0.99384,
+        "ma20_am_cv": 0.417,
+        "s1_len": 6,
+        "s2_len": 7,
+        "tot_len": 13,
+        "crown_ratio": 0.337,
+        "r2_f_s1": 0.96939,
+        "cv_s1": 0.359,
+        "s1_mid_dent": 0.049,
+        "eta_vf": 0.928,
+        "vel_ratio_10": -0.285,
+        "o_eq": 2.993,
+        "kappa_ratio": 0.653,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_09_OILUSD_15m_1782179100_long",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1782179100,
+      "direction": "long",
+      "pair_role": "[#09 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 美原油 15m 多 | MA20凸=+0.30/s2K=0.83/s2比=1.38 | Oeq=1.98/κ=0.66",
+      "entry_price": 74.673,
+      "sl_price": 74.472,
+      "risk_points": 0.201,
+      "tick_size": 0.01,
+      "stop_ticks": 20.1,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1782161100,
+          "end_time": 1782179100,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1782161100,
+          "end_time": 1782179100,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 1.0,
+        "ma20_s2_keep": 0.831,
+        "ma20_sm2_keep": 0.904,
+        "ma20_convex": 0.303,
+        "ma20_s2_vs_s1": 1.376,
+        "ma20_tail_vs_head": 1.531,
+        "ma20_r2_quad": 0.99802,
+        "ma20_am_cv": 0.347,
+        "s1_len": 7,
+        "s2_len": 9,
+        "tot_len": 16,
+        "crown_ratio": 0.467,
+        "r2_f_s1": 0.99409,
+        "cv_s1": 0.24,
+        "s1_mid_dent": 0.0,
+        "eta_vf": 0.839,
+        "vel_ratio_10": -0.177,
+        "o_eq": 1.977,
+        "kappa_ratio": 0.658,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_10_SHFE_br_15m_1774861200_short",
+      "symbol": "KQ.i@SHFE.br",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "name": "丁二烯橡胶",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1774861200,
+      "direction": "short",
+      "pair_role": "[#10 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 丁二烯橡胶 15m 空 | MA20凸=+0.58/s2K=0.79/s2比=1.92 | Oeq=2.65/κ=0.35",
+      "entry_price": 17629.0,
+      "sl_price": 18064.0,
+      "risk_points": 435.0,
+      "tick_size": 5.0,
+      "stop_ticks": 87.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1774620900,
+          "end_time": 1774861200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1774620900,
+          "end_time": 1774861200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 14,
+        "ma20_keep_ratio": 1.0,
+        "ma20_s2_keep": 0.793,
+        "ma20_sm2_keep": 0.812,
+        "ma20_convex": 0.582,
+        "ma20_s2_vs_s1": 1.916,
+        "ma20_tail_vs_head": 2.347,
+        "ma20_r2_quad": 0.99842,
+        "ma20_am_cv": 0.256,
+        "s1_len": 6,
+        "s2_len": 5,
+        "tot_len": 11,
+        "crown_ratio": 0.725,
+        "r2_f_s1": 0.99898,
+        "cv_s1": 0.102,
+        "s1_mid_dent": 0.043,
+        "eta_vf": 0.85,
+        "vel_ratio_10": -0.142,
+        "o_eq": 2.649,
+        "kappa_ratio": 0.348,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_11_CFFEX_IM_15m_1761313500_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1761313500,
+      "direction": "long",
+      "pair_role": "[#11 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 中证1000 15m 多 | MA20凸=+0.62/s2K=0.86/s2比=1.61 | Oeq=2.14/κ=0.50",
+      "entry_price": 7194.1,
+      "sl_price": 7160.5,
+      "risk_points": 33.6,
+      "tick_size": 0.2,
+      "stop_ticks": 168.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1761298200,
+          "end_time": 1761313500,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1761298200,
+          "end_time": 1761313500,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 14,
+        "ma20_keep_ratio": 1.0,
+        "ma20_s2_keep": 0.857,
+        "ma20_sm2_keep": 0.973,
+        "ma20_convex": 0.617,
+        "ma20_s2_vs_s1": 1.609,
+        "ma20_tail_vs_head": 3.313,
+        "ma20_r2_quad": 0.99697,
+        "ma20_am_cv": 0.214,
+        "s1_len": 7,
+        "s2_len": 4,
+        "tot_len": 11,
+        "crown_ratio": 0.578,
+        "r2_f_s1": 0.99443,
+        "cv_s1": 0.175,
+        "s1_mid_dent": 0.073,
+        "eta_vf": 0.896,
+        "vel_ratio_10": -0.118,
+        "o_eq": 2.137,
+        "kappa_ratio": 0.504,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_12_SHFE_ni_15m_1764321300_long",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "沪镍",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1764321300,
+      "direction": "long",
+      "pair_role": "[#12 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 沪镍 15m 多 | MA20凸=+0.12/s2K=0.89/s2比=1.12 | Oeq=2.21/κ=0.52",
+      "entry_price": 117477.0,
+      "sl_price": 117139.0,
+      "risk_points": 338.0,
+      "tick_size": 10.0,
+      "stop_ticks": 33.8,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1764279000,
+          "end_time": 1764321300,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1764279000,
+          "end_time": 1764321300,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 19,
+        "ma20_keep_ratio": 1.0,
+        "ma20_s2_keep": 0.888,
+        "ma20_sm2_keep": 0.942,
+        "ma20_convex": 0.121,
+        "ma20_s2_vs_s1": 1.124,
+        "ma20_tail_vs_head": 1.505,
+        "ma20_r2_quad": 0.99156,
+        "ma20_am_cv": 0.294,
+        "s1_len": 7,
+        "s2_len": 8,
+        "tot_len": 15,
+        "crown_ratio": 0.582,
+        "r2_f_s1": 0.99452,
+        "cv_s1": 0.201,
+        "s1_mid_dent": 0.0,
+        "eta_vf": 0.901,
+        "vel_ratio_10": -0.282,
+        "o_eq": 2.214,
+        "kappa_ratio": 0.523,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_13_DCE_jm_5m_1781518200_short",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1781518200,
+      "direction": "short",
+      "pair_role": "[#13 · 🎯 Run183中线稳加+合规三角 · 顺35-60大线] 焦煤 5m 空 | MA20凸=+0.24/s2K=0.71/s2比=1.13 | Oeq=2.34/κ=0.28",
+      "entry_price": 1395.4,
+      "sl_price": 1403.6,
+      "risk_points": 8.2,
+      "tick_size": 0.5,
+      "stop_ticks": 16.4,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1781514900,
+          "end_time": 1781518200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1781514900,
+          "end_time": 1781518200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 15,
+        "ma20_keep_ratio": 0.62,
+        "ma20_s2_keep": 0.707,
+        "ma20_sm2_keep": 0.996,
+        "ma20_convex": 0.237,
+        "ma20_s2_vs_s1": 1.129,
+        "ma20_tail_vs_head": 1.469,
+        "ma20_r2_quad": 0.99743,
+        "ma20_am_cv": 0.184,
+        "s1_len": 7,
+        "s2_len": 4,
+        "tot_len": 11,
+        "crown_ratio": 0.656,
+        "r2_f_s1": 0.99383,
+        "cv_s1": 0.191,
+        "s1_mid_dent": 0.009,
+        "eta_vf": 0.99,
+        "vel_ratio_10": -0.144,
+        "o_eq": 2.344,
+        "kappa_ratio": 0.277,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_14_SHFE_sp_15m_1767996000_long",
+      "symbol": "KQ.i@SHFE.sp",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "name": "纸浆",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1767996000,
+      "direction": "long",
+      "pair_role": "[#14 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 纸浆 15m 多 | MA20凸=+0.35/s2K=0.79/s2比=1.41 | Oeq=2.09/κ=0.53",
+      "entry_price": 5555.0,
+      "sl_price": 5537.0,
+      "risk_points": 18.0,
+      "tick_size": 2.0,
+      "stop_ticks": 9.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1767954600,
+          "end_time": 1767996000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1767954600,
+          "end_time": 1767996000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 0.869,
+        "ma20_s2_keep": 0.785,
+        "ma20_sm2_keep": 0.901,
+        "ma20_convex": 0.352,
+        "ma20_s2_vs_s1": 1.405,
+        "ma20_tail_vs_head": 1.466,
+        "ma20_r2_quad": 0.99856,
+        "ma20_am_cv": 0.171,
+        "s1_len": 6,
+        "s2_len": 8,
+        "tot_len": 14,
+        "crown_ratio": 0.441,
+        "r2_f_s1": 0.98215,
+        "cv_s1": 0.266,
+        "s1_mid_dent": 0.0,
+        "eta_vf": 1.0,
+        "vel_ratio_10": -0.127,
+        "o_eq": 2.091,
+        "kappa_ratio": 0.532,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_15_USDCNH_60m_1739840400_long",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1739840400,
+      "direction": "long",
+      "pair_role": "[#15 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 离岸人民币 60m 多 | MA20凸=+0.45/s2K=0.79/s2比=1.54 | Oeq=2.27/κ=0.61",
+      "entry_price": 7.26475,
+      "sl_price": 7.26079,
+      "risk_points": 0.00396,
+      "tick_size": 1e-05,
+      "stop_ticks": 396.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1739797200,
+          "end_time": 1739840400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1739797200,
+          "end_time": 1739840400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 16,
+        "ma20_keep_ratio": 1.0,
+        "ma20_s2_keep": 0.786,
+        "ma20_sm2_keep": 1.0,
+        "ma20_convex": 0.448,
+        "ma20_s2_vs_s1": 1.536,
+        "ma20_tail_vs_head": 1.693,
+        "ma20_r2_quad": 0.98885,
+        "ma20_am_cv": 0.327,
+        "s1_len": 6,
+        "s2_len": 6,
+        "tot_len": 12,
+        "crown_ratio": 0.288,
+        "r2_f_s1": 0.97089,
+        "cv_s1": 0.353,
+        "s1_mid_dent": 0.0,
+        "eta_vf": 0.953,
+        "vel_ratio_10": -0.157,
+        "o_eq": 2.265,
+        "kappa_ratio": 0.611,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_16_INE_sc_15m_1794880800_short",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "原油",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1794880800,
+      "direction": "short",
+      "pair_role": "[#16 · 🎯 Run183中线稳加+合规三角 · 顺35-60大线] 原油 15m 空 | MA20凸=+0.41/s2K=0.61/s2比=1.56 | Oeq=1.65/κ=0.36",
+      "entry_price": 585.7,
+      "sl_price": 591.6,
+      "risk_points": 5.9,
+      "tick_size": 0.1,
+      "stop_ticks": 59.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1794866400,
+          "end_time": 1794880800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794866400,
+          "end_time": 1794880800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 21,
+        "ma20_keep_ratio": 0.72,
+        "ma20_s2_keep": 0.608,
+        "ma20_sm2_keep": 0.798,
+        "ma20_convex": 0.405,
+        "ma20_s2_vs_s1": 1.557,
+        "ma20_tail_vs_head": 1.571,
+        "ma20_r2_quad": 0.99717,
+        "ma20_am_cv": 0.214,
+        "s1_len": 9,
+        "s2_len": 7,
+        "tot_len": 16,
+        "crown_ratio": 0.301,
+        "r2_f_s1": 0.97653,
+        "cv_s1": 0.407,
+        "s1_mid_dent": 0.02,
+        "eta_vf": 0.886,
+        "vel_ratio_10": -0.026,
+        "o_eq": 1.65,
+        "kappa_ratio": 0.361,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_17_SHFE_ni_240m_1751371200_long",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "沪镍",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1751371200,
+      "direction": "long",
+      "pair_role": "[#17 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 沪镍 240m 多 | MA20凸=+0.43/s2K=0.80/s2比=1.60 | Oeq=2.17/κ=0.36",
+      "entry_price": 120812.0,
+      "sl_price": 120090.0,
+      "risk_points": 722.0,
+      "tick_size": 10.0,
+      "stop_ticks": 72.2,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1750924800,
+          "end_time": 1751371200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1750924800,
+          "end_time": 1751371200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 17,
+        "ma20_keep_ratio": 0.787,
+        "ma20_s2_keep": 0.804,
+        "ma20_sm2_keep": 0.874,
+        "ma20_convex": 0.435,
+        "ma20_s2_vs_s1": 1.6,
+        "ma20_tail_vs_head": 1.72,
+        "ma20_r2_quad": 0.99884,
+        "ma20_am_cv": 0.144,
+        "s1_len": 7,
+        "s2_len": 6,
+        "tot_len": 13,
+        "crown_ratio": 0.683,
+        "r2_f_s1": 0.99679,
+        "cv_s1": 0.123,
+        "s1_mid_dent": 0.094,
+        "eta_vf": 0.877,
+        "vel_ratio_10": -0.129,
+        "o_eq": 2.17,
+        "kappa_ratio": 0.364,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_18_CZCE_SH_30m_1742304600_short",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1742304600,
+      "direction": "short",
+      "pair_role": "[#18 · 🎯 Run183中线稳加+合规三角 · 顺35-60大线] 烧碱 30m 空 | MA20凸=+0.23/s2K=0.54/s2比=1.16 | Oeq=1.83/κ=0.44",
+      "entry_price": 2655.0,
+      "sl_price": 2665.0,
+      "risk_points": 10.0,
+      "tick_size": 1.0,
+      "stop_ticks": 10.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1741989600,
+          "end_time": 1742304600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1741989600,
+          "end_time": 1742304600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 22,
+        "ma20_keep_ratio": 0.643,
+        "ma20_s2_keep": 0.542,
+        "ma20_sm2_keep": 0.61,
+        "ma20_convex": 0.226,
+        "ma20_s2_vs_s1": 1.155,
+        "ma20_tail_vs_head": 1.349,
+        "ma20_r2_quad": 0.99795,
+        "ma20_am_cv": 0.186,
+        "s1_len": 12,
+        "s2_len": 7,
+        "tot_len": 19,
+        "crown_ratio": 0.494,
+        "r2_f_s1": 0.98648,
+        "cv_s1": 0.33,
+        "s1_mid_dent": 0.086,
+        "eta_vf": 0.835,
+        "vel_ratio_10": -0.025,
+        "o_eq": 1.828,
+        "kappa_ratio": 0.442,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_19_GFEX_lc_5m_1768570800_short",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1768570800,
+      "direction": "short",
+      "pair_role": "[#19 · 🎯 Run183中线稳加+合规三角 · 顺35-60大线] 碳酸锂 5m 空 | MA20凸=+0.10/s2K=0.61/s2比=1.09 | Oeq=1.85/κ=0.40",
+      "entry_price": 149333.0,
+      "sl_price": 152122.0,
+      "risk_points": 2789.0,
+      "tick_size": 50.0,
+      "stop_ticks": 55.8,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1768557300,
+          "end_time": 1768570800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1768557300,
+          "end_time": 1768570800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 22,
+        "ma20_keep_ratio": 0.711,
+        "ma20_s2_keep": 0.614,
+        "ma20_sm2_keep": 0.674,
+        "ma20_convex": 0.101,
+        "ma20_s2_vs_s1": 1.094,
+        "ma20_tail_vs_head": 1.208,
+        "ma20_r2_quad": 0.99717,
+        "ma20_am_cv": 0.166,
+        "s1_len": 10,
+        "s2_len": 8,
+        "tot_len": 18,
+        "crown_ratio": 0.436,
+        "r2_f_s1": 0.98705,
+        "cv_s1": 0.325,
+        "s1_mid_dent": 0.082,
+        "eta_vf": 0.913,
+        "vel_ratio_10": -0.172,
+        "o_eq": 1.85,
+        "kappa_ratio": 0.398,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R183_STDACC1020_20_SHFE_ao_120m_1793347200_long",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1793347200,
+      "direction": "long",
+      "pair_role": "[#20 · 🎯 Run183中线稳加+合规三角 · 独立起点/逆大线] 氧化铝 120m 多 | MA20凸=+0.22/s2K=0.81/s2比=1.24 | Oeq=2.09/κ=0.35",
+      "entry_price": 2615.0,
+      "sl_price": 2567.0,
+      "risk_points": 48.0,
+      "tick_size": 1.0,
+      "stop_ticks": 48.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1793174400,
+          "end_time": 1793347200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1793174400,
+          "end_time": 1793347200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+      "metrics": {
+        "strategy_id": "🎯 Run183 中线持续稳定缓慢加速",
+        "is_b5_clean": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 21,
+        "ma20_keep_ratio": 0.807,
+        "ma20_s2_keep": 0.814,
+        "ma20_sm2_keep": 0.871,
+        "ma20_convex": 0.222,
+        "ma20_s2_vs_s1": 1.244,
+        "ma20_tail_vs_head": 1.299,
+        "ma20_r2_quad": 0.99383,
+        "ma20_am_cv": 0.251,
+        "s1_len": 7,
+        "s2_len": 7,
+        "tot_len": 14,
+        "crown_ratio": 0.225,
+        "r2_f_s1": 0.91812,
+        "cv_s1": 0.564,
+        "s1_mid_dent": 0.1,
+        "eta_vf": 0.896,
+        "vel_ratio_10": -0.287,
+        "o_eq": 2.086,
+        "kappa_ratio": 0.351,
+        "R": null
+      },
+      "positions": []
+    }
+  ]
+}

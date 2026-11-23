@@ -38,7 +38,7 @@ from signal_detector import normalize_completed_bars  # noqa: E402
 
 BJ = dt.timezone(dt.timedelta(hours=8))
 STRATEGIES_DIR = HERE / "strategies"
-SUPPORTED_EXIT_SCHEMES: frozenset[str] = frozenset(("X-CH3_StepBE", "X-CH3_Wait3R", "X-CH3", "X-0", "EXIT_ALERT"))
+SUPPORTED_EXIT_SCHEMES: frozenset[str] = frozenset(("X-CH3_StepBE", "X-CH3_Wait3R", "X-CH3", "X-0", "EXIT_ALERT", "PATTERN_BOX"))
 _VALID_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 TF_SECONDS: dict[str, int] = {
     **core.TF_SECONDS,
@@ -191,9 +191,10 @@ def _build_signal_record(
     model: dict[str, Any],
     result: dict[str, Any],
     signal_kind: str = "entry",
+    box: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     trigger_dt = dt.datetime.fromtimestamp(sig_time, dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
-    return {
+    rec = {
         "id": f"inc:{strategy_id}:{symbol}:{tf}:{sig_time}:{direction}",
         "strategy_id": strategy_id,
         "label": label,
@@ -210,6 +211,9 @@ def _build_signal_record(
         "model": model,
         "result": result,
     }
+    if box is not None:
+        rec["box"] = box
+    return rec
 
 
 def _evaluate_strategy(
@@ -254,9 +258,9 @@ def _evaluate_strategy(
                 strict_close_list = [int(b["time"]) + tf_sec for b in bars]
                 strict_close_cache[(sym, tf)] = strict_close_list
 
-            roll_start = max(0, n_bars - lookback_bars)
+            roll_start = max(0, n_bars - (min(lookback_bars, 250) if exit_scheme == "PATTERN_BOX" else lookback_bars))
             start_idx_by_ts = next((i for i, ts in enumerate(strict_close_list) if ts >= start_ts), n_bars)
-            min_sig_idx = min(roll_start, start_idx_by_ts)
+            min_sig_idx = roll_start if exit_scheme == "PATTERN_BOX" else min(roll_start, start_idx_by_ts)
             if min_sig_idx < n_bars:
                 min_scanned_sig_time_by_slot[(sym, tf)] = int(bars[min_sig_idx]["time"])
 
@@ -277,6 +281,87 @@ def _evaluate_strategy(
                 prep_micro = core.prepare_series(bars, include_long_mas=False)
                 prep_cache[(sym, tf)] = prep_micro
             m2m = list(range(n_bars))
+
+            if exit_scheme == "PATTERN_BOX":
+                for raw in raw_signals:
+                    if not isinstance(raw, dict):
+                        continue
+                    try:
+                        sig_idx = int(raw["sig_idx"])
+                        side = int(raw["side"])
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    if side not in (1, -1) or not (0 <= sig_idx < n_bars):
+                        continue
+                    if sig_idx < min_sig_idx and strict_close_list[sig_idx] < start_ts:
+                        continue
+
+                    start_idx = int(raw.get("start_idx", sig_idx))
+                    if start_idx < 0 or start_idx > sig_idx:
+                        start_idx = sig_idx
+                    start_time = int(bars[start_idx]["time"])
+                    sig_time = int(bars[sig_idx]["time"])
+                    close_p = float(bars[sig_idx]["close"])
+                    try:
+                        box_low = float(raw["box_low"]) if raw.get("box_low") is not None else min(
+                            float(bars[k]["low"]) for k in range(start_idx, sig_idx + 1)
+                        )
+                        box_high = float(raw["box_high"]) if raw.get("box_high") is not None else max(
+                            float(bars[k]["high"]) for k in range(start_idx, sig_idx + 1)
+                        )
+                    except (TypeError, ValueError):
+                        continue
+                    if not (math.isfinite(box_low) and math.isfinite(box_high) and box_high >= box_low):
+                        continue
+
+                    raw_ref = raw.get("ref_price") if raw.get("ref_price") is not None else raw.get("sl_price")
+                    ref_price = float(raw_ref) if raw_ref is not None else (box_low if side == 1 else box_high)
+                    direction = "long" if side == 1 else "short"
+                    trig = str(raw.get("trig") or "pattern_box")
+                    note = str(raw.get("note") or "")
+                    box_label = str(raw.get("box_label") or label)
+                    is_forward = strict_close_list[sig_idx] >= start_ts
+                    span_bars = sig_idx - start_idx + 1
+
+                    records.append(_build_signal_record(
+                        strategy_id=strategy_id,
+                        label=label,
+                        signal_kind="pattern_box",
+                        start_date=start_date,
+                        symbol=sym,
+                        tf=tf,
+                        sig_time=sig_time,
+                        direction=direction,
+                        is_forward=is_forward,
+                        note=note,
+                        box={
+                            "start_time": start_time,
+                            "end_time": sig_time,
+                            "low": round(box_low, 6),
+                            "high": round(box_high, 6),
+                            "bars": span_bars,
+                            "label": box_label,
+                        },
+                        entry={
+                            "time": sig_time,
+                            "price": round(close_p, 4),
+                            "stop0": round(ref_price, 4),
+                            "risk": round(abs(ref_price - close_p), 4),
+                        },
+                        model={
+                            "status": "observed",
+                            "reason": trig,
+                            "R": None,
+                            "net_2t_r": None,
+                            "bars_held": span_bars,
+                        },
+                        result={
+                            "status": "observed",
+                            "R": None,
+                            "net_2t_r": None,
+                        },
+                    ))
+                continue
 
             if exit_scheme == "EXIT_ALERT":
                 for raw in raw_signals:
@@ -539,7 +624,11 @@ def _evaluate_strategy(
                     if not isinstance(old_r, dict) or not old_r.get("is_forward"):
                         continue
                     old_status = (old_r.get("model") or {}).get("status")
-                    done_status = "verified" if exit_scheme == "EXIT_ALERT" else "closed"
+                    done_status = (
+                        "verified"
+                        if exit_scheme == "EXIT_ALERT"
+                        else ("observed" if exit_scheme == "PATTERN_BOX" else "closed")
+                    )
                     if old_status != done_status:
                         continue
                     rid = old_r.get("id")
@@ -556,6 +645,10 @@ def _evaluate_strategy(
         fwd_alerts = [r for r in merged if r.get("is_forward")]
         fwd_closed = [r for r in fwd_alerts if (r.get("model") or {}).get("status") == "verified"]
         fwd_open = [r for r in fwd_alerts if (r.get("model") or {}).get("status") in ("active", "observing")]
+    elif exit_scheme == "PATTERN_BOX":
+        fwd_alerts = [r for r in merged if r.get("is_forward")]
+        fwd_closed = fwd_alerts
+        fwd_open = []
     else:
         fwd_alerts = []
         fwd_closed = [r for r in merged if r.get("is_forward") and (r.get("model") or {}).get("status") == "closed"]
@@ -564,7 +657,11 @@ def _evaluate_strategy(
     summary = {
         "id": strategy_id,
         "label": label,
-        "signal_kind": "exit_alert" if exit_scheme == "EXIT_ALERT" else "entry",
+        "signal_kind": (
+            "exit_alert"
+            if exit_scheme == "EXIT_ALERT"
+            else ("pattern_box" if exit_scheme == "PATTERN_BOX" else "entry")
+        ),
         "start_date": start_date,
         "exit_scheme": exit_scheme,
         "timeframes": list(timeframes),

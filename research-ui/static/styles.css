@@ -2395,6 +2395,9 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 /* ZPJ 2026-11-09: chart toggles stacked (显示已标注 on top, 显示机器信号 below), right-aligned */
 .chart-overlay-toggles { position:absolute; z-index:8; right:12px; top:8px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; pointer-events:none; }
 .chart-overlay-toggles .saved-overlay-toggle { position:static; pointer-events:auto; }
+.topbar-goodk-toggle { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; color:#334155; font-size:8.5pt; font-weight:600; cursor:pointer; white-space:nowrap; user-select:none; }
+.topbar-goodk-toggle input { margin:0; cursor:pointer; }
+.topbar-goodk-toggle:has(input:checked) { background:#ecfeff; border-color:#06b6d4; color:#0e7490; }
 /* 打开本地策略文件夹 now sits left of the 本地数据已连接 status */
 .session #topOpenStrategyFolderBtn { margin-right:10px; }
 /* Open in the workbench: top bar, right of 🧭 模型复盘, blue with white text */
@@ -2699,6 +2702,18 @@ span.evo-tf{display:inline-block}
 /* Full-page Dynamic Matrix Pools (🌀 动态矩阵池) */
 .dynamic-pools-toggle-btn.active { background:#e0f2fe; border-color:#0284c7; color:#0369a1; font-weight:700; }
 .dyn-pools-page { position:fixed; top:52px; left:0; right:0; bottom:0; z-index:59; background:#f6f7f9; overflow:auto; padding:12px 18px 28px; display:flex; flex-direction:column; gap:14px; }
+.dyn-pools-page[hidden] { display:none !important; }
+.inc-pattern-box { pointer-events:all; cursor:pointer; }
+.inc-pattern-box rect { stroke-width:1.6; stroke-dasharray:4 3; rx:2; }
+.inc-pattern-box.long rect { fill:rgba(225,29,72,.05); stroke:#e11d48; }
+.inc-pattern-box.short rect { fill:rgba(13,148,136,.05); stroke:#0d9488; }
+.inc-pattern-box.active rect { stroke-width:2.6; stroke-dasharray:none; }
+.inc-pattern-box.long.active rect { fill:rgba(225,29,72,.12); }
+.inc-pattern-box.short.active rect { fill:rgba(13,148,136,.12); }
+.inc-pattern-box text { font:700 10px/1 var(--sans); pointer-events:none; }
+.inc-pattern-box.long text { fill:#be123c; }
+.inc-pattern-box.short text { fill:#0f766e; }
+.inc-pill-pattern { background:#ecfeff; border-color:#06b6d4; color:#0e7490; }
 .dp-toolbar { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
 .dp-toolbar-row { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; }
 .dp-title-block { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }

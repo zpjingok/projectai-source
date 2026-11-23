@@ -1,0 +1,1448 @@
+{
+  "queue_id": "atomic_single_and_pair_r1",
+  "title": "Run177 单线原子(MA20稳态+MA10 S弯+MA5先导) + 双线积木(10-20/20-35/5-35) 20卡盲审",
+  "generated_at": "2026-11-23T00:08:31+08:00",
+  "note": "Run 177 Atomic Single-MA + Pair-Relation Lego Pipeline. Strict D-59 R=None. [t0, j] machine_pens local highlight.",
+  "signals": [
+    {
+      "signal_id": "R177_ATOMIC_01_CFFEX_IM_120m_1776081600_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1776081600,
+      "direction": "long",
+      "pair_role": "[#01 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 中证1000 120m 多 (MA20稳15K保100% | MA10弯S1=8K/S2=4K 峰2.18A | MA5领先+0K | 20-35:-0.088->1.611A)",
+      "entry_price": 7790.8,
+      "sl_price": 7732.2,
+      "risk_points": 58.6,
+      "tick_size": 0.2,
+      "stop_ticks": 293.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1775649600,
+          "end_time": 1776081600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1775649600,
+          "end_time": 1776081600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1775649600,
+          "end_time": 1776081600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1775649600,
+          "end_time": 1776081600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 15,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 8,
+        "s2_len": 4,
+        "tot_len": 12,
+        "pk_g10_20": 2.179,
+        "min_g10_20_s2": 1.649,
+        "vel_ratio_10": 0.026,
+        "lead_turn_5_vs_10": 0,
+        "g20_35_t0": -0.088,
+        "g20_35_j": 1.611,
+        "min_g5_35_s2": 3.04,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_02_CZCE_OI_60m_1791543600_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1791543600,
+      "direction": "long",
+      "pair_role": "[#02 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 菜油 60m 多 (MA20稳10K保100% | MA10弯S1=4K/S2=7K 峰1.71A | MA5领先+0K | 20-35:-0.461->0.567A)",
+      "entry_price": 10308.0,
+      "sl_price": 10229.0,
+      "risk_points": 79.0,
+      "tick_size": 1.0,
+      "stop_ticks": 79.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1790773200,
+          "end_time": 1791543600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1790773200,
+          "end_time": 1791543600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1790773200,
+          "end_time": 1791543600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1790773200,
+          "end_time": 1791543600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 10,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 4,
+        "s2_len": 7,
+        "tot_len": 11,
+        "pk_g10_20": 1.712,
+        "min_g10_20_s2": 0.932,
+        "vel_ratio_10": -0.03,
+        "lead_turn_5_vs_10": 0,
+        "g20_35_t0": -0.461,
+        "g20_35_j": 0.567,
+        "min_g5_35_s2": 1.294,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_03_GFEX_lc_240m_1784534400_short",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1784534400,
+      "direction": "short",
+      "pair_role": "[#03 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 碳酸锂 240m 空 (MA20稳12K保92% | MA10弯S1=7K/S2=5K 峰1.60A | MA5领先+5K | 20-35:0.036->0.667A)",
+      "entry_price": 148241.0,
+      "sl_price": 154975.0,
+      "risk_points": 6734.0,
+      "tick_size": 50.0,
+      "stop_ticks": 134.7,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1783670400,
+          "end_time": 1784534400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1783670400,
+          "end_time": 1784534400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1783670400,
+          "end_time": 1784534400,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1783670400,
+          "end_time": 1784534400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 12,
+        "ma20_keep_ratio": 0.923,
+        "s1_len": 7,
+        "s2_len": 5,
+        "tot_len": 12,
+        "pk_g10_20": 1.597,
+        "min_g10_20_s2": 0.911,
+        "vel_ratio_10": 0.014,
+        "lead_turn_5_vs_10": 5,
+        "g20_35_t0": 0.036,
+        "g20_35_j": 0.667,
+        "min_g5_35_s2": 1.709,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_04_CZCE_OI_1d_1751932800_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "1d",
+      "micro_tf": "1d",
+      "macro_tf": "1d",
+      "signal_time": 1751932800,
+      "direction": "long",
+      "pair_role": "[#04 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 菜油 1d 多 (MA20稳18K保80% | MA10弯S1=6K/S2=7K 峰1.69A | MA5领先+5K | 20-35:-0.002->0.902A)",
+      "entry_price": 9585.0,
+      "sl_price": 9347.0,
+      "risk_points": 238.0,
+      "tick_size": 1.0,
+      "stop_ticks": 238.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1750291200,
+          "end_time": 1751932800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1750291200,
+          "end_time": 1751932800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1750291200,
+          "end_time": 1751932800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1750291200,
+          "end_time": 1751932800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 0.795,
+        "s1_len": 6,
+        "s2_len": 7,
+        "tot_len": 13,
+        "pk_g10_20": 1.693,
+        "min_g10_20_s2": 0.11,
+        "vel_ratio_10": -0.375,
+        "lead_turn_5_vs_10": 5,
+        "g20_35_t0": -0.002,
+        "g20_35_j": 0.902,
+        "min_g5_35_s2": 0.62,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_05_SHFE_sn_15m_1793745000_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1793745000,
+      "direction": "short",
+      "pair_role": "[#05 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 沪锡 15m 空 (MA20稳16K保64% | MA10弯S1=9K/S2=7K 峰2.56A | MA5领先+0K | 20-35:-0.202->2.037A)",
+      "entry_price": 350498.0,
+      "sl_price": 356908.0,
+      "risk_points": 6410.0,
+      "tick_size": 10.0,
+      "stop_ticks": 641.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1793701800,
+          "end_time": 1793745000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1793701800,
+          "end_time": 1793745000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1793701800,
+          "end_time": 1793745000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1793701800,
+          "end_time": 1793745000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 16,
+        "ma20_keep_ratio": 0.645,
+        "s1_len": 9,
+        "s2_len": 7,
+        "tot_len": 16,
+        "pk_g10_20": 2.56,
+        "min_g10_20_s2": 1.046,
+        "vel_ratio_10": 0.053,
+        "lead_turn_5_vs_10": 0,
+        "g20_35_t0": -0.202,
+        "g20_35_j": 2.037,
+        "min_g5_35_s2": 2.575,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_06_OILUSD_60m_1791975600_long",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1791975600,
+      "direction": "long",
+      "pair_role": "[#06 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 美原油 60m 多 (MA20稳19K保78% | MA10弯S1=9K/S2=7K 峰1.75A | MA5领先+1K | 20-35:-0.133->1.619A)",
+      "entry_price": 94.822,
+      "sl_price": 93.792,
+      "risk_points": 1.03,
+      "tick_size": 0.001,
+      "stop_ticks": 1030.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1791914400,
+          "end_time": 1791975600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1791914400,
+          "end_time": 1791975600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1791914400,
+          "end_time": 1791975600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1791914400,
+          "end_time": 1791975600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 19,
+        "ma20_keep_ratio": 0.779,
+        "s1_len": 9,
+        "s2_len": 7,
+        "tot_len": 16,
+        "pk_g10_20": 1.746,
+        "min_g10_20_s2": 0.382,
+        "vel_ratio_10": -0.274,
+        "lead_turn_5_vs_10": 1,
+        "g20_35_t0": -0.133,
+        "g20_35_j": 1.619,
+        "min_g5_35_s2": 1.569,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_07_CFFEX_IM_15m_1788861600_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1788861600,
+      "direction": "long",
+      "pair_role": "[#07 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 中证1000 15m 多 (MA20稳10K保100% | MA10弯S1=7K/S2=3K 峰1.04A | MA5领先-1K | 20-35:-0.238->0.226A)",
+      "entry_price": 7517.6,
+      "sl_price": 7450.6,
+      "risk_points": 67.0,
+      "tick_size": 0.2,
+      "stop_ticks": 335.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1788786000,
+          "end_time": 1788861600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1788786000,
+          "end_time": 1788861600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1788786000,
+          "end_time": 1788861600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1788786000,
+          "end_time": 1788861600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 10,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 7,
+        "s2_len": 3,
+        "tot_len": 10,
+        "pk_g10_20": 1.038,
+        "min_g10_20_s2": 0.685,
+        "vel_ratio_10": -0.048,
+        "lead_turn_5_vs_10": -1,
+        "g20_35_t0": -0.238,
+        "g20_35_j": 0.226,
+        "min_g5_35_s2": 0.768,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_08_GFEX_lc_30m_1791973800_short",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1791973800,
+      "direction": "short",
+      "pair_role": "[#08 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 碳酸锂 30m 空 (MA20稳22K保84% | MA10弯S1=12K/S2=10K 峰2.58A | MA5领先+0K | 20-35:-0.071->3.052A)",
+      "entry_price": 103306.0,
+      "sl_price": 107964.0,
+      "risk_points": 4658.0,
+      "tick_size": 50.0,
+      "stop_ticks": 93.2,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1791552600,
+          "end_time": 1791973800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1791552600,
+          "end_time": 1791973800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1791552600,
+          "end_time": 1791973800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1791552600,
+          "end_time": 1791973800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 22,
+        "ma20_keep_ratio": 0.839,
+        "s1_len": 12,
+        "s2_len": 10,
+        "tot_len": 22,
+        "pk_g10_20": 2.582,
+        "min_g10_20_s2": 0.606,
+        "vel_ratio_10": -0.021,
+        "lead_turn_5_vs_10": 0,
+        "g20_35_t0": -0.071,
+        "g20_35_j": 3.052,
+        "min_g5_35_s2": 3.487,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_09_CZCE_SH_15m_1794321900_long",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1794321900,
+      "direction": "long",
+      "pair_role": "[#09 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 烧碱 15m 多 (MA20稳18K保87% | MA10弯S1=12K/S2=4K 峰1.78A | MA5领先+2K | 20-35:-0.632->1.565A)",
+      "entry_price": 1582.0,
+      "sl_price": 1574.0,
+      "risk_points": 8.0,
+      "tick_size": 1.0,
+      "stop_ticks": 8.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1794263400,
+          "end_time": 1794321900,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1794263400,
+          "end_time": 1794321900,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794263400,
+          "end_time": 1794321900,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1794263400,
+          "end_time": 1794321900,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 0.867,
+        "s1_len": 12,
+        "s2_len": 4,
+        "tot_len": 16,
+        "pk_g10_20": 1.779,
+        "min_g10_20_s2": 0.641,
+        "vel_ratio_10": -0.157,
+        "lead_turn_5_vs_10": 2,
+        "g20_35_t0": -0.632,
+        "g20_35_j": 1.565,
+        "min_g5_35_s2": 1.857,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_10_USDCNH_60m_1791583200_short",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1791583200,
+      "direction": "short",
+      "pair_role": "[#10 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 离岸人民币 60m 空 (MA20稳23K保92% | MA10弯S1=11K/S2=10K 峰2.03A | MA5领先+3K | 20-35:-0.277->2.854A)",
+      "entry_price": 6.69249,
+      "sl_price": 6.69372,
+      "risk_points": 0.00123,
+      "tick_size": 1e-05,
+      "stop_ticks": 123.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1791507600,
+          "end_time": 1791583200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1791507600,
+          "end_time": 1791583200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1791507600,
+          "end_time": 1791583200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1791507600,
+          "end_time": 1791583200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 23,
+        "ma20_keep_ratio": 0.922,
+        "s1_len": 11,
+        "s2_len": 10,
+        "tot_len": 21,
+        "pk_g10_20": 2.026,
+        "min_g10_20_s2": 0.928,
+        "vel_ratio_10": -0.077,
+        "lead_turn_5_vs_10": 3,
+        "g20_35_t0": -0.277,
+        "g20_35_j": 2.854,
+        "min_g5_35_s2": 3.596,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_11_USDCNH_15m_1794510900_long",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1794510900,
+      "direction": "long",
+      "pair_role": "[#11 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 离岸人民币 15m 多 (MA20稳16K保70% | MA10弯S1=12K/S2=4K 峰1.76A | MA5领先+5K | 20-35:-0.008->1.636A)",
+      "entry_price": 6.67329,
+      "sl_price": 6.67236,
+      "risk_points": 0.00093,
+      "tick_size": 1e-05,
+      "stop_ticks": 93.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1794496500,
+          "end_time": 1794510900,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1794496500,
+          "end_time": 1794510900,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794496500,
+          "end_time": 1794510900,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1794496500,
+          "end_time": 1794510900,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 16,
+        "ma20_keep_ratio": 0.701,
+        "s1_len": 12,
+        "s2_len": 4,
+        "tot_len": 16,
+        "pk_g10_20": 1.757,
+        "min_g10_20_s2": 1.249,
+        "vel_ratio_10": -0.079,
+        "lead_turn_5_vs_10": 5,
+        "g20_35_t0": -0.008,
+        "g20_35_j": 1.636,
+        "min_g5_35_s2": 2.714,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_12_OILUSD_10m_1794795000_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1794795000,
+      "direction": "short",
+      "pair_role": "[#12 · 🧩 单线原子共振+双线积木 · 顺MA35-60大线] 美原油 10m 空 (MA20稳15K保100% | MA10弯S1=6K/S2=4K 峰1.35A | MA5领先+4K | 20-35:-0.087->0.498A)",
+      "entry_price": 87.933,
+      "sl_price": 88.374,
+      "risk_points": 0.441,
+      "tick_size": 0.001,
+      "stop_ticks": 441.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1794789000,
+          "end_time": 1794795000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1794789000,
+          "end_time": 1794795000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794789000,
+          "end_time": 1794795000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1794789000,
+          "end_time": 1794795000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (顺MA35-60大线)",
+        "macro_aligned": true,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 15,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 6,
+        "s2_len": 4,
+        "tot_len": 10,
+        "pk_g10_20": 1.354,
+        "min_g10_20_s2": 0.963,
+        "vel_ratio_10": 0.028,
+        "lead_turn_5_vs_10": 4,
+        "g20_35_t0": -0.087,
+        "g20_35_j": 0.498,
+        "min_g5_35_s2": 1.255,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_13_DCE_p_30m_1789635600_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1789635600,
+      "direction": "long",
+      "pair_role": "[#13 · 🧩 单线原子共振+双线积木 · 纯5-10-20-35首浪] 棕榈油 30m 多 (MA20稳13K保63% | MA10弯S1=5K/S2=5K 峰1.10A | MA5领先+5K | 20-35:-0.14->0.37A)",
+      "entry_price": 10206.0,
+      "sl_price": 10128.0,
+      "risk_points": 78.0,
+      "tick_size": 2.0,
+      "stop_ticks": 39.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1789552800,
+          "end_time": 1789635600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1789552800,
+          "end_time": 1789635600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1789552800,
+          "end_time": 1789635600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1789552800,
+          "end_time": 1789635600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+        "macro_aligned": false,
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 13,
+        "ma20_keep_ratio": 0.628,
+        "s1_len": 5,
+        "s2_len": 5,
+        "tot_len": 10,
+        "pk_g10_20": 1.105,
+        "min_g10_20_s2": 0.735,
+        "vel_ratio_10": -0.234,
+        "lead_turn_5_vs_10": 5,
+        "g20_35_t0": -0.14,
+        "g20_35_j": 0.37,
+        "min_g5_35_s2": 1.213,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_14_CZCE_OI_15m_1790631000_short",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1790631000,
+      "direction": "short",
+      "pair_role": "[#14 · 🧩 单线原子共振+双线积木 · 纯5-10-20-35首浪] 菜油 15m 空 (MA20稳18K保98% | MA10弯S1=8K/S2=7K 峰2.27A | MA5领先+5K | 20-35:-1.255->2.612A)",
+      "entry_price": 10105.0,
+      "sl_price": 10134.0,
+      "risk_points": 29.0,
+      "tick_size": 1.0,
+      "stop_ticks": 29.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1790587800,
+          "end_time": 1790631000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1790587800,
+          "end_time": 1790631000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1790587800,
+          "end_time": 1790631000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1790587800,
+          "end_time": 1790631000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+        "macro_aligned": false,
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 0.977,
+        "s1_len": 8,
+        "s2_len": 7,
+        "tot_len": 15,
+        "pk_g10_20": 2.269,
+        "min_g10_20_s2": 1.412,
+        "vel_ratio_10": 0.072,
+        "lead_turn_5_vs_10": 5,
+        "g20_35_t0": -1.255,
+        "g20_35_j": 2.612,
+        "min_g5_35_s2": 2.925,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_15_XAUUSD_60m_1791183600_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1791183600,
+      "direction": "short",
+      "pair_role": "[#15 · 🧩 单线原子共振+双线积木 · 纯5-10-20-35首浪] 国际黄金 60m 空 (MA20稳15K保100% | MA10弯S1=6K/S2=5K 峰0.98A | MA5领先+1K | 20-35:-0.068->0.561A)",
+      "entry_price": 4134.407,
+      "sl_price": 4162.828,
+      "risk_points": 28.421,
+      "tick_size": 0.001,
+      "stop_ticks": 28421.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1790967600,
+          "end_time": 1791183600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1790967600,
+          "end_time": 1791183600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1790967600,
+          "end_time": 1791183600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1790967600,
+          "end_time": 1791183600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+        "macro_aligned": false,
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 15,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 6,
+        "s2_len": 5,
+        "tot_len": 11,
+        "pk_g10_20": 0.985,
+        "min_g10_20_s2": 0.711,
+        "vel_ratio_10": -0.203,
+        "lead_turn_5_vs_10": 1,
+        "g20_35_t0": -0.068,
+        "g20_35_j": 0.561,
+        "min_g5_35_s2": 0.724,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_16_CZCE_OI_30m_1793712600_short",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1793712600,
+      "direction": "short",
+      "pair_role": "[#16 · 🧩 单线原子共振+双线积木 · 纯5-10-20-35首浪] 菜油 30m 空 (MA20稳18K保81% | MA10弯S1=7K/S2=7K 峰1.63A | MA5领先+7K | 20-35:-0.268->1.325A)",
+      "entry_price": 10060.0,
+      "sl_price": 10086.0,
+      "risk_points": 26.0,
+      "tick_size": 1.0,
+      "stop_ticks": 26.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1793615400,
+          "end_time": 1793712600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1793615400,
+          "end_time": 1793712600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1793615400,
+          "end_time": 1793712600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1793615400,
+          "end_time": 1793712600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+        "macro_aligned": false,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 0.812,
+        "s1_len": 7,
+        "s2_len": 7,
+        "tot_len": 14,
+        "pk_g10_20": 1.631,
+        "min_g10_20_s2": 0.535,
+        "vel_ratio_10": -0.121,
+        "lead_turn_5_vs_10": 7,
+        "g20_35_t0": -0.268,
+        "g20_35_j": 1.325,
+        "min_g5_35_s2": 1.741,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_17_CFFEX_IM_60m_1788181200_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1788181200,
+      "direction": "long",
+      "pair_role": "[#17 · 🧩 单线原子共振+双线积木 · 纯5-10-20-35首浪] 中证1000 60m 多 (MA20稳13K保65% | MA10弯S1=10K/S2=3K 峰1.71A | MA5领先+2K | 20-35:-0.931->0.947A)",
+      "entry_price": 7561.4,
+      "sl_price": 7433.2,
+      "risk_points": 128.2,
+      "tick_size": 0.2,
+      "stop_ticks": 641.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1787821200,
+          "end_time": 1788181200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1787821200,
+          "end_time": 1788181200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1787821200,
+          "end_time": 1788181200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1787821200,
+          "end_time": 1788181200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+        "macro_aligned": false,
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 13,
+        "ma20_keep_ratio": 0.654,
+        "s1_len": 10,
+        "s2_len": 3,
+        "tot_len": 13,
+        "pk_g10_20": 1.707,
+        "min_g10_20_s2": 0.944,
+        "vel_ratio_10": -0.205,
+        "lead_turn_5_vs_10": 2,
+        "g20_35_t0": -0.931,
+        "g20_35_j": 0.947,
+        "min_g5_35_s2": 1.394,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_18_CZCE_SH_240m_1790020800_short",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1790020800,
+      "direction": "short",
+      "pair_role": "[#18 · 🧩 单线原子共振+双线积木 · 纯5-10-20-35首浪] 烧碱 240m 空 (MA20稳16K保68% | MA10弯S1=9K/S2=6K 峰1.53A | MA5领先+4K | 20-35:-0.798->1.572A)",
+      "entry_price": 1912.0,
+      "sl_price": 1942.0,
+      "risk_points": 30.0,
+      "tick_size": 1.0,
+      "stop_ticks": 30.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1789416000,
+          "end_time": 1790020800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1789416000,
+          "end_time": 1790020800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1789416000,
+          "end_time": 1790020800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1789416000,
+          "end_time": 1790020800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+        "macro_aligned": false,
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 16,
+        "ma20_keep_ratio": 0.683,
+        "s1_len": 9,
+        "s2_len": 6,
+        "tot_len": 15,
+        "pk_g10_20": 1.532,
+        "min_g10_20_s2": 0.39,
+        "vel_ratio_10": -0.104,
+        "lead_turn_5_vs_10": 4,
+        "g20_35_t0": -0.798,
+        "g20_35_j": 1.572,
+        "min_g5_35_s2": 1.553,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_19_GFEX_lc_60m_1783069200_long",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1783069200,
+      "direction": "long",
+      "pair_role": "[#19 · 🧩 单线原子共振+双线积木 · 纯5-10-20-35首浪] 碳酸锂 60m 多 (MA20稳12K保100% | MA10弯S1=7K/S2=5K 峰1.73A | MA5领先+0K | 20-35:-0.404->0.923A)",
+      "entry_price": 168567.0,
+      "sl_price": 162631.0,
+      "risk_points": 5936.0,
+      "tick_size": 50.0,
+      "stop_ticks": 118.7,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1782824400,
+          "end_time": 1783069200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1782824400,
+          "end_time": 1783069200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1782824400,
+          "end_time": 1783069200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1782824400,
+          "end_time": 1783069200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+        "macro_aligned": false,
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 12,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 7,
+        "s2_len": 5,
+        "tot_len": 12,
+        "pk_g10_20": 1.725,
+        "min_g10_20_s2": 1.232,
+        "vel_ratio_10": 0.058,
+        "lead_turn_5_vs_10": 0,
+        "g20_35_t0": -0.404,
+        "g20_35_j": 0.923,
+        "min_g5_35_s2": 2.338,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R177_ATOMIC_20_OILUSD_240m_1793793600_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1793793600,
+      "direction": "short",
+      "pair_role": "[#20 · 🧩 单线原子共振+双线积木 · 纯5-10-20-35首浪] 美原油 240m 空 (MA20稳16K保100% | MA10弯S1=8K/S2=3K 峰1.59A | MA5领先+5K | 20-35:-0.056->0.744A)",
+      "entry_price": 93.582,
+      "sl_price": 97.494,
+      "risk_points": 3.912,
+      "tick_size": 0.001,
+      "stop_ticks": 3912.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1793635200,
+          "end_time": 1793793600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1793635200,
+          "end_time": 1793793600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1793635200,
+          "end_time": 1793793600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1793635200,
+          "end_time": 1793793600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+      "metrics": {
+        "strategy_id": "🧩 三单线先后共振+双线积木 (纯5-10-20-35首浪)",
+        "macro_aligned": false,
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 16,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 8,
+        "s2_len": 3,
+        "tot_len": 11,
+        "pk_g10_20": 1.591,
+        "min_g10_20_s2": 1.111,
+        "vel_ratio_10": 0.077,
+        "lead_turn_5_vs_10": 5,
+        "g20_35_t0": -0.056,
+        "g20_35_j": 0.744,
+        "min_g5_35_s2": 2.194,
+        "R": null
+      },
+      "positions": []
+    }
+  ]
+}

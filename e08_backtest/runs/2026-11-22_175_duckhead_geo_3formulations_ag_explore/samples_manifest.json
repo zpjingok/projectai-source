@@ -1,0 +1,81 @@
+{
+  "run_id": 175,
+  "topic": "老鸭头三刻度(5-10-20/10-20-35/20-35-60)纯几何形态识别三种数学刻画对比与D1坏卡净化",
+  "positive_samples": [
+    "STR-V2-0012/S-0584",
+    "STR-V2-0012/S-0622",
+    "STR-V2-0012/S-0628",
+    "STR-V2-0012/S-0623",
+    "STR-V2-0012/S-0624",
+    "STR-V2-0012/S-0476",
+    "STR-V2-0012/S-0388",
+    "STR-V2-0012/S-0060",
+    "STR-V2-0012/S-0393",
+    "STR-V2-0012/S-0654",
+    "STR-V2-0012/S-0654",
+    "STR-V2-0012/S-0653",
+    "STR-V2-0012/S-0656",
+    "STR-V2-0012/S-0657"
+  ],
+  "excluded_reference": [
+    "STR-V2-0012/S-0655"
+  ],
+  "negative_samples": [
+    {
+      "card_id": "D1_DiffBreathing_08_XAUUSD_240m_1792969200_short",
+      "rating": "not_good",
+      "note": "",
+      "contract_id": "mt4:XAUUSD",
+      "tf": "240m",
+      "triad": "5-10-20"
+    },
+    {
+      "card_id": "D1_DiffBreathing_13_KQ_i_GFEX_lc_60m_1775224800_short",
+      "rating": "not_good",
+      "note": "ma10 不好.",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "60m",
+      "triad": "10-20-35"
+    },
+    {
+      "card_id": "D1_DiffBreathing_14_KQ_i_CZCE_SA_10m_1794406200_long",
+      "rating": "not_good",
+      "note": "ma10 没有稳定向上 ,中间有波折",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "tf": "10m",
+      "triad": "5-10-20"
+    },
+    {
+      "card_id": "D1_DiffBreathing_18_KQ_i_CZCE_SA_30m_1794999600_short",
+      "rating": "not_good",
+      "note": "这里 ma20 没有弯曲 ,和 ma35 平行了 ,属于另外的策略.",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "tf": "30m",
+      "triad": "20-35-60"
+    },
+    {
+      "card_id": "D1_DiffBreathing_26_KQ_i_CZCE_OI_15m_1794406500_long",
+      "rating": "not_good",
+      "note": "10 在这里 是快线 还是中线? 中线的话 就不符合. 这里最多只符合 10-20 10 是快线",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "tf": "15m",
+      "triad": "5-10-20"
+    }
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/research_queues/d1_diff_breathing_r1.judgments.jsonl"
+  ],
+  "formula_entry": [
+    {
+      "script": "e08_backtest/runs/2026-11-22_175_duckhead_geo_3formulations_ag_explore/duckhead_geo_v2.py",
+      "functions": [
+        "scan_duckhead_geo_v2 (G1_KinematicLife / G2_CurvatureContrast / G3_PhaseAngle)",
+        "prepare_series"
+      ],
+      "winner": "G2_CurvatureContrast"
+    }
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/duckhead_geo_v2_r1.json"
+  ]
+}

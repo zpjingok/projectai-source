@@ -1,0 +1,1082 @@
+{
+  "queue_id": "local_scurve_rescue_5_10_20_r4",
+  "title": "Run185 纯局部MA(5/10 ∪ 10/20)救回 S0663/S0670/S0671/lc/S0607 (只亮触发两线) 20卡",
+  "generated_at": "2026-11-23T05:36:45+08:00",
+  "note": "Run 185 Pure Local (5,10) U (10,20) S-Curve Rescue. Zero macro gating applied; macro_regimes_readonly in metrics only. D-59 Design_2025_2026 R=None.",
+  "signals": [
+    {
+      "signal_id": "R185_LCRES_5_10_01_OILUSD_30m_1749168000_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1749168000,
+      "direction": "short",
+      "pair_role": "[#01 · MA5/10 · 高速巡航救回] 美原油 30m 空 | Oeq=2.01/κ=0.66/s2比=4.40 | [诊断大背景: 无四类大背景]",
+      "entry_price": 63.373,
+      "sl_price": 63.644,
+      "risk_points": 0.271,
+      "tick_size": 0.001,
+      "stop_ticks": 271.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1749148200,
+          "end_time": 1749168000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1749148200,
+          "end_time": 1749168000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "HighSpeedCruise",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [],
+        "o_eq": 2.006,
+        "kappa_ratio": 0.663,
+        "s1_len": 2,
+        "s2_len": 4,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_02_CZCE_SH_15m_1777366800_short",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1777366800,
+      "direction": "short",
+      "pair_role": "[#02 · MA5/10 · 高速巡航救回] 烧碱 15m 空 | Oeq=1.66/κ=0.61/s2比=1.02 | [诊断大背景: Regime_River_Arc]",
+      "entry_price": 2093.0,
+      "sl_price": 2106.0,
+      "risk_points": 13.0,
+      "tick_size": 1.0,
+      "stop_ticks": 13.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1777301100,
+          "end_time": 1777366800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1777301100,
+          "end_time": 1777366800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "HighSpeedCruise",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_River_Arc"
+        ],
+        "o_eq": 1.664,
+        "kappa_ratio": 0.61,
+        "s1_len": 5,
+        "s2_len": 4,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_03_OILUSD_5m_1749729600_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1749729600,
+      "direction": "short",
+      "pair_role": "[#03 · MA5/10 · 高速巡航救回] 美原油 5m 空 | Oeq=1.67/κ=0.53/s2比=1.04 | [诊断大背景: Regime_Squeeze+Regime_River_Arc+Regime_StrongImpulse]",
+      "entry_price": 67.113,
+      "sl_price": 67.314,
+      "risk_points": 0.201,
+      "tick_size": 0.001,
+      "stop_ticks": 201.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1749726900,
+          "end_time": 1749729600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1749726900,
+          "end_time": 1749729600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "HighSpeedCruise",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ],
+        "o_eq": 1.668,
+        "kappa_ratio": 0.531,
+        "s1_len": 6,
+        "s2_len": 3,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_04_USDCNH_15m_1771836300_short",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1771836300,
+      "direction": "short",
+      "pair_role": "[#04 · MA5/10 · 高速巡航救回] 离岸人民币 15m 空 | Oeq=1.86/κ=0.56/s2比=1.10 | [诊断大背景: Regime_River_Arc+Regime_Fractal_S3]",
+      "entry_price": 6.88489,
+      "sl_price": 6.88705,
+      "risk_points": 0.00216,
+      "tick_size": 1e-05,
+      "stop_ticks": 216.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1771828200,
+          "end_time": 1771836300,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1771828200,
+          "end_time": 1771836300,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "HighSpeedCruise",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_River_Arc",
+          "Regime_Fractal_S3"
+        ],
+        "o_eq": 1.865,
+        "kappa_ratio": 0.556,
+        "s1_len": 5,
+        "s2_len": 4,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_05_XAUUSD_5m_1763402400_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1763402400,
+      "direction": "long",
+      "pair_role": "[#05 · MA5/10 · 高速巡航救回] 国际黄金 5m 多 | Oeq=2.60/κ=0.36/s2比=11.61 | [诊断大背景: 无四类大背景]",
+      "entry_price": 4073.817,
+      "sl_price": 4064.777,
+      "risk_points": 9.04,
+      "tick_size": 0.01,
+      "stop_ticks": 904.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1763400600,
+          "end_time": 1763402400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1763400600,
+          "end_time": 1763402400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "HighSpeedCruise",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [],
+        "o_eq": 2.603,
+        "kappa_ratio": 0.356,
+        "s1_len": 3,
+        "s2_len": 3,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_06_XAUUSD_10m_1740462000_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1740462000,
+      "direction": "short",
+      "pair_role": "[#06 · MA5/10 · 强首浪浅踩] 国际黄金 10m 空 | Oeq=1.74/κ=0.55/s2比=1.34 | [诊断大背景: Regime_Squeeze+Regime_River_Arc+Regime_Fractal_S3+Regime_StrongImpulse]",
+      "entry_price": 2935.737,
+      "sl_price": 2938.647,
+      "risk_points": 2.91,
+      "tick_size": 0.01,
+      "stop_ticks": 291.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1740456000,
+          "end_time": 1740462000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1740456000,
+          "end_time": 1740462000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "StrongImpulseShallowDip",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ],
+        "o_eq": 1.742,
+        "kappa_ratio": 0.553,
+        "s1_len": 8,
+        "s2_len": 2,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_07_GFEX_lc_60m_1753452000_long",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1753452000,
+      "direction": "long",
+      "pair_role": "[#07 · MA5/10 · 强首浪浅踩] 碳酸锂 60m 多 | Oeq=1.83/κ=0.55/s2比=1.66 | [诊断大背景: Regime_River_Arc+Regime_Fractal_S3+Regime_StrongImpulse]",
+      "entry_price": 79551.0,
+      "sl_price": 76782.0,
+      "risk_points": 2769.0,
+      "tick_size": 50.0,
+      "stop_ticks": 55.4,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1753354800,
+          "end_time": 1753452000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1753354800,
+          "end_time": 1753452000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "StrongImpulseShallowDip",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ],
+        "o_eq": 1.826,
+        "kappa_ratio": 0.548,
+        "s1_len": 4,
+        "s2_len": 3,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_10_20_08_INE_sc_60m_1753822800_long",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "原油",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1753822800,
+      "direction": "long",
+      "pair_role": "[#08 · MA10/20 · 强首浪浅踩] 原油 60m 多 | Oeq=3.50/κ=0.37/s2比=2.99 | [诊断大背景: Regime_Squeeze+Regime_River_Arc+Regime_Fractal_S3+Regime_StrongImpulse]",
+      "entry_price": 514.9,
+      "sl_price": 509.2,
+      "risk_points": 5.7,
+      "tick_size": 0.1,
+      "stop_ticks": 57.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1753747200,
+          "end_time": 1753822800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1753747200,
+          "end_time": 1753822800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+        "matched_scale": "10/20",
+        "rescue_mode": "StrongImpulseShallowDip",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ],
+        "o_eq": 3.502,
+        "kappa_ratio": 0.368,
+        "s1_len": 6,
+        "s2_len": 2,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_09_INE_sc_15m_1766755800_short",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "原油",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1766755800,
+      "direction": "short",
+      "pair_role": "[#09 · MA5/10 · 强首浪浅踩] 原油 15m 空 | Oeq=1.72/κ=0.32/s2比=1.16 | [诊断大背景: Regime_Squeeze+Regime_River_Arc]",
+      "entry_price": 441.1,
+      "sl_price": 442.7,
+      "risk_points": 1.6,
+      "tick_size": 0.1,
+      "stop_ticks": 16.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1766739600,
+          "end_time": 1766755800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1766739600,
+          "end_time": 1766755800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "StrongImpulseShallowDip",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc"
+        ],
+        "o_eq": 1.719,
+        "kappa_ratio": 0.316,
+        "s1_len": 4,
+        "s2_len": 5,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_10_CFFEX_IM_1d_1786924800_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "1d",
+      "micro_tf": "1d",
+      "macro_tf": "1d",
+      "signal_time": 1786924800,
+      "direction": "long",
+      "pair_role": "[#10 · MA5/10 · 强首浪浅踩] 中证1000 1d 多 | Oeq=1.68/κ=0.70/s2比=1.37 | [诊断大背景: Regime_Squeeze+Regime_StrongImpulse]",
+      "entry_price": 7787.7,
+      "sl_price": 7478.1,
+      "risk_points": 309.6,
+      "tick_size": 0.2,
+      "stop_ticks": 1548.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1785801600,
+          "end_time": 1786924800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1785801600,
+          "end_time": 1786924800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "StrongImpulseShallowDip",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_StrongImpulse"
+        ],
+        "o_eq": 1.684,
+        "kappa_ratio": 0.703,
+        "s1_len": 5,
+        "s2_len": 4,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_11_CZCE_OI_120m_1746698400_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜籽油",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1746698400,
+      "direction": "long",
+      "pair_role": "[#11 · MA5/10 · 中线稳加原型] 菜籽油 120m 多 | Oeq=2.27/κ=0.38/s2比=2.59 | [诊断大背景: 无四类大背景]",
+      "entry_price": 9354.0,
+      "sl_price": 9252.0,
+      "risk_points": 102.0,
+      "tick_size": 1.0,
+      "stop_ticks": 102.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1746619200,
+          "end_time": 1746698400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1746619200,
+          "end_time": 1746698400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [],
+        "o_eq": 2.275,
+        "kappa_ratio": 0.381,
+        "s1_len": 2,
+        "s2_len": 3,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_12_DCE_p_10m_1781001600_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1781001600,
+      "direction": "short",
+      "pair_role": "[#12 · MA5/10 · 中线稳加原型] 棕榈油 10m 空 | Oeq=1.96/κ=0.32/s2比=1.65 | [诊断大背景: Regime_Squeeze+Regime_River_Arc]",
+      "entry_price": 9374.0,
+      "sl_price": 9407.0,
+      "risk_points": 33.0,
+      "tick_size": 2.0,
+      "stop_ticks": 16.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1780996800,
+          "end_time": 1781001600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1780996800,
+          "end_time": 1781001600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc"
+        ],
+        "o_eq": 1.964,
+        "kappa_ratio": 0.321,
+        "s1_len": 2,
+        "s2_len": 5,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_13_USDCNH_30m_1793007000_short",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1793007000,
+      "direction": "short",
+      "pair_role": "[#13 · MA5/10 · 中线稳加原型] 离岸人民币 30m 空 | Oeq=2.12/κ=0.41/s2比=1.47 | [诊断大背景: Regime_Squeeze+Regime_River_Arc]",
+      "entry_price": 6.66694,
+      "sl_price": 6.66787,
+      "risk_points": 0.00093,
+      "tick_size": 1e-05,
+      "stop_ticks": 93.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1792996200,
+          "end_time": 1793007000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1792996200,
+          "end_time": 1793007000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc"
+        ],
+        "o_eq": 2.117,
+        "kappa_ratio": 0.415,
+        "s1_len": 4,
+        "s2_len": 2,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_14_SHFE_ao_240m_1764662400_short",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1764662400,
+      "direction": "short",
+      "pair_role": "[#14 · MA5/10 · 中线稳加原型] 氧化铝 240m 空 | Oeq=2.50/κ=0.64/s2比=1.82 | [诊断大背景: Regime_River_Arc+Regime_StrongImpulse]",
+      "entry_price": 2706.0,
+      "sl_price": 2735.0,
+      "risk_points": 29.0,
+      "tick_size": 1.0,
+      "stop_ticks": 29.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1764374400,
+          "end_time": 1764662400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1764374400,
+          "end_time": 1764662400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ],
+        "o_eq": 2.496,
+        "kappa_ratio": 0.641,
+        "s1_len": 3,
+        "s2_len": 2,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_5_10_15_DCE_p_5m_1793887800_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1793887800,
+      "direction": "short",
+      "pair_role": "[#15 · MA5/10 · 中线稳加原型] 棕榈油 5m 空 | Oeq=2.71/κ=0.46/s2比=1.93 | [诊断大背景: 无四类大背景]",
+      "entry_price": 9041.0,
+      "sl_price": 9056.0,
+      "risk_points": 15.0,
+      "tick_size": 2.0,
+      "stop_ticks": 7.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1793885700,
+          "end_time": 1793887800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1793885700,
+          "end_time": 1793887800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA5/10",
+        "matched_scale": "5/10",
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [],
+        "o_eq": 2.706,
+        "kappa_ratio": 0.462,
+        "s1_len": 3,
+        "s2_len": 4,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_10_20_16_CFFEX_IM_15m_1758287700_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1758287700,
+      "direction": "short",
+      "pair_role": "[#16 · MA10/20 · 中线稳加原型] 中证1000 15m 空 | Oeq=2.36/κ=0.28/s2比=1.87 | [诊断大背景: Regime_River_Arc+Regime_StrongImpulse]",
+      "entry_price": 7198.2,
+      "sl_price": 7273.0,
+      "risk_points": 74.8,
+      "tick_size": 0.2,
+      "stop_ticks": 374.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1758205800,
+          "end_time": 1758287700,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1758205800,
+          "end_time": 1758287700,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+        "matched_scale": "10/20",
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ],
+        "o_eq": 2.364,
+        "kappa_ratio": 0.281,
+        "s1_len": 7,
+        "s2_len": 4,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_10_20_17_SHFE_sn_15m_1768383000_long",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1768383000,
+      "direction": "long",
+      "pair_role": "[#17 · MA10/20 · 浅底蓄势/微凹] 沪锡 15m 多 | Oeq=1.64/κ=0.42/s2比=1.49 | [诊断大背景: Regime_Squeeze+Regime_River_Arc+Regime_Fractal_S3+Regime_StrongImpulse]",
+      "entry_price": 413017.0,
+      "sl_price": 395265.0,
+      "risk_points": 17752.0,
+      "tick_size": 10.0,
+      "stop_ticks": 1775.2,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1768339800,
+          "end_time": 1768383000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1768339800,
+          "end_time": 1768383000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+        "matched_scale": "10/20",
+        "rescue_mode": "ShallowHoldOrDent",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_StrongImpulse"
+        ],
+        "o_eq": 1.642,
+        "kappa_ratio": 0.421,
+        "s1_len": 10,
+        "s2_len": 6,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_10_20_18_DCE_jm_5m_1792061100_long",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1792061100,
+      "direction": "long",
+      "pair_role": "[#18 · MA10/20 · 浅底蓄势/微凹] 焦煤 5m 多 | Oeq=1.95/κ=0.35/s2比=1.23 | [诊断大背景: Regime_River_Arc+Regime_StrongImpulse]",
+      "entry_price": 1475.8,
+      "sl_price": 1466.5,
+      "risk_points": 9.3,
+      "tick_size": 0.5,
+      "stop_ticks": 18.6,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1792055700,
+          "end_time": 1792061100,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1792055700,
+          "end_time": 1792061100,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+        "matched_scale": "10/20",
+        "rescue_mode": "ShallowHoldOrDent",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_River_Arc",
+          "Regime_StrongImpulse"
+        ],
+        "o_eq": 1.952,
+        "kappa_ratio": 0.351,
+        "s1_len": 9,
+        "s2_len": 6,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_10_20_19_SHFE_br_5m_1776954000_long",
+      "symbol": "KQ.i@SHFE.br",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "name": "丁二烯橡胶",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1776954000,
+      "direction": "long",
+      "pair_role": "[#19 · MA10/20 · 中线稳加原型] 丁二烯橡胶 5m 多 | Oeq=2.47/κ=0.42/s2比=1.82 | [诊断大背景: Regime_Squeeze+Regime_River_Arc]",
+      "entry_price": 15690.0,
+      "sl_price": 15596.0,
+      "risk_points": 94.0,
+      "tick_size": 5.0,
+      "stop_ticks": 18.8,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1776942600,
+          "end_time": 1776954000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1776942600,
+          "end_time": 1776954000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+        "matched_scale": "10/20",
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_Squeeze",
+          "Regime_River_Arc"
+        ],
+        "o_eq": 2.468,
+        "kappa_ratio": 0.418,
+        "s1_len": 6,
+        "s2_len": 8,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R185_LCRES_10_20_20_DCE_jm_10m_1778683800_long",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1778683800,
+      "direction": "long",
+      "pair_role": "[#20 · MA10/20 · 中线稳加原型] 焦煤 10m 多 | Oeq=2.04/κ=0.51/s2比=1.10 | [诊断大背景: Regime_River_Arc]",
+      "entry_price": 1261.1,
+      "sl_price": 1255.7,
+      "risk_points": 5.4,
+      "tick_size": 0.5,
+      "stop_ticks": 10.8,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1778668200,
+          "end_time": 1778683800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1778668200,
+          "end_time": 1778683800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run185 纯局部救回 MA10/20",
+        "matched_scale": "10/20",
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "macro_regimes_readonly": [
+          "Regime_River_Arc"
+        ],
+        "o_eq": 2.042,
+        "kappa_ratio": 0.513,
+        "s1_len": 8,
+        "s2_len": 6,
+        "R": null
+      },
+      "positions": []
+    }
+  ]
+}

@@ -1140,7 +1140,13 @@ class Store:
             revision = int(old.get("revision", 1))
             if expected_revision is not None and revision != expected_revision:
                 raise ValueError("revision_conflict")
-            old.update(deleted=True, revision=revision + 1, deleted_at=now(), updated_at=now()); self._write(p, old); self._write(p.parent / "revisions" / f"{sample_id}.r{old['revision']:06d}.json", old); d = self._load(); d["strategies"][sid]["updated_at"] = now(); self._save(d); self._write_md(d["strategies"][sid], self.samples(sid)); return old
+            old.update(deleted=True, revision=revision + 1, deleted_at=now(), updated_at=now()); self._write(p, old); self._write(p.parent / "revisions" / f"{sample_id}.r{old['revision']:06d}.json", old); d = self._load(); d["strategies"][sid]["updated_at"] = now(); self._save(d); self._write_md(d["strategies"][sid], self.samples(sid))
+            try:
+                import favorites
+                favorites.remove_favorite_sample(self, sid, sample_id)
+            except Exception:
+                pass
+            return old
     def batch(self, sid, purpose: str | None = None, *, require_reviewed=False):
         """Refuse creation of new immutable batches; current research is continuous."""
         item = self._item(sid)  # preserve the normal not-found error for unknown strategies

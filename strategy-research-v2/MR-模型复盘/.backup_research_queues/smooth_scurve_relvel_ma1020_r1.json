@@ -1,0 +1,1228 @@
+{
+  "queue_id": "smooth_scurve_relvel_ma1020_r1",
+  "title": "Run180 流畅单线S弯 + 相对速度 + Oeq + 曲率阻尼 (只亮MA10/20) 20卡盲审",
+  "generated_at": "2026-11-23T01:51:52+08:00",
+  "note": "Run 180 Smooth Single-MA S-Curve + Fast/Mid Relative Velocity + Phase-Lag Overshoot (O_eq) + Curvature Damping (kappa_ratio). Strict D-59 R=None. Only MA10 & MA20 highlighted on [t0, j].",
+  "signals": [
+    {
+      "signal_id": "R180_SMOOTH1020_01_XAUUSD_60m_1782975600_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1782975600,
+      "direction": "long",
+      "pair_role": "[#01 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 国际黄金 60m 多 | 拉开6K->圆头8K(冠0.32/凹0.00/η=0.95) | 相对速2.45x | Oeq=2.47 | κ=0.32",
+      "entry_price": 4065.877,
+      "sl_price": 4027.776,
+      "risk_points": 38.101,
+      "tick_size": 0.001,
+      "stop_ticks": 38101.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1782921600,
+          "end_time": 1782975600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1782921600,
+          "end_time": 1782975600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 6,
+        "s2_len": 8,
+        "tot_len": 14,
+        "crown_ratio": 0.318,
+        "s1_mid_dent": 0.0,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.947,
+        "vel_ratio_10": -0.4,
+        "rel_s1_mean": 2.447,
+        "rel_vmax": 3.335,
+        "o_eq": 2.469,
+        "kappa_ratio": 0.319,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_02_OILUSD_240m_1771329600_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1771329600,
+      "direction": "short",
+      "pair_role": "[#02 · 🎯 Run180流畅S弯+相对速度 · 独立起点/逆大线] 美原油 240m 空 | 拉开7K->圆头8K(冠0.37/凹0.17/η=0.69) | 相对速2.58x | Oeq=2.59 | κ=0.44",
+      "entry_price": 62.503,
+      "sl_price": 64.134,
+      "risk_points": 1.631,
+      "tick_size": 0.001,
+      "stop_ticks": 1631.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1770940800,
+          "end_time": 1771329600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1770940800,
+          "end_time": 1771329600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 7,
+        "s2_len": 8,
+        "tot_len": 15,
+        "crown_ratio": 0.368,
+        "s1_mid_dent": 0.175,
+        "s1_body_dent": 0.045,
+        "eta_vf": 0.688,
+        "vel_ratio_10": -0.372,
+        "rel_s1_mean": 2.579,
+        "rel_vmax": 3.812,
+        "o_eq": 2.586,
+        "kappa_ratio": 0.439,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_03_DCE_p_240m_1704744000_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1704744000,
+      "direction": "short",
+      "pair_role": "[#03 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 棕榈油 240m 空 | 拉开6K->圆头6K(冠0.35/凹0.01/η=0.89) | 相对速2.73x | Oeq=2.27 | κ=0.25",
+      "entry_price": 6904.0,
+      "sl_price": 7080.0,
+      "risk_points": 176.0,
+      "tick_size": 2.0,
+      "stop_ticks": 88.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1704225600,
+          "end_time": 1704744000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1704225600,
+          "end_time": 1704744000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 17,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 6,
+        "s2_len": 6,
+        "tot_len": 12,
+        "crown_ratio": 0.355,
+        "s1_mid_dent": 0.015,
+        "s1_body_dent": 0.015,
+        "eta_vf": 0.889,
+        "vel_ratio_10": -0.194,
+        "rel_s1_mean": 2.729,
+        "rel_vmax": 3.667,
+        "o_eq": 2.272,
+        "kappa_ratio": 0.249,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_04_DCE_p_10m_1787916000_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1787916000,
+      "direction": "long",
+      "pair_role": "[#04 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 棕榈油 10m 多 | 拉开6K->圆头6K(冠0.34/凹0.00/η=0.92) | 相对速2.39x | Oeq=2.44 | κ=0.46",
+      "entry_price": 10125.0,
+      "sl_price": 10095.0,
+      "risk_points": 30.0,
+      "tick_size": 2.0,
+      "stop_ticks": 15.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1787908200,
+          "end_time": 1787916000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1787908200,
+          "end_time": 1787916000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 17,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 6,
+        "s2_len": 6,
+        "tot_len": 12,
+        "crown_ratio": 0.336,
+        "s1_mid_dent": 0.0,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.921,
+        "vel_ratio_10": -0.205,
+        "rel_s1_mean": 2.387,
+        "rel_vmax": 3.389,
+        "o_eq": 2.442,
+        "kappa_ratio": 0.462,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_05_CZCE_SH_15m_1784286000_short",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1784286000,
+      "direction": "short",
+      "pair_role": "[#05 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 烧碱 15m 空 | 拉开9K->圆头6K(冠0.45/凹0.02/η=0.90) | 相对速1.85x | Oeq=1.79 | κ=0.41",
+      "entry_price": 1895.0,
+      "sl_price": 1917.0,
+      "risk_points": 22.0,
+      "tick_size": 1.0,
+      "stop_ticks": 22.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1784235600,
+          "end_time": 1784286000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1784235600,
+          "end_time": 1784286000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 20,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 9,
+        "s2_len": 6,
+        "tot_len": 15,
+        "crown_ratio": 0.449,
+        "s1_mid_dent": 0.02,
+        "s1_body_dent": 0.02,
+        "eta_vf": 0.902,
+        "vel_ratio_10": -0.061,
+        "rel_s1_mean": 1.851,
+        "rel_vmax": 2.534,
+        "o_eq": 1.79,
+        "kappa_ratio": 0.409,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_06_SHFE_sn_240m_1728590400_long",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1728590400,
+      "direction": "long",
+      "pair_role": "[#06 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 沪锡 240m 多 | 拉开7K->圆头4K(冠0.08/凹0.00/η=0.94) | 相对速2.29x | Oeq=2.42 | κ=0.55",
+      "entry_price": 267942.0,
+      "sl_price": 262460.0,
+      "risk_points": 5482.0,
+      "tick_size": 10.0,
+      "stop_ticks": 548.2,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1727697600,
+          "end_time": 1728590400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1727697600,
+          "end_time": 1728590400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 15,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 7,
+        "s2_len": 4,
+        "tot_len": 11,
+        "crown_ratio": 0.077,
+        "s1_mid_dent": 0.0,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.938,
+        "vel_ratio_10": -0.052,
+        "rel_s1_mean": 2.288,
+        "rel_vmax": 4.058,
+        "o_eq": 2.416,
+        "kappa_ratio": 0.547,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_07_USDCNH_240m_1784001600_short",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1784001600,
+      "direction": "short",
+      "pair_role": "[#07 · 🎯 Run180流畅S弯+相对速度 · 独立起点/逆大线] 离岸人民币 240m 空 | 拉开6K->圆头8K(冠0.58/凹0.00/η=0.69) | 相对速2.35x | Oeq=1.85 | κ=0.35",
+      "entry_price": 6.7796,
+      "sl_price": 6.78907,
+      "risk_points": 0.00947,
+      "tick_size": 1e-05,
+      "stop_ticks": 947.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1783641600,
+          "end_time": 1784001600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1783641600,
+          "end_time": 1784001600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 17,
+        "ma20_keep_ratio": 0.841,
+        "s1_len": 6,
+        "s2_len": 8,
+        "tot_len": 14,
+        "crown_ratio": 0.577,
+        "s1_mid_dent": 0.0,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.695,
+        "vel_ratio_10": -0.18,
+        "rel_s1_mean": 2.351,
+        "rel_vmax": 2.956,
+        "o_eq": 1.854,
+        "kappa_ratio": 0.348,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_08_GFEX_lc_30m_1767187800_short",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1767187800,
+      "direction": "short",
+      "pair_role": "[#08 · 🎯 Run180流畅S弯+相对速度 · 独立起点/逆大线] 碳酸锂 30m 空 | 拉开6K->圆头7K(冠0.70/凹0.00/η=0.91) | 相对速2.63x | Oeq=2.59 | κ=0.42",
+      "entry_price": 118901.0,
+      "sl_price": 124343.0,
+      "risk_points": 5442.0,
+      "tick_size": 50.0,
+      "stop_ticks": 108.8,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1767085200,
+          "end_time": 1767187800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1767085200,
+          "end_time": 1767187800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 16,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 6,
+        "s2_len": 7,
+        "tot_len": 13,
+        "crown_ratio": 0.704,
+        "s1_mid_dent": 0.0,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.912,
+        "vel_ratio_10": -0.265,
+        "rel_s1_mean": 2.635,
+        "rel_vmax": 3.147,
+        "o_eq": 2.592,
+        "kappa_ratio": 0.418,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_09_CZCE_OI_120m_1768204800_short",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1768204800,
+      "direction": "short",
+      "pair_role": "[#09 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 菜油 120m 空 | 拉开7K->圆头4K(冠0.45/凹0.13/η=0.82) | 相对速2.21x | Oeq=2.33 | κ=0.48",
+      "entry_price": 9003.0,
+      "sl_price": 9123.0,
+      "risk_points": 120.0,
+      "tick_size": 1.0,
+      "stop_ticks": 120.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1767866400,
+          "end_time": 1768204800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1767866400,
+          "end_time": 1768204800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 21,
+        "ma20_keep_ratio": 0.84,
+        "s1_len": 7,
+        "s2_len": 4,
+        "tot_len": 11,
+        "crown_ratio": 0.452,
+        "s1_mid_dent": 0.127,
+        "s1_body_dent": 0.127,
+        "eta_vf": 0.824,
+        "vel_ratio_10": -0.331,
+        "rel_s1_mean": 2.208,
+        "rel_vmax": 3.252,
+        "o_eq": 2.335,
+        "kappa_ratio": 0.484,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_10_XAUUSD_10m_1794269400_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1794269400,
+      "direction": "long",
+      "pair_role": "[#10 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 国际黄金 10m 多 | 拉开8K->圆头7K(冠0.75/凹0.06/η=0.74) | 相对速2.06x | Oeq=1.95 | κ=0.23",
+      "entry_price": 4143.307,
+      "sl_price": 4133.517,
+      "risk_points": 9.79,
+      "tick_size": 0.01,
+      "stop_ticks": 979.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1794256800,
+          "end_time": 1794269400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794256800,
+          "end_time": 1794269400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 17,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 8,
+        "s2_len": 7,
+        "tot_len": 15,
+        "crown_ratio": 0.752,
+        "s1_mid_dent": 0.059,
+        "s1_body_dent": 0.022,
+        "eta_vf": 0.738,
+        "vel_ratio_10": -0.174,
+        "rel_s1_mean": 2.061,
+        "rel_vmax": 2.293,
+        "o_eq": 1.95,
+        "kappa_ratio": 0.232,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_11_OILUSD_10m_1794489000_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1794489000,
+      "direction": "short",
+      "pair_role": "[#11 · 🎯 Run180流畅S弯+相对速度 · 独立起点/逆大线] 美原油 10m 空 | 拉开8K->圆头7K(冠0.25/凹0.00/η=0.90) | 相对速1.96x | Oeq=1.97 | κ=0.39",
+      "entry_price": 85.823,
+      "sl_price": 86.164,
+      "risk_points": 0.341,
+      "tick_size": 0.001,
+      "stop_ticks": 341.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1794480000,
+          "end_time": 1794489000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794480000,
+          "end_time": 1794489000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 0.601,
+        "s1_len": 8,
+        "s2_len": 7,
+        "tot_len": 15,
+        "crown_ratio": 0.246,
+        "s1_mid_dent": 0.0,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.895,
+        "vel_ratio_10": -0.137,
+        "rel_s1_mean": 1.964,
+        "rel_vmax": 3.581,
+        "o_eq": 1.969,
+        "kappa_ratio": 0.386,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_12_CZCE_OI_15m_1787950800_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1787950800,
+      "direction": "long",
+      "pair_role": "[#12 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 菜油 15m 多 | 拉开5K->圆头7K(冠0.33/凹0.00/η=0.80) | 相对速2.26x | Oeq=1.92 | κ=0.44",
+      "entry_price": 10308.0,
+      "sl_price": 10242.0,
+      "risk_points": 66.0,
+      "tick_size": 1.0,
+      "stop_ticks": 66.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1787910300,
+          "end_time": 1787950800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1787910300,
+          "end_time": 1787950800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 5,
+        "s2_len": 7,
+        "tot_len": 12,
+        "crown_ratio": 0.333,
+        "s1_mid_dent": 0.0,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.795,
+        "vel_ratio_10": -0.05,
+        "rel_s1_mean": 2.261,
+        "rel_vmax": 3.45,
+        "o_eq": 1.923,
+        "kappa_ratio": 0.44,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_13_USDCNH_15m_1793630700_long",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1793630700,
+      "direction": "long",
+      "pair_role": "[#13 · 🎯 Run180流畅S弯+相对速度 · 独立起点/逆大线] 离岸人民币 15m 多 | 拉开7K->圆头8K(冠0.36/凹0.00/η=0.93) | 相对速2.45x | Oeq=2.24 | κ=0.42",
+      "entry_price": 6.64646,
+      "sl_price": 6.64431,
+      "risk_points": 0.00215,
+      "tick_size": 1e-05,
+      "stop_ticks": 215.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1793617200,
+          "end_time": 1793630700,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1793617200,
+          "end_time": 1793630700,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 17,
+        "ma20_keep_ratio": 0.934,
+        "s1_len": 7,
+        "s2_len": 8,
+        "tot_len": 15,
+        "crown_ratio": 0.363,
+        "s1_mid_dent": 0.0,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.934,
+        "vel_ratio_10": -0.285,
+        "rel_s1_mean": 2.446,
+        "rel_vmax": 3.269,
+        "o_eq": 2.24,
+        "kappa_ratio": 0.418,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_14_SHFE_sn_60m_1767186000_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1767186000,
+      "direction": "short",
+      "pair_role": "[#14 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 沪锡 60m 空 | 拉开6K->圆头7K(冠0.25/凹0.02/η=0.94) | 相对速2.41x | Oeq=2.65 | κ=0.41",
+      "entry_price": 322197.0,
+      "sl_price": 332301.0,
+      "risk_points": 10104.0,
+      "tick_size": 10.0,
+      "stop_ticks": 1010.4,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1767052800,
+          "end_time": 1767186000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1767052800,
+          "end_time": 1767186000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 6,
+        "s2_len": 7,
+        "tot_len": 13,
+        "crown_ratio": 0.249,
+        "s1_mid_dent": 0.022,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.935,
+        "vel_ratio_10": -0.407,
+        "rel_s1_mean": 2.409,
+        "rel_vmax": 3.353,
+        "o_eq": 2.645,
+        "kappa_ratio": 0.408,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_15_CFFEX_IM_15m_1782727200_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1782727200,
+      "direction": "short",
+      "pair_role": "[#15 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 中证1000 15m 空 | 拉开7K->圆头8K(冠0.54/凹0.02/η=0.84) | 相对速2.10x | Oeq=1.82 | κ=0.31",
+      "entry_price": 8199.9,
+      "sl_price": 8379.3,
+      "risk_points": 179.4,
+      "tick_size": 0.2,
+      "stop_ticks": 897.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1782468900,
+          "end_time": 1782727200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1782468900,
+          "end_time": 1782727200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 19,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 7,
+        "s2_len": 8,
+        "tot_len": 15,
+        "crown_ratio": 0.54,
+        "s1_mid_dent": 0.021,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.837,
+        "vel_ratio_10": -0.412,
+        "rel_s1_mean": 2.096,
+        "rel_vmax": 2.598,
+        "o_eq": 1.819,
+        "kappa_ratio": 0.313,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_16_CZCE_SH_240m_1747051200_long",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1747051200,
+      "direction": "long",
+      "pair_role": "[#16 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 烧碱 240m 多 | 拉开6K->圆头5K(冠0.35/凹0.01/η=0.99) | 相对速2.60x | Oeq=2.44 | κ=0.46",
+      "entry_price": 2538.0,
+      "sl_price": 2435.0,
+      "risk_points": 103.0,
+      "tick_size": 1.0,
+      "stop_ticks": 103.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1746561600,
+          "end_time": 1747051200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1746561600,
+          "end_time": 1747051200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 15,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 6,
+        "s2_len": 5,
+        "tot_len": 11,
+        "crown_ratio": 0.353,
+        "s1_mid_dent": 0.01,
+        "s1_body_dent": 0.01,
+        "eta_vf": 0.992,
+        "vel_ratio_10": -0.412,
+        "rel_s1_mean": 2.595,
+        "rel_vmax": 3.882,
+        "o_eq": 2.444,
+        "kappa_ratio": 0.459,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_17_CZCE_SA_120m_1753905600_short",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "纯碱",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1753905600,
+      "direction": "short",
+      "pair_role": "[#17 · 🎯 Run180流畅S弯+相对速度 · 独立起点/逆大线] 纯碱 120m 空 | 拉开5K->圆头7K(冠0.12/凹0.00/η=0.95) | 相对速3.76x | Oeq=3.70 | κ=0.31",
+      "entry_price": 1336.0,
+      "sl_price": 1419.0,
+      "risk_points": 83.0,
+      "tick_size": 1.0,
+      "stop_ticks": 83.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1753732800,
+          "end_time": 1753905600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1753732800,
+          "end_time": 1753905600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "CounterMacroReversal",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 5,
+        "s2_len": 7,
+        "tot_len": 12,
+        "crown_ratio": 0.122,
+        "s1_mid_dent": 0.0,
+        "s1_body_dent": 0.0,
+        "eta_vf": 0.952,
+        "vel_ratio_10": -0.374,
+        "rel_s1_mean": 3.758,
+        "rel_vmax": 5.055,
+        "o_eq": 3.704,
+        "kappa_ratio": 0.313,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_18_CFFEX_IM_120m_1754899200_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1754899200,
+      "direction": "long",
+      "pair_role": "[#18 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 中证1000 120m 多 | 拉开8K->圆头5K(冠0.53/凹0.03/η=0.94) | 相对速1.88x | Oeq=1.77 | κ=0.57",
+      "entry_price": 6760.3,
+      "sl_price": 6645.0,
+      "risk_points": 115.3,
+      "tick_size": 0.2,
+      "stop_ticks": 576.5,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1754402400,
+          "end_time": 1754899200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1754402400,
+          "end_time": 1754899200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 8,
+        "s2_len": 5,
+        "tot_len": 13,
+        "crown_ratio": 0.532,
+        "s1_mid_dent": 0.026,
+        "s1_body_dent": 0.026,
+        "eta_vf": 0.936,
+        "vel_ratio_10": -0.061,
+        "rel_s1_mean": 1.883,
+        "rel_vmax": 2.39,
+        "o_eq": 1.769,
+        "kappa_ratio": 0.57,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_19_GFEX_lc_10m_1786371000_long",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1786371000,
+      "direction": "long",
+      "pair_role": "[#19 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 碳酸锂 10m 多 | 拉开7K->圆头6K(冠0.05/凹0.01/η=0.99) | 相对速2.48x | Oeq=2.42 | κ=0.29",
+      "entry_price": 145072.0,
+      "sl_price": 143014.0,
+      "risk_points": 2058.0,
+      "tick_size": 50.0,
+      "stop_ticks": 41.2,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1786355400,
+          "end_time": 1786371000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1786355400,
+          "end_time": 1786371000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "MacroAligned",
+        "ma20_steady_len": 18,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 7,
+        "s2_len": 6,
+        "tot_len": 13,
+        "crown_ratio": 0.051,
+        "s1_mid_dent": 0.005,
+        "s1_body_dent": 0.005,
+        "eta_vf": 0.995,
+        "vel_ratio_10": -0.316,
+        "rel_s1_mean": 2.481,
+        "rel_vmax": 3.796,
+        "o_eq": 2.417,
+        "kappa_ratio": 0.292,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R180_SMOOTH1020_20_DCE_p_60m_1793221200_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1793221200,
+      "direction": "short",
+      "pair_role": "[#20 · 🎯 Run180流畅S弯+相对速度 · 顺35-60大线] 棕榈油 60m 空 | 拉开10K->圆头4K(冠0.42/凹0.08/η=0.84) | 相对速1.86x | Oeq=1.86 | κ=0.40",
+      "entry_price": 9473.0,
+      "sl_price": 9586.0,
+      "risk_points": 113.0,
+      "tick_size": 2.0,
+      "stop_ticks": 56.5,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1793048400,
+          "end_time": 1793221200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1793048400,
+          "end_time": 1793221200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+      "metrics": {
+        "strategy_id": "🎯 Run180 流畅单线S + 相对速度 + Oeq + 曲率阻尼",
+        "is_b5_strict_s1": true,
+        "macro_20_35": "MacroAligned",
+        "macro_35_60": "MacroAligned",
+        "macro_50_60": "CounterMacroReversal",
+        "ma20_steady_len": 20,
+        "ma20_keep_ratio": 1.0,
+        "s1_len": 10,
+        "s2_len": 4,
+        "tot_len": 14,
+        "crown_ratio": 0.416,
+        "s1_mid_dent": 0.082,
+        "s1_body_dent": 0.082,
+        "eta_vf": 0.845,
+        "vel_ratio_10": -0.062,
+        "rel_s1_mean": 1.863,
+        "rel_vmax": 2.763,
+        "o_eq": 1.863,
+        "kappa_ratio": 0.403,
+        "R": null
+      },
+      "positions": []
+    }
+  ]
+}

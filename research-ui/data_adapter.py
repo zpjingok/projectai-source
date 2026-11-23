@@ -793,7 +793,18 @@ def _session_group_bars(project: Path, symbol: str, frequency: str, limit: int, 
     _cache_put(_BARS_CACHE, cache_key, result, copy_value=False)
     return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
 
-def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True) -> dict[str, Any]:
+def _mt4_chart_inventory(project: Path, symbol: str, frequency: str):
+    """Resolve the unified MT4 source without rescanning every symbol and period."""
+    path = project / "market-data" / "curated" / "mt4" / "live-bars" / "closed_bars.sqlite3"
+    if not path.is_file():
+        path = project / "data-collection-route" / "mt4-live-bars" / "data" / "closed_bars.sqlite3"
+    if not path.is_file():
+        return inventory_rows(project)
+    return [{"source": "MT4 EA已收盘K线", "symbol": symbol, "frequency": frequency,
+             "manifest": str(path.relative_to(project)), "status": "collector_rows_unverified_live"}]
+
+
+def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True, tail: int | None = None) -> dict[str, Any]:
     symbol = symbol.strip()
     frequency = frequency_id(frequency)
     prefix = str(contract_id or "").split(":", 1)[0].strip().lower()
@@ -808,13 +819,13 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
     if frequency in SESSION_GROUP_PERIODS:
         if prefix != "tianqin": raise ValueError("unsupported period")
         return _session_group_bars(project, symbol, frequency, limit, contract_id, copy_result=copy_result)
-    inventory = inventory_rows(project)
+    inventory = _mt4_chart_inventory(project, symbol, frequency) if prefix == "mt4" else inventory_rows(project)
     rows: list[dict[str, Any]] = []; sources = set()
     wanted = "MT4" if prefix == "mt4" else "Tianqin"
     used_paths = []
     source_candidates = _source_paths(project, symbol, frequency, rows=inventory)
     dependency_paths = _bar_dependency_paths(project, symbol, frequency, inventory, source_candidates)
-    cache_key = (str(project.resolve()), symbol.upper(), frequency, (contract_id or "").strip().lower(), _dependency_signature(dependency_paths))
+    cache_key = (str(project.resolve()), symbol.upper(), frequency, (contract_id or "").strip().lower(), _dependency_signature(dependency_paths), tail)
     cached = _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
     if cached is not None:
         if _is_retired_wind_row(cached):
@@ -836,8 +847,15 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
                 oi = "open_interest" if "open_interest" in columns else "NULL"
                 origin = "origin_source" if "origin_source" in columns else "source" if "source" in columns else "NULL"
                 order = "bar_time_server_epoch" if "bar_time_server_epoch" in columns else "bar_time_server_text"
-                cur = db.execute(f"SELECT {origin},bar_time_server_text,open,high,low,close,{volume},{oi} FROM {table} WHERE symbol=? AND timeframe IN (" + ",".join("?" for _ in aliases) + f") AND is_closed=1 ORDER BY {order}", (symbol, *aliases))
-                file_rows = [dict(zip(["_origin", "time", "open", "high", "low", "close", "volume", "open_interest"], r), is_complete=True) for r in cur.fetchall()]
+                query=f"SELECT {origin},bar_time_server_text,open,high,low,close,{volume},{oi} FROM {table} WHERE symbol=? AND timeframe IN (" + ",".join("?" for _ in aliases) + ") AND is_closed=1"
+                if tail is not None:
+                    # Include the longest stored MA warmup before the visible window.
+                    cur = db.execute(query + f" ORDER BY {order} DESC LIMIT ?", (symbol, *aliases, tail + max(STORED_MA_PERIODS)))
+                    selected = reversed(cur.fetchall())
+                else:
+                    cur = db.execute(query + f" ORDER BY {order}", (symbol, *aliases))
+                    selected = cur.fetchall()
+                file_rows = [dict(zip(["_origin", "time", "open", "high", "low", "close", "volume", "open_interest"], r), is_complete=True) for r in selected]
         elif path.suffix.lower() == ".csv":
             normalized = _read_csv_normalized(path)
             if normalized is None:
@@ -929,13 +947,15 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
             except Exception:
                 pass
     out, excluded = _apply_mas(rows, excluded)
+    if tail is not None:
+        out = out[-tail:]
     source=" + ".join(sorted(sources)) if sources else None; mt4=wanted == "MT4"; tianqin=wanted == "Tianqin"
     meta=next((r for r in inventory if str(r.get("symbol", "")).strip().upper()==symbol.upper() and frequency_id(r.get("frequency"))==frequency and ((r.get("source") == "Tianqin") if tianqin else ("MT4" in r.get("source", ""))==mt4 and r.get("source") != "Tianqin")),None)
     manifest=meta.get("manifest") if meta else None
     # Reuse the pre-read dependency token used by the cache key.  For SQLite,
     # that token includes the WAL sidecar, so same-count in-place edits advance
     # the dataset version even when the main database file is unchanged.
-    version = hashlib.sha256(json.dumps(cache_key[-1], sort_keys=True).encode()).hexdigest()[:20]
+    version = hashlib.sha256(json.dumps(cache_key[-2], sort_keys=True).encode()).hexdigest()[:20]
     manifest_path=project/manifest if manifest else None
     manifest_payload=_json(manifest_path) if manifest_path and manifest_path.is_file() and manifest_path.suffix.lower()==".json" else {}
     pending = any(r.get("symbol")==symbol and frequency_id(r.get("frequency"))==frequency for r in registered_rows(project))
@@ -980,7 +1000,7 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
     _cache_put(_BARS_CACHE, cache_key, result, copy_value=False)
     return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
 
-def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True) -> dict[str, Any]:
+def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True, tail: int | None = None) -> dict[str, Any]:
     normalized_symbol = symbol.strip()
     normalized_frequency = frequency_id(frequency)
     # The full cache key still includes the complete source dependency signature
@@ -991,7 +1011,7 @@ def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract
                 (contract_id or "").strip().lower())
     with _KeyedBarLoad(load_key):
         return _bars_uncached(project, normalized_symbol, normalized_frequency, limit,
-                              contract_id, copy_result=copy_result)
+                              contract_id, copy_result=copy_result, tail=tail)
 
 def bar_dependency_paths(project: Path, symbol: str, frequency: str) -> set[Path]:
     """Describe the complete file set that can affect one normalized bars result.

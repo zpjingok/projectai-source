@@ -1,0 +1,872 @@
+{
+  "queue_id": "multi_scale_fms_dynamic_relay_showcase_r1",
+  "title": "Run184 多尺度三线接力精选展示 (5-10-20 / 10-20-35 / 20-35-60 含前序段 12卡)",
+  "generated_at": "2026-11-23T04:35:23.778070+08:00",
+  "note": "Run 184 Multi-Scale (f, m, s) 4-Beat Relay + Mid-Slow Carrier showcase. Strict D-59 R=None.",
+  "signals": [
+    {
+      "signal_id": "R184_FMS_5_10_20_01_INE_sc_120m_1770753600_long",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "原油SC",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1770753600,
+      "direction": "long",
+      "pair_role": "[#01 · MA5-10-20 · 原油SC 120m 多] 拉3K/回2K | MA10接力5.28x | MA10-20间隙 0.394->0.727 (ΔS2=+0.39, v_s=+0.116)",
+      "entry_price": 477.8,
+      "sl_price": 471.3,
+      "risk_points": 6.5,
+      "tick_size": 0.1,
+      "stop_ticks": 65.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1770645600,
+          "end_time": 1770753600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1770645600,
+          "end_time": 1770753600,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1770645600,
+          "end_time": 1770753600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA5-10-20)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA5-10-20)",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "s1_len": 3,
+        "s2_len": 2,
+        "tot_len": 5,
+        "vm_pre_mean": 0.033,
+        "vm_early": 0.031,
+        "vm_s2_mean": 0.166,
+        "vm_end": 0.178,
+        "vm_s2_vs_early": 5.28,
+        "eta_vm": 0.923,
+        "o_eq": 2.509,
+        "kappa_ratio": 0.554,
+        "gms_t0": 0.394,
+        "gms_tpk": 0.336,
+        "gms_j": 0.727,
+        "dg_ms_s2": 0.392,
+        "vs_s2": 0.0862,
+        "vs_end": 0.1159,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_5_10_20_02_DCE_p_10m_1786545000_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1786545000,
+      "direction": "short",
+      "pair_role": "[#02 · MA5-10-20 · 棕榈油 10m 空] 拉3K/回2K | MA10接力2.76x | MA10-20间隙 -0.168->0.308 (ΔS2=+0.35, v_s=+0.051)",
+      "entry_price": 9602.0,
+      "sl_price": 9616.0,
+      "risk_points": 14.0,
+      "tick_size": 2.0,
+      "stop_ticks": 7.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1786532400,
+          "end_time": 1786545000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1786532400,
+          "end_time": 1786545000,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1786532400,
+          "end_time": 1786545000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA5-10-20)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA5-10-20)",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "s1_len": 3,
+        "s2_len": 2,
+        "tot_len": 5,
+        "vm_pre_mean": -0.014,
+        "vm_early": 0.043,
+        "vm_s2_mean": 0.117,
+        "vm_end": 0.127,
+        "vm_s2_vs_early": 2.76,
+        "eta_vm": 1.0,
+        "o_eq": 2.667,
+        "kappa_ratio": 0.166,
+        "gms_t0": -0.168,
+        "gms_tpk": -0.044,
+        "gms_j": 0.308,
+        "dg_ms_s2": 0.352,
+        "vs_s2": 0.0304,
+        "vs_end": 0.0505,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_5_10_20_03_SHFE_sn_15m_1787701500_long",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1787701500,
+      "direction": "long",
+      "pair_role": "[#03 · MA5-10-20 · 沪锡 15m 多] 拉3K/回2K | MA10接力2.37x | MA10-20间隙 0.005->0.494 (ΔS2=+0.39, v_s=+0.064)",
+      "entry_price": 426767.0,
+      "sl_price": 425300.0,
+      "risk_points": 1467.0,
+      "tick_size": 10.0,
+      "stop_ticks": 146.7,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1787693400,
+          "end_time": 1787701500,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1787693400,
+          "end_time": 1787701500,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1787693400,
+          "end_time": 1787701500,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA5-10-20)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA5-10-20)",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "s1_len": 3,
+        "s2_len": 2,
+        "tot_len": 5,
+        "vm_pre_mean": -0.008,
+        "vm_early": 0.068,
+        "vm_s2_mean": 0.161,
+        "vm_end": 0.172,
+        "vm_s2_vs_early": 2.37,
+        "eta_vm": 0.964,
+        "o_eq": 3.024,
+        "kappa_ratio": 0.219,
+        "gms_t0": 0.005,
+        "gms_tpk": 0.11,
+        "gms_j": 0.494,
+        "dg_ms_s2": 0.385,
+        "vs_s2": 0.0774,
+        "vs_end": 0.0639,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_5_10_20_04_CZCE_OI_240m_1762776000_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1762776000,
+      "direction": "long",
+      "pair_role": "[#04 · MA5-10-20 · 菜油 240m 多] 拉4K/回3K | MA10接力2.41x | MA10-20间隙 -0.171->0.827 (ΔS2=+0.49, v_s=+0.097)",
+      "entry_price": 9458.0,
+      "sl_price": 9363.0,
+      "risk_points": 95.0,
+      "tick_size": 1.0,
+      "stop_ticks": 95.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1762329600,
+          "end_time": 1762776000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1762329600,
+          "end_time": 1762776000,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1762329600,
+          "end_time": 1762776000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA5-10-20)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA5-10-20)",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "s1_len": 4,
+        "s2_len": 3,
+        "tot_len": 7,
+        "vm_pre_mean": 0.02,
+        "vm_early": 0.052,
+        "vm_s2_mean": 0.125,
+        "vm_end": 0.186,
+        "vm_s2_vs_early": 2.41,
+        "eta_vm": 0.653,
+        "o_eq": 1.78,
+        "kappa_ratio": 0.398,
+        "gms_t0": -0.171,
+        "gms_tpk": 0.336,
+        "gms_j": 0.827,
+        "dg_ms_s2": 0.491,
+        "vs_s2": 0.0313,
+        "vs_end": 0.0965,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_10_20_35_05_SHFE_ni_1d_1616544000_short",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "沪镍",
+      "timeframe": "1d",
+      "micro_tf": "1d",
+      "macro_tf": "1d",
+      "signal_time": 1616544000,
+      "direction": "short",
+      "pair_role": "[#05 · MA10-20-35 · 沪镍 1d 空] 拉7K/回5K | MA20接力3.01x | MA20-35间隙 -0.197->1.605 (ΔS2=+1.35, v_s=+0.104)",
+      "entry_price": 120784.0,
+      "sl_price": 130490.0,
+      "risk_points": 9706.0,
+      "tick_size": 10.0,
+      "stop_ticks": 970.6,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1614643200,
+          "end_time": 1616544000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1614643200,
+          "end_time": 1616544000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1614643200,
+          "end_time": 1616544000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA10-20-35)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA10-20-35)",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "s1_len": 7,
+        "s2_len": 5,
+        "tot_len": 12,
+        "vm_pre_mean": -0.02,
+        "vm_early": 0.103,
+        "vm_s2_mean": 0.31,
+        "vm_end": 0.403,
+        "vm_s2_vs_early": 3.01,
+        "eta_vm": 0.76,
+        "o_eq": 2.352,
+        "kappa_ratio": 0.299,
+        "gms_t0": -0.197,
+        "gms_tpk": 0.25,
+        "gms_j": 1.605,
+        "dg_ms_s2": 1.355,
+        "vs_s2": 0.0941,
+        "vs_end": 0.1038,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_10_20_35_06_SHFE_sn_60m_1767171600_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1767171600,
+      "direction": "short",
+      "pair_role": "[#06 · MA10-20-35 · 沪锡 60m 空] 拉6K/回7K | MA20接力2.3x | MA20-35间隙 -0.056->1.523 (ΔS2=+1.41, v_s=+0.116)",
+      "entry_price": 325882.0,
+      "sl_price": 333810.0,
+      "risk_points": 7928.0,
+      "tick_size": 10.0,
+      "stop_ticks": 792.8,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1767013200,
+          "end_time": 1767171600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1767013200,
+          "end_time": 1767171600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1767013200,
+          "end_time": 1767171600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA10-20-35)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA10-20-35)",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "s1_len": 6,
+        "s2_len": 7,
+        "tot_len": 13,
+        "vm_pre_mean": -0.018,
+        "vm_early": 0.097,
+        "vm_s2_mean": 0.223,
+        "vm_end": 0.342,
+        "vm_s2_vs_early": 2.3,
+        "eta_vm": 0.784,
+        "o_eq": 2.645,
+        "kappa_ratio": 0.408,
+        "gms_t0": -0.056,
+        "gms_tpk": 0.115,
+        "gms_j": 1.523,
+        "dg_ms_s2": 1.408,
+        "vs_s2": 0.0527,
+        "vs_end": 0.1163,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_10_20_35_07_OILUSD_30m_1794360600_long",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "OILUSD",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1794360600,
+      "direction": "long",
+      "pair_role": "[#07 · MA10-20-35 · OILUSD 30m 多] 拉11K/回6K | MA20接力2.86x | MA20-35间隙 -0.583->1.305 (ΔS2=+1.00, v_s=+0.068)",
+      "entry_price": 86.393,
+      "sl_price": 85.774,
+      "risk_points": 0.619,
+      "tick_size": 0.001,
+      "stop_ticks": 619.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1794317400,
+          "end_time": 1794360600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794317400,
+          "end_time": 1794360600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1794317400,
+          "end_time": 1794360600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA10-20-35)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA10-20-35)",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "s1_len": 11,
+        "s2_len": 6,
+        "tot_len": 17,
+        "vm_pre_mean": -0.064,
+        "vm_early": 0.05,
+        "vm_s2_mean": 0.144,
+        "vm_end": 0.269,
+        "vm_s2_vs_early": 2.86,
+        "eta_vm": 0.517,
+        "o_eq": 2.084,
+        "kappa_ratio": 0.535,
+        "gms_t0": -0.583,
+        "gms_tpk": 0.307,
+        "gms_j": 1.305,
+        "dg_ms_s2": 0.998,
+        "vs_s2": 0.0346,
+        "vs_end": 0.068,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_10_20_35_08_CZCE_OI_240m_1718092800_short",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1718092800,
+      "direction": "short",
+      "pair_role": "[#08 · MA10-20-35 · 菜油 240m 空] 拉8K/回5K | MA20接力1.83x | MA20-35间隙 0.011->1.554 (ΔS2=+0.91, v_s=+0.139)",
+      "entry_price": 8593.0,
+      "sl_price": 8784.0,
+      "risk_points": 191.0,
+      "tick_size": 1.0,
+      "stop_ticks": 191.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1717099200,
+          "end_time": 1718092800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1717099200,
+          "end_time": 1718092800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1717099200,
+          "end_time": 1718092800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA10-20-35)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA10-20-35)",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "s1_len": 8,
+        "s2_len": 5,
+        "tot_len": 13,
+        "vm_pre_mean": 0.026,
+        "vm_early": 0.13,
+        "vm_s2_mean": 0.237,
+        "vm_end": 0.237,
+        "vm_s2_vs_early": 1.83,
+        "eta_vm": 0.615,
+        "o_eq": 1.979,
+        "kappa_ratio": 0.36,
+        "gms_t0": 0.011,
+        "gms_tpk": 0.645,
+        "gms_j": 1.554,
+        "dg_ms_s2": 0.91,
+        "vs_s2": 0.1037,
+        "vs_end": 0.1387,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_20_35_60_09_CZCE_SA_1d_1638921600_short",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "纯碱",
+      "timeframe": "1d",
+      "micro_tf": "1d",
+      "macro_tf": "1d",
+      "signal_time": 1638921600,
+      "direction": "short",
+      "pair_role": "[#09 · MA20-35-60 · 纯碱 1d 空] 拉14K/回10K | MA35接力3.47x | MA35-60间隙 -0.756->2.272 (ΔS2=+2.05, v_s=+0.072)",
+      "entry_price": 2383.0,
+      "sl_price": 2852.0,
+      "risk_points": 469.0,
+      "tick_size": 1.0,
+      "stop_ticks": 469.0,
+      "highlight_mas": {
+        "micro": [
+          20,
+          35,
+          60
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 20,
+          "start_time": 1634774400,
+          "end_time": 1638921600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 35,
+          "start_time": 1634774400,
+          "end_time": 1638921600,
+          "role": "trend_context"
+        },
+        {
+          "period": 60,
+          "start_time": 1634774400,
+          "end_time": 1638921600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA20-35-60)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA20-35-60)",
+        "triad_fms": [
+          20,
+          35,
+          60
+        ],
+        "s1_len": 14,
+        "s2_len": 10,
+        "tot_len": 24,
+        "vm_pre_mean": -0.067,
+        "vm_early": 0.11,
+        "vm_s2_mean": 0.381,
+        "vm_end": 0.368,
+        "vm_s2_vs_early": 3.47,
+        "eta_vm": 0.412,
+        "o_eq": 1.973,
+        "kappa_ratio": 0.545,
+        "gms_t0": -0.756,
+        "gms_tpk": 0.224,
+        "gms_j": 2.272,
+        "dg_ms_s2": 2.048,
+        "vs_s2": 0.0394,
+        "vs_end": 0.0719,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_20_35_60_10_XAUUSD_240m_1761595200_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "XAUUSD",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1761595200,
+      "direction": "short",
+      "pair_role": "[#10 · MA20-35-60 · XAUUSD 240m 空] 拉14K/回7K | MA35接力4.62x | MA35-60间隙 -1.034->0.875 (ΔS2=+0.98, v_s=+0.086)",
+      "entry_price": 3989.487,
+      "sl_price": 4172.11,
+      "risk_points": 182.623,
+      "tick_size": 0.01,
+      "stop_ticks": 18262.3,
+      "highlight_mas": {
+        "micro": [
+          20,
+          35,
+          60
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 20,
+          "start_time": 1760990400,
+          "end_time": 1761595200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 35,
+          "start_time": 1760990400,
+          "end_time": 1761595200,
+          "role": "trend_context"
+        },
+        {
+          "period": 60,
+          "start_time": 1760990400,
+          "end_time": 1761595200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA20-35-60)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA20-35-60)",
+        "triad_fms": [
+          20,
+          35,
+          60
+        ],
+        "s1_len": 14,
+        "s2_len": 7,
+        "tot_len": 21,
+        "vm_pre_mean": -0.133,
+        "vm_early": 0.061,
+        "vm_s2_mean": 0.284,
+        "vm_end": 0.291,
+        "vm_s2_vs_early": 4.62,
+        "eta_vm": 0.479,
+        "o_eq": 2.292,
+        "kappa_ratio": 0.437,
+        "gms_t0": -1.034,
+        "gms_tpk": -0.101,
+        "gms_j": 0.875,
+        "dg_ms_s2": 0.976,
+        "vs_s2": 0.0138,
+        "vs_end": 0.086,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_20_35_60_11_DCE_p_30m_1790028000_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1790028000,
+      "direction": "short",
+      "pair_role": "[#11 · MA20-35-60 · 棕榈油 30m 空] 拉14K/回7K | MA35接力4.07x | MA35-60间隙 0.086->1.294 (ΔS2=+0.75, v_s=+0.177)",
+      "entry_price": 9972.0,
+      "sl_price": 10086.0,
+      "risk_points": 114.0,
+      "tick_size": 2.0,
+      "stop_ticks": 57.0,
+      "highlight_mas": {
+        "micro": [
+          20,
+          35,
+          60
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 20,
+          "start_time": 1789641000,
+          "end_time": 1790028000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 35,
+          "start_time": 1789641000,
+          "end_time": 1790028000,
+          "role": "trend_context"
+        },
+        {
+          "period": 60,
+          "start_time": 1789641000,
+          "end_time": 1790028000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA20-35-60)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA20-35-60)",
+        "triad_fms": [
+          20,
+          35,
+          60
+        ],
+        "s1_len": 14,
+        "s2_len": 7,
+        "tot_len": 21,
+        "vm_pre_mean": 0.011,
+        "vm_early": 0.075,
+        "vm_s2_mean": 0.306,
+        "vm_end": 0.294,
+        "vm_s2_vs_early": 4.07,
+        "eta_vm": 0.387,
+        "o_eq": 2.072,
+        "kappa_ratio": 0.611,
+        "gms_t0": 0.086,
+        "gms_tpk": 0.547,
+        "gms_j": 1.294,
+        "dg_ms_s2": 0.747,
+        "vs_s2": 0.1212,
+        "vs_end": 0.1767,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R184_FMS_20_35_60_12_SHFE_ru_120m_1769673600_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1769673600,
+      "direction": "long",
+      "pair_role": "[#12 · MA20-35-60 · 天然橡胶 120m 多] 拉12K/回10K | MA35接力1.9x | MA35-60间隙 -0.976->1.214 (ΔS2=+1.26, v_s=+0.099)",
+      "entry_price": 16650.0,
+      "sl_price": 15980.0,
+      "risk_points": 670.0,
+      "tick_size": 5.0,
+      "stop_ticks": 134.0,
+      "highlight_mas": {
+        "micro": [
+          20,
+          35,
+          60
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 20,
+          "start_time": 1769025600,
+          "end_time": 1769673600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 35,
+          "start_time": 1769025600,
+          "end_time": 1769673600,
+          "role": "trend_context"
+        },
+        {
+          "period": 60,
+          "start_time": 1769025600,
+          "end_time": 1769673600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run184 多尺度三线接力 (MA20-35-60)",
+      "metrics": {
+        "strategy_id": "🎯 Run184 多尺度三线接力 (MA20-35-60)",
+        "triad_fms": [
+          20,
+          35,
+          60
+        ],
+        "s1_len": 12,
+        "s2_len": 10,
+        "tot_len": 22,
+        "vm_pre_mean": -0.113,
+        "vm_early": 0.161,
+        "vm_s2_mean": 0.305,
+        "vm_end": 0.362,
+        "vm_s2_vs_early": 1.9,
+        "eta_vm": 0.361,
+        "o_eq": 1.846,
+        "kappa_ratio": 0.56,
+        "gms_t0": -0.976,
+        "gms_tpk": -0.043,
+        "gms_j": 1.214,
+        "dg_ms_s2": 1.257,
+        "vs_s2": 0.0408,
+        "vs_end": 0.0985,
+        "R": null
+      },
+      "positions": []
+    }
+  ]
+}

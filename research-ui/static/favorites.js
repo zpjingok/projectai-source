@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const $ = id => root.document?.getElementById(id);
-  const state = { items: [], loaded: false, loading: false, error: '', active: false, filter: 'all', query: '', pending: new Set(), selected: new Set(), copyFallback: '' };
+  const state = { items: [], loaded: false, loading: false, exporting: false, error: '', active: false, filter: 'all', query: '', pending: new Set(), selected: new Set(), copyFallback: '' };
   const key = x => x.kind === 'sample' ? JSON.stringify(['sample', String(x.strategy_id), String(x.sample_id)]) : JSON.stringify(['signal', String(x.queue_id || 'live'), String(x.card_id)]);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const has = x => state.keys?.has(key(x)) || false;
@@ -100,15 +100,32 @@
     catch (_) { state.copyFallback = value; state.error = '自动复制失败，请从下方文本框手动复制'; }
     render();
   }
+  async function exportSamples(){
+    const samples=state.items.filter(item=>item.kind==='sample'&&state.selected.has(key(item))).map(({strategy_id,sample_id})=>({strategy_id,sample_id}));
+    const signals=state.items.filter(item=>item.kind==='signal'&&state.selected.has(key(item))).map(({queue_id,card_id})=>({queue_id,card_id}));
+    const totalCount=samples.length+signals.length;
+    if(!totalCount||state.exporting)return;
+    state.exporting=true;state.error='正在打包 '+totalCount+' 项数据…';render();
+    try{
+      const response=await root.fetch('/api/favorites/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({samples,signals})});
+      if(!response.ok){let body={};try{body=await response.json();}catch(_){}throw new Error(body.error||'HTTP '+response.status);}
+      const blob=await response.blob(),url=root.URL.createObjectURL(blob),link=root.document.createElement('a');
+      link.href=url;link.download='favorite-export-'+new Date().toISOString().slice(0,10)+'.zip';
+      root.document.body.append(link);link.click();link.remove();root.setTimeout(()=>root.URL.revokeObjectURL(url),60000);
+      state.error='已下载 '+totalCount+' 项数据的 ZIP 文件';
+    }catch(error){showError('导出失败：'+error.message);}
+    finally{state.exporting=false;render();}
+  }
   function render() {
     const el = $('favoritesPanel'); if (!el) return;
     const items = visibleItems();
     const search = el.querySelector('[data-fav-search]');
-    if (!search) el.innerHTML = '<div class="favorites-head"><strong>收藏夹</strong><button type="button" data-fav-refresh>刷新</button></div><input type="search" data-fav-search placeholder="搜索标题、研究、品种、周期或日期" aria-label="搜索收藏"><div class="favorites-filters"><button type="button" data-fav-filter="all">全部</button><button type="button" data-fav-filter="sample">样本</button><button type="button" data-fav-filter="signal">信号</button></div><div class="favorites-batch"><button type="button" data-fav-select-all>全选</button><button type="button" data-fav-clear>清空</button><button type="button" data-fav-copy>复制编号</button></div><div data-fav-status role="status"></div><div data-fav-copy-fallback></div><div data-fav-list></div>';
+    if (!search) el.innerHTML = '<div class="favorites-head"><strong>收藏夹</strong><button type="button" data-fav-refresh>刷新</button></div><input type="search" data-fav-search placeholder="搜索标题、研究、品种、周期或日期" aria-label="搜索收藏"><div class="favorites-filters"><button type="button" data-fav-filter="all">全部</button><button type="button" data-fav-filter="sample">样本</button><button type="button" data-fav-filter="signal">信号</button></div><div class="favorites-batch"><button type="button" data-fav-select-all>全选</button><button type="button" data-fav-clear>清空</button><button type="button" data-fav-copy>复制编号</button><button type="button" data-fav-export>导出选中样本/信号</button></div><div data-fav-status role="status"></div><div data-fav-copy-fallback></div><div data-fav-list></div>';
     el.querySelectorAll('[data-fav-filter]').forEach(b => { b.classList.toggle('active', b.dataset.favFilter === state.filter); b.setAttribute('aria-pressed', String(b.dataset.favFilter === state.filter)); });
     el.querySelector('[data-fav-select-all]').disabled = !items.length;
     el.querySelector('[data-fav-clear]').disabled = !state.selected.size;
     el.querySelector('[data-fav-copy]').disabled = !state.selected.size;
+    el.querySelector('[data-fav-export]').disabled = state.exporting||!state.selected.size;
     el.querySelector('[data-fav-status]').textContent = state.error || (state.loading ? '正在读取收藏夹…' : (!state.loaded ? '收藏夹尚未读取' : '共 ' + items.length + ' 条 · 已选 ' + state.selected.size + ' 条'));
     el.querySelector('[data-fav-copy-fallback]').innerHTML = state.copyFallback ? '<textarea readonly aria-label="手动复制编号">' + esc(state.copyFallback) + '</textarea>' : '';
     const list = el.querySelector('[data-fav-list]'); list.innerHTML = '';
@@ -142,7 +159,8 @@
       const ok = mr.state.on ? await mr.exit() : await mr.closeCard();
       if (!ok) return;
     }
-    await root.ResearchUI?.openSavedSample?.(item.strategy_id, item.sample_id);
+    const opened=await root.ResearchUI?.openSavedSample?.(item.strategy_id, item.sample_id);
+    if(opened)await root.ResearchUI?.showFavoriteSampleContinuation?.(item.strategy_id,item.sample_id);
   }
   function start() {
     $('favoritesTab')?.addEventListener('click', show);
@@ -156,12 +174,13 @@
       if (e.target.closest?.('[data-fav-select-all]')) { for (const item of visibleItems()) state.selected.add(key(item)); state.error = ''; render(); return; }
       if (e.target.closest?.('[data-fav-clear]')) { state.selected.clear(); state.error = ''; state.copyFallback = ''; render(); return; }
       if (e.target.closest?.('[data-fav-copy]')) { void copyIds(); return; }
+      if (e.target.closest?.('[data-fav-export]')) { void exportSamples(); return; }
       if (e.target.closest?.('[data-fav-refresh]')) void refresh();
     }, true);
     $('favoritesPanel')?.addEventListener('input', e => { if (e.target.matches('[data-fav-search]')) { state.query = e.target.value; render(); } });
     $('favoritesPanel')?.addEventListener('change', e => { if (!e.target.matches('[data-fav-pick]')) return; if (e.target.checked) state.selected.add(e.target.dataset.favPick); else state.selected.delete(e.target.dataset.favPick); state.error = ''; render(); });
     decorateSamples(); decorateSignals(); decorateBanner(); void refresh();
   }
-  root.FavoritesUI = {state, key, has, refresh, toggle, onPane, decorateSamples, decorateSignals, decorateBanner, contractName, sampleItem, signalItem, dateText, itemId, sortTime, visibleItems, selectedIds, copyIds};
+  root.FavoritesUI = {state, key, has, refresh, toggle, onPane, decorateSamples, decorateSignals, decorateBanner, contractName, sampleItem, signalItem, dateText, itemId, sortTime, visibleItems, selectedIds, copyIds, exportSamples};
   if (root.document) { if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', start); else start(); }
 })(typeof window === 'undefined' ? globalThis : window);

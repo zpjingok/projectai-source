@@ -1,0 +1,1408 @@
+{
+  "queue_id": "lego_ma1020_template_r2",
+  "title": "Run178 MA10-20 10标杆曲线模板直比 (Dist<=0.450 · 局部高亮) 20卡全新盲审",
+  "generated_at": "2026-11-23T00:15:19+08:00",
+  "note": "Run 178 Pure MA10-20 Direct Curve-Template Matching vs 10 Benchmark Samples (dist <= 0.450). Local [t0, j] MA10-20 highlights; zero template/prior-queue overlap.",
+  "signals": [
+    {
+      "signal_id": "R178_TPL10_01_USDCNH_15m_1794268800_short",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1794268800,
+      "direction": "short",
+      "pair_role": "[#01 · 🎯 最像 STR-V2-0012/S-0628 (Dist=0.418 / 相似度70.5%) · 仅高亮 MA10-20 局部段 (2026-11-09 21:00 -> 2026-11-10 00:00)] 离岸人民币 15m 空 (S1扩7K峰1.48A -> S2弯4K谷1.20A [v10谷+0.03->拐+0.04, v20稳+0.18])",
+      "entry_price": 6.66881,
+      "sl_price": 6.66935,
+      "risk_points": 0.00054,
+      "tick_size": 1e-05,
+      "stop_ticks": 54.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1794258000,
+          "end_time": 1794268800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794258000,
+          "end_time": 1794268800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0628 · 70.5%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0628 · 70.5%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0628",
+        "min_dist": 0.4182,
+        "sim_pct": 70.5,
+        "second_template_id": "S-0623",
+        "second_dist": 0.4314,
+        "dist_components": {
+          "d_yf": 0.0487,
+          "d_ym": 0.0596,
+          "d_g": 0.0676,
+          "d_vf": 0.1476,
+          "d_vm": 0.1684
+        },
+        "aspect_ratio": 0.1444,
+        "v_m_dd": 0.2203,
+        "macro_tier": "TierA_MacroAligned_35_60",
+        "t0_time": 1794258000,
+        "lead_bars_5_vs_10": 1,
+        "s1_len": 7,
+        "s2_len": 4,
+        "tot_len": 11,
+        "pk_g10_20": 1.48,
+        "min_g10_20_s2": 1.199,
+        "min_v10_s2": 0.03,
+        "min_v20_s2": 0.139,
+        "g20_35_t0": -0.332,
+        "g20_35_j": 0.579,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_02_CFFEX_IM_15m_1793285100_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1793285100,
+      "direction": "short",
+      "pair_role": "[#02 · 🎯 最像 STR-V2-0012/S-0654 (Dist=0.446 / 相似度69.2%) · 仅高亮 MA10-20 局部段 (2026-10-29 10:00 -> 2026-10-29 14:45)] 中证1000 15m 空 (S1扩7K峰1.60A -> S2弯6K谷0.85A [v10谷+0.00->拐+0.12, v20稳+0.19])",
+      "entry_price": 6267.6,
+      "sl_price": 6395.8,
+      "risk_points": 128.2,
+      "tick_size": 0.2,
+      "stop_ticks": 641.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1793268000,
+          "end_time": 1793285100,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1793268000,
+          "end_time": 1793285100,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0654 · 69.2%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0654 · 69.2%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0654",
+        "min_dist": 0.4457,
+        "sim_pct": 69.2,
+        "second_template_id": "S-0623",
+        "second_dist": 0.5278,
+        "dist_components": {
+          "d_yf": 0.0301,
+          "d_ym": 0.0413,
+          "d_g": 0.0362,
+          "d_vf": 0.1889,
+          "d_vm": 0.2819
+        },
+        "aspect_ratio": 0.1214,
+        "v_m_dd": 0.2873,
+        "macro_tier": "TierA_MacroAligned_35_60",
+        "t0_time": 1793268000,
+        "lead_bars_5_vs_10": 5,
+        "s1_len": 7,
+        "s2_len": 6,
+        "tot_len": 13,
+        "pk_g10_20": 1.596,
+        "min_g10_20_s2": 0.848,
+        "min_v10_s2": 0.004,
+        "min_v20_s2": 0.102,
+        "g20_35_t0": 0.256,
+        "g20_35_j": 0.965,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_03_GFEX_lc_60m_1763024400_long",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1763024400,
+      "direction": "long",
+      "pair_role": "[#03 · 🎯 最像 STR-V2-0012/S-0393 (Dist=0.281 / 相似度78.0%) · 仅高亮 MA10-20 局部段 (2025-11-07 11:00 -> 2025-11-13 09:00)] 碳酸锂 60m 多 (S1扩12K峰2.43A -> S2弯6K谷0.92A [v10谷-0.05->拐+0.04, v20稳+0.29])",
+      "entry_price": 87981.0,
+      "sl_price": 85404.0,
+      "risk_points": 2577.0,
+      "tick_size": 50.0,
+      "stop_ticks": 51.5,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1762513200,
+          "end_time": 1763024400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1762513200,
+          "end_time": 1763024400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0393 · 78.0%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0393 · 78.0%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0393",
+        "min_dist": 0.2813,
+        "sim_pct": 78.0,
+        "second_template_id": "S-0584",
+        "second_dist": 0.3075,
+        "dist_components": {
+          "d_yf": 0.0454,
+          "d_ym": 0.0209,
+          "d_g": 0.0379,
+          "d_vf": 0.1488,
+          "d_vm": 0.1047
+        },
+        "aspect_ratio": 0.1953,
+        "v_m_dd": 0.3152,
+        "macro_tier": "TierA_MacroAligned_35_60",
+        "t0_time": 1762513200,
+        "lead_bars_5_vs_10": 8,
+        "s1_len": 12,
+        "s2_len": 6,
+        "tot_len": 18,
+        "pk_g10_20": 2.43,
+        "min_g10_20_s2": 0.921,
+        "min_v10_s2": -0.051,
+        "min_v20_s2": 0.229,
+        "g20_35_t0": -1.456,
+        "g20_35_j": 2.218,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_04_DCE_p_30m_1781730000_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1781730000,
+      "direction": "long",
+      "pair_role": "[#04 · 🎯 最像 STR-V2-0012/S-0623 (Dist=0.447 / 相似度69.1%) · 仅高亮 MA10-20 局部段 (2026-06-16 14:00 -> 2026-06-17 21:00)] 棕榈油 30m 多 (S1扩9K峰1.43A -> S2弯5K谷0.50A [v10谷-0.15->拐+0.03, v20稳+0.13])",
+      "entry_price": 9443.0,
+      "sl_price": 9370.0,
+      "risk_points": 73.0,
+      "tick_size": 2.0,
+      "stop_ticks": 36.5,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1781618400,
+          "end_time": 1781730000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1781618400,
+          "end_time": 1781730000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 69.1%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 69.1%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0623",
+        "min_dist": 0.4469,
+        "sim_pct": 69.1,
+        "second_template_id": "S-0393",
+        "second_dist": 0.5989,
+        "dist_components": {
+          "d_yf": 0.0672,
+          "d_ym": 0.0348,
+          "d_g": 0.0662,
+          "d_vf": 0.2207,
+          "d_vm": 0.169
+        },
+        "aspect_ratio": 0.1175,
+        "v_m_dd": 0.4112,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1781618400,
+        "lead_bars_5_vs_10": 5,
+        "s1_len": 9,
+        "s2_len": 5,
+        "tot_len": 14,
+        "pk_g10_20": 1.433,
+        "min_g10_20_s2": 0.498,
+        "min_v10_s2": -0.148,
+        "min_v20_s2": 0.13,
+        "g20_35_t0": -1.291,
+        "g20_35_j": 1.007,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_05_CZCE_OI_15m_1788385500_short",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1788385500,
+      "direction": "short",
+      "pair_role": "[#05 · 🎯 最像 STR-V2-0012/S-0060 (Dist=0.425 / 相似度70.2%) · 仅高亮 MA10-20 局部段 (2026-09-02 11:15 -> 2026-09-02 21:45)] 菜油 15m 空 (S1扩8K峰1.28A -> S2弯2K谷0.95A [v10谷+0.01->拐+0.06, v20稳+0.27])",
+      "entry_price": 10234.0,
+      "sl_price": 10286.0,
+      "risk_points": 52.0,
+      "tick_size": 1.0,
+      "stop_ticks": 52.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1788347700,
+          "end_time": 1788385500,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1788347700,
+          "end_time": 1788385500,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0060 · 70.2%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0060 · 70.2%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0060",
+        "min_dist": 0.4251,
+        "sim_pct": 70.2,
+        "second_template_id": "S-0654",
+        "second_dist": 0.6974,
+        "dist_components": {
+          "d_yf": 0.0583,
+          "d_ym": 0.0198,
+          "d_g": 0.063,
+          "d_vf": 0.3388,
+          "d_vm": 0.104
+        },
+        "aspect_ratio": 0.0944,
+        "v_m_dd": 0.0,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1788347700,
+        "lead_bars_5_vs_10": 4,
+        "s1_len": 8,
+        "s2_len": 2,
+        "tot_len": 10,
+        "pk_g10_20": 1.283,
+        "min_g10_20_s2": 0.948,
+        "min_v10_s2": 0.014,
+        "min_v20_s2": 0.13,
+        "g20_35_t0": -0.124,
+        "g20_35_j": 0.685,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_06_OILUSD_240m_1760457600_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1760457600,
+      "direction": "short",
+      "pair_role": "[#06 · 🎯 最像 STR-V2-0012/S-0623 (Dist=0.381 / 相似度72.4%) · 仅高亮 MA10-20 局部段 (2025-10-10 08:00 -> 2025-10-14 16:00)] 美原油 240m 空 (S1扩10K峰1.61A -> S2弯4K谷0.79A [v10谷+0.01->拐+0.12, v20稳+0.20])",
+      "entry_price": 58.763,
+      "sl_price": 59.794,
+      "risk_points": 1.031,
+      "tick_size": 0.001,
+      "stop_ticks": 1031.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1760083200,
+          "end_time": 1760457600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1760083200,
+          "end_time": 1760457600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 72.4%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 72.4%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0623",
+        "min_dist": 0.3814,
+        "sim_pct": 72.4,
+        "second_template_id": "S-0584",
+        "second_dist": 0.4749,
+        "dist_components": {
+          "d_yf": 0.0602,
+          "d_ym": 0.0235,
+          "d_g": 0.0383,
+          "d_vf": 0.2255,
+          "d_vm": 0.1593
+        },
+        "aspect_ratio": 0.1457,
+        "v_m_dd": 0.1509,
+        "macro_tier": "TierA_MacroAligned_35_60",
+        "t0_time": 1760083200,
+        "lead_bars_5_vs_10": 5,
+        "s1_len": 10,
+        "s2_len": 4,
+        "tot_len": 14,
+        "pk_g10_20": 1.607,
+        "min_g10_20_s2": 0.786,
+        "min_v10_s2": 0.014,
+        "min_v20_s2": 0.205,
+        "g20_35_t0": -0.505,
+        "g20_35_j": 1.03,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_07_XAUUSD_60m_1791856800_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1791856800,
+      "direction": "short",
+      "pair_role": "[#07 · 🎯 最像 STR-V2-0012/S-0388 (Dist=0.417 / 相似度70.6%) · 仅高亮 MA10-20 局部段 (2026-10-12 12:00 -> 2026-10-13 02:00)] 国际黄金 60m 空 (S1扩9K峰1.23A -> S2弯4K谷0.56A [v10谷-0.06->拐+0.15, v20稳+0.23])",
+      "entry_price": 4156.887,
+      "sl_price": 4175.698,
+      "risk_points": 18.811,
+      "tick_size": 0.001,
+      "stop_ticks": 18811.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1791806400,
+          "end_time": 1791856800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1791806400,
+          "end_time": 1791856800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0388 · 70.6%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0388 · 70.6%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0388",
+        "min_dist": 0.4169,
+        "sim_pct": 70.6,
+        "second_template_id": "S-0654",
+        "second_dist": 0.5002,
+        "dist_components": {
+          "d_yf": 0.0658,
+          "d_ym": 0.0141,
+          "d_g": 0.0693,
+          "d_vf": 0.168,
+          "d_vm": 0.1864
+        },
+        "aspect_ratio": 0.0896,
+        "v_m_dd": 0.0,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1791806400,
+        "lead_bars_5_vs_10": 4,
+        "s1_len": 9,
+        "s2_len": 4,
+        "tot_len": 13,
+        "pk_g10_20": 1.229,
+        "min_g10_20_s2": 0.564,
+        "min_v10_s2": -0.061,
+        "min_v20_s2": 0.104,
+        "g20_35_t0": -0.464,
+        "g20_35_j": 0.941,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_08_CZCE_SH_60m_1766671200_long",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1766671200,
+      "direction": "long",
+      "pair_role": "[#08 · 🎯 最像 STR-V2-0012/S-0623 (Dist=0.427 / 相似度70.1%) · 仅高亮 MA10-20 局部段 (2025-12-23 14:00 -> 2025-12-25 14:00)] 烧碱 60m 多 (S1扩9K峰1.60A -> S2弯5K谷0.79A [v10谷-0.15->拐+0.03, v20稳+0.10])",
+      "entry_price": 2240.0,
+      "sl_price": 2219.0,
+      "risk_points": 21.0,
+      "tick_size": 1.0,
+      "stop_ticks": 21.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1766498400,
+          "end_time": 1766671200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1766498400,
+          "end_time": 1766671200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 70.1%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 70.1%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0623",
+        "min_dist": 0.427,
+        "sim_pct": 70.1,
+        "second_template_id": "S-0393",
+        "second_dist": 0.5361,
+        "dist_components": {
+          "d_yf": 0.0469,
+          "d_ym": 0.0242,
+          "d_g": 0.0396,
+          "d_vf": 0.2242,
+          "d_vm": 0.2304
+        },
+        "aspect_ratio": 0.1237,
+        "v_m_dd": 0.5663,
+        "macro_tier": "TierA_MacroAligned_35_60",
+        "t0_time": 1766498400,
+        "lead_bars_5_vs_10": 0,
+        "s1_len": 9,
+        "s2_len": 5,
+        "tot_len": 14,
+        "pk_g10_20": 1.598,
+        "min_g10_20_s2": 0.785,
+        "min_v10_s2": -0.153,
+        "min_v20_s2": 0.095,
+        "g20_35_t0": 0.103,
+        "g20_35_j": 1.005,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_09_CZCE_SA_1d_1739750400_long",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "纯碱",
+      "timeframe": "1d",
+      "micro_tf": "1d",
+      "macro_tf": "1d",
+      "signal_time": 1739750400,
+      "direction": "long",
+      "pair_role": "[#09 · 🎯 最像 STR-V2-0012/S-0622 (Dist=0.377 / 相似度72.6%) · 仅高亮 MA10-20 局部段 (2025-01-20 00:00 -> 2025-02-17 00:00)] 纯碱 1d 多 (S1扩5K峰1.01A -> S2弯9K谷-0.22A [v10谷-0.15->拐+0.02, v20稳+0.15])",
+      "entry_price": 1524.0,
+      "sl_price": 1432.0,
+      "risk_points": 92.0,
+      "tick_size": 1.0,
+      "stop_ticks": 92.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1737331200,
+          "end_time": 1739750400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1737331200,
+          "end_time": 1739750400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0622 · 72.6%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0622 · 72.6%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0622",
+        "min_dist": 0.3765,
+        "sim_pct": 72.6,
+        "second_template_id": "S-0388",
+        "second_dist": 0.787,
+        "dist_components": {
+          "d_yf": 0.0424,
+          "d_ym": 0.0362,
+          "d_g": 0.0431,
+          "d_vf": 0.1711,
+          "d_vm": 0.1847
+        },
+        "aspect_ratio": 0.0702,
+        "v_m_dd": 0.0,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1737331200,
+        "lead_bars_5_vs_10": 3,
+        "s1_len": 5,
+        "s2_len": 9,
+        "tot_len": 14,
+        "pk_g10_20": 1.014,
+        "min_g10_20_s2": -0.218,
+        "min_v10_s2": -0.146,
+        "min_v20_s2": 0.021,
+        "g20_35_t0": -0.206,
+        "g20_35_j": 0.512,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_10_SHFE_sn_60m_1770760800_long",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1770760800,
+      "direction": "long",
+      "pair_role": "[#10 · 🎯 最像 STR-V2-0012/S-0623 (Dist=0.332 / 相似度75.1%) · 仅高亮 MA10-20 局部段 (2026-02-09 11:00 -> 2026-02-10 22:00)] 沪锡 60m 多 (S1扩9K峰1.95A -> S2弯4K谷1.26A [v10谷+0.01->拐+0.22, v20稳+0.34])",
+      "entry_price": 389867.0,
+      "sl_price": 378743.0,
+      "risk_points": 11124.0,
+      "tick_size": 10.0,
+      "stop_ticks": 1112.4,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1770634800,
+          "end_time": 1770760800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1770634800,
+          "end_time": 1770760800,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 75.1%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 75.1%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0623",
+        "min_dist": 0.3324,
+        "sim_pct": 75.1,
+        "second_template_id": "S-0584",
+        "second_dist": 0.5064,
+        "dist_components": {
+          "d_yf": 0.0455,
+          "d_ym": 0.0396,
+          "d_g": 0.0241,
+          "d_vf": 0.1369,
+          "d_vm": 0.1785
+        },
+        "aspect_ratio": 0.1005,
+        "v_m_dd": 0.0,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1770634800,
+        "lead_bars_5_vs_10": 5,
+        "s1_len": 9,
+        "s2_len": 4,
+        "tot_len": 13,
+        "pk_g10_20": 1.95,
+        "min_g10_20_s2": 1.256,
+        "min_v10_s2": 0.008,
+        "min_v20_s2": 0.21,
+        "g20_35_t0": -1.446,
+        "g20_35_j": 1.207,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_11_CFFEX_IM_60m_1751274000_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1751274000,
+      "direction": "long",
+      "pair_role": "[#11 · 🎯 最像 STR-V2-0012/S-0584 (Dist=0.449 / 相似度69.0%) · 仅高亮 MA10-20 局部段 (2025-06-24 13:00 -> 2025-06-30 09:00)] 中证1000 60m 多 (S1扩11K峰2.47A -> S2弯6K谷1.28A [v10谷-0.03->拐+0.10, v20稳+0.29])",
+      "entry_price": 6155.5,
+      "sl_price": 6095.7,
+      "risk_points": 59.8,
+      "tick_size": 0.2,
+      "stop_ticks": 299.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1750770000,
+          "end_time": 1751274000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1750770000,
+          "end_time": 1751274000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0584 · 69.0%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0584 · 69.0%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0584",
+        "min_dist": 0.4486,
+        "sim_pct": 69.0,
+        "second_template_id": "S-0393",
+        "second_dist": 0.465,
+        "dist_components": {
+          "d_yf": 0.0502,
+          "d_ym": 0.0397,
+          "d_g": 0.074,
+          "d_vf": 0.2136,
+          "d_vm": 0.1763
+        },
+        "aspect_ratio": 0.1667,
+        "v_m_dd": 0.3655,
+        "macro_tier": "TierA_MacroAligned_35_60",
+        "t0_time": 1750770000,
+        "lead_bars_5_vs_10": 4,
+        "s1_len": 11,
+        "s2_len": 6,
+        "tot_len": 17,
+        "pk_g10_20": 2.468,
+        "min_g10_20_s2": 1.284,
+        "min_v10_s2": -0.026,
+        "min_v20_s2": 0.287,
+        "g20_35_t0": -0.837,
+        "g20_35_j": 2.669,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_12_CZCE_OI_120m_1786017600_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1786017600,
+      "direction": "long",
+      "pair_role": "[#12 · 🎯 最像 STR-V2-0012/S-0623 (Dist=0.347 / 相似度74.2%) · 仅高亮 MA10-20 局部段 (2026-08-03 20:00 -> 2026-08-06 12:00)] 菜油 120m 多 (S1扩10K峰1.54A -> S2弯6K谷0.83A [v10谷-0.04->拐+0.13, v20稳+0.24])",
+      "entry_price": 10004.0,
+      "sl_price": 9967.0,
+      "risk_points": 37.0,
+      "tick_size": 1.0,
+      "stop_ticks": 37.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1785787200,
+          "end_time": 1786017600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1785787200,
+          "end_time": 1786017600,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 74.2%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 74.2%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0623",
+        "min_dist": 0.347,
+        "sim_pct": 74.2,
+        "second_template_id": "S-0393",
+        "second_dist": 0.3951,
+        "dist_components": {
+          "d_yf": 0.0188,
+          "d_ym": 0.0472,
+          "d_g": 0.0521,
+          "d_vf": 0.1585,
+          "d_vm": 0.1545
+        },
+        "aspect_ratio": 0.1017,
+        "v_m_dd": 0.4514,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1785787200,
+        "lead_bars_5_vs_10": 5,
+        "s1_len": 10,
+        "s2_len": 6,
+        "tot_len": 16,
+        "pk_g10_20": 1.544,
+        "min_g10_20_s2": 0.835,
+        "min_v10_s2": -0.043,
+        "min_v20_s2": 0.137,
+        "g20_35_t0": -0.611,
+        "g20_35_j": 1.473,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_13_XAUUSD_240m_1767211200_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1767211200,
+      "direction": "short",
+      "pair_role": "[#13 · 🎯 最像 STR-V2-0012/S-0623 (Dist=0.446 / 相似度69.2%) · 仅高亮 MA10-20 局部段 (2025-12-29 12:00 -> 2025-12-31 20:00)] 国际黄金 240m 空 (S1扩9K峰1.48A -> S2弯5K谷1.02A [v10谷-0.03->拐+0.14, v20稳+0.26])",
+      "entry_price": 4309.407,
+      "sl_price": 4372.398,
+      "risk_points": 62.991,
+      "tick_size": 0.001,
+      "stop_ticks": 62991.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1767009600,
+          "end_time": 1767211200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1767009600,
+          "end_time": 1767211200,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 69.2%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 69.2%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0623",
+        "min_dist": 0.4456,
+        "sim_pct": 69.2,
+        "second_template_id": "S-0584",
+        "second_dist": 0.466,
+        "dist_components": {
+          "d_yf": 0.0664,
+          "d_ym": 0.0346,
+          "d_g": 0.0644,
+          "d_vf": 0.1693,
+          "d_vm": 0.2041
+        },
+        "aspect_ratio": 0.098,
+        "v_m_dd": 0.0,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1767009600,
+        "lead_bars_5_vs_10": 0,
+        "s1_len": 9,
+        "s2_len": 5,
+        "tot_len": 14,
+        "pk_g10_20": 1.481,
+        "min_g10_20_s2": 1.018,
+        "min_v10_s2": -0.033,
+        "min_v20_s2": 0.089,
+        "g20_35_t0": -0.99,
+        "g20_35_j": 1.014,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_14_OILUSD_10m_1794428400_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1794428400,
+      "direction": "short",
+      "pair_role": "[#14 · 🎯 最像 STR-V2-0012/S-0654 (Dist=0.425 / 相似度70.2%) · 仅高亮 MA10-20 局部段 (2026-11-11 18:30 -> 2026-11-11 20:20)] 美原油 10m 空 (S1扩6K峰1.73A -> S2弯5K谷0.74A [v10谷-0.09->拐+0.08, v20稳+0.24])",
+      "entry_price": 86.442,
+      "sl_price": 87.454,
+      "risk_points": 1.012,
+      "tick_size": 0.001,
+      "stop_ticks": 1012.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1794421800,
+          "end_time": 1794428400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794421800,
+          "end_time": 1794428400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0654 · 70.2%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0654 · 70.2%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0654",
+        "min_dist": 0.4253,
+        "sim_pct": 70.2,
+        "second_template_id": "S-0060",
+        "second_dist": 0.4725,
+        "dist_components": {
+          "d_yf": 0.052,
+          "d_ym": 0.0423,
+          "d_g": 0.0807,
+          "d_vf": 0.1546,
+          "d_vm": 0.1659
+        },
+        "aspect_ratio": 0.1427,
+        "v_m_dd": 0.0,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1794421800,
+        "lead_bars_5_vs_10": 6,
+        "s1_len": 6,
+        "s2_len": 5,
+        "tot_len": 11,
+        "pk_g10_20": 1.733,
+        "min_g10_20_s2": 0.744,
+        "min_v10_s2": -0.091,
+        "min_v20_s2": 0.178,
+        "g20_35_t0": -0.686,
+        "g20_35_j": 0.522,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_15_CZCE_SH_15m_1794344400_long",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1794344400,
+      "direction": "long",
+      "pair_role": "[#15 · 🎯 最像 STR-V2-0012/S-0393 (Dist=0.386 / 相似度72.2%) · 仅高亮 MA10-20 局部段 (2026-11-09 22:30 -> 2026-11-10 21:00)] 烧碱 15m 多 (S1扩12K峰1.78A -> S2弯5K谷0.35A [v10谷-0.09->拐+0.08, v20稳+0.32])",
+      "entry_price": 1594.0,
+      "sl_price": 1574.0,
+      "risk_points": 20.0,
+      "tick_size": 1.0,
+      "stop_ticks": 20.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1794263400,
+          "end_time": 1794344400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794263400,
+          "end_time": 1794344400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0393 · 72.2%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0393 · 72.2%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0393",
+        "min_dist": 0.3855,
+        "sim_pct": 72.2,
+        "second_template_id": "S-0623",
+        "second_dist": 0.5592,
+        "dist_components": {
+          "d_yf": 0.0388,
+          "d_ym": 0.0294,
+          "d_g": 0.0336,
+          "d_vf": 0.1511,
+          "d_vm": 0.2392
+        },
+        "aspect_ratio": 0.1026,
+        "v_m_dd": 0.0,
+        "macro_tier": "TierA_MacroAligned_35_60",
+        "t0_time": 1794263400,
+        "lead_bars_5_vs_10": 0,
+        "s1_len": 12,
+        "s2_len": 5,
+        "tot_len": 17,
+        "pk_g10_20": 1.779,
+        "min_g10_20_s2": 0.35,
+        "min_v10_s2": -0.087,
+        "min_v20_s2": 0.143,
+        "g20_35_t0": -0.632,
+        "g20_35_j": 1.581,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_16_GFEX_lc_30m_1788260400_long",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1788260400,
+      "direction": "long",
+      "pair_role": "[#16 · 🎯 最像 STR-V2-0012/S-0623 (Dist=0.303 / 相似度76.7%) · 仅高亮 MA10-20 局部段 (2026-08-28 11:00 -> 2026-09-01 11:00)] 碳酸锂 30m 多 (S1扩10K峰1.82A -> S2弯6K谷0.76A [v10谷-0.03->拐+0.03, v20稳+0.22])",
+      "entry_price": 161027.0,
+      "sl_price": 157929.0,
+      "risk_points": 3098.0,
+      "tick_size": 50.0,
+      "stop_ticks": 62.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1787914800,
+          "end_time": 1788260400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1787914800,
+          "end_time": 1788260400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 76.7%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 76.7%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0623",
+        "min_dist": 0.3035,
+        "sim_pct": 76.7,
+        "second_template_id": "S-0584",
+        "second_dist": 0.3753,
+        "dist_components": {
+          "d_yf": 0.0266,
+          "d_ym": 0.0334,
+          "d_g": 0.042,
+          "d_vf": 0.1578,
+          "d_vm": 0.1271
+        },
+        "aspect_ratio": 0.1119,
+        "v_m_dd": 0.12,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1787914800,
+        "lead_bars_5_vs_10": 4,
+        "s1_len": 10,
+        "s2_len": 6,
+        "tot_len": 16,
+        "pk_g10_20": 1.816,
+        "min_g10_20_s2": 0.764,
+        "min_v10_s2": -0.025,
+        "min_v20_s2": 0.219,
+        "g20_35_t0": -0.633,
+        "g20_35_j": 1.471,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_17_USDCNH_10m_1794984000_short",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1794984000,
+      "direction": "short",
+      "pair_role": "[#17 · 🎯 最像 STR-V2-0012/S-0623 (Dist=0.429 / 相似度70.0%) · 仅高亮 MA10-20 局部段 (2026-11-18 04:30 -> 2026-11-18 06:40)] 离岸人民币 10m 空 (S1扩8K峰1.53A -> S2弯5K谷0.80A [v10谷-0.20->拐+0.10, v20稳+0.17])",
+      "entry_price": 6.66578,
+      "sl_price": 6.66698,
+      "risk_points": 0.0012,
+      "tick_size": 1e-05,
+      "stop_ticks": 120.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1794976200,
+          "end_time": 1794984000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794976200,
+          "end_time": 1794984000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 70.0%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0623 · 70.0%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0623",
+        "min_dist": 0.4292,
+        "sim_pct": 70.0,
+        "second_template_id": "S-0654",
+        "second_dist": 0.5824,
+        "dist_components": {
+          "d_yf": 0.0574,
+          "d_ym": 0.0245,
+          "d_g": 0.0494,
+          "d_vf": 0.2154,
+          "d_vm": 0.2069
+        },
+        "aspect_ratio": 0.0718,
+        "v_m_dd": 0.4529,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1794976200,
+        "lead_bars_5_vs_10": 4,
+        "s1_len": 8,
+        "s2_len": 5,
+        "tot_len": 13,
+        "pk_g10_20": 1.534,
+        "min_g10_20_s2": 0.801,
+        "min_v10_s2": -0.195,
+        "min_v20_s2": 0.073,
+        "g20_35_t0": -0.875,
+        "g20_35_j": 1.031,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_18_DCE_p_10m_1788780000_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1788780000,
+      "direction": "long",
+      "pair_role": "[#18 · 🎯 最像 STR-V2-0012/S-0060 (Dist=0.425 / 相似度70.2%) · 仅高亮 MA10-20 局部段 (2026-09-07 09:30 -> 2026-09-07 11:20)] 棕榈油 10m 多 (S1扩7K峰1.45A -> S2弯3K谷1.01A [v10谷+0.01->拐+0.11, v20稳+0.27])",
+      "entry_price": 10385.0,
+      "sl_price": 10313.0,
+      "risk_points": 72.0,
+      "tick_size": 2.0,
+      "stop_ticks": 36.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1788773400,
+          "end_time": 1788780000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1788773400,
+          "end_time": 1788780000,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0060 · 70.2%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0060 · 70.2%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0060",
+        "min_dist": 0.4252,
+        "sim_pct": 70.2,
+        "second_template_id": "S-0654",
+        "second_dist": 0.4569,
+        "dist_components": {
+          "d_yf": 0.0339,
+          "d_ym": 0.0357,
+          "d_g": 0.0637,
+          "d_vf": 0.2184,
+          "d_vm": 0.1885
+        },
+        "aspect_ratio": 0.1355,
+        "v_m_dd": 0.0,
+        "macro_tier": "TierA_MacroAligned_35_60",
+        "t0_time": 1788773400,
+        "lead_bars_5_vs_10": 5,
+        "s1_len": 7,
+        "s2_len": 3,
+        "tot_len": 10,
+        "pk_g10_20": 1.452,
+        "min_g10_20_s2": 1.01,
+        "min_v10_s2": 0.01,
+        "min_v20_s2": 0.066,
+        "g20_35_t0": -0.469,
+        "g20_35_j": 0.508,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_19_CZCE_SA_30m_1778162400_long",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "纯碱",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1778162400,
+      "direction": "long",
+      "pair_role": "[#19 · 🎯 最像 STR-V2-0012/S-0393 (Dist=0.383 / 相似度72.3%) · 仅高亮 MA10-20 局部段 (2026-05-06 09:30 -> 2026-05-07 14:00)] 纯碱 30m 多 (S1扩9K峰1.65A -> S2弯8K谷0.39A [v10谷-0.08->拐+0.10, v20稳+0.24])",
+      "entry_price": 1266.0,
+      "sl_price": 1249.0,
+      "risk_points": 17.0,
+      "tick_size": 1.0,
+      "stop_ticks": 17.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1778059800,
+          "end_time": 1778162400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1778059800,
+          "end_time": 1778162400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0393 · 72.3%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0393 · 72.3%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0393",
+        "min_dist": 0.3833,
+        "sim_pct": 72.3,
+        "second_template_id": "S-0659",
+        "second_dist": 0.464,
+        "dist_components": {
+          "d_yf": 0.0635,
+          "d_ym": 0.0185,
+          "d_g": 0.061,
+          "d_vf": 0.1493,
+          "d_vm": 0.1691
+        },
+        "aspect_ratio": 0.0957,
+        "v_m_dd": 0.5135,
+        "macro_tier": "TierA_MacroAligned_35_60",
+        "t0_time": 1778059800,
+        "lead_bars_5_vs_10": 5,
+        "s1_len": 9,
+        "s2_len": 8,
+        "tot_len": 17,
+        "pk_g10_20": 1.653,
+        "min_g10_20_s2": 0.391,
+        "min_v10_s2": -0.077,
+        "min_v20_s2": 0.152,
+        "g20_35_t0": 0.188,
+        "g20_35_j": 1.492,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R178_TPL10_20_SHFE_sn_60m_1779440400_long",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1779440400,
+      "direction": "long",
+      "pair_role": "[#20 · 🎯 最像 STR-V2-0012/S-0654 (Dist=0.401 / 相似度71.4%) · 仅高亮 MA10-20 局部段 (2026-05-20 22:00 -> 2026-05-22 09:00)] 沪锡 60m 多 (S1扩6K峰1.55A -> S2弯6K谷0.65A [v10谷-0.14->拐+0.01, v20稳+0.23])",
+      "entry_price": 422673.0,
+      "sl_price": 412097.0,
+      "risk_points": 10576.0,
+      "tick_size": 10.0,
+      "stop_ticks": 1057.6,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1779314400,
+          "end_time": 1779440400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1779314400,
+          "end_time": 1779440400,
+          "role": "trend_context"
+        }
+      ],
+      "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0654 · 71.4%)",
+      "metrics": {
+        "strategy_id": "🎯 MA10-20 模板直比 (最像 S-0654 · 71.4%)",
+        "blocks_passed": "Block1(ModeA)+Block2+Block3+TemplateMatch10(dist<=0.450)",
+        "best_template_id": "S-0654",
+        "min_dist": 0.4006,
+        "sim_pct": 71.4,
+        "second_template_id": "S-0388",
+        "second_dist": 0.5648,
+        "dist_components": {
+          "d_yf": 0.0584,
+          "d_ym": 0.0371,
+          "d_g": 0.037,
+          "d_vf": 0.2365,
+          "d_vm": 0.1643
+        },
+        "aspect_ratio": 0.1239,
+        "v_m_dd": 0.0,
+        "macro_tier": "TierB_FreshReversal_10_20_35",
+        "t0_time": 1779314400,
+        "lead_bars_5_vs_10": 2,
+        "s1_len": 6,
+        "s2_len": 6,
+        "tot_len": 12,
+        "pk_g10_20": 1.547,
+        "min_g10_20_s2": 0.652,
+        "min_v10_s2": -0.143,
+        "min_v20_s2": 0.055,
+        "g20_35_t0": -0.408,
+        "g20_35_j": 0.771,
+        "R": null
+      },
+      "positions": []
+    }
+  ]
+}

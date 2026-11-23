@@ -1,10 +1,12 @@
 import concurrent.futures
 import http.client
+import io
 import json
 from pathlib import Path
 import sys
 import threading
 import unittest
+import zipfile
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -106,6 +108,90 @@ class FavoritesTests(unittest.TestCase):
             restored = json.loads(server._read_favorite_preview(key))
             self.assertEqual(restored['preview_range'], preview['preview_range'])
             self.assertIsNone(server._read_favorite_preview((*key[:-1], 'changed.json')))
+
+    def test_export_selected_sample_contains_frozen_data_and_only_selected_sample(self):
+        strategy = self.store.create('export fixture')
+        for number in (1, 2):
+            saved = self.store.add_sample(strategy['id'], {
+                'contract_id': 'mt4:OILUSD', 'timeframe': '5m', 'dataset_id': f'dataset-{number}',
+                'direction': 'long', 'category': 'pending', 'note': f'sample {number}',
+                'entry_region': {'start_time': 1000 + number, 'end_time': 1000 + number, 'low': 0, 'high': 2},
+                'ma_config': {'periods': [3, 5, 10, 20, 35, 50, 60]},
+                'dataset_snapshot': {'dataset_id': f'dataset-{number}', 'contract_id': 'mt4:OILUSD',
+                                     'timeframe': '5m', 'bars': [{'time': 1000 + number, 'open': 1, 'high': 2, 'low': 0, 'close': 1}]},
+            })
+            favorites.set_favorite(self.store, {'favorite': True, 'item': {
+                'kind': 'sample', 'strategy_id': strategy['id'], 'sample_id': saved['id']}})
+        raw = favorites.export_selected_samples(self.store, {'samples': [{'strategy_id': strategy['id'], 'sample_id': 'S-0001'}]})
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            names = archive.namelist()
+            manifest = json.loads(archive.read('manifest.json'))
+            self.assertEqual([sample['sample_id'] for sample in manifest['samples']], ['S-0001'])
+            self.assertTrue(any(name.endswith('/S-0001.json') for name in names))
+            self.assertFalse(any(name.endswith('/S-0002.json') for name in names))
+            self.assertTrue(any('/datasets/' in name for name in names))
+        conn = http.client.HTTPConnection('127.0.0.1', self.httpd.server_port)
+        conn.request('POST', '/api/favorites/export', json.dumps({'samples': [{'strategy_id': strategy['id'], 'sample_id': 'S-0001'}]}), {'Content-Type': 'application/json'})
+        response = conn.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.getheader('Content-Type'), 'application/zip')
+        with zipfile.ZipFile(io.BytesIO(response.read())) as archive:
+            self.assertEqual([x['sample_id'] for x in json.loads(archive.read('manifest.json'))['samples']], ['S-0001'])
+        conn.close()
+        with self.assertRaisesRegex(ValueError, 'not bookmarked'):
+            favorites.export_selected_samples(self.store, {'samples': [{'strategy_id': strategy['id'], 'sample_id': 'S-0003'}]})
+
+    def test_export_selected_handles_signals_and_deleted_samples(self):
+        strategy = self.store.create('signal and deleted export fixture')
+        saved = self.store.add_sample(strategy['id'], {
+            'contract_id': 'mt4:OILUSD', 'timeframe': '5m', 'dataset_id': 'dataset-del',
+            'direction': 'long', 'category': 'pending', 'note': 'will delete',
+            'entry_region': {'start_time': 2000, 'end_time': 2000, 'low': 0, 'high': 2},
+            'ma_config': {'periods': [3, 5, 10, 20, 35, 50, 60]},
+            'dataset_snapshot': {'dataset_id': 'dataset-del', 'contract_id': 'mt4:OILUSD',
+                                 'timeframe': '5m', 'bars': [{'time': 2000, 'open': 1, 'high': 2, 'low': 0, 'close': 1}]},
+        })
+        favorites.set_favorite(self.store, {'favorite': True, 'item': {
+            'kind': 'sample', 'strategy_id': strategy['id'], 'sample_id': saved['id']}})
+        # Soft-delete the sample
+        self.store.delete_sample(strategy['id'], saved['id'])
+        # Add a signal favorite
+        signal_item = {'kind': 'signal', 'queue_id': 'live', 'card_id': 'card_test_sig', 'signal_time': '2000'}
+        favorites.set_favorite(self.store, {'favorite': True, 'item': signal_item})
+
+        class MockModelReview:
+            def card(self, card_id):
+                return {'card_id': card_id, 'event': {'contract_id': 'mt4:OILUSD', 'signal_time': 2000, 'direction': 'short'}}
+            def research_queue_card(self, queue_id, card_id):
+                return {'card_id': card_id, 'queue_id': queue_id, 'event': {'contract_id': 'mt4:OILUSD'}}
+
+        mr = MockModelReview()
+        raw = favorites.export_selected_samples(self.store, {
+            'samples': [{'strategy_id': strategy['id'], 'sample_id': saved['id']}],
+            'signals': [{'queue_id': 'live', 'card_id': 'card_test_sig'}]
+        }, model_review=mr)
+
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            names = archive.namelist()
+            manifest = json.loads(archive.read('manifest.json'))
+            self.assertEqual([x['sample_id'] for x in manifest['samples']], [saved['id']])
+            self.assertTrue(manifest['samples'][0]['deleted'])
+            self.assertEqual([x['card_id'] for x in manifest['signals']], ['card_test_sig'])
+            self.assertTrue('signals/live/card_test_sig.json' in names)
+            sig_card = json.loads(archive.read('signals/live/card_test_sig.json'))
+            self.assertEqual(sig_card['card_id'], 'card_test_sig')
+
+    def test_bars_tail_window_limits_response_without_changing_source(self):
+        source = {'dataset_id': 'unchanged', 'bars': [{'time': i} for i in range(10)]}
+        with patch.object(server, 'bars', return_value=source):
+            conn = http.client.HTTPConnection('127.0.0.1', self.httpd.server_port)
+            conn.request('GET', '/api/bars?contract_id=mt4%3AOILUSD&timeframe=5m&tail=3')
+            response = conn.getresponse()
+            self.assertEqual(response.status, 200)
+            result = json.loads(response.read())
+            conn.close()
+        self.assertEqual([bar['time'] for bar in result['bars']], [7, 8, 9])
+        self.assertEqual(len(source['bars']), 10)
 
 
 if __name__ == '__main__':

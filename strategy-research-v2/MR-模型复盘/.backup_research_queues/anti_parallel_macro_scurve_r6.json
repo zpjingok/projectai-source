@@ -1,0 +1,1533 @@
+{
+  "queue_id": "anti_parallel_macro_scurve_r6",
+  "title": "Run187 S1/S2 反平行运动学过滤 + 四类宏观大背景 MA(5/10/20 ∪ 10/20/35) 三线高亮 20卡",
+  "generated_at": "2026-11-23T12:43:52+08:00",
+  "note": "Run 187 Anti-Parallel S1/S2 Kinematic Filter (`AP1`) on 4-Regime Macro S-Curve. D-59 Design_2025_2026 R=None.",
+  "signals": [
+    {
+      "signal_id": "R187_AP_10_20_01_SHFE_ru_30m_1753450200_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1753450200,
+      "direction": "long",
+      "pair_role": "[#01 · MA10/20/35 · 紧盘整爆发+大河/大线成弧+首浪强冲回调 · 强首浪浅踩] 天然橡胶 30m 多 | Oeq=1.88/κ=0.38/mdg=0.151/vr=+0.302/vfn=0.753",
+      "entry_price": 15893.0,
+      "sl_price": 15610.0,
+      "risk_points": 283.0,
+      "tick_size": 5.0,
+      "stop_ticks": 56.6,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1753354800,
+          "end_time": 1753450200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1753354800,
+          "end_time": 1753450200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1753354800,
+          "end_time": 1753450200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_OversoldImpulse"
+        ],
+        "rescue_mode": "StrongImpulseShallowDip",
+        "is_b5_clean": true,
+        "o_eq": 1.88,
+        "kappa_ratio": 0.378,
+        "vs_j": 0.1217,
+        "gms_t0": 0.091,
+        "gms_j": 0.836,
+        "s1_pk_pos": 0.333333,
+        "mean_dg_s1": 0.151454,
+        "max_dg_s1": 0.239968,
+        "vr": 0.3018,
+        "vfn": 0.753452,
+        "n_high_pre": 2,
+        "s2_over_s1_raw": 1.4436,
+        "s1_len": 10,
+        "s2_len": 3,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_02_DCE_p_15m_1787925600_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1787925600,
+      "direction": "long",
+      "pair_role": "[#02 · MA10/20/35 · 紧盘整爆发+大河/大线成弧+MA35/60三段分形+首浪强冲回调 · 强首浪浅踩] 棕榈油 15m 多 | Oeq=2.72/κ=0.72/mdg=0.205/vr=+0.328/vfn=0.584",
+      "entry_price": 10219.0,
+      "sl_price": 10123.0,
+      "risk_points": 96.0,
+      "tick_size": 2.0,
+      "stop_ticks": 48.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1787908500,
+          "end_time": 1787925600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1787908500,
+          "end_time": 1787925600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1787908500,
+          "end_time": 1787925600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3",
+          "Regime_OversoldImpulse"
+        ],
+        "rescue_mode": "StrongImpulseShallowDip",
+        "is_b5_clean": true,
+        "o_eq": 2.716,
+        "kappa_ratio": 0.719,
+        "vs_j": 0.1119,
+        "gms_t0": 0.206,
+        "gms_j": 0.394,
+        "s1_pk_pos": 0.428571,
+        "mean_dg_s1": 0.204873,
+        "max_dg_s1": 0.331498,
+        "vr": 0.328,
+        "vfn": 0.584,
+        "n_high_pre": 1,
+        "s2_over_s1_raw": 3.3352,
+        "s1_len": 8,
+        "s2_len": 2,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_03_DCE_lh_10m_1786368600_long",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "生猪",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1786368600,
+      "direction": "long",
+      "pair_role": "[#03 · MA10/20/35 · 大河/大线成弧+首浪强冲回调 · 中线稳加速] 生猪 10m 多 | Oeq=3.10/κ=0.20/mdg=0.427/vr=-0.130/vfn=0.311",
+      "entry_price": 12303.0,
+      "sl_price": 12240.0,
+      "risk_points": 63.0,
+      "tick_size": 5.0,
+      "stop_ticks": 12.6,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1786354800,
+          "end_time": 1786368600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1786354800,
+          "end_time": 1786368600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1786354800,
+          "end_time": 1786368600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_River_Arc",
+          "Regime_OversoldImpulse"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 3.099,
+        "kappa_ratio": 0.204,
+        "vs_j": 0.0893,
+        "gms_t0": -0.34,
+        "gms_j": 0.373,
+        "s1_pk_pos": 0.25,
+        "mean_dg_s1": 0.426837,
+        "max_dg_s1": 0.56814,
+        "vr": -0.13,
+        "vfn": 0.310881,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 2.4143,
+        "s1_len": 5,
+        "s2_len": 5,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_04_USDCNH_5m_1792500900_short",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1792500900,
+      "direction": "short",
+      "pair_role": "[#04 · MA10/20/35 · 紧盘整爆发+大河/大线成弧 · 中线稳加速] 离岸人民币 5m 空 | Oeq=1.88/κ=0.47/mdg=0.188/vr=-0.111/vfn=0.019",
+      "entry_price": 6.67661,
+      "sl_price": 6.67689,
+      "risk_points": 0.00028,
+      "tick_size": 1e-05,
+      "stop_ticks": 28.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1792496700,
+          "end_time": 1792500900,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1792496700,
+          "end_time": 1792500900,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1792496700,
+          "end_time": 1792500900,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 1.878,
+        "kappa_ratio": 0.472,
+        "vs_j": 0.0704,
+        "gms_t0": -0.208,
+        "gms_j": 1.242,
+        "s1_pk_pos": 0.285714,
+        "mean_dg_s1": 0.188191,
+        "max_dg_s1": 0.392211,
+        "vr": -0.111,
+        "vfn": 0.018519,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 1.3994,
+        "s1_len": 8,
+        "s2_len": 6,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_05_OILUSD_30m_1750802400_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1750802400,
+      "direction": "short",
+      "pair_role": "[#05 · MA10/20/35 · 紧盘整爆发+大河/大线成弧 · 浅底蓄势] 美原油 30m 空 | Oeq=1.93/κ=0.58/mdg=0.135/vr=-0.034/vfn=0.173",
+      "entry_price": 65.793,
+      "sl_price": 65.964,
+      "risk_points": 0.171,
+      "tick_size": 0.001,
+      "stop_ticks": 171.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1750777200,
+          "end_time": 1750802400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1750777200,
+          "end_time": 1750802400,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1750777200,
+          "end_time": 1750802400,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc"
+        ],
+        "rescue_mode": "ShallowHoldOrDent",
+        "is_b5_clean": true,
+        "o_eq": 1.928,
+        "kappa_ratio": 0.581,
+        "vs_j": 0.0964,
+        "gms_t0": 0.317,
+        "gms_j": 0.824,
+        "s1_pk_pos": 0.5,
+        "mean_dg_s1": 0.134599,
+        "max_dg_s1": 0.286709,
+        "vr": -0.0342,
+        "vfn": 0.173353,
+        "n_high_pre": 2,
+        "s2_over_s1_raw": 1.1747,
+        "s1_len": 9,
+        "s2_len": 5,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_06_SHFE_ru_10m_1794994200_short",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1794994200,
+      "direction": "short",
+      "pair_role": "[#06 · MA10/20/35 · 紧盘整爆发+大河/大线成弧 · 中线稳加速] 天然橡胶 10m 空 | Oeq=2.19/κ=0.42/mdg=0.169/vr=-0.338/vfn=0.222",
+      "entry_price": 19198.0,
+      "sl_price": 19279.0,
+      "risk_points": 81.0,
+      "tick_size": 5.0,
+      "stop_ticks": 16.2,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1794949200,
+          "end_time": 1794994200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794949200,
+          "end_time": 1794994200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1794949200,
+          "end_time": 1794994200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 2.191,
+        "kappa_ratio": 0.424,
+        "vs_j": 0.128,
+        "gms_t0": 0.69,
+        "gms_j": 0.988,
+        "s1_pk_pos": 0.25,
+        "mean_dg_s1": 0.168808,
+        "max_dg_s1": 0.256369,
+        "vr": -0.338,
+        "vfn": 0.222222,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 1.0855,
+        "s1_len": 9,
+        "s2_len": 6,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_07_XAUUSD_5m_1751334300_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1751334300,
+      "direction": "long",
+      "pair_role": "[#07 · MA10/20/35 · 紧盘整爆发+大河/大线成弧 · 中线稳加速] 国际黄金 5m 多 | Oeq=2.09/κ=0.38/mdg=0.156/vr=-0.150/vfn=0.031",
+      "entry_price": 3311.467,
+      "sl_price": 3308.307,
+      "risk_points": 3.16,
+      "tick_size": 0.01,
+      "stop_ticks": 316.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1751330700,
+          "end_time": 1751334300,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1751330700,
+          "end_time": 1751334300,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1751330700,
+          "end_time": 1751334300,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 2.094,
+        "kappa_ratio": 0.382,
+        "vs_j": 0.0792,
+        "gms_t0": 0.3,
+        "gms_j": 0.656,
+        "s1_pk_pos": 0.142857,
+        "mean_dg_s1": 0.156254,
+        "max_dg_s1": 0.333153,
+        "vr": -0.15,
+        "vfn": 0.031042,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 1.7485,
+        "s1_len": 8,
+        "s2_len": 4,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_08_OILUSD_10m_1736258400_long",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "美原油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1736258400,
+      "direction": "long",
+      "pair_role": "[#08 · MA10/20/35 · 紧盘整爆发+大河/大线成弧+MA35/60三段分形 · 中线稳加速] 美原油 10m 多 | Oeq=1.69/κ=0.41/mdg=0.184/vr=-0.058/vfn=0.023",
+      "entry_price": 74.142,
+      "sl_price": 74.071,
+      "risk_points": 0.071,
+      "tick_size": 0.001,
+      "stop_ticks": 71.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1736248200,
+          "end_time": 1736258400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1736248200,
+          "end_time": 1736258400,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1736248200,
+          "end_time": 1736258400,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 1.692,
+        "kappa_ratio": 0.415,
+        "vs_j": 0.1133,
+        "gms_t0": -0.387,
+        "gms_j": 1.992,
+        "s1_pk_pos": 0.6,
+        "mean_dg_s1": 0.183519,
+        "max_dg_s1": 0.356437,
+        "vr": -0.058,
+        "vfn": 0.023283,
+        "n_high_pre": 3,
+        "s2_over_s1_raw": 1.304,
+        "s1_len": 11,
+        "s2_len": 6,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_09_INE_sc_5m_1789380600_long",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "原油",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1789380600,
+      "direction": "long",
+      "pair_role": "[#09 · MA10/20/35 · 紧盘整爆发+大河/大线成弧+MA35/60三段分形 · 中线稳加速] 原油 5m 多 | Oeq=1.94/κ=0.30/mdg=0.357/vr=-0.086/vfn=0.028",
+      "entry_price": 801.1,
+      "sl_price": 798.8,
+      "risk_points": 2.3,
+      "tick_size": 0.1,
+      "stop_ticks": 23.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1789179900,
+          "end_time": 1789380600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1789179900,
+          "end_time": 1789380600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1789179900,
+          "end_time": 1789380600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 1.941,
+        "kappa_ratio": 0.299,
+        "vs_j": 0.1931,
+        "gms_t0": -0.214,
+        "gms_j": 2.421,
+        "s1_pk_pos": 0.333333,
+        "mean_dg_s1": 0.357385,
+        "max_dg_s1": 0.444725,
+        "vr": -0.086,
+        "vfn": 0.027944,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 1.0756,
+        "s1_len": 10,
+        "s2_len": 5,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_10_USDCNH_15m_1758123000_short",
+      "symbol": "USDCNH",
+      "contract_id": "mt4:USDCNH",
+      "name": "离岸人民币",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1758123000,
+      "direction": "short",
+      "pair_role": "[#10 · MA10/20/35 · 紧盘整爆发+大河/大线成弧+MA35/60三段分形 · 中线稳加速] 离岸人民币 15m 空 | Oeq=1.96/κ=0.47/mdg=0.285/vr=-0.173/vfn=0.132",
+      "entry_price": 7.09577,
+      "sl_price": 7.09856,
+      "risk_points": 0.00279,
+      "tick_size": 1e-05,
+      "stop_ticks": 279.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1758108600,
+          "end_time": 1758123000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1758108600,
+          "end_time": 1758123000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1758108600,
+          "end_time": 1758123000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_Fractal_S3"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 1.955,
+        "kappa_ratio": 0.475,
+        "vs_j": 0.1495,
+        "gms_t0": 0.163,
+        "gms_j": 1.928,
+        "s1_pk_pos": 0.428571,
+        "mean_dg_s1": 0.284877,
+        "max_dg_s1": 0.404587,
+        "vr": -0.173,
+        "vfn": 0.131961,
+        "n_high_pre": 1,
+        "s2_over_s1_raw": 1.2393,
+        "s1_len": 8,
+        "s2_len": 8,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_11_DCE_p_30m_1774618200_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1774618200,
+      "direction": "long",
+      "pair_role": "[#11 · MA10/20/35 · 大河/大线成弧 · 谷后顺畅拉起] 棕榈油 30m 多 | Oeq=1.83/κ=0.64/mdg=0.119/vr=-0.142/vfn=0.625",
+      "entry_price": 9688.0,
+      "sl_price": 9584.0,
+      "risk_points": 104.0,
+      "tick_size": 2.0,
+      "stop_ticks": 52.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1774531800,
+          "end_time": 1774618200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1774531800,
+          "end_time": 1774618200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1774531800,
+          "end_time": 1774618200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_River_Arc"
+        ],
+        "rescue_mode": "CrispPostTroughClimb",
+        "is_b5_clean": true,
+        "o_eq": 1.831,
+        "kappa_ratio": 0.641,
+        "vs_j": 0.0323,
+        "gms_t0": -1.556,
+        "gms_j": 0.531,
+        "s1_pk_pos": 0.0,
+        "mean_dg_s1": 0.119083,
+        "max_dg_s1": 0.308257,
+        "vr": -0.1417,
+        "vfn": 0.625,
+        "n_high_pre": 1,
+        "s2_over_s1_raw": 1.6867,
+        "s1_len": 7,
+        "s2_len": 5,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_12_DCE_lh_30m_1753884000_short",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "生猪",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1753884000,
+      "direction": "short",
+      "pair_role": "[#12 · MA10/20/35 · 大河/大线成弧 · 谷后顺畅拉起] 生猪 30m 空 | Oeq=1.92/κ=0.59/mdg=0.238/vr=-0.119/vfn=0.291",
+      "entry_price": 14050.0,
+      "sl_price": 14216.0,
+      "risk_points": 166.0,
+      "tick_size": 5.0,
+      "stop_ticks": 33.2,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1753709400,
+          "end_time": 1753884000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1753709400,
+          "end_time": 1753884000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1753709400,
+          "end_time": 1753884000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_River_Arc"
+        ],
+        "rescue_mode": "CrispPostTroughClimb",
+        "is_b5_clean": true,
+        "o_eq": 1.922,
+        "kappa_ratio": 0.594,
+        "vs_j": 0.1185,
+        "gms_t0": -0.656,
+        "gms_j": 1.783,
+        "s1_pk_pos": 0.0,
+        "mean_dg_s1": 0.237891,
+        "max_dg_s1": 0.455571,
+        "vr": -0.1187,
+        "vfn": 0.291367,
+        "n_high_pre": 2,
+        "s2_over_s1_raw": 1.383,
+        "s1_len": 8,
+        "s2_len": 9,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_10_20_13_SHFE_ao_120m_1765929600_long",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1765929600,
+      "direction": "long",
+      "pair_role": "[#13 · MA10/20/35 · 大河/大线成弧 · 中线稳加速] 氧化铝 120m 多 | Oeq=2.53/κ=0.39/mdg=0.272/vr=-0.333/vfn=0.150",
+      "entry_price": 2615.0,
+      "sl_price": 2571.0,
+      "risk_points": 44.0,
+      "tick_size": 1.0,
+      "stop_ticks": 44.0,
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 10,
+          "start_time": 1765584000,
+          "end_time": 1765929600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1765584000,
+          "end_time": 1765929600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1765584000,
+          "end_time": 1765929600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA10/20/35",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "matched_scale": "10/20/35",
+        "macro_regimes": [
+          "Regime_River_Arc"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 2.532,
+        "kappa_ratio": 0.39,
+        "vs_j": 0.0806,
+        "gms_t0": -1.034,
+        "gms_j": 1.132,
+        "s1_pk_pos": 0.166667,
+        "mean_dg_s1": 0.272302,
+        "max_dg_s1": 0.390288,
+        "vr": -0.333,
+        "vfn": 0.15,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 1.3924,
+        "s1_len": 7,
+        "s2_len": 7,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_5_10_14_DCE_jm_60m_1793221200_long",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1793221200,
+      "direction": "long",
+      "pair_role": "[#14 · MA5/10/20 · 紧盘整爆发+大河/大线成弧+首浪强冲回调 · 中线稳加速] 焦煤 60m 多 | Oeq=2.27/κ=0.31/mdg=0.431/vr=-0.102/vfn=0.147",
+      "entry_price": 1419.9,
+      "sl_price": 1390.2,
+      "risk_points": 29.7,
+      "tick_size": 0.5,
+      "stop_ticks": 59.4,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1793109600,
+          "end_time": 1793221200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1793109600,
+          "end_time": 1793221200,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1793109600,
+          "end_time": 1793221200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "matched_scale": "5/10/20",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_OversoldImpulse"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 2.27,
+        "kappa_ratio": 0.311,
+        "vs_j": 0.0974,
+        "gms_t0": -0.749,
+        "gms_j": 1.123,
+        "s1_pk_pos": 0.5,
+        "mean_dg_s1": 0.430503,
+        "max_dg_s1": 0.537262,
+        "vr": -0.102,
+        "vfn": 0.14711,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 1.544,
+        "s1_len": 3,
+        "s2_len": 5,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_5_10_15_CZCE_SA_30m_1789160400_short",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "纯碱",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1789160400,
+      "direction": "short",
+      "pair_role": "[#15 · MA5/10/20 · 大河/大线成弧+首浪强冲回调 · 中线稳加速] 纯碱 30m 空 | Oeq=2.09/κ=0.41/mdg=0.206/vr=-0.059/vfn=0.529",
+      "entry_price": 1057.0,
+      "sl_price": 1072.0,
+      "risk_points": 15.0,
+      "tick_size": 1.0,
+      "stop_ticks": 15.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1789119000,
+          "end_time": 1789160400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1789119000,
+          "end_time": 1789160400,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1789119000,
+          "end_time": 1789160400,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "matched_scale": "5/10/20",
+        "macro_regimes": [
+          "Regime_River_Arc",
+          "Regime_OversoldImpulse"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 2.091,
+        "kappa_ratio": 0.414,
+        "vs_j": 0.0827,
+        "gms_t0": -0.198,
+        "gms_j": 0.463,
+        "s1_pk_pos": 0.0,
+        "mean_dg_s1": 0.205774,
+        "max_dg_s1": 0.286614,
+        "vr": -0.059,
+        "vfn": 0.529412,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 2.2125,
+        "s1_len": 3,
+        "s2_len": 4,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_5_10_16_XAUUSD_10m_1788291000_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "国际黄金",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1788291000,
+      "direction": "short",
+      "pair_role": "[#16 · MA5/10/20 · 紧盘整爆发+大河/大线成弧+首浪强冲回调 · 强首浪浅踩] 国际黄金 10m 空 | Oeq=1.76/κ=0.54/mdg=0.259/vr=+0.298/vfn=0.698",
+      "entry_price": 4345.677,
+      "sl_price": 4351.757,
+      "risk_points": 6.08,
+      "tick_size": 0.01,
+      "stop_ticks": 608.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1788287400,
+          "end_time": 1788291000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1788287400,
+          "end_time": 1788291000,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1788287400,
+          "end_time": 1788291000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "matched_scale": "5/10/20",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_OversoldImpulse"
+        ],
+        "rescue_mode": "StrongImpulseShallowDip",
+        "is_b5_clean": true,
+        "o_eq": 1.763,
+        "kappa_ratio": 0.535,
+        "vs_j": 0.1786,
+        "gms_t0": -0.131,
+        "gms_j": 0.861,
+        "s1_pk_pos": 0.5,
+        "mean_dg_s1": 0.258856,
+        "max_dg_s1": 0.407656,
+        "vr": 0.2977,
+        "vfn": 0.698044,
+        "n_high_pre": 2,
+        "s2_over_s1_raw": 1.9675,
+        "s1_len": 3,
+        "s2_len": 3,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_5_10_17_GFEX_lc_15m_1775741400_short",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1775741400,
+      "direction": "short",
+      "pair_role": "[#17 · MA5/10/20 · 紧盘整爆发+大河/大线成弧+首浪强冲回调 · 中线稳加速] 碳酸锂 15m 空 | Oeq=2.19/κ=0.24/mdg=0.346/vr=-0.408/vfn=0.612",
+      "entry_price": 152952.0,
+      "sl_price": 157682.0,
+      "risk_points": 4730.0,
+      "tick_size": 50.0,
+      "stop_ticks": 94.6,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1775725200,
+          "end_time": 1775741400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1775725200,
+          "end_time": 1775741400,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1775725200,
+          "end_time": 1775741400,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "matched_scale": "5/10/20",
+        "macro_regimes": [
+          "Regime_Squeeze",
+          "Regime_River_Arc",
+          "Regime_OversoldImpulse"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 2.189,
+        "kappa_ratio": 0.238,
+        "vs_j": 0.168,
+        "gms_t0": 0.145,
+        "gms_j": 1.413,
+        "s1_pk_pos": 0.0,
+        "mean_dg_s1": 0.346088,
+        "max_dg_s1": 0.579852,
+        "vr": -0.408,
+        "vfn": 0.611563,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 1.2037,
+        "s1_len": 4,
+        "s2_len": 5,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_5_10_18_CZCE_SH_240m_1736884800_long",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "240m",
+      "micro_tf": "240m",
+      "macro_tf": "240m",
+      "signal_time": 1736884800,
+      "direction": "long",
+      "pair_role": "[#18 · MA5/10/20 · 大河/大线成弧+MA35/60三段分形 · 中线稳加速] 烧碱 240m 多 | Oeq=2.04/κ=0.40/mdg=0.262/vr=-0.258/vfn=0.238",
+      "entry_price": 3142.0,
+      "sl_price": 3039.0,
+      "risk_points": 103.0,
+      "tick_size": 1.0,
+      "stop_ticks": 103.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1736510400,
+          "end_time": 1736884800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1736510400,
+          "end_time": 1736884800,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1736510400,
+          "end_time": 1736884800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "matched_scale": "5/10/20",
+        "macro_regimes": [
+          "Regime_River_Arc",
+          "Regime_Fractal_S3"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 2.043,
+        "kappa_ratio": 0.399,
+        "vs_j": 0.1182,
+        "gms_t0": 0.525,
+        "gms_j": 0.946,
+        "s1_pk_pos": 0.0,
+        "mean_dg_s1": 0.262269,
+        "max_dg_s1": 0.424802,
+        "vr": -0.258,
+        "vfn": 0.238411,
+        "n_high_pre": 1,
+        "s2_over_s1_raw": 1.2616,
+        "s1_len": 3,
+        "s2_len": 4,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_5_10_19_DCE_jm_15m_1776805200_long",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1776805200,
+      "direction": "long",
+      "pair_role": "[#19 · MA5/10/20 · 大河/大线成弧+MA35/60三段分形 · 中线稳加速] 焦煤 15m 多 | Oeq=1.86/κ=0.21/mdg=0.195/vr=-0.135/vfn=0.697",
+      "entry_price": 1232.6,
+      "sl_price": 1222.0,
+      "risk_points": 10.6,
+      "tick_size": 0.5,
+      "stop_ticks": 21.2,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1776770100,
+          "end_time": 1776805200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1776770100,
+          "end_time": 1776805200,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1776770100,
+          "end_time": 1776805200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "matched_scale": "5/10/20",
+        "macro_regimes": [
+          "Regime_River_Arc",
+          "Regime_Fractal_S3"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 1.86,
+        "kappa_ratio": 0.213,
+        "vs_j": 0.0527,
+        "gms_t0": -0.204,
+        "gms_j": 0.363,
+        "s1_pk_pos": 0.0,
+        "mean_dg_s1": 0.195421,
+        "max_dg_s1": 0.318464,
+        "vr": -0.135,
+        "vfn": 0.696629,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 1.9642,
+        "s1_len": 2,
+        "s2_len": 5,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "R187_AP_5_10_20_SHFE_ni_30m_1756512000_long",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "沪镍",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1756512000,
+      "direction": "long",
+      "pair_role": "[#20 · MA5/10/20 · 紧盘整爆发 · 中线稳加速] 沪镍 30m 多 | Oeq=1.92/κ=0.23/mdg=0.248/vr=-0.075/vfn=0.310",
+      "entry_price": 122475.0,
+      "sl_price": 122324.0,
+      "risk_points": 151.0,
+      "tick_size": 10.0,
+      "stop_ticks": 15.1,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1756501200,
+          "end_time": 1756512000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 10,
+          "start_time": 1756501200,
+          "end_time": 1756512000,
+          "role": "trend_context"
+        },
+        {
+          "period": 20,
+          "start_time": 1756501200,
+          "end_time": 1756512000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+      "metrics": {
+        "strategy_id": "🎯 Run187 反平行去伪+四类大背景 MA5/10/20",
+        "triad_fms": [
+          5,
+          10,
+          20
+        ],
+        "matched_scale": "5/10/20",
+        "macro_regimes": [
+          "Regime_Squeeze"
+        ],
+        "rescue_mode": "R183_Clean",
+        "is_b5_clean": true,
+        "o_eq": 1.924,
+        "kappa_ratio": 0.228,
+        "vs_j": 0.0943,
+        "gms_t0": 0.098,
+        "gms_j": 0.971,
+        "s1_pk_pos": 0.0,
+        "mean_dg_s1": 0.248244,
+        "max_dg_s1": 0.433707,
+        "vr": -0.075,
+        "vfn": 0.310345,
+        "n_high_pre": 0,
+        "s2_over_s1_raw": 1.6265,
+        "s1_len": 4,
+        "s2_len": 2,
+        "R": null
+      },
+      "positions": []
+    }
+  ]
+}

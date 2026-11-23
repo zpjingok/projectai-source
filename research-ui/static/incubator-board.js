@@ -141,7 +141,9 @@
   }
 
   function pillClass(sig) {
-    if ((sig?.signal_kind || 'entry') === 'exit_alert') return 'inc-pill inc-pill-exit';
+    const k = sig?.signal_kind || 'entry';
+    if (k === 'exit_alert') return 'inc-pill inc-pill-exit';
+    if (k === 'pattern_box') return 'inc-pill inc-pill-pattern';
     const d = String(sig?.direction || '').toLowerCase();
     if (d === 'long') return 'inc-pill inc-pill-long';
     if (d === 'short') return 'inc-pill inc-pill-short';
@@ -164,8 +166,8 @@
             const pills = cellSigs
               .map(sig => {
                 const idx = visibleSignals.indexOf(sig);
-                const isExit = (sig.signal_kind || 'entry') === 'exit_alert';
-                const prefix = isExit ? '⚠️' : '🧪';
+                const sKind = sig.signal_kind || 'entry';
+                const prefix = sKind === 'exit_alert' ? '⚠️' : sKind === 'pattern_box' ? '📦' : '🧪';
                 const dirMark = sig.direction === 'long' ? '多' : sig.direction === 'short' ? '空' : '';
                 const name = sig.label || sig.strategy_id || '预备役';
                 const tm = fmtTimeShort(sig);
@@ -195,8 +197,8 @@
     }
     const rows = signals
       .map((sig, idx) => {
-        const isExit = (sig.signal_kind || 'entry') === 'exit_alert';
-        const kindLabel = isExit ? '⚠️ 离场观察' : '🧪 入场';
+        const sKind = sig.signal_kind || 'entry';
+        const kindLabel = sKind === 'exit_alert' ? '⚠️ 离场观察' : sKind === 'pattern_box' ? '📦 形态识别' : '🧪 入场';
         const dirLabel = sig.direction === 'long' ? '<span class="inc-dir-long">做多</span>' : sig.direction === 'short' ? '<span class="inc-dir-short">做空</span>' : '—';
         const symText = sig.name ? `${esc(sig.name)} (${esc(shortSym(sig.symbol))})` : esc(shortSym(sig.symbol));
         return `
@@ -281,6 +283,7 @@
           <label class="dp-field"><span>类型</span>
             <select id="incKindFilter">
               <option value="ALL"${state.filters.kind === 'ALL' ? ' selected' : ''}>全部</option>
+              <option value="pattern_box"${state.filters.kind === 'pattern_box' ? ' selected' : ''}>形态识别</option>
               <option value="entry"${state.filters.kind === 'entry' ? ' selected' : ''}>入场信号</option>
               <option value="exit_alert"${state.filters.kind === 'exit_alert' ? ' selected' : ''}>离场观察</option>
             </select>
@@ -337,7 +340,7 @@
   }
 
   function open() {
-    if (root.DynamicPoolsUI?.state?.open && root.DynamicPoolsUI?.close) {
+    if (root.DynamicPoolsUI?.isOpen?.() || root.DynamicPoolsUI?.getState?.()?.open) {
       try { root.DynamicPoolsUI.close(); } catch (_) {}
     }
     if (root.ModelReviewUI?.closeLedgerPage) {
@@ -424,6 +427,9 @@
 
   function bindEvents() {
     $('incubatorBoardToggleBtn')?.addEventListener?.('click', toggle);
+    $('modelReviewToggleBtn')?.addEventListener?.('click', () => {
+      if (state.open) close();
+    });
 
     const page = $('incubatorBoardPage');
     if (page && page.addEventListener) {

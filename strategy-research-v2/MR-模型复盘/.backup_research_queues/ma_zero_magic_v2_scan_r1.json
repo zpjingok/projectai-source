@@ -1,0 +1,4458 @@
+{
+  "queue_id": "ma_zero_magic_v2_scan_r1",
+  "title": "V4.2 双反向弯弧 S 形态扫描 50 卡 (Design_2025_2026)",
+  "generated_at": "2026-11-23T15:33:48.262558+08:00",
+  "note": "Scanned from ma_zero_magic_packageV2/ma_three_line_s_relay_v3.py (V4.2双反向弯弧版) on Design_2025_2026. Strict D-59 R=None.",
+  "signals": [
+    {
+      "signal_id": "V42_RELAY_10_20_35_01_SHFE_sn_15m_1762872300_long",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1762872300,
+      "direction": "long",
+      "pair_role": "[#01 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 沪锡 15m 多] 传导分=87.0 | 1-1=5K 1-2=5K L2=5K (总15K) | MA5回踩=-0.19 留白=0.47 | S曲率和弦=0.75",
+      "entry_price": 288234.0,
+      "sl_price": 287310.0,
+      "risk_points": 924.0,
+      "tick_size": 10.0,
+      "stop_ticks": 92.4,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1762851600,
+          "end_time": 1762872300,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1762851600,
+          "end_time": 1762872300,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1762851600,
+          "end_time": 1762872300,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1762851600,
+          "end_time": 1762872300,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 87.0,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 5,
+        "L1_bars": 10,
+        "L2_bars": 5,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.5,
+        "g5_dip_ratio": -0.19,
+        "cushion_ratio": 0.47,
+        "s_arc_harmony": 0.747,
+        "arc_kappa_ratio": 0.74,
+        "v20_accel": 1.901,
+        "t_start_idx": 695,
+        "t5p_idx": 699,
+        "t0_idx": 697,
+        "tp_idx": 704,
+        "tb_idx": 709,
+        "trigger_j_idx": 709,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_02_SHFE_br_15m_1793178900_long",
+      "symbol": "KQ.i@SHFE.br",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "name": "丁二烯胶",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1793178900,
+      "direction": "long",
+      "pair_role": "[#02 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 丁二烯胶 15m 多] 传导分=86.9 | 1-1=6K 1-2=5K L2=5K (总16K) | MA5回踩=-0.14 留白=0.54 | S曲率和弦=0.87",
+      "entry_price": 16712.0,
+      "sl_price": 16380.0,
+      "risk_points": 332.0,
+      "tick_size": 5.0,
+      "stop_ticks": 66.4,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1793107800,
+          "end_time": 1793178900,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1793107800,
+          "end_time": 1793178900,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1793107800,
+          "end_time": 1793178900,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1793107800,
+          "end_time": 1793178900,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 86.9,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 5,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.45,
+        "g5_dip_ratio": -0.141,
+        "cushion_ratio": 0.538,
+        "s_arc_harmony": 0.874,
+        "arc_kappa_ratio": 1.09,
+        "v20_accel": 1.277,
+        "t_start_idx": 8407,
+        "t5p_idx": 8412,
+        "t0_idx": 8409,
+        "tp_idx": 8417,
+        "tb_idx": 8422,
+        "trigger_j_idx": 8422,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_03_CZCE_SH_60m_1752271200_long",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1752271200,
+      "direction": "long",
+      "pair_role": "[#03 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 烧碱 60m 多] 传导分=84.5 | 1-1=6K 1-2=5K L2=6K (总17K) | MA5回踩=-0.07 留白=0.49 | S曲率和弦=0.80",
+      "entry_price": 2542.0,
+      "sl_price": 2490.0,
+      "risk_points": 52.0,
+      "tick_size": 1.0,
+      "stop_ticks": 52.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1752069600,
+          "end_time": 1752271200,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1752069600,
+          "end_time": 1752271200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1752069600,
+          "end_time": 1752271200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1752069600,
+          "end_time": 1752271200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 84.5,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 6,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.55,
+        "g5_dip_ratio": -0.071,
+        "cushion_ratio": 0.494,
+        "s_arc_harmony": 0.802,
+        "arc_kappa_ratio": 0.84,
+        "v20_accel": 1.097,
+        "t_start_idx": 3018,
+        "t5p_idx": 3023,
+        "t0_idx": 3017,
+        "tp_idx": 3028,
+        "tb_idx": 3034,
+        "trigger_j_idx": 3034,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_04_DCE_jm_15m_1752571800_long",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1752571800,
+      "direction": "long",
+      "pair_role": "[#04 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 焦煤 15m 多] 传导分=84.3 | 1-1=5K 1-2=6K L2=4K (总15K) | MA5回踩=-0.08 留白=0.61 | S曲率和弦=0.68",
+      "entry_price": 934.0,
+      "sl_price": 925.0,
+      "risk_points": 9.0,
+      "tick_size": 0.5,
+      "stop_ticks": 18.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1752501600,
+          "end_time": 1752571800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1752501600,
+          "end_time": 1752571800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1752501600,
+          "end_time": 1752571800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1752501600,
+          "end_time": 1752571800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 84.3,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 6,
+        "L1_bars": 11,
+        "L2_bars": 4,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.36,
+        "g5_dip_ratio": -0.082,
+        "cushion_ratio": 0.607,
+        "s_arc_harmony": 0.681,
+        "arc_kappa_ratio": 0.55,
+        "v20_accel": 1.88,
+        "t_start_idx": 1320,
+        "t5p_idx": 1324,
+        "t0_idx": 1324,
+        "tp_idx": 1330,
+        "tb_idx": 1334,
+        "trigger_j_idx": 1334,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_05_DCE_p_15m_1751662800_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1751662800,
+      "direction": "short",
+      "pair_role": "[#05 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 棕榈油 15m 空] 传导分=83.7 | 1-1=6K 1-2=6K L2=4K (总16K) | MA5回踩=-0.08 留白=0.63 | S曲率和弦=0.54",
+      "entry_price": 8439.0,
+      "sl_price": 8476.0,
+      "risk_points": 37.0,
+      "tick_size": 2.0,
+      "stop_ticks": 18.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1751619600,
+          "end_time": 1751662800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1751619600,
+          "end_time": 1751662800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1751619600,
+          "end_time": 1751662800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1751619600,
+          "end_time": 1751662800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 83.7,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 6,
+        "L1_bars": 12,
+        "L2_bars": 4,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.33,
+        "g5_dip_ratio": -0.08,
+        "cushion_ratio": 0.633,
+        "s_arc_harmony": 0.544,
+        "arc_kappa_ratio": 1.75,
+        "v20_accel": 4.044,
+        "t_start_idx": 1217,
+        "t5p_idx": 1222,
+        "t0_idx": 1222,
+        "tp_idx": 1228,
+        "tb_idx": 1232,
+        "trigger_j_idx": 1232,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_06_DCE_p_10m_1764063000_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1764063000,
+      "direction": "short",
+      "pair_role": "[#06 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 棕榈油 10m 空] 传导分=81.8 | 1-1=5K 1-2=6K L2=6K (总17K) | MA5回踩=-0.13 留白=0.26 | S曲率和弦=0.68",
+      "entry_price": 8455.0,
+      "sl_price": 8510.0,
+      "risk_points": 55.0,
+      "tick_size": 2.0,
+      "stop_ticks": 27.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1763995800,
+          "end_time": 1764063000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1763995800,
+          "end_time": 1764063000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1763995800,
+          "end_time": 1764063000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1763995800,
+          "end_time": 1764063000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 81.8,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 6,
+        "L1_bars": 11,
+        "L2_bars": 6,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.55,
+        "g5_dip_ratio": -0.131,
+        "cushion_ratio": 0.256,
+        "s_arc_harmony": 0.681,
+        "arc_kappa_ratio": 0.62,
+        "v20_accel": 1.174,
+        "t_start_idx": 181,
+        "t5p_idx": 185,
+        "t0_idx": 183,
+        "tp_idx": 191,
+        "tb_idx": 197,
+        "trigger_j_idx": 197,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_07_DCE_p_10m_1766782800_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1766782800,
+      "direction": "long",
+      "pair_role": "[#07 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 棕榈油 10m 多] 传导分=81.3 | 1-1=4K 1-2=6K L2=5K (总15K) | MA5回踩=-0.06 留白=0.63 | S曲率和弦=0.63",
+      "entry_price": 8601.0,
+      "sl_price": 8550.0,
+      "risk_points": 51.0,
+      "tick_size": 2.0,
+      "stop_ticks": 25.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1766745600,
+          "end_time": 1766782800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1766745600,
+          "end_time": 1766782800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1766745600,
+          "end_time": 1766782800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1766745600,
+          "end_time": 1766782800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 81.3,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 4,
+        "L1_2_bars": 6,
+        "L1_bars": 10,
+        "L2_bars": 5,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.5,
+        "g5_dip_ratio": -0.061,
+        "cushion_ratio": 0.634,
+        "s_arc_harmony": 0.629,
+        "arc_kappa_ratio": 1.43,
+        "v20_accel": 1.387,
+        "t_start_idx": 1008,
+        "t5p_idx": 1011,
+        "t0_idx": 1012,
+        "tp_idx": 1017,
+        "tb_idx": 1022,
+        "trigger_j_idx": 1022,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_08_DCE_lh_10m_1756301400_short",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "生猪",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1756301400,
+      "direction": "short",
+      "pair_role": "[#08 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 生猪 10m 空] 传导分=77.7 | 1-1=8K 1-2=5K L2=5K (总18K) | MA5回踩=-0.11 留白=0.62 | S曲率和弦=0.60",
+      "entry_price": 13778.0,
+      "sl_price": 13810.0,
+      "risk_points": 32.0,
+      "tick_size": 5.0,
+      "stop_ticks": 6.4,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1756218600,
+          "end_time": 1756301400,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1756218600,
+          "end_time": 1756301400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1756218600,
+          "end_time": 1756301400,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1756218600,
+          "end_time": 1756301400,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 77.7,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 8,
+        "L1_2_bars": 5,
+        "L1_bars": 13,
+        "L2_bars": 5,
+        "L_total_bars": 18,
+        "ratio_2_1": 0.38,
+        "g5_dip_ratio": -0.106,
+        "cushion_ratio": 0.619,
+        "s_arc_harmony": 0.6,
+        "arc_kappa_ratio": 0.6,
+        "v20_accel": 1.248,
+        "t_start_idx": 1473,
+        "t5p_idx": 1480,
+        "t0_idx": 1477,
+        "tp_idx": 1485,
+        "tb_idx": 1490,
+        "trigger_j_idx": 1490,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_09_SHFE_sn_10m_1790173200_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1790173200,
+      "direction": "short",
+      "pair_role": "[#09 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 沪锡 10m 空] 传导分=76.9 | 1-1=4K 1-2=5K L2=5K (总14K) | MA5回踩=-0.10 留白=0.64 | S曲率和弦=0.42",
+      "entry_price": 411439.0,
+      "sl_price": 412180.0,
+      "risk_points": 741.0,
+      "tick_size": 10.0,
+      "stop_ticks": 74.1,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1790157600,
+          "end_time": 1790173200,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1790157600,
+          "end_time": 1790173200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1790157600,
+          "end_time": 1790173200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1790157600,
+          "end_time": 1790173200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 76.9,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 4,
+        "L1_2_bars": 5,
+        "L1_bars": 9,
+        "L2_bars": 5,
+        "L_total_bars": 14,
+        "ratio_2_1": 0.56,
+        "g5_dip_ratio": -0.098,
+        "cushion_ratio": 0.638,
+        "s_arc_harmony": 0.422,
+        "arc_kappa_ratio": 0.41,
+        "v20_accel": 1.501,
+        "t_start_idx": 6764,
+        "t5p_idx": 6767,
+        "t0_idx": 6766,
+        "tp_idx": 6772,
+        "tb_idx": 6777,
+        "trigger_j_idx": 6777,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_10_DCE_jm_15m_1780699500_long",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1780699500,
+      "direction": "long",
+      "pair_role": "[#10 · CROWN_BEST · tier1_ma3x5_cross · MA5-10-20-35 · 焦煤 15m 多] 传导分=76.7 | 1-1=4K 1-2=6K L2=5K (总15K) | MA5回踩=-0.07 留白=0.51 | S曲率和弦=0.65",
+      "entry_price": 1496.0,
+      "sl_price": 1473.5,
+      "risk_points": 22.5,
+      "tick_size": 0.5,
+      "stop_ticks": 45.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1780658100,
+          "end_time": 1780699500,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1780658100,
+          "end_time": 1780699500,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1780658100,
+          "end_time": 1780699500,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1780658100,
+          "end_time": 1780699500,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 76.7,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier1_ma3x5_cross",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 4,
+        "L1_2_bars": 6,
+        "L1_bars": 10,
+        "L2_bars": 5,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.5,
+        "g5_dip_ratio": -0.07,
+        "cushion_ratio": 0.507,
+        "s_arc_harmony": 0.654,
+        "arc_kappa_ratio": 0.52,
+        "v20_accel": 1.11,
+        "t_start_idx": 6245,
+        "t5p_idx": 6248,
+        "t0_idx": 6247,
+        "tp_idx": 6254,
+        "tb_idx": 6259,
+        "trigger_j_idx": 6259,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_11_CZCE_SA_60m_1793098800_long",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "纯碱",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1793098800,
+      "direction": "long",
+      "pair_role": "[#11 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 纯碱 60m 多] 传导分=91.7 | 1-1=7K 1-2=5K L2=5K (总17K) | MA5回踩=-0.17 留白=0.36 | S曲率和弦=0.79",
+      "entry_price": 980.0,
+      "sl_price": 960.0,
+      "risk_points": 20.0,
+      "tick_size": 1.0,
+      "stop_ticks": 20.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1792746000,
+          "end_time": 1793098800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1792746000,
+          "end_time": 1793098800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1792746000,
+          "end_time": 1793098800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1792746000,
+          "end_time": 1793098800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 91.7,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 7,
+        "L1_2_bars": 5,
+        "L1_bars": 12,
+        "L2_bars": 5,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.42,
+        "g5_dip_ratio": -0.167,
+        "cushion_ratio": 0.363,
+        "s_arc_harmony": 0.791,
+        "arc_kappa_ratio": 1.26,
+        "v20_accel": 2.24,
+        "t_start_idx": 8108,
+        "t5p_idx": 8114,
+        "t0_idx": 8113,
+        "tp_idx": 8119,
+        "tb_idx": 8124,
+        "trigger_j_idx": 8124,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_12_DCE_jm_10m_1772805600_long",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1772805600,
+      "direction": "long",
+      "pair_role": "[#12 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 焦煤 10m 多] 传导分=90.9 | 1-1=8K 1-2=6K L2=4K (总18K) | MA5回踩=-0.09 留白=0.58 | S曲率和弦=0.81",
+      "entry_price": 1141.4,
+      "sl_price": 1132.5,
+      "risk_points": 8.9,
+      "tick_size": 0.5,
+      "stop_ticks": 17.8,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1772787600,
+          "end_time": 1772805600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1772787600,
+          "end_time": 1772805600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1772787600,
+          "end_time": 1772805600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1772787600,
+          "end_time": 1772805600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 90.9,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 8,
+        "L1_2_bars": 6,
+        "L1_bars": 14,
+        "L2_bars": 4,
+        "L_total_bars": 18,
+        "ratio_2_1": 0.29,
+        "g5_dip_ratio": -0.093,
+        "cushion_ratio": 0.578,
+        "s_arc_harmony": 0.808,
+        "arc_kappa_ratio": 1.08,
+        "v20_accel": 1.604,
+        "t_start_idx": 2445,
+        "t5p_idx": 2452,
+        "t0_idx": 2450,
+        "tp_idx": 2458,
+        "tb_idx": 2462,
+        "trigger_j_idx": 2462,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_13_CFFEX_IM_10m_1758279000_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1758279000,
+      "direction": "short",
+      "pair_role": "[#13 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 中证1000 10m 空] 传导分=90.3 | 1-1=9K 1-2=5K L2=6K (总20K) | MA5回踩=-0.09 留白=0.37 | S曲率和弦=0.86",
+      "entry_price": 7219.6,
+      "sl_price": 7282.0,
+      "risk_points": 62.4,
+      "tick_size": 0.2,
+      "stop_ticks": 312.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1758201000,
+          "end_time": 1758279000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1758201000,
+          "end_time": 1758279000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1758201000,
+          "end_time": 1758279000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1758201000,
+          "end_time": 1758279000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 90.3,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 9,
+        "L1_2_bars": 5,
+        "L1_bars": 14,
+        "L2_bars": 6,
+        "L_total_bars": 20,
+        "ratio_2_1": 0.43,
+        "g5_dip_ratio": -0.087,
+        "cushion_ratio": 0.372,
+        "s_arc_harmony": 0.857,
+        "arc_kappa_ratio": 1.0,
+        "v20_accel": 1.444,
+        "t_start_idx": 1589,
+        "t5p_idx": 1597,
+        "t0_idx": 1594,
+        "tp_idx": 1602,
+        "tb_idx": 1608,
+        "trigger_j_idx": 1608,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_14_CFFEX_IM_30m_1737019800_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1737019800,
+      "direction": "long",
+      "pair_role": "[#14 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 中证1000 30m 多] 传导分=89.7 | 1-1=6K 1-2=5K L2=6K (总17K) | MA5回踩=-0.10 留白=0.48 | S曲率和弦=0.77",
+      "entry_price": 5771.6,
+      "sl_price": 5680.4,
+      "risk_points": 91.2,
+      "tick_size": 0.2,
+      "stop_ticks": 456.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1736847000,
+          "end_time": 1737019800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1736847000,
+          "end_time": 1737019800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1736847000,
+          "end_time": 1737019800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1736847000,
+          "end_time": 1737019800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 89.7,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 6,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.55,
+        "g5_dip_ratio": -0.097,
+        "cushion_ratio": 0.479,
+        "s_arc_harmony": 0.769,
+        "arc_kappa_ratio": 1.17,
+        "v20_accel": 1.531,
+        "t_start_idx": 4712,
+        "t5p_idx": 4717,
+        "t0_idx": 4715,
+        "tp_idx": 4722,
+        "tb_idx": 4728,
+        "trigger_j_idx": 4728,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_15_DCE_p_15m_1783371600_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1783371600,
+      "direction": "long",
+      "pair_role": "[#15 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 棕榈油 15m 多] 传导分=89.4 | 1-1=9K 1-2=5K L2=6K (总20K) | MA5回踩=-0.05 留白=0.37 | S曲率和弦=0.92",
+      "entry_price": 9339.0,
+      "sl_price": 9302.0,
+      "risk_points": 37.0,
+      "tick_size": 2.0,
+      "stop_ticks": 18.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1783116000,
+          "end_time": 1783371600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1783116000,
+          "end_time": 1783371600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1783116000,
+          "end_time": 1783371600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1783116000,
+          "end_time": 1783371600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 89.4,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 9,
+        "L1_2_bars": 5,
+        "L1_bars": 14,
+        "L2_bars": 6,
+        "L_total_bars": 20,
+        "ratio_2_1": 0.43,
+        "g5_dip_ratio": -0.049,
+        "cushion_ratio": 0.374,
+        "s_arc_harmony": 0.917,
+        "arc_kappa_ratio": 0.91,
+        "v20_accel": 1.249,
+        "t_start_idx": 6731,
+        "t5p_idx": 6739,
+        "t0_idx": 6736,
+        "tp_idx": 6744,
+        "tb_idx": 6750,
+        "trigger_j_idx": 6750,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_16_GFEX_lc_10m_1758811800_long",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1758811800,
+      "direction": "long",
+      "pair_role": "[#16 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 碳酸锂 10m 多] 传导分=88.7 | 1-1=6K 1-2=5K L2=5K (总16K) | MA5回踩=-0.22 留白=0.41 | S曲率和弦=0.88",
+      "entry_price": 73965.0,
+      "sl_price": 73650.0,
+      "risk_points": 315.0,
+      "tick_size": 50.0,
+      "stop_ticks": 6.3,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1758795000,
+          "end_time": 1758811800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1758795000,
+          "end_time": 1758811800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1758795000,
+          "end_time": 1758811800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1758795000,
+          "end_time": 1758811800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 88.7,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 5,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.45,
+        "g5_dip_ratio": -0.218,
+        "cushion_ratio": 0.409,
+        "s_arc_harmony": 0.883,
+        "arc_kappa_ratio": 0.82,
+        "v20_accel": 1.421,
+        "t_start_idx": 1966,
+        "t5p_idx": 1971,
+        "t0_idx": 1968,
+        "tp_idx": 1976,
+        "tb_idx": 1981,
+        "trigger_j_idx": 1981,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_17_SHFE_sp_30m_1770028200_short",
+      "symbol": "KQ.i@SHFE.sp",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "name": "纸浆",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1770028200,
+      "direction": "short",
+      "pair_role": "[#17 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 纸浆 30m 空] 传导分=88.6 | 1-1=6K 1-2=5K L2=5K (总16K) | MA5回踩=-0.36 留白=0.46 | S曲率和弦=0.89",
+      "entry_price": 5295.0,
+      "sl_price": 5354.0,
+      "risk_points": 59.0,
+      "tick_size": 2.0,
+      "stop_ticks": 29.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1769763600,
+          "end_time": 1770028200,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1769763600,
+          "end_time": 1770028200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1769763600,
+          "end_time": 1770028200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1769763600,
+          "end_time": 1770028200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 88.6,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 5,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.45,
+        "g5_dip_ratio": -0.365,
+        "cushion_ratio": 0.457,
+        "s_arc_harmony": 0.891,
+        "arc_kappa_ratio": 1.04,
+        "v20_accel": 1.381,
+        "t_start_idx": 6132,
+        "t5p_idx": 6137,
+        "t0_idx": 6135,
+        "tp_idx": 6142,
+        "tb_idx": 6147,
+        "trigger_j_idx": 6147,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_18_INE_sc_120m_1740513600_short",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "原油SC",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1740513600,
+      "direction": "short",
+      "pair_role": "[#18 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 原油SC 120m 空] 传导分=88.5 | 1-1=9K 1-2=5K L2=6K (总20K) | MA5回踩=-0.26 留白=0.47 | S曲率和弦=0.84",
+      "entry_price": 543.7,
+      "sl_price": 556.7,
+      "risk_points": 13.0,
+      "tick_size": 0.1,
+      "stop_ticks": 130.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1740132000,
+          "end_time": 1740513600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1740132000,
+          "end_time": 1740513600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1740132000,
+          "end_time": 1740513600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1740132000,
+          "end_time": 1740513600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 88.5,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 9,
+        "L1_2_bars": 5,
+        "L1_bars": 14,
+        "L2_bars": 6,
+        "L_total_bars": 20,
+        "ratio_2_1": 0.43,
+        "g5_dip_ratio": -0.257,
+        "cushion_ratio": 0.474,
+        "s_arc_harmony": 0.836,
+        "arc_kappa_ratio": 1.05,
+        "v20_accel": 1.421,
+        "t_start_idx": 4925,
+        "t5p_idx": 4933,
+        "t0_idx": 4925,
+        "tp_idx": 4938,
+        "tb_idx": 4944,
+        "trigger_j_idx": 4944,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_19_SHFE_sn_60m_1767178800_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1767178800,
+      "direction": "short",
+      "pair_role": "[#19 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 沪锡 60m 空] 传导分=88.4 | 1-1=5K 1-2=6K L2=6K (总17K) | MA5回踩=-0.29 留白=0.19 | S曲率和弦=0.78",
+      "entry_price": 325062.0,
+      "sl_price": 332300.0,
+      "risk_points": 7238.0,
+      "tick_size": 10.0,
+      "stop_ticks": 723.8,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1767016800,
+          "end_time": 1767178800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1767016800,
+          "end_time": 1767178800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1767016800,
+          "end_time": 1767178800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1767016800,
+          "end_time": 1767178800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 88.4,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 6,
+        "L1_bars": 11,
+        "L2_bars": 6,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.55,
+        "g5_dip_ratio": -0.292,
+        "cushion_ratio": 0.188,
+        "s_arc_harmony": 0.782,
+        "arc_kappa_ratio": 0.57,
+        "v20_accel": 1.557,
+        "t_start_idx": 6171,
+        "t5p_idx": 6175,
+        "t0_idx": 6175,
+        "tp_idx": 6181,
+        "tb_idx": 6187,
+        "trigger_j_idx": 6187,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_20_GFEX_lc_120m_1761127200_long",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1761127200,
+      "direction": "long",
+      "pair_role": "[#20 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 碳酸锂 120m 多] 传导分=88.0 | 1-1=6K 1-2=5K L2=5K (总16K) | MA5回踩=-0.13 留白=0.48 | S曲率和弦=0.88",
+      "entry_price": 76378.0,
+      "sl_price": 75300.0,
+      "risk_points": 1078.0,
+      "tick_size": 50.0,
+      "stop_ticks": 21.56,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1760616000,
+          "end_time": 1761127200,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1760616000,
+          "end_time": 1761127200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1760616000,
+          "end_time": 1761127200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1760616000,
+          "end_time": 1761127200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 88.0,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 5,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.45,
+        "g5_dip_ratio": -0.126,
+        "cushion_ratio": 0.482,
+        "s_arc_harmony": 0.88,
+        "arc_kappa_ratio": 0.87,
+        "v20_accel": 1.243,
+        "t_start_idx": 2158,
+        "t5p_idx": 2163,
+        "t0_idx": 2157,
+        "tp_idx": 2168,
+        "tb_idx": 2173,
+        "trigger_j_idx": 2173,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_21_DCE_p_10m_1787916000_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1787916000,
+      "direction": "long",
+      "pair_role": "[#21 · CROWN_BEST · tier2_ma35_deduct · MA5-10-20-35 · 棕榈油 10m 多] 传导分=87.5 | 1-1=6K 1-2=5K L2=6K (总17K) | MA5回踩=-0.17 留白=0.28 | S曲率和弦=0.61",
+      "entry_price": 10125.0,
+      "sl_price": 10096.0,
+      "risk_points": 29.0,
+      "tick_size": 2.0,
+      "stop_ticks": 14.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1787869800,
+          "end_time": 1787916000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1787869800,
+          "end_time": 1787916000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1787869800,
+          "end_time": 1787916000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1787869800,
+          "end_time": 1787916000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 87.5,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_ma35_deduct",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 6,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.55,
+        "g5_dip_ratio": -0.165,
+        "cushion_ratio": 0.279,
+        "s_arc_harmony": 0.606,
+        "arc_kappa_ratio": 0.42,
+        "v20_accel": 1.75,
+        "t_start_idx": 6606,
+        "t5p_idx": 6611,
+        "t0_idx": 6610,
+        "tp_idx": 6616,
+        "tb_idx": 6622,
+        "trigger_j_idx": 6622,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_22_SHFE_ao_15m_1766537100_long",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1766537100,
+      "direction": "long",
+      "pair_role": "[#22 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 氧化铝 15m 多] 传导分=87.4 | 1-1=7K 1-2=5K L2=6K (总18K) | MA5回踩=-0.18 留白=0.39 | S曲率和弦=0.70",
+      "entry_price": 2603.0,
+      "sl_price": 2595.0,
+      "risk_points": 8.0,
+      "tick_size": 1.0,
+      "stop_ticks": 8.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1766500200,
+          "end_time": 1766537100,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1766500200,
+          "end_time": 1766537100,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1766500200,
+          "end_time": 1766537100,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1766500200,
+          "end_time": 1766537100,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 87.4,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 7,
+        "L1_2_bars": 5,
+        "L1_bars": 12,
+        "L2_bars": 6,
+        "L_total_bars": 18,
+        "ratio_2_1": 0.5,
+        "g5_dip_ratio": -0.185,
+        "cushion_ratio": 0.389,
+        "s_arc_harmony": 0.704,
+        "arc_kappa_ratio": 0.77,
+        "v20_accel": 1.541,
+        "t_start_idx": 2420,
+        "t5p_idx": 2426,
+        "t0_idx": 2424,
+        "tp_idx": 2431,
+        "tb_idx": 2437,
+        "trigger_j_idx": 2437,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_23_SHFE_ni_10m_1778577600_long",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "沪镍",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1778577600,
+      "direction": "long",
+      "pair_role": "[#23 · CROWN_BEST · tier2_ma35_deduct · MA5-10-20-35 · 沪镍 10m 多] 传导分=87.4 | 1-1=7K 1-2=5K L2=5K (总17K) | MA5回踩=-0.25 留白=0.47 | S曲率和弦=0.61",
+      "entry_price": 148923.0,
+      "sl_price": 148350.0,
+      "risk_points": 573.0,
+      "tick_size": 10.0,
+      "stop_ticks": 57.3,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1778539200,
+          "end_time": 1778577600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1778539200,
+          "end_time": 1778577600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1778539200,
+          "end_time": 1778577600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1778539200,
+          "end_time": 1778577600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 87.4,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_ma35_deduct",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 7,
+        "L1_2_bars": 5,
+        "L1_bars": 12,
+        "L2_bars": 5,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.42,
+        "g5_dip_ratio": -0.247,
+        "cushion_ratio": 0.466,
+        "s_arc_harmony": 0.612,
+        "arc_kappa_ratio": 0.46,
+        "v20_accel": 1.831,
+        "t_start_idx": 2543,
+        "t5p_idx": 2549,
+        "t0_idx": 2547,
+        "tp_idx": 2554,
+        "tb_idx": 2559,
+        "trigger_j_idx": 2559,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_24_SHFE_ru_30m_1747170000_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1747170000,
+      "direction": "long",
+      "pair_role": "[#24 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 天然橡胶 30m 多] 传导分=86.9 | 1-1=8K 1-2=5K L2=6K (总19K) | MA5回踩=-0.33 留白=0.25 | S曲率和弦=0.89",
+      "entry_price": 15141.0,
+      "sl_price": 14995.0,
+      "risk_points": 146.0,
+      "tick_size": 5.0,
+      "stop_ticks": 29.2,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1747044000,
+          "end_time": 1747170000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1747044000,
+          "end_time": 1747170000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1747044000,
+          "end_time": 1747170000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1747044000,
+          "end_time": 1747170000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 86.9,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 8,
+        "L1_2_bars": 5,
+        "L1_bars": 13,
+        "L2_bars": 6,
+        "L_total_bars": 19,
+        "ratio_2_1": 0.46,
+        "g5_dip_ratio": -0.327,
+        "cushion_ratio": 0.253,
+        "s_arc_harmony": 0.885,
+        "arc_kappa_ratio": 0.83,
+        "v20_accel": 1.116,
+        "t_start_idx": 3986,
+        "t5p_idx": 3993,
+        "t0_idx": 3990,
+        "tp_idx": 3998,
+        "tb_idx": 4004,
+        "trigger_j_idx": 4004,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_25_SHFE_ru_15m_1794605400_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1794605400,
+      "direction": "long",
+      "pair_role": "[#25 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 天然橡胶 15m 多] 传导分=86.7 | 1-1=5K 1-2=5K L2=4K (总14K) | MA5回踩=-0.12 留白=0.63 | S曲率和弦=0.89",
+      "entry_price": 19733.0,
+      "sl_price": 19615.0,
+      "risk_points": 118.0,
+      "tick_size": 5.0,
+      "stop_ticks": 23.6,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1794564000,
+          "end_time": 1794605400,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1794564000,
+          "end_time": 1794605400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1794564000,
+          "end_time": 1794605400,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1794564000,
+          "end_time": 1794605400,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 86.7,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 5,
+        "L1_bars": 10,
+        "L2_bars": 4,
+        "L_total_bars": 14,
+        "ratio_2_1": 0.4,
+        "g5_dip_ratio": -0.123,
+        "cushion_ratio": 0.634,
+        "s_arc_harmony": 0.89,
+        "arc_kappa_ratio": 0.88,
+        "v20_accel": 1.28,
+        "t_start_idx": 8701,
+        "t5p_idx": 8705,
+        "t0_idx": 8700,
+        "tp_idx": 8710,
+        "tb_idx": 8714,
+        "trigger_j_idx": 8714,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_26_SHFE_ao_30m_1737714600_short",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1737714600,
+      "direction": "short",
+      "pair_role": "[#26 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 氧化铝 30m 空] 传导分=86.3 | 1-1=5K 1-2=5K L2=4K (总14K) | MA5回踩=-0.09 留白=0.61 | S曲率和弦=0.87",
+      "entry_price": 3563.0,
+      "sl_price": 3607.0,
+      "risk_points": 44.0,
+      "tick_size": 1.0,
+      "stop_ticks": 44.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1737640800,
+          "end_time": 1737714600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1737640800,
+          "end_time": 1737714600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1737640800,
+          "end_time": 1737714600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1737640800,
+          "end_time": 1737714600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 86.3,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 5,
+        "L1_bars": 10,
+        "L2_bars": 4,
+        "L_total_bars": 14,
+        "ratio_2_1": 0.4,
+        "g5_dip_ratio": -0.093,
+        "cushion_ratio": 0.606,
+        "s_arc_harmony": 0.87,
+        "arc_kappa_ratio": 0.96,
+        "v20_accel": 1.125,
+        "t_start_idx": 1622,
+        "t5p_idx": 1626,
+        "t0_idx": 1621,
+        "tp_idx": 1631,
+        "tb_idx": 1635,
+        "trigger_j_idx": 1635,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_27_SHFE_ao_10m_1792107000_long",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1792107000,
+      "direction": "long",
+      "pair_role": "[#27 · CROWN_BEST · tier2_ma35_deduct · MA5-10-20-35 · 氧化铝 10m 多] 传导分=86.2 | 1-1=5K 1-2=6K L2=5K (总16K) | MA5回踩=-0.17 留白=0.40 | S曲率和弦=0.80",
+      "entry_price": 2602.0,
+      "sl_price": 2595.0,
+      "risk_points": 7.0,
+      "tick_size": 1.0,
+      "stop_ticks": 7.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1792098000,
+          "end_time": 1792107000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1792098000,
+          "end_time": 1792107000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1792098000,
+          "end_time": 1792107000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1792098000,
+          "end_time": 1792107000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 86.2,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_ma35_deduct",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 6,
+        "L1_bars": 11,
+        "L2_bars": 5,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.45,
+        "g5_dip_ratio": -0.169,
+        "cushion_ratio": 0.404,
+        "s_arc_harmony": 0.802,
+        "arc_kappa_ratio": 0.83,
+        "v20_accel": 1.44,
+        "t_start_idx": 7443,
+        "t5p_idx": 7447,
+        "t0_idx": 7445,
+        "tp_idx": 7453,
+        "tb_idx": 7458,
+        "trigger_j_idx": 7458,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_28_CZCE_OI_120m_1762783200_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1762783200,
+      "direction": "long",
+      "pair_role": "[#28 · CROWN_BEST · tier2_ma35_deduct · MA5-10-20-35 · 菜油 120m 多] 传导分=85.9 | 1-1=5K 1-2=5K L2=5K (总15K) | MA5回踩=-0.26 留白=0.45 | S曲率和弦=0.80",
+      "entry_price": 9458.0,
+      "sl_price": 9369.0,
+      "risk_points": 89.0,
+      "tick_size": 1.0,
+      "stop_ticks": 89.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1762423200,
+          "end_time": 1762783200,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1762423200,
+          "end_time": 1762783200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1762423200,
+          "end_time": 1762783200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1762423200,
+          "end_time": 1762783200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.9,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_ma35_deduct",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 5,
+        "L1_bars": 10,
+        "L2_bars": 5,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.5,
+        "g5_dip_ratio": -0.259,
+        "cushion_ratio": 0.448,
+        "s_arc_harmony": 0.802,
+        "arc_kappa_ratio": 1.15,
+        "v20_accel": 1.418,
+        "t_start_idx": 6715,
+        "t5p_idx": 6719,
+        "t0_idx": 6718,
+        "tp_idx": 6724,
+        "tb_idx": 6729,
+        "trigger_j_idx": 6729,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_29_DCE_lh_30m_1772182800_long",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "生猪",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1772182800,
+      "direction": "long",
+      "pair_role": "[#29 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 生猪 30m 多] 传导分=85.8 | 1-1=5K 1-2=6K L2=5K (总16K) | MA5回踩=-0.21 留白=0.49 | S曲率和弦=0.64",
+      "entry_price": 12019.0,
+      "sl_price": 11885.0,
+      "risk_points": 134.0,
+      "tick_size": 5.0,
+      "stop_ticks": 26.8,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1772011800,
+          "end_time": 1772182800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1772011800,
+          "end_time": 1772182800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1772011800,
+          "end_time": 1772182800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1772011800,
+          "end_time": 1772182800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.8,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 6,
+        "L1_bars": 11,
+        "L2_bars": 5,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.45,
+        "g5_dip_ratio": -0.211,
+        "cushion_ratio": 0.493,
+        "s_arc_harmony": 0.636,
+        "arc_kappa_ratio": 0.71,
+        "v20_accel": 4.282,
+        "t_start_idx": 6825,
+        "t5p_idx": 6829,
+        "t0_idx": 6829,
+        "tp_idx": 6835,
+        "tb_idx": 6840,
+        "trigger_j_idx": 6840,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_30_CZCE_SH_30m_1749070800_short",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1749070800,
+      "direction": "short",
+      "pair_role": "[#30 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 烧碱 30m 空] 传导分=85.8 | 1-1=5K 1-2=5K L2=4K (总14K) | MA5回踩=-0.08 留白=0.54 | S曲率和弦=0.85",
+      "entry_price": 2336.0,
+      "sl_price": 2383.0,
+      "risk_points": 47.0,
+      "tick_size": 1.0,
+      "stop_ticks": 47.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1748961000,
+          "end_time": 1749070800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1748961000,
+          "end_time": 1749070800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1748961000,
+          "end_time": 1749070800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1748961000,
+          "end_time": 1749070800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.8,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 5,
+        "L1_bars": 10,
+        "L2_bars": 4,
+        "L_total_bars": 14,
+        "ratio_2_1": 0.4,
+        "g5_dip_ratio": -0.08,
+        "cushion_ratio": 0.543,
+        "s_arc_harmony": 0.849,
+        "arc_kappa_ratio": 0.91,
+        "v20_accel": 1.142,
+        "t_start_idx": 4135,
+        "t5p_idx": 4139,
+        "t0_idx": 4133,
+        "tp_idx": 4144,
+        "tb_idx": 4148,
+        "trigger_j_idx": 4148,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_31_SHFE_sp_10m_1787302800_long",
+      "symbol": "KQ.i@SHFE.sp",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "name": "纸浆",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1787302800,
+      "direction": "long",
+      "pair_role": "[#31 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 纸浆 10m 多] 传导分=85.6 | 1-1=8K 1-2=4K L2=5K (总17K) | MA5回踩=-0.23 留白=0.55 | S曲率和弦=0.85",
+      "entry_price": 4910.0,
+      "sl_price": 4836.0,
+      "risk_points": 74.0,
+      "tick_size": 2.0,
+      "stop_ticks": 37.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1787235600,
+          "end_time": 1787302800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1787235600,
+          "end_time": 1787302800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1787235600,
+          "end_time": 1787302800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1787235600,
+          "end_time": 1787302800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.6,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 8,
+        "L1_2_bars": 4,
+        "L1_bars": 12,
+        "L2_bars": 5,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.42,
+        "g5_dip_ratio": -0.229,
+        "cushion_ratio": 0.548,
+        "s_arc_harmony": 0.85,
+        "arc_kappa_ratio": 0.74,
+        "v20_accel": 1.08,
+        "t_start_idx": 6417,
+        "t5p_idx": 6424,
+        "t0_idx": 6419,
+        "tp_idx": 6428,
+        "tb_idx": 6433,
+        "trigger_j_idx": 6433,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_32_SHFE_sp_30m_1760475600_long",
+      "symbol": "KQ.i@SHFE.sp",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "name": "纸浆",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1760475600,
+      "direction": "long",
+      "pair_role": "[#32 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 纸浆 30m 多] 传导分=85.6 | 1-1=6K 1-2=5K L2=4K (总15K) | MA5回踩=-0.09 留白=0.57 | S曲率和弦=0.82",
+      "entry_price": 5090.0,
+      "sl_price": 5052.0,
+      "risk_points": 38.0,
+      "tick_size": 2.0,
+      "stop_ticks": 19.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1760364000,
+          "end_time": 1760475600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1760364000,
+          "end_time": 1760475600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1760364000,
+          "end_time": 1760475600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1760364000,
+          "end_time": 1760475600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.6,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 4,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.36,
+        "g5_dip_ratio": -0.092,
+        "cushion_ratio": 0.566,
+        "s_arc_harmony": 0.822,
+        "arc_kappa_ratio": 1.19,
+        "v20_accel": 1.273,
+        "t_start_idx": 5218,
+        "t5p_idx": 5223,
+        "t0_idx": 5220,
+        "tp_idx": 5228,
+        "tb_idx": 5232,
+        "trigger_j_idx": 5232,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_33_CFFEX_IM_10m_1780062600_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1780062600,
+      "direction": "short",
+      "pair_role": "[#33 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 中证1000 10m 空] 传导分=85.6 | 1-1=6K 1-2=6K L2=6K (总18K) | MA5回踩=-0.07 留白=0.53 | S曲率和弦=0.67",
+      "entry_price": 8197.2,
+      "sl_price": 8291.6,
+      "risk_points": 94.4,
+      "tick_size": 0.2,
+      "stop_ticks": 472.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1780047000,
+          "end_time": 1780062600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1780047000,
+          "end_time": 1780062600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1780047000,
+          "end_time": 1780062600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1780047000,
+          "end_time": 1780062600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.6,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 6,
+        "L1_bars": 12,
+        "L2_bars": 6,
+        "L_total_bars": 18,
+        "ratio_2_1": 0.5,
+        "g5_dip_ratio": -0.068,
+        "cushion_ratio": 0.532,
+        "s_arc_harmony": 0.666,
+        "arc_kappa_ratio": 0.55,
+        "v20_accel": 3.006,
+        "t_start_idx": 5488,
+        "t5p_idx": 5493,
+        "t0_idx": 5493,
+        "tp_idx": 5499,
+        "tb_idx": 5505,
+        "trigger_j_idx": 5505,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_34_DCE_jm_60m_1782212400_short",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1782212400,
+      "direction": "short",
+      "pair_role": "[#34 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 焦煤 60m 空] 传导分=85.5 | 1-1=7K 1-2=5K L2=5K (总17K) | MA5回踩=-0.08 留白=0.47 | S曲率和弦=0.80",
+      "entry_price": 1294.4,
+      "sl_price": 1331.5,
+      "risk_points": 37.1,
+      "tick_size": 0.5,
+      "stop_ticks": 74.2,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1781730000,
+          "end_time": 1782212400,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1781730000,
+          "end_time": 1782212400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1781730000,
+          "end_time": 1782212400,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1781730000,
+          "end_time": 1782212400,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.5,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 7,
+        "L1_2_bars": 5,
+        "L1_bars": 12,
+        "L2_bars": 5,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.42,
+        "g5_dip_ratio": -0.084,
+        "cushion_ratio": 0.474,
+        "s_arc_harmony": 0.795,
+        "arc_kappa_ratio": 0.97,
+        "v20_accel": 1.268,
+        "t_start_idx": 7524,
+        "t5p_idx": 7530,
+        "t0_idx": 7526,
+        "tp_idx": 7535,
+        "tb_idx": 7540,
+        "trigger_j_idx": 7540,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_35_SHFE_sn_15m_1788469200_long",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1788469200,
+      "direction": "long",
+      "pair_role": "[#35 · CROWN_BEST · tier2_ma35_deduct · MA5-10-20-35 · 沪锡 15m 多] 传导分=85.3 | 1-1=5K 1-2=6K L2=4K (总15K) | MA5回踩=-0.32 留白=0.56 | S曲率和弦=0.78",
+      "entry_price": 417926.0,
+      "sl_price": 415850.0,
+      "risk_points": 2076.0,
+      "tick_size": 10.0,
+      "stop_ticks": 207.6,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1788426900,
+          "end_time": 1788469200,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1788426900,
+          "end_time": 1788469200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1788426900,
+          "end_time": 1788469200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1788426900,
+          "end_time": 1788469200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.3,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_ma35_deduct",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 6,
+        "L1_bars": 11,
+        "L2_bars": 4,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.36,
+        "g5_dip_ratio": -0.322,
+        "cushion_ratio": 0.555,
+        "s_arc_harmony": 0.778,
+        "arc_kappa_ratio": 1.0,
+        "v20_accel": 1.159,
+        "t_start_idx": 6785,
+        "t5p_idx": 6789,
+        "t0_idx": 6788,
+        "tp_idx": 6795,
+        "tb_idx": 6799,
+        "trigger_j_idx": 6799,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_36_SHFE_sn_10m_1795122000_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "沪锡",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1795122000,
+      "direction": "short",
+      "pair_role": "[#36 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 沪锡 10m 空] 传导分=85.2 | 1-1=6K 1-2=5K L2=5K (总16K) | MA5回踩=-0.24 留白=0.36 | S曲率和弦=0.75",
+      "entry_price": 312655.0,
+      "sl_price": 317090.0,
+      "risk_points": 4435.0,
+      "tick_size": 10.0,
+      "stop_ticks": 443.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1795084200,
+          "end_time": 1795122000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1795084200,
+          "end_time": 1795122000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1795084200,
+          "end_time": 1795122000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1795084200,
+          "end_time": 1795122000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.2,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 5,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.45,
+        "g5_dip_ratio": -0.242,
+        "cushion_ratio": 0.364,
+        "s_arc_harmony": 0.751,
+        "arc_kappa_ratio": 1.32,
+        "v20_accel": 1.444,
+        "t_start_idx": 8363,
+        "t5p_idx": 8368,
+        "t0_idx": 8366,
+        "tp_idx": 8373,
+        "tb_idx": 8378,
+        "trigger_j_idx": 8378,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_37_DCE_jm_10m_1773394200_long",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1773394200,
+      "direction": "long",
+      "pair_role": "[#37 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 焦煤 10m 多] 传导分=85.0 | 1-1=5K 1-2=5K L2=5K (总15K) | MA5回踩=-0.10 留白=0.62 | S曲率和弦=0.63",
+      "entry_price": 1215.9,
+      "sl_price": 1199.5,
+      "risk_points": 16.4,
+      "tick_size": 0.5,
+      "stop_ticks": 32.8,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1773349800,
+          "end_time": 1773394200,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1773349800,
+          "end_time": 1773394200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1773349800,
+          "end_time": 1773394200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1773349800,
+          "end_time": 1773394200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.0,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 5,
+        "L1_bars": 10,
+        "L2_bars": 5,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.5,
+        "g5_dip_ratio": -0.103,
+        "cushion_ratio": 0.617,
+        "s_arc_harmony": 0.632,
+        "arc_kappa_ratio": 0.42,
+        "v20_accel": 2.305,
+        "t_start_idx": 2609,
+        "t5p_idx": 2613,
+        "t0_idx": 2613,
+        "tp_idx": 2618,
+        "tb_idx": 2623,
+        "trigger_j_idx": 2623,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_38_SHFE_ao_60m_1779145200_short",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1779145200,
+      "direction": "short",
+      "pair_role": "[#38 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 氧化铝 60m 空] 传导分=85.0 | 1-1=6K 1-2=5K L2=4K (总15K) | MA5回踩=-0.28 留白=0.56 | S曲率和弦=0.87",
+      "entry_price": 2704.0,
+      "sl_price": 2729.0,
+      "risk_points": 25.0,
+      "tick_size": 1.0,
+      "stop_ticks": 25.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1778842800,
+          "end_time": 1779145200,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1778842800,
+          "end_time": 1779145200,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1778842800,
+          "end_time": 1779145200,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1778842800,
+          "end_time": 1779145200,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 85.0,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 4,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.36,
+        "g5_dip_ratio": -0.284,
+        "cushion_ratio": 0.556,
+        "s_arc_harmony": 0.869,
+        "arc_kappa_ratio": 0.86,
+        "v20_accel": 1.136,
+        "t_start_idx": 6230,
+        "t5p_idx": 6235,
+        "t0_idx": 6229,
+        "tp_idx": 6240,
+        "tb_idx": 6244,
+        "trigger_j_idx": 6244,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_39_CZCE_OI_30m_1781517600_short",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1781517600,
+      "direction": "short",
+      "pair_role": "[#39 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 菜油 30m 空] 传导分=84.7 | 1-1=5K 1-2=5K L2=5K (总15K) | MA5回踩=-0.08 留白=0.66 | S曲率和弦=0.74",
+      "entry_price": 9845.0,
+      "sl_price": 9899.0,
+      "risk_points": 54.0,
+      "tick_size": 1.0,
+      "stop_ticks": 54.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1781254800,
+          "end_time": 1781517600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1781254800,
+          "end_time": 1781517600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1781254800,
+          "end_time": 1781517600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1781254800,
+          "end_time": 1781517600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 84.7,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 5,
+        "L1_bars": 10,
+        "L2_bars": 5,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.5,
+        "g5_dip_ratio": -0.081,
+        "cushion_ratio": 0.66,
+        "s_arc_harmony": 0.745,
+        "arc_kappa_ratio": 0.77,
+        "v20_accel": 1.682,
+        "t_start_idx": 7140,
+        "t5p_idx": 7144,
+        "t0_idx": 7141,
+        "tp_idx": 7149,
+        "tb_idx": 7154,
+        "trigger_j_idx": 7154,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_40_CZCE_SA_30m_1744104600_short",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "纯碱",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1744104600,
+      "direction": "short",
+      "pair_role": "[#40 · CROWN_BEST · tier2_ma35_deduct · MA5-10-20-35 · 纯碱 30m 空] 传导分=83.2 | 1-1=5K 1-2=4K L2=5K (总14K) | MA5回踩=-0.25 留白=0.52 | S曲率和弦=0.77",
+      "entry_price": 1376.0,
+      "sl_price": 1396.0,
+      "risk_points": 20.0,
+      "tick_size": 1.0,
+      "stop_ticks": 20.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1744016400,
+          "end_time": 1744104600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1744016400,
+          "end_time": 1744104600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1744016400,
+          "end_time": 1744104600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1744016400,
+          "end_time": 1744104600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 83.2,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_ma35_deduct",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 4,
+        "L1_bars": 9,
+        "L2_bars": 5,
+        "L_total_bars": 14,
+        "ratio_2_1": 0.56,
+        "g5_dip_ratio": -0.253,
+        "cushion_ratio": 0.515,
+        "s_arc_harmony": 0.773,
+        "arc_kappa_ratio": 0.84,
+        "v20_accel": 1.269,
+        "t_start_idx": 3724,
+        "t5p_idx": 3728,
+        "t0_idx": 3723,
+        "tp_idx": 3732,
+        "tb_idx": 3737,
+        "trigger_j_idx": 3737,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_41_GFEX_lc_15m_1793958300_long",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1793958300,
+      "direction": "long",
+      "pair_role": "[#41 · CROWN_BEST · tier2_ma35_deduct · MA5-10-20-35 · 碳酸锂 15m 多] 传导分=82.5 | 1-1=7K 1-2=5K L2=4K (总16K) | MA5回踩=-0.33 留白=0.40 | S曲率和弦=0.71",
+      "entry_price": 93374.0,
+      "sl_price": 89050.0,
+      "risk_points": 4324.0,
+      "tick_size": 50.0,
+      "stop_ticks": 86.48,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1793871900,
+          "end_time": 1793958300,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1793871900,
+          "end_time": 1793958300,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1793871900,
+          "end_time": 1793958300,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1793871900,
+          "end_time": 1793958300,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 82.5,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_ma35_deduct",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 7,
+        "L1_2_bars": 5,
+        "L1_bars": 12,
+        "L2_bars": 4,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.33,
+        "g5_dip_ratio": -0.326,
+        "cushion_ratio": 0.402,
+        "s_arc_harmony": 0.711,
+        "arc_kappa_ratio": 1.04,
+        "v20_accel": 1.368,
+        "t_start_idx": 8378,
+        "t5p_idx": 8384,
+        "t0_idx": 8381,
+        "tp_idx": 8389,
+        "tb_idx": 8393,
+        "trigger_j_idx": 8393,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_42_CZCE_OI_10m_1781601000_short",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜油",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1781601000,
+      "direction": "short",
+      "pair_role": "[#42 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 菜油 10m 空] 传导分=81.6 | 1-1=7K 1-2=5K L2=4K (总16K) | MA5回踩=-0.08 留白=0.49 | S曲率和弦=0.67",
+      "entry_price": 9761.0,
+      "sl_price": 9813.0,
+      "risk_points": 52.0,
+      "tick_size": 1.0,
+      "stop_ticks": 52.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1781534400,
+          "end_time": 1781601000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1781534400,
+          "end_time": 1781601000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1781534400,
+          "end_time": 1781601000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1781534400,
+          "end_time": 1781601000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 81.6,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 7,
+        "L1_2_bars": 5,
+        "L1_bars": 12,
+        "L2_bars": 4,
+        "L_total_bars": 16,
+        "ratio_2_1": 0.33,
+        "g5_dip_ratio": -0.077,
+        "cushion_ratio": 0.488,
+        "s_arc_harmony": 0.674,
+        "arc_kappa_ratio": 1.03,
+        "v20_accel": 1.372,
+        "t_start_idx": 4787,
+        "t5p_idx": 4793,
+        "t0_idx": 4790,
+        "tp_idx": 4798,
+        "tb_idx": 4802,
+        "trigger_j_idx": 4802,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_43_CFFEX_IM_120m_1781172000_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "中证1000",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1781172000,
+      "direction": "short",
+      "pair_role": "[#43 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 中证1000 120m 空] 传导分=81.3 | 1-1=6K 1-2=5K L2=4K (总15K) | MA5回踩=-0.29 留白=0.50 | S曲率和弦=0.78",
+      "entry_price": 7888.7,
+      "sl_price": 8019.6,
+      "risk_points": 130.9,
+      "tick_size": 0.2,
+      "stop_ticks": 654.5,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1780668000,
+          "end_time": 1781172000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1780668000,
+          "end_time": 1781172000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1780668000,
+          "end_time": 1781172000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1780668000,
+          "end_time": 1781172000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 81.3,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 4,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.36,
+        "g5_dip_ratio": -0.291,
+        "cushion_ratio": 0.496,
+        "s_arc_harmony": 0.777,
+        "arc_kappa_ratio": 1.27,
+        "v20_accel": 1.292,
+        "t_start_idx": 3743,
+        "t5p_idx": 3748,
+        "t0_idx": 3743,
+        "tp_idx": 3753,
+        "tb_idx": 3757,
+        "trigger_j_idx": 3757,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_44_SHFE_br_10m_1792014000_short",
+      "symbol": "KQ.i@SHFE.br",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "name": "丁二烯胶",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1792014000,
+      "direction": "short",
+      "pair_role": "[#44 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 丁二烯胶 10m 空] 传导分=81.3 | 1-1=6K 1-2=5K L2=4K (总15K) | MA5回踩=-0.08 留白=0.59 | S曲率和弦=0.75",
+      "entry_price": 15732.0,
+      "sl_price": 15950.0,
+      "risk_points": 218.0,
+      "tick_size": 5.0,
+      "stop_ticks": 43.6,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1791976800,
+          "end_time": 1792014000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1791976800,
+          "end_time": 1792014000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1791976800,
+          "end_time": 1792014000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1791976800,
+          "end_time": 1792014000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 81.3,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 4,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.36,
+        "g5_dip_ratio": -0.08,
+        "cushion_ratio": 0.593,
+        "s_arc_harmony": 0.754,
+        "arc_kappa_ratio": 1.25,
+        "v20_accel": 1.122,
+        "t_start_idx": 7542,
+        "t5p_idx": 7547,
+        "t0_idx": 7543,
+        "tp_idx": 7552,
+        "tb_idx": 7556,
+        "trigger_j_idx": 7556,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_45_SHFE_ni_10m_1778595600_short",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "沪镍",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1778595600,
+      "direction": "short",
+      "pair_role": "[#45 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 沪镍 10m 空] 传导分=80.6 | 1-1=6K 1-2=5K L2=4K (总15K) | MA5回踩=-0.12 留白=0.59 | S曲率和弦=0.61",
+      "entry_price": 145677.0,
+      "sl_price": 146630.0,
+      "risk_points": 953.0,
+      "tick_size": 10.0,
+      "stop_ticks": 95.3,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1778579400,
+          "end_time": 1778595600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1778579400,
+          "end_time": 1778595600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1778579400,
+          "end_time": 1778595600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1778579400,
+          "end_time": 1778595600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 80.6,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 4,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.36,
+        "g5_dip_ratio": -0.118,
+        "cushion_ratio": 0.593,
+        "s_arc_harmony": 0.606,
+        "arc_kappa_ratio": 0.64,
+        "v20_accel": 1.214,
+        "t_start_idx": 2562,
+        "t5p_idx": 2567,
+        "t0_idx": 2562,
+        "tp_idx": 2572,
+        "tb_idx": 2576,
+        "trigger_j_idx": 2576,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_46_SHFE_ao_10m_1787008800_short",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1787008800,
+      "direction": "short",
+      "pair_role": "[#46 · CROWN_BEST · tier2_ma35_deduct · MA5-10-20-35 · 氧化铝 10m 空] 传导分=79.8 | 1-1=5K 1-2=5K L2=5K (总15K) | MA5回踩=-0.14 留白=0.37 | S曲率和弦=0.63",
+      "entry_price": 2700.0,
+      "sl_price": 2706.0,
+      "risk_points": 6.0,
+      "tick_size": 1.0,
+      "stop_ticks": 6.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1787000400,
+          "end_time": 1787008800,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1787000400,
+          "end_time": 1787008800,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1787000400,
+          "end_time": 1787008800,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1787000400,
+          "end_time": 1787008800,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 79.8,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_ma35_deduct",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 5,
+        "L1_bars": 10,
+        "L2_bars": 5,
+        "L_total_bars": 15,
+        "ratio_2_1": 0.5,
+        "g5_dip_ratio": -0.137,
+        "cushion_ratio": 0.37,
+        "s_arc_harmony": 0.634,
+        "arc_kappa_ratio": 0.67,
+        "v20_accel": 1.349,
+        "t_start_idx": 5752,
+        "t5p_idx": 5756,
+        "t0_idx": 5754,
+        "tp_idx": 5761,
+        "tb_idx": 5766,
+        "trigger_j_idx": 5766,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_47_DCE_jm_120m_1778796000_short",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1778796000,
+      "direction": "short",
+      "pair_role": "[#47 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 焦煤 120m 空] 传导分=79.3 | 1-1=5K 1-2=6K L2=6K (总17K) | MA5回踩=-0.18 留白=0.26 | S曲率和弦=0.68",
+      "entry_price": 1254.7,
+      "sl_price": 1272.5,
+      "risk_points": 17.8,
+      "tick_size": 0.5,
+      "stop_ticks": 35.6,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1778580000,
+          "end_time": 1778796000,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1778580000,
+          "end_time": 1778796000,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1778580000,
+          "end_time": 1778796000,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1778580000,
+          "end_time": 1778796000,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 79.3,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 6,
+        "L1_bars": 11,
+        "L2_bars": 6,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.55,
+        "g5_dip_ratio": -0.181,
+        "cushion_ratio": 0.263,
+        "s_arc_harmony": 0.683,
+        "arc_kappa_ratio": 0.46,
+        "v20_accel": 1.15,
+        "t_start_idx": 7433,
+        "t5p_idx": 7437,
+        "t0_idx": 7435,
+        "tp_idx": 7443,
+        "tb_idx": 7449,
+        "trigger_j_idx": 7449,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_48_DCE_lh_10m_1789463400_short",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "生猪",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1789463400,
+      "direction": "short",
+      "pair_role": "[#48 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 生猪 10m 空] 传导分=78.9 | 1-1=5K 1-2=5K L2=4K (总14K) | MA5回踩=-0.16 留白=0.62 | S曲率和弦=0.50",
+      "entry_price": 11873.0,
+      "sl_price": 12015.0,
+      "risk_points": 142.0,
+      "tick_size": 5.0,
+      "stop_ticks": 28.4,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1789383600,
+          "end_time": 1789463400,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1789383600,
+          "end_time": 1789463400,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1789383600,
+          "end_time": 1789463400,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1789383600,
+          "end_time": 1789463400,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 78.9,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 5,
+        "L1_2_bars": 5,
+        "L1_bars": 10,
+        "L2_bars": 4,
+        "L_total_bars": 14,
+        "ratio_2_1": 0.4,
+        "g5_dip_ratio": -0.163,
+        "cushion_ratio": 0.618,
+        "s_arc_harmony": 0.499,
+        "arc_kappa_ratio": 1.74,
+        "v20_accel": 2.335,
+        "t_start_idx": 7329,
+        "t5p_idx": 7333,
+        "t0_idx": 7331,
+        "tp_idx": 7338,
+        "tb_idx": 7341,
+        "trigger_j_idx": 7342,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_49_SHFE_sp_15m_1785446100_short",
+      "symbol": "KQ.i@SHFE.sp",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "name": "纸浆",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1785446100,
+      "direction": "short",
+      "pair_role": "[#49 · CROWN_BEST · tier2_ma35_deduct · MA5-10-20-35 · 纸浆 15m 空] 传导分=78.8 | 1-1=6K 1-2=5K L2=6K (总17K) | MA5回踩=-0.07 留白=0.52 | S曲率和弦=0.76",
+      "entry_price": 4750.0,
+      "sl_price": 4792.0,
+      "risk_points": 42.0,
+      "tick_size": 2.0,
+      "stop_ticks": 21.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1785402000,
+          "end_time": 1785446100,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1785402000,
+          "end_time": 1785446100,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1785402000,
+          "end_time": 1785446100,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1785402000,
+          "end_time": 1785446100,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 78.8,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_ma35_deduct",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 6,
+        "L1_2_bars": 5,
+        "L1_bars": 11,
+        "L2_bars": 6,
+        "L_total_bars": 17,
+        "ratio_2_1": 0.55,
+        "g5_dip_ratio": -0.073,
+        "cushion_ratio": 0.519,
+        "s_arc_harmony": 0.764,
+        "arc_kappa_ratio": 1.11,
+        "v20_accel": 1.118,
+        "t_start_idx": 7103,
+        "t5p_idx": 7108,
+        "t0_idx": 7104,
+        "tp_idx": 7113,
+        "tb_idx": 7119,
+        "trigger_j_idx": 7119,
+        "R": null
+      },
+      "positions": []
+    },
+    {
+      "signal_id": "V42_RELAY_10_20_35_50_SHFE_ao_60m_1764669600_short",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1764669600,
+      "direction": "short",
+      "pair_role": "[#50 · CROWN_BEST · tier2_fast_turn · MA5-10-20-35 · 氧化铝 60m 空] 传导分=76.0 | 1-1=9K 1-2=4K L2=6K (总19K) | MA5回踩=-0.31 留白=0.33 | S曲率和弦=0.54",
+      "entry_price": 2707.0,
+      "sl_price": 2735.0,
+      "risk_points": 28.0,
+      "tick_size": 1.0,
+      "stop_ticks": 28.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35
+        ]
+      },
+      "machine_pens": [
+        {
+          "period": 5,
+          "start_time": 1764324000,
+          "end_time": 1764669600,
+          "role": "ultra_fast_lead"
+        },
+        {
+          "period": 10,
+          "start_time": 1764324000,
+          "end_time": 1764669600,
+          "role": "pullback_end_evidence"
+        },
+        {
+          "period": 20,
+          "start_time": 1764324000,
+          "end_time": 1764669600,
+          "role": "trend_context"
+        },
+        {
+          "period": 35,
+          "start_time": 1764324000,
+          "end_time": 1764669600,
+          "role": "macro_carrier"
+        }
+      ],
+      "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+      "metrics": {
+        "strategy_id": "V4.2双反向弯弧S曲率 (MA5-10-20-35)",
+        "grade": "CROWN_BEST",
+        "is_crown_best": true,
+        "is_wave_cascade": true,
+        "relay_score": 76.0,
+        "stage3_mode": "tiered_adaptive",
+        "stage3_trigger": "tier2_fast_turn",
+        "triad_fms": [
+          10,
+          20,
+          35
+        ],
+        "aux_periods": [
+          3,
+          5
+        ],
+        "L1_1_bars": 9,
+        "L1_2_bars": 4,
+        "L1_bars": 13,
+        "L2_bars": 6,
+        "L_total_bars": 19,
+        "ratio_2_1": 0.46,
+        "g5_dip_ratio": -0.311,
+        "cushion_ratio": 0.328,
+        "s_arc_harmony": 0.543,
+        "arc_kappa_ratio": 0.48,
+        "v20_accel": 1.301,
+        "t_start_idx": 5273,
+        "t5p_idx": 5281,
+        "t0_idx": 5278,
+        "tp_idx": 5285,
+        "tb_idx": 5291,
+        "trigger_j_idx": 5291,
+        "R": null
+      },
+      "positions": []
+    }
+  ]
+}

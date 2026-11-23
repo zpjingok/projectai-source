@@ -1757,6 +1757,9 @@ class ModelReview:
             raise ValueError("invalid research queue id")
         p = self._rq_dir() / f"{queue_id}.json"
         if not p.is_file():
+            backup = Path(self.research_root) / MR_DIRNAME / ".backup_research_queues" / f"{queue_id}.json"
+            if backup.is_file():
+                return backup
             raise FileNotFoundError(f"research queue not found: {queue_id}")
         return p
 
@@ -1900,7 +1903,16 @@ class ModelReview:
             "risk_points": risk,
             "strategies": [strat],
             "strategy_tag": strat,
-            "machine_pens": [],
+            "machine_pens": [
+                {
+                    "period": int(p["period"]),
+                    "start_time": int(p["start_time"]),
+                    "end_time": int(p["end_time"]),
+                    "role": str(p.get("role") or p.get("semantic_role") or "unclassified"),
+                }
+                for p in (sig.get("machine_pens") or (sig.get("prefilled_sample_draft") or {}).get("ma_segments") or [])
+                if isinstance(p, dict) and p.get("period") is not None and p.get("start_time") is not None and p.get("end_time") is not None
+            ],
         }
         return {
             "version": {"id": f"rq_{queue_id}", "label": str(data.get("title") or queue_id)},

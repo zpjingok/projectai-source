@@ -1195,6 +1195,7 @@
       if (qSel) {
         if (state.favoriteOpening || state.loadingId || state.saving) { qSel.value = state.queueSource; toast('当前操作尚未完成，请稍后再切换'); return; }
         state.queueSource = qSel.value || 'live';
+        prefetched.clear();
         state.filters.track = 'all';
         state.filters.symbol = 'all';
         state.filters.win = isResearchQueue() ? 'all' : '7d';
