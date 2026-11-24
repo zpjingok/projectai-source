@@ -81,13 +81,18 @@ def _sync_exit_forward_archive(
             if e_close < FORWARD_FREEZE_TS or e_close > max_bar_close_ts:
                 continue
             old_closed = (old_t.get("status") == "CLOSED") and (int(old_t.get("exit_close_ts") or 0) <= max_bar_close_ts)
-            if sig_id not in by_id or old_closed:
+            if old_closed:
                 by_id[sig_id] = old_t
         tr_list[:] = sorted(by_id.values(), key=lambda x: int(x["entry_close_ts"]))
+        new_arch = {
+            sig_id: old_t
+            for sig_id, old_t in s_arch.items()
+            if old_t.get("status") == "CLOSED" and int(old_t.get("entry_close_ts") or 0) >= FORWARD_FREEZE_TS
+        }
         for t in tr_list:
             if int(t["entry_close_ts"]) >= FORWARD_FREEZE_TS:
-                s_arch[str(t["signal_id"])] = t
-        schemes_arch[code] = s_arch
+                new_arch[str(t["signal_id"])] = t
+        schemes_arch[code] = new_arch
 
     arch["updated_at"] = dt.datetime.now(BJ).isoformat(timespec="seconds")
     _atomic_write_json(arch_path, arch)

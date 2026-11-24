@@ -1,0 +1,286 @@
+{
+  "branch": "exits/ma5_exhaust",
+  "schema": "samples_pool/v1",
+  "description": "TS_MA5_Exhaust & Unified_Exhaust_FSM(5,10) 双层衰减/假突破离场与防追单分支样本池（只增不删，D-77）。",
+  "source_runs": [
+    "2026-11-21_167_ts_ma5_exhaust_exit_r1_ag_explore",
+    "2026-11-22_174_ma510_decay_fsm_exit_r1_ag_explore",
+    "2026-11-23_188_unified_exhaust_fsm_exit_r1_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0013/S-0551",
+      "contract": "tianqin:KQ.i@SHFE.sp",
+      "tf": "30m",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], box=[0], S3=True, tier=S4_HARD (B1_TSReject+B4_revBody)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "TS 二波反弹后反转吞没实体离场；box_rel_start=-5，post_5bar_rev_atr=+1.09 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0561",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "1d",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], box=[0], S3=True, tier=S4_HARD (B5_FlatStall)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "TS 假突破后双线水平贴近粘滞停顿离场；Run188 队列锚点1；box_rel_start=-10，post_5bar=+0.54 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0563",
+      "contract": "tianqin:KQ.i@SHFE.ru",
+      "tf": "5m",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], box=[0], S3=True, tier=S4_TS_REJECT (B1_TSReject)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "TS 二波反弹轻破前极后长影拒绝（弱档提醒，保留 S3）；box_rel_start=-13，post_5bar=+1.4 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0564",
+      "contract": "tianqin:KQ.i@SHFE.ru",
+      "tf": "5m",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[-3], box=[-7, -3], S3=True, tier=S4_HARD (B2_vgTurn+B3_v5Turn)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "均线张口拐头减薄与快线转折离场；box_rel_start=-10，post_5bar=+0.72 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0565",
+      "contract": "tianqin:KQ.i@SHFE.ru",
+      "tf": "5m",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], box=[0], S3=True, tier=S4_TS_REJECT (B1_TSReject)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "TS 拒绝反抽结构（2026-11-19 09:35）；box_rel_start=-13，post_5bar=+1.4 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0567",
+      "contract": "tianqin:KQ.i@CZCE.SA",
+      "tf": "15m",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[-2, 2], box=[-2, 2], S3=True, tier=S4_HARD (B1_TSReject, B3_v5Turn)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "TS 拒抽叠快线拐头衰减（atr_ticks_at_exit=3.86，纯几何基准下命中）；box_rel_start=-13，post_5bar=+1.81 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0572",
+      "contract": "tianqin:KQ.i@SHFE.sp",
+      "tf": "15m",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[1], box=[-11, 1], S3=True, tier=S4_TS_REJECT (B1_TSReject)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "带状窗口边缘 TS 假破拒绝；box_rel_start=-12，post_5bar=+3.56 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0579",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "1d",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[2], box=[-4, 2], S3=True, tier=S4_HARD (B1_TSReject+B3_v5Turn)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "大日线先拉强回调后二波 TS+快线拐头；box_rel_start=-8，post_5bar=+2.46 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0580",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "1d",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[1], box=[-5, 1], S3=True, tier=S4_HARD (B1_TSReject+B3_v5Turn)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "日线二波衰减区间延续确认；box_rel_start=-8，post_5bar=+1.96 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0617",
+      "contract": "tianqin:KQ.i@DCE.lh",
+      "tf": "30m",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], box=[0], S3=True, tier=S4_TS_REJECT (B1_TSReject)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "大回调后二波假破前极拒绝；box_rel_start=-11，post_5bar=+2.25 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0618",
+      "contract": "tianqin:KQ.i@DCE.lh",
+      "tf": "30m",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[], box=[-6], S3=False, tier=S4_HARD (B4_revBody)",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "note": "大箱体内（box_rel_start=-11）先发反转实体于 -6 触发（见 blocked_misses 口径备注），post_5bar=+1.38 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0711",
+      "contract": "mt4:OILUSD",
+      "tf": "1w",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[-1], box=[-1], S3=True, tier=S4_HARD (B5_FlatStall)",
+      "source": "STR-V2-0013 (Turtle-Soup · ZPJ 新增 MT4 标杆)",
+      "note": "大周期 1w 滞涨平贴双线停顿（M2/M3 均漏）；box_rel_start=-12，post_5bar=+2.04 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0712",
+      "contract": "mt4:OILUSD",
+      "tf": "2d",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[1], box=[1], S3=True, tier=S4_HARD (B1_TSReject+B4_revBody)",
+      "source": "STR-V2-0013 (Turtle-Soup · ZPJ 新增 MT4 标杆)",
+      "note": "2d 先急涨深回调后二波 TS+实体反转；box_rel_start=-14，post_5bar=+2.12 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0713",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "1d",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[2], box=[-5, 2], S3=True, tier=S4_HARD (B1_TSReject+B3_v5Turn+B4_revBody)",
+      "source": "STR-V2-0013 (Turtle-Soup · ZPJ 新增)",
+      "note": "日线深度回调二波假破+实体+快线同拐三共振；box_rel_start=-16，post_5bar=+2.48 ATR"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0714",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "1d",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], box=[-18, 0], S3=True, tier=S4_TS_REJECT (B1_TSReject)",
+      "source": "STR-V2-0013 (Turtle-Soup · ZPJ 新增)",
+      "note": "宽框日线二波假破拒绝且无传统 ribbon 收口（M2/M3 均漏）；Run188 队列锚点2；box_rel_start=-19，post_5bar=+1.35 ATR"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_1_SA_15m",
+      "contract": "tianqin:KQ.i@CZCE.SA",
+      "tf": "15m",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], S3=True, tier=S4_HARD (B2_vgTurn+B3_v5Turn)",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "note": "多头 A 型双峰萎缩后张口+快线同拐；Run188 队列锚点3；post_5bar=+3.44 ATR"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_2_SH_120m",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "120m",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], S3=True, tier=S4_HARD (B1_TSReject+B2_vgTurn+B3_v5Turn+B4_revBody)",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "note": "空头深收口+大阳反包四分支共振（M3 漏）；Run188 队列锚点4；post_5bar=+1.33 ATR"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_3_SH701_60m",
+      "contract": "tianqin:CZCE.SH701",
+      "tf": "60m",
+      "dir": "short",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], S3=True, tier=S4_HARD (B2_vgTurn)",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "note": "空头 60m 双峰开口拐头（M3 漏）；post_5bar=+2.33 ATR"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_4_OI_15m",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "15m",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[-3, 1], S3=True, tier=S4_HARD (B1_TSReject, B3_v5Turn)",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "note": "多头 15m 缩口贴行拐头并在 [-3, 1] 连续覆盖（M3 漏）；post_5bar=+2.73 ATR"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_5_SN_1d",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "1d",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], S3=True, tier=S4_HARD (B1_TSReject+B2_vgTurn+B3_v5Turn+B4_revBody)",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "note": "日线大波段顶端四分支同震离场确认（M3 漏）；post_5bar=+2.03 ATR"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ORAL_6_OILUSD_120m",
+      "contract": "mt4:OILUSD",
+      "tf": "120m",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], S3=True, tier=S4_HARD (B4_revBody)",
+      "source": "14c53810 口述标杆 (ZPJ)",
+      "note": "MT4 原油 120m 假突破大阴衰减实体反转（M3 漏）；post_5bar=+0.69 ATR"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ORAL_7_JM_15m",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[0], S3=True, tier=S4_TS_REJECT (B1_TSReject)",
+      "source": "14c53810 口述标杆 (ZPJ)",
+      "note": "焦煤 15m 带状减薄后 TS 拒绝触发（M3 漏）；post_5bar=+1.89 ATR"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ORAL_8_USDCNH_10m",
+      "contract": "mt4:USDCNH",
+      "tf": "10m",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "v2_hits": "win=[-1], S3=True, tier=S4_HARD (B2_vgTurn) [tick=0.0]",
+      "source": "14c53810 口述标杆 (ZPJ)",
+      "note": "MT4 外汇 10m 短波二段减速（M2/M3 均漏；见 blocked_misses ATR tick 边界备注）；post_5bar=+1.54 ATR"
+    }
+  ],
+  "blocked_misses": [
+    {
+      "sample_id": "STR-V2-0013/S-0618",
+      "contract": "tianqin:KQ.i@DCE.lh",
+      "tf": "30m",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "block_reason": "Missed strict [-3, +2] window around box end because B4_revBody already triggered early at -6 inside its [-11..0] sample box (and reset FSM to S0_IDLE); hit under box+2 criterion."
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ORAL_8_USDCNH_10m",
+      "contract": "mt4:USDCNH",
+      "tf": "10m",
+      "dir": "long",
+      "scale_bucket": "5_10",
+      "block_reason": "Filtered when min_atr_ticks=6.0 readability floor is enforced because ATR14 is ~4 ticks on USDCNH 10m; hits at -1 (B2_vgTurn) under pure geometric evaluation tick=0.0."
+    }
+  ],
+  "hard_negatives": [
+    "R167_TSExit_GFEX_lc_2d_1770163200_long"
+  ],
+  "hard_negative_notes": {
+    "R167_TSExit_GFEX_lc_2d_1770163200_long": "Run 167 #13 (judgment=not_sure): lagging re-fire after breakdown past MA10; verified card13_hit_j0=False in Run 188 (nearby valid offsets [-4, 2] only)."
+  },
+  "excluded_soft_deleted": [
+    "STR-V2-0013/S-0595"
+  ],
+  "locked_sensor_module": {
+    "run_id": 188,
+    "path": "quant_lib/exits/ma5_exhaust/v2_unified_fsm.py",
+    "source_run_path": "e08_backtest/runs/2026-11-23_188_unified_exhaust_fsm_exit_r1_ag_explore/unified_exhaust_fsm.py",
+    "source_sha12": "5d39138ca829",
+    "entry": "scan_unified_exhaust_fsm / extract_decay_zone_mask",
+    "status": "Stage-1 24-card blind review visually approved by ZPJ on 2026-11-23; not mounted to live_monitor/ yet"
+  }
+}

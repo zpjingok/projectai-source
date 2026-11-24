@@ -2,8 +2,8 @@
   "schema": "continuous-sample-index/v1",
   "strategy_id": "STR-V2-0014",
   "storage_epoch": "e1de0a9af0354694a5a6d235c2c08352",
-  "refreshed_at": "2026-11-23T15:31:42.786309Z",
-  "sample_count": 61,
+  "refreshed_at": "2026-11-24T14:40:52.026675Z",
+  "sample_count": 62,
   "samples": [
     {
       "id": "S-0001",
@@ -5593,6 +5593,72 @@
           "end_time": 1787648400,
           "bar_count": 38,
           "completed_bar_count": 38,
+          "selection": "frozen_row_positions"
+        }
+      ],
+      "state_availability": "available_at_cutoff",
+      "warning_type": null,
+      "intent": null,
+      "event_id": "",
+      "looked_at": [],
+      "measurements_summary": {
+        "status": "unknown",
+        "reference_leg_status": "unknown",
+        "items_count": 0
+      }
+    },
+    {
+      "id": "S-0720",
+      "revision": 1,
+      "purpose": "exit",
+      "main_judgment_time": null,
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "timeframe": "10m",
+      "dataset_id": "tianqin:KQ.i@DCE.p:10m:3628fb6abdf54a89947c",
+      "sample_path": "系统记录/samples/S-0720.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-da0c8744-cd1b-4bae-832f-6da699309adb",
+          "period": 10,
+          "start_time": 1795513800,
+          "end_time": 1795527600,
+          "semantic_role": "post_entry_evolution"
+        }
+      ],
+      "exit_review_evidence_path": "系统记录/samples/exit-review-evidence/S-0720.r000001.json",
+      "post_entry_evolution_evidence_path": "系统记录/samples/exit-review-evidence/S-0720.r000001.json",
+      "post_entry_evolution": {
+        "state": "adverse",
+        "direction_mode": "manual",
+        "direction_basis": {
+          "source": "manual",
+          "time": null,
+          "fast_period": null,
+          "slow_period": null
+        },
+        "linked_entry": null,
+        "overall_range": {
+          "start_time": 1795513800,
+          "end_time": 1795527600
+        },
+        "evidence_cutoff": 1795527600
+      },
+      "direction": "short",
+      "automatic_intervals": [
+        {
+          "role": "before",
+          "start_time": 1795471200,
+          "end_time": 1795513200,
+          "bar_count": 11,
+          "completed_bar_count": 11,
+          "selection": "frozen_row_positions"
+        },
+        {
+          "role": "after",
+          "start_time": 1795513800,
+          "end_time": 1795527600,
+          "bar_count": 11,
+          "completed_bar_count": 11,
           "selection": "frozen_row_positions"
         }
       ],

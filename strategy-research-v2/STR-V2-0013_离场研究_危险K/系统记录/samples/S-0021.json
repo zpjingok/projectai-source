@@ -16,9 +16,9 @@
   "entry_price_mode": "close",
   "exit_ma": null,
   "exit_candles": {
-    "start_time": 1793365200,
+    "start_time": 1793307600,
     "end_time": 1793394000,
-    "low": 16789,
+    "low": 16587,
     "high": 17260,
     "note": ""
   },
@@ -79,7 +79,8 @@
   "research_meta": {
     "family": "",
     "groups": [
-      "K3"
+      "K3",
+      "Turtle-Soup"
     ],
     "main_ma": [],
     "aux_ma": [],
@@ -124,10 +125,10 @@
   "conflicts": [],
   "id": "S-0021",
   "strategy_id": "STR-V2-0013",
-  "revision": 2,
+  "revision": 4,
   "deleted": false,
   "created_at": "2026-11-02T16:09:34.092767Z",
-  "updated_at": "2026-11-15T10:10:27.644994Z",
+  "updated_at": "2026-11-24T16:05:13.714436Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_KQ.i@SHFE.br_60m_eb65d969d82206511122-44e444d28b4d926898262712.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
@@ -153,6 +154,63 @@
             "family": "",
             "groups": [
               "K3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-24T16:03:26.797243Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "exit_candles",
+          "old": {
+            "start_time": 1793365200,
+            "end_time": 1793394000,
+            "low": 16789,
+            "high": 17260,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1793307600,
+            "end_time": 1793394000,
+            "low": 16587,
+            "high": 17260,
+            "note": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "confirmed_at": "2026-11-24T16:05:13.714409Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K3",
+              "Turtle-Soup"
             ],
             "main_ma": [],
             "aux_ma": [],

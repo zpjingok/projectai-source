@@ -16,9 +16,9 @@
   "entry_price_mode": "close",
   "exit_ma": null,
   "exit_candles": {
-    "start_time": 1789047900,
+    "start_time": 1788989400,
     "end_time": 1789074000,
-    "low": 1998,
+    "low": 1981,
     "high": 2047,
     "note": ""
   },
@@ -89,7 +89,8 @@
   "research_meta": {
     "family": "",
     "groups": [
-      "K>3"
+      "K>3",
+      "Turtle-Soup"
     ],
     "main_ma": [],
     "aux_ma": [],
@@ -122,8 +123,8 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": false,
-    "policy": "session_groups_from_15m_x2",
     "parent_dataset_id": "tianqin:KQ.i@CZCE.SH:15m:25d28175ea756fbc02b5",
+    "policy": "session_groups_from_15m_x2",
     "series_kind": "weighted_index"
   },
   "review_flags": [
@@ -134,12 +135,63 @@
   "conflicts": [],
   "id": "S-0465",
   "strategy_id": "STR-V2-0013",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-11-16T21:50:14.342115Z",
-  "updated_at": "2026-11-16T21:50:14.342115Z",
+  "updated_at": "2026-11-24T15:55:36.083348Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_KQ.i@CZCE.SH_s30m_f2f83e897aeb5b6740d3-8bb45ab186a74535522dec50.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-24T15:55:36.083336Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K>3",
+              "Turtle-Soup"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        },
+        {
+          "field": "exit_candles",
+          "old": {
+            "start_time": 1789047900,
+            "end_time": 1789074000,
+            "low": 1998,
+            "high": 2047,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1788989400,
+            "end_time": 1789074000,
+            "low": 1981,
+            "high": 2047,
+            "note": ""
+          }
+        }
+      ]
+    }
+  ]
 }

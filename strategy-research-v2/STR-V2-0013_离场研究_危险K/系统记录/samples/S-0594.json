@@ -16,13 +16,13 @@
   "entry_price_mode": "close",
   "exit_ma": null,
   "exit_candles": {
-    "start_time": 1766707200,
-    "end_time": 1768435200,
-    "low": 116234,
-    "high": 174189,
+    "start_time": 1764806400,
+    "end_time": 1766707200,
+    "low": 91044,
+    "high": 134629,
     "note": ""
   },
-  "exit_time": 1768435200,
+  "exit_time": 1766707200,
   "exit_price_mode": "close",
   "direction": "long",
   "category": "pending",
@@ -109,7 +109,7 @@
   },
   "storage_generation": "v2",
   "entry_price": null,
-  "exit_price": 146674.0,
+  "exit_price": 119324.0,
   "entry_feature_cutoff": null,
   "exit_feature_cutoff": "decision_bar_close",
   "feature_cutoff": null,
@@ -122,10 +122,10 @@
   ],
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
-    "native": false,
-    "policy": "trading_day_groups_from_1d_2d",
     "anchor": "2015-01-05",
+    "native": false,
     "parent_dataset_id": "tianqin:KQ.i@GFEX.lc:1d:a713d0abdfbc3d9142a4",
+    "policy": "trading_day_groups_from_1d_2d",
     "series_kind": "weighted_index"
   },
   "review_flags": [
@@ -136,12 +136,44 @@
   "conflicts": [],
   "id": "S-0594",
   "strategy_id": "STR-V2-0013",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-11-19T04:47:06.160373Z",
-  "updated_at": "2026-11-19T04:47:06.160373Z",
+  "updated_at": "2026-11-24T15:52:08.209074Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_KQ.i@GFEX.lc_2d_97126aeaa4ed9662600b-6b28ec8dc8158731be170086.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-24T15:52:08.208790Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "exit_candles",
+          "old": {
+            "start_time": 1766707200,
+            "end_time": 1768435200,
+            "low": 116234,
+            "high": 174189,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1764806400,
+            "end_time": 1766707200,
+            "low": 91044,
+            "high": 134629,
+            "note": ""
+          }
+        },
+        {
+          "field": "exit_time",
+          "old": 1768435200,
+          "new": 1766707200
+        }
+      ]
+    }
+  ]
 }

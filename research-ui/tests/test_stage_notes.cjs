@@ -70,6 +70,8 @@ drag(30,60,40,120);
 assert.equal(state.mode,'process-stage','mode stays process-stage after drawing second stage');
 assert.equal(state.draft.process_stages.length,3,'third placeholder stage is created');
 assert.ok(state.draft.process_stages[1].box,'second stage box saved');
+assert.equal(state.draft.process_stages[1].box.high,20,'second stage high takes its own bar high (20 > 18)');
+assert.equal(state.draft.process_stages[1].box.low,5,'second stage low adapts to first stage low (5 < 9)');
 
 assert.equal(ui.handleEscapeShortcut({key:'Escape',preventDefault(){},target:{tagName:'BODY'}}),true,'Esc exits process-stage');
 assert.equal(state.mode,null,'mode cleared on Esc');

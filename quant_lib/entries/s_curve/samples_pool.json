@@ -1,0 +1,671 @@
+{
+  "branch": "entries/s_curve",
+  "schema": "samples_pool/v1",
+  "description": "S curve 入场家族（10-20-35 / 5-10-20 F3/F4 纯 SMA 与三线 S 弯接力/过拟合审计后评分）累计样本池（只增不删）。",
+  "source_runs": [
+    "2026-11-21_171_duckhead_f3_f4_r1_ag_explore",
+    "2026-11-22_173_duckhead_f3_f4_ablation_ag_explore",
+    "2026-11-23_189_scurve_3branch_ablation_ag_explore",
+    "e08_backtest/runs/ma_v4_7_rounded_turn_branch_package",
+    "2026-11-24_196_scurve_dual_track_engine_v2_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0005",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "240m",
+      "dir": "long",
+      "v2_hits": "dj=0:T1+T2",
+      "tags": [
+        "All12",
+        "Named11"
+      ],
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0585",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "s120m",
+      "dir": "long",
+      "v2_hits": "dj=0:T1+T2",
+      "tags": [
+        "Named11"
+      ],
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0607",
+      "contract": "KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "long",
+      "v2_hits": "dj=0:T2",
+      "tags": [
+        "Named11"
+      ],
+      "note": "Counter-macro (MA60..300 down); needs fast exit after MFE",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0613",
+      "contract": "mt4:OILUSD",
+      "tf": "5m",
+      "dir": "short",
+      "v2_hits": "dj=0:T2",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0649",
+      "contract": "CZCE.SA701",
+      "tf": "s30m",
+      "dir": "short",
+      "v2_hits": "dj=0:T1",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0660",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "s60m",
+      "dir": "short",
+      "v2_hits": "dj=0:T2",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0475",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "2d",
+      "dir": "short",
+      "v2_hits": "dj=-7:T1",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0479",
+      "contract": "mt4:OILUSD",
+      "tf": "240m",
+      "dir": "short",
+      "v2_hits": "dj=-5:T1+T2,-4:T2",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "s60m",
+      "dir": "long",
+      "v2_hits": "dj=0,1:T1+T2",
+      "tags": [
+        "Gold6",
+        "All12",
+        "Named11"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0622",
+      "contract": "SHFE.sp2701",
+      "tf": "3m",
+      "dir": "long",
+      "v2_hits": "dj=0:T1+T2,1:T2",
+      "tags": [
+        "Gold6",
+        "All12"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0060",
+      "contract": "CZCE.SA701",
+      "tf": "1d",
+      "dir": "short",
+      "v2_hits": "dj=0:T1+T2,1:T2",
+      "tags": [
+        "Gold6",
+        "All12"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0393",
+      "contract": "KQ.i@CFFEX.IM",
+      "tf": "60m",
+      "dir": "short",
+      "v2_hits": "dj=-1:T2,0:T1+T2,1:T2",
+      "tags": [
+        "Gold6",
+        "All12"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0654",
+      "contract": "mt4:XAUUSD",
+      "tf": "240m",
+      "dir": "short",
+      "v2_hits": "dj=0:T1+T2",
+      "tags": [
+        "Gold6",
+        "All12"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0494",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "s60m",
+      "dir": "short",
+      "v2_hits": "dj=-1:T1,0:T1+T2,1:T2",
+      "tags": [
+        "Gold6",
+        "All12"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0628",
+      "contract": "mt4:OILUSD",
+      "tf": "3m",
+      "dir": "short",
+      "v2_hits": "dj=0,2,5:T2",
+      "tags": [
+        "All12"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0623",
+      "contract": "KQ.i@CFFEX.IM",
+      "tf": "120m",
+      "dir": "short",
+      "v2_hits": "dj=0:T2,1:T1+T2,2:T2",
+      "tags": [
+        "All12"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0476",
+      "contract": "CZCE.SH701",
+      "tf": "2d",
+      "dir": "short",
+      "v2_hits": "dj=0:T2",
+      "tags": [
+        "All12"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0388",
+      "contract": "CZCE.OI701",
+      "tf": "s60m",
+      "dir": "short",
+      "v2_hits": "dj=0:T1+T2",
+      "tags": [
+        "All12"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0659",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "30m",
+      "dir": "short",
+      "v2_hits": "dj=0:T2",
+      "tags": [
+        "All12",
+        "Named11"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0086",
+      "contract": "CZCE.SA701",
+      "tf": "120m",
+      "dir": "long",
+      "v2_hits": "dj=-10:T2",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0641",
+      "contract": "CZCE.SA701",
+      "tf": "1d",
+      "dir": "short",
+      "v2_hits": "dj=0:T1+T2,1:T2",
+      "tags": [
+        "Named11"
+      ],
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0497",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "120m",
+      "dir": "long",
+      "v2_hits": "dj=-8:T2 (2025-11-13 08:00 UTC, MFE +5.86R), dj=-6:T2",
+      "note": "Covered early by Track2; user preferred symmetrical right-side 11-17 08:00 UTC missed (see known_missed_positives)",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0374",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "30m",
+      "dir": "long",
+      "v2_hits": "dj=-5:T1 (20_35_50 & 20_35_60)",
+      "note": "ma20 nice 弧度 (same 2025-10-22 wave as S-0376)",
+      "scale_bucket": "20_35_50_and_macro_scales"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0599",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "s30m",
+      "dir": "long",
+      "v2_hits": "dj=-4:T1 (20_35_50 & 20_35_60)",
+      "note": "Covered at dj=-4; dj=0 blocked by keep=0.57",
+      "scale_bucket": "20_35_50_and_macro_scales"
+    }
+  ],
+  "blocked_misses": [
+    {
+      "sample_id": "STR-V2-0012/S-0728",
+      "contract": "DCE.p2701",
+      "tf": "5m",
+      "dir": "long",
+      "block_reason": "MA10 stays straight/strong (crown_ratio > 0.80) while outer MA35 forms bottoming arc (-0.14->+0.23 ATR/bar) with MA5->10->20 sequential crossing; Track2 carrier rejects ms_gap_low_j",
+      "cluster_hint": "arc_ma35_seq_cross",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0600",
+      "contract": "SHFE.sp2701",
+      "tf": "5m",
+      "dir": "long",
+      "block_reason": "Micro 2MA kiss/re-acceleration; covered only by Track1/2 if tolerances widened",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0606",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "s120m",
+      "dir": "short",
+      "block_reason": "Missed on 5/10/20 in V2 strict triad",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0609",
+      "contract": "CZCE.SH701",
+      "tf": "15m",
+      "dir": "short",
+      "block_reason": "2-MAs MA5-10 local setup (Run 185)",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0653",
+      "contract": "CZCE.SH701",
+      "tf": "5m",
+      "dir": "short",
+      "block_reason": "Missed in +-10 window on V2",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0657",
+      "contract": "mt4:USDCNH",
+      "tf": "15m",
+      "dir": "long",
+      "block_reason": "2-MAs MA5-10 local setup",
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0663",
+      "contract": "KQ.i@DCE.p",
+      "tf": "240m",
+      "dir": "short",
+      "block_reason": "Run 185 local 2MA rescue case without strict 3rd carrier MA",
+      "tags": [
+        "Named11"
+      ],
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0670",
+      "contract": "KQ.i@INE.sc",
+      "tf": "1d",
+      "dir": "short",
+      "block_reason": "Run 185 local 2MA rescue case",
+      "tags": [
+        "Named11"
+      ],
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0671",
+      "contract": "KQ.i@INE.sc",
+      "tf": "30m",
+      "dir": "short",
+      "block_reason": "Run 185 local 2MA rescue case",
+      "tags": [
+        "Named11"
+      ],
+      "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0376",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "120m",
+      "dir": "long",
+      "anchor_bar": 2173,
+      "anchor_utc": "2025-10-22 10:00",
+      "block_reason": "B1 stall_after_peak(keep=0.57 < 0.60) at bar 2173, then steady_len_out(23 > 22) at bar 2174 (same market wave as S-0584/S-0585)",
+      "note": "ma10 nice 弧度",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0497",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "120m",
+      "dir": "long",
+      "anchor_bar": 2244,
+      "anchor_utc": "2025-11-17 08:00",
+      "block_reason": "At symmetrical 1:1 stage point (S1=10,S2=11,tot=21): onset_time_out(10,11,21 > 20) and b1_20 stall_after_peak(keep=0.55 < 0.60); wide breakout candle drops max R from +5.86R (11-13) to +2.29R (11-17), suggesting end-of-contraction 11-14 14:00 or sub-TF entry",
+      "cluster_hint": "arc_ma35_seq_cross",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0587",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "2d",
+      "dir": "long",
+      "tags": [
+        "Named11"
+      ],
+      "block_reason": "Missed in 10_20_35 on V2",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0633",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "60m",
+      "dir": "long",
+      "tags": [
+        "Named11"
+      ],
+      "block_reason": "Missed in 10_20_35 on V2",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0638",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "15m",
+      "dir": "long",
+      "tags": [
+        "Named11"
+      ],
+      "block_reason": "Missed in 10_20_35 on V2",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0603",
+      "contract": "CZCE.SH701",
+      "tf": "1d",
+      "dir": "short",
+      "block_reason": "Missed on V2",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0624",
+      "contract": "KQ.i@CFFEX.IM",
+      "tf": "2d",
+      "dir": "short",
+      "block_reason": "Missed on V2",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0625",
+      "contract": "KQ.i@CFFEX.IM",
+      "tf": "120m",
+      "dir": "short",
+      "block_reason": "Missed on V2",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0626",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "30m",
+      "dir": "long",
+      "block_reason": "Missed on V2",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0648",
+      "contract": "SSE.601798",
+      "tf": "8d",
+      "dir": "short",
+      "block_reason": "Stock 8d missed on V2",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0650",
+      "contract": "mt4:OILUSD",
+      "tf": "60m",
+      "dir": "long",
+      "block_reason": "Missed on V2 (MT4)",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0651",
+      "contract": "mt4:OILUSD",
+      "tf": "60m",
+      "dir": "long",
+      "block_reason": "Missed on V2 (MT4)",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0652",
+      "contract": "mt4:OILUSD",
+      "tf": "120m",
+      "dir": "short",
+      "block_reason": "Missed on V2 (MT4)",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0655",
+      "contract": "mt4:XAUUSD",
+      "tf": "10m",
+      "dir": "short",
+      "block_reason": "Missed on V2 (MT4)",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0656",
+      "contract": "mt4:USDCNH",
+      "tf": "10m",
+      "dir": "long",
+      "block_reason": "Missed on V2 (MT4)",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0668",
+      "contract": "KQ.i@DCE.p",
+      "tf": "8d",
+      "dir": "long",
+      "tags": [
+        "Named11"
+      ],
+      "block_reason": "Missed in V2 standard 10/20/35 (covered by Run 187 AP1 Macro8d regime)",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0375",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "15m",
+      "dir": "long",
+      "block_reason": "Ultra-slow carrier f=35 (ma35 nice 弧度), outside V2 Track1/Track2 default scales (5/10/20, 10/20/35)",
+      "scale_bucket": "20_35_50_and_macro_scales"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0604",
+      "contract": "SSE.601798",
+      "tf": "1d",
+      "dir": "short",
+      "block_reason": "MA60-120/168 macro fan",
+      "scale_bucket": "20_35_50_and_macro_scales"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0639",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "s60m",
+      "dir": "short",
+      "block_reason": "MA35-50-60 scale",
+      "scale_bucket": "20_35_50_and_macro_scales"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0661",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "30m",
+      "dir": "short",
+      "block_reason": "MA35-50-60 scale",
+      "scale_bucket": "20_35_50_and_macro_scales"
+    }
+  ],
+  "hard_negatives": [
+    "D1_DiffBreathing_08_XAUUSD_240m_1792969200_short",
+    "D1_DiffBreathing_13_KQ_i_GFEX_lc_60m_1775224800_short",
+    "D1_DiffBreathing_14_KQ_i_CZCE_SA_10m_1794406200_long",
+    "D1_DiffBreathing_18_KQ_i_CZCE_SA_30m_1794999600_short",
+    "D1_DiffBreathing_26_KQ_i_CZCE_OI_15m_1794406500_long",
+    "R175_G2_02_CZCE_OI_15m_1792141200_short",
+    "R175_G2_04_DCE_p_60m_1782162000_long",
+    "R175_G2_10_CZCE_SH_15m_1792098000_short",
+    "R176_MA1020_01_USDCNH_60m_1792072800_short",
+    "R176_MA1020_03_CZCE_OI_60m_1792490400_short",
+    "R176_MA1020_05_XAUUSD_60m_1791961200_short",
+    "R176_MA1020_08_CFFEX_IM_1d_1729641600_long",
+    "R176_MA1020_09_CZCE_SH_240m_1757620800_short",
+    "R176_MA1020_13_DCE_p_30m_1785767400_short",
+    "R176_MA1020_14_CZCE_SH_15m_1790604900_short",
+    "R179_PURE1020_02_CZCE_SH_60m_1765965600_long",
+    "R179_PURE1020_04_USDCNH_15m_1794512700_long",
+    "R179_PURE1020_08_CFFEX_IM_60m_1787562000_short",
+    "R179_PURE1020_09_OILUSD_60m_1789390800_long",
+    "R179_PURE1020_11_XAUUSD_60m_1786942800_long",
+    "R179_PURE1020_14_GFEX_lc_30m_1787826600_short",
+    "R179_PURE1020_15_CZCE_OI_30m_1778670000_short",
+    "R179_PURE1020_18_GFEX_lc_240m_1770724800_short",
+    "R179_PURE1020_19_SHFE_sn_240m_1739260800_long",
+    "R180_SMOOTH1020_02_OILUSD_240m_1771329600_short",
+    "R180_SMOOTH1020_10_XAUUSD_10m_1794269400_long",
+    "R180_SMOOTH1020_12_CZCE_OI_15m_1787950800_long",
+    "R181_PUREOEQ1020_16_SHFE_sn_15m_1786957200_long",
+    "R181_PUREOEQ1020_17_OILUSD_60m_1794391200_long",
+    "R181_PUREOEQ1020_19_SHFE_sn_240m_1749585600_long",
+    "R182_4BEAT1020_07_SHFE_sn_15m_1785229200_short",
+    "R183_STDACC1020_04_CFFEX_IM_30m_1742290200_long",
+    "R183_STDACC1020_11_CFFEX_IM_15m_1761313500_long",
+    "R183_STDACC1020_16_INE_sc_15m_1794880800_short",
+    "R184_FMS_20_35_60_12_SHFE_ru_120m_1769673600_long",
+    "R185_LCRES_5_10_01_OILUSD_30m_1749168000_short",
+    "R185_LCRES_5_10_03_OILUSD_5m_1749729600_short",
+    "R185_LCRES_5_10_06_XAUUSD_10m_1740462000_short",
+    "R185_LCRES_5_10_07_GFEX_lc_60m_1753452000_long",
+    "R185_STUN_20_35_60_11_INE_sc_30m_1792504800_long",
+    "R185_STUN_20_35_60_12_SHFE_sp_120m_1768428000_short",
+    "R186_MAC4R_10_20_03_OILUSD_10m_1762354800_short",
+    "R186_MAC4R_10_20_04_XAUUSD_10m_1789413600_long",
+    "R186_MAC4R_10_20_09_OILUSD_5m_1778819100_long",
+    "R186_MAC4R_10_20_13_SHFE_ni_10m_1781600400_short",
+    "R186_MAC4R_5_10_16_SHFE_ru_120m_1750276800_long",
+    "R186_MAC4R_5_10_18_INE_sc_15m_1789382700_long"
+  ],
+  "locked_base_engine": {
+    "run_id": 196,
+    "path": "e08_backtest/runs/2026-11-24_196_scurve_dual_track_engine_v2_ag_explore/scurve_dual_track_engine_v2.py",
+    "entry": "evaluate_bar_dual_track / scan_series_dual_track",
+    "sha12": "ab137549843c",
+    "status": "LOCKED_RESEARCH_BASE_NOT_LIVE (D-77; live_monitor/ untouched)"
+  },
+  "unassigned_new_clusters": {
+    "arc_ma35_seq_cross": {
+      "description": "Context Switch: outer MA35 decelerates into a bottoming arc and flips positive while MA5 -> MA10 -> MA20 cross MA35 sequentially; permits straighter MA10 or curved MA10 inside S2",
+      "items": [
+        {
+          "type": "sample_id",
+          "sample_id": "STR-V2-0012/S-0728",
+          "contract": "DCE.p2701",
+          "tf": "5m",
+          "dir": "long",
+          "added_at": "2026-11-24",
+          "note": "MA35 arc -0.140->+0.227 ATR/bar; crosses dj=-14/-12/-7; strong straight MA10"
+        },
+        {
+          "type": "sample_id",
+          "sample_id": "STR-V2-0012/S-0497",
+          "contract": "KQ.i@GFEX.lc",
+          "tf": "120m",
+          "dir": "long",
+          "added_at": "2026-11-24",
+          "note": "Crosses dj=-21/-19/-14; curved MA10 sibling"
+        },
+        {
+          "type": "sample_id",
+          "sample_id": "STR-V2-0012/S-0607",
+          "contract": "KQ.i@DCE.jm",
+          "tf": "15m",
+          "dir": "long",
+          "added_at": "2026-11-24",
+          "note": "Early stage MA5/10 crossed dj=-4/-1, MA20 converging to MA35; counter-macro requires MFE fast exit"
+        }
+      ]
+    },
+    "kline_5beat_impulse_shakeout_breakout": {
+      "description": "Scale-invariant pure-OHLC 5-beat K-line pattern: (1) Big impulse bar -> (2) Sharp shakeout holding pillar base -> (3) Immediate stabilization bar -> (4) Narrow pre-breakout star with long upper wick testing ceiling -> (5) Full-body marubozu breakout",
+      "items": [
+        {
+          "type": "raw_time_window",
+          "contract": "tianqin:KQ.i@DCE.p",
+          "tf": "5m",
+          "dir": "long",
+          "window_utc": "2026-11-24 14:00 ~ 2026-11-24 14:40",
+          "window_bj": "2026-11-24 22:00 ~ 2026-11-24 22:40 (note ZPJ typed 14:00~14:30 UTC)",
+          "bars": "10745..10753",
+          "added_at": "2026-11-24",
+          "metrics": "+1.52 ATR (14:00) -> -1.14 ATR (14:10 hold 8393) -> +0.83 ATR (14:15) -> +0.08 ATR 62% upW star (14:25) -> +1.35/+1.93 ATR breakout (14:35~40)"
+        },
+        {
+          "type": "raw_time_window",
+          "contract": "tianqin:KQ.i@GFEX.lc",
+          "tf": "2d",
+          "dir": "long",
+          "window_utc": "2025-11-14 ~ 2025-12-10",
+          "bars": "280..289",
+          "added_at": "2026-11-24",
+          "metrics": "+2.04 ATR (11-14) -> -1.70 ATR (11-20 hold 86819) -> +0.94 ATR (11-24) -> +0.10 ATR 66% upW star (12-08) -> +1.02 ATR marubozu breakout (12-10)"
+        }
+      ]
+    },
+    "dynamic_exit_mfe_river_10_20_35": {
+      "description": "MT4 H3+C1 diagnostic evidence motivating context-routed dynamic exits for 10/20/35 (D-77): avoid H-01 unconditional exit while preventing MFE round-trips in counter-river/sideways trades",
+      "items": [
+        {
+          "type": "diagnostic_dataset",
+          "source": "MT4-007 XAU_OIL Combo_Base_10_Stop8t_Wait3R",
+          "added_at": "2026-11-24",
+          "stats": "359t -54.83R; 266 losers (-291.51R) where 144 reached MFE>=0.5R, 78 reached MFE>=1.0R, 47>=1.5R, 23>=2.0R; Track1 counter_river_headwind 40t -21.50R vs inside_river_tangle 70t +9.76R"
+        }
+      ]
+    }
+  },
+  "scale_pools_ref": {
+    "master_pool": "strategy-research-v2/MR-模型复盘/scurve_samples_pool.json",
+    "scale_counts": {
+      "5_10_20": {
+        "covered_positives": 8,
+        "known_missed_positives": 9
+      },
+      "10_20_35": {
+        "covered_positives": 14,
+        "known_missed_positives": 16
+      },
+      "20_35_50_and_macro_scales": {
+        "covered_positives": 2,
+        "known_missed_positives": 4
+      }
+    },
+    "hard_negatives_count": 47
+  }
+}

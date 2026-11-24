@@ -55,7 +55,12 @@
   "outcome": "success",
   "note": "",
   "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
     "event_id": "STR-V2-0015/S-0433",
+    "hypotheses": "",
     "linked_samples": [
       "STR-V2-0015/S-0433"
     ],
@@ -66,10 +71,10 @@
     }
   },
   "exit_candles": {
-    "start_time": 1793788200,
+    "start_time": 1793782800,
     "end_time": 1793790000,
-    "low": 339183.0,
-    "high": 344458.0,
+    "low": 339183,
+    "high": 349721,
     "note": ""
   },
   "exit_time": 1793790000,
@@ -115,12 +120,89 @@
   "conflicts": [],
   "id": "S-0434",
   "strategy_id": "STR-V2-0013",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-11-16T08:44:46.247205Z",
-  "updated_at": "2026-11-16T08:44:46.247205Z",
+  "updated_at": "2026-11-24T15:58:51.149455Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_live_chart_b77b5dd23ad2d9ec10fb6f2a43cecf412bb9362d3efe9f1a5b71a0a1d9b5c-459e6e639df074e8a73351b8.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "context": null,
+  "context_note": "",
+  "entry_ma": null,
+  "entry_candles": null,
+  "entry_stop_loss": null,
+  "exit_ma": null,
+  "entry_region": null,
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-24T15:58:51.149434Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "event_id": "STR-V2-0015/S-0433",
+            "linked_samples": [
+              "STR-V2-0015/S-0433"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0433",
+              "part": "exit_candles:mr-box-1794818686036-1",
+              "revision": 1
+            }
+          },
+          "new": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "STR-V2-0015/S-0433",
+            "hypotheses": "",
+            "linked_samples": [
+              "STR-V2-0015/S-0433"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0433",
+              "part": "exit_candles:mr-box-1794818686036-1",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "field": "process_stages",
+          "old": null,
+          "new": []
+        },
+        {
+          "field": "exit_candles",
+          "old": {
+            "start_time": 1793788200,
+            "end_time": 1793790000,
+            "low": 339183.0,
+            "high": 344458.0,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1793782800,
+            "end_time": 1793790000,
+            "low": 339183,
+            "high": 349721,
+            "note": ""
+          }
+        },
+        {
+          "field": "context_note",
+          "old": null,
+          "new": ""
+        }
+      ]
+    }
+  ]
 }

@@ -16,13 +16,13 @@
   "entry_price_mode": "close",
   "exit_ma": null,
   "exit_candles": {
-    "start_time": 1781568000,
-    "end_time": 1785974400,
-    "low": 4611,
-    "high": 4975,
+    "start_time": 1778630400,
+    "end_time": 1786492800,
+    "low": 4598,
+    "high": 5179,
     "note": ""
   },
-  "exit_time": 1785974400,
+  "exit_time": 1786492800,
   "exit_price_mode": "close",
   "direction": "short",
   "category": "pending",
@@ -89,7 +89,8 @@
   "research_meta": {
     "family": "",
     "groups": [
-      "K>3"
+      "K>3",
+      "Turtle-Soup"
     ],
     "main_ma": [],
     "aux_ma": [],
@@ -109,7 +110,7 @@
   },
   "storage_generation": "v2",
   "entry_price": null,
-  "exit_price": 4613.0,
+  "exit_price": 4765.0,
   "entry_feature_cutoff": null,
   "exit_feature_cutoff": "decision_bar_close",
   "feature_cutoff": null,
@@ -122,10 +123,10 @@
   ],
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
-    "native": false,
-    "policy": "trading_day_groups_from_1d_4d",
     "anchor": "2015-01-05",
+    "native": false,
     "parent_dataset_id": "tianqin:KQ.i@SHFE.sp:1d:ff500c787b46316da9b3",
+    "policy": "trading_day_groups_from_1d_4d",
     "series_kind": "weighted_index"
   },
   "review_flags": [
@@ -136,12 +137,76 @@
   "conflicts": [],
   "id": "S-0515",
   "strategy_id": "STR-V2-0013",
-  "revision": 1,
+  "revision": 3,
   "deleted": false,
   "created_at": "2026-11-18T03:35:19.263851Z",
-  "updated_at": "2026-11-18T03:35:19.263851Z",
+  "updated_at": "2026-11-24T15:55:19.411554Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_KQ.i@SHFE.sp_4d_87caab9d8ac694f4b410-13ba0d22f5e7875e895347c4.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-24T15:54:28.946357Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "exit_candles",
+          "old": {
+            "start_time": 1781568000,
+            "end_time": 1785974400,
+            "low": 4611,
+            "high": 4975,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1778630400,
+            "end_time": 1786492800,
+            "low": 4598,
+            "high": 5179,
+            "note": ""
+          }
+        },
+        {
+          "field": "exit_time",
+          "old": 1785974400,
+          "new": 1786492800
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-24T15:55:19.411534Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K>3",
+              "Turtle-Soup"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    }
+  ]
 }

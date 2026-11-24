@@ -16,10 +16,10 @@
   "entry_price_mode": "close",
   "exit_ma": null,
   "exit_candles": {
-    "start_time": 1793271600,
+    "start_time": 1793196000,
     "end_time": 1793350800,
     "low": 87765,
-    "high": 91638,
+    "high": 94322,
     "note": ""
   },
   "exit_time": 1793350800,
@@ -79,7 +79,8 @@
   "research_meta": {
     "family": "",
     "groups": [
-      "K>3"
+      "K>3",
+      "Turtle-Soup"
     ],
     "main_ma": [],
     "aux_ma": [],
@@ -124,10 +125,10 @@
   "conflicts": [],
   "id": "S-0024",
   "strategy_id": "STR-V2-0013",
-  "revision": 2,
+  "revision": 4,
   "deleted": false,
   "created_at": "2026-11-03T19:24:17.941808Z",
-  "updated_at": "2026-11-15T10:10:28.285683Z",
+  "updated_at": "2026-11-24T16:05:17.902090Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_KQ.i@GFEX.lc_30m_053ab7cba81ef52b0189-e12ea0332606e383618c560e.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
@@ -153,6 +154,63 @@
             "family": "",
             "groups": [
               "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-24T16:03:07.102534Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "exit_candles",
+          "old": {
+            "start_time": 1793271600,
+            "end_time": 1793350800,
+            "low": 87765,
+            "high": 91638,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1793196000,
+            "end_time": 1793350800,
+            "low": 87765,
+            "high": 94322,
+            "note": ""
+          }
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "confirmed_at": "2026-11-24T16:05:17.902070Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K>3",
+              "Turtle-Soup"
             ],
             "main_ma": [],
             "aux_ma": [],

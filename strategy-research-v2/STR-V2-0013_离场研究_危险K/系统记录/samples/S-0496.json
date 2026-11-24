@@ -63,7 +63,8 @@
       "sample": "STR-V2-0015/S-0495",
       "part": "exit_candles:mr-box-1794918593978-1",
       "revision": 1
-    }
+    },
+    "groups": []
   },
   "exit_candles": {
     "start_time": 1762243200,
@@ -115,12 +116,87 @@
   "conflicts": [],
   "id": "S-0496",
   "strategy_id": "STR-V2-0013",
-  "revision": 1,
+  "revision": 3,
   "deleted": false,
   "created_at": "2026-11-17T12:29:54.574876Z",
-  "updated_at": "2026-11-17T12:29:54.574876Z",
+  "updated_at": "2026-11-24T15:54:05.059765Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_live_chart_5e4ed591f8b692c1b670310c56de52850731bb4d194d5601d8539cf9bb332-2ad2133c2e5bc12fac51f7a3.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-24T15:53:55.721160Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "event_id": "STR-V2-0015/S-0495",
+            "linked_samples": [
+              "STR-V2-0015/S-0495"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0495",
+              "part": "exit_candles:mr-box-1794918593978-1",
+              "revision": 1
+            }
+          },
+          "new": {
+            "event_id": "STR-V2-0015/S-0495",
+            "linked_samples": [
+              "STR-V2-0015/S-0495"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0495",
+              "part": "exit_candles:mr-box-1794918593978-1",
+              "revision": 1
+            },
+            "groups": [
+              "Turtle-Soup"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-24T15:54:05.059743Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "event_id": "STR-V2-0015/S-0495",
+            "linked_samples": [
+              "STR-V2-0015/S-0495"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0495",
+              "part": "exit_candles:mr-box-1794918593978-1",
+              "revision": 1
+            },
+            "groups": [
+              "Turtle-Soup"
+            ]
+          },
+          "new": {
+            "event_id": "STR-V2-0015/S-0495",
+            "linked_samples": [
+              "STR-V2-0015/S-0495"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0495",
+              "part": "exit_candles:mr-box-1794918593978-1",
+              "revision": 1
+            },
+            "groups": []
+          }
+        }
+      ]
+    }
+  ]
 }

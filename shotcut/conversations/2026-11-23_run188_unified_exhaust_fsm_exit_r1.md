@@ -24,3 +24,9 @@
 ## 下一步明确动作
 1. **ZPJ 工作台盲审打标**：打开工作台模型复盘队列 **`Run188 统一衰减与假突破双层传感器R1看图`** 评审 `24` 张图（重点确认 `S3` 灰区起点、`S4_TS_REJECT` vs `S4_HARD` 触发位置及过紧/漏抓反例）。
 2. **基于评审反馈迭代或入 Stage-3**：若需修正结构条件则开 `Run 189+`；结构过关后再按 D-72/D-73 分别检验 `S3` 追单刹车分布与 `S4` 紧缩离场规则切换增量（不改现役配置）。
+
+## 2026-11-24 归位同步（`quant_lib/` 新架构）
+- **视觉复审结果**：ZPJ 已在工作台审阅 `24/24` 张无剧透盲审卡，整体结构基本符合预期（未留坏例打标），暂未挂载到 `live_monitor/`。
+- **模块入库**：已将 Run 188 传感器原封迁入 [`v2_unified_fsm.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/exits/ma5_exhaust/v2_unified_fsm.py)（源自 [`unified_exhaust_fsm.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/e08_backtest/runs/2026-11-23_188_unified_exhaust_fsm_exit_r1_ag_explore/unified_exhaust_fsm.py)，SHA `5d39138ca829`，原 Run 188 目录未动），并在 [`__init__.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/exits/ma5_exhaust/__init__.py) 与 [`INDEX.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/INDEX.md) 登记导出。
+- **样本池回填（D-77）**：已将全部 `23` 份标杆（`15` 例 `STR-V2-0013` + `8` 例 `14c53810`）、`S-0618` / `ORAL_8_USDCNH_10m` 边界说明、`R167 #13` 反例及 `S-0595` 软删记录写入 [`samples_pool.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/exits/ma5_exhaust/samples_pool.json)。
+- **后续落盘规范**：第 3 阶配对验证（`S3` 顺向禁追门控 / `S4` 离场切换）或预备役插件一律从 `quant_lib.exits.ma5_exhaust.v2_unified_fsm` 导入，新实验目录统一建在 [`quant_lib/backtests/`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/README.md)。

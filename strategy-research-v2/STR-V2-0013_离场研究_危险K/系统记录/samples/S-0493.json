@@ -16,13 +16,13 @@
   "entry_price_mode": "close",
   "exit_ma": null,
   "exit_candles": {
-    "start_time": 1794907800,
-    "end_time": 1794925800,
+    "start_time": 1794862800,
+    "end_time": 1794926700,
     "low": 9920,
-    "high": 9990,
+    "high": 10072,
     "note": ""
   },
-  "exit_time": 1794925800,
+  "exit_time": 1794926700,
   "exit_price_mode": "close",
   "direction": "short",
   "category": "pending",
@@ -89,7 +89,8 @@
   "research_meta": {
     "family": "",
     "groups": [
-      "K>3"
+      "K>3",
+      "Turtle-Soup"
     ],
     "main_ma": [],
     "aux_ma": [],
@@ -109,7 +110,7 @@
   },
   "storage_generation": "v2",
   "entry_price": null,
-  "exit_price": 9954.0,
+  "exit_price": 9968.0,
   "entry_feature_cutoff": null,
   "exit_feature_cutoff": "decision_bar_close",
   "feature_cutoff": null,
@@ -134,10 +135,10 @@
   "conflicts": [],
   "id": "S-0493",
   "strategy_id": "STR-V2-0013",
-  "revision": 2,
+  "revision": 4,
   "deleted": false,
   "created_at": "2026-11-17T11:50:40.905584Z",
-  "updated_at": "2026-11-17T11:52:06.590391Z",
+  "updated_at": "2026-11-24T15:55:16.438240Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_CZCE.OI701_15m_e0e4797d0cff8627ca5e-fd58a95be7b388169dbe9691.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
@@ -153,6 +154,68 @@
           "field": "note",
           "old": "",
           "new": "Turtle Soup"
+        }
+      ]
+    },
+    {
+      "revision": 3,
+      "confirmed_at": "2026-11-24T15:55:08.812434Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "exit_candles",
+          "old": {
+            "start_time": 1794907800,
+            "end_time": 1794925800,
+            "low": 9920,
+            "high": 9990,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1794862800,
+            "end_time": 1794926700,
+            "low": 9920,
+            "high": 10072,
+            "note": ""
+          }
+        },
+        {
+          "field": "exit_time",
+          "old": 1794925800,
+          "new": 1794926700
+        }
+      ]
+    },
+    {
+      "revision": 4,
+      "confirmed_at": "2026-11-24T15:55:16.438222Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "family": "",
+            "groups": [
+              "K>3"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          },
+          "new": {
+            "family": "",
+            "groups": [
+              "K>3",
+              "Turtle-Soup"
+            ],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "",
+            "hypotheses": ""
+          }
         }
       ]
     }

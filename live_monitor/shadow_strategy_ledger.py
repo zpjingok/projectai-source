@@ -164,19 +164,24 @@ def _sync_forward_archive(
         for s_code, tr_list in smap.items():
             s_arch: dict[str, dict[str, Any]] = dict(scheme_arch.get(s_code) or {})
             by_id: dict[str, dict[str, Any]] = {str(t["signal_id"]): t for t in tr_list}
-            # Restore or freeze any archived forward trade whose entry_close_ts <= max_bar_close_ts
+            # Restore or freeze only CLOSED archived forward trades (never resurrect rejected/transient OPEN entries)
             for sig_id, old_t in s_arch.items():
                 e_close = int(old_t.get("entry_close_ts") or 0)
                 if e_close < FORWARD_FREEZE_TS or e_close > max_bar_close_ts:
                     continue
                 old_closed = (old_t.get("status") == "CLOSED") and (int(old_t.get("exit_close_ts") or 0) <= max_bar_close_ts)
-                if sig_id not in by_id or old_closed:
+                if old_closed:
                     by_id[sig_id] = old_t
             tr_list[:] = sorted(by_id.values(), key=lambda x: int(x["entry_close_ts"]))
+            new_arch = {
+                sig_id: old_t
+                for sig_id, old_t in s_arch.items()
+                if old_t.get("status") == "CLOSED" and int(old_t.get("entry_close_ts") or 0) >= FORWARD_FREEZE_TS
+            }
             for t in tr_list:
                 if int(t["entry_close_ts"]) >= FORWARD_FREEZE_TS:
-                    s_arch[str(t["signal_id"])] = t
-            scheme_arch[s_code] = s_arch
+                    new_arch[str(t["signal_id"])] = t
+            scheme_arch[s_code] = new_arch
 
     arch["updated_at"] = dt.datetime.now(BJ).isoformat(timespec="seconds")
     _atomic_write_json(arch_path, arch)

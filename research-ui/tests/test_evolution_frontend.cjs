@@ -259,14 +259,14 @@ assert.match(source, /rmp\.process_stages\.length\|\|editingSampleHadProcessStag
     draft: { process_stages: [{ id: 'one', box: { start_time: 10, end_time: 20, low: 0, high: 100 } }, { id: 'me', box: null }] } };
   const validBox = b => Boolean(b && b.start_time != null && b.end_time != null && b.low != null && b.high != null);
   const snap = new Function('state', 'validBox', fnSrc + 'return snapProcessStageBox;')(st, validBox);
-  assert.deepEqual(snap({ start_time: 20, end_time: 22, low: 28, high: 62 }, 'me'), { start_time: 21, end_time: 22, low: 31, high: 58 },
-    'started on Stage 1\'s last bar -> starts on the bar after it (one shared boundary, no shared bar); top / bottom = highest high / lowest low inside');
-  assert.deepEqual(snap({ start_time: 24, end_time: 25, low: 0, high: 1 }, 'me'), { start_time: 24, end_time: 25, low: 40, high: 70 },
-    'far from other stages: times stay, prices always wrap the bars');
-  assert.deepEqual(snap({ start_time: 1, end_time: 2, low: 5, high: 9 }, 'me'), { start_time: 1, end_time: 2, low: 5, high: 9 }, 'no bars inside: left as dragged');
+  assert.deepEqual(snap({ start_time: 20, end_time: 22, low: 28, high: 62 }, 'me'), { start_time: 21, end_time: 22, low: 0, high: 100 },
+    'started on Stage 1\'s last bar -> starts on the bar after it (one shared boundary, no shared bar); top / bottom adapt to other stages');
+  assert.deepEqual(snap({ start_time: 24, end_time: 25, low: 0, high: 1 }, 'me'), { start_time: 24, end_time: 25, low: 0, high: 100 },
+    'far from other stages: times stay, prices adapt to other stages');
+  assert.deepEqual(snap({ start_time: 1, end_time: 2, low: 5, high: 9 }, 'me'), { start_time: 1, end_time: 2, low: 0, high: 100 }, 'no bars inside: adapts to other stages');
   assert.deepEqual(snap({ start_time: 9, end_time: 21, low: 0, high: 100 }, 'one'), { start_time: 9, end_time: 21, low: 30, high: 58 }, 'a stage does not snap to itself');
   st.draft.process_stages = [{ id: 'late', box: { start_time: 27, end_time: 28, low: 0, high: 1 } }, { id: 'me', box: null }];
-  assert.deepEqual(snap({ start_time: 21, end_time: 27, low: 0, high: 1 }, 'me'), { start_time: 21, end_time: 26, low: 31, high: 70 },
+  assert.deepEqual(snap({ start_time: 21, end_time: 27, low: 0, high: 1 }, 'me'), { start_time: 21, end_time: 26, low: 0, high: 70 },
     'ended on the next stage\'s first bar -> ends on the bar before it');
 }
 assert.match(source, /const stageBox=key\.startsWith\('process:'\)\|\|key\.startsWith\('scan_process_stage:'\)\|\|\(key==='preview'&&state\.mode==='process-stage'\),geometry=stageBox\|\|/, 'stage boxes are drawn from gap to gap between bars, like the K-line boxes');
