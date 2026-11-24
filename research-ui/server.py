@@ -1249,13 +1249,15 @@ class Handler(BaseHTTPRequestHandler):
         try: self._write_guard(); b=self.body()
         except Exception as e: self.send({"error":str(e)},403 if isinstance(e,PermissionError) else 400); return
         try:
-            if u.path=="/api/favorites/export":
-                raw=favorites.export_selected_samples(self.store,b,model_review=self.model_review())
+            if u.path in ("/api/favorites/export", "/api/samples/export", "/api/strategies/export-samples"):
+                is_fav = (u.path == "/api/favorites/export")
+                raw = favorites.export_selected_samples(self.store, b, model_review=self.model_review(), require_bookmarked=is_fav)
                 self.send_response(200)
-                self.send_header("Content-Type","application/zip")
-                self.send_header("Content-Disposition",'attachment; filename="favorite-samples.zip"')
-                self.send_header("Content-Length",str(len(raw)))
-                self.send_header("Cache-Control","no-store")
+                self.send_header("Content-Type", "application/zip")
+                fname = "favorite-samples.zip" if is_fav else "selected-samples.zip"
+                self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
+                self.send_header("Content-Length", str(len(raw)))
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers(); self.wfile.write(raw); return
             if u.path=="/api/tianqin-scope":
                 self.send(tianqin_scope.save(b)); return

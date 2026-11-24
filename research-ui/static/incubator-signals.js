@@ -50,7 +50,9 @@
       sigIndex = { list, map };
     }
     const hits = sigIndex.map.get(sym + '|' + t) || [];
-    return hits;
+    const filterId = state.selectedStrategyId;
+    if (!filterId) return hits;
+    return hits.filter(s => s && s.strategy_id === filterId);
   }
 
   function getStrategies() {

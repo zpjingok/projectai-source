@@ -277,7 +277,7 @@ assert.match(source, /const stageBox=key\.startsWith\('process:'\)\|\|key\.start
   const f = new Function('state', grab('TOOL_CHIP_NAMES') + grab('TOOL_CHIP_BRUSH') + grab('activeToolChipText') + 'return activeToolChipText;')(st);
   assert.equal(f().name, '好K框'); assert.match(f().tip, /可以接着画下一个/);
   st.mode = 'exit-candles'; assert.equal(f().name, '危险K框');
-  st.mode = 'process-stage'; assert.equal(f().name, 'Stage 框'); assert.doesNotMatch(f().tip, /接着画/);
+  st.mode = 'process-stage'; assert.equal(f().name, 'Stage 框'); assert.match(f().tip, /接着画/);
   st.mode = 'ma-brush'; st.maBrushRole = 'evolution_entry_ma'; assert.equal(f().name, 'S线笔');
   st.mode = null; assert.equal(f(), null, 'no tool, no chip');
   st.mode = 'entry-candles'; st.strategy.purpose = 'entry'; assert.equal(f(), null, 'single studies keep their own save flow');

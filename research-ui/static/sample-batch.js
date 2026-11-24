@@ -22,7 +22,7 @@
   'use strict';
 
   // groupByDate stays a state flag (tests switch it), but the page has no toggle for it.
-  const state = { groupByDate: true, selected: new Map(), ctx: null, copyFallback: '', tagFilter: new Set(), tagExclude: new Set(), tagFilterMode: 'include', tagBusy: false, labelFocus: null };
+  const state = { groupByDate: true, selected: new Map(), ctx: null, copyFallback: '', tagFilter: new Set(), tagExclude: new Set(), tagFilterMode: 'include', tagBusy: false, labelFocus: null, exporting: false };
 
   // ---- 标签（ZPJ 2026-11-12）：存在样本的 research_meta.groups（原「分组」字段，可多个）。----
   // 预置标签之外可以自己加；「按S线笔建议」/「按K线根数建议」只在点按钮时给勾选的样本加，MA3 不算（ZPJ）。
@@ -226,6 +226,7 @@
     h += '<button type="button" class="sample-batch-btn" data-batch-act="clear"' + (n ? '' : ' disabled') + ' title="取消全部勾选' + (n ? '（已选 ' + n + (k > 1 ? '，' + k + ' 个策略' : '') + '）' : '') + '">清空</button>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-paths"' + (n ? '' : ' disabled') + ' title="每行一个样本 JSON 的绝对路径">复制路径</button>';
     h += '<button type="button" class="sample-batch-btn" data-batch-act="copy-ids"' + (n ? '' : ' disabled') + ' title="只复制「策略编号/样本编号」，逗号分隔，可跨策略">复制路径+编号</button>';
+    h += '<button type="button" class="sample-batch-btn" data-batch-act="export-samples"' + (n && !state.exporting ? '' : ' disabled') + ' title="打包下载所选样本及其冻结行情数据为 ZIP 文件">导出选中样本</button>';
     if (state.copyFallback) h += '<textarea class="sample-batch-fallback" readonly rows="3" aria-label="手动复制">' + esc(state.copyFallback) + '</textarea>';
     bar.innerHTML = h;
   }
@@ -353,6 +354,40 @@
     renderBar();
   }
 
+  async function exportSelected() {
+    const entries = sortedEntries();
+    const samples = entries.map(e => ({ strategy_id: e.strategyId, sample_id: e.sampleId }));
+    if (!samples.length || state.exporting) return;
+    state.exporting = true;
+    renderBar();
+    toast('正在打包 ' + samples.length + ' 个样本数据…');
+    try {
+      const response = await root.fetch('/api/samples/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ samples }),
+      });
+      if (!response.ok) {
+        let body = {};
+        try { body = await response.json(); } catch (_) {}
+        throw new Error(body.error || 'HTTP ' + response.status);
+      }
+      const blob = await response.blob(), url = root.URL.createObjectURL(blob), link = root.document.createElement('a');
+      link.href = url;
+      link.download = 'samples-export-' + new Date().toISOString().slice(0, 10) + '.zip';
+      root.document.body.append(link);
+      link.click();
+      link.remove();
+      root.setTimeout(() => root.URL.revokeObjectURL(url), 60000);
+      toast('已下载 ' + samples.length + ' 个样本数据的 ZIP 文件');
+    } catch (error) {
+      toast('导出失败：' + error.message);
+    } finally {
+      state.exporting = false;
+      renderBar();
+    }
+  }
+
   async function saveTags(change, entries = sortedEntries()) {
     const ui = root.ResearchUI, app = ui?.evolutionEventState?.();
     if (!entries.length || state.tagBusy) return;
@@ -427,6 +462,7 @@
     else if (act === 'clear') { state.selected.clear(); state.copyFallback = ''; rerender(); }
     else if (act === 'copy-paths') void copy('paths');
     else if (act === 'copy-ids') void copy('ids');
+    else if (act === 'export-samples') void exportSelected();
     else if (act === 'untag-filter') { state.tagFilter.clear(); state.tagExclude.clear(); rerender(); }
     else if (act === 'unfocus-label') { state.labelFocus = null; rerender(); }
   }
@@ -531,7 +567,7 @@
   // The list may already have been drawn before this file loaded.
   root.ResearchUI?.renderSamples?.();
 
-  const api = { matchesTagFilters, tagMatches, render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, suggestTags, tagsOf, userTagsOf, aiTagsOf, isAiTag, AI_SAMPLE_TAGS, cleanTag, tagKind, tagRows, allTags, rememberTag, deleteTag, visibleTags, PRESET_TAGS, PRESETS, tagFamily, isAutoKind, isKCount, kCountTag, countBarsInBox, candleBoxKey, mergeSuggestion, suggestLabel, suggestChange, _state: state };
+  const api = { matchesTagFilters, tagMatches, render, handleClick, groupByDay, collapseEvents, localDay, samplePath, strategyType, buildCopyText, exportSelected, suggestTags, tagsOf, userTagsOf, aiTagsOf, isAiTag, AI_SAMPLE_TAGS, cleanTag, tagKind, tagRows, allTags, rememberTag, deleteTag, visibleTags, PRESET_TAGS, PRESETS, tagFamily, isAutoKind, isKCount, kCountTag, countBarsInBox, candleBoxKey, mergeSuggestion, suggestLabel, suggestChange, _state: state };
   root.SampleBatch = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-STR-V2-0012 · 双反向弯弧四阶段 S 形态识别器 (V4.2 · 动态留白耦合 + 双弯弧曲率衔接版)
+STR-V2-0012 · 双反向弯弧四阶段 S 形态识别器 (V4.5 · 中慢线三段同频节奏 + 绿黄负转正强势浅调开关版)
 ========================================================================================
 默认适用均线组：MA10 - MA20 - MA35（自动挂载超快线 MA5 与先行交叉线 MA3；支持切换其他周期组）。
 
@@ -38,7 +38,7 @@ import pandas as pd
 
 
 # ==============================================================================
-# 0. 默认周期映射与配置参数 (V4.2 双反向弯弧 + 动态留白耦合基座)
+# 0. 默认周期映射与配置参数 (V4.5 中慢线三段同频节奏 + 绿黄负转正强势浅调开关基座)
 # ==============================================================================
 
 def default_bg_period(fast_period: int, slow_period: int) -> int:
@@ -66,6 +66,8 @@ class ThreeLineRelayConfig:
 
     # 第三阶段进入模式开关（默认最新两层提前判断；classic 可一键还原旧版谷底后 2 根确认）
     stage3_mode: str = "tiered_adaptive"
+    # V4.5 强势初生浅调开关（已默认开启）：当 MA20-MA35 从负→正并持续逐步展开（如 S-0584 / S-0479）时，允许浅蓝贴吻不破与极浅快停回调
+    allow_fresh_shallow: bool = True
 
     # === 四阶段与双弯弧横跨时间区间魔数 []（针对 MA10-20-35 归纳）===
     l1_1_range: Tuple[int, int] = (4, 9)           # 1-1 主拉升加速期 [4, 9] 根
@@ -96,9 +98,10 @@ class ThreeLineRelayConfig:
     max_g5_trigger_ratio: float = 0.30
     min_er_g5_down: float = 0.65
 
-    # === 动态拉幅-时长耦合留白参数 ===
+    # === 动态拉幅-时长耦合留白与一阶段拉幅上限参数 ===
     bulge_coeff: float = 0.28
     min_hist_gap_mult: float = 0.90
+    max_hist_gap_mult: float = 10.00            # 滤除前期完全死水直线后 11 倍以上垂直断崖异动（如 #27 纸浆 11.29x）
     dyn_cush_floor: float = -0.15              # 拉幅温和紧凑时最低允许轻触/贴吻中线 (-0.15)
     dyn_cush_ceil: float = 0.30                # 拉幅巨大且时间长时要求高位浅回调底线 (+0.30)
     dyn_cush_pull_slope: float = 0.11          # 每超 1.80 倍基准间距抬高留白底线的斜率
@@ -113,6 +116,34 @@ class ThreeLineRelayConfig:
     min_arc1_crown_roundness: float = 0.56                  # 皇冠级第一弯弧圆润度下限
     min_sag1_crown: float = 0.28                            # 皇冠级第一弯弧弦弓高下限
     min_sag2_crown: float = 0.03                            # 皇冠级第二弯弧反向弦弓深下限
+    # V4.4 真实已实现第二弯弧圆润加速与双弯弧匹配参数（消除 V 型单棒尖折角、W 二次探底与有上弧无下弧）：
+    min_er_v5_rec: float = 0.66                             # MA5 第二弯弧从速度谷底回升至 j 的单向效率下限（皇冠级 >= 0.72）
+    min_er_v5_rec_crown: float = 0.72                       # 皇冠级 MA5 第二弯弧回升效率下限
+    max_v5_rec_w_dip: float = 0.27                          # MA5 第二弯弧回升途中最大允许二次回撤比（滤除 #05/#39/#49 W 双底折腾）
+    ma5_arc_kappa_range: Tuple[float, float] = (0.24, 4.85) # MA5 已完全闭合的第二弯弧与第一弯弧平均曲率比区间
+    real_arc_kappa_1s_range: Tuple[float, float] = (0.35, 1.65)  # MA10 仅用 1 步平盘扣抵的真实双弧曲率对称比（滤除 #06/#23 2.1x 尖刺）
+    min_trigger_dc_ratio: float = 0.18                      # 触发棒顺势推进幅度 (Close[j]-Close[j-1])/G_peak 下限（滤除阴线/十字星假触发）
+    min_v5_over_v20_j: float = 0.55                         # 标准二阶段(L2>=4)触发时 MA5 斜率与 MA20 斜率最小比值（拒绝浅蓝线趴平）
+    max_v20_stage2_accel: float = 2.60                      # 二阶段绿线相对一阶段均速最大加速倍数（滤除一阶段绿线死平后突拐如 #25 4.28x）
+    min_h_tp_ratio: float = -0.18                           # 拱顶 tp 处绿黄间距 H20_35[tp]/G_peak 下限（滤除深 V 坑底绿线全程压在黄线下如 #25）
+
+    # === V4.5 中慢线速度节奏三定律参数（1-1 稳步不抢跑；若有加速须在 1-2~2~3 持续递进释放而不半途泄气）===
+    max_v20_11_over_cruise: float = 0.92                    # 1-1 主拉升期中线均速相对后续 [t5p..j] 巡航均速上限（滤除 #05/#23/#44 在 1-1 提前抢跑透支）
+    max_v20_s1_over_v10pk: float = 0.56                     # 一阶段中线最高斜率相对快线峰值斜率上限（防止一阶段中线大幅猛冲）
+    max_s1_dv20_over_v10pk: float = 0.11                    # 一阶段中线单棒正向平均加速度相对快线峰值斜率上限
+    max_dv20_12_norm: float = 0.16                          # 1-2 阶段中线归一化加速度上限（防止 1-2 孤立猛冲后二阶段掉速如 S-0679）
+    min_v20_j_over_tp: float = 1.03                         # 触发点 j 中线速度相对拱顶 tp 中线速度下限（保证 1-2~2~3 加速一路延续到第 3 阶段）
+    min_v20_j_over_2a: float = 1.01                         # 触发点 j 中线速度相对 2 阶段前半段均速下限（滤除 #12/#49 半途加速后在 j 前泄气）
+
+    # === V4.5 绿黄负→正持续展开 · 强势初生浅调开关支路参数 (allow_fresh_shallow=True 时生效) ===
+    fresh_min_pull_mult: float = 2.50                       # 强势初生支路最小一阶段拉开倍数（S-0479=4.56, S-0584=9.60）
+    fresh_min_h_j_ratio: float = 0.30                       # 触发点 j 处绿黄正开口 H20_35[j]/G_peak 下限
+    fresh_min_er_h_expand: float = 0.94                     # [t10_0+1..j] 绿黄差值单向持续展开效率比下限
+    fresh_min_pos_dh_frac: float = 0.90                     # [t10_0+1..j] 绿黄差值逐根正展开占比下限
+    fresh_max_g5_dip_ratio: float = 0.15                    # 允许浅蓝线贴吻蓝线不破（g5_dip <= +0.15，即至少收窄 85% 开口）
+    fresh_max_cushion_crown: float = 0.86                   # 允许蓝线高位悬空浅回调（留白上限放宽至 0.86）
+    fresh_max_raw_waist: float = 0.10                       # 允许蓝线仅横移放缓而不反向抬头（腰部斜率比 <= +0.10）
+    fresh_max_tail_rebound: float = 0.065                   # 允许强势单边拱顶小幅顺势阴/阳线（尾段微弹 <= 0.065）
 
     # === 三线波浪承托魔数 ===
     raw_waist_range: Tuple[float, float] = (-0.40, 0.06)
@@ -155,6 +186,7 @@ class ThreeLineRelayConfig:
             "l1_2": _sc(self.l1_2_range, 2),
             "l1_tot": _sc(self.l1_total_range, 6),
             "l2": _sc(self.l2_range, 3),
+            "l2_scan": _sc((2, self.l2_range[1]) if self.allow_fresh_shallow else self.l2_range, 2 if self.allow_fresh_shallow else 3),
             "l2_std_crown_min": max(3, int(round(self.l2_std_crown_min * scale))),
             "l2_std_crown_max": max(4, int(round(self.l2_std_crown_max * scale))),
             "l12_l2": _sc(self.l12_plus_l2_range, 5),
@@ -252,7 +284,9 @@ def recognize_three_line_s_relay(
     sr = cfg.scaled_ranges()
     scale, gamma = sr["scale"], sr["gamma"]
     L1_1_R, L1_2_R, L1_TOT_R = sr["l1_1"], sr["l1_2"], sr["l1_tot"]
-    L2_R, L2_CROWN_MIN, L2_STD_CROWN_MAX, L12_L2_R, DUAL_ARC_R, LTOT_R = sr["l2"], sr["l2_std_crown_min"], sr["l2_std_crown_max"], sr["l12_l2"], sr["dual_arc"], sr["ltot"]
+    L2_R, L2_SCAN_R, L2_CROWN_MIN, L2_STD_CROWN_MAX, L12_L2_R, DUAL_ARC_R, LTOT_R = (
+        sr["l2"], sr["l2_scan"], sr["l2_std_crown_min"], sr["l2_std_crown_max"], sr["l12_l2"], sr["dual_arc"], sr["ltot"]
+    )
     k_conf, lookback = sr["k_conf"], sr["lookback"]
 
     n = len(df)
@@ -348,15 +382,15 @@ def recognize_three_line_s_relay(
                 tb = j - k_conf
                 if tb < 10 or dG10_20[tb] > 0.0 or not np.all(dG10_20[tb + 1 : j + 1] > 0.0):
                     continue
-                p_lo, p_hi = max(5, tb - L2_R[1]), tb - L2_R[0]
+                p_lo, p_hi = max(5, tb - L2_SCAN_R[1]), tb - L2_SCAN_R[0]
                 if p_hi < p_lo or np.all(np.isnan(G10_20[p_lo : p_hi + 1])):
                     continue
                 tp = p_lo + int(np.nanargmax(G10_20[p_lo : p_hi + 1]))
                 if G10_20[tp] <= 0.0 or G10_20[tp] < np.nanmax(G10_20[tp : tb + 1]):
                     continue
             else:
-                p_lo = max(6, j - L2_R[1])
-                p_hi = j - L2_R[0]
+                p_lo = max(6, j - L2_SCAN_R[1])
+                p_hi = j - L2_SCAN_R[0]
                 if p_hi < p_lo or np.all(np.isnan(G10_20[p_lo : p_hi + 1])):
                     continue
                 tp = p_lo + int(np.nanargmax(G10_20[p_lo : p_hi + 1]))
@@ -367,7 +401,7 @@ def recognize_three_line_s_relay(
                     continue
 
             L2 = (tb - tp) if cfg.stage3_mode == "classic" else (j - tp)
-            if not (L2_R[0] <= L2 <= L2_R[1]):
+            if not (L2_SCAN_R[0] <= L2 <= L2_SCAN_R[1]):
                 continue
 
             # ------------------------------------------------------------------
@@ -438,8 +472,70 @@ def recognize_three_line_s_relay(
             ratio_2_1 = L2 / float(L1)
             if not (cfg.ratio_12_11_range[0] <= ratio_12_11 <= cfg.ratio_12_11_range[1]):
                 continue
-            if not (cfg.ratio_2_1_range[0] <= ratio_2_1 <= cfg.ratio_2_1_range[1]):
-                continue
+
+            # V4.5 判定是否处于“MA20-MA35 从负→正并持续逐步展开”的阶段性初生强势背景 (S-0584 / S-0479 同源特征)
+            G_peak_pre = float(G10_20[tp])
+            pull_mult_pre = G_peak_pre / max(float(ref_gap[j]), 1e-12)
+            dh_fresh_seg = dH20_35[t10_0 + 1 : j + 1]
+            dh_fresh_valid = dh_fresh_seg[~np.isnan(dh_fresh_seg)]
+            er_h_expand = (
+                float((H20_35[j] - H20_35[t10_0]) / max(np.sum(np.abs(dh_fresh_valid)), 1e-12))
+                if len(dh_fresh_valid) > 0 and not np.isnan(H20_35[t10_0]) and not np.isnan(H20_35[j])
+                else 0.0
+            )
+            pos_dh_frac = float(np.mean(dh_fresh_valid > 0.0)) if len(dh_fresh_valid) > 0 else 0.0
+            v20_fr_seg = v20[t5p : j + 1]
+            v35_fr_seg = v35[t5p : j + 1]
+            cv20_fr = float(np.std(v20_fr_seg) / max(float(np.mean(v20_fr_seg)), 1e-12))
+            cv35_fr = float(np.std(v35_fr_seg) / max(abs(float(np.mean(v35_fr_seg))), 1e-12))
+            h_min_start = min(
+                float(H20_35[t_start]) if not np.isnan(H20_35[t_start]) else 1.0,
+                float(H20_35[t10_0]) if not np.isnan(H20_35[t10_0]) else 1.0,
+            )
+            # 机制 B：在 1-2 ~ 2 ~ 3 全过程中线持续单调递进加速 (v20_11 < v20_12a < v20_12b < v20_2 < v20[j])，
+            # 快线被下方持续提速的中线推着走（必须跟随加速），自然形成极浅回调即恢复顺畅趋势（典型如 S-0479: 0.70→0.81→0.96→1.14→1.30→1.46）
+            mid12_pre = t5p + max(1, (tp - t5p) // 2)
+            v20_11_pre = float(np.mean(v20[t_start : t5p + 1]))
+            v20_12a_pre = float(np.mean(v20[t5p + 1 : mid12_pre + 1]))
+            v20_12b_pre = float(np.mean(v20[mid12_pre : tp + 1]))
+            v20_2_pre = float(np.mean(v20[tp + 1 : j + 1]))
+            is_mid_12_to_3_cont_accel = bool(
+                0.0 < v20_11_pre < v20_12a_pre < v20_12b_pre < v20_2_pre < float(v20[j])
+                and not np.isnan(H20_35[tp])
+                and float(H20_35[tp]) > 0.0
+                and float(H20_35[j] / max(G_peak_pre, 1e-12)) >= cfg.fresh_min_h_j_ratio
+                and er_h_expand >= 0.90
+                and pos_dh_frac >= 0.88
+                and cfg.fresh_min_pull_mult <= pull_mult_pre <= cfg.max_hist_gap_mult
+                and cv20_fr <= 0.35
+                and cv35_fr <= 0.35
+                and float(np.mean(v35_fr_seg)) > 0.0
+            )
+            is_fresh_neg2pos_bg = bool(
+                (
+                    h_min_start < 0.0
+                    and not np.isnan(H20_35[tp])
+                    and float(H20_35[tp]) > 0.0
+                    and float(H20_35[j] / max(G_peak_pre, 1e-12)) >= cfg.fresh_min_h_j_ratio
+                    and er_h_expand >= cfg.fresh_min_er_h_expand
+                    and pos_dh_frac >= cfg.fresh_min_pos_dh_frac
+                    and cfg.fresh_min_pull_mult <= pull_mult_pre <= cfg.max_hist_gap_mult
+                    and cv20_fr <= 0.35
+                    and cv35_fr <= 0.35
+                    and float(np.mean(v35_fr_seg)) > 0.0
+                )
+                or is_mid_12_to_3_cont_accel
+            )
+            fresh_shallow_active = bool(cfg.allow_fresh_shallow and is_fresh_neg2pos_bg and L12_plus_L2 >= max(6, int(round(8 * scale))))
+
+            if not fresh_shallow_active:
+                if not (L2_R[0] <= L2 <= L2_R[1]):
+                    continue
+                if not (cfg.ratio_2_1_range[0] <= ratio_2_1 <= cfg.ratio_2_1_range[1]):
+                    continue
+            else:
+                if not (0.15 <= ratio_2_1 <= cfg.ratio_2_1_range[1]):
+                    continue
 
             # ------------------------------------------------------------------
             # Step 3: 一阶段浅蓝线顺畅度、1-2 逐步失速与二阶段 MA5 穿线真回踩
@@ -474,7 +570,8 @@ def recognize_three_line_s_relay(
             # (a) 禁止 1-2 阶段失速后在末端又加速回升：末端两步不得连续 dv10 > 0，且 v10[tp] 必须处于 1-2 最低点附近 (反弹 <= 3.5% v10_pk1)
             v10_12_full = v10[t5p : tp + 1]
             v10_12_tail_rebound = float((v10[tp] - np.min(v10_12_full)) / v10_pk1)
-            if v10_12_tail_rebound > cfg.max_v10_12_tail_rebound:
+            max_tail_reb_eff = cfg.fresh_max_tail_rebound if fresh_shallow_active else cfg.max_v10_12_tail_rebound
+            if v10_12_tail_rebound > max_tail_reb_eff:
                 continue
             if len(v10_12_full) >= 3 and (v10[tp] > v10[tp - 1] > v10[tp - 2]):
                 continue
@@ -492,7 +589,8 @@ def recognize_three_line_s_relay(
             g5_min2 = float(G5_10[g5_min_idx])
             g5_dip_ratio = g5_min2 / max(g5_pk, 1e-12)
             g5_j_ratio = float(G5_10[j] / max(g5_pk, 1e-12))
-            if not (cfg.g5_dip_range[0] <= g5_dip_ratio <= cfg.g5_dip_range[1]):
+            g5_dip_hi_eff = cfg.fresh_max_g5_dip_ratio if fresh_shallow_active else cfg.g5_dip_range[1]
+            if not (cfg.g5_dip_range[0] <= g5_dip_ratio <= g5_dip_hi_eff):
                 continue
             if cfg.stage3_mode == "tiered_adaptive" and g5_j_ratio > cfg.max_g5_trigger_ratio:
                 continue
@@ -508,7 +606,8 @@ def recognize_three_line_s_relay(
             v10_min2 = float(np.min(v10_pb_seg))
             raw_waist = v10_min2 / v10_pk1
             mean_v10_2_ratio = float(np.mean(v10_pb_seg) / v10_pk1)
-            if not (cfg.raw_waist_range[0] <= raw_waist <= cfg.raw_waist_range[1]):
+            waist_hi_eff = cfg.fresh_max_raw_waist if fresh_shallow_active else cfg.raw_waist_range[1]
+            if not (cfg.raw_waist_range[0] <= raw_waist <= waist_hi_eff):
                 continue
             if mean_v10_2_ratio > cfg.max_stage2_mean_v10_ratio:
                 continue
@@ -521,7 +620,7 @@ def recognize_three_line_s_relay(
             cushion_ratio = G_min_pb / max(G_peak, 1e-12)
             pull_mult = G_peak / max(float(ref_gap[j]), 1e-12)
             dS_12 = float(S20[j] - S20[t10_0])
-            if dS_12 <= 0.0 or pull_mult < cfg.min_hist_gap_mult:
+            if dS_12 <= 0.0 or pull_mult < cfg.min_hist_gap_mult or pull_mult > cfg.max_hist_gap_mult:
                 continue
             bulge_ratio = (G_peak - max(0.0, float(G10_20[t10_0 - 1]))) / dS_12
             if bulge_ratio < cfg.bulge_coeff * (gamma - 1.0):
@@ -567,7 +666,10 @@ def recognize_three_line_s_relay(
             if i2 <= i1 or j <= i2:
                 continue
             sd = float((v10_c[i1] - v10_c[i2]) / max(np.sum(np.abs(np.diff(v10_c[i1 : i2 + 1]))), 1e-12))
+            su_raw = float((v10[j] - v10[i2]) / max(np.sum(np.abs(np.diff(v10[i2 : j + 1]))), 1e-12))
             su_j = float((v10_c[j] - v10_c[i2]) / max(np.sum(np.abs(np.diff(v10_c[i2 : j + 1]))), 1e-12))
+            if fresh_shallow_active and L2 < L2_R[0]:
+                su_j = max(su_j, su_raw)
             if sd < cfg.min_down_smooth or su_j < cfg.min_turn_smooth:
                 continue
 
@@ -625,6 +727,17 @@ def recognize_three_line_s_relay(
                     else:
                         continue
 
+                # V4.4 真实顺势推进与快线正向曲率确认：拒绝当根收跌/停滞假触发（如 #18/#19/#44/#49）及 MA10 仍在减速压顶
+                dc_j_ratio = float((c_sgn[j] - c_sgn[j - 1]) / max(G_peak, 1e-12))
+                used_fresh_relax = bool(
+                    fresh_shallow_active and (L2 < L2_R[0] or g5_dip_ratio > cfg.g5_dip_range[1] or cushion_ratio > 0.68)
+                )
+                min_dc_eff = max(0.25, cfg.min_trigger_dc_ratio) if used_fresh_relax else cfg.min_trigger_dc_ratio
+                if dc_j_ratio < min_dc_eff or not (v10[j] > v10[j - 1]):
+                    continue
+                if used_fresh_relax and stage3_trig != "tier1_ma3x5_cross":
+                    continue
+
             # ------------------------------------------------------------------
             # Step 6: 绿线加速承托与黄线背景托底
             # ------------------------------------------------------------------
@@ -636,9 +749,17 @@ def recognize_three_line_s_relay(
 
             v20_1_mean = float(np.mean(v20[t10_0 : tp + 1]))
             v20_2_mean = float(np.mean(v20[tp + 1 : j + 1]))
-            if v20_1_mean <= 0.0 or (v20_2_mean / v20_1_mean) < cfg.min_v20_stage2_accel:
+            if v20_1_mean <= 0.0:
                 continue
             v20_accel = v20_2_mean / v20_1_mean
+            if v20_accel < cfg.min_v20_stage2_accel or v20_accel > cfg.max_v20_stage2_accel:
+                continue
+            h_tp_ratio = float(H20_35[tp] / max(G_peak, 1e-12)) if not np.isnan(H20_35[tp]) else 0.0
+            if h_tp_ratio < cfg.min_h_tp_ratio:
+                continue
+            if cfg.stage3_mode != "classic" and L2 >= max(3, int(round(4 * scale))):
+                if float(v5[j] / max(float(v20[j]), 1e-12)) < cfg.min_v5_over_v20_j:
+                    continue
 
             slow_cv = float(np.std(v20_seg) / mean_v20)
             v20_keep = float(np.min(v20_seg / np.maximum(np.maximum.accumulate(v20_seg), 1e-12)))
@@ -656,6 +777,40 @@ def recognize_three_line_s_relay(
             bg3_ratio = float(np.mean(v35[max(tp + 1, j - 2) : j + 1]) / v20_2_mean)
             if np.isnan(bg3_ratio) or bg3_ratio < cfg.min_bg3_over_v20:
                 continue
+
+            # V4.5 中慢线三段速度节奏三定律：
+            # 定律 1 & 2: 一阶段 (1-1 & 1-2) 中线稳步蓄力、不跟风猛冲透支（否则冲高后恰好撞上快线二阶段回调而泄气）
+            dv20_arr = np.diff(v20, prepend=np.nan)
+            v20_s1_max = float(np.max(v20[t_start : tp + 1]))
+            v20_s1pk_over_v10pk = v20_s1_max / max(v10_pk1, 1e-12)
+            dv20_s1_seg = dv20_arr[t_start + 1 : tp + 1]
+            dv20_s1_seg = dv20_s1_seg[~np.isnan(dv20_s1_seg)]
+            s1_dv20_over_v10pk = (
+                float(np.mean(np.maximum(0.0, dv20_s1_seg)) / max(v10_pk1, 1e-12)) if len(dv20_s1_seg) > 0 else 0.0
+            )
+            v20_all_ref = max(float(np.mean(v20[t10_0 : j + 1])), 1e-12)
+            dv20_12_seg = dv20_arr[t5p + 1 : tp + 1]
+            dv20_12_seg = dv20_12_seg[~np.isnan(dv20_12_seg)]
+            dv20_12_norm = float(np.mean(dv20_12_seg) / v20_all_ref) if len(dv20_12_seg) > 0 else 0.0
+
+            v20_cruise_ref = max(float(np.mean(v20[t5p : j + 1])), 1e-12)
+            v20_11_over_cruise = float(np.mean(v20[t_start : t5p + 1])) / v20_cruise_ref
+            if (
+                v20_11_over_cruise > cfg.max_v20_11_over_cruise
+                or v20_s1pk_over_v10pk > cfg.max_v20_s1_over_v10pk
+                or s1_dv20_over_v10pk > cfg.max_s1_dv20_over_v10pk
+                or dv20_12_norm > cfg.max_dv20_12_norm
+            ):
+                continue
+
+            # 定律 3: 中线若有加速，须落在 2 阶段后半段 ~ 3 阶段同频释放（拒绝二阶段后半程中线衰竭如 #12/#49/S-0679）
+            mid2_idx = tp + max(1, L2 // 2)
+            v20_2a_mean = float(np.mean(v20[tp + 1 : mid2_idx + 1]))
+            v20_j_over_tp = float(v20[j] / max(float(v20[tp]), 1e-12)) if v20[tp] > 1e-12 else 9.9
+            v20_j_over_2a = float(v20[j] / max(v20_2a_mean, 1e-12)) if v20_2a_mean > 1e-12 else 9.9
+            if cfg.stage3_mode != "classic":
+                if v20_j_over_tp < cfg.min_v20_j_over_tp or v20_j_over_2a < cfg.min_v20_j_over_2a:
+                    continue
 
             # ------------------------------------------------------------------
             # Step 7: 双反向弯弧 (Arc1: 1-2↔2  vs  Arc2: 2↔3) 曲率、圆润度与对称衔接度量
@@ -687,13 +842,57 @@ def recognize_three_line_s_relay(
             chord2 = np.linspace(f10_ext[0], f10_ext[-1], len(f10_ext))
             sag2 = float(np.max(chord2 - f10_ext) / max(G_peak, 1e-12))
 
+            used_fresh_relax_s7 = bool(
+                cfg.stage3_mode != "classic"
+                and fresh_shallow_active
+                and (L2 < L2_R[0] or g5_dip_ratio > cfg.g5_dip_range[1] or cushion_ratio > 0.68)
+            )
+            # V4.4/V4.5 真实双弯弧匹配护栏
+            i_v5_pk = t_start + int(np.argmax(v5[t_start : t5p + 1]))
+            i_v5_min = (t5p + 1 + int(np.argmin(v5[t5p + 1 : j]))) if j > t5p + 1 else t5p
+            len_v5_rec = int(j - i_v5_min)
+            dv5_rec = np.diff(v5[i_v5_min : j + 1])
+            er_v5_rec = (
+                float((v5[j] - v5[i_v5_min]) / max(np.sum(np.abs(dv5_rec)), 1e-12)) if len(dv5_rec) > 0 else 0.0
+            )
+            v5_rec_seq = v5[i_v5_min : j + 1]
+            v5_rec_w_dip = float(
+                np.max(np.maximum.accumulate(v5_rec_seq) - v5_rec_seq) / max(float(v5[j] - v5[i_v5_min]), 1e-12)
+            )
+            k5_1 = float(v5[i_v5_pk] - v5[i_v5_min]) / float(max(1, i_v5_min - i_v5_pk))
+            k5_2 = float(v5[j] - v5[i_v5_min]) / float(max(1, j - i_v5_min))
+            k5_kappa_ratio = k5_2 / max(k5_1, 1e-12)
+
+            v10_end2_1s = float(max(v10[j], hat_v10_1[j]))
+            real_k1_raw = float(v10[i_pk_raw] - v10[i_w_raw]) / float(max(1, i_w_raw - i_pk_raw))
+            real_k2_1s = float(v10_end2_1s - v10[i_w_raw]) / float(max(1, (j + 1) - i_w_raw))
+            real_rho_1s = real_k2_1s / max(real_k1_raw, 1e-12)
+
+            if not used_fresh_relax_s7:
+                if cfg.stage3_mode != "classic":
+                    if j < 2 or not (v5[j] > v5[j - 1] > v5[j - 2]) or len_v5_rec < 2:
+                        continue
+                if er_v5_rec < cfg.min_er_v5_rec or v5_rec_w_dip > cfg.max_v5_rec_w_dip:
+                    continue
+                if cfg.stage3_mode != "classic":
+                    if not (cfg.ma5_arc_kappa_range[0] <= k5_kappa_ratio <= cfg.ma5_arc_kappa_range[1]):
+                        continue
+                    if not (cfg.real_arc_kappa_1s_range[0] <= real_rho_1s <= cfg.real_arc_kappa_1s_range[1]):
+                        continue
+            else:
+                # 强势初生浅调支路 (如 S-0479)：要求 MA3 刚顺势穿越 MA5 且加速度强劲 (v3[j] > v5[j] > 0, v10[j] > v10[j-1])
+                if not (v3[j] > v5[j] > 0.0 and v10[j] > v10[j - 1] > 0.0 and arc1_roundness >= 0.58):
+                    continue
+
             dual_arc_span = int(j - i_pk_raw + 1)
-            local_arc_core = int(j - max(t5p, tp - max(2, int(round(2 * scale)))))  # 拱顶前2根至触发点的纯双弯核跨度 >= 5 根
+            local_arc_core = int(j - max(t5p, tp - max(2, int(round(2 * scale)))))
+            min_core_eff = max(3, int(round(4 * scale))) if used_fresh_relax_s7 else max(4, int(round(5 * scale)))
+            min_arc2_eff = 0.25 if used_fresh_relax_s7 else cfg.min_arc2_turn
             if not (
                 DUAL_ARC_R[0] <= dual_arc_span <= DUAL_ARC_R[1]
-                and local_arc_core >= max(4, int(round(5 * scale)))
+                and local_arc_core >= min_core_eff
                 and cfg.arc1_turn_range[0] <= arc1_turn <= cfg.arc1_turn_range[1]
-                and arc2_turn >= cfg.min_arc2_turn
+                and arc2_turn >= min_arc2_eff
                 and cfg.arc_kappa_ratio_range[0] <= arc_kappa_ratio <= cfg.arc_kappa_ratio_range[1]
                 and arc1_roundness >= cfg.min_arc1_roundness
                 and sag1 >= 0.19
@@ -735,20 +934,44 @@ def recognize_three_line_s_relay(
             if only_cascade and not is_wave_cascade:
                 continue
 
-            waist_crown_ok = (-0.38 <= raw_waist <= 0.01) or (0.01 < raw_waist <= 0.06 and g5_dip_ratio <= -0.20)
+            fresh_shallow_crown_ok = bool(
+                used_fresh_relax_s7
+                and (max(0.20, dyn_cush_min + 0.05) <= cushion_ratio <= cfg.fresh_max_cushion_crown)
+                and v20_keep >= 0.50
+                and slow_cv <= 0.35
+                and h0_gp <= 0.43
+                and er_g5_down >= 0.80
+                and sag1 >= 0.22
+            )
+            waist_crown_ok = (
+                (-0.38 <= raw_waist <= 0.01)
+                or (0.01 < raw_waist <= 0.06 and g5_dip_ratio <= -0.20)
+                or (fresh_shallow_crown_ok and raw_waist <= cfg.fresh_max_raw_waist)
+            )
+            g5_crown_ok = (
+                (cfg.g5_dip_crown_range[0] <= g5_dip_ratio <= cfg.g5_dip_crown_range[1])
+                or (fresh_shallow_crown_ok and -0.49 <= g5_dip_ratio <= cfg.fresh_max_g5_dip_ratio)
+            )
+            arc_crown_geom_ok = (
+                (
+                    cfg.arc_kappa_crown_range[0] <= arc_kappa_ratio <= cfg.arc_kappa_crown_range[1]
+                    and sag1 >= cfg.min_sag1_crown
+                    and sag2 >= cfg.min_sag2_crown
+                    and (cfg.stage3_mode == "classic" or er_v5_rec >= cfg.min_er_v5_rec_crown)
+                )
+                or (fresh_shallow_crown_ok and arc_kappa_ratio >= 0.26 and arc1_roundness >= 0.60)
+            )
             is_crown_best = bool(
                 is_wave_cascade
-                and (std_crown_ok or compact_touch_crown_ok)
+                and (std_crown_ok or compact_touch_crown_ok or fresh_shallow_crown_ok)
                 and waist_crown_ok
                 and pre_dip_5 <= cfg.max_ma5_pullup_predip
                 and wiggle_v5_s1 <= cfg.max_ma5_stage1_wiggle
-                and (cfg.g5_dip_crown_range[0] <= g5_dip_ratio <= cfg.g5_dip_crown_range[1])
+                and g5_crown_ok
                 and er_g5_down >= 0.68
                 and mean_v10_2_ratio <= 0.16
-                and (cfg.arc_kappa_crown_range[0] <= arc_kappa_ratio <= cfg.arc_kappa_crown_range[1])
+                and arc_crown_geom_ok
                 and arc1_roundness >= cfg.min_arc1_crown_roundness
-                and sag1 >= cfg.min_sag1_crown
-                and sag2 >= cfg.min_sag2_crown
                 and sd >= 0.75
                 and su_j >= 0.85
                 and v20_accel >= 1.07
@@ -814,11 +1037,19 @@ def recognize_three_line_s_relay(
                     "arc1_turn": round(arc1_turn, 2),
                     "arc2_turn": round(arc2_turn, 2),
                     "arc_kappa_ratio": round(arc_kappa_ratio, 2),
+                    "real_rho_1s": round(real_rho_1s, 2),
+                    "k5_kappa_ratio": round(k5_kappa_ratio, 2),
+                    "er_v5_rec": round(er_v5_rec, 3),
                     "arc1_roundness": round(arc1_roundness, 3),
                     "sag1": round(sag1, 3),
                     "sag2": round(sag2, 3),
                     "s_arc_harmony": round(s_arc_harmony, 3),
                     "v20_stage2_accel": round(v20_accel, 3),
+                    "v20_j_over_tp": round(v20_j_over_tp, 2),
+                    "v20_j_over_2a": round(v20_j_over_2a, 2),
+                    "is_fresh_neg2pos_bg": bool(is_fresh_neg2pos_bg),
+                    "is_mid_12_to_3_accel": bool(is_mid_12_to_3_cont_accel),
+                    "er_h_expand": round(er_h_expand, 3),
                 }
             )
 
@@ -855,52 +1086,54 @@ def run_self_tests(df_sample: pd.DataFrame, config: Optional[ThreeLineRelayConfi
     ma_cols = [c for c in df_sample.columns if c.startswith("ma") and c[2:].isdigit()]
 
     for mode in ("tiered_adaptive", "classic"):
-        cfg = ThreeLineRelayConfig(
-            fast_period=base_cfg.fast_period,
-            slow_period=base_cfg.slow_period,
-            bg_period=base_cfg.bg_period,
-            stage3_mode=mode,
-            l2_range=base_cfg.l2_range,
-        )
-        hits = recognize_three_line_s_relay(df_sample, cfg)
+        for fresh_sw in ({base_cfg.allow_fresh_shallow, False, True}):
+            cfg = ThreeLineRelayConfig(
+                fast_period=base_cfg.fast_period,
+                slow_period=base_cfg.slow_period,
+                bg_period=base_cfg.bg_period,
+                stage3_mode=mode,
+                allow_fresh_shallow=fresh_sw,
+                l2_range=base_cfg.l2_range,
+            )
+            hits = recognize_three_line_s_relay(df_sample, cfg)
 
-        df_inv = df_sample.copy()
-        df_inv["close"] = 10000.0 - df_sample["close"].astype(float)
-        for mc in ma_cols:
-            df_inv[mc] = 10000.0 - df_sample[mc].astype(float)
-        hits_inv = recognize_three_line_s_relay(df_inv, cfg)
+            df_inv = df_sample.copy()
+            df_inv["close"] = 10000.0 - df_sample["close"].astype(float)
+            for mc in ma_cols:
+                df_inv[mc] = 10000.0 - df_sample[mc].astype(float)
+            hits_inv = recognize_three_line_s_relay(df_inv, cfg)
 
-        assert len(hits) == len(hits_inv), f"[{mode}] 镜像翻转后数量不一致: {len(hits)} vs {len(hits_inv)}"
-        if not hits.empty:
-            for col in ("t_start_idx", "t5p_idx", "tp_idx", "trigger_j_idx", "grade", "v10_12_tail_rebound", "sag_12", "arc_kappa_ratio", "relay_score"):
-                assert hits[col].tolist() == hits_inv[col].tolist(), f"[{mode}] 镜像翻转字段 {col} 不一致"
-            flipped_dir = ["short" if d == "long" else "long" for d in hits["direction"].tolist()]
-            assert flipped_dir == hits_inv["direction"].tolist(), f"[{mode}] 镜像翻转方向不一致"
+            assert len(hits) == len(hits_inv), f"[{mode}] 镜像翻转后数量不一致: {len(hits)} vs {len(hits_inv)}"
+            if not hits.empty:
+                for col in ("t_start_idx", "t5p_idx", "tp_idx", "trigger_j_idx", "grade", "v10_12_tail_rebound", "sag_12", "real_rho_1s", "k5_kappa_ratio", "er_v5_rec", "relay_score"):
+                    assert hits[col].tolist() == hits_inv[col].tolist(), f"[{mode}] 镜像翻转字段 {col} 不一致"
+                flipped_dir = ["short" if d == "long" else "long" for d in hits["direction"].tolist()]
+                assert flipped_dir == hits_inv["direction"].tolist(), f"[{mode}] 镜像翻转方向不一致"
 
-        if not hits.empty:
-            for _, row in hits.head(5).iterrows():
-                j = int(row["trigger_j_idx"])
-                df_trunc = df_sample.iloc[: j + 1].copy()
-                hits_trunc = recognize_three_line_s_relay(df_trunc, cfg)
-                m1 = hits_trunc[
-                    (hits_trunc["trigger_j_idx"] == j) & (hits_trunc["direction"] == row["direction"])
-                ]
-                assert len(m1) == 1, f"[{mode}] 截断至 j={j} 后信号丢失，违反严格因果！"
-
-                if j + 5 < len(df_sample):
-                    df_shock = df_sample.copy()
-                    df_shock.loc[df_shock.index[j + 1 :], "close"] = df_shock["close"].iloc[j] * 0.35
-                    for mc in ma_cols:
-                        df_shock.loc[df_shock.index[j + 1 :], mc] = np.nan
-                    hits_shock = recognize_three_line_s_relay(df_shock, cfg)
-                    m2 = hits_shock[
-                        (hits_shock["trigger_j_idx"] == j) & (hits_shock["direction"] == row["direction"])
+            if not hits.empty:
+                for _, row in hits.head(5).iterrows():
+                    j = int(row["trigger_j_idx"])
+                    df_trunc = df_sample.iloc[: j + 1].copy()
+                    hits_trunc = recognize_three_line_s_relay(df_trunc, cfg)
+                    m1 = hits_trunc[
+                        (hits_trunc["trigger_j_idx"] == j) & (hits_trunc["direction"] == row["direction"])
                     ]
-                    assert len(m2) == 1 and float(m2.iloc[0]["relay_score"]) == float(row["relay_score"]), (
-                        f"[{mode}] 未来数据篡改影响了 j={j} 的历史判定！"
-                    )
+                    assert len(m1) == 1, f"[{mode}] 截断至 j={j} 后信号丢失，违反严格因果！"
 
-    print("[SELF-TEST PASSED] tiered_adaptive 与 classic 双模式均通过 100% 严格因果检验与 100% 多空镜像对称检验！")
+                    if j + 5 < len(df_sample):
+                        df_shock = df_sample.copy()
+                        df_shock.loc[df_shock.index[j + 1 :], "close"] = df_shock["close"].iloc[j] * 0.35
+                        for mc in ma_cols:
+                            df_shock.loc[df_shock.index[j + 1 :], mc] = np.nan
+                        hits_shock = recognize_three_line_s_relay(df_shock, cfg)
+                        m2 = hits_shock[
+                            (hits_shock["trigger_j_idx"] == j) & (hits_shock["direction"] == row["direction"])
+                        ]
+                        assert len(m2) == 1 and float(m2.iloc[0]["relay_score"]) == float(row["relay_score"]), (
+                            f"[{mode}] 未来数据篡改影响了 j={j} 的历史判定！"
+                        )
+
+    print("[SELF-TEST PASSED] tiered_adaptive/classic × allow_fresh_shallow(Off/On) 四组合均通过 100% 严格因果与多空镜像对称检验！")
 
 
 # ==============================================================================
@@ -908,7 +1141,7 @@ def run_self_tests(df_sample: pd.DataFrame, config: Optional[ThreeLineRelayConfi
 # ==============================================================================
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="双反向弯弧四阶段 S 形态识别器 (V4.3 · 1-2逐步失速双护栏 + 动态留白耦合 + 双弯弧对称版)")
+    parser = argparse.ArgumentParser(description="双反向弯弧四阶段 S 形态识别器 (V4.5 · 中慢线三段同频节奏 + 绿黄负转正强势浅调开关版)")
     parser.add_argument("--input", "-i", required=True, help="输入 CSV/JSON 行情文件路径（需含 close 列）")
     parser.add_argument("--output", "-o", default="", help="输出命中结果 CSV 路径（可选）")
     parser.add_argument("--fast", type=int, default=10, help="快均线周期（默认 10）")
@@ -920,6 +1153,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         choices=["tiered_adaptive", "classic"],
         default="tiered_adaptive",
         help="第三阶段进入模式：tiered_adaptive（默认最新两层提前判断）或 classic（还原旧版 2 根确认）",
+    )
+    parser.add_argument(
+        "--allow-fresh-shallow",
+        dest="allow_fresh_shallow",
+        action="store_true",
+        default=True,
+        help="开启『MA20-MA35 负→正持续逐步展开』强势初生浅调支路（已默认开启）",
+    )
+    parser.add_argument(
+        "--no-fresh-shallow",
+        dest="allow_fresh_shallow",
+        action="store_false",
+        help="关闭强势初生浅调支路，切回仅要求 L2>=4 且 MA5 必须穿线的严格标准模式",
     )
     parser.add_argument("--min-grade", default="OK", choices=["OK", "GOOD", "BEST", "CROWN_BEST"], help="最低等级过滤")
     parser.add_argument("--only-cascade", action="store_true", help="仅保留满足动态留白耦合与三线波浪承托的精粹样本")
@@ -936,6 +1182,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         slow_period=args.slow,
         bg_period=(args.bg if args.bg > 0 else None),
         stage3_mode=args.stage3_mode,
+        allow_fresh_shallow=args.allow_fresh_shallow,
         l2_std_crown_min=args.min_l2,
     )
     if args.self_test:
@@ -944,7 +1191,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     hits = recognize_three_line_s_relay(df, cfg, min_grade=args.min_grade, only_cascade=args.only_cascade)
     print(
         f"扫描完成 (MA{cfg.fast_period}-{cfg.slow_period}-{cfg.resolved_bg_period()}, L2>={args.min_l2}, "
-        f"stage3_mode={cfg.stage3_mode})：共识别出 {len(hits)} 个信号。"
+        f"stage3_mode={cfg.stage3_mode}, allow_fresh_shallow={cfg.allow_fresh_shallow})：共识别出 {len(hits)} 个信号。"
     )
     if not hits.empty:
         print(hits.to_string(index=False))

@@ -1,0 +1,194 @@
+{
+  "run_id": 188,
+  "run_dir": "2026-11-23_188_unified_exhaust_fsm_exit_r1_ag_explore",
+  "topic": "Unified_Exhaust_FSM(5,10) 双层动能衰减与假突破统一传感器 Stage-1 纯形识别与盲审 R1（S3 禁顺追阶段 + S4_TS_REJECT/S4_HARD 双档离场切换）",
+  "generated_at": "2026-11-24T13:10:00+08:00",
+  "formula_entry": {
+    "fsm_module": "e08_backtest/runs/2026-11-23_188_unified_exhaust_fsm_exit_r1_ag_explore/unified_exhaust_fsm.py",
+    "fsm_module_sha12": "5d39138ca829",
+    "runner_script": "e08_backtest/runs/2026-11-23_188_unified_exhaust_fsm_exit_r1_ag_explore/run188_unified_exhaust_fsm_exit_r1_explore.py",
+    "runner_script_sha12": "caa07c18eb1c",
+    "report_builder": "e08_backtest/runs/2026-11-23_188_unified_exhaust_fsm_exit_r1_ag_explore/build_report_run188.py",
+    "core_functions": [
+      "scan_unified_exhaust_fsm",
+      "precompute_unified_features",
+      "extract_decay_zone_mask",
+      "build_stage1_exit_overlay",
+      "run_m2_pure_ribbon_fsm",
+      "run_m3_fixed_window_ts"
+    ],
+    "contrasts": [
+      "M1_Unified_Exhaust_FSM",
+      "M2_PureRibbon_FSM",
+      "M3_FixedWindow_TS"
+    ],
+    "stage_boundary": "D-59/D-72/D-73 Stage-1 zero-PnL pure shape/regime sensor; positions=[]; Val_Look_Count_Increment=0; MT4_Look_Count_Increment=0; zone evaluation [-3,+2] and box+2 without j=0 tuning"
+  },
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0013/S-0551",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:KQ.i@SHFE.sp 30m short (2026-09-28 13:30)",
+      "feature_and_usage": "TS 二波高后放大量阳/阴反转吞没离场（M1: j=0 命中 S4_HARD B1_TSReject+B4_revBody；box_rel_start=-5）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0561",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:KQ.i@INE.sc 1d short (2026-11-18 00:00)",
+      "feature_and_usage": "TS 假突破后双线水平贴近粘滞停顿离场（M1: j=0 命中 S4_HARD B5_FlatStall；工作台队列锚点1）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0563",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:KQ.i@SHFE.ru 5m short (2026-11-19 09:35)",
+      "feature_and_usage": "TS 二波反弹轻破前极后长影收拒绝离场（M1: j=0 命中 S4_TS_REJECT B1_TSReject）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0564",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:KQ.i@SHFE.ru 5m short (2026-11-18 21:50)",
+      "feature_and_usage": "均线张口拐头减薄与快线转折离场（M1: [-3,+2] 于 -3 命中、box [-7,-3] 命中 S4_HARD B2_vgTurn+B3_v5Turn）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0565",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:KQ.i@SHFE.ru 5m short (2026-11-19 09:35)",
+      "feature_and_usage": "TS 拒绝反抽结构（M1: j=0 命中 S4_TS_REJECT B1_TSReject）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0567",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:KQ.i@CZCE.SA 15m short (2026-11-17 14:45)",
+      "feature_and_usage": "TS 拒抽叠快线拐头衰减（M1: 区间 [-2, 2] 命中 S4_HARD B1_TSReject / B3_v5Turn）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0572",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:KQ.i@SHFE.sp 15m short (2026-11-16 14:15)",
+      "feature_and_usage": "带状窗口边缘 TS 假破拒绝（M1: +1 命中、box [-11, 1] 命中 S4_TS_REJECT B1_TSReject）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0579",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:DCE.p2701 1d long (2026-09-08 00:00)",
+      "feature_and_usage": "大日线先拉强回调后二波 TS+快线拐头（M1: [-4, 2] / +2 命中 S4_HARD B1_TSReject+B3_v5Turn）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0580",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:DCE.p2701 1d long (2026-09-09 00:00)",
+      "feature_and_usage": "日线二波衰减区间延续确认（M1: [-5, 1] / +1 命中 S4_HARD B1_TSReject+B3_v5Turn）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0617",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:KQ.i@DCE.lh 30m short (2026-11-19 14:00)",
+      "feature_and_usage": "大回调后二波假破前极拒绝（M1: j=0 命中 S4_TS_REJECT B1_TSReject）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0618",
+      "source": "STR-V2-0013 (Turtle-Soup)",
+      "contract_tf": "tianqin:KQ.i@DCE.lh 30m long (2026-11-16 09:30)",
+      "feature_and_usage": "大箱体结构内左移先发反转实体离场（框起点 -11；M1: box+2 口径于 -6 命中 S4_HARD B4_revBody，体现区间匹配理念）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0711",
+      "source": "STR-V2-0013 (Turtle-Soup · ZPJ 新增 MT4 标杆)",
+      "contract_tf": "mt4:OILUSD 1w long (2026-10-25 00:00)",
+      "feature_and_usage": "大周期 1w 滞涨平贴双线停顿（M1: -1 命中 S4_HARD B5_FlatStall；M2/M3 均漏）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0712",
+      "source": "STR-V2-0013 (Turtle-Soup · ZPJ 新增 MT4 标杆)",
+      "contract_tf": "mt4:OILUSD 2d long (2026-04-02 00:00)",
+      "feature_and_usage": "2d 先急涨深回调后二波 TS+实体反转（M1: +1 命中 S4_HARD B1_TSReject+B4_revBody）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0713",
+      "source": "STR-V2-0013 (Turtle-Soup · ZPJ 新增)",
+      "contract_tf": "tianqin:KQ.i@GFEX.lc 1d long (2026-01-26 00:00)",
+      "feature_and_usage": "日线深度回调二波假破+实体+快线同拐三共振（M1: [-5, 2] / +2 命中 S4_HARD B1+B3+B4）"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0714",
+      "source": "STR-V2-0013 (Turtle-Soup · ZPJ 新增)",
+      "contract_tf": "tianqin:KQ.i@DCE.jm 1d long (2025-08-13 00:00)",
+      "feature_and_usage": "宽框日线二波假破拒绝且无传统 ribbon 收口（M1: [-18, 0] / j=0 命中 S4_TS_REJECT B1_TSReject；M2/M3 均漏；队列锚点2）"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_1_SA_15m",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "contract_tf": "tianqin:KQ.i@CZCE.SA 15m long (2026-09-04 22:30)",
+      "feature_and_usage": "二波 MA5-MA10 极值与带状厚度比大幅减薄后张口+快线同拐（M1: j=0 命中 S4_HARD B2_vgTurn+B3_v5Turn；队列锚点3）"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_2_SH_120m",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "contract_tf": "tianqin:KQ.i@CZCE.SH 120m short (2026-10-29 08:00)",
+      "feature_and_usage": "二波 120m 四分支共振衰竭（M1: j=0 命中 S4_HARD B1+B2+B3+B4；M3 漏；队列锚点4）"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_3_SH701_60m",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "contract_tf": "tianqin:CZCE.SH701 60m short",
+      "feature_and_usage": "60m 均线二波张口转负拐头（M1: j=0 命中 S4_HARD B2_vgTurn；M3 漏）"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_4_OI_15m",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "contract_tf": "tianqin:KQ.i@CZCE.OI 15m long",
+      "feature_and_usage": "15m 二波 S3 相位延续覆盖并在 [-3, 1] 连续触发（M1: [-3, 1] 命中 S4_HARD；M3 漏）"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ANCHOR_5_SN_1d",
+      "source": "14c53810 / Run 174 均线动能衰减基准",
+      "contract_tf": "tianqin:KQ.i@SHFE.sn 1d long",
+      "feature_and_usage": "1d 大波段顶端四分支同震离场确认（M1: j=0 命中 S4_HARD B1+B2+B3+B4；M3 漏）"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ORAL_6_OILUSD_120m",
+      "source": "14c53810 口述标杆 (ZPJ)",
+      "contract_tf": "mt4:OILUSD 120m long",
+      "feature_and_usage": "MT4 原油 120m 二波衰减强实体反包离场（M1: j=0 命中 S4_HARD B4_revBody；M3 漏）"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ORAL_7_JM_15m",
+      "source": "14c53810 口述标杆 (ZPJ)",
+      "contract_tf": "tianqin:KQ.i@DCE.jm 15m long",
+      "feature_and_usage": "焦煤 15m 带状减薄后 TS 拒绝触发（M1: j=0 命中 S4_TS_REJECT B1_TSReject；M3 漏）"
+    },
+    {
+      "sample_id": null,
+      "benchmark_id": "ORAL_8_USDCNH_10m",
+      "source": "14c53810 口述标杆 (ZPJ)",
+      "contract_tf": "mt4:USDCNH 10m long",
+      "feature_and_usage": "MT4 外汇 10m 低 ATR4-tick 窄幅二波张口转折（纯几何口 tick=0.0 下 M1 于 -1 命中 S4_HARD B2_vgTurn；M2/M3 均漏）"
+    }
+  ],
+  "negative_samples": [
+    {
+      "card_or_sample_id": "R167_TSExit_GFEX_lc_2d_1770163200_long",
+      "source_queue": "strategy-research-v2/MR-模型复盘/.backup_research_queues/run167_ts_ma5_exhaust_exit_r1.json (#13, judgment=not_sure)",
+      "death_reason": "历史 #13 滞后破位重报卡（Run 167 破位后延迟触发）。本轮 P1 回归校验确认 M1 在该点 j=0 不再误触（card13_hit_j0=False，仅见附近有效偏移 [-4, 2]），避免破位后滞后追报。"
+    },
+    {
+      "card_or_sample_id": "STR-V2-0013/S-0595",
+      "source_queue": "STR-V2-0013 (status=deleted)",
+      "death_reason": "已从 STR-V2-0013 有效样本库软删除（deleted）；Run 188 仅按活动状态过滤并对齐最新 15 例有效 Turtle-Soup 样本与其余 83 例非 TS 离场样本（合计 98 例有效样本）。"
+    }
+  ],
+  "judgments": [
+    "strategy-research-v2/MR-模型复盘/.backup_research_queues/run167_ts_ma5_exhaust_exit_r1.judgments.jsonl"
+  ],
+  "review_queues": [
+    "strategy-research-v2/MR-模型复盘/research_queues/run188_unified_exhaust_fsm_r1.json",
+    "strategy-research-v2/MR-模型复盘/.backup_research_queues/run167_ts_ma5_exhaust_exit_r1.json"
+  ]
+}

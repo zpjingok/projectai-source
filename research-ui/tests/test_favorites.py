@@ -181,6 +181,27 @@ class FavoritesTests(unittest.TestCase):
             sig_card = json.loads(archive.read('signals/live/card_test_sig.json'))
             self.assertEqual(sig_card['card_id'], 'card_test_sig')
 
+    def test_samples_export_allows_unbookmarked_samples(self):
+        strategy = self.store.create('unbookmarked export fixture')
+        saved = self.store.add_sample(strategy['id'], {
+            'contract_id': 'mt4:OILUSD', 'timeframe': '5m', 'dataset_id': 'dataset-unbookmarked',
+            'direction': 'long', 'category': 'pending', 'note': 'unbookmarked sample',
+            'entry_region': {'start_time': 3000, 'end_time': 3000, 'low': 0, 'high': 2},
+            'ma_config': {'periods': [3, 5, 10, 20, 35, 50, 60]},
+            'dataset_snapshot': {'dataset_id': 'dataset-unbookmarked', 'contract_id': 'mt4:OILUSD',
+                                 'timeframe': '5m', 'bars': [{'time': 3000, 'open': 1, 'high': 2, 'low': 0, 'close': 1}]},
+        })
+        conn = http.client.HTTPConnection('127.0.0.1', self.httpd.server_port)
+        conn.request('POST', '/api/samples/export', json.dumps({'samples': [{'strategy_id': strategy['id'], 'sample_id': saved['id']}]}), {'Content-Type': 'application/json'})
+        response = conn.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.getheader('Content-Type'), 'application/zip')
+        with zipfile.ZipFile(io.BytesIO(response.read())) as archive:
+            manifest = json.loads(archive.read('manifest.json'))
+            self.assertEqual([x['sample_id'] for x in manifest['samples']], [saved['id']])
+            self.assertTrue(any(name.endswith(f"/{saved['id']}.json") for name in archive.namelist()))
+        conn.close()
+
     def test_bars_tail_window_limits_response_without_changing_source(self):
         source = {'dataset_id': 'unchanged', 'bars': [{'time': i} for i in range(10)]}
         with patch.object(server, 'bars', return_value=source):

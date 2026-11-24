@@ -218,8 +218,8 @@ vm.runInContext(incJs, ctx);
   assert.match(appJs, /二波极值参考/);
   assert.match(stylesCss, /\.annotation-layer \.inc-hist-card\.exit-alert/);
 
-  // 4. Strategy filter dropdown & MA highlight inference
-  assert.match(indexHtml, /id="incubatorStrategyFilter"/, 'index.html exposes incubator strategy filter select');
+  // 4. Strategy filter dropdown / toggle & MA highlight inference
+  assert.match(indexHtml, /id="showGoodKOnChart"|id="incubatorStrategyFilter"/, 'index.html exposes incubator strategy toggle / filter');
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas({ strategy_id: 'cand_duckhead_f3_5_10_20_macro' }))), [5, 10, 20]);
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas({ strategy_id: 'cand_duckhead_f3_v4_10_20_35' }))), [5, 10, 20, 35]);
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas({ strategy_id: 'cand_duckhead_20_35_60' }))), [10, 20, 35, 60]);

@@ -65,7 +65,12 @@
   "outcome": "success",
   "note": "",
   "research_meta": {
+    "family": "",
+    "groups": [],
+    "main_ma": [],
+    "aux_ma": [],
     "event_id": "STR-V2-0015/S-0456",
+    "hypotheses": "",
     "linked_samples": [
       "STR-V2-0015/S-0456"
     ],
@@ -76,13 +81,13 @@
     }
   },
   "exit_candles": {
-    "start_time": 1794566700,
-    "end_time": 1794607200,
-    "low": 1528.0,
-    "high": 1583.0,
+    "start_time": 1794609000,
+    "end_time": 1794840300,
+    "low": 1531,
+    "high": 1588,
     "note": ""
   },
-  "exit_time": 1794607200,
+  "exit_time": 1794840300,
   "exit_price_mode": "close",
   "purpose": "exit",
   "research_object": "candles",
@@ -100,7 +105,7 @@
   "ma_segments": [],
   "main_judgment_time": null,
   "entry_price": null,
-  "exit_price": 1537.0,
+  "exit_price": 1580.0,
   "entry_feature_cutoff": null,
   "exit_feature_cutoff": "decision_bar_close",
   "feature_cutoff": null,
@@ -125,12 +130,94 @@
   "conflicts": [],
   "id": "S-0458",
   "strategy_id": "STR-V2-0013",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-11-16T18:30:27.248642Z",
-  "updated_at": "2026-11-16T18:30:27.248642Z",
+  "updated_at": "2026-11-23T15:19:45.399111Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0013_离场研究_危险K/系统记录/datasets/tianqin_KQ.i@CZCE.SH_s30m_f2f83e897aeb5b6740d3-8bb45ab186a74535522dec50.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "context": null,
+  "context_note": "",
+  "entry_ma": null,
+  "entry_candles": null,
+  "entry_stop_loss": null,
+  "exit_ma": null,
+  "entry_region": null,
+  "process_stages": [],
+  "observation_time": null,
+  "confirmation_time": null,
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-23T15:19:45.399073Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "research_meta",
+          "old": {
+            "event_id": "STR-V2-0015/S-0456",
+            "linked_samples": [
+              "STR-V2-0015/S-0456"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0456",
+              "part": "exit_candles:box-mwjlk25k-8wcoxi",
+              "revision": 1
+            }
+          },
+          "new": {
+            "family": "",
+            "groups": [],
+            "main_ma": [],
+            "aux_ma": [],
+            "event_id": "STR-V2-0015/S-0456",
+            "hypotheses": "",
+            "linked_samples": [
+              "STR-V2-0015/S-0456"
+            ],
+            "synced_from": {
+              "sample": "STR-V2-0015/S-0456",
+              "part": "exit_candles:box-mwjlk25k-8wcoxi",
+              "revision": 1
+            }
+          }
+        },
+        {
+          "field": "process_stages",
+          "old": null,
+          "new": []
+        },
+        {
+          "field": "exit_candles",
+          "old": {
+            "start_time": 1794566700,
+            "end_time": 1794607200,
+            "low": 1528.0,
+            "high": 1583.0,
+            "note": ""
+          },
+          "new": {
+            "start_time": 1794609000,
+            "end_time": 1794840300,
+            "low": 1531,
+            "high": 1588,
+            "note": ""
+          }
+        },
+        {
+          "field": "exit_time",
+          "old": 1794607200,
+          "new": 1794840300
+        },
+        {
+          "field": "context_note",
+          "old": null,
+          "new": ""
+        }
+      ]
+    }
+  ]
 }

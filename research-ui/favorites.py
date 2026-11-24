@@ -153,7 +153,7 @@ def set_favorite(store, body):
     return list_for_api(store, items)
 
 
-def export_selected_samples(store, body, model_review=None):
+def export_selected_samples(store, body, model_review=None, require_bookmarked=True):
     """Package selected bookmarked sample records and signal cards along with their on-disk evidence."""
     keys = body.get("samples") if isinstance(body, dict) else None
     if keys is None:
@@ -163,8 +163,8 @@ def export_selected_samples(store, body, model_review=None):
         signal_keys = []
     if not isinstance(keys, list) or not isinstance(signal_keys, list):
         raise ValueError("invalid selection")
-    if not (1 <= len(keys) + len(signal_keys) <= 100):
-        raise ValueError("select 1 to 100 items")
+    if not (1 <= len(keys) + len(signal_keys) <= 1000):
+        raise ValueError("select 1 to 1000 items")
     selected_samples = set()
     for key in keys:
         if not isinstance(key, dict):
@@ -172,9 +172,10 @@ def export_selected_samples(store, body, model_review=None):
         selected_samples.add(_identity({"kind": "sample", "strategy_id": key.get("strategy_id"), "sample_id": key.get("sample_id")}))
     if len(selected_samples) != len(keys):
         raise ValueError("duplicate sample selection")
-    bookmarked_samples = {_identity(item) for item in list_items(store) if item["kind"] == "sample"}
-    if not selected_samples <= bookmarked_samples:
-        raise ValueError("selection is not bookmarked")
+    if require_bookmarked:
+        bookmarked_samples = {_identity(item) for item in list_items(store) if item["kind"] == "sample"}
+        if not selected_samples <= bookmarked_samples:
+            raise ValueError("selection is not bookmarked")
 
     selected_signals = set()
     for sig in signal_keys:
@@ -183,9 +184,10 @@ def export_selected_samples(store, body, model_review=None):
         selected_signals.add(_identity({"kind": "signal", "queue_id": sig.get("queue_id", "live"), "card_id": sig.get("card_id")}))
     if len(selected_signals) != len(signal_keys):
         raise ValueError("duplicate signal selection")
-    bookmarked_signals = {_identity(item) for item in list_items(store) if item["kind"] == "signal"}
-    if not selected_signals <= bookmarked_signals:
-        raise ValueError("selection is not bookmarked")
+    if require_bookmarked and selected_signals:
+        bookmarked_signals = {_identity(item) for item in list_items(store) if item["kind"] == "signal"}
+        if not selected_signals <= bookmarked_signals:
+            raise ValueError("selection is not bookmarked")
 
     project = store.project.resolve()
     paths = set()

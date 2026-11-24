@@ -340,7 +340,7 @@
   }
 
   function open() {
-    if (root.DynamicPoolsUI?.isOpen?.() || root.DynamicPoolsUI?.getState?.()?.open) {
+    if (root.DynamicPoolsUI?.isOpen?.() || root.DynamicPoolsUI?.getState?.()?.open || root.DynamicPoolsUI?.state?.open) {
       try { root.DynamicPoolsUI.close(); } catch (_) {}
     }
     if (root.ModelReviewUI?.closeLedgerPage) {

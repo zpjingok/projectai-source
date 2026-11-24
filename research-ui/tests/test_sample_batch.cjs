@@ -101,4 +101,7 @@ assert.equal(batch.buildCopyText([entries[1]], 'ids'), 'STR-V2-0010/S-0101');
   assert.deepEqual(['tianqin:KQ.i@SHFE.br', 'tianqin:CZCE.SA701', 'tianqin:SSE.000300', 'tianqin:SHFE.sn2612P350000', 'mt4:XAUUSD', ''].map(shortContractId),
     ['br', 'SA701', '000300', 'sn2612P350000', 'XAUUSD', '']);
 }
+assert.match(moduleSource, /data-batch-act="copy-ids"[\s\S]*?data-batch-act="export-samples"[^>]*>导出选中样本<\/button>/, 'export button is placed right next to copy-ids');
+assert.match(server, /\/api\/samples\/export/, 'server.py handles /api/samples/export');
+
 console.log('sample batch tests passed');
