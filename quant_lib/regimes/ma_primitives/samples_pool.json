@@ -1,0 +1,93 @@
+{
+  "branch": "regimes/ma_primitives",
+  "schema": "samples_pool/v1",
+  "description": "Single-MA atomic Lego primitives (`line.py`, `arc.py`, `single_ma_scurve.py`) cumulative sample pool (`D-59` / `D-77`).",
+  "source_runs": [],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0732",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "1d",
+      "dir": "short",
+      "focus_ma_periods": [
+        20,
+        35,
+        50,
+        60
+      ],
+      "role": "cascade_reversal_dome_arc_to_line_benchmark",
+      "note": "MA20(31b=1.55p, R2q=0.947)->MA35(50b=1.43p, R2q=0.988)->MA50(58b=1.16p, R2q=0.978, 7x zero-crossings)->MA60(66b=1.10p, R2q=0.937, 5x zero-crossings) + October MA10 short S-curve after MA35 arc_or_line & MA20 line_dn"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0728",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "5m",
+      "dir": "long",
+      "focus_ma_periods": [
+        5,
+        10,
+        35
+      ],
+      "role": "ma35_bottom_arc_plus_ma10_line_plus_ma5_scurve",
+      "note": "MA35 bottom reversal arc + MA10 straight line + MA5 SHALLOW_S launch at 2026-11-24 14:30~14:40"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0686",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "10m",
+      "dir": "long",
+      "focus_ma_periods": [
+        10
+      ],
+      "role": "100min_isomorphic_deep_s_ma10",
+      "note": "10m MA10 DEEP_S (Tot=14=1.40p, rho_v=-0.41, maRet=18.5%), 2:1 isomorphic twin of S-0687"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0687",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "5m",
+      "dir": "long",
+      "focus_ma_periods": [
+        20
+      ],
+      "role": "100min_isomorphic_deep_s_ma20",
+      "note": "5m MA20 DEEP_S (Tot=28=1.40p, rho_v=-0.43, maRet=20.0%), missed by Run 196 V2 due to f<=10 cap"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0086",
+      "contract": "CZCE.SA701",
+      "tf": "120m",
+      "dir": "long",
+      "focus_ma_periods": [
+        20
+      ],
+      "role": "ma20_shallow_s_missed_by_v2",
+      "note": "MA20 SHALLOW_S (Tot=24=1.20p, rho_v=-0.11, maRet=1.6%)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0604",
+      "contract": "SSE.601798",
+      "tf": "1d",
+      "dir": "short",
+      "focus_ma_periods": [
+        60
+      ],
+      "role": "macro_ma60_deep_s_missed_by_v2",
+      "note": "MA60 DEEP_S (Tot=130=2.17p, rho_v=-0.56, maRet=11.0%)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0734",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "2d",
+      "dir": "long",
+      "focus_ma_periods": [
+        5,
+        10
+      ],
+      "role": "two_lego_ma10_arc_to_line_plus_ma5_scurve",
+      "note": "MA10 bottom arc [1048..1051] -> straight line [1053..1064, 1.50p window] + MA5 DEEP_S at j=1057 (2024-09-13, C=7925, SL=7682.0, rho_v=-0.397, tot=9, maRet=22.1%, MAE=-0.03R, MFE=+9.24R at 10169); missed by Run 196 V2 because outer MA20 (v=+0.01) is still flat at dome bottom."
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": []
+}

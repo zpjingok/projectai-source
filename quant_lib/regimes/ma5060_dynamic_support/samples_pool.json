@@ -1,0 +1,21 @@
+{
+  "branch": "regimes/ma5060_dynamic_support",
+  "schema": "samples_pool/v1",
+  "description": "MA50/MA60 动态拖底状态识别诊断案例池（D-77 只增不删）。",
+  "source_runs": [
+    "quant_lib/backtests/2026-11-25_206_scurve_v2_regimes_ma5060_tsoup_ag_explore"
+  ],
+  "positive_samples": [],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": [
+    {
+      "sample_id": "inc:cand_scurve_v2_t1_5_10_20:KQ.i@SHFE.sn:10m:1795444800:long",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "long",
+      "trigger_utc": "2026-11-23 14:40",
+      "role": "diagnostic_gap_stop_before_fat_tail",
+      "note": "s1=3 s2=5 stop=165t; sl_gap -1.6034R at j+2 (21:00), later exploded +8.89R at 22:30; ZPJ raised dynamic MA50/60 support hypothesis"
+    }
+  ]
+}

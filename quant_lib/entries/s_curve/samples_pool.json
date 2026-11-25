@@ -271,6 +271,37 @@
       "added_at": "2026-11-24",
       "note": "10-20-35 S-curve launch into counter_river_headwind followed by 19/19 bars steady MA20 support (L-MA20>=+6.2pt, dMA20/ATR=+0.271+-0.058); V2 T2 blocked by carrier:ms_gap_low_j; Base/E2/E3 hold full +5.18R while E4b would exit early at 14:45 (+1.36R)",
       "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0675",
+      "contract": "mt4:XAUUSD",
+      "tf": "120m",
+      "dir": "short",
+      "v2_hits": "dj=0:T2",
+      "added_at": "2026-11-25",
+      "note": "MA10 Dip-S (Tot=15=1.50p, dn=10=1.00p, vmax=+0.461, vmin=-0.112, rho=-0.24, maRet=4.3%)",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0676",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "240m",
+      "dir": "long",
+      "v2_hits": "dj=0:T1+T2",
+      "added_at": "2026-11-25",
+      "note": "MA10 Dip-S (Tot=16=1.60p, dn=7=0.70p, vmax=+0.510, vmin=-0.081, rho=-0.16, maRet=5.0%)",
+      "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0686",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "10m",
+      "dir": "long",
+      "anchor_dt": "2026-11-23 21:50",
+      "v2_hits": "dj=0:T1 (also 5m_eq/5_10_20 dj=-6:T2)",
+      "added_at": "2026-11-25",
+      "note": "MA10 Deep-Dip-S (Tot=14=1.40p, dn=6=0.60p, vmax=+0.411, vmin=-0.170, rho=-0.41, maRet=18.5%); 2:1 isomorphic twin of S-0687 (5m MA20)",
+      "scale_bucket": "10_20_35"
     }
   ],
   "blocked_misses": [
@@ -544,6 +575,36 @@
       "added_at": "2026-11-24",
       "block_reason": "Native 10m MA20-35 scale outside V2 default f<=10 (10m 10/20/35 is old_wave_no_cross; T1 on 20/35 fails steady_len_out(18) & s2_early_bottom_rally), BUT same physical wave is already covered on 15m V2 T1 10/20/35 (13:45, +5.18R), 30m V2 T1 5/10/20 (13:30, +5.18R), earlier 10m Duckhead F4 10/20/35 (09:50, +7.75R), and shadow #7 S-B1_Intra (15m 14:15, +3.63R); followed by 29/29 bars steady MA20 support (L-MA20>=+0.3pt, dMA20/ATR=+0.258+-0.061)",
       "scale_bucket": "20_35_50_and_macro_scales"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0687",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_dt": "2026-11-23 21:55",
+      "added_at": "2026-11-25",
+      "block_reason": "MA20 Deep-Dip-S (Tot=28=1.40p, dn=13=0.65p, vmax=+0.305, vmin=-0.132, rho=-0.43, maRet=20.0%); missed by V2 due to f<=10 cap; 2:1 isomorphic twin of S-0686 (10m MA10)",
+      "scale_bucket": "20_35_50_and_macro_scales"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0732",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "1d",
+      "dir": "short",
+      "added_at": "2026-11-25",
+      "cluster_hint": "ma_line_arc_grammar_and_cascade_dome",
+      "block_reason": "Cascade top reversal domes across MA20(31b=1.55p, R2_quad=0.947, apex 09-16) -> MA35(50b=1.43p, R2_quad=0.988, apex 09-24) -> MA50(58b=1.16p, R2_quad=0.978, apex 09-28) -> MA60(66b=1.10p, R2_quad=0.937, apex 10-14), followed by MA10/MA20 L_- -> A_cup -> A_cap -> L_- drop (9517->8216); Run 196 V2 fires 0 short signals on DCE.p2701 1d because outer MA35/50/60 were mid-dome rather than pre-aligned straight carriers.",
+      "scale_bucket": "20_35_50_and_macro_scales"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0734",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "2d",
+      "dir": "long",
+      "added_at": "2026-11-25",
+      "cluster_hint": "two_lego_carrier_arc_to_line_plus_fast_scurve",
+      "block_reason": "MA10 bottom arc (2024-08-20~08-28) -> MA10 straight line (09-03~10-08) + MA5 DEEP_S at 2024-09-13 (j=1057, C=7925, SL=7682, MAE=-0.03R, MFE=+9.24R); missed by V2 5_10_20 & 10_20_35 because slow MA20 (v=+0.01) has not launched yet while MA10 already serves as arc_to_line carrier.",
+      "scale_bucket": "5_10_20"
     }
   ],
   "hard_negatives": [
@@ -753,6 +814,426 @@
           "metrics": "MA5-10 Spoon at 14:10 (破顶=18403.0) preceded t1_10_20_35 long at 14:40 (stop=9t < 14t, -1.217R), BUT across full 10-20-35 ledgers MA5-10 Spoon within 8 bars earns +31.44R (+1.084R avg, 29t) on T1 and +74.08R (+1.398R avg, 53t) on T2; never use MA5-10 Spoon to block 10-20-35 (must scale Spoon to MA10-20)"
         }
       ]
+    },
+    "wave2_decay_turtlesoup_and_arc_reversal": {
+      "description": "SH 15m/30m 2026-11-19 22:45~2026-11-25 11:15 mesoscopic regime evolution case (D-77): Wave-2 decay + SMA10 window-drop illusion + dual-TF Turtle Soup sweep-reclaim killing Track1_B4 short, followed by MA10/MA35 bottom-arc reversal triggering multi-scale V2 longs under lagging static counter-river mask.",
+      "items": [
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v2_t1_5_10_20:KQ.i@CZCE.SH:15m:1795443300:short",
+          "pair_e3_signal_id": "inc:cand_scurve_v2_t1_5_10_20_e3:KQ.i@CZCE.SH:15m:1795443300:short",
+          "contract": "KQ.i@CZCE.SH",
+          "tf": "15m",
+          "dir": "short",
+          "trigger_utc": "2026-11-23 14:15",
+          "added_at": "2026-11-25",
+          "role": "negative_wave2_decay_turtlesoup_sma_echo",
+          "metrics": "s1=3, s2=5, stop=10t < 14t (entry=1518, sl=1528, closed 21:30 -1.00R / -1.20R 2t); local 8-bar [10:00..14:15] MA(5,10) fooled by SMA10 drop10 rolling off 1529->1543->1535 pullback peak (dMA10=-1.40..-2.30..-1.70 pt/b) while close stalled 1519..1524..1518; MA20 decelerated 78% (mean v20 -0.221A -> -0.048A); 15m/30m printed Turtle Soup sweep of W1 low 1522 (10:45 & 13:30 L=1514 -> C=1521/1522); MA10 then curved into bottom arc 14:15..21:15 (1522.30 -> 1521.20 -> 1522.30)"
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v2_t2_5_10_20:KQ.i@CZCE.SH:15m:1795498900:long",
+          "contract": "KQ.i@CZCE.SH",
+          "tf": "15m",
+          "dir": "long",
+          "trigger_utc": "2026-11-24 09:15",
+          "added_at": "2026-11-25",
+          "role": "positive_arc_reversal_counter_river_override",
+          "metrics": "s1=6, s2=3, stop=9t (entry=1539, sl=1530, open +7.00R / +6.7778R 2t); fired under static 15m CR_L (MA120 1549.5 < MA168 < MA300) as MA35 decelerated into arc bottom (1534.80 -> 1529.51 -> 1532.63)"
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v2_t1_5_10_20:KQ.i@CZCE.SH:30m:1795527000:long",
+          "contract": "KQ.i@CZCE.SH",
+          "tf": "30m",
+          "dir": "long",
+          "trigger_utc": "2026-11-24 13:30",
+          "added_at": "2026-11-25",
+          "role": "positive_arc_reversal_30m_resonance",
+          "metrics": "s1=3, s2=4, stop=11t (entry=1543, sl=1532, open +5.3636R / +5.1818R 2t); aligned with MA20 steady climb (+0.114..+0.186A)"
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v2_t1_10_20_35:KQ.i@CZCE.SH:15m:1795527900:long",
+          "contract": "KQ.i@CZCE.SH",
+          "tf": "15m",
+          "dir": "long",
+          "trigger_utc": "2026-11-24 13:45",
+          "added_at": "2026-11-25",
+          "role": "positive_arc_reversal_counter_river_override",
+          "metrics": "s1=6, s2=7, stop=11t (entry=1543, sl=1532, open +5.3636R / +5.1818R 2t); fired under static 15m CR_L while MA20 climbed steadily (1529.45 -> 1538.95 across 09:30..14:15)"
+        }
+      ]
+    },
+    "single_ma_cross_tf_isomorphic_lifecycle": {
+      "description": "100-minute single-MA 2:1 isomorphic lifecycle pair (D-08 / D-77): SHFE.ru 5m MA20 vs 10m MA10 across 2026-11-23 13:35 ~ 2026-11-24 09:30. Exposes (1) V2 f<=10 cap missing 5m MA20 inflection at 21:55, and (2) Wait3R turning +2.16R MFE into -0.6098R 2t on 10m 1795470600 vs Single-MA rounded-top exit at 09:40~09:50.",
+      "items": [
+        {
+          "type": "time_window",
+          "sample_id": "RU_5m_MA20_20261123_1335_to_20261124_0930_long",
+          "contract": "KQ.i@SHFE.ru",
+          "tf": "5m",
+          "dir": "long",
+          "focus_ma": 20,
+          "window_bj": "2026-11-23 13:35 ~ 2026-11-24 09:30",
+          "added_at": "2026-11-25",
+          "role": "missed_by_f_le_10_cap",
+          "metrics": "20 bars Stage-1 (+184.00pt, peak +0.326A) -> 8 bars 20.0% S-dip -> 21:55 inflection (v20=+0.013A) -> 21 bars Stage-2 (+235.25pt) -> 09:40~09:50 rounded-top rollover; missed by v2_dual_track_engine f<=10 cap"
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v2_t1_10_20_35:KQ.i@SHFE.ru:10m:1795470600:long",
+          "contract": "KQ.i@SHFE.ru",
+          "tf": "10m",
+          "dir": "long",
+          "focus_ma": 10,
+          "window_bj": "2026-11-23 13:40 ~ 2026-11-24 09:30",
+          "added_at": "2026-11-25",
+          "role": "covered_10m_needs_single_ma_arctop_exit",
+          "metrics": "10 bars Stage-1 (+187.60pt, peak +0.434A) -> 4 bars 18.5% S-dip -> 21:50 inflection (v10=+0.021A, entry=18353 sl=18189 stop=33t) -> 11 bars Stage-2 (+231.30pt, MFE +2.16R at 18708); Wait3R gave back to -0.6098R 2t while MA10 rounded-top 09:40~09:50 (+0.199A -> +0.030A -> -0.003A at C=18472/18437) locks +0.51R..+0.73R gross"
+        }
+      ]
+    },
+    "single_ma_scurve_16samples_p_scaling_and_depth_laws": {
+      "description": "16-sample single-MA S-curve scaling & depth audit (2026-11-25, STR-V2-0012 across MA5/10/20/60): establishes (1) duration scales linearly with MA period p (Tot=1.20p~2.60p, decel half-wave dn=0.55p~1.00p [S-0604=1.50p], vmax*sqrt(p)=0.96~1.69), and (2) Flat-S (vmin>0, maRet=0%), Micro-Dip S, and Deep-Dip S (maRet=10%~20%) unify 100% into one U-shaped normalized velocity valley while routing downstream by rho_v=vmin/vmax.",
+      "added_at": "2026-11-25",
+      "items": [
+        {
+          "sample_id": "STR-V2-0012/S-0607",
+          "focus_ma": 5,
+          "contract": "KQ.i@DCE.jm",
+          "tf": "15m",
+          "dir": "long",
+          "drawn": "11(2.20p)",
+          "tot": "8(1.60p)",
+          "up_dn_re": "2/5(1.00p)/1",
+          "vmax": 0.621,
+          "vmin": 0.048,
+          "rho_v": 0.08,
+          "ma_ret_pct": 0.0,
+          "shape_type": "Flat-S",
+          "v2_status": "5:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0728",
+          "focus_ma": 5,
+          "contract": "DCE.p2701",
+          "tf": "5m",
+          "dir": "long",
+          "drawn": "13(2.60p)",
+          "tot": "12(2.40p)@14:30 [14(2.80p)@14:40]",
+          "up_dn_re": "7/4(0.80p)/1@14:30",
+          "vmax": 0.695,
+          "vmin": -0.068,
+          "rho_v": -0.1,
+          "ma_ret_pct": 1.7,
+          "shape_type": "Micro-Dip-S + MA35 Arc",
+          "v2_status": "MISS"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0585",
+          "focus_ma": 5,
+          "contract": "KQ.i@GFEX.lc",
+          "tf": "s120m",
+          "dir": "long",
+          "drawn": "12(2.40p)",
+          "tot": "9(1.80p)",
+          "up_dn_re": "3/5(1.00p)/1",
+          "vmax": 0.573,
+          "vmin": -0.039,
+          "rho_v": -0.07,
+          "ma_ret_pct": 0.0,
+          "shape_type": "Micro-Dip-S",
+          "v2_status": "5:T1@+0,5:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0005",
+          "focus_ma": 5,
+          "contract": "KQ.i@GFEX.lc",
+          "tf": "240m",
+          "dir": "long",
+          "drawn": "10(2.00p)",
+          "tot": "9(1.80p)",
+          "up_dn_re": "3/5(1.00p)/1",
+          "vmax": 0.564,
+          "vmin": -0.027,
+          "rho_v": -0.05,
+          "ma_ret_pct": 0.0,
+          "shape_type": "Micro-Dip-S",
+          "v2_status": "5:T1@+0,5:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0584",
+          "focus_ma": 10,
+          "contract": "KQ.i@GFEX.lc",
+          "tf": "s60m",
+          "dir": "long",
+          "drawn": "19(1.90p)",
+          "tot": "18(1.80p)",
+          "up_dn_re": "7/10(1.00p)/1",
+          "vmax": 0.424,
+          "vmin": -0.03,
+          "rho_v": -0.07,
+          "ma_ret_pct": 0.7,
+          "shape_type": "Micro-Dip-S",
+          "v2_status": "10:T1@+0,10:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0628",
+          "focus_ma": 10,
+          "contract": "mt4:OILUSD",
+          "tf": "3m",
+          "dir": "short",
+          "drawn": "18(1.80p)",
+          "tot": "12(1.20p)",
+          "up_dn_re": "3/7(0.70p)/2",
+          "vmax": 0.413,
+          "vmin": 0.021,
+          "rho_v": 0.05,
+          "ma_ret_pct": 0.0,
+          "shape_type": "Flat-S",
+          "v2_status": "10:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0388",
+          "focus_ma": 10,
+          "contract": "CZCE.OI701",
+          "tf": "s60m",
+          "dir": "short",
+          "drawn": "20(2.00p)",
+          "tot": "18(1.80p)",
+          "up_dn_re": "6/9(0.90p)/3",
+          "vmax": 0.303,
+          "vmin": -0.084,
+          "rho_v": -0.28,
+          "ma_ret_pct": 8.9,
+          "shape_type": "Dip-S",
+          "v2_status": "10:T1@+0,10:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0060",
+          "focus_ma": 10,
+          "contract": "CZCE.SA701",
+          "tf": "1d",
+          "dir": "short",
+          "drawn": "19(1.90p)",
+          "tot": "14(1.40p)",
+          "up_dn_re": "4/9(0.90p)/1",
+          "vmax": 0.311,
+          "vmin": -0.015,
+          "rho_v": -0.05,
+          "ma_ret_pct": 0.0,
+          "shape_type": "Micro-Dip-S",
+          "v2_status": "5:T1@-6,10:T1@+0,10:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0659",
+          "focus_ma": 10,
+          "contract": "KQ.i@CZCE.OI",
+          "tf": "30m",
+          "dir": "short",
+          "drawn": "28(2.80p)",
+          "tot": "26(2.60p)",
+          "up_dn_re": "13/10(1.00p)/3",
+          "vmax": 0.535,
+          "vmin": -0.257,
+          "rho_v": -0.48,
+          "ma_ret_pct": 16.2,
+          "shape_type": "Deep-Dip-S",
+          "v2_status": "10:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0675",
+          "focus_ma": 10,
+          "contract": "mt4:XAUUSD",
+          "tf": "120m",
+          "dir": "short",
+          "drawn": "21(2.10p)",
+          "tot": "15(1.50p)",
+          "up_dn_re": "4/10(1.00p)/1",
+          "vmax": 0.461,
+          "vmin": -0.112,
+          "rho_v": -0.24,
+          "ma_ret_pct": 4.3,
+          "shape_type": "Dip-S",
+          "v2_status": "10:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0676",
+          "focus_ma": 10,
+          "contract": "KQ.i@SHFE.sn",
+          "tf": "240m",
+          "dir": "long",
+          "drawn": "19(1.90p)",
+          "tot": "16(1.60p)",
+          "up_dn_re": "7/7(0.70p)/2",
+          "vmax": 0.51,
+          "vmin": -0.081,
+          "rho_v": -0.16,
+          "ma_ret_pct": 5.0,
+          "shape_type": "Dip-S",
+          "v2_status": "10:T1@+0,10:T2@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0686",
+          "focus_ma": 10,
+          "contract": "KQ.i@SHFE.ru",
+          "tf": "10m",
+          "dir": "long",
+          "drawn": "16(1.60p)",
+          "tot": "14(1.40p)",
+          "up_dn_re": "6/6(0.60p)/2",
+          "vmax": 0.411,
+          "vmin": -0.17,
+          "rho_v": -0.41,
+          "ma_ret_pct": 18.5,
+          "shape_type": "Deep-Dip-S",
+          "v2_status": "5:T2@-6,10:T1@+0"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0476",
+          "focus_ma": 10,
+          "contract": "CZCE.SH701",
+          "tf": "2d",
+          "dir": "short",
+          "drawn": "19(1.90p)",
+          "tot": "16(1.60p)",
+          "up_dn_re": "5/6(0.60p)/5",
+          "vmax": 0.369,
+          "vmin": -0.054,
+          "rho_v": -0.15,
+          "ma_ret_pct": 10.2,
+          "shape_type": "Dip-S",
+          "v2_status": "10:T2@+0 (eval j=40 passes; scan_series min_j warmup skips j<60)"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0086",
+          "focus_ma": 20,
+          "contract": "CZCE.SA701",
+          "tf": "120m",
+          "dir": "long",
+          "drawn": "28(1.40p)",
+          "tot": "24(1.20p)",
+          "up_dn_re": "11/11(0.55p)/2",
+          "vmax": 0.294,
+          "vmin": -0.032,
+          "rho_v": -0.11,
+          "ma_ret_pct": 1.6,
+          "shape_type": "Micro-Dip-S",
+          "v2_status": "MISS at j=0 (f<=10 cap; 10:T2@-10 on sub-wave)"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0687",
+          "focus_ma": 20,
+          "contract": "KQ.i@SHFE.ru",
+          "tf": "5m",
+          "dir": "long",
+          "drawn": "31(1.55p)",
+          "tot": "28(1.40p)",
+          "up_dn_re": "12/13(0.65p)/3",
+          "vmax": 0.305,
+          "vmin": -0.132,
+          "rho_v": -0.43,
+          "ma_ret_pct": 20.0,
+          "shape_type": "Deep-Dip-S",
+          "v2_status": "MISS (f<=10 cap; 2:1 twin of S-0686)"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0604",
+          "focus_ma": 60,
+          "contract": "SSE.601798",
+          "tf": "1d",
+          "dir": "short",
+          "drawn": "176(2.93p)",
+          "tot": "130(2.17p)",
+          "up_dn_re": "13/90(1.50p)/27",
+          "vmax": 0.126,
+          "vmin": -0.071,
+          "rho_v": -0.56,
+          "ma_ret_pct": 11.0,
+          "shape_type": "Deep-Dip-S (Macro)",
+          "v2_status": "MISS (f<=10 cap)"
+        }
+      ]
+    },
+    "ma_line_arc_grammar_and_cascade_dome": {
+      "description": "{Line L, PosArc A_cup, NegArc A_cap} unified MA curve grammar benchmark (2026-11-25, STR-V2-0012/S-0732): every reversal dome and S-curve is generated by combining straight lines (|a_tilde|<=a0) and signed arcs (a_tilde = p^(3/2)*dv/dt); exposes right-edge half-arc ambiguity and slow-MA apex zero-crossing jitter (MA50 7 crossings, MA60 5 crossings).",
+      "added_at": "2026-11-25",
+      "items": [
+        {
+          "sample_id": "STR-V2-0012/S-0732",
+          "contract": "tianqin:DCE.p2701",
+          "tf": "1d",
+          "dir": "short",
+          "groups": [
+            "圆弧"
+          ],
+          "v2_short_signals": 0,
+          "arcs": {
+            "MA20": {
+              "window": "2026-08-20~2026-10-09",
+              "bars": 31,
+              "len_p": 1.55,
+              "apex": "2026-09-16",
+              "zero_crossings": 1,
+              "r2_lin": 0.4169,
+              "r2_quad": 0.9473,
+              "r2_v_lin": 0.7951,
+              "p32_dv": -1.34
+            },
+            "MA35": {
+              "window": "2026-08-24~2026-11-09",
+              "bars": 50,
+              "len_p": 1.43,
+              "apex": "2026-09-24",
+              "zero_crossings": 1,
+              "r2_lin": 0.0674,
+              "r2_quad": 0.9879,
+              "r2_v_lin": 0.9372,
+              "p32_dv": -1.57
+            },
+            "MA50": {
+              "window": "2026-08-27~2026-11-24",
+              "bars": 58,
+              "len_p": 1.16,
+              "apex": "2026-09-28",
+              "zero_crossings": 7,
+              "r2_lin": 0.2427,
+              "r2_quad": 0.978,
+              "r2_v_lin": 0.9209,
+              "p32_dv": -1.87
+            },
+            "MA60": {
+              "window": "2026-08-18~2026-11-25",
+              "bars": 66,
+              "len_p": 1.1,
+              "apex": "2026-10-14",
+              "zero_crossings": 5,
+              "r2_lin": 0.0157,
+              "r2_quad": 0.9368,
+              "r2_v_lin": 0.8125,
+              "p32_dv": -1.77
+            }
+          },
+          "downstream_short_scurve": "MA20/10 post-dome L_- (09-29~10-16) -> shallow A_cup (10-20~11-03, MA10 +0.02/+0.03) -> A_cap (10-26~11-09) -> L_-2 (C: 9517->8216)"
+        }
+      ]
+    },
+    "two_lego_carrier_arc_to_line_plus_fast_scurve": {
+      "description": "Two-Lego fast-launch pattern: carrier MA(p_carry) completes bottom/top reversal arc and enters straight line (`arc_to_line`), while entry MA(p_entry) (~0.5*p_carry) fires its first S-curve even while slower MAs (2*p_carry+) remain flat.",
+      "added_at": "2026-11-25",
+      "items": [
+        {
+          "sample_id": "STR-V2-0012/S-0734",
+          "contract": "tianqin:KQ.i@DCE.p",
+          "tf": "2d",
+          "dir": "long",
+          "added_at": "2026-11-25",
+          "cluster_hint": "two_lego_carrier_arc_to_line_plus_fast_scurve",
+          "block_reason": "MA10 bottom arc (2024-08-20~08-28) -> MA10 straight line (09-03~10-08) + MA5 DEEP_S at 2024-09-13 (j=1057, C=7925, SL=7682, MAE=-0.03R, MFE=+9.24R); missed by V2 5_10_20 & 10_20_35 because slow MA20 (v=+0.01) has not launched yet while MA10 already serves as arc_to_line carrier.",
+          "scale_bucket": "5_10_20"
+        }
+      ]
     }
   },
   "scale_pools_ref": {
@@ -760,15 +1241,15 @@
     "scale_counts": {
       "5_10_20": {
         "covered_positives": 8,
-        "known_missed_positives": 9
+        "known_missed_positives": 10
       },
       "10_20_35": {
-        "covered_positives": 15,
+        "covered_positives": 18,
         "known_missed_positives": 16
       },
       "20_35_50_and_macro_scales": {
         "covered_positives": 2,
-        "known_missed_positives": 5
+        "known_missed_positives": 7
       }
     },
     "hard_negatives_count": 47

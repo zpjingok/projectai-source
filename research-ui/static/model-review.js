@@ -235,7 +235,7 @@
       state.ledgerBySignal = Object.fromEntries(state.ledgerRows.filter(r => r.signal_id).map(r => [r.signal_id, r]));
     } catch (_) { /* the queue still works without the ledger */ }
     try {
-      state.shadow = await api('/api/live-monitor/shadow-ledgers');
+      state.shadow = await apiCached('/api/live-monitor/shadow-ledgers');
       state.membershipSets = new Map(Object.entries(state.shadow?.review_memberships || {}).map(([name, ids]) => [name, new Set(ids)]));
     } catch (_) { state.shadow = null; state.membershipSets = new Map(); }
     renderBadge(); if (state.on) renderQueue();
@@ -765,18 +765,31 @@
       : `<span class="mr-pos closed" title="已平仓 · ${esc(EXIT_NAMES[p.reason] || p.reason || '')} · ${fmtR(p.R)}">已平 <b class="${cls}">${fmtPct(p.pct)}</b></span>`;
   }
   // Full-page paper-ledger dashboard (like the mockup's Paper ledger tab) over the workspace; Esc / ✕ returns to the review.
-  async function openLedgerPage() {
+  async function fetchLedgerData(forceRefresh = false) {
+    const prevDetails = state.ledgerData?.strategyDetails;
+    const prevShadowUpdated = state.ledgerData?.shadow?.updated_at;
+    try {
+      const led = forceRefresh ? await api('/api/live-monitor/ledger') : await apiCached('/api/live-monitor/ledger');
+      const nextData = { ...led };
+      state.ledgerError = null;
+      try {
+        nextData.shadow = forceRefresh ? await api('/api/live-monitor/shadow-ledgers') : await apiCached('/api/live-monitor/shadow-ledgers');
+      } catch (_) { /* server not restarted yet: no shadow section */ }
+      if ((!nextData.shadow || !nextData.shadow.portfolios) && state.list?.shadow_summary) {
+        nextData.shadow = state.list.shadow_summary;
+      }
+      if (!forceRefresh && prevDetails && nextData.shadow?.updated_at && nextData.shadow.updated_at === prevShadowUpdated) {
+        nextData.strategyDetails = prevDetails;
+      }
+      state.ledgerData = nextData;
+    } catch (err) { state.ledgerError = err.message; }
+  }
+  async function openLedgerPage(forceRefresh = false) {
     if (root.IncubatorBoardUI?.isOpen?.()) {
       try { root.IncubatorBoardUI.close(); } catch (_) {}
     }
     state.ledgerPage = true; root.PaperLedgerUI?.selectStrategy?.(state.filters.track === 'all' ? '__main__' : state.filters.track); renderLedgerPage();
-    try { state.ledgerData = { ...(await apiCached('/api/live-monitor/ledger')) }; state.ledgerError = null;
-      try { state.ledgerData.shadow = await api('/api/live-monitor/shadow-ledgers'); } catch (_) { /* server not restarted yet: no shadow section */ }
-      if ((!state.ledgerData.shadow || !state.ledgerData.shadow.portfolios) && state.list?.shadow_summary) {
-        state.ledgerData.shadow = state.list.shadow_summary;
-      }
-    }
-    catch (err) { state.ledgerError = err.message; }
+    await fetchLedgerData(forceRefresh);
     if (state.ledgerPage) renderLedgerPage();
   }
   function closeLedgerPage() { state.ledgerPage = false; renderLedgerPage(); if (state.on) renderQueue(); }
@@ -786,12 +799,15 @@
     if (!box) return;
     box.hidden = !state.ledgerPage;
     if (box.hidden) { box.innerHTML = ''; return; }
-    box.innerHTML = `<div class="mr-ledger-head"><span class="mr-tabs"><button type="button" data-mr-act="ledger-close">Review <span class="mr-zh">复盘</span></button><button type="button" class="on">Paper ledger <span class="mr-zh">虚拟持仓</span></button></span>
+    box.innerHTML = `<div class="mr-ledger-head"><h2>📈 Paper ledger <span class="mr-zh">虚拟持仓</span></h2>
         <span class="mr-hint">账本自己的数字（R 不重算）</span>
-        <button type="button" class="secondary-btn" data-mr-act="ledger-close">✕ 返回工作台 (Esc)</button></div>
+        <div class="mr-ledger-actions">
+          <button type="button" class="quiet-btn" data-mr-act="ledger-refresh" title="重新从服务端读取最新账本">↻ 刷新账本</button>
+          <button type="button" class="secondary-btn" data-mr-act="ledger-close">✕ 返回工作台 (Esc)</button>
+        </div></div>
       <div id="modelReviewLedgerBody" class="pl-root">${state.ledgerError ? '<div class="mr-error">虚拟持仓读取失败：' + esc(state.ledgerError) + '</div>' : ''}</div>`;
     if (state.ledgerError) return;
-    root.PaperLedgerUI?.render?.($('modelReviewLedgerBody'), state.ledgerData || null, { loadStrategy: name => api('/api/live-monitor/shadow-ledgers?strategy=' + encodeURIComponent(name)), onSelectStrategy: name => { state.filters.track = name === '__main__' ? 'all' : name; }, onOpen: async (sid, row) => {
+    root.PaperLedgerUI?.render?.($('modelReviewLedgerBody'), state.ledgerData || null, { loadStrategy: name => apiCached('/api/live-monitor/shadow-ledgers?strategy=' + encodeURIComponent(name)), onSelectStrategy: name => { state.filters.track = name === '__main__' ? 'all' : name; }, onOpen: async (sid, row) => {
       const card = (state.list?.cards || []).find(c => c.id === sid || c.card_id === sid || (c.pairs || []).some(p => p.signal_id === sid));
       if (!card) {
         const ui = root.ResearchUI || {}, symbol = row?.symbol, tf = row?.timeframe;
@@ -849,6 +865,12 @@
     ];
     if (note) lines.push(`  备注: ${note}`);
     return lines.join('\n');
+  }
+
+  function formatSignalRef(cardId) {
+    if (!cardId) return '';
+    const id = String(cardId);
+    return isResearchQueue() ? `${state.queueSource}/${id}` : id;
   }
 
   async function copyText(text) {
@@ -1269,6 +1291,17 @@
       else if (act === 'to-matrix') void root.DynamicMatrixUI?.setPanelOpen?.(true);
       else if (act === 'copy-ai') void copySignalsForAI({ single: false });
     });
+    $('modelReviewQueue')?.addEventListener('contextmenu', e => {
+      const incRow = e.target.closest?.('[data-mr-inc-sig]');
+      const cardRow = !incRow ? e.target.closest?.('[data-mr-card]') : null;
+      const txt = incRow
+        ? root.IncubatorSignalsUI?.formatSignalForAI?.(incRow.dataset.mrIncSig)
+        : cardRow ? formatSignalRef(cardRow.dataset.mrCard) : '';
+      if (!txt) return;
+      e.preventDefault();
+      e.stopPropagation();
+      void copyText(txt).then(ok => toast(ok ? '已复制：' + txt : '复制失败，请手动复制'));
+    });
     let hoverTimer = 0;
     $('modelReviewQueue')?.addEventListener('pointerover', e => {
       const row = e.target.closest?.('[data-mr-card]');
@@ -1363,7 +1396,14 @@
         }
       }
     });
-    $('modelReviewLedgerPage')?.addEventListener('click', e => { if (e.target.closest('[data-mr-act="ledger-close"]')) closeLedgerPage(); });
+    $('modelReviewLedgerPage')?.addEventListener('click', async e => {
+      if (e.target.closest('[data-mr-act="ledger-close"]')) { closeLedgerPage(); return; }
+      if (e.target.closest('[data-mr-act="ledger-refresh"]')) {
+        await fetchLedgerData(true);
+        if (state.ledgerPage) renderLedgerPage();
+        toast(state.ledgerError ? ('刷新失败：' + state.ledgerError) : '账本已刷新');
+      }
+    });
     root.addEventListener?.('keydown', onKey, true);   // capture: before the workbench's own key handlers
   }
 
@@ -1371,7 +1411,7 @@
     enter, exit, closeCard, openCard, openFavoriteSignal, previewOnChart, refreshList, visible, state, signalsFor, findNearbySignal, cardStrategies,
     // S inside the mode (when right pane has no unsaved edits): 💾 save this card's ratings and note.
     fileFromWorkbench() { void saveCard(); return false; },
-    saveCard, toNiceTrend, sameMoveCards, niceTicks, formatSignalForAI, copySignalsForAI,
+    saveCard, toNiceTrend, sameMoveCards, niceTicks, formatSignalForAI, formatSignalRef, copySignalsForAI,
     fileSelected, armRemark, mineInfo, filingRows, samplePayload, tfDrafts, position, openLedgerPage, closeLedgerPage, markQueueRows, prefetchOne, switchTimes: () => state.switchTimes || [],
     onCardLeft() { state.card = null; state.curId = null; state.inPlacePreview = false; state.drafts = {}; state.mainIsMicro = true; renderQueue(); renderSide(); renderBanner(); renderMacro(); renderGates(); },
     swap, selectMacro, onKey, renderGates, drawGates,

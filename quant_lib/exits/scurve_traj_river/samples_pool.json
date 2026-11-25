@@ -58,5 +58,24 @@
     }
   ],
   "blocked_misses": [],
-  "hard_negatives": []
+  "hard_negatives": [
+    {
+      "sample_id": "live/live_KQ_i_CZCE_SH_15m_1795427100_short",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "15m",
+      "dir": "short",
+      "trigger_utc": "2026-11-23 09:45",
+      "role": "wta_wave2_decay_turtlesoup_early_exit_target",
+      "note": "WTA-E0/Onset_ZC3T_Slope entry=1529 sl=1546 risk=17t; reached MFE=+0.8824R at 10:45/13:30 (L=1514) during Wave-2 slowdown & Turtle Soup sweep of W1 low 1522, then held 25 bars until SL -1.00R (-1.1176R 2t) at 2026-11-24 10:30 (H=1548); demonstrates need for Wave-2 decay + Turtle Soup reclaim + MA10 bottom-arc exit prior to -1R"
+    },
+    {
+      "sample_id": "inc:cand_scurve_v2_t1_5_10_20_e3:KQ.i@CZCE.SH:15m:1795443300:short",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "15m",
+      "dir": "short",
+      "trigger_utc": "2026-11-23 14:15",
+      "role": "e3_sub_05r_arc_stall_blindspot",
+      "note": "entry=1518 sl=1528 stop=10t; E3_PeakRejectTight stayed inactive because post-entry MFE=+0.10R (L=1517) < +0.50R threshold, while j+1..j+4 (14:30..21:15) closed 1522..1526 and curved MA10 from -0.213A to +0.087A before j+5 (21:30) hit -1.00R (-1.20R 2t)"
+    }
+  ]
 }

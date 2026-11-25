@@ -4,12 +4,45 @@ import hashlib
 import json
 import math
 import sys
+import threading
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any, Callable, Dict
 
 from ma_annotations import enrich_ma_segments
+
+
+_CACHE_LOCK = threading.Lock()
+_SHADOW_DOC_CACHE: dict[str, tuple[Any, dict[str, Any]]] = {}
+_HIST_LB_CACHE: dict[str, tuple[tuple[Any, ...], dict[str, Any], dict[str, Any]]] = {}
+_SHADOW_SUMMARY_CACHE: dict[str, tuple[tuple[Any, ...], dict[str, Any]]] = {}
+_SHADOW_DETAIL_CACHE: dict[tuple[str, str], tuple[Any, dict[str, Any]]] = {}
+
+
+def _stat_token(path: Path) -> tuple[int, int] | None:
+    try:
+        st = path.stat()
+        return (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return None
+
+
+def _read_shadow_doc_cached(shadow_path: Path) -> tuple[tuple[int, int] | None, dict[str, Any]]:
+    key = str(shadow_path.resolve())
+    token = _stat_token(shadow_path)
+    with _CACHE_LOCK:
+        hit = _SHADOW_DOC_CACHE.get(key)
+        if hit and hit[0] == token:
+            return token, hit[1]
+    doc = _read_json(shadow_path, {})
+    if not isinstance(doc, dict):
+        doc = {}
+    with _CACHE_LOCK:
+        if len(_SHADOW_DOC_CACHE) >= 4 and key not in _SHADOW_DOC_CACHE:
+            _SHADOW_DOC_CACHE.clear()
+        _SHADOW_DOC_CACHE[key] = (token, doc)
+    return token, doc
 
 
 def _live_state_dir(project_root: Path) -> Path:
@@ -417,9 +450,55 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
     Read-only summary of live_monitor/state/shadow_strategy_ledgers.json (plus Run 123 historical metrics
     if available on disk): per strategy/portfolio the ledger's own counts and sums plus open positions.
     """
-    doc = _read_json(_live_state_dir(project_root) / "shadow_strategy_ledgers.json", {})
+    root_key = str(Path(project_root).resolve())
+    shadow_path = _live_state_dir(project_root) / "shadow_strategy_ledgers.json"
+    shadow_token, doc = _read_shadow_doc_cached(shadow_path)
     if strategy is not None:
-        return _shadow_detail(doc, strategy)
+        detail_key = (root_key, strategy)
+        with _CACHE_LOCK:
+            hit = _SHADOW_DETAIL_CACHE.get(detail_key)
+            if hit and hit[0] == shadow_token:
+                return hit[1]
+        detail = _shadow_detail(doc, strategy)
+        with _CACHE_LOCK:
+            # Drop stale detail entries for this project root when the underlying file updates.
+            stale = [k for k, v in _SHADOW_DETAIL_CACHE.items() if k[0] == root_key and v[0] != shadow_token]
+            for k in stale:
+                _SHADOW_DETAIL_CACHE.pop(k, None)
+            if len(_SHADOW_DETAIL_CACHE) >= 128 and detail_key not in _SHADOW_DETAIL_CACHE:
+                _SHADOW_DETAIL_CACHE.clear()
+            _SHADOW_DETAIL_CACHE[detail_key] = (shadow_token, detail)
+        return detail
+
+    hist_paths = (
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-17_123_S趋势三阶段多定义按配对周期分布与多均线展开确定性入场及独立账户年化验证_antigravity/results_run123.json",
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-17_128_四槽位积木矩阵正交回测与周期对下钻S趋势阶梯保本立档_antigravity_explore/results_run128.json",
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-17_129_存量老策略换装新积木正交回测与全库帕累托前沿总榜_antigravity_explore/results_run129.json",
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-17_130_P-G10m河内盘整与前两档过滤消融及帕累托前沿刷新_antigravity_explore/results_run130.json",
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_133_回调谷状态机次高谷底切分修复与零常数超短及Run48_D6立档_antigravity_explore/results_run133.json",
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_135_Pool1状态机修复与Pool1至3三池同构扩展及跨池叠加接力回测_antigravity_explore/results_run135.json",
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_140_超短双主力末端摇摆S重接与120m下钻15m30m跨级S重接及UI标签落地_antigravity_explore/results_run140.json",
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_141_末端待退窗队列耗尽与当根缩口假拐头Char1v2补丁及P-G10m消融_antigravity_explore/results_run141.json",
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-18_152_单周期三档同构零常数骨架防深长回调与大趋势WTA起爆双席23_24魔法数字清查_antigravity_explore/results_run152.json",
+        Path(project_root)
+        / "e08_backtest/runs/2026-11-19_158_explore_ZC510分周期防走老组合与Swing8止损Wait3R及等风险分账本消融回测_antigravity/results_run158.json",
+    )
+    hist_tokens = tuple(_stat_token(p) for p in hist_paths)
+    summary_token = (shadow_token, hist_tokens)
+    with _CACHE_LOCK:
+        sum_hit = _SHADOW_SUMMARY_CACHE.get(root_key)
+        if sum_hit and sum_hit[0] == summary_token:
+            return sum_hit[1]
+
     keep = (
         "closed_count", "open_count", "open_unbreakeven_count", "peak_unbreakeven_positions",
         "target_closed_trades", "progress_to_100_pct", "win_rate_net2t_pct",
@@ -470,65 +549,6 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
             })
         portfolios[scope] = p_rows
 
-    r123_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-17_123_S趋势三阶段多定义按配对周期分布与多均线展开确定性入场及独立账户年化验证_antigravity/results_run123.json"
-    )
-    r128_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-17_128_四槽位积木矩阵正交回测与周期对下钻S趋势阶梯保本立档_antigravity_explore/results_run128.json"
-    )
-    r129_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-17_129_存量老策略换装新积木正交回测与全库帕累托前沿总榜_antigravity_explore/results_run129.json"
-    )
-    r130_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-17_130_P-G10m河内盘整与前两档过滤消融及帕累托前沿刷新_antigravity_explore/results_run130.json"
-    )
-    r133_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-18_133_回调谷状态机次高谷底切分修复与零常数超短及Run48_D6立档_antigravity_explore/results_run133.json"
-    )
-    r135_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-18_135_Pool1状态机修复与Pool1至3三池同构扩展及跨池叠加接力回测_antigravity_explore/results_run135.json"
-    )
-    r140_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-18_140_超短双主力末端摇摆S重接与120m下钻15m30m跨级S重接及UI标签落地_antigravity_explore/results_run140.json"
-    )
-    r141_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-18_141_末端待退窗队列耗尽与当根缩口假拐头Char1v2补丁及P-G10m消融_antigravity_explore/results_run141.json"
-    )
-    r152_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-18_152_单周期三档同构零常数骨架防深长回调与大趋势WTA起爆双席23_24魔法数字清查_antigravity_explore/results_run152.json"
-    )
-    r158_path = (
-        Path(project_root)
-        / "e08_backtest/runs/2026-11-19_158_explore_ZC510分周期防走老组合与Swing8止损Wait3R及等风险分账本消融回测_antigravity/results_run158.json"
-    )
-    hist_lb: dict[str, Any] = {}
-    hist_lb.update((_read_json(r123_path, {}) or {}).get("part2_leaderboard") or {})
-    hist_lb.update((_read_json(r128_path, {}) or {}).get("standalone_strategies_d65") or {})
-    hist_lb.update((_read_json(r129_path, {}) or {}).get("standalone_strategies_d65") or {})
-    hist_lb.update((_read_json(r130_path, {}) or {}).get("standalone_strategies_d65") or {})
-    hist_lb.update((_read_json(r133_path, {}) or {}).get("standalone_strategies_d65") or {})
-    r135_doc = _read_json(r135_path, {}) or {}
-    hist_lb.update(r135_doc.get("pool_evals") or {})
-    hist_lb.update(r135_doc.get("standalone_strategies_d65") or {})
-    hist_lb.update((_read_json(r140_path, {}) or {}).get("part1_intraday") or {})
-    hist_lb.update((_read_json(r141_path, {}) or {}).get("eval_table") or {})
-    hist_lb.update((_read_json(r152_path, {}) or {}).get("main") or {})
-    r158_sum = (
-        (((_read_json(r158_path, {}) or {}).get("by_exit") or {}).get("Wait3R") or {})
-        .get("scopes", {})
-        .get("All9TF_SharedK1", {})
-        .get("summary", {})
-    )
-
     def _r158_k1_to_full(k1: dict[str, Any]) -> dict[str, Any]:
         wr = float(k1.get("d57_wr_pct") or 0.0)
         pf = float(k1.get("d57_pf") or 0.0)
@@ -549,13 +569,41 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
             }
         }
 
-    for code_dst, k1_key in (
-        ("ZC510_All_NonCR_Wait3R", "M01_Base_pb"),
-        ("ZC510_All_NonCR_BigA2_Wait3R", "M03_BigA2_only_pb"),
-    ):
-        k1_obj = (r158_sum.get(k1_key) or {}).get("k1") or {}
-        if int(k1_obj.get("n_trades") or 0) > 0:
-            hist_lb[code_dst] = _r158_k1_to_full(k1_obj)
+    with _CACHE_LOCK:
+        hist_hit = _HIST_LB_CACHE.get(root_key)
+    if hist_hit and hist_hit[0] == hist_tokens:
+        hist_lb = hist_hit[1]
+    else:
+        r123_path, r128_path, r129_path, r130_path, r133_path, r135_path, r140_path, r141_path, r152_path, r158_path = hist_paths
+        hist_lb = {}
+        hist_lb.update((_read_json(r123_path, {}) or {}).get("part2_leaderboard") or {})
+        hist_lb.update((_read_json(r128_path, {}) or {}).get("standalone_strategies_d65") or {})
+        hist_lb.update((_read_json(r129_path, {}) or {}).get("standalone_strategies_d65") or {})
+        hist_lb.update((_read_json(r130_path, {}) or {}).get("standalone_strategies_d65") or {})
+        hist_lb.update((_read_json(r133_path, {}) or {}).get("standalone_strategies_d65") or {})
+        r135_doc = _read_json(r135_path, {}) or {}
+        hist_lb.update(r135_doc.get("pool_evals") or {})
+        hist_lb.update(r135_doc.get("standalone_strategies_d65") or {})
+        hist_lb.update((_read_json(r140_path, {}) or {}).get("part1_intraday") or {})
+        hist_lb.update((_read_json(r141_path, {}) or {}).get("eval_table") or {})
+        hist_lb.update((_read_json(r152_path, {}) or {}).get("main") or {})
+        r158_sum = (
+            (((_read_json(r158_path, {}) or {}).get("by_exit") or {}).get("Wait3R") or {})
+            .get("scopes", {})
+            .get("All9TF_SharedK1", {})
+            .get("summary", {})
+        )
+        for code_dst, k1_key in (
+            ("ZC510_All_NonCR_Wait3R", "M01_Base_pb"),
+            ("ZC510_All_NonCR_BigA2_Wait3R", "M03_BigA2_only_pb"),
+        ):
+            k1_obj = (r158_sum.get(k1_key) or {}).get("k1") or {}
+            if int(k1_obj.get("n_trades") or 0) > 0:
+                hist_lb[code_dst] = _r158_k1_to_full(k1_obj)
+        with _CACHE_LOCK:
+            if len(_HIST_LB_CACHE) >= 4 and root_key not in _HIST_LB_CACHE:
+                _HIST_LB_CACHE.clear()
+            _HIST_LB_CACHE[root_key] = (hist_tokens, hist_lb, {})
 
     lb_order = (
         "Run48_Base",
@@ -655,7 +703,7 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
             "roll_xch3_mtm_net2t_sum_r": rol_s.get("xch3_mtm_net2t_sum_r"),
         })
 
-    return {
+    summary_payload = {
         "updated_at": doc.get("updated_at"),
         "forward_freeze_date": doc.get("forward_freeze_date"),
         "decision_ref": doc.get("decision_ref"),
@@ -664,6 +712,11 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
         "standalone_leaderboard": standalone_leaderboard,
         "review_memberships": _shadow_memberships(doc),
     }
+    with _CACHE_LOCK:
+        if len(_SHADOW_SUMMARY_CACHE) >= 4 and root_key not in _SHADOW_SUMMARY_CACHE:
+            _SHADOW_SUMMARY_CACHE.clear()
+        _SHADOW_SUMMARY_CACHE[root_key] = (summary_token, summary_payload)
+    return summary_payload
 
 
 def get_signal_detail(project_root: Path, signal_id: str) -> Dict[str, Any]:

@@ -1029,7 +1029,11 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/tianqin-scope": self.send(tianqin_scope.view()); return
             if u.path=="/api/live-monitor/summary": self.send(live_monitor_bridge.get_summary(PROJECT)); return
             if u.path=="/api/live-monitor/ledger": self.send_etag("ledger", _cached_ledger()); return
-            if u.path=="/api/live-monitor/shadow-ledgers": self.send(live_monitor_bridge.get_shadow_ledgers(PROJECT, q.get("strategy", [None])[0])); return
+            if u.path=="/api/live-monitor/shadow-ledgers":
+                strat = q.get("strategy", [None])[0]
+                payload = live_monitor_bridge.get_shadow_ledgers(PROJECT, strat)
+                etag_key = "shadow_ledgers" if strat is None else f"shadow_ledger:{strat}"
+                self.send_etag(etag_key, payload); return
             if u.path=="/api/incubator/signals": self.send_etag("incubator_signals", _cached_incubator_signals()); return
             if u.path=="/api/dynamic-state/matrix":
                 ver = q.get("version", ["v4"])[0]

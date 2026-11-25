@@ -1,4 +1,7 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import live_monitor_bridge as bridge
 import model_review
@@ -33,5 +36,47 @@ class ShadowLedgerDetailTest(unittest.TestCase):
         self.assertIsNone(row['net_ret_r'])
         self.assertIsNone(row['net2t_ret_r'])
         self.assertIsNone(row['exit_time'])
+
+    def test_shadow_ledgers_cache_hit_and_invalidation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            state_dir = root / 'live_monitor' / 'state'
+            state_dir.mkdir(parents=True, exist_ok=True)
+            shadow_path = state_dir / 'shadow_strategy_ledgers.json'
+            doc1 = {
+                'updated_at': '2026-11-25T01:00:00+08:00',
+                'forward_freeze_date': '2026-11-09',
+                'standalone_strategies': {
+                    'forward_since_2026_11_09': {
+                        'S_CACHE': {'closed_count': 1, 'net2t_sum_r': 1.5, 'closed_positions': []}
+                    },
+                    'rolling_window': {'S_CACHE': {'closed_positions': []}},
+                },
+            }
+            shadow_path.write_text(json.dumps(doc1), encoding='utf-8')
+            s1 = bridge.get_shadow_ledgers(root)
+            s2 = bridge.get_shadow_ledgers(root)
+            self.assertIs(s1, s2, 'unchanged shadow file should return cached summary object')
+
+            d1 = bridge.get_shadow_ledgers(root, 'S_CACHE')
+            d2 = bridge.get_shadow_ledgers(root, 'S_CACHE')
+            self.assertIs(d1, d2, 'unchanged shadow file should return cached strategy detail')
+
+            doc2 = {
+                'updated_at': '2026-11-25T02:00:00+08:00',
+                'forward_freeze_date': '2026-11-09',
+                'standalone_strategies': {
+                    'forward_since_2026_11_09': {
+                        'S_CACHE': {'closed_count': 2, 'net2t_sum_r': 3.25, 'closed_positions': []}
+                    },
+                    'rolling_window': {'S_CACHE': {'closed_positions': []}},
+                },
+            }
+            shadow_path.write_text(json.dumps(doc2), encoding='utf-8')
+            s3 = bridge.get_shadow_ledgers(root)
+            self.assertIsNot(s1, s3)
+            self.assertEqual(s3['updated_at'], '2026-11-25T02:00:00+08:00')
+            d3 = bridge.get_shadow_ledgers(root, 'S_CACHE')
+            self.assertIsNot(d1, d3)
 
 if __name__ == '__main__': unittest.main()

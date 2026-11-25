@@ -5,7 +5,26 @@
   "source_runs": [
     "2026-11-22_186_macro_4regime_scurve_r5_ag_explore"
   ],
-  "positive_samples": [],
+  "positive_samples": [
+    {
+      "sample_id": "SH_15m_30m_20261119_2245_to_20261125_1115",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "15m,30m",
+      "window_bj": "2026-11-19 22:45 ~ 2026-11-25 11:15",
+      "added_at": "2026-11-25",
+      "role": "9_stage_mesoscopic_regime_transition_benchmark",
+      "stages": [
+        "1. W1_Impulse (11-19 22:45 ~ 11-20 21:15, core 10:45~21:15 10b): C 1572->1523 (L=1522), core v10=-0.412A, v20=-0.221A, max g(20-10)=1.778A; ends with 15m ma_spoon",
+        "2. Pullback (11-20 21:15 ~ 11-23 09:00, 7b): C 1523->1543 (H=1545, 44.2% retrace) under falling MA35/50/60",
+        "3. Callback_End_Candidate (11-23 09:15~09:45): MA3(1533.67)<MA20(1533.75) at 09:45 fires WTA short 1529 sl=1546",
+        "4. W2_Slowdown (11-23 09:30~14:45): 10:00~14:30 C 1527->1522 (-5pt), v10=-0.191A (46% of W1), v20=-0.048A (-78% collapse), drop10 echo fools T1_5_10_20 short at 14:15",
+        "5. DualTF_TurtleSoup (11-20 09:45 ~ 11-23 10:45 15m / 09:00~10:45 30m): sweeps W1 low 1522 to L=1514 and reclaims 1521/1522",
+        "6. MA10_Arc_Bottom (11-23 14:15~21:15): MA10 1522.30->1521.20->1522.30 turns flat-up",
+        "7. SCurve_Onset_MA35_Arc (11-23 14:30 ~ 11-24 10:30): MA35 bottoms at 1529.51 (22:00) and arcs up while static 15m river remains CR_L",
+        "8. MA20_Steady_Climb (11-24 09:30~14:15): MA20 1529.45->1538.95 (v20=+0.114..+0.186A), V2 fires 15m T2 (+6.78R), 30m T1 (+5.18R), 15m 10-20-35 T1 (+5.18R) longs"
+      ]
+    }
+  ],
   "blocked_misses": [],
   "hard_negatives": []
 }

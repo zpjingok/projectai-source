@@ -233,3 +233,50 @@ assert.deepEqual(incOpened, {
   id: 'inc:cand_ma102035:KQ.i@DCE.p:60m:1763700000:long',
   rowMeta: { symbol: 'KQ.i@DCE.p', timeframe: '60m', signal_time: 1763700000 },
 });
+
+// Whole-row click support (<tr data-pl-strategy>), extended sort columns, overview filter/search, and unified openRows scope.
+const extShadow = {
+  updated_at: '2026-11-25T06:00:00+08:00',
+  forward_freeze_date: '2026-11-09',
+  scopes: {
+    forward_since_2026_11_09: [
+      { name: 'StratA', closed_count: 10, open_count: 1, net2t_sum_r: 2.5, xch3_net2t_sum_r: 1.2 },
+      { name: 'StratB', closed_count: 5, open_count: 0, net2t_sum_r: -1.4, xch3_net2t_sum_r: 4.8 },
+    ],
+  },
+  standalone_leaderboard: [
+    { name: 'StratA', desc: 'Alpha trend', ann_d57_pct: 18.0 },
+    { name: 'StratB', desc: 'Beta break', ann_d57_pct: 32.0 },
+  ],
+};
+const extRows = [
+  row('o1', { status: 'open', exit_time: null, exit_reason: 'open', direction: 'long', entry_dt: '2026-11-10 09:00', net_ret_r: 0.2 }),
+  row('o2', { status: 'open', exit_time: null, exit_reason: 'open', direction: 'short', entry_dt: '2026-11-10 10:00', net_ret_r: -0.1 }),
+  row('c1', { status: 'closed', exit_time: 500, direction: 'long', entry_dt: '2026-11-10 11:00', net_ret_r: 1.0 }),
+];
+api.selectStrategy('__main__');
+api.filters.scope = 'forward';
+api.filters.dir = 'long';
+api.render(container, { rows: extRows, shadow: extShadow }, { loadStrategy: () => ({ scopes: { forward: [], replay: [] } }) });
+assert.match(container.innerHTML, /<tr class="pl-strategy-row[^"]*" data-pl-strategy="StratA"/, 'overview row itself carries data-pl-strategy for whole-row click');
+assert.match(container.innerHTML, /当前筛选下持仓（1 \/ 全账本共 2 笔）/, 'openRows respects active dir filter and reports full count');
+api.filters.dir = 'all';
+
+// Extended sort on xch3_net2t_sum_r and ann_d57_pct
+const orderAB = () => [...container.innerHTML.matchAll(/<b>(StratA|StratB)<\/b>/g)].map(x => x[1]);
+clickSort('xch3_net2t_sum_r');
+assert.deepEqual(orderAB(), ['StratA', 'StratB']); // asc: 1.2 < 4.8
+clickSort('xch3_net2t_sum_r');
+assert.deepEqual(orderAB(), ['StratB', 'StratA']); // desc: 4.8 > 1.2
+clickSort('ann_d57_pct');
+assert.deepEqual(orderAB(), ['StratA', 'StratB']); // asc: 18 < 32
+
+// Overview quick-filter (profit vs loss) and search
+container.onclick({ target: { closest: sel => sel === '[data-pl-ov-group]' ? { dataset: { plOvGroup: 'loss' } } : null } });
+assert.deepEqual(orderAB(), ['StratB'], 'loss filter keeps only negative net2t_sum_r strategy');
+container.onclick({ target: { closest: sel => sel === '[data-pl-ov-group]' ? { dataset: { plOvGroup: 'all' } } : null } });
+api.uiState.overviewQuery = 'Beta';
+api.render(container, { rows: extRows, shadow: extShadow }, { loadStrategy: () => ({ scopes: { forward: [], replay: [] } }) });
+assert.deepEqual(orderAB(), ['StratB'], 'overviewQuery filters strategies by name/desc');
+api.uiState.overviewQuery = '';
+console.log('paper ledger extended tests ok');

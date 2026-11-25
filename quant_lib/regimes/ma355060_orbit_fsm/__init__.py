@@ -1,0 +1,38 @@
+"""MA35/MA50/MA60 dual-stage orbit & ignition regime FSM (`v1`)."""
+from quant_lib.regimes.ma355060_orbit_fsm.v1 import (
+    ATR_PERIOD,
+    CONFIRM_BARS,
+    DEDUCTION_WIN_W,
+    DEFAULT_PERIODS,
+    DIFF_STEP_K,
+    ORBIT_FSM_STATES,
+    REGIME_FN,
+    STATE_A_IGNITION,
+    STATE_B_CRUISE,
+    STATE_CODE_TO_NAME,
+    STATE_IDLE,
+    VERSION,
+    RegimeParams,
+    evaluate_bar_orbit_fsm,
+    make_regime_gate,
+    precompute_orbit_fsm_context,
+)
+
+__all__ = [
+    "ATR_PERIOD",
+    "CONFIRM_BARS",
+    "DEDUCTION_WIN_W",
+    "DEFAULT_PERIODS",
+    "DIFF_STEP_K",
+    "ORBIT_FSM_STATES",
+    "REGIME_FN",
+    "RegimeParams",
+    "STATE_A_IGNITION",
+    "STATE_B_CRUISE",
+    "STATE_CODE_TO_NAME",
+    "STATE_IDLE",
+    "VERSION",
+    "evaluate_bar_orbit_fsm",
+    "make_regime_gate",
+    "precompute_orbit_fsm_context",
+]

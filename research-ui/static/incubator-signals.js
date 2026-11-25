@@ -249,11 +249,7 @@
     if (!sigId) return '';
     const list = state.data?.signals || [];
     const sig = list.find(s => s && s.id === sigId);
-    if (!sig) return '';
-    const dirTxt = sig.direction === 'long' ? '多' : sig.direction === 'short' ? '空' : String(sig.direction || '');
-    const lbl = sig.box?.label || sig.label || sig.strategy_id;
-    const tm = sig.trigger_dt || fmtUtcWall(sig.signal_time) || sig.signal_time;
-    return [sig.id, `${lbl} ${dirTxt} ${tm}`, sig.note || sig.model?.reason || ''].filter(Boolean).join(' | ');
+    return sig?.id ? String(sig.id) : '';
   }
 
   root.IncubatorSignalsUI = {

@@ -1998,20 +1998,6 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
   background: #f1f5f9;
   color: #475569;
 }
-/* 虚拟持仓统计 (paper-ledger.js) */
-.pl-root { display: flex; flex-direction: column; gap: 6px; font-size: 8pt; }
-.pl-zh { color: var(--muted); font-size: .9em; font-weight: 400; }
-.pl-head { color: var(--muted); }
-.pl-filters { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.pl-filters select { font-size: 8pt; padding: 1px 4px; }
-.pl-sep { width: 8px; }
-.pl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 4px; }
-.pl-stat { border: 1px solid #e2e8f0; border-radius: 4px; padding: 4px 6px; background: #fff; }
-.pl-stat-k { color: #475569; }
-.pl-stat-v { font-size: 12pt; font-weight: 700; font-variant-numeric: tabular-nums; }
-.pl-equity { width: 100%; height: auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; }
-.pl-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; align-items: start; }
-.pl-group-title { font-weight: 600; color: #334155; margin-top: 2px; }
 .lm-card-top {
   display: flex;
   align-items: center;
@@ -2197,24 +2183,7 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 .mr-file-row.off { opacity:.55; }
 .mr-radios { display:flex; flex-wrap:wrap; gap:8px; font-size:8.5pt; padding:2px 0 4px 22px; }
 .mr-help { flex-basis:100%; font-size:8.5pt; line-height:1.6; background:#fff; border:1px solid var(--line); border-radius:6px; padding:6px 8px; }
-/* full-page paper-ledger dashboard (📈 虚拟持仓), like the mockup's Paper ledger tab */
-.mr-ledger-page { position:fixed; top:52px; left:0; right:0; bottom:0; z-index:60; background:#f6f7f9; overflow:auto; padding:14px 22px 30px; }
-.mr-ledger-head { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:10px; }
-.mr-ledger-head h2 { margin:0; font-size:14pt; }
-.mr-ledger-head .secondary-btn { margin-left:auto; }
-.mr-ledger-page .pl-root { font-size:9.5pt; gap:12px; }
-.mr-ledger-page .pl-head { font-size:9pt; }
-.mr-ledger-page .pl-filters .lm-subtab-btn, .mr-ledger-page .pl-filters select { font-size:9pt; padding:4px 10px; }
-.mr-ledger-page .pl-stats { grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; }
-.mr-ledger-page .pl-stat { padding:10px 12px; border-radius:8px; }
-.mr-ledger-page .pl-stat-v { font-size:18pt; }
-.mr-ledger-page .pl-equity { border-radius:8px; padding:6px; }
-.mr-ledger-page .pl-groups { grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; }
-.mr-ledger-page .pl-group { background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:8px; }
-.mr-ledger-page .lm-pos-table { font-size:9pt; }
-.mr-ledger-page .lm-pos-table td, .mr-ledger-page .lm-pos-table th { padding:4px 8px; }
-.mr-ledger-page .pl-group-title { font-size:10pt; margin:4px 0; }
-/* paper-ledger position on each queue row */
+/* paper-ledger positions on queue rows */
 .mr-pos { font-size:7.5pt; white-space:nowrap; color: var(--muted); }
 .mr-pos b { font-weight:700; }
 .mr-pos.open { color:#1d4ed8; }
@@ -2318,10 +2287,6 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 /* Model Review: the main chart's timeframe tag, left of the MA legend */
 .mr-main-tf { flex-shrink:0; padding:1px 8px; border:1px solid #b6cbed; border-radius:4px; background:var(--blue-soft); color:#1d4f9a; font-size:10pt; white-space:nowrap; }
 .mr-main-tf[hidden] { display:none !important; }
-/* paper ledger: return % row note (ZPJ 2026-11-09) */
-.pl-stats + .pl-stats { margin-top:4px; }
-.pl-pct-note { grid-column:span 3; align-self:center; font-size:8.5pt; line-height:1.35; color:#64748b; }
-@media (max-width: 700px) { .pl-pct-note { grid-column:1 / -1; } }
 /* Model Review right panel: compact (ZPJ 2026-11-09 "纵向太宽松") */
 .mr-side { gap:4px; padding:6px; }
 .mr-side-top { padding-bottom:4px; }
@@ -2350,10 +2315,6 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 .mr-row { padding:2px 5px; line-height:1.25; min-height:0; }
 .mr-row .mr-name { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .mr-row .lm-tag { padding:0 4px; line-height:1.3; font-size:7.5pt; }
-/* paper ledger group tables got two % columns: wider cells, and a table never spills into its neighbour */
-.pl-groups { grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); }
-.mr-ledger-page .pl-groups { grid-template-columns:repeat(auto-fit, minmax(560px, 1fr)); }  /* 2 per row on a laptop: all 7 columns fit */
-.pl-group { min-width:0; overflow-x:auto; }
 /* ===== Model Review: UI carried over from the offline mockup (ZPJ 2026-11-09) ===== */
 /* 1. one title style for both charts + the trigger badge */
 .mr-tf-title { font-size:10pt; font-weight:700; color:#1d232b; white-space:nowrap; }
@@ -2542,24 +2503,6 @@ span.evo-tf{display:inline-block}
 .stage-notes-foot{margin:6px 0 0}.stage-notes textarea{width:100%;box-sizing:border-box}
 .sample-label-focus{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;background:#fff7ed;border:1px solid #fed7aa;font-size:9pt;color:#9a3412}
 
-/* 虚拟持仓页（paper-ledger.js，ZPJ 2026-11-13） */
-.pl-scope{gap:6px}
-.pl-scope-note{font-size:9pt;color:#64748b;margin-left:6px}
-.pl-select{display:inline-flex;align-items:center;gap:4px;color:#475569}
-.pl-help{margin-left:8px;font-size:8.5pt;font-weight:400;color:#64748b;border-bottom:1px dotted #94a3b8;cursor:help}
-.pl-stat-v.up{color:#15803d}.pl-stat-v.down{color:#b91c1c}
-.pl-link{border:0;background:none;color:#2563eb;cursor:pointer;font:inherit;padding:0}
-.pl-link:hover{text-decoration:underline}
-.pl-more{align-self:center;margin-top:4px}
-.pl-open,.pl-shadow{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px}
-.pl-shadow-open{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;font-size:9pt}
-.pl-chip{display:inline-flex;gap:6px;align-items:center;padding:2px 8px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
-.mr-ledger-page .pl-stats{grid-template-columns:repeat(auto-fit, minmax(118px, 1fr))}
-.mr-ledger-page .pl-stat{padding:8px 10px}
-.mr-ledger-page .pl-stat-v{font-size:15pt}
-.mr-ledger-page .lm-pos-table th{top:-14px}   /* page has 14px top padding: no row peeking above the sticky header */
-.lm-subtab-btn.active .pl-zh{color:#dbeafe}   /* readable Chinese label on the active (blue) button */
-
 /* 复制时间（ZPJ 2026-11-15）：右键「复制时间」；不开工具时 Shift + 拖动框出一段，松手复制起止时间 */
 .copy-time-band{position:absolute;top:0;bottom:0;z-index:6;pointer-events:none;background:rgba(37,99,235,.12);border-left:1px dashed rgba(37,99,235,.7);border-right:1px dashed rgba(37,99,235,.7)}
 .copy-time-band::after{content:attr(data-label);position:absolute;top:6px;left:4px;white-space:nowrap;padding:1px 5px;border-radius:4px;background:rgba(37,99,235,.9);color:#fff;font-size:11px}
@@ -2647,22 +2590,86 @@ span.evo-tf{display:inline-block}
 .sample-tag-filtermode .sample-batch-btn.on{background:#eaf1ff;border-color:#2563eb;color:#1d4ed8}
 .sample-tag.excluded{color:#a52b29;background:#fff1f0;border-color:#e7a4a0}
 
-/* 3-tier Paper Ledger linked layout */
+/* ===== Paper Ledger (虚拟持仓统计 · 统一归拢样式) ===== */
+.mr-ledger-page { position:fixed; top:52px; left:0; right:0; bottom:0; z-index:60; background:#f6f7f9; overflow:auto; padding:14px 22px 30px; }
+.mr-ledger-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+.mr-ledger-head h2 { margin:0; font-size:13.5pt; display:flex; align-items:baseline; gap:6px; }
+.mr-ledger-actions { margin-left:auto; display:inline-flex; align-items:center; gap:8px; }
+.pl-root { display:flex; flex-direction:column; gap:8px; font-size:8.5pt; }
+.mr-ledger-page .pl-root { font-size:9.5pt; gap:12px; }
+.pl-zh { color:var(--muted); font-size:.9em; font-weight:400; }
+.pl-head { color:var(--muted); }
+.mr-ledger-page .pl-head { font-size:9pt; }
+.pl-filters { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+.pl-filters select { font-size:8.5pt; padding:1px 4px; }
+.mr-ledger-page .pl-filters .lm-subtab-btn, .mr-ledger-page .pl-filters select { font-size:9pt; padding:4px 10px; }
+.pl-scope { gap:6px; }
+.pl-scope-note { font-size:9pt; color:#64748b; margin-left:6px; }
+.pl-sep { width:8px; }
+.pl-select { display:inline-flex; align-items:center; gap:4px; color:#475569; }
+.pl-help { margin-left:8px; font-size:8.5pt; font-weight:400; color:#64748b; border-bottom:1px dotted #94a3b8; cursor:help; }
+.pl-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:4px; }
+.mr-ledger-page .pl-stats { grid-template-columns:repeat(auto-fit, minmax(118px, 1fr)); gap:8px; }
+.pl-stats + .pl-stats { margin-top:4px; }
+.pl-stat { border:1px solid #e2e8f0; border-radius:6px; padding:4px 6px; background:#fff; }
+.mr-ledger-page .pl-stat { padding:8px 10px; border-radius:8px; }
+.pl-stat-k { color:#475569; }
+.pl-stat-v { font-size:12pt; font-weight:700; font-variant-numeric:tabular-nums; }
+.mr-ledger-page .pl-stat-v { font-size:15pt; }
+.pl-stat-v.up { color:#15803d; }
+.pl-stat-v.down { color:#b91c1c; }
+.pl-pct-note { grid-column:span 3; align-self:center; font-size:8.5pt; line-height:1.35; color:#64748b; }
+@media (max-width: 700px) { .pl-pct-note { grid-column:1 / -1; } }
+
+.pl-eq-wrap { position:relative; }
+.pl-equity { display:block; width:100%; height:auto; background:#fff; border:1px solid #e2e8f0; border-radius:6px; cursor:crosshair; }
+.mr-ledger-page .pl-equity { border-radius:8px; padding:6px; box-sizing:border-box; }
+.pl-eq-tip { position:absolute; top:8px; right:12px; padding:4px 9px; border-radius:6px; background:rgba(15,23,42,.9); color:#fff; font-size:8.5pt; pointer-events:none; box-shadow:0 2px 8px rgba(15,23,42,.2); white-space:nowrap; }
+.pl-eq-tip .up { color:#86efac; font-weight:600; }
+.pl-eq-tip .down { color:#fca5a5; font-weight:600; }
+
+.pl-groups { display:grid; grid-template-columns:repeat(auto-fit, minmax(330px, 1fr)); gap:8px; align-items:start; }
+.mr-ledger-page .pl-groups { grid-template-columns:repeat(auto-fit, minmax(560px, 1fr)); gap:12px; }
+.pl-group { min-width:0; overflow-x:auto; }
+.mr-ledger-page .pl-group { background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:8px; }
+.pl-group-title { font-weight:600; color:#334155; margin-top:2px; }
+.mr-ledger-page .pl-group-title { font-size:10pt; margin:4px 0; }
+.mr-ledger-page .lm-pos-table { font-size:9pt; }
+.mr-ledger-page .lm-pos-table td, .mr-ledger-page .lm-pos-table th { padding:4px 8px; }
+.lm-subtab-btn.active .pl-zh { color:#dbeafe; }
+
+.pl-link { border:0; background:none; color:#2563eb; cursor:pointer; font:inherit; padding:0; }
+.pl-link:hover { text-decoration:underline; }
+.pl-more { align-self:center; margin-top:4px; }
+.pl-open, .pl-shadow { background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:8px; }
+.pl-shadow-open { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px; font-size:9pt; }
+.pl-chip { display:inline-flex; gap:6px; align-items:center; padding:2px 8px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; }
+
 .pl-overview { display:flex; flex-direction:column; gap:6px; }
+.pl-overview-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+.pl-overview-tools { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.pl-search { width:190px; padding:3px 8px; border:1px solid var(--line, #cbd5e1); border-radius:6px; font-size:8.5pt; background:#fff; }
+.pl-search:focus { outline:none; border-color:var(--blue, #2563eb); box-shadow:0 0 0 2px var(--blue-soft, #dbeafe); }
+.pl-ov-groups { display:inline-flex; gap:3px; flex-wrap:wrap; }
+.pl-overview-scroll { max-height:340px; overflow:auto; border:1px solid #e2e8f0; border-radius:6px; }
+.pl-overview-scroll .lm-pos-table th { position:sticky; top:0; z-index:2; background:#f8fafc; box-shadow:inset 0 -1px 0 #e2e8f0; }
 .pl-overview-table .pl-strategy-row { cursor:pointer; }
 .pl-overview-table .pl-strategy-row:hover td { background:#f1f5f9; }
 .pl-overview-table .pl-strategy-row.active td { background:#dbeafe; font-weight:600; }
 .pl-strat-btn { font-weight:700; text-align:left; }
-.pl-portfolios summary { cursor:pointer; user-select:none; }
+.pl-badge { display:inline-block; margin-left:4px; padding:0 5px; border-radius:999px; font-size:7.5pt; font-weight:600; vertical-align:middle; }
+.pl-badge-main { background:#dbeafe; color:#1d4ed8; }
+.pl-badge-shadow { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; }
+.pl-portfolios summary, .pl-breakdown-details summary, .pl-incubator summary { cursor:pointer; user-select:none; }
 .pl-incubator { border-left:3px solid #6366f1 !important; }
-.pl-incubator summary { cursor:pointer; user-select:none; }
+.pl-inc-board-btn { margin-left:8px; font-size:8.5pt; padding:1px 8px; }
 .pl-incubator-trades { margin-top:8px; }
 .pl-incubator-trades summary { font-size:9pt; color:#4338ca; cursor:pointer; }
 .pl-detail-panel { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border:1px solid #93c5fd; border-radius:8px; background:#fff; }
 .pl-detail-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; padding-bottom:6px; border-bottom:1px solid #e2e8f0; }
 .pl-detail-head select { font-size:9.5pt; padding:2px 6px; border:1px solid var(--line); border-radius:4px; }
 .pl-equity-section { display:flex; flex-direction:column; gap:6px; padding:6px 0; }
-.pl-breakdown-details summary { cursor:pointer; user-select:none; padding:4px 0; }
+.pl-breakdown-details summary { padding:4px 0; }
 .pl-desc-cell { max-width:260px; white-space:normal !important; color:#475569; }
 
 /* Zero-occlusion Dynamic MA State Overlay, Top HUD & 3-way Left Matrix Drawer */

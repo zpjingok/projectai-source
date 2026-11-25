@@ -1,0 +1,30 @@
+{
+  "branch": "exits/wave2_decay_exit",
+  "schema": "samples_pool/v1",
+  "description": "Wave-2 slow-carrier collapse & held-MA rounded-top rollover exit Lego (`D-59`).",
+  "source_runs": [],
+  "positive_samples": [
+    {
+      "sample_id": "SH_15m_20261123_1045_to_1430_short_w2_decay",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "15m",
+      "dir": "short",
+      "window_bj": "2026-11-23 10:45 ~ 14:30",
+      "scale_params": {"f": 5, "m": 10, "s": 20},
+      "role": "w2_decay_exit_before_stopout",
+      "note": "Wave-2 MA20 collapses -78% vs Wave-1 around SH 15m short pullback; protects open shorts before -1.1176R/-1.20R 2t stopout"
+    },
+    {
+      "sample_id": "RU_10m_20261124_0940_to_0950_long_ma10_arctop",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "10m",
+      "dir": "long",
+      "window_bj": "2026-11-24 09:40 ~ 09:50",
+      "scale_params": {"f": 5, "m": 10, "s": 20},
+      "role": "held_ma_arctop_rollover_profit_lock",
+      "note": "S-0686 / inc:cand_scurve_v2_t1_10_20_35:KQ.i@SHFE.ru:10m:1795470600:long MFE +2.16R; MA10 rolls over into opposite arc (+0.199A -> +0.030A -> -0.003A at 09:40~09:50, locking +0.51R..+0.73R vs Wait3R -0.6098R 2t)"
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": []
+}

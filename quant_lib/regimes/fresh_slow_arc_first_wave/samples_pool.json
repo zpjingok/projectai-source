@@ -1,0 +1,261 @@
+{
+  "branch": "regimes/fresh_slow_arc_first_wave",
+  "schema": "samples_pool/v1",
+  "description": "慢线圆弧首浪 / 只做第一次（STR-V2-0012 五大标杆慢线圆弧窗，D-77 只增不删）。",
+  "source_runs": [
+    "quant_lib/backtests/2026-11-25_209_fresh_slow_arc_first_wave_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0733",
+      "contract": "KQ.i@INE.sc",
+      "tf": "15m",
+      "dir": "short",
+      "window_fresh": "2026-11-04 21:15 ~ 2026-11-05 00:00",
+      "slow_mas": [60, 120, 168],
+      "note": "MA60 & MA120/168 fresh S-arc; allow entry on first wave."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0005",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "240m",
+      "dir": "long",
+      "window_fresh": "2025-09-22 12:00 ~ 2025-10-22 08:00",
+      "slow_mas": [60],
+      "note": "Large MA60 arc; first wave allowed."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0607",
+      "contract": "KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "long",
+      "window_fresh": "2026-11-18 14:15 ~ 2026-11-19 21:15",
+      "slow_mas": [20],
+      "note": "Large MA20 bottom arc; first wave allowed."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0479",
+      "contract": "mt4:OILUSD",
+      "tf": "240m",
+      "dir": "short",
+      "window_fresh": "2026-10-26 04:00 ~ 2026-11-04 08:00",
+      "slow_mas": [50, 60],
+      "note": "MA50/60 top arc just turning; first wave allowed."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0027",
+      "contract": "KQ.i@DCE.p",
+      "tf": "2d",
+      "dir": "long",
+      "window_fresh": "2025-12-12 00:00 ~ 2026-03-18 00:00",
+      "slow_mas": [35],
+      "note": "MA35 bottom arc completed; first wave allowed."
+    },
+    {
+      "sample_id": "F3R-WIN-SHFE_ao_5m_20261117",
+      "contract": "KQ.i@SHFE.ao",
+      "tf": "5m",
+      "dir": "short",
+      "window_fresh": "2026-11-17 10:05 ~ 2026-11-17 11:00",
+      "slow_mas": [20, 35, 60],
+      "note": "ZPJ 2026-11-25 复盘新增窗口：符合 F3 慢线首浪逻辑。"
+    },
+    {
+      "sample_id": "F3R-WIN-SHFE_ru_120m_20260724",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "120m",
+      "dir": "long",
+      "window_fresh": "2026-07-24 12:00 ~ 2026-07-28 14:00",
+      "slow_mas": [60],
+      "note": "ZPJ 2026-11-25 复盘新增窗口：杂乱盘整之后走出的清晰机会窗。"
+    },
+    {
+      "sample_id": "F3R-WIN-CZCE_OI_60m_20260722",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "60m",
+      "dir": "long",
+      "window_fresh": "2026-07-22 11:00 ~ 2026-07-23 14:00",
+      "slow_mas": [60],
+      "note": "ZPJ 2026-11-25 复盘新增窗口：MA60 进入 S 弯三阶段（对比前置 07-09~07-22 S2 阶段时间不够）。"
+    },
+    {
+      "sample_id": "F3R-WIN-SHFE_sp_120m_20260514",
+      "contract": "KQ.i@SHFE.sp",
+      "tf": "120m",
+      "dir": "short",
+      "window_fresh": "2026-05-14 20:00 ~ 2026-05-19 20:00",
+      "slow_mas": [60],
+      "note": "ZPJ 2026-11-25 复盘新增窗口：MA60 即将向下进入 S 弯三阶段，顺空机会。"
+    }
+  ],
+  "missed_or_blocked_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0733#late",
+      "contract": "KQ.i@INE.sc",
+      "tf": "15m",
+      "dir": "short",
+      "window_late": "2026-11-04 23:45 ~ 2026-11-05 10:45",
+      "note": "Post-arc follow-up region: exit only, block repeat entries."
+    },
+    {
+      "sample_id": "F3Block_KQ_i_DCE_lh_15m_1790172000_short",
+      "contract": "KQ.i@DCE.lh",
+      "tf": "15m",
+      "dir": "short",
+      "trigger_dt": "2026-09-23 14:00",
+      "net_2t_r": 7.66,
+      "slow_mas": [35],
+      "note": "ZPJ 复盘判为好单（F3 误杀）：MA35 成 S 的过程中继，F3 只看反转圆弧未覆蓋慢线同向 S3 中继。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_SHFE_ru_30m_1787137200_long",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "30m",
+      "dir": "long",
+      "trigger_dt": "2026-08-19 11:00",
+      "net_2t_r": 4.79,
+      "slow_mas": [20, 35, 60],
+      "note": "ZPJ 复盘判为好单（F3 误杀）：趋势中正常入场，不应因非反转圆弧拦截。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_SHFE_ru_15m_1793918700_short",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "15m",
+      "dir": "short",
+      "trigger_dt": "2026-11-05 22:45",
+      "net_2t_r": 2.54,
+      "slow_mas": [35],
+      "note": "ZPJ 复盘判为好单（F3 误杀）：MA35 走 S 弯三阶段拐点位置。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_INE_sc_10m_1795135800_short",
+      "contract": "KQ.i@INE.sc",
+      "tf": "10m",
+      "dir": "short",
+      "trigger_dt": "2026-11-20 00:50",
+      "net_2t_r": -0.67,
+      "slow_mas": [35, 60],
+      "note": "ZPJ 复盘判为漏拦截：属 MA35/60 同向 S 弯结构，F3 因仅认反转圆弧误挡。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_DCE_lh_120m_1785225600_short",
+      "contract": "KQ.i@DCE.lh",
+      "tf": "120m",
+      "dir": "short",
+      "trigger_dt": "2026-07-28 08:00",
+      "net_2t_r": -0.40,
+      "exit_clue_window": "2026-07-27 10:00 ~ 2026-08-04 10:00",
+      "note": "ZPJ 复盘判为趋势中合理入场（被 F3 repeat_in_same_arc_cycle 拦截），亏损主因出场过晚，窗内现 Turtle Soup 离场信号。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_SHFE_ni_30m_1789594200_long",
+      "contract": "KQ.i@SHFE.ni",
+      "tf": "30m",
+      "dir": "long",
+      "trigger_dt": "2026-09-16 21:30",
+      "net_2t_r": 0.13,
+      "note": "ZPJ 复盘备注：下拉后形成 MA10 spoon 形态（兼作前空单出场与多单反抽入场线索，原单仅离场太晚）。"
+    }
+  ],
+  "hard_negative_samples": [
+    {
+      "sample_id": "F3Block_KQ_i_INE_sc_30m_1795431600_long",
+      "contract": "KQ.i@INE.sc",
+      "tf": "30m",
+      "dir": "long",
+      "trigger_dt": "2026-11-23 11:00",
+      "net_2t_r": -0.38,
+      "slow_mas": [20, 35],
+      "note": "ZPJ 复盘确认该拦：明显下跌趋势、MA20/35 空头强压，实为 10-20-35 空头环境不可做多。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_DCE_jm_120m_1795212000_long",
+      "contract": "KQ.i@DCE.jm",
+      "tf": "120m",
+      "dir": "long",
+      "trigger_dt": "2026-11-20 22:00",
+      "net_2t_r": -1.10,
+      "slow_mas": [20, 35],
+      "note": "ZPJ 复盘确认该拦：同 INE.sc 30m long，MA20/35 空头强压不可逆势做多。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_GFEX_lc_30m_1788877800_long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "30m",
+      "dir": "long",
+      "trigger_dt": "2026-09-08 14:30",
+      "net_2t_r": -1.07,
+      "slow_mas": [20, 35, 60],
+      "note": "ZPJ 复盘确认该拦：MA35/60 超级下压大空头背景，MA20 或走向下延续 S，应等空单而非做多。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_SHFE_sp_120m_1779804000_long",
+      "contract": "KQ.i@SHFE.sp",
+      "tf": "120m",
+      "dir": "long",
+      "trigger_dt": "2026-05-26 14:00",
+      "net_2t_r": -1.16,
+      "slow_mas": [20, 35, 60],
+      "note": "ZPJ 复盘确认该拦：MA20 虽减速但未止跌，MA35/60 空头趋势坚挺不可做多。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_SHFE_ru_60m_1779188400_long",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "60m",
+      "dir": "long",
+      "trigger_dt": "2026-05-19 11:00",
+      "net_2t_r": -0.42,
+      "slow_mas": [60],
+      "note": "ZPJ 复盘确认该拦：MA60 处于上方圆弧顶，应为做空背景而非做多。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_SHFE_ru_10m_1793370000_short",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "10m",
+      "dir": "short",
+      "trigger_dt": "2026-10-30 14:20",
+      "net_2t_r": -1.15,
+      "slow_mas": [35],
+      "note": "ZPJ 复盘确认该拦：MA35 均线已接近形成圆弧底，不可再追空。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_CZCE_OI_60m_1784584800_long",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "60m",
+      "dir": "long",
+      "trigger_dt": "2026-07-20 22:00",
+      "net_2t_r": -1.05,
+      "window_s2_early": "2026-07-09 21:00 ~ 2026-07-22 22:00",
+      "slow_mas": [60],
+      "note": "ZPJ 复盘确认该拦：MA60 刚进 S 弯 2 阶段且时间不够（易反复止损区，须等 07-22 11:00 后进 3 阶段）。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_INE_sc_60m_1792717200_long",
+      "contract": "KQ.i@INE.sc",
+      "tf": "60m",
+      "dir": "long",
+      "trigger_dt": "2026-10-23 01:00",
+      "net_2t_r": 0.14,
+      "note": "ZPJ 复盘确认该拦：杂乱盘整区，上冲即应离场而不宜开趋势单。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_SHFE_ru_120m_1784800800_long",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "120m",
+      "dir": "long",
+      "trigger_dt": "2026-07-23 10:00",
+      "net_2t_r": -0.48,
+      "slow_mas": [60],
+      "note": "ZPJ 复盘确认该拦：虽处 MA60 S 中继位置但均线/K线杂乱盘整（须等 07-24 12:00 之后）。"
+    },
+    {
+      "sample_id": "F3Block_KQ_i_SHFE_ao_5m_1794908700_short",
+      "contract": "KQ.i@SHFE.ao",
+      "tf": "5m",
+      "dir": "short",
+      "trigger_dt": "2026-11-17 09:45",
+      "net_2t_r": -1.20,
+      "note": "ZPJ 复盘：信号本身形态不明，真机会在随后的 2026-11-17 10:05~11:00 区间。"
+    }
+  ]
+}

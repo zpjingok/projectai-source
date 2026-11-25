@@ -240,8 +240,16 @@ const ui = ctx.ModelReviewUI;
     state: { data: { strategies: [{ id: 'INC_1', label: '预备策略一' }], signals: [{ id: 'SIG_INC_1', strategy_id: 'INC_1', label: '预备策略一', symbol: 'KQ.i@A', name: '甲', micro_tf: '5m', direction: 'long', signal_time: 1700000000, signal_kind: 'entry' }] } },
     refresh: async () => ctx.IncubatorSignalsUI.state.data,
     previewOnChart: id => { incPreviewId = id; return true; },
+    formatSignalForAI: id => id === 'SIG_INC_1' ? 'SIG_INC_1 | 预备策略一 多 2023-11-14 22:13' : '',
   };
+  assert.equal(ui.formatSignalRef(cards[0].id), cards[0].id, 'formatSignalRef returns minimal local card id');
+  el('modelReviewQueue').listeners.contextmenu({ preventDefault() {}, stopPropagation() {}, target: { closest: s => s === '[data-mr-card]' ? { dataset: { mrCard: cards[0].id } } : null } });
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(copiedTexts.at(-1), cards[0].id, 'right-clicking shadow/view card copies minimal local id');
   el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-queue-tab]' ? { dataset: { mrQueueTab: 'incubator' } } : null } });
+  el('modelReviewQueue').listeners.contextmenu({ preventDefault() {}, stopPropagation() {}, target: { closest: s => s === '[data-mr-inc-sig]' ? { dataset: { mrIncSig: 'SIG_INC_1' } } : null } });
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(copiedTexts.at(-1), 'SIG_INC_1 | 预备策略一 多 2023-11-14 22:13', 'right-clicking incubator card copies formatted signal');
   assert.equal(ui.state.queueTab, 'incubator', 'clicking 预备 switches queueTab to incubator');
   assert.match(el('modelReviewQueue').innerHTML, /全部预备役 \(1\)[\s\S]*预备策略一 \(1\)[\s\S]*data-mr-rows[\s\S]*data-mr-inc-sig="SIG_INC_1"/, 'incubator tab renders strategy select and .mr-row signals');
   el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-inc-sig]' ? { dataset: { mrIncSig: 'SIG_INC_1' } } : null } });

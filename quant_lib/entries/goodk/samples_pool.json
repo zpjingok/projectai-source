@@ -1,11 +1,79 @@
 {
   "branch": "entries/goodk",
   "schema": "samples_pool/v1",
-  "description": "好K四轨（单K/顶底分型/顶底连K/顺势K）+ MA 拐头/穿越样本池（只增不删）。",
+  "description": "好K四轨（单K/顶底分型/顶底连K/顺势K）+ MA 拐头/穿越样本池（只增不删；与 regimes/kline_primitives/samples_pool.json 同源）。",
+  "upstream_primitives_pool": "quant_lib/regimes/kline_primitives/samples_pool.json",
   "source_datasets": [
-    "STR-V2-0010"
+    "STR-V2-0010",
+    "tianqin:KQ.i@CFFEX.IM"
   ],
-  "positive_samples": [],
+  "positive_samples": [
+    {
+      "id": "STR-V2-0010/all_200_baseline",
+      "note": "STR-V2-0010 200例好K基准集（4轨并集 J==0 182/200=91.0%, ±1 193/200=96.5%；顶底连K v2 20/21=95.2%）。"
+    }
+  ],
   "blocked_misses": [],
-  "hard_negatives": []
+  "hard_negatives": [
+    {
+      "id": "inc:cand_goodk_single_k1_v1:KQ.i@CFFEX.IM:1d:1780963200:long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "1d",
+      "time": 1780963200,
+      "date": "2026-06-09",
+      "direction": "long",
+      "module": "single_k",
+      "reason": "上影太长（wick_fwd_ratio=0.122 > 0.08）"
+    },
+    {
+      "id": "inc:cand_goodk_single_k1_v1:KQ.i@CFFEX.IM:1d:1785110400:long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "1d",
+      "time": 1785110400,
+      "date": "2026-07-27",
+      "direction": "long",
+      "module": "single_k",
+      "reason": "没有下影（wick_rev_ratio=0.000 < 0.05）"
+    },
+    {
+      "id": "inc:cand_goodk_single_k1_v1:KQ.i@CFFEX.IM:1d:1785888000:long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "1d",
+      "time": 1785888000,
+      "date": "2026-08-05",
+      "direction": "long",
+      "module": "single_k",
+      "reason": "上影太长 + 没有下影（wick_rev=0.000, wick_fwd=0.122）"
+    },
+    {
+      "id": "inc:cand_goodk_single_k1_v1:KQ.i@CFFEX.IM:1d:1788134400:long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "1d",
+      "time": 1788134400,
+      "date": "2026-08-31",
+      "direction": "long",
+      "module": "single_k",
+      "reason": "上下影线差不多（rev/fwd=1.20 < 2.0 且 wick_fwd=0.119 > 0.08）"
+    },
+    {
+      "id": "inc:cand_goodk_single_k1_v1:KQ.i@CFFEX.IM:1d:1789516800:long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "1d",
+      "time": 1789516800,
+      "date": "2026-09-16",
+      "direction": "long",
+      "module": "single_k",
+      "reason": "上下影线差不多（wick_fwd=0.103 > 0.08）"
+    },
+    {
+      "id": "inc:cand_goodk_single_k1_v1:KQ.i@CFFEX.IM:1d:1793750400:long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "timeframe": "1d",
+      "time": 1793750400,
+      "date": "2026-11-04",
+      "direction": "long",
+      "module": "single_k",
+      "reason": "上下影线差不多（rev/fwd=0.81 < 2.0 且 wick_fwd=0.109 > 0.08）"
+    }
+  ]
 }
