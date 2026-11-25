@@ -27,7 +27,7 @@
     sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
     trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中',
   };
-  const state = { nice: {}, on: false, inPlacePreview: false, queueSource: 'live', researchQueues: [], list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pos: 'all', q: '' },
+  const state = { nice: {}, on: false, inPlacePreview: false, queueTab: 'view', viewQueueSource: null, listCache: {}, curIncId: null, tabStrategies: { view: 'all', shadow: 'all', incubator: 'all' }, queueSource: 'live', researchQueues: [], list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pos: 'all', q: '' },
     curId: null, card: null, loadingId: null, saving: false, timer: null, custom: loadCustom(),
     // Two charts: the main one (drawn on) and the small one. mainIsMicro=false after T swaps the macro TF into the main chart.
     macroIdx: 0, mainIsMicro: true, macroOpen: false, drafts: {},
@@ -225,6 +225,8 @@
         : await apiCached('/api/model-review/cards');
       if (!isResearchQueue()) liveSignalList = state.list;
       else if (!liveSignalList) liveSignalList = await apiCached('/api/model-review/cards');
+      state.listCache[state.queueSource || 'live'] = state.list;
+      if (liveSignalList) state.listCache.live = liveSignalList;
       state.error = null; listAt = Date.now();
     } catch (err) { state.error = '模型复盘列表读取失败：' + err.message; if (!silent) toast(state.error); }
     try {
@@ -252,13 +254,17 @@
   function renderQueue() {
     const el = $('modelReviewQueue');
     if (!el) return;
-    const all = state.list?.cards || [], f = state.filters, maxTs = maxCardTime(all), rows = visible();
-    const winPool = all.filter(c => inTimeWindow(c, f.win, maxTs) && matchTrack(c, f.track));
+    const f = state.filters, isInc = state.queueTab === 'incubator';
+    const incAll = isInc ? (root.IncubatorSignalsUI?.state?.data?.signals || []) : [];
+    const all = isInc ? incAll : (state.list?.cards || []);
+    const maxTs = maxCardTime(all);
+    const matchItemTrack = (item, t) => isInc ? (t === 'all' || item?.strategy_id === t) : matchTrack(item, t);
+    const winPool = all.filter(c => inTimeWindow(c, f.win, maxTs) && matchItemTrack(c, f.track));
     const count = fn => winPool.filter(fn).length;
-    const countWin = w => all.filter(c => inTimeWindow(c, w, maxTs) && matchTrack(c, f.track)).length;
-    const countTrk = t => all.filter(c => inTimeWindow(c, f.win, maxTs) && matchTrack(c, t)).length;
+    const countWin = w => all.filter(c => inTimeWindow(c, w, maxTs) && matchItemTrack(c, f.track)).length;
+    const countTrk = t => all.filter(c => inTimeWindow(c, f.win, maxTs) && matchItemTrack(c, t)).length;
     const seg = (key, val, label, n) => `<button type="button" class="${f[key] === val ? 'active' : ''}" data-mr-filter="${key}" data-mr-value="${val}">${label}${n == null ? '' : ` <span class="mr-n">${n}</span>`}</button>`;
-    const symbols = [...new Set(winPool.map(c => c.symbol))].sort();
+    const symbols = [...new Set(winPool.map(c => c.symbol).filter(Boolean))].sort();
     let h = `<div class="mr-queue-head sidebar-nav-head">
         <nav class="contracts-view-switch" aria-label="左侧面板">
           <button type="button" data-mr-act="to-contracts">合约</button>
@@ -266,44 +272,70 @@
           <button type="button" class="active" aria-current="page">信号</button>
         </nav>
       </div>
-      <div class="sidebar-secondary-actions">
-        <span class="mr-queue-tools">
-          <button type="button" class="quiet-btn" data-mr-act="ledger-page" title="虚拟持仓整页看板">📈 账本</button>
-          <button type="button" class="quiet-btn" data-mr-act="copy-ai" title="将当前筛选下带备注或📌疑问的信号一键复制给 AI 分析">📋 复制给AI</button>
-          <button type="button" class="quiet-btn" data-mr-act="refresh" title="刷新">↻</button>
-        </span>
-      </div>
       ${state.error ? `<div class="mr-error" role="alert">${esc(state.error)}</div>` : ''}
-      ${state.researchQueues?.length ? `<select id="mrQueueSelect" aria-label="队列来源" data-mr-queue><option value="live" ${!isResearchQueue() ? 'selected' : ''}>实盘影子队列</option>${state.researchQueues.map(q => `<option value="${esc(q.id)}" ${state.queueSource === q.id ? 'selected' : ''}>🔬 ${esc(q.title || q.id)} (${q.count})</option>`).join('')}</select>` : ''}
-      <select id="mrStrategyFilter" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option>${strategyNames().map(name => `<option value="${esc(name)}" ${f.track === name ? 'selected' : ''}>${esc(name)} (${countTrk(name)})</option>`).join('')}</select>
+      <div class="mr-seg mr-queue-tab-switch" role="tablist" aria-label="信号队列模式">
+        <button type="button" class="${state.queueTab === 'view' ? 'active' : ''}" data-mr-queue-tab="view">视图</button>
+        <button type="button" class="${state.queueTab === 'shadow' ? 'active' : ''}" data-mr-queue-tab="shadow">影子</button>
+        <button type="button" class="${state.queueTab === 'incubator' ? 'active' : ''}" data-mr-queue-tab="incubator">预备</button>
+      </div>
+      ${state.queueTab === 'view' && state.researchQueues?.length ? `<select id="mrQueueSelect" class="mr-queue-select" aria-label="队列来源" data-mr-queue><option value="live" ${!isResearchQueue() ? 'selected' : ''}>视图</option>${state.researchQueues.map(q => `<option value="${esc(q.id)}" ${state.queueSource === q.id ? 'selected' : ''}>🔬 ${esc(q.title || q.id)} (${q.count})</option>`).join('')}</select>` : ''}
+      ${state.queueTab === 'shadow' ? `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option>${strategyNames().map(name => `<option value="${esc(name)}" ${f.track === name ? 'selected' : ''}>${esc(name)} (${countTrk(name)})</option>`).join('')}</select>` : ''}
+      ${isInc ? (() => { const inc = root.IncubatorSignalsUI?.getStrategies?.() || []; return `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择预备役策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部预备役 (${inc.length})</option>${inc.map(st => `<option value="${esc(st.id)}" ${f.track === st.id ? 'selected' : ''}>${esc(st.label || st.id)} (${countTrk(st.id)})</option>`).join('')}</select>`; })() : ''}
       <div class="mr-seg">${seg('win', '3d', '3d', countWin('3d'))}${seg('win', '7d', '7d', countWin('7d'))}${seg('win', '14d', '14d', countWin('14d'))}${seg('win', '30d', '30d', countWin('30d'))}${seg('win', 'all', '全部', countWin('all'))}</div>
-      <div class="mr-seg">${seg('status', 'todo', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', '已评/注', count(c => c.status === 'noted'))}${seg('status', 'judged', '📌疑问', count(c => c.status === 'judged'))}${seg('status', 'all', '全部', null)}</div>
+      ${isInc ? '' : `<div class="mr-seg">${seg('status', 'todo', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', '已评/注', count(c => c.status === 'noted'))}${seg('status', 'judged', '📌疑问', count(c => c.status === 'judged'))}${seg('status', 'all', '全部', null)}</div>`}
       <div class="mr-filter-row">
         <div class="mr-seg mr-seg-compact">${seg('dir', 'all', 'All', null)}${seg('dir', 'long', '多', count(c => c.direction === 'long'))}${seg('dir', 'short', '空', count(c => c.direction === 'short'))}</div>
         <select data-mr-select="symbol" aria-label="筛选品种"><option value="all">全部品种</option>${symbols.map(s => `<option value="${esc(s)}" ${f.symbol === s ? 'selected' : ''}>${esc(s.replace('KQ.i@', ''))} ${esc(shortName(all.find(c => c.symbol === s)?.name))}</option>`).join('')}</select>
       </div>
       <input type="search" class="mr-search" data-mr-search value="${esc(f.q || '')}" placeholder="⌕ 搜索品种、代码、周期或备注" autocomplete="off">`;
     let day = '', list = '';
-    for (const c of rows) {
-      const d = wallDt(c.signal_time).slice(0, 10);
-      if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
-      const p = position(c);
-      const res = p ? (p.status === 'open' ? `<span class="mr-pos open">持 ${fmtPct(p.pct)}</span>` : p.R != null ? `<span class="mr-pos closed ${Number(p.R) >= 0 ? 'up' : 'down'}">${fmtR(p.R)}</span>` : '') : '';
-      const qBadge = c.status === 'judged' ? `<span title="已标记有疑问">📌</span>` : '';
-      const strats = cardStrategies(c);
-      const stratTags = strats.map(s => `<span class="mr-strat-tag">${esc(s)}</span>`).join(' ');
-      const cap7Badge = (c.in_core3_cap7 || c.result?.in_core3_cap7) ? `<span class="mr-strat-tag cap7">🛡️Cap7</span> ` : '';
-      const noteLine = c.note ? `<span class="mr-row-note" title="${esc(c.note)}">💬 ${esc(c.note)}</span>` : '';
-      list += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
-        <span class="mr-time">${esc(wallDt(c.signal_time).slice(11))}</span>
-        <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${stratTags} <span class="mr-pair-tf">${esc(pairText(c))}</span></span></span>
-        <span class="mr-state">${qBadge}${c.entry_rating || c.exit_rating ? `<span class="mr-q-rate" title="入场 / 离场评价">入${ratingShort(c.entry_rating) || '–'}出${ratingShort(c.exit_rating) || '–'}</span>` : ''}${res ? '<br>' + res : ''}</span>
-        ${noteLine}</button>`;
+    if (isInc) {
+      const qLower = (f.q || '').trim().toLowerCase();
+      const incRows = winPool.filter(sig => {
+        if (!sig) return false;
+        if (f.dir !== 'all' && sig.direction !== f.dir) return false;
+        if (f.symbol !== 'all' && sig.symbol !== f.symbol) return false;
+        if (qLower) {
+          const hay = [sig.symbol, sig.name, sig.micro_tf, sig.timeframe, sig.label, sig.strategy_id, sig.note].filter(Boolean).join(' ').toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      }).sort((a, b) => Number(b.signal_time || 0) - Number(a.signal_time || 0));
+      for (const sig of incRows) {
+        const d = wallDt(sig.signal_time).slice(0, 10);
+        if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
+        const badge = sig.signal_kind === 'exit_alert' ? '⚠️ ' : '🧪 ';
+        const tf = sig.micro_tf || sig.timeframe || '';
+        const symLabel = shortName(sig.name) || String(sig.symbol || '').replace('KQ.i@', '');
+        list += `<button type="button" class="mr-row ${sig.id === state.curIncId ? 'active' : ''}" data-mr-inc-sig="${esc(sig.id)}">
+          <span class="mr-time">${esc(wallDt(sig.signal_time).slice(11))}</span>
+          <span class="mr-name"><b>${esc(symLabel)}</b> ${dirTag(sig.direction)}<br><span class="mr-pair"><span class="mr-strat-tag">${esc(badge + (sig.label || sig.strategy_id || '预备役'))}</span> <span class="mr-pair-tf">${esc(tf)}</span></span></span>
+          <span class="mr-state"></span></button>`;
+      }
+      if (!incRows.length) list += `<div class="empty-copy">${root.IncubatorSignalsUI?.state?.data ? '当前筛选下没有预备役信号' : '正在读取预备役信号…'}</div>`;
+    } else {
+      const rows = visible();
+      for (const c of rows) {
+        const d = wallDt(c.signal_time).slice(0, 10);
+        if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
+        const p = position(c);
+        const res = p ? (p.status === 'open' ? `<span class="mr-pos open">持 ${fmtPct(p.pct)}</span>` : p.R != null ? `<span class="mr-pos closed ${Number(p.R) >= 0 ? 'up' : 'down'}">${fmtR(p.R)}</span>` : '') : '';
+        const qBadge = c.status === 'judged' ? `<span title="已标记有疑问">📌</span>` : '';
+        const strats = cardStrategies(c);
+        const stratTags = strats.map(s => `<span class="mr-strat-tag">${esc(s)}</span>`).join(' ');
+        const cap7Badge = (c.in_core3_cap7 || c.result?.in_core3_cap7) ? `<span class="mr-strat-tag cap7">🛡️Cap7</span> ` : '';
+        const noteLine = c.note ? `<span class="mr-row-note" title="${esc(c.note)}">💬 ${esc(c.note)}</span>` : '';
+        list += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
+          <span class="mr-time">${esc(wallDt(c.signal_time).slice(11))}</span>
+          <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${stratTags} <span class="mr-pair-tf">${esc(pairText(c))}</span></span></span>
+          <span class="mr-state">${qBadge}${c.entry_rating || c.exit_rating ? `<span class="mr-q-rate" title="入场 / 离场评价">入${ratingShort(c.entry_rating) || '–'}出${ratingShort(c.exit_rating) || '–'}</span>` : ''}${res ? '<br>' + res : ''}</span>
+          ${noteLine}</button>`;
+      }
+      if (!rows.length) list += `<div class="empty-copy">${state.list ? '当前筛选下没有信号' : '正在读取…'}</div>`;
     }
-    if (!rows.length) list += `<div class="empty-copy">${state.list ? '当前筛选下没有信号' : '正在读取…'}</div>`;
     // while the search box has focus, only the rows change (keeps focus and IME composition)
-    const box = el.querySelector?.('[data-mr-search]'), rowsEl = el.querySelector?.('[data-mr-rows]');
-    if (box && rowsEl && root.document?.activeElement === box) { rowsEl.innerHTML = list; root.FavoritesUI?.decorateSignals?.(); return; }
+    const searchBox = el.querySelector?.('[data-mr-search]'), rowsEl = el.querySelector?.('[data-mr-rows]');
+    if (searchBox && rowsEl && root.document?.activeElement === searchBox) { rowsEl.innerHTML = list; root.FavoritesUI?.decorateSignals?.(); return; }
     el.innerHTML = h + `<div class="mr-rows" data-mr-rows>${list}</div>`;
     root.FavoritesUI?.decorateSignals?.();
   }
@@ -780,6 +812,10 @@
   const RATE_OPTS = [['good', '✓符合'], ['not_good', '✕不符'], ['not_sure', '?待定']];
 
   function formatSignalForAI(item) {
+    if (typeof item === 'string') {
+      const targetId = item;
+      item = (state.curId === targetId && state.card) || (state.list?.cards || []).find(c => c && c.id === targetId) || (liveSignalList?.cards || []).find(c => c && c.id === targetId);
+    }
     if (!item) return '';
     const isFull = Boolean(item.event && item.card_id);
     const id = isFull ? item.card_id : item.id;
@@ -1165,6 +1201,63 @@
     $('switchToSignalsBtn')?.addEventListener('click', () => { void enter(); });
     $('modelReviewOpenWbBtn')?.addEventListener('click', () => { void openInWorkbench(); });
     $('modelReviewQueue')?.addEventListener('click', e => {
+      const tabBtn = e.target.closest('[data-mr-queue-tab]');
+      if (tabBtn) {
+        const nextTab = tabBtn.dataset.mrQueueTab;
+        if (nextTab && nextTab !== state.queueTab) {
+          state.tabStrategies[state.queueTab] = state.filters.track || 'all';
+          if (state.queueTab === 'view') state.viewQueueSource = state.queueSource;
+          state.queueTab = nextTab;
+          state.filters.track = state.tabStrategies[nextTab] || 'all';
+          state.filters.symbol = 'all';
+          if (nextTab === 'shadow') {
+            if (state.queueSource !== 'live') {
+              state.queueSource = 'live';
+              if (state.listCache.live) state.list = state.listCache.live;
+              else void refreshList({ force: true });
+            }
+          } else if (nextTab === 'view') {
+            const targetSrc = state.viewQueueSource || 'live';
+            if (state.queueSource !== targetSrc) {
+              state.queueSource = targetSrc;
+              if (state.listCache[targetSrc]) state.list = state.listCache[targetSrc];
+              else void refreshList({ force: true });
+            }
+          } else if (nextTab === 'incubator') {
+            if (!(root.IncubatorSignalsUI?.state?.data?.signals?.length)) {
+              void root.IncubatorSignalsUI?.refresh?.({ silent: true })?.then?.(() => { if (state.queueTab === 'incubator') renderQueue(); });
+            }
+          }
+          renderQueue();
+        }
+        return;
+      }
+      const incRow = e.target.closest('[data-mr-inc-sig]');
+      if (incRow) {
+        const sigId = incRow.dataset.mrIncSig;
+        const sig = (root.IncubatorSignalsUI?.state?.data?.signals || []).find(s => s && s.id === sigId);
+        state.curIncId = sigId;
+        renderQueue();
+        void (async () => {
+          if (sig) {
+            const ui = root.ResearchUI;
+            const sym = String(sig.symbol || '').replace(/^tianqin:/i, '');
+            const cid = sig.contract_id || (sym ? 'tianqin:' + sym : null);
+            if (cid && ui?.currentContractId?.() !== cid && ui?.selectContract) {
+              const ok = await ui.selectContract(cid);
+              if (ok === false) return;
+            }
+            const tf = sig.micro_tf || sig.timeframe;
+            if (tf && ui?.currentTimeframe?.() !== tf && ui?.selectTimeframe) {
+              const ok = await ui.selectTimeframe(tf);
+              if (ok === false) return;
+            }
+            if (sig.signal_time != null) ui?.jumpChartToTime?.(sig.signal_time);
+          }
+          root.IncubatorSignalsUI?.previewOnChart?.(sigId);
+        })();
+        return;
+      }
       const f = e.target.closest('[data-mr-filter]');
       if (f) { state.filters[f.dataset.mrFilter] = f.dataset.mrValue; renderBadge(); renderQueue(); return; }
       const card = e.target.closest('[data-mr-card]');
@@ -1204,7 +1297,7 @@
         return;
       }
       const s = e.target.closest('[data-mr-select]');
-      if (s) { state.filters[s.dataset.mrSelect] = s.value; renderQueue(); return; }
+      if (s) { state.filters[s.dataset.mrSelect] = s.value; if (s.dataset.mrSelect === 'track') state.tabStrategies[state.queueTab] = s.value; renderQueue(); return; }
       if (e.target.hasAttribute?.('data-mr-showpos')) { state.showPos = e.target.checked; renderQueue(); }
     });
     $('modelReviewBanner')?.addEventListener('click', e => {

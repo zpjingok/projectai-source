@@ -51,10 +51,10 @@
 - 独立复验不占号不建目录：仅正式闭卷（`Val_Pre2025`/MT4）、进影子/实盘或 ZPJ 指定复验时才启动全新上下文独立 subagent 复验（普通 `explore`/看图探索轮主跑自检即可，不强制拉子代理）；临时脚本放 `.tmp/` 跑完即删，仅在原 Run 的 `report.md` 与 `RUN_REGISTRY.md` 补记一行复验结论（查出推翻结论的 Bug 时才在原目录留最小复现脚本）。
 - 新 Run 短命名与登记：建目录前先在 `e08_backtest/runs/RUN_REGISTRY.md` 取最大号 + 1，新目录放 `quant_lib/backtests/`（MT4 仍放 `e08_backtest/runs/mt4_runs/` 记 `MT4_RUN_REGISTRY.md`，`D-69`）；目录改用短名（如 `2026-11-24_193_ma1020_r1_ag_explore`），**单独研究离场须标 `exit`**，完整说明写进 `report.md` 与登记表（带 `专题 / 核心公式 / 结论`）。
 - 开工先读 `NOW.md`，收工精简更新它；新结论写进 `knowledge/`；会话记录放 `shotcut/conversations/`（只记决定、数字、路径、下一步；作废标明）。
+- 模块解耦与组装（2026-11-24）：状态/入场/出场公式独立存放在 `quant_lib/{regimes,entries,exits}/`（不在入场脚本内硬编码出场）；完整组合配方放 `quant_lib/strategies/`（只做薄组装），前向监控支持独立挂载 `REGIME_FN / ENTRY_FN / EXIT_FN`。
 
 ## 地图
 - 行情 `market-data/curated/tianqin/<品种>/<周期>/`（`research-ui/data_adapter.py` 读）与 `mt4/live-bars/`。样本 `strategy-research-v2/STR-V2-*/系统记录/samples/`。
-- 模块库 `quant_lib/`（`regimes/` 状态、`entries/` 入场、`exits/` 出场、`backtests/` 新回测与 `archive/`、`INDEX.md`）；现役主干 `e08_backtest/runs/MAINLINE_INDEX.md`；前向账本 `live_monitor/`。
+- 模块库 `quant_lib/`（`regimes/` 状态、`entries/` 入场、`exits/` 出场、`strategies/` 组装配方、`backtests/` 新回测与 `archive/`、`INDEX.md`）；现役主干 `e08_backtest/runs/MAINLINE_INDEX.md`；前向账本 `live_monitor/`。
 - ZPJ 的决定 `knowledge/DECISIONS.md`；预备役孵化与五阶解耦回测总纲 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73）；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
-- 研究台开发规则 `research-ui/CLAUDE.md`。研究与回测用项目根 `.venv`，采集器用 `runtime/venvs/collectors/`。
-- 旧版规则原文（只作历史）：`handoff/archive/20261109-rules-before-cleanup/`。
+- 研究台规则 `research-ui/CLAUDE.md`；回测用 `.venv`，采集用 `runtime/venvs/collectors/`；旧版规则原文 `handoff/archive/20261109-rules-before-cleanup/`。

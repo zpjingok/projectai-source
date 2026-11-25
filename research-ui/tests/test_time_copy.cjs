@@ -25,20 +25,20 @@ state.timeframe = 's60m'; assert.equal(f.barTimeLabel(T(12, 9, 0)), '2026-11-12 
 state.contract = { id: 'tianqin:KQ.i@GFEX.lc', symbol: 'KQ.i@GFEX.lc', name: '碳酸锂加权指数' };
 assert.equal(
   f.timeRangeLabel(Date.UTC(2025, 9, 17, 9, 0) / 1000, Date.UTC(2025, 9, 22, 11, 15) / 1000),
-  '碳酸锂60m 2025-10-17 09:00 ~ 2025-10-22 11:15',
-  'weighted index includes short symbol name + stripped s-prefix tf + time range',
+  '碳酸锂_KQ.i@GFEX.lc_60m 2025-10-17 09:00 ~ 2025-10-22 11:15',
+  'weighted index includes short symbol name, symbol code, and stripped s-prefix tf joined by underscore',
 );
 assert.equal(
   f.timeRangeLabel(Date.UTC(2025, 9, 17, 9, 0) / 1000, Date.UTC(2025, 9, 17, 9, 0) / 1000),
-  '碳酸锂60m 2025-10-17 09:00',
-  'single-bar Shift+click also includes symbol + tf',
+  '碳酸锂_KQ.i@GFEX.lc_60m 2025-10-17 09:00',
+  'single-bar Shift+click also includes name_symbol_tf',
 );
 state.contract = { id: 'tianqin:CZCE.OI701', symbol: 'CZCE.OI701', name: '菜籽油 OI2701' };
 state.timeframe = 's30m';
 assert.equal(
   f.timeRangeLabel(Date.UTC(2025, 9, 17, 9, 0) / 1000, Date.UTC(2025, 9, 22, 11, 15) / 1000),
-  '菜籽油 OI2701 30m 2025-10-17 09:00 ~ 2025-10-22 11:15',
-  'numbered futures contract separates contract code and tf with space',
+  '菜籽油 OI2701_CZCE.OI701_30m 2025-10-17 09:00 ~ 2025-10-22 11:15',
+  'numbered futures contract separates name, code, and tf with underscore',
 );
 
 // Wiring: the menu offers the copy, Shift + drag only when no tool is on, a plain drag still pans the chart.

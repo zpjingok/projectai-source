@@ -2,8 +2,8 @@
   "schema": "continuous-sample-index/v1",
   "strategy_id": "STR-V2-0012",
   "storage_epoch": "e76e583e775e4b0299921d925a245066",
-  "refreshed_at": "2026-11-24T16:35:02.790651Z",
-  "sample_count": 453,
+  "refreshed_at": "2026-11-25T04:30:38.691553Z",
+  "sample_count": 454,
   "samples": [
     {
       "id": "S-0005",
@@ -22482,7 +22482,7 @@
     },
     {
       "id": "S-0687",
-      "revision": 1,
+      "revision": 2,
       "purpose": "entry",
       "main_judgment_time": 1795470900,
       "contract_id": "tianqin:KQ.i@SHFE.ru",
@@ -22494,20 +22494,6 @@
           "id": "ma-segment-e33df529-b2fc-43de-b693-e0f99201715e",
           "period": 35,
           "start_time": 1795442400,
-          "end_time": 1795472700,
-          "semantic_role": "trend_context"
-        },
-        {
-          "id": "ma-segment-c3d2d68c-9614-4433-b61b-b4c596847a84",
-          "period": 60,
-          "start_time": 1795443000,
-          "end_time": 1795472700,
-          "semantic_role": "trend_context"
-        },
-        {
-          "id": "ma-segment-17c230e1-e72a-4384-9c7f-fb59eea24005",
-          "period": 50,
-          "start_time": 1795442100,
           "end_time": 1795472700,
           "semantic_role": "trend_context"
         },
@@ -23210,6 +23196,39 @@
           "start_time": 1795527600,
           "end_time": 1795531200,
           "semantic_role": "pullback_end_evidence"
+        }
+      ]
+    },
+    {
+      "id": "S-0730",
+      "revision": 2,
+      "purpose": "entry",
+      "main_judgment_time": 1795529700,
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "timeframe": "15m",
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:15m:d171d32a8cba8f58d21f",
+      "sample_path": "系统记录/samples/S-0730.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-6998c492-7449-4c2e-a58d-069db87d9813",
+          "period": 10,
+          "start_time": 1795467600,
+          "end_time": 1795560300,
+          "semantic_role": "pullback_end_evidence"
+        },
+        {
+          "id": "ma-segment-4eeaa9ba-c546-4b24-a769-9487b97b69a6",
+          "period": 20,
+          "start_time": 1795443300,
+          "end_time": 1795598100,
+          "semantic_role": "trend_context"
+        },
+        {
+          "id": "ma-segment-99c49495-b252-4308-9552-8b75ee99bcad",
+          "period": 35,
+          "start_time": 1795442400,
+          "end_time": 1795599000,
+          "semantic_role": "trend_context"
         }
       ]
     }

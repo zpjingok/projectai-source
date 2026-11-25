@@ -411,6 +411,95 @@ def detect_signals(symbol, tf, bars, bars_by_tf):
             [(int(x["sig_idx"]), x["trig"], round(m_const - float(x["ref_price"]), 4), x["note"]) for x in long_mir],
         )
 
+    def test_exit_parabolic_danger_k_v1_causality_mirror_and_fields(self) -> None:
+        import numpy as np
+        from live_monitor.incubator import runner
+        from live_monitor.incubator.strategies import exit_parabolic_danger_k_v1 as s_pdk
+
+        self.assertEqual(s_pdk.STRATEGY_ID, "exit_parabolic_danger_k_v1")
+        self.assertEqual(s_pdk.EXIT_SCHEME, "EXIT_ALERT")
+        self.assertEqual(s_pdk.START_DATE, "2026-11-25")
+        for tf_req in ("5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d", "2d"):
+            self.assertIn(tf_req, s_pdk.TIMEFRAMES)
+
+        if not (runner.PROJECT_ROOT / "market-data" / "curated" / "tianqin").is_dir():
+            self.skipTest("curated tianqin bars unavailable")
+
+        def _load(sym: str, tf: str, limit: int) -> list[dict]:
+            ds = runner.data_adapter.bars(
+                runner.PROJECT_ROOT, sym, tf, limit=limit, contract_id=f"tianqin:{sym}", copy_result=False
+            )
+            return runner.normalize_completed_bars(ds.get("bars") or [], max_bars=limit)
+
+        def _sig_key(h: dict) -> tuple[int, int, str, float, float, str]:
+            return (
+                int(h["sig_idx"]),
+                int(h["side"]),
+                str(h["trig"]),
+                round(float(h["ref_price"]), 6),
+                round(float(h["sl_price"]), 6),
+                str(h["note"]),
+            )
+
+        # 1) GFEX.lc 2d: required fields + strict prefix causality
+        bars_lc = _load("KQ.i@GFEX.lc", "2d", 1000)
+        hits_lc = s_pdk.detect_signals("KQ.i@GFEX.lc", "2d", bars_lc, {})
+        self.assertGreater(len(hits_lc), 0)
+        for h in hits_lc:
+            for k in ("sig_idx", "side", "ref_price", "sl_price", "trig", "note"):
+                self.assertIn(k, h)
+            self.assertTrue(str(h["trig"]).strip())
+            self.assertNotEqual(str(h["trig"]), "exit_alert")
+            self.assertIn(int(h["side"]), (1, -1))
+
+        cut_cands = [int(h["sig_idx"]) for h in hits_lc if int(h["sig_idx"]) >= 34]
+        self.assertGreater(len(cut_cands), 0)
+        for cut_idx in (cut_cands[0], cut_cands[-1]):
+            for end in (cut_idx + 1, min(len(bars_lc), cut_idx + 5)):
+                full_prefix = [_sig_key(h) for h in hits_lc if int(h["sig_idx"]) < end]
+                trunc_hits = [_sig_key(h) for h in s_pdk.detect_signals("KQ.i@GFEX.lc", "2d", bars_lc[:end], {})]
+                self.assertEqual(trunc_hits, full_prefix)
+
+        # 2) DCE.lh 30m: causality + exact price-mirror symmetry (side=+1 <-> side=-1)
+        bars_lh = _load("KQ.i@DCE.lh", "30m", 900)
+        hits_lh = s_pdk.detect_signals("KQ.i@DCE.lh", "30m", bars_lh, {})
+        self.assertGreater(len(hits_lh), 0)
+        for h in hits_lh:
+            for k in ("sig_idx", "side", "ref_price", "sl_price", "trig", "note"):
+                self.assertIn(k, h)
+            self.assertNotEqual(str(h["trig"]), "exit_alert")
+
+        last_lh_idx = int(hits_lh[-1]["sig_idx"])
+        for end in (last_lh_idx + 1, min(len(bars_lh), last_lh_idx + 5)):
+            self.assertEqual(
+                [_sig_key(h) for h in s_pdk.detect_signals("KQ.i@DCE.lh", "30m", bars_lh[:end], {})],
+                [_sig_key(h) for h in hits_lh if int(h["sig_idx"]) < end],
+            )
+
+        tick = s_pdk._safe_tick_size("KQ.i@DCE.lh")
+        o = np.array([float(b["open"]) for b in bars_lh], dtype=np.float64)
+        h_arr = np.array([float(b["high"]) for b in bars_lh], dtype=np.float64)
+        l_arr = np.array([float(b["low"]) for b in bars_lh], dtype=np.float64)
+        c = np.array([float(b["close"]) for b in bars_lh], dtype=np.float64)
+        m_const = 30000.0
+        o_m, h_m, l_m, c_m = m_const - o, m_const - l_arr, m_const - h_arr, m_const - c
+
+        long_orig = s_pdk.scan_parabolic_danger_k(o, h_arr, l_arr, c, 1, tick=tick)
+        short_mir = s_pdk.scan_parabolic_danger_k(o_m, h_m, l_m, c_m, -1, tick=tick)
+        self.assertGreater(len(long_orig), 0)
+        self.assertEqual(
+            [(int(x["sig_idx"]), x["reason"], round(float(x["ref_price"]), 4), x["note"]) for x in long_orig],
+            [(int(x["sig_idx"]), x["reason"], round(m_const - float(x["ref_price"]), 4), x["note"]) for x in short_mir],
+        )
+
+        short_orig = s_pdk.scan_parabolic_danger_k(o, h_arr, l_arr, c, -1, tick=tick)
+        long_mir = s_pdk.scan_parabolic_danger_k(o_m, h_m, l_m, c_m, 1, tick=tick)
+        self.assertGreater(len(short_orig), 0)
+        self.assertEqual(
+            [(int(x["sig_idx"]), x["reason"], round(float(x["ref_price"]), 4), x["note"]) for x in short_orig],
+            [(int(x["sig_idx"]), x["reason"], round(m_const - float(x["ref_price"]), 4), x["note"]) for x in long_mir],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

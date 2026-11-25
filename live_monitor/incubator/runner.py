@@ -101,8 +101,12 @@ def discover_strategies(strategies_dir: Path | None = None) -> list[dict[str, An
             label = getattr(mod, "LABEL", None)
             start_date = getattr(mod, "START_DATE", None)
             timeframes = getattr(mod, "TIMEFRAMES", None)
-            exit_scheme = getattr(mod, "EXIT_SCHEME", "X-CH3_StepBE")
-            detect_fn = getattr(mod, "detect_signals", None)
+            regime_fn = getattr(mod, "REGIME_FN", None) or getattr(mod, "evaluate_regime", None)
+            regime_gate_fn = getattr(mod, "REGIME_GATE_FN", None) or getattr(mod, "filter_signal_by_regime", None)
+            detect_fn = getattr(mod, "detect_signals", None) or getattr(mod, "ENTRY_FN", None)
+            exit_fn = getattr(mod, "EXIT_FN", None) or getattr(mod, "simulate_exit", None)
+            default_scheme = "CUSTOM" if callable(exit_fn) else "X-CH3_StepBE"
+            exit_scheme = getattr(mod, "EXIT_SCHEME", default_scheme)
 
             if not isinstance(strategy_id, str) or not _VALID_ID_RE.match(strategy_id):
                 print(f"[Incubator] Warning: invalid STRATEGY_ID in {path.name}: {strategy_id!r}", flush=True)
@@ -125,7 +129,13 @@ def discover_strategies(strategies_dir: Path | None = None) -> list[dict[str, An
             ):
                 print(f"[Incubator] Warning: invalid TIMEFRAMES in {path.name}: {timeframes!r}", flush=True)
                 continue
-            if not isinstance(exit_scheme, str) or exit_scheme not in SUPPORTED_EXIT_SCHEMES:
+            if exit_fn is not None:
+                if not callable(exit_fn):
+                    print(f"[Incubator] Warning: EXIT_FN/simulate_exit in {path.name} is not callable", flush=True)
+                    continue
+                if not isinstance(exit_scheme, str) or not exit_scheme.strip():
+                    exit_scheme = "CUSTOM"
+            elif not isinstance(exit_scheme, str) or exit_scheme not in SUPPORTED_EXIT_SCHEMES:
                 print(
                     f"[Incubator] Warning: unsupported EXIT_SCHEME '{exit_scheme}' in {path.name}; "
                     f"expected one of {sorted(SUPPORTED_EXIT_SCHEMES)}",
@@ -133,7 +143,7 @@ def discover_strategies(strategies_dir: Path | None = None) -> list[dict[str, An
                 )
                 continue
             if not callable(detect_fn):
-                print(f"[Incubator] Warning: missing callable detect_signals in {path.name}", flush=True)
+                print(f"[Incubator] Warning: missing callable detect_signals/ENTRY_FN in {path.name}", flush=True)
                 continue
 
             seen_ids.add(strategy_id)
@@ -143,8 +153,11 @@ def discover_strategies(strategies_dir: Path | None = None) -> list[dict[str, An
                 "start_date": start_date,
                 "start_ts": start_ts,
                 "timeframes": tuple(dict.fromkeys(str(tf).strip() for tf in timeframes)),
-                "exit_scheme": exit_scheme,
+                "exit_scheme": exit_scheme.strip(),
                 "detect_signals": detect_fn,
+                "regime_fn": regime_fn if callable(regime_fn) else None,
+                "regime_gate_fn": regime_gate_fn if callable(regime_gate_fn) else None,
+                "exit_fn": exit_fn if callable(exit_fn) else None,
                 "code_sha12": code_sha12,
                 "path": str(path),
                 "module": mod,
@@ -233,6 +246,9 @@ def _evaluate_strategy(
     timeframes = strat["timeframes"]
     exit_scheme = strat["exit_scheme"]
     detect_fn = strat["detect_signals"]
+    regime_fn = strat.get("regime_fn")
+    regime_gate_fn = strat.get("regime_gate_fn")
+    exit_fn = strat.get("exit_fn")
     code_sha12 = strat["code_sha12"]
 
     records: list[dict[str, Any]] = []
@@ -264,6 +280,17 @@ def _evaluate_strategy(
             if min_sig_idx < n_bars:
                 min_scanned_sig_time_by_slot[(sym, tf)] = int(bars[min_sig_idx]["time"])
 
+            regime_ctx = None
+            if callable(regime_fn):
+                try:
+                    regime_ctx = regime_fn(sym, tf, bars, sym_bars_by_tf)
+                except Exception as exc:
+                    print(
+                        f"[Incubator] Warning: {strategy_id} regime_fn failed on ({sym}, {tf}): {exc}",
+                        flush=True,
+                    )
+                    continue
+
             try:
                 raw_signals = detect_fn(sym, tf, bars, sym_bars_by_tf) or []
             except Exception as exc:
@@ -275,6 +302,11 @@ def _evaluate_strategy(
 
             if not isinstance(raw_signals, list):
                 continue
+            if callable(regime_gate_fn):
+                raw_signals = [
+                    r for r in raw_signals
+                    if isinstance(r, dict) and regime_gate_fn(r, regime_ctx)
+                ]
 
             prep_micro = prep_cache.get((sym, tf))
             if prep_micro is None:
@@ -552,15 +584,18 @@ def _evaluate_strategy(
                     "sim_start_idx": entry_idx if entry_idx > sig_idx else (entry_idx + 1),
                     "_strict_close_ts": strict_close_list,
                 }
-                sim = simulate_shadow_exit(
-                    tr,
-                    exit_scheme,
-                    prep_micro,
-                    bars,
-                    prep_micro,
-                    m2m,
-                    enable_live_tail=True,
-                )
+                if callable(exit_fn):
+                    sim = exit_fn(tr, bars, prep_micro, sym_bars_by_tf, regime_ctx)
+                else:
+                    sim = simulate_shadow_exit(
+                        tr,
+                        exit_scheme,
+                        prep_micro,
+                        bars,
+                        prep_micro,
+                        m2m,
+                        enable_live_tail=True,
+                    )
                 is_open = bool(sim.get("still_open") or sim.get("status") == "OPEN")
                 entry_time = int(bars[entry_idx]["time"])
                 rec = _build_signal_record(

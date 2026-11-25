@@ -86,4 +86,13 @@ assert.equal(state.mode,null,'clicking Add stage again exits mode');
 assert.equal(els.addStageBtn.classList.contains('active'),false,'.active cleared when toggled off');
 assert.equal(state.draft.process_stages.length,2,'trailing undrawn stage dropped when toggled off');
 
+els.addStageBtn.dispatch('click');
+assert.equal(state.draft.process_stages.length,3);
+drag(50,60,60,120);
+assert.equal(state.draft.process_stages.length,4,'auto placeholder created after drawing third stage');
+assert.equal(state.draft.process_stages[3]._autoPlaceholder,true,'auto placeholder is marked');
+ui.setMode('main-judgment-point');
+assert.equal(state.mode,'main-judgment-point','switching to another tool succeeds');
+assert.equal(state.draft.process_stages.length,3,'switching away from process-stage drops trailing undrawn placeholder');
+
 console.log('stage notes ok');

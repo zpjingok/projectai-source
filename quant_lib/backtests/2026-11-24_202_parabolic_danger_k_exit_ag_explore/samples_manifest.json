@@ -1,0 +1,673 @@
+{
+  "run_id": 202,
+  "run_dir": "quant_lib/backtests/2026-11-24_202_parabolic_danger_k_exit_ag_explore",
+  "topic": "Parabolic Danger-K (极拉后均线超伸 + 层流破裂首K) 几何公式与解耦动态离场实验",
+  "formula_entry": "quant_lib/exits/parabolic_danger_k/v1.py::scan_parabolic_danger_k & simulate_pdk_exit_causal",
+  "formula_sha12": "4fa36b996e45",
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0013/S-0001",
+      "contract_id": "tianqin:SSE.000852",
+      "tf": "30m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.915,
+      "pk_m10": 4.059,
+      "pk_rat": 3.165
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0002",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "tf": "1d",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.402,
+      "pk_m10": 3.278,
+      "pk_rat": 1.598
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0003",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "tf": "1d",
+      "direction": "long",
+      "trajectory": "Balanced",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 3.763,
+      "pk_m10": 5.424,
+      "pk_rat": 3.113
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0007",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "tf": "1d",
+      "direction": "long",
+      "trajectory": "Continuation",
+      "with_river": false,
+      "f1_hits_rel": [
+        -6
+      ],
+      "pk_m5": 1.818,
+      "pk_m10": 2.506,
+      "pk_rat": 2.387
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0009",
+      "contract_id": "tianqin:SHFE.sp2701",
+      "tf": "240m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": false,
+      "f1_hits_rel": [
+        -7,
+        0
+      ],
+      "pk_m5": 1.541,
+      "pk_m10": 1.214,
+      "pk_rat": 2.183
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0010",
+      "contract_id": "tianqin:SSE.000852",
+      "tf": "2d",
+      "direction": "short",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        2
+      ],
+      "pk_m5": 1.892,
+      "pk_m10": 2.611,
+      "pk_rat": 6.102
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0011",
+      "contract_id": "tianqin:SSE.000852",
+      "tf": "2d",
+      "direction": "short",
+      "trajectory": "Balanced",
+      "with_river": false,
+      "f1_hits_rel": [
+        -3
+      ],
+      "pk_m5": 2.51,
+      "pk_m10": 3.698,
+      "pk_rat": 9.679
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0012",
+      "contract_id": "tianqin:SSE.000852",
+      "tf": "2d",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        1
+      ],
+      "pk_m5": 1.274,
+      "pk_m10": 1.319,
+      "pk_rat": 3.769
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0013",
+      "contract_id": "tianqin:SSE.000852",
+      "tf": "2d",
+      "direction": "long",
+      "trajectory": "Balanced",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 3.12,
+      "pk_m10": 4.685,
+      "pk_rat": 7.609
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0014",
+      "contract_id": "tianqin:SSE.000852",
+      "tf": "120m",
+      "direction": "short",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        -8,
+        0
+      ],
+      "pk_m5": 1.557,
+      "pk_m10": 2.042,
+      "pk_rat": 1.742
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0016",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "tf": "30m",
+      "direction": "long",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.694,
+      "pk_m10": 3.98,
+      "pk_rat": 9.21
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0017",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "tf": "30m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        -5,
+        0
+      ],
+      "pk_m5": 1.629,
+      "pk_m10": 2.19,
+      "pk_rat": 6.257
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0018",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "tf": "30m",
+      "direction": "long",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 1.478,
+      "pk_m10": 1.831,
+      "pk_rat": 5.231
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0019",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "tf": "120m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 1.787,
+      "pk_m10": 2.554,
+      "pk_rat": 2.031
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0022",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "2d",
+      "direction": "long",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.386,
+      "pk_m10": 3.794,
+      "pk_rat": 3.854
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0023",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "2d",
+      "direction": "long",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        -7,
+        0
+      ],
+      "pk_m5": 2.373,
+      "pk_m10": 3.483,
+      "pk_rat": 2.565
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0025",
+      "contract_id": "tianqin:DCE.p2701",
+      "tf": "60m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.012,
+      "pk_m10": 3.041,
+      "pk_rat": 5.742
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0026",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "tf": "60m",
+      "direction": "short",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 1.439,
+      "pk_m10": 1.85,
+      "pk_rat": 1.575
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0033",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "5d",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 1.113,
+      "pk_m10": 1.663,
+      "pk_rat": 2.623
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0034",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "8d",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 1.028,
+      "pk_m10": 1.633,
+      "pk_rat": 2.994
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0039",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "tf": "10m",
+      "direction": "long",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        -1
+      ],
+      "pk_m5": 1.856,
+      "pk_m10": 2.767,
+      "pk_rat": 6.55
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0040",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "tf": "10m",
+      "direction": "short",
+      "trajectory": "Balanced",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 3.398,
+      "pk_m10": 4.349,
+      "pk_rat": 4.725
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0041",
+      "contract_id": "tianqin:DCE.p2701",
+      "tf": "240m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 1.307,
+      "pk_m10": 1.577,
+      "pk_rat": 4.506
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0042",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "tf": "15m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.574,
+      "pk_m10": 3.944,
+      "pk_rat": 2.88
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0043",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "tf": "10m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        1
+      ],
+      "pk_m5": 2.738,
+      "pk_m10": 3.357,
+      "pk_rat": 9.591
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0044",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "tf": "5m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        -1
+      ],
+      "pk_m5": 2.8,
+      "pk_m10": 4.273,
+      "pk_rat": 11.738
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0347",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "tf": "15m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        -1
+      ],
+      "pk_m5": 2.051,
+      "pk_m10": 3.489,
+      "pk_rat": 2.383
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0362",
+      "contract_id": "tianqin:CZCE.SH701",
+      "tf": "3m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        -2
+      ],
+      "pk_m5": 2.482,
+      "pk_m10": 3.405,
+      "pk_rat": 8.56
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0365",
+      "contract_id": "tianqin:CZCE.SH701",
+      "tf": "5m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.3,
+      "pk_m10": 2.85,
+      "pk_rat": 2.533
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0408",
+      "contract_id": "tianqin:KQ.i@SHFE.br",
+      "tf": "10m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.364,
+      "pk_m10": 3.229,
+      "pk_rat": 2.962
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0434",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "tf": "30m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.236,
+      "pk_m10": 3.065,
+      "pk_rat": 1.955
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0441",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "tf": "10m",
+      "direction": "short",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 3.037,
+      "pk_m10": 3.999,
+      "pk_rat": 9.629
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0442",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "tf": "10m",
+      "direction": "short",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 3.037,
+      "pk_m10": 3.999,
+      "pk_rat": 9.629
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0443",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "tf": "10m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        -1
+      ],
+      "pk_m5": 3.828,
+      "pk_m10": 5.036,
+      "pk_rat": 5.59
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0458",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "tf": "s30m",
+      "direction": "short",
+      "trajectory": "Continuation",
+      "with_river": false,
+      "f1_hits_rel": [
+        -9
+      ],
+      "pk_m5": 0.668,
+      "pk_m10": 1.993,
+      "pk_rat": 1.449
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0496",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "120m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": false,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 1.679,
+      "pk_m10": 2.076,
+      "pk_rat": 4.245
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0570",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "tf": "15m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.895,
+      "pk_m10": 3.686,
+      "pk_rat": 8.825
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0574",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "tf": "15m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": false,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.833,
+      "pk_m10": 2.963,
+      "pk_rat": 4.225
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0583",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "tf": "s30m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.233,
+      "pk_m10": 2.917,
+      "pk_rat": 6.116
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0591",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "2d",
+      "direction": "long",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        -7,
+        0
+      ],
+      "pk_m5": 2.373,
+      "pk_m10": 3.483,
+      "pk_rat": 2.565
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0592",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "2d",
+      "direction": "long",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.386,
+      "pk_m10": 3.794,
+      "pk_rat": 3.854
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0594",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "tf": "2d",
+      "direction": "long",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.386,
+      "pk_m10": 3.794,
+      "pk_rat": 3.854
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0658",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "direction": "short",
+      "trajectory": "Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 3.116,
+      "pk_m10": 3.728,
+      "pk_rat": 10.652
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0692",
+      "contract_id": "mt4:OILUSD",
+      "tf": "10m",
+      "direction": "long",
+      "trajectory": "Reversal",
+      "with_river": false,
+      "f1_hits_rel": [
+        0
+      ],
+      "pk_m5": 2.459,
+      "pk_m10": 3.978,
+      "pk_rat": 2.67
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0729",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "tf": "10m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "with_river": true,
+      "f1_hits_rel": [
+        -1
+      ],
+      "pk_m5": 3.828,
+      "pk_m10": 5.036,
+      "pk_rat": 5.59
+    }
+  ],
+  "missed_or_boundary_samples": [
+    {
+      "sample_id": "STR-V2-0013/S-0439",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "tf": "10m",
+      "direction": "short",
+      "trajectory": "Continuation",
+      "pk_m5": 1.257,
+      "pk_m10": 1.703,
+      "pk_rat": 1.454,
+      "imp5": 2.611,
+      "reason": "Below minimum stretch/impulse threshold or late rebound box"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0440",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "tf": "10m",
+      "direction": "short",
+      "trajectory": "Continuation",
+      "pk_m5": 1.257,
+      "pk_m10": 1.703,
+      "pk_rat": 1.454,
+      "imp5": 2.611,
+      "reason": "Below minimum stretch/impulse threshold or late rebound box"
+    }
+  ],
+  "negative_samples": [],
+  "judgments": [],
+  "review_queues": []
+}

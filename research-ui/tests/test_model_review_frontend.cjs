@@ -162,7 +162,7 @@ const ui = ctx.ModelReviewUI;
   assert.equal(el('workspaceLayout').classList.set.has('model-review-mode'), true);
   assert.equal(loads[0].card, cards[0].id, 'entering queue opens newest signal');
   assert.match(el('modelReviewQueue').innerHTML, /<b>甲<\/b> <span class="mr-dir short">空/, 'queue shows name and direction');
-  assert.match(el('modelReviewQueue').innerHTML, /contracts-view-switch[\s\S]*to-contracts[\s\S]*合约[\s\S]*to-matrix[\s\S]*矩阵[\s\S]*active[\s\S]*信号[\s\S]*data-mr-act="ledger-page"[\s\S]*📈 账本/, 'queue tabs switch contracts/signals/ledger');
+  assert.match(el('modelReviewQueue').innerHTML, /contracts-view-switch[\s\S]*to-contracts[\s\S]*合约[\s\S]*to-matrix[\s\S]*矩阵[\s\S]*active[\s\S]*信号[\s\S]*data-mr-queue-tab="view"[\s\S]*视图[\s\S]*data-mr-queue-tab="shadow"[\s\S]*影子[\s\S]*data-mr-queue-tab="incubator"[\s\S]*预备/, 'queue tabs switch contracts/signals and view/shadow/incubator');
   assert.match(el('modelReviewQueue').innerHTML, /P-G10m_Char1v2_R2<\/span> <span class="mr-strat-tag">P-G10m_StepBE_W25<\/span>/, 'multi-strategy tags render in queue row');
   assert.match(el('modelReviewQueue').innerHTML, /60m·120m → 10m/, 'merged TF pairs listed');
   assert.match(el('modelReviewQueue').innerHTML, /<span class="mr-pos closed up">\+1\.20R<\/span>/);
@@ -187,6 +187,7 @@ const ui = ctx.ModelReviewUI;
   el('mrNote').value = '关键位形态略拖沓';
   assert.equal(await ui.copySignalsForAI({ single: true }), true, 'copy single signal to clipboard');
   assert.match(copiedTexts.at(-1), /P-G10m_Char1v2_R2, P-G10m_StepBE_W25[\s\S]*关键位形态略拖沓/, 'AI copy includes all matched strategies and live note');
+  assert.match(ui.formatSignalForAI(cards[0].id), /P-G10m_Char1v2_R2, P-G10m_StepBE_W25[\s\S]*关键位形态略拖沓/, 'formatSignalForAI also accepts card id string for beacon right-click copy');
 
   // 5. Strategy filter with membershipSets + cardStrategies fallback
   const trackCards = [
@@ -231,6 +232,26 @@ const ui = ctx.ModelReviewUI;
   assert.match(el('modelReviewLedgerBody').innerHTML, /PORT_Core3_XCH3_Cap7/);
   ui.onKey({ key: 'Escape', preventDefault() {}, stopImmediatePropagation() { this.stopped = true; } });
   assert.equal(el('modelReviewLedgerPage').hidden, true);
+
+  // 6. Switch between 视图 / 影子 / 预备 tabs cleanly (no TDZ error on box, renders incubator strategies & rows)
+  let incPreviewId = null;
+  ctx.IncubatorSignalsUI = {
+    getStrategies: () => [{ id: 'INC_1', label: '预备策略一' }],
+    state: { data: { strategies: [{ id: 'INC_1', label: '预备策略一' }], signals: [{ id: 'SIG_INC_1', strategy_id: 'INC_1', label: '预备策略一', symbol: 'KQ.i@A', name: '甲', micro_tf: '5m', direction: 'long', signal_time: 1700000000, signal_kind: 'entry' }] } },
+    refresh: async () => ctx.IncubatorSignalsUI.state.data,
+    previewOnChart: id => { incPreviewId = id; return true; },
+  };
+  el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-queue-tab]' ? { dataset: { mrQueueTab: 'incubator' } } : null } });
+  assert.equal(ui.state.queueTab, 'incubator', 'clicking 预备 switches queueTab to incubator');
+  assert.match(el('modelReviewQueue').innerHTML, /全部预备役 \(1\)[\s\S]*预备策略一 \(1\)[\s\S]*data-mr-rows[\s\S]*data-mr-inc-sig="SIG_INC_1"/, 'incubator tab renders strategy select and .mr-row signals');
+  el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-inc-sig]' ? { dataset: { mrIncSig: 'SIG_INC_1' } } : null } });
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(incPreviewId, 'SIG_INC_1', 'clicking an incubator signal previews it');
+  el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-queue-tab]' ? { dataset: { mrQueueTab: 'shadow' } } : null } });
+  assert.equal(ui.state.queueTab, 'shadow', 'switching to 影子 updates queueTab');
+  assert.match(el('modelReviewQueue').innerHTML, /全部策略/, 'shadow tab shows shadow strategy dropdown');
+  el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-queue-tab]' ? { dataset: { mrQueueTab: 'view' } } : null } });
+  assert.equal(ui.state.queueTab, 'view', 'switching back to 视图 updates queueTab');
 
   await ui.exit();
   assert.equal(el('modelReviewQueue').hidden, true);
