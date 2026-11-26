@@ -620,7 +620,21 @@
     "event_id": "",
     "hypotheses": ""
   },
-  "process_stages": [],
+  "process_stages": [
+    {
+      "id": "process-58713b3d-0590-4a33-b05e-d652bd914d85",
+      "name": "Stage 1",
+      "box": {
+        "start_time": 1726012800,
+        "end_time": 1726617600,
+        "low": 7703,
+        "high": 7948
+      },
+      "note": "",
+      "ma_periods": [],
+      "boundary_uncertain": false
+    }
+  ],
   "observation_time": null,
   "confirmation_time": null,
   "purpose": "entry",
@@ -646,9 +660,9 @@
   "time_basis": "Asia/Shanghai",
   "aggregation_policy": {
     "native": true,
+    "open_interest_semantics": "exchange_open_interest",
     "policy": "supplier_native_clock",
-    "series_kind": "weighted_index",
-    "open_interest_semantics": "exchange_open_interest"
+    "series_kind": "weighted_index"
   },
   "review_flags": [
     "historical_sessions_not_independently_verified"
@@ -658,12 +672,41 @@
   "conflicts": [],
   "id": "S-0664",
   "strategy_id": "STR-V2-0012",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-11-22T19:20:05.755548Z",
-  "updated_at": "2026-11-22T19:20:05.755548Z",
+  "updated_at": "2026-11-25T14:43:23.838348Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/datasets/tianqin_KQ.i@DCE.p_1d_f27095b8a461e3dff178-81a8c765137588d8fcbe1505.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-11-25T14:43:23.838269Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "process_stages",
+          "old": [],
+          "new": [
+            {
+              "id": "process-58713b3d-0590-4a33-b05e-d652bd914d85",
+              "name": "Stage 1",
+              "box": {
+                "start_time": 1726012800,
+                "end_time": 1726617600,
+                "low": 7703,
+                "high": 7948
+              },
+              "note": "",
+              "ma_periods": [],
+              "boundary_uncertain": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

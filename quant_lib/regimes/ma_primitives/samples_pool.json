@@ -86,6 +86,19 @@
       ],
       "role": "two_lego_ma10_arc_to_line_plus_ma5_scurve",
       "note": "MA10 bottom arc [1048..1051] -> straight line [1053..1064, 1.50p window] + MA5 DEEP_S at j=1057 (2024-09-13, C=7925, SL=7682.0, rho_v=-0.397, tot=9, maRet=22.1%, MAE=-0.03R, MFE=+9.24R at 10169); missed by Run 196 V2 because outer MA20 (v=+0.01) is still flat at dome bottom."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0744",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "focus_ma_periods": [
+        10,
+        20,
+        35
+      ],
+      "role": "l2_ma20_arc_to_line_plus_ma10_scurve_pocket_20_35",
+      "note": "MA20(arc_to_line[19], R2_lin=0.9987 [9735..9753]) & MA35(LINE(6)/A2L(17), R2_lin=0.9541 [9739..9753]) + MA10 smooth DEEP_S at exact dj=0 j=9753 (2026-11-23 21:03, C=9692, SL=9721.07, tot=19=1.90p, dn=10=1.00p, re=3, u_max=0.3101, u_min=-0.1024, u_j=0.0652, rho_v=-0.330, maRet=4.18%, HalfArc1 R2q=0.9935, HalfArc2 R2q=0.9794, cubic R2=0.9593); pullback highs at [9750..9751] entered 39%/32% inside [MA20,MA35] without breaking MA35; hit dj=0 by L2_20a2l_10s (MAE=-0.138R, MFE=+1.82R at 9639; +2.79R if tight SL=9711) while L2 blocked late trap j=9769 (21:51, 20:A2L expired 35>30, L5/20line stopped in 1 bar at 9770=-1.099R 2t)."
     }
   ],
   "blocked_misses": [],

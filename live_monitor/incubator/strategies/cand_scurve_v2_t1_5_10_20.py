@@ -17,9 +17,9 @@ if str(_STRAT_DIR) not in sys.path:
 import _scurve_v2_core as sv2  # noqa: E402
 
 STRATEGY_ID = "cand_scurve_v2_t1_5_10_20"
-LABEL = "S弯v2·轨1稳加速5-10-20"
+LABEL = "S弯v2·轨1稳加速5-10-20(240m~2d)"
 START_DATE = "2026-11-24"
-TIMEFRAMES = ("5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d", "2d")
+TIMEFRAMES = ("240m", "1d", "2d")
 EXIT_SCHEME = "X-CH3_StepBE"
 
 

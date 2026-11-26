@@ -1,0 +1,41 @@
+{
+  "branch": "exits/climax_ma3_exit",
+  "schema": "D-77_exit_samples_pool_v1",
+  "description": "Paired exit benchmarks comparing R3_CLIMAX_DETACH fast MA3/opp-bar lock vs R2_STEADY_ORBIT fat-tail hold (F-162 / D-77).",
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0744",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "entry_bar": 9753,
+      "base_stepbe_r": -0.42,
+      "base_wait3r_r": -1.07,
+      "cx1_ma3_exit_bar": 9757,
+      "cx2_opp_exit_bar": 9756,
+      "note": "Climax drop after bar 9753 locks +1.00R at 9757 (21:15 C>MA3) under CX1 and +1.28R at 9756 (21:12 small bullish) under CX2."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "60m",
+      "dir": "long",
+      "entry_bar": 2714,
+      "base_r": 10.80,
+      "expected_delta_r": 0.0,
+      "note": "Steady orbit hold; CX1..CX4 never trigger R3_CLIMAX_DETACH, preserving full +10.80R fat tail."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0746",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "3m",
+      "dir": "short",
+      "entry_bar": 9348,
+      "base_r": 5.80,
+      "expected_delta_r": 0.0,
+      "note": "Steady stepwise downtrend; CX1..CX4 preserve full +5.80R."
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": []
+}

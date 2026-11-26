@@ -491,6 +491,22 @@
             "Named11"
           ],
           "block_reason": "Missed in V2 standard 10/20/35 (covered by Run 187 AP1 Macro8d regime)"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0744",
+          "contract": "tianqin:KQ.i@CZCE.OI",
+          "tf": "3m",
+          "dir": "short",
+          "anchor_bar": 9753,
+          "anchor_utc": "2026-11-23 21:03",
+          "added_at": "2026-11-25",
+          "groups": [
+            "落入夹角",
+            "MA20-35",
+            "MA10-20-35"
+          ],
+          "cluster_hint": "two_lego_carrier_arc_to_line_plus_fast_scurve",
+          "block_reason": "Run 196 V2 10_20_35 rm_s=ok(age=22,onset=True) & rf_s=ok both pass at j=9753, but coupled corridor _eval_t1_pair_raw_corridor & _t2_eval_pair_fast_mid_pure reject with onset_time_out(15,9,24) (s1_len=15 > max_s1=12, then old_wave_no_cross at j>=9754); ALREADY covered at exact dj=0 by L2_20a2l_10s (MAE=-0.138R, MFE=+1.82R at 9639) while blocking late chase j=9769 (-1.099R 2t stop-out)."
         }
       ]
     },

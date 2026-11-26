@@ -1,0 +1,115 @@
+{
+  "branch": "regimes/flow_fluency",
+  "schema": "samples_pool/v1",
+  "description": "Decoupled bar-by-bar flow-fluency regime pool (Layer A: K-line laminar flow; Layer B: arbitrary MA trajectory smoothness; D-59 / D-77).",
+  "source_runs": [],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0744",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "role": "textbook_staged_fluency_s1_ma10_pullback_ma20_silky_carrier_s3_resume",
+      "layer_notes": "Stage-1 (9742..9748): MA10 M3(-1) + K3_LAMINAR_STREAM; Pullback (9750..9756): MA20 stays unbroken M3(-1); Stage-3 (9758..9764): MA10 resumes M3(-1)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0604",
+      "contract": "SSE.601798",
+      "tf": "1d",
+      "dir": "short",
+      "role": "macro_ma60_smooth_trend_carrier"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0686",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "10m",
+      "dir": "long",
+      "role": "intraday_ma10_20_fluency_relay"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0728",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "5m",
+      "dir": "long",
+      "role": "ma35_smooth_curve_with_fast_impulse"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0001",
+      "contract": "tianqin:SSE.000852",
+      "tf": "30m",
+      "dir": "short",
+      "role": "pre_climax_laminar_flow_then_laminar_break"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0002",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "1d",
+      "dir": "long",
+      "role": "daily_laminar_push_and_reversal_break"
+    },
+    {
+      "sample_id": "STR-V2-0013/S-0003",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "1d",
+      "dir": "long",
+      "role": "extreme_laminar_extension_and_break"
+    }
+  ],
+  "blocked_misses": [
+    {
+      "sample_id": "OI_3m_20261123_1354_1436_vs_1457_2115_slope_bifurcation",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "added_at": "2026-11-25",
+      "role": "k3_laminar_over_inclusion_climax_vs_grind",
+      "note": "Contrasts bars 9730..9744 (13:54~14:36, -0.24 ATR/bar, (C-MA10)/ATR in [-1.64,+0.61], holdable slow grind) vs bars 9753..9757 (21:03~21:15, -1.55 ATR/bar, (C-MA10)/ATR=-4.25 at bar 9755, C=9661 > MA3=9652.7 exit at bar 9757). kline_fluency v1 labels bar 9756 (-3.11 ATR detached climax) as K3_LAMINAR_STREAM because it lacks multi-bar velocity |v_K| and |(C-MA10)/ATR| upper bounds."
+    },
+    {
+      "sample_id": "SH_s120m_20260911_2100_to_20261028_2100_s_to_orbit_vs_climax",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "s120m",
+      "dir": "short",
+      "added_at": "2026-11-25",
+      "role": "dual_phase_orbit_vs_climax_separation",
+      "note": "Contrasts Phase I bars 1014..1075 (09-11 21:00 ~ 10-20 21:00, 1951->1721, -0.20 ATR/bar, S -> MA20/35 M3_SILKY_TREND Orbit holdable fat tail) vs Phase II bars 1078..1094 (10-21 ~ 10-29, -4.24/-3.11 ATR climax plunges where kline_fluency v1 still outputs K3_LAMINAR_STREAM e_tr=0.77 at bar 1079, followed by immediate +35/+41 C>MA3 rebounds, 10-23/10-27 continuation re-entries, and 10-29 09:00 full reversal)."
+    }
+  ],
+  "hard_negatives": [
+    {
+      "sample_id": "STR-V2-0012/S-0744_bar9766_9769_late_trap",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "note": "Bar 9766..9769 reverses upward; K-line direction flips positive and MA10 drops to M1_JERKY_KINK (bearish fluency broken)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0732_dome_chop",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "1d",
+      "dir": "long",
+      "note": "Cascade dome reversal breaks multi-MA bullish silky trend."
+    },
+    {
+      "sample_id": "SYNTH_ONE_BAR_SPIKE",
+      "contract": "synthetic",
+      "tf": "any",
+      "dir": "long",
+      "note": "9 flat bars followed by 1 isolated news/gap spike bar must be classified K1_SPIKY_JUMP, never K3_LAMINAR_STREAM."
+    },
+    {
+      "sample_id": "SYNTH_WICK_GRINDER",
+      "contract": "synthetic",
+      "tf": "any",
+      "dir": "long",
+      "note": "Creeping closes with 3.5x overlapping upper/lower wicks must fall in K0_CHOP_OVERLAP, never K3_LAMINAR_STREAM."
+    },
+    {
+      "sample_id": "SYNTH_SAWTOOTH_MA",
+      "contract": "synthetic",
+      "tf": "any",
+      "dir": "long",
+      "note": "Alternating +2.2/-1.4 step sawtooth uptrend must tag MA5 as M1_JERKY_KINK, never M3_SILKY_TREND."
+    }
+  ]
+}

@@ -13,7 +13,7 @@
 - 定条件前先想 2~3 种数学刻画（未选入 `FINDINGS.md`）；**严禁在单条公式内堆砌魔数阈值与特例补丁**——一条公式只抓一类同构行情，不兼容的新样本宁可**锁死已盈利底座，外挂“背景开关 + 均线/K 线子识别器 + 动态出场/仓位”独立 route**（独立记账，D-72/D-76/D-77）或暂存边界外，优先删减不堆砌（D-68）。
 - 历史回测只是“特定背景与离场下的当时证据”：全局无条件未过只证伪一刀切，**不永久杀死底层规律**（归入条件挂起池待配对背景开关或动态离场）；推翻或修改现役仍须证据与授权。
 - 大约每 5 轮做 1 轮探索轮（文件夹名带 `explore`）：只受本宪法约束，不受现役架构约束。
-- 跑前写明预测、失败标准、数据分段和评估节点；设计段可迭代，纯看图或预备役日常监控孵化期（D-73）不强制跑全量回测；候选冻结后用未参与选择的数据验证。先读 D-61 与 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73）；不反复看检验结果调参后仍称独立验证。
+- 跑前写明预测、失败标准、数据分段和评估节点；`regimes/` 开发严格执行四道闸门（D-78：认形→无离场分布体检→离场沙盒→闭卷），未过前闸且未经 ZPJ 放行严禁擅自跑全市场交易回测或动闭卷；纯看图/预备役孵化期（D-73）不强制全量回测。先读 D-61/D-78 与 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`；不反复看检验结果调参后仍称独立验证。
 - 失败先查编码再下结论：先确认代码没错、能在合理窗口内认出样本（不死卡 `j=0`），再看盈亏。
 - 描述 ≠ 预测 ≠ 因果：不从图形编"主力吸筹"之类的故事。
 
@@ -56,5 +56,5 @@
 ## 地图
 - 行情 `market-data/curated/tianqin/<品种>/<周期>/`（`research-ui/data_adapter.py` 读）与 `mt4/live-bars/`。样本 `strategy-research-v2/STR-V2-*/系统记录/samples/`。
 - 模块库 `quant_lib/`（`regimes/` 状态、`entries/` 入场、`exits/` 出场、`strategies/` 组装配方、`backtests/` 新回测与 `archive/`、`INDEX.md`）；现役主干 `e08_backtest/runs/MAINLINE_INDEX.md`；前向账本 `live_monitor/`。
-- ZPJ 的决定 `knowledge/DECISIONS.md`；预备役孵化与五阶解耦回测总纲 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73）；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
+- ZPJ 的决定 `knowledge/DECISIONS.md`；预备役孵化与五阶解耦回测总纲 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73/D-78）；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
 - 研究台规则 `research-ui/CLAUDE.md`；回测用 `.venv`，采集用 `runtime/venvs/collectors/`；旧版规则原文 `handoff/archive/20261109-rules-before-cleanup/`。

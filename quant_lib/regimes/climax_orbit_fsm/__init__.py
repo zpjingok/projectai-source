@@ -1,0 +1,56 @@
+"""Decoupled Climax Detachment vs Steady Orbit Trajectory FSM (`quant_lib.regimes.climax_orbit_fsm`)."""
+from __future__ import annotations
+
+from .v1 import (
+    CLIMAX_ORBIT_STATES,
+    DEFAULT_TRIAD,
+    REGIME_FN,
+    STATE_CODE_TO_NAME,
+    STATE_R0_NEUTRAL_OR_CHOP,
+    STATE_R1_LAUNCH_OR_STEP,
+    STATE_R2_STEADY_ORBIT,
+    STATE_R3_CLIMAX_DETACH,
+    VERSION,
+    evaluate_bar_climax_orbit,
+    make_regime_gate,
+    precompute_climax_orbit_context,
+    scan_climax_orbit_fsm,
+    scan_climax_orbit_for_side,
+)
+from .v2 import (
+    CLIMAX_ORBIT_V2_STATES,
+    STATE_CODE_TO_NAME_V2,
+    STATE_R4_SHOCK_GAP,
+    VERSION as VERSION_V2,
+    evaluate_bar_climax_orbit_v2,
+    make_regime_gate_v2,
+    precompute_climax_orbit_v2_context,
+    scan_climax_orbit_v2_fsm,
+    scan_climax_orbit_v2_for_side,
+)
+
+__all__ = [
+    "CLIMAX_ORBIT_STATES",
+    "CLIMAX_ORBIT_V2_STATES",
+    "DEFAULT_TRIAD",
+    "REGIME_FN",
+    "STATE_CODE_TO_NAME",
+    "STATE_CODE_TO_NAME_V2",
+    "STATE_R0_NEUTRAL_OR_CHOP",
+    "STATE_R1_LAUNCH_OR_STEP",
+    "STATE_R2_STEADY_ORBIT",
+    "STATE_R3_CLIMAX_DETACH",
+    "STATE_R4_SHOCK_GAP",
+    "VERSION",
+    "VERSION_V2",
+    "evaluate_bar_climax_orbit",
+    "evaluate_bar_climax_orbit_v2",
+    "make_regime_gate",
+    "make_regime_gate_v2",
+    "precompute_climax_orbit_context",
+    "precompute_climax_orbit_v2_context",
+    "scan_climax_orbit_fsm",
+    "scan_climax_orbit_for_side",
+    "scan_climax_orbit_v2_fsm",
+    "scan_climax_orbit_v2_for_side",
+]

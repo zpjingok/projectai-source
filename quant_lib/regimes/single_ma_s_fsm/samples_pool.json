@@ -1,0 +1,57 @@
+{
+  "branch": "regimes/single_ma_s_fsm",
+  "schema": "samples_pool/v1",
+  "description": "Dedicated Single-MA S-Curve State Machine (`v1.py`, `D-59 / D-77`) cumulative sample pool covering all 18 single-MA S-curve benchmarks (`MA5/10/20/60`) and negative/boundary counterexamples.",
+  "source_runs": [],
+  "positive_samples": [
+    {"sample_id": "STR-V2-0012/S-0607", "contract": "KQ.i@DCE.jm", "tf": "15m", "dir": "long", "focus_ma": 5, "expected_subtype": "SHALLOW_S", "role": "flat_shallow_s_ma5"},
+    {"sample_id": "STR-V2-0012/S-0728", "contract": "tianqin:DCE.p2701", "tf": "5m", "dir": "long", "focus_ma": 5, "expected_subtype": "SHALLOW_S", "role": "micro_dip_s_ma5_with_ma35_arc"},
+    {"sample_id": "STR-V2-0012/S-0585", "contract": "KQ.i@GFEX.lc", "tf": "s120m", "dir": "long", "focus_ma": 5, "expected_subtype": "SHALLOW_S", "role": "micro_dip_s_ma5"},
+    {"sample_id": "STR-V2-0012/S-0005", "contract": "KQ.i@GFEX.lc", "tf": "240m", "dir": "long", "focus_ma": 5, "expected_subtype": "SHALLOW_S", "role": "micro_dip_s_ma5"},
+    {"sample_id": "STR-V2-0012/S-0584", "contract": "KQ.i@GFEX.lc", "tf": "s60m", "dir": "long", "focus_ma": 10, "expected_subtype": "SHALLOW_S", "role": "micro_dip_s_ma10"},
+    {"sample_id": "STR-V2-0012/S-0628", "contract": "mt4:OILUSD", "tf": "3m", "dir": "short", "focus_ma": 10, "expected_subtype": "SHALLOW_S", "role": "flat_shallow_s_ma10"},
+    {"sample_id": "STR-V2-0012/S-0388", "contract": "CZCE.OI701", "tf": "s60m", "dir": "short", "focus_ma": 10, "expected_subtype": "DEEP_S", "role": "deep_dip_s_ma10"},
+    {"sample_id": "STR-V2-0012/S-0060", "contract": "CZCE.SA701", "tf": "1d", "dir": "short", "focus_ma": 10, "expected_subtype": "SHALLOW_S", "role": "micro_dip_s_ma10"},
+    {"sample_id": "STR-V2-0012/S-0659", "contract": "KQ.i@CZCE.OI", "tf": "30m", "dir": "short", "focus_ma": 10, "expected_subtype": "DEEP_S", "role": "deep_dip_s_ma10"},
+    {"sample_id": "STR-V2-0012/S-0675", "contract": "mt4:XAUUSD", "tf": "120m", "dir": "short", "focus_ma": 10, "expected_subtype": "DEEP_S", "role": "dip_s_ma10"},
+    {"sample_id": "STR-V2-0012/S-0676", "contract": "KQ.i@SHFE.sn", "tf": "240m", "dir": "long", "focus_ma": 10, "expected_subtype": "DEEP_S", "role": "dip_s_ma10"},
+    {"sample_id": "STR-V2-0012/S-0686", "contract": "KQ.i@SHFE.ru", "tf": "10m", "dir": "long", "focus_ma": 10, "expected_subtype": "DEEP_S", "role": "isomorphic_deep_s_ma10"},
+    {"sample_id": "STR-V2-0012/S-0476", "contract": "CZCE.SH701", "tf": "2d", "dir": "short", "focus_ma": 10, "expected_subtype": "DEEP_S", "role": "deep_s_ma10_early_series"},
+    {"sample_id": "STR-V2-0012/S-0086", "contract": "CZCE.SA701", "tf": "120m", "dir": "long", "focus_ma": 20, "expected_subtype": "SHALLOW_S", "role": "shallow_s_ma20_missed_by_v2"},
+    {"sample_id": "STR-V2-0012/S-0687", "contract": "KQ.i@SHFE.ru", "tf": "5m", "dir": "long", "focus_ma": 20, "expected_subtype": "DEEP_S", "role": "isomorphic_deep_s_ma20_missed_by_v2"},
+    {"sample_id": "STR-V2-0012/S-0604", "contract": "SSE.601798", "tf": "1d", "dir": "short", "focus_ma": 60, "expected_subtype": "DEEP_S", "role": "macro_ma60_anti_jitter_u_bar_vs_u_tilde"},
+    {"sample_id": "STR-V2-0012/S-0734", "contract": "tianqin:KQ.i@DCE.p", "tf": "2d", "dir": "long", "focus_ma": 5, "expected_subtype": "DEEP_S", "role": "ma10_arc_to_line_plus_ma5_deep_s"},
+    {"sample_id": "STR-V2-0012/S-0744", "contract": "tianqin:KQ.i@CZCE.OI", "tf": "3m", "dir": "short", "focus_ma": 10, "expected_subtype": "DEEP_S", "role": "textbook_5phase_s_curve_wave1_j9753"}
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "STR-V2-0012/S-0744_bar9752_pre_turn",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "note": "Bar 9752 enters second arc A_cap (alpha=-1.46) while v10=+0.010 is still positive; FSM classifies S3_PRE_TURN_ARC2 and withholds S4 until 9753."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0744_bar9769_wave2_late_chase",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "note": "Bar 9769 (21:51, ma_ret=28.5%, 1-bar stop-out -1.099R 2t) is tagged wave_num=2 (filtered out by max_wave=1 gate)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0732_dome_reversal",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "1d",
+      "dir": "long",
+      "note": "MA50/MA60 cascade top dome reversal (2026-09-24..2026-11-25) exceeds ma_ret>=0.35 / rho_v<-0.65 and aborts to S0_IDLE rather than issuing long S4."
+    },
+    {
+      "sample_id": "SYNTH_WINDOW_DROP_ECHO",
+      "contract": "synthetic",
+      "tf": "any",
+      "dir": "long",
+      "note": "Flat close while prior low slides out of SMA_p window causes spurious positive u_p while C < MA_p & C <= C[i_min]; blocked by anti-window-drop-echo guard."
+    }
+  ]
+}

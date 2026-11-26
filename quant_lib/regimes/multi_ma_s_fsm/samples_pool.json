@@ -1,0 +1,504 @@
+{
+  "branch": "regimes/multi_ma_s_fsm",
+  "schema": "D-77_regime_samples_pool_v1",
+  "description": "Multi-MA coupled S-curve lifecycle regime pool across 5_10_20, 10_20_35, and 20_35_60 triads (D-59 / D-77 / D-78).",
+  "source_runs": [
+    "quant_lib/regimes/multi_ma_s_fsm/gate1_v3_result.json",
+    "quant_lib/regimes/multi_ma_s_fsm/gate12_v3_result.json"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0005",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "240m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "role": "micro_dip_s_coupled_5_10_20",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0585",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "s120m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "role": "micro_dip_s_coupled_5_10_20",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0607",
+      "contract": "KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "role": "counter_slow_s_turn_5_10_20",
+      "v3_tier": "T3_WATCH (def=1, ma=3/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0728",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "5m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "role": "ma5_s_with_ma35_arc",
+      "v3_tier": "T3_WATCH (def=1, ma=4/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0734",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "2d",
+      "dir": "long",
+      "triad": "5_10_20",
+      "role": "ma10_a2l_plus_ma5_deep_s",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T2_GOOD, def=1, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "s60m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "role": "ms3_to_ms4_evolved_orbit_10_20_35",
+      "v3_tier": "T3_WATCH (def=0, ma=6/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0659",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "30m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "deep_s_coupled_10_20_35",
+      "v3_tier": "T4_REJECT (def=2, ma=6/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0686",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "10m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "role": "isomorphic_deep_s_10_20_35",
+      "v3_tier": "T3_WATCH (def=1, ma=3/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0744",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "ms1_ms2_ms3_wave1_9753",
+      "v3_tier": "T1_CORE (def=0, ma=7/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0746",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "stepwise_s_to_ms4_evolved_orbit",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=2, ma=6/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0086",
+      "contract": "CZCE.SA701",
+      "tf": "120m",
+      "dir": "long",
+      "triad": "20_35_60",
+      "role": "shallow_s_20_35_60",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0687",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "5m",
+      "dir": "long",
+      "triad": "20_35_60",
+      "role": "deep_s_20_35_60",
+      "v3_tier": "T4_REJECT (def=2, ma=6/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0628",
+      "contract": "mt4:OILUSD",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "5_10_20 / 10_20_35",
+      "window_ui": "2026-11-20 08:33~09:06",
+      "role": "clean_short_s_with_a2l_k2_body",
+      "v3_tier": "T2_GOOD (def=1, ma=7/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0675",
+      "contract": "mt4:XAUUSD",
+      "tf": "120m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "clean_deep_s_a2l_k3_body137",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0676",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "240m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "role": "clean_deep_s_a2l_k3_body099",
+      "v3_tier": "T1_CORE (def=0, ma=7/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0730",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "15m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "role": "clean_s_a2l_k3_body060",
+      "v3_tier": "T3_WATCH (def=1, ma=4/8)"
+    },
+    {
+      "sample_id": "WB_20261125_SHFE_ni_5m_1450_short",
+      "contract": "KQ.i@SHFE.ni",
+      "tf": "5m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-25 14:50",
+      "role": "zpj_good_pattern_aligned_big3_broke_s1 (note: +1/+3 hit 21:00 overnight gap -5.04 ATR)",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0749",
+      "contract": "tianqin:KQ.i@SHFE.ni",
+      "tf": "5m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-26 10:05",
+      "role": "steep_parallel_all_ma_aligned_s (ut_m=+1.47, ut_s=+1.28, ut50=+0.78, ut60=+0.41, ut120=+0.48, gap_fm=+0.95, gap_ms=+1.64; note: WB gap_ms<1.20 filter on DEEP_S would block this!)",
+      "v3_tier": "T1_CORE (def=0, ma=7/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0613",
+      "contract": "mt4:OILUSD",
+      "tf": "5m",
+      "dir": "short",
+      "triad": "5_10_20",
+      "role": "zpj_fav32_hit_w1_deep (ut_m=+0.90, ut_s=+0.53; flagged M4 by macro_v1)",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0622",
+      "contract": "tianqin:SHFE.sp2701",
+      "tf": "3m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "role": "zpj_fav32_hit_w1_deep (ut_m=+0.80, ut_s=+0.40, T01=0.30, T23=1.40)",
+      "v3_tier": "T3_WATCH (def=1, ma=4/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0625",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "120m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "zpj_fav32_hit_w1_shal (ut_m=+1.56, ut_s=+0.94, g_fm=+1.94)",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0623",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "120m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "zpj_fav32_hit_w1_deep (ut_m=+1.61, ut_s=+0.70, g_fm=+1.36, g_ms=+1.76; flagged M4)",
+      "v3_tier": "T1_CORE (def=0, ma=7/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0624",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "2d",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "zpj_fav32_hit_w1_shal (ut_m=+0.99, ut_s=+0.56)",
+      "v3_tier": "T2_GOOD (def=1, ma=7/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0388",
+      "contract": "tianqin:CZCE.OI701",
+      "tf": "s60m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "zpj_fav32_hit_w1_deep (ut_m=+0.90, ut_s=+0.30; flagged M4)",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0632",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "1d",
+      "dir": "short",
+      "triad": "5_10_20",
+      "role": "zpj_fav32_hit_w1_deep (ut_m=+0.89, ut_s=+1.02, rs/rm=+0.97 parallel, g_ms=+1.58)",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0638",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "15m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "role": "zpj_fav32_hit_w1_shal (ut_m=+1.15, ut_s=+0.67, T23=1.40)",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0060",
+      "contract": "tianqin:CZCE.SA701",
+      "tf": "1d",
+      "dir": "short",
+      "triad": "5_10_20",
+      "role": "zpj_fav32_hit_w1_deep (ut_m=+0.89, ut_s=+0.06)",
+      "v3_tier": "T3_WATCH (def=0, ma=6/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0393",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "60m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "zpj_fav32_hit_w1_deep (ut_m=+1.51, ut_s=+1.21, g_ms=+2.62, T23=1.40; flagged M4)",
+      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0660",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "s60m",
+      "dir": "short",
+      "triad": "5_10_20",
+      "role": "zpj_fav32_hit_w1_deep (ut_m=+0.81, ut_s=+0.59, T23=1.40, g_fm=-0.01, g_ms=+1.30)",
+      "v3_tier": "T3_WATCH (def=1, ma=6/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0479",
+      "contract": "mt4:OILUSD",
+      "tf": "240m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "role": "zpj_fav32_hit_w1_shal (ut_m=+1.14, ut_s=+0.62, M3_DEEP_REV_W1)",
+      "v3_tier": "T1_CORE (def=0, ma=7/8)"
+    }
+  ],
+  "blocked_misses": [
+    {
+      "sample_id": "STR-V2-0012/S-0654",
+      "contract": "mt4:XAUUSD",
+      "tf": "240m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "v2_covered": true,
+      "reason": "Covered by v2_dual_track_engine at dj=0; missed by multi_ma_s_fsm because upstream single_ma_s_fsm resets MA10 to S0_IDLE at dj=-2.",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T2_GOOD, def=1, ma=8/8)"
+    },
+    {
+      "sample_id": "OILUSD_3m_20261120_0606_0639",
+      "contract": "mt4:OILUSD",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-20 06:06~06:39",
+      "label": "ZPJ_GOOD_1",
+      "reason": "Clean MA5 deep-S with MA10 decelerating (v10=0.04 < v20=0.09, g10-20 contracting 0.82->0.78), next 10b ret10=+2.61 ATR, MAE=-0.28 ATR; missed by v2 because pk_gfm=0.96 < 1.00.",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=3, ma=3/8)"
+    },
+    {
+      "sample_id": "OILUSD_3m_20261120_0912_1027",
+      "contract": "mt4:OILUSD",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-20 09:12~10:27",
+      "label": "ZPJ_GOOD_3",
+      "reason": "Upgraded from premature BAD-3 (10:06) after 7 bars of horizontal wait let MA20 catch down and compress g(10-20) from 1.50 ATR to 0.31 ATR while MA30/MA60 stayed cleanly fanned (g20-30=1.38), next 10b ret10=+1.86 ATR, MFE=+2.82 ATR, MAE=-0.24 ATR; missed by v2 because upstream single_ma_s_fsm/v1 reset MA10 to S0_IDLE at 10:18 during horizontal wobble.",
+      "v3_tier": "T2_GOOD (def=1, ma=7/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0476",
+      "contract": "tianqin:CZCE.SH701",
+      "tf": "2d",
+      "dir": "short",
+      "triad": "10_20_35",
+      "reason": "ZPJ fav32 miss: v2 blocked at dj=-1 solely by fl_m r2_quad=0.882 < 0.96 (2d gappy bar smoothness lower than intraday).",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T3_WATCH, def=0, ma=4/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0656",
+      "contract": "mt4:USDCNH",
+      "tf": "10m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "reason": "ZPJ fav32 miss: 10_20_35 S4 at dj=+1 blocked by noA2L + pk_gfm=0.96 < 1.00; 20_35_60 S4 at dj=-2 had counter bar body=-0.50.",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T2_GOOD, def=1, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0661",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "30m",
+      "dir": "short",
+      "triad": "10_20_35 / 20_35_60",
+      "reason": "ZPJ fav32 miss: upstream single_ma_s_fsm/v1 reached S3_PRE_TURN_ARC2 (maxS=3) on both 10_20_35 and 20_35_60 without emitting S4.",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=5, ma=5/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0663",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "240m",
+      "dir": "short",
+      "triad": "20_35_60",
+      "reason": "ZPJ fav32 miss: upstream single_ma_s_fsm/v1 reached maxS=2 on 20_35_60 (maxS=1 on 5_10_20 & 10_20_35).",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T1_CORE, def=0, ma=7/8)"
+    }
+  ],
+  "hard_negatives": [
+    {
+      "sample_id": "STR-V2-0012/S-0744_bar9769_wave2",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "note": "Late bar 9769 must be tagged coupled_wave_num >= 2 (filtered out by max_wave=1) or blocked by carrier decay.",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T2_GOOD, def=1, ma=8/8)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0732_dome_reversal",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "1d",
+      "dir": "long",
+      "triad": "20_35_60",
+      "note": "Cascade dome reversal must emit 0 spurious MS3_S_TURN_CONFIRM long signals.",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=2, ma=3/8)"
+    },
+    {
+      "sample_id": "SYNTH_OPPOSING_MID_CARRIER",
+      "contract": "synthetic",
+      "tf": "any",
+      "dir": "long",
+      "triad": "5_10_20",
+      "note": "Fast MA5 bounces briefly while middle MA10 slopes strongly negative -> 0 MS3_S_TURN_CONFIRM.",
+      "v3_tier": "SKIPPED:synthetic"
+    },
+    {
+      "sample_id": "OILUSD_3m_20261120_0403_0433",
+      "contract": "mt4:OILUSD",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-20 04:03~04:33",
+      "label": "ZPJ_BAD_1",
+      "note": "Live v2 false positive at 04:33. MA5 paused mid-air without kissing MA10 (g5-10=+0.17), while MA10 was still accelerating away from MA20 (v10=0.24 > v20=0.14, g10-20 expanding to 1.32 ATR) and MA20/MA30 had barely crossed (g20-30=0.12, inverted 1 bar earlier); next 10b ret10=-5.17 ATR, MAE=-5.70 ATR.",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=4, ma=3/8)"
+    },
+    {
+      "sample_id": "OILUSD_3m_20261120_0439_0503",
+      "contract": "mt4:OILUSD",
+      "tf": "3m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-20 04:39~05:03",
+      "label": "ZPJ_BAD_2",
+      "note": "Tangled multi-MA counter-order (5>10>30>60>20, g20-30=-0.35, MA20 flat v20=0.00 during push) with huge fast-mid split (g10-20=+1.34); next 10b ret10=-1.34 ATR, MAE=-2.93 ATR.",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=5, ma=5/8)"
+    },
+    {
+      "sample_id": "OILUSD_3m_20261120_0912_1006",
+      "contract": "mt4:OILUSD",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-20 09:12~10:06",
+      "label": "ZPJ_BAD_3",
+      "note": "Premature mid-air MA5/MA10 touch at 10:06 (g5-10=-0.04) while MA10 was still floating 1.50 ATR below MA20; whipped MAE=-1.08 ATR until MA20 closed the gap to 0.31 ATR at 10:27 (GOOD-3).",
+      "v3_tier": "T2_GOOD (def=1, ma=7/8)"
+    },
+    {
+      "sample_id": "WB_20261126_DCE_p_10m_1030_long",
+      "contract": "KQ.i@DCE.p",
+      "tf": "10m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-26 10:30",
+      "label": "ZPJ_LOOKALIKE_LOSER_1",
+      "note": "Look-alike loser: tiny Stage-1 T01=0.40p, choppy er80=0.08/CI40=56.2, unconfirmed d(C-S1ext)=-0.50 ATR; fwd MAE=-2.05 ATR.",
+      "v3_tier": "T3_WATCH (def=0, ma=6/8)"
+    },
+    {
+      "sample_id": "WB_20261126_GFEX_lc_5m_1010_long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "5m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-26 10:10",
+      "label": "ZPJ_LOOKALIKE_LOSER_2",
+      "note": "Look-alike loser: 5m counter-rally directly against steep MA60/120/168 bear wall ut=(-1.28,-1.21,-0.86), net80=-15.7 ATR, d(C-S1ext)=-0.38; fwd MAE=-5.41 ATR.",
+      "v3_tier": "T3_WATCH (def=0, ma=5/8)"
+    },
+    {
+      "sample_id": "WB_20261125_SHFE_br_10m_1450_short",
+      "contract": "KQ.i@SHFE.br",
+      "tf": "10m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-25 14:50",
+      "label": "ZPJ_LOOKALIKE_LOSER_3",
+      "note": "Look-alike loser: clean aligned big-3 MAs (ut=+0.34,+1.09,+0.60), unconfirmed d(C-S1ext)=-0.43; immediately hit 21:00 overnight gap +1=-5.55 ATR (exogenous variance).",
+      "v3_tier": "T2_GOOD (def=1, ma=7/8)"
+    },
+    {
+      "sample_id": "WB_20261125_SHFE_ni_3m_1354_short",
+      "contract": "KQ.i@SHFE.ni",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-25 13:54",
+      "label": "ZPJ_LOOKALIKE_LOSER_4",
+      "note": "Look-alike loser: late 3m wave after net200=+15.7 ATR, d(C-S1ext)=-0.03; whipped MAE10=-2.90 ATR before ret20=+1.54 ATR.",
+      "v3_tier": "T1_CORE (def=0, ma=7/8)"
+    },
+    {
+      "sample_id": "WB_20261125_DCE_p_15m_1330_short",
+      "contract": "KQ.i@DCE.p",
+      "tf": "15m",
+      "dir": "short",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-25 13:30",
+      "label": "ZPJ_LOOKALIKE_LOSER_5",
+      "note": "Look-alike loser: 4 simultaneous defects - T23=1.40p>1.2p, T01=0.40p, opposing slow ut_s=-0.42, leadWick=0.79 ATR slamming MA60 wall (+0.2 ATR); fwd ret20=-1.69, MAE=-2.81 ATR.",
+      "v3_tier": "T3_WATCH (def=1, ma=5/8)"
+    },
+    {
+      "sample_id": "WB_20261125_SHFE_ni_5m_1010_long",
+      "contract": "KQ.i@SHFE.ni",
+      "tf": "5m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-25 10:10",
+      "label": "ZPJ_LOOKALIKE_LOSER_6",
+      "note": "Look-alike loser: 5m counter-bounce against MA120/168 (-0.74,-0.83) with MA120 wall +2.5 ATR ahead and wide split g_ms=1.50; fwd ret20=-2.61, MAE=-3.76 ATR.",
+      "v3_tier": "T3_WATCH (def=1, ma=6/8)"
+    },
+    {
+      "sample_id": "S0730_SH_15m_20261124_1030_weak_5_10_20",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "15m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-23 14:45~2026-11-24 10:30 (weak pullback 09:00~10:30)",
+      "label": "ZPJ_SCALE_UPGRADE_TRAP",
+      "note": "Weak early 5-10-20 trigger at 10:30: MA10 carrier stalled ut_m=+0.18 (<0.70 flat dead zone), ut_f/ut_m=3.50 (>=1.00 overspeed), upper wick cpos=0.375, MA20/MA35 not opened yet (g20-35=+0.03). Correctly rejected by multi_ma_s_fsm/v2 (MS5=0); 21:00~10:30 served as Stage-1 impulse for 10-20-35 which cleanly confirmed at 13:45~14:15 (g20-35=+0.65->+0.95, ut20=+0.71, volR=0.72).",
+      "v3_tier": "T3_WATCH (def=1, ma=4/8)"
+    },
+    {
+      "sample_id": "SH_15m_20261125_2200_to_1126_1030_ma20_counter_line",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "15m",
+      "dir": "long",
+      "triad": "20_35_60",
+      "window_ui": "2026-11-25 22:00~2026-11-26 10:30",
+      "label": "ZPJ_COUNTER_LINE_PULLBACK_DANGER",
+      "note": "Dangerous counter-line pullback: MA20 dropped monotonically for 10 bars (ut20<0, min -0.43), fired scan_ma_line L_DN 5 times (22:45, 09:00, 09:30, 10:30, 10:45), broke fluency M3->M0, halved MA35 speed (+0.96->+0.42), and dead-crossed MA35 (g20-35: +1.52->-0.16). single_ma_s_fsm/v1 still lit S20u=4 at 11:15 (multi_ma_s_fsm/v2 correctly stayed 0). Verified on n=7,032: opp_LINE>=3 bars flips ret10/20 to -0.13/-0.13; min_ut_f<-0.70 drops to ret20=-0.23 (med -0.43, WR 44.1%) while 10/10 clean benchmarks stay >=-0.59.",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=3, ma=8/8)"
+    }
+  ]
+}

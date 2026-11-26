@@ -1,0 +1,47 @@
+{
+  "branch": "regimes/consolidation_breakout_fsm",
+  "schema": "D-77_regime_samples_pool_v1",
+  "description": "Pure-OHLC consolidation block (`C1`) and fresh post-consolidation departure (`C2`) calibration & contrast pool.",
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0744",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "added_at": "2026-11-25",
+      "consolidation_window": "2026-11-20 22:57 ~ 2026-11-23 14:03 (bars 9676..9733, 58 bars)",
+      "anchor_bar": 9753,
+      "anchor_time": "2026-11-23 21:03",
+      "expected_anchor_state": "C2_POST_CONS_DEPARTURE",
+      "expected_dep_dir": -1,
+      "note": "Post-consolidation short S-curve launch; ZPJ fast-exit pair anchor 1."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "60m",
+      "dir": "long",
+      "added_at": "2026-11-25",
+      "consolidation_window": "2025-09-10 10:00 ~ 2025-10-15 11:15 (bars 2596..2693, 98 bars)",
+      "anchor_bar": 2715,
+      "anchor_time": "2025-10-22 09:00",
+      "candidate_fast_exit_time": "2025-10-24 10:00",
+      "expected_anchor_state": "C2_POST_CONS_DEPARTURE",
+      "expected_dep_dir": 1,
+      "expected_box_broken": true,
+      "note": "Post-consolidation long S-curve launch; ZPJ fast-exit pair anchor 2."
+    }
+  ],
+  "hard_negatives": [
+    {
+      "sample_id": "STR-V2-0012/S-0746",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "3m",
+      "dir": "short",
+      "added_at": "2026-11-25",
+      "anchor_bar": 9347,
+      "expected_anchor_state": "C0_TREND_OR_OPEN",
+      "note": "Prior continuous downtrend (flips35 <= 2, rn >= 1.00, CI <= 51.6); must NOT be misclassified as C1/C2 consolidation breakout."
+    }
+  ]
+}

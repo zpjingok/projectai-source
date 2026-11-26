@@ -500,6 +500,60 @@ def detect_signals(symbol, tf, bars, bars_by_tf):
             [(int(x["sig_idx"]), x["reason"], round(m_const - float(x["ref_price"]), 4), x["note"]) for x in long_mir],
         )
 
+    def test_regime_multi_ma_s_v3_causality_and_mirror(self) -> None:
+        import numpy as np
+        from live_monitor.incubator import runner
+        from live_monitor.incubator.strategies import regime_multi_ma_s_v3 as s_ms3
+
+        self.assertEqual(s_ms3.STRATEGY_ID, "regime_multi_ma_s_v3")
+        self.assertEqual(s_ms3.EXIT_SCHEME, "PATTERN_BOX")
+        if not (runner.PROJECT_ROOT / "market-data" / "curated" / "tianqin").is_dir():
+            self.skipTest("curated tianqin bars unavailable")
+
+        ds = runner.data_adapter.bars(
+            runner.PROJECT_ROOT, "KQ.i@GFEX.lc", "60m", tail=650, contract_id="tianqin:KQ.i@GFEX.lc", copy_result=False
+        )
+        bars = runner.normalize_completed_bars(ds.get("bars") or [], max_bars=650)
+        self.assertGreater(len(bars), 260)
+        hits = s_ms3.detect_signals("KQ.i@GFEX.lc", "60m", bars, {})
+        self.assertGreater(len(hits), 0)
+        for h in hits:
+            self.assertIn("box_label", h)
+            self.assertIn("瑕疵(", h["note"])
+
+        # Prefix causal 0-diff at the last emitted signal bar (all <=650 so off == 0)
+        last_idx = int(hits[-1]["sig_idx"])
+        for end in (last_idx + 1, min(len(bars), last_idx + 5)):
+            got_trunc = [
+                (int(x["sig_idx"]), int(x["side"]), x["trig"], x["box_label"], x["note"])
+                for x in s_ms3.detect_signals("KQ.i@GFEX.lc", "60m", bars[:end], {})
+            ]
+            exp_prefix = [
+                (int(x["sig_idx"]), int(x["side"]), x["trig"], x["box_label"], x["note"])
+                for x in hits
+                if int(x["sig_idx"]) < end
+            ]
+            self.assertEqual(got_trunc, exp_prefix)
+
+        # Affine mirror symmetry
+        c_vals = np.array([float(b["close"]) for b in bars], dtype=np.float64)
+        k_ref = max(50000.0, 2.0 * float(np.max(c_vals)))
+        bars_mir = [
+            {
+                **b,
+                "open": k_ref - float(b["open"]),
+                "high": k_ref - float(b["low"]),
+                "low": k_ref - float(b["high"]),
+                "close": k_ref - float(b["close"]),
+            }
+            for b in bars
+        ]
+        hits_mir = s_ms3.detect_signals("KQ.i@GFEX.lc", "60m", bars_mir, {})
+        self.assertEqual(
+            [(int(x["sig_idx"]), int(x["side"]), x["trig"], x["box_label"]) for x in hits],
+            [(int(x["sig_idx"]), -int(x["side"]), x["trig"], x["box_label"]) for x in hits_mir],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

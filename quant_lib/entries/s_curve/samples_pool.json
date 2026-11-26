@@ -605,6 +605,36 @@
       "cluster_hint": "two_lego_carrier_arc_to_line_plus_fast_scurve",
       "block_reason": "MA10 bottom arc (2024-08-20~08-28) -> MA10 straight line (09-03~10-08) + MA5 DEEP_S at 2024-09-13 (j=1057, C=7925, SL=7682, MAE=-0.03R, MFE=+9.24R); missed by V2 5_10_20 & 10_20_35 because slow MA20 (v=+0.01) has not launched yet while MA10 already serves as arc_to_line carrier.",
       "scale_bucket": "5_10_20"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0744",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "added_at": "2026-11-25",
+      "scale_bucket": "10_20_35",
+      "cluster_hint": "pre_launch_tangled_cross_s1_over_12_covered_by_v1_f4_f3_and_single_ma10",
+      "block_reason": "V2 10_20_35 (T1/T2) rm_s=ok(age=22,onset=True) & rf_s=ok both pass at j=9753, but coupled corridor rejects with onset_time_out(s1=15,s2=9,tot=24) because MA10 crossed MA20 early at j=9729 (dj=-24) while MA20 was still rising (9729..9732, also fails T1 vm_segment_floor); V2 5_10_20 blocked by old_wave_no_cross. Already covered at exact dj=0 (j=9753, 2026-11-23 21:03, C=9692, SL=9721.07, Risk=29.07pt) by L2_20a2l_10s (MA20 arc_to_line[19] R2_lin=0.9987 + MA10 DEEP_S tot=19/dn=10/re=3, rho_v=-0.330, ma_ret=4.18%, HalfArc1 R2q=0.9935, HalfArc2 R2q=0.9794, MAE=-0.138R, MFE=+1.82R at 9639; also blocks late trap j=9769 -1.099R 2t where 20:A2L expired 35>30) and V1 DuckHead F4_Std (dj=0) / F3_Clean & E1_Consensus (dj=+1)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0746",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "3m",
+      "dir": "short",
+      "added_at": "2026-11-25",
+      "scale_bucket": "10_20_35",
+      "cluster_hint": "v2_t2_single_gate_miss_s1_crown_unrounded_covered_by_v1_f3",
+      "block_reason": "V2 10_20_35 blocked at j=9347 (dj=0) by B1 MA20 stall_after_peak(keep=0.454<0.575); at j=9348 (dj=+1) Track2_b5 passes 6/7 gates (rm_single/rf_single/p_fm[s1=7,s2=10,ret=0.862]/rm_w/rc_w/rb_w/carrier 20-35 all ok) and fails ONLY rf_w: s1_crown_unrounded, while Track1_B4 fails windowed m_all12_instab. V2 5_10_20 blocked by old_wave_no_cross. Covered by V1 DuckHead F3_Clean (dj=+1, j=9348, entry=5590.0, sl=5631.4, 207t, s1=7, s2=10 [T1_FastResume]); single_ma_scurve(p=10) fired earlier at dj=-5 (j=9342, SHALLOW_S, rho_v=0.149, tot=14)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0749",
+      "contract": "tianqin:KQ.i@SHFE.ni",
+      "tf": "5m",
+      "dir": "long",
+      "added_at": "2026-11-25",
+      "scale_bucket": "10_20_35",
+      "cluster_hint": "v2_miss_covered_by_c8_macro_or_c2_10_20_35_with_macro_dj1",
+      "block_reason": "Judgment 2026-11-26 10:05 (C=116192). Run 196 V2 four streams (5_10_20/10_20_35 x T1_B4/T2_B5) fire 0 long in [seg_start-40, J+12] (gate-level reason not diagnosed). Covered by cand_scurve_v3_c8_non_v2 (C8_MacroOrC2, 10-20-35, WithMacroTrend) at dj=+1 (10:10 bar, entry=116514, sl=115539, 98t) and archived V1 DuckHead F4_Std (dj=+1, s1=11 s2=6 ret=0.59). Early tail (12 bars to 11:25): MFE=+0.61R, MAE=-0.17R. Note: C8 scan uses jv < n-1, so live label appears only after the next bar closes (1-bar display latency, not lookahead)."
     }
   ],
   "hard_negatives": [
@@ -1232,6 +1262,188 @@
           "cluster_hint": "two_lego_carrier_arc_to_line_plus_fast_scurve",
           "block_reason": "MA10 bottom arc (2024-08-20~08-28) -> MA10 straight line (09-03~10-08) + MA5 DEEP_S at 2024-09-13 (j=1057, C=7925, SL=7682, MAE=-0.03R, MFE=+9.24R); missed by V2 5_10_20 & 10_20_35 because slow MA20 (v=+0.01) has not launched yet while MA10 already serves as arc_to_line carrier.",
           "scale_bucket": "5_10_20"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0744",
+          "contract": "tianqin:KQ.i@CZCE.OI",
+          "tf": "3m",
+          "dir": "short",
+          "added_at": "2026-11-25",
+          "cluster_hint": "two_lego_carrier_arc_to_line_plus_fast_scurve",
+          "block_reason": "L2_20a2l_10s (MA20 arc_to_line[19] R2_lin=0.9987 + MA10 DEEP_S tot=19/dn=10/re=3, rho_v=-0.330, ma_ret=4.18%, HalfArc1 R2q=0.9935, HalfArc2 R2q=0.9794) hits exact dj=0 at j=9753 (2026-11-23 21:03, C=9692, SL=9721.07, MAE=-0.138R, MFE=+1.82R at 9639) with pullback highs into [MA20,MA35] pocket (39%/32%) while blocking late chase j=9769 (-1.099R 2t); missed by V2 10_20_35 via onset_time_out(15,9,24).",
+          "scale_bucket": "10_20_35"
+        }
+      ]
+    },
+    "post_consolidation_breakout_fast_exit_pair": {
+      "description": "Post-consolidation micro S-curve / DuckHead breakout with regime-switched fast-exit hypothesis (ZPJ 2026-11-25).",
+      "status": "SUPERSEDED_BY_POST_ENTRY_VELOCITY_REGIME",
+      "superseded_note": "Run 221 proved pre-entry is_C2 static fast-exit (FE1..FE4) loses -113.23R ~ -173.34R because C2 mixes steady orbits (S-0584 +10.80R choked to +0.50R) with post-entry cliff plunges (S-0744 -0.42R/-1.07R rescued to +1.28R/+1.00R). Replaced by post-entry velocity/MA10-detachment regime routing below.",
+      "added_at": "2026-11-25",
+      "architecture_note": "Decouple pure entry FSM (v3_unified / single_ma_s_fsm) from regime FSM (consolidation / SwingTransition vs WithMacroTrend) and dynamic exit routing (fast-exit module vs trend-hold exit).",
+      "items": [
+        {
+          "type": "sample_id",
+          "sample_id": "STR-V2-0012/S-0744",
+          "contract": "tianqin:KQ.i@CZCE.OI",
+          "tf": "3m",
+          "dir": "short",
+          "added_at": "2026-11-25",
+          "consolidation_window": "2026-11-20 22:57 ~ 2026-11-23 14:03",
+          "fast_exit_hypothesis": "Exit on first opposite/bullish bar after post-consolidation breakout"
+        },
+        {
+          "type": "sample_id",
+          "sample_id": "STR-V2-0012/S-0584",
+          "contract": "KQ.i@GFEX.lc",
+          "tf": "60m",
+          "dir": "long",
+          "added_at": "2026-11-25",
+          "consolidation_window": "2025-09-10 10:00 ~ 2025-10-15 11:15",
+          "candidate_fast_exit_time": "2025-10-24 10:00",
+          "fast_exit_hypothesis": "Check whether exiting on first opposite bar / candidate exit point after post-consolidation launch outperforms standard trend exits"
+        }
+      ]
+    },
+    "post_entry_velocity_regime_climax_vs_orbit": {
+      "description": "Post-entry kinematic trajectory regime benchmarks (ZPJ 2026-11-25, F-162): distinguish cliff climax detachment far from MA10 (fast MA3 exit + re-entry on resume) vs steady grind / stepwise pullback-resume evolving from S entry into MA orbit (hold for fat tail).",
+      "added_at": "2026-11-25",
+      "items": [
+        {
+          "type": "time_window",
+          "sample_id": "OI_3m_20261123_1354_1436_slow_drop",
+          "contract": "tianqin:KQ.i@CZCE.OI",
+          "tf": "3m",
+          "dir": "short",
+          "bars": "9730..9744 (15 bars)",
+          "window_ui": "2026-11-23 13:54 ~ 2026-11-23 14:36",
+          "added_at": "2026-11-25",
+          "role": "steady_grind_hold_reference",
+          "metrics": "Close 9744->9702 (-42pts = -3.28 ATR, avg slope -2.80pts/bar ≈ -0.24 ATR/bar); (C-MA10)/ATR bounded in [-1.64, +0.61] (L-MA10 min -2.48 at 14:15); MA10 v10 smoothly accelerates +0.04->-0.34 ATR/bar (M3_SILKY_TREND at 9741..9744)."
+        },
+        {
+          "type": "sample_id",
+          "sample_id": "OI_3m_20261123_1457_2115_climax_drop_ma3_exit",
+          "linked_sample_id": "STR-V2-0012/S-0744",
+          "contract": "tianqin:KQ.i@CZCE.OI",
+          "tf": "3m",
+          "dir": "short",
+          "bars": "9751..9757 (entry j=9753 at 21:03, C=9692, SL=9721.07, 1R=29.07)",
+          "window_ui": "2026-11-23 14:57 ~ 2026-11-23 21:12 (MA3 exit at 21:15 bar 9757)",
+          "added_at": "2026-11-25",
+          "role": "climax_detachment_fast_exit_anchor",
+          "metrics": "9753->9755 (21:03..21:09) plunges -48pts in 2 bars (-17.7pts/bar ≈ -1.55 ATR/bar, 6.5x steeper than 13:54~14:36); at 9755 (21:09) C=9644 L=9639 (C-MA10)/ATR=-4.25 (L-MA10=-4.63), C-MA3=-26.7; at 9756 (21:12) small bullish C=9653 (+9) locks +1.28R net 2t under FE1..FE4; at 9757 (21:15) C=9661 (+8) closes > MA3=9652.7 (C-MA3=+8.3, (C-MA10)/ATR=-1.99) locking +31pts gross ≈ +1.00R net 2t, avoiding reversal stopout (StepBE 9771 -0.42R / Wait3R 9772 -1.07R)."
+        },
+        {
+          "type": "time_window",
+          "sample_id": "SH_s120m_20260911_2100_to_20261028_2100_orbit_then_climax",
+          "contract": "tianqin:KQ.i@CZCE.SH",
+          "tf": "s120m / 120m",
+          "dir": "short",
+          "bars": "s120m 1014..1094 (clock 120m 4300..4460)",
+          "window_ui": "2026-09-11 21:00 ~ 2026-10-28 21:00 (reversal 10-29 09:00)",
+          "added_at": "2026-11-25",
+          "role": "dual_phase_s_to_orbit_and_climax_reentry_benchmark",
+          "metrics": "Phase I (09-11 21:00 ~ 10-20 21:00, s120m 1014..1075, 62 bars): 1951->1721 (-230pts, -3.71pts/bar ≈ -0.20 ATR/bar), (C-MA10)/ATR in [-1.93,+0.15] on 59/62 bars, S->MA10<MA20<MA35 steady orbit (M20/M35 M3_SILKY_TREND) holdable for full fat tail. Phase II (10-21 21:00 ~ 10-28 21:00, s120m 1078..1093): 3 climax plunges (10-22 09:00 -56pts to -4.24 ATR -> bounce & 10-23 resume; 10-26 09:00..21:00 -3.11 ATR -> 10-27 09:00 +35pts C>MA3 & resume; 10-28 21:00 1462 -> 10-29 09:00 +41pts C=1503>MA3=1478.7 full reversal to 1560+)."
+        }
+      ]
+    },
+    "c8_non_v2_orbit_vs_non_orbit_audit": {
+      "description": "ZPJ 2026-11-25 visual audit of cand_scurve_v3_c8_non_v2 (6 signals + 2 resistance zones) comparing mature-orbit trend entries vs non-orbit/choppy/overhead-wall/gap-shock leaks, plus full N=961 closed incubator stratification findings.",
+      "added_at": "2026-11-25",
+      "incubator_n961_summary": {
+        "overall": "963 closed, +126.26R (+0.131R/t, WR 35.1%); vs V2 tracks +0.343R ~ +0.762R/t",
+        "scale_x_src_drag": "5-10-20 顺大线: 359t -2.64R (-0.007R/t, WR 30.9%) vs 5-10-20 C2初破 51t +22.56R (+0.442R/t), 10-20-35 顺大线 313t +57.80R (+0.185R/t), 20-35-60 all 196t +46.27R (+0.236R/t)",
+        "orbit_confirmations": "CI40<45: 591t +114.97R (+0.195R/t, 92.4% of profit) vs CI40>=55: 29t -16.89R (-0.582R/t, WR 13.8%); s_line_ok=True: 807t +119.76R (+0.148R/t) vs False: 154t +4.67R (+0.030R/t); ms_run>10b: 670t +111.99R (+0.167R/t) vs <=10b: 291t +12.44R (+0.043R/t); gap_ms>=1.5A: 441t +78.14R (+0.177R/t) vs <0.8A: 139t +8.65R (+0.062R/t); ut_s>=0.40: 872t +123.07R (+0.141R/t) vs 0.15~0.40: 89t +1.36R (+0.015R/t); pos60<0.50: 10t -8.34R (-0.834R/t, WR 10.0%)",
+        "backdoor_and_tf_leaks": "fresh_arc_imp backdoor (u_max_sp<1.25): 208t +2.75R (+0.013R/t) vs u_max_sp>=1.25: 753t +121.68R (+0.162R/t); 15m: 122t -16.57R (-0.136R/t); K1_Spiky: 147t +3.84R (+0.026R/t)",
+        "refuted_naive_rules": "Do NOT ban is_a2l_m=True (669t +109.14R/+0.163R/t vs a2l=False 292t +15.29R/+0.052R/t, though C2+a2l=False is 23t +24.34R/+1.058R/t); do NOT ban raw S1 gap/spike (258t +78.09R/+0.303R/t); Wall80>2A hurts 10-20-35 (51t -6.63R/-0.130R/t) but helps 5-10-20 bottom reversals (73t +33.33R/+0.457R/t)"
+      },
+      "items": [
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v3_c8_non_v2:KQ.i@INE.sc:5m:1795616400:long",
+          "contract": "KQ.i@INE.sc",
+          "tf": "5m",
+          "dir": "long",
+          "trigger_utc": "2026-11-25 14:20",
+          "scale_tag": "5-10-20,顺大线",
+          "stop_ticks": 25,
+          "result_2t_r": -1.08,
+          "status": "closed",
+          "role": "negative_non_orbit_mid_range_bounce",
+          "metrics": "CI40=46.1, ER40=0.05, pos60=0.47, triad_run=4b, ms_run=4b, gap_ms=+0.47A, MA10 line_run=2b (M1_JERKY), MA20 line_run=0b (state_dir=-1, ut_s=+0.24), MA35 falling (ut=-0.28), MA60 flat (c_dir=0.02) right at entry 570.4 < MA5=570.6; Wall40=+3.65A (577.6). Contrasted with REF S-0607 & S-0005 (MA10 M3_SILKY run=8b, ut_m=1.29/1.05, ut_s=0.71/0.71, m_keep=1.00)."
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v3_c8_non_v2:KQ.i@SHFE.ni:30m:1795613400:short",
+          "contract": "KQ.i@SHFE.ni",
+          "tf": "30m",
+          "dir": "short",
+          "trigger_utc": "2026-11-25 13:30",
+          "scale_tag": "10-20-35,顺大线",
+          "stop_ticks": 92,
+          "result_2t_r": -1.0216,
+          "status": "closed",
+          "role": "negative_triple_floor_wall_chop",
+          "resistance_window": "2026-11-24 21:00 ~ 2026-11-25 09:30",
+          "metrics": "K0_CHOP_OVERLAP (e_tr=0.06, r2=0.25), MultiMA_FSM=MS2 (not MS3), MA20 line_run=1b, m_keep=0.639, MA35=M1_JERKY, CI40=45.6, ER40=0.17; triple-wick support wall at 114286/114368/114330 sits only +0.87A (483pt = 0.52R) below entry 114769 (risk=925pt), bounced off 114431 and stopped out at 21:00 115731."
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v3_c8_non_v2:KQ.i@DCE.jm:5m:1795603200:long",
+          "contract": "KQ.i@DCE.jm",
+          "tf": "5m",
+          "dir": "long",
+          "trigger_utc": "2026-11-25 10:40",
+          "scale_tag": "10-20-35,C2初破",
+          "stop_ticks": 16,
+          "result_2t_r": 2.1319,
+          "status": "closed",
+          "role": "positive_orbit_ma10_scurve_pullback",
+          "prior_impulse_zone": "2026-11-25 09:35 ~ 2026-11-25 10:00",
+          "metrics": "CI40=31.5, ER40=0.59, triad_run=37b, ms_run=37b, gap_ms=+2.31A, MA10/20/35/60 all M3_SILKY_TREND (ut_m=+1.48, ut_s=+1.41), C2 breakout + Orbit(a2l=F); 09:35~10:00 (1414.1~1421.4) was S1 crest (0.82R above entry 1415.0) rather than multi-session chop wall, cleanly broke 1421.4 at 11:15."
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v3_c8_non_v2:KQ.i@INE.sc:10m:1795644600:long",
+          "contract": "KQ.i@INE.sc",
+          "tf": "10m",
+          "dir": "long",
+          "trigger_utc": "2026-11-25 22:10",
+          "scale_tag": "5-10-20,顺大线",
+          "stop_ticks": 87,
+          "result_2t_r": -0.2874,
+          "status": "open",
+          "role": "negative_single_bar_gap_shock_fake_s",
+          "metrics": "21:00 night-open single-bar +9.5pt gap / +17.2pt (+5.06 ATR) spike to 586.4 manufactured t0==i_max S1 via SMA5 window lag; 6 subsequent bars bled sideways inside 577.4~585.7; K=K1_SPIKY_JUMP (r2=0.27), MA5 & MA20 both M1_JERKY_KINK (c_dir=0.25), triad_run=8b, ER40=0.22, wide stop=8.7pt (2.56 ATR)."
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v3_c8_non_v2:KQ.i@SHFE.sn:15m:1795616100:short",
+          "contract": "KQ.i@SHFE.sn",
+          "tf": "15m",
+          "dir": "short",
+          "trigger_utc": "2026-11-25 14:15",
+          "scale_tag": "10-20-35,顺大线",
+          "stop_ticks": 1105,
+          "result_2t_r": 0.8922,
+          "status": "open",
+          "role": "positive_mature_orbit_trend_hold",
+          "metrics": "CI40=34.0, ER40=0.58, pos60=0.99, triad_run=31b, ms_run=31b, gap_ms=+2.00A, K=K3_LAMINAR_STREAM (r2=0.90), MA10/20/35 all M3_SILKY_TREND (ut_m=+1.42, ut_s=+1.48), MultiMA_FSM=MS4_ORBIT, wave=2, a2l=False; textbook established rail-trend continuation."
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_v3_c8_non_v2:KQ.i@SHFE.ni:5m:1795618200:short",
+          "contract": "KQ.i@SHFE.ni",
+          "tf": "5m",
+          "dir": "short",
+          "trigger_utc": "2026-11-25 14:50",
+          "scale_tag": "10-20-35,顺大线",
+          "stop_ticks": 72,
+          "result_2t_r": -1.028,
+          "status": "closed",
+          "role": "negative_backdoor_u_lt_125_into_floor_wall",
+          "metrics": "CI40=51.8, ER40=0.08, ms_run=10b, MA10/MA35/MA60 all M1_JERKY_KINK (MA35 state_dir=+1!), leaked ONLY through C8 fresh_arc_imp backdoor (u_max_sp=1.016 < 1.25) 5min before afternoon close directly above same 114286 floor wall (114677 touched 12x in 40b, 114286 dist=+1.13A), stopped out -1.03R at 21:00 night open."
         }
       ]
     }
@@ -1245,7 +1457,7 @@
       },
       "10_20_35": {
         "covered_positives": 18,
-        "known_missed_positives": 16
+        "known_missed_positives": 18
       },
       "20_35_50_and_macro_scales": {
         "covered_positives": 2,

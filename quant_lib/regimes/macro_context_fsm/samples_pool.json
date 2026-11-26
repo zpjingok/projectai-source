@@ -1,0 +1,25 @@
+{
+  "branch": "regimes/macro_context_fsm",
+  "schema": "D-77_regime_samples_pool_v1",
+  "description": "Layer-1 Macro Background Script FSM (60~160 bar lookback: consolidation ignition, trend/large-arc relay, deep reversal wave-1, and range-edge chase warning; D-75 / D-77 / D-78).",
+  "source_runs": [],
+  "positive_samples": [
+    {"sample_id": "STR-V2-0012/S-0584", "contract": "KQ.i@GFEX.lc", "tf": "s60m", "dir": "long", "expected_macro": "M1_CONS_IGNITION", "note": "Long-base C2 breakout (cons_len>=35, box_broken=True) + MA60 large concave arc."},
+    {"sample_id": "STR-V2-0012/S-0744", "contract": "tianqin:KQ.i@CZCE.OI", "tf": "3m", "dir": "short", "expected_macro": "M1_CONS_IGNITION", "note": "58-bar consolidation block C2 departure (cons_len=21, box_broken=True)."},
+    {"sample_id": "STR-V2-0012/S-0676", "contract": "KQ.i@SHFE.sn", "tf": "240m", "dir": "long", "expected_macro": "M0_NEUTRAL", "note": "Bullish trend pause (er80=0.47, net80=+2.64) breaking higher; cleanly NOT tagged M4."},
+    {"sample_id": "STR-V2-0012/S-0687", "contract": "KQ.i@SHFE.ru", "tf": "5m", "dir": "long", "expected_macro": "M2_TREND_OR_ARC", "note": "MA60 large concave arc turn following steep drop."},
+    {"sample_id": "STR-V2-0012/S-0686", "contract": "KQ.i@SHFE.ru", "tf": "10m", "dir": "long", "expected_macro": "M3_DEEP_REV_W1", "note": "Wave-1 reversal after -10.9 ATR prior 80-bar selloff."},
+    {"sample_id": "STR-V2-0012/S-0675", "contract": "mt4:XAUUSD", "tf": "120m", "dir": "short", "expected_macro": "M1_CONS_IGNITION", "note": "Top distribution consolidation (recent_c1>=8, C2 len=11 broken, pos80=0.48) breaking down after prior rally."},
+    {"sample_id": "STR-V2-0012/S-0607", "contract": "KQ.i@DCE.jm", "tf": "15m", "dir": "long", "expected_macro": "M3_DEEP_REV_W1", "note": "Wave-1 bottom reversal after -12.1 ATR drop."},
+    {"sample_id": "STR-V2-0012/S-0730", "contract": "KQ.i@CZCE.SH", "tf": "15m", "dir": "long", "expected_macro": "M3_DEEP_REV_W1", "note": "Wave-1 bottom reversal after -7.0 ATR drop."},
+    {"sample_id": "STR-V2-0012/S-0628", "contract": "mt4:OILUSD", "tf": "3m", "dir": "short", "window_ui": "2026-11-20 08:33~09:06", "expected_macro": "M0_NEUTRAL", "note": "ZPJ GOOD-2: tight ribbon transition into breakdown."},
+    {"sample_id": "OILUSD_3m_20261120_0606_0639", "contract": "mt4:OILUSD", "tf": "3m", "dir": "short", "window_ui": "2026-11-20 06:06~06:39", "expected_macro": "M1_CONS_IGNITION", "note": "ZPJ GOOD-1: in-box range ignition (pos80=0.45<=0.85)."},
+    {"sample_id": "OILUSD_3m_20261120_0912_1027", "contract": "mt4:OILUSD", "tf": "3m", "dir": "short", "window_ui": "2026-11-20 09:12~10:27", "expected_macro": "M2_TREND_OR_ARC", "note": "ZPJ GOOD-3: macro trend + MA60 downward arc relay."},
+    {"sample_id": "STR-V2-0012/S-0604", "contract": "tianqin:SSE.601798", "tf": "1d", "dir": "short", "expected_macro": "MACRO_TRIAD_60_120_168", "note": "Macro triad scale-isomorphic S-curve: MA60 S4_TURN_CONFIRM at 2026-10-29 (g60-120 compressed 3.58->0.30->0.05 ATR) while MA120 & MA168 remain locked in parallel A2L cruise (ut=+0.78/+0.80, g120-168=+1.79 ATR)."}
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {"sample_id": "SYNTH_CHOPPY_RANGE_EDGE_CHASE", "contract": "synthetic", "tf": "any", "dir": "long", "expected_macro": "M4_RANGE_EDGE_CHASE", "note": "Multi-swing sinusoidal consolidation (x20_60>=1, er80<=0.35) spiked to edge pos80>0.85 without long-base C2 breakout."},
+    {"sample_id": "OILUSD_3m_20261120_0403_0433", "contract": "mt4:OILUSD", "tf": "3m", "dir": "short", "window_ui": "2026-11-20 04:03~04:33", "expected_macro": "M1_CONS_IGNITION", "note": "ZPJ BAD-1: macro is M1_CONS_IGNITION, blocked at micro layer by DEEP_S & gap_ms=1.32>=1.20."}
+  ]
+}

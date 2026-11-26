@@ -1,0 +1,67 @@
+{
+  "branch": "regimes/climax_orbit_fsm",
+  "schema": "D-77_regime_samples_pool_v1",
+  "description": "Pure-OHLC post-entry trajectory mode benchmark pool distinguishing R3_CLIMAX_DETACH vs R2_STEADY_ORBIT (F-162 / D-77).",
+  "positive_samples": [
+    {
+      "sample_id": "OI_3m_20261123_1354_1436_slow_drop",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "bars": "9730..9744",
+      "expected_no_climax": true,
+      "note": "Slow steady drop (-0.24 ATR/bar, dc10 <= 1.56): zero R3_CLIMAX_DETACH bars."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0744_climax_9753_9757",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "bars": "9753..9757",
+      "expected_climax_onset_bar": 9755,
+      "expected_opp_bar": 9756,
+      "expected_ma3_exit_bar": 9757,
+      "note": "Cliff drop (-1.55 ATR/bar, dc10=4.04 at 9755) -> small bullish 9756 -> close above MA3 at 9757 (21:15) -> disarm at 9758."
+    },
+    {
+      "sample_id": "SH_s120m_20260911_2100_to_20261028_2100",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "s120m",
+      "dir": "short",
+      "bars": "1014..1094",
+      "phase1_orbit_bars": "1014..1075 (zero R3, transitions to R2_STEADY_ORBIT)",
+      "phase2_climax_bars": "1079..1081 (10-22) and 1087..1088 (10-26..27) fire R3 + climax_ma3_exit_sig, returning to R2_STEADY_ORBIT at 1082",
+      "note": "Dual-phase S-to-Orbit hold then climax snapback + continuation re-entry benchmark."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0584_lc60m_orbit_hold",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "60m",
+      "dir": "long",
+      "bars": "2714..2735",
+      "expected_no_climax": true,
+      "expected_orbit_hold": true,
+      "note": "Post-consolidation launch evolving into R2_STEADY_ORBIT; vk_max <= 0.94 prevents premature climax trigger at bar 2725 (+10.80R preserved)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0746_IM3m_orbit_hold",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "3m",
+      "dir": "short",
+      "bars": "9348..9373",
+      "expected_no_climax": true,
+      "expected_orbit_hold": true,
+      "note": "Stepwise steady downtrend entering R2_STEADY_ORBIT with zero R3_CLIMAX_DETACH false alarms."
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "SYNTH_STEADY_GRIND_NEVER_CLIMAX",
+      "contract": "synthetic",
+      "tf": "any",
+      "dir": "long",
+      "note": "Constant +0.25 ATR/bar laminar crawl with dc_f <= 2.2 must hold R2_STEADY_ORBIT and never trigger R3_CLIMAX_DETACH."
+    }
+  ]
+}

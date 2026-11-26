@@ -1,0 +1,150 @@
+{
+  "branch": "entries/ma2035_wedge_pullback",
+  "schema": "samples_pool/v1",
+  "description": "MA35 圆弧 -> MA20×MA35 -> 首次回踩 (MA20, MA35) 夹角 -> MA3×MA5 入场分支累计样本池（D-77 只增不删）。",
+  "source_runs": [
+    "2026-11-25_215_ma2035_wedge_pullback_ma3x5_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0664",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "1d",
+      "dir": "long",
+      "role": "native_ma2035_first_wedge_strict_expand",
+      "v2_covered": false,
+      "w2_hit_ts": "2024-09-19 08:00",
+      "note": "MA35 bottom arc -> MA20x35 (09-04) -> first pullback into wedge (09-11..09-18) -> skipped 09-10 window-dropout MA3x5 cross, triggered 09-19 (dj=+1 vs Stage1, 24b MFE=+3.20R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0665",
+      "contract": "mt4:OILUSD",
+      "tf": "3m",
+      "dir": "short",
+      "role": "native_ma2035_first_wedge_strict_expand",
+      "v2_covered": true,
+      "w2_hit_ts": "2026-11-20 17:06",
+      "note": "MT4 3m short; MA20x35 (16:54) -> first wedge pullback -> MA3x5 cross at 17:06 (dj=0, 24b MFE=+3.24R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0666",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "1d",
+      "dir": "short",
+      "role": "native_ma2035_first_wedge_strict_expand",
+      "v2_covered": true,
+      "w2_hit_ts": "2026-10-15 08:00",
+      "note": "MA20x35 (10-09) -> first wedge pullback -> MA3x5 cross at 10-15 (dj=0, 24b MFE=+2.94R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0667",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "1d",
+      "dir": "long",
+      "role": "native_ma2035_first_wedge_strict_expand",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-08-06 08:00",
+      "note": "Skipped 07-31 window-dropout MA3x5 cross (u3<0), triggered 08-06 (dj=+1 vs Stage1, 24b MFE=+4.67R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0669",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "1d",
+      "dir": "long",
+      "role": "native_ma2035_first_wedge_strict_expand",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-08-10 08:00",
+      "note": "MA20x35 (07-29) -> first wedge pullback (08-04..08-07) -> MA3x5 cross at 08-10 (dj=+1 vs Stage1, 24b MFE=+6.37R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0673",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "short",
+      "role": "native_ma2035_first_wedge_dual_forward_jaw",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-11-17 22:30",
+      "note": "MA35 accelerating (u35=+0.140) causes dg20_35=-0.034ATR while both MAs advance and g20_35=1.51>=0.85*g_max; W2 hits 22:30 (dj=+2 vs Stage1, 24b MFE=+7.24R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0715",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "1d",
+      "dir": "short",
+      "role": "native_ma2035_first_wedge_strict_expand",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-10-15 08:00",
+      "note": "MA20x35 (10-08) -> first wedge pullback (10-12..10-14) -> MA3x5 cross at 10-15 (dj=+1 vs Stage1, 24b MFE=+1.73R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0731",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "15m (annotated MA168/300 -> isomorphic 120m MA20/35)",
+      "dir": "short",
+      "role": "cross_tf_8to1_isomorphic_ma2035_on_120m",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-11-20 20:00 (120m)",
+      "note": "15m chart annotated MA168/300 (8:1 ratio); on native 120m (MA20/35) W1/W2 trigger cleanly at identical timestamp 2026-11-20 20:00 (g=+1.58ATR, dg=+0.090)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0735",
+      "contract": "tianqin:KQ.i@SHFE.br",
+      "tf": "120m",
+      "dir": "short",
+      "role": "native_ma2035_first_wedge_strict_expand",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-11-20 20:00",
+      "note": "MA20x35 (11-19 16:00) -> first wedge pullback -> MA3x5 cross at 11-20 20:00 (24b MFE=+3.77R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0741",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "1d",
+      "dir": "short",
+      "role": "native_ma2035_first_wedge_dual_forward_jaw",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-11-13 08:00",
+      "note": "u35=+0.154 accelerates so dg20_35=-0.074ATR while u20=+0.080>0 and g_retain=0.86>=0.85; W2 hits 11-13 (dj=0 vs Stage1 end, 24b MFE=+1.76R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0742",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "1d",
+      "dir": "short",
+      "role": "native_ma2035_first_wedge_dual_forward_jaw",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-09-29 08:00",
+      "note": "u35=+0.073 > u20=+0.066 -> dg20_35=-0.007ATR while both advance and g_retain=0.99; W2 hits 09-29 (24b MFE=+17.05R)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0744",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "3m",
+      "dir": "short",
+      "role": "native_ma2035_first_wedge_strict_expand",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-11-24 05:00",
+      "note": "MA35 arc -> MA20x35 (22:15) -> first wedge pullback -> MA3x5 cross at 05:00 (dj=-1 vs main_judgment_time, 24b MFE=+4.26R)"
+    }
+  ],
+  "covered_by_locked_v2_base": [
+    {
+      "sample_id": "STR-V2-0012/S-0686",
+      "contract": "tianqin:KQ.i@SHFE.ru",
+      "tf": "10m",
+      "dir": "long",
+      "covered_by": "cand_scurve_v2_t1_10_20_35 (Run 196 V2, dj=0 at 2026-11-24 05:50)",
+      "note": "Annotated MA10-20; MA20x35 only crossed 1 bar prior (05:40) with no prior impulse/pullback. Covered by locked Run 196 V2 without patching MA20-35."
+    }
+  ],
+  "blocked_misses": [
+    {
+      "sample_id": "STR-V2-0012/S-0736",
+      "contract": "tianqin:KQ.i@SHFE.br",
+      "tf": "1d",
+      "dir": "long",
+      "reason": "42 bars post-cross pinch-reopen wave; pullback shrank g20_35 by -40% (1.47 -> 0.88 ATR) and dipped u20=-0.001. Excluded from strict W1/W2 first-wave; isolated for W3_PinchOrCross evaluation."
+    }
+  ],
+  "hard_negatives": []
+}

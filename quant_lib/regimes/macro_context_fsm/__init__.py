@@ -1,0 +1,36 @@
+"""Macro Background Context State Machine (`quant_lib.regimes.macro_context_fsm`)."""
+from quant_lib.regimes.macro_context_fsm.v1 import (
+    MACRO_STATES,
+    REGIME_FN,
+    STATE_CODE_TO_CN,
+    STATE_CODE_TO_NAME,
+    STATE_M0_NEUTRAL,
+    STATE_M1_CONS_IGNITION,
+    STATE_M2_TREND_OR_ARC,
+    STATE_M3_DEEP_REV_W1,
+    STATE_M4_RANGE_EDGE_CHASE,
+    VERSION,
+    evaluate_bar_macro_context,
+    make_macro_context_gate,
+    precompute_macro_context,
+    scan_macro_context_for_side,
+    scan_macro_context_fsm,
+)
+
+__all__ = [
+    "VERSION",
+    "MACRO_STATES",
+    "STATE_CODE_TO_NAME",
+    "STATE_CODE_TO_CN",
+    "STATE_M0_NEUTRAL",
+    "STATE_M1_CONS_IGNITION",
+    "STATE_M2_TREND_OR_ARC",
+    "STATE_M3_DEEP_REV_W1",
+    "STATE_M4_RANGE_EDGE_CHASE",
+    "precompute_macro_context",
+    "scan_macro_context_for_side",
+    "scan_macro_context_fsm",
+    "evaluate_bar_macro_context",
+    "make_macro_context_gate",
+    "REGIME_FN",
+]
