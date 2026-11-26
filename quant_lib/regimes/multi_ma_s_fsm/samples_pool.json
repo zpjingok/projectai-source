@@ -4,7 +4,8 @@
   "description": "Multi-MA coupled S-curve lifecycle regime pool across 5_10_20, 10_20_35, and 20_35_60 triads (D-59 / D-77 / D-78).",
   "source_runs": [
     "quant_lib/regimes/multi_ma_s_fsm/gate1_v3_result.json",
-    "quant_lib/regimes/multi_ma_s_fsm/gate12_v3_result.json"
+    "quant_lib/regimes/multi_ma_s_fsm/gate12_v3_result.json",
+    "quant_lib/regimes/multi_ma_s_fsm/gate2_bigstage_result.json"
   ],
   "positive_samples": [
     {
@@ -233,7 +234,10 @@
       "dir": "short",
       "triad": "5_10_20",
       "role": "zpj_fav32_hit_w1_deep (ut_m=+0.89, ut_s=+1.02, rs/rm=+0.97 parallel, g_ms=+1.58)",
-      "v3_tier": "T1_CORE (def=0, ma=8/8)"
+      "v3_tier": "T1_CORE (def=0, ma=8/8)",
+      "zpj_context": "碳酸锂 4d 2026-06-16 ~ 2026-10-21 大 S 回调结束后的中继",
+      "bigstage_v1": "MA60=FISH(S2,w1) / MA120=FIRST(S1,w0)",
+      "v3_review": "大级别阶段编码 MA60 S2/S3 无法区分中继与鱼尾（2026-11-26 gate2_bigstage）"
     },
     {
       "sample_id": "STR-V2-0012/S-0638",
@@ -251,7 +255,10 @@
       "dir": "short",
       "triad": "5_10_20",
       "role": "zpj_fav32_hit_w1_deep (ut_m=+0.89, ut_s=+0.06)",
-      "v3_tier": "T3_WATCH (def=0, ma=6/8)"
+      "v3_tier": "T3_WATCH (def=0, ma=6/8)",
+      "zpj_context": "纯碱 SA701 1d 2026-07-31 ~ 2026-09-29，MA35-60 的 S 走完第 1、2 段，属鱼尾，应快进快出；2026-10-13 ~ 10-22 MA20 失速",
+      "bigstage_v1": "MA60=FISH(S2,w1) / MA120=FIRST(S1,w0)",
+      "v3_review": "大级别阶段编码 MA60 S2/S3 无法区分中继与鱼尾（2026-11-26 gate2_bigstage）"
     },
     {
       "sample_id": "STR-V2-0012/S-0393",
