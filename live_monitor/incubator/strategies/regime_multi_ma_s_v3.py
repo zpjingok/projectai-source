@@ -43,7 +43,8 @@ EXIT_SCHEME = "PATTERN_BOX"
 TRIADS = ("10_20_35", "5_10_20")
 
 # Workbench density & diagnostic visibility switches (zero threshold tuning).
-SHOW_T2 = True
+# Pre-agreed rule: T1+T2 emitted 182 boxes (>120), so default SHOW_T2=False displays T1 only (120 boxes).
+SHOW_T2 = False
 SHOW_T3_ZERO_DEF = False
 
 
