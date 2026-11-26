@@ -4,7 +4,8 @@
   "description": "中性纯 OHLC K 线几何积木样本池（单K / 分型 / 复合分型序列 / 顶底连K v2 / 顺势K，只增不删，D-77）。",
   "source_datasets": [
     "STR-V2-0010",
-    "tianqin:KQ.i@CFFEX.IM"
+    "tianqin:KQ.i@CFFEX.IM",
+    "tianqin:SSE.000852"
   ],
   "positive_samples": [
     {
@@ -12,7 +13,19 @@
       "note": "STR-V2-0010 200例好K基准集（4轨并集 J==0 182/200=91.0%, ±1 193/200=96.5%；顶底连K v2 20/21=95.2%）。"
     }
   ],
-  "blocked_misses": [],
+  "blocked_misses": [
+    {
+      "id": "ZPJ_20261126_000852_1d_1111_1112_2bar",
+      "contract": "tianqin:SSE.000852",
+      "tf": "1d",
+      "window_start": "2026-11-11",
+      "window_end": "2026-11-12",
+      "dir": "short",
+      "source": "ZPJ 2026-11-26 chat (no STR-V2 sample id)",
+      "blocked_by": "no_2bar_module_in_kline_primitives (consec_k requires m>=3; trend_k requires MA5/10/20 aligned)",
+      "note": "1d 空头回踩 MA20/35 夹角(W_PULLBACK)末端 2 根组合：11-11 阳线(O6555.14 H6681.87 L6541.34 C6669.55) + 11-12 假破前高 6723.80 后吞没前低收最低(O6662.67 H6723.80 L6537.84 C6537.84)，预示调整结束进第3段(随后跌至5455.62)。single_k 在 11-12 仅以单K K1_StrongBody 命中，缺 2-bar 假破反包积木。"
+    }
+  ],
   "hard_negatives": [
     {
       "id": "inc:cand_goodk_single_k1_v1:KQ.i@CFFEX.IM:1d:1780963200:long",
