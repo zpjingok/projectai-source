@@ -31,6 +31,7 @@ if str(_ROOT / "research-ui") not in sys.path:
     sys.path.insert(0, str(_ROOT / "research-ui"))
 
 import data_adapter  # noqa: E402
+from e08_backtest.core_v1.data import get_symbol_tick  # noqa: E402
 from e08_backtest.core_v1.timeline import build_macro_to_micro_map  # noqa: E402
 from quant_lib.entries.s_curve.scurve_evolved_v2 import scan_scurve_evolved_v2  # noqa: E402
 from quant_lib.regimes.big_ma_background.v1 import (  # noqa: E402
@@ -323,14 +324,16 @@ def _process_symbol(args: Tuple[int, str]) -> Dict[str, Any]:
 
         aligned = _align_bg_states_to_micro(bg_cls_by_v_sd_th, ds_bg_by_tf, sub)
 
-        # Eligible design bars for signals and random controls
+        # Eligible design bars for signals and random controls (exclude <1 tick limit-locked ATR bars)
+        tick = float(get_symbol_tick(sym))
+        min_atr = 1.0 * tick
         elig_mask = np.zeros(n, dtype=bool)
         if n > min_j + 20:
             elig_mask[min_j : n - 20] = (
                 (t_sub[min_j : n - 20] >= DESIGN_START)
                 & (t_sub[min_j : n - 20] <= DESIGN_END)
                 & np.isfinite(atr[min_j : n - 20])
-                & (atr[min_j : n - 20] > 0.0)
+                & (atr[min_j : n - 20] >= min_atr)
             )
         elig_idx = np.where(elig_mask)[0]
         if len(elig_idx) == 0:
@@ -413,8 +416,8 @@ def _process_symbol(args: Tuple[int, str]) -> Dict[str, Any]:
 
             # Coverage counts + same-gate random control (20 seeds)
             rng_base = sym_idx * 1009 + tf_idx * 97 + (0 if sd == 1 else 1)
-            for vname, _, _ in VARIANTS:
-                for fkey, _, _, state_names in FORMULATIONS:
+            for v_idx, (vname, _, _) in enumerate(VARIANTS):
+                for f_idx, (fkey, _, _, state_names) in enumerate(FORMULATIONS):
                     st_elig = aligned[(vname, fkey, sd)][elig_idx]
                     for st in state_names.keys():
                         pool_pos = np.where(st_elig == st)[0]
@@ -433,8 +436,9 @@ def _process_symbol(args: Tuple[int, str]) -> Dict[str, Any]:
                                 rand_cnts[rk] = 0
                             rand_cnts[rk] += cnt
                             replace = len(pool_r20) < cnt
+                            det_tag = v_idx * 100 + f_idx * 10 + int(st)
                             for seed in range(N_RAND_SEEDS):
-                                rng = np.random.default_rng(seed * 100003 + rng_base + hash((vname, fkey, st)) % 997)
+                                rng = np.random.default_rng(seed * 100003 + rng_base + det_tag)
                                 picks = rng.choice(len(pool_r20), size=cnt, replace=replace)
                                 rand_sums[rk][seed] += float(np.sum(pool_r20[picks]))
 

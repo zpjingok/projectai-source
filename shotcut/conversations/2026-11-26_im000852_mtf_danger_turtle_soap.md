@@ -103,3 +103,19 @@
 - **与 `L1~L5b` 对应及修订后的待放行范围**：
   - `60m` 大背景 `S` 弯第 2 段 = 反弹，`11-12` 扳机 = 第 3 段开始，第 3 段内在 `5m/15m` 找 `S` 弯与轨道入场。
   - **待 ZPJ 放行的修订探索范围**：`60m` 大均线背景状态机（锚定周期）+ 小周期入场按背景限向；按 `D-78` 先认形，再做无离场分布体检（比较 `120/168/300` 全向下背景下，小周期多单 vs 空单 `S` 弯信号后 `5/10/20` 根净收益分布）。
+
+---
+
+## 8. `Run 228`（`D-78` 闸门 1+2）大均线背景 `S` 族 vs `J` 族实证结果（2026-11-26，零回测）
+- **产物路径**：
+  - 状态机模块：[`quant_lib/regimes/big_ma_background/v1.py`](../../quant_lib/regimes/big_ma_background/v1.py)（`sha12=f6eda87ebc71`，`test_v1 4/4 OK`）、[`FORMULA.md`](../../quant_lib/regimes/big_ma_background/FORMULA.md)、[`samples_pool.json`](../../quant_lib/regimes/big_ma_background/samples_pool.json)
+  - 实验目录：[`quant_lib/backtests/2026-11-26_228_big_ma_bg_mtf_direction_ag_explore/`](../../quant_lib/backtests/2026-11-26_228_big_ma_bg_mtf_direction_ag_explore/report.md)（`PREREG.md`、`run228_big_ma_bg_explore.py`、`result.json`、`report.md`、`samples_manifest.json`、`NOTES.md`，`report_num_verify=True`、`Val_Look=0, MT4_Look=0`）
+- **核心决定与口径说明（跑了 3 次，见 `NOTES.md`）**：
+  - 首次未设 `ATR` 下限导致停板极小 `ATR`（`KQ.i@GFEX.lc 15m ATR=0.143`）炸掉 `J120 ORB` 随机对照（`-7.17R`）；第二次设 `6*tick` 误删 `154` 笔低波品种真实 `SC` 信号作废；第三次改用 **`atr >= 1.0 * tick`**（`0/880` 误删）并固化确定性随机种子，**预设假设与阈值全程未改**。
+- **关键数字与裁决（`Design_2025_2026` `15×3`：`5m/15m/30m`，`SC N=880` / `ORB N=4,607`）**：
+  1. **闸门 1（`SSE.000852 15m` 空头）**：`S1` 与 `J1d` 全过 3 准则（`11-05..11-12` `6/6` 日 `WITH`、`11-11..11-12` 盘中 `32` 根 `W_PULLBACK`、`11-20..11-26` `5/5` 日 `W_TREND`）。
+  2. **`H1`（方向分离）**：`S1` **PASS**（`WITH 317t +1.1352R [Δ随机 +1.0320, 20/20]` > `AGAINST 182t +0.7682R`，`Δ=+0.3670`，`h1=+0.6554 / h2=+0.0953 / d20=+0.4229`，`h2` 裕度偏薄）；`J1d` **FAIL**（`h2=-0.3288`）。背景最大价值是**避开均线打架的 `MIXED` 区**（`SC +0.3935R`、`ORB S1 -0.0184R`），而 `AGAINST` 仍有正期望（`+0.7682R`），不能一刀切禁逆势。
+  3. **`H2`（同周期 `S` vs 跳大周期 `J`）**：`S1 vs J1d` 为 `MIXED_HALVES`（`S1` 双半段全正过 `H1`、`J1d` 后半段失败），`S1` 切入 `WITH` 较 `J1d` 中位提前 **`+23.0` 根 `15m`**（`55.8%` 匹配）；分歧格里 `S1=WITH & J1d=MIXED`（`101t +0.9791R`）明显好于 `S1=MIXED & J1d=WITH`（`47t +0.5067R`）。`S2 vs J2d` 判等价且 `S2` 更早（`+34.5` 根 `15m`，`39.5%` 匹配）。
+  4. **`H3`（反弹多空两亏）FAIL 与 `W_PULLBACK` 陷阱**：`AGAINST` 未现 `r20_10 < 0`；但 **`F2 W_PULLBACK`（踩进大均线夹角走廊）中位数全负**——`S1 18t` 中位 `-0.7699`（均值 `+0.2947`）、`J1d 34t` `+0.2785`（中位 `-0.3421`）、`S2 40t` `-0.4020`、`J2d 38t` `-0.3514`，而 **`W_TREND`** 分别达 **`+1.1858R`（`S1`）/ `+1.2382R`（`J1d`）**。
+  5. **`H4`（`J120..J8d`）**：`J120..J4d` `0% UNAVAILABLE`，`J8d` `4.04% UNAVAILABLE`（`J8d WITH +1.0107R vs AGAINST +0.3956R`）。
+- **下一步（待 ZPJ 选择）**：① 进 **Gate 3 沙盒**：在冻结 `SC` 信号上带真实成本检验“避开 `MIXED` + `W_PULLBACK` 等触发”；② 先改写公式（如拆分 `MIXED` 亚型）；③ 止步归档。
