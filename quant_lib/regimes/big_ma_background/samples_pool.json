@@ -36,6 +36,28 @@
       "expected_f1": "WITH",
       "source": "ZPJ 2026-11-26 chat (no STR-V2 id)",
       "note": "日线首次落入MA20/35真空夹角后11-04~11-12反弹进夹角再转第三段。"
+    },
+    {
+      "sample_id": "ZPJ_20261126_000852_60m_0924_0928_mx_turn_with",
+      "contract": "tianqin:SSE.000852",
+      "tf": "60m",
+      "window_start": "2026-09-24 14:00",
+      "window_end": "2026-09-28 11:00",
+      "dir": "short",
+      "expected_v2": "MX_TURN_WITH",
+      "source": "ZPJ 2026-11-26 chat / Run 228 diagnosis",
+      "note": "切入WITH前的MIXED初转破位段：MA100斜率先转空且价格跌穿三线包络，属顺向转势初期。"
+    },
+    {
+      "sample_id": "ZPJ_20261126_000852_60m_0922_0923_mx_turn_against",
+      "contract": "tianqin:SSE.000852",
+      "tf": "60m",
+      "window_start": "2026-09-22 09:30",
+      "window_end": "2026-09-23 14:45",
+      "dir": "short",
+      "expected_v2": "MX_TURN_AGAINST",
+      "source": "ZPJ 2026-11-26 chat / Run 228 diagnosis",
+      "note": "做空视角下的顶部反抽阶段：v1处于MIXED但短快线与价格位于上方，严禁误标为空头MX_TURN_WITH。"
     }
   ],
   "blocked_misses": [],

@@ -1,0 +1,50 @@
+{
+  "run_id": 229,
+  "source": "ZPJ 2026-11-26 chat / Run 228 diagnosis (tianqin:SSE.000852)",
+  "samples_pool": "quant_lib/regimes/big_ma_background/samples_pool.json",
+  "gate1_im_criteria": {
+    "g1_v1_repro": true,
+    "g1_0924_0928_turn_pass_any": true,
+    "g1_0922_0923_opp_pass_all": true,
+    "pass_all": true
+  },
+  "win_0924_0928_turn": {
+    "n_mixed": 11,
+    "M1_FastLead": {
+      "mx_turn_with": 8,
+      "mx_chop": 3,
+      "mx_turn_against": 0,
+      "pct_turn_with": 72.73
+    },
+    "M2_EnvelopeBreak": {
+      "mx_turn_with": 11,
+      "mx_chop": 0,
+      "mx_turn_against": 0,
+      "pct_turn_with": 100.0
+    },
+    "M3_SlopeAccel": {
+      "mx_turn_with": 11,
+      "mx_chop": 0,
+      "mx_turn_against": 0,
+      "pct_turn_with": 100.0
+    }
+  },
+  "win_0922_0923_opp": {
+    "n_bars": 32,
+    "M1_FastLead": {
+      "mx_turn_with": 0,
+      "mx_chop": 0,
+      "mx_turn_against": 32
+    },
+    "M2_EnvelopeBreak": {
+      "mx_turn_with": 0,
+      "mx_chop": 0,
+      "mx_turn_against": 32
+    },
+    "M3_SlopeAccel": {
+      "mx_turn_with": 0,
+      "mx_chop": 26,
+      "mx_turn_against": 6
+    }
+  }
+}

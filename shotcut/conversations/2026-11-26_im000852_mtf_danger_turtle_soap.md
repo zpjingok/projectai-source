@@ -119,3 +119,18 @@
   4. **`H3`（反弹多空两亏）FAIL 与 `W_PULLBACK` 陷阱**：`AGAINST` 未现 `r20_10 < 0`；但 **`F2 W_PULLBACK`（踩进大均线夹角走廊）中位数全负**——`S1 18t` 中位 `-0.7699`（均值 `+0.2947`）、`J1d 34t` `+0.2785`（中位 `-0.3421`）、`S2 40t` `-0.4020`、`J2d 38t` `-0.3514`，而 **`W_TREND`** 分别达 **`+1.1858R`（`S1`）/ `+1.2382R`（`J1d`）**。
   5. **`H4`（`J120..J8d`）**：`J120..J4d` `0% UNAVAILABLE`，`J8d` `4.04% UNAVAILABLE`（`J8d WITH +1.0107R vs AGAINST +0.3956R`）。
 - **下一步（待 ZPJ 选择）**：① 进 **Gate 3 沙盒**：在冻结 `SC` 信号上带真实成本检验“避开 `MIXED` + `W_PULLBACK` 等触发”；② 先改写公式（如拆分 `MIXED` 亚型）；③ 止步归档。
+
+---
+
+## 9. `Run 229`（`D-78` 闸门 1+2）`big_ma_background v2` `MIXED` 三拆实证（2026-11-26，零回测）
+- **决策与产物**：按 ZPJ 选择“② 先改写状态机公式拆分 `MIXED`”，在不动 `v1.py`（`f6eda87ebc71`）前提下新增 [`quant_lib/regimes/big_ma_background/v2.py`](../../quant_lib/regimes/big_ma_background/v2.py)（`94bdb67635f0`, `test_v2 5/5 OK` + `test_v1 4/4 OK`）并运行 [`Run 229`](../../quant_lib/backtests/2026-11-26_229_big_ma_bg_v2_mixed_split_ag_explore/report.md)（`03b88ae75d84`, `75.5s`, 仅执行 `1` 次，`reconcile_run228_ok=True`, `report_num_verify=True`, `Val_Look=0, MT4_Look=0`）。
+- **三种零新增常数 `MIXED` 拆分结果（`Design_2025_2026` `15×3`, `SC N=880 / ORB N=4,607`）**：
+  1. **`M2_EnvelopeBreak`（主选胜出：`Gate 1 PASS · H_M1 PASS · H_M2 PASS · H_M3 PASS`）**：突破三线包络盒外且快线斜率顺向；`S1 SC` 将 `MIXED (381t)` 劈为 `MX_TURN_WITH (195t +0.4407R, h1 +0.4776 / h2 +0.4049, 20/20)`、`MX_CHOP (144t -0.1179R, med -0.1876)` 与 `MX_TURN_AGAINST (42t +1.9278R, 20/20)`；`S1 ORB` 上 `MX_CHOP (768t) = -0.0993R`；`09-24..09-28` 转折 `11/11 (100%)` 命中、`09-22..09-23` 顶反抽 `0/32` 误标。
+  2. **`M1_FastLead`（`H_M1 FAIL`）**：`S1 SC MX_TURN_WITH (179t)` 仅 `+0.0891R (h2 -0.0192)` 劣于 `MX_CHOP (150t +0.4111R)`——快线拐头但价格仍在三线盒内仍易被扫。
+  3. **`M3_SlopeAccel`（`H_M1 FAIL`）**：`S1 SC MX_TURN_WITH (161t) +0.3155R` 在 `h2` 低于 `MX_CHOP`（`+0.1652 vs +0.2815`），`S1 ORB MX_TURN_WITH = -0.0953R (1/20)`。
+- **7 态门控策略对比（`S1 M2_EnvelopeBreak` on `SC`）**：
+  - `P0_Base_All (880t)`：`+0.7381R (med +0.3350, h1 +0.7200 / h2 +0.7564)`
+  - `P1_KeepTurnAndRev (676t)`：`+0.8584R (med +0.4280, h1 +0.9215 / h2 +0.7978, d20 +0.8819)` vs `Vetoed_P1 (204t +0.3396R, med -0.0461)`
+  - `P2_VetoChopAndPB (718t, 保留 MX_TURN_AGAINST)`：**`+0.9210R (med +0.4640, h1 +0.9125 / h2 +0.9294, d20 +0.9439)`** vs `Vetoed_P2 (162t -0.0721R, med -0.1952, h1 -0.1001 / h2 -0.0419)`
+- **锚定倍率规律（`H_M4`）**：`5m/15m` 配 `60m S1` 剥出泥潭最干净（`15m S1 MX_CHOP -0.5752R` vs `MX_TURN_WITH +0.9413R`）；`30m` 与 `60m` 仅 `2:1` 过近导致 `S1 MX_TURN_WITH = -0.4374R`，`30m` 需更大锚定周期（`J1d P1 +0.8990R`, `30m J1d MX_TURN_WITH +0.8640R` vs `MX_CHOP -0.1922R`）。
+- **下一步（待 ZPJ 拍板）**：是否冻结 `big_ma_background/v2.py`（`M2_EnvelopeBreak`），进入 **`D-78` Gate 3 离场沙盒**（在冻结 `SC` `gold_a_it` 上带真实成本检验按入场周期配对的 `M2` 门控：`5m/15m -> 60m S1`、`30m -> 240m/1d`，对比 `P1 / P2` vs `Base`），还是先调整或归档。
