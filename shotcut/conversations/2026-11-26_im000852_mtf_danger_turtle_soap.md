@@ -154,4 +154,21 @@
 - **下一步待 ZPJ 拍板（均按 `D-78` Gate 1+2 推进，零交易回测）**：
   1. 先补 `quant_lib/regimes/kline_primitives/two_bar_k.py`（拟 2~3 种无魔数几何刻画）+ 体检 **前提（如 `W_PULLBACK`）× 本级 K 线扳机（分支 A）**；
   2. 或先做 **全周期动态前提（`TF_p`）× 动态下级（`4x~16x TF_c`）顺向 `S-curve/轨道`（分支 B）** Gate 1+2 事件体检；
-  3. 或在单轮 `explore` 里同台对比分支 A vs 分支 B。
+  3. 或在单轮 `explore` 里同台对比分支 A vs 分支 B。（ZPJ 选定 `3`）
+
+---
+
+## 11. `Run 232`（`D-78` Gate 1+2 · Option 3）：`two_bar_k` + 全周期动态前提双分支实证（2026-11-26，零回测）
+- **产物与校验**：
+  - 新积木：[`quant_lib/regimes/kline_primitives/two_bar_k.py`](../../quant_lib/regimes/kline_primitives/two_bar_k.py)（`sha12=9b218bded52a`, `test_two_bar_k 5/5 OK`, `test_kline_primitives 4/4 OK`, `core_v1 17/17 OK`），更新 [`FORMULA.md`](../../quant_lib/regimes/kline_primitives/FORMULA.md) & [`__init__.py`](../../quant_lib/regimes/kline_primitives/__init__.py)。
+  - 实验目录：[`quant_lib/backtests/2026-11-26_232_alltf_premise_two_bar_k_ag_explore/report.md`](../../quant_lib/backtests/2026-11-26_232_alltf_premise_two_bar_k_ag_explore/report.md)（`PREREG.md`, `run232_alltf_premise_two_bar_k.py` `5bce4bb9defb`, `result.json`, `samples_manifest.json`, `134.01s`, `report_num_verify=True`, `Design_2025_2026 ONLY` `15×11`, `Val_Look=0, MT4_Look=0`）。
+- **Gate 1（`PASS`）与 4 项预登记裁决**：`Gate1=PASS` · `H_A1=FAIL` · `H_A2=FAIL` · `H_B1=FAIL` · `H_B2=PASS (DYN_P2_VetoChopPB)`。
+- **关键数据与发现**：
+  1. **Branch A（`15m..2d` 本级 K 线）**：
+     - 在 `PRM_ACTIVE` 下，`TB2_SweepReclaim (ma_interact=True)` (`1,990t +0.1891R, Δrand +0.0257R 12/20`) 略胜 `TB1_StrictEngulf` (`6,243t +0.1766R`) 与 `TB3_OutsideBreak` (`1,626t +0.1694R`)，相对 `SK1_MA` 独立度 **`65.98%`（`1,313/1,990`）**，且胜过同前提 `SK1_MA` (`+0.0928R, Δrand -0.0838R, 0/20`) 与 `CK_MA` (`+0.1598R, Δrand -0.0029R`)。
+     - `H_A1/H_A2` 失败的精确归因：把 **`PRM_PULLBACK_RESUME`**（刚踩入均线夹角走廊再启，`1d 11-11~11-12` 型）与 **`PRM_STRICT_TREND`**（已脱离走廊延展段再出双 K 反被均值震荡）合并后，后者（`1,259t +0.0697R, med -0.1899, h2 -0.0677, dedup20 -0.0174R, Δrand -0.0605R`）拖垮均值；单独拆出 **`PRM_PULLBACK_RESUME × TB2_MA` 达 `731t +0.3947R (med +0.1687, h1 +0.1844 / h2 +0.6162, dedup20 +0.4393R, WR 52.12%, Δrand +0.2560R 19/20)`**，远高于 `PRM_CHOP (+0.0166R)` 与 `TB2_Raw (+0.2284R)`。
+  2. **Branch B（`5m..240m` 全周期动态前提，零固定周期对）**：
+     - `K_bars` 连续棒数比实测中位：`1d->60m=6.93, 240m->60m=2.34, 60m->15m=2.79, 60m->30m=1.71`；由于 `60m->15m` 与 `240m->60m` 实落 `Band_Near [1.5, 3.5)`（`MX_TURN_WITH +0.8894R`），`Band_Core (+0.6500R)` 未拉开 `Band_Near (+0.6447R)` 致 `H_B1 FAIL`（真正过近失效区在 `K < 2.0`）。
+     - **全周期动态门控 `DYN_P2_VetoChopPB`（不绑固定对，最近 `K_bars in [3.5, 24]` 父周期剔除 `MX_CHOP ∪ W_PULLBACK`）通过 `H_B2`**：`SC Kept (1,265t) +0.6801R (h1 +0.7976 / h2 +0.5617, dedup20 +0.6563R, Δrand +0.6528R 20/20)` vs `Veto (235t) +0.2831R (Δ=+0.3970R)`；`ORB Kept (6,155t) +0.2189R` vs `Veto (1,447t) -0.0776R`；`TB2_Child Kept +0.0273R` vs `Veto +0.0053R`（`DYN_P1` 因误禁 `AGAINST_ALL +0.7964R` 失败）。
+  3. **双分支正交性**：`15m..240m` 上 Branch A (`TB2_MA PRM_ACTIVE`) 与 Branch B (`SC DYN_P1`) `±2` 棒重合仅 **`1.77%`（`34/1,926`）**。
+- **下一步（待 ZPJ 拍板）**：① 将分支 A `PRM_PULLBACK_RESUME × TB2_MA`（`731t +0.3947R`）配独立出场送 **`D-78` Gate 3 沙盒**；② 或将分支 B `DYN_P2` 门控在 `SC (gold_a_it)` 上送 **Gate 3 带成本回测**（对比按 `K>=2.2` vs `K>=3.5`）。

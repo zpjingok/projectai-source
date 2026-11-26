@@ -1,0 +1,41 @@
+{
+  "run_id": 232,
+  "source": "ZPJ 2026-11-26 chat Option 3 (tianqin:SSE.000852)",
+  "samples_pool": "quant_lib/regimes/kline_primitives/samples_pool.json",
+  "gate1": {
+    "g1_1_1d_1112_prm_tb2": true,
+    "g1_1_detail": {
+      "idx": 1113,
+      "prm": "PRM_PULLBACK_RESUME",
+      "f2_1111": 2,
+      "f2_1112": 1,
+      "hit_tb2_ma": true
+    },
+    "g1_2_15m_1415_vs_neg": true,
+    "g1_2_detail": {
+      "hit_1415_pos": true,
+      "false_hits_0930_1030": []
+    },
+    "g1_3_dynamic_k_bars": true,
+    "g1_3_detail": {
+      "k_vs_1d": {
+        "15m": 7.67,
+        "30m": 7.4,
+        "60m": 5.0,
+        "120m": 4.0,
+        "240m": 2.0
+      },
+      "k_60m_to_30m": 1.48
+    },
+    "pass_all": true
+  },
+  "verdicts": {
+    "Gate1": "PASS",
+    "H_A1": "FAIL",
+    "H_A2": "FAIL",
+    "H_B1": "FAIL",
+    "H_B2": "PASS",
+    "DYN_P1_detail": false,
+    "DYN_P2_detail": true
+  }
+}

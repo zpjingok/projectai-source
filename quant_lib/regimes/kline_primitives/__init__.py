@@ -27,10 +27,12 @@ from .primitives import (
 )
 from .single_k import scan_goodk_single_k1, scan_single_k
 from .trend_k import scan_goodk_trend, scan_trend_k
+from .two_bar_k import TWO_BAR_MODES, scan_two_bar_k
 
 __all__ = [
     "MA_PERIODS",
     "INTERACT_MA_PERIODS",
+    "TWO_BAR_MODES",
     "safe_tick_size",
     "_parse_bool_flag",
     "compute_sma_gap_reset",
@@ -47,6 +49,7 @@ __all__ = [
     "_merge_inclusion_causal",
     "scan_single_k",
     "scan_goodk_single_k1",
+    "scan_two_bar_k",
     "scan_fractal",
     "scan_goodk_fractal",
     "scan_fractal_seq",
