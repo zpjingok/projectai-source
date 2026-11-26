@@ -37,4 +37,20 @@
 - **样本追记（`D-77`，只增不删）**：
   - [`macro_context_fsm/samples_pool.json`](../../quant_lib/regimes/macro_context_fsm/samples_pool.json) 新增 `4` 条 `pending_samples`（`15m`、`60m`、`5m` 顺势机会、`15m` 早盘失败反例）；
   - [`kline_primitives/samples_pool.json`](../../quant_lib/regimes/kline_primitives/samples_pool.json) 新增 `1` 条 `pending_samples`（`15m 14:00~14:15` 2 根组合）。
-- **下一步（等 ZPJ 拍板“跑”才启动）**：按 `D-78` 第 2 道闸门做**无离场分布体检**（不跑交易回测）——定义事件：`大周期下跌 + 创 N 根新低 + 2 根 K 线收回`；在全品种、分周期上统计事件后 `5 / 10 / 20` 根净收益分布，并对比同门控条件下的随机进场。
+- ~~**下一步（等 ZPJ 拍板“跑”才启动）**：按 `D-78` 第 2 道闸门做**无离场分布体检**（不跑交易回测）——定义事件：`大周期下跌 + 创 N 根新低 + 2 根 K 线收回`；在全品种、分周期上统计事件后 `5 / 10 / 20` 根净收益分布，并对比同门控条件下的随机进场。~~ **【作废 2026-11-26：既有 PDK/Unified_Exhaust 已覆盖，改为复用】**
+- **下一步待定决策**：请 ZPJ 决定是否在 `5m~15m` 小周期验证复用 **`P3_Chandelier18_Disarm`**（PDK / Unified_Exhaust 触发即收紧吊灯，再创新极值解除）作为“危险≠离场”执行规则，还是本轮仅记录不动。
+
+---
+
+## 5. 既有离场库体检（D-77，零改代码）
+- **体检口径**：基于 `SSE.000852` 天勤连续棒序（截点 `2026-11-26 14:45`），按持空单视角（`side=-1`）只读运行既有检测器。
+- **覆盖结果**：
+  - **`15m 11-26 14:15`（已覆盖）**：[`parabolic_danger_k/v1.py`](../../quant_lib/exits/parabolic_danger_k/v1.py) 的 `F1_ElasticSnapback (Abs+Ratio)`、`F2_KinematicLead (Lead=4.61)`、`F3_DetachedRunBreach (Run=3)` 与 [`v2_unified_fsm.py`](../../quant_lib/exits/ma5_exhaust/v2_unified_fsm.py) 的 `S4_TS_REJECT:B1_TSReject` **4 个传感器同时触发**。
+  - **`60m 11-26 14:00`（覆盖弱）**：`PDK`、`Unified_Exhaust_FSM`、`TS_MA5_Exhaust` 均未触发，仅 [`ma_spoon/v1_1.py`](../../quant_lib/exits/ma_spoon/v1_1.py) 触发。
+  - **[`turtle_soup_state/v1.py`](../../quant_lib/regimes/turtle_soup_state/v1.py)（`L=20, min_age=3`）两处均不触发**：`15m` 前低 `5463`、`60m` 前低 `5502` 均仅在 `1` 根前创出（`age < 3`）。
+- **警报频率实测**：`60m` 自 `11-12` 跌至 `11-26` 期间，`PDK / UF` 空头方向共报警 **`7` 次**（`11-13 09:00`、`11-16 10:00`、`11-18 13:00`、`11-19 11:00`、`11-20 10:00`、`11-23 09:00`、`11-23 11:00`），价格仍自约 `6550` 跌至 `5456`；`15m` 在 `11-24 14:15`、`11-25 09:30`、`11-25 14:00` 报警后亦均继续下跌。
+- **历史实证（[`F-146`](../../knowledge/FINDINGS.md) / Run 202 & Run 206）**：
+  - `47` 份危险 K 样本中 `18/47`（`38.3%`）事后 `20` 根仅回踩 `MA5` 即再走 `+2.83 ~ +17.09 ATR`（其中 `16/18` 位于 `WithRiver` 顺大河排列期间）；
+  - `P3_Chandelier18_Disarm` 在 `10/20/35` 组合上 1 对 1 配对净增 **`+26.76R`**、回撤 `31.53R → 20.07R`、等回撤年化 `+51.27% → +84.76%`（因 Top 5% 留存 `79.9% < 95%` 暂存条件挂起池未启用）；且 `PDK` 不可用于逆势摸顶/抄底开仓；
+  - `Run 206` 中 `Block_TS_Against` 在 `5/10/20 T1` 会误拦 `217` 笔、合计 **`+132.89R`（`+0.61R/笔`）** 的顺势收益单。
+- **结论**：危险 K 是**收紧止损/保利润的锚**，不是全平仓或反手开仓的理由。
