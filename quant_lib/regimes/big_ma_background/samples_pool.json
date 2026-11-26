@@ -1,0 +1,56 @@
+{
+  "branch": "regimes/big_ma_background",
+  "schema": "D-77_regime_samples_pool_v1",
+  "description": "Big-MA background direction & pullback-location state machine sample pool (D-75 / D-77 / D-78).",
+  "source_runs": [],
+  "positive_samples": [
+    {
+      "sample_id": "ZPJ_20261126_000852_60m_pullback_short",
+      "contract": "tianqin:SSE.000852",
+      "tf": "60m",
+      "window_start": "2026-11-04 09:30",
+      "window_end": "2026-11-12 14:00",
+      "dir": "short",
+      "expected_f2": "W_PULLBACK",
+      "source": "ZPJ 2026-11-26 chat (no STR-V2 id)",
+      "note": "60m下跌带动MA60下跌后MA120/168稳态下跌，11-04~11-12反弹轻微拉回MA60、未破MA168，形成S弯第2段与第3段转折。"
+    },
+    {
+      "sample_id": "ZPJ_20261126_000852_60m_trend_short",
+      "contract": "tianqin:SSE.000852",
+      "tf": "60m",
+      "window_start": "2026-11-19 09:00",
+      "window_end": "2026-11-26 14:00",
+      "dir": "short",
+      "expected_f2": "W_TREND",
+      "source": "ZPJ 2026-11-26 chat (no STR-V2 id)",
+      "note": "进入大S弯第三段后在MA100/175/300顺风外侧连续推进。"
+    },
+    {
+      "sample_id": "ZPJ_20261126_000852_1d_vacuum_short",
+      "contract": "tianqin:SSE.000852",
+      "tf": "1d",
+      "window_start": "2026-09-24",
+      "window_end": "2026-11-25",
+      "dir": "short",
+      "expected_f1": "WITH",
+      "source": "ZPJ 2026-11-26 chat (no STR-V2 id)",
+      "note": "日线首次落入MA20/35真空夹角后11-04~11-12反弹进夹角再转第三段。"
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [],
+  "pending_samples": [
+    {
+      "sample_id": "ZPJ_20261126_000852_1d_1111_1112_2bar_end_adj",
+      "contract": "tianqin:SSE.000852",
+      "tf": "1d",
+      "window_start": "2026-11-11",
+      "window_end": "2026-11-12",
+      "dir": "short",
+      "label": "unresolved_kline_trigger_note",
+      "source": "ZPJ 2026-11-26 chat (no STR-V2 id)",
+      "note": "ZPJ个人经验：日线11-11阳收6670 + 11-12冲高6724后阴吞回6538的2-bar组合预示调整结束进入三阶段（本模块仅编码大均线背景，未编码此2-bar触发器）。"
+    }
+  ]
+}

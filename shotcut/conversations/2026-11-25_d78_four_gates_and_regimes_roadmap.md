@@ -386,3 +386,16 @@
   3. **Step E3（挂上持仓 `MA10` 失速不跟 + 大级别圆弧 TS 扫盘动态离场，进 Gate 3 与原版 `Run 196 V2` 同台真成本回测 PK）**。
 
 
+
+
+## 19. `D-78` Gate 3 实盘成本全市场 PK 结案（`Run 227` · `F-172` · `2026-11-26` · `Val_Look=0, MT4_Look=0`）
+- **交付文件与校验**：
+  - 解耦离场 [`quant_lib/exits/scurve_tier_routed_exit/v1.py`](../../quant_lib/exits/scurve_tier_routed_exit/v1.py)（`sha12=08d62ae63ccb`, `test_v1 3/3 OK`, 含 [`FORMULA.md`](../../quant_lib/exits/scurve_tier_routed_exit/FORMULA.md) & [`samples_pool.json`](../../quant_lib/exits/scurve_tier_routed_exit/samples_pool.json)）
+  - 薄组装策略 [`quant_lib/strategies/scurve_evolved_v2_routed_v1.py`](../../quant_lib/strategies/scurve_evolved_v2_routed_v1.py)（`sha12=0641f96e1c60`, `test 1/1 OK`, 含 `Tier_C_IT` 用 `imax_idx` 回撤止损 `>=8t`）
+  - 回测脚本与报告 [`quant_lib/backtests/2026-11-26_227_scurve_evo2_gate3_exit_pk_ag_explore/report.md`](../../quant_lib/backtests/2026-11-26_227_scurve_evo2_gate3_exit_pk_ag_explore/report.md)（`222.05s`, `core_v1 17/17`, `evo2 3/3`, `Ref222` `3096t/+712.02R` & `3007t/+802.44R` `0` 差, `Unarmed == 0.0000R`, `report_num_verify=True`, `live_monitor/` 零改动）
+- **核心结果（`Design_2025_2026`, `15×10`, `1000000 RMB / 1R=5000`）**：
+  - **`H_G3_1 = FAIL`**：`IndepTF` 下被剔的 `Vetoed_V2` (`680t`) 仍净赚 `+129.34R`（靠强趋势尾部），致全周期 `Evo1_Purified (+645.06R)` 总 R 低于 `Ref_V2_All (+802.44R)`；但真实 `SharedK1` 占坑约束下 `Evo1_Purified` 大幅反超（`Wait3R +185.37->+223.77R, DD 60.87->36.82R, Eq15 +24.25%->+48.39%`）。
+  - **`H_G3_2 = FAIL`（`3m` 为硬负边，`5m..2d` 过线）**：`All_10TF Wait3R` 下 `Gold_Core_A_IT` 达 `1451t/+434.62R (Eq15 +95.12% > +88.89%, z=+2.67, TierC_IT +52.01R)`，因 **`3m -19.38R`（`TierC_IT 3m 48t -22.62R`）** 未跨 `+0.34R/t`（`+0.2995`）；剔除 `3m` 后 **`All_9TF (5m..2d)` 达 `1259t/+454.00R (+0.3606R/t [refU +0.3783], Eq15 +105.02% [refU +121.73%], z=+3.14, ShK1 +251.64R)`**，`TierC_IT 5m..2d PF 1.63 (+82.58R StepBE)`。
+  - **`H_G3_3 = PASS`（`MA10` 失速背离）**：`SD1` 在 `S-0746` 于 `9385 (37b/+5.62R)` 逃顶（vs `Base +3.58R`）；全市场零市价平仓的 **`SD2_StallDiv_Ratchet`** 净增 **`+13.95R`（`Top5% 99.41%`, `Eq15 +95.12%->+101.85%`, `Focus +18.34R z=+3.72`）**。淘汰未选 `SD3`（`g510` 在 `S-0746 14:51~14:57` 反号扩大 `+0.51->+0.82`）。
+  - **`H_G3_4 = PASS`（`Tier_B` 棘轮 & `SplitBook`）**：淘汰 `TB3_Fixed10_Ctrl (-129.25R)` / `TB1_Close (-73.95R)` / `TB2 (-28.68R)`；唯 **`TB1r_Bar10_StallRatchet`** 获 `+10.74R (Wait3R, DD 60.99->53.78R, Eq15 +36.70%)`。`1000000 RMB Cap_FreeBE=8` 实测：`SplitBook_ShK1_Base_1R+0.5R` **`+286.42R (+76.02%/y, DD 16.08%, Eq15 +70.91%)`**、`SplitBook_IndepTF_Routed(Wait3R+TB1r)_1R+0.5R` **`+396.29R (+105.18%/y, DD 16.62%, Eq15 +94.90%)`**（vs `Ref_V2_ShK1 +202.38R, DD 26.90%, Eq15 +29.95%`）。
+- **下一步决策点（`Val_Look=0, MT4_Look=0`）**：待 ZPJ 拍板是否冻结 `5m..1d`（踢 `3m`）`SplitBook` 配方送 **Gate 4（`Val_Pre2025` / `MT4` 闭卷）**，或先挂 `live_monitor/incubator/` 预备役观察。

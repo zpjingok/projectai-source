@@ -1,0 +1,36 @@
+"""Big-MA Background Regime Classifier (`quant_lib.regimes.big_ma_background`)."""
+from quant_lib.regimes.big_ma_background.v1 import (
+    BG_AGAINST,
+    BG_MIXED,
+    BG_UNAVAILABLE,
+    BG_WITH,
+    F1_NAMES,
+    F2_NAMES,
+    L_AGAINST,
+    L_MIXED,
+    L_UNAVAILABLE,
+    L_W_BROKEN,
+    L_W_PULLBACK,
+    L_W_TREND,
+    VERSION,
+    classify_big_ma_background,
+    precompute_big_ma_background,
+)
+
+__all__ = [
+    "VERSION",
+    "BG_UNAVAILABLE",
+    "BG_WITH",
+    "BG_MIXED",
+    "BG_AGAINST",
+    "L_UNAVAILABLE",
+    "L_W_TREND",
+    "L_W_PULLBACK",
+    "L_W_BROKEN",
+    "L_MIXED",
+    "L_AGAINST",
+    "F1_NAMES",
+    "F2_NAMES",
+    "precompute_big_ma_background",
+    "classify_big_ma_background",
+]
