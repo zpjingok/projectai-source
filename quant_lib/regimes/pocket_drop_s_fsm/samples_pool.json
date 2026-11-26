@@ -1,0 +1,84 @@
+{
+  "branch": "regimes/pocket_drop_s_fsm",
+  "schema": "D-77_regime_samples_pool_v1",
+  "description": "Slot-C Pocket-Drop ('落入夹角') S-curve FSM sample pool across 5_10_20, 10_20_35, 20_35_60 (D-59 / D-77 / D-78).",
+  "source_runs": [
+    "quant_lib/regimes/pocket_drop_s_fsm/gate12_funnel_and_slotc_result.json"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0746",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-25 11:03 ~ 2026-11-25 13:00 (PD3 confirm @ 13:00 bar 9348 C=5590.0)",
+      "role": "stepwise_pocket_drop_s_to_ms4_evolved_orbit (pk_gfm=+1.15 @ 11:03 -> pocket dwell 11:09..11:27 with min_uf=-0.20, g20_35 fanned +0.05->+0.97 ATR, zero opp_line_10 -> breakout bar 13:00 body=+0.95 ATR, cpos=0.75, T1_CORE 7/8)"
+    }
+  ],
+  "blocked_misses": [
+    {
+      "sample_id": "STR-V2-0012/S-0654_note",
+      "contract": "mt4:XAUUSD",
+      "tf": "240m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "note": "Reference only (MT4_Look=0: skipped during Design_2025_2026 Gate-1+2 audit); covered by frozen Run 196 V2 Slot A."
+    }
+  ],
+  "hard_negatives": [
+    {
+      "sample_id": "IM_3m_20261125_1421_late_orbit_chase",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "3m",
+      "dir": "short",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-25 14:21 (bar 9375)",
+      "note": "Late-stage MA5/10 orbit push after 30 bars cruise (ma_run_p=4.60, already g_ms=+1.76 > 1.20); must emit 0 PD3_POCKET_DROP_CONFIRM."
+    },
+    {
+      "sample_id": "JM_3m_20261126_0930_premature_5_10_20",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "3m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-26 09:03 ~ 2026-11-26 09:33",
+      "note": "Premature 5-10-20 inside 10-20-35 Stage-1 (a2l_10=False, MA10 accelerating away from MA20); must emit 0 PD3_POCKET_DROP_CONFIRM."
+    },
+    {
+      "sample_id": "JM_3m_20261126_1421_premature_5_10_20",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "3m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-26 13:39 ~ 2026-11-26 14:21",
+      "note": "Premature 5-10-20 (pk_g5_10=0.89 < 0.95) & post-v4 echo at 14:42 (suppressed by prior_s_mask); must emit 0 PD3_POCKET_DROP_CONFIRM."
+    },
+    {
+      "sample_id": "LC_10m_20261125_1330_l_stall",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "10m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-25 10:40 ~ 2026-11-25 14:40",
+      "note": "Gap-climax mid-air L-stall (g10_20=+2.36 mid-air, body=0.01); must emit 0 PD3_POCKET_DROP_CONFIRM."
+    },
+    {
+      "sample_id": "SH_15m_20261126_counter_line",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "15m",
+      "dir": "long",
+      "triad": "20_35_60",
+      "window_ui": "2026-11-25 22:00 ~ 2026-11-26 10:30",
+      "note": "Counter-line pullback (MA20 fired 5 L_DN bars & dead-crossed MA35); must emit 0 PD3_POCKET_DROP_CONFIRM."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0732_dome_reversal",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "1d",
+      "dir": "long",
+      "triad": "20_35_60",
+      "note": "Cascade dome reversal; must emit 0 spurious long PD3_POCKET_DROP_CONFIRM."
+    }
+  ]
+}

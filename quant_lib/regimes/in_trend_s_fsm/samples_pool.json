@@ -1,0 +1,37 @@
+{
+  "branch": "regimes/in_trend_s_fsm",
+  "schema": "D-77_regime_samples_pool_v1",
+  "description": "Disjoint mature in-trend S-curve route (Route C) sample pool (D-59 / D-77 / D-78).",
+  "positive_samples": [
+    {
+      "sample_id": "JM_5m_20261124_2210_to_1125_0900_intrend_5_10_20",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "5m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-24 22:55",
+      "role": "mature in-trend S-curve relay (MA10 is_line=True a2l=False R2=0.998, 8/8 aligned, MA300 a2l=1, ret20=+10.63 ATR)"
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "JM_3m_20261126_0903_0933_premature_5_10_20",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "3m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-26 09:30",
+      "note": "Premature 5-10-20 inside 10-20-35 Stage-1: vm/vs=1.62 > 1.40 & gap_fm=0.57 > 0.45*1.02; must stay blocked."
+    },
+    {
+      "sample_id": "LC_10m_20261124_1450_to_1125_1440_l_stall_trap_10_20_35",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "10m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-25 13:30",
+      "note": "Gap climax + 13-bar L-stall mid-air: body=0.01 < 0.20, gfm=2.36; must stay blocked."
+    }
+  ]
+}

@@ -5,7 +5,8 @@
   "source_runs": [
     "quant_lib/regimes/multi_ma_s_fsm/gate1_v3_result.json",
     "quant_lib/regimes/multi_ma_s_fsm/gate12_v3_result.json",
-    "quant_lib/regimes/multi_ma_s_fsm/gate2_bigstage_result.json"
+    "quant_lib/regimes/multi_ma_s_fsm/gate2_bigstage_result.json",
+    "quant_lib/regimes/multi_ma_s_fsm/gate12_dacb_result.json"
   ],
   "positive_samples": [
     {
@@ -95,8 +96,10 @@
       "tf": "3m",
       "dir": "short",
       "triad": "10_20_35",
-      "role": "stepwise_s_to_ms4_evolved_orbit",
-      "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=2, ma=6/8)"
+      "window_ui": "2026-11-25 10:18 ~ 2026-11-26 09:30 (anchor 11:27 bar 9347, C8 entry 13:00 bar 9348 C=5590.0 sl=5631.4; ZPJ exit 14:51~14:57 bars 9385..9387 C=5357.1~5349.5)",
+      "role": "stepwise_pocket_drop_s_to_ms4_evolved_orbit (落入夹角: 11:03~11:27 g10_20 compressed +1.15->+0.25 ATR while g20_35 fanned +0.05->+0.90 ATR; V2 & FSM v2/v4 missed because u10 dipped -0.04..-0.20 resetting single_ma_s_fsm(10) to S0_IDLE; C8_MacroOrC2 10_20_35 c2=0 caught j=9348 13:00 -> +5.63R..+5.81R to 14:51..14:57)",
+      "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=2, ma=6/8; uniquely recalled in 29-sample Venn by C8_MacroOrC2 @ dj=+1)",
+      "zpj_exit_and_macro_ts": "3-factor exit @ 14:51~14:57 before 11-26 09:30 O=5441.2 (+91.7pt / +4.15 ATR3m / -2.21R gap-up reversal): (1) Cruise exhaustion 11:24~14:21 = 30 bars (3.0*p10, -249.1pt / -11.9 ATR); (2) MA10 stall 14:21~14:42 (u10 +1.80 peak -> +1.28 -> +0.20/+0.24, g10_20 +2.46 -> +0.89) + 14:45~14:57 new low 5382.1->5338.7 (-1.96 ATR) where MA10 failed to follow (14:51 u10=+0.41=23% peak, g10_20=+0.71, u20 decayed +2.18->+0.87; existing wave2_decay_exit/v1 missed because slow u35 lagged at +1.64..+1.74 and extension >0.65 ATR); (3) Macro 60m/s60m 11-19 13:00~11-25 14:00 Turtle Soup: after 11-23 09:30 swing low prev20L=5392.8, s60m 11-23 10:30~11-25 13:00 (10 bars) traced inverted-U dome arc (5405.6->5879.0->5435.6, arc5U->a2l5U->arc5D->a2l5D) spending 486pt before sweeping 5392.8 to 5338.7 (-0.46 ATR60m) at 14:00 and reclaiming 5486.6 on 11-26 09:30."
     },
     {
       "sample_id": "STR-V2-0012/S-0086",
@@ -286,6 +289,26 @@
       "triad": "10_20_35",
       "role": "zpj_fav32_hit_w1_shal (ut_m=+1.14, ut_s=+0.62, M3_DEEP_REV_W1)",
       "v3_tier": "T1_CORE (def=0, ma=7/8)"
+    },
+    {
+      "sample_id": "JM_3m_20261126_0906_0957_scaleup_10_20_35",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "3m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-26 09:06 ~ 2026-11-26 09:57 (MS3 @ 09:45, breakout @ 09:57)",
+      "role": "scale_upgrade_from_premature_5_10_20 (09:45 C=1444.3: pk_g10_20=1.22->0.92, g20_35=0.84, a2l_20=1, a2l_35=1, r2_20=0.997, flk=3, body=+1.20; peak 10:06 H=1462.3 +5.55 ATR, pre-peak MAE=-0.09 ATR; note D6 misfired uo/um=0.86 despite raw v20=0.165 > v35=0.111 > v60=0.082)",
+      "v3_tier": "T2_GOOD (def=1 ['D6_outer_stale'], ma=7/8)"
+    },
+    {
+      "sample_id": "JM_3m_20261126_1348_1439_scaleup_10_20_35",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "3m",
+      "dir": "long",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-26 13:48 ~ 2026-11-26 14:39 (MS3 @ 14:39)",
+      "role": "scale_upgrade_from_premature_5_10_20 (14:39 C=1456.4: v2 hit MS3 w=1, pk_g10_20=1.28->0.49, g20_35=0.99, a2l_20=1, r2_20=0.995, peak 14:57 H=1471.2 +4.63 ATR, pre-peak MAE=0.00 ATR; EXPOSES v3 BUG: D6 uo/um=0.92 misfired due to sqrt(60/20)=1.732 despite raw v20=0.131 > v35=0.096 > v60=0.070, plus D2 ut20=0.59<0.65 -> false T4_REJECT on 8/8 aligned winner)",
+      "v3_tier": "T4_REJECT (def=2 ['D2_mid_angle', 'D6_outer_stale'], ma=8/8 — v3 D6/D2 false reject)"
     }
   ],
   "blocked_misses": [
@@ -356,6 +379,50 @@
       "triad": "20_35_60",
       "reason": "ZPJ fav32 miss: upstream single_ma_s_fsm/v1 reached maxS=2 on 20_35_60 (maxS=1 on 5_10_20 & 10_20_35).",
       "v3_tier": "NO_V2_W1 (anchor_diag=T1_CORE, def=0, ma=7/8)"
+    },
+    {
+      "sample_id": "JM_5m_20261124_2210_to_1125_0900_intrend_5_10_20",
+      "symbol": "KQ.i@DCE.jm",
+      "tf": "5m",
+      "window": "2026-11-24 22:10 ~ 2026-11-25 09:00",
+      "kind": "in_trend_s_curve_5_10_20",
+      "blocked_reason": "v2/v3 require local mid MA10 is_a2l_m == True; at 2026-11-24 22:55 local MA10 was already is_line_m == True (fl_m_r2=0.998), while outer MA300 (= 30m MA50) held arc_to_line_up == 1 and 8/8 MA aligned; v1 hit MS3(w=1), single_ma_s_fsm(5)=S4(w=2), ret20=+10.63 ATR",
+      "added_date": "2026-11-25",
+      "source": "ZPJ discussion (route C candidate: in-trend S-curve)"
+    },
+    {
+      "sample_id": "JM_30m_20261119_1115_to_1124_2200_macro_20_35_arc50",
+      "symbol": "KQ.i@DCE.jm",
+      "tf": "30m",
+      "window": "2026-11-19 11:15 ~ 2026-11-24 22:00",
+      "kind": "macro_nonstandard_s_plus_arc50",
+      "blocked_reason": "30m 10-20 missed single_ma_s_fsm(10) S2 (max u_tilde_10=0.825 < 0.85) and 30m 20-35 deep retrace (g20_35 -2.10 -> +1.20 -> -0.01 -> +0.23, S20_S4=[]), while 30m MA50 turned arc_to_line_up == 1 cleanly from 2026-11-24 10:00..22:30 (matches 5m MA300 6:1)",
+      "added_date": "2026-11-25",
+      "source": "ZPJ discussion (cross-scale big-MA arc equivalence)"
+    },
+    {
+      "sample_id": "LC_10m_20261125_0910_to_1126_1050_scaleup_20_35_60",
+      "symbol": "KQ.i@GFEX.lc",
+      "tf": "10m",
+      "dir": "short",
+      "triad": "20_35_60",
+      "window": "2026-11-25 09:10 ~ 2026-11-26 11:20",
+      "kind": "scale_upgrade_s_curve_20_35_60",
+      "blocked_reason": "The failed 10-20-35 L-stall + 11-26 09:00~10:30 rebound to 84386 compressed g20_35 from +4.23 ATR down to +0.32 (10:50, S3, v3 anchor 0 defects) -> +0.02 (11:00) while MA60 held a2l_dn=1 (u60=+1.33..+1.67); 10:50 fwd MFE20=+5.19 ATR, MAE20=-0.23 ATR (83307->80086). single_ma_s_fsm(20) hit S4(w=1) at 11:20 (bar 8412), but v1/v2 missed MS3 because at bar 8411=8376+35 the 11-25 09:00 -4153pt gap bar dropped out of SMA35 window, dropping u35 (+1.48->+0.48..+0.60) and flipping MA35 line_dn/a2l_dn False at 11:20 while g20_35 grazed -0.10 ATR.",
+      "added_date": "2026-11-26",
+      "source": "ZPJ discussion (scale upgrade + SMA window drop-off artifact)"
+    },
+    {
+      "sample_id": "LC_30m_s30m_20261123_1000_to_1126_1115_macro_10_20_35_s3",
+      "symbol": "KQ.i@GFEX.lc",
+      "tf": "30m / s30m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "window": "2026-11-23 10:00 ~ 2026-11-26 11:15",
+      "kind": "macro_3to1_coupled_pullback_s3",
+      "blocked_reason": "3:1 macro counterpart of 10m 20-35-60: on both 30m (10:30..14:30) and UI 30分 s30m (10:45..14:45, incl. 11:15 plunge 83172->81575->80086), multi_ma_s_fsm v1/v2 held MS2_CORRIDOR_PULLBACK with MA20/MA35 both a2l_dn=1 (s30m 11:15 u10=+0.45, u20=+1.65, u35=+1.33, alpha10=+2.86, arc10_dn=1) and single_ma_s_fsm(10) held S3_PRE_TURN_ARC2, blocked from S4 solely because deceleration lasted dn_bars=3 < d_min=floor(0.45*10)=4.",
+      "added_date": "2026-11-26",
+      "source": "ZPJ discussion (macro FSM MS2+S3 background & d_min=4 boundary)"
     }
   ],
   "hard_negatives": [
@@ -506,6 +573,39 @@
       "label": "ZPJ_COUNTER_LINE_PULLBACK_DANGER",
       "note": "Dangerous counter-line pullback: MA20 dropped monotonically for 10 bars (ut20<0, min -0.43), fired scan_ma_line L_DN 5 times (22:45, 09:00, 09:30, 10:30, 10:45), broke fluency M3->M0, halved MA35 speed (+0.96->+0.42), and dead-crossed MA35 (g20-35: +1.52->-0.16). single_ma_s_fsm/v1 still lit S20u=4 at 11:15 (multi_ma_s_fsm/v2 correctly stayed 0). Verified on n=7,032: opp_LINE>=3 bars flips ret10/20 to -0.13/-0.13; min_ut_f<-0.70 drops to ret20=-0.23 (med -0.43, WR 44.1%) while 10/10 clean benchmarks stay >=-0.59.",
       "v3_tier": "NO_V2_W1 (anchor_diag=T4_REJECT, def=3, ma=8/8)"
+    },
+    {
+      "sample_id": "LC_10m_20261124_1450_to_1125_1440_l_stall_trap_10_20_35",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "10m",
+      "dir": "short",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-24 14:50 ~ 2026-11-25 14:40 (09:00~10:40 plunge + 10:40~14:40 L-stall)",
+      "label": "ZPJ_GAP_CLIMAX_L_STALL_DANGER",
+      "note": "After 11-25 09:00 single-bar -4153pt gap plunge (88530->84377, -7.62 pre-gap ATR) and push to 82718/82744 (10:40, u10=+2.46, g10_20=+3.55 ATR), price stalled horizontally for 13 bars (10:40 82744 -> 14:40 82172, net 0.77 ATR). multi_ma_s_fsm/v1 falsely fired MS3(w=1) at 13:30 (82487, while g10_20=+2.36 still mid-air and u20=+2.08, g20_35=+2.84->+4.23 climaxed), and Run48 live strategies shorted 10:40/14:30; at 14:30 (bar 8376+20) the 09:00 gap bar exited SMA20 causing u20 cliff (+2.33->+0.84->-0.17), followed by 11-26 09:00~10:30 rebound to 84386 (13:30 fwd ret10=-1.70, MAE20=-2.88 ATR; 14:30 MAE20=-3.77 ATR). Frozen v2/v3 emitted 0 MS3 signals (blocked at 13:30 by body=0.01<0.20, cpos=0.30<0.50; v3 anchor has D2 ut_m=2.08>=2.00).",
+      "v3_tier": "NO_V2_W1 (anchor_diag@13:30: D2_mid_angle ut_m=2.08, mid-air g_fm=2.36)"
+    },
+    {
+      "sample_id": "JM_3m_20261126_0903_0933_premature_5_10_20",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "3m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-26 09:03 ~ 2026-11-26 09:33 (v1 MS3 @ 09:30)",
+      "label": "ZPJ_SCALE_UPGRADE_TRAP_JM1",
+      "note": "Premature 5-10-20 inside 10-20-35 Stage-1: while MA5 decelerated (09:15..09:27 u5 +1.26->+0.12), MA10 was still accelerating away from MA20 (u10 +0.75->+0.97, raw_v10=0.261 = 1.61x raw_v20=0.162, g10_20 expanding +0.52->+1.14->+1.22 ATR) with a2l_10=False. v1 falsely fired MS3(w=1) at 09:30 (C=1444.3), followed by MA10's own pullback to 1439.8 at 09:45 (pre-peak MAE=-1.40 ATR, -1R stop) before 10-20-35 confirmed at the exact same price 1444.3. Frozen v2/v3 emitted 0 signals (blocked by a2l_10=False).",
+      "v3_tier": "NO_V2_W1 (blocked by v2 a2l_10=False)"
+    },
+    {
+      "sample_id": "JM_3m_20261126_1339_1421_premature_5_10_20",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "3m",
+      "dir": "long",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-26 13:39 ~ 2026-11-26 14:21 (S3 @ 14:21)",
+      "label": "ZPJ_SCALE_UPGRADE_TRAP_JM2",
+      "note": "Premature 5-10-20 inside 10-20-35 Stage-1: 5-10 never opened 1 ATR pocket (pk_g5_10=0.89<1.00), and while MA5 slowed (14:09..14:21 u5 +0.55->+0.05->+0.12), MA10 accelerated (u10 +0.53->+0.89, raw_v10=0.281 = 1.87x raw_v20=0.150 at 14:18) expanding g10_20 from +0.96 to +1.28 ATR (with MA20/35 barely crossed at 14:09). Dropped from 1458.0 (14:21) to 1452.1 (14:30, pre-peak MAE=-1.77 ATR, -1R stop) to form 10-20-35 MS3 at 14:39 (1456.4, MAE=0.00 ATR). Frozen v2/v3 emitted 0 signals.",
+      "v3_tier": "NO_V2_W1 (sf5 max S3 + pk_gfm=0.89<1.00)"
     }
   ]
 }

@@ -84,4 +84,55 @@
 3. 若发生疑似误杀或漏放，先在该池条目的 `v3_review` 字段登记原因，**不当场改阈值**；
 4. 同构问题攒满 `>= 5` 个样本后，统一升级 `v3.x` 并重跑 [`gate12_v3_audit.py`](gate12_v3_audit.py) 做 `Design_2025_2026` 全量 Gate 2 验真。
 
+---
+
+## 6. `v4` 几何斜率修正版（[`v4.py`](v4.py) · 修复 `D6` `sqrt` 尺度失真 + 全栈平行 `D2` + 因果时长）
+
+保持 `v1/v2/v3` 冻结不变，`v4` 基于 `JM 3m (09:45 / 14:39)` 与 `S-0624 / S-0628` 实证缺陷做两处无偏几何修正，并暴露时长特征供 `A` 体检：
+1. **`D6_outer_stale` 改用几何斜率比 `vo_vm`**：
+   - 原 `v3` 计算 $\tilde{u}_o / \tilde{u}_m = \sqrt{p_o / p_m} \cdot (v_o / v_m)$，对 `10-20-35` ($p_o=60, p_m=20$) 会把原始点数斜率比放大 $\sqrt{3} = 1.732$ 倍；`v4` 改为 $vo\_vm = (\text{sgn}\cdot v_o) / (\text{sgn}\cdot v_m)$（当 $\text{sgn}\cdot v_m > 10^{-9}$），当 $\tilde{u}_o \ge 0.15 \land vo\_vm \ge 0.85$ 时才触发 `D6`。
+2. **`D2_mid_angle` 全栈平行通道下限区分**：
+   - 当全 8 均线同向 $\ge 7/8$ 且慢线已推稳（$\tilde{u}_s \ge 0.40$）时，$d_{2,\text{lo}} = 0.50$（其余维持 $0.65$），触发条件 $\tilde{u}_m < d_{2,\text{lo}} \lor \tilde{u}_m \ge 2.00$。
+3. **新增因果输出字段**：`vo_vm`、$T_{01} = (i_{\max} - t_0)/f$、$T_{23} = (j - i_{\max})/f$、`ma_run_p` = `pos_streak_f[i_max] / f`。
+
+---
+
+## 7. 跨周期宏观背景自动扫描器（[`macro_tf_scanner.py`](macro_tf_scanner.py) · 路线 `B`）
+
+不额外发明跨周期公式，直接复跑单尺度 `v4` + `single_ma_s_fsm/v1` 到高一级已**收盘完成**的大周期 `macro_tf` 上（通过 `core_v1.timeline.build_macro_to_micro_map(..., enable_live_tail=True)` 严格只看 `macro_open + tf_sec <= micro_open` 的已收盘棒）：
+- **输出 5 态**：`0: M_UNAVAILABLE`｜`1: M_S_TURN_WINDOW`（`MS3` **或** `MS2 + S3`（`ARC_TO_LINE/LINE`）**或**活跃回踩 `t23_raw<=1.20 & u_m>=0.40 & u_s>=0.05`）｜`2: M_TREND_ORBIT`（`MS4` 或 `MS1 & ma_pos>=6`）｜`3: M_DECAY_OR_STALE`（`MS5` 或 `MA60 S2/S3 & u60>0.05 & u10<0.30`）｜`4: M_COUNTER_OR_IDLE`。
+
+---
+
+## 8. `v5` 局部点火精筛版（[`v5_ignition_refined.py`](v5_ignition_refined.py) · 进化 2 纯 `regimes/` 层）
+
+保持 `v1..v4` 与 `in_trend_s_fsm/v1` 冻结零改动，`v5` 将 `Run 196 V2` 的局部载体不减速 + 快线谷底真实加速拐头基因提取为 `M1` 点火精筛，直接作用于 `v4 (MS3 W1)` $\cup$ `in_trend (IT3)`：
+
+### 8.1 三选一数学刻画（选定 `M1`，记录 `M2/M3` 作对照）
+设三线组 `(f, m, s)`、`sgn in {+1, -1}`、单均线 `S` 弯状态机 `single_ma_s_fsm(f)` 给出的波段锚点 `(t0, imax)`（无效回退 `imax = max(5, t-f)`、`t0 = max(1, imax-f)`）：
+1. **`M1`（选定主方案 · 中线载体守稳 + 快线谷底真实反加速）**：
+   - 中线 3 根不骤失速：`dum3 = sgn * (km["v_tilde"][t] - km["v_tilde"][max(0, t-3)]) >= -0.02`
+   - 阶段 2 中/快分工锁：`role_drop = (max(sgn * vm[imax..t]) - min(sgn * vm[imax..t])) / max(max(sgn * vf[t0+1..t]) - min(sgn * vf[imax..t]), 1e-12*ATR_t) <= 0.55`
+   - 快线谷底真实重启：`duf_turn = uf[t] - min(uf[imax..t]) >= 0.25` 且 `duf_ratio = duf_turn / max(max(uf[t0..imax]), 1e-6) >= 0.16`
+   - `MA3` 前锋带头：`u3 = sgn * k3["v_tilde"][t] >= 0.15`
+2. **`M2`（未选对照 · `MA_m` 累计斜率二次拟合 `R2 >= 0.96 & c2/M(1) >= 0.0`）**：
+   - 拒选原因：成熟稳推中线（`JM 5m 22:55` / `JM 3m 14:39`）二次项接近 0 或微负，硬套会复刻 `V2` 盲区而非互补；代码同步保留 `passed_m2` 字段供 Gate-2 单变量消融直出。
+3. **`M3`（未选对照 · 触发单K实体扩展 `body_atr >= 0.45`）**：
+   - 拒选原因：防不住中线失速陷阱（漏过 `WB_br_10m_1450` `bd=0.45`），且误杀大/日内温和拐头（`S-0625`, `JM 5m 22:55`）。
+
+### 8.2 辅助门控 `eval_premature_5_10_20_guard`
+- 专抓 `5_10_20` 嵌套在 `MA10` 未弯完直线冲刺内的早熟信号：`(not is_a2l_10[j]) and rv10_atr > 0 and rv10_atr >= 1.50 * max(rv20_atr, 0) and g10_20[j] > g10_20[j-3]`（纯连续 OHLC，无日历/PnL）。
+
+---
+
+## 9. `v4` 温和缓起探针（[`gentle_v4_probe.py`](gentle_v4_probe.py) · 选项 A 拆路反证与非急刺三选一）
+
+因 `v5 M1` 对 `FSM_v4_NonV2` 给出负向筛选（`Tier_C_v4` `ret20=+0.0195` vs `Rejected +0.3092`），新增独立探针在不改动 `v4/v5` 前提下，提取 `M1` 5 项原子开关并检验 3 种“中线不失速 + 限制单棒刺穿”温和缓起刻画（`t` 为 `v4 MS3 W1` 触发棒，`c_vs_mf = sgn*(C-m_f)/ATR`, `body_atr = sgn*(C-O)/ATR`）：
+1. **`G1`（选定主刻画 · 守载体 + 抑刺穿/防过冲）**：`dum3 >= -0.02 & role_drop <= 0.55 & c_vs_mf <= 1.25 & u3 <= 0.90 & body_atr <= 1.25`。
+2. **`G2`（对照 2 · 纯温和拐头带宽）**：`dum3 >= -0.02 & duf_turn < 0.35 & u3 < 0.65`。
+3. **`G3`（对照 3 · `M1` 守载体补集）**：`dum3 >= -0.02 & (not passed_m1)`。
+
+
+
+
 
