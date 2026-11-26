@@ -74,5 +74,20 @@
       "module": "single_k",
       "reason": "上下影线差不多（rev/fwd=0.81 < 2.0 且 wick_fwd=0.109 > 0.08）"
     }
+  ],
+  "pending_samples": [
+    {
+      "id": "ZPJ_20261126_000852_15m_1400_1415_2bar",
+      "contract": "tianqin:SSE.000852",
+      "tf": "15m",
+      "window_start": "2026-11-26 14:00",
+      "window_end": "2026-11-26 14:15",
+      "dir": "short_context",
+      "label": "unresolved_pending_outcome",
+      "source": "ZPJ 2026-11-26 chat (no STR-V2 sample id)",
+      "invalidation": "<5456",
+      "confirm_candidate": "close>5542 and >15m MA20",
+      "note": "14:00阴线(O5508 L5463 C5476, -32) + 14:15下破新低5456后收回5503(+27, 接近前一根开盘5508)的2根K线危险组合；截点14:45收5531.84(15m MA20 5558.12)，尚未确认。"
+    }
   ]
 }
