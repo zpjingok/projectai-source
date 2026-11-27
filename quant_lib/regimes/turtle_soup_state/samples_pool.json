@@ -3,10 +3,52 @@
   "schema": "samples_pool/v1",
   "description": "Turtle Soup 流动性假突破收回状态机样本池（D-77 只增不删）。",
   "source_runs": [
-    "quant_lib/backtests/2026-11-25_206_scurve_v2_regimes_ma5060_tsoup_ag_explore"
+    "quant_lib/backtests/2026-11-25_206_scurve_v2_regimes_ma5060_tsoup_ag_explore",
+    "tianqin:SSE.000852"
   ],
   "positive_samples": [],
-  "missed_or_blocked_samples": [],
+  "missed_or_blocked_samples": [
+    {
+      "sample_id": "ZPJ_20261127_000852_15m_1118_1127_ts_reversal",
+      "contract": "tianqin:SSE.000852",
+      "tf": "15m",
+      "window_start": "2026-11-18 14:15",
+      "window_end": "2026-11-27 14:15",
+      "dir": "bull_reversal_vs_short",
+      "missed_by": "turtle_soup_state/v1 (0 hits on 2026-11-26; two_bar_k TB2 caught 11-26 14:15 reclaim=0.8568)",
+      "note": "118 bars drop 6144.68 (11-18 13:30) -> 5455.62 (11-26 14:15, -689.1 pts), then 2-day V-reversal to 5969.71 (11-27 13:45, +514.1 pts, 74.6% retrace; C_last=5921.70); 0 SC_evo2 events in entire drop."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_60m_1117_1126_ts_context",
+      "contract": "tianqin:SSE.000852",
+      "tf": "60m",
+      "window_start": "2026-11-17 14:00",
+      "window_end": "2026-11-26 14:00",
+      "dir": "bull_reversal_vs_short",
+      "missed_by": "turtle_soup_state/v1 (single_bar_only_age_low_reset; 0 hits after 11-17 14:00) & two_bar_k (multi-bar bottom)",
+      "note": "Leg1 6225.56 (11-17 11:00) -> 5541.97 (11-23 10:00, -683.6 pts) -> V-bounce anchor 5997.58 (11-24 09:00) -> Leg2 sweep 5455.62 (11-26 14:00, -769.9 total) -> 11-27 13:00 high 5969.71 (66.8% retrace); 0 SC_evo2 events."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_60m_1125_1126_multibar_sweep",
+      "contract": "tianqin:SSE.000852",
+      "tf": "60m",
+      "window_start": "2026-11-25 14:00",
+      "window_end": "2026-11-26 14:00",
+      "dir": "bull_reversal_vs_short",
+      "missed_by": "turtle_soup_state/v1 (5614 11-25 14:00 C=5541.6 < 5541.97 reset age_low=1 < 3; 6 bars spent below 5541.97)",
+      "note": "Multi-bar sweep probing 86.4 pts (12.6% of Leg1) below 11-23 low 5541.97 across 6 60m bars before 11-27 09:00 reclaim C=5600.1."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_120m_1117_1126_ts_context",
+      "contract": "tianqin:SSE.000852",
+      "tf": "120m",
+      "window_start": "2026-11-17 13:00",
+      "window_end": "2026-11-26 13:00",
+      "dir": "bull_reversal_vs_short",
+      "missed_by": "turtle_soup_state/v1 (4 120m bars probing below 5541.97; 0 hits after 11-19 10:00)",
+      "note": "Same two-leg non-S structure on 120m (6225.56 -> 5541.97 -> 5997.58 -> 5455.62 -> 5969.71, 66.8% retrace); 0 SC_evo2 events."
+    }
+  ],
   "hard_negative_samples": [
     {
       "sample_id": "inc:cand_scurve_v2_t1_5_10_20:KQ.i@CZCE.SH:15m:1795443300:short",
@@ -17,6 +59,16 @@
       "window_note": "2026-11-20 09:30 ~ 2026-11-23 11:00 swept prior lows then bounced",
       "role": "diagnostic_against_turtle_soup",
       "note": "s1=3 s2=5 stop=10t; sl_normal -1.20R at j+5; ZPJ flagged bottom Turtle Soup + slowing MA20/MA10"
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_15m_1118_1120_premature_ts_crash",
+      "contract": "tianqin:SSE.000852",
+      "tf": "15m",
+      "window_start": "2026-11-18 13:00",
+      "window_end": "2026-11-20 14:15",
+      "dir": "long",
+      "role": "counterexample_non_s_premature_bull_sweep",
+      "note": "During non-S Leg1 drop, turtle_soup_state/v1 fired 4 bull_sweep signals (11-18 13:00, 11-19 14:30, 11-20 13:15, 11-20 14:15; 120m 11-19 10:00), yet price crashed -390 pts more (5841 -> 5455.62). Proves 0-S single drop alone is insufficient without intermediate bounce anchor."
     }
   ]
 }
