@@ -6,7 +6,37 @@
     "quant_lib/backtests/2026-11-25_206_scurve_v2_regimes_ma5060_tsoup_ag_explore",
     "tianqin:SSE.000852"
   ],
-  "positive_samples": [],
+  "positive_samples": [
+    {
+      "sample_id": "ZPJ_20261127_000852_240m_1113_1126_nos_brk_danger",
+      "contract": "tianqin:SSE.000852",
+      "tf": "240m",
+      "window_start": "2026-11-13 12:00",
+      "window_end": "2026-11-26 12:00",
+      "dir": "bull_reversal_vs_short",
+      "missed_by": "turtle_soup_state/v2 (0 hits on 240m in 11-26~11-27 due to k35=81 looking back into Oct)",
+      "note": "ZPJ labeled positive ('这种我觉得算'): 19+ bars of unbroken C<MA20 & MA5<MA10 drop 6512.5->5542.0, V-bounce anchor 5542->5997.6, then 11-25 12:00~11-26 12:00 breakdown to 5455.6 with lower-wick rejection (0.48) at 11-26 12:00 & engulf reclaim C=5714.7 at 11-27 08:00."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_15m_1120_1123_brk_2bar_danger",
+      "contract": "tianqin:SSE.000852",
+      "tf": "15m",
+      "window_start": "2026-11-20 13:30",
+      "window_end": "2026-11-23 11:00",
+      "dir": "bull_reversal_vs_short",
+      "missed_by": "turtle_soup_state/v2 (0 F1/F2 hits at 11-23 10:45~11:00)",
+      "note": "ZPJ labeled positive breakout ('11-20 13:30~11-23 10:45 突破') + post-breakout danger K ('11-23 10:30~11:00'): dropped from shelf 5703.7 down to 5542.0, printed 10:45 TB1 strict engulf (C=5592.5) + 11:00 follow-through launching +455.6 pt V-snapback to 5997.6."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_15m_1126_1115_1415_brk_tb2_danger",
+      "contract": "tianqin:SSE.000852",
+      "tf": "15m",
+      "window_start": "2026-11-26 11:15",
+      "window_end": "2026-11-26 14:15",
+      "dir": "bull_reversal_vs_short",
+      "note": "ZPJ labeled positive breakout ('11-26 11:15~11-26 14:15 突破') + post-breakout danger K ('11-26 14:00~14:15'): broke shelf 5526.7 down to 5455.6, printed 14:15 TB2 sweep-reclaim (reclaim=0.86) launching +514.1 pt 2-day V-reversal."
+    }
+  ],
   "missed_or_blocked_samples": [
     {
       "sample_id": "ZPJ_20261127_000852_15m_1118_1127_ts_reversal",
@@ -69,6 +99,36 @@
       "dir": "long",
       "role": "counterexample_non_s_premature_bull_sweep",
       "note": "During non-S Leg1 drop, turtle_soup_state/v1 fired 4 bull_sweep signals (11-18 13:00, 11-19 14:30, 11-20 13:15, 11-20 14:15; 120m 11-19 10:00), yet price crashed -390 pts more (5841 -> 5455.62). Proves 0-S single drop alone is insufficient without intermediate bounce anchor."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_2d_0923_1116_healthy_scurve_not_ts",
+      "contract": "tianqin:SSE.000852",
+      "tf": "2d",
+      "window_start": "2026-09-23 00:00",
+      "window_end": "2026-11-16 00:00",
+      "dir": "bull_reversal_vs_short",
+      "role": "hard_negative_healthy_scurve_drop",
+      "note": "ZPJ labeled negative ('2d 2026-09-23~2026-11-16 就不算'): includes intermediate 11-04..11-10 MA5/MA10 S2 pullback and 11-12..11-16 fresh bearish S3 resumption; M10<M20 carrier age <=14 bars through 11-12 and no reversal K at 11-16. turtle_soup_state/v2 falsely fired F1/F2 at 2026-10-13."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_15m_1120_0930_1415_box_coil_not_danger",
+      "contract": "tianqin:SSE.000852",
+      "tf": "15m",
+      "window_start": "2026-11-20 09:30",
+      "window_end": "2026-11-20 14:15",
+      "dir": "bull_reversal_vs_short",
+      "role": "hard_negative_box_coiling_pre_breakout",
+      "note": "ZPJ labeled negative ('11-20 09:30~14:15 不算'): sideways shelf coiling [5703.7..5841.4] prior to breakdown (S2_SHELF_COILING, not S4 danger); v1 & v2 F3 falsely triggered inside this shelf."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_15m_1125_1030_1126_1330_box_coil_not_danger",
+      "contract": "tianqin:SSE.000852",
+      "tf": "15m",
+      "window_start": "2026-11-25 10:30",
+      "window_end": "2026-11-26 13:30",
+      "dir": "bull_reversal_vs_short",
+      "role": "hard_negative_box_coiling_pre_breakout",
+      "note": "ZPJ labeled negative ('11-25 10:30~11-26 13:30 不算'): descent into sideways shelf coiling [5526.7..5639.5] prior to 13:45 breakdown (S2_SHELF_COILING, not S4 danger); v2 F3 falsely fired at 11-26 09:45."
     }
   ]
 }

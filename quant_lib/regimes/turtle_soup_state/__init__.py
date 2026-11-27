@@ -10,3 +10,10 @@ from .v2 import (  # noqa: F401
     classify_turtle_soup_v2_for_side,
     precompute_turtle_soup_v2,
 )
+from .v3 import (  # noqa: F401
+    DANGER_ZONE_CLASSES,
+    V3_FORMULATIONS,
+    V3_STATES,
+    classify_ts_v3_for_entry,
+    precompute_turtle_soup_v3,
+)
