@@ -188,4 +188,23 @@
 - **样本入库与待选 `v2` 三刻画（未编码、零回测，待 ZPJ 拍板）**：已将上述 `4` 条漏例与 `1` 条 `11-18..20` 反例记入 [`quant_lib/regimes/turtle_soup_state/samples_pool.json`](../../quant_lib/regimes/turtle_soup_state/samples_pool.json)。若推进 `D-78` Gate 1+2：
   - `F1_VacuumSingleWaveSweep`：前置窗口 $W$ 内无 S 弯中继，分型低点 $L^*$ 形成后经历 $m \in [1, 8]$ 根下破（最大越界深度可控）并放量/强体站回 $L^*$ 上方；
   - `F2_TwoLegNonSTrap`：明确要求第 1 腿无 S 弯跌幅 $\ge 3\text{ATR}$、中间急弹收回 $\ge 30\%$ 形成摆动低点锚 $L^*$、二探微破 $L^*$ 不深于第 1 腿的 `25%` 并在 $1..8$ 棒内站回 $L^*$；
-  - `F3_MultiBarFractalSweep_Ctrl`（消融对照）：不限制前序有无 S 弯的纯分型多棒假破收回，用于定量证明“前序无 S 波动”究竟能把反抽期望提高多少。
+  - `F3_MultiBarFractalSweep_Ctrl`（消融对照）：不限制前序有无 S 弯的纯分型多棒假破收回，用于定量证明“前序无 S 波动”究竟能把反抽期望提高多少。（ZPJ 选定 `A`）
+
+---
+
+## 13. `Run 239`（`D-78` Gate 1+2）：`turtle_soup_state/v2`“久跌无 S 真空 + 多棒扫底”全市场体检结果（2026-11-26，零回测）
+- **产物与校验**：
+  - 状态机：[`quant_lib/regimes/turtle_soup_state/v2.py`](../../quant_lib/regimes/turtle_soup_state/v2.py)（`sha12=ccf0c9d5d1a3`, `test_v2 5/5 OK`, `core_v1 17/17 OK`），更新 [`FORMULA.md`](../../quant_lib/regimes/turtle_soup_state/FORMULA.md) & `__init__.py`。
+  - 实验目录：[`quant_lib/backtests/2026-11-26_239_turtle_soup_v2_nos_vacuum_gate12_ag_explore/report.md`](../../quant_lib/backtests/2026-11-26_239_turtle_soup_v2_nos_vacuum_gate12_ag_explore/report.md)（`PREREG.md`, `run239_turtle_soup_v2_nos_vacuum_gate12.py` `e5286d6b9411`, `result.json`, `samples_manifest.json`, `110.67s`, `report_num_verify=True`, `Design_2025_2026 ONLY` `15×8` `5m..1d`, `Val_Look=0, MT4_Look=0`）。
+- **Gate 1（`PASS`）与 4 项预登记裁决**：`Gate1=PASS` · `H_TS1=FAIL` · `H_TS2=FAIL` · `H_TS3=FAIL` · `H_TS4=FAIL`。
+- **关键数据与科学证伪结论**：
+  1. **Gate 1 多棒扫底修复通过**：`F1` 与 `F2` 同步精确捕获 `SSE.000852` `15m (11-26 14:45)`、`60m (11-26 10:00)`、`120m (11-27 08:00)`（旧 `V1` 全部为 `0`），且 `F2` 在 `15m 11-18~20` 与 `60m/120m 11-17~19` 第 1 腿单边下跌上 `0` 误触。
+  2. **全市场裸反转与“无 S 真空”假说均证伪**：
+     - `V1_SingleBar20`（`20,797t, dedup20 14,983t`）：`ret20=-0.1153R (h1 -0.0803 / h2 -0.1492, Δrand -0.1055R 0/20, Retr>=50% 45.79%)`
+     - `F3_NonF1`（短波或有 S 弯对照，`38,597t, dedup20 24,043t`）：`ret20=-0.0440R (h1 -0.0160 / h2 -0.0722, Δrand -0.0331R 2/20, Retr>=50% 60.65%, RetrMean 77.23%)`
+     - `F1_NoS_Kin`（`10,912t, dedup20 7,583t`）：`ret20=-0.0879R (h1 -0.1324 / h2 -0.0441, Δrand -0.0779R 0/20, Retr>=50% 42.16%, RetrMean 53.20%)`
+     - `F1_NoS_SCExact`（`15,078t, dedup20 9,842t`）：`ret20=-0.0771R (h1 -0.0364 / h2 -0.1160, Δrand -0.0484R 1/20, Retr>=50% 41.66%)`
+     - `F2_TwoLeg_NonSTrap`（`6,454t, dedup20 5,003t`）：`ret20=-0.0779R (h1 -0.0464 / h2 -0.1087, Δrand -0.0520R 2/20, Retr>=50% 45.55%, mae20 -2.9287)`（vs `F1_NonF2` `h2 +0.0272, mae20 -2.9310`）
+     - 分周期仅 **`1d` `F2`（`71t +0.7109R`）** 正向，而 `30m (-0.1915R)` / `60m (-0.4056R)` / `240m (-0.5403R)` 全线深亏。说明“久跌无 S”反而是强单边列车特征，不能靠它做多头/反转入场，也不能单靠它提高空间回吐率。
+  3. **对 `SC_evo2` 的逆向防追警示（`H_TS4`）**：`All_SC` (`2,913t`；注：脚本字符串 `"TIER_A"` 未匹配 `evo_tier`，导致 `Gold_Core=0`，仅 `All_SC` 有效）中 `F2_Against`（`138t +0.1026R, h1 +0.3627 / h2 -0.2670, dedup20 -0.0253R, WR 47.10%`）明显低于 `Neutral`（`2,775t +0.4309R`），远强于 `V1_Against`（`+0.4793R > +0.3992R`），但未满足双半段为负，不推荐进 Gate 3。
+- **下一步（待 ZPJ 拍板）**：归档止步 `turtle_soup_state/v2`（`D-77` 条件保留 `1d F2` 观察线索，不开 Gate 3），或仅在极小范围内测 `F2_Against` 作为持仓保护锁而非入场。

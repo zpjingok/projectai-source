@@ -5,3 +5,8 @@ from .v1 import (  # noqa: F401
     classify_turtle_soup_for_side,
     precompute_turtle_soup_masks,
 )
+from .v2 import (  # noqa: F401
+    V2_FORMULATIONS,
+    classify_turtle_soup_v2_for_side,
+    precompute_turtle_soup_v2,
+)
