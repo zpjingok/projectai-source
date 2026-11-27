@@ -1,0 +1,111 @@
+{
+  "run_id": 242,
+  "samples": [
+    "SSE.000852_60m_2026-11-18_0930_2026-11-26_1400 (post-cutoff motivational reference dissected in Run 241 Gate 1; zero post-cutoff bars loaded in Run 242)",
+    "SSE.000852_30m_2026-11-23_1000_2026-11-25_1430 (MA20 non-suppression hollow drop -> v4 F2)",
+    "SSE.000852_120m_2026-11-16_0930_2026-11-25_0930 (MA5 single-spoon -> v4 F1 falsification control M6)"
+  ],
+  "judgments": [],
+  "verdicts": {
+    "H_A_Evo2_Gate3": "FAIL",
+    "H_A_pass_models": [],
+    "H_A_details": {
+      "M1_V2_SameF2": {
+        "step3a_pass": false,
+        "step3b_pass": false,
+        "overall_pass": false
+      },
+      "M2_V2_AsymHTF_F2": {
+        "step3a_pass": false,
+        "step3b_pass": false,
+        "overall_pass": false
+      },
+      "M3_V2_Full_V4F2": {
+        "step3a_pass": false,
+        "step3b_pass": false,
+        "overall_pass": false
+      },
+      "M4_V2_Run240_V3S4": {
+        "step3a_pass": false,
+        "step3b_pass": false,
+        "overall_pass": false
+      },
+      "M5_V2_Synergy_F2_V3S4": {
+        "step3a_pass": false,
+        "step3b_pass": false,
+        "overall_pass": false
+      },
+      "M6_Ctrl_PureF1_L4Ban": {
+        "step3a_pass": false,
+        "step3b_pass": false,
+        "overall_pass": false
+      }
+    },
+    "H_B_TrendK_SubStrategy": "FAIL",
+    "H_B_pass_configs": [],
+    "H_B_details": {
+      "All_15m_1d|StepBE_No48|TK2_SameL2_NoF2": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "All_15m_1d|StepBE_No48|TK3_DualOrbit_NoF2": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "All_15m_1d|StepBE_No48|TK4_DualOrbit_CleanAll": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "All_15m_1d|Wait3R_SD2|TK2_SameL2_NoF2": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "All_15m_1d|Wait3R_SD2|TK3_DualOrbit_NoF2": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "All_15m_1d|Wait3R_SD2|TK4_DualOrbit_CleanAll": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "Swing_60m_1d|StepBE_No48|TK2_SameL2_NoF2": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "Swing_60m_1d|StepBE_No48|TK3_DualOrbit_NoF2": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "Swing_60m_1d|StepBE_No48|TK4_DualOrbit_CleanAll": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "Swing_60m_1d|Wait3R_SD2|TK2_SameL2_NoF2": {
+        "profit_stability_pass": false,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "Swing_60m_1d|Wait3R_SD2|TK3_DualOrbit_NoF2": {
+        "profit_stability_pass": true,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      },
+      "Swing_60m_1d|Wait3R_SD2|TK4_DualOrbit_CleanAll": {
+        "profit_stability_pass": true,
+        "random_20seed_pass": false,
+        "overall_pass": false
+      }
+    }
+  },
+  "formula_entry": "Track A: scurve_evolved_v2 (9ce5cabe2cfb) + scurve_tier_routed_exit/v1 (08d62ae63ccb) + two_bar_k (9b218bded52a) + turtle_soup_state/v4 (86caa662e286) + turtle_soup_state/v3 (437b5c863449); Track B: kline_primitives/trend_k + turtle_soup_state/v4",
+  "review_queues": []
+}

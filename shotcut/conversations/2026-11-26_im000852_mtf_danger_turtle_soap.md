@@ -318,3 +318,33 @@
      - **但当价格杀到并突破前低 `L4` 时，若 `MA20` 已经跟上拐头压制（`A_Only`：`HTF F1 L4` 触发而本级 `F2` 未触发），`Gold_Core` 不仅不是陷阱，反而是 `+1.3465R`（`55t, WR 60.0%, h1 +1.6407 / h2 +1.1785`）的真突破肥尾大单**！唯有 `F1 ∩ F2`（单勺 + `MA20` 失压同时在场）才崩盘至 **`-1.4560R ~ -1.8631R`**。这直接证明：**ZPJ 提出的“`MA20` 没能早点拐头向下压制（`F2`）”才是区分“伪 S 破底陷阱”与“回调后真破位”的真正充要条件**，不能单凭前序有过 `MA5` 单勺就禁做破前低单。
   3. **好 K `TrendK`（`58,130t`）实证**：小周期裸跑扣 `2t` 为 `-0.0868R`；仅在大周期处于 `HTF L2_Orbit`（`24,771t +0.0234R` vs `HTF F1 L4 -0.2527R`）或 `1d` 本级 `L2_Orbit`（`370t +0.7239R` vs `SameBan -0.7032R`）时为正。
 - **下一步（待 ZPJ 拍板进 `D-78` Gate 3 沙盒）**：弃用纯 `F1 L4` 封杀，只保留经全市场双半段验证过关的 **`F2_MA20_NoSuppress_Hollow`**（同级 `L3∪L4` 禁开 + 跨级 `Gold_Core HTF_L4` 禁开 / `Tier_B HTF_L3` 禁开，可同台对比叠加 `Run 240 v3 S4` 尖端反转 K），挂载冻结 `cand_scurve_evo2_full_routed_v2` 进 **`D-78` Gate 3 真实成本账户沙盒回测**。
+
+---
+
+## 18. 2026-11-27 `Run 242`（ZPJ 拍板 `A+B` · `D-78` Gate 3 真实成本沙盒回测结案）
+
+- **实验目录与文件**：
+  - 预登记：[`PREREG.md`](../../quant_lib/backtests/2026-11-27_242_evo2_v4f2_gate3_and_trendk_orbit_ag_explore/PREREG.md)
+  - 回测脚本：[`run242_evo2_v4f2_gate3_and_trendk_orbit.py`](../../quant_lib/backtests/2026-11-27_242_evo2_v4f2_gate3_and_trendk_orbit_ag_explore/run242_evo2_v4f2_gate3_and_trendk_orbit.py)（`sha12=9cdf89d2b8c0`）
+  - 完整报告与数据：[`report.md`](../../quant_lib/backtests/2026-11-27_242_evo2_v4f2_gate3_and_trendk_orbit_ag_explore/report.md)、[`results.json`](../../quant_lib/backtests/2026-11-27_242_evo2_v4f2_gate3_and_trendk_orbit_ag_explore/results.json)
+  - 硬边界：`Design_2025_2026 ONLY`（`15` 品种 `611,001` 根 K, `Val_Look=0, MT4_Look=0`, `218.37s`, `report_num_verify=True`）；零 `MA100/175/300`；6 项冻结模块零改；基准 `V0=+328.18R` 与 `M0_Evo2_V2_Base=+361.34R`（`Gold_Cap8 +280.37R`, `IndepTF +708.97R`）全 `0.00R` 对账。
+
+- **双线裁决（如实结案，零凑参翻案）**：
+  1. **Track A（`Evo2 v2` × `v4 F2` & `v3 S4` Gate 3）= `FAIL`（保持 `cand_scurve_evo2_full_routed_v2` 冻结不动）**：
+     - **已证伪/废弃方案（标记 `[ABANDONED]`）**：
+       - `[ABANDONED]` 对 `Gold_Core` 启用同级 `SameF2`（误拦 `105t +63.75R`, `+0.6071R/t`, 砍伤 `9.1% Top5%` 长尾）或同级 `v3 S4`（误拦 `41t +13.73R`）；
+       - `[ABANDONED]` 对 `Tier_B`（首浪紧止损反转核）启用跨级 `HTF_F2 (L3∪L4)`（误拦 `86t +126.46R`, `+1.4705R/t`）；
+       - `[ABANDONED]` 纯单勺 `M6_Ctrl_PureF1_L4Ban`（误拦 `400t +163.97R`, `SplitBook_ShK1_Cap8` 跌至 `+328.80R [-32.54R]`）。
+     - **为什么 Gate 2 为负而 Gate 3 反转**：Gate 2 测无止损固定 `20` 棒 `ret20/ATR_14`（失败单可深套 `-3~-4 ATR`、成功单在 `20` 棒被截断）；Gate 3 真实交易有 `-1.0R` 硬止损封顶，且 `Gold_Core (Wait3R+SD2)` 与 `Tier_B (0.5~1.0 ATR 紧止损)` 靠 `30%` 胜率的 `+5R~+15R` 肥尾盈利。
+     - **真实离场下仍存活的 3 个纯负期望窄格（归入 `D-77` 条件挂起池）**：
+       - `Gold_Core` 仅拦 **`HTF_F2_L4`（大周期 `MA20` 失压破前极值锚）**：拦 `62t` 亏 **`-16.51R`（`-0.2662R/t`）**，单核 `Gold_Cap8` 升至 **`+284.43R (+4.06R)`**、`SharedK1` 升至 **`+395.83R (+37.55R)`**、`SplitBook_Indep_Cap8` 升至 **`+415.02R (+42.49R)`**；
+       - `Tier_B` 仅拦 **同级 `SameF2`**（`32t -7.62R, -0.2380R/t`）与 **`v3 F1 S4_DANGER`**（`43t -13.43R, -0.3124R/t`；主要改善 `5m +6.74R / 10m +15.51R`）。
+  2. **Track B（`15m..1d` 好 K `TrendK` 轨道独立子策略）= `FAIL`**：
+     - **核心数字**：`Swing_60m_1d + Wait3R_SD2` 下，`TK3_DualOrbit_NoF2` 独立 `100万 Cap8` 赚 **`+76.88R 2t`（`590t, PF 1.17, MaxDD 18.11%`, `IndepTF +178.72R [H1 +155.22 / H2 +23.50]`, 与 `Evo2` 重合仅 `3.75%`）**，`TK4_DualOrbit_CleanAll` 独立 `Cap8` 赚 **`+88.66R 2t`（`538t, PF 1.22, MaxDD 19.55%`）**。
+     - **为什么判 `FAIL`（20 种子同门控同风险同离场随机照妖镜）**：在同一 `DualOrbit` 均线轨道门控与 `Wait3R_SD2` 离场下，随机入场均值为 `+0.1522R/t`（高于 `TK3` 的 `+0.1339R/t`，**`ΔRS = -0.0183R [8/20]`**；`TK4` **`ΔRS = -0.0907R [3/20]`**）——说明正收益几乎全部来自 **`v4 L2_Orbit` 均线平行轨道背景 + `Wait3R_SD2` 离场**，而等 `1~5` 根 `TrendK` 走完 `>=0.90 ATR` 箱体再追在 `60m/120m` 反而追高失分（仅 **`240m Wait3R_SD2` `+0.4329R/t, ΔRS=+0.2635R`** 与 **`30m` `ΔRS=+0.0760R`** 有正超额）。
+     - **`[ABANDONED]` 混享 `Evo2` 账户 `Cap_FreeBE=8`**：低均 R `TrendK` 子账本与 `M0_Evo2_V2_Base` 共享 `Cap8` 会挤占高均 R `S-Curve` 坑位，致账户净值降 `-97.76R ~ -266.41R`。
+
+- **下一步可选方向（待 ZPJ 拍板）**：
+  - **A（推荐）**：维持 `Evo2 v2`（`+361.34R`）预备役零改动前向观察；将 `v3/v4` 危险态转为**纯研究台/盘中预警标签**或仅针对上述跨核正交窄格（`Gold 仅禁 HTF_F2_L4` + `Tier_B 仅禁 SameF2 ∪ v3_S4`）在下一轮单独预登记验证，不硬塞全覆盖门控。
+  - **B**：针对 Track B 揭示的“**`v4 L2_Orbit` 轨道利润被 `TrendK` 追涨箱体吃掉**”现象，改测轨道内**浅回踩/双 K 假破顺接（`TB2_MA` / 微谷分型）**替代追涨型 `TrendK`（限 `30m..1d` 独立账本）。
+  - **C**：暂停国内 `Design` 上对 `Evo2` 门控的继续雕花，聚焦日常 `D-73` 预备役实盘前向信号复盘与新样本投喂。
