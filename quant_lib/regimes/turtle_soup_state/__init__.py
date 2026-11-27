@@ -17,3 +17,12 @@ from .v3 import (  # noqa: F401
     classify_ts_v3_for_entry,
     precompute_turtle_soup_v3,
 )
+from .v4 import (  # noqa: F401
+    MTF_ENTRY_CLASSES,
+    SAME_TF_ENTRY_CLASSES,
+    V4_FORMULATIONS,
+    V4_STATES,
+    classify_ts_v4_from_htf,
+    classify_ts_v4_same_tf,
+    precompute_turtle_soup_v4,
+)

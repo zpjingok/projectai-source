@@ -298,3 +298,23 @@
    - **小级别 `TF_c`（动态棒数比 $K_{\text{bars}} \in [4, 24]$）：`ALLOW_SUB_TF_TO_ANCHOR`**（允许小级别顺势吃回探 $L^*$ 的波段——解决 §1 过早看大周期危险踏空 `5m` `270` 点顺势段的问题）。
 3. **`L4_ANCHOR_SWEEP_DANGER`（价格逼近/刺破勺底锚点 $L^*$ 缓冲带，或叠加二次失速/尖端反转 K `ts_v3=S4`）**：
    - **同级别 `TF_p` + 所有下级 `TF_c`：`BAN_ALL_TF`**（全周期双向禁开新单——同时拦截 `60m 11-25 14:00~11-26 13:00` 4-bar K、`120m ConsecK_5B` 与 `5m/15m 11-26` 破底追空单）。
+
+---
+
+## 17. `Run 241`（`D-78` Gate 1+2 · A+B 同台实证）：Option B（`MA20` 失压空心回杀 `F2`）全面胜出 vs Option A（纯 `MA5` 单勺 `F1`）破底误杀证伪
+
+- **产物与校验**：
+  - 状态机：[`quant_lib/regimes/turtle_soup_state/v4.py`](../../quant_lib/regimes/turtle_soup_state/v4.py)（`sha12=86caa662e286`, `test_v2+v3+v4 15/15 OK`, `core_v1 17/17 OK`），同步更新 [`FORMULA.md`](../../quant_lib/regimes/turtle_soup_state/FORMULA.md) §4 与 `__init__.py`（`v1..v3` 及 `live_monitor/` 零改动）。
+  - 实验目录：[`quant_lib/backtests/2026-11-27_241_spoon_corridor_ma20_fsm_gate12_ag_explore/report.md`](../../quant_lib/backtests/2026-11-27_241_spoon_corridor_ma20_fsm_gate12_ag_explore/report.md)（`PREREG.md`, `run241_spoon_corridor_ma20_fsm_gate12.py` `6c4f17c70b22`, `result.json`, `samples_manifest.json`, `159.36s`, 仅运行 `1` 次零事后调参, `report_num_verify=True`, `Design_2025_2026 ONLY` `15×8` + `2d`, `Val_Look=0, MT4_Look=0`）。
+- **预登记裁决汇总**：`Gate 1=PASS` · **`H_V4_1=PASS (F2, F3)`** · `H_V4_2=FAIL` · `H_V4_3=FAIL` · `H_V4_4=FAIL`。
+- **核心数据与决定性科学发现（全部为扣 `2t` 真实滑点后 `ret20_2t`）**：
+  1. **Option B（`F2_MA20_NoSuppress_Hollow`：超拉 V 反穿 `MA20` 后回杀期 `MA20` 未拐头压制）在同级与跨级双双成立**：
+     - **同级别拦截（`H_V4_1 PASS`）**：`All_SC (2,913t, +0.2328R)` 中，`F2 L2_Orbit` (`2,071t`) 升至 **`+0.2903R`**（`h1 +0.3489 / h2 +0.2257, 20/20`），而 **`F2 SameBan_L3L4` (`171t`) 跌至 `-0.1860R`（`h1 -0.1522 / h2 -0.2144` 双半全负，`dedup20 -0.1609R`, `WR 41.52%`）**；分核看，`Gold_Core` (`133t -0.1886R [h1 -0.1202 / h2 -0.2368]`, 其中 `L3 -0.4818R` / `L4 -0.0486R`) 与 `Tier_B` (`38t -0.1770R [h1 -0.2288 / h2 -0.0977]`) **无一例外全部双半段亏损**。
+     - **跨级别非对称走廊律在 `HTF F2` 上完美重现（而预登记押在 `F1` 上故判 `H_V4_3 FAIL`）**：
+       - 对下级 **`Gold_Core`**：当大周期处于 `F2 L3`（空心回探前低上方走廊）时，小级别 `Gold_Core` 放行 **`142t +0.2118R`（`h1 +0.0697 / h2 +0.3755, WR 54.23%`）稳赚**；**一旦大周期抵达/刺破勺底前低进入 `F2 L4`，小级别 `Gold_Core` 暴跌至 `83t -0.5349R`（`h1 -0.8489 / h2 -0.3477, dedup20 -0.4556R`）**！
+       - 对下级 **`Tier_B`**：因本身缺乏顺势骨架，在大周期 `F2 L3` 内即巨亏 **`83t -0.6505R`（`h1 -0.7146 / h2 -0.5880`）**。
+  2. **Option A（纯 `F1_SingleSpoon_Corridor` 不看 `MA20` 是否恢复压制）在 `L4` 破前低处的重大反例证伪**：
+     - 同级别在单勺后未到前低的 `F1 L3` 期开仓确实亏损（`Gold_Core 73t -0.3315R, dedup20 -0.5690R`）；
+     - **但当价格杀到并突破前低 `L4` 时，若 `MA20` 已经跟上拐头压制（`A_Only`：`HTF F1 L4` 触发而本级 `F2` 未触发），`Gold_Core` 不仅不是陷阱，反而是 `+1.3465R`（`55t, WR 60.0%, h1 +1.6407 / h2 +1.1785`）的真突破肥尾大单**！唯有 `F1 ∩ F2`（单勺 + `MA20` 失压同时在场）才崩盘至 **`-1.4560R ~ -1.8631R`**。这直接证明：**ZPJ 提出的“`MA20` 没能早点拐头向下压制（`F2`）”才是区分“伪 S 破底陷阱”与“回调后真破位”的真正充要条件**，不能单凭前序有过 `MA5` 单勺就禁做破前低单。
+  3. **好 K `TrendK`（`58,130t`）实证**：小周期裸跑扣 `2t` 为 `-0.0868R`；仅在大周期处于 `HTF L2_Orbit`（`24,771t +0.0234R` vs `HTF F1 L4 -0.2527R`）或 `1d` 本级 `L2_Orbit`（`370t +0.7239R` vs `SameBan -0.7032R`）时为正。
+- **下一步（待 ZPJ 拍板进 `D-78` Gate 3 沙盒）**：弃用纯 `F1 L4` 封杀，只保留经全市场双半段验证过关的 **`F2_MA20_NoSuppress_Hollow`**（同级 `L3∪L4` 禁开 + 跨级 `Gold_Core HTF_L4` 禁开 / `Tier_B HTF_L3` 禁开，可同台对比叠加 `Run 240 v3 S4` 尖端反转 K），挂载冻结 `cand_scurve_evo2_full_routed_v2` 进 **`D-78` Gate 3 真实成本账户沙盒回测**。

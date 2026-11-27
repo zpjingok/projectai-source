@@ -1,0 +1,48 @@
+{
+  "run_id": "241",
+  "formula_entry": "quant_lib/regimes/turtle_soup_state/v4.py",
+  "formula_sha12": "86caa662e286",
+  "positive_samples": [
+    "ZPJ_20261127_000852_240m_1113_1126_nos_brk_danger",
+    "ZPJ_20261127_000852_15m_1120_1123_brk_2bar_danger",
+    "ZPJ_20261127_000852_15m_1126_1115_1415_brk_tb2_danger",
+    "ZPJ_20261127_000852_s60m_1116_1126_climax_spoon_fakes_trap",
+    "ZPJ_20261127_000852_30m_1123_1125_v_snapback_ma20_nosuppress",
+    "ZPJ_20261127_000852_1d_1120_1126_htf_ma5_k_danger_bg",
+    "ZPJ_20261127_000852_s120m_1116_1125_single_spoon_mtf_asymmetry"
+  ],
+  "hard_negative_samples": [
+    "inc:cand_scurve_v2_t1_5_10_20:KQ.i@CZCE.SH:15m:1795443300:short",
+    "ZPJ_20261127_000852_15m_1118_1120_premature_ts_crash",
+    "ZPJ_20261127_000852_2d_0923_1116_healthy_scurve_not_ts",
+    "ZPJ_20261127_000852_15m_1120_0930_1415_box_coil_not_danger",
+    "ZPJ_20261127_000852_15m_1125_1030_1126_1330_box_coil_not_danger",
+    "ZPJ_20261127_000852_1d_0924_1117_sufficient_pb_true_s_orbit"
+  ],
+  "judgments_jsonl": [],
+  "review_queues": [],
+  "gate1_result": {
+    "passed": true,
+    "s120m_f1_l3_corridor": [
+      "2026-11-24 13:00",
+      "2026-11-25 09:30"
+    ],
+    "s120m_f1_l4_sweep": [
+      "2026-11-25 13:00",
+      "2026-11-26 09:30",
+      "2026-11-26 13:00"
+    ],
+    "m30_f2_early_false_alarms": [],
+    "m30_f2_hollow_l3_count": 6,
+    "m30_f2_bottom_l4_bars": [
+      "2026-11-25 14:30",
+      "2026-11-26 09:30",
+      "2026-11-26 10:00",
+      "2026-11-26 10:30",
+      "2026-11-26 11:00",
+      "2026-11-26 13:00"
+    ],
+    "d1_1116_1119_all_l2_orbit": true,
+    "s60m_4bar_trap_all_l4": true
+  }
+}
