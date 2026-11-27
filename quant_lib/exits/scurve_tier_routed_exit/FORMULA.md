@@ -41,3 +41,33 @@ Gate 2（`F-171`）发现 `Tier_B` 信号入场后 `10 -> 20` 棒净增量仅 `r
 
 ## 4. 未入选数学刻画（按宪法记入档案）
 - **`SD3_SpreadLeadLagDiv`（双线间距领滞背离）**：以 $g_{5,10} = (\text{MA}_{10} - \text{MA}_5)/\text{ATR}$ 在二段新高时扩大但 `ut_10` 下降为触发条件。**未选原因（反例实证）**：`S-0746` `14:51~14:57` 时 `g510` 因 `MA5` 跟随价格急跌而 `MA10` 滞后，反而单调放大（`+0.51 -> +0.82`），无法区分健康加速与 `MA10` 失速，必须直接测量 $\text{MA}_{10}$ 自身相对其持仓峰值的衰减率 $u_{\text{tilde},10}/\hat{u}_{10}$。
+
+---
+
+## 5. `v2` 新增：`Wait3R` 尖刺护栏与扣抵拐头离场（`Run 230` 正交开关 `wick_shield`）
+
+针对实盘观察 [`inc:cand_scurve_evo2_gold_ait_5m_2d:KQ.i@SHFE.sn:10m:1795602600:short`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/exits/scurve_tier_routed_exit/samples_pool.json)（`bh=15` 夜盘 `4576` 点深下影尖刺将 `Wait3R` `3*ATR` 吊灯拉至距收盘仅 `0.42R`，导致 `bh=17` 在 `MA3 <= MA5`、`u20=+1.33` 时过早被打掉），在保留 [`v1.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/exits/scurve_tier_routed_exit/v1.py) 冻结零改动前提下，于 [`v2.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/exits/scurve_tier_routed_exit/v2.py) 扩展正交参数 `wick_shield`（与 `policy` 解耦，可分别叠加于 `Base` 与 `SD2_StallDiv_Ratchet`）。
+
+### 5.1 新增共享变量与趋势未破子条件
+- 收盘顺向最大浮盈：$F^{\text{close}}_{\max, i} = \max_{j < u \le i}(C^{(0)}_u - C^{(0)}_j)$。
+- **两类吊灯候选与 `MA10` 护栏上限**（仅当 $F_{\max, i} \ge 3.0 R$ 时生效）：
+  - 原版影线极值吊灯：$\text{cand}_{\text{hl}}(i) = C^{(0)}_j + F_{\max, i} - 3.0 \cdot \text{ATR}_{\text{eff}, i}$
+  - 收盘极值吊灯：$\text{cand}_{\text{cl}}(i) = C^{(0)}_j + F^{\text{close}}_{\max, i} - 3.0 \cdot \text{ATR}_{\text{eff}, i}$
+  - `MA10` 载体护栏上限：$M_{10}^{\text{cap}}(i) = \text{MA}_{10, i} - 2\,\text{tick}$
+- **三项趋势未破条件**：
+  - **`MA20` 稳定未失速 (`ma20_steady`)**：$u_{\text{tilde}, 20}(i) > 0 \ \land\ u_{\text{tilde}, 20}(i) \ge 0.50 \cdot \max(\hat{u}_{20}(i), 0)$（例如 `SN 10m bh=15..30` 恒成立，而 `JM 5m bh=28..29` 因 `u20` 从 `+1.74` 跌至 `+0.73` 自动 `False`）。
+  - **短线均线未逆叉 (`ma35_ok`)**：$\text{MA}_{3, i} \ge \text{MA}_{5, i}$。
+  - **未触 `MA10` 扣抵拐头点 (`ded10_ok`)**：$i \ge 9 \ \land\ C^{(0)}_i > C^{(0)}_{i-9} \ \land\ u_{\text{tilde}, 10}(i) > 0$（由精确恒等式 $\text{MA}_{10}[i+1]-\text{MA}_{10}[i] = (C[i+1]-C[i-9])/10$ 直接得出，下一根收盘只要停在 $C[i-9]$ 内侧则 `MA10` 绝不拐头）。
+
+### 5.2 七种 `WICK_SHIELD_MODES` 与配对隔离锁
+| 模式 | 数学定义 | 白话含义 | 潜在误判边界 |
+|---|---|---|---|
+| `NONE` | $\text{cand}_{\text{sl}} = \text{cand}_{\text{hl}}$ | 与 `v1.py` 完全一致的基准吊灯 | 单根尖刺极易把吊灯拉到均线内侧扫损 |
+| `WS0_CloseUncond`（简单无条件对照） | $\text{cand}_{\text{sl}} = \text{cand}_{\text{cl}}$ | 全程不看影线极值、仅按最高/最低收盘价算 `3*ATR` 吊灯 | 快推段少了影线高点缓冲，极端反转时可能少锁 `0.2~0.3R` |
+| `WS1a_Close_MA35`（刻画 1A） | $\text{cand}_{\text{cl}}$ if $(\text{ma20\_steady} \land \text{ma35\_ok})$ else $\text{cand}_{\text{hl}}$ | `MA20` 稳健且 `MA3/5` 未逆叉时用收盘吊灯忽略虚破毛刺；否则恢复影线吊灯 | `MA3/5` 偏快，横盘小抖动即还原 |
+| `WS1b_Close_Ded10`（刻画 1B） | $\text{cand}_{\text{cl}}$ if $(\text{ma20\_steady} \land \text{ded10\_ok})$ else $\text{cand}_{\text{hl}}$ | `MA20` 稳健且现价仍处于 `MA10` 扣抵拐头安全侧（$C>C[i-9]$）时用收盘吊灯 | 陡跌远超 $C[i-9]$ 时抗反抽空间较宽 |
+| `WS2a_MA10Cap_MA35`（刻画 2A） | $\min(\text{cand}_{\text{hl}}, M_{10}^{\text{cap}})$ if $(\text{ma20\_steady} \land \text{ma35\_ok} \land \text{cand}_{\text{hl}} > M_{10}^{\text{cap}})$ else $\text{cand}_{\text{hl}}$ | 仅当尖刺把 `Wait3R` 吊灯拉越 `MA10` 时把止损卡在 `MA10` 外侧 `2t`，常规趋势 `0` 干扰 | 若尖刺拉回幅度极深且后续不再下探，`M10^cap` 比 `cand_hl` 多让出一截回撤 |
+| `WS2b_MA10Cap_Ded10`（刻画 2B） | $\min(\text{cand}_{\text{hl}}, M_{10}^{\text{cap}})$ if $(\text{ma20\_steady} \land \text{ded10\_ok} \land \text{cand}_{\text{hl}} > M_{10}^{\text{cap}})$ else $\text{cand}_{\text{hl}}$ | 同 `WS2a`，改用 `MA10` 扣抵安全侧 `ded10_ok` 控制上限开关 | 同 `WS2a` |
+| `WS3_MA10Cap_BreakRatchet`（刻画 3） | `ma20_steady & (ma35_ok or ded10_ok)` 期间卡 `m10_cap` 并锁存 `had_spike_shield=True`；一旦触发双破 `not ma35_ok & not ded10_ok` 且净利，立即按近 2 根极值棘轮 $\max(\text{BE}_{\text{net}}, \min(L^{(0)}_{i-1}, L^{(0)}_i)-2\,\text{tick})$ | 盾牌护住尖刺后，一旦短线双指标同时破坏立刻紧缩两根锁盈（无需苦等 `bh>=20` 的 `SD2`） | 若紧接 `2` 根微震荡双破后继续主升可能被两根棘轮带出 |
+
+- **未触发零污染锁 (`had_ws_armed`)**：仅当某根 $F_{\max,i} \ge 3R$ 上 $\max(\text{cand}_{\text{sl}}, \text{cand}_{\text{hl}}) > \text{sl}_p$ 且 $\text{cand}_{\text{sl}} \ne \text{cand}_{\text{hl}}$ 时记 `had_ws_armed = True`；凡 `had_ws_armed == False` 的交易路径与 `wick_shield="NONE"` 位级严格一致（`Unarmed ΔR == 0.0000R`）。

@@ -1,0 +1,157 @@
+{
+  "branch": "regimes/ma2035_orbit_fsm",
+  "schema": "samples_pool/v1",
+  "description": "MA20-MA35 平行轨道状态机与四层趋势叠加（50/60窄底 + 120/168窄底 + 35成轨/成S + 20-35成轨）及中途快S弯出入场样本池（D-77 累计只增）。",
+  "source_runs": [
+    "quant_lib/backtests/2026-11-27_245_ma2035_orbit_and_4layer_stack_gate12_ag_explore",
+    "quant_lib/backtests/2026-11-27_246_midtrend_orbit_stack_gate3_exit_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0015/S-0001",
+      "contract": "KQ.i@SHFE.sp",
+      "tf": "120m",
+      "dir": "short",
+      "window_chart_time": "2026-09-30 10:00 ~ 2026-10-28 08:00",
+      "exit_window": "2026-10-28 12:00 ~ 2026-10-28 20:00",
+      "scale_bucket": "T3_dual_floor_50_60_and_120_168_with_20_35_orbit",
+      "role": "silk_parallel_orbit_with_fast_ma5_ma10_midtrend_waves",
+      "note": "ZPJ 2026-11-27 点名（88 根 20∩35）：20-35 于 09-30 先成轨，50/60 于 10-12 接力垫底，120/168 于 10-15 共同垫底；全程 g20_35>0 100%（中位 1.11 ATR），手标 4 轮 MA5/MA10 中继波段。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0002",
+      "contract": "KQ.i@SHFE.sp",
+      "tf": "60m",
+      "dir": "short",
+      "window_chart_time": "2026-09-29 09:00 ~ 2026-10-28 10:00",
+      "scale_bucket": "T3_dual_floor_50_60_and_120_168_with_20_35_orbit",
+      "role": "silk_parallel_orbit_60m_counterpart",
+      "note": "ZPJ 2026-11-27 点名（112 根 20∩35）：C<MA35 空头外轨驻留 100%，g20_35 中位 1.00 ATR，手标多段 MA3/MA5/MA10 顺势再入波段。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0003",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "60m",
+      "dir": "short",
+      "window_chart_time": "2026-09-16 11:00 ~ 2026-10-23 22:00",
+      "scale_bucket": "T3_dual_floor_50_60_and_120_168_with_20_35_orbit",
+      "role": "long_duration_148b_silk_orbit",
+      "note": "ZPJ 2026-11-27 点名（148 根 20∩35）：50/60 窄底 98% 同步，120/168 后半程共同垫底，g20_35>0 100%（中位 1.19 ATR）。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0004",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "1m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 22:08 ~ 2026-11-06 00:04",
+      "exit_window": "2026-11-06 00:06 ~ 2026-11-06 00:09",
+      "scale_bucket": "T3_early_pinch_then_dual_floor_orbit_and_rail_break_exit",
+      "role": "early_pinch_hold_then_93b_orbit_with_5_fast_waves_and_rail_break_exit",
+      "note": "ZPJ 2026-11-27 点名（117 根）：22:18~22:29 初段回踩 50/60 垫底微粘合（g20_35=-0.25 ATR，O3 承接），22:32~00:04 走出 93 根宽轨道（中位 1.92 ATR）含 5 轮手标 MA3/5/10 波段，00:06~00:09 破 MA20 且 u20 转负精准对应 exit_candles。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0010",
+      "contract": "KQ.i@DCE.lh",
+      "tf": "120m",
+      "dir": "short",
+      "window_chart_time": "2026-09-14 14:00 ~ 2026-10-22 08:00",
+      "scale_bucket": "T3_dual_floor_50_60_and_120_168_with_20_35_orbit",
+      "role": "zero_braid_linear_orbit_with_4_fast_waves",
+      "note": "ZPJ 2026-11-27 点名（86 根）：E20=1.000, E35=1.000，g20_35 最小 0.69 / 中位 1.45 ATR，手标 4 轮 MA3/5/10 顺势波段。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0405",
+      "contract": "KQ.i@SHFE.br",
+      "tf": "10m",
+      "dir": "long",
+      "window_chart_time": "2026-11-12 09:00 ~ 2026-11-13 22:30",
+      "exit_window": "2026-11-13 21:00 ~ 2026-11-13 21:40",
+      "scale_bucket": "T2_single_floor_50_60_strend_to_20_35_orbit_evolution",
+      "role": "ma35_50_60_strend_evolving_into_20_35_orbit_then_climax_exit",
+      "note": "ZPJ 详注标杆：先走 35-50-60 strend，再演变为 20-35-50-60-120 趋势轨道（50/60 激活 99%），在趋势中抓小 MA strend + 好 K；末端 dc35=+5.16 ATR 触发超伸失速离场。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0506",
+      "contract": "KQ.i@SHFE.ni",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-17 21:06 ~ 2026-11-17 22:57",
+      "scale_bucket": "T2_single_floor_50_60_rainbow_orbit",
+      "role": "rainbow_orbit_never_touching_ma20_with_ma5_ma10_goodk",
+      "note": "ZPJ 详注彩虹顺势标杆：21:30 起成轨（C>MA20 100%，probe<=MA20 0%），21:39 与 22:21 两处底分型右根破紧邻顶分型贯穿拉动 MA5+MA10，与 S_MA5 拐点分秒不差。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0694",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "s120m",
+      "dir": "short",
+      "window_chart_time": "2026-09-16 09:00 ~ 2026-10-29 09:00",
+      "scale_bucket": "T2_to_T3_rainbow_orbit",
+      "role": "session_120m_rainbow_orbit",
+      "note": "ZPJ 2026-11-27 点名（74 根）：成轨后 C<MA20 100%，g20_35 中位 1.55 ATR，50/60 窄底中后段持续托压。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0698",
+      "contract": "KQ.i@DCE.p",
+      "tf": "15m",
+      "dir": "short",
+      "window_chart_time": "2026-11-16 13:45 ~ 2026-11-19 13:30",
+      "scale_bucket": "T2_single_floor_50_60_counter_120_168",
+      "role": "single_50_60_floor_20_35_orbit_without_120_168",
+      "note": "ZPJ 2026-11-27 点名（69 根）：120/168 尚未空头顺排（g120_168<0），纯靠 50/60 窄底 + 35 + 20-35 轨道走完 62 根顺畅下跌，结束后 4 根内破 MA20。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0709",
+      "contract": "KQ.i@DCE.jm",
+      "tf": "s60m",
+      "dir": "long",
+      "window_chart_time": "2026-08-05 14:15 ~ 2026-08-25 10:00",
+      "scale_bucket": "T2_to_T3_progressive_relay_orbit",
+      "role": "progressive_20_35_then_50_60_then_120_168_orbit",
+      "note": "ZPJ 2026-11-27 点名（83 根）：08-05 20-35 先成轨 -> 08-06 50/60 垫底 -> 08-10 120/168 共同垫底，g20_35 中位 1.66 ATR，结束 7 根后破 MA20（早于 20x35 死叉 40 根）。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0754",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-27 10:18 ~ 2026-11-27 11:24",
+      "scale_bucket": "T1_to_T2_50_60_orbit_without_120_168",
+      "role": "smooth_glide_20_35_orbit_needing_sma10_sync_goodk",
+      "note": "ZPJ 2026-11-27 补充（23 根 20∩35）：g20_35>0 100%（中位 1.39 ATR），前 10 根 T1 先导、后 13 根 50/60 接力成 T2（120/168 未顺排 g=-0.93 ATR）；因滑行极度丝滑 SC_evo2 与 S_MA5 均 0 触发，由 S_MA10（MA5同向同步）+ 好K 于 11:00 精准命中。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0756",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "15m",
+      "dir": "short",
+      "window_chart_time": "2026-11-17 09:45 ~ 2026-11-21 00:45",
+      "scale_bucket": "T3_dual_floor_50_60_and_120_168_with_20_35_orbit",
+      "role": "176b_dual_narrow_floor_plus_64b_20_35_orbit_with_5060_micro_kiss",
+      "note": "ZPJ 2026-11-27 补充：外层 176 根（11-12 22:30~11-24 14:15）50/60+120/168 共同窄底，中段 64 根叠加 20-35 轨道；暴露 v1 在 11-18 00:15~13:30 因 50/60 极窄微吻（-0.06 ATR, ER=1.000）忽略活跃 120/168 窄底而误降 T1 的缺陷（v2 已修复），中途由 S_MA5+好K(11-18 14:15) 与 S_MA10+好K(11-19 23:15, 11-20 21:15) 接力覆盖。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0758",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "15m",
+      "dir": "short",
+      "window_chart_time": "2026-11-24 22:30 ~ 2026-11-25 23:45",
+      "exit_window": "2026-11-26 00:00",
+      "scale_bucket": "T2_single_floor_50_60_steep_orbit_to_v_smash_exit",
+      "role": "steep_20_35_orbit_climax_pause_immunity_and_violent_rail_break",
+      "note": "ZPJ 2026-11-27 补充（37 根 20∩35）：单层 50/60 垫底陡峭下跌轨道（dc35=3.15~4.94 ATR, E20=E35=1.000），暴露 v1 两处缺陷：① 途中小阳停顿误触 dec_climax 将 9/37 根打成 T5；② 末端 11-26 00:00 单根 -3.56 ATR 反抽直接跳回 O0 漏发 O4 破轨脉冲（均在 v2 修复），中途由 11-25 10:30 S_MA10(u5>0)+好K 命中。"
+    }
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": [
+    {
+      "sample_id": "STR-V2-0015/pre_trend_chop_9boxes",
+      "contract": "multi(ni/jm/SH/lc/p/sp)",
+      "tf": "10m/15m/s60m/s120m",
+      "dir": "neutral",
+      "scale_bucket": "4layer_stack_chop_suppression",
+      "role": "pre_trend_chop_false_positive_benchmark",
+      "note": "与 Run 244 同源 9 段启动前客观横盘箱体（645 根）：检验四层叠加（50/60 + 35 + 20-35）对单层 50/60 退窗假阳性的压缩率。"
+    }
+  ]
+}

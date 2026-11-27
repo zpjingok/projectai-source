@@ -2361,9 +2361,10 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 /* ZPJ 2026-11-09: chart toggles stacked (显示已标注 on top, 显示机器信号 below), right-aligned */
 .chart-overlay-toggles { position:absolute; z-index:8; right:12px; top:8px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; pointer-events:none; }
 .chart-overlay-toggles .saved-overlay-toggle { position:static; pointer-events:auto; }
-.topbar-goodk-toggle { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; color:#334155; font-size:8.5pt; font-weight:600; cursor:pointer; white-space:nowrap; user-select:none; }
-.topbar-goodk-toggle input { margin:0; cursor:pointer; }
-.topbar-goodk-toggle:has(input:checked) { background:#ecfeff; border-color:#06b6d4; color:#0e7490; }
+.topbar-incubator-picker { display:inline-flex; align-items:center; gap:5px; padding:3px 7px; border:1px solid var(--line); border-radius:6px; background:#fff; color:#334155; font-size:8.5pt; font-weight:600; white-space:nowrap; user-select:none; }
+.topbar-incubator-picker select { max-width:175px; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; outline:none; padding:0; }
+.topbar-incubator-picker.is-filtered { background:#eef2ff; border-color:#6366f1; color:#3730a3; }
+.topbar-incubator-picker.is-off { background:#f8fafc; color:#94a3b8; }
 /* 打开本地策略文件夹 now sits left of the 本地数据已连接 status */
 .session #topOpenStrategyFolderBtn { margin-right:10px; }
 /* Open in the workbench: top bar, right of 🧭 模型复盘, blue with white text */
@@ -2503,7 +2504,7 @@ span.evo-tf{display:inline-block}
 .stage-notes-foot{margin:6px 0 0}.stage-notes textarea{width:100%;box-sizing:border-box}
 .sample-label-focus{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:5px;background:#fff7ed;border:1px solid #fed7aa;font-size:9pt;color:#9a3412}
 
-/* 复制时间（ZPJ 2026-11-15）：右键「复制时间」；不开工具时 Shift + 拖动框出一段，松手复制起止时间 */
+/* 复制时间（ZPJ 2026-11-15）：右键「复制时间」；不开工具时 Command + 拖动框出一段，松手复制起止时间 */
 .copy-time-band{position:absolute;top:0;bottom:0;z-index:6;pointer-events:none;background:rgba(37,99,235,.12);border-left:1px dashed rgba(37,99,235,.7);border-right:1px dashed rgba(37,99,235,.7)}
 .copy-time-band::after{content:attr(data-label);position:absolute;top:6px;left:4px;white-space:nowrap;padding:1px 5px;border-radius:4px;background:rgba(37,99,235,.9);color:#fff;font-size:11px}
 .context-menu .context-copy-time{font-weight:600;color:#1d4ed8;border-bottom:1px solid var(--line)}
@@ -2660,6 +2661,11 @@ span.evo-tf{display:inline-block}
 .pl-badge { display:inline-block; margin-left:4px; padding:0 5px; border-radius:999px; font-size:7.5pt; font-weight:600; vertical-align:middle; }
 .pl-badge-main { background:#dbeafe; color:#1d4ed8; }
 .pl-badge-shadow { background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; }
+.pl-badge-inc { background:#eef2ff; color:#4338ca; border:1px solid #c7d2fe; }
+.pl-badge-inc-exit { background:#fdf2f8; color:#be185d; border:1px solid #fbcfe8; }
+.pl-badge-inc-box { background:#ecfeff; color:#0e7490; border:1px solid #a5f3fc; }
+.pl-ov-source-switch { display:inline-flex; gap:4px; margin-left:8px; vertical-align:middle; }
+.pl-ov-source-switch .lm-subtab-btn[data-pl-ov-source="incubator"].active { background:#4f46e5; border-color:#4f46e5; color:#fff; }
 .pl-portfolios summary, .pl-breakdown-details summary, .pl-incubator summary { cursor:pointer; user-select:none; }
 .pl-incubator { border-left:3px solid #6366f1 !important; }
 .pl-inc-board-btn { margin-left:8px; font-size:8.5pt; padding:1px 8px; }

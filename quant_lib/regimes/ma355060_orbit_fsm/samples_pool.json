@@ -115,7 +115,35 @@
       "note": "Coking coal V-reversal guarded by bias_max=3.00, followed by 100.0% State B coverage."
     }
   ],
-  "missed_or_blocked_samples": [],
+  "missed_or_blocked_samples": [
+    {
+      "sample_id": "WIN:KQ.i@CZCE.SH:30m_s30m:2026-03-03_1045__2026-03-05_0900:long",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "30m/s30m",
+      "dir": "long",
+      "scale_bucket": "35_50_60",
+      "blocked_reason": "Rigid triad G(35,50) > G(50,60) > 0 and Z35 >= 0.55 blocked all 22 bars (0/22) during 50/60 pinched turn (-0.16 -> +0.15 ATR) and MA35 pullback cushion (Z35=0.05..0.44); addressed by decoupled twin_ma_floor_fsm/v1.",
+      "added_at": "2026-11-27"
+    },
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:1m:2026-11-27_1009__1325:long",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "1m",
+      "dir": "long",
+      "scale_bucket": "35_50_60",
+      "blocked_reason": "Dropped out across 64/107 bars whenever pullback onto MA35 temporarily compressed G(35,50) <= G(50,60) despite continuous 50/60 & 60/120 rising support.",
+      "added_at": "2026-11-27"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:60m_s60m:2025-10-16_1000__2025-10-23_1115:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "60m/s60m",
+      "dir": "long",
+      "scale_bucket": "35_50_60",
+      "blocked_reason": "Pinched 50/60 (-0.03..+0.11 ATR) and steady grind Z50=0.42..0.51 < z_cruise(0.55) restricted B_Cruise to 4/22 bars on s60m.",
+      "added_at": "2026-11-27"
+    }
+  ],
   "hard_negative_samples": [
     {
       "sample_id": "STR-V2-0015/pre_trend_chop_9boxes",

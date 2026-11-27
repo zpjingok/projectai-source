@@ -994,18 +994,18 @@ def notify_strategy_events(
                         errors.append(f"{sig_id}: missing bot_token or chat_id")
                         continue
                     send_telegram_photo(bot_token, chat_id, png_path, caption)
-                seen_set.add(dedup_key)
-                if "P-G10m_StepBE_W25" in strategy_label:
-                    seen_set.add(f"影子·P-G10m_StepBE_W25|{sig_id}")
-                    seen_set.add(f"A2 ★ P-G10m_StepBE_W25|{sig_id}")
-                sent_list.append(sig_id)
+                    seen_set.add(dedup_key)
+                    if "P-G10m_StepBE_W25" in strategy_label:
+                        seen_set.add(f"影子·P-G10m_StepBE_W25|{sig_id}")
+                        seen_set.add(f"A2 ★ P-G10m_StepBE_W25|{sig_id}")
+                    sent_list.append(sig_id)
             except Exception as exc:
                 errors.append(f"{sig_id}: {exc}")
 
     _process(open_positions, False, opened_set, sent_open)
     _process(closed_positions, True, closed_set, sent_closed)
 
-    if sent_open or sent_closed or not state_path.is_file():
+    if not dry_run and (sent_open or sent_closed or not state_path.is_file()):
         _atomic_write_json(
             state_path,
             {

@@ -109,6 +109,9 @@ def sync_all_pairs_with_run_engine(
     *,
     lookback_bars: int | None = None,
     enable_live_tail: bool = True,
+    sync_shadow_ledgers: bool = True,
+    sync_incubator: bool = False,
+    active_incubator_ids: set[str] | list[str] | None = None,
 ) -> dict[str, Any]:
     """Execute the configured `run.py` strategy engine directly across all symbols and fractal pairs,
     preserving user review marks and writing snapshots, signals_index.json, and positions.json.
@@ -320,20 +323,26 @@ def sync_all_pairs_with_run_engine(
         print(f"[ShadowLedger] Warning: shadow exit ledger sync failed: {exc}", flush=True)
 
     # Update D-20 shadow strategy paper ledgers (P-G120 primary, P-H05, P-DRL + Cap-7 portfolios)
-    try:
-        update_shadow_strategy_ledgers(
-            config, ledger.state_dir, all_bars_cache, lookback_bars=lookback_bars
-        )
-    except Exception as exc:
-        print(f"[ShadowStrategyLedger] Warning: shadow strategy ledger sync failed: {exc}", flush=True)
+    if sync_shadow_ledgers:
+        try:
+            update_shadow_strategy_ledgers(
+                config, ledger.state_dir, all_bars_cache, lookback_bars=lookback_bars
+            )
+        except Exception as exc:
+            print(f"[ShadowStrategyLedger] Warning: shadow strategy ledger sync failed: {exc}", flush=True)
 
     # Update D-73 forward incubator plugin signals (isolated under state/incubator/)
-    try:
-        update_incubator_ledgers(
-            config, ledger.state_dir, all_bars_cache, lookback_bars=lookback_bars
-        )
-    except Exception as exc:
-        print(f"[Incubator] Warning: incubator ledger sync failed: {exc}", flush=True)
+    if sync_incubator:
+        try:
+            update_incubator_ledgers(
+                config,
+                ledger.state_dir,
+                all_bars_cache,
+                lookback_bars=lookback_bars,
+                active_strategy_ids=active_incubator_ids,
+            )
+        except Exception as exc:
+            print(f"[Incubator] Warning: incubator ledger sync failed: {exc}", flush=True)
 
     return {
         "run_folder": resolved_script,
@@ -540,6 +549,65 @@ def _dispatch_telegram_alerts(
         except Exception as exc:
             print(f"[TelegramNotifier] Warning: load shadow ledgers failed: {exc}", flush=True)
 
+    # D-73 forward incubator candidates alerting (e.g. cand_scurve_evo2_full_routed, cand_scurve_evo2_gold_ait_5m_2d)
+    incubator_allowed = (config or {}).get("telegram_incubator_strategies", [])
+    if incubator_allowed:
+        sym_map = {str(s.get("symbol")): str(s.get("name") or s.get("symbol")) for s in (config or {}).get("symbols", [])}
+        inc_dir = Path(state_dir) / "incubator"
+        for inc_sid in incubator_allowed:
+            inc_file = inc_dir / f"{inc_sid}.json"
+            if not inc_file.is_file():
+                continue
+            try:
+                inc_data = json.loads(inc_file.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            raw_label = str(inc_data.get("label") or inc_sid)
+            if "Evo2·全双核" in raw_label or "full_routed" in inc_sid:
+                inc_label = "🌱 预备役·Evo2全核路由"
+            elif "Evo2·纯趋势" in raw_label or "gold_ait" in inc_sid:
+                inc_label = "🌱 预备役·Evo2单核趋势"
+            else:
+                inc_label = f"🌱 预备役·{raw_label}"
+
+            open_list: list[dict[str, Any]] = []
+            closed_list: list[dict[str, Any]] = []
+            for sig in inc_data.get("signals", []):
+                if not sig.get("is_forward"):
+                    continue
+                m = sig.get("model") or {}
+                entry = sig.get("entry") or {}
+                res = sig.get("result") or {}
+                sym = str(sig.get("symbol") or "")
+                tf = str(sig.get("micro_tf") or "")
+                status = str(m.get("status") or "open").upper()
+                pos = {
+                    "symbol": sym,
+                    "name": sym_map.get(sym, sym),
+                    "micro_tf": tf,
+                    "macro_tf": tf,
+                    "direction": str(sig.get("direction") or "long"),
+                    "signal_id": str(sig.get("id") or ""),
+                    "signal_time": int(sig.get("signal_time") or 0),
+                    "entry_time": str(sig.get("trigger_dt") or ""),
+                    "signal_source_time": str(sig.get("trigger_dt") or ""),
+                    "entry_price": float(entry.get("price") or 0.0),
+                    "sl_price": float(entry.get("stop0") or 0.0),
+                    "risk_points": float(entry.get("risk") or 0.0),
+                    "exit_price": float(m["exit_price"]) if m.get("exit_price") is not None else None,
+                    "exit_time": int(m["exit_time"]) if m.get("exit_time") is not None else None,
+                    "exit_reason": str(m.get("reason") or "exit"),
+                    "exit_reason_cn": "吊灯保护离场" if "sl" in str(m.get("reason") or "") else str(m.get("reason") or "已平仓"),
+                    "bars_held": int(m.get("bars_held") or 0),
+                    "net_ret_r": float(res.get("net_2t_r") if res.get("net_2t_r") is not None else m.get("net_2t_r") or 0.0),
+                    "status": status,
+                }
+                if status == "CLOSED":
+                    closed_list.append(pos)
+                else:
+                    open_list.append(pos)
+            targets.append((inc_label, open_list, closed_list))
+
     for label, open_list, closed_list in targets:
         try:
             notify_res = notify_strategy_events(
@@ -593,6 +661,10 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
         cycle = 0
         last_signatures: dict[tuple[str, str], tuple[str, float, int]] = {}
         cached_sync_res: dict[str, Any] | None = None
+        shadow_interval = int(config.get("shadow_sync_interval_seconds", 900))
+        incubator_interval = int(config.get("incubator_sync_interval_seconds", 0))
+        last_shadow_sync_ts = 0.0
+        last_incubator_sync_ts = 0.0
         while True:
             cycle += 1
             t0 = time.perf_counter()
@@ -654,9 +726,25 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
                     api.wait_update(deadline=min(wake_deadline, time.time() + 1.0))
                 continue
 
+            now_ts = time.time()
+            active_incubator_list = list((config or {}).get("telegram_incubator_strategies") or [])
+            should_sync_shadow = (cycle == 1) or (shadow_interval > 0 and (now_ts - last_shadow_sync_ts >= shadow_interval))
+            should_sync_incubator = (cycle == 1 and incubator_interval > 0) or (incubator_interval > 0 and (now_ts - last_incubator_sync_ts >= incubator_interval))
+
             sync_res = sync_all_pairs_with_run_engine(
-                config, ledger, cycle_bars, lookback_bars=lookback_bars, enable_live_tail=True
+                config,
+                ledger,
+                cycle_bars,
+                lookback_bars=lookback_bars,
+                enable_live_tail=True,
+                sync_shadow_ledgers=should_sync_shadow,
+                sync_incubator=should_sync_incubator,
+                active_incubator_ids=active_incubator_list if active_incubator_list else None,
             )
+            if should_sync_shadow:
+                last_shadow_sync_ts = time.time()
+            if should_sync_incubator:
+                last_incubator_sync_ts = time.time()
             last_signatures = current_signatures
             cached_sync_res = sync_res
             for sig in sync_res["new_signals"]:
@@ -796,6 +884,10 @@ def run_local_live_monitor(
     cycle = 0
     last_signatures: dict[tuple[str, str], tuple[str, float, int]] = {}
     cached_sync_res: dict[str, Any] | None = None
+    shadow_interval = int(config.get("shadow_sync_interval_seconds", 900))
+    incubator_interval = int(config.get("incubator_sync_interval_seconds", 0))
+    last_shadow_sync_ts = 0.0
+    last_incubator_sync_ts = 0.0
 
     while True:
         cycle += 1
@@ -871,9 +963,25 @@ def run_local_live_monitor(
             continue
 
         try:
+            now_ts = time.time()
+            active_incubator_list = list((config or {}).get("telegram_incubator_strategies") or [])
+            should_sync_shadow = (cycle == 1) or (shadow_interval > 0 and (now_ts - last_shadow_sync_ts >= shadow_interval))
+            should_sync_incubator = (cycle == 1 and incubator_interval > 0) or (incubator_interval > 0 and (now_ts - last_incubator_sync_ts >= incubator_interval))
+
             sync_res = sync_all_pairs_with_run_engine(
-                config, ledger, cycle_bars, lookback_bars=lookback_bars, enable_live_tail=True
+                config,
+                ledger,
+                cycle_bars,
+                lookback_bars=lookback_bars,
+                enable_live_tail=True,
+                sync_shadow_ledgers=should_sync_shadow,
+                sync_incubator=should_sync_incubator,
+                active_incubator_ids=active_incubator_list if active_incubator_list else None,
             )
+            if should_sync_shadow:
+                last_shadow_sync_ts = time.time()
+            if should_sync_incubator:
+                last_incubator_sync_ts = time.time()
             last_signatures = current_signatures
             cached_sync_res = sync_res
             for sig in sync_res["new_signals"]:
@@ -934,9 +1042,15 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--sideways-filter", type=str, default=None, help="Override sideways_filter (e.g. 'F2_anti_chop')")
     parser.add_argument("--exit-mode", type=str, default=None, help="Override exit_mode (e.g. 'X1_mfe_decel')")
     parser.add_argument("--position-mode", type=str, default=None, help="Override position_mode (e.g. 'Safe_Pyramiding' or 'Single_Pos')")
+    parser.add_argument("--shadow-sync-interval", type=int, default=None, help="Seconds between full shadow strategy ledger syncs (default: 900s / 15m)")
+    parser.add_argument("--sync-incubator", action="store_true", help="Enable candidate incubator ledger evaluation in monitor loop")
     args = parser.parse_args(argv)
 
     config = load_monitor_config(args.config)
+    if args.shadow_sync_interval is not None:
+        config["shadow_sync_interval_seconds"] = args.shadow_sync_interval
+    if args.sync_incubator:
+        config["incubator_sync_interval_seconds"] = 3600
     lookback = int(args.lookback_bars if args.lookback_bars is not None else config.get("lookback_bars", 900))
     eng = config.setdefault("strategy_engine", {})
     if args.run:

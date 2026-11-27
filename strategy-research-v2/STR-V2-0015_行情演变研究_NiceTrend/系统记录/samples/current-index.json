@@ -2,8 +2,8 @@
   "schema": "continuous-sample-index/v1",
   "strategy_id": "STR-V2-0015",
   "storage_epoch": "4d1d3876dcd54f0d932836b63c7fbd12",
-  "refreshed_at": "2026-11-23T15:41:01.188662Z",
-  "sample_count": 47,
+  "refreshed_at": "2026-11-27T14:10:04.452780Z",
+  "sample_count": 51,
   "samples": [
     {
       "id": "S-0001",
@@ -2671,7 +2671,7 @@
     },
     {
       "id": "S-0700",
-      "revision": 1,
+      "revision": 2,
       "purpose": "evolution",
       "contract_id": "tianqin:KQ.i@DCE.p",
       "timeframe": "s60m",
@@ -2789,7 +2789,7 @@
     },
     {
       "id": "S-0709",
-      "revision": 1,
+      "revision": 5,
       "purpose": "evolution",
       "contract_id": "tianqin:KQ.i@DCE.jm",
       "timeframe": "s60m",
@@ -2816,9 +2816,206 @@
           "start_time": 1785939300,
           "end_time": 1788300000,
           "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-ff7ad50f-481e-4d48-bc03-2e8f8f867eb1",
+          "period": 20,
+          "start_time": 1785880800,
+          "end_time": 1787652000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-5a388702-98d6-4c50-8f9f-2ef9ce72cae9",
+          "period": 120,
+          "start_time": 1786371300,
+          "end_time": 1788429600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-e39526d2-abb9-4d42-8eaf-427e259ca63e",
+          "period": 168,
+          "start_time": 1786395600,
+          "end_time": 1788386400,
+          "semantic_role": "evolution_trend_ma"
         }
       ],
       "event_group": "STR-V2-0015/S-0709",
+      "linked_samples": [],
+      "pullback_end_points": [],
+      "entry_candle_boxes": 0,
+      "exit_candle_boxes": 0
+    },
+    {
+      "id": "S-0752",
+      "revision": 1,
+      "purpose": "evolution",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "timeframe": "s30m",
+      "dataset_id": "tianqin:KQ.i@DCE.p:s30m:24437e41c284cc12f8e6",
+      "sample_path": "系统记录/samples/S-0752.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-379e520d-4f17-4b31-a7c4-20297afc8a76",
+          "period": 20,
+          "start_time": 1786619700,
+          "end_time": 1787347800,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-3c17df01-3207-4873-b1ce-1629bc22975b",
+          "period": 35,
+          "start_time": 1786704300,
+          "end_time": 1787563800,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-996172ca-bef8-4f24-8fe3-f2386518c3a9",
+          "period": 120,
+          "start_time": 1786373100,
+          "end_time": 1787582700,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-46093808-afab-4506-be37-566dfe2ab5d8",
+          "period": 168,
+          "start_time": 1786110300,
+          "end_time": 1787582700,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-c923b560-f7ca-4f03-9a3b-1b28ccf00346",
+          "period": 50,
+          "start_time": 1786050000,
+          "end_time": 1787565600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-866df993-22cb-47d0-98f0-e9ae741c4849",
+          "period": 60,
+          "start_time": 1786053600,
+          "end_time": 1787563800,
+          "semantic_role": "evolution_trend_ma"
+        }
+      ],
+      "event_group": "STR-V2-0015/S-0752",
+      "linked_samples": [],
+      "pullback_end_points": [],
+      "entry_candle_boxes": 0,
+      "exit_candle_boxes": 0
+    },
+    {
+      "id": "S-0754",
+      "revision": 1,
+      "purpose": "evolution",
+      "contract_id": "tianqin:CFFEX.MO2612-C-6000",
+      "timeframe": "3m",
+      "dataset_id": "tianqin:CFFEX.MO2612-C-6000:3m:97756b543bf4e279e22d",
+      "sample_path": "系统记录/samples/S-0754.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-edded005-35ca-4421-bd51-581a45a09e32",
+          "period": 20,
+          "start_time": 1795774500,
+          "end_time": 1795778820,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-94570ab2-cb60-47d0-9ca8-1cf264b8355b",
+          "period": 35,
+          "start_time": 1795774680,
+          "end_time": 1795778640,
+          "semantic_role": "evolution_trend_ma"
+        }
+      ],
+      "event_group": "STR-V2-0015/S-0754",
+      "linked_samples": [],
+      "pullback_end_points": [],
+      "entry_candle_boxes": 0,
+      "exit_candle_boxes": 0
+    },
+    {
+      "id": "S-0756",
+      "revision": 1,
+      "purpose": "evolution",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "timeframe": "15m",
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:15m:41221c4869284364623b",
+      "sample_path": "系统记录/samples/S-0756.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-9e1cd9c0-c04c-4d45-8c01-065ae218cc36",
+          "period": 120,
+          "start_time": 1794617100,
+          "end_time": 1795221000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-b9f94221-507b-4a96-a91d-2457a9474fc8",
+          "period": 168,
+          "start_time": 1794604500,
+          "end_time": 1795427100,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-9ea8dcd8-733c-45f6-a37d-27a97b92dab2",
+          "period": 60,
+          "start_time": 1794581100,
+          "end_time": 1795219200,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-807e37d8-8256-44f0-a9f0-32c718f0e38b",
+          "period": 50,
+          "start_time": 1794820500,
+          "end_time": 1795216500,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-15dc4db8-900d-4653-8fc7-f2acac69212d",
+          "period": 35,
+          "start_time": 1794825000,
+          "end_time": 1795134600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-4cea8a83-731b-4a90-a589-86c62b6ad61f",
+          "period": 20,
+          "start_time": 1794924900,
+          "end_time": 1795098600,
+          "semantic_role": "evolution_trend_ma"
+        }
+      ],
+      "event_group": "STR-V2-0015/S-0756",
+      "linked_samples": [],
+      "pullback_end_points": [],
+      "entry_candle_boxes": 0,
+      "exit_candle_boxes": 0
+    },
+    {
+      "id": "S-0758",
+      "revision": 1,
+      "purpose": "evolution",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "timeframe": "15m",
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:15m:41221c4869284364623b",
+      "sample_path": "系统记录/samples/S-0758.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-d6c2881c-8e6c-4db5-9076-482ab7fbafb6",
+          "period": 35,
+          "start_time": 1795559400,
+          "end_time": 1795652100,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-e6c9e57f-92d0-4903-aeae-ec3d905d8ed1",
+          "period": 20,
+          "start_time": 1795518000,
+          "end_time": 1795650300,
+          "semantic_role": "evolution_trend_ma"
+        }
+      ],
+      "event_group": "STR-V2-0015/S-0758",
       "linked_samples": [],
       "pullback_end_points": [],
       "entry_candle_boxes": 0,

@@ -1,0 +1,48 @@
+{
+  "branch": "exits/orbit_rail_exit",
+  "schema": "samples_pool/v1",
+  "description": "MA20-MA35 轨道破内轨（RailBreak）、外轨顺骑与高潮正交棘轮解耦离场样本池（D-77 累计只增）。",
+  "source_runs": [
+    "quant_lib/backtests/2026-11-27_245_ma2035_orbit_and_4layer_stack_gate12_ag_explore",
+    "quant_lib/backtests/2026-11-27_246_midtrend_orbit_stack_gate3_exit_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0015/S-0004",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "1m",
+      "dir": "long",
+      "exit_window": "2026-11-06 00:06 ~ 2026-11-06 00:09",
+      "role": "inner_rail_ma20_break_early_exit",
+      "note": "ZPJ 手标 exit_candles 精准对应破 MA20 且 u20 转负。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0405",
+      "contract": "KQ.i@SHFE.br",
+      "tf": "10m",
+      "dir": "long",
+      "exit_window": "2026-11-13 21:00 ~ 2026-11-13 21:40",
+      "role": "climax_stall_ratchet_protection",
+      "note": "末端 dc35=+5.16 ATR 超伸反色急刹锁利。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0709",
+      "contract": "KQ.i@DCE.jm",
+      "tf": "s60m",
+      "dir": "long",
+      "role": "rail_break_40bars_ahead_of_death_cross",
+      "note": "轨道结束后破 MA20 拐头比 20x35 死叉早 40 根锁定波段利润。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0758",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "15m",
+      "dir": "short",
+      "exit_window": "2026-11-26 00:00",
+      "role": "climax_pause_hold_then_v_smash_rail_break_exit",
+      "note": "途中多次 dc35>=3.40 小阳停顿只移保本不卖飞，直至 11-26 00:00 单根反抽破轨精准离场。"
+    }
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": []
+}

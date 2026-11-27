@@ -1446,6 +1446,206 @@
           "metrics": "CI40=51.8, ER40=0.08, ms_run=10b, MA10/MA35/MA60 all M1_JERKY_KINK (MA35 state_dir=+1!), leaked ONLY through C8 fresh_arc_imp backdoor (u_max_sp=1.016 < 1.25) 5min before afternoon close directly above same 114286 floor wall (114677 touched 12x in 40b, 114286 dist=+1.13A), stopped out -1.03R at 21:00 night open."
         }
       ]
+    },
+    "evo2_gold_ait_ma510_shrink_audit": {
+      "description": "ZPJ 2026-11-26 提出的 MA5-MA10 连续缩口空间状态机拦截假说与 SH 10m 14:00 / SH 15m 14:00~11:15 两起 Tier_C_IT 止损案例，以及在现有 cand_scurve_evo2_gold_ait_5m_2d N=263 已平仓预备役单上的初步摸底与反例。",
+      "added_at": "2026-11-26",
+      "incubator_n263_summary": {
+        "overall": "263 closed, +153.37R (+0.583R/t, WR 33.5%)",
+        "preliminary_split": "Normal/Wave1/Expanding 180t +143.23R (+0.796R/t, WR 36.1%) vs shrinking peak-trough group 83t +10.14R (+0.122R/t, WR 27.7%); Tier_A 2-wave/shrink subset 61t -0.05R; Tier_C_IT >=2 completed puffs & shrinking 8t -0.77R (-0.096R/t)",
+        "critical_pitfalls_and_counterexamples": [
+          "1. Do NOT use the S-curve entry bar's own collapsed gap as wave-N shrinkage: S-curve entry naturally occurs after pullback compression, which falsely kills big winners like SH 120m (+8.39R), lh 60m (+3.00R), ni 10m (+2.81R), sn 10m (+3.54R).",
+          "2. Do NOT blanket-ban 2-puff pk2 < pk1 without price-efficiency/chop context: falsely kills OI 5m (+3.72R), sn 30m (+3.44R), ru 5m (+3.37R).",
+          "3. Distinguish fixed inner MA5-MA10 from scale-matched MA_f-MA_m (5-10 for 5_10_20, 10-20 for 10_20_35)."
+        ]
+      },
+      "items": [
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_evo2_gold_ait_5m_2d:KQ.i@CZCE.SH:10m:1795615200:long",
+          "contract": "KQ.i@CZCE.SH",
+          "tf": "10m",
+          "dir": "long",
+          "trigger_utc": "2026-11-25 14:00",
+          "scale_tag": "Tier_C_IT (10-20-35)",
+          "stop_ticks": 20,
+          "result_2t_r": -1.1,
+          "status": "closed",
+          "role": "negative_it3_late_3puff_ma510_shrink_and_k0_chop",
+          "metrics": "IT3 tier=1, wave=2, ma_run_p=2.50, n_ma_pos=8, n_def=0, R2=0.995, KFlu=K0_CHOP_OVERLAP (6b); MA5-MA10 shrank across 3 waves (+8.70/+1.504A at 11-24 21:10 -> +5.80/+1.002A at 11-25 10:10 -> +4.20/+0.576A at 11-25 14:00) while MA10-MA20 shrank (+2.092A -> +1.125A -> +0.714A) and highs pushed 1580 -> 1595 -> 1610."
+        },
+        {
+          "type": "time_window_and_incubator_signal",
+          "signal_id": "inc:cand_scurve_evo2_gold_ait_5m_2d:KQ.i@CZCE.SH:15m:1795605300:long",
+          "contract": "KQ.i@CZCE.SH",
+          "tf": "15m",
+          "dir": "long",
+          "window_ui": "2026-11-24 14:00 ~ 2026-11-25 11:15",
+          "trigger_utc": "2026-11-25 11:15",
+          "scale_tag": "Tier_C_IT (5-10-20)",
+          "stop_ticks": 19,
+          "result_2t_r": -1.1053,
+          "status": "closed",
+          "role": "negative_it3_late_2puff_ma510_shrink",
+          "metrics": "IT3 tier=1, wave=2, ma_run_p=3.00, n_ma_pos=8, n_def=0 (prior 11-24 13:45 Tier_B/V2 won +4.06R/+3.71R); inside 11-24 14:00~11-25 11:15 MA5-MA10 shrank across 2 waves (+12.30/+1.625A at 21:30 -> +6.60/+0.933A at 10:45, dropping to +4.60/+0.570A at 11:15 spike 1610; 3rd tiny puff +3.30/+0.379A at 14:15)."
+        }
+      ]
+    },
+    "evo2_p5m_missed_rally_and_exit_contrast_20261126": {
+      "description": "D-77 Incubator review (2026-11-26): DCE.p 5m 2026-11-24 11:25~22:30 missed V-bottom + 45-deg rally diagnostics (zero-signal across Evo2/V2/C8/shadow), plus cross-reference to SN 10m vs JM 5m exit contrast in exits/scurve_tier_routed_exit/samples_pool.json.",
+      "added_at": "2026-11-26",
+      "items": [
+        {
+          "type": "time_window",
+          "sample_id": "DCE_p_5m_20261124_1125_2230_long_miss",
+          "contract": "tianqin:KQ.i@DCE.p",
+          "tf": "5m",
+          "dir": "long",
+          "bars": "2825..2862 (8307 -> 8704)",
+          "window_ui": "2026-11-24 11:25 ~ 2026-11-24 22:30",
+          "role": "missed_rally_multi_route_block_diagnosis",
+          "metrics": "Not K=1 slot collision (10:30 short closed 13:50 at -1.1739R); 0 raw 5m long signals across Evo2/V2/C8/shadow (only unmounted 3m fired Tier_C_IT 5_10_20 long at 21:39). Stage 1 (11:25~14:05 i=2825..2833, 8307->8442): straight V-bottom S1 surge. Stage 2 (14:10~14:30 i=2834..2838 C=8404..8436, isomorphic to S-0728): sole pullback MA5 S4/MS3 w=1 bar at i=2838 14:30 blocked by V2 (rmw=steady_len_out(12), rfw=s1_crown_unrounded, then onset_time_out), v4 (n_ma_pos=5/8, D7_scissor_split vm/vs=1.60 + D8_big_wall under MA60=8417.3/MA120=8457.1 -> T4_REJECT), IT3 (a2l10=True & vm/vs=1.60>1.40), C8 (counter-macro & is_c2_cons=False). Stage 3 (14:35~22:30 i=2839..2862, 8436->8704): 20-bar zero-pullback 45-deg rail never touching MA10 (old_wave_no_cross / f_invalid_vel_ratio); late 22:20 i=2860 MA5 S4 w=2 blocked by IT3 line20=False&a2l20=False right before 8704 top (22:40/22:45 ma_spoon short +5.85R)."
+        },
+        {
+          "type": "signal_pair",
+          "miss_signal_id": "inc:cand_scurve_evo2_gold_ait_5m_2d:KQ.i@SHFE.sn:10m:1795602600:short",
+          "contrast_signal_id": "inc:cand_scurve_evo2_gold_ait_5m_2d:KQ.i@DCE.jm:5m:1795560900:long",
+          "role": "exit_pool_cross_ref",
+          "metrics": "SN 10m exited bh=17 (21:20) at +3.3804R 2t via Wait3R 3*ATR wick-spike chandelier (bh=15 L=283744->289643.93, not SD2; MA3<=MA5, u20=+1.33, MA10 turnP C[i-9]=293012) vs MA3>MA5 +6.1209R / MA10-turn +5.9633R; JM 5m positive SD2+MA20 stall contrast exited bh=29 at 1426.10 (+7.7679R 2t) before 17b sideways chop."
+        }
+      ]
+    },
+    "evo2_ma5_kink_im15m_sp10m_audit_20261126": {
+      "description": "D-77 Incubator & Design_2025_2026 audit (2026-11-26): IM 15m & SP 10m 2026-11-24 09:30 sharp MA5 kink stop-outs vs 2-year Design_2025_2026 (Gold N=1259, Tier_B N=1106) and Incubator (N=451) stratification.",
+      "added_at": "2026-11-26",
+      "design_2025_2026_summary": {
+        "gold_baseline": "N=1259, SL0(-1R)=66.8%, MFE<1R=44.7%, WR=32.7%, Avg2t=+0.369R, Sum2t=+464.30R (W3+SD2)",
+        "tier_b_baseline": "N=1106, SL0(-1R)=52.0%, MFE<1R=45.9%, WR=40.5%, Avg2t=+0.221R, Sum2t=+244.14R (StepBE+TB1r); 5_10_20 Track1_B4 371t +0.361R vs Track2_b5 272t +0.010R",
+        "incubator_n451_overall": "N=451 closed, SL0=55.2%, WR=39.5%, Avg2t=+0.548R, Sum2t=+247.02R; v_prev<-0.05 & dvf_turn>=0.35: N=45, SL0=40.0%, WR=60.0%, Avg2t=+0.777R",
+        "refuted_naive_ban_on_v_snap": "Gold_Core dvf_turn>=0.35 (N=217): SL0=64.5%, Avg2t=+0.453R vs <0.35 (N=1042): SL0=67.3%, Avg2t=+0.351R; v5_prev<-0.05 & dvf_turn>=0.35 (N=136): SL0=56.6%, WR=43.4%, Avg2t=+0.865R (+117.59R); 5_10_20 & s2_len<=3 & dvf_turn>=0.35 (N=35): SL0=54.3%, WR=45.7%, Avg2t=+1.248R (+43.67R)",
+        "genuine_weak_subsets": [
+          "Opening gap fake-turn (gap_1b>=0.80 ATR): Gold N=67 SL0=70.1% WR=29.9% Avg2t=+0.131R (+8.75R); Incubator N=18 Avg2t=+0.046R (+0.83R)",
+          "Tier_B counter-macro short-dip V-snap (5_10_20 & s2_len<=3 & dvf_turn>=0.35): N=22 SL0=45.5% MFE<1R=50.0% Avg2t=-0.039R (-0.85R); Tier_B wide stop>=2.20 ATR: N=167 Avg2t=+0.070R (+11.73R)",
+          "Multi-corner jerky MA5 (n_kinks_30>=3): Gold N=170 SL0=69.4% WR=30.0% Avg2t=+0.274R (+46.56R vs n_kinks_30==2 +0.475R); fl5 M0/M1 (N=928 +0.317R) vs M2/M3 (N=331 +0.513R)"
+        ],
+        "winning_counterexamples": [
+          "KQ.i@SHFE.sn 15m 2025-11-28 11:15 (Tier_A 5_10_20 b5, s2=2, dvf_turn=+0.51, k30=4): +20.09R (MFE=29.03R)",
+          "KQ.i@DCE.p 5m 2026-11-17 21:05 (Tier_A 5_10_20 B4, s2=3, dvf_turn=+0.48, rq=0.475): +5.61R (MFE=7.04R)",
+          "KQ.i@SHFE.br 240m 2025-09-29 20:00 (Tier_A 5_10_20 B4, s2=2, dvf_turn=+0.43, k30=4): +5.06R (MFE=6.79R)",
+          "KQ.i@SHFE.br 5m 2026-04-10 09:30 (Tier_A 5_10_20 B4, s2=2, dvf_turn=+0.39, k30=3): +4.84R (MFE=11.32R)"
+        ],
+        "same_tf_river_v_rev_summary": {
+          "tier_b_k1_5m_1d": "N=1079, Sum2t=+232.81R, Avg2t=+0.216R; River48 WITH=150t +0.314R (+47.15R), TANGLE=651t +0.275R (+179.10R), COUNTER_RIVER=278t +0.024R (+6.57R; v120<-0.03: 231t -0.029R/-6.72R vs net_pre40<=-4A panic V-bounce: 52t +0.560R/+29.11R vs net_pre40>-4A grinding: 226t -0.100R/-22.54R)",
+          "tier_b_local_big_ma_bg_v2": "AGAINST=427t +0.019R (+8.13R) [IM15m/AO30m/AO15m all AGAINST], MX_CHOP=254t +0.062R (+15.75R); rest (W_TREND/W_PULLBACK/MX_TURN_WITH/MX_TURN_AGAINST)=398t +0.525R (+208.93R, 90% of profit)",
+          "tier_b_incubator_n213": "N=213 +109.70R (+0.515R): River48 WITH=24t +60.50R (+2.521R), TANGLE=123t +46.33R (+0.377R), COUNTER=66t +2.86R (+0.043R); Local AGAINST=92t +3.20R (+0.035R)",
+          "tier_a_k1_5m_1d": "N=1054, Sum2t=+393.42R, Avg2t=+0.373R; River48 WITH=549t +0.479R (+262.81R), TANGLE=504t +0.261R (+131.65R); Local MX_CHOP=90t +0.033R (+2.93R, SL0=70.0% [SP10m]) vs AGAINST=44t +0.847R (+37.29R, DO NOT BAN!)",
+          "fixed_60m_vs_same_tf_pitfall": "Fixed 60m G5_S1_NoAgainst failed (-96.26R SplitBook Cap8 in Run 233) by killing multi-day 5m/10m trends; Same-TF big_ma_background/v2 (100/175/300) scales with TF and Run 234 M7 (G4 5m-30m + GoldOnly G8) already raised SplitBook_ShK1_Cap8 +45.51R to +373.69R."
+        }
+      },
+      "items": [
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_evo2_full_routed:KQ.i@CFFEX.IM:15m:1795512600:long",
+          "contract": "tianqin:KQ.i@CFFEX.IM",
+          "tf": "15m",
+          "dir": "long",
+          "trigger_dt_wall": "2026-11-24 09:30",
+          "scale_tag": "Tier_B (5_10_20, track1_b4, StepBE+TB1r 0.5R)",
+          "stop_ticks": 948,
+          "result_2t_r": -1.0021,
+          "bars_held": 12,
+          "status": "closed",
+          "role": "negative_tier_b_opening_gap_fake_ma5_kink",
+          "metrics": "t0=11-23 13:00 -> t_pk=14:15 (s1=5) -> s2=3; +158.9pt (+2.13 ATR) opening gap at 09:30 (5676.0->O=5834.9->C=5841.5), stop0=5651.8 (189.7pt=2.55 ATR), n_ma_pos=4/8 (D8_big_wall under MA60=5720/MA120=5946.8); dvf_turn=+0.446 ATR, fl5_st=2 (rq=0.938, c_curv=0.062)."
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_evo2_full_routed:KQ.i@SHFE.sp:10m:1795512600:long",
+          "contract": "tianqin:KQ.i@SHFE.sp",
+          "tf": "10m",
+          "dir": "long",
+          "trigger_dt_wall": "2026-11-24 09:30",
+          "scale_tag": "Tier_A (5_10_20, track1_b4, W3+SD2 1R)",
+          "stop_ticks": 11,
+          "result_2t_r": -1.1818,
+          "bars_held": 11,
+          "status": "closed",
+          "role": "negative_multi_corner_jerky_ma5_s_turn",
+          "metrics": "t0=11-23 22:20 -> t_pk=11-24 09:00 (s1=4) -> s2=3; +15pt (+1.01 ATR) bar at 09:30 (O=4614->C=4629), stop0=4607.0 (22pt=1.48 ATR), n_ma_pos=7/8, 0 defects; dvf_turn=+0.407 ATR with 4 sharp corners (|dvf|>=0.30: +0.440,-0.298,-0.361,+0.407), fl5_st=1 M1_JERKY_KINK (rq=0.804, s_jerk=0.368, c_curv=0.077)."
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_evo2_full_routed:KQ.i@SHFE.ao:30m:1795640400:long",
+          "contract": "tianqin:KQ.i@SHFE.ao",
+          "tf": "30m",
+          "dir": "long",
+          "trigger_dt_wall": "2026-11-25 21:00",
+          "scale_tag": "Tier_B (5_10_20, track1_b4, StepBE+TB1r 0.5R)",
+          "stop_ticks": 20,
+          "result_2t_r": -1.1,
+          "bars_held": 3,
+          "status": "closed",
+          "role": "negative_tier_b_counter_river_night_spike_rejection",
+          "metrics": "Post -80pt (-9.3 ATR) drop under falling big river (MA60=2584.9 v=-0.12, MA120=2596.2 v=-0.05, MA168=2608.5 v=-0.05, MA300=2624.7), n_ma_pos=4/8 D8_big_wall; 21:00 +9pt open spiked H=2591 into MA60/MA120 leaving 11pt (1.28 ATR) upper wick (C=2580, stop0=2560=2.33 ATR, dvf=+0.48, fl5 rq=0.74); River48=COUNTER_RIVER, Local 100/175/300=AGAINST, 60m=AGAINST, cons=C0."
+        },
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_evo2_full_routed:KQ.i@SHFE.ao:15m:1795641300:long",
+          "contract": "tianqin:KQ.i@SHFE.ao",
+          "tf": "15m",
+          "dir": "long",
+          "trigger_dt_wall": "2026-11-25 21:15",
+          "scale_tag": "Tier_B (10_20_35, track2_b5, StepBE+TB1r 0.5R)",
+          "stop_ticks": 20,
+          "result_2t_r": -1.1,
+          "bars_held": 5,
+          "status": "closed",
+          "role": "negative_tier_b_counter_river_bear_bar_lag_trigger",
+          "metrics": "Same 21:00 spike on 15m: j-1 (21:00) spiked H=2591 into MA120=2587.3/MA168=2591.9 with 8pt (1.05 ATR) upper wick, then j (21:15) bearish bar O=2583->C=2580 still raised MA10 via C[j]>C[j-10]=2570 lag, n_ma_pos=6/8 D8_big_wall (stop0=2560=2.63 ATR); River48=COUNTER_RIVER, Local 100/175/300=AGAINST, 60m=AGAINST, macro_ctx=M3_DEEP_REV_W1 (net80=-9.69 ATR), cons=C0."
+        },
+        {
+          "type": "manual_trade_negative",
+          "signal_id": "manual:CZCE.SA701:10m:2026-11-27T09:30:short",
+          "contract": "tianqin:CZCE.SA701",
+          "tf": "10m",
+          "dir": "short",
+          "trigger_dt_wall": "2026-11-27 09:30",
+          "window_ui": "2026-11-26 14:10 ~ 2026-11-27 13:30",
+          "status": "stopped_out_manual",
+          "role": "hard_negative_14bar_flat_base_double_bottom_exhaustion_short",
+          "metrics": "Single-bar gap shock 21:00 (O962->L948->C953, -14pt = 4.1 ATR) followed by 14 flat bars (21:10~09:20, 950..954); at 09:00~09:20 MA10 flattened (952.0, ut10=0.00, d10=951) and UF_DZ(-1) fired continuously while MA20 fell passively (d20=970); 09:30 manual short (O951 H951 L948 C949, ATR=2.6t -> 2t cost=77% ATR) touched exact double bottom L=948 (0 tick new breakdown); 09:40 reclaimed 951 while 30m 09:30 (O951 H955 L948 C954) printed TB2_MA(+1); 09:50 broke 15-bar box ceiling & closed C=954 > MA20=953.3 (BottomFractal+ConsecK_4B) then rallied to 959. Zero system short signals across 5m..1d."
+        }
+      ]
+    },
+    "evo2_ni5m_ma5_ma10_desync_goodk_audit_20261127": {
+      "description": "D-77 Incubator & Run 243 Gate 1+2 audit (2026-11-27): NI 5m 10:35 MA5 dome-shrink + MA5 downward press vs MA10 10-bar window drop-out turn-up & entry-bar K3_LongWick_Pin vs K2_BigBody_Only compensation.",
+      "added_at": "2026-11-27",
+      "run243_design_2025_2026_summary": {
+        "reconcile": "All_SC_8TF=2913 (Gold_Core=1515, Tier_B=1398; SC10=1265, SC5=1648), Gate1=PASS, H_FM1..H_FM4=FAIL (stopped at Gate 2, Evo2 v1/v2 untouched)",
+        "global_split_gold_vs_tierb": "SC10_TierB (N=596): F1 Desync(ut5<=0) 253t +0.5992R (h1 +0.3793 / h2 +0.8674) beats S1_SyncOK 341t +0.0011R; SC10_Gold_V2Kept (N=624): F1 S1_SyncOK 539t +0.4804R vs S4_HardDesync 62t +0.1972R (ret3=-0.5232R, h1 +0.7363 / h2 -0.2765; 15m/30m/60m Gold Desync+WeakK -0.7581R / -0.4823R / -3.7697R vs 5m/10m +1.4404R / +1.1050R)",
+        "pre_dome_vs_nodome": "SC10_Gold F2_S4 (has_dome_shrink & ut5<=0, 39t) = +0.9826R vs F2_S2 (no-dome sharp ut5<=0 pullback, 44t) = -0.1865R (h2 -0.8536R)",
+        "k3_long_wick_vs_k2_big_body": "Inside F1 Desync (ut_u<=0), K3_LongWick_Pin (B>0 & R>=0.75A & w_fwd<=0.25R & w_rev>=1/3R & w_rev>=1.5*w_fwd) is strongly positive (SC10_All 25t +0.5863R, SC10_Gold 6t +1.4006R, SC5_Gold 9t +1.5012R, AllSC_Gold_V2Kept 13t +1.8209R [WR 61.54%, h1 +0.4027 / h2 +3.4754]), whereas K2_BigBody_Only (no long lower wick, slamming straight into falling MA_u) is negative (SC10_All 59t -0.0962R, SC10_Gold 13t -1.1969R, AllSC_Gold_V2Kept 36t -0.2779R [h2 -1.8267R])",
+        "armed_resync": "SC10_Gold Desync+WeakK (64t): 39/64 (60.9%) abort without resync (+0.0085R, h2 -0.3568R; SC5_Gold 64/102 abort -0.2856R, h2 -1.0000R), while 25 resynced drop from +1.4776R at j to +0.7103R at k"
+      },
+      "items": [
+        {
+          "type": "incubator_signal",
+          "signal_id": "inc:cand_scurve_evo2_full_routed:KQ.i@SHFE.ni:5m:1795775700:long",
+          "contract": "tianqin:KQ.i@SHFE.ni",
+          "tf": "5m",
+          "dir": "long",
+          "trigger_dt_wall": "2026-11-27 10:35",
+          "window_danger_ma5": "2026-11-27 09:20 ~ 2026-11-27 10:10",
+          "window_ma5_press": "2026-11-27 10:05 ~ 2026-11-27 10:35",
+          "scale_tag": "Tier_A (10_20_35, track1_b4, W3+SD2 1R, n_ma_pos=7/8)",
+          "stop_ticks": 24,
+          "result_2t_r": -1.0844,
+          "bars_held": 12,
+          "status": "closed_stop0_at_13:35",
+          "role": "hard_negative_ma5_dome_press_ma10_dropout_turn_weak_k",
+          "metrics": "09:20~10:10 MA5 ut5=+2.35 rolled into 2nd-wave dome (+0.58) with g5_10 shrinking 9 bars (+1.77->+0.06 ATR); at 10:35 C=119870 > C[t-10]=119671 created pure drop-out turn (ut10=+0.2343, echo=+0.1091) while C<C[t-5]=119964 kept MA5 & MA3 pressing down (ut5=-0.1565, ut3=-0.1526, press5=3); entry candle was weak 0.5324 ATR spinning top (B=+0.1676A, wF=0.3497, wR=0.3357); 10:40 MA5 dead-crossed MA10, 13:35 hit L=119551 < stop0=119633 (-1.0844R 2t) and fell to 119068."
+        }
+      ]
     }
   },
   "scale_pools_ref": {
@@ -1464,6 +1664,6 @@
         "known_missed_positives": 7
       }
     },
-    "hard_negatives_count": 47
+    "hard_negatives_count": 49
   }
 }

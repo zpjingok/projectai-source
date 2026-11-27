@@ -1,0 +1,20 @@
+{
+  "run_id": 237,
+  "topic": "Val_Pre2025 Closed-Book Validation of Evo2 V1 & H3/H4",
+  "val_look_increment": 1,
+  "val_look_after": 4,
+  "mt4_look": 0,
+  "formula_entry": "quant_lib/entries/s_curve/scurve_evolved_v2.py (9ce5cabe2cfb) + exits v1 (08d62ae63ccb)",
+  "verdicts": {
+    "Verdict_V1_Gate": "PASS",
+    "v1_checks": {
+      "c1_veto_neg": true,
+      "c2_top5_ge_93": true,
+      "c3_gold_cap8": true,
+      "c4_split_shk1": true
+    },
+    "Verdict_H3_SizeOnly": "FAIL",
+    "Verdict_H4_LongHold": "FAIL"
+  },
+  "samples": []
+}

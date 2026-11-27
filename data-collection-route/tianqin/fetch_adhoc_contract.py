@@ -152,7 +152,10 @@ def fetch_and_register_adhoc(
         with open(index_catalog_path, "r", encoding="utf-8-sig") as f:
             catalog = json.load(f)
 
-        datasets = [d for d in catalog.get("datasets", []) if d.get("symbol") != symbol]
+        datasets = [
+            d for d in catalog.get("datasets", [])
+            if not (d.get("symbol") == symbol and d.get("frequency") in results)
+        ]
         for tf, info in results.items():
             datasets.append({
                 "aggregation_policy": "supplier_native_clock",

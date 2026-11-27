@@ -5,12 +5,21 @@
   "source_datasets": [
     "STR-V2-0010",
     "tianqin:KQ.i@CFFEX.IM",
-    "tianqin:SSE.000852"
+    "tianqin:SSE.000852",
+    "tianqin:CZCE.SA701"
   ],
   "positive_samples": [
     {
       "id": "STR-V2-0010/all_200_baseline",
       "note": "STR-V2-0010 200例好K基准集（4轨并集 J==0 182/200=91.0%, ±1 193/200=96.5%；顶底连K v2 20/21=95.2%）。"
+    },
+    {
+      "id": "ZPJ_20261127_SA701_30m_0930_TB2ma_bull",
+      "contract": "tianqin:CZCE.SA701",
+      "tf": "30m",
+      "dir": "long",
+      "trigger_dt_wall": "2026-11-27 09:30",
+      "note": "30m 2026-11-27 09:30 (O=951 H=955 L=948 C=954) 下扫 21:00 低点 948 后收回并触及 MA5=952.2，触发 TB2_SweepReclaim(require_ma_interact=True, side=+1)，对应 10m 09:50 C=954 站上 MA20=953.3 反转，精准拦空或确认结构无效。"
     }
   ],
   "blocked_misses": [
@@ -86,6 +95,16 @@
       "direction": "long",
       "module": "single_k",
       "reason": "上下影线差不多（rev/fwd=0.81 < 2.0 且 wick_fwd=0.109 > 0.08）"
+    },
+    {
+      "id": "inc:cand_scurve_evo2_full_routed:KQ.i@SHFE.ni:5m:1795775700:long",
+      "symbol": "KQ.i@SHFE.ni",
+      "timeframe": "5m",
+      "time": 1795775700,
+      "date": "2026-11-27 10:35",
+      "direction": "long",
+      "module": "forefront_ma_sync_fsm/kcomp",
+      "reason": "MA5持续下压(ut5=-0.16, press5=3)背景下的小振幅上下长影纺锤阳K（range_atr=0.5324 < 0.75, body_atr=+0.1676, wick_fwd_ratio=0.3497 > 0.25, wick_rev_ratio=0.3357），无法承接前锋均线压制，13:35止损-1.084R(2t)"
     }
   ],
   "pending_samples": [

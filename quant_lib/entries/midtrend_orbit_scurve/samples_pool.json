@@ -1,0 +1,45 @@
+{
+  "branch": "entries/midtrend_orbit_scurve",
+  "schema": "samples_pool/v1",
+  "description": "趋势中途轻装快 S 弯（S_MA5+好K 与 S_MA10[MA5同步]+好K）顺势再入子策略样本池（D-77 累计只增）。",
+  "source_runs": [
+    "quant_lib/backtests/2026-11-27_245_ma2035_orbit_and_4layer_stack_gate12_ag_explore",
+    "quant_lib/backtests/2026-11-27_246_midtrend_orbit_stack_gate3_exit_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0015/S-0506",
+      "contract": "KQ.i@SHFE.ni",
+      "tf": "3m",
+      "dir": "long",
+      "role": "sma5_goodk_exact_midtrend_reentry",
+      "note": "ZPJ 详注：21:39 与 22:21 两处中途拉动 MA5+MA10 好K与 SMA5_GK 拐点逐棒吻合。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0754",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "3m",
+      "dir": "long",
+      "role": "sma10_sync_goodk_smooth_glide_reentry",
+      "note": "2026-11-27 11:00 丝滑轨道中 MA5 未深折，由 SMA10_SYNC_GK 精准命中。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0756",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "15m",
+      "dir": "short",
+      "role": "dual_floor_sma5_and_sma10_relay_reentries",
+      "note": "双窄底+20-35 轨道中 11-18 14:15 (SMA5_GK) 与 11-19 23:15 / 11-20 21:15 (SMA10_SYNC_GK) 连续命中中途顺势跌段。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0758",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "15m",
+      "dir": "short",
+      "role": "steep_orbit_sma10_sync_goodk_reentry",
+      "note": "陡峭空头轨道中 SC_evo2 与 SMA5_GK 均 0 触发，由 11-25 10:30 SMA10_SYNC_GK 命中后顺跌逾 10,000 点。"
+    }
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": []
+}

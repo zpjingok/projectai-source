@@ -1,0 +1,112 @@
+{
+  "branch": "regimes/forefront_ma_sync_fsm",
+  "schema": "samples_pool/v1",
+  "created_at": "2026-11-27",
+  "description": "前锋均线-触发均线协同（MA5 vs MA10 等）与入场好K补偿状态机累计样本池（只增不删，D-77）。",
+  "positive_sync_benchmarks": [
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "s60m",
+      "dir": "long",
+      "scale": "10_20_35",
+      "role": "sync_lead_clean_benchmark",
+      "note": "dj=0: ut3=+0.45, ut5=+0.30, dv5=+0.30, ut10=+0.05, press5=0, shrink510=0 (F1/F2/F3=S1_SYNC_OK)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0622",
+      "contract": "tianqin:SHFE.sp2701",
+      "tf": "3m",
+      "dir": "long",
+      "scale": "10_20_35",
+      "role": "sync_lead_clean_benchmark",
+      "note": "dj=0: ut3=+0.55, ut5=+0.85, ut10=+0.45, press5=0, shrink510=0, K2_DirReject=True"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0623",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "120m",
+      "dir": "short",
+      "scale": "10_20_35",
+      "role": "sync_lead_with_long_wick_goodk",
+      "note": "dj=0: ut3=+0.48, ut5=+0.44, press5=0, shrink510=0, R/A=1.80, wR=0.54, wF=0.00, SK1+K2+K3=True"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0659",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "30m",
+      "dir": "short",
+      "scale": "10_20_35",
+      "role": "deep_pullback_track2_sync_reopen",
+      "note": "dj=0: g510=-0.39 (<0 after deep pullback) YET ut3=+0.92, ut5=+0.53, dv5=+0.97, dg510>0, R/A=2.01, B/A=+1.63 (S1_SYNC_OK + K2)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0676",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "240m",
+      "dir": "long",
+      "scale": "10_20_35",
+      "role": "sync_lead_tier_a_benchmark",
+      "note": "dj=0: ut3=+1.17, ut5=+0.76, ut10=+0.05, press5=0, shrink510=0, K2_DirReject=True"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0686",
+      "contract": "tianqin:KQ.i@SHFE.ru",
+      "tf": "10m",
+      "dir": "long",
+      "scale": "10_20_35",
+      "role": "sync_lead_clean_benchmark",
+      "note": "dj=0: ut3=+0.73, ut5=+0.60, dv5=+1.54, ut10=+0.06, press5=0, shrink510=0, K2_DirReject=True"
+    }
+  ],
+  "desync_goodk_or_resync_cases": [
+    {
+      "sample_id": "STR-V2-0012/S-0730",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "15m",
+      "dir": "long",
+      "scale": "10_20_35",
+      "role": "desync_rescued_by_goodk",
+      "note": "Evo2 V2 triggers at dj=-2 with ut5=0.00 (press5=3, shrink510=3), rescued by R/A=0.91, B/A=+0.60, wF=0.17, Pdir=0.83 (K2_DirReject_075=True)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0494",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "s60m",
+      "dir": "short",
+      "scale": "10_20_35",
+      "role": "premature_desync_weakk_then_2bar_resync",
+      "note": "Evo2 V2 triggers 1 bar early (dj=-1) on weak bar while ut5=-0.71, ut3=-0.22 (DESYNC_WEAKK); 2 bars later at dj=+1 (within J+-1 of ZPJ anchor) MA5 flips to ut5=+0.71, ut3=+1.40, dg510=+0.17, K2=True (causal resync_j = j+2)"
+    }
+  ],
+  "hard_negatives": [
+    {
+      "id": "inc:cand_scurve_evo2_full_routed:KQ.i@SHFE.ni:5m:1795775700:long",
+      "contract": "tianqin:KQ.i@SHFE.ni",
+      "tf": "5m",
+      "dir": "long",
+      "scale": "10_20_35",
+      "evo_tier": "TIER_A_V2_ALIGNED",
+      "window_danger_ma5": "2026-11-27 09:20 ~ 2026-11-27 10:10",
+      "window_ma5_press": "2026-11-27 10:05 ~ 2026-11-27 10:35",
+      "trigger_dt": "2026-11-27 10:35",
+      "signal_time": 1795775700,
+      "outcome": "stopped_out_-1.084R_2t_at_13:35",
+      "role": "archetype_ma5_dome_shrink_press_dropout_turn_weak_k",
+      "note": "09:20~10:10 MA5 ut5 peaked +2.35 then formed 2nd-wave dome (+0.58) with g5_10 shrinking 9 bars (+1.77->+0.06); at 10:35 C=119870 > C[t-10]=119671 caused MA10 drop-out turn (ut10=+0.23, n_ma_pos=7/8) while C<C[t-5]=119964 kept MA5 & MA3 pressing down (ut5=-0.16, ut3=-0.15, press5=3); entry bar was weak 0.53 ATR spinning top (B=+0.17A, wF=0.35, wR=0.34, K1/K2/K3=False); 10:40 MA5 dead-crossed MA10, 13:35 hit stop0=119633 (-1.084R 2t) and fell to 119068."
+    },
+    {
+      "id": "inc:cand_scurve_evo2_full_routed:KQ.i@SHFE.ao:15m:1795641300:long",
+      "contract": "tianqin:KQ.i@SHFE.ao",
+      "tf": "15m",
+      "dir": "long",
+      "scale": "10_20_35",
+      "evo_tier": "TIER_B_V2_EARLY_REV",
+      "trigger_dt": "2026-11-25 21:15",
+      "signal_time": 1795641300,
+      "outcome": "stopped_out_-1.10R_2t",
+      "role": "bearish_bar_ma10_lag_decel_trap",
+      "note": "MA10 ticked up via C[j]=2580 > C[j-10]=2570 lag on an outright bearish bar (O=2583->C=2580, B=-0.42A) while dv5=-0.49 decelerated sharply."
+    }
+  ]
+}

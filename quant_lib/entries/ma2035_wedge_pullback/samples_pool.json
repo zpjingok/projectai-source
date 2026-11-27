@@ -3,9 +3,80 @@
   "schema": "samples_pool/v1",
   "description": "MA35 圆弧 -> MA20×MA35 -> 首次回踩 (MA20, MA35) 夹角 -> MA3×MA5 入场分支累计样本池（D-77 只增不删）。",
   "source_runs": [
-    "2026-11-25_215_ma2035_wedge_pullback_ma3x5_ag_explore"
+    "2026-11-25_215_ma2035_wedge_pullback_ma3x5_ag_explore",
+    "2026-11-26_235_ma2035_wedge_v2_scurve_synergy_ag_explore"
   ],
   "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0086",
+      "contract": "tianqin:CZCE.SA701",
+      "tf": "120m",
+      "dir": "long",
+      "role": "steady_ma35_wedge_pullback_discussion_sample",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-09-03 04:00 (idx=904 w1) | 2026-09-04 06:00 (idx=911 dj=-1)",
+      "note": "MA20x35 16b prior; w1 hit at idx=904 (Evo2 TIER_B @902), deeper second dip at idx=911 (dj=-1 vs mjt, sd*(M3-M10)=-0.25ATR, u35=+0.82 r2_35=0.97, u20=-0.02 slight counter bend, MFE60=+4.95ATR; post-entry R3 climax @+3..+6b)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0494",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "s60m",
+      "dir": "short",
+      "role": "v2_rearm_post_washout_wave2",
+      "v2_covered": true,
+      "w2_hit_ts": "2026-11-05 06:00 (v2 w2, dj=0 vs mjt)",
+      "note": "MA20x35 washout shook out v1 CONSUMED deadlock; MA20>35 never died, re-armed impulse on 11-03 19:15 and triggered v2 (V2A/V2B) cleanly at mjt=11-05 06:00 (dj=0, 24b MFE=+8.46 ATR). Evo2 TIER_B also hit 11-05 05:00 (-1 bar)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0598",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "2d",
+      "dir": "long",
+      "role": "mid_trend_steady_ma35_wedge_same_dir_ma20",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-02-12 08:00 (idx=311 dj=0)",
+      "note": "Mid-trend wedge pullback 32b after MA20x35; MA35 smooth steady bend (50b u35>0, r2_35=0.99), MA20 same-way (u20=+0.60, missed by Evo2), sd*(M3-M10)=-0.46ATR, post-entry R3=[] steady orbit (+3.98ATR MFE60 vs +0.59ATR on 1st 3x5 cross)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0602",
+      "contract": "tianqin:SHFE.sp2701",
+      "tf": "3m",
+      "dir": "long",
+      "role": "fresh_cross_wedge_pullback_climax_example",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-11-19 22:30 (idx=9509 dj=-4) | mjt=22:42 (idx=9513)",
+      "note": "MA20x35 only 5b prior to mjt; cross@9509 in wedge (sd*(M3-M10)=-0.44ATR, MFE60=+7.05ATR); Evo2 TIER_B @9513; post-entry R3 climax triggers @+2..+9b."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0603",
+      "contract": "tianqin:CZCE.SH701",
+      "tf": "1d",
+      "dir": "short",
+      "role": "dual_blind_spot_counter_bend_ma20_steady_ma35",
+      "v2_covered": false,
+      "w2_hit_ts": "unrecognized_by_v1_v2_evo2 (cross@71 dj=-8 / mjt@79 2026-05-22)",
+      "note": "Missed by BOTH Wedge v1/v2 (u20=-0.18..-0.42 counter-bend) AND Evo2 (no 8-MA S4). MA35 steady arc (u35_streak=10..18b, r2_35=0.97..0.99, dip35=+0.15ATR), MFE60=+13.33..+14.18ATR; post-entry R3 climax @+9..+20b."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0604",
+      "contract": "tianqin:SSE.601798",
+      "tf": "1d",
+      "dir": "short",
+      "role": "v2_rearm_post_washout_wave2",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-11-16 08:00 (v2 w2)",
+      "note": "v1 locked CONSUMED after 10-13 micro dip; v2 re-armed during late Oct-Nov impulse and triggered textbook wedge pullback at 11-16 08:00 (prior to 11-19 seg end)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0651",
+      "contract": "mt4:OILUSD",
+      "tf": "60m",
+      "dir": "long",
+      "role": "dual_blind_spot_same_dir_ma20_steady_ma35",
+      "v2_covered": false,
+      "w2_hit_ts": "unrecognized_by_v1_v2_evo2 (cross@23281 dj=0 2024-12-30 20:00)",
+      "note": "Missed by BOTH Wedge v1/v2 and Evo2. MA20x35 13b prior; MA35 bends steady (u35=+0.65, 11b streak), price touches MA35 cleanly (dip35=+0.01ATR), sd*(M3-M10)=+0.05ATR; MFE60=+11.80ATR with R3=[] steady orbit (1st 3x5 cross only +1.51ATR)."
+    },
     {
       "sample_id": "STR-V2-0012/S-0664",
       "contract": "tianqin:KQ.i@DCE.p",
@@ -77,6 +148,26 @@
       "note": "MA20x35 (10-08) -> first wedge pullback (10-12..10-14) -> MA3x5 cross at 10-15 (dj=+1 vs Stage1, 24b MFE=+1.73R)"
     },
     {
+      "sample_id": "STR-V2-0012/S-0716",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "10m",
+      "dir": "long",
+      "role": "dual_blind_spot_mid_trend_wedge_steady_ma35",
+      "v2_covered": false,
+      "w2_hit_ts": "unrecognized_by_v1_v2_evo2 (cross@8560 dj=-4 2026-11-24 21:40)",
+      "note": "Missed by BOTH Wedge v1/v2 (u20=-0.04/-0.09 slight counter bend) and Evo2. Mid-trend 20b after MA20x35; MA35 smooth steady bend (14b streak, r2_35=0.93), sd*(M3-M10)=-0.28ATR, MFE60=+4.97ATR, post-entry R3 climax @+6..+7b."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0718",
+      "contract": "tianqin:KQ.i@SHFE.sp",
+      "tf": "10m",
+      "dir": "long",
+      "role": "native_ma2035_first_wedge_strict_expand",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-11-24 21:50 (dj=-2 vs mjt=22:10)",
+      "note": "Prior 5_10_20 Evo2 Tier A hit at 17:30; later MA20x35 pullback into wedge triggered cleanly at 21:50 (24b MFE=+6.66 ATR)."
+    },
+    {
       "sample_id": "STR-V2-0012/S-0731",
       "contract": "tianqin:KQ.i@DCE.jm",
       "tf": "15m (annotated MA168/300 -> isomorphic 120m MA20/35)",
@@ -121,10 +212,30 @@
       "contract": "tianqin:KQ.i@CZCE.OI",
       "tf": "3m",
       "dir": "short",
+      "role": "native_ma2035_first_wedge_dir_candle_confirm",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-11-24 05:00 (v1/V2A) | 2026-11-24 05:03 (V2B dj=0)",
+      "note": "05:00 was opposite-color bull bar (-0.49 ATR) triggered early by SMA window dropout; V2B held cross_armed to confirm exact mjt=05:03 bear bar (+1.21 ATR, dj=0, 24b MFE=+4.94 ATR)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0746",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "3m",
+      "dir": "short",
       "role": "native_ma2035_first_wedge_strict_expand",
       "v2_covered": false,
-      "w2_hit_ts": "2026-11-24 05:00",
-      "note": "MA35 arc -> MA20x35 (22:15) -> first wedge pullback -> MA3x5 cross at 05:00 (dj=-1 vs main_judgment_time, 24b MFE=+4.26R)"
+      "w2_hit_ts": "2026-11-25 19:24 (dj=-1 vs mjt=19:27)",
+      "note": "MA20x35 (19:03) -> first wedge pullback -> MA3x5 cross on pro-trend bear bar at 19:24 (24b MFE=+12.46 ATR)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0751",
+      "contract": "mt4:USDCNH",
+      "tf": "5m",
+      "dir": "long",
+      "role": "native_ma2035_first_wedge_co_trigger_evo2",
+      "v2_covered": true,
+      "w2_hit_ts": "2026-11-20 17:40",
+      "note": "MT4 5m long; MA20x35 (16:50) -> first wedge pullback -> MA3x5 cross at 17:40 (idx=119847, co-triggers with Evo2 TIER_B 10_20_35 at 17:35); plus mid-trend second pullback at 19:15 (idx=119866, 28b after cross, u35_streak=38b, r2_35=0.98, sd*(M3-M10)=-0.53ATR)."
     }
   ],
   "covered_by_locked_v2_base": [

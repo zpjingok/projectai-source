@@ -37,6 +37,12 @@
     'roll_xch3_net2t_sum_r',
     'ann_d57_pct',
     'max_dd_pct',
+    'forward_closed',
+    'win_pct_num',
+    'forward_net_r',
+    'forward_net_2t_r',
+    'forward_net_2t_pct',
+    'roll_net_2t_r',
   ]);
 
   let shownLimit = PAGE;
@@ -45,6 +51,7 @@
 
   // Non-filter UI state (kept separate so PaperLedgerUI.filters keeps its exact tested schema).
   const uiState = {
+    overviewSource: 'shadow', // 'shadow' | 'incubator'
     overviewQuery: '',
     overviewGroup: 'all', // 'all' | 'profit' | 'loss' | 'open'
     openPanels: {
@@ -62,6 +69,9 @@
     sigCount: -1,
     updatedAt: null,
     winPctByStrat: new Map(),
+    stratById: new Map(),
+    rowsByStrat: new Map(),
+    overviewRows: [],
     totalSignals: 0,
     recent: [],
   };
@@ -297,25 +307,105 @@
     if (_incCache.dataRef === incData && _incCache.sigCount === sigs.length && _incCache.updatedAt === updatedAt) {
       return _incCache;
     }
-    // Single O(N) pass over all signals instead of O(S * N) repeated filtering.
+    // Single O(N) pass over all signals: win rates, rolling stats, return %, and normalized trade rows.
     const countsByStrat = new Map();
+    const rowsByStrat = new Map();
+    const extraByStrat = new Map();
     for (let i = 0; i < sigs.length; i++) {
       const s = sigs[i];
-      if (!s || !s.is_forward) continue;
-      const status = s.model?.status || s.result?.status;
-      if (status !== 'closed') continue;
+      if (!s) continue;
       const sid = String(s.strategy_id || '');
-      let rec = countsByStrat.get(sid);
-      if (!rec) { rec = { total: 0, wins: 0 }; countsByStrat.set(sid, rec); }
-      rec.total += 1;
-      const v = Number(s.result?.net_2t_r ?? s.model?.net_2t_r);
-      if (v > 0) rec.wins += 1;
+      const statusRaw = s.model?.status || s.result?.status || 'open';
+      const status = statusRaw === 'closed' ? 'closed' : 'open';
+      const retR = s.result?.R ?? s.model?.R ?? null;
+      const net2tR = s.result?.net_2t_r ?? s.model?.net_2t_r ?? null;
+      const entryPrice = s.entry?.price ?? null;
+      const slPrice = s.entry?.stop0 ?? null;
+      const riskPts = s.entry?.risk ?? null;
+      const entryTime = Number(s.entry?.time ?? s.signal_time ?? 0) || null;
+      const exitTime = status === 'closed' ? (Number(s.model?.exit_time || 0) || null) : null;
+
+      let stratRows = rowsByStrat.get(sid);
+      if (!stratRows) { stratRows = { forward: [], replay: [] }; rowsByStrat.set(sid, stratRows); }
+      const mapped = {
+        position_id: s.id,
+        signal_id: s.id,
+        symbol: s.symbol,
+        name: shortSymbol(s.symbol),
+        timeframe: s.micro_tf || '',
+        macro_tf: '',
+        pair: s.micro_tf || '',
+        sub_branch: s.signal_kind || 'entry',
+        direction: s.direction,
+        status,
+        entry_time: entryTime,
+        signal_time: s.signal_time,
+        entry_dt: s.trigger_dt || '',
+        exit_time: exitTime,
+        exit_dt: '',
+        entry_price: entryPrice,
+        sl_price: slPrice,
+        ...(riskPts != null ? { risk_points: riskPts } : {}),
+        exit_price: status === 'closed' ? (s.model?.exit_price ?? null) : null,
+        ret_r: retR != null ? Number(retR) : null,
+        net_ret_r: retR != null ? Number(retR) : null,
+        net2t_ret_r: net2tR != null ? Number(net2tR) : null,
+        best_fav_r: null,
+        exit_reason: status === 'closed' ? (s.model?.reason || 'closed') : (s.model?.reason === 'pending_open' ? 'open' : (s.model?.reason || 'open')),
+        bars_held: s.model?.bars_held ?? null,
+      };
+      if (s.is_forward) stratRows.forward.push(mapped);
+      else stratRows.replay.push(mapped);
+
+      let ext = extraByStrat.get(sid);
+      if (!ext) { ext = { fwdPctSum: 0, fwdPctHas: false, rollClosed: 0, rollNet2tR: 0 }; extraByStrat.set(sid, ext); }
+      if (status === 'closed') {
+        const v2t = net2tR != null && net2tR !== '' ? Number(net2tR) : NaN;
+        if (s.is_forward) {
+          let rec = countsByStrat.get(sid);
+          if (!rec) { rec = { total: 0, wins: 0 }; countsByStrat.set(sid, rec); }
+          rec.total += 1;
+          if (v2t > 0) rec.wins += 1;
+          if (Number.isFinite(v2t) && Number(entryPrice) > 0 && Number(riskPts) > 0) {
+            ext.fwdPctSum += v2t * Number(riskPts) / Number(entryPrice) * 100;
+            ext.fwdPctHas = true;
+          }
+        } else {
+          ext.rollClosed += 1;
+          if (Number.isFinite(v2t)) ext.rollNet2tR += v2t;
+        }
+      }
     }
     const winPctByStrat = new Map();
+    const stratById = new Map();
+    const overviewRows = [];
     for (const st of strats) {
-      const sid = String(st?.id || '');
+      if (!st || !st.id) continue;
+      const sid = String(st.id);
+      stratById.set(sid, st);
       const rec = countsByStrat.get(sid);
-      winPctByStrat.set(sid, rec && rec.total ? ((rec.wins / rec.total) * 100).toFixed(1) + '%' : '—');
+      const winPctNum = rec && rec.total ? (rec.wins / rec.total) * 100 : null;
+      winPctByStrat.set(sid, winPctNum != null ? winPctNum.toFixed(1) + '%' : '—');
+      const ext = extraByStrat.get(sid) || { fwdPctSum: 0, fwdPctHas: false, rollClosed: 0, rollNet2tR: 0 };
+      overviewRows.push({
+        id: sid,
+        strategyKey: 'inc:' + sid,
+        label: st.label || sid,
+        signal_kind: st.signal_kind || 'entry',
+        start_date: st.start_date || '—',
+        timeframes: Array.isArray(st.timeframes) ? st.timeframes.join(',') : '—',
+        exit_scheme: st.exit_scheme || '—',
+        forward_closed: Number(st.forward_closed || 0),
+        forward_open: Number(st.forward_open || 0),
+        open_count: Number(st.forward_open || 0),
+        win_pct_num: winPctNum,
+        win_pct_str: winPctNum != null ? winPctNum.toFixed(1) + '%' : '—',
+        forward_net_r: Number(st.forward_net_r || 0),
+        forward_net_2t_r: Number(st.forward_net_2t_r || 0),
+        forward_net_2t_pct: ext.fwdPctHas ? ext.fwdPctSum : null,
+        roll_closed: ext.rollClosed,
+        roll_net_2t_r: ext.rollClosed ? ext.rollNet2tR : null,
+      });
     }
     const recent = [...sigs].sort((a, b) => Number(b?.signal_time || 0) - Number(a?.signal_time || 0)).slice(0, 30);
     _incCache = {
@@ -323,6 +413,9 @@
       sigCount: sigs.length,
       updatedAt,
       winPctByStrat,
+      stratById,
+      rowsByStrat,
+      overviewRows,
       totalSignals: sigs.length,
       recent,
     };
@@ -396,18 +489,33 @@
     };
   }
 
-  function buildViewModel(data, handlers) {
+  function buildViewModel(data, handlers, incData) {
     const since = forwardSince(data);
     const sh = data.shadow;
+    const incSummary = getIncubatorSummary(incData);
     const strategyNames = [...new Set([...Object.values(sh?.scopes || {}).flat().map(x => x.name), ...Object.keys(sh?.review_memberships || {})].filter(Boolean))];
     const available = Boolean(sh?.review_memberships || strategyNames.length) && typeof handlers.loadStrategy === 'function';
-    if (!available || (selectedStrategy !== '__main__' && !strategyNames.includes(selectedStrategy))) selectStrategy('__main__');
-    const detailsEnabled = available && selectedStrategy !== '__main__';
+    const isIncSelected = selectedStrategy.startsWith('inc:');
+    const incStratId = isIncSelected ? selectedStrategy.slice(4) : '';
+    const incSelectedMeta = isIncSelected ? incSummary.stratById.get(incStratId) : null;
+    if (isIncSelected) {
+      if (!incSelectedMeta) selectStrategy('__main__');
+    } else if (!available || (selectedStrategy !== '__main__' && !strategyNames.includes(selectedStrategy))) {
+      selectStrategy('__main__');
+    }
+    const activeIsInc = selectedStrategy.startsWith('inc:') && Boolean(incSummary.stratById.get(selectedStrategy.slice(4)));
+    const detailsEnabled = (available && selectedStrategy !== '__main__' && !activeIsInc) || activeIsInc;
     if (!detailsEnabled && filters.basis === 'net2') filters.basis = 'net';
 
-    const detail = detailsEnabled ? data.strategyDetails?.[selectedStrategy] : null;
-    const forward = detailsEnabled ? (detail?.scopes?.forward || []) : scopeRows(data.rows || [], 'forward', since);
-    const replay = detailsEnabled ? (detail?.scopes?.replay || []) : scopeRows(data.rows || [], 'replay', since);
+    const detail = activeIsInc
+      ? { name: selectedStrategy.slice(4), replay_rolling: true }
+      : (detailsEnabled ? data.strategyDetails?.[selectedStrategy] : null);
+    const forward = activeIsInc
+      ? (incSummary.rowsByStrat.get(selectedStrategy.slice(4))?.forward || [])
+      : (detailsEnabled ? (detail?.scopes?.forward || []) : scopeRows(data.rows || [], 'forward', since));
+    const replay = activeIsInc
+      ? (incSummary.rowsByStrat.get(selectedStrategy.slice(4))?.replay || [])
+      : (detailsEnabled ? (detail?.scopes?.replay || []) : scopeRows(data.rows || [], 'replay', since));
     // Replay is the rolling history before the common forward start; the two scopes are disjoint.
     const scoped = filters.scope === 'forward' ? forward : filters.scope === 'replay' ? replay : [...replay, ...forward];
     const all = scoped, rows = filterRows(all), s = stats(rows), eq = equity(rows), eqPct = equity(rows, filters.basis, 'pct');
@@ -455,6 +563,7 @@
 
     return {
       since, sh, strategyNames, available, detailsEnabled, detail,
+      activeIsInc, incSummary, incSelectedMeta: activeIsInc ? incSummary.stratById.get(selectedStrategy.slice(4)) : null,
       forward, replay, scoped, all, rows, s, eq, eqPct,
       pairs, symbols, branches, mv, fwd, portFwd, portRolMap, lbMap,
       allShadowRows,
@@ -473,14 +582,76 @@
     });
   }
 
-  function renderOverviewHtml(data, vm) {
-    const { since, sh, available, mv, fwd, lbMap, allShadowRows } = vm;
-    if (!allShadowRows.length && !(data.rows || []).length) return '';
+  function filterIncRows(rows) {
+    const q = uiState.overviewQuery.trim().toLowerCase();
+    const grp = uiState.overviewGroup;
+    return rows.filter(x => {
+      if (q && !String(x.label || '').toLowerCase().includes(q) && !String(x.id || '').toLowerCase().includes(q) && !String(x.exit_scheme || '').toLowerCase().includes(q)) return false;
+      if (grp === 'profit') return Number(x.forward_net_2t_r) > 0;
+      if (grp === 'loss') return Number(x.forward_net_2t_r) < 0;
+      if (grp === 'open') return Number(x.forward_open || 0) > 0;
+      return true;
+    });
+  }
 
+  function renderOverviewHtml(data, vm) {
+    const { since, sh, available, mv, fwd, lbMap, allShadowRows, incSummary } = vm;
+    const incRowsAll = sortedShadowRows(incSummary.overviewRows || []);
+    const hasShadow = allShadowRows.length > 0 || (data.rows || []).length > 0;
+    if (!hasShadow && !incRowsAll.length) return '';
+
+    const isIncView = uiState.overviewSource === 'incubator';
     const fmtOptR = v => (v == null || !Number.isFinite(Number(v))) ? '—' : fmtR(v);
     const fmtOptPct = (v, digits = 2) => (v == null || !Number.isFinite(Number(v))) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(digits)}%`;
     const chartLink = id => id ? `<button type="button" class="pl-link" data-pl-open="${esc(id)}" title="打开这笔的复盘图">看图</button>` : '';
     const sortTh = (key, label, title = '点击切换：升序、降序、默认顺序') => `<th aria-sort="${sortAria(key)}"><button type="button" class="pl-link" data-pl-sort="${key}" title="${esc(title)}">${label}${sortLabel(key)}</button></th>`;
+    const groupBtn = (val, label) => `<button type="button" class="lm-subtab-btn ${uiState.overviewGroup === val ? 'active' : ''}" data-pl-ov-group="${val}">${label}</button>`;
+    const sourceSwitchHtml = incRowsAll.length ? `<div class="pl-ov-source-switch" role="group" aria-label="总览数据源">
+      <button type="button" class="lm-subtab-btn ${!isIncView ? 'active' : ''}" data-pl-ov-source="shadow">正式影子 (${allShadowRows.length})</button>
+      <button type="button" class="lm-subtab-btn ${isIncView ? 'active' : ''}" data-pl-ov-source="incubator">🧪 预备役 (${incRowsAll.length})</button>
+    </div>` : '';
+
+    if (isIncView) {
+      const shownIncRows = filterIncRows(incRowsAll);
+      const kindBadge = k => k === 'exit_alert' ? '<span class="pl-badge pl-badge-inc-exit">离场警示</span>'
+        : k === 'pattern_box' ? '<span class="pl-badge pl-badge-inc-box">好K识别</span>'
+        : '<span class="pl-badge pl-badge-inc">入场</span>';
+      return `<div class="pl-group pl-shadow pl-overview">
+        <div class="pl-overview-head">
+          <div class="pl-group-title">🧪 预备役策略前向收益总览 <span class="pl-zh">Incubator（与正式影子隔离 · 点击整行联动下方曲线与明细）</span> ${sourceSwitchHtml}</div>
+          <div class="pl-overview-tools">
+            <input type="search" class="pl-search" data-pl-ov-search="1" value="${esc(uiState.overviewQuery)}" placeholder="搜索策略名或离场尺…" aria-label="搜索策略">
+            <div class="pl-ov-groups">${groupBtn('all', '全部')}${groupBtn('profit', '盈利 (>0R)')}${groupBtn('loss', '亏损 (<0R)')}${groupBtn('open', '有持仓')}</div>
+            <span class="pl-zh" data-pl-ov-count="1">显示 ${shownIncRows.length} / ${incRowsAll.length} 条</span>
+          </div>
+        </div>
+        <div class="pl-overview-scroll">
+          <table class="lm-pos-table pl-overview-table"><thead><tr>
+            <th>预备役策略</th><th>上线日</th><th>周期</th><th>离场尺</th>
+            ${sortTh('forward_closed', '前向 已平 / 持仓')}
+            ${sortTh('win_pct_num', '胜率 (2t)')}
+            ${sortTh('forward_net_r', '前向 净R')}
+            ${sortTh('forward_net_2t_r', '前向 扣2跳净R')}
+            ${sortTh('forward_net_2t_pct', '前向 扣2跳收益率 %')}
+            ${sortTh('roll_net_2t_r', '滚动历史 扣2跳净R（已平）')}
+          </tr></thead><tbody data-pl-ov-tbody="1">
+          ${shownIncRows.map(x => `<tr class="pl-strategy-row ${selectedStrategy === x.strategyKey ? 'active' : ''}" data-pl-strategy="${esc(x.strategyKey)}">
+            <td><button type="button" class="pl-link pl-strat-btn" data-pl-strategy="${esc(x.strategyKey)}">${selectedStrategy === x.strategyKey ? '▶ ' : ''}<b>${esc(x.label)}</b></button> ${kindBadge(x.signal_kind)} <span class="pl-zh">(${esc(x.id)})</span></td>
+            <td>${esc(x.start_date)}</td>
+            <td class="pl-desc-cell">${esc(x.timeframes)}</td>
+            <td><code>${esc(x.exit_scheme)}</code></td>
+            <td>${x.forward_closed} / ${x.forward_open}</td>
+            <td>${esc(x.win_pct_str)}</td>
+            <td class="${x.forward_net_r >= 0 ? 'up' : 'down'}">${fmtR(x.forward_net_r)}</td>
+            <td class="${x.forward_net_2t_r >= 0 ? 'up' : 'down'}"><b>${fmtR(x.forward_net_2t_r)}</b></td>
+            <td class="${x.forward_net_2t_pct == null ? '' : x.forward_net_2t_pct >= 0 ? 'up' : 'down'}">${fmtOptPct(x.forward_net_2t_pct)}</td>
+            <td class="${x.roll_net_2t_r == null ? '' : x.roll_net_2t_r >= 0 ? 'up' : 'down'}">${x.roll_net_2t_r != null ? `${fmtR(x.roll_net_2t_r)} (${x.roll_closed})` : '—'}</td>
+          </tr>`).join('')}
+          </tbody></table>
+        </div>
+        <div class="pl-zh">更新 ${esc(String(incSummary.updatedAt || '').slice(0, 16).replace('T', ' ') || '—')} · 共 ${incSummary.totalSignals} 条信号</div>
+      </div>`;
+    }
 
     const mainFwdRows = scopeRows(data.rows || [], 'forward', since);
     const mainFwdStats = stats(mainFwdRows, 'gross');
@@ -514,11 +685,10 @@
     </tr>`;
 
     const shownShadowRows = filterShadowRows(allShadowRows);
-    const groupBtn = (val, label) => `<button type="button" class="lm-subtab-btn ${uiState.overviewGroup === val ? 'active' : ''}" data-pl-ov-group="${val}">${label}</button>`;
 
     return `<div class="pl-group pl-shadow pl-overview">
       <div class="pl-overview-head">
-        <div class="pl-group-title">Standalone strategy leaderboard & Forward shadow <span class="pl-zh">独立策略总览与年化回撤总榜（${esc(sh?.forward_freeze_date || since)} 起 · 点击整行联动下方曲线与明细）</span></div>
+        <div class="pl-group-title">Standalone strategy leaderboard & Forward shadow <span class="pl-zh">独立策略总览与年化回撤总榜（${esc(sh?.forward_freeze_date || since)} 起 · 点击整行联动下方曲线与明细）</span> ${sourceSwitchHtml}</div>
         <div class="pl-overview-tools">
           <input type="search" class="pl-search" data-pl-ov-search="1" value="${esc(uiState.overviewQuery)}" placeholder="搜索策略名或说明…" aria-label="搜索策略">
           <div class="pl-ov-groups">${groupBtn('all', '全部')}${groupBtn('profit', '盈利 (>0R)')}${groupBtn('loss', '亏损 (<0R)')}${groupBtn('open', '有持仓')}</div>
@@ -562,6 +732,7 @@
   function renderDetailHtml(data, vm, chartRows) {
     const {
       since, strategyNames, available, detailsEnabled, detail,
+      activeIsInc, incSummary, incSelectedMeta,
       forward, replay, rows, s, eq, eqPct, pairs, symbols, branches, mv, lbMap,
     } = vm;
     const seg = (key, val, en, zh) => `<button type="button" class="lm-subtab-btn ${filters[key] === val ? 'active' : ''}" data-pl-filter="${key}" data-pl-value="${val}">${en}${zh ? ` <span class="pl-zh">${zh}</span>` : ''}</button>`;
@@ -593,10 +764,17 @@
     const totalOpenCount = !detailsEnabled ? (data.rows || []).filter(r => r.status === 'open').length : 0;
     const nForward = forward.length, nReplay = replay.length;
 
-    const selectedLabel = selectedStrategy === '__main__' ? 'Run48 主模型（原账本）' : selectedStrategy;
+    const selectedLabel = selectedStrategy === '__main__'
+      ? 'Run48 主模型（原账本）'
+      : (activeIsInc ? (incSelectedMeta?.label || selectedStrategy.slice(4)) : selectedStrategy);
     const selectedDesc = selectedStrategy === '__main__'
       ? `run ${esc(mv.run)} · ${esc(mv.entry_mode)} + ${esc(mv.sideways_filter)} + ${esc(mv.exit_mode)} + ${esc(mv.position_mode)}`
-      : esc(lbMap.get(selectedStrategy)?.desc || `${selectedStrategy} 独立账本`);
+      : activeIsInc
+        ? `🧪 预备役 (${esc(selectedStrategy.slice(4))}) · 上线 ${esc(incSelectedMeta?.start_date || '—')} · ${esc(incSelectedMeta?.exit_scheme || '—')} · ${esc(Array.isArray(incSelectedMeta?.timeframes) ? incSelectedMeta.timeframes.join(',') : '—')}`
+        : esc(lbMap.get(selectedStrategy)?.desc || `${selectedStrategy} 独立账本`);
+    const incSelectGroup = (incSummary.overviewRows || []).length
+      ? `<optgroup label="🧪 预备役策略">${incSummary.overviewRows.map(x => `<option value="${esc(x.strategyKey)}" ${x.strategyKey === selectedStrategy ? 'selected' : ''}>${esc(x.label)} (${esc(x.id)})</option>`).join('')}</optgroup>`
+      : '';
 
     const openTitleExtra = !detailsEnabled && totalOpenCount > openRows.length
       ? `${openRows.length} / 全账本共 ${totalOpenCount} 笔`
@@ -604,7 +782,7 @@
 
     return `<section class="pl-detail-panel" aria-label="当前选中策略联动统计与曲线">
       <div class="pl-detail-head">
-        <div class="pl-group-title">📊 当前选中策略明细：<select aria-label="选择策略账本" data-pl-strategy-select><option value="__main__" ${selectedStrategy === '__main__' ? 'selected' : ''}>Run48 主模型（原账本）</option>${(available ? strategyNames : []).map(name => `<option value="${esc(name)}" ${name === selectedStrategy ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select></div>
+        <div class="pl-group-title">📊 当前选中策略明细：<select aria-label="选择策略账本" data-pl-strategy-select><option value="__main__" ${selectedStrategy === '__main__' ? 'selected' : ''}>Run48 主模型（原账本）</option>${(available ? strategyNames : []).map(name => `<option value="${esc(name)}" ${name === selectedStrategy ? 'selected' : ''}>${esc(name)}</option>`).join('')}${incSelectGroup}</select></div>
         <div class="pl-zh">${selectedDesc} · 数据更新 ${esc(String(data.updated_at || '').slice(0, 16).replace('T', ' '))}${available ? '' : ' · 策略明细需重启研究台服务后刷新'}${detail?.loading ? ' · 正在读取明细…' : detail?.error ? ' · 明细读取失败：' + esc(detail.error) : ''}</div>
       </div>
       <div ${detail?.loading || detail?.error ? 'hidden' : ''}>
@@ -762,9 +940,10 @@
     if (!data) { container.innerHTML = '<div class="empty-copy">正在读取虚拟持仓…</div>'; return; }
 
     const isDom = typeof container.querySelector === 'function';
-    const vm = buildViewModel(data, handlers);
+    const incData = data?.incubator || root.IncubatorSignalsUI?.state?.data || null;
+    const vm = buildViewModel(data, handlers, incData);
 
-    if (vm.detailsEnabled) {
+    if (vm.detailsEnabled && !vm.activeIsInc) {
       data.strategyDetails ||= {};
       if (!data.strategyDetails[selectedStrategy]) {
         const name = selectedStrategy;
@@ -778,8 +957,6 @@
         });
       }
     }
-
-    const incData = data?.incubator || root.IncubatorSignalsUI?.state?.data || null;
 
     if (!isDom) {
       // Mock container path (Node tests): emit complete HTML directly onto container.innerHTML.
@@ -819,7 +996,10 @@
     });
 
     const ovKey = JSON.stringify({
+      src: uiState.overviewSource,
       u: data.shadow?.updated_at || '',
+      iu: incData?.updated_at || '',
+      in: Array.isArray(incData?.strategies) ? incData.strategies.length : 0,
       du: data.updated_at || '',
       q: uiState.overviewQuery,
       g: uiState.overviewGroup,
@@ -873,6 +1053,12 @@
         root.IncubatorBoardUI?.open?.();
         return;
       }
+      const ovSource = e.target.closest('[data-pl-ov-source]');
+      if (ovSource) {
+        uiState.overviewSource = ovSource.dataset.plOvSource === 'incubator' ? 'incubator' : 'shadow';
+        render(container, data, handlers);
+        return;
+      }
       const ovGroup = e.target.closest('[data-pl-ov-group]');
       if (ovGroup) {
         uiState.overviewGroup = ovGroup.dataset.plOvGroup || 'all';
@@ -889,8 +1075,9 @@
         return;
       }
       const strategy = e.target.closest('[data-pl-strategy]');
-      if (strategy && vm.available) {
-        selectStrategy(strategy.dataset.plStrategy);
+      const targetStrat = strategy?.dataset?.plStrategy;
+      if (targetStrat && (vm.available || targetStrat === '__main__' || targetStrat.startsWith('inc:'))) {
+        selectStrategy(targetStrat);
         handlers.onSelectStrategy?.(selectedStrategy);
         render(container, data, handlers);
         return;
@@ -922,7 +1109,7 @@
 
     container.onchange = e => {
       const strategy = e.target.closest('[data-pl-strategy-select]');
-      if (strategy && vm.available) {
+      if (strategy && (vm.available || strategy.value === '__main__' || String(strategy.value).startsWith('inc:'))) {
         selectStrategy(strategy.value);
         handlers.onSelectStrategy?.(selectedStrategy);
         render(container, data, handlers);

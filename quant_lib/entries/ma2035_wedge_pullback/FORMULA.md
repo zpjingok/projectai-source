@@ -39,7 +39,24 @@ $$d_{C,s}(t) = \sigma(C_{\text{rel}}(t) - \text{MA}_s(t)), \qquad d_{f,s}(t) = \
 - `S-0686 (10m)` 属 `(MA10, MA20)` 快一档 S 弯（已被冻结 `Run 196 V2` 覆盖），`S-0731 (15m MA168/300)` 属 `8:1` 跨周期投影（在原生 `120m MA20/35` 自动命中），`S-0736 (1d)` 属交叉 `42` 根后缩口 `-40%` 二波样本（仅 `W3` 研究对照）。
 
 ## 5. 模块定位与后续双方向（ZPJ 2026-11-25 拍板）
-- **定位**：本模块作为**入场子策略状态机积木**封存于 [`quant_lib/entries/ma2035_wedge_pullback/`](./)（`v1.py` `sha12=620b82b54510`），不单独作为全市场独立策略裸跑。
+- **定位**：本模块作为**入场子策略状态机积木**封存于 [`quant_lib/entries/ma2035_wedge_pullback/`](./)（`v1.py` `sha12=620b82b54510` 冻结不改），不单独作为全市场独立策略裸跑。
 - **后续 2 个方向**：
   1. **边投喂样本边研究攒库**：持续接收 ZPJ 新增样本，按 `D-77` 边体检研究、边累计追记存入同目录 [`samples_pool.json`](./samples_pool.json)；
   2. **多模块挂载配对组装**：作为入场子策略挂载外部上层趋势/状态背景（如 `S-line`、`大河`）并更换适配出场模块（`quant_lib/exits/`）协同组装测试。
+
+---
+
+## 6. `v2` 状态机进化（`19` 样本审计 · 2026-11-26，[`v2.py`](v2.py)）
+在保持 `v1.py`（`620b82b54510`）零改动的前提下，针对新增 `5` 样本（`S-0494, S-0604, S-0718, S-0746, S-0751`）与原 `14` 样本暴露出的两条结构缺陷升级出纯零新增魔数状态机 `v2.py`：
+
+1. **进化 ① · 解除 `CONSUMED` 永久死锁（脉冲重上膛 `WAIT_REARM`，解决 `S-0494 / S-0604` 漏单）**：
+   - 将终态 `3` 从死锁改为 `WAIT_REARM`。只要 `g_{m,s}(i) > 0`（`MA20` 与 `MA35` 从未死叉），一旦出现双线同向主动张开的新脱离脉冲：
+     $$u_m(i) > 0 \land u_s(i) > 0 \land \big(g_{m,s}(i) - g_{m,s}(i-1)\big) > 0 \land d_{\text{prb},m}(i) > 0.50\,\text{ATR}_{14}(i) \land d_{f,s}(i) > 0 \land d_{u,s}(i) > 0 \land g_{f,u}(i) > 0$$
+     即重新上膛进入 `IMPULSE_WAIT_SEP`（重置 `c0 = i, g_max = g_{m,s}(i), t_pk = i, wave_num += 1`；若从 `IDLE` 半途切入，另须 `MA_s` 处于 `arc_dir | line_dir` 载体态）。
+2. **进化 ② · 非反色 K 线确认延迟触发（`cross_armed` 挂起锁，消除 `S-0744 / S-0742 / S-0667` 反色抢跑）**：
+   - 定义方向实体 $\text{dir\_body}(i) = \sigma (C_{\text{rel}}(i) - O_{\text{rel}}(i))$。
+   - 在 **`V2B_Rearm_DirCandleHold`** 中，当 `MA3×MA5` 交叉恰好落在反色 K 线（$\text{dir\_body}(i) < 0$）上时，不抢跑、也不作废回踩机会，而是置 `cross_armed = True`，在保留 `g_{f,u} > 0` 的前提下最多等待 `3` 根 K 线，直至出现首根顺向/十字确认 K 线（$\text{dir\_body}(i) \ge 0 \land u_f(i) > 0 \land d_{C,s}(i) > 0$）并检验张口保宽后入场。
+3. **`v2` 三种预登记变体**：
+   - `V2A_ImpulseRearm_DualJaw`：脉冲重上膛 + 双线同向保宽（`min u_m > 0, u_s > 0, g_{m,s} >= 0.85 g_{max}`）；
+   - `V2B_Rearm_DirCandleHold`：`V2A` + 反色 K 线交叉延后至首根非反色确认 K 线；
+   - `V2C_Rearm_SmoothPinch`：`V2A` 框架 + 二波平滑缩口宽容对照（`min u_bar_m > -0.02, g_{m,s} >= 0.60 g_{max}`，覆盖 `S-0736`）。

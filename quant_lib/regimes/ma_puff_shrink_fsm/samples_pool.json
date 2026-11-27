@@ -1,0 +1,61 @@
+{
+  "branch": "regimes/ma_puff_shrink_fsm",
+  "schema": "D-77_regime_samples_pool_v1",
+  "description": "MA puff-shrinkage causal FSM sample pool covering wedge/stall exhaustion anchors and healthy trend-relay counter-checks (D-59 / D-77 / D-78).",
+  "positive_exhaust_anchors": [
+    {
+      "sample_id": "SH_10m_20261125_1400_it3_3puff_shrink",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "10m",
+      "dir": "long",
+      "pair_focus": "5_10",
+      "triad": "10_20_35",
+      "window_ui": "2026-11-24 14:10 ~ 2026-11-25 14:00",
+      "signal_id": "inc:cand_scurve_evo2_gold_ait_5m_2d:KQ.i@CZCE.SH:10m:1795615200:long",
+      "role": "3-wave shrinking MA5-MA10 + K0_CHOP_OVERLAP wedge exhaustion (Tier_C_IT -1.10R)"
+    },
+    {
+      "sample_id": "SH_15m_20261124_1400_to_1125_1115_it3_2puff_shrink",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "15m",
+      "dir": "long",
+      "pair_focus": "5_10",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-24 14:00 ~ 2026-11-25 11:15",
+      "signal_id": "inc:cand_scurve_evo2_gold_ait_5m_2d:KQ.i@CZCE.SH:15m:1795605300:long",
+      "role": "2-wave shrinking MA5-MA10 inside Tier_C_IT 5_10_20 (Tier_C_IT -1.11R)"
+    }
+  ],
+  "healthy_relay_must_keep": [
+    {
+      "sample_id": "JM_5m_20261124_2210_to_1125_0900_intrend_5_10_20",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "5m",
+      "dir": "long",
+      "pair_focus": "5_10",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-24 22:55",
+      "role": "Wave-1 Tier_C_IT benchmark (+10.63 ATR): expanding puff peak, must remain PS1_EXPANDING / PB1_HEALTHY_EXPAND"
+    },
+    {
+      "sample_id": "SH_120m_20261008_1400_it3_short_winner",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "120m",
+      "dir": "short",
+      "pair_focus": "5_10",
+      "triad": "10_20_35",
+      "window_ui": "2026-10-08 14:00",
+      "role": "Incubator Tier_C_IT +8.39R winner whose entry bar compressed but prior completed puffs expanded; must NOT be killed by entry-bar lag"
+    },
+    {
+      "sample_id": "OI_5m_20261111_1030_it3_long_winner",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "5m",
+      "dir": "long",
+      "pair_focus": "5_10",
+      "triad": "5_10_20",
+      "window_ui": "2026-11-11 10:30",
+      "role": "Incubator Tier_C_IT +3.72R winner with 2nd puff contraction; tests healthy pullback vs chop exhaustion"
+    }
+  ]
+}

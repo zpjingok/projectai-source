@@ -280,3 +280,21 @@ api.render(container, { rows: extRows, shadow: extShadow }, { loadStrategy: () =
 assert.deepEqual(orderAB(), ['StratB'], 'overviewQuery filters strategies by name/desc');
 api.uiState.overviewQuery = '';
 console.log('paper ledger extended tests ok');
+
+// Switch top overview to incubator strategies and click an incubator row to drive the detail panel.
+api.render(container, { ...sortData, incubator: incSample }, { loadStrategy: () => ({ scopes: { forward: [], replay: [] } }) });
+assert.match(container.innerHTML, /data-pl-ov-source="incubator"[^>]*>🧪 预备役 \(1\)/, 'overview header exposes incubator switch');
+container.onclick({ target: { closest: sel => sel === '[data-pl-ov-source]' ? { dataset: { plOvSource: 'incubator' } } : null } });
+assert.match(container.innerHTML, /🧪 预备役策略前向收益总览/, 'switches overview table to incubator view');
+assert.match(container.innerHTML, /data-pl-strategy="inc:cand_ma102035"/, 'incubator row is selectable');
+assert.match(container.innerHTML, /50\.0%[\s\S]*\+1\.40R/, 'incubator overview shows win rate and net2t R');
+
+container.onclick({ target: { closest: sel => sel === '[data-pl-strategy]' ? { dataset: { plStrategy: 'inc:cand_ma102035' } } : null } });
+assert.equal(api.filters.basis, 'net2');
+assert.match(container.innerHTML, /🧪 预备役 \(cand_ma102035\)/, 'detail panel links to selected incubator strategy');
+assert.match(container.innerHTML, /前向（2026-11-09 起，2 笔）/, 'detail panel counts forward incubator trades');
+assert.match(container.innerHTML, /\+1\.40R/, 'detail panel sums incubator net2t R');
+// Reset state for cleanliness
+api.uiState.overviewSource = 'shadow';
+api.selectStrategy('__main__');
+console.log('incubator overview linkage ok');

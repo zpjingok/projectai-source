@@ -13,11 +13,23 @@ from .v1 import (
     scan_wedge_pullback,
     scan_wedge_pullback_bars,
 )
+from .v2 import (
+    V2_VARIANTS,
+    VERSION as VERSION_V2,
+    detect_signals_v2,
+    scan_wedge_pullback_v2,
+    scan_wedge_pullback_v2_bars,
+)
 
 __all__ = [
     "VERSION",
+    "VERSION_V2",
     "VARIANTS",
+    "V2_VARIANTS",
     "scan_wedge_pullback",
     "scan_wedge_pullback_bars",
     "detect_signals",
+    "scan_wedge_pullback_v2",
+    "scan_wedge_pullback_v2_bars",
+    "detect_signals_v2",
 ]

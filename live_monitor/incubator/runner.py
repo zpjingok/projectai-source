@@ -727,6 +727,7 @@ def update_incubator_ledgers(
     *,
     lookback_bars: int | None = None,
     strategies_dir: Path | None = None,
+    active_strategy_ids: set[str] | list[str] | None = None,
 ) -> dict[str, Any]:
     """Discover active incubator plugins, evaluate on completed bars, and atomically update index JSON."""
     state_dir = Path(state_dir)
@@ -734,6 +735,9 @@ def update_incubator_ledgers(
     inc_dir.mkdir(parents=True, exist_ok=True)
 
     plugins = discover_strategies(strategies_dir)
+    if active_strategy_ids is not None:
+        target_set = set(active_strategy_ids)
+        plugins = [p for p in plugins if p["strategy_id"] in target_set]
     symbols = list(config.get("symbols") or [])
     lb = int(lookback_bars if lookback_bars is not None else config.get("lookback_bars", 900))
     kline_len = int(config.get("kline_length", 300))

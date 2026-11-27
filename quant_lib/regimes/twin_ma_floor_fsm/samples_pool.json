@@ -1,0 +1,99 @@
+{
+  "branch": "regimes/twin_ma_floor_fsm",
+  "schema": "samples_pool/v1",
+  "description": "双均线细长趋势托底同构状态机（50/60、60/120、120/168）与单线载体（MA35/MA60）挂载样本池（D-77 累计只增）。",
+  "source_runs": [
+    "quant_lib/backtests/2026-11-27_244_twin_ma_floor_isomorphic_fsm_gate12_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "WIN:KQ.i@CZCE.SH:30m_s30m:2026-03-03_1045__2026-03-05_0900:long",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "30m/s30m",
+      "dir": "long",
+      "window_chart_time": "2026-03-03 10:45 ~ 2026-03-05 09:00",
+      "scale_bucket": "50_60+35_with_60_120_and_120_168",
+      "role": "pinched_turn_floor_cushion_pullback_then_explosion",
+      "note": "ZPJ 2026-11-27 标杆：120/168 与 60/120 稳态托底，50/60 从 -0.16 ATR 细窄粘合抬头转正，03-04 回踩 L=2122 精准贴 MA50(2121.8)/MA35(2126.6) 托底不破，随后拉升至 2338；旧 ma355060_orbit_fsm/v1 因 G(35,50)<=G(50,60) 与 Z35<0.55 录得 0/22 漏检。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0004#2026-11-05_2233__2321",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "1m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 22:33 ~ 2026-11-05 23:21",
+      "scale_bucket": "50_60__60_120__120_168_isomorphic_cascade",
+      "role": "three_scale_isomorphic_slender_floor_cascade",
+      "note": "ZPJ 2026-11-27 点名（对应 STR-V2-0015/S-0004 前中段）：60/120 先行托底，22:37 起 50/60 细长托底 + MA35 顺推，22:53 起 120/168 同构接力成底，价格从 9600 单边推升至 16204。"
+    },
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:1m:2026-11-27_1009__1325:long",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "1m",
+      "dir": "long",
+      "window_chart_time": "2026-11-27 10:09 ~ 2026-11-27 13:25",
+      "scale_bucket": "50_60__60_120__120_168_multi_wave_cushion",
+      "role": "multi_pullback_slender_floor_support_to_breakout",
+      "note": "ZPJ 2026-11-27 点名（107 根 1m，71.8 -> 177.0）：10:14、10:59、11:19 三次回踩缓冲使 MA35 暂缓（旧 orbit_fsm 断轨仅覆盖 43/107 根），而 50/60 与 60/120 全程稳态细长托底，10:35 起 120/168 同步锁入同构托底。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:60m_s60m:2025-10-16_1000__2025-10-23_1115:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "60m/s60m",
+      "dir": "long",
+      "window_chart_time": "2025-10-16 10:00 ~ 2025-10-23 11:15",
+      "scale_bucket": "50_60__60_120_counter_120_168_early_wave",
+      "role": "pinched_50_60_and_60_120_slender_floor_launch",
+      "note": "ZPJ 2026-11-27 点名（与 15m STR-V2-0015/S-0696 跨级别同源）：50/60 从 -0.03 ATR 极细粘合一路顺推，60/120 同步顺排托底（而更慢 120/168 尚在底部收窄未金叉），价格从 74017 稳步推升至 78819 -> 81842。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0454",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "s30m",
+      "dir": "short",
+      "scale_bucket": "120_168",
+      "role": "pure_120_168_slender_floor_short",
+      "note": "STR-V2-0015 既有 120/168 空头细长压制带标杆（2026-11-02 ~ 11-16）。"
+    },
+    {
+      "sample_id": "STR-V2-0015/10snapshots_11episodes",
+      "contract": "multi(ni/jm/SH/lc/p/sp)",
+      "tf": "10m/15m/s60m/s120m",
+      "dir": "both",
+      "scale_bucket": "50_60+35",
+      "role": "str_v2_0015_benchmark_suite",
+      "note": "S-0436, S-0688, S-0694, S-0696(Ep1/Ep2), S-0698, S-0700, S-0702, S-0705, S-0707, S-0709 共 11 段正样本。"
+    },
+    {
+      "sample_id": "STR-V2-0015/10_ma2035_orbit_stack_suite",
+      "contract": "multi(sp/SH/sn2612P350000/lh/br/ni/p/jm)",
+      "tf": "1m/3m/10m/15m/60m/s60m/120m/s120m",
+      "dir": "both",
+      "scale_bucket": "50_60_and_120_168_narrow_floors_plus_35_plus_20_35_orbit",
+      "role": "four_layer_trend_stack_positive_suite",
+      "note": "ZPJ 2026-11-27 追加 10 段 20-35 轨道与窄通道垫底叠加标杆：STR-V2-0015/S-0001, S-0002, S-0003, S-0004, S-0010, S-0405, S-0506, S-0694, S-0698, S-0709（验证 50/60 单独垫底 T2 与 +120/168 共同垫底 T3）。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0756",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "15m",
+      "dir": "short",
+      "window_chart_time": "2026-11-12 22:30 ~ 2026-11-24 14:15",
+      "scale_bucket": "50_60_and_120_168_dual_narrow_floor_plus_20_35_orbit",
+      "role": "176b_dual_narrow_floor_trend_with_midtrend_5060_linear_micro_kiss",
+      "note": "ZPJ 2026-11-27 点名兼具 50-60 与 120-168 窄带垫底及 20-35 轨道标杆（176 根慢底 + 64 根 20-35 轨道）：验证 120/168 稳态窄底（+0.82 ATR）在 50/60 直线极微粘合（-0.06 ATR, ER=1.000）期持续托压不断势。"
+    }
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": [
+    {
+      "sample_id": "STR-V2-0015/pre_trend_chop_9boxes",
+      "contract": "multi(ni/jm/SH/lc/p/sp)",
+      "tf": "10m/15m/s60m/s120m",
+      "dir": "neutral",
+      "scale_bucket": "50_60+35",
+      "role": "pre_trend_chop_window_dropout_echo_negative",
+      "note": "9 段启动前客观横盘箱体（645 根，ER<=0.14，p85 带宽<=1.40 ATR）：纯 SMA 斜率受 50~60 根前旧趋势滑出回声污染可达 |Z50|=0.77，需靠单侧托底驻留率 eta_sup 与无退窗 EMA 抑制假阳性。"
+    }
+  ]
+}

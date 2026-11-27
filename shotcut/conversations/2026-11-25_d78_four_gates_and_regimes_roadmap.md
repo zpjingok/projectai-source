@@ -399,3 +399,14 @@
   - **`H_G3_3 = PASS`（`MA10` 失速背离）**：`SD1` 在 `S-0746` 于 `9385 (37b/+5.62R)` 逃顶（vs `Base +3.58R`）；全市场零市价平仓的 **`SD2_StallDiv_Ratchet`** 净增 **`+13.95R`（`Top5% 99.41%`, `Eq15 +95.12%->+101.85%`, `Focus +18.34R z=+3.72`）**。淘汰未选 `SD3`（`g510` 在 `S-0746 14:51~14:57` 反号扩大 `+0.51->+0.82`）。
   - **`H_G3_4 = PASS`（`Tier_B` 棘轮 & `SplitBook`）**：淘汰 `TB3_Fixed10_Ctrl (-129.25R)` / `TB1_Close (-73.95R)` / `TB2 (-28.68R)`；唯 **`TB1r_Bar10_StallRatchet`** 获 `+10.74R (Wait3R, DD 60.99->53.78R, Eq15 +36.70%)`。`1000000 RMB Cap_FreeBE=8` 实测：`SplitBook_ShK1_Base_1R+0.5R` **`+286.42R (+76.02%/y, DD 16.08%, Eq15 +70.91%)`**、`SplitBook_IndepTF_Routed(Wait3R+TB1r)_1R+0.5R` **`+396.29R (+105.18%/y, DD 16.62%, Eq15 +94.90%)`**（vs `Ref_V2_ShK1 +202.38R, DD 26.90%, Eq15 +29.95%`）。
 - **下一步决策点（`Val_Look=0, MT4_Look=0`）**：待 ZPJ 拍板是否冻结 `5m..1d`（踢 `3m`）`SplitBook` 配方送 **Gate 4（`Val_Pre2025` / `MT4` 闭卷）**，或先挂 `live_monitor/incubator/` 预备役观察。
+
+
+## 20. `Evo2` 双预备役对照轨并入 Workbench（`Option B` 分拆双脚本 · `2026-11-26` · `Val_Look=0, MT4_Look=0`）
+- **决策与边界**：依 ZPJ `Option B`（暂不进 Gate 4）拆分为两条独立预备役观察轨挂入 [`live_monitor/incubator/strategies/`](../../live_monitor/incubator/strategies/)，与既有旧 `V2` 四轨同期对比日内前向；零改动冻结模块（`scurve_evolved_v2=9ce5cabe2cfb`, `scurve_tier_routed_exit/v1=08d62ae63ccb`, `scurve_evolved_v2_routed_v1=0641f96e1c60`）、`config.json` 与正式影子 `#1~#26`。
+- **落盘文件与设计要点**：
+  1. [`quant_lib/strategies/scurve_evo2_full_routed_5m_1d_v1.py`](../../quant_lib/strategies/scurve_evo2_full_routed_5m_1d_v1.py)（`8ee37272c799`）+ [`cand_scurve_evo2_full_routed.py`](../../live_monitor/incubator/strategies/cand_scurve_evo2_full_routed.py)（`9f82f15a0e4d`）：`5m..1d`，`Tier_A+C_IT -> Wait3R_No48+SD2_StallDiv_Ratchet`，`Tier_B -> StepBE_No48+TB1r_Bar10_StallRatchet`。修复关键暗坑：① 在 `REGIME_FN` 内构造 `event_map[(j, side)] = (evo_tier, scale)` 绕过 `runner.py` 对 `tr` 的字段剥离；② `_SCAN_CACHE` 必须纳入 `bars[0]` 与 `bars[-1]` 报价指纹防止同时间戳镜像测试碰撞。
+  2. [`quant_lib/strategies/scurve_evo2_gold_ait_5m_2d_v1.py`](../../quant_lib/strategies/scurve_evo2_gold_ait_5m_2d_v1.py)（`6a6def6a84a3`）+ [`cand_scurve_evo2_gold_ait_5m_2d.py`](../../live_monitor/incubator/strategies/cand_scurve_evo2_gold_ait_5m_2d.py)（`2742e31ae307`）：`5m..2d` 仅保留 `Gold_Core_A_IT`（`Tier_A + Tier_C_IT`, `Wait3R_No48 + SD2_StallDiv_Ratchet`）。
+- **校验与 `--once` 实测（`signals_index.json` `17` 策略 `31,163` 条）**：
+  - `test_incubator` + `test_incubator_modular` + `test_cand_scurve_v2` **`16/16 OK`（`21.482s`）**、`core_v1` **`17/17 OK`（`40.131s`）**；
+  - `cand_scurve_evo2_full_routed`：`462` 笔（`cl=453, op=9, fwd_cl=1, fwd_op=3`），滚窗 `net_2t_r = +247.01R`（`TierA=193, TierC_IT=50, TierB=219`；注：`runner.py` 为单流 `K=1` 等权 1R 口径）；
+  - `cand_scurve_evo2_gold_ait_5m_2d`：`268` 笔（`cl=263, op=5, fwd_cl=1, fwd_op=1`），滚窗 `net_2t_r = +153.37R`（`TierA=214, TierC_IT=54`）。

@@ -1,0 +1,36 @@
+"""Upstream Forefront-Trigger MA Synchronization & Good-K Compensation FSM (`forefront_ma_sync_fsm`)."""
+from .v1 import (
+    K_COMP_MODES,
+    REGIME_FN,
+    STATE_S0_INACTIVE,
+    STATE_S1_SYNC_OK,
+    STATE_S2_AUX_WARN,
+    STATE_S3_SOFT_DESYNC,
+    STATE_S4_HARD_DESYNC,
+    SYNC_FORMULATIONS,
+    VERSION,
+    classify_signal_forefront_sync,
+    evaluate_bar_forefront_sync,
+    find_causal_resync_bar,
+    make_regime_gate,
+    precompute_forefront_sync_context,
+    scan_forefront_sync_for_side,
+)
+
+__all__ = [
+    "K_COMP_MODES",
+    "REGIME_FN",
+    "STATE_S0_INACTIVE",
+    "STATE_S1_SYNC_OK",
+    "STATE_S2_AUX_WARN",
+    "STATE_S3_SOFT_DESYNC",
+    "STATE_S4_HARD_DESYNC",
+    "SYNC_FORMULATIONS",
+    "VERSION",
+    "classify_signal_forefront_sync",
+    "evaluate_bar_forefront_sync",
+    "find_causal_resync_bar",
+    "make_regime_gate",
+    "precompute_forefront_sync_context",
+    "scan_forefront_sync_for_side",
+]

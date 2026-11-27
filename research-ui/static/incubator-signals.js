@@ -3,7 +3,7 @@
 
   const POLL_MS = 30 * 1000;
   const STORAGE_KEY = 'research:show-incubator-signals';
-  const GOODK_STORAGE_KEY = 'research:show-goodk-on-chart';
+  const FILTER_KEY = 'research:incubator-strategy-filter';
   const API_PATH = '/api/incubator/signals';
 
   const state = {
@@ -51,6 +51,7 @@
     }
     const hits = sigIndex.map.get(sym + '|' + t) || [];
     const filterId = state.selectedStrategyId;
+    if (filterId === '__none__') return [];
     if (!filterId) return hits;
     return hits.filter(s => s && s.strategy_id === filterId);
   }
@@ -63,13 +64,33 @@
     return state.selectedStrategyId || '';
   }
 
-  function setStrategyFilter(strategyId, { persist = true, redraw = true } = {}) {
+  function syncPickerDom() {
+    const id = state.selectedStrategyId || '';
+    const sel = $('incubatorStrategyFilter');
+    if (sel && sel.value !== id) sel.value = id;
+    const picker = $('topbarIncubatorPicker');
+    if (picker?.classList) {
+      picker.classList.toggle('is-filtered', Boolean(id && id !== '__none__'));
+      picker.classList.toggle('is-off', id === '__none__');
+    }
+  }
+
+  function setStrategyFilter(strategyId, { persist = true, redraw = true, syncToggle = false } = {}) {
     const next = String(strategyId || '').trim();
     state.selectedStrategyId = next;
-    const sel = $('incubatorStrategyFilter');
-    if (sel && sel.value !== next) sel.value = next;
+    syncPickerDom();
     if (persist) {
       try { root.localStorage?.setItem(FILTER_KEY, next); } catch (_) {}
+    }
+    if (syncToggle) {
+      const toggle = $('showIncubatorSignalsOnChart');
+      if (toggle) {
+        const shouldCheck = next !== '__none__';
+        if (toggle.checked !== shouldCheck) {
+          toggle.checked = shouldCheck;
+          try { root.localStorage?.setItem(STORAGE_KEY, shouldCheck ? '1' : '0'); } catch (_) {}
+        }
+      }
     }
     if (redraw) root.ResearchUI?.redrawModelSignals?.();
     return next;
@@ -77,27 +98,41 @@
 
   function renderStrategyFilter() {
     const sel = $('incubatorStrategyFilter');
-    if (!sel) return;
     const strategies = getStrategies();
-    if (typeof root.document?.createElement === 'function' && typeof sel.replaceChildren === 'function') {
-      const opts = [];
-      const allOpt = root.document.createElement('option');
-      allOpt.value = '';
-      allOpt.textContent = '全部预备役 (' + strategies.length + ')';
-      opts.push(allOpt);
-      for (const st of strategies) {
-        if (!st || !st.id) continue;
-        const opt = root.document.createElement('option');
-        opt.value = st.id;
-        opt.textContent = st.label || st.id;
-        opts.push(opt);
-      }
-      sel.replaceChildren(...opts);
-    }
-    if (state.selectedStrategyId && strategies.length && !strategies.some(st => st && st.id === state.selectedStrategyId)) {
+    if (
+      state.selectedStrategyId &&
+      state.selectedStrategyId !== '__none__' &&
+      strategies.length &&
+      !strategies.some(st => st && st.id === state.selectedStrategyId)
+    ) {
       state.selectedStrategyId = '';
     }
-    sel.value = state.selectedStrategyId || '';
+    if (sel && typeof root.document?.createElement === 'function' && typeof sel.replaceChildren === 'function') {
+      const nodes = [];
+      const mkOpt = (value, text) => {
+        const opt = root.document.createElement('option');
+        opt.value = value;
+        opt.textContent = text;
+        return opt;
+      };
+      nodes.push(mkOpt('', '全部预备役 (' + strategies.length + ')'));
+      nodes.push(mkOpt('__none__', '不显示'));
+      const groups = [
+        ['入场策略', st => st.signal_kind !== 'exit_alert' && st.signal_kind !== 'pattern_box'],
+        ['离场 / 状态警示', st => st.signal_kind === 'exit_alert'],
+        ['好K / K线识别', st => st.signal_kind === 'pattern_box'],
+      ];
+      for (const [label, pred] of groups) {
+        const items = strategies.filter(st => st && st.id && pred(st));
+        if (!items.length) continue;
+        const og = root.document.createElement('optgroup');
+        og.label = label;
+        for (const st of items) og.appendChild(mkOpt(st.id, st.label || st.id));
+        nodes.push(og);
+      }
+      sel.replaceChildren(...nodes);
+    }
+    syncPickerDom();
   }
 
   async function fetchSignals({ force = false } = {}) {
@@ -201,21 +236,23 @@
       } catch (_) {}
       toggle.addEventListener?.('change', () => {
         try { root.localStorage?.setItem(STORAGE_KEY, toggle.checked ? '1' : '0'); } catch (_) {}
+        if (toggle.checked && state.selectedStrategyId === '__none__') {
+          setStrategyFilter('', { persist: true, redraw: false, syncToggle: false });
+        }
         root.ResearchUI?.redrawModelSignals?.();
       });
     }
-    const goodkToggle = $('showGoodKOnChart');
-    if (goodkToggle) {
-      try {
-        const savedGoodk = root.localStorage?.getItem(GOODK_STORAGE_KEY);
-        if (savedGoodk === '0' || savedGoodk === 'false') goodkToggle.checked = false;
-        else if (savedGoodk === '1' || savedGoodk === 'true') goodkToggle.checked = true;
-      } catch (_) {}
-      goodkToggle.addEventListener?.('change', () => {
-        try { root.localStorage?.setItem(GOODK_STORAGE_KEY, goodkToggle.checked ? '1' : '0'); } catch (_) {}
-        root.ResearchUI?.redrawModelSignals?.();
+    const sel = $('incubatorStrategyFilter');
+    try {
+      const savedFilter = root.localStorage?.getItem(FILTER_KEY);
+      if (savedFilter != null) state.selectedStrategyId = String(savedFilter).trim();
+    } catch (_) {}
+    if (sel) {
+      sel.addEventListener?.('change', () => {
+        setStrategyFilter(sel.value, { persist: true, redraw: true, syncToggle: true });
       });
     }
+    renderStrategyFilter();
   }
 
   async function waitReady() {

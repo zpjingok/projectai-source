@@ -41,9 +41,10 @@ assert.equal(
   'numbered futures contract separates name, code, and tf with underscore',
 );
 
-// Wiring: the menu offers the copy, Shift + drag only when no tool is on, a plain drag still pans the chart.
+// Wiring: the menu offers the copy, Command + drag only when no tool is on, a plain drag still pans the chart.
 assert.match(app, /data-context-copy-time="'\+copyBar\+'"/, 'right-click menu has 复制时间');
-assert.match(app, /if\(e\.button!==0\|\|!e\.shiftKey\|\|state\.mode\|\|/, 'Shift + drag only without a tool');
+assert.match(app, /data-context-copy-time[\s\S]{0,120}timeRangeLabel\(t,t\)/, 'right-click 复制时间 copies contract+tf+time via timeRangeLabel');
+assert.match(app, /if\(e\.button!==0\|\|!e\.metaKey\|\|state\.mode\|\|/, 'Command + drag only without a tool');
 assert.match(app, /function installInteractions\(\)\{installTimeCopyDrag\(\$\('chart'\)\);/);
 assert.match(app, /handleScroll:\{mouseWheel:true,pressedMouseMove:true\}/, 'plain drag keeps panning');
 assert.match(css, /\.copy-time-band\{/);

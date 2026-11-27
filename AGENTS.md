@@ -51,7 +51,7 @@
 - 独立复验不占号不建目录：仅正式闭卷（`Val_Pre2025`/MT4）、进影子/实盘或 ZPJ 指定复验时才启动全新上下文独立 subagent 复验（普通 `explore`/看图探索轮主跑自检即可，不强制拉子代理）；临时脚本放 `.tmp/` 跑完即删，仅在原 Run 的 `report.md` 与 `RUN_REGISTRY.md` 补记一行复验结论（查出推翻结论的 Bug 时才在原目录留最小复现脚本）。
 - 新 Run 短命名与登记：建目录前先在 `e08_backtest/runs/RUN_REGISTRY.md` 取最大号 + 1，新目录放 `quant_lib/backtests/`（MT4 仍放 `e08_backtest/runs/mt4_runs/` 记 `MT4_RUN_REGISTRY.md`，`D-69`）；目录改用短名（如 `2026-11-24_193_ma1020_r1_ag_explore`），**单独研究离场须标 `exit`**，完整说明写进 `report.md` 与登记表（带 `专题 / 核心公式 / 结论`）。
 - 开工先读 `NOW.md`，收工精简更新它；新结论写进 `knowledge/`；会话记录放 `shotcut/conversations/`（只记决定、数字、路径、下一步；作废标明）。
-- 模块解耦与组装（2026-11-24）：状态/入场/出场公式独立存放在 `quant_lib/{regimes,entries,exits}/`（不在入场脚本内硬编码出场）；完整组合配方放 `quant_lib/strategies/`（只做薄组装），前向监控支持独立挂载 `REGIME_FN / ENTRY_FN / EXIT_FN`。**每个编码/策略 ID 须同步记录其对应的完整数学公式、变量定义与白话含义（写入模块顶部文档字符串或同目录 `FORMULA.md` 及对应 `report.md`，严禁只有代码无公式说明）。**
+- 模块解耦、脚本命名与公式说明（2026-11-27）：状态/入场/出场独立存放在 `quant_lib/{regimes,entries,exits}/`（不在入场内硬编码出场），组合配方放 `quant_lib/strategies/`（薄组装，支持 `REGIME_FN / ENTRY_FN / EXIT_FN`）；**新建模块与单测脚本严禁裸用 `v1.py / v2.py / test_v1.py`，文件名须带策略/机制简明标识（如 `<slug>_v1.py`、`test_<slug>_v1.py`，D-80；已记哈希旧文件保留不动）**；**每个编码/策略 ID 须同步记录完整数学公式、变量定义与白话含义（写入模块文档字符串或同目录 `FORMULA.md` 及 `report.md`，严禁只有代码无公式）。**
 
 ## 地图
 - 行情 `market-data/curated/tianqin/<品种>/<周期>/`（`research-ui/data_adapter.py` 读）与 `mt4/live-bars/`。样本 `strategy-research-v2/STR-V2-*/系统记录/samples/`。

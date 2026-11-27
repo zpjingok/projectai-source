@@ -1,0 +1,68 @@
+{
+  "run_id": 236,
+  "samples": [
+    {
+      "signal_id": "inc:cand_scurve_evo2_full_routed:KQ.i@SHFE.sp:15m:1794608100:short",
+      "signal_time": 1794608100,
+      "evo_tier_name": "TIER_B_V2_EARLY_REV",
+      "scale": "10_20_35",
+      "entry_px": 4653.0,
+      "sl0_px": 4669.0,
+      "risk_pts": 16.0,
+      "bh7": 7,
+      "bh16": 16,
+      "bh18": 18,
+      "bh7_low": 4593.0,
+      "bh7_mfe_r": 3.75,
+      "bh16_low": 4600.0,
+      "bh16_close": 4611.0,
+      "base_sl_at_exit": 4639.71,
+      "tb1r_ut20_thresh": 0.35,
+      "ut10_bh16_1430": -0.229,
+      "ut20_bh16_1430": 0.4453,
+      "bh16_uf_s4_short": true,
+      "bh7_tb2_raw_bull": true,
+      "none_identity_diff_2t": 0.0,
+      "mirror_diff_x1": 0.0,
+      "mirror_diff_x2": 0.0,
+      "base_routed": {
+        "bh": 18,
+        "net_2t_r": 0.5804,
+        "reason": "sl_normal"
+      },
+      "wait3r_sd2": {
+        "bh": 18,
+        "net_2t_r": 0.5804,
+        "reason": "sl_normal"
+      },
+      "x1_ufs4_rat2b": {
+        "bh": 17,
+        "net_2t_r": 1.9375,
+        "reason": "sl_normal"
+      },
+      "x2_double_test": {
+        "bh": 17,
+        "net_2t_r": 1.9375,
+        "reason": "sl_normal"
+      }
+    }
+  ],
+  "verdicts": {
+    "H1_Veto": "PASS",
+    "H1_qualifying": [
+      "V1_Gold_HTF_OppTB2MA"
+    ],
+    "H2a_Handoff_Quality": "PASS",
+    "H2b_Handoff_Portfolio": "PASS",
+    "H2b_qualifying": [
+      "H1c_HO_ExSp_1R_W3",
+      "H2c_HO_Any_1R_W3"
+    ],
+    "H3_PostTS_Exit": "FAIL",
+    "H3_qualifying": [],
+    "sp15m_x1_rescued": true,
+    "sp15m_x2_rescued": true
+  },
+  "formula_entry": "quant_lib/entries/s_curve/scurve_evolved_v2.py (9ce5cabe2cfb) + exits v1 (08d62ae63ccb)",
+  "review_queues": []
+}

@@ -111,15 +111,40 @@ def EXIT_FN(tr, bars, prep_micro, bars_by_tf, regime_ctx):
         strats = inc_runner.discover_strategies()
         self.assertGreaterEqual(len(strats), 12)
         by_id = {s["strategy_id"]: s for s in strats}
-        e3_id = "cand_scurve_v2_t1_5_10_20_e3"
-        self.assertIn(e3_id, by_id)
+        modular_specs = {
+            "cand_scurve_v2_t1_5_10_20_e3": (
+                ("5m", "10m", "15m", "30m", "60m", "120m"),
+                "StepBE_No48_E3",
+            ),
+            "cand_scurve_evo2_full_routed": (
+                ("5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d"),
+                "TierRouted_W3SD2_SBTB1r",
+            ),
+            "cand_scurve_evo2_gold_ait_5m_2d": (
+                ("5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d", "2d"),
+                "Wait3R_No48_SD2",
+            ),
+            "cand_scurve_evo2_full_routed_v2": (
+                ("5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d"),
+                "TierRouted_W3SD2_SBTB1r",
+            ),
+            "cand_scurve_evo2_gold_ait_5m_2d_v2": (
+                ("5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d", "2d"),
+                "Wait3R_No48_SD2",
+            ),
+        }
+        for mid in modular_specs:
+            self.assertIn(mid, by_id)
         for sid, s in by_id.items():
             self.assertTrue(callable(s["detect_signals"]))
-            if sid == e3_id:
+            if sid in modular_specs:
+                exp_tfs, exp_scheme = modular_specs[sid]
                 self.assertTrue(callable(s["regime_fn"]))
                 self.assertTrue(callable(s["exit_fn"]))
-                self.assertEqual(s["timeframes"], ("5m", "10m", "15m", "30m", "60m", "120m"))
-                self.assertEqual(s["exit_scheme"], "StepBE_No48_E3")
+                if sid.endswith("_v2"):
+                    self.assertTrue(callable(s["regime_gate_fn"]))
+                self.assertEqual(s["timeframes"], exp_tfs)
+                self.assertEqual(s["exit_scheme"], exp_scheme)
             else:
                 self.assertIsNone(s["exit_fn"])
 
@@ -271,6 +296,299 @@ def EXIT_FN(tr, bars, prep_micro, bars_by_tf, regime_ctx):
                 self.assertAlmostEqual(out_m["ret_r"], out_o["ret_r"], places=4)
                 self.assertAlmostEqual(out_m["net_2t_r"], out_o["net_2t_r"], places=4)
                 self.assertAlmostEqual(out_m["exit_price"], k_ref - out_o["exit_price"], places=2)
+
+    def test_scurve_evo2_dual_plugins_routing_causality_and_mirror(self) -> None:
+        import numpy as np
+        research_ui = PROJECT_ROOT / "research-ui"
+        if str(research_ui) not in sys.path:
+            sys.path.insert(0, str(research_ui))
+        import data_adapter
+        from incubator.strategies import (
+            cand_scurve_evo2_full_routed as full_mod,
+            cand_scurve_evo2_gold_ait_5m_2d as gold_mod,
+        )
+        from quant_lib.entries.s_curve import scurve_evolved_v2 as evo2
+        from quant_lib.exits.scurve_tier_routed_exit import v1 as stre
+        from signal_detector import normalize_completed_bars
+
+        strats = {s["strategy_id"]: s for s in inc_runner.discover_strategies()}
+        sym, tf = "KQ.i@DCE.jm", "5m"
+        raw = data_adapter.bars(
+            PROJECT_ROOT, sym, tf, limit=1600, contract_id=f"tianqin:{sym}", copy_result=False
+        ).get("bars") or []
+        bars = normalize_completed_bars(raw, max_bars=1600)
+        self.assertGreater(len(bars), 400)
+
+        bars_cache = {(sym, tf): bars}
+        strict_cache = {(sym, tf): [int(b["time"]) + 300 for b in bars]}
+        prep_cache = {}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            for mod, sid in ((full_mod, "cand_scurve_evo2_full_routed"), (gold_mod, "cand_scurve_evo2_gold_ait_5m_2d")):
+                st = {**strats[sid], "timeframes": (tf,)}
+                payload, recs = inc_runner._evaluate_strategy(
+                    st, [{"symbol": sym, "name": "焦煤"}], bars_cache, prep_cache, strict_cache,
+                    lookback_bars=1200, prior_file=tpath / f"{sid}.json",
+                )
+                self.assertGreater(len(recs), 0)
+                if sid == "cand_scurve_evo2_gold_ait_5m_2d":
+                    self.assertTrue(all("副B" not in r["note"] for r in recs))
+                    self.assertTrue(all("主A" in r["note"] or "主C" in r["note"] for r in recs))
+                else:
+                    self.assertTrue(any("副B" in r["note"] for r in recs))
+
+        # Verify stripped `tr` routing inside REGIME_FN + EXIT_FN matches exact tier policies & 1e9 mirror
+        full_ctx = full_mod.REGIME_FN(sym, tf, bars, {tf: bars})
+        full_sigs = full_mod.ENTRY_FN(sym, tf, bars, {tf: bars})
+        gold_sigs = gold_mod.ENTRY_FN(sym, tf, bars, {tf: bars})
+        gold_keys = {(s["sig_idx"], s["side"]) for s in gold_sigs}
+        self.assertTrue(gold_keys.issubset({(s["sig_idx"], s["side"]) for s in full_sigs}))
+
+        b_sigs = [s for s in full_sigs if s["evo_tier"] == evo2.EVO_TIER_B_V2_EARLY_REV]
+        a_sigs = [s for s in full_sigs if s["evo_tier"] in (evo2.EVO_TIER_A_V2_ALIGNED, evo2.EVO_TIER_C_IT_REFINED)]
+        self.assertGreater(len(b_sigs), 0)
+        self.assertGreater(len(a_sigs), 0)
+
+        tick = float(full_ctx["tick"])
+        o_raw = full_ctx["o_raw"]
+        h_raw = full_ctx["h_raw"]
+        l_raw = full_ctx["l_raw"]
+        c_raw = full_ctx["c_raw"]
+        times_c = full_ctx["times_c"]
+        cost_info = full_ctx["cost_info"]
+
+        for s_pick, exp_bm, exp_pol in (
+            (b_sigs[0], "StepBE_No48", "TB1r_Bar10_StallRatchet"),
+            (a_sigs[0], "Wait3R_No48", "SD2_StallDiv_Ratchet"),
+        ):
+            j = int(s_pick["sig_idx"])
+            sd = int(s_pick["side"])
+            stripped_tr = {
+                "symbol": sym, "sym": sym, "micro_tf": tf, "side": sd,
+                "entry_idx": j, "entry_p": float(s_pick["entry_p"]),
+                "sl_p": float(s_pick["sl_price"]), "risk": float(s_pick["risk"]),
+            }
+            got = full_mod.EXIT_FN(stripped_tr, bars, {}, {tf: bars}, full_ctx)
+            ectx = stre.precompute_tier_exit_context(o_raw, h_raw, l_raw, c_raw, sd)
+            parts = [int(x) for x in s_pick["scale"].split("_")]
+            ref = stre.simulate_tier_routed_exit_causal(
+                ectx, j, len(bars) - 1, sd, float(s_pick["sl_price"]), float(s_pick["risk"]),
+                cost_info, times_c, base_exit_mode=exp_bm, policy=exp_pol, scale_f=parts[0], scale_m=parts[1],
+            )
+            self.assertEqual(got["exit_idx"], ref["exit_idx"])
+            self.assertAlmostEqual(got["net_2t_r"], ref["net_2t_r"], places=4)
+
+        k_big = 1_000_000_000.0
+        bars_mir = [
+            {
+                **b,
+                "open": k_big - float(b["open"]),
+                "high": k_big - float(b["low"]),
+                "low": k_big - float(b["high"]),
+                "close": k_big - float(b["close"]),
+            }
+            for b in bars
+        ]
+        mir_ctx = full_mod.REGIME_FN(sym, tf, bars_mir, {tf: bars_mir})
+        mir_sigs = full_mod.ENTRY_FN(sym, tf, bars_mir, {tf: bars_mir})
+        self.assertEqual(
+            [(s["sig_idx"], s["side"], s["evo_tier"], s["scale"]) for s in full_sigs],
+            [(s["sig_idx"], -s["side"], s["evo_tier"], s["scale"]) for s in mir_sigs],
+        )
+        ex_o = full_mod.EXIT_FN(
+            {"symbol": sym, "micro_tf": tf, "side": full_sigs[0]["side"], "entry_idx": full_sigs[0]["sig_idx"],
+             "entry_p": full_sigs[0]["entry_p"], "sl_p": full_sigs[0]["sl_price"], "risk": full_sigs[0]["risk"]},
+            bars, {}, {tf: bars}, full_ctx,
+        )
+        ex_m = full_mod.EXIT_FN(
+            {"symbol": sym, "micro_tf": tf, "side": mir_sigs[0]["side"], "entry_idx": mir_sigs[0]["sig_idx"],
+             "entry_p": mir_sigs[0]["entry_p"], "sl_p": mir_sigs[0]["sl_price"], "risk": mir_sigs[0]["risk"]},
+            bars_mir, {}, {tf: bars_mir}, mir_ctx,
+        )
+        self.assertEqual(ex_o["exit_idx"], ex_m["exit_idx"])
+        self.assertAlmostEqual(ex_o["net_2t_r"], ex_m["net_2t_r"], places=4)
+
+    def test_scurve_evo2_v2_v1_gate_causality_mirror_and_tier_b_invariance(self) -> None:
+        import ast
+        import hashlib
+        research_ui = PROJECT_ROOT / "research-ui"
+        if str(research_ui) not in sys.path:
+            sys.path.insert(0, str(research_ui))
+        import data_adapter
+        from incubator.strategies import (
+            cand_scurve_evo2_full_routed as full_v1_mod,
+            cand_scurve_evo2_full_routed_v2 as full_v2_mod,
+            cand_scurve_evo2_gold_ait_5m_2d as gold_v1_mod,
+            cand_scurve_evo2_gold_ait_5m_2d_v2 as gold_v2_mod,
+        )
+        from quant_lib.entries.s_curve import scurve_evolved_v2 as evo2
+        from quant_lib.exits.scurve_tier_routed_exit import v1 as stre
+        from quant_lib.regimes.kline_primitives import two_bar_k as tbk
+        from quant_lib.strategies import (
+            scurve_evo2_full_routed_5m_1d_v1 as strat_full_v1,
+            scurve_evo2_full_routed_5m_1d_v2 as strat_full_v2,
+            scurve_evo2_gold_ait_5m_2d_v1 as strat_gold_v1,
+            scurve_evo2_gold_ait_5m_2d_v2 as strat_gold_v2,
+        )
+        from signal_detector import normalize_completed_bars
+
+        frozen_shas = {
+            Path(evo2.__file__).resolve(): "9ce5cabe2cfb",
+            Path(stre.__file__).resolve(): "08d62ae63ccb",
+            Path(tbk.__file__).resolve(): "9b218bded52a",
+            Path(strat_full_v1.__file__).resolve(): "8ee37272c799",
+            Path(strat_gold_v1.__file__).resolve(): "6a6def6a84a3",
+            Path(full_v1_mod.__file__).resolve(): "9f82f15a0e4d",
+            Path(gold_v1_mod.__file__).resolve(): "2742e31ae307",
+        }
+        for fpath, exp_sha in frozen_shas.items():
+            got_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()[:12]
+            self.assertEqual(got_sha, exp_sha, f"Frozen file modified: {fpath}")
+
+        for v2_path in (Path(strat_full_v2.__file__).resolve(), Path(strat_gold_v2.__file__).resolve()):
+            tree = ast.parse(v2_path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module and "big_ma" in node.module:
+                    self.fail(f"Forbidden big_ma import in {v2_path.name}: {node.module}")
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        if "big_ma" in alias.name:
+                            self.fail(f"Forbidden big_ma import in {v2_path.name}: {alias.name}")
+
+        picked = None
+        for sym in ("KQ.i@SHFE.rb", "KQ.i@DCE.p", "KQ.i@CZCE.SH", "KQ.i@DCE.jm"):
+            bars_by_tf_raw: dict[str, list[dict]] = {}
+            for tf_k in strat_full_v2.ALL_LOAD_TFS:
+                raw = data_adapter.bars(
+                    PROJECT_ROOT, sym, tf_k, limit=1800, contract_id=f"tianqin:{sym}", copy_result=False
+                ).get("bars") or []
+                norm = normalize_completed_bars(raw, max_bars=1800)
+                if norm:
+                    bars_by_tf_raw[tf_k] = norm
+            for tf_c in ("15m", "30m", "60m"):
+                c_bars = bars_by_tf_raw.get(tf_c) or []
+                if len(c_bars) < 400:
+                    continue
+                ctx = full_v2_mod.REGIME_FN(sym, tf_c, c_bars, bars_by_tf_raw)
+                if ctx.get("vetoed_keys"):
+                    sigs = full_v2_mod.ENTRY_FN(sym, tf_c, c_bars, bars_by_tf_raw)
+                    b_sigs = [s for s in sigs if int(s["evo_tier"]) == evo2.EVO_TIER_B_V2_EARLY_REV]
+                    if b_sigs:
+                        picked = (sym, tf_c, c_bars, bars_by_tf_raw, ctx, sigs, b_sigs)
+                        break
+            if picked is not None:
+                break
+
+        self.assertIsNotNone(picked, "Expected at least one symbol/tf with V1_Gold_HTF_OppTB2MA veto")
+        sym, tf_c, c_bars, bars_by_tf_raw, ctx_full, sigs_full, b_sigs_full = picked
+        self.assertGreater(len(ctx_full["vetoed_keys"]), 0)
+        for sb in b_sigs_full:
+            self.assertTrue(full_v2_mod.REGIME_GATE_FN(sb, ctx_full), "Tier_B must never be vetoed by V1")
+
+        # Verify causal truncation zero-diff on REGIME_GATE_FN decisions
+        cut_idx = len(c_bars) - 150
+        cut_tc = strat_full_v2._strict_close_ts_bar_ext(c_bars[cut_idx - 1], tf_c)
+        c_bars_pref = c_bars[:cut_idx]
+        pref_by_tf = {
+            tf_k: [
+                b for b in b_list
+                if strat_full_v2._strict_close_ts_bar_ext(b, tf_k) <= cut_tc
+            ]
+            for tf_k, b_list in bars_by_tf_raw.items()
+        }
+        pref_by_tf[tf_c] = c_bars_pref
+        ctx_pref = full_v2_mod.REGIME_FN(sym, tf_c, c_bars_pref, pref_by_tf)
+        sigs_pref = full_v2_mod.ENTRY_FN(sym, tf_c, c_bars_pref, pref_by_tf)
+        full_prefix_decisions = [
+            (int(s["sig_idx"]), int(s["side"]), bool(full_v2_mod.REGIME_GATE_FN(s, ctx_full)))
+            for s in sigs_full
+            if int(s["sig_idx"]) < cut_idx
+        ]
+        pref_decisions = [
+            (int(s["sig_idx"]), int(s["side"]), bool(full_v2_mod.REGIME_GATE_FN(s, ctx_pref)))
+            for s in sigs_pref
+        ]
+        self.assertEqual(full_prefix_decisions, pref_decisions)
+
+        # Verify K=1e9 affine mirror invariance on V1 gate & EXIT_FN
+        k_big = 1_000_000_000.0
+        mir_by_tf = {
+            tf_k: [
+                {
+                    **b,
+                    "open": k_big - float(b["open"]),
+                    "high": k_big - float(b["low"]),
+                    "low": k_big - float(b["high"]),
+                    "close": k_big - float(b["close"]),
+                }
+                for b in b_list
+            ]
+            for tf_k, b_list in bars_by_tf_raw.items()
+        }
+        c_bars_mir = mir_by_tf[tf_c]
+        ctx_mir = full_v2_mod.REGIME_FN(sym, tf_c, c_bars_mir, mir_by_tf)
+        sigs_mir = full_v2_mod.ENTRY_FN(sym, tf_c, c_bars_mir, mir_by_tf)
+        orig_dec = [
+            (int(s["sig_idx"]), int(s["side"]), int(s["evo_tier"]), bool(full_v2_mod.REGIME_GATE_FN(s, ctx_full)))
+            for s in sigs_full
+        ]
+        mir_dec = [
+            (int(s["sig_idx"]), -int(s["side"]), int(s["evo_tier"]), bool(full_v2_mod.REGIME_GATE_FN(s, ctx_mir)))
+            for s in sigs_mir
+        ]
+        self.assertEqual(orig_dec, mir_dec)
+
+        kept_orig = [s for s in sigs_full if full_v2_mod.REGIME_GATE_FN(s, ctx_full)]
+        kept_mir = [s for s in sigs_mir if full_v2_mod.REGIME_GATE_FN(s, ctx_mir)]
+        self.assertGreater(len(kept_orig), 0)
+        ex_o = full_v2_mod.EXIT_FN(
+            {"symbol": sym, "micro_tf": tf_c, "side": kept_orig[0]["side"], "entry_idx": kept_orig[0]["sig_idx"],
+             "entry_p": kept_orig[0]["entry_p"], "sl_p": kept_orig[0]["sl_price"], "risk": kept_orig[0]["risk"]},
+            c_bars, {}, bars_by_tf_raw, ctx_full,
+        )
+        ex_m = full_v2_mod.EXIT_FN(
+            {"symbol": sym, "micro_tf": tf_c, "side": kept_mir[0]["side"], "entry_idx": kept_mir[0]["sig_idx"],
+             "entry_p": kept_mir[0]["entry_p"], "sl_p": kept_mir[0]["sl_price"], "risk": kept_mir[0]["risk"]},
+            c_bars_mir, {}, mir_by_tf, ctx_mir,
+        )
+        self.assertEqual(ex_o["exit_idx"], ex_m["exit_idx"])
+        self.assertAlmostEqual(ex_o["net_2t_r"], ex_m["net_2t_r"], places=4)
+
+        # Verify runner integration: Gold v2 count <= Gold v1 count and notes clearly tagged
+        strats = {s["strategy_id"]: s for s in inc_runner.discover_strategies()}
+        bars_cache = {(sym, tf_k): b_list for tf_k, b_list in bars_by_tf_raw.items()}
+        strict_cache = {
+            (sym, tf_k): [strat_full_v2._strict_close_ts_bar_ext(b, tf_k) for b in b_list]
+            for tf_k, b_list in bars_by_tf_raw.items()
+        }
+        prep_cache = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            tpath = Path(tmp)
+            _, recs_g1 = inc_runner._evaluate_strategy(
+                {**strats["cand_scurve_evo2_gold_ait_5m_2d"], "timeframes": (tf_c,)},
+                [{"symbol": sym, "name": sym}],
+                bars_cache, prep_cache, strict_cache, lookback_bars=1200,
+                prior_file=tpath / "g1.json",
+            )
+            _, recs_g2 = inc_runner._evaluate_strategy(
+                {**strats["cand_scurve_evo2_gold_ait_5m_2d_v2"], "timeframes": (tf_c,)},
+                [{"symbol": sym, "name": sym}],
+                bars_cache, prep_cache, strict_cache, lookback_bars=1200,
+                prior_file=tpath / "g2.json",
+            )
+            _, recs_f2 = inc_runner._evaluate_strategy(
+                {**strats["cand_scurve_evo2_full_routed_v2"], "timeframes": (tf_c,)},
+                [{"symbol": sym, "name": sym}],
+                bars_cache, prep_cache, strict_cache, lookback_bars=1200,
+                prior_file=tpath / "f2.json",
+            )
+            self.assertLessEqual(len(recs_g2), len(recs_g1))
+            self.assertTrue(all("V1门控" in r["note"] for r in recs_g2))
+            self.assertTrue(all("副B" not in r["note"] for r in recs_g2))
+            self.assertGreater(len(recs_f2), 0)
+            self.assertTrue(any("副B" in r["note"] for r in recs_f2))
+            _ = gold_v2_mod
 
 
 if __name__ == "__main__":

@@ -5,7 +5,44 @@
   "source_runs": [
     "quant_lib/backtests/2026-11-25_206_scurve_v2_regimes_ma5060_tsoup_ag_explore"
   ],
-  "positive_samples": [],
+  "positive_samples": [
+    {
+      "sample_id": "WIN:KQ.i@CZCE.SH:30m_s30m:2026-03-03_1045__2026-03-05_0900:long",
+      "contract": "KQ.i@CZCE.SH",
+      "tf": "30m/s30m",
+      "dir": "long",
+      "window_chart_time": "2026-03-03 10:45 ~ 2026-03-05 09:00",
+      "role": "slender_50_60_turn_floor_support",
+      "note": "ZPJ 2026-11-27 托底标杆：50/60 细窄转身托底 + MA35 单线承接。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0004#2026-11-05_2233__2321",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "1m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 22:33 ~ 2026-11-05 23:21",
+      "role": "50_60_and_60_120_and_120_168_isomorphic_floor",
+      "note": "ZPJ 2026-11-27 同构托底标杆（锡看跌期权 1m 9600->16204）。"
+    },
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:1m:2026-11-27_1009__1325:long",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "1m",
+      "dir": "long",
+      "window_chart_time": "2026-11-27 10:09 ~ 2026-11-27 13:25",
+      "role": "50_60_and_60_120_and_120_168_isomorphic_floor",
+      "note": "ZPJ 2026-11-27 同构托底标杆（中证1000看涨期权 1m 71.8->177.0）。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:60m_s60m:2025-10-16_1000__2025-10-23_1115:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "60m/s60m",
+      "dir": "long",
+      "window_chart_time": "2025-10-16 10:00 ~ 2025-10-23 11:15",
+      "role": "50_60_and_60_120_slender_floor",
+      "note": "ZPJ 2026-11-27 同构托底标杆（碳酸锂加权 60m/s60m 74017->78819）。"
+    }
+  ],
   "missed_or_blocked_samples": [],
   "hard_negative_samples": [
     {

@@ -1,0 +1,106 @@
+{
+  "run_id": 238,
+  "samples": [
+    {
+      "signal_id": "live_KQ_i_CFFEX_IM_15m_1795689900_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "tf": "15m",
+      "entry_ts": 1795689900,
+      "entry_px": 5420.6,
+      "sl0_px": 5526.78,
+      "risk_pts": 106.18,
+      "bh4_high": 5486.9,
+      "bh4_mae_r": 0.6244,
+      "bh8_low": 5279.9,
+      "bh8_mfe_r": 1.3251,
+      "bh8_pdk": true,
+      "bh8_uf_s4": true,
+      "bh8_tb2_opp": true,
+      "bh7_ut20": 0.9707,
+      "bh8_ut20": 0.6443,
+      "bh9_ut20": 0.3838,
+      "bh9_close": 5369.5,
+      "none_identity_diff_2t": 0.0,
+      "mirror_diff_max": 0.0,
+      "sb1_modes": {
+        "NONE": {
+          "bh": 15,
+          "exit_ts": 1795775400,
+          "net_2t_r": -1.0038,
+          "reason": "sl_normal"
+        },
+        "X1c_Close": {
+          "bh": 9,
+          "exit_ts": 1795703400,
+          "net_2t_r": 0.4775,
+          "reason": "overlay_X1c_Close"
+        },
+        "X1r_Ratchet2B": {
+          "bh": 10,
+          "exit_ts": 1795704300,
+          "net_2t_r": 0.4737,
+          "reason": "sl_normal"
+        },
+        "X2c_Close": {
+          "bh": 9,
+          "exit_ts": 1795703400,
+          "net_2t_r": 0.4775,
+          "reason": "overlay_X2c_Close"
+        },
+        "X2r_Ratchet2B": {
+          "bh": 10,
+          "exit_ts": 1795704300,
+          "net_2t_r": 0.4737,
+          "reason": "sl_normal"
+        },
+        "X3c_Close": {
+          "bh": 9,
+          "exit_ts": 1795703400,
+          "net_2t_r": 0.4775,
+          "reason": "overlay_X3c_Close"
+        },
+        "X3r_Ratchet2B": {
+          "bh": 10,
+          "exit_ts": 1795704300,
+          "net_2t_r": 0.4737,
+          "reason": "sl_normal"
+        },
+        "X4c_Close": {
+          "bh": 9,
+          "exit_ts": 1795703400,
+          "net_2t_r": 0.4775,
+          "reason": "overlay_X4c_Close"
+        },
+        "X4r_Ratchet2B": {
+          "bh": 10,
+          "exit_ts": 1795704300,
+          "net_2t_r": 0.4737,
+          "reason": "sl_normal"
+        },
+        "X5c_Close": {
+          "bh": 9,
+          "exit_ts": 1795703400,
+          "net_2t_r": 0.4775,
+          "reason": "overlay_X5c_Close"
+        }
+      },
+      "v3_c8_1795691700": {
+        "entry_ts": 1795691700,
+        "none_2t_r": -1.0031,
+        "x1c_2t_r": 0.1638,
+        "x3c_2t_r": 0.1638,
+        "x1c_bh": 7,
+        "x3c_bh": 7
+      }
+    }
+  ],
+  "verdicts": {
+    "Verdict_ExitFSM": "FAIL",
+    "qualifying_models": [],
+    "best_by_splitbook": "X1r_All",
+    "best_by_paired_3a": "X1r_TierBOnly",
+    "im15m_sb1_rescued_x1c": true
+  },
+  "formula_entry": "quant_lib/strategies/scurve_evo2_full_routed_5m_1d_v2.py (d74e0f7b076a)",
+  "review_queues": []
+}
