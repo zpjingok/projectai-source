@@ -35,6 +35,33 @@
       "window_end": "2026-11-26 14:15",
       "dir": "bull_reversal_vs_short",
       "note": "ZPJ labeled positive breakout ('11-26 11:15~11-26 14:15 突破') + post-breakout danger K ('11-26 14:00~14:15'): broke shelf 5526.7 down to 5455.6, printed 14:15 TB2 sweep-reclaim (reclaim=0.86) launching +514.1 pt 2-day V-reversal."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_s60m_1116_1126_climax_spoon_fakes_trap",
+      "contract": "tianqin:SSE.000852",
+      "tf": "s60m / 60m",
+      "window_start": "2026-11-16 09:30",
+      "window_end": "2026-11-26 14:00",
+      "dir": "bull_reversal_vs_short",
+      "note": "完整末期危险链：11-18 09:30~11-23 10:30 超级拉开 + MA5 失速勺柄 -> 11-23 10:30~11-25 10:30 MA10 圆弧勺底(V弹 5542->5997.6) -> 11-24 09:30~11-25 14:00 MA5 下压破前低 5542 -> 11-25 14:00~11-26 13:00 出现仅适用慢轨道行情的 4-bar 顺势空头 K 组合(60m TrendK_2B/5B + ConsecK_6B 误发做空，肉眼形似 11-20~26 MA10 S 弯实为陷阱) -> 11-26 14:00 收线令 MA5 再次失速(v5:-0.44->-0.14)后暴弹 +514 点。"
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_30m_1123_1125_v_snapback_ma20_nosuppress",
+      "contract": "tianqin:SSE.000852",
+      "tf": "30m",
+      "window_start": "2026-11-23 10:00",
+      "window_end": "2026-11-25 10:30",
+      "dir": "bull_reversal_vs_short",
+      "note": "超级拉开后直接上去直接下来（11-23 10:00~11-24 10:30 V 型急弹 +455.6 点反穿 MA20），在 11-24 10:00~11-25 10:30 回杀段内价格跌 -260 点但 MA20 全程未拐头向下压制（v20 维持 +0.01~+0.08 正斜率，20-35 从 -1.29 收窄并于 11-25 14:00 金叉翻正至 +0.26 ATR），证伪真 S 弯。"
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_1d_1120_1126_htf_ma5_k_danger_bg",
+      "contract": "tianqin:SSE.000852",
+      "tf": "1d",
+      "window_start": "2026-11-20 00:00",
+      "window_end": "2026-11-26 00:00",
+      "dir": "bull_reversal_vs_short",
+      "note": "大周期危险背景确认：11-20 c-5=-1.67 ATR 极伸后，11-23 触发 1d PDK + TB2_SweepReclaim(+1) + ts_v3=S4 令 v5 从 -0.72 失速至 -0.34/-0.29，11-25~26 二探破低时下级空单极度危险。"
     }
   ],
   "missed_or_blocked_samples": [
@@ -129,6 +156,16 @@
       "dir": "bull_reversal_vs_short",
       "role": "hard_negative_box_coiling_pre_breakout",
       "note": "ZPJ labeled negative ('11-25 10:30~11-26 13:30 不算'): descent into sideways shelf coiling [5526.7..5639.5] prior to 13:45 breakdown (S2_SHELF_COILING, not S4 danger); v2 F3 falsely fired at 11-26 09:45."
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_1d_0924_1117_sufficient_pb_true_s_orbit",
+      "contract": "tianqin:SSE.000852",
+      "tf": "1d",
+      "window_start": "2026-09-24 00:00",
+      "window_end": "2026-11-17 00:00",
+      "dir": "short_continuation",
+      "role": "hard_negative_healthy_sufficient_pullback_s_to_orbit",
+      "note": "与 60m 超拉 V 反伪 S 相对照的真启动 S -> 轨道正样本（对危险反转判别为硬反例）：11-02~11-12 历时 8 日温和回调 37%（+0.33 ATR/棒），期间 v20 全程保持负值(-0.25~-0.03)、20-35 稳守 -1.65~-1.59 ATR 强压制，11-12 收 TB2_SweepReclaim(-1) 后 MA20 立即加速下压(-0.08->-0.27)演变为顺畅轨道下跌（同步驱动 30m 11-13~11-19 三段无视局部 TS/Spoon 续跌）。"
     }
   ]
 }

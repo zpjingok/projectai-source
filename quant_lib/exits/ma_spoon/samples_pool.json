@@ -1,11 +1,68 @@
 {
   "branch": "exits/ma_spoon",
   "schema": "samples_pool/v1",
-  "description": "M1_Spoon（急跌/急涨快线勺子减速离场与5K防追单）样本池（只增不删）。",
+  "description": "M1_Spoon（急跌/急涨快线勺子减速离场与5K防追单）样本池（只增不删，D-77）。",
   "source_runs": [
-    "2026-11-21_168_ma_spoon_exit_r1_ag_explore"
+    "2026-11-21_168_ma_spoon_exit_r1_ag_explore",
+    "tianqin:SSE.000852"
   ],
-  "positive_samples": [],
+  "positive_samples": [
+    {
+      "sample_id": "ZPJ_20261127_000852_s60m_1118_1123_climax_spoon_handle",
+      "contract": "tianqin:SSE.000852",
+      "tf": "s60m (60m UI)",
+      "window_start": "2026-11-18 09:30",
+      "window_end": "2026-11-23 10:30",
+      "dir": "bull_decel_vs_short",
+      "note": "稳定下跌趋势后加速冲刺拉开 K-MA 与 MA-MA 空间（|C-MA35|=6.47 ATR, v5=-0.72），2026-11-23 10:30 (L=5542.0->C=5656.4) 令 v5 骤降至 -0.21 构成勺柄；scan_ma_spoon_v1_1(5,10) 于 s60m 11-23 13:00 / 60m 11-23 14:00 触发。"
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_s60m_1123_1125_ma10_spoon_arc",
+      "contract": "tianqin:SSE.000852",
+      "tf": "s60m (60m UI)",
+      "window_start": "2026-11-23 10:30",
+      "window_end": "2026-11-25 10:30",
+      "dir": "bull_arc_vs_short",
+      "note": "5542.0->5997.6 快速深回调（4 根 s60m 弹 +455.6 点 = 前腿 66.6%）令 MA10 斜率从 -0.50 平滑弯至 +0.08 形成圆弧底；scan_ma_spoon_v1_1(10,20) 于 s60m 11-24 10:30 / 60m 11-24 11:00 触发。"
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_s60m_1126_1400_retest_ma5_stall",
+      "contract": "tianqin:SSE.000852",
+      "tf": "s60m (60m UI)",
+      "window_start": "2026-11-25 14:00",
+      "window_end": "2026-11-26 14:00",
+      "dir": "bull_reversal_vs_short",
+      "note": "二探跌破 5542.0 低点至 5455.6 后，2026-11-26 14:00 收 C=5531.8 令 s60m v5 从 -0.44 失速至 -0.14（60m v5 从 -0.23 至 -0.03，触发 60m SPOON(5,10) 与 ts_v3=S4），随后两天 V 反 +514 点。"
+    }
+  ],
   "blocked_misses": [],
-  "hard_negatives": []
+  "hard_negatives": [
+    {
+      "sample_id": "ZPJ_20261127_000852_30m_1113_1117_orbit_cont_despite_spoon",
+      "contract": "tianqin:SSE.000852",
+      "tf": "30m",
+      "window_start": "2026-11-13 11:00",
+      "window_end": "2026-11-17 09:30",
+      "dir": "short_continuation",
+      "note": "大环境（1d 11-02~12 充分回调后刚进 S4 轨道，30m 20-35 从 +0.36 顺向扩张至 -1.80 ATR）下，即便 30m 11-16 13:30 触发 SPOON(5,10) / 11-16 10:00 触发 PDK，价格仍顺畅续跌。"
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_30m_1116_1118_orbit_cont_despite_exhaust",
+      "contract": "tianqin:SSE.000852",
+      "tf": "30m",
+      "window_start": "2026-11-16 11:00",
+      "window_end": "2026-11-18 13:30",
+      "dir": "short_continuation",
+      "note": "30m 11-17 13:00 SPOON(5,10)、11-17 13:30 MA5_EXH、11-17 14:30~11-18 13:00 Unified_Exhaust S4 均触发，但因中慢均线 20-35 处于新鲜扩张轨道（-0.92 -> -2.83 ATR）且未经历末期超级拉开，整理后继续下跌至 5542。"
+    },
+    {
+      "sample_id": "ZPJ_20261127_000852_30m_1117_1119_orbit_cont_despite_ts",
+      "contract": "tianqin:SSE.000852",
+      "tf": "30m",
+      "window_start": "2026-11-17 13:00",
+      "window_end": "2026-11-19 11:00",
+      "dir": "short_continuation",
+      "note": "30m MA20_SFSM 于 11-18 14:30 确认 S4(w=1) 新鲜轨道，11-19 11:00 虽现 ts_v3=S4 / K1_WickAbsorb，但中慢均线压制完好（v20=-0.15, v35=-0.28），次日跳空加速跌至 5542。"
+    }
+  ]
 }
