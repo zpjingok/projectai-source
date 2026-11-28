@@ -92,9 +92,50 @@
     {"sample_id": "STR-V2-0015/S-0709", "contract": "KQ.i@DCE.jm", "tf": "s60m", "dir": "long", "window_chart_time": "2026-08-05 14:15 ~ 2026-08-25 10:00", "scale_bucket": "G0a_and_G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"},
     {"sample_id": "STR-V2-0015/S-0754", "contract": "CFFEX.MO2612-C-6000", "tf": "3m", "dir": "long", "window_chart_time": "2026-11-27 10:18 ~ 2026-11-27 11:24", "scale_bucket": "G0b_to_CS3_CS4", "role": "str_v2_0015_benchmark"},
     {"sample_id": "STR-V2-0015/S-0756", "contract": "KQ.i@SHFE.sn", "tf": "15m", "dir": "short", "window_chart_time": "2026-11-17 09:45 ~ 2026-11-21 00:45", "scale_bucket": "G0b_to_CS5_and_CS6_squat", "role": "str_v2_0015_benchmark"},
-    {"sample_id": "STR-V2-0015/S-0758", "contract": "KQ.i@SHFE.sn", "tf": "15m", "dir": "short", "window_chart_time": "2026-11-24 22:30 ~ 2026-11-25 23:45", "scale_bucket": "G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"}
+    {"sample_id": "STR-V2-0015/S-0758", "contract": "KQ.i@SHFE.sn", "tf": "15m", "dir": "short", "window_chart_time": "2026-11-24 22:30 ~ 2026-11-25 23:45", "scale_bucket": "G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"},
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-05_1357__2245:box_ma_compress_and_wave1_deduction",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "Box 2026-11-05 13:57 ~ 22:33 -> Wave1 2026-11-05 22:27 ~ 22:45",
+      "scale_bucket": "box_ma5_60_compressed_084atr_to_wave1_laminar_255atr_safety_margin",
+      "role": "archetype_box_ma_compression_and_wave1_causal_ma_projection",
+      "note": "ZPJ 2026-11-28 讨论追记：箱末 MA5..60 带宽收敛至 0.84 ATR（min 0.44），第一波 7 棒层流拉起（e_tr=0.540, 破前箱顶 +2.32 ATR），收盘当根零前视 10 棒成轨安全垫 +2.55 ATR（回吐 50.3% 仍必成 20>35>50>60）。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:60m:2025-09-16_1115__2025-10-20_0900:box_ma_compress_and_wave1_deduction",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "60m",
+      "dir": "long",
+      "window_chart_time": "Box 2025-09-16 11:15 ~ 10-15 14:15 -> Wave1 2025-10-16 11:15 ~ 10-20 09:00",
+      "scale_bucket": "box_ma5_120_compressed_064atr_to_wave1_343atr_safety_margin",
+      "role": "archetype_macro_7ma_compression_and_wave1_causal_ma_projection",
+      "note": "ZPJ 2026-11-28 讨论追记：箱末 MA5..120 七线粘合至 0.64~0.71 ATR，第一波拉至 76002（破箱顶 +1.49 ATR, e_tr=0.284），零前视 10 棒成轨安全垫达 +3.15~+3.43 ATR（回吐 >100% 涨幅仍必成 20>35>50>60>120）。"
+    },
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:3m:2026-11-27_0933__1103:staircase_hh_hl_ma_combing",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-27 09:33 ~ 2026-11-27 11:03",
+      "scale_bucket": "G0c_staircase_hh_hl_combing_0_to_15of15_into_CS4_T2",
+      "role": "archetype_G0c_staircase_break_pullback_break_ma_combing",
+      "note": "ZPJ 2026-11-28 讨论追记第三类母体（阶梯理顺型）：无前序横盘箱（cons=0）且初始 8 均线 0/28 全空头倒挂；通过 4 轮‘破前高(70.8->75.8->86.0)->抬高低点回调(57.4->66.2->71.2)->再破前高’，将 MA5..60 顺向对数 comb6 从 4/15 单调梳顺至 10:48 的 15/15（100% 多头入轨 CS4_T2），暴露 v1 在 10:03 与 10:18~10:27 阶梯回调处掉回 CS1 的闪烁盲区。"
+    }
   ],
-  "missed_or_blocked_samples": [],
+  "missed_or_blocked_samples": [
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-04_2233__2026-11-05_0903:wick_expanded_ma_compressed_box",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "neutral",
+      "window_chart_time": "2026-11-04 22:33 ~ 2026-11-05 09:03",
+      "scale_bucket": "ma5_60_compressed_mean_108atr_missed_by_hl_box_cons_fsm",
+      "role": "missed_box_due_to_single_wick_spike",
+      "note": "ZPJ 2026-11-28 讨论追记：MA5..60 带宽均值仅 1.08 ATR（最低 0.48 ATR），但单根下影刺 10000 撑大 High-Low 振幅至 8.10 ATR 致现役 cons_fsm v1 漏检（0/51）。"
+    }
+  ],
   "hard_negative_samples": [
     {
       "sample_id": "STR-V2-0015/pre_trend_chop_9boxes",
@@ -104,6 +145,16 @@
       "scale_bucket": "T1_chop_echo_suppression",
       "role": "pre_trend_chop_false_positive_benchmark",
       "note": "9 段客观启动前横盘箱体（645 根）：检验先后级联门将裸 T1 26.20% 横盘假阳性压缩至 < 5%。"
+    },
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-05_0900__0936:weak_choppy_wave1_false_break",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 09:00 ~ 2026-11-05 09:36",
+      "scale_bucket": "weak_wave1_low_clearance_035atr_low_laminar_0139_thin_safety_margin",
+      "role": "hard_negative_wave1_breakout_contrast",
+      "note": "ZPJ 2026-11-28 讨论追记反例：收盘仅超前箱顶 +0.35 ATR（受制 MA168 仅 +0.05 ATR），锯齿效率 e_tr=0.139（ATR 暴涨 2.11x），零前视 10 棒成轨安全垫仅 +1.03 ATR（回吐 >27.7% 即断轨），随后崩跌至 8394。"
     }
   ]
 }
