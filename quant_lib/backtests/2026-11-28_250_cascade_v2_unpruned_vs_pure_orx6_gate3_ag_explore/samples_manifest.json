@@ -1,0 +1,46 @@
+{
+  "run_id": 250,
+  "created_at": "2026-11-28",
+  "positive_samples": [
+    "STR-V2-0015/S-0001",
+    "STR-V2-0015/S-0002",
+    "STR-V2-0015/S-0003",
+    "STR-V2-0015/S-0004",
+    "STR-V2-0015/S-0010",
+    "STR-V2-0015/S-0405",
+    "STR-V2-0015/S-0506",
+    "STR-V2-0015/S-0694",
+    "STR-V2-0015/S-0698",
+    "STR-V2-0015/S-0709",
+    "STR-V2-0015/S-0754",
+    "STR-V2-0015/S-0756",
+    "STR-V2-0015/S-0758"
+  ],
+  "evolution_and_genesis_anchors": [
+    "LC_15m_Wave1",
+    "LC_s60m_Upgrade",
+    "SN_P_3m_Wave1",
+    "SN_P_1m_Wave1",
+    "MO_C_3m_Stair",
+    "MO_C_1m_Squat",
+    "SSE_1m_ArcFlip"
+  ],
+  "hard_negatives": [
+    "SHFE.sn2612P350000:3m:2026-11-05 09:00~09:36 (WeakWave1_0900)",
+    "9 pre-ignition sideways chop boxes (645 bars)"
+  ],
+  "judgments": "strategy-research-v2/MR-模型复盘/judgments.jsonl",
+  "formula_entry": {
+    "strategy_recipe": "quant_lib/strategies/midtrend_cascade_v2_orx6_v1.py",
+    "regime_orchestrator": "quant_lib/regimes/ma_cascade_progression_fsm/ma_cascade_v2.py",
+    "atomic_lamps": [
+      "quant_lib/regimes/box_ma_compression_fsm/box_ma_comp_v1.py",
+      "quant_lib/regimes/staircase_ma_combing_fsm/staircase_comb_v1.py",
+      "quant_lib/regimes/wave1_deduction_arm_fsm/wave1_deduction_v1.py",
+      "quant_lib/regimes/ma60120_corridor_bridge_fsm/ma60120_bridge_v1.py"
+    ],
+    "entry": "quant_lib/entries/midtrend_orbit_scurve/midtrend_fast_s_v1.py",
+    "exit": "quant_lib/exits/orbit_rail_exit/orbit_rail_exit_v2.py"
+  },
+  "review_queues": []
+}

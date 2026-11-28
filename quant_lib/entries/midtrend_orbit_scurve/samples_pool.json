@@ -4,7 +4,9 @@
   "description": "趋势中途轻装快 S 弯（S_MA5+好K 与 S_MA10[MA5同步]+好K）顺势再入子策略样本池（D-77 累计只增）。",
   "source_runs": [
     "quant_lib/backtests/2026-11-27_245_ma2035_orbit_and_4layer_stack_gate12_ag_explore",
-    "quant_lib/backtests/2026-11-27_246_midtrend_orbit_stack_gate3_exit_ag_explore"
+    "quant_lib/backtests/2026-11-27_246_midtrend_orbit_stack_gate3_exit_ag_explore",
+    "quant_lib/backtests/2026-11-28_250_cascade_v2_unpruned_vs_pure_orx6_gate3_ag_explore",
+    "quant_lib/backtests/2026-11-28_251_a1_routed_exit_b_rail_goodk_entry_ag_explore"
   ],
   "positive_samples": [
     {
@@ -64,6 +66,30 @@
       "dir": "long",
       "blocked_reason": "inflated_atr14_made_clean_turn_candle_027atr_below_030_and_2300_in_T1",
       "note": "ZPJ 2026-11-28 点名：23:00 (+1.21 ATR) 落在 T1 被 T2/T3 门控挡出；23:42 (k=304) T2 内光头转折阳线因前波暴涨拉大 ATR14 仅录得 0.27 ATR (<0.30) 漏检，00:03 末浪顶反触发止损。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:15m:2025-10-16_1400__2025-10-16_1445:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "15m",
+      "dir": "long",
+      "blocked_reason": "fast_s_v1_required_ma5_negative_decel_arc_missed_1bar_sweep_reclaim_at_1445",
+      "note": "Run 250 诊断：14:45 首入 CSV2_3_EARLY_T1_ORBIT_LEAD（L=74314 微刺破 14:30 低点 74340 后大阳收 74989），因 MA5 单调递增未进 S2->S4 被 midtrend_fast_s_v1 漏掉；由 rail_touch_goodk_v1 F2/F3 救回。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:s60m:2025-10-21_1415__2025-10-22_1415:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "s60m",
+      "dir": "long",
+      "blocked_reason": "fast_s_v1_missed_1022_0900_rail_pocket_sweep_reclaim_on_t25_bridge",
+      "note": "ZPJ 点名升级入场窗：10-22 09:00 在 CSV2_5_BRIDGE_60120_T25 下 L=75645 回踩 [MA20=75203, MA10=75943] 口袋并收上 76345，由 rail_touch_goodk_v1 F1/F2 命中。"
+    },
+    {
+      "sample_id": "WIN:SSE.000852:1m:2026-11-27_0930__2026-11-27_0950:long",
+      "contract": "SSE.000852",
+      "tf": "1m",
+      "dir": "long",
+      "blocked_reason": "fast_s_v1_missed_0932_t1_and_0944_t25_2bar_reclaim",
+      "note": "海龟汤圆弧翻转次日：09:32 (CS3_T1) 与 09:44 (T2.5_Bridge, 09:43 回踩 MA20=5550.9 后反包) 均为 1 根阴线停顿后阳包阴，由 rail_touch_goodk_v1 命中。"
     }
   ],
   "hard_negative_samples": []
