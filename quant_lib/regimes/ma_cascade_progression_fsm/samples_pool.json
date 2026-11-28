@@ -1,0 +1,109 @@
+{
+  "branch": "regimes/ma_cascade_progression_fsm",
+  "schema": "samples_pool/v1",
+  "description": "多母体（盘整破箱 ∪ 海龟汤圆弧翻转）-> 快线拉起 -> 20-35 初成轨(T1) -> 50/60 窄底(T2) -> 120/168 窄底(T3) 及 T4 深蹲重启先后联动状态机样本池（D-77 累计只增，零固定跨周期对）。",
+  "source_runs": [
+    "shotcut/conversations/2026-11-28_ma_cascade_progression_and_exhaustion_isomorphism_study.md",
+    "quant_lib/backtests/2026-11-28_247_orbit_puff_upgrade_exit_ag_explore",
+    "quant_lib/backtests/2026-11-28_248_ma_cascade_progression_gate12_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "WIN:SSE.000852:1m:2026-11-26_1326__2026-11-27_1401:long",
+      "contract": "SSE.000852",
+      "tf": "1m",
+      "dir": "long",
+      "window_chart_time": "2026-11-26 13:26 ~ 2026-11-27 14:01",
+      "scale_bucket": "G0b_turtle_soup_arc_flip_to_CS3_T1_CS4_T2_CS5_T3",
+      "role": "archetype_G0b_non_consolidation_turtle_soup_v_bottom_arc_cascade",
+      "note": "ZPJ 2026-11-28 点名（276 根）：11-26 14:20 低点 5455.62 Turtle Soup 扫底翻转后零横盘直接拉出 MA10..60 向上圆弧，11-27 09:30 CS3(T1, 6b) -> 09:33 CS4(T2, 50b) -> 10:37 CS5(T3, 94b)。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:15m:2025-09-24_0945__2025-10-30_0900:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "15m",
+      "dir": "long",
+      "window_chart_time": "2025-10-16 09:30 ~ 2025-10-17 14:00",
+      "entry_window": "2025-10-16 14:00 ~ 2025-10-16 14:45",
+      "scale_bucket": "CS3_early_T1_lead_entry_before_T2_5060_lock",
+      "role": "archetype_CS3_T1_wave1_entry_and_4d_T4_transition_to_60m",
+      "note": "ZPJ 2026-11-28 点名：10-16 10:30 20-35 先成轨但 50/60 正在追赶（CS3_EARLY_T1_ORBIT_LEAD），14:30 命中首波中继买点；10-17 09:30 升入 CS4(T2)。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:60m_s60m:2025-09-22_1415__2025-10-31_1000:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "s60m",
+      "dir": "long",
+      "window_chart_time": "2025-10-16 10:00 ~ 2025-10-31 10:00",
+      "entry_window": "2025-10-21 14:15 ~ 2025-10-22 14:15",
+      "scale_bucket": "G0a_cons_breakout_to_CS3_T1_to_CS4_T2_17r_runner",
+      "role": "archetype_G0a_consolidation_departure_to_fresh_CS4_T2",
+      "note": "ZPJ 2026-11-28 点名：10-16 C1->C2 破箱启动，10-20 10:00 入 CS3(T1)，10-21 11:15 升入新鲜 CS4(T2)，14:15 入场跑出 +17.05R MFE。"
+    },
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-05_2233__2026-11-06_0012:long",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 22:33 ~ 2026-11-06 00:12",
+      "scale_bucket": "G0a_to_CS3_T1_2300_runner_to_CS4_T2_to_late_exhaust_0003",
+      "role": "option_3m_early_CS3_T1_entry_and_0003_late_exhaust_veto",
+      "note": "ZPJ 2026-11-28 点名：23:00 首波中继大阳落在 CS3(T1, 8b)，随后升 CS4(T2, 19b)，00:03 末浪顶由 is_late_exhaust 识别。"
+    },
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:1m:2026-11-05_2228__2026-11-06_0010:long",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "1m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 22:28 ~ 2026-11-06 00:08",
+      "scale_bucket": "G0b_arc_to_CS3_CS4_CS5_93b_single_session_cascade",
+      "role": "option_1m_full_cascade_50r_runner",
+      "note": "ZPJ 2026-11-28 点名：22:32 起单节夜盘走完 CS3 -> CS4 -> CS5 完整五阶升级（+50.10R）。"
+    },
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:1m:2026-11-26_1449__2026-11-27_1458:long",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "1m",
+      "dir": "long",
+      "window_chart_time": "2026-11-26 14:49 ~ 2026-11-27 14:58",
+      "scale_bucket": "CS5_T3_to_CS6_T4_squat_resume_1109_24r",
+      "role": "archetype_CS6_T4_deep_squat_floor_resumption",
+      "note": "ZPJ 2026-11-28 点名：前期走完 CS5(T3) 后回蹲 50/60+120/168 窄底，11-27 11:09 精准触发 CS6_T4_SQUAT_FLOOR_RESUME（+15.37R MFE / +24.07R ORX5）。"
+    },
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:3m:2026-11-27_1018__1457:long",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-27 10:18 ~ 2026-11-27 14:57",
+      "scale_bucket": "CS3_T1_to_CS4_T2_to_CS5_T3_option_cascade",
+      "role": "option_3m_ordered_cascade_early_19r_vs_late_age_sub3r",
+      "note": "ZPJ 2026-11-28 点名：10:18~10:45 CS3(T1) -> 11:00 新鲜 CS4(T2, +19.00R ORX6) -> 后段 age>30 降速。"
+    },
+    {"sample_id": "STR-V2-0015/S-0001", "contract": "KQ.i@SHFE.sp", "tf": "120m", "dir": "short", "window_chart_time": "2026-09-30 10:00 ~ 2026-10-28 08:00", "scale_bucket": "G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0002", "contract": "KQ.i@SHFE.sp", "tf": "60m", "dir": "short", "window_chart_time": "2026-09-29 09:00 ~ 2026-10-28 10:00", "scale_bucket": "G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0003", "contract": "KQ.i@CZCE.SH", "tf": "60m", "dir": "short", "window_chart_time": "2026-09-16 11:00 ~ 2026-10-23 22:00", "scale_bucket": "G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0004", "contract": "SHFE.sn2612P350000", "tf": "1m", "dir": "long", "window_chart_time": "2026-11-05 22:08 ~ 2026-11-06 00:04", "scale_bucket": "G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0010", "contract": "KQ.i@DCE.lh", "tf": "120m", "dir": "short", "window_chart_time": "2026-09-14 14:00 ~ 2026-10-22 08:00", "scale_bucket": "G0a_and_G0b_to_CS4_CS5", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0405", "contract": "KQ.i@SHFE.br", "tf": "10m", "dir": "long", "window_chart_time": "2026-11-12 09:00 ~ 2026-11-13 22:30", "scale_bucket": "G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0506", "contract": "KQ.i@SHFE.ni", "tf": "3m", "dir": "long", "window_chart_time": "2026-11-17 21:06 ~ 2026-11-17 22:57", "scale_bucket": "G0a_and_G0b_to_CS3_CS4", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0694", "contract": "KQ.i@CZCE.SH", "tf": "s120m", "dir": "short", "window_chart_time": "2026-09-16 09:00 ~ 2026-10-29 09:00", "scale_bucket": "G0a_and_G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0698", "contract": "KQ.i@DCE.p", "tf": "15m", "dir": "short", "window_chart_time": "2026-11-16 13:45 ~ 2026-11-19 13:30", "scale_bucket": "G0a_and_G0b_to_CS3_CS4", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0709", "contract": "KQ.i@DCE.jm", "tf": "s60m", "dir": "long", "window_chart_time": "2026-08-05 14:15 ~ 2026-08-25 10:00", "scale_bucket": "G0a_and_G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0754", "contract": "CFFEX.MO2612-C-6000", "tf": "3m", "dir": "long", "window_chart_time": "2026-11-27 10:18 ~ 2026-11-27 11:24", "scale_bucket": "G0b_to_CS3_CS4", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0756", "contract": "KQ.i@SHFE.sn", "tf": "15m", "dir": "short", "window_chart_time": "2026-11-17 09:45 ~ 2026-11-21 00:45", "scale_bucket": "G0b_to_CS5_and_CS6_squat", "role": "str_v2_0015_benchmark"},
+    {"sample_id": "STR-V2-0015/S-0758", "contract": "KQ.i@SHFE.sn", "tf": "15m", "dir": "short", "window_chart_time": "2026-11-24 22:30 ~ 2026-11-25 23:45", "scale_bucket": "G0b_to_CS3_CS4_CS5", "role": "str_v2_0015_benchmark"}
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": [
+    {
+      "sample_id": "STR-V2-0015/pre_trend_chop_9boxes",
+      "contract": "multi(ni/jm/SH/lc/p/sp)",
+      "tf": "10m/15m/s60m/s120m",
+      "dir": "neutral",
+      "scale_bucket": "T1_chop_echo_suppression",
+      "role": "pre_trend_chop_false_positive_benchmark",
+      "note": "9 段客观启动前横盘箱体（645 根）：检验先后级联门将裸 T1 26.20% 横盘假阳性压缩至 < 5%。"
+    }
+  ]
+}

@@ -38,8 +38,33 @@
       "dir": "short",
       "role": "steep_orbit_sma10_sync_goodk_reentry",
       "note": "陡峭空头轨道中 SC_evo2 与 SMA5_GK 均 0 触发，由 11-25 10:30 SMA10_SYNC_GK 命中后顺跌逾 10,000 点。"
+    },
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:1m:2026-11-26_1449__2026-11-27_1458:long",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "1m",
+      "dir": "long",
+      "role": "t4_slow_floor_reentry_15r_on_1m_option",
+      "note": "ZPJ 2026-11-28 点名：11-27 11:09 (j=7295) 在 T4（50/60+120/168 窄底仍在、20-35 短暂收口）处触发 SMA5_GK 获 MFE=+15.37R (+12.07R)。"
+    },
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:3m:2026-11-27_1018__1457:long",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "3m",
+      "dir": "long",
+      "role": "early_12r_vs_late_2r_sub3r_midtrend_entries",
+      "note": "ZPJ 2026-11-28 点名：11:00 前段中继达 +12.33R，而 13:24/13:42 后段再入因 ATR 放大使 MFE 停在 2.05R/2.18R（揭示后段波幅难过 3R）。"
     }
   ],
-  "missed_or_blocked_samples": [],
+  "missed_or_blocked_samples": [
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-05_2233__2026-11-06_0012:long",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "long",
+      "blocked_reason": "inflated_atr14_made_clean_turn_candle_027atr_below_030_and_2300_in_T1",
+      "note": "ZPJ 2026-11-28 点名：23:00 (+1.21 ATR) 落在 T1 被 T2/T3 门控挡出；23:42 (k=304) T2 内光头转折阳线因前波暴涨拉大 ATR14 仅录得 0.27 ATR (<0.30) 漏检，00:03 末浪顶反触发止损。"
+    }
+  ],
   "hard_negative_samples": []
 }
