@@ -132,6 +132,20 @@ def EXIT_FN(tr, bars, prep_micro, bars_by_tf, regime_ctx):
                 ("5m", "10m", "15m", "30m", "60m", "120m", "240m", "1d", "2d"),
                 "Wait3R_No48_SD2",
             ),
+            "cand_cascade_v2_fs3_core_15m_1d": (
+                ("15m", "30m", "60m", "120m", "240m", "1d"),
+                "StageRouted_W3SD2_ORX6",
+            ),
+            "cand_cascade_v2_p3_fs3_swing_60m_1d": (
+                ("60m", "120m", "240m", "1d"),
+                "OrbitRail_ORX6_Baton",
+            ),
+        }
+        gated_modular_ids = {
+            "cand_scurve_evo2_full_routed_v2",
+            "cand_scurve_evo2_gold_ait_5m_2d_v2",
+            "cand_cascade_v2_fs3_core_15m_1d",
+            "cand_cascade_v2_p3_fs3_swing_60m_1d",
         }
         for mid in modular_specs:
             self.assertIn(mid, by_id)
@@ -141,7 +155,7 @@ def EXIT_FN(tr, bars, prep_micro, bars_by_tf, regime_ctx):
                 exp_tfs, exp_scheme = modular_specs[sid]
                 self.assertTrue(callable(s["regime_fn"]))
                 self.assertTrue(callable(s["exit_fn"]))
-                if sid.endswith("_v2"):
+                if sid in gated_modular_ids:
                     self.assertTrue(callable(s["regime_gate_fn"]))
                 self.assertEqual(s["timeframes"], exp_tfs)
                 self.assertEqual(s["exit_scheme"], exp_scheme)
@@ -589,6 +603,153 @@ def EXIT_FN(tr, bars, prep_micro, bars_by_tf, regime_ctx):
             self.assertGreater(len(recs_f2), 0)
             self.assertTrue(any("副B" in r["note"] for r in recs_f2))
             _ = gold_v2_mod
+
+    def test_cascade_v2_fs3_dual_plugins_causality_mirror_and_stripped_tr_routing(self) -> None:
+        import ast
+        import hashlib
+        research_ui = PROJECT_ROOT / "research-ui"
+        if str(research_ui) not in sys.path:
+            sys.path.insert(0, str(research_ui))
+        import data_adapter
+        from incubator.strategies import (
+            cand_cascade_v2_fs3_core_15m_1d as fs3_core_mod,
+            cand_cascade_v2_p3_fs3_swing_60m_1d as p3_sw_mod,
+        )
+        from quant_lib.exits.orbit_rail_exit.orbit_rail_exit_v2 import (
+            simulate_orbit_rail_exit_v2_causal,
+        )
+        from quant_lib.regimes.ma_cascade_progression_fsm.ma_cascade_v2 import (
+            CSV2_3_EARLY_T1_ORBIT_LEAD,
+        )
+        from quant_lib.strategies import (
+            cascade_v2_fs3_core_15m_1d_v1 as strat_fs3_core,
+            cascade_v2_p3_fs3_swing_60m_1d_v1 as strat_p3_sw,
+            midtrend_cascade_v2_stage_spec_v1 as strat_fs_base,
+        )
+        from signal_detector import normalize_completed_bars
+
+        self.assertEqual(
+            hashlib.sha256(Path(strat_fs_base.__file__).resolve().read_bytes()).hexdigest()[:12],
+            "9f7804a1f3e6",
+        )
+        for p_check in (Path(strat_fs3_core.__file__).resolve(), Path(strat_p3_sw.__file__).resolve()):
+            tree = ast.parse(p_check.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.module:
+                    self.assertNotIn("big_ma", node.module)
+                    self.assertNotIn("datetime", node.module)
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        self.assertNotIn("big_ma", alias.name)
+                        self.assertNotIn("datetime", alias.name)
+
+        sym, tf = "KQ.i@GFEX.lc", "60m"
+        raw = data_adapter.bars(
+            PROJECT_ROOT, sym, tf, limit=1800, contract_id=f"tianqin:{sym}", copy_result=False
+        ).get("bars") or []
+        bars = normalize_completed_bars(raw, max_bars=1800)
+        self.assertGreater(len(bars), 400)
+
+        ctx_c = fs3_core_mod.REGIME_FN(sym, tf, bars, {tf: bars})
+        sigs_c = [
+            s for s in fs3_core_mod.ENTRY_FN(sym, tf, bars, {tf: bars})
+            if fs3_core_mod.REGIME_GATE_FN(s, ctx_c)
+        ]
+        ctx_p = p3_sw_mod.REGIME_FN(sym, tf, bars, {tf: bars})
+        sigs_p = [
+            s for s in p3_sw_mod.ENTRY_FN(sym, tf, bars, {tf: bars})
+            if p3_sw_mod.REGIME_GATE_FN(s, ctx_p)
+        ]
+        self.assertGreater(len(sigs_c), 0)
+        self.assertGreater(len(sigs_p), 0)
+
+        # P3_FS3 on 60m must equal FS3_Core on 60m minus Early_T1
+        keys_c_non_t1 = {
+            (int(s["sig_idx"]), int(s["side"]))
+            for s in sigs_c
+            if int(s["casc_state"]) != CSV2_3_EARLY_T1_ORBIT_LEAD
+        }
+        keys_p = {(int(s["sig_idx"]), int(s["side"])) for s in sigs_p}
+        self.assertEqual(keys_p, keys_c_non_t1)
+
+        # Stripped `tr` parity + live tail `still_open` check
+        s0 = sigs_c[0]
+        j0, sd0 = int(s0["sig_idx"]), int(s0["side"])
+        stripped_tr = {
+            "symbol": sym,
+            "sym": sym,
+            "micro_tf": tf,
+            "side": sd0,
+            "entry_idx": j0,
+            "entry_p": float(s0["entry_p"]),
+            "sl_p": float(s0["sl_price"]),
+            "risk": float(s0["risk"]),
+        }
+        got_ex = fs3_core_mod.EXIT_FN(stripped_tr, bars, {}, {tf: bars}, ctx_c)
+        exp_pol = (
+            "ORX1_Wait3R_SD2_Ref"
+            if int(s0["casc_state"]) == CSV2_3_EARLY_T1_ORBIT_LEAD
+            else "ORX6_OrbitHold_PuffV1_Baton"
+        )
+        ref_ex = simulate_orbit_rail_exit_v2_causal(
+            ctx_c["ox2_ctx"],
+            j0,
+            len(bars) - 1,
+            sd0,
+            float(s0["sl_price"]),
+            float(s0["risk"]),
+            ctx_c["cost_info"],
+            ctx_c["times_c"],
+            policy=exp_pol,
+            scale_f=int(s0["scale_f"]),
+            scale_m=int(s0["scale_m"]),
+        )
+        self.assertEqual(got_ex["exit_idx"], ref_ex["exit_idx"])
+        self.assertAlmostEqual(got_ex["net_2t_r"], ref_ex["net_2t_r"], places=4)
+
+        tail_bars = bars[: j0 + 1]
+        tail_ctx = fs3_core_mod.REGIME_FN(sym, tf, tail_bars, {tf: tail_bars})
+        got_tail = fs3_core_mod.EXIT_FN(stripped_tr, tail_bars, {}, {tf: tail_bars}, tail_ctx)
+        self.assertTrue(got_tail["still_open"])
+        self.assertEqual(got_tail["status"], "OPEN")
+        self.assertEqual(got_tail["exit_reason"], "open_live_tail")
+
+        # Causal truncation & K=1e9 mirror invariance
+        cut_i = len(bars) - 120
+        bars_cut = bars[:cut_i]
+        ctx_cut = fs3_core_mod.REGIME_FN(sym, tf, bars_cut, {tf: bars_cut})
+        sigs_cut = [
+            (int(s["sig_idx"]), int(s["side"]), round(float(s["sl_price"]), 4))
+            for s in fs3_core_mod.ENTRY_FN(sym, tf, bars_cut, {tf: bars_cut})
+            if fs3_core_mod.REGIME_GATE_FN(s, ctx_cut)
+        ]
+        sigs_pref = [
+            (int(s["sig_idx"]), int(s["side"]), round(float(s["sl_price"]), 4))
+            for s in sigs_c
+            if int(s["sig_idx"]) < cut_i
+        ]
+        self.assertEqual(sigs_cut, sigs_pref)
+
+        k_big = 1_000_000_000.0
+        bars_mir = [
+            {
+                **b,
+                "open": k_big - float(b["open"]),
+                "high": k_big - float(b["low"]),
+                "low": k_big - float(b["high"]),
+                "close": k_big - float(b["close"]),
+            }
+            for b in bars
+        ]
+        ctx_m = fs3_core_mod.REGIME_FN(sym, tf, bars_mir, {tf: bars_mir})
+        sigs_m = [
+            s for s in fs3_core_mod.ENTRY_FN(sym, tf, bars_mir, {tf: bars_mir})
+            if fs3_core_mod.REGIME_GATE_FN(s, ctx_m)
+        ]
+        self.assertEqual(
+            [(int(s["sig_idx"]), int(s["side"]), int(s["casc_state"])) for s in sigs_c],
+            [(int(s["sig_idx"]), -int(s["side"]), int(s["casc_state"])) for s in sigs_m],
+        )
 
 
 if __name__ == "__main__":
