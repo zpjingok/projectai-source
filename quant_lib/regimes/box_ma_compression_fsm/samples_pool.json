@@ -1,0 +1,41 @@
+{
+  "branch": "regimes/box_ma_compression_fsm",
+  "schema": "samples_pool/v1",
+  "description": "箱体多均线簇粘合压缩（MA5..60/120）与收盘实破箱沿原子状态机样本池（D-77 累计只增）。",
+  "positive_samples": [
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-04_2233__2026-11-05_0903:box_coil",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "neutral",
+      "window_chart_time": "2026-11-04 22:33 ~ 2026-11-05 09:03",
+      "note": "MA5..60 带宽均值 1.08 ATR（min 0.48），单根 10000 下影撑大 High-Low 至 8.10 ATR，检验实体框+均线压缩识别 BC1_ACTIVE_COIL。"
+    },
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-05_1357__2233_to_2239_breakout:long",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 13:57 ~ 2026-11-05 22:45",
+      "note": "MA5..60 从 2.65 收敛至 0.84 ATR（BC1_ACTIVE_COIL），22:39 收盘 11336 突破箱顶转入 BC2_BOX_BREAKOUT(+1)。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:60m:2025-09-16_1115__2025-10-15_1415_to_10-17_breakout:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "60m",
+      "dir": "long",
+      "window_chart_time": "2025-09-16 11:15 ~ 2025-10-20 09:00",
+      "note": "MA5..120 七线从 7.50 ATR 拧成 0.64 ATR 窄绳（deep_120_rope=True），10-17 09:00 破箱沿进入 BC2_BOX_BREAKOUT(+1)。"
+    }
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": [
+    {
+      "sample_id": "STR-V2-0015/pre_trend_chop_9boxes",
+      "contract": "multi(ni/jm/SH/lc/p/sp)",
+      "tf": "10m/15m/s60m/s120m",
+      "dir": "neutral",
+      "note": "9 段启动前横盘箱体（645 根）：须保持在 BC1_ACTIVE_COIL 内，阻断未破箱沿的假突破。"
+    }
+  ]
+}

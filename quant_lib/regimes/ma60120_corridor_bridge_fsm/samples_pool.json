@@ -1,0 +1,33 @@
+{
+  "branch": "regimes/ma60120_corridor_bridge_fsm",
+  "schema": "samples_pool/v1",
+  "description": "MA60-MA120 扇形顺向承接桥（T2.5，零窄距上限）原子状态机样本池（D-77 累计只增）。",
+  "positive_samples": [
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:s60m:2025-10-16_1000__2025-10-31_1000:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "s60m",
+      "dir": "long",
+      "window_chart_time": "2025-10-16 10:00 ~ 2025-10-31 10:00",
+      "note": "120/168 全程 0 根激活，而 60-120 承接桥在中段亮灯填补断层。"
+    },
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:3m:2026-11-27_1018__1457:long",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-27 10:18 ~ 2026-11-27 14:57",
+      "note": "50/60 成底后 60-120 扇形张开承接，早于 120/168 确认中大级趋势。"
+    },
+    {
+      "sample_id": "STR-V2-0015/S-0698",
+      "contract": "KQ.i@DCE.p",
+      "tf": "15m",
+      "dir": "short",
+      "window_chart_time": "2026-11-16 13:45 ~ 2026-11-19 13:30",
+      "note": "空头 50/60 后 120/168 尚未跟上，60-120 扇形走廊激活 T2.5。"
+    }
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": []
+}

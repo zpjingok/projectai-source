@@ -1,0 +1,34 @@
+{
+  "branch": "regimes/wave1_deduction_arm_fsm",
+  "schema": "samples_pool/v1",
+  "description": "第一波层流效率与零前视 10 棒 SMA 抵扣成轨安全垫预备灯样本池（D-77 累计只增）。",
+  "positive_samples": [
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-05_2227__2245:long",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 22:27 ~ 2026-11-05 22:45",
+      "note": "真第一波：e_tr=0.540，零前视 10 棒成轨安全垫 +2.55 ATR（50.3%），点亮 WD2_WAVE1_ORBIT_ARMED -> WD3_PULLBACK_HELD_ABOVE_CRIT。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@GFEX.lc:60m:2025-10-16_1115__2025-10-20_0900:long",
+      "contract": "KQ.i@GFEX.lc",
+      "tf": "60m",
+      "dir": "long",
+      "window_chart_time": "2025-10-16 11:15 ~ 2025-10-20 09:00",
+      "note": "真第一波：e_tr=0.284，零前视 10 棒成轨安全垫 +3.43 ATR（109%），在 50/60 金叉前提前点亮 WD2/WD3。"
+    }
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": [
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-05_0900__0936:weak_wave1",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 09:00 ~ 2026-11-05 09:36",
+      "note": "ZPJ 点名不行反例：e_tr=0.139、M_safe=+1.03 ATR（27.7%），须被归入 WD1_WEAK_CHOP_IMPULSE 拦截，严禁点亮 WD2。"
+    }
+  ]
+}

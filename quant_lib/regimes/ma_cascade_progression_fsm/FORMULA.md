@@ -30,3 +30,17 @@
 5. **`T4` 双慢底深蹲重启态（`CS6_T4_SQUAT_FLOOR_RESUME`）与末浪衰竭标志（`is_late_exhaust`）**：
    - **`CS6`**：当前处于 `STK_T4_FLOOR_WITHOUT_2035` 且未形成反向 `20-35` 轨道（$\neg\text{act}_{2035}^{(-\sigma)}[t]$），距最近一次活跃轨道 `CS3/4/5` 棒距 $0 < t - \tau_{\text{orb}} \le 45$，慢底不坠且价格与内层 `(10,20)` 重归顺向（$u_{50}[t] \ge 0 \land (u_{50}[t] \ge 0.05 \lor u_{120}[t] \ge 0.05) \land \sigma(c_0[t] - M_{50}[t]) \ge -0.25\,\text{ATR}_{14}[t] \land \sigma(c_0[t] - M_{20}[t]) > 0 \land \widetilde{G}_{10,20}[t] \ge 0$）、`MA35` 未反转（$u_{35}[t] \ge -0.08$），且前锋快线重归同向（$u_5[t] > 0.05 \land (\widetilde{G}_{5,10}[t] > -0.10 \lor u_{10}[t] > 0)$）；
    - **`is_late_exhaust`**：在 `T2/T3` 内满足 $\text{orbit\_age}[t] > 30$ 且出现跨层通量倒挂（$\widetilde{G}_{20,35}[t] \ge 1.10 \land \widetilde{G}_{5,10}[t] \le 0.18 \land \Delta_2\widetilde{G}_{10,20}[t] < -0.03$）或 `(10,20)` 已完结 $\ge 2$ 囊且进入 `PS3/PS4` 深缩口。
+
+
+---
+
+## 3. `ma_cascade_v2.py`（4 原子状态机 + 薄级联编排器升级版）
+
+> 严格保持 `ma_cascade_v1.py`（`bffe6d3a7372`）原封不动，在共享 `ma_primitives` `pctx`（`SMA5..168` 与 `ATR14` 仅计算 1 次）之上组装 4 盏正交原子状态灯：
+> 1. **`box_ma_comp_v1`（母体 A）**：`MA5..60/120` 带宽压缩拧绳 + 实体框收盘破沿（在未破箱沿的 `BC1_ACTIVE_COIL` 内阻断箱内反弹造成的假 `T1`）；
+> 2. **`staircase_comb_v1`（母体 C）**：因果 `ATR` 分形 `HH-HL` 低点抬高破前高 + `comb6` 顺向对数棘轮递增（覆盖 `MO2612-C-6000 3m 09:33~11:03` 并消除 `10:18` 回调熄火）；
+> 3. **`wave1_deduction_v1`（第一波预备灯）**：层流效率 $e_{\text{tr}}$ + 精确闭式解零前视 10 棒必成轨回撤底线 $C_{\text{crit}}$（拦截 `sn2612P 3m 09:00` 锯齿弱波，提前上膛 `22:27` 与 `碳酸锂 60m 10-16` 首波回踩）；
+> 4. **`ma60120_bridge_v1`（`T2.5` 顺向扇形承接桥）**：零窄距上限的双线顺向零麻花扇形走廊，填平 `50/60`（滞后 `27b`）与 `120/168`（滞后 `71b`）之间的 `44` 棒中段断层。
+>
+> **八阶因果状态编码（`CSV2_0 .. CSV2_7`）**：
+> - `0: CSV2_0_IDLE_OR_CHOP` · `1: CSV2_1_GENESIS_BUILD` · `2: CSV2_2_PREORBIT_OR_STAIR_ARMED`（首波抵扣预备灯 / 阶梯理顺期） · `3: CSV2_3_EARLY_T1_ORBIT_LEAD`（`20-35` 初成轨） · `4: CSV2_4_FLOOR_5060_T2`（`50/60` 窄底） · **`5: CSV2_5_BRIDGE_60120_T25`（`60-120` 顺向扇形承接桥）** · `6: CSV2_6_GRAND_120168_T3`（`120/168` 双底） · `7: CSV2_7_SQUAT_FLOOR_RESUME_CS6`（慢底深蹲重启）。

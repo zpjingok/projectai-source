@@ -1,0 +1,64 @@
+{
+  "run_id": 249,
+  "strategy_family": "regimes/ma_cascade_progression_fsm",
+  "formula_entry": "quant_lib/regimes/ma_cascade_progression_fsm/ma_cascade_v2.py",
+  "atomic_modules": [
+    "quant_lib/regimes/box_ma_compression_fsm/box_ma_comp_v1.py",
+    "quant_lib/regimes/staircase_ma_combing_fsm/staircase_comb_v1.py",
+    "quant_lib/regimes/wave1_deduction_arm_fsm/wave1_deduction_v1.py",
+    "quant_lib/regimes/ma60120_corridor_bridge_fsm/ma60120_bridge_v1.py",
+    "quant_lib/regimes/ma_cascade_progression_fsm/ma_cascade_v2.py"
+  ],
+  "samples_pool": "quant_lib/regimes/ma_cascade_progression_fsm/samples_pool.json",
+  "positive_samples": [
+    "WIN:SSE.000852:1m:2026-11-26_1326__2026-11-27_1401:long",
+    "WIN:KQ.i@GFEX.lc:15m:2025-09-24_0945__2025-10-30_0900:long",
+    "WIN:KQ.i@GFEX.lc:60m_s60m:2025-09-22_1415__2025-10-31_1000:long",
+    "WIN:SHFE.sn2612P350000:3m:2026-11-05_2233__2026-11-06_0012:long",
+    "WIN:SHFE.sn2612P350000:1m:2026-11-05_2228__2026-11-06_0010:long",
+    "WIN:CFFEX.MO2612-C-6000:1m:2026-11-26_1449__2026-11-27_1458:long",
+    "WIN:CFFEX.MO2612-C-6000:3m:2026-11-27_1018__1457:long",
+    "STR-V2-0015/S-0001",
+    "STR-V2-0015/S-0002",
+    "STR-V2-0015/S-0003",
+    "STR-V2-0015/S-0004",
+    "STR-V2-0015/S-0010",
+    "STR-V2-0015/S-0405",
+    "STR-V2-0015/S-0506",
+    "STR-V2-0015/S-0694",
+    "STR-V2-0015/S-0698",
+    "STR-V2-0015/S-0709",
+    "STR-V2-0015/S-0754",
+    "STR-V2-0015/S-0756",
+    "STR-V2-0015/S-0758",
+    "WIN:SHFE.sn2612P350000:3m:2026-11-05_1357__2245:box_ma_compress_and_wave1_deduction",
+    "WIN:KQ.i@GFEX.lc:60m:2025-09-16_1115__2025-10-20_0900:box_ma_compress_and_wave1_deduction",
+    "WIN:CFFEX.MO2612-C-6000:3m:2026-11-27_0933__1103:staircase_hh_hl_ma_combing"
+  ],
+  "missed_or_blocked_samples": [
+    "WIN:SHFE.sn2612P350000:3m:2026-11-04_2233__2026-11-05_0903:wick_expanded_ma_compressed_box"
+  ],
+  "negative_samples": [
+    "STR-V2-0015/pre_trend_chop_9boxes",
+    "WIN:SHFE.sn2612P350000:3m:2026-11-05_0900__0936:weak_choppy_wave1_false_break"
+  ],
+  "judgments_summary": {
+    "hits_13": {
+      "V2_F1": 13,
+      "V2_F2": 13,
+      "V2_F3": 13
+    },
+    "hits_8_evo": {
+      "V2_F1": 8,
+      "V2_F2": 8,
+      "V2_F3": 8
+    },
+    "opp_fp_13": {
+      "V2_F1": 0,
+      "V2_F2": 0,
+      "V2_F3": 0
+    },
+    "chop_v2_f2_pct": 2.64
+  },
+  "review_queues": []
+}

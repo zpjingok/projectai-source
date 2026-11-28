@@ -1,0 +1,26 @@
+{
+  "branch": "regimes/staircase_ma_combing_fsm",
+  "schema": "samples_pool/v1",
+  "description": "道氏阶梯 HH-HL 破前高-浅回调渐进梳顺多条均线原子状态机样本池（D-77 累计只增）。",
+  "positive_samples": [
+    {
+      "sample_id": "WIN:CFFEX.MO2612-C-6000:3m:2026-11-27_0933__1103:long",
+      "contract": "CFFEX.MO2612-C-6000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-27 09:33 ~ 2026-11-27 11:03",
+      "note": "ZPJ 2026-11-28 点名标杆：初始 8 均线 0/28 空头倒挂且无箱体，经 4 轮破高(70.8->75.8->86.0)-抬高低点回调(57.4->66.2->71.2)将 comb6 从 4/15 梳顺至 15/15，并在 10:03 与 10:18~10:21 回调期保持 SCB3_COMBING_HL_PULLBACK 不熄火。"
+    }
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": [
+    {
+      "sample_id": "WIN:SHFE.sn2612P350000:3m:2026-11-05_0900__0936:weak_chop_push",
+      "contract": "SHFE.sn2612P350000",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-11-05 09:00 ~ 2026-11-05 09:36",
+      "note": "锯齿假突破无持续 HL 阶梯抬高，随后跌破前低归零。"
+    }
+  ]
+}
