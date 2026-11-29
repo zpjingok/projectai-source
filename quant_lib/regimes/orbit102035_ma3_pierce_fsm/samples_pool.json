@@ -1,0 +1,78 @@
+{
+  "branch": "regimes/orbit102035_ma3_pierce_fsm",
+  "schema": "samples_pool/v1",
+  "description": "稳固 MA10-20-35 平行轨道不受回调影响 + MA3 拐头 / MA5 失速（抗 SMA5 5棒扣抵滞后）+ 单根好K穿越多条快均线顺势恢复状态机样本池（D-77 累计只增）。",
+  "source_runs": [
+    "shotcut/conversations/2026-11-28_dcep_1d_ma3_pierce_entry_and_stallwick_pullback_exit_diag.md",
+    "quant_lib/backtests/2026-11-28_255_orbit102035_ma3_pierce_gate12_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "WIN:KQ.i@DCE.p:1d:2026-11-16__2026-11-17:short",
+      "contract": "KQ.i@DCE.p",
+      "tf": "1d",
+      "dir": "short",
+      "window_chart_time": "2026-09-17 ~ 2026-11-30 (入场点: 2026-11-16 ~ 2026-11-17)",
+      "scale_bucket": "10_20_35_intact_orbit_ma3_turn_ma5_stall_pierce_3_5_10",
+      "role": "archetype_dcep_1d_1117_triple_ma_pierce_resumption",
+      "note": "ZPJ 2026-11-28 创立标杆：11-11~11-16 反弹至 9284 期间 MA10/20/35 全程负斜率且张口扩张；11-17 大阴(O=9201,C=9005,-1.02 ATR) 实体连穿 MA3/5/10 三线，使 dMA3 由 +0.27 拐头至 -0.33、dSMA5 由 +0.49 失速至 +0.10、u_EMA5 当根转正 +0.22，F1/F2/F3 均于 j=2638 当根触发 OMP3。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@DCE.p:1d:2026-09-21__2026-11-17:short_multirail_plus_1110_1116_shrinking_pb",
+      "contract": "KQ.i@DCE.p",
+      "tf": "1d",
+      "dir": "short",
+      "window_chart_time": "2026-09-21 ~ 2026-11-17 (回调段: 2026-11-10 ~ 2026-11-16)",
+      "scale_bucket": "multirail_10_20_35_50_60_with_shrinking_pullback_k_bodies",
+      "role": "zpj_refined_premise_multirail_and_shrinking_pullback_bodies",
+      "note": "ZPJ 2026-11-28 补充阐明真逻辑：核心不是孤立的 MA3 拐头 + MA5 失速，而是在 09-21~11-17 多线成轨联动（11-10 起 10<20<35<50<60 全顺排同跌）之上，11-10~11-16 回调段 K 线实体逐步缩小（+0.80 -> +0.78 -> +0.44 -> -0.11 -> +0.08 ATR）衰竭，再出 11-17 空头好 K 叠 MA3 拐头与 MA5 失速。"
+    }
+  ],
+  "missed_or_blocked_samples": [],
+  "hard_negative_samples": [
+    {
+      "sample_id": "inc:cand_cascade_v2_p3_fs3_swing_60m_1d:KQ.i@SHFE.sn:120m:1795723200:short",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "120m",
+      "dir": "short",
+      "window_chart_time": "2026-11-25 10:00 ~ 2026-11-26 20:00",
+      "role": "post_spike_spoon_front_ma_desync_premature_short",
+      "note": "大冲刺尖急弹勺子未归位（u_ema5 仍逆行 / 未连穿多线），OMP3 须保持 0 误报。"
+    },
+    {
+      "sample_id": "inc:cand_cascade_v2_p3_fs3_swing_60m_1d:KQ.i@SHFE.br:120m:1795615200:short",
+      "contract": "KQ.i@SHFE.br",
+      "tf": "120m",
+      "dir": "short",
+      "window_chart_time": "2026-11-23 10:00 ~ 2026-11-25 14:00",
+      "role": "post_spike_spoon_g510_inverted_premature_short",
+      "note": "前尖反弹勺子未完成穿线归位，OMP3 须保持 0 误报。"
+    },
+    {
+      "sample_id": "inc:cand_cascade_v2_p3_fs3_swing_60m_1d:KQ.i@CZCE.OI:1d:1795564800:short",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "1d",
+      "dir": "short",
+      "window_chart_time": "2026-11-05 ~ 2026-11-25",
+      "role": "post_big_spike_v_retrace_orbit_collapsed_short",
+      "note": "11-10~11-16 大压力尖反弹 87% 将 g10_20 由 +1.16 拽塌至 +0.39（缩水 66%），由 F2/F3 走廊不塌缩守恒律拦截。"
+    },
+    {
+      "sample_id": "inc:cand_cascade_v2_p3_fs3_swing_60m_1d:KQ.i@SHFE.au:60m:1795611600:short",
+      "contract": "KQ.i@SHFE.au",
+      "tf": "60m",
+      "dir": "short",
+      "window_chart_time": "2026-11-20 02:00 ~ 2026-11-25 13:00",
+      "role": "post_spike_g2035_inverted_short",
+      "note": "反弹把 MA20-35 拽至倒挂(g20_35=-0.63)，违反 10-20-35 轨道不受回调影响前提，OMP3 0 误报。"
+    },
+    {
+      "sample_id": "STR-V2-0015/pre_trend_chop_9boxes",
+      "contract": "multi(ni/jm/SH/lc/p/sp)",
+      "tf": "10m/15m/s60m/s120m",
+      "dir": "neutral",
+      "role": "pre_trend_chop_false_positive_benchmark",
+      "note": "9 段启动前横盘箱体（645 根）：检验 OMP3 横盘假阳性率趋近 0%。"
+    }
+  ]
+}

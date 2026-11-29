@@ -56,6 +56,15 @@
       "dir": "long",
       "role": "early_12r_vs_late_2r_sub3r_midtrend_entries",
       "note": "ZPJ 2026-11-28 点名：11:00 前段中继达 +12.33R，而 13:24/13:42 后段再入因 ATR 放大使 MFE 停在 2.05R/2.18R（揭示后段波幅难过 3R）。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@DCE.p:1d:2026-11-16__2026-11-17:short",
+      "contract": "KQ.i@DCE.p",
+      "tf": "1d",
+      "dir": "short",
+      "window_chart_time": "2026-09-17 ~ 2026-11-30 (入场窗: 2026-11-16 ~ 2026-11-17)",
+      "role": "intact_10_20_35_orbit_ma3_turn_ma5_stall_multi_ma_pierce_short",
+      "note": "ZPJ 2026-11-28 点名：11-11~11-16 四日反弹至 H=9284 期间 MA10/20/35 全程负斜率平行向下不受影响；11-17 大阴(O=9201,C=9005,bA=-1.02,pDir=0.89) 实体连穿 MA3/5/10 三线，使 dMA3 由 +0.27 拐头至 -0.33、dMA5 由 +0.49 失速至 +0.10(受 5 根前 11-10 波谷 C=8912 扣抵滞后仍微正)。原子模块 rail_touch_goodk_v1(F1/F2/F3) 与 EP1 均于 11-17(C=9005,SL=9286,Risk=281,MFE=+2.48R) 当根命中，但 FS3_Core 因 T2.5 桥在 11-17 短暂退回 T1 切去 FastS 等 dMA5<0 滞后 1 棒至 11-18(C=8830,Risk=456,MFE=+1.15R)；同时构成大周期(240m/1d)不盲目一刀切封杀 u5<=0 穿线好 K 的关键边界正例。"
     }
   ],
   "missed_or_blocked_samples": [
@@ -90,7 +99,61 @@
       "dir": "long",
       "blocked_reason": "fast_s_v1_missed_0932_t1_and_0944_t25_2bar_reclaim",
       "note": "海龟汤圆弧翻转次日：09:32 (CS3_T1) 与 09:44 (T2.5_Bridge, 09:43 回踩 MA20=5550.9 后反包) 均为 1 根阴线停顿后阳包阴，由 rail_touch_goodk_v1 命中。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@SHFE.ru:30m:2026-11-17_2100__2026-11-18_1330:short",
+      "contract": "KQ.i@SHFE.ru",
+      "tf": "30m",
+      "dir": "short",
+      "blocked_reason": "fast_s_v1_missed_decel_only_5_10_wave_at_1330_while_fs3_gated_out_rtg_f1_in_early_t1",
+      "note": "ZPJ 2026-11-28 点名：11-17 21:00~11-18 11:00 期间 g5_10 先扩张至 +0.79 ATR(09:00) 再连续 4 根收口至 +0.40 ATR(11:00, dMA3=+13.0 翻正)，但 dMA5 全程为负(-28.8 -> -6.2 -> -10.0)未过零轴，故 midtrend_fast_s_v1 在 13:30(i=8405, O=19223, H=19286 探 MA20=19287.8, C=19078, P_dir=1.00) 零触发；原子 rail_touch_goodk_v1 的 F1/F2(raw)/F3 均在 13:30 当根命中(SL=19291, R0=213, MFE=+2.92R)，但 FS3_Core 因 st=3(Early_T1) 只挂 FastS 未挂 RTG_F1 而漏单。"
     }
   ],
-  "hard_negative_samples": []
+  "hard_negative_samples": [
+    {
+      "sample_id": "inc:cand_cascade_v2_p3_fs3_swing_60m_1d:KQ.i@SHFE.sn:120m:1795723200:short",
+      "contract": "KQ.i@SHFE.sn",
+      "tf": "120m",
+      "dir": "short",
+      "window_chart_time": "2026-11-25 10:00 ~ 2026-11-26 20:00",
+      "role": "post_spike_spoon_front_ma_desync_premature_short",
+      "note": "ZPJ 2026-11-28 点名入场不合适（勺子形态/回调不充分）：前波 11-25 10:00~22:00 极拉至 L=276907(dL_M20=5.45 ATR) 后急弹至 296995 触发 Spoon(5,10) 与 TSv4_F1=L3；20:00(C=287677) 入场时 MA5 仍上行逆压(u5=-0.15)且 MA5>MA10 倒挂(g5_10=-0.35)，仅靠 10 棒前瀑布退窗回声使 u10>0 漏过 RTG_F2，止损 -1.0032R。"
+    },
+    {
+      "sample_id": "inc:cand_cascade_v2_p3_fs3_swing_60m_1d:KQ.i@SHFE.br:120m:1795615200:short",
+      "contract": "KQ.i@SHFE.br",
+      "tf": "120m",
+      "dir": "short",
+      "window_chart_time": "2026-11-20 22:00 ~ 2026-11-24 20:00 (尖: 2026-11-23 10:00 ~ 2026-11-24 14:00)",
+      "role": "post_spike_spoon_g510_inverted_premature_short",
+      "note": "ZPJ 2026-11-28 点名入场不合适（冲刺→回调尖 + 勺子形态）：11-23 10:00~11-24 12:00 急跌至 14382(dL_M20=2.96 ATR, 2次 PDK) 后急弹至 14987 触发 Spoon(5,10) 并把 MA5 拽至 MA10 之上；11-25 14:00(C=14607, T2.5) RTG_F1 入场时 g5_10=-0.17 仍未归位且距前低仅 1.04 ATR，次根长阳直打止损 -1.0397R。"
+    },
+    {
+      "sample_id": "inc:cand_cascade_v2_p3_fs3_swing_60m_1d:KQ.i@CFFEX.IM:240m:1795608000:short",
+      "contract": "KQ.i@CFFEX.IM",
+      "tf": "240m",
+      "dir": "short",
+      "window_chart_time": "2026-11-18 12:00 ~ 2026-11-25 12:00 (TS窗: 2026-11-20 08:00 ~ 2026-11-25 12:00)",
+      "role": "post_spike_spoon_turtlesoup_l4_breakdown_chase",
+      "note": "ZPJ 2026-11-28 点名疑似 Turtle Soup 不宜追空：11-18~11-23 急跌至 5392.8(dL_M20=4.73 ATR, PDK_F1) 后 2 棒急弹 +486 点触发 Spoon(5,10) 与 TSv4_F1=L3；11-25 12:00 单根 -1.47 ATR 大阴直接砸穿 5392.8 前低锚点(C=5349.5, TSv4_F1=L4, 止损宽达 1.95 ATR)，仅顺行 0.20R 即 V 反止损 -1.0012R。"
+    },
+    {
+      "sample_id": "inc:cand_cascade_v2_p3_fs3_swing_60m_1d:KQ.i@CZCE.OI:1d:1795564800:short",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "1d",
+      "dir": "short",
+      "window_chart_time": "2026-11-05 ~ 2026-11-25 (压力尖: 2026-11-05 ~ 2026-11-16)",
+      "role": "post_big_spike_v_retrace_cramped_anchor_short",
+      "note": "ZPJ 2026-11-28 点名大压力尖（大幅拉开又大幅拉回）：11-05~11-10 急跌至 9556(dL_M20=3.64 ATR, PDK) 后 11-10~11-16 拉回 87% 至 9994 触发 Spoon(5,10) 与 11-23 Spoon(10,20)(v10 翻正 +0.10，g10_20 由 +1.16 塌至 +0.39)；11-25(C=9668) 距前尖低点 9556 仅剩 0.77 ATR 入空，次日大阳反抽止损 -1.0083R。"
+    },
+    {
+      "sample_id": "inc:cand_cascade_v2_p3_fs3_swing_60m_1d:KQ.i@SHFE.au:60m:1795611600:short",
+      "contract": "KQ.i@SHFE.au",
+      "tf": "60m",
+      "dir": "short",
+      "window_chart_time": "2026-11-20 02:00 ~ 2026-11-25 13:00 (前尖: 2026-11-20 02:00 ~ 2026-11-20 22:00)",
+      "role": "post_spike_hollow_retest_g2035_inverted_short",
+      "note": "ZPJ 2026-11-28 点名冲刺→回调尖后回调不充分：11-20 急跌至 758.60(dL_M20=5.85 ATR) 后大幅反弹至 796.34 把 MA20-35 拽至倒挂；11-25 13:00(C=760.03, CS6) 在 g20_35=-0.63 倒挂且贴近 758.60 前尖底(TSv4_F2=L4)处追空。"
+    }
+  ]
 }

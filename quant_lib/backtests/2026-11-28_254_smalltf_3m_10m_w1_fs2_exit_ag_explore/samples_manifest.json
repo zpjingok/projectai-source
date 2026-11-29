@@ -1,0 +1,24 @@
+{
+  "run_id": 254,
+  "created_at": "2026-11-28",
+  "positive_samples": [
+    "SHFE.sn2612P350000:3m:2026-11-05 22:45~00:09",
+    "SHFE.sn2612P350000:1m:2026-11-05 22:30~00:08",
+    "CFFEX.MO2612-C-6000:3m:2026-11-27 10:24~13:30"
+  ],
+  "hard_negatives": [
+    "SHFE.sn2612P350000:3m:2026-11-05 09:00~09:36 (WeakWave1_0900)"
+  ],
+  "judgments": "strategy-research-v2/MR-模型复盘/judgments.jsonl",
+  "formula_entry": {
+    "strategy_recipe": "quant_lib/strategies/smalltf_cascade_v2_w1_subledger_v1.py",
+    "atomic_entries": [
+      "quant_lib/entries/midtrend_orbit_scurve/midtrend_fast_s_v1.py",
+      "quant_lib/entries/midtrend_orbit_scurve/rail_touch_goodk_v1.py"
+    ],
+    "regime_orchestrator": "quant_lib/regimes/ma_cascade_progression_fsm/ma_cascade_v2.py",
+    "wave1_lamp": "quant_lib/regimes/wave1_deduction_arm_fsm/wave1_deduction_v1.py",
+    "exit_module": "quant_lib/exits/orbit_rail_exit/orbit_rail_exit_v2.py"
+  },
+  "review_queues": []
+}

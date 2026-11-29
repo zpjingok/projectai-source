@@ -245,9 +245,10 @@ vm.runInContext(incJs, ctx);
   assert.match(appJs, /二波极值参考/);
   assert.match(stylesCss, /\.annotation-layer \.inc-hist-card\.exit-alert/);
 
-  // 4. Strategy filter dropdown & pattern_box multi-strategy support
-  assert.match(indexHtml, /id="incubatorStrategyFilter"/, 'index.html exposes incubator strategy dropdown');
-  assert.doesNotMatch(indexHtml, /id="showGoodKOnChart"/, 'old showGoodKOnChart checkbox is replaced by dropdown');
+  // 4. Multi-select strategy filter & pattern_box multi-strategy support
+  assert.match(indexHtml, /id="incubatorFilterBtn"/, 'index.html exposes multi-select incubator filter button');
+  assert.match(indexHtml, /id="incubatorFilterMenu"/, 'index.html exposes multi-select incubator filter menu');
+  assert.doesNotMatch(indexHtml, /id="showGoodKOnChart"/, 'old showGoodKOnChart checkbox is replaced');
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas({ strategy_id: 'cand_duckhead_f3_5_10_20_macro' }))), [5, 10, 20]);
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas({ strategy_id: 'cand_duckhead_f3_v4_10_20_35' }))), [5, 10, 20, 35]);
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.inferHighlightMas({ strategy_id: 'cand_duckhead_20_35_60' }))), [10, 20, 35, 60]);
@@ -258,25 +259,29 @@ vm.runInContext(incJs, ctx);
   ctx.IncubatorSignalsUI.setStrategyFilter('exit_ts_ma5_exhaust_v1');
   assert.equal(ctx.IncubatorSignalsUI.signalsFor('KQ.i@A', '60m').length, 1, 'strategy filter shows matching strategy');
   assert.equal(el('topbarIncubatorPicker').classList.contains('is-filtered'), true);
+
+  // Multi-select array supports multiple strategies simultaneously
+  ctx.IncubatorSignalsUI.setStrategyFilter(['other_strategy', 'exit_ts_ma5_exhaust_v1']);
+  assert.equal(ctx.IncubatorSignalsUI.signalsFor('KQ.i@A', '60m').length, 1, 'multi-select shows signals matching any selected strategy');
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.IncubatorSignalsUI.getSelectedStrategyIds())), ['other_strategy', 'exit_ts_ma5_exhaust_v1']);
+
   ctx.IncubatorSignalsUI.setStrategyFilter('');
   assert.equal(ctx.IncubatorSignalsUI.signalsFor('KQ.i@A', '60m').length, 1, 'clearing filter restores all strategies');
+  assert.equal(ctx.IncubatorSignalsUI.getSelectedStrategyIds(), null);
 
-  // Dropdown change syncs with toggle, localStorage, and '__none__'
-  const sel = el('incubatorStrategyFilter');
-  sel.value = '__none__';
-  sel.listeners.change();
+  // '__none__' turns off chart toggle & returns empty
+  ctx.IncubatorSignalsUI.setStrategyFilter('__none__', { persist: true, redraw: true, syncToggle: true });
   assert.equal(storage.get('research:incubator-strategy-filter'), '__none__');
   assert.equal(el('showIncubatorSignalsOnChart').checked, false, 'selecting __none__ turns off chart toggle');
   assert.equal(el('topbarIncubatorPicker').classList.contains('is-off'), true);
   assert.equal(ctx.IncubatorSignalsUI.signalsFor('KQ.i@A', '60m').length, 0);
 
-  // Re-checking chart toggle when dropdown is '__none__' restores all strategies
+  // Re-checking chart toggle when filter is '__none__' restores all strategies
   el('showIncubatorSignalsOnChart').checked = true;
   el('showIncubatorSignalsOnChart').listeners.change();
   assert.equal(ctx.IncubatorSignalsUI.getStrategyFilter(), '');
-  assert.equal(sel.value, '');
 
-  // Selecting a non-K1 pattern_box strategy renders its box on the chart
+  // Selecting a non-K1 pattern_box strategy (or multi-selecting it) renders its box on the chart
   const fractalBoxSig = {
     id: 'inc:cand_goodk_fractal_v1:KQ.i@A:60m:1700000000:long',
     strategy_id: 'cand_goodk_fractal_v1',
@@ -297,9 +302,8 @@ vm.runInContext(incJs, ctx);
   mockEtag = '"etag3"';
   await ctx.IncubatorSignalsUI.refresh({ silent: true });
   assert.equal(renderCtx.incubatorSignalsOverlay(svg), '', 'when filter is all, non-K1 pattern_box stays hidden to avoid clutter');
-  sel.value = 'cand_goodk_fractal_v1';
-  sel.listeners.change();
-  assert.match(renderCtx.incubatorSignalsOverlay(svg), /class="inc-pattern-box long"[\s\S]*多·底分型/, 'selecting fractal pattern_box renders its box');
+  ctx.IncubatorSignalsUI.setStrategyFilter(['cand_goodk_single_k1_v1', 'cand_goodk_fractal_v1'], { syncToggle: true });
+  assert.match(renderCtx.incubatorSignalsOverlay(svg), /class="inc-pattern-box long"[\s\S]*多·底分型/, 'multi-selecting fractal pattern_box renders its box');
 
   console.log('incubator signals frontend ok');
 })().catch(err => { console.error(err); process.exit(1); });

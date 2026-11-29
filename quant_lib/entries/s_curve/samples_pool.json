@@ -302,6 +302,17 @@
       "added_at": "2026-11-25",
       "note": "MA10 Deep-Dip-S (Tot=14=1.40p, dn=6=0.60p, vmax=+0.411, vmin=-0.170, rho=-0.41, maRet=18.5%); 2:1 isomorphic twin of S-0687 (5m MA20)",
       "scale_bucket": "10_20_35"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0766",
+      "contract": "mt4:XAUUSD",
+      "tf": "240m",
+      "dir": "short",
+      "anchor_ts": 1794398400,
+      "v2_hits": "dj=0:T1 (Evo2 full_ab_it TIER_B_V2_EARLY_REV, scale=5_10_20, track=track1_b4, n_ma_pos=6, n_defects=0, prem_guard=False)",
+      "added_at": "2026-11-28",
+      "note": "MA20 rounded top turning down (4099.06->4076.14) + MA10 steady downward accel + MA5 S-curve bounce/turn; already covered at dj=0 by Evo2 pure 2-MA Track1_B4 -> Tier_B (same n_ma_pos=6, n_defects=0 score as SHFE.ru 15m 2026-11-20 11:15, proving SHFE.ru 15m only missed due to Track1 t0+1 crown slice bug)",
+      "scale_bucket": "5_10_20"
     }
   ],
   "blocked_misses": [
@@ -635,6 +646,16 @@
       "scale_bucket": "10_20_35",
       "cluster_hint": "v2_miss_covered_by_c8_macro_or_c2_10_20_35_with_macro_dj1",
       "block_reason": "Judgment 2026-11-26 10:05 (C=116192). Run 196 V2 four streams (5_10_20/10_20_35 x T1_B4/T2_B5) fire 0 long in [seg_start-40, J+12] (gate-level reason not diagnosed). Covered by cand_scurve_v3_c8_non_v2 (C8_MacroOrC2, 10-20-35, WithMacroTrend) at dj=+1 (10:10 bar, entry=116514, sl=115539, 98t) and archived V1 DuckHead F4_Std (dj=+1, s1=11 s2=6 ret=0.59). Early tail (12 bars to 11:25): MFE=+0.61R, MAE=-0.17R. Note: C8 scan uses jv < n-1, so live label appears only after the next bar closes (1-bar display latency, not lookahead)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0765",
+      "contract": "tianqin:KQ.i@SHFE.ru",
+      "tf": "15m",
+      "dir": "short",
+      "added_at": "2026-11-28",
+      "scale_bucket": "5_10_20",
+      "cluster_hint": "stk_t4_slow_floor_squat_pure_2ma_5_10_reentry",
+      "block_reason": "Judgment 2026-11-20 11:00 (11:15 confirm). 30m climax snapback flattened 15m MA20 into STK_T4 (ut_20=+0.056 < 0.15) while MA50/60 slow floor stayed intact; C8 blocked by ut_20>=0.15, Evo2 Track1_B4 missed only due to t0+1 crown slice bug (fixing slice t0:j+1 hits at 11:15 with n_ma_pos=6, n_defects=0, matching S-0766)."
     }
   ],
   "hard_negatives": [
@@ -1646,6 +1667,34 @@
           "metrics": "09:20~10:10 MA5 ut5=+2.35 rolled into 2nd-wave dome (+0.58) with g5_10 shrinking 9 bars (+1.77->+0.06 ATR); at 10:35 C=119870 > C[t-10]=119671 created pure drop-out turn (ut10=+0.2343, echo=+0.1091) while C<C[t-5]=119964 kept MA5 & MA3 pressing down (ut5=-0.1565, ut3=-0.1526, press5=3); entry candle was weak 0.5324 ATR spinning top (B=+0.1676A, wF=0.3497, wR=0.3357); 10:40 MA5 dead-crossed MA10, 13:35 hit L=119551 < stop0=119633 (-1.0844R 2t) and fell to 119068."
         }
       ]
+    },
+    "pure_2ma_5_10_crown_slice_and_slow20_lag_miss_20261128": {
+      "description": "D-77 Positive 5-10 S-Curve Miss Audit (2026-11-28): textbook 5-10 2-MA short S-curve caught by shadow S-B1(5/10) (+1.77R, MFE +3.48R) and v3_unified(5_10_20), but missed by Evo2/V2 (`s1_crown_unrounded` excluding t0 peak velocity) and C8 (`ut_20 >= 0.15` slow-MA20 lag).",
+      "added_at": "2026-11-28",
+      "items": [
+        {
+          "type": "raw_time_window",
+          "sample_id": "SHFE_ru_15m_20261119_2245_20261120_1100_short_5_10",
+          "contract": "tianqin:KQ.i@SHFE.ru",
+          "tf": "15m",
+          "dir": "short",
+          "bars": "8811..8821 (2026-11-19 22:45 ~ 2026-11-20 13:30; ZPJ window 22:45 ~ 11:00)",
+          "window_ui": "2026-11-19 22:45 ~ 2026-11-20 11:00",
+          "role": "missed_positive_5_10_scurve_caught_by_legacy_sb1",
+          "metrics": "Shadow S-B1(5/10) (`FSB1_60m->15m` & `SB1W25_15m`), `single_ma_scurve(5)` (`DEEP_S`), and `v3_unified(5_10_20, V3b_RoleAndBar)` all fired short at i=8820 (2026-11-20 11:15, ts=1795173300, entry=18640, SL=18811.01, risk=171.01 [34.2t], MFE=+3.48R at 18045, shadow closed +1.77R/+1.54R net 2t; at 11:00 i=8819 O=18773->C=18680 SK1 bearish engulfing decelerated v5 from +0.238 to +0.078 before flipping -0.008 at 11:15). Why modern s_curve missed: (1) V2/Evo2 (`Track1_B4` & `Track2_b5` on 5_10_20): passed rm10_single (len=7..9, keep=0.98..1.00), rf5_single (vr=-0.283), p_fm_gold6 (t0=8813[09:15], tpk=8816[10:00], pk_g=1.523A, retr=0.665->0.860), O_eq & kappa, ONLY blocked by `s1_crown_unrounded` because `range(t0+1, tpk+1)`=[8814..8816] excluded the cross-bar max velocity vf[t0]=78.40 (`58.6/65.2=0.899 > 0.80`, whereas including t0 gives `58.6/78.4=0.747 <= 0.80`), plus Track2 `carrier:slow_counter_s2` (v20 still turning); (2) C8 (`c8_macro_or_c2`): `v3_unified` hit i=8820 (`WithMacroTrend` MA60<MA120, `is_a2l_10=True`, `ut10=+0.976`, `u_max_sp=1.711`), blocked SOLELY by 3rd-MA `ut_20 = -0.012 < +0.15` right as MA10 crossed below MA20 (`g10_20=+0.592`); (3) `multi_ma_s_fsm/v2` blocked i=8821 `MS3` on `k_s1=1<2` (09:00 gap bar) & `cpos=0.375<0.50`; `FS3` waited until 20-35 orbit formed at 22:45 (i=8834)."
+        },
+        {
+          "type": "raw_time_window",
+          "sample_id": "SHFE_ru_30m_20261117_2100_20261118_1330_short_decel_only_5_10",
+          "contract": "tianqin:KQ.i@SHFE.ru",
+          "tf": "30m",
+          "dir": "short",
+          "bars": "8396..8405 (2026-11-17 21:00 ~ 2026-11-18 13:30; context 11-16 09:30 ~ 11-19 13:30)",
+          "window_ui": "2026-11-17 21:00 ~ 2026-11-18 13:30",
+          "role": "missed_positive_decel_inflection_5_10_scurve_caught_by_rtg_f1",
+          "metrics": "Upstream leg of the SHFE.ru 30m->15m short relay: on 30m, 11-16 09:30~11-18 09:30 formed MA35 top arc -> MA50 top arc -> MA50 crossed below MA60 at 10:30 (i=8403) while MA20 stayed straight (`L20+A2L20`). Across 11-17 21:00~11-18 11:00, `g5_10` expanded `+0.09A -> +0.79A (09:00)` then compressed 4 bars `+0.65A -> +0.59A -> +0.50A -> +0.40A (11:00)` with `dMA3=+13.0`, followed by `11-18 13:30 (i=8405)` SK1 bearish good K (`O=19223, H=19286` touching `MA20=19287.8`, `L=19077, C=19078, P_dir=1.00`, MFE `+2.92R` at `18456`). All `s_curve` engines (`single_ma_scurve`, `v2_dual_track`, `v3_unified`, `Evo2`, `midtrend_fast_s_v1`) fired 0 signals at 13:30 because `dMA5` decelerated (`-28.8 -> -6.2 -> -10.0 -> -28.0`) without flipping `> 0`; atomic `rail_touch_goodk_v1` (`F1/F2[raw]/F3`) hit `i=8405` (`SL=19291, R0=213`)."
+        }
+      ]
     }
   },
   "scale_pools_ref": {
@@ -1653,7 +1702,7 @@
     "scale_counts": {
       "5_10_20": {
         "covered_positives": 8,
-        "known_missed_positives": 10
+        "known_missed_positives": 12
       },
       "10_20_35": {
         "covered_positives": 18,

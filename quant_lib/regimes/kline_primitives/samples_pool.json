@@ -20,6 +20,15 @@
       "dir": "long",
       "trigger_dt_wall": "2026-11-27 09:30",
       "note": "30m 2026-11-27 09:30 (O=951 H=955 L=948 C=954) 下扫 21:00 低点 948 后收回并触及 MA5=952.2，触发 TB2_SweepReclaim(require_ma_interact=True, side=+1)，对应 10m 09:50 C=954 站上 MA20=953.3 反转，精准拦空或确认结构无效。"
+    },
+    {
+      "id": "ZPJ_20261128_DCE_p_1d_1110_1117_shrinking_pullback_to_goodk",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "1d",
+      "dir": "short",
+      "window_start": "2026-11-10",
+      "window_end": "2026-11-17",
+      "note": "多线空头成轨(10<20<35<50<60)中继回调衰竭序列：11-10~11-16 连续 5 根回调 K 线实体/ATR 由 +0.80(157pt) -> +0.78(159pt) -> +0.44(91pt) -> -0.11(-22pt) -> +0.08(+14pt 十字星) 逐步缩小，随后 11-17 饱满空头好 K(-1.02 ATR, -196pt) 叠加 MA3 拐头与 MA5 失速。"
     }
   ],
   "blocked_misses": [
@@ -33,6 +42,34 @@
       "source": "ZPJ 2026-11-26 chat (no STR-V2 sample id)",
       "blocked_by": "no_2bar_module_in_kline_primitives (consec_k requires m>=3; trend_k requires MA5/10/20 aligned)",
       "note": "1d 空头回踩 MA20/35 夹角(W_PULLBACK)末端 2 根组合：11-11 阳线(O6555.14 H6681.87 L6541.34 C6669.55) + 11-12 假破前高 6723.80 后吞没前低收最低(O6662.67 H6723.80 L6537.84 C6537.84)，预示调整结束进第3段(随后跌至5455.62)。single_k 在 11-12 仅以单K K1_StrongBody 命中，缺 2-bar 假破反包积木。"
+    },
+    {
+      "id": "STR-V2-0010/S-0762",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "60m",
+      "window_start": "2026-11-18 05:00",
+      "window_end": "2026-11-18 18:00",
+      "dir": "short",
+      "groups": [
+        "K>3",
+        "顺势K"
+      ],
+      "blocked_by": "trend_k_shortest_m_truncation_to_2B_loses_4B_mother_box_9016",
+      "note": "4根顺势K中继包(下降三法同构)：05:00大阴母线(O9011 H9016 L8916 C8922) -> 06:00反弹阳(C9002, H9004<9016) -> 17:00缩体十字星(O8982 C8982, 实体=0, H9008<9016) -> 18:00破低大阴(O8982 L8834 C8860)。现役trend_k因for m in 1..5最短匹配在m=2即跳出，仅取[17:00..18:00]丢失05:00母线极值9016止损锚。"
+    },
+    {
+      "id": "STR-V2-0010/S-0763",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "60m",
+      "window_start": "2026-11-20 17:00",
+      "window_end": "2026-11-20 21:00",
+      "dir": "short",
+      "groups": [
+        "K>3",
+        "顺势K"
+      ],
+      "blocked_by": "trend_k_shortest_m_truncation_and_4B_pdir_0802_lt_085_plus_rtg_miss",
+      "note": "4根顺势K中继包：17:00大阴母线(O8714 L8593 C8607) -> 18:00逆向反弹阳(L8588 H8696 C8685) -> 19:00缩体小阴拐头(O8685 H8710 C8660) -> 21:00顺向再启动阴线(O8641 L8597 C8613)。m=4完整箱体[8588,8714]因18:00下影8588令21:00收盘P_dir=0.802<0.85不满足4B箱体锁，trend_k退化为m=2且rail_touch_goodk_v1(F1/F2)在21:00完全漏认。"
     }
   ],
   "hard_negatives": [

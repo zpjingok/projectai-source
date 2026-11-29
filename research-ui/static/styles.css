@@ -2361,10 +2361,18 @@ body.aesthetic-capture-mode .ma-overlay.ma-role-secondary { filter:drop-shadow(0
 /* ZPJ 2026-11-09: chart toggles stacked (显示已标注 on top, 显示机器信号 below), right-aligned */
 .chart-overlay-toggles { position:absolute; z-index:8; right:12px; top:8px; display:flex; flex-direction:column; align-items:flex-end; gap:4px; pointer-events:none; }
 .chart-overlay-toggles .saved-overlay-toggle { position:static; pointer-events:auto; }
-.topbar-incubator-picker { display:inline-flex; align-items:center; gap:5px; padding:3px 7px; border:1px solid var(--line); border-radius:6px; background:#fff; color:#334155; font-size:8.5pt; font-weight:600; white-space:nowrap; user-select:none; }
-.topbar-incubator-picker select { max-width:175px; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer; outline:none; padding:0; }
-.topbar-incubator-picker.is-filtered { background:#eef2ff; border-color:#6366f1; color:#3730a3; }
-.topbar-incubator-picker.is-off { background:#f8fafc; color:#94a3b8; }
+.topbar-incubator-picker { position:relative; display:inline-flex; align-items:center; }
+.topbar-incubator-btn { display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; color:#334155; font-size:8.5pt; font-weight:600; cursor:pointer; white-space:nowrap; user-select:none; }
+.topbar-incubator-btn:hover { background:#f8fafc; }
+.topbar-incubator-picker.is-filtered .topbar-incubator-btn { background:#eef2ff; border-color:#6366f1; color:#3730a3; }
+.topbar-incubator-picker.is-off .topbar-incubator-btn { background:#f8fafc; color:#94a3b8; }
+.topbar-incubator-menu { position:absolute; top:calc(100% + 4px); left:0; z-index:120; min-width:250px; max-width:320px; max-height:380px; overflow-y:auto; padding:6px 8px; background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 8px 24px rgba(15,23,42,.14); display:flex; flex-direction:column; gap:4px; }
+.topbar-inc-actions { display:flex; gap:6px; padding-bottom:6px; border-bottom:1px solid #e2e8f0; }
+.topbar-inc-actions button { flex:1; padding:3px 6px; font-size:8pt; }
+.topbar-inc-group { font-size:7.5pt; font-weight:700; color:#64748b; margin-top:4px; }
+.topbar-inc-opt { display:flex; align-items:center; gap:6px; padding:3px 4px; border-radius:4px; font-size:8.5pt; color:#1e293b; cursor:pointer; }
+.topbar-inc-opt:hover { background:#f1f5f9; }
+.topbar-inc-opt input { margin:0; cursor:pointer; }
 /* 打开本地策略文件夹 now sits left of the 本地数据已连接 status */
 .session #topOpenStrategyFolderBtn { margin-right:10px; }
 /* Open in the workbench: top bar, right of 🧭 模型复盘, blue with white text */

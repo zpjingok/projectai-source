@@ -641,6 +641,30 @@
       "pk_m5": 3.828,
       "pk_m10": 5.036,
       "pk_rat": 5.59
+    },
+    {
+      "sample_id": "WIN:KQ.i@DCE.p:1d:2026-11-03__2026-11-10:short_stallwick_exit",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "tf": "1d",
+      "direction": "short",
+      "trajectory": "Pullback_Then_Continuation",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "note": "ZPJ 2026-11-28 点名段1：11-03~11-09 连续 5 阴且 11-09 缩为 -0.31A 小阴，11-10 探底 8661 拉长下影(lW=0.31) +0.80A 阳 K(C=8912) 使 MA3 斜率由 -0.76 骤降至 -0.23，PDK_F1/F3 与 Bull_TB1/2/3 当根同步命中，随后反弹 1.90 ATR(至 9284) 再延续下跌。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@DCE.p:1d:2026-11-17__2026-11-24:short_stallwick_exit",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "tf": "1d",
+      "direction": "short",
+      "trajectory": "Pullback",
+      "with_river": true,
+      "f1_hits_rel": [
+        0
+      ],
+      "note": "ZPJ 2026-11-28 点名段2：11-17~11-23 连续 5 阴且 11-23 缩为 -0.12A 小阴，11-24 探底 8307 拉长下影(lW=0.43) +0.62A 阳 K(C=8564) 使 MA3 斜率由 -0.56 骤降至 -0.20，PDK_F1/F2/F3 与 Bull_TB1/2/3 六重当根命中，随后反弹至 8786。"
     }
   ],
   "blocked_misses": [
@@ -667,6 +691,24 @@
       "pk_rat": 1.454,
       "imp5": 2.611,
       "reason": "Below minimum stretch/impulse threshold or late rebound box"
+    },
+    {
+      "sample_id": "WIN:KQ.i@SHFE.ag:60m:2026-11-25_2100__2026-11-26_0100:short_exit",
+      "contract_id": "tianqin:KQ.i@SHFE.ag",
+      "tf": "60m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "reason": "ZPJ 2026-11-28 点名多棒危险 K 组：21:00(-1.48A)+23:00(-0.51A, L=8931)+00:00(+0.06A 十字星)+01:00(+1.34A 大阳 C=9275) 构成多棒晨星反转；单根 PDK_F1 在 22:00/00:00 小星线提前触发后因 cooldown 在 01:00 主反转阳线静默，且 two_bar_k 因中间夹 00:00 十字星漏检。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@DCE.p:120m:2026-11-24_1000__2026-11-24_1200:short_exit",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "tf": "120m",
+      "direction": "short",
+      "trajectory": "Reversal",
+      "pk_m5": 1.17,
+      "pk_m10": 1.52,
+      "reason": "ZPJ 2026-11-28 点名双 K 危险组：10:00(-0.55A 阴)+12:00(+0.83A, pDup=0.99 阳包阴) 因 pk_m10=1.52 ATR < 1.80 未达单波橡胶带阈值被 PDK_F1 漏检，但被 two_bar_k(TB1_StrictEngulf) 与 turtle_soup_state/v3(S4) 当根精准捕获。"
     }
   ],
   "hard_negatives": []

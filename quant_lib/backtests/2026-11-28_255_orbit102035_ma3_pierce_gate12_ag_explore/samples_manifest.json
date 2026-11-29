@@ -1,0 +1,80 @@
+{
+  "run_id": 255,
+  "schema": "samples_manifest/v1",
+  "formula_entry": "quant_lib/regimes/orbit102035_ma3_pierce_fsm/orbit102035_ma3_pierce_v1.py",
+  "positive_samples": [
+    {
+      "sample_id": "WIN:KQ.i@DCE.p:1d:2026-11-16__2026-11-17:short",
+      "hit": true,
+      "j": 2638
+    }
+  ],
+  "hard_negatives": [
+    {
+      "tag": "HN1_SN_120m_Spoon",
+      "sym": "KQ.i@SHFE.sn",
+      "tf": "120m",
+      "j": 8089,
+      "by_fm": {
+        "F1_RawSMA5": false,
+        "F2_EMA5_NonCol": true,
+        "F3_TripleStrict": false
+      }
+    },
+    {
+      "tag": "HN2_BR_120m_Spoon",
+      "sym": "KQ.i@SHFE.br",
+      "tf": "120m",
+      "j": 4787,
+      "by_fm": {
+        "F1_RawSMA5": false,
+        "F2_EMA5_NonCol": false,
+        "F3_TripleStrict": false
+      }
+    },
+    {
+      "tag": "HN3_IM_240m_TSL4",
+      "sym": "KQ.i@CFFEX.IM",
+      "tf": "240m",
+      "j": 2103,
+      "by_fm": {
+        "F1_RawSMA5": false,
+        "F2_EMA5_NonCol": false,
+        "F3_TripleStrict": false
+      }
+    },
+    {
+      "tag": "HN4_OI_1d_BigSpike",
+      "sym": "KQ.i@CZCE.OI",
+      "tf": "1d",
+      "j": 2644,
+      "by_fm": {
+        "F1_RawSMA5": false,
+        "F2_EMA5_NonCol": false,
+        "F3_TripleStrict": false
+      }
+    },
+    {
+      "tag": "HN5_AU_60m_Inv2035",
+      "sym": "KQ.i@SHFE.au",
+      "tf": "60m",
+      "j": 7976,
+      "by_fm": {
+        "F1_RawSMA5": false,
+        "F2_EMA5_NonCol": false,
+        "F3_TripleStrict": false
+      }
+    }
+  ],
+  "judgments": [
+    {
+      "id": "WIN:KQ.i@DCE.p:1d:2026-11-16__2026-11-17:short",
+      "verdict": "PASS_ALL3_FORMULATIONS"
+    },
+    {
+      "id": "STR-V2-0015/pre_trend_chop_9boxes",
+      "verdict": "F2_FP_0.16pct"
+    }
+  ],
+  "review_queues": []
+}

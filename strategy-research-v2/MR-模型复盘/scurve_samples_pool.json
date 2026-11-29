@@ -89,6 +89,16 @@
           "tf": "240m",
           "dir": "short",
           "v2_hits": "dj=-5:T1+T2,-4:T2"
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0766",
+          "contract": "mt4:XAUUSD",
+          "tf": "240m",
+          "dir": "short",
+          "anchor_ts": 1794398400,
+          "v2_hits": "dj=0:T1 (Evo2 full_ab_it TIER_B_V2_EARLY_REV, n_ma_pos=6, n_defects=0)",
+          "added_at": "2026-11-28",
+          "note": "Covered at dj=0 by Evo2 pure 2-MA Track1_B4 (5-10) -> Tier_B while MA20 just rounded over; structural twin of SHFE.ru 15m 2026-11-20 11:15"
         }
       ],
       "known_missed_positives": [
@@ -173,6 +183,16 @@
           "added_at": "2026-11-25",
           "cluster_hint": "two_lego_carrier_arc_to_line_plus_fast_scurve",
           "block_reason": "MA10 bottom arc (2024-08-20~08-28) -> MA10 straight line (09-03~10-08) + MA5 DEEP_S at 2024-09-13 (j=1057, C=7925, SL=7682, MAE=-0.03R, MFE=+9.24R); missed by V2 5_10_20 & 10_20_35 because slow MA20 (v=+0.01) has not launched yet while MA10 already serves as arc_to_line carrier."
+        },
+        {
+          "sample_id": "SHFE_ru_15m_20261119_2245_20261120_1100_short_5_10",
+          "contract": "tianqin:KQ.i@SHFE.ru",
+          "tf": "15m",
+          "dir": "short",
+          "window_ui": "2026-11-19 22:45 ~ 2026-11-20 11:00",
+          "added_at": "2026-11-28",
+          "cluster_hint": "two_lego_carrier_arc_to_line_plus_fast_scurve",
+          "block_reason": "Caught at i=8820 (2026-11-20 11:15, entry=18640, SL=18811, MFE=+3.48R, shadow +1.77R/+1.54R 2t) by legacy shadow S-B1(5/10), single_ma_scurve(5), and v3_unified(5_10_20); missed by V2/Evo2 Track1_B4 SOLELY on s1_crown_unrounded (range(t0+1,tpk+1) excluded t0=09:15 peak velocity 78.4 -> 58.6/65.2=0.899>0.80 vs 0.747 with t0) + Track2 slow MA20 lag, and missed by C8 SOLELY on slow MA20 ut_20=-0.012 < +0.15 right as MA10 crossed below MA20."
         }
       ]
     },

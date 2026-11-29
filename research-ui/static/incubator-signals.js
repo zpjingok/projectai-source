@@ -11,13 +11,14 @@
     etag: null,
     error: null,
     timer: null,
-    selectedStrategyId: '',
+    selectedStrategyIds: null, // null = all, [] = none, string[] = multi-select
   };
 
   let inFlight = null;
   let sigIndex = { list: null, map: null };
 
   const $ = id => root.document?.getElementById?.(id) || null;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const normSym = s => String(s || '').replace(/^tianqin:/i, '').trim();
 
   function inferHighlightMas(sig) {
@@ -50,42 +51,90 @@
       sigIndex = { list, map };
     }
     const hits = sigIndex.map.get(sym + '|' + t) || [];
-    const filterId = state.selectedStrategyId;
-    if (filterId === '__none__') return [];
-    if (!filterId) return hits;
-    return hits.filter(s => s && s.strategy_id === filterId);
+    const selIds = state.selectedStrategyIds;
+    if (selIds === null) return hits;
+    if (selIds.length === 0) return [];
+    const set = new Set(selIds);
+    return hits.filter(s => s && set.has(s.strategy_id));
   }
 
   function getStrategies() {
     return Array.isArray(state.data?.strategies) ? state.data.strategies : [];
   }
 
+  function getSelectedStrategyIds() {
+    return state.selectedStrategyIds === null ? null : [...state.selectedStrategyIds];
+  }
+
   function getStrategyFilter() {
-    return state.selectedStrategyId || '';
+    if (state.selectedStrategyIds === null) return '';
+    if (state.selectedStrategyIds.length === 0) return '__none__';
+    return state.selectedStrategyIds.join(',');
+  }
+
+  function normalizeSelection(val) {
+    if (val == null || val === '') return null;
+    if (val === '__none__') return [];
+    if (Array.isArray(val)) {
+      const list = [...new Set(val.map(x => String(x || '').trim()).filter(Boolean))];
+      return list;
+    }
+    const raw = String(val).trim();
+    if (!raw) return null;
+    if (raw === '__none__') return [];
+    if (raw.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return [...new Set(parsed.map(x => String(x || '').trim()).filter(Boolean))];
+      } catch (_) {}
+    }
+    return [...new Set(raw.split(',').map(x => x.trim()).filter(Boolean))];
   }
 
   function syncPickerDom() {
-    const id = state.selectedStrategyId || '';
-    const sel = $('incubatorStrategyFilter');
-    if (sel && sel.value !== id) sel.value = id;
+    const selIds = state.selectedStrategyIds;
+    const isAll = selIds === null;
+    const isNone = Array.isArray(selIds) && selIds.length === 0;
+    const isFiltered = Array.isArray(selIds) && selIds.length > 0;
     const picker = $('topbarIncubatorPicker');
     if (picker?.classList) {
-      picker.classList.toggle('is-filtered', Boolean(id && id !== '__none__'));
-      picker.classList.toggle('is-off', id === '__none__');
+      picker.classList.toggle('is-filtered', isFiltered);
+      picker.classList.toggle('is-off', isNone);
+    }
+    const lbl = $('incubatorFilterLabel');
+    if (lbl) {
+      if (isAll) lbl.textContent = '全部';
+      else if (isNone) lbl.textContent = '不显示';
+      else if (selIds.length === 1) {
+        const st = getStrategies().find(x => x && x.id === selIds[0]);
+        lbl.textContent = st?.label || selIds[0];
+      } else {
+        lbl.textContent = `已选 ${selIds.length} 个`;
+      }
+    }
+    const menu = $('incubatorFilterMenu');
+    if (menu?.querySelectorAll) {
+      const set = isFiltered ? new Set(selIds) : null;
+      menu.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.checked = isAll ? true : isNone ? false : set.has(cb.value);
+      });
     }
   }
 
-  function setStrategyFilter(strategyId, { persist = true, redraw = true, syncToggle = false } = {}) {
-    const next = String(strategyId || '').trim();
-    state.selectedStrategyId = next;
+  function setStrategyFilter(strategyVal, { persist = true, redraw = true, syncToggle = false } = {}) {
+    const next = normalizeSelection(strategyVal);
+    state.selectedStrategyIds = next;
     syncPickerDom();
     if (persist) {
-      try { root.localStorage?.setItem(FILTER_KEY, next); } catch (_) {}
+      try {
+        const stored = next === null ? '' : next.length === 0 ? '__none__' : JSON.stringify(next);
+        root.localStorage?.setItem(FILTER_KEY, stored);
+      } catch (_) {}
     }
     if (syncToggle) {
       const toggle = $('showIncubatorSignalsOnChart');
       if (toggle) {
-        const shouldCheck = next !== '__none__';
+        const shouldCheck = !(Array.isArray(next) && next.length === 0);
         if (toggle.checked !== shouldCheck) {
           toggle.checked = shouldCheck;
           try { root.localStorage?.setItem(STORAGE_KEY, shouldCheck ? '1' : '0'); } catch (_) {}
@@ -93,44 +142,37 @@
       }
     }
     if (redraw) root.ResearchUI?.redrawModelSignals?.();
-    return next;
+    return getStrategyFilter();
   }
 
   function renderStrategyFilter() {
-    const sel = $('incubatorStrategyFilter');
+    const menu = $('incubatorFilterMenu');
     const strategies = getStrategies();
-    if (
-      state.selectedStrategyId &&
-      state.selectedStrategyId !== '__none__' &&
-      strategies.length &&
-      !strategies.some(st => st && st.id === state.selectedStrategyId)
-    ) {
-      state.selectedStrategyId = '';
+    if (Array.isArray(state.selectedStrategyIds) && state.selectedStrategyIds.length && strategies.length) {
+      const validSet = new Set(strategies.map(st => st?.id).filter(Boolean));
+      const kept = state.selectedStrategyIds.filter(id => validSet.has(id));
+      state.selectedStrategyIds = kept.length ? kept : null;
     }
-    if (sel && typeof root.document?.createElement === 'function' && typeof sel.replaceChildren === 'function') {
-      const nodes = [];
-      const mkOpt = (value, text) => {
-        const opt = root.document.createElement('option');
-        opt.value = value;
-        opt.textContent = text;
-        return opt;
-      };
-      nodes.push(mkOpt('', '全部预备役 (' + strategies.length + ')'));
-      nodes.push(mkOpt('__none__', '不显示'));
+    if (menu) {
+      const isAll = state.selectedStrategyIds === null;
+      const isNone = Array.isArray(state.selectedStrategyIds) && state.selectedStrategyIds.length === 0;
+      const set = (!isAll && !isNone) ? new Set(state.selectedStrategyIds) : null;
       const groups = [
         ['入场策略', st => st.signal_kind !== 'exit_alert' && st.signal_kind !== 'pattern_box'],
         ['离场 / 状态警示', st => st.signal_kind === 'exit_alert'],
         ['好K / K线识别', st => st.signal_kind === 'pattern_box'],
       ];
+      let html = `<div class="topbar-inc-actions"><button type="button" class="quiet-btn" data-inc-filter-act="all">全选 (${strategies.length})</button><button type="button" class="quiet-btn" data-inc-filter-act="none">不显示</button></div>`;
       for (const [label, pred] of groups) {
         const items = strategies.filter(st => st && st.id && pred(st));
         if (!items.length) continue;
-        const og = root.document.createElement('optgroup');
-        og.label = label;
-        for (const st of items) og.appendChild(mkOpt(st.id, st.label || st.id));
-        nodes.push(og);
+        html += `<div class="topbar-inc-group">${esc(label)}</div>`;
+        for (const st of items) {
+          const checked = isAll ? true : isNone ? false : set.has(st.id);
+          html += `<label class="topbar-inc-opt"><input type="checkbox" value="${esc(st.id)}"${checked ? ' checked' : ''}><span>${esc(st.label || st.id)}</span></label>`;
+        }
       }
-      sel.replaceChildren(...nodes);
+      menu.innerHTML = html;
     }
     syncPickerDom();
   }
@@ -236,22 +278,52 @@
       } catch (_) {}
       toggle.addEventListener?.('change', () => {
         try { root.localStorage?.setItem(STORAGE_KEY, toggle.checked ? '1' : '0'); } catch (_) {}
-        if (toggle.checked && state.selectedStrategyId === '__none__') {
-          setStrategyFilter('', { persist: true, redraw: false, syncToggle: false });
+        if (toggle.checked && Array.isArray(state.selectedStrategyIds) && state.selectedStrategyIds.length === 0) {
+          setStrategyFilter(null, { persist: true, redraw: false, syncToggle: false });
         }
         root.ResearchUI?.redrawModelSignals?.();
       });
     }
-    const sel = $('incubatorStrategyFilter');
     try {
       const savedFilter = root.localStorage?.getItem(FILTER_KEY);
-      if (savedFilter != null) state.selectedStrategyId = String(savedFilter).trim();
+      if (savedFilter != null) state.selectedStrategyIds = normalizeSelection(savedFilter);
     } catch (_) {}
-    if (sel) {
-      sel.addEventListener?.('change', () => {
-        setStrategyFilter(sel.value, { persist: true, redraw: true, syncToggle: true });
-      });
-    }
+
+    const btn = $('incubatorFilterBtn');
+    const menu = $('incubatorFilterMenu');
+    const closeMenu = () => {
+      if (menu) menu.hidden = true;
+      btn?.setAttribute?.('aria-expanded', 'false');
+    };
+    btn?.addEventListener?.('click', e => {
+      e?.stopPropagation?.();
+      if (!menu) return;
+      const nextHidden = !menu.hidden;
+      menu.hidden = nextHidden;
+      btn.setAttribute?.('aria-expanded', String(!nextHidden));
+    });
+    menu?.addEventListener?.('click', e => {
+      const act = e.target?.closest?.('[data-inc-filter-act]')?.dataset?.incFilterAct;
+      if (act === 'all') {
+        setStrategyFilter(null, { persist: true, redraw: true, syncToggle: true });
+      } else if (act === 'none') {
+        setStrategyFilter([], { persist: true, redraw: true, syncToggle: true });
+        closeMenu();
+      }
+    });
+    menu?.addEventListener?.('change', e => {
+      if (e.target?.type !== 'checkbox') return;
+      const cbs = [...(menu.querySelectorAll?.('input[type="checkbox"]') || [])];
+      const checked = cbs.filter(c => c.checked).map(c => c.value);
+      const next = checked.length === cbs.length ? null : checked;
+      setStrategyFilter(next, { persist: true, redraw: true, syncToggle: true });
+    });
+    root.document?.addEventListener?.('pointerdown', e => {
+      if (menu && !menu.hidden && !e.target?.closest?.('#topbarIncubatorPicker')) closeMenu();
+    });
+    root.document?.addEventListener?.('keydown', e => {
+      if (e.key === 'Escape' && menu && !menu.hidden) closeMenu();
+    });
     renderStrategyFilter();
   }
 
@@ -296,6 +368,7 @@
     formatSignalForAI,
     getStrategies,
     getStrategyFilter,
+    getSelectedStrategyIds,
     setStrategyFilter,
     inferHighlightMas,
     state,

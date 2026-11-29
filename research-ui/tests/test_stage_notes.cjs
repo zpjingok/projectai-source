@@ -64,35 +64,37 @@ assert.ok(state.draft.process_stages[0].box,'first stage box saved');
 assert.equal(state.draft.process_stages[1].box,null,'second stage placeholder ready');
 
 drag(30,50,30,50);
-assert.equal(state.mode,'process-stage','zero-size click does not exit process-stage mode');
+assert.equal(state.mode,'process-stage','single-bar click does not exit process-stage mode');
+assert.equal(state.draft.process_stages.length,3,'single-bar click creates a 1-bar stage and next placeholder');
+assert.equal(state.draft.process_stages[1].box.end_time,300,'single-bar stage end_time matches clicked bar');
+assert.equal(state.draft.process_stages[1].box.high,20,'single-bar stage high matches clicked bar high');
 
-drag(30,60,40,120);
-assert.equal(state.mode,'process-stage','mode stays process-stage after drawing second stage');
-assert.equal(state.draft.process_stages.length,3,'third placeholder stage is created');
-assert.ok(state.draft.process_stages[1].box,'second stage box saved');
-assert.equal(state.draft.process_stages[1].box.high,20,'second stage high takes its own bar high (20 > 18)');
-assert.equal(state.draft.process_stages[1].box.low,5,'second stage low adapts to first stage low (5 < 9)');
+drag(35,60,40,120);
+assert.equal(state.mode,'process-stage','mode stays process-stage after drawing next stage');
+assert.equal(state.draft.process_stages.length,4,'fourth placeholder stage is created');
+assert.ok(state.draft.process_stages[2].box,'third stage box saved');
+assert.equal(state.draft.process_stages[2].box.low,5,'stage low adapts to existing stages (5 < 9)');
 
 assert.equal(ui.handleEscapeShortcut({key:'Escape',preventDefault(){},target:{tagName:'BODY'}}),true,'Esc exits process-stage');
 assert.equal(state.mode,null,'mode cleared on Esc');
 assert.equal(els.addStageBtn.classList.contains('active'),false,'Add stage button .active cleared on Esc');
-assert.equal(state.draft.process_stages.length,2,'trailing undrawn stage dropped on Esc');
+assert.equal(state.draft.process_stages.length,3,'trailing undrawn stage dropped on Esc');
 
 els.addStageBtn.dispatch('click');
 assert.equal(state.mode,'process-stage','re-entering Add stage works');
-assert.equal(state.draft.process_stages.length,3);
+assert.equal(state.draft.process_stages.length,4);
 els.addStageBtn.dispatch('click');
 assert.equal(state.mode,null,'clicking Add stage again exits mode');
 assert.equal(els.addStageBtn.classList.contains('active'),false,'.active cleared when toggled off');
-assert.equal(state.draft.process_stages.length,2,'trailing undrawn stage dropped when toggled off');
+assert.equal(state.draft.process_stages.length,3,'trailing undrawn stage dropped when toggled off');
 
 els.addStageBtn.dispatch('click');
-assert.equal(state.draft.process_stages.length,3);
+assert.equal(state.draft.process_stages.length,4);
 drag(50,60,60,120);
-assert.equal(state.draft.process_stages.length,4,'auto placeholder created after drawing third stage');
-assert.equal(state.draft.process_stages[3]._autoPlaceholder,true,'auto placeholder is marked');
+assert.equal(state.draft.process_stages.length,5,'auto placeholder created after drawing fourth stage');
+assert.equal(state.draft.process_stages[4]._autoPlaceholder,true,'auto placeholder is marked');
 ui.setMode('main-judgment-point');
 assert.equal(state.mode,'main-judgment-point','switching to another tool succeeds');
-assert.equal(state.draft.process_stages.length,3,'switching away from process-stage drops trailing undrawn placeholder');
+assert.equal(state.draft.process_stages.length,4,'switching away from process-stage drops trailing undrawn placeholder');
 
 console.log('stage notes ok');
