@@ -37,12 +37,6 @@
     'roll_xch3_net2t_sum_r',
     'ann_d57_pct',
     'max_dd_pct',
-    'forward_closed',
-    'win_pct_num',
-    'forward_net_r',
-    'forward_net_2t_r',
-    'forward_net_2t_pct',
-    'roll_net_2t_r',
   ]);
 
   let shownLimit = PAGE;
@@ -395,14 +389,14 @@
         start_date: st.start_date || '—',
         timeframes: Array.isArray(st.timeframes) ? st.timeframes.join(',') : '—',
         exit_scheme: st.exit_scheme || '—',
-        forward_closed: Number(st.forward_closed || 0),
-        forward_open: Number(st.forward_open || 0),
         open_count: Number(st.forward_open || 0),
-        win_pct_num: winPctNum,
-        win_pct_str: winPctNum != null ? winPctNum.toFixed(1) + '%' : '—',
-        forward_net_r: Number(st.forward_net_r || 0),
-        forward_net_2t_r: Number(st.forward_net_2t_r || 0),
-        forward_net_2t_pct: ext.fwdPctHas ? ext.fwdPctSum : null,
+        closed_count: Number(st.forward_closed || 0),
+        win_rate_net2t_pct: winPctNum,
+        // The incubator runner sums result.R before costs, despite the summary field name.
+        gross_sum_r: Number(st.forward_net_r || 0),
+        net2t_sum_r: Number(st.forward_net_2t_r || 0),
+        net2t_avg_r: Number(st.forward_closed) > 0 ? Number(st.forward_net_2t_r || 0) / Number(st.forward_closed) : null,
+        net2t_sum_pct: ext.fwdPctHas ? ext.fwdPctSum : null,
         roll_closed: ext.rollClosed,
         roll_net_2t_r: ext.rollClosed ? ext.rollNet2tR : null,
       });
@@ -587,9 +581,9 @@
     const grp = uiState.overviewGroup;
     return rows.filter(x => {
       if (q && !String(x.label || '').toLowerCase().includes(q) && !String(x.id || '').toLowerCase().includes(q) && !String(x.exit_scheme || '').toLowerCase().includes(q)) return false;
-      if (grp === 'profit') return Number(x.forward_net_2t_r) > 0;
-      if (grp === 'loss') return Number(x.forward_net_2t_r) < 0;
-      if (grp === 'open') return Number(x.forward_open || 0) > 0;
+      if (grp === 'profit') return Number(x.net2t_sum_r) > 0;
+      if (grp === 'loss') return Number(x.net2t_sum_r) < 0;
+      if (grp === 'open') return Number(x.open_count || 0) > 0;
       return true;
     });
   }
@@ -605,6 +599,27 @@
     const fmtOptPct = (v, digits = 2) => (v == null || !Number.isFinite(Number(v))) ? '—' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(digits)}%`;
     const chartLink = id => id ? `<button type="button" class="pl-link" data-pl-open="${esc(id)}" title="打开这笔的复盘图">看图</button>` : '';
     const sortTh = (key, label, title = '点击切换：升序、降序、默认顺序') => `<th aria-sort="${sortAria(key)}"><button type="button" class="pl-link" data-pl-sort="${key}" title="${esc(title)}">${label}${sortLabel(key)}</button></th>`;
+    const overviewHeaders = `
+          <th>策略</th><th>定位说明</th>
+          ${sortTh('closed_count', '前向 已平 / 持仓 (进度)')}
+          ${sortTh('win_rate_net2t_pct', '胜率 (2t)')}
+          ${sortTh('gross_sum_r', '合计 毛R')}
+          ${sortTh('net2t_sum_r', '合计 净R（扣2跳）')}
+          ${sortTh('net2t_sum_pct', '主离场净收益率 %（扣2跳）', '独立策略使用与明细相同的主离场账本（X-CH3 等），逐笔扣2跳收益率相加；缺少该账本时取基础账本。原账本首行另按扣1跳计算；点击切换排序')}
+          ${sortTh('xch3_net2t_sum_r', '严格因果 X-CH3 净R（已平）')}
+          ${sortTh('roll_xch3_net2t_sum_r', '近 900 根 X-CH3')}
+          ${sortTh('ann_d57_pct', 'D-57 年化 (2t 年化) / 历史N')}
+          ${sortTh('max_dd_pct', '历史回撤 / 胜率·盈亏比')}`;
+    const overviewMetricCells = x => `
+          <td>${x.closed_count ?? '—'} / ${x.open_count ?? '—'}${x.progress_to_100_pct != null ? ` <span class="pl-zh">(${Number(x.progress_to_100_pct).toFixed(0)}%)</span>` : ''}</td>
+          <td>${x.win_rate_net2t_pct != null ? Number(x.win_rate_net2t_pct).toFixed(1) + '%' : '—'}</td>
+          <td class="${Number(x.gross_sum_r) >= 0 ? 'up' : 'down'}">${fmtOptR(x.gross_sum_r)}</td>
+          <td class="${Number(x.net2t_sum_r) >= 0 ? 'up' : 'down'}"><b>${fmtOptR(x.net2t_sum_r)}</b>${x.net2t_avg_r != null ? ` <span class="pl-zh">(${fmtR(x.net2t_avg_r)})</span>` : ''}</td>
+          <td class="${x.net2t_sum_pct == null || x.net2t_sum_pct === '' || !Number.isFinite(Number(x.net2t_sum_pct)) ? '' : Number(x.net2t_sum_pct) >= 0 ? 'up' : 'down'}">${fmtOptPct(x.net2t_sum_pct)}</td>
+          <td class="${Number(x.xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}">${x.xch3_net2t_sum_r != null ? `<b>${fmtR(x.xch3_net2t_sum_r)}</b> (${x.xch3_closed_count ?? 0})` : '—'}</td>
+          <td class="${Number(x.roll_xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}">${x.roll_xch3_net2t_sum_r != null ? `${fmtOptR(x.roll_xch3_net2t_sum_r)} (${x.roll_xch3_closed ?? 0})` : '—'}</td>
+          <td class="${Number(x.ann_d57_pct) >= 0 ? 'up' : 'down'}">${x.ann_d57_pct != null ? `<b>${fmtOptPct(x.ann_d57_pct)}</b> (${fmtOptPct(x.ann_2t_pct)})` : '—'}${x.hist_n != null ? ` <span class="pl-zh">· ${x.hist_n}</span>` : ''}</td>
+          <td>${x.max_dd_pct != null ? Number(x.max_dd_pct).toFixed(1) + '%' : '—'}${x.win_rate_pct != null ? ` · ${Number(x.win_rate_pct).toFixed(1)}% / ${Number(x.payoff_ratio ?? 0).toFixed(2)}` : ''}</td>`;
     const groupBtn = (val, label) => `<button type="button" class="lm-subtab-btn ${uiState.overviewGroup === val ? 'active' : ''}" data-pl-ov-group="${val}">${label}</button>`;
     const sourceSwitchHtml = incRowsAll.length ? `<div class="pl-ov-source-switch" role="group" aria-label="总览数据源">
       <button type="button" class="lm-subtab-btn ${!isIncView ? 'active' : ''}" data-pl-ov-source="shadow">正式影子 (${allShadowRows.length})</button>
@@ -627,25 +642,13 @@
         </div>
         <div class="pl-overview-scroll">
           <table class="lm-pos-table pl-overview-table"><thead><tr>
-            <th>预备役策略</th><th>上线日</th><th>周期</th><th>离场尺</th>
-            ${sortTh('forward_closed', '前向 已平 / 持仓')}
-            ${sortTh('win_pct_num', '胜率 (2t)')}
-            ${sortTh('forward_net_r', '前向 净R')}
-            ${sortTh('forward_net_2t_r', '前向 扣2跳净R')}
-            ${sortTh('forward_net_2t_pct', '前向 扣2跳收益率 %')}
-            ${sortTh('roll_net_2t_r', '滚动历史 扣2跳净R（已平）')}
+            ${overviewHeaders}
           </tr></thead><tbody data-pl-ov-tbody="1">
           ${shownIncRows.map(x => `<tr class="pl-strategy-row ${selectedStrategy === x.strategyKey ? 'active' : ''}" data-pl-strategy="${esc(x.strategyKey)}">
             <td title="${esc(x.label)}"><button type="button" class="pl-link pl-strat-btn" data-pl-strategy="${esc(x.strategyKey)}">${selectedStrategy === x.strategyKey ? '▶ ' : ''}<b>${esc(x.id)}</b></button> ${kindBadge(x.signal_kind)}</td>
-            <td>${esc(x.start_date)}</td>
-            <td class="pl-desc-cell">${esc(x.timeframes)}</td>
-            <td><code>${esc(x.exit_scheme)}</code></td>
-            <td>${x.forward_closed} / ${x.forward_open}</td>
-            <td>${esc(x.win_pct_str)}</td>
-            <td class="${x.forward_net_r >= 0 ? 'up' : 'down'}">${fmtR(x.forward_net_r)}</td>
-            <td class="${x.forward_net_2t_r >= 0 ? 'up' : 'down'}"><b>${fmtR(x.forward_net_2t_r)}</b></td>
-            <td class="${x.forward_net_2t_pct == null ? '' : x.forward_net_2t_pct >= 0 ? 'up' : 'down'}">${fmtOptPct(x.forward_net_2t_pct)}</td>
-            <td class="${x.roll_net_2t_r == null ? '' : x.roll_net_2t_r >= 0 ? 'up' : 'down'}">${x.roll_net_2t_r != null ? `${fmtR(x.roll_net_2t_r)} (${x.roll_closed})` : '—'}</td>
+            <td class="pl-desc-cell">${esc(x.label)} · ${esc(x.timeframes)} · ${esc(x.exit_scheme)}
+              <br><span class="pl-zh">上线 ${esc(x.start_date)}${x.roll_net_2t_r != null ? ` · 滚动历史净R（2t） ${fmtR(x.roll_net_2t_r)} (${x.roll_closed})` : ''}</span></td>
+            ${overviewMetricCells(x)}
           </tr>`).join('')}
           </tbody></table>
         </div>
@@ -697,30 +700,13 @@
       </div>
       <div class="pl-overview-scroll">
         <table class="lm-pos-table pl-overview-table"><thead><tr>
-          <th>策略</th><th>定位说明</th>
-          ${sortTh('closed_count', '前向 已平 / 持仓 (进度)')}
-          ${sortTh('win_rate_net2t_pct', '胜率 (2t)')}
-          ${sortTh('gross_sum_r', '合计 毛R')}
-          ${sortTh('net2t_sum_r', '合计 净R（扣2跳）')}
-          ${sortTh('net2t_sum_pct', '主离场净收益率 %（扣2跳）', '独立策略使用与明细相同的主离场账本（X-CH3 等），逐笔扣2跳收益率相加；缺少该账本时取基础账本。原账本首行另按扣1跳计算；点击切换排序')}
-          ${sortTh('xch3_net2t_sum_r', '严格因果 X-CH3 净R（已平）')}
-          ${sortTh('roll_xch3_net2t_sum_r', '近 900 根 X-CH3')}
-          ${sortTh('ann_d57_pct', 'D-57 年化 (2t 年化) / 历史N')}
-          ${sortTh('max_dd_pct', '历史回撤 / 胜率·盈亏比')}
+          ${overviewHeaders}
         </tr></thead><tbody data-pl-ov-tbody="1">
         ${mainRowHtml}
         ${shownShadowRows.map(x => `<tr class="pl-strategy-row ${selectedStrategy === x.name ? 'active' : ''}"${available ? ` data-pl-strategy="${esc(x.name)}"` : ''}>
           <td>${available ? `<button type="button" class="pl-link pl-strat-btn" data-pl-strategy="${esc(x.name)}">${selectedStrategy === x.name ? '▶ ' : ''}<b>${esc(x.name)}</b></button>` : `<b>${esc(x.name)}</b>`}${x.name === 'Run48_Base' ? ' <span class="pl-badge pl-badge-shadow">影子基准 · 2t</span>' : ''}</td>
           <td class="pl-desc-cell">${esc(x.desc || '—')}</td>
-          <td>${x.closed_count ?? '—'} / ${x.open_count ?? '—'}${x.progress_to_100_pct != null ? ` <span class="pl-zh">(${Number(x.progress_to_100_pct).toFixed(0)}%)</span>` : ''}</td>
-          <td>${x.win_rate_net2t_pct != null ? Number(x.win_rate_net2t_pct).toFixed(1) + '%' : '—'}</td>
-          <td class="${Number(x.gross_sum_r) >= 0 ? 'up' : 'down'}">${fmtOptR(x.gross_sum_r)}</td>
-          <td class="${Number(x.net2t_sum_r) >= 0 ? 'up' : 'down'}"><b>${fmtOptR(x.net2t_sum_r)}</b>${x.net2t_avg_r != null ? ` <span class="pl-zh">(${fmtR(x.net2t_avg_r)})</span>` : ''}</td>
-          <td class="${x.net2t_sum_pct == null || x.net2t_sum_pct === '' || !Number.isFinite(Number(x.net2t_sum_pct)) ? '' : Number(x.net2t_sum_pct) >= 0 ? 'up' : 'down'}">${fmtOptPct(x.net2t_sum_pct)}</td>
-          <td class="${Number(x.xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}">${x.xch3_net2t_sum_r != null ? `<b>${fmtR(x.xch3_net2t_sum_r)}</b> (${x.xch3_closed_count ?? 0})` : '—'}</td>
-          <td class="${Number(x.roll_xch3_net2t_sum_r) >= 0 ? 'up' : 'down'}">${x.roll_xch3_net2t_sum_r != null ? `${fmtOptR(x.roll_xch3_net2t_sum_r)} (${x.roll_xch3_closed ?? 0})` : '—'}</td>
-          <td class="${Number(x.ann_d57_pct) >= 0 ? 'up' : 'down'}">${x.ann_d57_pct != null ? `<b>${fmtOptPct(x.ann_d57_pct)}</b> (${fmtOptPct(x.ann_2t_pct)})` : '—'}${x.hist_n != null ? ` <span class="pl-zh">· ${x.hist_n}</span>` : ''}</td>
-          <td>${x.max_dd_pct != null ? Number(x.max_dd_pct).toFixed(1) + '%' : '—'}${x.win_rate_pct != null ? ` · ${Number(x.win_rate_pct).toFixed(1)}% / ${Number(x.payoff_ratio ?? 0).toFixed(2)}` : ''}</td>
+          ${overviewMetricCells(x)}
         </tr>`).join('')}
         </tbody></table>
       </div>

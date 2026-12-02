@@ -284,7 +284,10 @@ console.log('paper ledger extended tests ok');
 // Switch top overview to incubator strategies and click an incubator row to drive the detail panel.
 api.render(container, { ...sortData, incubator: incSample }, { loadStrategy: () => ({ scopes: { forward: [], replay: [] } }) });
 assert.match(container.innerHTML, /data-pl-ov-source="incubator"[^>]*>🧪 预备役 \(1\)/, 'overview header exposes incubator switch');
+const overviewHeading = () => container.innerHTML.match(/pl-overview-table"><thead>([\s\S]*?)<\/thead>/)[1].replace(/>\s+</g, '><');
+const shadowHeading = overviewHeading();
 container.onclick({ target: { closest: sel => sel === '[data-pl-ov-source]' ? { dataset: { plOvSource: 'incubator' } } : null } });
+assert.equal(overviewHeading(), shadowHeading, 'both overview tables use identical columns and sort keys');
 assert.match(container.innerHTML, /🧪 预备役策略前向收益总览/, 'switches overview table to incubator view');
 assert.match(container.innerHTML, /data-pl-strategy="inc:cand_ma102035"/, 'incubator row is selectable');
 assert.match(container.innerHTML, /50\.0%[\s\S]*\+1\.40R/, 'incubator overview shows win rate and net2t R');

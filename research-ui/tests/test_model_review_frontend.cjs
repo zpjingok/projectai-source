@@ -264,5 +264,13 @@ const ui = ctx.ModelReviewUI;
   await ui.exit();
   assert.equal(el('modelReviewQueue').hidden, true);
   assert.deepEqual(loads[loads.length - 1], { exit: true }, 'leaving the mode reloads normal data');
+  // The normal sidebar entry opens the list with no implicit chart load.
+  ui.state.returnTo = null;
+  const beforeSidebar = loads.length;
+  assert.equal(await ui.enter(null, { queueOnly: true }), true);
+  assert.equal(el('modelReviewQueue').hidden, false);
+  assert.equal(loads.length, beforeSidebar);
+  assert.equal(ui.state.curId, null);
+
   console.log('model review frontend ok');
 })().catch(err => { console.error(err); process.exit(1); });

@@ -3160,7 +3160,7 @@
 
     $('dynamicMatrixPanel')?.addEventListener('click', async e => {
       if (e.target?.id === 'dynBackToContractsBtn') { void setPanelOpen(false); return; }
-      if (e.target?.id === 'dynToSignalsBtn') { void root.ModelReviewUI?.enter?.(); return; }
+      if (e.target?.id === 'dynToSignalsBtn') { void root.ModelReviewUI?.enter?.(null, { queueOnly: true }); return; }
       if (e.target?.id === 'dynRefreshMatrixBtn') { void fetchMatrix(true); return; }
       const fb = e.target?.closest?.('[data-dyn-filter]');
       if (fb) { state.filter = fb.dataset.dynFilter; renderMatrixPanel(); return; }

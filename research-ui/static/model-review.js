@@ -86,11 +86,16 @@
     } finally { clearTimeout(timer); }
   }
 
+  const strategyCache = new WeakMap();
   const cardStrategies = c => {
+    const cached = c && strategyCache.get(c);
+    if (cached) return cached;
     const raw = c?.strategies || c?.event?.strategies || c?.model?.strategies || c?.result?.strategies
       || (c?.model?.strategy_tag ? [c.model.strategy_tag] : c?.strategy_tag ? [c.strategy_tag] : c?.event?.strategy_tag ? [c.event.strategy_tag] : []);
     const list = [...new Set((Array.isArray(raw) ? raw : [raw]).map(x => String(x || '').trim()).filter(Boolean))];
-    return list.length ? list : ['Run48_Base'];
+    const names = list.length ? list : ['Run48_Base'];
+    if (c && typeof c === 'object') strategyCache.set(c, names);
+    return names;
   };
   // ---- list & filters ----------------------------------------------------
   // search text: code, name, strategies, TF pairs, trigger TF, side, note
@@ -150,7 +155,7 @@
   }
   function matchTrack(c, trk) {
     if (!trk || trk === 'all') return true;
-    return (state.membershipSets?.get(trk) || new Set()).has(c.card_id || c.id) || cardStrategies(c).includes(trk);
+    return state.membershipSets?.get(trk)?.has(c.card_id || c.id) || cardStrategies(c).includes(trk);
   }
   function visible() {
     const f = state.filters, cards = state.list?.cards || [], q = String(f.q || '').trim().toLowerCase(), maxTs = maxCardTime(cards);
@@ -206,7 +211,7 @@
     if (state.favoriteOpening) return;
     if (force) prefetched.clear();  // a judgment / filing changed data: never reuse a copy fetched before it
     if (listInFlight) { await listInFlight; if (!force) return; }
-    if (!force && state.list && Date.now() - listAt < 15000) { renderBadge(); if (state.on) renderQueue(); return; }
+    if (!force && state.list && loadedSource === state.queueSource && Date.now() - listAt < 15000) return;
     listInFlight = loadList({ silent }).finally(() => { listInFlight = null; });
     return listInFlight;
   }
@@ -214,32 +219,65 @@
   const queueCardUrl = id => isResearchQueue()
     ? ('/api/research-queues/' + encodeURIComponent(state.queueSource) + '/cards/' + encodeURIComponent(id))
     : ('/api/model-review/cards/' + encodeURIComponent(id));
+  let loadedSource = null, ledgerPayload = null;
   async function loadList({ silent = false } = {}) {
+    const source = state.queueSource;
+    const active = () => source === state.queueSource && !state.favoriteOpening;
+    const redraw = () => { renderBadge(); if (state.on) renderQueue(); };
+    const requests = [
+      api('/api/research-queues').then(rq => {
+        const queues = rq?.queues || [];
+        const changed = JSON.stringify(queues) !== JSON.stringify(state.researchQueues);
+        if (changed) {
+          state.researchQueues = queues;
+          if (state.on && state.queueTab === 'view') renderQueue();
+        }
+      }),
+      apiCached('/api/live-monitor/ledger').then(led => {
+        if (led === ledgerPayload) return;
+        ledgerPayload = led;
+        state.ledgerRows = led?.rows || [];
+        state.ledgerBySignal = Object.fromEntries(state.ledgerRows.filter(r => r.signal_id).map(r => [r.signal_id, r]));
+        redraw();
+      }),
+      apiCached('/api/live-monitor/shadow-ledgers').then(shadow => {
+        if (shadow === state.shadow) return;
+        state.shadow = shadow;
+        state.membershipSets = new Map(Object.entries(shadow?.review_memberships || {}).map(([name, ids]) => [name, new Set(ids)]));
+        if (state.on && state.queueTab === 'shadow') renderQueue();
+      }),
+    ];
+    const ancillary = Promise.allSettled(requests);
+    const updateLive = list => {
+      if (liveSignalList === list) return;
+      liveSignalList = list;
+      state.listCache.live = list;
+      root.ResearchUI?.redrawModelSignals?.();
+    };
+    const live = source !== 'live' && !liveSignalList
+      ? apiCached('/api/model-review/cards').then(updateLive).catch(() => {})
+      : null;
     try {
-      const rq = await api('/api/research-queues');
-      state.researchQueues = rq?.queues || [];
-    } catch (_) { /* optional */ }
-    try {
-      state.list = isResearchQueue()
-        ? await api('/api/research-queues/' + encodeURIComponent(state.queueSource))
-        : await apiCached('/api/model-review/cards');
-      if (!isResearchQueue()) liveSignalList = state.list;
-      else if (!liveSignalList) liveSignalList = await apiCached('/api/model-review/cards');
-      state.listCache[state.queueSource || 'live'] = state.list;
-      if (liveSignalList) state.listCache.live = liveSignalList;
-      state.error = null; listAt = Date.now();
-    } catch (err) { state.error = '模型复盘列表读取失败：' + err.message; if (!silent) toast(state.error); }
-    try {
-      const led = await apiCached('/api/live-monitor/ledger');
-      state.ledgerRows = led?.rows || [];
-      state.ledgerBySignal = Object.fromEntries(state.ledgerRows.filter(r => r.signal_id).map(r => [r.signal_id, r]));
-    } catch (_) { /* the queue still works without the ledger */ }
-    try {
-      state.shadow = await apiCached('/api/live-monitor/shadow-ledgers');
-      state.membershipSets = new Map(Object.entries(state.shadow?.review_memberships || {}).map(([name, ids]) => [name, new Set(ids)]));
-    } catch (_) { state.shadow = null; state.membershipSets = new Map(); }
-    renderBadge(); if (state.on) renderQueue();
-    root.ResearchUI?.redrawModelSignals?.();
+      const list = source === 'live' ? await apiCached('/api/model-review/cards')
+        : await api('/api/research-queues/' + encodeURIComponent(source));
+      state.listCache[source] = list;
+      if (active()) {
+        const changed = state.list !== list || state.error;
+        state.list = list;
+        state.error = null;
+        loadedSource = source;
+        listAt = Date.now();
+        if (changed) redraw();
+      }
+      if (source === 'live') updateLive(list);
+    } catch (err) {
+      if (active()) {
+        state.error = '模型复盘列表读取失败：' + err.message;
+        if (!silent) toast(state.error);
+        redraw();
+      }
+    }
+    await Promise.all([ancillary, live]);
   }
 
   function renderBadge() {
@@ -251,18 +289,47 @@
     badge.className = 'live-monitor-badge' + (todo ? ' has-unreviewed' : '');
   }
 
-  function renderQueue() {
+  const QUEUE_PAGE_SIZE = 120;
+  let queueViewKey = '', queuePage = 0;
+  function renderQueue({ followActive = false } = {}) {
     const el = $('modelReviewQueue');
     if (!el) return;
     const f = state.filters, isInc = state.queueTab === 'incubator';
     const incAll = isInc ? (root.IncubatorSignalsUI?.state?.data?.signals || []) : [];
     const all = isInc ? incAll : (state.list?.cards || []);
+    const viewKey = JSON.stringify([state.queueTab, state.queueSource, f]);
+    if (queueViewKey !== viewKey) {
+      queueViewKey = viewKey;
+      queuePage = 0;
+    }
     const maxTs = maxCardTime(all);
     const matchItemTrack = (item, t) => isInc ? (t === 'all' || item?.strategy_id === t) : matchTrack(item, t);
     const winPool = all.filter(c => inTimeWindow(c, f.win, maxTs) && matchItemTrack(c, f.track));
     const count = fn => winPool.filter(fn).length;
     const countWin = w => all.filter(c => inTimeWindow(c, w, maxTs) && matchItemTrack(c, f.track)).length;
-    const countTrk = t => all.filter(c => inTimeWindow(c, f.win, maxTs) && matchItemTrack(c, t)).length;
+    const names = isInc ? (root.IncubatorSignalsUI?.getStrategies?.() || []).map(s => s.id)
+      : state.queueTab === 'shadow' ? strategyNames() : [];
+    const trackCounts = new Map();
+    if (isInc) {
+      for (const sig of all) {
+        if (inTimeWindow(sig, f.win, maxTs)) trackCounts.set(sig.strategy_id, (trackCounts.get(sig.strategy_id) || 0) + 1);
+      }
+    } else if (state.queueTab === 'shadow') {
+      let total = 0;
+      const counts = names.map(name => [name, state.membershipSets?.get(name), 0]);
+      for (const card of all) {
+        if (!inTimeWindow(card, f.win, maxTs)) continue;
+        total++;
+        const strategies = cardStrategies(card);
+        const id = card.card_id || card.id;
+        for (const entry of counts) {
+          if (entry[1]?.has(id) || strategies.includes(entry[0])) entry[2]++;
+        }
+      }
+      trackCounts.set('all', total);
+      for (const [name,, count] of counts) trackCounts.set(name, count);
+    }
+    const countTrk = t => trackCounts.get(t) || 0;
     const seg = (key, val, label, n) => `<button type="button" class="${f[key] === val ? 'active' : ''}" data-mr-filter="${key}" data-mr-value="${val}">${label}${n == null ? '' : ` <span class="mr-n">${n}</span>`}</button>`;
     const symbols = [...new Set(winPool.map(c => c.symbol).filter(Boolean))].sort();
     let h = `<div class="mr-queue-head sidebar-nav-head">
@@ -279,7 +346,7 @@
         <button type="button" class="${state.queueTab === 'incubator' ? 'active' : ''}" data-mr-queue-tab="incubator">预备</button>
       </div>
       ${state.queueTab === 'view' && state.researchQueues?.length ? `<select id="mrQueueSelect" class="mr-queue-select" aria-label="队列来源" data-mr-queue><option value="live" ${!isResearchQueue() ? 'selected' : ''}>视图</option>${state.researchQueues.map(q => `<option value="${esc(q.id)}" ${state.queueSource === q.id ? 'selected' : ''}>🔬 ${esc(q.title || q.id)} (${q.count})</option>`).join('')}</select>` : ''}
-      ${state.queueTab === 'shadow' ? `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option>${strategyNames().map(name => `<option value="${esc(name)}" ${f.track === name ? 'selected' : ''}>${esc(name)} (${countTrk(name)})</option>`).join('')}</select>` : ''}
+      ${state.queueTab === 'shadow' ? `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option>${names.map(name => `<option value="${esc(name)}" ${f.track === name ? 'selected' : ''}>${esc(name)} (${countTrk(name)})</option>`).join('')}</select>` : ''}
       ${isInc ? (() => { const inc = root.IncubatorSignalsUI?.getStrategies?.() || []; return `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择预备役策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部预备役 (${inc.length})</option>${inc.map(st => `<option value="${esc(st.id)}" ${f.track === st.id ? 'selected' : ''}>${esc(st.id)} (${countTrk(st.id)})</option>`).join('')}</select>`; })() : ''}
       <div class="mr-seg">${seg('win', '3d', '3d', countWin('3d'))}${seg('win', '7d', '7d', countWin('7d'))}${seg('win', '14d', '14d', countWin('14d'))}${seg('win', '30d', '30d', countWin('30d'))}${seg('win', 'all', '全部', countWin('all'))}</div>
       ${isInc ? '' : `<div class="mr-seg">${seg('status', 'todo', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', '已评/注', count(c => c.status === 'noted'))}${seg('status', 'judged', '📌疑问', count(c => c.status === 'judged'))}${seg('status', 'all', '全部', null)}</div>`}
@@ -289,6 +356,19 @@
       </div>
       <input type="search" class="mr-search" data-mr-search value="${esc(f.q || '')}" placeholder="⌕ 搜索品种、代码、周期或备注" autocomplete="off">`;
     let day = '', list = '';
+    const pageRows = (rows, activeId, idOf) => {
+      const activeIndex = followActive && activeId ? rows.findIndex(row => idOf(row) === activeId) : -1;
+      if (activeIndex >= 0) queuePage = Math.floor(activeIndex / QUEUE_PAGE_SIZE);
+      const lastPage = Math.max(0, Math.ceil(rows.length / QUEUE_PAGE_SIZE) - 1);
+      queuePage = Math.min(queuePage, lastPage);
+      const start = queuePage * QUEUE_PAGE_SIZE;
+      if (lastPage) list += `<div class="mr-seg" aria-label="信号分页">
+        <button type="button" data-mr-act="prev-page" ${queuePage ? '' : 'disabled'}>上一页</button>
+        <span>${queuePage+1}/${lastPage+1} · ${rows.length} 条</span>
+        <button type="button" data-mr-act="next-page" ${queuePage < lastPage ? '' : 'disabled'}>下一页</button>
+      </div>`;
+      return rows.slice(start, start + QUEUE_PAGE_SIZE);
+    };
     if (isInc) {
       const qLower = (f.q || '').trim().toLowerCase();
       const incRows = winPool.filter(sig => {
@@ -301,7 +381,7 @@
         }
         return true;
       }).sort((a, b) => Number(b.signal_time || 0) - Number(a.signal_time || 0));
-      for (const sig of incRows) {
+      for (const sig of pageRows(incRows, state.curIncId, row => row.id)) {
         const d = wallDt(sig.signal_time).slice(0, 10);
         if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
         const badge = sig.signal_kind === 'exit_alert' ? '⚠️ ' : '🧪 ';
@@ -315,7 +395,7 @@
       if (!incRows.length) list += `<div class="empty-copy">${root.IncubatorSignalsUI?.state?.data ? '当前筛选下没有预备役信号' : '正在读取预备役信号…'}</div>`;
     } else {
       const rows = visible();
-      for (const c of rows) {
+      for (const c of pageRows(rows, state.loadingId || state.curId, row => row.id)) {
         const d = wallDt(c.signal_time).slice(0, 10);
         if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
         const p = position(c);
@@ -397,7 +477,7 @@
     if (!id || state.saving || (state.favoriteOpening && !guarded)) return false;
     if (state.loadingId) { if (id !== state.loadingId) { pendingOpen = { id, light }; markQueuePending(id); } return false; }
     if (!guarded && id !== state.curId && root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
-    const queue = () => { if (!light || !markQueueRows()) renderQueue(); };
+    const queue = () => { if (!light || !markQueueRows()) renderQueue({ followActive: true }); };
     const now = () => root.performance?.now?.() ?? Date.now(), t0 = now();
     let tCard = null;
     state.loadingId = id; queue();
@@ -789,8 +869,19 @@
       try { root.IncubatorBoardUI.close(); } catch (_) {}
     }
     state.ledgerPage = true; root.PaperLedgerUI?.selectStrategy?.(state.filters.track === 'all' ? '__main__' : state.filters.track); renderLedgerPage();
+    await refreshLedgerPage(forceRefresh);
+  }
+  async function refreshLedgerPage(forceRefresh) {
+    const inc = root.IncubatorSignalsUI;
+    const pendingInc = (forceRefresh || !inc?.state?.data) && inc?.refresh
+      ? inc.refresh({ silent: true, force: forceRefresh })
+      : null;
     await fetchLedgerData(forceRefresh);
     if (state.ledgerPage) renderLedgerPage();
+    if (pendingInc) {
+      const data = await pendingInc;
+      if (data && state.ledgerPage) renderLedgerPage();
+    }
   }
   function closeLedgerPage() { state.ledgerPage = false; renderLedgerPage(); if (state.on) renderQueue(); }
   function renderLedgerPage() {
@@ -807,7 +898,12 @@
         </div></div>
       <div id="modelReviewLedgerBody" class="pl-root">${state.ledgerError ? '<div class="mr-error">虚拟持仓读取失败：' + esc(state.ledgerError) + '</div>' : ''}</div>`;
     if (state.ledgerError) return;
-    root.PaperLedgerUI?.render?.($('modelReviewLedgerBody'), state.ledgerData || null, { loadStrategy: name => apiCached('/api/live-monitor/shadow-ledgers?strategy=' + encodeURIComponent(name)), onSelectStrategy: name => { state.filters.track = name === '__main__' ? 'all' : name; }, onOpen: async (sid, row) => {
+    const body = $('modelReviewLedgerBody');
+    if (!root.PaperLedgerUI?.render) {
+      body.textContent = '账本组件未加载，请刷新工作台后重试。';
+      return;
+    }
+    const handlers = { loadStrategy: name => apiCached('/api/live-monitor/shadow-ledgers?strategy=' + encodeURIComponent(name)), onSelectStrategy: name => { state.filters.track = name === '__main__' ? 'all' : name; }, onOpen: async (sid, row) => {
       const card = (state.list?.cards || []).find(c => c.id === sid || c.card_id === sid || (c.pairs || []).some(p => p.signal_id === sid));
       if (!card) {
         const ui = root.ResearchUI || {}, symbol = row?.symbol, tf = row?.timeframe;
@@ -823,7 +919,12 @@
       }
       closeLedgerPage(); state.filters.win = 'all'; state.filters.status = 'all'; state.filters.pos = 'all';
       if (state.on) void openCard(card.id); else void enter(card.id);
-    } });
+    } };
+    try {
+      root.PaperLedgerUI.render(body, state.ledgerData || null, handlers);
+    } catch (err) {
+      body.textContent = '账本显示失败：' + (err?.message || String(err));
+    }
   }
   const RATE_OPTS = [['good', '✓符合'], ['not_good', '✕不符'], ['not_sure', '?待定']];
 
@@ -1077,14 +1178,18 @@
     return true;
   }
 
-  async function enter(openId = null) {
-    await waitReady();
+  async function enter(openId = null, { queueOnly = false } = {}) {
+    // An explicit return from “在研究台打开” still reopens that same card.
+    queueOnly = queueOnly && !state.returnTo;
+    if (!queueOnly) await waitReady();
     if (!state.on) {
       if (root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
       state.on = true; applyMode();
+      if (queueOnly) { void refreshList(); return true; }
       await refreshList();
       if (!state.on) return false;
     }
+    if (queueOnly) return true;
     if (openId) {
       if ((state.list?.cards || []).some(c => c.id === openId)) { state.filters.status = 'all'; return openCard(openId); }
       toast('这个事件不在当前监控列表里（监控可能已换版本）：' + openId);
@@ -1196,7 +1301,8 @@
     document.body?.classList?.toggle('model-review-active', state.on);
     const qEl = $('modelReviewQueue'); if (qEl) qEl.hidden = !state.on;
     const sEl = $('modelReviewSide'); if (sEl) sEl.hidden = true;
-    renderQueue(); renderSide(); renderBanner(); renderMacro(); renderGates();
+    if (state.on) renderQueue();
+    renderSide(); renderBanner(); renderMacro(); renderGates();
   }
 
   function onKey(e) {
@@ -1222,7 +1328,7 @@
 
   function bindEvents() {
     $('modelReviewToggleBtn')?.addEventListener('click', () => { void (state.ledgerPage ? closeLedgerPage() : openLedgerPage()); });
-    $('switchToSignalsBtn')?.addEventListener('click', () => { void enter(); });
+    $('switchToSignalsBtn')?.addEventListener('click', () => { void enter(null, { queueOnly: true }); });
     $('modelReviewOpenWbBtn')?.addEventListener('click', () => { void openInWorkbench(); });
     $('modelReviewQueue')?.addEventListener('click', e => {
       const tabBtn = e.target.closest('[data-mr-queue-tab]');
@@ -1237,15 +1343,15 @@
           if (nextTab === 'shadow') {
             if (state.queueSource !== 'live') {
               state.queueSource = 'live';
-              if (state.listCache.live) state.list = state.listCache.live;
-              else void refreshList({ force: true });
+              state.list = state.listCache.live || null;
+              if (!state.list) void refreshList({ force: true });
             }
           } else if (nextTab === 'view') {
             const targetSrc = state.viewQueueSource || 'live';
             if (state.queueSource !== targetSrc) {
               state.queueSource = targetSrc;
-              if (state.listCache[targetSrc]) state.list = state.listCache[targetSrc];
-              else void refreshList({ force: true });
+              state.list = state.listCache[targetSrc] || null;
+              if (!state.list) void refreshList({ force: true });
             }
           } else if (nextTab === 'incubator') {
             if (!(root.IncubatorSignalsUI?.state?.data?.signals?.length)) {
@@ -1286,7 +1392,10 @@
       const card = e.target.closest('[data-mr-card]');
       if (card) { void openCard(card.dataset.mrCard, { light: true }); return; }
       const act = e.target.closest('[data-mr-act]')?.dataset.mrAct;
-      if (act === 'refresh') void refreshList({ force: true });
+      if (act === 'prev-page' || act === 'next-page') {
+        queuePage += act === 'next-page' ? 1 : -1;
+        renderQueue();
+      } else if (act === 'refresh') void refreshList({ force: true });
       else if (act === 'ledger-page') void openLedgerPage();
       else if (act === 'to-contracts') void exit();
       else if (act === 'to-matrix') void root.DynamicMatrixUI?.setPanelOpen?.(true);
@@ -1327,6 +1436,8 @@
         state.filters.symbol = 'all';
         state.filters.win = isResearchQueue() ? 'all' : '7d';
         state.curId = null; state.card = null;
+        state.list = state.listCache[state.queueSource] || null;
+        renderQueue();
         void refreshList({ force: true });
         return;
       }
@@ -1400,8 +1511,7 @@
     $('modelReviewLedgerPage')?.addEventListener('click', async e => {
       if (e.target.closest('[data-mr-act="ledger-close"]')) { closeLedgerPage(); return; }
       if (e.target.closest('[data-mr-act="ledger-refresh"]')) {
-        await fetchLedgerData(true);
-        if (state.ledgerPage) renderLedgerPage();
+        await refreshLedgerPage(true);
         toast(state.ledgerError ? ('刷新失败：' + state.ledgerError) : '账本已刷新');
       }
     });

@@ -1,7 +1,7 @@
 {
   "schema": "triage_samples_pool/v1",
   "description": "跨族统一日常样本与信号暂存收件池（D-77 / D-81）。用于日常看盘暂存好样本漏单、影子/预备役不合适信号及疑似代码 Bug；按 family/issue_type 攒簇达标（>=10~15 条或 L2 集中失血）后再统一立项研究，严禁 N=1~2 个例打补丁。",
-  "updated_at": "2026-12-02T07:20:00Z",
+  "updated_at": "2026-12-02T14:43:00Z",
   "cluster_ready_threshold": 10,
   "issue_types": [
     "false_entry",
@@ -601,6 +601,63 @@
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0794",
       "created_at": "2026-12-02T07:45:00Z",
       "updated_at": "2026-12-02T07:45:00Z"
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "dangerous_ma_rollover_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261202-LC-120m-MA10",
+      "symbol": "KQ.i@GFEX.lc",
+      "timeframe": "120m",
+      "direction": "short",
+      "signal_time": "1795528800",
+      "trigger_dt": "2026-11-24 14:00 ~ 2026-11-30 10:00",
+      "net_r": null,
+      "note": "ZPJ临时标注高危禁入区（碳酸锂120m MA10高亮 89213.4~82476.0，15根，ATR14均值1797.62，MA10净移动-3.75A）：首棒暴跌后（88530->83139）价格在81000~83900横向震荡约10根，MA10纯靠SMA10窗口扣抵以-593~-842/棒直线下行追价，至11-27 12:00扣抵耗尽后斜率瞬间由-602.7翻正+17.4。ZPJ判定此类均线走势最危险、该区域尽量不参与入场。",
+      "status": "pending",
+      "id": "TRG-0032",
+      "dedup_key": "manual_annotation|KQ.i@GFEX.lc|120m|1795528800|1796032800|MA10",
+      "created_at": "2026-12-02T14:43:00Z",
+      "updated_at": "2026-12-02T14:43:00Z"
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "dangerous_ma_rollover_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261202-JM-s60m-MA20",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "s60m",
+      "direction": "long",
+      "signal_time": "1795640400",
+      "trigger_dt": "2026-11-25 21:00 ~ 2026-12-01 14:15",
+      "net_r": null,
+      "note": "ZPJ临时标注高危禁入区（焦煤s60m MA20高亮 1374.34~1456.64，24根，ATR14均值18.23，MA20净移动+4.51A；与TRG-0034为同段行情2x周期同构）：急拉至1430~1468后价格高位横盘来回穿刺MA20（4次穿越），MA20纯靠SMA20扣抵直线匀速上爬(+3.9~+5.9/棒)追价，至11-30追平后斜率骤降至+0.83~+1.30。ZPJ判定最危险、尽量不参与入场。",
+      "status": "pending",
+      "id": "TRG-0033",
+      "dedup_key": "manual_annotation|KQ.i@DCE.jm|s60m|1795640400|1796134500|MA20",
+      "created_at": "2026-12-02T14:43:00Z",
+      "updated_at": "2026-12-02T14:43:00Z"
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "dangerous_ma_rollover_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261202-JM-s120m-MA10",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "s120m",
+      "direction": "long",
+      "signal_time": "1795597200",
+      "trigger_dt": "2026-11-25 09:00 ~ 2026-12-01 11:15",
+      "net_r": null,
+      "note": "ZPJ临时标注高危禁入区（焦煤s120m MA10高亮 1363.03~1456.59，14根，ATR14均值25.29，MA10净移动+3.70A；与TRG-0033为同段行情2x周期同构）：急拉后价格在1435~1477横盘滞涨，MA10纯靠SMA10扣抵直线陡峭上赶(+8~+12.9/棒)追价，11-30追平后斜率骤降至+1.81~+2.52且价格下穿MA10。ZPJ判定最危险、尽量不参与入场。",
+      "status": "pending",
+      "id": "TRG-0034",
+      "dedup_key": "manual_annotation|KQ.i@DCE.jm|s120m|1795597200|1796123700|MA10",
+      "created_at": "2026-12-02T14:43:00Z",
+      "updated_at": "2026-12-02T14:43:00Z"
     }
   ]
 }

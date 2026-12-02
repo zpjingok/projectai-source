@@ -69,9 +69,16 @@
       row.querySelector('.sample-top')?.append(button(sampleItem(sample, ui.strategy)));
     });
   }
+  const signalRowsByList = new WeakMap();
   function decorateSignals() {
     const ui = root.ModelReviewUI?.state; if (!ui) return;
-    const byId = new Map((ui.list?.cards || []).map(c => [String(c.id), c]));
+    const cards = ui.list?.cards;
+    if (!cards) return;
+    let byId = signalRowsByList.get(cards);
+    if (!byId) {
+      byId = new Map(cards.map(c => [String(c.id), c]));
+      signalRowsByList.set(cards, byId);
+    }
     $('modelReviewQueue')?.querySelectorAll('[data-mr-card]').forEach(row => {
       if (row.nextElementSibling?.classList.contains('favorite-queue-star')) return;
       const card = byId.get(row.dataset.mrCard); if (!card) return;

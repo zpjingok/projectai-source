@@ -2880,3 +2880,58 @@ body.aesthetic-capture-mode .sidebar-splitter, body:has(#modelReviewLedgerPage:n
 .inc-feed-row { cursor:pointer; }
 .inc-feed-row:hover { background:rgba(59,130,246,.05); }
 .inc-empty { padding:28px; text-align:center; color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+
+.temporary-markup-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: #5b6474;
+  font-size: 12px;
+}
+
+.temporary-markup-tools button[aria-pressed="true"] {
+  background: #ede9fe;
+  border-color: #7c3aed;
+  color: #5b21b6;
+}
+
+.temporary-markup-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.temporary-markup-layer.is-drawing {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.temporary-markup-layer rect {
+  stroke: #7c3aed;
+  stroke-width: 2;
+}
+
+.temporary-markup-layer path {
+  fill: none;
+  stroke: #7c3aed;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.temporary-markup-layer rect { fill: rgba(124, 58, 237, .12); }
+.temporary-markup-layer .preview { stroke-dasharray: 4 3; }
+.temporary-markup-layer text {
+  fill: #5b21b6;
+  font: bold 12px "Microsoft YaHei", sans-serif;
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 3;
+}

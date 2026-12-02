@@ -44,7 +44,7 @@ const grab = name => { const i = src.indexOf('  function ' + name + '('); assert
 
 // Wiring.
 assert.match(src, /if \(card\) \{ void openCard\(card\.dataset\.mrCard, \{ light: true \}\); return; \}/, 'row click = light switch');
-assert.match(src, /const queue = \(\) => \{ if \(!light \|\| !markQueueRows\(\)\) renderQueue\(\); \};/);
+assert.match(src, /const queue = \(\) => \{ if \(!light \|\| !markQueueRows\(\)\) renderQueue\(\{ followActive: true \}\); \};/);
 assert.match(src, /if \(state\.loadingId === id\) state\.loadingId = null;\n      queue\(\); renderSide\(\); renderBanner\(\);/);
 assert.match(src, /addEventListener\('pointerover', e => \{/, 'hover prefetch');
 assert.match(src, /setTimeout\(\(\) => prefetchOne\(row\.dataset\.mrCard\), 80\)/);

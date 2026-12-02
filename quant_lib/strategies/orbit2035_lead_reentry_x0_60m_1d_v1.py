@@ -89,7 +89,7 @@ def compute_orbit2035_scan_bundle(
 
     o_ctx = precompute_orbit2035_lead_reentry_context(o, h, l, c)
     raw_ev = scan_orbit2035_lead_reentry_both_sides(o_ctx, tick=tick)
-    ds_ctx = precompute_dualspeed_exit_v3_context(o, h, l, c, tick=tick)
+    ds_ctx = precompute_dualspeed_exit_v3_context(o, h, l, c)
 
     signals: List[Dict[str, Any]] = []
     gated_keys = set()
