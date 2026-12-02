@@ -8,6 +8,9 @@
 
 - **2026-12-02 工作台临时标注**：行情图下支持临时均线高亮、画框、撤销、复制坐标和导出当前图标注及相关行情 ZIP。标注仅在页面会话内保留。使用入口见 [工作台说明](research-ui/README.md#图表与工具)。
 
+- **2026-12-02 `Run 275`（`D-78` Gate 3 独立正交子账本沙盒 · ZPJ `A GO`：`EVO3_v2_F2` 在 `F3(SAC2|TYV)` 之外的 `CAS3` 与 `MSA_F3` 独立建账检验 · [`Run 275 report.md`](quant_lib/backtests/2026-12-02_275_evo3_cas3_msa_exclusive_subledger_gate3_ag_explore/report.md) · `Design_2025_2026 ONLY` · `Val_Look=0, MT4_Look=0`）**：
+  - **唯一全过线 = `CAS3_Excl_Swing_X0`（波段 `60m..1d` · 独立 `Cap3` · `X0_StepBE`）**：与现役 `EVO3_v2_F3` `0%` 重叠，`222t`（`Unc 405t, +0.2168R/t`），**`D-57 +66.66R / 2t +63.55R`**，`DD_D57 20.79R`，**`MAR_D57 1.673`**，`H1 +41.73 / H2 +21.83` 双正，**`11/15` 品种正**，中位 `+3.48R`，`ExTop2 +30.63R`。短周期 `3m..30m` `CAS3 \ F3` 证伪（`Short_X0 ExTop2 -49.4R`, `Short_DS4 -12.5R`）；波段 `MSA_Excl_Swing_X0` 单笔强（`+0.6228R`）但仅 `36t` 过稀（`ExTop2 -0.72R`），不适合独立建账。
+
 - **2026-12-02 `Run 274`（`exit` · `explore` · ZPJ `B go`：`EVO3_v2_F3 × DS4` 叠 `CAS3` 内部质量分级消融 · [`Run 274 report.md`](quant_lib/backtests/2026-12-02_274_evo3_ds4_cas3_tier_ablation_exit_ag_explore/report.md) · `Design_2025_2026 ONLY` · `Val_Look=0, MT4_Look=0` · `B0` 对账 `0.0000R`）**：
   - **`PASS_WITH_CAVEAT`（账户面达标但归因存槽位腾挪隐患，暂不改现役冻结轨）**：`T1_CAS3_Active` 将 `EVO3 × DS4` `Cap8` `D-57` 正品种从 `8/15` 提至 **`11/15`**（`2t 7/15 -> 9/15`）、`2t` 中位 `-1.99R -> +0.51R`（`D-57 +4.43R`）、`ExTop2 +26.8R`、净收益 `D-57 +279.50R / 2t +231.42R`（`DD_D57 27.95R` 不变、`MAR_D57 5.22`）；但配对拆解暴露被砍 `179t Non-CAS3` 自身实赚 **`D-57 +37.25R (WR 55.9%)`**，且 `Cap8` 增益全来自 `2026 H2 (+22.0R)`（`2025 H1 -9.9R`）。`T3_NoLateExhaust` 与 `T4_TierExit(CAS3->X0)` 均证伪。
 

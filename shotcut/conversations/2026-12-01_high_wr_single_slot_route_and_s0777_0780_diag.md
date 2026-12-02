@@ -795,3 +795,11 @@
 ## 35. 2026-12-02 `Run 274` `EVO3 × DS4` 叠 `CAS3` 内部质量分级消融（ZPJ `B go`）
 - **对账与核心结果**：`B0_Base` 与 `Run 270/271` 差 `0.0000R`；报告落盘 `quant_lib/backtests/2026-12-02_274_evo3_ds4_cas3_tier_ablation_exit_ag_explore/report.md`。
 - **裁决（`PASS_WITH_CAVEAT`）**：`T1_CAS3_Active` 在 `Cap8` 账户面将 `D-57` 正品种从 `8/15` 提至 `11/15`（`2t 7/15->9/15`，中位 `-1.99R->+0.51R`，`D-57 +279.50R / 2t +231.42R`，`DD_D57 27.95R` 不变，`MAR_D57 5.22`），**但无上限配对归因暴露被砍的 `179t Non-CAS3` 自身实赚 `D-57 +37.25R (WR 55.87%, H1/H2 双正)`，且 `Cap8` 增益全来自 `2026 H2 (+22R)`（`2025 H1 -9.9R`）**，属单品种 `K=1` 槽位腾挪效应而非剔除亏单。`T3_NoLateExhaust` 与 `T4_TierExit` 证伪。暂不改动现役冻结 `cand_highwr_evo3_ds4_3m_1d`。
+
+## 36. 2026-12-02 `Run 275` `EVO3_v2_F2` 严格互斥正交子账本 Gate 3 沙盒（ZPJ `A GO`）
+- **报告落盘**：`quant_lib/backtests/2026-12-02_275_evo3_cas3_msa_exclusive_subledger_gate3_ag_explore/report.md`（与现役 `F3(SAC2|TYV)` `0%` 重叠，`Design_2025_2026 ONLY`）。
+- **核心裁决**：
+  - **`CAS3_Excl_Swing_X0` (`60m..1d Cap3`) = `PASS`**：`222t`，`D-57 +66.66R / 2t +63.55R`，`DD 20.79R`，`MAR_D57 1.673`，`H1 +41.73 / H2 +21.83` 双正，`11/15` 品种正，中位 `+3.48R`，`ExTop2 +30.63R`。
+  - **短周期 `3m..30m` `CAS3 \ F3` = `FAIL`**：`Short_X0` `ExTop2 -49.40R`，`Short_DS4` `DD 43.50R / MAR 0.959 / ExTop2 -12.53R`（印证 Gate 2 `+20b` 裸价不能替代 Gate 3 真实离场与扣成本）。
+  - **波段 `MSA_Excl_Swing_X0` = `PARTIAL`**：单笔 `+0.6228R` 但仅 `36t` 过稀（`7/15` 正，`ExTop2 -0.72R`），不宜单独立账。
+- **下一步**：待 ZPJ 拍板是否将 `CAS3_Excl_Swing_X0` 封成独立波段预备役轨（或与 `Orbit2035` 波段轨查重叠），还是本轮到此收口先观察前向。
