@@ -13,7 +13,10 @@
       "dir": "long",
       "anchor_ts": 1796037600,
       "role": "pool_35_50_60_youth_vigor_b3b_benchmark",
-      "note": "2026-11-30 11:20 (j=12555, C=584.7): Fresh 35>50>60 Youth (dip_ord=0, expand_5b=True), MFE +3.25R."
+      "note": "2026-11-30 11:20 (j=12555, C=584.7): Fresh 35>50>60 Youth (dip_ord=0, expand_5b=True), MFE +3.25R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-30 11:20",
+      "signal_bar_close": 584.7
     },
     {
       "sample_id": "live_KQ_i_SHFE_sn_10m_1795516800_short",
@@ -22,7 +25,10 @@
       "dir": "short",
       "anchor_ts": 1795516800,
       "role": "fresh_short_corridor_youth_vigor_8r_benchmark",
-      "note": "2026-11-24 10:40 (j=8505, C=314326): Fresh short corridor expansion (+8.12R / MFE +16.86R)."
+      "note": "2026-11-24 10:40 (j=8505, C=314326): Fresh short corridor expansion (+8.12R / MFE +16.86R).",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-24 10:40",
+      "signal_bar_close": 314326.0
     },
     {
       "sample_id": "STR-V2-0012/S-0584",
@@ -39,15 +45,344 @@
       "dir": "short",
       "anchor_ts": 1796205000,
       "role": "virgin_wave0_dip_ord_0_both_pools_benchmark",
-      "note": "2026-12-02 09:50 (C=1594.0): Both POOL_20_35_50 (age_sp=21) and POOL_35_50_60 (age_sp=7) in TYV2_YOUTH_VIGOR with dip_ord=0 (TYV_F3_VirginWave0_NoCoil=True), proving first virgin pullback should exempt WQP(5,10) false veto."
+      "note": "2026-12-02 09:50 (C=1594.0): Both POOL_20_35_50 (age_sp=21) and POOL_35_50_60 (age_sp=7) in TYV2_YOUTH_VIGOR with dip_ord=0 (TYV_F3_VirginWave0_NoCoil=True), proving first virgin pullback should exempt WQP(5,10) false veto.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-02 09:50",
+      "signal_bar_close": 1594.0
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_sn_5m_1796220300_long",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796220300,
+      "role": "shadow_distill_youth_pos_20261202",
+      "note": "Age(MA20>60)=7, dMA20=1.41ATR, MFE60=4.1R, MAE=0.1R. Shadow ZP-5m10m/ZC510 & cand_highwr_routed_v2 hit.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-02 14:05",
+      "signal_bar_close": 314997.0
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_sn_5m_1796220900_long",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796220900,
+      "role": "shadow_distill_youth_pos_20261202",
+      "note": "Age(MA20>60)=9, dMA20=1.51ATR, MFE60=4.0R, MAE=0.0R. Shadow NR-P1_B3B/WTA-E0 hit.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-02 14:15",
+      "signal_bar_close": 316325.0
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_sn_10m_1796136600_long",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "long",
+      "anchor_ts": 1796136600,
+      "role": "shadow_distill_youth_pos_20261202",
+      "note": "Age(MA20>60)=4, dMA20=1.26ATR, MFE60=4.2R, MAE=1.1R. Shadow P-G10m_Char1 & scurve_v2_t2_10_20_35 hit.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-01 14:50",
+      "signal_bar_close": 312989.0
+    },
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796133300_long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796133300,
+      "role": "shadow_distill_youth_pos_20261202",
+      "note": "Age(MA20>60)=3, dMA20=3.54ATR, MFE60=11.0R, MAE=0.0R. Shadow ZC510 hit.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-01 13:55",
+      "signal_bar_close": 591.2
+    },
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796087100_short",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1796087100,
+      "role": "shadow_distill_youth_pos_20261202",
+      "note": "Age(MA20>60)=14, dMA20=0.89ATR, MFE60=5.8R. Shadow ZP-5m10m/NR-P1_B3B & cand_highwr_routed_v2(+1b) hit.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-01 01:05",
+      "signal_bar_close": 586.1
+    },
+    {
+      "sample_id": "live_KQ_i_CFFEX_IM_10m_1796035800_long",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "10m",
+      "dir": "long",
+      "anchor_ts": 1796035800,
+      "role": "shadow_distill_youth_pos_20261202",
+      "note": "Age(MA20>60)=19, dMA20=2.13ATR, MFE60=4.7R, MAE=0.1R. Shadow S-B1_StepBE_W25 & HighWR ROUTED/EVO3(-1b) hit.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-30 10:50",
+      "signal_bar_close": 6000.0
+    },
+    {
+      "sample_id": "live_KQ_i_CFFEX_IM_10m_1795602600_short",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1795602600,
+      "role": "shadow_distill_youth_pos_20261202",
+      "note": "Age(MA20>60)=0 (fresh crossover), dMA20=0.58ATR, MFE60=6.5R. Shadow ZP-5m10m hit.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-25 10:30",
+      "signal_bar_close": 5629.2
+    },
+    {
+      "sample_id": "inc:cand_highwr_evo3_ds4_3m_1d:KQ.i@DCE.p:10m:1796204400:long",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "10m",
+      "dir": "long",
+      "anchor_ts": 1796204400,
+      "role": "evo3_straight_ma10_counterexample_good_trade_20261202",
+      "note": "ZPJ questioned straight MA10 (R2=0.998), but Age(MA20>60)=4 (fresh onset), dMA20=1.60ATR, MA20 bend=+2.16ATR; MFE60=5.3R, live float +1.97R across 6 incubator strategies. Do NOT ban straight MA10.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-02 09:40",
+      "signal_bar_close": 8768.0
+    },
+    {
+      "sample_id": "live_KQ_i_GFEX_lc_5m_1796204100_long",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796204100,
+      "role": "shadow_distill_clean_pos_20261202_b3",
+      "note": "12-02 09:35 L. Shadow ZP/WTA +2.43R & HighWR_ROUTED hit. Age60=27, d20=0.92, ER10=0.42, Ovlp8=0.34, MFE=7.5R/MAE=0.1R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-02 09:35",
+      "signal_bar_close": 84570.0
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_sn_10m_1794994800_short",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1794994800,
+      "role": "shadow_distill_waterfall_scurve_pos_20261202_b3",
+      "note": "11-18 09:40 S. Shadow NR-P1_B3B +7.27R. Age60=26, d20=0.15, g12=0.05, MFE=8.5R/MAE=0.0R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-18 09:40",
+      "signal_bar_close": 334333.0
+    },
+    {
+      "sample_id": "campaign_KQ_i_DCE_p_1d_20261015_20261124_short",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "1d",
+      "dir": "short",
+      "anchor_ts": 1794873600,
+      "role": "orbit2035_multi_leg_reentry_dangerk_benchmark_20261202",
+      "note": "1d bear campaign (10-15 angle, 10-26 leg1, 11-10 dangerK, 11-17 MA3 turn/MA5 stall leg2, 11-24 dangerK). exit_parabolic_danger_k_v1 hit 11-10 & 11-24 exact.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-17 00:00",
+      "signal_bar_close": 9005.0
+    },
+    {
+      "sample_id": "campaign_KQ_i_CZCE_SH_2d_20251126_20260123_short",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "2d",
+      "dir": "short",
+      "anchor_ts": 1767916800,
+      "role": "orbit2035_multi_leg_reentry_dangerk_benchmark_20261202",
+      "note": "2d bear campaign isomorphic to DCE.p 1d: continuous MA20<MA35 down; leg1 11-26~12-12(+48 dangerK); rebound to 20-35 angle; 01-05 84% lower-wick fakeout filtered by good-K; 01-09 exact re-entry to 1990 -> 01-23(+40 dangerK).",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-01-09 00:00",
+      "signal_bar_close": 2225.0
     }
   ],
-  "blocked_misses": [],
+  "blocked_misses": [
+    {
+      "sample_id": "STR-V2-0012/S-0795",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1794481800,
+      "role": "ma20_to_ma35_arc_consensus_miss_20261202_b3",
+      "note": "11-12 11:10 S (10:30~11:10 window). Fresh consensus onset: Age60=0, d20=0.32, g12=0.09, ER10=0.50, MFE=7.0R/MAE=0.0R. Exact block audit (2026-12-02): EVO3_F1/F2 & ICR_F1/F2 hit exact j=0 (entry=6561.1, sl=6584.4, risk=23.3=1.35ATR, C2=1, coil=0, WQP2=0); blocked ONLY by F3 shield SAC2=0 (state=1) & TYV20/35=0 because MA20(6584.0)>MA35(6582.1) not yet dead-crossed (+5b 13:05) and MA50/60 still rising (v_tilde=-0.68/-0.82). 15m~120m BULL, 1d BEAR. All 15 5m incubators missed; earliest formal shadow NR-P1_B3B entered 13:39@6483.5.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-12 11:10",
+      "signal_bar_close": 6561.1
+    }
+  ],
   "hard_negatives": [
     {
       "sample_id": "STR-V2-0014/S-0520",
       "role": "spine_breached_false_rebound_reject",
       "note": "Run 135 Fix 1 benchmark: fast MA breached spine without reclaiming wave_peak_c -> locked in TYV4_SPINE_DAMAGED."
+    },
+    {
+      "sample_id": "live_KQ_i_CFFEX_IM_10m_1796217600_long",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "10m",
+      "dir": "long",
+      "anchor_ts": 1796217600,
+      "role": "trap1_aged_slowing_ma5060_20261202",
+      "note": "Shadow P-G10m loss. Age(MA20>60)=73, s50 ratio=0.37x, s60 ratio=0.63x, MA10 flat (slope=0.01, R2=0.059), MFE=1.3R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-02 13:20",
+      "signal_bar_close": 6173.3
+    },
+    {
+      "sample_id": "live_KQ_i_CZCE_OI_5m_1796207400_long",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796207400,
+      "role": "trap1_aged_fishtail_20261202",
+      "note": "Shadow WTA-E0/ZC510 & HighWR(+1b) loss. Age(MA20>60)=53, Age120=157, Ext60=10.8ATR, dMA60=5.84ATR, MFE=1.1R/MAE=1.2R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-02 10:30",
+      "signal_bar_close": 10074.0
+    },
+    {
+      "sample_id": "inc:cand_highwr_evo3_ds4_3m_1d:KQ.i@INE.sc:5m:1796204100:long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796204100,
+      "role": "trap1_aged_fishtail_evo3_loss_20261202",
+      "note": "EVO3_DS4 closed -1.08R. True root cause is NOT straight MA10 (R2=0.972, MA20 bend=+3.16ATR), but aged trend fish-tail: Age(MA20>60)=89, Age120=85, dMA20=2.69ATR.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-02 09:35",
+      "signal_bar_close": 614.5
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_br_3m_1796118660_short",
+      "contract": "tianqin:KQ.i@SHFE.br",
+      "tf": "3m",
+      "dir": "short",
+      "anchor_ts": 1796118660,
+      "role": "trap2_micro_climax_overextension_20261202",
+      "note": "Shadow NR-P1_B3B & ROUTED(+2b) loss. Young Age60=9, but extreme climax overextension: dMA20=3.99ATR, dMA60=6.62ATR, gap(10,20)=2.14ATR, Ext60=9.7ATR, MAE=9.1R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-01 09:51",
+      "signal_bar_close": 15022.0
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_br_3m_1796134320_long",
+      "contract": "tianqin:KQ.i@SHFE.br",
+      "tf": "3m",
+      "dir": "long",
+      "anchor_ts": 1796134320,
+      "role": "trap2_micro_climax_overextension_20261202",
+      "note": "Shadow NR-P1_B3B & ROUTED(0b) loss; regime_climax_orbit_v2 fired -1b prior. Young Age60=7, but extreme overextension: dMA20=4.74ATR, dMA60=6.88ATR, gap(10,20)=2.20ATR, Ext60=11.4ATR.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-01 14:12",
+      "signal_bar_close": 15632.0
+    },
+    {
+      "sample_id": "inc:cand_cascade_v3_p3_fs3_swing_60m_1d_v2:KQ.i@CZCE.SH:120m:1796162400:long",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "120m",
+      "dir": "long",
+      "anchor_ts": 1796162400,
+      "role": "trap3_overhead_fast_ma_press_reverse_5_10_20261202",
+      "note": "Cascade v2/v3 all closed -1.2R (MFE=0.31R, MAE=1.10R). MA5<MA10 for 5 bars, MA10 sloping down 3 bars (s10=-0.026, d10=-0.38ATR), Close below MA5/10/20: classic reverse 5-10 press overhead. HighWR did NOT trigger.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-01 22:00",
+      "signal_bar_close": 1618.0
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_ni_15m_1796165100_long",
+      "contract": "tianqin:KQ.i@SHFE.ni",
+      "tf": "15m",
+      "dir": "long",
+      "anchor_ts": 1796165100,
+      "role": "trap2_climax_gap_overextension_15m_20261202",
+      "note": "Shadow F-SB1/S-B1/WTA-E0 & cascade_fs3 all closed -1.01~-1.04R (MFE=0.36R, MAE=2.19R). Gap spike overextension: dMA20=+3.77ATR, dMA60=+4.96ATR, gap(10,20)=+2.55ATR, MA5 bend=-5.56ATR. HighWR skips 15m.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-12-01 22:45",
+      "signal_bar_close": 122519.0
+    },
+    {
+      "sample_id": "live_KQ_i_CZCE_SH_120m_1795687200_long",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "120m",
+      "dir": "long",
+      "anchor_ts": 1795687200,
+      "role": "trap4_post_spike_ma5_exhaust_washout_20261202",
+      "note": "P-G120 float -0.23R, ROUTED closed -0.42R, though ex-post 40b MFE=3.19R / MAE=0.49R. Entered right as MA5 exhausted & pinched into MA10 (5-10 shrank +22.4->+0.4, MA5 bend=-2.06, exit_ts_ma5_exhaust_v1 fired) while MA20 still below MA60 (Age20<60=41).",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-26 10:00",
+      "signal_bar_close": 1602.0
+    },
+    {
+      "sample_id": "live_KQ_i_CFFEX_IM_5m_1794910200_short",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1794910200,
+      "role": "trap1_aged_fishtail_b3_20261202",
+      "note": "11-17 10:10 S. Age60=123, s50 ratio=0.27x, ER10=0.08, MFE=1.9R/MAE=1.7R. HighWR_ROUTED(+1b) hit.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-17 10:10",
+      "signal_bar_close": 6012.7
+    },
+    {
+      "sample_id": "live_KQ_i_CFFEX_IM_5m_1793889900_long",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1793889900,
+      "role": "trap1_aged_ma35_50_stall_chang_shape_b3_20261202",
+      "note": "11-05 14:45 L. Age60=74, s35 flipped negative (-0.47x), s50 ratio=0.46x, MFE=0.9R/MAE=5.7R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-05 14:45",
+      "signal_bar_close": 6554.9
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_ni_5m_1794922800_long",
+      "contract": "tianqin:KQ.i@SHFE.ni",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1794922800,
+      "role": "trap4_low_er_choppy_prior_b3_20261202",
+      "note": "11-17 13:40 L. ZP-5m10m -1.15R, HighWR_ROUTED(+1b) hit. ER10=0.12 (choppy prior), s50=-1.02; note ex-post 50b MFE=19.5R after MAE=1.5R stopout.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-17 13:40",
+      "signal_bar_close": 120606.0
+    },
+    {
+      "sample_id": "live_KQ_i_CFFEX_IM_5m_1794406200_long",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1794406200,
+      "role": "trap4_sticky_bar_overlap_b3_20261202",
+      "note": "11-11 14:10 L. ZP-5m10m -1.02R, HighWR_ROUTED(-2b) hit. d20=2.21ATR + high bar overlap Ovlp8=0.48, MFE=1.0R/MAE=4.4R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-11 14:10",
+      "signal_bar_close": 6592.0
+    },
+    {
+      "sample_id": "live_KQ_i_CFFEX_IM_5m_1794235800_short",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1794235800,
+      "role": "trap4_stalled_ma10_ma50_overlap_b3_20261202",
+      "note": "11-09 14:50 S. WTA-E0 -4.21R. g12=-0.02, s10=0.01(R2=0.05), s50 ratio=0.04x, Ovlp8=0.49, MFE=0.9R/MAE=5.9R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-09 14:50",
+      "signal_bar_close": 6408.8
+    },
+    {
+      "sample_id": "live_KQ_i_CFFEX_IM_5m_1793715000_short",
+      "contract": "tianqin:KQ.i@CFFEX.IM",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1793715000,
+      "role": "trap4_low_er_high_overlap_b3_20261202",
+      "note": "11-03 14:10 S. HighWR_ROUTED(+1b) hit. ER10=0.15, Ovlp8=0.53 (highest bar overlap), s35 ratio=0.68x, MFE=0.9R/MAE=9.0R.",
+      "ts_semantics": "signal_bar_open",
+      "signal_bar_dt_bj": "2026-11-03 14:10",
+      "signal_bar_close": 6095.8
     }
-  ]
+  ],
+  "ts_encoding_spec": "All anchor_ts values use Tianqin/Lightweight-Charts bar open epoch (Beijing wall-clock encoded as UTC seconds; signal fires at bar[j] close, entry_price == bar[j].close)."
 }

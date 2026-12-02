@@ -29,7 +29,7 @@
 
 ## 分阶段验收与组合（ZPJ 2026-11-17 修订）
 - 探索可接受收益或 z ≤ 0，但继续投入须有可检验假说；区分证据不足、负面证据与实现错误。未过 z ≥ 2 不自动否定研究，也不单凭此禁止纸面验证；负面结果不得隐瞒或无限找理由。
-- 资金候选按账户盈利能力验收：默认至少 30 笔已平仓交易，并报告扣 2 tick 的结果；30 笔是数量下限，不代表独立证据充分，2 tick 不替代真实成本核验。综合检查样本外 / 前向收益、回撤、资金占用、可执行性和组合增量，并报账户 `MAR_R`、剔除 Top 2 品种净 R、品种中位数及并发满槽拒单影子 R（`Blocked-Signal Shadow R`，D-81）。对冲及风险控制部件另按账户增量验收，可承担预先约定的成本，不要求各部件独立盈利。
+- 资金候选按账户盈利能力验收：默认至少 30 笔已平仓交易；**主盈利口径看 `D-57` 真实成本（手续费+`1t`滑点），`2t` 仅作抗滑点压力参考，不以 `2t` 一刀切否决短周期（D-82）**。综合检查样本外 / 前向收益、回撤、资金占用、可执行性和组合增量，报账户 `MAR_R`、剔除 Top 2 品种净 R、品种中位数及满槽拒单影子 R（`Blocked-Signal Shadow R`，D-81）；**高胜率狙击轨额外核算真止损率、最大连亏与等回撤允许单笔仓位，品种广度 `<10/15` 且未控同向并发前禁重仓（D-82）**。对冲及风控部件按账户增量验收。
 - 相对随机的 z 用于诊断入场增量，不设统一 z ≥ 2 否决线；不能仅因 z 较低否决账户表现良好的策略，也不能仅凭高年化认定可靠。跑前由 agent 按研究问题拟定验收表：账户收益与年化口径、资金 / 仓位、真实成本及 2 tick 口径、数据区间、交易相关性与尝试次数、评估节点；资金准入的风险限额由 ZPJ 确认，未确认时只研究和纸面验证，不臆造数值、不看结果倒定标准。
 - 每个策略及参数版本单独登记、记账：提出新候选、变更公式/参数、冻结、接入或退出账本、升级或退役时，由执行者同轮更新 `knowledge/STRATEGY_ROSTER.md`（ID/版本、役别、周期、入场/离场/仓位、冻结时间或待定、来源 run、替代关系）；结案逐项对照实际配置和账本 ID，复验无变更仅记 run；各策略分仓，总风险封顶，组合规则事先定且简单（默认等风险），轮换须对照不轮换。改已有策略时比较受影响交易，能配对则配对，并核对完整账户影响；历史等回撤缩仓仅作比较，不等于未来风险相同。
 - 记录全部尝试、失败及检验段查看次数；冻结候选后按预定节点做未用数据 / 前向验证，纸面结果另核真实执行。事先约定继续、暂停、降风险和退出条件；进组合、改实盘仍须 ZPJ 授权。本节替代 D-17 / D-36 等旧记录中的通用硬门槛；既有冻结实验按原标准如实结案，新方案另记版本，不追溯改判、不自动解锁数据或现役配置。
@@ -56,5 +56,5 @@
 ## 地图
 - 行情 `market-data/curated/tianqin/<品种>/<周期>/`（`research-ui/data_adapter.py` 读）与 `mt4/live-bars/`。样本 `strategy-research-v2/STR-V2-*/系统记录/samples/`。
 - 模块库 `quant_lib/`（`regimes/` 状态、`entries/` 入场、`exits/` 出场、`strategies/` 组装配方、`diagnostics/` 只读体检、`backtests/` 新回测与 `archive/`、`INDEX.md`）；现役主干 `e08_backtest/runs/MAINLINE_INDEX.md`；前向账本 `live_monitor/`。
-- ZPJ 的决定 `knowledge/DECISIONS.md`；预备役孵化与五阶解耦回测总纲 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73/D-78/D-81）；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
+- ZPJ 的决定 `knowledge/DECISIONS.md`；预备役孵化与五阶解耦回测总纲 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73/D-78/D-81/D-82）；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
 - 研究台规则 `research-ui/CLAUDE.md`；回测用 `.venv`，采集用 `runtime/venvs/collectors/`；旧版规则原文 `handoff/archive/20261109-rules-before-cleanup/`。

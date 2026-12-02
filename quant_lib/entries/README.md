@@ -8,7 +8,7 @@
 
 | 模块文件夹（点击看说明或源码） | 图上看到什么 | 怎样识别 |
 |---|---|---|
-| [midtrend_orbit_scurve](midtrend_orbit_scurve/FORMULA.md) | 趋势中途，回调碰到均线后再发力 | 分两个入口。贴轨好 K 检查碰轨位置和触发 K 的形状（`rail_touch_goodk_v2` 相比 `v1` 拦截回调末棒逆势放大与前锋 `MA5-MA10` 硬失步抢跑，并补齐 3~5 根母线中继包全跨度止损锚；另设多棒缩体衰竭精选支路 `V2_F3`）；快 S 弯还检查 MA5、MA10 一带的转向配合。 |
+| [midtrend_orbit_scurve](midtrend_orbit_scurve/FORMULA.md) | 趋势中途，回调碰到均线后再发力 | 分三个入口。贴轨好 K 检查碰轨位置和触发 K 的形状（`rail_touch_goodk_v2` 相比 `v1` 拦截回调末棒逆势放大与前锋 `MA5-MA10` 硬失步抢跑，并补齐 3~5 根母线中继包全跨度止损锚；另设多棒缩体衰竭精选支路 `V2_F3`）；快 S 弯还检查 MA5、MA10 一带的转向配合；零魔数 20-35 轨道领航再入场（[`orbit2035_lead_reentry_v1.py`](midtrend_orbit_scurve/orbit2035_lead_reentry_v1.py)）在 `MA20/MA35` 顺排同步推进中，等前棒 `MA3` 破 `MA5` 蓄力，再以 7 条纯序不等式触发顺势上车（仅限 `60m..1d` 波段）。 |
 | [ma2035_wedge_pullback](ma2035_wedge_pullback/FORMULA.md) | 两线刚交叉，价格第一次回到夹角 | 依次找 MA35 走出圆弧、MA20 与 MA35 交叉、价格首次回踩，再用 MA3 与 MA5 的变化定位触发。 |
 | [s_curve](s_curve/README.md) | 快线先回头，中慢线接住，随后继续原方向 | 按具体分支检查均线弯转、接力和再启动。`scurve_evo3_v1` 新增四刻度纯双线载体 S 弯、分档前哨与 `C2_DownSemiVar`；`scurve_evo3_v2` 相比 `v1` 解除初生第 0 波 `10-20-35` 扇形下同尺度 `WQP(5,10)` 对 `(5,10)` 腰部缩口的自锁并升级 `SAC v2` 护盾。 |
 | [inflight_curv_rainbow](inflight_curv_rainbow/FORMULA.md) | 强主升中快线斜率全程为正不回零轴，浅触 `MA5` 后曲率再次放大 | 提炼自 `ZC510`、`NR-P1 B3B` 与 `ZP-SubValley`：检查 `(5,10,20)` 张口或五线彩虹顺排下轻触 `MA5` 后的顺势好 K 与 `MA5` 加速度转正，止损挂局部次高谷 `sub_C`。`v2` 相比 `v1` 同步接入 `SAC v2` 与 `WQP v2` 初生第 0 波扇形豁免。 |
