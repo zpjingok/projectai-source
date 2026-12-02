@@ -1,5 +1,8 @@
 # NOW — 项目现在的状态
 
+- **2026-12-02 `Run 278`（`exit` 单变量离场消融：`X0_StepBE` `1.0R + 收破 MA5` 防回吐检验 · [`Run 278 report.md`](quant_lib/backtests/2026-12-02_278_x0_m1r_ma5_stall_exit_ablation_ag_explore/report.md) · `Design_2025_2026 ONLY` · `Val_Look=0, MT4_Look=0` · `B0` `3,000` 笔 `0.0000R` 对账 · 零改现役）**：
+  - **全线证伪（`6/6 FAIL`）**：在 `ROUTED_X0 (Cap8)` 与 `Orbit2035_X0 (Cap3)` 的 `1.0R..2.0R` 真空带内测试 `E1_ToBE / E2_CloseNow / E3_BarLowSL / E4_Tight025R / E5_Within3B_ToBE` 及无条件硬保本 `Ctrl_HardBE_10R`，因赔率极度不对称（每救 1 笔仅省 `~0.6~1R` vs 误杀 1 笔肥尾丢 `+6~15R`），全部变体在双轨上大幅负增量（最温和 `E4` 亦使 `ROUTED Cap8` 从 `+604.35R` 跌至 `+469.06R [-135.29R, MAR 5.61->4.05, D_ret 94.18%]`，`E2_CloseNow` 跌 `-319.03R`；`Orbit2035` 裸池 `-37.8R~-355.4R`）。**结论彻底锁定：停止对 `X0_StepBE` 做早段（`<2.0R`）止损微调，维持 3 条现役预备役轨零改动。**
+
 - **2026-12-02 `Run 277`（正式影子 26 席持仓路径显微镜 + `Design_2025_2026` 大周期 4 重灾区与 `X0/DS5/DS4` 因果盲检 · [`Run 277 report.md`](quant_lib/backtests/2026-12-02_277_shadow_path_giveback_and_bigtf_veto_ag_explore/report.md) · `Val_Look=0, MT4_Look=0` · 零改现役）**：
   - **三条硬结论**：① **大周期 4 重灾区（`WQP2/BoxCoil/HighWickChop5/LowER10`）在 2 年 `Design` 全线证伪**：影子 3 周大周期仅 `238t` 属短窗偏差，2 年期在 `ROUTED (+49.9R~+160.8R)` 与 `Orbit2035 (+244.7R~+602.5R)` 上全为大幅正收益，严禁单加大周期过滤；② **“有盈利转止损”由入场工种决定，严禁无脑提前推保本**：影子 26 席反事实提前 `BE@0.8/1.0/1.2R` 净亏 `-125R~-243R`（洗掉 `33~67` 笔大肥尾）；2 年期因果实测显示 `ROUTED/Orbit2035` 换 `DS5/DS4` 虽砍 `77%~90%` 浮盈转亏，但收益与 `MAR` 暴跌（`ROUTED +604.4->+434.5R, MAR 5.61->3.54`; `Orbit +80.8->+52.3R`），唯贴线精狙 `EVO3 × DS4` 暴砍 `90%` 浮盈转亏（`711->71`）且收益/MAR 双升（`+246.0->+269.5R, MAR 3.43->5.03`）；③ **唯一可研究新路径线索**：到 `+1.0R` 后 3 棒内收盘跌破 `MA5` 把浮盈转亏与肥尾拉开 `2.5x~6.3x`（`StepBE` 组 `70.5% vs 11.1%`），后续若优化 `X0` 浮盈回吐，应测“到 `1R` + 收盘破 `MA5` 收紧止损”而非价格硬保本。
 
