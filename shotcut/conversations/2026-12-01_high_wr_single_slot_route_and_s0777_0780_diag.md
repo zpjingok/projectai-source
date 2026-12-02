@@ -802,4 +802,6 @@
   - **`CAS3_Excl_Swing_X0` (`60m..1d Cap3`) = `PASS`**：`222t`，`D-57 +66.66R / 2t +63.55R`，`DD 20.79R`，`MAR_D57 1.673`，`H1 +41.73 / H2 +21.83` 双正，`11/15` 品种正，中位 `+3.48R`，`ExTop2 +30.63R`。
   - **短周期 `3m..30m` `CAS3 \ F3` = `FAIL`**：`Short_X0` `ExTop2 -49.40R`，`Short_DS4` `DD 43.50R / MAR 0.959 / ExTop2 -12.53R`（印证 Gate 2 `+20b` 裸价不能替代 Gate 3 真实离场与扣成本）。
   - **波段 `MSA_Excl_Swing_X0` = `PARTIAL`**：单笔 `+0.6228R` 但仅 `36t` 过稀（`7/15` 正，`ExTop2 -0.72R`），不宜单独立账。
-- **下一步**：待 ZPJ 拍板是否将 `CAS3_Excl_Swing_X0` 封成独立波段预备役轨（或与 `Orbit2035` 波段轨查重叠），还是本轮到此收口先观察前向。
+- **ZPJ 收口拍板（2026-12-02）**：
+  - **`CAS3_Excl_Swing_X0` 不挂预备役，归档记录在案**（已同步登记 `knowledge/STRATEGY_ROSTER.md` 与 `NOW.md`），不建预备役插件；等后续积累一段新行情数据后重新跑回测再做去留与 `Val_Pre2025` 闭卷评估。
+  - **本轮多态背景研究收口**：维持已上线 3 条新预备役轨（`cand_highwr_routed_v2_x0_3m_1d`、`cand_highwr_evo3_ds4_3m_1d`、`cand_orbit2035_lead_reentry_x0_60m_1d`）正常积累前向数据；`Val_Look=0, MT4_Look=0` 保持零消耗。
