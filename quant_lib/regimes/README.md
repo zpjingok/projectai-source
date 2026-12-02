@@ -15,6 +15,7 @@
 | [wave1_deduction_arm_fsm](wave1_deduction_arm_fsm/FORMULA.md) | 第一波走得顺，后面均线有没有条件接上 | 看第一波推进的效率，再用即将移出均线窗口的旧收盘价计算余量。 |
 | [ma_cascade_progression_fsm](ma_cascade_progression_fsm/FORMULA.md) | 短线先走，中慢线陆续跟上 | 记录哪些结构先出现、哪些后来才接上，再判当前阶段。`v3` 相比 `v2` 新增三项修复：收盘与 MA20 越过 MA60 后释放旧 `120/168` 滞后假冲突、`T2.5` 非对称迟滞锁存 `[0.08, 0.15]` 防大好 K 撑大 ATR 闪退，以及全阶段统一屏蔽未破压缩箱体内部假信号。 |
 | [seq_arc_cascade_fsm](seq_arc_cascade_fsm/FORMULA.md) | 底部或顶部大转折后，`MA20 -> MA35 -> MA50 [-> MA60]` 由快到慢依次画出圆弧底/顶，或 `MA35` 先构筑外包圆弧顶/底再带动 `10-20-35` 同向成弧扇形 | 复用单均线翻转圆弧计时器，检查各均线是否先后转弧、快线速度大于慢线呈扇形拉开且不在压缩箱体内，触发后输出 `SAC3_WAVE12_CASCADE` 一二浪主升背景许可。`v2` 相比 `v1` 增补 `MA35` 宽外包圆弧压顶/托底（`bsr35 > bsr20`）叠 `10-20-35` 同向反弧扇形与 `MA35 -> MA50` 接力分支。 |
+| [early_arc_pre_cross_fsm](early_arc_pre_cross_fsm/early_arc_pre_cross_v1.py) | 快线 `5/10` 已先拐头、收盘越过 `MA20`，但 `MA20` 与 `MA35` 尚未完成交叉的早段圆弧初转（如 `S-0795`） | 零魔数纯序三档（`F1` 预交叉收敛 / `F2` 叠 `MA20` 拐头 / `F3` 叠脱箱）。`Run 272` Gate 1+2 实证：裸追负期望，`EVO3` 拦截池内绝对边际仅 `+0.08A` 且波段 `H2` 翻负，已按 ZPJ 拍板归档挂起不进 Gate 3。 |
 
 ## 趋势运行、回调与加速
 

@@ -1,8 +1,16 @@
 # NOW — 项目现在的状态
 
+- **2026-12-02 Paper ledger 表头**：正式影子与预备役前向总览共用列名和排序键。缺少同口径的指标显示「—」。 账本打开时主动读取尚未就绪的预备役数据。已在 8780 浏览器实测切换两页、核对 11 列及关闭后重新打开。
+
 - **2026-12-02 工作台信号队列提速**：合约和矩阵的「信号」入口先打开左栏，实际选中信号时再加载行情。已在本地工作台验证影子与预备策略筛选、翻页及点击卡片联动行情。
 
 - **2026-12-02 工作台临时标注**：行情图下支持临时均线高亮、画框、撤销、复制坐标和导出当前图标注及相关行情 ZIP。标注仅在页面会话内保留。使用入口见 [工作台说明](research-ui/README.md#图表与工具)。
+
+- **2026-12-02 `Run 273`（`D-78` Gate 2 只读体检 · ZPJ `B` 拍板：四类顺势背景 9 状态机正交互补与互斥增量矩阵 · [`Run 273 report.md`](quant_lib/backtests/2026-12-02_273_regimes_4family_orthogonality_gate2_ag_explore/report.md) · `Design_2025_2026 ONLY` · `Val_Look=0, MT4_Look=0` · 零交易回测）**：
+  - **两项清晰胜出**：① **`CAS3`（扇形递进 `ma_cascade_v3`）是全周期唯一强正互斥增量**：在现役 `F3(SAC2|TYV, +0.1746A)` 拦截池内独捕 **`1,553` 笔** `EVO3_v2_F2`，裸价 `+20b` 均 **`+0.2266A`（`H1 +0.427 / H2 +0.168` 双强正）**，且与 `F3` 共振推升至 `+0.2114A`；② **`MSA_F3`（慢圆弧 `macro_slow_arc_v1`）是波段 `60m..1d` 唯一超高赔率正交增量**：`F3` 外独捕 `36` 笔均 **`+0.8302A`（`H1 +1.18 / H2 +0.55`）**，但严禁下放 `<=30m`（`-0.0700A`）。`TWIN_FLOOR / FAN_10_60 / ORBIT2035 / EAPC_F1` 在 `F3` 外 `H2` 走弱或边际偏薄（`early_arc_pre_cross_v1` 已归档挂起）。
+
+- **2026-12-02 `Run 272`（`D-78` Gate 1+2 纯裸价体检 · ZPJ `A` 拍板：早段未交叉圆弧初转背景 `early_arc_pre_cross_v1` · [`Run 272 report.md`](quant_lib/backtests/2026-12-02_272_early_arc_pre_cross_gate12_ag_explore/report.md) · `Design_2025_2026 ONLY` · `Val_Look=0, MT4_Look=0` · 零交易回测）**：
+  - 落地零魔数状态机 [`early_arc_pre_cross_v1.py`](quant_lib/regimes/early_arc_pre_cross_fsm/early_arc_pre_cross_v1.py)（单测全过）。**Gate 1**：7 个 `MA20/35` 未交叉样本召回 `4/7`（`S-0795` 命中），反向与箱体误报 `0%`；**Gate 2A**：裸追证伪（`F1 -0.0007A / F2 +0.0404A`）；**Gate 2B**：在 `EVO3_v2_F2` 被 `F3` 拦截的未交叉池内，`F1` 跑出 `ON +0.0809A (H1 +0.142/H2 +0.063)` vs `OFF -0.1886A`（`Δ +0.2695A`），但绝对边际偏薄且波段 `H2` 翻负（`-0.1007A`），`F2` 反削弱分离。严格停在 Gate 2 待 ZPJ 拍板。
 
 - **2026-12-02 `cand_orbit2035_lead_reentry_x0_60m_1d` 独立波段预备役上线（ZPJ `ok` 拍板 · `START_DATE=2026-12-02` · 零改现役 `HighWR` 双轨、冻结模块、正式影子 `#1~#26` 与 `config.json`）**：
   - 正式封装零魔数 3 态 20-35 轨道领航再入场 [`orbit2035_lead_reentry_v1.py`](quant_lib/entries/midtrend_orbit_scurve/orbit2035_lead_reentry_v1.py)（配套单测 [`test_orbit2035_lead_reentry_v1.py`](quant_lib/entries/midtrend_orbit_scurve/test_orbit2035_lead_reentry_v1.py) 全过：因果截断、仿射镜像/缩放不变、`DCE.p 1d` 3 锚点与 `CZCE.SH 2d` 2 命中/2 拒单 `100% PASS`）、波段配方 [`orbit2035_lead_reentry_x0_60m_1d_v1.py`](quant_lib/strategies/orbit2035_lead_reentry_x0_60m_1d_v1.py) 与预备役插件 [`cand_orbit2035_lead_reentry_x0_60m_1d.py`](live_monitor/incubator/strategies/cand_orbit2035_lead_reentry_x0_60m_1d.py)（严格限定 `60m, 120m, 240m, 1d` × `X0_StepBE`），同步更新 `entries/README.md`、`strategies/README_NAVIGATION.md` 与 `STRATEGY_ROSTER.md`。

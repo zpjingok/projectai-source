@@ -775,3 +775,19 @@
   - 预备役插件：`live_monitor/incubator/strategies/cand_orbit2035_lead_reentry_x0_60m_1d.py`（`START_DATE=2026-12-02`）。
 - **同步文档**：`quant_lib/entries/README.md`、`quant_lib/strategies/README_NAVIGATION.md`、`knowledge/STRATEGY_ROSTER.md`、`NOW.md`。
 - **下一步**：观察 `cand_orbit2035_lead_reentry_x0_60m_1d` 与 `HighWR` 双轨前向真走势；待 ZPJ 授权再决定是否推进 Gate 4 (`Val_Pre2025` / `MT4`) 闭卷。
+
+## 33. 2026-12-02 `Run 272` 早段未交叉圆弧初转背景 `early_arc_pre_cross_v1` Gate 1+2 体检（ZPJ `A` 拍板）
+- **新增模块**：`quant_lib/regimes/early_arc_pre_cross_fsm/early_arc_pre_cross_v1.py` + `test_early_arc_pre_cross_v1.py`（`ALL_OK`），结果落盘 `quant_lib/backtests/2026-12-02_272_early_arc_pre_cross_gate12_ag_explore/report.md`。
+- **Gate 1+2 核心结论（严格停在 Gate 2，零交易回测）**：
+  - Gate 1：`7` 个 `MA20/35` 未交叉早段样本召回 `4/7`（`S-0795` 命中），反向与 `is_coil` 箱体误报 `0%`。
+  - Gate 2A：纯裸追证伪（`F1 -0.0007A / F2 +0.0404A`）。
+  - Gate 2B（`EVO3_v2_F2` 被 `F3` 拦截且 `MA20/35` 未交叉子池）：`F1 ON (1,040t)` `+0.0809A (H1 +0.1422 / H2 +0.0627)` 胜 `OFF (694t) -0.1886A`（`Δ +0.2695A`），但绝对裸价边际仅 `+0.08A` 且波段 `60m..1d` `H2` 翻负（`-0.1007A`）；更严 `F2` 反降为 `+0.0180A`。
+- **下一步**：待 ZPJ 拍板是否进 Gate 3 独立沙盒验 `F1 (3m..30m)`、或归档挂起转做现有四类顺势背景的正交互补矩阵。
+
+## 34. 2026-12-02 `Run 273` 四类顺势背景（轨道/圆弧/扇形递进/双轨大河）Gate 2 正交互补矩阵（ZPJ `B` 拍板）
+- **决策锁定**：`early_arc_pre_cross_v1` 归档挂起（不进 Gate 3）；对 `quant_lib/regimes/` 内 4 类顺势背景共 9 个状态机跑只读 `Gate 2` 矩阵（`15×8`, `Design_2025_2026 ONLY`, 零交易回测），报告落盘 `quant_lib/backtests/2026-12-02_273_regimes_4family_orthogonality_gate2_ag_explore/report.md`。
+- **核心发现**：
+  - **全周期最强互斥增量 = `CAS3`（`ma_cascade_v3` `is_any_cascade_active`）**：在现役 `F3(SAC2|TYV, +0.1746A)` 拦截池内独捕 `1,553t` 均 **`+0.2266A`（`H1 +0.427 / H2 +0.168` 双强正）**，与 `F3` 共振推升至 **`+0.2114A`**。
+  - **波段 `60m..1d` 唯一超高赔率正交增量 = `MSA_F3`（`macro_slow_arc_v1`）**：`J=0.11` 低重叠，波段 `F3` 外独捕 `36t` 均 **`+0.8302A`（`H1 +1.18 / H2 +0.55`）**，但 `<=30m` 负效应（`-0.0700A`）。
+  - `TWIN_FLOOR / FAN_10_60 / ORBIT2035 / EAPC_F1` 在 `F3` 外 `H2` 走弱或边际薄，不建议做独立入场护盾。
+- **下一步**：待 ZPJ 拍板是否开 `Gate 3` 独立子账本沙盒检验 `EVO3_v2_F2 × (CAS3 \ F3)`（全周期）或 `MSA_F3`（波段），还是暂不新开回测先观察现役预备役前向。
