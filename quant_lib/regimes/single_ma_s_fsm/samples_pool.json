@@ -23,7 +23,63 @@
     {"sample_id": "STR-V2-0012/S-0734", "contract": "tianqin:KQ.i@DCE.p", "tf": "2d", "dir": "long", "focus_ma": 5, "expected_subtype": "DEEP_S", "role": "ma10_arc_to_line_plus_ma5_deep_s"},
     {"sample_id": "STR-V2-0012/S-0744", "contract": "tianqin:KQ.i@CZCE.OI", "tf": "3m", "dir": "short", "focus_ma": 10, "expected_subtype": "DEEP_S", "role": "textbook_5phase_s_curve_wave1_j9753"}
   ],
-  "blocked_misses": [],
+  "blocked_misses": [
+    {
+      "sample_id": "STR-V2-0012/S-0750",
+      "contract": "tianqin:KQ.i@SHFE.sp",
+      "tf": "5m",
+      "dir": "long",
+      "focus_ma": 35,
+      "added_at": "2026-12-01",
+      "block_reason": "MA35 shallow S-curve on MA50/60 straight support (j=10610, 2026-11-24 22:15, MFE=+10.87A, MAE=-0.28A): Stage-1 imax_dj=-14 (ub_max=+1.027) -> valley imin_dj=-1 (ub_min=+0.047, rho_v=0.046) -> rapid re-accel ub=+0.16..+0.93; blocked in S2_DECEL_ARC1 SOLELY by rigid linear lower bound dn_bars=13 < d_min=floor(0.45*35)=15 (0.37p valley under strong MA50/60 thrust)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0276",
+      "contract": "tianqin:KQ.i@CZCE.SA",
+      "tf": "60m",
+      "dir": "short",
+      "focus_ma": 20,
+      "added_at": "2026-12-01",
+      "block_reason": "Multi-scale short S-relay under T3 120/168 trend (j=7709, 2026-07-27 21:00, MFE=+7.60A, MAE=-0.53A; MA35 already hits S4 SHALLOW_S at dj=-1 and CascadeV3xRTG hits dj=0 while holding +4.79R short from 07-17): MA20 hit S4 at dj=-18 then cruised gently in S5 (s5_ub_max=0.40 < 0.85) so pullback ub=-0.35 at dj=-4 reset to S0 instead of chaining S5->S2->S4; MA10 prior impulse peaked at ut_max=0.803 < 0.85 arming gate before flat waist (-0.04..+0.04) and dj=0 breakout."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0584_ma5_nested",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "s60m",
+      "dir": "long",
+      "focus_ma": 5,
+      "added_at": "2026-12-01",
+      "block_reason": "MA10 hits S4 SHALLOW_S at dj=0 (covered by Evo2 10_20_35), while nested MA5 (imax_dj=-12 ub=+1.69 -> imin_dj=-5 ub=-0.23 -> dj=0 ub=+0.30) waited 5 bars for MA10 to bottom and aborted S3->S0 at dj=-2 due to p=5 r_max=round(0.50*5)=3."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0772_ma10_hesitation",
+      "contract": "tianqin:KQ.i@SHFE.ag",
+      "tf": "s60m",
+      "dir": "long",
+      "json_dir_note": "Sample JSON saved with direction='short' by mistake; true OHLC & drawn MAs at 2026-11-27 17:00 (ts=1795770000) are LONG (MFE=+4.70A, MAE=-0.07A; SHFE.ag excluded from D-81 15-symbol trading pool, retained for pure geometry).",
+      "focus_ma": 10,
+      "added_at": "2026-12-01",
+      "block_reason": "MA5 already hits S4 SHALLOW_S at dj=-3 (Evo2 Tier_B 5_10_20 hits dj=-3, V3b hits dj=0) with MA20 bottom rev_arc->a2l; MA10 itself only decelerates gently (ub: 1.20 -> 0.43 -> 0.59, rho_v=0.361 > 0.22), acting as M2 smooth carrier rather than deep S-valley."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0777_0778_0779_0780_batch",
+      "contract": "SHFE.sn(10m) / SHFE.ni(s60m,s120m) / SHFE.sp2701(5m)",
+      "tf": "5m..s120m",
+      "dir": "long",
+      "focus_ma": 20,
+      "added_at": "2026-12-01",
+      "block_reason": "4-sample cross-TF tight-waist intake: single_ma_s_fsm/v1 ALREADY hits S4 on 4/4 samples (S-0777 p=10 dj=0 [also covered by Evo2 Tier_A 10_20_35 dj=0]; S-0778 p=20 dj=-1 & p=10 dj=0; S-0779 p=5 & p=10 dj=0; S-0780 p=20 dj=-4 while p=35 stays S2_DECEL), confirming cross-TF single-MA S universality; downstream Evo2 missed S-0778/0780 because 20_35_50/60 triad is unmounted and missed S-0779 due to outer MA35/50/60 slightly negative (-0.11..-0.29) + flat-flag u10."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0781_0784_0785_0786_0787_batch",
+      "contract": "mt4:OILUSD(60m,120m) / tianqin:KQ.i@SHFE.sn(60m)",
+      "tf": "60m..120m",
+      "dir": "long_and_short",
+      "focus_ma": 5,
+      "added_at": "2026-12-01",
+      "block_reason": "2-MA S-curve + Good-K batch diagnosis: (1) S-0781(p=5), S-0785(p=20), S-0786(p=10) are all at S3_PRE_TURN_ARC2 on ZPJ's Good-K bar dj=0 and confirm S4 at dj=+1 (1-bar SMA window drop-off lag while 2nd-derivative du_f>0 & K1/ConsecK already crossed MA_f); (2) S-0784(p=5) & S-0787(p=5) abort S2/S3->S0 on dj=-2/-1 because ma_ret>=0.35 on MA5 during tight pullback even though carrier MA10 remains firmly in S1_LINE_IMPULSE (u10=+0.12/+0.22) and K1_StrongBody sweeps MA3/5/10/20 at dj=0."
+    }
+  ],
   "hard_negatives": [
     {
       "sample_id": "STR-V2-0012/S-0744_bar9752_pre_turn",

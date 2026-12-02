@@ -169,9 +169,9 @@
                 const sKind = sig.signal_kind || 'entry';
                 const prefix = sKind === 'exit_alert' ? '⚠️' : sKind === 'pattern_box' ? '📦' : '🧪';
                 const dirMark = sig.direction === 'long' ? '多' : sig.direction === 'short' ? '空' : '';
-                const name = sig.label || sig.strategy_id || '预备役';
+                const name = sig.strategy_id || sig.label || '预备役';
                 const tm = fmtTimeShort(sig);
-                const tip = [name, dirMark, fmtTimeShort(sig), sig.note || ''].filter(Boolean).join(' · ');
+                const tip = [name, sig.label && sig.label !== name ? sig.label : '', dirMark, fmtTimeShort(sig), sig.note || ''].filter(Boolean).join(' · ');
                 return `<button type="button" class="${pillClass(sig)}" data-inc-idx="${idx}" title="${esc(tip)}">${prefix} <b>${esc(name)}</b>${dirMark ? ` ${dirMark}` : ''} <span>${esc(tm)}</span></button>`;
               })
               .join('');
@@ -207,7 +207,7 @@
             <td>${symText}</td>
             <td>${esc(sig.micro_tf || '—')}</td>
             <td>${dirLabel}</td>
-            <td><strong>${esc(sig.label || sig.strategy_id || '—')}</strong></td>
+            <td title="${esc(sig.label || '')}"><strong>${esc(sig.strategy_id || sig.label || '—')}</strong></td>
             <td>${kindLabel}</td>
             <td>${esc(fmtStatusResult(sig))}</td>
             <td class="inc-note-cell">${esc(sig.note || '')}</td>
@@ -236,7 +236,7 @@
     visibleSignals = filterSignals(allSignals, state.filters);
 
     const stratOpts = strategies.length
-      ? strategies.map(s => `<option value="${esc(s.id)}"${state.filters.strategy === s.id ? ' selected' : ''}>${esc(s.label || s.id)}</option>`).join('')
+      ? strategies.map(s => `<option value="${esc(s.id)}"${state.filters.strategy === s.id ? ' selected' : ''}>${esc(s.id)}</option>`).join('')
       : [...new Set(allSignals.map(s => s?.strategy_id).filter(Boolean))]
           .map(id => `<option value="${esc(id)}"${state.filters.strategy === id ? ' selected' : ''}>${esc(id)}</option>`)
           .join('');
@@ -247,12 +247,17 @@
     ];
 
     const errMsg = state.error || root.IncubatorSignalsUI?.state?.error || '';
+    const selectedStrategy = strategies.find(s => s.id === state.filters.strategy);
+    const snapshotTime = selectedStrategy ? selectedStrategy.updated_at : payload?.updated_at;
+    const snapshotLabel = snapshotTime
+      ? ` · ${selectedStrategy ? '本轨快照' : '最新快照'} ${esc(String(snapshotTime).replace('T', ' ').slice(0, 19))}（北京时间）`
+      : '';
     const statusText = state.loading
       ? '正在拉取预备役信号…'
       : errMsg
         ? `取数失败：${esc(errMsg)}`
         : payload
-          ? `策略 ${strategies.length} · 信号 ${visibleSignals.length}/${allSignals.length} · 更新 ${esc(String(payload.updated_at || '').replace('T', ' ').slice(0, 19))}`
+          ? `策略 ${strategies.length} · 信号 ${visibleSignals.length}/${allSignals.length}${snapshotLabel}`
           : '暂无预备役数据，可点击「↻ 刷新」拉取';
 
     const contentHtml = state.view === 'feed' ? renderFeedHtml(visibleSignals) : renderMatrixHtml(visibleSignals);

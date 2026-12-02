@@ -44,3 +44,18 @@
 >
 > **八阶因果状态编码（`CSV2_0 .. CSV2_7`）**：
 > - `0: CSV2_0_IDLE_OR_CHOP` · `1: CSV2_1_GENESIS_BUILD` · `2: CSV2_2_PREORBIT_OR_STAIR_ARMED`（首波抵扣预备灯 / 阶梯理顺期） · `3: CSV2_3_EARLY_T1_ORBIT_LEAD`（`20-35` 初成轨） · `4: CSV2_4_FLOOR_5060_T2`（`50/60` 窄底） · **`5: CSV2_5_BRIDGE_60120_T25`（`60-120` 顺向扇形承接桥）** · `6: CSV2_6_GRAND_120168_T3`（`120/168` 双底） · `7: CSV2_7_SQUAT_FLOOR_RESUME_CS6`（慢底深蹲重启）。
+
+
+---
+
+## `ma_cascade_v3`（[`ma_cascade_v3.py`](ma_cascade_v3.py) · 2026-11-30 升级说明）
+
+保持 `ma_cascade_v1.py` 与 `ma_cascade_v2.py` 冻结不动，针对 `11-28 蓝图` 与 `Run 256` `L2` 交叉体检暴露的三处机制盲区做正交升级：
+
+1. **旧 `120/168` 滞后假冲突释放（`stale_120_released`）**：
+   $$\text{stale\_120\_released}(t, \sigma) = \text{act}_{20,35}(t, \sigma) \land \neg\text{act}_{50,60}(t, -\sigma) \land \sigma(C_t - \text{MA}_{60,t}) > 0 \land \sigma(\text{MA}_{20,t} - \text{MA}_{60,t}) > 0 \land u_{35}(t, \sigma) > 0$$
+   命中时解除旧波 `f120_opp` 的 `STK_T6_CONFLICT` 封锁，升入 `T2 / T2.5` 或 `Early_T1`。
+2. **`T2.5` 承接桥非对称迟滞锁存 `[0.08, 0.15]`（防大好 K 撑大 `ATR14` 自残闪退）**：
+   点亮门槛维持 `0.15` 不变；一旦 $t-1$ 已点亮 `CSV3_5_BRIDGE_60120_T25`，只要 `act_2035` 在位、五线严格顺排（$\sigma\text{MA}_{10} > \sigma\text{MA}_{20} > \sigma\text{MA}_{35} > \sigma\text{MA}_{50} > \sigma\text{MA}_{60}$）且 $u_{50}(t,\sigma) \ge 0.08 \land u_{60}(t,\sigma) \ge 0.08$，持续锁存 `T2.5`。
+3. **全阶段统一屏蔽未破压缩箱体（`use_full_coil_block`）**：
+   修复 `v2` 仅在 `T1` 拦 `BC1_ACTIVE_COIL` 而漏放 `T2/T2.5/T3`（致 `FS3_Core` 在箱内 `126` 笔亏 `-40.88R`）的漏洞：当 `in_unbroken_coil[t]` 为真时，全阶段统一静默输出 `CSV3_0_IDLE_OR_CHOP`，破箱当根无缝恢复原级联锁存。

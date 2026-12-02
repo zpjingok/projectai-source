@@ -1,0 +1,66 @@
+{
+  "branch": "regimes/ma102035_rel_5060_accel_fsm",
+  "schema": "samples_pool/v1",
+  "description": "10-20-35 相对 50/60 无奇点角差与加速分级状态机样本池（D-77 累计只增）。",
+  "source_runs": [
+    "quant_lib/backtests/2026-12-01_266_ma102035_vs_5060_angle_accel_gate12_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0792",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "3m",
+      "dir": "long",
+      "anchor_ts": 1796219820,
+      "role": "steep_10_20_launch_fan_off_micro_kiss_5060_floor",
+      "note": "2026-12-02 13:57 (C=8795, MFE +9.12A / MAE -0.06A): g50_60=-0.10A micro-kiss with u50/u60>0; dtheta_10=+52.9deg, dtheta_20=+36.3deg -> ACC3_LAUNCH_FAN in F1/F2 (F3 misses until dj=+3 due to strict g50_60>0)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0793",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "15m",
+      "dir": "long",
+      "anchor_ts": 1796162400,
+      "role": "moderate_10_20_launch_fan_off_dual_floor_with_ma35_shallow_s",
+      "note": "2026-12-01 22:00 (C=9974, MFE +6.10A / MAE -0.29A): 50/60 & 120/168 cruise floor active; dtheta_10=+28.3deg, dtheta_20=+8.0deg -> ACC3_LAUNCH_FAN in F1/F2/F3."
+    },
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796133300_long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796133300,
+      "role": "inflight_10r_runner_benchmark",
+      "note": "2026-12-01 13:55原油5m +10.00R大跑手对照基准。"
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_sn_10m_1795516800_short",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1795516800,
+      "role": "steep_corridor_16a_runner_benchmark",
+      "note": "2026-11-24 10:40沪锡10m空单（MFE +16.86R）对照基准。"
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "STR-V2-0015/pre_trend_chop_9boxes",
+      "contract": "multi(ni/jm/SH/lc/p/sp)",
+      "tf": "10m/15m/s60m/s120m",
+      "dir": "neutral",
+      "role": "645b_sideways_chop_false_positive_audit",
+      "note": "9段客观横盘箱体（645根），用于验证ACC3误报率上限<=2.0%。"
+    },
+    {
+      "sample_id": "SHFE.br_10m_2026-11-03_1050_short",
+      "contract": "tianqin:KQ.i@SHFE.br",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1793703000,
+      "role": "terminal_fake_turn_trap",
+      "note": "末端假拐头反例核查。"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "branch": "regimes/trend_youth_vigor_fsm",
+  "schema": "samples_pool/v1",
+  "description": "Trend Youth & Pullback Dip-Order Vigor FSM (`POOL_35_50_60` & `POOL_20_35_50`) cumulative sample pool (`D-77`).",
+  "source_runs": [
+    "2026-12-01_260_shared_3regimes_gate12_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796037600_long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796037600,
+      "role": "pool_35_50_60_youth_vigor_b3b_benchmark",
+      "note": "2026-11-30 11:20 (j=12555, C=584.7): Fresh 35>50>60 Youth (dip_ord=0, expand_5b=True), MFE +3.25R."
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_sn_10m_1795516800_short",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1795516800,
+      "role": "fresh_short_corridor_youth_vigor_8r_benchmark",
+      "note": "2026-11-24 10:40 (j=8505, C=314326): Fresh short corridor expansion (+8.12R / MFE +16.86R)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0584",
+      "contract": "tianqin:KQ.i@GFEX.lc",
+      "tf": "s60m",
+      "dir": "long",
+      "role": "onset_youth_wave_benchmark",
+      "note": "Run 151/152 onset twin hit by NR_P1_Youth."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0790",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1796205000,
+      "role": "virgin_wave0_dip_ord_0_both_pools_benchmark",
+      "note": "2026-12-02 09:50 (C=1594.0): Both POOL_20_35_50 (age_sp=21) and POOL_35_50_60 (age_sp=7) in TYV2_YOUTH_VIGOR with dip_ord=0 (TYV_F3_VirginWave0_NoCoil=True), proving first virgin pullback should exempt WQP(5,10) false veto."
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "STR-V2-0014/S-0520",
+      "role": "spine_breached_false_rebound_reject",
+      "note": "Run 135 Fix 1 benchmark: fast MA breached spine without reclaiming wave_peak_c -> locked in TYV4_SPINE_DAMAGED."
+    }
+  ]
+}

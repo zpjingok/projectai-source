@@ -20,10 +20,10 @@ PERIOD_LABELS = dict(zip(PERIODS, ["日线", "2日", "4日", "5日", "8日", "20
 PERIODS.insert(9, "1m")
 PERIOD_LABELS["1m"] = "1分"
 # Session-glued periods built from 15m like ZPJ's charting app (see SESSION_GROUP_PERIODS below).
-PERIODS += ["s30m", "s60m", "s120m"]
+PERIODS += ["s30m", "s60m", "s120m", "s240m"]
 # ZPJ 2026-11-11: on screen the plain 30分 / 60分 / 120分 are the session-glued bars (same as his app); the native
 # clock-cut bars keep their ids (30m / 60m / 120m, used by backtests and the live monitor) and are labelled 钟点.
-PERIOD_LABELS.update({"s30m": "30分", "s60m": "60分", "s120m": "120分", "30m": "30分钟点", "60m": "60分钟点", "120m": "120分钟点"})
+PERIOD_LABELS.update({"s30m": "30分", "s60m": "60分", "s120m": "120分", "s240m": "240分", "240m": "240分钟点", "30m": "30分钟点", "60m": "60分钟点", "120m": "120分钟点"})
 ALIASES = {"M1":"1m", "M3":"3m", "M5":"5m", "M15":"15m", "M30":"30m", "H1":"60m", "1H":"60m", "H4":"240m", "D1":"1d", "W1":"1w", "MN1":"1mo"}
 
 def frequency_id(value):
@@ -738,7 +738,7 @@ def _trading_day_group_bars(project: Path, symbol: str, frequency: str, limit: i
 # (09:00, 10:00, 11:00, 13:00, 14:00), which gives different bars and different MAs.  These periods are built
 # here from the (live-merged) 15m bars on request; the native periods are left as they are.  Checked against
 # ZPJ's app on CZCE.OI701 60m (e08_backtest/runs/2026-11-11_78_bar_aggregation_check_claude).
-SESSION_GROUP_PERIODS = {"s30m": 2, "s60m": 4, "s120m": 8}
+SESSION_GROUP_PERIODS = {"s30m": 2, "s60m": 4, "s120m": 8, "s240m": 16}
 SESSION_GROUP_PARENT = "15m"
 SESSION_BLOCK_GAP_SECONDS = 4 * 3600   # longer than the lunch break (2h), shorter than day close -> night open (6h)
 
@@ -772,7 +772,12 @@ def _session_group_rows(parent_bars: list[dict], n: int) -> list[dict]:
                 "open_interest": float(last.get("open_interest") or 0.0),
                 "is_complete": complete, "gap_before": k == 0 and truthy(first.get("gap_before")),
                 "trading_date": last.get("trading_date"), "bar_start": first.get("bar_start") or first.get("source_time"),
-                "bar_end": last.get("bar_end"), "components_count": len(group),
+                # Native 15m rows may omit the endpoint. Use the last actual member,
+                # since breaks and short sessions make the nominal duration unreliable.
+                "bar_end": last.get("bar_end") or datetime.fromtimestamp(
+                    int(last["time"]) + 900, timezone.utc
+                ).strftime("%Y-%m-%dT%H:%M:%S"),
+                "components_count": len(group),
                 "row_source": "tianqin_15m_session_groups", "origin": "tianqin_15m_session_groups",
             })
     return out

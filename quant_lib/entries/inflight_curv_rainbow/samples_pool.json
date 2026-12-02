@@ -1,0 +1,67 @@
+{
+  "branch": "entries/inflight_curv_rainbow",
+  "schema": "samples_pool/v1",
+  "description": "In-Flight Curvature Re-Acceleration (`ZC510`) & Grand Rainbow (`B3B`) + SubValley Tight-Stop cumulative sample pool (`D-77`).",
+  "source_runs": [
+    "2026-12-01_261_3entries_pertf_k1_gate12_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796133300_long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796133300,
+      "role": "zc510_inflight_curv_plus_sac_f2_10r_benchmark",
+      "note": "2026-12-01 13:55 (C=591.2, SL=589.4, 18t): Exact dj=0 hit across ICR_F1/F2/F3 (+10.00R)."
+    },
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796037600_long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796037600,
+      "role": "b3b_rainbow_plus_tyv_and_sac_f2_benchmark",
+      "note": "2026-11-30 11:20 (C=584.7, SL=582.3, 24t): Exact dj=0 hit across ICR_F2/F3 (MFE +3.25R)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0790",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1796205000,
+      "role": "virgin_wave0_zc510_b3b_rescued_from_wqp510_false_veto",
+      "note": "2026-12-02 09:50 (C=1594.0, SL=1603.0, 9t / 2.05A): ICR_v1 F1/F2 hit ZC510+B3B at dj=0, while v1 F3 was falsely vetoed by WQP(5,10) under TYV dip_ord=0 + healthy WQP(10,20); rescued in inflight_curv_rainbow_v2."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0792",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "3m",
+      "dir": "long",
+      "anchor_ts": 1796219820,
+      "role": "dual_floor_5_10_reaccel_exact_dj0_hit",
+      "note": "2026-12-02 13:57 (C=8795, SL=8769, 13t, MFE +9.12A / MAE -0.06A): Exact dj=0 hit across ICR_v2 F1/F2/F3 and HighWR_Routed_v1 (5_10 scale)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0793",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "15m",
+      "dir": "long",
+      "anchor_ts": 1796162400,
+      "role": "dual_floor_5_10_reaccel_early_dj_minus3_hit",
+      "note": "2026-12-01 22:00 (C=9974, MFE +6.10A / MAE -0.29A): ICR_v2 F1/F2/F3 hit 3 bars early at dj=-3 (21:15, C=9961); note 15m is disabled in HighWR_Routed_v1 due to market-wide session-gap negative expectancy."
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "SHFE.br_10m_2026-11-03_1050_short",
+      "contract": "tianqin:KQ.i@SHFE.br",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1793703000,
+      "role": "terminal_wqp_veto_must_reject",
+      "note": "Vetoed by WQP_F2 inside ICR_F3."
+    }
+  ]
+}

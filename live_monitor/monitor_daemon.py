@@ -728,6 +728,8 @@ def run_live_tq_monitor(config: dict[str, Any], ledger: PaperLedger, *, once: bo
 
             now_ts = time.time()
             active_incubator_list = list((config or {}).get("telegram_incubator_strategies") or [])
+            if active_incubator_list:
+                active_incubator_list.extend((config or {}).get("incubator_forward_additions") or [])
             should_sync_shadow = (cycle == 1) or (shadow_interval > 0 and (now_ts - last_shadow_sync_ts >= shadow_interval))
             should_sync_incubator = (cycle == 1 and incubator_interval > 0) or (incubator_interval > 0 and (now_ts - last_incubator_sync_ts >= incubator_interval))
 
@@ -965,6 +967,8 @@ def run_local_live_monitor(
         try:
             now_ts = time.time()
             active_incubator_list = list((config or {}).get("telegram_incubator_strategies") or [])
+            if active_incubator_list:
+                active_incubator_list.extend((config or {}).get("incubator_forward_additions") or [])
             should_sync_shadow = (cycle == 1) or (shadow_interval > 0 and (now_ts - last_shadow_sync_ts >= shadow_interval))
             should_sync_incubator = (cycle == 1 and incubator_interval > 0) or (incubator_interval > 0 and (now_ts - last_incubator_sync_ts >= incubator_interval))
 

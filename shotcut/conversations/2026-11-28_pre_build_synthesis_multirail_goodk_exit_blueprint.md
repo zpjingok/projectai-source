@@ -2,6 +2,12 @@
 
 > **背景与定位**：响应 ZPJ 指示——在正式动手施工本会话 **Option A（多轨级联状态机双缺陷修复 + 剔除回调末棒放大反攻）** 与 **Option B（级联成轨 + 回调 K 线实体逐步缩小 + 好 K + MA3 拐头/MA5 失速独立精选支路）** 之前，先完整调阅并交叉比对会话 `[MA 状态机行情研究](conversation://3f8a077c-0b92-4c77-a9b4-d3eb4ce4041c)`（`SHFE.ru 30m -> 15m` 全链路诊断）及同日新增样本 `STR-V2-0010/S-0762, S-0763`、`STR-V2-0012/S-0761, S-0764, S-0765, S-0766`、`STR-V2-0015/S-0760`，梳理 **MA 状态机、好 K 状态机、离场状态机与慢线托底重接** 可一并统筹设计但保持代码物理正交解耦（`D-68 / D-72 / D-78 / D-80`）的进化点。
 > **本轮范围边界**：零新建/修改 `.py` 策略代码、零全市场回测、`Val_Pre2025 Look +0`、`MT4 Look +0`；全部新样本（`S-0760 ~ S-0766` 及棕榈油/橡胶窗口）均已按 `D-77` 追记入对应 `samples_pool.json`。
+> **【2026-12-01 跨会话结案状态同步（来自会话 `f3970b91` · `Run 256` & `Run 257`）】**：
+> - **第 1 步（模块 1 + 模块 2）已在 [`Run 257`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-11-30_257_cascade_v3_goodk_v2_ablation_ag_explore/report.md) 全部施工实测结案**：
+>   - **【胜出上线】** `ma_cascade_v3` 极简版 `F1_ConflictRelease_CoilClean`（全阶段屏蔽未破压缩箱体 + 越 `MA60` 释放旧 `120/168` 假冲突，零迟滞）配原版 `rail_touch_goodk_v1` + `ORX6` 全项通过 `D-81`（15 品种 `Swing Cap8 +257.88R -> +286.07R`, `DD 57.99R -> 49.10R`, `MAR 2.361 -> 3.093`），已挂载预备役 [`cand_cascade_v3_p3_fs3_swing_60m_1d_v2.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/incubator/strategies/cand_cascade_v3_p3_fs3_swing_60m_1d_v2.py)；
+>   - **【证伪废弃 / ABANDONED】** `ma_cascade_v3` 迟滞版 `F2`（`+278.56R < F1`）、早导放行好 K 版 `F3`（`Core Indep -105.36R`）、`rail_touch_goodk_v2` 替换 `v1`（3~5 棒母线止损撑大 `27%` 单笔风险分母 `R0`，桶 D 肥尾留存跌至 `81.68%~85.99% < 95%`）及独立缩体精选 `Option B`（`Swing Cap8 +16.77R, ExTop2 -8.82R`）均已淘汰。
+> - **第 2 步（模块 3：`orbit_rail_exit_v3` 首波 `2.0R` 极拉棘轮）已在 [`Run 256`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-11-30_256_auto_xray_abcd_m_baseline_ag_explore/report.md) 证伪废弃**：15 品种实测下调至 `2.0R` 使 `FS3 / P3` 净亏 `-133.36R / -97.07R`（肥尾留存 `61.99% / 58.48% << 95%`），维持 `orbit_rail_exit_v2` 不动。
+> - **第 3 步（模块 4：`STK_T4` 慢线托底 + `(5,10)` 双均线重接）唯一未施工**：因模块 3 早出腾槽已废弃，“先出再接”耦合闭环不再成立；其底层独立的 **`Evo2 Track1_B4` `t0` 交叉当根切峰漏算修复 / 纯双线 `(5,10)` 解耦状态机（对应 `S-0765 / S-0766` 9 样本簇）** 仍作为独立未动工课题保留在 [`2026-11-28_scurve_2ma_fsm_decoupling_gate1_blueprint.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/shotcut/conversations/2026-11-28_scurve_2ma_fsm_decoupling_gate1_blueprint.md)。
 
 ---
 
@@ -50,17 +56,8 @@
   3. **封堵冲刺尖逆穿抢跑（吸收 `P3_FS3` 10 样本看图病灶）**：
      - 在 `60m / 120m` 中频段修正 `rail_touch_goodk_v1` 的 `u5_pos | u10_pos` 漏洞，拦截 `MA5` 已被急弹拽穿 `MA10` 且仍在反向发散的抢跑帧（该子集在 `P3_FS3_Swing` 143 笔亏 `-2.10R`），同时保留 `240m/1d` 的三线全扫穿 `F3_TripleMA_FullSweep`（`Run 255` 验证 `Swing +0.788R/t`）。
 
-### 模块 3：离场状态机 `orbit_rail_exit_v3.py`（补齐 `[2.0R, 3.0R)` 首波极拉失速盲区，严禁无条件市价砍肥尾）
-- **文件位置**：`quant_lib/exits/orbit_rail_exit/orbit_rail_exit_v3.py`（配套 `test_orbit_rail_exit_v3.py` + 更新 `FORMULA.md`）
-- **核心公式进化（精确修复 `orbit_rail_exit_v2.py` L143 & L475）**：
-  - **保留 `ORX6` 正常回调死拿底座**：未出现极端橡皮筋偏离时，100% 保持 `ORX6` 原逻辑（零改动，保护 `Top 5%` 趋势大单）；
-  - **新增 `ORX9_Wave1Climax_2R_Ratchet`（首波极拉失速 2-Bar 极值棘轮）**：
-    当持仓满足以下 **3 个共振条件** 时（不再要求 `best_fav >= 3.0R` 且不再要求 `ps10.state_a >= 2`）：
-    1. 浮盈门槛：`best_fav >= 2.0 * r_denom` 且当前收盘处于扣费净盈利（`in_net_profit`）；
-    2. 极端偏离门控：`dc35 >= 3.40`（距 `MA35` 偏离 $\ge 3.4\text{ ATR}$）或触发 `PDK_F1_ElasticSnapback` 橡皮筋拉伸；
-    3. 失速 K / 多棒反转传感：触发 `climax_stall_flag`（含本会话棕榈油 `1d` 的“连阴后长反向影线令 `MA3` 失速”）或 `PDK_F1` 或双 K 吞没反包 `TB1`；
-    - **执行动作**：**绝不市价直接平仓**，而是将止损从 `0.15R` 保本线立即上推至 **`近 2 根 K 线反向极值外 2 tick`**（`cand_cx = max(be_net, min(l[i-1], l[i]) - 2*tick)`）。
-    - **物理效果**：若只是空中单根换气、次根不破该失速 K 极值，仓位毫发无损继续吃完整主升浪；若像 `SHFE.ru 30m 11-19 13:30`（`MFE=2.92R`）或 `DCE.p 1d 11-10` 那样真正启动波段级反抽，次根破极值即锁住 `+1.83R`（而非退回 `+0.10R` 保本），并立即释放仓位槽供下述模块 4 重接二波！
+### 模块 3：~~离场状态机 `orbit_rail_exit_v3.py`（补齐 `[2.0R, 3.0R)` 首波极拉失速盲区）~~ → **【已证伪废弃 / ABANDONED · 2026-11-30 `Run 256` ZPJ 拍板确认】**
+- **证伪与废弃原因（[`Run 256 report.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-11-30_256_auto_xray_abcd_m_baseline_ag_explore/report.md)）**：15 品种全量实测 `2.0R <= MFE < 3.0R` 区间本身显著正收益（`FS3_Core 366t +138.75R`、`P3_Swing 179t +99.58R`）；将棘轮门槛从 `3.0R` 降为 `2.0R` 后，温和 `2-Bar` 棘轮在 `FS3_Core` 净亏 **`-133.36R`**（`Top 5%` 肥尾留存暴跌至 **`61.99%` << `95%`**，`Cap8 -60.33R`），在 `P3_Swing` 净亏 **`-97.07R`**（肥尾留存 **`58.48%`**，`Cap8 -99.75R`）。`SHFE.ru 30m` 与 `DCE.p 1d` 仅为 `N=2` 个例，**严禁施工 `orbit_rail_exit_v3`，保持现役 `orbit_rail_exit_v2.py`（`3.0R` 门槛）原样不动**。
 
 ### 模块 4：高潮回踩后 `STK_T4` 慢线托底 `(5,10)` 重接支路（承接 `S-0765 / S-0766`）
 - **文件位置**：`quant_lib/entries/s_curve/` 独立双均线重接积木 + 策略层组合路由

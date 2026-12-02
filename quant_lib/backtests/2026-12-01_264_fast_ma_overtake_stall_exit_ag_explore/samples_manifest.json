@@ -1,0 +1,135 @@
+{
+  "run_id": 264,
+  "formula_entry": "quant_lib/regimes/fast_ma_overtake_stall_fsm/fast_ma_overtake_stall_v1.py + quant_lib/exits/dualspeed_rail_fast_exit/dualspeed_rail_fast_exit_v2.py",
+  "positive_samples": [
+    "TRG-0024:CZCE.SH:5m:1000_1010:short_exit",
+    "TRG-0019:SHFE.sn:60m:2100_2200:long_exit",
+    "TRG-0014:DCE.jm:15m:2200_2245:long_exit"
+  ],
+  "hard_negatives": [
+    "TRG-0024_MIDWAVE:CZCE.SH:5m:0925_0930:short_pause",
+    "TRG-0020:SHFE.sn:10m:1795516800:short_runner_protect",
+    "TRG-0021:INE.sc:5m:1796133300:long_runner_protect"
+  ],
+  "judgments": {
+    "czce_sh_5m_s0790": {
+      "midwave_0925_0930_f1": true,
+      "midwave_0925_0930_f2": false,
+      "midwave_0925_0930_f3": false,
+      "exhaust_1000_1010_f1": true,
+      "exhaust_1000_1010_f2": true,
+      "exhaust_1000_1010_f3": true,
+      "icr_scs_0950_exits": {
+        "X0_StepBE_Base": {
+          "bars_held": 15,
+          "exit_bj": "12-02 11:20",
+          "net_2t_r": -0.1111,
+          "reason": "end_horizon"
+        },
+        "X1_ORX6_OrbitPuff": {
+          "bars_held": 15,
+          "exit_bj": "12-02 11:20",
+          "net_2t_r": -0.1111,
+          "reason": "end_horizon"
+        },
+        "DS1_DualSpeed_RunnerHold_BurstHarvest": {
+          "bars_held": 15,
+          "exit_bj": "12-02 11:20",
+          "net_2t_r": -0.1111,
+          "reason": "end_horizon"
+        },
+        "FMS_H1_ShortWR_ActiveTP_085R": {
+          "bars_held": 3,
+          "exit_bj": "12-02 10:05",
+          "net_2t_r": 0.4444,
+          "reason": "fms_shortwr_active_tp"
+        },
+        "FMS_H2_Sub2R_ActiveTP_GrandSafe": {
+          "bars_held": 3,
+          "exit_bj": "12-02 10:05",
+          "net_2t_r": 0.4444,
+          "reason": "fms_sub2r_active_tp"
+        },
+        "FMS_H3_RatchetOnly_NoMarketDump": {
+          "bars_held": 12,
+          "exit_bj": "12-02 11:05",
+          "net_2t_r": 0.0,
+          "reason": "sl_normal"
+        },
+        "M3X5_Clean_Ctrl": {
+          "bars_held": 7,
+          "exit_bj": "12-02 10:40",
+          "net_2t_r": 0.3333,
+          "reason": "m3x5_clean_close"
+        }
+      }
+    },
+    "shfe_sn_60m_s0787": {
+      "window_bars": 2,
+      "exit_2100_2200_f1": true,
+      "exit_2100_2200_f2": false,
+      "exit_2100_2200_f3": false
+    },
+    "dce_jm_15m_s0607": {
+      "window_bars": 4,
+      "exit_2200_2245_f1": true,
+      "exit_2200_2245_f2": false
+    },
+    "shfe_sn_10m_grand_runner": {
+      "DS1_DualSpeed_RunnerHold_BurstHarvest": {
+        "bars_held": 78,
+        "net_2t_r": 14.9829,
+        "reason": "sl_normal"
+      },
+      "FMS_H1_ShortWR_ActiveTP_085R": {
+        "bars_held": 11,
+        "net_2t_r": 0.5029,
+        "reason": "fms_shortwr_active_tp"
+      },
+      "FMS_H2_Sub2R_ActiveTP_GrandSafe": {
+        "bars_held": 78,
+        "net_2t_r": 14.9829,
+        "reason": "sl_normal"
+      },
+      "FMS_H3_RatchetOnly_NoMarketDump": {
+        "bars_held": 78,
+        "net_2t_r": 14.9829,
+        "reason": "sl_normal"
+      },
+      "M3X5_Clean_Ctrl": {
+        "bars_held": 11,
+        "net_2t_r": 0.5029,
+        "reason": "m3x5_clean_close"
+      }
+    },
+    "ine_sc_5m_grand_runner": {
+      "DS1_DualSpeed_RunnerHold_BurstHarvest": {
+        "bars_held": 30,
+        "net_2t_r": 6.8889,
+        "reason": "sl_normal"
+      },
+      "FMS_H1_ShortWR_ActiveTP_085R": {
+        "bars_held": 7,
+        "net_2t_r": 2.9444,
+        "reason": "fms_shortwr_active_tp"
+      },
+      "FMS_H2_Sub2R_ActiveTP_GrandSafe": {
+        "bars_held": 30,
+        "net_2t_r": 6.8889,
+        "reason": "sl_normal"
+      },
+      "FMS_H3_RatchetOnly_NoMarketDump": {
+        "bars_held": 30,
+        "net_2t_r": 6.8889,
+        "reason": "sl_normal"
+      },
+      "M3X5_Clean_Ctrl": {
+        "bars_held": 9,
+        "net_2t_r": 2.5,
+        "reason": "m3x5_clean_close"
+      }
+    },
+    "h_g1_pass": true
+  },
+  "review_queues": []
+}

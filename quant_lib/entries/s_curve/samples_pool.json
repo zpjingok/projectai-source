@@ -1695,6 +1695,236 @@
           "metrics": "Upstream leg of the SHFE.ru 30m->15m short relay: on 30m, 11-16 09:30~11-18 09:30 formed MA35 top arc -> MA50 top arc -> MA50 crossed below MA60 at 10:30 (i=8403) while MA20 stayed straight (`L20+A2L20`). Across 11-17 21:00~11-18 11:00, `g5_10` expanded `+0.09A -> +0.79A (09:00)` then compressed 4 bars `+0.65A -> +0.59A -> +0.50A -> +0.40A (11:00)` with `dMA3=+13.0`, followed by `11-18 13:30 (i=8405)` SK1 bearish good K (`O=19223, H=19286` touching `MA20=19287.8`, `L=19077, C=19078, P_dir=1.00`, MFE `+2.92R` at `18456`). All `s_curve` engines (`single_ma_scurve`, `v2_dual_track`, `v3_unified`, `Evo2`, `midtrend_fast_s_v1`) fired 0 signals at 13:30 because `dMA5` decelerated (`-28.8 -> -6.2 -> -10.0 -> -28.0`) without flipping `> 0`; atomic `rail_touch_goodk_v1` (`F1/F2[raw]/F3`) hit `i=8405` (`SL=19291, R0=213`)."
         }
       ]
+    },
+    "single_ma_s_multiscale_6samples_audit_20261201": {
+      "description": "D-77 6-sample multi-scale Single-MA S + Mid/Slow FSM coverage audit (S-0005, S-0607, S-0584, S-0772, S-0276, S-0750): 4/6 already covered by Evo2 (S-0005 dj=0 Tier_A, S-0607 dj=0 Tier_B, S-0584 dj=0 Tier_B 10_20_35, S-0772 dj=-3 Tier_B 5_10_20 [V3b dj=0; note json_dir='short' mis-saved vs true LONG]), 1/6 covered by CascadeV3xRTG (S-0276 CZCE.SA 60m short dj=0 RTG_F1/F2 & +4.79R open hold from 07-17 + MA35 S4 at dj=-1), and 1/6 uncovered macro-MA35 S-scale (S-0750 SHFE.sp 5m long MA35 S on MA50/60 line, V3b 20_35_60 hits dj=+1, single_ma_s_fsm MA35 blocked by dn_bars=13 < d_min=15).",
+      "added_at": "2026-12-01",
+      "items": [
+        {
+          "sample_id": "STR-V2-0012/S-0276",
+          "contract": "tianqin:KQ.i@CZCE.SA",
+          "tf": "60m",
+          "dir": "short",
+          "anchor_ts": 1785157200,
+          "role": "covered_by_cascade_v3_rtg_missed_by_scurve_evo2_scale_and_s5_rearm",
+          "metrics": "At j=7709 (2026-07-27 21:00, MFE=+7.60A, MAE=-0.53A): CascadeV3_F1=CSV2_6_GRAND_120168_T3, RTG F1/F2 hit dj=0 (incubator CascV3 holding +4.79R short from 07-17 10:00), MA35 single_ma_s_fsm hits S4 SHALLOW_S at dj=-1; Evo2 missed because MA20 S5 gentle cruise (ub=0.40<0.85) reset on pullback and MA10 prior impulse ut_max=0.803<0.85."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0750",
+          "contract": "tianqin:KQ.i@SHFE.sp",
+          "tf": "5m",
+          "dir": "long",
+          "anchor_ts": 1795529700,
+          "role": "missed_positive_ma35_scurve_on_ma50_60_line",
+          "metrics": "At j=10610 (2026-11-24 22:15, MFE=+10.87A, MAE=-0.28A): MA50 (ub=+0.85) & MA60 (ub=+0.50) straight line+a2l support, MA35 shallow S (ub: +1.03 -> +0.05 -> +0.93) blocked in S2 SOLELY by dn_bars=13 < d_min=15 (floor(0.45*35)), and f=35 scale not scanned by Evo2 (V3b 20_35_60 hits dj=+1, CascV3 enters CS6 at dj=+1)."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0772",
+          "contract": "tianqin:KQ.i@SHFE.ag",
+          "tf": "s60m",
+          "dir": "long",
+          "json_dir_raw": "short (UI default mis-tag; true move LONG +4.70A / -0.07A; SHFE.ag excluded from D-81 trading pool)",
+          "anchor_ts": 1795770000,
+          "role": "covered_positive_5_10_20_ma20_rev_arc_ma5_s",
+          "metrics": "At j=2158 (2026-11-27 17:00): MA20 rev_arc POST_APEX_ACCEL + a2l, MA10 rising carrier with mild dip (ub 1.20->0.43->0.59, rho_v=0.361), MA5 SHALLOW_S S4 at dj=-3 (raw_scurve dj=-3,-2,0,1,2); Evo2 Tier_B (5_10_20) hits dj=-3 and V3b (5_10_20) hits dj=0."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0789",
+          "contract": "tianqin:CZCE.SA701",
+          "tf": "1d",
+          "dir": "short",
+          "anchor_ts": 1780531200,
+          "role": "covered_positive_10_20_35_with_ma5_valley_lead_deep_s_arch",
+          "metrics": "2026-05-19..06-05 short under MA20 line: MA5 valley (05-22 1240.8) leads MA10 valley (05-28 1249.1) by 4 bars, traces >35% bounce S-arch to 1265.8 (06-03, MA3 flips ut3=+0.33), then co-inflects on 06-04 (C=1236, ut5=+0.46, MA10 S4 ut10=+0.03->+0.28, Evo2 Tier_B 10_20_35 hit)."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0628",
+          "contract": "mt4:OILUSD",
+          "tf": "3m",
+          "dir": "short",
+          "anchor_ts": 1795165560,
+          "role": "covered_positive_10_20_35_inverted_lag_ma10_shallow_s_before_ma5_s",
+          "metrics": "At 17:03 (dj=-1) MA10 fires SHALLOW_S S4 first (ut10=+0.07->+0.25, Evo2 Tier_D_V4_G1 hit) while MA5 is still rising (ut5=-0.37, S3); 1 bar later at 17:06 (dj=0) MA5 fires its own S4 (ut5=+0.07->+0.63) syncing with MA10 (S5) and triggering MA10 second S4 at 17:12 (dj=+2)."
+        }
+      ]
+    },
+    "macro_rail_big_ma10_s_ma3x20_20261201": {
+      "description": "ZPJ 2026-12-01 3-sample cluster: 50/60 slender rail + 120/168 co-trending + big MA10 S-pullback crossing MA20 (capped at MA50/60) + MA3 re-crossing MA20 with MA5/MA10 aligned Good-K; breaking pre-swing extreme marks late exhaustion leg",
+      "added_at": "2026-12-01",
+      "items": [
+        {
+          "sample_id": "WIN:KQ.i@DCE.p:s120m_120m:2026-11-02_2100__2026-11-24_0900:short",
+          "contract": "tianqin:KQ.i@DCE.p",
+          "tf": "s120m & 120m",
+          "dir": "short",
+          "s_subwindow": "2026-11-06 09:00 ~ 2026-11-12 21:00",
+          "end_subwindow": "2026-11-13 21:00 ~ 2026-11-24 09:00",
+          "metrics": "s120m: u10<0 for 11b, rho_v=-0.753<-0.65, ma_ret=41.6%>=35%, MA10>MA20 for 6b (+1.44A), rebound H=9284 capped at MA50 (-0.03A) / MA60 (+0.72A); entry 11-18 09:00 C=8838 (120m: 11-17 10:00 C=9018, MFE +2.66R~+3.13R), breaks preLow 8661 on 11-19 then extends +3.47A to 8307 before V-bounce. Evo2 missed short and fired false Tier_B LONG at rebound top 11-13 20:00 (-1.04R)."
+        },
+        {
+          "sample_id": "WIN:SSE.000852:s120m:2026-10-13_0930__2026-11-23_1300:short",
+          "contract": "tianqin:SSE.000852 (IM 120m)",
+          "tf": "s120m & 120m",
+          "dir": "short",
+          "s_subwindow": "2026-10-29 13:00 ~ 2026-11-06 13:00",
+          "end_subwindow": "2026-11-12 09:30 ~ 2026-11-23 13:00",
+          "metrics": "s120m: u10<0 for 11b, rho_v=-0.435, ma_ret=20.3%, MA10>MA20 for 9b (+1.01A), rebound H=6723.8 inside 50/60 corridor (MA60 +0.37A unbreached); entry 11-13 13:00 C=6357.3 (MFE +2.46R; IM 120m 11-13 12:00 C=6259.1 MFE +2.70R~+3.40R), breaks preLow 6136.5 on 11-17 then runs 8 bars to 5542.0."
+        },
+        {
+          "sample_id": "WIN:SSE.000852:30m:2026-11-13_1330__2026-11-26_1430:short",
+          "contract": "tianqin:SSE.000852 (IM 30m)",
+          "tf": "30m",
+          "dir": "short",
+          "s_subwindow": "2026-11-20 10:30 ~ 2026-11-24 10:00",
+          "end_subwindow": "2026-11-24 09:30 ~ 2026-11-26 14:30",
+          "metrics": "30m: u10<0 for 6b, rho_v=-0.515, ma_ret=12.5%, MA10>MA20 for 1b (+0.18A), rebound H=5997.6 capped at MA50 (-0.22A) / MA60 (+0.70A); entry 11-25 10:30 C=5737.2 (5b stop MFE +3.05R; IM 30m C=5604.5 MFE +3.79R), breaks preLow 5542.0 on 11-25 14:30 then extends only +1.32A to 5455.6 before reversal. Evo2 fired false Tier_B LONG on 15m 11-24 09:30 (-1.00R)."
+        }
+      ]
+    },
+    "high_wr_tight_waist_and_cross_tf_4samples_20261201": {
+      "description": "ZPJ 2026-12-01 4-sample intake (S-0777~S-0780) for High-Win-Rate Single-Slot Sniper Route: Stage1->2 K-line tight waist coil compression, cross-TF isomorphism (s60m MA20-35-50 <-> s120m MA10-20), Open-stop counterexample, and non-orbit fast-climax exit",
+      "added_at": "2026-12-01",
+      "items": [
+        {
+          "sample_id": "STR-V2-0012/S-0777",
+          "contract": "tianqin:KQ.i@SHFE.sn",
+          "tf": "10m",
+          "dir": "long",
+          "anchor_ts": 1796136600,
+          "role": "covered_tight_waist_ma10_20_35_non_orbit_fast_climax_exit_and_open_stop_counterexample",
+          "metrics": "At j=8753 (2026-12-01 22:50): 6-bar tight waist [dj=-6..-1] mean_rng=0.70A (dj=-1 0.49A), u10 stays positive (+0.07) flat-flag; dj=0 Good-K (+0.53A, P=0.99) hits Evo2 Tier_A (10_20_35 dj=0 & 5_10_20 dj=-7), single_ma_s_fsm(10) S4, V3b(10_20_35), RTG F1/F2. Non-orbit (50<60): surges +3.03A in 2 big bars then dj=+3 -1.49A engulfing reverses to 312070 (pierces Open=312317 SL_Open=True, spares Low-1t=311968 SL_1b=False)."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0778",
+          "contract": "tianqin:KQ.i@SHFE.ni",
+          "tf": "s60m",
+          "dir": "long",
+          "anchor_ts": 1796134500,
+          "role": "cross_tf_isomorphic_ma20_35_50_scurve_paired_with_s0779",
+          "metrics": "At j=2405 (2026-12-01 22:15, MFE=+5.65A in 2b): MA20-35-50 S-curve (single_ma_s_fsm(20) S4 at dj=-1, single_ma_s_fsm(10) S4 at dj=0, V3b 20_35_60 at dj=-1); missed by Evo2 on s60m due to missing 20_35_50/60 triad (Evo2 hit 10m at 21:40)."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0779",
+          "contract": "tianqin:KQ.i@SHFE.ni",
+          "tf": "s120m",
+          "dir": "long",
+          "anchor_ts": 1796123700,
+          "role": "extreme_tight_waist_ma10_20_scurve_paired_with_s0778",
+          "metrics": "At j=1202 (2026-12-01 19:15, MFE=+2.79A in 1b): Waist [dj=-8..-1] mean_rng=0.65A, mean_body=0.16A, u10 min=+0.02; dj=0 Good-K (+1.01A) hits single_ma_s_fsm(5 & 10) S4 and V3b(5_10_20 & 10_20_35) at dj=0; missed by Evo2 due to outer MA35/50/60 still slightly negative (-0.11..-0.29) and flat-flag u10."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0780",
+          "contract": "tianqin:SHFE.sp2701",
+          "tf": "5m",
+          "dir": "long",
+          "anchor_ts": 1796160300,
+          "role": "ma20_35_50_5m_scurve_low_snr_tick_caution",
+          "metrics": "At j=10174 (2026-12-02 05:25, MFE=+2.71A, MAE=-0.23A in 13b): single_ma_s_fsm(20) S4 at dj=-4, V3b(20_35_60) at dj=-5, dj=-1 tight 0.45A pause, dj=0 +1.13A Good-K sweeps MA3/5/10/20; ATR14=4.43t (8.86 pts) highlights need for >=8~10t valley stop over 5t single-bar stop."
+        }
+      ]
+    },
+    "two_ma_scurve_goodk_cotrigger_and_horizon_batch_20261201": {
+      "description": "ZPJ 2026-12-01 batch2 intake (S-0781/0782, S-0784/0783, S-0785, S-0786, S-0787/0788 + live_KQ_i_SHFE_sn_10m_1795516800_short): 2-MA S-curves (5-10, 10-20, 20-35) co-triggered with K1/ConsecK/TB2 Good-K when outer MAs are unaligned (fast exit on ext20>=2A + PK5/MA3 stall) vs multi-rail grand cascade (50-60 + 20-35 + 168/300/600 long hold)",
+      "added_at": "2026-12-01",
+      "items": [
+        {
+          "sample_id": "STR-V2-0012/S-0781",
+          "paired_goodk_id": "STR-V2-0010/S-0782",
+          "contract": "mt4:OILUSD",
+          "tf": "60m",
+          "dir": "long",
+          "anchor_ts": 1796126400,
+          "scale_bucket": "5_10",
+          "role": "missed_by_evo2_2ma_5_10_s3_with_k1_wick_absorb_cotrigger",
+          "metrics": "2026-12-01 12:00 (C=83.943): MA10 in S1_LINE_IMPULSE (u10=+0.21), MA5 in S3_PRE_TURN_ARC2 at dj=0 (u5: -0.14 -> -0.06, S4 at dj=+1) + K1_WickAbsorb (P_dir=0.92, body=+0.72A, crosses MA3/5/10/35); dj=+2 surges +1.60A to 85.223. Evo2_v2 missed (outer MA20/50/60 not aligned); V3b(5_10_20) hit dj=+1."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0784",
+          "paired_goodk_id": "STR-V2-0010/S-0783",
+          "contract": "mt4:OILUSD",
+          "tf": "120m",
+          "dir": "long",
+          "anchor_ts": 1795593600,
+          "scale_bucket": "5_10",
+          "exit_window": "2026-11-25 22:00 ~ 2026-11-26 02:00",
+          "role": "missed_by_evo2_2ma_5_10_with_k1_strongbody_and_fast_stall_exit",
+          "metrics": "2026-11-25 08:00 (C=82.013): MA10 in S1 (u10=+0.12) + K1_StrongBody/TB2_SweepReclaim (body=+1.15A, P_dir=0.97, crosses MA3/5/10/20/35); single_ma_s_fsm(5) reset on dj=-3 shakeout (ma_ret=0.33), V3b hit dj=+2, Evo2 missed. Exit window dj=+7..+9 (84.753~84.532, ext20=3.05A): rng shrinks to 0.27A, brkPK5=True, u3=-0.09<=0<u5=+0.23."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0785",
+          "contract": "mt4:OILUSD",
+          "tf": "60m",
+          "dir": "short",
+          "anchor_ts": 1796061600,
+          "scale_bucket": "20_35",
+          "exit_window": "2026-11-30 20:00 ~ 2026-12-01 01:00",
+          "role": "missed_by_evo2_20_35_scurve_2x_isomorphic_with_s0786",
+          "metrics": "2026-11-30 18:00 (C=83.703): MA35 in S1 (u35=+0.11), MA20 S3 at dj=0 -> S4 at dj=+1 (V3c 20_35_60 dj=+1) + ConsecK_5B at dj=0; Evo2 missed (unmounted 20-35). Exit window 11-30 20:00~12-01 01:00 (ext20=2.05A, 4 stalling bars L=82.502, brkPK5=True, u3 +0.59->+0.01) right before -1.36A V-reversal to 84.223."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0786",
+          "contract": "mt4:OILUSD",
+          "tf": "120m",
+          "dir": "short",
+          "anchor_ts": 1796054400,
+          "scale_bucket": "10_20",
+          "exit_window": "2026-11-30 20:00 ~ 2026-12-01 00:00",
+          "role": "10_20_scurve_2x_isomorphic_with_s0785",
+          "metrics": "2026-11-30 16:00 (C=84.073): MA20 in S1 (u20=+0.08), MA10 S3 at dj=0 -> S4 at dj=+1 (V3c 10_20_35 & midtrend_fast_s SMA10_GK hit dj=+1); Evo2 only fired premature 5_10_20 Tier_B at dj=-4. Exit window 11-30 20:00~12-01 00:00 (ext20=2.24A, 2 doji stalls rng=0.26A/0.45A + brkPK5=True) prior to 84.223 reversal."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0787",
+          "paired_goodk_id": "STR-V2-0010/S-0788",
+          "contract": "tianqin:KQ.i@SHFE.sn",
+          "tf": "60m",
+          "dir": "long",
+          "anchor_ts": 1795770000,
+          "scale_bucket": "5_10",
+          "exit_window": "2026-11-27 21:00 ~ 2026-11-27 22:00",
+          "role": "missed_by_evo2_and_v3_counter_macro_5_10_with_k1_strongbody",
+          "metrics": "2026-11-27 09:00 (C=295545): Counter macro (MA20..MA600 all above), MA10 in S1 (u10=+0.22), single_ma_s_fsm(5) aborted at dj=-1 due to ma_ret>=0.35 on tight 0.27A pause so Evo2 & V3 missed; K1_StrongBody & ConsecK_4B hit dj=0 (body=+1.35A, P=1.00). Surges +3.22A to 314075; exit 21:00~22:00 (ext20=3.97A, brkPK5=True, 22:00 -0.78A drops u3 to +0.01<u5=+0.32)."
+        },
+        {
+          "sample_id": "live_KQ_i_SHFE_sn_10m_1795516800_short",
+          "contract": "tianqin:KQ.i@SHFE.sn",
+          "tf": "10m",
+          "dir": "short",
+          "anchor_ts": 1795516800,
+          "scale_bucket": "50_60_and_20_35_and_168_300_600",
+          "role": "grand_rail_long_hold_contrast_benchmark",
+          "metrics": "2026-11-24 10:40 (C=314326, SL=316545): K1_StrongBody (P=0.94) + MA10/20 S1_LINE_IMPULSE + 50-60 slender rail + 20-35 orbit + MA168<MA300<MA600 grand cascade; shadow P-G10m/Single:10m held 84b to leg2_ma20_cross (282686) for +8.12R (MFE +16.86R, 1-lot +14.26R), proving multi-rail stacked trades must ride trend rather than scalp +0.38R."
+        },
+        {
+          "sample_id": "live_KQ_i_INE_sc_5m_1796133300_long",
+          "contract": "tianqin:KQ.i@INE.sc",
+          "tf": "5m",
+          "dir": "long",
+          "anchor_ts": 1796133300,
+          "scale_bucket": "5_10_inflight_curv_with_20_35_50_seq_arc",
+          "role": "missed_by_evo2_inflight_positive_slope_curv_reaccel_hit_by_zc510",
+          "metrics": "2026-12-01 13:55 (C=591.2, SL=589.4, R0=18t): u5 decelerated +0.69->+0.44->+0.32 without crossing 0 (rho_v=+0.46>0.22) then re-accelerated to +0.42 on MA20->MA35->MA50 sequential bottom arc; missed by Evo2_v2/single_ma_s_fsm, hit by ZC510 (+10.00R, MFE +11.94R)."
+        },
+        {
+          "sample_id": "live_KQ_i_INE_sc_5m_1796037600_long",
+          "contract": "tianqin:KQ.i@INE.sc",
+          "tf": "5m",
+          "dir": "long",
+          "anchor_ts": 1796037600,
+          "scale_bucket": "35_50_60_youth_b3b_with_20_35_50_60_seq_arc",
+          "role": "missed_by_evo2_hit_by_nr_p1_b3b_youth_rainbow",
+          "metrics": "2026-11-30 11:20 (C=584.7, SL=582.3, R0=24t): MA20(dj=-14)->MA35(dj=-10)->MA50(dj=-2)->MA60(dj=0) sequential bottom arc + Pool1 35-50-60 Youth (dip_ord<=1 & expand_5b) + B3B micro-pause above MA5/10; hit by NR-P1_B3B_X1d (MFE +3.25R), missed by Evo2_v2."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0790",
+          "contract": "tianqin:KQ.i@CZCE.SH",
+          "tf": "5m",
+          "dir": "short",
+          "anchor_ts": 1796205000,
+          "scale_bucket": "5_10",
+          "role": "hit_by_evo3_f1_f2_at_dj0_false_vetoed_in_v1_f3_by_same_scale_wqp_5_10",
+          "metrics": "2026-12-02 09:50 (C=1594.0, SL=1605.0, R0=11t, ATR=4.386): EVO3_v1 F1/F2 hit 5_10 at exact dj=0 (1594), while EVO3_v1 F3 was falsely vetoed by same-scale WQP(5,10) waist pinch (q_pre=-0.912, rr=0.328) despite healthy outer carrier WQP(10,20) (q_pre=+1.14, rr=1.00), TYV dip_ord=0 virgin youth vigor, and MA35 overarching dome arc (bsr35=13>bsr20=8, bsr10=9, bsr50=5, bsr60=6). Rescued cleanly in EVO3_v2."
+        }
+      ]
     }
   },
   "scale_pools_ref": {
@@ -1702,15 +1932,15 @@
     "scale_counts": {
       "5_10_20": {
         "covered_positives": 8,
-        "known_missed_positives": 12
+        "known_missed_positives": 13
       },
       "10_20_35": {
         "covered_positives": 18,
-        "known_missed_positives": 18
+        "known_missed_positives": 20
       },
       "20_35_50_and_macro_scales": {
         "covered_positives": 2,
-        "known_missed_positives": 7
+        "known_missed_positives": 9
       }
     },
     "hard_negatives_count": 49

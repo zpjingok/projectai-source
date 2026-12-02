@@ -95,3 +95,15 @@
 
 - **白话含义**：填补 `single_k`（卡单棒强实体/极小前影）与 `consec_k`（只扫 `3~6` 根）之间的空白；前一根实打实诱空/诱多，下一根刺破前高/前低扫掉止损后深幅收回，夺回控制权。
 - **判错边界**：放在均线缠绕无方向的 `MX_CHOP` 箱体内部时容易来回互吞打脸，须作为**前提条件分支**（配合 `W_PULLBACK` / `W_TREND`）或逆势离场警示（`bad_k`）使用。
+
+
+---
+
+## `pullback_goodk_seq_v1`（[`pullback_goodk_seq_v1.py`](pullback_goodk_seq_v1.py) · 2026-11-30 新增）
+
+1. **前序回调实体序列四态（`pbk_state[t]`）**：回溯触发棒 $t$ 前连续非爆发柱 $k = t-1, \dots, t-m$（$b_{\text{dir}}(k) < 0.30$，$m \le 8$），记逆势实体 $b_{\text{cnt}}(k) = \max(0, -b_{\text{dir}}(k))$：
+   - `PBK_9_EXPANDING_VETO (9)`：$m \ge 2 \land b_{\text{cnt}}(t-1) > b_{\text{cnt}}(t-2) \land b_{\text{cnt}}(t-1) \ge 0.40$（末棒逆势放大否决态）；
+   - `PBK_2_SHRUNK_EXHAUST (2)`：非 `9`，$m \ge 3$，逆势实体最小二乘斜率 $< 0$ 且 $b_{\text{cnt}}(t-1) \le 0.35$（多棒缩体衰竭）；
+   - `PBK_1_CRISP_PAUSE (1)`：非 `9`，$1 \le m \le 2$ 且 $\max b_{\text{cnt}} < 0.85$（1~2 棒利落浅顿）；
+   - `PBK_0_NEUTRAL (0)`：其余状态。
+2. **不截断母线极值的 3~5 根三法中继盒（`relay_3to5b_hit[t]`, `relay_span[t]`）**：按最长跨度优先 $w \in \{5, 4, 3\}$（$s = t - w + 1$）匹配强母线（$b_{\text{dir}}(s) \ge 0.65 \land \text{body\_ratio}(s) \ge 0.48$）+ 母线内收敛停顿柱（不破 $E_s^{(\sigma)} - 0.10\text{ATR}$ 且 $b_{\text{cnt}} \le 0.65$）+ 顺向确认柱（$b_{\text{dir}}(t) \ge 0.30 \land P_{\text{dir}}(t,\sigma) \ge 0.72 \land \forall k \in [s+1,t-1]: \sigma(C_t - C_k) > 0$），完整保留母线极值止损跨度 $w^*$。

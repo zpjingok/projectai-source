@@ -436,7 +436,7 @@
       const netR = Number(st?.forward_net_r || 0);
       const net2tR = Number(st?.forward_net_2t_r || 0);
       return `<tr>
-        <td><b>${esc(st?.label || sid)}</b> <span class="pl-zh">(${esc(sid)})</span></td>
+        <td title="${esc(st?.label || sid)}"><b>${esc(sid)}</b></td>
         <td>${esc(st?.start_date || '—')}</td>
         <td>${esc(Array.isArray(st?.timeframes) ? st.timeframes.join(',') : '—')}</td>
         <td>${esc(st?.exit_scheme || '—')}</td>
@@ -458,7 +458,7 @@
           const r2t = s.result?.net_2t_r ?? s.model?.net_2t_r;
           const reason = status === 'open' ? (s.model?.reason === 'pending_open' ? '待成交' : '持仓中') : (exitName(s.model?.reason)[1] || exitName(s.model?.reason)[0]);
           return `<tr>
-            <td>${esc(s.label || s.strategy_id || '—')}</td>
+            <td title="${esc(s.label || '')}">${esc(s.strategy_id || s.label || '—')}</td>
             <td>${esc(shortSymbol(s.symbol))}</td>
             <td>${esc(s.micro_tf || '—')}</td>
             <td><span class="mr-dir ${isLong ? 'long' : 'short'}">${isLong ? '多' : '空'}</span></td>
@@ -636,7 +636,7 @@
             ${sortTh('roll_net_2t_r', '滚动历史 扣2跳净R（已平）')}
           </tr></thead><tbody data-pl-ov-tbody="1">
           ${shownIncRows.map(x => `<tr class="pl-strategy-row ${selectedStrategy === x.strategyKey ? 'active' : ''}" data-pl-strategy="${esc(x.strategyKey)}">
-            <td><button type="button" class="pl-link pl-strat-btn" data-pl-strategy="${esc(x.strategyKey)}">${selectedStrategy === x.strategyKey ? '▶ ' : ''}<b>${esc(x.label)}</b></button> ${kindBadge(x.signal_kind)} <span class="pl-zh">(${esc(x.id)})</span></td>
+            <td title="${esc(x.label)}"><button type="button" class="pl-link pl-strat-btn" data-pl-strategy="${esc(x.strategyKey)}">${selectedStrategy === x.strategyKey ? '▶ ' : ''}<b>${esc(x.id)}</b></button> ${kindBadge(x.signal_kind)}</td>
             <td>${esc(x.start_date)}</td>
             <td class="pl-desc-cell">${esc(x.timeframes)}</td>
             <td><code>${esc(x.exit_scheme)}</code></td>
@@ -766,14 +766,14 @@
 
     const selectedLabel = selectedStrategy === '__main__'
       ? 'Run48 主模型（原账本）'
-      : (activeIsInc ? (incSelectedMeta?.label || selectedStrategy.slice(4)) : selectedStrategy);
+      : (activeIsInc ? selectedStrategy.slice(4) : selectedStrategy);
     const selectedDesc = selectedStrategy === '__main__'
       ? `run ${esc(mv.run)} · ${esc(mv.entry_mode)} + ${esc(mv.sideways_filter)} + ${esc(mv.exit_mode)} + ${esc(mv.position_mode)}`
       : activeIsInc
         ? `🧪 预备役 (${esc(selectedStrategy.slice(4))}) · 上线 ${esc(incSelectedMeta?.start_date || '—')} · ${esc(incSelectedMeta?.exit_scheme || '—')} · ${esc(Array.isArray(incSelectedMeta?.timeframes) ? incSelectedMeta.timeframes.join(',') : '—')}`
         : esc(lbMap.get(selectedStrategy)?.desc || `${selectedStrategy} 独立账本`);
     const incSelectGroup = (incSummary.overviewRows || []).length
-      ? `<optgroup label="🧪 预备役策略">${incSummary.overviewRows.map(x => `<option value="${esc(x.strategyKey)}" ${x.strategyKey === selectedStrategy ? 'selected' : ''}>${esc(x.label)} (${esc(x.id)})</option>`).join('')}</optgroup>`
+      ? `<optgroup label="🧪 预备役策略">${incSummary.overviewRows.map(x => `<option value="${esc(x.strategyKey)}" ${x.strategyKey === selectedStrategy ? 'selected' : ''}>${esc(x.id)}</option>`).join('')}</optgroup>`
       : '';
 
     const openTitleExtra = !detailsEnabled && totalOpenCount > openRows.length

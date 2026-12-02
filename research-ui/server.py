@@ -26,6 +26,7 @@ import live_monitor_bridge
 import model_review
 import dynamic_pools
 import favorites
+import triage_pool
 
 # The adapter validates source versions before returning a dataset.  Once that
 # validation has happened, reuse the encoded response for the same immutable
@@ -298,25 +299,61 @@ def _cached_ledger():
 
 
 _INCUBATOR_SIGNALS_CACHE = {}
+_INCUBATOR_SIGNALS_LOCK = threading.Lock()
 _INCUBATOR_EMPTY = {"schema": "incubator_signals_index/v1", "updated_at": None, "strategies": [], "signals": []}
 
 
 def _cached_incubator_signals():
-    path = PROJECT / "live_monitor" / "state" / "incubator" / "signals_index.json"
-    try:
-        st = path.stat()
-        token = (st.st_mtime_ns, st.st_size)
-    except OSError:
-        return _INCUBATOR_EMPTY
-    key = str(path)
-    hit = _INCUBATOR_SIGNALS_CACHE.get(key)
-    if hit and hit[0] == token:
-        return hit[1]
-    value = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(value, dict):
-        value = dict(_INCUBATOR_EMPTY)
-    _INCUBATOR_SIGNALS_CACHE[key] = (token, value)
-    return value
+    monitor = PROJECT / "live_monitor"
+    state_dir = monitor / "state" / "incubator"
+    plugins = monitor / "incubator" / "strategies"
+    with _INCUBATOR_SIGNALS_LOCK:
+        # The monitor index describes its last evaluation batch. Individual
+        # ledgers also preserve the latest saved signals for unscheduled tracks.
+        use_ledgers = plugins.is_dir()
+        paths = (
+            [state_dir / f"{p.stem}.json" for p in sorted(plugins.glob("*.py"))
+             if not p.name.startswith("_") and p.is_file()]
+            if use_ledgers else [state_dir / "signals_index.json"]
+        )
+        versions = []
+        for path in paths:
+            try:
+                st = path.stat()
+            except FileNotFoundError:
+                continue
+            versions.append((path, st.st_ino, st.st_mtime_ns, st.st_size))
+        token = (use_ledgers, tuple(versions))
+        hit = _INCUBATOR_SIGNALS_CACHE.get(state_dir)
+        if hit and hit[0] == token:
+            return hit[1]
+
+        payload = dict(_INCUBATOR_EMPTY, strategies=[], signals=[])
+        for path, *_ in versions:
+            try:
+                value = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(value, dict):
+                continue
+            if not use_ledgers:
+                payload = value
+                break
+            summary = value.get("summary")
+            signals = value.get("signals")
+            if not isinstance(summary, dict) or summary.get("id") != path.stem or not isinstance(signals, list):
+                continue
+            updated_at = value.get("updated_at")
+            payload["strategies"].append(dict(summary, updated_at=updated_at))
+            payload["signals"].extend(signals)
+            if updated_at and updated_at > (payload["updated_at"] or ""):
+                payload["updated_at"] = updated_at
+        if use_ledgers:
+            payload["signals"].sort(key=lambda s: (
+                -s["signal_time"], s["strategy_id"], s["symbol"], s["micro_tf"]
+            ))
+        _INCUBATOR_SIGNALS_CACHE[state_dir] = (token, payload)
+        return payload
 
 
 def _stat_token(path):
@@ -1023,6 +1060,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not resolved.is_file() or not resolved.is_relative_to(allowed_root.resolve()): self.send({"error":"not_found"},404); return
                 raw=resolved.read_bytes(); self.send_response(200); self.send_header("Content-Type",mimetypes.guess_type(str(resolved))[0] or "application/octet-stream"); self.send_header("Content-Length",str(len(raw))); self.send_header("Cache-Control","no-cache, no-store, must-revalidate"); self.send_header("Pragma","no-cache"); self.end_headers(); self.wfile.write(raw); return
             if u.path=="/api/favorites": self.send({"items":favorites.list_for_api(self.store)}); return
+            if u.path=="/api/triage-pool": self.send(triage_pool.list_pool(PROJECT)); return
             if u.path=="/api/catalog":
                 ma=[{"period":p,"color":c,"width":w} for p,c,w in zip(MA_PERIODS,MA_COLORS,MA_WIDTHS)]
                 self.send({"contracts":contracts(PROJECT),"timeframes":[{"id":x,"label":PERIOD_LABELS[x]} for x in PERIODS],"ma":ma}); return
@@ -1263,6 +1301,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(raw)))
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers(); self.wfile.write(raw); return
+            if u.path=="/api/triage-pool":
+                item, created = triage_pool.upsert_item(PROJECT, b)
+                self.send({"item": item, "created": created, "pool": triage_pool.list_pool(PROJECT)}, 201 if created else 200); return
             if u.path=="/api/tianqin-scope":
                 self.send(tianqin_scope.save(b)); return
             if len(parts)==5 and parts[:3]==["api","live-monitor","signals"] and parts[4]=="save-reviewed-sample": self.send(live_monitor_bridge.save_reviewed_sample(PROJECT,self.store,parts[3],b,bind_strategy_context,enrich_sample),201); return
@@ -1471,6 +1512,9 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("expected_folder_path must be a string")
             else:
                 b={}
+            if len(parts)==3 and parts[:2]==["api","triage-pool"]:
+                removed = triage_pool.delete_item(PROJECT, parts[2])
+                self.send({"deleted": removed, "pool": triage_pool.list_pool(PROJECT)}); return
             if len(parts)==3 and parts[:2]==["api","strategies"]:
                 result=self.matching().delete_strategy(parts[2],delete_folder=b.get("delete_folder",False),expected_folder_path=b.get("expected_folder_path"))
                 self.send({"deleted":True,**result}); return

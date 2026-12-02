@@ -107,6 +107,22 @@
       "dir": "short",
       "blocked_reason": "fast_s_v1_missed_decel_only_5_10_wave_at_1330_while_fs3_gated_out_rtg_f1_in_early_t1",
       "note": "ZPJ 2026-11-28 点名：11-17 21:00~11-18 11:00 期间 g5_10 先扩张至 +0.79 ATR(09:00) 再连续 4 根收口至 +0.40 ATR(11:00, dMA3=+13.0 翻正)，但 dMA5 全程为负(-28.8 -> -6.2 -> -10.0)未过零轴，故 midtrend_fast_s_v1 在 13:30(i=8405, O=19223, H=19286 探 MA20=19287.8, C=19078, P_dir=1.00) 零触发；原子 rail_touch_goodk_v1 的 F1/F2(raw)/F3 均在 13:30 当根命中(SL=19291, R0=213, MFE=+2.92R)，但 FS3_Core 因 st=3(Early_T1) 只挂 FastS 未挂 RTG_F1 而漏单。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@DCE.p:s240m_and_IM_60m:20261201_deep_2035_pocket_g10_20_slight_inversion",
+      "contract": "KQ.i@DCE.p (s240m) & KQ.i@CFFEX.IM (60m)",
+      "tf": "s240m & 60m",
+      "dir": "short",
+      "blocked_reason": "rtg_f1_requires_strict_ma10_lt_ma20_and_rtg_f2_caps_ext_at_ma20_025atr_missing_deep_ma20_35_pocket_reclaim",
+      "note": "ZPJ 2026-12-01 放大 2x TF 对照发现：SSE s60m (11-25 10:30/13:00) 与 SSE s240m (11-13 09:30) 因 g10_20>0 已被 RTG_F1 当根命中；但 DCE.p s240m (10-28 21:00~11-16 21:00, H=9284 探至 MA35 下方 0.13A 不破, 20-35A=+1.60A T2.5 稳固) 与原生 IM 60m (11-25 10:00~13:00) 因夹角驻留 5~7 根将 MA10 轻拽至 MA20 反侧（g10_20 = -0.28A ~ -0.69A），在 11-18 09:00 (C=8830) 与 11-25 13:00 (C=5435.6) 大阴重夺 MA10/20 时被 RTG_F1 的 g10_20>0 与 RTG_F2 的 d_ext_20>=-0.25A 漏检。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@DCE.jm:15m:2026-11-17_2100__2026-11-18_1045:short",
+      "contract": "KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "short",
+      "blocked_reason": "unbuilt_5060_plus_2035_dual_rail_pocket_sma3_cross_sma5_trigger",
+      "note": "ZPJ 2026-12-01 点名高胜率候选策略：50-60空头细轨(g50_60=-0.20~-1.15A) + 20-35平行轨道(g20_35=-1.16~-2.44A)同向加速，22:30~10:30反抽至H=1355.7(探MA20=1359.2未破，SMA3>SMA5)，10:45(C=1344.1)纯SMA3(1347.4)下穿SMA5(1349.0)且C<SMA10入空，13:30砸至1322.9(+1.75R)。"
     }
   ],
   "hard_negative_samples": [

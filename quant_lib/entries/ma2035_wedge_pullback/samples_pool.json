@@ -236,6 +236,16 @@
       "v2_covered": true,
       "w2_hit_ts": "2026-11-20 17:40",
       "note": "MT4 5m long; MA20x35 (16:50) -> first wedge pullback -> MA3x5 cross at 17:40 (idx=119847, co-triggers with Evo2 TIER_B 10_20_35 at 17:35); plus mid-trend second pullback at 19:15 (idx=119866, 28b after cross, u35_streak=38b, r2_35=0.98, sd*(M3-M10)=-0.53ATR)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0791",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "10m",
+      "dir": "long",
+      "role": "native_ma2035_first_wedge_dir_candle_confirm",
+      "v2_covered": false,
+      "w2_hit_ts": "2026-12-02 11:20 (v1/V2A/V2C idx=8768 dj=-1) | 2026-12-02 13:30 (V2B idx=8769 dj=0)",
+      "note": "MA20x35 18b prior (12-01 22:20); MA35 smooth steady bend (u35_streak=27b, r2_35_12=0.984, r2_35_20=0.988), MA20 same-way (u20=+0.06..+0.16), price dipped into wedge holding MA35 (dip20=-0.99ATR, dip35=+0.29ATR). 11:20 crossed MA3x5 on bear bar (body=-0.17ATR, sd*(M3-M10)=-0.66ATR); V2B held cross_armed to confirm exact mjt=13:30 bull bar (body=+1.40ATR, sd*(M3-M10)=+0.08ATR, dj=0). Evo2 missed this pullback (only hit -10b earlier at 09:40). Post-MJT (8b avail): MFE=+6.57ATR, MAE=-0.16ATR, R3_CLIMAX_DETACH @+4..+7b."
     }
   ],
   "covered_by_locked_v2_base": [

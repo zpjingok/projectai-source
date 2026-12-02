@@ -237,7 +237,7 @@
     return '<div data-tag-sample="' + esc(sample.id) + '" class="sample-pick' + (on ? ' picked' : '') + '"><span class="sample-pick-box" data-pick="' + esc(sample.id) + '" title="勾选以复制路径"><input type="checkbox" tabindex="-1" aria-label="选择 ' + esc(sample.id) + '"' + (on ? ' checked' : '') + '></span>' + html + '</div>';
   }
 
-  const TF_ORDER = ['1m', '3m', '5m', '10m', '15m', '30m', 's30m', '60m', 's60m', '120m', 's120m', '240m', '1d', '2d', '4d', '5d', '8d', '20d', '1w', '2w', '1mo'];
+  const TF_ORDER = ['1m', '3m', '5m', '10m', '15m', '30m', 's30m', '60m', 's60m', '120m', 's120m', '240m', 's240m', '1d', '2d', '4d', '5d', '8d', '20d', '1w', '2w', '1mo'];
   const tfRank = tf => { const i = TF_ORDER.indexOf(String(tf || '')); return i < 0 ? -1 : i; };
   function eventKeyOf(strategy, x) {
     if (root.EvolutionEvent?.eventKey) return root.EvolutionEvent.eventKey(x, strategy.id);

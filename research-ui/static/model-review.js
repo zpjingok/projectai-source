@@ -34,7 +34,7 @@
     // P6: re-marked entry per card (R), filing choices per card, Esc backup for ⌘Z, help / ledger panels
     remark: {}, file: {}, escBackup: null, helpOpen: false, strategies: null, remarkArmed: false,
     ledgerRows: [], ledgerBySignal: {}, showPos: false, ledgerPage: false, ledgerData: null, ledgerError: null };
-  const TF_SEC = { '1m': 60, '3m': 180, '5m': 300, '10m': 600, '15m': 900, '30m': 1800, '60m': 3600, '120m': 7200, '240m': 14400, '1d': 86400, '2d': 172800, '4d': 345600, '5d': 432000, '8d': 691200, '20d': 1728000, '1w': 604800, 's30m': 1800, 's60m': 3600, 's120m': 7200 };
+  const TF_SEC = { '1m': 60, '3m': 180, '5m': 300, '10m': 600, '15m': 900, '30m': 1800, '60m': 3600, '120m': 7200, '240m': 14400, '1d': 86400, '2d': 172800, '4d': 345600, '5d': 432000, '8d': 691200, '20d': 1728000, '1w': 604800, 's30m': 1800, 's60m': 3600, 's120m': 7200, 's240m': 14400 };
 
   const $ = id => document.getElementById(id);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -280,7 +280,7 @@
       </div>
       ${state.queueTab === 'view' && state.researchQueues?.length ? `<select id="mrQueueSelect" class="mr-queue-select" aria-label="队列来源" data-mr-queue><option value="live" ${!isResearchQueue() ? 'selected' : ''}>视图</option>${state.researchQueues.map(q => `<option value="${esc(q.id)}" ${state.queueSource === q.id ? 'selected' : ''}>🔬 ${esc(q.title || q.id)} (${q.count})</option>`).join('')}</select>` : ''}
       ${state.queueTab === 'shadow' ? `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option>${strategyNames().map(name => `<option value="${esc(name)}" ${f.track === name ? 'selected' : ''}>${esc(name)} (${countTrk(name)})</option>`).join('')}</select>` : ''}
-      ${isInc ? (() => { const inc = root.IncubatorSignalsUI?.getStrategies?.() || []; return `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择预备役策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部预备役 (${inc.length})</option>${inc.map(st => `<option value="${esc(st.id)}" ${f.track === st.id ? 'selected' : ''}>${esc(st.label || st.id)} (${countTrk(st.id)})</option>`).join('')}</select>`; })() : ''}
+      ${isInc ? (() => { const inc = root.IncubatorSignalsUI?.getStrategies?.() || []; return `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择预备役策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部预备役 (${inc.length})</option>${inc.map(st => `<option value="${esc(st.id)}" ${f.track === st.id ? 'selected' : ''}>${esc(st.id)} (${countTrk(st.id)})</option>`).join('')}</select>`; })() : ''}
       <div class="mr-seg">${seg('win', '3d', '3d', countWin('3d'))}${seg('win', '7d', '7d', countWin('7d'))}${seg('win', '14d', '14d', countWin('14d'))}${seg('win', '30d', '30d', countWin('30d'))}${seg('win', 'all', '全部', countWin('all'))}</div>
       ${isInc ? '' : `<div class="mr-seg">${seg('status', 'todo', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', '已评/注', count(c => c.status === 'noted'))}${seg('status', 'judged', '📌疑问', count(c => c.status === 'judged'))}${seg('status', 'all', '全部', null)}</div>`}
       <div class="mr-filter-row">
@@ -309,7 +309,7 @@
         const symLabel = shortName(sig.name) || String(sig.symbol || '').replace('KQ.i@', '');
         list += `<button type="button" class="mr-row ${sig.id === state.curIncId ? 'active' : ''}" data-mr-inc-sig="${esc(sig.id)}">
           <span class="mr-time">${esc(wallDt(sig.signal_time).slice(11))}</span>
-          <span class="mr-name"><b>${esc(symLabel)}</b> ${dirTag(sig.direction)}<br><span class="mr-pair"><span class="mr-strat-tag">${esc(badge + (sig.label || sig.strategy_id || '预备役'))}</span> <span class="mr-pair-tf">${esc(tf)}</span></span></span>
+          <span class="mr-name"><b>${esc(symLabel)}</b> ${dirTag(sig.direction)}<br><span class="mr-pair"><span class="mr-strat-tag" title="${esc(sig.label || '')}">${esc(badge + (sig.strategy_id || sig.label || '预备役'))}</span> <span class="mr-pair-tf">${esc(tf)}</span></span></span>
           <span class="mr-state"></span></button>`;
       }
       if (!incRows.length) list += `<div class="empty-copy">${root.IncubatorSignalsUI?.state?.data ? '当前筛选下没有预备役信号' : '正在读取预备役信号…'}</div>`;
@@ -967,6 +967,7 @@
         <button type="button" class="secondary-btn mr-banner-save" data-mr-act="save-note" ${state.saving ? 'disabled' : ''} title="保存信号评价与备注">💾 保存</button>
       </div>`;
     root.FavoritesUI?.decorateBanner?.();
+    root.TriagePoolUI?.decorateBanner?.(state.card);
   }
 
   function renderSide() {
@@ -1170,21 +1171,22 @@
     const c = state.card, ui = root.ResearchUI || {};
     if (!c) return false;
     const cid = c.event?.contract_id, tf = c.event?.micro_tf, t = c.micro?.trigger_time, back = c.card_id;
-    if (!(await exit())) return false;
+    if (!(await exit({ restoreChart: !cid }))) return false;
     state.returnTo = back;
-    if (cid && ui.selectContract) await ui.selectContract(cid);
-    if (tf && ui.selectTimeframe) await ui.selectTimeframe(tf);
+    if (cid) {
+      if (await ui.selectContract(cid, { timeframe: tf }) === false) return false;
+    } else if (tf && await ui.selectTimeframe(tf) === false) return false;
     if (t != null) ui.jumpChartToTime?.(t);
     toast('已在研究台打开 ' + shortName(c.event?.name) + ' ' + (tf || '') + ' · 点左侧「信号」回到这张卡');
     return true;
   }
 
-  async function exit() {
+  async function exit({ restoreChart = true } = {}) {
     if (!state.on) return true;
     if (state.loadingId) { toast('信号正在载入，请稍候'); return false; }
     if (root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
     state.on = false; state.card = null; state.curId = null; state.inPlacePreview = false; state.drafts = {}; state.mainIsMicro = true; applyMode();
-    await root.ResearchUI?.exitModelReviewCard?.();
+    await root.ResearchUI?.exitModelReviewCard?.({ restoreChart });
     return true;
   }
 
@@ -1265,12 +1267,11 @@
             const ui = root.ResearchUI;
             const sym = String(sig.symbol || '').replace(/^tianqin:/i, '');
             const cid = sig.contract_id || (sym ? 'tianqin:' + sym : null);
-            if (cid && ui?.currentContractId?.() !== cid && ui?.selectContract) {
-              const ok = await ui.selectContract(cid);
-              if (ok === false) return;
-            }
             const tf = sig.micro_tf || sig.timeframe;
-            if (tf && ui?.currentTimeframe?.() !== tf && ui?.selectTimeframe) {
+            if (cid && ui?.currentContractId?.() !== cid && ui?.selectContract) {
+              const ok = await ui.selectContract(cid, { timeframe: tf });
+              if (ok === false) return;
+            } else if (tf && ui?.normalizeTimeframe?.(ui.currentTimeframe?.()) !== ui?.normalizeTimeframe?.(tf) && ui?.selectTimeframe) {
               const ok = await ui.selectTimeframe(tf);
               if (ok === false) return;
             }

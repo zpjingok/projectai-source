@@ -29,6 +29,41 @@
       "window_start": "2026-11-10",
       "window_end": "2026-11-17",
       "note": "多线空头成轨(10<20<35<50<60)中继回调衰竭序列：11-10~11-16 连续 5 根回调 K 线实体/ATR 由 +0.80(157pt) -> +0.78(159pt) -> +0.44(91pt) -> -0.11(-22pt) -> +0.08(+14pt 十字星) 逐步缩小，随后 11-17 饱满空头好 K(-1.02 ATR, -196pt) 叠加 MA3 拐头与 MA5 失速。"
+    },
+    {
+      "id": "STR-V2-0010/S-0782",
+      "paired_scurve_id": "STR-V2-0012/S-0781",
+      "contract": "mt4:OILUSD",
+      "tf": "60m",
+      "dir": "long",
+      "trigger_dt_wall": "2026-12-01 12:00",
+      "note": "single_k dj=0 精确命中 K1_WickAbsorb (P_dir=0.92, body=+0.72A, rng=1.32A, 穿MA3/5/10/35 拐MA3/35)，与 MA10(S1_LINE_IMPULSE) + MA5(S3_PRE_TURN_ARC2) 5-10 S弯同棒共振，次两根暴拉+1.60A至85.223。"
+    },
+    {
+      "id": "STR-V2-0010/S-0783",
+      "paired_scurve_id": "STR-V2-0012/S-0784",
+      "contract": "mt4:OILUSD",
+      "tf": "120m",
+      "dir": "long",
+      "trigger_dt_wall": "2026-11-25 08:00",
+      "note": "single_k + two_bar_k dj=0 双重精确命中 (K1_StrongBody P_dir=0.97 实体77% 幅1.5A + TB2_SweepReclaim，穿MA3/5/10/20/35 拐MA3/5/20)，配 MA10(S1_LINE_IMPULSE) 弥补单线 S5 洗盘重置，推升至 84.783 (+2.55A)。"
+    },
+    {
+      "id": "STR-V2-0010/S-0788",
+      "paired_scurve_id": "STR-V2-0012/S-0787",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "60m",
+      "dir": "long",
+      "trigger_dt_wall": "2026-11-27 09:00",
+      "note": "single_k + consec_k dj=0 双重精确命中 (K1_StrongBody P_dir=1.00 实体85% 幅1.6A + ConsecK_4B，穿MA3/5/10/20 拐MA3/5)，配 MA10(S1_LINE_IMPULSE u10=+0.22) 弥补 MA5 窄横盘 ma_ret>=0.35 漏检，5根拉升+3.22A至314075。"
+    },
+    {
+      "id": "live_KQ_i_SHFE_sn_10m_1795516800_short",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "short",
+      "trigger_dt_wall": "2026-11-24 10:40",
+      "note": "single_k dj=0 命中 K1_StrongBody (P_dir=0.94, 实体81%, 幅1.3A, 穿MA3/5 拐MA3)，叠加 50-60 细轨 + 20-35 轨道 + MA168<MA300<MA600 大趋势，持仓84根走出 MFE +16.86R (实收+8.12R)。"
     }
   ],
   "blocked_misses": [

@@ -137,7 +137,7 @@ vm.runInContext(incJs, ctx);
   assert.equal(ctx.IncubatorSignalsUI.previewOnChart(hits[0].id), true);
   assert.equal(bannerCleared, 1, 'clears stale in-place model review banner');
   assert.equal(overlay.card_id, hits[0].id);
-  assert.deepEqual(JSON.parse(JSON.stringify(overlay.strategies)), ['🧪 预备A']);
+  assert.deepEqual(JSON.parse(JSON.stringify(overlay.strategies)), ['🧪 cand_ma']);
 
   assert.equal(ctx.IncubatorSignalsUI.previewOnChart(hits[0].id), true);
   assert.equal(cleared, 1, 'second click clears in-place overlay');
@@ -229,7 +229,7 @@ vm.runInContext(incJs, ctx);
   assert.equal(ctx.IncubatorSignalsUI.previewOnChart(exitSig.id), true);
   assert.equal(overlay.signal_kind, 'exit_alert');
   assert.equal(overlay.note, exitSig.note);
-  assert.deepEqual(JSON.parse(JSON.stringify(overlay.strategies)), ['⚠️ TS极陡MA5失速离场']);
+  assert.deepEqual(JSON.parse(JSON.stringify(overlay.strategies)), ['⚠️ exit_ts_ma5_exhaust_v1']);
   assert.equal(ctx.IncubatorSignalsUI.previewOnChart(exitSig.id), true);
   assert.equal(overlay, null);
 

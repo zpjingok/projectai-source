@@ -1,0 +1,58 @@
+{
+  "branch": "exits/dualspeed_rail_fast_exit",
+  "schema": "samples_pool/v1",
+  "description": "1-Lot All-In / All-Out Dual-Speed Exit (Grand-Rail / SAC Runner Hold vs Local Burst Fast Harvest) cumulative sample pool (`D-77`).",
+  "source_runs": [
+    "2026-12-01_263_highwr_dualspeed_exit_pertf_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "live_KQ_i_SHFE_sn_10m_1795516800_short",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1795516800,
+      "role": "grand_rail_50_60_plus_20_35_must_not_scalp_early",
+      "note": "Promotes ever_grand_runner=True and rides 84 bars to +14.26R (1-lot) without premature 2.0 ATR scalp."
+    },
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796133300_long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796133300,
+      "role": "sac2_f2_wave12_runner_must_ride_fat_tail",
+      "note": "SAC2_F2 active at entry -> ever_grand_runner=True -> rides +10.00R trend."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0787",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "60m",
+      "dir": "long",
+      "anchor_ts": 1795770000,
+      "role": "counter_macro_local_5_10_burst_fast_harvest_2100_2200",
+      "note": "ever_grand_runner=False -> harvests surge at ext20=3.97A + brk_pk5 + u3<u5 in 21:00~22:00 window before giveback."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0607",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "long",
+      "role": "counter_macro_climax_stall_fast_harvest",
+      "note": "Counter-macro burst harvests before full retracement."
+    }
+  ],
+  "blocked_misses": [
+    {
+      "sample_id": "WIN:KQ.i@CZCE.SH:5m:2026-12-02_0950__2026-12-02_1010:short_exit",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1796205000,
+      "exit_window": "2026-12-02 09:55 ~ 2026-12-02 10:10",
+      "role": "grand_sac_sub2r_ma5_overtake_ma3_and_ma10_stall_missed_harvest",
+      "note": "EVO3/ICR/SCS_v2_F3 hit 09:50 short (C=1594, SL=1605/1603); MFE reached +1.27R/+1.56R at 10:10~10:30 (L=1580) then retraced to 1593. Because sac_w12=1 set is_grand=True (requiring MFE>=1.80R~2.00R to arm WQP/BE), all 5 policies missed 09:55~10:10 harvest despite MA3 braking (d2M3=+0.67/+2.00/+0.33) while MA5 overtook downward (dM5=-2.80/-3.60, d2M5=-0.80) and MA10 stalled from peak -2.70 to -1.50/-1.60."
+    }
+  ],
+  "hard_negatives": []
+}

@@ -40,14 +40,15 @@
     {"symbol": "KQ.i@SHFE.ru", "contract_id": "tianqin:KQ.i@SHFE.ru", "name": "天然橡胶加权指数"},
     {"symbol": "KQ.i@SHFE.sn", "contract_id": "tianqin:KQ.i@SHFE.sn", "name": "沪锡加权指数"},
     {"symbol": "KQ.i@SHFE.sp", "contract_id": "tianqin:KQ.i@SHFE.sp", "name": "纸浆加权指数"},
-    {"symbol": "KQ.i@SHFE.au", "contract_id": "tianqin:KQ.i@SHFE.au", "name": "沪金加权指数"},
-    {"symbol": "KQ.i@SHFE.ag", "contract_id": "tianqin:KQ.i@SHFE.ag", "name": "沪银加权指数"},
     {"symbol": "KQ.i@CFFEX.IM","contract_id": "tianqin:KQ.i@CFFEX.IM","name": "中证1000股指指数"}
   ],
-  "telegram_alert_strategies": [],
+  "telegram_alert_strategies": [
+    "NR-P1_B3B_X1d"
+  ],
+  "incubator_forward_additions": ["exit_parabolic_danger_k_v1"],
   "telegram_incubator_strategies": [
-    "cand_scurve_evo2_full_routed",
-    "cand_scurve_evo2_gold_ait_5m_2d"
+    "cand_scurve_evo2_full_routed_v2",
+    "cand_cascade_v3_p3_fs3_swing_60m_1d_v2"
   ],
   "target_strategy_id_for_review": "STR-V2-0012"
 }

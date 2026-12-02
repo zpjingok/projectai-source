@@ -140,12 +140,27 @@ def EXIT_FN(tr, bars, prep_micro, bars_by_tf, regime_ctx):
                 ("60m", "120m", "240m", "1d"),
                 "OrbitRail_ORX6_Baton",
             ),
+            "cand_cascade_v3_p3_fs3_swing_60m_1d_v2": (
+                ("60m", "120m", "240m", "1d"),
+                "OrbitRail_ORX6_Baton",
+            ),
+            "cand_highwr_routed_v2_x0_3m_1d": (
+                ("3m", "5m", "10m", "30m", "60m", "120m", "240m", "1d"),
+                "DualSpeedV3_X0_StepBE",
+            ),
+            "cand_highwr_evo3_ds4_3m_1d": (
+                ("3m", "5m", "10m", "30m", "60m", "120m", "240m", "1d"),
+                "DualSpeedV3_DS4_ProfitLock065",
+            ),
         }
         gated_modular_ids = {
             "cand_scurve_evo2_full_routed_v2",
             "cand_scurve_evo2_gold_ait_5m_2d_v2",
             "cand_cascade_v2_fs3_core_15m_1d",
             "cand_cascade_v2_p3_fs3_swing_60m_1d",
+            "cand_cascade_v3_p3_fs3_swing_60m_1d_v2",
+            "cand_highwr_routed_v2_x0_3m_1d",
+            "cand_highwr_evo3_ds4_3m_1d",
         }
         for mid in modular_specs:
             self.assertIn(mid, by_id)

@@ -107,7 +107,7 @@
       else if (isNone) lbl.textContent = '不显示';
       else if (selIds.length === 1) {
         const st = getStrategies().find(x => x && x.id === selIds[0]);
-        lbl.textContent = st?.label || selIds[0];
+        lbl.textContent = st?.id || selIds[0];
       } else {
         lbl.textContent = `已选 ${selIds.length} 个`;
       }
@@ -169,7 +169,7 @@
         html += `<div class="topbar-inc-group">${esc(label)}</div>`;
         for (const st of items) {
           const checked = isAll ? true : isNone ? false : set.has(st.id);
-          html += `<label class="topbar-inc-opt"><input type="checkbox" value="${esc(st.id)}"${checked ? ' checked' : ''}><span>${esc(st.label || st.id)}</span></label>`;
+          html += `<label class="topbar-inc-opt" title="${esc(st.label || st.id)}"><input type="checkbox" value="${esc(st.id)}"${checked ? ' checked' : ''}><span>${esc(st.id)}</span></label>`;
         }
       }
       menu.innerHTML = html;
@@ -231,6 +231,7 @@
 
     const cur = root.ResearchUI?.modelReviewCard?.();
     if (cur && cur.in_place && cur.card_id === sigId) {
+      root.TriagePoolUI?.setPreviewCard?.(null);
       return Boolean(root.ResearchUI?.clearModelReviewOverlayInPlace?.());
     }
 
@@ -249,7 +250,7 @@
       trigger_time: sig.signal_time,
       micro_tf: sig.micro_tf,
       direction: sig.direction,
-      strategies: [badgePrefix + (sig.label || sig.strategy_id || (isExitAlert ? '预备离场' : '预备役'))],
+      strategies: [badgePrefix + (sig.strategy_id || sig.label || (isExitAlert ? '预备离场' : '预备役'))],
       event: {
         id: sig.id,
         symbol: sig.symbol,
@@ -264,8 +265,12 @@
       model: sig.model || sig.result || null,
       result: sig.result || null,
       highlight_mas: inferHighlightMas(sig),
+      strategy_id: sig.strategy_id || '',
+      _triage_source: 'incubator',
     };
-    return Boolean(root.ResearchUI?.showModelReviewOverlayInPlace?.(card));
+    const shown = Boolean(root.ResearchUI?.showModelReviewOverlayInPlace?.(card));
+    if (shown) root.TriagePoolUI?.setPreviewCard?.(card);
+    return shown;
   }
 
   function restoreTogglePreference() {

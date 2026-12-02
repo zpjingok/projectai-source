@@ -82,9 +82,59 @@
       "scale_bucket": "50_60_and_120_168_dual_narrow_floor_plus_20_35_orbit",
       "role": "176b_dual_narrow_floor_trend_with_midtrend_5060_linear_micro_kiss",
       "note": "ZPJ 2026-11-27 点名兼具 50-60 与 120-168 窄带垫底及 20-35 轨道标杆（176 根慢底 + 64 根 20-35 轨道）：验证 120/168 稳态窄底（+0.82 ATR）在 50/60 直线极微粘合（-0.06 ATR, ER=1.000）期持续托压不断势。"
+    },
+    {
+      "sample_id": "WIN:KQ.i@DCE.p:s120m:2026-11-02_2100__2026-11-24_0900:short",
+      "contract": "KQ.i@DCE.p",
+      "tf": "s120m (120m)",
+      "dir": "short",
+      "window_chart_time": "2026-11-02 21:00 ~ 2026-11-24 09:00",
+      "scale_bucket": "50_60_and_120_168_slender_floor_holding_deep_ma10_s_rebound",
+      "role": "dual_slender_floor_capping_deep_ma10_s_before_ma3x20_resume",
+      "note": "ZPJ 2026-12-01 点名标杆 #1：50/60 细轨 F1 100% 激活（G~ [0.14,1.59]）、120/168 80.9% 激活；11-10~11-16 深反抽将 MA10 拽穿 MA20 达 6 根（+1.44A），最高价 9284 精准受阻于 MA50（-0.03A）与 MA60（+0.72A）细轨夹缝，11-17 21:00~11-18 09:00 MA3 重穿 MA20 顺势下杀破前低 8661 至 8307。"
+    },
+    {
+      "sample_id": "WIN:SSE.000852:s120m:2026-10-13_0930__2026-11-23_1300:short",
+      "contract": "SSE.000852",
+      "tf": "s120m (IM 120m)",
+      "dir": "short",
+      "window_chart_time": "2026-10-13 09:30 ~ 2026-11-23 13:00",
+      "scale_bucket": "50_60_and_120_168_slender_floor_holding_deep_ma10_s_rebound",
+      "role": "dual_slender_floor_capping_deep_ma10_s_before_ma3x20_resume",
+      "note": "ZPJ 2026-12-01 点名标杆 #2：50/60 F1 95.0% 激活、120/168 100.0% 激活；11-04~11-12 反抽使 MA10 上穿 MA20 达 9 根（+1.01A），最高价 6723.8 摸入 50/60 细轨夹缝（距 MA50 -0.65A、距 MA60 +0.37A 收盘零破 MA60），11-13 13:00 MA3 下穿 MA20 大阴好 K（6357.3）启动破前低 6136.5 跌至 5542.0。"
+    },
+    {
+      "sample_id": "WIN:SSE.000852:30m:2026-11-13_1330__2026-11-26_1430:short",
+      "contract": "SSE.000852",
+      "tf": "30m (IM 30m)",
+      "dir": "short",
+      "window_chart_time": "2026-11-13 13:30 ~ 2026-11-26 14:30",
+      "scale_bucket": "50_60_and_120_168_slender_floor_holding_deep_ma10_s_rebound",
+      "role": "dual_slender_floor_capping_deep_ma10_s_before_ma3x20_resume",
+      "note": "ZPJ 2026-12-01 点名标杆 #3：50/60 F1 88.0% 激活、120/168 后半 100% 共振；11-23~11-24 反抽最高 5997.6 舔 MA50（-0.22A）未破 MA60（+0.70A），MA10 微穿 MA20（+0.18A），11-25 10:30 MA3 重穿 MA20 好 K（5737.2）下杀破前低 5542.0 至 5455.6 后结束。"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0793",
+      "contract": "KQ.i@CZCE.OI",
+      "tf": "15m",
+      "dir": "long",
+      "window_chart_time": "2026-12-01 22:00 (ts=1796162400)",
+      "scale_bucket": "50_60_and_120_168_dual_floor_plus_102035_launch",
+      "role": "dual_floor_cruise_support_for_102035_relaunch",
+      "note": "50/60 (st=2, g=+0.40A)、60/120 (st=2)、120/168 (st=2, g=+1.53A) 全程稳态托底，上层 MA35 浅 S 弯、10-20 上穿 35 相对 50/60 加速（s5 比 s10/s50=2.55x, s20/s50=1.26x）。"
     }
   ],
-  "missed_or_blocked_samples": [],
+  "missed_or_blocked_samples": [
+    {
+      "sample_id": "STR-V2-0012/S-0792",
+      "contract": "KQ.i@DCE.p",
+      "tf": "3m",
+      "dir": "long",
+      "window_chart_time": "2026-12-02 13:57 (ts=1796219820)",
+      "scale_bucket": "50_60_micro_kiss_under_120_168_cruise",
+      "block_reason": "g50_60 = -0.10 ATR (M50=8743.4 < M60=8744.9) after shallow dip; twin_ma_floor(50,60) stayed st=0 until dj=+3 despite u50=+0.35 > 0, u60=+0.26 > 0 and 60/120 + 120/168 both at st=2."
+    }
+  ],
   "hard_negative_samples": [
     {
       "sample_id": "STR-V2-0015/pre_trend_chop_9boxes",

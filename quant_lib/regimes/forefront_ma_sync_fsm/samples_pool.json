@@ -57,6 +57,16 @@
       "scale": "10_20_35",
       "role": "sync_lead_clean_benchmark",
       "note": "dj=0: ut3=+0.73, ut5=+0.60, dv5=+1.54, ut10=+0.06, press5=0, shrink510=0, K2_DirReject=True"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0789",
+      "contract": "tianqin:CZCE.SA701",
+      "tf": "1d",
+      "dir": "short",
+      "scale": "10_20_35",
+      "added_at": "2026-12-01",
+      "role": "vanguard_ma5_deep_arch_valley_lead_then_co_apex_turn",
+      "note": "2026-05-19..06-05 under MA20 steady short rail (1294.9->1238.15): MA5 bottoms 4 bars ahead of MA10 (05-22 1240.8 vs 05-28 1249.1), traces deep bounce S-arch (>35% retrace to 1265.8 on 06-03 while MA3 flips bearish ut3=+0.33), then on 06-04 (C=1236) MA5 (ut5=+0.46) and MA10 (S4, ut10=+0.03->+0.28, Evo2 Tier_B 10_20_35) turn down simultaneously."
     }
   ],
   "desync_goodk_or_resync_cases": [
@@ -77,6 +87,16 @@
       "scale": "10_20_35",
       "role": "premature_desync_weakk_then_2bar_resync",
       "note": "Evo2 V2 triggers 1 bar early (dj=-1) on weak bar while ut5=-0.71, ut3=-0.22 (DESYNC_WEAKK); 2 bars later at dj=+1 (within J+-1 of ZPJ anchor) MA5 flips to ut5=+0.71, ut3=+1.40, dg510=+0.17, K2=True (causal resync_j = j+2)"
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0628",
+      "contract": "mt4:OILUSD",
+      "tf": "3m",
+      "dir": "short",
+      "scale": "10_20_35",
+      "added_at": "2026-12-01",
+      "role": "shallow_ma10_s4_first_then_1bar_ma5_s4_catchup_resync",
+      "note": "2026-11-20 17:03 (dj=-1, C=83.01): MA10 never flipped positive (ut10=+0.07->+0.25) so MA10 fires SHALLOW_S S4 1 bar BEFORE MA5 while MA5 is still rising (83.05->83.08, ut5=-0.37 in S3_PRE_TURN due to C[t]>C[t-5]=82.85); 1 bar later at 17:06 (dj=0, ZPJ main_judgment_time, C=82.93) MA5 completes its own S4 (ut5=+0.07->+0.63) syncing with MA10 (S5) & MA20 (S1)."
     }
   ],
   "hard_negatives": [

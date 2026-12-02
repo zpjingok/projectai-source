@@ -25,18 +25,20 @@
 | **正式影子账本**<br>（[`shadow_strategy_ledger.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/shadow_strategy_ledger.py) `#1~#26`） | **准实盘考场**：必须先通过研究与回测验收、写入 [`STRATEGY_ROSTER.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/knowledge/STRATEGY_ROSTER.md) 并钉死冻结日 | **严禁乱改**<br>（攒满 `30~50` 笔前向后统一裁判） | 检验冻结候选的真实前向净利、回撤与执行表现 |
 | **预备役日常监控观察轨**<br>（`Incubator Monitor` · 插件目录 [`live_monitor/incubator/strategies/`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/live_monitor/incubator/strategies/_template.py) + Workbench 原位 `🧪预备` 标签） | **日常孵化实验室**：专供还在打磨中的 `2MA`、`3MA`、`逆大线抢波段`、`危险阶段动态离场` 每日扫描近期行情；上线前仅做 `3~5` 张最小代码验真，取消强制多轮盲审，丢 `.py` 进 `strategies/` 即在工作台行情图直出靛蓝底色 `🧪预备` 标签（独立显示/隐藏开关，不占正式影子名额） | **随时自由迭代**<br>（不占正式影子名额、改完重跑即生效，移入 `_archive/` 即下线） | ① 盘中/盘后直接在 Workbench 行情图点 `🧪预备` 标签看入场/止损/平仓线；<br>② **过几天回头看事后走出来的真 K 线和模拟盈亏**（以真走势盈亏当裁判，弥补肉眼盲判偏差） |
 
-### 0.2 三桶定期复盘递归进化法（每周 / 每阶段集中迭代一次几何公式）
+### 0.2 两层只读 `ABCD+M` 自动体检与状态交叉进化协议（`D-81` · 零阈值穷举 · 零前向选参污染）
 
-```mermaid
-flowchart LR
-    M["日常同步汇总<br/>① 正式影子(#1~#26)实跑结果<br/>② 预备役日常监控近期信号(含事后真走势)"] --> B1["🟢 桶 1：真赢家（做对且走出利润）<br/>提炼『入场→演变→离场』共同几何特征<br/>改公式时设硬保护，绝不误杀"]
-    M --> B2["🔴 桶 2：真亏单 / 坐过山车回吐单<br/>定性病根：入场假形态(改入场模具拦掉)<br/>还是离场一刀切配错工种(改离场路由救回)"]
-    Z["ZPJ 盘中看图随手存的漏网好单<br/>(STR-V2-*，好但监控没报)"] --> B3["🟡 桶 3：漏掉的好单<br/>逐根排查被哪条旧条件(如SMA退窗伪影)卡死<br/>修通通用模具放行"]
-    B1 --> E["定期集中归纳升级一版零魔数几何公式<br/>升新版本号（如 v3 → v4）重新放回预备役监控验证"]
-    B2 --> E
-    B3 --> E
-    E --> M
-```
+- **工具入口**：[`quant_lib/diagnostics/auto_xray_abcd_v1.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/diagnostics/auto_xray_abcd_v1.py)（完整公式见 [`FORMULA.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/diagnostics/FORMULA.md)）。
+- **Layer 1（通用成交账本互斥完备五桶，`0.00R` 闭合对账，全局仅算 15 标准品种无 `au/ag`）**：
+  - `Bucket_D_FatTail`（`net_2t_r >= +4.00R` 或 `Top 5% & > +0.30R` 硬保护底座，新方案肥尾留存须 `>= 95%`）；
+  - `Bucket_A_InstantStop`（`<= -0.80R & MFE < +0.50R` 入场撞墙/假形态）；
+  - `Bucket_B_Giveback`（`MFE >= +2.50R & <= +0.30R` 大浮盈坐电梯回吐）；
+  - `Bucket_C_SlotZombie`（非 A/B/D，`bars_held >= 20 & MFE < +1.00R & <= +0.20R`，并核算 `Cap_FreeBE=8` 满槽拒单影子净 R `Blocked-Signal Shadow R`）；
+  - `Bucket_N_Normal`（其余已平仓单）；`Incubator` 严格按 `entry_ts >= START_DATE` 物理隔离真前向与 `900b` 滚窗；并报账户 `MAR_R`、去 Top 2 品种净 R（`ExTop2_R`）与 15 品种单品种中位数。
+- **零前视在途截面 `t*` 与 Layer 2 冻结状态交叉 + 外挂 `Bucket_M`**：
+  - 严禁在事后 `MFE` 最高点取数；仅在持仓存活收盘棒锁定首次触发，互斥拆为 **`T_CLOSE25`（收盘站稳 `>= +2.5R`）** 与 **`T_WICK25_REJ`（盘中 `>= +2.5R` 且收盘 `< +1.5R` 长影受阻）**（辅以 `+2.0R` 档与 `j+3/5/8` 早期点火）；
+  - `L2` 只读挂载 `quant_lib/regimes/` 已冻结离散状态输出固定「状态 × 五桶」交叉表，外挂 `Bucket_M` 静态对账 `samples_pool.json` 漏单池。
+- **前向防火墙与立项二元分流**：真前向结果只用于监控报警与淘汰差策略，严禁用于选参；I 类编码/数学机制缺陷允许 `N=1` 即修，II 类经验过滤/离场收紧须 `N >= 10~15` 或 `L2` 显著集中失血且同表对照温和动作（降仓/棘轮）vs 激进动作（硬拦/市价平）；预备役仅区分完整交易策略轨与纯识别/单刻度探针轨，**不设硬数量上限**。
+- **跨族统一日常暂存收件池（`triage_samples_pool.json` · 只收不改）**：日常看盘发现的好样本漏单、影子/预备役不合适信号统一暂存至 [`quant_lib/diagnostics/triage_samples_pool.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/diagnostics/triage_samples_pool.json)（支持 Workbench 信号浮条/顶栏「📥 暂存池」一键录入，或单开“收件对话”由 agent 只读查覆盖、归 `family` 族、写入并报数——**严禁在收件阶段改公式或跑全市场回测**；仅查出 I 类代码硬 Bug 时提示另开修复对话；某族攒满 `>=10~15` 条再正式立项并同步沉淀进对应分支 `samples_pool.json`）。
 
 ---
 
@@ -81,7 +83,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    D0["底盘硬隔离（全程锁死）<br/>1. 数据三切分：Design_2025_2026(唯一迭代返工区) ｜ Val_Pre2025(2016~2024闭卷锁死，每个冻结候选只准测1次并记Val_Look) ｜ Shadow Ledger(>=30~50笔真前向)<br/>2. 全范围不挑食：天勤17主连全品种 × 全标准周期逐周期分表（2d强制按第2交易日15:00闭合对齐，D-75连续K线棒序）<br/>3. 双成本并报：D-57真实手续费价差 + 严苛扣 2 tick"]
+    D0["底盘硬隔离（全程锁死）<br/>1. 数据三切分：Design_2025_2026(唯一迭代返工区) ｜ Val_Pre2025(2016~2024闭卷锁死，每个冻结候选只准测1次并记Val_Look) ｜ Shadow Ledger(>=30~50笔真前向)<br/>2. 全范围不挑食：天勤15标准主连品种(D-81全局剔除沪金沪银) × 全标准周期逐周期分表（2d强制按第2交易日15:00闭合对齐，D-75连续K线棒序）<br/>3. 双成本并报：D-57真实手续费价差 + 严苛扣 2 tick"]
 
     S1["第 1 阶：样本适配体检、独立原子定形与预备役孵化（D-73 / D-74 / D-77）<br/>停用默认 20 卡 HTML 盲审挑刺；ZPJ 丢好样本→AI 全库适配体检→漏网同构簇新开独立子策略，记入分支 samples_pool.json 并用预备役事后真走势检验"]
 
@@ -157,7 +159,7 @@ flowchart TD
 
 > 所有新模块与回测脚本（`quant_lib/{regimes,entries,exits,strategies,backtests}/`）默认按以下 `6` 条规范实现，确保全市场 `15×9` 回测稳定控制在 `1~2` 分钟内，同时严格满足宪法模块化与 `P0` 真实性审计：
 
-1. **按 `(品种, 周期)` 默认多进程并行**：落地 `.py` 脚本统一使用 `min(8, os.cpu_count() or 4)` 并行池（macOS 下使用 `mp.get_context("fork").Pool(...)` 或 `concurrent.futures.ProcessPoolExecutor`），严禁将 `135` 条序列写成单核串行循环（注：`python - <<'PY'` 标准输入临时脚本不能用 `spawn` 模式 `ProcessPoolExecutor`，若跑多进程须写正式 `.py` 或使用 `fork`）。
+1. **按 `(品种, 周期)` 默认多进程并行（macOS 强制 `spawn` · 严禁 `fork`）**：落地 `.py` 脚本统一使用 `min(8, os.cpu_count() or 4)` 并行池，macOS 下**必须使用 `mp.get_context("spawn").Pool(...)` 或 `concurrent.futures.ProcessPoolExecutor`**（worker 函数置模块顶层、入口包裹 `if __name__ == "__main__":`），**严禁使用 `mp.get_context("fork")` 或 `set_start_method("fork")`**（防 `import numpy` / `subprocess` 后继承未释放锁导致子进程 `0%` CPU 死锁）；P0 AST 审计应拦截 `"fork"` 多进程调用，并用 `pool.imap_unordered` + `python -u` 逐品种实时吐进度（临时并行探测写成 `.tmp/*.py` 用 `spawn` 跑完即删，严禁 `python - <<'PY'` 配 `fork`）。
 2. **NumPy 向量化替代逐棒 Python 循环**：均线、真实波幅 `ATR`、滚动标准差、滚动极值与斜率统一基于 `numpy` 与 `sliding_window_view` 一次性矩阵计算，禁止对每根 K 线反复做 Python 列表切片或高频 `polyfit` 拟合。
 3. **单次硬盘读取 + 内存数组复用**：每个 `(品种, 周期)` 只加载一次 K 线、只预计算一次基础均线与镜像投影数组，在内存里把该序列的多个策略变体和随机对照一次跑完，避免跨方案重复读盘。
 4. **探索轮只扫设计段窗口**：`Design_2025_2026` 探索实验默认设置扫描起点 `min_j = max(0, d0 - 60)`（仅保留必要热身前缀，不扫描闭卷历史区间）；参考标准工程模板：[`Run 206`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-11-25_206_scurve_v2_regimes_ma5060_tsoup_ag_explore/run206_regimes_ma5060_tsoup_explore.py)、[`Run 207`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-11-25_207_scurve_5_10_20_r4_fast_exit_ag_explore/run207_r4_fast_exit_explore.py)、[`Run 208`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-11-25_208_elastic_snapback_meanrev_ag_explore/run208_elastic_snapback_explore.py)。

@@ -34,3 +34,17 @@
   2. **`F2_TwoBar_PauseReclaim_OnRail`（双 K 停顿反包 / 刺破前低深收回）**：抗回声载体成立且 `MA5 > MA20`（或 `MA10 > MA20`），近 3 根守住 `MA20 - 0.25 ATR`；满足 **① 前棒逆势/十字星停顿（$\le 0.08\,\text{ATR}$）且当棒收盘吞没前棒实体顶**，或 **② 当棒刺破前棒逆向极值后强力收回（$\sigma(C_j - C_{j-1}) \ge 0.35\,\text{ATR}$）**，且当根 `实体 >= 0.25 ATR`、双 K 箱体锁定率 $P_{\text{box}}(j-1, j, \sigma) \ge 2/3$（顺影 $\le 0.35$）并收在 `MA5, MA10, MA20` 之上（不设滞后 `MA20` 距离上限，由 `3.5 ATR` 止损风险上限自然约束）。
   3. **`F3_RibbonOnset_Or_RailPocket`（四线初齐首棒突破 $\cup$ `F1` 贴轨好 K）**：在 `F1` 基础上并入 `MA5 > MA10 > MA20 > MA35` 且四线斜率刚在近 2 根内首次全翻正的顺势好 K 突破。
 - **因果初始止损（`resolve_rail_touch_stop`）**：严格匹配算子窗口长度（双 K `F2` 取 2 根 $[j-1, j]$ 极值外 `1 tick`，三棒口袋 `F1/F3` 取 3 根 $[j-2, j]$ 极值外 `1 tick`），同样严守 $R_0 \in [8\,\text{tick}, 3.5\,\text{ATR}_{14}(j)]$ 与同向 3 棒冷却去重。
+
+
+---
+
+## `rail_touch_goodk_v2`（[`rail_touch_goodk_v2.py`](rail_touch_goodk_v2.py) · 2026-11-30 升级说明）
+
+保持 `rail_touch_goodk_v1.py` 冻结不动，挂载 [`pullback_goodk_seq_v1`](../../regimes/kline_primitives/pullback_goodk_seq_v1.py) 实现三项正交提纯：
+
+1. **剔除回调末棒逆势放大（`~is_expanding_veto`）**：阻断 $\text{pbk\_state}[j] = 9$ 的逆势反攻加速帧。
+2. **封堵冲刺尖反弹前锋硬失步（`front_sync_ok`）**：要求 $\sigma\Delta\text{SMA}_5[j] > 0 \;\lor\; \sigma(\text{SMA}_5[j] - \text{SMA}_{10}[j]) \ge 0 \;\lor\; \text{Swept3MA}_j$（全扫穿 `{MA3, MA5, MA10}` 且无退窗 `EMA5` 转正），拦截仅靠 10 棒退窗回声伪放行的 `FF4_HARD_DESYNC` 亏单。
+3. **并入 3~5 根三法中继包与母线全跨度止损（`V2_F1 / V2_F2 / V2_F3`）**：
+   - `V2_F1_Pocket_CleanSeq`：`v1 F1` 叠加上述两把提纯锁（`w=3` 止损）；
+   - `V2_F2_TwoBar_And_Relay_Clean`：（`v1 F2` 叠加两把提纯锁）$\cup$ 贴轨 `RelayBox_3to5B`（按实际母线跨度 $w^* \in \{2,3,4,5\}$ 取极值外 `1 tick` 止损）；
+   - `V2_F3_ShrunkPullback_Select`：`(V2_F1 | V2_F2) & is_shrunk_exhaust & ma3_turn_ok`（多棒缩体衰竭精选独立支路）。

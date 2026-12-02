@@ -1,0 +1,67 @@
+{
+  "schema": "regime_samples_pool/v1",
+  "module": "quant_lib/regimes/rail_deep_squat_arc_fsm/rail_deep_squat_arc_v1.py",
+  "updated_at": "2026-12-01T15:30:00Z",
+  "positives": [
+    {
+      "id": "RDS-POS-001",
+      "ref_id": "WIN:KQ.i@DCE.p:s120m:2026-11-02_2100__2026-11-24_0900:short",
+      "symbol": "KQ.i@DCE.p",
+      "timeframe": "s120m",
+      "native_tf": "120m",
+      "scale_2x_tf": "s240m",
+      "direction": -1,
+      "window_start": "2026-11-02 21:00",
+      "window_end": "2026-11-24 09:00",
+      "rebound_window": "2026-11-06 09:00 ~ 2026-11-12 21:00",
+      "expected_resume_window": "2026-11-16 09:00 ~ 2026-11-19 09:00",
+      "note": "棕榈油120m经典样本：50/60细轨+120/168同空头+MA10大S反穿MA20(11b)+未破MA60+MA10顶反弧+MA3下穿MA20好K(11-18 09:00 C=8838)+破前低8661后至8307结束。2x s240m同构MA20-35深口袋。"
+    },
+    {
+      "id": "RDS-POS-002",
+      "ref_id": "WIN:SSE.000852:s120m:2026-10-13_0930__2026-11-23_1300:short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "chart_symbol": "SSE.000852",
+      "timeframe": "120m",
+      "chart_tf": "s120m",
+      "scale_2x_tf": "s240m",
+      "direction": -1,
+      "window_start": "2026-10-13 09:30",
+      "window_end": "2026-11-23 13:00",
+      "rebound_window": "2026-10-29 13:00 ~ 2026-11-06 13:00",
+      "expected_resume_window": "2026-11-11 09:30 ~ 2026-11-16 14:00",
+      "note": "中证1000 120m经典样本：50/60细轨+120/168同空头+MA10大S反穿MA20(9b)+未破MA60+MA10顶反弧+11-13大阴好K(C=6357.3)+破前低6136.5后8b至5542结束。2x s240m同构MA20-35深口袋。"
+    },
+    {
+      "id": "RDS-POS-003",
+      "ref_id": "WIN:SSE.000852:30m:2026-11-13_1330__2026-11-26_1430:short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "chart_symbol": "SSE.000852",
+      "timeframe": "30m",
+      "chart_tf": "30m",
+      "scale_2x_tf": "s60m",
+      "direction": -1,
+      "window_start": "2026-11-13 13:30",
+      "window_end": "2026-11-26 14:30",
+      "rebound_window": "2026-11-20 10:30 ~ 2026-11-24 10:00",
+      "expected_resume_window": "2026-11-24 10:00 ~ 2026-11-25 14:30",
+      "note": "中证1000 30m经典样本：50/60细轨+120/168同空头+MA10大S+MA3下穿MA20配好K(11-25 10:30 C=5737.2)+破前低5542后次日即结束。2x s60m同构MA20-35深口袋。"
+    },
+    {
+      "id": "RDS-POS-004",
+      "ref_id": "WIN:KQ.i@SHFE.sn:s60m:2026-11-17_1115__2026-11-26_0000:short",
+      "symbol": "KQ.i@SHFE.sn",
+      "timeframe": "s60m",
+      "native_tf": "60m",
+      "scale_2x_tf": "s120m",
+      "direction": -1,
+      "window_start": "2026-11-17 11:15",
+      "window_end": "2026-11-26 00:00",
+      "rebound_window": "2026-11-23 11:15 ~ 2026-11-24 14:15",
+      "expected_resume_window": "2026-11-24 14:15 ~ 2026-11-25 00:00",
+      "note": "沪锡60m第4样本：50/60细轨(f56=2)+120/168同空头(f12=2)+前低302968+MA10反穿MA20达10b(未破MA60 c60>=+0.96A)+MA10顶反弧(11-24 11:15~23:00)+MA3下穿MA20好K(11-24 21:00 C=309057 b=+0.64A)+破前低后8b跌至276907即反弹。2x s120m同构命中MA20-35深口袋+MA5顶反弧。"
+    }
+  ],
+  "hard_negatives": [],
+  "missed_diagnostics": []
+}

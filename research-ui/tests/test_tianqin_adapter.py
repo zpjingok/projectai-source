@@ -63,11 +63,11 @@ class TianqinAdapterTests(unittest.TestCase):
         }, ensure_ascii=False), encoding="utf-8")
 
     def test_catalog_contract_and_native_metadata_are_exposed(self):
-        self.assertEqual(len(adapter.PERIODS), 21)
+        self.assertEqual(len(adapter.PERIODS), 22)
         self.assertEqual(set(adapter.PERIODS), {
             "1m", "5m", "15m", "30m", "60m", "120m", "240m", "1d",
             "3m", "10m", "2d", "4d", "5d", "8d", "20d", "1w", "2w", "1mo",
-            "s30m", "s60m", "s120m",
+            "s30m", "s60m", "s120m", "s240m",
         })
         self.publish("market-data/curated/tianqin/palm-60m.csv", flags=["clock_review"])
         self.write_bars("market-data/curated/tianqin/palm-60m.csv", 101, gap_before="true")

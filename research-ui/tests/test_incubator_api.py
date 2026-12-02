@@ -79,6 +79,50 @@ class IncubatorApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(b"IncubatorSignalsUI", raw)
 
+    def test_workbench_keeps_saved_tracks_when_monitor_only_updates_one(self):
+        monitor = self.proj / "live_monitor"
+        plugins = monitor / "incubator" / "strategies"
+        state = monitor / "state" / "incubator"
+        (plugins / "_archive").mkdir(parents=True)
+        state.mkdir(parents=True)
+        for name in ("fast", "saved"):
+            (plugins / f"{name}.py").touch()
+        (plugins / "_archive" / "retired.py").touch()
+
+        def ledger(name, day, signal_time):
+            payload = {
+                "summary": {"id": name, "label": name},
+                "updated_at": f"2026-11-{day}T12:00:00+08:00",
+                "signals": [{"id": f"{name}-{signal_time}", "strategy_id": name,
+                             "signal_time": signal_time, "symbol": "p", "micro_tf": "60m"}],
+            }
+            (state / f"{name}.json").write_text(json.dumps(payload), encoding="utf-8")
+            return payload
+
+        fast = ledger("fast", 22, 2)
+        saved = ledger("saved", 21, 1)
+        ledger("retired", 20, 0)
+        (state / "signals_index.json").write_text(json.dumps({
+            "strategies": [fast["summary"]], "signals": fast["signals"],
+        }), encoding="utf-8")
+
+        with patch.object(server, "PROJECT", self.proj):
+            status, etag, raw = self.get("/api/incubator/signals")
+            self.assertEqual(status, 200)
+            payload = json.loads(raw)
+            self.assertEqual(payload["updated_at"], fast["updated_at"])
+            self.assertEqual(payload["strategies"], [
+                dict(fast["summary"], updated_at=fast["updated_at"]),
+                dict(saved["summary"], updated_at=saved["updated_at"]),
+            ])
+            self.assertEqual(payload["signals"], fast["signals"] + saved["signals"])
+            self.assertEqual(self.get("/api/incubator/signals", {"If-None-Match": etag})[0], 304)
+
+            refreshed = ledger("fast", 23, 3)
+            status, _, raw = self.get("/api/incubator/signals", {"If-None-Match": etag})
+            self.assertEqual(status, 200)
+            self.assertEqual(json.loads(raw)["signals"], refreshed["signals"] + saved["signals"])
+
 
 if __name__ == "__main__":
     unittest.main()

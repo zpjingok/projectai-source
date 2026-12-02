@@ -1,0 +1,105 @@
+# SMA10–SMA20 动态 S 形态量化几何公式体系（内生尺度与零魔数推导版）
+
+## 1. 滤波器物理基础与符号定义
+
+设交易标的 K 线序列为 $(O_t, H_t, L_t, C_t)$，趋势方向极性 $\sigma \in \{+1, -1\}$（多头取 $+1$，空头取 $-1$）。
+均线簇周期向量设为结构五元组：
+$$\mathbf{N} = (N_U, N_V, N_F, N_M, N_S) = (3, 5, 10, 20, 35)$$
+
+### 1.1 纯 SMA 精确差分与群延迟定律
+周期为 $N$ 的纯简单移动平均（Pure SMA）为有限冲激响应（FIR）等权箱式滤波器：
+$$M_{N,t} = \frac{1}{N} \sum_{i=0}^{N-1} C_{t-i}$$
+
+其一阶有向推进速率 $v_{N,t}$、二阶有向曲率（加速度）$a_{N,t}$ 与群延迟（Group Delay）$\tau_N$ 具有严格的代数解析解：
+$$v_{N,t} = \sigma \cdot (M_{N,t} - M_{N,t-1}) = \sigma \cdot \frac{C_t - C_{t-N}}{N}$$
+$$a_{N,t} = v_{N,t} - v_{N,t-1}$$
+$$\tau_N = \frac{N - 1}{2}$$
+
+对应五条均线的相位延迟阶梯依次为：
+$$\tau_3 = 1.0, \quad \tau_5 = 2.0, \quad \tau_{10} = 4.5, \quad \tau_{20} = 9.5, \quad \tau_{35} = 17.0$$
+该阶梯延迟决定了：第一阶段的价格主推冲量在穿过 $M_{10}$（$4.5$ 根延迟）后，当价格在第二阶段回撤使 $M_{10}$ 减速弯曲时，同一股历史正冲量恰好抵达 $M_{20}$（$9.5$ 根延迟）并在形态尾端传导至 $M_{35}$（$17.0$ 根延迟），从而产生物理上“快线走 S 弯、慢线稳步推进不受拖累”的相位解耦现象。
+
+### 1.2 内生尺度归一化（去量纲算子）
+为消除跨品种价格量级与跨周期（`3m` 至 `2d`）波动差异，采用中线同周期真实波幅均值 $\text{ATR}_{N_M, t}$ 作为唯一内生长度标尺（不引入外部窗口常数）：
+$$\text{TR}_t = \max\bigl(H_t - L_t,\; |H_t - C_{t-1}|,\; |L_t - C_{t-1}|\bigr), \qquad A_t = \frac{1}{N_M}\sum_{i=0}^{N_M-1} \text{TR}_{t-i}$$
+
+定义任意两条均线 $(P, Q)$ 的有向归一化走廊宽度 $G_{P,Q}(t)$、走廊张缩速率 $\Delta G_{P,Q}(t)$ 及单线归一化速率 $\hat{v}_{N,t}$：
+$$G_{P,Q}(t) = \sigma \cdot \frac{M_{P,t} - M_{Q,t}}{A_t}, \qquad \Delta G_{P,Q}(t) = \frac{\sigma \cdot \bigl[(M_{P,t} - M_{Q,t}) - (M_{P,t-1} - M_{Q,t-1})\bigr]}{A_t} = \hat{v}_{P,t} - \hat{v}_{Q,t}$$
+$$\hat{v}_{N,t} = \frac{v_{N,t}}{A_t}, \qquad \hat{a}_{N,t} = \frac{a_{N,t}}{A_t}$$
+
+---
+
+## 2. 结构常数映射表（消除任意魔法数字）
+
+系统中所有阈值均由周期参数 $(N_U, N_V, N_F, N_M, N_S) = (3, 5, 10, 20, 35)$ 的整数比或群延迟直接导出：
+
+| 几何物理量 | 符号 | 结构比例公式 | 在 (3,5,10,20,35) 下的精确值 | 物理意义 |
+| :--- | :---: | :---: | :---: | :--- |
+| 一阶段最短扩张期 | $L_{1,\min}$ | $\lfloor N_F / 2 \rfloor$ | $5$ 根 | 快线半周期冲量建立底线 |
+| 一阶段最长扩张期 | $L_{1,\max}$ | $N_F + \tau_{N_V}$ | $12$ 根 | 快线整周期加先导延迟上限（超长归入中继策略） |
+| 二阶段最短收敛期 | $L_{2,\min}$ | $\tau_{N_V} = (N_V - 1)/2$ | $2$ 根 | 先导均线最小可分辨拐弯跨度 |
+| 二阶段最长收敛期 | $L_{2,\max}$ | $N_F$ | $10$ 根 | 超过 1 个快线周期则冲量耗散 |
+| 一阶段开口能量底线 | $\theta_{\text{pk}}$ | $(N_F - 1) / N_F$ | $0.90$ | 峰值走廊宽度至少接近 $1$ 倍内生波动率 $A_t$ |
+| 快线腰部最大残留速率比 | $\rho_{F,\max}$ | $1 / N_F$ | $+0.10$ | 至少卸掉 $(N_F-1)/N_F = 90\%$ 的一阶段峰值速率 |
+| 快线腰部最大反拐速率比 | $\rho_{F,\min}$ | $-N_F / N_M$ | $-0.50$ | 防止深 V 崩塌破坏趋势结构 |
+| 中线稳速保持底线 | $\eta_{M,\min}$ | $(N_F - 1) / N_F$ | $0.90$ | 二阶段中线均速相对一阶段衰减不超过 $1/N_F$ |
+
+---
+
+## 3. 核心识别方程（严格因果，仅使用 $\le t$ 历史序列）
+
+在当前收盘 K 线时刻 $t$，对给定方向 $\sigma \in \{+1, -1\}$，依次检验以下五组几何谓词：
+
+### 方程组 I：时序骨架与阶段切分（Stage 1 $\rightarrow$ Stage 2）
+1. **走廊峰值锚定 $t_{\text{pk}}$**：在回溯窗口 $[t - L_{2,\max},\; t - L_{2,\min}]$ 内寻找有向间距 $g_{F,M}(k) = \sigma(M_{F,k} - M_{M,k})$ 的局部极值点：
+   $$t_{\text{pk}} = \arg\max_{k \in [t - N_F,\; t - \tau_{N_V}]} g_{F,M}(k)$$
+   要求峰值位于水上顺势侧且高于当前收敛后的走廊宽度：
+   $$G_{F,M}(t_{\text{pk}}) \ge \theta_{\text{pk}}, \qquad g_{F,M}(t_{\text{pk}}) > g_{F,M}(t)$$
+
+2. **一阶段有效扩张起点 $t_{\text{start}}$**：从 $t_{\text{pk}}$ 向左沿扩张段回溯，当 $g_{F,M}(k) \le 0$（穿过金叉/死叉零轴）或连续出现逆向收缩（$\Delta G_{F,M}(k) < -\frac{1}{N_M}$）时截断，记起点为 $t_{\text{start}}$；同时记录最近一次穿越零轴时刻 $t_0 = \max\{k \le t_{\text{pk}} : g_{F,M}(k) > 0 \land g_{F,M}(k-1) \le 0\}$。
+   定义两阶段持续时长 $L_1 = t_{\text{pk}} - t_{\text{start}}$，$L_2 = t - t_{\text{pk}}$，需满足：
+   $$L_{1,\min} \le L_1 \le L_{1,\max}, \qquad L_{2,\min} \le L_2 \le L_{2,\max}, \qquad L_1 + L_2 \le N_M + \tau_{N_U}$$
+
+### 方程组 II：SMA10 的 S 形态动力学（拉开 $\rightarrow$ 成弧/横旗 $\rightarrow$ 拐头）
+记一阶段区间 $S_1 = [t_{\text{start}}, t_{\text{pk}}]$，二阶段区间 $S_2 = (t_{\text{pk}}, t]$：
+1. **一阶段顺畅主推（快线主动领涨慢线）**：
+   $$\max_{k \in S_1} \hat{v}_{F,k} > \max_{k \in S_1} \hat{v}_{M,k} > 0, \qquad \frac{1}{|S_1|}\sum_{k \in S_1} \mathbb{I}(\hat{v}_{F,k} > 0) \ge \frac{N_M - N_U}{N_M}$$
+2. **二阶段 S 腰部卸力（兼容“圆弧微拐”与“高空紧旗形”）**：
+   $$\rho_{F,\min} \le \frac{\min_{k \in S_2} v_{F,k}}{\max_{k \in S_1} v_{F,k}} \le \rho_{F,\max}$$
+   - 当 $\min_{S_2} v_{F,k} < 0$ 时，对应 **圆头弯曲型 S**（快线真实微幅反拐）；
+   - 当 $0 \le \min_{S_2} v_{F,k} \le \frac{1}{N_F}\max_{S_1} v_{F,k}$ 时，对应 **平头紧旗型 S**（快线急剧降速走平，以横代调）。
+3. **三阶段尾端快线止跌/回勾**：
+   $$v_{F,t} > 0 \quad \lor \quad \bigl(a_{F,t} > 0 \;\land\; \hat{v}_{F,t} > -\frac{1}{N_F}\bigr)$$
+
+### 方程组 III：SMA20 刚性稳速推进律（核心排雷方程）
+为严格排除“慢线跟着快线猛冲后失速”、“慢线后半程突兀加速（曲棍球棒）”以及“慢线走平凹陷”三类伪形态，要求：
+1. **二阶段全程零退缩**：
+   $$\forall k \in S_2, \quad v_{M,k} \ge 0 \qquad \land \qquad v_{M,t} > 0$$
+2. **一二阶段稳态速率耦合（防失速与防后程畸变）**：
+   $$\frac{1}{|S_2|}\sum_{k \in S_2} v_{M,k} \ge \eta_{M,\min} \cdot \frac{1}{|S_1|}\sum_{k \in S_1} \max(0, v_{M,k})$$
+   且在 $t_{\text{pk}}$ 之前慢线已进入正推状态（$v_{M, t_{\text{pk}}} > 0$），禁止二阶段快线尚未回调结束而慢线出现单根畸变暴冲。
+
+### 方程组 IV：SMA35 势能底座与“第一波启动”拓扑约束（可选积木）
+1. **启动浪身份判定（排除三浪/四浪末端衰竭 S）**：
+   若 $t_0$ 处 $M_S$ 已定义，则要求穿越初期中慢线尚未多头/空头充分发散，而在 $t$ 时刻已完成顺势张开：
+   $$G_{M,S}(t_0) \le \frac{1}{N_F}, \qquad G_{M,S}(t) > 0, \qquad G_{M,S}(t) > G_{M,S}(t_{\text{pk}}), \qquad v_{S,t} \ge 0$$
+2. **走廊安全垫（允许浅贴 SMA20，严禁击穿 SMA35）**：
+   $$\forall k \in S_2, \quad \sigma \cdot (M_{F,k} - M_{S,k}) > 0$$
+
+### 方程组 V：K 线 + MA3 + MA5 微观相位共振触发器（可选积木）
+1. **先导均线回踩后再点火**：
+   $$\min_{k \in [t_{\text{pk}}, t]} \hat{v}_{V,k} < \frac{1}{N_F} \quad \land \quad v_{U,t} > 0 \quad \land \quad \bigl(v_{V,t} > 0 \lor a_{V,t} > 0\bigr)$$
+2. **触发 K 线方向锁定与均线站稳**：
+   $$\sigma \cdot (C_t - O_t) > 0, \qquad \sigma \cdot (C_t - M_{F,t}) > 0, \qquad \sigma \cdot (C_t - M_{V,t}) > 0$$
+3. **均线撬动穿透层级（Pull Depth 评分）**：
+   $$\text{PullDepth}_t = \sum_{P \in \{3, 5, 10, 20, 35\}} \mathbb{I}(v_{P,t} > 0 \;\land\; a_{P,t} > 0)$$
+
+---
+
+## 4. 总判定布尔算子与连续几何质量分
+
+当且仅当上述方程组同时成立时，输出形态识别信号：
+$$\text{SIGNAL}(t, \sigma) \iff \text{Eq.I} \land \text{Eq.II} \land \text{Eq.III} \land \text{Eq.IV} \land \text{Eq.V}$$
+
+定义无魔数归一化形态优雅度评分 $Q_t \in (0, 1]$，用于多品种实时排序：
+$$Q_t = \frac{1}{3}\min\bigl(1,\, G_{F,M}(t_{\text{pk}}) / 2\bigr) + \frac{1}{3}\left(1 - \frac{\operatorname{std}_{S_2}(\hat{v}_M)}{\operatorname{mean}_{S_2}(\hat{v}_M) + 1/N_M}\right) + \frac{1}{3}\cdot \frac{\text{PullDepth}_t}{5}$$

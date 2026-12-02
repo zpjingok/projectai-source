@@ -1,0 +1,53 @@
+{
+  "branch": "regimes/seq_arc_cascade_fsm",
+  "schema": "samples_pool/v1",
+  "description": "Sequential Multi-MA Reversal-Arc Wave-Propagation FSM (`MA20 -> MA35 -> MA50 [-> MA60]`) cumulative sample pool (`D-77`).",
+  "source_runs": [
+    "2026-12-01_260_shared_3regimes_gate12_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796133300_long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796133300,
+      "role": "four_line_sequential_bottom_arc_with_zc510_10r_winner",
+      "note": "2026-12-01 13:55 (j=12673, C=591.2): bsr_up=(14, 8, 5, 3), v_bar=(+1.947, +0.826, +0.399, +0.183); hits SAC3 across F1/F2/F3 at exact dj=0 (+10.00R)."
+    },
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796037600_long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796037600,
+      "role": "four_line_sequential_bottom_arc_with_nr_p1_b3b_winner",
+      "note": "2026-11-30 11:20 (j=12555, C=584.7): bsr_up=(19, 18, 14, 6), v_bar=(+0.939, +0.873, +0.422, +0.148); hits SAC3 across F1/F2/F3 at exact dj=0 (MFE +3.25R)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0732",
+      "contract": "tianqin:DCE.p2701",
+      "tf": "1d",
+      "dir": "short",
+      "role": "macro_top_dome_sequential_arc_20_35_50_60",
+      "note": "Palm oil 1d short dome cascade MA20 -> MA35 -> MA50 -> MA60."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0790",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1796205000,
+      "role": "overarching_ma35_dome_arc_plus_10_20_35_arc_fan_cascade",
+      "note": "2026-12-02 09:50 (C=1594.0): MA35 overarching top dome arc led MA20 (bsr35=13 > bsr20=8, bsr10=9, bsr50=5, bsr60=6) with strict 10<20<35<50 fan (short_v_bar=+1.586, +0.977, +1.006, +0.431). Missed by SAC_v1 strict bsr20>=bsr35; covered by seq_arc_cascade_v2."
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "CHOP_9BOXES_645B",
+      "role": "pre_trend_sideways_chop_boxes_false_positive_benchmark",
+      "note": "9 standard pre-trend sideways chop boxes (645 bars) from STR-V2-0015."
+    }
+  ]
+}

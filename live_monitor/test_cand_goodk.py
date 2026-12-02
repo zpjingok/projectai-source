@@ -16,7 +16,7 @@ for _p in (HERE, PROJECT_ROOT, HERE / "incubator" / "strategies"):
 
 import _goodk_core as gkc  # noqa: E402
 from incubator import runner as inc_runner  # noqa: E402
-from incubator.strategies import (  # noqa: E402
+from incubator.strategies._archive import (  # noqa: E402
     cand_goodk_consec_v2,
     cand_goodk_fractal_v1,
     cand_goodk_single_k1_v1,
@@ -90,7 +90,7 @@ class TestGoodKIncubatorPlugins(unittest.TestCase):
                     f"P0 truncation mismatch in {mod.STRATEGY_ID} at bar {j}",
                 )
 
-    def test_runner_discovers_all_four_goodk_plugins(self) -> None:
+    def test_runner_excludes_retired_goodk_plugins(self) -> None:
         discovered = inc_runner.discover_strategies()
         ids = {d["strategy_id"] for d in discovered}
         for expected in (
@@ -99,7 +99,7 @@ class TestGoodKIncubatorPlugins(unittest.TestCase):
             "cand_goodk_consec_v2",
             "cand_goodk_trend_v1",
         ):
-            self.assertIn(expected, ids)
+            self.assertNotIn(expected, ids)
 
 
 if __name__ == "__main__":

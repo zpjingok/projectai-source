@@ -1,0 +1,56 @@
+{
+  "branch": "regimes/window_queue_pinch_fsm",
+  "schema": "samples_pool/v1",
+  "description": "Causal SMA Window-Dropout Queue Exhaustion & Gap-Pinch Guard FSM (`(5,10)`, `(10,20)`, `(20,35)`) cumulative sample pool (`D-77`).",
+  "source_runs": [
+    "2026-12-01_260_shared_3regimes_gate12_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "SHFE.br_10m_2026-11-03_1050_short",
+      "contract": "tianqin:KQ.i@SHFE.br",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1793703000,
+      "role": "fake_turn_caught_by_char1v2_queue_pinch",
+      "note": "Run 141 anchor (j=8029, C=16027): Char1_v1 missed while WQP_F2 (Char1_v2 queue_pinch) catches terminal SMA5 dropout exhaustion."
+    },
+    {
+      "sample_id": "STR-V2-0014/S-0531",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "10m",
+      "role": "terminal_window_wobble_exhaustion",
+      "note": "Run 138/151 terminal momentum decay & window wobble benchmark."
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "live_KQ_i_INE_sc_5m_1796133300_long",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796133300,
+      "role": "fresh_wave_must_not_be_false_vetoed",
+      "note": "Fresh +10.00R launch must pass WQP veto gate (zero false exhaustion)."
+    },
+    {
+      "sample_id": "live_KQ_i_SHFE_sn_10m_1795516800_short",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1795516800,
+      "role": "fresh_grand_rail_must_not_be_false_vetoed",
+      "note": "Fresh +8.12R grand rail launch must pass WQP veto gate (zero false exhaustion)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0790",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1796205000,
+      "role": "same_scale_5_10_scurve_waist_and_virgin_wave0_must_not_be_false_vetoed",
+      "note": "Class I coupling bug exposed in v1: WQP(5,10) fired on S-curve waist (q_pre=-0.912, rr=0.328) while carrier WQP(10,20) was healthy (q_pre=+1.14, rr=1.00) and TYV dip_ord=0 virgin Wave-0 + 10-20-35 fan held. Fixed in window_queue_pinch_v2."
+    }
+  ]
+}

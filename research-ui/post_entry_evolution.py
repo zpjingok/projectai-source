@@ -17,6 +17,16 @@ def is_observation(sample):
     return sample.get('post_entry_evolution') is not None
 
 
+def _evolution_ranges(sample):
+    segments = [s for s in sample.get('ma_segments') or [] if s.get('semantic_role') == 'post_entry_evolution']
+    if segments:
+        return segments
+    boxes = [sample.get('exit_ma'), sample.get('exit_candles')]
+    boxes.extend(stage.get('box') for stage in sample.get('process_stages') or [])
+    return [box for box in boxes if isinstance(box, dict)
+            and box.get('start_time') is not None and box.get('end_time') is not None]
+
+
 def validate_observation(sample):
     if not is_observation(sample):
         return
@@ -43,8 +53,8 @@ def validate_observation(sample):
         if not isinstance(link, dict) or not isinstance(link.get('strategy_id'), str) or not re.fullmatch(r'S-\d{4,}', str(link.get('sample_id', ''))) or type(link.get('revision')) is not int or link['revision'] < 1:
             raise ValueError('invalid post_entry_evolution linked_entry')
     segments = sample.get('ma_segments') or []
-    if not any(s.get('semantic_role') == 'post_entry_evolution' for s in segments):
-        raise ValueError('at least one post_entry_evolution segment is required')
+    if not _evolution_ranges(sample):
+        raise ValueError('at least one evolution segment or research box is required')
     if any(s.get('semantic_role') not in ROLES for s in segments):
         raise ValueError('new observations require post_entry_evolution or entry_background roles')
     if sample.get('direction') not in ('long', 'short', 'unknown'):
@@ -104,14 +114,15 @@ def enrich_observation(sample, rows):
     validate_observation(sample)
     value = dict(sample['post_entry_evolution'])
     by_time = {str(t): i for i, row in enumerate(rows) for t in (row.get('time'), row.get('source_time')) if t is not None}
-    segments = sample['ma_segments']
-    first = min(by_time[str(s['start_time'])] for s in segments)
-    last = max(by_time[str(s['end_time'])] for s in segments)
-    evolution = [s for s in segments if s['semantic_role'] == 'post_entry_evolution']
+    segments = sample.get('ma_segments') or []
+    evolution = _evolution_ranges(sample)
+    ranges = [*segments, *evolution]
+    first = min(by_time[str(s['start_time'])] for s in ranges)
+    last = max(by_time[str(s['end_time'])] for s in ranges)
     cut = (sample.get('exit_review') or {}).get('judgment_time')
     cutoff_index = by_time[str(cut)] if cut is not None else max(by_time[str(s['end_time'])] for s in evolution)
     if not any(by_time[str(s['start_time'])] <= cutoff_index for s in evolution):
-        raise ValueError('judgment_time must include an evolution segment')
+        raise ValueError('judgment_time must include an evolution segment or research box')
     value['overall_range'] = {'start_time': _time(rows[first]), 'end_time': _time(rows[last])}
     value['evidence_cutoff'] = _time(rows[cutoff_index])
     link = value.get('linked_entry')
@@ -159,7 +170,7 @@ def project_observation(sample, snapshot):
     rows = snapshot.get('bars') or []
     end = next((i for i, row in enumerate(rows) if str(_time(row)) == str(cut)), None)
     all_positions = {str(_time(row)): i for i, row in enumerate(rows)}
-    state_end = max((all_positions.get(str(s['end_time']), len(rows)) for s in sample.get('ma_segments', []) if s.get('semantic_role') == 'post_entry_evolution'), default=len(rows))
+    state_end = max((all_positions.get(str(s['end_time']), len(rows)) for s in _evolution_ranges(sample)), default=len(rows))
     state_available = end is not None and state_end <= end
     result = {'schema': 'post-entry-ma-evidence/v1', 'source_sample_id': sample['id'],
               'source_revision': sample.get('revision', 1), 'cutoff': cut,

@@ -29,7 +29,7 @@
 
 ## 分阶段验收与组合（ZPJ 2026-11-17 修订）
 - 探索可接受收益或 z ≤ 0，但继续投入须有可检验假说；区分证据不足、负面证据与实现错误。未过 z ≥ 2 不自动否定研究，也不单凭此禁止纸面验证；负面结果不得隐瞒或无限找理由。
-- 资金候选按账户盈利能力验收：默认至少 30 笔已平仓交易，并报告扣 2 tick 的结果；30 笔是数量下限，不代表独立证据充分，2 tick 不替代真实成本核验。综合检查样本外 / 前向收益、回撤、资金占用、可执行性和组合增量。对冲及风险控制部件另按账户增量验收，可承担预先约定的成本，不要求各部件独立盈利。
+- 资金候选按账户盈利能力验收：默认至少 30 笔已平仓交易，并报告扣 2 tick 的结果；30 笔是数量下限，不代表独立证据充分，2 tick 不替代真实成本核验。综合检查样本外 / 前向收益、回撤、资金占用、可执行性和组合增量，并报账户 `MAR_R`、剔除 Top 2 品种净 R、品种中位数及并发满槽拒单影子 R（`Blocked-Signal Shadow R`，D-81）。对冲及风险控制部件另按账户增量验收，可承担预先约定的成本，不要求各部件独立盈利。
 - 相对随机的 z 用于诊断入场增量，不设统一 z ≥ 2 否决线；不能仅因 z 较低否决账户表现良好的策略，也不能仅凭高年化认定可靠。跑前由 agent 按研究问题拟定验收表：账户收益与年化口径、资金 / 仓位、真实成本及 2 tick 口径、数据区间、交易相关性与尝试次数、评估节点；资金准入的风险限额由 ZPJ 确认，未确认时只研究和纸面验证，不臆造数值、不看结果倒定标准。
 - 每个策略及参数版本单独登记、记账：提出新候选、变更公式/参数、冻结、接入或退出账本、升级或退役时，由执行者同轮更新 `knowledge/STRATEGY_ROSTER.md`（ID/版本、役别、周期、入场/离场/仓位、冻结时间或待定、来源 run、替代关系）；结案逐项对照实际配置和账本 ID，复验无变更仅记 run；各策略分仓，总风险封顶，组合规则事先定且简单（默认等风险），轮换须对照不轮换。改已有策略时比较受影响交易，能配对则配对，并核对完整账户影响；历史等回撤缩仓仅作比较，不等于未来风险相同。
 - 记录全部尝试、失败及检验段查看次数；冻结候选后按预定节点做未用数据 / 前向验证，纸面结果另核真实执行。事先约定继续、暂停、降风险和退出条件；进组合、改实盘仍须 ZPJ 授权。本节替代 D-17 / D-36 等旧记录中的通用硬门槛；既有冻结实验按原标准如实结案，新方案另记版本，不追溯改判、不自动解锁数据或现役配置。
@@ -38,10 +38,10 @@
 - 输入只用 OHLC 和由它算出的均线等：不用成交量、持仓量、订单流、期权曲面。
 - 连续 K 线棒序与禁自然时间参数（D-75）：所有几何公式、均线/ATR 与入场形态一律与所监控行情（含后续国际市场如 BTC）及 `core_v1` 一致，严格按连续 K 线棒序（纯 OHLC）计算，**严禁在脚本中引入任何自然时间切段或日历时间过滤参数**（含周末、节假日、自然小时/天、`dt > 24h`、`max_gap` 等；仅留 `dt <= 0` 异常倒序保护）；若需防极端跳空只允许纯 OHLC 价格跳空几何度量，不看日历时间。
 - 开盘区间突破 / 时段箱体不当主入场；纯"K + 时钟"、简单均线交叉、N 根唐奇安只当对照，不当整个想法。
-- 默认多空镜像；硬盘上所有周期都在范围内，结果按周期分开报；品种 = `market-data/curated/tianqin/` 全部。
+- 默认多空镜像；硬盘上所有周期都在范围内，结果按周期分开报；品种 = `market-data/curated/tianqin/` 15 个标准品种（全局彻底剔除沪金 `SHFE.au` 与沪银 `SHFE.ag`，D-81）。
 
 ## 和 ZPJ 合作
-- **样本适配体检与真走势裁判（D-77）**：ZPJ 随手丢好样本（`STR-V2-xxxx/S-xxxx`），AI 先用全策略库自动体检（`D-74` 不拧 `j=0`）——已覆盖则零改代码，未覆盖再攒同构簇新开独立编码策略，直接以扣费真走势净 R 与回撤裁判；**取消默认 20 卡 HTML 盲审挑刺循环**（仅 ZPJ 主动点名看图时出页面）。不让他定死规则，不靠单次肉眼盲判。
+- **样本适配体检、ABCD+M 复盘与真走势裁判（D-77/D-81）**：ZPJ 随手丢好样本（`STR-V2-xxxx/S-xxxx`），AI 先用全策略库自动体检（`D-74` 不拧 `j=0`）——已覆盖则零改代码，未覆盖再攒同构簇新开独立编码策略，直接以扣费真走势净 R 与回撤裁判；单张亏/漏样本仅追记入池，除 I 类编码/公式机制 Bug（`N=1` 即修）外严禁为 `N=1~2` 个例叠过滤补丁，定期用只读 `ABCD+M` 体检定位共性（预备役不设硬数量上限）；**取消默认 20 卡 HTML 盲审挑刺循环**（仅 ZPJ 主动点名看图时出页面）。不让他定死规则，不靠单次肉眼盲判。
 - 用大白话讲清：这个条件在看什么、怎么算、什么时候会判错。不吹捧、不客套，第一句给结论；发现漏洞直接指出并给反例。
 - 看图页面（HTML）一律放 `review_pages/`（命名见其 README），不为它单开 run；标注另存成文件后，页面随时可删（ZPJ 2026-11-12 授权，只限该文件夹）。
 - 并入主干、改实盘配置、删东西前先问 ZPJ。git 由 antigravity 负责（ZPJ 2026-11-10）。
@@ -52,9 +52,9 @@
 - 新 Run 短命名与登记：建目录前先在 `e08_backtest/runs/RUN_REGISTRY.md` 取最大号 + 1，新目录放 `quant_lib/backtests/`（MT4 仍放 `e08_backtest/runs/mt4_runs/` 记 `MT4_RUN_REGISTRY.md`，`D-69`）；目录改用短名（如 `2026-11-24_193_ma1020_r1_ag_explore`），**单独研究离场须标 `exit`**，完整说明写进 `report.md` 与登记表（带 `专题 / 核心公式 / 结论`）。
 - 开工先读 `NOW.md`，收工精简更新它；新结论写进 `knowledge/`；会话记录放 `shotcut/conversations/`（只记决定、数字、路径、下一步；作废标明）。
 - 模块解耦、脚本命名与公式说明（2026-11-27）：状态/入场/出场独立存放在 `quant_lib/{regimes,entries,exits}/`（不在入场内硬编码出场），组合配方放 `quant_lib/strategies/`（薄组装，支持 `REGIME_FN / ENTRY_FN / EXIT_FN`）；**新建模块与单测脚本严禁裸用 `v1.py / v2.py / test_v1.py`，文件名须带策略/机制简明标识（如 `<slug>_v1.py`、`test_<slug>_v1.py`，D-80；已记哈希旧文件保留不动）**；**每个编码/策略 ID 须同步记录完整数学公式、变量定义与白话含义（写入模块文档字符串或同目录 `FORMULA.md` 及 `report.md`，严禁只有代码无公式）。**
-
+- **策略 README 同轮维护**：在 `quant_lib/` 新建或迭代状态机、策略或配方时，同轮新增或更新所属分类 `README.md` 的对应条目（组合配方用 `strategies/README_NAVIGATION.md`）。用一至三句大白话写清“认哪种行情、看什么变化才触发、触发后输出什么或怎么做”，链接到实现或公式；迭代时点明与上一版的实际差别。子目录已有 README 就同步受影响的说明；多个版本或分支容易选错时才新增子目录 README 指路。
 ## 地图
 - 行情 `market-data/curated/tianqin/<品种>/<周期>/`（`research-ui/data_adapter.py` 读）与 `mt4/live-bars/`。样本 `strategy-research-v2/STR-V2-*/系统记录/samples/`。
-- 模块库 `quant_lib/`（`regimes/` 状态、`entries/` 入场、`exits/` 出场、`strategies/` 组装配方、`backtests/` 新回测与 `archive/`、`INDEX.md`）；现役主干 `e08_backtest/runs/MAINLINE_INDEX.md`；前向账本 `live_monitor/`。
-- ZPJ 的决定 `knowledge/DECISIONS.md`；预备役孵化与五阶解耦回测总纲 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73/D-78）；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
+- 模块库 `quant_lib/`（`regimes/` 状态、`entries/` 入场、`exits/` 出场、`strategies/` 组装配方、`diagnostics/` 只读体检、`backtests/` 新回测与 `archive/`、`INDEX.md`）；现役主干 `e08_backtest/runs/MAINLINE_INDEX.md`；前向账本 `live_monitor/`。
+- ZPJ 的决定 `knowledge/DECISIONS.md`；预备役孵化与五阶解耦回测总纲 `knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`（D-72/D-73/D-78/D-81）；数据结论与想法池 `knowledge/FINDINGS.md`；假说与样本归类台账 `strategy-research-v2/MR-模型复盘/`（`hypotheses.json`、`sample_intake_ledger.json`）。
 - 研究台规则 `research-ui/CLAUDE.md`；回测用 `.venv`，采集用 `runtime/venvs/collectors/`；旧版规则原文 `handoff/archive/20261109-rules-before-cleanup/`。

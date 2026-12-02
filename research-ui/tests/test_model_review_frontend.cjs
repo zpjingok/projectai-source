@@ -251,7 +251,7 @@ const ui = ctx.ModelReviewUI;
   await new Promise(r => setTimeout(r, 0));
   assert.equal(copiedTexts.at(-1), 'SIG_INC_1 | 预备策略一 多 2023-11-14 22:13', 'right-clicking incubator card copies formatted signal');
   assert.equal(ui.state.queueTab, 'incubator', 'clicking 预备 switches queueTab to incubator');
-  assert.match(el('modelReviewQueue').innerHTML, /全部预备役 \(1\)[\s\S]*预备策略一 \(1\)[\s\S]*data-mr-rows[\s\S]*data-mr-inc-sig="SIG_INC_1"/, 'incubator tab renders strategy select and .mr-row signals');
+  assert.match(el('modelReviewQueue').innerHTML, /全部预备役 \(1\)[\s\S]*INC_1 \(1\)[\s\S]*data-mr-rows[\s\S]*data-mr-inc-sig="SIG_INC_1"/, 'incubator tab renders strategy select and .mr-row signals');
   el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-inc-sig]' ? { dataset: { mrIncSig: 'SIG_INC_1' } } : null } });
   await new Promise(r => setTimeout(r, 0));
   assert.equal(incPreviewId, 'SIG_INC_1', 'clicking an incubator signal previews it');

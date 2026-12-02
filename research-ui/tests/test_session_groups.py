@@ -52,6 +52,13 @@ class SessionGroupRowsTest(unittest.TestCase):
         rows120 = adapter._session_group_rows(parents, 8)
         self.assertEqual([datetime.fromtimestamp(r["time"], timezone.utc).strftime("%H:%M") for r in rows120], ["21:00", "09:00", "11:15"])
 
+    def test_240m_sessions_keep_night_and_day_separate(self):
+        parents = session_15m("2026-11-10", "2026-11-09")
+        rows = adapter._session_group_rows(parents, adapter.SESSION_GROUP_PERIODS["s240m"])
+        self.assertEqual([r["components_count"] for r in rows], [8, 15])
+        self.assertEqual(rows[-1]["open"], parents[8]["open"])
+        self.assertEqual(rows[-1]["close"], parents[-1]["close"])
+
     def test_forming_tail_is_incomplete(self):
         parents = session_15m("2026-11-10", "2026-11-09")[:-4]   # day session so far ends with the 13:45 bar
         rows = adapter._session_group_rows(parents, 4)

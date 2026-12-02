@@ -1,0 +1,49 @@
+{
+  "run_id": 265,
+  "samples": [
+    "TRG-0027 (CZCE.SH 60m 11-27 14:00 / s60m 14:15)",
+    "CZCE.SH 15m 11-24 13:45 (1795527900)"
+  ],
+  "gate1_samples": {
+    "czce_sh_60m_1127_1400": {
+      "found_bar": true,
+      "j": 1480,
+      "close": 1599.0,
+      "is_coil": false,
+      "is_grand_entry": true,
+      "casc3_t2_up": true,
+      "hit_S0_F1_Raw": true,
+      "hit_S1_F12_Raw": true,
+      "hit_S2_F1_NoCoil": true,
+      "hit_S3_F1_HWShield": true,
+      "hit_S4_F1_GrandOrCascV3": true
+    },
+    "czce_sh_s60m_1127_1415": {
+      "found_bar": true,
+      "j": 1482,
+      "close": 1599.0,
+      "is_coil": true,
+      "is_grand_entry": true,
+      "casc3_t2_up": false,
+      "hit_S0_F1_Raw": true,
+      "hit_S1_F12_Raw": true,
+      "hit_S2_F1_NoCoil": false,
+      "hit_S3_F1_HWShield": false,
+      "hit_S4_F1_GrandOrCascV3": false
+    },
+    "czce_sh_15m_1124_1345": {
+      "found_bar": true,
+      "j": 1363,
+      "close": 1543.0,
+      "is_coil": true,
+      "is_grand_entry": false,
+      "casc3_t2_up": false,
+      "hit_S0_F1_Raw": true,
+      "hit_S1_F12_Raw": true,
+      "hit_S2_F1_NoCoil": false,
+      "hit_S3_F1_HWShield": false,
+      "hit_S4_F1_GrandOrCascV3": false
+    }
+  },
+  "formula_entry": "ROUTED_v2 (EVO3_v2 + ICR_v2 + SCS_v2) + orthogonal non-overlapping RTG_v1 (|j-j_hw|>4)"
+}

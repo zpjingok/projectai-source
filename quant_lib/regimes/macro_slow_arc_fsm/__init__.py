@@ -1,0 +1,38 @@
+"""Macro Slow-MA Sequential Arc & MA50/168 Stage-1 Regime State Machine (`macro_slow_arc_fsm`)."""
+from .macro_slow_arc_v1 import (
+    ALL_MSA_FORMULATIONS,
+    MSA0_IDLE,
+    MSA1_ARC120_168_ONLY,
+    MSA2_MA50_168_STAGE1_ONLY,
+    MSA3_RESONANCE_BOTH,
+    MSA_F1_ARC120_168_RELAY,
+    MSA_F2_MA50_168_STAGE1,
+    MSA_F3_RESONANCE_BOTH,
+    MSA_F4_UNION_ANY,
+    MSA_STATE_NAMES,
+    REGIME_FN,
+    VERSION,
+    evaluate_bar_macro_slow_arc_v1,
+    make_macro_slow_arc_v1_gate,
+    precompute_macro_slow_arc_v1_context,
+    scan_macro_slow_arc_v1_for_side,
+)
+
+__all__ = [
+    "ALL_MSA_FORMULATIONS",
+    "MSA0_IDLE",
+    "MSA1_ARC120_168_ONLY",
+    "MSA2_MA50_168_STAGE1_ONLY",
+    "MSA3_RESONANCE_BOTH",
+    "MSA_F1_ARC120_168_RELAY",
+    "MSA_F2_MA50_168_STAGE1",
+    "MSA_F3_RESONANCE_BOTH",
+    "MSA_F4_UNION_ANY",
+    "MSA_STATE_NAMES",
+    "REGIME_FN",
+    "VERSION",
+    "evaluate_bar_macro_slow_arc_v1",
+    "make_macro_slow_arc_v1_gate",
+    "precompute_macro_slow_arc_v1_context",
+    "scan_macro_slow_arc_v1_for_side",
+]

@@ -453,6 +453,17 @@
       if(root.ResearchUI?.loadLiveSignalSnapshot&&await root.ResearchUI.loadLiveSignalSnapshot(detail.signal,detail.dataset,detail.enriched_draft,target)===false)return false;
       if(epoch!==state.epoch)return false;
       state.activeSignalId=signalId;state.activeSignal=detail.signal;
+      root.TriagePoolUI?.setPreviewCard?.({
+        _triage_source: 'shadow',
+        card_id: detail.signal?.signal_id || signalId,
+        strategy_id: detail.signal?.tier || detail.signal?.strategy_id || 'shadow',
+        symbol: detail.signal?.symbol || '',
+        micro_tf: detail.signal?.micro_tf || detail.signal?.timeframe || '',
+        direction: detail.signal?.direction || '',
+        signal_time: detail.signal?.signal_time || detail.signal?.bar_time || '',
+        trigger_dt: detail.signal?.trigger_dt || detail.signal?.signal_dt || '',
+        event: detail.signal || {},
+      });
       renderBanner();
       updateActiveVisuals(signalId, false);
       toast('已载入冻结信号；入场标记仅为研究参考');return true;

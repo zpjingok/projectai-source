@@ -1,0 +1,445 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+SMA10-SMA20 Dynamic S-Curve Quantitative Pattern Scanner
+Pure SMA phase-delay kinematics | Strictly causal (zero lookahead) | Bidirectional symmetry
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import gzip
+import json
+import os
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
+import numpy as np
+import pandas as pd
+
+
+@dataclass(frozen=True)
+class TriadKinematicsConfig:
+    """
+    All thresholds derive endogenously from the 5 SMA period integers (n_u, n_v, n_f, n_m, n_s).
+    Scaling the periods (e.g. to 2,3,5,10,20 or 5,10,20,40,70) scales all bounds automatically.
+    """
+    n_u: int = 3
+    n_v: int = 5
+    n_f: int = 10
+    n_m: int = 20
+    n_s: int = 35
+
+    # Modular building-block toggles
+    enable_ma35_onset: bool = True
+    enable_fast_ma3_ma5: bool = True
+    enable_candle_confirm: bool = True
+    dedup_cooldown: bool = True
+
+    @property
+    def tau_u(self) -> int:
+        return max(1, (self.n_u - 1) // 2)
+
+    @property
+    def tau_v(self) -> int:
+        return max(1, (self.n_v - 1) // 2)
+
+    @property
+    def l1_min(self) -> int:
+        return max(2, self.n_f // 2)  # 5 for n_f=10
+
+    @property
+    def l1_max(self) -> int:
+        return self.n_f + self.tau_v  # 12 for n_f=10, n_v=5
+
+    @property
+    def l2_min(self) -> int:
+        return self.tau_v  # 2 for n_v=5
+
+    @property
+    def l2_max(self) -> int:
+        return self.n_f  # 10 for n_f=10
+
+    @property
+    def max_total_bars(self) -> int:
+        return self.n_m + self.tau_u  # 21 for n_m=20, n_u=3
+
+    @property
+    def min_peak_spread_atr(self) -> float:
+        return (self.n_f - 1.0) / self.n_f  # 0.90
+
+    @property
+    def fast_decay_ratio_max(self) -> float:
+        return 1.0 / self.n_f  # +0.10
+
+    @property
+    def fast_decay_ratio_min(self) -> float:
+        return -float(self.n_f) / float(self.n_m)  # -0.50
+
+    @property
+    def mid_velocity_retention_min(self) -> float:
+        return (self.n_f - 1.0) / self.n_f  # 0.90
+
+    @property
+    def step_noise_tol(self) -> float:
+        return 1.0 / self.n_m  # 0.05
+
+
+def compute_kinematic_features(df: pd.DataFrame, cfg: TriadKinematicsConfig) -> pd.DataFrame:
+    """Compute pure SMAs, endogenous ATR_{n_m}, exact velocities, and accelerations."""
+    out = df.copy()
+    for col in ("open", "high", "low", "close"):
+        out[col] = out[col].astype(float)
+
+    periods = sorted({cfg.n_u, cfg.n_v, cfg.n_f, cfg.n_m, cfg.n_s})
+    for p in periods:
+        out[f"sma_{p}"] = out["close"].rolling(p, min_periods=p).mean()
+        # Exact algebraic 1st difference of pure SMA: (C_t - C_{t-p}) / p
+        out[f"vel_{p}"] = out[f"sma_{p}"].diff()
+        out[f"acc_{p}"] = out[f"vel_{p}"].diff()
+
+    prev_close = out["close"].shift(1)
+    tr = pd.concat(
+        [
+            out["high"] - out["low"],
+            (out["high"] - prev_close).abs(),
+            (out["low"] - prev_close).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    out["atr"] = tr.rolling(cfg.n_m, min_periods=max(5, cfg.n_f)).mean()
+    return out
+
+
+def scan_direction(
+    feat: pd.DataFrame,
+    sigma: int,
+    cfg: TriadKinematicsConfig,
+) -> List[Dict]:
+    """
+    Scan a pre-computed feature DataFrame causally bar-by-bar for direction sigma (+1 long, -1 short).
+    """
+    n = len(feat)
+    if n <= cfg.n_m + cfg.l1_min:
+        return []
+
+    o = feat["open"].to_numpy()
+    h = feat["high"].to_numpy()
+    l = feat["low"].to_numpy()
+    c = feat["close"].to_numpy()
+    atr = feat["atr"].to_numpy()
+
+    m_u = feat[f"sma_{cfg.n_u}"].to_numpy()
+    m_v = feat[f"sma_{cfg.n_v}"].to_numpy()
+    m_f = feat[f"sma_{cfg.n_f}"].to_numpy()
+    m_m = feat[f"sma_{cfg.n_m}"].to_numpy()
+    m_s = feat[f"sma_{cfg.n_s}"].to_numpy()
+
+    v_u = sigma * feat[f"vel_{cfg.n_u}"].to_numpy()
+    v_v = sigma * feat[f"vel_{cfg.n_v}"].to_numpy()
+    v_f = sigma * feat[f"vel_{cfg.n_f}"].to_numpy()
+    v_m = sigma * feat[f"vel_{cfg.n_m}"].to_numpy()
+    v_s = sigma * feat[f"vel_{cfg.n_s}"].to_numpy()
+
+    a_u = sigma * feat[f"acc_{cfg.n_u}"].to_numpy()
+    a_v = sigma * feat[f"acc_{cfg.n_v}"].to_numpy()
+    a_f = sigma * feat[f"acc_{cfg.n_f}"].to_numpy()
+    a_m = sigma * feat[f"acc_{cfg.n_m}"].to_numpy()
+    a_s = sigma * feat[f"acc_{cfg.n_s}"].to_numpy()
+
+    g_fm = sigma * (m_f - m_m)
+    g_ms = sigma * (m_m - m_s)
+    g_fs = sigma * (m_f - m_s)
+    dg_fm = np.diff(g_fm, prepend=np.nan)
+
+    signals: List[Dict] = []
+    last_fired_pk: int = -1
+
+    for t in range(cfg.n_m + cfg.l1_min, n):
+        atr_t = atr[t]
+        if not np.isfinite(atr_t) or atr_t <= 0 or not np.isfinite(g_fm[t]):
+            continue
+
+        # --- Block V (fast pre-check): K-line & Ultra-fast MA3/MA5 ignition ---
+        if cfg.enable_candle_confirm:
+            if sigma * (c[t] - o[t]) <= 0:
+                continue
+            if sigma * (c[t] - m_f[t]) <= 0 or sigma * (c[t] - m_v[t]) <= 0:
+                continue
+
+        if cfg.enable_fast_ma3_ma5:
+            if not (v_u[t] > 0 and (v_v[t] > 0 or a_v[t] > 0)):
+                continue
+
+        # Fast MA10 at tail of Stage 2 must either already have positive velocity or be inflecting upward
+        if not (v_f[t] > 0 or (a_f[t] > 0 and (v_f[t] / atr_t) > -cfg.fast_decay_ratio_max)):
+            continue
+
+        # Mid MA20 at t must be strictly advancing
+        if not (v_m[t] > 0):
+            continue
+
+        # --- Block I: Locate Stage-1 Peak t_pk in [t - l2_max, t - l2_min] ---
+        win_start = max(cfg.n_m, t - cfg.l2_max)
+        win_end = t - cfg.l2_min
+        if win_start > win_end:
+            continue
+
+        seg_g = g_fm[win_start : win_end + 1]
+        if not np.all(np.isfinite(seg_g)):
+            continue
+        pk_idx = win_start + int(np.argmax(seg_g))
+
+        if cfg.dedup_cooldown and pk_idx == last_fired_pk:
+            continue
+
+        atr_pk = atr[pk_idx]
+        if not np.isfinite(atr_pk) or atr_pk <= 0:
+            continue
+
+        pk_spread_norm = g_fm[pk_idx] / atr_pk
+        if pk_spread_norm < cfg.min_peak_spread_atr or g_fm[pk_idx] <= g_fm[t]:
+            continue
+
+        # Trace backward from pk_idx while g_fm > 0 and expanding (within step_noise_tol)
+        t_start = pk_idx
+        max_back = max(1, pk_idx - (cfg.n_m + cfg.n_f))
+        while t_start > max_back:
+            if not np.isfinite(g_fm[t_start - 1]) or g_fm[t_start - 1] <= 0:
+                break
+            if dg_fm[t_start] < -cfg.step_noise_tol * atr[t_start]:
+                break
+            t_start -= 1
+
+        # Also locate most recent zero-cross t0 <= pk_idx
+        t0: Optional[int] = None
+        for k in range(pk_idx, max(1, pk_idx - cfg.n_s), -1):
+            if np.isfinite(g_fm[k]) and np.isfinite(g_fm[k - 1]):
+                if g_fm[k] > 0 and g_fm[k - 1] <= 0:
+                    t0 = k
+                    break
+
+        l1 = pk_idx - t_start + (1 if (t0 is not None and t_start == t0) else 0)
+        l2 = t - pk_idx
+        if not (cfg.l1_min <= l1 <= cfg.l1_max and cfg.l2_min <= l2 <= cfg.l2_max):
+            continue
+        if (l1 + l2) > cfg.max_total_bars:
+            continue
+
+        s1_slice = slice(t_start, pk_idx + 1)
+        s2_slice = slice(pk_idx + 1, t + 1)
+
+        # --- Block II: SMA10 S-Curve Dynamics ---
+        vf_s1_norm = v_f[s1_slice] / atr[s1_slice]
+        vm_s1_norm = v_m[s1_slice] / atr[s1_slice]
+        vf_s2_norm = v_f[s2_slice] / atr[s2_slice]
+
+        vf_max_s1 = float(np.nanmax(v_f[s1_slice]))
+        vm_max_s1 = float(np.nanmax(v_m[s1_slice]))
+        if not (vf_max_s1 > vm_max_s1 > 0 and v_m[pk_idx] > 0):
+            continue
+
+        smooth_s1 = float(np.mean(vf_s1_norm > 0))
+        if smooth_s1 < (cfg.n_m - cfg.n_u) / float(cfg.n_m):
+            continue
+
+        vf_min_s2 = float(np.nanmin(v_f[s2_slice]))
+        decay_ratio = vf_min_s2 / vf_max_s1
+        if not (cfg.fast_decay_ratio_min <= decay_ratio <= cfg.fast_decay_ratio_max):
+            continue
+
+        # --- Block III: SMA20 Unperturbed Steady Propulsion ---
+        vm_s2 = v_m[s2_slice]
+        if np.nanmin(vm_s2) < -1e-12:
+            continue
+
+        vm_mean_s1 = float(np.nanmean(np.maximum(0.0, v_m[s1_slice])))
+        vm_mean_s2 = float(np.nanmean(vm_s2))
+        if vm_mean_s1 <= 0 or (vm_mean_s2 < cfg.mid_velocity_retention_min * vm_mean_s1):
+            continue
+
+        # --- Block IV: SMA35 Macro Onset & Corridor Safety ---
+        onset_pass = True
+        g_ms_t0_norm = np.nan
+        g_ms_end_norm = np.nan
+        if np.isfinite(m_s[t]):
+            g_ms_end_norm = g_ms[t] / atr_t
+            if cfg.enable_ma35_onset:
+                # SMA10 must never breach SMA35 during pullback
+                if np.isfinite(g_fs[s2_slice]).all() and np.min(g_fs[s2_slice]) <= 0:
+                    onset_pass = False
+                # SMA20 must be above SMA35 and wider than at t_pk, with SMA35 non-falling
+                if not (g_ms[t] > 0 and v_s[t] >= -1e-12):
+                    onset_pass = False
+                if np.isfinite(g_ms[pk_idx]) and not (g_ms[t] > g_ms[pk_idx]):
+                    onset_pass = False
+                if t0 is not None and np.isfinite(g_ms[t0]) and np.isfinite(atr[t0]) and atr[t0] > 0:
+                    g_ms_t0_norm = g_ms[t0] / atr[t0]
+                    if g_ms_t0_norm > cfg.fast_decay_ratio_max:
+                        onset_pass = False
+        if not onset_pass:
+            continue
+
+        # --- Block V (pullback check on MA5): MA5 must have cooled during pullback ---
+        if cfg.enable_fast_ma3_ma5:
+            vv_pb_min = float(np.nanmin(v_v[pk_idx : t + 1] / atr[pk_idx : t + 1]))
+            if vv_pb_min > cfg.fast_decay_ratio_max:
+                continue
+
+        # Compute Pull Depth & Elegance Score Q_t
+        pull_depth = int(
+            sum(
+                1
+                for vx, ax in ((v_u[t], a_u[t]), (v_v[t], a_v[t]), (v_f[t], a_f[t]), (v_m[t], a_m[t]), (v_s[t], a_s[t]))
+                if np.isfinite(vx) and np.isfinite(ax) and vx > 0 and ax > 0
+            )
+        )
+        vm_s2_norm = vm_s2 / atr[s2_slice]
+        steadiness = max(
+            0.0,
+            1.0 - float(np.std(vm_s2_norm)) / (float(np.mean(vm_s2_norm)) + cfg.step_noise_tol),
+        )
+        q_score = (min(1.0, pk_spread_norm / 2.0) + steadiness + (pull_depth / 5.0)) / 3.0
+
+        s_subtype = "ROUND_ARC_S" if vf_min_s2 < 0 else "FLAT_FLAG_S"
+        last_fired_pk = pk_idx
+
+        signals.append(
+            {
+                "bar_idx": t,
+                "time": feat["time"].iloc[t] if "time" in feat.columns else t,
+                "direction": "long" if sigma == 1 else "short",
+                "subtype": s_subtype,
+                "t_start": t_start,
+                "t_pk": pk_idx,
+                "L1": l1,
+                "L2": l2,
+                "pk_g10_20_atr": round(float(pk_spread_norm), 3),
+                "end_g10_20_atr": round(float(g_fm[t] / atr_t), 3),
+                "v10_decay_ratio": round(float(decay_ratio), 3),
+                "v20_retain_ratio": round(float(vm_mean_s2 / vm_mean_s1), 3),
+                "g20_35_t0_atr": round(float(g_ms_t0_norm), 3) if np.isfinite(g_ms_t0_norm) else None,
+                "g20_35_end_atr": round(float(g_ms_end_norm), 3) if np.isfinite(g_ms_end_norm) else None,
+                "pull_depth": pull_depth,
+                "quality_score": round(float(q_score), 3),
+            }
+        )
+
+    return signals
+
+
+def scan_dataframe(df: pd.DataFrame, cfg: Optional[TriadKinematicsConfig] = None) -> pd.DataFrame:
+    """Scan both long (+1) and short (-1) S-curve setups on any OHLC DataFrame."""
+    cfg = cfg or TriadKinematicsConfig()
+    feat = compute_kinematic_features(df, cfg)
+    hits = scan_direction(feat, +1, cfg) + scan_direction(feat, -1, cfg)
+    if not hits:
+        return pd.DataFrame()
+    return pd.DataFrame(hits).sort_values("bar_idx").reset_index(drop=True)
+
+
+def evaluate_favorite_export(export_root: str, cfg: Optional[TriadKinematicsConfig] = None) -> pd.DataFrame:
+    """Load and verify all curated samples inside a favorite-export directory."""
+    cfg = cfg or TriadKinematicsConfig()
+    str_dir = os.path.join(export_root, "strategy-research-v2", "STR-V2-0012_入场研究_S-Trend-Pullback-Resume")
+    sample_files = sorted(glob.glob(os.path.join(str_dir, "系统记录", "samples", "S-*.json")))
+    records = []
+
+    for sf in sample_files:
+        with open(sf, "r", encoding="utf-8") as f:
+            s = json.load(f)
+        snap_rel = s["snapshot_path"]
+        ds_path = os.path.join(str_dir, snap_rel)
+        with open(ds_path, "r", encoding="utf-8") as f:
+            ds_meta = json.load(f)
+        if ds_meta.get("schema") == "frozen-dataset-ref/v1":
+            sha = ds_meta["sha256"]
+            gz_path = os.path.join(
+                export_root, "strategy-research-v2", "_objects", "datasets", "v1", "sha256", f"{sha}.json.gz"
+            )
+            with gzip.open(gz_path, "rt", encoding="utf-8") as gf:
+                ds = json.load(gf)
+        else:
+            ds = ds_meta
+
+        df = pd.DataFrame(ds["bars"])
+        sigma = 1 if s["direction"] == "long" else -1
+        feat = compute_kinematic_features(df, cfg)
+        sigs = scan_direction(feat, sigma, cfg)
+
+        t_anchor = s.get("main_judgment_time") or s.get("entry_time") or s.get("decision_time")
+        anchor_matches = df.index[df["time"] == t_anchor].tolist() if t_anchor is not None else []
+        anchor_idx = anchor_matches[0] if anchor_matches else None
+
+        seg10 = [seg for seg in s.get("ma_segments", []) if seg["period"] == cfg.n_f]
+        seg_range = None
+        if seg10:
+            i0 = df.index[df["time"] == seg10[0]["start_time"]].tolist()[0]
+            i1 = df.index[df["time"] == seg10[0]["end_time"]].tolist()[0]
+            seg_range = (i0, i1)
+
+        matched_sig = None
+        if anchor_idx is not None:
+            near = [x for x in sigs if abs(x["bar_idx"] - anchor_idx) <= 2]
+            if near:
+                matched_sig = min(near, key=lambda x: abs(x["bar_idx"] - anchor_idx))
+        elif seg_range is not None:
+            in_seg = [x for x in sigs if seg_range[0] <= x["bar_idx"] <= seg_range[1]]
+            if in_seg:
+                matched_sig = in_seg[0]
+
+        records.append(
+            {
+                "sample_id": s["id"],
+                "contract": s["contract_id"],
+                "timeframe": s["timeframe"],
+                "direction": s["direction"],
+                "anchor_idx": anchor_idx,
+                "hit": matched_sig is not None,
+                "hit_idx": matched_sig["bar_idx"] if matched_sig else None,
+                "offset_bars": (matched_sig["bar_idx"] - anchor_idx) if (matched_sig and anchor_idx is not None) else None,
+                "subtype": matched_sig["subtype"] if matched_sig else None,
+                "quality_score": matched_sig["quality_score"] if matched_sig else None,
+                "total_signals_in_dataset": len(sigs),
+            }
+        )
+
+    return pd.DataFrame(records)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="SMA10-SMA20 Dynamic S-Curve Scanner")
+    parser.add_argument("--csv", type=str, help="Path to single OHLC CSV file")
+    parser.add_argument("--export-dir", type=str, help="Path to extracted favorite-export directory")
+    parser.add_argument("--no-ma35", action="store_true", help="Disable SMA35 macro onset block")
+    parser.add_argument("--no-fast", action="store_true", help="Disable MA3/MA5 ignition block")
+    parser.add_argument("--no-candle", action="store_true", help="Disable candlestick confirmation block")
+    parser.add_argument("--out", type=str, default="", help="Optional CSV output path")
+    args = parser.parse_args()
+
+    cfg = TriadKinematicsConfig(
+        enable_ma35_onset=not args.no_ma35,
+        enable_fast_ma3_ma5=not args.no_fast,
+        enable_candle_confirm=not args.no_candle,
+    )
+
+    if args.export_dir:
+        res = evaluate_favorite_export(args.export_dir, cfg)
+        print(res.to_string(index=False))
+        print(f"\nHit Rate: {res['hit'].sum()} / {len(res)} ({res['hit'].mean() * 100:.1f}%)")
+    elif args.csv:
+        df = pd.read_csv(args.csv)
+        res = scan_dataframe(df, cfg)
+        print(res.to_string(index=False) if not res.empty else "No signals detected.")
+    else:
+        parser.print_help()
+        return
+
+    if args.out:
+        res.to_csv(args.out, index=False)
+        print(f"Saved results to {args.out}")
+
+
+if __name__ == "__main__":
+    main()

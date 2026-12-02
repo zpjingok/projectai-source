@@ -1,0 +1,74 @@
+{
+  "branch": "regimes/fast_ma_overtake_stall_fsm",
+  "schema": "samples_pool/v1",
+  "description": "Cumulative sample pool for Left-Side MA5-overtake-MA3 & MA10 peak-stall FSM (`D-77`).",
+  "source_runs": [
+    "2026-12-01_264_fast_ma_overtake_stall_exit_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "TRG-0024:CZCE.SH:5m:1000_1010:short_exit",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1796205600,
+      "window_bj": "2026-12-02 10:00 ~ 2026-12-02 10:10",
+      "note": "S-0790 09:50 short (C=1594) exhaustion exit window: MA3 brakes (dM3 -4.67->-2.00->-1.67, d2M3=+2.00/+0.33), MA5 overtakes downward (dM5=-2.80->-3.60, d2M5=-0.80), MA10 drops from peak -2.70 to -1.50/-1.60 (55%~59%); 10:30 bottoms at 1580 then retraces 100% to 1593."
+    },
+    {
+      "sample_id": "TRG-0019:SHFE.sn:60m:2100_2200:long_exit",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "60m",
+      "dir": "long",
+      "anchor_ts": 1795813200,
+      "window_bj": "2026-11-27 21:00 ~ 2026-11-27 22:00",
+      "note": "S-0787 09:00 counter-macro 5-10 long surge harvest window: u3 collapses to +0.01 < u5=+0.32 with MA10 deceleration."
+    },
+    {
+      "sample_id": "TRG-0014:DCE.jm:15m:2200_2245:long_exit",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "long",
+      "anchor_ts": 1795128300,
+      "window_bj": "2026-11-19 22:00 ~ 2026-11-19 22:45",
+      "note": "S-0607 climax stall window before next-session gap down to 1352.7."
+    },
+    {
+      "sample_id": "TRG-0026:CZCE.OI:15m:1045_1100:long_warn",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "15m",
+      "dir": "long",
+      "anchor_ts": 1796208300,
+      "window_bj": "2026-12-02 10:45 ~ 2026-12-02 11:00",
+      "note": "OI 15m 10:30 chase long: MA5 overtakes braking MA3 at 10:45/11:00 ahead of 11:15 MA3<MA5 breakdown."
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "TRG-0024_MIDWAVE:CZCE.SH:5m:0925_0930:short_pause",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1796203500,
+      "window_bj": "2026-12-02 09:25 ~ 2026-12-02 09:30",
+      "note": "Mid-wave brief pause before 09:50 continuation drop: MA5 overtakes MA3 (FMS1), but MA10 stays near peak (-1.90 -> -1.60, 84% > 78%) so FMS2 must NOT fire."
+    },
+    {
+      "sample_id": "TRG-0020:SHFE.sn:10m:1795516800:short_runner_protect",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1795516800,
+      "note": "Grand multi-rail runner (+14.95R 1-lot): exit layer must exempt grand pro-rail/macro trends from early FMS scalp."
+    },
+    {
+      "sample_id": "TRG-0021:INE.sc:5m:1796133300:long_runner_protect",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "5m",
+      "dir": "long",
+      "anchor_ts": 1796133300,
+      "note": "SAC2_F2 Wave-1->2 grand runner (+10.00R): once past 2.0R or under pro-rail, must keep fat-tail breathing room."
+    }
+  ]
+}

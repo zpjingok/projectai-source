@@ -999,6 +999,8 @@ class Store:
             read_review_prompt(EVOLUTION_PROMPT_VERSION if item.get("purpose") == "evolution" else PROMPT_VERSION)
             base = self._machine_dir(item, "samples")
             n = self._next_global_sample_number(d, item, base); sample_id = f"S-{n:04d}"
+            if sid == "STR-V2-0015" and item.get("purpose") == "evolution":
+                payload["title"] = sample_id
             current_path = base / f"{sample_id}.json"
             revision_path = base / "revisions" / f"{sample_id}.r000001.json"
             if current_path.exists() or revision_path.exists():

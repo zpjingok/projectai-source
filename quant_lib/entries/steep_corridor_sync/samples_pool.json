@@ -1,0 +1,58 @@
+{
+  "branch": "entries/steep_corridor_sync",
+  "schema": "samples_pool/v1",
+  "description": "Purified Steep Parallel Corridor Synchronous Turn (`G1_Sync` without `Min3`) cumulative sample pool (`D-77`).",
+  "source_runs": [
+    "2026-12-01_261_3entries_pertf_k1_gate12_ag_explore"
+  ],
+  "positive_samples": [
+    {
+      "sample_id": "live_KQ_i_SHFE_sn_10m_1795516800_short",
+      "contract": "tianqin:KQ.i@SHFE.sn",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1795516800,
+      "role": "steep_corridor_g1_sync_with_macro_120_168_300_benchmark",
+      "note": "2026-11-24 10:40 (j=8505, C=314326, SL=316550): Exact dj=0 hit across SCS_F1/F2/F3 (+8.12R / MFE +16.86R)."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0790",
+      "contract": "tianqin:KQ.i@CZCE.SH",
+      "tf": "5m",
+      "dir": "short",
+      "anchor_ts": 1796205000,
+      "role": "virgin_wave0_g1_sync_rescued_from_wqp510_false_veto",
+      "note": "2026-12-02 09:50 (C=1594.0, SL=1603.0, 9t / 2.05A): SCS_v1 F1 hit G1_Sync at dj=0, while v1 F2/F3 were falsely vetoed by WQP(5,10) under TYV dip_ord=0 + healthy WQP(10,20); rescued in steep_corridor_sync_v2."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0792",
+      "contract": "tianqin:KQ.i@DCE.p",
+      "tf": "3m",
+      "dir": "long",
+      "anchor_ts": 1796219820,
+      "role": "dual_floor_steep_1020_g1_sync_dj_plus3_confirm",
+      "note": "2026-12-02 13:57 (C=8795, MFE +9.12A): SCS_v2 F1 hit at dj=+2, F2/F3 hit at dj=+3 (14:06, C=8831) confirming steep 10-20-35 launch off 50/60+120/168 floor."
+    },
+    {
+      "sample_id": "STR-V2-0012/S-0793",
+      "contract": "tianqin:KQ.i@CZCE.OI",
+      "tf": "15m",
+      "dir": "long",
+      "anchor_ts": 1796162400,
+      "role": "dual_floor_steep_1020_g1_sync_exact_dj0_hit",
+      "note": "2026-12-01 22:00 (C=9974, MFE +6.10A / MAE -0.29A): Exact dj=0 hit in SCS_v2 F2/F3 (10_20 scale; F1 hit dj=-3)."
+    }
+  ],
+  "blocked_misses": [],
+  "hard_negatives": [
+    {
+      "sample_id": "SHFE.br_10m_2026-11-03_1050_short",
+      "contract": "tianqin:KQ.i@SHFE.br",
+      "tf": "10m",
+      "dir": "short",
+      "anchor_ts": 1793703000,
+      "role": "fake_turn_blocked_by_wqp_char1v2",
+      "note": "Run 141 fake-turn trap vetoed by WQP_F2 in SCS_F2/F3."
+    }
+  ]
+}

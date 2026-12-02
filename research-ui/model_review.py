@@ -54,7 +54,7 @@ HYPOTHESIS_STATUSES = ("falsified", "candidate", "validated", "merged")
 TF_SECONDS = {"1m": 60, "3m": 180, "5m": 300, "10m": 600, "15m": 900, "30m": 1800,
               "60m": 3600, "120m": 7200, "240m": 14400, "1d": 86400,
               "2d": 172800, "4d": 345600, "5d": 432000, "8d": 691200, "20d": 1728000, "1w": 604800,
-              "s30m": 1800, "s60m": 3600, "s120m": 7200}
+              "s30m": 1800, "s60m": 3600, "s120m": 7200, "s240m": 14400}
 RUN49_GATE_OPPORTUNITY_COST: dict[str, dict[str, Any]] = {
     "conv": {"run49_n": 86, "run49_net1t_avg_r": -0.266, "run49_verdict": "强保护层 (Run 49 全品种 Net1t -0.266R/笔，拦截显著负期望)"},
     "f1": {"run49_n": 1278, "run49_net1t_avg_r": -0.019, "run49_verdict": "有效过滤层 (Run 49 全品种 Net1t -0.019R/笔，扣费后负期望)"},
