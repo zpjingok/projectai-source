@@ -1,5 +1,8 @@
 # NOW — 项目现在的状态
 
+- **2026-12-02 `Run 279`（`D-78` Gate 1+2 纯裸价体检：`TRG-0032~0034` 均线窗口扣抵追价失速状态机 `ma_deduction_catchup_v1` · [`Run 279 report.md`](quant_lib/backtests/2026-12-02_279_ma_deduction_catchup_gate12_ag_explore/report.md) · `Design_2025_2026 ONLY` · `Val_Look=0, MT4_Look=0` · 零交易回测 · 零改现役）**：
+  - **`Gate 1 PASS · Gate 2 FAIL (0/33)`，严格停在 Gate 2 挂起，不进 Gate 3**：落地 [`ma_deduction_catchup_v1.py`](quant_lib/regimes/ma_deduction_catchup_fsm/ma_deduction_catchup_v1.py)（4/4 单测过，精准命中 `TRG-0032~0034` 且 `OppFP=0`，与 `WQP_v2` 正交 `Jacc 0.32~0.35`）；但全市场 `129.8` 万单向 K 线与 3 条入场池 `+20b` 裸价实测证伪“扣抵追价=高危禁入”假说——多数实为**强势牛旗空中加油**（`EVO3 F1_P20 +0.285A / F2_S3 +0.238A`、`Orbit F3_P10 +0.302A` 均大幅高于 `OFF`）。
+
 - **2026-12-02 `Run 278`（`exit` 单变量离场消融：`X0_StepBE` `1.0R + 收破 MA5` 防回吐检验 · [`Run 278 report.md`](quant_lib/backtests/2026-12-02_278_x0_m1r_ma5_stall_exit_ablation_ag_explore/report.md) · `Design_2025_2026 ONLY` · `Val_Look=0, MT4_Look=0` · `B0` `3,000` 笔 `0.0000R` 对账 · 零改现役）**：
   - **全线证伪（`6/6 FAIL`）**：在 `ROUTED_X0 (Cap8)` 与 `Orbit2035_X0 (Cap3)` 的 `1.0R..2.0R` 真空带内测试 `E1_ToBE / E2_CloseNow / E3_BarLowSL / E4_Tight025R / E5_Within3B_ToBE` 及无条件硬保本 `Ctrl_HardBE_10R`，因赔率极度不对称（每救 1 笔仅省 `~0.6~1R` vs 误杀 1 笔肥尾丢 `+6~15R`），全部变体在双轨上大幅负增量（最温和 `E4` 亦使 `ROUTED Cap8` 从 `+604.35R` 跌至 `+469.06R [-135.29R, MAR 5.61->4.05, D_ret 94.18%]`，`E2_CloseNow` 跌 `-319.03R`；`Orbit2035` 裸池 `-37.8R~-355.4R`）。**结论彻底锁定：停止对 `X0_StepBE` 做早段（`<2.0R`）止损微调，维持 3 条现役预备役轨零改动。**
 

@@ -835,3 +835,12 @@
   - `ROUTED_Cap8`（基准 `+604.35R, DD 56.19R, MAR 5.61`）：最温和 `E4_Tight025R` 跌至 `+469.06R (-135.29R, MAR 4.05, D_ret 94.18%)`，`E1_ToBE -148.15R`，`E5_Within3B -183.50R`，`E3_BarLowSL -260.98R`，`E2_CloseNow -319.03R (D_ret 73.87%)`，无条件 `Ctrl_HardBE_10R -138.55R`。
   - `Orbit2035_Cap3`（基准 `+80.85R, DD 19.72R, MAR 2.14`）：裸池全负（`-37.8R ~ -355.4R`），`MAR` 全跌（`0.55 ~ 1.74`）。
   - **永久结论**：在肥尾轨 `X0_StepBE` 上做任何 `<2.0R` 早段止损收紧（无论看价格还是看 `MA5`）都因赔率不对称（省 `~0.6~1R` vs 误杀 `+6~15R` 肥尾）必亏；现役 `X0_StepBE` 已在帕累托前沿，**不再重复此类早段收紧实验**。
+
+---
+
+## 四十、`Run 279`：`TRG-0032~0034` 均线扣抵追价失速状态机 `ma_deduction_catchup_v1` Gate 1+2 体检（`2026-12-02`，ZPJ `go`）
+
+- **模块与报告**：[`quant_lib/regimes/ma_deduction_catchup_fsm/ma_deduction_catchup_v1.py`](../../quant_lib/regimes/ma_deduction_catchup_fsm/ma_deduction_catchup_v1.py)（4/4 单测全过）+ [`Run 279 report.md`](../../quant_lib/backtests/2026-12-02_279_ma_deduction_catchup_gate12_ag_explore/report.md)（严格零交易回测，`Design_2025_2026 ONLY`，`Val_Look=0, MT4_Look=0`）。
+- **核心结论（`Gate 1 PASS · Gate 2 FAIL 0/33` · 停 Gate 2 挂起，已证伪通用禁入）**：
+  - 精准命中 `TRG-0032 (9/15b)`、`TRG-0033 (16/24b)`、`TRG-0034 (8/14b)` 且 `OppFP=0`，与 `WQP_v2` 正交（`Jacc 0.32~0.35`）。
+  - 全市场 `+20b` 裸价反证“急冲后横盘、均线靠扣抵追价”在 70%+ 情况下实为**强势牛旗空中加油**（`EVO3 F1_P20 +0.285A / F2_S3 +0.238A`、`Orbit F3_P10 +0.302A` 均大幅领先 `OFF`）；仅 `P=10` 短周期局部偏弱但 `H1` 仍为大正（`+0.17A~+0.37A`）。不进 Gate 3，维持现役 3 条预备役零改动。
