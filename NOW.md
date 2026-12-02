@@ -1,5 +1,8 @@
 # NOW — 项目现在的状态
 
+- **2026-12-02 `Run 280`（`D-78` Gate 2 纯裸价体检：浮盈回踩成本后再破前高二次收复延迟入场 · [`Run 280 report.md`](quant_lib/backtests/2026-12-02_280_reclaim_peak_delayed_entry_gate2_ag_explore/report.md) · `Design_2025_2026 ONLY` · `Val_Look=0, MT4_Look=0` · 零交易回测 · 零改现役）**：
+  - **`PARTIAL_PASS_BIG_TF_ONLY`**：短周期 `3m..30m`（4 组全负 `-0.036~-0.190A`, H1/H2 双负）与 `Orbit2035`（4 组全负 `-0.012~-0.171A`, H2 全崩 `-0.37~-0.48A`）全线证伪；唯一过线口袋为 **`ROUTED_v2` 波段 `60m..1d` `M10_Close90 / Close100`**（`193/185t`，避开 `294t` 回踩直接打止损单），`+20b` 裸价达 **`+0.453A / +0.369A`**（比基准 `+0.244A` 高 `+52%~+86%`，`H1/H2` 双正，`20b` 破回踩低点率仅 `31.4%~32.1%`），但因追高入场致新止损分母翻倍（`R_pb/R0 = 2.07~2.22x`），折算 R 倍数（`+0.112R / +0.094R`）略低于首次入场（`+0.129R`）。
+
 - **2026-12-02 `Run 279`（`D-78` Gate 1+2 纯裸价体检：`TRG-0032~0034` 均线窗口扣抵追价失速状态机 `ma_deduction_catchup_v1` · [`Run 279 report.md`](quant_lib/backtests/2026-12-02_279_ma_deduction_catchup_gate12_ag_explore/report.md) · `Design_2025_2026 ONLY` · `Val_Look=0, MT4_Look=0` · 零交易回测 · 零改现役）**：
   - **`Gate 1 PASS · Gate 2 FAIL (0/33)`，严格停在 Gate 2 挂起，不进 Gate 3**：落地 [`ma_deduction_catchup_v1.py`](quant_lib/regimes/ma_deduction_catchup_fsm/ma_deduction_catchup_v1.py)（4/4 单测过，精准命中 `TRG-0032~0034` 且 `OppFP=0`，与 `WQP_v2` 正交 `Jacc 0.32~0.35`）；但全市场 `129.8` 万单向 K 线与 3 条入场池 `+20b` 裸价实测证伪“扣抵追价=高危禁入”假说——多数实为**强势牛旗空中加油**（`EVO3 F1_P20 +0.285A / F2_S3 +0.238A`、`Orbit F3_P10 +0.302A` 均大幅高于 `OFF`）。
 
