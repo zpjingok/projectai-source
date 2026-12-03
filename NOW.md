@@ -1,28 +1,20 @@
-# NOW — 项目作战面板（2026-12-02 精简重构版 · 上限 60 行）
+# NOW — 项目作战面板（2026-12-03 宪法 v2 版 · 上限 60 行 / 6 KB）
 
-> **历史全文归档（零丢失）**：`2026-12-02` 之前的完整流水账（576 行 / 280 KB）已原样封存至 [`shotcut/archive/NOW_archive_20261202.md`](shotcut/archive/NOW_archive_20261202.md)。
-> **维护铁律**：本文件保持 **≤ 60 行 / ≤ 6 KB**（防截断）；新进展只更新当前状态，详细报告一律落盘至 `shotcut/conversations/` 或对应 Run `report.md`。
+> 开工必读三件套：`AGENTS.md` + `NOW.md` + `knowledge/KNOWN_FACTS.md`（合计 `<= 15 KB`）。旧流水账归档于 `shotcut/archive/NOW_archive_20261202.md`。
 
----
+## 1. 当前阶段与下一步（Phase 0 · 全程严守 `Val_Look=0, MT4_Look=0` · 停开新策略）
+- **Step 1（已完成 · ZPJ 2026-12-03 `A GO` 确认生效）**：备份 tag `pre-constitution-v2-20261203`；宪法 v2 三层瘦身迁移完成并提交 git；5 问冷启动验收 PASS。
+- **Step 2（待确认后首做）**：只跑 26 席影子去重（纯只读现有前向账本与已有 `Design` 结果：1,442 笔独立事件中各席独占边际净 R、席位重叠度、独有单落在哪个桶，筛出 3~5 条独立骨干候选）。**止损穿损专项审计 ZPJ 2026-12-03 砍掉**（策略未定型，细拆无意义；现阶段沿用已知均值 `-1.136R`，留到 Step 5 定仓位时再测）。
+- **Step 3**：跑 11 大核心概念主推状态机（文件名沿用 `quant_lib/regimes/CANONICAL_10_CATALOG.md`）重叠矩阵、`Lift_min` 真实边际增益、真冲突（打架）与 drop-one 体检（仅在 `Design_2025_2026` 扣摩擦无离场分布上评估）。
+- **Step 4**：在 `Design_2025_2026`（`Val_Look=0`）跑扣摩擦去重叠自标注条件表（三重障碍 + 固定 N 根 MFE/MAE，同棒双触碰按负例，跨品种 `>=10/15` + 段内切分同向）+ 低维（4~6 维动态特征 + Ledoit-Wolf 马氏距离）样本孪生检查（先交 10 组遮蔽右侧对比拼图放 `review_pages/` 供 ZPJ 核验）。
+- **Step 5**：汇总 Phase 0 证据，拟定趋势跟踪组合层方案（5 大板块同向并发上限、总在途风险封顶、休市跳空仓位折算/规避规则及最简均线基准对照），报 ZPJ 拍板后再开启唯一一次 `Val_Pre2025` 闭卷验收。
 
-## 1. 当前研发范式（2026-12-02 ZPJ 拍板切换 · 详细审计见 [`重构方案`](shotcut/conversations/2026-12-02_research_methodology_reset_and_backlog.md)）
-- **半页白盒单文件**：停止状态机叠罗汉；任何新策略入场规则**≤ 5 条大白话连续几何条件**，严禁用 `OR` 把好策略与无 S 弯补频器混账。
-- **固定 40 题考卷试纸**：先过 [`exam_20pos_20neg_v1.json`](quant_lib/diagnostics/exam_20pos_20neg_v1.json)（20 教科书正例 + 20 典型硬反例，15 标准品种无金银；工作台队列名 `exam_20pos_20neg_v1`）。
-- **先推 15 图看盘，过关再回测**：写完白盒后先从近期行情推 **15 张真图到工作台队列**给 ZPJ 肉眼抽检（超 3 张不服原地重写，一秒回测不跑）；肉眼过关后再跑 1 轮回测，**硬查「真止损率 + 剔除 Top5% 超级大单后的净收益 + 单品种单周期 K=1」**，定型后用 `Val_Pre2025`（2016–2024）一次性闭卷裁决。
-- **冻结新建状态机**：原有 72 个状态机 `.py` 已去重归入 ZPJ **11 大核心概念**（鱼尾 / 圆弧 / 双轨 / 细轨 / 衰竭 / 呼吸囊 / S弯 / 好坏K / 盘整压缩 / 偏离度 / **反转形态：Turtle Soup & 均线勺子**），只认唯一主推底座，见 [`CANONICAL_10_CATALOG.md`](quant_lib/regimes/CANONICAL_10_CATALOG.md)；`cand_ma_spoon_v1_1` 已从预备役移入 `_archive/` 下线，仅作状态机挂载调用。
+## 2. 现役实盘、正式影子与预备役实况（均冻结零改动，照常记前向）
+- **唯一实盘**：`Run48_Base + X-0`（不动实盘配置）；主组合影子 `Run48_Base + P-G120 + P-H05` × `X-CH3`（对照 `X-0`，未保本封顶 7 笔）与 Run48 离场专账各满 100 笔前不切换实盘。
+- **正式影子 `#1~#26`**（`knowledge/STRATEGY_ROSTER.md`）：2026-11-09 起 15 标准品种去金银，前向 `2,841` 笔 `+355.75R`（去重独立事件 `1,442` 笔 `+85.01R`，去掉 5.9% 肥尾余 `-489.6R`）。
+- **预备役 `Incubator`**（19 个活跃插件：15 条交易轨 + 4 条预警/形态探针）：重点观察 3 条新轨（`2026-12-02` 起：`cand_highwr_evo3_ds4_3m_1d`、`cand_highwr_routed_v2_x0_3m_1d`、`cand_orbit2035_lead_reentry_x0_60m_1d`）；`cand_ma_spoon_v1_1` 已下线归档，仅作状态机保留。
 
----
-
-## 2. 现役与预备役实况（`Val_Look=0, MT4_Look=0` 新轨 · 零改正式影子 `#1~#26`）
-- **正式影子 `#1~#26`**（[`STRATEGY_ROSTER.md`](knowledge/STRATEGY_ROSTER.md)）：继续独立前向累计（前向总计 `2,841` 笔 `+355.75R`，`Run 276`）。
-- **预备役重点观察轨**（`START_DATE=2026-12-02`，15 标准品种去金银）：
-  - [`cand_highwr_evo3_ds4_3m_1d`](live_monitor/incubator/strategies/cand_highwr_evo3_ds4_3m_1d.py)（纯 S 弯主力 × `+0.65R` 净赚锁利）：近窗 `732t` 扣 2t 胜率 **`59.6%` (`+241.06R`)**，挡掉了抽检 9 笔坏单中的 8 笔；
-  - [`cand_highwr_routed_v2_x0_3m_1d`](live_monitor/incubator/strategies/cand_highwr_routed_v2_x0_3m_1d.py)（三路混编 × 阶梯追踪）：近窗 `1,435t` 胜率 `33.2% (+290.15R)`，已查实补频器漏接箱体、止损回溯过远、`120/168` 守卫死绑 `300` 等漏洞（见 [`12+3 笔解剖`](shotcut/conversations/2026-12-02_highwr_routed_v2_12signals_autopsy_and_reflection.md)）；
-  - [`cand_orbit2035_lead_reentry_x0_60m_1d`](live_monitor/incubator/strategies/cand_orbit2035_lead_reentry_x0_60m_1d.py)（零魔数波段 `60m..1d` 轨道领航，严格禁用 `<=30m`）。
-- **已锁关键实证底线（禁重复踩坑）**：`X0` 早段 `<2.0R` 推保本/MA5 减损全线证伪（`Run 278`）；`15m` 休市跳空穿损为全市场负期望带；`CAS3_Excl_Swing_X0` 波段独立轨已归档留案等新数据（`Run 275`）；工作台已支持预备役多选记忆、临时画框/均线高亮与 2,000 棒快载。
-
----
-
-## 3. 暂缓待办与日常收件池
-- **`BACKLOG-20261202-01`（ZPJ 2026-12-02 指定“先记录，过几天再做”）**：两步对照实验——① 固定离场，验证「修好 `EVO3` S 弯真实回调谷底止损 + 砍掉无 S 弯乱入与 4 项代码漏孔」对试错单和胜率的提纯；② 固定提纯后的 S 弯入场，对照「后期成轨后提档 **`MA20 下穿 MA35`** 离场」相对现役阶梯离场的净收益与胜率提升（标杆：原油 `3m 12-01 11:18 -> 12-02 00:15`，1 单 `+15.14R` vs 6 单碎打 `+8.51R`）。
-- **日常收件池**：[`triage_samples_pool.json`](quant_lib/diagnostics/triage_samples_pool.json)（共 `65` 条，含 `TRG-0050~0065`）；**待 ZPJ 拍板下一步**：选定首个专攻周期段（`30m~120m` 波段 或 `5m~10m` 日内），从零写第 1 条半页白盒策略，过 40 题考卷后推 15 图看盘。
+## 3. 暂缓待办与记录索引
+- **工作台小周期首屏**：天勤 1–15 分钟与 MT4 普通打开优先读取最近 2,000 根。MT4 尾窗 SQLite 查询按周期别名走索引。
+- **`BACKLOG-20261202-01`（暂缓）**：两步对照实验（修 `EVO3` 谷底止损并清 `ROUTED_v2` 4 项代码漏孔 → 固定入场对照成轨后提档 `MA20 下穿 MA35` 离场）。
+- **关键记录**：[`第一性原理复盘`](shotcut/conversations/2026-12-03_first_principles_review_and_route.md)｜[`Step 1 宪法瘦身迁移记录`](shotcut/conversations/2026-12-03_constitution_v2_migration_step1.md)｜日常散样本暂存 [`triage_samples_pool.json`](quant_lib/diagnostics/triage_samples_pool.json)（76 条）；工作台历史行情定位使用有界窗口，MT4 从 SQLite 定向读取。

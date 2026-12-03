@@ -1,6 +1,6 @@
 # `quant_lib/` 模块化公式索引
 
-> **必读研发与回测总纲（唯一真相源）**：[**`knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`**](../knowledge/MODULAR_RESEARCH_AND_BACKTEST_SOP.md)（五阶串行解耦回测、预备役日常真走势孵化、`quant_lib/` 四层物理隔离、默认并行向量化与 P0 四件套硬规范；本目录下亦提供同名软链接 [`quant_lib/MODULAR_RESEARCH_AND_BACKTEST_SOP.md`](MODULAR_RESEARCH_AND_BACKTEST_SOP.md) 直达同一文件）。
+> **研究与工程指南（建议，不强制）**：[**`knowledge/RESEARCH_GUIDE.md`**](../knowledge/RESEARCH_GUIDE.md)（硬铁律见根目录 [`AGENTS.md`](../AGENTS.md)；旧版 SOP 已归档至 [`knowledge/archive/MODULAR_RESEARCH_AND_BACKTEST_SOP_archive_20261203.md`](../knowledge/archive/MODULAR_RESEARCH_AND_BACKTEST_SOP_archive_20261203.md)）。
 > **约定**：新研究的**行情状态识别（`regimes/`）**、**入场子策略（`entries/`）**、**出场子策略（`exits/`）** 按「分支目录 + 带策略/机制简明标识的版本文件名」存入本库（**`D-80`：新建脚本与单测严禁裸用 `v1.py / v2.py / test_v1.py`，统一命名为 `<slug>_v1.py` / `test_<slug>_v1.py`；既有已记哈希的旧 `v1.py` 保留不动**）；**每个编码与版本必须同步记录对应的完整数学公式、变量定义与白话含义**（写在模块顶部文档字符串或同目录 `FORMULA.md`），并在分支内维护只增不减的 `samples_pool.json`（D-77）。回测（`quant_lib/backtests/` / `e08_backtest/runs/`）与预备役（`live_monitor/incubator/strategies/`）统一从此导入。
 
 ## 1. 行情状态识别 (`quant_lib/regimes/`)
