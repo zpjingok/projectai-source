@@ -52,7 +52,7 @@
 1. **双监控轨隔离**：
    - **正式影子 `#1~#26`**（`live_monitor/shadow_strategy_ledger.py`）：准实盘冻结考场，严禁乱改。
    - **预备役 `Incubator`**（`live_monitor/incubator/strategies/`）：随时迭代观察，不设硬数量上限，移入 `_archive/` 即下线。
-   - 日常散样本暂存 `quant_lib/diagnostics/triage_samples_pool.json`；看图对比 HTML 一律放 `review_pages/`（标完可随时删）。
+   - 日常散样本唯一真源为 `quant_lib/diagnostics/triage_samples_pool.json`（不再日常双写各模块分支 `samples_pool.json`，重构或出考卷时按 `family` 一次性抽取）；看图对比 HTML 一律放 `review_pages/`（标完可随时删）。
 2. **`quant_lib/` 模块化与命名**：
    - 状态放 `regimes/`、入场放 `entries/`、离场放 `exits/`、薄组装放 `strategies/`，优先复用 [`quant_lib/regimes/CANONICAL_10_CATALOG.md`](../quant_lib/regimes/CANONICAL_10_CATALOG.md) 11 大主推底座，严禁在入场内硬编码离场。
    - 遵循 `D-80`：新建模块与单测禁裸用 `v1.py / v2.py`，须带简明英文标识 `<slug>_vN.py`，顶部文档字符串（或 `FORMULA.md`）写清数学公式、显式自由参数与白话含义；新建/迭代时同步更新所属目录 `README.md`（组合配方用 `strategies/README_NAVIGATION.md`）。

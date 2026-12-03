@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlparse
 
 HERE=Path(__file__).resolve().parent; PROJECT=HERE.parent
 sys.path.insert(0, str(HERE))
-from data_adapter import PERIODS, PERIOD_LABELS, MA_PERIODS, MA_COLORS, MA_WIDTHS, contracts, bars
+from data_adapter import PERIODS, PERIOD_LABELS, MA_PERIODS, MA_COLORS, MA_WIDTHS, contracts, bars, historical_window
 from store import Store
 from schema import BOXES, LINE_PRICE_SOURCES, bar_key, normalize_sample
 from matching_store import MatchingStore
@@ -132,7 +132,7 @@ def _write_favorite_preview(key, dataset):
 def _bars_cache_key(dataset):
     rows=dataset.get("bars") or []
     window=(len(rows),rows[0].get("time"),rows[-1].get("time")) if dataset.get("preview_only") and rows else None
-    return (dataset.get("contract_id"),dataset.get("timeframe"),dataset.get("dataset_id"),window)
+    return (dataset.get("contract_id"),dataset.get("timeframe"),dataset.get("dataset_id"),window,dataset.get("preview_kind"))
 
 
 def _bars_json_bytes(dataset):
@@ -1262,8 +1262,17 @@ class Handler(BaseHTTPRequestHandler):
                 # keep the default defensive-copy behavior.
                 tail=int(q["tail"][0]) if "tail" in q else None
                 if tail is not None and not 1 <= tail <= 5000: raise ValueError("tail must be between 1 and 5000")
-                dataset=bars(PROJECT,symbol,q.get("timeframe",["1d"])[0],int(q.get("limit",[2000])[0]),cid,copy_result=False,**({"tail":tail} if tail is not None and cid.startswith("mt4:") else {}))
-                if tail is not None:
+                around=int(q["around"][0]) if "around" in q else None
+                if around is not None and (tail is not None or not 0 <= around <= 4102444800):
+                    raise ValueError("around requires a chart timestamp and cannot be combined with tail")
+                mt4 = cid.startswith("mt4:")
+                window_options = {"around": around} if mt4 and around is not None else {"tail": tail} if mt4 and tail is not None else {}
+                dataset=bars(PROJECT,symbol,q.get("timeframe",["1d"])[0],int(q.get("limit",[2000])[0]),cid,copy_result=False,**window_options)
+                if around is not None:
+                    rows = dataset.get("bars", [])
+                    dataset = {**dataset, "bars": rows if mt4 else historical_window(rows, around),
+                               "preview_only": True, "preview_kind": "historical"}
+                elif tail is not None:
                     dataset={**dataset,"bars":dataset.get("bars",[])[-tail:],"preview_only":True}
                 raw = _bars_json_bytes(dataset)
                 etag = _bars_json_etag(dataset, raw)
@@ -1304,6 +1313,15 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/triage-pool":
                 item, created = triage_pool.upsert_item(PROJECT, b)
                 self.send({"item": item, "created": created, "pool": triage_pool.list_pool(PROJECT)}, 201 if created else 200); return
+            if u.path=="/api/triage-pool/temporary-markup":
+                cid = str(b.get("contract_id") or "").strip()
+                symbol = str(b.get("symbol") or (cid.split(":")[-1] if cid else "")).strip()
+                tf = str(b.get("timeframe") or "").strip()
+                if not symbol or not tf:
+                    raise ValueError("symbol and timeframe are required")
+                dataset = bars(PROJECT, symbol, tf, 0, cid or None, copy_result=False)
+                item, created = triage_pool.stage_temporary_markup(PROJECT, {**b, "symbol": symbol, "contract_id": cid or dataset.get("contract_id", ""), "timeframe": tf}, dataset=dataset)
+                self.send({"item": item, "created": created, "pool": triage_pool.list_pool(PROJECT)}, 201 if created else 200); return
             if u.path=="/api/tianqin-scope":
                 self.send(tianqin_scope.save(b)); return
             if len(parts)==5 and parts[:3]==["api","live-monitor","signals"] and parts[4]=="save-reviewed-sample": self.send(live_monitor_bridge.save_reviewed_sample(PROJECT,self.store,parts[3],b,bind_strategy_context,enrich_sample),201); return
@@ -1326,21 +1344,21 @@ class Handler(BaseHTTPRequestHandler):
             if u.path=="/api/strategies": self.send({"strategy":self.store.create(str(b["name"]), b.get("purpose", "entry"), b.get("research_object"), b.get("focus_ma_periods", []))},201); return
             if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="exit-measurements":
                 from exit_measurements import compute_exit_measurements
-                bars = b.get("bars")
-                if not bars:
+                exit_bars = b.get("bars")
+                if not exit_bars:
                     if b.get("snapshot_path"):
                         try:
                             trusted = _trusted_snapshot(self.store, parts[2], b)
-                            bars = trusted.get("bars", [])
+                            exit_bars = trusted.get("bars", [])
                         except Exception:
-                            bars = []
-                    if not bars:
+                            exit_bars = []
+                    if not exit_bars:
                         try:
                             ds = _dataset_for_new_sample(b)
-                            bars = ds.get("bars", [])
+                            exit_bars = ds.get("bars", [])
                         except Exception:
-                            bars = []
-                self.send({"measurements": compute_exit_measurements(b, bars)}); return
+                            exit_bars = []
+                self.send({"measurements": compute_exit_measurements(b, exit_bars)}); return
             if len(parts)==5 and parts[:3]==["api","strategies",parts[2]] and parts[3:]==["research","refresh"]: self.send(self.store.refresh_research(parts[2])); return
             if len(parts)==4 and parts[:3]==["api","strategies",parts[2]] and parts[3]=="rules":
                 self._reject_evolution_rules(parts[2])

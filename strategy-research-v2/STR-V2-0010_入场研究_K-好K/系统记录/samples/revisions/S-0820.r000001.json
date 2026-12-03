@@ -1,0 +1,137 @@
+{
+  "schema_version": 2,
+  "contract_id": "tianqin:SSE.000852",
+  "timeframe": "1d",
+  "dataset_id": "tianqin:SSE.000852:1d:2b433a899412223904ed",
+  "ma_config": [
+    {
+      "period": 3,
+      "color": "#6D7C95",
+      "width": 2
+    },
+    {
+      "period": 5,
+      "color": "#3699B5",
+      "width": 2
+    },
+    {
+      "period": 10,
+      "color": "#000000",
+      "width": 2
+    },
+    {
+      "period": 20,
+      "color": "#E52DB7",
+      "width": 2
+    },
+    {
+      "period": 35,
+      "color": "#FF5400",
+      "width": 2
+    },
+    {
+      "period": 50,
+      "color": "#C9DDC5",
+      "width": 2
+    },
+    {
+      "period": 60,
+      "color": "#2D871B",
+      "width": 2
+    },
+    {
+      "period": 120,
+      "color": "#D2D2F4",
+      "width": 2
+    },
+    {
+      "period": 168,
+      "color": "#5252EA",
+      "width": 2
+    },
+    {
+      "period": 300,
+      "color": "#DD0916",
+      "width": 2
+    },
+    {
+      "period": 600,
+      "color": "#F0949A",
+      "width": 2
+    }
+  ],
+  "direction": "short",
+  "category": "pending",
+  "outcome": "success",
+  "note": "",
+  "research_meta": {
+    "event_id": "STR-V2-0015/S-0819",
+    "linked_samples": [
+      "STR-V2-0015/S-0819"
+    ],
+    "synced_from": {
+      "sample": "STR-V2-0015/S-0819",
+      "part": "entry_candles:box-mx7hkmo6-juv8pm",
+      "revision": 1
+    }
+  },
+  "entry_candles": {
+    "start_time": 1794268800,
+    "end_time": 1794528000,
+    "low": 6341.45,
+    "high": 6723.8,
+    "note": ""
+  },
+  "entry_time": 1794528000,
+  "entry_price_mode": "close",
+  "purpose": "entry",
+  "research_object": "candles",
+  "focus_ma_periods": [],
+  "strategy_context": {
+    "purpose": "entry",
+    "research_object": "candles",
+    "focus_ma_periods": []
+  },
+  "storage_generation": "v2",
+  "exit_time": null,
+  "exit_price_mode": "close",
+  "add_position_points": [],
+  "add_position_stop_losses": [],
+  "ma_segments": [],
+  "main_judgment_time": null,
+  "entry_price": 6357.26,
+  "exit_price": null,
+  "entry_feature_cutoff": "decision_bar_close",
+  "exit_feature_cutoff": null,
+  "feature_cutoff": "decision_bar_close",
+  "decision_time": 1794528000,
+  "source": "Tianqin + tianqin_live",
+  "source_manifest": "market-data/raw/tianqin/index/20261101_213417_2275210f_resolution/checkpoint.json",
+  "source_paths": [
+    "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/curated/tianqin/SSE.000852/1d/20261101_213417_2275210f_resolution.csv"
+  ],
+  "time_basis": "Asia/Shanghai",
+  "aggregation_policy": {
+    "native": true,
+    "open_interest_semantics": "not_applicable",
+    "policy": "supplier_native_clock",
+    "series_kind": "market_index"
+  },
+  "review_flags": [
+    "historical_sessions_not_independently_verified",
+    "open_interest_not_applicable"
+  ],
+  "status": "review_required",
+  "warning": "中证1000为现货指数；持仓量不适用，表中的供应商零值不代表期货持仓；天勤数据标记为待复核，仅供研究",
+  "conflicts": [],
+  "id": "S-0820",
+  "strategy_id": "STR-V2-0010",
+  "revision": 1,
+  "deleted": false,
+  "created_at": "2026-12-03T11:43:29.619710Z",
+  "updated_at": "2026-12-03T11:43:29.619710Z",
+  "snapshot_path": "strategy-research-v2/STR-V2-0010_入场研究_K-好K/系统记录/datasets/tianqin_SSE.000852_1d_2b433a899412223904ed-6402dd07e1dd374216d7ee15.json",
+  "snapshot_status": "created",
+  "chart_snapshot_status": "not_requested",
+  "snapshot_image_status": "not_requested"
+}

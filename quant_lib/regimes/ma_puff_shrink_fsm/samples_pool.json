@@ -24,6 +24,78 @@
       "window_ui": "2026-11-24 14:00 ~ 2026-11-25 11:15",
       "signal_id": "inc:cand_scurve_evo2_gold_ait_5m_2d:KQ.i@CZCE.SH:15m:1795605300:long",
       "role": "2-wave shrinking MA5-MA10 inside Tier_C_IT 5_10_20 (Tier_C_IT -1.11R)"
+    },
+    {
+      "sample_id": "TRG-0073/JM_15m_20261118_1045_to_1119_1115_3puff_shrink",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "short",
+      "pair_focus": "5_10",
+      "triad": "5_10_20",
+      "anchor_ts": 1794998700,
+      "ts_semantics": "window_start",
+      "window_ui": "2026-11-18 10:45 ~ 2026-11-19 11:15",
+      "role": "3-wave textbook shrinking MA5-MA10 short puff peaks: +1.44A -> +0.60A -> +0.34A (MA momentum decay)"
+    },
+    {
+      "sample_id": "TRG-0074/JM_15m_20261116_2115_to_1119_1115_ma10_20_4puff_shrink",
+      "contract": "tianqin:KQ.i@DCE.jm",
+      "tf": "15m",
+      "dir": "short",
+      "pair_focus": "10_20",
+      "triad": "10_20_35",
+      "anchor_ts": 1794863700,
+      "ts_semantics": "window_start",
+      "window_ui": "2026-11-16 21:15 ~ 2026-11-19 11:15",
+      "role": "Outer-scale MA10-MA20 puff expansion-to-decay cycle: +1.51A -> +2.68A (climax) -> +1.43A (-51%) -> +0.48A (-71%), dual-scale exhaustion resonance with TRG-0073"
+    },
+    {
+      "sample_id": "TRG-0076/RU_60m_20261111_0900_to_1116_1400_ma5_10_2puff_shrink",
+      "contract": "tianqin:KQ.i@SHFE.ru",
+      "tf": "60m",
+      "dir": "long",
+      "pair_focus": "5_10",
+      "triad": "5_10_20",
+      "anchor_ts": 1794387600,
+      "ts_semantics": "window_start",
+      "window_ui": "2026-11-11 09:00 ~ 2026-11-16 14:00",
+      "role": "60m long 2-puff sharp shrinkage on MA5-MA10: +2.20A (+295.7) -> +0.85A (+84.9, -71% decay) -> dead-cross exhaustion"
+    },
+    {
+      "sample_id": "TRG-0081/IM1000_2d_20260408_to_0519_ma3_5_2puff_decay",
+      "contract": "tianqin:SSE.000852",
+      "tf": "2d",
+      "dir": "long",
+      "pair_focus": "3_5",
+      "triad": "3_5_10",
+      "anchor_ts": 1775606400,
+      "ts_semantics": "window_start",
+      "window_ui": "2026-04-08 ~ 2026-05-19",
+      "role": "2d equity index long 2-puff decay on MA3-MA5: +161.20 (+0.63A) -> +7.55 -> +148.65 (+0.79A, price higher-high divergence) -> dead-cross -4.90 before top reversal"
+    },
+    {
+      "sample_id": "TRG-0082/SC_s60m_20261201_1115_to_1202_2300_ma3_5_2puff_decay",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "s60m",
+      "dir": "long",
+      "pair_focus": "3_5",
+      "triad": "3_5_10",
+      "anchor_ts": 1796123700,
+      "ts_semantics": "window_start",
+      "window_ui": "2026-12-01 11:15 ~ 2026-12-02 23:00",
+      "role": "s60m long 2-puff decay on MA3-MA5: +6.207 (+1.14A) -> -0.360 -> +2.600 (+0.47A, -58% decay) -> dead-cross -0.740; 4x scale-isomorphic with TRG-0083"
+    },
+    {
+      "sample_id": "TRG-0083/SC_15m_20261201_1330_to_1202_2215_ma10_20_2puff_decay",
+      "contract": "tianqin:KQ.i@INE.sc",
+      "tf": "15m",
+      "dir": "long",
+      "pair_focus": "10_20",
+      "triad": "10_20_35",
+      "anchor_ts": 1796131800,
+      "ts_semantics": "window_start",
+      "window_ui": "2026-12-01 13:30 ~ 2026-12-02 22:15",
+      "role": "15m long 2-puff decay on MA10-MA20: +7.785 (+2.24A) -> +0.555 -> +2.760 (+1.13A, -65% decay) -> +0.965; 4x scale-isomorphic with TRG-0082"
     }
   ],
   "healthy_relay_must_keep": [

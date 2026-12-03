@@ -1419,7 +1419,7 @@
             } else if (sig.signal_time != null) {
               const bars = ui?.mainBars?.();
               const older = bars?.length && sig.signal_time < Number(bars[0].time);
-              const positioned = older && await ui?.loadFullHistory?.(sig.signal_time);
+              const positioned = older && await ui?.loadHistoricalWindow?.(sig.signal_time);
               if (!positioned && state.incChartRequest === request) ui?.jumpChartToTime?.(sig.signal_time);
             }
             if (state.incChartRequest !== request || state.queueTab !== 'incubator' || !state.on) return;

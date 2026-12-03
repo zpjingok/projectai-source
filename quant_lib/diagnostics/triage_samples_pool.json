@@ -1,7 +1,7 @@
 {
   "schema": "triage_samples_pool/v1",
   "description": "跨族统一日常样本与信号暂存收件池（D-77 / D-81）。用于日常看盘暂存好样本漏单、影子/预备役不合适信号及疑似代码 Bug；按 family/issue_type 攒簇达标（>=10~15 条或 L2 集中失血）后再统一立项研究，严禁 N=1~2 个例打补丁。",
-  "updated_at": "2026-12-02T20:34:00Z",
+  "updated_at": "2026-12-04 01:34:01+08:00",
   "cluster_ready_threshold": 10,
   "issue_types": [
     "false_entry",
@@ -30,7 +30,15 @@
       "id": "TRG-0001",
       "dedup_key": "shadow|P-G120|live_KQ_i_CZCE_SA_120m_1783951200_short",
       "created_at": "2026-12-01T12:20:04.326969Z",
-      "updated_at": "2026-12-01T12:20:04.326969Z"
+      "updated_at": "2026-12-01T12:20:04.326969Z",
+      "window_start": "2026-07-13T14:00:00+08:00",
+      "window_end": "2026-07-13T14:00:00+08:00",
+      "window_start_ts_utc": 1783922400,
+      "window_end_ts_utc": 1783922400,
+      "dataset_id": "tianqin:KQ.i@CZCE.SA:120m:0b47d54ad9aa8ec7aeab",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0001.json",
+      "bars_sha12": "ac9025750754",
+      "bars_count": 901
     },
     {
       "source": "sample_v2",
@@ -49,7 +57,15 @@
       "id": "TRG-0002",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0276",
       "created_at": "2026-12-01T13:15:00Z",
-      "updated_at": "2026-12-01T13:15:00Z"
+      "updated_at": "2026-12-01T13:15:00Z",
+      "window_start": "2026-07-27T21:00:00+08:00",
+      "window_end": "2026-07-27T21:00:00+08:00",
+      "window_start_ts_utc": 1785157200,
+      "window_end_ts_utc": 1785157200,
+      "dataset_id": "tianqin:KQ.i@CZCE.SA:60m:80320ee46dc8217b716d",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0002.json",
+      "bars_sha12": "aa8dc101ccfe",
+      "bars_count": 901
     },
     {
       "source": "sample_v2",
@@ -68,7 +84,15 @@
       "id": "TRG-0003",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0750",
       "created_at": "2026-12-01T13:15:00Z",
-      "updated_at": "2026-12-01T13:15:00Z"
+      "updated_at": "2026-12-01T13:15:00Z",
+      "window_start": "2026-11-24T22:15:00+08:00",
+      "window_end": "2026-11-24T22:15:00+08:00",
+      "window_start_ts_utc": 1795529700,
+      "window_end_ts_utc": 1795529700,
+      "dataset_id": "tianqin:KQ.i@SHFE.sp:5m:ca35a2cfe56cef2691be",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0003.json",
+      "bars_sha12": "8468a649bcf3",
+      "bars_count": 901
     },
     {
       "source": "user_window",
@@ -87,7 +111,15 @@
       "id": "TRG-0004",
       "dedup_key": "user_window|ZPJ_EYE_BIG_S_MACRO_RAIL|WIN:KQ.i@DCE.p:s120m_120m:2026-11-02_2100__2026-11-24_0900:short",
       "created_at": "2026-12-01T14:00:00Z",
-      "updated_at": "2026-12-01T14:00:00Z"
+      "updated_at": "2026-12-01T14:00:00Z",
+      "window_start": "2026-11-18T09:00:00+08:00",
+      "window_end": "2026-11-18T09:00:00+08:00",
+      "window_start_ts_utc": 1794963600,
+      "window_end_ts_utc": 1794963600,
+      "dataset_id": "tianqin:KQ.i@DCE.p:s120m:506527cb195c5f5e5d21",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0004.json",
+      "bars_sha12": "60a04af9a83a",
+      "bars_count": 735
     },
     {
       "source": "user_window",
@@ -106,7 +138,15 @@
       "id": "TRG-0005",
       "dedup_key": "user_window|ZPJ_EYE_BIG_S_MACRO_RAIL|WIN:SSE.000852:s120m:2026-10-13_0930__2026-11-23_1300:short",
       "created_at": "2026-12-01T14:00:00Z",
-      "updated_at": "2026-12-01T14:00:00Z"
+      "updated_at": "2026-12-01T14:00:00Z",
+      "window_start": "2026-11-13T13:00:00+08:00",
+      "window_end": "2026-11-13T13:00:00+08:00",
+      "window_start_ts_utc": 1794546000,
+      "window_end_ts_utc": 1794546000,
+      "dataset_id": "tianqin:SSE.000852:s120m:23db0550e7f2f5a1cca2",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0005.json",
+      "bars_sha12": "89f76b47157f",
+      "bars_count": 729
     },
     {
       "source": "user_window",
@@ -125,7 +165,15 @@
       "id": "TRG-0006",
       "dedup_key": "user_window|ZPJ_EYE_BIG_S_MACRO_RAIL|WIN:SSE.000852:30m:2026-11-13_1330__2026-11-26_1430:short",
       "created_at": "2026-12-01T14:00:00Z",
-      "updated_at": "2026-12-01T14:00:00Z"
+      "updated_at": "2026-12-01T14:00:00Z",
+      "window_start": "2026-11-25T10:30:00+08:00",
+      "window_end": "2026-11-25T10:30:00+08:00",
+      "window_start_ts_utc": 1795573800,
+      "window_end_ts_utc": 1795573800,
+      "dataset_id": "tianqin:SSE.000852:30m:b40b8f7fab5586b61412",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0006.json",
+      "bars_sha12": "37317a1406a8",
+      "bars_count": 754
     },
     {
       "source": "sample_v2",
@@ -144,7 +192,15 @@
       "id": "TRG-0007",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0777",
       "created_at": "2026-12-01T14:42:00Z",
-      "updated_at": "2026-12-01T14:42:00Z"
+      "updated_at": "2026-12-01T14:42:00Z",
+      "window_start": "2026-12-01T22:50:00+08:00",
+      "window_end": "2026-12-01T22:50:00+08:00",
+      "window_start_ts_utc": 1796136600,
+      "window_end_ts_utc": 1796136600,
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:10m:be3f72cf7d10e6c991c0",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0007.json",
+      "bars_sha12": "a959a50fe485",
+      "bars_count": 783
     },
     {
       "source": "sample_v2",
@@ -163,7 +219,15 @@
       "id": "TRG-0008",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0778",
       "created_at": "2026-12-01T14:42:00Z",
-      "updated_at": "2026-12-01T14:42:00Z"
+      "updated_at": "2026-12-01T14:42:00Z",
+      "window_start": "2026-12-01T22:00:00+08:00",
+      "window_end": "2026-12-01T22:00:00+08:00",
+      "window_start_ts_utc": 1796133600,
+      "window_end_ts_utc": 1796133600,
+      "dataset_id": "tianqin:KQ.i@SHFE.ni:s60m:cfb00b269fcb42dbd379",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0008.json",
+      "bars_sha12": "fb40b904fa4d",
+      "bars_count": 715
     },
     {
       "source": "sample_v2",
@@ -175,14 +239,22 @@
       "timeframe": "s120m",
       "direction": "long",
       "signal_time": "1796123700",
-      "trigger_dt": "2026-12-01 19:15",
+      "trigger_dt": "2026-12-01 11:15",
       "net_r": null,
       "note": "MA10-20极度黏合压缩S弯(腰部dj=-8..-1 mean_rng=0.65A, mean_body=0.16A, u10最低+0.02不翻负)+dj=0大阳好K(+1.01A)，下根暴拉+2.79A；single_ma_s_fsm(p=5 & p=10)与V3b(5_10_20 & 10_20_35)均dj=0当根命中，Evo2因外围MA35/50/60初起微负且MA10紧旗未深撤漏检。",
       "status": "pending",
       "id": "TRG-0009",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0779",
       "created_at": "2026-12-01T14:42:00Z",
-      "updated_at": "2026-12-01T14:42:00Z"
+      "updated_at": "2026-12-01T14:42:00Z",
+      "window_start": "2026-12-01T11:15:00+08:00",
+      "window_end": "2026-12-01T11:15:00+08:00",
+      "window_start_ts_utc": 1796094900,
+      "window_end_ts_utc": 1796094900,
+      "dataset_id": "tianqin:KQ.i@SHFE.ni:s120m:b930bf29542d490dc849",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0009.json",
+      "bars_sha12": "7499783e0695",
+      "bars_count": 709
     },
     {
       "source": "sample_v2",
@@ -194,14 +266,22 @@
       "timeframe": "5m",
       "direction": "long",
       "signal_time": "1796160300",
-      "trigger_dt": "2026-12-02 05:25",
+      "trigger_dt": "2026-12-01 21:25",
       "net_r": null,
       "note": "MA20-35-50 5m二波S弯：dj=-1缩幅0.45A企稳，dj=0 +1.13A好K扫穿MA3/5/10/20同步向上，后13b稳涨+2.71A(MAE仅-0.23A)；single_ma_s_fsm(p=20 dj=-4)与V3b(20_35_60 dj=-5)命中，Evo2未扫20_35_50漏检(前波22:05命中)。注：ATR14仅4.4t(8.86点)，单K止损仅5~7t，需用>=8~10t回调谷止损防点差吞噬。",
       "status": "pending",
       "id": "TRG-0010",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0780",
       "created_at": "2026-12-01T14:42:00Z",
-      "updated_at": "2026-12-01T14:42:00Z"
+      "updated_at": "2026-12-01T14:42:00Z",
+      "window_start": "2026-12-01T21:25:00+08:00",
+      "window_end": "2026-12-01T21:25:00+08:00",
+      "window_start_ts_utc": 1796131500,
+      "window_end_ts_utc": 1796131500,
+      "dataset_id": "tianqin:SHFE.sp2701:5m:5c02745bf8372d8cf931",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0010.json",
+      "bars_sha12": "eedc6b464ada",
+      "bars_count": 833
     },
     {
       "source": "user_window",
@@ -220,7 +300,15 @@
       "id": "TRG-0011",
       "dedup_key": "user_window|ZPJ_EYE_BIG_S_MACRO_RAIL|WIN:KQ.i@SHFE.sn:s60m_60m:2026-11-17_1115__2026-11-26_0000:short",
       "created_at": "2026-12-01T15:25:00Z",
-      "updated_at": "2026-12-01T15:25:00Z"
+      "updated_at": "2026-12-01T15:25:00Z",
+      "window_start": "2026-11-24T21:00:00+08:00",
+      "window_end": "2026-11-24T21:00:00+08:00",
+      "window_start_ts_utc": 1795525200,
+      "window_end_ts_utc": 1795525200,
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:s60m:3c1f9219dccd868b6644",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0011.json",
+      "bars_sha12": "84de9efe2476",
+      "bars_count": 756
     },
     {
       "source": "user_window",
@@ -239,7 +327,15 @@
       "id": "TRG-0012",
       "dedup_key": "user_window|ZPJ_EYE_DUAL_RAIL_MA3X5|WIN:KQ.i@DCE.jm:15m:2026-11-17_2100__2026-11-18_1045:short",
       "created_at": "2026-12-01T15:52:00Z",
-      "updated_at": "2026-12-01T15:52:00Z"
+      "updated_at": "2026-12-01T15:52:00Z",
+      "window_start": "2026-11-18T10:45:00+08:00",
+      "window_end": "2026-11-18T10:45:00+08:00",
+      "window_start_ts_utc": 1794969900,
+      "window_end_ts_utc": 1794969900,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:15m:61c14bd25c7fca30bedb",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0012.json",
+      "bars_sha12": "f306f1fd896b",
+      "bars_count": 901
     },
     {
       "source": "user_window",
@@ -258,7 +354,15 @@
       "id": "TRG-0013",
       "dedup_key": "user_window|ZPJ_EYE_CLIMAX_K_CLUSTER|WIN:KQ.i@DCE.jm:15m:2026-11-18_1330__2026-11-18_1400:short_exit",
       "created_at": "2026-12-01T15:52:00Z",
-      "updated_at": "2026-12-01T15:52:00Z"
+      "updated_at": "2026-12-01T15:52:00Z",
+      "window_start": "2026-11-18T14:00:00+08:00",
+      "window_end": "2026-11-18T14:00:00+08:00",
+      "window_start_ts_utc": 1794981600,
+      "window_end_ts_utc": 1794981600,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:15m:61c14bd25c7fca30bedb",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0013.json",
+      "bars_sha12": "d3ffb754edd5",
+      "bars_count": 901
     },
     {
       "source": "user_window",
@@ -277,7 +381,15 @@
       "id": "TRG-0014",
       "dedup_key": "user_window|STR-V2-0012/S-0607|WIN:KQ.i@DCE.jm:15m:2026-11-19_2200__2026-11-19_2245:long_exit",
       "created_at": "2026-12-01T15:52:00Z",
-      "updated_at": "2026-12-01T15:52:00Z"
+      "updated_at": "2026-12-01T15:52:00Z",
+      "window_start": "2026-11-19T22:45:00+08:00",
+      "window_end": "2026-11-19T22:45:00+08:00",
+      "window_start_ts_utc": 1795099500,
+      "window_end_ts_utc": 1795099500,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:15m:61c14bd25c7fca30bedb",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0014.json",
+      "bars_sha12": "77c960aa367c",
+      "bars_count": 901
     },
     {
       "source": "sample_intake",
@@ -296,7 +408,15 @@
       "id": "TRG-0015",
       "dedup_key": "sample_intake|STR-V2-0012/S-0781|OILUSD:60m:1796126400:long",
       "created_at": "2026-12-01T17:22:00Z",
-      "updated_at": "2026-12-01T17:22:00Z"
+      "updated_at": "2026-12-01T17:22:00Z",
+      "window_start": "2026.12.01 12:00:00",
+      "window_end": "2026.12.01 12:00:00",
+      "window_start_ts_utc": null,
+      "window_end_ts_utc": null,
+      "dataset_id": "mt4:OILUSD:60m:b8f7743f2050cd2b8bf2",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0015.json",
+      "bars_sha12": "3f40828341b3",
+      "bars_count": 703
     },
     {
       "source": "sample_intake",
@@ -315,7 +435,15 @@
       "id": "TRG-0016",
       "dedup_key": "sample_intake|STR-V2-0012/S-0784|OILUSD:120m:1795593600:long",
       "created_at": "2026-12-01T17:22:00Z",
-      "updated_at": "2026-12-01T17:22:00Z"
+      "updated_at": "2026-12-01T17:22:00Z",
+      "window_start": "2026.11.25 08:00:00",
+      "window_end": "2026.11.25 08:00:00",
+      "window_start_ts_utc": null,
+      "window_end_ts_utc": null,
+      "dataset_id": "mt4:OILUSD:120m:b8f7743f2050cd2b8bf2",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0016.json",
+      "bars_sha12": "6e1176719aa3",
+      "bars_count": 749
     },
     {
       "source": "sample_intake",
@@ -334,7 +462,15 @@
       "id": "TRG-0017",
       "dedup_key": "sample_intake|STR-V2-0012/S-0785|OILUSD:60m:1796061600:short",
       "created_at": "2026-12-01T17:22:00Z",
-      "updated_at": "2026-12-01T17:22:00Z"
+      "updated_at": "2026-12-01T17:22:00Z",
+      "window_start": "2026.11.30 18:00:00",
+      "window_end": "2026.11.30 18:00:00",
+      "window_start_ts_utc": null,
+      "window_end_ts_utc": null,
+      "dataset_id": "mt4:OILUSD:60m:b8f7743f2050cd2b8bf2",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0017.json",
+      "bars_sha12": "76888ba2be34",
+      "bars_count": 720
     },
     {
       "source": "sample_intake",
@@ -353,7 +489,15 @@
       "id": "TRG-0018",
       "dedup_key": "sample_intake|STR-V2-0012/S-0786|OILUSD:120m:1796054400:short",
       "created_at": "2026-12-01T17:22:00Z",
-      "updated_at": "2026-12-01T17:22:00Z"
+      "updated_at": "2026-12-01T17:22:00Z",
+      "window_start": "2026.11.30 16:00:00",
+      "window_end": "2026.11.30 16:00:00",
+      "window_start_ts_utc": null,
+      "window_end_ts_utc": null,
+      "dataset_id": "mt4:OILUSD:120m:b8f7743f2050cd2b8bf2",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0018.json",
+      "bars_sha12": "a245a0b2ec26",
+      "bars_count": 711
     },
     {
       "source": "sample_intake",
@@ -372,7 +516,15 @@
       "id": "TRG-0019",
       "dedup_key": "sample_intake|STR-V2-0012/S-0787|KQ.i@SHFE.sn:60m:1795770000:long",
       "created_at": "2026-12-01T17:22:00Z",
-      "updated_at": "2026-12-01T17:22:00Z"
+      "updated_at": "2026-12-01T17:22:00Z",
+      "window_start": "2026-11-27T09:00:00+08:00",
+      "window_end": "2026-11-27T09:00:00+08:00",
+      "window_start_ts_utc": 1795741200,
+      "window_end_ts_utc": 1795741200,
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:60m:e07b660a62c3e75ff249",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0019.json",
+      "bars_sha12": "8b6b97d5e38c",
+      "bars_count": 741
     },
     {
       "source": "shadow_signal",
@@ -391,7 +543,15 @@
       "id": "TRG-0020",
       "dedup_key": "shadow_signal|P-G10m_StepBE_W25|live_KQ_i_SHFE_sn_10m_1795516800_short",
       "created_at": "2026-12-01T17:22:00Z",
-      "updated_at": "2026-12-01T17:22:00Z"
+      "updated_at": "2026-12-01T17:22:00Z",
+      "window_start": "2026-11-24T10:40:00+08:00",
+      "window_end": "2026-11-24T10:40:00+08:00",
+      "window_start_ts_utc": 1795488000,
+      "window_end_ts_utc": 1795488000,
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:10m:be3f72cf7d10e6c991c0",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0020.json",
+      "bars_sha12": "93911ab5317d",
+      "bars_count": 901
     },
     {
       "source": "shadow_signal",
@@ -410,7 +570,15 @@
       "id": "TRG-0021",
       "dedup_key": "shadow_signal|ZC510_All_NonCR_BigA2_Wait3R|live_KQ_i_INE_sc_5m_1796133300_long",
       "created_at": "2026-12-01T18:04:00Z",
-      "updated_at": "2026-12-01T18:04:00Z"
+      "updated_at": "2026-12-01T18:04:00Z",
+      "window_start": "2026-12-01T13:55:00+08:00",
+      "window_end": "2026-12-01T13:55:00+08:00",
+      "window_start_ts_utc": 1796104500,
+      "window_end_ts_utc": 1796104500,
+      "dataset_id": "tianqin:KQ.i@INE.sc:5m:281d5c910209c93e4a47",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0021.json",
+      "bars_sha12": "634f2b67bacf",
+      "bars_count": 901
     },
     {
       "source": "shadow_signal",
@@ -429,7 +597,15 @@
       "id": "TRG-0022",
       "dedup_key": "shadow_signal|NR-P1_B3B_X1d|live_KQ_i_INE_sc_5m_1796037600_long",
       "created_at": "2026-12-01T18:04:00Z",
-      "updated_at": "2026-12-01T18:04:00Z"
+      "updated_at": "2026-12-01T18:04:00Z",
+      "window_start": "2026-11-30T11:20:00+08:00",
+      "window_end": "2026-11-30T11:20:00+08:00",
+      "window_start_ts_utc": 1796008800,
+      "window_end_ts_utc": 1796008800,
+      "dataset_id": "tianqin:KQ.i@INE.sc:5m:281d5c910209c93e4a47",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0022.json",
+      "bars_sha12": "1f1d4debd829",
+      "bars_count": 901
     },
     {
       "source": "sample_v2",
@@ -448,7 +624,15 @@
       "id": "TRG-0023",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0790",
       "created_at": "2026-12-02T02:55:00Z",
-      "updated_at": "2026-12-02T02:55:00Z"
+      "updated_at": "2026-12-02T02:55:00Z",
+      "window_start": "2026-12-02T09:50:00+08:00",
+      "window_end": "2026-12-02T09:50:00+08:00",
+      "window_start_ts_utc": 1796176200,
+      "window_end_ts_utc": 1796176200,
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:5m:07e1f85fc05a2990d974",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0023.json",
+      "bars_sha12": "fc91c833c0c3",
+      "bars_count": 804
     },
     {
       "source": "user_window",
@@ -467,7 +651,15 @@
       "id": "TRG-0024",
       "dedup_key": "user_window|HIGHWR_V2_PLUS_DUALSPEED_V1|WIN:KQ.i@CZCE.SH:5m:2026-12-02_0900__2026-12-02_1010:short",
       "created_at": "2026-12-02T04:15:00Z",
-      "updated_at": "2026-12-02T04:15:00Z"
+      "updated_at": "2026-12-02T04:15:00Z",
+      "window_start": "2026-12-02T09:10:00+08:00",
+      "window_end": "2026-12-02T09:10:00+08:00",
+      "window_start_ts_utc": 1796173800,
+      "window_end_ts_utc": 1796173800,
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:5m:07e1f85fc05a2990d974",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0024.json",
+      "bars_sha12": "38e42ac27645",
+      "bars_count": 812
     },
     {
       "source": "user_window",
@@ -486,7 +678,15 @@
       "id": "TRG-0025",
       "dedup_key": "user_window|ICR+SCS_v2_F3|WIN:KQ.i@DCE.jm:5m:2026-12-01_1030__2026-12-01_1455:long",
       "created_at": "2026-12-02T04:25:00Z",
-      "updated_at": "2026-12-02T04:25:00Z"
+      "updated_at": "2026-12-02T04:25:00Z",
+      "window_start": "2026-12-01T14:05:00+08:00",
+      "window_end": "2026-12-01T14:05:00+08:00",
+      "window_start_ts_utc": 1796105100,
+      "window_end_ts_utc": 1796105100,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:5m:c60230606b202e9a7a5c",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0025.json",
+      "bars_sha12": "a7c64a9da2a3",
+      "bars_count": 849
     },
     {
       "source": "user_window",
@@ -505,7 +705,15 @@
       "id": "TRG-0026",
       "dedup_key": "user_window|ICR+SCS_v2_F3|WIN:KQ.i@CZCE.OI:15m:2026-12-01_1115__2026-12-02_1115:long",
       "created_at": "2026-12-02T04:25:00Z",
-      "updated_at": "2026-12-02T04:25:00Z"
+      "updated_at": "2026-12-02T04:25:00Z",
+      "window_start": "2026-12-01T21:15:00+08:00",
+      "window_end": "2026-12-01T21:15:00+08:00",
+      "window_start_ts_utc": 1796130900,
+      "window_end_ts_utc": 1796130900,
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:15m:c91e9e88e071228a20d6",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0026.json",
+      "bars_sha12": "7533ad572ef2",
+      "bars_count": 745
     },
     {
       "source": "user_window",
@@ -524,7 +732,15 @@
       "id": "TRG-0027",
       "dedup_key": "user_window|RTG_v1+Cascade_v3|WIN:KQ.i@CZCE.SH:60m_s60m:2026-11-27_1415:long",
       "created_at": "2026-12-02T05:06:00Z",
-      "updated_at": "2026-12-02T05:27:00Z"
+      "updated_at": "2026-12-02T05:27:00Z",
+      "window_start": "2026-11-27T14:00:00+08:00",
+      "window_end": "2026-11-27T14:00:00+08:00",
+      "window_start_ts_utc": 1795759200,
+      "window_end_ts_utc": 1795759200,
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:60m:e6f64fb604cea8a72d2b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0027.json",
+      "bars_sha12": "a9b88e809ef4",
+      "bars_count": 729
     },
     {
       "source": "incubator_signal",
@@ -543,7 +759,15 @@
       "id": "TRG-0028",
       "dedup_key": "incubator_signal|cand_scurve_evo2_gold_ait_5m_2d_v2|1795605300:long",
       "created_at": "2026-12-02T05:06:00Z",
-      "updated_at": "2026-12-02T05:06:00Z"
+      "updated_at": "2026-12-02T05:06:00Z",
+      "window_start": "2026-11-25T11:15:00+08:00",
+      "window_end": "2026-11-25T11:15:00+08:00",
+      "window_start_ts_utc": 1795576500,
+      "window_end_ts_utc": 1795576500,
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:15m:9375324c6b9bb739e966",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0028.json",
+      "bars_sha12": "8426009d7f62",
+      "bars_count": 845
     },
     {
       "source": "sample_v2",
@@ -562,7 +786,15 @@
       "id": "TRG-0029",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0792",
       "created_at": "2026-12-02T07:20:00Z",
-      "updated_at": "2026-12-02T07:20:00Z"
+      "updated_at": "2026-12-02T07:20:00Z",
+      "window_start": "2026-12-02T13:57:00+08:00",
+      "window_end": "2026-12-02T13:57:00+08:00",
+      "window_start_ts_utc": 1796191020,
+      "window_end_ts_utc": 1796191020,
+      "dataset_id": "tianqin:KQ.i@DCE.p:3m:ef4275734ba4ee7be001",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0029.json",
+      "bars_sha12": "46897c1e272e",
+      "bars_count": 836
     },
     {
       "source": "sample_v2",
@@ -581,7 +813,15 @@
       "id": "TRG-0030",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0793",
       "created_at": "2026-12-02T07:20:00Z",
-      "updated_at": "2026-12-02T07:20:00Z"
+      "updated_at": "2026-12-02T07:20:00Z",
+      "window_start": "2026-12-01T22:00:00+08:00",
+      "window_end": "2026-12-01T22:00:00+08:00",
+      "window_start_ts_utc": 1796133600,
+      "window_end_ts_utc": 1796133600,
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:15m:c91e9e88e071228a20d6",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0030.json",
+      "bars_sha12": "42917534bce4",
+      "bars_count": 742
     },
     {
       "source": "sample_v2",
@@ -600,7 +840,15 @@
       "id": "TRG-0031",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0794",
       "created_at": "2026-12-02T07:45:00Z",
-      "updated_at": "2026-12-02T07:45:00Z"
+      "updated_at": "2026-12-02T07:45:00Z",
+      "window_start": "2026-12-02T21:30:00+08:00",
+      "window_end": "2026-12-02T21:30:00+08:00",
+      "window_start_ts_utc": 1796218200,
+      "window_end_ts_utc": 1796218200,
+      "dataset_id": "tianqin:KQ.i@DCE.p:15m:7fc52c94d9e88bcfca53",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0031.json",
+      "bars_sha12": "845fd559b482",
+      "bars_count": 721
     },
     {
       "source": "manual_annotation",
@@ -619,7 +867,15 @@
       "id": "TRG-0032",
       "dedup_key": "manual_annotation|KQ.i@GFEX.lc|120m|1795528800|1796032800|MA10",
       "created_at": "2026-12-02T14:43:00Z",
-      "updated_at": "2026-12-02T14:43:00Z"
+      "updated_at": "2026-12-02T14:43:00Z",
+      "window_start": "2026-11-24T14:00:00+08:00",
+      "window_end": "2026-11-30T10:00:00+08:00",
+      "window_start_ts_utc": 1795500000,
+      "window_end_ts_utc": 1796004000,
+      "dataset_id": "tianqin:KQ.i@GFEX.lc:120m:b6b49203490e56bdaf58",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0032.json",
+      "bars_sha12": "081bffee7293",
+      "bars_count": 729
     },
     {
       "source": "manual_annotation",
@@ -638,7 +894,15 @@
       "id": "TRG-0033",
       "dedup_key": "manual_annotation|KQ.i@DCE.jm|s60m|1795640400|1796134500|MA20",
       "created_at": "2026-12-02T14:43:00Z",
-      "updated_at": "2026-12-02T14:43:00Z"
+      "updated_at": "2026-12-02T14:43:00Z",
+      "window_start": "2026-11-25T21:00:00+08:00",
+      "window_end": "2026-12-01T14:15:00+08:00",
+      "window_start_ts_utc": 1795611600,
+      "window_end_ts_utc": 1796105700,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:s60m:5aabeb4c7e40c3318fbb",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0033.json",
+      "bars_sha12": "df82a10aee8e",
+      "bars_count": 736
     },
     {
       "source": "manual_annotation",
@@ -657,7 +921,15 @@
       "id": "TRG-0034",
       "dedup_key": "manual_annotation|KQ.i@DCE.jm|s120m|1795597200|1796123700|MA10",
       "created_at": "2026-12-02T14:43:00Z",
-      "updated_at": "2026-12-02T14:43:00Z"
+      "updated_at": "2026-12-02T14:43:00Z",
+      "window_start": "2026-11-25T09:00:00+08:00",
+      "window_end": "2026-12-01T11:15:00+08:00",
+      "window_start_ts_utc": 1795568400,
+      "window_end_ts_utc": 1796094900,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:s120m:91efb269d87c7d19354b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0034.json",
+      "bars_sha12": "374c339702bd",
+      "bars_count": 720
     },
     {
       "source": "sample_v2",
@@ -677,7 +949,15 @@
       "id": "TRG-0035",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0791",
       "created_at": "2026-12-02T15:45:00Z",
-      "updated_at": "2026-12-02T15:45:00Z"
+      "updated_at": "2026-12-02T15:45:00Z",
+      "window_start": "2026-12-02T13:30:00+08:00",
+      "window_end": "2026-12-02T13:30:00+08:00",
+      "window_start_ts_utc": 1796189400,
+      "window_end_ts_utc": 1796189400,
+      "dataset_id": "tianqin:KQ.i@DCE.p:10m:5d77042be91dea268f84",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0035.json",
+      "bars_sha12": "f86e712b9a74",
+      "bars_count": 744
     },
     {
       "source": "shadow_signal",
@@ -697,7 +977,15 @@
       "id": "TRG-0036",
       "dedup_key": "shadow_signal|WTA-E0_ZC3T_Slope|live_KQ_i_SHFE_sn_5m_1796246100_long",
       "created_at": "2026-12-02T15:45:00Z",
-      "updated_at": "2026-12-02T15:45:00Z"
+      "updated_at": "2026-12-02T15:45:00Z",
+      "window_start": "2026-12-02T21:15:00+08:00",
+      "window_end": "2026-12-02T21:15:00+08:00",
+      "window_start_ts_utc": 1796217300,
+      "window_end_ts_utc": 1796217300,
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:5m:dde959c0769611277584",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0036.json",
+      "bars_sha12": "2b9d48ed4845",
+      "bars_count": 790
     },
     {
       "source": "sample_v2",
@@ -717,7 +1005,15 @@
       "id": "TRG-0037",
       "dedup_key": "sample_v2|STR-V2-0012|STR-V2-0012/S-0323",
       "created_at": "2026-12-02T16:00:00Z",
-      "updated_at": "2026-12-02T16:00:00Z"
+      "updated_at": "2026-12-02T16:00:00Z",
+      "window_start": "2026-11-05T23:00:00+08:00",
+      "window_end": "2026-11-05T23:00:00+08:00",
+      "window_start_ts_utc": 1793890800,
+      "window_end_ts_utc": 1793890800,
+      "dataset_id": "tianqin:SHFE.sn2612P350000:1m:b79185dca71caf8ca42d",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0037.json",
+      "bars_sha12": "34a19a8eb087",
+      "bars_count": 901
     },
     {
       "source": "user_window",
@@ -737,7 +1033,15 @@
       "id": "TRG-0038",
       "dedup_key": "user_window|macro_trend_bg_v1|WIN:mt4:XAUUSD:15m:2026-11-19_1115__2026-11-20_0545:short",
       "created_at": "2026-12-02T16:00:00Z",
-      "updated_at": "2026-12-02T16:00:00Z"
+      "updated_at": "2026-12-02T16:00:00Z",
+      "window_start": "2026.11.19 16:15:00",
+      "window_end": "2026.11.19 16:15:00",
+      "window_start_ts_utc": null,
+      "window_end_ts_utc": null,
+      "dataset_id": "mt4:XAUUSD:15m:b8f7743f2050cd2b8bf2",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0038.json",
+      "bars_sha12": "5737b172f106",
+      "bars_count": 901
     },
     {
       "source": "user_window",
@@ -757,7 +1061,15 @@
       "id": "TRG-0039",
       "dedup_key": "user_window|HARD_NEGATIVE_FILTER|WIN:KQ.i@SHFE.au:5m:2026-12-02_2245:long",
       "created_at": "2026-12-02T17:46:00Z",
-      "updated_at": "2026-12-02T17:46:00Z"
+      "updated_at": "2026-12-02T17:46:00Z",
+      "window_start": "2026-12-02T22:45:00+08:00",
+      "window_end": "2026-12-02T22:45:00+08:00",
+      "window_start_ts_utc": 1796222700,
+      "window_end_ts_utc": 1796222700,
+      "dataset_id": "tianqin:KQ.i@SHFE.au:5m:f70387ade5ebfabff1d9",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0039.json",
+      "bars_sha12": "7c27b91ba45d",
+      "bars_count": 790
     },
     {
       "sample_id": "WIN:KQ.i@DCE.p:10m:2026-11-16_11-24:short",
@@ -775,7 +1087,17 @@
       "id": "TRG-0040",
       "dedup_key": "user_window|EXIT_OR_GAP_ATTRIBUTION|WIN:KQ.i@DCE.p:10m:2026-11-16_11-24:short",
       "created_at": "2026-12-02T19:06:00Z",
-      "updated_at": "2026-12-02T19:06:00Z"
+      "updated_at": "2026-12-02T19:06:00Z",
+      "window_start": "2026-11-16T21:10:00+08:00",
+      "window_end": "2026-11-24T10:50:00+08:00",
+      "window_start_ts_utc": 1794834600,
+      "window_end_ts_utc": 1795488600,
+      "dataset_id": "tianqin:KQ.i@DCE.p:10m:5d77042be91dea268f84",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0040.json",
+      "bars_sha12": "d4df47481530",
+      "bars_count": 1097,
+      "raw_family": null,
+      "family": "unclassified"
     },
     {
       "sample_id": "WIN:KQ.i@DCE.p:10m:2026-11-03_11-10:short",
@@ -793,7 +1115,17 @@
       "id": "TRG-0041",
       "dedup_key": "user_window|EXIT_OR_GAP_ATTRIBUTION|WIN:KQ.i@DCE.p:10m:2026-11-03_11-10:short",
       "created_at": "2026-12-02T19:06:00Z",
-      "updated_at": "2026-12-02T19:06:00Z"
+      "updated_at": "2026-12-02T19:06:00Z",
+      "window_start": "2026-11-03T13:50:00+08:00",
+      "window_end": "2026-11-10T10:30:00+08:00",
+      "window_start_ts_utc": 1793685000,
+      "window_end_ts_utc": 1794277800,
+      "dataset_id": "tianqin:KQ.i@DCE.p:10m:5d77042be91dea268f84",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0041.json",
+      "bars_sha12": "3aa3d4731259",
+      "bars_count": 1068,
+      "raw_family": null,
+      "family": "unclassified"
     },
     {
       "sample_id": "WIN:KQ.i@DCE.p:10m:2026-10-26_10-29:short",
@@ -811,7 +1143,17 @@
       "id": "TRG-0042",
       "dedup_key": "user_window|EXIT_OR_GAP_ATTRIBUTION|WIN:KQ.i@DCE.p:10m:2026-10-26_10-29:short",
       "created_at": "2026-12-02T19:06:00Z",
-      "updated_at": "2026-12-02T19:06:00Z"
+      "updated_at": "2026-12-02T19:06:00Z",
+      "window_start": "2026-10-26T11:10:00+08:00",
+      "window_end": "2026-10-29T14:00:00+08:00",
+      "window_start_ts_utc": 1792984200,
+      "window_end_ts_utc": 1793253600,
+      "dataset_id": "tianqin:KQ.i@DCE.p:10m:5d77042be91dea268f84",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0042.json",
+      "bars_sha12": "2f74e7a64f2d",
+      "bars_count": 1011,
+      "raw_family": null,
+      "family": "unclassified"
     },
     {
       "source": "manual_annotation",
@@ -831,7 +1173,15 @@
       "id": "TRG-0043",
       "dedup_key": "manual_annotation|KQ.i@GFEX.lc|120m|1795593600|1795773600|MA5_MA10_CHANG",
       "created_at": "2026-12-02T19:24:00Z",
-      "updated_at": "2026-12-02T19:24:00Z"
+      "updated_at": "2026-12-02T19:24:00Z",
+      "window_start": "2026-11-25T08:00:00+08:00",
+      "window_end": "2026-11-27T10:00:00+08:00",
+      "window_start_ts_utc": 1795564800,
+      "window_end_ts_utc": 1795744800,
+      "dataset_id": "tianqin:KQ.i@GFEX.lc:120m:b6b49203490e56bdaf58",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0043.json",
+      "bars_sha12": "f4318d9cd4ae",
+      "bars_count": 728
     },
     {
       "sample_id": "CARD:KQ.i@SHFE.br:5m:1796075700:long",
@@ -849,7 +1199,17 @@
       "id": "TRG-0044",
       "dedup_key": "workbench_card|HARD_NEGATIVE_FILTER|CARD:KQ.i@SHFE.br:5m:1796075700:long",
       "created_at": "2026-12-02T19:57:00Z",
-      "updated_at": "2026-12-02T19:57:00Z"
+      "updated_at": "2026-12-02T19:57:00Z",
+      "window_start": "2026-11-30T21:55:00+08:00",
+      "window_end": "2026-11-30T21:55:00+08:00",
+      "window_start_ts_utc": 1796046900,
+      "window_end_ts_utc": 1796046900,
+      "dataset_id": "tianqin:KQ.i@SHFE.br:5m:d2a3374a80b3e2edad27",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0044.json",
+      "bars_sha12": "f1c8fb6112d3",
+      "bars_count": 896,
+      "raw_family": null,
+      "family": "unclassified"
     },
     {
       "sample_id": "CARD:KQ.i@SHFE.ao:10m:1796049600:long",
@@ -867,7 +1227,17 @@
       "id": "TRG-0045",
       "dedup_key": "workbench_card|HARD_NEGATIVE_FILTER|CARD:KQ.i@SHFE.ao:10m:1796049600:long",
       "created_at": "2026-12-02T19:57:00Z",
-      "updated_at": "2026-12-02T19:57:00Z"
+      "updated_at": "2026-12-02T19:57:00Z",
+      "window_start": "2026-11-30T14:40:00+08:00",
+      "window_end": "2026-11-30T14:40:00+08:00",
+      "window_start_ts_utc": 1796020800,
+      "window_end_ts_utc": 1796020800,
+      "dataset_id": "tianqin:KQ.i@SHFE.ao:10m:105cdaad192d4292facb",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0045.json",
+      "bars_sha12": "9d921db24910",
+      "bars_count": 843,
+      "raw_family": null,
+      "family": "unclassified"
     },
     {
       "sample_id": "CARD:KQ.i@SHFE.sp:10m:1795011000:short",
@@ -885,7 +1255,17 @@
       "id": "TRG-0046",
       "dedup_key": "workbench_card|POSITIVE_BENCHMARK|CARD:KQ.i@SHFE.sp:10m:1795011000:short",
       "created_at": "2026-12-02T19:57:00Z",
-      "updated_at": "2026-12-02T19:57:00Z"
+      "updated_at": "2026-12-02T19:57:00Z",
+      "window_start": "2026-11-18T14:10:00+08:00",
+      "window_end": "2026-11-18T14:10:00+08:00",
+      "window_start_ts_utc": 1794982200,
+      "window_end_ts_utc": 1794982200,
+      "dataset_id": "tianqin:KQ.i@SHFE.sp:10m:a668f1259de7cbfaf19b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0046.json",
+      "bars_sha12": "d48646df72f1",
+      "bars_count": 901,
+      "raw_family": null,
+      "family": "unclassified"
     },
     {
       "sample_id": "CARD:KQ.i@SHFE.ni:3m:1794605940:short",
@@ -903,7 +1283,17 @@
       "id": "TRG-0047",
       "dedup_key": "workbench_card|POSITIVE_BENCHMARK|CARD:KQ.i@SHFE.ni:3m:1794605940:short",
       "created_at": "2026-12-02T19:57:00Z",
-      "updated_at": "2026-12-02T19:57:00Z"
+      "updated_at": "2026-12-02T19:57:00Z",
+      "window_start": "2026-11-13T21:39:00+08:00",
+      "window_end": "2026-11-13T21:39:00+08:00",
+      "window_start_ts_utc": 1794577140,
+      "window_end_ts_utc": 1794577140,
+      "dataset_id": "tianqin:KQ.i@SHFE.ni:3m:12e5af9331ad54688b77",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0047.json",
+      "bars_sha12": "063f09dc94ad",
+      "bars_count": 901,
+      "raw_family": null,
+      "family": "unclassified"
     },
     {
       "sample_id": "CARD:KQ.i@INE.sc:10m:1793835600:short",
@@ -921,7 +1311,17 @@
       "id": "TRG-0048",
       "dedup_key": "workbench_card|POSITIVE_BENCHMARK|CARD:KQ.i@INE.sc:10m:1793835600:short",
       "created_at": "2026-12-02T19:57:00Z",
-      "updated_at": "2026-12-02T19:57:00Z"
+      "updated_at": "2026-12-02T19:57:00Z",
+      "window_start": "2026-11-04T23:40:00+08:00",
+      "window_end": "2026-11-04T23:40:00+08:00",
+      "window_start_ts_utc": 1793806800,
+      "window_end_ts_utc": 1793806800,
+      "dataset_id": "tianqin:KQ.i@INE.sc:10m:46a9bcdd082de412d170",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0048.json",
+      "bars_sha12": "4727adb1f003",
+      "bars_count": 901,
+      "raw_family": null,
+      "family": "unclassified"
     },
     {
       "sample_id": "WIN:KQ.i@SHFE.br:120m:2026-08-05_08-19:long",
@@ -939,7 +1339,17 @@
       "id": "TRG-0049",
       "dedup_key": "user_window|ARCHETYPE_POSITIVE_WAVE|WIN:KQ.i@SHFE.br:120m:2026-08-05_08-19:long",
       "created_at": "2026-12-02T19:57:00Z",
-      "updated_at": "2026-12-02T19:57:00Z"
+      "updated_at": "2026-12-02T19:57:00Z",
+      "window_start": "2026-08-05T10:00:00+08:00",
+      "window_end": "2026-08-19T22:00:00+08:00",
+      "window_start_ts_utc": 1785895200,
+      "window_end_ts_utc": 1787148000,
+      "dataset_id": "tianqin:KQ.i@SHFE.br:120m:15c8fb893735e0474d8b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0049.json",
+      "bars_sha12": "96f9e17e99a6",
+      "bars_count": 965,
+      "raw_family": null,
+      "family": "unclassified"
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@INE.sc:3m:1796247540:short",
@@ -960,7 +1370,15 @@
       "id": "TRG-0050",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@INE.sc:3m:1796247540:short",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T21:39:00+08:00",
+      "window_end": "2026-12-02T21:39:00+08:00",
+      "window_start_ts_utc": 1796218740,
+      "window_end_ts_utc": 1796218740,
+      "dataset_id": "tianqin:KQ.i@INE.sc:3m:adfdb75f9e62d49c7fb0",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0050.json",
+      "bars_sha12": "54b2ed86793d",
+      "bars_count": 872
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.sn:5m:1796223300:long",
@@ -981,7 +1399,15 @@
       "id": "TRG-0051",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.sn:5m:1796223300:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T14:55:00+08:00",
+      "window_end": "2026-12-02T14:55:00+08:00",
+      "window_start_ts_utc": 1796194500,
+      "window_end_ts_utc": 1796194500,
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:5m:dde959c0769611277584",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0051.json",
+      "bars_sha12": "a165d8d945f0",
+      "bars_count": 794
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.jm:5m:1796222700:long",
@@ -1002,7 +1428,15 @@
       "id": "TRG-0052",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.jm:5m:1796222700:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T14:45:00+08:00",
+      "window_end": "2026-12-02T14:45:00+08:00",
+      "window_start_ts_utc": 1796193900,
+      "window_end_ts_utc": 1796193900,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:5m:c60230606b202e9a7a5c",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0052.json",
+      "bars_sha12": "d2cba198ca59",
+      "bars_count": 772
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.p:3m:1796221800:long",
@@ -1023,7 +1457,15 @@
       "id": "TRG-0053",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.p:3m:1796221800:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T14:30:00+08:00",
+      "window_end": "2026-12-02T14:30:00+08:00",
+      "window_start_ts_utc": 1796193000,
+      "window_end_ts_utc": 1796193000,
+      "dataset_id": "tianqin:KQ.i@DCE.p:3m:ef4275734ba4ee7be001",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0053.json",
+      "bars_sha12": "34203d562720",
+      "bars_count": 825
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.p:3m:1796219820:long",
@@ -1044,7 +1486,15 @@
       "id": "TRG-0054",
       "dedup_key": "incubator_card|POSITIVE_BENCHMARK|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.p:3m:1796219820:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T13:57:00+08:00",
+      "window_end": "2026-12-02T13:57:00+08:00",
+      "window_start_ts_utc": 1796191020,
+      "window_end_ts_utc": 1796191020,
+      "dataset_id": "tianqin:KQ.i@DCE.p:3m:ef4275734ba4ee7be001",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0054.json",
+      "bars_sha12": "096d75245ad4",
+      "bars_count": 836
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.br:5m:1796221500:long",
@@ -1065,7 +1515,15 @@
       "id": "TRG-0055",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.br:5m:1796221500:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T14:25:00+08:00",
+      "window_end": "2026-12-02T14:25:00+08:00",
+      "window_start_ts_utc": 1796192700,
+      "window_end_ts_utc": 1796192700,
+      "dataset_id": "tianqin:KQ.i@SHFE.br:5m:d2a3374a80b3e2edad27",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0055.json",
+      "bars_sha12": "25ab0ccce066",
+      "bars_count": 776
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.jm:3m:1796221440:long",
@@ -1086,7 +1544,15 @@
       "id": "TRG-0056",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.jm:3m:1796221440:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T14:24:00+08:00",
+      "window_end": "2026-12-02T14:24:00+08:00",
+      "window_start_ts_utc": 1796192640,
+      "window_end_ts_utc": 1796192640,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:3m:e15d1ee11dd385a80f84",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0056.json",
+      "bars_sha12": "dd1c81880c91",
+      "bars_count": 827
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.sn:3m:1796220360:long",
@@ -1107,7 +1573,15 @@
       "id": "TRG-0057",
       "dedup_key": "incubator_card|POSITIVE_BENCHMARK|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.sn:3m:1796220360:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T14:06:00+08:00",
+      "window_end": "2026-12-02T14:06:00+08:00",
+      "window_start_ts_utc": 1796191560,
+      "window_end_ts_utc": 1796191560,
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:3m:1df3a4433d61fb2aad69",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0057.json",
+      "bars_sha12": "459df53d2efb",
+      "bars_count": 873
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.ni:3m:1796219820:long",
@@ -1128,7 +1602,15 @@
       "id": "TRG-0058",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.ni:3m:1796219820:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T13:57:00+08:00",
+      "window_end": "2026-12-02T13:57:00+08:00",
+      "window_start_ts_utc": 1796191020,
+      "window_end_ts_utc": 1796191020,
+      "dataset_id": "tianqin:KQ.i@SHFE.ni:3m:12e5af9331ad54688b77",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0058.json",
+      "bars_sha12": "d3d3441345e6",
+      "bars_count": 876
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.ni:3m:1796133780:long",
@@ -1149,7 +1631,15 @@
       "id": "TRG-0059",
       "dedup_key": "incubator_card|POSITIVE_BENCHMARK|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@SHFE.ni:3m:1796133780:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-01T14:03:00+08:00",
+      "window_end": "2026-12-01T14:03:00+08:00",
+      "window_start_ts_utc": 1796104980,
+      "window_end_ts_utc": 1796104980,
+      "dataset_id": "tianqin:KQ.i@SHFE.ni:3m:12e5af9331ad54688b77",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0059.json",
+      "bars_sha12": "fcc4e56507be",
+      "bars_count": 901
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@CFFEX.IM:3m:1796217480:long",
@@ -1170,7 +1660,15 @@
       "id": "TRG-0060",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@CFFEX.IM:3m:1796217480:long",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T13:18:00+08:00",
+      "window_end": "2026-12-02T13:18:00+08:00",
+      "window_start_ts_utc": 1796188680,
+      "window_end_ts_utc": 1796188680,
+      "dataset_id": "tianqin:KQ.i@CFFEX.IM:3m:235c6b9e852cd68af368",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0060.json",
+      "bars_sha12": "97e2b3261331",
+      "bars_count": 814
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.lh:30m:1796209200:short",
@@ -1191,7 +1689,15 @@
       "id": "TRG-0061",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@DCE.lh:30m:1796209200:short",
       "created_at": "2026-12-02T20:20:00Z",
-      "updated_at": "2026-12-02T20:20:00Z"
+      "updated_at": "2026-12-02T20:20:00Z",
+      "window_start": "2026-12-02T11:00:00+08:00",
+      "window_end": "2026-12-02T11:00:00+08:00",
+      "window_start_ts_utc": 1796180400,
+      "window_end_ts_utc": 1796180400,
+      "dataset_id": "tianqin:KQ.i@DCE.lh:30m:35ca60054b3ec4e8c707",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0061.json",
+      "bars_sha12": "425c6c8e4b64",
+      "bars_count": 712
     },
     {
       "sample_id": "inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@INE.sc:3m:1796122440:long",
@@ -1212,7 +1718,15 @@
       "id": "TRG-0062",
       "dedup_key": "incubator_card|HARD_NEGATIVE_FILTER|inc:cand_highwr_routed_v2_x0_3m_1d:KQ.i@INE.sc:3m:1796122440:long",
       "created_at": "2026-12-02T20:32:00Z",
-      "updated_at": "2026-12-02T20:32:00Z"
+      "updated_at": "2026-12-02T20:32:00Z",
+      "window_start": "2026-12-01T10:54:00+08:00",
+      "window_end": "2026-12-01T10:54:00+08:00",
+      "window_start_ts_utc": 1796093640,
+      "window_end_ts_utc": 1796093640,
+      "dataset_id": "tianqin:KQ.i@INE.sc:3m:adfdb75f9e62d49c7fb0",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0062.json",
+      "bars_sha12": "b267be0db0a8",
+      "bars_count": 901
     },
     {
       "sample_id": "WIN:KQ.i@INE.sc:3m:2026-12-01_1118_1124:long",
@@ -1233,7 +1747,15 @@
       "id": "TRG-0063",
       "dedup_key": "user_window|MISSED_POSITIVE_MECHANISM_BUG|WIN:KQ.i@INE.sc:3m:2026-12-01_1118_1124:long",
       "created_at": "2026-12-02T20:32:00Z",
-      "updated_at": "2026-12-02T20:32:00Z"
+      "updated_at": "2026-12-02T20:32:00Z",
+      "window_start": "2026-12-01T11:18:00+08:00",
+      "window_end": "2026-12-01T11:24:00+08:00",
+      "window_start_ts_utc": 1796095080,
+      "window_end_ts_utc": 1796095440,
+      "dataset_id": "tianqin:KQ.i@INE.sc:3m:adfdb75f9e62d49c7fb0",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0063.json",
+      "bars_sha12": "16753aa93c7e",
+      "bars_count": 903
     },
     {
       "sample_id": "WIN:KQ.i@INE.sc:3m:2026-12-01_1003__12-02_0009:long",
@@ -1254,7 +1776,15 @@
       "id": "TRG-0064",
       "dedup_key": "user_window|ARCHETYPE_POSITIVE_WAVE|WIN:KQ.i@INE.sc:3m:2026-12-01_1003__12-02_0009:long",
       "created_at": "2026-12-02T20:32:00Z",
-      "updated_at": "2026-12-02T20:32:00Z"
+      "updated_at": "2026-12-02T20:32:00Z",
+      "window_start": "2026-12-01T10:03:00+08:00",
+      "window_end": "2026-12-02T00:09:00+08:00",
+      "window_start_ts_utc": 1796090580,
+      "window_end_ts_utc": 1796141340,
+      "dataset_id": "tianqin:KQ.i@INE.sc:3m:adfdb75f9e62d49c7fb0",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0064.json",
+      "bars_sha12": "42e68baa6724",
+      "bars_count": 1018
     },
     {
       "source": "manual_annotation",
@@ -1274,7 +1804,2282 @@
       "id": "TRG-0065",
       "dedup_key": "manual_annotation|KQ.i@SHFE.sn|120m|1795557600|1795723200|MA10",
       "created_at": "2026-12-02T20:34:00Z",
-      "updated_at": "2026-12-02T20:34:00Z"
+      "updated_at": "2026-12-02T20:34:00Z",
+      "window_start": "2026-11-24T22:00:00+08:00",
+      "window_end": "2026-11-26T20:00:00+08:00",
+      "window_start_ts_utc": 1795528800,
+      "window_end_ts_utc": 1795694400,
+      "dataset_id": "tianqin:KQ.i@SHFE.sn:120m:63481a7783b5bd39d1df",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0065.json",
+      "bars_sha12": "672b83b5b4ce",
+      "bars_count": 748
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "fluent_k_laminar_wave",
+      "strategy_id": "FLOW_FLUENCY_BENCHMARK",
+      "ref_id": "ANNO-20261203-MO2612C6000-1m-FLUENTK",
+      "symbol": "CFFEX.MO2612-C-6000",
+      "timeframe": "1m",
+      "direction": "long",
+      "signal_time": "1795784400",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-27 13:00 ~ 2026-11-27 13:11",
+      "net_r": null,
+      "note": "ZPJ临时标注流畅K正例（MO2612-C-6000 1m框选 81.05~198.96，12根，ATR14均值8.00，O0=95.0->H=175.0->C1=159.0 净涨+64.0/+8.00A）：9/12顺向阳棒，前11根(13:00~13:10)由95.0连推至173.4，实体饱满、几乎无反向吞没，末棒13:11冲高回落。已同步追记入flow_fluency/samples_pool.json。",
+      "status": "pending",
+      "id": "TRG-0066",
+      "dedup_key": "manual_annotation|CFFEX.MO2612-C-6000|1m|1795784400|1795785060|FLUENTK",
+      "created_at": "2026-12-03T06:22:00Z",
+      "updated_at": "2026-12-03T06:22:00Z",
+      "window_start": "2026-11-27T13:00:00+08:00",
+      "window_end": "2026-11-27T13:11:00+08:00",
+      "window_start_ts_utc": 1795755600,
+      "window_end_ts_utc": 1795756260,
+      "dataset_id": "tianqin:CFFEX.MO2612-C-6000:1m:6147f6187a70f395ebee",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0066.json",
+      "bars_sha12": "24611c513dd4",
+      "bars_count": 820
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "fluent_k_laminar_wave",
+      "strategy_id": "FLOW_FLUENCY_BENCHMARK",
+      "ref_id": "ANNO-20261203-RU-5m-FLUENTK",
+      "symbol": "KQ.i@SHFE.ru",
+      "timeframe": "5m",
+      "direction": "long",
+      "signal_time": "1796124300",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-01 11:25 ~ 2026-12-01 14:15",
+      "net_r": null,
+      "note": "ZPJ临时标注流畅K正例（天然橡胶5m框选 18855.57~19251.77，11根，ATR14均值36.69，O0=18906->C1=19202 净涨+296.0/+8.07A）：11/11全阳棒、ER_close=1.00，零回调单边层流推进，教科书级流畅K。已同步追记入flow_fluency/samples_pool.json。",
+      "status": "pending",
+      "id": "TRG-0067",
+      "dedup_key": "manual_annotation|KQ.i@SHFE.ru|5m|1796124300|1796134500|FLUENTK",
+      "created_at": "2026-12-03T06:22:00Z",
+      "updated_at": "2026-12-03T06:22:00Z",
+      "window_start": "2026-12-01T11:25:00+08:00",
+      "window_end": "2026-12-01T14:15:00+08:00",
+      "window_start_ts_utc": 1796095500,
+      "window_end_ts_utc": 1796105700,
+      "dataset_id": "tianqin:KQ.i@SHFE.ru:5m:7e7f1b7ec629130cd518",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0067.json",
+      "bars_sha12": "201d08a35103",
+      "bars_count": 857
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-RU-5m-MA5-CHANG",
+      "symbol": "KQ.i@SHFE.ru",
+      "timeframe": "5m",
+      "direction": "short",
+      "signal_time": "1796292600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-03 10:10 ~ 2026-12-03 11:05",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（天然橡胶5m单线MA5高亮 19642.0~19565.8，9根，ATR14均值47.68，MA5净移动-76.2/-1.60A）：10:10~10:30仅2棒急砸(19669->19545)后价格在19540~19582窄横7棒，MA5前5棒靠扣抵直坠(-18.4~-27.0/棒)，10:50起扣抵耗尽骤平微翘(-4.4->+4.8/+2.6/+1.4)，形成短周期硬折“厂”字。",
+      "status": "pending",
+      "id": "TRG-0068",
+      "dedup_key": "manual_annotation|KQ.i@SHFE.ru|5m|1796292600|1796295900|MA5_CHANG",
+      "created_at": "2026-12-03T06:22:00Z",
+      "updated_at": "2026-12-03T06:22:00Z",
+      "window_start": "2026-12-03T10:10:00+08:00",
+      "window_end": "2026-12-03T11:05:00+08:00",
+      "window_start_ts_utc": 1796263800,
+      "window_end_ts_utc": 1796267100,
+      "dataset_id": "tianqin:KQ.i@SHFE.ru:5m:7e7f1b7ec629130cd518",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0068.json",
+      "bars_sha12": "b260ec0e604c",
+      "bars_count": 731
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-JM-5m-MA10-CHANG",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "5m",
+      "direction": "short",
+      "signal_time": "1796292300",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-03 10:05 ~ 2026-12-03 13:50",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（焦煤5m单线MA10高亮 1479.88~1456.15，19根，ATR14均值5.76，MA10净移动-23.73/-4.12A）：10:05~10:10仅2棒急砸(1471.5->1453.6)后价格在1448.2~1463.0横盘17棒(ER_close=0.24)，MA10前10棒靠窗口扣抵匀速直降(-2.62~-3.02/棒)，11:05追平价格后彻底走平磨成水平线(-0.28~+0.21/棒)，典型“厂”字横折。",
+      "status": "pending",
+      "id": "TRG-0069",
+      "dedup_key": "manual_annotation|KQ.i@DCE.jm|5m|1796292300|1796305800|MA10_CHANG",
+      "created_at": "2026-12-03T06:22:00Z",
+      "updated_at": "2026-12-03T06:22:00Z",
+      "window_start": "2026-12-03T10:05:00+08:00",
+      "window_end": "2026-12-03T13:50:00+08:00",
+      "window_start_ts_utc": 1796263500,
+      "window_end_ts_utc": 1796277000,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:5m:c60230606b202e9a7a5c",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0069.json",
+      "bars_sha12": "fb9adc41e431",
+      "bars_count": 732
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-OI-10m-MA20-CHANG",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "10m",
+      "direction": "long",
+      "signal_time": "1796031000",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-30 09:30 ~ 2026-11-30 22:20",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（菜籽油10m单线MA20高亮 9860.60~9914.25，29根，ATR14均值17.31，MA20净移动+53.65/+3.10A）：前段冲高至9946后整段29根价格在9891~9936死横(O0=9930->C1=9914, ER_close=0.08)，MA20纯靠SMA20扣抵直线陡爬(+2.15~+5.10/棒)追价至9916.8后于21:40起扣抵耗尽骤平翻负(-1.15~-0.05/棒)，典型多头“厂”字横折。",
+      "status": "pending",
+      "id": "TRG-0070",
+      "dedup_key": "manual_annotation|KQ.i@CZCE.OI|10m|1796031000|1796077200|MA20_CHANG",
+      "created_at": "2026-12-03T06:23:00Z",
+      "updated_at": "2026-12-03T06:23:00Z",
+      "window_start": "2026-11-30T09:30:00+08:00",
+      "window_end": "2026-11-30T22:20:00+08:00",
+      "window_start_ts_utc": 1796002200,
+      "window_end_ts_utc": 1796048400,
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:10m:6b235684cc4a87779be3",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0070.json",
+      "bars_sha12": "a20fa8ecd553",
+      "bars_count": 825
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-AU-1d-MA5-CHANG",
+      "symbol": "KQ.i@SHFE.au",
+      "timeframe": "1d",
+      "direction": "short",
+      "signal_time": "1794412800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-12 ~ 2026-12-01",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（沪金1d单线MA5高亮 874.988~776.932，约14个交易日，MA5净移动-98.056 / -4.77A，11-12~11-27均ATR14=20.56；注：SHFE.au按D-81不在15品种回测池内，仅作形态样本参考）：11-12起价格由875.73连续急砸至738.98，MA5前10日直线陡坠(-6.10~-14.48/棒)至778.958，11-26起价格反弹至786.90横盘，MA5于771.714骤平翻正(+3.558)横走至12-01的776.932，形成日线级“厂”字横折。",
+      "status": "pending",
+      "id": "TRG-0071",
+      "dedup_key": "manual_annotation|KQ.i@SHFE.au|1d|1794412800|2026-12-01|MA5_CHANG",
+      "created_at": "2026-12-03T06:39:00Z",
+      "updated_at": "2026-12-03T06:39:00Z",
+      "window_start": "2026-11-12T00:00:00+08:00",
+      "window_end": "2026-12-01T00:00:00+08:00",
+      "window_start_ts_utc": 1794412800,
+      "window_end_ts_utc": 1796054400,
+      "dataset_id": "tianqin:KQ.i@SHFE.au:1d:32f3dae2202be7e9ba7e",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0071.json",
+      "bars_sha12": "ae3a6d59569e",
+      "bars_count": 716
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-JM-15m-MA10-CHANG",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "15m",
+      "direction": "short",
+      "signal_time": "1795008600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-18 13:30 ~ 2026-11-19 09:45",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（焦煤15m单线MA10高亮 1344.34~1320.19，18根，ATR14均值6.63，MA10净移动-24.15/-3.64A，ER_close=0.12）：11-18 13:30单棒急砸(1337.3->1324.2, -1.98A)后，前10根MA10纯靠扣抵匀速直坠(-1.61~-2.40/棒)至1325.51；22:00扣抵耗尽斜率断崖骤降至-0.37~-0.59/棒，后8根价格在1310.2~1327.1拉锯横磨，次棒10:00 MA10翻正(+0.03)，典型“厂”字横折。",
+      "status": "pending",
+      "id": "TRG-0072",
+      "dedup_key": "manual_annotation|KQ.i@DCE.jm|15m|1795008600|1795081500|MA10_CHANG",
+      "created_at": "2026-12-03T10:04:00Z",
+      "updated_at": "2026-12-03T10:04:00Z",
+      "window_start": "2026-11-18T13:30:00+08:00",
+      "window_end": "2026-11-19T09:45:00+08:00",
+      "window_start_ts_utc": 1794979800,
+      "window_end_ts_utc": 1795052700,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:15m:61c14bd25c7fca30bedb",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0072.json",
+      "bars_sha12": "7bbe0ff5e1af",
+      "bars_count": 918
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "ma_puff_shrink_momentum_decay",
+      "strategy_id": "MA_PUFF_SHRINK_FSM",
+      "ref_id": "ANNO-20261203-JM-15m-MA5-10-PUFF",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "15m",
+      "direction": "short",
+      "signal_time": "1794998700",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-18 10:45 ~ 2026-11-19 11:15",
+      "net_r": null,
+      "note": "ZPJ临时标注MA动能衰减+MA5-10呼吸囊（焦煤15m，26根，ATR14均值6.46；与TRG-0072同段延伸全景）：MA5高亮 1348.96~1317.32(26根)，MA10高亮 1346.17~1318.54(23根)。MA10-MA5空头间距连续走出3个严格递减的呼吸囊：①第1囊(11-18 11:15~21:30)峰值+9.79(+1.44A@14:15)→缩至+0.51(+0.07A)；②第2囊(21:45~11-19 09:45)峰值+4.04(+0.60A@22:30，衰减58%)→缩至-0.70微反穿；③第3囊(10:30~11:15)峰值仅+2.10(+0.34A@11:00，再衰减43%)，三囊峰值1.44A→0.60A→0.34A教科书级衰减。已同步追记入ma_puff_shrink_fsm/samples_pool.json。",
+      "status": "pending",
+      "id": "TRG-0073",
+      "dedup_key": "manual_annotation|KQ.i@DCE.jm|15m|1794998700|1795086900|MA5_10_PUFF",
+      "created_at": "2026-12-03T10:05:00Z",
+      "updated_at": "2026-12-03T10:05:00Z",
+      "window_start": "2026-11-18T10:45:00+08:00",
+      "window_end": "2026-11-19T11:15:00+08:00",
+      "window_start_ts_utc": 1794969900,
+      "window_end_ts_utc": 1795058100,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:15m:61c14bd25c7fca30bedb",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0073.json",
+      "bars_sha12": "93932e04e62f",
+      "bars_count": 926
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "ma_puff_shrink_momentum_decay",
+      "strategy_id": "MA_PUFF_SHRINK_FSM",
+      "ref_id": "ANNO-20261203-JM-15m-MA10-20-PUFF",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "15m",
+      "direction": "short",
+      "signal_time": "1794863700",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-16 21:15 ~ 2026-11-19 11:15",
+      "net_r": null,
+      "note": "ZPJ临时标注MA动能衰减+MA10-20呼吸囊（焦煤15m，62根，ATR14均值6.85；与TRG-0073为同段空头外层2x尺度共振）：MA10高亮 1406.30~1318.76(62根)，MA20高亮 1409.230~1321.565(61根)。MA20-MA10空头间距完整走出扩张→高潮→连续衰减四囊：①第1囊(11-16 21:15~11-17 14:45)峰值+10.10(+1.51A@09:30)；②第2囊主跌高潮(11-17 14:45~11-18 14:00)峰值+20.89(+2.68A@09:15)→缩至+0.64(+0.09A)；③第3囊(11-18 14:00~11-19 10:30)腰斩衰减至+10.33(+1.43A@21:45，-51%)；④第4囊(10:30~11:15)萎缩至+3.03(+0.48A@11:00，再衰减-71%)，与内层MA5-10(TRG-0073)于11-19 11:00~11:15双尺度共振耗尽。已同步追记入ma_puff_shrink_fsm/samples_pool.json。",
+      "status": "pending",
+      "id": "TRG-0074",
+      "dedup_key": "manual_annotation|KQ.i@DCE.jm|15m|1794863700|1795086900|MA10_20_PUFF",
+      "created_at": "2026-12-03T10:06:00Z",
+      "updated_at": "2026-12-03T10:06:00Z",
+      "window_start": "2026-11-16T21:15:00+08:00",
+      "window_end": "2026-11-19T11:15:00+08:00",
+      "window_start_ts_utc": 1794834900,
+      "window_end_ts_utc": 1795058100,
+      "dataset_id": "tianqin:KQ.i@DCE.jm:15m:61c14bd25c7fca30bedb",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0074.json",
+      "bars_sha12": "3f7d78cc9443",
+      "bars_count": 962
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-RU-60m-MA10-CHANG",
+      "symbol": "KQ.i@SHFE.ru",
+      "timeframe": "60m",
+      "direction": "long",
+      "signal_time": "1794387600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-11 09:00 ~ 2026-11-13 13:00",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（天然橡胶60m单线MA10高亮 18845.3~19560.8，18根，ATR14均值120.49，MA10净移动+715.5/+5.94A）：前3根(11-11 09:00~11:00)急拉+706(+5.86A)至19499后，价格在19391~19596滞涨横盘11根；前10根MA10纯靠SMA10窗口扣抵以+50.9~+79.2/棒直线陡爬至19469.0，11-12 13:00扣抵耗尽后斜率断崖骤降(+75.4->+32.3->+12.7->-2.7->-1.2)，后8根硬折拐平至19560.8，典型多头“厂”字形态。",
+      "status": "pending",
+      "id": "TRG-0075",
+      "dedup_key": "manual_annotation|KQ.i@SHFE.ru|60m|1794387600|1794574800|MA10_CHANG",
+      "created_at": "2026-12-03T11:28:00Z",
+      "updated_at": "2026-12-03T11:28:00Z",
+      "window_start": "2026-11-11T09:00:00+08:00",
+      "window_end": "2026-11-13T13:00:00+08:00",
+      "window_start_ts_utc": 1794358800,
+      "window_end_ts_utc": 1794546000,
+      "dataset_id": "tianqin:KQ.i@SHFE.ru:60m:f2d7ce3b89ae84849170",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0075.json",
+      "bars_sha12": "74512c1ded9d",
+      "bars_count": 817
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "ma_puff_shrink_momentum_decay",
+      "strategy_id": "MA_PUFF_SHRINK_FSM",
+      "ref_id": "ANNO-20261203-RU-60m-MA5-10-PUFF",
+      "symbol": "KQ.i@SHFE.ru",
+      "timeframe": "60m",
+      "direction": "long",
+      "signal_time": "1794387600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-11 09:00 ~ 2026-11-16 14:00",
+      "net_r": null,
+      "note": "ZPJ临时标注衰减呼吸囊（天然橡胶60m，26根，ATR14均值116.40；与TRG-0075同段延伸全景）：MA5高亮 18879.0~19671.8(25根)，MA10高亮 18845.3~19667.8(26根)。MA5-MA10多头间距两囊剧烈衰减：①第1囊(11-11 09:00~11-12 22:00)峰值+295.7(+2.20A@11-11 14:00)→缩至-17.3(-0.13A)微死叉；②第2囊(11-13 10:00~11-16 14:00)峰值骤减至+84.9(+0.85A@11-13 21:00，衰减-71%)→再次死叉至-13.8(-0.12A)耗尽。已同步追记入ma_puff_shrink_fsm/samples_pool.json。",
+      "status": "pending",
+      "id": "TRG-0076",
+      "dedup_key": "manual_annotation|KQ.i@SHFE.ru|60m|1794387600|1794837600|MA5_10_PUFF",
+      "created_at": "2026-12-03T11:30:00Z",
+      "updated_at": "2026-12-03T11:30:00Z",
+      "window_start": "2026-11-11T09:00:00+08:00",
+      "window_end": "2026-11-16T14:00:00+08:00",
+      "window_start_ts_utc": 1794358800,
+      "window_end_ts_utc": 1794808800,
+      "dataset_id": "tianqin:KQ.i@SHFE.ru:60m:f2d7ce3b89ae84849170",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0076.json",
+      "bars_sha12": "dd02268e47ad",
+      "bars_count": 817
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-OI-5m-MA10-CHANG",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "5m",
+      "direction": "long",
+      "signal_time": "1795819200",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-27 22:40 ~ 2026-11-30 10:45",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（菜籽油5m单线MA10高亮 9838.0~9921.8，23根，ATR14均值16.88，MA10净移动+83.80/+4.96A，ER=0.22；与TRG-0078/0079及10m TRG-0070为同段多尺度逐级传导“厂”字）：前半段扣抵陡爬均斜率+6.96/棒(峰值+9.60)，后半段骤平至+0.65/棒(衰减90.7%，最低-2.30)。",
+      "status": "pending",
+      "id": "TRG-0077",
+      "dedup_key": "manual_annotation|KQ.i@CZCE.OI|5m|1795819200|1796035500|MA10_CHANG",
+      "created_at": "2026-12-03T11:42:00Z",
+      "updated_at": "2026-12-03T11:42:00Z",
+      "window_start": "2026-11-27T22:40:00+08:00",
+      "window_end": "2026-11-30T10:45:00+08:00",
+      "window_start_ts_utc": 1795790400,
+      "window_end_ts_utc": 1796006700,
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:5m:61b72ea7f2a7d5de5871",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0077.json",
+      "bars_sha12": "31e72d04c652",
+      "bars_count": 923
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-OI-5m-MA20-CHANG",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "5m",
+      "direction": "long",
+      "signal_time": "1795819800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-27 22:50 ~ 2026-11-30 13:50",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（菜籽油5m单线MA20高亮 9837.85~9919.45，34根，ATR14均值15.25，MA20净移动+81.60/+5.35A，ER=0.24；与TRG-0077/0079及10m TRG-0070同段多尺度传导）：前半段扣抵陡爬均斜率+4.64/棒(峰值+5.85)，后半段骤平至+0.44/棒(衰减90.5%，最低-0.95)。",
+      "status": "pending",
+      "id": "TRG-0078",
+      "dedup_key": "manual_annotation|KQ.i@CZCE.OI|5m|1795819800|1796046600|MA20_CHANG",
+      "created_at": "2026-12-03T11:42:00Z",
+      "updated_at": "2026-12-03T11:42:00Z",
+      "window_start": "2026-11-27T22:50:00+08:00",
+      "window_end": "2026-11-30T13:50:00+08:00",
+      "window_start_ts_utc": 1795791000,
+      "window_end_ts_utc": 1796017800,
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:5m:61b72ea7f2a7d5de5871",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0078.json",
+      "bars_sha12": "1dac59e982b0",
+      "bars_count": 934
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-OI-5m-MA35-CHANG",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "5m",
+      "direction": "long",
+      "signal_time": "1796031300",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-30 09:35 ~ 2026-11-30 21:20",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（菜籽油5m单线MA35高亮 9859.742857~9918.0，43根，ATR14均值12.38，MA35净移动+58.26/+4.71A，ER=0.05；与TRG-0077/0078及10m TRG-0070同段多尺度传导）：前半段扣抵陡爬均斜率+2.53/棒(峰值+3.17)，后半段骤平至+0.24/棒(衰减90.5%，最低-0.57)。",
+      "status": "pending",
+      "id": "TRG-0079",
+      "dedup_key": "manual_annotation|KQ.i@CZCE.OI|5m|1796031300|1796073600|MA35_CHANG",
+      "created_at": "2026-12-03T11:42:00Z",
+      "updated_at": "2026-12-03T11:42:00Z",
+      "window_start": "2026-11-30T09:35:00+08:00",
+      "window_end": "2026-11-30T21:20:00+08:00",
+      "window_start_ts_utc": 1796002500,
+      "window_end_ts_utc": 1796044800,
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:5m:61b72ea7f2a7d5de5871",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0079.json",
+      "bars_sha12": "55b26d1d3816",
+      "bars_count": 943
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-IM1000-2d-MA10-CHANG",
+      "symbol": "SSE.000852",
+      "timeframe": "2d",
+      "direction": "long",
+      "signal_time": "1776297600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-04-16 ~ 2026-05-27",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（中证1000指数 2d 单线MA10高亮 7811.651~8680.616，14根，ATR14均值218.09，MA10净移动+868.965/+3.98A，ER=0.36；注：SSE.000852不在15期货标准回测池内，作跨市场股指同构样本）：前期急冲至05-13高点8991.85，MA10加速陡爬(+94.2~+113.5/棒)；随后7根滞涨横盘跌破MA5，MA10靠扣抵直追后斜率连续衰减(+113.5->+50.1->+29.9/棒)，次棒05-29骤平(+0.21)并由06-02翻负(-14.2)暴跌。与TRG-0081(MA3-5呼吸囊)为同段多头见顶。",
+      "status": "pending",
+      "id": "TRG-0080",
+      "dedup_key": "manual_annotation|SSE.000852|2d|1776297600|1779840000|MA10_CHANG",
+      "created_at": "2026-12-03T11:46:00Z",
+      "updated_at": "2026-12-03T11:46:00Z",
+      "window_start": "2026-04-16T00:00:00+08:00",
+      "window_end": "2026-05-27T00:00:00+08:00",
+      "window_start_ts_utc": 1776268800,
+      "window_end_ts_utc": 1779811200,
+      "dataset_id": "tianqin:SSE.000852:2d:82187c22ffa18ad51e9c",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0080.json",
+      "bars_sha12": "f049d33edf6a",
+      "bars_count": 564
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "ma_puff_shrink_momentum_decay",
+      "strategy_id": "MA_PUFF_SHRINK_FSM",
+      "ref_id": "ANNO-20261203-IM1000-2d-MA3-5-PUFF",
+      "symbol": "SSE.000852",
+      "timeframe": "2d",
+      "direction": "long",
+      "signal_time": "1775606400",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-04-08 ~ 2026-05-19",
+      "net_r": null,
+      "note": "ZPJ临时标注衰减呼吸囊（中证1000指数 2d MA3-5双线，14根，ATR14均值229.79；与TRG-0080同段前期见顶）：MA3高亮 7716.963333~8769.276667，MA5高亮 7703.41~8774.174。MA3-MA5多头间距走出完整2囊衰减：①第1囊(04-08~04-28)峰值+161.20(+0.63A@04-14)→缩至+7.55(+0.03A)；②第2囊(04-30~05-19)在价格创新高(8991.85)下峰值降至+148.65(+0.79A@05-11，绝对点数缩水)→05-19死叉至-4.90(-0.02A)耗尽，随后见顶回落。已同步追记入ma_puff_shrink_fsm/samples_pool.json。",
+      "status": "pending",
+      "id": "TRG-0081",
+      "dedup_key": "manual_annotation|SSE.000852|2d|1775606400|1779148800|MA3_5_PUFF",
+      "created_at": "2026-12-03T11:46:00Z",
+      "updated_at": "2026-12-03T11:46:00Z",
+      "window_start": "2026-04-08T00:00:00+08:00",
+      "window_end": "2026-05-19T00:00:00+08:00",
+      "window_start_ts_utc": 1775577600,
+      "window_end_ts_utc": 1779120000,
+      "dataset_id": "tianqin:SSE.000852:2d:82187c22ffa18ad51e9c",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0081.json",
+      "bars_sha12": "5fdc9fe9e297",
+      "bars_count": 564
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "ma_puff_shrink_momentum_decay",
+      "strategy_id": "MA_PUFF_SHRINK_FSM",
+      "ref_id": "ANNO-20261203-SC-s60m-MA3-5-PUFF",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "s60m",
+      "direction": "long",
+      "signal_time": "1796123700",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-01 11:15 ~ 2026-12-02 23:00",
+      "net_r": null,
+      "note": "ZPJ临时标注衰减呼吸囊（原油s60m MA3-5双线，15根，ATR14均值5.46；与TRG-0083 15m MA10-20为同段4x尺度同构）：MA3高亮 586.0333333~615.7333333(14根)，MA5高亮 587.52~615.54(14根)。MA3-MA5多头间距两囊清晰衰减：①第1囊(12-01 11:15~12-02 02:00)峰值+6.207(+1.14A@12-01 21:00)→缩至-0.360(-0.07A)微死叉；②第2囊(12-02 09:00~23:00)峰值腰斩衰减-58%至+2.600(+0.47A@12-02 11:15)→23:00死叉至-0.740(-0.13A)耗尽。已同步追记入ma_puff_shrink_fsm/samples_pool.json。",
+      "status": "pending",
+      "id": "TRG-0082",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|s60m|1796123700|1796252400|MA3_5_PUFF",
+      "created_at": "2026-12-03T11:48:00Z",
+      "updated_at": "2026-12-03T11:48:00Z",
+      "window_start": "2026-12-01T11:15:00+08:00",
+      "window_end": "2026-12-02T23:00:00+08:00",
+      "window_start_ts_utc": 1796094900,
+      "window_end_ts_utc": 1796223600,
+      "dataset_id": "tianqin:KQ.i@INE.sc:s60m:de75ed72284f97e1df4f",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0082.json",
+      "bars_sha12": "2fd034bb00c1",
+      "bars_count": 722
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "ma_puff_shrink_momentum_decay",
+      "strategy_id": "MA_PUFF_SHRINK_FSM",
+      "ref_id": "ANNO-20261203-SC-15m-MA10-20-PUFF",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_time": "1796131800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-01 13:30 ~ 2026-12-02 22:15",
+      "net_r": null,
+      "note": "ZPJ临时标注衰减呼吸囊（原油15m MA10-20双线，49根，ATR14均值2.75；与TRG-0082 s60m MA3-5为同段4x尺度同构）：MA10高亮 583.19~615.82(49根)，MA20高亮 584.89~614.855(47根)。MA10-MA20多头间距两囊严格衰减：①第1囊(12-01 13:30~12-02 09:15)峰值+7.785(+2.24A@12-01 22:15)→缩至+0.555(+0.26A)；②第2囊(12-02 09:30~22:15)峰值衰减-65%至+2.760(+1.13A@12-02 13:30)→末段收窄至+0.965(+0.34A)耗尽。已同步追记入ma_puff_shrink_fsm/samples_pool.json。",
+      "status": "pending",
+      "id": "TRG-0083",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1796131800|1796249700|MA10_20_PUFF",
+      "created_at": "2026-12-03T11:48:00Z",
+      "updated_at": "2026-12-03T11:48:00Z",
+      "window_start": "2026-12-01T13:30:00+08:00",
+      "window_end": "2026-12-02T22:15:00+08:00",
+      "window_start_ts_utc": 1796103000,
+      "window_end_ts_utc": 1796220900,
+      "dataset_id": "tianqin:KQ.i@INE.sc:15m:d77c40370494f68f135b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0083.json",
+      "bars_sha12": "ce5fbf34b32a",
+      "bars_count": 780
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "good_ma_smooth_arc_benchmark",
+      "strategy_id": "MA_ARC_BENCHMARK",
+      "ref_id": "ANNO-20261203-SC-15m-MA35-ARC",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_time": "1796169600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-02 00:00 ~ 2026-12-03 14:45",
+      "net_r": null,
+      "note": "ZPJ临时标注圆弧MA正例（原油15m单线MA35高亮 593.4714286~611.7628571，62根，ATR14均值2.57，MA35净移动+18.291/+7.13A；与TRG-0085 MA50厂形构成同段行情正反对照）：前/中/后三段均斜率呈平滑连续递减(+0.735 -> +0.287 -> -0.102/棒，峰值+0.989)，无突兀折角，走成圆顺弧形。",
+      "status": "pending",
+      "id": "TRG-0084",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1796169600|1796309100|MA35_ARC",
+      "created_at": "2026-12-03T11:49:00Z",
+      "updated_at": "2026-12-03T11:49:00Z",
+      "window_start": "2026-12-02T00:00:00+08:00",
+      "window_end": "2026-12-03T14:45:00+08:00",
+      "window_start_ts_utc": 1796140800,
+      "window_end_ts_utc": 1796280300,
+      "dataset_id": "tianqin:KQ.i@INE.sc:15m:d77c40370494f68f135b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0084.json",
+      "bars_sha12": "fc3bc3c244f8",
+      "bars_count": 762
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-SC-15m-MA50-CHANG",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_time": "1796167800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-01 23:30 ~ 2026-12-03 13:30",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（原油15m单线MA50高亮 591.112~612.962，59根，ATR14均值2.59，MA50净移动+21.850/+8.43A；与TRG-0084 MA35圆弧构成同段正反对照）：前中段靠50棒扣抵加速陡爬(前+0.444 -> 中+0.601/棒，峰值+0.752)，扣抵耗尽后后段斜率断崖折平至+0.100/棒(最低-0.064)，走成生硬“厂”字横折。",
+      "status": "pending",
+      "id": "TRG-0085",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1796167800|1796304600|MA50_CHANG",
+      "created_at": "2026-12-03T11:49:00Z",
+      "updated_at": "2026-12-03T11:49:00Z",
+      "window_start": "2026-12-01T23:30:00+08:00",
+      "window_end": "2026-12-03T13:30:00+08:00",
+      "window_start_ts_utc": 1796139000,
+      "window_end_ts_utc": 1796275800,
+      "dataset_id": "tianqin:KQ.i@INE.sc:15m:d77c40370494f68f135b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0085.json",
+      "bars_sha12": "6f2f863b1fbf",
+      "bars_count": 764
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-SC-15m-MA20-CHANG",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_time": "1796046300",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-30 13:45 ~ 2026-12-01 00:00",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（原油15m单线MA20高亮 580.21~588.435，18根，ATR14均值2.82，MA20净移动+8.225/+2.91A）：前10根(13:45~22:15)靠扣抵直线陡爬(+0.505~+0.765/棒，前中段均斜率+0.644/+0.613)，22:30起价格横盘致斜率骤降至+0.25~+0.17/棒(后段均值+0.277)，形成硬折“厂”字。",
+      "status": "pending",
+      "id": "TRG-0086",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1796046300|1796083200|MA20_CHANG",
+      "created_at": "2026-12-03T12:09:00Z",
+      "updated_at": "2026-12-03T12:09:00Z",
+      "window_start": "2026-11-30T13:45:00+08:00",
+      "window_end": "2026-12-01T00:00:00+08:00",
+      "window_start_ts_utc": 1796017500,
+      "window_end_ts_utc": 1796054400,
+      "dataset_id": "tianqin:KQ.i@INE.sc:15m:d77c40370494f68f135b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0086.json",
+      "bars_sha12": "6b60fb721a26",
+      "bars_count": 816
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "good_ma_smooth_arc_benchmark",
+      "strategy_id": "MA_ARC_BENCHMARK",
+      "ref_id": "ANNO-20261203-SC-15m-MA20-ARC",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_time": "1796076000",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-30 22:00 ~ 2026-12-01 01:00",
+      "net_r": null,
+      "note": "ZPJ临时标注圆弧MA正例（原油15m单线MA20高亮 585.795~588.095，13根，ATR14均值2.70，MA20净移动+2.300/+0.85A；聚焦TRG-0086末段及后续顶弧拐弯区）：斜率由+0.700 -> +0.430 -> +0.250 -> +0.170 -> +0.090 -> -0.070 -> -0.125 -> -0.235/棒对称平滑过渡，前/中/后三段均斜率+0.407 -> +0.253 -> -0.085/棒，走成饱满圆弧顶。",
+      "status": "pending",
+      "id": "TRG-0087",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1796076000|1796086800|MA20_ARC",
+      "created_at": "2026-12-03T12:09:00Z",
+      "updated_at": "2026-12-03T12:09:00Z",
+      "window_start": "2026-11-30T22:00:00+08:00",
+      "window_end": "2026-12-01T01:00:00+08:00",
+      "window_start_ts_utc": 1796047200,
+      "window_end_ts_utc": 1796058000,
+      "dataset_id": "tianqin:KQ.i@INE.sc:15m:d77c40370494f68f135b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0087.json",
+      "bars_sha12": "feb374fee789",
+      "bars_count": 807
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "good_ma_smooth_arc_benchmark",
+      "strategy_id": "MA_ARC_BENCHMARK",
+      "ref_id": "ANNO-20261203-SC-15m-MA20-ARC2",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_time": "1795827600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-28 01:00 ~ 2026-11-30 11:15",
+      "net_r": null,
+      "note": "ZPJ临时标注圆弧MA正例（原油15m单线MA20底弧高亮 584.000~579.300，15根，ATR14均值2.56，MA20净移动-4.700/-1.84A）：前/中/后三段均斜率呈平滑递减过零点(-0.812 -> -0.364 -> +0.001/棒，峰值-0.930至+0.175)，走成饱满圆弧底，随后接TRG-0086主升。",
+      "status": "pending",
+      "id": "TRG-0088",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1795827600|1796037300|MA20_ARC",
+      "created_at": "2026-12-03T12:17:00Z",
+      "updated_at": "2026-12-03T12:17:00Z",
+      "window_start": "2026-11-28T01:00:00+08:00",
+      "window_end": "2026-11-30T11:15:00+08:00",
+      "window_start_ts_utc": 1795798800,
+      "window_end_ts_utc": 1796008500,
+      "dataset_id": "tianqin:KQ.i@INE.sc:15m:d77c40370494f68f135b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0088.json",
+      "bars_sha12": "08256d101607",
+      "bars_count": 832
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "other",
+      "family": "good_ma_smooth_arc_benchmark",
+      "strategy_id": "MA_ARC_BENCHMARK",
+      "ref_id": "ANNO-20261203-SC-15m-MA10-ARC",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_time": "1796091300",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-01 02:15 ~ 2026-12-01 13:30",
+      "net_r": null,
+      "note": "ZPJ临时标注圆弧MA正例（原油15m单线MA10底弧高亮 585.420~583.190，11根，ATR14均值1.88，MA10净移动-2.230/-1.18A）：前/中/后三段均斜率平滑递减过零点拐弯(-0.667 -> -0.460 -> +0.287/棒)，为12-01 13:30主升浪启动前的圆弧蓄势底。",
+      "status": "pending",
+      "id": "TRG-0089",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1796091300|1796131800|MA10_ARC",
+      "created_at": "2026-12-03T12:17:00Z",
+      "updated_at": "2026-12-03T12:17:00Z",
+      "window_start": "2026-12-01T02:15:00+08:00",
+      "window_end": "2026-12-01T13:30:00+08:00",
+      "window_start_ts_utc": 1796062500,
+      "window_end_ts_utc": 1796103000,
+      "dataset_id": "tianqin:KQ.i@INE.sc:15m:d77c40370494f68f135b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0089.json",
+      "bars_sha12": "18e2b456cb61",
+      "bars_count": 790
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-SC-15m-MA10-CHANG2",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "short",
+      "signal_time": "1795469400",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-23 21:30 ~ 2026-11-24 01:15",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（原油15m单线MA10高亮 577.270~560.220，16根，ATR14均值4.87，MA10净移动-17.050/-3.50A；与TRG-0091 MA20同段空头传导）：前中段靠扣抵直线陡坠(-1.506 -> -1.276/棒，峰值-2.070)，后段骤平至-0.628/棒形成空头“厂”字。",
+      "status": "pending",
+      "id": "TRG-0090",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1795469400|1795482900|MA10_CHANG",
+      "created_at": "2026-12-03T12:17:00Z",
+      "updated_at": "2026-12-03T12:17:00Z",
+      "window_start": "2026-11-23T21:30:00+08:00",
+      "window_end": "2026-11-24T01:15:00+08:00",
+      "window_start_ts_utc": 1795440600,
+      "window_end_ts_utc": 1795454100,
+      "dataset_id": "tianqin:KQ.i@INE.sc:15m:d77c40370494f68f135b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0090.json",
+      "bars_sha12": "8d6d9315ae22",
+      "bars_count": 916
+    },
+    {
+      "source": "manual_annotation",
+      "issue_type": "danger_zone_no_entry",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "strategy_id": "NO_ENTRY_FILTER",
+      "ref_id": "ANNO-20261203-SC-15m-MA20-CHANG2",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "15m",
+      "direction": "short",
+      "signal_time": "1795469400",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-23 21:30 ~ 2026-11-24 10:30",
+      "net_r": null,
+      "note": "ZPJ临时标注厂形MA不良形态（原油15m单线MA20高亮 577.795~559.945，26根，ATR14均值4.28，MA20净移动-17.850/-4.17A；与TRG-0090 MA10同段空头外层传导）：中段靠扣抵加速陡坠(-0.681 -> -1.036/棒，峰值-1.320)，后段折平至-0.457/棒形成“厂”字。",
+      "status": "pending",
+      "id": "TRG-0091",
+      "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1795469400|1795516200|MA20_CHANG",
+      "created_at": "2026-12-03T12:17:00Z",
+      "updated_at": "2026-12-03T12:17:00Z",
+      "window_start": "2026-11-23T21:30:00+08:00",
+      "window_end": "2026-11-24T10:30:00+08:00",
+      "window_start_ts_utc": 1795440600,
+      "window_end_ts_utc": 1795487400,
+      "dataset_id": "tianqin:KQ.i@INE.sc:15m:d77c40370494f68f135b",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0091.json",
+      "bars_sha12": "5ca819c2aa9e",
+      "bars_count": 926
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "late_overextended_ma5_spoon_chase",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@SHFE.au:s30m:1795654800:1795726800",
+      "symbol": "KQ.i@SHFE.au",
+      "timeframe": "s30m",
+      "direction": "long",
+      "signal_time": "1795654800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-26 01:00 ~ 2026-11-26 21:00",
+      "window_start": "2026-11-26T01:00:00+08:00",
+      "window_end": "2026-11-26T21:00:00+08:00",
+      "window_start_ts_utc": 1795626000,
+      "window_end_ts_utc": 1795698000,
+      "ma_periods": [
+        5,
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795654800,
+            "dt": "2026-11-26 01:00",
+            "price": 745.4219999999957
+          },
+          "end": {
+            "time": 1795726800,
+            "dt": "2026-11-26 21:00",
+            "price": 769.3479999999956
+          },
+          "period": 5
+        },
+        {
+          "number": 2,
+          "kind": "ma",
+          "start": {
+            "time": 1795658400,
+            "dt": "2026-11-26 02:00",
+            "price": 749.0829999999997
+          },
+          "end": {
+            "time": 1795726800,
+            "dt": "2026-11-26 21:00",
+            "price": 769.6389999999996
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@SHFE.au:s30m:07d466942adbf9d02afe",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0092.json",
+      "bars_sha12": "7e21b3941bdb",
+      "bars_count": 806,
+      "net_r": null,
+      "note": "临时标注：MA5(2026-11-26 01:00~2026-11-26 21:00)；MA10(2026-11-26 02:00~2026-11-26 21:00)",
+      "status": "pending",
+      "id": "TRG-0092",
+      "dedup_key": "temp_markup|KQ.i@SHFE.au|s30m|1795654800|1795726800|5_10",
+      "created_at": "2026-12-03T12:58:54.302018Z",
+      "updated_at": "2026-12-03T12:58:54.302018Z",
+      "raw_family": "spoon"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@SHFE.au:s30m:1794344400:1794362400",
+      "symbol": "KQ.i@SHFE.au",
+      "timeframe": "s30m",
+      "direction": "",
+      "signal_time": "1794344400",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-10 21:00 ~ 2026-11-11 02:00",
+      "window_start": "2026-11-10T21:00:00+08:00",
+      "window_end": "2026-11-11T02:00:00+08:00",
+      "window_start_ts_utc": 1794315600,
+      "window_end_ts_utc": 1794333600,
+      "ma_periods": [
+        5
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1794344400,
+            "dt": "2026-11-10 21:00",
+            "price": 885.843999999997
+          },
+          "end": {
+            "time": 1794362400,
+            "dt": "2026-11-11 02:00",
+            "price": 867.8039999999968
+          },
+          "period": 5
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@SHFE.au:s30m:07d466942adbf9d02afe",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0093.json",
+      "bars_sha12": "bad1fd7fb396",
+      "bars_count": 911,
+      "net_r": null,
+      "note": "临时标注：MA5(2026-11-10 21:00~2026-11-11 02:00)",
+      "status": "pending",
+      "id": "TRG-0093",
+      "dedup_key": "temp_markup|KQ.i@SHFE.au|s30m|1794344400|1794362400|5",
+      "created_at": "2026-12-03T12:59:27.181742Z",
+      "updated_at": "2026-12-03T12:59:27.181742Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@DCE.jm:s60m:1795557600:1796134500",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "s60m",
+      "direction": "long",
+      "signal_time": "1795557600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-24 22:00 ~ 2026-12-01 14:15",
+      "window_start": "2026-11-24T22:00:00+08:00",
+      "window_end": "2026-12-01T14:15:00+08:00",
+      "window_start_ts_utc": 1795528800,
+      "window_end_ts_utc": 1796105700,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795557600,
+            "dt": "2026-11-24 22:00",
+            "price": 1356.725000000002
+          },
+          "end": {
+            "time": 1796134500,
+            "dt": "2026-12-01 14:15",
+            "price": 1456.6400000000017
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@DCE.jm:s60m:5aabeb4c7e40c3318fbb",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0094.json",
+      "bars_sha12": "42f1ec12da46",
+      "bars_count": 741,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-11-24 22:00~2026-12-01 14:15)",
+      "status": "pending",
+      "id": "TRG-0094",
+      "dedup_key": "temp_markup|KQ.i@DCE.jm|s60m|1795557600|1796134500|20",
+      "created_at": "2026-12-03T13:11:31.961017Z",
+      "updated_at": "2026-12-03T13:11:31.961017Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@DCE.jm:s30m:1795557600:1795815000",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "s30m",
+      "direction": "long",
+      "signal_time": "1795557600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-24 22:00 ~ 2026-11-27 21:30",
+      "window_start": "2026-11-24T22:00:00+08:00",
+      "window_end": "2026-11-27T21:30:00+08:00",
+      "window_start_ts_utc": 1795528800,
+      "window_end_ts_utc": 1795786200,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795557600,
+            "dt": "2026-11-24 22:00",
+            "price": 1358.3149999999982
+          },
+          "end": {
+            "time": 1795815000,
+            "dt": "2026-11-27 21:30",
+            "price": 1459.7549999999983
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@DCE.jm:s30m:70d5fa9893ef5574096d",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0095.json",
+      "bars_sha12": "c62ef9fdff0b",
+      "bars_count": 782,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-11-24 22:00~2026-11-27 21:30)",
+      "status": "pending",
+      "id": "TRG-0095",
+      "dedup_key": "temp_markup|KQ.i@DCE.jm|s30m|1795557600|1795815000|20",
+      "created_at": "2026-12-03T13:11:42.075240Z",
+      "updated_at": "2026-12-03T13:11:42.075240Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@DCE.jm:s30m:1795599000:1796164200",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "s30m",
+      "direction": "long",
+      "signal_time": "1795599000",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-25 09:30 ~ 2026-12-01 22:30",
+      "window_start": "2026-11-25T09:30:00+08:00",
+      "window_end": "2026-12-01T22:30:00+08:00",
+      "window_start_ts_utc": 1795570200,
+      "window_end_ts_utc": 1796135400,
+      "ma_periods": [
+        35
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795599000,
+            "dt": "2026-11-25 09:30",
+            "price": 1359.1428571428573
+          },
+          "end": {
+            "time": 1796164200,
+            "dt": "2026-12-01 22:30",
+            "price": 1457.088571428572
+          },
+          "period": 35
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@DCE.jm:s30m:70d5fa9893ef5574096d",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0096.json",
+      "bars_sha12": "8a73cf3d555e",
+      "bars_count": 779,
+      "net_r": null,
+      "note": "临时标注：MA35(2026-11-25 09:30~2026-12-01 22:30)",
+      "status": "pending",
+      "id": "TRG-0096",
+      "dedup_key": "temp_markup|KQ.i@DCE.jm|s30m|1795599000|1796164200|35",
+      "created_at": "2026-12-03T13:11:50.357832Z",
+      "updated_at": "2026-12-03T13:11:50.357832Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "ma_puff_shrink_momentum_decay",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@DCE.jm:s30m:1795555800:1795790700",
+      "symbol": "KQ.i@DCE.jm",
+      "timeframe": "s30m",
+      "direction": "long",
+      "signal_time": "1795555800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-24 21:30 ~ 2026-11-27 14:45",
+      "window_start": "2026-11-24T21:30:00+08:00",
+      "window_end": "2026-11-27T14:45:00+08:00",
+      "window_start_ts_utc": 1795527000,
+      "window_end_ts_utc": 1795761900,
+      "ma_periods": [
+        5,
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795555800,
+            "dt": "2026-11-24 21:30",
+            "price": 1368.2799999999966
+          },
+          "end": {
+            "time": 1795790700,
+            "dt": "2026-11-27 14:45",
+            "price": 1464.0599999999972
+          },
+          "period": 5
+        },
+        {
+          "number": 2,
+          "kind": "ma",
+          "start": {
+            "time": 1795557600,
+            "dt": "2026-11-24 22:00",
+            "price": 1368.0200000000036
+          },
+          "end": {
+            "time": 1795790700,
+            "dt": "2026-11-27 14:45",
+            "price": 1462.4600000000034
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@DCE.jm:s30m:70d5fa9893ef5574096d",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0097.json",
+      "bars_sha12": "7a1b78e4f1bc",
+      "bars_count": 783,
+      "net_r": null,
+      "note": "临时标注：MA5(2026-11-24 21:30~2026-11-27 14:45)；MA10(2026-11-24 22:00~2026-11-27 14:45)",
+      "status": "pending",
+      "id": "TRG-0097",
+      "dedup_key": "temp_markup|KQ.i@DCE.jm|s30m|1795555800|1795790700|5_10",
+      "created_at": "2026-12-03T13:12:28.565345Z",
+      "updated_at": "2026-12-03T13:12:28.565345Z",
+      "raw_family": "衰竭呼吸囊"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "turtle_soup_fake_breakout",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:CFFEX.MO2612-C-6000:1m:1795785900:1795787340",
+      "symbol": "CFFEX.MO2612-C-6000",
+      "timeframe": "1m",
+      "direction": "",
+      "signal_time": "1795785900",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-27 13:25 ~ 2026-11-27 13:49",
+      "window_start": "2026-11-27T13:25:00+08:00",
+      "window_end": "2026-11-27T13:49:00+08:00",
+      "window_start_ts_utc": 1795757100,
+      "window_end_ts_utc": 1795758540,
+      "ma_periods": [],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "box",
+          "start": {
+            "time": 1795785900,
+            "dt": "2026-11-27 13:25",
+            "price": 132.71826145557088
+          },
+          "end": {
+            "time": 1795787340,
+            "dt": "2026-11-27 13:49",
+            "price": 275.86214317951726
+          },
+          "note": "turtle soap"
+        }
+      ],
+      "dataset_id": "tianqin:CFFEX.MO2612-C-6000:1m:6147f6187a70f395ebee",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0098.json",
+      "bars_sha12": "14a8092af860",
+      "bars_count": 795,
+      "net_r": null,
+      "note": "临时标注：框(2026-11-27 13:25~2026-11-27 13:49):turtle soap",
+      "status": "pending",
+      "id": "TRG-0098",
+      "dedup_key": "temp_markup|CFFEX.MO2612-C-6000|1m|1795785900|1795787340|box",
+      "created_at": "2026-12-03T13:22:25.063052Z",
+      "updated_at": "2026-12-03T13:22:25.063052Z",
+      "raw_family": "turtle soap"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "ma_puff_shrink_momentum_decay",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:CFFEX.MO2612-C-6000:1m:1795773360:1795774320",
+      "symbol": "CFFEX.MO2612-C-6000",
+      "timeframe": "1m",
+      "direction": "",
+      "signal_time": "1795773360",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-27 09:56 ~ 2026-11-27 10:12",
+      "window_start": "2026-11-27T09:56:00+08:00",
+      "window_end": "2026-11-27T10:12:00+08:00",
+      "window_start_ts_utc": 1795744560,
+      "window_end_ts_utc": 1795745520,
+      "ma_periods": [
+        3,
+        5
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795773360,
+            "dt": "2026-11-27 09:56",
+            "price": 60.533333333332955
+          },
+          "end": {
+            "time": 1795774260,
+            "dt": "2026-11-27 10:11",
+            "price": 72.93333333333295
+          },
+          "period": 3
+        },
+        {
+          "number": 2,
+          "kind": "ma",
+          "start": {
+            "time": 1795773360,
+            "dt": "2026-11-27 09:56",
+            "price": 60.00000000000066
+          },
+          "end": {
+            "time": 1795774320,
+            "dt": "2026-11-27 10:12",
+            "price": 72.80000000000064
+          },
+          "period": 5
+        }
+      ],
+      "dataset_id": "tianqin:CFFEX.MO2612-C-6000:1m:6147f6187a70f395ebee",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0099.json",
+      "bars_sha12": "c5fa744a9f2b",
+      "bars_count": 914,
+      "net_r": null,
+      "note": "临时标注：MA3(2026-11-27 09:56~2026-11-27 10:11)；MA5(2026-11-27 09:56~2026-11-27 10:12)",
+      "status": "pending",
+      "id": "TRG-0099",
+      "dedup_key": "temp_markup|CFFEX.MO2612-C-6000|1m|1795773360|1795774320|3_5",
+      "created_at": "2026-12-03T13:23:37.306395Z",
+      "updated_at": "2026-12-03T13:23:37.306395Z",
+      "raw_family": "衰竭呼吸囊"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@CZCE.OI:5m:1796030400:1796074200",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "5m",
+      "direction": "",
+      "signal_time": "1796030400",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-30 09:20 ~ 2026-11-30 21:30",
+      "window_start": "2026-11-30T09:20:00+08:00",
+      "window_end": "2026-11-30T21:30:00+08:00",
+      "window_start_ts_utc": 1796001600,
+      "window_end_ts_utc": 1796045400,
+      "ma_periods": [
+        35
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796030400,
+            "dt": "2026-11-30 09:20",
+            "price": 9854.4
+          },
+          "end": {
+            "time": 1796074200,
+            "dt": "2026-11-30 21:30",
+            "price": 9918.142857142857
+          },
+          "period": 35
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:5m:89c46e88dd0ccd338ec9",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0100.json",
+      "bars_sha12": "5acacff9c16a",
+      "bars_count": 948,
+      "net_r": null,
+      "note": "临时标注：MA35(2026-11-30 09:20~2026-11-30 21:30)",
+      "status": "pending",
+      "id": "TRG-0100",
+      "dedup_key": "temp_markup|KQ.i@CZCE.OI|5m|1796030400|1796074200|35",
+      "created_at": "2026-12-03T13:25:01.456519Z",
+      "updated_at": "2026-12-03T13:25:01.456519Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@CZCE.OI:5m:1795820100:1796046300",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "5m",
+      "direction": "",
+      "signal_time": "1795820100",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-27 22:55 ~ 2026-11-30 13:45",
+      "window_start": "2026-11-27T22:55:00+08:00",
+      "window_end": "2026-11-30T13:45:00+08:00",
+      "window_start_ts_utc": 1795791300,
+      "window_end_ts_utc": 1796017500,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795820100,
+            "dt": "2026-11-27 22:55",
+            "price": 9840.6
+          },
+          "end": {
+            "time": 1796046300,
+            "dt": "2026-11-30 13:45",
+            "price": 9919.55
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:5m:89c46e88dd0ccd338ec9",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0101.json",
+      "bars_sha12": "4afb9551d821",
+      "bars_count": 932,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-11-27 22:55~2026-11-30 13:45)",
+      "status": "pending",
+      "id": "TRG-0101",
+      "dedup_key": "temp_markup|KQ.i@CZCE.OI|5m|1795820100|1796046300|20",
+      "created_at": "2026-12-03T13:26:20.045825Z",
+      "updated_at": "2026-12-03T13:26:20.045825Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@CZCE.OI:5m:1795819200:1796035200",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "5m",
+      "direction": "",
+      "signal_time": "1795819200",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-27 22:40 ~ 2026-11-30 10:40",
+      "window_start": "2026-11-27T22:40:00+08:00",
+      "window_end": "2026-11-30T10:40:00+08:00",
+      "window_start_ts_utc": 1795790400,
+      "window_end_ts_utc": 1796006400,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795819200,
+            "dt": "2026-11-27 22:40",
+            "price": 9838.0
+          },
+          "end": {
+            "time": 1796035200,
+            "dt": "2026-11-30 10:40",
+            "price": 9921.6
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:5m:89c46e88dd0ccd338ec9",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0102.json",
+      "bars_sha12": "8b7d3b20d933",
+      "bars_count": 922,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-11-27 22:40~2026-11-30 10:40)",
+      "status": "pending",
+      "id": "TRG-0102",
+      "dedup_key": "temp_markup|KQ.i@CZCE.OI|5m|1795819200|1796035200|10",
+      "created_at": "2026-12-03T13:26:28.570108Z",
+      "updated_at": "2026-12-03T13:26:28.570108Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@CZCE.OI:10m:1796163000:1796246400",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "10m",
+      "direction": "long",
+      "signal_time": "1796163000",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-01 22:10 ~ 2026-12-02 21:20",
+      "window_start": "2026-12-01T22:10:00+08:00",
+      "window_end": "2026-12-02T21:20:00+08:00",
+      "window_start_ts_utc": 1796134200,
+      "window_end_ts_utc": 1796217600,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796163000,
+            "dt": "2026-12-01 22:10",
+            "price": 9946.95
+          },
+          "end": {
+            "time": 1796246400,
+            "dt": "2026-12-02 21:20",
+            "price": 10069.85
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@CZCE.OI:10m:ec1d496edbdcacd435fa",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0103.json",
+      "bars_sha12": "e98c23fcfe68",
+      "bars_count": 765,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-12-01 22:10~2026-12-02 21:20)",
+      "status": "pending",
+      "id": "TRG-0103",
+      "dedup_key": "temp_markup|KQ.i@CZCE.OI|10m|1796163000|1796246400|20",
+      "created_at": "2026-12-03T13:27:09.572523Z",
+      "updated_at": "2026-12-03T13:27:09.572523Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@SHFE.br:15m:1796133600:1796202900",
+      "symbol": "KQ.i@SHFE.br",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_time": "1796133600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-01 14:00 ~ 2026-12-02 09:15",
+      "window_start": "2026-12-01T14:00:00+08:00",
+      "window_end": "2026-12-02T09:15:00+08:00",
+      "window_start_ts_utc": 1796104800,
+      "window_end_ts_utc": 1796174100,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796133600,
+            "dt": "2026-12-01 14:00",
+            "price": 15199.6
+          },
+          "end": {
+            "time": 1796202900,
+            "dt": "2026-12-02 09:15",
+            "price": 15606.3
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@SHFE.br:15m:6e385a60556373dad32f",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0104.json",
+      "bars_sha12": "40441ecf761d",
+      "bars_count": 752,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-12-01 14:00~2026-12-02 09:15)",
+      "status": "pending",
+      "id": "TRG-0104",
+      "dedup_key": "temp_markup|KQ.i@SHFE.br|15m|1796133600|1796202900|10",
+      "created_at": "2026-12-03T13:31:10.007369Z",
+      "updated_at": "2026-12-03T13:31:10.007369Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@SHFE.br:15m:1796165100:1796220000",
+      "symbol": "KQ.i@SHFE.br",
+      "timeframe": "15m",
+      "direction": "",
+      "signal_time": "1796165100",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-01 22:45 ~ 2026-12-02 14:00",
+      "window_start": "2026-12-01T22:45:00+08:00",
+      "window_end": "2026-12-02T14:00:00+08:00",
+      "window_start_ts_utc": 1796136300,
+      "window_end_ts_utc": 1796191200,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796165100,
+            "dt": "2026-12-01 22:45",
+            "price": 15427.4
+          },
+          "end": {
+            "time": 1796220000,
+            "dt": "2026-12-02 14:00",
+            "price": 15629.25
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@SHFE.br:15m:6e385a60556373dad32f",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0105.json",
+      "bars_sha12": "12d90bb6f162",
+      "bars_count": 741,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-12-01 22:45~2026-12-02 14:00)",
+      "status": "pending",
+      "id": "TRG-0105",
+      "dedup_key": "temp_markup|KQ.i@SHFE.br|15m|1796165100|1796220000|20",
+      "created_at": "2026-12-03T13:31:14.933472Z",
+      "updated_at": "2026-12-03T13:31:14.933472Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@SHFE.br:15m:1796131800:1796161500",
+      "symbol": "KQ.i@SHFE.br",
+      "timeframe": "15m",
+      "direction": "long",
+      "signal_time": "1796131800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-01 13:30 ~ 2026-12-01 21:45",
+      "window_start": "2026-12-01T13:30:00+08:00",
+      "window_end": "2026-12-01T21:45:00+08:00",
+      "window_start_ts_utc": 1796103000,
+      "window_end_ts_utc": 1796132700,
+      "ma_periods": [
+        5
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796131800,
+            "dt": "2026-12-01 13:30",
+            "price": 15167.4
+          },
+          "end": {
+            "time": 1796161500,
+            "dt": "2026-12-01 21:45",
+            "price": 15591.2
+          },
+          "period": 5
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@SHFE.br:15m:6e385a60556373dad32f",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0106.json",
+      "bars_sha12": "1a7c554229ff",
+      "bars_count": 754,
+      "net_r": null,
+      "note": "临时标注：MA5(2026-12-01 13:30~2026-12-01 21:45)",
+      "status": "pending",
+      "id": "TRG-0106",
+      "dedup_key": "temp_markup|KQ.i@SHFE.br|15m|1796131800|1796161500|5",
+      "created_at": "2026-12-03T13:31:27.231459Z",
+      "updated_at": "2026-12-03T13:31:27.231459Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "ma_puff_shrink_momentum_decay",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@CZCE.SH:60m:1788512400:1789077600",
+      "symbol": "KQ.i@CZCE.SH",
+      "timeframe": "60m",
+      "direction": "long",
+      "signal_time": "1788512400",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-09-04 09:00 ~ 2026-09-10 22:00",
+      "window_start": "2026-09-04T09:00:00+08:00",
+      "window_end": "2026-09-10T22:00:00+08:00",
+      "window_start_ts_utc": 1788483600,
+      "window_end_ts_utc": 1789048800,
+      "ma_periods": [
+        5,
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1788512400,
+            "dt": "2026-09-04 09:00",
+            "price": 1912.6
+          },
+          "end": {
+            "time": 1789077600,
+            "dt": "2026-09-10 22:00",
+            "price": 2014.2
+          },
+          "period": 5
+        },
+        {
+          "number": 2,
+          "kind": "ma",
+          "start": {
+            "time": 1788526800,
+            "dt": "2026-09-04 13:00",
+            "price": 1922.9
+          },
+          "end": {
+            "time": 1789077600,
+            "dt": "2026-09-10 22:00",
+            "price": 2009.6
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:60m:a6941e412520bb2cf589",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0107.json",
+      "bars_sha12": "680b3d86601c",
+      "bars_count": 935,
+      "net_r": null,
+      "note": "临时标注：MA5(2026-09-04 09:00~2026-09-10 22:00)；MA10(2026-09-04 13:00~2026-09-10 22:00)",
+      "status": "pending",
+      "id": "TRG-0107",
+      "dedup_key": "temp_markup|KQ.i@CZCE.SH|60m|1788512400|1789077600|5_10",
+      "created_at": "2026-12-03T13:34:12.007138Z",
+      "updated_at": "2026-12-03T13:34:12.007138Z",
+      "raw_family": "衰竭呼吸囊"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "unclassified",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@CZCE.SH:s30m:1788518700:1789079400",
+      "symbol": "KQ.i@CZCE.SH",
+      "timeframe": "s30m",
+      "direction": "long",
+      "signal_time": "1788518700",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-09-04 10:45 ~ 2026-09-10 22:30",
+      "window_start": "2026-09-04T10:45:00+08:00",
+      "window_end": "2026-09-10T22:30:00+08:00",
+      "window_start_ts_utc": 1788489900,
+      "window_end_ts_utc": 1789050600,
+      "ma_periods": [
+        10,
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1788518700,
+            "dt": "2026-09-04 10:45",
+            "price": 1918.4
+          },
+          "end": {
+            "time": 1789079400,
+            "dt": "2026-09-10 22:30",
+            "price": 2014.8
+          },
+          "period": 10
+        },
+        {
+          "number": 2,
+          "kind": "ma",
+          "start": {
+            "time": 1788520500,
+            "dt": "2026-09-04 11:15",
+            "price": 1917.9
+          },
+          "end": {
+            "time": 1789079400,
+            "dt": "2026-09-10 22:30",
+            "price": 2006.75
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@CZCE.SH:s30m:e05ff1c1654607118da4",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0108.json",
+      "bars_sha12": "64a7eb513d2b",
+      "bars_count": 957,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-09-04 10:45~2026-09-10 22:30)；MA20(2026-09-04 11:15~2026-09-10 22:30)",
+      "status": "pending",
+      "id": "TRG-0108",
+      "dedup_key": "temp_markup|KQ.i@CZCE.SH|s30m|1788518700|1789079400|10_20",
+      "created_at": "2026-12-03T13:41:11.219853Z",
+      "updated_at": "2026-12-03T13:41:11.219853Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma2035_puff_shrink_no_entry",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@SHFE.ni:s60m:1795078800:1795691700",
+      "symbol": "KQ.i@SHFE.ni",
+      "timeframe": "s60m",
+      "direction": "short",
+      "signal_time": "1795078800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-19 09:00 ~ 2026-11-26 11:15",
+      "window_start": "2026-11-19T09:00:00+08:00",
+      "window_end": "2026-11-26T11:15:00+08:00",
+      "window_start_ts_utc": 1795050000,
+      "window_end_ts_utc": 1795662900,
+      "ma_periods": [
+        20,
+        35
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795078800,
+            "dt": "2026-11-19 09:00",
+            "price": 121408.5142857143
+          },
+          "end": {
+            "time": 1795691700,
+            "dt": "2026-11-26 11:15",
+            "price": 116445.31428571428
+          },
+          "period": 35
+        },
+        {
+          "number": 2,
+          "kind": "ma",
+          "start": {
+            "time": 1795129200,
+            "dt": "2026-11-19 23:00",
+            "price": 120829.45
+          },
+          "end": {
+            "time": 1795683600,
+            "dt": "2026-11-26 09:00",
+            "price": 115864.8
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@SHFE.ni:s60m:90dfba17dc05f5f71012",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0109.json",
+      "bars_sha12": "ef8c7b1b9672",
+      "bars_count": 785,
+      "net_r": null,
+      "note": "临时标注：MA35(2026-11-19 09:00~2026-11-26 11:15)；MA20(2026-11-19 23:00~2026-11-26 09:00)",
+      "status": "pending",
+      "id": "TRG-0109",
+      "dedup_key": "temp_markup|KQ.i@SHFE.ni|s60m|1795078800|1795691700|20_35",
+      "created_at": "2026-12-03T13:56:53.165175Z",
+      "updated_at": "2026-12-03T13:56:53.165175Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma2035_puff_shrink_no_entry",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@SHFE.ni:s60m:1795737600:1796296500",
+      "symbol": "KQ.i@SHFE.ni",
+      "timeframe": "s60m",
+      "direction": "long",
+      "signal_time": "1795737600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-27 00:00 ~ 2026-12-03 11:15",
+      "window_start": "2026-11-27T00:00:00+08:00",
+      "window_end": "2026-12-03T11:15:00+08:00",
+      "window_start_ts_utc": 1795708800,
+      "window_end_ts_utc": 1796267700,
+      "ma_periods": [
+        20,
+        35
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795737600,
+            "dt": "2026-11-27 00:00",
+            "price": 116130.4
+          },
+          "end": {
+            "time": 1796292000,
+            "dt": "2026-12-03 10:00",
+            "price": 120529.95
+          },
+          "period": 20
+        },
+        {
+          "number": 2,
+          "kind": "ma",
+          "start": {
+            "time": 1795737600,
+            "dt": "2026-11-27 00:00",
+            "price": 116616.65714285715
+          },
+          "end": {
+            "time": 1796296500,
+            "dt": "2026-12-03 11:15",
+            "price": 120098.68571428572
+          },
+          "period": 35
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@SHFE.ni:s60m:90dfba17dc05f5f71012",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0110.json",
+      "bars_sha12": "7b5fba55acf6",
+      "bars_count": 738,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-11-27 00:00~2026-12-03 10:00)；MA35(2026-11-27 00:00~2026-12-03 11:15)",
+      "status": "pending",
+      "id": "TRG-0110",
+      "dedup_key": "temp_markup|KQ.i@SHFE.ni|s60m|1795737600|1796296500|20_35",
+      "created_at": "2026-12-03T13:57:06.682674Z",
+      "updated_at": "2026-12-03T13:57:06.682674Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "late_overextended_ma5_spoon_chase",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@DCE.p:10m:1796218200:1796247600",
+      "symbol": "KQ.i@DCE.p",
+      "timeframe": "10m",
+      "direction": "long",
+      "signal_time": "1796218200",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-02 13:30 ~ 2026-12-02 21:40",
+      "window_start": "2026-12-02T13:30:00+08:00",
+      "window_end": "2026-12-02T21:40:00+08:00",
+      "window_start_ts_utc": 1796189400,
+      "window_end_ts_utc": 1796218800,
+      "ma_periods": [
+        5,
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796218200,
+            "dt": "2026-12-02 13:30",
+            "price": 8724.8
+          },
+          "end": {
+            "time": 1796247600,
+            "dt": "2026-12-02 21:40",
+            "price": 8907.2
+          },
+          "period": 5
+        },
+        {
+          "number": 2,
+          "kind": "ma",
+          "start": {
+            "time": 1796219400,
+            "dt": "2026-12-02 13:50",
+            "price": 8742.1
+          },
+          "end": {
+            "time": 1796247600,
+            "dt": "2026-12-02 21:40",
+            "price": 8904.6
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@DCE.p:10m:0b9e3f25274bd21349c8",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0111.json",
+      "bars_sha12": "e821a217cc2e",
+      "bars_count": 749,
+      "net_r": null,
+      "note": "临时标注：MA5(2026-12-02 13:30~2026-12-02 21:40)；MA10(2026-12-02 13:50~2026-12-02 21:40)",
+      "status": "pending",
+      "id": "TRG-0111",
+      "dedup_key": "temp_markup|KQ.i@DCE.p|10m|1796218200|1796247600|5_10",
+      "created_at": "2026-12-03T14:03:04.492061Z",
+      "updated_at": "2026-12-03T14:03:04.492061Z",
+      "raw_family": "spoon"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@DCE.p:10m:1796220000:1796288400",
+      "symbol": "KQ.i@DCE.p",
+      "timeframe": "10m",
+      "direction": "long",
+      "signal_time": "1796220000",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-02 14:00 ~ 2026-12-03 09:00",
+      "window_start": "2026-12-02T14:00:00+08:00",
+      "window_end": "2026-12-03T09:00:00+08:00",
+      "window_start_ts_utc": 1796191200,
+      "window_end_ts_utc": 1796259600,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796220000,
+            "dt": "2026-12-02 14:00",
+            "price": 8752.8
+          },
+          "end": {
+            "time": 1796288400,
+            "dt": "2026-12-03 09:00",
+            "price": 8915.5
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@DCE.p:10m:0b9e3f25274bd21349c8",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0112.json",
+      "bars_sha12": "9863cce87be5",
+      "bars_count": 746,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-12-02 14:00~2026-12-03 09:00)",
+      "status": "pending",
+      "id": "TRG-0112",
+      "dedup_key": "temp_markup|KQ.i@DCE.p|10m|1796220000|1796288400|10",
+      "created_at": "2026-12-03T14:03:16.074877Z",
+      "updated_at": "2026-12-03T14:03:16.074877Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@DCE.p:10m:1796221800:1796292000",
+      "symbol": "KQ.i@DCE.p",
+      "timeframe": "10m",
+      "direction": "long",
+      "signal_time": "1796221800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-02 14:30 ~ 2026-12-03 10:00",
+      "window_start": "2026-12-02T14:30:00+08:00",
+      "window_end": "2026-12-03T10:00:00+08:00",
+      "window_start_ts_utc": 1796193000,
+      "window_end_ts_utc": 1796263200,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796221800,
+            "dt": "2026-12-02 14:30",
+            "price": 8772.35
+          },
+          "end": {
+            "time": 1796292000,
+            "dt": "2026-12-03 10:00",
+            "price": 8908.65
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@DCE.p:10m:0b9e3f25274bd21349c8",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0113.json",
+      "bars_sha12": "073c7fad8366",
+      "bars_count": 743,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-12-02 14:30~2026-12-03 10:00)",
+      "status": "pending",
+      "id": "TRG-0113",
+      "dedup_key": "temp_markup|KQ.i@DCE.p|10m|1796221800|1796292000|20",
+      "created_at": "2026-12-03T14:03:29.605782Z",
+      "updated_at": "2026-12-03T14:03:29.605782Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SSE.000852:s30m:1795784400:1796207400",
+      "symbol": "SSE.000852",
+      "timeframe": "s30m",
+      "direction": "long",
+      "signal_time": "1795784400",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-27 13:00 ~ 2026-12-02 10:30",
+      "window_start": "2026-11-27T13:00:00+08:00",
+      "window_end": "2026-12-02T10:30:00+08:00",
+      "window_start_ts_utc": 1795755600,
+      "window_end_ts_utc": 1796178600,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795784400,
+            "dt": "2026-11-27 13:00",
+            "price": 5619.683000000024
+          },
+          "end": {
+            "time": 1796207400,
+            "dt": "2026-12-02 10:30",
+            "price": 6217.310000000022
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:SSE.000852:s30m:150128533877728e7200",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0114.json",
+      "bars_sha12": "0a8ac043ccb5",
+      "bars_count": 736,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-11-27 13:00~2026-12-02 10:30)",
+      "status": "pending",
+      "id": "TRG-0114",
+      "dedup_key": "temp_markup|SSE.000852|s30m|1795784400|1796207400|10",
+      "created_at": "2026-12-03T14:06:26.333341Z",
+      "updated_at": "2026-12-03T14:06:26.333341Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "unclassified",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SSE.000852:s30m:1796032800:1796308200",
+      "symbol": "SSE.000852",
+      "timeframe": "s30m",
+      "direction": "long",
+      "signal_time": "1796032800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-30 10:00 ~ 2026-12-03 14:30",
+      "window_start": "2026-11-30T10:00:00+08:00",
+      "window_end": "2026-12-03T14:30:00+08:00",
+      "window_start_ts_utc": 1796004000,
+      "window_end_ts_utc": 1796279400,
+      "ma_periods": [
+        20,
+        35
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796034600,
+            "dt": "2026-11-30 10:30",
+            "price": 5756.910285714266
+          },
+          "end": {
+            "time": 1796308200,
+            "dt": "2026-12-03 14:30",
+            "price": 6223.350571428554
+          },
+          "period": 35
+        },
+        {
+          "number": 2,
+          "kind": "ma",
+          "start": {
+            "time": 1796032800,
+            "dt": "2026-11-30 10:00",
+            "price": 5708.357500000027
+          },
+          "end": {
+            "time": 1796308200,
+            "dt": "2026-12-03 14:30",
+            "price": 6278.745000000027
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:SSE.000852:s30m:150128533877728e7200",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0115.json",
+      "bars_sha12": "836f189dfcbf",
+      "bars_count": 731,
+      "net_r": null,
+      "note": "临时标注：MA35(2026-11-30 10:30~2026-12-03 14:30)；MA20(2026-11-30 10:00~2026-12-03 14:30)",
+      "status": "pending",
+      "id": "TRG-0115",
+      "dedup_key": "temp_markup|SSE.000852|s30m|1796032800|1796308200|20_35",
+      "created_at": "2026-12-03T14:07:08.113408Z",
+      "updated_at": "2026-12-03T14:07:08.113408Z",
+      "raw_family": "佛手"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SSE.000852:s30m:1795098600:1795613400",
+      "symbol": "SSE.000852",
+      "timeframe": "s30m",
+      "direction": "short",
+      "signal_time": "1795098600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-19 14:30 ~ 2026-11-25 13:30",
+      "window_start": "2026-11-19T14:30:00+08:00",
+      "window_end": "2026-11-25T13:30:00+08:00",
+      "window_start_ts_utc": 1795069800,
+      "window_end_ts_utc": 1795584600,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795098600,
+            "dt": "2026-11-19 14:30",
+            "price": 6035.150500000024
+          },
+          "end": {
+            "time": 1795613400,
+            "dt": "2026-11-25 13:30",
+            "price": 5782.048000000026
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:SSE.000852:s30m:150128533877728e7200",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0116.json",
+      "bars_sha12": "162677b2928d",
+      "bars_count": 781,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-11-19 14:30~2026-11-25 13:30)",
+      "status": "pending",
+      "id": "TRG-0116",
+      "dedup_key": "temp_markup|SSE.000852|s30m|1795098600|1795613400|20",
+      "created_at": "2026-12-03T14:07:30.005007Z",
+      "updated_at": "2026-12-03T14:07:30.005007Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SSE.000852:s30m:1793874600:1794492000",
+      "symbol": "SSE.000852",
+      "timeframe": "s30m",
+      "direction": "long",
+      "signal_time": "1793874600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-05 10:30 ~ 2026-11-12 14:00",
+      "window_start": "2026-11-05T10:30:00+08:00",
+      "window_end": "2026-11-12T14:00:00+08:00",
+      "window_start_ts_utc": 1793845800,
+      "window_end_ts_utc": 1794463200,
+      "ma_periods": [
+        35
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1793874600,
+            "dt": "2026-11-05 10:30",
+            "price": 6321.545142857126
+          },
+          "end": {
+            "time": 1794492000,
+            "dt": "2026-11-12 14:00",
+            "price": 6585.857999999981
+          },
+          "period": 35
+        }
+      ],
+      "dataset_id": "tianqin:SSE.000852:s30m:150128533877728e7200",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0117.json",
+      "bars_sha12": "e570ef67a7e8",
+      "bars_count": 866,
+      "net_r": null,
+      "note": "临时标注：MA35(2026-11-05 10:30~2026-11-12 14:00)",
+      "status": "pending",
+      "id": "TRG-0117",
+      "dedup_key": "temp_markup|SSE.000852|s30m|1793874600|1794492000|35",
+      "created_at": "2026-12-03T14:07:48.633301Z",
+      "updated_at": "2026-12-03T14:07:48.633301Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SSE.000852:s30m:1790260200:1790764200",
+      "symbol": "SSE.000852",
+      "timeframe": "s30m",
+      "direction": "short",
+      "signal_time": "1790260200",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-09-24 14:30 ~ 2026-09-30 10:30",
+      "window_start": "2026-09-24T14:30:00+08:00",
+      "window_end": "2026-09-30T10:30:00+08:00",
+      "window_start_ts_utc": 1790231400,
+      "window_end_ts_utc": 1790735400,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1790260200,
+            "dt": "2026-09-24 14:30",
+            "price": 7647.419000000025
+          },
+          "end": {
+            "time": 1790764200,
+            "dt": "2026-09-30 10:30",
+            "price": 7324.171000000026
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:SSE.000852:s30m:150128533877728e7200",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0118.json",
+      "bars_sha12": "aaea423acc9b",
+      "bars_count": 920,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-09-24 14:30~2026-09-30 10:30)",
+      "status": "pending",
+      "id": "TRG-0118",
+      "dedup_key": "temp_markup|SSE.000852|s30m|1790260200|1790764200|10",
+      "created_at": "2026-12-03T14:08:08.904786Z",
+      "updated_at": "2026-12-03T14:08:08.904786Z",
+      "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "bad_ma_chang_shape_catchup_zone",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@DCE.lh:5m:1796220600:1796290800",
+      "symbol": "KQ.i@DCE.lh",
+      "timeframe": "5m",
+      "direction": "long",
+      "signal_time": "1796220600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-02 14:10 ~ 2026-12-03 09:40",
+      "window_start": "2026-12-02T14:10:00+08:00",
+      "window_end": "2026-12-03T09:40:00+08:00",
+      "window_start_ts_utc": 1796191800,
+      "window_end_ts_utc": 1796262000,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796220600,
+            "dt": "2026-12-02 14:10",
+            "price": 10205.1
+          },
+          "end": {
+            "time": 1796290800,
+            "dt": "2026-12-03 09:40",
+            "price": 10286.9
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@DCE.lh:5m:cea2a6e6833562637308",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0119.json",
+      "bars_sha12": "3781f44b72ce",
+      "bars_count": 755,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-12-02 14:10~2026-12-03 09:40)",
+      "status": "pending",
+      "id": "TRG-0119",
+      "dedup_key": "temp_markup|KQ.i@DCE.lh|5m|1796220600|1796290800|10",
+      "created_at": "2026-12-03T15:09:09.059340Z",
+      "updated_at": "2026-12-03T15:09:09.059340Z",
+      "raw_family": "厂形"
     }
   ]
 }

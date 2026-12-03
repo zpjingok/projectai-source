@@ -2,8 +2,8 @@
   "schema": "continuous-sample-index/v1",
   "strategy_id": "STR-V2-0014",
   "storage_epoch": "e1de0a9af0354694a5a6d235c2c08352",
-  "refreshed_at": "2026-12-01T11:20:44.658364Z",
-  "sample_count": 63,
+  "refreshed_at": "2026-12-03T07:13:40.243604Z",
+  "sample_count": 64,
   "samples": [
     {
       "id": "S-0001",
@@ -5746,6 +5746,73 @@
           "end_time": 1795097700,
           "bar_count": 99,
           "completed_bar_count": 99,
+          "selection": "frozen_row_positions"
+        }
+      ],
+      "state_availability": "available_at_cutoff",
+      "warning_type": null,
+      "intent": null,
+      "event_id": "",
+      "looked_at": [],
+      "measurements_summary": {
+        "status": "unknown",
+        "reference_leg_status": "unknown",
+        "items_count": 0
+      }
+    },
+    {
+      "id": "S-0815",
+      "revision": 1,
+      "purpose": "exit",
+      "main_judgment_time": null,
+      "contract_id": "mt4:OILUSD",
+      "timeframe": "15m",
+      "dataset_id": "mt4:OILUSD:15m:b8f7743f2050cd2b8bf2",
+      "sample_path": "系统记录/samples/S-0815.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-2e26fb5c-938b-4ab9-aca5-8546bc303d99",
+          "period": 10,
+          "start_time": 1796065200,
+          "end_time": 1796092200,
+          "semantic_role": "post_entry_evolution"
+        }
+      ],
+      "exit_review_evidence_path": "系统记录/samples/exit-review-evidence/S-0815.r000001.json",
+      "post_entry_evolution_evidence_path": "系统记录/samples/exit-review-evidence/S-0815.r000001.json",
+      "post_entry_evolution": {
+        "state": "adverse",
+        "direction_mode": "auto",
+        "direction_basis": {
+          "source": "evolution_start",
+          "time": 1796065200,
+          "fast_period": null,
+          "slow_period": null,
+          "period_selection": "human_attention_configuration_at_cutoff"
+        },
+        "linked_entry": null,
+        "overall_range": {
+          "start_time": 1796065200,
+          "end_time": 1796092200
+        },
+        "evidence_cutoff": 1796092200
+      },
+      "direction": "unknown",
+      "automatic_intervals": [
+        {
+          "role": "before",
+          "start_time": 1796040900,
+          "end_time": 1796064300,
+          "bar_count": 27,
+          "completed_bar_count": 27,
+          "selection": "frozen_row_positions"
+        },
+        {
+          "role": "after",
+          "start_time": 1796065200,
+          "end_time": 1796092200,
+          "bar_count": 27,
+          "completed_bar_count": 27,
           "selection": "frozen_row_positions"
         }
       ],

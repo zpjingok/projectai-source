@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import bisect
 import csv
 import json
 import sqlite3
@@ -809,7 +810,16 @@ def _mt4_chart_inventory(project: Path, symbol: str, frequency: str):
              "manifest": str(path.relative_to(project)), "status": "collector_rows_unverified_live"}]
 
 
-def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True, tail: int | None = None) -> dict[str, Any]:
+HISTORY_BEFORE = 800
+HISTORY_AFTER = 1600
+
+
+def historical_window(rows, anchor):
+    index = bisect.bisect_left(rows, anchor, key=lambda row: row["time"])
+    return rows[max(0, index - HISTORY_BEFORE):index + HISTORY_AFTER]
+
+
+def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True, tail: int | None = None, around: int | None = None) -> dict[str, Any]:
     symbol = symbol.strip()
     frequency = frequency_id(frequency)
     prefix = str(contract_id or "").split(":", 1)[0].strip().lower()
@@ -830,7 +840,7 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
     used_paths = []
     source_candidates = _source_paths(project, symbol, frequency, rows=inventory)
     dependency_paths = _bar_dependency_paths(project, symbol, frequency, inventory, source_candidates)
-    cache_key = (str(project.resolve()), symbol.upper(), frequency, (contract_id or "").strip().lower(), _dependency_signature(dependency_paths), tail)
+    cache_key = (str(project.resolve()), symbol.upper(), frequency, (contract_id or "").strip().lower(), _dependency_signature(dependency_paths), (tail, around))
     cached = _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
     if cached is not None:
         if _is_retired_wind_row(cached):
@@ -853,10 +863,31 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
                 origin = "origin_source" if "origin_source" in columns else "source" if "source" in columns else "NULL"
                 order = "bar_time_server_epoch" if "bar_time_server_epoch" in columns else "bar_time_server_text"
                 query=f"SELECT {origin},bar_time_server_text,open,high,low,close,{volume},{oi} FROM {table} WHERE symbol=? AND timeframe IN (" + ",".join("?" for _ in aliases) + ") AND is_closed=1"
-                if tail is not None:
-                    # Include the longest stored MA warmup before the visible window.
-                    cur = db.execute(query + f" ORDER BY {order} DESC LIMIT ?", (symbol, *aliases, tail + max(STORED_MA_PERIODS)))
-                    selected = reversed(cur.fetchall())
+                if around is not None and order == "bar_time_server_epoch":
+                    # Query each alias separately so SQLite can seek on the composite key.
+                    one_period = query.replace("timeframe IN (" + ",".join("?" for _ in aliases) + ")", "timeframe=?")
+                    selected = []
+                    for alias in set(aliases):
+                        for op, direction, count in (
+                            ("<", "DESC", HISTORY_BEFORE + max(STORED_MA_PERIODS)),
+                            (">=", "ASC", HISTORY_AFTER),
+                        ):
+                            selected.extend(db.execute(
+                                one_period + f" AND {order}{op}? ORDER BY {order} {direction} LIMIT ?",
+                                (symbol, alias, around, count),
+                            ).fetchall())
+                    selected.sort(key=lambda row: _epoch(row[1]))
+                elif tail is not None:
+                    # A single timeframe can seek directly to the end of the composite index.
+                    # Query aliases separately and let the normal merge handle overlapping rows.
+                    one_period = query.replace("timeframe IN (" + ",".join("?" for _ in aliases) + ")", "timeframe=?")
+                    fetch_count = tail + max(STORED_MA_PERIODS)
+                    selected = []
+                    for alias in aliases:
+                        selected.extend(db.execute(
+                            one_period + f" ORDER BY {order} DESC LIMIT ?", (symbol, alias, fetch_count)
+                        ).fetchall())
+                    selected.sort(key=lambda row: _epoch(row[1]))
                 else:
                     cur = db.execute(query + f" ORDER BY {order}", (symbol, *aliases))
                     selected = cur.fetchall()
@@ -952,7 +983,9 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
             except Exception:
                 pass
     out, excluded = _apply_mas(rows, excluded)
-    if tail is not None:
+    if around is not None:
+        out = historical_window(out, around)
+    elif tail is not None:
         out = out[-tail:]
     source=" + ".join(sorted(sources)) if sources else None; mt4=wanted == "MT4"; tianqin=wanted == "Tianqin"
     meta=next((r for r in inventory if str(r.get("symbol", "")).strip().upper()==symbol.upper() and frequency_id(r.get("frequency"))==frequency and ((r.get("source") == "Tianqin") if tianqin else ("MT4" in r.get("source", ""))==mt4 and r.get("source") != "Tianqin")),None)
@@ -1005,7 +1038,7 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
     _cache_put(_BARS_CACHE, cache_key, result, copy_value=False)
     return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
 
-def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True, tail: int | None = None) -> dict[str, Any]:
+def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True, tail: int | None = None, around: int | None = None) -> dict[str, Any]:
     normalized_symbol = symbol.strip()
     normalized_frequency = frequency_id(frequency)
     # The full cache key still includes the complete source dependency signature
@@ -1016,7 +1049,7 @@ def bars(project: Path, symbol: str, frequency: str, limit: int = 2000, contract
                 (contract_id or "").strip().lower())
     with _KeyedBarLoad(load_key):
         return _bars_uncached(project, normalized_symbol, normalized_frequency, limit,
-                              contract_id, copy_result=copy_result, tail=tail)
+                              contract_id, copy_result=copy_result, tail=tail, around=around)
 
 def bar_dependency_paths(project: Path, symbol: str, frequency: str) -> set[Path]:
     """Describe the complete file set that can affect one normalized bars result.
