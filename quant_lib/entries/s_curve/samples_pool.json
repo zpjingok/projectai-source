@@ -1923,6 +1923,26 @@
           "scale_bucket": "5_10",
           "role": "hit_by_evo3_f1_f2_at_dj0_false_vetoed_in_v1_f3_by_same_scale_wqp_5_10",
           "metrics": "2026-12-02 09:50 (C=1594.0, SL=1605.0, R0=11t, ATR=4.386): EVO3_v1 F1/F2 hit 5_10 at exact dj=0 (1594), while EVO3_v1 F3 was falsely vetoed by same-scale WQP(5,10) waist pinch (q_pre=-0.912, rr=0.328) despite healthy outer carrier WQP(10,20) (q_pre=+1.14, rr=1.00), TYV dip_ord=0 virgin youth vigor, and MA35 overarching dome arc (bsr35=13>bsr20=8, bsr10=9, bsr50=5, bsr60=6). Rescued cleanly in EVO3_v2."
+        },
+        {
+          "sample_id": "STR-V2-0012/S-0791",
+          "contract": "tianqin:KQ.i@DCE.p",
+          "tf": "10m",
+          "dir": "long",
+          "anchor_ts": 1796218200,
+          "scale_bucket": "10_20_drop_into_20_35_pocket",
+          "role": "hit_by_evo3_v2_f1_f2_f3nowqp_at_dj0_vetoed_by_wqp_v2_on_wave2_pocket_drop",
+          "metrics": "2026-12-02 13:30 (C=8768.0, ATR=25.7, MFE +6.58A): EVO3_v2 F1/F2/F3_NoWQP hit 10_20 at exact dj=0, but default WQP_v2 vetoed because ex_10_20=True (inner waist pinch inside MA20-35 pocket) and dip_ord>=1 despite healthy ex_20_35=False and MA20>35>50>60 aligned."
+        },
+        {
+          "sample_id": "live_KQ_i_SHFE_sn_5m_1796246100_long",
+          "contract": "tianqin:KQ.i@SHFE.sn",
+          "tf": "5m",
+          "dir": "long",
+          "anchor_ts": 1796246100,
+          "scale_bucket": "10_20_sharp_3bar_ma20_pocket_reclaim",
+          "role": "missed_by_evo3_v2_due_to_ma5_sharp_dip_reset_while_ma10_hit_s4_covered_by_rtg_f2",
+          "metrics": "2026-12-02 21:15 (C=320545, SL=317432, ATR=1484.1, MFE +4.98A): sfsm_v2(MA10) fired S4 at dj=0 under MA20>35>50>60>120>168 full stack, but 21:00 single sharp pullback bar reset sfsm_v2(MA5) to S0; hit at dj=0 by RTG_F2 and WTA-E0, and at dj=+1 by Orbit2035_Lead (while 14:55 ext20=+3.99A chase stopped out -1.01R)."
         }
       ]
     }

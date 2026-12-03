@@ -289,6 +289,17 @@
     badge.className = 'live-monitor-badge' + (todo ? ' has-unreviewed' : '');
   }
 
+  function incubatorPnl(sig) {
+    if (sig.signal_kind && sig.signal_kind !== 'entry') return '';
+    const status = sig.result?.status ?? sig.model?.status;
+    if (status === 'open') return '<span class="mr-pos open">持仓</span>';
+    if (status !== 'closed') return '';
+    const net = sig.result?.net_2t_r ?? sig.model?.net_2t_r;
+    const value = net ?? sig.result?.R ?? sig.model?.R;
+    if (value == null || value === '' || !Number.isFinite(Number(value))) return '';
+    return `<span class="mr-pos closed ${Number(value) >= 0 ? 'up' : 'down'}" title="${net == null ? '账本毛R' : '账本净R（扣2跳）'}">${fmtR(Number(value))}${net == null ? ' 毛' : ''}</span>`;
+  }
+
   const QUEUE_PAGE_SIZE = 120;
   let queueViewKey = '', queuePage = 0;
   function renderQueue({ followActive = false } = {}) {
@@ -297,18 +308,25 @@
     const f = state.filters, isInc = state.queueTab === 'incubator';
     const incAll = isInc ? (root.IncubatorSignalsUI?.state?.data?.signals || []) : [];
     const all = isInc ? incAll : (state.list?.cards || []);
-    const viewKey = JSON.stringify([state.queueTab, state.queueSource, f]);
+    const incUI = root.IncubatorSignalsUI;
+    const selectedInc = isInc ? incUI?.getSelectedStrategyIds?.() ?? null : null;
+    const selectedIncSet = selectedInc === null ? null : new Set(selectedInc);
+    const picker = el.querySelector?.('[data-mr-inc-picker]');
+    const pickerOpen = picker?.open;
+    const pickerScroll = picker?.querySelector('.mr-inc-options')?.scrollTop || 0;
+    const focusedChoice = picker?.contains(root.document?.activeElement) && root.document.activeElement.type === 'checkbox'
+      ? root.document.activeElement.value : null;
+    const viewKey = JSON.stringify([state.queueTab, state.queueSource, f, selectedInc]);
     if (queueViewKey !== viewKey) {
       queueViewKey = viewKey;
       queuePage = 0;
     }
     const maxTs = maxCardTime(all);
-    const matchItemTrack = (item, t) => isInc ? (t === 'all' || item?.strategy_id === t) : matchTrack(item, t);
+    const matchItemTrack = (item, t) => isInc ? (selectedIncSet === null || selectedIncSet.has(item?.strategy_id)) : matchTrack(item, t);
     const winPool = all.filter(c => inTimeWindow(c, f.win, maxTs) && matchItemTrack(c, f.track));
     const count = fn => winPool.filter(fn).length;
     const countWin = w => all.filter(c => inTimeWindow(c, w, maxTs) && matchItemTrack(c, f.track)).length;
-    const names = isInc ? (root.IncubatorSignalsUI?.getStrategies?.() || []).map(s => s.id)
-      : state.queueTab === 'shadow' ? strategyNames() : [];
+    const names = state.queueTab === 'shadow' ? strategyNames() : [];
     const trackCounts = new Map();
     if (isInc) {
       for (const sig of all) {
@@ -347,7 +365,10 @@
       </div>
       ${state.queueTab === 'view' && state.researchQueues?.length ? `<select id="mrQueueSelect" class="mr-queue-select" aria-label="队列来源" data-mr-queue><option value="live" ${!isResearchQueue() ? 'selected' : ''}>视图</option>${state.researchQueues.map(q => `<option value="${esc(q.id)}" ${state.queueSource === q.id ? 'selected' : ''}>🔬 ${esc(q.title || q.id)} (${q.count})</option>`).join('')}</select>` : ''}
       ${state.queueTab === 'shadow' ? `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option>${names.map(name => `<option value="${esc(name)}" ${f.track === name ? 'selected' : ''}>${esc(name)} (${countTrk(name)})</option>`).join('')}</select>` : ''}
-      ${isInc ? (() => { const inc = root.IncubatorSignalsUI?.getStrategies?.() || []; return `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择预备役策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部预备役 (${inc.length})</option>${inc.map(st => `<option value="${esc(st.id)}" ${f.track === st.id ? 'selected' : ''}>${esc(st.id)} (${countTrk(st.id)})</option>`).join('')}</select>`; })() : ''}
+      ${isInc ? `<details class="mr-inc-picker" data-mr-inc-picker${pickerOpen ? ' open' : ''}>
+        <summary aria-label="选择预备役策略">预备役：${esc(incUI?.strategyFilterLabel?.() || '全部')}</summary>
+        <div class="mr-inc-options">${incUI?.strategyFilterOptions?.(trackCounts) || ''}</div>
+      </details>` : ''}
       <div class="mr-seg">${seg('win', '3d', '3d', countWin('3d'))}${seg('win', '7d', '7d', countWin('7d'))}${seg('win', '14d', '14d', countWin('14d'))}${seg('win', '30d', '30d', countWin('30d'))}${seg('win', 'all', '全部', countWin('all'))}</div>
       ${isInc ? '' : `<div class="mr-seg">${seg('status', 'todo', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', '已评/注', count(c => c.status === 'noted'))}${seg('status', 'judged', '📌疑问', count(c => c.status === 'judged'))}${seg('status', 'all', '全部', null)}</div>`}
       <div class="mr-filter-row">
@@ -387,10 +408,10 @@
         const badge = sig.signal_kind === 'exit_alert' ? '⚠️ ' : '🧪 ';
         const tf = sig.micro_tf || sig.timeframe || '';
         const symLabel = shortName(sig.name) || String(sig.symbol || '').replace('KQ.i@', '');
-        list += `<button type="button" class="mr-row ${sig.id === state.curIncId ? 'active' : ''}" data-mr-inc-sig="${esc(sig.id)}">
+        list += `<button type="button" class="mr-row ${sig.id === state.curIncId ? 'active' : ''} ${sig.id === state.loadingIncId ? 'loading' : ''}" data-mr-inc-sig="${esc(sig.id)}">
           <span class="mr-time">${esc(wallDt(sig.signal_time).slice(11))}</span>
           <span class="mr-name"><b>${esc(symLabel)}</b> ${dirTag(sig.direction)}<br><span class="mr-pair"><span class="mr-strat-tag" title="${esc(sig.label || '')}">${esc(badge + (sig.strategy_id || sig.label || '预备役'))}</span> <span class="mr-pair-tf">${esc(tf)}</span></span></span>
-          <span class="mr-state"></span></button>`;
+          <span class="mr-state">${incubatorPnl(sig)}</span></button>`;
       }
       if (!incRows.length) list += `<div class="empty-copy">${root.IncubatorSignalsUI?.state?.data ? '当前筛选下没有预备役信号' : '正在读取预备役信号…'}</div>`;
     } else {
@@ -417,6 +438,13 @@
     const searchBox = el.querySelector?.('[data-mr-search]'), rowsEl = el.querySelector?.('[data-mr-rows]');
     if (searchBox && rowsEl && root.document?.activeElement === searchBox) { rowsEl.innerHTML = list; root.FavoritesUI?.decorateSignals?.(); return; }
     el.innerHTML = h + `<div class="mr-rows" data-mr-rows>${list}</div>`;
+    const options = el.querySelector?.('.mr-inc-options');
+    if (options && pickerOpen) {
+      options.scrollTop = pickerScroll;
+      if (focusedChoice !== null) {
+        [...options.querySelectorAll('input[type="checkbox"]')].find(box => box.value === focusedChoice)?.focus({ preventScroll: true });
+      }
+    }
     root.FavoritesUI?.decorateSignals?.();
   }
 
@@ -1331,6 +1359,11 @@
     $('switchToSignalsBtn')?.addEventListener('click', () => { void enter(null, { queueOnly: true }); });
     $('modelReviewOpenWbBtn')?.addEventListener('click', () => { void openInWorkbench(); });
     $('modelReviewQueue')?.addEventListener('click', e => {
+      const incAction = e.target.closest('[data-inc-filter-act]');
+      if (incAction) {
+        root.IncubatorSignalsUI?.setStrategyFilter?.(incAction.dataset.incFilterAct === 'all' ? null : [], { syncToggle: true });
+        return;
+      }
       const tabBtn = e.target.closest('[data-mr-queue-tab]');
       if (tabBtn) {
         const nextTab = tabBtn.dataset.mrQueueTab;
@@ -1366,24 +1399,40 @@
       if (incRow) {
         const sigId = incRow.dataset.mrIncSig;
         const sig = (root.IncubatorSignalsUI?.state?.data?.signals || []).find(s => s && s.id === sigId);
-        state.curIncId = sigId;
+        if (!sig || state.loadingIncId === sigId) return;
+        const request = Symbol(sigId);
+        state.incChartRequest = request;
+        state.loadingIncId = sigId;
         renderQueue();
         void (async () => {
-          if (sig) {
-            const ui = root.ResearchUI;
-            const sym = String(sig.symbol || '').replace(/^tianqin:/i, '');
-            const cid = sig.contract_id || (sym ? 'tianqin:' + sym : null);
-            const tf = sig.micro_tf || sig.timeframe;
+          const ui = root.ResearchUI;
+          const sym = String(sig.symbol || '').replace(/^tianqin:/i, '');
+          const cid = sig.contract_id || (sym ? 'tianqin:' + sym : null);
+          const tf = sig.micro_tf || sig.timeframe;
+          const normalize = value => ui?.normalizeTimeframe?.(value) ?? value;
+          const options = { incubatorSignalTime: sig.signal_time, jump: { time: sig.signal_time } };
+          try {
             if (cid && ui?.currentContractId?.() !== cid && ui?.selectContract) {
-              const ok = await ui.selectContract(cid, { timeframe: tf });
-              if (ok === false) return;
-            } else if (tf && ui?.normalizeTimeframe?.(ui.currentTimeframe?.()) !== ui?.normalizeTimeframe?.(tf) && ui?.selectTimeframe) {
-              const ok = await ui.selectTimeframe(tf);
-              if (ok === false) return;
+              if (await ui.selectContract(cid, { ...options, timeframe: tf }) === false) return;
+            } else if (tf && (normalize(ui?.currentTimeframe?.()) !== normalize(tf) || ui?.mainBars?.()?.length === 0) && ui?.selectTimeframe) {
+              if (await ui.selectTimeframe(tf, options) === false) return;
+            } else if (sig.signal_time != null) {
+              const bars = ui?.mainBars?.();
+              const older = bars?.length && sig.signal_time < Number(bars[0].time);
+              const positioned = older && await ui?.loadFullHistory?.(sig.signal_time);
+              if (!positioned && state.incChartRequest === request) ui?.jumpChartToTime?.(sig.signal_time);
             }
-            if (sig.signal_time != null) ui?.jumpChartToTime?.(sig.signal_time);
+            if (state.incChartRequest !== request || state.queueTab !== 'incubator' || !state.on) return;
+            state.curIncId = sigId;
+            root.IncubatorSignalsUI?.previewOnChart?.(sigId);
+          } catch (err) {
+            if (state.incChartRequest === request) toast('预备役信号行情读取失败：' + err.message);
+          } finally {
+            if (state.incChartRequest === request) {
+              state.loadingIncId = null;
+              if (state.on && state.queueTab === 'incubator') renderQueue();
+            }
           }
-          root.IncubatorSignalsUI?.previewOnChart?.(sigId);
         })();
         return;
       }
@@ -1427,6 +1476,11 @@
       if (e.target.hasAttribute?.('data-mr-search')) { state.filters.q = e.target.value; renderQueue(); }
     });
     $('modelReviewQueue')?.addEventListener('change', e => {
+      const incPicker = e.target.closest('[data-mr-inc-picker]');
+      if (incPicker && e.target.type === 'checkbox') {
+        root.IncubatorSignalsUI?.updateStrategyFilterFromMenu?.(incPicker);
+        return;
+      }
       const qSel = e.target.closest('[data-mr-queue]');
       if (qSel) {
         if (state.favoriteOpening || state.loadingId || state.saving) { qSel.value = state.queueSource; toast('当前操作尚未完成，请稍后再切换'); return; }
@@ -1524,6 +1578,7 @@
     fileFromWorkbench() { void saveCard(); return false; },
     saveCard, toNiceTrend, sameMoveCards, niceTicks, formatSignalForAI, formatSignalRef, copySignalsForAI,
     fileSelected, armRemark, mineInfo, filingRows, samplePayload, tfDrafts, position, openLedgerPage, closeLedgerPage, markQueueRows, prefetchOne, switchTimes: () => state.switchTimes || [],
+    refreshIncubatorQueue() { if (state.on && state.queueTab === 'incubator') renderQueue(); },
     onCardLeft() { state.card = null; state.curId = null; state.inPlacePreview = false; state.drafts = {}; state.mainIsMicro = true; renderQueue(); renderSide(); renderBanner(); renderMacro(); renderGates(); },
     swap, selectMacro, onKey, renderGates, drawGates,
   };

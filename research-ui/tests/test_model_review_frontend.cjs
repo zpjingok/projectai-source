@@ -234,10 +234,16 @@ const ui = ctx.ModelReviewUI;
   assert.equal(el('modelReviewLedgerPage').hidden, true);
 
   // 6. Switch between 视图 / 影子 / 预备 tabs cleanly (no TDZ error on box, renders incubator strategies & rows)
-  let incPreviewId = null;
+  let incPreviewId = null, incChartLoad = null;
+  ctx.ResearchUI.selectTimeframe = async (tf, options) => { incChartLoad = { tf, options }; return true; };
+  let selectedInc = null;
   ctx.IncubatorSignalsUI = {
+    getSelectedStrategyIds: () => selectedInc,
+    strategyFilterLabel: () => selectedInc?.length === 0 ? '不显示' : '全部',
+    strategyFilterOptions: () => '<input type="checkbox" value="INC_1">',
+    setStrategyFilter: ids => { selectedInc = ids; ui.refreshIncubatorQueue(); },
     getStrategies: () => [{ id: 'INC_1', label: '预备策略一' }],
-    state: { data: { strategies: [{ id: 'INC_1', label: '预备策略一' }], signals: [{ id: 'SIG_INC_1', strategy_id: 'INC_1', label: '预备策略一', symbol: 'KQ.i@A', name: '甲', micro_tf: '5m', direction: 'long', signal_time: 1700000000, signal_kind: 'entry' }] } },
+    state: { data: { strategies: [{ id: 'INC_1', label: '预备策略一' }], signals: [{ id: 'SIG_INC_1', strategy_id: 'INC_1', label: '预备策略一', symbol: 'KQ.i@A', name: '甲', micro_tf: '5m', direction: 'long', signal_time: 1700000000, signal_kind: 'entry', result: { status: 'closed', R: 1.5, net_2t_r: 1.25 } }] } },
     refresh: async () => ctx.IncubatorSignalsUI.state.data,
     previewOnChart: id => { incPreviewId = id; return true; },
     formatSignalForAI: id => id === 'SIG_INC_1' ? 'SIG_INC_1 | 预备策略一 多 2023-11-14 22:13' : '',
@@ -251,10 +257,21 @@ const ui = ctx.ModelReviewUI;
   await new Promise(r => setTimeout(r, 0));
   assert.equal(copiedTexts.at(-1), 'SIG_INC_1 | 预备策略一 多 2023-11-14 22:13', 'right-clicking incubator card copies formatted signal');
   assert.equal(ui.state.queueTab, 'incubator', 'clicking 预备 switches queueTab to incubator');
-  assert.match(el('modelReviewQueue').innerHTML, /全部预备役 \(1\)[\s\S]*INC_1 \(1\)[\s\S]*data-mr-rows[\s\S]*data-mr-inc-sig="SIG_INC_1"/, 'incubator tab renders strategy select and .mr-row signals');
+  assert.match(el('modelReviewQueue').innerHTML, /data-mr-inc-picker[\s\S]*value="INC_1"[\s\S]*data-mr-rows[\s\S]*data-mr-inc-sig="SIG_INC_1"/, 'incubator tab renders strategy select and .mr-row signals');
   el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-inc-sig]' ? { dataset: { mrIncSig: 'SIG_INC_1' } } : null } });
   await new Promise(r => setTimeout(r, 0));
   assert.equal(incPreviewId, 'SIG_INC_1', 'clicking an incubator signal previews it');
+  ctx.IncubatorSignalsUI.setStrategyFilter(['other']);
+  assert.doesNotMatch(el('modelReviewQueue').innerHTML, /data-mr-inc-sig="SIG_INC_1"/);
+  ctx.IncubatorSignalsUI.setStrategyFilter(['other', 'INC_1']);
+  assert.match(el('modelReviewQueue').innerHTML, /data-mr-inc-sig="SIG_INC_1"/);
+  el('modelReviewQueue').listeners.click({ target: { closest: sel => sel === '[data-inc-filter-act]' ? { dataset: { incFilterAct: 'none' } } : null } });
+  assert.equal(selectedInc.length, 0);
+  assert.doesNotMatch(el('modelReviewQueue').innerHTML, /data-mr-inc-sig="SIG_INC_1"/);
+  ctx.IncubatorSignalsUI.setStrategyFilter(null);
+  assert.equal(incChartLoad.tf, '5m');
+  assert.equal(incChartLoad.options.incubatorSignalTime, 1700000000);
+  assert.match(el('modelReviewQueue').innerHTML, /账本净R（扣2跳）">\+1\.25R/);
   el('modelReviewQueue').listeners.click({ target: { closest: s => s === '[data-mr-queue-tab]' ? { dataset: { mrQueueTab: 'shadow' } } : null } });
   assert.equal(ui.state.queueTab, 'shadow', 'switching to 影子 updates queueTab');
   assert.match(el('modelReviewQueue').innerHTML, /全部策略/, 'shadow tab shows shadow strategy dropdown');

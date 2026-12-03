@@ -102,16 +102,7 @@
       picker.classList.toggle('is-off', isNone);
     }
     const lbl = $('incubatorFilterLabel');
-    if (lbl) {
-      if (isAll) lbl.textContent = '全部';
-      else if (isNone) lbl.textContent = '不显示';
-      else if (selIds.length === 1) {
-        const st = getStrategies().find(x => x && x.id === selIds[0]);
-        lbl.textContent = st?.id || selIds[0];
-      } else {
-        lbl.textContent = `已选 ${selIds.length} 个`;
-      }
-    }
+    if (lbl) lbl.textContent = strategyFilterLabel();
     const menu = $('incubatorFilterMenu');
     if (menu?.querySelectorAll) {
       const set = isFiltered ? new Set(selIds) : null;
@@ -142,38 +133,53 @@
       }
     }
     if (redraw) root.ResearchUI?.redrawModelSignals?.();
+    root.ModelReviewUI?.refreshIncubatorQueue?.();
     return getStrategyFilter();
+  }
+
+  function strategyFilterLabel() {
+    const ids = state.selectedStrategyIds;
+    return ids === null ? '全部' : ids.length === 0 ? '不显示' : ids.length === 1 ? ids[0] : `已选 ${ids.length} 个`;
+  }
+
+  function strategyFilterOptions(counts) {
+    const strategies = getStrategies();
+    const selected = state.selectedStrategyIds === null ? null : new Set(state.selectedStrategyIds);
+    const groups = [
+      ['入场策略', st => st.signal_kind !== 'exit_alert' && st.signal_kind !== 'pattern_box'],
+      ['离场 / 状态警示', st => st.signal_kind === 'exit_alert'],
+      ['好K / K线识别', st => st.signal_kind === 'pattern_box'],
+    ];
+    let html = `<div class="topbar-inc-actions"><button type="button" class="quiet-btn" data-inc-filter-act="all">全选 (${strategies.length})</button><button type="button" class="quiet-btn" data-inc-filter-act="none">不显示</button></div>`;
+    for (const [label, matches] of groups) {
+      const items = strategies.filter(st => st?.id && matches(st));
+      if (!items.length) continue;
+      html += `<div class="topbar-inc-group">${esc(label)}</div>`;
+      for (const st of items) {
+        const checked = selected === null || selected.has(st.id);
+        const count = counts ? ` (${counts.get(st.id) || 0})` : '';
+        html += `<label class="topbar-inc-opt" title="${esc(st.label || st.id)}"><input type="checkbox" value="${esc(st.id)}"${checked ? ' checked' : ''}><span>${esc(st.id)}${count}</span></label>`;
+      }
+    }
+    return html;
+  }
+
+  function updateStrategyFilterFromMenu(menu) {
+    const boxes = [...(menu.querySelectorAll?.('input[type="checkbox"]') || [])];
+    if (!boxes.length) return;
+    const checked = boxes.filter(box => box.checked).map(box => box.value);
+    setStrategyFilter(checked.length === boxes.length ? null : checked, { syncToggle: true });
   }
 
   function renderStrategyFilter() {
     const menu = $('incubatorFilterMenu');
     const strategies = getStrategies();
-    if (Array.isArray(state.selectedStrategyIds) && state.selectedStrategyIds.length && strategies.length) {
+    if (state.selectedStrategyIds?.length && strategies.length) {
       const validSet = new Set(strategies.map(st => st?.id).filter(Boolean));
       const kept = state.selectedStrategyIds.filter(id => validSet.has(id));
       state.selectedStrategyIds = kept.length ? kept : null;
     }
-    if (menu) {
-      const isAll = state.selectedStrategyIds === null;
-      const isNone = Array.isArray(state.selectedStrategyIds) && state.selectedStrategyIds.length === 0;
-      const set = (!isAll && !isNone) ? new Set(state.selectedStrategyIds) : null;
-      const groups = [
-        ['入场策略', st => st.signal_kind !== 'exit_alert' && st.signal_kind !== 'pattern_box'],
-        ['离场 / 状态警示', st => st.signal_kind === 'exit_alert'],
-        ['好K / K线识别', st => st.signal_kind === 'pattern_box'],
-      ];
-      let html = `<div class="topbar-inc-actions"><button type="button" class="quiet-btn" data-inc-filter-act="all">全选 (${strategies.length})</button><button type="button" class="quiet-btn" data-inc-filter-act="none">不显示</button></div>`;
-      for (const [label, pred] of groups) {
-        const items = strategies.filter(st => st && st.id && pred(st));
-        if (!items.length) continue;
-        html += `<div class="topbar-inc-group">${esc(label)}</div>`;
-        for (const st of items) {
-          const checked = isAll ? true : isNone ? false : set.has(st.id);
-          html += `<label class="topbar-inc-opt" title="${esc(st.label || st.id)}"><input type="checkbox" value="${esc(st.id)}"${checked ? ' checked' : ''}><span>${esc(st.id)}</span></label>`;
-        }
-      }
-      menu.innerHTML = html;
-    }
+    if (menu) menu.innerHTML = strategyFilterOptions();
     syncPickerDom();
   }
 
@@ -208,7 +214,10 @@
     const task = fetchSignals({ force })
       .then(res => {
         renderStrategyFilter();
-        if (res.changed) root.ResearchUI?.redrawModelSignals?.();
+        if (res.changed) {
+          root.ResearchUI?.redrawModelSignals?.();
+          root.ModelReviewUI?.refreshIncubatorQueue?.();
+        }
         return res.data;
       })
       .catch(err => {
@@ -318,10 +327,7 @@
     });
     menu?.addEventListener?.('change', e => {
       if (e.target?.type !== 'checkbox') return;
-      const cbs = [...(menu.querySelectorAll?.('input[type="checkbox"]') || [])];
-      const checked = cbs.filter(c => c.checked).map(c => c.value);
-      const next = checked.length === cbs.length ? null : checked;
-      setStrategyFilter(next, { persist: true, redraw: true, syncToggle: true });
+      updateStrategyFilterFromMenu(menu);
     });
     root.document?.addEventListener?.('pointerdown', e => {
       if (menu && !menu.hidden && !e.target?.closest?.('#topbarIncubatorPicker')) closeMenu();
@@ -374,6 +380,9 @@
     getStrategies,
     getStrategyFilter,
     getSelectedStrategyIds,
+    strategyFilterLabel,
+    strategyFilterOptions,
+    updateStrategyFilterFromMenu,
     setStrategyFilter,
     inferHighlightMas,
     state,
