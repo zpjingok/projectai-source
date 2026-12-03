@@ -4,8 +4,8 @@
 
 ## 1. 当前阶段与下一步（Phase 0 · 全程严守 `Val_Look=0, MT4_Look=0` · 停开新策略）
 - **Step 1（已完成 · ZPJ 2026-12-03 `A GO` 确认生效）**：备份 tag `pre-constitution-v2-20261203`；宪法 v2 三层瘦身迁移完成并提交 git；5 问冷启动验收 PASS。
-- **Step 2（待确认后首做）**：只跑 26 席影子去重（纯只读现有前向账本与已有 `Design` 结果：1,442 笔独立事件中各席独占边际净 R、席位重叠度、独有单落在哪个桶，筛出 3~5 条独立骨干候选）。**止损穿损专项审计 ZPJ 2026-12-03 砍掉**（策略未定型，细拆无意义；现阶段沿用已知均值 `-1.136R`，留到 Step 5 定仓位时再测）。
-- **Step 3**：跑 11 大核心概念主推状态机（文件名沿用 `quant_lib/regimes/CANONICAL_10_CATALOG.md`）重叠矩阵、`Lift_min` 真实边际增益、真冲突（打架）与 drop-one 体检（仅在 `Design_2025_2026` 扣摩擦无离场分布上评估）。
+- **Step 2（已完成 · [Run 281](quant_lib/backtests/2026-12-03_281_shadow_seat_dedup_audit_ag_explore/report.md)）**：26 席去重裁决 `FAIL`（骨干不足 3 条）。26 席实为同一赌注重复下注（`97.6%` 单子 6 小时内有他席同向；同品种同向叠仓最高 33 笔）；独立事件 `1,515` 笔 `+68.99R`（t `0.79`），利润只来自 W47 一周。前向太短，不据此停任何影子。止损穿损细拆已砍，留 Step 5。
+- **Step 3（下一步，待 ZPJ 放行）**：跑 11 大核心概念主推状态机（文件名沿用 `quant_lib/regimes/CANONICAL_10_CATALOG.md`）重叠矩阵、`Lift_min` 真实边际增益、真冲突（打架）与 drop-one 体检（仅在 `Design_2025_2026` 扣摩擦无离场分布上评估）。
 - **Step 4**：在 `Design_2025_2026`（`Val_Look=0`）跑扣摩擦去重叠自标注条件表（三重障碍 + 固定 N 根 MFE/MAE，同棒双触碰按负例，跨品种 `>=10/15` + 段内切分同向）+ 低维（4~6 维动态特征 + Ledoit-Wolf 马氏距离）样本孪生检查（先交 10 组遮蔽右侧对比拼图放 `review_pages/` 供 ZPJ 核验）。
 - **Step 5**：汇总 Phase 0 证据，拟定趋势跟踪组合层方案（5 大板块同向并发上限、总在途风险封顶、休市跳空仓位折算/规避规则及最简均线基准对照），报 ZPJ 拍板后再开启唯一一次 `Val_Pre2025` 闭卷验收。
 
@@ -17,4 +17,4 @@
 ## 3. 暂缓待办与记录索引
 - **工作台小周期首屏**：天勤 1–15 分钟与 MT4 普通打开优先读取最近 2,000 根。MT4 尾窗 SQLite 查询按周期别名走索引。
 - **`BACKLOG-20261202-01`（暂缓）**：两步对照实验（修 `EVO3` 谷底止损并清 `ROUTED_v2` 4 项代码漏孔 → 固定入场对照成轨后提档 `MA20 下穿 MA35` 离场）。
-- **关键记录**：[`第一性原理复盘`](shotcut/conversations/2026-12-03_first_principles_review_and_route.md)｜[`Step 1 宪法瘦身迁移记录`](shotcut/conversations/2026-12-03_constitution_v2_migration_step1.md)｜日常散样本暂存 [`triage_samples_pool.json`](quant_lib/diagnostics/triage_samples_pool.json)（76 条）；工作台历史行情定位使用有界窗口，MT4 从 SQLite 定向读取。
+- **关键记录**：[`第一性原理复盘`](shotcut/conversations/2026-12-03_first_principles_review_and_route.md)｜[`Step 1 宪法瘦身迁移记录`](shotcut/conversations/2026-12-03_constitution_v2_migration_step1.md)｜日常散样本暂存 [`triage_samples_pool.json`](quant_lib/diagnostics/triage_samples_pool.json)（79 条）；工作台历史行情定位使用有界窗口，MT4 从 SQLite 定向读取。
