@@ -1,17 +1,13 @@
 """Discrete-time competing-risks model, algebraic symmetric double-gate scorer,
-dual-track PK (Track A continuous math vs Track B distilled tree rules),
-honest quantile diagnostic layer, volatility-residual baseline, and Meta-Labeling.
+mirrored Track B rule distillation, fixed-horizon 3-class & quantile honesty checks,
+and direction-agnostic volatility-clustering baseline (v5.4).
 
-Strictly implements v5.2 patches:
-- Patch-1a (Symmetric Double Gate): Long iff g(x) > tau_abs (>= 0) AND g(x) - g(R(x)) > tau_diff;
-  Short iff g(R(x)) > tau_abs AND g(R(x)) - g(x) > tau_diff. Prevents "lesser of two evils"
-  entries in high-chop zones while maintaining 100% algebraic mirror symmetry.
-- Patch-1b (Person-Period Unit Episode Weighting): Each expanded step row receives weight
-  `uniqueness_weight / event_step` so every episode sums to unit weight (eliminates 12x
-  dead-water gradient inflation). Includes free step intercepts + early (k<=4) vs late (k>4)
-  interaction to break proportional hazards without 12x parameter explosion.
-- Uses scikit-learn HistGradientBoosting (zero external libomp dependency on macOS arm64)
-  and L2 LogisticRegression backends, with strong regularization caps.
+Re-Audit Fixes Applied (v5.4):
+- [CE-1]: Fits horizon-aligned timeout residual regressors `timeout_regs_[h]` with
+  `fit_intercept=True` (strictly mirror-invariant on paired `[X, R(X)]` while preserving
+  positive conditional timeout drift on asymmetric barriers such as `1.5:0.75`), clips to
+  `[-sl_mult, +tp_mult]` instead of hardcoded `[-1, +1]`, and adds matching intercept-enabled
+  timeout residual scoring (`predict_net_edge`) to `FixedHorizonThreeClassModel`.
 """
 from __future__ import annotations
 
@@ -34,13 +30,16 @@ def _expand_person_period(
     max_horizon: int,
     early_cutoff: int = 4,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Expand episodes into discrete-time person-period rows with Patch-1 unit-episode weights.
+    """Expand episodes into exact discrete-time competing-risks person-period rows (v5.3 Fix #1).
 
-    For episode `i` lasting `K_i = event_step[i]` steps:
-    - Generates `K_i` rows for `s = 1..K_i`.
-    - Label `y_row`: 0 (continue/censored), 1 (TP at s==K_i), 2 (SL at s==K_i).
-    - Weight `w_row`: `episode_weights[i] / K_i` so sum(w_row for episode i) == episode_weights[i].
-    - Appends step one-hot encoding (`max_horizon` dims) + `is_late` (`s > early_cutoff`) indicator.
+    Mathematical guarantee:
+    For episode `i` with constant predictable weight `w_i` and realized stopping time `k_i`:
+    - Generates `k_i` rows for `s = 1..k_i`.
+    - Row weight is strictly constant `w_i` (NEVER divided by future `k_i`!), so maximizing the
+      weighted multinomial cross-entropy recovers the EXACT discrete-time competing-risks MLE:
+        sum_{s=1}^{k_i-1} ln(1 - h_s^+ - h_s^-) + I[TP] ln(h_{k_i}^+) + I[SL] ln(h_{k_i}^-)
+        + I[cens] ln(1 - h_{k_i}^+ - h_{k_i}^-).
+    - Appends free step baseline intercepts (`max_horizon` one-hot dims) + `is_late` (`s > early_cutoff`).
     """
     n_ep, n_feat = X.shape
     steps_int = np.clip(event_step.astype(np.int64), 1, max_horizon)
@@ -59,15 +58,14 @@ def _expand_person_period(
     pos = 0
     for i in range(n_ep):
         k_i = int(steps_int[i])
-        w_per_step = float(episode_weights[i]) / float(k_i)
+        w_i = float(episode_weights[i])
         end = pos + k_i
         X_exp[pos:end, :n_feat] = X[i]
-        # Free step baseline intercept one-hot + early/late regime flag
         for s in range(k_i):
             X_exp[pos + s, n_feat + s] = 1.0
             if (s + 1) > early_cutoff:
                 X_exp[pos + s, n_feat + max_horizon] = 1.0
-        w_exp[pos:end] = w_per_step
+        w_exp[pos:end] = w_i
         ec = int(event_code[i])
         if ec == 1:
             y_exp[end - 1] = 1
@@ -80,12 +78,12 @@ def _expand_person_period(
 
 @dataclass
 class CIFPrediction:
-    """Cumulative incidence curves across all steps 1..max_horizon."""
+    """Cumulative incidence curves across steps 1..max_horizon."""
 
-    f_plus: np.ndarray          # shape (N, max_horizon): P(TP first within <= h)
-    f_minus: np.ndarray         # shape (N, max_horizon): P(SL first within <= h)
-    survival: np.ndarray        # shape (N, max_horizon): P(still alive after h)
-    p_move: np.ndarray          # shape (N, max_horizon): f_plus + f_minus
+    f_plus: np.ndarray            # shape (N, max_horizon): P(TP first within <= h)
+    f_minus: np.ndarray           # shape (N, max_horizon): P(SL first within <= h)
+    survival: np.ndarray          # shape (N, max_horizon): P(still alive / censored at h)
+    p_move: np.ndarray            # shape (N, max_horizon): f_plus + f_minus
     p_dir_given_move: np.ndarray  # shape (N, max_horizon): f_plus / (f_plus + f_minus)
 
     def expected_edge_at(
@@ -93,11 +91,19 @@ class CIFPrediction:
         horizon: int,
         tp_mult: float,
         sl_mult: float,
-        cost_sigma: float | np.ndarray = 0.0,
+        cost_sigma: float | np.ndarray,
+        timeout_ret_sigma: float | np.ndarray = 0.0,
     ) -> np.ndarray:
-        """Expected barrier payoff at `horizon` (1-indexed) minus friction."""
+        """Expected net barrier payoff at `horizon` (1-indexed), deducting real friction
+        AND accounting for survival-weighted timeout residual value (v5.3 Audit Fix #3).
+        """
         idx = horizon - 1
-        return tp_mult * self.f_plus[:, idx] - sl_mult * self.f_minus[:, idx] - cost_sigma
+        return (
+            tp_mult * self.f_plus[:, idx]
+            - sl_mult * self.f_minus[:, idx]
+            + self.survival[:, idx] * timeout_ret_sigma
+            - cost_sigma
+        )
 
 
 class DiscreteCompetingRisksModel:
@@ -106,7 +112,7 @@ class DiscreteCompetingRisksModel:
     def __init__(
         self,
         *,
-        backend: str = "hgb",
+        backend: str = "logistic",
         max_horizon: int = 12,
         early_cutoff: int = 4,
         max_depth: int = 3,
@@ -116,8 +122,8 @@ class DiscreteCompetingRisksModel:
         max_iter: int = 120,
         random_state: int = 42,
     ) -> None:
-        if backend not in ("hgb", "logistic"):
-            raise ValueError("backend must be 'hgb' or 'logistic'")
+        if backend not in ("logistic", "hgb"):
+            raise ValueError("backend must be 'logistic' or 'hgb'")
         self.backend = backend
         self.max_horizon = int(max_horizon)
         self.early_cutoff = int(early_cutoff)
@@ -128,16 +134,39 @@ class DiscreteCompetingRisksModel:
         self.max_iter = int(max_iter)
         self.random_state = int(random_state)
         self.model_: Any = None
+        self.timeout_reg_: Ridge | None = None
+        self.timeout_regs_: dict[int, Ridge] = {}
+        self.timeout_fallbacks_: dict[int, float] = {}
         self.classes_: np.ndarray = np.array([0, 1, 2], dtype=np.int8)
         self.n_features_: int = 0
 
     def _augment_linear_interactions(self, X_exp: np.ndarray) -> np.ndarray:
-        """For logistic backend, add early/late interaction with input features (breaks PH)."""
+        """For logistic backend, add early/late interaction with input features (breaks PH cleanly)."""
         if self.backend != "logistic":
             return X_exp
         n_f = self.n_features_
         is_late = X_exp[:, -1:]
         return np.hstack([X_exp, X_exp[:, :n_f] * is_late])
+
+    def _fit_single_timeout_reg(
+        self,
+        X: np.ndarray,
+        ec: np.ndarray,
+        gr: np.ndarray,
+        w: np.ndarray,
+    ) -> tuple[Ridge | None, float]:
+        cens = (ec == 0) & np.isfinite(gr)
+        n_c = int(np.sum(cens))
+        if n_c == 0:
+            return None, 0.0
+        wc = w[cens]
+        wsum = float(np.sum(wc))
+        mean_val = float(np.sum(wc * gr[cens]) / wsum) if wsum > EPS else float(np.mean(gr[cens]))
+        if n_c < 30:
+            return None, mean_val
+        reg = Ridge(alpha=max(20.0, self.l2_reg * 10.0), fit_intercept=True)
+        reg.fit(X[cens], gr[cens], sample_weight=wc)
+        return reg, mean_val
 
     def fit(
         self,
@@ -145,10 +174,18 @@ class DiscreteCompetingRisksModel:
         event_code: np.ndarray,
         event_step: np.ndarray,
         episode_weights: np.ndarray | None = None,
+        gross_ret_sigma: np.ndarray | None = None,
+        *,
+        event_code_by_h: dict[int, np.ndarray] | None = None,
+        gross_ret_by_h: dict[int, np.ndarray] | None = None,
     ) -> "DiscreteCompetingRisksModel":
         n_ep, n_f = X.shape
         self.n_features_ = n_f
-        w = np.ones(n_ep, dtype=np.float64) if episode_weights is None else np.asarray(episode_weights, dtype=np.float64)
+        w = (
+            np.ones(n_ep, dtype=np.float64)
+            if episode_weights is None
+            else np.asarray(episode_weights, dtype=np.float64)
+        )
         X_exp, y_exp, w_exp = _expand_person_period(
             X, event_code, event_step, w, self.max_horizon, self.early_cutoff
         )
@@ -170,13 +207,33 @@ class DiscreteCompetingRisksModel:
         else:
             clf = LogisticRegression(
                 C=1.0 / max(self.l2_reg, 1e-3),
-                max_iter=300,
+                solver="newton-cg",
+                tol=1e-12,
+                max_iter=200,
                 random_state=self.random_state,
             )
             clf.fit(X_fit, y_exp, sample_weight=w_exp)
 
         self.model_ = clf
         self.classes_ = np.asarray(clf.classes_, dtype=np.int8)
+
+        # Fit horizon-aligned intercept-enabled timeout residual regressors (v5.4 [CE-1])
+        self.timeout_regs_ = {}
+        self.timeout_fallbacks_ = {}
+        self.timeout_reg_ = None
+        if event_code_by_h is not None and gross_ret_by_h is not None:
+            for hh in sorted(event_code_by_h.keys()):
+                if hh in gross_ret_by_h:
+                    reg_h, fb_h = self._fit_single_timeout_reg(X, event_code_by_h[hh], gross_ret_by_h[hh], w)
+                    self.timeout_fallbacks_[int(hh)] = fb_h
+                    if reg_h is not None:
+                        self.timeout_regs_[int(hh)] = reg_h
+        if gross_ret_sigma is not None and self.max_horizon not in self.timeout_fallbacks_:
+            reg_m, fb_m = self._fit_single_timeout_reg(X, event_code, gross_ret_sigma, w)
+            self.timeout_fallbacks_[self.max_horizon] = fb_m
+            if reg_m is not None:
+                self.timeout_regs_[self.max_horizon] = reg_m
+        self.timeout_reg_ = self.timeout_regs_.get(self.max_horizon)
         return self
 
     def fit_mirrored(
@@ -189,16 +246,86 @@ class DiscreteCompetingRisksModel:
         short_step: np.ndarray,
         long_weights: np.ndarray | None = None,
         short_weights: np.ndarray | None = None,
+        long_gross_ret: np.ndarray | None = None,
+        short_gross_ret: np.ndarray | None = None,
+        *,
+        long_code_by_h: dict[int, np.ndarray] | None = None,
+        short_code_by_h: dict[int, np.ndarray] | None = None,
+        long_gross_by_h: dict[int, np.ndarray] | None = None,
+        short_gross_by_h: dict[int, np.ndarray] | None = None,
     ) -> "DiscreteCompetingRisksModel":
-        """Fit single unified model on both long (X) and mirrored short (R(X)) perspectives."""
-        X_ref = X * parity.astype(np.float64)
-        X_both = np.vstack([X, X_ref])
-        code_both = np.concatenate([long_code, short_code])
-        step_both = np.concatenate([long_step, short_step])
-        wl = np.ones(X.shape[0]) if long_weights is None else long_weights
-        ws = np.ones(X.shape[0]) if short_weights is None else short_weights
-        w_both = np.concatenate([wl, ws])
-        return self.fit(X_both, code_both, step_both, w_both)
+        """Fit single unified model on paired long (X) and mirrored short (R(X)) perspectives.
+
+        For `hgb`, deterministically caps paired episodes so total expanded rows stay <= 180,000
+        (below sklearn's 200k random bin-subsampling threshold), keeping exact pair symmetry.
+        """
+        n = X.shape[0]
+        wl = np.ones(n, dtype=np.float64) if long_weights is None else np.asarray(long_weights, dtype=np.float64)
+        ws = np.ones(n, dtype=np.float64) if short_weights is None else np.asarray(short_weights, dtype=np.float64)
+
+        idx = np.arange(n, dtype=np.int64)
+        if self.backend == "hgb":
+            est_rows = int(np.sum(np.clip(long_step, 1, self.max_horizon)) + np.sum(np.clip(short_step, 1, self.max_horizon)))
+            if est_rows > 180_000:
+                keep_n = max(1000, int(n * (180_000.0 / float(est_rows))))
+                idx = np.linspace(0, n - 1, keep_n, dtype=np.int64)
+
+        Xs = X[idx]
+        X_ref = Xs * parity.astype(np.float64)
+        X_both = np.vstack([Xs, X_ref])
+        code_both = np.concatenate([long_code[idx], short_code[idx]])
+        step_both = np.concatenate([long_step[idx], short_step[idx]])
+        w_both = np.concatenate([wl[idx], ws[idx]])
+        gr_both = (
+            np.concatenate([long_gross_ret[idx], short_gross_ret[idx]])
+            if (long_gross_ret is not None and short_gross_ret is not None)
+            else None
+        )
+        ec_by_h_both: dict[int, np.ndarray] | None = None
+        gr_by_h_both: dict[int, np.ndarray] | None = None
+        if (
+            long_code_by_h is not None
+            and short_code_by_h is not None
+            and long_gross_by_h is not None
+            and short_gross_by_h is not None
+        ):
+            ec_by_h_both = {}
+            gr_by_h_both = {}
+            for hh in sorted(long_code_by_h.keys()):
+                if hh in short_code_by_h and hh in long_gross_by_h and hh in short_gross_by_h:
+                    ec_by_h_both[int(hh)] = np.concatenate([long_code_by_h[hh][idx], short_code_by_h[hh][idx]])
+                    gr_by_h_both[int(hh)] = np.concatenate([long_gross_by_h[hh][idx], short_gross_by_h[hh][idx]])
+        return self.fit(
+            X_both,
+            code_both,
+            step_both,
+            w_both,
+            gross_ret_sigma=gr_both,
+            event_code_by_h=ec_by_h_both,
+            gross_ret_by_h=gr_by_h_both,
+        )
+
+    def predict_timeout_residual(
+        self,
+        X: np.ndarray,
+        *,
+        horizon: int | None = None,
+        clip_lo: float = -2.0,
+        clip_hi: float = 2.0,
+    ) -> np.ndarray:
+        h_key = self.max_horizon if horizon is None else int(horizon)
+        reg = self.timeout_regs_.get(h_key)
+        if reg is not None:
+            return np.clip(reg.predict(X), clip_lo, clip_hi)
+        if h_key in self.timeout_fallbacks_:
+            return np.full(X.shape[0], float(np.clip(self.timeout_fallbacks_[h_key], clip_lo, clip_hi)), dtype=np.float64)
+        if self.timeout_reg_ is not None:
+            return np.clip(self.timeout_reg_.predict(X), clip_lo, clip_hi)
+        if self.max_horizon in self.timeout_fallbacks_:
+            return np.full(
+                X.shape[0], float(np.clip(self.timeout_fallbacks_[self.max_horizon], clip_lo, clip_hi)), dtype=np.float64
+            )
+        return np.zeros(X.shape[0], dtype=np.float64)
 
     def predict_cif(self, X: np.ndarray) -> CIFPrediction:
         if self.model_ is None:
@@ -235,13 +362,12 @@ class DiscreteCompetingRisksModel:
         cum_p = np.zeros(n, dtype=np.float64)
         cum_m = np.zeros(n, dtype=np.float64)
         for s in range(H):
-            # Guard numerical sum <= 1
             hp = np.clip(h_plus[:, s], 0.0, 1.0)
             hm = np.clip(h_minus[:, s], 0.0, 1.0)
             tot = hp + hm
             scale = np.where(tot > 1.0, 1.0 / np.maximum(tot, EPS), 1.0)
-            hp = hp * scale
-            hm = hm * scale
+            hp *= scale
+            hm *= scale
 
             cum_p = cum_p + s_prev * hp
             cum_m = cum_m + s_prev * hm
@@ -261,17 +387,33 @@ class DiscreteCompetingRisksModel:
             p_dir_given_move=p_dir,
         )
 
+    def predict_net_edge(
+        self,
+        X: np.ndarray,
+        *,
+        horizon: int,
+        tp_mult: float,
+        sl_mult: float,
+        cost_sigma: float | np.ndarray,
+    ) -> tuple[np.ndarray, CIFPrediction]:
+        cif = self.predict_cif(X)
+        to_ret = self.predict_timeout_residual(
+            X, horizon=horizon, clip_lo=-float(sl_mult), clip_hi=float(tp_mult)
+        )
+        edge = cif.expected_edge_at(horizon, tp_mult, sl_mult, cost_sigma, timeout_ret_sigma=to_ret)
+        return edge, cif
+
 
 # ---------------------------------------------------------------------------
-# Symmetric Double-Gate Scorer (v5.2 Patch-1a: Prevents "Lesser of Two Evils")
+# Symmetric Double-Gate Decision Wrapper
 # ---------------------------------------------------------------------------
 
 @dataclass
 class SymmetricDoubleGateDecision:
-    g_long: np.ndarray     # g(x)
-    g_short: np.ndarray    # g(R(x))
-    s_sym: np.ndarray      # g(x) - g(R(x)), exact antisymmetric
-    signal: np.ndarray     # int8: +1 long, -1 short, 0 flat
+    g_long: np.ndarray
+    g_short: np.ndarray
+    s_sym: np.ndarray
+    signal: np.ndarray  # int8: +1 long, -1 short, 0 flat
 
 
 def apply_symmetric_double_gate(
@@ -281,23 +423,14 @@ def apply_symmetric_double_gate(
     tau_abs: float = 0.0,
     tau_diff: float = 0.05,
 ) -> SymmetricDoubleGateDecision:
-    """Enforce Patch-1a symmetric double gate:
-    Long  iff g(x) > tau_abs AND g(x) - g(R(x)) > tau_diff
-    Short iff g(R(x)) > tau_abs AND g(R(x)) - g(x) > tau_diff
-
-    When both g(x) <= tau_abs and g(R(x)) <= tau_abs (negative-expectation chop zone),
-    strictly outputs 0 (flat), while remaining 100% invariant under exact reflection.
-    """
     if tau_abs < 0.0:
         raise ValueError("tau_abs must be >= 0.0 to prevent negative-expectation entries")
     gl = np.asarray(g_long, dtype=np.float64)
     gs = np.asarray(g_short, dtype=np.float64)
     diff = gl - gs
     sig = np.zeros(gl.shape[0], dtype=np.int8)
-    long_cond = (gl > tau_abs) & (diff > tau_diff)
-    short_cond = (gs > tau_abs) & ((-diff) > tau_diff)
-    sig[long_cond] = 1
-    sig[short_cond] = -1
+    sig[(gl > tau_abs) & (diff > tau_diff)] = 1
+    sig[(gs > tau_abs) & ((-diff) > tau_diff)] = -1
     return SymmetricDoubleGateDecision(g_long=gl, g_short=gs, s_sym=diff, signal=sig)
 
 
@@ -308,23 +441,22 @@ def calibrate_double_gate_thresholds(
     target_coverage: float = 0.10,
     min_tau_abs: float = 0.0,
 ) -> tuple[float, float]:
-    """Select `(tau_abs, tau_diff)` strictly inside train/val fold to match target coverage."""
     abs_diff = np.abs(g_long - g_short)
     max_side = np.maximum(g_long, g_short)
     eligible = abs_diff[max_side > min_tau_abs]
     if eligible.size == 0:
-        return min_tau_abs, float("inf")
+        return float(min_tau_abs), float("inf")
     q = max(0.0, min(1.0, 1.0 - target_coverage))
     tau_diff = float(np.quantile(eligible, q))
     return float(min_tau_abs), max(0.0, tau_diff)
 
 
 # ---------------------------------------------------------------------------
-# Track B: Distilled Shallow Tree Rules (Human-Auditable Competitor)
+# Track B: Mirrored Shallow Distilled Rule Tree (v5.3 Audit Fix #5)
 # ---------------------------------------------------------------------------
 
 class DistilledRuleTreeScorer:
-    """Track B competitor: single shallow decision tree (max_depth <= 3) trained to mimic Track A."""
+    """Single shallow decision tree (max_depth <= 3) trained on MIRRORED [X, R(X)] data."""
 
     def __init__(
         self,
@@ -339,21 +471,32 @@ class DistilledRuleTreeScorer:
         self.tree_: DecisionTreeRegressor | None = None
         self.feature_names_: list[str] = []
 
-    def fit(
+    def fit_mirrored(
         self,
         X: np.ndarray,
-        target_score: np.ndarray,
+        parity: np.ndarray,
+        g_long: np.ndarray,
+        g_short: np.ndarray,
         feature_names: Sequence[str],
-        sample_weight: np.ndarray | None = None,
+        long_weight: np.ndarray | None = None,
+        short_weight: np.ndarray | None = None,
     ) -> "DistilledRuleTreeScorer":
-        min_leaf = max(25, int(round(self.min_samples_leaf_frac * X.shape[0])))
+        """Train on concatenated `[X, R(X)]` so distilled rules are strictly P -> P' invariant."""
+        X_ref = X * parity.astype(np.float64)
+        X_both = np.vstack([X, X_ref])
+        y_both = np.concatenate([g_long, g_short])
+        wl = np.ones(X.shape[0]) if long_weight is None else long_weight
+        ws = np.ones(X.shape[0]) if short_weight is None else short_weight
+        w_both = np.concatenate([wl, ws])
+
+        min_leaf = max(25, int(round(self.min_samples_leaf_frac * X_both.shape[0])))
         self.feature_names_ = list(feature_names)
         self.tree_ = DecisionTreeRegressor(
             max_depth=self.max_depth,
             min_samples_leaf=min_leaf,
             random_state=self.random_state,
         )
-        self.tree_.fit(X, target_score, sample_weight=sample_weight)
+        self.tree_.fit(X_both, y_both, sample_weight=w_both)
         return self
 
     def predict(self, X: np.ndarray) -> np.ndarray:
@@ -368,47 +511,61 @@ class DistilledRuleTreeScorer:
 
 
 # ---------------------------------------------------------------------------
-# Competitor 1: Fixed-Horizon 3-Class Classifier
+# Competitor: Fixed-Horizon 3-Class Model (Direct Rival to Competing Risks)
 # ---------------------------------------------------------------------------
 
 class FixedHorizonThreeClassModel:
-    """Direct benchmark for DiscreteCompetingRisksModel at a single fixed horizon."""
-
-    def __init__(
-        self,
-        *,
-        max_depth: int = 3,
-        min_samples_leaf_frac: float = 0.02,
-        l2_reg: float = 5.0,
-        max_iter: int = 100,
-        random_state: int = 42,
-    ) -> None:
-        self.max_depth = max_depth
-        self.min_samples_leaf_frac = min_samples_leaf_frac
-        self.l2_reg = l2_reg
-        self.max_iter = max_iter
-        self.random_state = random_state
-        self.clf_: HistGradientBoostingClassifier | None = None
+    def __init__(self, *, l2_reg: float = 5.0, random_state: int = 42) -> None:
+        self.l2_reg = float(l2_reg)
+        self.random_state = int(random_state)
+        self.clf_: LogisticRegression | None = None
+        self.timeout_reg_: Ridge | None = None
+        self.timeout_fallback_: float = 0.0
         self.classes_: np.ndarray = np.array([-1, 0, 1], dtype=np.int8)
 
-    def fit(
+    def fit_mirrored(
         self,
         X: np.ndarray,
-        event_code_at_h: np.ndarray,
-        sample_weight: np.ndarray | None = None,
+        parity: np.ndarray,
+        long_code_h: np.ndarray,
+        short_code_h: np.ndarray,
+        long_weight: np.ndarray | None = None,
+        short_weight: np.ndarray | None = None,
+        *,
+        long_gross_h: np.ndarray | None = None,
+        short_gross_h: np.ndarray | None = None,
     ) -> "FixedHorizonThreeClassModel":
-        min_leaf = max(20, int(round(self.min_samples_leaf_frac * X.shape[0])))
-        self.clf_ = HistGradientBoostingClassifier(
-            max_depth=self.max_depth,
-            max_leaf_nodes=min(8, 2 ** self.max_depth),
-            min_samples_leaf=min_leaf,
-            l2_regularization=self.l2_reg,
-            max_iter=self.max_iter,
-            early_stopping=False,
+        X_both = np.vstack([X, X * parity.astype(np.float64)])
+        y_both = np.concatenate([long_code_h, short_code_h])
+        wl = np.ones(X.shape[0]) if long_weight is None else long_weight
+        ws = np.ones(X.shape[0]) if short_weight is None else short_weight
+        w_both = np.concatenate([wl, ws])
+        self.clf_ = LogisticRegression(
+            C=1.0 / max(self.l2_reg, 1e-3),
+            solver="newton-cg",
+            tol=1e-12,
+            max_iter=200,
             random_state=self.random_state,
         )
-        self.clf_.fit(X, event_code_at_h, sample_weight=sample_weight)
+        self.clf_.fit(X_both, y_both, sample_weight=w_both)
         self.classes_ = np.asarray(self.clf_.classes_, dtype=np.int8)
+
+        # v5.4 [CE-1]: Fit matching intercept-enabled timeout residual on censored set at eval_horizon
+        self.timeout_reg_ = None
+        self.timeout_fallback_ = 0.0
+        if long_gross_h is not None and short_gross_h is not None:
+            gr_both = np.concatenate([long_gross_h, short_gross_h])
+            cens = (y_both == 0) & np.isfinite(gr_both)
+            n_c = int(np.sum(cens))
+            if n_c > 0:
+                wc = w_both[cens]
+                wsum = float(np.sum(wc))
+                self.timeout_fallback_ = (
+                    float(np.sum(wc * gr_both[cens]) / wsum) if wsum > EPS else float(np.mean(gr_both[cens]))
+                )
+                if n_c >= 30:
+                    self.timeout_reg_ = Ridge(alpha=max(20.0, self.l2_reg * 10.0), fit_intercept=True)
+                    self.timeout_reg_.fit(X_both[cens], gr_both[cens], sample_weight=wc)
         return self
 
     def predict_probs(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -420,61 +577,77 @@ class FixedHorizonThreeClassModel:
         p_minus = probs[:, cls_list.index(-1)] if -1 in cls_list else np.zeros(X.shape[0])
         return p_plus, p_minus
 
+    def predict_timeout_residual(
+        self, X: np.ndarray, *, clip_lo: float = -2.0, clip_hi: float = 2.0
+    ) -> np.ndarray:
+        if self.timeout_reg_ is not None:
+            return np.clip(self.timeout_reg_.predict(X), clip_lo, clip_hi)
+        return np.full(X.shape[0], float(np.clip(self.timeout_fallback_, clip_lo, clip_hi)), dtype=np.float64)
+
+    def predict_net_edge(
+        self,
+        X: np.ndarray,
+        *,
+        tp_mult: float,
+        sl_mult: float,
+        cost_sigma: float | np.ndarray,
+    ) -> np.ndarray:
+        p_plus, p_minus = self.predict_probs(X)
+        p_to = np.clip(1.0 - p_plus - p_minus, 0.0, 1.0)
+        to_ret = self.predict_timeout_residual(X, clip_lo=-float(sl_mult), clip_hi=float(tp_mult))
+        return tp_mult * p_plus - sl_mult * p_minus + p_to * to_ret - cost_sigma
+
 
 # ---------------------------------------------------------------------------
-# Honest Quantile Diagnostic Layer & Volatility-Only Residual Baseline
+# Honest Quantile Layer & Direction-Agnostic Volatility Move Baseline (v5.3 Fix #4)
 # ---------------------------------------------------------------------------
 
 class QuantileHonestyLayer:
-    """Predicts median/lower-median MFE & upper-median MAE to expose pure-volatility artifacts."""
+    """Predicts median MFE & median MAE to distinguish genuine positive drift from volatility expansion."""
 
-    def __init__(
-        self,
-        *,
-        q_mfe: float = 0.50,
-        q_mae: float = 0.50,
-        max_depth: int = 3,
-        l2_reg: float = 5.0,
-        max_iter: int = 100,
-        random_state: int = 42,
-    ) -> None:
+    def __init__(self, *, q_mfe: float = 0.50, q_mae: float = 0.50, l2_reg: float = 5.0, random_state: int = 42) -> None:
         self.q_mfe = q_mfe
         self.q_mae = q_mae
-        self.max_depth = max_depth
         self.l2_reg = l2_reg
-        self.max_iter = max_iter
         self.random_state = random_state
         self.reg_mfe_: HistGradientBoostingRegressor | None = None
         self.reg_mae_: HistGradientBoostingRegressor | None = None
 
-    def fit(
+    def fit_mirrored(
         self,
         X: np.ndarray,
-        mfe: np.ndarray,
-        mae: np.ndarray,
+        parity: np.ndarray,
+        mfe_long: np.ndarray,
+        mae_long: np.ndarray,
+        mfe_short: np.ndarray,
+        mae_short: np.ndarray,
         sample_weight: np.ndarray | None = None,
     ) -> "QuantileHonestyLayer":
-        min_leaf = max(20, int(round(0.02 * X.shape[0])))
+        X_both = np.vstack([X, X * parity.astype(np.float64)])
+        mfe_b = np.concatenate([mfe_long, mfe_short])
+        mae_b = np.concatenate([mae_long, mae_short])
+        w_b = np.concatenate([sample_weight, sample_weight]) if sample_weight is not None else None
+        min_leaf = max(20, int(round(0.02 * X_both.shape[0])))
         self.reg_mfe_ = HistGradientBoostingRegressor(
             loss="quantile",
             quantile=self.q_mfe,
-            max_depth=self.max_depth,
+            max_depth=3,
             min_samples_leaf=min_leaf,
             l2_regularization=self.l2_reg,
-            max_iter=self.max_iter,
+            max_iter=80,
             early_stopping=False,
             random_state=self.random_state,
-        ).fit(X, mfe, sample_weight=sample_weight)
+        ).fit(X_both, mfe_b, sample_weight=w_b)
         self.reg_mae_ = HistGradientBoostingRegressor(
             loss="quantile",
             quantile=self.q_mae,
-            max_depth=self.max_depth,
+            max_depth=3,
             min_samples_leaf=min_leaf,
             l2_regularization=self.l2_reg,
-            max_iter=self.max_iter,
+            max_iter=80,
             early_stopping=False,
             random_state=self.random_state,
-        ).fit(X, mae, sample_weight=sample_weight)
+        ).fit(X_both, mae_b, sample_weight=w_b)
         return self
 
     def predict(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -484,59 +657,47 @@ class QuantileHonestyLayer:
 
 
 class VolatilityOnlyBaseline:
-    """Grok Fix-2: predicts expected barrier payoff / move probability using ONLY even volatility features."""
+    """v5.3 Audit Fix #4: Predicts direction-agnostic move probability `P(TP or SL within H)`
+    using ONLY even volatility features.
 
-    def __init__(self, alpha: float = 10.0) -> None:
-        self.alpha = alpha
+    Used strictly to audit whether a model's lift comes from pure volatility clustering
+    (predicting move rate) rather than genuine conditional directional edge `P(TP | move)`.
+    NEVER regresses on `-cost/sigma`.
+    """
+
+    def __init__(self, c_reg: float = 0.2) -> None:
+        self.c_reg = float(c_reg)
         self.vol_col_indices_: list[int] = []
-        self.reg_: Ridge | None = None
+        self.clf_: LogisticRegression | None = None
+        self.const_prob_: float = 0.5
 
     def fit(
         self,
         X: np.ndarray,
         feature_names: Sequence[str],
-        target_y: np.ndarray,
+        parity: np.ndarray,
+        moved_binary: np.ndarray,
         sample_weight: np.ndarray | None = None,
     ) -> "VolatilityOnlyBaseline":
+        # Strictly EVEN volatility/compression features only
         self.vol_col_indices_ = [
             i
             for i, name in enumerate(feature_names)
-            if any(k in name for k in ("vol_ratio", "bar_amp", "amp_expand", "ma_band_width", "ma_band_compress"))
+            if int(parity[i]) == 1
+            and any(k in name for k in ("vol_ratio", "bar_amp", "amp_expand", "ma_band_width", "ma_band_compress", "disp_concentration"))
         ]
         if not self.vol_col_indices_:
-            self.vol_col_indices_ = [0]
-        self.reg_ = Ridge(alpha=self.alpha)
-        self.reg_.fit(X[:, self.vol_col_indices_], target_y, sample_weight=sample_weight)
+            self.vol_col_indices_ = [i for i in range(len(feature_names)) if int(parity[i]) == 1][:1] or [0]
+        y = moved_binary.astype(np.int8)
+        self.const_prob_ = float(np.mean(y)) if y.size > 0 else 0.5
+        if np.unique(y).size < 2:
+            self.clf_ = None
+        else:
+            self.clf_ = LogisticRegression(C=self.c_reg, max_iter=200)
+            self.clf_.fit(X[:, self.vol_col_indices_], y, sample_weight=sample_weight)
         return self
 
-    def predict(self, X: np.ndarray) -> np.ndarray:
-        if self.reg_ is None:
-            raise RuntimeError("VolatilityOnlyBaseline not fitted")
-        return self.reg_.predict(X[:, self.vol_col_indices_])
-
-
-class MetaLabelingFilter:
-    """Meta-Labeling on an existing primary signal pool: predicts conditional success probability
-    so we can test whether dropping bottom-decile candidates improves net expectancy over
-    'take all' and 'random drop same fraction'.
-    """
-
-    def __init__(self, c_reg: float = 0.2, random_state: int = 42) -> None:
-        self.c_reg = c_reg
-        self.random_state = random_state
-        self.clf_: LogisticRegression | None = None
-
-    def fit(
-        self,
-        X_candidates: np.ndarray,
-        y_binary_win: np.ndarray,
-        sample_weight: np.ndarray | None = None,
-    ) -> "MetaLabelingFilter":
-        self.clf_ = LogisticRegression(C=self.c_reg, max_iter=300, random_state=self.random_state)
-        self.clf_.fit(X_candidates, y_binary_win.astype(np.int8), sample_weight=sample_weight)
-        return self
-
-    def predict_prob(self, X_candidates: np.ndarray) -> np.ndarray:
+    def predict_move_prob(self, X: np.ndarray) -> np.ndarray:
         if self.clf_ is None:
-            raise RuntimeError("MetaLabelingFilter not fitted")
-        return self.clf_.predict_proba(X_candidates)[:, 1]
+            return np.full(X.shape[0], self.const_prob_, dtype=np.float64)
+        return self.clf_.predict_proba(X[:, self.vol_col_indices_])[:, 1]

@@ -1,21 +1,19 @@
-"""Statistical verification gates (v5.2):
-- Dual-metric decomposition: move rate F_++F_- vs conditional directional win rate F_+/(F_++F_-),
-  same-timestamp flipped-direction contrast, pre-escape MAE, and 8-24 bar anti-retrace median.
-- Synchronized cross-instrument circular-shift permutation test (1,000-2,000 perms) with
-  post-seam masking of `L_max` bars (e.g., 168 on 30m/60m, 600 on 5m-15m) so long MAs are
-  never corrupted by circular wrap discontinuities.
-- Matched-volatility stratification (Mantel-Haenszel pooled directional odds/edge across
-  entry volatility tertiles, permitting voluntary flat/low-frequency behavior in Q3 while
-  requiring every main battleground tertile with >= 20% trade share to beat its matched
-  MA60 slope & flipped-direction baselines; v5.2 Patch-4).
-- Benjamini-Hochberg FDR multiple-testing control.
-- Cross-instrument robustness slices: all-15 median, ex-DCE.p (14-instrument) summary,
-  ex-Top2 symbols, and 5-sector leave-one-sector-out summaries.
+"""Statistical verification gates (v5.4 — Post-Re-Audit Hardened).
+
+Re-Audit Enhancements Applied (v5.4):
+- Shared-Trading-Day Synchronized Circular-Shift Permutation: When `symbol_timestamps` is passed
+  (standard across multi-symbol Step A/B runs), builds a unified calendar trading-day grid across
+  all instruments (grouping evening sessions >=18:00 with the next trading day) and shifts ALL
+  symbols by the EXACT same trading-day offset `d_shift`. Preserves exact same-day cross-symbol
+  macro correlation despite 2.3x bar-count differences between day-only (DCE.lh/CFFEX.IM) and
+  02:30 night-session (INE.sc) assets, with zero night-slot drop loss and zero `0.0` bias.
+  Falls back cleanly to pre-sliced fractional rolling when `symbol_timestamps` is omitted or
+  on single-day synthetic tests.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Sequence
+from typing import Any, Sequence
 
 import numpy as np
 
@@ -26,33 +24,36 @@ EPS = 1e-12
 
 @dataclass
 class EvaluationMetrics:
+    horizon: int
     n_signals: int
     n_clusters: int
     coverage: float
-    p_move: float                    # (n_tp + n_sl) / n_signals
-    p_dir_given_move: float          # n_tp / (n_tp + n_sl)
-    p_tp_all: float                  # n_tp / n_signals (includes timeouts in denominator!)
-    p_sl_all: float                  # n_sl / n_signals
-    timeout_rate: float              # n_timeout / n_signals
-    ambiguity_rate: float            # unresolved finest-bar dual-touch fraction
-    mean_net_1t: float               # realized net return (1t) incl. timeouts
-    mean_net_2t: float               # realized net return (2t)
-    mean_net_kinetic: float          # realized net return (kinetic slippage)
-    median_pre_escape_mae: float     # median adverse move before exit/TP
-    median_post_disp_8_24: float     # v5.2 Patch-5 anti-retrace check (>= 0 => ignition)
-    worst_5_net_1t_sum: float        # left-tail concentration audit
-    ex_top5pct_net_1t_sum: float     # right-tail removal audit
+    p_move: float
+    p_dir_given_move: float
+    p_tp_all: float
+    p_sl_all: float
+    timeout_rate: float
+    ambiguity_rate: float
+    mean_net_1t: float
+    mean_net_2t: float
+    mean_net_kinetic: float
+    median_pre_escape_mae: float
+    median_post_disp_8_24: float
+    worst_5_net_1t_sum: float
+    ex_top5pct_net_1t_sum: float
 
 
 def compute_signal_metrics(
     signal_dir: np.ndarray,
-    long_outcomes: "BarrierOutcomeTable",
-    short_outcomes: "BarrierOutcomeTable",
+    long_outcomes: Any,
+    short_outcomes: Any,
     *,
     eligible_mask: np.ndarray,
+    horizon: int | None = None,
     cluster_ids: np.ndarray | None = None,
 ) -> EvaluationMetrics:
-    """Compute full anti-cheat metrics (all-triggers denominator including timeouts)."""
+    """Compute anti-cheat metrics at exact `horizon` (all-triggers denominator including timeouts)."""
+    h_use = int(long_outcomes.max_horizon) if horizon is None else int(horizon)
     sig = np.asarray(signal_dir, dtype=np.int8)
     elig = np.asarray(eligible_mask, dtype=bool)
     n_elig = int(np.sum(elig))
@@ -61,6 +62,7 @@ def compute_signal_metrics(
     n_sig = int(idx.size)
     if n_sig == 0:
         return EvaluationMetrics(
+            horizon=h_use,
             n_signals=0,
             n_clusters=0,
             coverage=0.0,
@@ -80,11 +82,22 @@ def compute_signal_metrics(
         )
 
     is_long = sig[idx] == 1
-    ec = np.where(is_long, long_outcomes.event_code[idx], short_outcomes.event_code[idx])
+    if h_use in long_outcomes.event_code_by_h:
+        ec_l, ec_s = long_outcomes.event_code_by_h[h_use], short_outcomes.event_code_by_h[h_use]
+        n1_l, n1_s = long_outcomes.net_ret_1t_by_h[h_use], short_outcomes.net_ret_1t_by_h[h_use]
+        n2_l, n2_s = long_outcomes.net_ret_2t_by_h[h_use], short_outcomes.net_ret_2t_by_h[h_use]
+        nk_l, nk_s = long_outcomes.net_ret_kinetic_by_h[h_use], short_outcomes.net_ret_kinetic_by_h[h_use]
+    else:
+        ec_l, ec_s = long_outcomes.event_code, short_outcomes.event_code
+        n1_l, n1_s = long_outcomes.net_ret_1t_sigma, short_outcomes.net_ret_1t_sigma
+        n2_l, n2_s = long_outcomes.net_ret_2t_sigma, short_outcomes.net_ret_2t_sigma
+        nk_l, nk_s = long_outcomes.net_ret_kinetic_sigma, short_outcomes.net_ret_kinetic_sigma
+
+    ec = np.where(is_long, ec_l[idx], ec_s[idx])
     amb = np.where(is_long, long_outcomes.ambiguous_touch[idx], short_outcomes.ambiguous_touch[idx])
-    n1 = np.where(is_long, long_outcomes.net_ret_1t_sigma[idx], short_outcomes.net_ret_1t_sigma[idx])
-    n2 = np.where(is_long, long_outcomes.net_ret_2t_sigma[idx], short_outcomes.net_ret_2t_sigma[idx])
-    nk = np.where(is_long, long_outcomes.net_ret_kinetic_sigma[idx], short_outcomes.net_ret_kinetic_sigma[idx])
+    n1 = np.where(is_long, n1_l[idx], n1_s[idx])
+    n2 = np.where(is_long, n2_l[idx], n2_s[idx])
+    nk = np.where(is_long, nk_l[idx], nk_s[idx])
     pmae = np.where(is_long, long_outcomes.pre_escape_mae[idx], short_outcomes.pre_escape_mae[idx])
     pdisp = np.where(
         is_long, long_outcomes.post_escape_disp_8_24[idx], short_outcomes.post_escape_disp_8_24[idx]
@@ -105,6 +118,7 @@ def compute_signal_metrics(
     n_cl = int(np.unique(cluster_ids[idx]).size) if cluster_ids is not None else n_sig
 
     return EvaluationMetrics(
+        horizon=h_use,
         n_signals=n_sig,
         n_clusters=n_cl,
         coverage=float(n_sig) / float(max(1, n_elig)),
@@ -124,12 +138,7 @@ def compute_signal_metrics(
     )
 
 
-# ---------------------------------------------------------------------------
-# Benjamini-Hochberg FDR Multiple-Testing Correction
-# ---------------------------------------------------------------------------
-
 def benjamini_hochberg_fdr(p_values: Sequence[float]) -> np.ndarray:
-    """Return BH-adjusted q-values preserving input ordering."""
     p = np.asarray(p_values, dtype=np.float64)
     m = p.size
     if m == 0:
@@ -138,7 +147,6 @@ def benjamini_hochberg_fdr(p_values: Sequence[float]) -> np.ndarray:
     ranked = p[order]
     ranks = np.arange(1, m + 1, dtype=np.float64)
     q_ranked = ranked * float(m) / ranks
-    # Enforce monotonicity from right to left
     q_ranked = np.minimum.accumulate(q_ranked[::-1])[::-1]
     q_ranked = np.clip(q_ranked, 0.0, 1.0)
     q = np.empty(m, dtype=np.float64)
@@ -147,7 +155,7 @@ def benjamini_hochberg_fdr(p_values: Sequence[float]) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# Synchronized Circular-Shift Permutation with Seam Masking (v5.2 Fix-6)
+# Synchronized Circular-Shift Permutation (v5.3 Audit Fix #6)
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -156,8 +164,8 @@ class PermutationTestResult:
     null_mean: float
     null_std: float
     null_q95: float
-    p_value: float          # (1 + count(null >= obs)) / (1 + n_perms)
-    n_perms: int
+    p_value: float
+    n_perms_valid: int
     seam_mask_bars: int
 
 
@@ -167,84 +175,189 @@ def synchronized_circular_shift_test(
     symbol_short_returns: dict[str, np.ndarray],
     symbol_valid_masks: dict[str, np.ndarray],
     *,
-    seam_mask_bars: int,
+    symbol_timestamps: dict[str, np.ndarray] | None = None,
+    seam_mask_bars: int = 12,
     n_perms: int = 1000,
     seed: int = 20251203,
     min_shift_frac: float = 0.05,
 ) -> PermutationTestResult:
-    """Cross-instrument synchronized circular-shift permutation test with post-seam masking.
+    """Cross-instrument synchronized circular-shift permutation on valid evaluation slices only.
 
-    Preserves cross-instrument co-movement by applying a SHARED fractional shift `u in [min_shift_frac, 1 - min_shift_frac]`
-    across all instruments simultaneously (`shift_s = round(u * N_s)`), then masks out `seam_mask_bars`
-    post-seam bars on every instrument so long MAs across circular wrap boundaries never pollute the null.
-    Evaluates equal-weighted mean across instruments (prevents high-bar-count assets dominating).
+    v5.4 Enhancement:
+    - When `symbol_timestamps` is supplied and spans `>= 5` unique trading days, aligns all
+      symbols onto a shared calendar trading-day grid (`(ts + 6*3600) // 86400`) and applies one
+      shared integer day shift `d_shift` simultaneously across all symbols, masking `seam_mask_bars`
+      valid bars immediately past the wrap seam. Preserves exact same-day cross-symbol macro shocks
+      even when symbols have 2.3x different bar counts per day.
+    - When `symbol_timestamps` is None or `< 5` trading days (e.g. short single-day synthetic tests),
+      uses pre-sliced `vm == True` fractional rolling.
+    - NEVER injects `0.0` when a shifted symbol has zero active trades.
     """
     codes = sorted(symbol_signals.keys())
-    if not codes:
-        return PermutationTestResult(0.0, 0.0, 0.0, 0.0, 1.0, n_perms, seam_mask_bars)
+    sliced: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray | None]] = {}
+    for code in codes:
+        vm = np.asarray(symbol_valid_masks[code], dtype=bool)
+        if not np.any(vm):
+            continue
+        ts_v = (
+            np.asarray(symbol_timestamps[code], dtype=np.int64)[vm]
+            if (symbol_timestamps is not None and code in symbol_timestamps)
+            else None
+        )
+        sliced[code] = (
+            np.asarray(symbol_signals[code], dtype=np.int8)[vm],
+            np.asarray(symbol_long_returns[code], dtype=np.float64)[vm],
+            np.asarray(symbol_short_returns[code], dtype=np.float64)[vm],
+            ts_v,
+        )
 
-    def eval_stat(shift_frac: float | None) -> float:
-        per_sym = []
-        for code in codes:
-            sig = symbol_signals[code]
-            rl = symbol_long_returns[code]
-            rs = symbol_short_returns[code]
-            vm = symbol_valid_masks[code]
-            n = sig.shape[0]
+    if not sliced:
+        return PermutationTestResult(0.0, 0.0, 0.0, 0.0, 1.0, 0, seam_mask_bars)
+
+    # Check if shared trading-day calendar synchronization is applicable
+    use_day_grid = all(item[3] is not None for item in sliced.values())
+    grid_days: np.ndarray | None = None
+    day_blocks: dict[str, list[tuple[np.ndarray, np.ndarray, np.ndarray]]] = {}
+    if use_day_grid:
+        all_days_list = [np.unique((item[3] + 6 * 3600) // 86400) for item in sliced.values() if item[3] is not None]
+        grid_days = np.unique(np.concatenate(all_days_list)) if all_days_list else np.empty(0, dtype=np.int64)
+        if grid_days.size < 5:
+            use_day_grid = False
+        else:
+            n_days = int(grid_days.size)
+            empty_i8 = np.empty(0, dtype=np.int8)
+            empty_f64 = np.empty(0, dtype=np.float64)
+            for code, (sig_v, rl_v, rs_v, ts_v) in sliced.items():
+                assert ts_v is not None
+                d_idx = np.searchsorted(grid_days, (ts_v + 6 * 3600) // 86400)
+                blocks: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = [
+                    (empty_i8, empty_f64, empty_f64)
+                ] * n_days
+                # Group contiguous or unique day indices cleanly
+                uniq_d = np.unique(d_idx)
+                for ud in uniq_d:
+                    m_d = d_idx == ud
+                    blocks[int(ud)] = (sig_v[m_d], rl_v[m_d], rs_v[m_d])
+                day_blocks[code] = blocks
+
+    def eval_stat_day_grid(d_shift: int | None) -> float:
+        assert grid_days is not None
+        n_days = int(grid_days.size)
+        per_sym: list[float] = []
+        mask_len = max(0, int(seam_mask_bars))
+        for code, blocks in day_blocks.items():
+            sym_rets: list[np.ndarray] = []
+            seam_rem = mask_len if d_shift is not None else 0
+            # Start scanning from wrap seam `d_shift` forward so `seam_mask_bars` drops exact post-seam bars
+            start_d = 0 if d_shift is None else int(d_shift)
+            for step_d in range(n_days):
+                dst_d = (start_d + step_d) % n_days
+                src_d = dst_d if d_shift is None else (dst_d - d_shift) % n_days
+                sig_s = blocks[src_d][0]
+                _, rl_d, rs_d = blocks[dst_d]
+                m = min(sig_s.size, rl_d.size)
+                if m == 0:
+                    continue
+                if seam_rem > 0:
+                    if m <= seam_rem:
+                        seam_rem -= m
+                        continue
+                    skip = seam_rem
+                    seam_rem = 0
+                else:
+                    skip = 0
+                ss = sig_s[skip:m]
+                act = ss != 0
+                if not np.any(act):
+                    continue
+                rets = np.where(ss[act] == 1, rl_d[skip:m][act], rs_d[skip:m][act])
+                fin = rets[np.isfinite(rets)]
+                if fin.size > 0:
+                    sym_rets.append(fin)
+            if sym_rets:
+                per_sym.append(float(np.mean(np.concatenate(sym_rets))))
+        return float(np.mean(per_sym)) if per_sym else np.nan
+
+    def eval_stat_frac(shift_frac: float | None) -> float:
+        per_sym: list[float] = []
+        for code, (sig_v, rl_v, rs_v, _) in sliced.items():
+            n = sig_v.shape[0]
             if n == 0:
                 continue
             if shift_frac is None:
-                sig_s = sig
-                mask_s = vm
+                sig_s = sig_v
+                keep = np.ones(n, dtype=bool)
             else:
                 k = int(round(shift_frac * n)) % n
                 if k == 0:
                     k = max(1, int(min_shift_frac * n))
-                sig_s = np.roll(sig, k)
-                # Mask `seam_mask_bars` bars starting at circular wrap seam `k`
-                mask_s = vm.copy()
-                seam_end = min(n, k + seam_mask_bars)
-                mask_s[k:seam_end] = False
-                if k + seam_mask_bars > n:
-                    mask_s[: (k + seam_mask_bars) - n] = False
+                sig_s = np.roll(sig_v, k)
+                keep = np.ones(n, dtype=bool)
+                mask_len = min(n, max(0, int(seam_mask_bars)))
+                if mask_len > 0:
+                    end_m = min(n, k + mask_len)
+                    keep[k:end_m] = False
+                    if k + mask_len > n:
+                        keep[: (k + mask_len) - n] = False
 
-            act = mask_s & (sig_s != 0)
+            act = keep & (sig_s != 0)
             if not np.any(act):
-                per_sym.append(0.0)
+                # CRITICAL FIX: NEVER append 0.0 (would inflate negative-mean friction null!)
                 continue
-            rets = np.where(sig_s[act] == 1, rl[act], rs[act])
+            rets = np.where(sig_s[act] == 1, rl_v[act], rs_v[act])
             fin = rets[np.isfinite(rets)]
-            per_sym.append(float(np.mean(fin)) if fin.size > 0 else 0.0)
-        return float(np.mean(per_sym)) if per_sym else 0.0
+            if fin.size > 0:
+                per_sym.append(float(np.mean(fin)))
+        return float(np.mean(per_sym)) if per_sym else np.nan
 
-    obs = eval_stat(None)
+    obs = eval_stat_day_grid(None) if use_day_grid else eval_stat_frac(None)
+    if not np.isfinite(obs):
+        return PermutationTestResult(0.0, 0.0, 0.0, 0.0, 1.0, 0, seam_mask_bars)
+
     rng = np.random.default_rng(seed)
-    null_stats = np.empty(n_perms, dtype=np.float64)
-    for b in range(n_perms):
-        u = float(rng.uniform(min_shift_frac, 1.0 - min_shift_frac))
-        null_stats[b] = eval_stat(u)
+    null_vals: list[float] = []
+    if use_day_grid:
+        assert grid_days is not None
+        n_days = int(grid_days.size)
+        d_min = max(1, int(round(min_shift_frac * n_days)))
+        d_max = max(d_min, n_days - d_min)
+        for _ in range(n_perms):
+            d_shift = int(rng.integers(d_min, d_max + 1))
+            v = eval_stat_day_grid(d_shift)
+            if np.isfinite(v):
+                null_vals.append(v)
+    else:
+        for _ in range(n_perms):
+            u = float(rng.uniform(min_shift_frac, 1.0 - min_shift_frac))
+            v = eval_stat_frac(u)
+            if np.isfinite(v):
+                null_vals.append(v)
 
-    p_val = float(1 + np.sum(null_stats >= obs)) / float(1 + n_perms)
+    if not null_vals:
+        return PermutationTestResult(obs, 0.0, 0.0, 0.0, 1.0, 0, seam_mask_bars)
+
+    null_arr = np.asarray(null_vals, dtype=np.float64)
+    p_val = float(1 + np.sum(null_arr >= obs)) / float(1 + null_arr.size)
     return PermutationTestResult(
-        observed_stat=obs,
-        null_mean=float(np.mean(null_stats)),
-        null_std=float(np.std(null_stats)),
-        null_q95=float(np.quantile(null_stats, 0.95)),
+        observed_stat=float(obs),
+        null_mean=float(np.mean(null_arr)),
+        null_std=float(np.std(null_arr)),
+        null_q95=float(np.quantile(null_arr, 0.95)),
         p_value=p_val,
-        n_perms=n_perms,
+        n_perms_valid=int(null_arr.size),
         seam_mask_bars=seam_mask_bars,
     )
 
 
 # ---------------------------------------------------------------------------
-# Matched-Volatility Stratification (Mantel-Haenszel, v5.2 Patch-4)
+# Per-Symbol Causal Matched-Volatility Stratification (v5.3 Audit Fix #6)
 # ---------------------------------------------------------------------------
 
 @dataclass
 class VolatilityStratumReport:
-    tertile: int                # 0=low(Q1), 1=mid(Q2), 2=high(Q3)
+    tertile: int
     trade_share: float
-    is_main_battleground: bool  # trade_share >= 0.20
+    is_main_battleground: bool
     n_trades: int
     model_mean_net_1t: float
     baseline_mean_net_1t: float
@@ -255,13 +368,13 @@ class VolatilityStratumReport:
 @dataclass
 class StratifiedVolatilityAudit:
     strata: list[VolatilityStratumReport]
-    mh_pooled_excess_net_1t: float   # Mantel-Haenszel harmonic-weighted excess over baseline
-    mh_pooled_flipped_excess: float  # excess over same-timestamp flipped direction
+    mh_pooled_excess_net_1t: float
+    mh_pooled_flipped_excess: float
     all_main_strata_pass: bool
 
 
 def evaluate_matched_volatility_stratification(
-    entry_vol: np.ndarray,
+    causal_vol_pct: np.ndarray,
     model_signal: np.ndarray,
     baseline_signal: np.ndarray,
     long_net_1t: np.ndarray,
@@ -270,22 +383,21 @@ def evaluate_matched_volatility_stratification(
     *,
     main_share_threshold: float = 0.20,
 ) -> StratifiedVolatilityAudit:
-    """v5.2 Patch-4: Matched-volatility tertile audit preventing Q3 false-rejection.
+    """Matched-volatility tertile audit using PER-SYMBOL CAUSAL volatility percentiles in [0, 1].
 
-    Allows the model to stay flat/low-frequency in Q3 climax volatility; requires every
-    main battleground tertile (trade_share >= 20%) to independently beat BOTH the matched-tertile
-    baseline (e.g., MA60 slope) AND same-timestamp flipped-direction contrast, and reports
-    Mantel-Haenszel inverse-variance/harmonic weighted pooled excess across strata.
+    v5.3 Audit Fix #6:
+    Cuts strictly on fixed causal tertile boundaries `[0, 1/3)`, `[1/3, 2/3)`, `[2/3, 1]` of
+    each instrument's own trailing volatility rank (`FeatureFrame.causal_vol_pct`). Zero cross-symbol
+    beta mixing (high-vol SC vs low-vol SP) and zero future-month quantile leakage.
     """
-    elig = np.asarray(eligible_mask, dtype=bool) & np.isfinite(entry_vol)
-    vols_e = entry_vol[elig]
-    if vols_e.size < 30:
+    vp = np.asarray(causal_vol_pct, dtype=np.float64)
+    elig = np.asarray(eligible_mask, dtype=bool) & np.isfinite(vp)
+    if int(np.sum(elig)) < 30:
         return StratifiedVolatilityAudit([], 0.0, 0.0, False)
 
-    q33, q67 = np.quantile(vols_e, [1.0 / 3.0, 2.0 / 3.0])
-    bins = np.zeros(entry_vol.shape[0], dtype=np.int8)
-    bins[entry_vol > q33] = 1
-    bins[entry_vol > q67] = 2
+    bins = np.zeros(vp.shape[0], dtype=np.int8)
+    bins[vp >= (1.0 / 3.0)] = 1
+    bins[vp >= (2.0 / 3.0)] = 2
 
     total_model_trades = int(np.sum(elig & (model_signal != 0)))
     reports: list[VolatilityStratumReport] = []
@@ -315,7 +427,6 @@ def evaluate_matched_volatility_stratification(
         if is_main and not beats:
             all_main_pass = False
 
-        # Mantel-Haenszel harmonic weight n_m * n_b / (n_m + n_b)
         if n_m > 0 and n_b > 0:
             w_mh = float(n_m * n_b) / float(n_m + n_b)
             mh_num_base += w_mh * (m_mean - b_mean)
@@ -348,15 +459,10 @@ def evaluate_matched_volatility_stratification(
     )
 
 
-# ---------------------------------------------------------------------------
-# Cross-Instrument & Sector Robustness Summary (Incl. ex-DCE.p 14-Symbol Slice)
-# ---------------------------------------------------------------------------
-
 def summarize_cross_symbol_robustness(
     per_symbol_net_1t: dict[str, float],
     per_symbol_sector: dict[str, str],
 ) -> dict[str, object]:
-    """Report all-15 median/positive count, ex-DCE.p (14-symbol) slice, ex-Top2, and 5-sector LOO."""
     items = [(normalize_code(k), float(v)) for k, v in per_symbol_net_1t.items() if np.isfinite(v)]
     if not items:
         return {

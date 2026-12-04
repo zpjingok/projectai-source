@@ -1,36 +1,26 @@
-"""Read-Only Forward Ledger Four-Quadrant X-Ray Diagnostics (v5.2 Patch-6).
+"""Read-Only Forward Ledger Four-Quadrant X-Ray Diagnostics (v5.4 — Post-Re-Audit Hardened).
 
-Hard Safety Locks:
-1. Strictly READ-ONLY: never modifies any ledger, strategy config, or model parameter.
-2. Physical Val_Pre2025 Isolation Lock: explicitly filters `is_forward == True` AND
-   `signal_time >= max(DESIGN_2025_START_TS, strategy_freeze_ts)`. All non-forward / pre-2025
-   backfilled entries (such as the 755 historical backfill records inside incubator JSONs)
-   are hard-blocked and counted in `blocked_non_forward_count`.
-3. Dual-Scale Four-Quadrant Diagnostics (Patch-6):
-   - Unified slow-vol scale (`sigma_60`): fair horizontal comparison of entry quality across
-     all shadow + incubator tracks regardless of stop width.
-   - Native track initial-risk scale (`R0`): vertical audit of exit capture efficiency.
-4. Paired Same-Path Exit Replay (Codex): compares realized forward R against frozen simple
-   exits replayed on the EXACT same entry fills and market path before claiming "bad exit".
+Re-Audit Fixes Applied (v5.4):
+- [CE-4] Explicit Timestamp Anchor (`ts_anchor: "open" | "close"`): Eliminates ambiguous
+  open-first fallback in `_match_signal_bar_index` where `close_ts[i] == open_ts[i+1]` hijacked
+  bar-close timestamps onto bar `i + 1` and skipped the first post-entry stop-out bar.
+  Incubator JSON records explicitly use `ts_anchor="open"` (matching `core_v1` `bar["time"]`),
+  and callers passing bar-close timestamps must declare `ts_anchor="close"`.
 """
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Callable, Sequence
 
 import numpy as np
 
-from .data_guard import (
-    DESIGN_2025_START_TS,
-    OHLCVSeries,
-    normalize_code,
-)
+from e08_backtest.core_v1.timeline import epoch_shanghai_wall_clock
+
+from .data_guard import DESIGN_2025_START_TS, OHLCVSeries, normalize_code
 from .exit_learner import FrozenEntry, evaluate_fixed_exit_menu
 from .features import ROBUST_VOL_WINDOW
-
-EPS = 1e-12
 
 
 @dataclass(frozen=True)
@@ -39,13 +29,18 @@ class ForwardTradeInput:
     strategy_id: str
     symbol: str
     timeframe: str
-    direction: int             # +1 long, -1 short
-    signal_ts: int             # bar open/signal timestamp
+    direction: int
+    signal_ts: int
     entry_price: float
     initial_stop: float
     realized_r: float
     is_forward: bool
-    status: str                # 'closed' | 'open'
+    status: str
+    ts_anchor: str = "open"  # Explicit: "open" (matches series.open_ts) or "close" (matches series.close_ts)
+
+    def __post_init__(self) -> None:
+        if self.ts_anchor not in ("open", "close"):
+            raise ValueError(f"ts_anchor must be 'open' or 'close', got {self.ts_anchor!r}")
 
 
 @dataclass
@@ -55,18 +50,17 @@ class ForwardTradeXRay:
     symbol: str
     timeframe: str
     direction: int
+    matched_bar_idx: int
     realized_r: float
-    # Unified slow-vol scale (sigma_60) -> cross-track fair entry comparison
     mfe_5_sig60: float
     mae_3_sig60: float
     pre_mae_5_sig60: float
     mfe_12_sig60: float
     mae_12_sig60: float
-    # Native track R0 scale -> exit capture efficiency
     mfe_12_r0: float
     mae_12_r0: float
     capture_eff_r0: float
-    quadrant: str  # 'Q1_good_entry_bad_exit' | 'Q2_adverse_entry' | 'Q3_dead_water' | 'Q4_healthy_capture' | 'Q0_mixed'
+    quadrant: str
 
 
 def filter_strict_forward_records(
@@ -87,7 +81,7 @@ def filter_strict_forward_records(
     for r in records:
         if not r.is_forward:
             stats["blocked_non_forward"] += 1
-            if r.signal_ts < DESIGN_2025_START_TS:
+            if int(r.signal_ts) < floor_ts:
                 stats["blocked_pre_2025_or_pre_freeze"] += 1
             continue
         if int(r.signal_ts) < floor_ts:
@@ -105,10 +99,16 @@ def parse_incubator_json_guarded(
     json_path: Path,
     *,
     min_freeze_ts: int = DESIGN_2025_START_TS,
+    ts_anchor: str = "open",
 ) -> tuple[list[ForwardTradeInput], dict[str, int]]:
-    """Parse one incubator state JSON with hard physical forward-only filter."""
     raw = json.loads(json_path.read_text(encoding="utf-8"))
     strat_id = str(raw.get("strategy_id", json_path.stem))
+    eff_freeze_ts = int(min_freeze_ts)
+    start_date = raw.get("start_date")
+    if isinstance(start_date, str) and len(start_date.strip()) >= 10:
+        sd_ts = int(epoch_shanghai_wall_clock(f"{start_date.strip()[:10]} 00:00:00"))
+        eff_freeze_ts = max(eff_freeze_ts, sd_ts)
+
     parsed: list[ForwardTradeInput] = []
     for sig in raw.get("signals", []):
         if sig.get("signal_kind") != "entry":
@@ -122,8 +122,6 @@ def parse_incubator_json_guarded(
         if d == 0:
             continue
         r_val = res.get("R")
-        if r_val is None:
-            r_val = 0.0
         parsed.append(
             ForwardTradeInput(
                 trade_id=str(sig.get("id", "")),
@@ -134,12 +132,13 @@ def parse_incubator_json_guarded(
                 signal_ts=int(sig.get("signal_time", 0)),
                 entry_price=float(entry["price"]),
                 initial_stop=float(entry["stop0"]),
-                realized_r=float(r_val),
+                realized_r=float(0.0 if r_val is None else r_val),
                 is_forward=bool(sig.get("is_forward", False)),
                 status=str(res.get("status", "open")),
+                ts_anchor=ts_anchor,
             )
         )
-    return filter_strict_forward_records(parsed, min_freeze_ts=min_freeze_ts)
+    return filter_strict_forward_records(parsed, min_freeze_ts=eff_freeze_ts)
 
 
 def classify_four_quadrant(
@@ -151,7 +150,6 @@ def classify_four_quadrant(
     mae_12_sig60: float,
     realized_r: float,
 ) -> str:
-    """Gemini Exp 1 four-quadrant classification on unified slow-vol scale."""
     if mfe_5_sig60 >= 0.80 and pre_mae_5_sig60 < 0.35 and realized_r <= 0.0:
         return "Q1_good_entry_bad_exit"
     if mae_3_sig60 >= 0.60 and mfe_3_sig60 < 0.20 and realized_r < 0.0:
@@ -164,7 +162,6 @@ def classify_four_quadrant(
 
 
 def _compute_causal_sigma60_price(series: OHLCVSeries) -> np.ndarray:
-    """Strictly causal 60-bar median log True Range converted to price units."""
     h = np.log(series.high)
     l = np.log(series.low)
     c = np.log(series.close)
@@ -181,12 +178,34 @@ def _compute_causal_sigma60_price(series: OHLCVSeries) -> np.ndarray:
     return sig_log * series.close
 
 
+def _match_signal_bar_index(
+    series: OHLCVSeries,
+    signal_ts: int,
+    *,
+    ts_anchor: str = "open",
+) -> int | None:
+    """Strictly match `signal_ts` on the declared anchor array (`open_ts` OR `close_ts`, NEVER ambiguous fallback)."""
+    if ts_anchor == "open":
+        arr = series.open_ts
+    elif ts_anchor == "close":
+        arr = series.close_ts
+    else:
+        raise ValueError(f"ts_anchor must be 'open' or 'close', got {ts_anchor!r}")
+    idx = int(np.searchsorted(arr, int(signal_ts), side="left"))
+    if idx < series.n and int(arr[idx]) == int(signal_ts):
+        return idx
+    return None
+
+
 def analyze_forward_trades_on_series(
     trades: Sequence[ForwardTradeInput],
     series_provider: Callable[[str, str], OHLCVSeries | None],
+    *,
+    min_freeze_ts: int = DESIGN_2025_START_TS,
+    include_trade_details: bool = False,
 ) -> dict[str, Any]:
-    """Run dual-scale four-quadrant audit + paired same-path simple-exit replay on closed forward trades."""
-    clean_trades, lock_stats = filter_strict_forward_records(trades)
+    """Dual-scale four-quadrant audit + paired same-path simple-exit replay (v5.4)."""
+    clean_trades, lock_stats = filter_strict_forward_records(trades, min_freeze_ts=min_freeze_ts)
 
     by_key: dict[tuple[str, str], list[ForwardTradeInput]] = {}
     for tr in clean_trades:
@@ -206,11 +225,8 @@ def analyze_forward_trades_on_series(
         frozen_entries: list[FrozenEntry] = []
 
         for tr in grp:
-            idx = int(np.searchsorted(series.open_ts, tr.signal_ts, side="left"))
-            if idx >= series.n or int(series.open_ts[idx]) != int(tr.signal_ts):
-                missing_path_count += 1
-                continue
-            if idx + 12 >= series.n or not np.isfinite(sig60_arr[idx]):
+            idx = _match_signal_bar_index(series, tr.signal_ts, ts_anchor=tr.ts_anchor)
+            if idx is None or idx + 12 >= series.n or not np.isfinite(sig60_arr[idx]):
                 missing_path_count += 1
                 continue
 
@@ -223,19 +239,18 @@ def analyze_forward_trades_on_series(
             best_fav_5 = 0.0
             for step in range(1, 13):
                 j = idx + step
-                fav = (series.high[j] - ep) if d == 1 else (ep - series.low[j])
-                adv = (ep - series.low[j]) if d == 1 else (series.high[j] - ep)
-                fav = max(0.0, float(fav))
-                adv = max(0.0, float(adv))
+                fav = max(0.0, float((series.high[j] - ep) if d == 1 else (ep - series.low[j])))
+                adv = max(0.0, float((ep - series.low[j]) if d == 1 else (series.high[j] - ep)))
                 if step <= 3:
                     mfe_3 = max(mfe_3, fav)
                     mae_3 = max(mae_3, adv)
                 if step <= 5:
+                    # v5.3 Audit Fix #10: Pessimistic intra-bar order -> count adverse excursion FIRST!
+                    mae_5 = max(mae_5, adv)
                     if fav > best_fav_5:
                         best_fav_5 = fav
                         pre_mae_5 = mae_5
                     mfe_5 = max(mfe_5, fav)
-                    mae_5 = max(mae_5, adv)
                 mfe_12 = max(mfe_12, fav)
                 mae_12 = max(mae_12, adv)
 
@@ -256,6 +271,7 @@ def analyze_forward_trades_on_series(
                     symbol=code,
                     timeframe=tf,
                     direction=d,
+                    matched_bar_idx=idx,
                     realized_r=tr.realized_r,
                     mfe_5_sig60=mfe_5 / s60,
                     mae_3_sig60=mae_3 / s60,
@@ -293,18 +309,18 @@ def analyze_forward_trades_on_series(
     for x in xrays:
         quad_counts[x.quadrant] = quad_counts.get(x.quadrant, 0) + 1
 
-    realized_total_r = float(sum(x.realized_r for x in xrays))
-    paired_replay_summary = {
-        ename: float(sum(vals)) for ename, vals in paired_exit_totals.items()
-    }
-
-    return {
+    out: dict[str, Any] = {
         "lock_stats": lock_stats,
         "analyzed_count": len(xrays),
         "missing_path_count": missing_path_count,
         "quadrant_counts": quad_counts,
-        "realized_total_r": realized_total_r,
-        "paired_same_path_exit_replay_1t_r": paired_replay_summary,
+        "realized_total_r": float(sum(x.realized_r for x in xrays)),
+        "paired_same_path_exit_replay_1t_r": {
+            ename: float(sum(vals)) for ename, vals in paired_exit_totals.items()
+        },
         "median_mfe_5_sig60": float(np.median([x.mfe_5_sig60 for x in xrays])) if xrays else 0.0,
         "median_capture_eff_r0": float(np.median([x.capture_eff_r0 for x in xrays])) if xrays else 0.0,
     }
+    if include_trade_details:
+        out["trade_details"] = [asdict(x) for x in xrays]
+    return out

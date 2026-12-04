@@ -1,31 +1,27 @@
-"""Competing-risks fast-escape label engine, sub-bar (1m/5m) dual-touch resolver,
-limit-lock execution rules, sample uniqueness weighting, and event-cluster dedup.
+"""Competing-risks fast-escape label engine in exact log-price space (v5.4).
 
-Strictly implements v5.2 fixes:
-- Primary targets: symmetric 1:1 barrier (separates move vs direction) & 1.5:0.75 burst.
-  Narrow 0.6-0.8:1 is strictly diagnostic-only (`is_primary=False`).
-- Timeout / censored bars NEVER dropped from denominator: always settled at expiry close
-  with full round-trip friction for realized expectation, AND preserved as right-censored
-  events for discrete-time competing-risks likelihood.
-- Fixes Run 282 gap-past-TP bug: if bar opens past TP, fills at open as TP win; if bar
-  opens past SL, fills at open with full real gap slippage.
-- Dual-touch inside a bar: descends to `sub_series` (1m/5m) when provided; unresolved
-  finest-bar dual-touch deterministically defaults to WORST-CASE (SL first) and records
-  exact ambiguity rate plus optimistic upper bound.
-- Limit-lock (high == low): blocks entry fills on locked bars and defers trapped stops
-  to the first subsequent unlocked bar with extra penalty slippage.
-- Training labels ALWAYS use pure continuous paths (zero calendar/session-break leak);
-  D-75 order-time-known major-break close-out is evaluated strictly in a separate
-  risk-control comparison function.
+Re-Audit Fixes Applied (v5.4):
+- [CE-3]: `next_open` entry blocks ALL consecutive same-direction one-word limit-locked bars
+  using signed `series.limit_lock_dir[i + 1] == direction` (not `o[i+1] > c[i]`).
+- [CE-5]: `_resolve_dual_touch_subbar` defers adverse sub-bar limit locks INSIDE remaining
+  sub-bars of the same parent bar FIRST, only deferring to future parent bars if still locked
+  through parent-bar end; timeout exits (`code == 0`) and D-75 forced flats also check adverse
+  limit locks (`limit_lock_dir == -direction`) so trapped longs/shorts never get ideal fills.
+- [CE-7]: Stores strictly horizon-isolated `gross_ret_by_h`, `hold_bars_by_h`,
+  `outcome_end_ts_by_h`, and `limit_deferred_by_h` for every `h in (3, 5, 8, 12)` so
+  `select_first_trigger_mask` and horizon-specific timeout regressors never leak future `H=12`
+  bars into `h=3, 5, 8`.
+- Mirror-Symmetry Note: Features and gross log-space barrier outcomes are strictly invariant
+  under `P' = anchor^2 / P` (< 1e-11), and same-bar long/short friction is identical; real
+  exchange RMB `tick` costs scale inversely with price under global synthetic inversion.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
 
 import numpy as np
 
-from .data_guard import OHLCVSeries, compute_bars_to_major_break
+from .data_guard import OHLCVSeries, compute_bars_and_ts_to_major_break
 
 HORIZONS: tuple[int, ...] = (3, 5, 8, 12)
 MAX_HORIZON: int = 12
@@ -48,44 +44,57 @@ BARRIER_DIAG_075_1 = BarrierSpec(name="diag_075_1", tp_mult=0.75, sl_mult=1.0, i
 
 @dataclass
 class BarrierOutcomeTable:
-    """Complete per-bar competing-risks & continuous path metrics for one direction (+1 or -1)."""
+    """Complete per-bar log-symmetric competing-risks & multi-horizon outcomes."""
 
-    direction: int                  # +1 long, -1 short
+    direction: int
     barrier: BarrierSpec
-    entry_mode: str                 # 'signal_close' or 'next_open'
+    entry_mode: str
     max_horizon: int
+    horizons: tuple[int, ...]
     n: int
 
     # Entry metadata
-    fillable: np.ndarray            # bool: entry valid (post-warmup, sufficient future, not limit-locked)
-    entry_price: np.ndarray         # float64
-    sigma_price: np.ndarray         # float64 (frozen at decision bar t)
-    signal_bar_consumed: np.ndarray # float64: directed signal bar body / sigma_price
-    kinetic_slip_price: np.ndarray  # float64: state-coupled slippage in price units
+    fillable: np.ndarray
+    entry_price: np.ndarray
+    sigma_log: np.ndarray
+    cost_1t_sigma: np.ndarray          # per-bar exact friction (cost_1t_price / ep) / sigma_log
+    signal_bar_consumed: np.ndarray
+    kinetic_slip_price: np.ndarray
 
-    # Competing-risks outcomes (pessimistic worst-case on unresolved dual-touch)
-    event_code: np.ndarray          # int8: +1 TP first, -1 SL first, 0 right-censored at max_horizon
-    event_step: np.ndarray          # int16: 1..max_horizon
-    optimistic_code: np.ndarray     # int8: optimistic bound on unresolved dual-touch
-    ambiguous_touch: np.ndarray     # bool: unresolved dual-touch inside finest bar
-    subbar_resolved: np.ndarray     # bool: dual-touch resolved via 1m/5m sub-series
-    limit_deferred_exit: np.ndarray # bool: stop exit deferred due to limit-lock bar
-    outcome_end_ts: np.ndarray      # int64: close_ts of exit/censoring bar (for fold purging)
+    # Competing-risks outcomes through max_horizon (worst-case on unresolved dual-touch)
+    event_code: np.ndarray             # int8: +1 TP, -1 SL, 0 right-censored at max_horizon
+    event_step: np.ndarray             # int16: 1..max_horizon (for competing-risks expansion)
+    hold_bars: np.ndarray              # int16: true bars held (includes limit-lock deferrals!)
+    optimistic_code: np.ndarray
+    ambiguous_touch: np.ndarray
+    subbar_resolved: np.ndarray
+    limit_deferred_exit: np.ndarray
+    outcome_end_ts: np.ndarray
 
-    # Realized net returns in sigma_price units (ALL fillable trades incl. timeouts!)
-    gross_ret_sigma: np.ndarray     # float64
-    net_ret_1t_sigma: np.ndarray    # float64
-    net_ret_2t_sigma: np.ndarray    # float64
-    net_ret_3t_sigma: np.ndarray    # float64
-    net_ret_kinetic_sigma: np.ndarray  # float64
+    # Realized log-space returns in sigma_log units at max_horizon
+    gross_ret_sigma: np.ndarray
+    net_ret_1t_sigma: np.ndarray
+    net_ret_2t_sigma: np.ndarray
+    net_ret_3t_sigma: np.ndarray
+    net_ret_kinetic_sigma: np.ndarray
 
-    # Path quality & honest diagnostics
-    pre_escape_mae: np.ndarray      # float64 (>= 0): max adverse move BEFORE exit/TP touch (sigma units)
-    mfe_max_h: np.ndarray           # float64 (>= 0): max favorable excursion within max_horizon (sigma)
-    mae_max_h: np.ndarray           # float64 (>= 0): max adverse excursion within max_horizon (sigma)
-    time_disc_utility: np.ndarray   # float64: smooth time-discounted utility (Gemini)
-    post_escape_disp_8_24: np.ndarray  # float64: directional close[t+24]-close[t+8] / sigma (Patch-5)
-    uniqueness_weight: np.ndarray   # float64: Lopez de Prado sample uniqueness weight
+    # Aligned per-horizon outcomes for h in (3, 5, 8, 12) (Audit #3 + v5.4 [CE-7])
+    event_code_by_h: dict[int, np.ndarray]
+    gross_ret_by_h: dict[int, np.ndarray]
+    net_ret_1t_by_h: dict[int, np.ndarray]
+    net_ret_2t_by_h: dict[int, np.ndarray]
+    net_ret_kinetic_by_h: dict[int, np.ndarray]
+    hold_bars_by_h: dict[int, np.ndarray]
+    outcome_end_ts_by_h: dict[int, np.ndarray]
+    limit_deferred_by_h: dict[int, np.ndarray]
+
+    # Path diagnostics
+    pre_escape_mae: np.ndarray
+    mfe_max_h: np.ndarray
+    mae_max_h: np.ndarray
+    time_disc_utility: np.ndarray
+    post_escape_disp_8_24: np.ndarray
+    uniqueness_weight: np.ndarray
 
 
 def _compute_kinetic_slippage_price(
@@ -93,24 +102,26 @@ def _compute_kinetic_slippage_price(
     direction: int,
     alpha: float = 1.5,
 ) -> np.ndarray:
-    """Gemini Exp 2: kinetic penalty slippage when signal bar closes in extreme 15% of range."""
-    rng = series.high - series.low
+    """Log-space symmetric kinetic penalty slippage when signal bar closes in extreme 15% of log range."""
+    lh = np.log(series.high)
+    ll = np.log(series.low)
+    lc = np.log(series.close)
+    rng_log = lh - ll
     n = series.n
-    # Causal 60-bar median range
     med_rng = np.full(n, np.nan, dtype=np.float64)
     for i in range(n):
         lo = max(0, i - 59)
-        med_rng[i] = float(np.median(rng[lo : i + 1]))
-    med_rng = np.maximum(med_rng, series.cost_spec.tick)
+        med_rng[i] = float(np.median(rng_log[lo : i + 1]))
+    med_rng = np.maximum(med_rng, 1e-8)
 
-    rng_safe = np.maximum(rng, 1e-12)
+    rng_safe = np.maximum(rng_log, 1e-12)
     if direction == 1:
-        extreme = (series.high - series.close) <= 0.15 * rng_safe
+        extreme = (lh - lc) <= 0.15 * rng_safe
     else:
-        extreme = (series.close - series.low) <= 0.15 * rng_safe
-    extreme = extreme & (rng > 1e-12)
+        extreme = (lc - ll) <= 0.15 * rng_safe
+    extreme = extreme & (rng_log > 1e-12)
 
-    mult = 1.0 + alpha * np.where(extreme, np.clip(rng / med_rng, 0.0, 4.0), 0.0)
+    mult = 1.0 + alpha * np.where(extreme, np.clip(rng_log / med_rng, 0.0, 4.0), 0.0)
     return series.cost_spec.roundtrip_cost_price(slippage_ticks=0.0) + mult * series.cost_spec.tick
 
 
@@ -121,121 +132,155 @@ def _resolve_dual_touch_subbar(
     direction: int,
     tp_price: float,
     sl_price: float,
-) -> tuple[int, bool]:
+    *,
+    limit_lock_penalty_ticks: float = 2.0,
+) -> tuple[int, bool, float, bool, bool]:
     """Walk sub-bars inside `[bar_open_ts, bar_close_ts)` to resolve intra-bar TP vs SL order.
 
-    Returns `(outcome_code, resolved_cleanly)`:
-    - outcome_code: +1 (TP first), -1 (SL first)
-    - resolved_cleanly: True if sub-bars unambiguously separated touch order; False if still ambiguous.
+    v5.4 [CE-5]:
+    Returns `(outcome_code, resolved_cleanly, fill_price, still_locked_at_bar_end, was_deferred)`:
+    - On sub-bar adverse limit lock (`sub_lock_dir == -direction`), searches REMAINING sub-bars
+      inside the SAME parent bar `[k+1, hi_idx)` for the first unlocked sub-bar open FIRST;
+      only sets `still_locked_at_bar_end=True` (triggering parent-bar deferral) if the board
+      remains locked through the end of the parent bar.
     """
     lo_idx = int(np.searchsorted(sub_series.open_ts, bar_open_ts, side="left"))
     hi_idx = int(np.searchsorted(sub_series.open_ts, bar_close_ts, side="left"))
     if hi_idx <= lo_idx:
-        return -1, False
+        return -1, False, sl_price, False, False
+
+    sub_ld = (
+        sub_series.limit_lock_dir
+        if sub_series.limit_lock_dir is not None
+        else np.zeros(sub_series.n, dtype=np.int8)
+    )
+    tick = sub_series.cost_spec.tick
+
+    def _defer_within_parent(k_start: int, fallback_p: float) -> tuple[float, bool]:
+        for k2 in range(k_start + 1, hi_idx):
+            if int(sub_ld[k2]) != -direction:
+                fp = float(sub_series.open[k2]) - direction * limit_lock_penalty_ticks * tick
+                return max(tick, fp), False
+        return fallback_p, True
 
     for k in range(lo_idx, hi_idx):
         o = float(sub_series.open[k])
         h = float(sub_series.high[k])
         l = float(sub_series.low[k])
+        adv_lk = int(sub_ld[k]) == -direction
         if direction == 1:
             if o >= tp_price:
-                return 1, True
+                return 1, True, o, False, False
             if o <= sl_price:
-                return -1, True
+                if adv_lk:
+                    fp, still_lk = _defer_within_parent(k, o)
+                    return -1, True, fp, still_lk, True
+                return -1, True, o, False, False
             hit_tp = h >= tp_price
             hit_sl = l <= sl_price
         else:
             if o <= tp_price:
-                return 1, True
+                return 1, True, o, False, False
             if o >= sl_price:
-                return -1, True
+                if adv_lk:
+                    fp, still_lk = _defer_within_parent(k, o)
+                    return -1, True, fp, still_lk, True
+                return -1, True, o, False, False
             hit_tp = l <= tp_price
             hit_sl = h >= sl_price
 
         if hit_tp and not hit_sl:
-            return 1, True
+            return 1, True, tp_price, False, False
         if hit_sl and not hit_tp:
-            return -1, True
+            if adv_lk:
+                fp, still_lk = _defer_within_parent(k, sl_price)
+                return -1, True, fp, still_lk, True
+            return -1, True, sl_price, False, False
         if hit_tp and hit_sl:
-            # Ambiguous even inside finest sub-bar -> deterministic worst-case SL
-            return -1, False
-    return -1, False
+            if adv_lk:
+                fp, still_lk = _defer_within_parent(k, sl_price)
+                return -1, False, fp, still_lk, True
+            return -1, False, sl_price, False, False
+    return -1, False, sl_price, False, False
 
 
 def compute_uniqueness_weights(
     fillable: np.ndarray,
-    event_step: np.ndarray,
-    entry_offset: int = 0,
+    hold_bars: np.ndarray,
 ) -> np.ndarray:
-    """Compute Lopez de Prado sample uniqueness weights across overlapping label lifespans."""
+    """Lopez de Prado sample uniqueness weights across active holding span `[i+1, i+1+hold_bars)`."""
     n = fillable.shape[0]
-    concurrency = np.zeros(n + 64, dtype=np.float64)
+    max_end = n + int(np.max(hold_bars)) + 4 if n > 0 else 4
+    concurrency = np.zeros(max_end, dtype=np.float64)
     for i in range(n):
         if not fillable[i]:
             continue
-        s = i + entry_offset
-        e = min(concurrency.shape[0] - 1, s + int(event_step[i]))
-        concurrency[s : e + 1] += 1.0
+        hb = max(1, int(hold_bars[i]))
+        s = i + 1
+        e = min(max_end, s + hb)
+        concurrency[s:e] += 1.0
 
     weights = np.zeros(n, dtype=np.float64)
     for i in range(n):
         if not fillable[i]:
             continue
-        s = i + entry_offset
-        e = min(concurrency.shape[0] - 1, s + int(event_step[i]))
-        span = concurrency[s : e + 1]
-        weights[i] = float(np.mean(1.0 / np.maximum(span, 1.0)))
+        hb = max(1, int(hold_bars[i]))
+        s = i + 1
+        e = min(max_end, s + hb)
+        span = concurrency[s:e]
+        weights[i] = float(np.mean(1.0 / np.maximum(span, 1.0))) if span.size > 0 else 0.0
     return weights
 
 
 def compute_barrier_outcomes(
     series: OHLCVSeries,
-    robust_vol_price: np.ndarray,
+    robust_vol_log: np.ndarray,
     *,
     direction: int,
     barrier: BarrierSpec = BARRIER_SYM_1_1,
     max_horizon: int = MAX_HORIZON,
+    horizons: tuple[int, ...] = HORIZONS,
     entry_mode: str = "signal_close",
     sub_series: OHLCVSeries | None = None,
     gamma_disc: float = 0.85,
     lambda_mae: float = 1.35,
     limit_lock_penalty_ticks: float = 2.0,
 ) -> BarrierOutcomeTable:
-    """Compute strictly causal, worst-case competing-risks outcomes on pure continuous paths.
-
-    Parameters
-    ----------
-    direction : int
-        `+1` for long, `-1` for short.
-    entry_mode : str
-        `'signal_close'` enters at `close[t]` and monitors `t+1 .. t+max_horizon`;
-        `'next_open'` enters at `open[t+1]` and monitors `t+1 .. t+max_horizon` (checking
-        limit-lock on bar `t+1` before allowing fill).
-    """
+    """Compute strictly causal, log-space symmetric competing-risks outcomes on continuous paths."""
     if direction not in (1, -1):
         raise ValueError("direction must be +1 or -1")
     if entry_mode not in ("signal_close", "next_open"):
         raise ValueError("entry_mode must be 'signal_close' or 'next_open'")
 
     n = series.n
-    o = series.open
-    h = series.high
-    l = series.low
-    c = series.close
+    o, h, l, c = series.open, series.high, series.low, series.close
+    lo_arr, lh_arr, ll_arr, lc_arr = np.log(o), np.log(h), np.log(l), np.log(c)
     locked = series.is_limit_lock
-    sig = np.asarray(robust_vol_price, dtype=np.float64)
+    lock_dir = (
+        series.limit_lock_dir
+        if series.limit_lock_dir is not None
+        else np.zeros(n, dtype=np.int8)
+    )
+    eval_mask = (
+        np.asarray(series.eval_window_mask, dtype=bool)
+        if series.eval_window_mask is not None
+        else np.ones(n, dtype=bool)
+    )
+    sig = np.asarray(robust_vol_log, dtype=np.float64)
 
-    cost_1t = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0)
-    cost_2t = series.cost_spec.roundtrip_cost_price(slippage_ticks=2.0)
-    cost_3t = series.cost_spec.roundtrip_cost_price(slippage_ticks=3.0)
-    cost_kin = _compute_kinetic_slippage_price(series, direction=direction)
+    cost_1t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0)
+    cost_2t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=2.0)
+    cost_3t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=3.0)
+    cost_kin_p = _compute_kinetic_slippage_price(series, direction=direction)
 
     fillable = np.zeros(n, dtype=bool)
     entry_price = np.full(n, np.nan, dtype=np.float64)
+    cost_1t_sig = np.full(n, np.nan, dtype=np.float64)
     signal_consumed = np.full(n, np.nan, dtype=np.float64)
 
     event_code = np.zeros(n, dtype=np.int8)
     event_step = np.full(n, max_horizon, dtype=np.int16)
+    hold_bars = np.full(n, max_horizon, dtype=np.int16)
     optimistic_code = np.zeros(n, dtype=np.int8)
     ambiguous_touch = np.zeros(n, dtype=bool)
     subbar_resolved = np.zeros(n, dtype=bool)
@@ -248,48 +293,77 @@ def compute_barrier_outcomes(
     net_3t = np.full(n, np.nan, dtype=np.float64)
     net_kin = np.full(n, np.nan, dtype=np.float64)
 
+    use_horizons = tuple(sorted({int(hh) for hh in horizons if 1 <= int(hh) <= max_horizon}))
+    ec_by_h = {hh: np.zeros(n, dtype=np.int8) for hh in use_horizons}
+    gr_by_h = {hh: np.full(n, np.nan, dtype=np.float64) for hh in use_horizons}
+    n1_by_h = {hh: np.full(n, np.nan, dtype=np.float64) for hh in use_horizons}
+    n2_by_h = {hh: np.full(n, np.nan, dtype=np.float64) for hh in use_horizons}
+    nk_by_h = {hh: np.full(n, np.nan, dtype=np.float64) for hh in use_horizons}
+    hb_by_h = {hh: np.full(n, hh, dtype=np.int16) for hh in use_horizons}
+    end_ts_by_h = {hh: np.zeros(n, dtype=np.int64) for hh in use_horizons}
+    lim_by_h = {hh: np.zeros(n, dtype=bool) for hh in use_horizons}
+
     pre_escape_mae = np.full(n, np.nan, dtype=np.float64)
     mfe_max_h = np.full(n, np.nan, dtype=np.float64)
     mae_max_h = np.full(n, np.nan, dtype=np.float64)
     time_disc_u = np.full(n, np.nan, dtype=np.float64)
     post_disp = np.full(n, np.nan, dtype=np.float64)
 
+    def _defer_limit_exit(j_start: int, fallback_p: float) -> tuple[float, int]:
+        k_un = j_start + 1
+        while k_un < n and int(lock_dir[k_un]) == -direction:
+            k_un += 1
+        if k_un < n:
+            fp = float(o[k_un]) - direction * limit_lock_penalty_ticks * series.cost_spec.tick
+            return max(series.cost_spec.tick, fp), k_un
+        fp = fallback_p - direction * limit_lock_penalty_ticks * series.cost_spec.tick
+        return max(series.cost_spec.tick, fp), min(n - 1, j_start)
+
     for i in range(n):
-        s_i = float(sig[i])
-        if not np.isfinite(s_i) or s_i <= 1e-12:
+        # v5.5 Physical Warmup Isolation: read-only warmup prefix bars (`eval_window_mask == False`)
+        # NEVER generate entry labels, returns, or uniqueness concurrency weights!
+        if not bool(eval_mask[i]):
+            continue
+        s_log = float(sig[i])
+        if not np.isfinite(s_log) or s_log <= 1e-10:
             continue
         if i + max_horizon >= n:
             continue
 
-        # Entry price & limit-lock check
         if entry_mode == "signal_close":
             if locked[i]:
                 continue
             ep = float(c[i])
+            le = float(lc_arr[i])
             first_mon = i + 1
         else:
-            # Next bar open
-            if locked[i + 1]:
-                # Check if gapped/locked in entry direction (cannot buy limit-up / sell limit-down)
-                if (direction == 1 and o[i + 1] >= c[i]) or (direction == -1 and o[i + 1] <= c[i]):
-                    continue
+            # v5.4 [CE-3]: Block ALL consecutive same-direction one-word limit-locked bars via signed polarity
+            if int(lock_dir[i + 1]) == direction:
+                continue
             ep = float(o[i + 1])
+            le = float(lo_arr[i + 1])
             first_mon = i + 1
 
         fillable[i] = True
         entry_price[i] = ep
-        signal_consumed[i] = float(direction) * (float(c[i]) - float(o[i])) / s_i
+        c1_sig = (cost_1t_p / ep) / s_log
+        c2_sig = (cost_2t_p / ep) / s_log
+        c3_sig = (cost_3t_p / ep) / s_log
+        ck_sig = (float(cost_kin_p[i]) / ep) / s_log
+        cost_1t_sig[i] = c1_sig
+        signal_consumed[i] = float(direction) * (float(lc_arr[i]) - float(lo_arr[i])) / s_log
 
-        tp_dist = barrier.tp_mult * s_i
-        sl_dist = barrier.sl_mult * s_i
-        tp_p = ep + direction * tp_dist
-        sl_p = ep - direction * sl_dist
+        # Exact log-space barrier thresholds
+        log_tp = le + direction * barrier.tp_mult * s_log
+        log_sl = le - direction * barrier.sl_mult * s_log
+        tp_p = float(np.exp(log_tp))
+        sl_p = float(np.exp(log_sl))
 
         code_i = 0
         opt_i = 0
         step_i = max_horizon
-        exit_p = float(c[i + max_horizon])
-        end_bar = i + max_horizon
+        end_bar = min(n - 1, (first_mon + max_horizon - 1) if entry_mode == "next_open" else (i + max_horizon))
+        exit_p = float(c[end_bar])
         amb_i = False
         sub_res_i = False
         lim_def_i = False
@@ -304,18 +378,16 @@ def compute_barrier_outcomes(
             j = first_mon + (step - 1) if entry_mode == "next_open" else (i + step)
             if j >= n:
                 break
+            loj, lhj, llj, lcj = float(lo_arr[j]), float(lh_arr[j]), float(ll_arr[j]), float(lc_arr[j])
             oj = float(o[j])
-            hj = float(h[j])
-            lj = float(l[j])
-            cj = float(c[j])
+            adv_lock_j = int(lock_dir[j]) == -direction
 
-            # Continuous MFE/MAE & time-discounted utility across full horizon
             if direction == 1:
-                bar_fav = max(0.0, (hj - ep) / s_i)
-                bar_adv = max(0.0, (ep - lj) / s_i)
+                bar_fav = max(0.0, (lhj - le) / s_log)
+                bar_adv = max(0.0, (le - llj) / s_log)
             else:
-                bar_fav = max(0.0, (ep - lj) / s_i)
-                bar_adv = max(0.0, (hj - ep) / s_i)
+                bar_fav = max(0.0, (le - llj) / s_log)
+                bar_adv = max(0.0, (lhj - le) / s_log)
 
             d_mfe = max(0.0, bar_fav - run_mfe)
             d_mae = max(0.0, bar_adv - run_mae)
@@ -323,169 +395,222 @@ def compute_barrier_outcomes(
             run_mae = max(run_mae, bar_adv)
             disc_sum += (gamma_disc ** (step - 1)) * (d_mfe - lambda_mae * d_mae)
 
-            if resolved:
-                continue
-
-            # Check open gap FIRST (fixes Run 282 gap-past-TP bug!)
-            if direction == 1:
-                open_past_tp = oj >= tp_p
-                open_past_sl = oj <= sl_p
-                hit_tp = hj >= tp_p
-                hit_sl = lj <= sl_p
-            else:
-                open_past_tp = oj <= tp_p
-                open_past_sl = oj >= sl_p
-                hit_tp = lj <= tp_p
-                hit_sl = hj >= sl_p
-
-            if open_past_tp:
-                code_i = 1
-                opt_i = 1
-                step_i = step
-                exit_p = oj
-                end_bar = j
-                # Open gap occurred before intra-bar low -> pre_mae stays prior run_mae before this bar
-                pre_mae_rec = run_mae - d_mae
-                resolved = True
-                continue
-
-            if open_past_sl:
-                code_i = -1
-                opt_i = -1
-                step_i = step
-                end_bar = j
-                # Limit-lock deferral: if bar j is locked against us, cannot exit until unlocked!
-                if locked[j]:
-                    lim_def_i = True
-                    k_un = j + 1
-                    while k_un < n and locked[k_un]:
-                        k_un += 1
-                    if k_un < n:
-                        exit_p = float(o[k_un]) - direction * limit_lock_penalty_ticks * series.cost_spec.tick
-                        end_bar = k_un
-                    else:
-                        exit_p = oj - direction * limit_lock_penalty_ticks * series.cost_spec.tick
+            if not resolved:
+                if direction == 1:
+                    open_past_tp = loj >= log_tp
+                    open_past_sl = loj <= log_sl
+                    hit_tp = lhj >= log_tp
+                    hit_sl = llj <= log_sl
                 else:
+                    open_past_tp = loj <= log_tp
+                    open_past_sl = loj >= log_sl
+                    hit_tp = llj <= log_tp
+                    hit_sl = lhj >= log_sl
+
+                if open_past_tp:
+                    code_i = 1
+                    opt_i = 1
+                    step_i = step
                     exit_p = oj
-                pre_mae_rec = run_mae
-                resolved = True
-                continue
-
-            if hit_tp and not hit_sl:
-                code_i = 1
-                opt_i = 1
-                step_i = step
-                exit_p = tp_p
-                end_bar = j
-                pre_mae_rec = run_mae
-                resolved = True
-            elif hit_sl and not hit_tp:
-                code_i = -1
-                opt_i = -1
-                step_i = step
-                end_bar = j
-                if locked[j]:
-                    lim_def_i = True
-                    k_un = j + 1
-                    while k_un < n and locked[k_un]:
-                        k_un += 1
-                    exit_p = (
-                        float(o[k_un]) - direction * limit_lock_penalty_ticks * series.cost_spec.tick
-                        if k_un < n
-                        else sl_p - direction * limit_lock_penalty_ticks * series.cost_spec.tick
-                    )
-                    if k_un < n:
-                        end_bar = k_un
-                else:
-                    exit_p = sl_p
-                pre_mae_rec = run_mae
-                resolved = True
-            elif hit_tp and hit_sl:
-                # Dual touch inside single bar -> descend to 1m/5m sub-series if provided
-                if sub_series is not None:
-                    res_code, clean = _resolve_dual_touch_subbar(
-                        sub_series,
-                        int(series.open_ts[j]),
-                        int(series.close_ts[j]),
-                        direction,
-                        tp_p,
-                        sl_p,
-                    )
-                    if clean:
-                        sub_res_i = True
-                        code_i = res_code
-                        opt_i = res_code
-                        exit_p = tp_p if res_code == 1 else sl_p
+                    end_bar = j
+                    pre_mae_rec = run_mae - d_mae
+                    resolved = True
+                elif open_past_sl:
+                    code_i = -1
+                    opt_i = -1
+                    step_i = step
+                    if adv_lock_j:
+                        lim_def_i = True
+                        exit_p, end_bar = _defer_limit_exit(j, oj)
+                    elif sub_series is not None:
+                        # Check if opening sub-bar inside parent bar j is adversely limit-locked
+                        lo_s = int(np.searchsorted(sub_series.open_ts, int(series.open_ts[j]), side="left"))
+                        hi_s = int(np.searchsorted(sub_series.open_ts, int(series.close_ts[j]), side="left"))
+                        sub_ld_arr = (
+                            sub_series.limit_lock_dir
+                            if sub_series.limit_lock_dir is not None
+                            else np.zeros(sub_series.n, dtype=np.int8)
+                        )
+                        if lo_s < hi_s and int(sub_ld_arr[lo_s]) == -direction:
+                            lim_def_i = True
+                            found_un = False
+                            for k2 in range(lo_s + 1, hi_s):
+                                if int(sub_ld_arr[k2]) != -direction:
+                                    exit_p = max(
+                                        sub_series.cost_spec.tick,
+                                        float(sub_series.open[k2])
+                                        - direction * limit_lock_penalty_ticks * sub_series.cost_spec.tick,
+                                    )
+                                    end_bar = j
+                                    found_un = True
+                                    break
+                            if not found_un:
+                                exit_p, end_bar = _defer_limit_exit(j, oj)
+                        else:
+                            exit_p = oj
+                            end_bar = j
+                    else:
+                        exit_p = oj
+                        end_bar = j
+                    pre_mae_rec = run_mae
+                    resolved = True
+                elif hit_tp and not hit_sl:
+                    code_i = 1
+                    opt_i = 1
+                    step_i = step
+                    exit_p = tp_p
+                    end_bar = j
+                    pre_mae_rec = run_mae
+                    resolved = True
+                elif hit_sl and not hit_tp:
+                    code_i = -1
+                    opt_i = -1
+                    step_i = step
+                    if adv_lock_j:
+                        lim_def_i = True
+                        exit_p, end_bar = _defer_limit_exit(j, sl_p)
+                    else:
+                        exit_p = sl_p
+                        end_bar = j
+                    pre_mae_rec = run_mae
+                    resolved = True
+                elif hit_tp and hit_sl:
+                    if sub_series is not None:
+                        res_code, clean, fill_p, still_lk, sub_def = _resolve_dual_touch_subbar(
+                            sub_series,
+                            int(series.open_ts[j]),
+                            int(series.close_ts[j]),
+                            direction,
+                            tp_p,
+                            sl_p,
+                            limit_lock_penalty_ticks=limit_lock_penalty_ticks,
+                        )
+                        if clean:
+                            sub_res_i = True
+                            code_i = res_code
+                            opt_i = res_code
+                            if res_code == -1 and still_lk:
+                                lim_def_i = True
+                                exit_p, end_bar = _defer_limit_exit(j, fill_p)
+                            else:
+                                lim_def_i = bool(sub_def)
+                                exit_p = fill_p
+                                end_bar = j
+                        else:
+                            amb_i = True
+                            code_i = -1
+                            opt_i = 1
+                            if still_lk:
+                                lim_def_i = True
+                                exit_p, end_bar = _defer_limit_exit(j, fill_p)
+                            else:
+                                lim_def_i = bool(sub_def)
+                                exit_p = fill_p
+                                end_bar = j
                     else:
                         amb_i = True
-                        code_i = -1   # 100% deterministic worst-case
+                        code_i = -1
                         opt_i = 1
-                        exit_p = sl_p
+                        if adv_lock_j:
+                            lim_def_i = True
+                            exit_p, end_bar = _defer_limit_exit(j, sl_p)
+                        else:
+                            exit_p = sl_p
+                            end_bar = j
+                    step_i = step
+                    pre_mae_rec = run_mae
+                    resolved = True
+
+            # Record strictly horizon-isolated snapshots at h in (3, 5, 8, 12) (v5.4 [CE-7])
+            if step in ec_by_h:
+                if resolved:
+                    ec_h = code_i
+                    exit_p_h = exit_p
+                    end_bar_h = end_bar
+                    lim_def_h = lim_def_i
                 else:
-                    amb_i = True
-                    code_i = -1       # 100% deterministic worst-case
-                    opt_i = 1
-                    exit_p = sl_p
-                step_i = step
-                end_bar = j
-                pre_mae_rec = run_mae
-                resolved = True
+                    ec_h = 0
+                    if adv_lock_j:
+                        lim_def_h = True
+                        exit_p_h, end_bar_h = _defer_limit_exit(j, float(c[j]))
+                    else:
+                        lim_def_h = False
+                        exit_p_h = float(c[j])
+                        end_bar_h = j
+                g_h = float(direction) * float(np.log(exit_p_h / ep)) / s_log
+                ec_by_h[step][i] = ec_h
+                gr_by_h[step][i] = g_h
+                n1_by_h[step][i] = g_h - c1_sig
+                n2_by_h[step][i] = g_h - c2_sig
+                nk_by_h[step][i] = g_h - ck_sig
+                hb_by_h[step][i] = max(1, int(end_bar_h - i))
+                end_ts_by_h[step][i] = int(series.close_ts[end_bar_h])
+                lim_by_h[step][i] = lim_def_h
 
         if not resolved:
-            # Censored / timeout at max_horizon: exit at horizon close (kept in denominator!)
             code_i = 0
             opt_i = 0
             step_i = max_horizon
             end_bar = min(n - 1, (first_mon + max_horizon - 1) if entry_mode == "next_open" else (i + max_horizon))
-            exit_p = float(c[end_bar])
+            if int(lock_dir[end_bar]) == -direction:
+                lim_def_i = True
+                exit_p, end_bar = _defer_limit_exit(end_bar, float(c[end_bar]))
+            else:
+                exit_p = float(c[end_bar])
             pre_mae_rec = run_mae
 
-        g_ret = float(direction) * (exit_p - ep) / s_i
+        g_ret = float(direction) * float(np.log(exit_p / ep)) / s_log
+        true_hold = max(1, int(end_bar - i))
+        max_end_ts = int(series.close_ts[end_bar])
+        for hh in use_horizons:
+            if int(end_ts_by_h[hh][i]) > max_end_ts:
+                max_end_ts = int(end_ts_by_h[hh][i])
+
         event_code[i] = code_i
         optimistic_code[i] = opt_i
         event_step[i] = step_i
+        hold_bars[i] = true_hold
         ambiguous_touch[i] = amb_i
         subbar_resolved[i] = sub_res_i
         limit_deferred[i] = lim_def_i
-        outcome_end_ts[i] = int(series.close_ts[end_bar])
+        outcome_end_ts[i] = max_end_ts
 
         gross_ret[i] = g_ret
-        net_1t[i] = g_ret - cost_1t / s_i
-        net_2t[i] = g_ret - cost_2t / s_i
-        net_3t[i] = g_ret - cost_3t / s_i
-        net_kin[i] = g_ret - float(cost_kin[i]) / s_i
+        net_1t[i] = g_ret - c1_sig
+        net_2t[i] = g_ret - c2_sig
+        net_3t[i] = g_ret - c3_sig
+        net_kin[i] = g_ret - ck_sig
 
         pre_escape_mae[i] = pre_mae_rec
         mfe_max_h[i] = run_mfe
         mae_max_h[i] = run_mae
-        time_disc_u[i] = disc_sum - cost_1t / s_i
+        time_disc_u[i] = disc_sum - c1_sig
 
         if i + POST_ESCAPE_END < n:
             post_disp[i] = (
                 float(direction)
-                * (float(c[i + POST_ESCAPE_END]) - float(c[i + POST_ESCAPE_START]))
-                / s_i
+                * (float(lc_arr[i + POST_ESCAPE_END]) - float(lc_arr[i + POST_ESCAPE_START]))
+                / s_log
             )
 
-    uniq_w = compute_uniqueness_weights(
-        fillable,
-        event_step,
-        entry_offset=1 if entry_mode == "next_open" else 0,
-    )
+    uniq_w = compute_uniqueness_weights(fillable, hold_bars)
 
     return BarrierOutcomeTable(
         direction=direction,
         barrier=barrier,
         entry_mode=entry_mode,
         max_horizon=max_horizon,
+        horizons=use_horizons,
         n=n,
         fillable=fillable,
         entry_price=entry_price,
-        sigma_price=sig,
+        sigma_log=sig,
+        cost_1t_sigma=cost_1t_sig,
         signal_bar_consumed=signal_consumed,
-        kinetic_slip_price=cost_kin,
+        kinetic_slip_price=cost_kin_p,
         event_code=event_code,
         event_step=event_step,
+        hold_bars=hold_bars,
         optimistic_code=optimistic_code,
         ambiguous_touch=ambiguous_touch,
         subbar_resolved=subbar_resolved,
@@ -496,6 +621,14 @@ def compute_barrier_outcomes(
         net_ret_2t_sigma=net_2t,
         net_ret_3t_sigma=net_3t,
         net_ret_kinetic_sigma=net_kin,
+        event_code_by_h=ec_by_h,
+        gross_ret_by_h=gr_by_h,
+        net_ret_1t_by_h=n1_by_h,
+        net_ret_2t_by_h=n2_by_h,
+        net_ret_kinetic_by_h=nk_by_h,
+        hold_bars_by_h=hb_by_h,
+        outcome_end_ts_by_h=end_ts_by_h,
+        limit_deferred_by_h=lim_by_h,
         pre_escape_mae=pre_escape_mae,
         mfe_max_h=mfe_max_h,
         mae_max_h=mae_max_h,
@@ -506,7 +639,7 @@ def compute_barrier_outcomes(
 
 
 # ---------------------------------------------------------------------------
-# D-75 Risk/Exit Control Comparison (Strictly Post-Training, Zero Look-Ahead)
+# D-75 Risk/Exit Control Comparison via Exact `next_break_ts` (v5.3 Audit Fix #8)
 # ---------------------------------------------------------------------------
 
 def evaluate_major_break_flat_control(
@@ -516,13 +649,12 @@ def evaluate_major_break_flat_control(
     min_bars_before_break: int = 3,
     is_24x7: bool = False,
 ) -> dict[str, np.ndarray]:
-    """D-75 Risk-Control Layer ONLY: evaluate order-time-known flat-before-major-break policy.
+    """Evaluate order-time-known flat-before-major-break risk control (zero look-ahead).
 
-    Uses ONLY `compute_bars_to_major_break(series.close_ts, ...)` known at order time (never peeks
-    `t_{i+1}`). Blocks entries with `< min_bars_before_break` bars left before lunch/day/night close
-    and flattens open positions at the final bar close prior to the scheduled major break.
+    Uses `next_break_ts` so flattening stops strictly at the LAST bar with `close_ts <= next_break_ts`
+    — physically impossible to jump across lunch break or holidays.
     """
-    b2b = compute_bars_to_major_break(
+    b2b, break_ts = compute_bars_and_ts_to_major_break(
         series.close_ts, series.tf_seconds, series.code, is_24x7=is_24x7
     )
     n = series.n
@@ -530,25 +662,43 @@ def evaluate_major_break_flat_control(
     adj_net_1t = outcomes.net_ret_1t_sigma.copy()
     adj_net_2t = outcomes.net_ret_2t_sigma.copy()
     forced_flat = np.zeros(n, dtype=bool)
-    cost_1t = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0)
-    cost_2t = series.cost_spec.roundtrip_cost_price(slippage_ticks=2.0)
+    cost_1t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0)
+    cost_2t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=2.0)
+
+    lock_dir = (
+        series.limit_lock_dir
+        if series.limit_lock_dir is not None
+        else np.zeros(n, dtype=np.int8)
+    )
+    direction = outcomes.direction
+    tick = series.cost_spec.tick
 
     for i in range(n):
         if not allowed[i]:
             adj_net_1t[i] = np.nan
             adj_net_2t[i] = np.nan
             continue
-        rem_bars = int(np.floor(b2b[i])) if np.isfinite(b2b[i]) else outcomes.max_horizon + 1
-        if rem_bars < int(outcomes.event_step[i]):
-            # Flattened at the scheduled session-close bar (known at decision time)
-            flat_idx = min(n - 1, i + rem_bars)
-            g_ret = (
-                float(outcomes.direction)
-                * (float(series.close[flat_idx]) - float(outcomes.entry_price[i]))
-                / float(outcomes.sigma_price[i])
-            )
-            adj_net_1t[i] = g_ret - cost_1t / float(outcomes.sigma_price[i])
-            adj_net_2t[i] = g_ret - cost_2t / float(outcomes.sigma_price[i])
+        if is_24x7 or break_ts[i] <= 0:
+            continue
+        if int(outcomes.outcome_end_ts[i]) > int(break_ts[i]):
+            # Find last bar closing on or before scheduled major break timestamp
+            pos = int(np.searchsorted(series.close_ts, int(break_ts[i]), side="right")) - 1
+            flat_idx = max(i, min(n - 1, pos))
+            if int(lock_dir[flat_idx]) == -direction:
+                k_un = flat_idx + 1
+                while k_un < n and int(lock_dir[k_un]) == -direction:
+                    k_un += 1
+                if k_un < n:
+                    flat_p = max(tick, float(series.open[k_un]) - direction * 2.0 * tick)
+                else:
+                    flat_p = max(tick, float(series.close[flat_idx]) - direction * 2.0 * tick)
+            else:
+                flat_p = float(series.close[flat_idx])
+            ep = float(outcomes.entry_price[i])
+            s_log = float(outcomes.sigma_log[i])
+            g_ret = float(direction) * float(np.log(flat_p / ep)) / s_log
+            adj_net_1t[i] = g_ret - (cost_1t_p / ep) / s_log
+            adj_net_2t[i] = g_ret - (cost_2t_p / ep) / s_log
             forced_flat[i] = True
 
     return {
@@ -560,19 +710,18 @@ def evaluate_major_break_flat_control(
 
 
 # ---------------------------------------------------------------------------
-# First-Trigger after Cooldown (v5.2 Patch-5) & Event-Cluster Deduplication
+# First-Trigger after Cooldown & Cross-Symbol Event-Cluster Deduplication
 # ---------------------------------------------------------------------------
 
 def select_first_trigger_mask(
     signal_dir: np.ndarray,
-    event_step: np.ndarray,
+    hold_bars: np.ndarray,
     *,
     cooldown_bars: int | None = None,
 ) -> np.ndarray:
     """Select non-overlapping first-trigger entries matching flat-account live execution.
 
-    Once an entry triggers at bar `i`, subsequent triggers are blocked until the active trade
-    completes (`i + event_step[i]`, or `i + cooldown_bars` if specified).
+    Uses true `hold_bars` (including limit-lock deferrals) so cooldown never unlocks early.
     """
     n = signal_dir.shape[0]
     selected = np.zeros(n, dtype=bool)
@@ -582,7 +731,7 @@ def select_first_trigger_mask(
             continue
         if signal_dir[i] != 0:
             selected[i] = True
-            hold = int(cooldown_bars) if cooldown_bars is not None else max(1, int(event_step[i]))
+            hold = int(cooldown_bars) if cooldown_bars is not None else max(1, int(hold_bars[i]))
             busy_until = i + hold
     return selected
 
@@ -592,11 +741,6 @@ def deduplicate_event_clusters(
     directions: np.ndarray,
     cluster_window_sec: int,
 ) -> np.ndarray:
-    """Assign cross-symbol / cross-timeframe cluster IDs so simultaneous macro waves count once.
-
-    Events with the same direction within `cluster_window_sec` of the active cluster's start
-    share a single cluster ID. Returns int64 `cluster_ids` aligned to input arrays.
-    """
     n = int(timestamps.shape[0])
     if n == 0:
         return np.empty(0, dtype=np.int64)

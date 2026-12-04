@@ -1,25 +1,35 @@
-"""Strictly causal, dimensionless, 100% algebraically mirror-symmetric feature factory.
+"""Strictly causal, dimensionless, 100% algebraically mirror-symmetric feature factory (v5.5).
 
-All OHLC geometry is computed in log-price space (`o=ln O, h=ln H, l=ln L, c=ln C`),
+All OHLC geometry is computed in anchor-centered log-price space (`o=ln O - ln C0, ...`),
 scaled by a slow robust volatility denominator (`rolling_median_60` of log True Range)
-to eliminate low-volatility denominator self-excitation (v5.2 Fix-2).
+to eliminate low-volatility denominator self-excitation.
 
 Under exact log-reflection (`p' = C0 - p`, swapping `h' = C0 - l`, `l' = C0 - h`):
 - Every EVEN feature (`parity = +1`) is invariant to machine precision (< 1e-12).
 - Every ODD feature (`parity = -1`) flips sign to machine precision (< 1e-12).
+- Note on fixed-RMB exchange `tick`: `cost_floor_mask` uses the instrument's actual RMB tick
+  relative to price (`cost_1t_price / close`), which is identical for long & short on the same bar
+  (zero directional bias), while naturally scaling inversely with price under global synthetic
+  inversion `P' = anchor^2 / P`.
 
 Feature families:
-- Family A: MA cluster dynamics, multi-scale slopes, curvatures, fast-slow slope diffs
-  (no redundant 1-bar deduction duplicate, Codex Fix-5).
-- Family B: Orthogonal 3-DOF single-bar geometry (amplitude, directed body, wick balance)
-  + continuous multi-bar body evolution, Kaufman ER, Donchian position.
-- Family C: MA x K-line interaction (approach velocity/accel, pierce-reclaim, hugging
-  smoothness, MA20 whipsaw) + multi-scale volatility compression ratios.
-- Family D (v5.2 orthogonal phase-transition additions):
-  D1: Extrema temporal order (Codex) & Signed Levy Area (Gemini).
+- Family A: MA cluster dynamics (full 3..600 pool), multi-scale slopes, curvatures, fast-slow diffs.
+- Family B: Orthogonal 3-DOF single-bar geometry + multi-bar body evolution, Kaufman ER, Donchian.
+- Family C: MA x K-line interaction + multi-scale volatility compression ratios.
+- Family D (orthogonal phase-transition additions):
+  D1: Extrema temporal order & Signed Levy Area.
   D2: Detrended residual lag-1 autocovariance & Variance Ratio spectrum transition.
   D3: Rogers-Satchell drift-free churn energy ratio & displacement concentration K_eff.
   D4: Strictly causal horizontal extremum sweep-and-reclaim & failed-pierce intensity.
+- Family E (v5.5 Panoramic Multi-Scale Macro Vision — 20 columns, chunk-vectorized):
+  E1: Macro horizontal wall room-to-wall & breakout excess (`W in {160, 480}`, 6 cols).
+  E2: Rolling causal synthetic HTF bar geometry (`M in {12, 48}`, 4 cols).
+  E3: Macro Kaufman ER & multi-scale ER alignment (`W=160`, 2 cols).
+  E4: Macro box span compression ratio (`W=160`, 1 col).
+  E5: Pure-price TPO Soft-Mode POC (log-domain softmax against underflow), escape velocity,
+      vacuum density & wall hardness asymmetry (`W=240, G=21`, 4 cols).
+  E6: Consecutive `K=12` non-overlapping causal `M=12` HTF bar swing stepping (dimensionless
+      equal-high tolerance), megaphone chop & channel linearity (3 cols).
 """
 from __future__ import annotations
 
@@ -27,6 +37,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
+from numpy.lib.stride_tricks import sliding_window_view
 import pandas as pd
 
 from .data_guard import OHLCVSeries, get_ma_pool_for_tf
@@ -34,6 +45,10 @@ from .data_guard import OHLCVSeries, get_ma_pool_for_tf
 EPS = 1e-12
 ROBUST_VOL_WINDOW = 60
 SHORT_VOL_WINDOWS = (5, 10, 20)
+
+BASE_ABCD_FAMILIES: tuple[str, ...] = ("A", "B", "C", "D1", "D2", "D3", "D4")
+MACRO_E_FAMILIES: tuple[str, ...] = ("E1", "E2", "E3", "E4", "E5", "E6")
+ALL_FAMILIES: tuple[str, ...] = BASE_ABCD_FAMILIES + MACRO_E_FAMILIES
 
 
 @dataclass
@@ -46,6 +61,7 @@ class FeatureFrame:
     values: np.ndarray           # float64 array, shape (N, F)
     robust_vol_log: np.ndarray   # float64 array, shape (N,) -- slow robust log TR median
     robust_vol_price: np.ndarray # float64 array, shape (N,) -- robust_vol_log * close
+    causal_vol_pct: np.ndarray   # float64 array, shape (N,) -- per-symbol causal vol rank in [0, 1]
     valid_mask: np.ndarray       # bool array, shape (N,) -- all features finite & post-warmup
     cost_floor_mask: np.ndarray  # bool array, shape (N,) -- passes dead-water cost & tick floor
     ma_pool: tuple[int, ...]
@@ -65,6 +81,7 @@ class FeatureFrame:
             values=self.values[:, idx].copy(),
             robust_vol_log=self.robust_vol_log,
             robust_vol_price=self.robust_vol_price,
+            causal_vol_pct=self.causal_vol_pct,
             valid_mask=self.valid_mask,
             cost_floor_mask=self.cost_floor_mask,
             ma_pool=self.ma_pool,
@@ -250,22 +267,12 @@ def compute_feature_frame(
     ma_pool: tuple[int, ...] | None = None,
     min_vol_to_cost_ratio: float = 3.0,
     min_vol_ticks: float = 8.0,
-    include_families: Sequence[str] = ("A", "B", "C", "D1", "D2", "D3", "D4"),
+    include_families: Sequence[str] = ALL_FAMILIES,
 ) -> FeatureFrame:
-    """Compute full v5.2 causal, dimensionless, log-symmetric feature frame on OHLCVSeries.
+    """Compute full v5.5 causal, dimensionless, log-symmetric feature frame on OHLCVSeries.
 
-    Parameters
-    ----------
-    series : OHLCVSeries
-        Pure OHLC bar series.
-    ma_pool : tuple[int, ...] | None
-        Defaults to timeframe-capped pool via `get_ma_pool_for_tf(series.timeframe)`.
-    min_vol_to_cost_ratio : float
-        Dead-water floor: `robust_vol_price >= min_vol_to_cost_ratio * cost_1t_price`.
-    min_vol_ticks : float
-        KF-02 floor: `robust_vol_price >= min_vol_ticks * tick`.
-    include_families : Sequence[str]
-        Allows clean Step A ablation (`('A','B','C')` vs adding `'D1'..'D4'` one by one).
+    Enforces `valid_mask &= series.eval_window_mask` so read-only warmup prefix bars
+    (`eval_window_mask == False`) NEVER enter training, validation, or preprocessor quantiles.
     """
     pool = get_ma_pool_for_tf(series.timeframe) if ma_pool is None else tuple(ma_pool)
     fam_set = set(include_families)
@@ -581,9 +588,238 @@ def compute_feature_frame(
         fail_net = np.where(np.isfinite(prior_hi), fail_up - fail_dn, np.nan)
         add(f"failed_pierce_asym_{L}", _rolling_mean(fail_net, 15), -1, "D4")
 
+    # -----------------------------------------------------------------------
+    # Family E (v5.5): Panoramic Multi-Scale Macro Vision (E1 ~ E6, 20 cols)
+    # -----------------------------------------------------------------------
+    # Precompute E1/E4 prior-window walls only when needed
+    prior_walls: dict[int, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+    need_walls: set[int] = set()
+    if "E1" in fam_set:
+        need_walls.update((160, 480))
+    if "E4" in fam_set:
+        need_walls.add(160)
+    for w_m in sorted(need_walls):
+        hw = _shift(_rolling_max(h, w_m), 1)
+        lw = _shift(_rolling_min(l, w_m), 1)
+        prior_walls[w_m] = (hw, lw, hw - lw)
+
+    # E1: Macro horizontal wall room-to-wall & breakout excess (6 cols)
+    if "E1" in fam_set:
+        for w_m in (160, 480):
+            hw, lw, sw = prior_walls[w_m]
+            ok_w = np.isfinite(hw) & np.isfinite(lw) & np.isfinite(sigma)
+            mid_w = 0.5 * (hw + lw)
+            # Algebraically exact odd form `2*(c - mid)/S` (avoids float `-1` cancellation drift)
+            box_pos = np.where(ok_w, np.clip(2.0 * (c - mid_w) / np.maximum(sw, EPS), -1.5, 1.5), np.nan)
+            r_up = np.where(ok_w, np.clip((hw - c) / sigma, 0.0, 30.0), np.nan)
+            r_dn = np.where(ok_w, np.clip((c - lw) / sigma, 0.0, 30.0), np.nan)
+            room_asym = np.where(ok_w, (r_up - r_dn) / (r_up + r_dn + EPS), np.nan)
+            brk_exc = np.where(
+                ok_w,
+                np.clip((c - hw) / sigma, 0.0, 5.0) - np.clip((lw - c) / sigma, 0.0, 5.0),
+                np.nan,
+            )
+            add(f"macro_box_pos_{w_m}", box_pos, -1, "E1")
+            add(f"macro_room_asym_{w_m}", room_asym, -1, "E1")
+            add(f"macro_breakout_excess_{w_m}", brk_exc, -1, "E1")
+
+    # E2: Rolling causal synthetic HTF single-bar geometry (4 cols)
+    htf_hl_cache: dict[int, tuple[np.ndarray, np.ndarray]] = {}
+    need_htf: set[int] = set()
+    if "E2" in fam_set:
+        need_htf.update((12, 48))
+    if "E6" in fam_set:
+        need_htf.add(12)
+    for m_htf in sorted(need_htf):
+        htf_hl_cache[m_htf] = (_rolling_max(h, m_htf), _rolling_min(l, m_htf))
+
+    if "E2" in fam_set:
+        for m_htf in (12, 48):
+            o_m = _shift(o, m_htf - 1)
+            h_m, l_m = htf_hl_cache[m_htf]
+            c_m = c
+            rng_m = h_m - l_m
+            ok_m = np.isfinite(o_m) & np.isfinite(h_m) & np.isfinite(sigma)
+            body_m = np.where(ok_m, np.clip((c_m - o_m) / (sigma * np.sqrt(float(m_htf))), -6.0, 6.0), np.nan)
+            wick_m = np.where(
+                ok_m,
+                ((np.minimum(o_m, c_m) - l_m) - (h_m - np.maximum(o_m, c_m))) / np.maximum(rng_m, EPS),
+                np.nan,
+            )
+            add(f"htf_body_{m_htf}", body_m, -1, "E2")
+            add(f"htf_wick_balance_{m_htf}", wick_m, -1, "E2")
+
+    # E3: Macro Kaufman ER & multi-scale ER alignment (2 cols)
+    if "E3" in fam_set:
+        c160 = _shift(c, 160)
+        path160 = _rolling_sum(abs_r1, 160)
+        ok160 = np.isfinite(c160) & np.isfinite(path160)
+        er_160 = np.where(ok160, (c - c160) / (path160 + EPS), np.nan)
+        c10 = _shift(c, 10)
+        path10 = _rolling_sum(abs_r1, 10)
+        ok10 = np.isfinite(c10) & np.isfinite(path10)
+        er_10_e = np.where(ok10, (c - c10) / (path10 + EPS), np.nan)
+        add("macro_kaufman_er_160", er_160, -1, "E3")
+        add("multiscale_er_align", er_10_e * er_160, +1, "E3")
+
+    # E4: Macro box span compression (1 col)
+    if "E4" in fam_set:
+        hw160, lw160, sw160 = prior_walls[160]
+        ok_e4 = np.isfinite(sw160) & np.isfinite(sigma)
+        span_comp = np.where(ok_e4, np.clip(sw160 / (sigma * np.sqrt(160.0)), 0.0, 6.0), np.nan)
+        add("macro_span_compression_160", span_comp, +1, "E4")
+
+    # E5: Pure-price TPO Soft-Mode POC (log-domain softmax, chunk-vectorized) & wall hardness (4 cols)
+    if "E5" in fam_set:
+        w_poc = 240
+        g_pts = 21
+        half_k = g_pts // 2
+        # Bitwise-exact symmetric grid in [-1, +1] so u[g_pts - 1 - m] == -u[m]
+        half_u = np.linspace(-1.0, 0.0, half_k + 1, dtype=np.float64)
+        u_grid = np.concatenate([half_u[:-1], np.array([0.0], dtype=np.float64), -half_u[:-1][::-1]])
+        abs_u_half = np.abs(u_grid[:half_k])
+
+        tpo_poc_dist = np.full(n, np.nan, dtype=np.float64)
+        tpo_vacuum = np.full(n, np.nan, dtype=np.float64)
+        wall_hardness = np.full(n, np.nan, dtype=np.float64)
+
+        if n > w_poc:
+            # Row `k` covers strictly prior `[t - w_poc, t - 1]` for `t = k + w_poc`
+            h_views = sliding_window_view(h[:-1], w_poc)
+            l_views = sliding_window_view(l[:-1], w_poc)
+            m_total = h_views.shape[0]
+            chunk_sz = 1024
+            for st in range(0, m_total, chunk_sz):
+                ed = min(m_total, st + chunk_sz)
+                t_sl = slice(st + w_poc, ed + w_poc)
+                sig_b = sigma[t_sl]
+                ok_b = np.isfinite(sig_b)
+                if not np.any(ok_b):
+                    continue
+                h_win = h_views[st:ed]
+                l_win = l_views[st:ed]
+                c_b = c[t_sl]
+                sig_safe = np.where(ok_b, np.maximum(sig_b, 1e-8), 1.0)
+                inv_half_sig = 2.0 / sig_safe
+
+                hw_b = np.max(h_win, axis=1)
+                lw_b = np.min(l_win, axis=1)
+                mid_b = 0.5 * (hw_b + lw_b)
+                sw_b = hw_b - lw_b
+
+                # Loop over 21 grid points -> (B, 240) stays in L2 cache (<10 MB peak RAM, fast)
+                tau = np.empty((ed - st, g_pts), dtype=np.float64)
+                for m_idx in range(g_pts):
+                    g_m = mid_b + 0.5 * sw_b * u_grid[m_idx]
+                    d_m = np.maximum(0.0, g_m[:, None] - h_win) + np.maximum(0.0, l_win - g_m[:, None])
+                    tau[:, m_idx] = np.mean(np.exp(-d_m * inv_half_sig[:, None]), axis=1)
+
+                # Log-domain 6th-power softmax (prevents float underflow on wide trend boxes!)
+                z_log = 6.0 * np.log(np.maximum(tau, 1e-300))
+                z_log -= np.max(z_log, axis=1, keepdims=True)
+                ew = np.exp(z_log)
+                # Symmetric pairwise summation for bit-exact reflection invariance
+                denom = ew[:, half_k] + np.sum(ew[:, :half_k] + ew[:, g_pts - 1 : half_k : -1], axis=1)
+                w_soft = ew / np.maximum(denom[:, None], EPS)
+                pair_diff = (w_soft[:, g_pts - 1 : half_k : -1] - w_soft[:, :half_k]) * abs_u_half[None, :]
+                poc_b = mid_b + 0.5 * sw_b * np.sum(pair_diff, axis=1)
+
+                d_cur = np.maximum(0.0, c_b[:, None] - h_win) + np.maximum(0.0, l_win - c_b[:, None])
+                vac_b = np.mean(np.exp(-d_cur * inv_half_sig[:, None]), axis=1)
+
+                d_top = np.mean(h_win >= (hw_b - sig_safe)[:, None], axis=1)
+                d_bot = np.mean(l_win <= (lw_b + sig_safe)[:, None], axis=1)
+                wh_b = (d_bot - d_top) / (d_bot + d_top + EPS)
+
+                tpo_poc_dist[t_sl] = np.where(ok_b, np.clip((c_b - poc_b) / sig_safe, -15.0, 15.0), np.nan)
+                tpo_vacuum[t_sl] = np.where(ok_b, vac_b, np.nan)
+                wall_hardness[t_sl] = np.where(ok_b, wh_b, np.nan)
+
+        tpo_esc_vel = tpo_poc_dist - _shift(tpo_poc_dist, 5)
+        add("tpo_poc_dist_240", tpo_poc_dist, -1, "E5")
+        add("tpo_poc_escape_vel_240", tpo_esc_vel, -1, "E5")
+        add("tpo_vacuum_density_240", tpo_vacuum, +1, "E5")
+        add("macro_wall_hardness_asym_240", wall_hardness, -1, "E5")
+
+    # E6: Consecutive K=12 non-overlapping causal M=12 HTF bar swing stepping & megaphone chop (3 cols)
+    if "E6" in fam_set:
+        m_seq = 12
+        k_seq = 12
+        total_span = m_seq * k_seq  # 144 base bars
+        swing_step = np.full(n, np.nan, dtype=np.float64)
+        megaphone = np.full(n, np.nan, dtype=np.float64)
+        chan_lin = np.full(n, np.nan, dtype=np.float64)
+
+        if n >= total_span:
+            h12, l12 = htf_hl_cache[m_seq]
+            # Stride-12 view over valid rolling-12 arrays starting at index `m_seq - 1`:
+            # window length `(k_seq - 1) * m_seq + 1 = 133` -> `[:, ::12]` selects exact K=12 non-overlapping bars!
+            win_len = (k_seq - 1) * m_seq + 1
+            h_seq = sliding_window_view(h12[m_seq - 1 :], win_len)[:, ::m_seq]
+            l_seq = sliding_window_view(l12[m_seq - 1 :], win_len)[:, ::m_seq]
+            c_seq = sliding_window_view(c[m_seq - 1 :], win_len)[:, ::m_seq]
+            t_start = total_span - 1  # 143
+            sig_e6 = sigma[t_start:]
+            ok_e6 = np.isfinite(sig_e6)
+
+            # Dimensionless equal-high/low tolerance `1e-9 * sigma_t` (reflection-invariant!)
+            tol_step = 1e-9 * np.where(ok_e6, np.maximum(sig_e6, 1e-8), 1.0)[:, None]
+            dh_raw = h_seq[:, 1:] - h_seq[:, :-1]
+            dl_raw = l_seq[:, 1:] - l_seq[:, :-1]
+            dh_sgn = np.where(dh_raw > tol_step, 1.0, np.where(dh_raw < -tol_step, -1.0, 0.0))
+            dl_sgn = np.where(dl_raw > tol_step, 1.0, np.where(dl_raw < -tol_step, -1.0, 0.0))
+
+            step_val = 0.5 * np.mean(dh_sgn + dl_sgn, axis=1)
+            mega_val = np.mean((dh_sgn * dl_sgn < 0.0).astype(np.float64), axis=1)
+
+            t_vec = np.arange(k_seq, dtype=np.float64) - 0.5 * float(k_seq - 1)
+            t_ss = float(np.sum(t_vec * t_vec))
+            c_cent = c_seq - np.mean(c_seq, axis=1, keepdims=True)
+            num_r = np.sum(c_cent * t_vec[None, :], axis=1)
+            den_r = np.sqrt(np.sum(c_cent * c_cent, axis=1) * t_ss)
+            lin_val = np.where(den_r > 1e-12 * np.where(ok_e6, sig_e6, 1.0), num_r / np.maximum(den_r, EPS), 0.0)
+
+            swing_step[t_start:] = np.where(ok_e6, step_val, np.nan)
+            megaphone[t_start:] = np.where(ok_e6, mega_val, np.nan)
+            chan_lin[t_start:] = np.where(ok_e6, np.clip(lin_val, -1.0, 1.0), np.nan)
+
+        add("htf_swing_step_12x12", swing_step, -1, "E6")
+        add("htf_megaphone_chop_12x12", megaphone, +1, "E6")
+        add("htf_channel_linearity_12x12", chan_lin, -1, "E6")
+
     values = np.column_stack(cols) if cols else np.empty((n, 0), dtype=np.float64)
     parity_arr = np.asarray(parities, dtype=np.int8)
-    valid_mask = np.all(np.isfinite(values), axis=1) & np.isfinite(sigma)
+
+    # Strictly causal per-symbol expanding-then-rolling volatility percentile rank (v5.3 Audit Fix #6)
+    # Compares each symbol ONLY to its own trailing history (zero cross-symbol beta mixing, zero future leak).
+    causal_vol_pct = np.full(n, np.nan, dtype=np.float64)
+    vol_rank_window = 240
+    min_vol_hist = 30
+    for i in range(n):
+        if not np.isfinite(sigma[i]):
+            continue
+        lo_i = max(0, i - vol_rank_window + 1)
+        hist = sigma[lo_i : i + 1]
+        hist_fin = hist[np.isfinite(hist)]
+        if hist_fin.size >= min_vol_hist:
+            cur = sigma[i]
+            lt = float(np.sum(hist_fin < cur))
+            eq = float(np.sum(hist_fin == cur))
+            causal_vol_pct[i] = (lt + 0.5 * (eq - 1.0)) / max(1.0, float(hist_fin.size - 1))
+
+    # v5.5 Physical Warmup Isolation: read-only warmup prefix bars (`eval_window_mask == False`)
+    # can NEVER appear in `valid_mask` (zero leakage into folds, preprocessing, or metrics)!
+    eval_mask = (
+        np.asarray(series.eval_window_mask, dtype=bool)
+        if series.eval_window_mask is not None
+        else np.ones(n, dtype=bool)
+    )
+    valid_mask = (
+        eval_mask
+        & np.all(np.isfinite(values), axis=1)
+        & np.isfinite(sigma)
+        & np.isfinite(causal_vol_pct)
+    )
 
     return FeatureFrame(
         names=names,
@@ -592,6 +828,7 @@ def compute_feature_frame(
         values=values,
         robust_vol_log=sigma,
         robust_vol_price=robust_vol_price,
+        causal_vol_pct=causal_vol_pct,
         valid_mask=valid_mask,
         cost_floor_mask=cost_floor_mask,
         ma_pool=pool,
@@ -599,17 +836,81 @@ def compute_feature_frame(
 
 
 # ---------------------------------------------------------------------------
-# Train-Fold-Only Deduplication & Robust Symmetry-Preserving Scaler
+# Train-Fold-Only Deduplication & Robust Symmetry-Preserving Scaler (v5.3)
 # ---------------------------------------------------------------------------
+
+def _cluster_single_parity_pool(
+    X_sym_pool: np.ndarray,
+    global_indices: list[int],
+    names: list[str],
+    corr_threshold: float,
+) -> tuple[list[int], list[list[str]]]:
+    """Cluster features within ONE pure parity pool (EVEN-only or ODD-only) on mirrored data.
+
+    v5.3 Audit Fix #5:
+    - Never merges odd directional features with even volatility features.
+    - Computes Spearman rank correlation on the reflection-symmetrized matrix `[X, R(X)]` so
+      the correlation matrix is algebraically invariant to reflecting input prices `P -> P'`.
+    - Breaks medoid ties deterministically via `round(mean_corr, 9)` then smallest global index,
+      eliminating `1e-16` float-tie flips on 2-member clusters.
+    """
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+    from scipy.stats import spearmanr
+
+    if not global_indices:
+        return [], []
+
+    stds = np.std(X_sym_pool, axis=0)
+    non_const_local = np.where(stds > EPS)[0]
+    if non_const_local.size == 0:
+        return [], []
+    if non_const_local.size == 1:
+        g0 = global_indices[int(non_const_local[0])]
+        return [g0], [[names[g0]]]
+
+    corr_res = spearmanr(X_sym_pool[:, non_const_local], axis=0)
+    corr = np.atleast_2d(np.nan_to_num(corr_res.statistic, nan=0.0))
+    abs_corr = np.clip(np.abs(corr), 0.0, 1.0)
+    np.fill_diagonal(abs_corr, 1.0)
+    # Round distance matrix to 1e-10 so 1e-16 reflection rounding cannot alter dendrogram splits
+    dist = np.round(np.maximum(0.0, 1.0 - abs_corr), 10)
+    np.fill_diagonal(dist, 0.0)
+    Z = linkage(squareform(dist, checks=False), method="average")
+    labels = fcluster(Z, t=max(1e-6, 1.0 - corr_threshold), criterion="distance")
+
+    keep: list[int] = []
+    clusters: list[list[str]] = []
+    for cl_id in sorted(np.unique(labels)):
+        members_in_nc = np.where(labels == cl_id)[0]
+        members_global = [global_indices[int(non_const_local[m])] for m in members_in_nc]
+        if len(members_in_nc) == 1:
+            rep = members_global[0]
+        else:
+            sub_c = abs_corr[np.ix_(members_in_nc, members_in_nc)]
+            mean_c = np.mean(sub_c, axis=1)
+            # Deterministic canonical tie-breaker: highest rounded mean |corr|, then smallest global idx
+            best_key = None
+            rep = members_global[0]
+            for pos_m, g_idx in enumerate(members_global):
+                key = (-round(float(mean_c[pos_m]), 9), g_idx)
+                if best_key is None or key < best_key:
+                    best_key = key
+                    rep = g_idx
+        keep.append(rep)
+        clusters.append([names[g] for g in members_global])
+    return keep, clusters
+
 
 @dataclass
 class TrainFoldPreprocessor:
-    """Fit strictly inside a training fold: Spearman clustering deduplication + symmetry-safe scaling.
+    """Fit strictly inside a training fold: parity-separated Spearman deduplication + symmetry-safe scaling.
 
-    Symmetry-safe scaling rule:
-    - ODD features (`parity = -1`) are centered at `0.0` (NEVER shift mean/median!) and divided by
-      robust scale `IQR/1.349` (or MAD) computed on `|x|` so `scale(-x) == -scale(x)` EXACTLY!
-    - EVEN features (`parity = +1`) are centered at training median and scaled by IQR/1.349.
+    v5.3 Hardened Symmetry Guarantees:
+    - EVEN (`+1`) and ODD (`-1`) features are clustered in completely separate pools on `[X, R(X)]`.
+    - ODD features are centered strictly at `0.0` and scaled by robust `|x|` dispersion so `scale(-x) == -scale(x)`.
+    - EVEN features are centered at median and scaled by IQR/1.349.
+    - Fitting on `X` vs fitting on `R(X)` produces BIT-IDENTICAL `keep_indices`, `centers`, and `scales`!
     """
 
     keep_indices: list[int]
@@ -629,55 +930,40 @@ class TrainFoldPreprocessor:
         corr_threshold: float = 0.80,
         max_subsample: int = 20000,
     ) -> "TrainFoldPreprocessor":
-        from scipy.cluster.hierarchy import fcluster, linkage
-        from scipy.spatial.distance import squareform
-        from scipy.stats import spearmanr
-
         n_samples, n_feats = X_train.shape
         if n_feats == 0:
             return cls([], [], np.empty(0, dtype=np.int8), np.empty(0), np.empty(0), [])
 
-        # Deterministic evenly spaced subsample for Spearman clustering if large
         if n_samples > max_subsample:
             idx = np.linspace(0, n_samples - 1, max_subsample, dtype=np.int64)
             X_sub = X_train[idx]
         else:
             X_sub = X_train
 
-        # Guard zero-variance columns
-        stds = np.std(X_sub, axis=0)
-        non_const = np.where(stds > EPS)[0]
-        if non_const.size == 0:
+        # Reflection-symmetrize sub-matrix for exact P -> P' invariance of rank correlations
+        X_sym = np.vstack([X_sub, X_sub * parity.astype(np.float64)])
+
+        even_idx = [j for j in range(n_feats) if int(parity[j]) == 1]
+        odd_idx = [j for j in range(n_feats) if int(parity[j]) == -1]
+
+        keep_even, cl_even = _cluster_single_parity_pool(
+            X_sym[:, even_idx] if even_idx else np.empty((X_sym.shape[0], 0)),
+            even_idx,
+            names,
+            corr_threshold,
+        )
+        keep_odd, cl_odd = _cluster_single_parity_pool(
+            X_sym[:, odd_idx] if odd_idx else np.empty((X_sym.shape[0], 0)),
+            odd_idx,
+            names,
+            corr_threshold,
+        )
+
+        keep = sorted(keep_even + keep_odd)
+        clusters = cl_even + cl_odd
+        if not keep:
             keep = [0]
             clusters = [[names[0]]]
-        elif non_const.size == 1:
-            keep = [int(non_const[0])]
-            clusters = [[names[int(non_const[0])]]]
-        else:
-            corr_res = spearmanr(X_sub[:, non_const], axis=0)
-            corr = np.atleast_2d(np.nan_to_num(corr_res.statistic, nan=0.0))
-            abs_corr = np.clip(np.abs(corr), 0.0, 1.0)
-            np.fill_diagonal(abs_corr, 1.0)
-            dist = np.maximum(0.0, 1.0 - abs_corr)
-            np.fill_diagonal(dist, 0.0)
-            Z = linkage(squareform(dist, checks=False), method="average")
-            labels = fcluster(Z, t=max(1e-6, 1.0 - corr_threshold), criterion="distance")
-
-            keep = []
-            clusters = []
-            for cl_id in sorted(np.unique(labels)):
-                members_local = np.where(labels == cl_id)[0]
-                members_global = [int(non_const[m]) for m in members_local]
-                # Deterministic canonical rep: highest mean |corr| within cluster (medoid)
-                if len(members_local) == 1:
-                    rep = members_global[0]
-                else:
-                    sub_c = abs_corr[np.ix_(members_local, members_local)]
-                    rep_local = int(np.argmax(np.mean(sub_c, axis=1)))
-                    rep = members_global[rep_local]
-                keep.append(rep)
-                clusters.append([names[g] for g in members_global])
-            keep.sort()
 
         keep_parity = parity[keep].copy()
         keep_names = [names[i] for i in keep]
@@ -688,7 +974,6 @@ class TrainFoldPreprocessor:
         for j in range(len(keep)):
             col = Xk[:, j]
             if keep_parity[j] == -1:
-                # ODD feature: center strictly at 0.0 to preserve exact R(x) = -x symmetry!
                 centers[j] = 0.0
                 q75 = float(np.percentile(np.abs(col), 75))
                 sc = q75 / 0.67448975 if q75 > EPS else float(np.std(col))
