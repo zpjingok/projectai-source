@@ -1,7 +1,7 @@
-"""Comprehensive 22-Test Adversarial Synthetic Verification Suite (v5.7.1 — MT4 Vault-Hardened Final).
+"""Comprehensive 26-Test Adversarial Synthetic Verification Suite (v5.8.1 — Pullback FSM, LOSO-WF & WRC Audited).
 
 STRICTLY ZERO REAL MARKET DATA ACCESS:
-Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[CE-8]) + v5.5..v5.7.1 upgrades:
+Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[CE-8]) + v5.5..v5.8.1 upgrades:
  1. Zero look-ahead prefix truncation invariance (< 1e-12) across FULL MA(3..600) + ALL Families A..E.
  2. Exact end-to-end log-reflection symmetry across Features (A..E, incl. ma_ribbon_order & Soft-Mode TPO
     & HTF swing stepping) + Preprocessor + Log Barriers + Track A/B + Timeout + 3-Class (< 1e-10).
@@ -49,6 +49,18 @@ Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[C
 22. [v5.7.1 MT4 Protocol & Five Iron Red Lines]: Exact MT4 dual-tier cost alignment (`XAU 0.20/0.35`, `OIL 0.030/0.050`,
     `USDCNH 0.00030/0.00050`), `240m` full MA600/Family E support, `C4+C5` 2026 hard-lock, `C2/C3` manifest lock,
     `H1` SQL floor & `H2 <= 600` warmup cap, `USDCNH` train ban, domestic/MT4 anti-mixing, and MT4->Domestic OOB roundtrip.
+23. [v5.8 Three-State Eligibility & Streaming Bar-by-Bar Parity]: Decouples `can_score_now`, `order_filled`, and
+    `outcome_matured`; verifies live tail bar `n-1` gets finite decision cost and score; proves `predict_frozen_bundle_live`
+    on streaming prefixes `series[:t+1]` matches full batch scoring to `< 1e-13` across matured AND live tail bars.
+24. [v5.8 Paired-Mirror Brier Calibration & USDCNH Silence Probe]: Proves exact `< 1e-12` mirror symmetry of `BS_move`
+    & `BS_dir|move` even on asymmetric `1.5:0.75` barriers, zero climatology bias, exact `per_opp == per_fill * cov`
+    identity, Step A/B/OOB wiring, and all 5 read-only USDCNH silence & equal-frequency Top-K MA60 diagnostics.
+25. [v5.8.1 Pullback FSM F1 & Controlled Nested Ablation]: Proves 1 deep sustained 3-bar pullback keeps `ordinal=1`
+    while 3 detached pullbacks increment `ordinal=1->2->3`, structural invalidation resets state, `< 1e-12` log-mirror
+    symmetry & prefix causality (including exact flat/doji ties), and `M0/M1/M2` nested ablation on identical causal opps.
+26. [v5.8.1 Pre-Fit LOSO-WF, Calendar-Block Bootstrap & WRC Trial Ledger]: Proves pre-fit sector exclusion via sibling
+    tamper invariance (`CFFEX.IF` tamper has 0 effect on `CFFEX.IM` LOSO scores while changing `DCE.p`), calendar-block
+    bootstrap CIs, 40-trial pure-noise WRC snooping rejection vs genuine-edge detection, and append-only JSONL CLI ledger.
 """
 from __future__ import annotations
 
@@ -94,7 +106,9 @@ from quant_lib.self_learner.exit_learner import (
 )
 from quant_lib.self_learner.features import (
     ALL_FAMILIES,
+    ALL_FAMILIES_WITH_F,
     BASE_ABCD_FAMILIES,
+    FSM_F_FAMILIES,
     MACRO_E_FAMILIES,
     TrainFoldPreprocessor,
     compute_feature_frame,
@@ -124,8 +138,13 @@ from quant_lib.self_learner.pipeline import (
     _build_decision_elig_mask,
     _compute_symmetric_quintile_monotonicity,
     _score_symbols_with_fitted,
+    append_experiment_trial_ledger,
+    evaluate_trial_ledger_wrc,
     load_verified_frozen_bundle,
     main as pipeline_main,
+    predict_frozen_bundle_live,
+    run_loso_walk_forward_on_series_dict,
+    run_pullback_fsm_nested_ablation_on_series_dict,
     run_step_a_2025_on_series_dict,
     run_step_a_both_backends_on_series_dict,
     run_step_b_2026_on_series_dict,
@@ -133,8 +152,11 @@ from quant_lib.self_learner.pipeline import (
     save_frozen_step_a_bundle,
 )
 from quant_lib.self_learner.stats_gate import (
+    compute_prob_calibration_and_brier,
     evaluate_matched_volatility_stratification,
+    synchronized_calendar_block_bootstrap,
     synchronized_circular_shift_test,
+    white_reality_check_stationary_bootstrap,
 )
 
 
@@ -2187,6 +2209,691 @@ class TestSelfLearnerV56Final(unittest.TestCase):
             self.assertEqual(rev_oob["eval_symbols"], ["DCE.p", "INE.sc"])
             self.assertIn("within_symbol_quintile_summary", rev_oob)
             self.assertEqual(rev_oob["within_symbol_quintile_summary"]["n_symbols_total"], 2)
+
+    def test_23_v58_three_state_and_streaming_bar_by_bar_vs_batch_parity(self) -> None:
+        """[v5.8 P0-1]: Three-state eligibility (`can_score_now`/`order_filled`/`outcome_matured`) + streaming parity < 1e-13."""
+        # Train a frozen next_open bundle on 1.5:0.75 asymmetric barrier
+        s_tr = {
+            "DCE.p": _make_synthetic_series(n=950, tf="60m", code="DCE.p", seed=981, start_ts=DESIGN_2025_START_TS),
+            "INE.sc": _make_synthetic_series(n=950, tf="60m", code="INE.sc", seed=982, start_ts=DESIGN_2025_START_TS),
+        }
+        rep_sa, bnd = run_step_a_2025_on_series_dict(
+            s_tr,
+            timeframe="60m",
+            barrier=BARRIER_CLEAN_15_075,
+            include_families=("A", "B", "C"),
+            entry_mode="next_open",
+            eval_horizon=8,
+            n_folds=2,
+            backend="logistic",
+            data_cutoff="2025-12-31 23:59:59",
+        )
+        self.assertIn("probability_calibration", rep_sa)
+        self.assertIn("overall", rep_sa["probability_calibration"])
+
+        # Synthetic live series (N=800): bars 788..799 are unmatured live tail!
+        ser_full = _make_synthetic_series(n=800, tf="60m", code="CZCE.AP", seed=983, start_ts=DESIGN_2025_START_TS)
+        ff_full = compute_feature_frame(ser_full, include_families=bnd.include_families)
+        lo_no = compute_barrier_outcomes(
+            ser_full, ff_full.robust_vol_log, direction=1, barrier=bnd.barrier, entry_mode="next_open"
+        )
+        lo_sc = compute_barrier_outcomes(
+            ser_full, ff_full.robust_vol_log, direction=1, barrier=bnd.barrier, entry_mode="signal_close"
+        )
+        # Check three-state masks on live tail bars 788..799
+        self.assertTrue(bool(lo_no.can_score_now[799]))
+        self.assertTrue(bool(np.isfinite(lo_no.exante_cost_1t_sigma[799])))
+        self.assertTrue(bool(lo_no.order_filled[798]))    # bar 799 exists & unlocked -> order fills!
+        self.assertFalse(bool(lo_no.order_filled[799]))   # bar 800 not yet arrived -> cannot fill next_open yet!
+        self.assertFalse(bool(np.any(lo_no.outcome_matured[788:])))
+        self.assertFalse(bool(np.any(lo_no.fillable[788:])))
+        # signal_close fills immediately on bar 799 while still unmatured
+        self.assertTrue(bool(lo_sc.can_score_now[799]))
+        self.assertTrue(bool(lo_sc.order_filled[799]))
+        self.assertFalse(bool(lo_sc.outcome_matured[799]))
+
+        # Full batch live prediction vs streaming prefix `series[:t+1]` for t in [770..799]
+        batch_live = predict_frozen_bundle_live(bnd, ser_full)
+        self.assertTrue(bool(batch_live["can_score_now"][799]))
+        self.assertIsNotNone(batch_live["latest"]["g_long_a"])
+
+        # Also compare against batch `_score_symbols_with_fitted` on matured bars (770..787)
+        so_no = compute_barrier_outcomes(
+            ser_full, ff_full.robust_vol_log, direction=-1, barrier=bnd.barrier, entry_mode="next_open"
+        )
+        elig_mat = _build_decision_elig_mask(ser_full, ff_full, entry_mode=bnd.entry_mode)
+        fv = {
+            "prep": bnd.preprocessor,
+            "model_a": bnd.track_a_model,
+            "model_b": bnd.track_b_model,
+            "model_3c": bnd.three_class_model,
+            "q_layer": bnd.quantile_layer,
+            "vol_base": bnd.vol_move_baseline,
+            "tau_abs_a": bnd.tau_abs_a,
+            "tau_diff_a": bnd.tau_diff_a,
+            "tau_abs_b": bnd.tau_abs_b,
+            "tau_diff_b": bnd.tau_diff_b,
+            "tau_abs_3c": bnd.tau_abs_3c,
+            "tau_diff_3c": bnd.tau_diff_3c,
+            "ma60_thr": bnd.ma60_thr,
+        }
+        batch_hist = _score_symbols_with_fitted(
+            fv, {"CZCE.AP": ser_full}, {"CZCE.AP": ff_full}, {"CZCE.AP": lo_no}, {"CZCE.AP": so_no},
+            {"CZCE.AP": elig_mat}, ma60_col_idx=bnd.ma60_col_idx, barrier=bnd.barrier, eval_horizon=bnd.eval_horizon,
+        )
+
+        for t in range(770, 800):
+            ser_pref = OHLCVSeries(
+                symbol=ser_full.symbol,
+                code=ser_full.code,
+                timeframe=ser_full.timeframe,
+                tf_seconds=ser_full.tf_seconds,
+                open_ts=ser_full.open_ts[: t + 1].copy(),
+                close_ts=ser_full.close_ts[: t + 1].copy(),
+                open=ser_full.open[: t + 1].copy(),
+                high=ser_full.high[: t + 1].copy(),
+                low=ser_full.low[: t + 1].copy(),
+                close=ser_full.close[: t + 1].copy(),
+                is_limit_lock=ser_full.is_limit_lock[: t + 1].copy(),
+                cost_spec=ser_full.cost_spec,
+                limit_lock_dir=ser_full.limit_lock_dir[: t + 1].copy(),
+                eval_window_mask=ser_full.eval_window_mask[: t + 1].copy(),
+            )
+            st = predict_frozen_bundle_live(bnd, ser_pref)["latest"]
+            self.assertEqual(st["can_score_now"], bool(batch_live["can_score_now"][t]))
+            if st["can_score_now"]:
+                self.assertLess(abs(st["g_long_a"] - float(batch_live["g_long_a"][t])), 1e-13)
+                self.assertLess(abs(st["g_short_a"] - float(batch_live["g_short_a"][t])), 1e-13)
+                self.assertLess(abs(st["s_sym_a"] - float(batch_live["s_sym_a"][t])), 1e-13)
+                self.assertEqual(st["intended_signal_a"], int(batch_live["intended_signal_a"][t]))
+                self.assertEqual(st["intended_signal_b"], int(batch_live["intended_signal_b"][t]))
+                self.assertEqual(st["intended_signal_3c"], int(batch_live["intended_signal_3c"][t]))
+                self.assertEqual(st["intended_signal_m60"], int(batch_live["intended_signal_m60"][t]))
+                if elig_mat[t]:
+                    self.assertLess(abs(st["s_sym_a"] - float(batch_hist["s_sym_a"]["CZCE.AP"][t])), 1e-13)
+                    self.assertEqual(st["intended_signal_a"], int(batch_hist["raw_track_a"]["CZCE.AP"][t]))
+
+    def test_24_v58_paired_brier_asymmetric_mirror_and_usdcnh_silence_diagnostics(self) -> None:
+        """[v5.8 P0-2 & P0-3]: Paired-mirror Brier symmetry on asymmetric 1.5:0.75 + USDCNH 5 read-only silence diagnostics."""
+        # 1) Asymmetric 1.5:0.75 barrier Brier test where `|ec_l| != |ec_s|` on the same bar (proves paired formula is mirror-exact!)
+        from types import SimpleNamespace
+        n = 60
+        rng = np.random.default_rng(991)
+        # Deliberately asymmetric outcomes: long hits timeout (0) while short hits SL (-1), etc.
+        ec_l = rng.choice([-1, 0, 0, 1], size=n).astype(np.int8)
+        ec_s = rng.choice([-1, -1, 0, 1], size=n).astype(np.int8)
+        n1_l = np.where(ec_l == 1, 1.45, np.where(ec_l == -1, -0.80, 0.10))
+        n1_s = np.where(ec_s == 1, 1.45, np.where(ec_s == -1, -0.80, 0.10))
+        lo_fake = SimpleNamespace(
+            fillable=np.ones(n, dtype=bool),
+            event_code=ec_l,
+            event_code_by_h={8: ec_l},
+            net_ret_1t_sigma=n1_l,
+            net_ret_1t_by_h={8: n1_l},
+            net_ret_2t_sigma=n1_l - 0.05,
+            net_ret_2t_by_h={8: n1_l - 0.05},
+        )
+        so_fake = SimpleNamespace(
+            fillable=np.ones(n, dtype=bool),
+            event_code=ec_s,
+            event_code_by_h={8: ec_s},
+            net_ret_1t_sigma=n1_s,
+            net_ret_1t_by_h={8: n1_s},
+            net_ret_2t_sigma=n1_s - 0.05,
+            net_ret_2t_by_h={8: n1_s - 0.05},
+        )
+        pm_l = rng.uniform(0.4, 0.9, size=n)
+        pm_s = rng.uniform(0.4, 0.9, size=n)
+        pd_l = rng.uniform(0.2, 0.7, size=n)
+        pd_s = rng.uniform(0.2, 0.7, size=n)
+        sig = rng.choice([-1, 0, 0, 1], size=n).astype(np.int8)
+        elig = np.ones(n, dtype=bool)
+
+        bc1 = compute_prob_calibration_and_brier(
+            {"SYM": sig}, {"SYM": pm_l}, {"SYM": pm_s}, {"SYM": pd_l}, {"SYM": pd_s},
+            {"SYM": lo_fake}, {"SYM": so_fake}, {"SYM": elig}, horizon=8,
+        )
+        # Exact P -> P' mirror swap: long <-> short, sig -> -sig
+        bc2 = compute_prob_calibration_and_brier(
+            {"SYM": -sig}, {"SYM": pm_s}, {"SYM": pm_l}, {"SYM": pd_s}, {"SYM": pd_l},
+            {"SYM": so_fake}, {"SYM": lo_fake}, {"SYM": elig}, horizon=8,
+        )
+        ov1, ov2 = bc1["overall"], bc2["overall"]
+        self.assertLess(abs(ov1["bs_move"] - ov2["bs_move"]), 1e-12)
+        self.assertLess(abs(ov1["bs_dir_given_move"] - ov2["bs_dir_given_move"]), 1e-12)
+        self.assertLess(abs(ov1["delta_bs_move_vs_base"] - ov2["delta_bs_move_vs_base"]), 1e-12)
+        self.assertLess(abs(ov1["delta_bs_dir_vs_base"] - ov2["delta_bs_dir_vs_base"]), 1e-12)
+        self.assertLess(abs(ov1["net_1t_per_opportunity"] - ov2["net_1t_per_opportunity"]), 1e-12)
+        # Exact mathematical identity: per_opportunity == per_filled_trade * fill_coverage
+        self.assertAlmostEqual(
+            ov1["net_1t_per_opportunity"],
+            ov1["net_1t_per_filled_trade"] * ov1["fill_coverage"],
+            places=12,
+        )
+        self.assertEqual(len(ov1["calibration_buckets"]), 6)
+
+        # Constant climatology predictor MUST achieve delta_bs == 0.0 on BOTH move and dir|move even for 1.5:0.75!
+        y_mv_all = np.concatenate([(ec_l != 0).astype(float), (ec_s != 0).astype(float)])
+        y_dr_all = np.concatenate([(ec_l[ec_l != 0] == 1).astype(float), (ec_s[ec_s != 0] == 1).astype(float)])
+        c_mv = np.full(n, float(np.mean(y_mv_all)))
+        c_dr = np.full(n, float(np.mean(y_dr_all)))
+        bc_clim = compute_prob_calibration_and_brier(
+            {"SYM": sig}, {"SYM": c_mv}, {"SYM": c_mv}, {"SYM": c_dr}, {"SYM": c_dr},
+            {"SYM": lo_fake}, {"SYM": so_fake}, {"SYM": elig}, horizon=8,
+        )
+        self.assertAlmostEqual(bc_clim["overall"]["delta_bs_move_vs_base"], 0.0, places=12)
+        self.assertAlmostEqual(bc_clim["overall"]["delta_bs_dir_vs_base"], 0.0, places=12)
+
+        # 2) End-to-end Zero-Shot OOB USDCNH silence probe + Step B probability_calibration wiring
+        s_tr = {
+            "DCE.p": _make_synthetic_series(n=950, tf="60m", code="DCE.p", seed=992, start_ts=DESIGN_2025_START_TS),
+            "INE.sc": _make_synthetic_series(n=950, tf="60m", code="INE.sc", seed=993, start_ts=DESIGN_2025_START_TS),
+        }
+        _, bnd = run_step_a_2025_on_series_dict(
+            s_tr,
+            timeframe="60m",
+            barrier=BARRIER_SYM_1_1,
+            include_families=("A", "B"),
+            n_folds=2,
+            backend="logistic",
+            data_cutoff="2025-12-31 23:59:59",
+        )
+        # Build synthetic USDCNH with MT4-001 real spread (0.00030/0.00050) + half ultra-quiet dead-water bars
+        spec_cnh = InstrumentCostSpec(
+            "USDCNH", "USDCNH", tick=0.00015, sector="MT4_FX",
+            fee_intraday_ticks=1.0, fee_overnight_ticks=1.0,
+            primary_roundtrip_price=0.00030, stress_roundtrip_price=0.00050,
+        )
+        raw_cnh = _make_synthetic_series(n=950, tf="60m", code="USDCNH", seed=994, start_ts=DESIGN_2025_START_TS, base_price=7.2, vol=0.0008)
+        # Compress bars 700..820 to ultra-quiet dead water (< 8 ticks) so cost_floor_pass_rate is strictly in (0, 1)
+        o_c, h_c, l_c, c_c = raw_cnh.open.copy(), raw_cnh.high.copy(), raw_cnh.low.copy(), raw_cnh.close.copy()
+        mid_px = float(c_c[699])
+        o_c[700:830] = mid_px
+        c_c[700:830] = mid_px
+        h_c[700:830] = mid_px + 0.0002
+        l_c[700:830] = mid_px - 0.0002
+        ser_cnh = build_ohlc_series_from_arrays(
+            "USDCNH", "60m", raw_cnh.open_ts, o_c, h_c, l_c, c_c, spec_cnh, is_24x7=True, has_price_limits=False
+        )
+        ser_xau = _make_synthetic_series(n=950, tf="60m", code="XAUUSD", seed=995, start_ts=DESIGN_2025_START_TS, base_price=2500.0)
+
+        oob = run_zero_shot_oob_on_series_dict(
+            bnd, {"USDCNH": ser_cnh, "XAUUSD": ser_xau}, n_perms=10, data_cutoff="2025-12-31 23:59:59"
+        )
+        self.assertIn("probability_calibration", oob)
+        self.assertIn("per_symbol_silence_diagnostics", oob)
+        self.assertIn("silence_diagnostics_summary", oob)
+        sd_cnh = oob["per_symbol_silence_diagnostics"]["USDCNH"]
+        self.assertGreater(sd_cnh["cost_floor_pass_rate"], 0.0)
+        self.assertLess(sd_cnh["cost_floor_pass_rate"], 1.0)
+        self.assertEqual(sd_cnh["ref_friction_sigma"], 0.05)
+        self.assertIsNotNone(sd_cnh["median_cost_1t_sigma"])
+        self.assertIn("shrinkage_vs_ma60", sd_cnh)
+        self.assertIn("ref_friction_coverage", sd_cnh)
+        self.assertIn("ma60_top_k_matched_net_1t_mean", sd_cnh)
+        if sd_cnh["residual_n_trades"] > 0:
+            self.assertIsNotNone(sd_cnh["residual_net_1t_mean"])
+            self.assertIsNotNone(sd_cnh["ma60_top_k_matched_net_1t_mean"])
+            self.assertAlmostEqual(
+                sd_cnh["residual_minus_ma60_topk_net_1t"],
+                sd_cnh["residual_net_1t_mean"] - sd_cnh["ma60_top_k_matched_net_1t_mean"],
+                places=12,
+            )
+
+        # Verify Step B 2026 also carries `probability_calibration`
+        s26 = {
+            "DCE.p": _make_synthetic_series(n=950, tf="60m", code="DCE.p", seed=996, start_ts=DESIGN_2026_START_TS),
+            "INE.sc": _make_synthetic_series(n=950, tf="60m", code="INE.sc", seed=997, start_ts=DESIGN_2026_START_TS),
+        }
+        sb = run_step_b_2026_on_series_dict(bnd, s26, n_perms=10, data_cutoff="2026-12-03 15:00:00")
+        self.assertIn("probability_calibration", sb)
+        self.assertIn("overall", sb["probability_calibration"])
+
+    def _make_pullback_trend_series(
+        self,
+        n: int,
+        *,
+        tf: str = "60m",
+        code: str = "DCE.p",
+        sector: str = "Oils_Agri",
+        seed: int = 1001,
+        start_ts: int = DESIGN_2025_START_TS + 3600,
+        base_price: float = 5000.0,
+    ) -> OHLCVSeries:
+        """Deterministic alternating trend + crisp MA20 pullback-reclaim cycles for FSM ablation tests."""
+        rng = np.random.default_rng(seed)
+        tf_sec = {"15m": 900, "30m": 1800, "60m": 3600, "240m": 14400}[tf]
+        ts = start_ts + np.arange(n, dtype=np.int64) * tf_sec
+        lc = np.zeros(n, dtype=np.float64)
+        lo = np.zeros(n, dtype=np.float64)
+        lh = np.zeros(n, dtype=np.float64)
+        ll = np.zeros(n, dtype=np.float64)
+
+        leg_len = 160
+        for t in range(n):
+            leg_id = t // leg_len
+            pos_in_leg = t % leg_len
+            d = 1.0 if (leg_id % 2 == 0) else -1.0
+            prev_c = lc[t - 1] if t > 0 else 0.0
+            noise = float(rng.normal(0.0, 0.0004))
+
+            # After 50 bars of clean drift, inject periodic 2-bar pullback + reclaim every 18 bars
+            if pos_in_leg >= 50 and ((pos_in_leg - 50) % 18) in (0, 1) and t >= 65:
+                m20_prev = float(np.mean(lc[t - 19 : t]))
+                phase = (pos_in_leg - 50) % 18
+                if phase == 0:
+                    # Pullback bar touching/piercing MA20 without breaking MA60
+                    lc[t] = m20_prev - d * 0.001 + noise * 0.3
+                    lo[t] = prev_c
+                    if d > 0:
+                        ll[t] = min(lo[t], lc[t]) - 0.004
+                        lh[t] = max(lo[t], lc[t]) + 0.001
+                    else:
+                        lh[t] = max(lo[t], lc[t]) + 0.004
+                        ll[t] = min(lo[t], lc[t]) - 0.001
+                else:
+                    # Reclaim bar closing decisively back beyond MA20 in trend direction
+                    lo[t] = m20_prev - d * 0.0015
+                    lc[t] = m20_prev + d * 0.006 + noise * 0.3
+                    if d > 0:
+                        ll[t] = min(lo[t], lc[t]) - 0.002
+                        lh[t] = max(lo[t], lc[t]) + 0.002
+                    else:
+                        lh[t] = max(lo[t], lc[t]) + 0.002
+                        ll[t] = min(lo[t], lc[t]) - 0.002
+            else:
+                step = d * 0.0032 + noise
+                lc[t] = prev_c + step
+                lo[t] = lc[t] - d * 0.001
+                lh[t] = max(lo[t], lc[t]) + 0.0018
+                ll[t] = min(lo[t], lc[t]) - 0.0018
+
+        o_p = base_price * np.exp(lo)
+        h_p = base_price * np.exp(lh)
+        l_p = base_price * np.exp(ll)
+        c_p = base_price * np.exp(lc)
+        h_p = np.maximum(h_p, np.maximum(o_p, c_p))
+        l_p = np.minimum(l_p, np.minimum(o_p, c_p))
+        spec = InstrumentCostSpec(code, code, tick=1.0, sector=sector, fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        return build_ohlc_series_from_arrays(f"KQ.i@{code}", tf, ts, o_p, h_p, l_p, c_p, spec, is_24x7=True)
+
+    def test_25_v581_f1_pullback_fsm_symmetry_causality_and_nested_ablation(self) -> None:
+        """[v5.8.1 P1-1 & P1-2]: F1 pullback FSM behavior, <1e-12 mirror & causality, and M0/M1/M2 nested ablation."""
+        # 0) Default ALL_FAMILIES backward-compatibility check (F1 is opt-in via ALL_FAMILIES_WITH_F)
+        self.assertNotIn("F1", ALL_FAMILIES)
+        self.assertEqual(FSM_F_FAMILIES, ("F1",))
+        self.assertEqual(ALL_FAMILIES_WITH_F, ALL_FAMILIES + ("F1",))
+
+        # 1) Deterministic Behavioral Proof:
+        #    Phase A: 1 deep sustained 3-bar pullback -> ordinal stays 1 (+0.2) on all 3 bars while max_depth grows
+        #    Phase B: Reclaim -> detach >=2 bars above MA10+0.25σ -> 2nd pullback (ordinal=2) -> detach -> 3rd (ordinal=3)
+        #    Phase C: Structural break (close < MA60 - 0.25σ) -> full state reset to 0.0
+        n_det = 220
+        ts_det = DESIGN_2025_START_TS + np.arange(n_det, dtype=np.int64) * 3600
+        lc = np.zeros(n_det, dtype=np.float64)
+        lo = np.zeros(n_det, dtype=np.float64)
+        lh = np.zeros(n_det, dtype=np.float64)
+        ll = np.zeros(n_det, dtype=np.float64)
+
+        # Bars 0..119: smooth uptrend (+0.004/bar) establishing active bull regime
+        for t in range(120):
+            lc[t] = 0.004 * t
+            lo[t] = lc[t] - 0.001
+            lh[t] = lc[t] + 0.002
+            ll[t] = lc[t] - 0.002
+
+        # Phase A (bars 120, 121, 122): ONE sustained deepening 3-bar pullback into MA20
+        for idx_pb, extra_dip in enumerate((0.004, 0.010, 0.016)):
+            t = 120 + idx_pb
+            m20_est = float(np.mean(lc[t - 19 : t]))
+            lc[t] = m20_est - 0.002
+            lo[t] = m20_est + 0.001
+            lh[t] = m20_est + 0.002
+            ll[t] = m20_est - extra_dip
+
+        # Bar 123: Reclaim bar (green close above MA20 while touching zone)
+        m20_123 = float(np.mean(lc[104:123]))
+        lo[123] = m20_123 - 0.002
+        ll[123] = m20_123 - 0.003
+        lc[123] = m20_123 + 0.006
+        lh[123] = lc[123] + 0.002
+
+        # Bars 124..133: Strong recovery well above MA10 + 0.25σ -> unlocks `in_pb`
+        base_rec1 = lc[119] + 0.012
+        for k_i, t in enumerate(range(124, 134)):
+            lc[t] = base_rec1 + 0.005 * k_i
+            lo[t] = lc[t] - 0.001
+            lh[t] = lc[t] + 0.002
+            ll[t] = lc[t] - 0.0015
+
+        # Bar 134: 2nd independent pullback + same-bar reclaim
+        m20_134 = float(np.mean(lc[115:134]))
+        lo[134] = m20_134 - 0.001
+        ll[134] = m20_134 - 0.005
+        lc[134] = m20_134 + 0.005
+        lh[134] = lc[134] + 0.002
+
+        # Bars 135..144: Strong recovery -> unlocks `in_pb` a second time
+        base_rec2 = lc[133] + 0.012
+        for k_i, t in enumerate(range(135, 145)):
+            lc[t] = base_rec2 + 0.005 * k_i
+            lo[t] = lc[t] - 0.001
+            lh[t] = lc[t] + 0.002
+            ll[t] = lc[t] - 0.0015
+
+        # Bar 145: 3rd independent pullback + same-bar reclaim
+        m20_145 = float(np.mean(lc[126:145]))
+        lo[145] = m20_145 - 0.001
+        ll[145] = m20_145 - 0.006
+        lc[145] = m20_145 + 0.005
+        lh[145] = lc[145] + 0.002
+
+        # Bar 146: Structural break sharply below MA60 - 0.25σ
+        m60_146 = float(np.mean(lc[87:146]))
+        lo[146] = m20_145
+        lh[146] = m20_145 + 0.001
+        lc[146] = m60_146 - 0.08
+        ll[146] = lc[146] - 0.005
+
+        # Bars 147..219: flat/doji tie zone (tests dimensionless tie tolerance under reflection)
+        for t in range(147, n_det):
+            lc[t] = lc[146]
+            lo[t] = lc[146]
+            lh[t] = lc[146] + 0.002
+            ll[t] = lc[146] - 0.002
+
+        spec_det = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        ser_det = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "60m", ts_det, 5000.0 * np.exp(lo), 5000.0 * np.exp(lh), 5000.0 * np.exp(ll), 5000.0 * np.exp(lc),
+            spec_det, is_24x7=True,
+        )
+        ff_det = compute_feature_frame(ser_det, include_families=("F1",))
+        idx_age = ff_det.names.index("fsm_regime_age_norm")
+        idx_ord = ff_det.names.index("fsm_pullback_ordinal")
+        idx_dep = ff_det.names.index("fsm_pullback_max_depth")
+        idx_rec = ff_det.names.index("fsm_reclaim_trigger")
+
+        # Active before first pullback
+        self.assertGreater(float(ff_det.values[115, idx_age]), 0.5)
+        self.assertAlmostEqual(float(ff_det.values[115, idx_ord]), 0.0, places=12)
+
+        # Phase A: ALL 3 deepening bars keep ordinal == 1 (+0.2) while max_depth monotonically rises!
+        for t in (120, 121, 122):
+            self.assertAlmostEqual(float(ff_det.values[t, idx_ord]), 0.2, places=12)
+        self.assertLess(float(ff_det.values[120, idx_dep]), float(ff_det.values[121, idx_dep]))
+        self.assertLess(float(ff_det.values[121, idx_dep]), float(ff_det.values[122, idx_dep]))
+
+        # Phase B: Bar 123 reclaim triggers (+1.0) at ordinal 1; after detach, bar 134 -> ordinal 2 (+0.4), bar 145 -> ordinal 3 (+0.6)!
+        self.assertAlmostEqual(float(ff_det.values[123, idx_rec]), 1.0, places=12)
+        self.assertAlmostEqual(float(ff_det.values[123, idx_ord]), 0.2, places=12)
+        self.assertAlmostEqual(float(ff_det.values[130, idx_dep]), 0.0, places=12)  # detached & reset depth
+        self.assertAlmostEqual(float(ff_det.values[130, idx_ord]), 0.2, places=12)  # ordinal preserved until invalidation
+        self.assertAlmostEqual(float(ff_det.values[134, idx_ord]), 0.4, places=12)
+        self.assertAlmostEqual(float(ff_det.values[134, idx_rec]), 1.0, places=12)
+        self.assertAlmostEqual(float(ff_det.values[145, idx_ord]), 0.6, places=12)
+        self.assertAlmostEqual(float(ff_det.values[145, idx_rec]), 1.0, places=12)
+
+        # Phase C: Structural invalidation resets ALL 4 F1 outputs to 0.0!
+        self.assertAlmostEqual(float(ff_det.values[146, idx_age]), 0.0, places=12)
+        self.assertAlmostEqual(float(ff_det.values[146, idx_ord]), 0.0, places=12)
+        self.assertAlmostEqual(float(ff_det.values[146, idx_dep]), 0.0, places=12)
+        self.assertAlmostEqual(float(ff_det.values[146, idx_rec]), 0.0, places=12)
+
+        # 2) Exact < 1e-12 Log-Reflection Symmetry (including flat/doji ties) & Prefix Causality
+        def _refl_ser(s_in: OHLCVSeries) -> OHLCVSeries:
+            o_r, h_r, l_r, c_r = reflect_ohlc_prices(s_in.open, s_in.high, s_in.low, s_in.close)
+            return build_ohlc_series_from_arrays(
+                s_in.symbol, s_in.timeframe, s_in.open_ts, o_r, h_r, l_r, c_r, s_in.cost_spec, is_24x7=True
+            )
+
+        ser_det_r = _refl_ser(ser_det)
+        ff_det_r = compute_feature_frame(ser_det_r, include_families=("F1",))
+        ref_expected = ff_det.reflect_features()
+        fin_mask = np.isfinite(ff_det.values) & np.isfinite(ff_det_r.values)
+        self.assertTrue(bool(np.any(fin_mask)))
+        self.assertLess(float(np.max(np.abs(ff_det_r.values[fin_mask] - ref_expected[fin_mask]))), 1e-12)
+
+        # Full ALL_FAMILIES_WITH_F (A..E + F1) mirror check on a long series
+        ser_long = self._make_pullback_trend_series(n=900, tf="60m", code="DCE.p", seed=1002)
+        ff_all = compute_feature_frame(ser_long, include_families=ALL_FAMILIES_WITH_F)
+        ff_all_r = compute_feature_frame(_refl_ser(ser_long), include_families=ALL_FAMILIES_WITH_F)
+        vm_all = ff_all.valid_mask & ff_all_r.valid_mask
+        self.assertTrue(bool(np.any(vm_all)))
+        self.assertLess(
+            float(np.max(np.abs(ff_all_r.values[vm_all] - ff_all.reflect_features()[vm_all]))), 1e-11
+        )
+        # F1 columns specifically remain < 1e-12 even inside the full A..E + F1 matrix
+        f1_idx = [i for i, nm in enumerate(ff_all.names) if ff_all.families[nm] == "F1"]
+        self.assertEqual(len(f1_idx), 4)
+        self.assertLess(
+            float(np.max(np.abs(ff_all_r.values[vm_all][:, f1_idx] - ff_all.reflect_features()[vm_all][:, f1_idx]))),
+            1e-12,
+        )
+
+        # Zero look-ahead prefix truncation invariance on deterministic series
+        for cut_t in (122, 134, 146):
+            ser_pref = build_ohlc_series_from_arrays(
+                "KQ.i@DCE.p", "60m", ts_det[: cut_t + 1],
+                ser_det.open[: cut_t + 1], ser_det.high[: cut_t + 1],
+                ser_det.low[: cut_t + 1], ser_det.close[: cut_t + 1],
+                spec_det, is_24x7=True,
+            )
+            ff_pref = compute_feature_frame(ser_pref, include_families=("F1",))
+            self.assertLess(float(np.max(np.abs(ff_pref.values[cut_t] - ff_det.values[cut_t]))), 1e-12)
+
+        # 3) Controlled 3-Stage Nested Ablation (`M0` vs `M1` vs `M2`) on IDENTICAL causal reclaim opportunities
+        s_ab = {
+            "DCE.p": self._make_pullback_trend_series(n=1250, tf="60m", code="DCE.p", sector="Oils_Agri", seed=1011),
+            "INE.sc": self._make_pullback_trend_series(n=1250, tf="60m", code="INE.sc", sector="Energy_Chem", seed=1012),
+        }
+        ab_rep = run_pullback_fsm_nested_ablation_on_series_dict(
+            s_ab,
+            timeframe="60m",
+            barrier=BARRIER_SYM_1_1,
+            base_families=("A", "B", "C"),
+            n_folds=2,
+            backend="logistic",
+            data_cutoff="2025-12-31 23:59:59",
+        )
+        self.assertGreater(ab_rep["total_causal_opportunities"], 20)
+        st0 = ab_rep["stages"]["M0_base_geometry"]
+        st1 = ab_rep["stages"]["M1_age_and_depth"]
+        st2 = ab_rep["stages"]["M2_full_sequence"]
+        # Exact identical causal OOF opportunity count across M0, M1, M2!
+        self.assertGreater(st0["n_oof_opportunities"], 0)
+        self.assertEqual(st0["n_oof_opportunities"], st1["n_oof_opportunities"])
+        self.assertEqual(st1["n_oof_opportunities"], st2["n_oof_opportunities"])
+        # Strict nested feature column inclusions
+        self.assertEqual(st1["n_features"], st0["n_features"] + 2)
+        self.assertEqual(st2["n_features"], st1["n_features"] + 1)
+        self.assertNotIn("fsm_reclaim_trigger", st0["feature_names"])
+        self.assertNotIn("fsm_reclaim_trigger", st2["feature_names"])
+        self.assertIn("fsm_regime_age_norm", st1["feature_names"])
+        self.assertIn("fsm_pullback_max_depth", st1["feature_names"])
+        self.assertNotIn("fsm_pullback_ordinal", st1["feature_names"])
+        self.assertIn("fsm_pullback_ordinal", st2["feature_names"])
+        # Nested deltas populated and finite
+        nd = ab_rep["nested_deltas"]
+        for k_d in (
+            "delta_bs_dir_m0_to_m2",
+            "delta_bs_dir_m1_to_m2",
+            "delta_bs_move_m0_to_m2",
+            "delta_bs_move_m1_to_m2",
+            "delta_net_1t_per_opp_m0_to_m2",
+            "delta_net_1t_per_opp_m1_to_m2",
+        ):
+            self.assertIsNotNone(nd[k_d])
+            self.assertTrue(np.isfinite(nd[k_d]))
+
+    def test_26_v581_pre_fit_loso_wf_block_bootstrap_and_trial_ledger_wrc(self) -> None:
+        """[v5.8.1 P1-3 & P1-4]: Pre-fit LOSO-WF leak immunity, calendar-block bootstrap, WRC snooping control & CLI ledger."""
+        # 1) Pre-Fit LOSO-WF Strict Sector Exclusion + Adversarial Same-Sector Sibling Tamper Invariance!
+        #    Run 1 vs Run 2 keep DCE.p (Oils_Agri), INE.sc (Energy_Chem), and CFFEX.IM (Equity_Index) BIT-IDENTICAL,
+        #    while wildly replacing sibling CFFEX.IF (ALSO Equity_Index!).
+        #    True Pre-Fit LOSO MUST yield bit-identical scores on CFFEX.IM (proving Equity_Index NEVER enters its own fit),
+        #    while DCE.p (whose training pool DOES include CFFEX.IF) MUST change!
+        s_p = _make_synthetic_series(n=1800, tf="60m", code="DCE.p", sector="Oils_Agri", seed=1101, start_ts=DESIGN_2025_START_TS)
+        s_sc = _make_synthetic_series(n=1800, tf="60m", code="INE.sc", sector="Energy_Chem", seed=1102, start_ts=DESIGN_2025_START_TS)
+        s_im = _make_synthetic_series(n=1800, tf="60m", code="CFFEX.IM", sector="Equity_Index", seed=1103, start_ts=DESIGN_2025_START_TS)
+        s_if_1 = _make_synthetic_series(n=1800, tf="60m", code="CFFEX.IF", sector="Equity_Index", seed=1104, start_ts=DESIGN_2025_START_TS, drift=0.0005, vol=0.005)
+        s_if_2 = _make_synthetic_series(n=1800, tf="60m", code="CFFEX.IF", sector="Equity_Index", seed=9999, start_ts=DESIGN_2025_START_TS, drift=-0.0015, vol=0.015)
+
+        loso_1 = run_loso_walk_forward_on_series_dict(
+            {"DCE.p": s_p, "INE.sc": s_sc, "CFFEX.IM": s_im, "CFFEX.IF": s_if_1},
+            timeframe="60m", include_families=("A", "B"), n_folds=2, backend="logistic",
+            block_days=10, n_boot=200, data_cutoff="2025-12-31 23:59:59",
+        )
+        loso_2 = run_loso_walk_forward_on_series_dict(
+            {"DCE.p": s_p, "INE.sc": s_sc, "CFFEX.IM": s_im, "CFFEX.IF": s_if_2},
+            timeframe="60m", include_families=("A", "B"), n_folds=2, backend="logistic",
+            block_days=10, n_boot=200, data_cutoff="2025-12-31 23:59:59",
+        )
+
+        # Audit table proves disjoint train/val sectors on EVERY (fold, held_out_sector)
+        self.assertEqual(len(loso_1["loso_fold_sector_audit"]), 6)  # 2 folds x 3 sectors
+        sec_map = {"DCE.p": "Oils_Agri", "INE.sc": "Energy_Chem", "CFFEX.IM": "Equity_Index", "CFFEX.IF": "Equity_Index"}
+        for row in loso_1["loso_fold_sector_audit"]:
+            hs = row["held_out_sector"]
+            self.assertTrue(set(row["train_symbols"]).isdisjoint(set(row["val_symbols"])))
+            for c_tr in row["train_symbols"]:
+                self.assertNotEqual(sec_map[c_tr], hs)
+            for c_va in row["val_symbols"]:
+                self.assertEqual(sec_map[c_va], hs)
+
+        # Sibling tamper invariance proof: CFFEX.IM LOSO metrics are BIT-IDENTICAL across Run 1 & Run 2!
+        im_1 = loso_1["probability_calibration"]["per_symbol"]["CFFEX.IM"]
+        im_2 = loso_2["probability_calibration"]["per_symbol"]["CFFEX.IM"]
+        self.assertAlmostEqual(im_1["bs_move"], im_2["bs_move"], places=12)
+        self.assertAlmostEqual(im_1["bs_dir_given_move"], im_2["bs_dir_given_move"], places=12)
+        self.assertAlmostEqual(im_1["net_1t_per_opportunity"], im_2["net_1t_per_opportunity"], places=12)
+
+        # Meanwhile DCE.p (whose training pool includes CFFEX.IF) DOES reflect the changed training data!
+        p_1 = loso_1["probability_calibration"]["per_symbol"]["DCE.p"]
+        p_2 = loso_2["probability_calibration"]["per_symbol"]["DCE.p"]
+        self.assertGreater(abs(p_1["bs_move"] - p_2["bs_move"]) + abs(p_1["bs_dir_given_move"] - p_2["bs_dir_given_move"]), 1e-9)
+
+        self.assertTrue(loso_1["calendar_block_bootstrap"]["valid"])
+        self.assertGreaterEqual(loso_1["calendar_block_bootstrap"]["n_blocks"], 2)
+        self.assertEqual(set(loso_1["per_sector_loso_summary"].keys()), {"Oils_Agri", "Energy_Chem", "Equity_Index"})
+        self.assertGreater(len(loso_1["daily_net_1t_by_day"]), 5)
+
+        # 2) Direct Synchronized Calendar-Block Bootstrap Verification (positive edge over 12x10-day blocks)
+        n_cb = 120
+        ts_cb_base = (DESIGN_2025_START_TS // (10 * 86400)) * (10 * 86400)
+        ts_cb = ts_cb_base + np.arange(n_cb, dtype=np.int64) * 86400
+        sig_cb = np.ones(n_cb, dtype=np.int8)
+        rl_cb = np.full(n_cb, 0.50, dtype=np.float64)
+        rs_cb = np.full(n_cb, -0.50, dtype=np.float64)
+        el_cb = np.ones(n_cb, dtype=bool)
+        cb_res = synchronized_calendar_block_bootstrap(
+            {"A": sig_cb, "B": sig_cb}, {"A": rl_cb, "B": rl_cb}, {"A": rs_cb, "B": rs_cb},
+            {"A": ts_cb, "B": ts_cb}, {"A": el_cb, "B": el_cb}, block_days=10, n_boot=300, seed=11,
+        )
+        self.assertTrue(cb_res["valid"])
+        self.assertEqual(cb_res["n_blocks"], 12)
+        self.assertAlmostEqual(cb_res["observed_per_trade_net_1t"], 0.50, places=12)
+        self.assertGreater(cb_res["per_trade_ci95_low"], 0.40)
+        self.assertGreater(cb_res["per_opp_prob_gt_zero"], 0.99)
+
+        # 3) White's Reality Check (Politis-Romano Stationary Bootstrap):
+        #    3A) 20 independent 40-trial pure-noise snooping universes:
+        #        Naive t-stat (>1.96) suffers massive false positives (>=50%), whereas WRC controls FPR & stays Uniform(0,1)!
+        naive_fp = 0
+        wrc_fp = 0
+        wrc_ps: list[float] = []
+        for s_mc in range(20):
+            m_mc = np.random.default_rng(700 + s_mc).normal(0.0, 0.25, size=(40, 200))
+            r_mc = white_reality_check_stationary_bootstrap(m_mc, avg_block_len=5.0, n_boot=200, seed=42 + s_mc)
+            self.assertTrue(r_mc["valid"])
+            self.assertEqual(r_mc["n_trials"], 40)
+            if r_mc["naive_best_t_stat"] > 1.96:
+                naive_fp += 1
+            if r_mc["wrc_p_value"] < 0.05:
+                wrc_fp += 1
+            wrc_ps.append(float(r_mc["wrc_p_value"]))
+        self.assertGreaterEqual(naive_fp / 20.0, 0.50)   # Naive snooping fails badly!
+        self.assertLessEqual(wrc_fp / 20.0, 0.15)        # WRC controls family-wise error!
+        self.assertGreater(float(np.mean(wrc_ps)), 0.30)
+        self.assertLess(float(np.mean(wrc_ps)), 0.70)
+
+        #    3B) Inject genuine strong edge (+0.18/day) in trial #17 -> WRC detects exact trial & `p < 0.05`!
+        sig_mat = np.random.default_rng(700).normal(0.0, 0.25, size=(40, 200))
+        sig_mat[17, :] += 0.18
+        wrc_hit = white_reality_check_stationary_bootstrap(sig_mat, avg_block_len=5.0, n_boot=400, seed=42)
+        self.assertTrue(wrc_hit["valid"])
+        self.assertEqual(wrc_hit["best_trial_idx"], 17)
+        self.assertLess(wrc_hit["wrc_p_value"], 0.05)
+
+        # 4) End-to-End Append-Only Trial Ledger & CLI Wiring (`loso_wf` + `pullback_fsm_ablation` on temp MT4 SQLite)
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            db_p = td_p / "mt4_p1_cli.sqlite3"
+            con = sqlite3.connect(db_p)
+            con.execute(
+                "CREATE TABLE canonical_bars (symbol TEXT, timeframe TEXT, bar_time_server_epoch INTEGER, "
+                "open REAL, high REAL, low REAL, close REAL, is_closed INTEGER)"
+            )
+            # 1,250 H4 (240m) bars in 2023..2024 (~208 days) with rich pullback-reclaim cycles for XAUUSD & OILUSD
+            for sym, base_px, seed_s in (("XAUUSD", 2000.0, 1121), ("OILUSD", 75.0, 1122)):
+                s_pb = self._make_pullback_trend_series(
+                    n=1250, tf="240m", code=sym, seed=seed_s, start_ts=MT4_2023_START_UTC, base_price=base_px
+                )
+                con.executemany(
+                    "INSERT INTO canonical_bars VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        (sym, "H4", int(s_pb.open_ts[i]), float(s_pb.open[i]), float(s_pb.high[i]),
+                         float(s_pb.low[i]), float(s_pb.close[i]), 1)
+                        for i in range(s_pb.n)
+                    ],
+                )
+            con.commit()
+            con.close()
+
+            shared_ledger = td_p / "shared_trials.jsonl"
+            # Run CLI 1: pre-fit LOSO-WF (`XAUUSD` MT4_Metal vs `OILUSD` MT4_Energy) with `F1` included
+            rc_loso = pipeline_main([
+                "--mode", "step_a_2025",
+                "--validation-scheme", "loso_wf",
+                "--mt4-sqlite", str(db_p),
+                "--mt4-symbols", "XAUUSD,OILUSD",
+                "--eval-start-date", "2023-01-01",
+                "--eval-end-date", "2024-12-31",
+                "--timeframes", "240m",
+                "--families", "A,B,F1",
+                "--backend", "logistic",
+                "--data-cutoff", "2024-12-31 23:59:59",
+                "--trial-ledger", str(shared_ledger),
+                "--out-dir", str(td_p / "out_loso"),
+            ])
+            self.assertEqual(rc_loso, 0)
+
+            # Run CLI 2: controlled M0/M1/M2 pullback FSM nested ablation appending to the SAME ledger
+            rc_fsm = pipeline_main([
+                "--mode", "step_a_2025",
+                "--validation-scheme", "pullback_fsm_ablation",
+                "--mt4-sqlite", str(db_p),
+                "--mt4-symbols", "XAUUSD,OILUSD",
+                "--eval-start-date", "2023-01-01",
+                "--eval-end-date", "2024-12-31",
+                "--timeframes", "240m",
+                "--families", "A,B",
+                "--backend", "logistic",
+                "--data-cutoff", "2024-12-31 23:59:59",
+                "--trial-ledger", str(shared_ledger),
+                "--out-dir", str(td_p / "out_fsm"),
+            ])
+            self.assertEqual(rc_fsm, 0)
+
+            # Verify strictly append-only JSONL ledger has 1 (LOSO) + 3 (M0/M1/M2) = 4 immutable lines!
+            lines = [ln for ln in shared_ledger.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            self.assertEqual(len(lines), 4)
+            wrc_ledger = evaluate_trial_ledger_wrc(shared_ledger, avg_block_len=5.0, n_boot=200, seed=7)
+            self.assertTrue(wrc_ledger["valid"])
+            self.assertEqual(wrc_ledger["n_trials"], 4)
+            self.assertGreaterEqual(wrc_ledger["n_days"], 10)
+            self.assertTrue(wrc_ledger["vs_zero"]["valid"])
+            self.assertTrue(wrc_ledger["vs_ma60"]["valid"])
+            self.assertIsNotNone(wrc_ledger["best_vs_zero_config_sha256"])
 
 
 if __name__ == "__main__":

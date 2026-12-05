@@ -414,3 +414,382 @@ def summarize_cross_symbol_robustness(
         "ex_top2_mean": float(np.mean(ex_top2)) if ex_top2.size > 0 else 0.0,
         "leave_one_sector_out": loo_sector,
     }
+
+
+# ---------------------------------------------------------------------------
+# Paired-Mirror Competing-Risks Brier Calibration & Per-Opportunity Audit (v5.8)
+# ---------------------------------------------------------------------------
+
+CALIBRATION_BUCKETS: tuple[tuple[str, float, float], ...] = (
+    ("[0.00,0.35)", 0.00, 0.35),
+    ("[0.35,0.50)", 0.35, 0.50),
+    ("[0.50,0.55)", 0.50, 0.55),
+    ("[0.55,0.60)", 0.55, 0.60),
+    ("[0.60,0.65)", 0.60, 0.65),
+    ("[0.65,1.00]", 0.65, 1.000001),
+)
+
+
+def _summarize_brier_block(
+    p_mv: np.ndarray,
+    y_mv: np.ndarray,
+    p_dr: np.ndarray,
+    y_dr: np.ndarray,
+    r1_filled: np.ndarray,
+    r2_filled: np.ndarray,
+    n_opp: int,
+    vol_pm: np.ndarray | None = None,
+) -> dict[str, Any]:
+    n_mv = int(p_mv.size)
+    n_hits = int(p_dr.size)
+    n_filled = int(r1_filled.size)
+
+    if n_mv > 0:
+        bs_move = float(np.mean((p_mv - y_mv) ** 2))
+        base_mv = float(np.mean(y_mv))
+        bs_move_base = float(base_mv * (1.0 - base_mv))
+        delta_bs_move = float(bs_move_base - bs_move)
+    else:
+        bs_move = None
+        base_mv = None
+        bs_move_base = None
+        delta_bs_move = None
+
+    bs_move_vol: float | None = None
+    delta_bs_move_vs_vol: float | None = None
+    if vol_pm is not None and vol_pm.size == n_mv and n_mv > 0:
+        vfin = np.isfinite(vol_pm)
+        if np.any(vfin):
+            bs_move_vol = float(np.mean((vol_pm[vfin] - y_mv[vfin]) ** 2))
+            bs_move_on_v = float(np.mean((p_mv[vfin] - y_mv[vfin]) ** 2))
+            delta_bs_move_vs_vol = float(bs_move_vol - bs_move_on_v)
+
+    if n_hits > 0:
+        bs_dir = float(np.mean((p_dr - y_dr) ** 2))
+        base_dr = float(np.mean(y_dr))
+        bs_dir_base = float(base_dr * (1.0 - base_dr))
+        delta_bs_dir = float(bs_dir_base - bs_dir)
+    else:
+        bs_dir = None
+        base_dr = None
+        bs_dir_base = None
+        delta_bs_dir = None
+
+    cal_bins: list[dict[str, Any]] = []
+    for label, lo_e, hi_e in CALIBRATION_BUCKETS:
+        if n_hits == 0:
+            cal_bins.append({"bucket": label, "n_hits": 0, "mean_pred_p_dir": None, "actual_tp_rate": None, "cal_error": None})
+            continue
+        bm = (p_dr >= lo_e) & (p_dr < hi_e)
+        nb = int(np.sum(bm))
+        if nb == 0:
+            cal_bins.append({"bucket": label, "n_hits": 0, "mean_pred_p_dir": None, "actual_tp_rate": None, "cal_error": None})
+        else:
+            mp = float(np.mean(p_dr[bm]))
+            ar = float(np.mean(y_dr[bm]))
+            cal_bins.append(
+                {
+                    "bucket": label,
+                    "n_hits": nb,
+                    "mean_pred_p_dir": mp,
+                    "actual_tp_rate": ar,
+                    "cal_error": float(ar - mp),
+                }
+            )
+
+    net_1t_fill = float(np.mean(r1_filled)) if n_filled > 0 else 0.0
+    net_1t_opp = float(np.sum(r1_filled)) / float(max(1, n_opp))
+    net_2t_fill = float(np.mean(r2_filled)) if r2_filled.size > 0 else 0.0
+    net_2t_opp = float(np.sum(r2_filled)) / float(max(1, n_opp))
+
+    return {
+        "n_opportunities": int(n_opp),
+        "n_paired_move_obs": n_mv,
+        "n_paired_hit_obs": n_hits,
+        "hit_rate": float(n_hits) / float(max(1, n_mv)) if n_mv > 0 else 0.0,
+        "bs_move": bs_move,
+        "bs_move_base": bs_move_base,
+        "delta_bs_move_vs_base": delta_bs_move,
+        "bs_move_vol_baseline": bs_move_vol,
+        "delta_bs_move_vs_vol_baseline": delta_bs_move_vs_vol,
+        "bs_dir_given_move": bs_dir,
+        "bs_dir_base": bs_dir_base,
+        "delta_bs_dir_vs_base": delta_bs_dir,
+        "calibration_buckets": cal_bins,
+        "n_filled_trades": n_filled,
+        "fill_coverage": float(n_filled) / float(max(1, n_opp)),
+        "net_1t_per_filled_trade": net_1t_fill,
+        "net_1t_per_opportunity": net_1t_opp,
+        "net_2t_per_filled_trade": net_2t_fill,
+        "net_2t_per_opportunity": net_2t_opp,
+    }
+
+
+def compute_prob_calibration_and_brier(
+    exec_sig_by_code: dict[str, np.ndarray],
+    p_move_long_by_code: dict[str, np.ndarray],
+    p_move_short_by_code: dict[str, np.ndarray],
+    p_dir_long_by_code: dict[str, np.ndarray],
+    p_dir_short_by_code: dict[str, np.ndarray],
+    long_by_code: dict[str, Any],
+    short_by_code: dict[str, Any],
+    elig_by_code: dict[str, np.ndarray],
+    *,
+    horizon: int,
+    vol_pred_pmove_by_code: dict[str, np.ndarray] | None = None,
+) -> dict[str, Any]:
+    """Compute strictly P -> P' mirror-symmetric competing-risks Brier scores (`BS_move`, `BS_dir|move`),
+    probability calibration buckets, and dual-denominator net return (per-opportunity vs per-filled-trade).
+
+    Pairs BOTH long and short barrier perspectives so asymmetric barriers (`1.5 : 0.75`) remain
+    exact (`< 1e-12` reflection invariant) and unbiased against barrier climatology.
+    """
+    codes = sorted(elig_by_code.keys())
+    all_pmv, all_ymv, all_pdr, all_ydr, all_r1, all_r2, all_vpm = [], [], [], [], [], [], []
+    tot_opp = 0
+    per_sym: dict[str, dict[str, Any]] = {}
+
+    for c in codes:
+        elig = np.asarray(elig_by_code[c], dtype=bool)
+        n_opp = int(np.sum(elig))
+        tot_opp += n_opp
+        lo, so = long_by_code[c], short_by_code[c]
+        ec_l = lo.event_code_by_h[horizon] if horizon in lo.event_code_by_h else lo.event_code
+        ec_s = so.event_code_by_h[horizon] if horizon in so.event_code_by_h else so.event_code
+        n1_l = lo.net_ret_1t_by_h[horizon] if horizon in lo.net_ret_1t_by_h else lo.net_ret_1t_sigma
+        n1_s = so.net_ret_1t_by_h[horizon] if horizon in so.net_ret_1t_by_h else so.net_ret_1t_sigma
+        n2_l = lo.net_ret_2t_by_h[horizon] if horizon in lo.net_ret_2t_by_h else lo.net_ret_2t_sigma
+        n2_s = so.net_ret_2t_by_h[horizon] if horizon in so.net_ret_2t_by_h else so.net_ret_2t_sigma
+
+        pm_l = np.asarray(p_move_long_by_code[c], dtype=np.float64)
+        pm_s = np.asarray(p_move_short_by_code[c], dtype=np.float64)
+        pd_l = np.asarray(p_dir_long_by_code[c], dtype=np.float64)
+        pd_s = np.asarray(p_dir_short_by_code[c], dtype=np.float64)
+
+        ml = elig & lo.fillable & np.isfinite(pm_l) & np.isfinite(pd_l)
+        ms = elig & so.fillable & np.isfinite(pm_s) & np.isfinite(pd_s)
+        pmv_c = np.concatenate([pm_l[ml], pm_s[ms]])
+        ymv_c = np.concatenate([(ec_l[ml] != 0).astype(np.float64), (ec_s[ms] != 0).astype(np.float64)])
+
+        hl = ml & (ec_l != 0)
+        hs = ms & (ec_s != 0)
+        pdr_c = np.concatenate([pd_l[hl], pd_s[hs]])
+        ydr_c = np.concatenate([(ec_l[hl] == 1).astype(np.float64), (ec_s[hs] == 1).astype(np.float64)])
+
+        vpm_c: np.ndarray | None = None
+        if vol_pred_pmove_by_code is not None and c in vol_pred_pmove_by_code:
+            vp = np.asarray(vol_pred_pmove_by_code[c], dtype=np.float64)
+            vpm_c = np.concatenate([vp[ml], vp[ms]])
+
+        sig = np.asarray(exec_sig_by_code[c], dtype=np.int8)
+        filled = elig & (sig != 0)
+        r1_raw = np.where(sig[filled] == 1, n1_l[filled], n1_s[filled]) if np.any(filled) else np.empty(0, dtype=np.float64)
+        r2_raw = np.where(sig[filled] == 1, n2_l[filled], n2_s[filled]) if np.any(filled) else np.empty(0, dtype=np.float64)
+        r1_c = r1_raw[np.isfinite(r1_raw)]
+        r2_c = r2_raw[np.isfinite(r2_raw)]
+
+        per_sym[c] = _summarize_brier_block(pmv_c, ymv_c, pdr_c, ydr_c, r1_c, r2_c, n_opp, vol_pm=vpm_c)
+        all_pmv.append(pmv_c)
+        all_ymv.append(ymv_c)
+        all_pdr.append(pdr_c)
+        all_ydr.append(ydr_c)
+        all_r1.append(r1_c)
+        all_r2.append(r2_c)
+        if vpm_c is not None:
+            all_vpm.append(vpm_c)
+
+    def _cat(lst: list[np.ndarray]) -> np.ndarray:
+        return np.concatenate(lst) if lst else np.empty(0, dtype=np.float64)
+
+    overall = _summarize_brier_block(
+        _cat(all_pmv),
+        _cat(all_ymv),
+        _cat(all_pdr),
+        _cat(all_ydr),
+        _cat(all_r1),
+        _cat(all_r2),
+        tot_opp,
+        vol_pm=_cat(all_vpm) if len(all_vpm) == len(codes) and all_vpm else None,
+    )
+    return {
+        "eval_horizon": int(horizon),
+        "overall": overall,
+        "per_symbol": per_sym,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Synchronized Calendar-Block Bootstrap & White's Reality Check (v5.8.1)
+# ---------------------------------------------------------------------------
+
+def synchronized_calendar_block_bootstrap(
+    exec_sig_by_code: dict[str, np.ndarray],
+    long_net_1t_by_code: dict[str, np.ndarray],
+    short_net_1t_by_code: dict[str, np.ndarray],
+    close_ts_by_code: dict[str, np.ndarray],
+    elig_by_code: dict[str, np.ndarray],
+    *,
+    block_days: int = 10,
+    n_boot: int = 1000,
+    seed: int = 20261205,
+) -> dict[str, Any]:
+    """Cross-symbol synchronized calendar-block bootstrap preserving shared macro shocks (v5.8.1).
+
+    Resamples atomic calendar blocks (default 10 days) simultaneously across ALL symbols so
+    contemporaneous macro bursts stay intact in every bootstrap draw.
+    """
+    blk_sec = max(1, int(block_days)) * 86400
+    ret_sum_by_blk: dict[int, float] = {}
+    trd_cnt_by_blk: dict[int, int] = {}
+    opp_cnt_by_blk: dict[int, int] = {}
+
+    for c in sorted(elig_by_code.keys()):
+        elig = np.asarray(elig_by_code[c], dtype=bool)
+        if not np.any(elig):
+            continue
+        ts = np.asarray(close_ts_by_code[c], dtype=np.int64)
+        sig = np.asarray(exec_sig_by_code[c], dtype=np.int8)
+        rl = np.asarray(long_net_1t_by_code[c], dtype=np.float64)
+        rs = np.asarray(short_net_1t_by_code[c], dtype=np.float64)
+
+        e_idx = np.where(elig)[0]
+        e_blks = ts[e_idx] // blk_sec
+        u_b, cnt_b = np.unique(e_blks, return_counts=True)
+        for bid, cnt in zip(u_b.tolist(), cnt_b.tolist()):
+            opp_cnt_by_blk[bid] = opp_cnt_by_blk.get(bid, 0) + int(cnt)
+            ret_sum_by_blk.setdefault(bid, 0.0)
+            trd_cnt_by_blk.setdefault(bid, 0)
+
+        act = elig & (sig != 0)
+        if np.any(act):
+            a_idx = np.where(act)[0]
+            rets = np.where(sig[a_idx] == 1, rl[a_idx], rs[a_idx])
+            fin = np.isfinite(rets)
+            a_idx = a_idx[fin]
+            rets = rets[fin]
+            a_blks = ts[a_idx] // blk_sec
+            for bid, rv in zip(a_blks.tolist(), rets.tolist()):
+                ret_sum_by_blk[bid] = ret_sum_by_blk.get(bid, 0.0) + float(rv)
+                trd_cnt_by_blk[bid] = trd_cnt_by_blk.get(bid, 0) + 1
+
+    blks_sorted = sorted(opp_cnt_by_blk.keys())
+    n_blks = len(blks_sorted)
+    if n_blks == 0:
+        return {
+            "valid": False,
+            "n_blocks": 0,
+            "block_days": int(block_days),
+            "observed_per_trade_net_1t": 0.0,
+            "per_trade_ci95_low": None,
+            "per_trade_ci95_high": None,
+            "per_trade_prob_gt_zero": None,
+            "observed_per_opp_net_1t": 0.0,
+            "per_opp_ci95_low": None,
+            "per_opp_ci95_high": None,
+            "per_opp_prob_gt_zero": None,
+        }
+
+    r_arr = np.array([ret_sum_by_blk[b] for b in blks_sorted], dtype=np.float64)
+    t_arr = np.array([trd_cnt_by_blk[b] for b in blks_sorted], dtype=np.float64)
+    o_arr = np.array([opp_cnt_by_blk[b] for b in blks_sorted], dtype=np.float64)
+
+    tot_r = float(np.sum(r_arr))
+    tot_t = float(np.sum(t_arr))
+    tot_o = float(np.sum(o_arr))
+    obs_trd = tot_r / tot_t if tot_t > 0 else 0.0
+    obs_opp = tot_r / tot_o if tot_o > 0 else 0.0
+
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, n_blks, size=(int(n_boot), n_blks))
+    b_r = np.sum(r_arr[idx], axis=1)
+    b_t = np.sum(t_arr[idx], axis=1)
+    b_o = np.sum(o_arr[idx], axis=1)
+
+    trd_ok = b_t > 0
+    trd_means = b_r[trd_ok] / b_t[trd_ok] if np.any(trd_ok) else np.empty(0, dtype=np.float64)
+    opp_means = b_r / np.maximum(b_o, 1.0)
+
+    return {
+        "valid": bool(n_blks >= 2 and trd_means.size > 0),
+        "n_blocks": n_blks,
+        "block_days": int(block_days),
+        "n_boot": int(n_boot),
+        "observed_per_trade_net_1t": float(obs_trd),
+        "per_trade_ci95_low": float(np.quantile(trd_means, 0.025)) if trd_means.size > 0 else None,
+        "per_trade_ci95_high": float(np.quantile(trd_means, 0.975)) if trd_means.size > 0 else None,
+        "per_trade_prob_gt_zero": float(np.mean(trd_means > 0.0)) if trd_means.size > 0 else None,
+        "observed_per_opp_net_1t": float(obs_opp),
+        "per_opp_ci95_low": float(np.quantile(opp_means, 0.025)) if opp_means.size > 0 else None,
+        "per_opp_ci95_high": float(np.quantile(opp_means, 0.975)) if opp_means.size > 0 else None,
+        "per_opp_prob_gt_zero": float(np.mean(opp_means > 0.0)) if opp_means.size > 0 else None,
+    }
+
+
+def white_reality_check_stationary_bootstrap(
+    trial_daily_excess_matrix: np.ndarray,
+    *,
+    avg_block_len: float = 5.0,
+    n_boot: int = 1000,
+    seed: int = 20261205,
+) -> dict[str, Any]:
+    """White's Reality Check via Politis-Romano Stationary Bootstrap over `M` trials x `T` days (v5.8.1).
+
+    Corrects cross-configuration data snooping (picking the best among `M` tried configs) while
+    preserving serial dependence and cross-configuration correlation across shared calendar days.
+    """
+    mat = np.asarray(trial_daily_excess_matrix, dtype=np.float64)
+    if mat.ndim != 2 or mat.shape[0] == 0 or mat.shape[1] < 5:
+        return {
+            "valid": False,
+            "n_trials": int(mat.shape[0]) if mat.ndim == 2 else 0,
+            "n_days": int(mat.shape[1]) if mat.ndim == 2 else 0,
+            "best_trial_idx": None,
+            "best_trial_mean": None,
+            "naive_best_t_stat": None,
+            "null_max_mean": None,
+            "null_max_q95": None,
+            "wrc_p_value": None,
+        }
+
+    mat = np.where(np.isfinite(mat), mat, 0.0)
+    m_trials, t_days = mat.shape
+    obs_means = np.mean(mat, axis=1)
+    best_idx = int(np.argmax(obs_means))
+    obs_max = float(obs_means[best_idx])
+    best_std = float(np.std(mat[best_idx], ddof=1)) if t_days > 1 else 0.0
+    naive_t = float(obs_max / (best_std / np.sqrt(float(t_days)))) if best_std > EPS else 0.0
+
+    centered = mat - obs_means[:, None]
+    p_restart = 1.0 / max(1.0, float(avg_block_len))
+    rng = np.random.default_rng(seed)
+    null_max = np.empty(int(n_boot), dtype=np.float64)
+
+    for b in range(int(n_boot)):
+        idx_b = np.empty(t_days, dtype=np.int64)
+        cur = int(rng.integers(0, t_days))
+        idx_b[0] = cur
+        restarts = rng.random(t_days - 1) < p_restart
+        jumps = rng.integers(0, t_days, size=t_days - 1)
+        for j in range(1, t_days):
+            if restarts[j - 1]:
+                cur = int(jumps[j - 1])
+            else:
+                cur = (cur + 1) % t_days
+            idx_b[j] = cur
+        boot_means = np.mean(centered[:, idx_b], axis=1)
+        null_max[b] = float(np.max(boot_means))
+
+    wrc_p = float(1 + np.sum(null_max >= obs_max)) / float(1 + int(n_boot))
+    return {
+        "valid": True,
+        "n_trials": int(m_trials),
+        "n_days": int(t_days),
+        "avg_block_len": float(avg_block_len),
+        "n_boot": int(n_boot),
+        "best_trial_idx": best_idx,
+        "best_trial_mean": obs_max,
+        "naive_best_t_stat": naive_t,
+        "null_max_mean": float(np.mean(null_max)),
+        "null_max_q95": float(np.quantile(null_max, 0.95)),
+        "wrc_p_value": wrc_p,
+    }

@@ -394,3 +394,48 @@ flowchart TD
    - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **22 项纯合成对抗单测**（新增 `test_22_v571_mt4_protocol_costs_240m_and_five_iron_red_lines`，全覆盖双档成本、`240m`、5 条铁律红线、`H1` 下界与 `H2<=600` 暖机帽、以及 MT4 `2021–2024` 独立训 $\to$ 反向盲考国内 2025 闭环），`119.283s` 全绿（`OK`）；
    - `e08_backtest/core_v1/tests` 17 项公共核心单测 `43.929s` 全绿零回归；
    - 当前版本 `5.7.1` 冻结待命，等 ZPJ 补齐国内老品种历史与新品种数据后按第 0 步启动首轮实测。
+
+### 7.11 v5.8.0（第一拍 P0 三项）实时逐棒三态解耦、成对镜像概率校准与 `USDCNH` 只读沉默探针验收（2026-12-05 · ZPJ 拍板选项 A）
+按 ZPJ 拍板分两拍推进，本轮已完成 `v5.8.0` 全部 **3 项 P0 工程与只读报表升级**（仍严格保持**零真实市场训练/回测**，`Val_Look=0`、`MT4_Look` 零新增，`e08_backtest/core_v1/` 与 `live_monitor/` 零改动；宪法铁律 8 分段口径待大库下载完毕后再统一讨论修订）：
+
+1. **P0-1 三态资格物理分离 + 实时流式推理入口（`data_guard.py / features.py / labels.py / pipeline.py`）**：
+   - `InstrumentCostSpec` 新增 `conservative_roundtrip_cost_price`（统一取 `max(日内, 隔夜)` 保守费，打通 `features.py` 死水底线、`labels.py` 标签与 `pipeline.py` 推理）；`data_guard.py` 新增 `compute_decision_cost_1t_sigma`，向量化覆盖全序列 `0..n-1`（含最新未成熟尾棒，绝不因 `i + max_horizon >= n` 留空 `NaN`）；
+   - `BarrierOutcomeTable` 显式拆分三态布尔掩码：`can_score_now`（棒 `<= i` 实时可出分）、`order_filled`（实际成交，`signal_close` 立即成、`next_open` 待次棒开盘且无同向一字板）、`outcome_matured`（未来 `max_horizon` 走完，`fillable` 保持兼容别名）；历史评估严格保留 `v5.7` 单边成交过滤防线（绝不恢复评估态双边连坐）；
+   - `pipeline.py` 新增 `predict_frozen_bundle_live(bundle, series)`，零调用 `compute_barrier_outcomes`、直接给最新一根刚收盘 K 线出分与拟发单方向，实测逐棒流式前缀与全量批量打分偏差 `< 1e-13`。
+2. **P0-2 成对镜像竞争风险概率校准与 Brier 拆解（`stats_gate.py / pipeline.py`）**：
+   - `_score_symbols_with_fitted` 保留 `model_a.predict_net_edge` 返回的完整 `CIFPrediction`（`p_move_long/short`、`p_dir_long/short`、`gross_long/short`）；
+   - `stats_gate.py` 新增 `compute_prob_calibration_and_brier`，修正原规约在非对称障碍（`1.5:0.75`）下单边 `p_move` 不对称的数学漏洞——改为多空成对镜像口径计算 `bs_move` / `delta_bs_move_vs_base` / `delta_bs_move_vs_vol_baseline`、`bs_dir_given_move` / `delta_bs_dir_vs_base`、6 档概率校准分桶表，以及“每次候选机会净收益（空仓计 0）vs 每笔实际成交净收益”双口径对照，接入 Step A 折外、Step B 2026 与 Zero-Shot OOB 三处报告（含逐品种拆分）。
+3. **P0-3 离岸人民币 `USDCNH` 5 项只读沉默探针与等频 Top-K 残余损耗对照（`pipeline.py`）**：
+   - 在 `run_zero_shot_oob_on_series_dict` 新增纯只读 `per_symbol_silence_diagnostics` 与 `silence_diagnostics_summary`（零改任何模型权重或双门槛，严禁反向调参）：① 死水底线通过率 `cost_floor_pass_rate` 与中位摩擦比 `median_cost_1t_sigma`；② 可交易棒主模型与 `MA60` 出手率及收缩比 `shrinkage_vs_ma60`；③ 固定低摩擦 `ref_cost_sigma = 0.05` 假想出手率 `ref_friction_coverage` 与税前优势均值 `mean_gross_edge_sigma`（剥离“点差大挡单”与“纯裸 K 识破死鱼盘”）；④ 残余成交均净损 `residual_net_1t_mean` 与真正同笔数前 `K` 强 `MA60` 斜率单对照 `ma60_top_k_matched_net_1t_mean`。
+4. **自动化验收**：
+   - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **24 项纯合成对抗单测**（新增 `test_23` 三态资格与逐棒流式 `<1e-13` 等价、`test_24` 非对称 `1.5:0.75` 成对镜像 Brier 对称与零气候偏差 + `USDCNH` 5 项沉默探针），`153.243s` 全通过（`OK`）；
+   - `e08_backtest/core_v1/tests` 17 项核心单测 `51.685s` 全绿零回归。
+5. **待第二拍（P1，按 ZPJ 放行推进）**：
+   - （已于下方 **7.12** 完成并验收。）
+
+### 7.12 v5.8.1（第二拍 P1 四项）镜像回踩状态机 `F1`、三阶嵌套消融、训前整板块留出滚动与多试纠偏台账验收（2026-12-05 · ZPJ 放行第二拍）
+按 ZPJ 放行指令，已完成 `v5.8.1` 全部 **4 项 P1 序列验证与防数据挖掘防线升级**（仍严格保持**零真实市场训练/回测**，`Val_Look=0`、`MT4_Look` 零新增，`e08_backtest/core_v1/` 与 `live_monitor/` 零改动；等大库数据下载完毕后再重新商定最终数据范围与宪法铁律 8 分段口径）：
+
+1. **P1-1 严格对数镜像对称回踩状态机特征族 `F1`（`features.py`）**：
+   - 保持默认 `ALL_FAMILIES = A..E` 100% 向后兼容不污染基线，新增独立可选族 `FSM_F_FAMILIES = ("F1",)` 与 `ALL_FAMILIES_WITH_F = A..E + F1`（CLI 支持 `--families all_abcdef` 或 `--families A,B,C,F1`）；
+   - 新增严格因果 `_run_one_sided_pullback_fsm`（对数居中空间分别跑多/空双边并作奇对称差分），所有不等式均采用无量纲平局容差 `1e-9 * max(sigma[t], 1e-8)` 锁定 `< 1e-12` 镜像误差与零前视截断等价：
+     - 连续 `k_confirm = 3` 根满足 `MA5 > MA10 > MA20 > MA60` 且 `(MA10 - MA60)/sigma >= 0.30` 后在第 3 根收盘时刻激活（严禁回填前 2 根）；
+     - 跌破 `MA60 - 0.25*sigma` 或 `MA10 <= MA20` 时当根立即结构失效清零；
+     - 首次触及 `MA20 + 0.15*sigma` 进入回踩状态并递增序号 `ordinal += 1`（上限 5），深回踩连续多根仅累加更新 `cur_depth` 绝不重复加次；须脱离 `MA10 + 0.25*sigma` 且连续 `>= 2` 根不碰区才解锁，确保“1 次深 3 棒回踩”与“脱离后 3 次独立回踩”彻底区分；
+   - 输出 4 个严格奇对称（`parity = -1`）特征：`fsm_regime_age_norm`、`fsm_pullback_ordinal`、`fsm_pullback_max_depth`、`fsm_reclaim_trigger`。
+2. **P1-2 同批收回点三阶嵌套消融（`pipeline.py`）**：
+   - 新增 `run_pullback_fsm_nested_ablation_on_series_dict`（CLI：`--validation-scheme pullback_fsm_ablation`）：锁定完全同一批因果收回机会集合 `opp_mask = decision_elig & (abs(fsm_reclaim_trigger) > 0.5)`（严禁按 `ordinal == 1` 或未来是否再回踩筛选样本），排除常量触发列后顺序对比：
+     - `M0_base_geometry`（基础几何族，不含 `F1`）；
+     - `M1_age_and_depth`（`M0 + fsm_regime_age_norm + fsm_pullback_max_depth`，专测结构年龄与单次深度）；
+     - `M2_full_sequence`（`M1 + fsm_pullback_ordinal`，专测“第几次独立回踩”净增量）；
+   - 统一输出三阶增量 `nested_deltas`（`delta_bs_dir_m0_to_m2`、`delta_bs_dir_m1_to_m2`、`delta_bs_move_*`、`delta_net_1t_per_opp_*`）。
+3. **P1-3 训前整板块留出滚动验证 `LOSO-WF` + 跨品种同步日历块自助法（`stats_gate.py / pipeline.py`）**：
+   - `stats_gate.py` 新增 `synchronized_calendar_block_bootstrap`（默认 `block_days = 10` 天为原子块，跨全部品种同步重抽样，同时给出每笔成交与每次机会双口径 95% 置信区间与正收益概率，保留同期宏观共振），已同步接入标准 Step A、`LOSO-WF` 与 `M0/M1/M2` 报告；
+   - `pipeline.py` 新增 `run_loso_walk_forward_on_series_dict`（CLI：`--validation-scheme loso_wf`）：在每一折的每一个待考板块，于拟合 `TrainFoldPreprocessor`、竞争风险模型与双门槛**之前**物理剔除整个板块的全部品种，实现严格“跨时间 + 跨板块”双盲打分，并落盘逐 `(折, 板块)` 审计表 `loso_fold_sector_audit` 与分板块汇总 `per_sector_loso_summary`。
+4. **P1-4 追加式全局实验台账与多试挑冠军纠偏检验（`stats_gate.py / pipeline.py`）**：
+   - `stats_gate.py` 新增 `white_reality_check_stationary_bootstrap`（Politis-Romano 平稳自助法，默认平均块长 5 天，按共同日历日矩阵同时重抽 `M` 次历史试验，输出 `wrc_p_value`、`null_max_q95`、`best_trial_idx`、`naive_best_t_stat`）；
+   - `pipeline.py` 新增 `append_experiment_trial_ledger` 与 `evaluate_trial_ledger_wrc`，并在 CLI `--mode step_a_2025` 全分支（`standard / both / ablation / loso_wf / pullback_fsm_ablation`）自动追加记录至 `--trial-ledger`（默认 `out_dir/experiment_trial_ledger.jsonl`），按共同日历日评估 `vs_zero` 与 `vs_ma60` 双重多试纠偏显著性。
+5. **自动化验收（2026-12-05）**：
+   - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **26 项纯合成对抗单测**（新增 `test_25` 验证 `F1` 单次深回踩 vs 3 次独立回踩、失效清零、含平局棒 `< 1e-12` 镜像与前缀因果、`M0/M1/M2` 同机会集嵌套消融；新增 `test_26` 以“篡改同板块兄弟品种 `CFFEX.IF` 但 `CFFEX.IM` 留出预测位级不变、跨板块 `DCE.p` 随之变化”反证训前整板块真隔离、日历块自助法、20 轮 40 次纯噪声多试纠偏零假设标定与真优势检出、以及临时 MT4 SQLite CLI 连续跑 `loso_wf + pullback_fsm_ablation` 追加 4 条台账并计算 WRC），**26/26 全绿**（`193.470s`，`OK`）；
+   - `e08_backtest/core_v1/tests` **17/17 全绿**（`57.746s`，`OK`）；`git status` 确认 `e08_backtest/core_v1/` 与 `live_monitor/` 零改动；
+   - 当前引擎版本 **`5.8.1`**（P0 + P1 全部收口）冻结待命，等大库数据下载完毕后重定数据范围再启实测。

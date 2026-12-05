@@ -41,6 +41,7 @@ from .data_guard import (
     OHLCVSeries,
     build_calendar_walk_forward_folds,
     build_fold_masks,
+    compute_decision_cost_1t_sigma,
     load_cost_specs,
     load_external_ohlc_series,
     load_forward_diagnostic_series,
@@ -51,7 +52,9 @@ from .data_guard import (
 )
 from .features import (
     ALL_FAMILIES,
+    ALL_FAMILIES_WITH_F,
     BASE_ABCD_FAMILIES,
+    FSM_F_FAMILIES,
     FeatureFrame,
     TrainFoldPreprocessor,
     compute_feature_frame,
@@ -79,10 +82,13 @@ from .models import (
 )
 from .stats_gate import (
     benjamini_hochberg_fdr,
+    compute_prob_calibration_and_brier,
     compute_signal_metrics,
     evaluate_matched_volatility_stratification,
     summarize_cross_symbol_robustness,
+    synchronized_calendar_block_bootstrap,
     synchronized_circular_shift_test,
+    white_reality_check_stationary_bootstrap,
 )
 
 
@@ -375,6 +381,28 @@ def _parse_cutoff_utc_excl(cutoff_text: str) -> int:
     return int(parsed_utc.timestamp()) + 1
 
 
+def _build_can_score_now_mask(
+    series: OHLCVSeries,
+    ff: FeatureFrame,
+    *,
+    entry_mode: str,
+) -> np.ndarray:
+    """State 1 (`can_score_now`): strictly bar <= t close-known live scoring eligibility.
+
+    ZERO truncation of the live tail (`n - max_horizon .. n - 1`) and ZERO peek at bar `t+1`.
+    """
+    n = series.n
+    ew = (
+        np.asarray(series.eval_window_mask, dtype=bool)
+        if series.eval_window_mask is not None
+        else np.ones(n, dtype=bool)
+    )
+    elig = ew & ff.valid_mask & ff.cost_floor_mask
+    if entry_mode == "signal_close":
+        elig = elig & (~series.is_limit_lock)
+    return elig
+
+
 def _build_decision_elig_mask(
     series: OHLCVSeries,
     ff: FeatureFrame,
@@ -382,18 +410,148 @@ def _build_decision_elig_mask(
     entry_mode: str,
     max_horizon: int = MAX_HORIZON,
 ) -> np.ndarray:
-    """Strictly bar-t close-known decision eligibility (ZERO bar t+1 fillability peek)."""
+    """Matured historical evaluation eligibility: `can_score_now` AND forward `max_horizon` matured
+    (still ZERO bar t+1 fillability peek; single-side fill filter is applied post-decision)."""
+    idx = np.arange(series.n, dtype=np.int64)
+    return _build_can_score_now_mask(series, ff, entry_mode=entry_mode) & (idx < (series.n - int(max_horizon)))
+
+
+def predict_frozen_bundle_live(
+    bundle: FrozenStepABundle,
+    series: OHLCVSeries,
+) -> dict[str, Any]:
+    """Strictly causal live bar-by-bar inference on a FrozenStepABundle (v5.8).
+
+    NEVER calls `compute_barrier_outcomes`, NEVER reads bar `t+1`, and NEVER drops the latest
+    `max_horizon` live tail bars — guarantees exact bit-for-bit parity (`< 1e-13`) between
+    streaming `series[:t+1]` and historical batch scoring at bar `t`.
+    """
+    ff = compute_feature_frame(series, include_families=bundle.include_families)
+    if tuple(ff.names) != bundle.ref_feature_names:
+        raise DataBoundaryViolation("Live inference feature schema mismatch against FrozenStepABundle!")
+
     n = series.n
-    ew = (
-        np.asarray(series.eval_window_mask, dtype=bool)
-        if series.eval_window_mask is not None
-        else np.ones(n, dtype=bool)
+    can_score = _build_can_score_now_mask(series, ff, entry_mode=bundle.entry_mode)
+    dec_cost = compute_decision_cost_1t_sigma(series, ff.robust_vol_log, slippage_ticks=1.0)
+
+    g_long_a = np.full(n, np.nan, dtype=np.float64)
+    g_short_a = np.full(n, np.nan, dtype=np.float64)
+    s_sym_a = np.full(n, np.nan, dtype=np.float64)
+    sig_a = np.zeros(n, dtype=np.int8)
+    sig_b = np.zeros(n, dtype=np.int8)
+    sig_3c = np.zeros(n, dtype=np.int8)
+    sig_m60 = np.zeros(n, dtype=np.int8)
+    p_move_l = np.full(n, np.nan, dtype=np.float64)
+    p_move_s = np.full(n, np.nan, dtype=np.float64)
+    p_dir_l = np.full(n, np.nan, dtype=np.float64)
+    p_dir_s = np.full(n, np.nan, dtype=np.float64)
+    vol_pm = np.full(n, np.nan, dtype=np.float64)
+    q_edge = np.full(n, np.nan, dtype=np.float64)
+
+    if np.any(can_score):
+        prep = bundle.preprocessor
+        X_ev = prep.transform(ff.values[can_score])
+        X_ev_ref = X_ev * prep.keep_parity.astype(np.float64)
+        c1 = dec_cost[can_score]
+        h_idx = int(bundle.eval_horizon) - 1
+
+        ga_l, cif_l = bundle.track_a_model.predict_net_edge(
+            X_ev,
+            horizon=bundle.eval_horizon,
+            tp_mult=bundle.barrier.tp_mult,
+            sl_mult=bundle.barrier.sl_mult,
+            cost_sigma=c1,
+        )
+        ga_s, cif_s = bundle.track_a_model.predict_net_edge(
+            X_ev_ref,
+            horizon=bundle.eval_horizon,
+            tp_mult=bundle.barrier.tp_mult,
+            sl_mult=bundle.barrier.sl_mult,
+            cost_sigma=c1,
+        )
+        dec_a = apply_symmetric_double_gate(
+            ga_l, ga_s, tau_abs=bundle.tau_abs_a, tau_diff=bundle.tau_diff_a
+        )
+        g_long_a[can_score] = ga_l
+        g_short_a[can_score] = ga_s
+        s_sym_a[can_score] = dec_a.s_sym
+        sig_a[can_score] = dec_a.signal
+        p_move_l[can_score] = cif_l.p_move[:, h_idx]
+        p_move_s[can_score] = cif_s.p_move[:, h_idx]
+        p_dir_l[can_score] = cif_l.p_dir_given_move[:, h_idx]
+        p_dir_s[can_score] = cif_s.p_dir_given_move[:, h_idx]
+
+        gb_l = bundle.track_b_model.predict(X_ev)
+        gb_s = bundle.track_b_model.predict(X_ev_ref)
+        dec_b = apply_symmetric_double_gate(
+            gb_l, gb_s, tau_abs=bundle.tau_abs_b, tau_diff=bundle.tau_diff_b
+        )
+        sig_b[can_score] = dec_b.signal
+
+        g3_l = bundle.three_class_model.predict_net_edge(
+            X_ev, tp_mult=bundle.barrier.tp_mult, sl_mult=bundle.barrier.sl_mult, cost_sigma=c1
+        )
+        g3_s = bundle.three_class_model.predict_net_edge(
+            X_ev_ref, tp_mult=bundle.barrier.tp_mult, sl_mult=bundle.barrier.sl_mult, cost_sigma=c1
+        )
+        dec_3c = apply_symmetric_double_gate(
+            g3_l, g3_s, tau_abs=bundle.tau_abs_3c, tau_diff=bundle.tau_diff_3c
+        )
+        sig_3c[can_score] = dec_3c.signal
+
+        m60_v = ff.ma60_slope_8[can_score] if ff.ma60_slope_8 is not None else ff.values[can_score, bundle.ma60_col_idx]
+        sig_m60[can_score] = np.where(
+            m60_v > bundle.ma60_thr, 1, np.where(m60_v < -bundle.ma60_thr, -1, 0)
+        ).astype(np.int8)
+
+        vol_pm[can_score] = bundle.vol_move_baseline.predict_move_prob(X_ev)
+        qm_l, qae_l = bundle.quantile_layer.predict(X_ev)
+        qm_s, qae_s = bundle.quantile_layer.predict(X_ev_ref)
+        q_edge[can_score] = np.where(
+            dec_a.signal == 1, qm_l - qae_l, np.where(dec_a.signal == -1, qm_s - qae_s, np.nan)
+        )
+
+    last_i = n - 1
+    latest = (
+        {
+            "bar_idx": last_i,
+            "open_ts": int(series.open_ts[last_i]),
+            "close_ts": int(series.close_ts[last_i]),
+            "can_score_now": bool(can_score[last_i]),
+            "decision_cost_1t_sigma": float(dec_cost[last_i]) if np.isfinite(dec_cost[last_i]) else None,
+            "g_long_a": float(g_long_a[last_i]) if np.isfinite(g_long_a[last_i]) else None,
+            "g_short_a": float(g_short_a[last_i]) if np.isfinite(g_short_a[last_i]) else None,
+            "s_sym_a": float(s_sym_a[last_i]) if np.isfinite(s_sym_a[last_i]) else None,
+            "intended_signal_a": int(sig_a[last_i]),
+            "intended_signal_b": int(sig_b[last_i]),
+            "intended_signal_3c": int(sig_3c[last_i]),
+            "intended_signal_m60": int(sig_m60[last_i]),
+            "p_move_long": float(p_move_l[last_i]) if np.isfinite(p_move_l[last_i]) else None,
+            "p_move_short": float(p_move_s[last_i]) if np.isfinite(p_move_s[last_i]) else None,
+            "p_dir_long": float(p_dir_l[last_i]) if np.isfinite(p_dir_l[last_i]) else None,
+            "p_dir_short": float(p_dir_s[last_i]) if np.isfinite(p_dir_s[last_i]) else None,
+        }
+        if n > 0
+        else None
     )
-    idx = np.arange(n, dtype=np.int64)
-    elig = ew & ff.valid_mask & ff.cost_floor_mask & (idx < (n - int(max_horizon)))
-    if entry_mode == "signal_close":
-        elig = elig & (~series.is_limit_lock)
-    return elig
+    return {
+        "can_score_now": can_score,
+        "decision_cost_1t_sigma": dec_cost,
+        "g_long_a": g_long_a,
+        "g_short_a": g_short_a,
+        "s_sym_a": s_sym_a,
+        "intended_signal_a": sig_a,
+        "intended_signal_b": sig_b,
+        "intended_signal_3c": sig_3c,
+        "intended_signal_m60": sig_m60,
+        "p_move_long": p_move_l,
+        "p_move_short": p_move_s,
+        "p_dir_long": p_dir_l,
+        "p_dir_short": p_dir_s,
+        "vol_pred_pmove": vol_pm,
+        "quantile_mfe_minus_mae": q_edge,
+        "latest": latest,
+    }
 
 
 def _filter_exec_signals(raw_sig: np.ndarray, lo: Any, so: Any) -> np.ndarray:
@@ -432,17 +590,34 @@ def _score_symbols_with_fitted(
     out_raw_b: dict[str, np.ndarray] = {}
     out_raw_3c: dict[str, np.ndarray] = {}
     out_raw_m60: dict[str, np.ndarray] = {}
+    out_g_long_a: dict[str, np.ndarray] = {}
+    out_g_short_a: dict[str, np.ndarray] = {}
+    out_gross_long_a: dict[str, np.ndarray] = {}
+    out_gross_short_a: dict[str, np.ndarray] = {}
     out_s_sym_a: dict[str, np.ndarray] = {}
+    out_p_move_l: dict[str, np.ndarray] = {}
+    out_p_move_s: dict[str, np.ndarray] = {}
+    out_p_dir_l: dict[str, np.ndarray] = {}
+    out_p_dir_s: dict[str, np.ndarray] = {}
     out_vol_pmove: dict[str, np.ndarray] = {}
     out_q_edge: dict[str, np.ndarray] = {}
 
+    h_idx = int(eval_horizon) - 1
     for code in sorted(series_by_code.keys()):
         n = series_by_code[code].n
         raw_a = np.zeros(n, dtype=np.int8)
         raw_b = np.zeros(n, dtype=np.int8)
         raw_3c = np.zeros(n, dtype=np.int8)
         raw_m60 = np.zeros(n, dtype=np.int8)
+        g_long_a_arr = np.full(n, np.nan, dtype=np.float64)
+        g_short_a_arr = np.full(n, np.nan, dtype=np.float64)
+        gross_long_a_arr = np.full(n, np.nan, dtype=np.float64)
+        gross_short_a_arr = np.full(n, np.nan, dtype=np.float64)
         s_sym_a = np.full(n, np.nan, dtype=np.float64)
+        p_move_l_arr = np.full(n, np.nan, dtype=np.float64)
+        p_move_s_arr = np.full(n, np.nan, dtype=np.float64)
+        p_dir_l_arr = np.full(n, np.nan, dtype=np.float64)
+        p_dir_s_arr = np.full(n, np.nan, dtype=np.float64)
         v_pm = np.full(n, np.nan, dtype=np.float64)
         q_ed = np.full(n, np.nan, dtype=np.float64)
 
@@ -453,21 +628,29 @@ def _score_symbols_with_fitted(
             ff = feats_by_code[code]
             X_ev = prep.transform(ff.values[m])
             X_ev_ref = X_ev * prep.keep_parity.astype(np.float64)
-            # v5.7: Strictly bar-t close-known ex-ante cost (NEVER peeks o[t+1] in next_open mode!)
-            c1_ex_l = lo.exante_cost_1t_sigma[m]
-            c1_ex_s = so.exante_cost_1t_sigma[m]
+            # v5.8: Canonical bar-t close-known decision cost (exact parity with `predict_frozen_bundle_live`)
+            c1_ex_l = compute_decision_cost_1t_sigma(series_by_code[code], ff.robust_vol_log, slippage_ticks=1.0)[m]
+            c1_ex_s = c1_ex_l
 
-            ga_l, _ = model_a.predict_net_edge(
+            ga_l, cif_l = model_a.predict_net_edge(
                 X_ev, horizon=eval_horizon, tp_mult=barrier.tp_mult, sl_mult=barrier.sl_mult, cost_sigma=c1_ex_l
             )
-            ga_s, _ = model_a.predict_net_edge(
+            ga_s, cif_s = model_a.predict_net_edge(
                 X_ev_ref, horizon=eval_horizon, tp_mult=barrier.tp_mult, sl_mult=barrier.sl_mult, cost_sigma=c1_ex_s
             )
             dec_a = apply_symmetric_double_gate(
                 ga_l, ga_s, tau_abs=fitted["tau_abs_a"], tau_diff=fitted["tau_diff_a"]
             )
             raw_a[m] = dec_a.signal
+            g_long_a_arr[m] = ga_l
+            g_short_a_arr[m] = ga_s
+            gross_long_a_arr[m] = ga_l + c1_ex_l
+            gross_short_a_arr[m] = ga_s + c1_ex_s
             s_sym_a[m] = dec_a.s_sym
+            p_move_l_arr[m] = cif_l.p_move[:, h_idx]
+            p_move_s_arr[m] = cif_s.p_move[:, h_idx]
+            p_dir_l_arr[m] = cif_l.p_dir_given_move[:, h_idx]
+            p_dir_s_arr[m] = cif_s.p_dir_given_move[:, h_idx]
 
             gb_l = model_b.predict(X_ev)
             gb_s = model_b.predict(X_ev_ref)
@@ -504,7 +687,15 @@ def _score_symbols_with_fitted(
         out_sig_b[code] = _filter_exec_signals(raw_b, lo, so)
         out_sig_3c[code] = _filter_exec_signals(raw_3c, lo, so)
         out_sig_m60[code] = _filter_exec_signals(raw_m60, lo, so)
+        out_g_long_a[code] = g_long_a_arr
+        out_g_short_a[code] = g_short_a_arr
+        out_gross_long_a[code] = gross_long_a_arr
+        out_gross_short_a[code] = gross_short_a_arr
         out_s_sym_a[code] = s_sym_a
+        out_p_move_l[code] = p_move_l_arr
+        out_p_move_s[code] = p_move_s_arr
+        out_p_dir_l[code] = p_dir_l_arr
+        out_p_dir_s[code] = p_dir_s_arr
         out_vol_pmove[code] = v_pm
         out_q_edge[code] = q_ed
 
@@ -517,7 +708,15 @@ def _score_symbols_with_fitted(
         "raw_track_b": out_raw_b,
         "raw_three_class": out_raw_3c,
         "raw_ma60": out_raw_m60,
+        "g_long_a": out_g_long_a,
+        "g_short_a": out_g_short_a,
+        "gross_long_a": out_gross_long_a,
+        "gross_short_a": out_gross_short_a,
         "s_sym_a": out_s_sym_a,
+        "p_move_long": out_p_move_l,
+        "p_move_short": out_p_move_s,
+        "p_dir_long": out_p_dir_l,
+        "p_dir_short": out_p_dir_s,
         "vol_pred_pmove": out_vol_pmove,
         "quantile_mfe_minus_mae": out_q_edge,
     }
@@ -787,6 +986,11 @@ def run_step_a_2025_on_series_dict(
     oof_3c = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_m60 = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_elig = {c: np.zeros(series_by_code[c].n, dtype=bool) for c in codes}
+    oof_pm_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+    oof_pm_s = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+    oof_pd_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+    oof_pd_s = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+    oof_vpm_map = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
     oof_vol_pmove: list[float] = []
     oof_q_edges: list[float] = []
     fold_reports: list[dict[str, Any]] = []
@@ -907,6 +1111,11 @@ def run_step_a_2025_on_series_dict(
             oof_3c[c][vm] = scored["three_class"][c][vm]
             oof_m60[c][vm] = scored["ma60"][c][vm]
             oof_elig[c][vm] = True
+            oof_pm_l[c][vm] = scored["p_move_long"][c][vm]
+            oof_pm_s[c][vm] = scored["p_move_short"][c][vm]
+            oof_pd_l[c][vm] = scored["p_dir_long"][c][vm]
+            oof_pd_s[c][vm] = scored["p_dir_short"][c][vm]
+            oof_vpm_map[c][vm] = scored["vol_pred_pmove"][c][vm]
 
             lo_h = long_by_code[c].net_ret_1t_by_h[eval_horizon][vm]
             so_h = short_by_code[c].net_ret_1t_by_h[eval_horizon][vm]
@@ -951,6 +1160,22 @@ def run_step_a_2025_on_series_dict(
         oof_m60, oof_m60, series_by_code, feats_by_code, long_by_code, short_by_code, oof_elig,
         horizons=horizons, eval_horizon=eval_horizon, run_permutation=False,
     )
+    prob_cal_oof = compute_prob_calibration_and_brier(
+        oof_a, oof_pm_l, oof_pm_s, oof_pd_l, oof_pd_s, long_by_code, short_by_code, oof_elig,
+        horizon=eval_horizon, vol_pred_pmove_by_code=oof_vpm_map,
+    )
+    blk_boot_oof = synchronized_calendar_block_bootstrap(
+        oof_a,
+        {c: long_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes},
+        {c: short_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes},
+        {c: series_by_code[c].close_ts for c in codes},
+        oof_elig,
+        block_days=10,
+        n_boot=500,
+    )
+    daily_net_a, daily_ex_m60 = _compute_daily_opportunity_net_series(
+        oof_a, oof_m60, long_by_code, short_by_code, series_by_code, oof_elig, eval_horizon=eval_horizon
+    )
 
     # Fit FULL-2025 FrozenStepABundle (zero 2026 exposure)
     full_pool = _collect_pool(train_elig_by_code)
@@ -967,7 +1192,7 @@ def run_step_a_2025_on_series_dict(
         backend=backend,
     )
     bundle = FrozenStepABundle(
-        schema="self_learner_v5_7_frozen_bundle",
+        schema="self_learner_v5_8_frozen_bundle",
         timeframe=timeframe,
         barrier=barrier,
         include_families=tuple(include_families),
@@ -999,7 +1224,7 @@ def run_step_a_2025_on_series_dict(
     )
 
     report = {
-        "schema": "self_learner_v5_7_step_a_report",
+        "schema": "self_learner_v5_8_step_a_report",
         "timeframe": timeframe,
         "train_start_year": int(train_start_year),
         "n_folds": use_n_folds,
@@ -1031,6 +1256,10 @@ def run_step_a_2025_on_series_dict(
         "track_b": agg_b,
         "three_class": agg_3c,
         "ma60_baseline": agg_m60,
+        "probability_calibration": prob_cal_oof,
+        "calendar_block_bootstrap": blk_boot_oof,
+        "daily_net_1t_by_day": daily_net_a,
+        "daily_excess_vs_ma60_by_day": daily_ex_m60,
         "frozen_kept_features": list(bundle.preprocessor.keep_names),
         "track_b_rules_text": bundle.track_b_rules_text,
     }
@@ -1176,6 +1405,133 @@ def _compute_symmetric_quintile_monotonicity(
     }
 
 
+def _compute_symbol_silence_diagnostics(
+    ser: OHLCVSeries,
+    ff: FeatureFrame,
+    lo: Any,
+    so: Any,
+    elig: np.ndarray,
+    exec_sig_a: np.ndarray,
+    exec_sig_m60: np.ndarray,
+    gross_l_a: np.ndarray,
+    gross_s_a: np.ndarray,
+    s_sym_a: np.ndarray,
+    *,
+    bundle: FrozenStepABundle,
+    ref_cost_sigma: float = 0.05,
+) -> dict[str, Any]:
+    """Read-only negative-control / silence probe diagnostics (v5.8 — e.g. USDCNH H3+C1).
+
+    Separates mechanical `cost_floor_mask` blocking from true OHLC chop recognition (via fixed
+    low-friction `ref_cost_sigma=0.05` counterfactual) and computes equal-frequency Top-K `MA60`
+    residual-loss matching without altering any model weights or thresholds.
+    """
+    n = ser.n
+    idx = np.arange(n, dtype=np.int64)
+    ew = np.asarray(ser.eval_window_mask, dtype=bool) if ser.eval_window_mask is not None else np.ones(n, dtype=bool)
+    valid_matured = ew & ff.valid_mask & (idx < (n - int(MAX_HORIZON)))
+    if bundle.entry_mode == "signal_close":
+        valid_matured = valid_matured & (~ser.is_limit_lock)
+    n_vm = int(np.sum(valid_matured))
+    n_cf_pass = int(np.sum(valid_matured & ff.cost_floor_mask))
+    cost_floor_pass_rate = float(n_cf_pass) / float(max(1, n_vm))
+
+    n_e = int(np.sum(elig))
+    c1_e = lo.exante_cost_1t_sigma[elig]
+    c1_fin = c1_e[np.isfinite(c1_e)]
+    med_c1 = float(np.median(c1_fin)) if c1_fin.size > 0 else None
+
+    act_a = elig & (exec_sig_a != 0)
+    act_m60 = elig & (exec_sig_m60 != 0)
+    n_a = int(np.sum(act_a))
+    n_m60 = int(np.sum(act_m60))
+    cov_a = float(n_a) / float(max(1, n_e))
+    cov_m60 = float(n_m60) / float(max(1, n_e))
+    shrink_vs_m60 = float(cov_a / cov_m60) if cov_m60 > 1e-12 else None
+
+    # Fixed low-friction reference coverage (separates spread-size blocking from pure chop recognition!)
+    ref_raw = np.zeros(n, dtype=np.int8)
+    if n_e > 0:
+        gl_ref = gross_l_a[elig] - float(ref_cost_sigma)
+        gs_ref = gross_s_a[elig] - float(ref_cost_sigma)
+        dec_ref = apply_symmetric_double_gate(
+            gl_ref, gs_ref, tau_abs=bundle.tau_abs_a, tau_diff=bundle.tau_diff_a
+        )
+        ref_raw[elig] = dec_ref.signal
+    ref_exec = _filter_exec_signals(ref_raw, lo, so)
+    n_ref = int(np.sum(elig & (ref_exec != 0)))
+    ref_cov = float(n_ref) / float(max(1, n_e))
+
+    max_gross = np.maximum(gross_l_a[elig], gross_s_a[elig]) if n_e > 0 else np.empty(0, dtype=np.float64)
+    mg_fin = max_gross[np.isfinite(max_gross)]
+    mean_gross_edge = float(np.mean(mg_fin)) if mg_fin.size > 0 else None
+
+    ss_e = s_sym_a[elig] if n_e > 0 else np.empty(0, dtype=np.float64)
+    ss_fin = ss_e[np.isfinite(ss_e)]
+    mean_abs_s_sym = float(np.mean(np.abs(ss_fin))) if ss_fin.size > 0 else None
+
+    h = int(bundle.eval_horizon)
+    n1_l = lo.net_ret_1t_by_h[h]
+    n1_s = so.net_ret_1t_by_h[h]
+
+    res_net_1t: float | None = None
+    if n_a > 0:
+        ra = np.where(exec_sig_a[act_a] == 1, n1_l[act_a], n1_s[act_a])
+        ra_fin = ra[np.isfinite(ra)]
+        res_net_1t = float(np.mean(ra_fin)) if ra_fin.size > 0 else None
+
+    m60_frozen_net_1t: float | None = None
+    if n_m60 > 0:
+        rm = np.where(exec_sig_m60[act_m60] == 1, n1_l[act_m60], n1_s[act_m60])
+        rm_fin = rm[np.isfinite(rm)]
+        m60_frozen_net_1t = float(np.mean(rm_fin)) if rm_fin.size > 0 else None
+
+    # Equal-frequency Top-K MA60 residual loss control (K = n_a)
+    m60_topk_net_1t: float | None = None
+    if n_a > 0 and n_e > 0:
+        m60_slope = ff.ma60_slope_8 if ff.ma60_slope_8 is not None else ff.values[:, bundle.ma60_col_idx]
+        cand_idx = np.where(elig & np.isfinite(m60_slope) & (m60_slope != 0.0))[0]
+        if cand_idx.size > 0:
+            cand_dir = np.where(m60_slope[cand_idx] > 0.0, 1, -1).astype(np.int8)
+            cand_fill = np.where(cand_dir == 1, lo.fillable[cand_idx], so.fillable[cand_idx])
+            cand_idx = cand_idx[cand_fill]
+            cand_dir = cand_dir[cand_fill]
+            if cand_idx.size > 0:
+                order = np.argsort(-np.abs(m60_slope[cand_idx]), kind="mergesort")
+                k_take = min(n_a, int(order.size))
+                top_idx = cand_idx[order[:k_take]]
+                top_dir = cand_dir[order[:k_take]]
+                rtk = np.where(top_dir == 1, n1_l[top_idx], n1_s[top_idx])
+                rtk_fin = rtk[np.isfinite(rtk)]
+                m60_topk_net_1t = float(np.mean(rtk_fin)) if rtk_fin.size > 0 else None
+
+    delta_vs_topk = (
+        float(res_net_1t - m60_topk_net_1t)
+        if (res_net_1t is not None and m60_topk_net_1t is not None)
+        else None
+    )
+
+    return {
+        "n_valid_matured_bars": n_vm,
+        "n_eligible_bars": n_e,
+        "cost_floor_pass_rate": cost_floor_pass_rate,
+        "median_cost_1t_sigma": med_c1,
+        "actual_net_coverage": cov_a,
+        "ma60_coverage": cov_m60,
+        "shrinkage_vs_ma60": shrink_vs_m60,
+        "ref_friction_sigma": float(ref_cost_sigma),
+        "ref_friction_coverage": ref_cov,
+        "mean_gross_edge_sigma": mean_gross_edge,
+        "mean_abs_s_sym": mean_abs_s_sym,
+        "residual_n_trades": n_a,
+        "residual_net_1t_mean": res_net_1t,
+        "ma60_frozen_n_trades": n_m60,
+        "ma60_frozen_net_1t_mean": m60_frozen_net_1t,
+        "ma60_top_k_matched_net_1t_mean": m60_topk_net_1t,
+        "residual_minus_ma60_topk_net_1t": delta_vs_topk,
+    }
+
+
 def run_zero_shot_oob_on_series_dict(
     bundle: FrozenStepABundle,
     series_oob_by_code: dict[str, OHLCVSeries],
@@ -1185,7 +1541,7 @@ def run_zero_shot_oob_on_series_dict(
     seed: int = 20260101,
     data_cutoff: str | None = None,
 ) -> dict[str, Any]:
-    """Zero-refit, zero-retune Zero-Shot Out-of-Bucket (cross-symbol / cross-market) exam (v5.7)."""
+    """Zero-refit, zero-retune Zero-Shot Out-of-Bucket (cross-symbol / cross-market) exam (v5.8)."""
     codes = sorted(series_oob_by_code.keys())
     if not codes:
         raise ValueError("Empty series_oob_by_code")
@@ -1252,6 +1608,47 @@ def run_zero_shot_oob_on_series_dict(
         scored["ma60"], scored["ma60"], series_oob_by_code, feats_by_code, long_by_code, short_by_code, elig_by_code,
         horizons=bundle.horizons, eval_horizon=bundle.eval_horizon, run_permutation=False,
     )
+    prob_cal_oob = compute_prob_calibration_and_brier(
+        scored["track_a"],
+        scored["p_move_long"],
+        scored["p_move_short"],
+        scored["p_dir_long"],
+        scored["p_dir_short"],
+        long_by_code,
+        short_by_code,
+        elig_by_code,
+        horizon=bundle.eval_horizon,
+        vol_pred_pmove_by_code=scored["vol_pred_pmove"],
+    )
+
+    # v5.8 Read-only negative-control / silence probe diagnostics per symbol
+    per_symbol_silence: dict[str, dict[str, Any]] = {}
+    for c in codes:
+        per_symbol_silence[c] = _compute_symbol_silence_diagnostics(
+            series_oob_by_code[c],
+            feats_by_code[c],
+            long_by_code[c],
+            short_by_code[c],
+            elig_by_code[c],
+            scored["track_a"][c],
+            scored["ma60"][c],
+            scored["gross_long_a"][c],
+            scored["gross_short_a"][c],
+            scored["s_sym_a"][c],
+            bundle=bundle,
+        )
+    shrink_vals = [
+        float(per_symbol_silence[c]["shrinkage_vs_ma60"])
+        for c in codes
+        if per_symbol_silence[c]["shrinkage_vs_ma60"] is not None
+    ]
+    silence_summary = {
+        "mean_cost_floor_pass_rate": float(np.mean([per_symbol_silence[c]["cost_floor_pass_rate"] for c in codes])),
+        "mean_actual_net_coverage": float(np.mean([per_symbol_silence[c]["actual_net_coverage"] for c in codes])),
+        "mean_ma60_coverage": float(np.mean([per_symbol_silence[c]["ma60_coverage"] for c in codes])),
+        "mean_shrinkage_vs_ma60": float(np.mean(shrink_vals)) if shrink_vals else None,
+        "mean_ref_friction_coverage": float(np.mean([per_symbol_silence[c]["ref_friction_coverage"] for c in codes])),
+    }
 
     # v5.7: Primary within-symbol equal-weighted quintiles (immune to cross-market Simpson's paradox)
     # + secondary pooled diagnostic
@@ -1291,7 +1688,7 @@ def run_zero_shot_oob_on_series_dict(
     coverage = float(n_sig_a) / float(max(1, total_elig))
 
     return {
-        "schema": "self_learner_v5_7_zero_shot_oob_exam",
+        "schema": "self_learner_v5_8_zero_shot_oob_exam",
         "timeframe": bundle.timeframe,
         "backend": bundle.backend,
         "data_cutoff": data_cutoff,
@@ -1302,6 +1699,9 @@ def run_zero_shot_oob_on_series_dict(
         "per_symbol_quintiles": per_symbol_quintiles,
         "pooled_quintile_diagnostic": pooled_quintile,
         "quintile_monotonicity": pooled_quintile,
+        "probability_calibration": prob_cal_oob,
+        "silence_diagnostics_summary": silence_summary,
+        "per_symbol_silence_diagnostics": per_symbol_silence,
         "track_a": agg_a,
         "track_b": agg_b,
         "ma60_baseline": agg_m60,
@@ -1432,6 +1832,18 @@ def run_step_b_2026_on_series_dict(
         scored["ma60"], scored["ma60"], series_2026_by_code, feats_by_code, long_by_code, short_by_code, elig_by_code,
         horizons=bundle.horizons, eval_horizon=bundle.eval_horizon, run_permutation=False,
     )
+    prob_cal_26 = compute_prob_calibration_and_brier(
+        scored["track_a"],
+        scored["p_move_long"],
+        scored["p_move_short"],
+        scored["p_dir_long"],
+        scored["p_dir_short"],
+        long_by_code,
+        short_by_code,
+        elig_by_code,
+        horizon=bundle.eval_horizon,
+        vol_pred_pmove_by_code=scored["vol_pred_pmove"],
+    )
 
     # D-75 Order-Time-Known Major-Break Flat A/B Control on Track A
     d75_per_sym_net_1t: dict[str, float] = {}
@@ -1452,7 +1864,7 @@ def run_step_b_2026_on_series_dict(
 
     per_sym_sector = {c: series_2026_by_code[c].cost_spec.sector for c in codes}
     return {
-        "schema": "self_learner_v5_7_step_b_2026_exam",
+        "schema": "self_learner_v5_8_step_b_2026_exam",
         "timeframe": bundle.timeframe,
         "data_cutoff": data_cutoff,
         "frozen_step_a_data_cutoff": bundle.data_cutoff,
@@ -1467,10 +1879,727 @@ def run_step_b_2026_on_series_dict(
         "track_b": agg_b,
         "three_class": agg_3c,
         "ma60_baseline": agg_m60,
+        "probability_calibration": prob_cal_26,
         "d75_major_break_flat_control": {
             "mean_forced_flat_fraction": float(np.mean(d75_forced_fracs)) if d75_forced_fracs else 0.0,
             "robustness_1t": summarize_cross_symbol_robustness(d75_per_sym_net_1t, per_sym_sector),
         },
+    }
+
+
+def _compute_daily_opportunity_net_series(
+    exec_sig_by_code: dict[str, np.ndarray],
+    m60_sig_by_code: dict[str, np.ndarray],
+    long_by_code: dict[str, Any],
+    short_by_code: dict[str, Any],
+    series_by_code: dict[str, OHLCVSeries],
+    elig_by_code: dict[str, np.ndarray],
+    *,
+    eval_horizon: int,
+) -> tuple[dict[str, float], dict[str, float]]:
+    """Compute aligned daily opportunity-weighted Track A net return and excess vs MA60 (for WRC ledger)."""
+    opp_by_day: dict[str, int] = {}
+    sum_a_by_day: dict[str, float] = {}
+    sum_m_by_day: dict[str, float] = {}
+
+    for c in sorted(elig_by_code.keys()):
+        elig = np.asarray(elig_by_code[c], dtype=bool)
+        if not np.any(elig):
+            continue
+        ts = series_by_code[c].close_ts
+        sa = exec_sig_by_code[c]
+        sm = m60_sig_by_code[c]
+        rl = long_by_code[c].net_ret_1t_by_h[eval_horizon]
+        rs = short_by_code[c].net_ret_1t_by_h[eval_horizon]
+
+        e_idx = np.where(elig)[0]
+        day_ids = ts[e_idx] // 86400
+        for ii, did in zip(e_idx.tolist(), day_ids.tolist()):
+            d_key = dt.datetime.fromtimestamp(int(did) * 86400, tz=dt.timezone.utc).strftime("%Y-%m-%d")
+            opp_by_day[d_key] = opp_by_day.get(d_key, 0) + 1
+            if sa[ii] != 0:
+                rv = float(rl[ii] if sa[ii] == 1 else rs[ii])
+                if np.isfinite(rv):
+                    sum_a_by_day[d_key] = sum_a_by_day.get(d_key, 0.0) + rv
+            if sm[ii] != 0:
+                mv = float(rl[ii] if sm[ii] == 1 else rs[ii])
+                if np.isfinite(mv):
+                    sum_m_by_day[d_key] = sum_m_by_day.get(d_key, 0.0) + mv
+
+    daily_a: dict[str, float] = {}
+    daily_ex: dict[str, float] = {}
+    for d_key in sorted(opp_by_day.keys()):
+        denom = float(max(1, opp_by_day[d_key]))
+        va = sum_a_by_day.get(d_key, 0.0) / denom
+        vm = sum_m_by_day.get(d_key, 0.0) / denom
+        daily_a[d_key] = float(va)
+        daily_ex[d_key] = float(va - vm)
+    return daily_a, daily_ex
+
+
+def _validate_step_a_pool_and_bounds(
+    series_by_code: dict[str, OHLCVSeries],
+    *,
+    train_start_year: int,
+    train_end_year: int | None,
+) -> tuple[list[str], bool, int, int, int, int, int]:
+    """Shared Step A pool guardrails (USDCNH ban, no domestic/MT4 mixing, year bounds)."""
+    codes = sorted(series_by_code.keys())
+    if not codes:
+        raise ValueError("Empty series_by_code")
+    if any(normalize_code(c).upper() in MT4_FORBIDDEN_TRAIN_SYMBOLS for c in codes):
+        raise DataBoundaryViolation(
+            "USDCNH is strictly forbidden in trend training pools (MT4 Protocol Iron Red Line 2)!"
+        )
+    mt4_syms = [c for c in codes if normalize_code(c).upper() in MT4_DEFAULT_SPECS]
+    is_mt4_pool = bool(mt4_syms)
+    if is_mt4_pool and len(mt4_syms) < len(codes):
+        dom_syms = [c for c in codes if c not in mt4_syms]
+        raise DataBoundaryViolation(
+            f"Cross-market pooling forbidden (MT4 Protocol Iron Red Line 3): cannot mix MT4 {mt4_syms} with domestic {dom_syms} in Step A!"
+        )
+    eff_end_year = (2024 if is_mt4_pool else 2025) if train_end_year is None else int(train_end_year)
+    if not (int(train_start_year) <= eff_end_year <= 2025):
+        raise DataBoundaryViolation(
+            f"Invalid Step A year span [{train_start_year}, {eff_end_year}] (must satisfy start <= end <= 2025)"
+        )
+
+    eval_close_mins, eval_close_maxs, eval_open_mins, eval_open_maxs = [], [], [], []
+    for c in codes:
+        s = series_by_code[c]
+        ew = np.asarray(s.eval_window_mask, dtype=bool) if s.eval_window_mask is not None else np.ones(s.n, dtype=bool)
+        if not np.any(ew):
+            raise DataBoundaryViolation(f"Symbol {c} has zero bars inside eval_window_mask!")
+        eval_close_mins.append(int(s.close_ts[ew][0]))
+        eval_close_maxs.append(int(s.close_ts[ew][-1]))
+        eval_open_mins.append(int(s.open_ts[ew][0]))
+        eval_open_maxs.append(int(s.open_ts[ew][-1]))
+
+    min_ts = min(eval_close_mins)
+    max_ts = max(eval_close_maxs) + 1
+    actual_min_open = min(eval_open_mins)
+    actual_max_open = max(eval_open_maxs)
+
+    if is_mt4_pool:
+        req_min_ts = int(dt.datetime(int(train_start_year), 1, 1, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
+        req_max_ts = MT4_2025H2_START_UTC if eff_end_year == 2025 else int(
+            dt.datetime(eff_end_year + 1, 1, 1, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp()
+        )
+    else:
+        req_min_ts = int(epoch_shanghai_wall_clock(f"{int(train_start_year)}-01-01 00:00:00"))
+        req_max_ts = DESIGN_2026_START_TS if eff_end_year >= 2025 else int(
+            epoch_shanghai_wall_clock(f"{eff_end_year + 1}-01-01 00:00:00")
+        )
+    if actual_min_open < req_min_ts or actual_max_open >= req_max_ts:
+        raise DataBoundaryViolation(
+            f"Step A series open_ts [{actual_min_open}, {actual_max_open}] violates "
+            f"[{req_min_ts}, {req_max_ts}) for [{train_start_year}, {eff_end_year}]"
+        )
+    return codes, is_mt4_pool, eff_end_year, min_ts, max_ts, actual_min_open, actual_max_open
+
+
+def _collect_pool_from_frames(
+    codes: Sequence[str],
+    masks: dict[str, np.ndarray],
+    feats_by_code: dict[str, FeatureFrame],
+    long_by_code: dict[str, Any],
+    short_by_code: dict[str, Any],
+    horizons: tuple[int, ...],
+    ma60_col_idx: int,
+) -> tuple[Any, ...]:
+    Xs, lcs, lss, scs, sss, lws, sws, lgrs, sgrs, c1ls, c1ss, mfel, mael, mfes, maes, m60s = (
+        [] for _ in range(16)
+    )
+    lc_h_map: dict[int, list[np.ndarray]] = {hh: [] for hh in horizons}
+    sc_h_map: dict[int, list[np.ndarray]] = {hh: [] for hh in horizons}
+    lgr_h_map: dict[int, list[np.ndarray]] = {hh: [] for hh in horizons}
+    sgr_h_map: dict[int, list[np.ndarray]] = {hh: [] for hh in horizons}
+    for c in codes:
+        m = masks[c]
+        if not np.any(m):
+            continue
+        ff, lo, so = feats_by_code[c], long_by_code[c], short_by_code[c]
+        Xs.append(ff.values[m])
+        lcs.append(lo.event_code[m])
+        lss.append(lo.event_step[m])
+        scs.append(so.event_code[m])
+        sss.append(so.event_step[m])
+        lws.append(lo.uniqueness_weight[m])
+        sws.append(so.uniqueness_weight[m])
+        lgrs.append(lo.gross_ret_sigma[m])
+        sgrs.append(so.gross_ret_sigma[m])
+        c1ls.append(lo.exante_cost_1t_sigma[m])
+        c1ss.append(so.exante_cost_1t_sigma[m])
+        for hh in horizons:
+            lc_h_map[hh].append(lo.event_code_by_h[hh][m])
+            sc_h_map[hh].append(so.event_code_by_h[hh][m])
+            lgr_h_map[hh].append(lo.gross_ret_by_h[hh][m])
+            sgr_h_map[hh].append(so.gross_ret_by_h[hh][m])
+        mfel.append(lo.mfe_max_h[m])
+        mael.append(lo.mae_max_h[m])
+        mfes.append(so.mfe_max_h[m])
+        maes.append(so.mae_max_h[m])
+        m60s.append(ff.ma60_slope_8[m] if ff.ma60_slope_8 is not None else ff.values[m, ma60_col_idx])
+
+    def _cat(lst: list[np.ndarray]) -> np.ndarray:
+        return np.concatenate(lst) if lst else np.empty(0)
+
+    return (
+        _cat(Xs),
+        _cat(lcs),
+        _cat(lss),
+        _cat(scs),
+        _cat(sss),
+        _cat(lws),
+        _cat(sws),
+        _cat(lgrs),
+        _cat(sgrs),
+        _cat(c1ls),
+        _cat(c1ss),
+        {hh: _cat(lc_h_map[hh]) for hh in horizons},
+        {hh: _cat(sc_h_map[hh]) for hh in horizons},
+        {hh: _cat(lgr_h_map[hh]) for hh in horizons},
+        {hh: _cat(sgr_h_map[hh]) for hh in horizons},
+        _cat(mfel),
+        _cat(mael),
+        _cat(mfes),
+        _cat(maes),
+        _cat(m60s),
+    )
+
+
+def run_pullback_fsm_nested_ablation_on_series_dict(
+    series_by_code: dict[str, OHLCVSeries],
+    *,
+    timeframe: str,
+    barrier: BarrierSpec = BARRIER_SYM_1_1,
+    base_families: Sequence[str] = ALL_FAMILIES,
+    entry_mode: str = "signal_close",
+    eval_horizon: int = 8,
+    horizons: tuple[int, ...] = HORIZONS,
+    target_coverage: float = 0.25,
+    n_folds: int | None = None,
+    backend: str = "logistic",
+    sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    data_cutoff: str | None = None,
+    train_start_year: int = 2025,
+    train_end_year: int | None = None,
+    train_on_opp_only: bool = True,
+) -> dict[str, Any]:
+    """Controlled 3-stage nested pullback-reclaim ablation on the EXACT SAME causal opportunities (v5.8.1).
+
+    Fixed causal opportunity mask across ALL 3 nested models:
+      `opp_mask = decision_elig & (abs(fsm_reclaim_trigger) > 0.5)`
+    (NEVER filters `ordinal == 1` and NEVER conditions on whether future pullbacks later occur!)
+    Compares:
+      - `M0_base_geometry`: `base_families` (no F1 state machine)
+      - `M1_age_and_depth`: `M0 + fsm_regime_age_norm + fsm_pullback_max_depth`
+      - `M2_full_sequence`: `M1 + fsm_pullback_ordinal`
+    """
+    codes, _, eff_end_year, min_ts, max_ts, _, _ = _validate_step_a_pool_and_bounds(
+        series_by_code, train_start_year=train_start_year, train_end_year=train_end_year
+    )
+    use_n_folds = (4 if (eff_end_year - int(train_start_year)) >= 2 else 3) if n_folds is None else int(n_folds)
+    tf_sec = series_by_code[codes[0]].tf_seconds
+    full_fams = tuple(dict.fromkeys(list(base_families) + ["F1"]))
+
+    feats_full, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
+        series_by_code,
+        barrier=barrier,
+        include_families=full_fams,
+        entry_mode=entry_mode,
+        horizons=horizons,
+        sub_series_by_code=sub_series_by_code,
+    )
+    full_names = list(feats_full[codes[0]].names)
+    rec_idx = full_names.index("fsm_reclaim_trigger")
+
+    opp_mask_by_code: dict[str, np.ndarray] = {}
+    for c in codes:
+        dec_m = _build_decision_elig_mask(series_by_code[c], feats_full[c], entry_mode=entry_mode)
+        rec_v = feats_full[c].values[:, rec_idx]
+        opp_mask_by_code[c] = dec_m & np.isfinite(rec_v) & (np.abs(rec_v) > 0.5)
+
+    total_opps = sum(int(np.sum(m)) for m in opp_mask_by_code.values())
+    if total_opps == 0:
+        raise DataBoundaryViolation("No causal pullback-reclaim opportunities (`fsm_reclaim_trigger != 0`) found!")
+
+    folds = build_calendar_walk_forward_folds(
+        min_ts,
+        max_ts,
+        n_folds=use_n_folds,
+        min_train_fraction=0.40,
+        embargo_bars=MAX_HORIZON + 12,
+        tf_seconds=tf_sec,
+    )
+
+    # Define nested feature-column subsets on identical FeatureFrames (exclude constant trigger column from model X)
+    m0_cols = [i for i, nm in enumerate(full_names) if feats_full[codes[0]].families[nm] != "F1"]
+    m1_cols = m0_cols + [full_names.index("fsm_regime_age_norm"), full_names.index("fsm_pullback_max_depth")]
+    m2_cols = m1_cols + [full_names.index("fsm_pullback_ordinal")]
+    stage_specs = (
+        ("M0_base_geometry", m0_cols),
+        ("M1_age_and_depth", m1_cols),
+        ("M2_full_sequence", m2_cols),
+    )
+
+    stage_reports: dict[str, dict[str, Any]] = {}
+    for stage_name, keep_cols in stage_specs:
+        feats_sub = {c: feats_full[c].subset_columns(keep_cols) for c in codes}
+        ref_names = list(feats_sub[codes[0]].names)
+        ref_parity = feats_sub[codes[0]].parity.copy()
+        ma60_col_idx = ref_names.index("ma_slope_60_8") if "ma_slope_60_8" in ref_names else 0
+
+        oof_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+        oof_m60 = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+        oof_elig = {c: np.zeros(series_by_code[c].n, dtype=bool) for c in codes}
+        oof_pm_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+        oof_pm_s = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+        oof_pd_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+        oof_pd_s = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+        oof_vpm_map = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+
+        for fold in folds:
+            tr_masks: dict[str, np.ndarray] = {}
+            va_masks: dict[str, np.ndarray] = {}
+            for c in codes:
+                ser, lo, so = series_by_code[c], long_by_code[c], short_by_code[c]
+                out_end = np.maximum(lo.outcome_end_ts, so.outcome_end_ts)
+                tm, vm = build_fold_masks(ser.close_ts, out_end, fold)
+                base_tr = opp_mask_by_code[c] if train_on_opp_only else _build_decision_elig_mask(ser, feats_full[c], entry_mode=entry_mode)
+                tr_masks[c] = tm & base_tr & lo.fillable & so.fillable
+                va_masks[c] = vm & opp_mask_by_code[c]
+
+            pool = _collect_pool_from_frames(codes, tr_masks, feats_sub, long_by_code, short_by_code, horizons, ma60_col_idx)
+            if pool[0].shape[0] < 10:
+                continue
+            fitted = _fit_models_on_pool(
+                *pool,
+                ref_names=ref_names,
+                ref_parity=ref_parity,
+                ma60_col_idx=ma60_col_idx,
+                barrier=barrier,
+                eval_horizon=eval_horizon,
+                target_coverage=target_coverage,
+                backend=backend,
+            )
+            scored = _score_symbols_with_fitted(
+                fitted,
+                series_by_code,
+                feats_sub,
+                long_by_code,
+                short_by_code,
+                va_masks,
+                ma60_col_idx=ma60_col_idx,
+                barrier=barrier,
+                eval_horizon=eval_horizon,
+            )
+            for c in codes:
+                vm = va_masks[c]
+                if not np.any(vm):
+                    continue
+                oof_a[c][vm] = scored["track_a"][c][vm]
+                oof_m60[c][vm] = scored["ma60"][c][vm]
+                oof_elig[c][vm] = True
+                oof_pm_l[c][vm] = scored["p_move_long"][c][vm]
+                oof_pm_s[c][vm] = scored["p_move_short"][c][vm]
+                oof_pd_l[c][vm] = scored["p_dir_long"][c][vm]
+                oof_pd_s[c][vm] = scored["p_dir_short"][c][vm]
+                oof_vpm_map[c][vm] = scored["vol_pred_pmove"][c][vm]
+
+        agg_a = _aggregate_evaluation_block(
+            oof_a, oof_m60, series_by_code, feats_sub, long_by_code, short_by_code, oof_elig,
+            horizons=horizons, eval_horizon=eval_horizon, run_permutation=False,
+        )
+        prob_cal = compute_prob_calibration_and_brier(
+            oof_a, oof_pm_l, oof_pm_s, oof_pd_l, oof_pd_s, long_by_code, short_by_code, oof_elig,
+            horizon=eval_horizon, vol_pred_pmove_by_code=oof_vpm_map,
+        )
+        blk_boot = synchronized_calendar_block_bootstrap(
+            oof_a,
+            {c: long_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes},
+            {c: short_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes},
+            {c: series_by_code[c].close_ts for c in codes},
+            oof_elig,
+            block_days=10,
+            n_boot=500,
+        )
+        daily_a, daily_ex = _compute_daily_opportunity_net_series(
+            oof_a, oof_m60, long_by_code, short_by_code, series_by_code, oof_elig, eval_horizon=eval_horizon
+        )
+        stage_reports[stage_name] = {
+            "n_features": len(ref_names),
+            "feature_names": ref_names,
+            "n_oof_opportunities": int(sum(int(np.sum(m)) for m in oof_elig.values())),
+            "track_a": agg_a,
+            "probability_calibration": prob_cal,
+            "calendar_block_bootstrap": blk_boot,
+            "daily_net_1t_by_day": daily_a,
+            "daily_excess_vs_ma60_by_day": daily_ex,
+        }
+
+    def _diff_opt(a: float | None, b: float | None) -> float | None:
+        return float(a - b) if (a is not None and b is not None) else None
+
+    ov0 = stage_reports["M0_base_geometry"]["probability_calibration"]["overall"]
+    ov1 = stage_reports["M1_age_and_depth"]["probability_calibration"]["overall"]
+    ov2 = stage_reports["M2_full_sequence"]["probability_calibration"]["overall"]
+
+    return {
+        "schema": "self_learner_v5_8_pullback_fsm_nested_ablation",
+        "timeframe": timeframe,
+        "train_symbols": codes,
+        "barrier": asdict(barrier),
+        "entry_mode": entry_mode,
+        "eval_horizon": eval_horizon,
+        "backend": backend,
+        "train_start_year": int(train_start_year),
+        "train_end_year": eff_end_year,
+        "train_on_opp_only": bool(train_on_opp_only),
+        "data_cutoff": data_cutoff,
+        "total_causal_opportunities": total_opps,
+        "opportunities_per_symbol": {c: int(np.sum(opp_mask_by_code[c])) for c in codes},
+        "nested_deltas": {
+            "delta_bs_dir_m0_to_m2": _diff_opt(ov0["bs_dir_given_move"], ov2["bs_dir_given_move"]),
+            "delta_bs_dir_m1_to_m2": _diff_opt(ov1["bs_dir_given_move"], ov2["bs_dir_given_move"]),
+            "delta_bs_move_m0_to_m2": _diff_opt(ov0["bs_move"], ov2["bs_move"]),
+            "delta_bs_move_m1_to_m2": _diff_opt(ov1["bs_move"], ov2["bs_move"]),
+            "delta_net_1t_per_opp_m0_to_m2": float(ov2["net_1t_per_opportunity"] - ov0["net_1t_per_opportunity"]),
+            "delta_net_1t_per_opp_m1_to_m2": float(ov2["net_1t_per_opportunity"] - ov1["net_1t_per_opportunity"]),
+        },
+        "stages": stage_reports,
+    }
+
+
+def run_loso_walk_forward_on_series_dict(
+    series_by_code: dict[str, OHLCVSeries],
+    *,
+    timeframe: str,
+    barrier: BarrierSpec = BARRIER_SYM_1_1,
+    include_families: Sequence[str] = ALL_FAMILIES,
+    entry_mode: str = "signal_close",
+    eval_horizon: int = 8,
+    horizons: tuple[int, ...] = HORIZONS,
+    target_coverage: float = 0.10,
+    n_folds: int | None = None,
+    backend: str = "logistic",
+    sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    data_cutoff: str | None = None,
+    train_start_year: int = 2025,
+    train_end_year: int | None = None,
+    block_days: int = 10,
+    n_boot: int = 500,
+) -> dict[str, Any]:
+    """Pre-Fit Leave-One-Sector-Out Walk-Forward (`LOSO-WF`) with Synchronized Calendar-Block Bootstrap (v5.8.1).
+
+    For every `(fold, sector S)`, physically removes ALL symbols in sector `S` BEFORE fitting
+    `TrainFoldPreprocessor`, `DiscreteCompetingRisksModel`, and double-gate thresholds, then scores
+    sector `S` strictly out-of-sector AND out-of-time.
+    """
+    codes, _, eff_end_year, min_ts, max_ts, actual_min_open, actual_max_open = _validate_step_a_pool_and_bounds(
+        series_by_code, train_start_year=train_start_year, train_end_year=train_end_year
+    )
+    sector_by_code = {c: series_by_code[c].cost_spec.sector for c in codes}
+    sectors = sorted(set(sector_by_code.values()))
+    if len(sectors) < 2:
+        raise ValueError(f"LOSO-WF requires >= 2 distinct sectors, got {sectors}")
+
+    use_n_folds = (4 if (eff_end_year - int(train_start_year)) >= 2 else 3) if n_folds is None else int(n_folds)
+    tf_sec = series_by_code[codes[0]].tf_seconds
+
+    feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
+        series_by_code,
+        barrier=barrier,
+        include_families=include_families,
+        entry_mode=entry_mode,
+        horizons=horizons,
+        sub_series_by_code=sub_series_by_code,
+    )
+    ref_names = list(feats_by_code[codes[0]].names)
+    ref_parity = feats_by_code[codes[0]].parity.copy()
+    ma60_col_idx = ref_names.index("ma_slope_60_8") if "ma_slope_60_8" in ref_names else 0
+
+    folds = build_calendar_walk_forward_folds(
+        min_ts,
+        max_ts,
+        n_folds=use_n_folds,
+        min_train_fraction=0.40,
+        embargo_bars=MAX_HORIZON + 12,
+        tf_seconds=tf_sec,
+    )
+    decision_elig_by_code = {
+        c: _build_decision_elig_mask(series_by_code[c], feats_by_code[c], entry_mode=entry_mode)
+        for c in codes
+    }
+    train_elig_by_code = {
+        c: decision_elig_by_code[c] & long_by_code[c].fillable & short_by_code[c].fillable
+        for c in codes
+    }
+
+    oof_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+    oof_b = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+    oof_3c = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+    oof_m60 = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+    oof_elig = {c: np.zeros(series_by_code[c].n, dtype=bool) for c in codes}
+    oof_pm_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+    oof_pm_s = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+    oof_pd_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+    oof_pd_s = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+    oof_vpm_map = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
+
+    loso_audit_rows: list[dict[str, Any]] = []
+    for fold in folds:
+        fold_tm: dict[str, np.ndarray] = {}
+        fold_vm: dict[str, np.ndarray] = {}
+        for c in codes:
+            ser, lo, so = series_by_code[c], long_by_code[c], short_by_code[c]
+            out_end = np.maximum(lo.outcome_end_ts, so.outcome_end_ts)
+            tm, vm = build_fold_masks(ser.close_ts, out_end, fold)
+            fold_tm[c] = tm & train_elig_by_code[c]
+            fold_vm[c] = vm & decision_elig_by_code[c]
+
+        for held_sec in sectors:
+            train_codes = [c for c in codes if sector_by_code[c] != held_sec]
+            val_codes = [c for c in codes if sector_by_code[c] == held_sec]
+            tr_masks_s = {c: (fold_tm[c] if c in train_codes else np.zeros(series_by_code[c].n, dtype=bool)) for c in codes}
+            va_masks_s = {c: (fold_vm[c] if c in val_codes else np.zeros(series_by_code[c].n, dtype=bool)) for c in codes}
+
+            pool = _collect_pool_from_frames(codes, tr_masks_s, feats_by_code, long_by_code, short_by_code, horizons, ma60_col_idx)
+            if pool[0].shape[0] < 20:
+                continue
+            fitted = _fit_models_on_pool(
+                *pool,
+                ref_names=ref_names,
+                ref_parity=ref_parity,
+                ma60_col_idx=ma60_col_idx,
+                barrier=barrier,
+                eval_horizon=eval_horizon,
+                target_coverage=target_coverage,
+                backend=backend,
+            )
+            scored = _score_symbols_with_fitted(
+                fitted,
+                {c: series_by_code[c] for c in val_codes},
+                {c: feats_by_code[c] for c in val_codes},
+                {c: long_by_code[c] for c in val_codes},
+                {c: short_by_code[c] for c in val_codes},
+                {c: va_masks_s[c] for c in val_codes},
+                ma60_col_idx=ma60_col_idx,
+                barrier=barrier,
+                eval_horizon=eval_horizon,
+            )
+            for c in val_codes:
+                vm = va_masks_s[c]
+                if not np.any(vm):
+                    continue
+                oof_a[c][vm] = scored["track_a"][c][vm]
+                oof_b[c][vm] = scored["track_b"][c][vm]
+                oof_3c[c][vm] = scored["three_class"][c][vm]
+                oof_m60[c][vm] = scored["ma60"][c][vm]
+                oof_elig[c][vm] = True
+                oof_pm_l[c][vm] = scored["p_move_long"][c][vm]
+                oof_pm_s[c][vm] = scored["p_move_short"][c][vm]
+                oof_pd_l[c][vm] = scored["p_dir_long"][c][vm]
+                oof_pd_s[c][vm] = scored["p_dir_short"][c][vm]
+                oof_vpm_map[c][vm] = scored["vol_pred_pmove"][c][vm]
+
+            loso_audit_rows.append(
+                {
+                    "fold_id": fold.fold_id,
+                    "held_out_sector": held_sec,
+                    "train_symbols": train_codes,
+                    "val_symbols": val_codes,
+                    "n_train_rows": int(pool[0].shape[0]),
+                }
+            )
+
+    agg_a = _aggregate_evaluation_block(
+        oof_a, oof_m60, series_by_code, feats_by_code, long_by_code, short_by_code, oof_elig,
+        horizons=horizons, eval_horizon=eval_horizon, run_permutation=False,
+    )
+    agg_b = _aggregate_evaluation_block(
+        oof_b, oof_m60, series_by_code, feats_by_code, long_by_code, short_by_code, oof_elig,
+        horizons=horizons, eval_horizon=eval_horizon, run_permutation=False,
+    )
+    agg_3c = _aggregate_evaluation_block(
+        oof_3c, oof_m60, series_by_code, feats_by_code, long_by_code, short_by_code, oof_elig,
+        horizons=horizons, eval_horizon=eval_horizon, run_permutation=False,
+    )
+    agg_m60 = _aggregate_evaluation_block(
+        oof_m60, oof_m60, series_by_code, feats_by_code, long_by_code, short_by_code, oof_elig,
+        horizons=horizons, eval_horizon=eval_horizon, run_permutation=False,
+    )
+    prob_cal = compute_prob_calibration_and_brier(
+        oof_a, oof_pm_l, oof_pm_s, oof_pd_l, oof_pd_s, long_by_code, short_by_code, oof_elig,
+        horizon=eval_horizon, vol_pred_pmove_by_code=oof_vpm_map,
+    )
+    blk_boot = synchronized_calendar_block_bootstrap(
+        oof_a,
+        {c: long_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes},
+        {c: short_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes},
+        {c: series_by_code[c].close_ts for c in codes},
+        oof_elig,
+        block_days=block_days,
+        n_boot=n_boot,
+    )
+    daily_a, daily_ex = _compute_daily_opportunity_net_series(
+        oof_a, oof_m60, long_by_code, short_by_code, series_by_code, oof_elig, eval_horizon=eval_horizon
+    )
+
+    per_sector_summary: dict[str, dict[str, Any]] = {}
+    for sec in sectors:
+        sec_codes = [c for c in codes if sector_by_code[c] == sec]
+        r_list = []
+        n_opp_sec = 0
+        for c in sec_codes:
+            em = oof_elig[c]
+            n_opp_sec += int(np.sum(em))
+            act = em & (oof_a[c] != 0)
+            if np.any(act):
+                rl = long_by_code[c].net_ret_1t_by_h[eval_horizon][act]
+                rs = short_by_code[c].net_ret_1t_by_h[eval_horizon][act]
+                rv = np.where(oof_a[c][act] == 1, rl, rs)
+                r_list.append(rv[np.isfinite(rv)])
+        r_cat = np.concatenate(r_list) if r_list else np.empty(0, dtype=np.float64)
+        per_sector_summary[sec] = {
+            "symbols": sec_codes,
+            "n_opportunities": n_opp_sec,
+            "n_filled_trades": int(r_cat.size),
+            "net_1t_per_filled_trade": float(np.mean(r_cat)) if r_cat.size > 0 else 0.0,
+            "net_1t_per_opportunity": float(np.sum(r_cat)) / float(max(1, n_opp_sec)),
+        }
+
+    return {
+        "schema": "self_learner_v5_8_loso_wf_report",
+        "timeframe": timeframe,
+        "train_start_year": int(train_start_year),
+        "train_end_year": eff_end_year,
+        "n_folds": use_n_folds,
+        "sectors": sectors,
+        "train_symbols": codes,
+        "data_cutoff": data_cutoff,
+        "actual_min_open_ts": actual_min_open,
+        "actual_max_open_ts": actual_max_open,
+        "barrier": asdict(barrier),
+        "include_families": list(include_families),
+        "entry_mode": entry_mode,
+        "eval_horizon": eval_horizon,
+        "backend": backend,
+        "loso_fold_sector_audit": loso_audit_rows,
+        "per_sector_loso_summary": per_sector_summary,
+        "track_a": agg_a,
+        "track_b": agg_b,
+        "three_class": agg_3c,
+        "ma60_baseline": agg_m60,
+        "probability_calibration": prob_cal,
+        "calendar_block_bootstrap": blk_boot,
+        "daily_net_1t_by_day": daily_a,
+        "daily_excess_vs_ma60_by_day": daily_ex,
+    }
+
+
+def append_experiment_trial_ledger(
+    ledger_path: Path,
+    report: dict[str, Any],
+    *,
+    validation_scheme: str = "standard",
+    label: str | None = None,
+) -> dict[str, Any]:
+    """Append one immutable experiment record to `experiment_trial_ledger.jsonl` (v5.8.1)."""
+    lp = Path(ledger_path)
+    lp.parent.mkdir(parents=True, exist_ok=True)
+    sig_payload = {
+        "schema": report.get("schema"),
+        "validation_scheme": validation_scheme,
+        "timeframe": report.get("timeframe"),
+        "barrier": report.get("barrier"),
+        "include_families": report.get("include_families"),
+        "entry_mode": report.get("entry_mode"),
+        "eval_horizon": report.get("eval_horizon"),
+        "backend": report.get("backend"),
+        "train_start_year": report.get("train_start_year"),
+        "train_symbols": report.get("train_symbols"),
+        "data_cutoff": report.get("data_cutoff"),
+        "label": label,
+    }
+    cfg_sha = compute_dict_sha256(sig_payload)
+    pc_ov = report.get("probability_calibration", {}).get("overall", {})
+    eh_key = str(report.get("eval_horizon", 8))
+    ta_eh = report.get("track_a", {}).get("by_horizon", {}).get(eh_key, {})
+    entry = {
+        "recorded_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "config_sha256": cfg_sha,
+        "label": label or f"{validation_scheme}__{report.get('timeframe')}__{report.get('backend')}",
+        "config": sig_payload,
+        "oof_all_mean_net_1t": ta_eh.get("robustness_all", {}).get("all_mean"),
+        "oof_net_1t_per_opportunity": pc_ov.get("net_1t_per_opportunity"),
+        "oof_bs_move": pc_ov.get("bs_move"),
+        "oof_delta_bs_move_vs_base": pc_ov.get("delta_bs_move_vs_base"),
+        "oof_bs_dir_given_move": pc_ov.get("bs_dir_given_move"),
+        "oof_delta_bs_dir_vs_base": pc_ov.get("delta_bs_dir_vs_base"),
+        "daily_net_1t_by_day": report.get("daily_net_1t_by_day", {}),
+        "daily_excess_vs_ma60_by_day": report.get("daily_excess_vs_ma60_by_day", {}),
+    }
+    with lp.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    return entry
+
+
+def evaluate_trial_ledger_wrc(
+    ledger_path: Path,
+    *,
+    avg_block_len: float = 5.0,
+    n_boot: int = 1000,
+    seed: int = 20261205,
+) -> dict[str, Any]:
+    """Read ALL append-only trials from `experiment_trial_ledger.jsonl` and run White's Reality Check (v5.8.1)."""
+    lp = Path(ledger_path)
+    if not lp.is_file():
+        raise FileNotFoundError(f"Trial ledger not found: {lp}")
+    entries: list[dict[str, Any]] = []
+    for line in lp.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if s:
+            entries.append(json.loads(s))
+    if not entries:
+        return {"valid": False, "n_trials": 0, "vs_zero": None, "vs_ma60": None}
+
+    all_days = sorted(
+        {
+            d
+            for e in entries
+            for d in list(e.get("daily_net_1t_by_day", {}).keys()) + list(e.get("daily_excess_vs_ma60_by_day", {}).keys())
+        }
+    )
+    m = len(entries)
+    t = len(all_days)
+    mat_zero = np.zeros((m, t), dtype=np.float64)
+    mat_ma60 = np.zeros((m, t), dtype=np.float64)
+    for r_i, e in enumerate(entries):
+        dz = e.get("daily_net_1t_by_day", {})
+        dm = e.get("daily_excess_vs_ma60_by_day", {})
+        for c_i, d_key in enumerate(all_days):
+            mat_zero[r_i, c_i] = float(dz.get(d_key, 0.0))
+            mat_ma60[r_i, c_i] = float(dm.get(d_key, 0.0))
+
+    wrc_zero = white_reality_check_stationary_bootstrap(
+        mat_zero, avg_block_len=avg_block_len, n_boot=n_boot, seed=seed
+    )
+    wrc_ma60 = white_reality_check_stationary_bootstrap(
+        mat_ma60, avg_block_len=avg_block_len, n_boot=n_boot, seed=seed + 1
+    )
+    b0 = wrc_zero.get("best_trial_idx")
+    bm = wrc_ma60.get("best_trial_idx")
+    return {
+        "valid": bool(wrc_zero.get("valid")),
+        "n_trials": m,
+        "n_days": t,
+        "best_vs_zero_config_sha256": entries[b0]["config_sha256"] if b0 is not None else None,
+        "best_vs_zero_label": entries[b0]["label"] if b0 is not None else None,
+        "best_vs_ma60_config_sha256": entries[bm]["config_sha256"] if bm is not None else None,
+        "best_vs_ma60_label": entries[bm]["label"] if bm is not None else None,
+        "vs_zero": wrc_zero,
+        "vs_ma60": wrc_ma60,
     }
 
 
@@ -1488,14 +2617,16 @@ def _resolve_families(families_arg: str) -> tuple[str, ...]:
     s = families_arg.strip()
     if s == "all_abcde":
         return ALL_FAMILIES
+    if s == "all_abcdef":
+        return ALL_FAMILIES_WITH_F
     if s == "base_abcd":
         return BASE_ABCD_FAMILIES
     parts = tuple(p.strip() for p in s.split(",") if p.strip())
     if not parts:
         raise ValueError("Empty --families specification")
-    invalid = [p for p in parts if p not in ALL_FAMILIES]
+    invalid = [p for p in parts if p not in ALL_FAMILIES_WITH_F]
     if invalid:
-        raise ValueError(f"Unknown feature families: {invalid}. Allowed: {ALL_FAMILIES}")
+        raise ValueError(f"Unknown feature families: {invalid}. Allowed: {ALL_FAMILIES_WITH_F}")
     return parts
 
 
@@ -1569,7 +2700,7 @@ def _load_optional_mt4_subbar_dict(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.7.1 CLI")
+    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.8.1 CLI")
     parser.add_argument(
         "--mode",
         choices=("selftest", "step_a_2025", "zero_shot_oob", "step_b_2026_frozen", "forward_xray"),
@@ -1578,7 +2709,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--timeframes", default="30m,60m")
     parser.add_argument("--backend", choices=("logistic", "hgb", "both"), default="both")
     parser.add_argument("--barrier", choices=("sym_1_1", "clean_15_075", "both"), default="sym_1_1")
-    parser.add_argument("--families", default="all_abcde", help="'all_abcde', 'base_abcd', or comma list e.g. 'A,B,C,D1,E1'")
+    parser.add_argument("--families", default="all_abcde", help="'all_abcde', 'all_abcdef', 'base_abcd', or comma list e.g. 'A,B,C,F1'")
+    parser.add_argument(
+        "--validation-scheme",
+        choices=("standard", "loso_wf", "pullback_fsm_ablation"),
+        default="standard",
+        help="Validation protocol for step_a_2025: standard WF, pre-fit LOSO-WF, or M0/M1/M2 pullback FSM ablation",
+    )
+    parser.add_argument(
+        "--trial-ledger",
+        default=None,
+        help="Optional path to shared append-only experiment_trial_ledger.jsonl (defaults to out_dir/experiment_trial_ledger.jsonl)",
+    )
     parser.add_argument("--entry-mode", choices=("signal_close", "next_open"), default="signal_close")
     parser.add_argument("--eval-horizon", type=int, choices=(3, 5, 8, 12), default=8)
     parser.add_argument(
@@ -1713,8 +2855,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             eff_train_start_year = int(args.train_start_year)
             eff_train_end_year = 2025
 
+        ledger_path = Path(args.trial_ledger) if args.trial_ledger else (out_dir / "experiment_trial_ledger.jsonl")
         summary: dict[str, Any] = {
-            "schema": "self_learner_v5_7_step_a_summary",
+            "schema": "self_learner_v5_8_step_a_summary",
+            "validation_scheme": args.validation_scheme,
+            "trial_ledger": str(ledger_path),
             "market_pool": "mt4_standalone" if is_mt4_step_a else "domestic_futures",
             "train_start_year": eff_train_start_year,
             "train_end_year": eff_train_end_year,
@@ -1790,7 +2935,79 @@ def main(argv: Sequence[str] | None = None) -> int:
                 key = f"{tf}__{bar_spec.name}"
                 sub_out = out_dir / tf / bar_spec.name
                 sub_out.mkdir(parents=True, exist_ok=True)
-                if args.run_ablation:
+                if args.validation_scheme == "loso_wf":
+                    loso_by_bk: dict[str, Any] = {}
+                    for bk in backends:
+                        rep_l = run_loso_walk_forward_on_series_dict(
+                            s_dict,
+                            timeframe=tf,
+                            barrier=bar_spec,
+                            include_families=fams,
+                            entry_mode=args.entry_mode,
+                            eval_horizon=args.eval_horizon,
+                            backend=bk,
+                            sub_series_by_code=sub_dict,
+                            data_cutoff=args.data_cutoff,
+                            train_start_year=eff_train_start_year,
+                            train_end_year=eff_train_end_year,
+                        )
+                        (sub_out / f"loso_wf_{tf}_{bar_spec.name}_{bk}_report.json").write_text(
+                            json.dumps(rep_l, indent=2, ensure_ascii=False), encoding="utf-8"
+                        )
+                        append_experiment_trial_ledger(
+                            ledger_path, rep_l, validation_scheme="loso_wf", label=f"loso_wf__{key}__{bk}"
+                        )
+                        loso_by_bk[bk] = {
+                            "per_sector_loso_summary": rep_l["per_sector_loso_summary"],
+                            "calendar_block_bootstrap": rep_l["calendar_block_bootstrap"],
+                            "probability_calibration_overall": rep_l["probability_calibration"]["overall"],
+                        }
+                    summary["runs"][key] = {"mode": "loso_wf", "by_backend": loso_by_bk}
+                elif args.validation_scheme == "pullback_fsm_ablation":
+                    fsm_by_bk: dict[str, Any] = {}
+                    for bk in backends:
+                        rep_f = run_pullback_fsm_nested_ablation_on_series_dict(
+                            s_dict,
+                            timeframe=tf,
+                            barrier=bar_spec,
+                            base_families=tuple(f for f in fams if f != "F1"),
+                            entry_mode=args.entry_mode,
+                            eval_horizon=args.eval_horizon,
+                            backend=bk,
+                            sub_series_by_code=sub_dict,
+                            data_cutoff=args.data_cutoff,
+                            train_start_year=eff_train_start_year,
+                            train_end_year=eff_train_end_year,
+                        )
+                        (sub_out / f"pullback_fsm_ablation_{tf}_{bar_spec.name}_{bk}_report.json").write_text(
+                            json.dumps(rep_f, indent=2, ensure_ascii=False), encoding="utf-8"
+                        )
+                        for st_name, st_rep in rep_f["stages"].items():
+                            stage_payload = {
+                                "schema": rep_f["schema"],
+                                "timeframe": rep_f["timeframe"],
+                                "train_symbols": rep_f["train_symbols"],
+                                "train_start_year": rep_f["train_start_year"],
+                                "barrier": rep_f["barrier"],
+                                "include_families": [st_name],
+                                "entry_mode": rep_f["entry_mode"],
+                                "eval_horizon": rep_f["eval_horizon"],
+                                "backend": rep_f["backend"],
+                                "data_cutoff": rep_f["data_cutoff"],
+                                "track_a": st_rep["track_a"],
+                                "probability_calibration": st_rep["probability_calibration"],
+                                "daily_net_1t_by_day": st_rep["daily_net_1t_by_day"],
+                                "daily_excess_vs_ma60_by_day": st_rep["daily_excess_vs_ma60_by_day"],
+                            }
+                            append_experiment_trial_ledger(
+                                ledger_path,
+                                stage_payload,
+                                validation_scheme="pullback_fsm_ablation",
+                                label=f"pullback_fsm__{key}__{bk}__{st_name}",
+                            )
+                        fsm_by_bk[bk] = rep_f["nested_deltas"]
+                    summary["runs"][key] = {"mode": "pullback_fsm_ablation", "by_backend": fsm_by_bk}
+                elif args.run_ablation:
                     ab_by_bk: dict[str, Any] = {}
                     for bk in backends:
                         ab = run_step_a_ablation_suite(
@@ -1810,6 +3027,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                             )
                             (sub_out / bk / lbl / f"step_a_{tf}_{bk}_{lbl}_report.json").write_text(
                                 json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8"
+                            )
+                            append_experiment_trial_ledger(
+                                ledger_path, rep, validation_scheme="ablation", label=f"ablation__{key}__{bk}__{lbl}"
                             )
                             ab_summary[lbl] = {
                                 "frozen_manifest": str(mpath),
@@ -1838,6 +3058,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                         (sub_out / bk / f"step_a_{tf}_{bar_spec.name}_{bk}_report.json").write_text(
                             json.dumps(both_res["reports"][bk], indent=2, ensure_ascii=False), encoding="utf-8"
                         )
+                        append_experiment_trial_ledger(
+                            ledger_path, both_res["reports"][bk], validation_scheme="standard", label=f"step_a__{key}__{bk}"
+                        )
                         manifests[bk] = str(mpath)
                     summary["runs"][key] = {
                         "mode": "both_backends",
@@ -1864,6 +3087,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     mpath = save_frozen_step_a_bundle(bundle, sub_out, prefix=f"step_a_{tf}_{bar_spec.name}_{bk}")
                     (sub_out / f"step_a_{tf}_{bar_spec.name}_{bk}_report.json").write_text(
                         json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8"
+                    )
+                    append_experiment_trial_ledger(
+                        ledger_path, rep, validation_scheme="standard", label=f"step_a__{key}__{bk}"
                     )
                     summary["runs"][key] = {
                         "mode": "single",

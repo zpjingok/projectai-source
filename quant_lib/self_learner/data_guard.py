@@ -123,6 +123,17 @@ class InstrumentCostSpec:
         fee_t = self.fee_overnight_ticks if overnight else self.fee_intraday_ticks
         return (fee_t * fee_buffer_mult + slippage_ticks) * self.tick
 
+    def conservative_roundtrip_cost_price(
+        self,
+        slippage_ticks: float = 1.0,
+        fee_buffer_mult: float = 1.03,
+    ) -> float:
+        """Conservative roundtrip cost using max(intraday, overnight) fee (single source of truth v5.8)."""
+        use_overnight = bool(self.fee_overnight_ticks > self.fee_intraday_ticks)
+        return self.roundtrip_cost_price(
+            slippage_ticks=slippage_ticks, overnight=use_overnight, fee_buffer_mult=fee_buffer_mult
+        )
+
     def roundtrip_cost_ticks(
         self,
         slippage_ticks: float = 1.0,
@@ -168,6 +179,27 @@ class OHLCVSeries:
     @property
     def n(self) -> int:
         return int(self.close.shape[0])
+
+
+def compute_decision_cost_1t_sigma(
+    series: OHLCVSeries,
+    sigma_log: np.ndarray,
+    *,
+    slippage_ticks: float = 1.0,
+) -> np.ndarray:
+    """Strictly bar-t close-known decision friction `(cost_1t_price / close[t]) / sigma_log[t]`.
+
+    Computed across ALL bars `0..n-1` (including the live tail `n - max_horizon .. n - 1`) with
+    ZERO dependence on bar `t+1`, future maturity, or `eval_window_mask`, ensuring exact bit-for-bit
+    parity between live bar-by-bar scoring and batch historical scoring (v5.8).
+    """
+    sig = np.asarray(sigma_log, dtype=np.float64)
+    c = np.asarray(series.close, dtype=np.float64)
+    cost_p = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=slippage_ticks)
+    ok = np.isfinite(sig) & (sig > 1e-10) & np.isfinite(c) & (c > 0.0)
+    out = np.full(c.shape[0], np.nan, dtype=np.float64)
+    out[ok] = (cost_p / c[ok]) / sig[ok]
+    return out
 
 
 def normalize_code(symbol: str) -> str:

@@ -1,4 +1,4 @@
-"""Self-Learning Quant Research Engine (v5.7.1 Architecture — Cross-Market & MT4 Vault-Hardened Final).
+"""Self-Learning Quant Research Engine (v5.8.1 Architecture — Full v5.8 Sequence FSM, LOSO-WF & Trial Ledger).
 
 Strict design invariants:
 - Pure OHLC causal inputs, log-price geometry scaled by slow robust log volatility.
@@ -21,4 +21,4 @@ Strict design invariants:
 """
 from __future__ import annotations
 
-__version__ = "5.7.1"
+__version__ = "5.8.1"

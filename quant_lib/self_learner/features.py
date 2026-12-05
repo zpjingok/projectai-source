@@ -49,6 +49,128 @@ SHORT_VOL_WINDOWS = (5, 10, 20)
 BASE_ABCD_FAMILIES: tuple[str, ...] = ("A", "B", "C", "D1", "D2", "D3", "D4")
 MACRO_E_FAMILIES: tuple[str, ...] = ("E1", "E2", "E3", "E4", "E5", "E6")
 ALL_FAMILIES: tuple[str, ...] = BASE_ABCD_FAMILIES + MACRO_E_FAMILIES
+FSM_F_FAMILIES: tuple[str, ...] = ("F1",)
+ALL_FAMILIES_WITH_F: tuple[str, ...] = ALL_FAMILIES + FSM_F_FAMILIES
+
+
+def _run_one_sided_pullback_fsm(
+    u_o: np.ndarray,
+    u_fav: np.ndarray,
+    u_adv: np.ndarray,
+    u_c: np.ndarray,
+    m5: np.ndarray,
+    m10: np.ndarray,
+    m20: np.ndarray,
+    m60: np.ndarray,
+    sigma: np.ndarray,
+    *,
+    k_confirm: int = 3,
+    max_ordinal: int = 5,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Strictly causal one-sided pullback state machine in log-price space (v5.8.1).
+
+    Uses dimensionless tie tolerance `1e-9 * max(sigma[t], 1e-8)` on every inequality so running
+    on bull (`+lc, +lh, +ll`) vs bear (`-lc, -ll, -lh`) guarantees exact `< 1e-12` P -> P' mirror symmetry.
+    """
+    n = u_c.shape[0]
+    age_out = np.full(n, np.nan, dtype=np.float64)
+    ord_out = np.full(n, np.nan, dtype=np.float64)
+    depth_out = np.full(n, np.nan, dtype=np.float64)
+    reclaim_out = np.full(n, np.nan, dtype=np.float64)
+
+    active = False
+    confirm_run = 0
+    age = 0
+    ordinal = 0
+    in_pb = False
+    cur_depth = 0.0
+    bars_since_touch = 0
+
+    for t in range(n):
+        sig_t = float(sigma[t])
+        v5, v10, v20, v60 = float(m5[t]), float(m10[t]), float(m20[t]), float(m60[t])
+        if not (np.isfinite(sig_t) and sig_t > 1e-10 and np.isfinite(v5) and np.isfinite(v10) and np.isfinite(v20) and np.isfinite(v60)):
+            active = False
+            confirm_run = 0
+            age = 0
+            ordinal = 0
+            in_pb = False
+            cur_depth = 0.0
+            bars_since_touch = 0
+            continue
+
+        uo = float(u_o[t])
+        ua = float(u_adv[t])
+        uc = float(u_c[t])
+        _ = u_fav
+        tol = 1e-9 * max(sig_t, 1e-8)
+
+        aligned_raw = (
+            ((v5 - v10) > tol)
+            and ((v10 - v20) > tol)
+            and ((v20 - v60) > tol)
+            and (((v10 - v60) / sig_t) >= 0.30 + 1e-9)
+        )
+
+        # 1) Check structural invalidation first if currently active
+        if active:
+            if (uc < v60 - 0.25 * sig_t - tol) or ((v10 - v20) <= tol):
+                active = False
+                confirm_run = 0
+                age = 0
+                ordinal = 0
+                in_pb = False
+                cur_depth = 0.0
+                bars_since_touch = 0
+
+        # 2) Activation (strictly at k_confirm-th close, ZERO backfill) or age step
+        if not active:
+            if aligned_raw:
+                confirm_run += 1
+                if confirm_run >= k_confirm:
+                    active = True
+                    age = 1
+                    ordinal = 0
+                    in_pb = False
+                    cur_depth = 0.0
+                    bars_since_touch = 0
+            else:
+                confirm_run = 0
+        else:
+            age += 1
+
+        # 3) Pullback entry, sustained depth tracking, reclaim trigger, and recovery unlock
+        reclaim_now = 0.0
+        if active:
+            touched_zone = ua <= (v20 + 0.15 * sig_t + tol)
+            if not in_pb:
+                if touched_zone:
+                    in_pb = True
+                    ordinal = min(ordinal + 1, max_ordinal)
+                    cur_depth = max(0.0, (v20 - ua) / sig_t)
+                    bars_since_touch = 0
+                    if ((uc - v20) > tol) and ((uc - uo) > tol):
+                        reclaim_now = 1.0
+            else:
+                cur_depth = max(cur_depth, (v20 - ua) / sig_t)
+                if touched_zone:
+                    bars_since_touch = 0
+                else:
+                    bars_since_touch += 1
+                if ((uc - v20) > tol) and ((uc - uo) > tol):
+                    reclaim_now = 1.0
+                # Recovery detachment unlock: allows a FUTURE drop into MA20 zone to increment ordinal!
+                if (uc >= v10 + 0.25 * sig_t + tol) and (bars_since_touch >= 2):
+                    in_pb = False
+                    cur_depth = 0.0
+                    reclaim_now = 0.0
+
+        age_out[t] = float(age)
+        ord_out[t] = float(ordinal)
+        depth_out[t] = float(cur_depth)
+        reclaim_out[t] = float(reclaim_now)
+
+    return age_out, ord_out, depth_out, reclaim_out
 
 
 @dataclass
@@ -298,8 +420,8 @@ def compute_feature_frame(
     sigma = np.where(np.isfinite(vol60), np.maximum(vol60, 1e-8), np.nan)
     robust_vol_price = sigma * series.close
 
-    # Dead-water physical cost floor (execution eligibility mask, NOT an input feature)
-    cost_1t_price = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0)
+    # Dead-water physical cost floor (execution eligibility mask, NOT an input feature; v5.8 unified conservative fee)
+    cost_1t_price = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=1.0)
     tick_floor = min_vol_ticks * series.cost_spec.tick
     cost_floor = min_vol_to_cost_ratio * cost_1t_price
     cost_floor_mask = np.isfinite(robust_vol_price) & (
@@ -805,6 +927,23 @@ def compute_feature_frame(
         add("htf_swing_step_12x12", swing_step, -1, "E6")
         add("htf_megaphone_chop_12x12", megaphone, +1, "E6")
         add("htf_channel_linearity_12x12", chan_lin, -1, "E6")
+
+    # -----------------------------------------------------------------------
+    # Family F1 (v5.8.1): Strictly Log-Mirror-Symmetric Causal Pullback FSM (4 ODD cols)
+    # Distinguishes 1 deep sustained pullback from 3 independent pullbacks after recovery detach.
+    # -----------------------------------------------------------------------
+    if "F1" in fam_set:
+        m5_a, m10_a, m20_a, m60_a = mas[5], mas[10], mas[20], mas[60]
+        age_b, ord_b, dep_b, rec_b = _run_one_sided_pullback_fsm(
+            o, h, l, c, m5_a, m10_a, m20_a, m60_a, sigma
+        )
+        age_s, ord_s, dep_s, rec_s = _run_one_sided_pullback_fsm(
+            -o, -l, -h, -c, -m5_a, -m10_a, -m20_a, -m60_a, sigma
+        )
+        add("fsm_regime_age_norm", np.tanh((age_b - age_s) / 24.0), -1, "F1")
+        add("fsm_pullback_ordinal", (ord_b - ord_s) / 5.0, -1, "F1")
+        add("fsm_pullback_max_depth", np.clip(dep_b - dep_s, -6.0, 6.0), -1, "F1")
+        add("fsm_reclaim_trigger", rec_b - rec_s, -1, "F1")
 
     values = np.column_stack(cols) if cols else np.empty((n, 0), dtype=np.float64)
     parity_arr = np.asarray(parities, dtype=np.int8)

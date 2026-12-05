@@ -21,7 +21,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .data_guard import OHLCVSeries, compute_bars_and_ts_to_major_break
+from .data_guard import (
+    OHLCVSeries,
+    compute_bars_and_ts_to_major_break,
+    compute_decision_cost_1t_sigma,
+)
 
 HORIZONS: tuple[int, ...] = (3, 5, 8, 12)
 MAX_HORIZON: int = 12
@@ -53,12 +57,15 @@ class BarrierOutcomeTable:
     horizons: tuple[int, ...]
     n: int
 
-    # Entry metadata
-    fillable: np.ndarray
+    # Entry metadata & v5.8 three-state eligibility separation
+    fillable: np.ndarray               # backward-compatible alias of `outcome_matured`
+    can_score_now: np.ndarray          # state 1: bar-<=t close-known eligibility (TRUE even on live tail!)
+    order_filled: np.ndarray           # state 2: entry execution fillability (bar t for close; bar t+1 for next_open)
+    outcome_matured: np.ndarray        # state 3: forward max_horizon window matured (training & historical eval)
     entry_price: np.ndarray
     sigma_log: np.ndarray
     cost_1t_sigma: np.ndarray          # per-bar exact realized friction (cost_1t_price / ep) / sigma_log
-    exante_cost_1t_sigma: np.ndarray   # strictly bar-i close-known friction (cost_1t_price / c[i]) / sigma_log
+    exante_cost_1t_sigma: np.ndarray   # strictly bar-i close-known friction across ALL bars 0..n-1 (no tail NaN!)
     signal_bar_consumed: np.ndarray
     kinetic_slip_price: np.ndarray
 
@@ -269,17 +276,20 @@ def compute_barrier_outcomes(
     )
     sig = np.asarray(robust_vol_log, dtype=np.float64)
 
-    # v5.7: Use conservative max(intraday, overnight) fee so multi-bar overnight holds never understate fee
-    use_overnight_fee = bool(series.cost_spec.fee_overnight_ticks > series.cost_spec.fee_intraday_ticks)
-    cost_1t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0, overnight=use_overnight_fee)
-    cost_2t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=2.0, overnight=use_overnight_fee)
-    cost_3t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=3.0, overnight=use_overnight_fee)
+    # v5.8: Unified conservative max(intraday, overnight) fee across features, labels, and live scoring
+    cost_1t_p = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=1.0)
+    cost_2t_p = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=2.0)
+    cost_3t_p = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=3.0)
     cost_kin_p = _compute_kinetic_slippage_price(series, direction=direction)
 
+    can_score_now = np.zeros(n, dtype=bool)
+    order_filled = np.zeros(n, dtype=bool)
+    outcome_matured = np.zeros(n, dtype=bool)
     fillable = np.zeros(n, dtype=bool)
     entry_price = np.full(n, np.nan, dtype=np.float64)
     cost_1t_sig = np.full(n, np.nan, dtype=np.float64)
-    exante_c1_sig = np.full(n, np.nan, dtype=np.float64)
+    # Vectorized strictly close-time ex-ante cost across ALL valid bars 0..n-1 (incl. live tail!)
+    exante_c1_sig = compute_decision_cost_1t_sigma(series, sig, slippage_ticks=1.0)
     signal_consumed = np.full(n, np.nan, dtype=np.float64)
 
     event_code = np.zeros(n, dtype=np.int8)
@@ -395,26 +405,31 @@ def compute_barrier_outcomes(
         s_log = float(sig[i])
         if not np.isfinite(s_log) or s_log <= 1e-10:
             continue
-        if i + max_horizon >= n:
-            continue
 
-        # v5.7: Strictly close-time ex-ante cost using ONLY bar-i close & sigma_log[i] (ZERO bar i+1 peek!)
-        exante_c1_sig[i] = (cost_1t_p / float(c[i])) / s_log
-
+        # State 1: `can_score_now[i]` — strictly bar <= i close-known eligibility (NEVER gated by future maturity!)
         if entry_mode == "signal_close":
             if locked[i]:
                 continue
+            can_score_now[i] = True
+            order_filled[i] = True
             ep = float(c[i])
             le = float(lc_arr[i])
             first_mon = i + 1
         else:
-            # v5.4 [CE-3]: Block ALL consecutive same-direction one-word limit-locked bars via signed polarity
-            if int(lock_dir[i + 1]) == direction:
+            can_score_now[i] = True
+            # State 2: `order_filled[i]` — requires bar i+1 arrival & no same-direction one-word limit lock
+            if i + 1 >= n or int(lock_dir[i + 1]) == direction:
                 continue
+            order_filled[i] = True
             ep = float(o[i + 1])
             le = float(lo_arr[i + 1])
             first_mon = i + 1
 
+        # State 3: `outcome_matured[i]` — requires full forward `max_horizon` window to mature
+        if i + max_horizon >= n:
+            continue
+
+        outcome_matured[i] = True
         fillable[i] = True
         entry_price[i] = ep
         c1_sig = (cost_1t_p / ep) / s_log
@@ -679,6 +694,9 @@ def compute_barrier_outcomes(
         horizons=use_horizons,
         n=n,
         fillable=fillable,
+        can_score_now=can_score_now,
+        order_filled=order_filled,
+        outcome_matured=outcome_matured,
         entry_price=entry_price,
         sigma_log=sig,
         cost_1t_sigma=cost_1t_sig,
