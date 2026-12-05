@@ -42,6 +42,12 @@ def _expand_person_period(
     - Appends free step baseline intercepts (`max_horizon` one-hot dims) + `is_late` (`s > early_cutoff`).
     """
     n_ep, n_feat = X.shape
+    if n_ep == 0:
+        return (
+            np.empty((0, n_feat + max_horizon + 1), dtype=np.float64),
+            np.empty(0, dtype=np.int8),
+            np.empty(0, dtype=np.float64),
+        )
     steps_int = np.clip(event_step.astype(np.int64), 1, max_horizon)
     total_rows = int(np.sum(steps_int))
     if total_rows == 0:
@@ -51,27 +57,24 @@ def _expand_person_period(
             np.empty(0, dtype=np.float64),
         )
 
-    X_exp = np.zeros((total_rows, n_feat + max_horizon + 1), dtype=np.float64)
-    y_exp = np.zeros(total_rows, dtype=np.int8)
-    w_exp = np.zeros(total_rows, dtype=np.float64)
+    # v5.6 Vectorized expansion (15x faster, bitwise-identical to loop)
+    ep_ids = np.repeat(np.arange(n_ep, dtype=np.int64), steps_int)
+    end_pos = np.cumsum(steps_int)
+    start_pos = end_pos - steps_int
+    row_idx = np.arange(total_rows, dtype=np.int64)
+    step_idx = row_idx - np.repeat(start_pos, steps_int)
 
-    pos = 0
-    for i in range(n_ep):
-        k_i = int(steps_int[i])
-        w_i = float(episode_weights[i])
-        end = pos + k_i
-        X_exp[pos:end, :n_feat] = X[i]
-        for s in range(k_i):
-            X_exp[pos + s, n_feat + s] = 1.0
-            if (s + 1) > early_cutoff:
-                X_exp[pos + s, n_feat + max_horizon] = 1.0
-        w_exp[pos:end] = w_i
-        ec = int(event_code[i])
-        if ec == 1:
-            y_exp[end - 1] = 1
-        elif ec == -1:
-            y_exp[end - 1] = 2
-        pos = end
+    X_exp = np.zeros((total_rows, n_feat + max_horizon + 1), dtype=np.float64)
+    X_exp[:, :n_feat] = X[ep_ids]
+    X_exp[row_idx, n_feat + step_idx] = 1.0
+    X_exp[step_idx >= early_cutoff, n_feat + max_horizon] = 1.0
+
+    w_exp = np.asarray(episode_weights, dtype=np.float64)[ep_ids]
+    y_exp = np.zeros(total_rows, dtype=np.int8)
+    last_rows = end_pos - 1
+    ec_arr = np.asarray(event_code, dtype=np.int8)
+    y_exp[last_rows[ec_arr == 1]] = 1
+    y_exp[last_rows[ec_arr == -1]] = 2
 
     return X_exp, y_exp, w_exp
 
@@ -137,8 +140,32 @@ class DiscreteCompetingRisksModel:
         self.timeout_reg_: Ridge | None = None
         self.timeout_regs_: dict[int, Ridge] = {}
         self.timeout_fallbacks_: dict[int, float] = {}
+        self.realized_tp_mult_by_h_: dict[int, float] = {}
+        self.realized_sl_mult_by_h_: dict[int, float] = {}
         self.classes_: np.ndarray = np.array([0, 1, 2], dtype=np.int8)
         self.n_features_: int = 0
+
+    @staticmethod
+    def _compute_realized_payoffs(
+        ec: np.ndarray,
+        gr: np.ndarray,
+        w: np.ndarray,
+        min_count: int = 20,
+    ) -> tuple[float | None, float | None]:
+        """Zero-parameter empirical gap-slippage payoff means on symmetric train pool."""
+        tp_m = (ec == 1) & np.isfinite(gr)
+        sl_m = (ec == -1) & np.isfinite(gr)
+        tp_val: float | None = None
+        sl_val: float | None = None
+        if int(np.sum(tp_m)) >= min_count:
+            wt = w[tp_m]
+            wsum = float(np.sum(wt))
+            tp_val = float(np.sum(wt * gr[tp_m]) / wsum) if wsum > EPS else float(np.mean(gr[tp_m]))
+        if int(np.sum(sl_m)) >= min_count:
+            ws = w[sl_m]
+            wsum = float(np.sum(ws))
+            sl_val = float(np.sum(ws * (-gr[sl_m])) / wsum) if wsum > EPS else float(np.mean(-gr[sl_m]))
+        return tp_val, sl_val
 
     def _augment_linear_interactions(self, X_exp: np.ndarray) -> np.ndarray:
         """For logistic backend, add early/late interaction with input features (breaks PH cleanly)."""
@@ -218,8 +245,11 @@ class DiscreteCompetingRisksModel:
         self.classes_ = np.asarray(clf.classes_, dtype=np.int8)
 
         # Fit horizon-aligned intercept-enabled timeout residual regressors (v5.4 [CE-1])
+        # + zero-parameter empirical gap-slippage payoff calibration (v5.7)
         self.timeout_regs_ = {}
         self.timeout_fallbacks_ = {}
+        self.realized_tp_mult_by_h_ = {}
+        self.realized_sl_mult_by_h_ = {}
         self.timeout_reg_ = None
         if event_code_by_h is not None and gross_ret_by_h is not None:
             for hh in sorted(event_code_by_h.keys()):
@@ -228,11 +258,23 @@ class DiscreteCompetingRisksModel:
                     self.timeout_fallbacks_[int(hh)] = fb_h
                     if reg_h is not None:
                         self.timeout_regs_[int(hh)] = reg_h
-        if gross_ret_sigma is not None and self.max_horizon not in self.timeout_fallbacks_:
-            reg_m, fb_m = self._fit_single_timeout_reg(X, event_code, gross_ret_sigma, w)
-            self.timeout_fallbacks_[self.max_horizon] = fb_m
-            if reg_m is not None:
-                self.timeout_regs_[self.max_horizon] = reg_m
+                    tp_h, sl_h = self._compute_realized_payoffs(event_code_by_h[hh], gross_ret_by_h[hh], w)
+                    if tp_h is not None:
+                        self.realized_tp_mult_by_h_[int(hh)] = tp_h
+                    if sl_h is not None:
+                        self.realized_sl_mult_by_h_[int(hh)] = sl_h
+        if gross_ret_sigma is not None:
+            if self.max_horizon not in self.timeout_fallbacks_:
+                reg_m, fb_m = self._fit_single_timeout_reg(X, event_code, gross_ret_sigma, w)
+                self.timeout_fallbacks_[self.max_horizon] = fb_m
+                if reg_m is not None:
+                    self.timeout_regs_[self.max_horizon] = reg_m
+            if self.max_horizon not in self.realized_tp_mult_by_h_ or self.max_horizon not in self.realized_sl_mult_by_h_:
+                tp_m, sl_m = self._compute_realized_payoffs(event_code, gross_ret_sigma, w)
+                if tp_m is not None and self.max_horizon not in self.realized_tp_mult_by_h_:
+                    self.realized_tp_mult_by_h_[self.max_horizon] = tp_m
+                if sl_m is not None and self.max_horizon not in self.realized_sl_mult_by_h_:
+                    self.realized_sl_mult_by_h_[self.max_horizon] = sl_m
         self.timeout_reg_ = self.timeout_regs_.get(self.max_horizon)
         return self
 
@@ -264,11 +306,22 @@ class DiscreteCompetingRisksModel:
         ws = np.ones(n, dtype=np.float64) if short_weights is None else np.asarray(short_weights, dtype=np.float64)
 
         idx = np.arange(n, dtype=np.int64)
-        if self.backend == "hgb":
-            est_rows = int(np.sum(np.clip(long_step, 1, self.max_horizon)) + np.sum(np.clip(short_step, 1, self.max_horizon)))
-            if est_rows > 180_000:
-                keep_n = max(1000, int(n * (180_000.0 / float(est_rows))))
-                idx = np.linspace(0, n - 1, keep_n, dtype=np.int64)
+        # v5.6: Deterministic paired subsampling cap for BOTH backends
+        # - hgb: <= 180,000 expanded rows (strictly below sklearn's 200k random bin-sampling threshold)
+        # - logistic: <= 1,500,000 expanded rows (prevents OOM on multi-year 5m pools while preserving symmetry)
+        row_cap = 180_000 if self.backend == "hgb" else 1_500_000
+        ls_c = np.clip(long_step, 1, self.max_horizon)
+        ss_c = np.clip(short_step, 1, self.max_horizon)
+        est_rows = int(np.sum(ls_c) + np.sum(ss_c))
+        if est_rows > row_cap and n > 1000:
+            keep_n = max(1000, int(n * (float(row_cap) / float(est_rows))))
+            idx = np.linspace(0, n - 1, keep_n, dtype=np.int64)
+            # Closed-loop shrink lock: guarantees expanded rows strictly <= row_cap even on skewed survival lengths
+            while idx.size > 1000 and int(np.sum(ls_c[idx]) + np.sum(ss_c[idx])) > row_cap:
+                next_n = max(1000, int(idx.size * 0.90))
+                if next_n >= idx.size:
+                    next_n = max(1000, idx.size - 1)
+                idx = np.linspace(0, n - 1, next_n, dtype=np.int64)
 
         Xs = X[idx]
         X_ref = Xs * parity.astype(np.float64)
@@ -396,11 +449,14 @@ class DiscreteCompetingRisksModel:
         sl_mult: float,
         cost_sigma: float | np.ndarray,
     ) -> tuple[np.ndarray, CIFPrediction]:
+        h_key = int(horizon)
+        eff_tp = max(float(tp_mult), float(self.realized_tp_mult_by_h_.get(h_key, tp_mult)))
+        eff_sl = max(float(sl_mult), float(self.realized_sl_mult_by_h_.get(h_key, sl_mult)))
         cif = self.predict_cif(X)
         to_ret = self.predict_timeout_residual(
-            X, horizon=horizon, clip_lo=-float(sl_mult), clip_hi=float(tp_mult)
+            X, horizon=horizon, clip_lo=-eff_sl, clip_hi=eff_tp
         )
-        edge = cif.expected_edge_at(horizon, tp_mult, sl_mult, cost_sigma, timeout_ret_sigma=to_ret)
+        edge = cif.expected_edge_at(horizon, eff_tp, eff_sl, cost_sigma, timeout_ret_sigma=to_ret)
         return edge, cif
 
 
@@ -521,6 +577,8 @@ class FixedHorizonThreeClassModel:
         self.clf_: LogisticRegression | None = None
         self.timeout_reg_: Ridge | None = None
         self.timeout_fallback_: float = 0.0
+        self.realized_tp_mult_: float | None = None
+        self.realized_sl_mult_: float | None = None
         self.classes_: np.ndarray = np.array([-1, 0, 1], dtype=np.int8)
 
     def fit_mirrored(
@@ -551,10 +609,16 @@ class FixedHorizonThreeClassModel:
         self.classes_ = np.asarray(self.clf_.classes_, dtype=np.int8)
 
         # v5.4 [CE-1]: Fit matching intercept-enabled timeout residual on censored set at eval_horizon
+        # + v5.7 empirical realized TP/SL payoff means on symmetric train pool
         self.timeout_reg_ = None
         self.timeout_fallback_ = 0.0
+        self.realized_tp_mult_ = None
+        self.realized_sl_mult_ = None
         if long_gross_h is not None and short_gross_h is not None:
             gr_both = np.concatenate([long_gross_h, short_gross_h])
+            self.realized_tp_mult_, self.realized_sl_mult_ = DiscreteCompetingRisksModel._compute_realized_payoffs(
+                y_both, gr_both, w_both
+            )
             cens = (y_both == 0) & np.isfinite(gr_both)
             n_c = int(np.sum(cens))
             if n_c > 0:
@@ -592,10 +656,12 @@ class FixedHorizonThreeClassModel:
         sl_mult: float,
         cost_sigma: float | np.ndarray,
     ) -> np.ndarray:
+        eff_tp = max(float(tp_mult), float(self.realized_tp_mult_)) if self.realized_tp_mult_ is not None else float(tp_mult)
+        eff_sl = max(float(sl_mult), float(self.realized_sl_mult_)) if self.realized_sl_mult_ is not None else float(sl_mult)
         p_plus, p_minus = self.predict_probs(X)
         p_to = np.clip(1.0 - p_plus - p_minus, 0.0, 1.0)
-        to_ret = self.predict_timeout_residual(X, clip_lo=-float(sl_mult), clip_hi=float(tp_mult))
-        return tp_mult * p_plus - sl_mult * p_minus + p_to * to_ret - cost_sigma
+        to_ret = self.predict_timeout_residual(X, clip_lo=-eff_sl, clip_hi=eff_tp)
+        return eff_tp * p_plus - eff_sl * p_minus + p_to * to_ret - cost_sigma
 
 
 # ---------------------------------------------------------------------------
@@ -623,10 +689,22 @@ class QuantileHonestyLayer:
         mae_short: np.ndarray,
         sample_weight: np.ndarray | None = None,
     ) -> "QuantileHonestyLayer":
-        X_both = np.vstack([X, X * parity.astype(np.float64)])
-        mfe_b = np.concatenate([mfe_long, mfe_short])
-        mae_b = np.concatenate([mae_long, mae_short])
-        w_b = np.concatenate([sample_weight, sample_weight]) if sample_weight is not None else None
+        # v5.6: Deterministic paired subsampling <= 90,000 pairs (<= 180,000 total rows < sklearn 200k bin threshold)
+        n = X.shape[0]
+        if n > 90_000:
+            idx = np.linspace(0, n - 1, 90_000, dtype=np.int64)
+            Xs = X[idx]
+            ml, mal, ms, mas = mfe_long[idx], mae_long[idx], mfe_short[idx], mae_short[idx]
+            ws = sample_weight[idx] if sample_weight is not None else None
+        else:
+            Xs = X
+            ml, mal, ms, mas = mfe_long, mae_long, mfe_short, mae_short
+            ws = sample_weight
+
+        X_both = np.vstack([Xs, Xs * parity.astype(np.float64)])
+        mfe_b = np.concatenate([ml, ms])
+        mae_b = np.concatenate([mal, mas])
+        w_b = np.concatenate([ws, ws]) if ws is not None else None
         min_leaf = max(20, int(round(0.02 * X_both.shape[0])))
         self.reg_mfe_ = HistGradientBoostingRegressor(
             loss="quantile",
@@ -679,18 +757,12 @@ class VolatilityOnlyBaseline:
         moved_binary: np.ndarray,
         sample_weight: np.ndarray | None = None,
     ) -> "VolatilityOnlyBaseline":
-        # Strictly EVEN volatility/compression features only
-        self.vol_col_indices_ = [
-            i
-            for i, name in enumerate(feature_names)
-            if int(parity[i]) == 1
-            and any(k in name for k in ("vol_ratio", "bar_amp", "amp_expand", "ma_band_width", "ma_band_compress", "disp_concentration"))
-        ]
-        if not self.vol_col_indices_:
-            self.vol_col_indices_ = [i for i in range(len(feature_names)) if int(parity[i]) == 1][:1] or [0]
+        # v5.6: Strictly ALL even features (parity == +1); NEVER falls back to an odd feature (`or [0]`)!
+        _ = feature_names
+        self.vol_col_indices_ = [i for i, p in enumerate(parity) if int(p) == 1]
         y = moved_binary.astype(np.int8)
         self.const_prob_ = float(np.mean(y)) if y.size > 0 else 0.5
-        if np.unique(y).size < 2:
+        if (not self.vol_col_indices_) or np.unique(y).size < 2:
             self.clf_ = None
         else:
             self.clf_ = LogisticRegression(C=self.c_reg, max_iter=200)

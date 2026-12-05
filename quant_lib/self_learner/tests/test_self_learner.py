@@ -1,21 +1,22 @@
-"""Comprehensive 15-Test Adversarial Synthetic Verification Suite (v5.5 — Warmup + Family E).
+"""Comprehensive 22-Test Adversarial Synthetic Verification Suite (v5.7.1 — MT4 Vault-Hardened Final).
 
 STRICTLY ZERO REAL MARKET DATA ACCESS:
-Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[CE-8]) + v5.5 upgrades:
+Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[CE-8]) + v5.5..v5.7.1 upgrades:
  1. Zero look-ahead prefix truncation invariance (< 1e-12) across FULL MA(3..600) + ALL Families A..E.
- 2. Exact end-to-end log-reflection symmetry across Features (A..E, 20 macro cols incl. Soft-Mode TPO
+ 2. Exact end-to-end log-reflection symmetry across Features (A..E, incl. ma_ribbon_order & Soft-Mode TPO
     & HTF swing stepping) + Preprocessor + Log Barriers + Track A/B + Timeout + 3-Class (< 1e-10).
  3. Audit #1: Pure zero-drift competing-risks hazard calibration (NO 5.26x future-step distortion).
  4. [CE-1]: Asymmetric 1.5:0.75 zero-drift random walk (step_std=0.30σ, high survival) verifies
     horizon-aligned `fit_intercept=True` timeout residual & unbiased `predict_net_edge` at h=8, 12 & 3-class.
- 5. Audit #3/#4: Symmetric double-gate blocks lesser-of-two-evils; VolatilityOnlyBaseline uses EVEN features only.
- 6. Audit #6 + Shared-Day Grid: Pre-sliced negative-mean permutation has zero 0.0-fill bias AND
-    shared-trading-day calendar shift aligns multi-symbol day-only vs night-session assets cleanly.
+ 5. Audit #3/#4 + v5.6: Symmetric double-gate blocks lesser-of-two-evils; VolatilityOnlyBaseline uses EVEN
+    features only and degrades cleanly to constant probability (NEVER falls back to odd col 0).
+ 6. Audit #6 + v5.6 Clock-Free Permutation: Pre-sliced negative-mean permutation has zero 0.0-fill bias AND
+    clock-free fractional rolling handles mixed day-only, night-session, and 24h global assets cleanly.
  7. Audit #6: Per-symbol causal volatility stratification immune to cross-symbol beta scale differences.
  8. [CE-2 / CE-3]: Quiet flat bar NOT locked; lunch & Fri-night->Mon-morning continuations NEVER reset
     `session_ref`; signed polarity `+1/-1`; `next_open` blocks ALL consecutive same-direction locks.
- 9. [CE-6 / Audit #8]: Commodity `09:45` 15m -> 6.0 bars, CFFEX.IM -> 7.0; KeyError/NaN guards;
-    `60m` `11:00` clamps to `11:30`, `INE.sc` `02:00` clamps to `02:30`; D-75 exits at `11:30`.
+ 9. [CE-6 / Audit #8 / v5.6]: Commodity `09:45` 15m -> 6.0 bars, CFFEX.IM -> 7.0; unregistered symbols degrade
+    cleanly to `(inf, 0)` (no KeyError); `60m` `11:00` clamps to `11:30`, `INE.sc` `02:00` clamps to `02:30`.
 10. [CE-5 / Audit #9]: Sub-bar open gap & dual-touch limit-down + V-rebound unlocks INSIDE parent bar
     (negative loss, NEVER +0.78σ); timeout adverse limit deferral; uniqueness span starts at `i+1`.
 11. [CE-7]: Horizon-isolated `hold_bars_by_h[3]` never inherits `H=12` cooldown; deferred lock bookkeeping.
@@ -27,13 +28,37 @@ Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[C
     `warmup_bars > 700` raises `DataBoundaryViolation`.
 15. [v5.5 Family E Extremes]: Exact 20-col Family E inventory, log-domain Soft-Mode TPO immunity to
     +40σ underflow, dimensionless equal-high reflection invariance & swing-step vs megaphone discrimination.
+16. [v5.6 MA Ribbon Order & Standalone MA60]: 6-line `ma_ribbon_order` (+1 uptrend, -1 downtrend, ~0 tangle,
+    < 1e-12 equal-MA reflection symmetry) + `FeatureFrame.ma60_slope_8` populated when Family A excluded.
+17. [v5.6 Mid-Bar Limit-Lock Penetration & Directional Exit]: Parent bar `H > L` with mid-bar 5m adverse
+    limit lock defers BOTH single-sided `hit_sl` AND timeout close; `has_price_limits=False` disables locks;
+    `exit_learner` defers strictly on adverse `lock_dir == -d`.
+18. [v5.6 Cross-Market, Dual-Backend, Zero-Shot OOB & 95k Quantile Symmetry]: `allow_pre2025_train` guard,
+    2022-2025 `run_step_a_both_backends_on_series_dict`, `run_zero_shot_oob_on_series_dict` on unregistered
+    domestic + external CSV + MT4 SQLite (`canonical_bars`), and 95k-pair `QuantileHonestyLayer` symmetry.
+19. [v5.6.1 Data Expansion & MT4 Vault Guards]: Exact sector resolution (`DCE.pp`/`DCE.pg` never collide with
+    `DCE.p`), default 15-symbol Step A isolation from expanded `cost_table.json` + `--train-symbols`, low-warmup
+    warning + per-symbol eval spans, external multi-TF CSV filtering + FX adaptive tick, and MT4 D-69 date hard-lock.
+20. [v5.6.1 Closed-Loop Row Cap & Exit Limit Deferral]: `DiscreteCompetingRisksModel` closed-loop shrink strictly
+    caps `hgb` expanded rows <= 180k on adversarial step skew; `exit_learner` defers `horizon_close`, `d75_pre_break_flat`,
+    and `max_hold` strictly on adverse `lock_dir == -d` while allowing immediate fills on favorable locks.
+21. [v5.7 Codex Adversarial Regression Suite]: Direct-call Step A year lock & OOB overlap ban; MT4/CSV `--data-cutoff`
+    clamp; `next_open` causal ex-ante cost & single-side fill decoupling + conservative overnight fee; sparse-signal
+    permutation `p=1.0`, constant-score quintile `valid=False`, 5-market within-symbol Simpson immunity; empirical
+    gap-slippage payoff calibration; long-holiday `outcome_end_ts` cross-fold MFE immunity & `data_end_censored`.
+22. [v5.7.1 MT4 Protocol & Five Iron Red Lines]: Exact MT4 dual-tier cost alignment (`XAU 0.20/0.35`, `OIL 0.030/0.050`,
+    `USDCNH 0.00030/0.00050`), `240m` full MA600/Family E support, `C4+C5` 2026 hard-lock, `C2/C3` manifest lock,
+    `H1` SQL floor & `H2 <= 600` warmup cap, `USDCNH` train ban, domestic/MT4 anti-mixing, and MT4->Domestic OOB roundtrip.
 """
 from __future__ import annotations
 
+import csv
 import datetime as dt
 import json
+import sqlite3
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 from unittest import mock
 
@@ -43,12 +68,25 @@ from quant_lib.self_learner.data_guard import (
     DESIGN_2025_START_TS,
     DESIGN_2026_START_TS,
     DESIGN_2027_START_TS,
+    MT4_2021_START_UTC,
+    MT4_2023_START_UTC,
+    MT4_2025_START_UTC,
+    MT4_2026_START_UTC,
     DataBoundaryViolation,
     InstrumentCostSpec,
     OHLCVSeries,
+    _safe_symbol_sector,
+    build_calendar_walk_forward_folds,
+    build_fold_masks,
     build_ohlc_series_from_arrays,
     compute_bars_and_ts_to_major_break,
+    get_or_build_cost_spec,
+    infer_external_cost_defaults,
+    load_cost_specs,
+    load_external_ohlc_series,
     load_guarded_series,
+    load_mt4_sqlite_series,
+    parse_external_file_symbol_and_tf,
 )
 from quant_lib.self_learner.exit_learner import (
     FrozenEntry,
@@ -78,14 +116,20 @@ from quant_lib.self_learner.models import (
     DiscreteCompetingRisksModel,
     DistilledRuleTreeScorer,
     FixedHorizonThreeClassModel,
+    QuantileHonestyLayer,
     VolatilityOnlyBaseline,
     apply_symmetric_double_gate,
 )
 from quant_lib.self_learner.pipeline import (
+    _build_decision_elig_mask,
+    _compute_symmetric_quintile_monotonicity,
+    _score_symbols_with_fitted,
     load_verified_frozen_bundle,
     main as pipeline_main,
     run_step_a_2025_on_series_dict,
+    run_step_a_both_backends_on_series_dict,
     run_step_b_2026_on_series_dict,
+    run_zero_shot_oob_on_series_dict,
     save_frozen_step_a_bundle,
 )
 from quant_lib.self_learner.stats_gate import (
@@ -113,7 +157,7 @@ def _make_synthetic_series(
     eval_window_mask: np.ndarray | None = None,
 ) -> OHLCVSeries:
     rng = np.random.default_rng(seed)
-    tf_sec = {"1m": 60, "5m": 300, "10m": 600, "15m": 900, "30m": 1800, "60m": 3600}[tf]
+    tf_sec = {"1m": 60, "5m": 300, "10m": 600, "15m": 900, "30m": 1800, "60m": 3600, "240m": 14400}[tf]
     ts = start_ts + np.arange(n, dtype=np.int64) * tf_sec
 
     log_ret = rng.normal(drift, vol, size=n)
@@ -143,7 +187,7 @@ def _make_synthetic_series(
     )
 
 
-class TestSelfLearnerV55WarmupAndFamilyE(unittest.TestCase):
+class TestSelfLearnerV56Final(unittest.TestCase):
     def test_01_zero_lookahead_prefix_truncation(self) -> None:
         ser_full = _make_synthetic_series(n=950, tf="30m", seed=11)
         ff_full = compute_feature_frame(ser_full, include_families=ALL_FAMILIES)
@@ -374,8 +418,16 @@ class TestSelfLearnerV55WarmupAndFamilyE(unittest.TestCase):
         self.assertTrue(np.all((probs >= 0.0) & (probs <= 1.0)))
         self.assertEqual(vb.vol_col_indices_, [0, 1])
 
-    def test_06_permutation_slice_no_zero_bias_and_shared_trading_day_grid(self) -> None:
-        """Audit #6 + v5.4: Negative-mean null has zero 0.0-fill bias AND shared trading-day sync aligns unequal-bar assets."""
+        # v5.6: All-odd feature subset MUST NOT fall back to col 0; must return constant base rate cleanly!
+        X_odd = X[:, 2:4]
+        vb_odd = VolatilityOnlyBaseline().fit(X_odd, names[2:4], np.array([-1, -1], dtype=np.int8), moved)
+        self.assertIsNone(vb_odd.clf_)
+        self.assertEqual(vb_odd.vol_col_indices_, [])
+        probs_odd = vb_odd.predict_move_prob(X_odd)
+        self.assertTrue(np.allclose(probs_odd, vb_odd.const_prob_, atol=1e-12))
+
+    def test_06_clock_free_fractional_permutation_cross_market(self) -> None:
+        """Audit #6 + v5.6: Zero 0.0-fill bias AND pure bar-sequence fractional rolling across global clocks."""
         n = 500
         vm = np.zeros(n, dtype=bool)
         vm[200:] = True
@@ -389,30 +441,44 @@ class TestSelfLearnerV55WarmupAndFamilyE(unittest.TestCase):
         self.assertAlmostEqual(res.null_mean, -0.20, places=6)
         self.assertAlmostEqual(res.observed_stat, -0.20, places=6)
 
-        # Shared trading-day synchronization across day-only (8 bars/day) vs night-session (16 bars/day) over 30 days
-        ts_day, ts_night = [], []
-        for d in range(1, 31):
+        # Mixed day-only (8 bars/day), night-session with Friday evening (19 bars/day), and 24h XAUUSD (48 bars/day)
+        # with random dead-water masks: clock-free rolling has ZERO truncation and exact independence from timestamps!
+        rng = np.random.default_rng(606)
+        ts_day, ts_night, ts_gold = [], [], []
+        for d in range(1, 21):
             base_day = _wts(2025, 3, d, 9, 0)
             for b in range(8):
                 ts_day.append(base_day + b * 1800)
-            for b in range(16):
+            for b in range(15):
                 ts_night.append(base_day + b * 1800)
-        ts_day_arr = np.array(ts_day, dtype=np.int64)
-        ts_night_arr = np.array(ts_night, dtype=np.int64)
-        sig_d = np.ones_like(ts_day_arr, dtype=np.int8)
-        sig_n = np.ones_like(ts_night_arr, dtype=np.int8)
-        res_grid = synchronized_circular_shift_test(
-            {"DCE.lh": sig_d, "INE.sc": sig_n},
-            {"DCE.lh": np.full(ts_day_arr.size, -0.15), "INE.sc": np.full(ts_night_arr.size, -0.15)},
-            {"DCE.lh": np.full(ts_day_arr.size, -0.15), "INE.sc": np.full(ts_night_arr.size, -0.15)},
-            {"DCE.lh": np.ones(ts_day_arr.size, dtype=bool), "INE.sc": np.ones(ts_night_arr.size, dtype=bool)},
-            symbol_timestamps={"DCE.lh": ts_day_arr, "INE.sc": ts_night_arr},
-            seam_mask_bars=4,
-            n_perms=80,
-            seed=19,
+            # Friday-style late night bars (21:00..22:30) that previously created pseudo-Saturday bugs in day_grid
+            for b in range(4):
+                ts_night.append(_wts(2025, 3, d, 21, 0) + b * 1800)
+            for b in range(48):
+                ts_gold.append(_wts(2025, 3, d, 0, 0) + b * 1800)
+
+        ts_map = {
+            "DCE.lh": np.array(ts_day, dtype=np.int64),
+            "INE.sc": np.array(ts_night, dtype=np.int64),
+            "XAUUSD": np.array(ts_gold, dtype=np.int64),
+        }
+        sig_map = {k: rng.choice([-1, 0, 0, 1], size=v.size).astype(np.int8) for k, v in ts_map.items()}
+        rl_map = {k: np.full(v.size, -0.15, dtype=np.float64) for k, v in ts_map.items()}
+        rs_map = {k: np.full(v.size, -0.15, dtype=np.float64) for k, v in ts_map.items()}
+        vm_map = {k: (rng.random(v.size) > 0.25) for k, v in ts_map.items()}
+
+        res_with_ts = synchronized_circular_shift_test(
+            sig_map, rl_map, rs_map, vm_map, symbol_timestamps=ts_map, seam_mask_bars=4, n_perms=80, seed=19
         )
-        self.assertEqual(res_grid.n_perms_valid, 80)
-        self.assertAlmostEqual(res_grid.null_mean, -0.15, places=6)
+        res_no_ts = synchronized_circular_shift_test(
+            sig_map, rl_map, rs_map, vm_map, symbol_timestamps=None, seam_mask_bars=4, n_perms=80, seed=19
+        )
+        self.assertEqual(res_with_ts.n_perms_valid, 80)
+        self.assertAlmostEqual(res_with_ts.null_mean, -0.15, places=6)
+        self.assertAlmostEqual(res_with_ts.observed_stat, -0.15, places=6)
+        # Strictly clock-free: passing symbol_timestamps produces bitwise-identical null!
+        self.assertAlmostEqual(res_with_ts.null_mean, res_no_ts.null_mean, places=12)
+        self.assertAlmostEqual(res_with_ts.p_value, res_no_ts.p_value, places=12)
 
     def test_07_audit_fix_6_per_symbol_causal_vol_stratification(self) -> None:
         s_hi = _make_synthetic_series(n=900, tf="30m", code="GFEX.lc", vol=0.020, seed=41)
@@ -530,10 +596,12 @@ class TestSelfLearnerV55WarmupAndFamilyE(unittest.TestCase):
         b_im, _ = compute_bars_and_ts_to_major_break(np.array([_wts(2025, 3, 10, 9, 45)], dtype=np.int64), 900, "CFFEX.IM")
         self.assertAlmostEqual(float(b_im[0]), 7.0, places=6)
 
-        with self.assertRaises(KeyError):
-            compute_bars_and_ts_to_major_break(
-                np.array([_wts(2025, 3, 10, 9, 45)], dtype=np.int64), 900, "UNKNOWN.xyz", is_24x7=False
-            )
+        # v5.6 cross-market decoupling: unregistered symbols degrade cleanly to (inf, 0) instead of KeyError
+        b_unk, ts_unk = compute_bars_and_ts_to_major_break(
+            np.array([_wts(2025, 3, 10, 9, 45)], dtype=np.int64), 900, "UNKNOWN.xyz", is_24x7=False
+        )
+        self.assertTrue(bool(np.isinf(b_unk[0])))
+        self.assertEqual(int(ts_unk[0]), 0)
 
         spec_p = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
         with self.assertRaises(ValueError):
@@ -997,6 +1065,1128 @@ class TestSelfLearnerV55WarmupAndFamilyE(unittest.TestCase):
         ff_base = compute_feature_frame(ser_inv, include_families=BASE_ABCD_FAMILIES)
         ff_all = compute_feature_frame(ser_inv, include_families=ALL_FAMILIES)
         self.assertEqual(len(ff_all.names) - len(ff_base.names), 20)
+
+    def test_16_ma_ribbon_order_symmetry_and_standalone_ma60_slope(self) -> None:
+        """[v5.6]: 6-line `ma_ribbon_order` (+1 uptrend, -1 downtrend, ~0 tangle, <1e-12 tie symmetry) + standalone ma60_slope_8."""
+        spec = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        n = 260
+        ts = _wts(2025, 3, 1, 9, 0) + np.arange(n, dtype=np.int64) * 1800
+
+        # 1) Clean exponential uptrend -> ma_ribbon_order == +1.0
+        c_up = 100.0 * np.exp(0.005 * np.arange(n))
+        ser_up = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "30m", ts, c_up * 0.999, c_up * 1.002, c_up * 0.998, c_up, spec, is_24x7=True
+        )
+        ff_up = compute_feature_frame(ser_up, include_families=("A",))
+        idx_rib = ff_up.names.index("ma_ribbon_order")
+        self.assertEqual(int(ff_up.parity[idx_rib]), -1)
+        self.assertAlmostEqual(float(ff_up.values[-1, idx_rib]), 1.0, places=9)
+
+        # 2) Clean exponential downtrend -> ma_ribbon_order == -1.0
+        c_dn = 100.0 * np.exp(-0.005 * np.arange(n))
+        ser_dn = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "30m", ts, c_dn * 1.001, c_dn * 1.002, c_dn * 0.998, c_dn, spec, is_24x7=True
+        )
+        ff_dn = compute_feature_frame(ser_dn, include_families=("A",))
+        self.assertAlmostEqual(float(ff_dn.values[-1, idx_rib]), -1.0, places=9)
+
+        # 3) Multi-scale chop/tangle -> signed mean near 0 and mean |ma_ribbon_order| well below fan (+/-1.0)
+        t_idx = np.arange(n, dtype=np.float64)
+        c_tg = 100.0 * np.exp(
+            0.020 * np.sin(2.0 * np.pi * t_idx / 7.0)
+            + 0.015 * np.cos(2.0 * np.pi * t_idx / 23.0)
+            + 0.012 * np.sin(2.0 * np.pi * t_idx / 53.0)
+        )
+        ser_tg = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "30m", ts, c_tg, c_tg * 1.003, c_tg * 0.997, c_tg, spec, is_24x7=True
+        )
+        ff_tg = compute_feature_frame(ser_tg, include_families=("A",))
+        self.assertLess(abs(float(np.mean(ff_tg.values[140:, idx_rib]))), 0.15)
+        self.assertLess(float(np.mean(np.abs(ff_tg.values[140:, idx_rib]))), 0.50)
+
+        # 4) Equal-MA boundary -> exact < 1e-12 log-reflection invariance
+        c_eq = np.full(n, 100.0, dtype=np.float64)
+        c_eq[:80] = 100.0 * np.exp(0.002 * np.sin(np.arange(80)))
+        ser_eq = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "30m", ts, c_eq, c_eq * 1.002, c_eq * 0.998, c_eq, spec, is_24x7=True
+        )
+        o_r, h_r, l_r, c_r = reflect_ohlc_prices(ser_eq.open, ser_eq.high, ser_eq.low, ser_eq.close)
+        ser_eq_r = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "30m", ts, o_r, h_r, l_r, c_r, spec, is_24x7=True
+        )
+        ff_eq = compute_feature_frame(ser_eq, include_families=("A",))
+        ff_eq_r = compute_feature_frame(ser_eq_r, include_families=("A",))
+        vm_eq = np.isfinite(ff_eq.values[:, idx_rib]) & np.isfinite(ff_eq_r.values[:, idx_rib])
+        self.assertTrue(np.any(vm_eq))
+        self.assertAlmostEqual(float(ff_eq.values[-1, idx_rib]), 0.0, places=9)
+        self.assertLess(
+            float(np.max(np.abs(ff_eq_r.values[vm_eq, idx_rib] + ff_eq.values[vm_eq, idx_rib]))), 1e-12
+        )
+
+        # 5) Standalone FeatureFrame.ma60_slope_8 populated even when Family A is excluded!
+        ff_e1 = compute_feature_frame(ser_up, include_families=("E1",))
+        self.assertIsNotNone(ff_e1.ma60_slope_8)
+        self.assertTrue(np.isfinite(ff_e1.ma60_slope_8[-1]))
+        self.assertGreater(float(ff_e1.ma60_slope_8[-1]), 0.0)
+
+    def test_17_midbar_limit_down_subbar_deferral_has_price_limits_and_exit_learner_dir(self) -> None:
+        """[v5.6]: Parent bar H>L with mid-bar 5m adverse lock defers single-sided hit_sl & timeout; has_price_limits=False; directional exit_learner."""
+        spec = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        t0 = _wts(2025, 3, 10, 9, 0)
+        n = 12
+        ts = t0 + np.arange(n, dtype=np.int64) * 1800
+        o = np.full(n, 100.0)
+        h = np.full(n, 101.0)
+        l = np.full(n, 99.0)
+        c = np.full(n, 100.0)
+
+        # Parent bar 1 opens normal at 100.0 (H=100.5 > L=92.0 -> parent lock_dir == 0!),
+        # drops mid-bar to 92.0 limit-down on 5m sub-bars 2..5 through bar close; bar 2 unlocks at open 88.0!
+        o[1], h[1], l[1], c[1] = 100.0, 100.5, 92.0, 92.0
+        o[2], h[2], l[2], c[2] = 88.0, 89.0, 87.0, 88.5
+        o[3:], h[3:], l[3:], c[3:] = 88.5, 89.5, 87.5, 88.5
+
+        sub_ts = np.concatenate([[ts[0]], ts[1] + np.arange(6, dtype=np.int64) * 300, [ts[2]]])
+        sub_o = np.array([100.0, 100.0, 96.0, 92.0, 92.0, 92.0, 92.0, 88.0])
+        sub_h = np.array([100.5, 100.5, 97.0, 92.0, 92.0, 92.0, 92.0, 89.0])
+        sub_l = np.array([99.5, 96.0, 92.5, 92.0, 92.0, 92.0, 92.0, 87.0])
+        sub_c = np.array([100.0, 96.0, 92.5, 92.0, 92.0, 92.0, 92.0, 88.5])
+        ser5 = build_ohlc_series_from_arrays("KQ.i@DCE.p", "5m", sub_ts, sub_o, sub_h, sub_l, sub_c, spec, is_24x7=True)
+        ser30 = build_ohlc_series_from_arrays("KQ.i@DCE.p", "30m", ts, o, h, l, c, spec, is_24x7=True)
+
+        self.assertEqual(int(ser30.limit_lock_dir[1]), 0)   # Parent bar has H > L so parent appears unlocked!
+        self.assertEqual(int(ser5.limit_lock_dir[3]), -1)   # Sub-bar 2..5 locked limit-down!
+        self.assertEqual(int(ser5.limit_lock_dir[6]), -1)
+
+        # Case A: Single-sided `hit_sl` (sigma=0.05 -> SL ~ 95.12, TP ~ 105.13; parent hits SL only, NOT TP)
+        out_sl = compute_barrier_outcomes(
+            ser30, np.full(n, 0.05), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=6, horizons=(1, 3, 6), sub_series=ser5
+        )
+        # Sub-bar 1 hits SL at 92.5 (still unlocked? Wait: sub-bar 1 low is 92.5 <= 95.12 & unlocked!
+        # Let's verify exact sub-bar SL lock on sub-bar 2 when SL = 93.0 (sigma=0.0725 -> SL ~ 93.006))
+        # First check sigma=0.0725 where sub-bar 1 low=92.5? Better: set sigma=0.075 (SL ~ 92.77) vs sub_l[2]=93.5!
+        sub_l_sl = sub_l.copy()
+        sub_c_sl = sub_c.copy()
+        sub_l_sl[2] = 93.5
+        sub_c_sl[2] = 94.0
+        ser5_sl = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "5m", sub_ts, sub_o, sub_h, sub_l_sl, sub_c_sl, spec, is_24x7=True
+        )
+        out_sl_locked = compute_barrier_outcomes(
+            ser30, np.full(n, 0.075), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=6, horizons=(1, 3, 6), sub_series=ser5_sl
+        )
+        # SL ~ 92.77 is ONLY breached on locked sub-bar 3 (92.0) and stays locked until bar 2 open 88.0 -> fill 86.0!
+        self.assertEqual(int(out_sl_locked.event_code[0]), -1)
+        self.assertTrue(bool(out_sl_locked.limit_deferred_exit[0]))
+        self.assertEqual(int(out_sl_locked.hold_bars[0]), 2)
+        self.assertAlmostEqual(float(out_sl_locked.gross_ret_sigma[0]), float(np.log(86.0 / 100.0) / 0.075), places=6)
+
+        # Case B: Timeout close at h=1 (sigma=0.12 -> SL ~ 88.69, NOT hit on bar 1 [92.0], so ec_by_h[1] == 0!)
+        # Tail sub-bar of bar 1 is limit-down locked (-1) -> timeout MUST defer to bar 2 open 88.0 - 2 = 86.0!
+        out_to = compute_barrier_outcomes(
+            ser30, np.full(n, 0.12), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=6, horizons=(1, 3, 6), sub_series=ser5_sl
+        )
+        self.assertEqual(int(out_to.event_code_by_h[1][0]), 0)
+        self.assertTrue(bool(out_to.limit_deferred_by_h[1][0]))
+        self.assertEqual(int(out_to.hold_bars_by_h[1][0]), 2)
+        self.assertAlmostEqual(float(out_to.gross_ret_by_h[1][0]), float(np.log(86.0 / 100.0) / 0.12), places=6)
+
+        # Case C: `has_price_limits=False` disables limit-lock detection completely even on -8% flat bar
+        ser5_nolim = build_ohlc_series_from_arrays(
+            "XAUUSD", "5m", sub_ts, sub_o, sub_h, sub_l_sl, sub_c_sl, spec, is_24x7=True, has_price_limits=False
+        )
+        self.assertFalse(bool(np.any(ser5_nolim.is_limit_lock)))
+        self.assertTrue(bool(np.all(ser5_nolim.limit_lock_dir == 0)))
+
+        # Case D: exit_learner directional `lock_dir == -d`
+        ts_e = t0 + np.arange(4, dtype=np.int64) * 1800
+        # Bar 1 gaps limit-down -8% to 92.0 (flat), bar 2 unlocks at 88.0
+        ser_ld = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "30m", ts_e,
+            np.array([100.0, 92.0, 88.0, 88.5]),
+            np.array([101.0, 92.0, 89.0, 89.5]),
+            np.array([99.0, 92.0, 87.0, 87.5]),
+            np.array([100.0, 92.0, 88.5, 88.5]),
+            spec, is_24x7=True,
+        )
+        self.assertEqual(int(ser_ld.limit_lock_dir[1]), -1)
+        # Long trade (d=+1) hitting stop on limit-DOWN (-1 == -d) -> MUST defer to bar 2!
+        rec_adv = _simulate_single_trade_exit(
+            ser_ld, FrozenEntry(0, 1, 100.0, 95.0, 2.0), mode="fixed_tp_sl", max_hold_bars=3
+        )
+        self.assertEqual(rec_adv.exit_reason, "sl_limit_deferred")
+        self.assertEqual(rec_adv.exit_idx, 2)
+        # Short trade (d=-1) with stop at 105 and TP at 95 on same limit-DOWN (-1 != -d=+1) -> TP gap fills cleanly on bar 1!
+        rec_fav = _simulate_single_trade_exit(
+            ser_ld, FrozenEntry(0, -1, 100.0, 105.0, 2.0), mode="fixed_tp_sl", fixed_tp_r=1.0, max_hold_bars=3
+        )
+        self.assertEqual(rec_fav.exit_reason, "tp_gap")
+        self.assertEqual(rec_fav.exit_idx, 1)
+
+    def test_18_v56_multiyear_both_backends_zero_shot_oob_mt4_and_large_quantile_symmetry(self) -> None:
+        """[v5.6]: allow_pre2025_train guard; 2022-2025 dual-backend Step A; Zero-Shot OOB CSV+MT4 SQLite; 95k Quantile symmetry."""
+        # 1) Constitution Iron Rule 8 guard: train_start_year < 2025 without explicit allow_pre2025_train=True MUST raise
+        with self.assertRaises(DataBoundaryViolation):
+            load_guarded_series("DCE.p", "60m", allow_2026=False, train_start_year=2022, allow_pre2025_train=False)
+
+        # 2) Multi-year synthetic Step A (2021 warmup + 2022..2025 eval) with BOTH logistic & hgb backends
+        t_2022 = _wts(2022, 1, 1, 0, 0)
+        n_warm = 650
+        n_eval = 960
+        n_tot = n_warm + n_eval
+        # Space eval bars across 2022..2025 (~36h step so timestamps stay strictly inside [2022, 2026))
+        step_sec = 3600
+        start_21 = t_2022 - n_warm * step_sec
+        ew = np.zeros(n_tot, dtype=bool)
+        ew[n_warm:] = True
+        s_multi = {
+            "DCE.p": _make_synthetic_series(n=n_tot, tf="60m", code="DCE.p", sector="Oils_Agri", seed=801, start_ts=start_21, eval_window_mask=ew),
+            "INE.sc": _make_synthetic_series(n=n_tot, tf="60m", code="INE.sc", sector="Energy_Chem", seed=802, start_ts=start_21, eval_window_mask=ew),
+        }
+        both = run_step_a_both_backends_on_series_dict(
+            s_multi,
+            timeframe="60m",
+            barrier=BARRIER_SYM_1_1,
+            include_families=("A", "B", "C", "E1"),
+            eval_horizon=8,
+            train_start_year=2022,
+            data_cutoff="2025-12-31 23:59:59",
+        )
+        self.assertEqual(set(both["reports"].keys()), {"logistic", "hgb"})
+        self.assertEqual(set(both["logistic_vs_hgb_comparison"].keys()), {"logistic", "hgb"})
+        self.assertEqual(both["reports"]["logistic"]["n_folds"], 4)
+        self.assertEqual(both["reports"]["hgb"]["train_start_year"], 2022)
+        self.assertGreaterEqual(both["reports"]["logistic"]["actual_min_open_ts"], t_2022)
+        self.assertLess(both["reports"]["logistic"]["actual_max_open_ts"], DESIGN_2026_START_TS)
+
+        # 3) Zero-Shot OOB on unregistered domestic (CZCE.AP) + external CSV (XAUUSD) + MT4 SQLite (OILUSD)
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            # External CSV for XAUUSD
+            syn_gold = _make_synthetic_series(n=900, tf="60m", code="XAUUSD", sector="External_Global", seed=811, start_ts=DESIGN_2025_START_TS)
+            csv_path = td_p / "XAUUSD_60m.csv"
+            with csv_path.open("w", newline="", encoding="utf-8") as fh:
+                w = csv.writer(fh)
+                w.writerow(["time", "open", "high", "low", "close"])
+                for i in range(syn_gold.n):
+                    w.writerow([int(syn_gold.open_ts[i]), syn_gold.open[i], syn_gold.high[i], syn_gold.low[i], syn_gold.close[i]])
+            ser_gold = load_external_ohlc_series(csv_path, "XAUUSD", "60m", tick=0.01, has_price_limits=False, warmup_bars=650)
+            self.assertFalse(bool(np.any(ser_gold.is_limit_lock)))
+
+            # Synthetic MT4 SQLite matching local `canonical_bars` schema (incl. unclosed row that MUST be filtered out!)
+            syn_oil = _make_synthetic_series(n=900, tf="60m", code="OILUSD", sector="MT4_Global", seed=812, start_ts=DESIGN_2025_START_TS)
+            db_path = td_p / "closed_bars.sqlite3"
+            con = sqlite3.connect(db_path)
+            con.execute(
+                """
+                CREATE TABLE canonical_bars (
+                    symbol TEXT, timeframe TEXT, bar_time_server_epoch INTEGER,
+                    open REAL, high REAL, low REAL, close REAL, is_closed INTEGER
+                )
+                """
+            )
+            con.executemany(
+                "INSERT INTO canonical_bars VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    ("OILUSD", "H1", int(syn_oil.open_ts[i]), float(syn_oil.open[i]), float(syn_oil.high[i]),
+                     float(syn_oil.low[i]), float(syn_oil.close[i]), 1)
+                    for i in range(syn_oil.n)
+                ] + [
+                    ("OILUSD", "H1", int(syn_oil.open_ts[-1]) + 3600, 999.0, 1000.0, 998.0, 999.0, 0)
+                ],
+            )
+            con.commit()
+            con.close()
+            # Default MT4 spec tick (OILUSD -> 0.015) + SQL-layer eval_end_ts hardware lock (excludes tail bar & unclosed!)
+            ser_oil = load_mt4_sqlite_series(
+                db_path,
+                "OILUSD",
+                "60m",
+                eval_start_ts=int(syn_oil.open_ts[0]),
+                eval_end_ts=int(syn_oil.open_ts[-1]),
+                warmup_bars=650,
+                frozen_manifest_sha="test18_verified_sha",
+            )
+            self.assertEqual(ser_oil.n, syn_oil.n - 1)
+            self.assertAlmostEqual(ser_oil.cost_spec.tick, 0.015, places=9)
+
+            # End-to-end CLI `--mode zero_shot_oob` using verified frozen manifest + temp MT4 SQLite + UTC date bounds
+            mpath_oob = save_frozen_step_a_bundle(both["bundles"]["logistic"], td_p / "bnd", prefix="oob60m")
+            rc_oob = pipeline_main([
+                "--mode", "zero_shot_oob",
+                "--frozen-manifest", str(mpath_oob),
+                "--mt4-sqlite", str(db_path),
+                "--mt4-symbols", "OILUSD",
+                "--eval-start-date", "2025-01-01",
+                "--eval-end-date", "2025-12-31",
+                "--n-perms", "10",
+                "--data-cutoff", "2025-12-31 23:59:59",
+                "--out-dir", str(td_p / "oob_out"),
+            ])
+            self.assertEqual(rc_oob, 0)
+            self.assertTrue((td_p / "oob_out" / "zero_shot_oob_60m_logistic_exam.json").is_file())
+
+            # Unregistered domestic symbol CZCE.AP
+            ser_ap = _make_synthetic_series(n=900, tf="60m", code="CZCE.AP", sector="Oils_Agri", seed=813, start_ts=DESIGN_2025_START_TS, is_24x7=False)
+            oob_rep = run_zero_shot_oob_on_series_dict(
+                both["bundles"]["logistic"],
+                {"CZCE.AP": ser_ap, "XAUUSD": ser_gold, "OILUSD": ser_oil},
+                n_perms=25,
+                data_cutoff="2025-12-31 23:59:59",
+            )
+            self.assertEqual(oob_rep["eval_symbols"], ["CZCE.AP", "OILUSD", "XAUUSD"])
+            self.assertGreaterEqual(oob_rep["track_a_coverage"], 0.0)
+            self.assertLessEqual(oob_rep["track_a_coverage"], 1.0)
+            qm = oob_rep["quintile_monotonicity"]
+            self.assertEqual(len(qm["quintiles"]), 5)
+            self.assertTrue(np.isfinite(qm["spearman_rho"]))
+            self.assertTrue(np.isfinite(qm["q5_minus_q1_long_spread"]))
+
+        # 4) QuantileHonestyLayer deterministic paired cap (> 90,000 pairs -> 180,000 rows < 200k HGB threshold)
+        #    MUST preserve exact < 1e-10 reflection symmetry!
+        rng_q = np.random.default_rng(820)
+        n_big = 95_000
+        X_big = rng_q.normal(0.0, 1.0, size=(n_big, 4))
+        par_big = np.array([1, -1, 1, -1], dtype=np.int8)
+        mfe_l = np.abs(rng_q.normal(0.8, 0.3, size=n_big)) + 0.1 * X_big[:, 1]
+        mae_l = np.abs(rng_q.normal(0.7, 0.3, size=n_big)) - 0.1 * X_big[:, 1]
+        mfe_s = np.abs(rng_q.normal(0.8, 0.3, size=n_big)) - 0.1 * X_big[:, 1]
+        mae_s = np.abs(rng_q.normal(0.7, 0.3, size=n_big)) + 0.1 * X_big[:, 1]
+        X_big_r = X_big * par_big.astype(np.float64)
+
+        ql1 = QuantileHonestyLayer(random_state=42).fit_mirrored(X_big, par_big, mfe_l, mae_l, mfe_s, mae_s)
+        ql2 = QuantileHonestyLayer(random_state=42).fit_mirrored(X_big_r, par_big, mfe_s, mae_s, mfe_l, mae_l)
+        X_chk = X_big[:200]
+        p_mfe1, p_mae1 = ql1.predict(X_chk)
+        p_mfe2, p_mae2 = ql2.predict(X_chk)
+        self.assertLess(float(np.max(np.abs(p_mfe1 - p_mfe2))), 1e-10)
+        self.assertLess(float(np.max(np.abs(p_mae1 - p_mae2))), 1e-10)
+
+    def test_19_v561_data_expansion_sector_collision_external_tf_filter_and_mt4_vault_guard(self) -> None:
+        """[v5.6.1]: Exact sector lookup (no DCE.pp->DCE.p prefix bug); Step A default pool isolation;
+        low-warmup warning + per-symbol spans; external multi-TF CSV filter & FX tick; MT4 D-69 date hard-lock."""
+        # 1) Exact sector resolution: DCE.p -> Oils_Agri, but DCE.pp / DCE.pg MUST NOT falsely match DCE.p!
+        self.assertEqual(_safe_symbol_sector("DCE.p"), "Oils_Agri")
+        self.assertEqual(_safe_symbol_sector("DCE.p2701"), "Oils_Agri")
+        self.assertEqual(_safe_symbol_sector("DCE.pp"), "Unknown_Domestic")
+        self.assertEqual(_safe_symbol_sector("DCE.pg"), "Unknown_Domestic")
+        self.assertEqual(_safe_symbol_sector("CZCE.AP"), "Unknown_Domestic")
+        self.assertEqual(_safe_symbol_sector("CZCE.AP", explicit_sector="Agri_Fruit"), "Agri_Fruit")
+
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            # Expanded cost table with blind-test CZCE.AP + prefix-colliding DCE.pp
+            ct_path = td_p / "cost_table_ext.json"
+            ct_path.write_text(
+                json.dumps(
+                    [
+                        {"code": "DCE.p", "name": "棕榈油", "fee_intraday_ticks": 0.25},
+                        {"code": "DCE.pp", "name": "聚丙烯", "tick_size": 1.0, "fee_intraday_ticks": 0.4},
+                        {"code": "CZCE.AP", "name": "苹果", "tick_size": 1.0, "sector": "Agri_Fruit", "fee_intraday_ticks": 0.8},
+                    ],
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            specs = load_cost_specs(ct_path)
+            self.assertEqual(specs["DCE.p"].sector, "Oils_Agri")
+            self.assertEqual(specs["DCE.pp"].sector, "Unknown_Domestic")
+            self.assertEqual(specs["CZCE.AP"].sector, "Agri_Fruit")
+            self.assertEqual(get_or_build_cost_spec("DCE.pg", cost_specs=specs).sector, "Unknown_Domestic")
+
+            # 2) CLI step_a_2025 pool isolation: expanding cost_table.json with CZCE.AP MUST NOT pull it into default Step A!
+            seen_default: list[str] = []
+            seen_custom: list[str] = []
+
+            def _fake_load_guarded(code: str, tf: str, **kwargs):
+                seen_default.append(code)
+                return _make_synthetic_series(n=400, tf=tf, code=code, seed=901, start_ts=DESIGN_2025_START_TS)
+
+            def _fake_both(s_dict, **kwargs):
+                return {"reports": {}, "bundles": {}, "logistic_vs_hgb_comparison": {}}
+
+            # Mock only the heavy runner & loader to inspect exact symbol selection without touching real disk!
+            with mock.patch("quant_lib.self_learner.pipeline.load_cost_specs", return_value=specs), \
+                 mock.patch("quant_lib.self_learner.pipeline.load_guarded_series", side_effect=_fake_load_guarded), \
+                 mock.patch("quant_lib.self_learner.pipeline._load_optional_subbar_dict", return_value=None), \
+                 mock.patch("quant_lib.self_learner.pipeline.run_step_a_both_backends_on_series_dict", side_effect=_fake_both), \
+                 mock.patch("quant_lib.self_learner.pipeline.save_frozen_step_a_bundle", return_value=td_p / "m.json"):
+                try:
+                    pipeline_main([
+                        "--mode", "step_a_2025",
+                        "--timeframes", "60m",
+                        "--backend", "both",
+                        "--data-cutoff", "2025-12-31 23:59:59",
+                        "--out-dir", str(td_p / "sa_def"),
+                    ])
+                except KeyError:
+                    pass
+            self.assertEqual(len(seen_default), 15)
+            self.assertNotIn("CZCE.AP", seen_default)
+            self.assertNotIn("DCE.pp", seen_default)
+
+            def _fake_load_custom(code: str, tf: str, **kwargs):
+                seen_custom.append(code)
+                return _make_synthetic_series(n=400, tf=tf, code=code, seed=902, start_ts=DESIGN_2025_START_TS)
+
+            with mock.patch("quant_lib.self_learner.pipeline.load_cost_specs", return_value=specs), \
+                 mock.patch("quant_lib.self_learner.pipeline.load_guarded_series", side_effect=_fake_load_custom), \
+                 mock.patch("quant_lib.self_learner.pipeline._load_optional_subbar_dict", return_value=None), \
+                 mock.patch("quant_lib.self_learner.pipeline.run_step_a_both_backends_on_series_dict", side_effect=_fake_both), \
+                 mock.patch("quant_lib.self_learner.pipeline.save_frozen_step_a_bundle", return_value=td_p / "m2.json"):
+                try:
+                    pipeline_main([
+                        "--mode", "step_a_2025",
+                        "--timeframes", "60m",
+                        "--train-symbols", "DCE.p,SHFE.rb,DCE.pp",
+                        "--backend", "both",
+                        "--data-cutoff", "2025-12-31 23:59:59",
+                        "--out-dir", str(td_p / "sa_cus"),
+                    ])
+                except KeyError:
+                    pass
+            self.assertEqual(seen_custom, ["DCE.p", "DCE.pp", "SHFE.rb"])
+
+            # 3) Patch 2: Late-starting symbol emits UserWarning without double-slicing eval_window_mask
+            late_start_ts = _wts(2024, 6, 1, 9, 0)
+            fake_raw_bars = [
+                {"time": late_start_ts + i * 3600, "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.2, "is_complete": True}
+                for i in range(50)
+            ]
+            with mock.patch("quant_lib.self_learner.data_guard.load_bars", return_value=fake_raw_bars):
+                with warnings.catch_warnings(record=True) as w_rec:
+                    warnings.simplefilter("always")
+                    ser_late = load_guarded_series(
+                        "GFEX.lc",
+                        "60m",
+                        allow_2026=False,
+                        train_start_year=2022,
+                        allow_pre2025_train=True,
+                        warmup_bars=700,
+                        cost_specs=specs,
+                    )
+            self.assertTrue(any("warmup_bars=0/700" in str(w.message) for w in w_rec))
+            self.assertEqual(int(np.sum(ser_late.eval_window_mask)), 50)
+
+            # 4) Patch 3: External multi-TF CSV filter & adaptive tick (XAUUSD -> 0.10, EURUSD -> 0.0001; skips 15m/30m!)
+            self.assertEqual(parse_external_file_symbol_and_tf("XAUUSD_60m"), ("XAUUSD", "60m"))
+            self.assertEqual(parse_external_file_symbol_and_tf("EURUSD_H1"), ("EURUSD", "60m"))
+            self.assertEqual(parse_external_file_symbol_and_tf("XAUUSD_15m"), ("XAUUSD", "15m"))
+            self.assertEqual(parse_external_file_symbol_and_tf("SYN_XAU"), ("SYN_XAU", None))
+            self.assertAlmostEqual(infer_external_cost_defaults("XAUUSD", 2500.0)[0], 0.10, places=9)
+            self.assertAlmostEqual(infer_external_cost_defaults("EURUSD", 1.08)[0], 0.0001, places=9)
+            self.assertAlmostEqual(infer_external_cost_defaults("WTI_CUSTOM", 75.0)[0], 0.01, places=9)
+
+            # Build quick frozen 60m bundle and test CLI --external-ohlc-dir filtering + per-symbol span reporting
+            s_pair = {
+                "DCE.p": _make_synthetic_series(n=950, tf="60m", code="DCE.p", seed=911, start_ts=DESIGN_2025_START_TS),
+                "INE.sc": _make_synthetic_series(n=950, tf="60m", code="INE.sc", seed=912, start_ts=DESIGN_2025_START_TS),
+            }
+            rep_s, bnd_s = run_step_a_2025_on_series_dict(
+                s_pair,
+                timeframe="60m",
+                barrier=BARRIER_SYM_1_1,
+                include_families=("A", "B"),
+                n_folds=2,
+                backend="logistic",
+                data_cutoff="2025-12-31 23:59:59",
+            )
+            self.assertEqual(rep_s["train_symbols"], ["DCE.p", "INE.sc"])
+            self.assertIn("DCE.p", rep_s["actual_min_open_ts_per_symbol"])
+            self.assertIn("start_iso", rep_s["actual_eval_span_per_symbol"]["INE.sc"])
+
+            ext_dir = td_p / "ext_mixed"
+            ext_dir.mkdir()
+
+            def _write_csv(path: Path, ser: OHLCVSeries, price_scale: float = 1.0) -> None:
+                with path.open("w", newline="", encoding="utf-8") as fh:
+                    w = csv.writer(fh)
+                    w.writerow(["time", "open", "high", "low", "close"])
+                    for i in range(ser.n):
+                        w.writerow([
+                            int(ser.open_ts[i]),
+                            ser.open[i] * price_scale,
+                            ser.high[i] * price_scale,
+                            ser.low[i] * price_scale,
+                            ser.close[i] * price_scale,
+                        ])
+
+            syn_xau60 = _make_synthetic_series(n=900, tf="60m", code="XAUUSD", seed=921, start_ts=DESIGN_2025_START_TS, base_price=2500.0)
+            syn_eur60 = _make_synthetic_series(n=900, tf="60m", code="EURUSD", seed=922, start_ts=DESIGN_2025_START_TS, base_price=1.08)
+            syn_xau15 = _make_synthetic_series(n=900, tf="15m", code="XAUUSD", seed=923, start_ts=DESIGN_2025_START_TS, base_price=2500.0)
+            _write_csv(ext_dir / "XAUUSD_60m.csv", syn_xau60)     # ~2500 -> MT4 spec tick 0.10
+            _write_csv(ext_dir / "EURUSD_H1.csv", syn_eur60)      # ~1.08 -> FX adaptive tick 0.0001
+            _write_csv(ext_dir / "XAUUSD_15m.csv", syn_xau15)     # MUST be skipped on 60m!
+            _write_csv(ext_dir / "SPX_30m.csv", syn_xau60)        # MUST be skipped on 60m!
+
+            # Verify EURUSD auto-tick 0.0001 keeps cost_floor_mask alive (unlike old hardcoded 0.01 which wiped 100%)
+            ser_eur = load_external_ohlc_series(ext_dir / "EURUSD_H1.csv", "EURUSD", "60m", warmup_bars=650)
+            self.assertAlmostEqual(ser_eur.cost_spec.tick, 0.0001, places=9)
+            ff_eur = compute_feature_frame(ser_eur, include_families=("A", "B"))
+            self.assertGreater(float(np.mean(ff_eur.cost_floor_mask[ff_eur.valid_mask])), 0.90)
+
+            mpath_m = save_frozen_step_a_bundle(bnd_s, td_p / "bnd_ext", prefix="ext60")
+            rc_ext = pipeline_main([
+                "--mode", "zero_shot_oob",
+                "--frozen-manifest", str(mpath_m),
+                "--external-ohlc-dir", str(ext_dir),
+                "--n-perms", "10",
+                "--data-cutoff", "2025-12-31 23:59:59",
+                "--out-dir", str(td_p / "ext_out"),
+            ])
+            self.assertEqual(rc_ext, 0)
+            exam_ext = json.loads((td_p / "ext_out" / "zero_shot_oob_60m_logistic_exam.json").read_text(encoding="utf-8"))
+            self.assertEqual(exam_ext["eval_symbols"], ["EURUSD", "XAUUSD"])
+
+            # 5) MT4 D-69 vault hard-lock: omitting eval_start_ts or eval_end_ts MUST raise DataBoundaryViolation!
+            db_path = td_p / "mt4_guard.sqlite3"
+            con = sqlite3.connect(db_path)
+            con.execute(
+                "CREATE TABLE canonical_bars (symbol TEXT, timeframe TEXT, bar_time_server_epoch INTEGER, "
+                "open REAL, high REAL, low REAL, close REAL, is_closed INTEGER)"
+            )
+            con.executemany(
+                "INSERT INTO canonical_bars VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    ("OILUSD", "H1", int(syn_xau60.open_ts[i]), float(syn_xau60.open[i]), float(syn_xau60.high[i]),
+                     float(syn_xau60.low[i]), float(syn_xau60.close[i]), 1)
+                    for i in range(syn_xau60.n)
+                ],
+            )
+            con.commit()
+            con.close()
+
+            with self.assertRaises(DataBoundaryViolation):
+                load_mt4_sqlite_series(db_path, "OILUSD", "60m")
+            with self.assertRaises(DataBoundaryViolation):
+                load_mt4_sqlite_series(db_path, "OILUSD", "60m", eval_start_ts=int(syn_xau60.open_ts[0]))
+            with self.assertRaises(DataBoundaryViolation):
+                load_mt4_sqlite_series(db_path, "OILUSD", "60m", eval_end_ts=int(syn_xau60.open_ts[-1]))
+            with self.assertRaises(DataBoundaryViolation):
+                load_mt4_sqlite_series(
+                    db_path, "OILUSD", "60m",
+                    eval_start_ts=int(syn_xau60.open_ts[-1]),
+                    eval_end_ts=int(syn_xau60.open_ts[0]),
+                )
+            # CLI without --eval-start-date / --eval-end-date MUST refuse!
+            with self.assertRaises(DataBoundaryViolation):
+                pipeline_main([
+                    "--mode", "zero_shot_oob",
+                    "--frozen-manifest", str(mpath_m),
+                    "--mt4-sqlite", str(db_path),
+                    "--mt4-symbols", "OILUSD",
+                    "--n-perms", "10",
+                    "--data-cutoff", "2025-12-31 23:59:59",
+                    "--out-dir", str(td_p / "mt4_fail"),
+                ])
+
+    def test_20_v561_closed_loop_row_cap_and_exit_learner_close_limit_deferral(self) -> None:
+        """[v5.6.1]: Closed-loop row cap strictly holds hgb expanded rows <= 180k on skewed survival steps;
+        exit_learner defers horizon_close, d75_pre_break_flat, and max_hold strictly on adverse lock_dir == -d."""
+        # 1) Adversarial skewed step lengths: 30,000 pairs where evenly-spaced naive sample hits long-step clusters
+        rng = np.random.default_rng(950)
+        n_ep = 30_000
+        X = rng.normal(0.0, 1.0, size=(n_ep, 4))
+        par = np.array([1, -1, 1, -1], dtype=np.int8)
+        # Alternating blocks biased so linspace lands heavily on step=12 rows
+        l_step = np.ones(n_ep, dtype=np.int32)
+        s_step = np.ones(n_ep, dtype=np.int32)
+        l_step[::2] = 12
+        s_step[::2] = 12
+        # Total rows = 15k*24 + 15k*2 = 390,000 > 180,000; naive keep_n ~ 13,846 lands heavily on even indices -> > 180k!
+        l_code = rng.choice([-1, 0, 1], size=n_ep).astype(np.int8)
+        s_code = rng.choice([-1, 0, 1], size=n_ep).astype(np.int8)
+
+        captured_rows: list[int] = []
+        orig_fit = DiscreteCompetingRisksModel.fit
+
+        def _spy_fit(self_m, X_in, ec, es, *args, **kwargs):
+            captured_rows.append(int(np.sum(np.clip(es, 1, self_m.max_horizon))))
+            return orig_fit(self_m, X_in, ec, es, *args, **kwargs)
+
+        with mock.patch.object(DiscreteCompetingRisksModel, "fit", _spy_fit):
+            m1 = DiscreteCompetingRisksModel(max_horizon=12, backend="hgb", random_state=42).fit_mirrored(
+                X, par, l_code, l_step, s_code, s_step
+            )
+            m2 = DiscreteCompetingRisksModel(max_horizon=12, backend="hgb", random_state=42).fit_mirrored(
+                X * par.astype(np.float64), par, s_code, s_step, l_code, l_step
+            )
+        self.assertEqual(len(captured_rows), 2)
+        self.assertLessEqual(captured_rows[0], 180_000)
+        self.assertLessEqual(captured_rows[1], 180_000)
+        # Exact mirror symmetry preserved under closed-loop shrink!
+        # Original long edge = m1(X) MUST equal reflected short edge = m2(R(X')) = m2(X);
+        # Original short edge = m1(R(X)) MUST equal reflected long edge = m2(X') = m2(R(X)).
+        X_ref_50 = X[:50] * par.astype(np.float64)
+        p1_long, _ = m1.predict_net_edge(X[:50], horizon=8, tp_mult=1.0, sl_mult=1.0, cost_sigma=0.0)
+        p1_short, _ = m1.predict_net_edge(X_ref_50, horizon=8, tp_mult=1.0, sl_mult=1.0, cost_sigma=0.0)
+        p2_long, _ = m2.predict_net_edge(X_ref_50, horizon=8, tp_mult=1.0, sl_mult=1.0, cost_sigma=0.0)
+        p2_short, _ = m2.predict_net_edge(X[:50], horizon=8, tp_mult=1.0, sl_mult=1.0, cost_sigma=0.0)
+        self.assertLess(float(np.max(np.abs(p1_long - p2_short))), 1e-10)
+        self.assertLess(float(np.max(np.abs(p1_short - p2_long))), 1e-10)
+
+        # 2) exit_learner close-bar adverse limit-lock deferral (`horizon_close`, `d75_pre_break_flat`, `max_hold`)
+        spec = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        t0 = _wts(2025, 3, 10, 9, 0)
+        ts = t0 + np.arange(5, dtype=np.int64) * 1800
+        # Bar 0: normal 100; Bar 1: normal 98; Bar 2: limit-DOWN locked flat at 92.0 (-8% from 100);
+        # Bar 3: unlocks at open 88.0 -> long exit must defer from bar 2 to bar 3 at 88.0 - 2.0 = 86.0!
+        ser_dn = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p",
+            "30m",
+            ts,
+            np.array([100.0, 98.5, 92.0, 88.0, 88.5]),
+            np.array([101.0, 99.0, 92.0, 89.0, 89.5]),
+            np.array([99.0, 98.0, 92.0, 87.0, 87.5]),
+            np.array([100.0, 98.5, 92.0, 88.5, 88.5]),
+            spec,
+            is_24x7=True,
+        )
+        self.assertEqual(int(ser_dn.limit_lock_dir[2]), -1)
+        # Wide stop at 80.0 so SL is NOT hit on bar 2 (92.0 > 80.0) -> tests close-of-bar exits directly!
+        entry_long = FrozenEntry(0, 1, 100.0, 80.0, 2.0)
+
+        # 2a) fixed_horizon (`horizon_close` on bar 2 -> deferred to bar 3 open 88 - 2 = 86)
+        r_fh = _simulate_single_trade_exit(ser_dn, entry_long, mode="fixed_horizon", max_hold_bars=2)
+        self.assertEqual(r_fh.exit_reason, "horizon_close_limit_deferred")
+        self.assertEqual(r_fh.exit_idx, 3)
+        self.assertAlmostEqual(r_fh.gross_r, (86.0 - 100.0) / 20.0, places=6)
+
+        # 2b) d75_pre_break_flat on bar 2 -> deferred to bar 3
+        btb = np.array([5.0, 5.0, 0.5, 5.0, 5.0], dtype=np.float64)
+        r_d75 = _simulate_single_trade_exit(
+            ser_dn, entry_long, mode="fixed_tp_sl", fixed_tp_r=2.0, max_hold_bars=4,
+            flat_unprotected_before_break=True, bars_to_break=btb,
+        )
+        self.assertEqual(r_d75.exit_reason, "d75_pre_break_flat_limit_deferred")
+        self.assertEqual(r_d75.exit_idx, 3)
+        self.assertAlmostEqual(r_d75.gross_r, (86.0 - 100.0) / 20.0, places=6)
+
+        # 2c) wide_trail fall-through `max_hold` on bar 2 -> deferred to bar 3
+        r_mh = _simulate_single_trade_exit(ser_dn, entry_long, mode="wide_trail", trail_k_sigma=20.0, max_hold_bars=2)
+        self.assertEqual(r_mh.exit_reason, "max_hold_limit_deferred")
+        self.assertEqual(r_mh.exit_idx, 3)
+        self.assertAlmostEqual(r_mh.gross_r, (86.0 - 100.0) / 20.0, places=6)
+
+        # 2d) Favorable lock (SHORT d=-1 on limit-DOWN lock_dir=-1 != -d=+1) -> fills immediately on bar 2 at 92.0!
+        entry_short = FrozenEntry(0, -1, 100.0, 120.0, 2.0)
+        r_fav = _simulate_single_trade_exit(ser_dn, entry_short, mode="fixed_horizon", max_hold_bars=2)
+        self.assertEqual(r_fav.exit_reason, "horizon_close")
+        self.assertEqual(r_fav.exit_idx, 2)
+        self.assertAlmostEqual(r_fav.gross_r, (100.0 - 92.0) / 20.0, places=6)
+
+    def test_21_v57_codex_adversarial_regression_suite(self) -> None:
+        """[v5.7 Codex Regression]: All 5 Codex-identified leaks & false-significance counterexamples locked permanently."""
+        # ------------------------------------------------------------------
+        # 1) Boundary locks: Step A direct-call year lock, OOB overlap ban, and MT4/CSV `--data-cutoff` clamp
+        # ------------------------------------------------------------------
+        s25_pair = {
+            "DCE.p": _make_synthetic_series(n=950, tf="60m", code="DCE.p", seed=961, start_ts=DESIGN_2025_START_TS),
+            "INE.sc": _make_synthetic_series(n=950, tf="60m", code="INE.sc", seed=962, start_ts=DESIGN_2025_START_TS),
+        }
+        # 1a) Direct-call Step A with 2026 bar MUST raise DataBoundaryViolation
+        s_bad_26 = {
+            "DCE.p": _make_synthetic_series(n=950, tf="60m", code="DCE.p", seed=963, start_ts=DESIGN_2026_START_TS),
+        }
+        with self.assertRaises(DataBoundaryViolation):
+            run_step_a_2025_on_series_dict(s_bad_26, timeframe="60m", include_families=("A", "B"), n_folds=2)
+
+        # 1b) Direct-call Step A with pre-start (2024) bar in eval_window under train_start_year=2025 MUST raise
+        s_bad_24 = {
+            "DCE.p": _make_synthetic_series(
+                n=950, tf="60m", code="DCE.p", seed=964, start_ts=DESIGN_2025_START_TS - 30 * 86400
+            ),
+        }
+        with self.assertRaises(DataBoundaryViolation):
+            run_step_a_2025_on_series_dict(
+                s_bad_24, timeframe="60m", include_families=("A", "B"), n_folds=2, train_start_year=2025
+            )
+
+        # Fit clean next_open Step A bundle for tests 1c, 1d, and 2
+        _, bnd_no = run_step_a_2025_on_series_dict(
+            s25_pair,
+            timeframe="60m",
+            barrier=BARRIER_SYM_1_1,
+            include_families=("A", "B"),
+            entry_mode="next_open",
+            n_folds=2,
+            backend="logistic",
+            data_cutoff="2025-12-31 23:59:59",
+        )
+
+        # 1c) Zero-Shot OOB passing in-universe training symbol ("DCE.p") MUST raise DataBoundaryViolation
+        with self.assertRaises(DataBoundaryViolation):
+            run_zero_shot_oob_on_series_dict(bnd_no, {"DCE.p": s25_pair["DCE.p"]}, n_perms=10)
+
+        # 1d) MT4 & external CSV strictly clamped by `--data-cutoff` even if `--eval-end-date` is omitted or later!
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            mpath = save_frozen_step_a_bundle(bnd_no, td_p / "bnd", prefix="no60")
+            # 1,200 hourly bars starting 2025-01-01 (~50 days, reaches 2025-02-19)
+            syn_ext = _make_synthetic_series(
+                n=1200, tf="60m", code="OILUSD", seed=965, start_ts=DESIGN_2025_START_TS, base_price=75.0
+            )
+            cutoff_ts = int(syn_ext.open_ts[950])  # ~bar 950; bars 951..1199 are strictly post-cutoff!
+            cutoff_iso = dt.datetime.fromtimestamp(cutoff_ts, tz=dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+            db_p = td_p / "mt4_cut.sqlite3"
+            con = sqlite3.connect(db_p)
+            con.execute(
+                "CREATE TABLE canonical_bars (symbol TEXT, timeframe TEXT, bar_time_server_epoch INTEGER, "
+                "open REAL, high REAL, low REAL, close REAL, is_closed INTEGER)"
+            )
+            con.executemany(
+                "INSERT INTO canonical_bars VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [
+                    ("OILUSD", "H1", int(syn_ext.open_ts[i]), float(syn_ext.open[i]), float(syn_ext.high[i]),
+                     float(syn_ext.low[i]), float(syn_ext.close[i]), 1)
+                    for i in range(syn_ext.n)
+                ],
+            )
+            con.commit()
+            con.close()
+
+            # Even with `--eval-end-date 2026-12-31`, `--data-cutoff` clamps SQL fetch to <= bar 950!
+            rc_cut = pipeline_main([
+                "--mode", "zero_shot_oob",
+                "--frozen-manifest", str(mpath),
+                "--mt4-sqlite", str(db_p),
+                "--mt4-symbols", "OILUSD",
+                "--eval-start-date", "2025-01-01",
+                "--eval-end-date", "2026-12-31",
+                "--data-cutoff", cutoff_iso,
+                "--n-perms", "10",
+                "--out-dir", str(td_p / "cut_out"),
+            ])
+            self.assertEqual(rc_cut, 0)
+            rep_cut = json.loads((td_p / "cut_out" / "zero_shot_oob_60m_logistic_exam.json").read_text(encoding="utf-8"))
+            # Full 1200 bars would give ~580 eligible bars; clamped to 951 bars gives <= 350 eligible bars!
+            self.assertLess(rep_cut["total_eligible_bars"], 380)
+
+            # Same when `--allow-unbounded-mt4` omits `--eval-end-date` -> STILL clamped by `--data-cutoff`!
+            rc_cut2 = pipeline_main([
+                "--mode", "zero_shot_oob",
+                "--frozen-manifest", str(mpath),
+                "--mt4-sqlite", str(db_p),
+                "--mt4-symbols", "OILUSD",
+                "--allow-unbounded-mt4",
+                "--data-cutoff", cutoff_iso,
+                "--n-perms", "10",
+                "--out-dir", str(td_p / "cut_out2"),
+            ])
+            self.assertEqual(rc_cut2, 0)
+            rep_cut2 = json.loads((td_p / "cut_out2" / "zero_shot_oob_60m_logistic_exam.json").read_text(encoding="utf-8"))
+            self.assertEqual(rep_cut2["total_eligible_bars"], rep_cut["total_eligible_bars"])
+
+        # ------------------------------------------------------------------
+        # 2) `next_open` strict bar-t causal scoring + single-side fill decoupling + conservative overnight fee
+        # ------------------------------------------------------------------
+        spec_ov = InstrumentCostSpec(
+            "CZCE.AP", "苹果", tick=1.0, sector="Agri_Fruit", fee_intraday_ticks=0.2, fee_overnight_ticks=1.5
+        )
+        base_s = _make_synthetic_series(n=900, tf="60m", code="CZCE.AP", seed=966, start_ts=DESIGN_2025_START_TS)
+        ser_orig = build_ohlc_series_from_arrays(
+            "KQ.i@CZCE.AP", "60m", base_s.open_ts, base_s.open, base_s.high, base_s.low, base_s.close, spec_ov, is_24x7=True
+        )
+        t_chk = 720
+        o_tam = ser_orig.open.copy()
+        h_tam = ser_orig.high.copy()
+        l_tam = ser_orig.low.copy()
+        c_tam = ser_orig.close.copy()
+        # Tamper bar t+1 into a -8% one-word limit-DOWN lock (short.fillable[t]=False, long.fillable[t]=True!)
+        ld_px = float(c_tam[t_chk]) * 0.92
+        o_tam[t_chk + 1] = ld_px
+        h_tam[t_chk + 1] = ld_px
+        l_tam[t_chk + 1] = ld_px
+        c_tam[t_chk + 1] = ld_px
+        ser_tam = build_ohlc_series_from_arrays(
+            "KQ.i@CZCE.AP", "60m", ser_orig.open_ts, o_tam, h_tam, l_tam, c_tam, spec_ov, is_24x7=True
+        )
+        self.assertEqual(int(ser_tam.limit_lock_dir[t_chk + 1]), -1)
+
+        ff_orig = compute_feature_frame(ser_orig, include_families=bnd_no.include_families)
+        ff_tam = compute_feature_frame(ser_tam, include_families=bnd_no.include_families)
+        lo_orig = compute_barrier_outcomes(ser_orig, ff_orig.robust_vol_log, direction=1, barrier=bnd_no.barrier, entry_mode="next_open")
+        so_orig = compute_barrier_outcomes(ser_orig, ff_orig.robust_vol_log, direction=-1, barrier=bnd_no.barrier, entry_mode="next_open")
+        lo_tam = compute_barrier_outcomes(ser_tam, ff_tam.robust_vol_log, direction=1, barrier=bnd_no.barrier, entry_mode="next_open")
+        so_tam = compute_barrier_outcomes(ser_tam, ff_tam.robust_vol_log, direction=-1, barrier=bnd_no.barrier, entry_mode="next_open")
+
+        # Conservative fee upper bound check: overnight (1.5t) > intraday (0.2t) -> exante cost uses 1.5t fee!
+        exp_cost_p = spec_ov.roundtrip_cost_price(slippage_ticks=1.0, overnight=True)
+        self.assertAlmostEqual(
+            float(lo_orig.exante_cost_1t_sigma[t_chk]),
+            (exp_cost_p / float(ser_orig.close[t_chk])) / float(ff_orig.robust_vol_log[t_chk]),
+            places=12,
+        )
+        # Single-side fillability on bar t_chk when bar t_chk+1 is limit-DOWN: long=True, short=False!
+        self.assertTrue(bool(lo_tam.fillable[t_chk]))
+        self.assertFalse(bool(so_tam.fillable[t_chk]))
+
+        fv_no = {
+            "prep": bnd_no.preprocessor,
+            "model_a": bnd_no.track_a_model,
+            "model_b": bnd_no.track_b_model,
+            "model_3c": bnd_no.three_class_model,
+            "q_layer": bnd_no.quantile_layer,
+            "vol_base": bnd_no.vol_move_baseline,
+            "tau_abs_a": bnd_no.tau_abs_a,
+            "tau_diff_a": bnd_no.tau_diff_a,
+            "tau_abs_b": bnd_no.tau_abs_b,
+            "tau_diff_b": bnd_no.tau_diff_b,
+            "tau_abs_3c": bnd_no.tau_abs_3c,
+            "tau_diff_3c": bnd_no.tau_diff_3c,
+            "ma60_thr": bnd_no.ma60_thr,
+        }
+        el_orig = _build_decision_elig_mask(ser_orig, ff_orig, entry_mode="next_open")
+        el_tam = _build_decision_elig_mask(ser_tam, ff_tam, entry_mode="next_open")
+        self.assertEqual(bool(el_orig[t_chk]), bool(el_tam[t_chk]))
+        self.assertTrue(bool(el_tam[t_chk]))
+
+        sc_orig = _score_symbols_with_fitted(
+            fv_no, {"CZCE.AP": ser_orig}, {"CZCE.AP": ff_orig}, {"CZCE.AP": lo_orig}, {"CZCE.AP": so_orig},
+            {"CZCE.AP": el_orig}, ma60_col_idx=bnd_no.ma60_col_idx, barrier=bnd_no.barrier, eval_horizon=bnd_no.eval_horizon,
+        )
+        sc_tam = _score_symbols_with_fitted(
+            fv_no, {"CZCE.AP": ser_tam}, {"CZCE.AP": ff_tam}, {"CZCE.AP": lo_tam}, {"CZCE.AP": so_tam},
+            {"CZCE.AP": el_tam}, ma60_col_idx=bnd_no.ma60_col_idx, barrier=bnd_no.barrier, eval_horizon=bnd_no.eval_horizon,
+        )
+        # Bar-t close score & intended raw decision MUST be 100% bitwise identical despite bar t+1 tamper!
+        self.assertAlmostEqual(
+            float(sc_orig["s_sym_a"]["CZCE.AP"][t_chk]),
+            float(sc_tam["s_sym_a"]["CZCE.AP"][t_chk]),
+            places=12,
+        )
+        self.assertEqual(
+            int(sc_orig["raw_track_a"]["CZCE.AP"][t_chk]),
+            int(sc_tam["raw_track_a"]["CZCE.AP"][t_chk]),
+        )
+        # Verify single-side filter keeps long (+1) on limit-down next bar and rejects short (-1) -> 0
+        from quant_lib.self_learner.pipeline import _filter_exec_signals
+        probe_long = np.zeros(ser_tam.n, dtype=np.int8)
+        probe_long[t_chk] = 1
+        probe_short = np.zeros(ser_tam.n, dtype=np.int8)
+        probe_short[t_chk] = -1
+        self.assertEqual(int(_filter_exec_signals(probe_long, lo_tam, so_tam)[t_chk]), 1)
+        self.assertEqual(int(_filter_exec_signals(probe_short, lo_tam, so_tam)[t_chk]), 0)
+
+        # ------------------------------------------------------------------
+        # 3) Codex Three Zero-Null Statistical Gate Counterexamples
+        # ------------------------------------------------------------------
+        # 3A: Sparse signal at index 0 of Symbol A (+1) & index 50 of Symbol B (-1) -> MUST give p_value == 1.0!
+        n_sp = 100
+        sig_a = np.zeros(n_sp, dtype=np.int8); sig_a[0] = 1
+        sig_b = np.zeros(n_sp, dtype=np.int8); sig_b[50] = 1
+        perm_sp = synchronized_circular_shift_test(
+            {"A": sig_a, "B": sig_b},
+            {"A": np.full(n_sp, 1.0), "B": np.full(n_sp, -1.0)},
+            {"A": np.full(n_sp, -1.0), "B": np.full(n_sp, 1.0)},
+            {"A": np.ones(n_sp, dtype=bool), "B": np.ones(n_sp, dtype=bool)},
+            seam_mask_bars=12,
+            n_perms=500,
+            seed=7,
+        )
+        self.assertAlmostEqual(perm_sp.observed_stat, 0.0, places=12)
+        self.assertAlmostEqual(perm_sp.null_mean, 0.0, places=12)
+        self.assertAlmostEqual(perm_sp.p_value, 1.0, places=12)
+
+        # 3B: Constant score with +1.0 long return -> MUST report valid=False & None (NEVER spread=+1.0, rho=0.707!)
+        q_const = _compute_symmetric_quintile_monotonicity(
+            np.zeros(100, dtype=np.float64), np.ones(100, dtype=np.float64), -np.ones(100, dtype=np.float64)
+        )
+        self.assertFalse(q_const["valid"])
+        self.assertIsNone(q_const["q5_minus_q1_long_spread"])
+        self.assertIsNone(q_const["spearman_rho"])
+
+        # 3C: 5-market Simpson's paradox -> pooled gives rho=1.0 while per-symbol within-market spread == 0.0!
+        rng_simp = np.random.default_rng(967)
+        s_list, rl_list, rs_list = [], [], []
+        per_m_spreads = []
+        for k_m in range(5):
+            sk = (-2.0 + float(k_m)) + rng_simp.normal(0.0, 1e-3, size=60)
+            rlk = np.full(60, -0.2 + 0.1 * float(k_m), dtype=np.float64)
+            rsk = -rlk
+            qm_k = _compute_symmetric_quintile_monotonicity(sk, rlk, rsk)
+            self.assertTrue(qm_k["valid"])
+            self.assertAlmostEqual(float(qm_k["q5_minus_q1_long_spread"]), 0.0, places=12)
+            per_m_spreads.append(float(qm_k["q5_minus_q1_long_spread"]))
+            s_list.append(sk); rl_list.append(rlk); rs_list.append(rsk)
+        q_pool = _compute_symmetric_quintile_monotonicity(
+            np.concatenate(s_list), np.concatenate(rl_list), np.concatenate(rs_list)
+        )
+        self.assertAlmostEqual(float(q_pool["spearman_rho"]), 1.0, places=6)   # Pooled illusion!
+        self.assertAlmostEqual(float(np.mean(per_m_spreads)), 0.0, places=12)  # Within-symbol truth!
+
+        # ------------------------------------------------------------------
+        # 4) Empirical Gap-Slippage Payoff Calibration (Competing-Risks + 3-Class, zero-param & mirrored!)
+        # ------------------------------------------------------------------
+        rng_gp = np.random.default_rng(968)
+        n_gp = 2000
+        X_gp = rng_gp.normal(0.0, 1.0, size=(n_gp, 3))
+        par_gp = np.array([1, -1, 1], dtype=np.int8)
+        # 45% TP (+1.0σ), 45% SL (-2.0σ gap through -1.0σ stop!), 10% timeout (0.0σ) -> true edge = -0.45σ!
+        u_l = rng_gp.random(n_gp)
+        u_s = rng_gp.random(n_gp)
+        lc_gp = np.where(u_l < 0.45, 1, np.where(u_l < 0.90, -1, 0)).astype(np.int8)
+        sc_gp = np.where(u_s < 0.45, 1, np.where(u_s < 0.90, -1, 0)).astype(np.int8)
+        ls_gp = np.where(lc_gp != 0, 2, 8).astype(np.int16)
+        ss_gp = np.where(sc_gp != 0, 2, 8).astype(np.int16)
+        lgr_gp = np.where(lc_gp == 1, 1.0, np.where(lc_gp == -1, -2.0, 0.0)).astype(np.float64)
+        sgr_gp = np.where(sc_gp == 1, 1.0, np.where(sc_gp == -1, -2.0, 0.0)).astype(np.float64)
+
+        m_cr = DiscreteCompetingRisksModel(max_horizon=8, backend="logistic", l2_reg=2.0).fit_mirrored(
+            X_gp, par_gp, lc_gp, ls_gp, sc_gp, ss_gp,
+            long_gross_ret=lgr_gp, short_gross_ret=sgr_gp,
+            long_code_by_h={8: lc_gp}, short_code_by_h={8: sc_gp},
+            long_gross_by_h={8: lgr_gp}, short_gross_by_h={8: sgr_gp},
+        )
+        m_3c = FixedHorizonThreeClassModel(l2_reg=2.0).fit_mirrored(
+            X_gp, par_gp, lc_gp, sc_gp, long_gross_h=lgr_gp, short_gross_h=sgr_gp
+        )
+        self.assertAlmostEqual(float(m_cr.realized_sl_mult_by_h_[8]), 2.0, places=6)
+        self.assertAlmostEqual(float(m_3c.realized_sl_mult_), 2.0, places=6)
+        ed_cr, _ = m_cr.predict_net_edge(X_gp[:100], horizon=8, tp_mult=1.0, sl_mult=1.0, cost_sigma=0.0)
+        ed_3c = m_3c.predict_net_edge(X_gp[:100], tp_mult=1.0, sl_mult=1.0, cost_sigma=0.0)
+        # True expectation is -0.45σ (uncalibrated nominal 1:1 would wrongly predict ~0.0σ!)
+        self.assertLess(float(np.mean(ed_cr)), -0.35)
+        self.assertLess(float(np.mean(ed_3c)), -0.35)
+
+        # ------------------------------------------------------------------
+        # 5) Long-Holiday Cross-Fold `outcome_end_ts` Leak Immunity + `exit_learner` `data_end_censored`
+        # ------------------------------------------------------------------
+        n_hol = 120
+        ts_hol = np.empty(n_hol, dtype=np.int64)
+        t_cur = _wts(2025, 1, 2, 9, 0)
+        for ii in range(n_hol):
+            if ii == 62:
+                # 10-day Spring Festival holiday jump right between bar 61 and bar 62!
+                t_cur += 10 * 86400
+            ts_hol[ii] = t_cur
+            t_cur += 3600
+        c_hol = np.full(n_hol, 100.0, dtype=np.float64)
+        o_hol = np.full(n_hol, 100.0, dtype=np.float64)
+        h_hol = np.full(n_hol, 100.5, dtype=np.float64)
+        l_hol = np.full(n_hol, 99.5, dtype=np.float64)
+        # Bar 61 immediately triggers TP on bar 60 (resolved at step=1, BEFORE the 10-day holiday!)
+        h_hol[61] = 104.0
+        c_hol[61] = 103.0
+        spec_hol = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        ser_h1 = build_ohlc_series_from_arrays("KQ.i@DCE.p", "60m", ts_hol, o_hol, h_hol, l_hol, c_hol, spec_hol, is_24x7=True)
+        # Clone and spike post-holiday bar 62 high to 150.0 (inside validation fold!)
+        h_hol2 = h_hol.copy()
+        h_hol2[62] = 150.0
+        ser_h2 = build_ohlc_series_from_arrays("KQ.i@DCE.p", "60m", ts_hol, o_hol, h_hol2, l_hol, c_hol, spec_hol, is_24x7=True)
+
+        sig_const = np.full(n_hol, 0.01, dtype=np.float64)
+        out_h1 = compute_barrier_outcomes(ser_h1, sig_const, direction=1, barrier=BARRIER_SYM_1_1, max_horizon=12)
+        out_h2 = compute_barrier_outcomes(ser_h2, sig_const, direction=1, barrier=BARRIER_SYM_1_1, max_horizon=12)
+        # Bar 60 resolved at step 1 (bar 61), yet `mfe_max_h[60]` reads up to bar 72 -> outcome_end_ts[60] MUST >= close_ts[72]!
+        self.assertEqual(int(out_h1.event_step[60]), 1)
+        self.assertGreaterEqual(int(out_h1.outcome_end_ts[60]), int(ser_h1.close_ts[72]))
+
+        folds_hol = build_calendar_walk_forward_folds(
+            int(ser_h1.close_ts[0]), int(ser_h1.close_ts[-1]) + 1, n_folds=2, min_train_fraction=0.40, embargo_bars=24, tf_seconds=3600
+        )
+        # Place fold boundary right at post-holiday bar 62: bar 60 MUST be purged from `tm` so tampering bar 62 never changes `mfe_max_h[tm]`!
+        from quant_lib.self_learner.data_guard import CalendarFold
+        fold_hol = CalendarFold(
+            fold_id=0,
+            train_start_ts=int(ser_h1.close_ts[0]),
+            train_end_ts=int(ser_h1.open_ts[62]),
+            val_start_ts=int(ser_h1.open_ts[62]),
+            val_end_ts=int(ser_h1.close_ts[-1]) + 1,
+            embargo_sec=0,
+        )
+        tm1, _ = build_fold_masks(ser_h1.close_ts, out_h1.outcome_end_ts, fold_hol)
+        tm2, _ = build_fold_masks(ser_h2.close_ts, out_h2.outcome_end_ts, fold_hol)
+        self.assertFalse(bool(tm1[60]))
+        np.testing.assert_array_equal(tm1, tm2)
+        np.testing.assert_allclose(out_h1.mfe_max_h[tm1], out_h2.mfe_max_h[tm2], atol=0.0, rtol=0.0)
+
+        # 5b) exit_learner `data_end_censored` vs `max_hold`
+        ser_end = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "30m",
+            _wts(2025, 3, 10, 9, 0) + np.arange(5, dtype=np.int64) * 1800,
+            np.full(5, 100.0), np.full(5, 100.5), np.full(5, 99.5), np.full(5, 100.0),
+            spec_hol, is_24x7=True,
+        )
+        r_cens = _simulate_single_trade_exit(ser_end, FrozenEntry(2, 1, 100.0, 90.0, 1.0), mode="wide_trail", trail_k_sigma=20.0, max_hold_bars=10)
+        r_full = _simulate_single_trade_exit(ser_end, FrozenEntry(0, 1, 100.0, 90.0, 1.0), mode="wide_trail", trail_k_sigma=20.0, max_hold_bars=2)
+        self.assertEqual(r_cens.exit_reason, "data_end_censored")
+        self.assertEqual(r_full.exit_reason, "max_hold")
+
+    def test_22_v571_mt4_protocol_costs_240m_and_five_iron_red_lines(self) -> None:
+        """[v5.7.1]: Exact MT4 dual-tier costs, 240m MA600/Family E, all 5 Iron Red Lines, H1 floor/H2 600-bar cap, & MT4->Domestic OOB."""
+        # 1) Exact MT4 dual-tier cost specs matching MT4-001 (XAU 0.20/0.35, OIL 0.030/0.050, USDCNH 0.00030/0.00050)
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            db_p = td_p / "mt4_protocol.sqlite3"
+            con = sqlite3.connect(db_p)
+            con.execute(
+                "CREATE TABLE canonical_bars (symbol TEXT, timeframe TEXT, bar_time_server_epoch INTEGER, "
+                "open REAL, high REAL, low REAL, close REAL, is_closed INTEGER)"
+            )
+            # Generate continuous synthetic H4 (240m) bars from 2020-07-01 through 2026-06-30 for XAUUSD, OILUSD, USDCNH
+            t_start_20 = int(dt.datetime(2020, 7, 1, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
+            # ~6 years at 4h (~13,140 bars would be heavy; use 12h spacing? No, true 4h for 2020-07..2026-04 -> let's use 1,800 bars?
+            # Need >= 650 bars before 2023-01-01 to verify H2<=600 cap & H1<2021 floor -> use 3,600 4h bars?
+            # Wait: 4h * 3600 = 600 days (~1.6y). Better: build compact exact spans:
+            # - 120 bars in late 2020 (H1)
+            # - 700 bars in 2021-2022 (H2, ending right before 2023-01-01)
+            # - 850 bars in 2023-2024 (H3+C1)
+            # - 120 bars in 2025 (C2+C3)
+            # - 120 bars in 2026 (C4+C5)
+            ts_h1 = MT4_2021_START_UTC - np.arange(120, 0, -1, dtype=np.int64) * 14400
+            ts_h2 = MT4_2023_START_UTC - np.arange(700, 0, -1, dtype=np.int64) * 14400
+            ts_h3c1 = MT4_2023_START_UTC + np.arange(850, dtype=np.int64) * 14400
+            ts_c23 = MT4_2025_START_UTC + np.arange(120, dtype=np.int64) * 14400
+            ts_c45 = MT4_2026_START_UTC + np.arange(120, dtype=np.int64) * 14400
+            ts_all = np.concatenate([ts_h1, ts_h2, ts_h3c1, ts_c23, ts_c45])
+            n_tot = ts_all.size
+
+            for sym, base_px, seed_s in (("XAUUSD", 2000.0, 971), ("OILUSD", 75.0, 972), ("USDCNH", 7.2, 973)):
+                s_tmp = _make_synthetic_series(n=n_tot, tf="240m", code=sym, seed=seed_s, base_price=base_px)
+                con.executemany(
+                    "INSERT INTO canonical_bars VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        (sym, "H4", int(ts_all[i]), float(s_tmp.open[i]), float(s_tmp.high[i]),
+                         float(s_tmp.low[i]), float(s_tmp.close[i]), 1)
+                        for i in range(n_tot)
+                    ],
+                )
+            con.commit()
+            con.close()
+
+            # 1a) Verify exact MT4-001 dual-tier costs + D-69 H2<=600 warmup cap on Stage 0 (H3+C1: 2023..2024)
+            ser_xau = load_mt4_sqlite_series(
+                db_p, "XAUUSD", "240m", eval_start_ts=MT4_2023_START_UTC, eval_end_ts=MT4_2025_START_UTC, warmup_bars=700
+            )
+            ser_oil = load_mt4_sqlite_series(
+                db_p, "OILUSD", "240m", eval_start_ts=MT4_2023_START_UTC, eval_end_ts=MT4_2025_START_UTC, warmup_bars=700
+            )
+            ser_cnh = load_mt4_sqlite_series(
+                db_p, "USDCNH", "240m", eval_start_ts=MT4_2023_START_UTC, eval_end_ts=MT4_2025_START_UTC, warmup_bars=700
+            )
+            self.assertAlmostEqual(ser_xau.cost_spec.roundtrip_cost_price(1.0), 0.20, places=12)
+            self.assertAlmostEqual(ser_xau.cost_spec.roundtrip_cost_price(2.0), 0.35, places=12)
+            self.assertAlmostEqual(ser_oil.cost_spec.roundtrip_cost_price(1.0), 0.030, places=12)
+            self.assertAlmostEqual(ser_oil.cost_spec.roundtrip_cost_price(2.0), 0.050, places=12)
+            self.assertAlmostEqual(ser_cnh.cost_spec.roundtrip_cost_price(1.0), 0.00030, places=12)
+            self.assertAlmostEqual(ser_cnh.cost_spec.roundtrip_cost_price(2.0), 0.00050, places=12)
+            # H2 pre-2023 warmup strictly capped at <= 600 bars even when caller passes warmup_bars=700!
+            self.assertEqual(int(np.sum(~ser_xau.eval_window_mask)), 600)
+            self.assertGreaterEqual(int(ser_xau.open_ts[0]), MT4_2021_START_UTC)
+
+            # 1b) Verify H1 (<2021) SQL floor on Stage 1 (2021..2024): ZERO H1 bars loaded by default!
+            ser_xau_s1 = load_mt4_sqlite_series(
+                db_p, "XAUUSD", "240m", eval_start_ts=MT4_2021_START_UTC, eval_end_ts=MT4_2025_START_UTC, warmup_bars=700
+            )
+            self.assertGreaterEqual(int(ser_xau_s1.open_ts[0]), MT4_2021_START_UTC)
+            self.assertEqual(int(np.sum(~ser_xau_s1.eval_window_mask)), 0)
+
+            # 2) Verify 240m (H4) full MA(3..600) + ALL_FAMILIES feature computation works cleanly!
+            ff_h4 = compute_feature_frame(ser_xau, include_families=ALL_FAMILIES)
+            self.assertEqual(max(ff_h4.ma_pool), 600)
+            self.assertTrue(bool(np.any(ff_h4.valid_mask)))
+
+            # 3) Iron Red Line 1 (C4+C5 2026+ hard-locked even with manifest SHA unless allow_mt4_2026=True!)
+            with self.assertRaises(DataBoundaryViolation):
+                load_mt4_sqlite_series(
+                    db_p, "XAUUSD", "240m",
+                    eval_start_ts=MT4_2025_START_UTC,
+                    eval_end_ts=MT4_2026_START_UTC + 86400 * 30,
+                    frozen_manifest_sha="verified_sha_1234",
+                    allow_mt4_2026=False,
+                )
+
+            # 4) Iron Red Line 4 (C2/C3 2025 requires verified frozen_manifest_sha!)
+            with self.assertRaises(DataBoundaryViolation):
+                load_mt4_sqlite_series(
+                    db_p, "XAUUSD", "240m",
+                    eval_start_ts=MT4_2025_START_UTC,
+                    eval_end_ts=MT4_2026_START_UTC,
+                    frozen_manifest_sha=None,
+                )
+            ser_c23 = load_mt4_sqlite_series(
+                db_p, "XAUUSD", "240m",
+                eval_start_ts=MT4_2025_START_UTC,
+                eval_end_ts=MT4_2026_START_UTC,
+                frozen_manifest_sha="verified_sha_1234",
+            )
+            self.assertLess(int(ser_c23.open_ts[-1]), MT4_2026_START_UTC)
+
+            # 5) Iron Red Line 2 (`USDCNH` strictly forbidden in Step A training — both API & CLI!)
+            with self.assertRaises(DataBoundaryViolation):
+                run_step_a_2025_on_series_dict(
+                    {"XAUUSD": ser_xau, "USDCNH": ser_cnh},
+                    timeframe="240m",
+                    include_families=("A", "B"),
+                    train_start_year=2023,
+                    train_end_year=2024,
+                )
+            with self.assertRaises(DataBoundaryViolation):
+                pipeline_main([
+                    "--mode", "step_a_2025",
+                    "--mt4-sqlite", str(db_p),
+                    "--mt4-symbols", "XAUUSD,USDCNH",
+                    "--eval-start-date", "2021-01-01",
+                    "--eval-end-date", "2024-12-31",
+                    "--timeframes", "240m",
+                    "--data-cutoff", "2024-12-31 23:59:59",
+                    "--out-dir", str(td_p / "bad_cnh"),
+                ])
+
+            # 6) Iron Red Line 3 (Domestic + MT4 anti-mixing — both API & CLI!)
+            dom_p = _make_synthetic_series(n=900, tf="240m", code="DCE.p", seed=974, start_ts=DESIGN_2025_START_TS)
+            with self.assertRaises(DataBoundaryViolation):
+                run_step_a_2025_on_series_dict(
+                    {"DCE.p": dom_p, "XAUUSD": ser_xau},
+                    timeframe="240m",
+                    include_families=("A", "B"),
+                    train_start_year=2023,
+                    train_end_year=2025,
+                )
+            with self.assertRaises(DataBoundaryViolation):
+                pipeline_main([
+                    "--mode", "step_a_2025",
+                    "--train-symbols", "DCE.p",
+                    "--mt4-sqlite", str(db_p),
+                    "--mt4-symbols", "XAUUSD,OILUSD",
+                    "--eval-start-date", "2021-01-01",
+                    "--eval-end-date", "2024-12-31",
+                    "--timeframes", "240m",
+                    "--data-cutoff", "2024-12-31 23:59:59",
+                    "--out-dir", str(td_p / "bad_mix"),
+                ])
+
+            # 7) End-to-End Standalone MT4 Stage 1 Step A (2021..2024, XAUUSD+OILUSD, 240m) -> Reverse OOB on Synthetic Domestic 2025!
+            out_mt4_sa = td_p / "mt4_step_a"
+            rc_sa = pipeline_main([
+                "--mode", "step_a_2025",
+                "--mt4-sqlite", str(db_p),
+                "--mt4-symbols", "XAUUSD,OILUSD",
+                "--eval-start-date", "2021-01-01",
+                "--eval-end-date", "2024-12-31",
+                "--timeframes", "240m",
+                "--families", "A,B",
+                "--backend", "logistic",
+                "--data-cutoff", "2024-12-31 23:59:59",
+                "--out-dir", str(out_mt4_sa),
+            ])
+            self.assertEqual(rc_sa, 0)
+            sa_sum = json.loads((out_mt4_sa / "step_a_summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(sa_sum["market_pool"], "mt4_standalone")
+            self.assertEqual(sa_sum["train_symbols"], ["OILUSD", "XAUUSD"])
+            mpath_mt4 = Path(sa_sum["runs"]["240m__sym_1_1"]["frozen_manifest"])
+            bnd_mt4, _ = load_verified_frozen_bundle(mpath_mt4)
+
+            # Reverse Zero-Shot OOB on synthetic domestic 2025 (DCE.p + INE.sc)
+            dom_sc = _make_synthetic_series(n=900, tf="240m", code="INE.sc", seed=975, start_ts=DESIGN_2025_START_TS)
+            rev_oob = run_zero_shot_oob_on_series_dict(
+                bnd_mt4, {"DCE.p": dom_p, "INE.sc": dom_sc}, n_perms=20, data_cutoff="2025-12-31 23:59:59"
+            )
+            self.assertEqual(rev_oob["eval_symbols"], ["DCE.p", "INE.sc"])
+            self.assertIn("within_symbol_quintile_summary", rev_oob)
+            self.assertEqual(rev_oob["within_symbol_quintile_summary"]["n_symbols_total"], 2)
 
 
 if __name__ == "__main__":

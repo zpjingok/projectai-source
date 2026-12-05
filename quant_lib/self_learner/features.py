@@ -65,6 +65,7 @@ class FeatureFrame:
     valid_mask: np.ndarray       # bool array, shape (N,) -- all features finite & post-warmup
     cost_floor_mask: np.ndarray  # bool array, shape (N,) -- passes dead-water cost & tick floor
     ma_pool: tuple[int, ...]
+    ma60_slope_8: np.ndarray | None = None  # standalone baseline MA60 8-bar slope (decoupled from Family A)
 
     def reflect_features(self, X: np.ndarray | None = None) -> np.ndarray:
         """Apply exact algebraic price-reflection operator R(x) on feature matrix."""
@@ -85,6 +86,7 @@ class FeatureFrame:
             valid_mask=self.valid_mask,
             cost_floor_mask=self.cost_floor_mask,
             ma_pool=self.ma_pool,
+            ma60_slope_8=self.ma60_slope_8,
         )
 
 
@@ -319,10 +321,11 @@ def compute_feature_frame(
 
     # Precompute log-MAs (needed across A, C, D2)
     mas: dict[int, np.ndarray] = {k: _rolling_mean(c, k) for k in pool}
-    # Always ensure MA20 & MA60 exist for cross-family interactions & baseline
-    for req_k in (5, 10, 20, 35, 60):
+    # Always ensure MA5..MA120 exist for cross-family interactions, ribbon order & MA60 baseline
+    for req_k in (5, 10, 20, 35, 60, 120):
         if req_k not in mas:
             mas[req_k] = _rolling_mean(c, req_k)
+    standalone_ma60_slope_8 = (mas[60] - _shift(mas[60], 8)) / (8.0 * sigma)
 
     # -----------------------------------------------------------------------
     # Family A: MA cluster dynamics, slopes, curvatures, fast-slow slope diffs
@@ -377,6 +380,22 @@ def compute_feature_frame(
     ac_cons = np.where(ac_valid, ac_cons, np.nan)
     add("ma_slope_consensus", sl_cons, -1, "A")
     add("ma_accel_consensus", ac_cons, -1, "A")
+
+    # v5.6: 6-line MA ribbon ordering completeness across (5, 10, 20, 35, 60, 120) — exact ODD (< 1e-12)
+    rib_keys = [k for k in (5, 10, 20, 35, 60, 120) if k in mas]
+    if len(rib_keys) >= 3:
+        rib_stack = np.vstack([mas[k] for k in rib_keys])
+        rib_valid = np.all(np.isfinite(rib_stack), axis=0) & np.isfinite(sigma)
+        tol_rib = 1e-9 * np.where(rib_valid, sigma, 1.0)
+        pair_sum = np.zeros(n, dtype=np.float64)
+        n_pairs = 0
+        for idx_a in range(len(rib_keys)):
+            for idx_b in range(idx_a + 1, len(rib_keys)):
+                diff_ab = rib_stack[idx_a] - rib_stack[idx_b]
+                pair_sum += np.where(diff_ab > tol_rib, 1.0, np.where(diff_ab < -tol_rib, -1.0, 0.0))
+                n_pairs += 1
+        rib_order = np.where(rib_valid, pair_sum / float(n_pairs), np.nan)
+        add("ma_ribbon_order", rib_order, -1, "A")
 
     # -----------------------------------------------------------------------
     # Family B: Orthogonal 3-DOF single-bar geometry + continuous body evolution
@@ -832,6 +851,7 @@ def compute_feature_frame(
         valid_mask=valid_mask,
         cost_floor_mask=cost_floor_mask,
         ma_pool=pool,
+        ma60_slope_8=standalone_ma60_slope_8,
     )
 
 

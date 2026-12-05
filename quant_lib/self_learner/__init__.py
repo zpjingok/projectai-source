@@ -1,24 +1,24 @@
-"""Self-Learning Quant Research Engine (v5.5 Architecture — Read-Only Warmup + Family E Macro Vision).
+"""Self-Learning Quant Research Engine (v5.7.1 Architecture — Cross-Market & MT4 Vault-Hardened Final).
 
 Strict design invariants:
 - Pure OHLC causal inputs, log-price geometry scaled by slow robust log volatility.
 - Authorized Read-Only Warmup Prefix (`warmup_bars <= 700`): restores full `MA(3..600)` and
-  macro windows (`W=160/240/480`) across ALL timeframes (`5m..60m`) while physically locking
-  ALL labels, uniqueness weights, walk-forward folds, preprocessor quantiles, and evaluation
-  metrics strictly inside `series.eval_window_mask` (zero pre-eval leakage).
-- Exact algebraic long/short mirror symmetry (< 1e-11) for ALL feature families `A..E` (including
-  log-domain softmax Soft-Mode TPO/POC and dimensionless-tolerance HTF swing stepping) and gross
-  log-space barriers/returns under `P' = anchor^2 / P`, plus exact same-bar long/short cost symmetry.
-- Exact discrete-time competing-risks likelihood with constant predictable per-episode weight
-  and horizon-aligned intercept-enabled timeout residual regression (`newton-cg`, `tol=1e-12`).
-- Zero look-ahead across session-clamped `close_ts`, trading-day-aware signed limit locks,
-  intra-bar sub-bar limit deferral, per-horizon independent cooldown `hold_bars_by_h`,
-  per-symbol causal volatility percentiles, and shared-trading-day circular-shift permutations.
-- Three-stage data isolation (`2025` / `2026 < 2027-01-01` / pinned `data_cutoff`) with
-  SHA256-verified frozen Step A serialization before one-shot Step B 2026 exam.
-- Forward ledger diagnostics strictly read-only on `is_forward=True` records >= `min_freeze_ts`
-  with explicit `open`/`close` timestamp anchor (zero ambiguous fallback).
+  macro windows (`W=160/240/480`) across ALL timeframes while physically locking ALL labels,
+  uniqueness weights, walk-forward folds, preprocessor quantiles, and evaluation metrics
+  strictly inside `series.eval_window_mask` (zero pre-eval leakage).
+- Default Step A training window stays locked at `2025` (Constitution Iron Rule 8) unless
+  explicitly overridden via `train_start_year < 2025` + `allow_pre2025_train=True`; Step A
+  ALWAYS hard-blocks `>= 2026-01-01`.
+- Clock-free research core: circular-shift permutation runs purely on bar-sequence fractional
+  rolling (zero exchange-calendar slicing), `has_price_limits=False` cleanly skips limit-board
+  logic on global markets, and D-75 major-break risk control degrades safely to `(inf, 0)` on
+  unregistered domestic/global symbols.
+- Exact algebraic long/short mirror symmetry (< 1e-11) for ALL feature families `A..E`
+  (including `ma_ribbon_order`, Soft-Mode TPO/POC, and HTF swing stepping), dual backends
+  (`logistic` linear vs `hgb` nonlinear tree), and deterministic paired subsampling.
+- Three-stage verification workflow: Step A (Walk-Forward + SHA256 Freeze) -> Zero-Shot OOB
+  (unseen domestic & global markets + quintile monotonicity) -> One-Shot Step B (2026 exam).
 """
 from __future__ import annotations
 
-__version__ = "5.5.0"
+__version__ = "5.7.1"

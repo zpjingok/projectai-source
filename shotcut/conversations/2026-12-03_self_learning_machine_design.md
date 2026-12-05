@@ -216,7 +216,7 @@ flowchart TD
    - 核实 `live_monitor/state/incubator/*.json` 的 `signal_time` 为 `open_ts`，`ForwardTradeInput` 增加显式 `ts_anchor`（`"open" | "close"`），彻底删除先查开盘再回退收盘的歧义逻辑；重写 `test_12` 强制命中 `bar 80` 并检出 `bar 81` `-5%` 瞬死暴跌。
    - 补齐 `DESIGN_2027_START_TS` 上界锁、必填 `--data-cutoff`（进报告与双 SHA256 冻结清单）、`--barrier / --entry-mode / --eval-horizon / --run-ablation` 开关，并端到端接通 `--mode forward_xray`（配专用只读加载器 `load_forward_diagnostic_series` 与强制 `--min-freeze-date` 锁）。
 7. **2 项精度增强**：
-   - `stats_gate.py` 实装跨品种共享交易日历网格同步循环平移（保持同日宏观冲击共振且不丢失纯日盘品种槽位）；
+   - `stats_gate.py` ~~实装跨品种共享交易日历网格同步循环平移~~ **[已于 v5.6 废弃，详见 7.7：发现周五夜盘被拆伪周六截断漏洞，已彻底删除并回归跨市场无时钟棒序等比例平移]**；
    - `__init__.py`、`features.py`、`labels.py` 如实写明“特征与毛收益全局对数倒数反射精确不变、同棒多空成本相等，实盘固定 RMB tick 成本随价格平方反比变化”。
 - 自动化验收：`tests/test_self_learner.py` 升级为 **13 项真边界反例单测**全绿（含 `hgb` 后端与 7 组消融端到端冒烟）；`e08_backtest/core_v1/tests` 17/17 零回归。仍严格零触碰真实市场行情建模。
 
@@ -260,3 +260,137 @@ flowchart TD
 3. **自动化验收**：
    - `tests/test_self_learner.py` 扩充至 **15 项真边界反例单测**全绿（含 700 根预热零并发/零折偏移隔离、20 列 `Family E` `< 1e-11` 对数镜像对称、`+40σ` 防下溢与等高双顶对称）；
    - 10 组消融套件端到端冒烟与 `e08_backtest/core_v1/tests` 17 项核心回归全部通过。仍严格零触碰真实市场行情建模。
+
+### 7.6 v5.5 终极复验与跨市场四年期收口规范核查（2026-12-04）
+对照《项目宪法 v2》与本地天勤磁盘实况，逐项核查结论如下：
+
+1. **🔴 宪法红线冲突与磁盘实况核查（修改 1 默认 `--train-start-year 2022` 需 ZPJ 亲自拍板）**：
+   - 规范要求默认用 `2022–2025` 四年做 Step A 训练与特征筛选，与宪法铁律 8（`Val_Pre2025` 2016–2024 闭卷只看一次、严禁用于特征/参数筛选）直接冲突。
+   - 磁盘实测 15 品种起始日期：
+     - `60m`：仅 7 个老品种可回溯至 `2021-12`（生猪至 `2021-01`），其余 8 品种起于 `2022-07` 至 `2023-09`，**本地根本无 2016–2021 的 60m 数据**；
+     - `30m`：**13 个品种起于 `2023-12` 至 `2024-12`**（原油仅至 `2024-12-19`），`2022-08` 起仅生猪与中证 1000 两品种，若按 2022 切折前半段将严重双品种偏斜。
+   - 后果：若开放 `2022–2024` 进 Step A 训练，本项目 `30m/60m` 历史闭卷考场将归零（并间接污染 Phase 0 Step 5 的同段闭卷），后续仅剩 `2026` 唯一一次终考及另行采集的外部未入池/外盘零样本考场。
+2. **🔴 已确认的真实代码 Bug（修改 2 实锤，必立刻修复）**：
+   - `stats_gate.py` v5.4/v5.5 的 `day_grid` 用 `(ts + 6*3600) // 86400` 切日，把国内周五 `21:00–23:00` 夜盘拆成独立“伪周六”，与整天白盘对齐截断导致丢信号与夜白盘错配；删掉 `day_grid` 统一回归纯 K 线等比例平移完全正确。
+3. **其余 5 项修改全部成立（零宪法冲突，建议全盘采纳落地）**：
+   - **修改 1（跨市场松绑部分）**：新增 `has_price_limits` 开关、未注册休市表默认返回 `(inf, 0)` 不再抛 `KeyError`、放开 15 品种白名单与外部 OHLC 加载器、新增 `--mode zero_shot_oob`（含五分位单调性检验）。
+   - **修改 3**：`Family A` 增补 6 线顺序排列完整度 `ma_ribbon_order`（无量纲容差 `< 1e-12` 对称）；`FeatureFrame` 独立挂载 `ma60_slope_8` 解耦消融；Step A 支持 `--backend both` 同台跑 `logistic` 与 `hgb` 对比表。
+   - **修改 4**：`QuantileHonestyLayer` 补 `<= 180,000` 成对下采样防 sklearn 20 万行分箱破缺对称；`DiscreteCompetingRisksModel` `logistic` 补 `<= 1,500,000` 展开行配对下采样防大池内存爆炸，并向量化 `_expand_person_period`。
+   - **修改 5**：`5m` 子线加载补预热；`labels.py` 单边止损与超时平仓补齐“父棒前半段成交、后半段跌停封死”子线穿透顺延。
+   - **修改 6 & 7**：`VolatilityOnlyBaseline` 删 `or [0]` 奇特征隐患、全取偶特征；`exit_learner.py` 改有向逆向封板拦截；`load_forward_diagnostic_series` 补 60 根只读预热；补齐 4 个对抗单测至 18 项。
+
+### 7.7 v5.6 跨市场收口定稿验收 + 本地 MT4 SQLite 数据清点与切段方案（2026-12-04 · ZPJ 拍板 `ok`）
+经 ZPJ 确认，全部 7 项技术返修与跨市场升级已落地并升至 **`5.6.0`**（全程零触碰真实市场行情建模，`e08_backtest/core_v1/` 与 `live_monitor/` 零改动）：
+
+1. **7 项落地明细（8 个业务模块全部更新）**：
+   - **`stats_gate.py`（彻底清毒）**：删除 v5.4 的 `day_grid` 按日切块逻辑，统一回归无时钟纯 K 线棒序等比例循环平移 `eval_stat_frac`（兼容全球市场，消除周五夜盘被拆伪周六截断与夜白盘错配）。
+   - **`data_guard.py`（跨市场松绑 + 宪法双锁）**：
+     - `load_guarded_series` 支持配置 `train_start_year`（**默认 `2025`** 守住宪法铁律 8，传 `< 2025` 时必须显式带 `allow_pre2025_train=True` 才放行，否则抛 `DataBoundaryViolation`；Step A 永远硬拦 `>= 2026-01-01`）；
+     - `detect_limit_lock_dir` 与 `build_ohlc_series_from_arrays` 新增 `has_price_limits` 开关（外盘默认 `False`，直接跳过国内涨跌停板判定）；
+     - `compute_bars_and_ts_to_major_break` 对未注册国内外品种降级返回 `(inf, 0)`，不再抛 `KeyError` 阻断；
+     - `load_cost_specs` 移除 15 品种硬截断，新增 `get_or_build_cost_spec` 支持未入池国内品种保守兜底；
+     - 新增通用外部行情加载器 `load_external_ohlc_series`（CSV/Parquet）与本地 MT4 只读加载器 `load_mt4_sqlite_series`（直读 `canonical_bars` 且硬滤 `is_closed = 1`，内置 `MT4-001` 经核验的每品种默认跳动 `XAUUSD=0.10 / OILUSD=0.015 / USDCNH=0.00015`，并在 SQL 查询层施加 `bar_time_server_epoch < eval_end_ts` 硬件日期锁配合 UTC 日期解析，杜绝 `D-69` 跨弹匣 8 小时泄漏）；
+     - `load_forward_diagnostic_series` 增补 `warmup_bars=60` 只读预热前缀。
+   - **`features.py`**：`Family A` 增补 6 线顺排完整度 `ma_ribbon_order`（`5/10/20/35/60/120` 共 15 对有序对净比例，无量纲容差 `1e-9 * sigma`，对数反射 `< 1e-12`）；`FeatureFrame` 独立挂载 `ma60_slope_8` 解耦单族消融。
+   - **`labels.py` & `pipeline.py`**：单边止损 `hit_sl` 与超时平仓 `ec == 0` 全部补齐 `5m` 子线穿透（`_inspect_subbar_sl_touch`、`_is_subbar_close_adversely_locked`），抓出“父棒 `H > L` 前半段成交、后半段跌停/涨停封死”并顺延至开板棒结算；`5m` 子线加载补 `>= 120` 根预热防首日封板参考价漂移。
+   - **`models.py`**：`_expand_person_period` 改 `np.repeat` 全向量化；补全双后端确定性成对下采样上限（`hgb <= 180,000` 展开行、`logistic <= 1,500,000` 展开行、`QuantileHonestyLayer <= 90,000` 对即 `180,000` 行，严格低于 sklearn 20 万行分箱破缺对称线并防大池爆内存）；`VolatilityOnlyBaseline` 删除 `or [0]` 奇特征回退隐患，严格全取偶特征（空池时降级常基准率）。
+   - **`exit_learner.py`**：跳空穿损封板顺延由无向 `locked[j]` 改为有向逆向封板 `lock_dir[j] == -d`。
+   - **`pipeline.py`**：Step A 默认 `--backend both` 同折并排输出线性模型（`logistic`）与深度 3 树模型（`hgb`）及 `logistic_vs_hgb_comparison`；新增 `--mode zero_shot_oob`（支持未入池国内品种、外部 CSV/Parquet、本地 MT4 SQLite，零重训输出覆盖率 `track_a_coverage` 与对称得分 `s_sym` 五分位单调性 `spearman_rho` / `q5_minus_q1_long_spread`）。
+2. **自动化验收**：
+   - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **18 项纯合成对抗单测**（新增 `test_16` 六线顺排与独立 MA60、`test_17` 父棒盘中封板子线穿透与有向离场、`test_18` 2022–2025 双后端 + 零样本外盘 CSV/MT4 SQLite 硬件锁 + 9.5 万对分位对称；更新 `test_05 / test_06 / test_09`），全部通过；
+   - `e08_backtest/core_v1/tests` 17 项核心单测全绿零回归。
+3. **本地 MT4 SQLite 元数据实况清点（仅查品种/周期/棒数/起止日期，零查看行情价格，不消耗 `MT4_Look`）**：
+   - 数据源：`market-data/curated/mt4/live-bars/closed_bars.sqlite3`（378.83 MB，表 `canonical_bars`，条件 `is_closed = 1`；根目录 `mt4/closed_bars.sqlite3` 为 0 字节空壳）。
+   - **品种数仅 3 个，但单品种棒数远大于国内单年**：
+
+| 品种 | 角色定位 | 5 分钟 (`M5`) | 10 分钟 (`10m`) | 15 分钟 (`M15`) | 30 分钟 (`M30`) | 1 小时 (`H1`) | 4 小时 (`H4`) | 日线 (`D1`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`OILUSD`（原油）** | 趋势肥尾可用 | 167,741<br>`2024-07-17..2026-12-04` | 84,243<br>`2024-07-17..2026-12-04` | 66,853<br>`2024-02-05..2026-12-04` | 65,141<br>`2021-02-05..2026-12-04` | 34,689<br>`2020-11-30..2026-12-04` | 10,800<br>`2019-07-31..2026-12-04` | 3,154<br>`2014-06-10..2026-12-03` |
+| **`XAUUSD`（黄金）** | 趋势肥尾可用 | 165,916<br>`2024-07-23..2026-12-04` | 83,269<br>`2024-07-23..2026-12-04` | 66,846<br>`2024-02-02..2026-12-04` | 66,191<br>`2021-04-26..2026-12-04` | 35,466<br>`2020-11-30..2026-12-04` | 10,808<br>`2019-12-06..2026-12-04` | 3,530<br>`2013-06-03..2026-12-03` |
+| **`USDCNH`（离岸人民币）** | **禁混趋势训练**<br>仅作震荡探针 | 122,672<br>`2024-08-01..2026-12-04` | 61,862<br>`2024-08-01..2026-12-04` | 63,421<br>`2024-02-16..2026-12-04` | 66,231<br>`2021-04-07..2026-12-04` | 35,982<br>`2020-12-22..2026-12-04` | 11,131<br>`2019-12-27..2026-12-04` | 3,462<br>`2015-10-11..2026-12-03` |
+
+   - **既有 `D-69` 8 格弹匣封存实况**（见 `e08_backtest/runs/mt4_runs/MT4_RUN_REGISTRY.md`）：
+     - **已开启复用段（`Look=11`）**：`H3`（`2023-01-01 ~ 2024-06-30`）+ `C1`（`2024-07-01 ~ 2024-12-31`），合计完整 2 年（`30m/60m` 完整，`<=600` 根 `H2` 末尾仅作均线预热）。
+     - **仍完全封存未看（`Look=0`）**：`H1`（`<=2020`）、`H2`（`2021–2022`）、`C2`（`2025 上半年`）、`C3`（`2025 下半年`）、`C4`（`2026 上半年`）、`C5`（`2026 下半年`）。
+   - **MT4 拆 3 段纳入本次研究的规范建议与三条硬红线**：
+     1. **直接贴合现有弹匣拆 3 段**：① **研究/零样本初验段**：直接复用已开启的 `H3+C1`（`2023–2024`，零消耗新弹匣；若后续确需 4 年跨度，再经 ZPJ 授权决定是否解锁 `H2` `2021–2022`）；② **样本外验证段**：锁定 `C2+C3`（`2025` 全年，未开封）；③ **终考段**：锁定 `C4+C5`（`2026` 全年，未开封）。
+     2. **严禁与国内 15 品种混池拟合**：外盘有效趋势品种只有黄金与原油 2 个，单品种棒数反而是国内单年的 2–4 倍，若直接混进国内训练集会把模型彻底带偏成“黄金原油专属模型”。正确用法是**国内 15 品种独立训出冻结包 → 零重训直接跨市场盲考黄金+原油已开启段**，或反之在黄金+原油上独立训完再互验。
+     3. **`USDCNH` 严禁进趋势训练集**：政策干预与均值回归微结构在 `MT4-001~007` 已反复证伪（拖累净 R 且将杠杆推至 25x–40x），仅作独立震荡/覆盖率压力探针。
+
+### 7.8 v5.6.1 扩数防呆补丁 + 外盘金库日期硬锁验收（2026-12-05 · ZPJ 拍板先打补丁、暂缓实盘/真实行情试跑）
+经外部复验放行后，本地逐行复核其 4 项扩数防呆建议并纠偏落地为 **`5.6.1`**（仍严格保持**零真实市场训练/回测**，`Val_Look=0`、`MT4_Look` 零新增，`e08_backtest/core_v1/` 与 `live_monitor/` 零改动）：
+
+1. **5 项加固明细**：
+   - **补丁 1（训练池隔离 + 精确板块匹配）**：
+     - `pipeline.py` 新增 `--train-symbols` 参数；未传入时 `step_a_2025` 严格默认只取 15 个标准品种 `UNIVERSE_INSTRUMENTS`，彻底杜绝向 `cost_table.json` 添加盲测新品种（如 `CZCE.AP`）时意外污染训练集；
+     - `data_guard.py` 新增 `_safe_symbol_sector`（优先读费用表显式 `sector`，否则精确查表/仅去合约数字后缀，兜底 `"Unknown_Domestic"`），绕开冻结核心 `core_v1/data.py:124` 的前缀匹配串类隐患（`DCE.pp` 聚丙烯、`DCE.pg` 液化气不再误归入 `DCE.p` 棕榈油油脂板块）。
+   - **补丁 2（晚上市/低预热可观测性，不做二次截断）**：
+     - 核验确认 `features.py:836` 的 `valid_mask` 已自动过滤未预热完成的 `NaN` 棒，因此拒绝外部建议的二次截断 `eval_window_mask`（避免白丢晚上市新品种如 `GFEX.lc` 的有效样本）；
+     - `data_guard.py` 在 `load_guarded_series` 发现预热不足或首根晚于目标起始日 >14 天时发明确 `UserWarning`；`pipeline.py` 在报告写入 `train_symbols`、`actual_min_open_ts_per_symbol`、`actual_max_open_ts_per_symbol` 与逐品种起止日期表 `actual_eval_span_per_symbol`。
+   - **补丁 3（外盘多周期文件过滤 + 自适应跳价）**：
+     - `data_guard.py` 新增 `parse_external_file_symbol_and_tf` 与 `infer_external_cost_defaults`；`pipeline.py` 扫描 `--external-ohlc-dir` 时按目标周期后缀过滤（如 60m 自动跳过 `_15m`/`_30m` 并剥离 `_60m`/`_H1` 还原品种名），未指定 `--external-tick` 时先查 `MT4_DEFAULT_SPECS` 再按中位价位自适应（`<20` 取 `0.0001`、`<500` 取 `0.01`、`>=500` 取 `0.10`），避免外汇品种误触死水成本屏蔽。
+   - **补丁 4（树模型行数闭环锁 + 离场收盘涨跌停顺延）**：
+     - `models.py` 在 `DiscreteCompetingRisksModel.fit_mirrored` 增加 `while` 闭环收缩，即使存活步长高度偏态也 100% 保证 `hgb` 展开行数 `<= 180,000`（严格低于 sklearn 20 万行分箱对称破缺线，实测镜像误差 `0.0`）；
+     - `exit_learner.py` 为 `horizon_close`、`d75_pre_break_flat` 与 `max_hold` 收盘平仓统一补齐逆向封板（`lock_dir == -d`）顺延至开板开盘并扣 `2 tick` 滑点，顺向封板仍立即成交，与 `labels.py` 完全对齐。
+   - **新增硬防线（外盘 `D-69` 金库起止日期强锁）**：
+     - `data_guard.py`（`load_mt4_sqlite_series`）与 `pipeline.py`（`--mt4-sqlite`）默认强制要求同时传入 `eval_start_ts`/`eval_end_ts`（CLI 对应 `--eval-start-date` 与 `--eval-end-date`，且结束必须晚于起始），否则直接抛 `DataBoundaryViolation` 拒跑（需显式 `--allow-unbounded-mt4` 才可解除），永久杜绝忘填日期误烧 6 格封存弹匣。
+2. **自动化验收**：
+   - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **20 项纯合成对抗单测**（新增 `test_19` 扩数隔离/板块防串类/外盘过滤与汇率跳价/MT4 日期硬锁、`test_20` 偏态步长闭环行数锁与离场三类收盘封板顺延），`90.495s` 全通过（`OK`）；
+   - `e08_backtest/core_v1/tests` 17 项公共核心单测 `70.089s` 全绿零回归。
+3. **后续随时调整研究数据范围的操作口径（零改代码）**：
+   - **改年份**：命令行调 `--train-start-year`（`2015..2025` 任意年，早于 2025 需附 `--allow-pre2025-train`）；老品种历史数据建议比目标起始年再往前多下约半年作 700 根均线预热垫子。
+   - **加减合约指数品种**：`e08_backtest/core_v1/data.py:load_bars` 本身无 15 品种白名单限制（单品种支持至 50 万根），新下载的 `KQ.i@交易所.品种` 放进 `market-data/curated/tianqin/<品种>/<周期>/` 后，直接通过 `--train-symbols` 指定训练名单、通过 `--eval-symbols` 指定盲测名单即可。
+   - **唯一需手工补的一处**：新加国内品种时，在 `e08_backtest/runs/2026-11-11_77_cost_table_claude/cost_table.json` 补 1 行真实 `tick_size`、`fee_intraday_ticks`（及可选 `sector`），防止落回 `tick=1.0, fee=1.0` 兜底值；若同步下好 `5m` 序列，系统会自动挂载做母棒内双触及与盘中封板穿透。
+   - **当前状态**：代码冻结待命，等 ZPJ 敲定最终研究数据范围（品种池、起始年份、外盘切段）并补齐历史数据后，再预登记运行编号启动首轮实测。
+
+### 7.9 v5.7.0 盲测前终极加固验收（融合 Codex 审查 5 项高危反例 · 2026-12-05 · ZPJ `A GO`）
+针对 Codex 审查独立暴露的 5 项高危逻辑漏洞与零假设假显著反例，已在 `v5.6.1` 基础上一次性补齐全部增量并升级至 **`5.7.0`**（全程保持**零真实市场训练/回测**，`Val_Look=0`、`MT4_Look` 零新增，`e08_backtest/core_v1/` 与 `live_monitor/` 零改动）：
+
+1. **核心改动明细（6 个文件：`__init__.py / labels.py / stats_gate.py / models.py / exit_learner.py / pipeline.py`）**：
+   - **修改 1（四重数据边界与品种互斥双锁）**：
+     - `pipeline.py`：`run_step_a_2025_on_series_dict` 入口级硬校验 `actual_min_open_ts >= req_min_ts` 且 `actual_max_open_ts < DESIGN_2026_START_TS`（防 Python 直调绕过加载器）；
+     - `run_zero_shot_oob_on_series_dict` 入口级硬校验 `set(codes) & set(bundle.codes)` 必须为空，严禁训练内品种重入零样本盲测；
+     - 新增 `_parse_cutoff_utc_excl`，强制用 `--data-cutoff` 对 `--external-ohlc-dir` 和 `--mt4-sqlite` 施加 `min(ev_end_utc, cutoff_utc_excl)` 上界钳制，同时**完整保留 `v5.6.1` 的 MT4 强制显式起止日期硬锁**（双重防呆：既防忘填日期烧毁 `H1/H2/C2~C5`，又防日期超过 `--data-cutoff`）。
+   - **修改 2（`next_open` 严格收盘因果打分 + 单边成交物理分离 + 保守隔夜费）**：
+     - `labels.py`：手续费改取 `max(日内, 隔夜)` 保守上界；新增 `BarrierOutcomeTable.exante_cost_1t_sigma`，一律在棒 `i` 收盘时刻仅用 `c[i]` 和 `sigma_log[i]` 计算（提前于 `next_open` 次棒检查写入，100% 消除偷看 `o[i+1]`）；
+     - `pipeline.py`：新增 `_build_decision_elig_mask`（仅用棒 `t` 收盘已知信息）与 `_filter_exec_signals`（按方向单边检查 `lo.fillable` / `so.fillable`，拒单记 `0`，绝不因空头跌停拒单连坐抹除同棒多头亏损单）；`_fit_models_on_pool` 与 `_score_symbols_with_fitted` 统一用 `exante_cost_1t_sigma` 算期望净收益并同时输出原始决策 `raw_track_*` 与成交信号 `track_*`；
+     - `stats_gate.py`：`evaluate_matched_volatility_stratification` 补非空有限值过滤，避免单边封板棒反手收益为空时产生告警。
+   - **修改 3（统计门禁三大零假设反例根治）**：
+     - `stats_gate.py`：`synchronized_circular_shift_test` 彻底移除引发“固定删除原序列开头信号、稀疏品种全置换退群报 `p=0.001`”的 `keep[k:k+m]=False` 非对称挖洞，改为限制步长 `k` 避开原点邻域 `[lo_k, hi_k]`，保证所有置换下每品种激活数与参与均值品种集合 100% 恒定；
+     - `pipeline.py`：`_compute_symmetric_quintile_monotonicity` 对样本 `<25`、去重分数 `<5` 或任一分位桶空桶一律标 `valid=False` 返回 `None`（严禁空桶填 `0.0` 造假相关），且对常值桶均值直接返 `spearman_rho=None` 消除告警；
+     - `run_zero_shot_oob_on_series_dict` 主指标改为逐品种内部五分位等权汇总 `within_symbol_quintile_summary`（附 `per_symbol_quintiles`），跨市场合并结果退为辅对照 `pooled_quintile_diagnostic`，免疫跨市场辛普森悖论。
+   - **修改 4（跳空穿损经验赔付零参数校准）**：
+     - `models.py`：`DiscreteCompetingRisksModel` 与 `FixedHorizonThreeClassModel` 在成对镜像训练池内自动统计加权实际止盈/止损赔付均值（`realized_tp_mult_by_h_` / `realized_sl_mult_by_h_`，单侧命中 `<20` 时回退名义倍数），预测净期望改用 `max(nominal, realized)` 代入公式；零新增自由参数且 100% 保持 `< 1e-10` 镜像对称。
+   - **修改 5（跨长假 `outcome_end_ts` 防越界 + 离场末端截断标记）**：
+     - `labels.py`：`outcome_end_ts[i]` 纳入 `full_h_bar`（`mfe_max_h/mae_max_h/time_disc_u` 实际读到的满期棒），彻底封死早结单跨 10 天长假后 `mfe_max_h` 读入验证期的跨折泄漏；
+     - `exit_learner.py`：当 `entry.bar_idx + max_hold_bars >= n` 且未触发止盈止损时记为 `"data_end_censored"`（区分真正满持仓 `"max_hold"`）。
+2. **反过度设计边界（锁定）**：
+   - 一期继续用无换月缺口的连续指数 `KQ.i@` 研究纯裸 K 方向规律；主力合约换月映射与多品种共享资金池并发回测明确延后至三期。
+3. **自动化验收**：
+   - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **21 项纯合成对抗单测**（新增 `test_21_v57_codex_adversarial_regression_suite`，逐项锁定全部 5 类 Codex 反例），`97.773s` 全部通过（`OK`）；
+   - `e08_backtest/core_v1/tests` 17 项核心单测 `44.868s` 全绿零回归；
+   - 当前版本 `5.7.0` 冻结待命，等 ZPJ 补齐历史/新品种数据并确定最终数据范围后正式开启首轮实测。
+
+### 7.10 v5.7.1 MT4 外盘分周期切段协议归档与五条红线硬件锁验收（2026-12-05 · ZPJ `A GO`）
+经 ZPJ 确认，已将《MT4 外盘（黄金/原油）分周期切段开放方案与跨市场互验协议》的 4 项代码前置与 5 条不可逾越执行红线全部硬件化写入 **`5.7.1`**（仍严格保持**零真实市场训练/回测**，`Val_Look=0`、`MT4_Look` 零新增，`e08_backtest/core_v1/` 与 `live_monitor/` 零改动）：
+
+1. **4 项代码前置与 5 条红线硬件化明细（`__init__.py / data_guard.py / pipeline.py`）**：
+   - **精准对齐 `MT4-001` 双档成本**：`InstrumentCostSpec` 新增 `primary_roundtrip_price` 与 `stress_roundtrip_price`，`MT4_DEFAULT_SPECS` 精确对齐 `XAUUSD (0.20 / 0.35)`、`OILUSD (0.030 / 0.050)`、`USDCNH (0.00030 / 0.00050)`（修正原版少算 9%–13% 严苛成本的问题；国内期货继续走原有手续费+滑点公式）。
+   - **注册 `240m`（`H4`）全量均线池**：`MA_POOLS_BY_TF` 增补 `"240m": FULL_MA_POOL`，打通 4 小时全族 `MA(3..600)` 与 `Family E`。
+   - **五条铁律红线全部硬件落锁**：
+     1. **`C4+C5`（`2026+`）SQL 层死锁**：`load_mt4_sqlite_series` 硬阻断 `eval_end_ts > 2026-01-01 UTC`，须同时显式传入 `allow_mt4_2026=True` 与经核验的 `frozen_manifest_sha` 才可解除；
+     2. **`USDCNH` 禁训黑名单**：`run_step_a_2025_on_series_dict` 与 CLI `--mode step_a_2025` 入口级硬拦截 `USDCNH`（仅允在 `H3+C1` 作零样本震荡探针）；
+     3. **内外盘禁混池拟合**：`run_step_a_2025_on_series_dict` 禁止同一训练池混入国内品种与 MT4 品种；CLI `--train-symbols` 与 `--mt4-sqlite` 物理互斥；
+     4. **开 `C2/C3`（`2025`）必验冻结清单**：`load_mt4_sqlite_series` 访问 `> 2025-01-01 UTC` 时无有效 `frozen_manifest_sha` 直接抛 `DataBoundaryViolation`；CLI `zero_shot_oob` 自动传递已验 `msha` 并挂载可选 MT4 `5m` 子棒精算；
+     5. **`D-69` 历史预热防越界**：`H3+C1`（`2023–2024`）自动将 `H2` 预热上限钳死在 `<= 600` 根；Stage 1（`2021–2024`）在 SQL 查询层硬设 `bar_time_server_epoch >= 2021-01-01 UTC`，默认零触碰封存的 `H1`（`<=2020`），由 2021 开头内部自然预热（除非显式 `--allow-h1-warmup`）。
+   - **外盘独立训练入口（Step 1 就绪）**：`--mode step_a_2025` 新增 `--mt4-sqlite / --mt4-symbols / --eval-start-date / --eval-end-date`（默认硬封 `< 2025-01-01 UTC`；若未来小周期过关需扩 `C2`，须显式 `--allow-mt4-c2-train` 且仍硬封 `< 2025-07-01 UTC` 绝不碰 `C3~C5`），并支持外盘 `5m` 子棒自动挂载。
+2. **归档后的 MT4 四步递进开放协议（含纠偏后口径）**：
+   - **第 0 步（0 新增弹匣）**：国内 2025 Step A 冻结算子 `Dom25_Frozen` $\to$ 零样本盲考已开封的 **MT4 `H3+C1`（`2023-01-01 ~ 2024-12-31`，预热 `<= 600` 根，`XAUUSD + OILUSD`）**，另单跑 `USDCNH` 震荡压力探针。
+   - **第 1 步（经 ZPJ 单独放行并登记 `MT4-012+` 解锁 `H2`；`H1/C2~C5` 保持 0 查看）**：在 `XAUUSD + OILUSD` 的 **`H2+H3+C1`（`2021–2024`，4 年 4 折，`30m/60m/240m`）** 独立训出 `MT4_21_24_Frozen` $\to$ 零消耗反向盲考国内 `2025`（15 品种）+ `USDCNH (H3+C1)`。
+   - **第 2 步（0 新增弹匣）**：小周期独立成本生死筛——`15m` 用 `H3末段+C1`（`2024-02..12`），`5m/10m` 仅用 `C1`（`2024-07..12`）；仅当 `5m/10m` 扣**严苛成本（`0.35 / 0.050`）**后折外净收益 `> 0` 且非死水棒占比 `>= 25%` 才准申请并入 `C2`，否则永久降级为 `30m/60m` 盘中子棒裁决层。
+   - **第 3 步（条件解锁 `C2+C3` 2025 初考；不回头调参）**：须同时满足 4 条硬门槛（主评 `0.20/0.030` 金油双正且严苛组合均正、同波动率分层 `all_main_strata_pass`、品种内五分位 `Q5-Q1 > 0` 且 `Spearman rho >= 0.60`、已有 `SHA256` 冻结清单），初考过关要求置换 `BH-FDR q < 0.05` 且主评为正；折戟即淘汰严禁重刷。
+   - **`C4+C5`（`2026`）终考保险箱**：在一期入场 + 二期动态出场全部定型并签署最终唯一 `SHA256` 前绝对死锁。
+3. **自动化验收**：
+   - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **22 项纯合成对抗单测**（新增 `test_22_v571_mt4_protocol_costs_240m_and_five_iron_red_lines`，全覆盖双档成本、`240m`、5 条铁律红线、`H1` 下界与 `H2<=600` 暖机帽、以及 MT4 `2021–2024` 独立训 $\to$ 反向盲考国内 2025 闭环），`119.283s` 全绿（`OK`）；
+   - `e08_backtest/core_v1/tests` 17 项公共核心单测 `43.929s` 全绿零回归；
+   - 当前版本 `5.7.1` 冻结待命，等 ZPJ 补齐国内老品种历史与新品种数据后按第 0 步启动首轮实测。

@@ -71,7 +71,11 @@ def _simulate_single_trade_exit(
     """Strictly causal bar-by-bar exit simulator with limit-lock deferral & clamped trailing stop."""
     n = series.n
     o, h, l, c = series.open, series.high, series.low, series.close
-    locked = series.is_limit_lock
+    lock_dir = (
+        series.limit_lock_dir
+        if series.limit_lock_dir is not None
+        else np.zeros(n, dtype=np.int8)
+    )
     tick = series.cost_spec.tick
     d = entry.direction
     ep = entry.entry_price
@@ -90,15 +94,27 @@ def _simulate_single_trade_exit(
     exit_price = float(c[exit_idx])
     reason = "max_hold"
     trail_moved = False
+    exited_in_loop = False
+
+    def _apply_close_limit_deferral(idx_now: int, close_px: float, base_reason: str) -> tuple[int, float, str]:
+        """Defer close-of-bar exits when bar closes adversely limit-locked (`lock_dir == -d`), matching `labels.py`."""
+        if int(lock_dir[idx_now]) == -d:
+            k_un = idx_now + 1
+            while k_un < n and int(lock_dir[k_un]) == -d:
+                k_un += 1
+            e_idx = min(n - 1, k_un)
+            e_px = max(tick, float(o[e_idx]) - d * 2.0 * tick)
+            return e_idx, e_px, f"{base_reason}_limit_deferred"
+        return idx_now, close_px, base_reason
 
     for j in range(entry.bar_idx + 1, end_limit + 1):
         oj, hj, lj, cj = float(o[j]), float(h[j]), float(l[j]), float(c[j])
 
-        # 1) Open gap past active stop FIRST
+        # 1) Open gap past active stop FIRST (v5.6: directional adverse limit lock `lock_dir == -d`)
         if (d == 1 and oj <= active_sl) or (d == -1 and oj >= active_sl):
-            if locked[j]:
+            if int(lock_dir[j]) == -d:
                 k_un = j + 1
-                while k_un < n and locked[k_un]:
+                while k_un < n and int(lock_dir[k_un]) == -d:
                     k_un += 1
                 exit_idx = min(n - 1, k_un)
                 exit_price = max(tick, float(o[exit_idx]) - d * 2.0 * tick)
@@ -108,6 +124,7 @@ def _simulate_single_trade_exit(
                 exit_price = oj
                 reason = "sl_gap"
             mae_r = max(mae_r, d * (ep - exit_price) / risk)
+            exited_in_loop = True
             break
 
         # 2) Open gap past fixed TP
@@ -116,6 +133,7 @@ def _simulate_single_trade_exit(
             exit_price = oj
             reason = "tp_gap"
             mfe_r = max(mfe_r, d * (exit_price - ep) / risk)
+            exited_in_loop = True
             break
 
         # 3) Intra-bar stop / TP (worst-case stop priority on dual touch)
@@ -127,12 +145,14 @@ def _simulate_single_trade_exit(
             exit_price = active_sl
             reason = "sl_trail" if trail_moved else "sl_initial"
             mae_r = max(mae_r, d * (ep - (lj if d == 1 else hj)) / risk)
+            exited_in_loop = True
             break
         if hit_tp:
             exit_idx = j
             exit_price = float(tp_price)
             reason = "tp_hit"
             mfe_r = max(mfe_r, d * (exit_price - ep) / risk)
+            exited_in_loop = True
             break
 
         if d == 1:
@@ -144,19 +164,19 @@ def _simulate_single_trade_exit(
             mfe_r = max(mfe_r, (ep - lj) / risk)
             mae_r = max(mae_r, (hj - ep) / risk)
 
-        # 4) Close-of-bar policies
+        # 4) Close-of-bar policies (v5.6.1: adverse limit-lock deferral aligned with `labels.py`)
         if mode == "fixed_horizon" and (j - entry.bar_idx) >= max_hold_bars:
-            exit_idx = j
-            exit_price = cj
-            reason = "horizon_close"
+            exit_idx, exit_price, reason = _apply_close_limit_deferral(j, cj, "horizon_close")
+            mae_r = max(mae_r, d * (ep - exit_price) / risk)
+            exited_in_loop = True
             break
 
         if flat_unprotected_before_break and bars_to_break is not None:
             unrealized_r = d * (cj - ep) / risk
             if bars_to_break[j] < 1.0 and unrealized_r < 0.5:
-                exit_idx = j
-                exit_price = cj
-                reason = "d75_pre_break_flat"
+                exit_idx, exit_price, reason = _apply_close_limit_deferral(j, cj, "d75_pre_break_flat")
+                mae_r = max(mae_r, d * (ep - exit_price) / risk)
+                exited_in_loop = True
                 break
 
         # Trailing stop update (strictly clamped on stop side of current close cj!)
@@ -172,6 +192,11 @@ def _simulate_single_trade_exit(
                 if cand_sl < active_sl:
                     active_sl = cand_sl
                     trail_moved = True
+
+    if not exited_in_loop:
+        base_end_reason = "data_end_censored" if (entry.bar_idx + max_hold_bars >= n) else "max_hold"
+        exit_idx, exit_price, reason = _apply_close_limit_deferral(end_limit, float(c[end_limit]), base_end_reason)
+        mae_r = max(mae_r, d * (ep - exit_price) / risk)
 
     gross_r = d * (exit_price - ep) / risk
     net_1t = gross_r - cost_1t / risk

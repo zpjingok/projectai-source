@@ -57,7 +57,8 @@ class BarrierOutcomeTable:
     fillable: np.ndarray
     entry_price: np.ndarray
     sigma_log: np.ndarray
-    cost_1t_sigma: np.ndarray          # per-bar exact friction (cost_1t_price / ep) / sigma_log
+    cost_1t_sigma: np.ndarray          # per-bar exact realized friction (cost_1t_price / ep) / sigma_log
+    exante_cost_1t_sigma: np.ndarray   # strictly bar-i close-known friction (cost_1t_price / c[i]) / sigma_log
     signal_bar_consumed: np.ndarray
     kinetic_slip_price: np.ndarray
 
@@ -268,14 +269,17 @@ def compute_barrier_outcomes(
     )
     sig = np.asarray(robust_vol_log, dtype=np.float64)
 
-    cost_1t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0)
-    cost_2t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=2.0)
-    cost_3t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=3.0)
+    # v5.7: Use conservative max(intraday, overnight) fee so multi-bar overnight holds never understate fee
+    use_overnight_fee = bool(series.cost_spec.fee_overnight_ticks > series.cost_spec.fee_intraday_ticks)
+    cost_1t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0, overnight=use_overnight_fee)
+    cost_2t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=2.0, overnight=use_overnight_fee)
+    cost_3t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=3.0, overnight=use_overnight_fee)
     cost_kin_p = _compute_kinetic_slippage_price(series, direction=direction)
 
     fillable = np.zeros(n, dtype=bool)
     entry_price = np.full(n, np.nan, dtype=np.float64)
     cost_1t_sig = np.full(n, np.nan, dtype=np.float64)
+    exante_c1_sig = np.full(n, np.nan, dtype=np.float64)
     signal_consumed = np.full(n, np.nan, dtype=np.float64)
 
     event_code = np.zeros(n, dtype=np.int8)
@@ -314,10 +318,74 @@ def compute_barrier_outcomes(
         while k_un < n and int(lock_dir[k_un]) == -direction:
             k_un += 1
         if k_un < n:
+            if sub_series is not None:
+                lo_u = int(np.searchsorted(sub_series.open_ts, int(series.open_ts[k_un]), side="left"))
+                hi_u = int(np.searchsorted(sub_series.open_ts, int(series.close_ts[k_un]), side="left"))
+                sub_ld_u = (
+                    sub_series.limit_lock_dir
+                    if sub_series.limit_lock_dir is not None
+                    else np.zeros(sub_series.n, dtype=np.int8)
+                )
+                if lo_u < hi_u and int(sub_ld_u[lo_u]) == -direction:
+                    for k2 in range(lo_u + 1, hi_u):
+                        if int(sub_ld_u[k2]) != -direction:
+                            fp = float(sub_series.open[k2]) - direction * limit_lock_penalty_ticks * series.cost_spec.tick
+                            return max(series.cost_spec.tick, fp), k_un
+                    # Entire k_un sub-bars locked adversely -> keep deferring past k_un!
+                    return _defer_limit_exit(k_un, fallback_p)
             fp = float(o[k_un]) - direction * limit_lock_penalty_ticks * series.cost_spec.tick
             return max(series.cost_spec.tick, fp), k_un
         fp = fallback_p - direction * limit_lock_penalty_ticks * series.cost_spec.tick
         return max(series.cost_spec.tick, fp), min(n - 1, j_start)
+
+    def _inspect_subbar_sl_touch(j_bar: int, sl_target: float) -> tuple[float, int, bool]:
+        """v5.6: Penetrate parent bar `j_bar` (where H > L so parent lock_dir == 0) via sub-bars
+        to catch mid-bar adverse limit-down/up locks on single-sided `hit_sl`."""
+        assert sub_series is not None
+        lo_s = int(np.searchsorted(sub_series.open_ts, int(series.open_ts[j_bar]), side="left"))
+        hi_s = int(np.searchsorted(sub_series.open_ts, int(series.close_ts[j_bar]), side="left"))
+        if hi_s <= lo_s:
+            return sl_target, j_bar, False
+        sub_ld_arr = (
+            sub_series.limit_lock_dir
+            if sub_series.limit_lock_dir is not None
+            else np.zeros(sub_series.n, dtype=np.int8)
+        )
+        sub_tick = sub_series.cost_spec.tick
+        for k in range(lo_s, hi_s):
+            so_k = float(sub_series.open[k])
+            sh_k = float(sub_series.high[k])
+            sl_k = float(sub_series.low[k])
+            gap_sl = (direction == 1 and so_k <= sl_target) or (direction == -1 and so_k >= sl_target)
+            touch_sl = (direction == 1 and sl_k <= sl_target) or (direction == -1 and sh_k >= sl_target)
+            if not (gap_sl or touch_sl):
+                continue
+            raw_fill = so_k if gap_sl else sl_target
+            if int(sub_ld_arr[k]) == -direction:
+                # Adversely limit-locked at SL touch -> scan remaining sub-bars inside parent first
+                for k2 in range(k + 1, hi_s):
+                    if int(sub_ld_arr[k2]) != -direction:
+                        fp = max(sub_tick, float(sub_series.open[k2]) - direction * limit_lock_penalty_ticks * sub_tick)
+                        return fp, j_bar, True
+                fp_def, eb_def = _defer_limit_exit(j_bar, raw_fill)
+                return fp_def, eb_def, True
+            return raw_fill, j_bar, False
+        return sl_target, j_bar, False
+
+    def _is_subbar_close_adversely_locked(j_bar: int) -> bool:
+        """v5.6: True iff the final sub-bar inside parent bar `j_bar` closes locked adversely."""
+        if sub_series is None:
+            return False
+        lo_s = int(np.searchsorted(sub_series.open_ts, int(series.open_ts[j_bar]), side="left"))
+        hi_s = int(np.searchsorted(sub_series.open_ts, int(series.close_ts[j_bar]), side="left"))
+        if hi_s <= lo_s:
+            return False
+        sub_ld_arr = (
+            sub_series.limit_lock_dir
+            if sub_series.limit_lock_dir is not None
+            else np.zeros(sub_series.n, dtype=np.int8)
+        )
+        return bool(int(sub_ld_arr[hi_s - 1]) == -direction)
 
     for i in range(n):
         # v5.5 Physical Warmup Isolation: read-only warmup prefix bars (`eval_window_mask == False`)
@@ -329,6 +397,9 @@ def compute_barrier_outcomes(
             continue
         if i + max_horizon >= n:
             continue
+
+        # v5.7: Strictly close-time ex-ante cost using ONLY bar-i close & sigma_log[i] (ZERO bar i+1 peek!)
+        exante_c1_sig[i] = (cost_1t_p / float(c[i])) / s_log
 
         if entry_mode == "signal_close":
             if locked[i]:
@@ -469,6 +540,8 @@ def compute_barrier_outcomes(
                     if adv_lock_j:
                         lim_def_i = True
                         exit_p, end_bar = _defer_limit_exit(j, sl_p)
+                    elif sub_series is not None:
+                        exit_p, end_bar, lim_def_i = _inspect_subbar_sl_touch(j, sl_p)
                     else:
                         exit_p = sl_p
                         end_bar = j
@@ -530,7 +603,7 @@ def compute_barrier_outcomes(
                     lim_def_h = lim_def_i
                 else:
                     ec_h = 0
-                    if adv_lock_j:
+                    if adv_lock_j or _is_subbar_close_adversely_locked(j):
                         lim_def_h = True
                         exit_p_h, end_bar_h = _defer_limit_exit(j, float(c[j]))
                     else:
@@ -552,7 +625,7 @@ def compute_barrier_outcomes(
             opt_i = 0
             step_i = max_horizon
             end_bar = min(n - 1, (first_mon + max_horizon - 1) if entry_mode == "next_open" else (i + max_horizon))
-            if int(lock_dir[end_bar]) == -direction:
+            if int(lock_dir[end_bar]) == -direction or _is_subbar_close_adversely_locked(end_bar):
                 lim_def_i = True
                 exit_p, end_bar = _defer_limit_exit(end_bar, float(c[end_bar]))
             else:
@@ -561,7 +634,10 @@ def compute_barrier_outcomes(
 
         g_ret = float(direction) * float(np.log(exit_p / ep)) / s_log
         true_hold = max(1, int(end_bar - i))
-        max_end_ts = int(series.close_ts[end_bar])
+        # v5.7: Include `full_h_bar` because `mfe_max_h`/`mae_max_h`/`time_disc_u` read through `max_horizon`
+        # (prevents early-resolved pre-holiday trades from leaking post-holiday validation bars into training!)
+        full_h_bar = min(n - 1, (first_mon + max_horizon - 1) if entry_mode == "next_open" else (i + max_horizon))
+        max_end_ts = max(int(series.close_ts[end_bar]), int(series.close_ts[full_h_bar]))
         for hh in use_horizons:
             if int(end_ts_by_h[hh][i]) > max_end_ts:
                 max_end_ts = int(end_ts_by_h[hh][i])
@@ -606,6 +682,7 @@ def compute_barrier_outcomes(
         entry_price=entry_price,
         sigma_log=sig,
         cost_1t_sigma=cost_1t_sig,
+        exante_cost_1t_sigma=exante_c1_sig,
         signal_bar_consumed=signal_consumed,
         kinetic_slip_price=cost_kin_p,
         event_code=event_code,
