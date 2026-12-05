@@ -130,7 +130,7 @@ def _compute_kinetic_slippage_price(
     extreme = extreme & (rng_log > 1e-12)
 
     mult = 1.0 + alpha * np.where(extreme, np.clip(rng_log / med_rng, 0.0, 4.0), 0.0)
-    return series.cost_spec.roundtrip_cost_price(slippage_ticks=0.0) + mult * series.cost_spec.tick
+    return series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=0.0) + mult * series.cost_spec.tick
 
 
 def _resolve_dual_touch_subbar(
@@ -757,8 +757,8 @@ def evaluate_major_break_flat_control(
     adj_net_1t = outcomes.net_ret_1t_sigma.copy()
     adj_net_2t = outcomes.net_ret_2t_sigma.copy()
     forced_flat = np.zeros(n, dtype=bool)
-    cost_1t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0)
-    cost_2t_p = series.cost_spec.roundtrip_cost_price(slippage_ticks=2.0)
+    cost_1t_p = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=1.0)
+    cost_2t_p = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=2.0)
 
     lock_dir = (
         series.limit_lock_dir

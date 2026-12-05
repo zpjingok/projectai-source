@@ -1,7 +1,7 @@
-"""Comprehensive 26-Test Adversarial Synthetic Verification Suite (v5.8.1 — Pullback FSM, LOSO-WF & WRC Audited).
+"""Comprehensive 27-Test Adversarial Synthetic Verification Suite (v5.8.2 — One-Shot FSM Latch, Cohort WRC & OOT Exams).
 
 STRICTLY ZERO REAL MARKET DATA ACCESS:
-Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[CE-8]) + v5.5..v5.8.1 upgrades:
+Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[CE-8]) + v5.5..v5.8.2 upgrades:
  1. Zero look-ahead prefix truncation invariance (< 1e-12) across FULL MA(3..600) + ALL Families A..E.
  2. Exact end-to-end log-reflection symmetry across Features (A..E, incl. ma_ribbon_order & Soft-Mode TPO
     & HTF swing stepping) + Preprocessor + Log Barriers + Track A/B + Timeout + 3-Class (< 1e-10).
@@ -61,6 +61,9 @@ Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[C
 26. [v5.8.1 Pre-Fit LOSO-WF, Calendar-Block Bootstrap & WRC Trial Ledger]: Proves pre-fit sector exclusion via sibling
     tamper invariance (`CFFEX.IF` tamper has 0 effect on `CFFEX.IM` LOSO scores while changing `DCE.p`), calendar-block
     bootstrap CIs, 40-trial pure-noise WRC snooping rejection vs genuine-edge detection, and append-only JSONL CLI ledger.
+27. [v5.8.2 Audit Closure]: Proves F1 one-shot reclaim latch blocks consecutive follow-through/chase triggers (<1e-12
+    mirror), cohort-isolated WRC refuses mixed domains & prevents cross-span zero-fill dilution, 240m Step B & domestic
+    zero_shot_oob mount 5m sub-bars, unified conservative fees, and dual-market (MT4 C2 + Domestic Split v2 2025) OOT exams.
 """
 from __future__ import annotations
 
@@ -2623,8 +2626,10 @@ class TestSelfLearnerV56Final(unittest.TestCase):
         self.assertLess(float(ff_det.values[120, idx_dep]), float(ff_det.values[121, idx_dep]))
         self.assertLess(float(ff_det.values[121, idx_dep]), float(ff_det.values[122, idx_dep]))
 
-        # Phase B: Bar 123 reclaim triggers (+1.0) at ordinal 1; after detach, bar 134 -> ordinal 2 (+0.4), bar 145 -> ordinal 3 (+0.6)!
+        # Phase B: Bar 123 reclaim triggers (+1.0) at ordinal 1; bar 124 chase MUST stay 0.0 (one-shot latch v5.8.2);
+        # after detach, bar 134 -> ordinal 2 (+0.4), bar 145 -> ordinal 3 (+0.6)!
         self.assertAlmostEqual(float(ff_det.values[123, idx_rec]), 1.0, places=12)
+        self.assertAlmostEqual(float(ff_det.values[124, idx_rec]), 0.0, places=12)
         self.assertAlmostEqual(float(ff_det.values[123, idx_ord]), 0.2, places=12)
         self.assertAlmostEqual(float(ff_det.values[130, idx_dep]), 0.0, places=12)  # detached & reset depth
         self.assertAlmostEqual(float(ff_det.values[130, idx_ord]), 0.2, places=12)  # ordinal preserved until invalidation
@@ -2884,16 +2889,447 @@ class TestSelfLearnerV56Final(unittest.TestCase):
             ])
             self.assertEqual(rc_fsm, 0)
 
-            # Verify strictly append-only JSONL ledger has 1 (LOSO) + 3 (M0/M1/M2) = 4 immutable lines!
+            # Verify strictly append-only JSONL ledger has 1 (LOSO) + 3 (M0/M1/M2) = 4 immutable lines
+            # across 2 isolated WRC cohorts (`all_eligible_bars` vs `pullback_reclaim`) — NEVER pooled together!
             lines = [ln for ln in shared_ledger.read_text(encoding="utf-8").splitlines() if ln.strip()]
             self.assertEqual(len(lines), 4)
             wrc_ledger = evaluate_trial_ledger_wrc(shared_ledger, avg_block_len=5.0, n_boot=200, seed=7)
-            self.assertTrue(wrc_ledger["valid"])
-            self.assertEqual(wrc_ledger["n_trials"], 4)
-            self.assertGreaterEqual(wrc_ledger["n_days"], 10)
-            self.assertTrue(wrc_ledger["vs_zero"]["valid"])
-            self.assertTrue(wrc_ledger["vs_ma60"]["valid"])
-            self.assertIsNotNone(wrc_ledger["best_vs_zero_config_sha256"])
+            self.assertTrue(wrc_ledger["mixed_cohorts_refused"])
+            self.assertFalse(wrc_ledger["valid"])
+            self.assertEqual(wrc_ledger["n_total_trials"], 4)
+            self.assertEqual(wrc_ledger["n_cohorts"], 2)
+            by_dom = {v["opportunity_domain"]: v for v in wrc_ledger["by_cohort"].values()}
+            self.assertEqual(set(by_dom.keys()), {"all_eligible_bars", "pullback_reclaim"})
+            self.assertEqual(by_dom["all_eligible_bars"]["n_trials"], 1)
+            self.assertEqual(by_dom["pullback_reclaim"]["n_trials"], 3)
+            for dom_res in by_dom.values():
+                self.assertTrue(dom_res["valid"])
+                self.assertGreaterEqual(dom_res["n_days"], 10)
+                self.assertTrue(dom_res["vs_zero"]["valid"])
+                self.assertTrue(dom_res["vs_ma60"]["valid"])
+                self.assertIsNotNone(dom_res["best_vs_zero_config_sha256"])
+
+    def test_27_v582_fsm_single_reclaim_latch_cohort_wrc_240m_subbar_and_oot_exam(self) -> None:
+        """[v5.8.2 Audit Closure]: One-shot F1 reclaim latch, cohort WRC, 240m/domestic 5m sub-bars, fees & dual-market OOT exams."""
+        # ------------------------------------------------------------------
+        # Assertion A: F1 One-Shot Reclaim Latch (blocks immediate chase + slow-grind multi-fires) & < 1e-12 Mirror
+        # ------------------------------------------------------------------
+        n_a = 180
+        ts_a = DESIGN_2025_START_TS + np.arange(n_a, dtype=np.int64) * 3600
+        lc = np.zeros(n_a, dtype=np.float64)
+        lo = np.zeros(n_a, dtype=np.float64)
+        lh = np.zeros(n_a, dtype=np.float64)
+        ll = np.zeros(n_a, dtype=np.float64)
+
+        # Bars 0..119: clean uptrend (+0.004/bar -> sigma ≈ 0.006, MA10-MA20 ≈ 0.020)
+        for t in range(120):
+            lc[t] = 0.004 * t
+            lo[t] = lc[t] - 0.001
+            lh[t] = lc[t] + 0.002
+            ll[t] = lc[t] - 0.002
+
+        # Bar 120: pullback dipping below MA20 (`in_pb = True, ordinal = 1, reclaim = 0.0`)
+        m20_120 = float(np.mean(lc[101:120]))
+        lo[120] = m20_120 + 0.002
+        lc[120] = m20_120 - 0.003
+        lh[120] = lo[120] + 0.001
+        ll[120] = m20_120 - 0.006
+
+        # Bar 121: FIRST green reclaim bar closing above MA20 (low still touches zone -> bars_since_touch=0) -> MUST fire +1.0!
+        m20_121 = float(np.mean(lc[102:121]))
+        lo[121] = m20_121 - 0.002
+        ll[121] = m20_121 - 0.003
+        lc[121] = m20_121 + 0.003
+        lh[121] = lc[121] + 0.001
+
+        # Bars 122, 123, 124: 3 consecutive green slow-grind bars inside [MA20 + 0.004, MA10 + 0.15σ] (NOT yet detached!)
+        # Under v5.8.1 ALL THREE wrongly fired +1.0; under v5.8.2 one-shot latch ALL THREE MUST be 0.0!
+        for k_g, t in enumerate((122, 123, 124)):
+            m20_t = float(np.mean(lc[t - 19 : t]))
+            lo[t] = m20_t + 0.003 + 0.002 * k_g
+            lc[t] = lo[t] + 0.003
+            ll[t] = lo[t] - 0.0005
+            lh[t] = lc[t] + 0.0005
+
+        # Bars 125..135: strong breakout detachment above MA10 + 0.25σ for >=2 bars -> unlocks `in_pb` & re-arms latch!
+        base_d = lc[119] + 0.015
+        for k_i, t in enumerate(range(125, 136)):
+            lc[t] = base_d + 0.005 * k_i
+            lo[t] = lc[t] - 0.001
+            lh[t] = lc[t] + 0.002
+            ll[t] = lc[t] - 0.0015
+
+        # Bar 136: 2nd independent pullback + same-bar reclaim -> MUST fire ordinal=2 (+0.4) and reclaim=+1.0!
+        m20_136 = float(np.mean(lc[117:136]))
+        lo[136] = m20_136 - 0.001
+        ll[136] = m20_136 - 0.005
+        lc[136] = m20_136 + 0.004
+        lh[136] = lc[136] + 0.001
+
+        # Bar 137: immediate chase breakout bar right after bar 136 touch (`bars_since_touch=1 < 2`, `c >> MA10+0.5σ`) -> MUST be 0.0!
+        m10_137 = float(np.mean(lc[128:137]))
+        lo[137] = lc[136] + 0.001
+        ll[137] = lo[137]
+        lc[137] = m10_137 + 0.012
+        lh[137] = lc[137] + 0.002
+
+        for t in range(138, n_a):
+            lc[t] = lc[t - 1] + 0.003
+            lo[t] = lc[t] - 0.001
+            lh[t] = lc[t] + 0.002
+            ll[t] = lc[t] - 0.0015
+
+        spec_a = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        ser_a = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "60m", ts_a, 5000.0 * np.exp(lo), 5000.0 * np.exp(lh), 5000.0 * np.exp(ll), 5000.0 * np.exp(lc),
+            spec_a, is_24x7=True,
+        )
+        ff_a = compute_feature_frame(ser_a, include_families=("F1",))
+        idx_ord = ff_a.names.index("fsm_pullback_ordinal")
+        idx_rec = ff_a.names.index("fsm_reclaim_trigger")
+
+        self.assertAlmostEqual(float(ff_a.values[120, idx_ord]), 0.2, places=12)
+        self.assertAlmostEqual(float(ff_a.values[120, idx_rec]), 0.0, places=12)
+        self.assertAlmostEqual(float(ff_a.values[121, idx_rec]), 1.0, places=12)  # First reclaim fires!
+        # Following 3 slow-grind green bars MUST stay strictly 0.0 (latch locked while ordinal stays 1)!
+        for t_g in (122, 123, 124):
+            self.assertAlmostEqual(float(ff_a.values[t_g, idx_ord]), 0.2, places=12)
+            self.assertAlmostEqual(float(ff_a.values[t_g, idx_rec]), 0.0, places=12)
+        # After detachment, 2nd pullback reclaim fires +1.0, and immediate bar-137 chase bar stays strictly 0.0!
+        self.assertAlmostEqual(float(ff_a.values[136, idx_ord]), 0.4, places=12)
+        self.assertAlmostEqual(float(ff_a.values[136, idx_rec]), 1.0, places=12)
+        self.assertAlmostEqual(float(ff_a.values[137, idx_rec]), 0.0, places=12)
+
+        # Exact < 1e-12 P -> P' mirror symmetry preserved with one-shot latch
+        o_r, h_r, l_r, c_r = reflect_ohlc_prices(ser_a.open, ser_a.high, ser_a.low, ser_a.close)
+        ser_a_r = build_ohlc_series_from_arrays("KQ.i@DCE.p", "60m", ts_a, o_r, h_r, l_r, c_r, spec_a, is_24x7=True)
+        ff_a_r = compute_feature_frame(ser_a_r, include_families=("F1",))
+        fin_a = np.isfinite(ff_a.values) & np.isfinite(ff_a_r.values)
+        self.assertLess(float(np.max(np.abs(ff_a_r.values[fin_a] - ff_a.reflect_features()[fin_a]))), 1e-12)
+
+        # ------------------------------------------------------------------
+        # Assertion B: Cohort-Isolated WRC Prevents Cross-Domain Mixing & Cross-Span Zero-Fill Dilution
+        # ------------------------------------------------------------------
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            lp = td_p / "cohort_ledger.jsonl"
+            days_21_22 = [(dt.date(2021, 1, 1) + dt.timedelta(days=i)).isoformat() for i in range(100)]
+            days_23_24 = [(dt.date(2023, 1, 1) + dt.timedelta(days=i)).isoformat() for i in range(100)]
+
+            def _mk_rep(schema: str, sy: int, ey: int, d_map: dict[str, float]) -> dict[str, object]:
+                return {
+                    "schema": schema,
+                    "timeframe": "240m",
+                    "train_symbols": ["OILUSD", "XAUUSD"],
+                    "train_start_year": sy,
+                    "train_end_year": ey,
+                    "data_cutoff": "2024-12-31 23:59:59",
+                    "barrier": {"name": "sym_1_1"},
+                    "include_families": ["A", "B"],
+                    "entry_mode": "signal_close",
+                    "eval_horizon": 8,
+                    "backend": "logistic",
+                    "track_a": {"by_horizon": {"8": {"robustness_all": {"all_mean": 0.0}}}},
+                    "probability_calibration": {"overall": {}},
+                    "daily_net_1t_by_day": d_map,
+                    "daily_excess_vs_ma60_by_day": d_map,
+                }
+
+            # Cohort 1: all_eligible_bars, 2023-2024 (100 days, mean +0.020 vs +0.010)
+            e1 = append_experiment_trial_ledger(
+                lp, _mk_rep("self_learner_v5_8_loso_wf_report", 2023, 2024, {d: 0.020 for d in days_23_24}),
+                validation_scheme="loso_wf", label="c1_t1",
+            )
+            append_experiment_trial_ledger(
+                lp, _mk_rep("self_learner_v5_8_loso_wf_report", 2023, 2024, {d: 0.010 for d in days_23_24}),
+                validation_scheme="loso_wf", label="c1_t2",
+            )
+            # Cohort 2: pullback_reclaim, 2023-2024 (same 100 days, sparse non-zero reclaim days with higher amplitude)
+            pb_map_1 = {d: (0.40 if i % 5 == 0 else 0.0) for i, d in enumerate(days_23_24)}
+            pb_map_2 = {d: (0.15 if i % 5 == 0 else 0.0) for i, d in enumerate(days_23_24)}
+            e2 = append_experiment_trial_ledger(
+                lp, _mk_rep("self_learner_v5_8_pullback_fsm_nested_ablation", 2023, 2024, pb_map_1),
+                validation_scheme="pullback_fsm_ablation", label="c2_m2",
+            )
+            append_experiment_trial_ledger(
+                lp, _mk_rep("self_learner_v5_8_pullback_fsm_nested_ablation", 2023, 2024, pb_map_2),
+                validation_scheme="pullback_fsm_ablation", label="c2_m0",
+            )
+            # Cohort 3: all_eligible_bars, 2021-2024 (200 days, mean +0.015)
+            e3 = append_experiment_trial_ledger(
+                lp, _mk_rep("self_learner_v5_8_loso_wf_report", 2021, 2024, {d: 0.015 for d in (days_21_22 + days_23_24)}),
+                validation_scheme="loso_wf", label="c3_4yr",
+            )
+
+            wrc_all = evaluate_trial_ledger_wrc(lp, avg_block_len=5.0, n_boot=200, seed=19)
+            self.assertTrue(wrc_all["mixed_cohorts_refused"])
+            self.assertFalse(wrc_all["valid"])
+            self.assertEqual(wrc_all["n_total_trials"], 5)
+            self.assertEqual(wrc_all["n_cohorts"], 3)
+
+            ck1, ck2, ck3 = e1["wrc_cohort_key"], e2["wrc_cohort_key"], e3["wrc_cohort_key"]
+            self.assertEqual(len({ck1, ck2, ck3}), 3)
+            # Cohort 1 MUST keep exact 100 days & exact 0.020 mean (NEVER diluted to 0.010 by 2021-2022 zero-fill!)
+            self.assertEqual(wrc_all["by_cohort"][ck1]["n_trials"], 2)
+            self.assertEqual(wrc_all["by_cohort"][ck1]["n_days"], 100)
+            self.assertAlmostEqual(wrc_all["by_cohort"][ck1]["vs_zero"]["best_trial_mean"], 0.020, places=12)
+            # Cohort 2 strictly isolated from Cohort 1
+            self.assertEqual(wrc_all["by_cohort"][ck2]["n_trials"], 2)
+            self.assertEqual(wrc_all["by_cohort"][ck2]["n_days"], 100)
+            self.assertAlmostEqual(wrc_all["by_cohort"][ck2]["vs_zero"]["best_trial_mean"], 0.080, places=12)
+            # Cohort 3 keeps exact 200 days & exact 0.015 mean
+            self.assertEqual(wrc_all["by_cohort"][ck3]["n_trials"], 1)
+            self.assertEqual(wrc_all["by_cohort"][ck3]["n_days"], 200)
+            self.assertAlmostEqual(wrc_all["by_cohort"][ck3]["vs_zero"]["best_trial_mean"], 0.015, places=12)
+
+            # Single-cohort direct query works cleanly
+            wrc_c1 = evaluate_trial_ledger_wrc(lp, cohort_key=ck1, avg_block_len=5.0, n_boot=200, seed=19)
+            self.assertTrue(wrc_c1["valid"])
+            self.assertFalse(wrc_c1["mixed_cohorts_refused"])
+            self.assertEqual(wrc_c1["n_trials"], 2)
+
+            # ------------------------------------------------------------------
+            # Assertion C + Note 5: 240m Step B & Domestic zero_shot_oob 5m Sub-Bar Wiring + Conservative Fee Parity
+            # ------------------------------------------------------------------
+            # C1) Unified conservative fee check in exit_learner & evaluate_major_break_flat_control
+            spec_ov = InstrumentCostSpec("CZCE.AP", "AP", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.2, fee_overnight_ticks=2.0)
+            ts_fee = _wts(2025, 3, 10, 9, 0) + np.arange(10, dtype=np.int64) * 3600
+            ser_fee = build_ohlc_series_from_arrays(
+                "KQ.i@CZCE.AP", "60m", ts_fee,
+                np.full(10, 100.0), np.full(10, 100.5), np.full(10, 99.5), np.full(10, 100.0),
+                spec_ov, is_24x7=True,
+            )
+            rec_fee = _simulate_single_trade_exit(
+                ser_fee, FrozenEntry(0, 1, 100.0, 90.0, 1.0), mode="wide_trail", trail_k_sigma=20.0, max_hold_bars=3
+            )
+            exp_cost_1t = spec_ov.conservative_roundtrip_cost_price(slippage_ticks=1.0)
+            self.assertAlmostEqual(rec_fee.net_1t_r, -exp_cost_1t / 10.0, places=12)
+
+            # C2 & D2) Synthetic Domestic Split v2 (`2022-2024` -> `2025 OOT-1`) + `240m` 5m sub-bar wiring + 2026 Step B & OOB!
+            # Direct `load_guarded_series` upper-bound `eval_end_year=2024` isolation check via mocked `load_bars`
+            t_23_start = _wts(2023, 1, 2, 1, 0)
+            t_24_end = _wts(2024, 12, 30, 1, 0)
+            t_25_bar = _wts(2025, 1, 2, 1, 0)
+            fake_raw_bars = [
+                {"time": t_23_start + i * 14400, "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0}
+                for i in range(40)
+            ] + [
+                {"time": t_24_end, "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0},
+                {"time": t_25_bar, "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0},
+            ]
+            with mock.patch("quant_lib.self_learner.data_guard.load_bars", return_value=fake_raw_bars):
+                ser_e24 = load_guarded_series(
+                    "DCE.p", "240m", allow_2026=False, data_cutoff="2025-12-31 23:59:59",
+                    warmup_bars=0, train_start_year=2023, eval_end_year=2024, allow_pre2025_train=True,
+                )
+            self.assertLess(int(ser_e24.open_ts[-1]), DESIGN_2025_START_TS)
+
+            # Synthetic series factory for mocked domestic CLI (`2022-2024` dev -> `2025 OOT-1` + `2026 Step B` + `CZCE.AP` OOB)
+            t22 = _wts(2022, 1, 3, 1, 0)
+            t25 = DESIGN_2025_START_TS + 3600
+            t26 = DESIGN_2026_START_TS + 3600
+            dom_cache: dict[tuple[str, str, int], OHLCVSeries] = {}
+            for sym_c, sec_c, sd_c in (("DCE.p", "Oils_Agri", 1201), ("INE.sc", "Energy_Chem", 1202), ("CZCE.AP", "Oils_Agri", 1203)):
+                dom_cache[(sym_c, "240m", 2024)] = _make_synthetic_series(n=1200, tf="240m", code=sym_c, sector=sec_c, seed=sd_c, start_ts=t22)
+                dom_cache[(sym_c, "5m", 2024)] = _make_synthetic_series(n=300, tf="5m", code=sym_c, sector=sec_c, seed=sd_c + 10, start_ts=t22)
+                dom_cache[(sym_c, "240m", 2025)] = _make_synthetic_series(n=950, tf="240m", code=sym_c, sector=sec_c, seed=sd_c + 20, start_ts=t25)
+                dom_cache[(sym_c, "5m", 2025)] = _make_synthetic_series(n=300, tf="5m", code=sym_c, sector=sec_c, seed=sd_c + 30, start_ts=t25)
+                dom_cache[(sym_c, "240m", 2026)] = _make_synthetic_series(n=950, tf="240m", code=sym_c, sector=sec_c, seed=sd_c + 40, start_ts=t26)
+                dom_cache[(sym_c, "5m", 2026)] = _make_synthetic_series(n=300, tf="5m", code=sym_c, sector=sec_c, seed=sd_c + 50, start_ts=t26)
+
+            recorded_loads: list[tuple[str, str, bool, int | None]] = []
+
+            def _mock_load_guarded(symbol: str, timeframe: str, **kwargs: object) -> OHLCVSeries:
+                code_n = symbol.replace("KQ.i@", "")
+                a26 = bool(kwargs.get("allow_2026", False))
+                eey = kwargs.get("eval_end_year")
+                recorded_loads.append((code_n, timeframe, a26, int(eey) if eey is not None else None))
+                yr_bucket = 2026 if a26 else (2024 if (eey is not None and int(eey) == 2024) else 2025)
+                return dom_cache[(code_n, timeframe, yr_bucket)]
+
+            with mock.patch("quant_lib.self_learner.pipeline.load_guarded_series", side_effect=_mock_load_guarded):
+                # 1) Domestic Split v2 Step A (`2022-2024`, `--train-end-year 2024`, `240m`)
+                out_dom_sa = td_p / "dom_sa_22_24"
+                rc_dsa = pipeline_main([
+                    "--mode", "step_a_2025",
+                    "--train-symbols", "DCE.p,INE.sc",
+                    "--train-start-year", "2022",
+                    "--train-end-year", "2024",
+                    "--allow-pre2025-train",
+                    "--timeframes", "240m",
+                    "--families", "A,B",
+                    "--backend", "logistic",
+                    "--data-cutoff", "2024-12-31 23:59:59",
+                    "--out-dir", str(out_dom_sa),
+                ])
+                self.assertEqual(rc_dsa, 0)
+                dsa_sum = json.loads((out_dom_sa / "step_a_summary.json").read_text(encoding="utf-8"))
+                self.assertEqual(dsa_sum["train_end_year"], 2024)
+                mpath_dom24 = Path(dsa_sum["runs"]["240m__sym_1_1"]["frozen_manifest"])
+                bnd_dom24, _ = load_verified_frozen_bundle(mpath_dom24)
+                self.assertEqual(bnd_dom24.train_end_year, 2024)
+                self.assertLess(bnd_dom24.max_train_close_ts, DESIGN_2025_START_TS)
+
+                # 2) Domestic `step_b_oot_frozen --eval-year 2025` (OOT-1) on `240m` + 5m sub-bar check!
+                recorded_loads.clear()
+                out_dom_25 = td_p / "dom_oot_2025"
+                rc_oot25 = pipeline_main([
+                    "--mode", "step_b_oot_frozen",
+                    "--frozen-manifest", str(mpath_dom24),
+                    "--eval-year", "2025",
+                    "--n-perms", "10",
+                    "--data-cutoff", "2025-12-31 23:59:59",
+                    "--out-dir", str(out_dom_25),
+                ])
+                self.assertEqual(rc_oot25, 0)
+                ex25 = json.loads((out_dom_25 / "step_b_2025_240m_sym_1_1_exam.json").read_text(encoding="utf-8"))
+                self.assertEqual(ex25["subbar_5m_available_symbols"], 2)
+                self.assertTrue(any(tf_l == "5m" and eey_l == 2025 for _, tf_l, _, eey_l in recorded_loads))
+
+                # 3) Domestic `step_b_2026_frozen` on `240m` MUST also load `5m` sub-bars (Defect 3 fix)!
+                recorded_loads.clear()
+                out_dom_26 = td_p / "dom_oot_2026"
+                rc_oot26 = pipeline_main([
+                    "--mode", "step_b_2026_frozen",
+                    "--frozen-manifest", str(mpath_dom24),
+                    "--n-perms", "10",
+                    "--data-cutoff", "2026-12-03 15:00:00",
+                    "--out-dir", str(out_dom_26),
+                ])
+                self.assertEqual(rc_oot26, 0)
+                ex26 = json.loads((out_dom_26 / "step_b_2026_240m_sym_1_1_exam.json").read_text(encoding="utf-8"))
+                self.assertEqual(ex26["subbar_5m_available_symbols"], 2)
+                self.assertTrue(any(tf_l == "5m" and a26_l for _, tf_l, a26_l, _ in recorded_loads))
+
+                # 4) Domestic `zero_shot_oob --eval-symbols CZCE.AP` on `240m` MUST load `5m` sub-bars (Defect 3 fix)!
+                recorded_loads.clear()
+                out_dom_oob = td_p / "dom_oob_ap"
+                rc_oob = pipeline_main([
+                    "--mode", "zero_shot_oob",
+                    "--frozen-manifest", str(mpath_dom24),
+                    "--eval-symbols", "CZCE.AP",
+                    "--n-perms", "10",
+                    "--data-cutoff", "2025-12-31 23:59:59",
+                    "--out-dir", str(out_dom_oob),
+                ])
+                self.assertEqual(rc_oob, 0)
+                exoob = json.loads((out_dom_oob / "zero_shot_oob_240m_logistic_exam.json").read_text(encoding="utf-8"))
+                self.assertEqual(exoob["subbar_5m_available_symbols"], 1)
+                self.assertTrue(any(sym_l == "CZCE.AP" and tf_l == "5m" for sym_l, tf_l, _, _ in recorded_loads))
+
+                # 5) Negative guard: trying `--eval-year 2025` with a `train_end_year=2025` frozen bundle MUST raise!
+                out_dom_sa25 = td_p / "dom_sa_25"
+                rc_dsa25 = pipeline_main([
+                    "--mode", "step_a_2025",
+                    "--train-symbols", "DCE.p,INE.sc",
+                    "--train-start-year", "2025",
+                    "--timeframes", "240m",
+                    "--families", "A,B",
+                    "--backend", "logistic",
+                    "--data-cutoff", "2025-12-31 23:59:59",
+                    "--out-dir", str(out_dom_sa25),
+                ])
+                self.assertEqual(rc_dsa25, 0)
+                mpath_dom25 = Path(
+                    json.loads((out_dom_sa25 / "step_a_summary.json").read_text(encoding="utf-8"))["runs"]["240m__sym_1_1"]["frozen_manifest"]
+                )
+                with self.assertRaises(DataBoundaryViolation):
+                    pipeline_main([
+                        "--mode", "step_b_oot_frozen",
+                        "--frozen-manifest", str(mpath_dom25),
+                        "--eval-year", "2025",
+                        "--n-perms", "10",
+                        "--data-cutoff", "2025-12-31 23:59:59",
+                        "--out-dir", str(td_p / "bad_oot_25"),
+                    ])
+
+            # ------------------------------------------------------------------
+            # Assertion D1: MT4 `2021-2024` Frozen Bundle -> Same-Universe `2025 H1 (C2)` OOT Exam + Overlap Block!
+            # ------------------------------------------------------------------
+            db_p = td_p / "mt4_oot_v582.sqlite3"
+            con = sqlite3.connect(db_p)
+            con.execute(
+                "CREATE TABLE canonical_bars (symbol TEXT, timeframe TEXT, bar_time_server_epoch INTEGER, "
+                "open REAL, high REAL, low REAL, close REAL, is_closed INTEGER)"
+            )
+            # 1,200 H4 bars in 2021-2024 (train) + 1,000 H4 bars in 2025 H1 (C2 exam) + 300 M5 bars in 2025 H1
+            ts_mt4_tr = MT4_2023_START_UTC + np.arange(1200, dtype=np.int64) * 14400
+            ts_mt4_c2 = MT4_2025_START_UTC + np.arange(950, dtype=np.int64) * 14400
+            ts_mt4_all = np.concatenate([ts_mt4_tr, ts_mt4_c2])
+            for sym, base_px, seed_s in (("XAUUSD", 2000.0, 1251), ("OILUSD", 75.0, 1252)):
+                s_h4 = _make_synthetic_series(n=ts_mt4_all.size, tf="240m", code=sym, seed=seed_s, base_price=base_px)
+                con.executemany(
+                    "INSERT INTO canonical_bars VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        (sym, "H4", int(ts_mt4_all[i]), float(s_h4.open[i]), float(s_h4.high[i]),
+                         float(s_h4.low[i]), float(s_h4.close[i]), 1)
+                        for i in range(ts_mt4_all.size)
+                    ],
+                )
+                s_m5 = _make_synthetic_series(n=250, tf="5m", code=sym, seed=seed_s + 5, start_ts=MT4_2025_START_UTC, base_price=base_px)
+                con.executemany(
+                    "INSERT INTO canonical_bars VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        (sym, "M5", int(s_m5.open_ts[i]), float(s_m5.open[i]), float(s_m5.high[i]),
+                         float(s_m5.low[i]), float(s_m5.close[i]), 1)
+                        for i in range(s_m5.n)
+                    ],
+                )
+            con.commit()
+            con.close()
+
+            out_mt4_tr = td_p / "mt4_tr_21_24"
+            rc_mtr = pipeline_main([
+                "--mode", "step_a_2025",
+                "--mt4-sqlite", str(db_p),
+                "--mt4-symbols", "XAUUSD,OILUSD",
+                "--eval-start-date", "2021-01-01",
+                "--eval-end-date", "2024-12-31",
+                "--timeframes", "240m",
+                "--families", "A,B",
+                "--backend", "logistic",
+                "--data-cutoff", "2024-12-31 23:59:59",
+                "--out-dir", str(out_mt4_tr),
+            ])
+            self.assertEqual(rc_mtr, 0)
+            mpath_mt4 = Path(
+                json.loads((out_mt4_tr / "step_a_summary.json").read_text(encoding="utf-8"))["runs"]["240m__sym_1_1"]["frozen_manifest"]
+            )
+            bnd_m, _ = load_verified_frozen_bundle(mpath_mt4)
+            self.assertEqual(bnd_m.train_end_year, 2024)
+            self.assertGreater(bnd_m.max_train_close_ts, 0)
+            self.assertLessEqual(bnd_m.max_train_close_ts, MT4_2025_START_UTC)
+
+            # Same-universe MT4 C2 (2025 H1) OOT exam passes AND mounts 5m sub-bars!
+            out_mt4_c2 = td_p / "mt4_oot_c2"
+            rc_mc2 = pipeline_main([
+                "--mode", "step_b_oot_frozen",
+                "--frozen-manifest", str(mpath_mt4),
+                "--mt4-sqlite", str(db_p),
+                "--eval-start-date", "2025-01-01",
+                "--eval-end-date", "2025-06-30",
+                "--n-perms", "10",
+                "--data-cutoff", "2025-06-30 23:59:59",
+                "--out-dir", str(out_mt4_c2),
+            ])
+            self.assertEqual(rc_mc2, 0)
+            ex_mc2 = json.loads((out_mt4_c2 / "step_b_oot_mt4_240m_sym_1_1_exam.json").read_text(encoding="utf-8"))
+            self.assertEqual(ex_mc2["eval_symbols"], ["OILUSD", "XAUUSD"])
+            self.assertEqual(ex_mc2["eval_window_mode"], "mt4_24x7")
+            self.assertEqual(ex_mc2["subbar_5m_available_symbols"], 2)
+
+            # Negative guard: overlapping eval-start-date `2023-06-01` (< max_train_close_ts) MUST raise DataBoundaryViolation!
+            with self.assertRaises(DataBoundaryViolation):
+                pipeline_main([
+                    "--mode", "step_b_oot_frozen",
+                    "--frozen-manifest", str(mpath_mt4),
+                    "--mt4-sqlite", str(db_p),
+                    "--eval-start-date", "2023-06-01",
+                    "--eval-end-date", "2025-06-30",
+                    "--n-perms", "10",
+                    "--data-cutoff", "2025-06-30 23:59:59",
+                    "--out-dir", str(td_p / "mt4_bad_overlap"),
+                ])
 
 
 if __name__ == "__main__":

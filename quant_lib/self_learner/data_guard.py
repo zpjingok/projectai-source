@@ -531,14 +531,16 @@ def load_guarded_series(
     cost_specs: dict[str, InstrumentCostSpec] | None = None,
     warmup_bars: int = MAX_WARMUP_BARS,
     train_start_year: int = 2025,
+    eval_end_year: int | None = None,
     allow_pre2025_train: bool = False,
     has_price_limits: bool = True,
 ) -> OHLCVSeries:
     """Load real Tianqin OHLC bars with strict boundary locks + authorized Read-Only Warmup Prefix.
 
-    - Step A (`allow_2026=False`): default `train_start_year=2025` preserves Constitution Iron Rule 8
-      (`Val_Pre2025` closed-book lock). Passing `train_start_year < 2025` (e.g. `2022` for 2022-2025)
-      requires explicit `allow_pre2025_train=True`. Step A ALWAYS hard-blocks `>= 2026-01-01`.
+    - Step A (`allow_2026=False`): default `train_start_year=2025, eval_end_year=2025` preserves Constitution Iron Rule 8
+      (`Val_Pre2025` closed-book lock). Passing `train_start_year < 2025` (e.g. `2016` or `2022`)
+      requires explicit `allow_pre2025_train=True`. Passing `eval_end_year=2024` cleanly seals the
+      upper bound at `2025-01-01` (Split v2 `2016-2024` dev -> `2025` OOT-1). Step A ALWAYS hard-blocks `>= 2026-01-01`.
     - Step B (`allow_2026=True`): requires valid `frozen_manifest_sha`; official evaluation window
       is `[2026-01-01, 2027-01-01)`, with up to `warmup_bars` from late 2025 as read-only prefix
       (ZERO pre-2025 bars ever loaded in Step B).
@@ -555,6 +557,11 @@ def load_guarded_series(
     tsy = int(train_start_year)
     if not (2015 <= tsy <= 2025):
         raise ValueError(f"train_start_year must be in [2015, 2025], got {tsy}")
+    eff_eey = 2025 if eval_end_year is None else int(eval_end_year)
+    if (not allow_2026) and not (tsy <= eff_eey <= 2025):
+        raise DataBoundaryViolation(
+            f"eval_end_year must satisfy train_start_year ({tsy}) <= eval_end_year <= 2025, got {eff_eey}"
+        )
     if (not allow_2026) and tsy < 2025 and not allow_pre2025_train:
         raise DataBoundaryViolation(
             f"train_start_year={tsy} touches pre-2025 Val_Pre2025 data (Constitution Iron Rule 8). "
@@ -572,7 +579,11 @@ def load_guarded_series(
         eval_end_ts = DESIGN_2027_START_TS
     else:
         eval_start_ts = int(epoch_shanghai_wall_clock(f"{tsy}-01-01 00:00:00"))
-        eval_end_ts = DESIGN_2026_START_TS
+        eval_end_ts = (
+            DESIGN_2026_START_TS
+            if eff_eey >= 2025
+            else int(epoch_shanghai_wall_clock(f"{eff_eey + 1}-01-01 00:00:00"))
+        )
 
     eval_bars = [
         b for b in raw_bars if eval_start_ts <= int(b["time"]) < eval_end_ts
@@ -594,7 +605,7 @@ def load_guarded_series(
         first_eval_ts = int(eval_bars[0]["time"])
         if (wb > 0 and len(pre_bars) < wb) or (first_eval_ts > eval_start_ts + 14 * 86400):
             warnings.warn(
-                f"load_guarded_series({code}, {timeframe}, train_start_year={tsy}): "
+                f"load_guarded_series({code}, {timeframe}, train_start_year={tsy}, eval_end_year={eff_eey}): "
                 f"warmup_bars={len(pre_bars)}/{wb}, first_eval_open={format_wall_clock_iso(first_eval_ts)} "
                 "(un-warmed leading bars remain automatically excluded by FeatureFrame.valid_mask).",
                 UserWarning,
@@ -611,6 +622,8 @@ def load_guarded_series(
 
     if len(pre_bars) > wb:
         raise DataBoundaryViolation("Warmup prefix exceeded MAX_WARMUP_BARS!")
+    if (not allow_2026) and int(o_ts[-1]) >= eval_end_ts:
+        raise DataBoundaryViolation(f"Bar open_ts={int(o_ts[-1])} leaked past Step A upper lock ({eval_end_ts})!")
     if (not allow_2026) and int(o_ts[-1]) >= DESIGN_2026_START_TS:
         raise DataBoundaryViolation("2026 bar leaked past Step A lock!")
     if allow_2026 and int(o_ts[0]) < DESIGN_2025_START_TS:

@@ -81,8 +81,8 @@ def _simulate_single_trade_exit(
     ep = entry.entry_price
     risk = max(abs(ep - entry.initial_stop), tick)
     sig = max(entry.sigma_price, tick)
-    cost_1t = series.cost_spec.roundtrip_cost_price(slippage_ticks=1.0)
-    cost_2t = series.cost_spec.roundtrip_cost_price(slippage_ticks=2.0)
+    cost_1t = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=1.0)
+    cost_2t = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=2.0)
 
     active_sl = entry.initial_stop
     tp_price = (ep + d * fixed_tp_r * risk) if fixed_tp_r is not None else None

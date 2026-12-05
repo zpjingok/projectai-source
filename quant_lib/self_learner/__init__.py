@@ -1,4 +1,4 @@
-"""Self-Learning Quant Research Engine (v5.8.1 Architecture — Full v5.8 Sequence FSM, LOSO-WF & Trial Ledger).
+"""Self-Learning Quant Research Engine (v5.8.2 Architecture — One-Shot FSM Latch, Cohort WRC & Dual-Market OOT Exams).
 
 Strict design invariants:
 - Pure OHLC causal inputs, log-price geometry scaled by slow robust log volatility.
@@ -21,4 +21,4 @@ Strict design invariants:
 """
 from __future__ import annotations
 
-__version__ = "5.8.1"
+__version__ = "5.8.2"

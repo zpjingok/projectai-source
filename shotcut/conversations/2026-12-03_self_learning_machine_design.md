@@ -439,3 +439,26 @@ flowchart TD
    - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **26 项纯合成对抗单测**（新增 `test_25` 验证 `F1` 单次深回踩 vs 3 次独立回踩、失效清零、含平局棒 `< 1e-12` 镜像与前缀因果、`M0/M1/M2` 同机会集嵌套消融；新增 `test_26` 以“篡改同板块兄弟品种 `CFFEX.IF` 但 `CFFEX.IM` 留出预测位级不变、跨板块 `DCE.p` 随之变化”反证训前整板块真隔离、日历块自助法、20 轮 40 次纯噪声多试纠偏零假设标定与真优势检出、以及临时 MT4 SQLite CLI 连续跑 `loso_wf + pullback_fsm_ablation` 追加 4 条台账并计算 WRC），**26/26 全绿**（`193.470s`，`OK`）；
    - `e08_backtest/core_v1/tests` **17/17 全绿**（`57.746s`，`OK`）；`git status` 确认 `e08_backtest/core_v1/` 与 `live_monitor/` 零改动；
    - 当前引擎版本 **`5.8.1`**（P0 + P1 全部收口）冻结待命，等大库数据下载完毕后重定数据范围再启实测。
+
+### 7.13 v5.8.2 逐行对抗审阅 5 项收口补丁与 27 组单测验收（2026-12-05）
+对照《`self_learner` v5.8.1 代码逐行对抗审阅与 v5.8.2 收口补丁规约》核实全部 4 项 `P1` 缺陷与 1 项 `P3` 费率微调后，已完成 **`v5.8.2`** 全部修复并通过全量纯合成验收（仍严格保持**零真实市场训练/回测**，`Val_Look=0`、`MT4_Look` 零新增，`e08_backtest/core_v1/` 与 `live_monitor/` 零改动）：
+
+1. **缺陷 1 修复（`features.py` — `F1` 单次收复触发锁）**：
+   - `_run_one_sided_pullback_fsm` 新增布尔状态 `reclaim_fired_in_pb`（随结构失效清零或满足脱离解锁条件 `uc >= v10 + 0.25*sigma & bars_since_touch >= 2` 复位），确保每个独立回踩序号内仅在**首根收复阳/阴线**触发一次 `fsm_reclaim_trigger = ±1.0`，彻底封死脱离前追高棒或慢牛推升棒连续重复触发，且保持 `< 1e-12` 对数镜像对称。
+2. **缺陷 2 修复（`pipeline.py` — 同质实验组 WRC 防混排与防跨年份补零）**：
+   - `_compute_daily_opportunity_net_series` 新增 `active_days_mask_by_code`，`run_pullback_fsm_nested_ablation_on_series_dict` 传入全量 OOF 验证窗口 `oof_val_window`，确保稀疏回踩事件在零触发日显式记 `0.0`，维持平稳自助法日历等距；
+   - `append_experiment_trial_ledger` 写入 `opportunity_domain`（`all_eligible_bars` vs `pullback_reclaim`）与 `wrc_cohort_key`（按品种池 SHA12 + 起止年份 + 截点 + 机会域唯一标识）；
+   - `evaluate_trial_ledger_wrc` 改为严格按 `wrc_cohort_key` 分组在 `by_cohort` 独立评估，跨组或跨年份混排时顶层明确置 `mixed_cohorts_refused = True / valid = False`，杜绝异构分母同台 `argmax` 与跨年份补 `0.0` 腰斩均值；另支持 `cohort_key` 单组定向查询。
+3. **缺陷 3 修复（`pipeline.py` — `240m` Step B 与国内未见品种 `zero_shot_oob` 补齐 `5m` 子棒）**：
+   - `step_b_2026_frozen / step_b_oot_frozen` 的 `5m` 子 K 线触发列表补入 `"240m"`（对齐 Step A 与 MT4 口径）；
+   - `zero_shot_oob` 国内 `--eval-symbols` 分支补接 `_load_optional_subbar_dict` 并合入 `sub_oob_dict`，且两类盲考 JSON 均显式落盘 `subbar_5m_available_symbols` 便于核账。
+4. **缺陷 4 修复（`data_guard.py / pipeline.py` — 打通 MT4 `C2/C3` 与国内 `Split v2` 同品种纯时间外闭卷考）**：
+   - `FrozenStepABundle` 及 SHA256 清单新增并持久固化 `train_end_year` 与 `max_train_close_ts`；
+   - `load_guarded_series` 新增 `eval_end_year`（允许国内 `Split v2` 精确封死 `2016–2024` 上界在 `2025-01-01` 前，绝不渗入 `2025`），CLI `step_a_2025` 新增 `--train-end-year`；
+   - `step_b_2026_frozen` 新增语义别名 `--mode step_b_oot_frozen`（兼容原名）与 `--eval-year {2025,2026}` 及 `--mt4-sqlite` 分支：国内 `--eval-year 2025` 强制校验 `bundle.train_end_year <= 2024` 且 `DESIGN_2025_START_TS >= max_train_close_ts`；MT4 分支强制校验 `ev_start_utc >= max_train_close_ts`、仅限原训练池内品种（跨品种仍走 `zero_shot_oob`），并继续严守 `C4+C5` 2026 锁与 `5m` 子棒挂载。
+5. **附注 5 修复（`labels.py / exit_learner.py` — 全库保守手续费零分叉统一）**：
+   - `_compute_kinetic_slippage_price`、`evaluate_major_break_flat_control` 与 `_simulate_single_trade_exit` 全部统一切换至 `conservative_roundtrip_cost_price`（`max(平今, 隔夜)`）。
+6. **自动化验收（2026-12-05）**：
+   - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **27 项纯合成对抗单测**（更新 `test_25` 增补第 124 棒防追高锁、更新 `test_26` 验证 2 组异构 WRC 隔离、新增 `test_27_v582_fsm_single_reclaim_latch_cohort_wrc_240m_subbar_and_oot_exam` 全覆盖 4 项硬断言与保守手续费一致性），**27/27 全绿**（`281.445s`，`OK`）；
+   - `e08_backtest/core_v1/tests` **17/17 全绿**（`61.581s`，`OK`）；`git status` 确认 `e08_backtest/core_v1/` 与 `live_monitor/` 零改动；
+   - 当前引擎版本 **`5.8.2`** 收口冻结就绪，可直接承接 MT4 阶段一（`XAUUSD + OILUSD` `2021–2024`）及国内大库到位后的 `Split v2`（`2016–2024` $\to$ `2025 OOT-1`）正式实测。

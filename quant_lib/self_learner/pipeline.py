@@ -138,6 +138,8 @@ class FrozenStepABundle:
     track_b_rules_text: str
     data_cutoff: str | None = None
     train_start_year: int = 2025
+    train_end_year: int = 2025
+    max_train_close_ts: int = 0
 
 
 def save_frozen_step_a_bundle(bundle: FrozenStepABundle, out_dir: Path, prefix: str = "frozen") -> Path:
@@ -151,6 +153,8 @@ def save_frozen_step_a_bundle(bundle: FrozenStepABundle, out_dir: Path, prefix: 
         "schema": bundle.schema,
         "timeframe": bundle.timeframe,
         "train_start_year": int(bundle.train_start_year),
+        "train_end_year": int(bundle.train_end_year),
+        "max_train_close_ts": int(bundle.max_train_close_ts),
         "data_cutoff": bundle.data_cutoff,
         "barrier": asdict(bundle.barrier),
         "include_families": list(bundle.include_families),
@@ -1221,12 +1225,16 @@ def run_step_a_2025_on_series_dict(
         track_b_rules_text=full_fit["model_b"].export_rules_text(),
         data_cutoff=data_cutoff,
         train_start_year=int(train_start_year),
+        train_end_year=int(eff_end_year),
+        max_train_close_ts=int(max_ts - 1),
     )
 
     report = {
         "schema": "self_learner_v5_8_step_a_report",
         "timeframe": timeframe,
         "train_start_year": int(train_start_year),
+        "train_end_year": int(eff_end_year),
+        "max_train_close_ts": int(max_ts - 1),
         "n_folds": use_n_folds,
         "data_cutoff": data_cutoff,
         "actual_min_open_ts": actual_min_open_ts,
@@ -1693,6 +1701,11 @@ def run_zero_shot_oob_on_series_dict(
         "backend": bundle.backend,
         "data_cutoff": data_cutoff,
         "eval_symbols": codes,
+        "subbar_5m_available_symbols": (
+            sum(1 for c in codes if sub_series_oob_by_code.get(c) is not None)
+            if sub_series_oob_by_code is not None
+            else 0
+        ),
         "total_eligible_bars": total_elig,
         "track_a_coverage": coverage,
         "within_symbol_quintile_summary": within_symbol_quintile_summary,
@@ -1718,6 +1731,7 @@ def run_step_a_ablation_suite(
     sub_series_by_code: dict[str, OHLCVSeries] | None = None,
     data_cutoff: str | None = None,
     train_start_year: int = 2025,
+    train_end_year: int | None = None,
 ) -> dict[str, Any]:
     """Run full Step A ablation: ABC -> +D1..D4 -> Base(A..D) -> +E1..E4 -> +E5..E6 -> ALL(A..E) close/next_open."""
     configs = [
@@ -1746,6 +1760,7 @@ def run_step_a_ablation_suite(
             sub_series_by_code=sub_series_by_code,
             data_cutoff=data_cutoff,
             train_start_year=train_start_year,
+            train_end_year=train_end_year,
         )
         results[label] = rep
         bundles[label] = bnd
@@ -1764,11 +1779,17 @@ def run_step_b_2026_on_series_dict(
     seed: int = 20261203,
     data_cutoff: str | None = None,
 ) -> dict[str, Any]:
-    """TRUE One-Shot Step B 2026 Exam: ZERO refitting, ZERO threshold changes (v5.4).
+    """TRUE One-Shot Step B Out-of-Time Exam: ZERO refitting, ZERO threshold changes (v5.8.2).
 
     Hard-masks scored evaluation bars exclusively to `eval_min_ts <= open_ts < eval_max_ts`
-    (default `[2026-01-01, 2027-01-01)`) so neither 2025 warmup nor 2027+ bars can leak into Step B.
+    and enforces strict temporal separation `eval_min_ts >= bundle.max_train_close_ts` so
+    training bars can NEVER overlap the closed-book exam window.
     """
+    if int(getattr(bundle, "max_train_close_ts", 0)) > 0 and int(eval_min_ts) < int(bundle.max_train_close_ts):
+        raise DataBoundaryViolation(
+            f"Step B OOT exam eval_min_ts ({int(eval_min_ts)}) overlaps frozen training window "
+            f"(max_train_close_ts={int(bundle.max_train_close_ts)})!"
+        )
     codes = sorted(series_2026_by_code.keys())
     feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
         series_2026_by_code,
@@ -1868,6 +1889,15 @@ def run_step_b_2026_on_series_dict(
         "timeframe": bundle.timeframe,
         "data_cutoff": data_cutoff,
         "frozen_step_a_data_cutoff": bundle.data_cutoff,
+        "frozen_train_end_year": int(getattr(bundle, "train_end_year", 2025)),
+        "frozen_max_train_close_ts": int(getattr(bundle, "max_train_close_ts", 0)),
+        "eval_window_mode": "mt4_24x7" if is_24x7 else "domestic",
+        "eval_symbols": codes,
+        "subbar_5m_available_symbols": (
+            sum(1 for c in codes if sub_series_2026_by_code.get(c) is not None)
+            if sub_series_2026_by_code is not None
+            else 0
+        ),
         "eval_min_ts": int(eval_min_ts),
         "eval_max_ts": int(eval_max_ts),
         "barrier": asdict(bundle.barrier),
@@ -1896,8 +1926,27 @@ def _compute_daily_opportunity_net_series(
     elig_by_code: dict[str, np.ndarray],
     *,
     eval_horizon: int,
+    active_days_mask_by_code: dict[str, np.ndarray] | None = None,
 ) -> tuple[dict[str, float], dict[str, float]]:
-    """Compute aligned daily opportunity-weighted Track A net return and excess vs MA60 (for WRC ledger)."""
+    """Compute aligned daily opportunity-weighted Track A net return and excess vs MA60 (v5.8.2).
+
+    When `active_days_mask_by_code` is provided (e.g. full OOF validation window for sparse event
+    cohorts such as `pullback_reclaim`), EVERY active OOF calendar day is emitted explicitly
+    (with `0.0` when zero opportunities occur that day) to preserve calendar spacing for
+    Politis-Romano stationary bootstrap without cross-trial missing-day distortions.
+    """
+    all_active_days: set[str] = set()
+    if active_days_mask_by_code is not None:
+        for c in sorted(active_days_mask_by_code.keys()):
+            am = np.asarray(active_days_mask_by_code[c], dtype=bool)
+            if not np.any(am):
+                continue
+            day_ids_a = np.unique(series_by_code[c].close_ts[am] // 86400)
+            for did in day_ids_a.tolist():
+                all_active_days.add(
+                    dt.datetime.fromtimestamp(int(did) * 86400, tz=dt.timezone.utc).strftime("%Y-%m-%d")
+                )
+
     opp_by_day: dict[str, int] = {}
     sum_a_by_day: dict[str, float] = {}
     sum_m_by_day: dict[str, float] = {}
@@ -1916,6 +1965,7 @@ def _compute_daily_opportunity_net_series(
         day_ids = ts[e_idx] // 86400
         for ii, did in zip(e_idx.tolist(), day_ids.tolist()):
             d_key = dt.datetime.fromtimestamp(int(did) * 86400, tz=dt.timezone.utc).strftime("%Y-%m-%d")
+            all_active_days.add(d_key)
             opp_by_day[d_key] = opp_by_day.get(d_key, 0) + 1
             if sa[ii] != 0:
                 rv = float(rl[ii] if sa[ii] == 1 else rs[ii])
@@ -1928,12 +1978,17 @@ def _compute_daily_opportunity_net_series(
 
     daily_a: dict[str, float] = {}
     daily_ex: dict[str, float] = {}
-    for d_key in sorted(opp_by_day.keys()):
-        denom = float(max(1, opp_by_day[d_key]))
-        va = sum_a_by_day.get(d_key, 0.0) / denom
-        vm = sum_m_by_day.get(d_key, 0.0) / denom
-        daily_a[d_key] = float(va)
-        daily_ex[d_key] = float(va - vm)
+    for d_key in sorted(all_active_days):
+        n_opp_d = opp_by_day.get(d_key, 0)
+        if n_opp_d <= 0:
+            daily_a[d_key] = 0.0
+            daily_ex[d_key] = 0.0
+        else:
+            denom = float(n_opp_d)
+            va = sum_a_by_day.get(d_key, 0.0) / denom
+            vm = sum_m_by_day.get(d_key, 0.0) / denom
+            daily_a[d_key] = float(va)
+            daily_ex[d_key] = float(va - vm)
     return daily_a, daily_ex
 
 
@@ -2114,9 +2169,11 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
     full_names = list(feats_full[codes[0]].names)
     rec_idx = full_names.index("fsm_reclaim_trigger")
 
+    dec_elig_by_code: dict[str, np.ndarray] = {}
     opp_mask_by_code: dict[str, np.ndarray] = {}
     for c in codes:
         dec_m = _build_decision_elig_mask(series_by_code[c], feats_full[c], entry_mode=entry_mode)
+        dec_elig_by_code[c] = dec_m
         rec_v = feats_full[c].values[:, rec_idx]
         opp_mask_by_code[c] = dec_m & np.isfinite(rec_v) & (np.abs(rec_v) > 0.5)
 
@@ -2153,6 +2210,7 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
         oof_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
         oof_m60 = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
         oof_elig = {c: np.zeros(series_by_code[c].n, dtype=bool) for c in codes}
+        oof_val_window = {c: np.zeros(series_by_code[c].n, dtype=bool) for c in codes}
         oof_pm_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
         oof_pm_s = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
         oof_pd_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
@@ -2162,17 +2220,21 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
         for fold in folds:
             tr_masks: dict[str, np.ndarray] = {}
             va_masks: dict[str, np.ndarray] = {}
+            va_full_masks: dict[str, np.ndarray] = {}
             for c in codes:
                 ser, lo, so = series_by_code[c], long_by_code[c], short_by_code[c]
                 out_end = np.maximum(lo.outcome_end_ts, so.outcome_end_ts)
                 tm, vm = build_fold_masks(ser.close_ts, out_end, fold)
-                base_tr = opp_mask_by_code[c] if train_on_opp_only else _build_decision_elig_mask(ser, feats_full[c], entry_mode=entry_mode)
+                base_tr = opp_mask_by_code[c] if train_on_opp_only else dec_elig_by_code[c]
                 tr_masks[c] = tm & base_tr & lo.fillable & so.fillable
                 va_masks[c] = vm & opp_mask_by_code[c]
+                va_full_masks[c] = vm & dec_elig_by_code[c]
 
             pool = _collect_pool_from_frames(codes, tr_masks, feats_sub, long_by_code, short_by_code, horizons, ma60_col_idx)
             if pool[0].shape[0] < 10:
                 continue
+            for c in codes:
+                oof_val_window[c][va_full_masks[c]] = True
             fitted = _fit_models_on_pool(
                 *pool,
                 ref_names=ref_names,
@@ -2225,7 +2287,14 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
             n_boot=500,
         )
         daily_a, daily_ex = _compute_daily_opportunity_net_series(
-            oof_a, oof_m60, long_by_code, short_by_code, series_by_code, oof_elig, eval_horizon=eval_horizon
+            oof_a,
+            oof_m60,
+            long_by_code,
+            short_by_code,
+            series_by_code,
+            oof_elig,
+            eval_horizon=eval_horizon,
+            active_days_mask_by_code=oof_val_window,
         )
         stage_reports[stage_name] = {
             "n_features": len(ref_names),
@@ -2498,6 +2567,38 @@ def run_loso_walk_forward_on_series_dict(
     }
 
 
+def _build_wrc_cohort_meta(
+    report: dict[str, Any],
+    *,
+    validation_scheme: str,
+) -> tuple[str, str, dict[str, Any]]:
+    """Build strict homogeneous WRC cohort key preventing apples-vs-oranges or cross-span zero-fill mixing (v5.8.2)."""
+    schema = str(report.get("schema") or "")
+    opp_domain = (
+        "pullback_reclaim"
+        if (validation_scheme == "pullback_fsm_ablation" or schema == "self_learner_v5_8_pullback_fsm_nested_ablation")
+        else "all_eligible_bars"
+    )
+    syms_sorted = sorted(str(x) for x in (report.get("train_symbols") or []))
+    syms_sha12 = compute_dict_sha256({"train_symbols": syms_sorted})[:12]
+    tsy = report.get("train_start_year")
+    tey = report.get("train_end_year")
+    dcut = report.get("data_cutoff")
+    cohort = {
+        "opportunity_domain": opp_domain,
+        "train_symbols_sha12": syms_sha12,
+        "train_start_year": int(tsy) if tsy is not None else None,
+        "train_end_year": int(tey) if tey is not None else None,
+        "data_cutoff": str(dcut) if dcut is not None else None,
+    }
+    cohort_key = (
+        f"{opp_domain}__{syms_sha12}__"
+        f"{cohort['train_start_year']}_{cohort['train_end_year']}__"
+        f"{cohort['data_cutoff'] or 'none'}"
+    )
+    return opp_domain, cohort_key, cohort
+
+
 def append_experiment_trial_ledger(
     ledger_path: Path,
     report: dict[str, Any],
@@ -2505,12 +2606,16 @@ def append_experiment_trial_ledger(
     validation_scheme: str = "standard",
     label: str | None = None,
 ) -> dict[str, Any]:
-    """Append one immutable experiment record to `experiment_trial_ledger.jsonl` (v5.8.1)."""
+    """Append one immutable experiment record with explicit homogeneous WRC cohort key (v5.8.2)."""
     lp = Path(ledger_path)
     lp.parent.mkdir(parents=True, exist_ok=True)
+    opp_domain, cohort_key, wrc_cohort = _build_wrc_cohort_meta(
+        report, validation_scheme=validation_scheme
+    )
     sig_payload = {
         "schema": report.get("schema"),
         "validation_scheme": validation_scheme,
+        "opportunity_domain": opp_domain,
         "timeframe": report.get("timeframe"),
         "barrier": report.get("barrier"),
         "include_families": report.get("include_families"),
@@ -2518,6 +2623,7 @@ def append_experiment_trial_ledger(
         "eval_horizon": report.get("eval_horizon"),
         "backend": report.get("backend"),
         "train_start_year": report.get("train_start_year"),
+        "train_end_year": report.get("train_end_year"),
         "train_symbols": report.get("train_symbols"),
         "data_cutoff": report.get("data_cutoff"),
         "label": label,
@@ -2530,6 +2636,9 @@ def append_experiment_trial_ledger(
         "recorded_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "config_sha256": cfg_sha,
         "label": label or f"{validation_scheme}__{report.get('timeframe')}__{report.get('backend')}",
+        "opportunity_domain": opp_domain,
+        "wrc_cohort_key": cohort_key,
+        "wrc_cohort": wrc_cohort,
         "config": sig_payload,
         "oof_all_mean_net_1t": ta_eh.get("robustness_all", {}).get("all_mean"),
         "oof_net_1t_per_opportunity": pc_ov.get("net_1t_per_opportunity"),
@@ -2545,25 +2654,13 @@ def append_experiment_trial_ledger(
     return entry
 
 
-def evaluate_trial_ledger_wrc(
-    ledger_path: Path,
+def _evaluate_homogeneous_wrc_group(
+    entries: list[dict[str, Any]],
     *,
-    avg_block_len: float = 5.0,
-    n_boot: int = 1000,
-    seed: int = 20261205,
+    avg_block_len: float,
+    n_boot: int,
+    seed: int,
 ) -> dict[str, Any]:
-    """Read ALL append-only trials from `experiment_trial_ledger.jsonl` and run White's Reality Check (v5.8.1)."""
-    lp = Path(ledger_path)
-    if not lp.is_file():
-        raise FileNotFoundError(f"Trial ledger not found: {lp}")
-    entries: list[dict[str, Any]] = []
-    for line in lp.read_text(encoding="utf-8").splitlines():
-        s = line.strip()
-        if s:
-            entries.append(json.loads(s))
-    if not entries:
-        return {"valid": False, "n_trials": 0, "vs_zero": None, "vs_ma60": None}
-
     all_days = sorted(
         {
             d
@@ -2594,12 +2691,104 @@ def evaluate_trial_ledger_wrc(
         "valid": bool(wrc_zero.get("valid")),
         "n_trials": m,
         "n_days": t,
+        "opportunity_domain": entries[0].get("opportunity_domain"),
+        "wrc_cohort": entries[0].get("wrc_cohort"),
         "best_vs_zero_config_sha256": entries[b0]["config_sha256"] if b0 is not None else None,
         "best_vs_zero_label": entries[b0]["label"] if b0 is not None else None,
         "best_vs_ma60_config_sha256": entries[bm]["config_sha256"] if bm is not None else None,
         "best_vs_ma60_label": entries[bm]["label"] if bm is not None else None,
         "vs_zero": wrc_zero,
         "vs_ma60": wrc_ma60,
+    }
+
+
+def evaluate_trial_ledger_wrc(
+    ledger_path: Path,
+    *,
+    cohort_key: str | None = None,
+    avg_block_len: float = 5.0,
+    n_boot: int = 1000,
+    seed: int = 20261205,
+) -> dict[str, Any]:
+    """Read `experiment_trial_ledger.jsonl` and run cohort-isolated White's Reality Check (v5.8.2).
+
+    Strictly groups trials by `wrc_cohort_key` (same symbol pool, year span, data_cutoff, and
+    opportunity domain) so heterogeneous opportunity denominators (`all_eligible_bars` vs
+    `pullback_reclaim`) or different calendar spans are NEVER pooled or zero-padded together!
+    """
+    lp = Path(ledger_path)
+    if not lp.is_file():
+        raise FileNotFoundError(f"Trial ledger not found: {lp}")
+    entries: list[dict[str, Any]] = []
+    for line in lp.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if s:
+            entries.append(json.loads(s))
+    if not entries:
+        return {
+            "valid": False,
+            "mixed_cohorts_refused": False,
+            "n_total_trials": 0,
+            "n_cohorts": 0,
+            "cohort_keys": [],
+            "by_cohort": {},
+            "vs_zero": None,
+            "vs_ma60": None,
+        }
+
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for e in entries:
+        ck = e.get("wrc_cohort_key")
+        if not ck:
+            cfg = e.get("config", {})
+            _, ck, _ = _build_wrc_cohort_meta(cfg, validation_scheme=str(cfg.get("validation_scheme") or "standard"))
+        grouped.setdefault(str(ck), []).append(e)
+
+    if cohort_key is not None:
+        if cohort_key not in grouped:
+            raise KeyError(f"Requested WRC cohort_key '{cohort_key}' not found in {lp}; available={sorted(grouped.keys())}")
+        res_c = _evaluate_homogeneous_wrc_group(
+            grouped[cohort_key], avg_block_len=avg_block_len, n_boot=n_boot, seed=seed
+        )
+        return {
+            **res_c,
+            "cohort_key": cohort_key,
+            "mixed_cohorts_refused": False,
+            "n_total_trials": len(entries),
+            "n_cohorts": 1,
+            "cohort_keys": [cohort_key],
+            "by_cohort": {cohort_key: res_c},
+        }
+
+    by_cohort: dict[str, dict[str, Any]] = {}
+    for idx_c, ck in enumerate(sorted(grouped.keys())):
+        by_cohort[ck] = _evaluate_homogeneous_wrc_group(
+            grouped[ck], avg_block_len=avg_block_len, n_boot=n_boot, seed=seed + idx_c * 17
+        )
+
+    cohort_keys = sorted(by_cohort.keys())
+    if len(cohort_keys) == 1:
+        only = by_cohort[cohort_keys[0]]
+        return {
+            **only,
+            "cohort_key": cohort_keys[0],
+            "mixed_cohorts_refused": False,
+            "n_total_trials": len(entries),
+            "n_cohorts": 1,
+            "cohort_keys": cohort_keys,
+            "by_cohort": by_cohort,
+        }
+
+    return {
+        "valid": False,
+        "mixed_cohorts_refused": True,
+        "reason": "heterogeneous_cohorts_evaluated_independently_in_by_cohort",
+        "n_total_trials": len(entries),
+        "n_cohorts": len(cohort_keys),
+        "cohort_keys": cohort_keys,
+        "by_cohort": by_cohort,
+        "vs_zero": None,
+        "vs_ma60": None,
     }
 
 
@@ -2639,6 +2828,7 @@ def _load_optional_subbar_dict(
     cost_specs: dict[str, Any],
     warmup_bars: int,
     train_start_year: int = 2025,
+    eval_end_year: int | None = None,
     allow_pre2025_train: bool = False,
 ) -> dict[str, OHLCVSeries] | None:
     """Load 5m sub-bars per symbol with warmup prefix, gracefully returning None where unavailable."""
@@ -2654,6 +2844,7 @@ def _load_optional_subbar_dict(
                 cost_specs=cost_specs,
                 warmup_bars=warmup_bars,
                 train_start_year=train_start_year,
+                eval_end_year=eval_end_year,
                 allow_pre2025_train=allow_pre2025_train,
             )
         except (DataBoundaryViolation, FileNotFoundError):
@@ -2700,10 +2891,10 @@ def _load_optional_mt4_subbar_dict(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.8.1 CLI")
+    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.8.2 CLI")
     parser.add_argument(
         "--mode",
-        choices=("selftest", "step_a_2025", "zero_shot_oob", "step_b_2026_frozen", "forward_xray"),
+        choices=("selftest", "step_a_2025", "zero_shot_oob", "step_b_2026_frozen", "step_b_oot_frozen", "forward_xray"),
         required=True,
     )
     parser.add_argument("--timeframes", default="30m,60m")
@@ -2728,6 +2919,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         type=int,
         default=2025,
         help="Step A start year (default 2025 per Constitution Iron Rule 8; <2025 requires --allow-pre2025-train)",
+    )
+    parser.add_argument(
+        "--train-end-year",
+        type=int,
+        default=None,
+        help="Step A domestic upper year <= 2025 (defaults to 2025; e.g. 2024 for Split v2 2016-2024 dev -> 2025 OOT-1)",
+    )
+    parser.add_argument(
+        "--eval-year",
+        type=int,
+        choices=(2025, 2026),
+        default=2026,
+        help="Domestic Step B OOT exam year (default 2026; 2025 requires frozen bundle train_end_year <= 2024)",
     )
     parser.add_argument(
         "--allow-pre2025-train",
@@ -2853,7 +3057,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             else:
                 codes_sorted = sorted({normalize_code(c) for c, _, _ in UNIVERSE_INSTRUMENTS})
             eff_train_start_year = int(args.train_start_year)
-            eff_train_end_year = 2025
+            eff_train_end_year = 2025 if args.train_end_year is None else int(args.train_end_year)
+            if not (eff_train_start_year <= eff_train_end_year <= 2025):
+                raise DataBoundaryViolation(
+                    f"Domestic Step A year span [{eff_train_start_year}, {eff_train_end_year}] invalid (must satisfy start <= end <= 2025)"
+                )
 
         ledger_path = Path(args.trial_ledger) if args.trial_ledger else (out_dir / "experiment_trial_ledger.jsonl")
         summary: dict[str, Any] = {
@@ -2913,6 +3121,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         cost_specs=cost_specs,
                         warmup_bars=args.warmup_bars,
                         train_start_year=eff_train_start_year,
+                        eval_end_year=eff_train_end_year,
                         allow_pre2025_train=args.allow_pre2025_train,
                     )
                     for code in codes_sorted
@@ -2926,6 +3135,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                         cost_specs=cost_specs,
                         warmup_bars=sub_wb,
                         train_start_year=eff_train_start_year,
+                        eval_end_year=eff_train_end_year,
                         allow_pre2025_train=args.allow_pre2025_train,
                     )
                     if tf in ("15m", "30m", "60m", "240m")
@@ -2988,6 +3198,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                                 "timeframe": rep_f["timeframe"],
                                 "train_symbols": rep_f["train_symbols"],
                                 "train_start_year": rep_f["train_start_year"],
+                                "train_end_year": rep_f["train_end_year"],
                                 "barrier": rep_f["barrier"],
                                 "include_families": [st_name],
                                 "entry_mode": rep_f["entry_mode"],
@@ -3019,6 +3230,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                             sub_series_by_code=sub_dict,
                             data_cutoff=args.data_cutoff,
                             train_start_year=eff_train_start_year,
+                            train_end_year=eff_train_end_year,
                         )
                         ab_summary: dict[str, Any] = {}
                         for lbl, rep in ab["ablation_reports"].items():
@@ -3124,7 +3336,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         mt4_end_utc = None if (ev_end_utc is None and not args.allow_unbounded_mt4) else eff_end_utc
 
         oob_dict: dict[str, OHLCVSeries] = {}
+        sub_oob_map: dict[str, OHLCVSeries] = {}
         if args.eval_symbols:
+            dom_eval_codes: list[str] = []
             for raw_sym in [x.strip() for x in args.eval_symbols.split(",") if x.strip()]:
                 ser = load_guarded_series(
                     raw_sym,
@@ -3134,9 +3348,25 @@ def main(argv: Sequence[str] | None = None) -> int:
                     cost_specs=cost_specs,
                     warmup_bars=args.warmup_bars,
                     train_start_year=args.train_start_year,
+                    eval_end_year=args.train_end_year,
                     allow_pre2025_train=args.allow_pre2025_train,
                 )
                 oob_dict[ser.code] = ser
+                dom_eval_codes.append(ser.code)
+            if dom_eval_codes and bundle.timeframe in ("15m", "30m", "60m", "240m"):
+                dom_subs = _load_optional_subbar_dict(
+                    dom_eval_codes,
+                    allow_2026=False,
+                    frozen_manifest_sha=None,
+                    data_cutoff=args.data_cutoff,
+                    cost_specs=cost_specs,
+                    warmup_bars=sub_wb,
+                    train_start_year=args.train_start_year,
+                    eval_end_year=args.train_end_year,
+                    allow_pre2025_train=args.allow_pre2025_train,
+                )
+                if dom_subs:
+                    sub_oob_map.update(dom_subs)
         if args.external_ohlc_dir:
             ext_dir = Path(args.external_ohlc_dir)
             for fp in sorted(list(ext_dir.glob("*.csv")) + list(ext_dir.glob("*.parquet"))):
@@ -3154,7 +3384,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                     warmup_bars=args.warmup_bars,
                 )
                 oob_dict[ser.code] = ser
-        sub_oob_dict: dict[str, OHLCVSeries] | None = None
         if args.mt4_sqlite and args.mt4_symbols:
             mt4_list = [x.strip() for x in args.mt4_symbols.split(",") if x.strip()]
             for ms in mt4_list:
@@ -3174,7 +3403,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
                 oob_dict[ser.code] = ser
             if bundle.timeframe in ("15m", "30m", "60m", "240m"):
-                sub_oob_dict = _load_optional_mt4_subbar_dict(
+                mt4_subs = _load_optional_mt4_subbar_dict(
                     Path(args.mt4_sqlite),
                     mt4_list,
                     tick=args.external_tick,
@@ -3187,6 +3416,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     allow_mt4_2026=args.allow_mt4_2026,
                     allow_h1_warmup=args.allow_h1_warmup,
                 )
+                if mt4_subs:
+                    sub_oob_map.update(mt4_subs)
+        sub_oob_dict: dict[str, OHLCVSeries] | None = sub_oob_map if sub_oob_map else None
         if not oob_dict:
             raise ValueError("zero_shot_oob requires --eval-symbols, --external-ohlc-dir, or --mt4-sqlite + --mt4-symbols")
 
@@ -3200,46 +3432,165 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Zero-Shot OOB exam written to {out_path} (verified manifest SHA={msha[:12]})")
         return 0
 
-    if args.mode == "step_b_2026_frozen":
+    if args.mode in ("step_b_2026_frozen", "step_b_oot_frozen"):
         if not args.frozen_manifest or not args.out_dir:
-            raise DataBoundaryViolation("--frozen-manifest and --out-dir are required for step_b_2026_frozen")
+            raise DataBoundaryViolation(f"--frozen-manifest and --out-dir are required for {args.mode}")
         bundle, msha = load_verified_frozen_bundle(Path(args.frozen_manifest))
+        out_dir = Path(args.out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        if args.mt4_sqlite:
+            if not args.eval_start_date or not args.eval_end_date:
+                raise DataBoundaryViolation(
+                    f"MT4 {args.mode} requires explicit --eval-start-date and --eval-end-date!"
+                )
+            d0 = dt.date.fromisoformat(str(args.eval_start_date).strip()[:10])
+            d1 = dt.date.fromisoformat(str(args.eval_end_date).strip()[:10])
+            ev_start_utc = int(dt.datetime(d0.year, d0.month, d0.day, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
+            ev_end_utc = int(dt.datetime(d1.year, d1.month, d1.day, 23, 59, 59, tzinfo=dt.timezone.utc).timestamp()) + 1
+            eff_end_utc = min(ev_end_utc, _parse_cutoff_utc_excl(args.data_cutoff))
+            if int(getattr(bundle, "max_train_close_ts", 0)) > 0 and ev_start_utc < int(bundle.max_train_close_ts):
+                raise DataBoundaryViolation(
+                    f"MT4 Step B OOT eval_start_ts ({ev_start_utc}) overlaps frozen training window "
+                    f"(max_train_close_ts={int(bundle.max_train_close_ts)})!"
+                )
+            target_syms = (
+                sorted({normalize_code(x).upper() for x in args.mt4_symbols.split(",") if x.strip()})
+                if args.mt4_symbols
+                else list(bundle.codes)
+            )
+            unknown_syms = sorted(set(target_syms) - set(bundle.codes))
+            if unknown_syms:
+                raise DataBoundaryViolation(
+                    f"{args.mode} evaluates frozen in-universe symbols only; unseen symbols {unknown_syms} must use zero_shot_oob!"
+                )
+            s_oot_dict: dict[str, OHLCVSeries] = {
+                ms: load_mt4_sqlite_series(
+                    Path(args.mt4_sqlite),
+                    ms,
+                    bundle.timeframe,
+                    tick=args.external_tick,
+                    fee_ticks=args.external_fee_ticks,
+                    eval_start_ts=ev_start_utc,
+                    eval_end_ts=eff_end_utc,
+                    warmup_bars=args.warmup_bars,
+                    frozen_manifest_sha=msha,
+                    allow_mt4_2026=args.allow_mt4_2026,
+                    allow_h1_warmup=args.allow_h1_warmup,
+                )
+                for ms in target_syms
+            }
+            sub_oot = (
+                _load_optional_mt4_subbar_dict(
+                    Path(args.mt4_sqlite),
+                    target_syms,
+                    tick=args.external_tick,
+                    fee_ticks=args.external_fee_ticks,
+                    eval_start_ts=ev_start_utc,
+                    eval_end_ts=eff_end_utc,
+                    warmup_bars=sub_wb,
+                    frozen_manifest_sha=msha,
+                    allow_mt4_2026=args.allow_mt4_2026,
+                    allow_h1_warmup=args.allow_h1_warmup,
+                )
+                if bundle.timeframe in ("15m", "30m", "60m", "240m")
+                else None
+            )
+            exam = run_step_b_2026_on_series_dict(
+                bundle,
+                s_oot_dict,
+                sub_series_2026_by_code=sub_oot,
+                eval_min_ts=ev_start_utc,
+                eval_max_ts=eff_end_utc,
+                n_perms=args.n_perms,
+                is_24x7=True,
+                data_cutoff=args.data_cutoff,
+            )
+            out_path = out_dir / f"step_b_oot_mt4_{bundle.timeframe}_{bundle.barrier.name}_exam.json"
+            out_path.write_text(json.dumps(exam, indent=2, ensure_ascii=False), encoding="utf-8")
+            print(f"Step B MT4 OOT exam written to {out_path} (verified manifest SHA={msha[:12]})")
+            return 0
+
         cost_specs = load_cost_specs()
-        s26_dict: dict[str, OHLCVSeries] = {}
-        for code in bundle.codes:
-            s26_dict[code] = load_guarded_series(
-                code,
-                bundle.timeframe,
-                allow_2026=True,
-                frozen_manifest_sha=msha,
-                data_cutoff=args.data_cutoff,
-                cost_specs=cost_specs,
-                warmup_bars=args.warmup_bars,
+        eval_year = int(args.eval_year)
+        if eval_year == 2025:
+            if int(getattr(bundle, "train_end_year", 2025)) >= 2025:
+                raise DataBoundaryViolation(
+                    f"Domestic --eval-year 2025 denied: frozen bundle train_end_year={bundle.train_end_year} already includes 2025!"
+                )
+            ev_min_ts = DESIGN_2025_START_TS
+            ev_max_ts = DESIGN_2026_START_TS
+            if int(getattr(bundle, "max_train_close_ts", 0)) > 0 and ev_min_ts < int(bundle.max_train_close_ts):
+                raise DataBoundaryViolation(
+                    f"Domestic --eval-year 2025 overlaps frozen max_train_close_ts={bundle.max_train_close_ts}!"
+                )
+            s_oot_dom = {
+                code: load_guarded_series(
+                    code,
+                    bundle.timeframe,
+                    allow_2026=False,
+                    data_cutoff=args.data_cutoff,
+                    cost_specs=cost_specs,
+                    warmup_bars=args.warmup_bars,
+                    train_start_year=2025,
+                    eval_end_year=2025,
+                )
+                for code in bundle.codes
+            }
+            sub_oot_dom = (
+                _load_optional_subbar_dict(
+                    bundle.codes,
+                    allow_2026=False,
+                    frozen_manifest_sha=None,
+                    data_cutoff=args.data_cutoff,
+                    cost_specs=cost_specs,
+                    warmup_bars=sub_wb,
+                    train_start_year=2025,
+                    eval_end_year=2025,
+                )
+                if bundle.timeframe in ("15m", "30m", "60m", "240m")
+                else None
             )
-        sub26 = (
-            _load_optional_subbar_dict(
-                bundle.codes,
-                allow_2026=True,
-                frozen_manifest_sha=msha,
-                data_cutoff=args.data_cutoff,
-                cost_specs=cost_specs,
-                warmup_bars=sub_wb,
+        else:
+            ev_min_ts = DESIGN_2026_START_TS
+            ev_max_ts = DESIGN_2027_START_TS
+            s_oot_dom = {
+                code: load_guarded_series(
+                    code,
+                    bundle.timeframe,
+                    allow_2026=True,
+                    frozen_manifest_sha=msha,
+                    data_cutoff=args.data_cutoff,
+                    cost_specs=cost_specs,
+                    warmup_bars=args.warmup_bars,
+                )
+                for code in bundle.codes
+            }
+            sub_oot_dom = (
+                _load_optional_subbar_dict(
+                    bundle.codes,
+                    allow_2026=True,
+                    frozen_manifest_sha=msha,
+                    data_cutoff=args.data_cutoff,
+                    cost_specs=cost_specs,
+                    warmup_bars=sub_wb,
+                )
+                if bundle.timeframe in ("15m", "30m", "60m", "240m")
+                else None
             )
-            if bundle.timeframe in ("15m", "30m", "60m")
-            else None
-        )
+
         exam = run_step_b_2026_on_series_dict(
             bundle,
-            s26_dict,
-            sub_series_2026_by_code=sub26,
+            s_oot_dom,
+            sub_series_2026_by_code=sub_oot_dom,
+            eval_min_ts=ev_min_ts,
+            eval_max_ts=ev_max_ts,
             n_perms=args.n_perms,
             data_cutoff=args.data_cutoff,
         )
-        out_dir = Path(args.out_dir)
-        out_dir.mkdir(parents=True, exist_ok=True)
-        out_path = out_dir / f"step_b_2026_{bundle.timeframe}_{bundle.barrier.name}_exam.json"
+        out_path = out_dir / f"step_b_{eval_year}_{bundle.timeframe}_{bundle.barrier.name}_exam.json"
         out_path.write_text(json.dumps(exam, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"Step B 2026 exam written to {out_path} (verified manifest SHA={msha[:12]})")
+        print(f"Step B {eval_year} exam written to {out_path} (verified manifest SHA={msha[:12]})")
         return 0
 
     if args.mode == "forward_xray":

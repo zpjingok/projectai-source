@@ -83,6 +83,7 @@ def _run_one_sided_pullback_fsm(
     age = 0
     ordinal = 0
     in_pb = False
+    reclaim_fired_in_pb = False
     cur_depth = 0.0
     bars_since_touch = 0
 
@@ -95,6 +96,7 @@ def _run_one_sided_pullback_fsm(
             age = 0
             ordinal = 0
             in_pb = False
+            reclaim_fired_in_pb = False
             cur_depth = 0.0
             bars_since_touch = 0
             continue
@@ -120,6 +122,7 @@ def _run_one_sided_pullback_fsm(
                 age = 0
                 ordinal = 0
                 in_pb = False
+                reclaim_fired_in_pb = False
                 cur_depth = 0.0
                 bars_since_touch = 0
 
@@ -132,6 +135,7 @@ def _run_one_sided_pullback_fsm(
                     age = 1
                     ordinal = 0
                     in_pb = False
+                    reclaim_fired_in_pb = False
                     cur_depth = 0.0
                     bars_since_touch = 0
             else:
@@ -139,29 +143,33 @@ def _run_one_sided_pullback_fsm(
         else:
             age += 1
 
-        # 3) Pullback entry, sustained depth tracking, reclaim trigger, and recovery unlock
+        # 3) Pullback entry, sustained depth tracking, ONE-SHOT reclaim latch (v5.8.2), and recovery unlock
         reclaim_now = 0.0
         if active:
             touched_zone = ua <= (v20 + 0.15 * sig_t + tol)
             if not in_pb:
                 if touched_zone:
                     in_pb = True
+                    reclaim_fired_in_pb = False
                     ordinal = min(ordinal + 1, max_ordinal)
                     cur_depth = max(0.0, (v20 - ua) / sig_t)
                     bars_since_touch = 0
                     if ((uc - v20) > tol) and ((uc - uo) > tol):
                         reclaim_now = 1.0
+                        reclaim_fired_in_pb = True
             else:
                 cur_depth = max(cur_depth, (v20 - ua) / sig_t)
                 if touched_zone:
                     bars_since_touch = 0
                 else:
                     bars_since_touch += 1
-                if ((uc - v20) > tol) and ((uc - uo) > tol):
+                if (not reclaim_fired_in_pb) and ((uc - v20) > tol) and ((uc - uo) > tol):
                     reclaim_now = 1.0
-                # Recovery detachment unlock: allows a FUTURE drop into MA20 zone to increment ordinal!
+                    reclaim_fired_in_pb = True
+                # Recovery detachment unlock: allows a FUTURE drop into MA20 zone to increment ordinal & re-arm latch!
                 if (uc >= v10 + 0.25 * sig_t + tol) and (bars_since_touch >= 2):
                     in_pb = False
+                    reclaim_fired_in_pb = False
                     cur_depth = 0.0
                     reclaim_now = 0.0
 
