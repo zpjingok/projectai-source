@@ -33,6 +33,7 @@ from .data_guard import (
     DESIGN_2026_START_TS,
     DESIGN_2027_START_TS,
     MAX_WARMUP_BARS,
+    MT4_2021_START_UTC,
     MT4_2025_START_UTC,
     MT4_2025H2_START_UTC,
     MT4_DEFAULT_SPECS,
@@ -311,21 +312,24 @@ def _fit_models_on_pool(
         long_gross_by_h=lgr_by_h,
         short_gross_by_h=sgr_by_h,
     )
-    ga_l, _ = model_a.predict_net_edge(
-        X_tr, horizon=eval_horizon, tp_mult=barrier.tp_mult, sl_mult=barrier.sl_mult, cost_sigma=c1_l
-    )
-    ga_s, _ = model_a.predict_net_edge(
-        X_tr_ref, horizon=eval_horizon, tp_mult=barrier.tp_mult, sl_mult=barrier.sl_mult, cost_sigma=c1_s
+    ga_l, _, ga_s, _ = model_a.predict_mirrored_net_edge(
+        X_tr,
+        X_tr_ref,
+        horizon=eval_horizon,
+        tp_mult=barrier.tp_mult,
+        sl_mult=barrier.sl_mult,
+        cost_long=c1_l,
+        cost_short=c1_s,
     )
     tau_abs_a, tau_diff_a = calibrate_double_gate_thresholds(
         ga_l, ga_s, target_coverage=target_coverage, min_tau_abs=0.0
     )
 
-    # Track B: Mirrored shallow distilled tree
+    # Track B: Mirrored shallow distilled tree fitted on GROSS returns; real target-market cost deducted at inference (v5.8.4 Patch 5)
     model_b = DistilledRuleTreeScorer(max_depth=3)
-    model_b.fit_mirrored(X_tr, prep.keep_parity, ga_l, ga_s, prep.keep_names, lw, sw)
-    gb_l = model_b.predict(X_tr)
-    gb_s = model_b.predict(X_tr_ref)
+    model_b.fit_mirrored(X_tr, prep.keep_parity, lgr_h, sgr_h, prep.keep_names, lw, sw)
+    gb_l = model_b.predict(X_tr) - c1_l
+    gb_s = model_b.predict(X_tr_ref) - c1_s
     tau_abs_b, tau_diff_b = calibrate_double_gate_thresholds(
         gb_l, gb_s, target_coverage=target_coverage, min_tau_abs=0.0
     )
@@ -341,9 +345,9 @@ def _fit_models_on_pool(
         g3_l, g3_s, target_coverage=target_coverage, min_tau_abs=0.0
     )
 
-    # Honest quantile layer (median MFE vs median MAE)
+    # Honest quantile layer (median MFE vs median MAE) with side-specific fill weights (v5.8.4 Patch 1)
     q_layer = QuantileHonestyLayer().fit_mirrored(
-        X_tr, prep.keep_parity, mfe_l, mae_l, mfe_s, mae_s, sample_weight=0.5 * (lw + sw)
+        X_tr, prep.keep_parity, mfe_l, mae_l, mfe_s, mae_s, long_weight=lw, short_weight=sw
     )
 
     # Patch 2A (v5.8.3): Align VolatilityOnlyBaseline target strictly to one-sided barrier hit probability
@@ -376,13 +380,20 @@ def _fit_models_on_pool(
     }
 
 
-def _parse_cutoff_close_ts(cutoff_text: str) -> int:
-    """Parse `--data-cutoff` into inclusive bar-CLOSE timestamp bound (`close_ts <= cutoff_close_ts`, v5.8.3).
+_DOMESTIC_PREFIXES = ("SHFE.", "DCE.", "CZCE.", "INE.", "GFEX.", "CFFEX.")
 
-    - Date-only (`YYYY-MM-DD`) or end-of-day (`... 23:59:59`): maps to next midnight `00:00:00` so the
-      final bar closing at midnight (e.g. `20:00..00:00` H4) is included.
-    - Explicit intraday timestamp (e.g. `2025-06-15 12:30:00`): exact timestamp so an unclosed `12:00..13:00`
-      bar (`close_ts = 13:00 > 12:30`) is strictly excluded!
+
+def _is_domestic_wall_clock_code(code: str) -> bool:
+    nc = normalize_code(code).upper()
+    return any(nc.startswith(p) for p in _DOMESTIC_PREFIXES)
+
+
+def _parse_cutoff_close_ts(cutoff_text: str, *, is_shanghai_wall_clock: bool = False) -> int:
+    """Parse `--data-cutoff` into inclusive bar-CLOSE timestamp bound (`close_ts <= cutoff_close_ts`, v5.8.4).
+
+    - When `is_shanghai_wall_clock=True` (domestic Tianqin wall-clock epoch series), explicit `+08:00`
+      strings preserve their Shanghai wall-clock literal time instead of subtracting 8 hours to UTC!
+    - External / MT4 real-UTC series (`is_shanghai_wall_clock=False`) convert timezone-aware strings to UTC.
     """
     txt = str(cutoff_text).strip()
     if len(txt) == 10 and txt[4] == "-" and txt[7] == "-":
@@ -390,7 +401,12 @@ def _parse_cutoff_close_ts(cutoff_text: str) -> int:
         return int(dt.datetime(d.year, d.month, d.day, 23, 59, 59, tzinfo=dt.timezone.utc).timestamp()) + 1
     parsed = dt.datetime.fromisoformat(txt)
     if parsed.tzinfo is not None:
-        parsed_utc = parsed.astimezone(dt.timezone.utc)
+        if is_shanghai_wall_clock:
+            sh_tz = dt.timezone(dt.timedelta(hours=8))
+            parsed_sh = parsed.astimezone(sh_tz)
+            parsed_utc = parsed_sh.replace(tzinfo=dt.timezone.utc)
+        else:
+            parsed_utc = parsed.astimezone(dt.timezone.utc)
     else:
         parsed_utc = parsed.replace(tzinfo=dt.timezone.utc)
     ts_val = int(parsed_utc.timestamp())
@@ -399,9 +415,9 @@ def _parse_cutoff_close_ts(cutoff_text: str) -> int:
     return ts_val
 
 
-def _parse_cutoff_utc_excl(cutoff_text: str) -> int:
+def _parse_cutoff_utc_excl(cutoff_text: str, *, is_shanghai_wall_clock: bool = False) -> int:
     """Backward-compatible wrapper returning close-timestamp upper bound (`close_ts <= bound`)."""
-    return _parse_cutoff_close_ts(cutoff_text)
+    return _parse_cutoff_close_ts(cutoff_text, is_shanghai_wall_clock=is_shanghai_wall_clock)
 
 
 def _normalize_and_slice_series_dict(
@@ -409,8 +425,10 @@ def _normalize_and_slice_series_dict(
     sub_series_by_code: dict[str, OHLCVSeries] | None = None,
     *,
     max_close_ts: int | None = None,
+    data_cutoff: str | None = None,
 ) -> tuple[dict[str, OHLCVSeries], dict[str, OHLCVSeries] | None]:
-    """Normalize dict keys via `normalize_code` (blocking alias collisions) and physically slice `close_ts <= max_close_ts` (v5.8.3)."""
+    """Normalize dict keys via `normalize_code` (blocking alias/contract-month collisions) and slice `close_ts <= bound` (v5.8.4)."""
+    has_cut_txt = bool(data_cutoff and str(data_cutoff).strip())
     norm_s: dict[str, OHLCVSeries] = {}
     for raw_k, ser in series_by_code.items():
         nk = normalize_code(raw_k)
@@ -418,7 +436,11 @@ def _normalize_and_slice_series_dict(
             raise DataBoundaryViolation(
                 f"Duplicate normalized symbol key '{nk}' in series dict (alias collision, e.g. '{raw_k}')!"
             )
-        norm_s[nk] = slice_ohlc_series_to_close_cutoff(ser, int(max_close_ts)) if max_close_ts is not None else ser
+        sym_bound = max_close_ts
+        if has_cut_txt:
+            c_b = _parse_cutoff_close_ts(str(data_cutoff), is_shanghai_wall_clock=_is_domestic_wall_clock_code(nk))
+            sym_bound = c_b if sym_bound is None else min(int(sym_bound), int(c_b))
+        norm_s[nk] = slice_ohlc_series_to_close_cutoff(ser, int(sym_bound)) if sym_bound is not None else ser
 
     norm_sub: dict[str, OHLCVSeries] | None = None
     if sub_series_by_code is not None:
@@ -429,9 +451,13 @@ def _normalize_and_slice_series_dict(
             nk = normalize_code(raw_k)
             if nk in sub_out:
                 raise DataBoundaryViolation(f"Duplicate normalized sub-series key '{nk}'!")
-            if max_close_ts is not None:
+            sym_bound_sub = max_close_ts
+            if has_cut_txt:
+                c_b_s = _parse_cutoff_close_ts(str(data_cutoff), is_shanghai_wall_clock=_is_domestic_wall_clock_code(nk))
+                sym_bound_sub = c_b_s if sym_bound_sub is None else min(int(sym_bound_sub), int(c_b_s))
+            if sym_bound_sub is not None:
                 try:
-                    sub_out[nk] = slice_ohlc_series_to_close_cutoff(sub_s, int(max_close_ts))
+                    sub_out[nk] = slice_ohlc_series_to_close_cutoff(sub_s, int(sym_bound_sub))
                 except DataBoundaryViolation:
                     continue
             else:
@@ -492,11 +518,15 @@ def _compute_dual_execution_scorecards(
     exp_c = float(sc_close["matured_filled_events"].get("expectancy_net_1t_sigma", 0.0))
     exp_n = float(sc_next["matured_filled_events"].get("expectancy_net_1t_sigma", 0.0))
     ret_ratio: float | None = float(exp_n / exp_c) if abs(exp_c) > 1e-12 else None
+    cl_c = float(sc_close["cluster_equal_weighted"].get("cluster_expectancy_net_1t_sigma", 0.0))
+    cl_n = float(sc_next["cluster_equal_weighted"].get("cluster_expectancy_net_1t_sigma", 0.0))
+    cl_ret_ratio: float | None = float(cl_n / cl_c) if abs(cl_c) > 1e-12 else None
     exec_sens = {
         "primary_entry_mode": primary_entry_mode,
         "signal_close": sc_close,
         "next_open": sc_next,
         "next_open_expectancy_retention": ret_ratio,
+        "next_open_cluster_expectancy_retention": cl_ret_ratio,
     }
     return sc_primary, exec_sens
 
@@ -575,19 +605,14 @@ def predict_frozen_bundle_live(
         c1 = dec_cost[can_score]
         h_idx = int(bundle.eval_horizon) - 1
 
-        ga_l, cif_l = bundle.track_a_model.predict_net_edge(
+        ga_l, cif_l, ga_s, cif_s = bundle.track_a_model.predict_mirrored_net_edge(
             X_ev,
-            horizon=bundle.eval_horizon,
-            tp_mult=bundle.barrier.tp_mult,
-            sl_mult=bundle.barrier.sl_mult,
-            cost_sigma=c1,
-        )
-        ga_s, cif_s = bundle.track_a_model.predict_net_edge(
             X_ev_ref,
             horizon=bundle.eval_horizon,
             tp_mult=bundle.barrier.tp_mult,
             sl_mult=bundle.barrier.sl_mult,
-            cost_sigma=c1,
+            cost_long=c1,
+            cost_short=c1,
         )
         dec_a = apply_symmetric_double_gate(
             ga_l, ga_s, tau_abs=bundle.tau_abs_a, tau_diff=bundle.tau_diff_a
@@ -601,10 +626,14 @@ def predict_frozen_bundle_live(
         p_dir_l[can_score] = cif_l.p_dir_given_move[:, h_idx]
         p_dir_s[can_score] = cif_s.p_dir_given_move[:, h_idx]
 
-        gb_l = bundle.track_b_model.predict(X_ev)
-        gb_s = bundle.track_b_model.predict(X_ev_ref)
+        gb_l = bundle.track_b_model.predict(X_ev) - c1
+        gb_s = bundle.track_b_model.predict(X_ev_ref) - c1
         dec_b = apply_symmetric_double_gate(
-            gb_l, gb_s, tau_abs=bundle.tau_abs_b, tau_diff=bundle.tau_diff_b
+            gb_l,
+            gb_s,
+            tau_abs=bundle.tau_abs_b,
+            tau_diff=bundle.tau_diff_b,
+            allow_tie_at_positive_threshold=True,
         )
         sig_b[can_score] = dec_b.signal
 
@@ -752,11 +781,14 @@ def _score_symbols_with_fitted(
             c1_ex_l = compute_decision_cost_1t_sigma(series_by_code[code], ff.robust_vol_log, slippage_ticks=1.0)[m]
             c1_ex_s = c1_ex_l
 
-            ga_l, cif_l = model_a.predict_net_edge(
-                X_ev, horizon=eval_horizon, tp_mult=barrier.tp_mult, sl_mult=barrier.sl_mult, cost_sigma=c1_ex_l
-            )
-            ga_s, cif_s = model_a.predict_net_edge(
-                X_ev_ref, horizon=eval_horizon, tp_mult=barrier.tp_mult, sl_mult=barrier.sl_mult, cost_sigma=c1_ex_s
+            ga_l, cif_l, ga_s, cif_s = model_a.predict_mirrored_net_edge(
+                X_ev,
+                X_ev_ref,
+                horizon=eval_horizon,
+                tp_mult=barrier.tp_mult,
+                sl_mult=barrier.sl_mult,
+                cost_long=c1_ex_l,
+                cost_short=c1_ex_s,
             )
             dec_a = apply_symmetric_double_gate(
                 ga_l, ga_s, tau_abs=fitted["tau_abs_a"], tau_diff=fitted["tau_diff_a"]
@@ -772,10 +804,14 @@ def _score_symbols_with_fitted(
             p_dir_l_arr[m] = cif_l.p_dir_given_move[:, h_idx]
             p_dir_s_arr[m] = cif_s.p_dir_given_move[:, h_idx]
 
-            gb_l = model_b.predict(X_ev)
-            gb_s = model_b.predict(X_ev_ref)
+            gb_l = model_b.predict(X_ev) - c1_ex_l
+            gb_s = model_b.predict(X_ev_ref) - c1_ex_s
             dec_b = apply_symmetric_double_gate(
-                gb_l, gb_s, tau_abs=fitted["tau_abs_b"], tau_diff=fitted["tau_diff_b"]
+                gb_l,
+                gb_s,
+                tau_abs=fitted["tau_abs_b"],
+                tau_diff=fitted["tau_diff_b"],
+                allow_tie_at_positive_threshold=True,
             )
             raw_b[m] = dec_b.signal
 
@@ -897,6 +933,7 @@ def _aggregate_evaluation_block(
         per_sym_ft: dict[str, float] = {}
         p_move_list, p_dir_list, n_sig_tot, n_ft_tot = [], [], 0, 0
         post_disp_list: list[float] = []
+        pooled_n1_all: list[np.ndarray] = []
 
         for c in codes:
             lo, so = long_by_code[c], short_by_code[c]
@@ -905,6 +942,14 @@ def _aggregate_evaluation_block(
             m_all = compute_signal_metrics(
                 sig, lo, so, eligible_mask=elig, horizon=h, cluster_ids=cluster_ids_by_code[c]
             )
+            act_c = elig & (sig != 0)
+            if np.any(act_c):
+                n1_l_h = lo.net_ret_1t_by_h[h] if h in lo.net_ret_1t_by_h else lo.net_ret_1t_sigma
+                n1_s_h = so.net_ret_1t_by_h[h] if h in so.net_ret_1t_by_h else so.net_ret_1t_sigma
+                r_c = np.where(sig[act_c] == 1, n1_l_h[act_c], n1_s_h[act_c])
+                r_c_fin = r_c[np.isfinite(r_c)]
+                if r_c_fin.size > 0:
+                    pooled_n1_all.append(r_c_fin)
             # v5.4 [CE-7]: Strictly horizon-isolated hold_bars_by_h[h] for First-Trigger cooldown!
             hb_l = lo.hold_bars_by_h[h] if h in lo.hold_bars_by_h else lo.hold_bars
             hb_s = so.hold_bars_by_h[h] if h in so.hold_bars_by_h else so.hold_bars
@@ -923,9 +968,16 @@ def _aggregate_evaluation_block(
             n_sig_tot += m_all.n_signals
             n_ft_tot += m_ft.n_signals
 
+        ex_top5_sum = 0.0
+        if pooled_n1_all:
+            cat_n1 = np.sort(np.concatenate(pooled_n1_all))
+            k_drop = max(0, int(np.floor(0.05 * cat_n1.size)))
+            ex_top5_sum = float(np.sum(cat_n1[: cat_n1.size - k_drop]))
+
         h_block: dict[str, Any] = {
             "n_signals_all": n_sig_tot,
             "n_signals_first_trigger": n_ft_tot,
+            "ex_top5pct_net_1t_sum": ex_top5_sum,
             "mean_p_move": float(np.mean(p_move_list)) if p_move_list else 0.0,
             "mean_p_dir_given_move": float(np.mean(p_dir_list)) if p_dir_list else 0.5,
             "median_post_disp_8_24": float(np.median(post_disp_list)) if post_disp_list else 0.0,
@@ -1003,10 +1055,9 @@ def run_step_a_2025_on_series_dict(
     - `USDCNH` is physically blacklisted from any trend training pool.
     - Domestic futures & MT4 global symbols can NEVER be pooled in the same Step A fit.
     """
-    # Patch 3B (v5.8.3): Normalize symbol keys & physically slice `close_ts <= data_cutoff` BEFORE features/outcomes!
-    cutoff_bound = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
+    # Patch 3B / v5.8.4 Patch 4: Normalize symbol keys & slice `close_ts <= data_cutoff` with Shanghai wall-clock awareness!
     series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
-        series_by_code, sub_series_by_code, max_close_ts=cutoff_bound
+        series_by_code, sub_series_by_code, data_cutoff=data_cutoff
     )
     codes = sorted(series_by_code.keys())
     if not codes:
@@ -1085,6 +1136,43 @@ def run_step_a_2025_on_series_dict(
             f"Step A series open_ts [{actual_min_open_ts}, {actual_max_open_ts}] violates "
             f"[{req_min_ts}, {req_max_ts}) for [{train_start_year}, {eff_end_year}]"
         )
+    # v5.8.4 Patch 4.2: Slice unclosed cross-midnight boundary bars (`close_ts <= req_max_ts`) so Step B never deadlocks!
+    if max(eval_close_maxs) > req_max_ts:
+        series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
+            series_by_code, sub_series_by_code, max_close_ts=req_max_ts
+        )
+        eval_close_mins, eval_close_maxs, eval_open_mins, eval_open_maxs = [], [], [], []
+        for c in codes:
+            s = series_by_code[c]
+            ew = np.asarray(s.eval_window_mask, dtype=bool) if s.eval_window_mask is not None else np.ones(s.n, dtype=bool)
+            if not np.any(ew):
+                raise DataBoundaryViolation(f"Symbol {c} has zero bars with close_ts <= {req_max_ts}!")
+            warmup_bars_per_symbol[c] = int(np.sum(~ew))
+            eval_bars_per_symbol[c] = int(np.sum(ew))
+            s_min_o = int(s.open_ts[ew][0])
+            s_max_o = int(s.open_ts[ew][-1])
+            actual_min_open_ts_per_symbol[c] = s_min_o
+            actual_max_open_ts_per_symbol[c] = s_max_o
+            actual_eval_span_per_symbol[c] = {
+                "start_open_ts": s_min_o,
+                "end_open_ts": s_max_o,
+                "start_iso": format_wall_clock_iso(s_min_o),
+                "end_iso": format_wall_clock_iso(s_max_o),
+                "warmup_bars": warmup_bars_per_symbol[c],
+                "eval_bars": eval_bars_per_symbol[c],
+            }
+            eval_close_mins.append(int(s.close_ts[ew][0]))
+            eval_close_maxs.append(int(s.close_ts[ew][-1]))
+            eval_open_mins.append(s_min_o)
+            eval_open_maxs.append(s_max_o)
+        min_ts = min(eval_close_mins)
+        max_ts = max(eval_close_maxs) + 1
+        actual_min_open_ts = min(eval_open_mins)
+        actual_max_open_ts = max(eval_open_maxs)
+    if max(eval_close_maxs) > req_max_ts:
+        raise DataBoundaryViolation(
+            f"Step A close_ts ({max(eval_close_maxs)}) leaked past req_max_ts ({req_max_ts})!"
+        )
 
     feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
         series_by_code,
@@ -1141,8 +1229,16 @@ def run_step_a_2025_on_series_dict(
             lss.append(lo.event_step[m])
             scs.append(so.event_code[m])
             sss.append(so.event_step[m])
-            lws.append(lo.uniqueness_weight[m])
-            sws.append(so.uniqueness_weight[m])
+            lws.append(
+                lo.uniqueness_weight[m]
+                * lo.order_filled[m].astype(np.float64)
+                * (~lo.unsettled_at_cutoff[m]).astype(np.float64)
+            )
+            sws.append(
+                so.uniqueness_weight[m]
+                * so.order_filled[m].astype(np.float64)
+                * (~so.unsettled_at_cutoff[m]).astype(np.float64)
+            )
             lgrs.append(lo.gross_ret_sigma[m])
             sgrs.append(so.gross_ret_sigma[m])
             c1ls.append(lo.exante_cost_1t_sigma[m])
@@ -1184,13 +1280,14 @@ def run_step_a_2025_on_series_dict(
             _cat(m60s),
         )
 
-    # v5.7: Physical decoupling of bar-t close decision eligibility vs paired training fillability
+    # v5.8.4 Patch 1: Keep all ex-ante eligible episodes where at least one side can mature;
+    # single-side t+1 limit-lock crashes enter via side-specific sample weights (NEVER drop via lo.fillable & so.fillable!)
     decision_elig_by_code = {
         c: _build_decision_elig_mask(series_by_code[c], feats_by_code[c], entry_mode=entry_mode)
         for c in codes
     }
     train_elig_by_code = {
-        c: decision_elig_by_code[c] & long_by_code[c].fillable & short_by_code[c].fillable
+        c: decision_elig_by_code[c] & (long_by_code[c].fillable | short_by_code[c].fillable)
         for c in codes
     }
 
@@ -1199,7 +1296,7 @@ def run_step_a_2025_on_series_dict(
         va_masks: dict[str, np.ndarray] = {}
         for c in codes:
             ser, lo, so = series_by_code[c], long_by_code[c], short_by_code[c]
-            out_end = np.maximum(lo.outcome_end_ts, so.outcome_end_ts)
+            out_end = np.maximum(ser.close_ts, np.maximum(lo.outcome_end_ts, so.outcome_end_ts))
             tm, vm = build_fold_masks(ser.close_ts, out_end, fold)
             tr_masks[c] = tm & train_elig_by_code[c]
             va_masks[c] = vm & decision_elig_by_code[c]
@@ -1360,7 +1457,7 @@ def run_step_a_2025_on_series_dict(
         tau_abs_3c=full_fit["tau_abs_3c"],
         tau_diff_3c=full_fit["tau_diff_3c"],
         ma60_thr=full_fit["ma60_thr"],
-        track_b_rules_text=full_fit["model_b"].export_rules_text(),
+        track_b_rules_text=full_fit["model_b"].export_rules_text(preprocessor=full_fit["prep"]),
         data_cutoff=data_cutoff,
         train_start_year=int(train_start_year),
         train_end_year=int(eff_end_year),
@@ -1688,22 +1785,44 @@ def run_zero_shot_oob_on_series_dict(
     n_perms: int = 500,
     seed: int = 20260101,
     data_cutoff: str | None = None,
+    allow_pre2025_eval: bool = False,
+    allow_2026_eval: bool = False,
 ) -> dict[str, Any]:
-    """Zero-refit, zero-retune Zero-Shot Out-of-Bucket (cross-symbol / cross-market) exam (v5.8.3)."""
-    cutoff_bound = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
+    """Zero-refit, zero-retune Zero-Shot Out-of-Bucket (cross-symbol / cross-market) exam (v5.8.4)."""
     series_oob_by_code, sub_series_oob_by_code = _normalize_and_slice_series_dict(
-        series_oob_by_code, sub_series_oob_by_code, max_close_ts=cutoff_bound
+        series_oob_by_code, sub_series_oob_by_code, data_cutoff=data_cutoff
     )
     codes = sorted(series_oob_by_code.keys())
     if not codes:
         raise ValueError("Empty series_oob_by_code")
-    # v5.7 / v5.8.3 Hard normalized exclusion: in-universe training symbols & aliases can NEVER re-enter Zero-Shot OOB!
+    # v5.7 / v5.8.4 Hard normalized exclusion (strips domestic contract months e.g. DCE.p2505 -> DCE.p!)
     train_norm_set = {normalize_code(bc) for bc in bundle.codes}
     overlap = sorted(set(codes) & train_norm_set)
     if overlap:
         raise DataBoundaryViolation(
             f"Zero-Shot OOB forbids in-universe training symbols; overlap detected: {overlap}"
         )
+    # v5.8.4 Patch 4.5: Default closed-book vault locks (<2025 Val_Pre2025 / <2021 MT4 H1 and >=2026 future)
+    for c in codes:
+        s = series_oob_by_code[c]
+        ew = np.asarray(s.eval_window_mask, dtype=bool) if s.eval_window_mask is not None else np.ones(s.n, dtype=bool)
+        if not np.any(ew):
+            raise DataBoundaryViolation(f"Zero-Shot OOB symbol {c} has empty eval_window_mask!")
+        min_open_c = int(s.open_ts[ew][0])
+        max_close_c = int(s.close_ts[ew][-1])
+        is_dom_c = _is_domestic_wall_clock_code(c)
+        if not allow_pre2025_eval:
+            floor_ts_c = DESIGN_2025_START_TS if is_dom_c else MT4_2021_START_UTC
+            if min_open_c < floor_ts_c:
+                raise DataBoundaryViolation(
+                    f"Zero-Shot OOB symbol {c} touches locked historical vault (open_ts={min_open_c} < {floor_ts_c}); "
+                    "pass allow_pre2025_eval=True only with explicit authorization."
+                )
+        if not allow_2026_eval and max_close_c > DESIGN_2026_START_TS:
+            raise DataBoundaryViolation(
+                f"Zero-Shot OOB symbol {c} leaks into >=2026 vault (close_ts={max_close_c} > {DESIGN_2026_START_TS}); "
+                "pass allow_2026_eval=True only with explicit authorization."
+            )
     feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
         series_oob_by_code,
         barrier=bundle.barrier,
@@ -1950,11 +2069,9 @@ def run_step_b_2026_on_series_dict(
             f"Step B OOT exam eval_min_ts ({int(eval_min_ts)}) overlaps frozen training window "
             f"(max_train_close_ts={int(bundle.max_train_close_ts)})!"
         )
-    # Patch 3B (v5.8.3): Normalize keys & physically slice `close_ts <= min(eval_max_ts, data_cutoff)` BEFORE features/outcomes!
-    cutoff_ts_b = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
-    eff_max_close = min(int(eval_max_ts), int(cutoff_ts_b)) if cutoff_ts_b is not None else int(eval_max_ts)
+    # Patch 3B / v5.8.4 Patch 4: Normalize keys & slice `close_ts <= min(eval_max_ts, data_cutoff)` with wall-clock awareness!
     series_2026_by_code, sub_series_2026_by_code = _normalize_and_slice_series_dict(
-        series_2026_by_code, sub_series_2026_by_code, max_close_ts=eff_max_close
+        series_2026_by_code, sub_series_2026_by_code, max_close_ts=int(eval_max_ts), data_cutoff=data_cutoff
     )
     codes = sorted(series_2026_by_code.keys())
     feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
@@ -2139,8 +2256,21 @@ def _compute_daily_opportunity_net_series(
         ts = series_by_code[c].close_ts
         sa = exec_sig_by_code[c]
         sm = m60_sig_by_code[c]
-        rl = long_by_code[c].net_ret_1t_by_h[eval_horizon]
-        rs = short_by_code[c].net_ret_1t_by_h[eval_horizon]
+        lo_c, so_c = long_by_code[c], short_by_code[c]
+        uns_l_map = getattr(lo_c, "unsettled_at_cutoff_by_h", None)
+        uns_s_map = getattr(so_c, "unsettled_at_cutoff_by_h", None)
+        mtm_l_map = getattr(lo_c, "unsettled_mtm_net_1t_by_h", None)
+        mtm_s_map = getattr(so_c, "unsettled_mtm_net_1t_by_h", None)
+        rl_base = lo_c.net_ret_1t_by_h[eval_horizon]
+        rs_base = so_c.net_ret_1t_by_h[eval_horizon]
+        if uns_l_map is not None and mtm_l_map is not None and eval_horizon in uns_l_map:
+            rl = np.where(uns_l_map[eval_horizon], mtm_l_map[eval_horizon], rl_base)
+        else:
+            rl = rl_base
+        if uns_s_map is not None and mtm_s_map is not None and eval_horizon in uns_s_map:
+            rs = np.where(uns_s_map[eval_horizon], mtm_s_map[eval_horizon], rs_base)
+        else:
+            rs = rs_base
 
         e_idx = np.where(elig)[0]
         day_ids = ts[e_idx] // 86400
@@ -2231,6 +2361,23 @@ def _validate_step_a_pool_and_bounds(
             f"Step A series open_ts [{actual_min_open}, {actual_max_open}] violates "
             f"[{req_min_ts}, {req_max_ts}) for [{train_start_year}, {eff_end_year}]"
         )
+    if max(eval_close_maxs) > req_max_ts:
+        for c in list(codes):
+            series_by_code[c] = slice_ohlc_series_to_close_cutoff(series_by_code[c], req_max_ts)
+        eval_close_mins, eval_close_maxs, eval_open_mins, eval_open_maxs = [], [], [], []
+        for c in codes:
+            s = series_by_code[c]
+            ew = np.asarray(s.eval_window_mask, dtype=bool) if s.eval_window_mask is not None else np.ones(s.n, dtype=bool)
+            if not np.any(ew):
+                raise DataBoundaryViolation(f"Symbol {c} has zero bars with close_ts <= {req_max_ts}!")
+            eval_close_mins.append(int(s.close_ts[ew][0]))
+            eval_close_maxs.append(int(s.close_ts[ew][-1]))
+            eval_open_mins.append(int(s.open_ts[ew][0]))
+            eval_open_maxs.append(int(s.open_ts[ew][-1]))
+        min_ts = min(eval_close_mins)
+        max_ts = max(eval_close_maxs) + 1
+        actual_min_open = min(eval_open_mins)
+        actual_max_open = max(eval_open_maxs)
     return codes, is_mt4_pool, eff_end_year, min_ts, max_ts, actual_min_open, actual_max_open
 
 
@@ -2260,8 +2407,16 @@ def _collect_pool_from_frames(
         lss.append(lo.event_step[m])
         scs.append(so.event_code[m])
         sss.append(so.event_step[m])
-        lws.append(lo.uniqueness_weight[m])
-        sws.append(so.uniqueness_weight[m])
+        lws.append(
+            lo.uniqueness_weight[m]
+            * lo.order_filled[m].astype(np.float64)
+            * (~lo.unsettled_at_cutoff[m]).astype(np.float64)
+        )
+        sws.append(
+            so.uniqueness_weight[m]
+            * so.order_filled[m].astype(np.float64)
+            * (~so.unsettled_at_cutoff[m]).astype(np.float64)
+        )
         lgrs.append(lo.gross_ret_sigma[m])
         sgrs.append(so.gross_ret_sigma[m])
         c1ls.append(lo.exante_cost_1t_sigma[m])
@@ -2332,9 +2487,8 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
       - `M1_age_and_depth`: `M0 + fsm_regime_age_norm + fsm_pullback_max_depth`
       - `M2_full_sequence`: `M1 + fsm_pullback_ordinal`
     """
-    cutoff_bound = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
     series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
-        series_by_code, sub_series_by_code, max_close_ts=cutoff_bound
+        series_by_code, sub_series_by_code, data_cutoff=data_cutoff
     )
     codes, _, eff_end_year, min_ts, max_ts, _, _ = _validate_step_a_pool_and_bounds(
         series_by_code, train_start_year=train_start_year, train_end_year=train_end_year
@@ -2408,10 +2562,10 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
             va_full_masks: dict[str, np.ndarray] = {}
             for c in codes:
                 ser, lo, so = series_by_code[c], long_by_code[c], short_by_code[c]
-                out_end = np.maximum(lo.outcome_end_ts, so.outcome_end_ts)
+                out_end = np.maximum(ser.close_ts, np.maximum(lo.outcome_end_ts, so.outcome_end_ts))
                 tm, vm = build_fold_masks(ser.close_ts, out_end, fold)
                 base_tr = opp_mask_by_code[c] if train_on_opp_only else dec_elig_by_code[c]
-                tr_masks[c] = tm & base_tr & lo.fillable & so.fillable
+                tr_masks[c] = tm & base_tr & (lo.fillable | so.fillable)
                 va_masks[c] = vm & opp_mask_by_code[c]
                 va_full_masks[c] = vm & dec_elig_by_code[c]
 
@@ -2550,9 +2704,8 @@ def run_loso_walk_forward_on_series_dict(
     `TrainFoldPreprocessor`, `DiscreteCompetingRisksModel`, and double-gate thresholds, then scores
     sector `S` strictly out-of-sector AND out-of-time.
     """
-    cutoff_bound = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
     series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
-        series_by_code, sub_series_by_code, max_close_ts=cutoff_bound
+        series_by_code, sub_series_by_code, data_cutoff=data_cutoff
     )
     codes, _, eff_end_year, min_ts, max_ts, actual_min_open, actual_max_open = _validate_step_a_pool_and_bounds(
         series_by_code, train_start_year=train_start_year, train_end_year=train_end_year
@@ -2590,7 +2743,7 @@ def run_loso_walk_forward_on_series_dict(
         for c in codes
     }
     train_elig_by_code = {
-        c: decision_elig_by_code[c] & long_by_code[c].fillable & short_by_code[c].fillable
+        c: decision_elig_by_code[c] & (long_by_code[c].fillable | short_by_code[c].fillable)
         for c in codes
     }
 
@@ -2612,7 +2765,7 @@ def run_loso_walk_forward_on_series_dict(
         fold_vm: dict[str, np.ndarray] = {}
         for c in codes:
             ser, lo, so = series_by_code[c], long_by_code[c], short_by_code[c]
-            out_end = np.maximum(lo.outcome_end_ts, so.outcome_end_ts)
+            out_end = np.maximum(ser.close_ts, np.maximum(lo.outcome_end_ts, so.outcome_end_ts))
             tm, vm = build_fold_masks(ser.close_ts, out_end, fold)
             fold_tm[c] = tm & train_elig_by_code[c]
             fold_vm[c] = vm & decision_elig_by_code[c]
@@ -3652,7 +3805,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise ValueError("zero_shot_oob requires --eval-symbols, --external-ohlc-dir, or --mt4-sqlite + --mt4-symbols")
 
         exam = run_zero_shot_oob_on_series_dict(
-            bundle, oob_dict, sub_series_oob_by_code=sub_oob_dict, n_perms=args.n_perms, data_cutoff=args.data_cutoff
+            bundle,
+            oob_dict,
+            sub_series_oob_by_code=sub_oob_dict,
+            n_perms=args.n_perms,
+            data_cutoff=args.data_cutoff,
+            allow_pre2025_eval=bool(args.allow_pre2025_train),
+            allow_2026_eval=bool(args.allow_mt4_2026),
         )
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -3831,7 +3990,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not inc_dir.is_dir():
             raise FileNotFoundError(f"Incubator directory not found: {inc_dir}")
         min_freeze_ts = int(epoch_shanghai_wall_clock(f"{str(args.min_freeze_date).strip()[:10]} 00:00:00"))
-        fx_cutoff_ts = _parse_cutoff_close_ts(args.data_cutoff)
+        fx_cutoff_ts = _parse_cutoff_close_ts(args.data_cutoff, is_shanghai_wall_clock=True)
         cost_specs = load_cost_specs()
 
         all_trades = []

@@ -114,9 +114,9 @@ def _run_one_sided_pullback_fsm(
             and (((v10 - v60) / sig_t) >= 0.30 + 1e-9)
         )
 
-        # 1) Check structural invalidation first if currently active
+        # 1) Check structural invalidation first if currently active (v5.8.4 Patch 6.4: anchor on MA20<=MA60 so medium pullbacks keep ordinal)
         if active:
-            if (uc < v60 - 0.25 * sig_t - tol) or ((v10 - v20) <= tol):
+            if (uc < v60 - 0.25 * sig_t - tol) or ((v20 - v60) <= tol):
                 active = False
                 confirm_run = 0
                 age = 0

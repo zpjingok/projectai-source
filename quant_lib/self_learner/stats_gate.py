@@ -8,6 +8,8 @@ v5.6 Finalization:
 """
 from __future__ import annotations
 
+import datetime as dt
+import math
 from dataclasses import dataclass
 from typing import Any, Sequence
 
@@ -499,6 +501,7 @@ def _summarize_brier_block(
     r2_filled: np.ndarray,
     n_opp: int,
     vol_pm: np.ndarray | None = None,
+    base_pm: np.ndarray | None = None,
 ) -> dict[str, Any]:
     n_mv = int(p_mv.size)
     n_hits = int(p_dr.size)
@@ -506,8 +509,11 @@ def _summarize_brier_block(
 
     if n_mv > 0:
         bs_move = float(np.mean((p_mv - y_mv) ** 2))
-        base_mv = float(np.mean(y_mv))
-        bs_move_base = float(base_mv * (1.0 - base_mv))
+        if base_pm is not None and base_pm.size == n_mv:
+            bs_move_base = float(np.mean((base_pm - y_mv) ** 2))
+        else:
+            base_mv = float(np.mean(y_mv))
+            bs_move_base = float(base_mv * (1.0 - base_mv))
         delta_bs_move = float(bs_move_base - bs_move)
     else:
         bs_move = None
@@ -605,7 +611,7 @@ def compute_prob_calibration_and_brier(
     exact (`< 1e-12` reflection invariant) and unbiased against barrier climatology.
     """
     codes = sorted(elig_by_code.keys())
-    all_pmv, all_ymv, all_pdr, all_ydr, all_r1, all_r2, all_vpm = [], [], [], [], [], [], []
+    all_pmv, all_ymv, all_bpm, all_pdr, all_ydr, all_r1, all_r2, all_vpm = [], [], [], [], [], [], [], []
     tot_opp = 0
     per_sym: dict[str, dict[str, Any]] = {}
 
@@ -626,10 +632,16 @@ def compute_prob_calibration_and_brier(
         pd_l = np.asarray(p_dir_long_by_code[c], dtype=np.float64)
         pd_s = np.asarray(p_dir_short_by_code[c], dtype=np.float64)
 
-        ml = elig & lo.fillable & np.isfinite(pm_l) & np.isfinite(pd_l)
-        ms = elig & so.fillable & np.isfinite(pm_s) & np.isfinite(pd_s)
+        mat_l_map = getattr(lo, "outcome_matured_by_h", None)
+        mat_s_map = getattr(so, "outcome_matured_by_h", None)
+        mat_l = mat_l_map[horizon] if (mat_l_map is not None and horizon in mat_l_map) else lo.fillable
+        mat_s = mat_s_map[horizon] if (mat_s_map is not None and horizon in mat_s_map) else so.fillable
+
+        ml = elig & mat_l & np.isfinite(pm_l) & np.isfinite(pd_l)
+        ms = elig & mat_s & np.isfinite(pm_s) & np.isfinite(pd_s)
         pmv_c = np.concatenate([pm_l[ml], pm_s[ms]])
         ymv_c = np.concatenate([(ec_l[ml] != 0).astype(np.float64), (ec_s[ms] != 0).astype(np.float64)])
+        bpm_c = np.full(ymv_c.shape[0], float(np.mean(ymv_c)) if ymv_c.size > 0 else 0.0, dtype=np.float64)
 
         hl = ml & (ec_l != 0)
         hs = ms & (ec_s != 0)
@@ -648,9 +660,10 @@ def compute_prob_calibration_and_brier(
         r1_c = r1_raw[np.isfinite(r1_raw)]
         r2_c = r2_raw[np.isfinite(r2_raw)]
 
-        per_sym[c] = _summarize_brier_block(pmv_c, ymv_c, pdr_c, ydr_c, r1_c, r2_c, n_opp, vol_pm=vpm_c)
+        per_sym[c] = _summarize_brier_block(pmv_c, ymv_c, pdr_c, ydr_c, r1_c, r2_c, n_opp, vol_pm=vpm_c, base_pm=bpm_c)
         all_pmv.append(pmv_c)
         all_ymv.append(ymv_c)
+        all_bpm.append(bpm_c)
         all_pdr.append(pdr_c)
         all_ydr.append(ydr_c)
         all_r1.append(r1_c)
@@ -661,6 +674,7 @@ def compute_prob_calibration_and_brier(
     def _cat(lst: list[np.ndarray]) -> np.ndarray:
         return np.concatenate(lst) if lst else np.empty(0, dtype=np.float64)
 
+    # v5.8.4 Patch 6.1: Use within-symbol climatology `base_pm` so heterogeneous symbol move rates NEVER inflate overall delta_bs_move!
     overall = _summarize_brier_block(
         _cat(all_pmv),
         _cat(all_ymv),
@@ -670,6 +684,7 @@ def compute_prob_calibration_and_brier(
         _cat(all_r2),
         tot_opp,
         vol_pm=_cat(all_vpm) if len(all_vpm) == len(codes) and all_vpm else None,
+        base_pm=_cat(all_bpm),
     )
     return {
         "eval_horizon": int(horizon),
@@ -914,8 +929,10 @@ def build_candidate_scorecard(
             is_filled = bool(side_o.order_filled[i])
             uns_h_map = getattr(side_o, "unsettled_at_cutoff_by_h", None)
             uns_arr = uns_h_map[horizon] if (uns_h_map is not None and horizon in uns_h_map) else getattr(side_o, "unsettled_at_cutoff", np.zeros(n, dtype=bool))
+            mat_h_map = getattr(side_o, "outcome_matured_by_h", None)
+            mat_arr = mat_h_map[horizon] if (mat_h_map is not None and horizon in mat_h_map) else side_o.outcome_matured
             is_unsettled = bool(is_filled and uns_arr[i])
-            is_matured = bool(is_filled and side_o.outcome_matured[i] and (not is_unsettled))
+            is_matured = bool(is_filled and mat_arr[i] and (not is_unsettled))
 
             ep_val = float(side_o.entry_price[i]) if np.isfinite(side_o.entry_price[i]) else None
             if not is_filled:
@@ -1044,9 +1061,27 @@ def build_candidate_scorecard(
     n_blocked = len(blocked_ev)
     n_filled = n_matured + n_unsettled + n_unmatured
 
-    # Assign cross-symbol event clusters to matured independent events
+    def _wilson_ci95(k_wins: int, n_tot: int) -> list[float] | None:
+        if n_tot <= 0:
+            return None
+        z = 1.959963984540054
+        p = float(k_wins) / float(n_tot)
+        z2 = z * z
+        denom = 1.0 + z2 / float(n_tot)
+        center = (p + z2 / (2.0 * float(n_tot))) / denom
+        half = (z * math.sqrt((p * (1.0 - p) + z2 / (4.0 * float(n_tot))) / float(n_tot))) / denom
+        return [max(0.0, float(center - half)), min(1.0, float(center + half))]
+
+    # Assign cross-symbol event clusters to matured independent events (v5.8.4 Patch 3: Cluster-Equal-Weighted Primary)
     n_clusters = 0
     lcb95_win: float | None = None
+    cl_wr_1t = 0.0
+    cl_wr_2t = 0.0
+    cl_ci95: list[float] | None = None
+    cl_exp_1t = 0.0
+    cl_exp_2t = 0.0
+    cl_ex_top5_exp: float | None = None
+    cl_ex_top5_tot: float | None = None
     if n_matured > 0:
         cids = deduplicate_event_clusters(
             np.array([e["decision_close_ts"] for e in matured_ev], dtype=np.int64),
@@ -1057,18 +1092,38 @@ def build_candidate_scorecard(
             ev["cluster_id"] = int(cid)
         u_cids = np.unique(cids)
         n_clusters = int(u_cids.size)
+        cid_to_pos = {int(cid): p for p, cid in enumerate(u_cids.tolist())}
+        sum_r1_by_c = np.zeros(n_clusters, dtype=np.float64)
+        sum_r2_by_c = np.zeros(n_clusters, dtype=np.float64)
+        wins_by_c = np.zeros(n_clusters, dtype=np.float64)
+        cnt_by_c = np.zeros(n_clusters, dtype=np.float64)
+        for ev in matured_ev:
+            p = cid_to_pos[int(ev["cluster_id"])]
+            r1_v = float(ev["net_1t_sigma"])
+            r2_v = float(ev["net_2t_sigma"])
+            sum_r1_by_c[p] += r1_v
+            sum_r2_by_c[p] += r2_v
+            cnt_by_c[p] += 1.0
+            if r1_v > 0.0:
+                wins_by_c[p] += 1.0
+        mean_r1_by_c = sum_r1_by_c / np.maximum(cnt_by_c, 1.0)
+        mean_r2_by_c = sum_r2_by_c / np.maximum(cnt_by_c, 1.0)
+        k_cl_wins_1t = int(np.sum(mean_r1_by_c > 0.0))
+        cl_wr_1t = float(k_cl_wins_1t) / float(n_clusters)
+        cl_wr_2t = float(np.mean(mean_r2_by_c > 0.0))
+        cl_ci95 = _wilson_ci95(k_cl_wins_1t, n_clusters)
+        cl_exp_1t = float(np.mean(mean_r1_by_c))
+        cl_exp_2t = float(np.mean(mean_r2_by_c))
+        if n_clusters >= 5:
+            k_drop_c = max(1, int(math.ceil(0.05 * n_clusters)))
+            sorted_c_r1 = np.sort(mean_r1_by_c)
+            kept_c_r1 = sorted_c_r1[:-k_drop_c]
+            cl_ex_top5_exp = float(np.mean(kept_c_r1)) if kept_c_r1.size > 0 else None
+            cl_ex_top5_tot = float(np.sum(kept_c_r1)) if kept_c_r1.size > 0 else None
         if n_clusters >= 2:
-            wins_by_c = np.zeros(n_clusters, dtype=np.float64)
-            cnt_by_c = np.zeros(n_clusters, dtype=np.float64)
-            cid_to_pos = {int(cid): p for p, cid in enumerate(u_cids.tolist())}
-            for ev in matured_ev:
-                p = cid_to_pos[int(ev["cluster_id"])]
-                cnt_by_c[p] += 1.0
-                if float(ev["net_1t_sigma"]) > 0.0:
-                    wins_by_c[p] += 1.0
             rng = np.random.default_rng(seed)
             b_idx = rng.integers(0, n_clusters, size=(int(n_boot), n_clusters))
-            b_wr = np.sum(wins_by_c[b_idx], axis=1) / np.maximum(np.sum(cnt_by_c[b_idx], axis=1), 1.0)
+            b_wr = np.mean((mean_r1_by_c[b_idx] > 0.0).astype(np.float64), axis=1)
             lcb95_win = float(np.quantile(b_wr, 0.05))
 
     if n_matured > 0:
@@ -1091,6 +1146,62 @@ def build_candidate_scorecard(
         payoff_ratio = None
 
     unsettled_mtm_sum = float(sum(float(e["net_1t_sigma"]) for e in unsettled_ev if e["net_1t_sigma"] is not None))
+    n_settled_plus_unsettled = n_matured + n_unsettled
+    filled_incl_unsettled_exp_1t = (
+        float((tot_n1_matured + unsettled_mtm_sum) / float(n_settled_plus_unsettled))
+        if n_settled_plus_unsettled > 0
+        else 0.0
+    )
+
+    # Per-year & per-symbol breakdowns (v5.8.4 Patch 3.2)
+    by_year: dict[str, dict[str, Any]] = {}
+    if matured_ev:
+        yr_groups: dict[str, list[dict[str, Any]]] = {}
+        for ev in matured_ev:
+            yk = str(dt.datetime.fromtimestamp(int(ev["decision_close_ts"]), tz=dt.timezone.utc).year)
+            yr_groups.setdefault(yk, []).append(ev)
+        for yk in sorted(yr_groups.keys()):
+            evs_y = yr_groups[yk]
+            r1_y = np.array([float(x["net_1t_sigma"]) for x in evs_y], dtype=np.float64)
+            r2_y = np.array([float(x["net_2t_sigma"]) for x in evs_y], dtype=np.float64)
+            c_map_y: dict[int, list[float]] = {}
+            for x in evs_y:
+                c_map_y.setdefault(int(x["cluster_id"]), []).append(float(x["net_1t_sigma"]))
+            c_means_y = np.array([float(np.mean(v)) for v in c_map_y.values()], dtype=np.float64)
+            by_year[yk] = {
+                "n_matured_filled_events": len(evs_y),
+                "n_clusters": len(c_map_y),
+                "net_win_rate_1t": float(np.mean(r1_y > 0.0)),
+                "expectancy_net_1t_sigma": float(np.mean(r1_y)),
+                "expectancy_net_2t_sigma": float(np.mean(r2_y)),
+                "cluster_net_win_rate_1t": float(np.mean(c_means_y > 0.0)) if c_means_y.size > 0 else 0.0,
+                "cluster_expectancy_net_1t_sigma": float(np.mean(c_means_y)) if c_means_y.size > 0 else 0.0,
+            }
+
+    by_symbol: dict[str, dict[str, Any]] = {}
+    sym_groups: dict[str, list[dict[str, Any]]] = {c: [] for c in codes}
+    for ev in matured_ev:
+        sym_groups.setdefault(str(ev["symbol"]), []).append(ev)
+    for sk in sorted(sym_groups.keys()):
+        evs_s = sym_groups[sk]
+        if evs_s:
+            r1_s = np.array([float(x["net_1t_sigma"]) for x in evs_s], dtype=np.float64)
+            r2_s = np.array([float(x["net_2t_sigma"]) for x in evs_s], dtype=np.float64)
+            by_symbol[sk] = {
+                "n_matured_filled_events": len(evs_s),
+                "net_win_rate_1t": float(np.mean(r1_s > 0.0)),
+                "expectancy_net_1t_sigma": float(np.mean(r1_s)),
+                "expectancy_net_2t_sigma": float(np.mean(r2_s)),
+                "total_net_1t_sigma": float(np.sum(r1_s)),
+            }
+        else:
+            by_symbol[sk] = {
+                "n_matured_filled_events": 0,
+                "net_win_rate_1t": 0.0,
+                "expectancy_net_1t_sigma": 0.0,
+                "expectancy_net_2t_sigma": 0.0,
+                "total_net_1t_sigma": 0.0,
+            }
 
     digest: list[dict[str, Any]] = []
     if include_event_digest:
@@ -1118,6 +1229,16 @@ def build_candidate_scorecard(
     return {
         "entry_mode": entry_mode,
         "eval_horizon": int(horizon),
+        "cluster_equal_weighted": {
+            "n_clusters": n_clusters,
+            "cluster_net_win_rate_1t": cl_wr_1t,
+            "cluster_net_win_rate_2t": cl_wr_2t,
+            "cluster_win_rate_ci95": cl_ci95,
+            "cluster_expectancy_net_1t_sigma": cl_exp_1t,
+            "cluster_expectancy_net_2t_sigma": cl_exp_2t,
+            "cluster_ex_top5pct_expectancy_1t_sigma": cl_ex_top5_exp,
+            "cluster_ex_top5pct_total_1t_sigma": cl_ex_top5_tot,
+        },
         "matured_filled_events": {
             "n_matured_filled_events": n_matured,
             "n_unique_clusters": n_clusters,
@@ -1129,6 +1250,7 @@ def build_candidate_scorecard(
             "payoff_ratio_1t": payoff_ratio,
             "expectancy_net_1t_sigma": exp_1t,
             "expectancy_net_2t_sigma": exp_2t,
+            "filled_incl_unsettled_expectancy_1t_sigma": filled_incl_unsettled_exp_1t,
             "ambiguous_touch_rate": amb_rate,
             "net_win_rate_1t_bounds": [wr_1t, max(wr_1t, opt_wr_1t)],
         },
@@ -1139,13 +1261,21 @@ def build_candidate_scorecard(
             "n_limit_blocked_entries": n_blocked,
             "n_unsettled_at_cutoff": n_unsettled,
             "unsettled_mtm_net_1t_sum": unsettled_mtm_sum,
+            "filled_incl_unsettled_expectancy_1t_sigma": filled_incl_unsettled_exp_1t,
             "n_unmatured_tail": n_unmatured,
         },
         "eligible_opportunities": {
             "n_eligible_opportunities": n_elig_tot,
             "signal_coverage_rate": float(n_intended) / float(max(1, n_elig_tot)) if n_elig_tot > 0 else 0.0,
-            "per_opportunity_net_1t_sigma": tot_n1_matured / float(max(1, n_elig_tot)) if n_elig_tot > 0 else 0.0,
+            "per_opportunity_net_1t_sigma": (tot_n1_matured + unsettled_mtm_sum) / float(max(1, n_elig_tot))
+            if n_elig_tot > 0
+            else 0.0,
+            "per_opportunity_matured_only_net_1t_sigma": tot_n1_matured / float(max(1, n_elig_tot))
+            if n_elig_tot > 0
+            else 0.0,
         },
+        "by_year": by_year,
+        "by_symbol": by_symbol,
         "event_audit_digest_truncated": bool(include_event_digest and len(events_raw) > int(max_digest_events)),
         "event_audit_digest": digest,
     }

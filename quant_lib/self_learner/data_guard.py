@@ -230,8 +230,21 @@ def compute_decision_cost_1t_sigma(
     return out
 
 
+_DOMESTIC_FUTURES_EXCHANGES = frozenset({"SHFE", "DCE", "CZCE", "INE", "GFEX", "CFFEX"})
+_DOMESTIC_CONTRACT_RE = re.compile(r"^([A-Za-z]+)\.([A-Za-z]+)\d+$")
+
+
 def normalize_code(symbol: str) -> str:
-    return symbol.replace("tianqin:", "").replace("KQ.i@", "").replace("KQ.m@", "").strip()
+    clean = symbol.replace("tianqin:", "").replace("KQ.i@", "").replace("KQ.m@", "").strip()
+    m = _DOMESTIC_CONTRACT_RE.match(clean)
+    if m and m.group(1).upper() in _DOMESTIC_FUTURES_EXCHANGES:
+        exch = m.group(1).upper()
+        prod = m.group(2)
+        for cand in (f"{exch}.{prod}", f"{exch}.{prod.lower()}", f"{exch}.{prod.upper()}"):
+            if cand in SECTOR_MAP:
+                return cand
+        return f"{exch}.{prod}"
+    return clean
 
 
 def _safe_symbol_sector(
@@ -459,7 +472,14 @@ def clamp_session_close_ts(
         cap: int | None = None
 
         if 9 * 60.0 <= open_min < 11 * 60.0 + 30.0:
-            cap = day_start + (11 * 60 + 30) * 60
+            # v5.8.4 Patch 4.1: Domestic 240m bar opening in morning session spans across lunch up to 15:00 close.
+            if tf_seconds >= 14400:
+                next_lim = int(open_ts[i + 1]) if (i + 1 < n) else (day_start + (15 * 60) * 60)
+                if next_lim >= day_start + (15 * 60) * 60:
+                    close_ts[i] = day_start + (15 * 60) * 60
+                cap = day_start + (15 * 60) * 60
+            else:
+                cap = day_start + (11 * 60 + 30) * 60
             # Commodity <=30m bar opening before 10:15 cannot run past the 10:15 morning halt.
             # Note: Tianqin 60m bar opening at 10:00 spans 10:00-10:15 + 10:30-11:00 -> closes at 11:00.
             if has_1015_halt and tf_seconds <= 1800 and open_min < 10 * 60.0 + 15.0:
@@ -613,8 +633,15 @@ def load_guarded_series(
             else int(epoch_shanghai_wall_clock(f"{eff_eey + 1}-01-01 00:00:00"))
         )
 
+    tf_sec = TF_SECONDS[timeframe]
+    raw_o_ts = np.fromiter((int(b["time"]) for b in raw_bars), dtype=np.int64, count=len(raw_bars))
+    raw_c_ts = clamp_session_close_ts(raw_o_ts, tf_sec, code, is_24x7=False)
+
+    # v5.8.4 Patch 4.2: Filter strictly by bar CLOSE timestamp `close_ts <= eval_end_ts` (blocks NYE cross-year leak)
     eval_bars = [
-        b for b in raw_bars if eval_start_ts <= int(b["time"]) < eval_end_ts
+        raw_bars[k]
+        for k in range(len(raw_bars))
+        if eval_start_ts <= int(raw_o_ts[k]) and int(raw_c_ts[k]) <= eval_end_ts
     ]
     if not eval_bars:
         raise DataBoundaryViolation(f"No evaluation bars remaining after boundary lock for {full_symbol} {timeframe}")
@@ -622,9 +649,9 @@ def load_guarded_series(
     if wb > 0:
         if allow_2026:
             # Step B warms strictly from late 2025 (NEVER touches pre-2025!)
-            pre_pool = [b for b in raw_bars if DESIGN_2025_START_TS <= int(b["time"]) < eval_start_ts]
+            pre_pool = [raw_bars[k] for k in range(len(raw_bars)) if DESIGN_2025_START_TS <= int(raw_o_ts[k]) < eval_start_ts]
         else:
-            pre_pool = [b for b in raw_bars if int(b["time"]) < eval_start_ts]
+            pre_pool = [raw_bars[k] for k in range(len(raw_bars)) if int(raw_o_ts[k]) < eval_start_ts]
         pre_bars = pre_pool[-wb:]
     else:
         pre_bars = []
@@ -642,22 +669,23 @@ def load_guarded_series(
 
     filtered = pre_bars + eval_bars
     o_ts = np.fromiter((int(b["time"]) for b in filtered), dtype=np.int64, count=len(filtered))
+    c_ts_chk = clamp_session_close_ts(o_ts, tf_sec, code, is_24x7=False)
     o = np.fromiter((float(b["open"]) for b in filtered), dtype=np.float64, count=len(filtered))
     h = np.fromiter((float(b["high"]) for b in filtered), dtype=np.float64, count=len(filtered))
     l = np.fromiter((float(b["low"]) for b in filtered), dtype=np.float64, count=len(filtered))
     c = np.fromiter((float(b["close"]) for b in filtered), dtype=np.float64, count=len(filtered))
-    ew_mask = (o_ts >= eval_start_ts) & (o_ts < eval_end_ts)
+    ew_mask = (o_ts >= eval_start_ts) & (c_ts_chk <= eval_end_ts)
 
     if len(pre_bars) > wb:
         raise DataBoundaryViolation("Warmup prefix exceeded MAX_WARMUP_BARS!")
-    if (not allow_2026) and int(o_ts[-1]) >= eval_end_ts:
-        raise DataBoundaryViolation(f"Bar open_ts={int(o_ts[-1])} leaked past Step A upper lock ({eval_end_ts})!")
-    if (not allow_2026) and int(o_ts[-1]) >= DESIGN_2026_START_TS:
-        raise DataBoundaryViolation("2026 bar leaked past Step A lock!")
+    if (not allow_2026) and int(c_ts_chk[-1]) > eval_end_ts:
+        raise DataBoundaryViolation(f"Bar close_ts={int(c_ts_chk[-1])} leaked past Step A upper lock ({eval_end_ts})!")
+    if (not allow_2026) and int(c_ts_chk[-1]) > DESIGN_2026_START_TS:
+        raise DataBoundaryViolation("2026 bar close leaked past Step A lock!")
     if allow_2026 and int(o_ts[0]) < DESIGN_2025_START_TS:
         raise DataBoundaryViolation("Pre-2025 bar leaked into Step B warmup!")
-    if allow_2026 and int(o_ts[-1]) >= DESIGN_2027_START_TS:
-        raise DataBoundaryViolation("Post-2026 bar leaked past Step B 2027 upper lock!")
+    if allow_2026 and int(c_ts_chk[-1]) > DESIGN_2027_START_TS:
+        raise DataBoundaryViolation("Post-2026 bar close leaked past Step B 2027 upper lock!")
     if not np.any(ew_mask):
         raise DataBoundaryViolation("Empty eval_window_mask after boundary lock!")
 
@@ -951,9 +979,9 @@ def load_mt4_sqlite_series(
             "MT4 C2/C3 (2025) closed-book exam requires a verified frozen_manifest_sha (Iron Red Line 4)."
         )
 
-    # SQL-layer H1 (<2021) floor so locked H1 cartridge is NEVER touched during Stage 1 (2021-2024)
+    # SQL-layer H1 (<2021) floor so locked H1 cartridge is NEVER touched during Stage 1 (2021-2024) or unbounded mode
     sql_min_ts: int | None = None
-    if eval_start_ts is not None and int(eval_start_ts) >= MT4_2021_START_UTC and not allow_h1_warmup:
+    if not allow_h1_warmup and (eval_start_ts is None or int(eval_start_ts) >= MT4_2021_START_UTC):
         sql_min_ts = MT4_2021_START_UTC
 
     # D-69 H2 read-only warmup cap (<= 600 bars immediately before 2023-01-01 when evaluating H3+C1)

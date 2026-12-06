@@ -1,4 +1,4 @@
-"""Self-Learning Quant Research Engine (v5.8.3 Architecture — Final Audit Closure, Dual-Exec & 3-Denom Scorecard).
+"""Self-Learning Quant Research Engine (v5.8.4 Architecture — Surgical Audit Closure & Cluster-Equal Scorecard).
 
 Strict design invariants:
 - Pure OHLC causal inputs, log-price geometry scaled by slow robust log volatility.
@@ -21,4 +21,4 @@ Strict design invariants:
 """
 from __future__ import annotations
 
-__version__ = "5.8.3"
+__version__ = "5.8.4"

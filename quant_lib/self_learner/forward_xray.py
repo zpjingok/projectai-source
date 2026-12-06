@@ -18,8 +18,18 @@ import numpy as np
 
 from e08_backtest.core_v1.timeline import epoch_shanghai_wall_clock
 
-from .data_guard import DESIGN_2025_START_TS, OHLCVSeries, normalize_code
-from .exit_learner import FrozenEntry, evaluate_fixed_exit_menu
+from .data_guard import (
+    DESIGN_2025_START_TS,
+    OHLCVSeries,
+    compute_bars_and_ts_to_major_break,
+    normalize_code,
+    slice_ohlc_series_to_close_cutoff,
+)
+from .exit_learner import (
+    FrozenEntry,
+    _simulate_single_trade_exit,
+    summarize_exit_records,
+)
 from .features import ROBUST_VOL_WINDOW
 
 
@@ -37,8 +47,11 @@ class ForwardTradeInput:
     is_forward: bool
     status: str
     ts_anchor: str = "open"  # Explicit: "open" (matches series.open_ts) or "close" (matches series.close_ts)
-    fill_ts: int | None = None  # Patch 3C (v5.8.3): Actual fill timestamp (MFE/MAE strictly starts after fill_idx!)
-    exit_ts: int | None = None  # Patch 3C (v5.8.3): Actual close/exit timestamp (for cutoff isolation)
+    fill_ts: int | None = None  # Actual fill timestamp
+    exit_ts: int | None = None  # Actual close/exit timestamp (for cutoff isolation)
+    fill_mode: str | None = None  # Optional explicit "next_open" | "signal_close"
+    realized_net_1t_r: float | None = None  # Explicit net 1t R if available
+    realized_r_is_gross: bool = False  # True when `realized_r` comes from incubator gross `result["R"]`
 
     def __post_init__(self) -> None:
         if self.ts_anchor not in ("open", "close"):
@@ -143,16 +156,26 @@ def parse_incubator_json_guarded(
         if sig.get("signal_kind") != "entry":
             continue
         entry = sig.get("entry") or {}
-        res = sig.get("result") or sig.get("model") or {}
+        res = sig.get("result") or {}
+        mod = sig.get("model") or {}
         if "price" not in entry or "stop0" not in entry:
             continue
         dir_str = str(sig.get("direction", "")).lower()
         d = 1 if dir_str == "long" else (-1 if dir_str == "short" else 0)
         if d == 0:
             continue
-        r_val = res.get("R")
-        fill_ts = _parse_optional_ts(entry.get("fill_time") or entry.get("entry_time"))
-        exit_ts = _parse_optional_ts(res.get("exit_time") or res.get("close_time"))
+        r_val = res.get("R") if res.get("R") is not None else mod.get("R")
+        net_1t_val = res.get("net_1t_r") if res.get("net_1t_r") is not None else mod.get("net_1t_r")
+        is_gross_r = bool(net_1t_val is None and ("net_2t_r" in res or "net_2t_r" in mod or bool(mod)))
+        fill_ts = _parse_optional_ts(entry.get("fill_time") or entry.get("entry_time") or entry.get("time"))
+        exit_ts = _parse_optional_ts(
+            res.get("exit_time") or res.get("close_time") or mod.get("exit_time") or mod.get("close_time")
+        )
+        status_str = str(res.get("status") or mod.get("status") or "open")
+        f_mode = str(entry.get("fill_mode") or "").strip().lower() or None
+        sig_ts_i = int(sig.get("signal_time", 0))
+        if f_mode is None and fill_ts is not None and int(fill_ts) > sig_ts_i and ts_anchor == "open":
+            f_mode = "next_open"
         parsed.append(
             ForwardTradeInput(
                 trade_id=str(sig.get("id", "")),
@@ -160,15 +183,18 @@ def parse_incubator_json_guarded(
                 symbol=str(sig.get("symbol", "")),
                 timeframe=str(sig.get("micro_tf", "")),
                 direction=d,
-                signal_ts=int(sig.get("signal_time", 0)),
+                signal_ts=sig_ts_i,
                 entry_price=float(entry["price"]),
                 initial_stop=float(entry["stop0"]),
                 realized_r=float(0.0 if r_val is None else r_val),
                 is_forward=bool(sig.get("is_forward", False)),
-                status=str(res.get("status", "open")),
+                status=status_str,
                 ts_anchor=ts_anchor,
                 fill_ts=fill_ts,
                 exit_ts=exit_ts,
+                fill_mode=f_mode,
+                realized_net_1t_r=(float(net_1t_val) if net_1t_val is not None else None),
+                realized_r_is_gross=is_gross_r,
             )
         )
     return filter_strict_forward_records(parsed, min_freeze_ts=eff_freeze_ts, cutoff_ts=cutoff_ts)
@@ -261,34 +287,88 @@ def analyze_forward_trades_on_series(
 
     xrays: list[ForwardTradeXRay] = []
     paired_exit_totals: dict[str, list[float]] = {}
+    paired_exit_deltas: dict[str, list[float]] = {}
     missing_path_count = 0
+    unsettled_reasons = ("data_end_censored", "unsettled_limit_lock_eof")
 
     for (code, tf), grp in sorted(by_key.items()):
-        series = series_provider(code, tf)
-        if series is None or series.n < 30:
+        series_raw = series_provider(code, tf)
+        if series_raw is None:
+            missing_path_count += len(grp)
+            continue
+        if cutoff_ts is not None:
+            try:
+                series = slice_ohlc_series_to_close_cutoff(series_raw, int(cutoff_ts))
+            except Exception:
+                missing_path_count += len(grp)
+                continue
+        else:
+            series = series_raw
+        if series.n < 30:
             missing_path_count += len(grp)
             continue
 
         sig60_arr = _compute_causal_sigma60_price(series)
-        frozen_entries: list[FrozenEntry] = []
+        b2b, _ = compute_bars_and_ts_to_major_break(series.close_ts, series.tf_seconds, series.code, is_24x7=False)
+        menu_configs = [
+            ("short_fixed_8b", dict(mode="fixed_horizon", max_hold_bars=8)),
+            ("sym_tp1_sl1_12b", dict(mode="fixed_horizon", max_hold_bars=12, fixed_tp_r=1.0)),
+            ("wide_trail_2.5sig", dict(mode="wide_trail", max_hold_bars=120, trail_k_sigma=2.5)),
+            (
+                "wide_trail_plus_d75",
+                dict(
+                    mode="wide_trail",
+                    max_hold_bars=120,
+                    trail_k_sigma=2.5,
+                    bars_to_break=b2b,
+                    flat_unprotected_before_break=True,
+                ),
+            ),
+        ]
+        sym_recs_by_menu: dict[str, list[Any]] = {nm: [] for nm, _ in menu_configs}
+        sym_paired_deltas: dict[str, list[float]] = {nm: [] for nm, _ in menu_configs}
+        cost_1t_px = series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=1.0)
 
         for tr in grp:
-            # Patch 3C (v5.8.3): Anchor path excursion strictly on actual `fill_ts` (falls back to `signal_ts` if absent)
+            # v5.8.4 Patch 7.3: Anchor on fill_ts & include fill bar `idx` itself when filled at `open_ts[idx]` (`next_open`)!
             anchor_ts = tr.fill_ts if tr.fill_ts is not None else tr.signal_ts
             idx = _match_signal_bar_index(series, anchor_ts, ts_anchor=tr.ts_anchor)
-            if idx is None or idx + 12 >= series.n or not np.isfinite(sig60_arr[idx]):
+            if idx is None:
+                missing_path_count += 1
+                continue
+            is_open_fill = bool(tr.fill_mode == "next_open") or bool(
+                tr.fill_ts is not None
+                and tr.ts_anchor == "open"
+                and int(tr.fill_ts) == int(series.open_ts[idx])
+                and tr.fill_mode != "signal_close"
+            )
+            start_j = idx if is_open_fill else (idx + 1)
+            s60_idx = max(0, idx - 1) if (is_open_fill and idx > 0 and np.isfinite(sig60_arr[idx - 1])) else idx
+            closed_before_cutoff = bool(
+                cutoff_ts is not None and tr.exit_ts is not None and int(tr.exit_ts) <= int(cutoff_ts)
+            )
+            min_req_end = start_j if closed_before_cutoff else (start_j + 11)
+            if start_j >= series.n or min_req_end >= series.n or not np.isfinite(sig60_arr[s60_idx]):
                 missing_path_count += 1
                 continue
 
             d = tr.direction
             ep = tr.entry_price
             r0 = max(abs(ep - tr.initial_stop), series.cost_spec.tick)
-            s60 = max(float(sig60_arr[idx]), series.cost_spec.tick)
+            s60 = max(float(sig60_arr[s60_idx]), series.cost_spec.tick)
+            if tr.realized_net_1t_r is not None:
+                tr_net_1t_r = float(tr.realized_net_1t_r)
+            elif tr.realized_r_is_gross:
+                tr_net_1t_r = float(tr.realized_r - cost_1t_px / r0)
+            else:
+                tr_net_1t_r = float(tr.realized_r)
 
             mfe_3 = mae_3 = mfe_5 = mae_5 = pre_mae_5 = mfe_12 = mae_12 = 0.0
             best_fav_5 = 0.0
             for step in range(1, 13):
-                j = idx + step
+                j = start_j + step - 1
+                if j >= series.n:
+                    break
                 fav = max(0.0, float((series.high[j] - ep) if d == 1 else (ep - series.low[j])))
                 adv = max(0.0, float((ep - series.low[j]) if d == 1 else (series.high[j] - ep)))
                 if step <= 3:
@@ -311,7 +391,7 @@ def analyze_forward_trades_on_series(
                 mfe_3 / s60,
                 mfe_12 / s60,
                 mae_12 / s60,
-                tr.realized_r,
+                tr_net_1t_r,
             )
             mfe_12_r = mfe_12 / r0
             xrays.append(
@@ -322,7 +402,7 @@ def analyze_forward_trades_on_series(
                     timeframe=tf,
                     direction=d,
                     matched_bar_idx=idx,
-                    realized_r=tr.realized_r,
+                    realized_r=tr_net_1t_r,
                     mfe_5_sig60=mfe_5 / s60,
                     mae_3_sig60=mae_3 / s60,
                     pre_mae_5_sig60=pre_mae_5 / s60,
@@ -330,24 +410,29 @@ def analyze_forward_trades_on_series(
                     mae_12_sig60=mae_12 / s60,
                     mfe_12_r0=mfe_12_r,
                     mae_12_r0=mae_12 / r0,
-                    capture_eff_r0=(tr.realized_r / mfe_12_r) if mfe_12_r > 1e-6 else 0.0,
+                    capture_eff_r0=(tr_net_1t_r / mfe_12_r) if mfe_12_r > 1e-6 else 0.0,
                     quadrant=quad,
                 )
             )
-            frozen_entries.append(
-                FrozenEntry(
-                    bar_idx=idx,
-                    direction=d,
-                    entry_price=ep,
-                    initial_stop=tr.initial_stop,
-                    sigma_price=s60,
-                )
+            fe = FrozenEntry(
+                bar_idx=idx,
+                direction=d,
+                entry_price=ep,
+                initial_stop=tr.initial_stop,
+                sigma_price=s60,
+                fill_at_open=is_open_fill,
             )
+            for ename, ekw in menu_configs:
+                rec = _simulate_single_trade_exit(series, fe, **ekw)
+                sym_recs_by_menu[ename].append(rec)
+                if rec.exit_reason not in unsettled_reasons:
+                    sym_paired_deltas[ename].append(float(rec.net_1t_r - tr_net_1t_r))
 
-        if frozen_entries:
-            menu = evaluate_fixed_exit_menu(series, frozen_entries)
-            for ename, esum in menu.items():
+        for ename, recs_list in sym_recs_by_menu.items():
+            if recs_list:
+                esum = summarize_exit_records(ename, recs_list)
                 paired_exit_totals.setdefault(ename, []).append(esum.total_net_1t_r)
+                paired_exit_deltas.setdefault(ename, []).append(float(sum(sym_paired_deltas[ename])))
 
     quad_counts: dict[str, int] = {
         "Q1_good_entry_bad_exit": 0,
@@ -361,6 +446,7 @@ def analyze_forward_trades_on_series(
 
     realized_tot = float(sum(x.realized_r for x in xrays))
     replay_map = {ename: float(sum(vals)) for ename, vals in paired_exit_totals.items()}
+    delta_map = {ename: float(sum(vals)) for ename, vals in paired_exit_deltas.items()}
     out: dict[str, Any] = {
         "lock_stats": lock_stats,
         "analyzed_count": len(xrays),
@@ -372,9 +458,7 @@ def analyze_forward_trades_on_series(
         "quadrant_counts": quad_counts,
         "realized_total_r": realized_tot,
         "paired_same_path_exit_replay_1t_r": replay_map,
-        "paired_same_path_exit_vs_realized_delta_1t_r": {
-            ename: float(v - realized_tot) for ename, v in replay_map.items()
-        },
+        "paired_same_path_exit_vs_realized_delta_1t_r": delta_map,
         "median_mfe_5_sig60": float(np.median([x.mfe_5_sig60 for x in xrays])) if xrays else 0.0,
         "median_capture_eff_r0": float(np.median([x.capture_eff_r0 for x in xrays])) if xrays else 0.0,
     }

@@ -26,6 +26,7 @@ class FrozenEntry:
     entry_price: float
     initial_stop: float  # initial stop price defining 1R = |entry - stop|
     sigma_price: float   # robust slow vol in price units at entry
+    fill_at_open: bool = False  # v5.8.4 Patch 7.3: True when filled at open_ts[bar_idx] (scan includes bar_idx itself!)
 
 
 @dataclass
@@ -91,7 +92,9 @@ def _simulate_single_trade_exit(
     best_fav_price = ep
     mfe_r = 0.0
     mae_r = 0.0
-    end_limit = min(n - 1, entry.bar_idx + max_hold_bars)
+    start_j = entry.bar_idx if entry.fill_at_open else (entry.bar_idx + 1)
+    raw_end = (entry.bar_idx + max_hold_bars - 1) if entry.fill_at_open else (entry.bar_idx + max_hold_bars)
+    end_limit = min(n - 1, max(start_j, raw_end))
     exit_idx = end_limit
     exit_price = float(c[exit_idx])
     reason = "max_hold"
@@ -112,7 +115,7 @@ def _simulate_single_trade_exit(
             return k_un, e_px, f"{base_reason}_limit_deferred"
         return idx_now, close_px, base_reason
 
-    for j in range(entry.bar_idx + 1, end_limit + 1):
+    for j in range(start_j, end_limit + 1):
         oj, hj, lj, cj = float(o[j]), float(h[j]), float(l[j]), float(c[j])
 
         # 1) Open gap past active stop FIRST (v5.6/v5.8.3: directional adverse limit lock `lock_dir == -d`)
@@ -204,7 +207,7 @@ def _simulate_single_trade_exit(
                     trail_moved = True
 
     if not exited_in_loop:
-        base_end_reason = "data_end_censored" if (entry.bar_idx + max_hold_bars >= n) else "max_hold"
+        base_end_reason = "data_end_censored" if (raw_end >= n) else "max_hold"
         exit_idx, exit_price, reason = _apply_close_limit_deferral(end_limit, float(c[end_limit]), base_end_reason)
         mae_r = max(mae_r, d * (ep - exit_price) / risk)
 
@@ -216,7 +219,7 @@ def _simulate_single_trade_exit(
         entry_idx=entry.bar_idx,
         exit_idx=exit_idx,
         direction=d,
-        bars_held=max(1, exit_idx - entry.bar_idx),
+        bars_held=max(1, exit_idx - entry.bar_idx + (1 if entry.fill_at_open else 0)),
         exit_reason=reason,
         gross_r=gross_r,
         net_1t_r=net_1t,

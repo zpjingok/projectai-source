@@ -57,11 +57,11 @@ class BarrierOutcomeTable:
     horizons: tuple[int, ...]
     n: int
 
-    # Entry metadata & v5.8 three-state eligibility separation
-    fillable: np.ndarray               # backward-compatible alias of `outcome_matured`
+    # Entry metadata & v5.8.4 three-state eligibility separation
+    fillable: np.ndarray               # entry filled AND forward max_horizon window available (NEVER erased by EOF lock!)
     can_score_now: np.ndarray          # state 1: bar-<=t close-known eligibility (TRUE even on live tail!)
     order_filled: np.ndarray           # state 2: entry execution fillability (bar t for close; bar t+1 for next_open)
-    outcome_matured: np.ndarray        # state 3: forward max_horizon window matured (training & historical eval)
+    outcome_matured: np.ndarray        # state 3: forward max_horizon window matured AND settled at max_horizon
     entry_price: np.ndarray
     sigma_log: np.ndarray
     cost_1t_sigma: np.ndarray          # per-bar exact realized friction (cost_1t_price / ep) / sigma_log
@@ -101,6 +101,8 @@ class BarrierOutcomeTable:
     limit_deferred_by_h: dict[int, np.ndarray]
     unsettled_at_cutoff_by_h: dict[int, np.ndarray]
     unsettled_mtm_net_1t_by_h: dict[int, np.ndarray]
+    outcome_matured_by_h: dict[int, np.ndarray]
+    fillable_by_h: dict[int, np.ndarray]
 
     # Path diagnostics
     pre_escape_mae: np.ndarray
@@ -366,6 +368,8 @@ def compute_barrier_outcomes(
     lim_by_h = {hh: np.zeros(n, dtype=bool) for hh in use_horizons}
     unsettled_by_h = {hh: np.zeros(n, dtype=bool) for hh in use_horizons}
     unsettled_mtm_by_h = {hh: np.full(n, np.nan, dtype=np.float64) for hh in use_horizons}
+    matured_by_h = {hh: np.zeros(n, dtype=bool) for hh in use_horizons}
+    fillable_by_h = {hh: np.zeros(n, dtype=bool) for hh in use_horizons}
 
     pre_escape_mae = np.full(n, np.nan, dtype=np.float64)
     mfe_max_h = np.full(n, np.nan, dtype=np.float64)
@@ -479,19 +483,19 @@ def compute_barrier_outcomes(
 
         # Record actual entry price once filled (even for unmatured tail entries)
         entry_price[i] = ep
-
-        # State 3: `outcome_matured[i]` — requires full forward `max_horizon` window to mature
-        if i + max_horizon >= n:
+        if first_mon >= n:
             continue
 
-        outcome_matured[i] = True
-        fillable[i] = True
+        has_max_h_window = bool((i + max_horizon) < n)
+        if has_max_h_window:
+            fillable[i] = True
         c1_sig = (cost_1t_p / ep) / s_log
         c2_sig = (cost_2t_p / ep) / s_log
         c3_sig = (cost_3t_p / ep) / s_log
         ck_sig = (float(cost_kin_p[i]) / ep) / s_log
-        cost_1t_sig[i] = c1_sig
-        signal_consumed[i] = float(direction) * (float(lc_arr[i]) - float(lo_arr[i])) / s_log
+        if has_max_h_window:
+            cost_1t_sig[i] = c1_sig
+            signal_consumed[i] = float(direction) * (float(lc_arr[i]) - float(lo_arr[i])) / s_log
 
         # Exact log-space barrier thresholds
         log_tp = le + direction * barrier.tp_mult * s_log
@@ -694,9 +698,19 @@ def compute_barrier_outcomes(
                 end_ts_by_h[step][i] = int(series.close_ts[end_bar_h])
                 act_exit_ts_by_h[step][i] = int(series.close_ts[end_bar_h])
                 lim_by_h[step][i] = lim_def_h
+                fillable_by_h[step][i] = True
                 if unsettled_h:
                     unsettled_by_h[step][i] = True
                     unsettled_mtm_by_h[step][i] = g_h - c1_sig
+                    matured_by_h[step][i] = False
+                else:
+                    matured_by_h[step][i] = True
+
+        if not has_max_h_window:
+            # Ensure cost_1t_sigma is still populated when at least the shortest horizon had window
+            if any(bool(fillable_by_h[hh][i]) for hh in use_horizons):
+                cost_1t_sig[i] = c1_sig
+            continue
 
         if not resolved:
             code_i = 0
@@ -717,12 +731,9 @@ def compute_barrier_outcomes(
         # while v5.8.3 `actual_exit_ts` records the TRUE exit bar close_ts for D-75 break control!
         full_h_bar = min(n - 1, (first_mon + max_horizon - 1) if entry_mode == "next_open" else (i + max_horizon))
         max_end_ts = max(int(series.close_ts[end_bar]), int(series.close_ts[full_h_bar]))
-        any_unsettled_h = bool(unsettled_i)
         for hh in use_horizons:
             if int(end_ts_by_h[hh][i]) > max_end_ts:
                 max_end_ts = int(end_ts_by_h[hh][i])
-            if bool(unsettled_by_h[hh][i]):
-                any_unsettled_h = True
 
         event_code[i] = code_i
         optimistic_code[i] = opt_i
@@ -740,12 +751,13 @@ def compute_barrier_outcomes(
         net_3t[i] = g_ret - c3_sig
         net_kin[i] = g_ret - ck_sig
 
-        # Patch 1C: Isolate trades still locked adversely at EOF cutoff so they NEVER contaminate matured win rates!
-        if any_unsettled_h:
+        # v5.8.4 Patch 2: Never overwrite `fillable[i]` to False on EOF limit lock; decouple per-horizon maturity!
+        if unsettled_i:
             unsettled_at_cutoff[i] = True
             unsettled_mtm_1t[i] = g_ret - c1_sig
             outcome_matured[i] = False
-            fillable[i] = False
+        else:
+            outcome_matured[i] = True
 
         pre_escape_mae[i] = pre_mae_rec
         mfe_max_h[i] = run_mfe
@@ -805,6 +817,8 @@ def compute_barrier_outcomes(
         limit_deferred_by_h=lim_by_h,
         unsettled_at_cutoff_by_h=unsettled_by_h,
         unsettled_mtm_net_1t_by_h=unsettled_mtm_by_h,
+        outcome_matured_by_h=matured_by_h,
+        fillable_by_h=fillable_by_h,
         pre_escape_mae=pre_escape_mae,
         mfe_max_h=mfe_max_h,
         mae_max_h=mae_max_h,

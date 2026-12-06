@@ -70,6 +70,11 @@ Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[C
 31. [v5.8.3 Patch 3A/3B/3C]: Direct API `close_ts <= data_cutoff` physical slicing (<1e-12 invariance to wild post-cutoff bars), alias lock (`KQ.i@DCE.p`), initial-only external tick, & `forward_xray` `fill_ts`/`open_at_cutoff`.
 32. [v5.8.3 Patch 4A/2C]: Within-`(symbol, tertile)` vol matching prevents cross-symbol fake excess; `< 3` symbols gives `ex_top2_mean=None`; 2-col `E3,E4` Spearman clustering never crashes.
 33. [v5.8.3 Patch 1C/4B/4C]: EOF limit-lock unsettled isolation (`unsettled_at_cutoff`, `unsettled_limit_lock_eof`) + 3-denominator `candidate_scorecard` & `signal_close`/`next_open` dual execution sensitivity.
+34. [v5.8.4 Patch 1]: `next_open` keeps all 25 one-word limit-down crash bars in Long training weights (`g_long < 0.0`).
+35. [v5.8.4 Patch 2]: Per-horizon `outcome_matured_by_h` prevents `h=12` EOF lock erasing `h=3` settled trades; MTM enters stress & daily series.
+36. [v5.8.4 Patch 3 & 5]: `cluster_equal_weighted` primary scorecard (`20%` vs `71.4%` raw), `ex_top5pct`/`by_year`/`by_symbol`, & `Track B` tie fix + OOB cost + `[raw ...]` annotations.
+37. [v5.8.4 Patch 4 & 7]: `240m` `15:00` clamp & NYE cross-midnight Step B non-deadlock, `+08:00` wall-clock parity, `DCE.p2505` ban, & `runner.py` forward X-Ray alignment.
+38. [v5.8.4 Patch 6]: Within-symbol Brier base (no Simpson bias), `1:1` `hgb` `|p_move_l - p_move_s| < 1e-12`, zero `LineSearchWarning`, & `F1` medium-pullback waves `1..4`.
 """
 from __future__ import annotations
 
@@ -100,6 +105,7 @@ from quant_lib.self_learner.data_guard import (
     build_calendar_walk_forward_folds,
     build_fold_masks,
     build_ohlc_series_from_arrays,
+    clamp_session_close_ts,
     compute_bars_and_ts_to_major_break,
     get_or_build_cost_spec,
     infer_external_cost_defaults,
@@ -107,6 +113,7 @@ from quant_lib.self_learner.data_guard import (
     load_external_ohlc_series,
     load_guarded_series,
     load_mt4_sqlite_series,
+    normalize_code,
     parse_external_file_symbol_and_tf,
 )
 from quant_lib.self_learner.exit_learner import (
@@ -127,6 +134,7 @@ from quant_lib.self_learner.features import (
 from quant_lib.self_learner.forward_xray import (
     ForwardTradeInput,
     analyze_forward_trades_on_series,
+    parse_incubator_json_guarded,
 )
 from quant_lib.self_learner.labels import (
     BARRIER_CLEAN_15_075,
@@ -144,10 +152,13 @@ from quant_lib.self_learner.models import (
     QuantileHonestyLayer,
     VolatilityOnlyBaseline,
     apply_symmetric_double_gate,
+    calibrate_double_gate_thresholds,
 )
 from quant_lib.self_learner.pipeline import (
     _build_decision_elig_mask,
+    _compute_daily_opportunity_net_series,
     _compute_symmetric_quintile_monotonicity,
+    _parse_cutoff_close_ts,
     _score_symbols_with_fitted,
     append_experiment_trial_ledger,
     evaluate_trial_ledger_wrc,
@@ -3679,7 +3690,7 @@ class TestSelfLearnerV56Final(unittest.TestCase):
         self.assertTrue(bool(out_l.order_filled[10]))
         self.assertTrue(bool(out_l.unsettled_at_cutoff[10]))
         self.assertFalse(bool(out_l.outcome_matured[10]))
-        self.assertFalse(bool(out_l.fillable[10]))
+        self.assertTrue(bool(out_l.fillable[10]))
         self.assertLess(float(out_l.unsettled_mtm_net_1t_sigma[10]), 0.0)
 
         sig_raw = np.zeros(n, dtype=np.int8)
@@ -3746,6 +3757,419 @@ class TestSelfLearnerV56Final(unittest.TestCase):
                 )
                 lo_b, hi_b = me["net_win_rate_1t_bounds"]
                 self.assertLessEqual(lo_b, hi_b + 1e-12)
+
+    def test_34_v584_patch1_next_open_limit_crash_survivorship_cured(self) -> None:
+        """[v5.8.4 Patch 1]: next_open keeps all 25 one-word limit-down crash bars in Long training weights (`g_long < 0.0`)."""
+        def _build_trap_series(code: str, sector: str, seed: int) -> tuple[OHLCVSeries, list[int]]:
+            rng = np.random.default_rng(seed)
+            n = 1150
+            ts = DESIGN_2025_START_TS + np.arange(n, dtype=np.int64) * 3600
+            v = 0.008
+            lo_a = np.zeros(n, dtype=np.float64)
+            lh_a = np.zeros(n, dtype=np.float64)
+            ll_a = np.zeros(n, dtype=np.float64)
+            lc_a = np.zeros(n, dtype=np.float64)
+            cur = 0.0
+            for idx_b in range(n):
+                lo_a[idx_b] = cur
+                lc_a[idx_b] = cur + rng.normal(0.0, 0.35 * v)
+                lh_a[idx_b] = max(lo_a[idx_b], lc_a[idx_b]) + 0.15 * v
+                ll_a[idx_b] = min(lo_a[idx_b], lc_a[idx_b]) - 0.15 * v
+                cur = lc_a[idx_b]
+
+            trap_bars: list[int] = []
+            # Plant 33 trap setups (bars 660..1080): 25 crash via one-word limit-down at t+1 (-8%), 8 mild +1.2v wins!
+            for idx_k, b_idx in enumerate(range(660, 1090, 13)):
+                if b_idx + 14 >= n:
+                    break
+                # Distinct bullish-looking 4-bar ramp up to b_idx
+                for r_step in range(3, -1, -1):
+                    k = b_idx - r_step
+                    prev_p = lc_a[k - 1]
+                    lo_a[k] = prev_p
+                    lc_a[k] = prev_p + 0.95 * v
+                    lh_a[k] = lc_a[k] + 0.05 * v
+                    ll_a[k] = lo_a[k] - 0.05 * v
+                if idx_k < 25:
+                    trap_bars.append(b_idx)
+                    # t+1 opens one-word limit-down (-8% log drop), followed by another -3% drop at t+2!
+                    drop1 = lc_a[b_idx] - 0.082
+                    lo_a[b_idx + 1] = lh_a[b_idx + 1] = ll_a[b_idx + 1] = lc_a[b_idx + 1] = drop1
+                    lo_a[b_idx + 2] = drop1
+                    lc_a[b_idx + 2] = drop1 - 0.030
+                    lh_a[b_idx + 2] = drop1 + 0.002
+                    ll_a[b_idx + 2] = lc_a[b_idx + 2] - 0.005
+                else:
+                    # Mild normal continuation on 8 non-crash occurrences
+                    for f_step in range(1, 5):
+                        k = b_idx + f_step
+                        lo_a[k] = lc_a[k - 1]
+                        lc_a[k] = lo_a[k] + 0.35 * v
+                        lh_a[k] = lc_a[k] + 0.10 * v
+                        ll_a[k] = lo_a[k] - 0.10 * v
+
+            bp = 5000.0
+            o_p = np.round(bp * np.exp(lo_a), 0)
+            h_p = np.round(bp * np.exp(lh_a), 0)
+            l_p = np.round(bp * np.exp(ll_a), 0)
+            c_p = np.round(bp * np.exp(lc_a), 0)
+            h_p = np.maximum(h_p, np.maximum(o_p, c_p))
+            l_p = np.minimum(l_p, np.minimum(o_p, c_p))
+            for b_idx in trap_bars:
+                lk_px = round(float(c_p[b_idx]) * 0.92)
+                o_p[b_idx + 1] = h_p[b_idx + 1] = l_p[b_idx + 1] = c_p[b_idx + 1] = lk_px
+            spec = InstrumentCostSpec(code, code, tick=1.0, sector=sector, fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+            return build_ohlc_series_from_arrays(f"KQ.i@{code}", "60m", ts, o_p, h_p, l_p, c_p, spec, is_24x7=True), trap_bars
+
+        ser_p, crashes_p = _build_trap_series("DCE.p", "Oils_Agri", 3401)
+        ser_sc, _ = _build_trap_series("INE.sc", "Energy_Chem", 3402)
+        self.assertEqual(len(crashes_p), 25)
+
+        ff_p = compute_feature_frame(ser_p, include_families=("A", "B"))
+        lo_p = compute_barrier_outcomes(ser_p, ff_p.robust_vol_log, direction=1, barrier=BARRIER_SYM_1_1, entry_mode="next_open")
+        so_p = compute_barrier_outcomes(ser_p, ff_p.robust_vol_log, direction=-1, barrier=BARRIER_SYM_1_1, entry_mode="next_open")
+        dec_m = _build_decision_elig_mask(ser_p, ff_p, entry_mode="next_open")
+        tr_elig = dec_m & (lo_p.fillable | so_p.fillable)
+        lw_p = lo_p.uniqueness_weight * lo_p.order_filled.astype(np.float64) * (~lo_p.unsettled_at_cutoff).astype(np.float64)
+        sw_p = so_p.uniqueness_weight * so_p.order_filled.astype(np.float64) * (~so_p.unsettled_at_cutoff).astype(np.float64)
+
+        # All 25 limit-down crashes MUST enter training eligibility with positive Long weight and zero Short weight!
+        self.assertEqual(int(np.sum([bool(tr_elig[i] and lw_p[i] > 0.0) for i in crashes_p])), 25)
+        self.assertEqual(int(np.sum([bool(sw_p[i] > 0.0) for i in crashes_p])), 0)
+
+        _, bnd = run_step_a_2025_on_series_dict(
+            {"DCE.p": ser_p, "INE.sc": ser_sc},
+            timeframe="60m",
+            include_families=("A", "B"),
+            entry_mode="next_open",
+            eval_horizon=8,
+            n_folds=2,
+            backend="hgb",
+            data_cutoff="2025-12-31 23:59:59",
+        )
+        live_pred = predict_frozen_bundle_live(bnd, ser_p)
+        pred_on_traps = np.array([float(live_pred["g_long_a"][i]) for i in crashes_p], dtype=np.float64)
+        self.assertLess(float(np.mean(pred_on_traps)), 0.0)
+
+    def test_35_v584_patch2_per_horizon_maturity_decoupling_and_mtm_stress(self) -> None:
+        """[v5.8.4 Patch 2]: h=12 EOF lock never erases h=3 settled trade; MTM loss enters stress expectancy & daily series."""
+        spec = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        n = 25
+        ts = _wts(2025, 3, 10, 9, 0) + np.arange(n, dtype=np.int64) * 1800
+        o = np.full(n, 100.0); h = np.full(n, 100.4); l = np.full(n, 99.6); c = np.full(n, 100.0)
+        # Bar 11 closes slightly down at 99.5 (normal h=3 timeout exit for bar 8!)
+        c[11], l[11] = 99.5, 99.4
+        # Bars 15..24 (through EOF!) lock continuously limit-DOWN at 92.0 (-8% from 100.0)
+        o[15:], h[15:], l[15:], c[15:] = 92.0, 92.0, 92.0, 92.0
+        ser = build_ohlc_series_from_arrays("KQ.i@DCE.p", "30m", ts, o, h, l, c, spec, is_24x7=True)
+        self.assertTrue(bool(np.all(ser.limit_lock_dir[15:] == -1)))
+
+        out_l = compute_barrier_outcomes(
+            ser, np.full(n, 0.05), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=12, horizons=(3, 5, 8, 12)
+        )
+        out_s = compute_barrier_outcomes(
+            ser, np.full(n, 0.05), direction=-1, barrier=BARRIER_SYM_1_1, max_horizon=12, horizons=(3, 5, 8, 12)
+        )
+        # Bar 8 settled at h=3 (bar 11) even though h=12 hits bars 15..24 EOF lock; fillable stays True!
+        self.assertTrue(bool(out_l.fillable[8]))
+        self.assertTrue(bool(out_l.fillable[12]))
+        self.assertTrue(bool(out_l.outcome_matured_by_h[3][8]))
+        self.assertFalse(bool(out_l.unsettled_at_cutoff_by_h[3][8]))
+        self.assertTrue(bool(out_l.unsettled_at_cutoff_by_h[12][8]))
+        self.assertFalse(bool(out_l.outcome_matured_by_h[12][8]))
+        # Bar 12 at h=3 lands on bar 15 -> trapped in EOF limit-down lock!
+        self.assertTrue(bool(out_l.unsettled_at_cutoff_by_h[3][12]))
+        self.assertFalse(bool(out_l.outcome_matured_by_h[3][12]))
+
+        sig_raw = np.zeros(n, dtype=np.int8)
+        sig_raw[8] = 1   # settles at bar 11 (h=3 matured!)
+        sig_raw[12] = 1  # enters after bar 8 exits at 11; trapped at bar 15..24 EOF lock!
+        elig = np.zeros(n, dtype=bool)
+        elig[:13] = True
+        sc3 = build_candidate_scorecard(
+            {"DCE.p": sig_raw}, {"DCE.p": out_l}, {"DCE.p": out_s}, {"DCE.p": ser}, {"DCE.p": elig},
+            horizon=3, entry_mode="signal_close",
+        )
+        self.assertEqual(sc3["matured_filled_events"]["n_matured_filled_events"], 1)
+        self.assertEqual(sc3["intended_events"]["n_unsettled_at_cutoff"], 1)
+        exp_mat = float(sc3["matured_filled_events"]["expectancy_net_1t_sigma"])
+        exp_stress = float(sc3["intended_events"]["filled_incl_unsettled_expectancy_1t_sigma"])
+        self.assertLess(exp_stress, exp_mat - 0.5)
+
+        # Daily series MUST also include bar 12's unsettled MTM loss (never silently zeroed!)
+        daily_a, _ = _compute_daily_opportunity_net_series(
+            {"DCE.p": sig_raw}, {"DCE.p": np.zeros(n, dtype=np.int8)},
+            {"DCE.p": out_l}, {"DCE.p": out_s}, {"DCE.p": ser}, {"DCE.p": elig}, eval_horizon=3,
+        )
+        self.assertLess(sum(daily_a.values()), exp_mat / 13.0)
+
+    def test_36_v584_patch3_and_5_cluster_equal_scorecard_and_track_b_tie_fix(self) -> None:
+        """[v5.8.4 Patch 3 & 5]: Cluster-equal-weighted win rate (20%, NOT 71.4%), ex_top5pct/by_year/by_symbol, & Track B tie gate."""
+        # 1) 1 shared macro shock winning across 10 symbols + 4 independent single-symbol losses -> cluster WR MUST be 0.20!
+        n = 42
+        ts = DESIGN_2025_START_TS + np.arange(n, dtype=np.int64) * 3600
+        series_map, lo_map, so_map, sig_map, elig_map = {}, {}, {}, {}, {}
+        for idx_s in range(10):
+            code = f"SYM_{idx_s:02d}"
+            spec = InstrumentCostSpec(code, code, tick=1.0, sector="TestSec", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+            o = np.full(n, 100.0); h = np.full(n, 100.3); l = np.full(n, 99.7); c = np.full(n, 100.0)
+            # Shared shock at bar 2 -> bar 3 hits TP across all 10 symbols
+            h[3], c[3] = 104.0, 103.5
+            sig = np.zeros(n, dtype=np.int8)
+            sig[2] = 1
+            # 4 independent losses spaced 6h (> 4h cluster window) apart on symbols 0..3
+            if idx_s < 4:
+                loss_i = 8 + idx_s * 6
+                l[loss_i + 1], c[loss_i + 1] = 96.0, 96.5
+                sig[loss_i] = 1
+            ser = build_ohlc_series_from_arrays(code, "60m", ts, o, h, l, c, spec, is_24x7=True)
+            series_map[code] = ser
+            lo_map[code] = compute_barrier_outcomes(ser, np.full(n, 0.02), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=4, horizons=(3, 4))
+            so_map[code] = compute_barrier_outcomes(ser, np.full(n, 0.02), direction=-1, barrier=BARRIER_SYM_1_1, max_horizon=4, horizons=(3, 4))
+            sig_map[code] = sig
+            el = np.zeros(n, dtype=bool); el[:36] = True
+            elig_map[code] = el
+
+        sc = build_candidate_scorecard(sig_map, lo_map, so_map, series_map, elig_map, horizon=3, entry_mode="signal_close")
+        cew = sc["cluster_equal_weighted"]
+        self.assertEqual(sc["matured_filled_events"]["n_matured_filled_events"], 14)
+        self.assertEqual(cew["n_clusters"], 5)
+        self.assertAlmostEqual(float(cew["cluster_net_win_rate_1t"]), 0.20, places=12)
+        self.assertLess(float(cew["cluster_expectancy_net_1t_sigma"]), 0.0)
+        self.assertIsNotNone(cew["cluster_win_rate_ci95"])
+        self.assertLess(float(cew["cluster_ex_top5pct_expectancy_1t_sigma"]), 0.0)
+        self.assertIn("2025", sc["by_year"])
+        self.assertEqual(len(sc["by_symbol"]), 10)
+
+        # 2) Track B discrete top-leaf tie (>10% coverage on positive leaf) emits signals & respects antisymmetry + raw annotations!
+        rng = np.random.default_rng(3601)
+        X_raw = rng.normal(0.0, 2.0, size=(800, 2))
+        par = np.array([-1, 1], dtype=np.int8)
+        prep = TrainFoldPreprocessor.fit(X_raw, ["odd_edge", "even_vol"], par)
+        Z = prep.transform(X_raw)
+        Z_r = Z * prep.keep_parity.astype(np.float64)
+        # ~16% of rows sit in the positive leaf (`odd_edge > 2.0`) -> quantile(0.90) ties max leaf prediction!
+        gr_l = np.where(X_raw[:, 0] > 2.0, 0.90, np.where(X_raw[:, 0] < -2.0, -0.95, -0.05))
+        gr_s = np.where(X_raw[:, 0] < -2.0, 0.90, np.where(X_raw[:, 0] > 2.0, -0.95, -0.05))
+        tb = DistilledRuleTreeScorer(max_depth=2).fit_mirrored(Z, prep.keep_parity, gr_l, gr_s, prep.keep_names)
+        gb_l = tb.predict(Z) - 0.08
+        gb_s = tb.predict(Z_r) - 0.08
+        tau_abs_b, tau_diff_b = calibrate_double_gate_thresholds(gb_l, gb_s, target_coverage=0.10, min_tau_abs=0.0)
+        dec_b = apply_symmetric_double_gate(
+            gb_l, gb_s, tau_abs=tau_abs_b, tau_diff=tau_diff_b, allow_tie_at_positive_threshold=True
+        )
+        dec_b_refl = apply_symmetric_double_gate(
+            gb_s, gb_l, tau_abs=tau_abs_b, tau_diff=tau_diff_b, allow_tie_at_positive_threshold=True
+        )
+        self.assertGreater(int(np.sum(dec_b.signal != 0)), 50)
+        np.testing.assert_array_equal(dec_b.signal, -dec_b_refl.signal)
+        rules_txt = tb.export_rules_text(preprocessor=prep)
+        self.assertIn("[raw ", rules_txt)
+
+    def test_37_v584_patch4_and_7_nye_240m_tz_contract_lock_and_incubator_xray(self) -> None:
+        """[v5.8.4 Patch 4 & 7]: 240m 15:00 clamp & NYE Step B non-deadlock, +08:00 wall-clock, DCE.p2505 ban, & runner.py xray."""
+        # 1) Morning 240m bar opening 09:00 clamps at 15:00 (NOT 11:30!)
+        t_0900 = _wts(2024, 6, 3, 9, 0)
+        t_2100 = _wts(2024, 6, 3, 21, 0)
+        c_clamped = clamp_session_close_ts(np.array([t_0900, t_2100], dtype=np.int64), 14400, "DCE.p", is_24x7=False)
+        self.assertEqual(int(c_clamped[0]), _wts(2024, 6, 3, 15, 0))
+
+        # 2) +08:00 Shanghai wall-clock cutoff equals naive wall-clock cutoff (0s shift!)
+        ts_naive = _parse_cutoff_close_ts("2025-12-31 15:00:00", is_shanghai_wall_clock=True)
+        ts_p0800 = _parse_cutoff_close_ts("2025-12-31T15:00:00+08:00", is_shanghai_wall_clock=True)
+        self.assertEqual(ts_naive, ts_p0800)
+
+        # 3) Domestic contract-month normalization & NYE cross-midnight 240m (`2024-12-31 23:00 -> 2025-01-01 02:30`) Step A -> Step B non-deadlock
+        self.assertEqual(normalize_code("KQ.m@DCE.p2505"), "DCE.p")
+        self.assertEqual(normalize_code("DCE.p2505"), "DCE.p")
+        self.assertEqual(normalize_code("CZCE.AP505"), "CZCE.AP")
+        self.assertEqual(normalize_code("FOO2"), "FOO2")
+
+        t_nye_2300 = _wts(2024, 12, 31, 23, 0)
+        n_24 = 750
+        ts_24 = (t_nye_2300 - (n_24 - 1) * 14400) + np.arange(n_24, dtype=np.int64) * 14400
+        s24_sc = _make_synthetic_series(n=n_24, tf="240m", code="INE.sc", sector="Energy_Chem", seed=3701, start_ts=int(ts_24[0]), is_24x7=False)
+        s24_p = _make_synthetic_series(n=n_24, tf="240m", code="DCE.p", sector="Oils_Agri", seed=3702, start_ts=int(ts_24[0]), is_24x7=False)
+        self.assertGreater(int(s24_sc.close_ts[-1]), DESIGN_2025_START_TS)  # Unclosed at 2025-01-01 00:00!
+
+        rep24, bnd24 = run_step_a_2025_on_series_dict(
+            {"INE.sc": s24_sc, "DCE.p": s24_p},
+            timeframe="240m",
+            include_families=("A", "B"),
+            n_folds=2,
+            backend="logistic",
+            train_start_year=2024,
+            train_end_year=2024,
+        )
+        self.assertLessEqual(int(bnd24.max_train_close_ts), DESIGN_2025_START_TS)
+        s25_sc = _make_synthetic_series(n=750, tf="240m", code="INE.sc", sector="Energy_Chem", seed=3703, start_ts=DESIGN_2025_START_TS, is_24x7=False)
+        s25_p = _make_synthetic_series(n=750, tf="240m", code="DCE.p", sector="Oils_Agri", seed=3704, start_ts=DESIGN_2025_START_TS, is_24x7=False)
+        sb25 = run_step_b_2026_on_series_dict(
+            bnd24, {"INE.sc": s25_sc, "DCE.p": s25_p}, eval_min_ts=DESIGN_2025_START_TS, eval_max_ts=DESIGN_2026_START_TS, n_perms=10
+        )
+        self.assertIn("candidate_scorecard", sb25)
+
+        # Contract-month & unauthorized Pre-2025 / 2026 OOB series MUST raise DataBoundaryViolation!
+        with self.assertRaises(DataBoundaryViolation):
+            run_zero_shot_oob_on_series_dict(bnd24, {"DCE.p2505": s25_p}, n_perms=5)
+        s20_ap = _make_synthetic_series(n=700, tf="240m", code="CZCE.AP", sector="Oils_Agri", seed=3705, start_ts=_wts(2020, 3, 1, 0, 0))
+        with self.assertRaises(DataBoundaryViolation):
+            run_zero_shot_oob_on_series_dict(bnd24, {"CZCE.AP": s20_ap}, n_perms=5)
+        s26_ap = _make_synthetic_series(n=700, tf="240m", code="CZCE.AP", sector="Oils_Agri", seed=3706, start_ts=DESIGN_2026_START_TS)
+        with self.assertRaises(DataBoundaryViolation):
+            run_zero_shot_oob_on_series_dict(bnd24, {"CZCE.AP": s26_ap}, n_perms=5)
+
+        # 4) Patch 7: Real `runner.py` incubator JSON schema + next_open same-bar (`bar 61`) crash stopout detection
+        ser_fx = _make_synthetic_series(n=100, tf="60m", code="DCE.p", seed=3707, start_ts=DESIGN_2025_START_TS)
+        o_fx, h_fx, l_fx, c_fx = ser_fx.open.copy(), ser_fx.high.copy(), ser_fx.low.copy(), ser_fx.close.copy()
+        o_fx[61] = 5000.0; h_fx[61] = 5010.0; l_fx[61] = 4500.0; c_fx[61] = 4980.0  # Instant crash below stop0=4900 on fill bar 61!
+        for k in range(62, 75):
+            o_fx[k] = 5100.0; h_fx[k] = 5280.0; l_fx[k] = 5080.0; c_fx[k] = 5250.0
+        ser_fx2 = build_ohlc_series_from_arrays("KQ.i@DCE.p", "60m", ser_fx.open_ts, o_fx, h_fx, l_fx, c_fx, ser_fx.cost_spec, is_24x7=True)
+
+        with tempfile.TemporaryDirectory() as td:
+            inc_json = Path(td) / "strat_demo.json"
+            inc_payload = {
+                "strategy_id": "strat_demo",
+                "start_date": "2025-01-01",
+                "signals": [
+                    {
+                        "id": "tr_stop_bar61",
+                        "signal_kind": "entry",
+                        "symbol": "KQ.i@DCE.p",
+                        "micro_tf": "60m",
+                        "direction": "long",
+                        "signal_time": int(ser_fx2.open_ts[60]),
+                        "is_forward": True,
+                        "entry": {"time": int(ser_fx2.open_ts[61]), "price": 5000.0, "stop0": 4900.0},
+                        "model": {"exit_time": int(ser_fx2.open_ts[61]) + 1800},
+                        "result": {"status": "closed", "R": -1.0, "net_2t_r": -1.03},
+                    },
+                    {
+                        "id": "tr_post_cutoff",
+                        "signal_kind": "entry",
+                        "symbol": "KQ.i@DCE.p",
+                        "micro_tf": "60m",
+                        "direction": "long",
+                        "signal_time": int(ser_fx2.open_ts[62]),
+                        "is_forward": True,
+                        "entry": {"time": int(ser_fx2.open_ts[63]), "price": 5100.0, "stop0": 5000.0},
+                        "model": {"exit_time": int(ser_fx2.open_ts[85])},
+                        "result": {"status": "closed", "R": 5.0, "net_2t_r": 4.97},
+                    },
+                ],
+            }
+            inc_json.write_text(json.dumps(inc_payload), encoding="utf-8")
+            cut_fx = int(ser_fx2.open_ts[76])
+            parsed_fx, lk_fx = parse_incubator_json_guarded(inc_json, min_freeze_ts=DESIGN_2025_START_TS, cutoff_ts=cut_fx)
+            self.assertEqual(len(parsed_fx), 1)
+            self.assertEqual(lk_fx["open_at_cutoff"], 1)
+
+            rep_fx = analyze_forward_trades_on_series(
+                parsed_fx, lambda c, tf: ser_fx2, min_freeze_ts=DESIGN_2025_START_TS, cutoff_ts=cut_fx, include_trade_details=True
+            )
+            self.assertEqual(rep_fx["analyzed_count"], 1)
+            self.assertGreater(float(rep_fx["trade_details"][0]["mae_3_sig60"]), 0.5)
+            self.assertNotEqual(rep_fx["trade_details"][0]["quadrant"], "Q1_good_entry_bad_exit")
+            self.assertLess(float(rep_fx["paired_same_path_exit_replay_1t_r"]["short_fixed_8b"]), -0.9)
+
+    def test_38_v584_patch6_brier_simpson_1to1_hgb_symmetry_collinearity_and_f1_waves(self) -> None:
+        """[v5.8.4 Patch 6]: Within-symbol Brier base, 1:1 hgb |p_move_l - p_move_s| < 1e-12, zero LineSearchWarning, & F1 waves 1..4."""
+        # 1) Cross-symbol zero-skill heterogeneous move rates (SYM_A 90%, SYM_B 15%) -> overall delta_bs_move_vs_base <= 1e-6!
+        n_b = 120
+        ts_b = DESIGN_2025_START_TS + np.arange(n_b, dtype=np.int64) * 3600
+        spec_a = InstrumentCostSpec("SYM_A", "SYM_A", tick=1.0, sector="S1", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        spec_b = InstrumentCostSpec("SYM_B", "SYM_B", tick=1.0, sector="S2", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        ser_a = build_ohlc_series_from_arrays("SYM_A", "60m", ts_b, np.full(n_b, 100.0), np.full(n_b, 106.0), np.full(n_b, 99.5), np.full(n_b, 100.0), spec_a, is_24x7=True)
+        ser_b = build_ohlc_series_from_arrays("SYM_B", "60m", ts_b, np.full(n_b, 100.0), np.full(n_b, 100.2), np.full(n_b, 99.8), np.full(n_b, 100.0), spec_b, is_24x7=True)
+        lo_a = compute_barrier_outcomes(ser_a, np.full(n_b, 0.02), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=4, horizons=(3, 4))
+        so_a = compute_barrier_outcomes(ser_a, np.full(n_b, 0.02), direction=-1, barrier=BARRIER_SYM_1_1, max_horizon=4, horizons=(3, 4))
+        lo_b = compute_barrier_outcomes(ser_b, np.full(n_b, 0.02), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=4, horizons=(3, 4))
+        so_b = compute_barrier_outcomes(ser_b, np.full(n_b, 0.02), direction=-1, barrier=BARRIER_SYM_1_1, max_horizon=4, horizons=(3, 4))
+        elig_b = np.zeros(n_b, dtype=bool); elig_b[:100] = True
+        pc = compute_prob_calibration_and_brier(
+            {"SYM_A": np.zeros(n_b, dtype=np.int8), "SYM_B": np.zeros(n_b, dtype=np.int8)},
+            {"SYM_A": np.full(n_b, 0.50), "SYM_B": np.full(n_b, 0.10)},
+            {"SYM_A": np.full(n_b, 0.50), "SYM_B": np.full(n_b, 0.10)},
+            {"SYM_A": np.full(n_b, 0.50), "SYM_B": np.full(n_b, 0.50)},
+            {"SYM_A": np.full(n_b, 0.50), "SYM_B": np.full(n_b, 0.50)},
+            {"SYM_A": lo_a, "SYM_B": lo_b},
+            {"SYM_A": so_a, "SYM_B": so_b},
+            {"SYM_A": elig_b, "SYM_B": elig_b},
+            horizon=3,
+        )
+        self.assertLessEqual(float(pc["overall"]["delta_bs_move_vs_base"]), 1e-6)
+
+        # 2) Zero LineSearchWarning on logistic & exact 1:1 |p_move_l - p_move_s| < 1e-12 on hgb!
+        rng = np.random.default_rng(3801)
+        X_m = rng.normal(0.0, 1.0, size=(500, 4))
+        par_m = np.array([-1, 1, -1, 1], dtype=np.int8)
+        lc_m = rng.choice(np.array([-1, 0, 1], dtype=np.int8), size=500)
+        sc_m = -lc_m
+        ls_m = rng.integers(1, 9, size=500, dtype=np.int16)
+        with warnings.catch_warnings(record=True) as w_caught:
+            warnings.simplefilter("always")
+            DiscreteCompetingRisksModel(backend="logistic", max_horizon=8).fit_mirrored(X_m, par_m, lc_m, ls_m, sc_m, ls_m)
+        line_search_warns = [w for w in w_caught if "line search" in str(w.message).lower()]
+        self.assertEqual(len(line_search_warns), 0)
+
+        mod_hgb = DiscreteCompetingRisksModel(backend="hgb", max_horizon=8).fit_mirrored(X_m, par_m, lc_m, ls_m, sc_m, ls_m)
+        _, cif_l, _, cif_s = mod_hgb.predict_mirrored_net_edge(
+            X_m, X_m * par_m.astype(np.float64), horizon=8, tp_mult=1.0, sl_mult=1.0, cost_long=0.05, cost_short=0.05
+        )
+        self.assertLess(float(np.max(np.abs(cif_l.p_move - cif_s.p_move))), 1e-12)
+        self.assertLess(float(np.max(np.abs(cif_l.f_plus - cif_s.f_minus))), 1e-12)
+
+        # 3) F1 medium pullback sequence (dipping MA10 <= MA20 while MA20 > MA60): Waves 1..4 increment [1.0, 2.0, 3.0, 4.0]!
+        n_f = 360
+        ts_f = DESIGN_2025_START_TS + np.arange(n_f, dtype=np.int64) * 3600
+        lo_f = np.zeros(n_f); lh_f = np.zeros(n_f); ll_f = np.zeros(n_f); lc_f = np.zeros(n_f)
+        v = 0.006; cur = 0.0; idx_f = 0
+        for _ in range(90):
+            lo_f[idx_f] = cur; lc_f[idx_f] = cur + 0.45 * v
+            lh_f[idx_f] = lc_f[idx_f] + 0.10 * v; ll_f[idx_f] = lo_f[idx_f] - 0.10 * v
+            cur = lc_f[idx_f]; idx_f += 1
+        wave_idxs: list[int] = []
+        dip_Checked = False
+        for _ in range(4):
+            # ONE 11-bar medium pullback genuinely dipping MA10 <= MA20 while staying >5σ above MA60
+            for _ in range(11):
+                lo_f[idx_f] = cur; lc_f[idx_f] = cur - 0.48 * v
+                lh_f[idx_f] = lo_f[idx_f] + 0.08 * v; ll_f[idx_f] = lc_f[idx_f] - 0.08 * v
+                cur = lc_f[idx_f]
+                if float(np.mean(lc_f[idx_f - 9 : idx_f + 1])) <= float(np.mean(lc_f[idx_f - 19 : idx_f + 1])):
+                    dip_Checked = True
+                idx_f += 1
+            # Direct bullish reclaim bar closing decisively back above MA20 -> records wave ordinal!
+            m20_now = float(np.mean(lc_f[idx_f - 19 : idx_f]))
+            lo_f[idx_f] = cur; lc_f[idx_f] = m20_now + 0.50 * v
+            lh_f[idx_f] = max(lo_f[idx_f], lc_f[idx_f]) + 0.08 * v
+            ll_f[idx_f] = min(lo_f[idx_f], m20_now - 0.05 * v)
+            cur = lc_f[idx_f]; wave_idxs.append(idx_f); idx_f += 1
+            # 15-bar continuation above MA10 + 0.25σ unlocking `in_pb` cleanly before next wave
+            for _ in range(15):
+                lo_f[idx_f] = cur; lc_f[idx_f] = cur + 0.52 * v
+                lh_f[idx_f] = lc_f[idx_f] + 0.08 * v; ll_f[idx_f] = lo_f[idx_f] - 0.08 * v
+                cur = lc_f[idx_f]; idx_f += 1
+        self.assertTrue(dip_Checked)
+        while idx_f < n_f:
+            lo_f[idx_f] = cur; lc_f[idx_f] = cur + 0.10 * v
+            lh_f[idx_f] = lc_f[idx_f] + 0.08 * v; ll_f[idx_f] = lo_f[idx_f] - 0.08 * v
+            cur = lc_f[idx_f]; idx_f += 1
+
+        spec_f = InstrumentCostSpec("DCE.p", "DCE.p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        ser_f = build_ohlc_series_from_arrays("KQ.i@DCE.p", "60m", ts_f, 5000 * np.exp(lo_f), 5000 * np.exp(lh_f), 5000 * np.exp(ll_f), 5000 * np.exp(lc_f), spec_f, is_24x7=True)
+        ff_f = compute_feature_frame(ser_f, include_families=("F1",))
+        ord_col = ff_f.names.index("fsm_pullback_ordinal")
+        ords = [round(float(ff_f.values[w_i, ord_col]) * 5.0, 2) for w_i in wave_idxs]
+        self.assertEqual(ords, [1.0, 2.0, 3.0, 4.0])
+
+        # Exact <1e-12 log-reflection mirror invariance of updated F1
+        o_rf, h_rf, l_rf, c_rf = reflect_ohlc_prices(ser_f.open, ser_f.high, ser_f.low, ser_f.close)
+        ser_rf = build_ohlc_series_from_arrays("KQ.i@DCE.p", "60m", ts_f, o_rf, h_rf, l_rf, c_rf, spec_f, is_24x7=True)
+        ff_rf = compute_feature_frame(ser_rf, include_families=("F1",))
+        vm_f = ff_f.valid_mask & ff_rf.valid_mask
+        self.assertLess(float(np.max(np.abs(ff_rf.values[vm_f] - ff_f.reflect_features()[vm_f]))), 1e-11)
 
 
 if __name__ == "__main__":

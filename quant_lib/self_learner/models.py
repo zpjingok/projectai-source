@@ -11,6 +11,7 @@ Re-Audit Fixes Applied (v5.4):
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, Sequence
 
@@ -42,39 +43,52 @@ def _expand_person_period(
     - Appends free step baseline intercepts (`max_horizon` one-hot dims) + `is_late` (`s > early_cutoff`).
     """
     n_ep, n_feat = X.shape
+    n_step_cols = max(0, int(max_horizon) - 1)
+    _ = early_cutoff
     if n_ep == 0:
         return (
-            np.empty((0, n_feat + max_horizon + 1), dtype=np.float64),
+            np.empty((0, n_feat + n_step_cols), dtype=np.float64),
             np.empty(0, dtype=np.int8),
             np.empty(0, dtype=np.float64),
         )
-    steps_int = np.clip(event_step.astype(np.int64), 1, max_horizon)
+    w_arr = np.asarray(episode_weights, dtype=np.float64)
+    keep_ep = np.isfinite(w_arr) & (w_arr > 0.0)
+    if not np.any(keep_ep):
+        return (
+            np.empty((0, n_feat + n_step_cols), dtype=np.float64),
+            np.empty(0, dtype=np.int8),
+            np.empty(0, dtype=np.float64),
+        )
+    X_use = X[keep_ep]
+    ec_use = np.asarray(event_code, dtype=np.int8)[keep_ep]
+    w_use = w_arr[keep_ep]
+    steps_int = np.clip(np.asarray(event_step, dtype=np.int64)[keep_ep], 1, max_horizon)
     total_rows = int(np.sum(steps_int))
     if total_rows == 0:
         return (
-            np.empty((0, n_feat + max_horizon + 1), dtype=np.float64),
+            np.empty((0, n_feat + n_step_cols), dtype=np.float64),
             np.empty(0, dtype=np.int8),
             np.empty(0, dtype=np.float64),
         )
 
-    # v5.6 Vectorized expansion (15x faster, bitwise-identical to loop)
-    ep_ids = np.repeat(np.arange(n_ep, dtype=np.int64), steps_int)
+    # v5.6/v5.8.4 Vectorized full-rank expansion (drops step-0 reference & redundant is_late main effect)
+    ep_ids = np.repeat(np.arange(X_use.shape[0], dtype=np.int64), steps_int)
     end_pos = np.cumsum(steps_int)
     start_pos = end_pos - steps_int
     row_idx = np.arange(total_rows, dtype=np.int64)
     step_idx = row_idx - np.repeat(start_pos, steps_int)
 
-    X_exp = np.zeros((total_rows, n_feat + max_horizon + 1), dtype=np.float64)
-    X_exp[:, :n_feat] = X[ep_ids]
-    X_exp[row_idx, n_feat + step_idx] = 1.0
-    X_exp[step_idx >= early_cutoff, n_feat + max_horizon] = 1.0
+    X_exp = np.zeros((total_rows, n_feat + n_step_cols), dtype=np.float64)
+    X_exp[:, :n_feat] = X_use[ep_ids]
+    non_base = step_idx > 0
+    if n_step_cols > 0 and np.any(non_base):
+        X_exp[row_idx[non_base], n_feat + step_idx[non_base] - 1] = 1.0
 
-    w_exp = np.asarray(episode_weights, dtype=np.float64)[ep_ids]
+    w_exp = w_use[ep_ids]
     y_exp = np.zeros(total_rows, dtype=np.int8)
     last_rows = end_pos - 1
-    ec_arr = np.asarray(event_code, dtype=np.int8)
-    y_exp[last_rows[ec_arr == 1]] = 1
-    y_exp[last_rows[ec_arr == -1]] = 2
+    y_exp[last_rows[ec_use == 1]] = 1
+    y_exp[last_rows[ec_use == -1]] = 2
 
     return X_exp, y_exp, w_exp
 
@@ -153,8 +167,9 @@ class DiscreteCompetingRisksModel:
         min_count: int = 20,
     ) -> tuple[float | None, float | None]:
         """Zero-parameter empirical gap-slippage payoff means on symmetric train pool."""
-        tp_m = (ec == 1) & np.isfinite(gr)
-        sl_m = (ec == -1) & np.isfinite(gr)
+        pos_w = np.isfinite(w) & (w > 0.0)
+        tp_m = (ec == 1) & np.isfinite(gr) & pos_w
+        sl_m = (ec == -1) & np.isfinite(gr) & pos_w
         tp_val: float | None = None
         sl_val: float | None = None
         if int(np.sum(tp_m)) >= min_count:
@@ -168,11 +183,19 @@ class DiscreteCompetingRisksModel:
         return tp_val, sl_val
 
     def _augment_linear_interactions(self, X_exp: np.ndarray) -> np.ndarray:
-        """For logistic backend, add early/late interaction with input features (breaks PH cleanly)."""
+        """For logistic backend, add early/late interaction with input features without collinear main effect (v5.8.4)."""
         if self.backend != "logistic":
             return X_exp
         n_f = self.n_features_
-        is_late = X_exp[:, -1:]
+        n_rows = X_exp.shape[0]
+        n_step_cols = max(0, self.max_horizon - 1)
+        if self.early_cutoff <= 0:
+            is_late = np.ones((n_rows, 1), dtype=np.float64)
+        elif self.early_cutoff >= self.max_horizon or n_step_cols == 0:
+            is_late = np.zeros((n_rows, 1), dtype=np.float64)
+        else:
+            start_col = n_f + self.early_cutoff - 1
+            is_late = np.sum(X_exp[:, start_col : n_f + n_step_cols], axis=1, keepdims=True)
         return np.hstack([X_exp, X_exp[:, :n_f] * is_late])
 
     def _fit_single_timeout_reg(
@@ -182,7 +205,7 @@ class DiscreteCompetingRisksModel:
         gr: np.ndarray,
         w: np.ndarray,
     ) -> tuple[Ridge | None, float]:
-        cens = (ec == 0) & np.isfinite(gr)
+        cens = (ec == 0) & np.isfinite(gr) & np.isfinite(w) & (w > 0.0)
         n_c = int(np.sum(cens))
         if n_c == 0:
             return None, 0.0
@@ -392,14 +415,14 @@ class DiscreteCompetingRisksModel:
         idx_p = cls_list.index(1) if 1 in cls_list else -1
         idx_m = cls_list.index(2) if 2 in cls_list else -1
 
-        base_buf = np.zeros((n, n_f + H + 1), dtype=np.float64)
+        n_step_cols = max(0, H - 1)
+        base_buf = np.zeros((n, n_f + n_step_cols), dtype=np.float64)
         base_buf[:, :n_f] = X
 
         for s in range(H):
             base_buf[:, n_f:] = 0.0
-            base_buf[:, n_f + s] = 1.0
-            if (s + 1) > self.early_cutoff:
-                base_buf[:, n_f + H] = 1.0
+            if s > 0 and n_step_cols > 0:
+                base_buf[:, n_f + s - 1] = 1.0
             X_step = self._augment_linear_interactions(base_buf)
             probs = self.model_.predict_proba(X_step)
             if idx_p >= 0:
@@ -459,6 +482,59 @@ class DiscreteCompetingRisksModel:
         edge = cif.expected_edge_at(horizon, eff_tp, eff_sl, cost_sigma, timeout_ret_sigma=to_ret)
         return edge, cif
 
+    def predict_mirrored_net_edge(
+        self,
+        X: np.ndarray,
+        X_ref: np.ndarray,
+        *,
+        horizon: int,
+        tp_mult: float,
+        sl_mult: float,
+        cost_long: float | np.ndarray,
+        cost_short: float | np.ndarray,
+    ) -> tuple[np.ndarray, CIFPrediction, np.ndarray, CIFPrediction]:
+        """Paired long/short CIF & net-edge prediction with exact 1:1 barrier algebraic mirror symmetrization (v5.8.4 Patch 6.2)."""
+        if abs(float(tp_mult) - float(sl_mult)) > 1e-9:
+            el, cif_l = self.predict_net_edge(
+                X, horizon=horizon, tp_mult=tp_mult, sl_mult=sl_mult, cost_sigma=cost_long
+            )
+            es, cif_s = self.predict_net_edge(
+                X_ref, horizon=horizon, tp_mult=tp_mult, sl_mult=sl_mult, cost_sigma=cost_short
+            )
+            return el, cif_l, es, cif_s
+
+        h_key = int(horizon)
+        eff_tp = max(float(tp_mult), float(self.realized_tp_mult_by_h_.get(h_key, tp_mult)))
+        eff_sl = max(float(sl_mult), float(self.realized_sl_mult_by_h_.get(h_key, sl_mult)))
+        eff_sym = 0.5 * (eff_tp + eff_sl)
+
+        raw_l = self.predict_cif(X)
+        raw_s = self.predict_cif(X_ref)
+
+        fp_l = 0.5 * (raw_l.f_plus + raw_s.f_minus)
+        fm_l = 0.5 * (raw_l.f_minus + raw_s.f_plus)
+        sv_l = np.clip(1.0 - fp_l - fm_l, 0.0, 1.0)
+        pm_l = fp_l + fm_l
+        pd_l = np.where(pm_l > EPS, fp_l / np.maximum(pm_l, EPS), 0.5)
+
+        fp_s = fm_l.copy()
+        fm_s = fp_l.copy()
+        sv_s = sv_l.copy()
+        pm_s = pm_l.copy()
+        pd_s = np.where(pm_s > EPS, fp_s / np.maximum(pm_s, EPS), 0.5)
+
+        cif_l = CIFPrediction(f_plus=fp_l, f_minus=fm_l, survival=sv_l, p_move=pm_l, p_dir_given_move=pd_l)
+        cif_s = CIFPrediction(f_plus=fp_s, f_minus=fm_s, survival=sv_s, p_move=pm_s, p_dir_given_move=pd_s)
+
+        to_raw_l = self.predict_timeout_residual(X, horizon=horizon, clip_lo=-eff_sym, clip_hi=eff_sym)
+        to_raw_s = self.predict_timeout_residual(X_ref, horizon=horizon, clip_lo=-eff_sym, clip_hi=eff_sym)
+        to_l = 0.5 * (to_raw_l - to_raw_s)
+        to_s = -to_l
+
+        edge_l = cif_l.expected_edge_at(horizon, eff_sym, eff_sym, cost_long, timeout_ret_sigma=to_l)
+        edge_s = cif_s.expected_edge_at(horizon, eff_sym, eff_sym, cost_short, timeout_ret_sigma=to_s)
+        return edge_l, cif_l, edge_s, cif_s
+
 
 # ---------------------------------------------------------------------------
 # Symmetric Double-Gate Decision Wrapper
@@ -478,6 +554,7 @@ def apply_symmetric_double_gate(
     *,
     tau_abs: float = 0.0,
     tau_diff: float = 0.05,
+    allow_tie_at_positive_threshold: bool = False,
 ) -> SymmetricDoubleGateDecision:
     if tau_abs < 0.0:
         raise ValueError("tau_abs must be >= 0.0 to prevent negative-expectation entries")
@@ -485,8 +562,13 @@ def apply_symmetric_double_gate(
     gs = np.asarray(g_short, dtype=np.float64)
     diff = gl - gs
     sig = np.zeros(gl.shape[0], dtype=np.int8)
-    sig[(gl > tau_abs) & (diff > tau_diff)] = 1
-    sig[(gs > tau_abs) & ((-diff) > tau_diff)] = -1
+    if allow_tie_at_positive_threshold and np.isfinite(tau_diff) and float(tau_diff) > 1e-9:
+        thr_d = float(tau_diff) - 1e-12
+        sig[(gl > tau_abs) & (diff >= thr_d)] = 1
+        sig[(gs > tau_abs) & ((-diff) >= thr_d)] = -1
+    else:
+        sig[(gl > tau_abs) & (diff > tau_diff)] = 1
+        sig[(gs > tau_abs) & ((-diff) > tau_diff)] = -1
     return SymmetricDoubleGateDecision(g_long=gl, g_short=gs, s_sym=diff, signal=sig)
 
 
@@ -541,18 +623,22 @@ class DistilledRuleTreeScorer:
         X_ref = X * parity.astype(np.float64)
         X_both = np.vstack([X, X_ref])
         y_both = np.concatenate([g_long, g_short])
-        wl = np.ones(X.shape[0]) if long_weight is None else long_weight
-        ws = np.ones(X.shape[0]) if short_weight is None else short_weight
+        wl = np.ones(X.shape[0], dtype=np.float64) if long_weight is None else np.asarray(long_weight, dtype=np.float64)
+        ws = np.ones(X.shape[0], dtype=np.float64) if short_weight is None else np.asarray(short_weight, dtype=np.float64)
         w_both = np.concatenate([wl, ws])
+        ok = np.isfinite(y_both) & np.isfinite(w_both) & (w_both > 0.0)
+        X_use = X_both[ok] if np.any(ok) else X_both
+        y_use = y_both[ok] if np.any(ok) else np.nan_to_num(y_both, nan=0.0)
+        w_use = w_both[ok] if np.any(ok) else np.ones(X_both.shape[0], dtype=np.float64)
 
-        min_leaf = max(25, int(round(self.min_samples_leaf_frac * X_both.shape[0])))
+        min_leaf = max(25, int(round(self.min_samples_leaf_frac * max(1, X_use.shape[0]))))
         self.feature_names_ = list(feature_names)
         self.tree_ = DecisionTreeRegressor(
             max_depth=self.max_depth,
             min_samples_leaf=min_leaf,
             random_state=self.random_state,
         )
-        self.tree_.fit(X_both, y_both, sample_weight=w_both)
+        self.tree_.fit(X_use, y_use, sample_weight=w_use)
         return self
 
     def predict(self, X: np.ndarray) -> np.ndarray:
@@ -560,10 +646,34 @@ class DistilledRuleTreeScorer:
             raise RuntimeError("DistilledRuleTreeScorer not fitted")
         return self.tree_.predict(X)
 
-    def export_rules_text(self) -> str:
+    def export_rules_text(self, preprocessor: Any | None = None) -> str:
         if self.tree_ is None:
             return ""
-        return export_text(self.tree_, feature_names=self.feature_names_, decimals=3)
+        raw_txt = export_text(self.tree_, feature_names=self.feature_names_, decimals=3)
+        if preprocessor is None:
+            return raw_txt
+        keep_names = getattr(preprocessor, "keep_names", None)
+        centers = getattr(preprocessor, "centers", None)
+        scales = getattr(preprocessor, "scales", None)
+        if keep_names is None or centers is None or scales is None:
+            return raw_txt
+        name_to_cs = {
+            str(nm): (float(centers[i]), float(scales[i]))
+            for i, nm in enumerate(keep_names)
+            if i < len(centers) and i < len(scales)
+        }
+        split_re = re.compile(r"^(\|[- ]+)([A-Za-z0-9_]+)\s+(<=|>)\s+([-+]?\d+(?:\.\d+)?)\s*$")
+        out_lines: list[str] = []
+        for line in raw_txt.splitlines():
+            m = split_re.match(line)
+            if m and m.group(2) in name_to_cs:
+                prefix, fnm, op, z_str = m.groups()
+                c_v, s_v = name_to_cs[fnm]
+                raw_thr = c_v + s_v * float(z_str)
+                out_lines.append(f"{prefix}{fnm} {op} {z_str}  [raw {op} {raw_thr:.4f}]")
+            else:
+                out_lines.append(line)
+        return "\n".join(out_lines)
 
 
 # ---------------------------------------------------------------------------
@@ -596,9 +706,13 @@ class FixedHorizonThreeClassModel:
     ) -> "FixedHorizonThreeClassModel":
         X_both = np.vstack([X, X * parity.astype(np.float64)])
         y_both = np.concatenate([long_code_h, short_code_h])
-        wl = np.ones(X.shape[0]) if long_weight is None else long_weight
-        ws = np.ones(X.shape[0]) if short_weight is None else short_weight
+        wl = np.ones(X.shape[0], dtype=np.float64) if long_weight is None else np.asarray(long_weight, dtype=np.float64)
+        ws = np.ones(X.shape[0], dtype=np.float64) if short_weight is None else np.asarray(short_weight, dtype=np.float64)
         w_both = np.concatenate([wl, ws])
+        ok = np.isfinite(w_both) & (w_both > 0.0)
+        X_fit = X_both[ok] if np.any(ok) else X_both
+        y_fit = y_both[ok] if np.any(ok) else y_both
+        w_fit = w_both[ok] if np.any(ok) else np.ones(X_both.shape[0], dtype=np.float64)
         self.clf_ = LogisticRegression(
             C=1.0 / max(self.l2_reg, 1e-3),
             solver="newton-cg",
@@ -606,7 +720,7 @@ class FixedHorizonThreeClassModel:
             max_iter=200,
             random_state=self.random_state,
         )
-        self.clf_.fit(X_both, y_both, sample_weight=w_both)
+        self.clf_.fit(X_fit, y_fit, sample_weight=w_fit)
         self.classes_ = np.asarray(self.clf_.classes_, dtype=np.int8)
 
         # v5.4 [CE-1]: Fit matching intercept-enabled timeout residual on censored set at eval_horizon
@@ -621,7 +735,7 @@ class FixedHorizonThreeClassModel:
             self.realized_tp_mult_, self.realized_sl_mult_ = DiscreteCompetingRisksModel._compute_realized_payoffs(
                 y_both, gr_both, w_both
             )
-            cens = (y_both == 0) & np.isfinite(gr_both)
+            cens = (y_both == 0) & np.isfinite(gr_both) & ok
             n_c = int(np.sum(cens))
             if n_c > 0:
                 wc = w_both[cens]
@@ -693,24 +807,41 @@ class QuantileHonestyLayer:
         mfe_short: np.ndarray,
         mae_short: np.ndarray,
         sample_weight: np.ndarray | None = None,
+        *,
+        long_weight: np.ndarray | None = None,
+        short_weight: np.ndarray | None = None,
     ) -> "QuantileHonestyLayer":
-        # v5.6: Deterministic paired subsampling <= 90,000 pairs (<= 180,000 total rows < sklearn 200k bin threshold)
+        # v5.6/v5.8.4: Deterministic paired subsampling <= 90,000 pairs + NaN/zero-weight unfilled side filtering
         n = X.shape[0]
+        wl_raw = long_weight if long_weight is not None else sample_weight
+        ws_raw = short_weight if short_weight is not None else sample_weight
         if n > 90_000:
             idx = np.linspace(0, n - 1, 90_000, dtype=np.int64)
             Xs = X[idx]
             ml, mal, ms, mas = mfe_long[idx], mae_long[idx], mfe_short[idx], mae_short[idx]
-            ws = sample_weight[idx] if sample_weight is not None else None
+            wl = np.asarray(wl_raw, dtype=np.float64)[idx] if wl_raw is not None else None
+            ws = np.asarray(ws_raw, dtype=np.float64)[idx] if ws_raw is not None else None
         else:
             Xs = X
             ml, mal, ms, mas = mfe_long, mae_long, mfe_short, mae_short
-            ws = sample_weight
+            wl = np.asarray(wl_raw, dtype=np.float64) if wl_raw is not None else None
+            ws = np.asarray(ws_raw, dtype=np.float64) if ws_raw is not None else None
 
         X_both = np.vstack([Xs, Xs * parity.astype(np.float64)])
         mfe_b = np.concatenate([ml, ms])
         mae_b = np.concatenate([mal, mas])
-        w_b = np.concatenate([ws, ws]) if ws is not None else None
-        min_leaf = max(20, int(round(0.02 * X_both.shape[0])))
+        if wl is not None and ws is not None:
+            w_b: np.ndarray | None = np.concatenate([wl, ws])
+        else:
+            w_b = None
+        ok = np.isfinite(mfe_b) & np.isfinite(mae_b)
+        if w_b is not None:
+            ok &= np.isfinite(w_b) & (w_b > 0.0)
+        X_use = X_both[ok] if np.any(ok) else X_both
+        mfe_use = mfe_b[ok] if np.any(ok) else np.nan_to_num(mfe_b, nan=0.0)
+        mae_use = mae_b[ok] if np.any(ok) else np.nan_to_num(mae_b, nan=0.0)
+        w_use = (w_b[ok] if np.any(ok) else None) if w_b is not None else None
+        min_leaf = max(20, int(round(0.02 * max(1, X_use.shape[0]))))
         self.reg_mfe_ = HistGradientBoostingRegressor(
             loss="quantile",
             quantile=self.q_mfe,
@@ -720,7 +851,7 @@ class QuantileHonestyLayer:
             max_iter=80,
             early_stopping=False,
             random_state=self.random_state,
-        ).fit(X_both, mfe_b, sample_weight=w_b)
+        ).fit(X_use, mfe_use, sample_weight=w_use)
         self.reg_mae_ = HistGradientBoostingRegressor(
             loss="quantile",
             quantile=self.q_mae,
@@ -730,7 +861,7 @@ class QuantileHonestyLayer:
             max_iter=80,
             early_stopping=False,
             random_state=self.random_state,
-        ).fit(X_both, mae_b, sample_weight=w_b)
+        ).fit(X_use, mae_use, sample_weight=w_use)
         return self
 
     def predict(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -765,13 +896,29 @@ class VolatilityOnlyBaseline:
         # v5.6: Strictly ALL even features (parity == +1); NEVER falls back to an odd feature (`or [0]`)!
         _ = feature_names
         self.vol_col_indices_ = [i for i, p in enumerate(parity) if int(p) == 1]
-        y = moved_binary.astype(np.int8)
-        self.const_prob_ = float(np.mean(y)) if y.size > 0 else 0.5
+        y_all = moved_binary.astype(np.int8)
+        if sample_weight is not None:
+            w_arr = np.asarray(sample_weight, dtype=np.float64)
+            ok = np.isfinite(w_arr) & (w_arr > 0.0)
+            X_use = X[ok] if np.any(ok) else X
+            y = y_all[ok] if np.any(ok) else y_all
+            w_use: np.ndarray | None = w_arr[ok] if np.any(ok) else None
+        else:
+            X_use = X
+            y = y_all
+            w_use = None
+        if y.size > 0:
+            if w_use is not None and float(np.sum(w_use)) > EPS:
+                self.const_prob_ = float(np.sum(w_use * y) / np.sum(w_use))
+            else:
+                self.const_prob_ = float(np.mean(y))
+        else:
+            self.const_prob_ = 0.5
         if (not self.vol_col_indices_) or np.unique(y).size < 2:
             self.clf_ = None
         else:
             self.clf_ = LogisticRegression(C=self.c_reg, max_iter=200)
-            self.clf_.fit(X[:, self.vol_col_indices_], y, sample_weight=sample_weight)
+            self.clf_.fit(X_use[:, self.vol_col_indices_], y, sample_weight=w_use)
         return self
 
     def predict_move_prob(self, X: np.ndarray) -> np.ndarray:

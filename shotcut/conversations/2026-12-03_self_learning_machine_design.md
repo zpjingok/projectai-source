@@ -485,3 +485,30 @@ flowchart TD
    - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **33 项纯合成对抗单测**（新增 `test_28` ~ `test_33`，逐项覆盖缺失子棒防翻转、D-75 休市保早平仓、非对称波动基准对齐与三分类尾部包络、直接函数入口物理切片与别名封锁及 `forward_xray` 成交锚点、品种内波动配对与 `ex_top2_mean=None` 与 `E3,E4` 两列聚类、EOF 封板隔离与三组分母双成交主表），**33/33 全绿**（`267.936s`，`OK`）；
    - `e08_backtest/core_v1/tests` **17/17 全绿**（`60.877s`，`OK`）；`git status` 确认 `e08_backtest/core_v1/` 与 `live_monitor/` 零改动；
    - 当前引擎版本 **`5.8.3`** 终审收口冻结待命，严禁提前触碰真实行情，等待 ZPJ 放行后启动正式实验。
+
+### 7.15 v5.8.4 独立审查收口 7 项外科补丁与 38 组单测验收（2026-12-06）
+基于《本地 Agent `v5.8.3` 独立只读审查报告裁定与 `v5.8.4` 外科补丁规约》，严格执行**“只修 7 项实锤 Bug、坚决驳回 4 项重型架构/张量扩写”**的轻量收口决策（已明确驳回并标记废弃的提议：~~新增 3 阶截断路径签名与流形香农熵/曲率张量~~、~~推倒重写 `F1` 为极值摆动图或强接外部 11 状态机~~、~~在一期提前实现贝尔曼最优停时动态离场~~、~~四层管线大重构~~，严守 8GB M1 内存红线与一期固定障碍先筛入场纪律）。全程保持 `e08_backtest/core_v1/` 与 `live_monitor/` **100% 零改动**，`Val_Look=0`、`MT4_Look=0`，**按用户指令改完代码即停机待命，暂不启动真实数据学习**：
+
+1. **Patch 1（P0，`pipeline.py` — 根治 `next_open` 训练集单边封板崩盘幸存者偏差）**：
+   - 移除 Step A、三阶消融与 `LOSO-WF` 训练掩码中 `lo.fillable & so.fillable` 的双边交集过滤（改为 `lo.fillable | so.fillable`）；
+   - 训练池样本权重按多空单侧独立赋权：`lw = lo.uniqueness_weight * lo.order_filled * (~lo.unsettled_at_cutoff)`、`sw = so.uniqueness_weight * so.order_filled * (~so.unsettled_at_cutoff)`，各子模型内部严格过滤零权重与 `NaN` 未成交侧，确保 `t+1` 一字跌停时真实可买入成交的多单巨亏 100% 进入训练集。
+2. **Patch 2（P1，`labels.py / stats_gate.py / pipeline.py` — 各期限成熟状态解耦与封板浮亏压力口径）**：
+   - `labels.py` 取消在未结分支将 `fillable[i]` 覆写为 `False` 的逻辑，新增按期限独立的 `outcome_matured_by_h` 与 `fillable_by_h`，杜绝第 15 棒才发生的 `h=12` 末尾封板回溯抹除 `h=3` 早已平仓的交易；
+   - `build_candidate_scorecard` 新增 `filled_incl_unsettled_expectancy_1t_sigma` 保守全成交压力口径，且 `_compute_daily_opportunity_net_series` 将 `unsettled_at_cutoff` 按期末盯市净值 `unsettled_mtm_net_1t_by_h[h]` 计入日账本。
+3. **Patch 3（P1，`stats_gate.py / pipeline.py` — 独立事件簇等权主口径 `cluster_equal_weighted` 与拆表补齐）**：
+   - `build_candidate_scorecard` 置顶输出 `cluster_equal_weighted`（含 `n_clusters`、簇等权胜率 `cluster_net_win_rate_1t/2t`、双侧 Wilson 95% 区间 `cluster_win_rate_ci95`、簇等权期望 `cluster_expectancy_net_1t/2t_sigma`、以及 `C >= 5` 时剔除前 5% 大赢家簇后的 `cluster_ex_top5pct_expectancy_1t_sigma / total`），同步输出 `by_year` 与 `by_symbol` 拆分；
+   - `pipeline.py:_aggregate_evaluation_block` 正式落盘 `ex_top5pct_net_1t_sum`。
+4. **Patch 4（P1，`data_guard.py / pipeline.py` — 跨年夜盘/`240m` 收盘锁、`+08:00` 墙上时钟自适应与合约去月份归一化）**：
+   - `clamp_session_close_ts` 将国内早盘开出的 `240m` 跨午休棒收盘时刻对齐至当日 `15:00`；`load_guarded_series` 与 Step A 统一按 `close_ts <= req_max_ts` 截断跨年夜盘棒，消除跨年 `Step B` 重叠死锁；
+   - `_parse_cutoff_close_ts` 支持 `is_shanghai_wall_clock` 自适应，国内墙上时钟序列传入 `+08:00` 后缀不再误减 8 小时；
+   - `normalize_code` 自动剥离国内六大交易所合约尾部年月数字（如 `DCE.p2505` / `KQ.m@DCE.p2505` $\to$ `DCE.p`，`CZCE.AP505` $\to$ `CZCE.AP`），`run_zero_shot_oob_on_series_dict` 补齐默认 `<2025` / `<2021` 闭卷锁与 `>=2026` 未来锁，`load_mt4_sqlite_series` 在缺省起点下坚守 `H1 (<2021)` SQL 下界。
+5. **Patch 5（P1，`models.py / pipeline.py` — 白盒规则树 `Track B` 离散并列门控修复与跨市场扣费）**：
+   - `DistilledRuleTreeScorer` 改拟合毛收益 `lgr_h / sgr_h`，推理阶段统一扣减目标品种实时 `c1_ex_l / c1_ex_s`；`apply_symmetric_double_gate` 支持 `allow_tie_at_positive_threshold=True`（`tau_diff > 1e-9` 时允许并列最优正叶子发单），`export_rules_text(preprocessor=...)` 附注 `[raw <= ...]` 原始无量纲物理阈值。
+6. **Patch 6（P2，`stats_gate.py / models.py / features.py` — 品种内 Brier 基准、对称障碍概率镜像化、生存矩阵瘦身与 `F1` 保序）**：
+   - `compute_prob_calibration_and_brier` 汇总层改用各品种自身平均触障率向量计算 `bs_move_base`，消除辛普森偏误；`DiscreteCompetingRisksModel.predict_mirrored_net_edge` 在对称障碍下执行代数镜像对称化（`|p_move_l - p_move_s| < 1e-12`）；`_expand_person_period` 去掉基准步 `step 0` 与冗余 `is_late` 主效应列，根除完全共线性 `LineSearchWarning` 并降低内存占用；`F1` 激活态结构失效条件改为 `MA20 <= MA60`，保住中度回踩（`MA10 <= MA20`）下的第 1～4 波序数递增。
+7. **Patch 7（旁路，`forward_xray.py / exit_learner.py` — 真实孵化器 JSON 字段契约与 `next_open` 首棒扫描对齐）**：
+   - `parse_incubator_json_guarded` 兼容 `entry["time"]` 与 `model["exit_time"]` 并在毛 `R` 账本上扣减 `1t` 成本后再做双边完结同路径配对差值；`FrozenEntry(fill_at_open=True)` 与 `forward_xray` 对开盘成交单从成交当棒 `idx` 起扫描止损与 `MFE/MAE`。
+8. **自动化验收与下一步具体行动（2026-12-06，待 ZPJ 下令放行时执行）**：
+   - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **38 项纯合成对抗单测**（新增 `test_34` ~ `test_38` 逐一锁定全部 7 项补丁反例），**38/38 全绿**（`285.272s`，`OK`）；
+   - `e08_backtest/core_v1/tests` **17/17 全绿**（`50.585s`，`OK`）；`git status` 确认 `e08_backtest/core_v1/` 与 `live_monitor/` 100% 零改动，`Val_Look=0`、`MT4_Look=0`；
+   - 当前引擎版本已收口冻结为 **`v5.8.4`**，按指令**未启动任何真实数据学习**；待 ZPJ 下令放行后，直接执行 MT4 外盘阶段一（`XAUUSD + OILUSD` `2021–2024` 双后端、`LOSO-WF`、修复版 `F1` 消融与 `USDCNH` 只读探针），首站输出含 `cluster_equal_weighted` 与双成交对照的首份成绩单。
