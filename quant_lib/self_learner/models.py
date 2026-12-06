@@ -577,6 +577,7 @@ class FixedHorizonThreeClassModel:
         self.clf_: LogisticRegression | None = None
         self.timeout_reg_: Ridge | None = None
         self.timeout_fallback_: float = 0.0
+        self.timeout_clip_bound_: float = 6.0
         self.realized_tp_mult_: float | None = None
         self.realized_sl_mult_: float | None = None
         self.classes_: np.ndarray = np.array([-1, 0, 1], dtype=np.int8)
@@ -612,6 +613,7 @@ class FixedHorizonThreeClassModel:
         # + v5.7 empirical realized TP/SL payoff means on symmetric train pool
         self.timeout_reg_ = None
         self.timeout_fallback_ = 0.0
+        self.timeout_clip_bound_ = 6.0
         self.realized_tp_mult_ = None
         self.realized_sl_mult_ = None
         if long_gross_h is not None and short_gross_h is not None:
@@ -627,6 +629,8 @@ class FixedHorizonThreeClassModel:
                 self.timeout_fallback_ = (
                     float(np.sum(wc * gr_both[cens]) / wsum) if wsum > EPS else float(np.mean(gr_both[cens]))
                 )
+                # Patch 2B (v5.8.3): Symmetric 99% envelope (>= 6.0) avoids clamping limit-lock tail losses!
+                self.timeout_clip_bound_ = max(float(np.percentile(np.abs(gr_both[cens]), 99)), 6.0)
                 if n_c >= 30:
                     self.timeout_reg_ = Ridge(alpha=max(20.0, self.l2_reg * 10.0), fit_intercept=True)
                     self.timeout_reg_.fit(X_both[cens], gr_both[cens], sample_weight=wc)
@@ -660,7 +664,8 @@ class FixedHorizonThreeClassModel:
         eff_sl = max(float(sl_mult), float(self.realized_sl_mult_)) if self.realized_sl_mult_ is not None else float(sl_mult)
         p_plus, p_minus = self.predict_probs(X)
         p_to = np.clip(1.0 - p_plus - p_minus, 0.0, 1.0)
-        to_ret = self.predict_timeout_residual(X, clip_lo=-eff_sl, clip_hi=eff_tp)
+        cb = float(getattr(self, "timeout_clip_bound_", 6.0))
+        to_ret = self.predict_timeout_residual(X, clip_lo=-cb, clip_hi=cb)
         return eff_tp * p_plus - eff_sl * p_minus + p_to * to_ret - cost_sigma
 
 

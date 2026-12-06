@@ -55,6 +55,8 @@ class ExitMenuSummary:
     true_stop_rate: float
     median_capture_eff_on_favorable: float
     median_bars_held: float
+    n_censored_or_unsettled: int = 0
+    unsettled_mtm_total_net_1t_r: float = 0.0
 
 
 def _simulate_single_trade_exit(
@@ -102,23 +104,31 @@ def _simulate_single_trade_exit(
             k_un = idx_now + 1
             while k_un < n and int(lock_dir[k_un]) == -d:
                 k_un += 1
-            e_idx = min(n - 1, k_un)
-            e_px = max(tick, float(o[e_idx]) - d * 2.0 * tick)
-            return e_idx, e_px, f"{base_reason}_limit_deferred"
+            if k_un >= n:
+                e_idx = max(0, n - 1)
+                e_px = max(tick, float(c[e_idx]) - d * 2.0 * tick)
+                return e_idx, e_px, "unsettled_limit_lock_eof"
+            e_px = max(tick, float(o[k_un]) - d * 2.0 * tick)
+            return k_un, e_px, f"{base_reason}_limit_deferred"
         return idx_now, close_px, base_reason
 
     for j in range(entry.bar_idx + 1, end_limit + 1):
         oj, hj, lj, cj = float(o[j]), float(h[j]), float(l[j]), float(c[j])
 
-        # 1) Open gap past active stop FIRST (v5.6: directional adverse limit lock `lock_dir == -d`)
+        # 1) Open gap past active stop FIRST (v5.6/v5.8.3: directional adverse limit lock `lock_dir == -d`)
         if (d == 1 and oj <= active_sl) or (d == -1 and oj >= active_sl):
             if int(lock_dir[j]) == -d:
                 k_un = j + 1
                 while k_un < n and int(lock_dir[k_un]) == -d:
                     k_un += 1
-                exit_idx = min(n - 1, k_un)
-                exit_price = max(tick, float(o[exit_idx]) - d * 2.0 * tick)
-                reason = "sl_limit_deferred"
+                if k_un >= n:
+                    exit_idx = max(0, n - 1)
+                    exit_price = max(tick, float(c[exit_idx]) - d * 2.0 * tick)
+                    reason = "unsettled_limit_lock_eof"
+                else:
+                    exit_idx = k_un
+                    exit_price = max(tick, float(o[exit_idx]) - d * 2.0 * tick)
+                    reason = "sl_limit_deferred"
             else:
                 exit_idx = j
                 exit_price = oj
@@ -218,26 +228,48 @@ def _simulate_single_trade_exit(
 
 
 def summarize_exit_records(exit_name: str, records: Sequence[ExitTradeRecord]) -> ExitMenuSummary:
+    """Summarize settled trades separately from cutoff-censored / EOF-limit-locked unsettled trades (v5.8.3)."""
     if not records:
-        return ExitMenuSummary(exit_name, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
-    n1 = np.array([r.net_1t_r for r in records], dtype=np.float64)
-    n2 = np.array([r.net_2t_r for r in records], dtype=np.float64)
+        return ExitMenuSummary(exit_name, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0)
+    unsettled_reasons = ("data_end_censored", "unsettled_limit_lock_eof")
+    settled = [r for r in records if r.exit_reason not in unsettled_reasons]
+    unsettled = [r for r in records if r.exit_reason in unsettled_reasons]
+    unsettled_mtm_sum = float(sum(r.net_1t_r for r in unsettled))
+    if not settled:
+        return ExitMenuSummary(
+            exit_name=exit_name,
+            n_trades=0,
+            total_net_1t_r=0.0,
+            mean_net_1t_r=0.0,
+            total_net_2t_r=0.0,
+            ex_top5pct_net_1t_r=0.0,
+            win_rate_1t=0.0,
+            true_stop_rate=0.0,
+            median_capture_eff_on_favorable=0.0,
+            median_bars_held=0.0,
+            n_censored_or_unsettled=len(unsettled),
+            unsettled_mtm_total_net_1t_r=unsettled_mtm_sum,
+        )
+    n1 = np.array([r.net_1t_r for r in settled], dtype=np.float64)
+    n2 = np.array([r.net_2t_r for r in settled], dtype=np.float64)
     sn1 = np.sort(n1)
     k_drop = max(0, int(np.floor(0.05 * sn1.size)))
     ex_top5 = float(np.sum(sn1[: sn1.size - k_drop]))
-    fav_caps = [r.capture_efficiency for r in records if r.mfe_r >= 1.0]
-    true_stops = sum(1 for r in records if r.exit_reason in ("sl_initial", "sl_gap", "sl_limit_deferred"))
+    fav_caps = [r.capture_efficiency for r in settled if r.mfe_r >= 1.0]
+    true_stops = sum(1 for r in settled if r.exit_reason in ("sl_initial", "sl_gap", "sl_limit_deferred"))
     return ExitMenuSummary(
         exit_name=exit_name,
-        n_trades=len(records),
+        n_trades=len(settled),
         total_net_1t_r=float(np.sum(n1)),
         mean_net_1t_r=float(np.mean(n1)),
         total_net_2t_r=float(np.sum(n2)),
         ex_top5pct_net_1t_r=ex_top5,
         win_rate_1t=float(np.mean(n1 > 0.0)),
-        true_stop_rate=float(true_stops) / float(len(records)),
+        true_stop_rate=float(true_stops) / float(len(settled)),
         median_capture_eff_on_favorable=float(np.median(fav_caps)) if fav_caps else 0.0,
-        median_bars_held=float(np.median([r.bars_held for r in records])),
+        median_bars_held=float(np.median([r.bars_held for r in settled])),
+        n_censored_or_unsettled=len(unsettled),
+        unsettled_mtm_total_net_1t_r=unsettled_mtm_sum,
     )
 
 

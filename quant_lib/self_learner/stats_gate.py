@@ -14,6 +14,7 @@ from typing import Any, Sequence
 import numpy as np
 
 from .data_guard import normalize_code
+from .labels import deduplicate_event_clusters
 
 EPS = 1e-12
 
@@ -277,6 +278,8 @@ class VolatilityStratumReport:
     baseline_mean_net_1t: float
     flipped_mean_net_1t: float
     beats_both_in_stratum: bool
+    n_baseline_trades: int = 0
+    comparable: bool = True
 
 
 @dataclass
@@ -285,6 +288,7 @@ class StratifiedVolatilityAudit:
     mh_pooled_excess_net_1t: float
     mh_pooled_flipped_excess: float
     all_main_strata_pass: bool
+    comparable: bool = True
 
 
 def evaluate_matched_volatility_stratification(
@@ -296,20 +300,32 @@ def evaluate_matched_volatility_stratification(
     eligible_mask: np.ndarray,
     *,
     main_share_threshold: float = 0.20,
+    symbol_codes: np.ndarray | Sequence[str] | None = None,
 ) -> StratifiedVolatilityAudit:
-    """Matched-volatility tertile audit using PER-SYMBOL CAUSAL volatility percentiles in [0, 1].
+    """Matched-volatility tertile audit pairing STRICTLY within each `(symbol, tertile)` cell (v5.8.3).
 
-    v5.3 Audit Fix #6:
-    Cuts strictly on fixed causal tertile boundaries `[0, 1/3)`, `[1/3, 2/3)`, `[2/3, 1]` of
-    each instrument's own trailing volatility rank (`FeatureFrame.causal_vol_pct`). Zero cross-symbol
-    beta mixing (high-vol SC vs low-vol SP) and zero future-month quantile leakage.
+    Patch 4A (v5.8.3):
+    - Computes Mantel-Haenszel weights `w_cs = (n_m * n_b) / (n_m + n_b)` INSIDE each `(symbol, tertile)`
+      cell first (ONLY cells with BOTH `n_m > 0` AND `n_b > 0` participate in baseline excess), preventing
+      cross-symbol composition bias where Model trades Symbol A and Baseline trades Symbol B.
+    - If a main battleground tertile has zero matched baseline pairs (`sum(w_cs) == 0`) or overall `mh_den == 0`,
+      marks `comparable=False` and `all_main_strata_pass=False` (NEVER compares against `0.0` as an automatic pass!).
     """
     vp = np.asarray(causal_vol_pct, dtype=np.float64)
     elig = np.asarray(eligible_mask, dtype=bool) & np.isfinite(vp)
+    n_rows = vp.shape[0]
     if int(np.sum(elig)) < 30:
-        return StratifiedVolatilityAudit([], 0.0, 0.0, False)
+        return StratifiedVolatilityAudit([], 0.0, 0.0, False, comparable=False)
 
-    bins = np.zeros(vp.shape[0], dtype=np.int8)
+    if symbol_codes is None:
+        sym_arr = np.full(n_rows, "__ALL__", dtype=object)
+    else:
+        sym_arr = np.asarray(symbol_codes, dtype=object)
+        if sym_arr.shape[0] != n_rows:
+            raise ValueError("symbol_codes length must match causal_vol_pct length")
+    unique_syms = sorted(set(sym_arr[elig].tolist()))
+
+    bins = np.zeros(n_rows, dtype=np.int8)
     bins[vp >= (1.0 / 3.0)] = 1
     bins[vp >= (2.0 / 3.0)] = 2
 
@@ -317,55 +333,97 @@ def evaluate_matched_volatility_stratification(
     reports: list[VolatilityStratumReport] = []
     mh_num_base = 0.0
     mh_num_flip = 0.0
-    mh_den = 0.0
+    mh_den_base = 0.0
+    mh_den_flip = 0.0
     all_main_pass = True
 
     for t_id in (0, 1, 2):
         in_t = elig & (bins == t_id)
-        m_act = in_t & (model_signal != 0)
-        b_act = in_t & (baseline_signal != 0)
-        n_m = int(np.sum(m_act))
-        n_b = int(np.sum(b_act))
-        share = float(n_m) / float(max(1, total_model_trades))
+        m_act_t = in_t & (model_signal != 0)
+        b_act_t = in_t & (baseline_signal != 0)
+        n_m_tot = int(np.sum(m_act_t))
+        n_b_tot = int(np.sum(b_act_t))
+        share = float(n_m_tot) / float(max(1, total_model_trades))
         is_main = share >= main_share_threshold
 
-        m_ret = np.where(model_signal[m_act] == 1, long_net_1t[m_act], short_net_1t[m_act])
-        f_ret = np.where(model_signal[m_act] == 1, short_net_1t[m_act], long_net_1t[m_act])
-        b_ret = np.where(baseline_signal[b_act] == 1, long_net_1t[b_act], short_net_1t[b_act])
+        # Raw tertile diagnostics across all rows in tertile
+        m_ret_t = np.where(model_signal[m_act_t] == 1, long_net_1t[m_act_t], short_net_1t[m_act_t])
+        f_ret_t = np.where(model_signal[m_act_t] == 1, short_net_1t[m_act_t], long_net_1t[m_act_t])
+        b_ret_t = np.where(baseline_signal[b_act_t] == 1, long_net_1t[b_act_t], short_net_1t[b_act_t])
+        m_fin_t = m_ret_t[np.isfinite(m_ret_t)]
+        f_fin_t = f_ret_t[np.isfinite(f_ret_t)]
+        b_fin_t = b_ret_t[np.isfinite(b_ret_t)]
+        m_mean_t = float(np.mean(m_fin_t)) if m_fin_t.size > 0 else 0.0
+        f_mean_t = float(np.mean(f_fin_t)) if f_fin_t.size > 0 else 0.0
+        b_mean_t = float(np.mean(b_fin_t)) if b_fin_t.size > 0 else 0.0
 
-        m_fin = m_ret[np.isfinite(m_ret)]
-        f_fin = f_ret[np.isfinite(f_ret)]
-        b_fin = b_ret[np.isfinite(b_ret)]
-        m_mean = float(np.mean(m_fin)) if m_fin.size > 0 else 0.0
-        f_mean = float(np.mean(f_fin)) if f_fin.size > 0 else 0.0
-        b_mean = float(np.mean(b_fin)) if b_fin.size > 0 else 0.0
+        # Within-(symbol, tertile) Mantel-Haenszel pairing (Patch 4A)
+        t_num_base = 0.0
+        t_den_base = 0.0
+        t_num_flip = 0.0
+        t_den_flip = 0.0
+        for sym in unique_syms:
+            in_cs = in_t & (sym_arr == sym)
+            if not np.any(in_cs):
+                continue
+            m_cs = in_cs & (model_signal != 0)
+            b_cs = in_cs & (baseline_signal != 0)
+            mr_cs = np.where(model_signal[m_cs] == 1, long_net_1t[m_cs], short_net_1t[m_cs]) if np.any(m_cs) else np.empty(0)
+            fr_cs = np.where(model_signal[m_cs] == 1, short_net_1t[m_cs], long_net_1t[m_cs]) if np.any(m_cs) else np.empty(0)
+            br_cs = np.where(baseline_signal[b_cs] == 1, long_net_1t[b_cs], short_net_1t[b_cs]) if np.any(b_cs) else np.empty(0)
+            mr_fin = mr_cs[np.isfinite(mr_cs)]
+            fr_fin = fr_cs[np.isfinite(fr_cs)]
+            br_fin = br_cs[np.isfinite(br_cs)]
+            nm_cs = int(mr_fin.size)
+            nb_cs = int(br_fin.size)
+            if nm_cs > 0:
+                mm_cs = float(np.mean(mr_fin))
+                fm_cs = float(np.mean(fr_fin)) if fr_fin.size > 0 else 0.0
+                t_num_flip += float(nm_cs) * (mm_cs - fm_cs)
+                t_den_flip += float(nm_cs)
+                if nb_cs > 0:
+                    bm_cs = float(np.mean(br_fin))
+                    w_cs = float(nm_cs * nb_cs) / float(nm_cs + nb_cs)
+                    t_num_base += w_cs * (mm_cs - bm_cs)
+                    t_den_base += w_cs
 
-        beats = (m_mean > b_mean) and (m_mean > f_mean) if n_m > 0 else True
-        if is_main and not beats:
+        mh_num_base += t_num_base
+        mh_den_base += t_den_base
+        mh_num_flip += t_num_flip
+        mh_den_flip += t_den_flip
+
+        stratum_comparable = bool(t_den_base > EPS) if n_m_tot > 0 else True
+        if n_m_tot == 0:
+            beats = True
+        elif not stratum_comparable:
+            beats = False
+        else:
+            t_excess_base = t_num_base / t_den_base
+            t_excess_flip = t_num_flip / max(t_den_flip, EPS)
+            beats = bool((t_excess_base > 0.0) and (t_excess_flip > 0.0))
+
+        if is_main and (not stratum_comparable or not beats):
             all_main_pass = False
-
-        if n_m > 0 and n_b > 0:
-            w_mh = float(n_m * n_b) / float(n_m + n_b)
-            mh_num_base += w_mh * (m_mean - b_mean)
-            mh_num_flip += w_mh * (m_mean - f_mean)
-            mh_den += w_mh
 
         reports.append(
             VolatilityStratumReport(
                 tertile=t_id,
                 trade_share=share,
                 is_main_battleground=is_main,
-                n_trades=n_m,
-                model_mean_net_1t=m_mean,
-                baseline_mean_net_1t=b_mean,
-                flipped_mean_net_1t=f_mean,
+                n_trades=n_m_tot,
+                model_mean_net_1t=m_mean_t,
+                baseline_mean_net_1t=b_mean_t,
+                flipped_mean_net_1t=f_mean_t,
                 beats_both_in_stratum=beats,
+                n_baseline_trades=n_b_tot,
+                comparable=stratum_comparable,
             )
         )
 
-    pooled_base = mh_num_base / mh_den if mh_den > EPS else 0.0
-    pooled_flip = mh_num_flip / mh_den if mh_den > EPS else 0.0
-    if total_model_trades == 0:
+    audit_comparable = bool(total_model_trades > 0 and mh_den_base > EPS)
+    pooled_base = mh_num_base / mh_den_base if mh_den_base > EPS else 0.0
+    pooled_flip = mh_num_flip / mh_den_flip if mh_den_flip > EPS else 0.0
+    if not audit_comparable:
         all_main_pass = False
 
     return StratifiedVolatilityAudit(
@@ -373,6 +431,7 @@ def evaluate_matched_volatility_stratification(
         mh_pooled_excess_net_1t=float(pooled_base),
         mh_pooled_flipped_excess=float(pooled_flip),
         all_main_strata_pass=all_main_pass,
+        comparable=audit_comparable,
     )
 
 
@@ -389,14 +448,15 @@ def summarize_cross_symbol_robustness(
             "all_mean": 0.0,
             "ex_palm_oil_14_mean": 0.0,
             "ex_palm_oil_14_median": 0.0,
-            "ex_top2_mean": 0.0,
+            "ex_top2_mean": None,
             "leave_one_sector_out": {},
         }
 
     vals = np.array([v for _, v in items], dtype=np.float64)
     ex_p = np.array([v for k, v in items if k != "DCE.p"], dtype=np.float64)
     sorted_vals = np.sort(vals)
-    ex_top2 = sorted_vals[:-2] if sorted_vals.size > 2 else sorted_vals
+    # Patch 4A (v5.8.3): When < 3 active symbols (e.g. 2-symbol MT4 XAUUSD+OILUSD), `ex_top2_mean` MUST be None!
+    ex_top2_mean: float | None = float(np.mean(sorted_vals[:-2])) if sorted_vals.size >= 3 else None
 
     sectors = sorted({per_symbol_sector.get(k, "Unknown") for k, _ in items})
     loo_sector: dict[str, float] = {}
@@ -411,7 +471,7 @@ def summarize_cross_symbol_robustness(
         "all_mean": float(np.mean(vals)),
         "ex_palm_oil_14_mean": float(np.mean(ex_p)) if ex_p.size > 0 else 0.0,
         "ex_palm_oil_14_median": float(np.median(ex_p)) if ex_p.size > 0 else 0.0,
-        "ex_top2_mean": float(np.mean(ex_top2)) if ex_top2.size > 0 else 0.0,
+        "ex_top2_mean": ex_top2_mean,
         "leave_one_sector_out": loo_sector,
     }
 
@@ -792,4 +852,300 @@ def white_reality_check_stationary_bootstrap(
         "null_max_mean": float(np.mean(null_max)),
         "null_max_q95": float(np.quantile(null_max, 0.95)),
         "wrc_p_value": wrc_p,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Three-Denominator Independent-Event Candidate Scorecard (v5.8.3 Patch 4B)
+# ---------------------------------------------------------------------------
+
+def build_candidate_scorecard(
+    raw_sig_by_code: dict[str, np.ndarray],
+    long_by_code: dict[str, Any],
+    short_by_code: dict[str, Any],
+    series_by_code: dict[str, Any],
+    elig_by_code: dict[str, np.ndarray],
+    *,
+    horizon: int,
+    entry_mode: str,
+    include_event_digest: bool = True,
+    max_digest_events: int = 5000,
+    n_boot: int = 500,
+    seed: int = 20261205,
+) -> dict[str, Any]:
+    """Build three-denominator independent-event scorecard + per-event audit digest (v5.8.3).
+
+    Denominators reported side-by-side (NO arbitrary fixed win-rate cutoff):
+      1) `matured_filled_events`: filled & settled independent events (win rate, LCB95, payoff, expectancy, bounds)
+      2) `intended_events`: all independent intended decisions (fill rate, limit-blocked entries, unsettled EOF MTM)
+      3) `eligible_opportunities`: all pre-defined eligible bars (signal coverage, per-opportunity net return)
+    """
+    codes = sorted(elig_by_code.keys())
+    if not codes:
+        return {
+            "entry_mode": entry_mode,
+            "eval_horizon": int(horizon),
+            "matured_filled_events": {"n_matured_filled_events": 0, "n_unique_clusters": 0},
+            "intended_events": {"n_intended_events": 0, "n_filled_events": 0, "fill_rate": 0.0},
+            "eligible_opportunities": {"n_eligible_opportunities": 0, "signal_coverage_rate": 0.0, "per_opportunity_net_1t_sigma": 0.0},
+            "event_audit_digest": [],
+        }
+
+    tf_sec = int(series_by_code[codes[0]].tf_seconds)
+    n_elig_tot = 0
+    events_raw: list[dict[str, Any]] = []
+
+    for c in codes:
+        elig = np.asarray(elig_by_code[c], dtype=bool)
+        n_elig_tot += int(np.sum(elig))
+        sig_raw = np.where(elig, np.asarray(raw_sig_by_code[c], dtype=np.int8), 0).astype(np.int8)
+        ser = series_by_code[c]
+        lo, so = long_by_code[c], short_by_code[c]
+        n = ser.n
+
+        busy_until = -1
+        for i in range(n):
+            if i <= busy_until:
+                continue
+            d = int(sig_raw[i])
+            if d == 0:
+                continue
+            side_o = lo if d == 1 else so
+            is_filled = bool(side_o.order_filled[i])
+            uns_h_map = getattr(side_o, "unsettled_at_cutoff_by_h", None)
+            uns_arr = uns_h_map[horizon] if (uns_h_map is not None and horizon in uns_h_map) else getattr(side_o, "unsettled_at_cutoff", np.zeros(n, dtype=bool))
+            is_unsettled = bool(is_filled and uns_arr[i])
+            is_matured = bool(is_filled and side_o.outcome_matured[i] and (not is_unsettled))
+
+            ep_val = float(side_o.entry_price[i]) if np.isfinite(side_o.entry_price[i]) else None
+            if not is_filled:
+                # Blocked entry -> account stays flat, next bar immediately free
+                busy_until = i
+                events_raw.append(
+                    {
+                        "symbol": c,
+                        "decision_close_ts": int(ser.close_ts[i]),
+                        "direction": d,
+                        "intended": True,
+                        "filled": False,
+                        "entry_mode": entry_mode,
+                        "entry_price": ep_val,
+                        "actual_exit_ts": None,
+                        "settled": False,
+                        "status": "limit_blocked_entry",
+                        "exit_code": None,
+                        "ambiguous_touch": False,
+                        "gross_sigma": None,
+                        "net_1t_sigma": None,
+                        "net_2t_sigma": None,
+                        "optimistic_win_1t": False,
+                        "cluster_id": -1,
+                    }
+                )
+            elif is_unsettled:
+                busy_until = n - 1
+                mtm_map = getattr(side_o, "unsettled_mtm_net_1t_by_h", None)
+                mtm_arr = mtm_map[horizon] if (mtm_map is not None and horizon in mtm_map) else getattr(side_o, "unsettled_mtm_net_1t_sigma", np.full(n, np.nan))
+                mtm_v = float(mtm_arr[i]) if np.isfinite(mtm_arr[i]) else 0.0
+                aex_map = getattr(side_o, "actual_exit_ts_by_h", None)
+                aex_arr = aex_map[horizon] if (aex_map is not None and horizon in aex_map) else getattr(side_o, "actual_exit_ts", side_o.outcome_end_ts)
+                events_raw.append(
+                    {
+                        "symbol": c,
+                        "decision_close_ts": int(ser.close_ts[i]),
+                        "direction": d,
+                        "intended": True,
+                        "filled": True,
+                        "entry_mode": entry_mode,
+                        "entry_price": ep_val,
+                        "actual_exit_ts": int(aex_arr[i]) if int(aex_arr[i]) > 0 else int(ser.close_ts[n - 1]),
+                        "settled": False,
+                        "status": "unsettled_at_cutoff",
+                        "exit_code": None,
+                        "ambiguous_touch": False,
+                        "gross_sigma": None,
+                        "net_1t_sigma": mtm_v,
+                        "net_2t_sigma": None,
+                        "optimistic_win_1t": False,
+                        "cluster_id": -1,
+                    }
+                )
+            elif not is_matured:
+                busy_until = n - 1
+                events_raw.append(
+                    {
+                        "symbol": c,
+                        "decision_close_ts": int(ser.close_ts[i]),
+                        "direction": d,
+                        "intended": True,
+                        "filled": True,
+                        "entry_mode": entry_mode,
+                        "entry_price": ep_val,
+                        "actual_exit_ts": None,
+                        "settled": False,
+                        "status": "unmatured_tail",
+                        "exit_code": None,
+                        "ambiguous_touch": False,
+                        "gross_sigma": None,
+                        "net_1t_sigma": None,
+                        "net_2t_sigma": None,
+                        "optimistic_win_1t": False,
+                        "cluster_id": -1,
+                    }
+                )
+            else:
+                hb_arr = side_o.hold_bars_by_h[horizon] if horizon in side_o.hold_bars_by_h else side_o.hold_bars
+                busy_until = i + max(1, int(hb_arr[i]))
+                ec_arr = side_o.event_code_by_h[horizon] if horizon in side_o.event_code_by_h else side_o.event_code
+                gr_arr = side_o.gross_ret_by_h[horizon] if horizon in side_o.gross_ret_by_h else side_o.gross_ret_sigma
+                n1_arr = side_o.net_ret_1t_by_h[horizon] if horizon in side_o.net_ret_1t_by_h else side_o.net_ret_1t_sigma
+                n2_arr = side_o.net_ret_2t_by_h[horizon] if horizon in side_o.net_ret_2t_by_h else side_o.net_ret_2t_sigma
+                aex_map = getattr(side_o, "actual_exit_ts_by_h", None)
+                aex_arr = aex_map[horizon] if (aex_map is not None and horizon in aex_map) else getattr(side_o, "actual_exit_ts", side_o.outcome_end_ts)
+
+                ec_v = int(ec_arr[i])
+                gr_v = float(gr_arr[i])
+                n1_v = float(n1_arr[i])
+                n2_v = float(n2_arr[i])
+                amb_v = bool(side_o.ambiguous_touch[i]) and (ec_v == -1)
+                c1_v = float(side_o.cost_1t_sigma[i]) if np.isfinite(side_o.cost_1t_sigma[i]) else 0.0
+                opt_win = bool((float(side_o.barrier.tp_mult) - c1_v) > 0.0) if amb_v else bool(n1_v > 0.0)
+                events_raw.append(
+                    {
+                        "symbol": c,
+                        "decision_close_ts": int(ser.close_ts[i]),
+                        "direction": d,
+                        "intended": True,
+                        "filled": True,
+                        "entry_mode": entry_mode,
+                        "entry_price": ep_val,
+                        "actual_exit_ts": int(aex_arr[i]),
+                        "settled": True,
+                        "status": "matured_filled",
+                        "exit_code": ec_v,
+                        "ambiguous_touch": amb_v,
+                        "gross_sigma": gr_v,
+                        "net_1t_sigma": n1_v,
+                        "net_2t_sigma": n2_v,
+                        "optimistic_win_1t": opt_win,
+                        "cluster_id": -1,
+                    }
+                )
+
+    matured_ev = [e for e in events_raw if e["status"] == "matured_filled" and e["net_1t_sigma"] is not None and np.isfinite(e["net_1t_sigma"])]
+    unsettled_ev = [e for e in events_raw if e["status"] == "unsettled_at_cutoff"]
+    unmatured_ev = [e for e in events_raw if e["status"] == "unmatured_tail"]
+    blocked_ev = [e for e in events_raw if e["status"] == "limit_blocked_entry"]
+
+    n_intended = len(events_raw)
+    n_matured = len(matured_ev)
+    n_unsettled = len(unsettled_ev)
+    n_unmatured = len(unmatured_ev)
+    n_blocked = len(blocked_ev)
+    n_filled = n_matured + n_unsettled + n_unmatured
+
+    # Assign cross-symbol event clusters to matured independent events
+    n_clusters = 0
+    lcb95_win: float | None = None
+    if n_matured > 0:
+        cids = deduplicate_event_clusters(
+            np.array([e["decision_close_ts"] for e in matured_ev], dtype=np.int64),
+            np.array([e["direction"] for e in matured_ev], dtype=np.int8),
+            cluster_window_sec=max(tf_sec * 4, 3600),
+        )
+        for ev, cid in zip(matured_ev, cids.tolist()):
+            ev["cluster_id"] = int(cid)
+        u_cids = np.unique(cids)
+        n_clusters = int(u_cids.size)
+        if n_clusters >= 2:
+            wins_by_c = np.zeros(n_clusters, dtype=np.float64)
+            cnt_by_c = np.zeros(n_clusters, dtype=np.float64)
+            cid_to_pos = {int(cid): p for p, cid in enumerate(u_cids.tolist())}
+            for ev in matured_ev:
+                p = cid_to_pos[int(ev["cluster_id"])]
+                cnt_by_c[p] += 1.0
+                if float(ev["net_1t_sigma"]) > 0.0:
+                    wins_by_c[p] += 1.0
+            rng = np.random.default_rng(seed)
+            b_idx = rng.integers(0, n_clusters, size=(int(n_boot), n_clusters))
+            b_wr = np.sum(wins_by_c[b_idx], axis=1) / np.maximum(np.sum(cnt_by_c[b_idx], axis=1), 1.0)
+            lcb95_win = float(np.quantile(b_wr, 0.05))
+
+    if n_matured > 0:
+        n1_arr = np.array([float(e["net_1t_sigma"]) for e in matured_ev], dtype=np.float64)
+        n2_arr = np.array([float(e["net_2t_sigma"]) for e in matured_ev], dtype=np.float64)
+        wins_1t = n1_arr > 0.0
+        losses_1t = n1_arr <= 0.0
+        wr_1t = float(np.mean(wins_1t))
+        wr_2t = float(np.mean(n2_arr > 0.0))
+        opt_wr_1t = float(np.mean([bool(e["optimistic_win_1t"]) for e in matured_ev]))
+        avg_win = float(np.mean(n1_arr[wins_1t])) if np.any(wins_1t) else 0.0
+        avg_loss = float(np.mean(-n1_arr[losses_1t])) if np.any(losses_1t) else 0.0
+        payoff_ratio: float | None = float(avg_win / avg_loss) if avg_loss > EPS else None
+        exp_1t = float(np.mean(n1_arr))
+        exp_2t = float(np.mean(n2_arr))
+        amb_rate = float(np.mean([bool(e["ambiguous_touch"]) for e in matured_ev]))
+        tot_n1_matured = float(np.sum(n1_arr))
+    else:
+        wr_1t = wr_2t = opt_wr_1t = avg_win = avg_loss = exp_1t = exp_2t = amb_rate = tot_n1_matured = 0.0
+        payoff_ratio = None
+
+    unsettled_mtm_sum = float(sum(float(e["net_1t_sigma"]) for e in unsettled_ev if e["net_1t_sigma"] is not None))
+
+    digest: list[dict[str, Any]] = []
+    if include_event_digest:
+        for e in events_raw[: int(max_digest_events)]:
+            digest.append(
+                {
+                    "symbol": e["symbol"],
+                    "decision_close_ts": e["decision_close_ts"],
+                    "direction": e["direction"],
+                    "intended": e["intended"],
+                    "filled": e["filled"],
+                    "entry_mode": e["entry_mode"],
+                    "entry_price": e["entry_price"],
+                    "actual_exit_ts": e["actual_exit_ts"],
+                    "settled": e["settled"],
+                    "status": e["status"],
+                    "exit_code": e["exit_code"],
+                    "gross_sigma": e["gross_sigma"],
+                    "net_1t_sigma": e["net_1t_sigma"],
+                    "net_2t_sigma": e["net_2t_sigma"],
+                    "cluster_id": e["cluster_id"],
+                }
+            )
+
+    return {
+        "entry_mode": entry_mode,
+        "eval_horizon": int(horizon),
+        "matured_filled_events": {
+            "n_matured_filled_events": n_matured,
+            "n_unique_clusters": n_clusters,
+            "net_win_rate_1t": wr_1t,
+            "net_win_rate_2t": wr_2t,
+            "net_win_rate_1t_lcb95": lcb95_win,
+            "avg_win_1t_sigma": avg_win,
+            "avg_loss_1t_sigma": avg_loss,
+            "payoff_ratio_1t": payoff_ratio,
+            "expectancy_net_1t_sigma": exp_1t,
+            "expectancy_net_2t_sigma": exp_2t,
+            "ambiguous_touch_rate": amb_rate,
+            "net_win_rate_1t_bounds": [wr_1t, max(wr_1t, opt_wr_1t)],
+        },
+        "intended_events": {
+            "n_intended_events": n_intended,
+            "n_filled_events": n_filled,
+            "fill_rate": float(n_filled) / float(max(1, n_intended)) if n_intended > 0 else 0.0,
+            "n_limit_blocked_entries": n_blocked,
+            "n_unsettled_at_cutoff": n_unsettled,
+            "unsettled_mtm_net_1t_sum": unsettled_mtm_sum,
+            "n_unmatured_tail": n_unmatured,
+        },
+        "eligible_opportunities": {
+            "n_eligible_opportunities": n_elig_tot,
+            "signal_coverage_rate": float(n_intended) / float(max(1, n_elig_tot)) if n_elig_tot > 0 else 0.0,
+            "per_opportunity_net_1t_sigma": tot_n1_matured / float(max(1, n_elig_tot)) if n_elig_tot > 0 else 0.0,
+        },
+        "event_audit_digest_truncated": bool(include_event_digest and len(events_raw) > int(max_digest_events)),
+        "event_audit_digest": digest,
     }

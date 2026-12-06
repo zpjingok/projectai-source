@@ -462,3 +462,26 @@ flowchart TD
    - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **27 项纯合成对抗单测**（更新 `test_25` 增补第 124 棒防追高锁、更新 `test_26` 验证 2 组异构 WRC 隔离、新增 `test_27_v582_fsm_single_reclaim_latch_cohort_wrc_240m_subbar_and_oot_exam` 全覆盖 4 项硬断言与保守手续费一致性），**27/27 全绿**（`281.445s`，`OK`）；
    - `e08_backtest/core_v1/tests` **17/17 全绿**（`61.581s`，`OK`）；`git status` 确认 `e08_backtest/core_v1/` 与 `live_monitor/` 零改动；
    - 当前引擎版本 **`5.8.2`** 收口冻结就绪，可直接承接 MT4 阶段一（`XAUUSD + OILUSD` `2021–2024`）及国内大库到位后的 `Split v2`（`2016–2024` $\to$ `2025 OOT-1`）正式实测。
+
+### 7.14 v5.8.3 终审收口 5 类外科修复、三组分母独立事件主表与双成交并列主评验收（2026-12-05）
+按《`self_learner` v5.8.3 终审收口补丁与三组分母主表规约》逐行核实并完成全部 4 组代码外科修复、三组分母主表与双成交模式并列主评升级至 **`v5.8.3`**，明确不设“胜率 ≥ 80%”死门槛；全程严格保持**零真实市场数据触碰**（`Val_Look=0`、`MT4_Look` 零新增，`e08_backtest/core_v1/` 与 `live_monitor/` 零改动）：
+
+1. **补丁 1（`labels.py / exit_learner.py` — 子棒包络防翻转、真实离场解耦与 EOF 封板隔离）**：
+   - **1A 子棒包络完整性校验**：`_resolve_dual_touch_subbar` 强制传入 `parent_high / parent_low`，在采信 `resolved_cleanly=True` 前校验 ① 首根子棒对齐 `bar_open_ts`；② 子棒无内部缺棒断层（仅允许国内 `10:15–10:30` 盘休）；③ 子棒极值覆盖 `tp_price/sl_price` 与父棒真实 `H/L`；凡缺失子棒一律退回保守未消解歧义（`ambiguous_touch=True, event_code=-1, optimistic_code=+1`），杜绝删去止损子棒后翻转为干净止盈；
+   - **1B `actual_exit_ts` 与 `outcome_end_ts` 解耦**：`BarrierOutcomeTable` 新增 `actual_exit_ts` 与 `actual_exit_ts_by_h`，`evaluate_major_break_flat_control` 改按 `actual_exit_ts > break_ts` 判定，休市前已止盈单不再被休市收盘价覆盖；`outcome_end_ts` 继续保留满期 `full_h_bar` 专供训练折 Purge 防泄漏；
+   - **1C 数据末尾（EOF）持续逆向封板隔离**：`_defer_limit_exit` 顺延至 `k_un >= n` 时置 `unsettled_at_cutoff=True`、盯市损益记入 `unsettled_mtm_net_1t_sigma`、同时置 `outcome_matured=False / fillable=False` 避免混入已结清胜率；`exit_learner.py` 新增 `"unsettled_limit_lock_eof"` 并将未结清/截断单与已结清单分列汇总（`n_censored_or_unsettled`、`unsettled_mtm_total_net_1t_r`）。
+2. **补丁 2（`pipeline.py / models.py / features.py` — 波动率基准对齐、三分类尾部去窄夹断与 2 列聚类）**：
+   - **2A**：`VolatilityOnlyBaseline` 改为在镜像堆叠 `[X_tr, X_tr_ref]` 上拟合单侧触障目标 `[lc_h != 0, sc_h != 0]`，在 `1.5:0.75` 非对称障碍下与 `compute_prob_calibration_and_brier` 100% 同分布；
+   - **2B**：`FixedHorizonThreeClassModel` 记录 `timeout_clip_bound_ = max(p99(|gr_cens|), 6.0)`，解除 `[-eff_sl, +eff_tp]` 人为窄夹断，如实保留封板顺延大亏；
+   - **2C**：`_cluster_single_parity_pool` 在 2 列非恒定特征下显式构造 `2×2` 对称 Spearman 矩阵，彻底修复 `E3,E4` 等两列特征族 `squareform` 维度异常。
+3. **补丁 3（`data_guard.py / pipeline.py / forward_xray.py` — 收盘时刻物理切片、别名排重与成交锚点）**：
+   - **3A**：`load_external_ohlc_series` 与 `load_mt4_sqlite_series` 评估上界统一按实际收盘时刻 `close_ts <= eval_end_ts` 截断；外部未注册品种仅用预热/首段价格推断暂估 `tick` 并标记 `InstrumentCostSpec.is_heuristic_cost=True`；新增 `slice_ohlc_series_to_close_cutoff`；
+   - **3B**：Step A / LOSO-WF / Pullback FSM / Zero-Shot OOB / Step B 五大函数入口统一执行 `normalize_code` 键名归一化排重（封死 `DCE.p` 与 `KQ.i@DCE.p` 别名绕过）与特征计算前物理切片 `close_ts <= cutoff`；CLI 国内 `zero_shot_oob` 同步支持 `--eval-start-date / --eval-end-date`；
+   - **3C**：`forward_xray.py` 解析 `fill_ts` 与 `exit_ts`，盘中 `MFE/MAE` 严格从 `fill_idx + 1` 起算，将 `status != "closed"` 或 `exit_ts > cutoff_ts` 交易隔离至 `open_at_cutoff` 单列并按统一 `1t` 保守费用输出替代离场净差值。
+4. **补丁 4（`stats_gate.py / pipeline.py` — 品种内波动配对、`ex_top2` 保护、三组分母主表与双成交灵敏度）**：
+   - **4A**：`evaluate_matched_volatility_stratification` 改为先在每个 `(symbol, tertile)` 单元格内配对计算 Mantel-Haenszel 权重（仅 `n_m > 0 & n_b > 0` 单元格参与基准超额，无配对时显式 `comparable=False / all_main_strata_pass=False`）；`summarize_cross_symbol_robustness` 在有效品种 `< 3` 时返回 `ex_top2_mean=None`；
+   - **4B & 4C**：`stats_gate.py` 新增 `build_candidate_scorecard`（输出已成熟独立事件含簇自助法 95% 置信下限与歧义上下界、拟下单独立事件含成交率/封板阻单/截点未结清盯市、以及全合格机会摊薄收益三组分母 + 逐事件 `event_audit_digest`）；`pipeline.py` 新增 `_compute_dual_execution_scorecards`，在 Step A / LOSO-WF / OOB / Step B 全量输出 `candidate_scorecard` 与 `signal_close` / `next_open` 同信号并列对照 `execution_sensitivity` 及留存比。
+5. **自动化验收（2026-12-05）**：
+   - `quant_lib/self_learner/tests/test_self_learner.py` 扩充至 **33 项纯合成对抗单测**（新增 `test_28` ~ `test_33`，逐项覆盖缺失子棒防翻转、D-75 休市保早平仓、非对称波动基准对齐与三分类尾部包络、直接函数入口物理切片与别名封锁及 `forward_xray` 成交锚点、品种内波动配对与 `ex_top2_mean=None` 与 `E3,E4` 两列聚类、EOF 封板隔离与三组分母双成交主表），**33/33 全绿**（`267.936s`，`OK`）；
+   - `e08_backtest/core_v1/tests` **17/17 全绿**（`60.877s`，`OK`）；`git status` 确认 `e08_backtest/core_v1/` 与 `live_monitor/` 零改动；
+   - 当前引擎版本 **`5.8.3`** 终审收口冻结待命，严禁提前触碰真实行情，等待 ZPJ 放行后启动正式实验。

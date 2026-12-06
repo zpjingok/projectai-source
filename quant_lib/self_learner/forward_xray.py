@@ -37,10 +37,28 @@ class ForwardTradeInput:
     is_forward: bool
     status: str
     ts_anchor: str = "open"  # Explicit: "open" (matches series.open_ts) or "close" (matches series.close_ts)
+    fill_ts: int | None = None  # Patch 3C (v5.8.3): Actual fill timestamp (MFE/MAE strictly starts after fill_idx!)
+    exit_ts: int | None = None  # Patch 3C (v5.8.3): Actual close/exit timestamp (for cutoff isolation)
 
     def __post_init__(self) -> None:
         if self.ts_anchor not in ("open", "close"):
             raise ValueError(f"ts_anchor must be 'open' or 'close', got {self.ts_anchor!r}")
+
+
+def _parse_optional_ts(val: Any) -> int | None:
+    if val is None or val == "":
+        return None
+    if isinstance(val, (int, float)):
+        v = int(val)
+        return v if v > 0 else None
+    s = str(val).strip()
+    if not s:
+        return None
+    if s.isdigit():
+        return int(s)
+    if len(s) == 10 and s[4] == "-" and s[7] == "-":
+        return int(epoch_shanghai_wall_clock(f"{s} 00:00:00"))
+    return int(epoch_shanghai_wall_clock(s.replace("T", " ")[:19]))
 
 
 @dataclass
@@ -67,14 +85,17 @@ def filter_strict_forward_records(
     records: Sequence[ForwardTradeInput],
     *,
     min_freeze_ts: int = DESIGN_2025_START_TS,
+    cutoff_ts: int | None = None,
 ) -> tuple[list[ForwardTradeInput], dict[str, int]]:
-    """Hard physical lock removing non-forward, pre-2025, pre-freeze, and unclosed trades."""
+    """Hard physical lock removing non-forward, pre-2025, pre-freeze, post-cutoff, and open-at-cutoff trades (v5.8.3)."""
     kept: list[ForwardTradeInput] = []
     stats = {
         "total_seen": len(records),
         "blocked_non_forward": 0,
         "blocked_pre_2025_or_pre_freeze": 0,
+        "blocked_post_cutoff": 0,
         "skipped_not_closed": 0,
+        "open_at_cutoff": 0,
         "kept_closed_forward": 0,
     }
     floor_ts = max(int(DESIGN_2025_START_TS), int(min_freeze_ts))
@@ -87,8 +108,15 @@ def filter_strict_forward_records(
         if int(r.signal_ts) < floor_ts:
             stats["blocked_pre_2025_or_pre_freeze"] += 1
             continue
-        if r.status.lower() != "closed":
+        if cutoff_ts is not None and int(r.signal_ts) > int(cutoff_ts):
+            stats["blocked_post_cutoff"] += 1
+            continue
+        is_post_cutoff_exit = (
+            cutoff_ts is not None and r.exit_ts is not None and int(r.exit_ts) > int(cutoff_ts)
+        )
+        if r.status.lower() != "closed" or is_post_cutoff_exit:
             stats["skipped_not_closed"] += 1
+            stats["open_at_cutoff"] += 1
             continue
         kept.append(r)
     stats["kept_closed_forward"] = len(kept)
@@ -100,6 +128,7 @@ def parse_incubator_json_guarded(
     *,
     min_freeze_ts: int = DESIGN_2025_START_TS,
     ts_anchor: str = "open",
+    cutoff_ts: int | None = None,
 ) -> tuple[list[ForwardTradeInput], dict[str, int]]:
     raw = json.loads(json_path.read_text(encoding="utf-8"))
     strat_id = str(raw.get("strategy_id", json_path.stem))
@@ -122,6 +151,8 @@ def parse_incubator_json_guarded(
         if d == 0:
             continue
         r_val = res.get("R")
+        fill_ts = _parse_optional_ts(entry.get("fill_time") or entry.get("entry_time"))
+        exit_ts = _parse_optional_ts(res.get("exit_time") or res.get("close_time"))
         parsed.append(
             ForwardTradeInput(
                 trade_id=str(sig.get("id", "")),
@@ -136,9 +167,11 @@ def parse_incubator_json_guarded(
                 is_forward=bool(sig.get("is_forward", False)),
                 status=str(res.get("status", "open")),
                 ts_anchor=ts_anchor,
+                fill_ts=fill_ts,
+                exit_ts=exit_ts,
             )
         )
-    return filter_strict_forward_records(parsed, min_freeze_ts=eff_freeze_ts)
+    return filter_strict_forward_records(parsed, min_freeze_ts=eff_freeze_ts, cutoff_ts=cutoff_ts)
 
 
 def classify_four_quadrant(
@@ -202,10 +235,25 @@ def analyze_forward_trades_on_series(
     series_provider: Callable[[str, str], OHLCVSeries | None],
     *,
     min_freeze_ts: int = DESIGN_2025_START_TS,
+    cutoff_ts: int | None = None,
     include_trade_details: bool = False,
 ) -> dict[str, Any]:
-    """Dual-scale four-quadrant audit + paired same-path simple-exit replay (v5.4)."""
-    clean_trades, lock_stats = filter_strict_forward_records(trades, min_freeze_ts=min_freeze_ts)
+    """Dual-scale four-quadrant audit + paired same-path simple-exit replay (v5.8.3 fill_ts & cutoff hardened)."""
+    clean_trades, lock_stats = filter_strict_forward_records(
+        trades, min_freeze_ts=min_freeze_ts, cutoff_ts=cutoff_ts
+    )
+    floor_ts = max(int(DESIGN_2025_START_TS), int(min_freeze_ts))
+    open_at_cutoff_ids = [
+        r.trade_id
+        for r in trades
+        if r.is_forward
+        and int(r.signal_ts) >= floor_ts
+        and (cutoff_ts is None or int(r.signal_ts) <= int(cutoff_ts))
+        and (
+            r.status.lower() != "closed"
+            or (cutoff_ts is not None and r.exit_ts is not None and int(r.exit_ts) > int(cutoff_ts))
+        )
+    ]
 
     by_key: dict[tuple[str, str], list[ForwardTradeInput]] = {}
     for tr in clean_trades:
@@ -225,7 +273,9 @@ def analyze_forward_trades_on_series(
         frozen_entries: list[FrozenEntry] = []
 
         for tr in grp:
-            idx = _match_signal_bar_index(series, tr.signal_ts, ts_anchor=tr.ts_anchor)
+            # Patch 3C (v5.8.3): Anchor path excursion strictly on actual `fill_ts` (falls back to `signal_ts` if absent)
+            anchor_ts = tr.fill_ts if tr.fill_ts is not None else tr.signal_ts
+            idx = _match_signal_bar_index(series, anchor_ts, ts_anchor=tr.ts_anchor)
             if idx is None or idx + 12 >= series.n or not np.isfinite(sig60_arr[idx]):
                 missing_path_count += 1
                 continue
@@ -309,14 +359,21 @@ def analyze_forward_trades_on_series(
     for x in xrays:
         quad_counts[x.quadrant] = quad_counts.get(x.quadrant, 0) + 1
 
+    realized_tot = float(sum(x.realized_r for x in xrays))
+    replay_map = {ename: float(sum(vals)) for ename, vals in paired_exit_totals.items()}
     out: dict[str, Any] = {
         "lock_stats": lock_stats,
         "analyzed_count": len(xrays),
         "missing_path_count": missing_path_count,
+        "open_at_cutoff": {
+            "count": len(open_at_cutoff_ids),
+            "trade_ids": open_at_cutoff_ids,
+        },
         "quadrant_counts": quad_counts,
-        "realized_total_r": float(sum(x.realized_r for x in xrays)),
-        "paired_same_path_exit_replay_1t_r": {
-            ename: float(sum(vals)) for ename, vals in paired_exit_totals.items()
+        "realized_total_r": realized_tot,
+        "paired_same_path_exit_replay_1t_r": replay_map,
+        "paired_same_path_exit_vs_realized_delta_1t_r": {
+            ename: float(v - realized_tot) for ename, v in replay_map.items()
         },
         "median_mfe_5_sig60": float(np.median([x.mfe_5_sig60 for x in xrays])) if xrays else 0.0,
         "median_capture_eff_r0": float(np.median([x.capture_eff_r0 for x in xrays])) if xrays else 0.0,

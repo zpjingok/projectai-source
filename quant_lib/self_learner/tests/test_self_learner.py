@@ -1,7 +1,7 @@
-"""Comprehensive 27-Test Adversarial Synthetic Verification Suite (v5.8.2 — One-Shot FSM Latch, Cohort WRC & OOT Exams).
+"""Comprehensive 33-Test Adversarial Synthetic Verification Suite (v5.8.3 — Final Audit Closure & 3-Denom Scorecard).
 
 STRICTLY ZERO REAL MARKET DATA ACCESS:
-Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[CE-8]) + v5.5..v5.8.2 upgrades:
+Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[CE-8]) + v5.5..v5.8.3 upgrades:
  1. Zero look-ahead prefix truncation invariance (< 1e-12) across FULL MA(3..600) + ALL Families A..E.
  2. Exact end-to-end log-reflection symmetry across Features (A..E, incl. ma_ribbon_order & Soft-Mode TPO
     & HTF swing stepping) + Preprocessor + Log Barriers + Track A/B + Timeout + 3-Class (< 1e-10).
@@ -64,6 +64,12 @@ Covers ALL 10 original audit issues + ALL 8 re-audit counterexamples ([CE-1]..[C
 27. [v5.8.2 Audit Closure]: Proves F1 one-shot reclaim latch blocks consecutive follow-through/chase triggers (<1e-12
     mirror), cohort-isolated WRC refuses mixed domains & prevents cross-span zero-fill dilution, 240m Step B & domestic
     zero_shot_oob mount 5m sub-bars, unified conservative fees, and dual-market (MT4 C2 + Domestic Split v2 2025) OOT exams.
+28. [v5.8.3 Patch 1A]: Missing 5m SL sub-bar on 30m dual-touch bar NEVER flips true stop-loss to clean TP (`ambiguous_touch=True, code=-1`).
+29. [v5.8.3 Patch 1B]: `D-75` major-break flat control uses `actual_exit_ts` so trades exited before 11:30 keep original TP while `outcome_end_ts` still purges folds.
+30. [v5.8.3 Patch 2A/2B]: Asymmetric `1.5:0.75` `VolatilityOnlyBaseline` aligns to one-sided Brier hit rate (`|delta_bs_move| < 0.02`); 3-class timeout envelope >= 6.0.
+31. [v5.8.3 Patch 3A/3B/3C]: Direct API `close_ts <= data_cutoff` physical slicing (<1e-12 invariance to wild post-cutoff bars), alias lock (`KQ.i@DCE.p`), initial-only external tick, & `forward_xray` `fill_ts`/`open_at_cutoff`.
+32. [v5.8.3 Patch 4A/2C]: Within-`(symbol, tertile)` vol matching prevents cross-symbol fake excess; `< 3` symbols gives `ex_top2_mean=None`; 2-col `E3,E4` Spearman clustering never crashes.
+33. [v5.8.3 Patch 1C/4B/4C]: EOF limit-lock unsettled isolation (`unsettled_at_cutoff`, `unsettled_limit_lock_eof`) + 3-denominator `candidate_scorecard` & `signal_close`/`next_open` dual execution sensitivity.
 """
 from __future__ import annotations
 
@@ -106,6 +112,7 @@ from quant_lib.self_learner.data_guard import (
 from quant_lib.self_learner.exit_learner import (
     FrozenEntry,
     _simulate_single_trade_exit,
+    summarize_exit_records,
 )
 from quant_lib.self_learner.features import (
     ALL_FAMILIES,
@@ -124,6 +131,7 @@ from quant_lib.self_learner.forward_xray import (
 from quant_lib.self_learner.labels import (
     BARRIER_CLEAN_15_075,
     BARRIER_SYM_1_1,
+    _resolve_dual_touch_subbar,
     compute_barrier_outcomes,
     compute_uniqueness_weights,
     evaluate_major_break_flat_control,
@@ -155,8 +163,10 @@ from quant_lib.self_learner.pipeline import (
     save_frozen_step_a_bundle,
 )
 from quant_lib.self_learner.stats_gate import (
+    build_candidate_scorecard,
     compute_prob_calibration_and_brier,
     evaluate_matched_volatility_stratification,
+    summarize_cross_symbol_robustness,
     synchronized_calendar_block_bootstrap,
     synchronized_circular_shift_test,
     white_reality_check_stationary_bootstrap,
@@ -3330,6 +3340,412 @@ class TestSelfLearnerV56Final(unittest.TestCase):
                     "--data-cutoff", "2025-06-30 23:59:59",
                     "--out-dir", str(td_p / "mt4_bad_overlap"),
                 ])
+
+    def test_28_missing_subbar_never_flips_sl_to_clean_tp(self) -> None:
+        """[v5.8.3 Patch 1A]: Deleting SL sub-bar on 30m dual-touch bar MUST degrade to ambiguous SL (-1), NEVER clean TP (+1)."""
+        spec = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        t0 = _wts(2025, 3, 10, 9, 0)
+        n = 10
+        ts = t0 + np.arange(n, dtype=np.int64) * 1800
+        o = np.full(n, 100.0)
+        h = np.full(n, 101.0)
+        l = np.full(n, 99.0)
+        c = np.full(n, 100.0)
+        # Parent bar 1 (09:30..10:00) is a dual-touch bar around entry=100, sigma=0.05 (TP=105.13, SL=95.12):
+        # true path drops to 94.0 FIRST (SL!), then rallies to 106.0 (TP).
+        o[1], h[1], l[1], c[1] = 100.0, 106.0, 94.0, 105.5
+        ser30 = build_ohlc_series_from_arrays("KQ.i@DCE.p", "30m", ts, o, h, l, c, spec, is_24x7=True)
+
+        # Complete 6-bar 5m sub-series for bar 1: sub-bar 0 hits SL (94.0), sub-bars 1..5 rally to TP (106.0)
+        sub_ts_full = ts[1] + np.arange(6, dtype=np.int64) * 300
+        sub_o_full = np.array([100.0, 96.0, 99.0, 102.0, 105.0, 105.5])
+        sub_h_full = np.array([100.5, 99.5, 102.5, 105.2, 106.0, 106.0])
+        sub_l_full = np.array([94.0, 95.5, 98.5, 101.5, 104.5, 105.0])
+        sub_c_full = np.array([96.0, 99.0, 102.0, 105.0, 105.5, 105.5])
+        ser5_full = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "5m", sub_ts_full, sub_o_full, sub_h_full, sub_l_full, sub_c_full, spec, is_24x7=True
+        )
+        tp_p = float(100.0 * np.exp(0.05))
+        sl_p = float(100.0 * np.exp(-0.05))
+
+        # Complete sub-bars resolve cleanly to SL (-1)
+        rc_full, cl_full, _, _, _ = _resolve_dual_touch_subbar(
+            ser5_full, int(ts[1]), int(ser30.close_ts[1]), 1, tp_p, sl_p, parent_high=106.0, parent_low=94.0
+        )
+        self.assertEqual(rc_full, -1)
+        self.assertTrue(cl_full)
+
+        # Case 1: Delete sub-bar 0 (the SL bar!) -> remaining 5 sub-bars ONLY show TP hit!
+        ser5_miss0 = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "5m", sub_ts_full[1:], sub_o_full[1:], sub_h_full[1:], sub_l_full[1:], sub_c_full[1:], spec, is_24x7=True
+        )
+        rc_m0, cl_m0, _, _, _ = _resolve_dual_touch_subbar(
+            ser5_miss0, int(ts[1]), int(ser30.close_ts[1]), 1, tp_p, sl_p, parent_high=106.0, parent_low=94.0
+        )
+        self.assertFalse(cl_m0)
+        self.assertEqual(rc_m0, -1)
+
+        out_m0 = compute_barrier_outcomes(
+            ser30, np.full(n, 0.05), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=6, sub_series=ser5_miss0
+        )
+        self.assertTrue(bool(out_m0.ambiguous_touch[0]))
+        self.assertFalse(bool(out_m0.subbar_resolved[0]))
+        self.assertEqual(int(out_m0.event_code[0]), -1)
+        self.assertEqual(int(out_m0.optimistic_code[0]), 1)
+
+        # Case 2: Keep sub-bar 0 aligned (quiet), delete sub-bar 2 (internal gap > 300s) -> MUST ALSO reject!
+        keep_gap = np.array([0, 1, 3, 4, 5])
+        ser5_gap = build_ohlc_series_from_arrays(
+            "KQ.i@DCE.p", "5m", sub_ts_full[keep_gap], sub_o_full[keep_gap],
+            sub_h_full[keep_gap], sub_l_full[keep_gap], sub_c_full[keep_gap], spec, is_24x7=True
+        )
+        _, cl_gap, _, _, _ = _resolve_dual_touch_subbar(
+            ser5_gap, int(ts[1]), int(ser30.close_ts[1]), 1, tp_p, sl_p, parent_high=106.0, parent_low=94.0
+        )
+        self.assertFalse(cl_gap)
+
+    def test_29_d75_major_break_preserves_already_exited_trades(self) -> None:
+        """[v5.8.3 Patch 1B]: Trade exited at 11:00 keeps TP return under D-75 break control while fold purge keeps full `outcome_end_ts`."""
+        spec = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        # 15m domestic bars: 10:30 (closes 10:45), 10:45 (closes 11:00 -> TP!), 11:00 (11:15), 11:15 (11:30 crash to 95!),
+        # followed by 12 afternoon bars (13:30..15:00 + next day) so `outcome_end_ts > 11:30`.
+        ts_morn = [
+            _wts(2025, 3, 10, 10, 30),  # bar 0: close 10:45 (entry long at 100.0)
+            _wts(2025, 3, 10, 10, 45),  # bar 1: close 11:00 (hits TP 102.02 cleanly!)
+            _wts(2025, 3, 10, 11, 0),   # bar 2: close 11:15
+            _wts(2025, 3, 10, 11, 15),  # bar 3: close 11:30 (lunch break — crashes to 95.0!)
+        ]
+        ts_aft = [_wts(2025, 3, 10, 13, 30) + k * 900 for k in range(6)] + [
+            _wts(2025, 3, 10, 21, 0) + k * 900 for k in range(8)
+        ]
+        ts_all = np.array(ts_morn + ts_aft, dtype=np.int64)
+        n = ts_all.size
+        o = np.full(n, 100.0)
+        h = np.full(n, 100.5)
+        l = np.full(n, 99.5)
+        c = np.full(n, 100.0)
+        # Bar 1 (10:45..11:00) rallies cleanly past TP (~102.02)
+        h[1], c[1] = 104.0, 103.5
+        # Bar 3 (11:15..11:30) crashes to 95.0 right at lunch close!
+        o[3], h[3], l[3], c[3] = 100.0, 100.0, 94.5, 95.0
+        ser = build_ohlc_series_from_arrays("KQ.i@DCE.p", "15m", ts_all, o, h, l, c, spec, is_24x7=False)
+
+        out = compute_barrier_outcomes(
+            ser, np.full(n, 0.02), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=12, horizons=(3, 5, 8, 12)
+        )
+        t_1100 = _wts(2025, 3, 10, 11, 0)
+        t_1130 = _wts(2025, 3, 10, 11, 30)
+        self.assertEqual(int(out.event_code[0]), 1)
+        self.assertEqual(int(out.actual_exit_ts[0]), t_1100)
+        self.assertGreater(int(out.outcome_end_ts[0]), t_1130)  # Fold purge still spans full max_horizon!
+
+        ctrl = evaluate_major_break_flat_control(ser, out, min_bars_before_break=1, is_24x7=False)
+        # Already exited at 11:00 <= 11:30 -> MUST NOT be force-flattened or overwritten by 11:30 crash (95.0)!
+        self.assertFalse(bool(ctrl["forced_flat_mask"][0]))
+        self.assertAlmostEqual(float(ctrl["net_ret_1t_sigma"][0]), float(out.net_ret_1t_sigma[0]), places=12)
+        self.assertGreater(float(ctrl["net_ret_1t_sigma"][0]), 0.0)
+
+        # Verify fold purge at 11:30 boundary STILL excludes bar 0 via `outcome_end_ts`!
+        from quant_lib.self_learner.data_guard import CalendarFold
+        fold = CalendarFold(0, int(ser.close_ts[0]), t_1130, t_1130, int(ser.close_ts[-1]) + 1, embargo_sec=0)
+        tm, _ = build_fold_masks(ser.close_ts, out.outcome_end_ts, fold)
+        self.assertFalse(bool(tm[0]))
+
+    def test_30_asymmetric_barrier_vol_baseline_brier_alignment(self) -> None:
+        """[v5.8.3 Patch 2A/2B]: Asymmetric 1.5:0.75 VolatilityOnlyBaseline matches one-sided Brier rate; 3-class timeout envelope >= 6."""
+        s_rw = {
+            "DCE.p": _make_synthetic_series(n=1400, tf="60m", code="DCE.p", sector="Oils_Agri", seed=1301, drift=0.0, vol=0.006),
+            "INE.sc": _make_synthetic_series(n=1400, tf="60m", code="INE.sc", sector="Energy_Chem", seed=1302, drift=0.0, vol=0.006),
+        }
+        rep, _ = run_step_a_2025_on_series_dict(
+            s_rw,
+            timeframe="60m",
+            barrier=BARRIER_CLEAN_15_075,
+            include_families=("A", "B"),
+            eval_horizon=8,
+            n_folds=2,
+            backend="logistic",
+            data_cutoff="2025-12-31 23:59:59",
+        )
+        ov = rep["probability_calibration"]["overall"]
+        self.assertIsNotNone(ov["bs_move_vol_baseline"])
+        self.assertIsNotNone(ov["delta_bs_move_vs_vol_baseline"])
+        # Under zero-drift random walk, aligned one-sided vol baseline MUST match main model move Brier within < 0.02!
+        self.assertLess(abs(float(ov["delta_bs_move_vs_vol_baseline"])), 0.02)
+
+        # Patch 2B: FixedHorizonThreeClassModel preserves large limit-lock timeout tail losses (NOT clipped to -1.0!)
+        rng = np.random.default_rng(1303)
+        X_3c = rng.normal(0.0, 1.0, size=(300, 2))
+        par_3c = np.array([1, -1], dtype=np.int8)
+        lc_3c = np.zeros(300, dtype=np.int8)
+        sc_3c = np.zeros(300, dtype=np.int8)
+        lc_3c[:30] = 1; lc_3c[30:60] = -1
+        sc_3c[:30] = 1; sc_3c[30:60] = -1
+        lgr_3c = np.full(300, -4.5, dtype=np.float64)
+        sgr_3c = np.full(300, -4.5, dtype=np.float64)
+        lgr_3c[:30] = 1.0; lgr_3c[30:60] = -1.0
+        sgr_3c[:30] = 1.0; sgr_3c[30:60] = -1.0
+        m3c = FixedHorizonThreeClassModel(l2_reg=5.0).fit_mirrored(
+            X_3c, par_3c, lc_3c, sc_3c, long_gross_h=lgr_3c, short_gross_h=sgr_3c
+        )
+        self.assertGreaterEqual(m3c.timeout_clip_bound_, 6.0)
+        ed_3c = m3c.predict_net_edge(X_3c[:20], tp_mult=1.0, sl_mult=1.0, cost_sigma=0.0)
+        # 80% timeout at -4.5σ -> true edge ≈ -3.6σ (old clip [-1, +1] wrongly gave ~ -0.8σ!)
+        self.assertLess(float(np.mean(ed_3c)), -2.5)
+
+    def test_31_direct_api_close_ts_cutoff_and_symbol_alias_lock(self) -> None:
+        """[v5.8.3 Patch 3A/3B/3C]: Direct API physical close_ts cutoff invariance, alias ban, initial tick & forward_xray fill_ts/cutoff."""
+        # 1) Direct API physical close_ts <= data_cutoff slicing invariance across Step A, Step B, and Zero-Shot OOB
+        base_p = _make_synthetic_series(n=1000, tf="60m", code="DCE.p", sector="Oils_Agri", seed=1311, start_ts=DESIGN_2025_START_TS)
+        base_sc = _make_synthetic_series(n=1000, tf="60m", code="INE.sc", sector="Energy_Chem", seed=1312, start_ts=DESIGN_2025_START_TS)
+        # Cut strictly at bar 950's close_ts (so bars 951..999 are post-cutoff!)
+        cut_ts = int(base_p.close_ts[950])
+        cut_iso = dt.datetime.fromtimestamp(cut_ts, tz=dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+        def _slice_clean(s: OHLCVSeries, k_end: int) -> OHLCVSeries:
+            return build_ohlc_series_from_arrays(
+                s.symbol, s.timeframe, s.open_ts[:k_end], s.open[:k_end], s.high[:k_end], s.low[:k_end], s.close[:k_end],
+                s.cost_spec, is_24x7=True,
+            )
+
+        def _append_wild(s: OHLCVSeries, k_end: int) -> OHLCVSeries:
+            o = s.open.copy(); h = s.high.copy(); l = s.low.copy(); c = s.close.copy()
+            # Wild +50% / -40% post-cutoff shock bars after k_end!
+            o[k_end:] *= 1.5; h[k_end:] *= 1.8; l[k_end:] *= 0.6; c[k_end:] *= 1.4
+            return build_ohlc_series_from_arrays(
+                s.symbol, s.timeframe, s.open_ts, o, h, l, c, s.cost_spec, is_24x7=True,
+            )
+
+        s_clean = {"DCE.p": _slice_clean(base_p, 951), "INE.sc": _slice_clean(base_sc, 951)}
+        s_wild = {"DCE.p": _append_wild(base_p, 951), "INE.sc": _append_wild(base_sc, 951)}
+
+        rep1, bnd1 = run_step_a_2025_on_series_dict(
+            s_clean, timeframe="60m", include_families=("A", "B"), n_folds=2, backend="logistic", data_cutoff=cut_iso
+        )
+        rep2, bnd2 = run_step_a_2025_on_series_dict(
+            s_wild, timeframe="60m", include_families=("A", "B"), n_folds=2, backend="logistic", data_cutoff=cut_iso
+        )
+        self.assertEqual(rep1["max_train_close_ts"], rep2["max_train_close_ts"])
+        self.assertLessEqual(rep2["max_train_close_ts"], cut_ts)
+        self.assertLess(abs(bnd1.tau_abs_a - bnd2.tau_abs_a), 1e-12)
+        self.assertLess(
+            abs(rep1["probability_calibration"]["overall"]["bs_move"] - rep2["probability_calibration"]["overall"]["bs_move"]),
+            1e-12,
+        )
+
+        # Symbol alias bypass (`KQ.i@DCE.p` when bundle trained on `DCE.p`) MUST raise DataBoundaryViolation!
+        with self.assertRaises(DataBoundaryViolation):
+            run_zero_shot_oob_on_series_dict(bnd1, {"KQ.i@DCE.p": s_clean["DCE.p"]}, n_perms=10)
+
+        # Same physical cutoff invariance on Zero-Shot OOB (`CZCE.AP`) and Step B (`2026`)
+        oob_ap = _make_synthetic_series(n=1000, tf="60m", code="CZCE.AP", sector="Oils_Agri", seed=1313, start_ts=DESIGN_2025_START_TS)
+        oob1 = run_zero_shot_oob_on_series_dict(bnd1, {"CZCE.AP": _slice_clean(oob_ap, 951)}, n_perms=10, data_cutoff=cut_iso)
+        oob2 = run_zero_shot_oob_on_series_dict(bnd1, {"CZCE.AP": _append_wild(oob_ap, 951)}, n_perms=10, data_cutoff=cut_iso)
+        self.assertLess(
+            abs(oob1["probability_calibration"]["overall"]["bs_move"] - oob2["probability_calibration"]["overall"]["bs_move"]),
+            1e-12,
+        )
+        self.assertLess(
+            abs(oob1["probability_calibration"]["overall"]["net_1t_per_opportunity"] - oob2["probability_calibration"]["overall"]["net_1t_per_opportunity"]),
+            1e-12,
+        )
+
+        s26_p = _make_synthetic_series(n=1000, tf="60m", code="DCE.p", sector="Oils_Agri", seed=1314, start_ts=DESIGN_2026_START_TS)
+        s26_sc = _make_synthetic_series(n=1000, tf="60m", code="INE.sc", sector="Energy_Chem", seed=1315, start_ts=DESIGN_2026_START_TS)
+        cut26_ts = int(s26_p.close_ts[950])
+        cut26_iso = dt.datetime.fromtimestamp(cut26_ts, tz=dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        sb1 = run_step_b_2026_on_series_dict(
+            bnd1, {"DCE.p": _slice_clean(s26_p, 951), "INE.sc": _slice_clean(s26_sc, 951)}, n_perms=10, data_cutoff=cut26_iso
+        )
+        sb2 = run_step_b_2026_on_series_dict(
+            bnd1, {"DCE.p": _append_wild(s26_p, 951), "INE.sc": _append_wild(s26_sc, 951)}, n_perms=10, data_cutoff=cut26_iso
+        )
+        self.assertLess(
+            abs(sb1["probability_calibration"]["overall"]["net_1t_per_opportunity"] - sb2["probability_calibration"]["overall"]["net_1t_per_opportunity"]),
+            1e-12,
+        )
+
+        # 2) Patch 3A: External CSV initial-only tick inference (10x future price jump never alters initial tick) + close_ts cutoff
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            t0_e = _wts(2025, 1, 2, 0, 0)
+            p_csv_1 = td_p / "FOO_60m.csv"
+            p_csv_2 = td_p / "FOO2_60m.csv"
+            for fp, tail_mult in ((p_csv_1, 1.0), (p_csv_2, 100.0)):
+                with fp.open("w", newline="", encoding="utf-8") as fh:
+                    w = csv.writer(fh)
+                    w.writerow(["time", "open", "high", "low", "close"])
+                    for k in range(30):
+                        px = 10.0 if k < 10 else 10.0 * tail_mult
+                        w.writerow([t0_e + k * 3600, px, px + 0.1, px - 0.1, px])
+            # Cutoff at bar 15 open + 1800s -> bar 15 closes at open+3600 > cutoff, so last closed bar is bar 14!
+            cut_e = t0_e + 15 * 3600 + 1800
+            se1 = load_external_ohlc_series(p_csv_1, "FOO", "60m", eval_start_ts=t0_e + 5 * 3600, eval_end_ts=cut_e, warmup_bars=5)
+            se2 = load_external_ohlc_series(p_csv_2, "FOO2", "60m", eval_start_ts=t0_e + 5 * 3600, eval_end_ts=cut_e, warmup_bars=5)
+            self.assertTrue(se1.cost_spec.is_heuristic_cost)
+            self.assertEqual(se1.cost_spec.tick, se2.cost_spec.tick)  # Initial-only tick invariant to 100x tail jump!
+            self.assertLessEqual(int(se1.close_ts[-1]), cut_e)
+            self.assertEqual(int(se1.open_ts[-1]), t0_e + 14 * 3600)
+
+        # 3) Patch 3C: forward_xray `fill_ts` excursion anchor & `exit_ts > cutoff_ts` isolation in `open_at_cutoff`
+        ser_fx = _make_synthetic_series(n=120, tf="60m", code="DCE.p", seed=1316, start_ts=DESIGN_2025_START_TS)
+        # Crash right on bar 61 (between signal_ts=bar 60 and fill_ts=bar 61!) -> starting after fill_ts skips bar 61 pre-fill dip!
+        o_fx, h_fx, l_fx, c_fx = ser_fx.open.copy(), ser_fx.high.copy(), ser_fx.low.copy(), ser_fx.close.copy()
+        l_fx[61] = c_fx[60] * 0.85
+        ser_fx2 = build_ohlc_series_from_arrays("KQ.i@DCE.p", "60m", ser_fx.open_ts, o_fx, h_fx, l_fx, c_fx, ser_fx.cost_spec, is_24x7=True)
+        tr_closed = ForwardTradeInput(
+            trade_id="t_closed", strategy_id="s1", symbol="DCE.p", timeframe="60m", direction=1,
+            signal_ts=int(ser_fx2.open_ts[60]), fill_ts=int(ser_fx2.open_ts[61]), exit_ts=int(ser_fx2.open_ts[65]),
+            entry_price=float(c_fx[61]), initial_stop=float(c_fx[61] * 0.98), realized_r=1.0, is_forward=True, status="closed",
+        )
+        tr_post_cut = ForwardTradeInput(
+            trade_id="t_post", strategy_id="s1", symbol="DCE.p", timeframe="60m", direction=1,
+            signal_ts=int(ser_fx2.open_ts[60]), fill_ts=int(ser_fx2.open_ts[61]), exit_ts=int(ser_fx2.open_ts[80]),
+            entry_price=float(c_fx[61]), initial_stop=float(c_fx[61] * 0.98), realized_r=5.0, is_forward=True, status="closed",
+        )
+        fx_rep = analyze_forward_trades_on_series(
+            [tr_closed, tr_post_cut],
+            lambda code, tf: ser_fx2,
+            min_freeze_ts=DESIGN_2025_START_TS,
+            cutoff_ts=int(ser_fx2.open_ts[70]),
+            include_trade_details=True,
+        )
+        self.assertEqual(fx_rep["analyzed_count"], 1)
+        self.assertEqual(fx_rep["open_at_cutoff"]["count"], 1)
+        self.assertEqual(fx_rep["open_at_cutoff"]["trade_ids"], ["t_post"])
+        self.assertAlmostEqual(fx_rep["realized_total_r"], 1.0, places=12)
+        self.assertEqual(fx_rep["trade_details"][0]["matched_bar_idx"], 61)  # Anchored on fill_ts=bar 61, NOT signal_ts=60!
+
+    def test_32_within_symbol_vol_matching_ex_top2_and_two_col_spearman(self) -> None:
+        """[v5.8.3 Patch 4A/2C]: Within-(symbol, tertile) vol pairing, ex_top2_mean=None for <3 symbols, & 2-col E3,E4 Spearman."""
+        # 1) Symbol A has ONLY model trades (+1.0), Symbol B has ONLY baseline trades (+0.3) -> ZERO matched pairs!
+        n_sym = 120
+        vp = np.concatenate([np.linspace(0.05, 0.95, n_sym), np.linspace(0.05, 0.95, n_sym)])
+        sym_codes = np.array(["SYM_A"] * n_sym + ["SYM_B"] * n_sym, dtype=object)
+        m_sig = np.concatenate([np.ones(n_sym, dtype=np.int8), np.zeros(n_sym, dtype=np.int8)])
+        b_sig = np.concatenate([np.zeros(n_sym, dtype=np.int8), np.ones(n_sym, dtype=np.int8)])
+        rl = np.concatenate([np.full(n_sym, 1.0), np.full(n_sym, 0.3)])
+        rs = -rl
+        elig = np.ones(2 * n_sym, dtype=bool)
+
+        audit = evaluate_matched_volatility_stratification(
+            vp, m_sig, b_sig, rl, rs, elig, symbol_codes=sym_codes
+        )
+        self.assertAlmostEqual(audit.mh_pooled_excess_net_1t, 0.0, places=12)
+        self.assertFalse(audit.comparable)
+        self.assertFalse(audit.all_main_strata_pass)
+
+        # 2) `ex_top2_mean` MUST be None when < 3 active symbols (e.g. MT4 2-symbol pool), and valid for >= 3 symbols!
+        rob2 = summarize_cross_symbol_robustness(
+            {"XAUUSD": 0.12, "OILUSD": 0.08}, {"XAUUSD": "MT4_Metal", "OILUSD": "MT4_Energy"}
+        )
+        self.assertIsNone(rob2["ex_top2_mean"])
+        rob3 = summarize_cross_symbol_robustness(
+            {"A": 0.10, "B": 0.20, "C": 0.30}, {"A": "S1", "B": "S2", "C": "S3"}
+        )
+        self.assertAlmostEqual(float(rob3["ex_top2_mean"]), 0.10, places=12)
+
+        # 3) 2-column feature subset `("E3", "E4")` runs full Step A without `spearmanr` scalar / `squareform` crash!
+        s_e34 = {
+            "DCE.p": _make_synthetic_series(n=950, tf="60m", code="DCE.p", sector="Oils_Agri", seed=1321, start_ts=DESIGN_2025_START_TS),
+            "INE.sc": _make_synthetic_series(n=950, tf="60m", code="INE.sc", sector="Energy_Chem", seed=1322, start_ts=DESIGN_2025_START_TS),
+        }
+        rep_e34, _ = run_step_a_2025_on_series_dict(
+            s_e34, timeframe="60m", include_families=("E3", "E4"), n_folds=2, backend="logistic", data_cutoff="2025-12-31 23:59:59"
+        )
+        self.assertGreaterEqual(len(rep_e34["frozen_kept_features"]), 1)
+
+    def test_33_eof_limit_lock_unsettled_and_three_denominator_dual_exec_scorecard(self) -> None:
+        """[v5.8.3 Patch 1C/4B/4C]: EOF limit-lock unsettled isolation + 3-denominator scorecard & dual signal_close/next_open."""
+        # 1) EOF Continuous Adverse Limit-Down Lock Isolation (labels.py + build_candidate_scorecard + exit_learner.py)
+        spec = InstrumentCostSpec("DCE.p", "p", tick=1.0, sector="Oils_Agri", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        t0 = _wts(2025, 3, 10, 9, 0)
+        n = 20
+        ts = t0 + np.arange(n, dtype=np.int64) * 1800
+        o = np.full(n, 100.0); h = np.full(n, 100.5); l = np.full(n, 99.5); c = np.full(n, 100.0)
+        # Bar 2 hits TP cleanly for trade entering at bar 0 (`h[2] = 107.0`)
+        h[2], c[2] = 107.0, 106.0
+        o[3:14], h[3:14], l[3:14], c[3:14] = 100.0, 100.5, 99.5, 100.0
+        # Bars 14..19 (through EOF!) lock continuously limit-DOWN at 92.0 (-8% from 100.0)!
+        o[14:], h[14:], l[14:], c[14:] = 92.0, 92.0, 92.0, 92.0
+        ser = build_ohlc_series_from_arrays("KQ.i@DCE.p", "30m", ts, o, h, l, c, spec, is_24x7=True)
+        self.assertTrue(bool(np.all(ser.limit_lock_dir[14:] == -1)))
+
+        out_l = compute_barrier_outcomes(ser, np.full(n, 0.05), direction=1, barrier=BARRIER_SYM_1_1, max_horizon=6, horizons=(3, 6))
+        out_s = compute_barrier_outcomes(ser, np.full(n, 0.05), direction=-1, barrier=BARRIER_SYM_1_1, max_horizon=6, horizons=(3, 6))
+        # Bar 0 settled cleanly at bar 2 TP (+1); bar 10 entered normally at 100, trapped by bars 14..19 EOF limit-down!
+        self.assertTrue(bool(out_l.outcome_matured[0]))
+        self.assertFalse(bool(out_l.unsettled_at_cutoff[0]))
+        self.assertTrue(bool(out_l.order_filled[10]))
+        self.assertTrue(bool(out_l.unsettled_at_cutoff[10]))
+        self.assertFalse(bool(out_l.outcome_matured[10]))
+        self.assertFalse(bool(out_l.fillable[10]))
+        self.assertLess(float(out_l.unsettled_mtm_net_1t_sigma[10]), 0.0)
+
+        sig_raw = np.zeros(n, dtype=np.int8)
+        sig_raw[0] = 1   # settles at TP (+1)
+        sig_raw[10] = 1  # trapped in EOF limit-down -> unsettled_at_cutoff!
+        elig = np.zeros(n, dtype=bool)
+        elig[:14] = True
+        sc = build_candidate_scorecard(
+            {"DCE.p": sig_raw}, {"DCE.p": out_l}, {"DCE.p": out_s}, {"DCE.p": ser}, {"DCE.p": elig},
+            horizon=6, entry_mode="signal_close",
+        )
+        self.assertEqual(sc["intended_events"]["n_intended_events"], 2)
+        self.assertEqual(sc["intended_events"]["n_filled_events"], 2)
+        self.assertEqual(sc["intended_events"]["n_unsettled_at_cutoff"], 1)
+        self.assertLess(sc["intended_events"]["unsettled_mtm_net_1t_sum"], 0.0)
+        # Matured win rate strictly excludes the unsettled EOF trade (only bar 0 TP counted -> 100%, n=1)!
+        self.assertEqual(sc["matured_filled_events"]["n_matured_filled_events"], 1)
+        self.assertAlmostEqual(sc["matured_filled_events"]["net_win_rate_1t"], 1.0, places=12)
+
+        # exit_learner EOF limit-lock isolation
+        rec_settled = _simulate_single_trade_exit(ser, FrozenEntry(0, 1, 100.0, 95.0, 5.0), mode="fixed_horizon", fixed_tp_r=1.0, max_hold_bars=6)
+        rec_eof = _simulate_single_trade_exit(ser, FrozenEntry(10, 1, 100.0, 95.0, 5.0), mode="fixed_horizon", max_hold_bars=6)
+        self.assertEqual(rec_eof.exit_reason, "unsettled_limit_lock_eof")
+        esum = summarize_exit_records("eof_test", [rec_settled, rec_eof])
+        self.assertEqual(esum.n_trades, 1)
+        self.assertEqual(esum.n_censored_or_unsettled, 1)
+        self.assertLess(esum.unsettled_mtm_total_net_1t_r, 0.0)
+
+        # 2) End-to-end Step A, Zero-Shot OOB, and Step B emit 3-denom `candidate_scorecard` & dual `execution_sensitivity`
+        s25 = {
+            "DCE.p": _make_synthetic_series(n=950, tf="60m", code="DCE.p", sector="Oils_Agri", seed=1331, start_ts=DESIGN_2025_START_TS),
+            "INE.sc": _make_synthetic_series(n=950, tf="60m", code="INE.sc", sector="Energy_Chem", seed=1332, start_ts=DESIGN_2025_START_TS),
+        }
+        rep_a, bnd_a = run_step_a_2025_on_series_dict(
+            s25, timeframe="60m", include_families=("A", "B"), entry_mode="signal_close", n_folds=2, backend="logistic", data_cutoff="2025-12-31 23:59:59"
+        )
+        s_oob = {"CZCE.AP": _make_synthetic_series(n=950, tf="60m", code="CZCE.AP", sector="Oils_Agri", seed=1333, start_ts=DESIGN_2025_START_TS)}
+        rep_oob = run_zero_shot_oob_on_series_dict(bnd_a, s_oob, n_perms=10, data_cutoff="2025-12-31 23:59:59")
+        s26 = {
+            "DCE.p": _make_synthetic_series(n=950, tf="60m", code="DCE.p", sector="Oils_Agri", seed=1334, start_ts=DESIGN_2026_START_TS),
+            "INE.sc": _make_synthetic_series(n=950, tf="60m", code="INE.sc", sector="Energy_Chem", seed=1335, start_ts=DESIGN_2026_START_TS),
+        }
+        rep_b = run_step_b_2026_on_series_dict(bnd_a, s26, n_perms=10, data_cutoff="2026-12-03 15:00:00")
+
+        for rep_x in (rep_a, rep_oob, rep_b):
+            self.assertIn("candidate_scorecard", rep_x)
+            self.assertIn("execution_sensitivity", rep_x)
+            es = rep_x["execution_sensitivity"]
+            self.assertEqual(es["primary_entry_mode"], "signal_close")
+            for mode_k in ("signal_close", "next_open"):
+                card = es[mode_k]
+                self.assertEqual(card["entry_mode"], mode_k)
+                self.assertIn("matured_filled_events", card)
+                self.assertIn("intended_events", card)
+                self.assertIn("eligible_opportunities", card)
+                self.assertIn("event_audit_digest", card)
+                ie = card["intended_events"]
+                me = card["matured_filled_events"]
+                # Exact integer conservation across all 3 denominators!
+                self.assertEqual(ie["n_intended_events"], ie["n_filled_events"] + ie["n_limit_blocked_entries"])
+                self.assertEqual(
+                    ie["n_filled_events"],
+                    me["n_matured_filled_events"] + ie["n_unsettled_at_cutoff"] + ie["n_unmatured_tail"],
+                )
+                lo_b, hi_b = me["net_win_rate_1t_bounds"]
+                self.assertLessEqual(lo_b, hi_b + 1e-12)
 
 
 if __name__ == "__main__":

@@ -78,6 +78,9 @@ class BarrierOutcomeTable:
     subbar_resolved: np.ndarray
     limit_deferred_exit: np.ndarray
     outcome_end_ts: np.ndarray
+    actual_exit_ts: np.ndarray
+    unsettled_at_cutoff: np.ndarray
+    unsettled_mtm_net_1t_sigma: np.ndarray
 
     # Realized log-space returns in sigma_log units at max_horizon
     gross_ret_sigma: np.ndarray
@@ -94,7 +97,10 @@ class BarrierOutcomeTable:
     net_ret_kinetic_by_h: dict[int, np.ndarray]
     hold_bars_by_h: dict[int, np.ndarray]
     outcome_end_ts_by_h: dict[int, np.ndarray]
+    actual_exit_ts_by_h: dict[int, np.ndarray]
     limit_deferred_by_h: dict[int, np.ndarray]
+    unsettled_at_cutoff_by_h: dict[int, np.ndarray]
+    unsettled_mtm_net_1t_by_h: dict[int, np.ndarray]
 
     # Path diagnostics
     pre_escape_mae: np.ndarray
@@ -141,9 +147,18 @@ def _resolve_dual_touch_subbar(
     tp_price: float,
     sl_price: float,
     *,
+    parent_high: float | None = None,
+    parent_low: float | None = None,
     limit_lock_penalty_ticks: float = 2.0,
 ) -> tuple[int, bool, float, bool, bool]:
     """Walk sub-bars inside `[bar_open_ts, bar_close_ts)` to resolve intra-bar TP vs SL order.
+
+    v5.8.3 Integrity Lock (Patch 1A):
+    Before trusting ANY `resolved_cleanly=True` conclusion, verifies sub-bar slice completeness:
+    1. First sub-bar open aligns exactly with `bar_open_ts`.
+    2. Adjacent sub-bar open intervals <= `sub_series.tf_seconds` (allowing domestic 10:15-10:30 halt).
+    3. Sub-bar price envelope covers BOTH barriers (`tp_price`, `sl_price`) AND parent bar `[parent_low, parent_high]`.
+    Incomplete sub-bar coverage falls back strictly to conservative unresolved ambiguity `(-1, False, sl_price, False, False)`.
 
     v5.4 [CE-5]:
     Returns `(outcome_code, resolved_cleanly, fill_price, still_locked_at_bar_end, was_deferred)`:
@@ -155,6 +170,35 @@ def _resolve_dual_touch_subbar(
     lo_idx = int(np.searchsorted(sub_series.open_ts, bar_open_ts, side="left"))
     hi_idx = int(np.searchsorted(sub_series.open_ts, bar_close_ts, side="left"))
     if hi_idx <= lo_idx:
+        return -1, False, sl_price, False, False
+
+    # 1) First sub-bar must align strictly with parent bar open_ts
+    if int(sub_series.open_ts[lo_idx]) != int(bar_open_ts):
+        return -1, False, sl_price, False, False
+
+    # 2) No internal missing sub-bar gaps (except official domestic 10:15->10:30 morning break)
+    sub_tf = int(sub_series.tf_seconds)
+    for k_t in range(lo_idx, hi_idx - 1):
+        dt_step = int(sub_series.open_ts[k_t + 1]) - int(sub_series.open_ts[k_t])
+        if dt_step > sub_tf:
+            is_1015_halt = (
+                (dt_step == sub_tf + 900)
+                and ((int(sub_series.close_ts[k_t]) % 86400) == (10 * 3600 + 15 * 60))
+                and ((int(sub_series.open_ts[k_t + 1]) % 86400) == (10 * 3600 + 30 * 60))
+            )
+            if not is_1015_halt:
+                return -1, False, sl_price, False, False
+
+    # 3) Price envelope must witness BOTH barriers and parent bar H/L (prevents missing SL sub-bar flipping to TP!)
+    sub_h_max = float(np.max(sub_series.high[lo_idx:hi_idx]))
+    sub_l_min = float(np.min(sub_series.low[lo_idx:hi_idx]))
+    ref_scale = max(abs(tp_price), abs(sl_price), abs(float(parent_high)) if parent_high is not None else 0.0, 1.0)
+    tol_p = max(1e-9 * ref_scale, 0.5 * float(sub_series.cost_spec.tick))
+    if sub_h_max < max(tp_price, sl_price) - tol_p or sub_l_min > min(tp_price, sl_price) + tol_p:
+        return -1, False, sl_price, False, False
+    if parent_high is not None and sub_h_max < float(parent_high) - tol_p:
+        return -1, False, sl_price, False, False
+    if parent_low is not None and sub_l_min > float(parent_low) + tol_p:
         return -1, False, sl_price, False, False
 
     sub_ld = (
@@ -300,6 +344,9 @@ def compute_barrier_outcomes(
     subbar_resolved = np.zeros(n, dtype=bool)
     limit_deferred = np.zeros(n, dtype=bool)
     outcome_end_ts = np.zeros(n, dtype=np.int64)
+    actual_exit_ts = np.zeros(n, dtype=np.int64)
+    unsettled_at_cutoff = np.zeros(n, dtype=bool)
+    unsettled_mtm_1t = np.full(n, np.nan, dtype=np.float64)
 
     gross_ret = np.full(n, np.nan, dtype=np.float64)
     net_1t = np.full(n, np.nan, dtype=np.float64)
@@ -315,7 +362,10 @@ def compute_barrier_outcomes(
     nk_by_h = {hh: np.full(n, np.nan, dtype=np.float64) for hh in use_horizons}
     hb_by_h = {hh: np.full(n, hh, dtype=np.int16) for hh in use_horizons}
     end_ts_by_h = {hh: np.zeros(n, dtype=np.int64) for hh in use_horizons}
+    act_exit_ts_by_h = {hh: np.zeros(n, dtype=np.int64) for hh in use_horizons}
     lim_by_h = {hh: np.zeros(n, dtype=bool) for hh in use_horizons}
+    unsettled_by_h = {hh: np.zeros(n, dtype=bool) for hh in use_horizons}
+    unsettled_mtm_by_h = {hh: np.full(n, np.nan, dtype=np.float64) for hh in use_horizons}
 
     pre_escape_mae = np.full(n, np.nan, dtype=np.float64)
     mfe_max_h = np.full(n, np.nan, dtype=np.float64)
@@ -323,7 +373,8 @@ def compute_barrier_outcomes(
     time_disc_u = np.full(n, np.nan, dtype=np.float64)
     post_disp = np.full(n, np.nan, dtype=np.float64)
 
-    def _defer_limit_exit(j_start: int, fallback_p: float) -> tuple[float, int]:
+    def _defer_limit_exit(j_start: int, fallback_p: float) -> tuple[float, int, bool]:
+        """Defer exit past consecutive adverse limit locks; flag `is_unsettled_eof=True` if still locked at EOF (v5.8.3)."""
         k_un = j_start + 1
         while k_un < n and int(lock_dir[k_un]) == -direction:
             k_un += 1
@@ -340,22 +391,23 @@ def compute_barrier_outcomes(
                     for k2 in range(lo_u + 1, hi_u):
                         if int(sub_ld_u[k2]) != -direction:
                             fp = float(sub_series.open[k2]) - direction * limit_lock_penalty_ticks * series.cost_spec.tick
-                            return max(series.cost_spec.tick, fp), k_un
+                            return max(series.cost_spec.tick, fp), k_un, False
                     # Entire k_un sub-bars locked adversely -> keep deferring past k_un!
                     return _defer_limit_exit(k_un, fallback_p)
             fp = float(o[k_un]) - direction * limit_lock_penalty_ticks * series.cost_spec.tick
-            return max(series.cost_spec.tick, fp), k_un
-        fp = fallback_p - direction * limit_lock_penalty_ticks * series.cost_spec.tick
-        return max(series.cost_spec.tick, fp), min(n - 1, j_start)
+            return max(series.cost_spec.tick, fp), k_un, False
+        # Still adversely limit-locked through data cutoff EOF (`n - 1`) -> unsettled MTM!
+        mtm_base = float(c[n - 1]) if n > 0 else fallback_p
+        fp = mtm_base - direction * limit_lock_penalty_ticks * series.cost_spec.tick
+        return max(series.cost_spec.tick, fp), max(0, n - 1), True
 
-    def _inspect_subbar_sl_touch(j_bar: int, sl_target: float) -> tuple[float, int, bool]:
-        """v5.6: Penetrate parent bar `j_bar` (where H > L so parent lock_dir == 0) via sub-bars
-        to catch mid-bar adverse limit-down/up locks on single-sided `hit_sl`."""
+    def _inspect_subbar_sl_touch(j_bar: int, sl_target: float) -> tuple[float, int, bool, bool]:
+        """v5.6/v5.8.3: Penetrate parent bar `j_bar` via sub-bars to catch mid-bar adverse limit locks on single-sided `hit_sl`."""
         assert sub_series is not None
         lo_s = int(np.searchsorted(sub_series.open_ts, int(series.open_ts[j_bar]), side="left"))
         hi_s = int(np.searchsorted(sub_series.open_ts, int(series.close_ts[j_bar]), side="left"))
         if hi_s <= lo_s:
-            return sl_target, j_bar, False
+            return sl_target, j_bar, False, False
         sub_ld_arr = (
             sub_series.limit_lock_dir
             if sub_series.limit_lock_dir is not None
@@ -376,11 +428,11 @@ def compute_barrier_outcomes(
                 for k2 in range(k + 1, hi_s):
                     if int(sub_ld_arr[k2]) != -direction:
                         fp = max(sub_tick, float(sub_series.open[k2]) - direction * limit_lock_penalty_ticks * sub_tick)
-                        return fp, j_bar, True
-                fp_def, eb_def = _defer_limit_exit(j_bar, raw_fill)
-                return fp_def, eb_def, True
-            return raw_fill, j_bar, False
-        return sl_target, j_bar, False
+                        return fp, j_bar, True, False
+                fp_def, eb_def, uns_def = _defer_limit_exit(j_bar, raw_fill)
+                return fp_def, eb_def, True, uns_def
+            return raw_fill, j_bar, False, False
+        return sl_target, j_bar, False, False
 
     def _is_subbar_close_adversely_locked(j_bar: int) -> bool:
         """v5.6: True iff the final sub-bar inside parent bar `j_bar` closes locked adversely."""
@@ -425,13 +477,15 @@ def compute_barrier_outcomes(
             le = float(lo_arr[i + 1])
             first_mon = i + 1
 
+        # Record actual entry price once filled (even for unmatured tail entries)
+        entry_price[i] = ep
+
         # State 3: `outcome_matured[i]` — requires full forward `max_horizon` window to mature
         if i + max_horizon >= n:
             continue
 
         outcome_matured[i] = True
         fillable[i] = True
-        entry_price[i] = ep
         c1_sig = (cost_1t_p / ep) / s_log
         c2_sig = (cost_2t_p / ep) / s_log
         c3_sig = (cost_3t_p / ep) / s_log
@@ -453,6 +507,7 @@ def compute_barrier_outcomes(
         amb_i = False
         sub_res_i = False
         lim_def_i = False
+        unsettled_i = False
 
         run_mfe = 0.0
         run_mae = 0.0
@@ -507,7 +562,7 @@ def compute_barrier_outcomes(
                     step_i = step
                     if adv_lock_j:
                         lim_def_i = True
-                        exit_p, end_bar = _defer_limit_exit(j, oj)
+                        exit_p, end_bar, unsettled_i = _defer_limit_exit(j, oj)
                     elif sub_series is not None:
                         # Check if opening sub-bar inside parent bar j is adversely limit-locked
                         lo_s = int(np.searchsorted(sub_series.open_ts, int(series.open_ts[j]), side="left"))
@@ -531,7 +586,7 @@ def compute_barrier_outcomes(
                                     found_un = True
                                     break
                             if not found_un:
-                                exit_p, end_bar = _defer_limit_exit(j, oj)
+                                exit_p, end_bar, unsettled_i = _defer_limit_exit(j, oj)
                         else:
                             exit_p = oj
                             end_bar = j
@@ -554,9 +609,9 @@ def compute_barrier_outcomes(
                     step_i = step
                     if adv_lock_j:
                         lim_def_i = True
-                        exit_p, end_bar = _defer_limit_exit(j, sl_p)
+                        exit_p, end_bar, unsettled_i = _defer_limit_exit(j, sl_p)
                     elif sub_series is not None:
-                        exit_p, end_bar, lim_def_i = _inspect_subbar_sl_touch(j, sl_p)
+                        exit_p, end_bar, lim_def_i, unsettled_i = _inspect_subbar_sl_touch(j, sl_p)
                     else:
                         exit_p = sl_p
                         end_bar = j
@@ -571,6 +626,8 @@ def compute_barrier_outcomes(
                             direction,
                             tp_p,
                             sl_p,
+                            parent_high=float(h[j]),
+                            parent_low=float(l[j]),
                             limit_lock_penalty_ticks=limit_lock_penalty_ticks,
                         )
                         if clean:
@@ -579,7 +636,7 @@ def compute_barrier_outcomes(
                             opt_i = res_code
                             if res_code == -1 and still_lk:
                                 lim_def_i = True
-                                exit_p, end_bar = _defer_limit_exit(j, fill_p)
+                                exit_p, end_bar, unsettled_i = _defer_limit_exit(j, fill_p)
                             else:
                                 lim_def_i = bool(sub_def)
                                 exit_p = fill_p
@@ -590,7 +647,7 @@ def compute_barrier_outcomes(
                             opt_i = 1
                             if still_lk:
                                 lim_def_i = True
-                                exit_p, end_bar = _defer_limit_exit(j, fill_p)
+                                exit_p, end_bar, unsettled_i = _defer_limit_exit(j, fill_p)
                             else:
                                 lim_def_i = bool(sub_def)
                                 exit_p = fill_p
@@ -601,7 +658,7 @@ def compute_barrier_outcomes(
                         opt_i = 1
                         if adv_lock_j:
                             lim_def_i = True
-                            exit_p, end_bar = _defer_limit_exit(j, sl_p)
+                            exit_p, end_bar, unsettled_i = _defer_limit_exit(j, sl_p)
                         else:
                             exit_p = sl_p
                             end_bar = j
@@ -616,13 +673,15 @@ def compute_barrier_outcomes(
                     exit_p_h = exit_p
                     end_bar_h = end_bar
                     lim_def_h = lim_def_i
+                    unsettled_h = unsettled_i
                 else:
                     ec_h = 0
                     if adv_lock_j or _is_subbar_close_adversely_locked(j):
                         lim_def_h = True
-                        exit_p_h, end_bar_h = _defer_limit_exit(j, float(c[j]))
+                        exit_p_h, end_bar_h, unsettled_h = _defer_limit_exit(j, float(c[j]))
                     else:
                         lim_def_h = False
+                        unsettled_h = False
                         exit_p_h = float(c[j])
                         end_bar_h = j
                 g_h = float(direction) * float(np.log(exit_p_h / ep)) / s_log
@@ -633,7 +692,11 @@ def compute_barrier_outcomes(
                 nk_by_h[step][i] = g_h - ck_sig
                 hb_by_h[step][i] = max(1, int(end_bar_h - i))
                 end_ts_by_h[step][i] = int(series.close_ts[end_bar_h])
+                act_exit_ts_by_h[step][i] = int(series.close_ts[end_bar_h])
                 lim_by_h[step][i] = lim_def_h
+                if unsettled_h:
+                    unsettled_by_h[step][i] = True
+                    unsettled_mtm_by_h[step][i] = g_h - c1_sig
 
         if not resolved:
             code_i = 0
@@ -642,20 +705,24 @@ def compute_barrier_outcomes(
             end_bar = min(n - 1, (first_mon + max_horizon - 1) if entry_mode == "next_open" else (i + max_horizon))
             if int(lock_dir[end_bar]) == -direction or _is_subbar_close_adversely_locked(end_bar):
                 lim_def_i = True
-                exit_p, end_bar = _defer_limit_exit(end_bar, float(c[end_bar]))
+                exit_p, end_bar, unsettled_i = _defer_limit_exit(end_bar, float(c[end_bar]))
             else:
                 exit_p = float(c[end_bar])
+                unsettled_i = False
             pre_mae_rec = run_mae
 
         g_ret = float(direction) * float(np.log(exit_p / ep)) / s_log
         true_hold = max(1, int(end_bar - i))
-        # v5.7: Include `full_h_bar` because `mfe_max_h`/`mae_max_h`/`time_disc_u` read through `max_horizon`
-        # (prevents early-resolved pre-holiday trades from leaking post-holiday validation bars into training!)
+        # v5.7: `outcome_end_ts` includes `full_h_bar` for fold Purge (prevents MFE/MAE holiday leak),
+        # while v5.8.3 `actual_exit_ts` records the TRUE exit bar close_ts for D-75 break control!
         full_h_bar = min(n - 1, (first_mon + max_horizon - 1) if entry_mode == "next_open" else (i + max_horizon))
         max_end_ts = max(int(series.close_ts[end_bar]), int(series.close_ts[full_h_bar]))
+        any_unsettled_h = bool(unsettled_i)
         for hh in use_horizons:
             if int(end_ts_by_h[hh][i]) > max_end_ts:
                 max_end_ts = int(end_ts_by_h[hh][i])
+            if bool(unsettled_by_h[hh][i]):
+                any_unsettled_h = True
 
         event_code[i] = code_i
         optimistic_code[i] = opt_i
@@ -665,12 +732,20 @@ def compute_barrier_outcomes(
         subbar_resolved[i] = sub_res_i
         limit_deferred[i] = lim_def_i
         outcome_end_ts[i] = max_end_ts
+        actual_exit_ts[i] = int(series.close_ts[end_bar])
 
         gross_ret[i] = g_ret
         net_1t[i] = g_ret - c1_sig
         net_2t[i] = g_ret - c2_sig
         net_3t[i] = g_ret - c3_sig
         net_kin[i] = g_ret - ck_sig
+
+        # Patch 1C: Isolate trades still locked adversely at EOF cutoff so they NEVER contaminate matured win rates!
+        if any_unsettled_h:
+            unsettled_at_cutoff[i] = True
+            unsettled_mtm_1t[i] = g_ret - c1_sig
+            outcome_matured[i] = False
+            fillable[i] = False
 
         pre_escape_mae[i] = pre_mae_rec
         mfe_max_h[i] = run_mfe
@@ -711,6 +786,9 @@ def compute_barrier_outcomes(
         subbar_resolved=subbar_resolved,
         limit_deferred_exit=limit_deferred,
         outcome_end_ts=outcome_end_ts,
+        actual_exit_ts=actual_exit_ts,
+        unsettled_at_cutoff=unsettled_at_cutoff,
+        unsettled_mtm_net_1t_sigma=unsettled_mtm_1t,
         gross_ret_sigma=gross_ret,
         net_ret_1t_sigma=net_1t,
         net_ret_2t_sigma=net_2t,
@@ -723,7 +801,10 @@ def compute_barrier_outcomes(
         net_ret_kinetic_by_h=nk_by_h,
         hold_bars_by_h=hb_by_h,
         outcome_end_ts_by_h=end_ts_by_h,
+        actual_exit_ts_by_h=act_exit_ts_by_h,
         limit_deferred_by_h=lim_by_h,
+        unsettled_at_cutoff_by_h=unsettled_by_h,
+        unsettled_mtm_net_1t_by_h=unsettled_mtm_by_h,
         pre_escape_mae=pre_escape_mae,
         mfe_max_h=mfe_max_h,
         mae_max_h=mae_max_h,
@@ -775,7 +856,9 @@ def evaluate_major_break_flat_control(
             continue
         if is_24x7 or break_ts[i] <= 0:
             continue
-        if int(outcomes.outcome_end_ts[i]) > int(break_ts[i]):
+        # Patch 1B (v5.8.3): Check TRUE exit timestamp `actual_exit_ts` (NOT fold-purge `outcome_end_ts`!),
+        # so trades already exited before the scheduled major break are NEVER overwritten!
+        if int(outcomes.actual_exit_ts[i]) > int(break_ts[i]):
             # Find last bar closing on or before scheduled major break timestamp
             pos = int(np.searchsorted(series.close_ts, int(break_ts[i]), side="right")) - 1
             flat_idx = max(i, min(n - 1, pos))

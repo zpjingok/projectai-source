@@ -105,6 +105,7 @@ class InstrumentCostSpec:
     fee_overnight_ticks: float
     primary_roundtrip_price: float | None = None
     stress_roundtrip_price: float | None = None
+    is_heuristic_cost: bool = False
 
     def roundtrip_cost_price(
         self,
@@ -179,6 +180,33 @@ class OHLCVSeries:
     @property
     def n(self) -> int:
         return int(self.close.shape[0])
+
+
+def slice_ohlc_series_to_close_cutoff(series: OHLCVSeries, max_close_ts: int) -> OHLCVSeries:
+    """Physically slice `OHLCVSeries` to bars with `close_ts <= max_close_ts` (zero future leakage, v5.8.3)."""
+    keep = series.close_ts <= int(max_close_ts)
+    if bool(np.all(keep)):
+        return series
+    if not bool(np.any(keep)):
+        raise DataBoundaryViolation(
+            f"No closed bars for {series.symbol} {series.timeframe} with close_ts <= {int(max_close_ts)}"
+        )
+    return OHLCVSeries(
+        symbol=series.symbol,
+        code=series.code,
+        timeframe=series.timeframe,
+        tf_seconds=series.tf_seconds,
+        open_ts=series.open_ts[keep].copy(),
+        close_ts=series.close_ts[keep].copy(),
+        open=series.open[keep].copy(),
+        high=series.high[keep].copy(),
+        low=series.low[keep].copy(),
+        close=series.close[keep].copy(),
+        is_limit_lock=series.is_limit_lock[keep].copy(),
+        cost_spec=series.cost_spec,
+        limit_lock_dir=(series.limit_lock_dir[keep].copy() if series.limit_lock_dir is not None else None),
+        eval_window_mask=(series.eval_window_mask[keep].copy() if series.eval_window_mask is not None else None),
+    )
 
 
 def compute_decision_cost_1t_sigma(
@@ -798,21 +826,32 @@ def load_external_ohlc_series(
         keep_u = np.concatenate([raw_ts[:-1] < raw_ts[1:], [True]])
         raw_ts, o, h, l, c = raw_ts[keep_u], o[keep_u], h[keep_u], l[keep_u], c[keep_u]
 
+    tf_sec = TF_SECONDS[timeframe]
+    code_norm = normalize_code(symbol)
+    bar_close_ts = clamp_session_close_ts(raw_ts, tf_sec, code_norm, is_24x7=is_24x7)
+
     lo_ts = int(raw_ts[0]) if eval_start_ts is None else int(eval_start_ts)
-    hi_ts = (int(raw_ts[-1]) + 1) if eval_end_ts is None else int(eval_end_ts)
-    eval_idx = np.where((raw_ts >= lo_ts) & (raw_ts < hi_ts))[0]
+    if eval_end_ts is None:
+        eval_idx = np.where(raw_ts >= lo_ts)[0]
+    else:
+        # Patch 3A (v5.8.3): Filter strictly by bar CLOSE timestamp `close_ts <= eval_end_ts`!
+        eval_idx = np.where((raw_ts >= lo_ts) & (bar_close_ts <= int(eval_end_ts)))[0]
     if eval_idx.size == 0:
-        raise DataBoundaryViolation(f"No evaluation bars in external file {fp} for [{lo_ts}, {hi_ts})")
+        raise DataBoundaryViolation(f"No evaluation bars in external file {fp} for [{lo_ts}, {eval_end_ts}]")
     start_i = max(0, int(eval_idx[0]) - wb)
     end_i = int(eval_idx[-1]) + 1
 
     o_ts_sl = raw_ts[start_i:end_i]
-    ew_mask = (o_ts_sl >= lo_ts) & (o_ts_sl < hi_ts)
-    med_c = float(np.nanmedian(c[start_i:end_i]))
-    def_tick, def_fee, def_sec, def_prim, def_stress = infer_external_cost_defaults(symbol, med_c)
+    c_ts_sl = bar_close_ts[start_i:end_i]
+    ew_mask = (o_ts_sl >= lo_ts) if eval_end_ts is None else ((o_ts_sl >= lo_ts) & (c_ts_sl <= int(eval_end_ts)))
+    # Patch 3A (v5.8.3): Infer fallback tick strictly from initial/warmup history (NEVER future tail bars!)
+    is_heur = (tick is None) and (code_norm.upper() not in MT4_DEFAULT_SPECS)
+    init_end = max(start_i + 1, int(eval_idx[0]))
+    init_c = float(np.nanmedian(c[start_i:init_end]))
+    def_tick, def_fee, def_sec, def_prim, def_stress = infer_external_cost_defaults(symbol, init_c)
     use_explicit_rt = (tick is None) and (fee_ticks is None) and (def_prim is not None)
     spec = InstrumentCostSpec(
-        code=normalize_code(symbol),
+        code=code_norm,
         name=symbol,
         tick=float(def_tick if tick is None else tick),
         sector=str(def_sec if sector is None else sector),
@@ -820,6 +859,7 @@ def load_external_ohlc_series(
         fee_overnight_ticks=float(def_fee if fee_ticks is None else fee_ticks),
         primary_roundtrip_price=def_prim if use_explicit_rt else None,
         stress_roundtrip_price=def_stress if use_explicit_rt else None,
+        is_heuristic_cost=is_heur,
     )
     return build_ohlc_series_from_arrays(
         symbol=symbol,
@@ -952,16 +992,22 @@ def load_mt4_sqlite_series(
     l = np.fromiter((float(r[3]) for r in rows), dtype=np.float64, count=len(rows))
     c = np.fromiter((float(r[4]) for r in rows), dtype=np.float64, count=len(rows))
 
+    tf_sec = TF_SECONDS[timeframe]
+    bar_close_ts = raw_ts + tf_sec
     lo_ts = int(raw_ts[0]) if eval_start_ts is None else int(eval_start_ts)
-    hi_ts = (int(raw_ts[-1]) + 1) if eval_end_ts is None else int(eval_end_ts)
-    eval_idx = np.where((raw_ts >= lo_ts) & (raw_ts < hi_ts))[0]
+    if eval_end_ts is None:
+        eval_idx = np.where(raw_ts >= lo_ts)[0]
+    else:
+        # Patch 3A (v5.8.3): Filter strictly by bar CLOSE timestamp `close_ts <= eval_end_ts`!
+        eval_idx = np.where((raw_ts >= lo_ts) & (bar_close_ts <= int(eval_end_ts)))[0]
     if eval_idx.size == 0:
-        raise DataBoundaryViolation(f"No MT4 evaluation bars for {symbol} {mt4_tf} in [{lo_ts}, {hi_ts})")
+        raise DataBoundaryViolation(f"No MT4 evaluation bars for {symbol} {mt4_tf} in [{lo_ts}, {eval_end_ts}]")
     start_i = max(0, int(eval_idx[0]) - eff_wb)
     end_i = int(eval_idx[-1]) + 1
 
     o_ts_sl = raw_ts[start_i:end_i]
-    ew_mask = (o_ts_sl >= lo_ts) & (o_ts_sl < hi_ts)
+    c_ts_sl = bar_close_ts[start_i:end_i]
+    ew_mask = (o_ts_sl >= lo_ts) if eval_end_ts is None else ((o_ts_sl >= lo_ts) & (c_ts_sl <= int(eval_end_ts)))
     sym_u = normalize_code(symbol).upper()
     if sym_u in MT4_DEFAULT_SPECS:
         def_tick, def_fee, def_sec, def_prim, def_stress = MT4_DEFAULT_SPECS[sym_u]

@@ -49,6 +49,7 @@ from .data_guard import (
     load_mt4_sqlite_series,
     normalize_code,
     parse_external_file_symbol_and_tf,
+    slice_ohlc_series_to_close_cutoff,
 )
 from .features import (
     ALL_FAMILIES,
@@ -82,6 +83,7 @@ from .models import (
 )
 from .stats_gate import (
     benjamini_hochberg_fdr,
+    build_candidate_scorecard,
     compute_prob_calibration_and_brier,
     compute_signal_metrics,
     evaluate_matched_volatility_stratification,
@@ -344,10 +346,13 @@ def _fit_models_on_pool(
         X_tr, prep.keep_parity, mfe_l, mae_l, mfe_s, mae_s, sample_weight=0.5 * (lw + sw)
     )
 
-    # Direction-agnostic volatility move-rate baseline (v5.3 Audit Fix #4)
-    y_move = ((lc_h != 0) | (sc_h != 0)).astype(np.int8)
+    # Patch 2A (v5.8.3): Align VolatilityOnlyBaseline target strictly to one-sided barrier hit probability
+    # matching `stats_gate.compute_prob_calibration_and_brier` (exact parity on asymmetric 1.5:0.75 barriers!)
+    X_vb = np.vstack([X_tr, X_tr_ref])
+    y_move_one_sided = np.concatenate([(lc_h != 0).astype(np.int8), (sc_h != 0).astype(np.int8)])
+    w_vb = np.concatenate([lw, sw])
     vol_base = VolatilityOnlyBaseline().fit(
-        X_tr, prep.keep_names, prep.keep_parity, y_move, sample_weight=0.5 * (lw + sw)
+        X_vb, prep.keep_names, prep.keep_parity, y_move_one_sided, sample_weight=w_vb
     )
 
     _ = ma60_col_idx
@@ -371,8 +376,14 @@ def _fit_models_on_pool(
     }
 
 
-def _parse_cutoff_utc_excl(cutoff_text: str) -> int:
-    """Parse `--data-cutoff` into an exclusive UTC upper epoch bound (`< cutoff_utc_excl`)."""
+def _parse_cutoff_close_ts(cutoff_text: str) -> int:
+    """Parse `--data-cutoff` into inclusive bar-CLOSE timestamp bound (`close_ts <= cutoff_close_ts`, v5.8.3).
+
+    - Date-only (`YYYY-MM-DD`) or end-of-day (`... 23:59:59`): maps to next midnight `00:00:00` so the
+      final bar closing at midnight (e.g. `20:00..00:00` H4) is included.
+    - Explicit intraday timestamp (e.g. `2025-06-15 12:30:00`): exact timestamp so an unclosed `12:00..13:00`
+      bar (`close_ts = 13:00 > 12:30`) is strictly excluded!
+    """
     txt = str(cutoff_text).strip()
     if len(txt) == 10 and txt[4] == "-" and txt[7] == "-":
         d = dt.date.fromisoformat(txt)
@@ -382,7 +393,112 @@ def _parse_cutoff_utc_excl(cutoff_text: str) -> int:
         parsed_utc = parsed.astimezone(dt.timezone.utc)
     else:
         parsed_utc = parsed.replace(tzinfo=dt.timezone.utc)
-    return int(parsed_utc.timestamp()) + 1
+    ts_val = int(parsed_utc.timestamp())
+    if parsed_utc.hour == 23 and parsed_utc.minute == 59 and parsed_utc.second == 59:
+        return ts_val + 1
+    return ts_val
+
+
+def _parse_cutoff_utc_excl(cutoff_text: str) -> int:
+    """Backward-compatible wrapper returning close-timestamp upper bound (`close_ts <= bound`)."""
+    return _parse_cutoff_close_ts(cutoff_text)
+
+
+def _normalize_and_slice_series_dict(
+    series_by_code: dict[str, OHLCVSeries],
+    sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    *,
+    max_close_ts: int | None = None,
+) -> tuple[dict[str, OHLCVSeries], dict[str, OHLCVSeries] | None]:
+    """Normalize dict keys via `normalize_code` (blocking alias collisions) and physically slice `close_ts <= max_close_ts` (v5.8.3)."""
+    norm_s: dict[str, OHLCVSeries] = {}
+    for raw_k, ser in series_by_code.items():
+        nk = normalize_code(raw_k)
+        if nk in norm_s:
+            raise DataBoundaryViolation(
+                f"Duplicate normalized symbol key '{nk}' in series dict (alias collision, e.g. '{raw_k}')!"
+            )
+        norm_s[nk] = slice_ohlc_series_to_close_cutoff(ser, int(max_close_ts)) if max_close_ts is not None else ser
+
+    norm_sub: dict[str, OHLCVSeries] | None = None
+    if sub_series_by_code is not None:
+        sub_out: dict[str, OHLCVSeries] = {}
+        for raw_k, sub_s in sub_series_by_code.items():
+            if sub_s is None:
+                continue
+            nk = normalize_code(raw_k)
+            if nk in sub_out:
+                raise DataBoundaryViolation(f"Duplicate normalized sub-series key '{nk}'!")
+            if max_close_ts is not None:
+                try:
+                    sub_out[nk] = slice_ohlc_series_to_close_cutoff(sub_s, int(max_close_ts))
+                except DataBoundaryViolation:
+                    continue
+            else:
+                sub_out[nk] = sub_s
+        norm_sub = sub_out if sub_out else None
+    return norm_s, norm_sub
+
+
+def _compute_dual_execution_scorecards(
+    raw_sig_by_code: dict[str, np.ndarray],
+    series_by_code: dict[str, OHLCVSeries],
+    feats_by_code: dict[str, FeatureFrame],
+    long_by_code: dict[str, Any],
+    short_by_code: dict[str, Any],
+    elig_by_code: dict[str, np.ndarray],
+    *,
+    barrier: BarrierSpec,
+    primary_entry_mode: str,
+    eval_horizon: int,
+    horizons: tuple[int, ...],
+    sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build primary 3-denominator candidate scorecard + side-by-side `signal_close` vs `next_open` sensitivity (v5.8.3 Patch 4B/4C)."""
+    sc_primary = build_candidate_scorecard(
+        raw_sig_by_code,
+        long_by_code,
+        short_by_code,
+        series_by_code,
+        elig_by_code,
+        horizon=eval_horizon,
+        entry_mode=primary_entry_mode,
+    )
+    alt_mode = "next_open" if primary_entry_mode == "signal_close" else "signal_close"
+    codes = sorted(series_by_code.keys())
+    long_alt: dict[str, Any] = {}
+    short_alt: dict[str, Any] = {}
+    for c in codes:
+        sub_c = sub_series_by_code.get(c) if sub_series_by_code else None
+        sig_log = feats_by_code[c].robust_vol_log
+        long_alt[c] = compute_barrier_outcomes(
+            series_by_code[c], sig_log, direction=1, barrier=barrier,
+            max_horizon=MAX_HORIZON, horizons=horizons, entry_mode=alt_mode, sub_series=sub_c,
+        )
+        short_alt[c] = compute_barrier_outcomes(
+            series_by_code[c], sig_log, direction=-1, barrier=barrier,
+            max_horizon=MAX_HORIZON, horizons=horizons, entry_mode=alt_mode, sub_series=sub_c,
+        )
+    sc_alt = build_candidate_scorecard(
+        raw_sig_by_code,
+        long_alt,
+        short_alt,
+        series_by_code,
+        elig_by_code,
+        horizon=eval_horizon,
+        entry_mode=alt_mode,
+    )
+    sc_close, sc_next = (sc_primary, sc_alt) if primary_entry_mode == "signal_close" else (sc_alt, sc_primary)
+    exp_c = float(sc_close["matured_filled_events"].get("expectancy_net_1t_sigma", 0.0))
+    exp_n = float(sc_next["matured_filled_events"].get("expectancy_net_1t_sigma", 0.0))
+    ret_ratio: float | None = float(exp_n / exp_c) if abs(exp_c) > 1e-12 else None
+    exec_sens = {
+        "primary_entry_mode": primary_entry_mode,
+        "signal_close": sc_close,
+        "next_open": sc_next,
+        "next_open_expectancy_retention": ret_ratio,
+    }
+    return sc_primary, exec_sens
 
 
 def _build_can_score_now_mask(
@@ -839,7 +955,7 @@ def _aggregate_evaluation_block(
         for key, qv in zip(perm_keys_h, qvals):
             by_horizon[key]["permutation"]["bh_q_value"] = float(qv)
 
-    # Per-symbol causal volatility stratification at `eval_horizon` (v5.3 Audit Fix #6)
+    # Per-symbol causal within-(symbol, tertile) volatility stratification at `eval_horizon` (v5.8.3 Patch 4A)
     strat = evaluate_matched_volatility_stratification(
         np.concatenate([feats_by_code[c].causal_vol_pct for c in codes]),
         np.concatenate([sig_by_code[c] for c in codes]),
@@ -847,6 +963,7 @@ def _aggregate_evaluation_block(
         np.concatenate([long_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes]),
         np.concatenate([short_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes]),
         np.concatenate([elig_by_code[c] for c in codes]),
+        symbol_codes=np.concatenate([np.full(series_by_code[c].n, c, dtype=object) for c in codes]),
     )
 
     return {
@@ -854,6 +971,7 @@ def _aggregate_evaluation_block(
         "by_horizon": by_horizon,
         "matched_volatility_audit": {
             "eval_horizon": eval_horizon,
+            "comparable": strat.comparable,
             "mh_pooled_excess_net_1t": strat.mh_pooled_excess_net_1t,
             "mh_pooled_flipped_excess": strat.mh_pooled_flipped_excess,
             "all_main_strata_pass": strat.all_main_strata_pass,
@@ -885,6 +1003,11 @@ def run_step_a_2025_on_series_dict(
     - `USDCNH` is physically blacklisted from any trend training pool.
     - Domestic futures & MT4 global symbols can NEVER be pooled in the same Step A fit.
     """
+    # Patch 3B (v5.8.3): Normalize symbol keys & physically slice `close_ts <= data_cutoff` BEFORE features/outcomes!
+    cutoff_bound = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
+    series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
+        series_by_code, sub_series_by_code, max_close_ts=cutoff_bound
+    )
     codes = sorted(series_by_code.keys())
     if not codes:
         raise ValueError("Empty series_by_code")
@@ -986,6 +1109,7 @@ def run_step_a_2025_on_series_dict(
     )
 
     oof_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+    oof_raw_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_b = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_3c = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_m60 = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
@@ -1111,6 +1235,7 @@ def run_step_a_2025_on_series_dict(
             if not np.any(vm):
                 continue
             oof_a[c][vm] = scored["track_a"][c][vm]
+            oof_raw_a[c][vm] = scored["raw_track_a"][c][vm]
             oof_b[c][vm] = scored["track_b"][c][vm]
             oof_3c[c][vm] = scored["three_class"][c][vm]
             oof_m60[c][vm] = scored["ma60"][c][vm]
@@ -1179,6 +1304,19 @@ def run_step_a_2025_on_series_dict(
     )
     daily_net_a, daily_ex_m60 = _compute_daily_opportunity_net_series(
         oof_a, oof_m60, long_by_code, short_by_code, series_by_code, oof_elig, eval_horizon=eval_horizon
+    )
+    scorecard_oof, exec_sens_oof = _compute_dual_execution_scorecards(
+        oof_raw_a,
+        series_by_code,
+        feats_by_code,
+        long_by_code,
+        short_by_code,
+        oof_elig,
+        barrier=barrier,
+        primary_entry_mode=entry_mode,
+        eval_horizon=eval_horizon,
+        horizons=horizons,
+        sub_series_by_code=sub_series_by_code,
     )
 
     # Fit FULL-2025 FrozenStepABundle (zero 2026 exposure)
@@ -1265,6 +1403,8 @@ def run_step_a_2025_on_series_dict(
         "three_class": agg_3c,
         "ma60_baseline": agg_m60,
         "probability_calibration": prob_cal_oof,
+        "candidate_scorecard": scorecard_oof,
+        "execution_sensitivity": exec_sens_oof,
         "calendar_block_bootstrap": blk_boot_oof,
         "daily_net_1t_by_day": daily_net_a,
         "daily_excess_vs_ma60_by_day": daily_ex_m60,
@@ -1549,12 +1689,17 @@ def run_zero_shot_oob_on_series_dict(
     seed: int = 20260101,
     data_cutoff: str | None = None,
 ) -> dict[str, Any]:
-    """Zero-refit, zero-retune Zero-Shot Out-of-Bucket (cross-symbol / cross-market) exam (v5.8)."""
+    """Zero-refit, zero-retune Zero-Shot Out-of-Bucket (cross-symbol / cross-market) exam (v5.8.3)."""
+    cutoff_bound = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
+    series_oob_by_code, sub_series_oob_by_code = _normalize_and_slice_series_dict(
+        series_oob_by_code, sub_series_oob_by_code, max_close_ts=cutoff_bound
+    )
     codes = sorted(series_oob_by_code.keys())
     if not codes:
         raise ValueError("Empty series_oob_by_code")
-    # v5.7 Hard exclusion: in-universe training symbols can NEVER re-enter Zero-Shot OOB exam!
-    overlap = sorted(set(codes) & set(bundle.codes))
+    # v5.7 / v5.8.3 Hard normalized exclusion: in-universe training symbols & aliases can NEVER re-enter Zero-Shot OOB!
+    train_norm_set = {normalize_code(bc) for bc in bundle.codes}
+    overlap = sorted(set(codes) & train_norm_set)
     if overlap:
         raise DataBoundaryViolation(
             f"Zero-Shot OOB forbids in-universe training symbols; overlap detected: {overlap}"
@@ -1627,6 +1772,19 @@ def run_zero_shot_oob_on_series_dict(
         elig_by_code,
         horizon=bundle.eval_horizon,
         vol_pred_pmove_by_code=scored["vol_pred_pmove"],
+    )
+    scorecard_oob, exec_sens_oob = _compute_dual_execution_scorecards(
+        scored["raw_track_a"],
+        series_oob_by_code,
+        feats_by_code,
+        long_by_code,
+        short_by_code,
+        elig_by_code,
+        barrier=bundle.barrier,
+        primary_entry_mode=bundle.entry_mode,
+        eval_horizon=bundle.eval_horizon,
+        horizons=bundle.horizons,
+        sub_series_by_code=sub_series_oob_by_code,
     )
 
     # v5.8 Read-only negative-control / silence probe diagnostics per symbol
@@ -1713,6 +1871,8 @@ def run_zero_shot_oob_on_series_dict(
         "pooled_quintile_diagnostic": pooled_quintile,
         "quintile_monotonicity": pooled_quintile,
         "probability_calibration": prob_cal_oob,
+        "candidate_scorecard": scorecard_oob,
+        "execution_sensitivity": exec_sens_oob,
         "silence_diagnostics_summary": silence_summary,
         "per_symbol_silence_diagnostics": per_symbol_silence,
         "track_a": agg_a,
@@ -1790,6 +1950,12 @@ def run_step_b_2026_on_series_dict(
             f"Step B OOT exam eval_min_ts ({int(eval_min_ts)}) overlaps frozen training window "
             f"(max_train_close_ts={int(bundle.max_train_close_ts)})!"
         )
+    # Patch 3B (v5.8.3): Normalize keys & physically slice `close_ts <= min(eval_max_ts, data_cutoff)` BEFORE features/outcomes!
+    cutoff_ts_b = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
+    eff_max_close = min(int(eval_max_ts), int(cutoff_ts_b)) if cutoff_ts_b is not None else int(eval_max_ts)
+    series_2026_by_code, sub_series_2026_by_code = _normalize_and_slice_series_dict(
+        series_2026_by_code, sub_series_2026_by_code, max_close_ts=eff_max_close
+    )
     codes = sorted(series_2026_by_code.keys())
     feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
         series_2026_by_code,
@@ -1865,6 +2031,19 @@ def run_step_b_2026_on_series_dict(
         horizon=bundle.eval_horizon,
         vol_pred_pmove_by_code=scored["vol_pred_pmove"],
     )
+    scorecard_26, exec_sens_26 = _compute_dual_execution_scorecards(
+        scored["raw_track_a"],
+        series_2026_by_code,
+        feats_by_code,
+        long_by_code,
+        short_by_code,
+        elig_by_code,
+        barrier=bundle.barrier,
+        primary_entry_mode=bundle.entry_mode,
+        eval_horizon=bundle.eval_horizon,
+        horizons=bundle.horizons,
+        sub_series_by_code=sub_series_2026_by_code,
+    )
 
     # D-75 Order-Time-Known Major-Break Flat A/B Control on Track A
     d75_per_sym_net_1t: dict[str, float] = {}
@@ -1910,6 +2089,8 @@ def run_step_b_2026_on_series_dict(
         "three_class": agg_3c,
         "ma60_baseline": agg_m60,
         "probability_calibration": prob_cal_26,
+        "candidate_scorecard": scorecard_26,
+        "execution_sensitivity": exec_sens_26,
         "d75_major_break_flat_control": {
             "mean_forced_flat_fraction": float(np.mean(d75_forced_fracs)) if d75_forced_fracs else 0.0,
             "robustness_1t": summarize_cross_symbol_robustness(d75_per_sym_net_1t, per_sym_sector),
@@ -2151,6 +2332,10 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
       - `M1_age_and_depth`: `M0 + fsm_regime_age_norm + fsm_pullback_max_depth`
       - `M2_full_sequence`: `M1 + fsm_pullback_ordinal`
     """
+    cutoff_bound = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
+    series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
+        series_by_code, sub_series_by_code, max_close_ts=cutoff_bound
+    )
     codes, _, eff_end_year, min_ts, max_ts, _, _ = _validate_step_a_pool_and_bounds(
         series_by_code, train_start_year=train_start_year, train_end_year=train_end_year
     )
@@ -2365,6 +2550,10 @@ def run_loso_walk_forward_on_series_dict(
     `TrainFoldPreprocessor`, `DiscreteCompetingRisksModel`, and double-gate thresholds, then scores
     sector `S` strictly out-of-sector AND out-of-time.
     """
+    cutoff_bound = _parse_cutoff_close_ts(data_cutoff) if (data_cutoff and str(data_cutoff).strip()) else None
+    series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
+        series_by_code, sub_series_by_code, max_close_ts=cutoff_bound
+    )
     codes, _, eff_end_year, min_ts, max_ts, actual_min_open, actual_max_open = _validate_step_a_pool_and_bounds(
         series_by_code, train_start_year=train_start_year, train_end_year=train_end_year
     )
@@ -2406,6 +2595,7 @@ def run_loso_walk_forward_on_series_dict(
     }
 
     oof_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+    oof_raw_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_b = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_3c = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_m60 = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
@@ -2462,6 +2652,7 @@ def run_loso_walk_forward_on_series_dict(
                 if not np.any(vm):
                     continue
                 oof_a[c][vm] = scored["track_a"][c][vm]
+                oof_raw_a[c][vm] = scored["raw_track_a"][c][vm]
                 oof_b[c][vm] = scored["track_b"][c][vm]
                 oof_3c[c][vm] = scored["three_class"][c][vm]
                 oof_m60[c][vm] = scored["ma60"][c][vm]
@@ -2514,6 +2705,19 @@ def run_loso_walk_forward_on_series_dict(
     daily_a, daily_ex = _compute_daily_opportunity_net_series(
         oof_a, oof_m60, long_by_code, short_by_code, series_by_code, oof_elig, eval_horizon=eval_horizon
     )
+    scorecard_loso, exec_sens_loso = _compute_dual_execution_scorecards(
+        oof_raw_a,
+        series_by_code,
+        feats_by_code,
+        long_by_code,
+        short_by_code,
+        oof_elig,
+        barrier=barrier,
+        primary_entry_mode=entry_mode,
+        eval_horizon=eval_horizon,
+        horizons=horizons,
+        sub_series_by_code=sub_series_by_code,
+    )
 
     per_sector_summary: dict[str, dict[str, Any]] = {}
     for sec in sectors:
@@ -2561,6 +2765,8 @@ def run_loso_walk_forward_on_series_dict(
         "three_class": agg_3c,
         "ma60_baseline": agg_m60,
         "probability_calibration": prob_cal,
+        "candidate_scorecard": scorecard_loso,
+        "execution_sensitivity": exec_sens_loso,
         "calendar_block_bootstrap": blk_boot,
         "daily_net_1t_by_day": daily_a,
         "daily_excess_vs_ma60_by_day": daily_ex,
@@ -2891,7 +3097,7 @@ def _load_optional_mt4_subbar_dict(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.8.2 CLI")
+    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.8.3 CLI")
     parser.add_argument(
         "--mode",
         choices=("selftest", "step_a_2025", "zero_shot_oob", "step_b_2026_frozen", "step_b_oot_frozen", "forward_xray"),
@@ -3351,6 +3557,29 @@ def main(argv: Sequence[str] | None = None) -> int:
                     eval_end_year=args.train_end_year,
                     allow_pre2025_train=args.allow_pre2025_train,
                 )
+                # Patch 3B (v5.8.3): Honor `--eval-start-date` / `--eval-end-date` on domestic zero_shot_oob!
+                if ev_start_utc is not None or ev_end_utc is not None:
+                    ew_new = np.asarray(ser.eval_window_mask, dtype=bool).copy()
+                    if ev_start_utc is not None:
+                        ew_new &= ser.open_ts >= int(ev_start_utc)
+                    if ev_end_utc is not None:
+                        ew_new &= ser.close_ts <= int(ev_end_utc)
+                    ser = OHLCVSeries(
+                        symbol=ser.symbol,
+                        code=ser.code,
+                        timeframe=ser.timeframe,
+                        tf_seconds=ser.tf_seconds,
+                        open_ts=ser.open_ts,
+                        close_ts=ser.close_ts,
+                        open=ser.open,
+                        high=ser.high,
+                        low=ser.low,
+                        close=ser.close,
+                        is_limit_lock=ser.is_limit_lock,
+                        cost_spec=ser.cost_spec,
+                        limit_lock_dir=ser.limit_lock_dir,
+                        eval_window_mask=ew_new,
+                    )
                 oob_dict[ser.code] = ser
                 dom_eval_codes.append(ser.code)
             if dom_eval_codes and bundle.timeframe in ("15m", "30m", "60m", "240m"):
@@ -3602,13 +3831,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not inc_dir.is_dir():
             raise FileNotFoundError(f"Incubator directory not found: {inc_dir}")
         min_freeze_ts = int(epoch_shanghai_wall_clock(f"{str(args.min_freeze_date).strip()[:10]} 00:00:00"))
+        fx_cutoff_ts = _parse_cutoff_close_ts(args.data_cutoff)
         cost_specs = load_cost_specs()
 
         all_trades = []
         per_file_locks: dict[str, Any] = {}
         for jf in sorted(inc_dir.glob("*.json")):
             tr_list, lk = parse_incubator_json_guarded(
-                jf, min_freeze_ts=min_freeze_ts, ts_anchor=args.ts_anchor
+                jf, min_freeze_ts=min_freeze_ts, ts_anchor=args.ts_anchor, cutoff_ts=fx_cutoff_ts
             )
             per_file_locks[jf.name] = lk
             all_trades.extend(tr_list)
@@ -3627,7 +3857,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return series_cache[key]
 
         xray_rep = analyze_forward_trades_on_series(
-            all_trades, _provider, min_freeze_ts=min_freeze_ts
+            all_trades, _provider, min_freeze_ts=min_freeze_ts, cutoff_ts=fx_cutoff_ts
         )
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)

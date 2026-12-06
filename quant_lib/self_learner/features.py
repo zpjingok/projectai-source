@@ -1036,8 +1036,15 @@ def _cluster_single_parity_pool(
         g0 = global_indices[int(non_const_local[0])]
         return [g0], [[names[g0]]]
 
-    corr_res = spearmanr(X_sym_pool[:, non_const_local], axis=0)
-    corr = np.atleast_2d(np.nan_to_num(corr_res.statistic, nan=0.0))
+    if non_const_local.size == 2:
+        # Patch 2C (v5.8.3): scipy.stats.spearmanr returns a 0-d scalar for 2 columns -> construct 2x2 explicitly!
+        corr_res = spearmanr(X_sym_pool[:, non_const_local[0]], X_sym_pool[:, non_const_local[1]])
+        r_val = float(corr_res.statistic)
+        r_clean = r_val if np.isfinite(r_val) else 0.0
+        corr = np.array([[1.0, r_clean], [r_clean, 1.0]], dtype=np.float64)
+    else:
+        corr_res = spearmanr(X_sym_pool[:, non_const_local], axis=0)
+        corr = np.atleast_2d(np.nan_to_num(corr_res.statistic, nan=0.0))
     abs_corr = np.clip(np.abs(corr), 0.0, 1.0)
     np.fill_diagonal(abs_corr, 1.0)
     # Round distance matrix to 1e-10 so 1e-16 reflection rounding cannot alter dendrogram splits
