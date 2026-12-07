@@ -97,24 +97,38 @@ from quant_lib.self_learner.data_guard import (
     MT4_2021_START_UTC,
     MT4_2023_START_UTC,
     MT4_2025_START_UTC,
+    ARCHIVE_CORE_28,
+    ARCHIVE_CORE_EX_GOLD_OIL_25,
+    ARCHIVE_NEW_LISTINGS_HOLDOUT_6,
+    ARCHIVE_STRESS_PROBES_3,
     MT4_2026_START_UTC,
+    SHANGHAI_UTC_OFFSET_SEC,
     DataBoundaryViolation,
     InstrumentCostSpec,
     OHLCVSeries,
     _safe_symbol_sector,
+    aggregate_1m_df_to_session_bars,
+    build_annual_walk_forward_folds,
     build_calendar_walk_forward_folds,
     build_fold_masks,
     build_ohlc_series_from_arrays,
     clamp_session_close_ts,
+    compute_archive_panel_weights,
     compute_bars_and_ts_to_major_break,
+    detect_limit_lock_dir,
     get_or_build_cost_spec,
     infer_external_cost_defaults,
     load_cost_specs,
     load_external_ohlc_series,
     load_guarded_series,
     load_mt4_sqlite_series,
+    load_tq_archive_series,
     normalize_code,
     parse_external_file_symbol_and_tf,
+)
+from quant_lib.self_learner.archive_audit import (
+    run_contract_execution_audit,
+    run_etf_t1_long_transfer_probe,
 )
 from quant_lib.self_learner.exit_learner import (
     FrozenEntry,
@@ -1416,7 +1430,8 @@ class TestSelfLearnerV56Final(unittest.TestCase):
         self.assertEqual(_safe_symbol_sector("DCE.p2701"), "Oils_Agri")
         self.assertEqual(_safe_symbol_sector("DCE.pp"), "Unknown_Domestic")
         self.assertEqual(_safe_symbol_sector("DCE.pg"), "Unknown_Domestic")
-        self.assertEqual(_safe_symbol_sector("CZCE.AP"), "Unknown_Domestic")
+        self.assertEqual(_safe_symbol_sector("CZCE.PK"), "Unknown_Domestic")
+        self.assertEqual(_safe_symbol_sector("CZCE.AP"), "Oils_Agri")
         self.assertEqual(_safe_symbol_sector("CZCE.AP", explicit_sector="Agri_Fruit"), "Agri_Fruit")
 
         with tempfile.TemporaryDirectory() as td:
@@ -4170,6 +4185,354 @@ class TestSelfLearnerV56Final(unittest.TestCase):
         ff_rf = compute_feature_frame(ser_rf, include_families=("F1",))
         vm_f = ff_f.valid_mask & ff_rf.valid_mask
         self.assertLess(float(np.max(np.abs(ff_rf.values[vm_f] - ff_f.reflect_features()[vm_f]))), 1e-11)
+
+    def test_39_v585_tq_archive_parquet_bridge_utc_wall_clock_and_120m(self) -> None:
+        """[v5.8.5]: `load_tq_archive_series` UTC->+28800s alignment, exact session_bars close_ts preservation, 120m & 37-sym specs."""
+        import pandas as pd
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sb_dir = root / "session_bars" / "futures_index" / "SHFE_rb"
+            raw_dir = root / "raw_tq" / "futures_index" / "SHFE_rb"
+            sb_dir.mkdir(parents=True)
+            raw_dir.mkdir(parents=True)
+
+            # Build session_bars 60m including cross-lunch (11:15->14:15 BJ) & cross-NYE (2024-12-31 22:30 -> 2025-01-02 09:30 BJ)
+            bj_pairs_60m = [
+                (_wts(2024, 12, 30, 9, 0), _wts(2024, 12, 30, 10, 0)),
+                (_wts(2024, 12, 30, 10, 0), _wts(2024, 12, 30, 11, 15)),
+                (_wts(2024, 12, 30, 11, 15), _wts(2024, 12, 30, 14, 15)),  # spans lunch!
+                (_wts(2024, 12, 30, 14, 15), _wts(2024, 12, 30, 15, 0)),
+                (_wts(2024, 12, 31, 14, 15), _wts(2024, 12, 31, 15, 0)),
+                (_wts(2024, 12, 31, 22, 30), _wts(2025, 1, 2, 9, 30)),    # cross-NYE bar -> MUST be excluded from 2024!
+                (_wts(2025, 1, 2, 9, 30), _wts(2025, 1, 2, 10, 45)),
+                (_wts(2025, 1, 2, 10, 45), _wts(2025, 1, 2, 13, 45)),
+            ]
+            # Convert Shanghai literal wall-clock back to true UTC seconds (subtract 28800) for archive storage
+            df_sb = pd.DataFrame(
+                {
+                    "datetime": [(o - SHANGHAI_UTC_OFFSET_SEC) * 10**9 for o, _ in bj_pairs_60m],
+                    "open_ts": [o - SHANGHAI_UTC_OFFSET_SEC for o, _ in bj_pairs_60m],
+                    "close_ts": [c - SHANGHAI_UTC_OFFSET_SEC for _, c in bj_pairs_60m],
+                    "bar_minutes": [60] * len(bj_pairs_60m),
+                    "open": [3500.0 + i for i in range(len(bj_pairs_60m))],
+                    "high": [3510.0 + i for i in range(len(bj_pairs_60m))],
+                    "low": [3490.0 + i for i in range(len(bj_pairs_60m))],
+                    "close": [3505.0 + i for i in range(len(bj_pairs_60m))],
+                }
+            )
+            df_sb.to_parquet(sb_dir / "60m.parquet", index=False)
+
+            # Build raw_tq 15m in UTC nanoseconds
+            bj_15m = [_wts(2024, 12, 30, 9, 0) + k * 900 for k in range(5)] + [_wts(2025, 1, 2, 9, 0)]
+            df_raw = pd.DataFrame(
+                {
+                    "datetime": [(o - SHANGHAI_UTC_OFFSET_SEC) * 10**9 for o in bj_15m],
+                    "open": [3500.0] * len(bj_15m),
+                    "high": [3505.0] * len(bj_15m),
+                    "low": [3495.0] * len(bj_15m),
+                    "close": [3502.0] * len(bj_15m),
+                }
+            )
+            df_raw.to_parquet(raw_dir / "15m.parquet", index=False)
+
+            # 1) 2024 load: preserves exact 11:15->14:15 close_ts (NOT clamped to 11:30!) and excludes cross-NYE bar!
+            s24 = load_tq_archive_series(
+                root, "SHFE.rb", "60m", train_start_year=2024, eval_end_year=2024, allow_pre2025_train=True, warmup_bars=0
+            )
+            self.assertEqual(s24.n, 5)
+            self.assertEqual(int(s24.open_ts[2]), _wts(2024, 12, 30, 11, 15))
+            self.assertEqual(int(s24.close_ts[2]), _wts(2024, 12, 30, 14, 15))
+            self.assertLessEqual(int(s24.close_ts[-1]), DESIGN_2025_START_TS)
+
+            # 2) 2025 OOT load: picks up cross-NYE bar as read-only warmup ONLY (no overlap with eval) & 2 eval bars
+            s25 = load_tq_archive_series(
+                root, "SHFE.rb", "60m", train_start_year=2025, eval_end_year=2025, warmup_bars=6
+            )
+            self.assertEqual(int(np.sum(s25.eval_window_mask)), 2)
+            self.assertEqual(int(s25.open_ts[s25.eval_window_mask][0]), _wts(2025, 1, 2, 9, 30))
+            self.assertLessEqual(int(s25.close_ts[~s25.eval_window_mask][-1]), int(s25.open_ts[s25.eval_window_mask][0]))
+
+            # 3) raw_tq 15m UTC ns -> +28800s Shanghai wall-clock exact match
+            s15 = load_tq_archive_series(
+                root, "SHFE.rb", "15m", train_start_year=2024, eval_end_year=2024, allow_pre2025_train=True, warmup_bars=0
+            )
+            self.assertEqual(s15.n, 5)
+            self.assertEqual(int(s15.open_ts[0]), _wts(2024, 12, 30, 9, 0))
+
+            # 4) Vault lock: allow_2026 without SHA denied; pre-2025 without opt-in denied
+            with self.assertRaises(DataBoundaryViolation):
+                load_tq_archive_series(root, "SHFE.rb", "60m", allow_2026=True)
+            with self.assertRaises(DataBoundaryViolation):
+                load_tq_archive_series(root, "SHFE.rb", "60m", train_start_year=2024, eval_end_year=2024)
+
+            # 5) 120m feature support + expanded 37-symbol specs (exact exchange ticks & sectors)
+            s120 = _make_synthetic_series(n=720, tf="60m", code="SHFE.au", seed=3901, start_ts=DESIGN_2025_START_TS)
+            s120 = build_ohlc_series_from_arrays(
+                "KQ.i@SHFE.au", "120m", s120.open_ts, s120.open, s120.high, s120.low, s120.close,
+                get_or_build_cost_spec("SHFE.au"), is_24x7=True
+            )
+            ff120 = compute_feature_frame(s120, include_families=ALL_FAMILIES)
+            self.assertTrue(bool(np.any(ff120.valid_mask)))
+            sp_au = get_or_build_cost_spec("SHFE.au")
+            sp_t = get_or_build_cost_spec("CFFEX.T")
+            sp_if = get_or_build_cost_spec("CFFEX.IF")
+            self.assertAlmostEqual(sp_au.tick, 0.02, places=6)
+            self.assertEqual(sp_au.sector, "Precious_Metals")
+            self.assertTrue(sp_au.is_heuristic_cost)
+            self.assertAlmostEqual(sp_t.tick, 0.005, places=6)
+            self.assertEqual(sp_t.sector, "Treasury_Bond")
+            self.assertAlmostEqual(sp_if.tick, 0.2, places=6)
+            self.assertGreater(sp_if.fee_intraday_ticks, 5.0)
+            self.assertEqual(len(ARCHIVE_CORE_28), 28)
+            self.assertEqual(len(ARCHIVE_CORE_EX_GOLD_OIL_25), 25)
+            self.assertTrue(all(x not in ARCHIVE_CORE_EX_GOLD_OIL_25 for x in ("SHFE.au", "SHFE.ag", "INE.sc")))
+            self.assertEqual(len(ARCHIVE_NEW_LISTINGS_HOLDOUT_6), 6)
+            self.assertEqual(len(ARCHIVE_STRESS_PROBES_3), 3)
+
+    def test_40_v585_session_bar_cross_lunch_night_subbar_and_bond_1515(self) -> None:
+        """[v5.8.5]: `_resolve_dual_touch_subbar` handles cross-lunch & night->morning session_bars while still rejecting real gaps; CFFEX.T 15:15."""
+        spec_rb = get_or_build_cost_spec("SHFE.rb")
+        # Parent 60m session bar: 11:15 -> 14:15 (15m morning 11:15..11:30 + 2h lunch + 45m afternoon 13:30..14:15)
+        sub_open = np.array(
+            [_wts(2024, 6, 3, 11, 15) + k * 300 for k in range(3)]
+            + [_wts(2024, 6, 3, 13, 30) + k * 300 for k in range(9)],
+            dtype=np.int64,
+        )
+        # Sub-bar 1 (11:20) hits TP (106.0) FIRST; sub-bar 6 (13:45) later crashes to SL (94.0)
+        sub_o = np.full(12, 100.0)
+        sub_h = np.full(12, 101.0); sub_h[1] = 106.5
+        sub_l = np.full(12, 99.0); sub_l[6] = 93.5
+        sub_c = np.full(12, 100.0)
+        ser5 = build_ohlc_series_from_arrays("KQ.i@SHFE.rb", "5m", sub_open, sub_o, sub_h, sub_l, sub_c, spec_rb, is_24x7=False)
+        rc, cl, _, _, _ = _resolve_dual_touch_subbar(
+            ser5, _wts(2024, 6, 3, 11, 15), _wts(2024, 6, 3, 14, 15), 1, 106.0, 94.0, parent_high=106.5, parent_low=93.5
+        )
+        self.assertEqual(rc, 1)
+        self.assertTrue(cl)
+
+        # Delete the last 5m sub-bar (14:10..14:15) -> tail mismatch MUST reject!
+        ser5_tail_miss = build_ohlc_series_from_arrays(
+            "KQ.i@SHFE.rb", "5m", sub_open[:-1], sub_o[:-1], sub_h[:-1], sub_l[:-1], sub_c[:-1], spec_rb, is_24x7=False
+        )
+        _, cl_tm, _, _, _ = _resolve_dual_touch_subbar(
+            ser5_tail_miss, _wts(2024, 6, 3, 11, 15), _wts(2024, 6, 3, 14, 15), 1, 106.0, 94.0, parent_high=106.5, parent_low=93.5
+        )
+        self.assertFalse(cl_tm)
+
+        # Cross-night-to-morning session bar: 22:30 -> next day 09:30 (23:00 -> 09:00 bridge)
+        sub_nm = np.array(
+            [_wts(2024, 6, 3, 22, 30) + k * 300 for k in range(6)]
+            + [_wts(2024, 6, 4, 9, 0) + k * 300 for k in range(6)],
+            dtype=np.int64,
+        )
+        ser5_nm = build_ohlc_series_from_arrays("KQ.i@SHFE.rb", "5m", sub_nm, sub_o, sub_h, sub_l, sub_c, spec_rb, is_24x7=False)
+        rc_nm, cl_nm, _, _, _ = _resolve_dual_touch_subbar(
+            ser5_nm, _wts(2024, 6, 3, 22, 30), _wts(2024, 6, 4, 9, 30), 1, 106.0, 94.0, parent_high=106.5, parent_low=93.5
+        )
+        self.assertEqual(rc_nm, 1)
+        self.assertTrue(cl_nm)
+
+        # CFFEX.T 15:00-15:15 bar closes at 15:15 and does NOT split settlement day prematurely
+        t_ts = np.array([_wts(2024, 6, 3, 14, 45), _wts(2024, 6, 3, 15, 0), _wts(2024, 6, 4, 9, 30)], dtype=np.int64)
+        c_ts_t = clamp_session_close_ts(t_ts, 900, "CFFEX.T", is_24x7=False)
+        self.assertEqual(int(c_ts_t[1]), _wts(2024, 6, 3, 15, 15))
+        # Flat limit-up at 15:00 (+4% vs 14:45) must still register as limit-up within same settlement day
+        t_o = np.array([100.0, 104.0, 104.0])
+        ld_t = detect_limit_lock_dir(t_ts, t_o, t_o, t_o, t_o, 0.005, is_24x7=False, has_price_limits=True)
+        self.assertEqual(int(ld_t[1]), 1)
+        self.assertEqual(int(ld_t[2]), 0)  # Next day 09:30 reset session_ref cleanly!
+
+    def test_41_v585_two_level_panel_balance_weights_and_annual_5fold_wf(self) -> None:
+        """[v5.8.5]: Two-level panel weights equalize long-night vs day-only annual bar mass & apply D-79+ cluster discounts; 5-fold annual WF."""
+        s_au = _make_synthetic_series(n=200, tf="60m", code="SHFE.au", seed=4101, start_ts=_wts(2023, 2, 1, 9, 0))
+        s_ag = _make_synthetic_series(n=200, tf="60m", code="SHFE.ag", seed=4102, start_ts=_wts(2023, 2, 1, 9, 0))
+        s_if = _make_synthetic_series(n=80, tf="60m", code="CFFEX.IF", seed=4103, start_ts=_wts(2023, 2, 1, 9, 0))
+        s_rb = _make_synthetic_series(n=120, tf="60m", code="SHFE.rb", seed=4104, start_ts=_wts(2023, 2, 1, 9, 0))
+        s_p = _make_synthetic_series(n=120, tf="60m", code="DCE.p", seed=4105, start_ts=_wts(2023, 2, 1, 9, 0))
+        s_m = _make_synthetic_series(n=120, tf="60m", code="DCE.m", seed=4106, start_ts=_wts(2023, 2, 1, 9, 0))
+        s_map = {"SHFE.au": s_au, "SHFE.ag": s_ag, "CFFEX.IF": s_if, "SHFE.rb": s_rb, "DCE.p": s_p, "DCE.m": s_m}
+        # Only mask first 50% of SHFE.au active -> verifies weights strictly use active_masks (zero leakage from inactive bars!)
+        m_map = {k: np.ones(v.n, dtype=bool) for k, v in s_map.items()}
+        m_map["SHFE.au"][100:] = False
+
+        w_map, aud = compute_archive_panel_weights(s_map, m_map)
+        # Active counts in 2023: au=100, ag=200, IF=80, rb=120, p=120, m=120 -> median = 120.0
+        self.assertAlmostEqual(float(aud["median_active_bars_by_year"]["2023"]), 120.0, places=6)
+        self.assertTrue(bool(np.all(w_map["SHFE.au"][100:] == 0.0)))
+        self.assertAlmostEqual(float(w_map["SHFE.ag"][0]), 0.50 * (120.0 / 200.0), places=6)
+        self.assertAlmostEqual(float(w_map["CFFEX.IF"][0]), 0.50 * (120.0 / 80.0), places=6)
+        self.assertAlmostEqual(float(w_map["DCE.p"][0]), 0.65 * 1.0, places=6)
+        self.assertAlmostEqual(float(w_map["DCE.m"][0]), 1.00 * 1.0, places=6)
+        # Equalized annual mass: SHFE.ag (200 bars * 0.30 = 60.0) == CFFEX.IF (80 bars * 0.75 = 60.0)!
+        self.assertAlmostEqual(float(np.sum(w_map["SHFE.ag"])), float(np.sum(w_map["CFFEX.IF"])), places=6)
+
+        folds = build_annual_walk_forward_folds(2016, 2024, first_val_year=2020, is_shanghai_wall_clock=True, embargo_bars=24, tf_seconds=3600)
+        self.assertEqual(len(folds), 5)
+        self.assertEqual([f.val_start_ts for f in folds], [_wts(y, 1, 1, 0, 0) for y in range(2020, 2025)])
+        self.assertTrue(all(f.train_end_ts == f.val_start_ts - 24 * 3600 for f in folds))
+
+    def test_42_v585_contract_execution_audit_zero_stitch_and_czce_suffix(self) -> None:
+        """[v5.8.5]: Contract audit resolves CZCE `__year` dirs, backfills pre-listing warmup, & never leaks +20% roll gap."""
+        import pandas as pd
+
+        # Fit a tiny valid frozen bundle on synthetic 60m data
+        s_tr = {
+            "CZCE.OI": _make_synthetic_series(n=900, tf="60m", code="CZCE.OI", seed=4201, start_ts=_wts(2024, 1, 2, 9, 0)),
+            "DCE.p": _make_synthetic_series(n=900, tf="60m", code="DCE.p", seed=4202, start_ts=_wts(2024, 1, 2, 9, 0)),
+        }
+        _, bundle = run_step_a_2025_on_series_dict(
+            s_tr, timeframe="60m", include_families=("A", "B", "C"), backend="logistic",
+            train_start_year=2024, train_end_year=2024, n_folds=2, target_coverage=0.30,
+        )
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            # 1) Create index series spanning late 2015 -> early 2016 (800 bars ending 2016-01-10) for pre-listing warmup backfill
+            idx_s = _make_synthetic_series(
+                n=800, tf="60m", code="CZCE.OI", seed=4203,
+                start_ts=_wts(2016, 1, 10, 9, 0) - 800 * 3600, base_price=6000.0,
+            )
+            sb_dir = root / "session_bars" / "futures_index" / "CZCE_OI"
+            sb_dir.mkdir(parents=True)
+            pd.DataFrame({
+                "datetime": (idx_s.open_ts - SHANGHAI_UTC_OFFSET_SEC) * 10**9,
+                "open_ts": idx_s.open_ts - SHANGHAI_UTC_OFFSET_SEC,
+                "close_ts": idx_s.close_ts - SHANGHAI_UTC_OFFSET_SEC,
+                "bar_minutes": np.full(idx_s.n, 60, dtype=np.int32),
+                "open": idx_s.open, "high": idx_s.high, "low": idx_s.low, "close": idx_s.close,
+            }).to_parquet(sb_dir / "60m.parquet", index=False)
+
+            # 2) Two consecutive CZCE contracts with a massive +20% roll price gap (6000 vs 7200)
+            c_root = root / "raw_tq" / "futures_contracts" / "CZCE_OI"
+            for cname, suffix, start_dt, base_px, seed_c in [
+                ("CZCE_OI605", "2016", _wts(2016, 1, 4, 9, 0), 6000.0, 4204),
+                ("CZCE_OI609", "2016", _wts(2016, 1, 10, 9, 0), 7200.0, 4205),
+            ]:
+                cdir = c_root / f"{cname}__{suffix}"
+                cdir.mkdir(parents=True)
+                cs = _make_synthetic_series(n=260, tf="60m", code="CZCE.OI", seed=seed_c, start_ts=start_dt, base_price=base_px, vol=0.004)
+                pd.DataFrame({
+                    "datetime": (cs.open_ts - SHANGHAI_UTC_OFFSET_SEC) * 10**9,
+                    "open": cs.open, "high": cs.high, "low": cs.low, "close": cs.close,
+                }).to_parquet(cdir / "60m.parquet", index=False)
+                (cdir / "_done.json").write_text(json.dumps({
+                    "contract": cname.replace("_", "."), "dom_start": "2016-01-05", "dom_end": "2016-01-25",
+                    "win_start": "2016-01-04", "win_end": "2016-02-10",
+                }), encoding="utf-8")
+
+            # Also add a decadal duplicate CZCE_OI605__2025 to prove suffix matching picks __2016!
+            dup_dir = c_root / "CZCE_OI605__2025"
+            dup_dir.mkdir(parents=True)
+            (dup_dir / "_done.json").write_text(json.dumps({
+                "contract": "CZCE.OI605", "dom_start": "2025-12-12", "dom_end": "2026-04-13",
+                "win_start": "2025-09-13", "win_end": "2026-04-28",
+            }), encoding="utf-8")
+
+            cq_dir = root / "manifests" / "cont_quotes"
+            cq_dir.mkdir(parents=True)
+            cq_rows = [
+                {"date": f"2016-01-{d:02d}T00:00:00", "KQ.m@CZCE.OI": "CZCE.OI605"} for d in range(5, 13)
+            ] + [
+                {"date": f"2016-01-{d:02d}T00:00:00", "KQ.m@CZCE.OI": "CZCE.OI609"} for d in range(13, 20)
+            ]
+            (cq_dir / "CZCE_OI.json").write_text(json.dumps(cq_rows), encoding="utf-8")
+
+            res = run_contract_execution_audit(
+                bundle, root, symbols=["CZCE.OI"], eval_start_date="2016-01-01", eval_end_date="2016-12-31",
+                index_reference_cluster_exp_1t=0.10, index_reference_cluster_wr_1t=0.55,
+            )
+            self.assertEqual(res["segment_stats"]["total_segments"], 2)
+            self.assertEqual(res["segment_stats"]["evaluated_segments"], 2)
+            self.assertEqual(res["segment_stats"]["missing_contract_dirs"], 0)
+            self.assertGreater(res["segment_stats"]["segments_with_index_warmup_backfill"], 0)
+            # Zero-stitching check: with vol=0.004 and barrier 1:1, no individual contract trade can have absurd +50σ roll return!
+            if res["cluster_equal_weighted"]["n_matured"] > 0:
+                self.assertLess(abs(res["cluster_equal_weighted"]["event_expectancy_net_1t_sigma"]), 5.0)
+
+            # 2025 vault lock
+            with self.assertRaises(DataBoundaryViolation):
+                run_contract_execution_audit(bundle, root, symbols=["CZCE.OI"], eval_end_date="2025-06-30")
+
+    def test_43_v585_etf_t1_long_probe_and_mt4_h1_warmup_cap(self) -> None:
+        """[v5.8.5]: ETF T+1 blocks same-day barrier exits & trades long-only; MT4 allow_h1_warmup caps <=600 bars."""
+        import pandas as pd
+
+        # 1) Create synthetic ETF 60m series where Day T bar 0 gets long signal, Day T bar 1 spikes +/-8% (same-day TP&SL),
+        #    and Day T+1 bar 0 stays calm -> T+1 MUST ignore Day T bar 1!
+        s_tr = {
+            "DCE.p": _make_synthetic_series(n=850, tf="60m", code="DCE.p", seed=4301, start_ts=_wts(2024, 1, 2, 9, 0), drift=0.0015),
+            "INE.sc": _make_synthetic_series(n=850, tf="60m", code="INE.sc", seed=4302, start_ts=_wts(2024, 1, 2, 9, 0), drift=0.0015),
+        }
+        _, bundle = run_step_a_2025_on_series_dict(
+            s_tr, timeframe="60m", include_families=("A", "B", "C"), backend="logistic",
+            train_start_year=2024, train_end_year=2024, n_folds=2, target_coverage=0.40,
+        )
+        # Force permissive non-negative thresholds so positive-expectation long bars fire deterministically on ETF
+        bundle_perm = type(bundle)(**{**bundle.__dict__, "tau_abs_a": 0.0, "tau_diff_a": 0.0})
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            etf_b = root / "raw_tq" / "broad_etfs" / "SSE_510300" / "adj_B"
+            etf_n = root / "raw_tq" / "broad_etfs" / "SSE_510300" / "adj_None"
+            etf_b.mkdir(parents=True)
+            etf_n.mkdir(parents=True)
+
+            # Build 220 trading days * 4 bars/day (09:30, 10:30, 13:00, 14:00) -> 880 bars (>600 warmup)
+            o_list, h_list, l_list, c_list, ts_list = [], [], [], [], []
+            px = 4.0
+            rng = np.random.default_rng(4303)
+            d0 = dt.date(2022, 1, 4)
+            for d_i in range(220):
+                cur_d = d0 + dt.timedelta(days=d_i)
+                for hh, mm in ((9, 30), (10, 30), (13, 0), (14, 0)):
+                    ts_bj = _wts(cur_d.year, cur_d.month, cur_d.day, hh, mm)
+                    ret = float(rng.normal(0.0005, 0.004))
+                    op = px
+                    cl = px * float(np.exp(ret))
+                    hi = max(op, cl) * (1.0 + 0.003)
+                    lo = min(op, cl) * (1.0 - 0.003)
+                    # Inject extreme same-day intraday spike on bar 1 (10:30) of late eval days
+                    if d_i >= 180 and hh == 10:
+                        hi = op * 1.12
+                        lo = op * 0.88
+                    ts_list.append(ts_bj)
+                    o_list.append(op); h_list.append(hi); l_list.append(lo); c_list.append(cl)
+                    px = cl
+            dt_ns = (np.array(ts_list, dtype=np.int64) - SHANGHAI_UTC_OFFSET_SEC) * 10**9
+            df_b = pd.DataFrame({"datetime": dt_ns, "open": o_list, "high": h_list, "low": l_list, "close": c_list})
+            df_n = pd.DataFrame({"datetime": dt_ns, "open": np.array(o_list) * 0.5, "high": np.array(h_list) * 0.5,
+                                 "low": np.array(l_list) * 0.5, "close": np.array(c_list) * 0.5})
+            df_b.to_parquet(etf_b / "60m.parquet", index=False)
+            df_n.to_parquet(etf_n / "60m.parquet", index=False)
+
+            probe = run_etf_t1_long_transfer_probe(
+                bundle_perm, root, etf_symbols=["SSE.510300"], eval_start_date="2022-07-01", eval_end_date="2022-12-31"
+            )
+            diag = probe["by_etf_diagnostics"]["SSE.510300"]
+            self.assertGreater(diag["n_first_trigger_t1_trades"], 0)
+            self.assertGreater(diag["t1_locked_same_day_barrier_touches"], 0)
+
+            # 2) MT4 allow_h1_warmup cap <= 600 bars on 2021-01-01 start even when warmup_bars=700 requested
+            db_p = root / "mt4_cap.sqlite3"
+            con = sqlite3.connect(db_p)
+            con.execute(
+                "CREATE TABLE canonical_bars (symbol TEXT, timeframe TEXT, bar_time_server_epoch INTEGER, "
+                "open REAL, high REAL, low REAL, close REAL, is_closed INTEGER)"
+            )
+            s_mt4 = _make_synthetic_series(n=1000, tf="240m", code="XAUUSD", seed=4304, start_ts=MT4_2021_START_UTC - 750 * 14400, base_price=1900.0)
+            con.executemany(
+                "INSERT INTO canonical_bars VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
+                [("XAUUSD", "H4", int(s_mt4.open_ts[i]), float(s_mt4.open[i]), float(s_mt4.high[i]),
+                  float(s_mt4.low[i]), float(s_mt4.close[i])) for i in range(s_mt4.n)],
+            )
+            con.commit()
+            con.close()
+            ser_cap = load_mt4_sqlite_series(
+                db_p, "XAUUSD", "240m", eval_start_ts=MT4_2021_START_UTC, eval_end_ts=MT4_2023_START_UTC,
+                warmup_bars=700, allow_h1_warmup=True,
+            )
+            self.assertEqual(int(np.sum(~ser_cap.eval_window_mask)), 600)
 
 
 if __name__ == "__main__":

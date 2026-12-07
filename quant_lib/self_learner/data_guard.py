@@ -25,6 +25,7 @@ import sqlite3
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -45,6 +46,7 @@ COST_TABLE_PATH = (
 DESIGN_2025_START_TS = int(epoch_shanghai_wall_clock("2025-01-01 00:00:00"))
 DESIGN_2026_START_TS = int(epoch_shanghai_wall_clock("2026-01-01 00:00:00"))
 DESIGN_2027_START_TS = int(epoch_shanghai_wall_clock("2027-01-01 00:00:00"))
+SHANGHAI_UTC_OFFSET_SEC: int = 8 * 3600
 MAX_WARMUP_BARS: int = 700
 MT4_H2_MAX_WARMUP_BARS: int = 600
 
@@ -56,7 +58,7 @@ MT4_2025H2_START_UTC = int(dt.datetime(2025, 7, 1, 0, 0, 0, tzinfo=dt.timezone.u
 MT4_2026_START_UTC = int(dt.datetime(2026, 1, 1, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
 MT4_FORBIDDEN_TRAIN_SYMBOLS: frozenset[str] = frozenset({"USDCNH"})
 
-# Full MA pool restored across all timeframes under ZPJ-authorized Read-Only Warmup Prefix (v5.5 + v5.7.1 240m)
+# Full MA pool restored across all timeframes under ZPJ-authorized Read-Only Warmup Prefix (v5.5 + v5.7.1 240m + v5.8.5 120m/1d)
 FULL_MA_POOL: tuple[int, ...] = (3, 5, 10, 20, 35, 60, 120, 168, 300, 600)
 MA_POOLS_BY_TF: dict[str, tuple[int, ...]] = {
     "5m": FULL_MA_POOL,
@@ -64,12 +66,18 @@ MA_POOLS_BY_TF: dict[str, tuple[int, ...]] = {
     "15m": FULL_MA_POOL,
     "30m": FULL_MA_POOL,
     "60m": FULL_MA_POOL,
+    "120m": FULL_MA_POOL,
     "240m": FULL_MA_POOL,
+    "1d": FULL_MA_POOL,
 }
 
+# Timeframes stored as true equal-trading-minute bars in `tq-pro-archive/session_bars/futures_index/`.
+SESSION_BAR_TFS: frozenset[str] = frozenset({"10m", "30m", "60m", "120m", "240m"})
+
 # Order-time-known domestic futures night closes (minutes since 00:00 Shanghai wall clock).
-# None = day-only instrument. Unregistered symbols degrade cleanly to (inf, 0) in D-75 helper (v5.6).
+# None = day-only instrument. Covers all 37 instruments in `tq-pro-archive` (v5.8.5).
 NIGHT_CLOSE_MINUTES: dict[str, int | None] = {
+    # Active 15 + au/ag
     "DCE.p": 23 * 60,
     "CZCE.OI": 23 * 60,
     "CZCE.SA": 23 * 60,
@@ -82,13 +90,139 @@ NIGHT_CLOSE_MINUTES: dict[str, int | None] = {
     "SHFE.ni": 1 * 60,
     "SHFE.sn": 1 * 60,
     "INE.sc": 2 * 60 + 30,
+    "SHFE.au": 2 * 60 + 30,
+    "SHFE.ag": 2 * 60 + 30,
     "CFFEX.IM": None,
     "DCE.lh": None,
     "GFEX.lc": None,
+    # Expanded 20 instruments from `tq-pro-archive` (empirically verified against 2024-2026 bars)
+    "SHFE.cu": 1 * 60,
+    "SHFE.al": 1 * 60,
+    "SHFE.rb": 23 * 60,
+    "SHFE.hc": 23 * 60,
+    "DCE.i": 23 * 60,
+    "DCE.m": 23 * 60,
+    "DCE.c": 23 * 60,
+    "DCE.eg": 23 * 60,
+    "DCE.jd": None,
+    "CZCE.MA": 23 * 60,
+    "CZCE.TA": 23 * 60,
+    "CZCE.FG": 23 * 60,
+    "CZCE.SR": 23 * 60,
+    "CZCE.CF": 23 * 60,
+    "CZCE.AP": None,
+    "CZCE.CJ": None,
+    "CFFEX.IF": None,
+    "CFFEX.IC": None,
+    "CFFEX.T": None,
+    "CFFEX.TL": None,
 }
 
-# Equity index futures (CFFEX) trade continuously 09:30-11:30 with NO 10:15-10:30 morning halt.
-NO_MORNING_1015_BREAK_CODES: set[str] = {"CFFEX.IM", "CFFEX.IF", "CFFEX.IH", "CFFEX.IC"}
+# Equity index & treasury bond futures (CFFEX) trade continuously through morning with NO 10:15-10:30 halt.
+NO_MORNING_1015_BREAK_CODES: set[str] = {
+    "CFFEX.IM",
+    "CFFEX.IF",
+    "CFFEX.IH",
+    "CFFEX.IC",
+    "CFFEX.T",
+    "CFFEX.TL",
+}
+
+# Treasury bond futures close afternoon at 15:15 Shanghai wall clock (not 15:00).
+BOND_1515_CLOSE_CODES: frozenset[str] = frozenset({"CFFEX.T", "CFFEX.TL", "CFFEX.TF", "CFFEX.TS"})
+
+# Sector map for the 22 expanded `tq-pro-archive` instruments beyond `core_v1.SECTOR_MAP` (v5.8.5).
+ARCHIVE_SECTOR_MAP: dict[str, str] = {
+    "SHFE.au": "Precious_Metals",
+    "SHFE.ag": "Precious_Metals",
+    "SHFE.cu": "Metals_NewEnergy",
+    "SHFE.al": "Metals_NewEnergy",
+    "SHFE.rb": "Ferrous",
+    "SHFE.hc": "Ferrous",
+    "DCE.i": "Ferrous",
+    "DCE.eg": "Energy_Chem",
+    "CZCE.MA": "Energy_Chem",
+    "CZCE.TA": "Energy_Chem",
+    "CZCE.FG": "Energy_Chem",
+    "DCE.m": "Oils_Agri",
+    "DCE.c": "Oils_Agri",
+    "DCE.jd": "Oils_Agri",
+    "CZCE.SR": "Oils_Agri",
+    "CZCE.CF": "Oils_Agri",
+    "CZCE.AP": "Oils_Agri",
+    "CZCE.CJ": "Oils_Agri",
+    "CFFEX.IF": "Equity_Index",
+    "CFFEX.IC": "Equity_Index",
+    "CFFEX.T": "Treasury_Bond",
+    "CFFEX.TL": "Treasury_Bond",
+}
+
+# Expanded domestic contract specs for the 22 `tq-pro-archive` symbols absent from `cost_table.json`.
+# Exchange statutory tick is empirically verified on 1m real contracts; fee_ticks are conservative
+# estimates flagged `is_heuristic_cost=True` per Constitution Iron Rule 2 ("未量准标暂估").
+# Tuple: (cn_name, tick, sector, fee_intraday_ticks, fee_overnight_ticks)
+ARCHIVE_DOMESTIC_SPECS: dict[str, tuple[str, float, str, float, float]] = {
+    "SHFE.au": ("沪金", 0.02, "Precious_Metals", 0.50, 1.00),
+    "SHFE.ag": ("沪银", 1.0, "Precious_Metals", 1.20, 1.20),
+    "SHFE.cu": ("沪铜", 10.0, "Metals_NewEnergy", 1.00, 1.00),
+    "SHFE.al": ("沪铝", 5.0, "Metals_NewEnergy", 0.30, 0.30),
+    "SHFE.rb": ("螺纹钢", 1.0, "Ferrous", 0.80, 0.80),
+    "SHFE.hc": ("热轧卷板", 1.0, "Ferrous", 0.80, 0.80),
+    "DCE.i": ("铁矿石", 0.5, "Ferrous", 0.40, 0.40),
+    "DCE.eg": ("乙二醇", 1.0, "Energy_Chem", 0.60, 0.60),
+    "CZCE.MA": ("甲醇", 1.0, "Energy_Chem", 0.60, 0.60),
+    "CZCE.TA": ("PTA", 2.0, "Energy_Chem", 0.60, 0.60),
+    "CZCE.FG": ("玻璃", 1.0, "Energy_Chem", 0.60, 0.60),
+    "DCE.m": ("豆粕", 1.0, "Oils_Agri", 0.30, 0.30),
+    "DCE.c": ("玉米", 1.0, "Oils_Agri", 0.30, 0.30),
+    "DCE.jd": ("鸡蛋", 1.0, "Oils_Agri", 1.10, 1.10),
+    "CZCE.SR": ("白糖", 1.0, "Oils_Agri", 0.60, 0.60),
+    "CZCE.CF": ("棉花", 5.0, "Oils_Agri", 0.20, 0.36),
+    "CZCE.AP": ("苹果", 1.0, "Oils_Agri", 2.50, 1.00),
+    "CZCE.CJ": ("红枣", 5.0, "Oils_Agri", 0.30, 0.30),
+    "CFFEX.IF": ("沪深300股指", 0.2, "Equity_Index", 5.60, 1.05),
+    "CFFEX.IC": ("中证500股指", 0.2, "Equity_Index", 8.30, 1.50),
+    "CFFEX.T": ("10年国债", 0.005, "Treasury_Bond", 0.15, 0.15),
+    "CFFEX.TL": ("30年国债", 0.01, "Treasury_Bond", 0.10, 0.10),
+}
+
+# Split v2 three-tier universe partitioning for `tq-pro-archive` (28 core + 6 holdout + 3 probes = 37).
+ARCHIVE_CORE_28: tuple[str, ...] = (
+    # 23 full-span (2016-2026) mature instruments (excluding DCE.jd)
+    "SHFE.au", "SHFE.ag", "SHFE.cu", "SHFE.al", "SHFE.ni", "SHFE.sn",
+    "CZCE.OI", "CZCE.MA", "CZCE.TA", "CZCE.FG", "CZCE.SR", "CZCE.CF",
+    "DCE.jm", "DCE.p", "DCE.i", "DCE.m", "SHFE.rb", "SHFE.hc", "SHFE.ru",
+    "DCE.c", "CFFEX.T", "CFFEX.IF", "CFFEX.IC",
+    # 5 mature 2018-2021 listings
+    "INE.sc", "SHFE.sp", "DCE.eg", "CZCE.SA", "DCE.lh",
+)
+# Desensitized domestic training pool (25 symbols): excludes SHFE.au, SHFE.ag, INE.sc
+# for zero-macro-leakage cross-market testing against MT4 XAUUSD / OILUSD (2021-2024).
+ARCHIVE_CORE_EX_GOLD_OIL_25: tuple[str, ...] = tuple(
+    c for c in ARCHIVE_CORE_28 if c not in ("SHFE.au", "SHFE.ag", "INE.sc")
+)
+ARCHIVE_GOLD_SILVER_2: tuple[str, ...] = ("SHFE.au", "SHFE.ag")
+ARCHIVE_NEW_LISTINGS_HOLDOUT_6: tuple[str, ...] = (
+    "CFFEX.IM", "CFFEX.TL", "SHFE.ao", "GFEX.lc", "SHFE.br", "CZCE.SH",
+)
+ARCHIVE_STRESS_PROBES_3: tuple[str, ...] = (
+    "DCE.jd", "CZCE.AP", "CZCE.CJ",
+)
+ARCHIVE_BROAD_ETFS_6: tuple[str, ...] = (
+    "SSE.510050", "SSE.510300", "SSE.510500", "SSE.512100", "SZSE.159915", "SSE.588000",
+)
+
+# Level-1 correlated-cluster discount weights (`w_corr`, D-79+). Unlisted symbols default to 1.00.
+ARCHIVE_CORR_CLUSTER_WEIGHTS: dict[str, float] = {
+    "SHFE.au": 0.50,
+    "SHFE.ag": 0.50,
+    "SHFE.rb": 0.50,
+    "SHFE.hc": 0.50,
+    "CFFEX.IF": 0.50,
+    "CFFEX.IC": 0.50,
+    "DCE.p": 0.65,
+    "CZCE.OI": 0.65,
+}
 
 
 class DataBoundaryViolation(RuntimeError):
@@ -241,7 +375,7 @@ def normalize_code(symbol: str) -> str:
         exch = m.group(1).upper()
         prod = m.group(2)
         for cand in (f"{exch}.{prod}", f"{exch}.{prod.lower()}", f"{exch}.{prod.upper()}"):
-            if cand in SECTOR_MAP:
+            if cand in SECTOR_MAP or cand in ARCHIVE_SECTOR_MAP:
                 return cand
         return f"{exch}.{prod}"
     return clean
@@ -259,9 +393,15 @@ def _safe_symbol_sector(
     clean = normalize_code(code)
     if clean in SECTOR_MAP:
         return SECTOR_MAP[clean]
+    if clean in ARCHIVE_SECTOR_MAP:
+        return ARCHIVE_SECTOR_MAP[clean]
     m = re.match(r"^([A-Za-z]+\.[A-Za-z]+)\d+$", clean)
-    if m and m.group(1) in SECTOR_MAP:
-        return SECTOR_MAP[m.group(1)]
+    if m:
+        base = m.group(1)
+        if base in SECTOR_MAP:
+            return SECTOR_MAP[base]
+        if base in ARCHIVE_SECTOR_MAP:
+            return ARCHIVE_SECTOR_MAP[base]
     return fallback
 
 
@@ -295,11 +435,23 @@ def get_or_build_cost_spec(
     default_fee_ticks: float = 1.0,
     default_sector: str | None = None,
 ) -> InstrumentCostSpec:
-    """Resolve cost spec from `cost_specs` or construct a conservative fallback for unseen symbols."""
+    """Resolve cost spec from `cost_specs` (verified 15-symbol table) -> `ARCHIVE_DOMESTIC_SPECS`
+    (verified exchange tick + conservative heuristic fee for expanded 22 symbols) -> fallback."""
     code = normalize_code(symbol)
     specs = cost_specs if cost_specs is not None else load_cost_specs()
     if code in specs:
         return specs[code]
+    if code in ARCHIVE_DOMESTIC_SPECS and default_tick is None:
+        cn_name, a_tick, a_sec, a_fee_in, a_fee_ov = ARCHIVE_DOMESTIC_SPECS[code]
+        return InstrumentCostSpec(
+            code=code,
+            name=cn_name,
+            tick=float(a_tick),
+            sector=str(default_sector or a_sec),
+            fee_intraday_ticks=float(a_fee_in),
+            fee_overnight_ticks=float(a_fee_ov),
+            is_heuristic_cost=True,
+        )
     if default_tick is not None:
         tick = float(default_tick)
     else:
@@ -315,6 +467,7 @@ def get_or_build_cost_spec(
         sector=sec,
         fee_intraday_ticks=float(default_fee_ticks),
         fee_overnight_ticks=float(default_fee_ticks),
+        is_heuristic_cost=True,
     )
 
 
@@ -358,8 +511,10 @@ def _is_new_settlement_day(prev_open_ts: int, curr_open_ts: int, *, is_24x7: boo
         return True
     prev_day = _day_start_wall_ts(int(prev_open_ts))
     prev_min = (int(prev_open_ts) - prev_day) / 60.0
-    prev_in_day = (9 * 60.0 <= prev_min < 15 * 60.0)
-    return bool(prev_in_day and int(curr_open_ts) >= prev_day + 15 * 3600)
+    # Covers both standard futures (day close 15:00) and CFFEX treasury bonds (day close 15:15):
+    # no domestic instrument opens between 15:15 and 21:00.
+    prev_in_day = (9 * 60.0 <= prev_min < 15 * 60.0 + 15.0)
+    return bool(prev_in_day and int(curr_open_ts) >= prev_day + (15 * 60 + 15) * 60)
 
 
 def detect_limit_lock_dir(
@@ -464,6 +619,7 @@ def clamp_session_close_ts(
 
     night_close = NIGHT_CLOSE_MINUTES[norm_code]
     has_1015_halt = norm_code not in NO_MORNING_1015_BREAK_CODES
+    day_close_min = (15 * 60 + 15) if norm_code in BOND_1515_CLOSE_CODES else (15 * 60)
 
     for i in range(n):
         ot = int(open_ts[i])
@@ -472,20 +628,20 @@ def clamp_session_close_ts(
         cap: int | None = None
 
         if 9 * 60.0 <= open_min < 11 * 60.0 + 30.0:
-            # v5.8.4 Patch 4.1: Domestic 240m bar opening in morning session spans across lunch up to 15:00 close.
+            # v5.8.4 Patch 4.1: Domestic 240m bar opening in morning session spans across lunch up to day close.
             if tf_seconds >= 14400:
-                next_lim = int(open_ts[i + 1]) if (i + 1 < n) else (day_start + (15 * 60) * 60)
-                if next_lim >= day_start + (15 * 60) * 60:
-                    close_ts[i] = day_start + (15 * 60) * 60
-                cap = day_start + (15 * 60) * 60
+                next_lim = int(open_ts[i + 1]) if (i + 1 < n) else (day_start + day_close_min * 60)
+                if next_lim >= day_start + day_close_min * 60:
+                    close_ts[i] = day_start + day_close_min * 60
+                cap = day_start + day_close_min * 60
             else:
                 cap = day_start + (11 * 60 + 30) * 60
             # Commodity <=30m bar opening before 10:15 cannot run past the 10:15 morning halt.
             # Note: Tianqin 60m bar opening at 10:00 spans 10:00-10:15 + 10:30-11:00 -> closes at 11:00.
             if has_1015_halt and tf_seconds <= 1800 and open_min < 10 * 60.0 + 15.0:
                 cap = min(cap, day_start + (10 * 60 + 15) * 60)
-        elif 13 * 60.0 <= open_min < 15 * 60.0:
-            cap = day_start + (15 * 60) * 60
+        elif 13 * 60.0 <= open_min < float(day_close_min):
+            cap = day_start + day_close_min * 60
         elif night_close is not None:
             if night_close >= 21 * 60:
                 if 21 * 60.0 <= open_min < float(night_close):
@@ -511,11 +667,12 @@ def build_ohlc_series_from_arrays(
     close_p: np.ndarray,
     cost_spec: InstrumentCostSpec,
     *,
+    close_ts: np.ndarray | None = None,
     is_24x7: bool = False,
     has_price_limits: bool = True,
     eval_window_mask: np.ndarray | None = None,
 ) -> OHLCVSeries:
-    """Construct validated OHLCVSeries (rejects NaN/Inf, session-clamps close_ts, signed limit locks)."""
+    """Construct validated OHLCVSeries (rejects NaN/Inf, preserves exact `close_ts` if supplied or session-clamps)."""
     tf_sec = TF_SECONDS[timeframe]
     o_ts = np.asarray(open_ts, dtype=np.int64)
     o = np.asarray(open_p, dtype=np.float64)
@@ -547,7 +704,17 @@ def build_ohlc_series_from_arrays(
             raise ValueError("eval_window_mask must have identical shape to OHLC arrays")
 
     code = normalize_code(symbol)
-    close_ts = clamp_session_close_ts(o_ts, tf_sec, code, is_24x7=is_24x7)
+    if close_ts is not None:
+        c_ts = np.asarray(close_ts, dtype=np.int64)
+        if c_ts.shape != o_ts.shape:
+            raise ValueError("close_ts must have identical shape to open_ts")
+        if o.size > 0:
+            if np.any(c_ts <= o_ts):
+                raise ValueError("Every bar must satisfy close_ts > open_ts")
+            if o.size > 1 and np.any(c_ts[:-1] > o_ts[1:]):
+                raise ValueError("Bars overlap: close_ts[:-1] > open_ts[1:]")
+    else:
+        c_ts = clamp_session_close_ts(o_ts, tf_sec, code, is_24x7=is_24x7)
     lock_dir = detect_limit_lock_dir(
         o_ts, o, h, l, c, cost_spec.tick, is_24x7=is_24x7, has_price_limits=has_price_limits
     )
@@ -557,7 +724,7 @@ def build_ohlc_series_from_arrays(
         timeframe=timeframe,
         tf_seconds=tf_sec,
         open_ts=o_ts,
-        close_ts=close_ts,
+        close_ts=c_ts,
         open=o,
         high=h,
         low=l,
@@ -837,8 +1004,14 @@ def load_external_ohlc_series(
     t_ser = df[t_col]
     if np.issubdtype(t_ser.dtype, np.number):
         raw_ts = t_ser.to_numpy(dtype=np.int64)
-        if raw_ts.size > 0 and int(raw_ts[0]) > 10_000_000_000:
-            raw_ts = raw_ts // 1000
+        if raw_ts.size > 0:
+            v0 = abs(int(raw_ts[0]))
+            if v0 >= 10**15:
+                raw_ts = raw_ts // 1_000_000_000
+            elif v0 >= 10**12:
+                raw_ts = raw_ts // 1_000_000
+            elif v0 >= 10**10:
+                raw_ts = raw_ts // 1_000
     else:
         raw_ts = (pd.to_datetime(t_ser, utc=True).astype("int64") // 10**9).to_numpy(dtype=np.int64)
 
@@ -911,6 +1084,7 @@ MT4_TF_ALIAS: dict[str, str] = {
     "15m": "M15",
     "30m": "M30",
     "60m": "H1",
+    "120m": "120m",
     "240m": "H4",
     "1d": "D1",
 }
@@ -984,9 +1158,11 @@ def load_mt4_sqlite_series(
     if not allow_h1_warmup and (eval_start_ts is None or int(eval_start_ts) >= MT4_2021_START_UTC):
         sql_min_ts = MT4_2021_START_UTC
 
-    # D-69 H2 read-only warmup cap (<= 600 bars immediately before 2023-01-01 when evaluating H3+C1)
+    # D-69 read-only warmup cap (<= 600 bars immediately before 2021/2023 start when borrowing from H1/H2)
     eff_wb = wb
     if eval_start_ts is not None and MT4_2023_START_UTC <= int(eval_start_ts) < MT4_2025_START_UTC:
+        eff_wb = min(wb, MT4_H2_MAX_WARMUP_BARS)
+    elif allow_h1_warmup and eval_start_ts is not None and MT4_2021_START_UTC <= int(eval_start_ts) < MT4_2023_START_UTC:
         eff_wb = min(wb, MT4_H2_MAX_WARMUP_BARS)
 
     mt4_tf = MT4_TF_ALIAS.get(timeframe, timeframe)
@@ -1098,6 +1274,7 @@ def compute_bars_and_ts_to_major_break(
         return bars_rem, break_ts
     night_close = NIGHT_CLOSE_MINUTES[norm_code]
     has_1015_halt = norm_code not in NO_MORNING_1015_BREAK_CODES
+    day_close_min = (15 * 60 + 15) if norm_code in BOND_1515_CLOSE_CODES else (15 * 60)
     tf_min = tf_seconds / 60.0
 
     for i in range(n):
@@ -1117,9 +1294,9 @@ def compute_bars_and_ts_to_major_break(
                     rem_min = (11 * 60 + 30) - mins
             else:
                 rem_min = (11 * 60 + 30) - mins
-        elif 13 * 60 <= mins <= 15 * 60:
-            b_ts = day_start + (15 * 60) * 60
-            rem_min = 15 * 60 - mins
+        elif 13 * 60 <= mins <= float(day_close_min):
+            b_ts = day_start + day_close_min * 60
+            rem_min = float(day_close_min) - mins
         elif night_close is not None:
             if night_close >= 21 * 60:
                 if 21 * 60 <= mins <= night_close:
@@ -1237,3 +1414,440 @@ def build_fold_masks(
     )
     val_mask = (entry_close_ts >= fold.val_start_ts) & (entry_close_ts < fold.val_end_ts)
     return train_mask, val_mask
+
+
+def build_annual_walk_forward_folds(
+    train_start_year: int,
+    train_end_year: int,
+    *,
+    first_val_year: int = 2020,
+    is_shanghai_wall_clock: bool = True,
+    embargo_bars: int = 24,
+    tf_seconds: int = 900,
+) -> list[CalendarFold]:
+    """Build exact annual expanding Walk-Forward folds (Split v2 default for 2016-2024: 5 folds 2020..2024).
+
+    Example (`2016..2024`, `first_val_year=2020`):
+      fold 0: train 2016-2019 (purged/embargoed), val 2020
+      fold 1: train 2016-2020, val 2021
+      ...
+      fold 4: train 2016-2023, val 2024
+    """
+    y0 = int(train_start_year)
+    y1 = int(train_end_year)
+    v0 = max(y0 + 1, int(first_val_year))
+    if v0 > y1:
+        raise ValueError(f"Invalid annual WF range: train_start={y0}, first_val={v0}, train_end={y1}")
+
+    def _year_ts(year: int) -> int:
+        if is_shanghai_wall_clock:
+            return int(epoch_shanghai_wall_clock(f"{year}-01-01 00:00:00"))
+        return int(dt.datetime(year, 1, 1, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
+
+    start_ts = _year_ts(y0)
+    embargo_sec = int(embargo_bars * tf_seconds)
+    folds: list[CalendarFold] = []
+    for k, vy in enumerate(range(v0, y1 + 1)):
+        v_start = _year_ts(vy)
+        v_end = _year_ts(vy + 1)
+        t_end = v_start - embargo_sec
+        if t_end <= start_ts:
+            raise ValueError(f"Annual fold {k} (val_year={vy}) train window collapsed after embargo")
+        folds.append(
+            CalendarFold(
+                fold_id=k,
+                train_start_ts=start_ts,
+                train_end_ts=t_end,
+                val_start_ts=v_start,
+                val_end_ts=v_end,
+                embargo_sec=embargo_sec,
+            )
+        )
+    return folds
+
+
+# ---------------------------------------------------------------------------
+# v5.8.5 Read-Only `tq-pro-archive` Parquet Bridge & Two-Level Panel Balance
+# ---------------------------------------------------------------------------
+
+def archive_symbol_dir_name(symbol: str) -> str:
+    """Convert normalized code (`SHFE.rb` / `KQ.i@SHFE.rb` / `SSE.510300`) to archive dir (`SHFE_rb`)."""
+    return normalize_code(symbol).replace(".", "_")
+
+
+def _parse_domestic_cutoff_close_ts(data_cutoff: str | int) -> int:
+    """Parse domestic `data_cutoff` into Shanghai wall-clock epoch seconds (`close_ts <= bound`)."""
+    if isinstance(data_cutoff, (int, np.integer)):
+        return int(data_cutoff)
+    txt = str(data_cutoff).strip()
+    if len(txt) == 10 and txt[4] == "-" and txt[7] == "-":
+        d = dt.date.fromisoformat(txt)
+        return int(dt.datetime(d.year, d.month, d.day, 23, 59, 59, tzinfo=dt.timezone.utc).timestamp()) + 1
+    parsed = dt.datetime.fromisoformat(txt)
+    if parsed.tzinfo is not None:
+        sh_tz = dt.timezone(dt.timedelta(hours=8))
+        parsed_wall = parsed.astimezone(sh_tz).replace(tzinfo=dt.timezone.utc)
+    else:
+        parsed_wall = parsed.replace(tzinfo=dt.timezone.utc)
+    ts_val = int(parsed_wall.timestamp())
+    if parsed_wall.hour == 23 and parsed_wall.minute == 59 and parsed_wall.second == 59:
+        return ts_val + 1
+    return ts_val
+
+
+def aggregate_1m_df_to_session_bars(df_1m: pd.DataFrame, tf_minutes: int) -> pd.DataFrame:
+    """Aggregate UTC-nanosecond `1m` OHLC DataFrame into true equal-trading-minute session bars.
+
+    Bit-for-bit identical bucketing rule to `data-collection-route/tianqin/pro_build_session_bars.py`:
+    splits trading days when adjacent 1m gap >= 4h (14400s) and previous bar is in Shanghai day
+    session [08:00, 16:00], then groups every `tf_minutes` consecutive 1m bars within each trading day.
+    Returns columns: `datetime` (UTC ns), `open_ts` (UTC s), `close_ts` (UTC s), `bar_minutes`,
+    `open`, `high`, `low`, `close`.
+    """
+    m = int(tf_minutes)
+    if m <= 1:
+        raise ValueError(f"tf_minutes must be > 1, got {m}")
+    if df_1m.empty:
+        return pd.DataFrame(columns=["datetime", "open_ts", "close_ts", "bar_minutes", "open", "high", "low", "close"])
+
+    work = df_1m.sort_values("datetime").drop_duplicates(subset=["datetime"], keep="last").reset_index(drop=True)
+    dt_ns = work["datetime"].to_numpy(dtype=np.int64)
+    sec = dt_ns // 1_000_000_000
+    bj_sec = sec + SHANGHAI_UTC_OFFSET_SEC
+    bj_mod_min = (bj_sec % 86400) // 60
+
+    diff_sec = np.diff(sec, prepend=sec[0])
+    prev_mod_min = np.roll(bj_mod_min, 1)
+    prev_mod_min[0] = bj_mod_min[0]
+    is_new_day = (diff_sec >= 14400) & (prev_mod_min >= 480) & (prev_mod_min <= 960)
+    is_new_day[0] = False
+    session_ids = np.cumsum(is_new_day.astype(np.int64))
+
+    _, counts = np.unique(session_ids, return_counts=True)
+    day_starts = np.zeros(len(session_ids), dtype=np.int64)
+    if len(counts) > 1:
+        cum = np.cumsum(counts[:-1])
+        day_starts[cum] = cum
+    day_offsets = np.maximum.accumulate(day_starts)
+    intra_idx = np.arange(len(session_ids), dtype=np.int64) - day_offsets
+    group_key = session_ids * 100000 + (intra_idx // m)
+
+    agg = (
+        work.assign(_g=group_key)
+        .groupby("_g", sort=True)
+        .agg(
+            datetime=("datetime", "first"),
+            last_bar_ns=("datetime", "last"),
+            open=("open", "first"),
+            high=("high", "max"),
+            low=("low", "min"),
+            close=("close", "last"),
+            bar_minutes=("datetime", "count"),
+        )
+        .reset_index(drop=True)
+    )
+    agg["open_ts"] = (agg["datetime"] // 1_000_000_000).astype("int64")
+    agg["close_ts"] = ((agg["last_bar_ns"] // 1_000_000_000) + 60).astype("int64")
+    agg["bar_minutes"] = agg["bar_minutes"].astype("int32")
+    return agg[["datetime", "open_ts", "close_ts", "bar_minutes", "open", "high", "low", "close"]]
+
+
+def resolve_tq_archive_parquet_path(
+    archive_root: Path | str,
+    symbol: str,
+    timeframe: str,
+    *,
+    source: str = "auto",
+) -> tuple[Path, bool]:
+    """Resolve `(parquet_path, is_session_bar)` under `tq-pro-archive` (strictly read-only)."""
+    if source not in ("auto", "session_bars", "raw_tq"):
+        raise ValueError(f"Unsupported archive source '{source}'; expected auto | session_bars | raw_tq")
+    root = Path(archive_root)
+    dir_name = archive_symbol_dir_name(symbol)
+    sb_path = root / "session_bars" / "futures_index" / dir_name / f"{timeframe}.parquet"
+    raw_path = root / "raw_tq" / "futures_index" / dir_name / f"{timeframe}.parquet"
+    if source == "session_bars":
+        if not sb_path.is_file():
+            raise FileNotFoundError(f"session_bars parquet not found: {sb_path}")
+        return sb_path, True
+    if source == "raw_tq":
+        if not raw_path.is_file():
+            raise FileNotFoundError(f"raw_tq parquet not found: {raw_path}")
+        return raw_path, False
+    # source == "auto": prefer `session_bars` for 10m/30m/60m/120m/240m, `raw_tq` for 1m/3m/5m/15m/1d
+    if timeframe in SESSION_BAR_TFS and sb_path.is_file():
+        return sb_path, True
+    if raw_path.is_file():
+        return raw_path, False
+    raise FileNotFoundError(f"Parquet not found for {symbol} {timeframe} under {root}")
+
+
+def load_tq_archive_series(
+    archive_root: Path | str,
+    symbol: str,
+    timeframe: str,
+    *,
+    source: str = "auto",
+    allow_2026: bool = False,
+    frozen_manifest_sha: str | None = None,
+    data_cutoff: str | int | None = None,
+    cost_specs: dict[str, InstrumentCostSpec] | None = None,
+    warmup_bars: int = MAX_WARMUP_BARS,
+    train_start_year: int = 2025,
+    eval_end_year: int | None = None,
+    allow_pre2025_train: bool = False,
+    eval_start_ts: int | None = None,
+    eval_end_ts: int | None = None,
+    has_price_limits: bool = True,
+) -> OHLCVSeries:
+    """Read-only Parquet bridge for `market-data/tq-pro-archive/` (v5.8.5).
+
+    Key invariants:
+    - Converts archive UTC timestamps (`session_bars`: int64 UTC seconds; `raw_tq`: int64 UTC nanoseconds)
+      into Shanghai literal wall-clock epoch seconds (`UTC + 28800`) to stay 100% compatible with
+      `detect_limit_lock_dir`, `compute_bars_and_ts_to_major_break`, and `DESIGN_*_START_TS`.
+    - For `session_bars`, preserves exact synthesized `close_ts + 28800` directly (NEVER clobbered by
+      `clamp_session_close_ts`), keeping cross-lunch/cross-night equal-minute bars intact.
+    - Enforces identical Split v2 / Iron Rule 8 vault boundary locks, `data_cutoff` physical slicing,
+      and read-only warmup prefix isolation (`eval_window_mask=False`) as `load_guarded_series`.
+    """
+    if allow_2026 and not (frozen_manifest_sha and len(str(frozen_manifest_sha).strip()) >= 8):
+        raise DataBoundaryViolation(
+            "2026 exam access denied: `allow_2026=True` requires a valid frozen Step A manifest SHA."
+        )
+    wb = int(warmup_bars)
+    if wb < 0 or wb > MAX_WARMUP_BARS:
+        raise DataBoundaryViolation(f"warmup_bars must be in [0, {MAX_WARMUP_BARS}], got {wb}")
+    tsy = int(train_start_year)
+    if not (2015 <= tsy <= 2025):
+        raise ValueError(f"train_start_year must be in [2015, 2025], got {tsy}")
+    eff_eey = 2025 if eval_end_year is None else int(eval_end_year)
+    if (not allow_2026) and not (tsy <= eff_eey <= 2025):
+        raise DataBoundaryViolation(
+            f"eval_end_year must satisfy train_start_year ({tsy}) <= eval_end_year <= 2025, got {eff_eey}"
+        )
+    if (not allow_2026) and tsy < 2025 and not allow_pre2025_train:
+        raise DataBoundaryViolation(
+            f"train_start_year={tsy} touches pre-2025 data. Pass allow_pre2025_train=True explicitly."
+        )
+
+    code = normalize_code(symbol)
+    spec = get_or_build_cost_spec(code, cost_specs=cost_specs)
+    full_symbol = f"KQ.i@{code}" if not str(symbol).startswith("KQ.") else str(symbol)
+    pq_path, is_session_bar = resolve_tq_archive_parquet_path(archive_root, code, timeframe, source=source)
+
+    req_cols = ["open_ts", "close_ts", "open", "high", "low", "close"] if is_session_bar else ["datetime", "open", "high", "low", "close"]
+    df = pd.read_parquet(pq_path, columns=req_cols)
+    if df.empty:
+        raise DataBoundaryViolation(f"Empty parquet file: {pq_path}")
+
+    if is_session_bar:
+        raw_o_ts = df["open_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
+        raw_c_ts = df["close_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
+    else:
+        dt_vals = df["datetime"].to_numpy(dtype=np.int64)
+        if dt_vals.size > 0 and abs(int(dt_vals[0])) >= 10**15:
+            raw_o_ts = (dt_vals // 1_000_000_000) + SHANGHAI_UTC_OFFSET_SEC
+        elif dt_vals.size > 0 and abs(int(dt_vals[0])) >= 10**12:
+            raw_o_ts = (dt_vals // 1_000_000) + SHANGHAI_UTC_OFFSET_SEC
+        elif dt_vals.size > 0 and abs(int(dt_vals[0])) >= 10**10:
+            raw_o_ts = (dt_vals // 1_000) + SHANGHAI_UTC_OFFSET_SEC
+        else:
+            raw_o_ts = dt_vals + SHANGHAI_UTC_OFFSET_SEC
+        raw_c_ts = None
+
+    o = df["open"].to_numpy(dtype=np.float64)
+    h = df["high"].to_numpy(dtype=np.float64)
+    l = df["low"].to_numpy(dtype=np.float64)
+    c = df["close"].to_numpy(dtype=np.float64)
+
+    # Sort ascending & deduplicate timestamps (keep last) & filter non-finite/non-positive rows
+    order = np.argsort(raw_o_ts, kind="mergesort")
+    raw_o_ts = raw_o_ts[order]
+    o, h, l, c = o[order], h[order], l[order], c[order]
+    if raw_c_ts is not None:
+        raw_c_ts = raw_c_ts[order]
+
+    valid_px = np.isfinite(o) & np.isfinite(h) & np.isfinite(l) & np.isfinite(c) & (o > 0) & (h > 0) & (l > 0) & (c > 0)
+    if not bool(np.all(valid_px)):
+        raw_o_ts, o, h, l, c = raw_o_ts[valid_px], o[valid_px], h[valid_px], l[valid_px], c[valid_px]
+        if raw_c_ts is not None:
+            raw_c_ts = raw_c_ts[valid_px]
+    if raw_o_ts.size > 1:
+        keep_u = np.concatenate([raw_o_ts[:-1] < raw_o_ts[1:], [True]])
+        raw_o_ts, o, h, l, c = raw_o_ts[keep_u], o[keep_u], h[keep_u], l[keep_u], c[keep_u]
+        if raw_c_ts is not None:
+            raw_c_ts = raw_c_ts[keep_u]
+
+    tf_sec = TF_SECONDS[timeframe]
+    if raw_c_ts is None:
+        raw_c_ts = clamp_session_close_ts(raw_o_ts, tf_sec, code, is_24x7=False)
+
+    if allow_2026:
+        win_start_ts = DESIGN_2026_START_TS
+        win_end_ts = DESIGN_2027_START_TS
+    else:
+        win_start_ts = int(epoch_shanghai_wall_clock(f"{tsy}-01-01 00:00:00"))
+        win_end_ts = (
+            DESIGN_2026_START_TS
+            if eff_eey >= 2025
+            else int(epoch_shanghai_wall_clock(f"{eff_eey + 1}-01-01 00:00:00"))
+        )
+
+    if eval_start_ts is not None:
+        win_start_ts = max(win_start_ts, int(eval_start_ts))
+    if eval_end_ts is not None:
+        win_end_ts = min(win_end_ts, int(eval_end_ts))
+    if data_cutoff is not None and str(data_cutoff).strip():
+        cut_ts = _parse_domestic_cutoff_close_ts(data_cutoff)
+        win_end_ts = min(win_end_ts, cut_ts)
+    if win_end_ts <= win_start_ts:
+        raise DataBoundaryViolation(
+            f"Empty archive date window [{win_start_ts}, {win_end_ts}] for {full_symbol} {timeframe}"
+        )
+
+    # Strict bar-CLOSE boundary lock: blocks cross-year / post-cutoff leakage
+    eval_idx = np.where((raw_o_ts >= win_start_ts) & (raw_c_ts <= win_end_ts))[0]
+    if eval_idx.size == 0:
+        raise DataBoundaryViolation(
+            f"No evaluation bars remaining after boundary lock for {full_symbol} {timeframe} in [{win_start_ts}, {win_end_ts}]"
+        )
+
+    first_ev = int(eval_idx[0])
+    last_ev = int(eval_idx[-1])
+    if wb > 0:
+        if allow_2026:
+            # Step B warms strictly from late 2025 (ZERO pre-2025 access!)
+            pre_idx = np.where(
+                (raw_o_ts >= DESIGN_2025_START_TS)
+                & (raw_o_ts < win_start_ts)
+                & (raw_c_ts <= int(raw_o_ts[first_ev]))
+            )[0]
+        else:
+            pre_idx = np.where((raw_o_ts < win_start_ts) & (raw_c_ts <= int(raw_o_ts[first_ev])))[0]
+        pre_idx = pre_idx[-wb:]
+    else:
+        pre_idx = np.empty(0, dtype=np.int64)
+
+    if not allow_2026:
+        first_eval_ts = int(raw_o_ts[first_ev])
+        if (wb > 0 and pre_idx.size < wb) or (first_eval_ts > win_start_ts + 14 * 86400):
+            warnings.warn(
+                f"load_tq_archive_series({code}, {timeframe}, train_start_year={tsy}, eval_end_year={eff_eey}): "
+                f"warmup_bars={int(pre_idx.size)}/{wb}, first_eval_open={format_wall_clock_iso(first_eval_ts)} "
+                "(un-warmed leading bars remain automatically excluded by FeatureFrame.valid_mask).",
+                UserWarning,
+                stacklevel=2,
+            )
+
+    sel_idx = np.concatenate([pre_idx, eval_idx]) if pre_idx.size > 0 else eval_idx
+    o_ts_sl = raw_o_ts[sel_idx].copy()
+    c_ts_sl = raw_c_ts[sel_idx].copy()
+    o_sl = o[sel_idx].copy()
+    h_sl = h[sel_idx].copy()
+    l_sl = l[sel_idx].copy()
+    c_sl = c[sel_idx].copy()
+    ew_mask = np.zeros(sel_idx.size, dtype=bool)
+    ew_mask[pre_idx.size :] = True
+
+    if pre_idx.size > wb:
+        raise DataBoundaryViolation("Warmup prefix exceeded MAX_WARMUP_BARS!")
+    if (not allow_2026) and int(c_ts_sl[-1]) > win_end_ts:
+        raise DataBoundaryViolation(f"Bar close_ts={int(c_ts_sl[-1])} leaked past upper lock ({win_end_ts})!")
+    if (not allow_2026) and int(c_ts_sl[-1]) > DESIGN_2026_START_TS:
+        raise DataBoundaryViolation("2026 bar close leaked past Step A lock!")
+    if allow_2026 and int(o_ts_sl[0]) < DESIGN_2025_START_TS:
+        raise DataBoundaryViolation("Pre-2025 bar leaked into Step B warmup!")
+    if allow_2026 and int(c_ts_sl[-1]) > DESIGN_2027_START_TS:
+        raise DataBoundaryViolation("Post-2026 bar close leaked past Step B 2027 upper lock!")
+    if not np.any(ew_mask):
+        raise DataBoundaryViolation("Empty eval_window_mask after archive boundary lock!")
+
+    return build_ohlc_series_from_arrays(
+        symbol=full_symbol,
+        timeframe=timeframe,
+        open_ts=o_ts_sl,
+        open_p=o_sl,
+        high_p=h_sl,
+        low_p=l_sl,
+        close_p=c_sl,
+        cost_spec=spec,
+        close_ts=c_ts_sl if is_session_bar else None,
+        is_24x7=False,
+        has_price_limits=has_price_limits,
+        eval_window_mask=ew_mask,
+    )
+
+
+def compute_archive_panel_weights(
+    series_by_code: Mapping[str, OHLCVSeries],
+    active_masks_by_code: Mapping[str, np.ndarray],
+    *,
+    corr_weights: Mapping[str, float] = ARCHIVE_CORR_CLUSTER_WEIGHTS,
+    len_clip: tuple[float, float] = (0.4, 2.0),
+) -> tuple[dict[str, np.ndarray], dict[str, Any]]:
+    """Compute Split v2 two-level panel balance weights strictly inside `active_masks_by_code` (zero fold leak!).
+
+    Level 1 (`w_corr`): Correlated-cluster discount (`au/ag=0.50`, `rb/hc=0.50`, `IF/IC=0.50`, `p/OI=0.65`, others `1.00`).
+    Level 2 (`w_len(c, year)`): For each calendar year `y`, scales each active symbol's bars by
+      `clip(median_active_bars(y) / active_bars(c, y), len_clip[0], len_clip[1])`,
+      giving day-only symbols (`IF/IC/T/c`) equal annual training voice as long-night symbols (`au/ag/sc`).
+    """
+    lo_clip, hi_clip = float(len_clip[0]), float(len_clip[1])
+    codes = sorted(series_by_code.keys())
+
+    years_by_code: dict[str, np.ndarray] = {}
+    counts_by_year: dict[int, dict[str, int]] = {}
+    for c in codes:
+        ser = series_by_code[c]
+        m = np.asarray(active_masks_by_code[c], dtype=bool)
+        # Extract calendar year strictly from bar close_ts (wall-clock epoch -> UTC year == Shanghai year)
+        yrs = np.empty(ser.n, dtype=np.int32)
+        yrs.fill(-1)
+        idx_act = np.where(m)[0]
+        if idx_act.size > 0:
+            # Fast vectorized Gregorian year extraction via numpy datetime64[s]
+            act_yrs = (ser.close_ts[idx_act].astype("datetime64[s]").astype("datetime64[Y]").astype(np.int64) + 1970).astype(np.int32)
+            yrs[idx_act] = act_yrs
+            u_yrs, u_cnts = np.unique(act_yrs, return_counts=True)
+            for yy, cnt in zip(u_yrs.tolist(), u_cnts.tolist()):
+                counts_by_year.setdefault(int(yy), {})[c] = int(cnt)
+        years_by_code[c] = yrs
+
+    med_by_year: dict[int, float] = {
+        yy: float(np.median(list(sym_cnts.values())))
+        for yy, sym_cnts in counts_by_year.items()
+        if sym_cnts
+    }
+
+    weights_by_code: dict[str, np.ndarray] = {}
+    audit_by_code: dict[str, dict[str, Any]] = {}
+    for c in codes:
+        ser = series_by_code[c]
+        nc = normalize_code(c)
+        w_corr = float(corr_weights.get(nc, 1.0))
+        w_arr = np.zeros(ser.n, dtype=np.float64)
+        yrs = years_by_code[c]
+        w_len_by_y: dict[str, float] = {}
+        for yy, sym_cnts in sorted(counts_by_year.items()):
+            cnt = sym_cnts.get(c, 0)
+            if cnt <= 0:
+                continue
+            w_len = float(np.clip(med_by_year[yy] / float(cnt), lo_clip, hi_clip))
+            w_arr[yrs == yy] = w_corr * w_len
+            w_len_by_y[str(yy)] = round(w_len, 4)
+        weights_by_code[c] = w_arr
+        m = np.asarray(active_masks_by_code[c], dtype=bool)
+        audit_by_code[c] = {
+            "w_corr": w_corr,
+            "active_bars": int(np.sum(m)),
+            "effective_bar_mass": round(float(np.sum(w_arr[m])), 2) if np.any(m) else 0.0,
+            "w_len_by_year": w_len_by_y,
+        }
+
+    audit = {
+        "len_clip": [lo_clip, hi_clip],
+        "median_active_bars_by_year": {str(y): round(v, 1) for y, v in sorted(med_by_year.items())},
+        "by_symbol": audit_by_code,
+    }
+    return weights_by_code, audit

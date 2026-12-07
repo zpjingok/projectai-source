@@ -192,6 +192,7 @@ def validate(args, port, live):
 def run(args):
     port = int(option_value(args, '--port', os.environ.get('RESEARCH_UI_PORT', '8780')))
     live = os.environ.get('NO_LIVE_SERVICES') != '1'
+    open_browser = os.environ.get('NO_OPEN_BROWSER') != '1'
     validate(args, port, live)
     runtime = ROOT / 'runtime/state'; runtime.mkdir(parents=True, exist_ok=True)
     logs = ROOT / 'runtime/logs'; logs.mkdir(parents=True, exist_ok=True)
@@ -234,7 +235,8 @@ def run(args):
                 owners = listeners(port)
                 if owners == {web.pid}:
                     print(f'研究台已启动: http://127.0.0.1:{port}', flush=True)
-                    subprocess.Popen(['open', f'http://127.0.0.1:{port}'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if open_browser:
+                        subprocess.Popen(['open', f'http://127.0.0.1:{port}'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     break
                 if owners:
                     raise RuntimeError(f'端口 {port} 被其他进程占用，未打开浏览器。')

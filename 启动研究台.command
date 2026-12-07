@@ -7,4 +7,5 @@ if [[ ! -x "$PYTHON" ]]; then
   echo "Project Python 3.12 is missing: $PYTHON" >&2
   exit 2
 fi
+export NO_OPEN_BROWSER="${NO_OPEN_BROWSER:-1}"
 exec "$PYTHON" "$PROJECT_ROOT/research-ui/scripts/workbench_lifecycle.py" "$@"

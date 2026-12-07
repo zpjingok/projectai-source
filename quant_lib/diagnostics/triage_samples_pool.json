@@ -1,7 +1,7 @@
 {
   "schema": "triage_samples_pool/v1",
   "description": "跨族统一日常样本与信号暂存收件池（D-77 / D-81）。用于日常看盘暂存好样本漏单、影子/预备役不合适信号及疑似代码 Bug；按 family/issue_type 攒簇达标（>=10~15 条或 L2 集中失血）后再统一立项研究，严禁 N=1~2 个例打补丁。",
-  "updated_at": "2026-12-04 01:34:01+08:00",
+  "updated_at": "2026-12-06T17:53:18.575530Z",
   "cluster_ready_threshold": 10,
   "issue_types": [
     "false_entry",
@@ -4080,6 +4080,251 @@
       "created_at": "2026-12-03T15:09:09.059340Z",
       "updated_at": "2026-12-03T15:09:09.059340Z",
       "raw_family": "厂形"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@INE.sc:10m:1796418600:1796428800",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "10m",
+      "direction": "",
+      "signal_time": "1796418600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-04 21:10 ~ 2026-12-05 00:00",
+      "window_start": "2026-12-04T21:10:00+08:00",
+      "window_end": "2026-12-05T00:00:00+08:00",
+      "window_start_ts_utc": 1796389800,
+      "window_end_ts_utc": 1796400000,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796418600,
+            "dt": "2026-12-04 21:10",
+            "price": 589.1
+          },
+          "end": {
+            "time": 1796428800,
+            "dt": "2026-12-05 00:00",
+            "price": 576.54
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@INE.sc:10m:eb4a68f0f3e1df202273",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0120.json",
+      "bars_sha12": "536335833739",
+      "bars_count": 732,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-12-04 21:10~2026-12-05 00:00)",
+      "status": "pending",
+      "id": "TRG-0120",
+      "dedup_key": "temp_markup|KQ.i@INE.sc|10m|1796418600|1796428800|10",
+      "created_at": "2026-12-06T17:50:16.821189Z",
+      "updated_at": "2026-12-06T17:50:16.821189Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@INE.sc:10m:1796418000:1796436600",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "10m",
+      "direction": "",
+      "signal_time": "1796418000",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-04 21:00 ~ 2026-12-05 02:10",
+      "window_start": "2026-12-04T21:00:00+08:00",
+      "window_end": "2026-12-05T02:10:00+08:00",
+      "window_start_ts_utc": 1796389200,
+      "window_end_ts_utc": 1796407800,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796418000,
+            "dt": "2026-12-04 21:00",
+            "price": 590.8199999999999
+          },
+          "end": {
+            "time": 1796436600,
+            "dt": "2026-12-05 02:10",
+            "price": 579.0799999999996
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@INE.sc:10m:eb4a68f0f3e1df202273",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0121.json",
+      "bars_sha12": "61f4bb32a597",
+      "bars_count": 733,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-12-04 21:00~2026-12-05 02:10)",
+      "status": "pending",
+      "id": "TRG-0121",
+      "dedup_key": "temp_markup|KQ.i@INE.sc|10m|1796418000|1796436600|20",
+      "created_at": "2026-12-06T17:50:28.999866Z",
+      "updated_at": "2026-12-06T17:50:28.999866Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@INE.sc:10m:1796332200:1796350200",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "10m",
+      "direction": "",
+      "signal_time": "1796332200",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-03 21:10 ~ 2026-12-04 02:10",
+      "window_start": "2026-12-03T21:10:00+08:00",
+      "window_end": "2026-12-04T02:10:00+08:00",
+      "window_start_ts_utc": 1796303400,
+      "window_end_ts_utc": 1796321400,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796332200,
+            "dt": "2026-12-03 21:10",
+            "price": 607.5899999999996
+          },
+          "end": {
+            "time": 1796350200,
+            "dt": "2026-12-04 02:10",
+            "price": 599.9749999999997
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@INE.sc:10m:eb4a68f0f3e1df202273",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0122.json",
+      "bars_sha12": "4eb6b7949385",
+      "bars_count": 788,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-12-03 21:10~2026-12-04 02:10)",
+      "status": "pending",
+      "id": "TRG-0122",
+      "dedup_key": "temp_markup|KQ.i@INE.sc|10m|1796332200|1796350200|20",
+      "created_at": "2026-12-06T17:51:00.327413Z",
+      "updated_at": "2026-12-06T17:51:00.327413Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@INE.sc:10m:1796332800:1796340600",
+      "symbol": "KQ.i@INE.sc",
+      "timeframe": "10m",
+      "direction": "",
+      "signal_time": "1796332800",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-03 21:20 ~ 2026-12-03 23:30",
+      "window_start": "2026-12-03T21:20:00+08:00",
+      "window_end": "2026-12-03T23:30:00+08:00",
+      "window_start_ts_utc": 1796304000,
+      "window_end_ts_utc": 1796311800,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796332800,
+            "dt": "2026-12-03 21:20",
+            "price": 604.04
+          },
+          "end": {
+            "time": 1796340600,
+            "dt": "2026-12-03 23:30",
+            "price": 595.74
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@INE.sc:10m:eb4a68f0f3e1df202273",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0123.json",
+      "bars_sha12": "9eb6b20dda46",
+      "bars_count": 787,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-12-03 21:20~2026-12-03 23:30)",
+      "status": "pending",
+      "id": "TRG-0123",
+      "dedup_key": "temp_markup|KQ.i@INE.sc|10m|1796332800|1796340600|10",
+      "created_at": "2026-12-06T17:51:27.711932Z",
+      "updated_at": "2026-12-06T17:51:27.711932Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:KQ.i@GFEX.lc:10m:1795615200:1796034600",
+      "symbol": "KQ.i@GFEX.lc",
+      "timeframe": "10m",
+      "direction": "",
+      "signal_time": "1795615200",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-11-25 14:00 ~ 2026-11-30 10:30",
+      "window_start": "2026-11-25T14:00:00+08:00",
+      "window_end": "2026-11-30T10:30:00+08:00",
+      "window_start_ts_utc": 1795586400,
+      "window_end_ts_utc": 1796005800,
+      "ma_periods": [
+        60
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1795615200,
+            "dt": "2026-11-25 14:00",
+            "price": 87265.45
+          },
+          "end": {
+            "time": 1796034600,
+            "dt": "2026-11-30 10:30",
+            "price": 82528.81666666667
+          },
+          "period": 60
+        }
+      ],
+      "dataset_id": "tianqin:KQ.i@GFEX.lc:10m:780966e96c33976c96e1",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0124.json",
+      "bars_sha12": "89dec20342f1",
+      "bars_count": 867,
+      "net_r": null,
+      "note": "临时标注：MA60(2026-11-25 14:00~2026-11-30 10:30)",
+      "status": "pending",
+      "id": "TRG-0124",
+      "dedup_key": "temp_markup|KQ.i@GFEX.lc|10m|1795615200|1796034600|60",
+      "created_at": "2026-12-06T17:53:18.563673Z",
+      "updated_at": "2026-12-06T17:53:18.563673Z"
     }
   ]
 }

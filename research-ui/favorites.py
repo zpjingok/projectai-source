@@ -27,7 +27,7 @@ def _identity(item):
         patterns = (r"STR-V2-[0-9]{4,}", r"S-[0-9]+")
     elif kind == "signal":
         fields = ("queue_id", "card_id")
-        patterns = (r"[A-Za-z0-9_.-]+", r"[A-Za-z0-9_.:-]+")
+        patterns = (r"[A-Za-z0-9_.-]+", r"[A-Za-z0-9_.:@-]+" if item.get("queue_id") == "incubator" else r"[A-Za-z0-9_.:-]+")
     else:
         raise ValueError("invalid favorite kind")
     for name, pattern in zip(fields, patterns):
@@ -153,7 +153,7 @@ def set_favorite(store, body):
     return list_for_api(store, items)
 
 
-def export_selected_samples(store, body, model_review=None, require_bookmarked=True):
+def export_selected_samples(store, body, model_review=None, require_bookmarked=True, incubator_signals=None):
     """Package selected bookmarked sample records and signal cards along with their on-disk evidence."""
     keys = body.get("samples") if isinstance(body, dict) else None
     if keys is None:
@@ -256,21 +256,28 @@ def export_selected_samples(store, body, model_review=None, require_bookmarked=T
             from model_review import ModelReview
             mr = ModelReview(project, store.root)
 
+        incubator_by_id = None
         for _, qid, cid in sorted(selected_signals):
             try:
                 if qid == "live":
                     card = mr.card(cid)
+                elif qid == "incubator":
+                    if incubator_by_id is None:
+                        incubator_by_id = {row["id"]: row for row in incubator_signals()} if incubator_signals else {}
+                    card = incubator_by_id.get(cid)
+                    if card is None:
+                        raise ValueError("incubator signal unavailable")
                 else:
                     card = mr.research_queue_card(qid, cid)
                 card_filename = f"signals/{qid}/{cid}.json"
                 extra_archive_files[card_filename] = json.dumps(card, ensure_ascii=False, indent=2)
-                ev = card.get("event") or {}
+                ev = card.get("event") or card
                 signal_manifest.append({
                     "queue_id": qid,
                     "card_id": cid,
                     "contract_id": ev.get("contract_id"),
                     "symbol": ev.get("symbol"),
-                    "timeframe": ev.get("timeframe"),
+                    "timeframe": ev.get("timeframe") or ev.get("micro_tf"),
                     "direction": ev.get("direction"),
                     "signal_time": ev.get("signal_time"),
                     "strategies": ev.get("strategy_id") or ev.get("strategies"),

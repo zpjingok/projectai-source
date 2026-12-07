@@ -169,13 +169,42 @@
     const opened=await root.ResearchUI?.openSavedSample?.(item.strategy_id, item.sample_id);
     if(opened)await root.ResearchUI?.showFavoriteSampleContinuation?.(item.strategy_id,item.sample_id);
   }
+  async function openIncubatorSignal(item) {
+    const ui = root.ResearchUI, inc = root.IncubatorSignalsUI;
+    if (!ui || !inc) return;
+    if (ui.confirmLiveMonitorChange?.() === false) return;
+    const stamp = ui.liveMonitorContext?.().stamp;
+    const lookup = () => inc.state?.data?.signals?.find(row => row.id === item.card_id);
+    try {
+      if (!lookup()) await inc.refresh({ silent: true });
+      const signal = lookup();
+      if (!signal) { showError('预备役信号已不在当前信号列表'); return; }
+      if (!state.active || ui.liveMonitorContext?.().stamp !== stamp) return;
+      const cid = signal.contract_id || item.contract_id || 'tianqin:' + signal.symbol;
+      const tf = signal.micro_tf || signal.timeframe || item.timeframe;
+      const time = signal.signal_time;
+      const options = { incubatorSignalTime: time, jump: {time}, confirmed: true };
+      if (ui.currentContractId() !== cid) {
+        if (!await ui.selectContract(cid, {...options, timeframe:tf})) return;
+      } else if (ui.currentTimeframe() !== tf || !ui.mainBars()?.length) {
+        if (!await ui.selectTimeframe(tf, options)) return;
+      } else {
+        const bars = ui.mainBars();
+        if (time < Number(bars[0].time) || time > Number(bars.at(-1).time)) {
+          if (!await ui.loadHistoricalWindow(time)) return;
+        } else ui.jumpChartToTime(time);
+      }
+      if (state.active && ui.modelReviewCard?.()?.card_id !== signal.id) inc.previewOnChart(signal.id);
+    } catch (err) { showError('打开预备役收藏失败：' + err.message); }
+  }
+
   function start() {
     $('favoritesTab')?.addEventListener('click', show);
     root.document.addEventListener('click', e => {
       const star = e.target.closest?.('[data-favorite-item]');
       if (star) { e.preventDefault(); e.stopPropagation(); try { void toggle(JSON.parse(star.dataset.favoriteItem)); } catch (_) {} return; }
       const open = e.target.closest?.('[data-fav-open]');
-      if (open) { const item = JSON.parse(open.dataset.favOpen); if (item.kind === 'sample') void openSample(item); else void root.ModelReviewUI?.openFavoriteSignal?.(item.queue_id,item.card_id); return; }
+      if (open) { const item = JSON.parse(open.dataset.favOpen); if (item.kind === 'sample') void openSample(item); else if (item.queue_id === 'incubator') void openIncubatorSignal(item); else void root.ModelReviewUI?.openFavoriteSignal?.(item.queue_id,item.card_id); return; }
       if (e.target.closest?.('#savedSamplesTab') && state.active) onPane('current');
       const filter = e.target.closest?.('[data-fav-filter]'); if (filter) { state.filter = filter.dataset.favFilter; render(); return; }
       if (e.target.closest?.('[data-fav-select-all]')) { for (const item of visibleItems()) state.selected.add(key(item)); state.error = ''; render(); return; }

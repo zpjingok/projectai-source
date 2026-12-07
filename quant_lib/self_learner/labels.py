@@ -174,21 +174,42 @@ def _resolve_dual_touch_subbar(
     if hi_idx <= lo_idx:
         return -1, False, sl_price, False, False
 
-    # 1) First sub-bar must align strictly with parent bar open_ts
+    # 1) First sub-bar must align strictly with parent bar open_ts, and last sub-bar close_ts with bar_close_ts
     if int(sub_series.open_ts[lo_idx]) != int(bar_open_ts):
         return -1, False, sl_price, False, False
+    if int(sub_series.close_ts[hi_idx - 1]) != int(bar_close_ts):
+        return -1, False, sl_price, False, False
 
-    # 2) No internal missing sub-bar gaps (except official domestic 10:15->10:30 morning break)
+    # 2) No internal missing sub-bar gaps (allow official domestic session breaks inside equal-minute session_bars:
+    #    10:15->10:30 morning halt, 11:30->13:00/13:30 lunch break, and at most 1 same-trading-day night->morning bridge)
     sub_tf = int(sub_series.tf_seconds)
+    night_bridges = 0
     for k_t in range(lo_idx, hi_idx - 1):
         dt_step = int(sub_series.open_ts[k_t + 1]) - int(sub_series.open_ts[k_t])
         if dt_step > sub_tf:
+            prev_c_tod = int(sub_series.close_ts[k_t]) % 86400
+            next_o_tod = int(sub_series.open_ts[k_t + 1]) % 86400
             is_1015_halt = (
                 (dt_step == sub_tf + 900)
-                and ((int(sub_series.close_ts[k_t]) % 86400) == (10 * 3600 + 15 * 60))
-                and ((int(sub_series.open_ts[k_t + 1]) % 86400) == (10 * 3600 + 30 * 60))
+                and (prev_c_tod == 10 * 3600 + 15 * 60)
+                and (next_o_tod == 10 * 3600 + 30 * 60)
             )
-            if not is_1015_halt:
+            is_lunch_halt = (
+                (prev_c_tod == 11 * 3600 + 30 * 60)
+                and (
+                    (next_o_tod == 13 * 3600 and dt_step == sub_tf + 5400)
+                    or (next_o_tod == 13 * 3600 + 30 * 60 and dt_step == sub_tf + 7200)
+                )
+            )
+            is_night_to_morning = (
+                (night_bridges == 0)
+                and (prev_c_tod in (23 * 3600, 23 * 3600 + 30 * 60, 1 * 3600, 2 * 3600 + 30 * 60))
+                and (next_o_tod in (9 * 3600, 9 * 3600 + 15 * 60, 9 * 3600 + 30 * 60))
+                and (int(sub_series.open_ts[k_t + 1]) > int(sub_series.close_ts[k_t]))
+            )
+            if is_night_to_morning:
+                night_bridges += 1
+            elif not (is_1015_halt or is_lunch_halt):
                 return -1, False, sl_price, False, False
 
     # 3) Price envelope must witness BOTH barriers and parent bar H/L (prevents missing SL sub-bar flipping to TP!)

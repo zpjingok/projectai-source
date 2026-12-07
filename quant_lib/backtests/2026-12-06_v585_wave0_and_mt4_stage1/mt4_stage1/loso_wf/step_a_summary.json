@@ -1,0 +1,431 @@
+{
+  "schema": "self_learner_v5_8_step_a_summary",
+  "validation_scheme": "loso_wf",
+  "trial_ledger": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-06_v585_wave0_and_mt4_stage1/mt4_stage1/mt4_stage1_ledger.jsonl",
+  "market_pool": "mt4_standalone",
+  "panel_balance_mode": "archive_v2",
+  "train_start_year": 2021,
+  "train_end_year": 2024,
+  "train_symbols": [
+    "OILUSD",
+    "XAUUSD"
+  ],
+  "data_cutoff": "2024-12-31 23:59:59",
+  "warmup_bars": 600,
+  "backends": [
+    "logistic",
+    "hgb"
+  ],
+  "runs": {
+    "60m__sym_1_1": {
+      "mode": "loso_wf",
+      "by_backend": {
+        "logistic": {
+          "per_sector_loso_summary": {
+            "MT4_Energy": {
+              "symbols": [
+                "OILUSD"
+              ],
+              "n_opportunities": 13572,
+              "n_filled_trades": 716,
+              "net_1t_per_filled_trade": -0.062204579980098804,
+              "net_1t_per_opportunity": -0.0032816445082339187
+            },
+            "MT4_Metal": {
+              "symbols": [
+                "XAUUSD"
+              ],
+              "n_opportunities": 14121,
+              "n_filled_trades": 865,
+              "net_1t_per_filled_trade": -0.021272834557253567,
+              "net_1t_per_opportunity": -0.0013030948156663364
+            }
+          },
+          "calendar_block_bootstrap": {
+            "valid": true,
+            "n_blocks": 88,
+            "block_days": 10,
+            "n_boot": 500,
+            "observed_per_trade_net_1t": -0.03980991850586658,
+            "per_trade_ci95_low": -0.09763404555908689,
+            "per_trade_ci95_high": 0.022447902695556285,
+            "per_trade_prob_gt_zero": 0.096,
+            "observed_per_opp_net_1t": -0.002272757778419639,
+            "per_opp_ci95_low": -0.005680788382838906,
+            "per_opp_ci95_high": 0.00119260305676167,
+            "per_opp_prob_gt_zero": 0.096
+          },
+          "probability_calibration_overall": {
+            "n_opportunities": 27693,
+            "n_paired_move_obs": 55386,
+            "n_paired_hit_obs": 51672,
+            "hit_rate": 0.9329433430830896,
+            "bs_move": 0.06179075951202281,
+            "bs_move_base": 0.06211849205061528,
+            "delta_bs_move_vs_base": 0.0003277325385924734,
+            "bs_move_vol_baseline": 0.06188841608535636,
+            "delta_bs_move_vs_vol_baseline": 9.765657333355576e-05,
+            "bs_dir_given_move": 0.251954992613402,
+            "bs_dir_base": 0.24979986446299682,
+            "delta_bs_dir_vs_base": -0.0021551281504051667,
+            "calibration_buckets": [
+              {
+                "bucket": "[0.00,0.35)",
+                "n_hits": 143,
+                "mean_pred_p_dir": 0.3197544885355376,
+                "actual_tp_rate": 0.45454545454545453,
+                "cal_error": 0.1347909660099169
+              },
+              {
+                "bucket": "[0.35,0.50)",
+                "n_hits": 25693,
+                "mean_pred_p_dir": 0.46289851805825055,
+                "actual_tp_rate": 0.4825828046549644,
+                "cal_error": 0.01968428659671384
+              },
+              {
+                "bucket": "[0.50,0.55)",
+                "n_hits": 18556,
+                "mean_pred_p_dir": 0.5224589246148275,
+                "actual_tp_rate": 0.4886829057986635,
+                "cal_error": -0.03377601881616393
+              },
+              {
+                "bucket": "[0.55,0.60)",
+                "n_hits": 6150,
+                "mean_pred_p_dir": 0.5683649828243001,
+                "actual_tp_rate": 0.4899186991869919,
+                "cal_error": -0.07844628363730827
+              },
+              {
+                "bucket": "[0.60,0.65)",
+                "n_hits": 987,
+                "mean_pred_p_dir": 0.6175845248299774,
+                "actual_tp_rate": 0.49645390070921985,
+                "cal_error": -0.12113062412075754
+              },
+              {
+                "bucket": "[0.65,1.00]",
+                "n_hits": 143,
+                "mean_pred_p_dir": 0.6802455114644623,
+                "actual_tp_rate": 0.48951048951048953,
+                "cal_error": -0.1907350219539728
+              }
+            ],
+            "n_filled_trades": 1581,
+            "fill_coverage": 0.0570902394106814,
+            "net_1t_per_filled_trade": -0.0398099185058666,
+            "net_1t_per_opportunity": -0.00227275777841964,
+            "net_2t_per_filled_trade": -0.08879366683182956,
+            "net_2t_per_opportunity": -0.0050692516975814296
+          }
+        },
+        "hgb": {
+          "per_sector_loso_summary": {
+            "MT4_Energy": {
+              "symbols": [
+                "OILUSD"
+              ],
+              "n_opportunities": 13572,
+              "n_filled_trades": 460,
+              "net_1t_per_filled_trade": -0.019445876493315833,
+              "net_1t_per_opportunity": -0.0006590851154527913
+            },
+            "MT4_Metal": {
+              "symbols": [
+                "XAUUSD"
+              ],
+              "n_opportunities": 14121,
+              "n_filled_trades": 474,
+              "net_1t_per_filled_trade": -0.09611913659215986,
+              "net_1t_per_opportunity": -0.0032264337330701626
+            }
+          },
+          "calendar_block_bootstrap": {
+            "valid": true,
+            "n_blocks": 88,
+            "block_days": 10,
+            "n_boot": 500,
+            "observed_per_trade_net_1t": -0.05835714553705466,
+            "per_trade_ci95_low": -0.12488915651529209,
+            "per_trade_ci95_high": 0.0006425965350734932,
+            "per_trade_prob_gt_zero": 0.028,
+            "observed_per_opp_net_1t": -0.001968207631228435,
+            "per_opp_ci95_low": -0.00428583603911931,
+            "per_opp_ci95_high": 2.3394670369233628e-05,
+            "per_opp_prob_gt_zero": 0.028
+          },
+          "probability_calibration_overall": {
+            "n_opportunities": 27693,
+            "n_paired_move_obs": 55386,
+            "n_paired_hit_obs": 51672,
+            "hit_rate": 0.9329433430830896,
+            "bs_move": 0.06091806667540149,
+            "bs_move_base": 0.06211849205061528,
+            "delta_bs_move_vs_base": 0.0012004253752137886,
+            "bs_move_vol_baseline": 0.06188841608535636,
+            "delta_bs_move_vs_vol_baseline": 0.000970349409954871,
+            "bs_dir_given_move": 0.2506717931800873,
+            "bs_dir_base": 0.24979986446299682,
+            "delta_bs_dir_vs_base": -0.0008719287170904921,
+            "calibration_buckets": [
+              {
+                "bucket": "[0.00,0.35)",
+                "n_hits": 24,
+                "mean_pred_p_dir": 0.33300030855057183,
+                "actual_tp_rate": 0.7083333333333334,
+                "cal_error": 0.37533302478276154
+              },
+              {
+                "bucket": "[0.35,0.50)",
+                "n_hits": 25812,
+                "mean_pred_p_dir": 0.4735106960364949,
+                "actual_tp_rate": 0.47927320626065395,
+                "cal_error": 0.005762510224159023
+              },
+              {
+                "bucket": "[0.50,0.55)",
+                "n_hits": 22180,
+                "mean_pred_p_dir": 0.5193469739470099,
+                "actual_tp_rate": 0.4906672678088368,
+                "cal_error": -0.02867970613817311
+              },
+              {
+                "bucket": "[0.55,0.60)",
+                "n_hits": 3345,
+                "mean_pred_p_dir": 0.5662078128059039,
+                "actual_tp_rate": 0.5007473841554559,
+                "cal_error": -0.06546042865044799
+              },
+              {
+                "bucket": "[0.60,0.65)",
+                "n_hits": 287,
+                "mean_pred_p_dir": 0.6155431983469182,
+                "actual_tp_rate": 0.5365853658536586,
+                "cal_error": -0.0789578324932596
+              },
+              {
+                "bucket": "[0.65,1.00]",
+                "n_hits": 24,
+                "mean_pred_p_dir": 0.6669996914494282,
+                "actual_tp_rate": 0.20833333333333334,
+                "cal_error": -0.4586663581160948
+              }
+            ],
+            "n_filled_trades": 934,
+            "fill_coverage": 0.033726934604412666,
+            "net_1t_per_filled_trade": -0.05835714553705466,
+            "net_1t_per_opportunity": -0.001968207631228435,
+            "net_2t_per_filled_trade": -0.10957913263150788,
+            "net_2t_per_opportunity": -0.003695768240271129
+          }
+        }
+      }
+    },
+    "60m__clean_15_075": {
+      "mode": "loso_wf",
+      "by_backend": {
+        "logistic": {
+          "per_sector_loso_summary": {
+            "MT4_Energy": {
+              "symbols": [
+                "OILUSD"
+              ],
+              "n_opportunities": 13572,
+              "n_filled_trades": 387,
+              "net_1t_per_filled_trade": -0.037111735645504434,
+              "net_1t_per_opportunity": -0.001058225883790909
+            },
+            "MT4_Metal": {
+              "symbols": [
+                "XAUUSD"
+              ],
+              "n_opportunities": 14121,
+              "n_filled_trades": 650,
+              "net_1t_per_filled_trade": -0.0531459562552224,
+              "net_1t_per_opportunity": -0.002446347395077867
+            }
+          },
+          "calendar_block_bootstrap": {
+            "valid": true,
+            "n_blocks": 88,
+            "block_days": 10,
+            "n_boot": 500,
+            "observed_per_trade_net_1t": -0.04716211500550123,
+            "per_trade_ci95_low": -0.13333583679770916,
+            "per_trade_ci95_high": 0.04035058339488692,
+            "per_trade_prob_gt_zero": 0.162,
+            "observed_per_opp_net_1t": -0.0017660460499297574,
+            "per_opp_ci95_low": -0.005013772207762393,
+            "per_opp_ci95_high": 0.0015439846387671134,
+            "per_opp_prob_gt_zero": 0.162
+          },
+          "probability_calibration_overall": {
+            "n_opportunities": 27693,
+            "n_paired_move_obs": 55386,
+            "n_paired_hit_obs": 50799,
+            "hit_rate": 0.9171812371357383,
+            "bs_move": 0.07448045910658244,
+            "bs_move_base": 0.07554785722558276,
+            "delta_bs_move_vs_base": 0.0010673981190003207,
+            "bs_move_vol_baseline": 0.07441672880214506,
+            "delta_bs_move_vs_vol_baseline": -6.373030443737604e-05,
+            "bs_dir_given_move": 0.21680720088294433,
+            "bs_dir_base": 0.2149124615952576,
+            "delta_bs_dir_vs_base": -0.001894739287686742,
+            "calibration_buckets": [
+              {
+                "bucket": "[0.00,0.35)",
+                "n_hits": 42206,
+                "mean_pred_p_dir": 0.2894183450974888,
+                "actual_tp_rate": 0.31031133014263373,
+                "cal_error": 0.02089298504514492
+              },
+              {
+                "bucket": "[0.35,0.50)",
+                "n_hits": 8549,
+                "mean_pred_p_dir": 0.3792325062340831,
+                "actual_tp_rate": 0.3245993683471751,
+                "cal_error": -0.05463313788690799
+              },
+              {
+                "bucket": "[0.50,0.55)",
+                "n_hits": 36,
+                "mean_pred_p_dir": 0.519091036407203,
+                "actual_tp_rate": 0.25,
+                "cal_error": -0.269091036407203
+              },
+              {
+                "bucket": "[0.55,0.60)",
+                "n_hits": 5,
+                "mean_pred_p_dir": 0.5736548764937874,
+                "actual_tp_rate": 0.2,
+                "cal_error": -0.3736548764937874
+              },
+              {
+                "bucket": "[0.60,0.65)",
+                "n_hits": 2,
+                "mean_pred_p_dir": 0.6245367126776251,
+                "actual_tp_rate": 0.5,
+                "cal_error": -0.12453671267762512
+              },
+              {
+                "bucket": "[0.65,1.00]",
+                "n_hits": 1,
+                "mean_pred_p_dir": 0.6803619998917774,
+                "actual_tp_rate": 1.0,
+                "cal_error": 0.31963800010822263
+              }
+            ],
+            "n_filled_trades": 1037,
+            "fill_coverage": 0.0374462860650706,
+            "net_1t_per_filled_trade": -0.04716211500550123,
+            "net_1t_per_opportunity": -0.0017660460499297574,
+            "net_2t_per_filled_trade": -0.09425687942975243,
+            "net_2t_per_opportunity": -0.0035295700707273776
+          }
+        },
+        "hgb": {
+          "per_sector_loso_summary": {
+            "MT4_Energy": {
+              "symbols": [
+                "OILUSD"
+              ],
+              "n_opportunities": 13572,
+              "n_filled_trades": 85,
+              "net_1t_per_filled_trade": 0.2220340855463659,
+              "net_1t_per_opportunity": 0.001390575985222598
+            },
+            "MT4_Metal": {
+              "symbols": [
+                "XAUUSD"
+              ],
+              "n_opportunities": 14121,
+              "n_filled_trades": 276,
+              "net_1t_per_filled_trade": 0.015008955897343348,
+              "net_1t_per_opportunity": 0.0002933554158817905
+            }
+          },
+          "calendar_block_bootstrap": {
+            "valid": true,
+            "n_blocks": 88,
+            "block_days": 10,
+            "n_boot": 500,
+            "observed_per_trade_net_1t": 0.06375448503907993,
+            "per_trade_ci95_low": -0.057886829236746346,
+            "per_trade_ci95_high": 0.1923140576950421,
+            "per_trade_prob_gt_zero": 0.858,
+            "observed_per_opp_net_1t": 0.0008310897735567781,
+            "per_opp_ci95_low": -0.0008110775844707074,
+            "per_opp_ci95_high": 0.0022802878129867758,
+            "per_opp_prob_gt_zero": 0.858
+          },
+          "probability_calibration_overall": {
+            "n_opportunities": 27693,
+            "n_paired_move_obs": 55386,
+            "n_paired_hit_obs": 50799,
+            "hit_rate": 0.9171812371357383,
+            "bs_move": 0.07366010961429585,
+            "bs_move_base": 0.07554785722558276,
+            "delta_bs_move_vs_base": 0.0018877476112869052,
+            "bs_move_vol_baseline": 0.07441672880214506,
+            "delta_bs_move_vs_vol_baseline": 0.0007566191878492085,
+            "bs_dir_given_move": 0.21531906592355474,
+            "bs_dir_base": 0.2149124615952576,
+            "delta_bs_dir_vs_base": -0.0004066043282971443,
+            "calibration_buckets": [
+              {
+                "bucket": "[0.00,0.35)",
+                "n_hits": 47441,
+                "mean_pred_p_dir": 0.303078936379767,
+                "actual_tp_rate": 0.31150270862755847,
+                "cal_error": 0.00842377224779145
+              },
+              {
+                "bucket": "[0.35,0.50)",
+                "n_hits": 3358,
+                "mean_pred_p_dir": 0.3662362131815429,
+                "actual_tp_rate": 0.3293627159023228,
+                "cal_error": -0.036873497279220124
+              },
+              {
+                "bucket": "[0.50,0.55)",
+                "n_hits": 0,
+                "mean_pred_p_dir": null,
+                "actual_tp_rate": null,
+                "cal_error": null
+              },
+              {
+                "bucket": "[0.55,0.60)",
+                "n_hits": 0,
+                "mean_pred_p_dir": null,
+                "actual_tp_rate": null,
+                "cal_error": null
+              },
+              {
+                "bucket": "[0.60,0.65)",
+                "n_hits": 0,
+                "mean_pred_p_dir": null,
+                "actual_tp_rate": null,
+                "cal_error": null
+              },
+              {
+                "bucket": "[0.65,1.00]",
+                "n_hits": 0,
+                "mean_pred_p_dir": null,
+                "actual_tp_rate": null,
+                "cal_error": null
+              }
+            ],
+            "n_filled_trades": 361,
+            "fill_coverage": 0.013035785216480699,
+            "net_1t_per_filled_trade": 0.06375448503907996,
+            "net_1t_per_opportunity": 0.0008310897735567784,
+            "net_2t_per_filled_trade": 0.01937607664456948,
+            "net_2t_per_opportunity": 0.00025258237347667575
+          }
+        }
+      }
+    }
+  }
+}

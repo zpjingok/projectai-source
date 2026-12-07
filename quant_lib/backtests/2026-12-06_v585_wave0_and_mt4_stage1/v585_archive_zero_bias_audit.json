@@ -1,0 +1,1263 @@
+{
+  "version": "5.8.5",
+  "data_cutoff": "2024-12-31 23:59:59",
+  "elapsed_sec": 14.9,
+  "core_28_count": 28,
+  "core_ex_gold_oil_25_count": 25,
+  "holdout_6_count": 6,
+  "probes_3_count": 3,
+  "total_bars_core28": {
+    "240m_2016_2024": 110850,
+    "120m_2016_2024": 190679,
+    "60m_2016_2024": 370476,
+    "30m_2016_2024": 724403,
+    "15m_2021_2024": 677553
+  },
+  "specs_core28": {
+    "CFFEX.IC": {
+      "name": "中证500股指",
+      "sector": "Equity_Index",
+      "tick": 0.2,
+      "fee_intraday_ticks": 8.3,
+      "fee_overnight_ticks": 1.5,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "CFFEX.IF": {
+      "name": "沪深300股指",
+      "sector": "Equity_Index",
+      "tick": 0.2,
+      "fee_intraday_ticks": 5.6,
+      "fee_overnight_ticks": 1.05,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "CFFEX.T": {
+      "name": "10年国债",
+      "sector": "Treasury_Bond",
+      "tick": 0.005,
+      "fee_intraday_ticks": 0.15,
+      "fee_overnight_ticks": 0.15,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "CZCE.CF": {
+      "name": "棉花",
+      "sector": "Oils_Agri",
+      "tick": 5.0,
+      "fee_intraday_ticks": 0.2,
+      "fee_overnight_ticks": 0.36,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 5
+    },
+    "CZCE.FG": {
+      "name": "玻璃",
+      "sector": "Energy_Chem",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.6,
+      "fee_overnight_ticks": 0.6,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "CZCE.MA": {
+      "name": "甲醇",
+      "sector": "Energy_Chem",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.6,
+      "fee_overnight_ticks": 0.6,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 1
+    },
+    "CZCE.OI": {
+      "name": "菜油",
+      "sector": "Oils_Agri",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.4,
+      "fee_overnight_ticks": 0.4,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 0
+    },
+    "CZCE.SA": {
+      "name": "纯碱",
+      "sector": "Energy_Chem",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.194,
+      "fee_overnight_ticks": 0.194,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 0
+    },
+    "CZCE.SR": {
+      "name": "白糖",
+      "sector": "Oils_Agri",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.6,
+      "fee_overnight_ticks": 0.6,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "CZCE.TA": {
+      "name": "PTA",
+      "sector": "Energy_Chem",
+      "tick": 2.0,
+      "fee_intraday_ticks": 0.6,
+      "fee_overnight_ticks": 0.6,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "DCE.c": {
+      "name": "玉米",
+      "sector": "Oils_Agri",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.3,
+      "fee_overnight_ticks": 0.3,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "DCE.eg": {
+      "name": "乙二醇",
+      "sector": "Energy_Chem",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.6,
+      "fee_overnight_ticks": 0.6,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "DCE.i": {
+      "name": "铁矿石",
+      "sector": "Ferrous",
+      "tick": 0.5,
+      "fee_intraday_ticks": 0.4,
+      "fee_overnight_ticks": 0.4,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 2
+    },
+    "DCE.jm": {
+      "name": "焦煤",
+      "sector": "Ferrous",
+      "tick": 0.5,
+      "fee_intraday_ticks": 0.557,
+      "fee_overnight_ticks": 0.557,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 1
+    },
+    "DCE.lh": {
+      "name": "生猪",
+      "sector": "Oils_Agri",
+      "tick": 5.0,
+      "fee_intraday_ticks": 0.619,
+      "fee_overnight_ticks": 0.413,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 0
+    },
+    "DCE.m": {
+      "name": "豆粕",
+      "sector": "Oils_Agri",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.3,
+      "fee_overnight_ticks": 0.3,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 1
+    },
+    "DCE.p": {
+      "name": "棕榈油",
+      "sector": "Oils_Agri",
+      "tick": 2.0,
+      "fee_intraday_ticks": 0.25,
+      "fee_overnight_ticks": 0.25,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 0
+    },
+    "INE.sc": {
+      "name": "原油",
+      "sector": "Energy_Chem",
+      "tick": 0.1,
+      "fee_intraday_ticks": 0.2,
+      "fee_overnight_ticks": 0.4,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 1
+    },
+    "SHFE.ag": {
+      "name": "沪银",
+      "sector": "Precious_Metals",
+      "tick": 1.0,
+      "fee_intraday_ticks": 1.2,
+      "fee_overnight_ticks": 1.2,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 4
+    },
+    "SHFE.al": {
+      "name": "沪铝",
+      "sector": "Metals_NewEnergy",
+      "tick": 5.0,
+      "fee_intraday_ticks": 0.3,
+      "fee_overnight_ticks": 0.3,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "SHFE.au": {
+      "name": "沪金",
+      "sector": "Precious_Metals",
+      "tick": 0.02,
+      "fee_intraday_ticks": 0.5,
+      "fee_overnight_ticks": 1.0,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "SHFE.cu": {
+      "name": "沪铜",
+      "sector": "Metals_NewEnergy",
+      "tick": 10.0,
+      "fee_intraday_ticks": 1.0,
+      "fee_overnight_ticks": 1.0,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 0
+    },
+    "SHFE.hc": {
+      "name": "热轧卷板",
+      "sector": "Ferrous",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.8,
+      "fee_overnight_ticks": 0.8,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 4
+    },
+    "SHFE.ni": {
+      "name": "镍",
+      "sector": "Metals_NewEnergy",
+      "tick": 10.0,
+      "fee_intraday_ticks": 0.6,
+      "fee_overnight_ticks": 0.6,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 1
+    },
+    "SHFE.rb": {
+      "name": "螺纹钢",
+      "sector": "Ferrous",
+      "tick": 1.0,
+      "fee_intraday_ticks": 0.8,
+      "fee_overnight_ticks": 0.8,
+      "is_heuristic_cost": true,
+      "limit_lock_bars_240m": 3
+    },
+    "SHFE.ru": {
+      "name": "橡胶",
+      "sector": "Energy_Chem",
+      "tick": 5.0,
+      "fee_intraday_ticks": 0.06,
+      "fee_overnight_ticks": 0.12,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 0
+    },
+    "SHFE.sn": {
+      "name": "锡",
+      "sector": "Metals_NewEnergy",
+      "tick": 10.0,
+      "fee_intraday_ticks": 0.6,
+      "fee_overnight_ticks": 0.6,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 0
+    },
+    "SHFE.sp": {
+      "name": "纸浆",
+      "sector": "Energy_Chem",
+      "tick": 2.0,
+      "fee_intraday_ticks": 0.047,
+      "fee_overnight_ticks": 0.094,
+      "is_heuristic_cost": false,
+      "limit_lock_bars_240m": 0
+    }
+  },
+  "panel_balance_240m": {
+    "len_clip": [
+      0.4,
+      2.0
+    ],
+    "median_active_bars_by_year": {
+      "2016": 480.0,
+      "2017": 482.0,
+      "2018": 479.0,
+      "2019": 481.0,
+      "2020": 419.0,
+      "2021": 479.0,
+      "2022": 477.0,
+      "2023": 478.0,
+      "2024": 477.0
+    },
+    "by_symbol": {
+      "CFFEX.IC": {
+        "w_corr": 0.5,
+        "active_bars": 2186,
+        "effective_bar_mass": 2126.0,
+        "w_len_by_year": {
+          "2016": 1.9753,
+          "2017": 1.9754,
+          "2018": 1.9712,
+          "2019": 1.9713,
+          "2020": 1.7243,
+          "2021": 1.9712,
+          "2022": 1.9711,
+          "2023": 1.9752,
+          "2024": 1.9711
+        }
+      },
+      "CFFEX.IF": {
+        "w_corr": 0.5,
+        "active_bars": 2186,
+        "effective_bar_mass": 2126.0,
+        "w_len_by_year": {
+          "2016": 1.9753,
+          "2017": 1.9754,
+          "2018": 1.9712,
+          "2019": 1.9713,
+          "2020": 1.7243,
+          "2021": 1.9712,
+          "2022": 1.9711,
+          "2023": 1.9752,
+          "2024": 1.9711
+        }
+      },
+      "CFFEX.T": {
+        "w_corr": 1.0,
+        "active_bars": 4372,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 0.9877,
+          "2017": 0.9877,
+          "2018": 0.9856,
+          "2019": 0.9857,
+          "2020": 0.8621,
+          "2021": 0.9856,
+          "2022": 0.9855,
+          "2023": 0.9876,
+          "2024": 0.9855
+        }
+      },
+      "CZCE.CF": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.FG": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.MA": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.OI": {
+        "w_corr": 0.65,
+        "active_bars": 4252,
+        "effective_bar_mass": 2763.8,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.SA": {
+        "w_corr": 1.0,
+        "active_bars": 2364,
+        "effective_bar_mass": 2398.0,
+        "w_len_by_year": {
+          "2019": 2.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.SR": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.TA": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.c": {
+        "w_corr": 1.0,
+        "active_bars": 3485,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.9753,
+          "2017": 1.9754,
+          "2018": 1.9712,
+          "2019": 1.1318,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.eg": {
+        "w_corr": 1.0,
+        "active_bars": 2769,
+        "effective_bar_mass": 2839.0,
+        "w_len_by_year": {
+          "2018": 2.0,
+          "2019": 1.1318,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.i": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.jm": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.lh": {
+        "w_corr": 1.0,
+        "active_bars": 964,
+        "effective_bar_mass": 1908.0,
+        "w_len_by_year": {
+          "2021": 2.0,
+          "2022": 1.9711,
+          "2023": 1.9752,
+          "2024": 1.9711
+        }
+      },
+      "DCE.m": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.p": {
+        "w_corr": 0.65,
+        "active_bars": 4252,
+        "effective_bar_mass": 2763.8,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "INE.sc": {
+        "w_corr": 1.0,
+        "active_bars": 4719,
+        "effective_bar_mass": 3290.0,
+        "w_len_by_year": {
+          "2018": 0.8646,
+          "2019": 0.6709,
+          "2020": 0.7042,
+          "2021": 0.6699,
+          "2022": 0.6699,
+          "2023": 0.6695,
+          "2024": 0.6699
+        }
+      },
+      "SHFE.ag": {
+        "w_corr": 0.5,
+        "active_bars": 6317,
+        "effective_bar_mass": 2126.0,
+        "w_len_by_year": {
+          "2016": 0.6695,
+          "2017": 0.6694,
+          "2018": 0.6699,
+          "2019": 0.6709,
+          "2020": 0.7042,
+          "2021": 0.6699,
+          "2022": 0.6699,
+          "2023": 0.6695,
+          "2024": 0.6699
+        }
+      },
+      "SHFE.al": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.au": {
+        "w_corr": 0.5,
+        "active_bars": 6317,
+        "effective_bar_mass": 2126.0,
+        "w_len_by_year": {
+          "2016": 0.6695,
+          "2017": 0.6694,
+          "2018": 0.6699,
+          "2019": 0.6709,
+          "2020": 0.7042,
+          "2021": 0.6699,
+          "2022": 0.6699,
+          "2023": 0.6695,
+          "2024": 0.6699
+        }
+      },
+      "SHFE.cu": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.hc": {
+        "w_corr": 0.5,
+        "active_bars": 4267,
+        "effective_bar_mass": 2126.0,
+        "w_len_by_year": {
+          "2016": 0.9877,
+          "2017": 0.9877,
+          "2018": 0.9938,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.ni": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.rb": {
+        "w_corr": 0.5,
+        "active_bars": 4267,
+        "effective_bar_mass": 2126.0,
+        "w_len_by_year": {
+          "2016": 0.9877,
+          "2017": 0.9877,
+          "2018": 0.9938,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.ru": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.sn": {
+        "w_corr": 1.0,
+        "active_bars": 4252,
+        "effective_bar_mass": 4252.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.sp": {
+        "w_corr": 1.0,
+        "active_bars": 2857,
+        "effective_bar_mass": 2903.0,
+        "w_len_by_year": {
+          "2018": 2.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      }
+    }
+  },
+  "panel_balance_60m": {
+    "len_clip": [
+      0.4,
+      2.0
+    ],
+    "median_active_bars_by_year": {
+      "2016": 1683.0,
+      "2017": 1690.0,
+      "2018": 1680.0,
+      "2019": 1505.0,
+      "2020": 1324.0,
+      "2021": 1444.0,
+      "2022": 1438.0,
+      "2023": 1440.0,
+      "2024": 1438.0
+    },
+    "by_symbol": {
+      "CFFEX.IC": {
+        "w_corr": 0.5,
+        "active_bars": 8744,
+        "effective_bar_mass": 6821.0,
+        "w_len_by_year": {
+          "2016": 1.7315,
+          "2017": 1.7316,
+          "2018": 1.7284,
+          "2019": 1.542,
+          "2020": 1.3621,
+          "2021": 1.4856,
+          "2022": 1.4855,
+          "2023": 1.4876,
+          "2024": 1.4855
+        }
+      },
+      "CFFEX.IF": {
+        "w_corr": 0.5,
+        "active_bars": 8744,
+        "effective_bar_mass": 6821.0,
+        "w_len_by_year": {
+          "2016": 1.7315,
+          "2017": 1.7316,
+          "2018": 1.7284,
+          "2019": 1.542,
+          "2020": 1.3621,
+          "2021": 1.4856,
+          "2022": 1.4855,
+          "2023": 1.4876,
+          "2024": 1.4855
+        }
+      },
+      "CFFEX.T": {
+        "w_corr": 1.0,
+        "active_bars": 10930,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.3852,
+          "2017": 1.3852,
+          "2018": 1.3827,
+          "2019": 1.2336,
+          "2020": 1.0897,
+          "2021": 1.1885,
+          "2022": 1.1884,
+          "2023": 1.1901,
+          "2024": 1.1884
+        }
+      },
+      "CZCE.CF": {
+        "w_corr": 1.0,
+        "active_bars": 13809,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 0.9001,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.FG": {
+        "w_corr": 1.0,
+        "active_bars": 13809,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 0.9001,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.MA": {
+        "w_corr": 1.0,
+        "active_bars": 13809,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 0.9001,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.OI": {
+        "w_corr": 0.65,
+        "active_bars": 13809,
+        "effective_bar_mass": 8867.3,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 0.9001,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.SA": {
+        "w_corr": 1.0,
+        "active_bars": 7188,
+        "effective_bar_mass": 7292.0,
+        "w_len_by_year": {
+          "2019": 2.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.SR": {
+        "w_corr": 1.0,
+        "active_bars": 13809,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 0.9001,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "CZCE.TA": {
+        "w_corr": 1.0,
+        "active_bars": 13809,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 0.9001,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.c": {
+        "w_corr": 1.0,
+        "active_bars": 11341,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.7315,
+          "2017": 1.7316,
+          "2018": 1.7284,
+          "2019": 1.1257,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.eg": {
+        "w_corr": 1.0,
+        "active_bars": 8477,
+        "effective_bar_mass": 8701.0,
+        "w_len_by_year": {
+          "2018": 2.0,
+          "2019": 1.1257,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.i": {
+        "w_corr": 1.0,
+        "active_bars": 13642,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.jm": {
+        "w_corr": 1.0,
+        "active_bars": 13642,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.lh": {
+        "w_corr": 1.0,
+        "active_bars": 3856,
+        "effective_bar_mass": 5760.0,
+        "w_len_by_year": {
+          "2021": 1.5168,
+          "2022": 1.4855,
+          "2023": 1.4876,
+          "2024": 1.4855
+        }
+      },
+      "DCE.m": {
+        "w_corr": 1.0,
+        "active_bars": 13642,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "DCE.p": {
+        "w_corr": 0.65,
+        "active_bars": 13642,
+        "effective_bar_mass": 8867.3,
+        "w_len_by_year": {
+          "2016": 1.0,
+          "2017": 1.0,
+          "2018": 1.0,
+          "2019": 1.0,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "INE.sc": {
+        "w_corr": 1.0,
+        "active_bars": 15802,
+        "effective_bar_mass": 10269.0,
+        "w_len_by_year": {
+          "2018": 0.9081,
+          "2019": 0.6281,
+          "2020": 0.6529,
+          "2021": 0.6047,
+          "2022": 0.6047,
+          "2023": 0.604,
+          "2024": 0.6047
+        }
+      },
+      "SHFE.ag": {
+        "w_corr": 0.5,
+        "active_bars": 21138,
+        "effective_bar_mass": 6821.0,
+        "w_len_by_year": {
+          "2016": 0.703,
+          "2017": 0.703,
+          "2018": 0.7035,
+          "2019": 0.6281,
+          "2020": 0.6529,
+          "2021": 0.6047,
+          "2022": 0.6047,
+          "2023": 0.604,
+          "2024": 0.6047
+        }
+      },
+      "SHFE.al": {
+        "w_corr": 1.0,
+        "active_bars": 17007,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 0.8766,
+          "2017": 0.8766,
+          "2018": 0.8768,
+          "2019": 0.7826,
+          "2020": 0.79,
+          "2021": 0.7537,
+          "2022": 0.7537,
+          "2023": 0.7531,
+          "2024": 0.7537
+        }
+      },
+      "SHFE.au": {
+        "w_corr": 0.5,
+        "active_bars": 21138,
+        "effective_bar_mass": 6821.0,
+        "w_len_by_year": {
+          "2016": 0.703,
+          "2017": 0.703,
+          "2018": 0.7035,
+          "2019": 0.6281,
+          "2020": 0.6529,
+          "2021": 0.6047,
+          "2022": 0.6047,
+          "2023": 0.604,
+          "2024": 0.6047
+        }
+      },
+      "SHFE.cu": {
+        "w_corr": 1.0,
+        "active_bars": 17007,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 0.8766,
+          "2017": 0.8766,
+          "2018": 0.8768,
+          "2019": 0.7826,
+          "2020": 0.79,
+          "2021": 0.7537,
+          "2022": 0.7537,
+          "2023": 0.7531,
+          "2024": 0.7537
+        }
+      },
+      "SHFE.hc": {
+        "w_corr": 0.5,
+        "active_bars": 13061,
+        "effective_bar_mass": 6821.0,
+        "w_len_by_year": {
+          "2016": 1.0415,
+          "2017": 1.1544,
+          "2018": 1.1602,
+          "2019": 1.0386,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.ni": {
+        "w_corr": 1.0,
+        "active_bars": 17007,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 0.8766,
+          "2017": 0.8766,
+          "2018": 0.8768,
+          "2019": 0.7826,
+          "2020": 0.79,
+          "2021": 0.7537,
+          "2022": 0.7537,
+          "2023": 0.7531,
+          "2024": 0.7537
+        }
+      },
+      "SHFE.rb": {
+        "w_corr": 0.5,
+        "active_bars": 13061,
+        "effective_bar_mass": 6821.0,
+        "w_len_by_year": {
+          "2016": 1.0415,
+          "2017": 1.1544,
+          "2018": 1.1602,
+          "2019": 1.0386,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.ru": {
+        "w_corr": 1.0,
+        "active_bars": 12875,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 1.1639,
+          "2017": 1.1639,
+          "2018": 1.1634,
+          "2019": 1.0386,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      },
+      "SHFE.sn": {
+        "w_corr": 1.0,
+        "active_bars": 17007,
+        "effective_bar_mass": 13642.0,
+        "w_len_by_year": {
+          "2016": 0.8766,
+          "2017": 0.8766,
+          "2018": 0.8768,
+          "2019": 0.7826,
+          "2020": 0.79,
+          "2021": 0.7537,
+          "2022": 0.7537,
+          "2023": 0.7531,
+          "2024": 0.7537
+        }
+      },
+      "SHFE.sp": {
+        "w_corr": 1.0,
+        "active_bars": 8671,
+        "effective_bar_mass": 8865.0,
+        "w_len_by_year": {
+          "2018": 2.0,
+          "2019": 1.0386,
+          "2020": 1.0,
+          "2021": 1.0,
+          "2022": 1.0,
+          "2023": 1.0,
+          "2024": 1.0
+        }
+      }
+    }
+  },
+  "subbar_5m_resolution_audit": {
+    "SHFE.rb": {
+      "60m": {
+        "resolved": 107,
+        "ambiguous": 3,
+        "resolve_rate_pct": 97.27,
+        "limit_lock_bars": 14
+      },
+      "240m": {
+        "resolved": 44,
+        "ambiguous": 0,
+        "resolve_rate_pct": 100.0,
+        "limit_lock_bars": 3
+      }
+    },
+    "SHFE.au": {
+      "60m": {
+        "resolved": 423,
+        "ambiguous": 34,
+        "resolve_rate_pct": 92.56,
+        "limit_lock_bars": 2
+      },
+      "240m": {
+        "resolved": 148,
+        "ambiguous": 2,
+        "resolve_rate_pct": 98.67,
+        "limit_lock_bars": 0
+      }
+    },
+    "CFFEX.T": {
+      "60m": {
+        "resolved": 120,
+        "ambiguous": 1,
+        "resolve_rate_pct": 99.17,
+        "limit_lock_bars": 0
+      },
+      "240m": {
+        "resolved": 221,
+        "ambiguous": 0,
+        "resolve_rate_pct": 100.0,
+        "limit_lock_bars": 0
+      }
+    },
+    "CFFEX.IF": {
+      "60m": {
+        "resolved": 82,
+        "ambiguous": 0,
+        "resolve_rate_pct": 100.0,
+        "limit_lock_bars": 3
+      },
+      "240m": {
+        "resolved": 19,
+        "ambiguous": 0,
+        "resolve_rate_pct": 100.0,
+        "limit_lock_bars": 0
+      }
+    },
+    "INE.sc": {
+      "60m": {
+        "resolved": 170,
+        "ambiguous": 3,
+        "resolve_rate_pct": 98.27,
+        "limit_lock_bars": 13
+      },
+      "240m": {
+        "resolved": 49,
+        "ambiguous": 0,
+        "resolve_rate_pct": 100.0,
+        "limit_lock_bars": 1
+      }
+    },
+    "DCE.p": {
+      "60m": {
+        "resolved": 112,
+        "ambiguous": 6,
+        "resolve_rate_pct": 94.92,
+        "limit_lock_bars": 8
+      },
+      "240m": {
+        "resolved": 33,
+        "ambiguous": 0,
+        "resolve_rate_pct": 100.0,
+        "limit_lock_bars": 0
+      }
+    }
+  },
+  "zero_2025_leak_verified": true
+}

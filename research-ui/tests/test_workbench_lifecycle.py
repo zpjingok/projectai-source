@@ -112,6 +112,17 @@ class LifecycleTests(unittest.TestCase):
                 process[0].terminate(); thread.join(5)
                 self.assertFalse(thread.is_alive())
                 self.assertEqual(opened, [f'http://127.0.0.1:{port}'])
+            opened.clear(); process.clear()
+            with mock.patch.object(lifecycle, 'ROOT', root), mock.patch.object(lifecycle, 'validate'), mock.patch.dict(os.environ, {'NO_LIVE_SERVICES': '1', 'NO_OPEN_BROWSER': '1'}), mock.patch.object(lifecycle, 'all_processes', return_value={}), mock.patch.object(lifecycle.subprocess, 'Popen', side_effect=spawn):
+                result = []
+                thread = threading.Thread(target=lambda: result.append(lifecycle.run(['--port', str(port)])))
+                thread.start()
+                deadline = time.monotonic() + 5
+                while not lifecycle.listeners(port) and time.monotonic() < deadline: time.sleep(.05)
+                time.sleep(.3)
+                self.assertEqual(opened, [])
+                process[0].terminate(); thread.join(5)
+                self.assertFalse(thread.is_alive())
 
 
     def test_three_service_restart_and_web_only(self):

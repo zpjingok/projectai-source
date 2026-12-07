@@ -1,0 +1,111 @@
+{
+  "schema": "self_learner_v5_8_step_a_summary",
+  "validation_scheme": "standard",
+  "trial_ledger": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-06_v585_wave0_and_mt4_stage1/mt4_stage1/mt4_stage1_ledger.jsonl",
+  "market_pool": "mt4_standalone",
+  "panel_balance_mode": "archive_v2",
+  "train_start_year": 2021,
+  "train_end_year": 2024,
+  "train_symbols": [
+    "OILUSD",
+    "XAUUSD"
+  ],
+  "data_cutoff": "2024-12-31 23:59:59",
+  "warmup_bars": 600,
+  "backends": [
+    "logistic",
+    "hgb"
+  ],
+  "runs": {
+    "60m__sym_1_1": {
+      "mode": "both_backends",
+      "families": [
+        "A",
+        "B",
+        "C",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "entry_mode": "signal_close",
+      "frozen_manifests": {
+        "logistic": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-06_v585_wave0_and_mt4_stage1/mt4_stage1/step_a_main/60m/sym_1_1/logistic/step_a_60m_sym_1_1_logistic_manifest.json",
+        "hgb": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-06_v585_wave0_and_mt4_stage1/mt4_stage1/step_a_main/60m/sym_1_1/hgb/step_a_60m_sym_1_1_hgb_manifest.json"
+      },
+      "logistic_vs_hgb_comparison": {
+        "logistic": {
+          "n_signals_all": 1172,
+          "n_signals_first_trigger": 728,
+          "all_mean_net_1t": -0.06776078509617599,
+          "ex_palm_oil_14_mean": -0.06776078509617599,
+          "first_trigger_mean_net_1t": -0.08530857581949054,
+          "all_main_strata_pass": false,
+          "mh_pooled_excess_net_1t": 0.04829280778874387,
+          "track_b_rules_text": "|--- bar_amp <= 3.100  [raw <= 2.9336]\n|   |--- wick_balance_mean_3 <= 0.347\n|   |   |--- htf_wick_balance_48 <= -0.480\n|   |   |   |--- value: [-0.062]\n|   |   |--- htf_wick_balance_48 >  -0.480\n|   |   |   |--- value: [-0.010]\n|   |--- wick_balance_mean_3 >  0.347\n|   |   |--- amp_expand_3 <= -0.667\n|   |   |   |--- value: [0.022]\n|   |   |--- amp_expand_3 >  -0.667\n|   |   |   |--- value: [-0.074]\n|--- bar_amp > 3.100  [raw > 2.9336]\n|   |--- value: [-0.113]"
+        },
+        "hgb": {
+          "n_signals_all": 731,
+          "n_signals_first_trigger": 445,
+          "all_mean_net_1t": 0.0065737246147045385,
+          "ex_palm_oil_14_mean": 0.0065737246147045385,
+          "first_trigger_mean_net_1t": -0.008948014969651481,
+          "all_main_strata_pass": true,
+          "mh_pooled_excess_net_1t": 0.1204148856757308,
+          "track_b_rules_text": "|--- bar_amp <= 3.100  [raw <= 2.9336]\n|   |--- wick_balance_mean_3 <= 0.347\n|   |   |--- htf_wick_balance_48 <= -0.480\n|   |   |   |--- value: [-0.062]\n|   |   |--- htf_wick_balance_48 >  -0.480\n|   |   |   |--- value: [-0.010]\n|   |--- wick_balance_mean_3 >  0.347\n|   |   |--- amp_expand_3 <= -0.667\n|   |   |   |--- value: [0.022]\n|   |   |--- amp_expand_3 >  -0.667\n|   |   |   |--- value: [-0.074]\n|--- bar_amp > 3.100  [raw > 2.9336]\n|   |--- value: [-0.113]"
+        }
+      }
+    },
+    "60m__clean_15_075": {
+      "mode": "both_backends",
+      "families": [
+        "A",
+        "B",
+        "C",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "entry_mode": "signal_close",
+      "frozen_manifests": {
+        "logistic": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-06_v585_wave0_and_mt4_stage1/mt4_stage1/step_a_main/60m/clean_15_075/logistic/step_a_60m_clean_15_075_logistic_manifest.json",
+        "hgb": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-06_v585_wave0_and_mt4_stage1/mt4_stage1/step_a_main/60m/clean_15_075/hgb/step_a_60m_clean_15_075_hgb_manifest.json"
+      },
+      "logistic_vs_hgb_comparison": {
+        "logistic": {
+          "n_signals_all": 618,
+          "n_signals_first_trigger": 374,
+          "all_mean_net_1t": -0.05307561573214784,
+          "ex_palm_oil_14_mean": -0.05307561573214784,
+          "first_trigger_mean_net_1t": -0.06154868984184919,
+          "all_main_strata_pass": false,
+          "mh_pooled_excess_net_1t": 0.04539993020945989,
+          "track_b_rules_text": "|--- htf_wick_balance_48 <= 0.532  [raw <= 0.2903]\n|   |--- pierce_reclaim_sum_20_10 <= 0.244\n|   |   |--- ma_accel_10_8 <= 0.047\n|   |   |   |--- value: [-0.082]\n|   |   |--- ma_accel_10_8 >  0.047\n|   |   |   |--- value: [-0.027]\n|   |--- pierce_reclaim_sum_20_10 >  0.244\n|   |   |--- ma_slope_600_8 <= -0.586\n|   |   |   |--- value: [-0.031]\n|   |   |--- ma_slope_600_8 >  -0.586\n|   |   |   |--- value: [-0.127]\n|--- htf_wick_balance_48 > 0.532  [raw > 0.2903]\n|   |--- ma_accel_20_8 <= 0.532\n|   |   |--- ma_slope_120_20 <= 0.218\n|   |   |   |--- value: [-0.005]\n|   |   |--- ma_slope_120_20 >  0.218\n|   |   |   |--- value: [0.084]\n|   |--- ma_accel_20_8 >  0.532\n|   |   |--- value: [-0.066]"
+        },
+        "hgb": {
+          "n_signals_all": 97,
+          "n_signals_first_trigger": 71,
+          "all_mean_net_1t": 0.06017956864076044,
+          "ex_palm_oil_14_mean": 0.06017956864076044,
+          "first_trigger_mean_net_1t": 0.09289444289059742,
+          "all_main_strata_pass": false,
+          "mh_pooled_excess_net_1t": 0.14629356391638615,
+          "track_b_rules_text": "|--- htf_wick_balance_48 <= 0.532  [raw <= 0.2903]\n|   |--- pierce_reclaim_sum_20_10 <= 0.244\n|   |   |--- ma_accel_10_8 <= 0.047\n|   |   |   |--- value: [-0.082]\n|   |   |--- ma_accel_10_8 >  0.047\n|   |   |   |--- value: [-0.027]\n|   |--- pierce_reclaim_sum_20_10 >  0.244\n|   |   |--- ma_slope_600_8 <= -0.586\n|   |   |   |--- value: [-0.031]\n|   |   |--- ma_slope_600_8 >  -0.586\n|   |   |   |--- value: [-0.127]\n|--- htf_wick_balance_48 > 0.532  [raw > 0.2903]\n|   |--- ma_accel_20_8 <= 0.532\n|   |   |--- ma_slope_120_20 <= 0.218\n|   |   |   |--- value: [-0.005]\n|   |   |--- ma_slope_120_20 >  0.218\n|   |   |   |--- value: [0.084]\n|   |--- ma_accel_20_8 >  0.532\n|   |   |--- value: [-0.066]"
+        }
+      }
+    }
+  }
+}

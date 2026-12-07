@@ -19,7 +19,7 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 import joblib
 import numpy as np
@@ -28,7 +28,14 @@ from scipy.stats import spearmanr
 from e08_backtest.core_v1.data import UNIVERSE_INSTRUMENTS
 from e08_backtest.core_v1.timeline import epoch_shanghai_wall_clock, format_wall_clock_iso
 
+from .archive_audit import run_contract_execution_audit, run_etf_t1_long_transfer_probe
 from .data_guard import (
+    ARCHIVE_BROAD_ETFS_6,
+    ARCHIVE_CORE_28,
+    ARCHIVE_CORE_EX_GOLD_OIL_25,
+    ARCHIVE_GOLD_SILVER_2,
+    ARCHIVE_NEW_LISTINGS_HOLDOUT_6,
+    ARCHIVE_STRESS_PROBES_3,
     DESIGN_2025_START_TS,
     DESIGN_2026_START_TS,
     DESIGN_2027_START_TS,
@@ -40,14 +47,17 @@ from .data_guard import (
     MT4_FORBIDDEN_TRAIN_SYMBOLS,
     DataBoundaryViolation,
     OHLCVSeries,
+    build_annual_walk_forward_folds,
     build_calendar_walk_forward_folds,
     build_fold_masks,
+    compute_archive_panel_weights,
     compute_decision_cost_1t_sigma,
     load_cost_specs,
     load_external_ohlc_series,
     load_forward_diagnostic_series,
     load_guarded_series,
     load_mt4_sqlite_series,
+    load_tq_archive_series,
     normalize_code,
     parse_external_file_symbol_and_tf,
     slice_ohlc_series_to_close_cutoff,
@@ -214,6 +224,90 @@ def load_verified_frozen_bundle(manifest_path: Path) -> tuple[FrozenStepABundle,
     return bundle, expected_msha
 
 
+def _resolve_subbar_tf(tf: str, *, use_archive: bool = False) -> str | None:
+    """Resolve intra-bar dual-touch arbitration sub-bar timeframe (v5.8.5 adds 120m + archive 15m/10m -> 1m)."""
+    if tf in ("240m", "120m", "60m", "30m"):
+        return "5m"
+    if tf == "15m":
+        return "1m" if use_archive else "5m"
+    if tf == "10m":
+        return "1m" if use_archive else None
+    return None
+
+
+def _wrap_sliced_sub_provider(
+    sub_series_by_code: dict[str, OHLCVSeries] | None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None,
+    *,
+    max_close_ts: int | None = None,
+    data_cutoff: str | None = None,
+) -> tuple[Callable[[str], OHLCVSeries | None] | None, set[str]]:
+    """Return a cutoff-enforced lazy sub-series getter + tracker set (minimizes 8GB M1 peak RAM)."""
+    if sub_series_by_code is None and sub_series_provider is None:
+        return None, set()
+    has_cut = bool(data_cutoff and str(data_cutoff).strip())
+    loaded_codes: set[str] = set()
+
+    def _get(code: str) -> OHLCVSeries | None:
+        nk = normalize_code(code)
+        sub: OHLCVSeries | None = None
+        if sub_series_by_code is not None and nk in sub_series_by_code:
+            sub = sub_series_by_code[nk]
+        elif sub_series_provider is not None:
+            sub = sub_series_provider(nk)
+        if sub is None:
+            return None
+        sym_bound = max_close_ts
+        if has_cut:
+            c_b = _parse_cutoff_close_ts(str(data_cutoff), is_shanghai_wall_clock=_is_domestic_wall_clock_code(nk))
+            sym_bound = c_b if sym_bound is None else min(int(sym_bound), int(c_b))
+        if sym_bound is not None:
+            try:
+                sub = slice_ohlc_series_to_close_cutoff(sub, int(sym_bound))
+            except DataBoundaryViolation:
+                return None
+        loaded_codes.add(nk)
+        return sub
+
+    return _get, loaded_codes
+
+
+def _build_step_a_wf_folds(
+    min_ts: int,
+    max_ts: int,
+    train_start_year: int,
+    eff_end_year: int,
+    *,
+    is_mt4_pool: bool,
+    n_folds: int | None,
+    tf_sec: int,
+) -> list[Any]:
+    """Select annual 5-fold expanding WF for Split v2 2016-2024 domestic pool, or standard calendar WF."""
+    if (
+        (not is_mt4_pool)
+        and int(train_start_year) == 2016
+        and int(eff_end_year) == 2024
+        and (n_folds is None or int(n_folds) == 5)
+    ):
+        return build_annual_walk_forward_folds(
+            2016,
+            2024,
+            first_val_year=2020,
+            is_shanghai_wall_clock=True,
+            embargo_bars=MAX_HORIZON + 12,
+            tf_seconds=tf_sec,
+        )
+    use_n_folds = (4 if (eff_end_year - int(train_start_year)) >= 2 else 3) if n_folds is None else int(n_folds)
+    return build_calendar_walk_forward_folds(
+        min_ts,
+        max_ts,
+        n_folds=use_n_folds,
+        min_train_fraction=0.40,
+        embargo_bars=MAX_HORIZON + 12,
+        tf_seconds=tf_sec,
+    )
+
+
 def _prepare_symbol_features_and_outcomes(
     series_by_code: dict[str, OHLCVSeries],
     *,
@@ -222,6 +316,7 @@ def _prepare_symbol_features_and_outcomes(
     entry_mode: str,
     horizons: tuple[int, ...],
     sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None = None,
 ) -> tuple[dict[str, FeatureFrame], dict[str, Any], dict[str, Any]]:
     feats_by_code: dict[str, FeatureFrame] = {}
     long_by_code: dict[str, Any] = {}
@@ -229,7 +324,12 @@ def _prepare_symbol_features_and_outcomes(
     for code in sorted(series_by_code.keys()):
         ser = series_by_code[code]
         ff = compute_feature_frame(ser, include_families=include_families)
-        sub = sub_series_by_code.get(code) if sub_series_by_code else None
+        if sub_series_by_code is not None and code in sub_series_by_code:
+            sub = sub_series_by_code.get(code)
+        elif sub_series_provider is not None:
+            sub = sub_series_provider(code)
+        else:
+            sub = None
         feats_by_code[code] = ff
         long_by_code[code] = compute_barrier_outcomes(
             ser,
@@ -251,6 +351,7 @@ def _prepare_symbol_features_and_outcomes(
             entry_mode=entry_mode,
             sub_series=sub,
         )
+        del sub
     return feats_by_code, long_by_code, short_by_code
 
 
@@ -479,6 +580,7 @@ def _compute_dual_execution_scorecards(
     eval_horizon: int,
     horizons: tuple[int, ...],
     sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Build primary 3-denominator candidate scorecard + side-by-side `signal_close` vs `next_open` sensitivity (v5.8.3 Patch 4B/4C)."""
     sc_primary = build_candidate_scorecard(
@@ -495,7 +597,12 @@ def _compute_dual_execution_scorecards(
     long_alt: dict[str, Any] = {}
     short_alt: dict[str, Any] = {}
     for c in codes:
-        sub_c = sub_series_by_code.get(c) if sub_series_by_code else None
+        if sub_series_by_code is not None and c in sub_series_by_code:
+            sub_c = sub_series_by_code.get(c)
+        elif sub_series_provider is not None:
+            sub_c = sub_series_provider(c)
+        else:
+            sub_c = None
         sig_log = feats_by_code[c].robust_vol_log
         long_alt[c] = compute_barrier_outcomes(
             series_by_code[c], sig_log, direction=1, barrier=barrier,
@@ -505,6 +612,7 @@ def _compute_dual_execution_scorecards(
             series_by_code[c], sig_log, direction=-1, barrier=barrier,
             max_horizon=MAX_HORIZON, horizons=horizons, entry_mode=alt_mode, sub_series=sub_c,
         )
+        del sub_c
     sc_alt = build_candidate_scorecard(
         raw_sig_by_code,
         long_alt,
@@ -1045,9 +1153,11 @@ def run_step_a_2025_on_series_dict(
     n_folds: int | None = None,
     backend: str = "logistic",
     sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None = None,
     data_cutoff: str | None = None,
     train_start_year: int = 2025,
     train_end_year: int | None = None,
+    panel_balance_mode: str = "none",
 ) -> tuple[dict[str, Any], FrozenStepABundle]:
     """Run synchronized walk-forward Step A (default 2025; >= 2026 strictly excluded) and freeze bundle.
 
@@ -1055,6 +1165,8 @@ def run_step_a_2025_on_series_dict(
     - `USDCNH` is physically blacklisted from any trend training pool.
     - Domestic futures & MT4 global symbols can NEVER be pooled in the same Step A fit.
     """
+    if panel_balance_mode not in ("none", "archive_v2"):
+        raise ValueError(f"Unsupported panel_balance_mode '{panel_balance_mode}'; expected 'none' or 'archive_v2'")
     # Patch 3B / v5.8.4 Patch 4: Normalize symbol keys & slice `close_ts <= data_cutoff` with Shanghai wall-clock awareness!
     series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
         series_by_code, sub_series_by_code, data_cutoff=data_cutoff
@@ -1174,27 +1286,32 @@ def run_step_a_2025_on_series_dict(
             f"Step A close_ts ({max(eval_close_maxs)}) leaked past req_max_ts ({req_max_ts})!"
         )
 
+    sub_getter, sub_loaded_codes = _wrap_sliced_sub_provider(
+        sub_series_by_code, sub_series_provider, max_close_ts=req_max_ts, data_cutoff=data_cutoff
+    )
     feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
         series_by_code,
         barrier=barrier,
         include_families=include_families,
         entry_mode=entry_mode,
         horizons=horizons,
-        sub_series_by_code=sub_series_by_code,
+        sub_series_provider=sub_getter,
     )
 
     ref_names = list(feats_by_code[codes[0]].names)
     ref_parity = feats_by_code[codes[0]].parity.copy()
     ma60_col_idx = ref_names.index("ma_slope_60_8") if "ma_slope_60_8" in ref_names else 0
 
-    folds = build_calendar_walk_forward_folds(
+    folds = _build_step_a_wf_folds(
         min_ts,
         max_ts,
-        n_folds=use_n_folds,
-        min_train_fraction=0.40,
-        embargo_bars=MAX_HORIZON + 12,
-        tf_seconds=tf_sec,
+        int(train_start_year),
+        eff_end_year,
+        is_mt4_pool=is_mt4_pool,
+        n_folds=n_folds,
+        tf_sec=tf_sec,
     )
+    use_n_folds = len(folds)
 
     oof_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_raw_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
@@ -1212,72 +1329,18 @@ def run_step_a_2025_on_series_dict(
     fold_reports: list[dict[str, Any]] = []
 
     def _collect_pool(masks: dict[str, np.ndarray]) -> tuple[Any, ...]:
-        Xs, lcs, lss, scs, sss, lws, sws, lgrs, sgrs, c1ls, c1ss, mfel, mael, mfes, maes, m60s = (
-            [] for _ in range(16)
-        )
-        lc_h_map: dict[int, list[np.ndarray]] = {hh: [] for hh in horizons}
-        sc_h_map: dict[int, list[np.ndarray]] = {hh: [] for hh in horizons}
-        lgr_h_map: dict[int, list[np.ndarray]] = {hh: [] for hh in horizons}
-        sgr_h_map: dict[int, list[np.ndarray]] = {hh: [] for hh in horizons}
-        for c in codes:
-            m = masks[c]
-            if not np.any(m):
-                continue
-            ff, lo, so = feats_by_code[c], long_by_code[c], short_by_code[c]
-            Xs.append(ff.values[m])
-            lcs.append(lo.event_code[m])
-            lss.append(lo.event_step[m])
-            scs.append(so.event_code[m])
-            sss.append(so.event_step[m])
-            lws.append(
-                lo.uniqueness_weight[m]
-                * lo.order_filled[m].astype(np.float64)
-                * (~lo.unsettled_at_cutoff[m]).astype(np.float64)
-            )
-            sws.append(
-                so.uniqueness_weight[m]
-                * so.order_filled[m].astype(np.float64)
-                * (~so.unsettled_at_cutoff[m]).astype(np.float64)
-            )
-            lgrs.append(lo.gross_ret_sigma[m])
-            sgrs.append(so.gross_ret_sigma[m])
-            c1ls.append(lo.exante_cost_1t_sigma[m])
-            c1ss.append(so.exante_cost_1t_sigma[m])
-            for hh in horizons:
-                lc_h_map[hh].append(lo.event_code_by_h[hh][m])
-                sc_h_map[hh].append(so.event_code_by_h[hh][m])
-                lgr_h_map[hh].append(lo.gross_ret_by_h[hh][m])
-                sgr_h_map[hh].append(so.gross_ret_by_h[hh][m])
-            mfel.append(lo.mfe_max_h[m])
-            mael.append(lo.mae_max_h[m])
-            mfes.append(so.mfe_max_h[m])
-            maes.append(so.mae_max_h[m])
-            m60s.append(ff.ma60_slope_8[m] if ff.ma60_slope_8 is not None else ff.values[m, ma60_col_idx])
-
-        def _cat(lst: list[np.ndarray]) -> np.ndarray:
-            return np.concatenate(lst) if lst else np.empty(0)
-
-        return (
-            _cat(Xs),
-            _cat(lcs),
-            _cat(lss),
-            _cat(scs),
-            _cat(sss),
-            _cat(lws),
-            _cat(sws),
-            _cat(lgrs),
-            _cat(sgrs),
-            _cat(c1ls),
-            _cat(c1ss),
-            {hh: _cat(lc_h_map[hh]) for hh in horizons},
-            {hh: _cat(sc_h_map[hh]) for hh in horizons},
-            {hh: _cat(lgr_h_map[hh]) for hh in horizons},
-            {hh: _cat(sgr_h_map[hh]) for hh in horizons},
-            _cat(mfel),
-            _cat(mael),
-            _cat(mfes),
-            _cat(maes),
-            _cat(m60s),
+        pw_by_code: dict[str, np.ndarray] | None = None
+        if panel_balance_mode == "archive_v2":
+            pw_by_code, _ = compute_archive_panel_weights(series_by_code, masks)
+        return _collect_pool_from_frames(
+            codes,
+            masks,
+            feats_by_code,
+            long_by_code,
+            short_by_code,
+            horizons,
+            ma60_col_idx,
+            panel_weights_by_code=pw_by_code,
         )
 
     # v5.8.4 Patch 1: Keep all ex-ante eligible episodes where at least one side can mature;
@@ -1413,10 +1476,13 @@ def run_step_a_2025_on_series_dict(
         primary_entry_mode=entry_mode,
         eval_horizon=eval_horizon,
         horizons=horizons,
-        sub_series_by_code=sub_series_by_code,
+        sub_series_provider=sub_getter,
     )
 
-    # Fit FULL-2025 FrozenStepABundle (zero 2026 exposure)
+    # Fit FULL-dev FrozenStepABundle (zero 2026 exposure)
+    panel_balance_audit: dict[str, Any] | None = None
+    if panel_balance_mode == "archive_v2":
+        _, panel_balance_audit = compute_archive_panel_weights(series_by_code, train_elig_by_code)
     full_pool = _collect_pool(train_elig_by_code)
     if full_pool[0].size == 0:
         raise RuntimeError("No eligible 2025 bars to fit FrozenStepABundle")
@@ -1480,11 +1546,9 @@ def run_step_a_2025_on_series_dict(
         "actual_eval_span_per_symbol": actual_eval_span_per_symbol,
         "warmup_bars_per_symbol": warmup_bars_per_symbol,
         "eval_bars_per_symbol": eval_bars_per_symbol,
-        "subbar_5m_available_symbols": (
-            sum(1 for c in codes if sub_series_by_code.get(c) is not None)
-            if sub_series_by_code is not None
-            else 0
-        ),
+        "subbar_5m_available_symbols": int(len(sub_loaded_codes)),
+        "panel_balance_mode": panel_balance_mode,
+        "panel_balance_audit": panel_balance_audit,
         "barrier": asdict(barrier),
         "include_families": list(include_families),
         "entry_mode": entry_mode,
@@ -1523,9 +1587,11 @@ def run_step_a_both_backends_on_series_dict(
     target_coverage: float = 0.10,
     n_folds: int | None = None,
     sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None = None,
     data_cutoff: str | None = None,
     train_start_year: int = 2025,
     train_end_year: int | None = None,
+    panel_balance_mode: str = "none",
 ) -> dict[str, Any]:
     """Run BOTH `logistic` (linear) and `hgb` (nonlinear depth-3 tree) side-by-side on identical folds."""
     reports: dict[str, dict[str, Any]] = {}
@@ -1545,9 +1611,11 @@ def run_step_a_both_backends_on_series_dict(
             n_folds=n_folds,
             backend=bk,
             sub_series_by_code=sub_series_by_code,
+            sub_series_provider=sub_series_provider,
             data_cutoff=data_cutoff,
             train_start_year=train_start_year,
             train_end_year=train_end_year,
+            panel_balance_mode=panel_balance_mode,
         )
         reports[bk] = rep
         bundles[bk] = bnd
@@ -1782,6 +1850,7 @@ def run_zero_shot_oob_on_series_dict(
     series_oob_by_code: dict[str, OHLCVSeries],
     *,
     sub_series_oob_by_code: dict[str, OHLCVSeries] | None = None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None = None,
     n_perms: int = 500,
     seed: int = 20260101,
     data_cutoff: str | None = None,
@@ -1823,13 +1892,16 @@ def run_zero_shot_oob_on_series_dict(
                 f"Zero-Shot OOB symbol {c} leaks into >=2026 vault (close_ts={max_close_c} > {DESIGN_2026_START_TS}); "
                 "pass allow_2026_eval=True only with explicit authorization."
             )
+    sub_oob_getter, sub_oob_loaded = _wrap_sliced_sub_provider(
+        sub_series_oob_by_code, sub_series_provider, data_cutoff=data_cutoff
+    )
     feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
         series_oob_by_code,
         barrier=bundle.barrier,
         include_families=bundle.include_families,
         entry_mode=bundle.entry_mode,
         horizons=bundle.horizons,
-        sub_series_by_code=sub_series_oob_by_code,
+        sub_series_provider=sub_oob_getter,
     )
     if tuple(feats_by_code[codes[0]].names) != bundle.ref_feature_names:
         raise DataBoundaryViolation("Zero-Shot OOB feature schema mismatch against FrozenStepABundle!")
@@ -1903,7 +1975,7 @@ def run_zero_shot_oob_on_series_dict(
         primary_entry_mode=bundle.entry_mode,
         eval_horizon=bundle.eval_horizon,
         horizons=bundle.horizons,
-        sub_series_by_code=sub_series_oob_by_code,
+        sub_series_provider=sub_oob_getter,
     )
 
     # v5.8 Read-only negative-control / silence probe diagnostics per symbol
@@ -1978,11 +2050,7 @@ def run_zero_shot_oob_on_series_dict(
         "backend": bundle.backend,
         "data_cutoff": data_cutoff,
         "eval_symbols": codes,
-        "subbar_5m_available_symbols": (
-            sum(1 for c in codes if sub_series_oob_by_code.get(c) is not None)
-            if sub_series_oob_by_code is not None
-            else 0
-        ),
+        "subbar_5m_available_symbols": int(len(sub_oob_loaded)),
         "total_eligible_bars": total_elig,
         "track_a_coverage": coverage,
         "within_symbol_quintile_summary": within_symbol_quintile_summary,
@@ -2008,9 +2076,12 @@ def run_step_a_ablation_suite(
     eval_horizon: int = 8,
     backend: str = "logistic",
     sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None = None,
     data_cutoff: str | None = None,
     train_start_year: int = 2025,
     train_end_year: int | None = None,
+    n_folds: int | None = None,
+    panel_balance_mode: str = "none",
 ) -> dict[str, Any]:
     """Run full Step A ablation: ABC -> +D1..D4 -> Base(A..D) -> +E1..E4 -> +E5..E6 -> ALL(A..E) close/next_open."""
     configs = [
@@ -2037,9 +2108,12 @@ def run_step_a_ablation_suite(
             eval_horizon=eval_horizon,
             backend=backend,
             sub_series_by_code=sub_series_by_code,
+            sub_series_provider=sub_series_provider,
             data_cutoff=data_cutoff,
             train_start_year=train_start_year,
             train_end_year=train_end_year,
+            n_folds=n_folds,
+            panel_balance_mode=panel_balance_mode,
         )
         results[label] = rep
         bundles[label] = bnd
@@ -2051,6 +2125,7 @@ def run_step_b_2026_on_series_dict(
     series_2026_by_code: dict[str, OHLCVSeries],
     *,
     sub_series_2026_by_code: dict[str, OHLCVSeries] | None = None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None = None,
     eval_min_ts: int = DESIGN_2026_START_TS,
     eval_max_ts: int = DESIGN_2027_START_TS,
     n_perms: int = 1000,
@@ -2073,6 +2148,9 @@ def run_step_b_2026_on_series_dict(
     series_2026_by_code, sub_series_2026_by_code = _normalize_and_slice_series_dict(
         series_2026_by_code, sub_series_2026_by_code, max_close_ts=int(eval_max_ts), data_cutoff=data_cutoff
     )
+    sub_b_getter, sub_b_loaded = _wrap_sliced_sub_provider(
+        sub_series_2026_by_code, sub_series_provider, max_close_ts=int(eval_max_ts), data_cutoff=data_cutoff
+    )
     codes = sorted(series_2026_by_code.keys())
     feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
         series_2026_by_code,
@@ -2080,7 +2158,7 @@ def run_step_b_2026_on_series_dict(
         include_families=bundle.include_families,
         entry_mode=bundle.entry_mode,
         horizons=bundle.horizons,
-        sub_series_by_code=sub_series_2026_by_code,
+        sub_series_provider=sub_b_getter,
     )
     if tuple(feats_by_code[codes[0]].names) != bundle.ref_feature_names:
         raise DataBoundaryViolation("2026 feature schema mismatch against FrozenStepABundle!")
@@ -2159,7 +2237,7 @@ def run_step_b_2026_on_series_dict(
         primary_entry_mode=bundle.entry_mode,
         eval_horizon=bundle.eval_horizon,
         horizons=bundle.horizons,
-        sub_series_by_code=sub_series_2026_by_code,
+        sub_series_provider=sub_b_getter,
     )
 
     # D-75 Order-Time-Known Major-Break Flat A/B Control on Track A
@@ -2189,11 +2267,7 @@ def run_step_b_2026_on_series_dict(
         "frozen_max_train_close_ts": int(getattr(bundle, "max_train_close_ts", 0)),
         "eval_window_mode": "mt4_24x7" if is_24x7 else "domestic",
         "eval_symbols": codes,
-        "subbar_5m_available_symbols": (
-            sum(1 for c in codes if sub_series_2026_by_code.get(c) is not None)
-            if sub_series_2026_by_code is not None
-            else 0
-        ),
+        "subbar_5m_available_symbols": int(len(sub_b_loaded)),
         "eval_min_ts": int(eval_min_ts),
         "eval_max_ts": int(eval_max_ts),
         "barrier": asdict(bundle.barrier),
@@ -2389,6 +2463,8 @@ def _collect_pool_from_frames(
     short_by_code: dict[str, Any],
     horizons: tuple[int, ...],
     ma60_col_idx: int,
+    *,
+    panel_weights_by_code: dict[str, np.ndarray] | None = None,
 ) -> tuple[Any, ...]:
     Xs, lcs, lss, scs, sss, lws, sws, lgrs, sgrs, c1ls, c1ss, mfel, mael, mfes, maes, m60s = (
         [] for _ in range(16)
@@ -2402,6 +2478,7 @@ def _collect_pool_from_frames(
         if not np.any(m):
             continue
         ff, lo, so = feats_by_code[c], long_by_code[c], short_by_code[c]
+        pw_m = panel_weights_by_code[c][m] if (panel_weights_by_code is not None and c in panel_weights_by_code) else 1.0
         Xs.append(ff.values[m])
         lcs.append(lo.event_code[m])
         lss.append(lo.event_step[m])
@@ -2411,11 +2488,13 @@ def _collect_pool_from_frames(
             lo.uniqueness_weight[m]
             * lo.order_filled[m].astype(np.float64)
             * (~lo.unsettled_at_cutoff[m]).astype(np.float64)
+            * pw_m
         )
         sws.append(
             so.uniqueness_weight[m]
             * so.order_filled[m].astype(np.float64)
             * (~so.unsettled_at_cutoff[m]).astype(np.float64)
+            * pw_m
         )
         lgrs.append(lo.gross_ret_sigma[m])
         sgrs.append(so.gross_ret_sigma[m])
@@ -2472,10 +2551,12 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
     n_folds: int | None = None,
     backend: str = "logistic",
     sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None = None,
     data_cutoff: str | None = None,
     train_start_year: int = 2025,
     train_end_year: int | None = None,
     train_on_opp_only: bool = True,
+    panel_balance_mode: str = "none",
 ) -> dict[str, Any]:
     """Controlled 3-stage nested pullback-reclaim ablation on the EXACT SAME causal opportunities (v5.8.1).
 
@@ -2487,23 +2568,27 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
       - `M1_age_and_depth`: `M0 + fsm_regime_age_norm + fsm_pullback_max_depth`
       - `M2_full_sequence`: `M1 + fsm_pullback_ordinal`
     """
+    if panel_balance_mode not in ("none", "archive_v2"):
+        raise ValueError(f"Unsupported panel_balance_mode '{panel_balance_mode}'")
     series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
         series_by_code, sub_series_by_code, data_cutoff=data_cutoff
     )
-    codes, _, eff_end_year, min_ts, max_ts, _, _ = _validate_step_a_pool_and_bounds(
+    codes, is_mt4_pool, eff_end_year, min_ts, max_ts, _, _ = _validate_step_a_pool_and_bounds(
         series_by_code, train_start_year=train_start_year, train_end_year=train_end_year
     )
-    use_n_folds = (4 if (eff_end_year - int(train_start_year)) >= 2 else 3) if n_folds is None else int(n_folds)
     tf_sec = series_by_code[codes[0]].tf_seconds
     full_fams = tuple(dict.fromkeys(list(base_families) + ["F1"]))
 
+    sub_f_getter, _ = _wrap_sliced_sub_provider(
+        sub_series_by_code, sub_series_provider, max_close_ts=max_ts - 1, data_cutoff=data_cutoff
+    )
     feats_full, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
         series_by_code,
         barrier=barrier,
         include_families=full_fams,
         entry_mode=entry_mode,
         horizons=horizons,
-        sub_series_by_code=sub_series_by_code,
+        sub_series_provider=sub_f_getter,
     )
     full_names = list(feats_full[codes[0]].names)
     rec_idx = full_names.index("fsm_reclaim_trigger")
@@ -2520,13 +2605,14 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
     if total_opps == 0:
         raise DataBoundaryViolation("No causal pullback-reclaim opportunities (`fsm_reclaim_trigger != 0`) found!")
 
-    folds = build_calendar_walk_forward_folds(
+    folds = _build_step_a_wf_folds(
         min_ts,
         max_ts,
-        n_folds=use_n_folds,
-        min_train_fraction=0.40,
-        embargo_bars=MAX_HORIZON + 12,
-        tf_seconds=tf_sec,
+        int(train_start_year),
+        eff_end_year,
+        is_mt4_pool=is_mt4_pool,
+        n_folds=n_folds,
+        tf_sec=tf_sec,
     )
 
     # Define nested feature-column subsets on identical FeatureFrames (exclude constant trigger column from model X)
@@ -2569,7 +2655,10 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
                 va_masks[c] = vm & opp_mask_by_code[c]
                 va_full_masks[c] = vm & dec_elig_by_code[c]
 
-            pool = _collect_pool_from_frames(codes, tr_masks, feats_sub, long_by_code, short_by_code, horizons, ma60_col_idx)
+            pw_f = compute_archive_panel_weights(series_by_code, tr_masks)[0] if panel_balance_mode == "archive_v2" else None
+            pool = _collect_pool_from_frames(
+                codes, tr_masks, feats_sub, long_by_code, short_by_code, horizons, ma60_col_idx, panel_weights_by_code=pw_f
+            )
             if pool[0].shape[0] < 10:
                 continue
             for c in codes:
@@ -2692,11 +2781,13 @@ def run_loso_walk_forward_on_series_dict(
     n_folds: int | None = None,
     backend: str = "logistic",
     sub_series_by_code: dict[str, OHLCVSeries] | None = None,
+    sub_series_provider: Callable[[str], OHLCVSeries | None] | None = None,
     data_cutoff: str | None = None,
     train_start_year: int = 2025,
     train_end_year: int | None = None,
     block_days: int = 10,
     n_boot: int = 500,
+    panel_balance_mode: str = "none",
 ) -> dict[str, Any]:
     """Pre-Fit Leave-One-Sector-Out Walk-Forward (`LOSO-WF`) with Synchronized Calendar-Block Bootstrap (v5.8.1).
 
@@ -2704,10 +2795,12 @@ def run_loso_walk_forward_on_series_dict(
     `TrainFoldPreprocessor`, `DiscreteCompetingRisksModel`, and double-gate thresholds, then scores
     sector `S` strictly out-of-sector AND out-of-time.
     """
+    if panel_balance_mode not in ("none", "archive_v2"):
+        raise ValueError(f"Unsupported panel_balance_mode '{panel_balance_mode}'")
     series_by_code, sub_series_by_code = _normalize_and_slice_series_dict(
         series_by_code, sub_series_by_code, data_cutoff=data_cutoff
     )
-    codes, _, eff_end_year, min_ts, max_ts, actual_min_open, actual_max_open = _validate_step_a_pool_and_bounds(
+    codes, is_mt4_pool, eff_end_year, min_ts, max_ts, actual_min_open, actual_max_open = _validate_step_a_pool_and_bounds(
         series_by_code, train_start_year=train_start_year, train_end_year=train_end_year
     )
     sector_by_code = {c: series_by_code[c].cost_spec.sector for c in codes}
@@ -2715,29 +2808,32 @@ def run_loso_walk_forward_on_series_dict(
     if len(sectors) < 2:
         raise ValueError(f"LOSO-WF requires >= 2 distinct sectors, got {sectors}")
 
-    use_n_folds = (4 if (eff_end_year - int(train_start_year)) >= 2 else 3) if n_folds is None else int(n_folds)
     tf_sec = series_by_code[codes[0]].tf_seconds
-
+    sub_l_getter, _ = _wrap_sliced_sub_provider(
+        sub_series_by_code, sub_series_provider, max_close_ts=max_ts - 1, data_cutoff=data_cutoff
+    )
     feats_by_code, long_by_code, short_by_code = _prepare_symbol_features_and_outcomes(
         series_by_code,
         barrier=barrier,
         include_families=include_families,
         entry_mode=entry_mode,
         horizons=horizons,
-        sub_series_by_code=sub_series_by_code,
+        sub_series_provider=sub_l_getter,
     )
     ref_names = list(feats_by_code[codes[0]].names)
     ref_parity = feats_by_code[codes[0]].parity.copy()
     ma60_col_idx = ref_names.index("ma_slope_60_8") if "ma_slope_60_8" in ref_names else 0
 
-    folds = build_calendar_walk_forward_folds(
+    folds = _build_step_a_wf_folds(
         min_ts,
         max_ts,
-        n_folds=use_n_folds,
-        min_train_fraction=0.40,
-        embargo_bars=MAX_HORIZON + 12,
-        tf_seconds=tf_sec,
+        int(train_start_year),
+        eff_end_year,
+        is_mt4_pool=is_mt4_pool,
+        n_folds=n_folds,
+        tf_sec=tf_sec,
     )
+    use_n_folds = len(folds)
     decision_elig_by_code = {
         c: _build_decision_elig_mask(series_by_code[c], feats_by_code[c], entry_mode=entry_mode)
         for c in codes
@@ -2776,7 +2872,10 @@ def run_loso_walk_forward_on_series_dict(
             tr_masks_s = {c: (fold_tm[c] if c in train_codes else np.zeros(series_by_code[c].n, dtype=bool)) for c in codes}
             va_masks_s = {c: (fold_vm[c] if c in val_codes else np.zeros(series_by_code[c].n, dtype=bool)) for c in codes}
 
-            pool = _collect_pool_from_frames(codes, tr_masks_s, feats_by_code, long_by_code, short_by_code, horizons, ma60_col_idx)
+            pw_s = compute_archive_panel_weights(series_by_code, tr_masks_s)[0] if panel_balance_mode == "archive_v2" else None
+            pool = _collect_pool_from_frames(
+                codes, tr_masks_s, feats_by_code, long_by_code, short_by_code, horizons, ma60_col_idx, panel_weights_by_code=pw_s
+            )
             if pool[0].shape[0] < 20:
                 continue
             fitted = _fit_models_on_pool(
@@ -2869,7 +2968,7 @@ def run_loso_walk_forward_on_series_dict(
         primary_entry_mode=entry_mode,
         eval_horizon=eval_horizon,
         horizons=horizons,
-        sub_series_by_code=sub_series_by_code,
+        sub_series_provider=sub_l_getter,
     )
 
     per_sector_summary: dict[str, dict[str, Any]] = {}
@@ -3249,11 +3348,60 @@ def _load_optional_mt4_subbar_dict(
     return out if out else None
 
 
+def _make_tq_archive_subbar_provider(
+    archive_root: Path,
+    sub_tf: str,
+    *,
+    allow_2026: bool,
+    frozen_manifest_sha: str | None,
+    data_cutoff: str,
+    cost_specs: dict[str, Any],
+    warmup_bars: int,
+    train_start_year: int = 2025,
+    eval_end_year: int | None = None,
+    allow_pre2025_train: bool = False,
+    eval_start_ts: int | None = None,
+    eval_end_ts: int | None = None,
+) -> Callable[[str], OHLCVSeries | None]:
+    """Create a lazy per-symbol sub-bar loader (`raw_tq` 5m or 1m) so 28-symbol runs stay within 8GB M1 RAM."""
+    def _load(code: str) -> OHLCVSeries | None:
+        try:
+            return load_tq_archive_series(
+                archive_root,
+                code,
+                sub_tf,
+                source="raw_tq",
+                allow_2026=allow_2026,
+                frozen_manifest_sha=frozen_manifest_sha,
+                data_cutoff=data_cutoff,
+                cost_specs=cost_specs,
+                warmup_bars=warmup_bars,
+                train_start_year=train_start_year,
+                eval_end_year=eval_end_year,
+                allow_pre2025_train=allow_pre2025_train,
+                eval_start_ts=eval_start_ts,
+                eval_end_ts=eval_end_ts,
+            )
+        except (DataBoundaryViolation, FileNotFoundError):
+            return None
+
+    return _load
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.8.3 CLI")
+    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.8.5 CLI")
     parser.add_argument(
         "--mode",
-        choices=("selftest", "step_a_2025", "zero_shot_oob", "step_b_2026_frozen", "step_b_oot_frozen", "forward_xray"),
+        choices=(
+            "selftest",
+            "step_a_2025",
+            "zero_shot_oob",
+            "step_b_2026_frozen",
+            "step_b_oot_frozen",
+            "forward_xray",
+            "contract_audit",
+            "etf_t1_probe",
+        ),
         required=True,
     )
     parser.add_argument("--timeframes", default="30m,60m")
@@ -3273,6 +3421,41 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--entry-mode", choices=("signal_close", "next_open"), default="signal_close")
     parser.add_argument("--eval-horizon", type=int, choices=(3, 5, 8, 12), default=8)
+    parser.add_argument("--n-folds", type=int, default=None, help="Optional Walk-Forward fold count override")
+    parser.add_argument(
+        "--tq-archive-dir",
+        default=None,
+        help="Read-only path to market-data/tq-pro-archive/ (v5.8.5 Parquet bridge)",
+    )
+    parser.add_argument(
+        "--archive-source",
+        choices=("auto", "session_bars", "raw_tq"),
+        default="auto",
+        help="Parquet bar source under --tq-archive-dir (auto: session_bars for 10m/30m/60m/120m/240m, raw_tq for 5m/15m/1d)",
+    )
+    parser.add_argument(
+        "--train-preset",
+        choices=("core_28", "core_ex_gold_oil_25"),
+        default=None,
+        help="Optional Split v2 domestic training universe preset (core_28, core_ex_gold_oil_25)",
+    )
+    parser.add_argument(
+        "--eval-preset",
+        choices=("holdout_6", "probes_3", "etfs_6", "core_ex_gold_oil_25", "gold_silver_2"),
+        default=None,
+        help="Optional Split v2 evaluation preset (holdout_6, probes_3, etfs_6, core_ex_gold_oil_25, gold_silver_2)",
+    )
+    parser.add_argument(
+        "--panel-balance",
+        choices=("auto", "none", "archive_v2"),
+        default="auto",
+        help="Two-level panel balance weighting (auto -> archive_v2 when --tq-archive-dir is set, else none)",
+    )
+    parser.add_argument(
+        "--index-ref-report",
+        default=None,
+        help="Optional Step A index report JSON for contract_audit retention/decay comparison",
+    )
     parser.add_argument(
         "--train-start-year",
         type=int,
@@ -3367,13 +3550,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise ValueError("--data-cutoff is mandatory for real-data runs (Constitution Iron Rule 7)")
 
     sub_wb = min(MAX_WARMUP_BARS, max(120, int(args.warmup_bars))) if int(args.warmup_bars) > 0 else 120
+    archive_root: Path | None = Path(args.tq_archive_dir) if args.tq_archive_dir else None
+    eff_panel_balance = (
+        ("archive_v2" if archive_root is not None else "none")
+        if args.panel_balance == "auto"
+        else str(args.panel_balance)
+    )
 
     if args.mode == "step_a_2025":
         if not args.out_dir:
             raise ValueError("--out-dir is required for step_a_2025")
-        if args.mt4_sqlite and args.train_symbols:
+        if args.mt4_sqlite and (args.train_symbols or args.train_preset or archive_root is not None):
             raise DataBoundaryViolation(
-                "Cannot combine --train-symbols (domestic) and --mt4-sqlite in Step A (MT4 Protocol Iron Red Line 3)!"
+                "Cannot combine domestic (--train-symbols/--train-preset/--tq-archive-dir) and --mt4-sqlite in Step A (MT4 Protocol Iron Red Line 3)!"
             )
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -3413,6 +3602,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             if args.train_symbols:
                 codes_sorted = sorted({normalize_code(x) for x in args.train_symbols.split(",") if x.strip()})
+            elif args.train_preset == "core_28":
+                codes_sorted = sorted({normalize_code(c) for c in ARCHIVE_CORE_28})
+            elif args.train_preset == "core_ex_gold_oil_25":
+                codes_sorted = sorted({normalize_code(c) for c in ARCHIVE_CORE_EX_GOLD_OIL_25})
             else:
                 codes_sorted = sorted({normalize_code(c) for c, _, _ in UNIVERSE_INSTRUMENTS})
             eff_train_start_year = int(args.train_start_year)
@@ -3427,7 +3620,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             "schema": "self_learner_v5_8_step_a_summary",
             "validation_scheme": args.validation_scheme,
             "trial_ledger": str(ledger_path),
-            "market_pool": "mt4_standalone" if is_mt4_step_a else "domestic_futures",
+            "market_pool": (
+                "mt4_standalone"
+                if is_mt4_step_a
+                else ("domestic_tq_archive" if archive_root is not None else "domestic_futures")
+            ),
+            "panel_balance_mode": (str(args.panel_balance) if (is_mt4_step_a and args.panel_balance != "auto") else ("none" if is_mt4_step_a else eff_panel_balance)),
             "train_start_year": eff_train_start_year,
             "train_end_year": eff_train_end_year,
             "train_symbols": codes_sorted,
@@ -3437,6 +3635,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             "runs": {},
         }
         for tf in tfs:
+            sub_dict: dict[str, OHLCVSeries] | None = None
+            sub_provider: Callable[[str], OHLCVSeries | None] | None = None
             if is_mt4_step_a:
                 s_dict = {
                     code: load_mt4_sqlite_series(
@@ -3454,6 +3654,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     )
                     for code in codes_sorted
                 }
+                sub_tf = _resolve_subbar_tf(tf, use_archive=False)
                 sub_dict = (
                     _load_optional_mt4_subbar_dict(
                         Path(args.mt4_sqlite),
@@ -3467,9 +3668,40 @@ def main(argv: Sequence[str] | None = None) -> int:
                         allow_mt4_2026=False,
                         allow_h1_warmup=args.allow_h1_warmup,
                     )
-                    if tf in ("15m", "30m", "60m", "240m")
+                    if sub_tf == "5m"
                     else None
                 )
+            elif archive_root is not None:
+                s_dict = {
+                    code: load_tq_archive_series(
+                        archive_root,
+                        code,
+                        tf,
+                        source=args.archive_source,
+                        allow_2026=False,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=args.warmup_bars,
+                        train_start_year=eff_train_start_year,
+                        eval_end_year=eff_train_end_year,
+                        allow_pre2025_train=args.allow_pre2025_train,
+                    )
+                    for code in codes_sorted
+                }
+                sub_tf = _resolve_subbar_tf(tf, use_archive=True)
+                if sub_tf is not None:
+                    sub_provider = _make_tq_archive_subbar_provider(
+                        archive_root,
+                        sub_tf,
+                        allow_2026=False,
+                        frozen_manifest_sha=None,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=sub_wb,
+                        train_start_year=eff_train_start_year,
+                        eval_end_year=eff_train_end_year,
+                        allow_pre2025_train=args.allow_pre2025_train,
+                    )
             else:
                 s_dict = {
                     code: load_guarded_series(
@@ -3485,6 +3717,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     )
                     for code in codes_sorted
                 }
+                sub_tf = _resolve_subbar_tf(tf, use_archive=False)
                 sub_dict = (
                     _load_optional_subbar_dict(
                         codes_sorted,
@@ -3497,9 +3730,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                         eval_end_year=eff_train_end_year,
                         allow_pre2025_train=args.allow_pre2025_train,
                     )
-                    if tf in ("15m", "30m", "60m", "240m")
+                    if sub_tf == "5m"
                     else None
                 )
+            run_pb = (
+                str(args.panel_balance)
+                if (is_mt4_step_a and args.panel_balance != "auto")
+                else ("none" if is_mt4_step_a else eff_panel_balance)
+            )
             for bar_spec in barriers:
                 key = f"{tf}__{bar_spec.name}"
                 sub_out = out_dir / tf / bar_spec.name
@@ -3514,11 +3752,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                             include_families=fams,
                             entry_mode=args.entry_mode,
                             eval_horizon=args.eval_horizon,
+                            n_folds=args.n_folds,
                             backend=bk,
                             sub_series_by_code=sub_dict,
+                            sub_series_provider=sub_provider,
                             data_cutoff=args.data_cutoff,
                             train_start_year=eff_train_start_year,
                             train_end_year=eff_train_end_year,
+                            panel_balance_mode=run_pb,
                         )
                         (sub_out / f"loso_wf_{tf}_{bar_spec.name}_{bk}_report.json").write_text(
                             json.dumps(rep_l, indent=2, ensure_ascii=False), encoding="utf-8"
@@ -3542,11 +3783,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                             base_families=tuple(f for f in fams if f != "F1"),
                             entry_mode=args.entry_mode,
                             eval_horizon=args.eval_horizon,
+                            n_folds=args.n_folds,
                             backend=bk,
                             sub_series_by_code=sub_dict,
+                            sub_series_provider=sub_provider,
                             data_cutoff=args.data_cutoff,
                             train_start_year=eff_train_start_year,
                             train_end_year=eff_train_end_year,
+                            panel_balance_mode=run_pb,
                         )
                         (sub_out / f"pullback_fsm_ablation_{tf}_{bar_spec.name}_{bk}_report.json").write_text(
                             json.dumps(rep_f, indent=2, ensure_ascii=False), encoding="utf-8"
@@ -3587,9 +3831,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                             eval_horizon=args.eval_horizon,
                             backend=bk,
                             sub_series_by_code=sub_dict,
+                            sub_series_provider=sub_provider,
                             data_cutoff=args.data_cutoff,
                             train_start_year=eff_train_start_year,
                             train_end_year=eff_train_end_year,
+                            n_folds=args.n_folds,
+                            panel_balance_mode=run_pb,
                         )
                         ab_summary: dict[str, Any] = {}
                         for lbl, rep in ab["ablation_reports"].items():
@@ -3616,10 +3863,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                         include_families=fams,
                         entry_mode=args.entry_mode,
                         eval_horizon=args.eval_horizon,
+                        n_folds=args.n_folds,
                         sub_series_by_code=sub_dict,
+                        sub_series_provider=sub_provider,
                         data_cutoff=args.data_cutoff,
                         train_start_year=eff_train_start_year,
                         train_end_year=eff_train_end_year,
+                        panel_balance_mode=run_pb,
                     )
                     manifests: dict[str, str] = {}
                     for bk in ("logistic", "hgb"):
@@ -3649,11 +3899,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                         include_families=fams,
                         entry_mode=args.entry_mode,
                         eval_horizon=args.eval_horizon,
+                        n_folds=args.n_folds,
                         backend=bk,
                         sub_series_by_code=sub_dict,
+                        sub_series_provider=sub_provider,
                         data_cutoff=args.data_cutoff,
                         train_start_year=eff_train_start_year,
                         train_end_year=eff_train_end_year,
+                        panel_balance_mode=run_pb,
                     )
                     mpath = save_frozen_step_a_bundle(bundle, sub_out, prefix=f"step_a_{tf}_{bar_spec.name}_{bk}")
                     (sub_out / f"step_a_{tf}_{bar_spec.name}_{bk}_report.json").write_text(
@@ -3696,59 +3949,106 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         oob_dict: dict[str, OHLCVSeries] = {}
         sub_oob_map: dict[str, OHLCVSeries] = {}
+        sub_oob_provider: Callable[[str], OHLCVSeries | None] | None = None
+        raw_eval_syms: list[str] = []
         if args.eval_symbols:
+            raw_eval_syms.extend([x.strip() for x in args.eval_symbols.split(",") if x.strip()])
+        elif args.eval_preset == "holdout_6":
+            raw_eval_syms.extend(ARCHIVE_NEW_LISTINGS_HOLDOUT_6)
+        elif args.eval_preset == "probes_3":
+            raw_eval_syms.extend(ARCHIVE_STRESS_PROBES_3)
+        elif args.eval_preset == "core_ex_gold_oil_25":
+            raw_eval_syms.extend(ARCHIVE_CORE_EX_GOLD_OIL_25)
+        elif args.eval_preset == "gold_silver_2":
+            raw_eval_syms.extend(ARCHIVE_GOLD_SILVER_2)
+
+        if raw_eval_syms:
             dom_eval_codes: list[str] = []
-            for raw_sym in [x.strip() for x in args.eval_symbols.split(",") if x.strip()]:
-                ser = load_guarded_series(
-                    raw_sym,
-                    bundle.timeframe,
-                    allow_2026=False,
-                    data_cutoff=args.data_cutoff,
-                    cost_specs=cost_specs,
-                    warmup_bars=args.warmup_bars,
-                    train_start_year=args.train_start_year,
-                    eval_end_year=args.train_end_year,
-                    allow_pre2025_train=args.allow_pre2025_train,
-                )
-                # Patch 3B (v5.8.3): Honor `--eval-start-date` / `--eval-end-date` on domestic zero_shot_oob!
-                if ev_start_utc is not None or ev_end_utc is not None:
-                    ew_new = np.asarray(ser.eval_window_mask, dtype=bool).copy()
-                    if ev_start_utc is not None:
-                        ew_new &= ser.open_ts >= int(ev_start_utc)
-                    if ev_end_utc is not None:
-                        ew_new &= ser.close_ts <= int(ev_end_utc)
-                    ser = OHLCVSeries(
-                        symbol=ser.symbol,
-                        code=ser.code,
-                        timeframe=ser.timeframe,
-                        tf_seconds=ser.tf_seconds,
-                        open_ts=ser.open_ts,
-                        close_ts=ser.close_ts,
-                        open=ser.open,
-                        high=ser.high,
-                        low=ser.low,
-                        close=ser.close,
-                        is_limit_lock=ser.is_limit_lock,
-                        cost_spec=ser.cost_spec,
-                        limit_lock_dir=ser.limit_lock_dir,
-                        eval_window_mask=ew_new,
+            for raw_sym in raw_eval_syms:
+                if archive_root is not None:
+                    ser = load_tq_archive_series(
+                        archive_root,
+                        raw_sym,
+                        bundle.timeframe,
+                        source=args.archive_source,
+                        allow_2026=False,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=args.warmup_bars,
+                        train_start_year=args.train_start_year,
+                        eval_end_year=args.train_end_year,
+                        allow_pre2025_train=args.allow_pre2025_train,
+                        eval_start_ts=ev_start_utc,
+                        eval_end_ts=ev_end_utc,
                     )
+                else:
+                    ser = load_guarded_series(
+                        raw_sym,
+                        bundle.timeframe,
+                        allow_2026=False,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=args.warmup_bars,
+                        train_start_year=args.train_start_year,
+                        eval_end_year=args.train_end_year,
+                        allow_pre2025_train=args.allow_pre2025_train,
+                    )
+                    # Patch 3B (v5.8.3): Honor `--eval-start-date` / `--eval-end-date` on domestic zero_shot_oob!
+                    if ev_start_utc is not None or ev_end_utc is not None:
+                        ew_new = np.asarray(ser.eval_window_mask, dtype=bool).copy()
+                        if ev_start_utc is not None:
+                            ew_new &= ser.open_ts >= int(ev_start_utc)
+                        if ev_end_utc is not None:
+                            ew_new &= ser.close_ts <= int(ev_end_utc)
+                        ser = OHLCVSeries(
+                            symbol=ser.symbol,
+                            code=ser.code,
+                            timeframe=ser.timeframe,
+                            tf_seconds=ser.tf_seconds,
+                            open_ts=ser.open_ts,
+                            close_ts=ser.close_ts,
+                            open=ser.open,
+                            high=ser.high,
+                            low=ser.low,
+                            close=ser.close,
+                            is_limit_lock=ser.is_limit_lock,
+                            cost_spec=ser.cost_spec,
+                            limit_lock_dir=ser.limit_lock_dir,
+                            eval_window_mask=ew_new,
+                        )
                 oob_dict[ser.code] = ser
                 dom_eval_codes.append(ser.code)
-            if dom_eval_codes and bundle.timeframe in ("15m", "30m", "60m", "240m"):
-                dom_subs = _load_optional_subbar_dict(
-                    dom_eval_codes,
-                    allow_2026=False,
-                    frozen_manifest_sha=None,
-                    data_cutoff=args.data_cutoff,
-                    cost_specs=cost_specs,
-                    warmup_bars=sub_wb,
-                    train_start_year=args.train_start_year,
-                    eval_end_year=args.train_end_year,
-                    allow_pre2025_train=args.allow_pre2025_train,
-                )
-                if dom_subs:
-                    sub_oob_map.update(dom_subs)
+            if dom_eval_codes:
+                dom_sub_tf = _resolve_subbar_tf(bundle.timeframe, use_archive=(archive_root is not None))
+                if archive_root is not None and dom_sub_tf is not None:
+                    sub_oob_provider = _make_tq_archive_subbar_provider(
+                        archive_root,
+                        dom_sub_tf,
+                        allow_2026=False,
+                        frozen_manifest_sha=None,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=sub_wb,
+                        train_start_year=args.train_start_year,
+                        eval_end_year=args.train_end_year,
+                        allow_pre2025_train=args.allow_pre2025_train,
+                        eval_start_ts=ev_start_utc,
+                        eval_end_ts=ev_end_utc,
+                    )
+                elif dom_sub_tf == "5m":
+                    dom_subs = _load_optional_subbar_dict(
+                        dom_eval_codes,
+                        allow_2026=False,
+                        frozen_manifest_sha=None,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=sub_wb,
+                        train_start_year=args.train_start_year,
+                        eval_end_year=args.train_end_year,
+                        allow_pre2025_train=args.allow_pre2025_train,
+                    )
+                    if dom_subs:
+                        sub_oob_map.update(dom_subs)
         if args.external_ohlc_dir:
             ext_dir = Path(args.external_ohlc_dir)
             for fp in sorted(list(ext_dir.glob("*.csv")) + list(ext_dir.glob("*.parquet"))):
@@ -3784,7 +4084,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     allow_h1_warmup=args.allow_h1_warmup,
                 )
                 oob_dict[ser.code] = ser
-            if bundle.timeframe in ("15m", "30m", "60m", "240m"):
+            if _resolve_subbar_tf(bundle.timeframe, use_archive=False) == "5m":
                 mt4_subs = _load_optional_mt4_subbar_dict(
                     Path(args.mt4_sqlite),
                     mt4_list,
@@ -3802,12 +4102,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                     sub_oob_map.update(mt4_subs)
         sub_oob_dict: dict[str, OHLCVSeries] | None = sub_oob_map if sub_oob_map else None
         if not oob_dict:
-            raise ValueError("zero_shot_oob requires --eval-symbols, --external-ohlc-dir, or --mt4-sqlite + --mt4-symbols")
+            raise ValueError("zero_shot_oob requires --eval-symbols, --eval-preset, --external-ohlc-dir, or --mt4-sqlite + --mt4-symbols")
 
         exam = run_zero_shot_oob_on_series_dict(
             bundle,
             oob_dict,
             sub_series_oob_by_code=sub_oob_dict,
+            sub_series_provider=sub_oob_provider,
             n_perms=args.n_perms,
             data_cutoff=args.data_cutoff,
             allow_pre2025_eval=bool(args.allow_pre2025_train),
@@ -3881,7 +4182,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     allow_mt4_2026=args.allow_mt4_2026,
                     allow_h1_warmup=args.allow_h1_warmup,
                 )
-                if bundle.timeframe in ("15m", "30m", "60m", "240m")
+                if _resolve_subbar_tf(bundle.timeframe, use_archive=False) == "5m"
                 else None
             )
             exam = run_step_b_2026_on_series_dict(
@@ -3901,6 +4202,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         cost_specs = load_cost_specs()
         eval_year = int(args.eval_year)
+        sub_oot_dom: dict[str, OHLCVSeries] | None = None
+        sub_oot_provider: Callable[[str], OHLCVSeries | None] | None = None
         if eval_year == 2025:
             if int(getattr(bundle, "train_end_year", 2025)) >= 2025:
                 raise DataBoundaryViolation(
@@ -3912,65 +4215,123 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise DataBoundaryViolation(
                     f"Domestic --eval-year 2025 overlaps frozen max_train_close_ts={bundle.max_train_close_ts}!"
                 )
-            s_oot_dom = {
-                code: load_guarded_series(
-                    code,
-                    bundle.timeframe,
-                    allow_2026=False,
-                    data_cutoff=args.data_cutoff,
-                    cost_specs=cost_specs,
-                    warmup_bars=args.warmup_bars,
-                    train_start_year=2025,
-                    eval_end_year=2025,
+            if archive_root is not None:
+                s_oot_dom = {
+                    code: load_tq_archive_series(
+                        archive_root,
+                        code,
+                        bundle.timeframe,
+                        source=args.archive_source,
+                        allow_2026=False,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=args.warmup_bars,
+                        train_start_year=2025,
+                        eval_end_year=2025,
+                    )
+                    for code in bundle.codes
+                }
+                sub_tf_25 = _resolve_subbar_tf(bundle.timeframe, use_archive=True)
+                if sub_tf_25 is not None:
+                    sub_oot_provider = _make_tq_archive_subbar_provider(
+                        archive_root,
+                        sub_tf_25,
+                        allow_2026=False,
+                        frozen_manifest_sha=None,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=sub_wb,
+                        train_start_year=2025,
+                        eval_end_year=2025,
+                    )
+            else:
+                s_oot_dom = {
+                    code: load_guarded_series(
+                        code,
+                        bundle.timeframe,
+                        allow_2026=False,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=args.warmup_bars,
+                        train_start_year=2025,
+                        eval_end_year=2025,
+                    )
+                    for code in bundle.codes
+                }
+                sub_oot_dom = (
+                    _load_optional_subbar_dict(
+                        bundle.codes,
+                        allow_2026=False,
+                        frozen_manifest_sha=None,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=sub_wb,
+                        train_start_year=2025,
+                        eval_end_year=2025,
+                    )
+                    if _resolve_subbar_tf(bundle.timeframe, use_archive=False) == "5m"
+                    else None
                 )
-                for code in bundle.codes
-            }
-            sub_oot_dom = (
-                _load_optional_subbar_dict(
-                    bundle.codes,
-                    allow_2026=False,
-                    frozen_manifest_sha=None,
-                    data_cutoff=args.data_cutoff,
-                    cost_specs=cost_specs,
-                    warmup_bars=sub_wb,
-                    train_start_year=2025,
-                    eval_end_year=2025,
-                )
-                if bundle.timeframe in ("15m", "30m", "60m", "240m")
-                else None
-            )
         else:
             ev_min_ts = DESIGN_2026_START_TS
             ev_max_ts = DESIGN_2027_START_TS
-            s_oot_dom = {
-                code: load_guarded_series(
-                    code,
-                    bundle.timeframe,
-                    allow_2026=True,
-                    frozen_manifest_sha=msha,
-                    data_cutoff=args.data_cutoff,
-                    cost_specs=cost_specs,
-                    warmup_bars=args.warmup_bars,
+            if archive_root is not None:
+                s_oot_dom = {
+                    code: load_tq_archive_series(
+                        archive_root,
+                        code,
+                        bundle.timeframe,
+                        source=args.archive_source,
+                        allow_2026=True,
+                        frozen_manifest_sha=msha,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=args.warmup_bars,
+                    )
+                    for code in bundle.codes
+                }
+                sub_tf_26 = _resolve_subbar_tf(bundle.timeframe, use_archive=True)
+                if sub_tf_26 is not None:
+                    sub_oot_provider = _make_tq_archive_subbar_provider(
+                        archive_root,
+                        sub_tf_26,
+                        allow_2026=True,
+                        frozen_manifest_sha=msha,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=sub_wb,
+                    )
+            else:
+                s_oot_dom = {
+                    code: load_guarded_series(
+                        code,
+                        bundle.timeframe,
+                        allow_2026=True,
+                        frozen_manifest_sha=msha,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=args.warmup_bars,
+                    )
+                    for code in bundle.codes
+                }
+                sub_oot_dom = (
+                    _load_optional_subbar_dict(
+                        bundle.codes,
+                        allow_2026=True,
+                        frozen_manifest_sha=msha,
+                        data_cutoff=args.data_cutoff,
+                        cost_specs=cost_specs,
+                        warmup_bars=sub_wb,
+                    )
+                    if _resolve_subbar_tf(bundle.timeframe, use_archive=False) == "5m"
+                    else None
                 )
-                for code in bundle.codes
-            }
-            sub_oot_dom = (
-                _load_optional_subbar_dict(
-                    bundle.codes,
-                    allow_2026=True,
-                    frozen_manifest_sha=msha,
-                    data_cutoff=args.data_cutoff,
-                    cost_specs=cost_specs,
-                    warmup_bars=sub_wb,
-                )
-                if bundle.timeframe in ("15m", "30m", "60m", "240m")
-                else None
-            )
 
         exam = run_step_b_2026_on_series_dict(
             bundle,
             s_oot_dom,
             sub_series_2026_by_code=sub_oot_dom,
+            sub_series_provider=sub_oot_provider,
             eval_min_ts=ev_min_ts,
             eval_max_ts=ev_max_ts,
             n_perms=args.n_perms,
@@ -3979,6 +4340,67 @@ def main(argv: Sequence[str] | None = None) -> int:
         out_path = out_dir / f"step_b_{eval_year}_{bundle.timeframe}_{bundle.barrier.name}_exam.json"
         out_path.write_text(json.dumps(exam, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"Step B {eval_year} exam written to {out_path} (verified manifest SHA={msha[:12]})")
+        return 0
+
+    if args.mode == "contract_audit":
+        if not args.frozen_manifest or not args.out_dir or archive_root is None:
+            raise DataBoundaryViolation("--frozen-manifest, --tq-archive-dir, and --out-dir are required for contract_audit")
+        bundle, msha = load_verified_frozen_bundle(Path(args.frozen_manifest))
+        ref_exp: float | None = None
+        ref_wr: float | None = None
+        if args.index_ref_report:
+            ref_obj = json.loads(Path(args.index_ref_report).read_text(encoding="utf-8"))
+            cw = (ref_obj.get("candidate_scorecard") or {}).get("cluster_equal_weighted") or {}
+            if "cluster_expectancy_net_1t_sigma" in cw:
+                ref_exp = float(cw["cluster_expectancy_net_1t_sigma"])
+            if "cluster_net_win_rate_1t" in cw:
+                ref_wr = float(cw["cluster_net_win_rate_1t"])
+        syms_opt = (
+            [normalize_code(x) for x in args.eval_symbols.split(",") if x.strip()]
+            if args.eval_symbols
+            else None
+        )
+        rep_ca = run_contract_execution_audit(
+            bundle,
+            archive_root,
+            symbols=syms_opt,
+            eval_start_date=args.eval_start_date or "2016-01-01",
+            eval_end_date=args.eval_end_date or "2024-12-31",
+            data_cutoff=args.data_cutoff,
+            allow_2025_2026=bool(args.allow_mt4_2026),
+            index_reference_cluster_exp_1t=ref_exp,
+            index_reference_cluster_wr_1t=ref_wr,
+        )
+        out_dir = Path(args.out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / f"contract_audit_{bundle.timeframe}_{bundle.barrier.name}_{bundle.backend}.json"
+        out_path.write_text(json.dumps(rep_ca, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"Contract execution audit written to {out_path} (verified manifest SHA={msha[:12]})")
+        return 0
+
+    if args.mode == "etf_t1_probe":
+        if not args.frozen_manifest or not args.out_dir or archive_root is None:
+            raise DataBoundaryViolation("--frozen-manifest, --tq-archive-dir, and --out-dir are required for etf_t1_probe")
+        bundle, msha = load_verified_frozen_bundle(Path(args.frozen_manifest))
+        etf_list = (
+            [normalize_code(x) for x in args.eval_symbols.split(",") if x.strip()]
+            if args.eval_symbols
+            else list(ARCHIVE_BROAD_ETFS_6)
+        )
+        rep_etf = run_etf_t1_long_transfer_probe(
+            bundle,
+            archive_root,
+            etf_symbols=etf_list,
+            eval_start_date=args.eval_start_date or "2018-01-01",
+            eval_end_date=args.eval_end_date or "2024-12-31",
+            data_cutoff=args.data_cutoff,
+            allow_2025_2026=bool(args.allow_mt4_2026),
+        )
+        out_dir = Path(args.out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / f"etf_t1_probe_{bundle.timeframe}_{bundle.barrier.name}_{bundle.backend}.json"
+        out_path.write_text(json.dumps(rep_etf, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"ETF T+1 long transfer probe written to {out_path} (verified manifest SHA={msha[:12]})")
         return 0
 
     if args.mode == "forward_xray":
