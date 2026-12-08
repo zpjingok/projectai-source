@@ -804,6 +804,9 @@ class Phase2TradeSimulation:
     stop_updates_ts_r: tuple[tuple[int, float], ...] = ()
     subbar_incomplete_penalized: bool = False
     blocked_limit_lock: bool = False
+    timeframe: str = ""
+    ma_fms: tuple[int, int, int] = (10, 20, 35)
+    initial_stop_ticks: float | None = None
 
     @property
     def underlying_symbol(self) -> str:

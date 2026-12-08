@@ -524,3 +524,124 @@ def build_track1_atlas_summary(
         },
         "manual_assignments": manual_assignments,
     }
+
+
+@dataclass(frozen=True)
+class Pre2025PurePrototypeBank:
+    """One-way anti-leakage prototype bank fitted 100% exclusively on `<= 2024-12-31` historical events (`v6.0.3` Fix #2).
+
+    Guarantees ZERO numerical dependency (0 bits) on any `>= 2025-01-01` manual sample or forward shadow signal,
+    making downstream white-box thresholds and strategy prototypes 100% legal for future `OOT_2025` / `Vault_2026` exams.
+    """
+
+    k_prototypes: int
+    centroids_z: np.ndarray            # shape (K, 18) in frozen `<=2024` scaler coordinates
+    diag_vars_z: np.ndarray            # shape (K, 18), regularized >= 0.10
+    weights: np.ndarray                # shape (K,)
+    n_fit_events: int
+    max_fit_close_ts: int
+    history_end_date: str
+    scaler_sha256: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "schema": "self_learner_v603_pre2025_pure_prototype_bank",
+            "k_prototypes": int(self.k_prototypes),
+            "centroids_z": [[round(float(v), 10) for v in row] for row in self.centroids_z.tolist()],
+            "diag_vars_z": [[round(float(v), 10) for v in row] for row in self.diag_vars_z.tolist()],
+            "weights": [round(float(w), 10) for w in self.weights.tolist()],
+            "n_fit_events": int(self.n_fit_events),
+            "max_fit_close_ts": int(self.max_fit_close_ts),
+            "history_end_date": str(self.history_end_date),
+            "scaler_sha256": str(self.scaler_sha256),
+        }
+
+    def sha256(self) -> str:
+        payload = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return hashlib.sha256(payload).hexdigest()
+
+    def save(self, path: Path | str) -> str:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        d = self.to_dict()
+        sha = self.sha256()
+        d["sha256"] = sha
+        p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+        return sha
+
+    def align_with_query_clusters(self, query_atlas: FittedAtlasModel) -> list[dict[str, Any]]:
+        """Read-only cosine/L2 alignment map from human query clusters `C0..C_{K-1}` to pure `<=2024` prototypes."""
+        mappings: list[dict[str, Any]] = []
+        p_norms = np.maximum(np.linalg.norm(self.centroids_z, axis=1), 1e-12)
+        for ck in range(query_atlas.k_opt):
+            qc = query_atlas.centroids[ck]
+            qn = max(float(np.linalg.norm(qc)), 1e-12)
+            cos_sims = (self.centroids_z @ qc) / (p_norms * qn)
+            l2_dists = np.linalg.norm(self.centroids_z - qc[None, :], axis=1)
+            best_p = int(np.argmax(cos_sims))
+            portrait_txt, _ = _describe_cluster_portrait(self.centroids_z[best_p])
+            mappings.append(
+                {
+                    "query_cluster_id": int(ck),
+                    "matched_pre2025_prototype_id": f"P{best_p}",
+                    "cosine_similarity": round(float(cos_sims[best_p]), 4),
+                    "l2_distance_z": round(float(l2_dists[best_p]), 4),
+                    "pure_pre2025_portrait_cn": portrait_txt,
+                }
+            )
+        return mappings
+
+
+def fit_pre2025_pure_prototype_bank(
+    scaler: FrozenRobustScaler,
+    X_hist_18: np.ndarray,
+    hist_close_ts: np.ndarray,
+    *,
+    markets: Sequence[str] | np.ndarray | None = None,
+    k_prototypes: int = 7,
+    history_end_date: str = "2024-12-31",
+    max_fit_rows: int = 30000,
+    seed: int = 42,
+) -> Pre2025PurePrototypeBank:
+    """Fit pure `<= 2024-12-31` structural GMM prototypes with ZERO `>= 2025` sample inputs (`Lock D`)."""
+    ts = np.asarray(hist_close_ts, dtype=np.int64)
+    X = np.asarray(X_hist_18, dtype=np.float64)
+    if X.ndim != 2 or X.shape[1] != 18 or X.shape[0] != ts.shape[0] or X.shape[0] < max(20, k_prototypes * 3):
+        raise ValueError(f"Invalid historical matrix for Pre2025PurePrototypeBank: X={X.shape}, ts={ts.shape}")
+    assert_no_post_2024_timestamps(ts, markets=markets, context="fit_pre2025_pure_prototype_bank")
+
+    # Deterministic chronological stride so fit is fast (< 1s) and 100% reproducible
+    order_t = np.argsort(ts, kind="mergesort")
+    if order_t.size > int(max_fit_rows):
+        stride = max(1, order_t.size // int(max_fit_rows))
+        sel_idx = order_t[::stride]
+    else:
+        sel_idx = order_t
+
+    Z_sub = scaler.transform(X[sel_idx])
+    k_eff = min(int(k_prototypes), max(2, Z_sub.shape[0] // 5))
+    gmm = GaussianMixture(
+        n_components=k_eff,
+        covariance_type="diag",
+        reg_covar=1e-2,
+        n_init=4,
+        max_iter=200,
+        random_state=int(seed),
+    )
+    gmm.fit(Z_sub)
+    # Deterministic ordering by descending component weight (tie-broken by first coordinate)
+    order = sorted(range(k_eff), key=lambda i: (-float(gmm.weights_[i]), -float(gmm.means_[i, 0])))
+    centroids = np.asarray(gmm.means_[order], dtype=np.float64)
+    diag_vars = np.maximum(np.asarray(gmm.covariances_[order], dtype=np.float64), 0.10)
+    weights = np.asarray(gmm.weights_[order], dtype=np.float64)
+
+    return Pre2025PurePrototypeBank(
+        k_prototypes=k_eff,
+        centroids_z=centroids,
+        diag_vars_z=diag_vars,
+        weights=weights,
+        n_fit_events=int(X.shape[0]),
+        max_fit_close_ts=int(np.max(ts)),
+        history_end_date=str(history_end_date),
+        scaler_sha256=scaler.sha256(),
+    )

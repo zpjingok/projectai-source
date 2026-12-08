@@ -48,6 +48,7 @@ from .exit_learner import (
     normalize_underlying_symbol,
 )
 from .labels import deduplicate_event_clusters
+from .scale_isomorphic_dedup import WaveClusterAssignment, assign_causal_wave_clusters, parse_timeframe_minutes
 from .stats_gate import DOMESTIC_TRADING_DAY_SHIFT_SEC, infer_trading_day_shift_seconds
 
 DEFAULT_CORRELATED_PAIRS: tuple[tuple[str, ...], ...] = (
@@ -90,6 +91,11 @@ class PortfolioRiskConfig:
     correlated_pairs: tuple[tuple[str, ...], ...] = DEFAULT_CORRELATED_PAIRS
     day_shift_seconds: int | None = None
     trading_days_per_year: float = 244.0
+    enable_scale_isomorphic_dedup: bool = True
+    isomorphic_scale_ratio_range: tuple[float, float] = (0.5, 2.0)
+    isomorphic_time_window_mult: float = 2.0
+    isomorphic_min_stop_ticks: float = 10.0
+    max_wave_cluster_risk_units: float = 1.0
 
 
 UNCONSTRAINED_G0_RISK_CONFIG = PortfolioRiskConfig(
@@ -101,6 +107,7 @@ UNCONSTRAINED_G0_RISK_CONFIG = PortfolioRiskConfig(
     max_total_unprotected_units=999.0,
     max_total_gross_units=999.0,
     enable_rolling_sector_throttle=False,
+    enable_scale_isomorphic_dedup=False,
     min_allocatable_unit=0.25,
     risk_per_unit_pct=0.0050,
 )
@@ -136,6 +143,8 @@ class AcceptedPortfolioTrade:
     exit_trading_day: str
     raw_cluster_id: int = 0
     raw_cluster_size: int = 1
+    wave_cluster_id: int = 0
+    raw_wave_cluster_size: int = 1
 
 
 def _ts_to_trading_day_str(ts_sec: int, shift_sec: int = DOMESTIC_TRADING_DAY_SHIFT_SEC) -> str:
@@ -344,6 +353,20 @@ def run_portfolio_simulation(
         for t_obj, cid_val in zip(valid_cands, raw_cids.tolist()):
             raw_cid_by_obj_id[id(t_obj)] = int(cid_val)
 
+    # Causal Cross-Timeframe Scale-Isomorphic Physical Wave Cluster assignment (zero look-ahead)
+    wave_assign_by_obj_id: dict[int, WaveClusterAssignment] = {}
+    raw_wave_csize_by_wcid: dict[int, int] = defaultdict(int)
+    if valid_cands:
+        wave_assigns = assign_causal_wave_clusters(
+            valid_cands,
+            scale_ratio_range=config.isomorphic_scale_ratio_range,
+            time_window_mult=float(config.isomorphic_time_window_mult),
+            min_stop_ticks=float(config.isomorphic_min_stop_ticks),
+        )
+        for t_obj, w_asg in zip(valid_cands, wave_assigns):
+            wave_assign_by_obj_id[id(t_obj)] = w_asg
+            raw_wave_csize_by_wcid[int(w_asg.wave_cluster_id)] += 1
+
     # Build trading-day index grid upfront for causal 20-trading-day rolling sector throttle (P-2)
     if trading_calendar_days is not None and len(trading_calendar_days) > 0:
         base_cal_days = sorted({d for d in trading_calendar_days if eval_start_date <= d <= eval_end_date})
@@ -369,12 +392,15 @@ def run_portfolio_simulation(
 
     block_counts = {
         "blocked_limit_lock": int(n_blocked_limit_lock),
+        "scale_isomorphic_wave_dedup": 0,
         "same_symbol_open": 0,
         "correlated_pair_cap": 0,
         "sector_concurrency_cap": 0,
         "total_unprotected_cap": 0,
         "total_gross_cap": 0,
     }
+    wave_cluster_deployed_units: dict[int, float] = defaultdict(float)
+    peak_same_symbol_concurrent_units = 0.0
     throttle_counts = {
         "rolling_20d_tier1_050x": 0,
         "rolling_20d_tier2_025x": 0,
@@ -391,13 +417,26 @@ def run_portfolio_simulation(
         # 1) Release positions that have already exited on or before `t_now` (using exact 5m sub-bar / gap actual_exit_ts!)
         open_positions = [p for p in open_positions if int(p.sim.actual_exit_ts) > t_now]
 
-        batch = sorted(by_entry_ts[t_now], key=lambda x: _u_sym(x))
+        def _batch_sort_key(x: Phase2TradeSimulation) -> tuple[str, int, int, float, float]:
+            tf_m = parse_timeframe_minutes(getattr(x, "timeframe", ""))
+            st_t = getattr(x, "initial_stop_ticks", None)
+            stop_ok = 0 if (st_t is None or float(st_t) >= float(config.isomorphic_min_stop_ticks) - 1e-12) else 1
+            tight = float(st_t) if st_t is not None else float(x.initial_risk_sigma)
+            return (_u_sym(x), stop_ok, tf_m if tf_m > 0 else 10**9, tight, -float(x.entry_edge_score))
+
+        batch = sorted(by_entry_ts[t_now], key=_batch_sort_key)
         open_syms = {_u_sym(p.sim) for p in open_positions}
 
-        # 2) Per-symbol single active position constraint across underlying symbols & rollover segments (C-01)
+        # 2) Causal Cross-Timeframe Scale-Isomorphic Wave Dedup + Per-Symbol Single Active Position Lock (C-01)
         step1_cands: list[Phase2TradeSimulation] = []
         seen_batch_sym: set[str] = set()
         for cand in batch:
+            w_asg = wave_assign_by_obj_id.get(id(cand))
+            if config.enable_scale_isomorphic_dedup and w_asg is not None:
+                rem_w = float(config.max_wave_cluster_risk_units) - wave_cluster_deployed_units[w_asg.wave_cluster_id]
+                if (not w_asg.is_cluster_primary) or rem_w < float(config.min_allocatable_unit) - 1e-12:
+                    block_counts["scale_isomorphic_wave_dedup"] += 1
+                    continue
             ns = _u_sym(cand)
             if ns in open_syms or ns in seen_batch_sym:
                 block_counts["same_symbol_open"] += 1
@@ -414,19 +453,33 @@ def run_portfolio_simulation(
         if not config.enforce_concurrency_caps:
             for cand in step1_cands:
                 rcid = raw_cid_by_obj_id.get(id(cand), 0)
+                w_asg = wave_assign_by_obj_id.get(id(cand))
+                wcid = int(w_asg.wave_cluster_id) if w_asg is not None else 0
+                u_g0 = (
+                    min(1.0, max(0.0, float(config.max_wave_cluster_risk_units) - wave_cluster_deployed_units[wcid]))
+                    if (config.enable_scale_isomorphic_dedup and wcid > 0)
+                    else 1.0
+                )
+                if u_g0 < float(config.min_allocatable_unit) - 1e-12:
+                    block_counts["scale_isomorphic_wave_dedup"] += 1
+                    continue
                 acc = AcceptedPortfolioTrade(
                     sim=cand,
-                    risk_units=1.0,
-                    weighted_net_1t_r=float(cand.net_1t_r),
-                    weighted_net_2t_r=float(cand.net_2t_r),
+                    risk_units=u_g0,
+                    weighted_net_1t_r=u_g0 * float(cand.net_1t_r),
+                    weighted_net_2t_r=u_g0 * float(cand.net_2t_r),
                     entry_trading_day=entry_day_now,
                     exit_trading_day=_ts_to_trading_day_str(cand.actual_exit_ts, shift_sec),
                     raw_cluster_id=rcid,
                     raw_cluster_size=raw_csize_by_cid.get(rcid, 1),
+                    wave_cluster_id=wcid,
+                    raw_wave_cluster_size=int(raw_wave_csize_by_wcid.get(wcid, 1)),
                 )
                 open_positions.append(acc)
                 accepted.append(acc)
-                accepted_day_units_log.append((di_now, cand.sector, 1.0))
+                if wcid > 0:
+                    wave_cluster_deployed_units[wcid] += u_g0
+                accepted_day_units_log.append((di_now, cand.sector, u_g0))
         else:
             for p_chk in open_positions:
                 if _is_position_cost_protected_at(p_chk, t_now, config):
@@ -509,6 +562,14 @@ def run_portfolio_simulation(
                 else:
                     cap_20d = 1.0
                 u_req = min(float(u_pair_req), cap_20d)
+                w_asg_c = wave_assign_by_obj_id.get(id(cand))
+                wcid_c = int(w_asg_c.wave_cluster_id) if w_asg_c is not None else 0
+                if config.enable_scale_isomorphic_dedup and wcid_c > 0:
+                    rem_wave = max(0.0, float(config.max_wave_cluster_risk_units) - wave_cluster_deployed_units[wcid_c])
+                    if rem_wave < min_u - 1e-12:
+                        block_counts["scale_isomorphic_wave_dedup"] += 1
+                        continue
+                    u_req = min(u_req, rem_wave)
 
                 # 4b) Sector residual-weighted concurrency cap (`<= max_sector_risk_units = 2.0u`)
                 rem_sec = max(0.0, float(config.max_sector_risk_units) - open_sec_res[cand.sector])
@@ -550,6 +611,8 @@ def run_portfolio_simulation(
 
             for c_acc, u_fin in sorted(batch_accepted, key=lambda pair: _u_sym(pair[0])):
                 rcid = raw_cid_by_obj_id.get(id(c_acc), 0)
+                w_asg = wave_assign_by_obj_id.get(id(c_acc))
+                wcid = int(w_asg.wave_cluster_id) if w_asg is not None else 0
                 acc = AcceptedPortfolioTrade(
                     sim=c_acc,
                     risk_units=float(u_fin),
@@ -559,9 +622,13 @@ def run_portfolio_simulation(
                     exit_trading_day=_ts_to_trading_day_str(c_acc.actual_exit_ts, shift_sec),
                     raw_cluster_id=rcid,
                     raw_cluster_size=raw_csize_by_cid.get(rcid, 1),
+                    wave_cluster_id=wcid,
+                    raw_wave_cluster_size=int(raw_wave_csize_by_wcid.get(wcid, 1)),
                 )
                 open_positions.append(acc)
                 accepted.append(acc)
+                if wcid > 0:
+                    wave_cluster_deployed_units[wcid] += float(u_fin)
                 accepted_day_units_log.append((di_now, c_acc.sector, float(u_fin)))
 
         # Invariant assertions & peak concurrency tracking (gross, residual-weighted, & unprotected!)
@@ -583,15 +650,27 @@ def run_portfolio_simulation(
         sec_res_now: dict[str, float] = defaultdict(float)
         sec_unprot_now: dict[str, float] = defaultdict(float)
         pair_res_now: dict[str, float] = defaultdict(float)
+        sym_open_now: dict[str, float] = defaultdict(float)
         for p in open_positions:
             u_unp = _unprotected_units_at(p, t_now, config)
             u_res = _residual_units_at(p, t_now, config)
+            sym_open_now[_u_sym(p.sim)] += p.risk_units
             sec_now[p.sim.sector] += p.risk_units
             sec_res_now[p.sim.sector] += u_res
             sec_unprot_now[p.sim.sector] += u_unp
             pk = pair_lookup.get(_u_sym(p.sim))
             if pk is not None:
                 pair_res_now[pk] += u_res
+        for sym_k, sym_u in sym_open_now.items():
+            peak_same_symbol_concurrent_units = max(peak_same_symbol_concurrent_units, sym_u)
+            if sym_u > 1.0 + 1e-9:
+                raise AssertionError(f"Same-symbol net risk cap violated on {sym_k} at t={t_now}: {sym_u} > 1.0")
+        if config.enable_scale_isomorphic_dedup and wave_cluster_deployed_units:
+            max_wc_now = max(wave_cluster_deployed_units.values())
+            if max_wc_now > float(config.max_wave_cluster_risk_units) + 1e-9:
+                raise AssertionError(
+                    f"Physical wave cluster risk cap violated at t={t_now}: {max_wc_now} > {config.max_wave_cluster_risk_units}"
+                )
 
         for sk, sv in sec_now.items():
             peak_open_by_sector[sk] = max(peak_open_by_sector[sk], sv)
@@ -792,6 +871,18 @@ def run_portfolio_simulation(
         cl_net_w_r1 = np.array([float(np.sum(r1_w[cids == cid])) for cid in u_cids], dtype=np.float64)
         cl_raw_sizes = np.array([int(raw_csize_by_cid.get(int(cid), 1)) for cid in u_cids], dtype=np.int32)
 
+        wcids = np.array([int(a.wave_cluster_id) for a in accepted], dtype=np.int64)
+        u_wcids = np.unique(wcids[wcids > 0])
+        n_wave_clusters = int(u_wcids.size)
+        if n_wave_clusters > 0:
+            wcl_r1 = np.array([float(np.mean(r1_unw[wcids == wid])) for wid in u_wcids], dtype=np.float64)
+            wcl_r2 = np.array([float(np.mean(r2_unw[wcids == wid])) for wid in u_wcids], dtype=np.float64)
+            wave_cl_exp_1t_r = float(np.mean(wcl_r1))
+            wave_cl_exp_2t_r = float(np.mean(wcl_r2))
+            total_dedup_wave_cluster_r1 = float(np.sum(wcl_r1))
+        else:
+            wave_cl_exp_1t_r = wave_cl_exp_2t_r = total_dedup_wave_cluster_r1 = 0.0
+
         cl_wr_1t = float(np.mean(cl_r1 > 0.0))
         cl_exp_1t_r = float(np.mean(cl_r1))
         cl_exp_2t_r = float(np.mean(cl_r2))
@@ -843,6 +934,8 @@ def run_portfolio_simulation(
         cl_ex_top5_net_w_r = float(np.sum(np.sort(cl_net_w_r1)[:-k_drop_cl])) if k_drop_cl > 0 else float(np.sum(cl_net_w_r1))
     else:
         n_clusters = 0
+        n_wave_clusters = 0
+        wave_cl_exp_1t_r = wave_cl_exp_2t_r = total_dedup_wave_cluster_r1 = 0.0
         cl_wr_1t = cl_exp_1t_r = cl_exp_2t_r = cl_exp_1t_sig = cl_exp_2t_sig = 0.0
         total_dedup_cluster_r1 = total_weighted_net_1t_r = total_weighted_net_2t_r = 0.0
         winsor_top5_trades_net_r = winsor_top5_unweighted_trades_net_r = 0.0
@@ -974,6 +1067,10 @@ def run_portfolio_simulation(
                 k: float(v) for k, v in sorted(peak_open_unprotected_by_sector.items())
             },
             "peak_concurrent_by_pair": {k: float(v) for k, v in sorted(peak_open_by_pair.items())},
+            "peak_same_symbol_concurrent_units": float(peak_same_symbol_concurrent_units),
+            "max_wave_cluster_deployed_units": float(max(wave_cluster_deployed_units.values(), default=0.0)),
+            "n_raw_wave_clusters": len(raw_wave_csize_by_wcid),
+            "n_accepted_wave_clusters": n_wave_clusters,
             "n_ratchet_tightened_trades": sum(1 for a in accepted if a.sim.ratchet_tightened),
             "n_ratchet_positive_profit_locks": len(ratchet_profit_stops),
             "n_right_tail_ge_15r_winners": len(right_tail_winners),
@@ -1002,6 +1099,10 @@ def run_portfolio_simulation(
         },
         "constitution_metrics_7": {
             "n_independent_clusters": n_clusters,
+            "n_independent_wave_clusters": n_wave_clusters,
+            "wave_cluster_expectancy_net_1t_r": wave_cl_exp_1t_r,
+            "wave_cluster_expectancy_net_2t_r": wave_cl_exp_2t_r,
+            "total_dedup_wave_cluster_net_1t_r": total_dedup_wave_cluster_r1,
             "cluster_win_rate_1t": cl_wr_1t,
             "cluster_expectancy_net_1t_r": cl_exp_1t_r,
             "cluster_expectancy_net_2t_r": cl_exp_2t_r,
@@ -1051,6 +1152,8 @@ def run_portfolio_simulation(
         out_rep["_accepted_ledger"] = [
             {
                 "key": f"{_u_sym(a.sim)}|{int(a.sim.decision_close_ts)}|{int(a.sim.direction)}",
+                "wave_cluster_id": int(a.wave_cluster_id),
+                "timeframe": str(getattr(a.sim, "timeframe", "")),
                 "risk_units": float(a.risk_units),
                 "net_1t_r": float(a.sim.net_1t_r),
                 "net_2t_r": float(a.sim.net_2t_r),

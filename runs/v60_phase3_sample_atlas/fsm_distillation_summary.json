@@ -1,0 +1,3379 @@
+{
+  "schema": "self_learner_v603_fsm_distillation_summary",
+  "strategy_reconciliation": {
+    "n_strategies": 45,
+    "n_families": 4,
+    "families": [
+      {
+        "family_id": "FAM_01",
+        "n_member_strategies": 39,
+        "total_signals": 11415,
+        "member_strategies": [
+          "F-SB1_StepBE",
+          "M-Chan_Turn",
+          "M-Fan_Onset",
+          "NR-P1_B3B_LC6",
+          "NR-P1_B3B_X1d",
+          "P-DRL",
+          "P-G10m",
+          "P-G10m_Char1v1_R2",
+          "P-G10m_Char1v2_R2",
+          "P-G10m_StepBE_W25",
+          "P-G120",
+          "P-G120_Tiered",
+          "P-H05",
+          "S-B1_Intra",
+          "S-B1_StepBE_W25",
+          "U3-Wave_Tiered",
+          "WTA-E0_ZC3T_Slope",
+          "WTA-Onset_ZC3T_Slope",
+          "ZC510_All_NonCR_BigA2_Wait3R",
+          "ZC510_All_NonCR_Wait3R",
+          "ZP-5m10m_LC6",
+          "ZP-5m10m_Skip510",
+          "cand_cascade_v2_fs3_core_15m_1d",
+          "cand_cascade_v2_p3_fs3_swing_60m_1d",
+          "cand_cascade_v3_p3_fs3_swing_60m_1d_v2",
+          "cand_duckhead_e1_consensus_10_20_35",
+          "cand_duckhead_f3_5_10_20_macro",
+          "cand_duckhead_f3_v4_10_20_35",
+          "cand_duckhead_f4_shl_10_20_35",
+          "cand_duckhead_f4_trend_10_20_35",
+          "cand_highwr_evo3_ds4_3m_1d",
+          "cand_highwr_routed_v2_x0_3m_1d",
+          "cand_scurve_evo2_full_routed",
+          "cand_scurve_evo2_full_routed_v2",
+          "cand_scurve_evo2_gold_ait_5m_2d",
+          "cand_scurve_evo2_gold_ait_5m_2d_v2",
+          "cand_scurve_v2_t1_10_20_35",
+          "cand_scurve_v2_t2_10_20_35",
+          "cand_scurve_v3_c8_non_v2"
+        ],
+        "dominant_native_gears": [
+          [
+            5,
+            10,
+            20
+          ],
+          [
+            10,
+            20,
+            35
+          ],
+          [
+            35,
+            50,
+            60
+          ]
+        ],
+        "weighted_canonical_fsm_coverage": 0.9907,
+        "weighted_veto_conflict_rate": 0.4688,
+        "recommended_target_canonical_fsms": [
+          "FSM_02(圆弧与逐级圆弧级联)",
+          "FSM_07(单均线S弯冲刺再拐)"
+        ]
+      },
+      {
+        "family_id": "FAM_02",
+        "n_member_strategies": 3,
+        "total_signals": 417,
+        "member_strategies": [
+          "cand_scurve_v2_t1_5_10_20",
+          "cand_scurve_v2_t1_5_10_20_e3",
+          "cand_scurve_v2_t2_5_10_20"
+        ],
+        "dominant_native_gears": [
+          [
+            5,
+            10,
+            20
+          ]
+        ],
+        "weighted_canonical_fsm_coverage": 0.9425,
+        "weighted_veto_conflict_rate": 0.6797,
+        "recommended_target_canonical_fsms": [
+          "FSM_07(单均线S弯冲刺再拐)",
+          "FSM_02(圆弧与逐级圆弧级联)"
+        ]
+      },
+      {
+        "family_id": "FAM_03",
+        "n_member_strategies": 2,
+        "total_signals": 74,
+        "member_strategies": [
+          "Run48_Base",
+          "Run48_D6_ContFail"
+        ],
+        "dominant_native_gears": [
+          [
+            5,
+            10,
+            20
+          ]
+        ],
+        "weighted_canonical_fsm_coverage": 0.9459,
+        "weighted_veto_conflict_rate": 0.7838,
+        "recommended_target_canonical_fsms": [
+          "FSM_04(细轨托底压顶大背景)",
+          "FSM_02(圆弧与逐级圆弧级联)"
+        ]
+      },
+      {
+        "family_id": "FAM_04",
+        "n_member_strategies": 1,
+        "total_signals": 44,
+        "member_strategies": [
+          "NR-P3_Big_120m2d"
+        ],
+        "dominant_native_gears": [
+          [
+            10,
+            20,
+            35
+          ]
+        ],
+        "weighted_canonical_fsm_coverage": 0.75,
+        "weighted_veto_conflict_rate": 0.5455,
+        "recommended_target_canonical_fsms": [
+          "FSM_02(圆弧与逐级圆弧级联)",
+          "FSM_07(单均线S弯冲刺再拐)"
+        ]
+      }
+    ],
+    "strategies": [
+      {
+        "strategy_tag": "F-SB1_StepBE",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 100,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "15m",
+          "30m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": -1.69,
+        "top_18d_clusters": [
+          {
+            "cluster": "C2",
+            "share": 0.32
+          },
+          {
+            "cluster": "C0",
+            "share": 0.28
+          },
+          {
+            "cluster": "C1",
+            "share": 0.2
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.44,
+        "hard_veto_conflict_rate": 0.56,
+        "fishtail_rate": 0.19,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.94
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.79
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.77
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "M-Chan_Turn",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 76,
+        "n_fsm_evaluated": 76,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "120m",
+          "1d",
+          "240m",
+          "30m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": -27.76,
+        "top_18d_clusters": [
+          {
+            "cluster": "C2",
+            "share": 0.2895
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2237
+          },
+          {
+            "cluster": "C4",
+            "share": 0.1579
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.3684,
+        "hard_veto_conflict_rate": 0.6316,
+        "fishtail_rate": 0.4342,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.9079
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.8684
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.75
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "M-Fan_Onset",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 28,
+        "n_fsm_evaluated": 28,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "120m",
+          "1d",
+          "240m",
+          "30m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": -13.06,
+        "top_18d_clusters": [
+          {
+            "cluster": "C6",
+            "share": 0.3214
+          },
+          {
+            "cluster": "C0",
+            "share": 0.1786
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1786
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.3214,
+        "hard_veto_conflict_rate": 0.6786,
+        "fishtail_rate": 0.0714,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.8571
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.7143
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.6071
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "NR-P1_B3B_LC6",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 268,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "3m",
+          "5m"
+        ],
+        "forward_sum_net_r_diag": 55.22,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 0.3097
+          },
+          {
+            "cluster": "C5",
+            "share": 0.25
+          },
+          {
+            "cluster": "C4",
+            "share": 0.1418
+          }
+        ],
+        "any_structural_fsm_coverage": 0.99,
+        "clean_no_veto_coverage": 0.64,
+        "hard_veto_conflict_rate": 0.36,
+        "fishtail_rate": 0.11,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.92
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.82
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.77
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "NR-P1_B3B_X1d",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 268,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "3m",
+          "5m"
+        ],
+        "forward_sum_net_r_diag": 55.22,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 0.3097
+          },
+          {
+            "cluster": "C5",
+            "share": 0.25
+          },
+          {
+            "cluster": "C4",
+            "share": 0.1418
+          }
+        ],
+        "any_structural_fsm_coverage": 0.99,
+        "clean_no_veto_coverage": 0.64,
+        "hard_veto_conflict_rate": 0.36,
+        "fishtail_rate": 0.11,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.92
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.82
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.77
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "NR-P3_Big_120m2d",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 44,
+        "n_fsm_evaluated": 44,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "120m",
+          "1d",
+          "240m"
+        ],
+        "forward_sum_net_r_diag": -18.24,
+        "top_18d_clusters": [
+          {
+            "cluster": "C6",
+            "share": 0.5909
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1136
+          },
+          {
+            "cluster": "C5",
+            "share": 0.0909
+          }
+        ],
+        "any_structural_fsm_coverage": 0.75,
+        "clean_no_veto_coverage": 0.3864,
+        "hard_veto_conflict_rate": 0.5455,
+        "fishtail_rate": 0.1364,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.6591
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.2955
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.25
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_04"
+      },
+      {
+        "strategy_tag": "P-DRL",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 30,
+        "n_fsm_evaluated": 30,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "15m",
+          "30m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 4.04,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.3667
+          },
+          {
+            "cluster": "C5",
+            "share": 0.2
+          },
+          {
+            "cluster": "C2",
+            "share": 0.1333
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.4667,
+        "hard_veto_conflict_rate": 0.5333,
+        "fishtail_rate": 0.1667,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.8333
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.7667
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.5
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "P-G10m",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 216,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m"
+        ],
+        "forward_sum_net_r_diag": 14.94,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2361
+          },
+          {
+            "cluster": "C5",
+            "share": 0.2269
+          },
+          {
+            "cluster": "C2",
+            "share": 0.2222
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.53,
+        "hard_veto_conflict_rate": 0.47,
+        "fishtail_rate": 0.25,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.82
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.73
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.72
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "P-G10m_Char1v1_R2",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 115,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m"
+        ],
+        "forward_sum_net_r_diag": 21.66,
+        "top_18d_clusters": [
+          {
+            "cluster": "C5",
+            "share": 0.2783
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2
+          },
+          {
+            "cluster": "C1",
+            "share": 0.2
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.62,
+        "hard_veto_conflict_rate": 0.38,
+        "fishtail_rate": 0.19,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.92
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.76
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.71
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "P-G10m_Char1v2_R2",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 110,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m"
+        ],
+        "forward_sum_net_r_diag": 27.89,
+        "top_18d_clusters": [
+          {
+            "cluster": "C5",
+            "share": 0.2727
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2091
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1909
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.57,
+        "hard_veto_conflict_rate": 0.43,
+        "fishtail_rate": 0.19,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.92
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.75
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.67
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "P-G10m_StepBE_W25",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 129,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m"
+        ],
+        "forward_sum_net_r_diag": 33.59,
+        "top_18d_clusters": [
+          {
+            "cluster": "C5",
+            "share": 0.2636
+          },
+          {
+            "cluster": "C2",
+            "share": 0.2016
+          },
+          {
+            "cluster": "C0",
+            "share": 0.186
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.62,
+        "hard_veto_conflict_rate": 0.38,
+        "fishtail_rate": 0.2,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.91
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.8
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.75
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "P-G120",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 57,
+        "n_fsm_evaluated": 57,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "120m"
+        ],
+        "forward_sum_net_r_diag": -19.07,
+        "top_18d_clusters": [
+          {
+            "cluster": "C6",
+            "share": 0.4211
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2105
+          },
+          {
+            "cluster": "C5",
+            "share": 0.1404
+          }
+        ],
+        "any_structural_fsm_coverage": 0.9649,
+        "clean_no_veto_coverage": 0.4211,
+        "hard_veto_conflict_rate": 0.5789,
+        "fishtail_rate": 0.1228,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.7544
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.5088
+          },
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.4386
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "P-G120_Tiered",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 56,
+        "n_fsm_evaluated": 56,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "120m"
+        ],
+        "forward_sum_net_r_diag": -33.31,
+        "top_18d_clusters": [
+          {
+            "cluster": "C6",
+            "share": 0.3929
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2143
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1607
+          }
+        ],
+        "any_structural_fsm_coverage": 0.9643,
+        "clean_no_veto_coverage": 0.4464,
+        "hard_veto_conflict_rate": 0.5536,
+        "fishtail_rate": 0.1071,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.7857
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.5536
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.4821
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "P-H05",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 1,
+        "n_fsm_evaluated": 1,
+        "native_fms": [
+          35,
+          50,
+          60
+        ],
+        "timeframes": [
+          "10m"
+        ],
+        "forward_sum_net_r_diag": -1.14,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 1.0
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 1.0,
+        "hard_veto_conflict_rate": 0.0,
+        "fishtail_rate": 0.0,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 1.0
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 1.0
+          },
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 1.0
+          }
+        ],
+        "distillation_action_cn": "可直接归档并入现有状态机",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "Run48_Base",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 37,
+        "n_fsm_evaluated": 37,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "15m",
+          "30m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": -4.92,
+        "top_18d_clusters": [
+          {
+            "cluster": "C4",
+            "share": 0.4595
+          },
+          {
+            "cluster": "C6",
+            "share": 0.4324
+          },
+          {
+            "cluster": "C3",
+            "share": 0.027
+          }
+        ],
+        "any_structural_fsm_coverage": 0.9459,
+        "clean_no_veto_coverage": 0.1892,
+        "hard_veto_conflict_rate": 0.7838,
+        "fishtail_rate": 0.3243,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.7568
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.5676
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.5676
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_03"
+      },
+      {
+        "strategy_tag": "Run48_D6_ContFail",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 37,
+        "n_fsm_evaluated": 37,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "15m",
+          "30m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": -4.92,
+        "top_18d_clusters": [
+          {
+            "cluster": "C4",
+            "share": 0.4595
+          },
+          {
+            "cluster": "C6",
+            "share": 0.4324
+          },
+          {
+            "cluster": "C3",
+            "share": 0.027
+          }
+        ],
+        "any_structural_fsm_coverage": 0.9459,
+        "clean_no_veto_coverage": 0.1892,
+        "hard_veto_conflict_rate": 0.7838,
+        "fishtail_rate": 0.3243,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.7568
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.5676
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.5676
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_03"
+      },
+      {
+        "strategy_tag": "S-B1_Intra",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 209,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "15m",
+          "30m"
+        ],
+        "forward_sum_net_r_diag": 32.06,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2105
+          },
+          {
+            "cluster": "C6",
+            "share": 0.201
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1388
+          }
+        ],
+        "any_structural_fsm_coverage": 0.99,
+        "clean_no_veto_coverage": 0.45,
+        "hard_veto_conflict_rate": 0.55,
+        "fishtail_rate": 0.18,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.89
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.63
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.57
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "S-B1_StepBE_W25",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 218,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "15m",
+          "30m"
+        ],
+        "forward_sum_net_r_diag": 13.36,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2661
+          },
+          {
+            "cluster": "C2",
+            "share": 0.2385
+          },
+          {
+            "cluster": "C3",
+            "share": 0.133
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.39,
+        "hard_veto_conflict_rate": 0.61,
+        "fishtail_rate": 0.21,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.91
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.81
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.7
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "U3-Wave_Tiered",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 189,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "30m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 1.22,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2222
+          },
+          {
+            "cluster": "C4",
+            "share": 0.1958
+          },
+          {
+            "cluster": "C2",
+            "share": 0.1587
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.51,
+        "hard_veto_conflict_rate": 0.49,
+        "fishtail_rate": 0.51,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.75
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.75
+          },
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.65
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "WTA-E0_ZC3T_Slope",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 274,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "240m",
+          "30m",
+          "3m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 28.45,
+        "top_18d_clusters": [
+          {
+            "cluster": "C2",
+            "share": 0.3175
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2737
+          },
+          {
+            "cluster": "C1",
+            "share": 0.2299
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.46,
+        "hard_veto_conflict_rate": 0.54,
+        "fishtail_rate": 0.34,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.91
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.89
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.88
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "WTA-Onset_ZC3T_Slope",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 307,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "240m",
+          "30m",
+          "3m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 21.57,
+        "top_18d_clusters": [
+          {
+            "cluster": "C2",
+            "share": 0.3225
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2573
+          },
+          {
+            "cluster": "C1",
+            "share": 0.2508
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.49,
+        "hard_veto_conflict_rate": 0.51,
+        "fishtail_rate": 0.29,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.95
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.89
+          },
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.87
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "ZC510_All_NonCR_BigA2_Wait3R",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 243,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 29.58,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.251
+          },
+          {
+            "cluster": "C6",
+            "share": 0.144
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1399
+          }
+        ],
+        "any_structural_fsm_coverage": 0.97,
+        "clean_no_veto_coverage": 0.6,
+        "hard_veto_conflict_rate": 0.38,
+        "fishtail_rate": 0.1,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.77
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.71
+          },
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.56
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "ZC510_All_NonCR_Wait3R",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 242,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 27.51,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2479
+          },
+          {
+            "cluster": "C6",
+            "share": 0.1446
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1405
+          }
+        ],
+        "any_structural_fsm_coverage": 0.98,
+        "clean_no_veto_coverage": 0.54,
+        "hard_veto_conflict_rate": 0.45,
+        "fishtail_rate": 0.1,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.81
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.77
+          },
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.51
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "ZP-5m10m_LC6",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 162,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "5m"
+        ],
+        "forward_sum_net_r_diag": 25.79,
+        "top_18d_clusters": [
+          {
+            "cluster": "C4",
+            "share": 0.3519
+          },
+          {
+            "cluster": "C2",
+            "share": 0.179
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1667
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.43,
+        "hard_veto_conflict_rate": 0.57,
+        "fishtail_rate": 0.26,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.8
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.78
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.76
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "ZP-5m10m_Skip510",
+        "ledger_tier": "formal_shadow",
+        "n_aligned_signals": 110,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "5m"
+        ],
+        "forward_sum_net_r_diag": 31.42,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 0.2273
+          },
+          {
+            "cluster": "C4",
+            "share": 0.2182
+          },
+          {
+            "cluster": "C0",
+            "share": 0.1818
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.51,
+        "hard_veto_conflict_rate": 0.49,
+        "fishtail_rate": 0.2,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.76
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.76
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.75
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_cascade_v2_fs3_core_15m_1d",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 916,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 307.99,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 0.3559
+          },
+          {
+            "cluster": "C2",
+            "share": 0.2162
+          },
+          {
+            "cluster": "C0",
+            "share": 0.191
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.63,
+        "hard_veto_conflict_rate": 0.37,
+        "fishtail_rate": 0.31,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.86
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.84
+          },
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.8
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_cascade_v2_p3_fs3_swing_60m_1d",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 609,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "120m",
+          "1d",
+          "240m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 271.3,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 0.3941
+          },
+          {
+            "cluster": "C2",
+            "share": 0.2069
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2036
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.62,
+        "hard_veto_conflict_rate": 0.38,
+        "fishtail_rate": 0.33,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.87
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.85
+          },
+          {
+            "fsm_id": "FSM_04",
+            "cn_name": "细轨托底压顶大背景",
+            "hit_rate": 0.8
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_cascade_v3_p3_fs3_swing_60m_1d_v2",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 566,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "120m",
+          "1d",
+          "240m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 282.18,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 0.4117
+          },
+          {
+            "cluster": "C2",
+            "share": 0.2155
+          },
+          {
+            "cluster": "C0",
+            "share": 0.1979
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.68,
+        "hard_veto_conflict_rate": 0.32,
+        "fishtail_rate": 0.31,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.92
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.84
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.83
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_duckhead_e1_consensus_10_20_35",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 63,
+        "n_fsm_evaluated": 63,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 8.75,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.3492
+          },
+          {
+            "cluster": "C6",
+            "share": 0.2381
+          },
+          {
+            "cluster": "C3",
+            "share": 0.1746
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.1429,
+        "hard_veto_conflict_rate": 0.8571,
+        "fishtail_rate": 0.0635,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.9841
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.8254
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.6667
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_duckhead_f3_5_10_20_macro",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 164,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": -30.92,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2561
+          },
+          {
+            "cluster": "C5",
+            "share": 0.189
+          },
+          {
+            "cluster": "C6",
+            "share": 0.1463
+          }
+        ],
+        "any_structural_fsm_coverage": 0.96,
+        "clean_no_veto_coverage": 0.44,
+        "hard_veto_conflict_rate": 0.53,
+        "fishtail_rate": 0.09,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.85
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.82
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.5
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_duckhead_f3_v4_10_20_35",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 167,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 47.08,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2754
+          },
+          {
+            "cluster": "C6",
+            "share": 0.1677
+          },
+          {
+            "cluster": "C2",
+            "share": 0.1617
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.2,
+        "hard_veto_conflict_rate": 0.8,
+        "fishtail_rate": 0.25,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.86
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.81
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.75
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_duckhead_f4_shl_10_20_35",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 48,
+        "n_fsm_evaluated": 48,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 47.85,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 0.3542
+          },
+          {
+            "cluster": "C5",
+            "share": 0.2083
+          },
+          {
+            "cluster": "C6",
+            "share": 0.1458
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.5625,
+        "hard_veto_conflict_rate": 0.4375,
+        "fishtail_rate": 0.1667,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.8542
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.7708
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.6875
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_duckhead_f4_trend_10_20_35",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 497,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 91.1,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2978
+          },
+          {
+            "cluster": "C6",
+            "share": 0.2254
+          },
+          {
+            "cluster": "C3",
+            "share": 0.1992
+          }
+        ],
+        "any_structural_fsm_coverage": 0.99,
+        "clean_no_veto_coverage": 0.14,
+        "hard_veto_conflict_rate": 0.86,
+        "fishtail_rate": 0.23,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.89
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.71
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.62
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_highwr_evo3_ds4_3m_1d",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 728,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "1d",
+          "240m",
+          "30m",
+          "3m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 249.43,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2157
+          },
+          {
+            "cluster": "C1",
+            "share": 0.2033
+          },
+          {
+            "cluster": "C5",
+            "share": 0.1717
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.67,
+        "hard_veto_conflict_rate": 0.33,
+        "fishtail_rate": 0.13,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.89
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.86
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.81
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_highwr_routed_v2_x0_3m_1d",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 1454,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "1d",
+          "240m",
+          "30m",
+          "3m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 323.42,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 0.2483
+          },
+          {
+            "cluster": "C0",
+            "share": 0.1905
+          },
+          {
+            "cluster": "C5",
+            "share": 0.1802
+          }
+        ],
+        "any_structural_fsm_coverage": 0.98,
+        "clean_no_veto_coverage": 0.71,
+        "hard_veto_conflict_rate": 0.28,
+        "fishtail_rate": 0.12,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.83
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.78
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.69
+          }
+        ],
+        "distillation_action_cn": "可直接归档并入现有状态机",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_scurve_evo2_full_routed",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 469,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 253.21,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2708
+          },
+          {
+            "cluster": "C6",
+            "share": 0.2175
+          },
+          {
+            "cluster": "C3",
+            "share": 0.1599
+          }
+        ],
+        "any_structural_fsm_coverage": 0.98,
+        "clean_no_veto_coverage": 0.37,
+        "hard_veto_conflict_rate": 0.63,
+        "fishtail_rate": 0.17,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.9
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.79
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.58
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_scurve_evo2_full_routed_v2",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 441,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 261.32,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2608
+          },
+          {
+            "cluster": "C6",
+            "share": 0.2358
+          },
+          {
+            "cluster": "C3",
+            "share": 0.161
+          }
+        ],
+        "any_structural_fsm_coverage": 0.95,
+        "clean_no_veto_coverage": 0.28,
+        "hard_veto_conflict_rate": 0.67,
+        "fishtail_rate": 0.08,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.85
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.78
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.45
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 251,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 130.13,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.3785
+          },
+          {
+            "cluster": "C2",
+            "share": 0.1633
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1594
+          }
+        ],
+        "any_structural_fsm_coverage": 0.98,
+        "clean_no_veto_coverage": 0.4,
+        "hard_veto_conflict_rate": 0.59,
+        "fishtail_rate": 0.14,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.82
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.81
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.72
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_scurve_evo2_gold_ait_5m_2d_v2",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 234,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 123.84,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.3718
+          },
+          {
+            "cluster": "C2",
+            "share": 0.1624
+          },
+          {
+            "cluster": "C1",
+            "share": 0.1538
+          }
+        ],
+        "any_structural_fsm_coverage": 0.99,
+        "clean_no_veto_coverage": 0.36,
+        "hard_veto_conflict_rate": 0.64,
+        "fishtail_rate": 0.18,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.82
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.77
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.68
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_scurve_v2_t1_10_20_35",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 104,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 95.31,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2692
+          },
+          {
+            "cluster": "C6",
+            "share": 0.2596
+          },
+          {
+            "cluster": "C3",
+            "share": 0.2115
+          }
+        ],
+        "any_structural_fsm_coverage": 0.98,
+        "clean_no_veto_coverage": 0.15,
+        "hard_veto_conflict_rate": 0.84,
+        "fishtail_rate": 0.09,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.88
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.71
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.57
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_scurve_v2_t1_5_10_20",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 62,
+        "n_fsm_evaluated": 62,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "1d",
+          "240m"
+        ],
+        "forward_sum_net_r_diag": 16.16,
+        "top_18d_clusters": [
+          {
+            "cluster": "C6",
+            "share": 0.3548
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2097
+          },
+          {
+            "cluster": "C3",
+            "share": 0.1774
+          }
+        ],
+        "any_structural_fsm_coverage": 0.9355,
+        "clean_no_veto_coverage": 0.2742,
+        "hard_veto_conflict_rate": 0.6774,
+        "fishtail_rate": 0.2258,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.7742
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.6613
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.3226
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_02"
+      },
+      {
+        "strategy_tag": "cand_scurve_v2_t1_5_10_20_e3",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 143,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 39.03,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2797
+          },
+          {
+            "cluster": "C6",
+            "share": 0.2727
+          },
+          {
+            "cluster": "C3",
+            "share": 0.2238
+          }
+        ],
+        "any_structural_fsm_coverage": 0.89,
+        "clean_no_veto_coverage": 0.23,
+        "hard_veto_conflict_rate": 0.71,
+        "fishtail_rate": 0.06,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.71
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.66
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.28
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_02"
+      },
+      {
+        "strategy_tag": "cand_scurve_v2_t2_10_20_35",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 159,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 58.09,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.3648
+          },
+          {
+            "cluster": "C6",
+            "share": 0.2201
+          },
+          {
+            "cluster": "C3",
+            "share": 0.1384
+          }
+        ],
+        "any_structural_fsm_coverage": 0.99,
+        "clean_no_veto_coverage": 0.3,
+        "hard_veto_conflict_rate": 0.7,
+        "fishtail_rate": 0.13,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.9
+          },
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.74
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.66
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      },
+      {
+        "strategy_tag": "cand_scurve_v2_t2_5_10_20",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 212,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          5,
+          10,
+          20
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 90.91,
+        "top_18d_clusters": [
+          {
+            "cluster": "C0",
+            "share": 0.2547
+          },
+          {
+            "cluster": "C5",
+            "share": 0.2358
+          },
+          {
+            "cluster": "C3",
+            "share": 0.2264
+          }
+        ],
+        "any_structural_fsm_coverage": 0.98,
+        "clean_no_veto_coverage": 0.32,
+        "hard_veto_conflict_rate": 0.66,
+        "fishtail_rate": 0.1,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_07",
+            "cn_name": "单均线S弯冲刺再拐",
+            "hit_rate": 0.86
+          },
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.85
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.43
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_02"
+      },
+      {
+        "strategy_tag": "cand_scurve_v3_c8_non_v2",
+        "ledger_tier": "incubator",
+        "n_aligned_signals": 1137,
+        "n_fsm_evaluated": 100,
+        "native_fms": [
+          10,
+          20,
+          35
+        ],
+        "timeframes": [
+          "10m",
+          "120m",
+          "15m",
+          "1d",
+          "240m",
+          "30m",
+          "3m",
+          "5m",
+          "60m"
+        ],
+        "forward_sum_net_r_diag": 217.48,
+        "top_18d_clusters": [
+          {
+            "cluster": "C1",
+            "share": 0.263
+          },
+          {
+            "cluster": "C0",
+            "share": 0.2243
+          },
+          {
+            "cluster": "C2",
+            "share": 0.1917
+          }
+        ],
+        "any_structural_fsm_coverage": 1.0,
+        "clean_no_veto_coverage": 0.55,
+        "hard_veto_conflict_rate": 0.45,
+        "fishtail_rate": 0.25,
+        "top_matched_canonical_fsms": [
+          {
+            "fsm_id": "FSM_02",
+            "cn_name": "圆弧与逐级圆弧级联",
+            "hit_rate": 0.79
+          },
+          {
+            "fsm_id": "FSM_01",
+            "cn_name": "青春活力与鱼尾识别",
+            "hit_rate": 0.77
+          },
+          {
+            "fsm_id": "FSM_03",
+            "cn_name": "双轨平行推进轨道",
+            "hit_rate": 0.75
+          }
+        ],
+        "distillation_action_cn": "补漏升级现有状态机边界",
+        "family_id": "FAM_01"
+      }
+    ]
+  },
+  "pure_pre2025_whitebox_rules": {
+    "schema": "self_learner_v603_pure_pre2025_whitebox_rules",
+    "strictly_pre_2025_fitted": true,
+    "max_tree_depth": 3,
+    "swing_60m_120m_goldmine_rules": [
+      {
+        "rule_id": "WB_SWING_01",
+        "target_canonical_fsm": "归并升级：FSM_06(呼吸囊张缩) + FSM_03(双轨平行推进)",
+        "rule_text_cn": "必须同时满足：① 大2级大河顺逆度大于 +0.46；② 相对MA120乖离透支度大于 +1.30；③ 彩虹三线顺排张角不高于 +1.38",
+        "clauses": [
+          {
+            "feature": "htf2_trend_align",
+            "cn_name": "大2级大河顺逆度",
+            "min_gt": 0.4636,
+            "max_le": null
+          },
+          {
+            "feature": "htf_extension_z",
+            "cn_name": "相对MA120乖离透支度",
+            "min_gt": 1.3024,
+            "max_le": null
+          },
+          {
+            "feature": "fan_order_score",
+            "cn_name": "彩虹三线顺排张角",
+            "min_gt": null,
+            "max_le": 1.38
+          }
+        ],
+        "all15_60m_120m_real_contract": {
+          "n_events": 8539,
+          "n_2r_nonoverlap": 1923,
+          "n_trail_nonoverlap": 1163,
+          "mean_gap_open_r": -0.0011,
+          "horizon_mean_1t_r": {
+            "4h": 0.0091,
+            "12h": 0.0571,
+            "24h": 0.1209,
+            "48h": 0.2315,
+            "96h": 0.4218
+          },
+          "horizon_mean_2t_r": {
+            "4h": -0.0028,
+            "12h": 0.0452,
+            "24h": 0.109,
+            "48h": 0.2196,
+            "96h": 0.4099
+          },
+          "survival_48h": {
+            "mean_mfe_r": 1.5167,
+            "median_mfe_r": 0.9123,
+            "mean_mae_r": -1.4063,
+            "p_mfe_ge_3r_before_sl": 0.1381,
+            "p_fade_1p5r_to_0r": 0.098,
+            "p_instant_stop": 0.357
+          },
+          "fixed_2r": {
+            "n_trades": 1923,
+            "mean_1t_r": 0.1505,
+            "mean_2t_r": 0.1404,
+            "total_1t_r": 289.46,
+            "total_2t_r": 270.05,
+            "win_rate_1t": 0.4654,
+            "winsorized_95_net_1t_r": 280.15,
+            "winsorized_95_net_2t_r": 260.99,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 11,
+            "ex_top2_symbols_net_1t_r": 178.76,
+            "ex_top2_symbols_net_2t_r": 162.41,
+            "median_symbol_mean_2t_r": 0.101
+          },
+          "wide_trail_3p": {
+            "n_trades": 1163,
+            "mean_1t_r": 0.2353,
+            "mean_2t_r": 0.2251,
+            "total_1t_r": 273.67,
+            "total_2t_r": 261.84,
+            "win_rate_1t": 0.448,
+            "winsorized_95_net_1t_r": 88.35,
+            "winsorized_95_net_2t_r": 77.27,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 10,
+            "ex_top2_symbols_net_1t_r": 173.99,
+            "ex_top2_symbols_net_2t_r": 164.05,
+            "median_symbol_mean_2t_r": 0.3106
+          },
+          "step_lock_short": {
+            "n_trades": 1978,
+            "mean_1t_r": 0.1246,
+            "mean_2t_r": 0.1139,
+            "total_1t_r": 246.53,
+            "total_2t_r": 225.3,
+            "win_rate_1t": 0.4813,
+            "winsorized_95_net_1t_r": 74.76,
+            "winsorized_95_net_2t_r": 54.88,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 12,
+            "ex_top2_symbols_net_1t_r": 129.0,
+            "ex_top2_symbols_net_2t_r": 111.96,
+            "median_symbol_mean_2t_r": 0.092
+          }
+        },
+        "mt4_60m_240m_zeroshot": {
+          "n_events": 2434,
+          "n_2r_nonoverlap": 624,
+          "n_trail_nonoverlap": 392,
+          "mean_gap_open_r": -0.0004,
+          "horizon_mean_1t_r": {
+            "4h": -0.0169,
+            "12h": 0.0326,
+            "24h": 0.0734,
+            "48h": 0.1875,
+            "96h": 0.2095
+          },
+          "horizon_mean_2t_r": {
+            "4h": -0.0327,
+            "12h": 0.0168,
+            "24h": 0.0576,
+            "48h": 0.1717,
+            "96h": 0.1937
+          },
+          "survival_48h": {
+            "mean_mfe_r": 1.3508,
+            "median_mfe_r": 0.7873,
+            "mean_mae_r": -1.5659,
+            "p_mfe_ge_3r_before_sl": 0.1175,
+            "p_fade_1p5r_to_0r": 0.097,
+            "p_instant_stop": 0.3661
+          },
+          "fixed_2r": {
+            "n_trades": 624,
+            "mean_1t_r": -0.0337,
+            "mean_2t_r": -0.0455,
+            "total_1t_r": -21.03,
+            "total_2t_r": -28.41,
+            "win_rate_1t": 0.4071,
+            "winsorized_95_net_1t_r": -23.82,
+            "winsorized_95_net_2t_r": -30.91,
+            "n_active_symbols": 2,
+            "n_positive_symbols_2t": 0,
+            "ex_top2_symbols_net_1t_r": 0.0,
+            "ex_top2_symbols_net_2t_r": 0.0,
+            "median_symbol_mean_2t_r": -0.0445
+          },
+          "wide_trail_3p": {
+            "n_trades": 392,
+            "mean_1t_r": -0.0606,
+            "mean_2t_r": -0.0731,
+            "total_1t_r": -23.74,
+            "total_2t_r": -28.67,
+            "win_rate_1t": 0.3776,
+            "winsorized_95_net_1t_r": -63.37,
+            "winsorized_95_net_2t_r": -68.01,
+            "n_active_symbols": 2,
+            "n_positive_symbols_2t": 1,
+            "ex_top2_symbols_net_1t_r": 0.0,
+            "ex_top2_symbols_net_2t_r": 0.0,
+            "median_symbol_mean_2t_r": -0.0682
+          }
+        }
+      },
+      {
+        "rule_id": "WB_SWING_02",
+        "target_canonical_fsm": "归并升级：FSM_06(呼吸囊张缩) + FSM_03(双轨平行推进)",
+        "rule_text_cn": "必须同时满足：① 大2级大河顺逆度大于 +0.46；② 相对MA120乖离透支度大于 +1.30；③ 彩虹三线顺排张角大于 +1.38",
+        "clauses": [
+          {
+            "feature": "htf2_trend_align",
+            "cn_name": "大2级大河顺逆度",
+            "min_gt": 0.4636,
+            "max_le": null
+          },
+          {
+            "feature": "htf_extension_z",
+            "cn_name": "相对MA120乖离透支度",
+            "min_gt": 1.3024,
+            "max_le": null
+          },
+          {
+            "feature": "fan_order_score",
+            "cn_name": "彩虹三线顺排张角",
+            "min_gt": 1.38,
+            "max_le": null
+          }
+        ],
+        "all15_60m_120m_real_contract": {
+          "n_events": 2423,
+          "n_2r_nonoverlap": 579,
+          "n_trail_nonoverlap": 348,
+          "mean_gap_open_r": 0.0004,
+          "horizon_mean_1t_r": {
+            "4h": -0.0163,
+            "12h": 0.0482,
+            "24h": 0.0982,
+            "48h": 0.1716,
+            "96h": 0.4236
+          },
+          "horizon_mean_2t_r": {
+            "4h": -0.0291,
+            "12h": 0.0354,
+            "24h": 0.0853,
+            "48h": 0.1587,
+            "96h": 0.4108
+          },
+          "survival_48h": {
+            "mean_mfe_r": 1.5703,
+            "median_mfe_r": 0.9091,
+            "mean_mae_r": -1.6016,
+            "p_mfe_ge_3r_before_sl": 0.1638,
+            "p_fade_1p5r_to_0r": 0.1279,
+            "p_instant_stop": 0.39
+          },
+          "fixed_2r": {
+            "n_trades": 579,
+            "mean_1t_r": 0.05,
+            "mean_2t_r": 0.0381,
+            "total_1t_r": 28.97,
+            "total_2t_r": 22.05,
+            "win_rate_1t": 0.3972,
+            "winsorized_95_net_1t_r": 26.23,
+            "winsorized_95_net_2t_r": 19.41,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 8,
+            "ex_top2_symbols_net_1t_r": -6.02,
+            "ex_top2_symbols_net_2t_r": -11.75,
+            "median_symbol_mean_2t_r": 0.113
+          },
+          "wide_trail_3p": {
+            "n_trades": 348,
+            "mean_1t_r": 0.313,
+            "mean_2t_r": 0.3011,
+            "total_1t_r": 108.93,
+            "total_2t_r": 104.79,
+            "win_rate_1t": 0.4282,
+            "winsorized_95_net_1t_r": 44.46,
+            "winsorized_95_net_2t_r": 40.56,
+            "n_active_symbols": 14,
+            "n_positive_symbols_2t": 10,
+            "ex_top2_symbols_net_1t_r": 49.95,
+            "ex_top2_symbols_net_2t_r": 46.52,
+            "median_symbol_mean_2t_r": 0.1749
+          },
+          "step_lock_short": {
+            "n_trades": 579,
+            "mean_1t_r": 0.0924,
+            "mean_2t_r": 0.0808,
+            "total_1t_r": 53.49,
+            "total_2t_r": 46.8,
+            "win_rate_1t": 0.4318,
+            "winsorized_95_net_1t_r": -11.7,
+            "winsorized_95_net_2t_r": -17.84,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 9,
+            "ex_top2_symbols_net_1t_r": 23.88,
+            "ex_top2_symbols_net_2t_r": 18.48,
+            "median_symbol_mean_2t_r": 0.158
+          }
+        },
+        "mt4_60m_240m_zeroshot": {
+          "n_events": 812,
+          "n_2r_nonoverlap": 169,
+          "n_trail_nonoverlap": 118,
+          "mean_gap_open_r": -0.0025,
+          "horizon_mean_1t_r": {
+            "4h": -0.0221,
+            "12h": -0.0636,
+            "24h": -0.1779,
+            "48h": -0.2496,
+            "96h": -0.1661
+          },
+          "horizon_mean_2t_r": {
+            "4h": -0.0423,
+            "12h": -0.0838,
+            "24h": -0.1981,
+            "48h": -0.2697,
+            "96h": -0.1863
+          },
+          "survival_48h": {
+            "mean_mfe_r": 1.3262,
+            "median_mfe_r": 0.7663,
+            "mean_mae_r": -2.1272,
+            "p_mfe_ge_3r_before_sl": 0.1305,
+            "p_fade_1p5r_to_0r": 0.1108,
+            "p_instant_stop": 0.4236
+          },
+          "fixed_2r": {
+            "n_trades": 169,
+            "mean_1t_r": -0.1271,
+            "mean_2t_r": -0.144,
+            "total_1t_r": -21.48,
+            "total_2t_r": -24.33,
+            "win_rate_1t": 0.3728,
+            "winsorized_95_net_1t_r": -22.28,
+            "winsorized_95_net_2t_r": -25.05,
+            "n_active_symbols": 2,
+            "n_positive_symbols_2t": 0,
+            "ex_top2_symbols_net_1t_r": 0.0,
+            "ex_top2_symbols_net_2t_r": 0.0,
+            "median_symbol_mean_2t_r": -0.1485
+          },
+          "wide_trail_3p": {
+            "n_trades": 118,
+            "mean_1t_r": -0.1418,
+            "mean_2t_r": -0.1588,
+            "total_1t_r": -16.74,
+            "total_2t_r": -18.73,
+            "win_rate_1t": 0.3559,
+            "winsorized_95_net_1t_r": -26.31,
+            "winsorized_95_net_2t_r": -28.23,
+            "n_active_symbols": 2,
+            "n_positive_symbols_2t": 0,
+            "ex_top2_symbols_net_1t_r": 0.0,
+            "ex_top2_symbols_net_2t_r": 0.0,
+            "median_symbol_mean_2t_r": -0.1722
+          }
+        }
+      }
+    ],
+    "short_5m_10m_lowcost6_rules": [
+      {
+        "rule_id": "WB_SHORT_5M10M_01",
+        "target_canonical_fsm": "归并升级：FSM_01(青春活力初生波) + FSM_07(五、十、二十单线S弯微谷)",
+        "friction_precondition_cn": "前置硬门槛：仅限低摩擦六品种且初始止损不少于十四跳、单边一跳成本占止损比不高于百分之十八",
+        "rule_text_cn": "必须同时满足：① 彩虹三线顺排张角大于 +2.03；② 大2级大河顺逆度大于 -1.78；③ 快线圆弧拐头加速度不高于 +0.06",
+        "clauses": [
+          {
+            "feature": "fan_order_score",
+            "cn_name": "彩虹三线顺排张角",
+            "min_gt": 2.0299,
+            "max_le": null
+          },
+          {
+            "feature": "htf2_trend_align",
+            "cn_name": "大2级大河顺逆度",
+            "min_gt": -1.7821,
+            "max_le": null
+          },
+          {
+            "feature": "f_curv_norm",
+            "cn_name": "快线圆弧拐头加速度",
+            "min_gt": null,
+            "max_le": 0.0624
+          }
+        ],
+        "lc6_2021_2024_5m10m_real_contract": {
+          "n_events": 1595,
+          "n_2r_nonoverlap": 143,
+          "n_trail_nonoverlap": 76,
+          "mean_gap_open_r": -0.0147,
+          "horizon_mean_1t_r": {
+            "4h": 0.1108,
+            "12h": 0.1423,
+            "24h": 0.2346,
+            "48h": -0.0586,
+            "96h": -0.217
+          },
+          "horizon_mean_2t_r": {
+            "4h": 0.091,
+            "12h": 0.1225,
+            "24h": 0.2149,
+            "48h": -0.0784,
+            "96h": -0.2368
+          },
+          "survival_48h": {
+            "mean_mfe_r": 3.3836,
+            "median_mfe_r": 1.4118,
+            "mean_mae_r": -6.7678,
+            "p_mfe_ge_3r_before_sl": 0.3147,
+            "p_fade_1p5r_to_0r": 0.2376,
+            "p_instant_stop": 0.3618
+          },
+          "fixed_2r": {
+            "n_trades": 143,
+            "mean_1t_r": 0.0642,
+            "mean_2t_r": 0.0456,
+            "total_1t_r": 9.17,
+            "total_2t_r": 6.52,
+            "win_rate_1t": 0.3776,
+            "winsorized_95_net_1t_r": 8.45,
+            "winsorized_95_net_2t_r": 5.85,
+            "n_active_symbols": 6,
+            "n_positive_symbols_2t": 4,
+            "ex_top2_symbols_net_1t_r": -7.49,
+            "ex_top2_symbols_net_2t_r": -8.53,
+            "median_symbol_mean_2t_r": 0.1446
+          },
+          "wide_trail_3p": {
+            "n_trades": 76,
+            "mean_1t_r": -0.2407,
+            "mean_2t_r": -0.258,
+            "total_1t_r": -18.29,
+            "total_2t_r": -19.6,
+            "win_rate_1t": 0.3158,
+            "winsorized_95_net_1t_r": -24.53,
+            "winsorized_95_net_2t_r": -25.74,
+            "n_active_symbols": 6,
+            "n_positive_symbols_2t": 1,
+            "ex_top2_symbols_net_1t_r": -25.57,
+            "ex_top2_symbols_net_2t_r": -26.76,
+            "median_symbol_mean_2t_r": -0.4632
+          },
+          "step_lock_short": {
+            "n_trades": 259,
+            "mean_1t_r": 0.1226,
+            "mean_2t_r": 0.1008,
+            "total_1t_r": 31.74,
+            "total_2t_r": 26.11,
+            "win_rate_1t": 0.4672,
+            "winsorized_95_net_1t_r": -1.26,
+            "winsorized_95_net_2t_r": -6.48,
+            "n_active_symbols": 6,
+            "n_positive_symbols_2t": 4,
+            "ex_top2_symbols_net_1t_r": 2.2,
+            "ex_top2_symbols_net_2t_r": 0.44,
+            "median_symbol_mean_2t_r": 0.1178
+          }
+        }
+      },
+      {
+        "rule_id": "WB_SHORT_5M10M_02",
+        "target_canonical_fsm": "归并升级：FSM_01(青春活力初生波) + FSM_07(五、十、二十单线S弯微谷)",
+        "friction_precondition_cn": "前置硬门槛：仅限低摩擦六品种且初始止损不少于十四跳、单边一跳成本占止损比不高于百分之十八",
+        "rule_text_cn": "必须同时满足：① 彩虹三线顺排张角大于 +2.03；② 大2级大河顺逆度不高于 -1.78；③ 快线一阶速度不高于 +0.08",
+        "clauses": [
+          {
+            "feature": "fan_order_score",
+            "cn_name": "彩虹三线顺排张角",
+            "min_gt": 2.0299,
+            "max_le": null
+          },
+          {
+            "feature": "htf2_trend_align",
+            "cn_name": "大2级大河顺逆度",
+            "min_gt": null,
+            "max_le": -1.7821
+          },
+          {
+            "feature": "f_slope_norm",
+            "cn_name": "快线一阶速度",
+            "min_gt": null,
+            "max_le": 0.083
+          }
+        ],
+        "lc6_2021_2024_5m10m_real_contract": {
+          "n_events": 647,
+          "n_2r_nonoverlap": 37,
+          "n_trail_nonoverlap": 27,
+          "mean_gap_open_r": -0.0095,
+          "horizon_mean_1t_r": {
+            "4h": 0.2431,
+            "12h": 0.2293,
+            "24h": 0.5579,
+            "48h": 1.0483,
+            "96h": 1.6552
+          },
+          "horizon_mean_2t_r": {
+            "4h": 0.2204,
+            "12h": 0.2066,
+            "24h": 0.5352,
+            "48h": 1.0256,
+            "96h": 1.6325
+          },
+          "survival_48h": {
+            "mean_mfe_r": 3.5437,
+            "median_mfe_r": 1.2929,
+            "mean_mae_r": -8.484,
+            "p_mfe_ge_3r_before_sl": 0.2705,
+            "p_fade_1p5r_to_0r": 0.2303,
+            "p_instant_stop": 0.3972
+          },
+          "fixed_2r": {
+            "n_trades": 37,
+            "mean_1t_r": 0.0715,
+            "mean_2t_r": 0.046,
+            "total_1t_r": 2.65,
+            "total_2t_r": 1.7,
+            "win_rate_1t": 0.3784,
+            "winsorized_95_net_1t_r": 2.48,
+            "winsorized_95_net_2t_r": 1.56,
+            "n_active_symbols": 6,
+            "n_positive_symbols_2t": 2,
+            "ex_top2_symbols_net_1t_r": -8.6,
+            "ex_top2_symbols_net_2t_r": -8.91,
+            "median_symbol_mean_2t_r": -0.4165
+          },
+          "wide_trail_3p": {
+            "n_trades": 27,
+            "mean_1t_r": -0.2031,
+            "mean_2t_r": -0.2284,
+            "total_1t_r": -5.48,
+            "total_2t_r": -6.17,
+            "win_rate_1t": 0.2222,
+            "winsorized_95_net_1t_r": -12.61,
+            "winsorized_95_net_2t_r": -13.24,
+            "n_active_symbols": 5,
+            "n_positive_symbols_2t": 1,
+            "ex_top2_symbols_net_1t_r": -9.27,
+            "ex_top2_symbols_net_2t_r": -9.79,
+            "median_symbol_mean_2t_r": -0.2232
+          },
+          "step_lock_short": {
+            "n_trades": 105,
+            "mean_1t_r": 0.3308,
+            "mean_2t_r": 0.3079,
+            "total_1t_r": 34.74,
+            "total_2t_r": 32.33,
+            "win_rate_1t": 0.4952,
+            "winsorized_95_net_1t_r": 19.4,
+            "winsorized_95_net_2t_r": 17.14,
+            "n_active_symbols": 6,
+            "n_positive_symbols_2t": 5,
+            "ex_top2_symbols_net_1t_r": 7.26,
+            "ex_top2_symbols_net_2t_r": 6.68,
+            "median_symbol_mean_2t_r": 0.2756
+          }
+        }
+      }
+    ],
+    "blackhole_soft_guard_rules": [
+      {
+        "rule_id": "WB_BLACKHOLE_GUARD_01",
+        "target_canonical_fsm": "归并升级：FSM_05/FSM_09/FSM_10 软降权护栏（建议仓位折半而非一刀切禁入）",
+        "rule_text_cn": "必须同时满足：① 相对MA120乖离透支度不高于 -0.27；② 前方大均线空间墙距离大于 +2.63；③ 大1级均线顺逆度大于 -3.96",
+        "clauses": [
+          {
+            "feature": "htf_extension_z",
+            "cn_name": "相对MA120乖离透支度",
+            "min_gt": null,
+            "max_le": -0.2651
+          },
+          {
+            "feature": "dist_to_macro_ma_wall_atr",
+            "cn_name": "前方大均线空间墙距离",
+            "min_gt": 2.6309,
+            "max_le": null
+          },
+          {
+            "feature": "htf1_trend_align",
+            "cn_name": "大1级均线顺逆度",
+            "min_gt": -3.9603,
+            "max_le": null
+          }
+        ],
+        "all15_real_contract": {
+          "n_events": 5036,
+          "n_2r_nonoverlap": 812,
+          "n_trail_nonoverlap": 486,
+          "mean_gap_open_r": -0.0027,
+          "horizon_mean_1t_r": {
+            "4h": -0.1042,
+            "12h": -0.2108,
+            "24h": -0.239,
+            "48h": -0.3174,
+            "96h": -0.5887
+          },
+          "horizon_mean_2t_r": {
+            "4h": -0.1306,
+            "12h": -0.2372,
+            "24h": -0.2654,
+            "48h": -0.3438,
+            "96h": -0.615
+          },
+          "survival_48h": {
+            "mean_mfe_r": 1.9351,
+            "median_mfe_r": 0.7897,
+            "mean_mae_r": -4.351,
+            "p_mfe_ge_3r_before_sl": 0.189,
+            "p_fade_1p5r_to_0r": 0.1497,
+            "p_instant_stop": 0.4927
+          },
+          "fixed_2r": {
+            "n_trades": 812,
+            "mean_1t_r": -0.1797,
+            "mean_2t_r": -0.2004,
+            "total_1t_r": -145.9,
+            "total_2t_r": -162.75,
+            "win_rate_1t": 0.314,
+            "winsorized_95_net_1t_r": -149.68,
+            "winsorized_95_net_2t_r": -166.32,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 4,
+            "ex_top2_symbols_net_1t_r": -160.12,
+            "ex_top2_symbols_net_2t_r": -174.35,
+            "median_symbol_mean_2t_r": -0.1996
+          },
+          "wide_trail_3p": {
+            "n_trades": 486,
+            "mean_1t_r": -0.0527,
+            "mean_2t_r": -0.0725,
+            "total_1t_r": -25.63,
+            "total_2t_r": -35.22,
+            "win_rate_1t": 0.3498,
+            "winsorized_95_net_1t_r": -98.58,
+            "winsorized_95_net_2t_r": -107.5,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 4,
+            "ex_top2_symbols_net_1t_r": -73.8,
+            "ex_top2_symbols_net_2t_r": -81.24,
+            "median_symbol_mean_2t_r": -0.315
+          },
+          "step_lock_short": {
+            "n_trades": 1290,
+            "mean_1t_r": -0.1816,
+            "mean_2t_r": -0.2041,
+            "total_1t_r": -234.31,
+            "total_2t_r": -263.3,
+            "win_rate_1t": 0.3705,
+            "winsorized_95_net_1t_r": -340.11,
+            "winsorized_95_net_2t_r": -367.58,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 2,
+            "ex_top2_symbols_net_1t_r": -242.42,
+            "ex_top2_symbols_net_2t_r": -270.7,
+            "median_symbol_mean_2t_r": -0.2307
+          }
+        }
+      },
+      {
+        "rule_id": "WB_BLACKHOLE_GUARD_02",
+        "target_canonical_fsm": "归并升级：FSM_05/FSM_09/FSM_10 软降权护栏（建议仓位折半而非一刀切禁入）",
+        "rule_text_cn": "必须同时满足：① 相对MA120乖离透支度不高于 -0.27；② 前方大均线空间墙距离大于 +2.63；③ 大1级均线顺逆度不高于 -3.96",
+        "clauses": [
+          {
+            "feature": "htf_extension_z",
+            "cn_name": "相对MA120乖离透支度",
+            "min_gt": null,
+            "max_le": -0.2651
+          },
+          {
+            "feature": "dist_to_macro_ma_wall_atr",
+            "cn_name": "前方大均线空间墙距离",
+            "min_gt": 2.6309,
+            "max_le": null
+          },
+          {
+            "feature": "htf1_trend_align",
+            "cn_name": "大1级均线顺逆度",
+            "min_gt": null,
+            "max_le": -3.9603
+          }
+        ],
+        "all15_real_contract": {
+          "n_events": 4345,
+          "n_2r_nonoverlap": 476,
+          "n_trail_nonoverlap": 306,
+          "mean_gap_open_r": 0.009,
+          "horizon_mean_1t_r": {
+            "4h": -0.0523,
+            "12h": -0.0613,
+            "24h": -0.0229,
+            "48h": -0.0891,
+            "96h": -0.4321
+          },
+          "horizon_mean_2t_r": {
+            "4h": -0.0774,
+            "12h": -0.0864,
+            "24h": -0.0479,
+            "48h": -0.1141,
+            "96h": -0.4572
+          },
+          "survival_48h": {
+            "mean_mfe_r": 1.9545,
+            "median_mfe_r": 0.8986,
+            "mean_mae_r": -3.9508,
+            "p_mfe_ge_3r_before_sl": 0.1952,
+            "p_fade_1p5r_to_0r": 0.1687,
+            "p_instant_stop": 0.4504
+          },
+          "fixed_2r": {
+            "n_trades": 476,
+            "mean_1t_r": -0.0636,
+            "mean_2t_r": -0.0819,
+            "total_1t_r": -30.25,
+            "total_2t_r": -39.0,
+            "win_rate_1t": 0.3529,
+            "winsorized_95_net_1t_r": -32.46,
+            "winsorized_95_net_2t_r": -41.08,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 6,
+            "ex_top2_symbols_net_1t_r": -54.53,
+            "ex_top2_symbols_net_2t_r": -62.17,
+            "median_symbol_mean_2t_r": -0.1306
+          },
+          "wide_trail_3p": {
+            "n_trades": 306,
+            "mean_1t_r": -0.1115,
+            "mean_2t_r": -0.1319,
+            "total_1t_r": -34.12,
+            "total_2t_r": -40.35,
+            "win_rate_1t": 0.3235,
+            "winsorized_95_net_1t_r": -76.6,
+            "winsorized_95_net_2t_r": -82.61,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 6,
+            "ex_top2_symbols_net_1t_r": -49.7,
+            "ex_top2_symbols_net_2t_r": -55.66,
+            "median_symbol_mean_2t_r": -0.0916
+          },
+          "step_lock_short": {
+            "n_trades": 967,
+            "mean_1t_r": -0.1897,
+            "mean_2t_r": -0.212,
+            "total_1t_r": -183.48,
+            "total_2t_r": -205.01,
+            "win_rate_1t": 0.3733,
+            "winsorized_95_net_1t_r": -250.69,
+            "winsorized_95_net_2t_r": -271.15,
+            "n_active_symbols": 15,
+            "n_positive_symbols_2t": 3,
+            "ex_top2_symbols_net_1t_r": -195.63,
+            "ex_top2_symbols_net_2t_r": -215.98,
+            "median_symbol_mean_2t_r": -0.2123
+          }
+        }
+      }
+    ]
+  }
+}

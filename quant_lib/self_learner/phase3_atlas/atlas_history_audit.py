@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import datetime as dt
 import gc
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -76,8 +76,55 @@ WIDE_APERTURE_LADDERS: tuple[tuple[int, int, int], ...] = (
     (10, 20, 35),
     (20, 35, 50),
 )
-_UPPER_TF_DOM: dict[str, str] = {"15m": "60m", "30m": "120m", "60m": "240m", "120m": "1d", "240m": "1d"}
+_UPPER_TF_DOM: dict[str, str] = {
+    "5m": "30m",
+    "10m": "30m",
+    "15m": "60m",
+    "30m": "120m",
+    "60m": "240m",
+    "120m": "1d",
+    "240m": "1d",
+}
 _UPPER_TF_MT4: dict[str, str] = {"30m": "120m", "60m": "240m", "240m": "1d"}
+
+# Constitutional D-81 15 standard domestic live/shadow symbols (strictly ZERO gold SHFE.au / silver SHFE.ag)
+CONSTITUTIONAL_ALL_15: tuple[str, ...] = (
+    "CFFEX.IM",
+    "CZCE.OI",
+    "CZCE.SA",
+    "CZCE.SH",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "GFEX.lc",
+    "INE.sc",
+    "SHFE.ao",
+    "SHFE.br",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp",
+)
+
+# Short-TF LowCost6 symbols from Run 133/135 (lowest cost-to-ATR friction in All_15)
+LOWCOST6_SYMBOLS: tuple[str, ...] = (
+    "CFFEX.IM",
+    "GFEX.lc",
+    "INE.sc",
+    "SHFE.br",
+    "SHFE.ni",
+    "SHFE.sn",
+)
+
+# 25 pure non-gold/silver/oil domestic symbols for homologous-asset-desensitized cross-market check vs MT4 XAUUSD/OILUSD
+EX_GOLD_OIL_25: tuple[str, ...] = tuple(
+    s for s in ARCHIVE_CORE_28 if s not in ("SHFE.au", "SHFE.ag", "INE.sc")
+)
+
+# Unified 33-symbol single-pass domestic scan covering Core_28 + All_15 simultaneously
+DOMESTIC_MERGED_33: tuple[str, ...] = tuple(
+    dict.fromkeys(list(ARCHIVE_CORE_28) + list(CONSTITUTIONAL_ALL_15))
+)
 
 
 def _tf_to_minutes(tf: str) -> int:
@@ -132,6 +179,11 @@ class HistoricalEventPool:
     timeframes: list[str]
     ladders: list[tuple[int, int, int]]
     audit_counts: dict[str, Any]
+    steplock_net_1t: np.ndarray | None = None
+    steplock_net_2t: np.ndarray | None = None
+    steplock_exit_ts: np.ndarray | None = None
+    cost_1t_r_arr: np.ndarray | None = None
+    gap_open_r: np.ndarray | None = None
 
     @property
     def n(self) -> int:
@@ -177,6 +229,11 @@ class _EventPoolBuilder:
         self._t3_1t: list[float] = []
         self._t3_2t: list[float] = []
         self._t3_ex: list[int] = []
+        self._slk_1t: list[float] = []
+        self._slk_2t: list[float] = []
+        self._slk_ex: list[int] = []
+        self._c1_r: list[float] = []
+        self._gap_r: list[float] = []
         self._blk: list[bool] = []
         self._sbi: list[bool] = []
         self._si: list[int] = []
@@ -230,6 +287,11 @@ class _EventPoolBuilder:
         trail3p_exit_ts: int,
         blocked_limit_lock: bool,
         subbar_incomplete: bool,
+        steplock_net_1t: float = 0.0,
+        steplock_net_2t: float = 0.0,
+        steplock_exit_ts: int = 0,
+        cost_1t_r: float = 0.0,
+        gap_open_r: float = 0.0,
     ) -> None:
         self._f18.append(np.asarray(f18, dtype=np.float32))
         self._p4.append(np.asarray(p4, dtype=np.float32))
@@ -259,6 +321,11 @@ class _EventPoolBuilder:
         self._t3_1t.append(float(trail3p_net_1t))
         self._t3_2t.append(float(trail3p_net_2t))
         self._t3_ex.append(int(trail3p_exit_ts))
+        self._slk_1t.append(float(steplock_net_1t))
+        self._slk_2t.append(float(steplock_net_2t))
+        self._slk_ex.append(int(steplock_exit_ts if steplock_exit_ts > 0 else fixed2r_exit_ts))
+        self._c1_r.append(float(cost_1t_r))
+        self._gap_r.append(float(gap_open_r))
         self._blk.append(bool(blocked_limit_lock))
         self._sbi.append(bool(subbar_incomplete))
         self._si.append(self._intern(self._sym_map, self.symbols, normalize_underlying_symbol(symbol)))
@@ -303,6 +370,11 @@ class _EventPoolBuilder:
                 timeframes=self.timeframes,
                 ladders=self.ladders,
                 audit_counts=dict(self.audit_counts),
+                steplock_net_1t=np.empty(0, dtype=np.float32),
+                steplock_net_2t=np.empty(0, dtype=np.float32),
+                steplock_exit_ts=np.empty(0, dtype=np.int64),
+                cost_1t_r_arr=np.empty(0, dtype=np.float32),
+                gap_open_r=np.empty(0, dtype=np.float32),
             )
         return HistoricalEventPool(
             track_name=self.track_name,
@@ -338,6 +410,11 @@ class _EventPoolBuilder:
             timeframes=self.timeframes,
             ladders=self.ladders,
             audit_counts=dict(self.audit_counts),
+            steplock_net_1t=np.asarray(self._slk_1t, dtype=np.float32),
+            steplock_net_2t=np.asarray(self._slk_2t, dtype=np.float32),
+            steplock_exit_ts=np.asarray(self._slk_ex, dtype=np.int64),
+            cost_1t_r_arr=np.asarray(self._c1_r, dtype=np.float32),
+            gap_open_r=np.asarray(self._gap_r, dtype=np.float32),
         )
 
 
@@ -489,6 +566,32 @@ def _arbitrate_bar_touch_order(
     return "sl", float(sl_r), False
 
 
+def _defer_adverse_limit_lock_exit(
+    series: OHLCVSeries,
+    idx_now: int,
+    raw_px: float,
+    sgn: int,
+) -> tuple[int, float, bool]:
+    """Defer stop-gap or horizon-close exit when bar `idx_now` is adversely limit-locked (`lock_dir == -sgn`).
+
+    Matches `exit_learner.py` `C-05` execution truth: fills at `open[k_un] - sgn * 2 * tick` on first unlocked bar.
+    Returns `(fill_bar_idx, fill_px, was_deferred)`.
+    """
+    lock_dir = series.limit_lock_dir
+    if lock_dir is None or idx_now >= series.n or int(lock_dir[idx_now]) != -int(sgn):
+        return idx_now, float(raw_px), False
+    d = float(sgn)
+    tick = max(float(series.cost_spec.tick), 1e-12)
+    n = series.n
+    k_un = idx_now + 1
+    while k_un < n and int(lock_dir[k_un]) == -int(sgn):
+        k_un += 1
+    if k_un >= n:
+        e_idx = max(0, n - 1)
+        return e_idx, max(tick, float(series.close[e_idx]) - d * 2.0 * tick), True
+    return k_un, max(tick, float(series.open[k_un]) - d * 2.0 * tick), True
+
+
 def simulate_candidate_event_outcomes(
     series: OHLCVSeries,
     t_idx: int,
@@ -497,12 +600,22 @@ def simulate_candidate_event_outcomes(
     *,
     sub_series: OHLCVSeries | None = None,
     sub_profile: tuple[float, frozenset[int], int, int] | None = None,
+    fill_mode: str = "next_open",
 ) -> dict[str, Any]:
     """Compute multi-horizon returns (4h..96h), 48h uncapped MFE/MAE & Runner/Fade/Stop flags,
-    fixed +2.0R box, and v5.9.3 3p wide chandelier (+5.5R cap, >=2.0R -> 1.8R trail) strictly causally."""
+    fixed +2.0R box, v5.9.3 3p wide chandelier (+5.5R cap, >=2.0R -> 1.8R trail with close-side clamping),
+    and short-TF step profit-lock (`>=1.5R -> +0.35R`, `>=2.5R -> 1.2R trail`) strictly causally (`v6.0.3` `next_open`)."""
     n = series.n
     d = float(sgn)
-    entry_px = float(series.close[t_idx])
+    sig_close_px = float(series.close[t_idx])
+    if fill_mode == "next_open" and (t_idx + 1) < n:
+        entry_px = float(series.open[t_idx + 1])
+    else:
+        entry_px = sig_close_px
+    gap_open_r = float(d * (entry_px - sig_close_px) / r_struct)
+    tick = max(float(series.cost_spec.tick), 1e-12)
+    tick_r = tick / r_struct
+    lock_dir = series.limit_lock_dir
     tf_min = _tf_to_minutes(series.timeframe)
 
     c1_px = float(series.cost_spec.conservative_roundtrip_cost_price(slippage_ticks=1.0))
@@ -510,13 +623,14 @@ def simulate_candidate_event_outcomes(
     cost_1t_r = c1_px / r_struct
     cost_2t_r = c2_px / r_struct
 
-    # 1. Multi-horizon raw net returns (4h, 12h, 24h, 48h, 96h)
+    # 1. Multi-horizon raw net returns (4h, 12h, 24h, 48h, 96h) from actual fill `entry_px`
     ret_h_1t: list[float] = []
     ret_h_2t: list[float] = []
     for hr in HORIZON_HOURS:
         hb = _hours_to_trading_bars(hr, tf_min)
         end_i = min(n - 1, t_idx + hb)
-        raw_r = d * (float(series.close[end_i]) - entry_px) / r_struct
+        _, ex_px, _ = _defer_adverse_limit_lock_exit(series, end_i, float(series.close[end_i]), sgn)
+        raw_r = d * (ex_px - entry_px) / r_struct
         ret_h_1t.append(float(raw_r - cost_1t_r))
         ret_h_2t.append(float(raw_r - cost_2t_r))
 
@@ -524,6 +638,7 @@ def simulate_candidate_event_outcomes(
     h96_bars = _hours_to_trading_bars(96, tf_min)
     end_48 = min(n - 1, t_idx + h48_bars)
     end_96 = min(n - 1, t_idx + h96_bars)
+    end_slk = min(n - 1, t_idx + min(36, h48_bars))
 
     sub_start_ts = int(sub_series.open_ts[0]) if (sub_series is not None and sub_series.n > 0) else 10**18
     sub_end_ts = int(sub_series.close_ts[-1]) if (sub_series is not None and sub_series.n > 0) else -1
@@ -552,13 +667,11 @@ def simulate_candidate_event_outcomes(
         mae_48 = min(mae_48, l_r)
 
         if not hit_sl_48:
-            # Check if both SL (-1R) and favorable move (>= 1.5R or >= 3.0R) occurred in bar j
             if o_r <= -1.0 + 1e-12:
                 hit_sl_48 = True
                 continue
             if l_r <= -1.0 + 1e-12:
                 if h_r >= 1.5 - 1e-12:
-                    # Arbitrate exact sub-bar order against +3.0R / +1.5R before -1.0R
                     sub_cov = _sub_covers(bo, bc)
                     if sub_series is not None and sub_cov:
                         lo_s = int(np.searchsorted(sub_series.open_ts, bo, side="left"))
@@ -577,7 +690,6 @@ def simulate_candidate_event_outcomes(
                                 hit_sl_48 = True
                                 break
                             if sl_sr <= -1.0 + 1e-12:
-                                # Conservative inside single 5m bar: SL first
                                 hit_sl_48 = True
                                 break
                             if sh_r > mfe_before_sl:
@@ -589,7 +701,6 @@ def simulate_candidate_event_outcomes(
                             if reached_1p5r and not hit_3r_before_sl and sl_sr <= 0.0:
                                 fade_1p5r_to_0r = True
                     else:
-                        # Conservative: SL hit before intra-bar rally
                         hit_sl_48 = True
                 else:
                     hit_sl_48 = True
@@ -605,9 +716,19 @@ def simulate_candidate_event_outcomes(
 
     instant_stop = bool(hit_sl_48 and mfe_before_sl < 0.8)
 
-    # 3. Arm A: Fixed +2.0R box / -1.0R SL / 48h timeout
-    f2_raw_r = d * (float(series.close[end_48]) - entry_px) / r_struct
-    f2_exit_ts = int(series.close_ts[end_48])
+    def _resolve_sl_gap_deferral(bar_j: int, fill_r_val: float, active_sl_val: float) -> tuple[float, int]:
+        """If bar_j opened at/past active_sl_val while adversely limit-locked, defer stop fill to unlock."""
+        op_j = float(series.open[bar_j])
+        o_r_j = d * (op_j - entry_px) / r_struct
+        if o_r_j <= active_sl_val + 1e-12 and lock_dir is not None and int(lock_dir[bar_j]) == -int(sgn):
+            ex_idx, ex_px, _ = _defer_adverse_limit_lock_exit(series, bar_j, op_j, sgn)
+            return float(d * (ex_px - entry_px) / r_struct), int(series.close_ts[ex_idx])
+        return float(fill_r_val), int(series.close_ts[bar_j])
+
+    # 3. Arm A: Fixed +2.0R box / -1.0R SL / 48h timeout (with limit-lock deferral)
+    ex_i48, ex_px48, _ = _defer_adverse_limit_lock_exit(series, end_48, float(series.close[end_48]), sgn)
+    f2_raw_r = d * (ex_px48 - entry_px) / r_struct
+    f2_exit_ts = int(series.close_ts[ex_i48])
     for j in range(t_idx + 1, end_48 + 1):
         bo, bc = int(series.open_ts[j]), int(series.close_ts[j])
         out_c, fill_r, sb_inc = _arbitrate_bar_touch_order(
@@ -628,13 +749,16 @@ def simulate_candidate_event_outcomes(
         if sb_inc:
             any_subbar_inc = True
         if out_c != "none":
-            f2_raw_r = fill_r
-            f2_exit_ts = bc
+            if out_c == "sl":
+                f2_raw_r, f2_exit_ts = _resolve_sl_gap_deferral(j, fill_r, -1.0)
+            else:
+                f2_raw_r, f2_exit_ts = float(fill_r), bc
             break
 
-    # 4. Arm B: v5.9.3 3p Wide Chandelier (`tp_cap=+5.5R`, once closed-bar mfe>=+2.0R -> trail 1.8R, 96h max hold)
-    t3_raw_r = d * (float(series.close[end_96]) - entry_px) / r_struct
-    t3_exit_ts = int(series.close_ts[end_96])
+    # 4. Arm B: v5.9.3 3p Wide Chandelier (`tp_cap=+5.5R`, once closed-bar mfe>=+2.0R -> trail 1.8R, clamped <= close_r - tick_r)
+    ex_i96, ex_px96, _ = _defer_adverse_limit_lock_exit(series, end_96, float(series.close[end_96]), sgn)
+    t3_raw_r = d * (ex_px96 - entry_px) / r_struct
+    t3_exit_ts = int(series.close_ts[ex_i96])
     active_sl = -1.0
     peak_r_causal = 0.0
     for j in range(t_idx + 1, end_96 + 1):
@@ -657,17 +781,67 @@ def simulate_candidate_event_outcomes(
         if sb_inc:
             any_subbar_inc = True
         if out_c != "none":
-            t3_raw_r = fill_r
-            t3_exit_ts = bc
+            if out_c == "sl":
+                t3_raw_r, t3_exit_ts = _resolve_sl_gap_deferral(j, fill_r, active_sl)
+            else:
+                t3_raw_r, t3_exit_ts = float(fill_r), bc
             break
-        # Strictly causal end-of-bar stop update for bar j+1
+        # Strictly causal end-of-bar stop update for bar j+1 WITH close-side clamping (`v6.0.3` Fix #3)
         hi_j = float(series.high[j])
         lo_j = float(series.low[j])
+        cl_j = float(series.close[j])
         h_r = (hi_j - entry_px) / r_struct if sgn == 1 else (entry_px - lo_j) / r_struct
+        close_r_j = d * (cl_j - entry_px) / r_struct
         if h_r > peak_r_causal:
             peak_r_causal = h_r
         if peak_r_causal >= 2.0 - 1e-12:
-            active_sl = max(active_sl, peak_r_causal - 1.8)
+            cand_sl = min(peak_r_causal - 1.8, close_r_j - tick_r)
+            active_sl = max(active_sl, cand_sl)
+
+    # 5. Arm C: Short-TF Step Profit-Lock (`>=+1.5R -> lock +0.35R`, `>=+2.5R -> trail 1.2R`, `+4.5R` cap, 36-bar max hold)
+    ex_islk, ex_pxslk, _ = _defer_adverse_limit_lock_exit(series, end_slk, float(series.close[end_slk]), sgn)
+    slk_raw_r = d * (ex_pxslk - entry_px) / r_struct
+    slk_exit_ts = int(series.close_ts[ex_islk])
+    slk_sl = -1.0
+    slk_peak = 0.0
+    for j in range(t_idx + 1, end_slk + 1):
+        bo, bc = int(series.open_ts[j]), int(series.close_ts[j])
+        out_c, fill_r, sb_inc = _arbitrate_bar_touch_order(
+            bar_open_ts=bo,
+            bar_close_ts=bc,
+            bar_open=float(series.open[j]),
+            bar_high=float(series.high[j]),
+            bar_low=float(series.low[j]),
+            entry_px=entry_px,
+            r_struct=r_struct,
+            sgn=sgn,
+            sl_r=slk_sl,
+            tp_r=4.5,
+            sub_series=sub_series,
+            sub_profile=sub_profile,
+            sub_covers_bar=_sub_covers(bo, bc),
+        )
+        if sb_inc:
+            any_subbar_inc = True
+        if out_c != "none":
+            if out_c == "sl":
+                slk_raw_r, slk_exit_ts = _resolve_sl_gap_deferral(j, fill_r, slk_sl)
+            else:
+                slk_raw_r, slk_exit_ts = float(fill_r), bc
+            break
+        hi_j = float(series.high[j])
+        lo_j = float(series.low[j])
+        cl_j = float(series.close[j])
+        h_r = (hi_j - entry_px) / r_struct if sgn == 1 else (entry_px - lo_j) / r_struct
+        close_r_j = d * (cl_j - entry_px) / r_struct
+        if h_r > slk_peak:
+            slk_peak = h_r
+        if slk_peak >= 2.5 - 1e-12:
+            cand_sl = min(max(0.35, slk_peak - 1.2), close_r_j - tick_r)
+            slk_sl = max(slk_sl, cand_sl)
+        elif slk_peak >= 1.5 - 1e-12:
+            cand_sl = min(0.35, close_r_j - tick_r)
+            slk_sl = max(slk_sl, cand_sl)
 
     return {
         "ret_h_1t": ret_h_1t,
@@ -683,6 +857,11 @@ def simulate_candidate_event_outcomes(
         "trail3p_net_1t": float(t3_raw_r - cost_1t_r),
         "trail3p_net_2t": float(t3_raw_r - cost_2t_r),
         "trail3p_exit_ts": int(t3_exit_ts),
+        "steplock_net_1t": float(slk_raw_r - cost_1t_r),
+        "steplock_net_2t": float(slk_raw_r - cost_2t_r),
+        "steplock_exit_ts": int(slk_exit_ts),
+        "cost_1t_r": float(cost_1t_r),
+        "gap_open_r": float(gap_open_r),
         "subbar_incomplete": bool(any_subbar_inc),
     }
 
@@ -697,6 +876,7 @@ def _scan_single_series_into_builder(
     sub_series: OHLCVSeries | None = None,
     sub_cache_for_probe: SubSeriesCache | None = None,
     min_warmup: int = 260,
+    min_stop_ticks: float = 10.0,
 ) -> None:
     """Scan a single strictly pre-2025 OHLCVSeries into `_EventPoolBuilder`."""
     if series.n <= min_warmup + 2:
@@ -734,7 +914,7 @@ def _scan_single_series_into_builder(
             struct_dist = float(np.max(series.high[lo_st : t_idx + 1])) - c_t + tick
         r_struct = max(struct_dist, 0.5 * float(cache.atr14[t_idx]))
         stop_ticks = r_struct / tick
-        if stop_ticks < 10.0:
+        if stop_ticks < float(min_stop_ticks):
             builder.audit_counts["filtered_stop_ticks_lt_10"] += 1
             continue
 
@@ -789,6 +969,11 @@ def _scan_single_series_into_builder(
             trail3p_net_1t=sim["trail3p_net_1t"],
             trail3p_net_2t=sim["trail3p_net_2t"],
             trail3p_exit_ts=sim["trail3p_exit_ts"],
+            steplock_net_1t=sim["steplock_net_1t"],
+            steplock_net_2t=sim["steplock_net_2t"],
+            steplock_exit_ts=sim["steplock_exit_ts"],
+            cost_1t_r=sim["cost_1t_r"],
+            gap_open_r=sim["gap_open_r"],
             blocked_limit_lock=blocked,
             subbar_incomplete=sim["subbar_incomplete"],
         )
@@ -888,9 +1073,12 @@ def scan_domestic_real_contract_history(
     symbols: Sequence[str] = ARCHIVE_CORE_28,
     timeframes: Sequence[str] = ("15m", "30m", "60m", "120m"),
     history_end_date: str = "2024-12-31",
+    start_date: str = "2016-01-01",
+    min_stop_ticks: float = 10.0,
+    track_name: str = "domestic_contract",
 ) -> HistoricalEventPool:
-    """Scan domestic Core_28 real main-contract segments (`2016–2024`) reusing v5.9.3 synthesis +
-    `D-75` 5m sub-bar lock + `C-05` limit-lock rejection, reading `1m.parquet` ONCE per segment."""
+    """Scan domestic real main-contract segments (`start_date .. history_end_date`) reusing v5.9.3 synthesis +
+    `D-75` 5m/1m sub-bar lock + `C-05` limit-lock rejection, reading `1m.parquet` ONCE per segment."""
     if str(history_end_date)[:10] > "2024-12-31":
         raise LeakageGuardError(f"history_end_date={history_end_date} violates <= 2024-12-31 vault lock!")
     cutoff_ts = _parse_date_wall_end_excl(history_end_date)
@@ -899,13 +1087,15 @@ def scan_domestic_real_contract_history(
 
     root = Path(archive_root)
     specs = load_cost_specs()
-    builder = _EventPoolBuilder("domestic_contract")
+    builder = _EventPoolBuilder(track_name)
     data_cutoff = f"{history_end_date} 23:59:59"
+    start_year = max(2015, int(str(start_date)[:4]) - 1)
+    need_1m_subbar = any(tf in ("5m", "10m") for tf in timeframes)
 
     for sym in symbols:
         spec = get_or_build_cost_spec(sym, cost_specs=specs)
         try:
-            segs = load_cont_quote_segments(root, sym, start_date="2016-01-01", end_date=history_end_date)
+            segs = load_cont_quote_segments(root, sym, start_date=start_date, end_date=history_end_date)
         except FileNotFoundError:
             continue
         c_sym_root = root / "raw_tq" / "futures_contracts" / archive_symbol_dir_name(sym)
@@ -918,7 +1108,7 @@ def scan_domestic_real_contract_history(
             try:
                 idx_by_tf[tf] = load_tq_archive_series(
                     root, sym, tf, source="auto", allow_2026=False, data_cutoff=data_cutoff,
-                    cost_specs=specs, train_start_year=2015, eval_end_year=2024, allow_pre2025_train=True, warmup_bars=700,
+                    cost_specs=specs, train_start_year=start_year, eval_end_year=2024, allow_pre2025_train=True, warmup_bars=700,
                 )
             except (FileNotFoundError, DataBoundaryViolation):
                 continue
@@ -930,7 +1120,7 @@ def scan_domestic_real_contract_history(
             try:
                 user = load_tq_archive_series(
                     root, sym, utf, source="auto", allow_2026=False, data_cutoff=data_cutoff,
-                    cost_specs=specs, train_start_year=2015, eval_end_year=2024, allow_pre2025_train=True, warmup_bars=300,
+                    cost_specs=specs, train_start_year=start_year, eval_end_year=2024, allow_pre2025_train=True, warmup_bars=300,
                 )
                 upper_map[utf] = UpperSeriesCache.from_series(user)
                 del user
@@ -977,24 +1167,36 @@ def scan_domestic_real_contract_history(
             else:
                 builder.audit_counts["segments_without_5m"] += 1
 
+            sub_1m_ser: OHLCVSeries | None = None
             sub_1m_cache: SubSeriesCache | None = None
-            if df_1m is not None and "15m" in timeframes:
+            if df_1m is not None and (need_1m_subbar or "15m" in timeframes):
                 try:
                     dv1 = df_1m["datetime"].to_numpy(dtype=np.int64)
                     o1_ts = (dv1 // 1_000_000_000 if abs(int(dv1[0])) >= 10**15 else dv1) + SHANGHAI_UTC_OFFSET_SEC
                     c1_ts = o1_ts + 60
                     keep1 = c1_ts <= cutoff_ts
                     if bool(np.any(keep1)):
+                        o1_k = df_1m["open"].to_numpy(dtype=np.float64)[keep1]
+                        h1_k = df_1m["high"].to_numpy(dtype=np.float64)[keep1]
+                        l1_k = df_1m["low"].to_numpy(dtype=np.float64)[keep1]
+                        c1_k = df_1m["close"].to_numpy(dtype=np.float64)[keep1]
+                        if need_1m_subbar:
+                            sub_1m_ser = build_ohlc_series_from_arrays(
+                                symbol=contract_code, timeframe="1m", open_ts=o1_ts[keep1], open_p=o1_k,
+                                high_p=h1_k, low_p=l1_k, close_p=c1_k, cost_spec=spec, close_ts=c1_ts[keep1],
+                                is_24x7=False, has_price_limits=True,
+                            )
                         sub_1m_cache = SubSeriesCache.from_arrays(
                             open_ts=o1_ts[keep1],
                             close_ts=c1_ts[keep1],
-                            open_p=df_1m["open"].to_numpy(dtype=np.float64)[keep1],
-                            high_p=df_1m["high"].to_numpy(dtype=np.float64)[keep1],
-                            low_p=df_1m["low"].to_numpy(dtype=np.float64)[keep1],
-                            close_p=df_1m["close"].to_numpy(dtype=np.float64)[keep1],
+                            open_p=o1_k,
+                            high_p=h1_k,
+                            low_p=l1_k,
+                            close_p=c1_k,
                             timeframe="1m",
                         )
                 except Exception:
+                    sub_1m_ser = None
                     sub_1m_cache = None
 
             seg_had_synth = False
@@ -1043,20 +1245,22 @@ def scan_domestic_real_contract_history(
                 )
                 ser_c, _ = _prepend_ratio_anchored_index_warmup(ser_c, idx_by_tf.get(tf), target_pre_bars=600)
 
+                use_1m_sub = tf in ("5m", "10m") and sub_1m_ser is not None
                 _scan_single_series_into_builder(
                     builder,
                     ser_c,
                     contract_label=contract_code,
                     cutoff_close_ts=cutoff_ts,
                     upper_cache=upper_map.get(_UPPER_TF_DOM.get(tf, "")),
-                    sub_series=sub_5m_ser,
-                    sub_cache_for_probe=(sub_1m_cache if (tf == "15m" and sub_1m_cache is not None) else sub_5m_cache),
+                    sub_series=(sub_1m_ser if use_1m_sub else sub_5m_ser),
+                    sub_cache_for_probe=(sub_1m_cache if (tf in ("5m", "10m", "15m") and sub_1m_cache is not None) else sub_5m_cache),
+                    min_stop_ticks=min_stop_ticks,
                 )
                 del ser_c
 
             if seg_had_synth:
                 builder.audit_counts["segments_synthesized"] += 1
-            del df_1m, sub_5m_ser, sub_5m_cache, sub_1m_cache
+            del df_1m, sub_5m_ser, sub_5m_cache, sub_1m_ser, sub_1m_cache
 
         del idx_by_tf, upper_map
         gc.collect()
@@ -1144,7 +1348,12 @@ def apply_causal_non_overlap_mask(
     if n == 0:
         return np.empty(0, dtype=bool), {"n_admitted": 0, "n_overlap_blocked": 0, "n_limit_blocked": 0, "same_symbol_open_violations": 0}
 
-    exit_arr = pool.fixed2r_exit_ts if arm == "fixed_2r" else pool.trail3p_exit_ts
+    if arm == "fixed_2r":
+        exit_arr = pool.fixed2r_exit_ts
+    elif arm == "step_lock_short" and pool.steplock_exit_ts is not None and pool.steplock_exit_ts.size == n:
+        exit_arr = pool.steplock_exit_ts
+    else:
+        exit_arr = pool.trail3p_exit_ts
     # Map every symbol string to canonical underlying code (C-01 cross-rollover lock: rb2405 == rb2410 -> SHFE.rb)
     canon_sym_by_idx: dict[int, str] = {
         i: normalize_underlying_symbol(s) for i, s in enumerate(pool.symbols)
@@ -1189,13 +1398,69 @@ def apply_causal_non_overlap_mask(
     }
 
 
+def _compute_symbol_concentration_metrics(
+    pool: HistoricalEventPool,
+    admitted_mask: np.ndarray,
+    net_1t_full: np.ndarray,
+    net_2t_full: np.ndarray,
+) -> dict[str, Any]:
+    """Constitutional symbol robustness metrics: ex-Top-2 symbols net R & across-symbol median mean R."""
+    m = np.asarray(admitted_mask, dtype=bool)
+    if int(np.sum(m)) == 0:
+        return {
+            "n_active_symbols": 0,
+            "n_positive_symbols_2t": 0,
+            "ex_top2_symbols_net_1t_r": 0.0,
+            "ex_top2_symbols_net_2t_r": 0.0,
+            "median_symbol_mean_2t_r": 0.0,
+        }
+    s_idx = pool.sym_idx[m]
+    r1 = net_1t_full[m].astype(np.float64)
+    r2 = net_2t_full[m].astype(np.float64)
+    uniq_syms = np.unique(s_idx)
+    sym_tot_1t: list[float] = []
+    sym_tot_2t: list[float] = []
+    sym_mean_2t: list[float] = []
+    for u in uniq_syms.tolist():
+        sm = s_idx == u
+        sym_tot_1t.append(float(np.sum(r1[sm])))
+        t2 = float(np.sum(r2[sm]))
+        sym_tot_2t.append(t2)
+        sym_mean_2t.append(float(np.mean(r2[sm])))
+    n_act = len(uniq_syms)
+    s1_sorted = sorted(sym_tot_1t, reverse=True)
+    s2_sorted = sorted(sym_tot_2t, reverse=True)
+    ex2_1t = float(sum(s1_sorted[2:])) if n_act > 2 else 0.0
+    ex2_2t = float(sum(s2_sorted[2:])) if n_act > 2 else 0.0
+    return {
+        "n_active_symbols": int(n_act),
+        "n_positive_symbols_2t": int(sum(1 for v in sym_tot_2t if v > 0.0)),
+        "ex_top2_symbols_net_1t_r": round(ex2_1t, 2),
+        "ex_top2_symbols_net_2t_r": round(ex2_2t, 2),
+        "median_symbol_mean_2t_r": round(float(np.median(sym_mean_2t)), 4),
+    }
+
+
+def _build_universe_mask(pool: HistoricalEventPool | None, allowed_symbols: Sequence[str]) -> np.ndarray:
+    """Boolean mask selecting events whose canonical underlying symbol belongs to `allowed_symbols`."""
+    if pool is None or pool.n == 0:
+        return np.empty(0, dtype=bool)
+    allowed_canon = {normalize_underlying_symbol(s) for s in allowed_symbols}
+    ok_by_idx = np.array(
+        [normalize_underlying_symbol(s) in allowed_canon for s in pool.symbols],
+        dtype=bool,
+    )
+    return ok_by_idx[pool.sym_idx]
+
+
 def _summarize_pool_slice(
     pool: HistoricalEventPool,
     mask: np.ndarray,
     admit_2r: np.ndarray,
     admit_trail: np.ndarray,
+    admit_steplock: np.ndarray | None = None,
 ) -> dict[str, Any]:
-    """Compute multi-horizon, uncapped 48h survival, and 2R vs 3p wide-trail + Winsorized_95% metrics."""
+    """Compute multi-horizon, uncapped 48h survival, 2R vs 3p wide-trail vs step-lock, Winsorized_95%, and ex-Top-2 symbol metrics."""
     m = np.asarray(mask, dtype=bool)
     n_raw = int(np.sum(m))
     if n_raw == 0:
@@ -1214,10 +1479,18 @@ def _summarize_pool_slice(
     tr_1t = pool.trail3p_net_1t[m_tr].astype(np.float64)
     tr_2t = pool.trail3p_net_2t[m_tr].astype(np.float64)
 
-    return {
+    sym_conc_2r = _compute_symbol_concentration_metrics(pool, m_2r, pool.fixed2r_net_1t, pool.fixed2r_net_2t)
+    sym_conc_tr = _compute_symbol_concentration_metrics(pool, m_tr, pool.trail3p_net_1t, pool.trail3p_net_2t)
+
+    out: dict[str, Any] = {
         "n_events": n_raw,
         "n_2r_nonoverlap": n_2r,
         "n_trail_nonoverlap": n_tr,
+        "mean_gap_open_r": (
+            round(float(np.mean(pool.gap_open_r[m])), 4)
+            if (pool.gap_open_r is not None and pool.gap_open_r.size == pool.n)
+            else 0.0
+        ),
         "horizon_mean_1t_r": horizons_1t,
         "horizon_mean_2t_r": horizons_2t,
         "survival_48h": {
@@ -1237,6 +1510,7 @@ def _summarize_pool_slice(
             "win_rate_1t": round(float(np.mean(f2_1t > 0.0)), 4) if n_2r > 0 else 0.0,
             "winsorized_95_net_1t_r": round(float(compute_winsorized_top_pct_net_r(f2_1t, top_pct=0.05, cap_r=1.90)), 2) if n_2r > 0 else 0.0,
             "winsorized_95_net_2t_r": round(float(compute_winsorized_top_pct_net_r(f2_2t, top_pct=0.05, cap_r=1.90)), 2) if n_2r > 0 else 0.0,
+            **sym_conc_2r,
         },
         "wide_trail_3p": {
             "n_trades": n_tr,
@@ -1247,8 +1521,33 @@ def _summarize_pool_slice(
             "win_rate_1t": round(float(np.mean(tr_1t > 0.0)), 4) if n_tr > 0 else 0.0,
             "winsorized_95_net_1t_r": round(float(compute_winsorized_top_pct_net_r(tr_1t, top_pct=0.05, cap_r=1.90)), 2) if n_tr > 0 else 0.0,
             "winsorized_95_net_2t_r": round(float(compute_winsorized_top_pct_net_r(tr_2t, top_pct=0.05, cap_r=1.90)), 2) if n_tr > 0 else 0.0,
+            **sym_conc_tr,
         },
     }
+
+    if (
+        admit_steplock is not None
+        and pool.steplock_net_1t is not None
+        and pool.steplock_net_2t is not None
+        and pool.steplock_net_1t.size == pool.n
+    ):
+        m_sl = m & admit_steplock
+        n_sl = int(np.sum(m_sl))
+        sl1 = pool.steplock_net_1t[m_sl].astype(np.float64)
+        sl2 = pool.steplock_net_2t[m_sl].astype(np.float64)
+        sym_conc_sl = _compute_symbol_concentration_metrics(pool, m_sl, pool.steplock_net_1t, pool.steplock_net_2t)
+        out["step_lock_short"] = {
+            "n_trades": n_sl,
+            "mean_1t_r": round(float(np.mean(sl1)), 4) if n_sl > 0 else 0.0,
+            "mean_2t_r": round(float(np.mean(sl2)), 4) if n_sl > 0 else 0.0,
+            "total_1t_r": round(float(np.sum(sl1)), 2) if n_sl > 0 else 0.0,
+            "total_2t_r": round(float(np.sum(sl2)), 2) if n_sl > 0 else 0.0,
+            "win_rate_1t": round(float(np.mean(sl1 > 0.0)), 4) if n_sl > 0 else 0.0,
+            "winsorized_95_net_1t_r": round(float(compute_winsorized_top_pct_net_r(sl1, top_pct=0.05, cap_r=1.90)), 2) if n_sl > 0 else 0.0,
+            "winsorized_95_net_2t_r": round(float(compute_winsorized_top_pct_net_r(sl2, top_pct=0.05, cap_r=1.90)), 2) if n_sl > 0 else 0.0,
+            **sym_conc_sl,
+        }
+    return out
 
 
 def _purged_5fold_oof_auc(
@@ -1322,36 +1621,71 @@ def build_track2_truth_audit(
 
     def _project_pool(pool: HistoricalEventPool | None) -> dict[str, Any]:
         if pool is None or pool.n == 0:
-            return {"pool": pool, "Z": np.empty((0, 18)), "labels": np.empty(0, dtype=np.int32), "d2": np.empty(0), "admit_2r": np.empty(0, dtype=bool), "admit_tr": np.empty(0, dtype=bool), "c01_2r": {}, "c01_tr": {}}
+            return {
+                "pool": pool,
+                "Z": np.empty((0, 18)),
+                "labels": np.empty(0, dtype=np.int32),
+                "d2": np.empty(0),
+                "admit_2r": np.empty(0, dtype=bool),
+                "admit_tr": np.empty(0, dtype=bool),
+                "admit_sl": None,
+                "c01_2r": {},
+                "c01_tr": {},
+                "mask_all15": np.empty(0, dtype=bool),
+                "mask_ex_go25": np.empty(0, dtype=bool),
+                "mask_core28": np.empty(0, dtype=bool),
+            }
         Z = model.scaler.transform(pool.features_18.astype(np.float64))
         lbl, _, d2, _ = model.predict_with_mahalanobis(Z)
         a2r, c01_2r = apply_causal_non_overlap_mask(pool, arm="fixed_2r")
         atr, c01_tr = apply_causal_non_overlap_mask(pool, arm="wide_trail_3p")
-        return {"pool": pool, "Z": Z, "labels": lbl, "d2": d2, "admit_2r": a2r, "admit_tr": atr, "c01_2r": c01_2r, "c01_tr": c01_tr}
+        asl: np.ndarray | None = None
+        if pool.steplock_exit_ts is not None and pool.steplock_exit_ts.size == pool.n:
+            asl, _ = apply_causal_non_overlap_mask(pool, arm="step_lock_short")
+        return {
+            "pool": pool,
+            "Z": Z,
+            "labels": lbl,
+            "d2": d2,
+            "admit_2r": a2r,
+            "admit_tr": atr,
+            "admit_sl": asl,
+            "c01_2r": c01_2r,
+            "c01_tr": c01_tr,
+            "mask_all15": _build_universe_mask(pool, CONSTITUTIONAL_ALL_15),
+            "mask_ex_go25": _build_universe_mask(pool, EX_GOLD_OIL_25),
+            "mask_core28": _build_universe_mask(pool, ARCHIVE_CORE_28),
+        }
 
     p_idx = _project_pool(dom_index_pool)
     p_con = _project_pool(dom_contract_pool)
     p_mt4 = _project_pool(mt4_pool)
 
-    # Overall track summaries + by timeframe
-    def _track_overall(proj: dict[str, Any]) -> dict[str, Any]:
+    # Overall track summaries + by timeframe (with optional symbol-universe mask)
+    def _track_overall(proj: dict[str, Any], base_mask: np.ndarray | None = None) -> dict[str, Any]:
         pool: HistoricalEventPool | None = proj["pool"]
         if pool is None or pool.n == 0:
             return {"n_events": 0}
-        all_m = np.ones(pool.n, dtype=bool)
+        all_m = np.ones(pool.n, dtype=bool) if base_mask is None else np.asarray(base_mask, dtype=bool)
+        if not bool(np.any(all_m)):
+            return {"n_events": 0}
         by_tf = {}
         for t_i, tf_name in enumerate(pool.timeframes):
-            by_tf[tf_name] = _summarize_pool_slice(pool, pool.tf_idx == t_i, proj["admit_2r"], proj["admit_tr"])
+            by_tf[tf_name] = _summarize_pool_slice(
+                pool, all_m & (pool.tf_idx == t_i), proj["admit_2r"], proj["admit_tr"], proj["admit_sl"]
+            )
         return {
-            "overall": _summarize_pool_slice(pool, all_m, proj["admit_2r"], proj["admit_tr"]),
+            "overall": _summarize_pool_slice(pool, all_m, proj["admit_2r"], proj["admit_tr"], proj["admit_sl"]),
             "by_timeframe": by_tf,
             "c01_nonoverlap_2r": proj["c01_2r"],
             "c01_nonoverlap_trail3p": proj["c01_tr"],
             "audit_counts": pool.audit_counts,
         }
 
-    overall_idx = _track_overall(p_idx)
-    overall_con = _track_overall(p_con)
+    overall_idx = _track_overall(p_idx, p_idx["mask_core28"] if bool(np.any(p_idx["mask_core28"])) else None)
+    overall_con = _track_overall(p_con, p_con["mask_core28"] if bool(np.any(p_con["mask_core28"])) else None)
+    overall_con_all15 = _track_overall(p_con, p_con["mask_all15"]) if (dom_contract_pool is not None and bool(np.any(p_con["mask_all15"]))) else {"n_events": 0}
+    overall_con_ex25 = _track_overall(p_con, p_con["mask_ex_go25"]) if (dom_contract_pool is not None and bool(np.any(p_con["mask_ex_go25"]))) else {"n_events": 0}
     overall_mt4 = _track_overall(p_mt4)
 
     # Per-cluster dual-track truth table & Three Quadrants classification
@@ -1361,24 +1695,58 @@ def build_track2_truth_audit(
     quadrant_2: list[dict[str, Any]] = []
     quadrant_3: list[dict[str, Any]] = []
 
+    idx_u_mask = p_idx["mask_core28"] if bool(np.any(p_idx["mask_core28"])) else np.ones(dom_index_pool.n, dtype=bool)
+    con_u_mask = (
+        p_con["mask_core28"]
+        if (dom_contract_pool is not None and bool(np.any(p_con["mask_core28"])))
+        else (np.ones(dom_contract_pool.n, dtype=bool) if dom_contract_pool is not None else np.empty(0, dtype=bool))
+    )
+
     for k in range(model.k_opt):
         t1_c = t1_by_k.get(k, {})
-        m_idx = (p_idx["labels"] == k) if dom_index_pool.n > 0 else np.empty(0, dtype=bool)
-        s_idx = _summarize_pool_slice(dom_index_pool, m_idx, p_idx["admit_2r"], p_idx["admit_tr"]) if dom_index_pool.n > 0 else {"n_events": 0}
+        m_idx = ((p_idx["labels"] == k) & idx_u_mask) if dom_index_pool.n > 0 else np.empty(0, dtype=bool)
+        s_idx = _summarize_pool_slice(dom_index_pool, m_idx, p_idx["admit_2r"], p_idx["admit_tr"], p_idx["admit_sl"]) if dom_index_pool.n > 0 else {"n_events": 0}
 
         if dom_contract_pool is not None and dom_contract_pool.n > 0:
-            m_con = p_con["labels"] == k
-            s_con = _summarize_pool_slice(dom_contract_pool, m_con, p_con["admit_2r"], p_con["admit_tr"])
+            m_con_raw = p_con["labels"] == k
+            s_con = _summarize_pool_slice(dom_contract_pool, m_con_raw & con_u_mask, p_con["admit_2r"], p_con["admit_tr"], p_con["admit_sl"])
+            s_con_all15 = (
+                _summarize_pool_slice(dom_contract_pool, m_con_raw & p_con["mask_all15"], p_con["admit_2r"], p_con["admit_tr"], p_con["admit_sl"])
+                if bool(np.any(p_con["mask_all15"]))
+                else {"n_events": 0}
+            )
+            s_con_ex25 = (
+                _summarize_pool_slice(dom_contract_pool, m_con_raw & p_con["mask_ex_go25"], p_con["admit_2r"], p_con["admit_tr"], p_con["admit_sl"])
+                if bool(np.any(p_con["mask_ex_go25"]))
+                else {"n_events": 0}
+            )
+            # Also slice 60m+120m medium/large TFs on All_15 (excluding 15m/30m friction drag)
+            tf_labels_con = dom_contract_pool.timeframe_labels()
+            m_60_120 = np.isin(tf_labels_con, ["60m", "120m", "240m"])
+            s_con_all15_60_120 = (
+                _summarize_pool_slice(
+                    dom_contract_pool,
+                    m_con_raw & p_con["mask_all15"] & m_60_120,
+                    p_con["admit_2r"],
+                    p_con["admit_tr"],
+                    p_con["admit_sl"],
+                )
+                if bool(np.any(p_con["mask_all15"] & m_60_120))
+                else {"n_events": 0}
+            )
         else:
             s_con = {"n_events": 0}
+            s_con_all15 = {"n_events": 0}
+            s_con_ex25 = {"n_events": 0}
+            s_con_all15_60_120 = {"n_events": 0}
 
         if mt4_pool is not None and mt4_pool.n > 0:
             m_mt4 = p_mt4["labels"] == k
-            s_mt4 = _summarize_pool_slice(mt4_pool, m_mt4, p_mt4["admit_2r"], p_mt4["admit_tr"])
+            s_mt4 = _summarize_pool_slice(mt4_pool, m_mt4, p_mt4["admit_2r"], p_mt4["admit_tr"], p_mt4["admit_sl"])
         else:
             s_mt4 = {"n_events": 0}
 
-        # Contract / index retention on 2R & wide_trail_3p (1t & 2t)
+        # Contract / index retention on 2R & wide_trail_3p (1t)
         idx_2r_1t = float(s_idx.get("fixed_2r", {}).get("mean_1t_r", 0.0))
         con_2r_1t = float(s_con.get("fixed_2r", {}).get("mean_1t_r", 0.0))
         idx_tr_1t = float(s_idx.get("wide_trail_3p", {}).get("mean_1t_r", 0.0))
@@ -1386,18 +1754,26 @@ def build_track2_truth_audit(
         ret_2r = round(con_2r_1t / idx_2r_1t, 4) if abs(idx_2r_1t) > 1e-6 else None
         ret_tr = round(con_tr_1t / idx_tr_1t, 4) if abs(idx_tr_1t) > 1e-6 else None
 
-        # Determine primary real-contract 2t expectancy (fall back to index if real-contract track disabled)
+        # Primary real-contract 2t expectancy + strict Q1 gate (`v6.0.3` Fix #4: eliminates false-Q1 C3!)
         use_con = s_con.get("n_events", 0) > 0
-        pri_2r_2t = float((s_con if use_con else s_idx).get("fixed_2r", {}).get("mean_2t_r", 0.0))
-        pri_tr_2t = float((s_con if use_con else s_idx).get("wide_trail_3p", {}).get("mean_2t_r", 0.0))
+        pri_src = s_con_all15 if s_con_all15.get("n_events", 0) >= 30 else (s_con if use_con else s_idx)
+        pri_2r_2t = float(pri_src.get("fixed_2r", {}).get("mean_2t_r", 0.0))
+        pri_tr_2t = float(pri_src.get("wide_trail_3p", {}).get("mean_2t_r", 0.0))
         best_dom_2t = max(pri_2r_2t, pri_tr_2t)
         mt4_2r_2t = float(s_mt4.get("fixed_2r", {}).get("mean_2t_r", 0.0)) if s_mt4.get("n_events", 0) > 0 else None
         mt4_tr_2t = float(s_mt4.get("wide_trail_3p", {}).get("mean_2t_r", 0.0)) if s_mt4.get("n_events", 0) > 0 else None
         best_mt4_2t = max(mt4_2r_2t, mt4_tr_2t) if (mt4_2r_2t is not None and mt4_tr_2t is not None) else None
 
+        # Require >= 70% contract-to-index retention whenever real-contract & positive index baseline exist, AND strict MT4 > 0
+        ret_ok = True
+        if use_con and idx_tr_1t > 0.01 and ret_tr is not None and pri_tr_2t >= pri_2r_2t:
+            ret_ok = bool(ret_tr >= 0.70)
+        elif use_con and idx_2r_1t > 0.01 and ret_2r is not None and pri_2r_2t > pri_tr_2t:
+            ret_ok = bool(ret_2r >= 0.70)
+
         man_share = float(t1_c.get("manual_share", 0.0))
         sh_share = float(t1_c.get("shadow_share", 0.0))
-        if best_dom_2t > 0.0 and (best_mt4_2t is None or best_mt4_2t >= -0.02):
+        if best_dom_2t > 0.0 and ret_ok and (best_mt4_2t is None or best_mt4_2t > 0.0):
             quad = "Q1_CORE_GOLDMINE" if man_share >= 0.08 else "Q3_MACHINE_DISCOVERED_GOLDMINE"
         else:
             quad = "Q2_ILLUSION_OR_NOISE_BAN"
@@ -1412,9 +1788,13 @@ def build_track2_truth_audit(
             "shadow_share": sh_share,
             "domestic_index": s_idx,
             "domestic_contract": s_con,
+            "domestic_contract_all15": s_con_all15,
+            "domestic_contract_all15_60m_120m": s_con_all15_60_120,
+            "domestic_contract_ex_gold_oil_25": s_con_ex25,
             "mt4": s_mt4,
             "contract_to_index_retention_2r_1t": ret_2r,
             "contract_to_index_retention_trail3p_1t": ret_tr,
+            "retention_gate_70pct_pass": bool(ret_ok),
             "best_domestic_2t_r": round(best_dom_2t, 4),
             "best_mt4_2t_r": (None if best_mt4_2t is None else round(best_mt4_2t, 4)),
         }
@@ -1575,10 +1955,13 @@ def build_track2_truth_audit(
     rf_mt4 = _runner_fade_anatomy(p_mt4, "mt4") if (mt4_pool is not None and mt4_pool.n > 0) else {"pool": "mt4", "n_events": 0}
 
     three_quadrants_summary = {
-        "schema": "self_learner_v602_track2_three_quadrants_summary",
+        "schema": "self_learner_v603_track2_three_quadrants_summary",
+        "execution_fill_mode": "next_open_with_c05_deferral_and_close_clamped_trail",
         "overall_tracks": {
             "domestic_index": overall_idx,
             "domestic_contract": overall_con,
+            "domestic_contract_all15": overall_con_all15,
+            "domestic_contract_ex_gold_oil_25": overall_con_ex25,
             "mt4": overall_mt4,
         },
         "clusters_dual_track": cluster_rows,
@@ -1591,9 +1974,158 @@ def build_track2_truth_audit(
     }
 
     runner_vs_fade_diagnostics = {
-        "schema": "self_learner_v602_track2_runner_vs_fade_diagnostics",
+        "schema": "self_learner_v603_track2_runner_vs_fade_diagnostics",
         "primary_domestic": rf_dom_con,
         "domestic_index": rf_dom_idx,
         "mt4": rf_mt4,
     }
     return three_quadrants_summary, runner_vs_fade_diagnostics
+
+
+def audit_short_tf_5m10m_and_shadow_wins(
+    model: FittedAtlasModel,
+    *,
+    short_tf_contract_pool: HistoricalEventPool | None,
+    shadow_records: Sequence[Any] = (),
+    outcome_side_table: Mapping[str, Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Dedicated `v6.0.3` anatomy of `3m~10m` short-timeframe profitable shadow signals &
+    `2021–2024` `All_15` (`LowCost6` vs `Other9`) `5m/10m` real-contract `next_open` verification.
+
+    Strictly read-only diagnostic join on `outcome_side_table` for forward shadow signals;
+    historical verification strictly enforces `close_ts < 2025-01-01`.
+    """
+    # Part 1: Forward Shadow & Incubator `3m/5m/10m` Win vs Loss 18D Geometric Contrast
+    short_tfs = {"3m", "5m", "10m"}
+    side_tbl = outcome_side_table or {}
+    win_Z: list[np.ndarray] = []
+    loss_Z: list[np.ndarray] = []
+    by_strat: dict[str, dict[str, Any]] = {}
+
+    if shadow_records:
+        X_all = np.vstack([r.features_18 for r in shadow_records])
+        Z_all = model.scaler.transform(X_all)
+        lbl_all, _, _, _ = model.predict_with_mahalanobis(Z_all)
+        for i, rec in enumerate(shadow_records):
+            if rec.timeframe not in short_tfs:
+                continue
+            diag = side_tbl.get(rec.record_id)
+            if diag is None or diag.get("is_positive") is None:
+                continue
+            # Prefer closed trades for settled win/loss contrast; include all if closed flag absent
+            is_pos = bool(diag["is_positive"])
+            r_val = float(diag.get("primary_net_r") or 0.0)
+            st = rec.strategy_tag
+            bucket = by_strat.setdefault(
+                st,
+                {
+                    "strategy_tag": st,
+                    "native_fms": list(rec.fms),
+                    "n_signals": 0,
+                    "n_win": 0,
+                    "n_loss": 0,
+                    "sum_net_r": 0.0,
+                    "cluster_counts": {f"C{k}": 0 for k in range(model.k_opt)},
+                    "win_cluster_counts": {f"C{k}": 0 for k in range(model.k_opt)},
+                },
+            )
+            bucket["n_signals"] += 1
+            bucket["sum_net_r"] = round(float(bucket["sum_net_r"]) + r_val, 2)
+            ck = f"C{int(lbl_all[i])}"
+            bucket["cluster_counts"][ck] += 1
+            if is_pos:
+                bucket["n_win"] += 1
+                bucket["win_cluster_counts"][ck] += 1
+                win_Z.append(Z_all[i])
+            else:
+                bucket["n_loss"] += 1
+                loss_Z.append(Z_all[i])
+
+    win_vs_loss_18d: list[dict[str, Any]] = []
+    if len(win_Z) >= 10 and len(loss_Z) >= 10:
+        Zw = np.vstack(win_Z)
+        Zl = np.vstack(loss_Z)
+        for j, fname in enumerate(CORE_18_FEATURE_NAMES):
+            xw, xl = Zw[:, j], Zl[:, j]
+            sd = float(np.sqrt(0.5 * (np.var(xw) + np.var(xl))))
+            d_eff = float((np.mean(xw) - np.mean(xl)) / max(sd, 1e-6))
+            win_vs_loss_18d.append(
+                {
+                    "feature": fname,
+                    "cn_name": CORE_18_CN_LABELS[fname],
+                    "win_mean_z": round(float(np.mean(xw)), 4),
+                    "loss_mean_z": round(float(np.mean(xl)), 4),
+                    "cohen_d_win_minus_loss": round(d_eff, 4),
+                }
+            )
+        win_vs_loss_18d.sort(key=lambda x: -abs(x["cohen_d_win_minus_loss"]))
+
+    strat_rows = sorted(by_strat.values(), key=lambda r: -float(r["sum_net_r"]))
+    for sr in strat_rows:
+        n_s = max(1, int(sr["n_signals"]))
+        sr["win_rate"] = round(float(sr["n_win"]) / float(n_s), 4)
+        sr["mean_net_r"] = round(float(sr["sum_net_r"]) / float(n_s), 4)
+
+    # Part 2: 2021–2024 `All_15` `5m/10m` Real-Contract `next_open` Verification (`LowCost6` vs `Other9`)
+    hist_verdict: dict[str, Any] = {"enabled": False, "n_events": 0}
+    if short_tf_contract_pool is not None and short_tf_contract_pool.n > 0:
+        pool = short_tf_contract_pool
+        assert_no_post_2024_timestamps(pool.close_ts, context="short_tf_5m10m_contract_pool")
+        Z_s = model.scaler.transform(pool.features_18.astype(np.float64))
+        lbl_s, _, _, _ = model.predict_with_mahalanobis(Z_s)
+        a2r, _ = apply_causal_non_overlap_mask(pool, arm="fixed_2r")
+        atr, _ = apply_causal_non_overlap_mask(pool, arm="wide_trail_3p")
+        asl, _ = apply_causal_non_overlap_mask(pool, arm="step_lock_short")
+
+        m_lc6 = _build_universe_mask(pool, LOWCOST6_SYMBOLS)
+        m_other9 = _build_universe_mask(pool, [s for s in CONSTITUTIONAL_ALL_15 if s not in LOWCOST6_SYMBOLS])
+        m_stop14 = pool.stop_ticks >= 14.0
+        m_low_cr = (
+            (pool.cost_1t_r_arr <= 0.18)
+            if (pool.cost_1t_r_arr is not None and pool.cost_1t_r_arr.size == pool.n)
+            else m_stop14
+        )
+        # Native (5, 10, 20) fast micro-valley gear index (0 in WIDE_APERTURE_LADDERS)
+        fms510_idx = next((i for i, lad in enumerate(pool.ladders) if tuple(lad) == (5, 10, 20)), 0)
+        m_gear510 = pool.ladder_idx == fms510_idx
+
+        by_cluster_lc6: list[dict[str, Any]] = []
+        for k in range(model.k_opt):
+            mk = (lbl_s == k) & m_lc6 & m_stop14 & m_low_cr
+            by_cluster_lc6.append(
+                {
+                    "cluster_id": int(k),
+                    "stats": _summarize_pool_slice(pool, mk, a2r, atr, asl),
+                }
+            )
+
+        hist_verdict = {
+            "enabled": True,
+            "window": "2021-01-01..2024-12-31",
+            "n_events": int(pool.n),
+            "subbar_incomplete_1m": int(pool.audit_counts.get("subbar_incomplete_count", 0)),
+            "all15_unfiltered_ge8t": _summarize_pool_slice(pool, np.ones(pool.n, dtype=bool), a2r, atr, asl),
+            "all15_stop_ge14t_low_cr18": _summarize_pool_slice(pool, m_stop14 & m_low_cr, a2r, atr, asl),
+            "lowcost6_stop_ge14t_low_cr18": _summarize_pool_slice(pool, m_lc6 & m_stop14 & m_low_cr, a2r, atr, asl),
+            "lowcost6_gear510_stop_ge14t_low_cr18": _summarize_pool_slice(
+                pool, m_lc6 & m_gear510 & m_stop14 & m_low_cr, a2r, atr, asl
+            ),
+            "other9_stop_ge14t_low_cr18": _summarize_pool_slice(pool, m_other9 & m_stop14 & m_low_cr, a2r, atr, asl),
+            "other9_unfiltered_ge8t": _summarize_pool_slice(pool, m_other9, a2r, atr, asl),
+            "by_timeframe_lc6_ge14t": {
+                tf_n: _summarize_pool_slice(pool, (pool.tf_idx == t_i) & m_lc6 & m_stop14 & m_low_cr, a2r, atr, asl)
+                for t_i, tf_n in enumerate(pool.timeframes)
+            },
+            "by_cluster_lc6_ge14t": by_cluster_lc6,
+        }
+
+    return {
+        "schema": "self_learner_v603_short_tf_5m10m_anatomy",
+        "forward_3m_10m_shadow_summary": {
+            "n_win_signals": len(win_Z),
+            "n_loss_signals": len(loss_Z),
+            "top_18d_win_vs_loss_contrast": win_vs_loss_18d[:10],
+            "by_strategy": strat_rows,
+        },
+        "historical_2021_2024_5m10m_real_contract_audit": hist_verdict,
+    }

@@ -23,6 +23,14 @@
 
 > **另注（非状态机的 8 个遗留探测脚本）**：`multi_ma_s_fsm/` 下有 7 个 `gate12_* / gate1_* / gate2_* / gentle_v4_probe.py`，`pocket_drop_s_fsm/` 下有 1 个 `gate12_funnel_and_slotc_audit.py`。这 8 个脚本仅是旧实验审计代码，不是状态机。
 
+### 1.2 自学习 `v6.0.3` 纯 `<=2024` 蒸馏标准组合预设层（薄码聚合，零新增第 12 类底层状态机）
+
+| 预设代号 | 唯一主推聚合模块 | 挂载的底层 11 大底座 | 适用场景与一句话大白话（入场严禁混账 `OR`） |
+|---|---|---|---|
+| **Guard G** | [`distilled_c0_microvalley_fsm/distilled_presets_v1.py`](distilled_c0_microvalley_fsm/distilled_presets_v1.py)（`BoxPinchGuard`） | `#9 box_ma_comp_v1` + `#5 window_queue_pinch_v2`（外层载体解耦） + `#10 climax_orbit_v2` | 统一拦截未破拧绳箱体与**外层载体**退窗枯竭（防 `(5,10)/(10,20)` 腰部自锁）；逆 `MA120` 大均线空间墙黑洞仅做仓位折半软警示 |
+| **Preset A** | [`distilled_c0_microvalley_fsm/distilled_presets_v1.py`](distilled_c0_microvalley_fsm/distilled_presets_v1.py)（`SwingC0CompressedFanFSM`） | `#3 ma2035_orbit_v2` + `#6 ma_puff_shrink` + `#4 macro_trend_bg_v1` + `Guard G` | **一至两小时零号蓄势顺排强起跳**（国内 `All_15` `60m/120m` 与 MT4 `60m/240m` 跨市场双正真金区，锁非高潮蓄势展开，拒纯国内高乖离追高） |
+| **Preset B** | [`distilled_c0_microvalley_fsm/distilled_presets_v1.py`](distilled_c0_microvalley_fsm/distilled_presets_v1.py)（`ShortMicroValleyFSM`） | `#1 trend_youth_vigor_v1` + `#7 single_ma_s_fsm` + `Guard G(5,10)` | **低摩擦六品种 `5m/10m` 强张角低速微谷**（`(10,20)` 强扇面 + `MA5` 止跌低速初拐 + 大河未过热；执行层硬锁 `LowCost6 + >=14t + 成本比<=18%` 并绑定阶梯锁利） |
+
 ---
 
 ## 二、入场层 `entries/`（31 文件 → 4 大核心入场原型）

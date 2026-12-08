@@ -22,7 +22,9 @@ from self_learner.data_guard import InstrumentCostSpec, OHLCVSeries
 from self_learner.portfolio_sim import compute_winsorized_top_pct_net_r
 from self_learner.phase3_atlas import LeakageGuardError
 from self_learner.phase3_atlas.atlas_history_audit import (
+    CONSTITUTIONAL_ALL_15,
     DESIGN_2025_START_TS,
+    LOWCOST6_SYMBOLS,
     MT4_2025_START_UTC,
     HistoricalEventPool,
     _EventPoolBuilder,
@@ -30,11 +32,17 @@ from self_learner.phase3_atlas.atlas_history_audit import (
     _scan_single_series_into_builder,
     _summarize_pool_slice,
     apply_causal_non_overlap_mask,
+    audit_short_tf_5m10m_and_shadow_wins,
     build_track2_truth_audit,
     scan_domestic_index_history,
     scan_domestic_real_contract_history,
     scan_mt4_history,
     simulate_candidate_event_outcomes,
+)
+from self_learner.phase3_atlas.fsm_distiller import (
+    distill_pure_pre2025_whitebox_rules,
+    evaluate_11_fsms_on_window,
+    reconcile_strategies_to_canonical_11,
 )
 from self_learner.phase3_atlas.formula_gap_detector import (
     evaluate_formula_3gate_admission,
@@ -45,12 +53,15 @@ from self_learner.phase3_atlas.formula_gap_detector import (
 )
 from self_learner.phase3_atlas.run_v60_atlas import _peak_rss_mb, run_v60_atlas_pipeline
 from self_learner.phase3_atlas.sample_atlas import (
+    build_track1_atlas_summary,
     fit_historical_scaler,
+    fit_pre2025_pure_prototype_bank,
     fit_unsupervised_atlas,
 )
 from self_learner.phase3_atlas.sample_loader import (
     FORBIDDEN_OUTCOME_FIELDS,
     MarketSeriesResolver,
+    infer_native_strategy_fms,
     load_manual_samples,
     load_shadow_signals,
     strip_forbidden_outcome_fields,
@@ -954,6 +965,278 @@ class TestV60AtlasAdversarial(unittest.TestCase):
         self.assertFalse(adm_dup["gate_f2"]["pass"], f"Gate F2 failed to block redundant formula! {adm_dup['gate_f2']}")
         self.assertGreaterEqual(adm_dup["gate_f2"]["max_abs_spearman"], 0.70)
         self.assertEqual(adm_dup["decision"], "REJECT")
+
+    # ------------------------------------------------------------------
+    # UT-13: Native MA gear router & incubator nested sanitizer (`v6.0.3` Fix #1)
+    # ------------------------------------------------------------------
+    def test_ut13_native_ma_gear_router_and_incubator_sanitizer(self) -> None:
+        self.assertEqual(infer_native_strategy_fms({}, "ZC510_All_NonCR_Wait3R")[0], (5, 10, 20))
+        self.assertEqual(infer_native_strategy_fms({"gear": 1}, "P-G120")[0], (5, 10, 20))
+        self.assertEqual(infer_native_strategy_fms({"gear": 2}, "P-G120")[0], (10, 20, 35))
+        self.assertEqual(infer_native_strategy_fms({"gear": 3}, "P-G120")[0], (20, 35, 50))
+        self.assertEqual(infer_native_strategy_fms({"branch": "F_SB1(20/35)"}, "F-SB1_StepBE")[0], (20, 35, 50))
+        self.assertEqual(infer_native_strategy_fms({"note": "HighWR_ROUTED [ICR](5-10)"}, "cand_highwr_routed_v2")[0], (5, 10, 20))
+        self.assertEqual(infer_native_strategy_fms({}, "cand_orbit2035_lead_reentry_x0_60m_1d")[0], (20, 35, 50))
+
+        b10, _, _ = _make_synthetic_multitf(n_30m=360, seed=1313, start_ts=1700000000)
+        cache = SeriesFeatureCache.from_arrays(
+            open_ts=b10[0], close_ts=b10[1], open_p=b10[2], high_p=b10[3], low_p=b10[4], close_p=b10[5],
+            symbol="SHFE.ni", timeframe="10m", tick=10.0,
+        )
+        override = {("SHFE.ni", "10m"): cache}
+        resolver = MarketSeriesResolver()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            inc_dir = Path(tmp) / "incubator"
+            inc_dir.mkdir()
+            # 1. Aggregate index file MUST be skipped
+            (inc_dir / "signals_index.json").write_text(
+                json.dumps({"strategy_id": None, "signals": [{"id": "dup", "symbol": "SHFE.ni", "micro_tf": "10m", "direction": 1, "signal_time": int(b10[0][300]), "signal_kind": "entry"}]}),
+                encoding="utf-8",
+            )
+            # 2. Exit alert probe MUST be skipped
+            (inc_dir / "exit_parabolic_danger_k_v1.json").write_text(
+                json.dumps({"strategy_id": "exit_parabolic_danger_k_v1", "signals": [{"id": "ex1", "symbol": "SHFE.ni", "micro_tf": "10m", "direction": 1, "signal_time": int(b10[0][300]), "signal_kind": "exit_alert"}]}),
+                encoding="utf-8",
+            )
+            # 3. Retired spoon MUST be skipped
+            (inc_dir / "cand_ma_spoon_v1_1.json").write_text(
+                json.dumps({"strategy_id": "cand_ma_spoon_v1_1", "signals": [{"id": "sp1", "symbol": "SHFE.ni", "micro_tf": "10m", "direction": 1, "signal_time": int(b10[0][300]), "signal_kind": "entry"}]}),
+                encoding="utf-8",
+            )
+            # 4. Active entry incubator track with nested `result` & outcome `model` dict
+            (inc_dir / "cand_highwr_routed_v2_x0_3m_1d.json").write_text(
+                json.dumps(
+                    {
+                        "strategy_id": "cand_highwr_routed_v2_x0_3m_1d",
+                        "signals": [
+                            {
+                                "id": "inc_1",
+                                "symbol": "SHFE.ni",
+                                "micro_tf": "10m",
+                                "direction": 1,
+                                "signal_time": int(b10[0][300]),
+                                "signal_kind": "entry",
+                                "note": "HighWR_ROUTED [ICR](5-10)",
+                                "result": {"status": "closed", "R": 2.4, "net_2t_r": 2.15, "exit_time": int(b10[1][305])},
+                                "model": {"status": "closed", "R": 2.4, "net_2t_r": 2.15, "exit_price": 4000.0},
+                            },
+                            {
+                                "id": "inc_2",
+                                "symbol": "SHFE.ni",
+                                "micro_tf": "10m",
+                                "direction": -1,
+                                "signal_time": int(b10[0][320]),
+                                "signal_kind": "entry",
+                                "note": "HighWR_ROUTED [EVO3](20-35)",
+                                "result": {"status": "closed", "R": -1.0, "net_2t_r": -1.08, "exit_time": int(b10[1][322])},
+                            },
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            rep = load_shadow_signals(inc_dir, resolver=resolver, series_override=override)
+            self.assertEqual(len(rep.records), 2)
+            self.assertEqual(rep.stats["non_entry_probe_skipped"], 1)
+            self.assertGreaterEqual(rep.stats["retired_incubator_skipped"], 1)
+            self.assertEqual(rep.stats["native_fms_alignment_rate"], 1.0)
+            by_id = {r.sample_id: r for r in rep.records}
+            self.assertEqual(by_id["inc_1"].fms, (5, 10, 20))
+            self.assertEqual(by_id["inc_2"].fms, (20, 35, 50))
+            self.assertAlmostEqual(rep.outcome_side_table[by_id["inc_1"].record_id]["net_2t_r"], 2.15, places=3)
+            # Verify nested result & outcome model dict are completely stripped
+            stripped = strip_forbidden_outcome_fields(
+                {"note": "ok", "result": {"R": 2.0, "net_2t_r": 1.8}, "model": {"R": 2.0, "exit_price": 100.0}}
+            )
+            self.assertNotIn("result", stripped)
+            self.assertNotIn("model", stripped)
+
+    # ------------------------------------------------------------------
+    # UT-14: Next-open fill, C-05 limit-lock deferral & close-clamped trailing stop (`v6.0.3` Fix #3)
+    # ------------------------------------------------------------------
+    def test_ut14_next_open_fill_limit_deferral_and_close_clamped_trail(self) -> None:
+        n_bars = 30
+        t0 = 1700000000
+        o_ts = t0 + np.arange(n_bars, dtype=np.int64) * 1800
+        c_ts = o_ts + 1800
+        o = np.full(n_bars, 1000.0)
+        h = np.full(n_bars, 1001.0)
+        l = np.full(n_bars, 999.0)
+        c = np.full(n_bars, 1000.0)
+        # At bar 6 (next_open after t_idx=5), price gaps UP to 1015.0 (+1.5R above close[5]=1000), then stays flat at 1015
+        o[6:] = 1015.0
+        h[6:] = 1016.0
+        l[6:] = 1014.0
+        c[6:] = 1015.0
+        ser_gap = _make_synthetic_ohlcv_series((o_ts, c_ts, o, h, l, c), tick=0.5)
+        sim_no = simulate_candidate_event_outcomes(ser_gap, t_idx=5, sgn=1, r_struct=10.0, fill_mode="next_open")
+        sim_sc = simulate_candidate_event_outcomes(ser_gap, t_idx=5, sgn=1, r_struct=10.0, fill_mode="signal_close")
+        # next_open enters at 1015 and exits at 1015 -> ~0 gross R; signal_close falsely captures +1.5R phantom gap!
+        self.assertLess(abs(sim_no["fixed2r_net_1t"]), 0.30)
+        self.assertGreater(sim_sc["fixed2r_net_1t"], 1.20)
+        self.assertAlmostEqual(sim_no["gap_open_r"], 1.5, places=4)
+
+        # Close-side trailing stop clamp test: bar 6 spikes to +4.2R (1042) then crashes to close at +0.5R (1005);
+        # bar 7 opens at 1005 and rallies cleanly to +5.6R (1056)!
+        # Without close-side clamping, active_sl at end of bar 6 would be 4.2 - 1.8 = +2.4R (1024 > 1005!), falsely stopping out at bar 7 open (1005)!
+        o2, h2, l2, c2 = np.full(n_bars, 1000.0), np.full(n_bars, 1001.0), np.full(n_bars, 999.0), np.full(n_bars, 1000.0)
+        h2[6] = 1042.0
+        l2[6] = 1000.0
+        c2[6] = 1005.0
+        o2[7] = 1005.0
+        l2[7] = 1004.8
+        h2[7] = 1058.0
+        c2[7] = 1056.0
+        ser_wick = _make_synthetic_ohlcv_series((o_ts, c_ts, o2, h2, l2, c2), tick=0.5)
+        sim_wick = simulate_candidate_event_outcomes(ser_wick, t_idx=5, sgn=1, r_struct=10.0)
+        self.assertGreater(sim_wick["trail3p_net_1t"], 5.0, f"Unclamped hanging stop prematurely killed bar 7 rally! {sim_wick}")
+
+        # Adverse limit-down deferral on stop gap: bar 7 opens limit-down locked (-1) at 980 (-2.0R), unlocks on bar 8 at 960 (-4.0R)
+        o3, h3, l3, c3 = np.full(n_bars, 1000.0), np.full(n_bars, 1001.0), np.full(n_bars, 999.0), np.full(n_bars, 1000.0)
+        lld = np.zeros(n_bars, dtype=np.int8)
+        o3[7] = h3[7] = l3[7] = c3[7] = 980.0
+        lld[7] = -1  # limit-down locked! Cannot sell at 980!
+        o3[8:] = h3[8:] = l3[8:] = c3[8:] = 960.0
+        ser_lim = _make_synthetic_ohlcv_series((o_ts, c_ts, o3, h3, l3, c3), tick=0.5, limit_lock_dir=lld)
+        sim_lim = simulate_candidate_event_outcomes(ser_lim, t_idx=5, sgn=1, r_struct=10.0)
+        self.assertLess(sim_lim["fixed2r_net_1t"], -3.9, f"Failed to defer limit-down stop exit to bar 8 unlock! {sim_lim}")
+
+    # ------------------------------------------------------------------
+    # UT-15: Pre2025PurePrototypeBank 0-bit post-2024 independence (`v6.0.3` Fix #2)
+    # ------------------------------------------------------------------
+    def test_ut15_pre2025_pure_prototype_bank_zero_post2024_bits(self) -> None:
+        rng = np.random.default_rng(1515)
+        X_pre = rng.normal(0.0, 1.2, size=(180, N_FEATURES_18))
+        ts_pre = (DESIGN_2025_START_TS - 200 * 86400) + np.arange(180, dtype=np.int64) * 86400
+        scaler = fit_historical_scaler(X_pre, ts_pre)
+        bank_a = fit_pre2025_pure_prototype_bank(scaler, X_pre, ts_pre, k_prototypes=5)
+        bank_b = fit_pre2025_pure_prototype_bank(scaler, X_pre.copy(), ts_pre.copy(), k_prototypes=5)
+        self.assertEqual(bank_a.sha256(), bank_b.sha256())
+
+        # Any >= 2025 timestamp MUST raise LeakageGuardError
+        ts_contaminated = ts_pre.copy()
+        ts_contaminated[-1] = DESIGN_2025_START_TS
+        with self.assertRaises(LeakageGuardError):
+            fit_pre2025_pure_prototype_bank(scaler, X_pre, ts_contaminated, k_prototypes=5)
+
+    # ------------------------------------------------------------------
+    # UT-16: All_15 stratification, ex-Top-2 symbols & strict Q1 gate (`v6.0.3` Fix #4)
+    # ------------------------------------------------------------------
+    def test_ut16_all15_ex_top2_and_strict_q1_false_goldmine_rejection(self) -> None:
+        rng = np.random.default_rng(1616)
+        n = 120
+        X = np.vstack([rng.normal(-2.0, 0.2, size=(60, 18)), rng.normal(2.0, 0.2, size=(60, 18))]).astype(np.float32)
+        ts = 1650000000 + np.arange(n, dtype=np.int64) * 86400
+        scaler = fit_historical_scaler(X, ts)
+        atlas = fit_unsupervised_atlas(scaler.transform(X), scaler, k_candidates=(2,), n_bootstrap=3)
+
+        # Cluster A (first 60): true goldmine on All_15 (+0.40R index, +0.38R contract -> 95% retention, +0.30R MT4)
+        # Cluster B (second 60): false Q1 like C3 (+0.40R index, +0.04R contract -> 10% retention < 70%, -0.015R MT4)
+        lbls, _, _, _ = atlas.predict_with_mahalanobis(scaler.transform(X))
+        k_true = int(lbls[0])
+        k_false = int(lbls[60])
+        self.assertNotEqual(k_true, k_false)
+
+        syms = list(CONSTITUTIONAL_ALL_15[:5])
+        s_idx = np.array([i % 5 for i in range(n)], dtype=np.int32)
+        idx_pool = _make_dummy_pool(
+            n=n, track_name="domestic_index", close_ts=ts, features_18=X, symbols=syms, sym_idx=s_idx,
+            fixed2r_net_1t=np.full(n, 0.40, dtype=np.float32), fixed2r_net_2t=np.full(n, 0.35, dtype=np.float32),
+            trail3p_net_1t=np.full(n, 0.40, dtype=np.float32), trail3p_net_2t=np.full(n, 0.35, dtype=np.float32),
+        )
+        con_r1 = np.where(np.arange(n) < 60, 0.38, 0.04).astype(np.float32)
+        con_r2 = np.where(np.arange(n) < 60, 0.34, 0.02).astype(np.float32)
+        con_pool = _make_dummy_pool(
+            n=n, track_name="domestic_contract", close_ts=ts, features_18=X, symbols=syms, sym_idx=s_idx,
+            fixed2r_net_1t=con_r1, fixed2r_net_2t=con_r2, trail3p_net_1t=con_r1, trail3p_net_2t=con_r2,
+        )
+        mt4_r2 = np.where(np.arange(n) < 60, 0.30, -0.015).astype(np.float32)
+        mt4_pool = _make_dummy_pool(
+            n=n, track_name="mt4", close_ts=ts, features_18=X, symbols=["XAUUSD"], sym_idx=np.zeros(n, dtype=np.int32),
+            fixed2r_net_1t=mt4_r2 + 0.02, fixed2r_net_2t=mt4_r2, trail3p_net_1t=mt4_r2 + 0.02, trail3p_net_2t=mt4_r2,
+        )
+        t1_stub = {"clusters": [{"cluster_id": 0, "n_manual": 30, "manual_share": 0.5, "n_shadow": 30, "shadow_share": 0.5, "portrait_cn": "A"}, {"cluster_id": 1, "n_manual": 30, "manual_share": 0.5, "n_shadow": 30, "shadow_share": 0.5, "portrait_cn": "B"}]}
+        t2, _ = build_track2_truth_audit(atlas, t1_stub, dom_index_pool=idx_pool, dom_contract_pool=con_pool, mt4_pool=mt4_pool)
+        by_cid = {r["cluster_id"]: r for r in t2["clusters_dual_track"]}
+        self.assertEqual(by_cid[k_true]["quadrant"], "Q1_CORE_GOLDMINE")
+        self.assertEqual(by_cid[k_false]["quadrant"], "Q2_ILLUSION_OR_NOISE_BAN", "False-Q1 low-retention/neg-MT4 cluster was not rejected!")
+        self.assertGreater(by_cid[k_true]["domestic_contract_all15"]["wide_trail_3p"]["ex_top2_symbols_net_2t_r"], 0.0)
+
+    # ------------------------------------------------------------------
+    # UT-17: Short-TF 5m/10m LowCost6 anatomy & post-2024 lock
+    # ------------------------------------------------------------------
+    def test_ut17_short_tf_5m10m_lowcost6_anatomy(self) -> None:
+        rng = np.random.default_rng(1717)
+        n = 80
+        X = rng.normal(0.0, 1.0, size=(n, 18)).astype(np.float32)
+        ts = 1680000000 + np.arange(n, dtype=np.int64) * 3600
+        scaler = fit_historical_scaler(X, ts)
+        atlas = fit_unsupervised_atlas(scaler.transform(X[:40]), scaler, k_candidates=(2,), n_bootstrap=3)
+        syms = [LOWCOST6_SYMBOLS[0], "DCE.p"]
+        s_idx = np.array([0 if i < 40 else 1 for i in range(n)], dtype=np.int32)
+        pool = _make_dummy_pool(
+            n=n, close_ts=ts, features_18=X, symbols=syms, sym_idx=s_idx,
+            fixed2r_net_2t=np.where(s_idx == 0, 0.25, -0.15).astype(np.float32),
+        )
+        pool.steplock_net_1t = np.where(s_idx == 0, 0.35, -0.10).astype(np.float32)
+        pool.steplock_net_2t = np.where(s_idx == 0, 0.28, -0.15).astype(np.float32)
+        pool.steplock_exit_ts = pool.fixed2r_exit_ts.copy()
+        pool.cost_1t_r_arr = np.full(n, 0.10, dtype=np.float32)
+        res = audit_short_tf_5m10m_and_shadow_wins(atlas, short_tf_contract_pool=pool)
+        hv = res["historical_2021_2024_5m10m_real_contract_audit"]
+        self.assertTrue(hv["enabled"])
+        self.assertGreater(hv["lowcost6_stop_ge14t_low_cr18"]["step_lock_short"]["mean_2t_r"], 0.20)
+        self.assertLess(hv["other9_stop_ge14t_low_cr18"]["step_lock_short"]["mean_2t_r"], 0.0)
+
+    # ------------------------------------------------------------------
+    # UT-18: 11-Canonical-FSM future-spike causality & pure-text max_depth<=3 distiller (`v6.0.3` Fix #5)
+    # ------------------------------------------------------------------
+    def test_ut18_canonical_11_fsm_causality_and_pure_text_whitebox_distiller(self) -> None:
+        b30, _, _ = _make_synthetic_multitf(n_30m=460, seed=1818, start_ts=1680000000)
+        _, _, o, h, l, c = b30
+        q = [("rec_long", 380, 1, (10, 20, 35)), ("rec_short", 380, -1, (5, 10, 20))]
+        res_base = evaluate_11_fsms_on_window(o, h, l, c, q)
+        self.assertEqual(len(res_base), 2)
+
+        # Violent 9x future spike strictly after bar 380 MUST produce 0 difference across all 11 FSMs
+        o_f, h_f, l_f, c_f = o.copy(), h.copy(), l.copy(), c.copy()
+        o_f[381:] *= 9.0
+        h_f[381:] *= 9.5
+        l_f[381:] *= 0.2
+        c_f[381:] *= 9.0
+        res_fut = evaluate_11_fsms_on_window(o_f, h_f, l_f, c_f, q)
+        self.assertEqual(res_base, res_fut, "11-Canonical-FSM evaluator leaked future bars > t_star!")
+
+        # Pure-text white-box distiller: strict pre-2025 lock & zero raw code operators (`&` / `|`)
+        rng = np.random.default_rng(1819)
+        n = 240
+        X = rng.normal(0.0, 1.0, size=(n, 18)).astype(np.float32)
+        # Inject clean white-box pattern: low vol regime (dim 17 <= 0.4) & high pre-break compression (dim 9 > 0.3) => +2.0R
+        good = (X[:, 17] <= 0.4) & (X[:, 9] > 0.3)
+        r2t = np.where(good, 1.8, -0.6).astype(np.float32)
+        ts = 1660000000 + np.arange(n, dtype=np.int64) * 86400
+        dom_pool = _make_dummy_pool(
+            n=n, close_ts=ts, features_18=X, symbols=list(CONSTITUTIONAL_ALL_15[:3]),
+            sym_idx=np.array([i % 3 for i in range(n)], dtype=np.int32),
+            trail3p_net_2t=r2t, trail3p_net_1t=r2t + 0.05, instant_stop=~good,
+        )
+        wb = distill_pure_pre2025_whitebox_rules(primary_dom_pool=dom_pool)
+        self.assertTrue(wb["strictly_pre_2025_fitted"])
+        rules = wb["swing_60m_120m_goldmine_rules"]
+        self.assertGreater(len(rules), 0)
+        for rl in rules:
+            txt = rl["rule_text_cn"]
+            self.assertTrue(txt.startswith("必须同时满足："))
+            self.assertNotIn("&", txt)
+            self.assertNotIn("|", txt)
+
+        # Post-2024 timestamp MUST raise LeakageGuardError
+        bad_ts = ts.copy()
+        bad_ts[-1] = DESIGN_2025_START_TS
+        bad_pool = _make_dummy_pool(n=n, close_ts=bad_ts, features_18=X)
+        with self.assertRaises(LeakageGuardError):
+            distill_pure_pre2025_whitebox_rules(primary_dom_pool=bad_pool)
 
 
 if __name__ == "__main__":

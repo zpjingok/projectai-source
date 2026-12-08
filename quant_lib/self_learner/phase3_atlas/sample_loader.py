@@ -8,6 +8,7 @@ import csv
 import datetime as dt
 import gzip
 import json
+import re
 import sqlite3
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -43,6 +44,8 @@ from .wide_context_features import (
 FORBIDDEN_OUTCOME_FIELDS: frozenset[str] = frozenset(
     {
         "outcome",
+        "result",
+        "r",
         "pnl",
         "pnl_r",
         "realized_pnl",
@@ -51,15 +54,19 @@ FORBIDDEN_OUTCOME_FIELDS: frozenset[str] = frozenset(
         "ret_r",
         "net_1t_r",
         "net_2t_r",
+        "mtm_r",
         "exit_time",
         "exit_price",
         "exit_reason",
+        "reason",
         "exit_idx",
         "exit_close_ts",
         "exit_source_time",
         "best_fav_r",
         "bars_held",
         "still_open",
+        "post_rev_atr",
+        "post_cont_atr",
         "exit_ma",
         "exit_candles",
         "exit_review",
@@ -105,6 +112,9 @@ _UPPER_TF_MAP: dict[str, str] = {
 }
 
 _SUB_TF_MAP: dict[str, str] = {
+    "3m": "1m",
+    "5m": "1m",
+    "10m": "1m",
     "15m": "1m",
     "30m": "5m",
     "s30m": "5m",
@@ -116,13 +126,124 @@ _SUB_TF_MAP: dict[str, str] = {
     "s240m": "5m",
 }
 
+# Retired or non-entry incubator files excluded by default so spoon (-329.4R retired) and index aggregation do not pollute entry geometry
+RETIRED_INCUBATOR_IDS: frozenset[str] = frozenset(
+    {
+        "cand_ma_spoon_v1_1",
+        "cand_goodk_consec_v2",
+        "cand_goodk_fractal_v1",
+        "cand_goodk_single_k1_v1",
+        "cand_goodk_trend_v1",
+    }
+)
+
+_NOTE_TRIAD_RE = re.compile(r"\((\d{1,3})[/\-](\d{1,3})(?:[/\-](\d{1,3}))?\)")
+
+# Native MA 3-line gear registry across all 26 formal shadow tracks & 15 active incubator entry tracks
+NATIVE_STRATEGY_FMS_PREFIXES: tuple[tuple[str, tuple[int, int, int]], ...] = (
+    # Fast (5, 10, 20) micro-valley / 5-10 curvature / youth vigor / Run48 micro-trigger family
+    ("ZC510", (5, 10, 20)),
+    ("ZP-5m10m", (5, 10, 20)),
+    ("NR-P1", (5, 10, 20)),
+    ("Run48", (5, 10, 20)),
+    ("cand_scurve_v2_t1_5_10_20", (5, 10, 20)),
+    ("cand_scurve_v2_t2_5_10_20", (5, 10, 20)),
+    ("cand_scurve_evo2", (5, 10, 20)),
+    # Mid (10, 20, 35) single-chart gear / S-Trend B1 / U3 spine / WTA / Cascade / HighWR Evo3
+    ("NR-P3", (10, 20, 35)),
+    ("M-Fan_Onset", (10, 20, 35)),
+    ("M-Chan_Turn", (10, 20, 35)),
+    ("S-B1", (10, 20, 35)),
+    ("F-SB1", (10, 20, 35)),
+    ("U3-Wave", (10, 20, 35)),
+    ("WTA-", (10, 20, 35)),
+    ("P-G10m", (10, 20, 35)),
+    ("P-G120", (10, 20, 35)),
+    ("P-DRL", (10, 20, 35)),
+    ("cand_cascade", (10, 20, 35)),
+    ("cand_highwr_evo3", (10, 20, 35)),
+    ("cand_highwr_routed", (10, 20, 35)),
+    ("cand_scurve_v2_t1_10_20_35", (10, 20, 35)),
+    ("cand_scurve_v2_t2_10_20_35", (10, 20, 35)),
+    # Orbit / Slow (20, 35, 50) & Deep-Fan (35, 50, 60)
+    ("cand_orbit2035", (20, 35, 50)),
+    ("S-E2_2L3L", (20, 35, 50)),
+    ("P-H05", (35, 50, 60)),
+)
+
+
+def infer_native_strategy_fms(
+    clean_row: Mapping[str, Any],
+    strategy_tag: str,
+) -> tuple[tuple[int, int, int], str]:
+    """Route a shadow or incubator signal to its true native `(f, m, s)` MA gear (`v6.0.3` Fix #1).
+
+    Returns `((f, m, s), routing_source)`:
+    1. `explicit_fms`: explicit `fms=[f, m, s]` field on the record.
+    2. `signal_gear_or_note`: per-signal `gear in {1,2,3}` or `(5/10)`, `(10-20)`, `(20-35)`, `(35-50)` in `branch`/`note`.
+    3. `strategy_registry`: canonical strategy family prefix table (`NATIVE_STRATEGY_FMS_PREFIXES`).
+    4. `default_fallback`: `(10, 20, 35)` only for unknown third-party test records.
+    """
+    fms_raw = clean_row.get("fms")
+    if isinstance(fms_raw, (list, tuple)) and len(fms_raw) == 3:
+        try:
+            return (int(fms_raw[0]), int(fms_raw[1]), int(fms_raw[2])), "explicit_fms"
+        except (TypeError, ValueError):
+            pass
+
+    gear_val = clean_row.get("gear")
+    if gear_val is not None and str(gear_val).strip() not in ("", "None", "null"):
+        try:
+            gi = int(gear_val)
+            if gi == 1:
+                return (5, 10, 20), "signal_gear_or_note"
+            if gi == 2:
+                return (10, 20, 35), "signal_gear_or_note"
+            if gi >= 3:
+                return (20, 35, 50), "signal_gear_or_note"
+        except (TypeError, ValueError):
+            pass
+
+    for txt_key in ("branch", "note", "sub_branch", "label"):
+        txt = str(clean_row.get(txt_key) or "")
+        if not txt:
+            continue
+        m = _NOTE_TRIAD_RE.search(txt)
+        if m:
+            p1 = int(m.group(1))
+            p2 = int(m.group(2))
+            p3 = int(m.group(3)) if m.group(3) else None
+            if p1 in (3, 5) and p2 == 10:
+                return (5, 10, 20), "signal_gear_or_note"
+            if p1 == 10 and p2 == 20:
+                return (10, 20, 35), "signal_gear_or_note"
+            if p1 == 20 and p2 == 35:
+                return (20, 35, 50), "signal_gear_or_note"
+            if p1 == 35 and p2 in (50, 60):
+                return (35, 50, 60), "signal_gear_or_note"
+            if p3 is not None and 0 < p1 < p2 < p3:
+                return (p1, p2, p3), "signal_gear_or_note"
+
+    st_clean = str(strategy_tag or "").strip()
+    for prefix, lad in NATIVE_STRATEGY_FMS_PREFIXES:
+        if st_clean.startswith(prefix):
+            return lad, "strategy_registry"
+
+    return (10, 20, 35), "default_fallback"
+
 
 def _strip_value_recursive(val: Any) -> Any:
     if isinstance(val, Mapping):
+        # Also drop nested outcome dicts disguised under 'model' when they carry trade exit/status keys
         return {
             k: _strip_value_recursive(v)
             for k, v in val.items()
             if str(k).lower() not in FORBIDDEN_OUTCOME_FIELDS
+            and not (
+                str(k).lower() == "model"
+                and isinstance(v, Mapping)
+                and bool({"R", "r", "net_2t_r", "exit_time", "exit_price"} & set(v.keys()))
+            )
         }
     if isinstance(val, list):
         return [_strip_value_recursive(x) for x in val]
@@ -135,6 +256,11 @@ def strip_forbidden_outcome_fields(raw: Mapping[str, Any]) -> dict[str, Any]:
         k: _strip_value_recursive(v)
         for k, v in raw.items()
         if str(k).lower() not in FORBIDDEN_OUTCOME_FIELDS
+        and not (
+            str(k).lower() == "model"
+            and isinstance(v, Mapping)
+            and bool({"R", "r", "net_2t_r", "exit_time", "exit_price"} & set(v.keys()))
+        )
     }
 
 
@@ -197,33 +323,70 @@ def _parse_epoch_ts(val: Any, *, is_mt4: bool = False) -> int | None:
         return None
 
 
-def _detect_unilateral_win_bias(raw_rows: Sequence[Mapping[str, Any]]) -> tuple[bool, dict[str, int]]:
-    """Inspect raw shadow records BEFORE stripping outcomes to flag unilateral win-only bias."""
-    n_labeled = 0
-    n_pos = 0
-    n_nonpos = 0
-    for r in raw_rows:
-        lbl: bool | None = None
-        if r.get("outcome") is not None and str(r.get("outcome")).strip() != "":
-            oc = str(r.get("outcome")).strip().lower()
-            if oc in ("win", "success", "profit", "positive", "tp", "1", "true"):
-                lbl = True
-            elif oc in ("loss", "fail", "failure", "negative", "sl", "stop", "0", "-1", "false", "breakeven"):
-                lbl = False
-        if lbl is None:
-            for num_k in ("net_2t_r", "net_1t_r", "r_multiple", "ret_r", "pnl"):
-                v = r.get(num_k)
+def _extract_raw_outcome_diag(r: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Extract diagnostic-only outcome summary BEFORE stripping (physically isolated from AtlasRecord!).
+
+    Supports both top-level `shadow_forward_archive.json` fields and nested `incubator/*.json` `result` dicts.
+    """
+    res_sub = r.get("result") if isinstance(r.get("result"), Mapping) else {}
+    mod_sub = r.get("model") if isinstance(r.get("model"), Mapping) else {}
+
+    def _first_float(*keys: str) -> float | None:
+        for src in (r, res_sub, mod_sub):
+            for k in keys:
+                v = src.get(k)
                 if v is not None and v != "":
                     try:
                         fv = float(v)
                         if np.isfinite(fv):
-                            lbl = fv > 0.0
-                            break
+                            return fv
                     except (TypeError, ValueError):
                         pass
-        if lbl is not None:
+        return None
+
+    net_2t = _first_float("net_2t_r")
+    net_1t = _first_float("net_1t_r")
+    raw_r = _first_float("r_multiple", "ret_r", "R", "r", "pnl_r")
+    pnl_v = _first_float("pnl")
+    stop_t = _first_float("stop_ticks")
+
+    status_raw = str(r.get("status") or res_sub.get("status") or mod_sub.get("status") or "").strip().lower()
+    is_closed = status_raw in ("closed", "settled", "done") or (status_raw == "" and (net_2t is not None or raw_r is not None or r.get("outcome") is not None))
+
+    lbl: bool | None = None
+    if r.get("outcome") is not None and str(r.get("outcome")).strip() != "":
+        oc = str(r.get("outcome")).strip().lower()
+        if oc in ("win", "success", "profit", "positive", "tp", "1", "true"):
+            lbl = True
+        elif oc in ("loss", "fail", "failure", "negative", "sl", "stop", "0", "-1", "false", "breakeven"):
+            lbl = False
+    primary_r = net_2t if net_2t is not None else (net_1t if net_1t is not None else (raw_r if raw_r is not None else pnl_v))
+    if lbl is None and primary_r is not None:
+        lbl = bool(primary_r > 0.0)
+
+    if lbl is None and primary_r is None:
+        return None
+    return {
+        "is_positive": lbl,
+        "primary_net_r": (None if primary_r is None else round(float(primary_r), 4)),
+        "net_2t_r": (None if net_2t is None else round(float(net_2t), 4)),
+        "net_1t_r": (None if net_1t is None else round(float(net_1t), 4)),
+        "raw_r": (None if raw_r is None else round(float(raw_r), 4)),
+        "stop_ticks": (None if stop_t is None else round(float(stop_t), 2)),
+        "is_closed": bool(is_closed),
+    }
+
+
+def _detect_unilateral_win_bias(raw_rows: Sequence[Mapping[str, Any]]) -> tuple[bool, dict[str, int]]:
+    """Inspect raw shadow/incubator records (including nested `result`) BEFORE stripping outcomes."""
+    n_labeled = 0
+    n_pos = 0
+    n_nonpos = 0
+    for r in raw_rows:
+        diag = _extract_raw_outcome_diag(r)
+        if diag is not None and diag.get("is_positive") is not None:
             n_labeled += 1
-            if lbl:
+            if bool(diag["is_positive"]):
                 n_pos += 1
             else:
                 n_nonpos += 1
@@ -301,6 +464,8 @@ class SampleLoadReport:
     records: list[AtlasRecord]
     unaligned_samples: list[dict[str, Any]]
     stats: dict[str, Any]
+    # Physically separated read-only diagnostic outcome table (record_id -> outcome summary), NEVER attached to AtlasRecord
+    outcome_side_table: dict[str, dict[str, Any]] = field(default_factory=dict)
 
 
 class _LRUSeriesCache:
@@ -348,7 +513,7 @@ class MarketSeriesResolver:
         self.mt4_sqlite = Path(mt4_sqlite) if mt4_sqlite is not None else None
         self.cost_specs = load_cost_specs()
         self._cache = _LRUSeriesCache(max_items=max_cache_items)
-        self._raw_cache = _LRUSeriesCache(max_items=12)
+        self._raw_cache = _LRUSeriesCache(max_items=20)
         self._aux_cache = _LRUSeriesCache(max_items=24)
         self._dataset_ref_map: dict[str, str] = {}
         self._objects_dir: Path | None = None
@@ -1388,20 +1553,62 @@ def load_manual_samples(
     return SampleLoadReport(records=records, unaligned_samples=unaligned, stats=counts)
 
 
-def _iter_raw_shadow_rows(shadow_path: Path) -> list[dict[str, Any]]:
-    """Read raw shadow signal entries from CSV, JSONL, JSON list, or `live_monitor` archive JSON."""
-    files = [shadow_path] if shadow_path.is_file() else sorted(
-        p for p in shadow_path.rglob("*") if p.is_file() and p.suffix.lower() in (".csv", ".jsonl", ".json")
-    )
+def _iter_raw_shadow_rows(
+    shadow_paths: Path | str | Sequence[Path | str],
+    *,
+    exclude_retired_incubator: bool = True,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Read raw shadow & incubator signal entries from CSV, JSONL, JSON list, `shadow_forward_archive.json`, or `incubator/*.json`.
+
+    - Skips aggregate index file `signals_index.json` when scanning directories to prevent duplicate `None`-id rows.
+    - Propagates top-level `strategy_id` onto child `signals` items for `incubator/*.json`.
+    - Filters out non-entry probes (`exit_alert`, `pattern_box`) and optionally retired incubator files (`cand_ma_spoon_v1_1`).
+    """
+    if isinstance(shadow_paths, (str, Path)):
+        raw_parts = [x.strip() for x in str(shadow_paths).split(",") if x.strip()] if "," in str(shadow_paths) else [str(shadow_paths)]
+        path_list = [Path(x) for x in raw_parts]
+    else:
+        path_list = [Path(x) for x in shadow_paths]
+
+    files: list[Path] = []
+    for sp in path_list:
+        if sp.is_file():
+            files.append(sp)
+        elif sp.is_dir():
+            for fp in sorted(sp.rglob("*")):
+                if not fp.is_file() or fp.suffix.lower() not in (".csv", ".jsonl", ".json"):
+                    continue
+                if fp.name == "signals_index.json":
+                    continue
+                files.append(fp)
+
     rows: list[dict[str, Any]] = []
+    filter_counts = {"non_entry_probe_skipped": 0, "retired_incubator_skipped": 0, "files_read": len(files)}
+
+    def _maybe_append(item: dict[str, Any], fp: Path, ledger_tier: str, parent_strat_id: str = "") -> None:
+        st_id = str(item.get("strategy_tag") or item.get("strategy") or item.get("strategy_id") or parent_strat_id or "").strip()
+        if exclude_retired_incubator and st_id in RETIRED_INCUBATOR_IDS:
+            filter_counts["retired_incubator_skipped"] += 1
+            return
+        sk = str(item.get("signal_kind") or "").strip().lower()
+        if sk and sk not in ("entry", "shadow_entry", "trade"):
+            filter_counts["non_entry_probe_skipped"] += 1
+            return
+        it = dict(item)
+        if st_id and not it.get("strategy_tag"):
+            it["strategy_tag"] = st_id
+        it.setdefault("_ledger_tier", ledger_tier)
+        it.setdefault("_source_file", str(fp))
+        rows.append(it)
+
     for fp in files:
         suf = fp.suffix.lower()
+        is_inc_file = "incubator" in str(fp).lower()
+        tier_default = "incubator" if is_inc_file else "formal_shadow"
         if suf == ".csv":
             with fp.open("r", encoding="utf-8-sig", newline="") as f:
                 for r in csv.DictReader(f):
-                    item = dict(r)
-                    item.setdefault("_source_file", str(fp))
-                    rows.append(item)
+                    _maybe_append(dict(r), fp, tier_default)
         elif suf == ".jsonl":
             with fp.open("r", encoding="utf-8") as f:
                 for line in f:
@@ -1410,17 +1617,19 @@ def _iter_raw_shadow_rows(shadow_path: Path) -> list[dict[str, Any]]:
                         continue
                     obj = json.loads(line)
                     if isinstance(obj, dict):
-                        obj.setdefault("_source_file", str(fp))
-                        rows.append(obj)
+                        _maybe_append(obj, fp, tier_default)
         elif suf == ".json":
             obj = json.loads(fp.read_text(encoding="utf-8"))
             if isinstance(obj, list):
                 for it in obj:
                     if isinstance(it, dict):
-                        it = dict(it)
-                        it.setdefault("_source_file", str(fp))
-                        rows.append(it)
+                        _maybe_append(it, fp, tier_default)
             elif isinstance(obj, dict):
+                parent_sid = str(obj.get("strategy_id") or obj.get("strategy_tag") or "").strip()
+                if exclude_retired_incubator and parent_sid in RETIRED_INCUBATOR_IDS:
+                    n_sk = len(obj.get("signals") or []) if isinstance(obj.get("signals"), list) else 1
+                    filter_counts["retired_incubator_skipped"] += int(n_sk)
+                    continue
                 # Support live_monitor `shadow_forward_archive.json` (`{"x0": {strat: {sig_id: {...}}}}`)
                 if "x0" in obj and isinstance(obj["x0"], dict):
                     for strat_name, sig_map in obj["x0"].items():
@@ -1432,53 +1641,64 @@ def _iter_raw_shadow_rows(shadow_path: Path) -> list[dict[str, Any]]:
                             it = dict(rec)
                             it.setdefault("strategy_tag", strat_name)
                             it.setdefault("signal_id", sig_id)
-                            it.setdefault("_source_file", str(fp))
-                            rows.append(it)
+                            _maybe_append(it, fp, "formal_shadow", strat_name)
                 elif "signals" in obj and isinstance(obj["signals"], list):
+                    tier_here = "incubator" if (is_inc_file or "strategy_id" in obj) else tier_default
                     for it in obj["signals"]:
                         if isinstance(it, dict):
-                            it = dict(it)
-                            it.setdefault("_source_file", str(fp))
-                            rows.append(it)
+                            _maybe_append(it, fp, tier_here, parent_sid)
                 elif "records" in obj and isinstance(obj["records"], list):
                     for it in obj["records"]:
                         if isinstance(it, dict):
-                            it = dict(it)
-                            it.setdefault("_source_file", str(fp))
-                            rows.append(it)
+                            _maybe_append(it, fp, tier_default, parent_sid)
                 elif "contract_id" in obj or "symbol" in obj or "sym" in obj:
-                    it = dict(obj)
-                    it.setdefault("_source_file", str(fp))
-                    rows.append(it)
-    return rows
+                    _maybe_append(obj, fp, tier_default, parent_sid)
+    return rows, filter_counts
 
 
 def load_shadow_signals(
-    shadow_path: Path | str,
+    shadow_path: Path | str | Sequence[Path | str],
     *,
     resolver: MarketSeriesResolver,
     min_history_bars: int = 260,
     compute_probes: bool = False,
     series_override: Mapping[tuple[str, str], SeriesFeatureCache] | None = None,
+    exclude_retired_incubator: bool = True,
 ) -> SampleLoadReport:
-    """Load shadow strategy full signal set (`source_type="shadow_signal"`), detect unilateral
-    win-only subset bias, physically strip ALL outcome/PnL/exit fields, and project to 18D."""
-    p = Path(shadow_path)
-    raw_rows = _iter_raw_shadow_rows(p)
+    """Load formal shadow + incubator full signal set (`source_type="shadow_signal"`),
+    route each signal to its native `(f, m, s)` MA gear (`v6.0.3`), detect unilateral win-only bias,
+    physically strip ALL outcome/PnL/exit fields (while storing isolated read-only diagnostic outcomes
+    in `SampleLoadReport.outcome_side_table`), and project to 18D."""
+    raw_rows, filter_counts = _iter_raw_shadow_rows(
+        shadow_path,
+        exclude_retired_incubator=exclude_retired_incubator,
+    )
     biased_flag, bias_stats = _detect_unilateral_win_bias(raw_rows)
 
     records: list[AtlasRecord] = []
     unaligned: list[dict[str, Any]] = []
+    outcome_side_table: dict[str, dict[str, Any]] = {}
     seen_keys: set[tuple[str, str, str, int, int]] = set()
-    counts = {
+    fms_routing_counts: dict[str, int] = {
+        "explicit_fms": 0,
+        "signal_gear_or_note": 0,
+        "strategy_registry": 0,
+        "default_fallback": 0,
+    }
+    ledger_tier_counts: dict[str, int] = {"formal_shadow": 0, "incubator": 0}
+    counts: dict[str, Any] = {
         "raw_rows": len(raw_rows),
         "aligned_count": 0,
         "unaligned_count": 0,
         "duplicates_skipped": 0,
+        "non_entry_probe_skipped": filter_counts["non_entry_probe_skipped"],
+        "retired_incubator_skipped": filter_counts["retired_incubator_skipped"],
         "post_2024_count": 0,
         "pre_2025_count": 0,
         "biased_subset_warning": bool(biased_flag),
         "bias_audit": bias_stats,
+        "fms_routing_breakdown": fms_routing_counts,
+        "ledger_tier_breakdown": ledger_tier_counts,
     }
 
     # Sort shadow rows by (contract_id/symbol, timeframe) so each parquet is read at most once
@@ -1490,7 +1710,10 @@ def load_shadow_signals(
 
     raw_rows = sorted(raw_rows, key=_row_sort_key)
     for idx_row, raw in enumerate(raw_rows):
-        # Lock B: strip ALL outcome/PnL/exit fields BEFORE any feature computation
+        # Extract isolated diagnostic outcome summary BEFORE physical stripping
+        raw_diag = _extract_raw_outcome_diag(raw)
+
+        # Lock B: strip ALL outcome/PnL/exit fields (including nested `result` / `model` dicts) BEFORE feature computation
         clean = strip_forbidden_outcome_fields(raw)
         cid_raw = str(clean.get("contract_id") or clean.get("symbol") or clean.get("sym") or "").strip()
         if not cid_raw:
@@ -1535,18 +1758,19 @@ def load_shadow_signals(
             counts["unaligned_count"] += 1
             continue
 
-        strat_tag = str(clean.get("strategy_tag") or clean.get("strategy") or "shadow_unknown").strip()
+        strat_tag = str(
+            clean.get("strategy_tag")
+            or clean.get("strategy")
+            or clean.get("strategy_id")
+            or "shadow_unknown"
+        ).strip()
         dedup_k = (strat_tag, cid, base_tf, int(t_trig), int(sgn))
         if dedup_k in seen_keys:
             counts["duplicates_skipped"] += 1
             continue
         seen_keys.add(dedup_k)
 
-        fms_raw = clean.get("fms")
-        if isinstance(fms_raw, (list, tuple)) and len(fms_raw) == 3:
-            fms = (int(fms_raw[0]), int(fms_raw[1]), int(fms_raw[2]))
-        else:
-            fms = (10, 20, 35)
+        fms, fms_src = infer_native_strategy_fms(clean, strat_tag)
 
         cache: SeriesFeatureCache | None = None
         src_used = ""
@@ -1583,7 +1807,7 @@ def load_shadow_signals(
             counts["unaligned_count"] += 1
             continue
 
-        up_c, sub_c = resolver.get_aux_caches(cid, base_tf, is_mt4=is_mt4) if compute_probes else (None, None)
+        up_c, sub_c = resolver.get_aux_caches(cid, base_tf, is_mt4=is_mt4, t_hint=int(cache.open_ts[idx_star])) if compute_probes else (None, None)
         x18, p4, pflags = compute_wide_and_probes_22d(cache, idx_star, sgn, fms=fms, upper_cache=up_c, sub_cache=sub_c)
         if not bool(np.all(np.isfinite(x18))):
             unaligned.append({"row_index": idx_row, "reason": "non_finite_features"})
@@ -1599,10 +1823,24 @@ def load_shadow_signals(
         else:
             counts["pre_2025_count"] += 1
 
-        sig_id = str(clean.get("signal_id") or f"SH-{idx_row:05d}")
+        sig_id = str(clean.get("signal_id") or clean.get("id") or f"SH-{idx_row:05d}")
+        ledger_tier = str(clean.get("_ledger_tier") or "formal_shadow")
+        ledger_tier_counts[ledger_tier] = ledger_tier_counts.get(ledger_tier, 0) + 1
+        fms_routing_counts[fms_src] = fms_routing_counts.get(fms_src, 0) + 1
+        rec_id = f"shadow:{strat_tag}:{sig_id}"
+        if raw_diag is not None:
+            outcome_side_table[rec_id] = {
+                **raw_diag,
+                "strategy_tag": strat_tag,
+                "ledger_tier": ledger_tier,
+                "timeframe": base_tf,
+                "symbol": normalize_code(sym) if not is_mt4 else sym,
+                "fms": list(fms),
+                "is_post_2024": is_post,
+            }
         records.append(
             AtlasRecord(
-                record_id=f"shadow:{strat_tag}:{sig_id}",
+                record_id=rec_id,
                 sample_id=sig_id,
                 source_type="shadow_signal",
                 strategy_tag=strat_tag,
@@ -1615,13 +1853,13 @@ def load_shadow_signals(
                 t_star_close=t_star_close,
                 t_raw=t_star_open,
                 fms=fms,
-                anchor_mode="shadow_exact",
+                anchor_mode=f"shadow_exact:{fms_src}",
                 anchor_shift_bars=0,
                 features_18=x18,
                 probes_4=p4,
                 probe_flags=pflags,
-                manual_groups=(strat_tag,),
-                purpose="shadow",
+                manual_groups=(strat_tag, ledger_tier),
+                purpose=("incubator_entry" if ledger_tier == "incubator" else "shadow"),
                 market="mt4" if is_mt4 else "domestic",
                 ma_check_passed=True,
                 ma_check_max_err=None,
@@ -1629,11 +1867,20 @@ def load_shadow_signals(
                 data_source_used=src_used,
                 is_post_2024=is_post,
                 biased_subset_warning=bool(biased_flag),
-                source_path=str(clean.get("_source_file") or p),
+                source_path=str(clean.get("_source_file") or shadow_path),
             )
         )
         counts["aligned_count"] += 1
 
+    n_aln = max(1, counts["aligned_count"])
+    counts["native_fms_alignment_rate"] = round(
+        1.0 - float(fms_routing_counts.get("default_fallback", 0)) / float(n_aln),
+        4,
+    )
     records.sort(key=lambda r: r.record_id)
-    records.sort(key=lambda r: r.record_id)
-    return SampleLoadReport(records=records, unaligned_samples=unaligned, stats=counts)
+    return SampleLoadReport(
+        records=records,
+        unaligned_samples=unaligned,
+        stats=counts,
+        outcome_side_table=outcome_side_table,
+    )

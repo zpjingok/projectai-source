@@ -1,7 +1,7 @@
 {
   "schema": "triage_samples_pool/v1",
   "description": "跨族统一日常样本与信号暂存收件池（D-77 / D-81）。用于日常看盘暂存好样本漏单、影子/预备役不合适信号及疑似代码 Bug；按 family/issue_type 攒簇达标（>=10~15 条或 L2 集中失血）后再统一立项研究，严禁 N=1~2 个例打补丁。",
-  "updated_at": "2026-12-08T11:13:50.877102Z",
+  "updated_at": "2026-12-08T17:12:24.389579Z",
   "cluster_ready_threshold": 10,
   "issue_types": [
     "false_entry",
@@ -4455,6 +4455,251 @@
       "updated_at": "2026-12-06T17:53:18.563673Z",
       "raw_family": "厂形",
       "category": "ma_exhaustion_and_chang_shape"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SHFE.sp2701:s30m:1796292000:1796421600",
+      "symbol": "SHFE.sp2701",
+      "timeframe": "s30m",
+      "direction": "",
+      "signal_time": "1796292000",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-03 10:00 ~ 2026-12-04 22:00",
+      "window_start": "2026-12-03T10:00:00+08:00",
+      "window_end": "2026-12-04T22:00:00+08:00",
+      "window_start_ts_utc": 1796263200,
+      "window_end_ts_utc": 1796392800,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796292000,
+            "dt": "2026-12-03 10:00",
+            "price": 4749.4
+          },
+          "end": {
+            "time": 1796421600,
+            "dt": "2026-12-04 22:00",
+            "price": 4607.0
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:SHFE.sp2701:s30m:0e25cdd0446643631141",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0125.json",
+      "bars_sha12": "8f2aded3e37a",
+      "bars_count": 746,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-12-03 10:00~2026-12-04 22:00)",
+      "status": "pending",
+      "id": "TRG-0125",
+      "dedup_key": "temp_markup|SHFE.sp2701|s30m|1796292000|1796421600|10",
+      "created_at": "2026-12-08T17:10:50.827173Z",
+      "updated_at": "2026-12-08T17:10:50.827173Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SHFE.sp2701:s30m:1796294700:1796651100",
+      "symbol": "SHFE.sp2701",
+      "timeframe": "s30m",
+      "direction": "",
+      "signal_time": "1796294700",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-03 10:45 ~ 2026-12-07 13:45",
+      "window_start": "2026-12-03T10:45:00+08:00",
+      "window_end": "2026-12-07T13:45:00+08:00",
+      "window_start_ts_utc": 1796265900,
+      "window_end_ts_utc": 1796622300,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796294700,
+            "dt": "2026-12-03 10:45",
+            "price": 4747.6
+          },
+          "end": {
+            "time": 1796651100,
+            "dt": "2026-12-07 13:45",
+            "price": 4614.4
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:SHFE.sp2701:s30m:0e25cdd0446643631141",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0126.json",
+      "bars_sha12": "1acfc8c81b9a",
+      "bars_count": 745,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-12-03 10:45~2026-12-07 13:45)",
+      "status": "pending",
+      "id": "TRG-0126",
+      "dedup_key": "temp_markup|SHFE.sp2701|s30m|1796294700|1796651100|20",
+      "created_at": "2026-12-08T17:11:15.322776Z",
+      "updated_at": "2026-12-08T17:11:15.322776Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SHFE.sp2701:15m:1796292000:1796374800",
+      "symbol": "SHFE.sp2701",
+      "timeframe": "15m",
+      "direction": "",
+      "signal_time": "1796292000",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-03 10:00 ~ 2026-12-04 09:00",
+      "window_start": "2026-12-03T10:00:00+08:00",
+      "window_end": "2026-12-04T09:00:00+08:00",
+      "window_start_ts_utc": 1796263200,
+      "window_end_ts_utc": 1796346000,
+      "ma_periods": [
+        10
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796292000,
+            "dt": "2026-12-03 10:00",
+            "price": 4755.0
+          },
+          "end": {
+            "time": 1796374800,
+            "dt": "2026-12-04 09:00",
+            "price": 4625.2
+          },
+          "period": 10
+        }
+      ],
+      "dataset_id": "tianqin:SHFE.sp2701:15m:99b26dd7e1ae521d8258",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0127.json",
+      "bars_sha12": "b17495fbeb19",
+      "bars_count": 788,
+      "net_r": null,
+      "note": "临时标注：MA10(2026-12-03 10:00~2026-12-04 09:00)",
+      "status": "pending",
+      "id": "TRG-0127",
+      "dedup_key": "temp_markup|SHFE.sp2701|15m|1796292000|1796374800|10",
+      "created_at": "2026-12-08T17:12:04.636831Z",
+      "updated_at": "2026-12-08T17:12:04.636831Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SHFE.sp2701:15m:1796294700:1796418000",
+      "symbol": "SHFE.sp2701",
+      "timeframe": "15m",
+      "direction": "",
+      "signal_time": "1796294700",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-03 10:45 ~ 2026-12-04 21:00",
+      "window_start": "2026-12-03T10:45:00+08:00",
+      "window_end": "2026-12-04T21:00:00+08:00",
+      "window_start_ts_utc": 1796265900,
+      "window_end_ts_utc": 1796389200,
+      "ma_periods": [
+        20
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796294700,
+            "dt": "2026-12-03 10:45",
+            "price": 4748.1
+          },
+          "end": {
+            "time": 1796418000,
+            "dt": "2026-12-04 21:00",
+            "price": 4611.9
+          },
+          "period": 20
+        }
+      ],
+      "dataset_id": "tianqin:SHFE.sp2701:15m:99b26dd7e1ae521d8258",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0128.json",
+      "bars_sha12": "f21787b60294",
+      "bars_count": 786,
+      "net_r": null,
+      "note": "临时标注：MA20(2026-12-03 10:45~2026-12-04 21:00)",
+      "status": "pending",
+      "id": "TRG-0128",
+      "dedup_key": "temp_markup|SHFE.sp2701|15m|1796294700|1796418000|20",
+      "created_at": "2026-12-08T17:12:16.361583Z",
+      "updated_at": "2026-12-08T17:12:16.361583Z"
+    },
+    {
+      "source": "manual",
+      "issue_type": "other",
+      "family": "厂形",
+      "tags": [],
+      "strategy_id": "WORKBENCH_TEMP_MARKUP",
+      "ref_id": "TEMP:SHFE.sp2701:15m:1796295600:1796651100",
+      "symbol": "SHFE.sp2701",
+      "timeframe": "15m",
+      "direction": "",
+      "signal_time": "1796295600",
+      "ts_semantics": "window_start",
+      "trigger_dt": "2026-12-03 11:00 ~ 2026-12-07 13:45",
+      "window_start": "2026-12-03T11:00:00+08:00",
+      "window_end": "2026-12-07T13:45:00+08:00",
+      "window_start_ts_utc": 1796266800,
+      "window_end_ts_utc": 1796622300,
+      "ma_periods": [
+        35
+      ],
+      "annotations": [
+        {
+          "number": 1,
+          "kind": "ma",
+          "start": {
+            "time": 1796295600,
+            "dt": "2026-12-03 11:00",
+            "price": 4750.685714285714
+          },
+          "end": {
+            "time": 1796651100,
+            "dt": "2026-12-07 13:45",
+            "price": 4613.942857142857
+          },
+          "period": 35
+        }
+      ],
+      "dataset_id": "tianqin:SHFE.sp2701:15m:99b26dd7e1ae521d8258",
+      "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0129.json",
+      "bars_sha12": "d7581c626963",
+      "bars_count": 785,
+      "net_r": null,
+      "note": "临时标注：MA35(2026-12-03 11:00~2026-12-07 13:45)",
+      "status": "pending",
+      "id": "TRG-0129",
+      "dedup_key": "temp_markup|SHFE.sp2701|15m|1796295600|1796651100|35",
+      "created_at": "2026-12-08T17:12:24.387355Z",
+      "updated_at": "2026-12-08T17:12:24.387355Z"
     }
   ]
 }

@@ -6552,6 +6552,125 @@ class TestSelfLearnerV56Final(unittest.TestCase):
         )
         self.assertFalse(occ_fail["pass"])
 
+    def test_63_scale_isomorphic_wave_dedup_causal_lock_and_portfolio_cap(self) -> None:
+        """[Scale-Isomorphic Wave Dedup]: Same-wave multi-TF merge (`30m 10-20-35` vs `60m 5-10-20`), micro-stop >=10t preference,
+        lagged post-stop double-loss prevention, anchor anti-chaining, zero look-ahead, shuffle invariance, & mirror symmetry."""
+        from quant_lib.self_learner.exit_learner import Phase2TradeSimulation
+        from quant_lib.self_learner.portfolio_sim import (
+            CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            UNCONSTRAINED_G0_RISK_CONFIG,
+            run_portfolio_simulation,
+        )
+        from quant_lib.self_learner.scale_isomorphic_dedup import assign_causal_wave_clusters
+
+        def _mk_tf_sim(
+            sym: str,
+            sec: str,
+            t_close: int,
+            t_in: int,
+            t_out: int,
+            *,
+            sgn: int = 1,
+            tf: str = "60m",
+            fms: tuple[int, int, int] = (10, 20, 35),
+            stop_ticks: float | None = 16.0,
+            r1: float = 1.5,
+            score: float = 0.40,
+        ) -> Phase2TradeSimulation:
+            return Phase2TradeSimulation(
+                symbol=sym, sector=sec, fold_val_year=2024, entry_idx=0, exit_idx=2,
+                decision_close_ts=t_close, entry_ts=t_in, actual_exit_ts=t_out, direction=sgn,
+                entry_price=100.0, exit_price=101.0, sigma_log_entry=0.02, initial_risk_sigma=0.75,
+                bars_held=2, exit_code=1 if r1 > 0 else -1, exit_reason="tp_hit" if r1 > 0 else "sl_initial",
+                ratchet_tightened=False, final_active_sl_r=-1.0, stop_path_r=(-1.0,),
+                bar_close_mtm_r=((t_out, r1),), gross_sigma=r1 * 0.75, net_1t_sigma=r1 * 0.75,
+                net_2t_sigma=(r1 - 0.04) * 0.75, gross_r=r1, net_1t_r=r1, net_2t_r=r1 - 0.04,
+                mfe_r=max(0.0, r1), mae_r=max(0.0, -r1), stop_overshoot_r=0.0,
+                entry_edge_score=score, timeframe=tf, ma_fms=fms, initial_stop_ticks=stop_ticks,
+            )
+
+        t_1030 = _wts(2024, 6, 10, 10, 30)
+        t_1050 = _wts(2024, 6, 10, 10, 50)
+        t_1100 = _wts(2024, 6, 10, 11, 0)
+        t_1400 = _wts(2024, 6, 10, 14, 0)
+        t_next = _wts(2024, 6, 11, 10, 0)
+        t_next_out = _wts(2024, 6, 11, 14, 0)
+
+        # Case 1: Simultaneous 11:00 triggers on SHFE.rb:
+        #   - 15m (20,35,50) [phys_s=750] with too-tight 6-tick stop (<10t safety floor) -> skipped for primary!
+        #   - 30m (10,20,35) [phys_s=1050] with valid 14-tick stop (>=10t) -> MUST win primary!
+        #   - 60m (5,10,20)  [phys_s=1200] with 26-tick stop -> merged into same WaveCluster & blocked!
+        s_15m_narrow = _mk_tf_sim("SHFE.rb", "Ferrous", t_1100, t_1100, t_1400, tf="15m", fms=(20, 35, 50), stop_ticks=6.0, r1=-1.0)
+        s_30m_good = _mk_tf_sim("SHFE.rb", "Ferrous", t_1100, t_1100, t_1400, tf="30m", fms=(10, 20, 35), stop_ticks=14.0, r1=2.0)
+        s_60m_dup = _mk_tf_sim("SHFE.rb", "Ferrous", t_1100, t_1100, t_1400, tf="60m", fms=(5, 10, 20), stop_ticks=26.0, r1=1.2)
+
+        # Case 2: Lagged post-stop duplicate on DCE.m:
+        #   - 30m (10,20,35) fires at 10:30 and STOPS OUT early at 10:50 (-1.0R; symbol slot is now FREE at 11:00!).
+        #   - 60m (5,10,20) fires at 11:00 (30m lag <= 2*60m) on the exact same physical wave (-1.0R).
+        #   - Constrained portfolio MUST block the 11:00 lagged duplicate so same wave never loses -2.0R!
+        m_30m_early = _mk_tf_sim("DCE.m", "Oils_Agri", t_1030, t_1030, t_1050, tf="30m", fms=(10, 20, 35), stop_ticks=12.0, r1=-1.0)
+        m_60m_lagged = _mk_tf_sim("DCE.m", "Oils_Agri", t_1100, t_1100, t_1400, tf="60m", fms=(5, 10, 20), stop_ticks=22.0, r1=-1.0)
+
+        # Case 3: Genuine next-day wave on SHFE.rb -> distinct WaveCluster, MUST be accepted!
+        s_next_wave = _mk_tf_sim("SHFE.rb", "Ferrous", t_next, t_next, t_next_out, tf="60m", fms=(10, 20, 35), stop_ticks=18.0, r1=1.8)
+
+        stream = [s_60m_dup, s_15m_narrow, s_30m_good, m_30m_early, m_60m_lagged, s_next_wave]
+        rep = run_portfolio_simulation(
+            stream, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20", include_accepted_ledger=True,
+        )
+        self.assertEqual(rep["execution_counts"]["n_accepted_trades"], 3)
+        self.assertEqual(rep["execution_counts"]["blocked_breakdown"]["scale_isomorphic_wave_dedup"], 3)
+        self.assertEqual(rep["execution_counts"]["n_raw_wave_clusters"], 3)
+        self.assertEqual(rep["execution_counts"]["n_accepted_wave_clusters"], 3)
+        self.assertEqual(rep["constitution_metrics_7"]["n_independent_wave_clusters"], 3)
+        self.assertLessEqual(rep["execution_counts"]["max_wave_cluster_deployed_units"], 1.0 + 1e-9)
+        self.assertLessEqual(rep["execution_counts"]["peak_same_symbol_concurrent_units"], 1.0 + 1e-9)
+        acc_tfs = [(row["key"].split("|")[0], row["timeframe"]) for row in rep["_accepted_ledger"]]
+        self.assertIn(("SHFE.rb", "30m"), acc_tfs)
+        self.assertNotIn(("SHFE.rb", "15m"), acc_tfs)
+        self.assertAlmostEqual(rep["by_symbol"]["DCE.m"]["total_weighted_net_1t_r"], -1.0, places=9)
+
+        # Unconstrained G0 allows the post-stop 11:00 re-fire (2 trades, -2.0R), yet independent wave count stays 3 (no DoF inflation)
+        rep_g0 = run_portfolio_simulation(
+            [m_30m_early, m_60m_lagged], config=UNCONSTRAINED_G0_RISK_CONFIG,
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20",
+        )
+        self.assertEqual(rep_g0["execution_counts"]["n_accepted_trades"], 2)
+        self.assertEqual(rep_g0["constitution_metrics_7"]["n_independent_wave_clusters"], 1)
+
+        # Permutation invariance, zero future look-ahead, anchor anti-chaining (15m vs 240m), & mirror symmetry
+        s_240m_macro = _mk_tf_sim("SHFE.rb", "Ferrous", t_1100, t_1100, t_1400, tf="240m", fms=(10, 20, 35), stop_ticks=45.0)
+        base_prefix = [m_30m_early, s_60m_dup, s_30m_good, s_15m_narrow, m_60m_lagged]
+        asg_prefix = assign_causal_wave_clusters(base_prefix)
+        asg_with_future = assign_causal_wave_clusters(base_prefix + [s_next_wave, s_240m_macro])
+        self.assertEqual(asg_prefix, asg_with_future[: len(base_prefix)])
+
+        # Shuffle invariance on primary/dedup classification
+        rng = np.random.default_rng(20261208)
+        perm = rng.permutation(len(base_prefix)).tolist()
+        asg_shuf = assign_causal_wave_clusters([base_prefix[i] for i in perm])
+        restored = [None] * len(base_prefix)
+        for shuf_pos, orig_pos in enumerate(perm):
+            restored[orig_pos] = asg_shuf[shuf_pos]
+        for a0, a1 in zip(asg_prefix, restored):
+            self.assertEqual(a0.is_cluster_primary, a1.is_cluster_primary)
+            self.assertEqual(a0.dedup_reason, a1.dedup_reason)
+
+        # Mirror symmetry (`direction -> -direction`)
+        mirrored = [
+            _mk_tf_sim(
+                x.symbol, x.sector, x.decision_close_ts, x.entry_ts, x.actual_exit_ts,
+                sgn=-x.direction, tf=x.timeframe, fms=x.ma_fms, stop_ticks=x.initial_stop_ticks,
+                r1=x.net_1t_r, score=x.entry_edge_score,
+            )
+            for x in base_prefix
+        ]
+        self.assertEqual(
+            [(a.wave_cluster_id, a.is_cluster_primary, a.dedup_reason) for a in asg_prefix],
+            [(a.wave_cluster_id, a.is_cluster_primary, a.dedup_reason) for a in assign_causal_wave_clusters(mirrored)],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

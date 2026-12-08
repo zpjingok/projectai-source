@@ -1,11 +1,20 @@
 {
-  "schema": "self_learner_v602_phase3_audit_manifest",
-  "version": "6.0.2",
-  "generated_at": "2026-12-08T15:29:58Z",
-  "elapsed_seconds": 791.64,
-  "peak_rss_mb": 1105.75,
+  "schema": "self_learner_v603_phase3_audit_manifest",
+  "version": "6.0.3",
+  "generated_at": "2026-12-08T17:50:01Z",
+  "elapsed_seconds": 1870.69,
+  "peak_rss_mb": 803.66,
   "history_end_date": "2024-12-31",
-  "scaler_2016_2024_sha256": "bec70ddbeba16aa043274b2473015e48d7386def0ed6a44d2d3693c1cfa871b3",
+  "execution_fill_mode": "next_open_with_c05_deferral_and_close_clamped_trail",
+  "scaler_2016_2024_sha256": "dbb9706b06c87eb130bb34bc869f46e0fceb5b34c9318440bfba7936154b62d9",
+  "pure_pre2025_prototypes_sha256": "b7d6e133d8c8cf01125842a5704c9ac945931836f788166afec7fc042a76fd3f",
+  "changelog_from_v602": [
+    "1. Native MA Gear Router & Dual-Ledger Sanitizer (`sample_loader.py`): replaced hardcoded `(10,20,35)` shadow fallback with per-signal `gear`/`branch`/`note` + 41-strategy prefix registry (`(5,10,20)`, `(10,20,35)`, `(20,35,50)`, `(35,50,60)`); integrated `live_monitor/state/incubator/` entry tracks while recursively stripping nested `result`/`R`/`model` exit dicts, skipping `signals_index.json` & non-entry `exit_alert`/`pattern_box` probes, and isolating read-only diagnostic outcomes into `outcome_side_table`.",
+    "2. Pre-2025 Pure Prototype Lock (`sample_atlas.py`): added `Pre2025PurePrototypeBank` (`centroids_2016_2024_pure.json`) fitted 100% exclusively on `<=2024-12-31` historical events (0 bits of 2025/2026 manual or shadow coordinates).",
+    "3. Next-Open Execution & Close-Clamped Stops (`atlas_history_audit.py`): upgraded `simulate_candidate_event_outcomes` from `close[t*]` to real `open[t*+1]` (`next_open`) fill, added `C-05` adverse limit-lock gap/timeout exit deferral, and clamped `wide_trail_3p` / `step_lock_short` trailing stops strictly below current bar close (`close_r - tick_r`).",
+    "4. Constitutional All_15 (No-Gold/Silver) + ExGoldOil_25 + Short-TF 5m/10m Channel (`atlas_history_audit.py`): expanded single-pass domestic scan to `DOMESTIC_MERGED_33` (`Core_28` U `All_15`), added `All_15` ex-Top-2 symbols net R & across-symbol median, tightened `Q1_CORE_GOLDMINE` gate (`retention >= 70%` & `MT4 > 0`, demoting false-Q1 `C3`), and added `2021-2024` `All_15` `5m/10m` (`1m` sub-bar locked) low-friction (`LowCost6` & `stop>=14t`) audit + forward `3m~10m` Win-vs-Loss 18D contrast.",
+    "5. Pure-Text 11-Canonical-FSM Reconciler & Shallow White-Box Distiller (`fsm_distiller.py`): causally evaluates all 11 canonical state machines (`CANONICAL_10_CATALOG.md`) across shadow/incubator tracks, groups redundant strategies into homogeneous families, and distills `max_depth<=3` plain-Chinese geometric rules strictly on `<=2024-12-31` (zero chart viewing)."
+  ],
   "vault_cartridge_consumption": {
     "domestic_oot_2025_used_this_run": 0,
     "domestic_oot_2025_status": "1/3 (2 remaining)",
@@ -14,30 +23,39 @@
     "mt4_vault_2026_status": "0/1"
   },
   "zero_leakage_proof": {
-    "max_domestic_hist_close_ts": 1735655400,
+    "max_domestic_hist_close_ts": 1735656600,
     "design_2025_start_ts": 1735689600,
     "domestic_strictly_pre_2025": true,
     "max_mt4_hist_close_ts": 1735678800,
     "mt4_2025_start_utc": 1735689600,
     "mt4_strictly_pre_2025": true,
+    "pure_pre2025_prototypes_zero_post2024_bits": true,
     "cross_tf_closed_bar_invariance_verified": true
   },
   "real_contract_subbar_incomplete": 0,
   "real_contract_same_symbol_open_violations": 0,
   "real_contract_audit_counts": {
-    "segments_total": 1227,
-    "segments_synthesized": 1227,
+    "segments_total": 1294,
+    "segments_synthesized": 1294,
     "segments_without_5m": 9,
-    "filtered_stop_ticks_lt_10": 16512,
-    "blocked_limit_lock": 159,
+    "filtered_stop_ticks_lt_10": 16704,
+    "blocked_limit_lock": 165,
+    "subbar_incomplete_count": 0
+  },
+  "short_5m10m_contract_audit_counts": {
+    "segments_total": 309,
+    "segments_synthesized": 309,
+    "segments_without_5m": 0,
+    "filtered_stop_ticks_lt_10": 5329,
+    "blocked_limit_lock": 25,
     "subbar_incomplete_count": 0
   },
   "domestic_index_audit_counts": {
     "segments_total": 0,
     "segments_synthesized": 0,
     "segments_without_5m": 0,
-    "filtered_stop_ticks_lt_10": 21710,
-    "blocked_limit_lock": 172,
+    "filtered_stop_ticks_lt_10": 21944,
+    "blocked_limit_lock": 178,
     "subbar_incomplete_count": 0
   },
   "mt4_audit_counts": {
@@ -64,18 +82,31 @@
       "aligned_count": 0
     },
     "shadow": {
-      "raw_rows": 3880,
-      "aligned_count": 3526,
-      "unaligned_count": 354,
+      "raw_rows": 12602,
+      "aligned_count": 11950,
+      "unaligned_count": 652,
       "duplicates_skipped": 0,
-      "post_2024_count": 3526,
-      "pre_2025_count": 0,
+      "non_entry_probe_skipped": 10327,
+      "retired_incubator_skipped": 19693,
+      "post_2024_count": 11451,
+      "pre_2025_count": 499,
       "biased_subset_warning": false,
       "bias_audit": {
-        "n_labeled": 3880,
-        "n_positive": 1524,
-        "n_nonpositive": 2356
-      }
+        "n_labeled": 12602,
+        "n_positive": 4872,
+        "n_nonpositive": 7730
+      },
+      "fms_routing_breakdown": {
+        "explicit_fms": 0,
+        "signal_gear_or_note": 7771,
+        "strategy_registry": 2497,
+        "default_fallback": 1682
+      },
+      "ledger_tier_breakdown": {
+        "formal_shadow": 3526,
+        "incubator": 8424
+      },
+      "native_fms_alignment_rate": 0.8592
     },
     "manual_alignment_rate": 0.8404
   },
@@ -83,15 +114,15 @@
     "k_opt": 7,
     "subspace_diagnostics": {
       "k_opt": 7,
-      "silhouette_local_6d_at_k_opt": 0.14,
-      "silhouette_full_18d_at_k_opt": 0.1937,
-      "silhouette_gain_18d_minus_6d": 0.0536,
-      "best_bootstrap_ari": 0.6058,
+      "silhouette_local_6d_at_k_opt": 0.1406,
+      "silhouette_full_18d_at_k_opt": 0.1928,
+      "silhouette_gain_18d_minus_6d": 0.0522,
+      "best_bootstrap_ari": 0.6015,
       "stability_threshold_met": false
     },
     "counts": {
       "n_manual": 632,
-      "n_shadow": 3526,
+      "n_shadow": 11950,
       "n_seed": 0,
       "n_novel_seeds_from_manual": 23
     }
