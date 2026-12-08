@@ -1,0 +1,99 @@
+{
+  "schema": "self_learner_v602_phase3_audit_manifest",
+  "version": "6.0.2",
+  "generated_at": "2026-12-08T15:29:58Z",
+  "elapsed_seconds": 791.64,
+  "peak_rss_mb": 1105.75,
+  "history_end_date": "2024-12-31",
+  "scaler_2016_2024_sha256": "bec70ddbeba16aa043274b2473015e48d7386def0ed6a44d2d3693c1cfa871b3",
+  "vault_cartridge_consumption": {
+    "domestic_oot_2025_used_this_run": 0,
+    "domestic_oot_2025_status": "1/3 (2 remaining)",
+    "domestic_vault_2026_status": "0/1",
+    "mt4_oot_2025_status": "0/2",
+    "mt4_vault_2026_status": "0/1"
+  },
+  "zero_leakage_proof": {
+    "max_domestic_hist_close_ts": 1735655400,
+    "design_2025_start_ts": 1735689600,
+    "domestic_strictly_pre_2025": true,
+    "max_mt4_hist_close_ts": 1735678800,
+    "mt4_2025_start_utc": 1735689600,
+    "mt4_strictly_pre_2025": true,
+    "cross_tf_closed_bar_invariance_verified": true
+  },
+  "real_contract_subbar_incomplete": 0,
+  "real_contract_same_symbol_open_violations": 0,
+  "real_contract_audit_counts": {
+    "segments_total": 1227,
+    "segments_synthesized": 1227,
+    "segments_without_5m": 9,
+    "filtered_stop_ticks_lt_10": 16512,
+    "blocked_limit_lock": 159,
+    "subbar_incomplete_count": 0
+  },
+  "domestic_index_audit_counts": {
+    "segments_total": 0,
+    "segments_synthesized": 0,
+    "segments_without_5m": 0,
+    "filtered_stop_ticks_lt_10": 21710,
+    "blocked_limit_lock": 172,
+    "subbar_incomplete_count": 0
+  },
+  "mt4_audit_counts": {
+    "segments_total": 0,
+    "segments_synthesized": 0,
+    "segments_without_5m": 0,
+    "filtered_stop_ticks_lt_10": 65,
+    "blocked_limit_lock": 0,
+    "subbar_incomplete_count": 1
+  },
+  "sample_loading": {
+    "manual": {
+      "files_scanned": 1067,
+      "deleted_skipped": 97,
+      "non_entry_skipped": 218,
+      "missing_direction_skipped": 0,
+      "unaligned_count": 120,
+      "aligned_count": 632,
+      "post_2024_count": 620,
+      "pre_2025_count": 12,
+      "short_history_260_520": 35
+    },
+    "seed": {
+      "aligned_count": 0
+    },
+    "shadow": {
+      "raw_rows": 3880,
+      "aligned_count": 3526,
+      "unaligned_count": 354,
+      "duplicates_skipped": 0,
+      "post_2024_count": 3526,
+      "pre_2025_count": 0,
+      "biased_subset_warning": false,
+      "bias_audit": {
+        "n_labeled": 3880,
+        "n_positive": 1524,
+        "n_nonpositive": 2356
+      }
+    },
+    "manual_alignment_rate": 0.8404
+  },
+  "track1_summary_slim": {
+    "k_opt": 7,
+    "subspace_diagnostics": {
+      "k_opt": 7,
+      "silhouette_local_6d_at_k_opt": 0.14,
+      "silhouette_full_18d_at_k_opt": 0.1937,
+      "silhouette_gain_18d_minus_6d": 0.0536,
+      "best_bootstrap_ari": 0.6058,
+      "stability_threshold_met": false
+    },
+    "counts": {
+      "n_manual": 632,
+      "n_shadow": 3526,
+      "n_seed": 0,
+      "n_novel_seeds_from_manual": 23
+    }
+  }
+}

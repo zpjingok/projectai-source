@@ -1,0 +1,124 @@
+{
+  "manifest": {
+    "schema": "self_learner_v5_9_3_frozen_phase2_bundle",
+    "version": "5.9.3",
+    "parent_entry_manifest_sha256": "eb5386544066a97a4c4b8cdf0a7a1bf744a0a811204c2fcb39b68f0fc0ccf72e",
+    "phase1_manifest_sha256": "eb5386544066a97a4c4b8cdf0a7a1bf744a0a811204c2fcb39b68f0fc0ccf72e",
+    "phase1_bundle_sha256": "fc7983437aea2cc2b9b0a621afb1d2b80f2c282c0b42c6b9bca58fbfd2f02b80",
+    "timeframe": "120m",
+    "barrier": {
+      "name": "clean_15_075",
+      "tp_mult": 1.5,
+      "sl_mult": 0.75,
+      "is_primary": true
+    },
+    "eval_horizon": 8,
+    "entry_mode": "signal_close",
+    "train_oof_start_year": 2020,
+    "train_oof_end_year": 2024,
+    "max_train_close_ts": 1735658100,
+    "data_cutoff": "2024-12-31 23:59:59",
+    "selected_family": "g1_wide_trail",
+    "exit_policy_spec": {
+      "family": "parametric",
+      "family_role": "g1_wide_trail",
+      "n_free_params": 3,
+      "explicit_free_param_names": [
+        "trail_drawback_r",
+        "tp_cap_r",
+        "max_hold_bars"
+      ],
+      "params": {
+        "stall_min_step": 0,
+        "stall_mfe_cap_r": 0.35,
+        "stall_sl_r": -1.0,
+        "post_2r_floor_r": 0.0,
+        "trail_drawback_r": 2.2,
+        "tp_cap_r": 5.5,
+        "max_hold_bars": 16,
+        "be_trigger_mfe_r": 0.0,
+        "be_lock_offset_r": 0.08
+      }
+    },
+    "portfolio_risk_config": {
+      "name": "phase2_v593_res35_50_gross8_unprot5_sec2_pair1_roll20d_s22_25_m4_r50bps",
+      "enforce_concurrency_caps": true,
+      "max_positions_per_symbol": 1,
+      "max_pair_risk_units": 1.0,
+      "max_sector_risk_units": 2.0,
+      "max_total_unprotected_units": 5.0,
+      "max_total_gross_units": 8.0,
+      "protected_tier1_stop_r": 0.08,
+      "protected_tier2_stop_r": 1.0,
+      "protected_tier1_residual_weight": 0.5,
+      "protected_tier2_residual_weight": 0.35,
+      "enable_rolling_sector_throttle": true,
+      "rolling_sector_window_days": 20,
+      "rolling_sector_tier1_units": 6.0,
+      "rolling_sector_tier2_units": 9.0,
+      "rolling_sector_min_total_units": 4.0,
+      "rolling_sector_tier1_share": 0.22,
+      "rolling_sector_tier2_share": 0.25,
+      "min_allocatable_unit": 0.25,
+      "risk_per_unit_pct": 0.005,
+      "correlated_pairs": [
+        [
+          "SHFE.au",
+          "SHFE.ag"
+        ],
+        [
+          "SHFE.rb",
+          "SHFE.hc"
+        ],
+        [
+          "DCE.i",
+          "DCE.jm"
+        ],
+        [
+          "CFFEX.IF",
+          "CFFEX.IC"
+        ],
+        [
+          "DCE.p",
+          "CZCE.OI"
+        ],
+        [
+          "CZCE.TA",
+          "DCE.eg",
+          "CZCE.MA"
+        ],
+        [
+          "CZCE.FG",
+          "CZCE.SA"
+        ],
+        [
+          "SHFE.cu",
+          "SHFE.al"
+        ],
+        [
+          "SHFE.ni",
+          "SHFE.sn"
+        ]
+      ],
+      "day_shift_seconds": null,
+      "trading_days_per_year": 244.0,
+      "effective_day_shift_seconds": -14400
+    },
+    "path_feature_names": [
+      "tau_norm",
+      "cur_ret_r",
+      "drift_t_stat",
+      "bars_since_peak_ratio",
+      "mfe_r_so_far",
+      "mae_r_so_far",
+      "giveback_frac_safe",
+      "wick_against_r",
+      "body_momentum_r",
+      "vol_expansion_ratio_k"
+    ],
+    "stop_side_clamp_buffer_r": 0.2,
+    "bundle_file": "phase2_120m_clean_15_075_hgb_bundle.joblib",
+    "bundle_sha256": "ee1fc8638a4a0b346c889ac97b799a40398d528aac7ce1d16c13f26f62aaa1af"
+  },
+  "manifest_sha256": "1cdfa74d8771e4a0296d53732a693dc2c3b3924fd2190097c3f9bb0af06f99a9"
+}

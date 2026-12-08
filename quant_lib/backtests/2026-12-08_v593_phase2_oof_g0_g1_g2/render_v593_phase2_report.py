@@ -405,7 +405,7 @@ def main() -> int:
             f"  2. **第一性原理物理结论**：在 1 手不可分批止盈与单合约有限持仓寿命约束下，`+2.0R / 8棒` 已接近真实单合约风险收益帕累托前沿——拉宽止盈或加盘中棘轮只能在对数均值/右尾与基本盘缩尾胜率之间做权衡，无法同时打通全部 6 道硬门槛（裁定组 `{win_arm_p}`：`Calmar {_num(g1_p['contracts_calmar_arm'])}`、95% 缩尾 `{g3_p['contracts_winsorized95_weighted_net_1t_r']:+.1f}R`、非重叠配对 `2t` `{g5_p['contracts_paired_cluster_mean_delta_2t_r']:+.4f}R` [$p_{{blk}}={g5_p['contracts_block_bootstrap_p_one_sided_2t']:.4f}, p_{{10d}}={g5_p['contracts_calendar_10d_p_one_sided_2t']:.4f}$]）；"
         )
         lines.append(
-            f"  3. **永久保留已获实证成功的 `G1+` 零出场自由参数机构组合风控底座（`C-08` + `F-03`）**：零出场调参即把 `2021–2024` 真实主力合约 `MaxDD_HWM` 从裸一期 `G0` 的 `{_pct(g0_a_m['max_dd_hwm_pct'])}` 压至 **`{_pct(g1_a_m['max_dd_hwm_pct'])}`**（`Calmar` 从 `{_num(g0_a_m['calmar_mar'])}` 升至 **`{_num(g1_a_m['calmar_mar'])}`**，95% 缩尾净收益达 **`{g1_c_m['winsorized_top5pct_trades_net_1t_r']:+.1f}R`**，最大单板块占比稳压在 **`{_pct(g1_a_m['max_sector_risk_share'], digits=2)} <= 26.0%`**，贵金属 **`{_pct(g1_a_m['precious_metals_risk_share'], digits=2)} <= 20.0%`**）。"
+            f"  3. **永久保留已获实证成功的 `G1+` 零出场自由参数机构组合风控底座（`C-08` + `F-03`）**：零出场调参即把 `2021–2024` 真实主力合约 `MaxDD_HWM` 从裸一期 `G0` 的 `{_pct(g0_a_m['max_dd_hwm_pct'])}` 压至 **`{_pct(g1_a_m['max_dd_hwm_pct'])}`**（`Calmar` 由 `{_num(g0_a_m['calmar_mar'])}` 变为 `{_num(g1_a_m['calmar_mar'])}`，95% 缩尾净收益维持正值 **`{g1_c_m['winsorized_top5pct_trades_net_1t_r']:+.1f}R`**，最大单板块占比稳压在 **`{_pct(g1_a_m['max_sector_risk_share'], digits=2)} <= 26.0%`**，贵金属 **`{_pct(g1_a_m['precious_metals_risk_share'], digits=2)} <= 20.0%`**）。"
         )
         lines.append("")
         lines.append("### ZPJ 终局拍板选项（国内 `OOT_2025` 剩余 `2 / 3` 发完好封存，`Vault_2026 = 0 / 1`）")

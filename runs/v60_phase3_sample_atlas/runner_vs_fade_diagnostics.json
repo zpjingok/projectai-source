@@ -1,0 +1,1023 @@
+{
+  "schema": "self_learner_v602_track2_runner_vs_fade_diagnostics",
+  "primary_domestic": {
+    "pool": "domestic_contract",
+    "n_events": 455033,
+    "counts": {
+      "n_runner": 90673,
+      "n_fade": 52958,
+      "n_stop": 195856
+    },
+    "overall_runner_vs_stop": {
+      "n": 40933,
+      "n_pos": 12893,
+      "n_neg": 28040,
+      "auc_6d_log": 0.5395,
+      "auc_18d_log": 0.5525,
+      "delta_auc_log": 0.013,
+      "auc_6d_hgb": 0.5385,
+      "auc_18d_hgb": 0.5504,
+      "delta_auc_hgb": 0.0119
+    },
+    "overall_runner_vs_fade": {
+      "n": 47877,
+      "n_pos": 30309,
+      "n_neg": 17568,
+      "auc_6d_log": 0.5094,
+      "auc_18d_log": 0.5208,
+      "delta_auc_log": 0.0115,
+      "auc_6d_hgb": 0.5092,
+      "auc_18d_hgb": 0.517,
+      "delta_auc_hgb": 0.0079
+    },
+    "top_effects_runner_vs_stop": [
+      {
+        "feature": "f_slope_norm",
+        "cn_name": "快线一阶速度",
+        "cohen_d": -0.1144
+      },
+      {
+        "feature": "macro_vol_regime_pct",
+        "cn_name": "250棒波动率历史分位",
+        "cohen_d": -0.0914
+      },
+      {
+        "feature": "htf2_trend_align",
+        "cn_name": "大2级大河顺逆度",
+        "cohen_d": 0.0807
+      },
+      {
+        "feature": "pullback_speed_asym",
+        "cn_name": "推浪vs回调速度不对称比",
+        "cohen_d": 0.0725
+      },
+      {
+        "feature": "dist_to_swing_wall_atr",
+        "cn_name": "前方摆动高低空间墙距离",
+        "cohen_d": -0.0703
+      },
+      {
+        "feature": "htf1_trend_align",
+        "cn_name": "大1级均线顺逆度",
+        "cohen_d": 0.0619
+      },
+      {
+        "feature": "k_trigger_quality",
+        "cn_name": "触发K线几何质量",
+        "cohen_d": -0.0539
+      },
+      {
+        "feature": "fm_shrink_ratio",
+        "cn_name": "鼓包收口留存比",
+        "cohen_d": -0.0522
+      },
+      {
+        "feature": "fm_gap_norm",
+        "cn_name": "快中线当前开口度",
+        "cohen_d": -0.0481
+      },
+      {
+        "feature": "dist_to_macro_ma_wall_atr",
+        "cn_name": "前方大均线空间墙距离",
+        "cohen_d": 0.033
+      }
+    ],
+    "top_effects_runner_vs_fade": [
+      {
+        "feature": "macro_vol_regime_pct",
+        "cn_name": "250棒波动率历史分位",
+        "cohen_d": -0.0581
+      },
+      {
+        "feature": "htf2_trend_align",
+        "cn_name": "大2级大河顺逆度",
+        "cohen_d": 0.0466
+      },
+      {
+        "feature": "f_slope_norm",
+        "cn_name": "快线一阶速度",
+        "cohen_d": -0.0391
+      },
+      {
+        "feature": "htf1_trend_align",
+        "cn_name": "大1级均线顺逆度",
+        "cohen_d": 0.0276
+      },
+      {
+        "feature": "pullback_speed_asym",
+        "cn_name": "推浪vs回调速度不对称比",
+        "cohen_d": 0.0229
+      },
+      {
+        "feature": "dist_to_macro_ma_wall_atr",
+        "cn_name": "前方大均线空间墙距离",
+        "cohen_d": 0.0227
+      },
+      {
+        "feature": "k_trigger_quality",
+        "cn_name": "触发K线几何质量",
+        "cohen_d": -0.0225
+      },
+      {
+        "feature": "dist_to_swing_wall_atr",
+        "cn_name": "前方摆动高低空间墙距离",
+        "cohen_d": -0.016
+      },
+      {
+        "feature": "htf_extension_z",
+        "cn_name": "相对MA120乖离透支度",
+        "cohen_d": 0.0146
+      },
+      {
+        "feature": "pullback_depth_ratio",
+        "cn_name": "本次回调占前推浪深度",
+        "cohen_d": -0.0139
+      }
+    ],
+    "by_cluster": [
+      {
+        "cluster_id": 0,
+        "n_events": 53456,
+        "p_runner": 0.2204,
+        "p_fade": 0.1197,
+        "p_stop": 0.4258,
+        "runner_vs_stop": {
+          "n": 34545,
+          "n_pos": 11783,
+          "n_neg": 22762,
+          "auc_6d_log": 0.51,
+          "auc_18d_log": 0.5345,
+          "delta_auc_log": 0.0245,
+          "auc_6d_hgb": 0.5088,
+          "auc_18d_hgb": 0.5344,
+          "delta_auc_hgb": 0.0256
+        },
+        "runner_vs_fade": {
+          "n": 18182,
+          "n_pos": 11783,
+          "n_neg": 6399,
+          "auc_6d_log": 0.4981,
+          "auc_18d_log": 0.5153,
+          "delta_auc_log": 0.0172,
+          "auc_6d_hgb": 0.5032,
+          "auc_18d_hgb": 0.5093,
+          "delta_auc_hgb": 0.0061
+        }
+      },
+      {
+        "cluster_id": 1,
+        "n_events": 31699,
+        "p_runner": 0.1514,
+        "p_fade": 0.0954,
+        "p_stop": 0.4074,
+        "runner_vs_stop": {
+          "n": 17713,
+          "n_pos": 4799,
+          "n_neg": 12914,
+          "auc_6d_log": 0.5346,
+          "auc_18d_log": 0.5477,
+          "delta_auc_log": 0.0131,
+          "auc_6d_hgb": 0.5358,
+          "auc_18d_hgb": 0.5416,
+          "delta_auc_hgb": 0.0058
+        },
+        "runner_vs_fade": {
+          "n": 7824,
+          "n_pos": 4799,
+          "n_neg": 3025,
+          "auc_6d_log": 0.49,
+          "auc_18d_log": 0.4949,
+          "delta_auc_log": 0.0049,
+          "auc_6d_hgb": 0.5041,
+          "auc_18d_hgb": 0.5036,
+          "delta_auc_hgb": -0.0005
+        }
+      },
+      {
+        "cluster_id": 2,
+        "n_events": 35992,
+        "p_runner": 0.2178,
+        "p_fade": 0.1252,
+        "p_stop": 0.4307,
+        "runner_vs_stop": {
+          "n": 23342,
+          "n_pos": 7839,
+          "n_neg": 15503,
+          "auc_6d_log": 0.5106,
+          "auc_18d_log": 0.5236,
+          "delta_auc_log": 0.013,
+          "auc_6d_hgb": 0.5014,
+          "auc_18d_hgb": 0.5195,
+          "delta_auc_hgb": 0.0182
+        },
+        "runner_vs_fade": {
+          "n": 12346,
+          "n_pos": 7839,
+          "n_neg": 4507,
+          "auc_6d_log": 0.499,
+          "auc_18d_log": 0.5122,
+          "delta_auc_log": 0.0132,
+          "auc_6d_hgb": 0.4953,
+          "auc_18d_hgb": 0.5045,
+          "delta_auc_hgb": 0.0092
+        }
+      },
+      {
+        "cluster_id": 3,
+        "n_events": 55931,
+        "p_runner": 0.2204,
+        "p_fade": 0.1218,
+        "p_stop": 0.4242,
+        "runner_vs_stop": {
+          "n": 36052,
+          "n_pos": 12325,
+          "n_neg": 23727,
+          "auc_6d_log": 0.5181,
+          "auc_18d_log": 0.5337,
+          "delta_auc_log": 0.0157,
+          "auc_6d_hgb": 0.5188,
+          "auc_18d_hgb": 0.5344,
+          "delta_auc_hgb": 0.0157
+        },
+        "runner_vs_fade": {
+          "n": 19137,
+          "n_pos": 12325,
+          "n_neg": 6812,
+          "auc_6d_log": 0.5079,
+          "auc_18d_log": 0.518,
+          "delta_auc_log": 0.0101,
+          "auc_6d_hgb": 0.5047,
+          "auc_18d_hgb": 0.523,
+          "delta_auc_hgb": 0.0183
+        }
+      },
+      {
+        "cluster_id": 4,
+        "n_events": 81067,
+        "p_runner": 0.2016,
+        "p_fade": 0.1224,
+        "p_stop": 0.4435,
+        "runner_vs_stop": {
+          "n": 52300,
+          "n_pos": 16347,
+          "n_neg": 35953,
+          "auc_6d_log": 0.5161,
+          "auc_18d_log": 0.5441,
+          "delta_auc_log": 0.028,
+          "auc_6d_hgb": 0.5155,
+          "auc_18d_hgb": 0.5412,
+          "delta_auc_hgb": 0.0257
+        },
+        "runner_vs_fade": {
+          "n": 26273,
+          "n_pos": 16347,
+          "n_neg": 9926,
+          "auc_6d_log": 0.5017,
+          "auc_18d_log": 0.5267,
+          "delta_auc_log": 0.025,
+          "auc_6d_hgb": 0.5023,
+          "auc_18d_hgb": 0.5141,
+          "delta_auc_hgb": 0.0118
+        }
+      },
+      {
+        "cluster_id": 5,
+        "n_events": 43205,
+        "p_runner": 0.1572,
+        "p_fade": 0.0969,
+        "p_stop": 0.4246,
+        "runner_vs_stop": {
+          "n": 25138,
+          "n_pos": 6793,
+          "n_neg": 18345,
+          "auc_6d_log": 0.5289,
+          "auc_18d_log": 0.5655,
+          "delta_auc_log": 0.0366,
+          "auc_6d_hgb": 0.5277,
+          "auc_18d_hgb": 0.5601,
+          "delta_auc_hgb": 0.0324
+        },
+        "runner_vs_fade": {
+          "n": 10980,
+          "n_pos": 6793,
+          "n_neg": 4187,
+          "auc_6d_log": 0.5031,
+          "auc_18d_log": 0.522,
+          "delta_auc_log": 0.0189,
+          "auc_6d_hgb": 0.5001,
+          "auc_18d_hgb": 0.5062,
+          "delta_auc_hgb": 0.0061
+        }
+      },
+      {
+        "cluster_id": 6,
+        "n_events": 153683,
+        "p_runner": 0.2003,
+        "p_fade": 0.1178,
+        "p_stop": 0.4337,
+        "runner_vs_stop": {
+          "n": 48720,
+          "n_pos": 15397,
+          "n_neg": 33323,
+          "auc_6d_log": 0.5281,
+          "auc_18d_log": 0.5496,
+          "delta_auc_log": 0.0215,
+          "auc_6d_hgb": 0.5293,
+          "auc_18d_hgb": 0.5513,
+          "delta_auc_hgb": 0.0221
+        },
+        "runner_vs_fade": {
+          "n": 48889,
+          "n_pos": 30787,
+          "n_neg": 18102,
+          "auc_6d_log": 0.5133,
+          "auc_18d_log": 0.5303,
+          "delta_auc_log": 0.017,
+          "auc_6d_hgb": 0.5053,
+          "auc_18d_hgb": 0.5243,
+          "delta_auc_hgb": 0.019
+        }
+      }
+    ]
+  },
+  "domestic_index": {
+    "pool": "domestic_index",
+    "n_events": 449722,
+    "counts": {
+      "n_runner": 93013,
+      "n_fade": 51839,
+      "n_stop": 193601
+    },
+    "overall_runner_vs_stop": {
+      "n": 40945,
+      "n_pos": 13286,
+      "n_neg": 27659,
+      "auc_6d_log": 0.5243,
+      "auc_18d_log": 0.5448,
+      "delta_auc_log": 0.0205,
+      "auc_6d_hgb": 0.5259,
+      "auc_18d_hgb": 0.544,
+      "delta_auc_hgb": 0.0181
+    },
+    "overall_runner_vs_fade": {
+      "n": 48284,
+      "n_pos": 30848,
+      "n_neg": 17436,
+      "auc_6d_log": 0.5121,
+      "auc_18d_log": 0.5261,
+      "delta_auc_log": 0.014,
+      "auc_6d_hgb": 0.5114,
+      "auc_18d_hgb": 0.5196,
+      "delta_auc_hgb": 0.0082
+    },
+    "top_effects_runner_vs_stop": [
+      {
+        "feature": "f_slope_norm",
+        "cn_name": "快线一阶速度",
+        "cohen_d": -0.1104
+      },
+      {
+        "feature": "macro_vol_regime_pct",
+        "cn_name": "250棒波动率历史分位",
+        "cohen_d": -0.0846
+      },
+      {
+        "feature": "htf2_trend_align",
+        "cn_name": "大2级大河顺逆度",
+        "cohen_d": 0.0783
+      },
+      {
+        "feature": "pullback_speed_asym",
+        "cn_name": "推浪vs回调速度不对称比",
+        "cohen_d": 0.0681
+      },
+      {
+        "feature": "htf1_trend_align",
+        "cn_name": "大1级均线顺逆度",
+        "cohen_d": 0.0656
+      },
+      {
+        "feature": "dist_to_swing_wall_atr",
+        "cn_name": "前方摆动高低空间墙距离",
+        "cohen_d": -0.065
+      },
+      {
+        "feature": "fm_shrink_ratio",
+        "cn_name": "鼓包收口留存比",
+        "cohen_d": -0.0494
+      },
+      {
+        "feature": "fm_gap_norm",
+        "cn_name": "快中线当前开口度",
+        "cohen_d": -0.0445
+      },
+      {
+        "feature": "k_trigger_quality",
+        "cn_name": "触发K线几何质量",
+        "cohen_d": -0.0399
+      },
+      {
+        "feature": "htf_extension_z",
+        "cn_name": "相对MA120乖离透支度",
+        "cohen_d": 0.0369
+      }
+    ],
+    "top_effects_runner_vs_fade": [
+      {
+        "feature": "macro_vol_regime_pct",
+        "cn_name": "250棒波动率历史分位",
+        "cohen_d": -0.0593
+      },
+      {
+        "feature": "htf2_trend_align",
+        "cn_name": "大2级大河顺逆度",
+        "cohen_d": 0.0474
+      },
+      {
+        "feature": "f_slope_norm",
+        "cn_name": "快线一阶速度",
+        "cohen_d": -0.0472
+      },
+      {
+        "feature": "htf1_trend_align",
+        "cn_name": "大1级均线顺逆度",
+        "cohen_d": 0.035
+      },
+      {
+        "feature": "pullback_speed_asym",
+        "cn_name": "推浪vs回调速度不对称比",
+        "cohen_d": 0.0272
+      },
+      {
+        "feature": "k_trigger_quality",
+        "cn_name": "触发K线几何质量",
+        "cohen_d": -0.0259
+      },
+      {
+        "feature": "dist_to_macro_ma_wall_atr",
+        "cn_name": "前方大均线空间墙距离",
+        "cohen_d": 0.0257
+      },
+      {
+        "feature": "dist_to_swing_wall_atr",
+        "cn_name": "前方摆动高低空间墙距离",
+        "cohen_d": -0.0235
+      },
+      {
+        "feature": "htf_extension_z",
+        "cn_name": "相对MA120乖离透支度",
+        "cohen_d": 0.0224
+      },
+      {
+        "feature": "trend_age_log",
+        "cn_name": "趋势存活棒数对数",
+        "cohen_d": 0.019
+      }
+    ],
+    "by_cluster": [
+      {
+        "cluster_id": 0,
+        "n_events": 49371,
+        "p_runner": 0.2274,
+        "p_fade": 0.1185,
+        "p_stop": 0.4266,
+        "runner_vs_stop": {
+          "n": 32286,
+          "n_pos": 11226,
+          "n_neg": 21060,
+          "auc_6d_log": 0.5089,
+          "auc_18d_log": 0.5316,
+          "delta_auc_log": 0.0227,
+          "auc_6d_hgb": 0.5055,
+          "auc_18d_hgb": 0.5285,
+          "delta_auc_hgb": 0.023
+        },
+        "runner_vs_fade": {
+          "n": 17077,
+          "n_pos": 11226,
+          "n_neg": 5851,
+          "auc_6d_log": 0.4987,
+          "auc_18d_log": 0.5208,
+          "delta_auc_log": 0.0221,
+          "auc_6d_hgb": 0.4886,
+          "auc_18d_hgb": 0.5076,
+          "delta_auc_hgb": 0.0189
+        }
+      },
+      {
+        "cluster_id": 1,
+        "n_events": 32778,
+        "p_runner": 0.1609,
+        "p_fade": 0.0985,
+        "p_stop": 0.4005,
+        "runner_vs_stop": {
+          "n": 18401,
+          "n_pos": 5274,
+          "n_neg": 13127,
+          "auc_6d_log": 0.5347,
+          "auc_18d_log": 0.5522,
+          "delta_auc_log": 0.0175,
+          "auc_6d_hgb": 0.5324,
+          "auc_18d_hgb": 0.5412,
+          "delta_auc_hgb": 0.0088
+        },
+        "runner_vs_fade": {
+          "n": 8504,
+          "n_pos": 5274,
+          "n_neg": 3230,
+          "auc_6d_log": 0.5029,
+          "auc_18d_log": 0.5132,
+          "delta_auc_log": 0.0103,
+          "auc_6d_hgb": 0.4963,
+          "auc_18d_hgb": 0.5016,
+          "delta_auc_hgb": 0.0053
+        }
+      },
+      {
+        "cluster_id": 2,
+        "n_events": 37434,
+        "p_runner": 0.2296,
+        "p_fade": 0.1219,
+        "p_stop": 0.4339,
+        "runner_vs_stop": {
+          "n": 24836,
+          "n_pos": 8595,
+          "n_neg": 16241,
+          "auc_6d_log": 0.5098,
+          "auc_18d_log": 0.5285,
+          "delta_auc_log": 0.0187,
+          "auc_6d_hgb": 0.5019,
+          "auc_18d_hgb": 0.5282,
+          "delta_auc_hgb": 0.0262
+        },
+        "runner_vs_fade": {
+          "n": 13159,
+          "n_pos": 8595,
+          "n_neg": 4564,
+          "auc_6d_log": 0.497,
+          "auc_18d_log": 0.516,
+          "delta_auc_log": 0.019,
+          "auc_6d_hgb": 0.4968,
+          "auc_18d_hgb": 0.5029,
+          "delta_auc_hgb": 0.0061
+        }
+      },
+      {
+        "cluster_id": 3,
+        "n_events": 54552,
+        "p_runner": 0.2297,
+        "p_fade": 0.1189,
+        "p_stop": 0.4239,
+        "runner_vs_stop": {
+          "n": 35652,
+          "n_pos": 12528,
+          "n_neg": 23124,
+          "auc_6d_log": 0.5173,
+          "auc_18d_log": 0.5326,
+          "delta_auc_log": 0.0153,
+          "auc_6d_hgb": 0.515,
+          "auc_18d_hgb": 0.5327,
+          "delta_auc_hgb": 0.0178
+        },
+        "runner_vs_fade": {
+          "n": 19014,
+          "n_pos": 12528,
+          "n_neg": 6486,
+          "auc_6d_log": 0.5102,
+          "auc_18d_log": 0.5158,
+          "delta_auc_log": 0.0056,
+          "auc_6d_hgb": 0.5001,
+          "auc_18d_hgb": 0.5141,
+          "delta_auc_hgb": 0.014
+        }
+      },
+      {
+        "cluster_id": 4,
+        "n_events": 78827,
+        "p_runner": 0.2109,
+        "p_fade": 0.1207,
+        "p_stop": 0.4452,
+        "runner_vs_stop": {
+          "n": 51713,
+          "n_pos": 16623,
+          "n_neg": 35090,
+          "auc_6d_log": 0.5117,
+          "auc_18d_log": 0.548,
+          "delta_auc_log": 0.0363,
+          "auc_6d_hgb": 0.5097,
+          "auc_18d_hgb": 0.5451,
+          "delta_auc_hgb": 0.0354
+        },
+        "runner_vs_fade": {
+          "n": 26141,
+          "n_pos": 16623,
+          "n_neg": 9518,
+          "auc_6d_log": 0.4974,
+          "auc_18d_log": 0.5278,
+          "delta_auc_log": 0.0304,
+          "auc_6d_hgb": 0.5,
+          "auc_18d_hgb": 0.5195,
+          "delta_auc_hgb": 0.0195
+        }
+      },
+      {
+        "cluster_id": 5,
+        "n_events": 47291,
+        "p_runner": 0.1658,
+        "p_fade": 0.0988,
+        "p_stop": 0.4263,
+        "runner_vs_stop": {
+          "n": 27999,
+          "n_pos": 7840,
+          "n_neg": 20159,
+          "auc_6d_log": 0.5307,
+          "auc_18d_log": 0.5667,
+          "delta_auc_log": 0.036,
+          "auc_6d_hgb": 0.5206,
+          "auc_18d_hgb": 0.5619,
+          "delta_auc_hgb": 0.0413
+        },
+        "runner_vs_fade": {
+          "n": 12513,
+          "n_pos": 7840,
+          "n_neg": 4673,
+          "auc_6d_log": 0.5001,
+          "auc_18d_log": 0.5182,
+          "delta_auc_log": 0.0181,
+          "auc_6d_hgb": 0.4903,
+          "auc_18d_hgb": 0.5081,
+          "delta_auc_hgb": 0.0178
+        }
+      },
+      {
+        "cluster_id": 6,
+        "n_events": 149469,
+        "p_runner": 0.2069,
+        "p_fade": 0.1172,
+        "p_stop": 0.4335,
+        "runner_vs_stop": {
+          "n": 47864,
+          "n_pos": 15542,
+          "n_neg": 32322,
+          "auc_6d_log": 0.5275,
+          "auc_18d_log": 0.5495,
+          "delta_auc_log": 0.022,
+          "auc_6d_hgb": 0.522,
+          "auc_18d_hgb": 0.5484,
+          "delta_auc_hgb": 0.0265
+        },
+        "runner_vs_fade": {
+          "n": 48444,
+          "n_pos": 30927,
+          "n_neg": 17517,
+          "auc_6d_log": 0.5107,
+          "auc_18d_log": 0.5305,
+          "delta_auc_log": 0.0198,
+          "auc_6d_hgb": 0.508,
+          "auc_18d_hgb": 0.5258,
+          "delta_auc_hgb": 0.0178
+        }
+      }
+    ]
+  },
+  "mt4": {
+    "pool": "mt4",
+    "n_events": 26418,
+    "counts": {
+      "n_runner": 4364,
+      "n_fade": 2811,
+      "n_stop": 10917
+    },
+    "overall_runner_vs_stop": {
+      "n": 15281,
+      "n_pos": 4364,
+      "n_neg": 10917,
+      "auc_6d_log": 0.541,
+      "auc_18d_log": 0.5756,
+      "delta_auc_log": 0.0346,
+      "auc_6d_hgb": 0.5409,
+      "auc_18d_hgb": 0.5721,
+      "delta_auc_hgb": 0.0312
+    },
+    "overall_runner_vs_fade": {
+      "n": 7175,
+      "n_pos": 4364,
+      "n_neg": 2811,
+      "auc_6d_log": 0.4944,
+      "auc_18d_log": 0.5206,
+      "delta_auc_log": 0.0263,
+      "auc_6d_hgb": 0.4985,
+      "auc_18d_hgb": 0.5151,
+      "delta_auc_hgb": 0.0166
+    },
+    "top_effects_runner_vs_stop": [
+      {
+        "feature": "macro_vol_regime_pct",
+        "cn_name": "250棒波动率历史分位",
+        "cohen_d": -0.1828
+      },
+      {
+        "feature": "f_slope_norm",
+        "cn_name": "快线一阶速度",
+        "cohen_d": -0.1471
+      },
+      {
+        "feature": "cum_excursion_atr",
+        "cn_name": "累计推进透支幅度",
+        "cohen_d": -0.1223
+      },
+      {
+        "feature": "dist_to_swing_wall_atr",
+        "cn_name": "前方摆动高低空间墙距离",
+        "cohen_d": -0.112
+      },
+      {
+        "feature": "k_trigger_quality",
+        "cn_name": "触发K线几何质量",
+        "cohen_d": -0.087
+      },
+      {
+        "feature": "fm_gap_norm",
+        "cn_name": "快中线当前开口度",
+        "cohen_d": -0.0829
+      },
+      {
+        "feature": "pullback_speed_asym",
+        "cn_name": "推浪vs回调速度不对称比",
+        "cohen_d": 0.0732
+      },
+      {
+        "feature": "fm_shrink_ratio",
+        "cn_name": "鼓包收口留存比",
+        "cohen_d": -0.0642
+      },
+      {
+        "feature": "htf_extension_z",
+        "cn_name": "相对MA120乖离透支度",
+        "cohen_d": -0.0625
+      },
+      {
+        "feature": "htf2_trend_align",
+        "cn_name": "大2级大河顺逆度",
+        "cohen_d": 0.0451
+      }
+    ],
+    "top_effects_runner_vs_fade": [
+      {
+        "feature": "macro_vol_regime_pct",
+        "cn_name": "250棒波动率历史分位",
+        "cohen_d": -0.1062
+      },
+      {
+        "feature": "htf2_trend_align",
+        "cn_name": "大2级大河顺逆度",
+        "cohen_d": 0.0545
+      },
+      {
+        "feature": "f_slope_norm",
+        "cn_name": "快线一阶速度",
+        "cohen_d": -0.0503
+      },
+      {
+        "feature": "dist_to_macro_ma_wall_atr",
+        "cn_name": "前方大均线空间墙距离",
+        "cohen_d": 0.0449
+      },
+      {
+        "feature": "fm_gap_norm",
+        "cn_name": "快中线当前开口度",
+        "cohen_d": -0.0395
+      },
+      {
+        "feature": "htf1_trend_align",
+        "cn_name": "大1级均线顺逆度",
+        "cohen_d": 0.0358
+      },
+      {
+        "feature": "f_curv_norm",
+        "cn_name": "快线圆弧拐头加速度",
+        "cohen_d": -0.0331
+      },
+      {
+        "feature": "cum_excursion_atr",
+        "cn_name": "累计推进透支幅度",
+        "cohen_d": -0.0325
+      },
+      {
+        "feature": "pullback_depth_ratio",
+        "cn_name": "本次回调占前推浪深度",
+        "cohen_d": -0.0292
+      },
+      {
+        "feature": "fm_shrink_ratio",
+        "cn_name": "鼓包收口留存比",
+        "cohen_d": -0.0257
+      }
+    ],
+    "by_cluster": [
+      {
+        "cluster_id": 0,
+        "n_events": 2980,
+        "p_runner": 0.1819,
+        "p_fade": 0.1134,
+        "p_stop": 0.3943,
+        "runner_vs_stop": {
+          "n": 1717,
+          "n_pos": 542,
+          "n_neg": 1175,
+          "auc_6d_log": 0.4999,
+          "auc_18d_log": 0.5504,
+          "delta_auc_log": 0.0505,
+          "auc_6d_hgb": 0.5111,
+          "auc_18d_hgb": 0.521,
+          "delta_auc_hgb": 0.0099
+        },
+        "runner_vs_fade": {
+          "n": 880,
+          "n_pos": 542,
+          "n_neg": 338,
+          "auc_6d_log": 0.4858,
+          "auc_18d_log": 0.4894,
+          "delta_auc_log": 0.0035,
+          "auc_6d_hgb": 0.4975,
+          "auc_18d_hgb": 0.4787,
+          "delta_auc_hgb": -0.0187
+        }
+      },
+      {
+        "cluster_id": 1,
+        "n_events": 1796,
+        "p_runner": 0.0874,
+        "p_fade": 0.0657,
+        "p_stop": 0.3886,
+        "runner_vs_stop": {
+          "n": 855,
+          "n_pos": 157,
+          "n_neg": 698,
+          "auc_6d_log": 0.5761,
+          "auc_18d_log": 0.5968,
+          "delta_auc_log": 0.0207,
+          "auc_6d_hgb": 0.5588,
+          "auc_18d_hgb": 0.5877,
+          "delta_auc_hgb": 0.0289
+        },
+        "runner_vs_fade": {
+          "n": 275,
+          "n_pos": 157,
+          "n_neg": 118,
+          "auc_6d_log": 0.418,
+          "auc_18d_log": 0.4481,
+          "delta_auc_log": 0.0302,
+          "auc_6d_hgb": 0.4149,
+          "auc_18d_hgb": 0.4008,
+          "delta_auc_hgb": -0.0141
+        }
+      },
+      {
+        "cluster_id": 2,
+        "n_events": 2299,
+        "p_runner": 0.1609,
+        "p_fade": 0.1061,
+        "p_stop": 0.4672,
+        "runner_vs_stop": {
+          "n": 1444,
+          "n_pos": 370,
+          "n_neg": 1074,
+          "auc_6d_log": 0.4809,
+          "auc_18d_log": 0.5101,
+          "delta_auc_log": 0.0291,
+          "auc_6d_hgb": 0.5143,
+          "auc_18d_hgb": 0.5175,
+          "delta_auc_hgb": 0.0031
+        },
+        "runner_vs_fade": {
+          "n": 614,
+          "n_pos": 370,
+          "n_neg": 244,
+          "auc_6d_log": 0.4376,
+          "auc_18d_log": 0.495,
+          "delta_auc_log": 0.0575,
+          "auc_6d_hgb": 0.4951,
+          "auc_18d_hgb": 0.5164,
+          "delta_auc_hgb": 0.0213
+        }
+      },
+      {
+        "cluster_id": 3,
+        "n_events": 3135,
+        "p_runner": 0.1898,
+        "p_fade": 0.104,
+        "p_stop": 0.3946,
+        "runner_vs_stop": {
+          "n": 1832,
+          "n_pos": 595,
+          "n_neg": 1237,
+          "auc_6d_log": 0.5352,
+          "auc_18d_log": 0.543,
+          "delta_auc_log": 0.0078,
+          "auc_6d_hgb": 0.5152,
+          "auc_18d_hgb": 0.558,
+          "delta_auc_hgb": 0.0429
+        },
+        "runner_vs_fade": {
+          "n": 921,
+          "n_pos": 595,
+          "n_neg": 326,
+          "auc_6d_log": 0.5077,
+          "auc_18d_log": 0.5041,
+          "delta_auc_log": -0.0036,
+          "auc_6d_hgb": 0.4906,
+          "auc_18d_hgb": 0.4722,
+          "delta_auc_hgb": -0.0183
+        }
+      },
+      {
+        "cluster_id": 4,
+        "n_events": 4653,
+        "p_runner": 0.1743,
+        "p_fade": 0.1216,
+        "p_stop": 0.4311,
+        "runner_vs_stop": {
+          "n": 2817,
+          "n_pos": 811,
+          "n_neg": 2006,
+          "auc_6d_log": 0.5161,
+          "auc_18d_log": 0.5703,
+          "delta_auc_log": 0.0542,
+          "auc_6d_hgb": 0.5351,
+          "auc_18d_hgb": 0.5627,
+          "delta_auc_hgb": 0.0276
+        },
+        "runner_vs_fade": {
+          "n": 1377,
+          "n_pos": 811,
+          "n_neg": 566,
+          "auc_6d_log": 0.4875,
+          "auc_18d_log": 0.5352,
+          "delta_auc_log": 0.0477,
+          "auc_6d_hgb": 0.5261,
+          "auc_18d_hgb": 0.5322,
+          "delta_auc_hgb": 0.006
+        }
+      },
+      {
+        "cluster_id": 5,
+        "n_events": 2723,
+        "p_runner": 0.1436,
+        "p_fade": 0.0925,
+        "p_stop": 0.401,
+        "runner_vs_stop": {
+          "n": 1483,
+          "n_pos": 391,
+          "n_neg": 1092,
+          "auc_6d_log": 0.5479,
+          "auc_18d_log": 0.5891,
+          "delta_auc_log": 0.0412,
+          "auc_6d_hgb": 0.4979,
+          "auc_18d_hgb": 0.5641,
+          "delta_auc_hgb": 0.0662
+        },
+        "runner_vs_fade": {
+          "n": 643,
+          "n_pos": 391,
+          "n_neg": 252,
+          "auc_6d_log": 0.4408,
+          "auc_18d_log": 0.4612,
+          "delta_auc_log": 0.0205,
+          "auc_6d_hgb": 0.434,
+          "auc_18d_hgb": 0.4167,
+          "delta_auc_hgb": -0.0173
+        }
+      },
+      {
+        "cluster_id": 6,
+        "n_events": 8832,
+        "p_runner": 0.1696,
+        "p_fade": 0.1095,
+        "p_stop": 0.4116,
+        "runner_vs_stop": {
+          "n": 5133,
+          "n_pos": 1498,
+          "n_neg": 3635,
+          "auc_6d_log": 0.5373,
+          "auc_18d_log": 0.5582,
+          "delta_auc_log": 0.0209,
+          "auc_6d_hgb": 0.5377,
+          "auc_18d_hgb": 0.5658,
+          "delta_auc_hgb": 0.0281
+        },
+        "runner_vs_fade": {
+          "n": 2465,
+          "n_pos": 1498,
+          "n_neg": 967,
+          "auc_6d_log": 0.5012,
+          "auc_18d_log": 0.534,
+          "delta_auc_log": 0.0328,
+          "auc_6d_hgb": 0.5312,
+          "auc_18d_hgb": 0.5376,
+          "delta_auc_hgb": 0.0064
+        }
+      }
+    ]
+  }
+}
