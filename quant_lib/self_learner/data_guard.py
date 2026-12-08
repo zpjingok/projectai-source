@@ -1495,24 +1495,42 @@ def _parse_domestic_cutoff_close_ts(data_cutoff: str | int) -> int:
     return ts_val
 
 
-def aggregate_1m_df_to_session_bars(df_1m: pd.DataFrame, tf_minutes: int) -> pd.DataFrame:
-    """Aggregate UTC-nanosecond `1m` OHLC DataFrame into true equal-trading-minute session bars.
+def aggregate_intraday_df_to_session_bars(
+    df_sub: pd.DataFrame,
+    tf_minutes: int,
+    *,
+    sub_minutes: int = 1,
+) -> pd.DataFrame:
+    """Aggregate UTC-nanosecond/second intraday (`1m` or `5m`) OHLC DataFrame into equal-trading-minute session bars.
 
     Bit-for-bit identical bucketing rule to `data-collection-route/tianqin/pro_build_session_bars.py`:
-    splits trading days when adjacent 1m gap >= 4h (14400s) and previous bar is in Shanghai day
-    session [08:00, 16:00], then groups every `tf_minutes` consecutive 1m bars within each trading day.
-    Returns columns: `datetime` (UTC ns), `open_ts` (UTC s), `close_ts` (UTC s), `bar_minutes`,
+    splits trading days when adjacent bar gap >= 4h (14400s) and previous bar is in Shanghai day
+    session [08:00, 16:00], then groups every `tf_minutes // sub_minutes` consecutive bars within
+    each trading day. Because all domestic trading sub-sessions (:00/:15/:30) are exact multiples
+    of 5 minutes, `sub_minutes=5` produces exact equal-minute `10m/30m/60m/120m/240m` session bars
+    when early or financial contracts lack `1m.parquet`.
+    Returns columns: `datetime` (raw first), `open_ts` (UTC s), `close_ts` (UTC s), `bar_minutes`,
     `open`, `high`, `low`, `close`.
     """
     m = int(tf_minutes)
-    if m <= 1:
-        raise ValueError(f"tf_minutes must be > 1, got {m}")
-    if df_1m.empty:
+    sm = int(sub_minutes)
+    if sm <= 0 or m <= sm or (m % sm) != 0:
+        raise ValueError(f"tf_minutes={m} must be an exact multiple strictly greater than sub_minutes={sm}")
+    bars_per_bucket = m // sm
+    sub_sec = sm * 60
+    if df_sub.empty:
         return pd.DataFrame(columns=["datetime", "open_ts", "close_ts", "bar_minutes", "open", "high", "low", "close"])
 
-    work = df_1m.sort_values("datetime").drop_duplicates(subset=["datetime"], keep="last").reset_index(drop=True)
-    dt_ns = work["datetime"].to_numpy(dtype=np.int64)
-    sec = dt_ns // 1_000_000_000
+    work = df_sub.sort_values("datetime").drop_duplicates(subset=["datetime"], keep="last").reset_index(drop=True)
+    dt_raw = work["datetime"].to_numpy(dtype=np.int64)
+    if abs(int(dt_raw[0])) >= 10**15:
+        sec = dt_raw // 1_000_000_000
+    elif abs(int(dt_raw[0])) >= 10**12:
+        sec = dt_raw // 1_000_000
+    elif abs(int(dt_raw[0])) >= 10**10:
+        sec = dt_raw // 1_000
+    else:
+        sec = dt_raw
     bj_sec = sec + SHANGHAI_UTC_OFFSET_SEC
     bj_mod_min = (bj_sec % 86400) // 60
 
@@ -1530,26 +1548,32 @@ def aggregate_1m_df_to_session_bars(df_1m: pd.DataFrame, tf_minutes: int) -> pd.
         day_starts[cum] = cum
     day_offsets = np.maximum.accumulate(day_starts)
     intra_idx = np.arange(len(session_ids), dtype=np.int64) - day_offsets
-    group_key = session_ids * 100000 + (intra_idx // m)
+    group_key = session_ids * 100000 + (intra_idx // bars_per_bucket)
 
     agg = (
-        work.assign(_g=group_key)
+        work.assign(_g=group_key, _sec=sec)
         .groupby("_g", sort=True)
         .agg(
             datetime=("datetime", "first"),
-            last_bar_ns=("datetime", "last"),
+            first_sec=("_sec", "first"),
+            last_sec=("_sec", "last"),
             open=("open", "first"),
             high=("high", "max"),
             low=("low", "min"),
             close=("close", "last"),
-            bar_minutes=("datetime", "count"),
+            n_sub=("datetime", "count"),
         )
         .reset_index(drop=True)
     )
-    agg["open_ts"] = (agg["datetime"] // 1_000_000_000).astype("int64")
-    agg["close_ts"] = ((agg["last_bar_ns"] // 1_000_000_000) + 60).astype("int64")
-    agg["bar_minutes"] = agg["bar_minutes"].astype("int32")
+    agg["open_ts"] = agg["first_sec"].astype("int64")
+    agg["close_ts"] = (agg["last_sec"] + sub_sec).astype("int64")
+    agg["bar_minutes"] = (agg["n_sub"] * sm).astype("int32")
     return agg[["datetime", "open_ts", "close_ts", "bar_minutes", "open", "high", "low", "close"]]
+
+
+def aggregate_1m_df_to_session_bars(df_1m: pd.DataFrame, tf_minutes: int) -> pd.DataFrame:
+    """Aggregate UTC-nanosecond `1m` OHLC DataFrame into true equal-trading-minute session bars."""
+    return aggregate_intraday_df_to_session_bars(df_1m, tf_minutes, sub_minutes=1)
 
 
 def resolve_tq_archive_parquet_path(

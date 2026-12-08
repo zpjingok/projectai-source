@@ -28,4 +28,4 @@ Strict design invariants:
 """
 from __future__ import annotations
 
-__version__ = "5.8.6"
+__version__ = "5.9.3"

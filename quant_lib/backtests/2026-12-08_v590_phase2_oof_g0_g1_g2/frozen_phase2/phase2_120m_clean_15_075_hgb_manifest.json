@@ -1,0 +1,81 @@
+{
+  "manifest": {
+    "schema": "self_learner_v5_9_0_frozen_phase2_bundle",
+    "version": "5.9.0",
+    "parent_entry_manifest_sha256": "eb5386544066a97a4c4b8cdf0a7a1bf744a0a811204c2fcb39b68f0fc0ccf72e",
+    "phase1_manifest_sha256": "eb5386544066a97a4c4b8cdf0a7a1bf744a0a811204c2fcb39b68f0fc0ccf72e",
+    "phase1_bundle_sha256": "fc7983437aea2cc2b9b0a621afb1d2b80f2c282c0b42c6b9bca58fbfd2f02b80",
+    "timeframe": "120m",
+    "barrier": {
+      "name": "clean_15_075",
+      "tp_mult": 1.5,
+      "sl_mult": 0.75,
+      "is_primary": true
+    },
+    "eval_horizon": 8,
+    "entry_mode": "signal_close",
+    "train_oof_start_year": 2020,
+    "train_oof_end_year": 2024,
+    "max_train_close_ts": 1735658100,
+    "data_cutoff": "2024-12-31 23:59:59",
+    "selected_family": "parametric",
+    "exit_policy_spec": {
+      "family": "parametric",
+      "n_free_params": 5,
+      "params": {
+        "stall_min_step": 2,
+        "stall_mfe_cap_r": 0.35,
+        "stall_sl_r": -0.55,
+        "be_trigger_mfe_r": 0.0,
+        "be_lock_offset_r": 0.08,
+        "tp_cap_r": 8.0,
+        "trail_drawback_r": 2.5,
+        "max_hold_bars": 16
+      }
+    },
+    "portfolio_risk_config": {
+      "name": "phase2_sector2_pair1_r50bps",
+      "enforce_concurrency_caps": true,
+      "max_positions_per_symbol": 1,
+      "max_pair_risk_units": 1.0,
+      "max_sector_risk_units": 2.0,
+      "min_allocatable_unit": 0.25,
+      "risk_per_unit_pct": 0.005,
+      "correlated_pairs": [
+        [
+          "SHFE.ag",
+          "SHFE.au"
+        ],
+        [
+          "SHFE.hc",
+          "SHFE.rb"
+        ],
+        [
+          "CFFEX.IC",
+          "CFFEX.IF"
+        ],
+        [
+          "CZCE.OI",
+          "DCE.p"
+        ]
+      ],
+      "day_shift_seconds": -14400,
+      "trading_days_per_year": 244.0
+    },
+    "path_feature_names": [
+      "bars_held_norm",
+      "mfe_r_so_far",
+      "mae_r_so_far",
+      "cur_ret_r",
+      "giveback_from_mfe_r",
+      "giveback_ratio",
+      "signed_wick_against_k",
+      "body_momentum_k",
+      "vol_expansion_ratio_k"
+    ],
+    "stop_side_clamp_buffer_r": 0.01,
+    "bundle_file": "phase2_120m_clean_15_075_hgb_bundle.joblib",
+    "bundle_sha256": "c8045c7a6ddfce0776a97f0decc93ba205ee8181af91cf733bbf4a47e2159e49"
+  },
+  "manifest_sha256": "f28ab3ccb384c3f9a12c68e214455b8f5ff82b242afd8682ea00cbcc887ee3bd"
+}

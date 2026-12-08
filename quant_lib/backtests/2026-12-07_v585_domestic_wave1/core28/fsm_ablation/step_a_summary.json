@@ -1,0 +1,59 @@
+{
+  "schema": "self_learner_v5_8_step_a_summary",
+  "validation_scheme": "pullback_fsm_ablation",
+  "trial_ledger": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v585_domestic_wave1/core28/core28_wave1_ledger.jsonl",
+  "market_pool": "domestic_tq_archive",
+  "panel_balance_mode": "archive_v2",
+  "train_start_year": 2016,
+  "train_end_year": 2024,
+  "train_symbols": [
+    "CFFEX.IC",
+    "CFFEX.IF",
+    "CFFEX.T",
+    "CZCE.CF",
+    "CZCE.FG",
+    "CZCE.MA",
+    "CZCE.OI",
+    "CZCE.SA",
+    "CZCE.SR",
+    "CZCE.TA",
+    "DCE.c",
+    "DCE.eg",
+    "DCE.i",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.m",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ag",
+    "SHFE.al",
+    "SHFE.au",
+    "SHFE.cu",
+    "SHFE.hc",
+    "SHFE.ni",
+    "SHFE.rb",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "data_cutoff": "2024-12-31 23:59:59",
+  "warmup_bars": 700,
+  "backends": [
+    "hgb"
+  ],
+  "runs": {
+    "60m__clean_15_075": {
+      "mode": "pullback_fsm_ablation",
+      "by_backend": {
+        "hgb": {
+          "delta_bs_dir_m0_to_m2": 0.00022077330380695925,
+          "delta_bs_dir_m1_to_m2": -3.058245319731423e-05,
+          "delta_bs_move_m0_to_m2": -1.1618979570145183e-05,
+          "delta_bs_move_m1_to_m2": -4.608635762216873e-07,
+          "delta_net_1t_per_opp_m0_to_m2": 0.003544164124232026,
+          "delta_net_1t_per_opp_m1_to_m2": 0.006824628479512566
+        }
+      }
+    }
+  }
+}

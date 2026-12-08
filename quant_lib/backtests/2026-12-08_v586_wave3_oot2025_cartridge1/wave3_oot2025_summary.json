@@ -1,0 +1,1385 @@
+{
+  "schema": "wave3_oot2025_cartridge1_summary",
+  "generated_utc": "2026-12-08T02:56:29Z",
+  "git_head_verified": "9d4646ad",
+  "data_cutoff": "2025-12-31 23:59:59",
+  "cartridge_ledger": {
+    "domestic_oot_2025_used": 1,
+    "domestic_oot_2025_budget": 3,
+    "domestic_vault_2026_used": 0,
+    "domestic_vault_2026_budget": 1,
+    "mt4_oot_2025_used": 0,
+    "mt4_oot_2025_budget": 2,
+    "mt4_vault_2026_used": 0,
+    "mt4_vault_2026_budget": 1
+  },
+  "vault_guard_audit": {
+    "violations": 0,
+    "files": {
+      "core28_index_2025": {
+        "data_cutoff": "2025-12-31 23:59:59",
+        "max_decision_close_ts": 1766710800,
+        "max_actual_exit_ts": 1766756700,
+        "eval_max_ts": 1767225600,
+        "eval_end_date": null,
+        "zero_2026_contact": true
+      },
+      "core28_contracts_2025": {
+        "data_cutoff": "2025-12-31 23:59:59",
+        "max_decision_close_ts": 0,
+        "max_actual_exit_ts": 0,
+        "eval_max_ts": null,
+        "eval_end_date": "2025-12-31",
+        "zero_2026_contact": true
+      },
+      "holdout6_2025": {
+        "data_cutoff": "2025-12-31 23:59:59",
+        "max_decision_close_ts": 1766588400,
+        "max_actual_exit_ts": 1766661300,
+        "eval_max_ts": null,
+        "eval_end_date": null,
+        "zero_2026_contact": true
+      },
+      "probes3_2025": {
+        "data_cutoff": "2025-12-31 23:59:59",
+        "max_decision_close_ts": 1765538100,
+        "max_actual_exit_ts": 1765797300,
+        "eval_max_ts": null,
+        "eval_end_date": null,
+        "zero_2026_contact": true
+      }
+    }
+  },
+  "frozen_candidate": {
+    "manifest_path": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/domestic/core28/step_a_main/120m/clean_15_075/step_a_120m_clean_15_075_hgb_manifest.json",
+    "manifest_sha256": "eb5386544066a97a4c4b8cdf0a7a1bf744a0a811204c2fcb39b68f0fc0ccf72e",
+    "bundle_sha256": "fc7983437aea2cc2b9b0a621afb1d2b80f2c282c0b42c6b9bca58fbfd2f02b80",
+    "timeframe": "120m",
+    "barrier": "clean_15_075",
+    "backend": "hgb",
+    "train_span": "2016-2024",
+    "max_train_close_ts": 1735658100,
+    "n_kept_features": 72,
+    "tau_abs_a": 0.0,
+    "tau_diff_a": 0.23110843896709576,
+    "eval_horizon": 8,
+    "entry_mode": "signal_close"
+  },
+  "independent_audit": {
+    "subagent_conversation_id": "0b93abc9-0530-43c0-bad8-42adf527c18f",
+    "verdict": "PASS",
+    "core_v1_tests": "17/17 OK (FROZEN.sha256 11/11 OK)",
+    "self_learner_selftest": "47/47 OK (306.49s)",
+    "streaming_equiv_shfe_au": {
+      "bars": 300,
+      "max_abs_diff": 1.388e-17,
+      "signal_mismatches": 0,
+      "nonzero_signals": 1
+    },
+    "streaming_equiv_dce_m": {
+      "bars": 300,
+      "max_abs_diff": 2.776e-17,
+      "signal_mismatches": 0,
+      "nonzero_signals": 5
+    },
+    "feature_count_note": "冻结清单与二进制包保留特征精确均为 72 维（140 维原始 A..E 共线性剔除后留 72 维，零 F1 回踩特征；签发令正文写 73 维系人工目测多计 1 维，双 SHA-256 指纹完全一致）。"
+  },
+  "run_meta": {
+    "schema": "wave3_oot2025_cartridge1_run_meta",
+    "data_cutoff": "2025-12-31 23:59:59",
+    "frozen_manifest": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/domestic/core28/step_a_main/120m/clean_15_075/step_a_120m_clean_15_075_hgb_manifest.json",
+    "cartridge_slot": "domestic_oot_2025_1_of_3",
+    "vault_2026_touched": false,
+    "steps": [
+      {
+        "name": "2A_core28_index_2025",
+        "returncode": 0,
+        "elapsed_sec": 38.87,
+        "cumulative_peak_child_rss_mb": 361.27,
+        "cmd": [
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/.venv/bin/python3",
+          "-m",
+          "quant_lib.self_learner.pipeline",
+          "--mode",
+          "step_b_oot_frozen",
+          "--eval-year",
+          "2025",
+          "--frozen-manifest",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/domestic/core28/step_a_main/120m/clean_15_075/step_a_120m_clean_15_075_hgb_manifest.json",
+          "--tq-archive-dir",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/tq-pro-archive",
+          "--archive-source",
+          "auto",
+          "--warmup-bars",
+          "600",
+          "--n-perms",
+          "1000",
+          "--data-cutoff",
+          "2025-12-31 23:59:59",
+          "--out-dir",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-08_v586_wave3_oot2025_cartridge1/core28_index_2025"
+        ]
+      },
+      {
+        "name": "2B_core28_contracts_2025",
+        "returncode": 0,
+        "elapsed_sec": 72.2,
+        "cumulative_peak_child_rss_mb": 361.27,
+        "cmd": [
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/.venv/bin/python3",
+          "-m",
+          "quant_lib.self_learner.pipeline",
+          "--mode",
+          "contract_audit",
+          "--frozen-manifest",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/domestic/core28/step_a_main/120m/clean_15_075/step_a_120m_clean_15_075_hgb_manifest.json",
+          "--tq-archive-dir",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/tq-pro-archive",
+          "--eval-start-date",
+          "2025-01-01",
+          "--eval-end-date",
+          "2025-12-31",
+          "--index-ref-report",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-08_v586_wave3_oot2025_cartridge1/core28_index_2025/step_b_2025_120m_clean_15_075_exam.json",
+          "--allow-2025-oot",
+          "--data-cutoff",
+          "2025-12-31 23:59:59",
+          "--out-dir",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-08_v586_wave3_oot2025_cartridge1/core28_contracts_2025"
+        ]
+      },
+      {
+        "name": "2C1_holdout6_2025",
+        "returncode": 0,
+        "elapsed_sec": 6.17,
+        "cumulative_peak_child_rss_mb": 361.27,
+        "cmd": [
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/.venv/bin/python3",
+          "-m",
+          "quant_lib.self_learner.pipeline",
+          "--mode",
+          "zero_shot_oob",
+          "--frozen-manifest",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/domestic/core28/step_a_main/120m/clean_15_075/step_a_120m_clean_15_075_hgb_manifest.json",
+          "--tq-archive-dir",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/tq-pro-archive",
+          "--eval-preset",
+          "holdout_6",
+          "--train-start-year",
+          "2025",
+          "--train-end-year",
+          "2025",
+          "--eval-start-date",
+          "2025-01-01",
+          "--eval-end-date",
+          "2025-12-31",
+          "--warmup-bars",
+          "600",
+          "--n-perms",
+          "500",
+          "--data-cutoff",
+          "2025-12-31 23:59:59",
+          "--out-dir",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-08_v586_wave3_oot2025_cartridge1/holdout6_2025"
+        ]
+      },
+      {
+        "name": "2C2_probes3_2025",
+        "returncode": 0,
+        "elapsed_sec": 3.82,
+        "cumulative_peak_child_rss_mb": 361.27,
+        "cmd": [
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/.venv/bin/python3",
+          "-m",
+          "quant_lib.self_learner.pipeline",
+          "--mode",
+          "zero_shot_oob",
+          "--frozen-manifest",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/domestic/core28/step_a_main/120m/clean_15_075/step_a_120m_clean_15_075_hgb_manifest.json",
+          "--tq-archive-dir",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/market-data/tq-pro-archive",
+          "--eval-preset",
+          "probes_3",
+          "--train-start-year",
+          "2025",
+          "--train-end-year",
+          "2025",
+          "--eval-start-date",
+          "2025-01-01",
+          "--eval-end-date",
+          "2025-12-31",
+          "--warmup-bars",
+          "600",
+          "--n-perms",
+          "500",
+          "--data-cutoff",
+          "2025-12-31 23:59:59",
+          "--out-dir",
+          "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-08_v586_wave3_oot2025_cartridge1/probes3_2025"
+        ]
+      }
+    ],
+    "total_elapsed_sec": 121.07
+  },
+  "stage1_2016_2024_reference": {
+    "core28_index": {
+      "label": "Dom_120m_clean_15_075",
+      "timeframe": "120m",
+      "barrier": "clean_15_075",
+      "backend": "hgb",
+      "train_span": "2016-2024",
+      "data_cutoff": "2024-12-31 23:59:59",
+      "n_folds": 5,
+      "n_clusters": 713,
+      "n_matured": 953,
+      "coverage": 0.009098112595110123,
+      "cluster_wr_1t": 0.43478260869565216,
+      "cluster_wr_ci95": [
+        0.3988409682558212,
+        0.47142323193009145
+      ],
+      "cluster_exp_1t": 0.11432580979231599,
+      "cluster_exp_2t": 0.09083347744884396,
+      "cluster_ex_top5": -0.008469009955839194,
+      "next_open_exp_1t": 0.11015882502801158,
+      "next_open_ret": 0.9635516706868367,
+      "boot_p_gt_0": 0.998,
+      "boot_ci95_low": 0.0583084414050992,
+      "boot_ci95_high": 0.23120786621928743,
+      "sym_all_mean": 0.13832632724451335,
+      "sym_median": null,
+      "ex_top2_mean": 0.10486845965814963,
+      "pos_symbols": 21,
+      "total_symbols": 28,
+      "pos_years": 5,
+      "total_years": 5,
+      "by_year": {
+        "2020": 0.26063343942345096,
+        "2021": 0.03992763465041738,
+        "2022": 0.19509814645929435,
+        "2023": 0.12523512468647516,
+        "2024": 0.09787282314835621
+      },
+      "ma60_fixed10_all_mean": 0.03438039268722411,
+      "ma60_fixed10_n_sig": 10744,
+      "ma60_matched_all_mean": -0.5020426578873315,
+      "ma60_matched_ft_mean": -0.2490497749101084,
+      "ma60_matched_n_sig": 1018,
+      "track_a_all_mean": 0.13832632724451335,
+      "track_a_ft_mean": 0.1427148694655747,
+      "daily_bucketing_audit": {
+        "day_shift_seconds": -14400,
+        "n_days_before_merge": 1210,
+        "n_days_after_merge": 1209,
+        "n_micro_days_merged": 1,
+        "total_opportunities_preserved": 104747,
+        "zero_opportunities_dropped": true
+      },
+      "daily_net_std": 0.01799669069965125,
+      "daily_ex_matched_std": 0.05118899155429635,
+      "manifest_path": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/domestic/core28/step_a_main/120m/clean_15_075/step_a_120m_clean_15_075_hgb_manifest.json",
+      "manifest_sha256": "eb5386544066a97a4c4b8cdf0a7a1bf744a0a811204c2fcb39b68f0fc0ccf72e",
+      "bundle_sha256": "fc7983437aea2cc2b9b0a621afb1d2b80f2c282c0b42c6b9bca58fbfd2f02b80"
+    },
+    "core28_contracts_oof": {
+      "label": "120m clean_15_075",
+      "timeframe": "120m",
+      "barrier": "clean_15_075",
+      "evaluation_mode": "strict_oof_fold_bundles",
+      "eval_span": "2020-01-01..2024-12-31",
+      "evaluated_segments": 749,
+      "total_segments": 781,
+      "missing_contract_dirs": 26,
+      "oof_bars_scored": 101104,
+      "oof_bars_skipped": 0,
+      "n_clusters": 690,
+      "n_matured": 931,
+      "cluster_wr_1t": 0.427536231884058,
+      "cluster_exp_1t": 0.08954483879423594,
+      "cluster_exp_2t": 0.06654344016373988,
+      "cluster_ex_top5": -0.027617784078737547,
+      "index_ref_exp_1t": 0.11432580979231599,
+      "index_ref_wr_1t": 0.43478260869565216,
+      "retention": 0.7832425500147595,
+      "wr_decay": 0.00724637681159418,
+      "passes_gate": true,
+      "v585_insample_exp_1t": 0.08612238690946133,
+      "v585_insample_ret": 0.7533065986229275
+    },
+    "holdout_6": {
+      "label": "120m clean_15_075 (W1)",
+      "timeframe": "120m",
+      "backend": "hgb",
+      "n_clusters": 38,
+      "n_matured": 39,
+      "coverage": 0.018292682926829267,
+      "shrink_vs_ma60": 0.10275854483056998,
+      "cluster_wr_1t": 0.5,
+      "cluster_exp_1t": 0.21313339618410695,
+      "cluster_exp_2t": 0.18286689730383152,
+      "cluster_ex_top5": 0.09415571964964586,
+      "sym_all_mean": 0.11908257020739663,
+      "ma60_all_mean": -0.14507131506600532,
+      "pos_symbols": 3,
+      "total_symbols": 6,
+      "per_symbol": {
+        "CFFEX.IM": 0.18669001658019616,
+        "CFFEX.TL": 0.1070444206456632,
+        "CZCE.SH": 0.0,
+        "GFEX.lc": 0.0,
+        "SHFE.ao": 0.8257317266269928,
+        "SHFE.br": -0.22046861573309984
+      }
+    },
+    "probes_3": {
+      "label": "120m clean_15_075 (W1)",
+      "timeframe": "120m",
+      "backend": "hgb",
+      "n_clusters": 65,
+      "n_matured": 67,
+      "coverage": 0.009708737864077669,
+      "shrink_vs_ma60": 0.07115405451853216,
+      "cluster_wr_1t": 0.4,
+      "cluster_exp_1t": 0.11011967533917574,
+      "cluster_exp_2t": 0.08583563929823201,
+      "cluster_ex_top5": -0.025566802316132852,
+      "sym_all_mean": 0.25892623640471657,
+      "ma60_all_mean": 0.11277446414243557,
+      "pos_symbols": 2,
+      "total_symbols": 3,
+      "per_symbol": {
+        "CZCE.AP": 0.15053235389806108,
+        "CZCE.CJ": 0.41269038548179965,
+        "DCE.jd": -0.16277258630280939
+      }
+    }
+  },
+  "core28_index_2025": {
+    "subbar_5m_available_symbols": 28,
+    "n_eligible_opportunities": 21001,
+    "signal_coverage_rate": 0.008904337888671968,
+    "n_clusters": 145,
+    "cluster_wr_1t": 0.41379310344827586,
+    "cluster_wr_ci95": [
+      0.3368636608653136,
+      0.4951723847493903
+    ],
+    "cluster_e1t": 0.043947855847872364,
+    "cluster_e2t": 0.022653902675345557,
+    "cluster_ex_top5": -0.08732873445658167,
+    "matured_events": {
+      "n_matured_filled_events": 187,
+      "n_unique_clusters": 145,
+      "net_win_rate_1t": 0.39037433155080214,
+      "net_win_rate_2t": 0.39037433155080214,
+      "net_win_rate_1t_lcb95": 0.35172413793103446,
+      "avg_win_1t_sigma": 1.604431357567227,
+      "avg_loss_1t_sigma": 0.8479735594680003,
+      "payoff_ratio_1t": 1.892077105061874,
+      "expectancy_net_1t_sigma": 0.10938237071152686,
+      "expectancy_net_2t_sigma": 0.08794955746918447,
+      "filled_incl_unsettled_expectancy_1t_sigma": 0.10938237071152686,
+      "ambiguous_touch_rate": 0.0,
+      "net_win_rate_1t_bounds": [
+        0.39037433155080214,
+        0.39037433155080214
+      ]
+    },
+    "next_open_cluster_e1t": 0.04442992525310527,
+    "next_open_cluster_e2t": 0.023223607326671118,
+    "next_open_cluster_retention": 1.0109691222912356,
+    "next_open_event_e1t": 0.07363944394095838,
+    "next_open_event_retention": 0.6732295475215748,
+    "track_a_permutation": {
+      "observed_stat": -0.06849166090275173,
+      "null_mean": -0.00016035288162124983,
+      "null_std": 0.16520152788198783,
+      "null_q95": 0.2875225587721334,
+      "p_value": 0.6623376623376623,
+      "n_perms_valid": 1000,
+      "seam_mask_bars": 16,
+      "bh_q_value": 0.6873126873126874
+    },
+    "track_a_rob_all": {
+      "n_symbols": 23,
+      "n_positive": 11,
+      "all_median": -0.033702761154252615,
+      "all_mean": -0.06849166090275173,
+      "ex_palm_oil_14_mean": -0.05871045857970542,
+      "ex_palm_oil_14_median": 0.043872029199575585,
+      "ex_top2_mean": -0.21548378034027924,
+      "leave_one_sector_out": {
+        "ex_Energy_Chem": -0.1394075258354984,
+        "ex_Equity_Index": -0.0005985824932697435,
+        "ex_Ferrous": -0.11570501250082155,
+        "ex_Metals_NewEnergy": -0.0801104003717082,
+        "ex_Oils_Agri": 0.017365260256666817,
+        "ex_Precious_Metals": -0.09601128782898583,
+        "ex_Treasury_Bond": -0.06952230982500063
+      }
+    },
+    "track_a_rob_ft": {
+      "n_symbols": 23,
+      "n_positive": 11,
+      "all_median": -0.045817384613275114,
+      "all_mean": 0.0807666397035174,
+      "ex_palm_oil_14_mean": 0.09733231023593959,
+      "ex_palm_oil_14_median": 0.006522287337666854,
+      "ex_top2_mean": -0.08762298362260781,
+      "leave_one_sector_out": {
+        "ex_Energy_Chem": 0.0030361621028247828,
+        "ex_Equity_Index": 0.1628747943612155,
+        "ex_Ferrous": -0.04193151695385049,
+        "ex_Metals_NewEnergy": 0.07960950019508296,
+        "ex_Oils_Agri": 0.1994193014362398,
+        "ex_Precious_Metals": 0.07175538826075223,
+        "ex_Treasury_Bond": 0.08652045899064432
+      }
+    },
+    "track_b_permutation": {
+      "observed_stat": 0.039192436826923145,
+      "null_mean": -0.011459122885406821,
+      "null_std": 0.10318935459444402,
+      "null_q95": 0.171303560803521,
+      "p_value": 0.2787212787212787,
+      "n_perms_valid": 1000,
+      "seam_mask_bars": 16,
+      "bh_q_value": 0.28471528471528473
+    },
+    "track_b_rob_ft": {
+      "n_symbols": 26,
+      "n_positive": 12,
+      "all_median": -0.006410081888915107,
+      "all_mean": -0.015637205719361794,
+      "ex_palm_oil_14_mean": -0.012924082771830278,
+      "ex_palm_oil_14_median": -0.0026720488360543544,
+      "ex_top2_mean": -0.09445987821208641,
+      "leave_one_sector_out": {
+        "ex_Energy_Chem": -0.11625865138672703,
+        "ex_Equity_Index": -0.015851434626708617,
+        "ex_Ferrous": 0.042009329002402424,
+        "ex_Metals_NewEnergy": -0.009775438632331103,
+        "ex_Oils_Agri": 0.01732573438641777,
+        "ex_Precious_Metals": -0.04193575452005729,
+        "ex_Treasury_Bond": -0.0013136735197325788
+      }
+    },
+    "three_class_rob_ft": {
+      "n_symbols": 28,
+      "n_positive": 17,
+      "all_median": 0.04470109958671978,
+      "all_mean": 0.19798532540964525,
+      "ex_palm_oil_14_mean": 0.2066976169483803,
+      "ex_palm_oil_14_median": 0.054815000681602256,
+      "ex_top2_mean": 0.07369930162899364,
+      "leave_one_sector_out": {
+        "ex_Energy_Chem": 0.09963343310893774,
+        "ex_Equity_Index": 0.20645958995043104,
+        "ex_Ferrous": 0.1952003824066372,
+        "ex_Metals_NewEnergy": 0.27330176268886425,
+        "ex_Oils_Agri": 0.17386761763899305,
+        "ex_Precious_Metals": 0.21400819156548462,
+        "ex_Treasury_Bond": 0.2015345272043316
+      }
+    },
+    "ma60_rob_ft": {
+      "n_symbols": 28,
+      "n_positive": 7,
+      "all_median": -0.1655064439339838,
+      "all_mean": -0.21596941431956643,
+      "ex_palm_oil_14_mean": -0.22047447479964763,
+      "ex_palm_oil_14_median": -0.18198421161447187,
+      "ex_top2_mean": -0.2593612039513501,
+      "leave_one_sector_out": {
+        "ex_Energy_Chem": -0.16768850083950232,
+        "ex_Equity_Index": -0.2000507726236673,
+        "ex_Ferrous": -0.25136733518311405,
+        "ex_Metals_NewEnergy": -0.24631551687025802,
+        "ex_Oils_Agri": -0.18681762972820404,
+        "ex_Precious_Metals": -0.2509980702858399,
+        "ex_Treasury_Bond": -0.19756529628432234
+      }
+    },
+    "probability_calibration_overall": {
+      "n_opportunities": 21001,
+      "n_paired_move_obs": 42002,
+      "n_paired_hit_obs": 40643,
+      "hit_rate": 0.9676443978858149,
+      "bs_move": 0.031215242535146227,
+      "bs_move_base": 0.031217132277447365,
+      "delta_bs_move_vs_base": 1.8897423011386694e-06,
+      "bs_move_vol_baseline": 0.031231304066219108,
+      "delta_bs_move_vs_vol_baseline": 1.6061531072881358e-05,
+      "bs_dir_given_move": 0.22499066054954475,
+      "bs_dir_base": 0.22450523817624696,
+      "delta_bs_dir_vs_base": -0.0004854223732977947,
+      "calibration_buckets": [
+        {
+          "bucket": "[0.00,0.35)",
+          "n_hits": 38017,
+          "mean_pred_p_dir": 0.31980412738143565,
+          "actual_tp_rate": 0.338401241549833,
+          "cal_error": 0.018597114168397322
+        },
+        {
+          "bucket": "[0.35,0.50)",
+          "n_hits": 2626,
+          "mean_pred_p_dir": 0.3599920574082726,
+          "actual_tp_rate": 0.36824067022086826,
+          "cal_error": 0.008248612812595646
+        },
+        {
+          "bucket": "[0.50,0.55)",
+          "n_hits": 0,
+          "mean_pred_p_dir": null,
+          "actual_tp_rate": null,
+          "cal_error": null
+        },
+        {
+          "bucket": "[0.55,0.60)",
+          "n_hits": 0,
+          "mean_pred_p_dir": null,
+          "actual_tp_rate": null,
+          "cal_error": null
+        },
+        {
+          "bucket": "[0.60,0.65)",
+          "n_hits": 0,
+          "mean_pred_p_dir": null,
+          "actual_tp_rate": null,
+          "cal_error": null
+        },
+        {
+          "bucket": "[0.65,1.00]",
+          "n_hits": 0,
+          "mean_pred_p_dir": null,
+          "actual_tp_rate": null,
+          "cal_error": null
+        }
+      ],
+      "n_filled_trades": 257,
+      "fill_coverage": 0.01223751249940479,
+      "net_1t_per_filled_trade": 0.12508425605316775,
+      "net_1t_per_opportunity": 0.0015307201469293898,
+      "net_2t_per_filled_trade": 0.104207304566806,
+      "net_2t_per_opportunity": 0.0012752381921655703
+    },
+    "direction_split": {
+      "long": {
+        "n_events": 133,
+        "win_rate_1t": 0.39097744360902253,
+        "e1t_sigma": 0.07704468835463546,
+        "e2t_sigma": 0.06304718642559172
+      },
+      "short": {
+        "n_events": 54,
+        "win_rate_1t": 0.3888888888888889,
+        "e1t_sigma": 0.18902888466461115,
+        "e2t_sigma": 0.14928317503951474
+      }
+    },
+    "equity_dd_and_tail": {
+      "n_clusters": 145,
+      "total_cluster_net_1t_sigma": 6.372439097941491,
+      "max_dd_cluster_1t_sigma": 9.025288511215612,
+      "mar_cluster_1t": 0.7060648631921895,
+      "longest_dd_clusters": 55,
+      "longest_dd_calendar_days": 171.6,
+      "max_dd_cluster_span": [
+        108,
+        123
+      ],
+      "by_cluster_size": {
+        "1": {
+          "n_clusters": 117,
+          "win_rate_1t": 0.3504273504273504,
+          "mean_1t_sigma": -0.01836912580765564,
+          "total_1t_sigma": -2.14918771949571
+        },
+        "2": {
+          "n_clusters": 21,
+          "win_rate_1t": 0.6666666666666666,
+          "mean_1t_sigma": 0.2243685886053603,
+          "total_1t_sigma": 4.711740360712566
+        },
+        "3+": {
+          "n_clusters": 7,
+          "win_rate_1t": 0.7142857142857143,
+          "mean_1t_sigma": 0.544269493817805,
+          "total_1t_sigma": 3.809886456724635
+        }
+      },
+      "by_month": {
+        "2025-01": {
+          "n_clusters": 8,
+          "win_rate_1t": 0.25,
+          "mean_1t_sigma": -0.21689732487992863,
+          "total_1t_sigma": -1.735178599039429
+        },
+        "2025-02": {
+          "n_clusters": 6,
+          "win_rate_1t": 0.6666666666666666,
+          "mean_1t_sigma": 0.3510925954250881,
+          "total_1t_sigma": 2.1065555725505285
+        },
+        "2025-03": {
+          "n_clusters": 25,
+          "win_rate_1t": 0.56,
+          "mean_1t_sigma": 0.3968459675478259,
+          "total_1t_sigma": 9.921149188695647
+        },
+        "2025-04": {
+          "n_clusters": 19,
+          "win_rate_1t": 0.3684210526315789,
+          "mean_1t_sigma": -0.02199354093866167,
+          "total_1t_sigma": -0.41787727783457174
+        },
+        "2025-05": {
+          "n_clusters": 9,
+          "win_rate_1t": 0.4444444444444444,
+          "mean_1t_sigma": 0.1805544061895358,
+          "total_1t_sigma": 1.6249896557058223
+        },
+        "2025-06": {
+          "n_clusters": 5,
+          "win_rate_1t": 0.4,
+          "mean_1t_sigma": 0.08863696887464663,
+          "total_1t_sigma": 0.44318484437323313
+        },
+        "2025-07": {
+          "n_clusters": 10,
+          "win_rate_1t": 0.2,
+          "mean_1t_sigma": -0.4532327275599151,
+          "total_1t_sigma": -4.532327275599151
+        },
+        "2025-08": {
+          "n_clusters": 4,
+          "win_rate_1t": 0.5,
+          "mean_1t_sigma": 0.06009372805377562,
+          "total_1t_sigma": 0.2403749122151025
+        },
+        "2025-09": {
+          "n_clusters": 19,
+          "win_rate_1t": 0.42105263157894735,
+          "mean_1t_sigma": 0.15164921990613062,
+          "total_1t_sigma": 2.8813351782164816
+        },
+        "2025-10": {
+          "n_clusters": 11,
+          "win_rate_1t": 0.45454545454545453,
+          "mean_1t_sigma": -0.1234617374330092,
+          "total_1t_sigma": -1.3580791117631013
+        },
+        "2025-11": {
+          "n_clusters": 9,
+          "win_rate_1t": 0.2222222222222222,
+          "mean_1t_sigma": -0.28412013724269675,
+          "total_1t_sigma": -2.557081235184271
+        },
+        "2025-12": {
+          "n_clusters": 20,
+          "win_rate_1t": 0.4,
+          "mean_1t_sigma": -0.012230337719740022,
+          "total_1t_sigma": -0.24460675439480045
+        }
+      },
+      "exit_breakdown": {
+        "tp_count": 72,
+        "tp_mean_1t_sigma": 1.6257402565902948,
+        "sl_count": 114,
+        "sl_mean_1t_sigma": -0.8479735594680005,
+        "sl_mean_gross_sigma": -0.8124345527246604,
+        "sl_overshoot_gt_015sigma_count": 8,
+        "timeout_count": 1,
+        "timeout_mean_1t_sigma": 0.0701906279063508,
+        "worst_event": {
+          "symbol": "SHFE.au",
+          "direction": 1,
+          "gross_sigma": -3.6638838880334506,
+          "net_1t_sigma": -3.669291617437675,
+          "decision_date": "2025-10-20 23:00"
+        },
+        "best_event": {
+          "symbol": "CZCE.TA",
+          "direction": -1,
+          "gross_sigma": 6.309631762550579,
+          "net_1t_sigma": 6.211800070436445,
+          "decision_date": "2025-04-07 11:15"
+        }
+      }
+    },
+    "d75_diagnostic": {
+      "reported_mean_forced_flat_fraction": 0.0,
+      "reported_n_symbols": 0,
+      "shfe_au_120m_b2b_min": 0.0,
+      "shfe_au_120m_b2b_max": 1.75,
+      "shfe_au_120m_pct_ge_3bars": 0.0,
+      "root_cause": "labels.py evaluate_major_break_flat_control requires b2b >= 3.0 bars before session break; domestic 120m sessions span <= 2.75 bars (max b2b = 1.750 on SHFE.au), so allowed_mask is 0% (Constitution Rule 6 restricts D-75 flat control to <=15m)."
+    },
+    "by_sector": [
+      {
+        "sector": "Energy_Chem",
+        "n_events": 32,
+        "event_share": 0.1711229946524064,
+        "event_e1t": 0.1808711395224828,
+        "event_e2t": 0.14077325310451455,
+        "n_clusters": 28,
+        "cluster_wr_1t": 0.35714285714285715,
+        "cluster_e1t": 0.07737711755561423,
+        "cluster_e2t": 0.03823251910929743,
+        "cluster_total_1t": 2.1665592915571983
+      },
+      {
+        "sector": "Equity_Index",
+        "n_events": 5,
+        "event_share": 0.026737967914438502,
+        "event_e1t": -0.7827288760638464,
+        "event_e2t": -0.7863520432836613,
+        "n_clusters": 4,
+        "cluster_wr_1t": 0.0,
+        "cluster_e1t": -0.7851164810617559,
+        "cluster_e2t": -0.7889162976274281,
+        "cluster_total_1t": -3.1404659242470236
+      },
+      {
+        "sector": "Ferrous",
+        "n_events": 19,
+        "event_share": 0.10160427807486631,
+        "event_e1t": 0.012713943335198999,
+        "event_e2t": -0.028683650421755146,
+        "n_clusters": 17,
+        "cluster_wr_1t": 0.35294117647058826,
+        "cluster_e1t": -0.06703292169390374,
+        "cluster_e2t": -0.10937139310312555,
+        "cluster_total_1t": -1.1395596687963634
+      },
+      {
+        "sector": "Metals_NewEnergy",
+        "n_events": 27,
+        "event_share": 0.1443850267379679,
+        "event_e1t": 0.3238314995606166,
+        "event_e2t": 0.30750141991325997,
+        "n_clusters": 25,
+        "cluster_wr_1t": 0.48,
+        "cluster_e1t": 0.26902444493940414,
+        "cluster_e2t": 0.25280080338062527,
+        "cluster_total_1t": 6.725611123485104
+      },
+      {
+        "sector": "Oils_Agri",
+        "n_events": 16,
+        "event_share": 0.0855614973262032,
+        "event_e1t": -0.12680513445317113,
+        "event_e2t": -0.16023880118353234,
+        "n_clusters": 15,
+        "cluster_wr_1t": 0.3333333333333333,
+        "cluster_e1t": -0.07511189519080723,
+        "cluster_e2t": -0.10925621476609877,
+        "cluster_total_1t": -1.1266784278621085
+      },
+      {
+        "sector": "Precious_Metals",
+        "n_events": 85,
+        "event_share": 0.45454545454545453,
+        "event_e1t": 0.1383716486145934,
+        "event_e2t": 0.12866311871633346,
+        "n_clusters": 72,
+        "cluster_wr_1t": 0.4305555555555556,
+        "cluster_e1t": 0.06246070783635576,
+        "cluster_e2t": 0.05282782365546915,
+        "cluster_total_1t": 4.497170964217615
+      },
+      {
+        "sector": "Treasury_Bond",
+        "n_events": 3,
+        "event_share": 0.016042780748663103,
+        "event_e1t": -0.045817384613275114,
+        "event_e2t": -0.0855032959283873,
+        "n_clusters": 3,
+        "cluster_wr_1t": 0.3333333333333333,
+        "cluster_e1t": -0.045817384613275114,
+        "cluster_e2t": -0.0855032959283873,
+        "cluster_total_1t": -0.13745215383982534
+      }
+    ],
+    "by_symbol": [
+      {
+        "symbol": "CFFEX.IC",
+        "sector": "Equity_Index",
+        "idx_n": 4,
+        "idx_wr": 0.0,
+        "idx_e1t": -0.7836354706382023,
+        "idx_e2t": -0.7871578782869816,
+        "idx_total_1t": -3.134541882552809,
+        "con_segs": 7,
+        "con_n": 5,
+        "con_wr": 0.2,
+        "con_e1t": -0.32965448308622464
+      },
+      {
+        "symbol": "CFFEX.IF",
+        "sector": "Equity_Index",
+        "idx_n": 1,
+        "idx_wr": 0.0,
+        "idx_e1t": -0.7791024977664229,
+        "idx_e2t": -0.78312870327038,
+        "idx_total_1t": -0.7791024977664229,
+        "con_segs": 7,
+        "con_n": 4,
+        "con_wr": 0.75,
+        "con_e1t": 0.8936366269649861
+      },
+      {
+        "symbol": "CFFEX.T",
+        "sector": "Treasury_Bond",
+        "idx_n": 3,
+        "idx_wr": 0.3333333333333333,
+        "idx_e1t": -0.045817384613275114,
+        "idx_e2t": -0.0855032959283873,
+        "idx_total_1t": -0.13745215383982534,
+        "con_segs": 3,
+        "con_n": 3,
+        "con_wr": 0.3333333333333333,
+        "con_e1t": -0.05309111004773596
+      },
+      {
+        "symbol": "CZCE.CF",
+        "sector": "Oils_Agri",
+        "idx_n": 0,
+        "idx_wr": 0.0,
+        "idx_e1t": 0.0,
+        "idx_e2t": 0.0,
+        "idx_total_1t": 0.0,
+        "con_segs": 4,
+        "con_n": 2,
+        "con_wr": 0.0,
+        "con_e1t": -0.8611665035448319
+      },
+      {
+        "symbol": "CZCE.FG",
+        "sector": "Energy_Chem",
+        "idx_n": 2,
+        "idx_wr": 0.0,
+        "idx_e1t": -0.8315007625117954,
+        "idx_e2t": -0.8818720619628503,
+        "idx_total_1t": -1.6630015250235908,
+        "con_segs": 3,
+        "con_n": 1,
+        "con_wr": 1.0,
+        "con_e1t": 1.393363477428775
+      },
+      {
+        "symbol": "CZCE.MA",
+        "sector": "Energy_Chem",
+        "idx_n": 0,
+        "idx_wr": 0.0,
+        "idx_e1t": 0.0,
+        "idx_e2t": 0.0,
+        "idx_total_1t": 0.0,
+        "con_segs": 4,
+        "con_n": 1,
+        "con_wr": 0.0,
+        "con_e1t": -0.8394229468601122
+      },
+      {
+        "symbol": "CZCE.OI",
+        "sector": "Oils_Agri",
+        "idx_n": 6,
+        "idx_wr": 0.5,
+        "idx_e1t": 0.3247662782742153,
+        "idx_e2t": 0.3095507912901237,
+        "idx_total_1t": 1.9485976696452916,
+        "con_segs": 4,
+        "con_n": 4,
+        "con_wr": 0.5,
+        "con_e1t": 0.3547215516294435
+      },
+      {
+        "symbol": "CZCE.SA",
+        "sector": "Energy_Chem",
+        "idx_n": 0,
+        "idx_wr": 0.0,
+        "idx_e1t": 0.0,
+        "idx_e2t": 0.0,
+        "idx_total_1t": 0.0,
+        "con_segs": 4,
+        "con_n": 1,
+        "con_wr": 1.0,
+        "con_e1t": 1.4302444750723162
+      },
+      {
+        "symbol": "CZCE.SR",
+        "sector": "Oils_Agri",
+        "idx_n": 2,
+        "idx_wr": 0.0,
+        "idx_e1t": -0.8736690744561955,
+        "idx_e2t": -0.9303533956235528,
+        "idx_total_1t": -1.747338148912391,
+        "con_segs": 4,
+        "con_n": 2,
+        "con_wr": 0.0,
+        "con_e1t": -0.8261351587513883
+      },
+      {
+        "symbol": "CZCE.TA",
+        "sector": "Energy_Chem",
+        "idx_n": 3,
+        "idx_wr": 0.6666666666666666,
+        "idx_e1t": 2.2570448766870905,
+        "idx_e2t": 2.197609950339939,
+        "idx_total_1t": 6.771134630061272,
+        "con_segs": 4,
+        "con_n": 1,
+        "con_wr": 1.0,
+        "con_e1t": 1.4072633530094811
+      },
+      {
+        "symbol": "DCE.c",
+        "sector": "Oils_Agri",
+        "idx_n": 0,
+        "idx_wr": 0.0,
+        "idx_e1t": 0.0,
+        "idx_e2t": 0.0,
+        "idx_total_1t": 0.0,
+        "con_segs": 6,
+        "con_n": 0,
+        "con_wr": 0.0,
+        "con_e1t": 0.0
+      },
+      {
+        "symbol": "DCE.eg",
+        "sector": "Energy_Chem",
+        "idx_n": 6,
+        "idx_wr": 0.16666666666666666,
+        "idx_e1t": -0.4369656606183563,
+        "idx_e2t": -0.47526334950486304,
+        "idx_total_1t": -2.6217939637101377,
+        "con_segs": 4,
+        "con_n": 3,
+        "con_wr": 0.3333333333333333,
+        "con_e1t": -0.05470141939742693
+      },
+      {
+        "symbol": "DCE.i",
+        "sector": "Ferrous",
+        "idx_n": 0,
+        "idx_wr": 0.0,
+        "idx_e1t": 0.0,
+        "idx_e2t": 0.0,
+        "idx_total_1t": 0.0,
+        "con_segs": 4,
+        "con_n": 0,
+        "con_wr": 0.0,
+        "con_e1t": 0.0
+      },
+      {
+        "symbol": "DCE.jm",
+        "sector": "Ferrous",
+        "idx_n": 17,
+        "idx_wr": 0.29411764705882354,
+        "idx_e1t": -0.15341863305557057,
+        "idx_e2t": -0.1948388050935715,
+        "idx_total_1t": -2.6081167619446997,
+        "con_segs": 4,
+        "con_n": 18,
+        "con_wr": 0.2777777777777778,
+        "con_e1t": -0.1898286908146677
+      },
+      {
+        "symbol": "DCE.lh",
+        "sector": "Oils_Agri",
+        "idx_n": 3,
+        "idx_wr": 0.3333333333333333,
+        "idx_e1t": -0.09804770973244599,
+        "idx_e2t": -0.1579216141960953,
+        "idx_total_1t": -0.294143129197338,
+        "con_segs": 6,
+        "con_n": 4,
+        "con_wr": 0.25,
+        "con_e1t": -0.30087838307169207
+      },
+      {
+        "symbol": "DCE.m",
+        "sector": "Oils_Agri",
+        "idx_n": 1,
+        "idx_wr": 0.0,
+        "idx_e1t": -0.8012860947472196,
+        "idx_e2t": -0.8404656934846162,
+        "idx_total_1t": -0.8012860947472196,
+        "con_segs": 4,
+        "con_n": 1,
+        "con_wr": 0.0,
+        "con_e1t": -0.7996901326496132
+      },
+      {
+        "symbol": "DCE.p",
+        "sector": "Oils_Agri",
+        "idx_n": 4,
+        "idx_wr": 0.25,
+        "idx_e1t": -0.2836781120097704,
+        "idx_e2t": -0.3115470598393129,
+        "idx_total_1t": -1.1347124480390816,
+        "con_segs": 4,
+        "con_n": 5,
+        "con_wr": 0.2,
+        "con_e1t": -0.39962675627011446
+      },
+      {
+        "symbol": "INE.sc",
+        "sector": "Energy_Chem",
+        "idx_n": 16,
+        "idx_wr": 0.375,
+        "idx_e1t": 0.17614533110251224,
+        "idx_e2t": 0.14275282959587365,
+        "idx_total_1t": 2.818325297640196,
+        "con_segs": 13,
+        "con_n": 16,
+        "con_wr": 0.1875,
+        "con_e1t": -0.31046241870708413
+      },
+      {
+        "symbol": "SHFE.ag",
+        "sector": "Precious_Metals",
+        "idx_n": 29,
+        "idx_wr": 0.4827586206896552,
+        "idx_e1t": 0.2919076004164947,
+        "idx_e2t": 0.27696656893031407,
+        "idx_total_1t": 8.465320412078347,
+        "con_segs": 9,
+        "con_n": 27,
+        "con_wr": 0.4444444444444444,
+        "con_e1t": 0.22531247486025507
+      },
+      {
+        "symbol": "SHFE.al",
+        "sector": "Metals_NewEnergy",
+        "idx_n": 1,
+        "idx_wr": 0.0,
+        "idx_e1t": -0.8307899550525004,
+        "idx_e2t": -0.8925087900811786,
+        "idx_total_1t": -0.8307899550525004,
+        "con_segs": 12,
+        "con_n": 3,
+        "con_wr": 0.6666666666666666,
+        "con_e1t": 0.6931391586903685
+      },
+      {
+        "symbol": "SHFE.au",
+        "sector": "Precious_Metals",
+        "idx_n": 56,
+        "idx_wr": 0.39285714285714285,
+        "idx_e1t": 0.05886195928860882,
+        "idx_e2t": 0.05186311771266488,
+        "idx_total_1t": 3.296269720162094,
+        "con_segs": 7,
+        "con_n": 51,
+        "con_wr": 0.43137254901960786,
+        "con_e1t": 0.12782193850903076
+      },
+      {
+        "symbol": "SHFE.cu",
+        "sector": "Metals_NewEnergy",
+        "idx_n": 8,
+        "idx_wr": 0.75,
+        "idx_e1t": 0.9480266278464679,
+        "idx_e2t": 0.9207118716029943,
+        "idx_total_1t": 7.584213022771743,
+        "con_segs": 11,
+        "con_n": 7,
+        "con_wr": 0.8571428571428571,
+        "con_e1t": 1.1630801845320495
+      },
+      {
+        "symbol": "SHFE.hc",
+        "sector": "Ferrous",
+        "idx_n": 1,
+        "idx_wr": 1.0,
+        "idx_e1t": 1.4297102873906313,
+        "idx_e2t": 1.3911742607407769,
+        "idx_total_1t": 1.4297102873906313,
+        "con_segs": 4,
+        "con_n": 1,
+        "con_wr": 1.0,
+        "con_e1t": 1.4318240135220337
+      },
+      {
+        "symbol": "SHFE.ni",
+        "sector": "Metals_NewEnergy",
+        "idx_n": 5,
+        "idx_wr": 0.4,
+        "idx_e1t": 0.12144681955340378,
+        "idx_e2t": 0.10379961284968905,
+        "idx_total_1t": 0.6072340977670189,
+        "con_segs": 12,
+        "con_n": 4,
+        "con_wr": 0.25,
+        "con_e1t": -0.21212148644678067
+      },
+      {
+        "symbol": "SHFE.rb",
+        "sector": "Ferrous",
+        "idx_n": 1,
+        "idx_wr": 1.0,
+        "idx_e1t": 1.4199713979228494,
+        "idx_e2t": 1.3760960678365912,
+        "idx_total_1t": 1.4199713979228494,
+        "con_segs": 4,
+        "con_n": 1,
+        "con_wr": 1.0,
+        "con_e1t": 1.424507210366426
+      },
+      {
+        "symbol": "SHFE.ru",
+        "sector": "Energy_Chem",
+        "idx_n": 3,
+        "idx_wr": 0.0,
+        "idx_e1t": -0.7993763197951461,
+        "idx_e2t": -0.8433210686339639,
+        "idx_total_1t": -2.3981289593854385,
+        "con_segs": 4,
+        "con_n": 4,
+        "con_wr": 0.5,
+        "con_e1t": 1.4183407495452511
+      },
+      {
+        "symbol": "SHFE.sn",
+        "sector": "Metals_NewEnergy",
+        "idx_n": 13,
+        "idx_wr": 0.38461538461538464,
+        "idx_e1t": 0.10636871712695271,
+        "idx_e2t": 0.10079646851283057,
+        "idx_total_1t": 1.3827933226503852,
+        "con_segs": 13,
+        "con_n": 12,
+        "con_wr": 0.3333333333333333,
+        "con_e1t": -0.009060803597860934
+      },
+      {
+        "symbol": "SHFE.sp",
+        "sector": "Energy_Chem",
+        "idx_n": 2,
+        "idx_wr": 1.0,
+        "idx_e1t": 1.4406704925685743,
+        "idx_e2t": 1.3865782008237202,
+        "idx_total_1t": 2.8813409851371485,
+        "con_segs": 7,
+        "con_n": 2,
+        "con_wr": 1.0,
+        "con_e1t": 1.4465998591953477
+      }
+    ]
+  },
+  "core28_contracts_2025": {
+    "evaluation_mode": "single_frozen_bundle",
+    "segment_stats": {
+      "total_segments": 178,
+      "evaluated_segments": 172,
+      "missing_contract_dirs": 6,
+      "session_synthesized_segments": 172,
+      "fallback_raw_segments": 0,
+      "segments_with_index_warmup_backfill": 172,
+      "total_index_backfill_bars": 75314
+    },
+    "missing_segments_detail": [
+      {
+        "symbol": "CFFEX.T",
+        "contract": "CFFEX.T2506",
+        "start": "2025-02-20",
+        "end": "2025-05-19",
+        "reason": "no_1m_or_120m_parquet"
+      },
+      {
+        "symbol": "CFFEX.T",
+        "contract": "CFFEX.T2512",
+        "start": "2025-08-22",
+        "end": "2025-11-21",
+        "reason": "no_1m_or_120m_parquet"
+      },
+      {
+        "symbol": "CZCE.FG",
+        "contract": "CZCE.FG605",
+        "start": "2025-12-16",
+        "end": "2025-12-31",
+        "reason": "no_1m_or_120m_parquet"
+      },
+      {
+        "symbol": "SHFE.al",
+        "contract": "SHFE.al2602",
+        "start": "2025-12-11",
+        "end": "2025-12-31",
+        "reason": "no_1m_or_120m_parquet"
+      },
+      {
+        "symbol": "SHFE.cu",
+        "contract": "SHFE.cu2502",
+        "start": "2025-01-02",
+        "end": "2025-01-14",
+        "reason": "no_1m_or_120m_parquet"
+      },
+      {
+        "symbol": "SHFE.cu",
+        "contract": "SHFE.cu2510",
+        "start": "2025-08-26",
+        "end": "2025-09-19",
+        "reason": "no_1m_or_120m_parquet"
+      }
+    ],
+    "n_events": 183,
+    "n_clusters": 141,
+    "event_wr_1t": 0.40437158469945356,
+    "event_e1t": 0.13083053534910613,
+    "cluster_wr_1t": 0.40425531914893614,
+    "cluster_wr_ci95": [
+      0.32683355155954175,
+      0.48675573275286943
+    ],
+    "cluster_e1t": 0.044172838079413336,
+    "cluster_e2t": 0.021547934058024226,
+    "cluster_ex_top5": -0.10004708667117032,
+    "index_ref_cluster_e1t": 0.043947855847872364,
+    "index_ref_cluster_wr_1t": 0.41379310344827586,
+    "retention_vs_index": 1.0051192993878872,
+    "wr_decay_vs_index": 0.009537784299339713,
+    "passes_contract_gate": true
+  },
+  "holdout6_2025": {
+    "eval_symbols": [
+      "CFFEX.IM",
+      "CFFEX.TL",
+      "CZCE.SH",
+      "GFEX.lc",
+      "SHFE.ao",
+      "SHFE.br"
+    ],
+    "total_eligible_bars": 3943,
+    "coverage": 0.012173471975653057,
+    "shrink_vs_ma60": 0.08468214526853446,
+    "n_clusters": 35,
+    "n_events": 36,
+    "cluster_wr_1t": 0.37142857142857144,
+    "cluster_e1t": 0.23967763645723825,
+    "cluster_e2t": 0.20701964336761247,
+    "cluster_ex_top5": -0.012619370778333992,
+    "event_e1t": 0.2306556918351809,
+    "event_e2t": 0.1983002348915775,
+    "next_open_event_retention": 0.722522770034407,
+    "next_open_cluster_retention": 0.5311489773342706,
+    "permutation": {
+      "observed_stat": 0.22364535162122468,
+      "null_mean": -0.0478984920922922,
+      "null_std": 0.20037832118812351,
+      "null_q95": 0.2613922908027511,
+      "p_value": 0.09181636726546906,
+      "n_perms_valid": 500,
+      "seam_mask_bars": 16,
+      "bh_q_value": 0.09181636726546906
+    },
+    "within_symbol_quintile": {
+      "n_symbols_total": 6,
+      "n_valid_symbols": 6,
+      "valid_symbols": [
+        "CFFEX.IM",
+        "CFFEX.TL",
+        "CZCE.SH",
+        "GFEX.lc",
+        "SHFE.ao",
+        "SHFE.br"
+      ],
+      "mean_q5_minus_q1_long_spread": 0.10169403048186036,
+      "mean_spearman_rho": 0.16666666666666666
+    },
+    "by_symbol": {
+      "CFFEX.IM": {
+        "n_matured_filled_events": 7,
+        "net_win_rate_1t": 0.0,
+        "expectancy_net_1t_sigma": -0.778082622128634,
+        "expectancy_net_2t_sigma": -0.7809968001413711,
+        "total_net_1t_sigma": -5.446578354900438
+      },
+      "CFFEX.TL": {
+        "n_matured_filled_events": 5,
+        "net_win_rate_1t": 0.6,
+        "expectancy_net_1t_sigma": 0.5530306818705866,
+        "expectancy_net_2t_sigma": 0.5090206404402948,
+        "total_net_1t_sigma": 2.7651534093529326
+      },
+      "CZCE.SH": {
+        "n_matured_filled_events": 5,
+        "net_win_rate_1t": 0.4,
+        "expectancy_net_1t_sigma": -0.07242124881978222,
+        "expectancy_net_2t_sigma": -0.10791641571111854,
+        "total_net_1t_sigma": -0.3621062440989111
+      },
+      "GFEX.lc": {
+        "n_matured_filled_events": 7,
+        "net_win_rate_1t": 0.2857142857142857,
+        "expectancy_net_1t_sigma": -0.046908067583403094,
+        "expectancy_net_2t_sigma": -0.09430262719472882,
+        "total_net_1t_sigma": -0.32835647308382165
+      },
+      "SHFE.ao": {
+        "n_matured_filled_events": 7,
+        "net_win_rate_1t": 0.7142857142857143,
+        "expectancy_net_1t_sigma": 0.8913597638031098,
+        "expectancy_net_2t_sigma": 0.860634673471044,
+        "total_net_1t_sigma": 6.239518346621768
+      },
+      "SHFE.br": {
+        "n_matured_filled_events": 5,
+        "net_win_rate_1t": 0.4,
+        "expectancy_net_1t_sigma": 1.0871948444349964,
+        "expectancy_net_2t_sigma": 1.0471881219012602,
+        "total_net_1t_sigma": 5.435974222174981
+      }
+    }
+  },
+  "probes3_2025": {
+    "eval_symbols": [
+      "CZCE.AP",
+      "CZCE.CJ",
+      "DCE.jd"
+    ],
+    "total_eligible_bars": 1377,
+    "coverage": 0.010893246187363835,
+    "shrink_vs_ma60": 0.10464785527363751,
+    "n_clusters": 13,
+    "n_events": 13,
+    "cluster_wr_1t": 0.15384615384615385,
+    "cluster_e1t": -0.5077494342951863,
+    "cluster_e2t": -0.5341800744112872,
+    "cluster_ex_top5": -0.6713779146214026,
+    "permutation": {
+      "observed_stat": -0.40697874602516854,
+      "null_mean": -0.013691111873254756,
+      "null_std": 0.37525643665414343,
+      "null_q95": 0.5716525467714283,
+      "p_value": 0.8263473053892215,
+      "n_perms_valid": 500,
+      "seam_mask_bars": 16,
+      "bh_q_value": 0.8822355289421158
+    },
+    "by_symbol": {
+      "CZCE.AP": {
+        "n_matured_filled_events": 8,
+        "net_win_rate_1t": 0.125,
+        "expectancy_net_1t_sigma": -0.5128334646957756,
+        "expectancy_net_2t_sigma": -0.5251645037715131,
+        "total_net_1t_sigma": -4.102667717566205
+      },
+      "CZCE.CJ": {
+        "n_matured_filled_events": 2,
+        "net_win_rate_1t": 0.0,
+        "expectancy_net_1t_sigma": -0.8073548049739587,
+        "expectancy_net_2t_sigma": -0.8511705459777754,
+        "total_net_1t_sigma": -1.6147096099479175
+      },
+      "DCE.jd": {
+        "n_matured_filled_events": 3,
+        "net_win_rate_1t": 0.3333333333333333,
+        "expectancy_net_1t_sigma": -0.2944551061077662,
+        "expectancy_net_2t_sigma": -0.34689461507302616,
+        "total_net_1t_sigma": -0.8833653183232987
+      }
+    }
+  }
+}

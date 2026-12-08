@@ -159,6 +159,14 @@ class FrozenStepABundle:
     oof_fold_windows: list[dict[str, Any]] | None = None
 
 
+# v5.9.0: Ensure canonical pickle module path even when pipeline.py is executed via `-m quant_lib.self_learner.pipeline`
+if __name__ == "__main__":
+    import sys as _sys_mod
+
+    _sys_mod.modules.setdefault("quant_lib.self_learner.pipeline", _sys_mod.modules[__name__])
+FrozenStepABundle.__module__ = "quant_lib.self_learner.pipeline"
+
+
 def save_frozen_step_a_bundle(bundle: FrozenStepABundle, out_dir: Path, prefix: str = "frozen") -> Path:
     """Serialize FrozenStepABundle + SHA256-tamper-checked manifest JSON."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -222,7 +230,21 @@ def load_verified_frozen_bundle(manifest_path: Path) -> tuple[FrozenStepABundle,
     if manifest_core.get("bundle_sha256") != actual_bsha:
         raise DataBoundaryViolation("Frozen binary bundle SHA256 mismatch — tampering detected!")
 
-    bundle = joblib.load(bundle_path)
+    import sys as _sys_mod
+
+    main_mod = _sys_mod.modules.get("__main__")
+    injected_main_attr = False
+    if main_mod is not None and not hasattr(main_mod, "FrozenStepABundle"):
+        setattr(main_mod, "FrozenStepABundle", FrozenStepABundle)
+        injected_main_attr = True
+    try:
+        bundle = joblib.load(bundle_path)
+    finally:
+        if injected_main_attr and main_mod is not None:
+            try:
+                delattr(main_mod, "FrozenStepABundle")
+            except AttributeError:
+                pass
     if not isinstance(bundle, FrozenStepABundle):
         raise DataBoundaryViolation("Loaded joblib object is not a FrozenStepABundle")
     return bundle, expected_msha

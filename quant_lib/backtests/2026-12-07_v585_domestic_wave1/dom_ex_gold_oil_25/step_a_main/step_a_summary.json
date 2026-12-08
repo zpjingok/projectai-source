@@ -1,0 +1,106 @@
+{
+  "schema": "self_learner_v5_8_step_a_summary",
+  "validation_scheme": "standard",
+  "trial_ledger": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v585_domestic_wave1/dom_ex_gold_oil_25/exgoldoil25_wave1_ledger.jsonl",
+  "market_pool": "domestic_tq_archive",
+  "panel_balance_mode": "archive_v2",
+  "train_start_year": 2016,
+  "train_end_year": 2024,
+  "train_symbols": [
+    "CFFEX.IC",
+    "CFFEX.IF",
+    "CFFEX.T",
+    "CZCE.CF",
+    "CZCE.FG",
+    "CZCE.MA",
+    "CZCE.OI",
+    "CZCE.SA",
+    "CZCE.SR",
+    "CZCE.TA",
+    "DCE.c",
+    "DCE.eg",
+    "DCE.i",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.m",
+    "DCE.p",
+    "SHFE.al",
+    "SHFE.cu",
+    "SHFE.hc",
+    "SHFE.ni",
+    "SHFE.rb",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "data_cutoff": "2024-12-31 23:59:59",
+  "warmup_bars": 700,
+  "backends": [
+    "hgb"
+  ],
+  "runs": {
+    "60m__clean_15_075": {
+      "mode": "single",
+      "backend": "hgb",
+      "families": [
+        "A",
+        "B",
+        "C",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "entry_mode": "signal_close",
+      "frozen_manifest": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v585_domestic_wave1/dom_ex_gold_oil_25/step_a_main/60m/clean_15_075/step_a_60m_clean_15_075_hgb_manifest.json",
+      "track_a_eval_h": {
+        "n_signals_all": 700,
+        "n_signals_first_trigger": 573,
+        "ex_top5pct_net_1t_sum": -2.002764218595189,
+        "mean_p_move": 0.9831136359460573,
+        "mean_p_dir_given_move": 0.4274656101106977,
+        "median_post_disp_8_24": -0.3174442143838112,
+        "robustness_all": {
+          "n_symbols": 25,
+          "n_positive": 15,
+          "all_median": 0.09442508186809719,
+          "all_mean": 0.18412216713392712,
+          "ex_palm_oil_14_mean": 0.18785954568667007,
+          "ex_palm_oil_14_median": 0.10156622829001889,
+          "ex_top2_mean": 0.08563447950112113,
+          "leave_one_sector_out": {
+            "ex_Energy_Chem": 0.24612684863839934,
+            "ex_Equity_Index": 0.18970207037950487,
+            "ex_Ferrous": 0.17079442148910506,
+            "ex_Metals_NewEnergy": 0.2389871253066545,
+            "ex_Oils_Agri": 0.07596153529752908,
+            "ex_Treasury_Bond": 0.17704666164394256
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 25,
+          "n_positive": 16,
+          "all_median": 0.1530493743203044,
+          "all_mean": 0.17495242843108522,
+          "ex_palm_oil_14_mean": 0.17449151338326585,
+          "ex_palm_oil_14_median": 0.12716819237270585,
+          "ex_top2_mean": 0.06659618357563031,
+          "leave_one_sector_out": {
+            "ex_Energy_Chem": 0.24270026204196946,
+            "ex_Equity_Index": 0.1753655651321802,
+            "ex_Ferrous": 0.1564232528557133,
+            "ex_Metals_NewEnergy": 0.2363881847194465,
+            "ex_Oils_Agri": 0.0633348997284296,
+            "ex_Treasury_Bond": 0.1699155189541652
+          }
+        }
+      }
+    }
+  }
+}

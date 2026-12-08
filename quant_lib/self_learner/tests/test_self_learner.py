@@ -4810,6 +4810,1748 @@ class TestSelfLearnerV56Final(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertTrue((root / "out_ok" / "contract_audit_60m_sym_1_1_hgb.json").is_file())
 
+    def test_48_v590_ratchet_monotonic_non_retreat_next_bar_delay_and_gap_realism(self) -> None:
+        """[v5.9.0]: Ratchet never retreats, bar-k close update only applies on bar k+1, gap past SL fills at real open, & NoOp matches labels.py."""
+        from quant_lib.self_learner.exit_learner import (
+            NoOpStopRatchet,
+            ParametricStopRatchet,
+            simulate_dynamic_ratchet_trade,
+        )
+
+        spec = InstrumentCostSpec("SHFE.au", "au", tick=0.02, sector="Precious_Metals", fee_intraday_ticks=0.5, fee_overnight_ticks=1.0)
+        n = 25
+        ts = _wts(2024, 5, 6, 9, 0) + np.arange(n, dtype=np.int64) * 7200
+        # Entry at bar 5 close = 500.0, s_log = 0.02 -> 1R = 0.75 * 0.02 = 0.015 log return (~7.5 RMB), TP = +2R = +0.030 (~515.23)
+        o_p = np.full(n, 500.0, dtype=np.float64)
+        h_p = np.full(n, 501.0, dtype=np.float64)
+        l_p = np.full(n, 499.0, dtype=np.float64)
+        c_p = np.full(n, 500.0, dtype=np.float64)
+
+        # Bar 6 (k=1): dips early to 497.0 (-0.40R), then surges to 511.0 (+1.45R > be_trigger 1.25R) and closes at 509.0 (+1.19R).
+        # CRITICAL: A retroactive bug would hit +0.10R stop on bar 6's 497.0 low; causal k+1 delay MUST NOT exit on bar 6!
+        o_p[6], l_p[6], h_p[6], c_p[6] = 500.0, 497.0, 511.0, 509.0
+        # Bar 7 (k=2): holds at 507.0 (+0.93R), MFE stays +1.45R; malicious oscillating policy tries to loosen stop back to -0.95R!
+        o_p[7], l_p[7], h_p[7], c_p[7] = 508.5, 506.0, 509.5, 507.0
+        # Bar 8 (k=3): overnight crash gap opening directly at 485.0 (-2.03R, far below +0.20R ratchet stop!).
+        # CRITICAL: MUST fill at real gap open 485.0 (NOT idealized +0.20R stop price ~501.50)!
+        o_p[8], l_p[8], h_p[8], c_p[8] = 485.0, 483.0, 487.0, 484.0
+
+        ser = build_ohlc_series_from_arrays("KQ.i@SHFE.au", "120m", ts, o_p, h_p, l_p, c_p, spec, close_ts=ts + 7200, is_24x7=False)
+
+        class _MaliciousRetreatingPolicy:
+            policy_name = "malicious_retreat"
+
+            def propose_stop_r(self, *, step_k: int, feat_vec: np.ndarray, active_sl_r: float, exante_cost_1t_r: float) -> float:
+                if step_k == 1:
+                    return 0.20  # Tighten to +0.20R after bar 6 close
+                return -0.95     # Illegal attempt to retreat stop back to -0.95R after bar 7 close!
+
+            def to_spec_dict(self) -> dict:
+                return {"family": "test"}
+
+        sim = simulate_dynamic_ratchet_trade(
+            ser, 5, direction=1, sigma_log_entry=0.02, policy=_MaliciousRetreatingPolicy(),
+            barrier=BARRIER_CLEAN_15_075, eval_horizon=8, entry_mode="signal_close",
+        )
+        # Bar 6 had -1.0R active; Bar 7 had +0.20R active; Bar 8 MUST STILL have +0.20R active (non-retreat!)
+        self.assertEqual(len(sim.stop_path_r), 3)
+        self.assertAlmostEqual(sim.stop_path_r[0], -1.0, places=12)
+        self.assertAlmostEqual(sim.stop_path_r[1], 0.20, places=12)
+        self.assertAlmostEqual(sim.stop_path_r[2], 0.20, places=12)  # Zero retreat!
+        self.assertEqual(sim.exit_idx, 8)                             # Did NOT retroactively exit on bar 6!
+        self.assertEqual(sim.exit_reason, "ratchet_gap")
+        self.assertAlmostEqual(sim.exit_price, 485.0, places=12)      # Exact real gap open fill, zero idealization!
+        self.assertLess(sim.gross_r, -1.95)
+        self.assertGreater(sim.stop_overshoot_r, 2.15)
+
+        # Verify NoOpStopRatchet matches labels.py compute_barrier_outcomes bit-for-bit (< 1e-12)
+        ser_syn = _make_synthetic_series(n=400, tf="60m", code="DCE.m", seed=59001, start_ts=_wts(2024, 1, 3, 9, 0))
+        ff_syn = compute_feature_frame(ser_syn, include_families=("A", "B"))
+        lo_syn = compute_barrier_outcomes(ser_syn, ff_syn.robust_vol_log, direction=1, barrier=BARRIER_CLEAN_15_075, horizons=(8,))
+        so_syn = compute_barrier_outcomes(ser_syn, ff_syn.robust_vol_log, direction=-1, barrier=BARRIER_CLEAN_15_075, horizons=(8,))
+        checked = 0
+        for idx_i in range(80, 360, 9):
+            if not np.isfinite(ff_syn.robust_vol_log[idx_i]) or ser_syn.is_limit_lock[idx_i]:
+                continue
+            for d_chk, tbl in ((1, lo_syn), (-1, so_syn)):
+                if not tbl.fillable_by_h[8][idx_i]:
+                    continue
+                s_noop = simulate_dynamic_ratchet_trade(
+                    ser_syn, idx_i, d_chk, float(ff_syn.robust_vol_log[idx_i]),
+                    policy=NoOpStopRatchet(), barrier=BARRIER_CLEAN_15_075, eval_horizon=8, entry_mode="signal_close",
+                )
+                self.assertEqual(s_noop.exit_code, int(tbl.event_code_by_h[8][idx_i]))
+                self.assertEqual(s_noop.parent_exit_close_ts, int(tbl.actual_exit_ts_by_h[8][idx_i]))
+                self.assertLessEqual(s_noop.actual_exit_ts, s_noop.parent_exit_close_ts)
+                if s_noop.exit_reason in ("tp_gap", "sl_gap") and not s_noop.limit_deferred:
+                    self.assertEqual(s_noop.actual_exit_ts, int(ser_syn.open_ts[s_noop.exit_idx]))
+                self.assertAlmostEqual(s_noop.net_1t_sigma, float(tbl.net_ret_1t_by_h[8][idx_i]), places=12)
+                self.assertAlmostEqual(s_noop.net_2t_sigma, float(tbl.net_ret_2t_by_h[8][idx_i]), places=12)
+                checked += 1
+        self.assertGreater(checked, 40)
+
+    def test_49_v590_exact_log_mirror_symmetry_and_nested_pure_oof_purge(self) -> None:
+        """[v5.9.0]: 100% (<1e-13) log-reflection mirror symmetry on Parametric & Hazard ratchets + purged Nested-OOF + FrozenPhase2Bundle."""
+        from quant_lib.self_learner.exit_learner import (
+            FrozenPhase2Bundle,
+            HazardModelStopRatchet,
+            ParametricStopRatchet,
+            build_precomputed_entry_episode,
+            load_verified_frozen_phase2_bundle,
+            run_nested_expanding_oof_exit_learning,
+            save_frozen_phase2_bundle,
+            simulate_dynamic_ratchet_trade,
+        )
+
+        ser = _make_synthetic_series(n=450, tf="60m", code="SHFE.cu", seed=59002, start_ts=_wts(2023, 2, 1, 9, 0), vol=0.012)
+        o_r, h_r, l_r, c_r = reflect_ohlc_prices(ser.open, ser.high, ser.low, ser.close)
+        ser_r = build_ohlc_series_from_arrays(ser.symbol, ser.timeframe, ser.open_ts, o_r, h_r, l_r, c_r, ser.cost_spec, is_24x7=True, has_price_limits=False)
+        ser_f = build_ohlc_series_from_arrays(ser.symbol, ser.timeframe, ser.open_ts, ser.open, ser.high, ser.low, ser.close, ser.cost_spec, is_24x7=True, has_price_limits=False)
+        ff_f = compute_feature_frame(ser_f, include_families=("A",))
+        ff_r = compute_feature_frame(ser_r, include_families=("A",))
+
+        param_pol = ParametricStopRatchet(stall_min_step=2, stall_mfe_cap_r=0.35, stall_sl_r=-0.55, be_trigger_mfe_r=1.10, be_lock_offset_r=0.15)
+        wide_param_pol = ParametricStopRatchet(
+            stall_min_step=2, stall_mfe_cap_r=0.35, stall_sl_r=-0.55,
+            be_trigger_mfe_r=0.0, post_2r_floor_r=0.85, tp_cap_r=5.5, trail_drawback_r=1.8, max_hold_bars=16,
+        )
+        with self.assertRaises(ValueError):
+            ParametricStopRatchet(tp_cap_r=1.5)  # Lowering +2.0R (+1.5sigma) TP upper bound is strictly forbidden!
+
+        # Also build a non-trivial HazardModelStopRatchet from paired episodes
+        eps_train = []
+        for idx_i in range(80, 320, 6):
+            if np.isfinite(ff_f.robust_vol_log[idx_i]):
+                eps_train.append(build_precomputed_entry_episode(ser_f, idx_i, 1, float(ff_f.robust_vol_log[idx_i]), fold_val_year=2023))
+                eps_train.append(build_precomputed_entry_episode(ser_r, idx_i, -1, float(ff_r.robust_vol_log[idx_i]), fold_val_year=2023))
+
+        from quant_lib.self_learner.exit_learner import fit_hazard_ratchet_on_oof_episodes
+        haz_pol, _ = fit_hazard_ratchet_on_oof_episodes(eps_train)
+
+        for pol in (param_pol, wide_param_pol, haz_pol):
+            for idx_i in range(325, 425, 5):
+                s_l = float(ff_f.robust_vol_log[idx_i])
+                s_s = float(ff_r.robust_vol_log[idx_i])
+                self.assertLess(abs(s_l - s_s), 1e-13)
+                feats_l: list[tuple[int, np.ndarray]] = []
+                feats_s: list[tuple[int, np.ndarray]] = []
+                # Set 0 commission spec to test pure log-price ratchet & gross_r mirror identity (< 1e-13)
+                zero_spec = InstrumentCostSpec("SYM", "SYM", tick=1e-6, sector="Metals_NewEnergy", fee_intraday_ticks=0.0, fee_overnight_ticks=0.0, primary_roundtrip_price=0.0, stress_roundtrip_price=0.0)
+                sf0 = build_ohlc_series_from_arrays("SYM", "60m", ser_f.open_ts, ser_f.open, ser_f.high, ser_f.low, ser_f.close, zero_spec, is_24x7=True, has_price_limits=False)
+                sr0 = build_ohlc_series_from_arrays("SYM", "60m", ser_r.open_ts, ser_r.open, ser_r.high, ser_r.low, ser_r.close, zero_spec, is_24x7=True, has_price_limits=False)
+                sim_long = simulate_dynamic_ratchet_trade(sf0, idx_i, 1, s_l, policy=pol, record_step_features=feats_l)
+                sim_short = simulate_dynamic_ratchet_trade(sr0, idx_i, -1, s_s, policy=pol, record_step_features=feats_s)
+                self.assertEqual(sim_long.exit_idx, sim_short.exit_idx)
+                self.assertEqual(sim_long.exit_code, sim_short.exit_code)
+                self.assertEqual(sim_long.exit_reason, sim_short.exit_reason)
+                self.assertEqual(len(sim_long.stop_path_r), len(sim_short.stop_path_r))
+                for a_r, b_r in zip(sim_long.stop_path_r, sim_short.stop_path_r):
+                    self.assertLess(abs(a_r - b_r), 1e-13)
+                self.assertLess(abs(sim_long.gross_r - sim_short.gross_r), 1e-13)
+                for (kl, vl), (ks, vs) in zip(feats_l, feats_s):
+                    self.assertEqual(kl, ks)
+                    self.assertLess(float(np.max(np.abs(vl - vs))), 1e-13)
+
+        # Verify Nested-OOF cross-year boundary purge + FrozenPhase2Bundle SHA256 lock
+        v2024_start = _wts(2024, 1, 1, 0, 0)
+        # Create 30 episodes in 2023, with 1 straddling episode entering Dec 31 2023 and exiting Jan 2 2024
+        ts_cross = _wts(2023, 12, 20, 9, 0) + np.arange(120, dtype=np.int64) * 14400
+        ser_cross = _make_synthetic_series(n=120, tf="240m", code="SHFE.cu", seed=59003, start_ts=int(ts_cross[0]))
+        eps_nested = []
+        for k_e in range(5, 80, 2):
+            ep_obj = build_precomputed_entry_episode(ser_cross, k_e, 1 if k_e % 4 == 0 else -1, 0.015, fold_val_year=2023 if ser_cross.close_ts[k_e] < v2024_start else 2024)
+            eps_nested.append(ep_obj)
+        straddler = [e for e in eps_nested if e.decision_close_ts < v2024_start and e.baseline_sim.actual_exit_ts > v2024_start]
+        self.assertGreaterEqual(len(straddler), 1)
+        fold_wins = [
+            {"val_year": 2023, "val_start_ts": _wts(2023, 1, 1, 0, 0), "val_end_ts": v2024_start},
+            {"val_year": 2024, "val_start_ts": v2024_start, "val_end_ts": _wts(2025, 1, 1, 0, 0)},
+        ]
+        nested_res = run_nested_expanding_oof_exit_learning(eps_nested, fold_wins)
+        n_before_2024 = sum(1 for e in eps_nested if e.decision_close_ts < v2024_start)
+        # Fold 0 (2023, 0 prior folds) MUST strictly use zero-parameter NoOpStopRatchet (zero hindsight cold-start prior!)
+        self.assertTrue(bool(nested_res["fold_diagnostics"][0]["parametric_fit"].get("cold_start_noop")))
+        self.assertEqual(nested_res["parametric_policy_by_year"][2023].policy_name, "noop_fixed_barrier")
+        # Purged train count for 2024 MUST strictly exclude the straddling trade(s)!
+        self.assertEqual(nested_res["fold_diagnostics"][1]["n_train_purged_oof"], n_before_2024 - len(straddler))
+
+        with tempfile.TemporaryDirectory() as td:
+            p2_bnd = FrozenPhase2Bundle(
+                schema="self_learner_v5_9_0_frozen_phase2_bundle",
+                version="5.9.0",
+                phase1_manifest_sha256="eb538654" * 8,
+                phase1_bundle_sha256="fc798343" * 8,
+                timeframe="120m",
+                barrier=BARRIER_CLEAN_15_075,
+                eval_horizon=8,
+                entry_mode="signal_close",
+                train_oof_start_year=2020,
+                train_oof_end_year=2024,
+                max_train_close_ts=1735658100,
+                data_cutoff="2024-12-31 23:59:59",
+                selected_family="parametric",
+                exit_policy=param_pol,
+                portfolio_risk_config={"max_sector_risk_units": 2.0, "max_pair_risk_units": 1.0},
+            )
+            mp2 = save_frozen_phase2_bundle(p2_bnd, Path(td))
+            loaded_p2, sha_p2 = load_verified_frozen_phase2_bundle(mp2)
+            self.assertEqual(len(sha_p2), 64)
+            self.assertEqual(loaded_p2.exit_policy.policy_name, param_pol.policy_name)
+            self.assertEqual(loaded_p2.parent_entry_manifest_sha256, "eb538654" * 8)
+            raw_mp2 = json.loads(mp2.read_text(encoding="utf-8"))
+            self.assertEqual(raw_mp2["manifest"]["parent_entry_manifest_sha256"], "eb538654" * 8)
+
+            # Bloodline mismatch MUST raise DataBoundaryViolation
+            with self.assertRaises(DataBoundaryViolation):
+                FrozenPhase2Bundle(**{**p2_bnd.__dict__, "parent_entry_manifest_sha256": "deadbeef" * 8})
+
+            # Vault guard: >= 2025 max_train_close_ts MUST raise DataBoundaryViolation
+            bad_p2 = FrozenPhase2Bundle(**{**p2_bnd.__dict__, "max_train_close_ts": DESIGN_2025_START_TS})
+            with self.assertRaises(DataBoundaryViolation):
+                save_frozen_phase2_bundle(bad_p2, Path(td), prefix="bad2025")
+
+    def test_50_v590_portfolio_concurrency_caps_5m_contract_fallback_and_gap_sizing(self) -> None:
+        """[v5.9.0]: Pair (<=1.0), sector (<=2.0), & same-symbol caps; Probes_3 blacklist; gap -4.89R -> -2.445% equity; 5m->120m contract fallback."""
+        import pandas as pd
+        from quant_lib.self_learner.exit_learner import Phase2TradeSimulation
+        from quant_lib.self_learner.portfolio_sim import (
+            CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            UNCONSTRAINED_G0_RISK_CONFIG,
+            run_portfolio_simulation,
+        )
+
+        def _mk_sim(sym: str, sec: str, t_in: int, t_out: int, r1: float) -> Phase2TradeSimulation:
+            return Phase2TradeSimulation(
+                symbol=sym, sector=sec, fold_val_year=2024, entry_idx=0, exit_idx=4,
+                decision_close_ts=t_in, entry_ts=t_in, actual_exit_ts=t_out, direction=1,
+                entry_price=100.0, exit_price=101.0, sigma_log_entry=0.02, initial_risk_sigma=0.75,
+                bars_held=4, exit_code=1 if r1 > 0 else -1, exit_reason="tp_hit" if r1 > 0 else "sl_gap",
+                ratchet_tightened=False, final_active_sl_r=-1.0, stop_path_r=(-1.0,),
+                bar_close_mtm_r=((t_out, r1),), gross_sigma=r1 * 0.75, net_1t_sigma=r1 * 0.75,
+                net_2t_sigma=(r1 - 0.05) * 0.75, gross_r=r1, net_1t_r=r1, net_2t_r=r1 - 0.05,
+                mfe_r=max(0.0, r1), mae_r=max(0.0, -r1), stop_overshoot_r=max(0.0, -1.0 - r1),
+                entry_edge_score=0.30,
+            )
+
+        t0 = _wts(2024, 3, 4, 15, 0)
+        t1 = _wts(2024, 3, 5, 15, 0)
+        t2 = _wts(2024, 3, 8, 15, 0)
+        t2_next = _wts(2024, 3, 11, 15, 0)
+        t3 = _wts(2024, 3, 12, 15, 0)
+
+        cands = [
+            # 1) Simultaneous SHFE.au + SHFE.ag at t0 -> MUST split 0.5 + 0.5 = 1.0 unit (pair cap <= 1.0)
+            _mk_sim("SHFE.au", "Precious_Metals", t0, t2, 2.0),
+            _mk_sim("SHFE.ag", "Precious_Metals", t0, t2, 2.0),
+            # 2) Same-symbol duplicate SHFE.au at t1 while t0..t2 still open -> MUST block!
+            _mk_sim("SHFE.au", "Precious_Metals", t1, t2, 1.5),
+            # 3) 4 overlapping Energy_Chem trades at t1 -> sector cap MUST clamp total concurrent units to 2.0 (0.5 each)!
+            _mk_sim("INE.sc", "Energy_Chem", t1, t2, 1.0),
+            _mk_sim("CZCE.TA", "Energy_Chem", t1, t2, 1.0),
+            _mk_sim("CZCE.MA", "Energy_Chem", t1, t2, 1.0),
+            _mk_sim("DCE.eg", "Energy_Chem", t1, t2, 1.0),
+            # 4) Isolated -4.89R overnight gap crash on next trading day t2_next -> at 0.50% risk/1R, drops equity by exact 2.445%!
+            _mk_sim("SHFE.cu", "Metals_NewEnergy", t2_next, t3, -4.89),
+        ]
+        rep_c = run_portfolio_simulation(cands, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG, eval_start_date="2024-03-01", eval_end_date="2024-03-20")
+        rep_g0 = run_portfolio_simulation(cands, config=UNCONSTRAINED_G0_RISK_CONFIG, eval_start_date="2024-03-01", eval_end_date="2024-03-20")
+
+        self.assertEqual(rep_c["execution_counts"]["blocked_breakdown"]["same_symbol_open"], 1)
+        self.assertAlmostEqual(rep_c["execution_counts"]["peak_concurrent_by_sector"]["Precious_Metals"], 1.0, places=9)
+        self.assertAlmostEqual(rep_c["execution_counts"]["peak_concurrent_by_sector"]["Energy_Chem"], 2.0, places=9)
+        self.assertAlmostEqual(rep_g0["execution_counts"]["peak_concurrent_by_sector"]["Energy_Chem"], 4.0, places=9)
+        self.assertAlmostEqual(rep_c["account_metrics_7"]["max_dd_pct"], 4.89 * 0.005, places=6)
+
+        # Probes_3 blacklist guard
+        with self.assertRaises(DataBoundaryViolation):
+            run_portfolio_simulation([_mk_sim("CZCE.AP", "Oils_Agri", t0, t2, 1.0)], eval_start_date="2024-03-01", eval_end_date="2024-03-20")
+
+        # 5m.parquet -> 120m session-bar synthesis exactness & fallback in run_contract_execution_audit
+        from quant_lib.self_learner.data_guard import aggregate_1m_df_to_session_bars, aggregate_intraday_df_to_session_bars
+        # Build 3 days of synthetic 1m bars (09:00..10:15 = 75m, 10:30..11:30 = 60m, 13:30..15:00 = 90m -> 225m/day)
+        rows_1m = []
+        px = 1000.0
+        for d_i in range(3):
+            base_d = _wts(2024, 4, 8 + d_i, 0, 0) - SHANGHAI_UTC_OFFSET_SEC
+            for seg_s, seg_len in ((9 * 3600, 75), (10 * 3600 + 1800, 60), (13 * 3600 + 1800, 90)):
+                for m_i in range(seg_len):
+                    t_ns = (base_d + seg_s + m_i * 60) * 10**9
+                    px += 0.2
+                    rows_1m.append((t_ns, px, px + 0.5, px - 0.5, px + 0.1))
+        df_1m = pd.DataFrame(rows_1m, columns=["datetime", "open", "high", "low", "close"])
+        # Derive exact 5m bars from df_1m
+        df_1m_g = df_1m.assign(_b5=df_1m["datetime"] // (300 * 10**9))
+        df_5m = df_1m_g.groupby("_b5", sort=True).agg(
+            datetime=("datetime", "first"), open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last")
+        ).reset_index(drop=True)
+
+        agg1 = aggregate_1m_df_to_session_bars(df_1m, 120)
+        agg5 = aggregate_intraday_df_to_session_bars(df_5m, 120, sub_minutes=5)
+        df_1m_g15 = df_1m.assign(_b15=df_1m["datetime"] // (900 * 10**9))
+        df_15m = df_1m_g15.groupby("_b15", sort=True).agg(
+            datetime=("datetime", "first"), open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last")
+        ).reset_index(drop=True)
+        agg15 = aggregate_intraday_df_to_session_bars(df_15m, 120, sub_minutes=15)
+        self.assertEqual(len(agg1), len(agg5))
+        self.assertEqual(len(agg1), len(agg15))
+        self.assertTrue(np.array_equal(agg1["open_ts"].to_numpy(), agg5["open_ts"].to_numpy()))
+        self.assertTrue(np.array_equal(agg1["close_ts"].to_numpy(), agg5["close_ts"].to_numpy()))
+        self.assertTrue(np.array_equal(agg1["open_ts"].to_numpy(), agg15["open_ts"].to_numpy()))
+        self.assertTrue(np.array_equal(agg1["close_ts"].to_numpy(), agg15["close_ts"].to_numpy()))
+        self.assertLess(float(np.max(np.abs(agg1[["open", "high", "low", "close"]].to_numpy() - agg5[["open", "high", "low", "close"]].to_numpy()))), 1e-12)
+        self.assertLess(float(np.max(np.abs(agg1[["open", "high", "low", "close"]].to_numpy() - agg15[["open", "high", "low", "close"]].to_numpy()))), 1e-12)
+
+        from quant_lib.self_learner.portfolio_sim import compute_paired_right_tail_retention
+        base_rt = [_mk_sim(f"SHFE.cu", "Metals_NewEnergy", t0 + k * 86400, t2 + k * 86400, float(k - 5)) for k in range(20)]
+        cand_rt = [_mk_sim(f"SHFE.cu", "Metals_NewEnergy", t0 + k * 86400, t2 + k * 86400, float(k - 5) * 1.2) for k in range(20)]
+        rt_audit = compute_paired_right_tail_retention(base_rt, cand_rt)
+        self.assertAlmostEqual(rt_audit["top10pct_realized_net_1t_r_retention"], 1.2, places=9)
+        self.assertAlmostEqual(rt_audit["top5pct_realized_net_1t_r_retention"], 1.2, places=9)
+
+    def test_51_v591_post2r_floor_subbar_3locks_slot_release_unprot_cap_20d_throttle_and_attribution(self) -> None:
+        """[v5.9.1]: Post-2R profit floor never turns into loss; 2-tick doji non-singular; subbar 3-lock missing-bar penalty;
+        exact 5m subbar slot release; unprotected <=5.0 cap + cost-protected recognition; 20d rolling throttle; slot vs paired bootstrap."""
+        from quant_lib.self_learner.exit_learner import (
+            ParametricStopRatchet,
+            Phase2TradeSimulation,
+            simulate_dynamic_ratchet_trade,
+        )
+        from quant_lib.self_learner.portfolio_sim import (
+            CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            UNCONSTRAINED_G0_RISK_CONFIG,
+            compare_portfolio_arms,
+            compute_paired_exit_bootstrap_test,
+            run_portfolio_simulation,
+        )
+
+        spec_au = InstrumentCostSpec("SHFE.au", "au", tick=0.02, sector="Precious_Metals", fee_intraday_ticks=0.5, fee_overnight_ticks=1.0)
+        n = 20
+        ts = _wts(2024, 6, 3, 9, 0) + np.arange(n, dtype=np.int64) * 7200
+        o_p = np.full(n, 500.0, dtype=np.float64)
+        h_p = np.full(n, 500.5, dtype=np.float64)
+        l_p = np.full(n, 499.5, dtype=np.float64)
+        c_p = np.full(n, 500.0, dtype=np.float64)
+
+        # 1) Post-2R Profit Floor Test: Entry at bar 4 close = 500.0, s_log = 0.02 -> 1R = 0.015 log (~7.55 RMB), +2R ~ 515.23
+        # Bar 5 (k=1): rallies to 517.0 (+2.22R >= 2.0R) and closes strong at 514.0 (+1.84R).
+        o_p[5], l_p[5], h_p[5], c_p[5] = 500.2, 499.8, 517.0, 514.0
+        # Bar 6 (k=2): opens at 513.5 and crashes V-shaped intraday down to 494.0 (-0.80R)!
+        o_p[6], h_p[6], l_p[6], c_p[6] = 513.5, 513.8, 494.0, 495.0
+        ser_v = build_ohlc_series_from_arrays("KQ.i@SHFE.au", "120m", ts, o_p, h_p, l_p, c_p, spec_au, close_ts=ts + 7200, is_24x7=False)
+
+        old_vacuum_pol = ParametricStopRatchet(post_2r_floor_r=0.0, tp_cap_r=5.5, trail_drawback_r=2.5, max_hold_bars=16)
+        new_floor_pol = ParametricStopRatchet(post_2r_floor_r=0.85, tp_cap_r=5.5, trail_drawback_r=1.8, max_hold_bars=16)
+        sim_vac = simulate_dynamic_ratchet_trade(ser_v, 4, 1, 0.02, policy=old_vacuum_pol)
+        sim_flr = simulate_dynamic_ratchet_trade(ser_v, 4, 1, 0.02, policy=new_floor_pol)
+        # Old vacuum allowed +2.22R winner to ride down to 2.22 - 2.50 = -0.28R loss; v5.9.1 locks +0.85R positive cushion!
+        self.assertLess(sim_vac.net_1t_r, -0.25)
+        self.assertEqual(sim_flr.exit_idx, 6)
+        self.assertEqual(sim_flr.exit_reason, "ratchet_stop")
+        self.assertAlmostEqual(sim_flr.gross_r, 0.85, places=6)
+        self.assertGreater(sim_flr.net_1t_r, 0.75)
+
+        # 2) 2-tick narrow doji non-singularity check on `wick_against_r` (index 7)
+        o_d, h_d, l_d, c_d = np.full(12, 500.0), np.full(12, 500.04), np.full(12, 500.00), np.full(12, 500.00)
+        ser_doji = build_ohlc_series_from_arrays("KQ.i@SHFE.au", "120m", ts[:12], o_d, h_d, l_d, c_d, spec_au, close_ts=ts[:12] + 7200, is_24x7=False)
+        doji_feats: list[tuple[int, np.ndarray]] = []
+        simulate_dynamic_ratchet_trade(ser_doji, 2, 1, 0.02, record_step_features=doji_feats)
+        self.assertEqual(len(doji_feats[0][1]), 10)
+        self.assertLess(abs(float(doji_feats[0][1][7])), 0.05)  # ~2 ticks / 7.5 RMB << 0.05 (eliminates +1.0 doji singularity!)
+
+        # 3) Sub-Bar 3-Lock Missing-Bar Conservative Penalty (E-1) & Exact 5m Sub-Bar Exit Timestamp (E-2)
+        b_open = _wts(2024, 6, 10, 9, 0)
+        p_ots = np.array([b_open - 7200, b_open, b_open + 7200], dtype=np.int64)
+        p_cts = p_ots + 7200
+        # Entry at bar 0 close = 500.0, s_log = 0.02 -> initial SL = 500 * exp(-0.015) = 492.556
+        po = np.array([500.0, 499.0, 495.0])
+        ph = np.array([500.5, 499.5, 496.0])
+        pl = np.array([499.5, 490.0, 494.0])
+        pc = np.array([500.0, 494.0, 495.0])
+        ser_p = build_ohlc_series_from_arrays("KQ.i@SHFE.au", "120m", p_ots, po, ph, pl, pc, spec_au, close_ts=p_cts, is_24x7=True)
+
+        # Build 24 intact 5m sub-bars inside [b_open, b_open + 7200], touching SL (~492.56) on sub-bar k=2 (09:10..09:15)
+        s_ots = b_open + np.arange(24, dtype=np.int64) * 300
+        s_cts = s_ots + 300
+        so = np.full(24, 495.0)
+        sh = np.full(24, 495.5)
+        sl_arr = np.full(24, 494.5)
+        sc = np.full(24, 494.8)
+        so[0], sh[0] = 499.0, 499.5
+        sl_arr[2], sc[2] = 490.0, 491.0  # Hits SL on 3rd 5m sub-bar closing at b_open + 900!
+        sl_arr[-1], sc[-1] = 493.8, 494.0
+        sub_clean = build_ohlc_series_from_arrays("KQ.i@SHFE.au", "5m", s_ots, so, sh, sl_arr, sc, spec_au, close_ts=s_cts, is_24x7=True)
+
+        sim_clean = simulate_dynamic_ratchet_trade(ser_p, 0, 1, 0.02, sub_series=sub_clean)
+        self.assertFalse(sim_clean.subbar_incomplete_penalized)
+        self.assertEqual(sim_clean.actual_exit_ts, int(s_cts[2]))  # Exact 09:15 5m exit timestamp (< 11:00 parent close)!
+        self.assertEqual(sim_clean.parent_exit_close_ts, int(p_cts[1]))
+
+        # Now delete sub-bar index 5 (internal missing 5m bar!) -> MUST trigger 3-lock failure & conservative penalty!
+        keep_m = np.arange(24) != 5
+        sub_corrupt = build_ohlc_series_from_arrays(
+            "KQ.i@SHFE.au", "5m", s_ots[keep_m], so[keep_m], sh[keep_m], sl_arr[keep_m], sc[keep_m],
+            spec_au, close_ts=s_cts[keep_m], is_24x7=True,
+        )
+        sim_corrupt = simulate_dynamic_ratchet_trade(ser_p, 0, 1, 0.02, sub_series=sub_corrupt)
+        self.assertTrue(sim_corrupt.subbar_incomplete_penalized)
+        self.assertLessEqual(sim_corrupt.exit_price, 490.0)
+        self.assertLess(sim_corrupt.exit_price, sim_clean.exit_price - 2.0)
+
+        # Verify immediate slot release in `portfolio_sim` at parent close `b_open + 7200`:
+        # `sim_clean` exited at `b_open + 900`, so a correlated `SHFE.ag` trade arriving at `b_open + 7200` gets full 1.0 unit!
+        def _mk_p2_sim(
+            sym: str, sec: str, t_in: int, t_out: int, r1: float,
+            stop_upds: tuple[tuple[int, float], ...] = (), c1_r: float = 0.08,
+        ) -> Phase2TradeSimulation:
+            return Phase2TradeSimulation(
+                symbol=sym, sector=sec, fold_val_year=2024, entry_idx=0, exit_idx=4,
+                decision_close_ts=t_in, entry_ts=t_in, actual_exit_ts=t_out, direction=1,
+                entry_price=100.0, exit_price=101.0, sigma_log_entry=0.02, initial_risk_sigma=0.75,
+                bars_held=4, exit_code=1 if r1 > 0 else -1, exit_reason="tp_hit" if r1 > 0 else "sl_initial",
+                ratchet_tightened=bool(stop_upds), final_active_sl_r=stop_upds[-1][1] if stop_upds else -1.0,
+                stop_path_r=(-1.0,), bar_close_mtm_r=((t_out, r1),),
+                gross_sigma=r1 * 0.75, net_1t_sigma=r1 * 0.75, net_2t_sigma=(r1 - 0.04) * 0.75,
+                gross_r=r1, net_1t_r=r1, net_2t_r=r1 - 0.04, mfe_r=max(0.0, r1), mae_r=max(0.0, -r1),
+                stop_overshoot_r=0.0, entry_edge_score=0.35, parent_exit_close_ts=t_out,
+                exante_cost_1t_r=c1_r, stop_updates_ts_r=stop_upds,
+            )
+
+        ag_arrival = _mk_p2_sim("SHFE.ag", "Precious_Metals", int(p_cts[1]), int(p_cts[1]) + 7200, 1.5)
+        rep_slot = run_portfolio_simulation(
+            [sim_clean, ag_arrival], config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20", include_accepted_ledger=True,
+        )
+        self.assertEqual(rep_slot["execution_counts"]["n_accepted_trades"], 2)
+        self.assertAlmostEqual(rep_slot["_accepted_ledger"][1]["risk_units"], 1.0, places=9)
+
+        # 4) Account-Wide Unprotected Risk Cap (`<= 5.0` units) + Dynamic Cost-Protected Slot Release (P-1)
+        ta = _wts(2024, 7, 1, 15, 0)
+        tb_block = _wts(2024, 7, 2, 11, 15)
+        tc_lock = _wts(2024, 7, 2, 15, 0)
+        td_open = _wts(2024, 7, 3, 11, 15)
+        te_end = _wts(2024, 7, 8, 15, 0)
+        five_sectors = [
+            # First position locks +0.85R (> c1_r=0.08) at `tc_lock`!
+            _mk_p2_sim("SHFE.au", "Precious_Metals", ta, te_end, 2.0, stop_upds=((tc_lock, 0.85),)),
+            _mk_p2_sim("SHFE.rb", "Ferrous", ta, te_end, 1.0),
+            _mk_p2_sim("INE.sc", "Energy_Chem", ta, te_end, 1.0),
+            _mk_p2_sim("DCE.p", "Oils_Agri", ta, te_end, 1.0),
+            _mk_p2_sim("SHFE.cu", "Metals_NewEnergy", ta, te_end, 1.0),
+            # Arrives at `tb_block < tc_lock` when all 5 positions are still unprotected -> MUST BE BLOCKED!
+            _mk_p2_sim("CFFEX.IF", "Equity_Bond", tb_block, te_end, 1.0),
+            # Arrives at `td_open > tc_lock` AFTER SHFE.au locked +0.85R -> unprotected count dropped to 4.0 -> ACCEPTED!
+            _mk_p2_sim("CFFEX.T", "Equity_Bond", td_open, te_end, 1.0),
+            # Same-symbol SHFE.au duplicate at `td_open` -> STILL BLOCKED even though SHFE.au is protected!
+            _mk_p2_sim("SHFE.au", "Precious_Metals", td_open, te_end, 1.0),
+        ]
+        rep_p1 = run_portfolio_simulation(
+            five_sectors, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-07-01", eval_end_date="2024-07-15",
+        )
+        self.assertEqual(rep_p1["execution_counts"]["blocked_breakdown"]["total_unprotected_cap"], 1)
+        self.assertEqual(rep_p1["execution_counts"]["blocked_breakdown"]["same_symbol_open"], 1)
+        self.assertEqual(rep_p1["execution_counts"]["n_accepted_trades"], 6)
+        self.assertAlmostEqual(rep_p1["execution_counts"]["peak_concurrent_unprotected_units"], 5.0, places=9)
+        self.assertAlmostEqual(rep_p1["execution_counts"]["peak_concurrent_total_units"], 6.0, places=9)
+
+        # 5) Causal 20-Trading-Day Rolling Sector Throttle (P-2: >=6.0u -> 0.50x, >=9.0u -> 0.25x when sector share <= 22%)
+        serial_pm = []
+        bg_non_pm = []
+        bg_sectors = (
+            ("SHFE.rb", "Ferrous"),
+            ("DCE.m", "Oils_Agri"),
+            ("SHFE.cu", "Metals_NewEnergy"),
+            ("CFFEX.IF", "Equity_Index"),
+            ("CFFEX.T", "Treasury_Bond"),
+            ("INE.sc", "Energy_Chem"),
+        )
+        cur_d = dt.date(2024, 8, 1)
+        added = 0
+        while added < 13:
+            if cur_d.weekday() < 5:
+                if added < 9:
+                    b_in = _wts(cur_d.year, cur_d.month, cur_d.day, 9, 0)
+                    b_out = _wts(cur_d.year, cur_d.month, cur_d.day, 9, 15)
+                    for b_sym, b_sec in bg_sectors:
+                        bg_non_pm.append(_mk_p2_sim(b_sym, b_sec, b_in, b_out, 1.0))
+                tin = _wts(cur_d.year, cur_d.month, cur_d.day, 9, 30)
+                tout = _wts(cur_d.year, cur_d.month, cur_d.day, 15, 0)
+                sym_pm = "SHFE.au" if added % 2 == 0 else "SHFE.ag"
+                serial_pm.append(_mk_p2_sim(sym_pm, "Precious_Metals", tin, tout, 1.0))
+                added += 1
+            cur_d += dt.timedelta(days=1)
+        rep_roll = run_portfolio_simulation(
+            bg_non_pm + serial_pm, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-08-01", eval_end_date="2024-08-30", include_accepted_ledger=True,
+        )
+        u_seq = [
+            row["risk_units"]
+            for row in rep_roll["_accepted_ledger"]
+            if row["key"].split("|")[0] in {"SHFE.au", "SHFE.ag"}
+        ]
+        # Trades 0..5: 6 * 1.0 = 6.0u; Trades 6..11: 6 * 0.5 = 3.0u (cum=9.0u); Trade 12: 0.25u!
+        self.assertEqual(u_seq[:6], [1.0] * 6)
+        self.assertEqual(u_seq[6:12], [0.5] * 6)
+        self.assertEqual(u_seq[12], 0.25)
+
+        # 6) Pre-filter `raw_cluster_size`, Slot vs Same-Trade Decomposition, Active-Day Sortino & Paired Bootstrap (P-3..P-5)
+        t_sync = _wts(2024, 9, 3, 15, 0)
+        t_sync_out = _wts(2024, 9, 5, 15, 0)
+        # 3-symbol polyester cluster triggers simultaneously; pair cap + min_unit=0.50 forces 2 blocks -> 1 survivor MUST NOT become size=1!
+        strict_cfg = CONSTRAINED_PORTFOLIO_RISK_CONFIG.__class__(
+            **{**CONSTRAINED_PORTFOLIO_RISK_CONFIG.__dict__, "min_allocatable_unit": 0.60}
+        )
+        burst3 = [
+            _mk_p2_sim("CZCE.TA", "Energy_Chem", t_sync, t_sync_out, 1.2),
+            _mk_p2_sim("DCE.eg", "Energy_Chem", t_sync, t_sync_out, 1.0),
+            _mk_p2_sim("CZCE.MA", "Energy_Chem", t_sync, t_sync_out, 0.8),
+        ]
+        rep_b3 = run_portfolio_simulation(burst3, config=strict_cfg, eval_start_date="2024-09-01", eval_end_date="2024-09-30")
+        self.assertEqual(rep_b3["execution_counts"]["n_accepted_trades"], 1)
+        self.assertEqual(rep_b3["constitution_metrics_7"]["size1_isolated_clusters"]["n_clusters"], 0)
+        self.assertEqual(rep_b3["constitution_metrics_7"]["size2plus_synced_clusters"]["n_clusters"], 1)
+
+        # Paired bootstrap & exact slot decomposition check across 16 paired trades over May-Sep 2024
+        base_16, cand_16 = [], []
+        for k_i in range(16):
+            ti = _wts(2024, 5, 6, 15, 0) + k_i * 5 * 86400
+            base_16.append(_mk_p2_sim("SHFE.cu", "Metals_NewEnergy", ti, ti + 86400, 0.20 if k_i % 2 == 0 else -0.80))
+            cand_16.append(_mk_p2_sim("SHFE.cu", "Metals_NewEnergy", ti, ti + 2 * 86400, 1.40 if k_i % 2 == 0 else -0.60))
+        rg0 = run_portfolio_simulation(base_16, config=UNCONSTRAINED_G0_RISK_CONFIG, eval_start_date="2024-05-01", eval_end_date="2024-09-30", include_accepted_ledger=True)
+        rg1 = run_portfolio_simulation(base_16, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG, eval_start_date="2024-05-01", eval_end_date="2024-09-30", include_accepted_ledger=True)
+        rg2 = run_portfolio_simulation(cand_16, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG, eval_start_date="2024-05-01", eval_end_date="2024-09-30", include_accepted_ledger=True)
+        cmp_arms = compare_portfolio_arms(rg0, rg1, rg2, raw_baseline_sims=base_16, raw_g2_sims=cand_16)
+        dec_21 = cmp_arms["g2_minus_g1_pure_ratchet_effect"]["slot_vs_same_trade_decomposition"]
+        self.assertAlmostEqual(
+            dec_21["paired_same_trade_delta_r"] + dec_21["slot_replacement_delta_r"],
+            cmp_arms["g2_minus_g1_pure_ratchet_effect"]["delta_total_weighted_net_1t_r"],
+            places=12,
+        )
+        p_boot = cmp_arms["unconfounded_paired_exit_bootstrap"]
+        self.assertTrue(p_boot["valid"])
+        self.assertGreater(p_boot["paired_cluster_mean_delta_2t_r"], 0.50)
+        self.assertLess(p_boot["block_bootstrap_p_one_sided_2t"], 0.01)
+        self.assertGreaterEqual(rg2["account_metrics_7"]["sortino_daily_ann"], rg2["account_metrics_7"]["sortino_all_days_diluted"] - 1e-9)
+
+    def test_52_v592_ut1_causal_non_overlap_cross_rollover_consistency(self) -> None:
+        """[v5.9.2 UT-1]: Same-symbol 16-bar hold at bar 0 vs overlapping bar 5 & cross-rollover rb2405->rb2410 signal:
+        100% identical block count across training score, contract gate, paired bootstrap, right-tail & portfolio_sim (residual same_symbol_open == 0)."""
+        import pandas as pd
+        from quant_lib.self_learner.archive_audit import run_contract_execution_audit
+        from quant_lib.self_learner.exit_learner import (
+            NoOpStopRatchet,
+            ParametricStopRatchet,
+            _score_policy_on_training_episodes,
+            build_precomputed_entry_episode,
+            evaluate_policy_on_episodes,
+            filter_causal_non_overlapping_episodes,
+            simulate_dynamic_ratchet_trade,
+        )
+        from quant_lib.self_learner.portfolio_sim import (
+            CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            compute_paired_exit_bootstrap_test,
+            compute_paired_right_tail_retention,
+            run_portfolio_simulation,
+        )
+
+        spec_rb = InstrumentCostSpec("SHFE.rb", "rb", tick=1.0, sector="Ferrous", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        n = 45
+        ts = _wts(2024, 4, 1, 9, 0) + np.arange(n, dtype=np.int64) * 7200
+        # Gentle drift +0.10R per bar so 8b baseline timeouts at bar 8, while 16b wide policy holds all 16 bars!
+        px = 3600.0 * np.exp(np.arange(n, dtype=np.float64) * 0.0012)
+        ser_2405 = build_ohlc_series_from_arrays(
+            "SHFE.rb2405", "120m", ts, px, px * 1.001, px * 0.999, px, spec_rb, close_ts=ts + 7200, is_24x7=False
+        )
+        ser_2410 = build_ohlc_series_from_arrays(
+            "SHFE.rb2410", "120m", ts, px * 1.01, px * 1.011, px * 1.009, px * 1.01, spec_rb, close_ts=ts + 7200, is_24x7=False
+        )
+
+        wide16_pol = ParametricStopRatchet(stall_min_step=0, post_2r_floor_r=0.0, trail_drawback_r=0.0, tp_cap_r=5.5, max_hold_bars=16)
+
+        # Construct 4 candidate episodes across rb2405 -> rb2410:
+        # - bar 0 (rb2405): holds 16 bars (exits at close_ts[16])
+        # - bar 5 (rb2405): overlaps bar 0!
+        # - bar 11 (rb2410, after rollover): ALSO overlaps bar 0 across contract rollover rb2405 -> rb2410!
+        # - bar 18 (rb2410): enters AFTER bar 0 settled at bar 16 -> accepted!
+        eps_rb = [
+            build_precomputed_entry_episode(ser_2405, 0, 1, 0.02, fold_val_year=2024, signal_bar_idx=0, contract_code="rb2405"),
+            build_precomputed_entry_episode(ser_2405, 5, 1, 0.02, fold_val_year=2024, signal_bar_idx=5, contract_code="rb2405"),
+            build_precomputed_entry_episode(ser_2410, 11, 1, 0.02, fold_val_year=2024, signal_bar_idx=11, contract_code="rb2410"),
+            build_precomputed_entry_episode(ser_2410, 18, 1, 0.02, fold_val_year=2024, signal_bar_idx=18, contract_code="rb2410"),
+        ]
+
+        # 1) Direct `filter_causal_non_overlapping_episodes` under 16-bar policy
+        kept_eps = filter_causal_non_overlapping_episodes(eps_rb, policy=wide16_pol)
+        n_blocked_filter = len(eps_rb) - len(kept_eps)
+        self.assertEqual(n_blocked_filter, 2)
+        self.assertEqual([e.signal_bar_idx for e in kept_eps], [0, 18])
+
+        # 2) Training scorer `_score_policy_on_training_episodes`
+        sc_train = _score_policy_on_training_episodes(eps_rb, wide16_pol)
+        self.assertEqual(sc_train["n_blocked_causal_overlap"], n_blocked_filter)
+        self.assertEqual(sc_train["n_evaluated_non_overlapping"], 2)
+
+        # 3) Raw overlapping sims vs filtered sims in paired bootstrap, right-tail, and portfolio_sim
+        raw_base_sims = [
+            simulate_dynamic_ratchet_trade(e.series, e.entry_idx, e.direction, e.sigma_log_entry, policy=NoOpStopRatchet(), contract_code=e.contract_code)
+            for e in eps_rb
+        ]
+        raw_wide_sims = [
+            simulate_dynamic_ratchet_trade(e.series, e.entry_idx, e.direction, e.sigma_log_entry, policy=wide16_pol, contract_code=e.contract_code)
+            for e in eps_rb
+        ]
+        pb_res = compute_paired_exit_bootstrap_test(
+            raw_base_sims, raw_wide_sims, eval_start_date="2024-03-25", eval_end_date="2024-05-01"
+        )
+        rt_res = compute_paired_right_tail_retention(
+            raw_base_sims, raw_wide_sims, eval_start_date="2024-03-25", eval_end_date="2024-05-01"
+        )
+        self.assertEqual(pb_res["n_candidate_overlap_blocked"], n_blocked_filter)
+        self.assertEqual(rt_res["n_candidate_overlap_blocked"], n_blocked_filter)
+
+        # Raw sims fed into portfolio_sim MUST block exact same 2 trades; filtered sims MUST leave residual same_symbol_open == 0!
+        rep_raw_port = run_portfolio_simulation(
+            raw_wide_sims, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG, eval_start_date="2024-03-25", eval_end_date="2024-05-01"
+        )
+        self.assertEqual(rep_raw_port["execution_counts"]["blocked_breakdown"]["same_symbol_open"], n_blocked_filter)
+
+        causal_wide_sims = evaluate_policy_on_episodes(eps_rb, wide16_pol, enforce_causal_non_overlap=True)
+        self.assertEqual(len(eps_rb) - len(causal_wide_sims), n_blocked_filter)
+        rep_clean_port = run_portfolio_simulation(
+            causal_wide_sims, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG, eval_start_date="2024-03-25", eval_end_date="2024-05-01"
+        )
+        self.assertEqual(rep_clean_port["execution_counts"]["blocked_breakdown"]["same_symbol_open"], 0)
+        self.assertEqual(rep_clean_port["execution_counts"]["n_accepted_trades"], 2)
+
+        # 4) Verify `run_contract_execution_audit` cross-segment rollover causal non-overlap on rb2405 -> rb2410
+        s_tr = {
+            "SHFE.rb": _make_synthetic_series(n=950, tf="60m", code="SHFE.rb", sector="Ferrous", seed=59201, start_ts=_wts(2023, 1, 3, 9, 0)),
+            "SHFE.cu": _make_synthetic_series(n=950, tf="60m", code="SHFE.cu", sector="Metals_NewEnergy", seed=59202, start_ts=_wts(2023, 1, 3, 9, 0)),
+        }
+        _, bnd = run_step_a_2025_on_series_dict(
+            s_tr, timeframe="60m", include_families=("A", "B"), backend="hgb",
+            train_start_year=2023, train_end_year=2024, n_folds=2, target_coverage=0.45,
+        )
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            ser_rb = s_tr["SHFE.rb"]
+            idx_dir = root / "session_bars" / "futures_index" / "SHFE_rb"
+            idx_dir.mkdir(parents=True)
+            pd.DataFrame({
+                "open_ts": ser_rb.open_ts - SHANGHAI_UTC_OFFSET_SEC,
+                "close_ts": ser_rb.close_ts - SHANGHAI_UTC_OFFSET_SEC,
+                "open": ser_rb.open, "high": ser_rb.high, "low": ser_rb.low, "close": ser_rb.close,
+            }).to_parquet(idx_dir / "60m.parquet", index=False)
+            for cname in ("SHFE_rb2405", "SHFE_rb2410"):
+                cdir = root / "raw_tq" / "futures_contracts" / "SHFE_rb" / cname
+                cdir.mkdir(parents=True)
+                pd.DataFrame({
+                    "datetime": (ser_rb.open_ts - SHANGHAI_UTC_OFFSET_SEC) * 10**9,
+                    "open": ser_rb.open, "high": ser_rb.high, "low": ser_rb.low, "close": ser_rb.close,
+                }).to_parquet(cdir / "60m.parquet", index=False)
+            cq_dir = root / "manifests" / "cont_quotes"
+            cq_dir.mkdir(parents=True)
+            cq_rows = [
+                {
+                    "date": (dt.date(2023, 1, 3) + dt.timedelta(days=k)).isoformat() + "T00:00:00",
+                    "KQ.m@SHFE.rb": "SHFE.rb2405" if k < 60 else "SHFE.rb2410",
+                }
+                for k in range(180)
+            ]
+            (cq_dir / "SHFE_rb.json").write_text(json.dumps(cq_rows), encoding="utf-8")
+
+            aud_16 = run_contract_execution_audit(
+                bnd, root, symbols=["SHFE.rb"], eval_start_date="2023-01-01", eval_end_date="2024-12-31",
+                phase2_exit_policy=wide16_pol, return_phase2_simulations=True, return_precomputed_episodes=True,
+            )
+            raw_ep_list = aud_16["precomputed_episodes"]
+            kept_from_aud = filter_causal_non_overlapping_episodes(raw_ep_list, policy=wide16_pol)
+            self.assertEqual(aud_16["n_causal_overlap_blocked"], len(raw_ep_list) - len(kept_from_aud))
+            rep_aud_port = run_portfolio_simulation(
+                aud_16["phase2_simulations"], config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+                eval_start_date="2023-01-01", eval_end_date="2024-12-31",
+            )
+            self.assertEqual(rep_aud_port["execution_counts"]["blocked_breakdown"]["same_symbol_open"], 0)
+
+    def test_53_v592_ut2_contract_native_right_truncation_zero_leakage(self) -> None:
+        """[v5.9.2 UT-2]: Straddling contract trades entering < v0=2022-01-01 are strictly right-truncated <= v0;
+        mutating ANY price > v0 produces 0-bit difference in in-fold selected parameters & weights."""
+        from quant_lib.self_learner.exit_learner import (
+            HazardModelStopRatchet,
+            NoOpStopRatchet,
+            build_precomputed_entry_episode,
+            evaluate_policy_on_episodes,
+            run_nested_expanding_oof_exit_learning,
+        )
+
+        v0_2022 = _wts(2022, 1, 1, 0, 0)
+        # Span Sep 2021 .. Feb 2022 on 240m bars (>60 non-overlapping episodes < v0, straddlers across v0, & >60 bars > v0)
+        ser_a = _make_synthetic_series(n=950, tf="240m", code="SHFE.rb2205", sector="Ferrous", seed=59210, start_ts=_wts(2021, 9, 1, 9, 0), vol=0.018)
+
+        # World B: identical strictly up to `close_ts <= v0_2022`, wildly mutated (+400% & -75%) on EVERY bar with `close_ts > v0_2022`!
+        after_v0 = ser_a.close_ts > v0_2022
+        self.assertGreater(int(np.sum(after_v0)), 40)
+        o_b, h_b, l_b, c_b = ser_a.open.copy(), ser_a.high.copy(), ser_a.low.copy(), ser_a.close.copy()
+        mult = np.where((np.arange(ser_a.n) % 2) == 0, 5.0, 0.25)
+        o_b[after_v0] *= mult[after_v0]
+        c_b[after_v0] *= mult[after_v0]
+        h_b[after_v0] = np.maximum(o_b[after_v0], c_b[after_v0]) * 1.15
+        l_b[after_v0] = np.minimum(o_b[after_v0], c_b[after_v0]) * 0.85
+        ser_b = build_ohlc_series_from_arrays(
+            "SHFE.rb2205", "240m", ser_a.open_ts, o_b, h_b, l_b, c_b, ser_a.cost_spec, close_ts=ser_a.close_ts, is_24x7=False
+        )
+
+        cut_idx = int(np.searchsorted(ser_a.close_ts, v0_2022, side="right")) - 1
+
+        def _build_eps(s_in: OHLCVSeries) -> list:
+            out = []
+            # Spaced 9 bars apart so >= 50 non-overlapping prior episodes fit non-trivial Parametric & Hazard models
+            indices = list(range(8, max(20, cut_idx - 4), 9)) + [max(8, cut_idx - 2), cut_idx + 4, cut_idx + 15]
+            for idx_i in sorted(set(indices)):
+                if idx_i + 10 >= s_in.n:
+                    continue
+                vy = 2021 if int(s_in.close_ts[idx_i]) < v0_2022 else 2022
+                sig_use = 0.08 if idx_i == max(8, cut_idx - 2) else 0.016
+                out.append(
+                    build_precomputed_entry_episode(
+                        s_in, idx_i, 1 if (idx_i % 2 == 0) else -1, sig_use,
+                        fold_val_year=vy, signal_bar_idx=idx_i, contract_code="SHFE.rb2205",
+                    )
+                )
+            return out
+
+        eps_a = _build_eps(ser_a)
+        eps_b = _build_eps(ser_b)
+
+        # Confirm presence of straddling trades (`entry_ts < v0_2022` and untruncated `actual_exit_ts > v0_2022`)
+        straddlers_a = [e for e in eps_a if e.entry_ts < v0_2022 and e.baseline_sim.actual_exit_ts > v0_2022]
+        self.assertGreaterEqual(len(straddlers_a), 1)
+        # Verify right-truncated trajectory strictly stops `<= v0_2022`
+        trunc_sims = evaluate_policy_on_episodes(
+            [e for e in eps_a if e.entry_ts < v0_2022],
+            NoOpStopRatchet(),
+            cutoff_close_ts=v0_2022,
+            settle_on_series_end=True,
+        )
+        self.assertTrue(all(int(s.actual_exit_ts) <= v0_2022 for s in trunc_sims))
+
+        folds = [
+            {"val_year": 2021, "val_start_ts": _wts(2021, 1, 1, 0, 0), "val_end_ts": v0_2022},
+            {"val_year": 2022, "val_start_ts": v0_2022, "val_end_ts": _wts(2023, 1, 1, 0, 0)},
+        ]
+        res_a = run_nested_expanding_oof_exit_learning(eps_a, folds)
+        res_b = run_nested_expanding_oof_exit_learning(eps_b, folds)
+
+        # 0-bit identity across ALL selected 2022 fold policies, scores, & Hazard linear weights!
+        for fam_key in ("wide_fixed_policy_by_year", "wide_trail_policy_by_year", "parametric_policy_by_year", "hazard_policy_by_year"):
+            pa = res_a[fam_key][2022]
+            pb = res_b[fam_key][2022]
+            self.assertEqual(json.dumps(pa.to_spec_dict(), sort_keys=True), json.dumps(pb.to_spec_dict(), sort_keys=True))
+            if isinstance(pa, HazardModelStopRatchet) and isinstance(pb, HazardModelStopRatchet):
+                if pa.stall_model is not None and pb.stall_model is not None:
+                    self.assertEqual(float(np.max(np.abs(pa.stall_model.coef_ - pb.stall_model.coef_))), 0.0)
+                    self.assertEqual(float(np.max(np.abs(pa.stall_model.intercept_ - pb.stall_model.intercept_))), 0.0)
+                if pa.rev_model is not None and pb.rev_model is not None:
+                    self.assertEqual(float(np.max(np.abs(pa.rev_model.coef_ - pb.rev_model.coef_))), 0.0)
+                    self.assertEqual(float(np.max(np.abs(pa.rev_model.intercept_ - pb.rev_model.intercept_))), 0.0)
+
+        fd_a = res_a["fold_diagnostics"][1]
+        fd_b = res_b["fold_diagnostics"][1]
+        self.assertEqual(fd_a["parametric_fit"]["score"], fd_b["parametric_fit"]["score"])
+        self.assertEqual(fd_a["hazard_fit"]["score"], fd_b["hazard_fit"]["score"])
+
+    def test_54_v592_ut3_log_mirror_symmetry_and_020r_inverted_hammer_clamp(self) -> None:
+        """[v5.9.2 UT-3]: Single-bar spike to +2.1R then pullback closing at +0.05R locks active stop at
+        `min(post_2r_floor, +0.05 - 0.20) = -0.15R` (never +0.04R hair-trigger!), with < 1e-12 long/short net R error."""
+        from quant_lib.self_learner.exit_learner import (
+            STOP_SIDE_CLAMP_BUFFER_R,
+            ParametricStopRatchet,
+            simulate_dynamic_ratchet_trade,
+        )
+
+        self.assertAlmostEqual(STOP_SIDE_CLAMP_BUFFER_R, 0.20, places=12)
+        spec = InstrumentCostSpec("SHFE.au", "au", tick=0.02, sector="Precious_Metals", fee_intraday_ticks=0.5, fee_overnight_ticks=1.0)
+        n = 12
+        ts = _wts(2024, 5, 13, 9, 0) + np.arange(n, dtype=np.int64) * 7200
+        p0 = 500.0
+        s_log = 0.02
+        r_log = 0.75 * s_log  # 0.015 log return = 1R
+
+        # Long path: enters at bar 1 close = p0 (500.0)
+        o_l = np.full(n, p0, dtype=np.float64)
+        h_l = np.full(n, p0 * np.exp(0.10 * r_log), dtype=np.float64)
+        l_l = np.full(n, p0 * np.exp(-0.10 * r_log), dtype=np.float64)
+        c_l = np.full(n, p0, dtype=np.float64)
+
+        # Bar 2 (step_k=1): spikes intraday to +2.10R, then inverted-hammer pullback closing at +0.05R!
+        o_l[2] = p0 * np.exp(0.02 * r_log)
+        h_l[2] = p0 * np.exp(2.10 * r_log)
+        l_l[2] = p0 * np.exp(-0.05 * r_log)
+        c_l[2] = p0 * np.exp(0.05 * r_log)
+
+        # Bar 3 (step_k=2): mild dip to +0.01R (which an old 0.01R buffer -> +0.04R stop WOULD falsely stop out!),
+        # followed by drop to -0.35R hitting the true -0.15R stop!
+        o_l[3] = p0 * np.exp(0.03 * r_log)
+        h_l[3] = p0 * np.exp(0.12 * r_log)
+        l_l[3] = p0 * np.exp(-0.35 * r_log)
+        c_l[3] = p0 * np.exp(-0.25 * r_log)
+
+        # Exact log-reflected short series around p0 (`P' = p0^2 / P`)
+        o_s = (p0 * p0) / o_l
+        h_s = (p0 * p0) / l_l
+        l_s = (p0 * p0) / h_l
+        c_s = (p0 * p0) / c_l
+
+        ser_long = build_ohlc_series_from_arrays("SHFE.au", "120m", ts, o_l, h_l, l_l, c_l, spec, close_ts=ts + 7200, is_24x7=False)
+        ser_short = build_ohlc_series_from_arrays("SHFE.au", "120m", ts, o_s, h_s, l_s, c_s, spec, close_ts=ts + 7200, is_24x7=False)
+
+        pol = ParametricStopRatchet(stall_min_step=0, post_2r_floor_r=1.25, trail_drawback_r=1.8, tp_cap_r=4.5, max_hold_bars=12)
+        sim_l = simulate_dynamic_ratchet_trade(ser_long, 1, 1, s_log, policy=pol)
+        sim_s = simulate_dynamic_ratchet_trade(ser_short, 1, -1, s_log, policy=pol)
+
+        # Stop active on bar 3 (index 1 of stop_path_r) MUST be `min(1.25, +0.05 - 0.20) = -0.15R`!
+        self.assertEqual(len(sim_l.stop_path_r), 2)
+        self.assertAlmostEqual(sim_l.stop_path_r[0], -1.0, places=12)
+        self.assertAlmostEqual(sim_l.stop_path_r[1], -0.15, places=12)
+        self.assertAlmostEqual(sim_s.stop_path_r[1], -0.15, places=12)
+        self.assertAlmostEqual(sim_l.gross_r, -0.15, places=12)
+        self.assertLess(abs(sim_l.net_1t_r - sim_s.net_1t_r), 1e-12)
+        self.assertLess(abs(sim_l.net_2t_r - sim_s.net_2t_r), 1e-12)
+
+    def test_55_v592_ut4_next_open_same_direction_limit_lock_rejection(self) -> None:
+        """[v5.9.2 UT-4]: `next_open` strictly rejects `high == low > signal_close` limit-up longs and
+        `high == low < signal_close` limit-down shorts into `blocked_limit_lock` (zero fabricated fills)."""
+        from quant_lib.self_learner.exit_learner import NoOpStopRatchet, simulate_dynamic_ratchet_trade
+        from quant_lib.self_learner.portfolio_sim import CONSTRAINED_PORTFOLIO_RISK_CONFIG, run_portfolio_simulation
+
+        spec = InstrumentCostSpec("SHFE.rb", "rb", tick=1.0, sector="Ferrous", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        n = 15
+        ts = _wts(2024, 5, 20, 9, 0) + np.arange(n, dtype=np.int64) * 7200
+        o_p = np.full(n, 3600.0, dtype=np.float64)
+        h_p = np.full(n, 3615.0, dtype=np.float64)
+        l_p = np.full(n, 3585.0, dtype=np.float64)
+        c_p = np.full(n, 3600.0, dtype=np.float64)
+
+        # Bar 3: one-word limit-up `high == low == open == 3690.0 > signal_close (3600.0)` (+2.5%, even below 3% heuristic!)
+        o_p[3] = h_p[3] = l_p[3] = c_p[3] = 3690.0
+        # Bar 4..6 rally to 3900 (would be a fake winner if illegally filled!)
+        o_p[4:7], h_p[4:7], l_p[4:7], c_p[4:7] = 3750.0, 3920.0, 3740.0, 3900.0
+
+        # Bar 9: one-word limit-down `high == low == open == 3510.0 < signal_close (3600.0)`
+        o_p[8], h_p[8], l_p[8], c_p[8] = 3600.0, 3610.0, 3590.0, 3600.0
+        o_p[9] = h_p[9] = l_p[9] = c_p[9] = 3510.0
+        o_p[10:13], h_p[10:13], l_p[10:13], c_p[10:13] = 3450.0, 3460.0, 3300.0, 3320.0
+
+        ser = build_ohlc_series_from_arrays("SHFE.rb2410", "120m", ts, o_p, h_p, l_p, c_p, spec, close_ts=ts + 7200, is_24x7=False)
+
+        sim_up_long = simulate_dynamic_ratchet_trade(ser, 2, 1, 0.02, policy=NoOpStopRatchet(), entry_mode="next_open")
+        sim_dn_short = simulate_dynamic_ratchet_trade(ser, 8, -1, 0.02, policy=NoOpStopRatchet(), entry_mode="next_open")
+        self.assertTrue(sim_up_long.blocked_limit_lock)
+        self.assertEqual(sim_up_long.exit_reason, "blocked_limit_lock")
+        self.assertEqual(sim_up_long.bars_held, 0)
+        self.assertEqual(sim_up_long.net_1t_r, 0.0)
+        self.assertTrue(sim_dn_short.blocked_limit_lock)
+        self.assertEqual(sim_dn_short.exit_reason, "blocked_limit_lock")
+        self.assertEqual(sim_dn_short.net_1t_r, 0.0)
+
+        # Opposite-direction sell on limit-up bar 3 IS physically fillable (selling at limit-up has infinite bid liquidity!)
+        sim_up_short = simulate_dynamic_ratchet_trade(ser, 2, -1, 0.02, policy=NoOpStopRatchet(), entry_mode="next_open")
+        self.assertFalse(sim_up_short.blocked_limit_lock)
+
+        # Rejected `blocked_limit_lock` order at bar 2 MUST NOT occupy the symbol slot or block a valid trade at bar 3!
+        from quant_lib.self_learner.exit_learner import build_precomputed_entry_episode, filter_causal_non_overlapping_episodes
+        ep_blk_t1 = build_precomputed_entry_episode(ser, 2, 1, 0.02, entry_mode="next_open", signal_bar_idx=2)
+        ep_ok_t2 = build_precomputed_entry_episode(ser, 3, 1, 0.02, entry_mode="next_open", signal_bar_idx=3)
+        kept_after_blk = filter_causal_non_overlapping_episodes([ep_blk_t1, ep_ok_t2])
+        self.assertEqual(len(kept_after_blk), 2)
+        sim_ok_t2 = kept_after_blk[1].baseline_sim
+        self.assertFalse(sim_ok_t2.blocked_limit_lock)
+
+        # Portfolio simulation MUST record both rejected orders in `blocked_limit_lock` with 1 accepted valid trade (`sim_ok_t2`)!
+        rep = run_portfolio_simulation(
+            [sim_up_long, sim_dn_short], config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-05-15", eval_end_date="2024-05-30",
+        )
+        self.assertEqual(rep["execution_counts"]["blocked_breakdown"]["blocked_limit_lock"], 2)
+        self.assertEqual(rep["execution_counts"]["n_accepted_trades"], 0)
+        rep_with_t2 = run_portfolio_simulation(
+            [sim_up_long, sim_ok_t2], config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-05-15", eval_end_date="2024-05-30",
+        )
+        self.assertEqual(rep_with_t2["execution_counts"]["blocked_breakdown"]["blocked_limit_lock"], 1)
+        self.assertEqual(rep_with_t2["execution_counts"]["n_accepted_trades"], 1)
+
+    def test_56_v592_ut5_tiered_residual_risk_and_online_intrabatch_20d_throttle(self) -> None:
+        """[v5.9.2 UT-5]: 2 open +1.25R positions carry `2 * 0.35 = 0.70u` residual sector exposure -> max `1.30u` new
+        (physical total `3.30u < 4.00u`), and 2nd/3rd same-bar arrivals read online-accumulated 20d sector units."""
+        from quant_lib.self_learner.exit_learner import Phase2TradeSimulation
+        from quant_lib.self_learner.portfolio_sim import CONSTRAINED_PORTFOLIO_RISK_CONFIG, run_portfolio_simulation
+
+        def _mk_sim(
+            sym: str, sec: str, t_in: int, t_out: int, r1: float,
+            stop_upds: tuple[tuple[int, float], ...] = (), edge: float = 0.35,
+        ) -> Phase2TradeSimulation:
+            return Phase2TradeSimulation(
+                symbol=sym, sector=sec, fold_val_year=2024, entry_idx=0, exit_idx=4,
+                decision_close_ts=t_in, entry_ts=t_in, actual_exit_ts=t_out, direction=1,
+                entry_price=100.0, exit_price=101.0, sigma_log_entry=0.02, initial_risk_sigma=0.75,
+                bars_held=4, exit_code=1, exit_reason="tp_hit",
+                ratchet_tightened=bool(stop_upds), final_active_sl_r=stop_upds[-1][1] if stop_upds else -1.0,
+                stop_path_r=(-1.0,), bar_close_mtm_r=((t_out, r1),),
+                gross_sigma=r1 * 0.75, net_1t_sigma=r1 * 0.75, net_2t_sigma=(r1 - 0.04) * 0.75,
+                gross_r=r1, net_1t_r=r1, net_2t_r=r1 - 0.04, mfe_r=max(0.0, r1), mae_r=0.0,
+                stop_overshoot_r=0.0, entry_edge_score=edge, parent_exit_close_ts=t_out,
+                exante_cost_1t_r=0.06, stop_updates_ts_r=stop_upds,
+            )
+
+        # Part A: 2 open Energy_Chem positions locked at +1.25R (`>= 1.00R` -> `0.35` residual weight each -> `0.70u` total)
+        t_open = _wts(2024, 6, 3, 15, 0)
+        t_lock = _wts(2024, 6, 4, 15, 0)
+        t_burst = _wts(2024, 6, 5, 15, 0)
+        t_end = _wts(2024, 6, 12, 15, 0)
+        cands_res = [
+            _mk_sim("INE.sc", "Energy_Chem", t_open, t_end, 3.0, stop_upds=((t_lock, 1.25),), edge=0.50),
+            _mk_sim("SHFE.ru", "Energy_Chem", t_open, t_end, 3.0, stop_upds=((t_lock, 1.25),), edge=0.48),
+            # 3 new non-paired / distinct-pair Energy_Chem signals at `t_burst > t_lock`:
+            # Remaining sector residual budget = `2.00 - 2 * 0.35 = 1.30u`!
+            _mk_sim("SHFE.sp", "Energy_Chem", t_burst, t_end, 1.5, edge=0.45),
+            _mk_sim("CZCE.TA", "Energy_Chem", t_burst, t_end, 1.5, edge=0.40),
+            _mk_sim("CZCE.FG", "Energy_Chem", t_burst, t_end, 1.5, edge=0.35),
+        ]
+        rep_res = run_portfolio_simulation(
+            cands_res, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20", include_accepted_ledger=True,
+        )
+        new_u = sum(row["risk_units"] for row in rep_res["_accepted_ledger"][2:])
+        self.assertAlmostEqual(new_u, 1.30, places=9)
+        self.assertAlmostEqual(rep_res["execution_counts"]["peak_concurrent_by_sector"]["Energy_Chem"], 3.30, places=9)
+        self.assertAlmostEqual(rep_res["execution_counts"]["peak_concurrent_residual_by_sector"]["Energy_Chem"], 2.00, places=9)
+        self.assertEqual(rep_res["execution_counts"]["blocked_breakdown"]["sector_concurrency_cap"], 1)
+
+        # Part B: Online intra-batch 20d sector throttle:
+        # Prior settled Energy_Chem units in 20d window = `5.50u` (5 trades * 1.0u + 1 pair-split 0.5u -> Wait: 5 trades * 1.0u = 5.0u,
+        # plus 1 trade arriving when 1 breakeven +0.50R open pos left `0.50u`? Even simpler: 6 prior days where 5 trades had 1.0u = 5.0u,
+        # then at `t_batch` 3 concurrent non-paired Energy_Chem signals arrive:
+        # Trade 1 takes 1.0u -> online 20d jumps `5.0 -> 6.0u (>= 6.0 Tier 1!)` -> Trade 2 & Trade 3 on the SAME bar throttle to `0.50u`!)
+        prior_5u = []
+        bg_5_sectors = (
+            ("SHFE.rb", "Ferrous"),
+            ("DCE.m", "Oils_Agri"),
+            ("SHFE.cu", "Metals_NewEnergy"),
+            ("CFFEX.IF", "Equity_Index"),
+            ("CFFEX.T", "Treasury_Bond"),
+        )
+        for d_k in range(5):
+            bi = _wts(2024, 8, 1 + d_k, 9, 0)
+            bo = _wts(2024, 8, 1 + d_k, 9, 15)
+            for b_sym, b_sec in bg_5_sectors:
+                prior_5u.append(_mk_sim(b_sym, b_sec, bi, bo, 1.0))
+            ti = _wts(2024, 8, 1 + d_k, 9, 30)
+            to = _wts(2024, 8, 1 + d_k, 15, 0)
+            prior_5u.append(_mk_sim("INE.sc", "Energy_Chem", ti, to, 1.0))
+        t_same = _wts(2024, 8, 12, 15, 0)
+        t_same_out = _wts(2024, 8, 14, 15, 0)
+        same_bar_3 = [
+            _mk_sim("INE.sc", "Energy_Chem", t_same, t_same_out, 1.0, edge=0.50),
+            _mk_sim("SHFE.ru", "Energy_Chem", t_same, t_same_out, 1.0, edge=0.40),
+            _mk_sim("SHFE.sp", "Energy_Chem", t_same, t_same_out, 1.0, edge=0.30),
+        ]
+        rep_online = run_portfolio_simulation(
+            prior_5u + same_bar_3, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-08-01", eval_end_date="2024-08-20", include_accepted_ledger=True,
+        )
+        batch_ledger = {row["key"].split("|")[0]: row["risk_units"] for row in rep_online["_accepted_ledger"][-3:]}
+        # INE.sc (highest edge) read 5.0u -> 1.0u (online 20d = 6.0u); SHFE.ru & SHFE.sp immediately read 6.0u -> 0.50u each!
+        self.assertAlmostEqual(batch_ledger["INE.sc"], 1.00, places=9)
+        self.assertAlmostEqual(batch_ledger["SHFE.ru"], 0.50, places=9)
+        self.assertAlmostEqual(batch_ledger["SHFE.sp"], 0.50, places=9)
+        self.assertEqual(rep_online["execution_counts"]["throttle_breakdown"]["rolling_20d_tier1_050x"], 2)
+
+        # Part C: `[+0.08R, +1.00R) -> 0.50` middle residual tier + `max_total_gross_units = 8.0u` physical gross cap!
+        # (C1) Middle residual tier: 2 open Metals_NewEnergy positions locked at +0.50R (`0.50` residual each -> `1.00u` residual)
+        # leave exactly `2.00 - 1.00 = 1.00u` budget for `SHFE.sn` + `SHFE.al` at `t_burst` (`1.0u` accepted, `SHFE.al` blocked by sector cap)!
+        cands_mid_tier = [
+            _mk_sim("SHFE.cu", "Metals_NewEnergy", t_open, t_end, 2.0, stop_upds=((t_lock, 0.50),), edge=0.60),
+            _mk_sim("SHFE.ni", "Metals_NewEnergy", t_open, t_end, 2.0, stop_upds=((t_lock, 0.50),), edge=0.58),
+            _mk_sim("SHFE.sn", "Metals_NewEnergy", t_burst, t_end, 1.5, edge=0.45),
+            _mk_sim("SHFE.al", "Metals_NewEnergy", t_burst, t_end, 1.5, edge=0.40),
+            _mk_sim("GFEX.lc", "Metals_NewEnergy", t_burst, t_end, 1.5, edge=0.35),
+        ]
+        rep_mid = run_portfolio_simulation(
+            cands_mid_tier, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20", include_accepted_ledger=True,
+        )
+        new_u_mid = sum(row["risk_units"] for row in rep_mid["_accepted_ledger"][2:])
+        self.assertAlmostEqual(new_u_mid, 1.00, places=9)
+        self.assertAlmostEqual(rep_mid["execution_counts"]["peak_concurrent_by_sector"]["Metals_NewEnergy"], 3.00, places=9)
+        self.assertEqual(rep_mid["execution_counts"]["blocked_breakdown"]["sector_concurrency_cap"], 1)
+
+        # (C2) Physical gross cap `max_total_gross_units = 8.0u`: Batch 1 (4u) locks +1.25R, then Batch 2 (4u) opens & locks +1.25R
+        # so total open physical units = `8.0u` while unprotected = `0.0u <= 5.0u`; 9th arrival is blocked by `total_gross_cap`!
+        t_o2 = _wts(2024, 6, 4, 21, 0)
+        t_l2 = _wts(2024, 6, 5, 9, 30)
+        cands_gross = [
+            _mk_sim("SHFE.cu", "Metals_NewEnergy", t_open, t_end, 2.5, stop_upds=((t_lock, 1.25),), edge=0.60),
+            _mk_sim("SHFE.ni", "Metals_NewEnergy", t_open, t_end, 2.5, stop_upds=((t_lock, 1.25),), edge=0.58),
+            _mk_sim("SHFE.rb", "Ferrous", t_open, t_end, 2.5, stop_upds=((t_lock, 1.25),), edge=0.55),
+            _mk_sim("DCE.i", "Ferrous", t_open, t_end, 2.5, stop_upds=((t_lock, 1.25),), edge=0.54),
+            _mk_sim("DCE.m", "Agri_Oilseed", t_o2, t_end, 2.5, stop_upds=((t_l2, 1.25),), edge=0.53),
+            _mk_sim("CZCE.CF", "Agri_Oilseed", t_o2, t_end, 2.5, stop_upds=((t_l2, 1.25),), edge=0.52),
+            _mk_sim("SHFE.au", "Precious_Metals", t_o2, t_end, 2.5, stop_upds=((t_l2, 1.25),), edge=0.51),
+            _mk_sim("CFFEX.IF", "Equity_Index", t_o2, t_end, 2.5, stop_upds=((t_l2, 1.25),), edge=0.50),
+            _mk_sim("SHFE.sn", "Metals_NewEnergy", t_burst, t_end, 1.5, edge=0.45),
+        ]
+        rep_gross = run_portfolio_simulation(
+            cands_gross, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20",
+        )
+        self.assertAlmostEqual(rep_gross["execution_counts"]["peak_concurrent_total_units"], 8.00, places=9)
+        self.assertEqual(rep_gross["execution_counts"]["blocked_breakdown"]["total_gross_cap"], 1)
+
+    def test_57_v592_ut6_sortino_active_vs_diluted_algebraic_identity(self) -> None:
+        """[v5.9.2 UT-6]: On a 20-day series with 30% flat zero-return days (`f = 0.70`),
+        `sortino_active_ann == sortino_all_days_diluted / sqrt(0.70)` to `< 1e-9`."""
+        from quant_lib.self_learner.exit_learner import Phase2TradeSimulation
+        from quant_lib.self_learner.portfolio_sim import (
+            CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            compute_active_and_diluted_sortino,
+            run_portfolio_simulation,
+        )
+
+        # Build exact 20 weekday calendar days (`2024-04-01` .. `2024-04-26`, 4 full weeks = 20 weekdays)
+        cal_20 = []
+        d_cur = dt.date(2024, 4, 1)
+        while len(cal_20) < 20:
+            if d_cur.weekday() < 5:
+                cal_20.append(d_cur.isoformat())
+            d_cur += dt.timedelta(days=1)
+
+        # Place 14 single-day trades on the first 14 trading days (leaving 6 flat zero-exposure days = 30%!)
+        rets_r = [1.8, -0.9, 1.4, -0.6, 2.0, -1.0, 1.2, 0.8, -0.7, 1.5, -0.5, 1.9, -0.8, 1.6]
+        sims_14 = []
+        for ds, r_val in zip(cal_20[:14], rets_r):
+            d_obj = dt.date.fromisoformat(ds)
+            tin = _wts(d_obj.year, d_obj.month, d_obj.day, 9, 30)
+            tout = _wts(d_obj.year, d_obj.month, d_obj.day, 15, 0)
+            sims_14.append(
+                Phase2TradeSimulation(
+                    symbol="SHFE.cu", sector="Metals_NewEnergy", fold_val_year=2024, entry_idx=0, exit_idx=2,
+                    decision_close_ts=tin, entry_ts=tin, actual_exit_ts=tout, direction=1,
+                    entry_price=100.0, exit_price=101.0, sigma_log_entry=0.02, initial_risk_sigma=0.75,
+                    bars_held=2, exit_code=1 if r_val > 0 else -1, exit_reason="tp_hit" if r_val > 0 else "sl_initial",
+                    ratchet_tightened=False, final_active_sl_r=-1.0, stop_path_r=(-1.0,),
+                    bar_close_mtm_r=((tout, r_val),), gross_sigma=r_val * 0.75, net_1t_sigma=r_val * 0.75,
+                    net_2t_sigma=(r_val - 0.04) * 0.75, gross_r=r_val, net_1t_r=r_val, net_2t_r=r_val - 0.04,
+                    mfe_r=max(0.0, r_val), mae_r=max(0.0, -r_val), stop_overshoot_r=0.0, entry_edge_score=0.40,
+                )
+            )
+
+        rep = run_portfolio_simulation(
+            sims_14, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            trading_calendar_days=cal_20, eval_start_date=cal_20[0], eval_end_date=cal_20[-1],
+        )
+        am = rep["account_metrics_7"]
+        self.assertAlmostEqual(am["active_position_day_fraction"], 0.70, places=12)
+        self.assertGreater(am["sortino_active_ann"], 1.0)
+        self.assertLess(abs(am["sortino_active_ann"] - am["sortino_all_days_diluted"] / float(np.sqrt(0.70))), 1e-9)
+        self.assertIn("max_dd_hwm_pct", am)
+        self.assertIn("max_dd_closed_pct", am)
+
+        # Direct array check as well
+        raw_r = np.array([0.008, -0.004, 0.006, 0.0, -0.005, 0.009, 0.0, 0.007, -0.003, 0.0], dtype=np.float64)
+        exp_m = np.array([True, True, True, False, True, True, False, True, True, False], dtype=bool)
+        sd = compute_active_and_diluted_sortino(raw_r, exp_m)
+        self.assertLess(abs(sd["sortino_active_ann"] - sd["sortino_all_days_diluted"] / float(np.sqrt(0.70))), 1e-12)
+
+    def test_58_v592_ut7_d75_self_calibrating_subbar_integrity_across_markets(self) -> None:
+        """[v5.9.2 UT-7]: Zero clock hardcoding D-75 sub-bar integrity across Domestic (10:15-10:30 halt),
+        CFFEX (IF/IC), and MT4 (240m/5m 23h rollover): intact -> False incomplete; 40% deleted -> True incomplete."""
+        from quant_lib.self_learner.exit_learner import (
+            NoOpStopRatchet,
+            _verify_subbar_slice_integrity,
+            simulate_dynamic_ratchet_trade,
+        )
+
+        def _build_market_fixture(kind: str) -> tuple[OHLCVSeries, OHLCVSeries]:
+            sub_ots: list[int] = []
+            p_ots: list[int] = []
+            p_cts: list[int] = []
+            if kind == "domestic_120m":
+                spec = InstrumentCostSpec("SHFE.rb", "rb", tick=1.0, sector="Ferrous", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+                tf_p = "120m"
+                for d_i in range(4):
+                    d_base = _wts(2024, 4, 8 + d_i, 0, 0)
+                    day_5m: list[int] = []
+                    # 09:00..10:15 (15), 10:30..11:30 (12), 13:30..15:00 (18) = 45 5m bars/day (bucket 24 + residual 21)
+                    for start_s, cnt_5 in ((9 * 3600, 15), (10 * 3600 + 1800, 12), (13 * 3600 + 1800, 18)):
+                        for k in range(cnt_5):
+                            day_5m.append(d_base + start_s + k * 300)
+                    sub_ots.extend(day_5m)
+                    p_ots.extend([day_5m[0], day_5m[24]])
+                    p_cts.extend([day_5m[23] + 300, day_5m[-1] + 300])
+                code = "SHFE.rb"
+            elif kind == "cffex_120m":
+                spec = InstrumentCostSpec("CFFEX.IF", "IF", tick=0.2, sector="Equity_Index", fee_intraday_ticks=1.0, fee_overnight_ticks=1.0)
+                tf_p = "120m"
+                for d_i in range(4):
+                    d_base = _wts(2024, 4, 8 + d_i, 0, 0)
+                    day_5m = []
+                    # 09:30..11:30 (24) + 13:00..15:00 (24) = 48 5m bars/day (two exact 24-bar 120m bars)
+                    for start_s, cnt_5 in ((9 * 3600 + 1800, 24), (13 * 3600, 24)):
+                        for k in range(cnt_5):
+                            day_5m.append(d_base + start_s + k * 300)
+                    sub_ots.extend(day_5m)
+                    p_ots.extend([day_5m[0], day_5m[24]])
+                    p_cts.extend([day_5m[23] + 300, day_5m[47] + 300])
+                code = "CFFEX.IF"
+            else:  # mt4_240m (23h schedule: closed 00:00..01:00, open 01:00..24:00; six H4 bars 00:00, 04:00..20:00)
+                spec = InstrumentCostSpec("XAUUSD", "XAUUSD", tick=0.01, sector="MT4_Global", fee_intraday_ticks=1.0, fee_overnight_ticks=1.0)
+                tf_p = "240m"
+                for d_i in range(3):
+                    d_base = _wts(2024, 4, 8 + d_i, 0, 0)
+                    for h4 in range(6):
+                        b_o = d_base + h4 * 14400
+                        b_c = b_o + 14400
+                        p_ots.append(b_o)
+                        p_cts.append(b_c)
+                        s_start = b_o + 3600 if h4 == 0 else b_o
+                        for t5 in range(s_start, b_c, 300):
+                            sub_ots.append(t5)
+                code = "XAUUSD"
+
+            s_ots_arr = np.asarray(sub_ots, dtype=np.int64)
+            s_cts_arr = s_ots_arr + 300
+            s_px = 2000.0 + np.sin(np.arange(s_ots_arr.size, dtype=np.float64) * 0.1) * 5.0
+            sub_ser = build_ohlc_series_from_arrays(
+                code, "5m", s_ots_arr, s_px, s_px + 2.0, s_px - 2.0, s_px + 0.5, spec, close_ts=s_cts_arr, is_24x7=(kind == "mt4_240m"), has_price_limits=(kind != "mt4_240m")
+            )
+
+            po_arr = np.asarray(p_ots, dtype=np.int64)
+            pc_arr = np.asarray(p_cts, dtype=np.int64)
+            po, ph, pl, pc = [], [], [], []
+            for bo, bc in zip(po_arr.tolist(), pc_arr.tolist()):
+                lo_i = int(np.searchsorted(s_ots_arr, bo, side="left"))
+                hi_i = int(np.searchsorted(s_ots_arr, bc, side="left"))
+                po.append(float(sub_ser.open[lo_i]))
+                ph.append(float(np.max(sub_ser.high[lo_i:hi_i])))
+                pl.append(float(np.min(sub_ser.low[lo_i:hi_i])))
+                pc.append(float(sub_ser.close[hi_i - 1]))
+            par_ser = build_ohlc_series_from_arrays(
+                code, tf_p, po_arr, np.asarray(po), np.asarray(ph), np.asarray(pl), np.asarray(pc),
+                spec, close_ts=pc_arr, is_24x7=(kind == "mt4_240m"), has_price_limits=(kind != "mt4_240m"),
+            )
+            return par_ser, sub_ser
+
+        for m_kind in ("domestic_120m", "cffex_120m", "mt4_240m"):
+            par_s, sub_s = _build_market_fixture(m_kind)
+            # 1) Every intact parent bar across all 3 markets MUST pass (`subbar_incomplete == False`)!
+            for j in range(par_s.n):
+                lo_j = int(np.searchsorted(sub_s.open_ts, int(par_s.open_ts[j]), side="left"))
+                hi_j = int(np.searchsorted(sub_s.open_ts, int(par_s.close_ts[j]), side="left"))
+                self.assertTrue(
+                    _verify_subbar_slice_integrity(
+                        sub_s, lo_j, hi_j, int(par_s.open_ts[j]), int(par_s.close_ts[j]),
+                        parent_high=float(par_s.high[j]), parent_low=float(par_s.low[j]), parent_series=par_s,
+                    ),
+                    msg=f"Intact bar {j} failed on {m_kind}",
+                )
+            sim_ok = simulate_dynamic_ratchet_trade(par_s, 0, 1, 0.02, policy=NoOpStopRatchet(), eval_horizon=4, sub_series=sub_s)
+            self.assertFalse(sim_ok.subbar_incomplete)
+
+            # 2) Delete 40% of sub-bars (both scattered & contiguous middle block) -> MUST trigger `subbar_incomplete == True`!
+            keep_scattered = (np.arange(sub_s.n) % 5) < 3  # Keeps 60%, deletes 40%!
+            sub_bad_scat = build_ohlc_series_from_arrays(
+                sub_s.code, "5m", sub_s.open_ts[keep_scattered], sub_s.open[keep_scattered], sub_s.high[keep_scattered],
+                sub_s.low[keep_scattered], sub_s.close[keep_scattered], sub_s.cost_spec, close_ts=sub_s.close_ts[keep_scattered],
+                is_24x7=(m_kind == "mt4_240m"), has_price_limits=(m_kind != "mt4_240m"),
+            )
+            sim_bad_scat = simulate_dynamic_ratchet_trade(par_s, 0, 1, 0.02, policy=NoOpStopRatchet(), eval_horizon=4, sub_series=sub_bad_scat)
+            self.assertTrue(sim_bad_scat.subbar_incomplete, msg=f"Scattered 40% deletion missed on {m_kind}")
+
+            # Contiguous middle 40% deletion inside bar 1
+            lo_1 = int(np.searchsorted(sub_s.open_ts, int(par_s.open_ts[1]), side="left"))
+            hi_1 = int(np.searchsorted(sub_s.open_ts, int(par_s.close_ts[1]), side="left"))
+            n_1 = hi_1 - lo_1
+            del_cnt = max(1, int(round(0.40 * n_1)))
+            del_lo = lo_1 + (n_1 - del_cnt) // 2
+            keep_contig = np.ones(sub_s.n, dtype=bool)
+            keep_contig[del_lo : del_lo + del_cnt] = False
+            sub_bad_contig = build_ohlc_series_from_arrays(
+                sub_s.code, "5m", sub_s.open_ts[keep_contig], sub_s.open[keep_contig], sub_s.high[keep_contig],
+                sub_s.low[keep_contig], sub_s.close[keep_contig], sub_s.cost_spec, close_ts=sub_s.close_ts[keep_contig],
+                is_24x7=(m_kind == "mt4_240m"), has_price_limits=(m_kind != "mt4_240m"),
+            )
+            sim_bad_contig = simulate_dynamic_ratchet_trade(par_s, 0, 1, 0.02, policy=NoOpStopRatchet(), eval_horizon=4, sub_series=sub_bad_contig)
+            self.assertTrue(sim_bad_contig.subbar_incomplete, msg=f"Contiguous 40% deletion missed on {m_kind}")
+
+    def test_59_v592_ut8_winsorized_top5pct_and_occam_g1_wide_fixed_selection(self) -> None:
+        """[v5.9.2 UT-8]: Top-5% winsorization caps top 5% trades to `+1.90R` (not 0.0R); when `G2` has zero net
+        advantage over `G1_wide_fixed`, Occam penalty (`0.015R * n_free_params`) selects 2-parameter `G1_wide_fixed`."""
+        from quant_lib.self_learner.exit_learner import (
+            ParametricStopRatchet,
+            build_precomputed_entry_episode,
+            compute_winsorized_top_pct_net_r,
+            fit_parametric_ratchet_on_oof_episodes,
+        )
+
+        # 1) Exact Winsorized-Top-5% (`+1.90R` cap) check on 40 trades (`ceil(0.05 * 40) = 2` top trades)
+        r_40 = np.full(40, 0.25, dtype=np.float64)
+        w_40 = np.ones(40, dtype=np.float64)
+        r_40[7], w_40[7] = 5.20, 1.0   # Top #1 weighted (+5.20R -> capped to 1.0 * 1.90 = +1.90R)
+        r_40[19], w_40[19] = 4.80, 0.5 # Top #2 weighted (+2.40R -> capped to 0.5 * 1.90 = +0.95R)
+        win_sum = compute_winsorized_top_pct_net_r(r_40, weights=w_40, top_pct=0.05, cap_r=1.90)
+        exp_sum = 38 * 0.25 + 1.90 + 0.95
+        self.assertAlmostEqual(win_sum, exp_sum, places=12)
+
+        # 2) Occam Razor Tie-Break: 30 non-overlapping episodes where winners march monotonically to +3.6R by bar 10
+        # (never pulling back >= 1.5R after +2R) and losers hit -1.0R on bar 1 (before step_k=2 stall).
+        # Thus `G1_wide_fixed (3.5R, 12b, 2p)` and `G2 (fl=0.85/1.25/1.60, tr=1.5..2.2, tp=3.5R, h=12, 4p/5p)`
+        # produce IDENTICAL trajectories & net R, while both strongly beat `NoOp (2.0R, 8b)`!
+        spec = InstrumentCostSpec("SHFE.cu", "cu", tick=10.0, sector="Metals_NewEnergy", fee_intraday_ticks=0.2, fee_overnight_ticks=0.2)
+        n_bars = 30 * 20 + 40
+        ts_all = _wts(2023, 1, 3, 9, 0) + np.arange(n_bars, dtype=np.int64) * 7200
+        o_p = np.full(n_bars, 70000.0, dtype=np.float64)
+        h_p = np.full(n_bars, 70050.0, dtype=np.float64)
+        l_p = np.full(n_bars, 69950.0, dtype=np.float64)
+        c_p = np.full(n_bars, 70000.0, dtype=np.float64)
+
+        s_log = 0.016
+        r_log = 0.75 * s_log  # 0.012
+        entry_indices = []
+        for k_ep in range(30):
+            b0 = 10 + k_ep * 20
+            entry_indices.append(b0)
+            o_p[b0] = c_p[b0] = 70000.0
+            h_p[b0], l_p[b0] = 70050.0, 69950.0
+            if k_ep % 2 == 0:
+                # Smooth monotonic trend reaching +3.60R on bar 10 (beats 2.0R/8b cleanly, zero pullback -> trail/floor never fire!)
+                for step in range(1, 15):
+                    prev_r = min(3.70, 0.36 * (step - 1))
+                    cur_r = min(3.70, 0.36 * step)
+                    o_p[b0 + step] = 70000.0 * np.exp(prev_r * r_log)
+                    c_p[b0 + step] = 70000.0 * np.exp(cur_r * r_log)
+                    h_p[b0 + step] = max(o_p[b0 + step], c_p[b0 + step]) * 1.0005
+                    l_p[b0 + step] = min(o_p[b0 + step], c_p[b0 + step]) * 0.9995
+            else:
+                # Immediate bar-1 initial stop (-1.10R on step_k=1, so step_k=2..3 stall never fires either!)
+                o_p[b0 + 1] = 70000.0
+                h_p[b0 + 1] = 70020.0
+                l_p[b0 + 1] = 70000.0 * np.exp(-1.15 * r_log)
+                c_p[b0 + 1] = 70000.0 * np.exp(-1.05 * r_log)
+
+        ser_occam = build_ohlc_series_from_arrays("SHFE.cu", "120m", ts_all, o_p, h_p, l_p, c_p, spec, close_ts=ts_all + 7200, is_24x7=False)
+        eps_occam = [
+            build_precomputed_entry_episode(ser_occam, b_i, 1, s_log, fold_val_year=2023, signal_bar_idx=b_i)
+            for b_i in entry_indices
+        ]
+        sel_pol, sel_diag = fit_parametric_ratchet_on_oof_episodes(eps_occam)
+        self.assertIsInstance(sel_pol, ParametricStopRatchet)
+        assert isinstance(sel_pol, ParametricStopRatchet)
+        self.assertEqual(sel_pol.family_role, "g1_wide_fixed")
+        self.assertEqual(sel_pol.n_free_params, 2)
+        self.assertEqual(sel_pol.post_2r_floor_r, 0.0)
+        self.assertEqual(sel_pol.trail_drawback_r, 0.0)
+        self.assertEqual(sel_pol.stall_min_step, 0)
+        self.assertAlmostEqual(sel_diag["complexity_penalty_r"], 2 * 0.015, places=12)
+
+    def test_60_v592_c10_contract_arms_fidelity_and_subbar_adversarial_regressions(self) -> None:
+        """[v5.9.2 C-02/C-06/C-09/C-10 Stage A Adversarial Regressions]:
+        1) BLOCKER-1 & BLOCKER-4: 10d `SHFE.rb` `120m+5m` right-truncation `<= v0` (`entry_idx=0` & straddler) has 0-bit
+           difference vs physically truncated series `<= v0` even when hitting SL, and tail `entry_idx=27/30` has `subbar_incomplete == False`;
+        2) BLOCKER-2: Multi-bar recurring `>= 40%` contiguous middle sub-bar deletion across ALL morning/first bars -> `subbar_incomplete == True`;
+        3) BLOCKER-3: MT4 `00:00..04:00` rollover H4 dual-touch (`01:05` TP before `01:50` SL) -> `exit_code == +1` & `subbar_incomplete == False`,
+           and single complete `5m` dual-touch -> conservative `-1` WITHOUT false `subbar_incomplete == True`;
+        4) C-09 & C-10: End-to-end `audit_phase2_contract_arms_fidelity` across `G0 / G1+ / G1_wide_fixed / G1_wide_trail / G2` +
+           `compare_portfolio_arms` unweighted Winsorized delta + bare new-listing `normalize_underlying_symbol` (`ao2505 -> SHFE.ao`)."""
+        from quant_lib.self_learner.archive_audit import audit_phase2_contract_arms_fidelity
+        from quant_lib.self_learner.exit_learner import (
+            NoOpStopRatchet,
+            ParametricStopRatchet,
+            _verify_subbar_slice_integrity,
+            build_precomputed_entry_episode,
+            normalize_underlying_symbol,
+            simulate_dynamic_ratchet_trade,
+        )
+        from quant_lib.self_learner.portfolio_sim import (
+            CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            UNCONSTRAINED_G0_RISK_CONFIG,
+            compare_portfolio_arms,
+            compute_paired_right_tail_retention,
+            run_portfolio_simulation,
+        )
+
+        # Bare contract normalization for new listings (`ARCHIVE_NEW_LISTINGS_HOLDOUT_6`)
+        self.assertEqual(normalize_underlying_symbol("ao2505"), "SHFE.ao")
+        self.assertEqual(normalize_underlying_symbol("IM2412"), "CFFEX.IM")
+        self.assertEqual(normalize_underlying_symbol("lc2411"), "GFEX.lc")
+
+        # Build 10-day 100% complete `SHFE.rb` `120m` (3 bars/day: 21:00..23:00 [24], 09:00..11:15 w/ 900s halt [24], 11:15..15:00 w/ 7200s lunch [21]) + `5m`
+        spec_rb = InstrumentCostSpec("SHFE.rb", "rb", tick=1.0, sector="Ferrous", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5)
+        sub_ots_10d: list[int] = []
+        p_ots_10d: list[int] = []
+        p_cts_10d: list[int] = []
+        for d_i in range(10):
+            # Prior evening 21:00..23:00 (24 bars) + Day 09:00..10:15 (15) + 10:30..11:30 (12) + 13:30..15:00 (18) = 69 5m bars/day
+            d_prev_night = _wts(2024, 4, 7 + d_i, 21, 0)
+            d_day = _wts(2024, 4, 8 + d_i, 0, 0)
+            day_5m: list[int] = [d_prev_night + k * 300 for k in range(24)]
+            for start_s, cnt_5 in ((9 * 3600, 15), (10 * 3600 + 1800, 12), (13 * 3600 + 1800, 18)):
+                for k in range(cnt_5):
+                    day_5m.append(d_day + start_s + k * 300)
+            sub_ots_10d.extend(day_5m)
+            p_ots_10d.extend([day_5m[0], day_5m[24], day_5m[48]])
+            p_cts_10d.extend([day_5m[23] + 300, day_5m[47] + 300, day_5m[68] + 300])
+
+        s_ots = np.asarray(sub_ots_10d, dtype=np.int64)
+        s_cts = s_ots + 300
+        # Dip sharply on bar 1 (day 0 morning) so bar-0 entry hits SL inside bar 1!
+        s_open = np.full(s_ots.size, 3600.0, dtype=np.float64)
+        s_high = np.full(s_ots.size, 3610.0, dtype=np.float64)
+        s_low = np.full(s_ots.size, 3590.0, dtype=np.float64)
+        s_close = np.full(s_ots.size, 3600.0, dtype=np.float64)
+        s_low[30:40] = 3480.0
+        s_close[30:40] = 3500.0
+        # Also dip on day 3 bar 10 so straddler entry_idx=9 hits SL at bar 10!
+        b10_s_lo = 3 * 69 + 24
+        s_low[b10_s_lo + 4 : b10_s_lo + 10] = 3480.0
+        s_close[b10_s_lo + 4 : b10_s_lo + 10] = 3500.0
+
+        sub_rb_10d = build_ohlc_series_from_arrays("SHFE.rb2410", "5m", s_ots, s_open, s_high, s_low, s_close, spec_rb, close_ts=s_cts, is_24x7=False)
+        po_arr = np.asarray(p_ots_10d, dtype=np.int64)
+        pc_arr = np.asarray(p_cts_10d, dtype=np.int64)
+        po, ph, pl, pc = [], [], [], []
+        for bo, bc in zip(po_arr.tolist(), pc_arr.tolist()):
+            li = int(np.searchsorted(s_ots, bo, side="left"))
+            hi = int(np.searchsorted(s_ots, bc, side="left"))
+            po.append(float(sub_rb_10d.open[li]))
+            ph.append(float(np.max(sub_rb_10d.high[li:hi])))
+            pl.append(float(np.min(sub_rb_10d.low[li:hi])))
+            pc.append(float(sub_rb_10d.close[hi - 1]))
+        par_rb_10d = build_ohlc_series_from_arrays("SHFE.rb2410", "120m", po_arr, np.asarray(po), np.asarray(ph), np.asarray(pl), np.asarray(pc), spec_rb, close_ts=pc_arr, is_24x7=False)
+
+        # (1a) BLOCKER-1 check at BOTH `entry_idx = 0` (`v0 = close_ts[1]`) and `entry_idx = 9` (`v0 = close_ts[10]`):
+        for e_idx, v0_cut in ((0, int(par_rb_10d.close_ts[1])), (9, int(par_rb_10d.close_ts[10]))):
+            ep_full = build_precomputed_entry_episode(par_rb_10d, e_idx, 1, 0.02, sub_series=sub_rb_10d, contract_code="SHFE.rb2410")
+            sim_from_full = simulate_dynamic_ratchet_trade(
+                ep_full.series, ep_full.entry_idx, 1, 0.02, policy=NoOpStopRatchet(),
+                sub_series=ep_full.sub_series, cutoff_close_ts=v0_cut, settle_on_series_end=True,
+                subbar_break_profile=ep_full.subbar_break_profile,
+            )
+            p_keep = par_rb_10d.close_ts <= v0_cut
+            s_keep = sub_rb_10d.close_ts <= v0_cut
+            par_trunc = build_ohlc_series_from_arrays(
+                "SHFE.rb2410", "120m", par_rb_10d.open_ts[p_keep], par_rb_10d.open[p_keep], par_rb_10d.high[p_keep],
+                par_rb_10d.low[p_keep], par_rb_10d.close[p_keep], spec_rb, close_ts=par_rb_10d.close_ts[p_keep], is_24x7=False,
+            )
+            sub_trunc = build_ohlc_series_from_arrays(
+                "SHFE.rb2410", "5m", sub_rb_10d.open_ts[s_keep], sub_rb_10d.open[s_keep], sub_rb_10d.high[s_keep],
+                sub_rb_10d.low[s_keep], sub_rb_10d.close[s_keep], spec_rb, close_ts=sub_rb_10d.close_ts[s_keep], is_24x7=False,
+            )
+            ep_trunc = build_precomputed_entry_episode(par_trunc, e_idx, 1, 0.02, sub_series=sub_trunc, contract_code="SHFE.rb2410")
+            sim_from_trunc = simulate_dynamic_ratchet_trade(
+                ep_trunc.series, ep_trunc.entry_idx, 1, 0.02, policy=NoOpStopRatchet(),
+                sub_series=ep_trunc.sub_series, cutoff_close_ts=v0_cut, settle_on_series_end=True,
+                subbar_break_profile=ep_trunc.subbar_break_profile,
+            )
+            self.assertFalse(sim_from_full.subbar_incomplete)
+            self.assertEqual(sim_from_full.subbar_incomplete, sim_from_trunc.subbar_incomplete)
+            self.assertEqual(sim_from_full.exit_price, sim_from_trunc.exit_price)
+            self.assertEqual(sim_from_full.net_1t_r, sim_from_trunc.net_1t_r)
+            self.assertEqual(sim_from_full.actual_exit_ts, sim_from_trunc.actual_exit_ts)
+
+        # (1b) BLOCKER-4 check: Tail-of-series `entry_idx = 27` (last day night session of 30-bar series) MUST NOT false-positive!
+        ep_tail = build_precomputed_entry_episode(par_rb_10d, 27, 1, 0.02, sub_series=sub_rb_10d, contract_code="SHFE.rb2410")
+        self.assertFalse(ep_tail.baseline_sim.subbar_incomplete)
+
+        # (2) BLOCKER-2 check: Recurring 41.7% (10/24) middle deletion across ALL morning bars on 4-day `CFFEX.IF`!
+        spec_if = InstrumentCostSpec("CFFEX.IF", "IF", tick=0.2, sector="Equity_Index", fee_intraday_ticks=1.0, fee_overnight_ticks=1.0)
+        if_sub_ots: list[int] = []
+        if_p_ots: list[int] = []
+        if_p_cts: list[int] = []
+        for d_i in range(4):
+            d_base = _wts(2024, 4, 8 + d_i, 0, 0)
+            morn = [d_base + 9 * 3600 + 1800 + k * 300 for k in range(24)]
+            aft = [d_base + 13 * 3600 + k * 300 for k in range(24)]
+            if_p_ots.extend([morn[0], aft[0]])
+            if_p_cts.extend([morn[-1] + 300, aft[-1] + 300])
+            # Delete middle 10 sub-bars (indices 7..16 -> 3000s dropout) in EVERY SINGLE morning bar!
+            if_sub_ots.extend(morn[:7] + morn[17:] + aft)
+        if_s_arr = np.asarray(if_sub_ots, dtype=np.int64)
+        if_px = np.full(if_s_arr.size, 3500.0, dtype=np.float64)
+        sub_if_corrupt = build_ohlc_series_from_arrays("CFFEX.IF", "5m", if_s_arr, if_px, if_px + 5.0, if_px - 5.0, if_px, spec_if, close_ts=if_s_arr + 300, is_24x7=False)
+        par_if = build_ohlc_series_from_arrays(
+            "CFFEX.IF", "120m", np.asarray(if_p_ots, dtype=np.int64), np.full(8, 3500.0), np.full(8, 3505.0),
+            np.full(8, 3495.0), np.full(8, 3500.0), spec_if, close_ts=np.asarray(if_p_cts, dtype=np.int64), is_24x7=False,
+        )
+        lo_m0 = int(np.searchsorted(sub_if_corrupt.open_ts, int(par_if.open_ts[0]), side="left"))
+        hi_m0 = int(np.searchsorted(sub_if_corrupt.open_ts, int(par_if.close_ts[0]), side="left"))
+        self.assertFalse(
+            _verify_subbar_slice_integrity(
+                sub_if_corrupt, lo_m0, hi_m0, int(par_if.open_ts[0]), int(par_if.close_ts[0]),
+                parent_high=3505.0, parent_low=3495.0, parent_series=par_if,
+            )
+        )
+
+        # (3) BLOCKER-3 check: MT4 `XAUUSD` `00:00..04:00` rollover H4 dual-touch (`01:05` hits +2R TP BEFORE `01:50` hits -1R SL)
+        spec_xau = InstrumentCostSpec("XAUUSD", "XAUUSD", tick=0.01, sector="MT4_Global", fee_intraday_ticks=1.0, fee_overnight_ticks=1.0)
+        mt4_sub_ots: list[int] = []
+        mt4_p_ots: list[int] = []
+        mt4_p_cts: list[int] = []
+        for d_i in range(3):
+            d_base = _wts(2024, 4, 8 + d_i, 0, 0)
+            for h4 in range(6):
+                bo = d_base + h4 * 14400
+                bc = bo + 14400
+                mt4_p_ots.append(bo)
+                mt4_p_cts.append(bc)
+                for t5 in range(bo + (3600 if h4 == 0 else 0), bc, 300):
+                    mt4_sub_ots.append(t5)
+        ms_ots = np.asarray(mt4_sub_ots, dtype=np.int64)
+        mo = np.full(ms_ots.size, 2000.0, dtype=np.float64)
+        mh = np.full(ms_ots.size, 2002.0, dtype=np.float64)
+        ml = np.full(ms_ots.size, 1998.0, dtype=np.float64)
+        mc = np.full(ms_ots.size, 2000.0, dtype=np.float64)
+        # Enter long at Day 1 last H4 bar (`entry_idx = 5`, close = 2000.0, sigma_log = 0.01 -> +2R = 1.5% ~ 2030.23, -1R = -0.75% ~ 1985.06).
+        # Next bar (`j = 6`, Day 2 `00:00..04:00` rollover bar, first 5m starts at `01:00`):
+        lo_j6 = int(np.searchsorted(ms_ots, mt4_p_ots[6], side="left"))
+        mh[lo_j6 + 1] = 2040.0  # `01:05` hits +2R TP first!
+        ml[lo_j6 + 10] = 1975.0 # `01:50` drops past -1R SL later!
+        sub_mt4 = build_ohlc_series_from_arrays("XAUUSD", "5m", ms_ots, mo, mh, ml, mc, spec_xau, close_ts=ms_ots + 300, is_24x7=True, has_price_limits=False)
+        mp_o, mp_h, mp_l, mp_c = [], [], [], []
+        for bo, bc in zip(mt4_p_ots, mt4_p_cts):
+            li = int(np.searchsorted(ms_ots, bo, side="left"))
+            hi = int(np.searchsorted(ms_ots, bc, side="left"))
+            mp_o.append(float(sub_mt4.open[li]))
+            mp_h.append(float(np.max(sub_mt4.high[li:hi])))
+            mp_l.append(float(np.min(sub_mt4.low[li:hi])))
+            mp_c.append(float(sub_mt4.close[hi - 1]))
+        par_mt4 = build_ohlc_series_from_arrays(
+            "XAUUSD", "240m", np.asarray(mt4_p_ots, dtype=np.int64), np.asarray(mp_o), np.asarray(mp_h),
+            np.asarray(mp_l), np.asarray(mp_c), spec_xau, close_ts=np.asarray(mt4_p_cts, dtype=np.int64), is_24x7=True, has_price_limits=False,
+        )
+        sim_mt4_dual = simulate_dynamic_ratchet_trade(par_mt4, 5, 1, 0.01, policy=NoOpStopRatchet(), sub_series=sub_mt4)
+        self.assertEqual(sim_mt4_dual.exit_code, 1)
+        self.assertEqual(sim_mt4_dual.exit_reason, "tp_hit")
+        self.assertFalse(sim_mt4_dual.subbar_incomplete)
+
+        # Also test single complete 5m sub-bar touching BOTH TP and SL: conservative `-1` WITHOUT false `subbar_incomplete == True`!
+        mh_same = mh.copy()
+        ml_same = ml.copy()
+        ml_same[lo_j6 + 1] = 1975.0  # Same `01:05` 5m sub-bar touches BOTH +2R and -1R!
+        sub_mt4_same = build_ohlc_series_from_arrays("XAUUSD", "5m", ms_ots, mo, mh_same, ml_same, mc, spec_xau, close_ts=ms_ots + 300, is_24x7=True, has_price_limits=False)
+        sim_mt4_same5m = simulate_dynamic_ratchet_trade(par_mt4, 5, 1, 0.01, policy=NoOpStopRatchet(), sub_series=sub_mt4_same)
+        self.assertEqual(sim_mt4_same5m.exit_code, -1)
+        self.assertFalse(sim_mt4_same5m.subbar_incomplete)
+
+        # (4) C-09 & C-10 end-to-end multi-arm `audit_phase2_contract_arms_fidelity` (`G0 / G1+ / G1_wide_fixed / G1_wide_trail / G2`)
+        con_eps = [
+            build_precomputed_entry_episode(par_rb_10d, 3, 1, 0.015, sub_series=sub_rb_10d, fold_val_year=2024, signal_bar_idx=3, contract_code="SHFE.rb2410"),
+            build_precomputed_entry_episode(par_rb_10d, 15, 1, 0.015, sub_series=sub_rb_10d, fold_val_year=2024, signal_bar_idx=15, contract_code="SHFE.rb2410"),
+        ]
+        idx_eps = [
+            build_precomputed_entry_episode(par_rb_10d, 3, 1, 0.015, sub_series=sub_rb_10d, fold_val_year=2024, signal_bar_idx=3, contract_code="SHFE.rb"),
+            build_precomputed_entry_episode(par_rb_10d, 15, 1, 0.015, sub_series=sub_rb_10d, fold_val_year=2024, signal_bar_idx=15, contract_code="SHFE.rb"),
+        ]
+        arms_5 = {
+            "G0": NoOpStopRatchet(),
+            "G1+": NoOpStopRatchet(),
+            "G1_wide_fixed": ParametricStopRatchet(stall_min_step=0, post_2r_floor_r=0.0, trail_drawback_r=0.0, tp_cap_r=4.5, max_hold_bars=12),
+            "G1_wide_trail": ParametricStopRatchet(stall_min_step=0, post_2r_floor_r=0.0, trail_drawback_r=1.8, tp_cap_r=4.5, max_hold_bars=12),
+            "G2": ParametricStopRatchet(stall_min_step=2, post_2r_floor_r=1.25, trail_drawback_r=1.8, tp_cap_r=4.5, max_hold_bars=12),
+        }
+        fid = audit_phase2_contract_arms_fidelity(
+            con_eps,
+            policy_arms=arms_5,
+            index_episodes=idx_eps,
+            eval_start_date="2024-04-01",
+            eval_end_date="2024-04-30",
+        )
+        self.assertEqual(set(fid["arms"].keys()), {"G0", "G1+", "G1_wide_fixed", "G1_wide_trail", "G2"})
+        for arm_k, arm_d in fid["arms"].items():
+            self.assertEqual(arm_d["contract_subbar_incomplete_count"], 0, msg=f"{arm_k} had subbar_incomplete")
+            self.assertIn("relative_basis_retention_vs_g0", arm_d)
+            self.assertIn("contract_next_open_retention", arm_d)
+
+        # Verify `compare_portfolio_arms` & `compute_paired_right_tail_retention` C-09 unweighted Winsorized fields
+        rep_g0 = run_portfolio_simulation([e.baseline_sim for e in con_eps], config=UNCONSTRAINED_G0_RISK_CONFIG, eval_start_date="2024-04-01", eval_end_date="2024-04-30", include_accepted_ledger=True)
+        rep_g1 = run_portfolio_simulation([e.baseline_sim for e in con_eps], config=CONSTRAINED_PORTFOLIO_RISK_CONFIG, eval_start_date="2024-04-01", eval_end_date="2024-04-30", include_accepted_ledger=True)
+        cmp_rep = compare_portfolio_arms(rep_g0, rep_g1, rep_g1)
+        self.assertIn("delta_winsorized_top5pct_unweighted_trades_net_1t_r", cmp_rep["g2_minus_g1_pure_ratchet_effect"])
+        rt_rep = compute_paired_right_tail_retention([e.baseline_sim for e in con_eps], [e.baseline_sim for e in con_eps], eval_start_date="2024-04-01", eval_end_date="2024-04-30")
+        self.assertIn("cand_winsorized_top5pct_unweighted_net_1t_r", rt_rep)
+
+    def test_61_v593_ut9_dedicated_role_pools_and_relative_winrate_guardrail(self) -> None:
+        """[v5.9.3 UT-9 (`F-01` & `F-02`)]:
+        1) `wide_fixed` (6 cands, 2p), `wide_trail` (18 cands, 3p), and `post2r_floor_ratchet` (108 cands, 4p/5p, fl>0)
+           strictly exclude `NoOp` (zero cross-role fallback) while preserving all 133 canonical prior grid values;
+        2) On a synthetic contract fold with `wr_base ~= 0.372` (42/113) and `wr_cand ~= 0.354` (40/113 >= wr_base - 0.045),
+           `_score_policy_on_training_episodes` NEVER triggers a `-100` win-rate cliff veto (`passes_guardrail == True`)."""
+        from quant_lib.self_learner.exit_learner import (
+            ParametricStopRatchet,
+            _build_parametric_candidate_grid,
+            _score_policy_on_training_episodes,
+            build_precomputed_entry_episode,
+            run_nested_expanding_oof_exit_learning,
+        )
+
+        # 1) F-01: Strict dedicated role pool isolation & 133 canonical parameter invariance
+        pool_noop = _build_parametric_candidate_grid(mode="noop")
+        pool_wf = _build_parametric_candidate_grid(mode="wide_fixed")
+        pool_wt = _build_parametric_candidate_grid(mode="wide_trail")
+        pool_g2 = _build_parametric_candidate_grid(mode="post2r_floor_ratchet")
+        pool_full = _build_parametric_candidate_grid(mode="full")
+
+        self.assertEqual(len(pool_noop), 1)
+        self.assertEqual(len(pool_wf), 6)
+        self.assertEqual(len(pool_wt), 18)
+        self.assertEqual(len(pool_g2), 108)
+        self.assertEqual(len(pool_full), 133)
+
+        for p_wf in pool_wf:
+            self.assertNotEqual(p_wf.family_role, "noop")
+            self.assertEqual(p_wf.family_role, "g1_wide_fixed")
+            self.assertEqual(p_wf.n_free_params, 2)
+            self.assertEqual(p_wf.post_2r_floor_r, 0.0)
+            self.assertEqual(p_wf.trail_drawback_r, 0.0)
+        self.assertEqual({p.tp_cap_r for p in pool_wf}, {3.5, 4.5, 5.5})
+        self.assertEqual({p.max_hold_bars for p in pool_wf}, {12, 16})
+
+        for p_wt in pool_wt:
+            self.assertNotIn(p_wt.family_role, {"noop", "g1_wide_fixed"})
+            self.assertEqual(p_wt.family_role, "g1_wide_trail")
+            self.assertEqual(p_wt.n_free_params, 3)
+            self.assertEqual(p_wt.post_2r_floor_r, 0.0)
+        self.assertEqual({p.trail_drawback_r for p in pool_wt}, {1.5, 1.8, 2.2})
+
+        for p_g2 in pool_g2:
+            self.assertNotIn(p_g2.family_role, {"noop", "g1_wide_fixed", "g1_wide_trail"})
+            self.assertEqual(p_g2.family_role, "g2_post2r_ratchet")
+            self.assertIn(p_g2.n_free_params, {4, 5})
+            self.assertGreater(p_g2.post_2r_floor_r, 0.0)
+        self.assertEqual({p.post_2r_floor_r for p in pool_g2}, {0.85, 1.25, 1.60})
+        self.assertEqual({p.stall_min_step for p in pool_g2}, {0, 2})
+
+        # 2) F-02: Synthetic contract fold (`113` non-overlapping episodes):
+        #    `NoOp (2.0R/8b)` wins `42 / 113 = 0.37168` (`0.372`), while `G2 (fl=1.25R, tr=1.8R, tp=4.5R, h=12)`
+        #    wins `40 / 113 = 0.35398` (`0.354`, below the old `0.36` cliff yet `>= wr_base - 0.045 = 0.32668`!).
+        spec = InstrumentCostSpec("SHFE.cu", "cu", tick=10.0, sector="Metals_NewEnergy", fee_intraday_ticks=0.2, fee_overnight_ticks=0.2)
+        n_ep = 113
+        n_bars = n_ep * 20 + 60
+        ts_all = _wts(2021, 1, 4, 9, 0) + np.arange(n_bars, dtype=np.int64) * 7200
+        p0 = 70000.0
+        o_p = np.full(n_bars, p0, dtype=np.float64)
+        h_p = np.full(n_bars, p0 + 30.0, dtype=np.float64)
+        l_p = np.full(n_bars, p0 - 30.0, dtype=np.float64)
+        c_p = np.full(n_bars, p0, dtype=np.float64)
+
+        s_log = 0.016
+        r_log = 0.75 * s_log  # 0.012
+        entry_indices: list[int] = []
+        winners_40 = ["big_win"] * 18 + ["med_rev"] * 22
+        others_73 = ["marginal"] * 2 + ["loss"] * 71
+        # Deterministic even interleaving (<= 2 mild -0.50R losses between winners, so both NoOp & G2 recover to HWM at every winner!)
+        archetypes: list[str] = []
+        o_cursor = 0
+        for w_i, w_arch in enumerate(winners_40):
+            archetypes.append(w_arch)
+            take_n = 2 if w_i < 33 else 1
+            archetypes.extend(others_73[o_cursor : o_cursor + take_n])
+            o_cursor += take_n
+        self.assertEqual(len(archetypes), n_ep)
+        for k_ep, arch in enumerate(archetypes):
+            b0 = 10 + k_ep * 20
+            entry_indices.append(b0)
+            o_p[b0] = c_p[b0] = p0
+            h_p[b0], l_p[b0] = p0 + 30.0, p0 - 30.0
+            if arch == "big_win":
+                # 18 big-trend winners: march +0.43R/bar with +2.35R gap open on bar 5 -> +4.65R by bar 11
+                # (`NoOp` exits at +2.35R tp_gap -> unambiguously Top-10% baseline winners; `G2` captures +4.5R!)
+                for st in range(1, 16):
+                    r_prev = 2.35 if st == 5 else min(4.70, 0.43 * (st - 1))
+                    r_cur = max(r_prev, min(4.70, 0.43 * st))
+                    o_p[b0 + st] = p0 * np.exp(r_prev * r_log)
+                    c_p[b0 + st] = p0 * np.exp(r_cur * r_log)
+                    h_p[b0 + st] = max(o_p[b0 + st], c_p[b0 + st]) * 1.0004
+                    l_p[b0 + st] = min(o_p[b0 + st], c_p[b0 + st]) * 0.9996
+            elif arch == "med_rev":
+                # 22 medium +2.15R reversal winners: bar 1..2 touches +2.15R & closes +1.85R, bar 3 opens +1.70R and reverses intraday to -0.35R
+                # (`NoOp` takes +2.0R; `G2` hits +1.25R positive profit-floor ratchet_stop > 0!)
+                o_p[b0 + 1], h_p[b0 + 1], l_p[b0 + 1], c_p[b0 + 1] = p0, p0 * np.exp(1.10 * r_log), p0 * np.exp(-0.05 * r_log), p0 * np.exp(1.00 * r_log)
+                o_p[b0 + 2], h_p[b0 + 2], l_p[b0 + 2], c_p[b0 + 2] = p0 * np.exp(1.00 * r_log), p0 * np.exp(2.15 * r_log), p0 * np.exp(0.95 * r_log), p0 * np.exp(1.85 * r_log)
+                o_p[b0 + 3], h_p[b0 + 3], l_p[b0 + 3], c_p[b0 + 3] = p0 * np.exp(1.70 * r_log), p0 * np.exp(1.75 * r_log), p0 * np.exp(-0.45 * r_log), p0 * np.exp(-0.35 * r_log)
+                for st in range(4, 16):
+                    o_p[b0 + st] = c_p[b0 + st] = p0 * np.exp(-0.35 * r_log)
+                    h_p[b0 + st] = p0 * np.exp(-0.25 * r_log)
+                    l_p[b0 + st] = p0 * np.exp(-0.45 * r_log)
+            elif arch == "marginal":
+                # 2 marginal slow-drift bar-8 winners (+0.30R at bar 8) that drift down to -0.25R by bar 12!
+                for st in range(1, 9):
+                    o_p[b0 + st] = c_p[b0 + st] = p0 * np.exp(0.30 * r_log)
+                    h_p[b0 + st] = p0 * np.exp(0.34 * r_log)
+                    l_p[b0 + st] = p0 * np.exp(0.10 * r_log)
+                for st in range(9, 16):
+                    o_p[b0 + st] = c_p[b0 + st] = p0 * np.exp(-0.25 * r_log)
+                    h_p[b0 + st] = p0 * np.exp(-0.15 * r_log)
+                    l_p[b0 + st] = p0 * np.exp(-0.35 * r_log)
+            else:
+                # 71 clean mild -0.50R losers across bars 1..15 (never hits -1.0R or +0.40R)
+                for st in range(1, 16):
+                    o_p[b0 + st] = p0 * np.exp(-0.52 * r_log)
+                    c_p[b0 + st] = p0 * np.exp(-0.50 * r_log)
+                    h_p[b0 + st] = p0 * np.exp(-0.35 * r_log)
+                    l_p[b0 + st] = p0 * np.exp(-0.60 * r_log)
+
+        ser_syn = build_ohlc_series_from_arrays("SHFE.cu2109", "120m", ts_all, o_p, h_p, l_p, c_p, spec, close_ts=ts_all + 7200, is_24x7=False)
+        eps_113 = [
+            build_precomputed_entry_episode(ser_syn, b_i, 1, s_log, fold_val_year=2021, signal_bar_idx=b_i, contract_code="SHFE.cu2109")
+            for b_i in entry_indices
+        ]
+        cand_g2 = ParametricStopRatchet(stall_min_step=0, post_2r_floor_r=1.25, trail_drawback_r=1.8, tp_cap_r=4.5, max_hold_bars=12)
+        sc = _score_policy_on_training_episodes(eps_113, cand_g2)
+        self.assertAlmostEqual(round(sc["base_win_rate_1t"], 3), 0.372, places=3)
+        self.assertAlmostEqual(round(sc["win_rate_1t"], 3), 0.354, places=3)
+        self.assertLess(sc["win_rate_1t"], 0.36)
+        self.assertGreaterEqual(sc["win_rate_1t"], sc["base_win_rate_1t"] - 0.045)
+        self.assertTrue(sc["passes_physical_guardrail"])
+        self.assertTrue(sc["passes_winsor_positive"])
+        self.assertTrue(sc["passes_guardrail"])
+        self.assertGreater(sc["score"], 0.0)
+
+        # Verify Nested-OOF Fold 1 (2022) never collapses ANY dedicated role pool (`wide_fixed`, `wide_trail`, `parametric`, `hazard`) to `NoOp`!
+        v0_2022 = int(ser_syn.close_ts[-1]) + 7200
+        folds_2 = [
+            {"val_year": 2021, "val_start_ts": int(ser_syn.open_ts[0]) - 7200, "val_end_ts": v0_2022},
+            {"val_year": 2022, "val_start_ts": v0_2022, "val_end_ts": v0_2022 + 30 * 86400},
+        ]
+        nested = run_nested_expanding_oof_exit_learning(eps_113, folds_2)
+        self.assertEqual(nested["wide_fixed_policy_by_year"][2021].policy_name, "noop_fixed_barrier")
+        self.assertEqual(nested["parametric_policy_by_year"][2021].policy_name, "noop_fixed_barrier")
+        self.assertEqual(nested["wide_fixed_policy_by_year"][2022].family_role, "g1_wide_fixed")
+        self.assertEqual(nested["wide_trail_policy_by_year"][2022].family_role, "g1_wide_trail")
+        self.assertEqual(nested["parametric_policy_by_year"][2022].family_role, "g2_post2r_ratchet")
+        self.assertGreater(nested["parametric_policy_by_year"][2022].post_2r_floor_r, 0.0)
+        self.assertNotEqual(nested["hazard_policy_by_year"][2022].policy_name, "noop_fixed_barrier")
+
+    def test_62_v593_ut10_low_volume_20d_two_tier_sector_share_anti_crowding(self) -> None:
+        """[v5.9.3 UT-10 (`F-03` & `F-04`)]:
+        1) On a low-frequency synthetic stream where trailing 20-day total deployed units stay in `6.0u ~ 10.0u` (`< 12.0u`)
+           while `Energy_Chem` triggers densely (40% raw signal share), `min_total_units = 4.0` + two-tier share throttle
+           (`>22% -> 0.50u`, `>25% -> 0.25u`) activates BOTH tiers and strictly caps `Energy_Chem` risk share `<= 26.0%`;
+        2) Multi-level Occam's Razor ladder (`2p -> 3p -> 4/5p -> Hazard`) promotes only on `>= +10% Calmar` or `p < 0.10`."""
+        from quant_lib.self_learner.exit_learner import Phase2TradeSimulation
+        from quant_lib.self_learner.portfolio_sim import (
+            CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            PortfolioRiskConfig,
+            evaluate_multi_level_occam_ladder,
+            run_portfolio_simulation,
+        )
+
+        self.assertAlmostEqual(CONSTRAINED_PORTFOLIO_RISK_CONFIG.rolling_sector_min_total_units, 4.0, places=9)
+        self.assertAlmostEqual(CONSTRAINED_PORTFOLIO_RISK_CONFIG.rolling_sector_tier1_share, 0.22, places=9)
+        self.assertAlmostEqual(CONSTRAINED_PORTFOLIO_RISK_CONFIG.rolling_sector_tier2_share, 0.25, places=9)
+
+        def _mk_sim(sym: str, sec: str, d_obj: dt.date, r1: float = 1.0) -> Phase2TradeSimulation:
+            t_in = _wts(d_obj.year, d_obj.month, d_obj.day, 9, 30)
+            t_out = _wts(d_obj.year, d_obj.month, d_obj.day, 15, 0)
+            return Phase2TradeSimulation(
+                symbol=sym, sector=sec, fold_val_year=2024, entry_idx=0, exit_idx=2,
+                decision_close_ts=t_in, entry_ts=t_in, actual_exit_ts=t_out, direction=1,
+                entry_price=100.0, exit_price=101.0, sigma_log_entry=0.02, initial_risk_sigma=0.75,
+                bars_held=2, exit_code=1, exit_reason="tp_hit",
+                ratchet_tightened=False, final_active_sl_r=-1.0, stop_path_r=(-1.0,),
+                bar_close_mtm_r=((t_out, r1),), gross_sigma=r1 * 0.75, net_1t_sigma=r1 * 0.75,
+                net_2t_sigma=(r1 - 0.04) * 0.75, gross_r=r1, net_1t_r=r1, net_2t_r=r1 - 0.04,
+                mfe_r=max(0.0, r1), mae_r=0.0, stop_overshoot_r=0.0, entry_edge_score=0.35,
+            )
+
+        # Build a 20-trading-day low-frequency window with 10 raw single-day signals (6 across 6 non-Energy sectors
+        # + 4 densely clustered Energy_Chem signals = 40.0% raw signal share, total 20d volume `8.0u..10.0u` inside `6.0u..10.0u < 12.0u`!).
+        weekdays_20: list[dt.date] = []
+        d_cur = dt.date(2024, 3, 4)
+        while len(weekdays_20) < 20:
+            if d_cur.weekday() < 5:
+                weekdays_20.append(d_cur)
+            d_cur += dt.timedelta(days=1)
+
+        cycle_schedule = [
+            (0, "SHFE.rb", "Ferrous"),
+            (2, "DCE.m", "Oils_Agri"),
+            (4, "SHFE.cu", "Metals_NewEnergy"),
+            (6, "INE.sc", "Energy_Chem"),       # tot=3.0 < 4.0 -> 1.00u (tot becomes 4.00u, Energy=1.00u = 25.0%)
+            (8, "SHFE.ru", "Energy_Chem"),      # tot=4.0 >= 4.0, share=25.0% > 22.0% -> Tier 1 `0.50u` (Energy=1.50u, tot=4.50u = 33.3%)
+            (10, "SHFE.sp", "Energy_Chem"),     # tot=4.5 >= 4.0, share=33.3% > 25.0% -> Tier 2 `0.25u` (Energy=1.75u, tot=4.75u)
+            (12, "CFFEX.IF", "Equity_Index"),
+            (14, "CFFEX.T", "Treasury_Bond"),
+            (16, "CZCE.TA", "Energy_Chem"),     # tot=6.75 >= 4.0, share=1.75/6.75=25.93% > 25.0% -> Tier 2 `0.25u` (Energy=2.00u, tot=7.00u)
+            (18, "SHFE.au", "Precious_Metals"), # tot becomes 8.00u (inside 6.0u..10.0u < 12.0u!), Energy share = 2.00/8.00 = 25.00% <= 26.0%!
+        ]
+        stream_low_vol: list[Phase2TradeSimulation] = [
+            _mk_sim(sym_s, sec_s, weekdays_20[d_rel]) for d_rel, sym_s, sec_s in cycle_schedule
+        ]
+
+        # Control check: old v5.9.2 config (`min_total_units=12.0`, single-tier `0.25`) stayed completely asleep (`10.0u < 12.0u` -> `40.0% >> 26.0%`)!
+        old_v592_cfg = PortfolioRiskConfig(
+            rolling_sector_min_total_units=12.0,
+            rolling_sector_tier1_share=0.25,
+            rolling_sector_tier2_share=0.99,
+        )
+        rep_old = run_portfolio_simulation(
+            stream_low_vol, config=old_v592_cfg,
+            trading_calendar_days=[d.isoformat() for d in weekdays_20],
+            eval_start_date=weekdays_20[0].isoformat(), eval_end_date=weekdays_20[-1].isoformat(),
+        )
+        self.assertAlmostEqual(rep_old["execution_counts"]["total_deployed_risk_units"], 10.0, places=9)
+        self.assertAlmostEqual(rep_old["by_sector"]["Energy_Chem"]["risk_share"], 0.40, places=6)
+
+        # v5.9.3 check (`min_total_units=4.0`, `>22% -> 0.50u`, `>25% -> 0.25u`): activates BOTH tiers (`8.0u` in `6.0u..10.0u`) & caps Energy_Chem <= 26.0%!
+        rep_new = run_portfolio_simulation(
+            stream_low_vol, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            trading_calendar_days=[d.isoformat() for d in weekdays_20],
+            eval_start_date=weekdays_20[0].isoformat(), eval_end_date=weekdays_20[-1].isoformat(),
+        )
+        self.assertAlmostEqual(rep_new["execution_counts"]["total_deployed_risk_units"], 8.0, places=9)
+        ec_share_new = float(rep_new["by_sector"]["Energy_Chem"]["risk_share"])
+        self.assertAlmostEqual(ec_share_new, 0.25, places=9)
+        self.assertLessEqual(ec_share_new, 0.26)
+        self.assertLessEqual(float(rep_new["account_metrics_7"]["max_sector_risk_share"]), 0.26)
+        self.assertEqual(rep_new["execution_counts"]["throttle_breakdown"]["rolling_20d_tier1_050x"], 1)
+        self.assertEqual(rep_new["execution_counts"]["throttle_breakdown"]["rolling_20d_tier2_025x"], 2)
+
+        # 2) F-04 ③: Multi-Level Occam's Razor Ladder verification (`2p -> 3p -> 4p -> Hazard`)
+        gates_all_pass = {
+            ak: {"gates_1_to_5_pass_count": 5, "all_gates_1_to_5_pass": True}
+            for ak in ("G1_wide_fixed", "G1_wide_trail", "G2_parametric", "G2_hazard_logistic")
+        }
+        # 3p lifts Calmar +15% over 2p (`1.30 -> 1.495`), while 4p lifts only +3% (`1.54`) with p=0.28 and Hazard lifts +1% (`1.55`) with p=0.40 -> selects `G1_wide_trail (3p)`!
+        occ_3p = evaluate_multi_level_occam_ladder(
+            gates_1_to_5_by_arm=gates_all_pass,
+            calmar_by_arm={"G1_wide_fixed": 1.30, "G1_wide_trail": 1.50, "G2_parametric": 1.54, "G2_hazard_logistic": 1.55},
+            paired_bootstrap_fn=lambda a, b: {
+                "paired_cluster_mean_delta_2t_r": 0.02,
+                "block_bootstrap_p_one_sided_2t": 0.28,
+                "calendar_10d_block_p_one_sided_2t": 0.30,
+            },
+        )
+        self.assertTrue(occ_3p["pass"])
+        self.assertTrue(occ_3p["occam_dimensionality_reduction_triggered"])
+        self.assertEqual(occ_3p["occam_selected_winner_arm"], "G1_wide_trail")
+
+        # When ZERO arms pass Gates 1..5 -> `pass` is strictly `False` (Terminus Branch B)!
+        gates_none_pass = {
+            ak: {"gates_1_to_5_pass_count": 4, "all_gates_1_to_5_pass": False}
+            for ak in ("G1_wide_fixed", "G1_wide_trail", "G2_parametric", "G2_hazard_logistic")
+        }
+        occ_fail = evaluate_multi_level_occam_ladder(
+            gates_1_to_5_by_arm=gates_none_pass,
+            calmar_by_arm={"G1_wide_fixed": 0.90, "G1_wide_trail": 1.05, "G2_parametric": 1.18, "G2_hazard_logistic": 1.10},
+            paired_bootstrap_fn=lambda a, b: {
+                "paired_cluster_mean_delta_2t_r": 0.03,
+                "block_bootstrap_p_one_sided_2t": 0.12,
+                "calendar_10d_block_p_one_sided_2t": 0.14,
+            },
+        )
+        self.assertFalse(occ_fail["pass"])
+
 
 if __name__ == "__main__":
     unittest.main()

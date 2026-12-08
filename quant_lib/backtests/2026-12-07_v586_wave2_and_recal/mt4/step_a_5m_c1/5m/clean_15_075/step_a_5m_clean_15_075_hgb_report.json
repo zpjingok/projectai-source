@@ -1,0 +1,2789 @@
+{
+  "schema": "self_learner_v5_8_step_a_report",
+  "timeframe": "5m",
+  "train_start_year": 2024,
+  "train_end_year": 2024,
+  "max_train_close_ts": 1735684500,
+  "n_folds": 3,
+  "data_cutoff": "2024-12-31 23:59:59",
+  "actual_min_open_ts": 1721692800,
+  "actual_max_open_ts": 1735684200,
+  "train_symbols": [
+    "OILUSD",
+    "XAUUSD"
+  ],
+  "actual_min_open_ts_per_symbol": {
+    "OILUSD": 1721692800,
+    "XAUUSD": 1721765700
+  },
+  "actual_max_open_ts_per_symbol": {
+    "OILUSD": 1735684200,
+    "XAUUSD": 1735684200
+  },
+  "actual_eval_span_per_symbol": {
+    "OILUSD": {
+      "start_open_ts": 1721692800,
+      "end_open_ts": 1735684200,
+      "start_iso": "2024-07-23T00:00:00+08:00",
+      "end_iso": "2024-12-31T22:30:00+08:00",
+      "warmup_bars": 600,
+      "eval_bars": 31250
+    },
+    "XAUUSD": {
+      "start_open_ts": 1721765700,
+      "end_open_ts": 1735684200,
+      "start_iso": "2024-07-23T20:15:00+08:00",
+      "end_iso": "2024-12-31T22:30:00+08:00",
+      "warmup_bars": 0,
+      "eval_bars": 31113
+    }
+  },
+  "warmup_bars_per_symbol": {
+    "OILUSD": 600,
+    "XAUUSD": 0
+  },
+  "eval_bars_per_symbol": {
+    "OILUSD": 31250,
+    "XAUUSD": 31113
+  },
+  "subbar_5m_available_symbols": 0,
+  "panel_balance_mode": "none",
+  "panel_balance_audit": null,
+  "barrier": {
+    "name": "clean_15_075",
+    "tp_mult": 1.5,
+    "sl_mult": 0.75,
+    "is_primary": true
+  },
+  "include_families": [
+    "A",
+    "B",
+    "C",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6"
+  ],
+  "entry_mode": "signal_close",
+  "eval_horizon": 8,
+  "backend": "hgb",
+  "fold_reports": [
+    {
+      "fold_id": 0,
+      "n_kept_features": 74,
+      "track_a_train_coverage": 0.0016617665857088073,
+      "ma60_thr_fixed10": 0.15392055255668022,
+      "ma60_thr_matched": 0.30171171051470597,
+      "track_a_val_mean_1t": -0.5865005985598657,
+      "track_b_val_mean_1t": 0.14730777560489097,
+      "ma60_val_mean_1t": -0.2749657871682576
+    },
+    {
+      "fold_id": 1,
+      "n_kept_features": 74,
+      "track_a_train_coverage": 0.0008200754469411186,
+      "ma60_thr_fixed10": 0.15156018086128853,
+      "ma60_thr_matched": 0.3051322951926363,
+      "track_a_val_mean_1t": -0.053713082412913234,
+      "track_b_val_mean_1t": -0.5802275515236403,
+      "ma60_val_mean_1t": -0.12857177022474436
+    },
+    {
+      "fold_id": 2,
+      "n_kept_features": 73,
+      "track_a_train_coverage": 0.0005751301610364451,
+      "ma60_thr_fixed10": 0.15336851130188286,
+      "ma60_thr_matched": 0.3058227462363154,
+      "track_a_val_mean_1t": -0.8428532176049899,
+      "track_b_val_mean_1t": -0.29739151979842043,
+      "ma60_val_mean_1t": -0.23114144262299358
+    }
+  ],
+  "honesty_diagnostics": {
+    "vol_baseline_mean_pred_pmove_on_track_a": 0.8844734095513272,
+    "quantile_mean_mfe_minus_mae_on_track_a": 0.14714669104338296
+  },
+  "track_a": {
+    "total_unique_event_clusters": 17,
+    "by_horizon": {
+      "3": {
+        "n_signals_all": 26,
+        "n_signals_first_trigger": 18,
+        "ex_top5pct_net_1t_sum": -6.664600669624632,
+        "mean_p_move": 0.3380952380952381,
+        "mean_p_dir_given_move": 0.05,
+        "median_post_disp_8_24": -0.31372917377024173,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.22452982796270243,
+          "all_mean": -0.22452982796270243,
+          "ex_palm_oil_14_mean": -0.22452982796270243,
+          "ex_palm_oil_14_median": -0.22452982796270243,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.18644952651601374,
+            "ex_MT4_Metal": -0.2626101294093911
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.1478551469692697,
+          "all_mean": -0.1478551469692697,
+          "ex_palm_oil_14_mean": -0.1478551469692697,
+          "ex_palm_oil_14_median": -0.1478551469692697,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.18080317636095172,
+            "ex_MT4_Metal": -0.11490711757758772
+          }
+        }
+      },
+      "5": {
+        "n_signals_all": 26,
+        "n_signals_first_trigger": 18,
+        "ex_top5pct_net_1t_sum": -13.264342842321863,
+        "mean_p_move": 0.4571428571428572,
+        "mean_p_dir_given_move": 0.03333333333333333,
+        "median_post_disp_8_24": -0.31372917377024173,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.426539720075964,
+          "all_mean": -0.426539720075964,
+          "ex_palm_oil_14_mean": -0.426539720075964,
+          "ex_palm_oil_14_median": -0.426539720075964,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.47267722973880216,
+            "ex_MT4_Metal": -0.3804022104131259
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.28681427313942076,
+          "all_mean": -0.28681427313942076,
+          "ex_palm_oil_14_mean": -0.28681427313942076,
+          "ex_palm_oil_14_median": -0.28681427313942076,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.40188945026469736,
+            "ex_MT4_Metal": -0.17173909601414417
+          }
+        }
+      },
+      "8": {
+        "n_signals_all": 26,
+        "n_signals_first_trigger": 18,
+        "ex_top5pct_net_1t_sum": -12.146390502020447,
+        "mean_p_move": 0.6285714285714286,
+        "mean_p_dir_given_move": 0.05555555555555555,
+        "median_post_disp_8_24": -0.31372917377024173,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.26350844436147,
+          "all_mean": -0.26350844436147,
+          "ex_palm_oil_14_mean": -0.26350844436147,
+          "ex_palm_oil_14_median": -0.26350844436147,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.5046997557915226,
+            "ex_MT4_Metal": -0.022317132931417304
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": -0.06948319237347822,
+          "all_mean": -0.06948319237347822,
+          "ex_palm_oil_14_mean": -0.06948319237347822,
+          "ex_palm_oil_14_median": -0.06948319237347822,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.4398822636441215,
+            "ex_MT4_Metal": 0.30091587889716503
+          }
+        }
+      },
+      "12": {
+        "n_signals_all": 26,
+        "n_signals_first_trigger": 18,
+        "ex_top5pct_net_1t_sum": -12.074448739694649,
+        "mean_p_move": 0.9523809523809523,
+        "mean_p_dir_given_move": 0.25263157894736843,
+        "median_post_disp_8_24": -0.31372917377024173,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": -0.24595342818630328,
+          "all_mean": -0.24595342818630328,
+          "ex_palm_oil_14_mean": -0.24595342818630328,
+          "ex_palm_oil_14_median": -0.24595342818630328,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.5111752807556394,
+            "ex_MT4_Metal": 0.01926842438303287
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": 0.08029124295740289,
+          "all_mean": 0.08029124295740289,
+          "ex_palm_oil_14_mean": 0.08029124295740289,
+          "ex_palm_oil_14_median": 0.08029124295740289,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.4582485022083466,
+            "ex_MT4_Metal": 0.6188309881231524
+          }
+        }
+      }
+    },
+    "matched_volatility_audit": {
+      "eval_horizon": 8,
+      "comparable": true,
+      "mh_pooled_excess_net_1t": -0.27085294422377254,
+      "mh_pooled_flipped_excess": -0.318795216833855,
+      "all_main_strata_pass": false,
+      "strata": [
+        {
+          "tertile": 0,
+          "trade_share": 0.0,
+          "is_main_battleground": false,
+          "n_trades": 0,
+          "model_mean_net_1t": 0.0,
+          "baseline_mean_net_1t": -0.34211904461391346,
+          "flipped_mean_net_1t": 0.0,
+          "beats_both_in_stratum": true,
+          "n_baseline_trades": 428,
+          "comparable": true
+        },
+        {
+          "tertile": 1,
+          "trade_share": 0.15384615384615385,
+          "is_main_battleground": false,
+          "n_trades": 4,
+          "model_mean_net_1t": -0.2764128683382046,
+          "baseline_mean_net_1t": -0.21907935451283844,
+          "flipped_mean_net_1t": -0.20488927756354805,
+          "beats_both_in_stratum": false,
+          "n_baseline_trades": 461,
+          "comparable": true
+        },
+        {
+          "tertile": 2,
+          "trade_share": 0.8461538461538461,
+          "is_main_battleground": true,
+          "n_trades": 22,
+          "model_mean_net_1t": -0.4365740483148292,
+          "baseline_mean_net_1t": -0.14186178084706907,
+          "flipped_mean_net_1t": -0.07282035401566532,
+          "beats_both_in_stratum": false,
+          "n_baseline_trades": 1256,
+          "comparable": true
+        }
+      ]
+    }
+  },
+  "track_b": {
+    "total_unique_event_clusters": 31,
+    "by_horizon": {
+      "3": {
+        "n_signals_all": 72,
+        "n_signals_first_trigger": 42,
+        "ex_top5pct_net_1t_sum": -4.944233804498579,
+        "mean_p_move": 0.6088657105606259,
+        "mean_p_dir_given_move": 0.29569892473118276,
+        "median_post_disp_8_24": -0.8656903727870533,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": -0.04632924102529356,
+          "all_mean": -0.04632924102529356,
+          "ex_palm_oil_14_mean": -0.04632924102529356,
+          "ex_palm_oil_14_median": -0.04632924102529356,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.01059315724395698,
+            "ex_MT4_Metal": -0.1032516392945441
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 2,
+          "all_median": 0.06578080764733113,
+          "all_mean": 0.06578080764733113,
+          "ex_palm_oil_14_mean": 0.06578080764733113,
+          "ex_palm_oil_14_median": 0.06578080764733113,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.018367902603383057,
+            "ex_MT4_Metal": 0.1131937126912792
+          }
+        }
+      },
+      "5": {
+        "n_signals_all": 72,
+        "n_signals_first_trigger": 41,
+        "ex_top5pct_net_1t_sum": -6.309774966948226,
+        "mean_p_move": 0.8220338983050848,
+        "mean_p_dir_given_move": 0.28643724696356276,
+        "median_post_disp_8_24": -0.8656903727870533,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": -0.14579880788941896,
+          "all_mean": -0.14579880788941896,
+          "ex_palm_oil_14_mean": -0.14579880788941896,
+          "ex_palm_oil_14_median": -0.14579880788941896,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.038889249883010645,
+            "ex_MT4_Metal": -0.33048686566184854
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.05043981779326872,
+          "all_mean": -0.05043981779326872,
+          "ex_palm_oil_14_mean": -0.05043981779326872,
+          "ex_palm_oil_14_median": -0.05043981779326872,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.0009597150178805247,
+            "ex_MT4_Metal": -0.09991992056865691
+          }
+        }
+      },
+      "8": {
+        "n_signals_all": 72,
+        "n_signals_first_trigger": 41,
+        "ex_top5pct_net_1t_sum": -4.699924012214959,
+        "mean_p_move": 0.8898305084745763,
+        "mean_p_dir_given_move": 0.3001672240802675,
+        "median_post_disp_8_24": -0.8656903727870533,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": -0.132127515890532,
+          "all_mean": -0.132127515890532,
+          "ex_palm_oil_14_mean": -0.132127515890532,
+          "ex_palm_oil_14_median": -0.132127515890532,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.0662318338807845,
+            "ex_MT4_Metal": -0.33048686566184854
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": -0.018819189065654787,
+          "all_mean": -0.018819189065654787,
+          "ex_palm_oil_14_mean": -0.018819189065654787,
+          "ex_palm_oil_14_median": -0.018819189065654787,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.062281542437347334,
+            "ex_MT4_Metal": -0.09991992056865691
+          }
+        }
+      },
+      "12": {
+        "n_signals_all": 72,
+        "n_signals_first_trigger": 41,
+        "ex_top5pct_net_1t_sum": -2.39252479223495,
+        "mean_p_move": 0.9406779661016949,
+        "mean_p_dir_given_move": 0.3173076923076923,
+        "median_post_disp_8_24": -0.8656903727870533,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": -0.11257031901603137,
+          "all_mean": -0.11257031901603137,
+          "ex_palm_oil_14_mean": -0.11257031901603137,
+          "ex_palm_oil_14_median": -0.11257031901603137,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.1053462276297858,
+            "ex_MT4_Metal": -0.33048686566184854
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": -0.014766962406794357,
+          "all_mean": -0.014766962406794357,
+          "ex_palm_oil_14_mean": -0.014766962406794357,
+          "ex_palm_oil_14_median": -0.014766962406794357,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.0703859957550682,
+            "ex_MT4_Metal": -0.09991992056865691
+          }
+        }
+      }
+    },
+    "matched_volatility_audit": {
+      "eval_horizon": 8,
+      "comparable": true,
+      "mh_pooled_excess_net_1t": 0.12654766392451497,
+      "mh_pooled_flipped_excess": 0.22488463014463086,
+      "all_main_strata_pass": true,
+      "strata": [
+        {
+          "tertile": 0,
+          "trade_share": 0.0,
+          "is_main_battleground": false,
+          "n_trades": 0,
+          "model_mean_net_1t": 0.0,
+          "baseline_mean_net_1t": -0.34211904461391346,
+          "flipped_mean_net_1t": 0.0,
+          "beats_both_in_stratum": true,
+          "n_baseline_trades": 428,
+          "comparable": true
+        },
+        {
+          "tertile": 1,
+          "trade_share": 0.09722222222222222,
+          "is_main_battleground": false,
+          "n_trades": 7,
+          "model_mean_net_1t": 0.01144765816830048,
+          "baseline_mean_net_1t": -0.21907935451283844,
+          "flipped_mean_net_1t": 0.014034988389995713,
+          "beats_both_in_stratum": false,
+          "n_baseline_trades": 461,
+          "comparable": true
+        },
+        {
+          "tertile": 2,
+          "trade_share": 0.9027777777777778,
+          "is_main_battleground": true,
+          "n_trades": 65,
+          "model_mean_net_1t": -0.007212071720243819,
+          "baseline_mean_net_1t": -0.14186178084706907,
+          "flipped_mean_net_1t": -0.25659368221201756,
+          "beats_both_in_stratum": true,
+          "n_baseline_trades": 1256,
+          "comparable": true
+        }
+      ]
+    }
+  },
+  "three_class": {
+    "total_unique_event_clusters": 61,
+    "by_horizon": {
+      "3": {
+        "n_signals_all": 91,
+        "n_signals_first_trigger": 73,
+        "ex_top5pct_net_1t_sum": -21.047407811540978,
+        "mean_p_move": 0.7083333333333333,
+        "mean_p_dir_given_move": 0.14788732394366197,
+        "median_post_disp_8_24": -0.4092800661709604,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.356574284574661,
+          "all_mean": -0.356574284574661,
+          "ex_palm_oil_14_mean": -0.356574284574661,
+          "ex_palm_oil_14_median": -0.356574284574661,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.13403946183272414,
+            "ex_MT4_Metal": -0.5791091073165978
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.34917085353096367,
+          "all_mean": -0.34917085353096367,
+          "ex_palm_oil_14_mean": -0.34917085353096367,
+          "ex_palm_oil_14_median": -0.34917085353096367,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.11923259974532951,
+            "ex_MT4_Metal": -0.5791091073165978
+          }
+        }
+      },
+      "5": {
+        "n_signals_all": 91,
+        "n_signals_first_trigger": 73,
+        "ex_top5pct_net_1t_sum": -18.79519263145733,
+        "mean_p_move": 0.8095238095238095,
+        "mean_p_dir_given_move": 0.2513157894736842,
+        "median_post_disp_8_24": -0.4092800661709604,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.2092415308697868,
+          "all_mean": -0.2092415308697868,
+          "ex_palm_oil_14_mean": -0.2092415308697868,
+          "ex_palm_oil_14_median": -0.2092415308697868,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.1315776874403162,
+            "ex_MT4_Metal": -0.2869053742992574
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.2129830544549985,
+          "all_mean": -0.2129830544549985,
+          "ex_palm_oil_14_mean": -0.2129830544549985,
+          "ex_palm_oil_14_median": -0.2129830544549985,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.13906073461073956,
+            "ex_MT4_Metal": -0.2869053742992574
+          }
+        }
+      },
+      "8": {
+        "n_signals_all": 91,
+        "n_signals_first_trigger": 73,
+        "ex_top5pct_net_1t_sum": -20.281778830790596,
+        "mean_p_move": 0.8214285714285714,
+        "mean_p_dir_given_move": 0.24743589743589745,
+        "median_post_disp_8_24": -0.4092800661709604,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.19521685612825063,
+          "all_mean": -0.19521685612825063,
+          "ex_palm_oil_14_mean": -0.19521685612825063,
+          "ex_palm_oil_14_median": -0.19521685612825063,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.1534339425794692,
+            "ex_MT4_Metal": -0.23699976967703204
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.1965232231362518,
+          "all_mean": -0.1965232231362518,
+          "ex_palm_oil_14_mean": -0.1965232231362518,
+          "ex_palm_oil_14_median": -0.1965232231362518,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.15604667659547156,
+            "ex_MT4_Metal": -0.23699976967703204
+          }
+        }
+      },
+      "12": {
+        "n_signals_all": 91,
+        "n_signals_first_trigger": 73,
+        "ex_top5pct_net_1t_sum": -17.54665191111255,
+        "mean_p_move": 0.8333333333333333,
+        "mean_p_dir_given_move": 0.25625,
+        "median_post_disp_8_24": -0.4092800661709604,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.1333722554230377,
+          "all_mean": -0.1333722554230377,
+          "ex_palm_oil_14_mean": -0.1333722554230377,
+          "ex_palm_oil_14_median": -0.1333722554230377,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.12915728660797482,
+            "ex_MT4_Metal": -0.13758722423810058
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.13607492085825312,
+          "all_mean": -0.13607492085825312,
+          "ex_palm_oil_14_mean": -0.13607492085825312,
+          "ex_palm_oil_14_median": -0.13607492085825312,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.13456261747840564,
+            "ex_MT4_Metal": -0.13758722423810058
+          }
+        }
+      }
+    },
+    "matched_volatility_audit": {
+      "eval_horizon": 8,
+      "comparable": true,
+      "mh_pooled_excess_net_1t": 0.01360330281001242,
+      "mh_pooled_flipped_excess": -0.03722916372980816,
+      "all_main_strata_pass": false,
+      "strata": [
+        {
+          "tertile": 0,
+          "trade_share": 0.17582417582417584,
+          "is_main_battleground": false,
+          "n_trades": 16,
+          "model_mean_net_1t": -0.04645275527119,
+          "baseline_mean_net_1t": -0.34211904461391346,
+          "flipped_mean_net_1t": 0.10887499685254354,
+          "beats_both_in_stratum": false,
+          "n_baseline_trades": 428,
+          "comparable": true
+        },
+        {
+          "tertile": 1,
+          "trade_share": 0.2087912087912088,
+          "is_main_battleground": true,
+          "n_trades": 19,
+          "model_mean_net_1t": 0.04288736999335139,
+          "baseline_mean_net_1t": -0.21907935451283844,
+          "flipped_mean_net_1t": -0.4200739544647685,
+          "beats_both_in_stratum": true,
+          "n_baseline_trades": 461,
+          "comparable": true
+        },
+        {
+          "tertile": 2,
+          "trade_share": 0.6153846153846154,
+          "is_main_battleground": true,
+          "n_trades": 56,
+          "model_mean_net_1t": -0.26105474124909406,
+          "baseline_mean_net_1t": -0.14186178084706907,
+          "flipped_mean_net_1t": -0.0878605442823605,
+          "beats_both_in_stratum": false,
+          "n_baseline_trades": 1256,
+          "comparable": true
+        }
+      ]
+    }
+  },
+  "ma60_baseline": {
+    "total_unique_event_clusters": 218,
+    "by_horizon": {
+      "3": {
+        "n_signals_all": 2145,
+        "n_signals_first_trigger": 759,
+        "ex_top5pct_net_1t_sum": -548.1749790367677,
+        "mean_p_move": 0.6470085214025014,
+        "mean_p_dir_given_move": 0.22486594233414753,
+        "median_post_disp_8_24": -0.037845523136719295,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.21214448767523086,
+          "all_mean": -0.21214448767523086,
+          "ex_palm_oil_14_mean": -0.21214448767523086,
+          "ex_palm_oil_14_median": -0.21214448767523086,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.16352881167572847,
+            "ex_MT4_Metal": -0.26076016367473326
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.22549781281784448,
+          "all_mean": -0.22549781281784448,
+          "ex_palm_oil_14_mean": -0.22549781281784448,
+          "ex_palm_oil_14_median": -0.22549781281784448,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.17456242691483737,
+            "ex_MT4_Metal": -0.2764331987208516
+          }
+        }
+      },
+      "5": {
+        "n_signals_all": 2145,
+        "n_signals_first_trigger": 692,
+        "ex_top5pct_net_1t_sum": -570.8455982669867,
+        "mean_p_move": 0.7713158806534726,
+        "mean_p_dir_given_move": 0.2519450981769644,
+        "median_post_disp_8_24": -0.037845523136719295,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.21949581253846673,
+          "all_mean": -0.21949581253846673,
+          "ex_palm_oil_14_mean": -0.21949581253846673,
+          "ex_palm_oil_14_median": -0.21949581253846673,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.17514787212675018,
+            "ex_MT4_Metal": -0.26384375295018325
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.25358947597990866,
+          "all_mean": -0.25358947597990866,
+          "ex_palm_oil_14_mean": -0.25358947597990866,
+          "ex_palm_oil_14_median": -0.25358947597990866,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.20001234626083847,
+            "ex_MT4_Metal": -0.30716660569897886
+          }
+        }
+      },
+      "8": {
+        "n_signals_all": 2145,
+        "n_signals_first_trigger": 659,
+        "ex_top5pct_net_1t_sum": -583.0013451021605,
+        "mean_p_move": 0.8583241936450292,
+        "mean_p_dir_given_move": 0.2784263792972066,
+        "median_post_disp_8_24": -0.037845523136719295,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.2209828978898472,
+          "all_mean": -0.2209828978898472,
+          "ex_palm_oil_14_mean": -0.2209828978898472,
+          "ex_palm_oil_14_median": -0.2209828978898472,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.18185000726363057,
+            "ex_MT4_Metal": -0.2601157885160639
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.2594132849934907,
+          "all_mean": -0.2594132849934907,
+          "ex_palm_oil_14_mean": -0.2594132849934907,
+          "ex_palm_oil_14_median": -0.2594132849934907,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.22300413443324513,
+            "ex_MT4_Metal": -0.2958224355537363
+          }
+        }
+      },
+      "12": {
+        "n_signals_all": 2145,
+        "n_signals_first_trigger": 644,
+        "ex_top5pct_net_1t_sum": -586.1114210904939,
+        "mean_p_move": 0.9070435083898432,
+        "mean_p_dir_given_move": 0.28582995951417,
+        "median_post_disp_8_24": -0.037845523136719295,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.22025492457279078,
+          "all_mean": -0.22025492457279078,
+          "ex_palm_oil_14_mean": -0.22025492457279078,
+          "ex_palm_oil_14_median": -0.22025492457279078,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.1837579648151198,
+            "ex_MT4_Metal": -0.25675188433046175
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.2628309078502054,
+          "all_mean": -0.2628309078502054,
+          "ex_palm_oil_14_mean": -0.2628309078502054,
+          "ex_palm_oil_14_median": -0.2628309078502054,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.22330999264684187,
+            "ex_MT4_Metal": -0.30235182305356895
+          }
+        }
+      }
+    },
+    "matched_volatility_audit": {
+      "eval_horizon": 8,
+      "comparable": true,
+      "mh_pooled_excess_net_1t": 0.0,
+      "mh_pooled_flipped_excess": -0.10396423774432206,
+      "all_main_strata_pass": false,
+      "strata": [
+        {
+          "tertile": 0,
+          "trade_share": 0.19953379953379954,
+          "is_main_battleground": false,
+          "n_trades": 428,
+          "model_mean_net_1t": -0.34211904461391346,
+          "baseline_mean_net_1t": -0.34211904461391346,
+          "flipped_mean_net_1t": -0.091853291616258,
+          "beats_both_in_stratum": false,
+          "n_baseline_trades": 428,
+          "comparable": true
+        },
+        {
+          "tertile": 1,
+          "trade_share": 0.21491841491841493,
+          "is_main_battleground": true,
+          "n_trades": 461,
+          "model_mean_net_1t": -0.21907935451283844,
+          "baseline_mean_net_1t": -0.21907935451283844,
+          "flipped_mean_net_1t": -0.08329517749573659,
+          "beats_both_in_stratum": false,
+          "n_baseline_trades": 461,
+          "comparable": true
+        },
+        {
+          "tertile": 2,
+          "trade_share": 0.5855477855477855,
+          "is_main_battleground": true,
+          "n_trades": 1256,
+          "model_mean_net_1t": -0.14186178084706907,
+          "baseline_mean_net_1t": -0.14186178084706907,
+          "flipped_mean_net_1t": -0.09943101486483163,
+          "beats_both_in_stratum": false,
+          "n_baseline_trades": 1256,
+          "comparable": true
+        }
+      ]
+    }
+  },
+  "ma60_matched_baseline": {
+    "total_unique_event_clusters": 3,
+    "by_horizon": {
+      "3": {
+        "n_signals_all": 20,
+        "n_signals_first_trigger": 8,
+        "ex_top5pct_net_1t_sum": 6.134589058299672,
+        "mean_p_move": 0.9210526315789473,
+        "mean_p_dir_given_move": 0.75,
+        "median_post_disp_8_24": 0.342067352002041,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 2,
+          "all_median": 0.8448792342962967,
+          "all_mean": 0.8448792342962967,
+          "ex_palm_oil_14_mean": 0.8448792342962967,
+          "ex_palm_oil_14_median": 0.8448792342962967,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.34469123539326274,
+            "ex_MT4_Metal": 1.3450672331993307
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 2,
+          "all_median": 0.8878994633531361,
+          "all_mean": 0.8878994633531361,
+          "ex_palm_oil_14_mean": 0.8878994633531361,
+          "ex_palm_oil_14_median": 0.8878994633531361,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.43073169350694146,
+            "ex_MT4_Metal": 1.3450672331993307
+          }
+        }
+      },
+      "5": {
+        "n_signals_all": 20,
+        "n_signals_first_trigger": 8,
+        "ex_top5pct_net_1t_sum": 8.53147100060745,
+        "mean_p_move": 1.0,
+        "mean_p_dir_given_move": 0.7894736842105263,
+        "median_post_disp_8_24": 0.342067352002041,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 2,
+          "all_median": 0.9079550748833435,
+          "all_mean": 0.9079550748833435,
+          "ex_palm_oil_14_mean": 0.9079550748833435,
+          "ex_palm_oil_14_median": 0.9079550748833435,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.4708429165673563,
+            "ex_MT4_Metal": 1.3450672331993307
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 2,
+          "all_median": 0.8878994633531361,
+          "all_mean": 0.8878994633531361,
+          "ex_palm_oil_14_mean": 0.8878994633531361,
+          "ex_palm_oil_14_median": 0.8878994633531361,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.43073169350694146,
+            "ex_MT4_Metal": 1.3450672331993307
+          }
+        }
+      },
+      "8": {
+        "n_signals_all": 20,
+        "n_signals_first_trigger": 8,
+        "ex_top5pct_net_1t_sum": 8.53147100060745,
+        "mean_p_move": 1.0,
+        "mean_p_dir_given_move": 0.7894736842105263,
+        "median_post_disp_8_24": 0.342067352002041,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 2,
+          "all_median": 0.9079550748833435,
+          "all_mean": 0.9079550748833435,
+          "ex_palm_oil_14_mean": 0.9079550748833435,
+          "ex_palm_oil_14_median": 0.9079550748833435,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.4708429165673563,
+            "ex_MT4_Metal": 1.3450672331993307
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 2,
+          "all_median": 0.8878994633531361,
+          "all_mean": 0.8878994633531361,
+          "ex_palm_oil_14_mean": 0.8878994633531361,
+          "ex_palm_oil_14_median": 0.8878994633531361,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.43073169350694146,
+            "ex_MT4_Metal": 1.3450672331993307
+          }
+        }
+      },
+      "12": {
+        "n_signals_all": 20,
+        "n_signals_first_trigger": 8,
+        "ex_top5pct_net_1t_sum": 8.53147100060745,
+        "mean_p_move": 1.0,
+        "mean_p_dir_given_move": 0.7894736842105263,
+        "median_post_disp_8_24": 0.342067352002041,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 2,
+          "all_median": 0.9079550748833435,
+          "all_mean": 0.9079550748833435,
+          "ex_palm_oil_14_mean": 0.9079550748833435,
+          "ex_palm_oil_14_median": 0.9079550748833435,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.4708429165673563,
+            "ex_MT4_Metal": 1.3450672331993307
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 2,
+          "all_median": 0.8878994633531361,
+          "all_mean": 0.8878994633531361,
+          "ex_palm_oil_14_mean": 0.8878994633531361,
+          "ex_palm_oil_14_median": 0.8878994633531361,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": 0.43073169350694146,
+            "ex_MT4_Metal": 1.3450672331993307
+          }
+        }
+      }
+    },
+    "matched_volatility_audit": {
+      "eval_horizon": 8,
+      "comparable": true,
+      "mh_pooled_excess_net_1t": 0.0,
+      "mh_pooled_flipped_excess": 1.3673108567012544,
+      "all_main_strata_pass": false,
+      "strata": [
+        {
+          "tertile": 0,
+          "trade_share": 0.0,
+          "is_main_battleground": false,
+          "n_trades": 0,
+          "model_mean_net_1t": 0.0,
+          "baseline_mean_net_1t": 0.0,
+          "flipped_mean_net_1t": 0.0,
+          "beats_both_in_stratum": true,
+          "n_baseline_trades": 0,
+          "comparable": true
+        },
+        {
+          "tertile": 1,
+          "trade_share": 0.0,
+          "is_main_battleground": false,
+          "n_trades": 0,
+          "model_mean_net_1t": 0.0,
+          "baseline_mean_net_1t": 0.0,
+          "flipped_mean_net_1t": 0.0,
+          "beats_both_in_stratum": true,
+          "n_baseline_trades": 0,
+          "comparable": true
+        },
+        {
+          "tertile": 2,
+          "trade_share": 1.0,
+          "is_main_battleground": true,
+          "n_trades": 20,
+          "model_mean_net_1t": 0.514554132398955,
+          "baseline_mean_net_1t": 0.514554132398955,
+          "flipped_mean_net_1t": -0.8527567243022995,
+          "beats_both_in_stratum": false,
+          "n_baseline_trades": 20,
+          "comparable": true
+        }
+      ]
+    }
+  },
+  "probability_calibration": {
+    "eval_horizon": 8,
+    "overall": {
+      "n_opportunities": 23643,
+      "n_paired_move_obs": 47286,
+      "n_paired_hit_obs": 41596,
+      "hit_rate": 0.8796684007951614,
+      "bs_move": 0.09254388914256374,
+      "bs_move_base": 0.10522329655930063,
+      "delta_bs_move_vs_base": 0.012679407416736885,
+      "bs_move_vol_baseline": 0.09219587600000324,
+      "delta_bs_move_vs_vol_baseline": -0.0003480131425604993,
+      "bs_dir_given_move": 0.21295282538108326,
+      "bs_dir_base": 0.21260263657764586,
+      "delta_bs_dir_vs_base": -0.0003501888034374012,
+      "calibration_buckets": [
+        {
+          "bucket": "[0.00,0.35)",
+          "n_hits": 41209,
+          "mean_pred_p_dir": 0.3028316386709103,
+          "actual_tp_rate": 0.30646218059161834,
+          "cal_error": 0.0036305419207080525
+        },
+        {
+          "bucket": "[0.35,0.50)",
+          "n_hits": 387,
+          "mean_pred_p_dir": 0.36100480103719934,
+          "actual_tp_rate": 0.32299741602067183,
+          "cal_error": -0.038007385016527506
+        },
+        {
+          "bucket": "[0.50,0.55)",
+          "n_hits": 0,
+          "mean_pred_p_dir": null,
+          "actual_tp_rate": null,
+          "cal_error": null
+        },
+        {
+          "bucket": "[0.55,0.60)",
+          "n_hits": 0,
+          "mean_pred_p_dir": null,
+          "actual_tp_rate": null,
+          "cal_error": null
+        },
+        {
+          "bucket": "[0.60,0.65)",
+          "n_hits": 0,
+          "mean_pred_p_dir": null,
+          "actual_tp_rate": null,
+          "cal_error": null
+        },
+        {
+          "bucket": "[0.65,1.00]",
+          "n_hits": 0,
+          "mean_pred_p_dir": null,
+          "actual_tp_rate": null,
+          "cal_error": null
+        }
+      ],
+      "n_filled_trades": 26,
+      "fill_coverage": 0.001099691240536311,
+      "net_1t_per_filled_trade": -0.4119338667799639,
+      "net_1t_per_opportunity": -0.00045300006497817796,
+      "net_2t_per_filled_trade": -0.4836901849344804,
+      "net_2t_per_opportunity": -0.0005319098595058364
+    },
+    "per_symbol": {
+      "OILUSD": {
+        "n_opportunities": 5520,
+        "n_paired_move_obs": 11040,
+        "n_paired_hit_obs": 9210,
+        "hit_rate": 0.8342391304347826,
+        "bs_move": 0.12042178100127332,
+        "bs_move_base": 0.13828420368620037,
+        "delta_bs_move_vs_base": 0.01786242268492705,
+        "bs_move_vol_baseline": 0.11997623112313276,
+        "delta_bs_move_vs_vol_baseline": -0.0004455498781405637,
+        "bs_dir_given_move": 0.20971048256149824,
+        "bs_dir_base": 0.20952083193337742,
+        "delta_bs_dir_vs_base": -0.0001896506281208188,
+        "calibration_buckets": [
+          {
+            "bucket": "[0.00,0.35)",
+            "n_hits": 9123,
+            "mean_pred_p_dir": 0.30158231523905243,
+            "actual_tp_rate": 0.2988052175819358,
+            "cal_error": -0.002777097657116645
+          },
+          {
+            "bucket": "[0.35,0.50)",
+            "n_hits": 87,
+            "mean_pred_p_dir": 0.3611238253267245,
+            "actual_tp_rate": 0.2988505747126437,
+            "cal_error": -0.06227325061408079
+          },
+          {
+            "bucket": "[0.50,0.55)",
+            "n_hits": 0,
+            "mean_pred_p_dir": null,
+            "actual_tp_rate": null,
+            "cal_error": null
+          },
+          {
+            "bucket": "[0.55,0.60)",
+            "n_hits": 0,
+            "mean_pred_p_dir": null,
+            "actual_tp_rate": null,
+            "cal_error": null
+          },
+          {
+            "bucket": "[0.60,0.65)",
+            "n_hits": 0,
+            "mean_pred_p_dir": null,
+            "actual_tp_rate": null,
+            "cal_error": null
+          },
+          {
+            "bucket": "[0.65,1.00]",
+            "n_hits": 0,
+            "mean_pred_p_dir": null,
+            "actual_tp_rate": null,
+            "cal_error": null
+          }
+        ],
+        "n_filled_trades": 5,
+        "fill_coverage": 0.0009057971014492754,
+        "net_1t_per_filled_trade": -0.022317132931417304,
+        "net_1t_per_opportunity": -2.0214794321935965e-05,
+        "net_2t_per_filled_trade": -0.10947151667610666,
+        "net_2t_per_opportunity": -9.915898249647342e-05
+      },
+      "XAUUSD": {
+        "n_opportunities": 18123,
+        "n_paired_move_obs": 36246,
+        "n_paired_hit_obs": 32386,
+        "hit_rate": 0.8935054902609944,
+        "bs_move": 0.08405269215199504,
+        "bs_move_base": 0.09515342913445451,
+        "delta_bs_move_vs_base": 0.011100736982459475,
+        "bs_move_vol_baseline": 0.08373438726857495,
+        "delta_bs_move_vs_vol_baseline": -0.00031830488342009244,
+        "bs_dir_given_move": 0.2138748897721281,
+        "bs_dir_base": 0.21345676548937464,
+        "delta_bs_dir_vs_base": -0.0004181242827534515,
+        "calibration_buckets": [
+          {
+            "bucket": "[0.00,0.35)",
+            "n_hits": 32086,
+            "mean_pred_p_dir": 0.3031868583202539,
+            "actual_tp_rate": 0.3086392819298136,
+            "cal_error": 0.00545242360955972
+          },
+          {
+            "bucket": "[0.35,0.50)",
+            "n_hits": 300,
+            "mean_pred_p_dir": 0.36097028399323716,
+            "actual_tp_rate": 0.33,
+            "cal_error": -0.030970283993237147
+          },
+          {
+            "bucket": "[0.50,0.55)",
+            "n_hits": 0,
+            "mean_pred_p_dir": null,
+            "actual_tp_rate": null,
+            "cal_error": null
+          },
+          {
+            "bucket": "[0.55,0.60)",
+            "n_hits": 0,
+            "mean_pred_p_dir": null,
+            "actual_tp_rate": null,
+            "cal_error": null
+          },
+          {
+            "bucket": "[0.60,0.65)",
+            "n_hits": 0,
+            "mean_pred_p_dir": null,
+            "actual_tp_rate": null,
+            "cal_error": null
+          },
+          {
+            "bucket": "[0.65,1.00]",
+            "n_hits": 0,
+            "mean_pred_p_dir": null,
+            "actual_tp_rate": null,
+            "cal_error": null
+          }
+        ],
+        "n_filled_trades": 21,
+        "fill_coverage": 0.0011587485515643105,
+        "net_1t_per_filled_trade": -0.5046997557915226,
+        "net_1t_per_opportunity": -0.000584820110998288,
+        "net_2t_per_filled_trade": -0.5727898678531409,
+        "net_2t_per_opportunity": -0.0006637194297255399
+      }
+    }
+  },
+  "candidate_scorecard": {
+    "entry_mode": "signal_close",
+    "eval_horizon": 8,
+    "cluster_equal_weighted": {
+      "n_clusters": 17,
+      "cluster_net_win_rate_1t": 0.23529411764705882,
+      "cluster_net_win_rate_2t": 0.23529411764705882,
+      "cluster_win_rate_ci95": [
+        0.09555044322080117,
+        0.4726179811956498
+      ],
+      "cluster_expectancy_net_1t_sigma": -0.38732726162020537,
+      "cluster_expectancy_net_2t_sigma": -0.45788955749417204,
+      "cluster_ex_top5pct_expectancy_1t_sigma": -0.5012920883303049,
+      "cluster_ex_top5pct_total_1t_sigma": -8.020673413284879
+    },
+    "matured_filled_events": {
+      "n_matured_filled_events": 18,
+      "n_unique_clusters": 17,
+      "net_win_rate_1t": 0.2777777777777778,
+      "net_win_rate_2t": 0.2777777777777778,
+      "net_win_rate_1t_lcb95": 0.058823529411764705,
+      "avg_win_1t_sigma": 1.0437224859139007,
+      "avg_loss_1t_sigma": 0.839546057503064,
+      "payoff_ratio_1t": 1.2431986030856819,
+      "expectancy_net_1t_sigma": -0.3164159065539071,
+      "expectancy_net_2t_sigma": -0.3880228973455364,
+      "filled_incl_unsettled_expectancy_1t_sigma": -0.3164159065539071,
+      "ambiguous_touch_rate": 0.0,
+      "net_win_rate_1t_bounds": [
+        0.2777777777777778,
+        0.2777777777777778
+      ]
+    },
+    "intended_events": {
+      "n_intended_events": 18,
+      "n_filled_events": 18,
+      "fill_rate": 1.0,
+      "n_limit_blocked_entries": 0,
+      "n_unsettled_at_cutoff": 0,
+      "unsettled_mtm_net_1t_sum": 0.0,
+      "filled_incl_unsettled_expectancy_1t_sigma": -0.3164159065539071,
+      "n_unmatured_tail": 0
+    },
+    "eligible_opportunities": {
+      "n_eligible_opportunities": 23643,
+      "signal_coverage_rate": 0.0007613247049866769,
+      "per_opportunity_net_1t_sigma": -0.00024089524671024523,
+      "per_opportunity_matured_only_net_1t_sigma": -0.00024089524671024523
+    },
+    "by_year": {
+      "2024": {
+        "n_matured_filled_events": 18,
+        "n_clusters": 17,
+        "net_win_rate_1t": 0.2777777777777778,
+        "expectancy_net_1t_sigma": -0.3164159065539071,
+        "expectancy_net_2t_sigma": -0.3880228973455364,
+        "cluster_net_win_rate_1t": 0.23529411764705882,
+        "cluster_expectancy_net_1t_sigma": -0.38732726162020537
+      }
+    },
+    "by_symbol": {
+      "OILUSD": {
+        "n_matured_filled_events": 3,
+        "net_win_rate_1t": 0.6666666666666666,
+        "expectancy_net_1t_sigma": 0.30091587889716503,
+        "expectancy_net_2t_sigma": 0.2134698709792229,
+        "total_net_1t_sigma": 0.902747636691495
+      },
+      "XAUUSD": {
+        "n_matured_filled_events": 15,
+        "net_win_rate_1t": 0.2,
+        "expectancy_net_1t_sigma": -0.4398822636441215,
+        "expectancy_net_2t_sigma": -0.5083214510104883,
+        "total_net_1t_sigma": -6.598233954661822
+      }
+    },
+    "event_audit_digest_truncated": false,
+    "event_audit_digest": [
+      {
+        "symbol": "OILUSD",
+        "decision_close_ts": 1728069000,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 75.683,
+        "actual_exit_ts": 1728070800,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7499999999997787,
+        "net_1t_sigma": -0.8754066224548336,
+        "net_2t_sigma": -0.9590110374248703,
+        "cluster_id": 2
+      },
+      {
+        "symbol": "OILUSD",
+        "decision_close_ts": 1728583200,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 75.553,
+        "actual_exit_ts": 1728585600,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": 0,
+        "gross_sigma": 0.8931336804034606,
+        "net_1t_sigma": 0.7583131704374171,
+        "net_2t_sigma": 0.6684328304600546,
+        "cluster_id": 4
+      },
+      {
+        "symbol": "OILUSD",
+        "decision_close_ts": 1728586800,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 75.993,
+        "actual_exit_ts": 1728589200,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": 0,
+        "gross_sigma": 1.153120991918552,
+        "net_1t_sigma": 1.0198410887089115,
+        "net_2t_sigma": 0.9309878199024844,
+        "cluster_id": 4
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1727985000,
+        "direction": -1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2656.187,
+        "actual_exit_ts": 1727986500,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7500000000001756,
+        "net_1t_sigma": -0.8266329128966559,
+        "net_2t_sigma": -0.8841075975690159,
+        "cluster_id": 0
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1728060300,
+        "direction": -1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2655.387,
+        "actual_exit_ts": 1728060900,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.749999999999275,
+        "net_1t_sigma": -0.8596759992235726,
+        "net_2t_sigma": -0.9419329986417959,
+        "cluster_id": 1
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1728576000,
+        "direction": -1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2626.587,
+        "actual_exit_ts": 1728576300,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7499999999992736,
+        "net_1t_sigma": -0.8793202419992299,
+        "net_2t_sigma": -0.9763104234991969,
+        "cluster_id": 3
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1728586800,
+        "direction": -1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2619.087,
+        "actual_exit_ts": 1728588300,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7500000000005291,
+        "net_1t_sigma": -0.8208507683909512,
+        "net_2t_sigma": -0.8739888446837677,
+        "cluster_id": 5
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1729183500,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2694.187,
+        "actual_exit_ts": 1729185300,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7499999999993224,
+        "net_1t_sigma": -0.835214847091061,
+        "net_2t_sigma": -0.899125982409865,
+        "cluster_id": 6
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1729624200,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2746.187,
+        "actual_exit_ts": 1729625700,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7499999999997903,
+        "net_1t_sigma": -0.8450802879467236,
+        "net_2t_sigma": -0.9163905039069236,
+        "cluster_id": 7
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1730394900,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2740.767,
+        "actual_exit_ts": 1730397000,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7499999999992276,
+        "net_1t_sigma": -0.8190449271137273,
+        "net_2t_sigma": -0.8708286224496021,
+        "cluster_id": 8
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1730925000,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2667.197,
+        "actual_exit_ts": 1730927400,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": 0,
+        "gross_sigma": -0.6756823244238622,
+        "net_1t_sigma": -0.7449577395097788,
+        "net_2t_sigma": -0.7969143008242163,
+        "cluster_id": 9
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1731349500,
+        "direction": -1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2613.287,
+        "actual_exit_ts": 1731350400,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7499999999995406,
+        "net_1t_sigma": -0.81573550721028,
+        "net_2t_sigma": -0.8650371376183346,
+        "cluster_id": 10
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1731354300,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2617.857,
+        "actual_exit_ts": 1731356700,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": 0,
+        "gross_sigma": 0.6962321170880302,
+        "net_1t_sigma": 0.6157162624267997,
+        "net_2t_sigma": 0.5553293714308767,
+        "cluster_id": 11
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1731912000,
+        "direction": -1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2585.817,
+        "actual_exit_ts": 1731912300,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7500000000005173,
+        "net_1t_sigma": -0.8612999555737484,
+        "net_2t_sigma": -0.9447749222536718,
+        "cluster_id": 12
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1732227900,
+        "direction": -1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2669.007,
+        "actual_exit_ts": 1732228200,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7500000000003271,
+        "net_1t_sigma": -0.8880257205242787,
+        "net_2t_sigma": -0.9915450109172423,
+        "cluster_id": 13
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1732308300,
+        "direction": -1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2708.277,
+        "actual_exit_ts": 1732310100,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": 1,
+        "gross_sigma": 1.4999999999998632,
+        "net_1t_sigma": 1.3886319422549878,
+        "net_2t_sigma": 1.3051058989463313,
+        "cluster_id": 14
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1732566000,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2621.417,
+        "actual_exit_ts": 1732566900,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": 1,
+        "gross_sigma": 1.4999999999996492,
+        "net_1t_sigma": 1.4361099657413878,
+        "net_2t_sigma": 1.3881924400476917,
+        "cluster_id": 15
+      },
+      {
+        "symbol": "XAUUSD",
+        "decision_close_ts": 1734016800,
+        "direction": 1,
+        "intended": true,
+        "filled": true,
+        "entry_mode": "signal_close",
+        "entry_price": 2688.537,
+        "actual_exit_ts": 1734017100,
+        "settled": true,
+        "status": "matured_filled",
+        "exit_code": -1,
+        "gross_sigma": -0.7500000000001866,
+        "net_1t_sigma": -0.8428532176049899,
+        "net_2t_sigma": -0.9124931308085922,
+        "cluster_id": 16
+      }
+    ]
+  },
+  "execution_sensitivity": {
+    "primary_entry_mode": "signal_close",
+    "signal_close": {
+      "entry_mode": "signal_close",
+      "eval_horizon": 8,
+      "cluster_equal_weighted": {
+        "n_clusters": 17,
+        "cluster_net_win_rate_1t": 0.23529411764705882,
+        "cluster_net_win_rate_2t": 0.23529411764705882,
+        "cluster_win_rate_ci95": [
+          0.09555044322080117,
+          0.4726179811956498
+        ],
+        "cluster_expectancy_net_1t_sigma": -0.38732726162020537,
+        "cluster_expectancy_net_2t_sigma": -0.45788955749417204,
+        "cluster_ex_top5pct_expectancy_1t_sigma": -0.5012920883303049,
+        "cluster_ex_top5pct_total_1t_sigma": -8.020673413284879
+      },
+      "matured_filled_events": {
+        "n_matured_filled_events": 18,
+        "n_unique_clusters": 17,
+        "net_win_rate_1t": 0.2777777777777778,
+        "net_win_rate_2t": 0.2777777777777778,
+        "net_win_rate_1t_lcb95": 0.058823529411764705,
+        "avg_win_1t_sigma": 1.0437224859139007,
+        "avg_loss_1t_sigma": 0.839546057503064,
+        "payoff_ratio_1t": 1.2431986030856819,
+        "expectancy_net_1t_sigma": -0.3164159065539071,
+        "expectancy_net_2t_sigma": -0.3880228973455364,
+        "filled_incl_unsettled_expectancy_1t_sigma": -0.3164159065539071,
+        "ambiguous_touch_rate": 0.0,
+        "net_win_rate_1t_bounds": [
+          0.2777777777777778,
+          0.2777777777777778
+        ]
+      },
+      "intended_events": {
+        "n_intended_events": 18,
+        "n_filled_events": 18,
+        "fill_rate": 1.0,
+        "n_limit_blocked_entries": 0,
+        "n_unsettled_at_cutoff": 0,
+        "unsettled_mtm_net_1t_sum": 0.0,
+        "filled_incl_unsettled_expectancy_1t_sigma": -0.3164159065539071,
+        "n_unmatured_tail": 0
+      },
+      "eligible_opportunities": {
+        "n_eligible_opportunities": 23643,
+        "signal_coverage_rate": 0.0007613247049866769,
+        "per_opportunity_net_1t_sigma": -0.00024089524671024523,
+        "per_opportunity_matured_only_net_1t_sigma": -0.00024089524671024523
+      },
+      "by_year": {
+        "2024": {
+          "n_matured_filled_events": 18,
+          "n_clusters": 17,
+          "net_win_rate_1t": 0.2777777777777778,
+          "expectancy_net_1t_sigma": -0.3164159065539071,
+          "expectancy_net_2t_sigma": -0.3880228973455364,
+          "cluster_net_win_rate_1t": 0.23529411764705882,
+          "cluster_expectancy_net_1t_sigma": -0.38732726162020537
+        }
+      },
+      "by_symbol": {
+        "OILUSD": {
+          "n_matured_filled_events": 3,
+          "net_win_rate_1t": 0.6666666666666666,
+          "expectancy_net_1t_sigma": 0.30091587889716503,
+          "expectancy_net_2t_sigma": 0.2134698709792229,
+          "total_net_1t_sigma": 0.902747636691495
+        },
+        "XAUUSD": {
+          "n_matured_filled_events": 15,
+          "net_win_rate_1t": 0.2,
+          "expectancy_net_1t_sigma": -0.4398822636441215,
+          "expectancy_net_2t_sigma": -0.5083214510104883,
+          "total_net_1t_sigma": -6.598233954661822
+        }
+      },
+      "event_audit_digest_truncated": false,
+      "event_audit_digest": [
+        {
+          "symbol": "OILUSD",
+          "decision_close_ts": 1728069000,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 75.683,
+          "actual_exit_ts": 1728070800,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999997787,
+          "net_1t_sigma": -0.8754066224548336,
+          "net_2t_sigma": -0.9590110374248703,
+          "cluster_id": 2
+        },
+        {
+          "symbol": "OILUSD",
+          "decision_close_ts": 1728583200,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 75.553,
+          "actual_exit_ts": 1728585600,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 0,
+          "gross_sigma": 0.8931336804034606,
+          "net_1t_sigma": 0.7583131704374171,
+          "net_2t_sigma": 0.6684328304600546,
+          "cluster_id": 4
+        },
+        {
+          "symbol": "OILUSD",
+          "decision_close_ts": 1728586800,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 75.993,
+          "actual_exit_ts": 1728589200,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 0,
+          "gross_sigma": 1.153120991918552,
+          "net_1t_sigma": 1.0198410887089115,
+          "net_2t_sigma": 0.9309878199024844,
+          "cluster_id": 4
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1727985000,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2656.187,
+          "actual_exit_ts": 1727986500,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000001756,
+          "net_1t_sigma": -0.8266329128966559,
+          "net_2t_sigma": -0.8841075975690159,
+          "cluster_id": 0
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1728060300,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2655.387,
+          "actual_exit_ts": 1728060900,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.749999999999275,
+          "net_1t_sigma": -0.8596759992235726,
+          "net_2t_sigma": -0.9419329986417959,
+          "cluster_id": 1
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1728576000,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2626.587,
+          "actual_exit_ts": 1728576300,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999992736,
+          "net_1t_sigma": -0.8793202419992299,
+          "net_2t_sigma": -0.9763104234991969,
+          "cluster_id": 3
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1728586800,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2619.087,
+          "actual_exit_ts": 1728588300,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000005291,
+          "net_1t_sigma": -0.8208507683909512,
+          "net_2t_sigma": -0.8739888446837677,
+          "cluster_id": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1729183500,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2694.187,
+          "actual_exit_ts": 1729185300,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999993224,
+          "net_1t_sigma": -0.835214847091061,
+          "net_2t_sigma": -0.899125982409865,
+          "cluster_id": 6
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1729624200,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2746.187,
+          "actual_exit_ts": 1729625700,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999997903,
+          "net_1t_sigma": -0.8450802879467236,
+          "net_2t_sigma": -0.9163905039069236,
+          "cluster_id": 7
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1730394900,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2740.767,
+          "actual_exit_ts": 1730397000,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999992276,
+          "net_1t_sigma": -0.8190449271137273,
+          "net_2t_sigma": -0.8708286224496021,
+          "cluster_id": 8
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1730925000,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2667.197,
+          "actual_exit_ts": 1730927400,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 0,
+          "gross_sigma": -0.6756823244238622,
+          "net_1t_sigma": -0.7449577395097788,
+          "net_2t_sigma": -0.7969143008242163,
+          "cluster_id": 9
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1731349500,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2613.287,
+          "actual_exit_ts": 1731350400,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999995406,
+          "net_1t_sigma": -0.81573550721028,
+          "net_2t_sigma": -0.8650371376183346,
+          "cluster_id": 10
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1731354300,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2617.857,
+          "actual_exit_ts": 1731356700,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 0,
+          "gross_sigma": 0.6962321170880302,
+          "net_1t_sigma": 0.6157162624267997,
+          "net_2t_sigma": 0.5553293714308767,
+          "cluster_id": 11
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1731912000,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2585.817,
+          "actual_exit_ts": 1731912300,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000005173,
+          "net_1t_sigma": -0.8612999555737484,
+          "net_2t_sigma": -0.9447749222536718,
+          "cluster_id": 12
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1732227900,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2669.007,
+          "actual_exit_ts": 1732228200,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000003271,
+          "net_1t_sigma": -0.8880257205242787,
+          "net_2t_sigma": -0.9915450109172423,
+          "cluster_id": 13
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1732308300,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2708.277,
+          "actual_exit_ts": 1732310100,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 1,
+          "gross_sigma": 1.4999999999998632,
+          "net_1t_sigma": 1.3886319422549878,
+          "net_2t_sigma": 1.3051058989463313,
+          "cluster_id": 14
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1732566000,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2621.417,
+          "actual_exit_ts": 1732566900,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 1,
+          "gross_sigma": 1.4999999999996492,
+          "net_1t_sigma": 1.4361099657413878,
+          "net_2t_sigma": 1.3881924400476917,
+          "cluster_id": 15
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1734016800,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "signal_close",
+          "entry_price": 2688.537,
+          "actual_exit_ts": 1734017100,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000001866,
+          "net_1t_sigma": -0.8428532176049899,
+          "net_2t_sigma": -0.9124931308085922,
+          "cluster_id": 16
+        }
+      ]
+    },
+    "next_open": {
+      "entry_mode": "next_open",
+      "eval_horizon": 8,
+      "cluster_equal_weighted": {
+        "n_clusters": 17,
+        "cluster_net_win_rate_1t": 0.23529411764705882,
+        "cluster_net_win_rate_2t": 0.23529411764705882,
+        "cluster_win_rate_ci95": [
+          0.09555044322080117,
+          0.4726179811956498
+        ],
+        "cluster_expectancy_net_1t_sigma": -0.38463424865731044,
+        "cluster_expectancy_net_2t_sigma": -0.45519758905183705,
+        "cluster_ex_top5pct_expectancy_1t_sigma": -0.49843076205722914,
+        "cluster_ex_top5pct_total_1t_sigma": -7.974892192915666
+      },
+      "matured_filled_events": {
+        "n_matured_filled_events": 18,
+        "n_unique_clusters": 17,
+        "net_win_rate_1t": 0.2777777777777778,
+        "net_win_rate_2t": 0.2777777777777778,
+        "net_win_rate_1t_lcb95": 0.058823529411764705,
+        "avg_win_1t_sigma": 1.056630412919229,
+        "avg_loss_1t_sigma": 0.8392808579774507,
+        "payoff_ratio_1t": 1.258971180953132,
+        "expectancy_net_1t_sigma": -0.3126388382839286,
+        "expectancy_net_2t_sigma": -0.3842471403959564,
+        "filled_incl_unsettled_expectancy_1t_sigma": -0.3126388382839286,
+        "ambiguous_touch_rate": 0.0,
+        "net_win_rate_1t_bounds": [
+          0.2777777777777778,
+          0.2777777777777778
+        ]
+      },
+      "intended_events": {
+        "n_intended_events": 18,
+        "n_filled_events": 18,
+        "fill_rate": 1.0,
+        "n_limit_blocked_entries": 0,
+        "n_unsettled_at_cutoff": 0,
+        "unsettled_mtm_net_1t_sum": 0.0,
+        "filled_incl_unsettled_expectancy_1t_sigma": -0.3126388382839286,
+        "n_unmatured_tail": 0
+      },
+      "eligible_opportunities": {
+        "n_eligible_opportunities": 23643,
+        "signal_coverage_rate": 0.0007613247049866769,
+        "per_opportunity_net_1t_sigma": -0.00023801967132388929,
+        "per_opportunity_matured_only_net_1t_sigma": -0.00023801967132388929
+      },
+      "by_year": {
+        "2024": {
+          "n_matured_filled_events": 18,
+          "n_clusters": 17,
+          "net_win_rate_1t": 0.2777777777777778,
+          "expectancy_net_1t_sigma": -0.3126388382839286,
+          "expectancy_net_2t_sigma": -0.3842471403959564,
+          "cluster_net_win_rate_1t": 0.23529411764705882,
+          "cluster_expectancy_net_1t_sigma": -0.38463424865731044
+        }
+      },
+      "by_symbol": {
+        "OILUSD": {
+          "n_matured_filled_events": 3,
+          "net_win_rate_1t": 0.6666666666666666,
+          "expectancy_net_1t_sigma": 0.3157143604989717,
+          "expectancy_net_2t_sigma": 0.22826077193029637,
+          "total_net_1t_sigma": 0.9471430814969152
+        },
+        "XAUUSD": {
+          "n_matured_filled_events": 15,
+          "net_win_rate_1t": 0.2,
+          "expectancy_net_1t_sigma": -0.4383094780405086,
+          "expectancy_net_2t_sigma": -0.506748722861207,
+          "total_net_1t_sigma": -6.574642170607629
+        }
+      },
+      "event_audit_digest_truncated": false,
+      "event_audit_digest": [
+        {
+          "symbol": "OILUSD",
+          "decision_close_ts": 1728069000,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 75.673,
+          "actual_exit_ts": 1728070800,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999998139,
+          "net_1t_sigma": -0.8754231946302095,
+          "net_2t_sigma": -0.9590386577171399,
+          "cluster_id": 2
+        },
+        {
+          "symbol": "OILUSD",
+          "decision_close_ts": 1728583200,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 75.553,
+          "actual_exit_ts": 1728585600,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 0,
+          "gross_sigma": 0.8931336804034606,
+          "net_1t_sigma": 0.7583131704374171,
+          "net_2t_sigma": 0.6684328304600546,
+          "cluster_id": 4
+        },
+        {
+          "symbol": "OILUSD",
+          "decision_close_ts": 1728586800,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 75.983,
+          "actual_exit_ts": 1728589200,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 0,
+          "gross_sigma": 1.1975505496523073,
+          "net_1t_sigma": 1.0642531056897075,
+          "net_2t_sigma": 0.9753881430479744,
+          "cluster_id": 4
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1727985000,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2656.187,
+          "actual_exit_ts": 1727986500,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000001756,
+          "net_1t_sigma": -0.8266329128966559,
+          "net_2t_sigma": -0.8841075975690159,
+          "cluster_id": 0
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1728060300,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2655.387,
+          "actual_exit_ts": 1728060900,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.749999999999275,
+          "net_1t_sigma": -0.8596759992235726,
+          "net_2t_sigma": -0.9419329986417959,
+          "cluster_id": 1
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1728576000,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2626.627,
+          "actual_exit_ts": 1728576300,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000000274,
+          "net_1t_sigma": -0.8793182726264563,
+          "net_2t_sigma": -0.9763069770962779,
+          "cluster_id": 3
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1728586800,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2619.097,
+          "actual_exit_ts": 1728588300,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000005291,
+          "net_1t_sigma": -0.8208504978749359,
+          "net_2t_sigma": -0.873988371280741,
+          "cluster_id": 5
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1729183500,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2694.187,
+          "actual_exit_ts": 1729185300,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999993224,
+          "net_1t_sigma": -0.835214847091061,
+          "net_2t_sigma": -0.899125982409865,
+          "cluster_id": 6
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1729624200,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2746.127,
+          "actual_exit_ts": 1729625700,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000003705,
+          "net_1t_sigma": -0.8450823653520548,
+          "net_2t_sigma": -0.9163941393658182,
+          "cluster_id": 7
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1730394900,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2740.747,
+          "actual_exit_ts": 1730397000,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999997533,
+          "net_1t_sigma": -0.8190454309544624,
+          "net_2t_sigma": -0.8708295041704941,
+          "cluster_id": 8
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1730925000,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2667.187,
+          "actual_exit_ts": 1730927400,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 0,
+          "gross_sigma": -0.6722185471762673,
+          "net_1t_sigma": -0.7414942219943103,
+          "net_2t_sigma": -0.7934509781078425,
+          "cluster_id": 9
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1731349500,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2613.217,
+          "actual_exit_ts": 1731350400,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7499999999993501,
+          "net_1t_sigma": -0.8157372680609889,
+          "net_2t_sigma": -0.865040219107218,
+          "cluster_id": 10
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1731354300,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2617.807,
+          "actual_exit_ts": 1731356700,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 0,
+          "gross_sigma": 0.7163612729832018,
+          "net_1t_sigma": 0.6358438804726443,
+          "net_2t_sigma": 0.5754558360897261,
+          "cluster_id": 11
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1731912000,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2585.897,
+          "actual_exit_ts": 1731912300,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000005173,
+          "net_1t_sigma": -0.8612965122825246,
+          "net_2t_sigma": -0.9447688964940301,
+          "cluster_id": 12
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1732227900,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2669.027,
+          "actual_exit_ts": 1732228500,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000003271,
+          "net_1t_sigma": -0.8880246862468395,
+          "net_2t_sigma": -0.991543200931724,
+          "cluster_id": 13
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1732308300,
+          "direction": -1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2708.277,
+          "actual_exit_ts": 1732310100,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 1,
+          "gross_sigma": 1.4999999999998632,
+          "net_1t_sigma": 1.3886319422549878,
+          "net_2t_sigma": 1.3051058989463313,
+          "cluster_id": 14
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1732566000,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2621.417,
+          "actual_exit_ts": 1732566900,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": 1,
+          "gross_sigma": 1.4999999999996492,
+          "net_1t_sigma": 1.4361099657413878,
+          "net_2t_sigma": 1.3881924400476917,
+          "cluster_id": 15
+        },
+        {
+          "symbol": "XAUUSD",
+          "decision_close_ts": 1734016800,
+          "direction": 1,
+          "intended": true,
+          "filled": true,
+          "entry_mode": "next_open",
+          "entry_price": 2688.487,
+          "actual_exit_ts": 1734017100,
+          "settled": true,
+          "status": "matured_filled",
+          "exit_code": -1,
+          "gross_sigma": -0.7500000000004641,
+          "net_1t_sigma": -0.842854944472788,
+          "net_2t_sigma": -0.912496152827031,
+          "cluster_id": 16
+        }
+      ]
+    },
+    "next_open_expectancy_retention": 0.9880629633601083,
+    "next_open_cluster_expectancy_retention": 0.9930471897288357
+  },
+  "calendar_block_bootstrap": {
+    "valid": true,
+    "n_blocks": 10,
+    "block_days": 10,
+    "day_shift_seconds": -1,
+    "n_boot": 500,
+    "observed_per_trade_net_1t": -0.4119338667799638,
+    "per_trade_ci95_low": -0.6691174959568014,
+    "per_trade_ci95_high": -0.0760861624005151,
+    "per_trade_prob_gt_zero": 0.018,
+    "observed_per_opp_net_1t": -0.00045300006497817785,
+    "per_opp_ci95_low": -0.0008250150476856895,
+    "per_opp_ci95_high": -4.28744735353769e-05,
+    "per_opp_prob_gt_zero": 0.018
+  },
+  "daily_bucketing_audit": {
+    "day_shift_seconds": -1,
+    "n_days_before_merge": 70,
+    "n_days_after_merge": 69,
+    "n_micro_days_merged": 1,
+    "total_opportunities_preserved": 23643,
+    "zero_opportunities_dropped": true
+  },
+  "daily_net_1t_by_day": {
+    "2024-09-25": 0.0,
+    "2024-09-26": 0.0,
+    "2024-09-27": 0.0,
+    "2024-09-30": 0.0,
+    "2024-10-01": 0.0,
+    "2024-10-02": 0.0,
+    "2024-10-03": -0.004082095109306608,
+    "2024-10-04": -0.009513037478530627,
+    "2024-10-07": 0.0,
+    "2024-10-08": 0.0,
+    "2024-10-09": 0.0,
+    "2024-10-10": -0.0020844823158955575,
+    "2024-10-11": 0.0,
+    "2024-10-14": 0.0,
+    "2024-10-15": 0.0,
+    "2024-10-16": 0.0,
+    "2024-10-17": -0.007794654272781476,
+    "2024-10-18": 0.0,
+    "2024-10-21": 0.0,
+    "2024-10-22": -0.002155817061088581,
+    "2024-10-23": 0.0,
+    "2024-10-24": 0.0,
+    "2024-10-25": 0.0,
+    "2024-10-28": 0.0,
+    "2024-10-29": 0.0,
+    "2024-10-30": 0.0,
+    "2024-10-31": -0.002052744178229893,
+    "2024-11-01": 0.0,
+    "2024-11-04": 0.0,
+    "2024-11-05": 0.0,
+    "2024-11-06": -0.0017284402308811574,
+    "2024-11-07": 0.0,
+    "2024-11-08": 0.0,
+    "2024-11-11": 1.396944056469855e-05,
+    "2024-11-12": 0.0,
+    "2024-11-13": 0.0,
+    "2024-11-14": 0.0,
+    "2024-11-15": 0.0,
+    "2024-11-18": -0.002548224720632392,
+    "2024-11-19": 0.0,
+    "2024-11-20": 0.0,
+    "2024-11-21": -0.0025591519323466248,
+    "2024-11-22": 0.003804471074671199,
+    "2024-11-25": 0.0036729155134050838,
+    "2024-11-26": 0.0,
+    "2024-11-27": 0.0,
+    "2024-11-28": 0.0,
+    "2024-11-29": 0.0,
+    "2024-12-02": 0.0,
+    "2024-12-03": 0.0,
+    "2024-12-04": 0.0,
+    "2024-12-05": 0.0,
+    "2024-12-06": 0.0,
+    "2024-12-09": 0.0,
+    "2024-12-10": 0.0,
+    "2024-12-11": 0.0,
+    "2024-12-12": -0.00260945268608356,
+    "2024-12-13": 0.0,
+    "2024-12-16": 0.0,
+    "2024-12-17": 0.0,
+    "2024-12-18": 0.0,
+    "2024-12-19": 0.0,
+    "2024-12-20": 0.0,
+    "2024-12-23": 0.0,
+    "2024-12-24": 0.0,
+    "2024-12-26": 0.0,
+    "2024-12-27": 0.0,
+    "2024-12-30": 0.0,
+    "2024-12-31": 0.0
+  },
+  "daily_excess_vs_ma60_by_day": {
+    "2024-09-25": 0.0,
+    "2024-09-26": 0.0024752161987954113,
+    "2024-09-27": 0.0021626690510197573,
+    "2024-09-30": 0.06579995029828087,
+    "2024-10-01": 0.0701893984269437,
+    "2024-10-02": 0.0340912040370488,
+    "2024-10-03": 0.03267119277083439,
+    "2024-10-04": 0.02782529196161699,
+    "2024-10-07": 0.05666554045228337,
+    "2024-10-08": 0.03874081350670949,
+    "2024-10-09": 0.003939828352527698,
+    "2024-10-10": -0.002590594580641428,
+    "2024-10-11": 0.001051913654866976,
+    "2024-10-14": 0.01746692373537823,
+    "2024-10-15": 0.013867641735200177,
+    "2024-10-16": 0.0,
+    "2024-10-17": -0.004713509573272035,
+    "2024-10-18": -0.0028391649051202885,
+    "2024-10-21": 0.02740942715419388,
+    "2024-10-22": 0.012692081397819218,
+    "2024-10-23": 0.02846002223000554,
+    "2024-10-24": 0.01789140326385493,
+    "2024-10-25": 0.03231083789175306,
+    "2024-10-28": 0.004130343027314287,
+    "2024-10-29": 0.016391576833022822,
+    "2024-10-30": 0.012968929355768738,
+    "2024-10-31": 0.046746523263071216,
+    "2024-11-01": -0.010226255039339521,
+    "2024-11-04": 0.0,
+    "2024-11-05": -0.003980329938997621,
+    "2024-11-06": 0.01398734341688193,
+    "2024-11-07": 0.02315107002966735,
+    "2024-11-08": 0.000876694149278887,
+    "2024-11-11": 0.039902221702572724,
+    "2024-11-12": 0.015095141085465185,
+    "2024-11-13": -0.0046198557613978215,
+    "2024-11-14": 0.012665988732970269,
+    "2024-11-15": 0.009757966765936531,
+    "2024-11-18": 0.07966360982721295,
+    "2024-11-19": 0.012193072808207788,
+    "2024-11-20": -0.01481895420852637,
+    "2024-11-21": 0.0026424646664366396,
+    "2024-11-22": 0.0648730342241563,
+    "2024-11-25": -0.011785131989457593,
+    "2024-11-26": 0.01425750727700925,
+    "2024-11-27": 0.004585491916820149,
+    "2024-11-28": 0.04734763921567469,
+    "2024-11-29": 0.0006415514589660961,
+    "2024-12-02": 0.03508600445644803,
+    "2024-12-03": 0.0,
+    "2024-12-04": 0.030714447363728387,
+    "2024-12-05": 0.0023460810653590887,
+    "2024-12-06": 0.006698190989253187,
+    "2024-12-09": 0.024364293341582705,
+    "2024-12-10": 0.030485224427905674,
+    "2024-12-11": 0.0,
+    "2024-12-12": 0.0009614065300368392,
+    "2024-12-13": -0.004898826048818098,
+    "2024-12-16": 0.016034257760717437,
+    "2024-12-17": 0.0,
+    "2024-12-18": -0.023119934731095013,
+    "2024-12-19": 0.0816452551273505,
+    "2024-12-20": 0.029615401547318572,
+    "2024-12-23": 0.01863616361611658,
+    "2024-12-24": 0.0,
+    "2024-12-26": 0.054600701884309266,
+    "2024-12-27": 0.0,
+    "2024-12-30": 0.01351680927647312,
+    "2024-12-31": 0.0
+  },
+  "daily_excess_vs_ma60_fixed10_by_day": {
+    "2024-09-25": 0.0,
+    "2024-09-26": 0.0024752161987954113,
+    "2024-09-27": 0.0021626690510197573,
+    "2024-09-30": 0.06579995029828087,
+    "2024-10-01": 0.0701893984269437,
+    "2024-10-02": 0.0340912040370488,
+    "2024-10-03": 0.03267119277083439,
+    "2024-10-04": 0.02782529196161699,
+    "2024-10-07": 0.05666554045228337,
+    "2024-10-08": 0.03874081350670949,
+    "2024-10-09": 0.003939828352527698,
+    "2024-10-10": -0.002590594580641428,
+    "2024-10-11": 0.001051913654866976,
+    "2024-10-14": 0.01746692373537823,
+    "2024-10-15": 0.013867641735200177,
+    "2024-10-16": 0.0,
+    "2024-10-17": -0.004713509573272035,
+    "2024-10-18": -0.0028391649051202885,
+    "2024-10-21": 0.02740942715419388,
+    "2024-10-22": 0.012692081397819218,
+    "2024-10-23": 0.02846002223000554,
+    "2024-10-24": 0.01789140326385493,
+    "2024-10-25": 0.03231083789175306,
+    "2024-10-28": 0.004130343027314287,
+    "2024-10-29": 0.016391576833022822,
+    "2024-10-30": 0.012968929355768738,
+    "2024-10-31": 0.046746523263071216,
+    "2024-11-01": -0.010226255039339521,
+    "2024-11-04": 0.0,
+    "2024-11-05": -0.003980329938997621,
+    "2024-11-06": 0.01398734341688193,
+    "2024-11-07": 0.02315107002966735,
+    "2024-11-08": 0.000876694149278887,
+    "2024-11-11": 0.039902221702572724,
+    "2024-11-12": 0.015095141085465185,
+    "2024-11-13": -0.0046198557613978215,
+    "2024-11-14": 0.012665988732970269,
+    "2024-11-15": 0.009757966765936531,
+    "2024-11-18": 0.07966360982721295,
+    "2024-11-19": 0.012193072808207788,
+    "2024-11-20": -0.01481895420852637,
+    "2024-11-21": 0.0026424646664366396,
+    "2024-11-22": 0.0648730342241563,
+    "2024-11-25": -0.011785131989457593,
+    "2024-11-26": 0.01425750727700925,
+    "2024-11-27": 0.004585491916820149,
+    "2024-11-28": 0.04734763921567469,
+    "2024-11-29": 0.0006415514589660961,
+    "2024-12-02": 0.03508600445644803,
+    "2024-12-03": 0.0,
+    "2024-12-04": 0.030714447363728387,
+    "2024-12-05": 0.0023460810653590887,
+    "2024-12-06": 0.006698190989253187,
+    "2024-12-09": 0.024364293341582705,
+    "2024-12-10": 0.030485224427905674,
+    "2024-12-11": 0.0,
+    "2024-12-12": 0.0009614065300368392,
+    "2024-12-13": -0.004898826048818098,
+    "2024-12-16": 0.016034257760717437,
+    "2024-12-17": 0.0,
+    "2024-12-18": -0.023119934731095013,
+    "2024-12-19": 0.0816452551273505,
+    "2024-12-20": 0.029615401547318572,
+    "2024-12-23": 0.01863616361611658,
+    "2024-12-24": 0.0,
+    "2024-12-26": 0.054600701884309266,
+    "2024-12-27": 0.0,
+    "2024-12-30": 0.01351680927647312,
+    "2024-12-31": 0.0
+  },
+  "daily_excess_vs_ma60_matched_by_day": {
+    "2024-09-25": 0.0,
+    "2024-09-26": 0.0,
+    "2024-09-27": 0.0,
+    "2024-09-30": 0.0,
+    "2024-10-01": -0.0033710958225547137,
+    "2024-10-02": 0.0,
+    "2024-10-03": -0.004082095109306608,
+    "2024-10-04": -0.009513037478530627,
+    "2024-10-07": 0.0,
+    "2024-10-08": 0.0,
+    "2024-10-09": 0.0,
+    "2024-10-10": -0.0020844823158955575,
+    "2024-10-11": 0.0,
+    "2024-10-14": 0.0,
+    "2024-10-15": 0.0,
+    "2024-10-16": 0.0,
+    "2024-10-17": -0.007794654272781476,
+    "2024-10-18": 0.0,
+    "2024-10-21": 0.0,
+    "2024-10-22": -0.002155817061088581,
+    "2024-10-23": 0.0,
+    "2024-10-24": 0.0,
+    "2024-10-25": 0.0,
+    "2024-10-28": 0.0,
+    "2024-10-29": 0.0,
+    "2024-10-30": 0.0,
+    "2024-10-31": -0.002052744178229893,
+    "2024-11-01": 0.0,
+    "2024-11-04": 0.0,
+    "2024-11-05": 0.0,
+    "2024-11-06": -0.0017284402308811574,
+    "2024-11-07": 0.0,
+    "2024-11-08": 0.0,
+    "2024-11-11": 1.396944056469855e-05,
+    "2024-11-12": 0.0,
+    "2024-11-13": 0.0,
+    "2024-11-14": 0.0,
+    "2024-11-15": 0.0,
+    "2024-11-18": -0.002548224720632392,
+    "2024-11-19": 0.0,
+    "2024-11-20": 0.0,
+    "2024-11-21": -0.0025591519323466248,
+    "2024-11-22": 0.003804471074671199,
+    "2024-11-25": 0.0036729155134050838,
+    "2024-11-26": 0.0,
+    "2024-11-27": 0.0,
+    "2024-11-28": 0.0,
+    "2024-11-29": 0.0,
+    "2024-12-02": 0.0,
+    "2024-12-03": 0.0,
+    "2024-12-04": 0.0,
+    "2024-12-05": 0.0,
+    "2024-12-06": 0.0,
+    "2024-12-09": 0.0,
+    "2024-12-10": 0.0,
+    "2024-12-11": 0.0,
+    "2024-12-12": -0.00260945268608356,
+    "2024-12-13": 0.0,
+    "2024-12-16": 0.0,
+    "2024-12-17": 0.0,
+    "2024-12-18": -0.03150005427739355,
+    "2024-12-19": 0.0,
+    "2024-12-20": 0.0,
+    "2024-12-23": 0.0,
+    "2024-12-24": 0.0,
+    "2024-12-26": 0.0,
+    "2024-12-27": 0.0,
+    "2024-12-30": 0.0,
+    "2024-12-31": 0.0
+  },
+  "frozen_kept_features": [
+    "ma_dist_3",
+    "ma_slope_5_3",
+    "ma_slope_5_20",
+    "ma_slope_10_3",
+    "ma_accel_10_8",
+    "ma_accel_20_8",
+    "ma_dist_35",
+    "ma_slope_35_8",
+    "ma_accel_60_8",
+    "ma_slope_60_8",
+    "ma_dist_168",
+    "ma_slope_168_8",
+    "ma_slope_300_8",
+    "ma_slope_600_8",
+    "ma_gap_3_5",
+    "ma_gap_exp_5_10_8",
+    "ma_gap_10_20",
+    "ma_gap_exp_20_35_8",
+    "ma_gap_exp_35_60_8",
+    "ma_band_width",
+    "ma_band_compress_pct",
+    "ma_slope_diff_20_60",
+    "ma_slope_consensus",
+    "ma_accel_consensus",
+    "bar_amp",
+    "bar_wick_balance",
+    "body_slope_3",
+    "amp_expand_3",
+    "wick_balance_mean_3",
+    "body_slope_5",
+    "signed_body_expand_5",
+    "wick_balance_mean_5",
+    "consec_dir_count",
+    "inside_bar_count",
+    "kaufman_er_5",
+    "dist_vel_10_8",
+    "dist_accel_10_3",
+    "dist_vel_20_3",
+    "dist_vel_20_8",
+    "pierce_reclaim_10",
+    "pierce_reclaim_sum_10_10",
+    "pierce_reclaim_20",
+    "pierce_reclaim_sum_20_10",
+    "hug_smoothness_10",
+    "ma20_whipsaw_10",
+    "vol_ratio_5_20",
+    "vol_ratio_10_60",
+    "vol_ratio_slope_5",
+    "signed_levy_area_10",
+    "signed_levy_area_20",
+    "resid_ac1_20",
+    "resid_ac1_dir_20",
+    "vr_2_30",
+    "vr_ratio_4_2",
+    "vr_delta_2_5",
+    "vr_dir_4_2",
+    "rs_energy_ratio_5",
+    "disp_concentration_10",
+    "disp_concentration_20",
+    "horiz_sweep_reclaim_15",
+    "failed_pierce_asym_15",
+    "horiz_sweep_reclaim_45",
+    "failed_pierce_asym_45",
+    "macro_breakout_excess_160",
+    "macro_box_pos_480",
+    "macro_breakout_excess_480",
+    "htf_wick_balance_12",
+    "htf_wick_balance_48",
+    "multiscale_er_align",
+    "macro_span_compression_160",
+    "tpo_vacuum_density_240",
+    "macro_wall_hardness_asym_240",
+    "htf_swing_step_12x12",
+    "htf_megaphone_chop_12x12"
+  ],
+  "track_b_rules_text": "|--- ma_slope_60_8 <= 0.236  [raw <= 0.0374]\n|   |--- rs_energy_ratio_5 <= -0.585\n|   |   |--- ma_slope_60_8 <= -0.509\n|   |   |   |--- value: [-0.015]\n|   |   |--- ma_slope_60_8 >  -0.509\n|   |   |   |--- value: [-0.130]\n|   |--- rs_energy_ratio_5 >  -0.585\n|   |   |--- ma_gap_10_20 <= -0.636\n|   |   |   |--- value: [-0.075]\n|   |   |--- ma_gap_10_20 >  -0.636\n|   |   |   |--- value: [-0.019]\n|--- ma_slope_60_8 > 0.236  [raw > 0.0374]\n|   |--- ma_gap_3_5 <= 0.758\n|   |   |--- multiscale_er_align <= 1.338\n|   |   |   |--- value: [-0.088]\n|   |   |--- multiscale_er_align >  1.338\n|   |   |   |--- value: [0.002]\n|   |--- ma_gap_3_5 >  0.758\n|   |   |--- value: [-0.148]"
+}

@@ -1,0 +1,260 @@
+{
+  "schema": "self_learner_v5_8_step_a_summary",
+  "validation_scheme": "loso_wf",
+  "trial_ledger": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/domestic/core28/core28_loso_v586_ledger.jsonl",
+  "market_pool": "domestic_tq_archive",
+  "panel_balance_mode": "archive_v2",
+  "train_start_year": 2016,
+  "train_end_year": 2024,
+  "train_symbols": [
+    "CFFEX.IC",
+    "CFFEX.IF",
+    "CFFEX.T",
+    "CZCE.CF",
+    "CZCE.FG",
+    "CZCE.MA",
+    "CZCE.OI",
+    "CZCE.SA",
+    "CZCE.SR",
+    "CZCE.TA",
+    "DCE.c",
+    "DCE.eg",
+    "DCE.i",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.m",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ag",
+    "SHFE.al",
+    "SHFE.au",
+    "SHFE.cu",
+    "SHFE.hc",
+    "SHFE.ni",
+    "SHFE.rb",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "data_cutoff": "2024-12-31 23:59:59",
+  "warmup_bars": 700,
+  "backends": [
+    "hgb"
+  ],
+  "runs": {
+    "120m__sym_1_1": {
+      "mode": "loso_wf",
+      "by_backend": {
+        "hgb": {
+          "per_sector_loso_summary": {
+            "Energy_Chem": {
+              "symbols": [
+                "CZCE.FG",
+                "CZCE.MA",
+                "CZCE.SA",
+                "CZCE.TA",
+                "DCE.eg",
+                "INE.sc",
+                "SHFE.ru",
+                "SHFE.sp"
+              ],
+              "n_opportunities": 29785,
+              "n_filled_trades": 978,
+              "net_1t_per_filled_trade": -0.02735661873343395,
+              "net_1t_per_opportunity": -0.0008982633245357866,
+              "n_matured_events": 777,
+              "n_clusters": 0,
+              "cluster_net_win_rate_1t": 0.4714946070878274,
+              "cluster_expectancy_net_1t_sigma": -0.03682788712856964,
+              "cluster_expectancy_net_2t_sigma": -0.07134727046205153,
+              "cluster_ex_top5pct_expectancy_1t_sigma": -0.1265026922622972
+            },
+            "Equity_Index": {
+              "symbols": [
+                "CFFEX.IC",
+                "CFFEX.IF"
+              ],
+              "n_opportunities": 4824,
+              "n_filled_trades": 125,
+              "net_1t_per_filled_trade": 0.3193543188090108,
+              "net_1t_per_opportunity": 0.00827514300396483,
+              "n_matured_events": 104,
+              "n_clusters": 0,
+              "cluster_net_win_rate_1t": 0.5543478260869565,
+              "cluster_expectancy_net_1t_sigma": 0.11798193005014601,
+              "cluster_expectancy_net_2t_sigma": 0.11333696982961673,
+              "cluster_ex_top5pct_expectancy_1t_sigma": 0.03160288806780161
+            },
+            "Ferrous": {
+              "symbols": [
+                "DCE.i",
+                "DCE.jm",
+                "SHFE.hc",
+                "SHFE.rb"
+              ],
+              "n_opportunities": 14116,
+              "n_filled_trades": 362,
+              "net_1t_per_filled_trade": -0.0029421423746774154,
+              "net_1t_per_opportunity": -7.545023658495497e-05,
+              "n_matured_events": 280,
+              "n_clusters": 0,
+              "cluster_net_win_rate_1t": 0.4911504424778761,
+              "cluster_expectancy_net_1t_sigma": -0.006463716386442122,
+              "cluster_expectancy_net_2t_sigma": -0.03708463120990177,
+              "cluster_ex_top5pct_expectancy_1t_sigma": -0.1006644364924307
+            },
+            "Metals_NewEnergy": {
+              "symbols": [
+                "SHFE.al",
+                "SHFE.cu",
+                "SHFE.ni",
+                "SHFE.sn"
+              ],
+              "n_opportunities": 18572,
+              "n_filled_trades": 614,
+              "net_1t_per_filled_trade": 0.12582249055742567,
+              "net_1t_per_opportunity": 0.00415975711836417,
+              "n_matured_events": 482,
+              "n_clusters": 0,
+              "cluster_net_win_rate_1t": 0.5204819277108433,
+              "cluster_expectancy_net_1t_sigma": 0.07176722421472025,
+              "cluster_expectancy_net_2t_sigma": 0.04835966696429572,
+              "cluster_ex_top5pct_expectancy_1t_sigma": -0.05359908231363218
+            },
+            "Oils_Agri": {
+              "symbols": [
+                "CZCE.CF",
+                "CZCE.OI",
+                "CZCE.SR",
+                "DCE.c",
+                "DCE.lh",
+                "DCE.m",
+                "DCE.p"
+              ],
+              "n_opportunities": 22302,
+              "n_filled_trades": 822,
+              "net_1t_per_filled_trade": 0.02974520645100139,
+              "net_1t_per_opportunity": 0.001096339328433465,
+              "n_matured_events": 644,
+              "n_clusters": 0,
+              "cluster_net_win_rate_1t": 0.4953271028037383,
+              "cluster_expectancy_net_1t_sigma": -0.016391168273448393,
+              "cluster_expectancy_net_2t_sigma": -0.05422332700389941,
+              "cluster_ex_top5pct_expectancy_1t_sigma": -0.10888709907359705
+            },
+            "Precious_Metals": {
+              "symbols": [
+                "SHFE.ag",
+                "SHFE.au"
+              ],
+              "n_opportunities": 11524,
+              "n_filled_trades": 665,
+              "net_1t_per_filled_trade": -0.014116584832813995,
+              "net_1t_per_opportunity": -0.0008146068130702278,
+              "n_matured_events": 478,
+              "n_clusters": 0,
+              "cluster_net_win_rate_1t": 0.46445497630331756,
+              "cluster_expectancy_net_1t_sigma": -0.07302304077050796,
+              "cluster_expectancy_net_2t_sigma": -0.09475953627835886,
+              "cluster_ex_top5pct_expectancy_1t_sigma": -0.1976740838525108
+            },
+            "Treasury_Bond": {
+              "symbols": [
+                "CFFEX.T"
+              ],
+              "n_opportunities": 3624,
+              "n_filled_trades": 111,
+              "net_1t_per_filled_trade": 0.13871673384244068,
+              "net_1t_per_opportunity": 0.004248774132591312,
+              "n_matured_events": 87,
+              "n_clusters": 0,
+              "cluster_net_win_rate_1t": 0.5529411764705883,
+              "cluster_expectancy_net_1t_sigma": 0.20081290620628925,
+              "cluster_expectancy_net_2t_sigma": 0.1549230184786794,
+              "cluster_ex_top5pct_expectancy_1t_sigma": -0.01264797852294135
+            }
+          },
+          "calendar_block_bootstrap": {
+            "valid": true,
+            "n_blocks": 183,
+            "block_days": 10,
+            "day_shift_seconds": -14400,
+            "n_boot": 500,
+            "observed_per_trade_net_1t": 0.03258500370896568,
+            "per_trade_ci95_low": -0.023033394963447053,
+            "per_trade_ci95_high": 0.09039830510837958,
+            "per_trade_prob_gt_zero": 0.868,
+            "observed_per_opp_net_1t": 0.0011438519350231205,
+            "per_opp_ci95_low": -0.0007893954505662528,
+            "per_opp_ci95_high": 0.003295151177958668,
+            "per_opp_prob_gt_zero": 0.868
+          },
+          "probability_calibration_overall": {
+            "n_opportunities": 104747,
+            "n_paired_move_obs": 209494,
+            "n_paired_hit_obs": 205992,
+            "hit_rate": 0.9832835307932447,
+            "bs_move": 0.016340059119788326,
+            "bs_move_base": 0.016399909110907173,
+            "delta_bs_move_vs_base": 5.984999111884742e-05,
+            "bs_move_vol_baseline": 0.016360305334099375,
+            "delta_bs_move_vs_vol_baseline": 2.0246214311049615e-05,
+            "bs_dir_given_move": 0.250451153490966,
+            "bs_dir_base": 0.24999998753320085,
+            "delta_bs_dir_vs_base": -0.0004511659577651761,
+            "calibration_buckets": [
+              {
+                "bucket": "[0.00,0.35)",
+                "n_hits": 13,
+                "mean_pred_p_dir": 0.33912981405918197,
+                "actual_tp_rate": 0.3076923076923077,
+                "cal_error": -0.03143750636687426
+              },
+              {
+                "bucket": "[0.35,0.50)",
+                "n_hits": 102983,
+                "mean_pred_p_dir": 0.4796137852493304,
+                "actual_tp_rate": 0.49491663672645,
+                "cal_error": 0.015302851477119572
+              },
+              {
+                "bucket": "[0.50,0.55)",
+                "n_hits": 95488,
+                "mean_pred_p_dir": 0.516664261278249,
+                "actual_tp_rate": 0.5044717660857909,
+                "cal_error": -0.01219249519245813
+              },
+              {
+                "bucket": "[0.55,0.60)",
+                "n_hits": 7072,
+                "mean_pred_p_dir": 0.5650677912590304,
+                "actual_tp_rate": 0.5062217194570136,
+                "cal_error": -0.05884607180201684
+              },
+              {
+                "bucket": "[0.60,0.65)",
+                "n_hits": 423,
+                "mean_pred_p_dir": 0.6135630093307061,
+                "actual_tp_rate": 0.5697399527186762,
+                "cal_error": -0.0438230566120299
+              },
+              {
+                "bucket": "[0.65,1.00]",
+                "n_hits": 13,
+                "mean_pred_p_dir": 0.660870185940818,
+                "actual_tp_rate": 0.6923076923076923,
+                "cal_error": 0.03143750636687426
+              }
+            ],
+            "n_filled_trades": 3677,
+            "fill_coverage": 0.035103630652906524,
+            "net_1t_per_filled_trade": 0.032585003708965686,
+            "net_1t_per_opportunity": 0.0011438519350231208,
+            "net_2t_per_filled_trade": 0.0027314484068089555,
+            "net_2t_per_opportunity": 9.588375602009154e-05
+          }
+        }
+      }
+    }
+  }
+}

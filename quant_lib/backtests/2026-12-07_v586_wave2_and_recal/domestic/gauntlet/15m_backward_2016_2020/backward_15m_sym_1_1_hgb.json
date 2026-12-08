@@ -1,0 +1,752 @@
+{
+  "schema": "self_learner_v5_8_6_backward_cross_era_exam",
+  "timeframe": "15m",
+  "barrier": {
+    "name": "sym_1_1",
+    "tp_mult": 1.0,
+    "sl_mult": 1.0,
+    "is_primary": true
+  },
+  "backend": "hgb",
+  "frozen_manifest_sha256": "cdc19129c2cf239e9577c484f96a71b5a2ec79d801044cc1331d28d0cabc1efc",
+  "train_span": [
+    2021,
+    2024
+  ],
+  "eval_span": [
+    "2016-01-01",
+    "2020-12-31"
+  ],
+  "data_cutoff": "2020-12-31 23:59:59",
+  "active_symbols": [
+    "SHFE.au",
+    "SHFE.ag",
+    "SHFE.cu",
+    "SHFE.al",
+    "SHFE.ni",
+    "SHFE.sn",
+    "CZCE.OI",
+    "CZCE.MA",
+    "CZCE.TA",
+    "CZCE.FG",
+    "CZCE.SR",
+    "CZCE.CF",
+    "DCE.jm",
+    "DCE.p",
+    "DCE.i",
+    "DCE.m",
+    "SHFE.rb",
+    "SHFE.hc",
+    "SHFE.ru",
+    "DCE.c",
+    "CFFEX.T",
+    "CFFEX.IF",
+    "CFFEX.IC",
+    "INE.sc",
+    "SHFE.sp",
+    "DCE.eg",
+    "CZCE.SA"
+  ],
+  "skipped_unlisted_symbols": [
+    "DCE.lh"
+  ],
+  "total_eligible_bars": 407497,
+  "track_a_coverage": 0.015359622279427824,
+  "ma60_fixed10_coverage": 0.09685224676500685,
+  "ma60_matched_coverage": 0.01745779723531707,
+  "n_positive_symbols": 10,
+  "n_traded_symbols": 26,
+  "symbol_median_net_1t": -0.05253741630551659,
+  "cluster_equal_weighted": {
+    "n_events": 4607,
+    "n_matured": 4607,
+    "n_clusters": 2938,
+    "cluster_net_win_rate_1t": 0.455071477195371,
+    "cluster_win_rate_ci95": [
+      0.43713520728693356,
+      0.47312508250249974
+    ],
+    "cluster_expectancy_net_1t_sigma": -0.08271483763368793,
+    "cluster_expectancy_net_2t_sigma": -0.1462998592013457,
+    "cluster_ex_top5pct_expectancy_1t_sigma": -0.1931143876002056,
+    "event_expectancy_net_1t_sigma": -0.05635926536580092,
+    "event_net_win_rate_1t": 0.514434556110267,
+    "by_symbol": {
+      "CFFEX.IC": {
+        "n_matured": 189,
+        "win_rate_1t": 0.5238095238095238,
+        "expectancy_net_1t_sigma": -0.07969569539329964
+      },
+      "CFFEX.IF": {
+        "n_matured": 193,
+        "win_rate_1t": 0.5803108808290155,
+        "expectancy_net_1t_sigma": 0.18785853869638533
+      },
+      "CFFEX.T": {
+        "n_matured": 202,
+        "win_rate_1t": 0.5247524752475248,
+        "expectancy_net_1t_sigma": 0.005217751049141962
+      },
+      "CZCE.CF": {
+        "n_matured": 92,
+        "win_rate_1t": 0.4782608695652174,
+        "expectancy_net_1t_sigma": -0.16318971850083266
+      },
+      "CZCE.FG": {
+        "n_matured": 2,
+        "win_rate_1t": 1.0,
+        "expectancy_net_1t_sigma": 0.8314992249676794
+      },
+      "CZCE.MA": {
+        "n_matured": 101,
+        "win_rate_1t": 0.43564356435643564,
+        "expectancy_net_1t_sigma": -0.23935887157169536
+      },
+      "CZCE.OI": {
+        "n_matured": 315,
+        "win_rate_1t": 0.526984126984127,
+        "expectancy_net_1t_sigma": -0.046988206132790644
+      },
+      "CZCE.SA": {
+        "n_matured": 5,
+        "win_rate_1t": 0.4,
+        "expectancy_net_1t_sigma": -0.33730809542571677
+      },
+      "CZCE.SR": {
+        "n_matured": 182,
+        "win_rate_1t": 0.521978021978022,
+        "expectancy_net_1t_sigma": -0.1007993894615805
+      },
+      "CZCE.TA": {
+        "n_matured": 89,
+        "win_rate_1t": 0.6179775280898876,
+        "expectancy_net_1t_sigma": 0.11906446546750375
+      },
+      "DCE.eg": {
+        "n_matured": 100,
+        "win_rate_1t": 0.44,
+        "expectancy_net_1t_sigma": -0.2259860497455133
+      },
+      "DCE.i": {
+        "n_matured": 38,
+        "win_rate_1t": 0.5789473684210527,
+        "expectancy_net_1t_sigma": 0.03576736841029648
+      },
+      "DCE.jm": {
+        "n_matured": 135,
+        "win_rate_1t": 0.6074074074074074,
+        "expectancy_net_1t_sigma": 0.10761620567320151
+      },
+      "DCE.m": {
+        "n_matured": 57,
+        "win_rate_1t": 0.49122807017543857,
+        "expectancy_net_1t_sigma": 0.1758227787506375
+      },
+      "DCE.p": {
+        "n_matured": 86,
+        "win_rate_1t": 0.5348837209302325,
+        "expectancy_net_1t_sigma": 0.024094477265186785
+      },
+      "INE.sc": {
+        "n_matured": 350,
+        "win_rate_1t": 0.4857142857142857,
+        "expectancy_net_1t_sigma": -0.10705116259630916
+      },
+      "SHFE.ag": {
+        "n_matured": 172,
+        "win_rate_1t": 0.4941860465116279,
+        "expectancy_net_1t_sigma": -0.07188176709830572
+      },
+      "SHFE.al": {
+        "n_matured": 40,
+        "win_rate_1t": 0.625,
+        "expectancy_net_1t_sigma": 0.09416087127176018
+      },
+      "SHFE.au": {
+        "n_matured": 604,
+        "win_rate_1t": 0.5016556291390728,
+        "expectancy_net_1t_sigma": -0.0966769221495936
+      },
+      "SHFE.cu": {
+        "n_matured": 83,
+        "win_rate_1t": 0.4819277108433735,
+        "expectancy_net_1t_sigma": -0.05808662647824253
+      },
+      "SHFE.hc": {
+        "n_matured": 140,
+        "win_rate_1t": 0.5142857142857142,
+        "expectancy_net_1t_sigma": -0.10088770648716316
+      },
+      "SHFE.ni": {
+        "n_matured": 531,
+        "win_rate_1t": 0.4708097928436911,
+        "expectancy_net_1t_sigma": -0.15845763933924886
+      },
+      "SHFE.rb": {
+        "n_matured": 154,
+        "win_rate_1t": 0.6038961038961039,
+        "expectancy_net_1t_sigma": 0.07262198075447959
+      },
+      "SHFE.ru": {
+        "n_matured": 252,
+        "win_rate_1t": 0.5436507936507936,
+        "expectancy_net_1t_sigma": -0.010030588574012478
+      },
+      "SHFE.sn": {
+        "n_matured": 486,
+        "win_rate_1t": 0.5082304526748971,
+        "expectancy_net_1t_sigma": -0.038253107574660807
+      },
+      "SHFE.sp": {
+        "n_matured": 9,
+        "win_rate_1t": 0.1111111111111111,
+        "expectancy_net_1t_sigma": -0.8929349480699362
+      }
+    },
+    "by_year": {
+      "2016": {
+        "n_matured": 912,
+        "win_rate_1t": 0.5087719298245614,
+        "expectancy_net_1t_sigma": -0.04342246319766044
+      },
+      "2017": {
+        "n_matured": 742,
+        "win_rate_1t": 0.5350404312668463,
+        "expectancy_net_1t_sigma": -0.032558094599456244
+      },
+      "2018": {
+        "n_matured": 814,
+        "win_rate_1t": 0.5171990171990172,
+        "expectancy_net_1t_sigma": -0.08574530054664853
+      },
+      "2019": {
+        "n_matured": 925,
+        "win_rate_1t": 0.49945945945945946,
+        "expectancy_net_1t_sigma": -0.10988057328474024
+      },
+      "2020": {
+        "n_matured": 1214,
+        "win_rate_1t": 0.515650741350906,
+        "expectancy_net_1t_sigma": -0.020141299816989602
+      }
+    }
+  },
+  "next_open_cluster_equal_weighted": {
+    "n_events": 4586,
+    "n_matured": 4586,
+    "n_clusters": 2932,
+    "cluster_net_win_rate_1t": 0.44918144611186905,
+    "cluster_win_rate_ci95": [
+      0.43125509135720347,
+      0.4672407899157232
+    ],
+    "cluster_expectancy_net_1t_sigma": -0.09185134140183963,
+    "cluster_expectancy_net_2t_sigma": -0.15543261309786224,
+    "cluster_ex_top5pct_expectancy_1t_sigma": -0.17440786290803367,
+    "event_expectancy_net_1t_sigma": -0.06943127049082061,
+    "event_net_win_rate_1t": 0.5128652420409944,
+    "by_symbol": {
+      "CFFEX.IC": {
+        "n_matured": 189,
+        "win_rate_1t": 0.5396825396825397,
+        "expectancy_net_1t_sigma": -0.028382341860740432
+      },
+      "CFFEX.IF": {
+        "n_matured": 192,
+        "win_rate_1t": 0.5833333333333334,
+        "expectancy_net_1t_sigma": 0.061326429350637805
+      },
+      "CFFEX.T": {
+        "n_matured": 201,
+        "win_rate_1t": 0.5223880597014925,
+        "expectancy_net_1t_sigma": -0.029781539344066806
+      },
+      "CZCE.CF": {
+        "n_matured": 90,
+        "win_rate_1t": 0.4888888888888889,
+        "expectancy_net_1t_sigma": -0.15814292417946055
+      },
+      "CZCE.FG": {
+        "n_matured": 2,
+        "win_rate_1t": 1.0,
+        "expectancy_net_1t_sigma": 0.8314992249676794
+      },
+      "CZCE.MA": {
+        "n_matured": 101,
+        "win_rate_1t": 0.44554455445544555,
+        "expectancy_net_1t_sigma": -0.23386547131537966
+      },
+      "CZCE.OI": {
+        "n_matured": 313,
+        "win_rate_1t": 0.5271565495207667,
+        "expectancy_net_1t_sigma": -0.04121748742904128
+      },
+      "CZCE.SA": {
+        "n_matured": 5,
+        "win_rate_1t": 0.4,
+        "expectancy_net_1t_sigma": -0.33730809542571677
+      },
+      "CZCE.SR": {
+        "n_matured": 182,
+        "win_rate_1t": 0.510989010989011,
+        "expectancy_net_1t_sigma": -0.13632167224512753
+      },
+      "CZCE.TA": {
+        "n_matured": 89,
+        "win_rate_1t": 0.6067415730337079,
+        "expectancy_net_1t_sigma": 0.09216627239225686
+      },
+      "DCE.eg": {
+        "n_matured": 100,
+        "win_rate_1t": 0.44,
+        "expectancy_net_1t_sigma": -0.24312408146580272
+      },
+      "DCE.i": {
+        "n_matured": 37,
+        "win_rate_1t": 0.5945945945945946,
+        "expectancy_net_1t_sigma": 0.07858979963579064
+      },
+      "DCE.jm": {
+        "n_matured": 135,
+        "win_rate_1t": 0.6074074074074074,
+        "expectancy_net_1t_sigma": 0.10835126390740497
+      },
+      "DCE.m": {
+        "n_matured": 56,
+        "win_rate_1t": 0.5,
+        "expectancy_net_1t_sigma": -0.03668407418662927
+      },
+      "DCE.p": {
+        "n_matured": 87,
+        "win_rate_1t": 0.5402298850574713,
+        "expectancy_net_1t_sigma": 0.03685584472216092
+      },
+      "INE.sc": {
+        "n_matured": 350,
+        "win_rate_1t": 0.47714285714285715,
+        "expectancy_net_1t_sigma": -0.1687792936328399
+      },
+      "SHFE.ag": {
+        "n_matured": 170,
+        "win_rate_1t": 0.49411764705882355,
+        "expectancy_net_1t_sigma": -0.023595918259069246
+      },
+      "SHFE.al": {
+        "n_matured": 40,
+        "win_rate_1t": 0.6,
+        "expectancy_net_1t_sigma": 0.04416128349079497
+      },
+      "SHFE.au": {
+        "n_matured": 600,
+        "win_rate_1t": 0.495,
+        "expectancy_net_1t_sigma": -0.09022858216777403
+      },
+      "SHFE.cu": {
+        "n_matured": 82,
+        "win_rate_1t": 0.4878048780487805,
+        "expectancy_net_1t_sigma": -0.18534271102753955
+      },
+      "SHFE.hc": {
+        "n_matured": 141,
+        "win_rate_1t": 0.5035460992907801,
+        "expectancy_net_1t_sigma": -0.12016774451477094
+      },
+      "SHFE.ni": {
+        "n_matured": 529,
+        "win_rate_1t": 0.47448015122873344,
+        "expectancy_net_1t_sigma": -0.12340612887572719
+      },
+      "SHFE.rb": {
+        "n_matured": 153,
+        "win_rate_1t": 0.5816993464052288,
+        "expectancy_net_1t_sigma": 0.033163797307819126
+      },
+      "SHFE.ru": {
+        "n_matured": 249,
+        "win_rate_1t": 0.5502008032128514,
+        "expectancy_net_1t_sigma": 0.005669484229805249
+      },
+      "SHFE.sn": {
+        "n_matured": 484,
+        "win_rate_1t": 0.5041322314049587,
+        "expectancy_net_1t_sigma": -0.06486874286991302
+      },
+      "SHFE.sp": {
+        "n_matured": 9,
+        "win_rate_1t": 0.1111111111111111,
+        "expectancy_net_1t_sigma": -0.8929349480699362
+      }
+    },
+    "by_year": {
+      "2016": {
+        "n_matured": 906,
+        "win_rate_1t": 0.4988962472406181,
+        "expectancy_net_1t_sigma": -0.08399544685133098
+      },
+      "2017": {
+        "n_matured": 738,
+        "win_rate_1t": 0.5420054200542005,
+        "expectancy_net_1t_sigma": -0.02296148869279382
+      },
+      "2018": {
+        "n_matured": 813,
+        "win_rate_1t": 0.5202952029520295,
+        "expectancy_net_1t_sigma": -0.0823169793721454
+      },
+      "2019": {
+        "n_matured": 923,
+        "win_rate_1t": 0.49512459371614304,
+        "expectancy_net_1t_sigma": -0.11546447000656324
+      },
+      "2020": {
+        "n_matured": 1206,
+        "win_rate_1t": 0.5140961857379768,
+        "expectancy_net_1t_sigma": -0.04300907373358498
+      }
+    }
+  },
+  "next_open_cluster_expectancy_retention": 1.1104578577378552,
+  "ma60_fixed10_cluster_equal_weighted": {
+    "n_events": 12692,
+    "n_matured": 12692,
+    "n_clusters": 5132,
+    "cluster_net_win_rate_1t": 0.4177708495713172,
+    "cluster_win_rate_ci95": [
+      0.40434387988690595,
+      0.431320829242608
+    ],
+    "cluster_expectancy_net_1t_sigma": -0.0851521525716375,
+    "cluster_expectancy_net_2t_sigma": -0.1566100680849552,
+    "cluster_ex_top5pct_expectancy_1t_sigma": -0.21363645228296432,
+    "event_expectancy_net_1t_sigma": -0.08200450740379067,
+    "event_net_win_rate_1t": 0.5037819098644816,
+    "by_symbol": {
+      "CFFEX.IC": {
+        "n_matured": 572,
+        "win_rate_1t": 0.534965034965035,
+        "expectancy_net_1t_sigma": -0.039373909464810106
+      },
+      "CFFEX.IF": {
+        "n_matured": 615,
+        "win_rate_1t": 0.5170731707317073,
+        "expectancy_net_1t_sigma": -0.03752692957841862
+      },
+      "CFFEX.T": {
+        "n_matured": 541,
+        "win_rate_1t": 0.5212569316081331,
+        "expectancy_net_1t_sigma": 0.020103664924836173
+      },
+      "CZCE.CF": {
+        "n_matured": 301,
+        "win_rate_1t": 0.5348837209302325,
+        "expectancy_net_1t_sigma": -0.04249369337212254
+      },
+      "CZCE.FG": {
+        "n_matured": 16,
+        "win_rate_1t": 0.4375,
+        "expectancy_net_1t_sigma": -0.21689749693246024
+      },
+      "CZCE.MA": {
+        "n_matured": 310,
+        "win_rate_1t": 0.5064516129032258,
+        "expectancy_net_1t_sigma": -0.09817173505345476
+      },
+      "CZCE.OI": {
+        "n_matured": 522,
+        "win_rate_1t": 0.5172413793103449,
+        "expectancy_net_1t_sigma": -0.04792658324636328
+      },
+      "CZCE.SA": {
+        "n_matured": 1,
+        "win_rate_1t": 1.0,
+        "expectancy_net_1t_sigma": 0.8509418035480981
+      },
+      "CZCE.SR": {
+        "n_matured": 598,
+        "win_rate_1t": 0.5100334448160535,
+        "expectancy_net_1t_sigma": -0.1073028647068788
+      },
+      "CZCE.TA": {
+        "n_matured": 266,
+        "win_rate_1t": 0.46616541353383456,
+        "expectancy_net_1t_sigma": -0.18006175538053948
+      },
+      "DCE.c": {
+        "n_matured": 4,
+        "win_rate_1t": 0.5,
+        "expectancy_net_1t_sigma": -1.3237071416655861
+      },
+      "DCE.eg": {
+        "n_matured": 194,
+        "win_rate_1t": 0.5463917525773195,
+        "expectancy_net_1t_sigma": 0.06721142739793813
+      },
+      "DCE.i": {
+        "n_matured": 131,
+        "win_rate_1t": 0.5648854961832062,
+        "expectancy_net_1t_sigma": -0.006508378894736495
+      },
+      "DCE.jm": {
+        "n_matured": 308,
+        "win_rate_1t": 0.5,
+        "expectancy_net_1t_sigma": -0.1360394947338337
+      },
+      "DCE.m": {
+        "n_matured": 180,
+        "win_rate_1t": 0.4777777777777778,
+        "expectancy_net_1t_sigma": -0.1792514959547065
+      },
+      "DCE.p": {
+        "n_matured": 226,
+        "win_rate_1t": 0.4778761061946903,
+        "expectancy_net_1t_sigma": -0.14418542418933836
+      },
+      "INE.sc": {
+        "n_matured": 852,
+        "win_rate_1t": 0.5117370892018779,
+        "expectancy_net_1t_sigma": -0.013056755435934991
+      },
+      "SHFE.ag": {
+        "n_matured": 801,
+        "win_rate_1t": 0.48813982521847693,
+        "expectancy_net_1t_sigma": -0.09844309505348367
+      },
+      "SHFE.al": {
+        "n_matured": 118,
+        "win_rate_1t": 0.5084745762711864,
+        "expectancy_net_1t_sigma": -0.09483844881339025
+      },
+      "SHFE.au": {
+        "n_matured": 2030,
+        "win_rate_1t": 0.48719211822660097,
+        "expectancy_net_1t_sigma": -0.10756484777738325
+      },
+      "SHFE.cu": {
+        "n_matured": 633,
+        "win_rate_1t": 0.4834123222748815,
+        "expectancy_net_1t_sigma": -0.20634887021517195
+      },
+      "SHFE.hc": {
+        "n_matured": 496,
+        "win_rate_1t": 0.5100806451612904,
+        "expectancy_net_1t_sigma": -0.10719712859751244
+      },
+      "SHFE.ni": {
+        "n_matured": 940,
+        "win_rate_1t": 0.4957446808510638,
+        "expectancy_net_1t_sigma": -0.04801027845353418
+      },
+      "SHFE.rb": {
+        "n_matured": 559,
+        "win_rate_1t": 0.5348837209302325,
+        "expectancy_net_1t_sigma": -0.07718343019423797
+      },
+      "SHFE.ru": {
+        "n_matured": 553,
+        "win_rate_1t": 0.5244122965641953,
+        "expectancy_net_1t_sigma": -0.0510783107251477
+      },
+      "SHFE.sn": {
+        "n_matured": 904,
+        "win_rate_1t": 0.48008849557522126,
+        "expectancy_net_1t_sigma": -0.10789255306640265
+      },
+      "SHFE.sp": {
+        "n_matured": 21,
+        "win_rate_1t": 0.42857142857142855,
+        "expectancy_net_1t_sigma": -0.2820139719046142
+      }
+    },
+    "by_year": {
+      "2016": {
+        "n_matured": 2442,
+        "win_rate_1t": 0.5028665028665029,
+        "expectancy_net_1t_sigma": -0.09170239467782194
+      },
+      "2017": {
+        "n_matured": 2172,
+        "win_rate_1t": 0.5027624309392266,
+        "expectancy_net_1t_sigma": -0.12016932495343047
+      },
+      "2018": {
+        "n_matured": 2123,
+        "win_rate_1t": 0.5204898728214791,
+        "expectancy_net_1t_sigma": -0.0861130369980906
+      },
+      "2019": {
+        "n_matured": 2557,
+        "win_rate_1t": 0.5131012905748924,
+        "expectancy_net_1t_sigma": -0.10772671398896305
+      },
+      "2020": {
+        "n_matured": 3398,
+        "win_rate_1t": 0.48763978811065334,
+        "expectancy_net_1t_sigma": -0.028717186918803508
+      }
+    }
+  },
+  "ma60_matched_cluster_equal_weighted": {
+    "n_events": 2522,
+    "n_matured": 2522,
+    "n_clusters": 1217,
+    "cluster_net_win_rate_1t": 0.41248972884141333,
+    "cluster_win_rate_ci95": [
+      0.3851494943446756,
+      0.4403806771112043
+    ],
+    "cluster_expectancy_net_1t_sigma": -0.07193450444612423,
+    "cluster_expectancy_net_2t_sigma": -0.14361062626798665,
+    "cluster_ex_top5pct_expectancy_1t_sigma": -0.275101507428276,
+    "event_expectancy_net_1t_sigma": -0.03376185768431782,
+    "event_net_win_rate_1t": 0.5023790642347343,
+    "by_symbol": {
+      "CFFEX.IC": {
+        "n_matured": 101,
+        "win_rate_1t": 0.5544554455445545,
+        "expectancy_net_1t_sigma": -0.024876771459307424
+      },
+      "CFFEX.IF": {
+        "n_matured": 95,
+        "win_rate_1t": 0.5263157894736842,
+        "expectancy_net_1t_sigma": -0.06923364793638669
+      },
+      "CFFEX.T": {
+        "n_matured": 100,
+        "win_rate_1t": 0.51,
+        "expectancy_net_1t_sigma": -0.11071475880533303
+      },
+      "CZCE.CF": {
+        "n_matured": 52,
+        "win_rate_1t": 0.46153846153846156,
+        "expectancy_net_1t_sigma": -0.35896460456106066
+      },
+      "CZCE.FG": {
+        "n_matured": 2,
+        "win_rate_1t": 0.0,
+        "expectancy_net_1t_sigma": -1.1884553176567034
+      },
+      "CZCE.MA": {
+        "n_matured": 47,
+        "win_rate_1t": 0.5106382978723404,
+        "expectancy_net_1t_sigma": -0.10969200556337723
+      },
+      "CZCE.OI": {
+        "n_matured": 63,
+        "win_rate_1t": 0.42857142857142855,
+        "expectancy_net_1t_sigma": -0.3142306811127133
+      },
+      "CZCE.SR": {
+        "n_matured": 93,
+        "win_rate_1t": 0.5161290322580645,
+        "expectancy_net_1t_sigma": -0.1279015603261837
+      },
+      "CZCE.TA": {
+        "n_matured": 40,
+        "win_rate_1t": 0.35,
+        "expectancy_net_1t_sigma": -0.641453014046448
+      },
+      "DCE.eg": {
+        "n_matured": 57,
+        "win_rate_1t": 0.5263157894736842,
+        "expectancy_net_1t_sigma": 0.35869475034443676
+      },
+      "DCE.i": {
+        "n_matured": 7,
+        "win_rate_1t": 0.42857142857142855,
+        "expectancy_net_1t_sigma": -0.5141368502731465
+      },
+      "DCE.jm": {
+        "n_matured": 16,
+        "win_rate_1t": 0.5,
+        "expectancy_net_1t_sigma": -0.15751747985596837
+      },
+      "DCE.m": {
+        "n_matured": 52,
+        "win_rate_1t": 0.5192307692307693,
+        "expectancy_net_1t_sigma": -0.0732728119760408
+      },
+      "DCE.p": {
+        "n_matured": 22,
+        "win_rate_1t": 0.6363636363636364,
+        "expectancy_net_1t_sigma": 0.08072805857462921
+      },
+      "INE.sc": {
+        "n_matured": 270,
+        "win_rate_1t": 0.5148148148148148,
+        "expectancy_net_1t_sigma": 0.19210720432441142
+      },
+      "SHFE.ag": {
+        "n_matured": 233,
+        "win_rate_1t": 0.4892703862660944,
+        "expectancy_net_1t_sigma": 0.10981049638455245
+      },
+      "SHFE.al": {
+        "n_matured": 11,
+        "win_rate_1t": 0.36363636363636365,
+        "expectancy_net_1t_sigma": -0.40949029369782136
+      },
+      "SHFE.au": {
+        "n_matured": 626,
+        "win_rate_1t": 0.5063897763578274,
+        "expectancy_net_1t_sigma": -0.0229848574943687
+      },
+      "SHFE.cu": {
+        "n_matured": 151,
+        "win_rate_1t": 0.5099337748344371,
+        "expectancy_net_1t_sigma": 0.07223510809332236
+      },
+      "SHFE.hc": {
+        "n_matured": 58,
+        "win_rate_1t": 0.46551724137931033,
+        "expectancy_net_1t_sigma": -0.15558979689331404
+      },
+      "SHFE.ni": {
+        "n_matured": 108,
+        "win_rate_1t": 0.42592592592592593,
+        "expectancy_net_1t_sigma": -0.34511016486275625
+      },
+      "SHFE.rb": {
+        "n_matured": 46,
+        "win_rate_1t": 0.5869565217391305,
+        "expectancy_net_1t_sigma": 0.02124695599669773
+      },
+      "SHFE.ru": {
+        "n_matured": 97,
+        "win_rate_1t": 0.4845360824742268,
+        "expectancy_net_1t_sigma": -0.18873703607896275
+      },
+      "SHFE.sn": {
+        "n_matured": 175,
+        "win_rate_1t": 0.5314285714285715,
+        "expectancy_net_1t_sigma": 0.0024376023202697895
+      }
+    },
+    "by_year": {
+      "2016": {
+        "n_matured": 460,
+        "win_rate_1t": 0.4956521739130435,
+        "expectancy_net_1t_sigma": -0.13016212572474603
+      },
+      "2017": {
+        "n_matured": 294,
+        "win_rate_1t": 0.5,
+        "expectancy_net_1t_sigma": -0.11704826341846004
+      },
+      "2018": {
+        "n_matured": 361,
+        "win_rate_1t": 0.5152354570637119,
+        "expectancy_net_1t_sigma": -0.09205055587537966
+      },
+      "2019": {
+        "n_matured": 465,
+        "win_rate_1t": 0.5032258064516129,
+        "expectancy_net_1t_sigma": -0.11217288634222317
+      },
+      "2020": {
+        "n_matured": 942,
+        "win_rate_1t": 0.5010615711252654,
+        "expectancy_net_1t_sigma": 0.10035032379905172
+      }
+    }
+  }
+}

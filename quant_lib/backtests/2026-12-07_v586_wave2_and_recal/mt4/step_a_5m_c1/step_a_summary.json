@@ -1,0 +1,75 @@
+{
+  "schema": "self_learner_v5_8_step_a_summary",
+  "validation_scheme": "standard",
+  "trial_ledger": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/mt4/mt4_v586_5m_c1_ledger.jsonl",
+  "market_pool": "mt4_standalone",
+  "panel_balance_mode": "none",
+  "train_start_year": 2024,
+  "train_end_year": 2024,
+  "train_symbols": [
+    "OILUSD",
+    "XAUUSD"
+  ],
+  "data_cutoff": "2024-12-31 23:59:59",
+  "warmup_bars": 600,
+  "backends": [
+    "hgb"
+  ],
+  "runs": {
+    "5m__clean_15_075": {
+      "mode": "single",
+      "backend": "hgb",
+      "families": [
+        "A",
+        "B",
+        "C",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "entry_mode": "signal_close",
+      "frozen_manifest": "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/backtests/2026-12-07_v586_wave2_and_recal/mt4/step_a_5m_c1/5m/clean_15_075/step_a_5m_clean_15_075_hgb_manifest.json",
+      "track_a_eval_h": {
+        "n_signals_all": 26,
+        "n_signals_first_trigger": 18,
+        "ex_top5pct_net_1t_sum": -12.146390502020447,
+        "mean_p_move": 0.6285714285714286,
+        "mean_p_dir_given_move": 0.05555555555555555,
+        "median_post_disp_8_24": -0.31372917377024173,
+        "robustness_all": {
+          "n_symbols": 2,
+          "n_positive": 0,
+          "all_median": -0.26350844436147,
+          "all_mean": -0.26350844436147,
+          "ex_palm_oil_14_mean": -0.26350844436147,
+          "ex_palm_oil_14_median": -0.26350844436147,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.5046997557915226,
+            "ex_MT4_Metal": -0.022317132931417304
+          }
+        },
+        "robustness_first_trigger": {
+          "n_symbols": 2,
+          "n_positive": 1,
+          "all_median": -0.06948319237347822,
+          "all_mean": -0.06948319237347822,
+          "ex_palm_oil_14_mean": -0.06948319237347822,
+          "ex_palm_oil_14_median": -0.06948319237347822,
+          "ex_top2_mean": null,
+          "leave_one_sector_out": {
+            "ex_MT4_Energy": -0.4398822636441215,
+            "ex_MT4_Metal": 0.30091587889716503
+          }
+        }
+      }
+    }
+  }
+}

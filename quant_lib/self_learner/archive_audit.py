@@ -28,7 +28,7 @@ import datetime as dt
 import json
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 import pandas as pd
@@ -46,6 +46,7 @@ from .data_guard import (
     OHLCVSeries,
     _parse_domestic_cutoff_close_ts,
     aggregate_1m_df_to_session_bars,
+    aggregate_intraday_df_to_session_bars,
     archive_symbol_dir_name,
     build_ohlc_series_from_arrays,
     compute_decision_cost_1t_sigma,
@@ -54,6 +55,16 @@ from .data_guard import (
     load_tq_archive_series,
     normalize_code,
     slice_ohlc_series_to_close_cutoff,
+)
+from .exit_learner import (
+    NoOpStopRatchet,
+    Phase2TradeSimulation,
+    PrecomputedEntryEpisode,
+    build_precomputed_entry_episode,
+    evaluate_policy_on_episodes,
+    filter_causal_non_overlapping_episodes,
+    normalize_underlying_symbol,
+    simulate_dynamic_ratchet_trade,
 )
 from .features import compute_feature_frame
 from .labels import MAX_HORIZON, compute_barrier_outcomes, deduplicate_event_clusters, select_first_trigger_mask
@@ -168,26 +179,66 @@ def _load_contract_bar_arrays(
     contract_dir: Path,
     timeframe: str,
     code: str,
-) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, np.ndarray, np.ndarray, np.ndarray, bool]:
-    """Load `(open_ts, close_ts_or_None, o, h, l, c, used_session_synthesis)` in Shanghai wall-clock seconds."""
+) -> tuple[np.ndarray, np.ndarray | None, np.ndarray, np.ndarray, np.ndarray, np.ndarray, str]:
+    """Load `(open_ts, close_ts_or_None, o, h, l, c, synthesis_source)` in Shanghai wall-clock seconds.
+
+    `synthesis_source` is `"1m"` (synthesized from 1m), `"5m"` (synthesized from 5m), or `""` (raw `<tf>.parquet`).
+    Note `"1m"` and `"5m"` are truthy while `""` is falsy, keeping `if used_sb:` 100% backward-compatible.
+    """
     use_session = timeframe in SESSION_BAR_TFS
-    f_1m = contract_dir / "1m.parquet"
-    if use_session and f_1m.is_file():
-        df_1m = pd.read_parquet(f_1m, columns=["datetime", "open", "high", "low", "close"])
-        if not df_1m.empty:
-            agg = aggregate_1m_df_to_session_bars(df_1m, _tf_to_minutes(timeframe))
-            if not agg.empty:
-                o_ts = agg["open_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
-                c_ts = agg["close_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
-                return (
-                    o_ts,
-                    c_ts,
-                    agg["open"].to_numpy(dtype=np.float64),
-                    agg["high"].to_numpy(dtype=np.float64),
-                    agg["low"].to_numpy(dtype=np.float64),
-                    agg["close"].to_numpy(dtype=np.float64),
-                    True,
-                )
+    if use_session:
+        tf_min = _tf_to_minutes(timeframe)
+        f_1m = contract_dir / "1m.parquet"
+        if f_1m.is_file():
+            df_1m = pd.read_parquet(f_1m, columns=["datetime", "open", "high", "low", "close"])
+            if not df_1m.empty:
+                agg = aggregate_1m_df_to_session_bars(df_1m, tf_min)
+                if not agg.empty:
+                    o_ts = agg["open_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
+                    c_ts = agg["close_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
+                    return (
+                        o_ts,
+                        c_ts,
+                        agg["open"].to_numpy(dtype=np.float64),
+                        agg["high"].to_numpy(dtype=np.float64),
+                        agg["low"].to_numpy(dtype=np.float64),
+                        agg["close"].to_numpy(dtype=np.float64),
+                        "1m",
+                    )
+        f_5m = contract_dir / "5m.parquet"
+        if (tf_min > 5) and (tf_min % 5 == 0) and f_5m.is_file():
+            df_5m = pd.read_parquet(f_5m, columns=["datetime", "open", "high", "low", "close"])
+            if not df_5m.empty:
+                agg5 = aggregate_intraday_df_to_session_bars(df_5m, tf_min, sub_minutes=5)
+                if not agg5.empty:
+                    o_ts = agg5["open_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
+                    c_ts = agg5["close_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
+                    return (
+                        o_ts,
+                        c_ts,
+                        agg5["open"].to_numpy(dtype=np.float64),
+                        agg5["high"].to_numpy(dtype=np.float64),
+                        agg5["low"].to_numpy(dtype=np.float64),
+                        agg5["close"].to_numpy(dtype=np.float64),
+                        "5m",
+                    )
+        f_15m = contract_dir / "15m.parquet"
+        if (tf_min >= 15) and (tf_min % 15 == 0) and f_15m.is_file():
+            df_15m = pd.read_parquet(f_15m, columns=["datetime", "open", "high", "low", "close"])
+            if not df_15m.empty:
+                agg15 = aggregate_intraday_df_to_session_bars(df_15m, tf_min, sub_minutes=15)
+                if not agg15.empty:
+                    o_ts = agg15["open_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
+                    c_ts = agg15["close_ts"].to_numpy(dtype=np.int64) + SHANGHAI_UTC_OFFSET_SEC
+                    return (
+                        o_ts,
+                        c_ts,
+                        agg15["open"].to_numpy(dtype=np.float64),
+                        agg15["high"].to_numpy(dtype=np.float64),
+                        agg15["low"].to_numpy(dtype=np.float64),
+                        agg15["close"].to_numpy(dtype=np.float64),
+                        "15m",
+                    )
 
     f_tf = contract_dir / f"{timeframe}.parquet"
     if not f_tf.is_file():
@@ -206,7 +257,7 @@ def _load_contract_bar_arrays(
     if o_ts.size > 1:
         keep_u = np.concatenate([o_ts[:-1] < o_ts[1:], [True]])
         o_ts, o, h, l, c = o_ts[keep_u], o[keep_u], h[keep_u], l[keep_u], c[keep_u]
-    return o_ts, None, o, h, l, c, False
+    return o_ts, None, o, h, l, c, ""
 
 
 def _prepend_ratio_anchored_index_warmup(
@@ -356,6 +407,12 @@ def run_contract_execution_audit(
     index_reference_cluster_wr_1t: float | None = None,
     cost_specs: dict[str, InstrumentCostSpec] | None = None,
     use_oof_fold_bundles: bool = False,
+    phase2_exit_policy: Any | None = None,
+    phase2_exit_policy_by_year: Mapping[int, Any] | None = None,
+    return_phase2_simulations: bool = False,
+    extra_phase2_policy_arms: Mapping[str, Any] | None = None,
+    return_precomputed_episodes: bool = False,
+    enforce_causal_non_overlap: bool = True,
 ) -> dict[str, Any]:
     """Zero-stitching real specific-contract replay gate (`Contract_Execution_Audit`, v5.8.6).
 
@@ -414,11 +471,26 @@ def run_contract_execution_audit(
     sub_tf = "5m" if tf in ("240m", "120m", "60m", "30m") else ("1m" if tf in ("15m", "10m") else None)
 
     events_primary: list[dict[str, Any]] = []
+    phase2_sims: list[Phase2TradeSimulation] = []
+    contract_episodes: list[PrecomputedEntryEpisode] = []
+    extra_p2_sims: dict[str, list[Phase2TradeSimulation]] = (
+        {str(k): [] for k in extra_phase2_policy_arms.keys()} if extra_phase2_policy_arms else {}
+    )
+    use_p2_sim = bool(
+        phase2_exit_policy is not None
+        or phase2_exit_policy_by_year is not None
+        or return_phase2_simulations
+        or return_precomputed_episodes
+        or bool(extra_phase2_policy_arms)
+    )
     seg_stats = {
         "total_segments": 0,
         "evaluated_segments": 0,
         "missing_contract_dirs": 0,
         "session_synthesized_segments": 0,
+        "session_1m_synthesized_segments": 0,
+        "session_5m_synthesized_segments": 0,
+        "session_15m_synthesized_segments": 0,
         "fallback_raw_segments": 0,
         "segments_with_index_warmup_backfill": 0,
         "total_index_backfill_bars": 0,
@@ -451,7 +523,7 @@ def run_contract_execution_audit(
                 data_cutoff=data_cutoff,
                 cost_specs=specs,
                 warmup_bars=700,
-                train_start_year=max(2015, min(2025, int(eval_start_date[:4]))),
+                train_start_year=2015,
                 eval_end_year=end_y,
                 allow_pre2025_train=True,
             )
@@ -520,6 +592,12 @@ def run_contract_execution_audit(
             ser_c, n_bf = _prepend_ratio_anchored_index_warmup(ser_c, idx_ser, target_pre_bars=_WARMUP_TARGET_BARS)
             if used_sb:
                 seg_stats["session_synthesized_segments"] += 1
+                if used_sb == "1m":
+                    seg_stats["session_1m_synthesized_segments"] += 1
+                elif used_sb == "5m":
+                    seg_stats["session_5m_synthesized_segments"] += 1
+                elif used_sb == "15m":
+                    seg_stats["session_15m_synthesized_segments"] += 1
             else:
                 seg_stats["fallback_raw_segments"] += 1
             if n_bf > 0:
@@ -527,26 +605,31 @@ def run_contract_execution_audit(
                 seg_stats["total_index_backfill_bars"] += n_bf
 
             sub_ser: OHLCVSeries | None = None
-            if sub_tf is not None and (cdir / f"{sub_tf}.parquet").is_file():
-                try:
-                    so_ts, sc_ts, so_p, sh_p, sl_p, sc_p, _ = _load_contract_bar_arrays(cdir, sub_tf, code)
-                    sub_ser = build_ohlc_series_from_arrays(
-                        symbol=contract_code,
-                        timeframe=sub_tf,
-                        open_ts=so_ts,
-                        open_p=so_p,
-                        high_p=sh_p,
-                        low_p=sl_p,
-                        close_p=sc_p,
-                        cost_spec=spec,
-                        close_ts=sc_ts,
-                        is_24x7=False,
-                        has_price_limits=True,
-                    )
-                    if cutoff_ts is not None:
-                        sub_ser = slice_ohlc_series_to_close_cutoff(sub_ser, cutoff_ts)
-                except (FileNotFoundError, ValueError, DataBoundaryViolation):
-                    sub_ser = None
+            sub_candidates = [sub_tf] if sub_tf is not None else []
+            if sub_tf == "5m" and tf in ("240m", "120m", "60m", "30m"):
+                sub_candidates = ["5m", "15m"]
+            for stf_try in sub_candidates:
+                if (cdir / f"{stf_try}.parquet").is_file():
+                    try:
+                        so_ts, sc_ts, so_p, sh_p, sl_p, sc_p, _ = _load_contract_bar_arrays(cdir, stf_try, code)
+                        sub_ser = build_ohlc_series_from_arrays(
+                            symbol=contract_code,
+                            timeframe=stf_try,
+                            open_ts=so_ts,
+                            open_p=so_p,
+                            high_p=sh_p,
+                            low_p=sl_p,
+                            close_p=sc_p,
+                            cost_spec=spec,
+                            close_ts=sc_ts,
+                            is_24x7=False,
+                            has_price_limits=True,
+                        )
+                        if cutoff_ts is not None:
+                            sub_ser = slice_ohlc_series_to_close_cutoff(sub_ser, cutoff_ts)
+                        break
+                    except (FileNotFoundError, ValueError, DataBoundaryViolation):
+                        sub_ser = None
 
             ff = compute_feature_frame(ser_c, include_families=bundle.include_families)
             if tuple(ff.names) != tuple(bundle.ref_feature_names):
@@ -582,6 +665,8 @@ def run_contract_execution_audit(
             idx_e = np.where(elig)[0]
             c1_all = compute_decision_cost_1t_sigma(ser_c, ff.robust_vol_log, slippage_ticks=1.0)
             raw_sig = np.zeros(ser_c.n, dtype=np.int8)
+            bar_edge_score = np.zeros(ser_c.n, dtype=np.float64)
+            bar_fold_year = np.zeros(ser_c.n, dtype=np.int32)
             if oof_windows is not None:
                 bar_c_ts_e = ser_c.close_ts[idx_e]
                 matched_any = np.zeros(idx_e.size, dtype=bool)
@@ -612,8 +697,11 @@ def run_contract_execution_audit(
                         cost_long=c1_f,
                         cost_short=c1_f,
                     )
-                    sig_f = apply_symmetric_double_gate(ga_l, ga_s, tau_abs=fb.tau_abs_a, tau_diff=fb.tau_diff_a).signal
-                    raw_sig[sub_idx] = sig_f
+                    dec_f = apply_symmetric_double_gate(ga_l, ga_s, tau_abs=fb.tau_abs_a, tau_diff=fb.tau_diff_a)
+                    raw_sig[sub_idx] = dec_f.signal
+                    bar_edge_score[sub_idx] = np.abs(ga_l - ga_s)
+                    vy_int = int(fw["val_year"]) if fw.get("val_year") is not None else 0
+                    bar_fold_year[sub_idx] = vy_int
                     fkey = str(fw.get("val_year") if fw.get("val_year") is not None else f"fold_{fw.get('fold_id')}")
                     oof_audit_stats["oof_bars_scored"] += int(sub_idx.size)
                     oof_audit_stats["oof_bars_by_fold"][fkey] = oof_audit_stats["oof_bars_by_fold"].get(fkey, 0) + int(sub_idx.size)
@@ -635,6 +723,7 @@ def run_contract_execution_audit(
                 )
                 sig_e = apply_symmetric_double_gate(ga_l, ga_s, tau_abs=bundle.tau_abs_a, tau_diff=bundle.tau_diff_a).signal
                 raw_sig[idx_e] = sig_e
+                bar_edge_score[idx_e] = np.abs(ga_l - ga_s)
 
             exec_sig = np.zeros(ser_c.n, dtype=np.int8)
             long_ok = (raw_sig == 1) & lo.order_filled & lo.fillable_by_h[eval_h]
@@ -650,24 +739,87 @@ def run_contract_execution_audit(
                 d_val = int(exec_sig[i_bar])
                 tbl = lo if d_val == 1 else so
                 matured = bool(tbl.outcome_matured_by_h[eval_h][i_bar])
-                r1 = float(tbl.net_ret_1t_by_h[eval_h][i_bar])
-                r2 = float(tbl.net_ret_2t_by_h[eval_h][i_bar])
-                if not np.isfinite(r1):
+                r1_base = float(tbl.net_ret_1t_by_h[eval_h][i_bar])
+                r2_base = float(tbl.net_ret_2t_by_h[eval_h][i_bar])
+                if not np.isfinite(r1_base):
                     continue
-                events_primary.append(
-                    {
-                        "symbol": code,
-                        "contract": contract_code,
-                        "decision_close_ts": int(ser_c.close_ts[i_bar]),
-                        "direction": d_val,
-                        "matured": matured,
-                        "net_1t": r1,
-                        "net_2t": r2 if np.isfinite(r2) else r1,
-                    }
-                )
-                sym_trades += 1
+                if use_p2_sim:
+                    vy_b = int(bar_fold_year[i_bar]) if int(bar_fold_year[i_bar]) > 0 else None
+                    # If contract segment's post-main archive window ends BEFORE global cutoff, settle at post-main rollover close!
+                    is_contract_roll_eof = bool(cutoff_ts is not None and int(ser_c.close_ts[-1]) < int(cutoff_ts) - 86400)
+                    ep_c = build_precomputed_entry_episode(
+                        ser_c,
+                        i_bar,
+                        d_val,
+                        float(ff.robust_vol_log[i_bar]),
+                        barrier=bundle.barrier,
+                        eval_horizon=eval_h,
+                        max_extended_horizon=32,
+                        entry_mode=bundle.entry_mode,
+                        sub_series=sub_ser,
+                        fold_val_year=vy_b,
+                        entry_edge_score=float(bar_edge_score[i_bar]),
+                        signal_bar_idx=i_bar,
+                        contract_code=contract_code,
+                        settle_on_series_end_default=is_contract_roll_eof,
+                    )
+                    contract_episodes.append(ep_c)
+                    sym_trades += 1
+                else:
+                    r1 = r1_base
+                    r2 = r2_base if np.isfinite(r2_base) else r1_base
+                    events_primary.append(
+                        {
+                            "symbol": code,
+                            "contract": contract_code,
+                            "decision_close_ts": int(ser_c.close_ts[i_bar]),
+                            "direction": d_val,
+                            "matured": matured,
+                            "net_1t": r1,
+                            "net_2t": r2,
+                        }
+                    )
+                    sym_trades += 1
 
         by_sym_audit[code] = {"segments_evaluated": sym_segs_ok, "first_trigger_trades": sym_trades}
+
+    n_causal_overlap_blocked = 0
+    extra_p2_overlap_blocked: dict[str, int] = {}
+    if use_p2_sim:
+        pol_primary: Any = (
+            phase2_exit_policy_by_year
+            if phase2_exit_policy_by_year is not None
+            else (phase2_exit_policy if phase2_exit_policy is not None else NoOpStopRatchet())
+        )
+        phase2_sims = evaluate_policy_on_episodes(
+            contract_episodes,
+            pol_primary,
+            enforce_causal_non_overlap=bool(enforce_causal_non_overlap),
+        )
+        n_causal_overlap_blocked = max(0, len(contract_episodes) - len(phase2_sims))
+        for sim_c in phase2_sims:
+            if sim_c.blocked_limit_lock or sim_c.exit_reason == "blocked_limit_lock":
+                continue
+            events_primary.append(
+                {
+                    "symbol": normalize_underlying_symbol(sim_c.contract_code or sim_c.symbol),
+                    "contract": sim_c.contract_code or sim_c.symbol,
+                    "decision_close_ts": int(sim_c.decision_close_ts),
+                    "direction": int(sim_c.direction),
+                    "matured": not bool(sim_c.unsettled_at_cutoff),
+                    "net_1t": float(sim_c.net_1t_sigma),
+                    "net_2t": float(sim_c.net_2t_sigma),
+                }
+            )
+        if extra_phase2_policy_arms:
+            for arm_k, arm_spec in extra_phase2_policy_arms.items():
+                sims_x = evaluate_policy_on_episodes(
+                    contract_episodes,
+                    arm_spec,
+                    enforce_causal_non_overlap=bool(enforce_causal_non_overlap),
+                )
+                extra_p2_sims[str(arm_k)] = sims_x
+                extra_p2_overlap_blocked[str(arm_k)] = max(0, len(contract_episodes) - len(sims_x))
 
     cl_win_sec = max(int(TF_SECONDS[tf]) * 4, 3600)
     scorecard = _summarize_trade_events(events_primary, cluster_window_sec=cl_win_sec)
@@ -683,8 +835,8 @@ def run_contract_execution_audit(
     elif exp_ret is not None:
         pass_retention = bool(exp_ret >= 0.75)
 
-    return {
-        "schema": "self_learner_v5_8_6_contract_execution_audit" if use_oof_fold_bundles else "self_learner_v5_8_5_contract_execution_audit",
+    out_dict: dict[str, Any] = {
+        "schema": "self_learner_v5_9_2_contract_execution_audit" if use_p2_sim else ("self_learner_v5_8_6_contract_execution_audit" if use_oof_fold_bundles else "self_learner_v5_8_5_contract_execution_audit"),
         "evaluation_mode": oof_audit_stats["evaluation_mode"],
         "oof_fold_audit": oof_audit_stats,
         "timeframe": tf,
@@ -698,12 +850,272 @@ def run_contract_execution_audit(
         "symbols": target_codes,
         "segment_stats": seg_stats,
         "by_symbol_segments": by_sym_audit,
+        "n_raw_contract_episodes": len(contract_episodes) if use_p2_sim else len(events_primary),
+        "n_causal_overlap_blocked": int(n_causal_overlap_blocked),
         "cluster_equal_weighted": scorecard,
         "index_reference_cluster_exp_1t": index_reference_cluster_exp_1t,
         "index_reference_cluster_wr_1t": index_reference_cluster_wr_1t,
         "cluster_expectancy_retention_vs_index": exp_ret,
         "cluster_win_rate_decay_vs_index": wr_decay,
         "passes_contract_gate": pass_retention,
+    }
+    if return_phase2_simulations:
+        out_dict["phase2_simulations"] = phase2_sims
+    if extra_phase2_policy_arms:
+        out_dict["extra_phase2_simulations"] = extra_p2_sims
+        out_dict["extra_phase2_overlap_blocked"] = extra_p2_overlap_blocked
+    if return_precomputed_episodes:
+        out_dict["precomputed_episodes"] = contract_episodes
+    return out_dict
+
+
+def audit_phase2_contract_arms_fidelity(
+    contract_episodes: Sequence[PrecomputedEntryEpisode],
+    *,
+    policy_arms: Mapping[str, Any],
+    index_episodes: Sequence[PrecomputedEntryEpisode] | None = None,
+    arm_risk_configs: Mapping[str, Any] | None = None,
+    eval_start_date: str = "2021-01-01",
+    eval_end_date: str = "2024-12-31",
+    trading_calendar_days: Sequence[str] | None = None,
+    cluster_window_sec: int = 28800,
+    universe_symbols: Sequence[str] | None = None,
+    g0_arm_key: str = "G0",
+) -> dict[str, Any]:
+    """Automated multi-arm Phase 2 contract fidelity, relative basis retention vs G0 & `next_open` audit (`C-10`).
+
+    Evaluates `G0`, `G1+`, `G1_wide_fixed`, `G2`, etc. under unified single-underlying causal non-overlap
+    (`C-01`) and `next_open` one-word limit-lock rejection (`C-05`), outputting:
+    - Real contract cluster expectancy (`1t` & `2t`), win rate, and sub-bar incomplete count (`== 0`);
+    - Same-arm contract/index basis ratio and relative basis retention vs `G0` (`>= 95.0%`, Gate 4);
+    - Real contract `2t` lift vs `G0` contract (`>= +25%`) and `1t` lift vs `G0` index (`>= +10%`);
+    - Limit-lock-filtered `next_open` cluster expectancy retention (`>= 88.0%`) on both contracts and index.
+    """
+    from .portfolio_sim import (
+        CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+        UNCONSTRAINED_G0_RISK_CONFIG,
+        run_portfolio_simulation,
+    )
+
+    syms = list(universe_symbols) if universe_symbols is not None else sorted({ep.underlying_symbol for ep in contract_episodes})
+    per_arm_raw: dict[str, dict[str, Any]] = {}
+
+    for arm_name, pol_spec in policy_arms.items():
+        if arm_risk_configs is not None and arm_name in arm_risk_configs:
+            rcfg = arm_risk_configs[arm_name]
+        else:
+            rcfg = UNCONSTRAINED_G0_RISK_CONFIG if arm_name == g0_arm_key else CONSTRAINED_PORTFOLIO_RISK_CONFIG
+
+        con_close_sims = evaluate_policy_on_episodes(contract_episodes, pol_spec, enforce_causal_non_overlap=True)
+        con_next_sims = evaluate_policy_on_episodes(
+            contract_episodes,
+            pol_spec,
+            entry_mode_override="next_open",
+            enforce_causal_non_overlap=True,
+        )
+        rep_con_close = run_portfolio_simulation(
+            con_close_sims,
+            config=rcfg,
+            trading_calendar_days=trading_calendar_days,
+            eval_start_date=eval_start_date,
+            eval_end_date=eval_end_date,
+            cluster_window_sec=cluster_window_sec,
+            universe_symbols=syms,
+        )
+        rep_con_next = run_portfolio_simulation(
+            con_next_sims,
+            config=rcfg,
+            trading_calendar_days=trading_calendar_days,
+            eval_start_date=eval_start_date,
+            eval_end_date=eval_end_date,
+            cluster_window_sec=cluster_window_sec,
+            universe_symbols=syms,
+        )
+
+        rep_idx_close: dict[str, Any] | None = None
+        rep_idx_next: dict[str, Any] | None = None
+        idx_close_sims: list[Phase2TradeSimulation] = []
+        idx_next_sims: list[Phase2TradeSimulation] = []
+        if index_episodes is not None:
+            idx_close_sims = evaluate_policy_on_episodes(index_episodes, pol_spec, enforce_causal_non_overlap=True)
+            idx_next_sims = evaluate_policy_on_episodes(
+                index_episodes,
+                pol_spec,
+                entry_mode_override="next_open",
+                enforce_causal_non_overlap=True,
+            )
+            rep_idx_close = run_portfolio_simulation(
+                idx_close_sims,
+                config=rcfg,
+                trading_calendar_days=trading_calendar_days,
+                eval_start_date=eval_start_date,
+                eval_end_date=eval_end_date,
+                cluster_window_sec=cluster_window_sec,
+                universe_symbols=syms,
+            )
+            rep_idx_next = run_portfolio_simulation(
+                idx_next_sims,
+                config=rcfg,
+                trading_calendar_days=trading_calendar_days,
+                eval_start_date=eval_start_date,
+                eval_end_date=eval_end_date,
+                cluster_window_sec=cluster_window_sec,
+                universe_symbols=syms,
+            )
+
+        rep_con_uncon = (
+            rep_con_close
+            if rcfg == UNCONSTRAINED_G0_RISK_CONFIG
+            else run_portfolio_simulation(
+                con_close_sims,
+                config=UNCONSTRAINED_G0_RISK_CONFIG,
+                trading_calendar_days=trading_calendar_days,
+                eval_start_date=eval_start_date,
+                eval_end_date=eval_end_date,
+                cluster_window_sec=cluster_window_sec,
+                universe_symbols=syms,
+            )
+        )
+        rep_idx_uncon: dict[str, Any] | None = None
+        if index_episodes is not None:
+            rep_idx_uncon = (
+                rep_idx_close
+                if rcfg == UNCONSTRAINED_G0_RISK_CONFIG
+                else run_portfolio_simulation(
+                    idx_close_sims,
+                    config=UNCONSTRAINED_G0_RISK_CONFIG,
+                    trading_calendar_days=trading_calendar_days,
+                    eval_start_date=eval_start_date,
+                    eval_end_date=eval_end_date,
+                    cluster_window_sec=cluster_window_sec,
+                    universe_symbols=syms,
+                )
+            )
+
+        per_arm_raw[str(arm_name)] = {
+            "con_close_sims": con_close_sims,
+            "con_next_sims": con_next_sims,
+            "rep_con_close": rep_con_close,
+            "rep_con_next": rep_con_next,
+            "rep_con_uncon": rep_con_uncon,
+            "idx_close_sims": idx_close_sims,
+            "idx_next_sims": idx_next_sims,
+            "rep_idx_close": rep_idx_close,
+            "rep_idx_next": rep_idx_next,
+            "rep_idx_uncon": rep_idx_uncon,
+        }
+
+    g0_key = g0_arm_key if g0_arm_key in per_arm_raw else next(iter(per_arm_raw.keys()))
+    g0_blk = per_arm_raw[g0_key]
+    g0_con_c = g0_blk["rep_con_close"]["constitution_metrics_7"]
+    g0_con_exp_1t = float(g0_con_c["cluster_expectancy_net_1t_sigma"])
+    g0_con_exp_2t = float(g0_con_c["cluster_expectancy_net_2t_sigma"])
+    g0_idx_exp_1t = (
+        float(g0_blk["rep_idx_close"]["constitution_metrics_7"]["cluster_expectancy_net_1t_sigma"])
+        if g0_blk["rep_idx_close"] is not None
+        else None
+    )
+    g0_native_basis_ratio = (
+        g0_con_exp_1t / max(1e-12, g0_idx_exp_1t)
+        if (g0_idx_exp_1t is not None and g0_idx_exp_1t > 1e-12)
+        else None
+    )
+
+    arms_summary: dict[str, dict[str, Any]] = {}
+    for arm_name, blk in per_arm_raw.items():
+        cc = blk["rep_con_close"]["constitution_metrics_7"]
+        cn = blk["rep_con_next"]["constitution_metrics_7"]
+        ec_c = blk["rep_con_close"]["execution_counts"]
+        ec_n = blk["rep_con_next"]["execution_counts"]
+
+        con_1t = float(cc["cluster_expectancy_net_1t_sigma"])
+        con_2t = float(cc["cluster_expectancy_net_2t_sigma"])
+        con_nxt_1t = float(cn["cluster_expectancy_net_1t_sigma"])
+        con_nxt_ret = con_nxt_1t / max(1e-12, con_1t) if con_1t > 1e-12 else 0.0
+
+        idx_1t: float | None = None
+        idx_2t: float | None = None
+        idx_nxt_1t: float | None = None
+        idx_nxt_ret: float | None = None
+        same_arm_basis: float | None = None
+        rel_basis_vs_g0: float | None = None
+        lift_1t_vs_g0_idx: float | None = None
+
+        if blk["rep_idx_close"] is not None and blk["rep_idx_next"] is not None:
+            ic = blk["rep_idx_close"]["constitution_metrics_7"]
+            inxt = blk["rep_idx_next"]["constitution_metrics_7"]
+            idx_1t = float(ic["cluster_expectancy_net_1t_sigma"])
+            idx_2t = float(ic["cluster_expectancy_net_2t_sigma"])
+            idx_nxt_1t = float(inxt["cluster_expectancy_net_1t_sigma"])
+            idx_nxt_ret = idx_nxt_1t / max(1e-12, idx_1t) if idx_1t > 1e-12 else 0.0
+            same_arm_basis = con_1t / max(1e-12, idx_1t) if idx_1t > 1e-12 else 0.0
+            if g0_native_basis_ratio is not None and g0_native_basis_ratio > 1e-12:
+                rel_basis_vs_g0 = same_arm_basis / g0_native_basis_ratio
+            if g0_idx_exp_1t is not None and abs(g0_idx_exp_1t) > 1e-12:
+                lift_1t_vs_g0_idx = (con_1t - g0_idx_exp_1t) / abs(g0_idx_exp_1t)
+
+        lift_2t_vs_g0_con = (con_2t - g0_con_exp_2t) / max(1e-12, abs(g0_con_exp_2t)) if abs(g0_con_exp_2t) > 1e-12 else 0.0
+        shift_con = int(blk["rep_con_close"]["config"].get("effective_day_shift_seconds", -14400))
+        subbar_inc_con = sum(
+            1
+            for s in blk["con_close_sims"]
+            if s.subbar_incomplete_penalized
+            and eval_start_date
+            <= (dt.date(1970, 1, 1) + dt.timedelta(days=int((int(s.entry_ts) + shift_con) // 86400))).isoformat()
+            <= eval_end_date
+        )
+
+        uncon_con_1t = float(blk["rep_con_uncon"]["constitution_metrics_7"]["cluster_expectancy_net_1t_sigma"])
+        uncon_idx_1t: float | None = None
+        uncon_same_basis: float | None = None
+        uncon_rel_basis_vs_g0: float | None = None
+        if blk["rep_idx_uncon"] is not None:
+            uncon_idx_1t = float(blk["rep_idx_uncon"]["constitution_metrics_7"]["cluster_expectancy_net_1t_sigma"])
+            uncon_same_basis = uncon_con_1t / max(1e-12, uncon_idx_1t) if uncon_idx_1t > 1e-12 else 0.0
+            if g0_native_basis_ratio is not None and g0_native_basis_ratio > 1e-12:
+                uncon_rel_basis_vs_g0 = uncon_same_basis / g0_native_basis_ratio
+
+        arms_summary[arm_name] = {
+            "n_accepted_contract_trades": int(ec_c["n_accepted_trades"]),
+            "n_causal_overlap_blocked_all_years": max(0, len(contract_episodes) - len(blk["con_close_sims"])),
+            "contract_subbar_incomplete_count": int(subbar_inc_con),
+            "contract_cluster_win_rate_1t": float(cc["cluster_win_rate_1t"]),
+            "contract_cluster_exp_1t_sigma": con_1t,
+            "contract_cluster_exp_2t_sigma": con_2t,
+            "contract_cluster_exp_1t_r": float(cc["cluster_expectancy_net_1t_r"]),
+            "contract_cluster_exp_2t_r": float(cc["cluster_expectancy_net_2t_r"]),
+            "index_cluster_exp_1t_sigma": idx_1t,
+            "index_cluster_exp_2t_sigma": idx_2t,
+            "same_arm_contract_vs_index_retention": same_arm_basis,
+            "relative_basis_retention_vs_g0": rel_basis_vs_g0,
+            "unconstrained_contract_cluster_exp_1t_sigma": uncon_con_1t,
+            "unconstrained_index_cluster_exp_1t_sigma": uncon_idx_1t,
+            "unconstrained_same_arm_contract_vs_index_retention": uncon_same_basis,
+            "unconstrained_relative_basis_retention_vs_g0": uncon_rel_basis_vs_g0,
+            "contract_2t_lift_vs_g0_contract": float(lift_2t_vs_g0_con),
+            "contract_1t_lift_vs_g0_index": lift_1t_vs_g0_idx,
+            "contract_next_open_cluster_exp_1t_sigma": con_nxt_1t,
+            "contract_next_open_retention": float(con_nxt_ret),
+            "contract_next_open_blocked_limit_lock": int(ec_n["blocked_breakdown"].get("blocked_limit_lock", 0)),
+            "index_next_open_cluster_exp_1t_sigma": idx_nxt_1t,
+            "index_next_open_retention": idx_nxt_ret,
+            "index_next_open_blocked_limit_lock": (
+                int(blk["rep_idx_next"]["execution_counts"]["blocked_breakdown"].get("blocked_limit_lock", 0))
+                if blk["rep_idx_next"] is not None
+                else 0
+            ),
+        }
+
+    return {
+        "schema": "self_learner_v5_9_2_phase2_contract_arms_fidelity_audit",
+        "eval_start_date": eval_start_date,
+        "eval_end_date": eval_end_date,
+        "g0_reference_arm": g0_key,
+        "g0_native_contract_vs_index_basis_ratio": g0_native_basis_ratio,
+        "g0_contract_cluster_exp_1t_sigma": g0_con_exp_1t,
+        "g0_contract_cluster_exp_2t_sigma": g0_con_exp_2t,
+        "g0_index_cluster_exp_1t_sigma": g0_idx_exp_1t,
+        "arms": arms_summary,
     }
 
 
