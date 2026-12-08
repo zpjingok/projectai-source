@@ -44,6 +44,7 @@ from .data_guard import (
     DataBoundaryViolation,
     InstrumentCostSpec,
     OHLCVSeries,
+    _parse_domestic_cutoff_close_ts,
     aggregate_1m_df_to_session_bars,
     archive_symbol_dir_name,
     build_ohlc_series_from_arrays,
@@ -354,8 +355,14 @@ def run_contract_execution_audit(
     index_reference_cluster_exp_1t: float | None = None,
     index_reference_cluster_wr_1t: float | None = None,
     cost_specs: dict[str, InstrumentCostSpec] | None = None,
+    use_oof_fold_bundles: bool = False,
 ) -> dict[str, Any]:
-    """Zero-stitching real specific-contract replay gate (`Contract_Execution_Audit`, v5.8.5).
+    """Zero-stitching real specific-contract replay gate (`Contract_Execution_Audit`, v5.8.6).
+
+    When `use_oof_fold_bundles=True`, scores every contract bar strictly using the out-of-sample
+    walk-forward fold bundle whose validation window `[val_start_ts, val_end_ts)` covers that bar
+    (enforcing `fold_bundle.max_train_close_ts < bar.close_ts`), skipping initial train-only years
+    so specific-contract retention is 100% out-of-sample (zero in-sample weight inflation).
 
     Hard gates (Split v2 master plan):
     - `cluster_expectancy_retention >= 0.75` vs index reference (when reference > 0)
@@ -368,18 +375,35 @@ def run_contract_execution_audit(
             "pass allow_2025_2026=True explicitly only for authorized OOT exam."
         )
 
+    oof_windows: list[dict[str, Any]] | None = None
+    if use_oof_fold_bundles:
+        raw_win = getattr(bundle, "oof_fold_windows", None)
+        if raw_win:
+            oof_windows = sorted(list(raw_win), key=lambda w: int(w["val_start_ts"]))
+        else:
+            raw_by_y = getattr(bundle, "oof_fold_bundles", None)
+            if raw_by_y:
+                oof_windows = []
+                for vy in sorted(int(k) for k in raw_by_y.keys()):
+                    fb = raw_by_y[vy] if vy in raw_by_y else raw_by_y[str(vy)]
+                    oof_windows.append(
+                        {
+                            "fold_id": vy,
+                            "val_year": vy,
+                            "val_start_ts": int(epoch_shanghai_wall_clock(f"{vy}-01-01 00:00:00")),
+                            "val_end_ts": int(epoch_shanghai_wall_clock(f"{vy + 1}-01-01 00:00:00")),
+                            "train_end_ts": int(getattr(fb, "max_train_close_ts", 0)),
+                            "bundle": fb,
+                        }
+                    )
+        if not oof_windows:
+            raise DataBoundaryViolation(
+                "use_oof_fold_bundles=True requested, but FrozenStepABundle has no oof_fold_windows/oof_fold_bundles!"
+            )
+
     cutoff_ts: int | None = None
     if data_cutoff and str(data_cutoff).strip():
-        txt = str(data_cutoff).strip()
-        if len(txt) == 10:
-            cutoff_ts = _parse_date_wall_end_excl(txt)
-        else:
-            parsed = dt.datetime.fromisoformat(txt)
-            if parsed.tzinfo is not None:
-                parsed = parsed.astimezone(dt.timezone(dt.timedelta(hours=8))).replace(tzinfo=dt.timezone.utc)
-            else:
-                parsed = parsed.replace(tzinfo=dt.timezone.utc)
-            cutoff_ts = int(parsed.timestamp()) + (1 if (parsed.hour == 23 and parsed.minute == 59 and parsed.second == 59) else 0)
+        cutoff_ts = _parse_domestic_cutoff_close_ts(data_cutoff)
     if not allow_2025_2026:
         cutoff_ts = DESIGN_2025_START_TS if cutoff_ts is None else min(cutoff_ts, DESIGN_2025_START_TS)
 
@@ -398,6 +422,13 @@ def run_contract_execution_audit(
         "fallback_raw_segments": 0,
         "segments_with_index_warmup_backfill": 0,
         "total_index_backfill_bars": 0,
+    }
+    oof_audit_stats = {
+        "evaluation_mode": "strict_oof_fold_bundles" if use_oof_fold_bundles else "single_frozen_bundle",
+        "n_oof_folds_available": len(oof_windows) if oof_windows is not None else 0,
+        "oof_bars_scored": 0,
+        "oof_bars_skipped_outside_val_folds": 0,
+        "oof_bars_by_fold": {},
     }
     by_sym_audit: dict[str, dict[str, Any]] = {}
 
@@ -549,21 +580,61 @@ def run_contract_execution_audit(
                 continue
 
             idx_e = np.where(elig)[0]
-            X_e = bundle.preprocessor.transform(ff.values[idx_e])
-            X_e_ref = X_e * bundle.preprocessor.keep_parity.astype(np.float64)
-            c1_e = compute_decision_cost_1t_sigma(ser_c, ff.robust_vol_log, slippage_ticks=1.0)[idx_e]
-            ga_l, _, ga_s, _ = bundle.track_a_model.predict_mirrored_net_edge(
-                X_e,
-                X_e_ref,
-                horizon=eval_h,
-                tp_mult=bundle.barrier.tp_mult,
-                sl_mult=bundle.barrier.sl_mult,
-                cost_long=c1_e,
-                cost_short=c1_e,
-            )
-            sig_e = apply_symmetric_double_gate(ga_l, ga_s, tau_abs=bundle.tau_abs_a, tau_diff=bundle.tau_diff_a).signal
+            c1_all = compute_decision_cost_1t_sigma(ser_c, ff.robust_vol_log, slippage_ticks=1.0)
             raw_sig = np.zeros(ser_c.n, dtype=np.int8)
-            raw_sig[idx_e] = sig_e
+            if oof_windows is not None:
+                bar_c_ts_e = ser_c.close_ts[idx_e]
+                matched_any = np.zeros(idx_e.size, dtype=bool)
+                for fw in oof_windows:
+                    v0 = int(fw["val_start_ts"])
+                    v1 = int(fw["val_end_ts"])
+                    in_f = (bar_c_ts_e >= v0) & (bar_c_ts_e < v1)
+                    if not bool(np.any(in_f)):
+                        continue
+                    matched_any |= in_f
+                    fb = fw["bundle"]
+                    max_tr = int(getattr(fb, "max_train_close_ts", 0))
+                    sub_idx = idx_e[in_f]
+                    if max_tr > 0 and int(np.min(ser_c.close_ts[sub_idx])) <= max_tr:
+                        raise DataBoundaryViolation(
+                            f"OOF contract audit leakage detected: fold max_train_close_ts={max_tr} "
+                            f">= min contract bar close_ts={int(np.min(ser_c.close_ts[sub_idx]))}!"
+                        )
+                    X_f = fb.preprocessor.transform(ff.values[sub_idx])
+                    X_f_ref = X_f * fb.preprocessor.keep_parity.astype(np.float64)
+                    c1_f = c1_all[sub_idx]
+                    ga_l, _, ga_s, _ = fb.track_a_model.predict_mirrored_net_edge(
+                        X_f,
+                        X_f_ref,
+                        horizon=eval_h,
+                        tp_mult=fb.barrier.tp_mult,
+                        sl_mult=fb.barrier.sl_mult,
+                        cost_long=c1_f,
+                        cost_short=c1_f,
+                    )
+                    sig_f = apply_symmetric_double_gate(ga_l, ga_s, tau_abs=fb.tau_abs_a, tau_diff=fb.tau_diff_a).signal
+                    raw_sig[sub_idx] = sig_f
+                    fkey = str(fw.get("val_year") if fw.get("val_year") is not None else f"fold_{fw.get('fold_id')}")
+                    oof_audit_stats["oof_bars_scored"] += int(sub_idx.size)
+                    oof_audit_stats["oof_bars_by_fold"][fkey] = oof_audit_stats["oof_bars_by_fold"].get(fkey, 0) + int(sub_idx.size)
+                oof_audit_stats["oof_bars_skipped_outside_val_folds"] += int(np.sum(~matched_any))
+                if not bool(np.any(matched_any)):
+                    continue
+            else:
+                X_e = bundle.preprocessor.transform(ff.values[idx_e])
+                X_e_ref = X_e * bundle.preprocessor.keep_parity.astype(np.float64)
+                c1_e = c1_all[idx_e]
+                ga_l, _, ga_s, _ = bundle.track_a_model.predict_mirrored_net_edge(
+                    X_e,
+                    X_e_ref,
+                    horizon=eval_h,
+                    tp_mult=bundle.barrier.tp_mult,
+                    sl_mult=bundle.barrier.sl_mult,
+                    cost_long=c1_e,
+                    cost_short=c1_e,
+                )
+                sig_e = apply_symmetric_double_gate(ga_l, ga_s, tau_abs=bundle.tau_abs_a, tau_diff=bundle.tau_diff_a).signal
+                raw_sig[idx_e] = sig_e
 
             exec_sig = np.zeros(ser_c.n, dtype=np.int8)
             long_ok = (raw_sig == 1) & lo.order_filled & lo.fillable_by_h[eval_h]
@@ -598,7 +669,7 @@ def run_contract_execution_audit(
 
         by_sym_audit[code] = {"segments_evaluated": sym_segs_ok, "first_trigger_trades": sym_trades}
 
-    cl_win_sec = max(int(TF_SECONDS[tf]), 2 * int(TF_SECONDS[tf]))
+    cl_win_sec = max(int(TF_SECONDS[tf]) * 4, 3600)
     scorecard = _summarize_trade_events(events_primary, cluster_window_sec=cl_win_sec)
     exp_ret: float | None = None
     wr_decay: float | None = None
@@ -613,7 +684,9 @@ def run_contract_execution_audit(
         pass_retention = bool(exp_ret >= 0.75)
 
     return {
-        "schema": "self_learner_v5_8_5_contract_execution_audit",
+        "schema": "self_learner_v5_8_6_contract_execution_audit" if use_oof_fold_bundles else "self_learner_v5_8_5_contract_execution_audit",
+        "evaluation_mode": oof_audit_stats["evaluation_mode"],
+        "oof_fold_audit": oof_audit_stats,
         "timeframe": tf,
         "barrier": asdict(bundle.barrier),
         "entry_mode": bundle.entry_mode,
@@ -753,10 +826,7 @@ def run_etf_t1_long_transfer_probe(
     if not allow_2025_2026:
         ev_end_ts = min(ev_end_ts, DESIGN_2025_START_TS)
     if data_cutoff and str(data_cutoff).strip():
-        cut_ts = _parse_date_wall_end_excl(str(data_cutoff)[:10]) if len(str(data_cutoff).strip()) == 10 else int(
-            dt.datetime.fromisoformat(str(data_cutoff).strip()).replace(tzinfo=dt.timezone.utc).timestamp()
-        )
-        ev_end_ts = min(ev_end_ts, cut_ts)
+        ev_end_ts = min(ev_end_ts, _parse_domestic_cutoff_close_ts(data_cutoff))
 
     tf = str(bundle.timeframe)
     eval_h = int(bundle.eval_horizon)
@@ -904,7 +974,7 @@ def run_etf_t1_long_transfer_probe(
             "t1_locked_same_day_barrier_touches": t1_blocked_same_day_hits,
         }
 
-    cl_win_sec = max(int(TF_SECONDS[tf]), 2 * int(TF_SECONDS[tf]))
+    cl_win_sec = max(int(TF_SECONDS[tf]) * 4, 3600)
     scorecard = _summarize_trade_events(events, cluster_window_sec=cl_win_sec)
     return {
         "schema": "self_learner_v5_8_5_etf_t1_long_probe",

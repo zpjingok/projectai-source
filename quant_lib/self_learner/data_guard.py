@@ -1716,15 +1716,10 @@ def load_tq_archive_series(
     first_ev = int(eval_idx[0])
     last_ev = int(eval_idx[-1])
     if wb > 0:
-        if allow_2026:
-            # Step B warms strictly from late 2025 (ZERO pre-2025 access!)
-            pre_idx = np.where(
-                (raw_o_ts >= DESIGN_2025_START_TS)
-                & (raw_o_ts < win_start_ts)
-                & (raw_c_ts <= int(raw_o_ts[first_ev]))
-            )[0]
-        else:
-            pre_idx = np.where((raw_o_ts < win_start_ts) & (raw_c_ts <= int(raw_o_ts[first_ev])))[0]
+        # Read-only historical warmup prefix strictly preceding first eval bar (`ew_mask = False`, zero signals).
+        # Under Split v2, Step B (`allow_2026=True`) borrows up to `wb` pre-2026 historical bars so slow TFs
+        # (`240m/120m`) on day-only symbols (`IF/IC/T`, ~243 bars/yr) stay 100% warmed for `MA600` on 2026-01-04.
+        pre_idx = np.where((raw_o_ts < win_start_ts) & (raw_c_ts <= int(raw_o_ts[first_ev])))[0]
         pre_idx = pre_idx[-wb:]
     else:
         pre_idx = np.empty(0, dtype=np.int64)
@@ -1756,8 +1751,8 @@ def load_tq_archive_series(
         raise DataBoundaryViolation(f"Bar close_ts={int(c_ts_sl[-1])} leaked past upper lock ({win_end_ts})!")
     if (not allow_2026) and int(c_ts_sl[-1]) > DESIGN_2026_START_TS:
         raise DataBoundaryViolation("2026 bar close leaked past Step A lock!")
-    if allow_2026 and int(o_ts_sl[0]) < DESIGN_2025_START_TS:
-        raise DataBoundaryViolation("Pre-2025 bar leaked into Step B warmup!")
+    if allow_2026 and int(o_ts_sl[pre_idx.size]) < DESIGN_2026_START_TS:
+        raise DataBoundaryViolation("Pre-2026 bar leaked into Step B eval_window_mask!")
     if allow_2026 and int(c_ts_sl[-1]) > DESIGN_2027_START_TS:
         raise DataBoundaryViolation("Post-2026 bar close leaked past Step B 2027 upper lock!")
     if not np.any(ew_mask):

@@ -694,8 +694,41 @@ def compute_prob_calibration_and_brier(
 
 
 # ---------------------------------------------------------------------------
-# Synchronized Calendar-Block Bootstrap & White's Reality Check (v5.8.1)
+# Synchronized Trading-Day Block Bootstrap, Studentized WRC & Hansen SPA (v5.8.6)
 # ---------------------------------------------------------------------------
+
+_DOMESTIC_CODE_PREFIXES: tuple[str, ...] = ("SHFE.", "DCE.", "CZCE.", "INE.", "GFEX.", "CFFEX.")
+_MT4_KNOWN_SYMBOLS: frozenset[str] = frozenset({"XAUUSD", "OILUSD", "USDCNH"})
+DOMESTIC_TRADING_DAY_SHIFT_SEC: int = -4 * 3600  # 04:00 Shanghai dead zone: Fri night 00:00-02:30 -> Fri (0 Sat micro-days)
+MT4_SERVER_DAY_SHIFT_SEC: int = -1               # MT4 NY+7 server time (00:00 = NY 17:00 rollover): Fri 20:00->Sat 00:00 H4 -> Fri
+
+
+def infer_trading_day_shift_seconds(
+    codes: Sequence[str],
+    *,
+    is_mt4_pool: bool | None = None,
+) -> int:
+    """Return trading-day timestamp shift `delta_sec` used in `(close_ts + delta_sec) // 86400` (v5.8.6).
+
+    - Domestic futures (Shanghai wall-clock epoch): `-4 * 3600` (cuts at 04:00 market dead zone so
+      Friday night 00:00-02:30 closes join Friday's trading day with 0 dropped trades & 0 Sat micro-days).
+    - MT4 broker-server-time SQLite (`XAUUSD/OILUSD/USDCNH`, NY+7 server clock where 00:00 == NY 17:00
+      rollover): `-1` (so Friday's 20:00->00:00 H4 bar closing at exact Sat 00:00 joins Friday, while
+      rare US/EU DST-gap Sun 23:xx bars are folded by the zero-drop micro-day merger; note `+3*3600`
+      would erroneously push Fri 21:00-23:59 server bars into 200 fake Saturday micro-days!).
+    - Generic synthetic codes: `0` (backward-compatible calendar day).
+    """
+    if is_mt4_pool is True:
+        return MT4_SERVER_DAY_SHIFT_SEC
+    if is_mt4_pool is False:
+        return DOMESTIC_TRADING_DAY_SHIFT_SEC
+    up = [str(c).strip().upper() for c in codes]
+    if any(c in _MT4_KNOWN_SYMBOLS for c in up):
+        return MT4_SERVER_DAY_SHIFT_SEC
+    if any(c.startswith(_DOMESTIC_CODE_PREFIXES) for c in up):
+        return DOMESTIC_TRADING_DAY_SHIFT_SEC
+    return 0
+
 
 def synchronized_calendar_block_bootstrap(
     exec_sig_by_code: dict[str, np.ndarray],
@@ -707,18 +740,25 @@ def synchronized_calendar_block_bootstrap(
     block_days: int = 10,
     n_boot: int = 1000,
     seed: int = 20261205,
+    day_shift_seconds: int | None = None,
 ) -> dict[str, Any]:
-    """Cross-symbol synchronized calendar-block bootstrap preserving shared macro shocks (v5.8.1).
+    """Cross-symbol synchronized trading-day block bootstrap preserving shared macro shocks (v5.8.6).
 
-    Resamples atomic calendar blocks (default 10 days) simultaneously across ALL symbols so
-    contemporaneous macro bursts stay intact in every bootstrap draw.
+    Resamples atomic calendar blocks (default 10 trading-aligned days) simultaneously across ALL
+    symbols so contemporaneous macro bursts and Friday night sessions stay intact in every draw.
     """
-    blk_sec = max(1, int(block_days)) * 86400
+    blk_days_i = max(1, int(block_days))
+    codes_sorted = sorted(elig_by_code.keys())
+    shift_sec = (
+        int(day_shift_seconds)
+        if day_shift_seconds is not None
+        else infer_trading_day_shift_seconds(codes_sorted)
+    )
     ret_sum_by_blk: dict[int, float] = {}
     trd_cnt_by_blk: dict[int, int] = {}
     opp_cnt_by_blk: dict[int, int] = {}
 
-    for c in sorted(elig_by_code.keys()):
+    for c in codes_sorted:
         elig = np.asarray(elig_by_code[c], dtype=bool)
         if not np.any(elig):
             continue
@@ -728,7 +768,7 @@ def synchronized_calendar_block_bootstrap(
         rs = np.asarray(short_net_1t_by_code[c], dtype=np.float64)
 
         e_idx = np.where(elig)[0]
-        e_blks = ts[e_idx] // blk_sec
+        e_blks = ((ts[e_idx] + shift_sec) // 86400) // blk_days_i
         u_b, cnt_b = np.unique(e_blks, return_counts=True)
         for bid, cnt in zip(u_b.tolist(), cnt_b.tolist()):
             opp_cnt_by_blk[bid] = opp_cnt_by_blk.get(bid, 0) + int(cnt)
@@ -742,7 +782,7 @@ def synchronized_calendar_block_bootstrap(
             fin = np.isfinite(rets)
             a_idx = a_idx[fin]
             rets = rets[fin]
-            a_blks = ts[a_idx] // blk_sec
+            a_blks = ((ts[a_idx] + shift_sec) // 86400) // blk_days_i
             for bid, rv in zip(a_blks.tolist(), rets.tolist()):
                 ret_sum_by_blk[bid] = ret_sum_by_blk.get(bid, 0.0) + float(rv)
                 trd_cnt_by_blk[bid] = trd_cnt_by_blk.get(bid, 0) + 1
@@ -754,6 +794,7 @@ def synchronized_calendar_block_bootstrap(
             "valid": False,
             "n_blocks": 0,
             "block_days": int(block_days),
+            "day_shift_seconds": int(shift_sec),
             "observed_per_trade_net_1t": 0.0,
             "per_trade_ci95_low": None,
             "per_trade_ci95_high": None,
@@ -788,6 +829,7 @@ def synchronized_calendar_block_bootstrap(
         "valid": bool(n_blks >= 2 and trd_means.size > 0),
         "n_blocks": n_blks,
         "block_days": int(block_days),
+        "day_shift_seconds": int(shift_sec),
         "n_boot": int(n_boot),
         "observed_per_trade_net_1t": float(obs_trd),
         "per_trade_ci95_low": float(np.quantile(trd_means, 0.025)) if trd_means.size > 0 else None,
@@ -804,13 +846,17 @@ def white_reality_check_stationary_bootstrap(
     trial_daily_excess_matrix: np.ndarray,
     *,
     avg_block_len: float = 5.0,
-    n_boot: int = 1000,
+    n_boot: int = 2000,
     seed: int = 20261205,
 ) -> dict[str, Any]:
-    """White's Reality Check via Politis-Romano Stationary Bootstrap over `M` trials x `T` days (v5.8.1).
+    """Studentized White's Reality Check & Hansen (2005) SPA via Politis-Romano Stationary Bootstrap (v5.8.6).
 
-    Corrects cross-configuration data snooping (picking the best among `M` tried configs) while
-    preserving serial dependence and cross-configuration correlation across shared calendar days.
+    Studentizes each trial `k` by its stationary-bootstrap standard error `se_boot[k]` (preserving
+    serial correlation & neutralizing cross-trial trigger-rate variance mismatch), and reports:
+      1) `studentized_wrc_p_value` (primary `wrc_p_value`): conservative least-favorable zero-centered bound
+      2) `hansen_spa_p_value`: Hansen (2005) consistent threshold recentering (`obs_means < -se_boot * sqrt(2*ln(ln(T)))`)
+         preventing deeply negative dead-end trials from inflating the null critical threshold
+      3) `raw_wrc_p_value`: legacy unstudentized `max_k mean(r_k)` retained for backward-compatible auditing.
     """
     mat = np.asarray(trial_daily_excess_matrix, dtype=np.float64)
     if mat.ndim != 2 or mat.shape[0] == 0 or mat.shape[1] < 5:
@@ -820,53 +866,107 @@ def white_reality_check_stationary_bootstrap(
             "n_days": int(mat.shape[1]) if mat.ndim == 2 else 0,
             "best_trial_idx": None,
             "best_trial_mean": None,
+            "best_trial_studentized_t": None,
+            "best_trial_se_boot": None,
             "naive_best_t_stat": None,
             "null_max_mean": None,
             "null_max_q95": None,
+            "null_max_t_mean": None,
+            "null_max_t_q95": None,
+            "hansen_spa_null_max_t_q95": None,
+            "hansen_spa_n_excluded_deep_negative": None,
             "wrc_p_value": None,
+            "studentized_wrc_p_value": None,
+            "hansen_spa_p_value": None,
+            "raw_wrc_p_value": None,
+            "raw_best_trial_idx": None,
+            "raw_best_trial_mean": None,
+            "per_trial_studentized_t": [],
+            "per_trial_means": [],
+            "per_trial_se_boot": [],
         }
 
     mat = np.where(np.isfinite(mat), mat, 0.0)
     m_trials, t_days = mat.shape
+    n_b = max(1, int(n_boot))
     obs_means = np.mean(mat, axis=1)
-    best_idx = int(np.argmax(obs_means))
-    obs_max = float(obs_means[best_idx])
-    best_std = float(np.std(mat[best_idx], ddof=1)) if t_days > 1 else 0.0
-    naive_t = float(obs_max / (best_std / np.sqrt(float(t_days)))) if best_std > EPS else 0.0
 
-    centered = mat - obs_means[:, None]
     p_restart = 1.0 / max(1.0, float(avg_block_len))
     rng = np.random.default_rng(seed)
-    null_max = np.empty(int(n_boot), dtype=np.float64)
+    boot_raw = np.empty((m_trials, n_b), dtype=np.float64)
+    pos = np.arange(t_days, dtype=np.int64)
 
-    for b in range(int(n_boot)):
-        idx_b = np.empty(t_days, dtype=np.int64)
-        cur = int(rng.integers(0, t_days))
-        idx_b[0] = cur
-        restarts = rng.random(t_days - 1) < p_restart
-        jumps = rng.integers(0, t_days, size=t_days - 1)
-        for j in range(1, t_days):
-            if restarts[j - 1]:
-                cur = int(jumps[j - 1])
-            else:
-                cur = (cur + 1) % t_days
-            idx_b[j] = cur
-        boot_means = np.mean(centered[:, idx_b], axis=1)
-        null_max[b] = float(np.max(boot_means))
+    for b in range(n_b):
+        starts = np.empty(t_days, dtype=np.int64)
+        starts[0] = 1
+        starts[1:] = (rng.random(t_days - 1) < p_restart).astype(np.int64)
+        run_start_pos = np.maximum.accumulate(np.where(starts == 1, pos, 0))
+        rand_vals = rng.integers(0, t_days, size=t_days)
+        idx_b = (rand_vals[run_start_pos] + (pos - run_start_pos)) % t_days
+        boot_raw[:, b] = np.mean(mat[:, idx_b], axis=1)
 
-    wrc_p = float(1 + np.sum(null_max >= obs_max)) / float(1 + int(n_boot))
+    boot_zero_centered = boot_raw - obs_means[:, None]
+    raw_se = np.std(boot_zero_centered, axis=1, ddof=1) if n_b > 1 else np.zeros(m_trials, dtype=np.float64)
+    se_boot = np.where(raw_se > EPS, raw_se, EPS)
+    t_obs = obs_means / se_boot
+
+    # 1) Studentized WRC (Conservative Least-Favorable Zero-Centered Upper Bound)
+    # Break exact floating-point studentized-t ties (e.g., proportional series) by higher observed mean.
+    stud_best_idx = int(max(range(m_trials), key=lambda k: (round(float(t_obs[k]), 10), float(obs_means[k]))))
+    obs_max_t = float(t_obs[stud_best_idx])
+    obs_best_mean = float(obs_means[stud_best_idx])
+    best_std_iid = float(np.std(mat[stud_best_idx], ddof=1)) if t_days > 1 else 0.0
+    naive_t = float(obs_best_mean / (best_std_iid / np.sqrt(float(t_days)))) if best_std_iid > EPS else 0.0
+
+    null_t_wrc = boot_zero_centered / se_boot[:, None]
+    null_max_t_wrc = np.max(null_t_wrc, axis=0)
+    studentized_wrc_p = float(1 + np.sum(null_max_t_wrc >= obs_max_t)) / float(1 + n_b)
+
+    # 2) Hansen (2005) Consistent SPA (threshold recentering excluding deeply negative trials)
+    log_log_t = float(np.log(max(float(np.log(max(t_days, 3))), 1.0001)))
+    a_n = float(np.sqrt(2.0 * max(log_log_t, 0.0)))
+    keep_centered = obs_means >= (-se_boot * a_n)
+    boot_spa = boot_raw - np.where(keep_centered, obs_means, 0.0)[:, None]
+    null_t_spa = boot_spa / se_boot[:, None]
+    null_max_t_spa = np.maximum(0.0, np.max(null_t_spa, axis=0))
+    if obs_max_t <= 0.0:
+        hansen_spa_p = 1.0
+    else:
+        hansen_spa_p = float(1 + np.sum(null_max_t_spa >= obs_max_t)) / float(1 + n_b)
+
+    # 3) Legacy unstudentized Raw WRC (backward compatibility & before/after audit)
+    raw_best_idx = int(np.argmax(obs_means))
+    raw_obs_max = float(obs_means[raw_best_idx])
+    raw_null_max = np.max(boot_zero_centered, axis=0)
+    raw_wrc_p = float(1 + np.sum(raw_null_max >= raw_obs_max)) / float(1 + n_b)
+
     return {
         "valid": True,
         "n_trials": int(m_trials),
         "n_days": int(t_days),
         "avg_block_len": float(avg_block_len),
-        "n_boot": int(n_boot),
-        "best_trial_idx": best_idx,
-        "best_trial_mean": obs_max,
+        "n_boot": int(n_b),
+        "best_trial_idx": stud_best_idx,
+        "best_trial_mean": obs_best_mean,
+        "best_trial_studentized_t": obs_max_t,
+        "best_trial_se_boot": float(se_boot[stud_best_idx]),
         "naive_best_t_stat": naive_t,
-        "null_max_mean": float(np.mean(null_max)),
-        "null_max_q95": float(np.quantile(null_max, 0.95)),
-        "wrc_p_value": wrc_p,
+        "null_max_mean": float(np.mean(raw_null_max)),
+        "null_max_q95": float(np.quantile(raw_null_max, 0.95)),
+        "null_max_t_mean": float(np.mean(null_max_t_wrc)),
+        "null_max_t_q95": float(np.quantile(null_max_t_wrc, 0.95)),
+        "hansen_spa_null_max_t_q95": float(np.quantile(null_max_t_spa, 0.95)),
+        "hansen_spa_threshold_a_n": a_n,
+        "hansen_spa_n_excluded_deep_negative": int(np.sum(~keep_centered)),
+        "wrc_p_value": studentized_wrc_p,
+        "studentized_wrc_p_value": studentized_wrc_p,
+        "hansen_spa_p_value": hansen_spa_p,
+        "raw_wrc_p_value": raw_wrc_p,
+        "raw_best_trial_idx": raw_best_idx,
+        "raw_best_trial_mean": raw_obs_max,
+        "per_trial_studentized_t": [float(x) for x in t_obs.tolist()],
+        "per_trial_means": [float(x) for x in obs_means.tolist()],
+        "per_trial_se_boot": [float(x) for x in se_boot.tolist()],
     }
 
 

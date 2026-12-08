@@ -1,4 +1,4 @@
-"""Self-Learning Quant Research Engine (v5.8.5 Architecture — Read-Only `tq-pro-archive` Bridge & Split v2 Balance).
+"""Self-Learning Quant Research Engine (v5.8.6 Architecture — Trading-Day WRC/Hansen SPA, Matched-Coverage MA60 & OOF Contract Audit).
 
 Strict design invariants:
 - Pure OHLC causal inputs, log-price geometry scaled by slow robust log volatility.
@@ -8,8 +8,11 @@ Strict design invariants:
   strictly inside `series.eval_window_mask` (zero pre-eval leakage).
 - Read-only `tq-pro-archive` Parquet bridge (`load_tq_archive_series`): UTC s/ns -> Shanghai wall-clock
   `+28800s`, exact `session_bars` close timestamps preserved, 37-instrument specs, fold-causal two-level
-  panel balance weights (`w_corr * w_len(c, year)`), zero-stitching specific-contract replay audit, and
-  A-share ETF `T+1` long-only cross-asset probe.
+  panel balance weights (`w_corr * w_len(c, year)`), zero-stitching specific-contract replay audit
+  (with strict per-fold OOF bundle replay `oof_fold_windows` / `oof_fold_bundles`), and A-share ETF `T+1` probe.
+- v5.8.6 Statistical Calibration: trading-day dead-zone bucketing + zero-drop micro-day merge (eliminates
+  domestic Saturday 00:00-02:30 and MT4 rollover micro-days with 0 dropped trades), Studentized WRC +
+  Hansen (2005) consistent SPA (`n_boot=2000`), and fold-causal matched-coverage `vs_ma60_matched` benchmark.
 - Default Step A training window stays locked at `2025` (Constitution Iron Rule 8) unless
   explicitly overridden via `train_start_year < 2025` + `allow_pre2025_train=True`; Step A
   ALWAYS hard-blocks `>= 2026-01-01`.
@@ -25,4 +28,4 @@ Strict design invariants:
 """
 from __future__ import annotations
 
-__version__ = "5.8.5"
+__version__ = "5.8.6"

@@ -98,6 +98,7 @@ from .stats_gate import (
     compute_prob_calibration_and_brier,
     compute_signal_metrics,
     evaluate_matched_volatility_stratification,
+    infer_trading_day_shift_seconds,
     summarize_cross_symbol_robustness,
     synchronized_calendar_block_bootstrap,
     synchronized_circular_shift_test,
@@ -153,6 +154,9 @@ class FrozenStepABundle:
     train_start_year: int = 2025
     train_end_year: int = 2025
     max_train_close_ts: int = 0
+    ma60_thr_matched: float | None = None
+    oof_fold_bundles: dict[int, Any] | None = None
+    oof_fold_windows: list[dict[str, Any]] | None = None
 
 
 def save_frozen_step_a_bundle(bundle: FrozenStepABundle, out_dir: Path, prefix: str = "frozen") -> Path:
@@ -425,6 +429,13 @@ def _fit_models_on_pool(
     tau_abs_a, tau_diff_a = calibrate_double_gate_thresholds(
         ga_l, ga_s, target_coverage=target_coverage, min_tau_abs=0.0
     )
+    # v5.8.6: Strictly fold-causal Track A train trigger rate for matched-coverage MA60 benchmark
+    tr_dec_a = apply_symmetric_double_gate(ga_l, ga_s, tau_abs=tau_abs_a, tau_diff=tau_diff_a)
+    cov_tr_a = (
+        float(np.clip(np.mean(tr_dec_a.signal != 0), 1e-4, 0.50))
+        if tr_dec_a.signal.size > 0
+        else float(target_coverage)
+    )
 
     # Track B: Mirrored shallow distilled tree fitted on GROSS returns; real target-market cost deducted at inference (v5.8.4 Patch 5)
     model_b = DistilledRuleTreeScorer(max_depth=3)
@@ -463,6 +474,11 @@ def _fit_models_on_pool(
     _ = ma60_col_idx
     fin_m60 = ma60_tr[np.isfinite(ma60_tr)]
     ma60_thr = float(np.quantile(np.abs(fin_m60), max(0.0, 1.0 - target_coverage))) if fin_m60.size > 0 else float("inf")
+    ma60_thr_matched = (
+        float(np.quantile(np.abs(fin_m60), max(0.0, 1.0 - cov_tr_a)))
+        if fin_m60.size > 0
+        else float("inf")
+    )
 
     return {
         "prep": prep,
@@ -478,6 +494,8 @@ def _fit_models_on_pool(
         "tau_abs_3c": tau_abs_3c,
         "tau_diff_3c": tau_diff_3c,
         "ma60_thr": ma60_thr,
+        "ma60_thr_matched": ma60_thr_matched,
+        "track_a_train_coverage": cov_tr_a,
     }
 
 
@@ -843,10 +861,12 @@ def _score_symbols_with_fitted(
     out_sig_b: dict[str, np.ndarray] = {}
     out_sig_3c: dict[str, np.ndarray] = {}
     out_sig_m60: dict[str, np.ndarray] = {}
+    out_sig_m60_matched: dict[str, np.ndarray] = {}
     out_raw_a: dict[str, np.ndarray] = {}
     out_raw_b: dict[str, np.ndarray] = {}
     out_raw_3c: dict[str, np.ndarray] = {}
     out_raw_m60: dict[str, np.ndarray] = {}
+    out_raw_m60_matched: dict[str, np.ndarray] = {}
     out_g_long_a: dict[str, np.ndarray] = {}
     out_g_short_a: dict[str, np.ndarray] = {}
     out_gross_long_a: dict[str, np.ndarray] = {}
@@ -866,6 +886,7 @@ def _score_symbols_with_fitted(
         raw_b = np.zeros(n, dtype=np.int8)
         raw_3c = np.zeros(n, dtype=np.int8)
         raw_m60 = np.zeros(n, dtype=np.int8)
+        raw_m60_matched = np.zeros(n, dtype=np.int8)
         g_long_a_arr = np.full(n, np.nan, dtype=np.float64)
         g_short_a_arr = np.full(n, np.nan, dtype=np.float64)
         gross_long_a_arr = np.full(n, np.nan, dtype=np.float64)
@@ -937,6 +958,10 @@ def _score_symbols_with_fitted(
             m60_v = ff.ma60_slope_8[m] if ff.ma60_slope_8 is not None else ff.values[m, ma60_col_idx]
             thr = fitted["ma60_thr"]
             raw_m60[m] = np.where(m60_v > thr, 1, np.where(m60_v < -thr, -1, 0)).astype(np.int8)
+            thr_m = fitted.get("ma60_thr_matched", thr)
+            if thr_m is None:
+                thr_m = thr
+            raw_m60_matched[m] = np.where(m60_v > thr_m, 1, np.where(m60_v < -thr_m, -1, 0)).astype(np.int8)
 
             v_pm[m] = vol_base.predict_move_prob(X_ev)
             qm_l, qae_l = q_layer.predict(X_ev)
@@ -947,10 +972,12 @@ def _score_symbols_with_fitted(
         out_raw_b[code] = raw_b
         out_raw_3c[code] = raw_3c
         out_raw_m60[code] = raw_m60
+        out_raw_m60_matched[code] = raw_m60_matched
         out_sig_a[code] = _filter_exec_signals(raw_a, lo, so)
         out_sig_b[code] = _filter_exec_signals(raw_b, lo, so)
         out_sig_3c[code] = _filter_exec_signals(raw_3c, lo, so)
         out_sig_m60[code] = _filter_exec_signals(raw_m60, lo, so)
+        out_sig_m60_matched[code] = _filter_exec_signals(raw_m60_matched, lo, so)
         out_g_long_a[code] = g_long_a_arr
         out_g_short_a[code] = g_short_a_arr
         out_gross_long_a[code] = gross_long_a_arr
@@ -968,10 +995,12 @@ def _score_symbols_with_fitted(
         "track_b": out_sig_b,
         "three_class": out_sig_3c,
         "ma60": out_sig_m60,
+        "ma60_matched": out_sig_m60_matched,
         "raw_track_a": out_raw_a,
         "raw_track_b": out_raw_b,
         "raw_three_class": out_raw_3c,
         "raw_ma60": out_raw_m60,
+        "raw_ma60_matched": out_raw_m60_matched,
         "g_long_a": out_g_long_a,
         "g_short_a": out_g_short_a,
         "gross_long_a": out_gross_long_a,
@@ -1158,6 +1187,7 @@ def run_step_a_2025_on_series_dict(
     train_start_year: int = 2025,
     train_end_year: int | None = None,
     panel_balance_mode: str = "none",
+    capture_oof_fold_bundles: bool = True,
 ) -> tuple[dict[str, Any], FrozenStepABundle]:
     """Run synchronized walk-forward Step A (default 2025; >= 2026 strictly excluded) and freeze bundle.
 
@@ -1318,6 +1348,7 @@ def run_step_a_2025_on_series_dict(
     oof_b = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_3c = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_m60 = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+    oof_m60_matched = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_elig = {c: np.zeros(series_by_code[c].n, dtype=bool) for c in codes}
     oof_pm_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
     oof_pm_s = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
@@ -1327,6 +1358,8 @@ def run_step_a_2025_on_series_dict(
     oof_vol_pmove: list[float] = []
     oof_q_edges: list[float] = []
     fold_reports: list[dict[str, Any]] = []
+    oof_fold_windows: list[dict[str, Any]] = []
+    oof_fold_bundles_by_year: dict[int, FrozenStepABundle] = {}
 
     def _collect_pool(masks: dict[str, np.ndarray]) -> tuple[Any, ...]:
         pw_by_code: dict[str, np.ndarray] | None = None
@@ -1399,6 +1432,7 @@ def run_step_a_2025_on_series_dict(
             oof_b[c][vm] = scored["track_b"][c][vm]
             oof_3c[c][vm] = scored["three_class"][c][vm]
             oof_m60[c][vm] = scored["ma60"][c][vm]
+            oof_m60_matched[c][vm] = scored["ma60_matched"][c][vm]
             oof_elig[c][vm] = True
             oof_pm_l[c][vm] = scored["p_move_long"][c][vm]
             oof_pm_s[c][vm] = scored["p_move_short"][c][vm]
@@ -1422,10 +1456,76 @@ def run_step_a_2025_on_series_dict(
             if np.any(sm != 0):
                 f_m60_rets.append(np.where(sm[sm != 0] == 1, lo_h[sm != 0], so_h[sm != 0]))
 
+        if capture_oof_fold_bundles:
+            tr_close_maxs = [int(series_by_code[c].close_ts[tr_masks[c]].max()) for c in codes if np.any(tr_masks[c])]
+            fold_max_tr_close = max(tr_close_maxs) if tr_close_maxs else int(fold.train_end_ts)
+            dt_v0 = dt.datetime.fromtimestamp(int(fold.val_start_ts), tz=dt.timezone.utc)
+            dt_v1 = dt.datetime.fromtimestamp(int(fold.val_end_ts), tz=dt.timezone.utc)
+            is_exact_cal_year = (
+                dt_v0.month == 1
+                and dt_v0.day == 1
+                and dt_v0.hour == 0
+                and dt_v1.year == dt_v0.year + 1
+                and dt_v1.month == 1
+                and dt_v1.day == 1
+                and dt_v1.hour == 0
+            )
+            val_year_opt = int(dt_v0.year) if is_exact_cal_year else None
+            fold_bnd = FrozenStepABundle(
+                schema="self_learner_v5_8_6_oof_fold_bundle",
+                timeframe=timeframe,
+                barrier=barrier,
+                include_families=tuple(include_families),
+                entry_mode=entry_mode,
+                eval_horizon=eval_horizon,
+                horizons=horizons,
+                target_coverage=target_coverage,
+                backend=backend,
+                codes=tuple(codes),
+                ref_feature_names=tuple(ref_names),
+                ref_parity=ref_parity,
+                ma60_col_idx=ma60_col_idx,
+                preprocessor=fitted["prep"],
+                track_a_model=fitted["model_a"],
+                track_b_model=fitted["model_b"],
+                three_class_model=fitted["model_3c"],
+                quantile_layer=fitted["q_layer"],
+                vol_move_baseline=fitted["vol_base"],
+                tau_abs_a=fitted["tau_abs_a"],
+                tau_diff_a=fitted["tau_diff_a"],
+                tau_abs_b=fitted["tau_abs_b"],
+                tau_diff_b=fitted["tau_diff_b"],
+                tau_abs_3c=fitted["tau_abs_3c"],
+                tau_diff_3c=fitted["tau_diff_3c"],
+                ma60_thr=fitted["ma60_thr"],
+                ma60_thr_matched=fitted["ma60_thr_matched"],
+                track_b_rules_text="",
+                data_cutoff=data_cutoff,
+                train_start_year=int(train_start_year),
+                train_end_year=(val_year_opt - 1) if val_year_opt is not None else int(eff_end_year),
+                max_train_close_ts=int(fold_max_tr_close),
+            )
+            oof_fold_windows.append(
+                {
+                    "fold_id": int(fold.fold_id),
+                    "val_year": val_year_opt,
+                    "val_start_ts": int(fold.val_start_ts),
+                    "val_end_ts": int(fold.val_end_ts),
+                    "train_end_ts": int(fold.train_end_ts),
+                    "max_train_close_ts": int(fold_max_tr_close),
+                    "bundle": fold_bnd,
+                }
+            )
+            if val_year_opt is not None:
+                oof_fold_bundles_by_year[val_year_opt] = fold_bnd
+
         fold_reports.append(
             {
                 "fold_id": fold.fold_id,
                 "n_kept_features": len(fitted["prep"].keep_names),
+                "track_a_train_coverage": float(fitted["track_a_train_coverage"]),
+                "ma60_thr_fixed10": float(fitted["ma60_thr"]),
+                "ma60_thr_matched": float(fitted["ma60_thr_matched"]),
                 "track_a_val_mean_1t": float(np.mean(np.concatenate(f_a_rets))) if f_a_rets else 0.0,
                 "track_b_val_mean_1t": float(np.mean(np.concatenate(f_b_rets))) if f_b_rets else 0.0,
                 "ma60_val_mean_1t": float(np.mean(np.concatenate(f_m60_rets))) if f_m60_rets else 0.0,
@@ -1449,10 +1549,15 @@ def run_step_a_2025_on_series_dict(
         oof_m60, oof_m60, series_by_code, feats_by_code, long_by_code, short_by_code, oof_elig,
         horizons=horizons, eval_horizon=eval_horizon, run_permutation=False,
     )
+    agg_m60_matched = _aggregate_evaluation_block(
+        oof_m60_matched, oof_m60_matched, series_by_code, feats_by_code, long_by_code, short_by_code, oof_elig,
+        horizons=horizons, eval_horizon=eval_horizon, run_permutation=False,
+    )
     prob_cal_oof = compute_prob_calibration_and_brier(
         oof_a, oof_pm_l, oof_pm_s, oof_pd_l, oof_pd_s, long_by_code, short_by_code, oof_elig,
         horizon=eval_horizon, vol_pred_pmove_by_code=oof_vpm_map,
     )
+    day_shift_sec = infer_trading_day_shift_seconds(codes, is_mt4_pool=is_mt4_pool)
     blk_boot_oof = synchronized_calendar_block_bootstrap(
         oof_a,
         {c: long_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes},
@@ -1461,9 +1566,18 @@ def run_step_a_2025_on_series_dict(
         oof_elig,
         block_days=10,
         n_boot=500,
+        day_shift_seconds=day_shift_sec,
     )
-    daily_net_a, daily_ex_m60 = _compute_daily_opportunity_net_series(
-        oof_a, oof_m60, long_by_code, short_by_code, series_by_code, oof_elig, eval_horizon=eval_horizon
+    daily_net_a, daily_ex_m60, daily_ex_m60_matched, daily_bucket_audit = _compute_daily_opportunity_series_v586(
+        oof_a,
+        oof_m60,
+        long_by_code,
+        short_by_code,
+        series_by_code,
+        oof_elig,
+        eval_horizon=eval_horizon,
+        m60_matched_sig_by_code=oof_m60_matched,
+        day_shift_seconds=day_shift_sec,
     )
     scorecard_oof, exec_sens_oof = _compute_dual_execution_scorecards(
         oof_raw_a,
@@ -1523,11 +1637,14 @@ def run_step_a_2025_on_series_dict(
         tau_abs_3c=full_fit["tau_abs_3c"],
         tau_diff_3c=full_fit["tau_diff_3c"],
         ma60_thr=full_fit["ma60_thr"],
+        ma60_thr_matched=full_fit["ma60_thr_matched"],
         track_b_rules_text=full_fit["model_b"].export_rules_text(preprocessor=full_fit["prep"]),
         data_cutoff=data_cutoff,
         train_start_year=int(train_start_year),
         train_end_year=int(eff_end_year),
         max_train_close_ts=int(max_ts - 1),
+        oof_fold_bundles=oof_fold_bundles_by_year if oof_fold_bundles_by_year else None,
+        oof_fold_windows=oof_fold_windows if oof_fold_windows else None,
     )
 
     report = {
@@ -1563,12 +1680,16 @@ def run_step_a_2025_on_series_dict(
         "track_b": agg_b,
         "three_class": agg_3c,
         "ma60_baseline": agg_m60,
+        "ma60_matched_baseline": agg_m60_matched,
         "probability_calibration": prob_cal_oof,
         "candidate_scorecard": scorecard_oof,
         "execution_sensitivity": exec_sens_oof,
         "calendar_block_bootstrap": blk_boot_oof,
+        "daily_bucketing_audit": daily_bucket_audit,
         "daily_net_1t_by_day": daily_net_a,
         "daily_excess_vs_ma60_by_day": daily_ex_m60,
+        "daily_excess_vs_ma60_fixed10_by_day": daily_ex_m60,
+        "daily_excess_vs_ma60_matched_by_day": daily_ex_m60_matched,
         "frozen_kept_features": list(bundle.preprocessor.keep_names),
         "track_b_rules_text": bundle.track_b_rules_text,
     }
@@ -2289,7 +2410,7 @@ def run_step_b_2026_on_series_dict(
     }
 
 
-def _compute_daily_opportunity_net_series(
+def _compute_daily_opportunity_series_v586(
     exec_sig_by_code: dict[str, np.ndarray],
     m60_sig_by_code: dict[str, np.ndarray],
     long_by_code: dict[str, Any],
@@ -2299,37 +2420,55 @@ def _compute_daily_opportunity_net_series(
     *,
     eval_horizon: int,
     active_days_mask_by_code: dict[str, np.ndarray] | None = None,
-) -> tuple[dict[str, float], dict[str, float]]:
-    """Compute aligned daily opportunity-weighted Track A net return and excess vs MA60 (v5.8.2).
+    m60_matched_sig_by_code: dict[str, np.ndarray] | None = None,
+    day_shift_seconds: int | None = None,
+    merge_micro_days: bool = True,
+) -> tuple[dict[str, float], dict[str, float], dict[str, float], dict[str, Any]]:
+    """Compute trading-day aligned opportunity-weighted Track A net return and excess vs MA60 (v5.8.6).
 
-    When `active_days_mask_by_code` is provided (e.g. full OOF validation window for sparse event
-    cohorts such as `pullback_reclaim`), EVERY active OOF calendar day is emitted explicitly
-    (with `0.0` when zero opportunities occur that day) to preserve calendar spacing for
-    Politis-Romano stationary bootstrap without cross-trial missing-day distortions.
+    v5.8.6 statistical calibration:
+    1) Buckets bars into market trading days via `(close_ts + day_shift_seconds) // 86400`:
+       - Domestic futures: `-4 * 3600` (Shanghai 04:00 dead zone; Fri night 00:00-02:30 joins Friday, 0 Sat micro-days)
+       - MT4 NY+7 broker server time: `-1` (Fri 20:00->Sat 00:00 H4 joins Friday, 0 Sat micro-days)
+    2) Zero-drop micro-day fallback merge: any active day whose total opportunity count is below
+       `max(3, 0.10 * median_daily_opp)` merges its numerator AND denominator into the nearest
+       preceding active normal trading day (or next normal day if first), keeping 100% of trades.
+    3) Emits BOTH fixed-10% `daily_ex_fixed10` AND fold-causal matched-coverage `daily_ex_matched`.
     """
+    codes_sorted = sorted(elig_by_code.keys())
+    shift_sec = (
+        int(day_shift_seconds)
+        if day_shift_seconds is not None
+        else infer_trading_day_shift_seconds(codes_sorted)
+    )
+
     all_active_days: set[str] = set()
+    window_opp_by_day: dict[str, int] = {}
     if active_days_mask_by_code is not None:
         for c in sorted(active_days_mask_by_code.keys()):
             am = np.asarray(active_days_mask_by_code[c], dtype=bool)
             if not np.any(am):
                 continue
-            day_ids_a = np.unique(series_by_code[c].close_ts[am] // 86400)
-            for did in day_ids_a.tolist():
-                all_active_days.add(
-                    dt.datetime.fromtimestamp(int(did) * 86400, tz=dt.timezone.utc).strftime("%Y-%m-%d")
-                )
+            dids_a = (series_by_code[c].close_ts[am] + shift_sec) // 86400
+            u_d, c_d = np.unique(dids_a, return_counts=True)
+            for did, cnt in zip(u_d.tolist(), c_d.tolist()):
+                dk = dt.datetime.fromtimestamp(int(did) * 86400, tz=dt.timezone.utc).strftime("%Y-%m-%d")
+                all_active_days.add(dk)
+                window_opp_by_day[dk] = window_opp_by_day.get(dk, 0) + int(cnt)
 
     opp_by_day: dict[str, int] = {}
     sum_a_by_day: dict[str, float] = {}
     sum_m_by_day: dict[str, float] = {}
+    sum_mm_by_day: dict[str, float] = {}
 
-    for c in sorted(elig_by_code.keys()):
+    for c in codes_sorted:
         elig = np.asarray(elig_by_code[c], dtype=bool)
         if not np.any(elig):
             continue
         ts = series_by_code[c].close_ts
         sa = exec_sig_by_code[c]
         sm = m60_sig_by_code[c]
+        smm = m60_matched_sig_by_code[c] if (m60_matched_sig_by_code is not None and c in m60_matched_sig_by_code) else sm
         lo_c, so_c = long_by_code[c], short_by_code[c]
         uns_l_map = getattr(lo_c, "unsettled_at_cutoff_by_h", None)
         uns_s_map = getattr(so_c, "unsettled_at_cutoff_by_h", None)
@@ -2347,7 +2486,7 @@ def _compute_daily_opportunity_net_series(
             rs = rs_base
 
         e_idx = np.where(elig)[0]
-        day_ids = ts[e_idx] // 86400
+        day_ids = (ts[e_idx] + shift_sec) // 86400
         for ii, did in zip(e_idx.tolist(), day_ids.tolist()):
             d_key = dt.datetime.fromtimestamp(int(did) * 86400, tz=dt.timezone.utc).strftime("%Y-%m-%d")
             all_active_days.add(d_key)
@@ -2360,21 +2499,98 @@ def _compute_daily_opportunity_net_series(
                 mv = float(rl[ii] if sm[ii] == 1 else rs[ii])
                 if np.isfinite(mv):
                     sum_m_by_day[d_key] = sum_m_by_day.get(d_key, 0.0) + mv
+            if smm[ii] != 0:
+                mmv = float(rl[ii] if smm[ii] == 1 else rs[ii])
+                if np.isfinite(mmv):
+                    sum_mm_by_day[d_key] = sum_mm_by_day.get(d_key, 0.0) + mmv
+
+    n_days_before_merge = len(all_active_days)
+    total_opp_before = sum(opp_by_day.values())
+    merged_micro_days: list[str] = []
+
+    if merge_micro_days and len(all_active_days) >= 2:
+        activity_map = window_opp_by_day if (active_days_mask_by_code is not None and window_opp_by_day) else opp_by_day
+        pos_counts = [cnt for cnt in activity_map.values() if cnt > 0]
+        if len(pos_counts) >= 2:
+            med_opp = float(np.median(pos_counts))
+            micro_thr = max(3.0, 0.10 * med_opp)
+            days_sorted = sorted(all_active_days)
+            normal_days = [d for d in days_sorted if activity_map.get(d, 0) >= micro_thr]
+            if normal_days:
+                import bisect
+
+                for d in days_sorted:
+                    act_cnt = activity_map.get(d, 0)
+                    if act_cnt < micro_thr:
+                        pos_i = bisect.bisect_left(normal_days, d)
+                        target_d = normal_days[pos_i - 1] if pos_i > 0 else normal_days[0]
+                        if d in opp_by_day:
+                            opp_by_day[target_d] = opp_by_day.get(target_d, 0) + opp_by_day.pop(d)
+                        if d in sum_a_by_day:
+                            sum_a_by_day[target_d] = sum_a_by_day.get(target_d, 0.0) + sum_a_by_day.pop(d)
+                        if d in sum_m_by_day:
+                            sum_m_by_day[target_d] = sum_m_by_day.get(target_d, 0.0) + sum_m_by_day.pop(d)
+                        if d in sum_mm_by_day:
+                            sum_mm_by_day[target_d] = sum_mm_by_day.get(target_d, 0.0) + sum_mm_by_day.pop(d)
+                        all_active_days.discard(d)
+                        merged_micro_days.append(d)
 
     daily_a: dict[str, float] = {}
-    daily_ex: dict[str, float] = {}
+    daily_ex_f10: dict[str, float] = {}
+    daily_ex_matched: dict[str, float] = {}
     for d_key in sorted(all_active_days):
         n_opp_d = opp_by_day.get(d_key, 0)
         if n_opp_d <= 0:
             daily_a[d_key] = 0.0
-            daily_ex[d_key] = 0.0
+            daily_ex_f10[d_key] = 0.0
+            daily_ex_matched[d_key] = 0.0
         else:
             denom = float(n_opp_d)
             va = sum_a_by_day.get(d_key, 0.0) / denom
             vm = sum_m_by_day.get(d_key, 0.0) / denom
+            vmm = sum_mm_by_day.get(d_key, 0.0) / denom
             daily_a[d_key] = float(va)
-            daily_ex[d_key] = float(va - vm)
-    return daily_a, daily_ex
+            daily_ex_f10[d_key] = float(va - vm)
+            daily_ex_matched[d_key] = float(va - vmm)
+
+    day_audit = {
+        "day_shift_seconds": int(shift_sec),
+        "n_days_before_merge": int(n_days_before_merge),
+        "n_days_after_merge": int(len(daily_a)),
+        "n_micro_days_merged": int(len(merged_micro_days)),
+        "total_opportunities_preserved": int(sum(opp_by_day.values())),
+        "zero_opportunities_dropped": bool(sum(opp_by_day.values()) == total_opp_before),
+    }
+    return daily_a, daily_ex_f10, daily_ex_matched, day_audit
+
+
+def _compute_daily_opportunity_net_series(
+    exec_sig_by_code: dict[str, np.ndarray],
+    m60_sig_by_code: dict[str, np.ndarray],
+    long_by_code: dict[str, Any],
+    short_by_code: dict[str, Any],
+    series_by_code: dict[str, OHLCVSeries],
+    elig_by_code: dict[str, np.ndarray],
+    *,
+    eval_horizon: int,
+    active_days_mask_by_code: dict[str, np.ndarray] | None = None,
+    day_shift_seconds: int | None = None,
+    merge_micro_days: bool = True,
+) -> tuple[dict[str, float], dict[str, float]]:
+    """Backward-compatible 2-tuple wrapper over `_compute_daily_opportunity_series_v586`."""
+    daily_a, daily_ex_f10, _, _ = _compute_daily_opportunity_series_v586(
+        exec_sig_by_code,
+        m60_sig_by_code,
+        long_by_code,
+        short_by_code,
+        series_by_code,
+        elig_by_code,
+        eval_horizon=eval_horizon,
+        active_days_mask_by_code=active_days_mask_by_code,
+        day_shift_seconds=day_shift_seconds,
+        merge_micro_days=merge_micro_days,
+    )
+    return daily_a, daily_ex_f10
 
 
 def _validate_step_a_pool_and_bounds(
@@ -2634,6 +2850,7 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
 
         oof_a = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
         oof_m60 = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+        oof_m60_matched = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
         oof_elig = {c: np.zeros(series_by_code[c].n, dtype=bool) for c in codes}
         oof_val_window = {c: np.zeros(series_by_code[c].n, dtype=bool) for c in codes}
         oof_pm_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
@@ -2690,6 +2907,7 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
                     continue
                 oof_a[c][vm] = scored["track_a"][c][vm]
                 oof_m60[c][vm] = scored["ma60"][c][vm]
+                oof_m60_matched[c][vm] = scored["ma60_matched"][c][vm]
                 oof_elig[c][vm] = True
                 oof_pm_l[c][vm] = scored["p_move_long"][c][vm]
                 oof_pm_s[c][vm] = scored["p_move_short"][c][vm]
@@ -2705,6 +2923,7 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
             oof_a, oof_pm_l, oof_pm_s, oof_pd_l, oof_pd_s, long_by_code, short_by_code, oof_elig,
             horizon=eval_horizon, vol_pred_pmove_by_code=oof_vpm_map,
         )
+        day_shift_sec_f = infer_trading_day_shift_seconds(codes, is_mt4_pool=is_mt4_pool)
         blk_boot = synchronized_calendar_block_bootstrap(
             oof_a,
             {c: long_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes},
@@ -2713,8 +2932,9 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
             oof_elig,
             block_days=10,
             n_boot=500,
+            day_shift_seconds=day_shift_sec_f,
         )
-        daily_a, daily_ex = _compute_daily_opportunity_net_series(
+        daily_a, daily_ex, daily_ex_matched, day_audit_f = _compute_daily_opportunity_series_v586(
             oof_a,
             oof_m60,
             long_by_code,
@@ -2723,6 +2943,8 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
             oof_elig,
             eval_horizon=eval_horizon,
             active_days_mask_by_code=oof_val_window,
+            m60_matched_sig_by_code=oof_m60_matched,
+            day_shift_seconds=day_shift_sec_f,
         )
         stage_reports[stage_name] = {
             "n_features": len(ref_names),
@@ -2731,8 +2953,11 @@ def run_pullback_fsm_nested_ablation_on_series_dict(
             "track_a": agg_a,
             "probability_calibration": prob_cal,
             "calendar_block_bootstrap": blk_boot,
+            "daily_bucketing_audit": day_audit_f,
             "daily_net_1t_by_day": daily_a,
             "daily_excess_vs_ma60_by_day": daily_ex,
+            "daily_excess_vs_ma60_fixed10_by_day": daily_ex,
+            "daily_excess_vs_ma60_matched_by_day": daily_ex_matched,
         }
 
     def _diff_opt(a: float | None, b: float | None) -> float | None:
@@ -2848,6 +3073,7 @@ def run_loso_walk_forward_on_series_dict(
     oof_b = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_3c = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_m60 = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
+    oof_m60_matched = {c: np.zeros(series_by_code[c].n, dtype=np.int8) for c in codes}
     oof_elig = {c: np.zeros(series_by_code[c].n, dtype=bool) for c in codes}
     oof_pm_l = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
     oof_pm_s = {c: np.full(series_by_code[c].n, np.nan, dtype=np.float64) for c in codes}
@@ -2908,6 +3134,7 @@ def run_loso_walk_forward_on_series_dict(
                 oof_b[c][vm] = scored["track_b"][c][vm]
                 oof_3c[c][vm] = scored["three_class"][c][vm]
                 oof_m60[c][vm] = scored["ma60"][c][vm]
+                oof_m60_matched[c][vm] = scored["ma60_matched"][c][vm]
                 oof_elig[c][vm] = True
                 oof_pm_l[c][vm] = scored["p_move_long"][c][vm]
                 oof_pm_s[c][vm] = scored["p_move_short"][c][vm]
@@ -2945,6 +3172,7 @@ def run_loso_walk_forward_on_series_dict(
         oof_a, oof_pm_l, oof_pm_s, oof_pd_l, oof_pd_s, long_by_code, short_by_code, oof_elig,
         horizon=eval_horizon, vol_pred_pmove_by_code=oof_vpm_map,
     )
+    day_shift_sec_l = infer_trading_day_shift_seconds(codes, is_mt4_pool=is_mt4_pool)
     blk_boot = synchronized_calendar_block_bootstrap(
         oof_a,
         {c: long_by_code[c].net_ret_1t_by_h[eval_horizon] for c in codes},
@@ -2953,9 +3181,18 @@ def run_loso_walk_forward_on_series_dict(
         oof_elig,
         block_days=block_days,
         n_boot=n_boot,
+        day_shift_seconds=day_shift_sec_l,
     )
-    daily_a, daily_ex = _compute_daily_opportunity_net_series(
-        oof_a, oof_m60, long_by_code, short_by_code, series_by_code, oof_elig, eval_horizon=eval_horizon
+    daily_a, daily_ex, daily_ex_matched, day_audit_l = _compute_daily_opportunity_series_v586(
+        oof_a,
+        oof_m60,
+        long_by_code,
+        short_by_code,
+        series_by_code,
+        oof_elig,
+        eval_horizon=eval_horizon,
+        m60_matched_sig_by_code=oof_m60_matched,
+        day_shift_seconds=day_shift_sec_l,
     )
     scorecard_loso, exec_sens_loso = _compute_dual_execution_scorecards(
         oof_raw_a,
@@ -2986,12 +3223,30 @@ def run_loso_walk_forward_on_series_dict(
                 rv = np.where(oof_a[c][act] == 1, rl, rs)
                 r_list.append(rv[np.isfinite(rv)])
         r_cat = np.concatenate(r_list) if r_list else np.empty(0, dtype=np.float64)
+        sc_sec = build_candidate_scorecard(
+            {c: oof_raw_a[c] for c in sec_codes},
+            {c: long_by_code[c] for c in sec_codes},
+            {c: short_by_code[c] for c in sec_codes},
+            {c: series_by_code[c] for c in sec_codes},
+            {c: oof_elig[c] for c in sec_codes},
+            horizon=eval_horizon,
+            entry_mode=entry_mode,
+            include_event_digest=False,
+            n_boot=200,
+        )
+        cw_sec = sc_sec.get("cluster_equal_weighted", {})
         per_sector_summary[sec] = {
             "symbols": sec_codes,
             "n_opportunities": n_opp_sec,
             "n_filled_trades": int(r_cat.size),
             "net_1t_per_filled_trade": float(np.mean(r_cat)) if r_cat.size > 0 else 0.0,
             "net_1t_per_opportunity": float(np.sum(r_cat)) / float(max(1, n_opp_sec)),
+            "n_matured_events": int(sc_sec.get("matured_filled_events", {}).get("n_matured_filled_events", 0)),
+            "n_clusters": int(cw_sec.get("n_clusters", 0)),
+            "cluster_net_win_rate_1t": cw_sec.get("cluster_net_win_rate_1t"),
+            "cluster_expectancy_net_1t_sigma": cw_sec.get("cluster_expectancy_net_1t_sigma"),
+            "cluster_expectancy_net_2t_sigma": cw_sec.get("cluster_expectancy_net_2t_sigma"),
+            "cluster_ex_top5pct_expectancy_1t_sigma": cw_sec.get("cluster_ex_top5pct_expectancy_1t_sigma"),
         }
 
     return {
@@ -3020,8 +3275,11 @@ def run_loso_walk_forward_on_series_dict(
         "candidate_scorecard": scorecard_loso,
         "execution_sensitivity": exec_sens_loso,
         "calendar_block_bootstrap": blk_boot,
+        "daily_bucketing_audit": day_audit_l,
         "daily_net_1t_by_day": daily_a,
         "daily_excess_vs_ma60_by_day": daily_ex,
+        "daily_excess_vs_ma60_fixed10_by_day": daily_ex,
+        "daily_excess_vs_ma60_matched_by_day": daily_ex_matched,
     }
 
 
@@ -3104,8 +3362,10 @@ def append_experiment_trial_ledger(
         "oof_delta_bs_move_vs_base": pc_ov.get("delta_bs_move_vs_base"),
         "oof_bs_dir_given_move": pc_ov.get("bs_dir_given_move"),
         "oof_delta_bs_dir_vs_base": pc_ov.get("delta_bs_dir_vs_base"),
+        "daily_bucketing_audit": report.get("daily_bucketing_audit"),
         "daily_net_1t_by_day": report.get("daily_net_1t_by_day", {}),
         "daily_excess_vs_ma60_by_day": report.get("daily_excess_vs_ma60_by_day", {}),
+        "daily_excess_vs_ma60_matched_by_day": report.get("daily_excess_vs_ma60_matched_by_day"),
     }
     with lp.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -3123,19 +3383,26 @@ def _evaluate_homogeneous_wrc_group(
         {
             d
             for e in entries
-            for d in list(e.get("daily_net_1t_by_day", {}).keys()) + list(e.get("daily_excess_vs_ma60_by_day", {}).keys())
+            for d in list(e.get("daily_net_1t_by_day", {}).keys())
+            + list(e.get("daily_excess_vs_ma60_by_day", {}).keys())
+            + list((e.get("daily_excess_vs_ma60_matched_by_day") or {}).keys())
         }
     )
     m = len(entries)
     t = len(all_days)
     mat_zero = np.zeros((m, t), dtype=np.float64)
     mat_ma60 = np.zeros((m, t), dtype=np.float64)
+    has_all_matched = all(isinstance(e.get("daily_excess_vs_ma60_matched_by_day"), dict) for e in entries)
+    mat_ma60_matched = np.zeros((m, t), dtype=np.float64) if has_all_matched else None
     for r_i, e in enumerate(entries):
         dz = e.get("daily_net_1t_by_day", {})
         dm = e.get("daily_excess_vs_ma60_by_day", {})
+        dmm = e.get("daily_excess_vs_ma60_matched_by_day") or {}
         for c_i, d_key in enumerate(all_days):
             mat_zero[r_i, c_i] = float(dz.get(d_key, 0.0))
             mat_ma60[r_i, c_i] = float(dm.get(d_key, 0.0))
+            if mat_ma60_matched is not None:
+                mat_ma60_matched[r_i, c_i] = float(dmm.get(d_key, 0.0))
 
     wrc_zero = white_reality_check_stationary_bootstrap(
         mat_zero, avg_block_len=avg_block_len, n_boot=n_boot, seed=seed
@@ -3143,20 +3410,43 @@ def _evaluate_homogeneous_wrc_group(
     wrc_ma60 = white_reality_check_stationary_bootstrap(
         mat_ma60, avg_block_len=avg_block_len, n_boot=n_boot, seed=seed + 1
     )
+    if mat_ma60_matched is not None:
+        wrc_ma60_matched = white_reality_check_stationary_bootstrap(
+            mat_ma60_matched, avg_block_len=avg_block_len, n_boot=n_boot, seed=seed + 2
+        )
+    else:
+        wrc_ma60_matched = {
+            "valid": False,
+            "reason": "missing_daily_excess_vs_ma60_matched_by_day_on_some_entries",
+            "n_trials": m,
+            "n_days": t,
+            "best_trial_idx": None,
+            "wrc_p_value": None,
+            "studentized_wrc_p_value": None,
+            "hansen_spa_p_value": None,
+            "raw_wrc_p_value": None,
+        }
     b0 = wrc_zero.get("best_trial_idx")
     bm = wrc_ma60.get("best_trial_idx")
+    bmm = wrc_ma60_matched.get("best_trial_idx")
+    trial_labels = [str(e.get("label") or "") for e in entries]
     return {
         "valid": bool(wrc_zero.get("valid")),
         "n_trials": m,
         "n_days": t,
+        "trial_labels": trial_labels,
         "opportunity_domain": entries[0].get("opportunity_domain"),
         "wrc_cohort": entries[0].get("wrc_cohort"),
         "best_vs_zero_config_sha256": entries[b0]["config_sha256"] if b0 is not None else None,
         "best_vs_zero_label": entries[b0]["label"] if b0 is not None else None,
         "best_vs_ma60_config_sha256": entries[bm]["config_sha256"] if bm is not None else None,
         "best_vs_ma60_label": entries[bm]["label"] if bm is not None else None,
+        "best_vs_ma60_matched_config_sha256": entries[bmm]["config_sha256"] if bmm is not None else None,
+        "best_vs_ma60_matched_label": entries[bmm]["label"] if bmm is not None else None,
         "vs_zero": wrc_zero,
         "vs_ma60": wrc_ma60,
+        "vs_ma60_fixed10": wrc_ma60,
+        "vs_ma60_matched": wrc_ma60_matched,
     }
 
 
@@ -3165,7 +3455,7 @@ def evaluate_trial_ledger_wrc(
     *,
     cohort_key: str | None = None,
     avg_block_len: float = 5.0,
-    n_boot: int = 1000,
+    n_boot: int = 2000,
     seed: int = 20261205,
 ) -> dict[str, Any]:
     """Read `experiment_trial_ledger.jsonl` and run cohort-isolated White's Reality Check (v5.8.2).
@@ -3389,7 +3679,7 @@ def _make_tq_archive_subbar_provider(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.8.5 CLI")
+    parser = argparse.ArgumentParser(description="Self-Learning Quant Engine v5.8.6 CLI")
     parser.add_argument(
         "--mode",
         choices=(
@@ -3457,6 +3747,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Optional Step A index report JSON for contract_audit retention/decay comparison",
     )
     parser.add_argument(
+        "--use-oof-folds",
+        action="store_true",
+        help="Use per-fold strictly out-of-sample OOF bundles stored inside FrozenStepABundle during contract_audit (v5.8.6)",
+    )
+    parser.add_argument(
         "--train-start-year",
         type=int,
         default=2025,
@@ -3506,6 +3801,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--allow-mt4-2026",
         action="store_true",
         help="Explicit opt-in to unlock MT4 C4+C5 (2026+) final vault (ALSO requires verified --frozen-manifest)",
+    )
+    parser.add_argument(
+        "--allow-2025-oot",
+        action="store_true",
+        help="Explicit opt-in to unlock authorized domestic 2025 OOT bridge exam (strictly <= 2025-12-31; NEVER unlocks 2026)",
     )
     parser.add_argument(
         "--allow-h1-warmup",
@@ -3810,8 +4110,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                                 "data_cutoff": rep_f["data_cutoff"],
                                 "track_a": st_rep["track_a"],
                                 "probability_calibration": st_rep["probability_calibration"],
+                                "daily_bucketing_audit": st_rep.get("daily_bucketing_audit"),
                                 "daily_net_1t_by_day": st_rep["daily_net_1t_by_day"],
                                 "daily_excess_vs_ma60_by_day": st_rep["daily_excess_vs_ma60_by_day"],
+                                "daily_excess_vs_ma60_matched_by_day": st_rep.get("daily_excess_vs_ma60_matched_by_day"),
                             }
                             append_experiment_trial_ledger(
                                 ledger_path,
@@ -4360,16 +4662,24 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.eval_symbols
             else None
         )
+        eff_ca_end = args.eval_end_date or "2024-12-31"
+        if args.allow_2025_oot and (not args.allow_mt4_2026):
+            if str(eff_ca_end)[:10] > "2025-12-31" or _parse_cutoff_close_ts(args.data_cutoff, is_shanghai_wall_clock=True) > DESIGN_2026_START_TS:
+                raise DataBoundaryViolation(
+                    f"--allow-2025-oot strictly locks <= 2025-12-31 and NEVER unlocks 2026 vault "
+                    f"(got eval_end_date={eff_ca_end}, data_cutoff={args.data_cutoff})!"
+                )
         rep_ca = run_contract_execution_audit(
             bundle,
             archive_root,
             symbols=syms_opt,
             eval_start_date=args.eval_start_date or "2016-01-01",
-            eval_end_date=args.eval_end_date or "2024-12-31",
+            eval_end_date=eff_ca_end,
             data_cutoff=args.data_cutoff,
-            allow_2025_2026=bool(args.allow_mt4_2026),
+            allow_2025_2026=bool(args.allow_mt4_2026 or args.allow_2025_oot),
             index_reference_cluster_exp_1t=ref_exp,
             index_reference_cluster_wr_1t=ref_wr,
+            use_oof_fold_bundles=bool(args.use_oof_folds),
         )
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -4387,14 +4697,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.eval_symbols
             else list(ARCHIVE_BROAD_ETFS_6)
         )
+        eff_etf_end = args.eval_end_date or "2024-12-31"
+        if args.allow_2025_oot and (not args.allow_mt4_2026):
+            if str(eff_etf_end)[:10] > "2025-12-31" or _parse_cutoff_close_ts(args.data_cutoff, is_shanghai_wall_clock=True) > DESIGN_2026_START_TS:
+                raise DataBoundaryViolation(
+                    f"--allow-2025-oot strictly locks <= 2025-12-31 and NEVER unlocks 2026 vault "
+                    f"(got eval_end_date={eff_etf_end}, data_cutoff={args.data_cutoff})!"
+                )
         rep_etf = run_etf_t1_long_transfer_probe(
             bundle,
             archive_root,
             etf_symbols=etf_list,
             eval_start_date=args.eval_start_date or "2018-01-01",
-            eval_end_date=args.eval_end_date or "2024-12-31",
+            eval_end_date=eff_etf_end,
             data_cutoff=args.data_cutoff,
-            allow_2025_2026=bool(args.allow_mt4_2026),
+            allow_2025_2026=bool(args.allow_mt4_2026 or args.allow_2025_oot),
         )
         out_dir = Path(args.out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)

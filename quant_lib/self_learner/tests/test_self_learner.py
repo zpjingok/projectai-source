@@ -171,6 +171,7 @@ from quant_lib.self_learner.models import (
 from quant_lib.self_learner.pipeline import (
     _build_decision_elig_mask,
     _compute_daily_opportunity_net_series,
+    _compute_daily_opportunity_series_v586,
     _compute_symmetric_quintile_monotonicity,
     _parse_cutoff_close_ts,
     _score_symbols_with_fitted,
@@ -191,6 +192,7 @@ from quant_lib.self_learner.stats_gate import (
     build_candidate_scorecard,
     compute_prob_calibration_and_brier,
     evaluate_matched_volatility_stratification,
+    infer_trading_day_shift_seconds,
     summarize_cross_symbol_robustness,
     synchronized_calendar_block_bootstrap,
     synchronized_circular_shift_test,
@@ -4533,6 +4535,280 @@ class TestSelfLearnerV56Final(unittest.TestCase):
                 warmup_bars=700, allow_h1_warmup=True,
             )
             self.assertEqual(int(np.sum(~ser_cap.eval_window_mask)), 600)
+
+    def test_44_v586_trading_day_shift_and_micro_day_zero_drop_merge(self) -> None:
+        """[v5.8.6]: Domestic -4h dead-zone eliminates Saturday micro-days; MT4 -1s + zero-drop micro-day merge preserves 100% opps."""
+        # 1) Domestic futures: Friday 09:00..15:00 + Friday night 21:00..Sat 02:30 -> ALL merge into Friday (0 Sat days!)
+        spec_au = InstrumentCostSpec("SHFE.au", "au", tick=0.02, sector="Precious_Metals", fee_intraday_ticks=0.5, fee_overnight_ticks=1.0)
+        # 2024-03-01 is Friday; 2024-03-02 01:00 & 02:30 are Friday night session bars
+        ts_fri_open = np.array([
+            _wts(2024, 3, 1, 9, 0), _wts(2024, 3, 1, 10, 0), _wts(2024, 3, 1, 11, 0),
+            _wts(2024, 3, 1, 13, 0), _wts(2024, 3, 1, 14, 0), _wts(2024, 3, 1, 21, 0),
+            _wts(2024, 3, 1, 22, 0), _wts(2024, 3, 1, 23, 0),
+            _wts(2024, 3, 2, 0, 0), _wts(2024, 3, 2, 1, 30),  # close_ts = Sat 01:00 and Sat 02:30!
+        ], dtype=np.int64)
+        n_d = ts_fri_open.size
+        c_ts_fri = ts_fri_open + 3600
+        ser_au = build_ohlc_series_from_arrays(
+            "KQ.i@SHFE.au", "60m", ts_fri_open,
+            np.full(n_d, 500.0), np.full(n_d, 501.0), np.full(n_d, 499.0), np.full(n_d, 500.0),
+            spec_au, close_ts=c_ts_fri, is_24x7=False,
+        )
+        sig_au = np.zeros(n_d, dtype=np.int8)
+        sig_au[-1] = 1  # Single trade on Sat 02:30 bar!
+
+        class _MockOut:
+            def __init__(self, r: np.ndarray) -> None:
+                self.net_ret_1t_by_h = {8: r}
+                self.unsettled_at_cutoff_by_h = None
+                self.unsettled_mtm_net_1t_by_h = None
+
+        r_l = np.zeros(n_d, dtype=np.float64)
+        r_l[-1] = -1.0  # -1σ stop-out on Fri night 02:30 close
+        elig_d = np.ones(n_d, dtype=bool)
+        d_a, _, _, aud_d = _compute_daily_opportunity_series_v586(
+            {"SHFE.au": sig_au}, {"SHFE.au": np.zeros(n_d, dtype=np.int8)},
+            {"SHFE.au": _MockOut(r_l)}, {"SHFE.au": _MockOut(np.zeros(n_d))},
+            {"SHFE.au": ser_au}, {"SHFE.au": elig_d}, eval_horizon=8,
+        )
+        self.assertEqual(aud_d["day_shift_seconds"], -4 * 3600)
+        self.assertEqual(list(d_a.keys()), ["2024-03-01"])  # ZERO Saturday 2024-03-02 key!
+        self.assertAlmostEqual(d_a["2024-03-01"], -1.0 / 10.0, places=12)  # NOT amplified to -1.0/2!
+        self.assertTrue(aud_d["zero_opportunities_dropped"])
+        self.assertEqual(aud_d["total_opportunities_preserved"], 10)
+
+        # 2) MT4 NY+7 broker server time + micro-day zero-drop fallback merge
+        self.assertEqual(infer_trading_day_shift_seconds(["XAUUSD", "OILUSD"]), -1)
+        spec_xau = InstrumentCostSpec("XAUUSD", "XAUUSD", tick=0.10, sector="MT4_Metal", fee_intraday_ticks=1.0, fee_overnight_ticks=1.0)
+        # 5 normal days (20 bars each) + 1 sparse Sunday DST micro-day (2 bars with +1.0σ trade)
+        ts_mt4_list = []
+        r_mt4_list = []
+        sig_mt4_list = []
+        for d_off in range(5):
+            day_base = _wts(2024, 3, 4 + d_off, 0, 0)  # Mon..Fri
+            for h_i in range(20):
+                ts_mt4_list.append(day_base + h_i * 3600)
+                r_mt4_list.append(0.0)
+                sig_mt4_list.append(0)
+        # Add Fri 20:00 -> Sat 00:00 H4-style bar closing at exact Sat 00:00 (must stay on Fri!)
+        ts_mt4_list.append(_wts(2024, 3, 8, 23, 0))
+        r_mt4_list.append(0.0)
+        sig_mt4_list.append(0)
+        # Add Sun 2024-03-10 22:00, 23:00 (2 micro-day bars < 0.10 * 20 -> MUST merge into Friday, 0 dropped!)
+        ts_mt4_list.extend([_wts(2024, 3, 10, 22, 0), _wts(2024, 3, 10, 23, 0)])
+        r_mt4_list.extend([0.0, 2.3])
+        sig_mt4_list.extend([0, 1])
+        ts_mt4 = np.array(ts_mt4_list, dtype=np.int64)
+        n_m = ts_mt4.size
+        ser_xau = build_ohlc_series_from_arrays(
+            "XAUUSD", "60m", ts_mt4,
+            np.full(n_m, 2100.0), np.full(n_m, 2105.0), np.full(n_m, 2095.0), np.full(n_m, 2100.0),
+            spec_xau, close_ts=ts_mt4 + 3600, is_24x7=True, has_price_limits=False,
+        )
+        d_m, _, _, aud_m = _compute_daily_opportunity_series_v586(
+            {"XAUUSD": np.array(sig_mt4_list, dtype=np.int8)},
+            {"XAUUSD": np.zeros(n_m, dtype=np.int8)},
+            {"XAUUSD": _MockOut(np.array(r_mt4_list, dtype=np.float64))},
+            {"XAUUSD": _MockOut(np.zeros(n_m, dtype=np.float64))},
+            {"XAUUSD": ser_xau}, {"XAUUSD": np.ones(n_m, dtype=bool)}, eval_horizon=8,
+        )
+        self.assertEqual(aud_m["n_micro_days_merged"], 1)
+        self.assertTrue(aud_m["zero_opportunities_dropped"])
+        self.assertEqual(aud_m["total_opportunities_preserved"], n_m)
+        self.assertNotIn("2024-03-09", d_m)  # Sat 00:00 close stayed on Fri 2024-03-08!
+        self.assertNotIn("2024-03-10", d_m)  # Sun micro-day merged cleanly into Fri 2024-03-08!
+        self.assertAlmostEqual(d_m["2024-03-08"], 2.3 / 23.0, places=12)
+
+    def test_45_v586_studentized_wrc_hansen_spa_and_matched_ma60(self) -> None:
+        """[v5.8.6]: Studentized WRC neutralizes cross-trial variance; Hansen SPA excludes deep negatives; vs_ma60_matched is fold-causal."""
+        rng = np.random.default_rng(58601)
+        t_days = 400
+        # Trial 0: low-variance high-SNR sniper (mean +0.0022, sd 0.010 -> t ~ +4.4)
+        # Trial 1: high-variance noisy trial (mean +0.0025, sd 0.120 -> t ~ +0.4, larger raw mean!)
+        # Trial 2..4: deeply negative dead-end trials (mean -0.015, sd 0.020 -> t ~ -15)
+        mat = np.zeros((5, t_days), dtype=np.float64)
+        mat[0] = rng.normal(0.0022, 0.010, size=t_days)
+        mat[1] = rng.normal(0.0025, 0.120, size=t_days)
+        for k in (2, 3, 4):
+            mat[k] = rng.normal(-0.0150, 0.020, size=t_days)
+        # Ensure Trial 1 has slightly higher raw mean than Trial 0 so raw WRC picks wrong trial
+        mat[1] += (float(np.mean(mat[0])) + 0.0010 - float(np.mean(mat[1])))
+
+        res = white_reality_check_stationary_bootstrap(mat, avg_block_len=5.0, n_boot=1000, seed=58602)
+        self.assertTrue(res["valid"])
+        self.assertEqual(res["raw_best_trial_idx"], 1)           # Raw unstudentized picks noisy Trial 1
+        self.assertEqual(res["best_trial_idx"], 0)               # Studentized picks genuine sniper Trial 0!
+        self.assertGreater(res["raw_wrc_p_value"], 0.15)         # Raw WRC drowned by high-variance Trial 1
+        self.assertLess(res["studentized_wrc_p_value"], 0.01)    # Studentized WRC cleanly detects Trial 0!
+        self.assertLessEqual(res["hansen_spa_p_value"], res["studentized_wrc_p_value"])
+        self.assertGreaterEqual(res["hansen_spa_n_excluded_deep_negative"], 3)
+        self.assertEqual(len(res["per_trial_studentized_t"]), 5)
+
+        # End-to-end matched-coverage MA60 + ledger WRC check (n=1900 so MA600 warms before fold 0 train end)
+        s_tr = {
+            "DCE.p": _make_synthetic_series(n=1900, tf="60m", code="DCE.p", seed=58610, start_ts=_wts(2024, 1, 2, 9, 0), drift=0.0012),
+            "INE.sc": _make_synthetic_series(n=1900, tf="60m", code="INE.sc", seed=58611, start_ts=_wts(2024, 1, 2, 9, 0), drift=0.0012),
+        }
+        rep, bnd = run_step_a_2025_on_series_dict(
+            s_tr, timeframe="60m", include_families=("A", "B", "C"), backend="hgb",
+            train_start_year=2024, train_end_year=2024, n_folds=2, target_coverage=0.10,
+        )
+        self.assertIn("daily_excess_vs_ma60_matched_by_day", rep)
+        self.assertIn("daily_bucketing_audit", rep)
+        self.assertTrue(rep["daily_bucketing_audit"]["zero_opportunities_dropped"])
+        self.assertIsNotNone(bnd.ma60_thr_matched)
+        self.assertIsNotNone(bnd.oof_fold_windows)
+        self.assertGreaterEqual(len(bnd.oof_fold_windows), 1)
+        for fr in rep["fold_reports"]:
+            self.assertIn("track_a_train_coverage", fr)
+            self.assertIn("ma60_thr_matched", fr)
+
+        with tempfile.TemporaryDirectory() as td:
+            lp = Path(td) / "v586_ledger.jsonl"
+            append_experiment_trial_ledger(lp, rep, validation_scheme="standard", label="t_v586")
+            wrc = evaluate_trial_ledger_wrc(lp, avg_block_len=5.0, n_boot=300, seed=58603)
+            self.assertTrue(wrc["valid"])
+            self.assertTrue(wrc["vs_zero"]["valid"])
+            self.assertTrue(wrc["vs_ma60_fixed10"]["valid"])
+            self.assertTrue(wrc["vs_ma60_matched"]["valid"])
+            self.assertEqual(wrc["best_vs_ma60_matched_label"], "t_v586")
+
+    def test_46_v586_strict_oof_fold_contract_audit_and_loso_cluster_summary(self) -> None:
+        """[v5.8.6]: Strict OOF fold-bundle contract audit skips train-only years, blocks leakage, & LOSO emits per-sector clusters."""
+        import pandas as pd
+
+        # 1) Build synthetic domestic series (n=2200 so MA600 warms well before fold 0 & fold 1)
+        s_tr = {
+            "CZCE.OI": _make_synthetic_series(n=2200, tf="60m", code="CZCE.OI", sector="Oils_Agri", seed=58620, start_ts=_wts(2023, 1, 3, 9, 0), drift=0.0008),
+            "INE.sc": _make_synthetic_series(n=2200, tf="60m", code="INE.sc", sector="Energy_Chem", seed=58621, start_ts=_wts(2023, 1, 3, 9, 0), drift=0.0008),
+        }
+        rep, bundle = run_step_a_2025_on_series_dict(
+            s_tr, timeframe="60m", include_families=("A", "B", "C"), backend="hgb",
+            train_start_year=2023, train_end_year=2024, n_folds=2, target_coverage=0.35,
+        )
+        self.assertIsNotNone(bundle.oof_fold_windows)
+        self.assertEqual(len(bundle.oof_fold_windows), 2)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            # Write synthetic index + contract spanning full 2023-2024 range
+            idx_dir = root / "session_bars" / "futures_index" / "CZCE_OI"
+            idx_dir.mkdir(parents=True)
+            ser_oi = s_tr["CZCE.OI"]
+            df_idx = pd.DataFrame({
+                "open_ts": ser_oi.open_ts - SHANGHAI_UTC_OFFSET_SEC,
+                "close_ts": ser_oi.close_ts - SHANGHAI_UTC_OFFSET_SEC,
+                "open": ser_oi.open, "high": ser_oi.high, "low": ser_oi.low, "close": ser_oi.close,
+            })
+            df_idx.to_parquet(idx_dir / "60m.parquet", index=False)
+
+            c_dir = root / "raw_tq" / "futures_contracts" / "CZCE_OI" / "CZCE_OI2405"
+            c_dir.mkdir(parents=True)
+            df_c = pd.DataFrame({
+                "datetime": (ser_oi.open_ts - SHANGHAI_UTC_OFFSET_SEC) * 10**9,
+                "open": ser_oi.open, "high": ser_oi.high, "low": ser_oi.low, "close": ser_oi.close,
+            })
+            df_c.to_parquet(c_dir / "60m.parquet", index=False)
+
+            cq_dir = root / "manifests" / "cont_quotes"
+            cq_dir.mkdir(parents=True)
+            # Single residency spanning early train window + validation fold windows
+            cq_rows = [
+                {"date": (dt.date(2023, 1, 3) + dt.timedelta(days=k)).isoformat() + "T00:00:00", "KQ.m@CZCE.OI": "CZCE.OI2405"}
+                for k in range(420)
+            ]
+            (cq_dir / "CZCE_OI.json").write_text(json.dumps(cq_rows), encoding="utf-8")
+
+            res_oof = run_contract_execution_audit(
+                bundle, root, symbols=["CZCE.OI"], eval_start_date="2023-01-01", eval_end_date="2024-12-31",
+                use_oof_fold_bundles=True,
+            )
+            self.assertEqual(res_oof["evaluation_mode"], "strict_oof_fold_bundles")
+            self.assertGreater(res_oof["oof_fold_audit"]["oof_bars_scored"], 0)
+            self.assertGreater(res_oof["oof_fold_audit"]["oof_bars_skipped_outside_val_folds"], 0)
+
+            # Leakage guard: tampering a fold bundle's max_train_close_ts into its own validation window MUST raise!
+            bad_bundle = type(bundle)(**bundle.__dict__)
+            bad_fb = type(bundle)(**{**bundle.oof_fold_windows[0]["bundle"].__dict__, "max_train_close_ts": int(bundle.oof_fold_windows[0]["val_end_ts"])})
+            bad_bundle.oof_fold_windows = [{**bundle.oof_fold_windows[0], "bundle": bad_fb}] + list(bundle.oof_fold_windows[1:])
+            with self.assertRaises(DataBoundaryViolation):
+                run_contract_execution_audit(
+                    bad_bundle, root, symbols=["CZCE.OI"], eval_start_date="2023-01-01", eval_end_date="2024-12-31",
+                    use_oof_fold_bundles=True,
+                )
+
+        # 2) LOSO-WF emits per-sector cluster scorecard fields
+        loso_rep = run_loso_walk_forward_on_series_dict(
+            s_tr, timeframe="60m", include_families=("A", "B"), backend="hgb",
+            train_start_year=2023, train_end_year=2024, n_folds=2, target_coverage=0.25, n_boot=100,
+        )
+        self.assertIn("daily_excess_vs_ma60_matched_by_day", loso_rep)
+        for sec, row in loso_rep["per_sector_loso_summary"].items():
+            self.assertIn("n_clusters", row)
+            self.assertIn("cluster_net_win_rate_1t", row)
+            self.assertIn("cluster_expectancy_net_1t_sigma", row)
+            self.assertIn("cluster_expectancy_net_2t_sigma", row)
+
+    def test_47_v586_allow_2025_oot_cli_alias_blocks_2026(self) -> None:
+        """[v5.8.6]: CLI `--allow-2025-oot` unlocks authorized <=2025-12-31 contract_audit while strictly blocking 2026."""
+        import pandas as pd
+        from quant_lib.self_learner.pipeline import main as cli_main
+
+        s_tr = {
+            "CZCE.OI": _make_synthetic_series(n=1000, tf="60m", code="CZCE.OI", sector="Oils_Agri", seed=58630, start_ts=_wts(2024, 1, 2, 9, 0)),
+            "INE.sc": _make_synthetic_series(n=1000, tf="60m", code="INE.sc", sector="Energy_Chem", seed=58631, start_ts=_wts(2024, 1, 2, 9, 0)),
+        }
+        _, bundle = run_step_a_2025_on_series_dict(
+            s_tr, timeframe="60m", include_families=("A", "B"), backend="hgb",
+            train_start_year=2024, train_end_year=2024, n_folds=2, target_coverage=0.25,
+        )
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            mpath = save_frozen_step_a_bundle(bundle, root / "frozen", prefix="b2024")
+            idx_dir = root / "session_bars" / "futures_index" / "CZCE_OI"
+            idx_dir.mkdir(parents=True)
+            s_25 = _make_synthetic_series(n=950, tf="60m", code="CZCE.OI", sector="Oils_Agri", seed=58632, start_ts=_wts(2024, 11, 1, 9, 0))
+            pd.DataFrame({
+                "open_ts": s_25.open_ts - SHANGHAI_UTC_OFFSET_SEC,
+                "close_ts": s_25.close_ts - SHANGHAI_UTC_OFFSET_SEC,
+                "open": s_25.open, "high": s_25.high, "low": s_25.low, "close": s_25.close,
+            }).to_parquet(idx_dir / "60m.parquet", index=False)
+            c_dir = root / "raw_tq" / "futures_contracts" / "CZCE_OI" / "CZCE_OI2505"
+            c_dir.mkdir(parents=True)
+            pd.DataFrame({
+                "datetime": (s_25.open_ts - SHANGHAI_UTC_OFFSET_SEC) * 10**9,
+                "open": s_25.open, "high": s_25.high, "low": s_25.low, "close": s_25.close,
+            }).to_parquet(c_dir / "60m.parquet", index=False)
+            cq_dir = root / "manifests" / "cont_quotes"
+            cq_dir.mkdir(parents=True)
+            cq_rows = [
+                {"date": (dt.date(2025, 1, 2) + dt.timedelta(days=k)).isoformat() + "T00:00:00", "KQ.m@CZCE.OI": "CZCE.OI2505"}
+                for k in range(30)
+            ]
+            (cq_dir / "CZCE_OI.json").write_text(json.dumps(cq_rows), encoding="utf-8")
+
+            # 1) `--allow-2025-oot` MUST reject any 2026 eval_end_date or 2026 data_cutoff!
+            with self.assertRaises(DataBoundaryViolation):
+                cli_main([
+                    "--mode", "contract_audit", "--frozen-manifest", str(mpath), "--tq-archive-dir", str(root),
+                    "--eval-symbols", "CZCE.OI", "--eval-start-date", "2025-01-01", "--eval-end-date", "2026-01-10",
+                    "--allow-2025-oot", "--data-cutoff", "2025-12-31 23:59:59", "--out-dir", str(root / "out_bad1"),
+                ])
+            with self.assertRaises(DataBoundaryViolation):
+                cli_main([
+                    "--mode", "contract_audit", "--frozen-manifest", str(mpath), "--tq-archive-dir", str(root),
+                    "--eval-symbols", "CZCE.OI", "--eval-start-date", "2025-01-01", "--eval-end-date", "2025-12-31",
+                    "--allow-2025-oot", "--data-cutoff", "2026-01-05 15:00:00", "--out-dir", str(root / "out_bad2"),
+                ])
+
+            # 2) `--allow-2025-oot` succeeds strictly on <= 2025-12-31!
+            rc = cli_main([
+                "--mode", "contract_audit", "--frozen-manifest", str(mpath), "--tq-archive-dir", str(root),
+                "--eval-symbols", "CZCE.OI", "--eval-start-date", "2025-01-01", "--eval-end-date", "2025-12-31",
+                "--allow-2025-oot", "--data-cutoff", "2025-12-31 23:59:59", "--out-dir", str(root / "out_ok"),
+            ])
+            self.assertEqual(rc, 0)
+            self.assertTrue((root / "out_ok" / "contract_audit_60m_sym_1_1_hgb.json").is_file())
 
 
 if __name__ == "__main__":
