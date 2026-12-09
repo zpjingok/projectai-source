@@ -829,3 +829,187 @@ def compute_wide_and_probes_22d(
         volume_oi_hook=volume_oi_hook,
     )
     return x18, p4, flags
+
+
+# ==============================================================================
+# SOP v3.1: Real-Time 32-Dimensional Causal Process Trajectory Engine (Contract B)
+# ==============================================================================
+
+TRAJECTORY_8_REL_OFFSETS: tuple[float, ...] = (
+    -1.00,
+    -0.75,
+    -0.54,
+    -0.38,
+    -0.23,
+    -0.125,
+    -0.0625,
+    0.0,
+)
+
+TRAJECTORY_4_CURVE_NAMES: tuple[str, ...] = (
+    "price_to_slow_atr",
+    "fm_gap_atr",
+    "ms_fan_thickness_atr",
+    "mid_slope_atr",
+)
+
+_TRAJ_WINDOW_MAP: dict[tuple[int, int, int], int] = {
+    (5, 10, 20): 32,
+    (10, 20, 35): 40,
+    (20, 35, 50): 48,
+    (35, 50, 60): 56,
+}
+
+_TRAJ_CURVE_WEIGHTS: np.ndarray = np.array([0.28, 0.28, 0.22, 0.22], dtype=np.float64)
+_TRAJ_TIME_WEIGHTS: np.ndarray = np.array(
+    [0.06, 0.08, 0.10, 0.12, 0.14, 0.15, 0.17, 0.18],
+    dtype=np.float64,
+)
+_TRAJ_DT_WEIGHTS: np.ndarray = np.array(
+    [0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.22],
+    dtype=np.float64,
+)
+
+
+def resolve_trajectory_window_bars(fms: tuple[int, int, int]) -> int:
+    """Resolve adaptive pre-anchor trajectory window `W` (bars) for any 3-line scale `(f, m, s)`."""
+    key = (int(fms[0]), int(fms[1]), int(fms[2]))
+    if key in _TRAJ_WINDOW_MAP:
+        return int(_TRAJ_WINDOW_MAP[key])
+    return int(np.clip(round(24.0 + 0.8 * float(key[1])), 24, 96))
+
+
+def compute_process_trajectory_32d(
+    cache: SeriesFeatureCache,
+    t_star: int,
+    sgn: int,
+    fms: tuple[int, int, int] = (10, 20, 35),
+    *,
+    volume_oi_hook: bool = False,
+) -> np.ndarray:
+    """Compute strictly-causal 32D pure-OHLC process trajectory `(4 curves x 8 offsets)` at `t_star`.
+
+    Invariants:
+    - Pure OHLC (`volume_oi_hook=True` raises `ValueError`).
+    - Strictly causal: reads ZERO bars with index `> t_star` (`t_star + 1` mutation delta == `0.0`).
+    - Exact affine mirror symmetry (`P' = K - P, sgn' = -sgn`) and positive scale invariance
+      (`P'' = alpha * P, alpha > 0`) to `< 1e-12`.
+    """
+    if volume_oi_hook:
+        raise ValueError("volume_oi_hook=True is forbidden in SOP v3.1 pure-OHLC trajectory engine.")
+    s_i = int(sgn)
+    if s_i not in (-1, 1):
+        raise ValueError(f"sgn must be +1 or -1, got {sgn}")
+    t = int(t_star)
+    if t < 0 or t >= cache.n:
+        raise IndexError(f"t_star={t} out of bounds for series length {cache.n}")
+
+    f_p, m_p, s_p = int(fms[0]), int(fms[1]), int(fms[2])
+    d = float(s_i)
+    w_bars = resolve_trajectory_window_bars((f_p, m_p, s_p))
+
+    atr14_arr = cache.atr14
+    a_t = float(atr14_arr[t])
+    if not np.isfinite(a_t) or a_t <= 0.0:
+        a_t = max(float(np.nanmedian(atr14_arr[: t + 1])), 1e-12)
+
+    c_rel = cache.c_rel
+    mf = cache.get_sma(f_p)
+    mm = cache.get_sma(m_p)
+    ms = cache.get_sma(s_p)
+
+    mat = np.empty((4, 8), dtype=np.float64)
+    for j, r in enumerate(TRAJECTORY_8_REL_OFFSETS):
+        k = max(0, min(t, t + int(round(r * float(w_bars)))))
+        k_prev3 = max(0, k - 3)
+        c_k = float(c_rel[k])
+        mf_k = float(mf[k])
+        mm_k = float(mm[k])
+        ms_k = float(ms[k])
+        mm_k3 = float(mm[k_prev3])
+
+        mat[0, j] = _clip_f(d * (c_k - ms_k) / a_t, -8.0, 8.0)
+        mat[1, j] = _clip_f(d * (mf_k - mm_k) / a_t, -8.0, 8.0)
+        mat[2, j] = _clip_f(d * (mm_k - ms_k) / a_t, -8.0, 8.0)
+        mat[3, j] = _clip_f(d * (mm_k - mm_k3) / (3.0 * a_t), -6.0, 6.0)
+
+    return mat.reshape(32)
+
+
+def summarize_trajectory_derivatives(traj_32: np.ndarray) -> dict[str, float]:
+    """Derive 3 continuous dimensionless summary metrics from a 32D process trajectory
+    for Stage-2 Watershed Analysis (Panel 3) and L2 First-Knife distillation."""
+    mat = np.asarray(traj_32, dtype=np.float64).reshape(4, 8)
+    price_to_slow = mat[0]
+    fm_gap = mat[1]
+    mid_slope = mat[3]
+
+    # 1. Fast-mid cohesion / hugging persistence over the 8-point trajectory (in (0, 1])
+    cohesion = float(np.sum(_TRAJ_TIME_WEIGHTS * np.exp(-np.abs(fm_gap))))
+    # 2. Mid-MA arc slope smoothness (penalizes erratic slope jerks, in (0, 1])
+    slope_jerk = float(np.mean(np.abs(np.diff(mid_slope))))
+    slope_disp = float(np.std(mid_slope))
+    smoothness = float(1.0 / (1.0 + slope_jerk + 0.5 * slope_disp))
+    # 3. Price adherence to slow MA over the trajectory window (in (0, 1])
+    slow_adherence = float(1.0 / (1.0 + float(np.sum(_TRAJ_TIME_WEIGHTS * np.abs(price_to_slow)))))
+
+    return {
+        "traj_cohesion_duration": float(cohesion),
+        "traj_slope_smoothness": float(smoothness),
+        "traj_slow_adherence": float(slow_adherence),
+    }
+
+
+def process_trajectory_distance(
+    traj_a: np.ndarray,
+    traj_b: np.ndarray,
+    *,
+    allow_elastic_band1: bool = False,
+    return_components: bool = False,
+) -> float | dict[str, float]:
+    """Composite shape + first-difference rhythm distance between two 32D process trajectories.
+
+    `D_traj = 0.55 * D_shape + 0.45 * D_rhythm`, bounded in `[0, 1)`.
+    Penalizes vertical spike/crash false endpoint matches via first-difference rhythm mismatch.
+    """
+    A = np.asarray(traj_a, dtype=np.float64).reshape(4, 8)
+    B = np.asarray(traj_b, dtype=np.float64).reshape(4, 8)
+
+    if not allow_elastic_band1:
+        d_s = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_TIME_WEIGHTS[None, :] * np.abs(A - B)))
+    else:
+        # Lock endpoints j=0 and j=7 (t*), allow symmetric band=1 micro-elastic alignment on j=1..6
+        d_s = 0.0
+        for j in range(8):
+            if j == 0 or j == 7:
+                step_cost = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(A[:, j] - B[:, j])))
+            else:
+                c_ab = min(
+                    float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(A[:, j] - B[:, j + dj]))) + 0.05 * abs(dj)
+                    for dj in (-1, 0, 1)
+                )
+                c_ba = min(
+                    float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(B[:, j] - A[:, j + dj]))) + 0.05 * abs(dj)
+                    for dj in (-1, 0, 1)
+                )
+                step_cost = 0.5 * (c_ab + c_ba)
+            d_s += float(_TRAJ_TIME_WEIGHTS[j]) * step_cost
+
+    d_shape = float(d_s / (d_s + 0.90)) if d_s > 0.0 else 0.0
+
+    dA = np.diff(A, axis=1)  # shape (4, 7)
+    dB = np.diff(B, axis=1)  # shape (4, 7)
+    diff_abs = np.abs(dA - dB)
+    w_mean_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_DT_WEIGHTS[None, :] * diff_abs))
+    w_max_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.max(diff_abs, axis=1)))
+    r_raw = 0.65 * w_mean_dt + 0.35 * w_max_dt
+    d_rhythm = float(r_raw / (r_raw + 0.65)) if r_raw > 0.0 else 0.0
+
+    d_traj = float(0.55 * d_shape + 0.45 * d_rhythm)
+    if return_components:
+        return {
+            "d_traj": d_traj,
+            "d_shape": d_shape,
+            "d_rhythm": d_rhythm,
+        }
+    return d_traj

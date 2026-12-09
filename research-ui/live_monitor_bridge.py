@@ -525,6 +525,60 @@ def get_shadow_ledgers(project_root: Path, strategy: str | None = None) -> Dict[
             })
         scopes[scope] = rows
 
+    # Inject active incubator white-box seats into forward scope so Workbench Paper Ledger shows them immediately.
+    try:
+        cfg_path = Path(project_root) / "live_monitor" / "config.json"
+        if cfg_path.exists():
+            cfg_doc = json.loads(cfg_path.read_text(encoding="utf-8"))
+            inc_strats = cfg_doc.get("telegram_incubator_strategies") or []
+            fwd_rows = scopes.setdefault("forward", [])
+            existing_names = {r.get("name") for r in fwd_rows if isinstance(r, dict)}
+            inc_sig_path = _live_state_dir(project_root) / "incubator" / "signals_index.json"
+            inc_sigs: list[dict[str, Any]] = []
+            if inc_sig_path.exists():
+                raw_sigs = json.loads(inc_sig_path.read_text(encoding="utf-8"))
+                if isinstance(raw_sigs, list):
+                    inc_sigs = raw_sigs
+                elif isinstance(raw_sigs, dict) and isinstance(raw_sigs.get("signals"), list):
+                    inc_sigs = raw_sigs["signals"]
+            for sname in inc_strats:
+                if not isinstance(sname, str) or sname in existing_names:
+                    continue
+                s_sigs = [x for x in inc_sigs if isinstance(x, dict) and x.get("strategy_id") == sname]
+                fwd_rows.append({
+                    "name": sname,
+                    "closed_count": 0,
+                    "open_count": 0,
+                    "open_unbreakeven_count": 0,
+                    "peak_unbreakeven_positions": 0,
+                    "target_closed_trades": 100,
+                    "progress_to_100_pct": 0.0,
+                    "win_rate_net2t_pct": 0.0,
+                    "gross_sum_r": 0.0,
+                    "net1t_sum_r": 0.0,
+                    "net2t_sum_r": 0.0,
+                    "open_float_net2t_r": 0.0,
+                    "mtm_net2t_sum_r": 0.0,
+                    "net2t_avg_r": 0.0,
+                    "skipped_by_cap_count": 0,
+                    "xch3_closed_count": 0,
+                    "xch3_net2t_sum_r": 0.0,
+                    "xch3_open_float_net2t_r": 0.0,
+                    "xch3_mtm_net2t_sum_r": 0.0,
+                    "xch3_net2t_avg_r": 0.0,
+                    "strategy_freeze_date": "2026-12-09",
+                    "strategy_freeze_ts": None,
+                    "post_freeze_xch3_closed_count": 0,
+                    "post_freeze_xch3_open_count": len(s_sigs),
+                    "post_freeze_xch3_open_float_net2t_r": 0.0,
+                    "post_freeze_xch3_net2t_sum_r": 0.0,
+                    "post_freeze_xch3_mtm_r": 0.0,
+                    "net2t_sum_pct": 0.0,
+                    "open": [],
+                })
+    except Exception:
+        pass
+
     port_keep = (
         "role", "exit_scheme", "strategies", "unbreakeven_cap",
         "closed_count", "open_count", "open_unbreakeven_count", "peak_unbreakeven_positions",

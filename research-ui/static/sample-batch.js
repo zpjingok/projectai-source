@@ -362,7 +362,7 @@
     renderBar();
     toast('正在打包 ' + samples.length + ' 个样本数据…');
     try {
-      const response = await root.fetch('/api/samples/export', {
+      const response = await root.fetch('/api/samples/export?format=json', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ samples }),
@@ -372,14 +372,15 @@
         try { body = await response.json(); } catch (_) {}
         throw new Error(body.error || 'HTTP ' + response.status);
       }
+      if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('请重启工作台服务以启用 JSON 导出');
       const blob = await response.blob(), url = root.URL.createObjectURL(blob), link = root.document.createElement('a');
       link.href = url;
-      link.download = 'samples-export-' + new Date().toISOString().slice(0, 10) + '.zip';
+      link.download = 'samples-export-' + new Date().toISOString().slice(0, 10) + '.json';
       root.document.body.append(link);
       link.click();
       link.remove();
       root.setTimeout(() => root.URL.revokeObjectURL(url), 60000);
-      toast('已下载 ' + samples.length + ' 个样本数据的 ZIP 文件');
+      toast('已下载 ' + samples.length + ' 个样本数据的 JSON 文件');
     } catch (error) {
       toast('导出失败：' + error.message);
     } finally {

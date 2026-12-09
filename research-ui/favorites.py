@@ -1,6 +1,8 @@
 """Independent, bounded favorites storage; never mutates source records."""
 from __future__ import annotations
 
+import base64
+import gzip
 import io
 import zipfile
 import json
@@ -153,8 +155,10 @@ def set_favorite(store, body):
     return list_for_api(store, items)
 
 
-def export_selected_samples(store, body, model_review=None, require_bookmarked=True, incubator_signals=None):
+def export_selected_samples(store, body, model_review=None, require_bookmarked=True, incubator_signals=None, export_format="zip"):
     """Package selected bookmarked sample records and signal cards along with their on-disk evidence."""
+    if export_format not in ("zip", "json"):
+        raise ValueError("invalid export format")
     keys = body.get("samples") if isinstance(body, dict) else None
     if keys is None:
         keys = []
@@ -209,8 +213,9 @@ def export_selected_samples(store, body, model_review=None, require_bookmarked=T
     def add_record_files(record):
         for field in ("snapshot_path", "chart_snapshot_path", "snapshot_image_path", "exit_review_evidence_path"):
             add(record.get(field))
-        for source in record.get("source_paths") or []:
-            add(source)
+        if export_format == "zip":
+            for source in record.get("source_paths") or []:
+                add(source)
         ref = record.get("snapshot_path")
         if ref:
             path = Path(ref)
@@ -289,6 +294,30 @@ def export_selected_samples(store, body, model_review=None, require_bookmarked=T
                     "card_id": cid,
                     "status": f"load_failed: {exc}",
                 })
+
+    if export_format == "json":
+        files = {}
+        for path in sorted(paths):
+            name = str(path.relative_to(project))
+            if name.endswith(".json.gz"):
+                with gzip.open(path, "rt", encoding="utf-8") as stream:
+                    files[name] = json.load(stream)
+            elif path.suffix.lower() == ".json":
+                files[name] = json.loads(path.read_text(encoding="utf-8"))
+            else:
+                payload = path.read_bytes()
+                try:
+                    files[name] = payload.decode("utf-8")
+                except UnicodeDecodeError:
+                    files[name] = {"encoding": "base64", "data": base64.b64encode(payload).decode("ascii")}
+        files.update({name: json.loads(content) for name, content in extra_archive_files.items()})
+        bundle = {
+            "schema": "workbench-selected-records/v1",
+            "samples": sample_manifest,
+            "signals": signal_manifest,
+            "files": files,
+        }
+        return json.dumps(bundle, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as archive:

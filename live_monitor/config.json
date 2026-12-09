@@ -141,13 +141,24 @@
       "name": "中证1000股指指数"
     }
   ],
-  "telegram_alert_strategies": [],
+  "telegram_alert_strategies": [
+    "NR-P1_B3B_X1d"
+  ],
   "incubator_forward_additions": [],
-  "telegram_incubator_strategies": [],
+  "telegram_incubator_strategies": [
+    "cand_scurve_evo2_full_routed_v2",
+    "cand_cascade_v3_p3_fs3_swing_60m_1d_v2"
+  ],
   "target_strategy_id_for_review": "STR-V2-0012",
-  "monitor_status": "FROZEN_OFFLINE_AWAITING_PROTIANQIN_CUTOVER",
+  "monitor_status": "ACTIVE_ALL_SHADOWS_AND_INCUBATORS_PROTIANQIN",
   "data_source_policy": "tq-pro-archive-unified/v1",
-  "session_bar_timeframes": ["10m", "30m", "60m", "120m", "240m"],
+  "session_bar_timeframes": [
+    "10m",
+    "30m",
+    "60m",
+    "120m",
+    "240m"
+  ],
   "frozen_at": "2026-12-09 19:39:07+08:00",
   "frozen_snapshot_dir": "live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover"
 }

@@ -1,0 +1,81 @@
+{
+  "schema": "self_learner_v61_stage1_audit_manifest_v2",
+  "train_end_date": "2024-12-31",
+  "timeframes_domestic": [
+    "15m",
+    "30m",
+    "60m",
+    "120m"
+  ],
+  "timeframes_mt4": [
+    "30m",
+    "60m",
+    "240m"
+  ],
+  "position_granularity": "standard_2lot_and_1lot_compat",
+  "v60_atlas_baseline": {
+    "atlas_dir": "runs/v60_phase3_sample_atlas",
+    "n_features": 18,
+    "total_feature_dim": 18,
+    "feature_dim_cap_ok": true,
+    "admitted_probes": [],
+    "excluded_noise_clusters": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "gold_clusters": [
+      0
+    ],
+    "n_frozen_centroids": 7,
+    "scaler_loaded_from_disk": true,
+    "history_end_date": "2024-12-31"
+  },
+  "elapsed_seconds": 990.31,
+  "peak_rss_gb": 1.334,
+  "memory_budget_ok": true,
+  "domestic_scan_counts": {
+    "scanned": 172144,
+    "filtered_stop_lt_10": 2429,
+    "blocked_limit_lock": 50,
+    "subbar_incomplete": 0,
+    "segments": 455
+  },
+  "mt4_scan_counts": {
+    "scanned": 26483,
+    "filtered_stop_lt_10": 65,
+    "blocked_limit_lock": 0,
+    "subbar_incomplete": 1
+  },
+  "subbar_incomplete_domestic_active3_oof": 0,
+  "subbar_incomplete_mt4_active3_oof": 0,
+  "same_symbol_net_risk_u_max": 1.0,
+  "wave_dedup_rate_domestic_active3": 0.1734,
+  "wave_dedup_rate_domestic_fullpool": 0.2782,
+  "relay_legs_accepted_domestic_active3": {
+    "arm_flat_relay": 181,
+    "arm_v61_full_2lot": 178
+  },
+  "relay_legs_accepted_mt4_active3_transfer": {
+    "arm_flat_relay": 43,
+    "arm_v61_full_2lot": 43
+  },
+  "contract_to_index_retention_active3": 0.6046,
+  "contract_to_index_retention_fullpool": 0.3642,
+  "cartridge_consumption": {
+    "domestic_oot_2025_used_this_run": 0,
+    "domestic_oot_2025_total": "1/3",
+    "domestic_vault_2026_total": "0/1",
+    "mt4_oot_2025_total": "0/2",
+    "mt4_vault_2026_total": "0/1"
+  },
+  "deliverables": [
+    "runs/v61_phase3_relay_oof/scratch_laws_report.md",
+    "runs/v61_phase3_relay_oof/regime_relay_comparison.json",
+    "runs/v61_phase3_relay_oof/monthly_compound_ledger.json",
+    "runs/v61_phase3_relay_oof/audit_manifest.json"
+  ]
+}

@@ -1302,10 +1302,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path in ("/api/favorites/export", "/api/samples/export", "/api/strategies/export-samples"):
                 is_fav = (u.path == "/api/favorites/export")
-                raw = favorites.export_selected_samples(self.store, b, model_review=self.model_review(), require_bookmarked=is_fav, incubator_signals=lambda: _cached_incubator_signals()["signals"])
+                export_format = parse_qs(u.query).get("format", ["zip"])[0]
+                raw = favorites.export_selected_samples(self.store, b, model_review=self.model_review(), require_bookmarked=is_fav, incubator_signals=lambda: _cached_incubator_signals()["signals"], export_format=export_format)
                 self.send_response(200)
-                self.send_header("Content-Type", "application/zip")
-                fname = "favorite-samples.zip" if is_fav else "selected-samples.zip"
+                self.send_header("Content-Type", "application/json; charset=utf-8" if export_format == "json" else "application/zip")
+                fname = ("favorite-samples." if is_fav else "selected-samples.") + export_format
                 self.send_header("Content-Disposition", f'attachment; filename="{fname}"')
                 self.send_header("Content-Length", str(len(raw)))
                 self.send_header("Cache-Control", "no-store")

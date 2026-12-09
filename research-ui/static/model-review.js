@@ -27,7 +27,7 @@
     sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
     trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中',
   };
-  const state = { nice: {}, on: false, inPlacePreview: false, queueTab: 'view', viewQueueSource: null, listCache: {}, curIncId: null, tabStrategies: { view: 'all', shadow: 'all', incubator: 'all' }, queueSource: 'live', researchQueues: [], list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pos: 'all', q: '' },
+  const state = { nice: {}, on: false, inPlacePreview: false, queueTab: 'view', listCache: {}, curIncId: null, tabStrategies: { view: 'all', shadow: 'all', incubator: 'all' }, queueSource: 'live', researchQueues: [], list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pos: 'all', q: '' },
     curId: null, card: null, loadingId: null, saving: false, timer: null, custom: loadCustom(),
     // Two charts: the main one (drawn on) and the small one. mainIsMicro=false after T swaps the macro TF into the main chart.
     macroIdx: 0, mainIsMicro: true, macroOpen: false, drafts: {},
@@ -1354,6 +1354,36 @@
     if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { stop(); moveCard(-1); }
   }
 
+  let viewQueueRequest = 0;
+
+  function selectQueueSource(source) {
+    state.queueSource = source;
+    prefetched.clear();
+    state.filters.track = 'all';
+    state.filters.symbol = 'all';
+    state.filters.win = isResearchQueue() ? 'all' : '7d';
+    state.curId = null;
+    state.card = null;
+    state.list = state.listCache[source] || null;
+    renderQueue();
+    void refreshList({ force: true });
+  }
+
+  async function selectLatestViewQueue() {
+    const request = ++viewQueueRequest;
+    let queues = state.researchQueues;
+    try {
+      const response = await api('/api/research-queues');
+      queues = response?.queues || [];
+    } catch (_) { /* Keep the last known queue order if the list cannot be refreshed. */ }
+    if (request !== viewQueueRequest || !state.on || state.queueTab !== 'view' ||
+        state.favoriteOpening || state.loadingId || state.saving) return;
+    state.researchQueues = queues;
+    const newest = queues[0]?.id || 'live';
+    if (newest !== state.queueSource) selectQueueSource(newest);
+    else renderQueue();
+  }
+
   function bindEvents() {
     $('modelReviewToggleBtn')?.addEventListener('click', () => { void (state.ledgerPage ? closeLedgerPage() : openLedgerPage()); });
     $('switchToSignalsBtn')?.addEventListener('click', () => { void enter(null, { queueOnly: true }); });
@@ -1369,7 +1399,7 @@
         const nextTab = tabBtn.dataset.mrQueueTab;
         if (nextTab && nextTab !== state.queueTab) {
           state.tabStrategies[state.queueTab] = state.filters.track || 'all';
-          if (state.queueTab === 'view') state.viewQueueSource = state.queueSource;
+          viewQueueRequest++;
           state.queueTab = nextTab;
           state.filters.track = state.tabStrategies[nextTab] || 'all';
           state.filters.symbol = 'all';
@@ -1379,13 +1409,6 @@
               state.list = state.listCache.live || null;
               if (!state.list) void refreshList({ force: true });
             }
-          } else if (nextTab === 'view') {
-            const targetSrc = state.viewQueueSource || 'live';
-            if (state.queueSource !== targetSrc) {
-              state.queueSource = targetSrc;
-              state.list = state.listCache[targetSrc] || null;
-              if (!state.list) void refreshList({ force: true });
-            }
           } else if (nextTab === 'incubator') {
             if (!(root.IncubatorSignalsUI?.state?.data?.signals?.length)) {
               void root.IncubatorSignalsUI?.refresh?.({ silent: true })?.then?.(() => { if (state.queueTab === 'incubator') renderQueue(); });
@@ -1393,6 +1416,7 @@
           }
           renderQueue();
         }
+        if (nextTab === 'view') void selectLatestViewQueue();
         return;
       }
       const incRow = e.target.closest('[data-mr-inc-sig]');
@@ -1484,15 +1508,8 @@
       const qSel = e.target.closest('[data-mr-queue]');
       if (qSel) {
         if (state.favoriteOpening || state.loadingId || state.saving) { qSel.value = state.queueSource; toast('当前操作尚未完成，请稍后再切换'); return; }
-        state.queueSource = qSel.value || 'live';
-        prefetched.clear();
-        state.filters.track = 'all';
-        state.filters.symbol = 'all';
-        state.filters.win = isResearchQueue() ? 'all' : '7d';
-        state.curId = null; state.card = null;
-        state.list = state.listCache[state.queueSource] || null;
-        renderQueue();
-        void refreshList({ force: true });
+        viewQueueRequest++;
+        selectQueueSource(qSel.value || 'live');
         return;
       }
       const s = e.target.closest('[data-mr-select]');

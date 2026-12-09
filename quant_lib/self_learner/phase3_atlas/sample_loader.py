@@ -52,9 +52,22 @@ FORBIDDEN_OUTCOME_FIELDS: frozenset[str] = frozenset(
         "realized_r",
         "r_multiple",
         "ret_r",
+        "net_r",
+        "net_0_r",
+        "net_0t_r",
         "net_1t_r",
         "net_2t_r",
         "mtm_r",
+        "mfe",
+        "mae",
+        "mfe_r",
+        "mae_r",
+        "mfe_48h_r",
+        "mae_48h_r",
+        "win_rate",
+        "is_win",
+        "win",
+        "winsorized_r",
         "exit_time",
         "exit_price",
         "exit_reason",
@@ -1828,7 +1841,7 @@ def load_shadow_signals(
         ledger_tier_counts[ledger_tier] = ledger_tier_counts.get(ledger_tier, 0) + 1
         fms_routing_counts[fms_src] = fms_routing_counts.get(fms_src, 0) + 1
         rec_id = f"shadow:{strat_tag}:{sig_id}"
-        if raw_diag is not None:
+        if raw_diag is not None and not is_post:
             outcome_side_table[rec_id] = {
                 **raw_diag,
                 "strategy_tag": strat_tag,
@@ -1883,4 +1896,465 @@ def load_shadow_signals(
         unaligned_samples=unaligned,
         stats=counts,
         outcome_side_table=outcome_side_table,
+    )
+
+
+# ==============================================================================
+# SOP v3.1: Anchor Integrity Hard-Audit & Triage Role Classifier (Contract A)
+# ==============================================================================
+
+TRIAGE_VALID_ROLES: frozenset[str] = frozenset(
+    {
+        "suspected_bug",
+        "exit",
+        "negative_avoid",
+        "positive_entry",
+        "morphology_shape_demo",
+    }
+)
+
+
+def _format_wall_ts_str(ts_val: int) -> str:
+    return dt.datetime.fromtimestamp(int(ts_val), tz=dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _segment_end_ts(seg: Mapping[str, Any], *, is_mt4: bool = False) -> int | None:
+    t_end = _parse_epoch_ts(seg.get("end_time"), is_mt4=is_mt4)
+    if t_end is not None:
+        return t_end
+    pts = seg.get("research_points") or seg.get("display_points") or []
+    if isinstance(pts, Sequence) and not isinstance(pts, (str, bytes)):
+        for pt in reversed(pts):
+            if isinstance(pt, Mapping):
+                t_pt = _parse_epoch_ts(pt.get("time"), is_mt4=is_mt4)
+                if t_pt is not None:
+                    return t_pt
+    return None
+
+
+@dataclass(frozen=True)
+class AnchorCandidate:
+    """Ranked candidate anchor point presented to ZPJ when anchor confirmation is required."""
+
+    rank: int
+    role_tag: str
+    bar_idx: int
+    open_ts: int
+    close_ts: int
+    time_str: str
+    note_cn: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "rank": int(self.rank),
+            "role_tag": self.role_tag,
+            "bar_idx": int(self.bar_idx),
+            "open_ts": int(self.open_ts),
+            "close_ts": int(self.close_ts),
+            "time_str": self.time_str,
+            "note_cn": self.note_cn,
+        }
+
+
+@dataclass(frozen=True)
+class AnchorAuditResult:
+    """Structured result of SOP v3.1 Step 1.1 `audit_sample_anchor` check."""
+
+    sample_id: str
+    passed: bool
+    fms: tuple[int, int, int]
+    confirmed_idx: int | None
+    confirmed_open_ts: int | None
+    confirmed_close_ts: int | None
+    anchor_mode: str
+    anchor_shift_bars: int
+    ma_end_span_bars: int
+    max_allowed_span_bars: int
+    trigger_reasons: tuple[str, ...]
+    candidates: tuple[AnchorCandidate, ...]
+    triage_role: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "sample_id": self.sample_id,
+            "passed": bool(self.passed),
+            "fms": list(self.fms),
+            "confirmed_idx": (None if self.confirmed_idx is None else int(self.confirmed_idx)),
+            "confirmed_open_ts": (None if self.confirmed_open_ts is None else int(self.confirmed_open_ts)),
+            "confirmed_close_ts": (None if self.confirmed_close_ts is None else int(self.confirmed_close_ts)),
+            "anchor_mode": self.anchor_mode,
+            "anchor_shift_bars": int(self.anchor_shift_bars),
+            "ma_end_span_bars": int(self.ma_end_span_bars),
+            "max_allowed_span_bars": int(self.max_allowed_span_bars),
+            "trigger_reasons": list(self.trigger_reasons),
+            "candidates": [c.to_dict() for c in self.candidates],
+            "triage_role": self.triage_role,
+        }
+
+
+AnchorAuditCheck = AnchorAuditResult
+
+
+class AnchorConfirmationRequiredError(RuntimeError):
+    """Hard-blocking error (exit_code=2) raised when a sample has ambiguous or misaligned anchor `t*`."""
+
+    exit_code: int = 2
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        sample_id: str,
+        audit_result: AnchorAuditResult,
+        candidates: Sequence[AnchorCandidate] | None = None,
+        reasons: Sequence[str] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.exit_code: int = 2
+        self.sample_id: str = str(sample_id)
+        self.audit_result: AnchorAuditResult = audit_result
+        self.candidates: tuple[AnchorCandidate, ...] = (
+            tuple(candidates) if candidates is not None else tuple(audit_result.candidates)
+        )
+        self.reasons: tuple[str, ...] = (
+            tuple(reasons) if reasons is not None else tuple(audit_result.trigger_reasons)
+        )
+
+
+def classify_triage_role(sample: Mapping[str, Any]) -> str:
+    """Classify a sample or `triage_samples_pool.json` record into one of the 5 SOP v3.1 roles:
+    `suspected_bug` | `exit` | `negative_avoid` | `positive_entry` | `morphology_shape_demo`.
+    """
+    for direct_key in ("triage_role", "sample_role", "role"):
+        val = str(sample.get(direct_key) or "").strip().lower()
+        if val in TRIAGE_VALID_ROLES:
+            return val
+
+    issue = str(sample.get("issue_type") or "").strip().lower()
+    purpose = str(sample.get("purpose") or "").strip().lower()
+    meta = sample.get("research_meta") if isinstance(sample.get("research_meta"), Mapping) else {}
+    meta_role = str(meta.get("role") or meta.get("triage_role") or "").strip().lower()
+    if meta_role in TRIAGE_VALID_ROLES:
+        return meta_role
+
+    if issue in ("suspected_bug", "bug", "code_bug") or purpose in ("suspected_bug", "bug"):
+        return "suspected_bug"
+    if issue in ("early_exit", "late_exit", "bad_stop", "exit") or purpose in ("exit", "exit_review", "stop"):
+        return "exit"
+    if issue in ("false_entry", "negative_avoid", "avoid", "bad_entry", "negative") or purpose in (
+        "negative_avoid",
+        "negative",
+        "avoid",
+        "filter_out",
+    ):
+        return "negative_avoid"
+
+    if (
+        issue in ("morphology_shape_demo", "shape_demo", "morphology")
+        or purpose in ("morphology_shape_demo", "shape_demo", "morphology", "arc_demo", "background_shape")
+        or sample.get("morphology_only") is True
+        or sample.get("has_confirmation_bar") is False
+    ):
+        return "morphology_shape_demo"
+
+    # Detect slow-MA arc background without any right-side confirmation bar
+    has_confirm = any(
+        sample.get(k) not in (None, "")
+        for k in ("entry_time", "confirmation_time", "main_judgment_time", "entry_candles")
+    )
+    segs = sample.get("ma_segments") or []
+    if not has_confirm and isinstance(segs, Sequence) and len(segs) > 0:
+        has_pb_seg = any(
+            isinstance(s, Mapping) and str(s.get("semantic_role") or "") == "pullback_end_evidence"
+            for s in segs
+        )
+        periods = [int(s["period"]) for s in segs if isinstance(s, Mapping) and s.get("period")]
+        txt = " ".join(
+            str(sample.get(k) or "") for k in ("note", "family", "label", "title", "description")
+        ).lower()
+        if (not has_pb_seg) and periods and min(periods) >= 35 and any(
+            tok in txt for tok in ("圆弧", "arc", "shape_demo", "morphology", "筑底背景", "无确认")
+        ):
+            return "morphology_shape_demo"
+
+    return "positive_entry"
+
+
+def audit_sample_anchor(
+    sample: Mapping[str, Any],
+    cache: SeriesFeatureCache,
+    sgn: int,
+    fms: tuple[int, int, int] | None = None,
+    *,
+    anchor_override: int | str | None = None,
+    is_mt4: bool = False,
+) -> AnchorAuditResult:
+    """SOP v3.1 Step 1.1 Hard Anchor Integrity Audit (`AnchorAuditCheck`).
+
+    Unless `anchor_override` is explicitly supplied, raises `AnchorConfirmationRequiredError(exit_code=2)`
+    whenever ANY of the following holds:
+    1. `entry_time / confirmation_time / main_judgment_time` are all missing (`missing_explicit_entry_time`);
+    2. >= 2 non-empty `ma_segments` have right-end index span `max(end_idx) - min(end_idx) > max(4, round(0.25 * f))`
+       (`ma_segment_end_span_exceeded`);
+    3. Auto-inflection correction shifts by `|anchor_shift_bars| > 3` (`auto_inflection_shift_gt_3`).
+    """
+    if cache.n < 1:
+        raise ValueError("Cannot audit anchor on an empty SeriesFeatureCache.")
+    s_i = int(sgn)
+    if s_i not in (-1, 1):
+        raise ValueError(f"sgn must be +1 or -1, got {sgn}")
+
+    clean = strip_forbidden_outcome_fields(sample)
+    sample_id = str(clean.get("id") or clean.get("sample_id") or clean.get("ref_id") or "unknown")
+    triage_role = classify_triage_role(clean)
+    open_ts = cache.open_ts
+    n = cache.n
+
+    def _ts_to_idx(ts_val: int) -> int:
+        pos = int(np.searchsorted(open_ts, int(ts_val), side="right")) - 1
+        return min(max(0, pos), n - 1)
+
+    # 1. Inspect all non-empty ma_segments right-end bar indices
+    seg_infos: list[dict[str, Any]] = []
+    for seg in clean.get("ma_segments") or []:
+        if not isinstance(seg, Mapping):
+            continue
+        t_end = _segment_end_ts(seg, is_mt4=is_mt4)
+        if t_end is None:
+            continue
+        per_raw = seg.get("period")
+        per_i = int(per_raw) if per_raw not in (None, "") else None
+        seg_infos.append(
+            {
+                "period": per_i,
+                "semantic_role": str(seg.get("semantic_role") or "").strip(),
+                "end_ts": int(t_end),
+                "end_idx": _ts_to_idx(t_end),
+            }
+        )
+
+    # Determine explicit anchor time if supplied on sample
+    explicit_ts: int | None = None
+    explicit_key: str | None = None
+    for t_key in ("entry_time", "confirmation_time", "main_judgment_time"):
+        t_val = _parse_epoch_ts(clean.get(t_key), is_mt4=is_mt4)
+        if t_val is not None:
+            explicit_ts = t_val
+            explicit_key = t_key
+            break
+
+    # Identify fast/mid segment right-end index (NEVER slow-MA tail when distinct periods exist)
+    fast_mid_segs: list[dict[str, Any]] = []
+    if seg_infos:
+        pb_segs = [s for s in seg_infos if s["semantic_role"] == "pullback_end_evidence"]
+        if pb_segs:
+            fast_mid_segs = pb_segs
+        else:
+            known_periods = sorted({int(s["period"]) for s in seg_infos if s["period"] is not None})
+            if len(known_periods) >= 2:
+                max_p = known_periods[-1]
+                fast_mid_segs = [s for s in seg_infos if s["period"] is not None and int(s["period"]) < max_p]
+            if not fast_mid_segs:
+                fast_mid_segs = list(seg_infos)
+
+    if fast_mid_segs:
+        # Prefer fastest period among fast/mid segments (e.g., MA20/35 rather than MA50 tail)
+        primary_seg = min(
+            fast_mid_segs,
+            key=lambda s: (int(s["period"]) if s["period"] is not None else 10**9, int(s["end_idx"])),
+        )
+        t_ref_idx = int(primary_seg["end_idx"])
+    elif explicit_ts is not None:
+        t_ref_idx = _ts_to_idx(explicit_ts)
+    else:
+        t_hint_any = _extract_t_hint(clean, is_mt4=is_mt4)
+        t_ref_idx = _ts_to_idx(t_hint_any) if t_hint_any is not None else (n - 1)
+
+    if fms is None:
+        fms_resolved = deduce_fms_scale(clean, cache, t_ref_idx, s_i)
+    else:
+        fms_resolved = (int(fms[0]), int(fms[1]), int(fms[2]))
+
+    if len(seg_infos) >= 2:
+        min_end_idx = int(min(s["end_idx"] for s in seg_infos))
+        max_end_idx = int(max(s["end_idx"] for s in seg_infos))
+        ma_end_span_bars = int(max_end_idx - min_end_idx)
+    elif len(seg_infos) == 1:
+        min_end_idx = int(seg_infos[0]["end_idx"])
+        max_end_idx = min_end_idx
+        ma_end_span_bars = 0
+    else:
+        min_end_idx = t_ref_idx
+        max_end_idx = t_ref_idx
+        ma_end_span_bars = 0
+
+    max_allowed_span_bars = int(max(4, round(0.25 * float(fms_resolved[0]))))
+
+    # 2. Construct deterministic 3-rank candidate recommendation table
+    fm_end_idx = t_ref_idx
+    rank1_idx = fm_end_idx
+    for cand in range(fm_end_idx, max(6, fm_end_idx - 3) - 1, -1):
+        if _is_pullback_inflection(cache, cand, s_i, fms_resolved[0]):
+            rank1_idx = cand
+            break
+
+    def _make_cand(rank: int, role_tag: str, b_idx: int, note_cn: str) -> AnchorCandidate:
+        idx_c = min(max(0, int(b_idx)), n - 1)
+        ots = int(cache.open_ts[idx_c])
+        cts = int(cache.close_ts[idx_c])
+        return AnchorCandidate(
+            rank=rank,
+            role_tag=role_tag,
+            bar_idx=idx_c,
+            open_ts=ots,
+            close_ts=cts,
+            time_str=_format_wall_ts_str(ots),
+            note_cn=note_cn,
+        )
+
+    candidates: tuple[AnchorCandidate, ...] = (
+        _make_cand(
+            1,
+            "primary_fast_mid_pullback_end",
+            rank1_idx,
+            f"首选：快/中线末端[{max(0, fm_end_idx - 3)}..{fm_end_idx}]拐点/末端锚点（fms={fms_resolved}）",
+        ),
+        _make_cand(
+            2,
+            "secondary_common_overlap_min_end",
+            min_end_idx,
+            "次选：各非空均线段公共交叠右端 min(end_idx)",
+        ),
+        _make_cand(
+            3,
+            "tertiary_slow_ma_tail_warning",
+            max_end_idx,
+            "末选：最右均线段尾端 max(end_idx) [慢线拖尾/可能已走透]",
+        ),
+    )
+
+    # 3. Explicit --anchor-override path bypasses ambiguity halt cleanly
+    if anchor_override is not None:
+        ov_idx: int
+        if isinstance(anchor_override, (int, np.integer)) and 0 <= int(anchor_override) < n:
+            ov_idx = int(anchor_override)
+        elif isinstance(anchor_override, str) and anchor_override.strip().isdigit():
+            iv = int(anchor_override.strip())
+            if 0 <= iv < n:
+                ov_idx = iv
+            else:
+                ov_ts = _parse_epoch_ts(iv, is_mt4=is_mt4)
+                if ov_ts is None:
+                    raise ValueError(f"Invalid anchor_override={anchor_override!r}")
+                ov_idx = _ts_to_idx(ov_ts)
+        else:
+            ov_ts = _parse_epoch_ts(anchor_override, is_mt4=is_mt4)
+            if ov_ts is None:
+                raise ValueError(f"Invalid anchor_override={anchor_override!r}")
+            ov_idx = _ts_to_idx(ov_ts)
+        return AnchorAuditResult(
+            sample_id=sample_id,
+            passed=True,
+            fms=fms_resolved,
+            confirmed_idx=ov_idx,
+            confirmed_open_ts=int(cache.open_ts[ov_idx]),
+            confirmed_close_ts=int(cache.close_ts[ov_idx]),
+            anchor_mode="anchor_override",
+            anchor_shift_bars=0,
+            ma_end_span_bars=ma_end_span_bars,
+            max_allowed_span_bars=max_allowed_span_bars,
+            trigger_reasons=(),
+            candidates=candidates,
+            triage_role=triage_role,
+        )
+
+    # 4. Strict 3-condition ambiguity audit
+    reasons: list[str] = []
+    idx_star: int | None = None
+    anchor_mode = "unconfirmed"
+    anchor_shift = 0
+
+    if explicit_ts is None:
+        reasons.append("missing_explicit_entry_time")
+        aligned = align_anchor_t_star(clean, cache, s_i, fms_resolved, is_mt4=is_mt4)
+        if aligned is not None:
+            _, _, anchor_mode, anchor_shift = aligned
+    else:
+        t0 = _ts_to_idx(explicit_ts)
+        best_i: int | None = None
+        best_dist = 999
+        for cand in range(max(6, t0 - 3), min(n - 1, t0 + 2) + 1):
+            if _is_pullback_inflection(cache, cand, s_i, fms_resolved[0]):
+                dist = abs(cand - t0)
+                if dist < best_dist:
+                    best_dist = dist
+                    best_i = cand
+        if best_i is not None:
+            idx_star = best_i
+            anchor_shift = int(best_i - t0)
+            anchor_mode = f"tier1_{explicit_key}_inflection"
+        else:
+            idx_star = t0
+            anchor_shift = 0
+            anchor_mode = f"tier1_{explicit_key}_exact"
+
+    raw_shift_meta = clean.get("anchor_shift_bars")
+    if raw_shift_meta is not None:
+        try:
+            rs_i = int(raw_shift_meta)
+            if abs(rs_i) > abs(anchor_shift):
+                anchor_shift = rs_i
+        except (TypeError, ValueError):
+            pass
+
+    if len(seg_infos) >= 2 and ma_end_span_bars > max_allowed_span_bars:
+        reasons.append("ma_segment_end_span_exceeded")
+
+    if abs(int(anchor_shift)) > 3:
+        reasons.append("auto_inflection_shift_gt_3")
+
+    if reasons:
+        audit_res = AnchorAuditResult(
+            sample_id=sample_id,
+            passed=False,
+            fms=fms_resolved,
+            confirmed_idx=None,
+            confirmed_open_ts=None,
+            confirmed_close_ts=None,
+            anchor_mode=anchor_mode,
+            anchor_shift_bars=int(anchor_shift),
+            ma_end_span_bars=ma_end_span_bars,
+            max_allowed_span_bars=max_allowed_span_bars,
+            trigger_reasons=tuple(reasons),
+            candidates=candidates,
+            triage_role=triage_role,
+        )
+        cand_lines = "; ".join(
+            f"#{c.rank} {c.time_str} (idx={c.bar_idx}, {c.note_cn})" for c in candidates
+        )
+        raise AnchorConfirmationRequiredError(
+            f"Anchor confirmation required for sample '{sample_id}' "
+            f"(reasons={reasons}, span={ma_end_span_bars} > max={max_allowed_span_bars}, "
+            f"shift={anchor_shift}). Candidates: {cand_lines}",
+            sample_id=sample_id,
+            audit_result=audit_res,
+            candidates=candidates,
+            reasons=tuple(reasons),
+        )
+
+    assert idx_star is not None
+    return AnchorAuditResult(
+        sample_id=sample_id,
+        passed=True,
+        fms=fms_resolved,
+        confirmed_idx=int(idx_star),
+        confirmed_open_ts=int(cache.open_ts[idx_star]),
+        confirmed_close_ts=int(cache.close_ts[idx_star]),
+        anchor_mode=anchor_mode,
+        anchor_shift_bars=int(anchor_shift),
+        ma_end_span_bars=ma_end_span_bars,
+        max_allowed_span_bars=max_allowed_span_bars,
+        trigger_reasons=(),
+        candidates=candidates,
+        triage_role=triage_role,
     )

@@ -114,12 +114,13 @@
     if(!totalCount||state.exporting)return;
     state.exporting=true;state.error='正在打包 '+totalCount+' 项数据…';render();
     try{
-      const response=await root.fetch('/api/favorites/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({samples,signals})});
+      const response=await root.fetch('/api/favorites/export?format=json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({samples,signals})});
       if(!response.ok){let body={};try{body=await response.json();}catch(_){}throw new Error(body.error||'HTTP '+response.status);}
+      if (!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('请重启工作台服务以启用 JSON 导出');
       const blob=await response.blob(),url=root.URL.createObjectURL(blob),link=root.document.createElement('a');
-      link.href=url;link.download='favorite-export-'+new Date().toISOString().slice(0,10)+'.zip';
+      link.href=url;link.download='favorite-export-'+new Date().toISOString().slice(0,10)+'.json';
       root.document.body.append(link);link.click();link.remove();root.setTimeout(()=>root.URL.revokeObjectURL(url),60000);
-      state.error='已下载 '+totalCount+' 项数据的 ZIP 文件';
+      state.error='已下载 '+totalCount+' 项数据的 JSON 文件';
     }catch(error){showError('导出失败：'+error.message);}
     finally{state.exporting=false;render();}
   }
@@ -151,6 +152,7 @@
   function onPane(pane) { if (!state.active || pane === 'saved') return; state.active = false; if ($('favoritesPanel')) $('favoritesPanel').hidden = true; if ($('favoritesTab')) { $('favoritesTab').classList.remove('active'); $('favoritesTab').setAttribute('aria-selected', 'false'); } }
   function show() {
     if (!root.ResearchUI?.setRightPane?.('saved')) return;
+    root.ResearchUI?.dismissChartSignalSelection?.();
     root.ResearchUI?.prepareFavoriteBrowse?.();
     state.active = true; if ($('strategyResearchPanel')) $('strategyResearchPanel').hidden = true;
     if ($('favoritesPanel')) $('favoritesPanel').hidden = false;

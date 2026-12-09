@@ -940,6 +940,12 @@ def _bars_from_tq_pro_archive(
         out = historical_window(out, around)
     elif tail is not None:
         out = out[-tail:]
+    else:
+        # Default workbench view: 2026-01-01 to present (if contract starts later, keep all earliest bars).
+        cutoff_2026 = 1767225600  # 2026-01-01 00:00:00 (UTC+8 display timestamp)
+        filtered = [b for b in out if int(b.get("time") or 0) >= cutoff_2026]
+        if filtered:
+            out = filtered
 
     is_sb = canon_tf in _pro_archive.SESSION_TFS
     agg_policy = "tq_pro_session_bars_from_1m" if is_sb else "tq_pro_native_parquet"
