@@ -1,13 +1,13 @@
 {
-  "schema": "self_learner_v603_pre2025_fsm11_states_v1",
+  "schema": "self_learner_v603_pre2025_fsm11_states_v2",
   "version": "6.0.3",
-  "generated_at": "2026-12-09T06:58:09Z",
-  "elapsed_seconds": 449.76,
+  "generated_at": "2026-12-09T07:43:32Z",
+  "elapsed_seconds": 486.79,
   "history_end_date": "2024-12-31",
   "parent_fast_cache_npz": "runs/v60_phase3_sample_atlas/pre2025_fast_cache.npz",
   "parent_fast_cache_sha256": "f90aa72faaaa0243b49947f7c22e7ca5e7f2867741ccacff67d57f2f29187a70",
-  "fsm11_cache_sha256": "478de308dd5414349ccb1f30b71d67d7ab77a1d6f1c492971636b77f44e3a373",
-  "n_substates": 35,
+  "fsm11_cache_sha256": "803f7e1b2b6cfbbfd578feaf4344932dd641fbef0d4d34a97908feb0155e35c2",
+  "n_substates": 37,
   "substates": [
     {
       "bit": 0,
@@ -221,9 +221,9 @@
       "code": "F08_GOOD_K",
       "fsm_group": "FSM_08",
       "fsm_group_cn": "八·K线原语",
-      "cn_name": "顺势实体好K",
+      "cn_name": "宽口径顺势实体K",
       "role_hint": "positive",
-      "cn_desc": "顺势收盘强且实体或反推下影充足"
+      "cn_desc": "宽口径顺势实体或反推K线（覆盖约75%，非严格单K入场原语）"
     },
     {
       "bit": 24,
@@ -281,12 +281,12 @@
     },
     {
       "bit": 30,
-      "code": "F11_SPOON_BAN",
+      "code": "F11_SPOON_L4_SWEEP_BAN",
       "fsm_group": "FSM_11",
       "fsm_group_cn": "十一·反转勺子",
-      "cn_name": "勺子假破警戒",
+      "cn_name": "同向勺子锚点扫损",
       "role_hint": "risk",
-      "cn_desc": "快线平勺子后走廊或锚点假破危险态"
+      "cn_desc": "快线平勺子后回到前高/前低锚点追破扫损区"
     },
     {
       "bit": 31,
@@ -295,7 +295,7 @@
       "fsm_group_cn": "合成·零号蓄势",
       "cn_name": "零号蓄势顺排预设",
       "role_hint": "composite",
-      "cn_desc": "压缩蓄势顺排展开强起跳标准席位"
+      "cn_desc": "压缩蓄势顺排展开强起跳标准席位（10-20-35）"
     },
     {
       "bit": 32,
@@ -304,7 +304,7 @@
       "fsm_group_cn": "合成·顺河浅蹲",
       "cn_name": "顺大河浅蹲预设",
       "role_hint": "composite",
-      "cn_desc": "顺大河托底且快线浅蹲圆弧初拐席位"
+      "cn_desc": "顺大河托底且快线浅蹲圆弧初拐标准席位（默认20-35-50）"
     },
     {
       "bit": 33,
@@ -313,7 +313,7 @@
       "fsm_group_cn": "合成·外层护栏",
       "cn_name": "外层解耦护栏否决",
       "role_hint": "risk",
-      "cn_desc": "箱体缠绕或外层载体退窗枯竭硬否决"
+      "cn_desc": "箱体缠绕、外层退窗枯竭或一字板奇异值硬否决"
     },
     {
       "bit": 34,
@@ -323,6 +323,24 @@
       "cn_name": "逆大均线黑洞警示",
       "role_hint": "risk",
       "cn_desc": "逆大均线空间墙压迫软警示"
+    },
+    {
+      "bit": 35,
+      "code": "F11_SPOON_L3_CORRIDOR",
+      "fsm_group": "FSM_11",
+      "fsm_group_cn": "十一·反转勺子",
+      "cn_name": "同向勺子急回踩走廊",
+      "role_hint": "risk",
+      "cn_desc": "强趋势快线成勺子后的急回踩走廊期（大尺标常伴深洗盘）"
+    },
+    {
+      "bit": 36,
+      "code": "F11_OPP_L4_REVERSAL",
+      "fsm_group": "FSM_11",
+      "fsm_group_cn": "十一·反转勺子",
+      "cn_name": "反向锚点假破反转",
+      "role_hint": "risk",
+      "cn_desc": "反方向出现锚点假破扫损后的逆势反转触发"
     }
   ],
   "zero_leakage_proof": {

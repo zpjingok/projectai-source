@@ -541,6 +541,22 @@ def _unpack_pool_view(npz: Any, prefix: str, meta_entry: Mapping[str, Any]) -> C
     )
 
 
+def _resolve_cache_artifact_path(path_like: Path | str, *, sibling_dir: Path | None = None) -> Path:
+    """Resolve repo-relative cache/scaler/bank paths safely from any working directory ([M-v2-2])."""
+    p = Path(path_like)
+    if p.exists():
+        return p
+    if not p.is_absolute():
+        repo_cand = Path(_REPO_ROOT) / p
+        if repo_cand.exists():
+            return repo_cand
+    if sibling_dir is not None:
+        sib_cand = sibling_dir / p.name
+        if sib_cand.exists():
+            return sib_cand
+    return p
+
+
 def load_pre2025_fast_cache(
     cache_npz_path: Path | str,
     *,
@@ -548,13 +564,17 @@ def load_pre2025_fast_cache(
     pure_bank_path: Path | str | None = None,
 ) -> Pre2025FastCache:
     """Load read-only `<= 2024-12-31` cache in < 1 second with hard leakage guards."""
-    npz_p = Path(cache_npz_path)
+    npz_p = _resolve_cache_artifact_path(cache_npz_path)
     meta_p = npz_p.with_suffix(".meta.json")
     meta = json.loads(meta_p.read_text(encoding="utf-8"))
     if str(meta.get("history_end_date", ""))[:10] > "2024-12-31":
         raise LeakageGuardError(f"Cache history_end_date={meta.get('history_end_date')} > 2024-12-31")
-    sp = Path(scaler_path) if scaler_path else Path(meta["scaler_path"])
-    bp = Path(pure_bank_path) if pure_bank_path else Path(meta["pure_bank_path"])
+    sp = _resolve_cache_artifact_path(
+        scaler_path if scaler_path else meta["scaler_path"], sibling_dir=npz_p.parent
+    )
+    bp = _resolve_cache_artifact_path(
+        pure_bank_path if pure_bank_path else meta["pure_bank_path"], sibling_dir=npz_p.parent
+    )
     scaler = load_frozen_scaler(sp)
     pure_bank = load_pure_prototype_bank(bp)
     if meta.get("scaler_sha256") and scaler.sha256() != meta["scaler_sha256"]:

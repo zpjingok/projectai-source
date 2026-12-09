@@ -1,0 +1,300 @@
+{
+  "generated_at": "2026-12-09T10:44:19Z",
+  "history_cutoff": "2024-12-31",
+  "max_close_ts": 1735643700,
+  "vault_consumed": 0,
+  "explicit_free_params": {
+    "dim_a_counter60_wall": "disp_20_60 <= 0.0 and vel_20_60 > 0.0 (0 free params)",
+    "dim_b_with60_fast_threshold_frozen_pre2025": 0.5206,
+    "dim_b_oof_fold_thresholds": [
+      0.527,
+      0.5226,
+      0.5208,
+      0.5235,
+      0.5244
+    ],
+    "dim_a_scale_primary": 0.0,
+    "dim_b_scale_primary": 0.5,
+    "protected_seats_always_1x": [
+      "PRESET_C",
+      "MT4_*"
+    ],
+    "total_free_params": 2
+  },
+  "oof_window_n": 8446,
+  "models": {
+    "Baseline_3Seat_Pure": {
+      "n_active": 8446,
+      "eff_units": 8446.0,
+      "trail_1t": {
+        "sum_r": 1063.2,
+        "mean_r": 0.1259,
+        "max_dd_r": 134.13,
+        "mar_r": 7.93,
+        "longest_dd_days": 302.9,
+        "w95_mean": -0.0396,
+        "w95_sum": -334.85
+      },
+      "trail_2t": {
+        "sum_r": 955.46,
+        "mean_r": 0.1131,
+        "max_dd_r": 141.24,
+        "mar_r": 6.77,
+        "longest_dd_days": 369.8,
+        "w95_mean": -0.0516,
+        "w95_sum": -435.76
+      },
+      "box2r_1t": {
+        "sum_r": 565.64,
+        "max_dd_r": 102.38,
+        "mar_r": 5.52
+      },
+      "box2r_2t": {
+        "sum_r": 457.9,
+        "max_dd_r": 107.81,
+        "mar_r": 4.25,
+        "w95_mean": 0.0496,
+        "w95_sum": 419.08
+      },
+      "sl_rate_pct": 54.8,
+      "avg_sl_r_2t": -1.0468,
+      "avg_overshoot_beyond_1r": 0.0469,
+      "fat_tail_retention_pct": 100.0,
+      "ex_top2_sym_r_2t": 591.53,
+      "sym_median_r_2t": 35.0,
+      "pos_syms_2t": "11/15",
+      "pos_years_2t": "7/7",
+      "by_tf_2t": {
+        "60m": {
+          "n_active": 6169,
+          "eff_units": 6169.0,
+          "sum_r_1t": 676.47,
+          "sum_r_2t": 590.22
+        },
+        "120m": {
+          "n_active": 2277,
+          "eff_units": 2277.0,
+          "sum_r_1t": 386.73,
+          "sum_r_2t": 365.24
+        }
+      },
+      "by_sym_2t": {
+        "CFFEX.IM": -3.05,
+        "CZCE.OI": -8.57,
+        "CZCE.SA": 166.7,
+        "CZCE.SH": 22.11,
+        "DCE.jm": -29.36,
+        "DCE.lh": 191.22,
+        "DCE.p": 168.94,
+        "GFEX.lc": 33.63,
+        "INE.sc": 172.73,
+        "SHFE.ao": 62.48,
+        "SHFE.br": 31.05,
+        "SHFE.ni": 50.6,
+        "SHFE.ru": -1.26,
+        "SHFE.sn": 35.0,
+        "SHFE.sp": 63.26
+      },
+      "by_year_1t": {
+        "2018": 30.09,
+        "2019": 53.39,
+        "2020": 186.69,
+        "2021": 32.62,
+        "2022": 193.09,
+        "2023": 347.41,
+        "2024": 219.91
+      },
+      "by_year_2t": {
+        "2018": 17.05,
+        "2019": 33.37,
+        "2020": 169.71,
+        "2021": 21.97,
+        "2022": 183.14,
+        "2023": 332.11,
+        "2024": 198.12
+      }
+    },
+    "Candidate_A0_B05": {
+      "n_active": 7917,
+      "eff_units": 6703.0,
+      "trail_1t": {
+        "sum_r": 1017.63,
+        "mean_r": 0.1518,
+        "max_dd_r": 107.81,
+        "mar_r": 9.44,
+        "longest_dd_days": 296.0,
+        "w95_mean": -0.0171,
+        "w95_sum": -114.35
+      },
+      "trail_2t": {
+        "sum_r": 931.74,
+        "mean_r": 0.139,
+        "max_dd_r": 110.31,
+        "mar_r": 8.45,
+        "longest_dd_days": 309.9,
+        "w95_mean": -0.029,
+        "w95_sum": -194.67
+      },
+      "box2r_1t": {
+        "sum_r": 551.72,
+        "max_dd_r": 89.32,
+        "mar_r": 6.18
+      },
+      "box2r_2t": {
+        "sum_r": 465.83,
+        "max_dd_r": 93.37,
+        "mar_r": 4.99,
+        "w95_mean": 0.0648,
+        "w95_sum": 434.5
+      },
+      "sl_rate_pct": 54.4,
+      "avg_sl_r_2t": -1.046,
+      "avg_overshoot_beyond_1r": 0.0461,
+      "fat_tail_retention_pct": 82.4,
+      "ex_top2_sym_r_2t": 590.4,
+      "sym_median_r_2t": 37.96,
+      "pos_syms_2t": "11/15",
+      "pos_years_2t": "7/7",
+      "by_tf_2t": {
+        "60m": {
+          "n_active": 5786,
+          "eff_units": 4825.5,
+          "sum_r_1t": 662.07,
+          "sum_r_2t": 594.38
+        },
+        "120m": {
+          "n_active": 2131,
+          "eff_units": 1877.5,
+          "sum_r_1t": 355.56,
+          "sum_r_2t": 337.36
+        }
+      },
+      "by_sym_2t": {
+        "CFFEX.IM": -7.02,
+        "CZCE.OI": -6.4,
+        "CZCE.SA": 139.65,
+        "CZCE.SH": 23.48,
+        "DCE.jm": -28.15,
+        "DCE.lh": 159.49,
+        "DCE.p": 154.37,
+        "GFEX.lc": 36.2,
+        "INE.sc": 181.86,
+        "SHFE.ao": 65.46,
+        "SHFE.br": 37.96,
+        "SHFE.ni": 72.21,
+        "SHFE.ru": -5.71,
+        "SHFE.sn": 25.2,
+        "SHFE.sp": 83.15
+      },
+      "by_year_1t": {
+        "2018": 38.38,
+        "2019": 84.13,
+        "2020": 170.0,
+        "2021": 40.66,
+        "2022": 175.81,
+        "2023": 308.92,
+        "2024": 199.73
+      },
+      "by_year_2t": {
+        "2018": 28.15,
+        "2019": 67.78,
+        "2020": 156.55,
+        "2021": 32.5,
+        "2022": 167.81,
+        "2023": 296.71,
+        "2024": 182.23
+      }
+    },
+    "Candidate_A05_B05": {
+      "n_active": 8446,
+      "eff_units": 6967.5,
+      "trail_1t": {
+        "sum_r": 1007.92,
+        "mean_r": 0.1447,
+        "max_dd_r": 109.51,
+        "mar_r": 9.2,
+        "longest_dd_days": 309.9,
+        "w95_mean": -0.0236,
+        "w95_sum": -164.76
+      },
+      "trail_2t": {
+        "sum_r": 919.25,
+        "mean_r": 0.1319,
+        "max_dd_r": 113.85,
+        "mar_r": 8.07,
+        "longest_dd_days": 360.4,
+        "w95_mean": -0.0355,
+        "w95_sum": -247.64
+      },
+      "box2r_1t": {
+        "sum_r": 555.14,
+        "max_dd_r": 94.14,
+        "mar_r": 5.9
+      },
+      "box2r_2t": {
+        "sum_r": 466.47,
+        "max_dd_r": 98.31,
+        "mar_r": 4.74,
+        "w95_mean": 0.0622,
+        "w95_sum": 433.65
+      },
+      "sl_rate_pct": 54.4,
+      "avg_sl_r_2t": -1.046,
+      "avg_overshoot_beyond_1r": 0.0461,
+      "fat_tail_retention_pct": 83.9,
+      "ex_top2_sym_r_2t": 566.33,
+      "sym_median_r_2t": 37.23,
+      "pos_syms_2t": "11/15",
+      "pos_years_2t": "7/7",
+      "by_tf_2t": {
+        "60m": {
+          "n_active": 6169,
+          "eff_units": 5017.0,
+          "sum_r_1t": 653.3,
+          "sum_r_2t": 583.3
+        },
+        "120m": {
+          "n_active": 2277,
+          "eff_units": 1950.5,
+          "sum_r_1t": 354.62,
+          "sum_r_2t": 335.95
+        }
+      },
+      "by_sym_2t": {
+        "CFFEX.IM": -4.34,
+        "CZCE.OI": -10.38,
+        "CZCE.SA": 141.09,
+        "CZCE.SH": 19.82,
+        "DCE.jm": -32.1,
+        "DCE.lh": 166.03,
+        "DCE.p": 149.25,
+        "GFEX.lc": 36.23,
+        "INE.sc": 186.87,
+        "SHFE.ao": 61.64,
+        "SHFE.br": 37.23,
+        "SHFE.ni": 69.8,
+        "SHFE.ru": -3.17,
+        "SHFE.sn": 25.77,
+        "SHFE.sp": 75.49
+      },
+      "by_year_1t": {
+        "2018": 33.85,
+        "2019": 84.94,
+        "2020": 171.93,
+        "2021": 36.22,
+        "2022": 176.73,
+        "2023": 301.58,
+        "2024": 202.66
+      },
+      "by_year_2t": {
+        "2018": 23.24,
+        "2019": 68.12,
+        "2020": 157.95,
+        "2021": 27.82,
+        "2022": 168.54,
+        "2023": 288.97,
+        "2024": 184.61
+      }
+    }
+  }
+}
