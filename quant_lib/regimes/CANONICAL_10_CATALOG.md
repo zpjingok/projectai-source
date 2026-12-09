@@ -28,8 +28,9 @@
 | 预设代号 | 唯一主推聚合模块 | 挂载的底层 11 大底座 | 适用场景与一句话大白话（入场严禁混账 `OR`） |
 |---|---|---|---|
 | **Guard G** | [`distilled_c0_microvalley_fsm/distilled_presets_v1.py`](distilled_c0_microvalley_fsm/distilled_presets_v1.py)（`BoxPinchGuard`） | `#9 box_ma_comp_v1` + `#5 window_queue_pinch_v2`（外层载体解耦） + `#10 climax_orbit_v2` | 统一拦截未破拧绳箱体与**外层载体**退窗枯竭（防 `(5,10)/(10,20)` 腰部自锁）；逆 `MA120` 大均线空间墙黑洞仅做仓位折半软警示 |
-| **Preset A** | [`distilled_c0_microvalley_fsm/distilled_presets_v1.py`](distilled_c0_microvalley_fsm/distilled_presets_v1.py)（`SwingC0CompressedFanFSM`） | `#3 ma2035_orbit_v2` + `#6 ma_puff_shrink` + `#4 macro_trend_bg_v1` + `Guard G` | **一至两小时零号蓄势顺排强起跳**（国内 `All_15` `60m/120m` 与 MT4 `60m/240m` 跨市场双正真金区，锁非高潮蓄势展开，拒纯国内高乖离追高） |
+| **Preset A** | [`distilled_c0_microvalley_fsm/distilled_presets_v1.py`](distilled_c0_microvalley_fsm/distilled_presets_v1.py)（`SwingC0CompressedFanFSM`） | `#3 ma2035_orbit_v2` + `#6 ma_puff_shrink` + `#4 macro_trend_bg_v1` + `Guard G` | **一至两小时零号蓄势顺排强起跳**（国内 `All_15` `60m/120m` 与 MT4 `60m/240m` 跨市场双正真金区，锁非高潮蓄势展开 `fm_gap >= +0.05`，拒纯国内高乖离追高） |
 | **Preset B** | [`distilled_c0_microvalley_fsm/distilled_presets_v1.py`](distilled_c0_microvalley_fsm/distilled_presets_v1.py)（`ShortMicroValleyFSM`） | `#1 trend_youth_vigor_v1` + `#7 single_ma_s_fsm` + `Guard G(5,10)` | **低摩擦六品种 `5m/10m` 强张角低速微谷**（`(10,20)` 强扇面 + `MA5` 止跌低速初拐 + 大河未过热；执行层硬锁 `LowCost6 + >=14t + 成本比<=18%` 并绑定阶梯锁利） |
+| **Preset C** | [`distilled_c0_microvalley_fsm/distilled_presets_v1.py`](distilled_c0_microvalley_fsm/distilled_presets_v1.py)（`SwingRiverSquatArcFSM`） | `#4 macro_trend_bg_v1` + `#7 single_ma_s_fsm` + `#10 climax_orbit_v2`（`SRS_F1` 免拧绳箱自锁） | **顺大河收口圆弧浅蹲潜伏席位**（大河顺向托底 + 中慢线轨道未破 + 快线回踩贴合/微穿至中线水下 `-1.0 <= fm_gap <= 0.0` 低速圆弧初拐不追大 K；与 `Preset A` 同齿轮 **0% 重叠**正交互补） |
 
 ---
 

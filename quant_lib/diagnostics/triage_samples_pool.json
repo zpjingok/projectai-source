@@ -1,7 +1,7 @@
 {
   "schema": "triage_samples_pool/v1",
   "description": "跨族统一日常样本与信号暂存收件池（D-77 / D-81）。用于日常看盘暂存好样本漏单、影子/预备役不合适信号及疑似代码 Bug；按 family/issue_type 攒簇达标（>=10~15 条或 L2 集中失血）后再统一立项研究，严禁 N=1~2 个例打补丁。",
-  "updated_at": "2026-12-08T17:12:24.389579Z",
+  "updated_at": "2026-12-09T03:46:25Z",
   "cluster_ready_threshold": 10,
   "issue_types": [
     "false_entry",
@@ -2403,13 +2403,13 @@
     },
     {
       "source": "manual_annotation",
-      "issue_type": "other",
-      "family": "good_ma_smooth_arc_benchmark",
+      "issue_type": "morphology_shape_demo",
+      "family": "ma_smooth_top_arc_shape_demo",
       "strategy_id": "MA_ARC_BENCHMARK",
       "ref_id": "ANNO-20261203-SC-15m-MA35-ARC",
       "symbol": "KQ.i@INE.sc",
       "timeframe": "15m",
-      "direction": "long",
+      "direction": "short",
       "signal_time": "1796169600",
       "ts_semantics": "window_start",
       "trigger_dt": "2026-12-02 00:00 ~ 2026-12-03 14:45",
@@ -2419,7 +2419,7 @@
       "id": "TRG-0084",
       "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1796169600|1796309100|MA35_ARC",
       "created_at": "2026-12-03T11:49:00Z",
-      "updated_at": "2026-12-03T11:49:00Z",
+      "updated_at": "2026-12-09T03:46:25Z",
       "window_start": "2026-12-02T00:00:00+08:00",
       "window_end": "2026-12-03T14:45:00+08:00",
       "window_start_ts_utc": 1796140800,
@@ -2428,7 +2428,9 @@
       "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0084.json",
       "bars_sha12": "fc3bc3c244f8",
       "bars_count": 762,
-      "category": "orbit_rail_arc_bg"
+      "category": "orbit_rail_arc_bg",
+      "raw_direction_before_20261208_fix": "long",
+      "raw_family_before_20261208_fix": "good_ma_smooth_arc_benchmark"
     },
     {
       "source": "manual_annotation",
@@ -2490,13 +2492,13 @@
     },
     {
       "source": "manual_annotation",
-      "issue_type": "other",
-      "family": "good_ma_smooth_arc_benchmark",
+      "issue_type": "morphology_shape_demo",
+      "family": "ma_smooth_top_arc_shape_demo",
       "strategy_id": "MA_ARC_BENCHMARK",
       "ref_id": "ANNO-20261203-SC-15m-MA20-ARC",
       "symbol": "KQ.i@INE.sc",
       "timeframe": "15m",
-      "direction": "long",
+      "direction": "short",
       "signal_time": "1796076000",
       "ts_semantics": "window_start",
       "trigger_dt": "2026-11-30 22:00 ~ 2026-12-01 01:00",
@@ -2506,7 +2508,7 @@
       "id": "TRG-0087",
       "dedup_key": "manual_annotation|KQ.i@INE.sc|15m|1796076000|1796086800|MA20_ARC",
       "created_at": "2026-12-03T12:09:00Z",
-      "updated_at": "2026-12-03T12:09:00Z",
+      "updated_at": "2026-12-09T03:46:25Z",
       "window_start": "2026-11-30T22:00:00+08:00",
       "window_end": "2026-12-01T01:00:00+08:00",
       "window_start_ts_utc": 1796047200,
@@ -2515,7 +2517,9 @@
       "bars_file": "quant_lib/diagnostics/triage_bars/TRG-0087.json",
       "bars_sha12": "feb374fee789",
       "bars_count": 807,
-      "category": "orbit_rail_arc_bg"
+      "category": "orbit_rail_arc_bg",
+      "raw_direction_before_20261208_fix": "long",
+      "raw_family_before_20261208_fix": "good_ma_smooth_arc_benchmark"
     },
     {
       "source": "manual_annotation",

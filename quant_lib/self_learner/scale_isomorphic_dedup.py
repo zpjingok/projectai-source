@@ -99,6 +99,7 @@ def assign_causal_wave_clusters(
     order = sorted(range(n), key=lambda i: (meta[i][2], meta[i][0], meta[i][1]) + _pref_key(i))
     out: list[WaveClusterAssignment | None] = [None] * n
     anchors: dict[tuple[str, int], list[tuple[int, int, int, int]]] = {}  # (sym, sgn) -> [(t_close, tf_m, slow_p, cid)]
+    max_tf_by_key: dict[tuple[str, int], int] = {}
     next_cid = 1
 
     p = 0
@@ -108,15 +109,20 @@ def assign_causal_wave_clusters(
         while q < n and meta[order[q]][2] == t_close and meta[order[q]][0] == sym and meta[order[q]][1] == sgn:
             q += 1
         batch = order[p:q]  # Already ordered by micro-stop preference `_pref_key`!
-        prior_anchors = anchors.setdefault((sym, sgn), [])
+        key = (sym, sgn)
+        prior_anchors = anchors.setdefault(key, [])
+        max_prior_tf = max_tf_by_key.get(key, 0)
         intra_anchors: list[tuple[int, int, int, int]] = []
 
         for orig_i in batch:
             _, _, tc, tf_m, slow_p, _, _, _ = meta[orig_i]
             phys_s = tf_m * slow_p
             matched_prior = 0
-            if tf_m > 0:
+            if tf_m > 0 and prior_anchors:
+                max_possible_dt = float(time_window_mult) * float(max(tf_m, max_prior_tf) * 60) + 1e-9
                 for a_tc, a_tf, a_slow, a_cid in reversed(prior_anchors):
+                    if tc - a_tc > max_possible_dt:
+                        break
                     if are_signals_scale_isomorphic(
                         tf_m, slow_p, tc, a_tf, a_slow, a_tc,
                         scale_ratio_range=scale_ratio_range, time_window_mult=time_window_mult,
@@ -144,8 +150,12 @@ def assign_causal_wave_clusters(
                 out[orig_i] = WaveClusterAssignment(cid, True, "primary", tf_m, phys_s)
                 if tf_m > 0:
                     intra_anchors.append((tc, tf_m, slow_p, cid))
+                    if tf_m > max_prior_tf:
+                        max_prior_tf = tf_m
 
-        prior_anchors.extend(intra_anchors)
+        if intra_anchors:
+            prior_anchors.extend(intra_anchors)
+            max_tf_by_key[key] = max_prior_tf
         p = q
 
     return [a for a in out if a is not None]

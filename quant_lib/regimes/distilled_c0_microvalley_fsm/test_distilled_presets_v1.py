@@ -12,6 +12,7 @@ import numpy as np
 from quant_lib.regimes.distilled_c0_microvalley_fsm import (
     ALL_SC0_FORMULATIONS,
     ALL_SMV_FORMULATIONS,
+    ALL_SRS_FORMULATIONS,
     BPG2_PINCH_VETO,
     BPG3_COIL_BOX_VETO,
     BoxPinchGuardParams,
@@ -22,19 +23,28 @@ from quant_lib.regimes.distilled_c0_microvalley_fsm import (
     SMV_3_VALLEY_ACTIVE,
     SMV_F1_STRICT_PRERIVERFLIP_02,
     SMV_F2_NONOVERHEATED_YOUTH_VALLEY,
+    SRS_1_WIDE_CRUISE,
+    SRS_2_SQUAT_DIPPING,
+    SRS_3_SQUAT_ARC_ACTIVE,
+    SRS_F1_CROSSMARKET_RIVERSQUAT,
     ShortMicroValleyParams,
     SwingC0Params,
+    SwingRiverSquatParams,
     check_short_microvalley_execution_gate,
+    check_swing_c0_execution_gate,
     evaluate_bar_box_pinch_guard,
     evaluate_bar_short_microvalley,
     evaluate_bar_swing_c0,
+    evaluate_bar_swing_river_squat,
     make_box_pinch_guard_gate,
     make_short_microvalley_gate,
     make_swing_c0_gate,
+    make_swing_river_squat_gate,
     precompute_distilled_presets_v1_context,
     scan_box_pinch_guard_for_side,
     scan_short_microvalley_for_side,
     scan_swing_c0_for_side,
+    scan_swing_river_squat_for_side,
 )
 from quant_lib.self_learner.phase3_atlas.wide_context_features import (
     CORE_18_FEATURE_NAMES,
@@ -121,6 +131,13 @@ class TestDistilledPresetsV1(unittest.TestCase):
                     self.assertEqual(v_a["is_active"], v_b["is_active"])
                     self.assertAlmostEqual(v_a["f_slope_norm"], v_b["f_slope_norm"], places=12)
 
+                for fm in ALL_SRS_FORMULATIONS:
+                    r_a = evaluate_bar_swing_river_squat(ctx_full, j, sgn, formulation=fm)
+                    r_b = evaluate_bar_swing_river_squat(ctx_mut, j, sgn, formulation=fm)
+                    self.assertEqual(r_a["state"], r_b["state"])
+                    self.assertEqual(r_a["is_active"], r_b["is_active"])
+                    self.assertAlmostEqual(r_a["k_trigger_quality"], r_b["k_trigger_quality"], places=12)
+
     def test_t2_exact_affine_mirror_symmetry(self) -> None:
         """Under `P' = K - P` (with High/Low swapped) and `sgn -> -sgn`, all states & floats match `< 1e-10`."""
         o, h, l, c = _make_synthetic_regime_ohlc(400, seed=19)
@@ -156,6 +173,14 @@ class TestDistilledPresetsV1(unittest.TestCase):
             for k in ("fan_order_score", "f_slope_norm", "f_curv_norm", "fm_gap_norm", "htf2_trend_align"):
                 np.testing.assert_allclose(v_pos[k], v_neg[k], atol=1e-10)
 
+        for fm in ALL_SRS_FORMULATIONS:
+            r_pos = scan_swing_river_squat_for_side(ctx, 1, formulation=fm)
+            r_neg = scan_swing_river_squat_for_side(ctx_m, -1, formulation=fm)
+            np.testing.assert_array_equal(r_pos["state"], r_neg["state"])
+            np.testing.assert_array_equal(r_pos["is_active"], r_neg["is_active"])
+            for k in ("htf2_trend_align", "fan_order_score", "fm_gap_norm", "f_slope_norm", "k_trigger_quality"):
+                np.testing.assert_allclose(r_pos[k], r_neg[k], atol=1e-10)
+
     def test_t3_exact_positive_scale_invariance(self) -> None:
         """Under `P' = alpha * P` (`alpha > 0`), all states & dimensionless observables match `< 1e-10`."""
         o, h, l, c = _make_synthetic_regime_ohlc(380, seed=31)
@@ -176,6 +201,11 @@ class TestDistilledPresetsV1(unittest.TestCase):
                 np.testing.assert_allclose(v0["f_slope_norm"], v1["f_slope_norm"], atol=1e-10)
                 np.testing.assert_allclose(v0["htf2_trend_align"], v1["htf2_trend_align"], atol=1e-10)
 
+                r0 = scan_swing_river_squat_for_side(ctx_base, sgn, formulation=SRS_F1_CROSSMARKET_RIVERSQUAT)
+                r1 = scan_swing_river_squat_for_side(ctx_sc, sgn, formulation=SRS_F1_CROSSMARKET_RIVERSQUAT)
+                np.testing.assert_array_equal(r0["state"], r1["state"])
+                np.testing.assert_allclose(r0["k_trigger_quality"], r1["k_trigger_quality"], atol=1e-10)
+
     def test_t4_bit_exact_parity_with_v603_18d_feature_engine(self) -> None:
         """Dimensionless observables inside `distilled_presets_v1` must match `compute_wide_context_18d` `< 1e-11`."""
         o, h, l, c = _make_synthetic_regime_ohlc(360, seed=43)
@@ -187,16 +217,20 @@ class TestDistilledPresetsV1(unittest.TestCase):
         ctx = precompute_distilled_presets_v1_context(o, h, l, c)
         idx_map = {name: idx for idx, name in enumerate(CORE_18_FEATURE_NAMES)}
 
-        for fms in ((5, 10, 20), (10, 20, 35)):
+        for fms in ((5, 10, 20), (10, 20, 35), (20, 35, 50)):
             for sgn in (1, -1):
                 sc = scan_swing_c0_for_side(ctx, sgn, fms=fms)
                 mv = scan_short_microvalley_for_side(ctx, sgn, fms=fms)
+                rs = scan_swing_river_squat_for_side(ctx, sgn, fms=fms)
+                # Exact 0-bar same-ladder active overlap between Preset A (fm_gap >= 0.05) and Preset C (fm_gap <= 0.0)
+                self.assertEqual(int(np.sum(sc["is_active"] & rs["is_active"])), 0)
                 for t in (85, 175, 220, 290, 355):
                     vec18 = compute_wide_context_18d(sfc, t, sgn, fms=fms)
                     self.assertAlmostEqual(mv["f_slope_norm"][t], vec18[idx_map["f_slope_norm"]], places=11)
                     self.assertAlmostEqual(mv["f_curv_norm"][t], vec18[idx_map["f_curv_norm"]], places=11)
                     self.assertAlmostEqual(sc["fm_gap_norm"][t], vec18[idx_map["fm_gap_norm"]], places=11)
                     self.assertAlmostEqual(sc["fan_order_score"][t], vec18[idx_map["fan_order_score"]], places=11)
+                    self.assertAlmostEqual(rs["k_trigger_quality"][t], vec18[idx_map["k_trigger_quality"]], places=11)
                     self.assertAlmostEqual(
                         sc["pre_break_comp_ratio"][t], vec18[idx_map["pre_break_comp_ratio"]], places=11
                     )
@@ -209,6 +243,7 @@ class TestDistilledPresetsV1(unittest.TestCase):
         self.assertLessEqual(len(fields(BoxPinchGuardParams)), 5)
         self.assertLessEqual(len(fields(SwingC0Params)), 5)
         self.assertLessEqual(len(fields(ShortMicroValleyParams)), 5)
+        self.assertLessEqual(len(fields(SwingRiverSquatParams)), 5)
 
         ok_im = check_short_microvalley_execution_gate("tianqin:KQ.i@CFFEX.IM", "5m", stop_ticks=18.0, cost_1t_r=0.11)
         self.assertTrue(ok_im["passed"])
@@ -254,10 +289,53 @@ class TestDistilledPresetsV1(unittest.TestCase):
         g_fn = make_box_pinch_guard_gate(carrier_pair=(10, 20))
         sc_fn = make_swing_c0_gate()
         mv_fn = make_short_microvalley_gate(formulation=SMV_F2_NONOVERHEATED_YOUTH_VALLEY)
+        rs_fn = make_swing_river_squat_gate(fms=(10, 20, 35))
+        rs_scan = scan_swing_river_squat_for_side(ctx, 1, fms=(10, 20, 35))
+        self.assertTrue(
+            bool(
+                np.any(rs_scan["state"] == SRS_1_WIDE_CRUISE)
+                or np.any(rs_scan["state"] == SRS_2_SQUAT_DIPPING)
+                or np.any(rs_scan["state"] == SRS_3_SQUAT_ARC_ACTIVE)
+            )
+        )
         active_idx = int(np.flatnonzero(sc0["is_active"])[0])
         self.assertTrue(g_fn(bars, active_idx, 1))
         self.assertTrue(sc_fn(bars, active_idx, 1))
         self.assertEqual(mv_fn(bars, active_idx, 1), bool(smv2["is_active"][active_idx]))
+        self.assertEqual(rs_fn(bars, active_idx, 1), bool(rs_scan["is_active"][active_idx]))
+
+    def test_t7_singular_limit_lock_zero_atr_veto_and_execution_gate(self) -> None:
+        """2022-03-10 SHFE.ni-style multi-bar limit-locked zero-ATR stall MUST be vetoed by Guard G & SwingC0."""
+        o, h, l, c = _make_synthetic_regime_ohlc(320, seed=99)
+        # Inject 16 consecutive one-word limit-locked zero-range bars (`H == L == O == C`) collapsing ATR14 -> 0
+        lock_px = float(c[279]) * 1.12
+        for k in range(280, 296):
+            o[k] = h[k] = l[k] = c[k] = lock_px
+        ctx = precompute_distilled_presets_v1_context(o, h, l, c)
+        for sgn in (1, -1):
+            g = scan_box_pinch_guard_for_side(ctx, sgn, carrier_pair=(10, 20))
+            sc = scan_swing_c0_for_side(ctx, sgn)
+            self.assertTrue(bool(np.all(g["is_singular_flat_veto"][280:296])))
+            self.assertFalse(bool(np.any(g["allow"][280:296])))
+            self.assertFalse(bool(np.any(sc["is_active"][280:296])))
+
+        # Verify mirror symmetry & positive scale invariance on the limit-locked series
+        K = 20000.0
+        ctx_m = precompute_distilled_presets_v1_context(K - o, K - l, K - h, K - c)
+        ctx_s = precompute_distilled_presets_v1_context(o * 17.5, h * 17.5, l * 17.5, c * 17.5)
+        np.testing.assert_array_equal(
+            scan_box_pinch_guard_for_side(ctx, 1)["is_singular_flat_veto"],
+            scan_box_pinch_guard_for_side(ctx_m, -1)["is_singular_flat_veto"],
+        )
+        np.testing.assert_array_equal(
+            scan_box_pinch_guard_for_side(ctx, 1)["is_singular_flat_veto"],
+            scan_box_pinch_guard_for_side(ctx_s, 1)["is_singular_flat_veto"],
+        )
+
+        # Execution gate blocks sub-10-tick ATR14 denominators (KF-02)
+        self.assertFalse(check_swing_c0_execution_gate(atr14=0.0, tick_size=10.0)["passed"])
+        self.assertFalse(check_swing_c0_execution_gate(atr14=85.0, tick_size=10.0)["passed"])
+        self.assertTrue(check_swing_c0_execution_gate(atr14=120.0, tick_size=10.0)["passed"])
 
 
 if __name__ == "__main__":

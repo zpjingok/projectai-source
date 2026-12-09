@@ -1,0 +1,349 @@
+{
+  "schema": "self_learner_v603_pre2025_fsm11_states_v1",
+  "version": "6.0.3",
+  "generated_at": "2026-12-09T06:58:09Z",
+  "elapsed_seconds": 449.76,
+  "history_end_date": "2024-12-31",
+  "parent_fast_cache_npz": "runs/v60_phase3_sample_atlas/pre2025_fast_cache.npz",
+  "parent_fast_cache_sha256": "f90aa72faaaa0243b49947f7c22e7ca5e7f2867741ccacff67d57f2f29187a70",
+  "fsm11_cache_sha256": "478de308dd5414349ccb1f30b71d67d7ab77a1d6f1c492971636b77f44e3a373",
+  "n_substates": 35,
+  "substates": [
+    {
+      "bit": 0,
+      "code": "F01_YOUTH_VIGOR",
+      "fsm_group": "FSM_01",
+      "fsm_group_cn": "一·鱼尾与活力",
+      "cn_name": "青春活力初生波",
+      "role_hint": "positive",
+      "cn_desc": "20-35-50脊梁稳固且初生波活力扩张"
+    },
+    {
+      "bit": 1,
+      "code": "F01_MATURE_FISHTAIL",
+      "fsm_group": "FSM_01",
+      "fsm_group_cn": "一·鱼尾与活力",
+      "cn_name": "高龄多波鱼尾",
+      "role_hint": "risk",
+      "cn_desc": "脊梁仍顺但多波回踩进入鱼尾阶段"
+    },
+    {
+      "bit": 2,
+      "code": "F01_SPINE_DAMAGED",
+      "fsm_group": "FSM_01",
+      "fsm_group_cn": "一·鱼尾与活力",
+      "cn_name": "趋势脊梁受损",
+      "role_hint": "risk",
+      "cn_desc": "快线深穿脊梁或脊梁斜率失速"
+    },
+    {
+      "bit": 3,
+      "code": "F01_OUTER_YOUTH",
+      "fsm_group": "FSM_01",
+      "fsm_group_cn": "一·鱼尾与活力",
+      "cn_name": "大脊梁初生波",
+      "role_hint": "positive",
+      "cn_desc": "35-50-60大脊梁初生波活力扩张"
+    },
+    {
+      "bit": 4,
+      "code": "F02_WAVE12_CASCADE",
+      "fsm_group": "FSM_02",
+      "fsm_group_cn": "二·圆弧级联",
+      "cn_name": "首二浪圆弧级联",
+      "role_hint": "positive",
+      "cn_desc": "20到35到50依次圆弧拐头级联"
+    },
+    {
+      "bit": 5,
+      "code": "F02_MATURE_POST_ARC",
+      "fsm_group": "FSM_02",
+      "fsm_group_cn": "二·圆弧级联",
+      "cn_name": "圆弧后成熟延续",
+      "role_hint": "positive",
+      "cn_desc": "圆弧级联完成后稳态延续"
+    },
+    {
+      "bit": 6,
+      "code": "F02_DOME35_BRANCH",
+      "fsm_group": "FSM_02",
+      "fsm_group_cn": "二·圆弧级联",
+      "cn_name": "拱顶压制扇形",
+      "role_hint": "risk",
+      "cn_desc": "35均线拱顶压制下的内层扇形"
+    },
+    {
+      "bit": 7,
+      "code": "F03_ORBIT_CRUISE",
+      "fsm_group": "FSM_03",
+      "fsm_group_cn": "三·双轨推进",
+      "cn_name": "双轨稳态巡航",
+      "role_hint": "positive",
+      "cn_desc": "20-35双轨平行不交织稳态推进"
+    },
+    {
+      "bit": 8,
+      "code": "F03_ORBIT_POCKET",
+      "fsm_group": "FSM_03",
+      "fsm_group_cn": "三·双轨推进",
+      "cn_name": "双轨回踩口袋",
+      "role_hint": "positive",
+      "cn_desc": "顺双轨回踩至轨道口袋蓄势"
+    },
+    {
+      "bit": 9,
+      "code": "F03_ORBIT_DECAY",
+      "fsm_group": "FSM_03",
+      "fsm_group_cn": "三·双轨推进",
+      "cn_name": "双轨破轨衰减",
+      "role_hint": "risk",
+      "cn_desc": "双轨结构破坏或轨道衰竭预警"
+    },
+    {
+      "bit": 10,
+      "code": "F04_MACRO_EARLY",
+      "fsm_group": "FSM_04",
+      "fsm_group_cn": "四·细轨大背景",
+      "cn_name": "早中段大背景",
+      "role_hint": "positive",
+      "cn_desc": "120/168慢圆弧或60/120桥廊初成"
+    },
+    {
+      "bit": 11,
+      "code": "F04_MACRO_DUAL_FLOOR",
+      "fsm_group": "FSM_04",
+      "fsm_group_cn": "四·细轨大背景",
+      "cn_name": "双细轨稳固托底",
+      "role_hint": "positive",
+      "cn_desc": "50/60与120/168双细轨同步平行托底"
+    },
+    {
+      "bit": 12,
+      "code": "F04_FLOOR_5060",
+      "fsm_group": "FSM_04",
+      "fsm_group_cn": "四·细轨大背景",
+      "cn_name": "中细轨平行托底",
+      "role_hint": "positive",
+      "cn_desc": "50/60细轨稳态平行托底"
+    },
+    {
+      "bit": 13,
+      "code": "F04_OPP_MACRO",
+      "fsm_group": "FSM_04",
+      "fsm_group_cn": "四·细轨大背景",
+      "cn_name": "逆大背景方向",
+      "role_hint": "risk",
+      "cn_desc": "反方向细轨大背景仍处于激活态"
+    },
+    {
+      "bit": 14,
+      "code": "F05_WQP_VETO",
+      "fsm_group": "FSM_05",
+      "fsm_group_cn": "五·均线衰竭",
+      "cn_name": "退窗枯竭否决",
+      "role_hint": "risk",
+      "cn_desc": "均线窗口吐出极值棒引发假拐头枯竭"
+    },
+    {
+      "bit": 15,
+      "code": "F05_VIRGIN_FAN",
+      "fsm_group": "FSM_05",
+      "fsm_group_cn": "五·均线衰竭",
+      "cn_name": "初开扇面豁免",
+      "role_hint": "positive",
+      "cn_desc": "初开扇面未进入枯竭区"
+    },
+    {
+      "bit": 16,
+      "code": "F06_PUFF_FRESH",
+      "fsm_group": "FSM_06",
+      "fsm_group_cn": "六·呼吸囊",
+      "cn_name": "呼吸囊初张新鲜",
+      "role_hint": "positive",
+      "cn_desc": "10-20均线呼吸囊刚初启无缩口"
+    },
+    {
+      "bit": 17,
+      "code": "F06_PUFF_EXPAND",
+      "fsm_group": "FSM_06",
+      "fsm_group_cn": "六·呼吸囊",
+      "cn_name": "呼吸囊健康扩张",
+      "role_hint": "positive",
+      "cn_desc": "呼吸囊波峰面积持续扩张"
+    },
+    {
+      "bit": 18,
+      "code": "F06_PUFF_CLEAN_PB",
+      "fsm_group": "FSM_06",
+      "fsm_group_cn": "六·呼吸囊",
+      "cn_name": "呼吸囊干净缩口",
+      "role_hint": "positive",
+      "cn_desc": "缩口但价格创新高且无重叠杂波"
+    },
+    {
+      "bit": 19,
+      "code": "F06_PUFF_EXHAUST",
+      "fsm_group": "FSM_06",
+      "fsm_group_cn": "六·呼吸囊",
+      "cn_name": "呼吸囊楔形衰竭",
+      "role_hint": "risk",
+      "cn_desc": "缩口伴重叠震荡或无新高失速"
+    },
+    {
+      "bit": 20,
+      "code": "F07_S5_ACTIVE",
+      "fsm_group": "FSM_07",
+      "fsm_group_cn": "七·单均线S弯",
+      "cn_name": "快线五均S弯",
+      "role_hint": "positive",
+      "cn_desc": "五周期均线进入减速拐头或S弯确认"
+    },
+    {
+      "bit": 21,
+      "code": "F07_S10_ACTIVE",
+      "fsm_group": "FSM_07",
+      "fsm_group_cn": "七·单均线S弯",
+      "cn_name": "中快线十均S弯",
+      "role_hint": "positive",
+      "cn_desc": "十周期均线进入减速拐头或S弯确认"
+    },
+    {
+      "bit": 22,
+      "code": "F07_S20_ACTIVE",
+      "fsm_group": "FSM_07",
+      "fsm_group_cn": "七·单均线S弯",
+      "cn_name": "中线二十均S弯",
+      "role_hint": "positive",
+      "cn_desc": "二十周期均线进入减速拐头或S弯确认"
+    },
+    {
+      "bit": 23,
+      "code": "F08_GOOD_K",
+      "fsm_group": "FSM_08",
+      "fsm_group_cn": "八·K线原语",
+      "cn_name": "顺势实体好K",
+      "role_hint": "positive",
+      "cn_desc": "顺势收盘强且实体或反推下影充足"
+    },
+    {
+      "bit": 24,
+      "code": "F08_DANGER_WICK_K",
+      "fsm_group": "FSM_08",
+      "fsm_group_cn": "八·K线原语",
+      "cn_name": "反向长影受阻K",
+      "role_hint": "risk",
+      "cn_desc": "顺势方向留长影受阻且收盘偏弱"
+    },
+    {
+      "bit": 25,
+      "code": "F09_ACTIVE_COIL",
+      "fsm_group": "FSM_09",
+      "fsm_group_cn": "九·盘整与破箱",
+      "cn_name": "拧绳盘整箱体",
+      "role_hint": "risk",
+      "cn_desc": "多均线横向拧绳缠绕箱体内"
+    },
+    {
+      "bit": 26,
+      "code": "F09_BOX_BREAKOUT",
+      "fsm_group": "FSM_09",
+      "fsm_group_cn": "九·盘整与破箱",
+      "cn_name": "拧绳箱体破箱",
+      "role_hint": "positive",
+      "cn_desc": "刚有效突破拧绳压缩箱体"
+    },
+    {
+      "bit": 27,
+      "code": "F10_SILKY_ORBIT",
+      "fsm_group": "FSM_10",
+      "fsm_group_cn": "十·偏离高潮",
+      "cn_name": "稳态丝滑贴轨",
+      "role_hint": "positive",
+      "cn_desc": "价格贴合均线丝滑推进无急冲"
+    },
+    {
+      "bit": 28,
+      "code": "F10_CLIMAX_SHOCK",
+      "fsm_group": "FSM_10",
+      "fsm_group_cn": "十·偏离高潮",
+      "cn_name": "高位离轨高潮",
+      "role_hint": "risk",
+      "cn_desc": "价格远离均线出现高潮离轨或急冲"
+    },
+    {
+      "bit": 29,
+      "code": "F11_HEALTHY_CORRIDOR",
+      "fsm_group": "FSM_11",
+      "fsm_group_cn": "十一·反转勺子",
+      "cn_name": "健康回踩走廊",
+      "role_hint": "positive",
+      "cn_desc": "处于健康S回踩或稳态推进走廊"
+    },
+    {
+      "bit": 30,
+      "code": "F11_SPOON_BAN",
+      "fsm_group": "FSM_11",
+      "fsm_group_cn": "十一·反转勺子",
+      "cn_name": "勺子假破警戒",
+      "role_hint": "risk",
+      "cn_desc": "快线平勺子后走廊或锚点假破危险态"
+    },
+    {
+      "bit": 31,
+      "code": "PRE_A_SWING_C0",
+      "fsm_group": "PRESET_A",
+      "fsm_group_cn": "合成·零号蓄势",
+      "cn_name": "零号蓄势顺排预设",
+      "role_hint": "composite",
+      "cn_desc": "压缩蓄势顺排展开强起跳标准席位"
+    },
+    {
+      "bit": 32,
+      "code": "PRE_C_RIVER_SQUAT",
+      "fsm_group": "PRESET_C",
+      "fsm_group_cn": "合成·顺河浅蹲",
+      "cn_name": "顺大河浅蹲预设",
+      "role_hint": "composite",
+      "cn_desc": "顺大河托底且快线浅蹲圆弧初拐席位"
+    },
+    {
+      "bit": 33,
+      "code": "GRD_G_HARD_VETO",
+      "fsm_group": "GUARD_G",
+      "fsm_group_cn": "合成·外层护栏",
+      "cn_name": "外层解耦护栏否决",
+      "role_hint": "risk",
+      "cn_desc": "箱体缠绕或外层载体退窗枯竭硬否决"
+    },
+    {
+      "bit": 34,
+      "code": "GRD_G_BLACKHOLE",
+      "fsm_group": "GUARD_G",
+      "fsm_group_cn": "合成·外层护栏",
+      "cn_name": "逆大均线黑洞警示",
+      "role_hint": "risk",
+      "cn_desc": "逆大均线空间墙压迫软警示"
+    }
+  ],
+  "zero_leakage_proof": {
+    "max_domestic_close_ts": 1735656600,
+    "design_2025_start_ts": 1735689600,
+    "domestic_strictly_pre_2025": true,
+    "max_mt4_close_ts": 1735678800,
+    "mt4_2025_start_utc": 1735689600,
+    "mt4_strictly_pre_2025": true,
+    "vault_cartridge_consumption": 0
+  },
+  "pools": {
+    "dom_all15": {
+      "n_events": 170123,
+      "n_matched": 170123,
+      "match_rate": 1.0
+    },
+    "mt4": {
+      "n_events": 26418,
+      "n_matched": 26418,
+      "match_rate": 1.0
+    }
+  }
+}

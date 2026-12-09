@@ -1,0 +1,2306 @@
+{
+  "schema": "chang_shape_wide_angle_anatomy_v1",
+  "generated_at": "2026-12-08T19:33:19Z",
+  "elapsed_seconds": 1.073,
+  "hypothesis_card": {
+    "hypothesis": "在 <=2024-12-31 厂形邻域内，流畅真二波(+3R)与连环厂形假死(-1R/回吐)的分野由广角三层关系决定：①相邻中慢线是否已顺排成弧托底(而非平躺等待连环扣抵)+触发K重新点火；②启动前是否有低波蓄势压缩且未过度透支；③大级别大河(MA60~250)是否顺向托底；且跨周期2倍尺标(如 s30m MA10 与 15m MA20)在18维无量纲空间中严格同构。",
+    "failure_criterion": "若4条主轨上现有18维时间分块5折OOF区分AUC均<=0.52，或国内真实合约与MT4外盘核心特征方向相反，则假说证伪。",
+    "free_parameters_added": 0,
+    "history_cutoff": "2024-12-31",
+    "vault_cartridge_consumption": 0
+  },
+  "prompt_clipboard_audit": {
+    "pasted_blocks_count": 4,
+    "unique_pasted_segments": 1,
+    "pasted_segment_1": "SHFE.sp2701 15m MA10 2026-12-03 10:00 @ 4755 ~ 2026-12-04 09:15 @ 4626.4 (对应池内 TRG-0127，同波段连环厂形含 TRG-0125/0126/0128/0129)",
+    "missing_due_to_clipboard_repeat": [
+      "第2段：之后走出非常流畅下跌走势的 MA10 厂形时间戳（剪贴板未刷新，重复粘贴了 12-03 10:00 ~ 12-04 09:15）",
+      "第3~4段：换算为半周期同构的 2 个 MA20 高亮时间戳（同样重复粘贴了 12-03 10:00 ~ 12-04 09:15）"
+    ]
+  },
+  "sp2701_first_cascade_causal_projection": {
+    "note": "仅截取 <= window_end_idx 已完成K线做只读18维坐标投影（物理剥离一切事后结局，0读取窗口后K线）",
+    "samples": [
+      {
+        "id": "TRG-0125",
+        "symbol": "SHFE.sp2701",
+        "timeframe": "s30m",
+        "annotated_ma": [
+          10
+        ],
+        "window_dt": "2026-12-03 10:00 ~ 2026-12-04 22:00",
+        "fms_ladder": [
+          10,
+          20,
+          35
+        ],
+        "fms_source": "item_ma_periods",
+        "bars_truncated_len": 721,
+        "anchor_mode": "triage_window_inflection",
+        "nearest_pure_pre2025_proto": "P0",
+        "proto_mahal_sq": 52.39,
+        "hybrid_dist_to_chang_centroid": 0.6438,
+        "z_window_end": {
+          "f_slope_norm": -0.246,
+          "f_curv_norm": -0.598,
+          "fm_gap_norm": 0.897,
+          "fm_shrink_ratio": -0.094,
+          "fan_order_score": 2.435,
+          "k_trigger_quality": -3.496,
+          "trend_age_log": 0.231,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": -0.265,
+          "pre_break_comp_ratio": 1.728,
+          "pullback_depth_ratio": -0.529,
+          "pullback_speed_asym": -0.066,
+          "htf1_trend_align": -0.151,
+          "htf2_trend_align": -0.236,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": -0.38,
+          "htf_extension_z": 0.206,
+          "macro_vol_regime_pct": -0.689
+        },
+        "z_causal_anchor": {
+          "f_slope_norm": 1.465,
+          "f_curv_norm": 0.259,
+          "fm_gap_norm": 0.818,
+          "fm_shrink_ratio": 1.653,
+          "fan_order_score": -0.635,
+          "k_trigger_quality": -0.736,
+          "trend_age_log": -0.514,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": 0.049,
+          "pre_break_comp_ratio": -0.236,
+          "pullback_depth_ratio": 0.246,
+          "pullback_speed_asym": 0.129,
+          "htf1_trend_align": -0.637,
+          "htf2_trend_align": -0.138,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": 0.152,
+          "htf_extension_z": 0.051,
+          "macro_vol_regime_pct": 0.615
+        }
+      },
+      {
+        "id": "TRG-0126",
+        "symbol": "SHFE.sp2701",
+        "timeframe": "s30m",
+        "annotated_ma": [
+          20
+        ],
+        "window_dt": "2026-12-03 10:45 ~ 2026-12-07 13:45",
+        "fms_ladder": [
+          20,
+          35,
+          50
+        ],
+        "fms_source": "item_ma_periods",
+        "bars_truncated_len": 727,
+        "anchor_mode": "triage_window_inflection",
+        "nearest_pure_pre2025_proto": "P5",
+        "proto_mahal_sq": 37.895,
+        "hybrid_dist_to_chang_centroid": 0.6641,
+        "z_window_end": {
+          "f_slope_norm": -0.455,
+          "f_curv_norm": -0.631,
+          "fm_gap_norm": 3.593,
+          "fm_shrink_ratio": 0.426,
+          "fan_order_score": 1.207,
+          "k_trigger_quality": -2.519,
+          "trend_age_log": 0.169,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": 0.092,
+          "pre_break_comp_ratio": 1.378,
+          "pullback_depth_ratio": -0.708,
+          "pullback_speed_asym": -0.492,
+          "htf1_trend_align": 0.074,
+          "htf2_trend_align": -0.271,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": 1.028,
+          "htf_extension_z": 0.366,
+          "macro_vol_regime_pct": -0.796
+        },
+        "z_causal_anchor": {
+          "f_slope_norm": -0.455,
+          "f_curv_norm": -0.631,
+          "fm_gap_norm": 3.593,
+          "fm_shrink_ratio": 0.426,
+          "fan_order_score": 1.207,
+          "k_trigger_quality": -2.519,
+          "trend_age_log": 0.169,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": 0.092,
+          "pre_break_comp_ratio": 1.378,
+          "pullback_depth_ratio": -0.708,
+          "pullback_speed_asym": -0.492,
+          "htf1_trend_align": 0.074,
+          "htf2_trend_align": -0.271,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": 1.028,
+          "htf_extension_z": 0.366,
+          "macro_vol_regime_pct": -0.796
+        }
+      },
+      {
+        "id": "TRG-0127",
+        "symbol": "SHFE.sp2701",
+        "timeframe": "15m",
+        "annotated_ma": [
+          10
+        ],
+        "window_dt": "2026-12-03 10:00 ~ 2026-12-04 09:00",
+        "fms_ladder": [
+          10,
+          20,
+          35
+        ],
+        "fms_source": "item_ma_periods",
+        "bars_truncated_len": 720,
+        "anchor_mode": "triage_window_inflection",
+        "nearest_pure_pre2025_proto": "P0",
+        "proto_mahal_sq": 49.872,
+        "hybrid_dist_to_chang_centroid": 0.4998,
+        "z_window_end": {
+          "f_slope_norm": -0.479,
+          "f_curv_norm": -0.697,
+          "fm_gap_norm": 1.513,
+          "fm_shrink_ratio": -0.053,
+          "fan_order_score": 3.183,
+          "k_trigger_quality": -1.965,
+          "trend_age_log": 0.365,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": 1.211,
+          "pre_break_comp_ratio": 1.317,
+          "pullback_depth_ratio": -0.662,
+          "pullback_speed_asym": 0.65,
+          "htf1_trend_align": 0.139,
+          "htf2_trend_align": -0.698,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": 0.363,
+          "htf_extension_z": 0.782,
+          "macro_vol_regime_pct": -0.648
+        },
+        "z_causal_anchor": {
+          "f_slope_norm": 2.825,
+          "f_curv_norm": 0.971,
+          "fm_gap_norm": 1.413,
+          "fm_shrink_ratio": 1.653,
+          "fan_order_score": 0.153,
+          "k_trigger_quality": 0.338,
+          "trend_age_log": -0.283,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": 1.211,
+          "pre_break_comp_ratio": 0.072,
+          "pullback_depth_ratio": -0.351,
+          "pullback_speed_asym": -0.035,
+          "htf1_trend_align": -0.219,
+          "htf2_trend_align": -0.653,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": 2.902,
+          "htf_extension_z": 0.782,
+          "macro_vol_regime_pct": 0.811
+        }
+      },
+      {
+        "id": "TRG-0128",
+        "symbol": "SHFE.sp2701",
+        "timeframe": "15m",
+        "annotated_ma": [
+          20
+        ],
+        "window_dt": "2026-12-03 10:45 ~ 2026-12-04 21:00",
+        "fms_ladder": [
+          20,
+          35,
+          50
+        ],
+        "fms_source": "item_ma_periods",
+        "bars_truncated_len": 733,
+        "anchor_mode": "triage_window_end",
+        "nearest_pure_pre2025_proto": "P0",
+        "proto_mahal_sq": 33.914,
+        "hybrid_dist_to_chang_centroid": 0.5594,
+        "z_window_end": {
+          "f_slope_norm": -0.387,
+          "f_curv_norm": -0.792,
+          "fm_gap_norm": 1.417,
+          "fm_shrink_ratio": -0.019,
+          "fan_order_score": 2.128,
+          "k_trigger_quality": -2.127,
+          "trend_age_log": 0.231,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": 0.303,
+          "pre_break_comp_ratio": 1.167,
+          "pullback_depth_ratio": -0.558,
+          "pullback_speed_asym": -0.963,
+          "htf1_trend_align": 0.657,
+          "htf2_trend_align": -0.392,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": 1.118,
+          "htf_extension_z": 0.782,
+          "macro_vol_regime_pct": -0.174
+        },
+        "z_causal_anchor": {
+          "f_slope_norm": -0.387,
+          "f_curv_norm": -0.792,
+          "fm_gap_norm": 1.417,
+          "fm_shrink_ratio": -0.019,
+          "fan_order_score": 2.128,
+          "k_trigger_quality": -2.127,
+          "trend_age_log": 0.231,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": 0.303,
+          "pre_break_comp_ratio": 1.167,
+          "pullback_depth_ratio": -0.558,
+          "pullback_speed_asym": -0.963,
+          "htf1_trend_align": 0.657,
+          "htf2_trend_align": -0.392,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": 1.118,
+          "htf_extension_z": 0.782,
+          "macro_vol_regime_pct": -0.174
+        }
+      },
+      {
+        "id": "TRG-0129",
+        "symbol": "SHFE.sp2701",
+        "timeframe": "15m",
+        "annotated_ma": [
+          35
+        ],
+        "window_dt": "2026-12-03 11:00 ~ 2026-12-07 13:45",
+        "fms_ladder": [
+          35,
+          50,
+          60
+        ],
+        "fms_source": "item_ma_periods",
+        "bars_truncated_len": 750,
+        "anchor_mode": "triage_window_inflection",
+        "nearest_pure_pre2025_proto": "P0",
+        "proto_mahal_sq": 18.343,
+        "hybrid_dist_to_chang_centroid": 0.3679,
+        "z_window_end": {
+          "f_slope_norm": -0.371,
+          "f_curv_norm": -0.419,
+          "fm_gap_norm": 0.405,
+          "fm_shrink_ratio": -0.192,
+          "fan_order_score": 1.089,
+          "k_trigger_quality": -0.438,
+          "trend_age_log": 0.217,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": 0.445,
+          "pre_break_comp_ratio": 1.23,
+          "pullback_depth_ratio": -0.794,
+          "pullback_speed_asym": -0.748,
+          "htf1_trend_align": 1.356,
+          "htf2_trend_align": -0.166,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": 0.689,
+          "htf_extension_z": 0.782,
+          "macro_vol_regime_pct": -0.781
+        },
+        "z_causal_anchor": {
+          "f_slope_norm": 0.233,
+          "f_curv_norm": -0.274,
+          "fm_gap_norm": -0.877,
+          "fm_shrink_ratio": -1.687,
+          "fan_order_score": -0.595,
+          "k_trigger_quality": 0.257,
+          "trend_age_log": -0.514,
+          "pullback_wave_ord": -0.5,
+          "cum_excursion_atr": -0.307,
+          "pre_break_comp_ratio": -0.006,
+          "pullback_depth_ratio": -0.351,
+          "pullback_speed_asym": -0.035,
+          "htf1_trend_align": -0.189,
+          "htf2_trend_align": -0.62,
+          "dist_to_macro_ma_wall_atr": 0.399,
+          "dist_to_swing_wall_atr": 2.77,
+          "htf_extension_z": 0.782,
+          "macro_vol_regime_pct": 0.87
+        }
+      }
+    ],
+    "isomorphism_checks": [
+      {
+        "pair": "TRG-0125 vs TRG-0128",
+        "description": "纸浆 s30m MA10 (300分钟窗) vs 15m MA20 (300分钟窗) 2倍周期严格同构",
+        "cosine_similarity_18d": 0.8348,
+        "rms_z_diff_18d": 0.6352
+      },
+      {
+        "pair": "TRG-0126 vs TRG-0129",
+        "description": "纸浆 s30m MA20 (600分钟窗) vs 15m MA35 (525分钟窗) 近似2倍周期同构",
+        "cosine_similarity_18d": 0.5955,
+        "rms_z_diff_18d": 0.9749
+      },
+      {
+        "pair": "TRG-0127 vs TRG-0128",
+        "description": "纸浆同15m周期内 MA10首段厂形 -> MA20次段连环厂形 演进",
+        "cosine_similarity_18d": 0.8665,
+        "rms_z_diff_18d": 0.5677
+      }
+    ]
+  },
+  "consensus_18d_drivers_ranked": [
+    {
+      "feature": "fm_gap_norm",
+      "cn_name": "快中线当前开口度",
+      "block": "局部与相邻均线动态(小线-本线-邻线)",
+      "mean_delta_z_4tracks": -0.093,
+      "mean_auc_4tracks": 0.4594,
+      "sign_agreement": "2/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": 0.027,
+        "dom_15m30m_all15": 0.001,
+        "dom_60m120m_all15": -0.191,
+        "mt4_30m_240m": -0.209
+      }
+    },
+    {
+      "feature": "htf2_trend_align",
+      "cn_name": "大2级大河顺逆度",
+      "block": "大均线大河背景与空间墙(MA60~250)",
+      "mean_delta_z_4tracks": 0.087,
+      "mean_auc_4tracks": 0.5476,
+      "sign_agreement": "4/4 (正向助推流畅)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": 0.029,
+        "dom_15m30m_all15": 0.058,
+        "dom_60m120m_all15": 0.103,
+        "mt4_30m_240m": 0.157
+      }
+    },
+    {
+      "feature": "k_trigger_quality",
+      "cn_name": "触发K线几何质量",
+      "block": "局部与相邻均线动态(小线-本线-邻线)",
+      "mean_delta_z_4tracks": -0.074,
+      "mean_auc_4tracks": 0.4689,
+      "sign_agreement": "2/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": 0.037,
+        "dom_15m30m_all15": 0.02,
+        "dom_60m120m_all15": -0.085,
+        "mt4_30m_240m": -0.268
+      }
+    },
+    {
+      "feature": "htf1_trend_align",
+      "cn_name": "大1级均线顺逆度",
+      "block": "大均线大河背景与空间墙(MA60~250)",
+      "mean_delta_z_4tracks": 0.056,
+      "mean_auc_4tracks": 0.5319,
+      "sign_agreement": "3/4 (正向助推流畅)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": 0.035,
+        "dom_15m30m_all15": -0.003,
+        "dom_60m120m_all15": 0.1,
+        "mt4_30m_240m": 0.093
+      }
+    },
+    {
+      "feature": "f_curv_norm",
+      "cn_name": "快线圆弧拐头加速度",
+      "block": "局部与相邻均线动态(小线-本线-邻线)",
+      "mean_delta_z_4tracks": -0.047,
+      "mean_auc_4tracks": 0.4847,
+      "sign_agreement": "3/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.082,
+        "dom_15m30m_all15": -0.068,
+        "dom_60m120m_all15": -0.043,
+        "mt4_30m_240m": 0.004
+      }
+    },
+    {
+      "feature": "fan_order_score",
+      "cn_name": "彩虹三线顺排张角",
+      "block": "局部与相邻均线动态(小线-本线-邻线)",
+      "mean_delta_z_4tracks": -0.043,
+      "mean_auc_4tracks": 0.4819,
+      "sign_agreement": "3/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.019,
+        "dom_15m30m_all15": 0.042,
+        "dom_60m120m_all15": -0.027,
+        "mt4_30m_240m": -0.167
+      }
+    },
+    {
+      "feature": "trend_age_log",
+      "cn_name": "趋势存活棒数对数",
+      "block": "推进记忆与蓄势结构(往前60~200棒)",
+      "mean_delta_z_4tracks": 0.034,
+      "mean_auc_4tracks": 0.5239,
+      "sign_agreement": "3/4 (正向助推流畅)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.024,
+        "dom_15m30m_all15": 0.02,
+        "dom_60m120m_all15": 0.112,
+        "mt4_30m_240m": 0.027
+      }
+    },
+    {
+      "feature": "macro_vol_regime_pct",
+      "cn_name": "250棒波动率历史分位",
+      "block": "大均线大河背景与空间墙(MA60~250)",
+      "mean_delta_z_4tracks": -0.034,
+      "mean_auc_4tracks": 0.4809,
+      "sign_agreement": "4/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.007,
+        "dom_15m30m_all15": -0.038,
+        "dom_60m120m_all15": -0.01,
+        "mt4_30m_240m": -0.082
+      }
+    },
+    {
+      "feature": "htf_extension_z",
+      "cn_name": "相对MA120乖离透支度",
+      "block": "大均线大河背景与空间墙(MA60~250)",
+      "mean_delta_z_4tracks": 0.026,
+      "mean_auc_4tracks": 0.5288,
+      "sign_agreement": "2/4 (正向助推流畅)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.015,
+        "dom_15m30m_all15": 0.0,
+        "dom_60m120m_all15": 0.06,
+        "mt4_30m_240m": 0.059
+      }
+    },
+    {
+      "feature": "fm_shrink_ratio",
+      "cn_name": "鼓包收口留存比",
+      "block": "局部与相邻均线动态(小线-本线-邻线)",
+      "mean_delta_z_4tracks": -0.022,
+      "mean_auc_4tracks": 0.4742,
+      "sign_agreement": "2/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": 0.012,
+        "dom_15m30m_all15": 0.006,
+        "dom_60m120m_all15": -0.07,
+        "mt4_30m_240m": -0.034
+      }
+    },
+    {
+      "feature": "dist_to_macro_ma_wall_atr",
+      "cn_name": "前方大均线空间墙距离",
+      "block": "大均线大河背景与空间墙(MA60~250)",
+      "mean_delta_z_4tracks": 0.018,
+      "mean_auc_4tracks": 0.5097,
+      "sign_agreement": "2/4 (正向助推流畅)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.001,
+        "dom_15m30m_all15": -0.014,
+        "dom_60m120m_all15": 0.042,
+        "mt4_30m_240m": 0.046
+      }
+    },
+    {
+      "feature": "dist_to_swing_wall_atr",
+      "cn_name": "前方摆动高低空间墙距离",
+      "block": "大均线大河背景与空间墙(MA60~250)",
+      "mean_delta_z_4tracks": -0.017,
+      "mean_auc_4tracks": 0.4768,
+      "sign_agreement": "3/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.055,
+        "dom_15m30m_all15": 0.058,
+        "dom_60m120m_all15": -0.014,
+        "mt4_30m_240m": -0.056
+      }
+    },
+    {
+      "feature": "pullback_wave_ord",
+      "cn_name": "趋势内回调波次序数",
+      "block": "推进记忆与蓄势结构(往前60~200棒)",
+      "mean_delta_z_4tracks": 0.011,
+      "mean_auc_4tracks": 0.512,
+      "sign_agreement": "3/4 (正向助推流畅)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.008,
+        "dom_15m30m_all15": -0.016,
+        "dom_60m120m_all15": 0.073,
+        "mt4_30m_240m": -0.004
+      }
+    },
+    {
+      "feature": "f_slope_norm",
+      "cn_name": "快线一阶速度",
+      "block": "局部与相邻均线动态(小线-本线-邻线)",
+      "mean_delta_z_4tracks": -0.007,
+      "mean_auc_4tracks": 0.5173,
+      "sign_agreement": "2/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.024,
+        "dom_15m30m_all15": 0.004,
+        "dom_60m120m_all15": -0.05,
+        "mt4_30m_240m": 0.041
+      }
+    },
+    {
+      "feature": "pullback_depth_ratio",
+      "cn_name": "本次回调占前推浪深度",
+      "block": "推进记忆与蓄势结构(往前60~200棒)",
+      "mean_delta_z_4tracks": 0.005,
+      "mean_auc_4tracks": 0.5183,
+      "sign_agreement": "2/4 (正向助推流畅)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.006,
+        "dom_15m30m_all15": -0.003,
+        "dom_60m120m_all15": 0.021,
+        "mt4_30m_240m": 0.01
+      }
+    },
+    {
+      "feature": "pre_break_comp_ratio",
+      "cn_name": "启动前低波蓄势压缩比",
+      "block": "推进记忆与蓄势结构(往前60~200棒)",
+      "mean_delta_z_4tracks": -0.003,
+      "mean_auc_4tracks": 0.5082,
+      "sign_agreement": "2/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.019,
+        "dom_15m30m_all15": 0.016,
+        "dom_60m120m_all15": 0.003,
+        "mt4_30m_240m": -0.011
+      }
+    },
+    {
+      "feature": "cum_excursion_atr",
+      "cn_name": "累计推进透支幅度",
+      "block": "推进记忆与蓄势结构(往前60~200棒)",
+      "mean_delta_z_4tracks": -0.001,
+      "mean_auc_4tracks": 0.4995,
+      "sign_agreement": "2/4 (负向诱发假死)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": -0.005,
+        "dom_15m30m_all15": 0.018,
+        "dom_60m120m_all15": 0.05,
+        "mt4_30m_240m": -0.065
+      }
+    },
+    {
+      "feature": "pullback_speed_asym",
+      "cn_name": "推浪vs回调速度不对称比",
+      "block": "推进记忆与蓄势结构(往前60~200棒)",
+      "mean_delta_z_4tracks": 0.001,
+      "mean_auc_4tracks": 0.5074,
+      "sign_agreement": "3/4 (正向助推流畅)",
+      "per_track_delta_z": {
+        "dom_5m10m_lowcost6": 0.013,
+        "dom_15m30m_all15": 0.02,
+        "dom_60m120m_all15": 0.02,
+        "mt4_30m_240m": -0.048
+      }
+    }
+  ],
+  "slices_pre2025": {
+    "dom_5m10m_lowcost6": {
+      "slice_label": "国内低摩擦六品种 5m+10m (阶梯锁利)",
+      "primary_arm": "steplock",
+      "n_base_c01": 21080,
+      "n_chang_top10pct": 2108,
+      "dist_q10_cutoff": 0.4975,
+      "overall_rates": {
+        "fat_tail_3r_rate": 0.2581,
+        "fast_stop_rate": 0.4336,
+        "fade_1p5r_to_0r_rate": 0.1983,
+        "tear_index": 0.5161
+      },
+      "exits_comparison": {
+        "trail3p_2t": {
+          "n": 2108,
+          "mean_r": -0.007,
+          "total_r": -14.79,
+          "win95_total_r": -641.17,
+          "win95_mean_r": -0.3042
+        },
+        "fixed2r_2t": {
+          "n": 2108,
+          "mean_r": -0.0724,
+          "total_r": -152.66,
+          "win95_total_r": -184.9,
+          "win95_mean_r": -0.0877
+        },
+        "mt4_half2r_half3p_2t": {
+          "n": 2108,
+          "mean_r": -0.0397,
+          "total_r": -83.73,
+          "win95_total_r": -401.74,
+          "win95_mean_r": -0.1906
+        },
+        "steplock_2t": {
+          "n": 2108,
+          "mean_r": -0.0278,
+          "total_r": -58.56,
+          "win95_total_r": -363.88,
+          "win95_mean_r": -0.1726
+        }
+      },
+      "oof_18d_separability": {
+        "n_smooth_3r": 544,
+        "n_fast_stop": 914,
+        "oof_5fold_auc_3r_vs_faststop": 0.5514,
+        "oof_top30pct_wide_good": {
+          "n": 633,
+          "mean_r": 0.0709,
+          "total_r": 44.87,
+          "win95_total_r": -60.86,
+          "win95_mean_r": -0.0961,
+          "fat_tail_3r_rate": 0.297,
+          "fast_stop_rate": 0.3902
+        },
+        "oof_bot30pct_wide_bad": {
+          "n": 633,
+          "mean_r": -0.1712,
+          "total_r": -108.4,
+          "win95_total_r": -172.05,
+          "win95_mean_r": -0.2718,
+          "fat_tail_3r_rate": 0.2291,
+          "fast_stop_rate": 0.4866
+        }
+      },
+      "whitebox_multi_ma_hypothesis": {
+        "aligned_compressed_good": {
+          "n": 1019,
+          "mean_r": 0.0013,
+          "total_r": 1.33,
+          "win95_total_r": -165.82,
+          "win95_mean_r": -0.1627,
+          "fat_tail_3r_rate": 0.2689,
+          "fast_stop_rate": 0.421,
+          "fade_1p5r_to_0r_rate": 0.209
+        },
+        "unaligned_or_exhausted_bad": {
+          "n": 756,
+          "mean_r": -0.0084,
+          "total_r": -6.38,
+          "win95_total_r": -110.17,
+          "win95_mean_r": -0.1457,
+          "fat_tail_3r_rate": 0.2659,
+          "fast_stop_rate": 0.4233,
+          "fade_1p5r_to_0r_rate": 0.2024
+        }
+      },
+      "ladder_isomorphism_breakdown": {
+        "MA5-10-20": {
+          "n": 670,
+          "mean_r": -0.0522,
+          "total_r": -34.97,
+          "win95_total_r": -156.74,
+          "win95_mean_r": -0.2339,
+          "fat_tail_3r_rate": 0.2731,
+          "fast_stop_rate": 0.4463,
+          "fade_1p5r_to_0r_rate": 0.2045
+        },
+        "MA10-20-35": {
+          "n": 813,
+          "mean_r": -0.1071,
+          "total_r": -87.09,
+          "win95_total_r": -177.62,
+          "win95_mean_r": -0.2185,
+          "fat_tail_3r_rate": 0.2251,
+          "fast_stop_rate": 0.4354,
+          "fade_1p5r_to_0r_rate": 0.2005
+        },
+        "MA20-35-50": {
+          "n": 625,
+          "mean_r": 0.1016,
+          "total_r": 63.49,
+          "win95_total_r": -29.52,
+          "win95_mean_r": -0.0472,
+          "fat_tail_3r_rate": 0.2848,
+          "fast_stop_rate": 0.4176,
+          "fade_1p5r_to_0r_rate": 0.1888
+        }
+      },
+      "feature_contrasts_18d": [
+        {
+          "idx": 0,
+          "feature": "f_slope_norm",
+          "cn_name": "快线一阶速度",
+          "mean_z_smooth_3r": -0.134,
+          "mean_z_fast_stop": -0.11,
+          "delta_z": -0.024,
+          "univariate_auc": 0.4918
+        },
+        {
+          "idx": 1,
+          "feature": "f_curv_norm",
+          "cn_name": "快线圆弧拐头加速度",
+          "mean_z_smooth_3r": -0.396,
+          "mean_z_fast_stop": -0.314,
+          "delta_z": -0.082,
+          "univariate_auc": 0.4494
+        },
+        {
+          "idx": 2,
+          "feature": "fm_gap_norm",
+          "cn_name": "快中线当前开口度",
+          "mean_z_smooth_3r": 0.485,
+          "mean_z_fast_stop": 0.457,
+          "delta_z": 0.027,
+          "univariate_auc": 0.509
+        },
+        {
+          "idx": 3,
+          "feature": "fm_shrink_ratio",
+          "cn_name": "鼓包收口留存比",
+          "mean_z_smooth_3r": 0.14,
+          "mean_z_fast_stop": 0.128,
+          "delta_z": 0.012,
+          "univariate_auc": 0.5117
+        },
+        {
+          "idx": 4,
+          "feature": "fan_order_score",
+          "cn_name": "彩虹三线顺排张角",
+          "mean_z_smooth_3r": 0.652,
+          "mean_z_fast_stop": 0.671,
+          "delta_z": -0.019,
+          "univariate_auc": 0.4809
+        },
+        {
+          "idx": 5,
+          "feature": "k_trigger_quality",
+          "cn_name": "触发K线几何质量",
+          "mean_z_smooth_3r": -0.22,
+          "mean_z_fast_stop": -0.257,
+          "delta_z": 0.037,
+          "univariate_auc": 0.508
+        },
+        {
+          "idx": 6,
+          "feature": "trend_age_log",
+          "cn_name": "趋势存活棒数对数",
+          "mean_z_smooth_3r": 0.522,
+          "mean_z_fast_stop": 0.546,
+          "delta_z": -0.024,
+          "univariate_auc": 0.4854
+        },
+        {
+          "idx": 7,
+          "feature": "pullback_wave_ord",
+          "cn_name": "趋势内回调波次序数",
+          "mean_z_smooth_3r": 0.398,
+          "mean_z_fast_stop": 0.406,
+          "delta_z": -0.008,
+          "univariate_auc": 0.4931
+        },
+        {
+          "idx": 8,
+          "feature": "cum_excursion_atr",
+          "cn_name": "累计推进透支幅度",
+          "mean_z_smooth_3r": 0.636,
+          "mean_z_fast_stop": 0.641,
+          "delta_z": -0.005,
+          "univariate_auc": 0.4964
+        },
+        {
+          "idx": 9,
+          "feature": "pre_break_comp_ratio",
+          "cn_name": "启动前低波蓄势压缩比",
+          "mean_z_smooth_3r": 0.637,
+          "mean_z_fast_stop": 0.657,
+          "delta_z": -0.019,
+          "univariate_auc": 0.4875
+        },
+        {
+          "idx": 10,
+          "feature": "pullback_depth_ratio",
+          "cn_name": "本次回调占前推浪深度",
+          "mean_z_smooth_3r": -0.343,
+          "mean_z_fast_stop": -0.337,
+          "delta_z": -0.006,
+          "univariate_auc": 0.4975
+        },
+        {
+          "idx": 11,
+          "feature": "pullback_speed_asym",
+          "cn_name": "推浪vs回调速度不对称比",
+          "mean_z_smooth_3r": -0.036,
+          "mean_z_fast_stop": -0.049,
+          "delta_z": 0.013,
+          "univariate_auc": 0.5069
+        },
+        {
+          "idx": 12,
+          "feature": "htf1_trend_align",
+          "cn_name": "大1级均线顺逆度",
+          "mean_z_smooth_3r": 0.485,
+          "mean_z_fast_stop": 0.45,
+          "delta_z": 0.035,
+          "univariate_auc": 0.5204
+        },
+        {
+          "idx": 13,
+          "feature": "htf2_trend_align",
+          "cn_name": "大2级大河顺逆度",
+          "mean_z_smooth_3r": 0.272,
+          "mean_z_fast_stop": 0.244,
+          "delta_z": 0.029,
+          "univariate_auc": 0.5132
+        },
+        {
+          "idx": 14,
+          "feature": "dist_to_macro_ma_wall_atr",
+          "cn_name": "前方大均线空间墙距离",
+          "mean_z_smooth_3r": 0.321,
+          "mean_z_fast_stop": 0.322,
+          "delta_z": -0.001,
+          "univariate_auc": 0.5017
+        },
+        {
+          "idx": 15,
+          "feature": "dist_to_swing_wall_atr",
+          "cn_name": "前方摆动高低空间墙距离",
+          "mean_z_smooth_3r": -0.016,
+          "mean_z_fast_stop": 0.039,
+          "delta_z": -0.055,
+          "univariate_auc": 0.447
+        },
+        {
+          "idx": 16,
+          "feature": "htf_extension_z",
+          "cn_name": "相对MA120乖离透支度",
+          "mean_z_smooth_3r": 0.45,
+          "mean_z_fast_stop": 0.465,
+          "delta_z": -0.015,
+          "univariate_auc": 0.4933
+        },
+        {
+          "idx": 17,
+          "feature": "macro_vol_regime_pct",
+          "cn_name": "250棒波动率历史分位",
+          "mean_z_smooth_3r": -0.065,
+          "mean_z_fast_stop": -0.058,
+          "delta_z": -0.007,
+          "univariate_auc": 0.4948
+        }
+      ]
+    },
+    "dom_15m30m_all15": {
+      "slice_label": "国内十五品种 15m+30m (宽吊灯)",
+      "primary_arm": "trail3p",
+      "n_base_c01": 10495,
+      "n_chang_top10pct": 1050,
+      "dist_q10_cutoff": 0.4919,
+      "overall_rates": {
+        "fat_tail_3r_rate": 0.2419,
+        "fast_stop_rate": 0.441,
+        "fade_1p5r_to_0r_rate": 0.1581,
+        "tear_index": 0.4838
+      },
+      "exits_comparison": {
+        "trail3p_2t": {
+          "n": 1050,
+          "mean_r": 0.0902,
+          "total_r": 94.76,
+          "win95_total_r": -232.42,
+          "win95_mean_r": -0.2214
+        },
+        "fixed2r_2t": {
+          "n": 1050,
+          "mean_r": -0.0135,
+          "total_r": -14.19,
+          "win95_total_r": -30.99,
+          "win95_mean_r": -0.0295
+        },
+        "mt4_half2r_half3p_2t": {
+          "n": 1050,
+          "mean_r": 0.0384,
+          "total_r": 40.28,
+          "win95_total_r": -123.61,
+          "win95_mean_r": -0.1177
+        },
+        "steplock_2t": {
+          "n": 1050,
+          "mean_r": -0.0071,
+          "total_r": -7.44,
+          "win95_total_r": -130.34,
+          "win95_mean_r": -0.1241
+        }
+      },
+      "oof_18d_separability": {
+        "n_smooth_3r": 254,
+        "n_fast_stop": 463,
+        "oof_5fold_auc_3r_vs_faststop": 0.5062,
+        "oof_top30pct_wide_good": {
+          "n": 315,
+          "mean_r": 0.2021,
+          "total_r": 63.67,
+          "win95_total_r": -38.47,
+          "win95_mean_r": -0.1221,
+          "fat_tail_3r_rate": 0.2571,
+          "fast_stop_rate": 0.4222
+        },
+        "oof_bot30pct_wide_bad": {
+          "n": 315,
+          "mean_r": 0.1644,
+          "total_r": 51.78,
+          "win95_total_r": -53.87,
+          "win95_mean_r": -0.171,
+          "fat_tail_3r_rate": 0.2508,
+          "fast_stop_rate": 0.4032
+        }
+      },
+      "whitebox_multi_ma_hypothesis": {
+        "aligned_compressed_good": {
+          "n": 445,
+          "mean_r": 0.2209,
+          "total_r": 98.28,
+          "win95_total_r": -64.92,
+          "win95_mean_r": -0.1459,
+          "fat_tail_3r_rate": 0.2809,
+          "fast_stop_rate": 0.4404,
+          "fade_1p5r_to_0r_rate": 0.1506
+        },
+        "unaligned_or_exhausted_bad": {
+          "n": 419,
+          "mean_r": -0.047,
+          "total_r": -19.68,
+          "win95_total_r": -128.07,
+          "win95_mean_r": -0.3057,
+          "fat_tail_3r_rate": 0.2029,
+          "fast_stop_rate": 0.4344,
+          "fade_1p5r_to_0r_rate": 0.1551
+        }
+      },
+      "ladder_isomorphism_breakdown": {
+        "MA5-10-20": {
+          "n": 417,
+          "mean_r": -0.0099,
+          "total_r": -4.12,
+          "win95_total_r": -118.37,
+          "win95_mean_r": -0.2839,
+          "fat_tail_3r_rate": 0.2542,
+          "fast_stop_rate": 0.4173,
+          "fade_1p5r_to_0r_rate": 0.1655
+        },
+        "MA10-20-35": {
+          "n": 403,
+          "mean_r": 0.1567,
+          "total_r": 63.13,
+          "win95_total_r": -78.23,
+          "win95_mean_r": -0.1941,
+          "fat_tail_3r_rate": 0.2457,
+          "fast_stop_rate": 0.4615,
+          "fade_1p5r_to_0r_rate": 0.1563
+        },
+        "MA20-35-50": {
+          "n": 230,
+          "mean_r": 0.1554,
+          "total_r": 35.74,
+          "win95_total_r": -35.82,
+          "win95_mean_r": -0.1557,
+          "fat_tail_3r_rate": 0.213,
+          "fast_stop_rate": 0.4478,
+          "fade_1p5r_to_0r_rate": 0.1478
+        }
+      },
+      "feature_contrasts_18d": [
+        {
+          "idx": 0,
+          "feature": "f_slope_norm",
+          "cn_name": "快线一阶速度",
+          "mean_z_smooth_3r": -0.064,
+          "mean_z_fast_stop": -0.068,
+          "delta_z": 0.004,
+          "univariate_auc": 0.5113
+        },
+        {
+          "idx": 1,
+          "feature": "f_curv_norm",
+          "cn_name": "快线圆弧拐头加速度",
+          "mean_z_smooth_3r": -0.4,
+          "mean_z_fast_stop": -0.332,
+          "delta_z": -0.068,
+          "univariate_auc": 0.4759
+        },
+        {
+          "idx": 2,
+          "feature": "fm_gap_norm",
+          "cn_name": "快中线当前开口度",
+          "mean_z_smooth_3r": 0.519,
+          "mean_z_fast_stop": 0.518,
+          "delta_z": 0.001,
+          "univariate_auc": 0.5024
+        },
+        {
+          "idx": 3,
+          "feature": "fm_shrink_ratio",
+          "cn_name": "鼓包收口留存比",
+          "mean_z_smooth_3r": 0.162,
+          "mean_z_fast_stop": 0.156,
+          "delta_z": 0.006,
+          "univariate_auc": 0.4965
+        },
+        {
+          "idx": 4,
+          "feature": "fan_order_score",
+          "cn_name": "彩虹三线顺排张角",
+          "mean_z_smooth_3r": 0.729,
+          "mean_z_fast_stop": 0.687,
+          "delta_z": 0.042,
+          "univariate_auc": 0.5313
+        },
+        {
+          "idx": 5,
+          "feature": "k_trigger_quality",
+          "cn_name": "触发K线几何质量",
+          "mean_z_smooth_3r": -0.275,
+          "mean_z_fast_stop": -0.295,
+          "delta_z": 0.02,
+          "univariate_auc": 0.5111
+        },
+        {
+          "idx": 6,
+          "feature": "trend_age_log",
+          "cn_name": "趋势存活棒数对数",
+          "mean_z_smooth_3r": 0.51,
+          "mean_z_fast_stop": 0.491,
+          "delta_z": 0.02,
+          "univariate_auc": 0.517
+        },
+        {
+          "idx": 7,
+          "feature": "pullback_wave_ord",
+          "cn_name": "趋势内回调波次序数",
+          "mean_z_smooth_3r": 0.268,
+          "mean_z_fast_stop": 0.284,
+          "delta_z": -0.016,
+          "univariate_auc": 0.4957
+        },
+        {
+          "idx": 8,
+          "feature": "cum_excursion_atr",
+          "cn_name": "累计推进透支幅度",
+          "mean_z_smooth_3r": 0.642,
+          "mean_z_fast_stop": 0.624,
+          "delta_z": 0.018,
+          "univariate_auc": 0.5095
+        },
+        {
+          "idx": 9,
+          "feature": "pre_break_comp_ratio",
+          "cn_name": "启动前低波蓄势压缩比",
+          "mean_z_smooth_3r": 0.701,
+          "mean_z_fast_stop": 0.685,
+          "delta_z": 0.016,
+          "univariate_auc": 0.5134
+        },
+        {
+          "idx": 10,
+          "feature": "pullback_depth_ratio",
+          "cn_name": "本次回调占前推浪深度",
+          "mean_z_smooth_3r": -0.318,
+          "mean_z_fast_stop": -0.315,
+          "delta_z": -0.003,
+          "univariate_auc": 0.5007
+        },
+        {
+          "idx": 11,
+          "feature": "pullback_speed_asym",
+          "cn_name": "推浪vs回调速度不对称比",
+          "mean_z_smooth_3r": -0.164,
+          "mean_z_fast_stop": -0.184,
+          "delta_z": 0.02,
+          "univariate_auc": 0.516
+        },
+        {
+          "idx": 12,
+          "feature": "htf1_trend_align",
+          "cn_name": "大1级均线顺逆度",
+          "mean_z_smooth_3r": 0.247,
+          "mean_z_fast_stop": 0.25,
+          "delta_z": -0.003,
+          "univariate_auc": 0.5005
+        },
+        {
+          "idx": 13,
+          "feature": "htf2_trend_align",
+          "cn_name": "大2级大河顺逆度",
+          "mean_z_smooth_3r": 0.156,
+          "mean_z_fast_stop": 0.098,
+          "delta_z": 0.058,
+          "univariate_auc": 0.5327
+        },
+        {
+          "idx": 14,
+          "feature": "dist_to_macro_ma_wall_atr",
+          "cn_name": "前方大均线空间墙距离",
+          "mean_z_smooth_3r": 0.305,
+          "mean_z_fast_stop": 0.319,
+          "delta_z": -0.014,
+          "univariate_auc": 0.4945
+        },
+        {
+          "idx": 15,
+          "feature": "dist_to_swing_wall_atr",
+          "cn_name": "前方摆动高低空间墙距离",
+          "mean_z_smooth_3r": 0.019,
+          "mean_z_fast_stop": -0.039,
+          "delta_z": 0.058,
+          "univariate_auc": 0.5365
+        },
+        {
+          "idx": 16,
+          "feature": "htf_extension_z",
+          "cn_name": "相对MA120乖离透支度",
+          "mean_z_smooth_3r": 0.431,
+          "mean_z_fast_stop": 0.431,
+          "delta_z": 0.0,
+          "univariate_auc": 0.5041
+        },
+        {
+          "idx": 17,
+          "feature": "macro_vol_regime_pct",
+          "cn_name": "250棒波动率历史分位",
+          "mean_z_smooth_3r": 0.072,
+          "mean_z_fast_stop": 0.11,
+          "delta_z": -0.038,
+          "univariate_auc": 0.482
+        }
+      ]
+    },
+    "dom_15m_only_all15": {
+      "slice_label": "国内十五品种单 15m (宽吊灯)",
+      "primary_arm": "trail3p",
+      "n_base_c01": 6352,
+      "n_chang_top10pct": 636,
+      "dist_q10_cutoff": 0.494,
+      "overall_rates": {
+        "fat_tail_3r_rate": 0.2453,
+        "fast_stop_rate": 0.4513,
+        "fade_1p5r_to_0r_rate": 0.1557,
+        "tear_index": 0.4906
+      },
+      "exits_comparison": {
+        "trail3p_2t": {
+          "n": 636,
+          "mean_r": 0.0306,
+          "total_r": 19.44,
+          "win95_total_r": -165.27,
+          "win95_mean_r": -0.2599
+        },
+        "fixed2r_2t": {
+          "n": 636,
+          "mean_r": -0.0571,
+          "total_r": -36.31,
+          "win95_total_r": -45.5,
+          "win95_mean_r": -0.0715
+        },
+        "mt4_half2r_half3p_2t": {
+          "n": 636,
+          "mean_r": -0.0133,
+          "total_r": -8.44,
+          "win95_total_r": -102.02,
+          "win95_mean_r": -0.1604
+        },
+        "steplock_2t": {
+          "n": 636,
+          "mean_r": -0.0544,
+          "total_r": -34.6,
+          "win95_total_r": -98.97,
+          "win95_mean_r": -0.1556
+        }
+      },
+      "oof_18d_separability": {
+        "n_smooth_3r": 156,
+        "n_fast_stop": 287,
+        "oof_5fold_auc_3r_vs_faststop": 0.5447,
+        "oof_top30pct_wide_good": {
+          "n": 191,
+          "mean_r": 0.1681,
+          "total_r": 32.1,
+          "win95_total_r": -40.39,
+          "win95_mean_r": -0.2115,
+          "fat_tail_3r_rate": 0.2513,
+          "fast_stop_rate": 0.4136
+        },
+        "oof_bot30pct_wide_bad": {
+          "n": 191,
+          "mean_r": 0.0306,
+          "total_r": 5.84,
+          "win95_total_r": -53.88,
+          "win95_mean_r": -0.2821,
+          "fat_tail_3r_rate": 0.2408,
+          "fast_stop_rate": 0.4607
+        }
+      },
+      "whitebox_multi_ma_hypothesis": {
+        "aligned_compressed_good": {
+          "n": 252,
+          "mean_r": 0.1074,
+          "total_r": 27.08,
+          "win95_total_r": -52.35,
+          "win95_mean_r": -0.2077,
+          "fat_tail_3r_rate": 0.2619,
+          "fast_stop_rate": 0.4484,
+          "fade_1p5r_to_0r_rate": 0.1627
+        },
+        "unaligned_or_exhausted_bad": {
+          "n": 276,
+          "mean_r": -0.0793,
+          "total_r": -21.88,
+          "win95_total_r": -91.22,
+          "win95_mean_r": -0.3305,
+          "fat_tail_3r_rate": 0.2174,
+          "fast_stop_rate": 0.4493,
+          "fade_1p5r_to_0r_rate": 0.1341
+        }
+      },
+      "ladder_isomorphism_breakdown": {
+        "MA5-10-20": {
+          "n": 268,
+          "mean_r": -0.0379,
+          "total_r": -10.16,
+          "win95_total_r": -83.31,
+          "win95_mean_r": -0.3108,
+          "fat_tail_3r_rate": 0.25,
+          "fast_stop_rate": 0.4478,
+          "fade_1p5r_to_0r_rate": 0.1567
+        },
+        "MA10-20-35": {
+          "n": 230,
+          "mean_r": 0.047,
+          "total_r": 10.82,
+          "win95_total_r": -56.42,
+          "win95_mean_r": -0.2453,
+          "fat_tail_3r_rate": 0.2435,
+          "fast_stop_rate": 0.4652,
+          "fade_1p5r_to_0r_rate": 0.1522
+        },
+        "MA20-35-50": {
+          "n": 138,
+          "mean_r": 0.1361,
+          "total_r": 18.78,
+          "win95_total_r": -25.54,
+          "win95_mean_r": -0.1851,
+          "fat_tail_3r_rate": 0.2391,
+          "fast_stop_rate": 0.4348,
+          "fade_1p5r_to_0r_rate": 0.1594
+        }
+      },
+      "feature_contrasts_18d": [
+        {
+          "idx": 0,
+          "feature": "f_slope_norm",
+          "cn_name": "快线一阶速度",
+          "mean_z_smooth_3r": -0.056,
+          "mean_z_fast_stop": -0.042,
+          "delta_z": -0.015,
+          "univariate_auc": 0.4972
+        },
+        {
+          "idx": 1,
+          "feature": "f_curv_norm",
+          "cn_name": "快线圆弧拐头加速度",
+          "mean_z_smooth_3r": -0.406,
+          "mean_z_fast_stop": -0.305,
+          "delta_z": -0.101,
+          "univariate_auc": 0.4637
+        },
+        {
+          "idx": 2,
+          "feature": "fm_gap_norm",
+          "cn_name": "快中线当前开口度",
+          "mean_z_smooth_3r": 0.542,
+          "mean_z_fast_stop": 0.489,
+          "delta_z": 0.053,
+          "univariate_auc": 0.5223
+        },
+        {
+          "idx": 3,
+          "feature": "fm_shrink_ratio",
+          "cn_name": "鼓包收口留存比",
+          "mean_z_smooth_3r": 0.187,
+          "mean_z_fast_stop": 0.155,
+          "delta_z": 0.033,
+          "univariate_auc": 0.5161
+        },
+        {
+          "idx": 4,
+          "feature": "fan_order_score",
+          "cn_name": "彩虹三线顺排张角",
+          "mean_z_smooth_3r": 0.717,
+          "mean_z_fast_stop": 0.677,
+          "delta_z": 0.04,
+          "univariate_auc": 0.5283
+        },
+        {
+          "idx": 5,
+          "feature": "k_trigger_quality",
+          "cn_name": "触发K线几何质量",
+          "mean_z_smooth_3r": -0.343,
+          "mean_z_fast_stop": -0.294,
+          "delta_z": -0.049,
+          "univariate_auc": 0.4822
+        },
+        {
+          "idx": 6,
+          "feature": "trend_age_log",
+          "cn_name": "趋势存活棒数对数",
+          "mean_z_smooth_3r": 0.539,
+          "mean_z_fast_stop": 0.51,
+          "delta_z": 0.029,
+          "univariate_auc": 0.5202
+        },
+        {
+          "idx": 7,
+          "feature": "pullback_wave_ord",
+          "cn_name": "趋势内回调波次序数",
+          "mean_z_smooth_3r": 0.308,
+          "mean_z_fast_stop": 0.301,
+          "delta_z": 0.006,
+          "univariate_auc": 0.5102
+        },
+        {
+          "idx": 8,
+          "feature": "cum_excursion_atr",
+          "cn_name": "累计推进透支幅度",
+          "mean_z_smooth_3r": 0.659,
+          "mean_z_fast_stop": 0.628,
+          "delta_z": 0.031,
+          "univariate_auc": 0.5186
+        },
+        {
+          "idx": 9,
+          "feature": "pre_break_comp_ratio",
+          "cn_name": "启动前低波蓄势压缩比",
+          "mean_z_smooth_3r": 0.675,
+          "mean_z_fast_stop": 0.676,
+          "delta_z": -0.001,
+          "univariate_auc": 0.498
+        },
+        {
+          "idx": 10,
+          "feature": "pullback_depth_ratio",
+          "cn_name": "本次回调占前推浪深度",
+          "mean_z_smooth_3r": -0.35,
+          "mean_z_fast_stop": -0.316,
+          "delta_z": -0.034,
+          "univariate_auc": 0.4773
+        },
+        {
+          "idx": 11,
+          "feature": "pullback_speed_asym",
+          "cn_name": "推浪vs回调速度不对称比",
+          "mean_z_smooth_3r": -0.199,
+          "mean_z_fast_stop": -0.219,
+          "delta_z": 0.019,
+          "univariate_auc": 0.5157
+        },
+        {
+          "idx": 12,
+          "feature": "htf1_trend_align",
+          "cn_name": "大1级均线顺逆度",
+          "mean_z_smooth_3r": 0.21,
+          "mean_z_fast_stop": 0.263,
+          "delta_z": -0.052,
+          "univariate_auc": 0.4712
+        },
+        {
+          "idx": 13,
+          "feature": "htf2_trend_align",
+          "cn_name": "大2级大河顺逆度",
+          "mean_z_smooth_3r": 0.134,
+          "mean_z_fast_stop": 0.09,
+          "delta_z": 0.044,
+          "univariate_auc": 0.525
+        },
+        {
+          "idx": 14,
+          "feature": "dist_to_macro_ma_wall_atr",
+          "cn_name": "前方大均线空间墙距离",
+          "mean_z_smooth_3r": 0.28,
+          "mean_z_fast_stop": 0.324,
+          "delta_z": -0.043,
+          "univariate_auc": 0.4805
+        },
+        {
+          "idx": 15,
+          "feature": "dist_to_swing_wall_atr",
+          "cn_name": "前方摆动高低空间墙距离",
+          "mean_z_smooth_3r": 0.017,
+          "mean_z_fast_stop": -0.044,
+          "delta_z": 0.062,
+          "univariate_auc": 0.5408
+        },
+        {
+          "idx": 16,
+          "feature": "htf_extension_z",
+          "cn_name": "相对MA120乖离透支度",
+          "mean_z_smooth_3r": 0.419,
+          "mean_z_fast_stop": 0.438,
+          "delta_z": -0.019,
+          "univariate_auc": 0.4837
+        },
+        {
+          "idx": 17,
+          "feature": "macro_vol_regime_pct",
+          "cn_name": "250棒波动率历史分位",
+          "mean_z_smooth_3r": 0.057,
+          "mean_z_fast_stop": 0.164,
+          "delta_z": -0.107,
+          "univariate_auc": 0.4451
+        }
+      ]
+    },
+    "dom_60m120m_all15": {
+      "slice_label": "国内十五品种 60m+120m (宽吊灯)",
+      "primary_arm": "trail3p",
+      "n_base_c01": 4837,
+      "n_chang_top10pct": 484,
+      "dist_q10_cutoff": 0.4818,
+      "overall_rates": {
+        "fat_tail_3r_rate": 0.1302,
+        "fast_stop_rate": 0.3678,
+        "fade_1p5r_to_0r_rate": 0.093,
+        "tear_index": 0.2603
+      },
+      "exits_comparison": {
+        "trail3p_2t": {
+          "n": 484,
+          "mean_r": 0.2019,
+          "total_r": 97.73,
+          "win95_total_r": -31.21,
+          "win95_mean_r": -0.0645
+        },
+        "fixed2r_2t": {
+          "n": 484,
+          "mean_r": 0.1174,
+          "total_r": 56.82,
+          "win95_total_r": 49.3,
+          "win95_mean_r": 0.1019
+        },
+        "mt4_half2r_half3p_2t": {
+          "n": 484,
+          "mean_r": 0.1597,
+          "total_r": 77.27,
+          "win95_total_r": 17.16,
+          "win95_mean_r": 0.0354
+        },
+        "steplock_2t": {
+          "n": 484,
+          "mean_r": 0.1859,
+          "total_r": 89.98,
+          "win95_total_r": 17.17,
+          "win95_mean_r": 0.0355
+        }
+      },
+      "oof_18d_separability": {
+        "n_smooth_3r": 63,
+        "n_fast_stop": 178,
+        "oof_5fold_auc_3r_vs_faststop": 0.5313,
+        "oof_top30pct_wide_good": {
+          "n": 145,
+          "mean_r": 0.3274,
+          "total_r": 47.48,
+          "win95_total_r": 13.13,
+          "win95_mean_r": 0.0906,
+          "fat_tail_3r_rate": 0.1034,
+          "fast_stop_rate": 0.3586
+        },
+        "oof_bot30pct_wide_bad": {
+          "n": 145,
+          "mean_r": -0.0822,
+          "total_r": -11.92,
+          "win95_total_r": -47.04,
+          "win95_mean_r": -0.3244,
+          "fat_tail_3r_rate": 0.1379,
+          "fast_stop_rate": 0.4276
+        }
+      },
+      "whitebox_multi_ma_hypothesis": {
+        "aligned_compressed_good": {
+          "n": 217,
+          "mean_r": 0.3181,
+          "total_r": 69.02,
+          "win95_total_r": 2.49,
+          "win95_mean_r": 0.0115,
+          "fat_tail_3r_rate": 0.1429,
+          "fast_stop_rate": 0.3594,
+          "fade_1p5r_to_0r_rate": 0.1014
+        },
+        "unaligned_or_exhausted_bad": {
+          "n": 187,
+          "mean_r": 0.0777,
+          "total_r": 14.53,
+          "win95_total_r": -29.78,
+          "win95_mean_r": -0.1593,
+          "fat_tail_3r_rate": 0.1176,
+          "fast_stop_rate": 0.3797,
+          "fade_1p5r_to_0r_rate": 0.0749
+        }
+      },
+      "ladder_isomorphism_breakdown": {
+        "MA5-10-20": {
+          "n": 193,
+          "mean_r": 0.212,
+          "total_r": 40.91,
+          "win95_total_r": -12.31,
+          "win95_mean_r": -0.0638,
+          "fat_tail_3r_rate": 0.1554,
+          "fast_stop_rate": 0.3679,
+          "fade_1p5r_to_0r_rate": 0.1036
+        },
+        "MA10-20-35": {
+          "n": 173,
+          "mean_r": 0.1309,
+          "total_r": 22.65,
+          "win95_total_r": -18.4,
+          "win95_mean_r": -0.1063,
+          "fat_tail_3r_rate": 0.1156,
+          "fast_stop_rate": 0.3526,
+          "fade_1p5r_to_0r_rate": 0.1214
+        },
+        "MA20-35-50": {
+          "n": 118,
+          "mean_r": 0.2895,
+          "total_r": 34.16,
+          "win95_total_r": -0.5,
+          "win95_mean_r": -0.0042,
+          "fat_tail_3r_rate": 0.1102,
+          "fast_stop_rate": 0.3898,
+          "fade_1p5r_to_0r_rate": 0.0339
+        }
+      },
+      "feature_contrasts_18d": [
+        {
+          "idx": 0,
+          "feature": "f_slope_norm",
+          "cn_name": "快线一阶速度",
+          "mean_z_smooth_3r": -0.174,
+          "mean_z_fast_stop": -0.124,
+          "delta_z": -0.05,
+          "univariate_auc": 0.4871
+        },
+        {
+          "idx": 1,
+          "feature": "f_curv_norm",
+          "cn_name": "快线圆弧拐头加速度",
+          "mean_z_smooth_3r": -0.341,
+          "mean_z_fast_stop": -0.298,
+          "delta_z": -0.043,
+          "univariate_auc": 0.4772
+        },
+        {
+          "idx": 2,
+          "feature": "fm_gap_norm",
+          "cn_name": "快中线当前开口度",
+          "mean_z_smooth_3r": 0.327,
+          "mean_z_fast_stop": 0.518,
+          "delta_z": -0.191,
+          "univariate_auc": 0.4114
+        },
+        {
+          "idx": 3,
+          "feature": "fm_shrink_ratio",
+          "cn_name": "鼓包收口留存比",
+          "mean_z_smooth_3r": 0.083,
+          "mean_z_fast_stop": 0.153,
+          "delta_z": -0.07,
+          "univariate_auc": 0.418
+        },
+        {
+          "idx": 4,
+          "feature": "fan_order_score",
+          "cn_name": "彩虹三线顺排张角",
+          "mean_z_smooth_3r": 0.663,
+          "mean_z_fast_stop": 0.69,
+          "delta_z": -0.027,
+          "univariate_auc": 0.4855
+        },
+        {
+          "idx": 5,
+          "feature": "k_trigger_quality",
+          "cn_name": "触发K线几何质量",
+          "mean_z_smooth_3r": -0.37,
+          "mean_z_fast_stop": -0.285,
+          "delta_z": -0.085,
+          "univariate_auc": 0.4673
+        },
+        {
+          "idx": 6,
+          "feature": "trend_age_log",
+          "cn_name": "趋势存活棒数对数",
+          "mean_z_smooth_3r": 0.622,
+          "mean_z_fast_stop": 0.51,
+          "delta_z": 0.112,
+          "univariate_auc": 0.5777
+        },
+        {
+          "idx": 7,
+          "feature": "pullback_wave_ord",
+          "cn_name": "趋势内回调波次序数",
+          "mean_z_smooth_3r": 0.365,
+          "mean_z_fast_stop": 0.292,
+          "delta_z": 0.073,
+          "univariate_auc": 0.5477
+        },
+        {
+          "idx": 8,
+          "feature": "cum_excursion_atr",
+          "cn_name": "累计推进透支幅度",
+          "mean_z_smooth_3r": 0.635,
+          "mean_z_fast_stop": 0.585,
+          "delta_z": 0.05,
+          "univariate_auc": 0.5227
+        },
+        {
+          "idx": 9,
+          "feature": "pre_break_comp_ratio",
+          "cn_name": "启动前低波蓄势压缩比",
+          "mean_z_smooth_3r": 0.69,
+          "mean_z_fast_stop": 0.688,
+          "delta_z": 0.003,
+          "univariate_auc": 0.5057
+        },
+        {
+          "idx": 10,
+          "feature": "pullback_depth_ratio",
+          "cn_name": "本次回调占前推浪深度",
+          "mean_z_smooth_3r": -0.336,
+          "mean_z_fast_stop": -0.356,
+          "delta_z": 0.021,
+          "univariate_auc": 0.5374
+        },
+        {
+          "idx": 11,
+          "feature": "pullback_speed_asym",
+          "cn_name": "推浪vs回调速度不对称比",
+          "mean_z_smooth_3r": -0.182,
+          "mean_z_fast_stop": -0.201,
+          "delta_z": 0.02,
+          "univariate_auc": 0.5016
+        },
+        {
+          "idx": 12,
+          "feature": "htf1_trend_align",
+          "cn_name": "大1级均线顺逆度",
+          "mean_z_smooth_3r": 0.372,
+          "mean_z_fast_stop": 0.272,
+          "delta_z": 0.1,
+          "univariate_auc": 0.5653
+        },
+        {
+          "idx": 13,
+          "feature": "htf2_trend_align",
+          "cn_name": "大2级大河顺逆度",
+          "mean_z_smooth_3r": 0.244,
+          "mean_z_fast_stop": 0.141,
+          "delta_z": 0.103,
+          "univariate_auc": 0.5584
+        },
+        {
+          "idx": 14,
+          "feature": "dist_to_macro_ma_wall_atr",
+          "cn_name": "前方大均线空间墙距离",
+          "mean_z_smooth_3r": 0.358,
+          "mean_z_fast_stop": 0.316,
+          "delta_z": 0.042,
+          "univariate_auc": 0.5186
+        },
+        {
+          "idx": 15,
+          "feature": "dist_to_swing_wall_atr",
+          "cn_name": "前方摆动高低空间墙距离",
+          "mean_z_smooth_3r": -0.027,
+          "mean_z_fast_stop": -0.013,
+          "delta_z": -0.014,
+          "univariate_auc": 0.4777
+        },
+        {
+          "idx": 16,
+          "feature": "htf_extension_z",
+          "cn_name": "相对MA120乖离透支度",
+          "mean_z_smooth_3r": 0.446,
+          "mean_z_fast_stop": 0.387,
+          "delta_z": 0.06,
+          "univariate_auc": 0.5579
+        },
+        {
+          "idx": 17,
+          "feature": "macro_vol_regime_pct",
+          "cn_name": "250棒波动率历史分位",
+          "mean_z_smooth_3r": -0.024,
+          "mean_z_fast_stop": -0.014,
+          "delta_z": -0.01,
+          "univariate_auc": 0.4998
+        }
+      ]
+    },
+    "mt4_30m_240m": {
+      "slice_label": "外盘 MT4 金油 30m~240m (半仓2R+半仓宽吊灯)",
+      "primary_arm": "mt4_split",
+      "n_base_c01": 2845,
+      "n_chang_top10pct": 285,
+      "dist_q10_cutoff": 0.4981,
+      "overall_rates": {
+        "fat_tail_3r_rate": 0.0877,
+        "fast_stop_rate": 0.4386,
+        "fade_1p5r_to_0r_rate": 0.1123,
+        "tear_index": 0.1754
+      },
+      "exits_comparison": {
+        "trail3p_2t": {
+          "n": 285,
+          "mean_r": -0.2419,
+          "total_r": -68.93,
+          "win95_total_r": -95.7,
+          "win95_mean_r": -0.3358
+        },
+        "fixed2r_2t": {
+          "n": 285,
+          "mean_r": -0.2255,
+          "total_r": -64.27,
+          "win95_total_r": -66.59,
+          "win95_mean_r": -0.2336
+        },
+        "mt4_half2r_half3p_2t": {
+          "n": 285,
+          "mean_r": -0.2337,
+          "total_r": -66.6,
+          "win95_total_r": -77.95,
+          "win95_mean_r": -0.2735
+        },
+        "steplock_2t": {
+          "n": 285,
+          "mean_r": -0.2013,
+          "total_r": -57.38,
+          "win95_total_r": -74.53,
+          "win95_mean_r": -0.2615
+        }
+      },
+      "oof_18d_separability": {
+        "n_smooth_3r": 25,
+        "n_fast_stop": 125,
+        "oof_5fold_auc_3r_vs_faststop": 0.4749,
+        "oof_top30pct_wide_good": {
+          "n": 86,
+          "mean_r": -0.1394,
+          "total_r": -11.98,
+          "win95_total_r": -17.41,
+          "win95_mean_r": -0.2025,
+          "fat_tail_3r_rate": 0.1163,
+          "fast_stop_rate": 0.3837
+        },
+        "oof_bot30pct_wide_bad": {
+          "n": 86,
+          "mean_r": -0.1363,
+          "total_r": -11.72,
+          "win95_total_r": -15.21,
+          "win95_mean_r": -0.1769,
+          "fat_tail_3r_rate": 0.1163,
+          "fast_stop_rate": 0.4186
+        }
+      },
+      "whitebox_multi_ma_hypothesis": {
+        "aligned_compressed_good": {
+          "n": 135,
+          "mean_r": -0.2483,
+          "total_r": -33.53,
+          "win95_total_r": -37.69,
+          "win95_mean_r": -0.2792,
+          "fat_tail_3r_rate": 0.0815,
+          "fast_stop_rate": 0.4222,
+          "fade_1p5r_to_0r_rate": 0.1259
+        },
+        "unaligned_or_exhausted_bad": {
+          "n": 98,
+          "mean_r": -0.2879,
+          "total_r": -28.21,
+          "win95_total_r": -31.4,
+          "win95_mean_r": -0.3204,
+          "fat_tail_3r_rate": 0.0612,
+          "fast_stop_rate": 0.4388,
+          "fade_1p5r_to_0r_rate": 0.0918
+        }
+      },
+      "ladder_isomorphism_breakdown": {
+        "MA5-10-20": {
+          "n": 130,
+          "mean_r": -0.2469,
+          "total_r": -32.1,
+          "win95_total_r": -37.82,
+          "win95_mean_r": -0.2909,
+          "fat_tail_3r_rate": 0.0923,
+          "fast_stop_rate": 0.4538,
+          "fade_1p5r_to_0r_rate": 0.1538
+        },
+        "MA10-20-35": {
+          "n": 88,
+          "mean_r": -0.1301,
+          "total_r": -11.45,
+          "win95_total_r": -14.91,
+          "win95_mean_r": -0.1694,
+          "fat_tail_3r_rate": 0.125,
+          "fast_stop_rate": 0.4432,
+          "fade_1p5r_to_0r_rate": 0.0909
+        },
+        "MA20-35-50": {
+          "n": 67,
+          "mean_r": -0.344,
+          "total_r": -23.05,
+          "win95_total_r": -25.22,
+          "win95_mean_r": -0.3764,
+          "fat_tail_3r_rate": 0.0299,
+          "fast_stop_rate": 0.403,
+          "fade_1p5r_to_0r_rate": 0.0597
+        }
+      },
+      "feature_contrasts_18d": [
+        {
+          "idx": 0,
+          "feature": "f_slope_norm",
+          "cn_name": "快线一阶速度",
+          "mean_z_smooth_3r": -0.115,
+          "mean_z_fast_stop": -0.156,
+          "delta_z": 0.041,
+          "univariate_auc": 0.5792
+        },
+        {
+          "idx": 1,
+          "feature": "f_curv_norm",
+          "cn_name": "快线圆弧拐头加速度",
+          "mean_z_smooth_3r": -0.319,
+          "mean_z_fast_stop": -0.323,
+          "delta_z": 0.004,
+          "univariate_auc": 0.5363
+        },
+        {
+          "idx": 2,
+          "feature": "fm_gap_norm",
+          "cn_name": "快中线当前开口度",
+          "mean_z_smooth_3r": 0.343,
+          "mean_z_fast_stop": 0.552,
+          "delta_z": -0.209,
+          "univariate_auc": 0.4147
+        },
+        {
+          "idx": 3,
+          "feature": "fm_shrink_ratio",
+          "cn_name": "鼓包收口留存比",
+          "mean_z_smooth_3r": 0.1,
+          "mean_z_fast_stop": 0.134,
+          "delta_z": -0.034,
+          "univariate_auc": 0.4707
+        },
+        {
+          "idx": 4,
+          "feature": "fan_order_score",
+          "cn_name": "彩虹三线顺排张角",
+          "mean_z_smooth_3r": 0.636,
+          "mean_z_fast_stop": 0.803,
+          "delta_z": -0.167,
+          "univariate_auc": 0.4301
+        },
+        {
+          "idx": 5,
+          "feature": "k_trigger_quality",
+          "cn_name": "触发K线几何质量",
+          "mean_z_smooth_3r": -0.514,
+          "mean_z_fast_stop": -0.246,
+          "delta_z": -0.268,
+          "univariate_auc": 0.3894
+        },
+        {
+          "idx": 6,
+          "feature": "trend_age_log",
+          "cn_name": "趋势存活棒数对数",
+          "mean_z_smooth_3r": 0.556,
+          "mean_z_fast_stop": 0.529,
+          "delta_z": 0.027,
+          "univariate_auc": 0.5155
+        },
+        {
+          "idx": 7,
+          "feature": "pullback_wave_ord",
+          "cn_name": "趋势内回调波次序数",
+          "mean_z_smooth_3r": 0.3,
+          "mean_z_fast_stop": 0.304,
+          "delta_z": -0.004,
+          "univariate_auc": 0.5117
+        },
+        {
+          "idx": 8,
+          "feature": "cum_excursion_atr",
+          "cn_name": "累计推进透支幅度",
+          "mean_z_smooth_3r": 0.578,
+          "mean_z_fast_stop": 0.644,
+          "delta_z": -0.065,
+          "univariate_auc": 0.4696
+        },
+        {
+          "idx": 9,
+          "feature": "pre_break_comp_ratio",
+          "cn_name": "启动前低波蓄势压缩比",
+          "mean_z_smooth_3r": 0.72,
+          "mean_z_fast_stop": 0.732,
+          "delta_z": -0.011,
+          "univariate_auc": 0.5264
+        },
+        {
+          "idx": 10,
+          "feature": "pullback_depth_ratio",
+          "cn_name": "本次回调占前推浪深度",
+          "mean_z_smooth_3r": -0.364,
+          "mean_z_fast_stop": -0.374,
+          "delta_z": 0.01,
+          "univariate_auc": 0.5376
+        },
+        {
+          "idx": 11,
+          "feature": "pullback_speed_asym",
+          "cn_name": "推浪vs回调速度不对称比",
+          "mean_z_smooth_3r": 0.009,
+          "mean_z_fast_stop": 0.057,
+          "delta_z": -0.048,
+          "univariate_auc": 0.505
+        },
+        {
+          "idx": 12,
+          "feature": "htf1_trend_align",
+          "cn_name": "大1级均线顺逆度",
+          "mean_z_smooth_3r": 0.429,
+          "mean_z_fast_stop": 0.336,
+          "delta_z": 0.093,
+          "univariate_auc": 0.5413
+        },
+        {
+          "idx": 13,
+          "feature": "htf2_trend_align",
+          "cn_name": "大2级大河顺逆度",
+          "mean_z_smooth_3r": 0.376,
+          "mean_z_fast_stop": 0.219,
+          "delta_z": 0.157,
+          "univariate_auc": 0.5862
+        },
+        {
+          "idx": 14,
+          "feature": "dist_to_macro_ma_wall_atr",
+          "cn_name": "前方大均线空间墙距离",
+          "mean_z_smooth_3r": 0.356,
+          "mean_z_fast_stop": 0.31,
+          "delta_z": 0.046,
+          "univariate_auc": 0.5242
+        },
+        {
+          "idx": 15,
+          "feature": "dist_to_swing_wall_atr",
+          "cn_name": "前方摆动高低空间墙距离",
+          "mean_z_smooth_3r": -0.012,
+          "mean_z_fast_stop": 0.044,
+          "delta_z": -0.056,
+          "univariate_auc": 0.4461
+        },
+        {
+          "idx": 16,
+          "feature": "htf_extension_z",
+          "cn_name": "相对MA120乖离透支度",
+          "mean_z_smooth_3r": 0.505,
+          "mean_z_fast_stop": 0.447,
+          "delta_z": 0.059,
+          "univariate_auc": 0.5598
+        },
+        {
+          "idx": 17,
+          "feature": "macro_vol_regime_pct",
+          "cn_name": "250棒波动率历史分位",
+          "mean_z_smooth_3r": -0.022,
+          "mean_z_fast_stop": 0.06,
+          "delta_z": -0.082,
+          "univariate_auc": 0.447
+        }
+      ]
+    },
+    "dom_shfe_sp_pre2025": {
+      "slice_label": "国内纸浆 SHFE.sp 全周期 <=2024 专项",
+      "primary_arm": "trail3p",
+      "n_base_c01": 968,
+      "n_chang_top10pct": 146,
+      "dist_q10_cutoff": 0.546,
+      "overall_rates": {
+        "fat_tail_3r_rate": 0.1781,
+        "fast_stop_rate": 0.3904,
+        "fade_1p5r_to_0r_rate": 0.1575,
+        "tear_index": 0.3562
+      },
+      "exits_comparison": {
+        "trail3p_2t": {
+          "n": 146,
+          "mean_r": -0.0976,
+          "total_r": -14.26,
+          "win95_total_r": -41.05,
+          "win95_mean_r": -0.2812
+        },
+        "fixed2r_2t": {
+          "n": 146,
+          "mean_r": -0.0481,
+          "total_r": -7.02,
+          "win95_total_r": -8.65,
+          "win95_mean_r": -0.0592
+        },
+        "mt4_half2r_half3p_2t": {
+          "n": 146,
+          "mean_r": -0.0729,
+          "total_r": -10.64,
+          "win95_total_r": -23.77,
+          "win95_mean_r": -0.1628
+        },
+        "steplock_2t": {
+          "n": 146,
+          "mean_r": -0.0719,
+          "total_r": -10.5,
+          "win95_total_r": -24.3,
+          "win95_mean_r": -0.1664
+        }
+      },
+      "oof_18d_separability": {
+        "n_smooth_3r": 26,
+        "n_fast_stop": 57,
+        "oof_5fold_auc_3r_vs_faststop": 0.5938,
+        "oof_top30pct_wide_good": {
+          "n": 44,
+          "mean_r": -0.385,
+          "total_r": -16.94,
+          "win95_total_r": -21.87,
+          "win95_mean_r": -0.4971,
+          "fat_tail_3r_rate": 0.0909,
+          "fast_stop_rate": 0.3636
+        },
+        "oof_bot30pct_wide_bad": {
+          "n": 44,
+          "mean_r": 0.0796,
+          "total_r": 3.5,
+          "win95_total_r": -9.71,
+          "win95_mean_r": -0.2207,
+          "fat_tail_3r_rate": 0.1591,
+          "fast_stop_rate": 0.4545
+        }
+      },
+      "whitebox_multi_ma_hypothesis": {
+        "aligned_compressed_good": {
+          "n": 62,
+          "mean_r": 0.0602,
+          "total_r": 3.73,
+          "win95_total_r": -10.73,
+          "win95_mean_r": -0.1731,
+          "fat_tail_3r_rate": 0.1935,
+          "fast_stop_rate": 0.3387,
+          "fade_1p5r_to_0r_rate": 0.1613
+        },
+        "unaligned_or_exhausted_bad": {
+          "n": 63,
+          "mean_r": -0.3325,
+          "total_r": -20.94,
+          "win95_total_r": -26.38,
+          "win95_mean_r": -0.4187,
+          "fat_tail_3r_rate": 0.1587,
+          "fast_stop_rate": 0.4127,
+          "fade_1p5r_to_0r_rate": 0.1905
+        }
+      },
+      "ladder_isomorphism_breakdown": {
+        "MA5-10-20": {
+          "n": 70,
+          "mean_r": 0.1553,
+          "total_r": 10.87,
+          "win95_total_r": -7.12,
+          "win95_mean_r": -0.1017,
+          "fat_tail_3r_rate": 0.1857,
+          "fast_stop_rate": 0.2714,
+          "fade_1p5r_to_0r_rate": 0.1714
+        },
+        "MA10-20-35": {
+          "n": 46,
+          "mean_r": -0.3271,
+          "total_r": -15.05,
+          "win95_total_r": -19.52,
+          "win95_mean_r": -0.4243,
+          "fat_tail_3r_rate": 0.1957,
+          "fast_stop_rate": 0.5,
+          "fade_1p5r_to_0r_rate": 0.1522
+        },
+        "MA20-35-50": {
+          "n": 30,
+          "mean_r": -0.3361,
+          "total_r": -10.08,
+          "win95_total_r": -14.41,
+          "win95_mean_r": -0.4804,
+          "fat_tail_3r_rate": 0.1333,
+          "fast_stop_rate": 0.5,
+          "fade_1p5r_to_0r_rate": 0.1333
+        }
+      },
+      "feature_contrasts_18d": [
+        {
+          "idx": 0,
+          "feature": "f_slope_norm",
+          "cn_name": "快线一阶速度",
+          "mean_z_smooth_3r": -0.024,
+          "mean_z_fast_stop": -0.072,
+          "delta_z": 0.048,
+          "univariate_auc": 0.5482
+        },
+        {
+          "idx": 1,
+          "feature": "f_curv_norm",
+          "cn_name": "快线圆弧拐头加速度",
+          "mean_z_smooth_3r": -0.474,
+          "mean_z_fast_stop": -0.379,
+          "delta_z": -0.095,
+          "univariate_auc": 0.4528
+        },
+        {
+          "idx": 2,
+          "feature": "fm_gap_norm",
+          "cn_name": "快中线当前开口度",
+          "mean_z_smooth_3r": 0.469,
+          "mean_z_fast_stop": 0.443,
+          "delta_z": 0.026,
+          "univariate_auc": 0.5263
+        },
+        {
+          "idx": 3,
+          "feature": "fm_shrink_ratio",
+          "cn_name": "鼓包收口留存比",
+          "mean_z_smooth_3r": 0.28,
+          "mean_z_fast_stop": 0.218,
+          "delta_z": 0.062,
+          "univariate_auc": 0.5425
+        },
+        {
+          "idx": 4,
+          "feature": "fan_order_score",
+          "cn_name": "彩虹三线顺排张角",
+          "mean_z_smooth_3r": 0.647,
+          "mean_z_fast_stop": 0.511,
+          "delta_z": 0.136,
+          "univariate_auc": 0.5972
+        },
+        {
+          "idx": 5,
+          "feature": "k_trigger_quality",
+          "cn_name": "触发K线几何质量",
+          "mean_z_smooth_3r": -0.29,
+          "mean_z_fast_stop": -0.34,
+          "delta_z": 0.049,
+          "univariate_auc": 0.528
+        },
+        {
+          "idx": 6,
+          "feature": "trend_age_log",
+          "cn_name": "趋势存活棒数对数",
+          "mean_z_smooth_3r": 0.654,
+          "mean_z_fast_stop": 0.287,
+          "delta_z": 0.368,
+          "univariate_auc": 0.725
+        },
+        {
+          "idx": 7,
+          "feature": "pullback_wave_ord",
+          "cn_name": "趋势内回调波次序数",
+          "mean_z_smooth_3r": 0.404,
+          "mean_z_fast_stop": 0.167,
+          "delta_z": 0.237,
+          "univariate_auc": 0.6167
+        },
+        {
+          "idx": 8,
+          "feature": "cum_excursion_atr",
+          "cn_name": "累计推进透支幅度",
+          "mean_z_smooth_3r": 0.734,
+          "mean_z_fast_stop": 0.36,
+          "delta_z": 0.374,
+          "univariate_auc": 0.6839
+        },
+        {
+          "idx": 9,
+          "feature": "pre_break_comp_ratio",
+          "cn_name": "启动前低波蓄势压缩比",
+          "mean_z_smooth_3r": 0.644,
+          "mean_z_fast_stop": 0.608,
+          "delta_z": 0.036,
+          "univariate_auc": 0.5391
+        },
+        {
+          "idx": 10,
+          "feature": "pullback_depth_ratio",
+          "cn_name": "本次回调占前推浪深度",
+          "mean_z_smooth_3r": -0.266,
+          "mean_z_fast_stop": -0.189,
+          "delta_z": -0.077,
+          "univariate_auc": 0.4265
+        },
+        {
+          "idx": 11,
+          "feature": "pullback_speed_asym",
+          "cn_name": "推浪vs回调速度不对称比",
+          "mean_z_smooth_3r": -0.114,
+          "mean_z_fast_stop": -0.147,
+          "delta_z": 0.033,
+          "univariate_auc": 0.5034
+        },
+        {
+          "idx": 12,
+          "feature": "htf1_trend_align",
+          "cn_name": "大1级均线顺逆度",
+          "mean_z_smooth_3r": 0.13,
+          "mean_z_fast_stop": 0.176,
+          "delta_z": -0.046,
+          "univariate_auc": 0.4325
+        },
+        {
+          "idx": 13,
+          "feature": "htf2_trend_align",
+          "cn_name": "大2级大河顺逆度",
+          "mean_z_smooth_3r": 0.09,
+          "mean_z_fast_stop": 0.062,
+          "delta_z": 0.028,
+          "univariate_auc": 0.5138
+        },
+        {
+          "idx": 14,
+          "feature": "dist_to_macro_ma_wall_atr",
+          "cn_name": "前方大均线空间墙距离",
+          "mean_z_smooth_3r": 0.239,
+          "mean_z_fast_stop": 0.285,
+          "delta_z": -0.046,
+          "univariate_auc": 0.4784
+        },
+        {
+          "idx": 15,
+          "feature": "dist_to_swing_wall_atr",
+          "cn_name": "前方摆动高低空间墙距离",
+          "mean_z_smooth_3r": 0.022,
+          "mean_z_fast_stop": -0.123,
+          "delta_z": 0.145,
+          "univariate_auc": 0.5735
+        },
+        {
+          "idx": 16,
+          "feature": "htf_extension_z",
+          "cn_name": "相对MA120乖离透支度",
+          "mean_z_smooth_3r": 0.422,
+          "mean_z_fast_stop": 0.331,
+          "delta_z": 0.091,
+          "univariate_auc": 0.5762
+        },
+        {
+          "idx": 17,
+          "feature": "macro_vol_regime_pct",
+          "cn_name": "250棒波动率历史分位",
+          "mean_z_smooth_3r": 0.179,
+          "mean_z_fast_stop": 0.129,
+          "delta_z": 0.05,
+          "univariate_auc": 0.5331
+        }
+      ]
+    }
+  }
+}

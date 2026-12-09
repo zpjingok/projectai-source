@@ -31,7 +31,7 @@
    - **`suspected_bug`（疑似代码故障）**：直接走代码排查修复，不进自学习机。
    - **`exit`（早平/晚平/止损异常）**：归入离场单变量诊断池，不混入 18 维入场图谱。
    - **`negative_avoid`（不要进场形态 / 禁入识别，如 `厂形`、`鼓包衰减`）**：属于**入场形态识别的核心负例工况**，先积累识别模板，待攒簇（建议 `>= 5~10` 条）后统一做形态一致性与条件影响体检。
-   - **`positive_entry`（想参与的正向好形态）**：攒 `3~5` 条同族（或单条强直觉种子）后做双轨照妖镜验真。
+   - **`positive_entry`（想参与的正向好形态）**：攒 `3~5` 条同族（或单条强直觉种子）后做双轨照妖镜验真。**前置慢线圆弧类样本锚点纪律**：慢均线圆弧（如 `MA35` 圆弧底/顶）是阶段一前置筑底背景（Setup），**严禁把圆弧窗末端直接当作裸开仓锚点测收益**；若作可交易正例入池，须将开仓时间锚点标在阶段二右侧确认棒（如 `10-20-35` S 弯触发棒或 `20-35` 双轨回踩完成棒）；若仅画慢线弧度而无右侧触发锚点，统一标为 `morphology_shape_demo`（纯形态示意，严禁顶弧底弧混标同一 `direction`）。
 
 ### 阶段 B：离线缓存 10 秒快查与整合验真（`seed_fast_query.py`）
 禁止每来几张样本就花 31 分钟重跑全量 `run_v60_atlas.py` 并覆盖缩放器！日常验真统一调用 [`seed_fast_query.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/seed_fast_query.py) 读取只读离线缓存（`runs/v60_phase3_sample_atlas/pre2025_fast_cache.npz` + 冻结 [`scaler_2016_2024.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/scaler_2016_2024.json) + 纯历史 [`centroids_2016_2024_pure.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/centroids_2016_2024_pure.json)），在 **10 秒内**完成以下 4 步：

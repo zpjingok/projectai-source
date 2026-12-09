@@ -119,3 +119,94 @@
     ```
   - 耗时 `< 1` 秒出完整 5 项体检单，全程 `0` 弹匣消耗。
 
+---
+
+### 5.3 `厂形` 广角多均线关系、跨周期同构与持仓离场专项解剖（2026-12-08 追问实证）
+- **输入剪贴板核对**：ZPJ 粘贴的 4 段纸浆 `SP2701 15m` 临时标注因剪贴板未刷新，全部重复为第 1 段不流畅厂形 `2026-12-03 10:00 @ 4755 ~ 2026-12-04 09:15 @ 4626.4`（对应收件池 `TRG-0127`，同波段连环厂形含 `TRG-0125 s30m MA10`、`TRG-0126 s30m MA20`、`TRG-0128 15m MA20`、`TRG-0129 15m MA35`）；第 2 段后续流畅下跌厂形与第 3~4 段半周期同构 `MA20` 时间戳尚未传入。
+- **脚本与完整报告**（严格锁定 `<= 2024-12-31` `419,357` 笔离线缓存，`0` 弹匣消耗，`1.07s`）：
+  - 脚本：[`run_chang_wide_anatomy.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_chang_shape_wide_anatomy/run_chang_wide_anatomy.py)
+  - 报告：[`chang_wide_anatomy_report.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_chang_shape_wide_anatomy/chang_wide_anatomy_report.md)（JSON：[`chang_wide_anatomy_result.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_chang_shape_wide_anatomy/chang_wide_anatomy_result.json)）
+- **四项核心实证发现**：
+  1. **跨周期同构与「小线厂形别急进、等大一级邻线梯队接住」获九年数据实证**：
+     - 纸浆 `TRG-0125`（`s30m MA10`，300 分钟窗）与 `TRG-0128`（`15m MA20`，300 分钟窗）在冻结 18 维空间余弦相似度达 **`0.8348`**。
+     - 在 `<= 2024` 厂形邻域内，各周期**最快线梯队全数亏损**（`5m/10m` 的 `MA5-10-20` `-0.0522R`、`MA10-20-35` `-0.1071R`；`15m/30m` 的 `MA5-10-20` `-0.0099R`）；一旦**切入高一级同构梯队**（`5m/10m` 等到 `MA20-35-50` **`+0.1016R`**，或 `15m/30m` 等到 `MA10-20-35` **`+0.1567R`** / `MA20-35-50` **`+0.1554R`**，或 `60m/120m` **`+0.2019R`**），全部翻正。
+  2. **大均线大河背景（`MA120-MA250`）与低波蓄势是跨市场最稳健分水岭（`4/4` 轨道 100% 同向）**：
+     - 纸浆 `12-03` 首段死厂形（`TRG-0127`，严格截断至窗口末端零前视）呈现：**逆大河（`-0.70`）+ 单波急跌透支（`+1.21`）+ 末端触发 K 极弱（`-1.97`）**。
+     - 在 `<= 2024` 非重叠真实合约厂形邻域内，白盒要求「中慢线顺排 + 前期蓄势 + 不逆大河 + 触发 K 不弱」对比反面组：`15m+30m` 十五品种由 `-0.0470R` 升至 **`+0.2209R`**（`+0.268R/笔`），单 `15m` 由 `-0.0793R` 升至 **`+0.1074R`**，纸浆 `SHFE.sp` 历史专项由 `-0.3325R` 升至 **`+0.0602R`**（`+0.393R/笔`）。
+  3. **定位出现有 18 维对「圆顺 S 弧 vs 急跌死横扣抵（厂形）」的精确几何盲区（满足 `SOP Step 4` 盲区客观条件）**：
+     - 厂形紧邻球内部同时混有高比例真肥尾（`15m` `24.5%`、`5/10m` `25.8%`）与高比例速死（`42%~45%`），但冻结 18 维的 5 折时间分块样本外区分度仅 **`0.475 ~ 0.551`**（`15/30m` 为 `0.5062`、外盘 `0.4749`，`< 0.54`）。
+     - **数学根因**：现有 18 维只算 `t` 时刻均线点位差与 3 棒斜率；当价格 2 根急跌后死横 10~20 根时，窗口扣抵仍把快中慢线拉开，导致死厂形 `TRG-0127` 的「三线顺排张角」高达 `+3.18`、「启动前蓄势比」高达 `+1.32` 并误落入主力趋势原型 `P0`。现有 18 维**缺少刻画「过去 `f~m` 根内均线位移来自价格持续圆弧推进 vs 价格停滞空转扣抵的比例」与「小线反向背离 vs 相邻慢线圆弧加速相位差」**的特征（当前维持 18 维冻结，`N_trials = 4` 未动，待 ZPJ 拍板是否按 SOP Step 4 试写 1~2 个连续纯 OHLC 耦合特征走三门盲审）。
+  4. **入场后持仓与动态离场边界**：
+     - 厂形邻域冲 `+1.5R` 后回吐归零率在 `5/10m` 高达 `19.8%`、`15m` 达 `15.6%`，而 `60/120m` 仅 `9.3%`。
+     - `60/120m` 国内 1 手波段持仓遇次级小厂形**严禁盘中早砍**（宽吊灯 `+0.2019R` 最优，单手盘中棘轮已由 `v5.9.3` 与 `KF-16` 证伪）；`5/10m` 低摩擦六品种须靠大一级 `MA20-35-50` 同构配阶梯锁利；单 `15m` 裸做厂形性价比极低（宽吊灯仅 `+0.0306R`、95% 缩尾 `-165.3R`），应作观察周期等待大一级邻线成弧且顺大河再入场。
+
+---
+
+### 5.4 两项多均线动态耦合新特征三门盲审（`REJECT`，维持 18 维冻结）与纸浆三周期（`15m/s30m/s60m`）谜底闭环
+- **交付物与代码**：
+  - 纯 OHLC 候选探针模块与对抗单测：[`chang_dynamic_probes.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/chang_dynamic_probes.py) + [`test_chang_dynamic_probes.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/tests/test_chang_dynamic_probes.py)
+  - 三门盲审与纸浆三周期核对报告：[`chang_dynamic_3gate_report.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_chang_dynamic_2probes_3gate/chang_dynamic_3gate_report.md)（JSON：[`chang_dynamic_3gate_result.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_chang_dynamic_2probes_3gate/chang_dynamic_3gate_result.json)）
+  - 只增不删账本更新：[`runs/evolution_ledger.jsonl`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/evolution_ledger.jsonl)（新增试次 `#5`、`#6`，累计 `N_trials = 6`，`0 PASS / 6 REJECT`，核心特征池保持 **`18 / 24` 维冻结**，`0` 弹匣消耗）。
+- **三门盲审客观裁决（`<= 2024-12-31` `39,257` 笔非重叠真实合约与外盘事件，`18` 维复算对齐误差 `< 2.5e-7`）**：
+  1. `ma_scurve_vs_rolloff_score`（邻线圆弧加速 vs 厂形空转扣抵度）：`F1` 通过（零前视、镜像/尺度 `<1e-12`），`F2` 通过（最大秩相关 `0.309`、`VIF = 1.49`），**`F3` 驳回**（厂形盲区 Top-15% `ΔAUC = -0.0007`，国内 `-0.0172` vs 外盘 `+0.0030` 反向；五/十分钟低摩擦厂形区虽国内外同向 `+0.0827R`，但 `p=0.1359` 未过显著线；全局池反而负偏 `-0.0614R` 说明中线已加速后再追反吃亏）。
+  2. `sub_mid_ma_phase_coupling`（小线本线邻线动态相位与消化度）：`F1` 通过，`F2` 通过（最大秩相关 `0.506`、`VIF = 2.02`），**`F3` 驳回**（厂形盲区 `ΔAUC = -0.0000`，`p=0.8310`，国内外反向）。
+  - **SOP 价值兑现**：用 42 秒科学盲审直接证伪了“靠写更复杂的局部均线弧度/扣抵微分公式就能预测盘整何时突破”的错觉，避免了手写无效补丁滤网。
+- **纸浆 `SP2701`（`2026-12-03 ~ 12-07` `15m / s30m / s60m` 同一趋势三阶段）只读无结局核对真相**：
+  - ZPJ 补发的纸浆案例实为同一段下跌中继从 **150 分钟窗（`s30m MA5` / `15m MA10`）→ 300 分钟窗（`s60m MA5` / `s30m MA10` / `15m MA20`）→ 600 分钟窗（`s30m MA20` / `15m MA35` / `s60m MA10`）** 逐级向上追平消化的三阶段过程。
+  - **不需要任何新特征，现有冻结 18 维白盒 `Preset A (60m C0)` 已经完美区分这三阶**：
+    - 第 1 阶 `15m MA10`（`12-04 09:15`）：`大河顺逆Z = -0.67`（< `-0.25` 否决）、`触发K质量Z = -3.34` → **白盒直接拦截**；
+    - 第 2 阶 `15m MA20`（`12-04 21:00`）/ `s30m MA10`（`12-04 14:15`）：周期未达 `60m`，且 `大河顺逆Z = -0.39 / -0.22`、`触发K质量Z = -2.13 / -1.43`（死横无顺向点火）→ **白盒继续拦截**；
+    - 第 3 阶 **`s60m MA10`（`12-07 13:45~14:15`）**：三天横盘使均线升维至 **`60m` 主波段级**，`大河顺逆Z` 修复至 **`-0.11 >= -0.25`**，`蓄势压缩Z = +0.90 > 0`，`三线张角Z` 从虚胖 `+3.03` 收敛至健康 **`+1.30 > 0`**，且 **`触发K质量Z` 首次翻正至 `+0.33 > 0`** → **白盒唯一放行，恰好卡在 `12-07 14:15 -> 12-08 22:30` 流畅下跌起爆点**。
+
+---
+
+### 5.5 收件池其余 6 组正向好形态族（附勺子追高负例）2024 年前双轨批量快查总账（`1.62s` · `0` 弹匣消耗）
+- **总报告与脚本**：
+  - 总报告：[`batch_summary_report.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_triage_good_patterns_batch/batch_summary_report.md)（JSON：[`batch_summary_result.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_triage_good_patterns_batch/batch_summary_result.json)，脚本：[`run_batch_triage_audit.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_triage_good_patterns_batch/run_batch_triage_audit.py)）
+- **核心分层结论（真金 vs 已覆盖主粮 vs 肉眼错觉陷阱 · 含 `good_ma_smooth_arc_benchmark` 混标去污重要修正）**：
+  1. **【重要去污修正】`圆弧均线正向标杆`（`TRG-0084/0087/0088/0089`）存在顶底方向混标，拆分后揭示两条清晰真相**：
+     - 原始 4 条均为原油 15 分钟：`TRG-0088`（MA20 底弧）与 `TRG-0089`（MA10 底弧）确为**主升前做多圆弧蓄势底**；但 `TRG-0087`（MA20 饱满圆弧顶，末端斜率 `-0.235`）与 `TRG-0084`（MA35 涨完 62 根全程顶弧，末端斜率 `-0.102`）实为见顶拐弯弧度示意，池内 `direction` 误标成了 `long`。
+     - **纯左侧圆弧底去污单测（`0088+0089`，已标记原“纯圆弧底=+0.616R”为混标假象作废）**：余弦相似度高达 `0.915`，但 2024 年前国内 `60+120m` 仅 **`+0.0113R`**、外盘 **`-0.1553R`**；即便将 `0087` 修正为空单圆弧顶合并三样本，国内 `60+120m` `+0.1747R`、全周期 `-0.1924R`、外盘 `-0.0736R`——再次证实 `KF-10`（纯左侧逆大均线抄圆弧顶底跨市场无优势，不单独白盒立项）。
+     - **真正赚钱的意外发现（`P3`「顺宏观大河收口浅蹲潜伏区」）**：原 4 条混标之所以在 `60+120m` 跑出 **`+0.6160R`**（缩尾 `+35.0R`，去前二 `+26.9R`，`11/14` 品种正）且外盘 C-01 紧核心 **`+0.4063R`**，是因为质心恰好落入了纯历史原型 **`P3`（大均线顺向 `+0.67` + 快中均线回踩收拢未张口 `-1.00` + 未拉大K追高 `-1.83`）**；另有无混标的 **年轻初生大河细轨与级联圆弧**（`17` 条，[`报告`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_triage_good_patterns_batch/youth_orbit_rail_cascade_17/fast_query_report.md)）国内 `60+120m` **`+0.2470R`** 且外盘 **`+0.1995R`** 双正。两套 Top-10 看盘抽查清单均已导出至 [`spotcheck_twins_guide.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_clean_arc_bottom_spotcheck/spotcheck_twins_guide.md)。
+  2. **国内中大周期已覆盖主粮（禁下放短周期/外盘）**：
+     - **大均线细轨加十均线大 S 弯**（`4` 条，[`报告`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_triage_good_patterns_batch/macro_rail_big_ma10_s_4/fast_query_report.md)）：余弦 `0.93` 极高凝聚，直落 **`P0`**（即现役 `Preset A` 主力区），国内 `60+120m` **`+0.3461R`**（去前二 `+7.4R`），但 `5/10m` `-0.3854R`、外盘 `-0.1216R`。
+  3. **照妖镜当场排雷的「肉眼错觉陷阱」（直接证伪封存，免写亏损策略）**：
+     - **双线 S 弯加好 K 共振触发**（`5` 条，[`报告`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_triage_good_patterns_batch/two_ma_scurve_goodk_cotrigger_5/fast_query_report.md)）：机器认得极准（余弦 `0.70`，归 `P1`：无前期蓄势 `-0.73` + 深回调 `+0.72` + 逆/远 MA120 `-0.65` + 单根大K追高 `+0.63`），九年次棒开盘**四轨全亏**（国内 `60+120m` **`-0.5871R`** `13/15` 品种负、全周期 `-0.2432R`、`5/10m` `-0.0465R`、外盘 `-0.0538R`）→ **`ILLUSION_OR_NOISE_REJECT`**（再次印证 `KF-07` 无蓄势大均线托底的局部小 S 弯加强 K 必亏）。
+  4. **负例收口**：**末期过热五均线勺子追高**（`4` 条，[`报告`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_triage_good_patterns_batch/late_overextended_ma5_spoon_chase_4/fast_query_report.md)）在外盘确系重灾区（`-0.2277R`），但在国内 `60+120m` 仍为 `+0.2606R`，同禁国内波段硬拦。
+
+---
+
+### 5.6 按 ZPJ 拍板落地：池内顶弧标签去污 + 白盒收编 `Preset C`（顺大河收口圆弧浅蹲 `SwingRiverSquatArcFSM`）及双轨七项必报体检
+1. **收件池去污落盘**：[`triage_samples_pool.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/diagnostics/triage_samples_pool.json) 中 `TRG-0084`、`TRG-0087` 已修正为 `direction="short"`、`family="ma_smooth_top_arc_shape_demo"`、`issue_type="morphology_shape_demo"`（保留 `raw_direction_before_20261208_fix` 与 `raw_family_before_20261208_fix` 审计字段），确保 `good_ma_smooth_arc_benchmark` 不再混入顶弧。
+2. **白盒五态机收编与目录挂接（零新增第 12 类底层状态机，5 个显式无量纲参数 `<= 5`，零 `>=2025` 信息回流）**：
+   - 代码与文档：[`distilled_presets_v1.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/regimes/distilled_c0_microvalley_fsm/distilled_presets_v1.py)、[`__init__.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/regimes/distilled_c0_microvalley_fsm/__init__.py)、[`FORMULA.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/regimes/distilled_c0_microvalley_fsm/FORMULA.md)、[`test_distilled_presets_v1.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/regimes/distilled_c0_microvalley_fsm/test_distilled_presets_v1.py)（`6/6 OK`），并正式挂入 [`CANONICAL_10_CATALOG.md` 1.2 节](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/regimes/CANONICAL_10_CATALOG.md#L28-L35)。
+   - **5 个显式自由参数（`SwingRiverSquatParams`）**：`min_htf2_align=0.50`（大河顺向）、`min_fan_order_score=0.10`（中慢轨未破）、`min_fm_gap_norm=-1.00`（上限固定为物理水下零界 `fm_gap_norm <= 0.0`，与 `Preset A` 的 `>= +0.05` **100% 物理互斥、同棒重叠 = 0**）、`max_f_slope_norm=0.15`（圆弧初拐低速）、`max_k_trigger_quality=0.80`（禁追巨幅大 K）。
+   - **重要机制自锁排雷（改参试次 `1/3` 如实记账）**：首版试挂突破席位用的 `BC1_ACTIVE_COIL`（未破拧绳箱否决）与 `TYV(20,35,50)`（20 穿 35 破脊梁否决）出现典型一类同尺度自锁——浅蹲潜伏恰恰在均线收敛贴合、未拉破箱大 K 且 `(20,35,50)` 的 `MA20 <= MA35` 时入场，导致外盘 `27` 笔 `+0.661R/笔` 精华单被自身锁死（保留为 `SRS_F2` 消融对照：国内仅 `36` 笔 `+2.33R`）。主推版 `SRS_F1` 解除同尺度自锁（仅拦高潮离轨急冲）后双轨全面释放。
+3. **`<= 2024-12-31` 双轨七项必报体检结果**（报告：[`preset_c_whitebox_report.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_preset_c_river_squat_whitebox_audit/preset_c_whitebox_report.md)，JSON：[`preset_c_whitebox_result.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_preset_c_river_squat_whitebox_audit/preset_c_whitebox_result.json)，`0` 弹匣消耗）：
+   - **国内十五品种 `60m+120m`（宽吊灯，12h + C-01 独立事件去重）**：
+     - **`Preset C (SRS_F1)` 单跑**：`192` 笔，1 跳 **`+60.89R`（`+0.3171R/笔`）**，2 跳 **`+57.94R`（`+0.3018R/笔`）**；最大回撤 `17.20R`（**`MAR_R = 0.417`**，最长回撤 `908` 天）；**剔除前 5% 大单后仍净赚 `+6.14R`**（95% 缩尾 `+25.14R`）；真止损率 `55.2%`（均穿损 `0.058R / 0.075R`）；`60m`（`106` 笔 `+33.35R`）与 `120m`（`86` 笔 `+27.54R`）均衡，`10/15` 品种正，去前二品种 **`+28.13R`**（15 品种中位 `+1.66R`）；相对简单基准单笔增量 `+0.2336R`。
+     - **`Preset A + Preset C` 正交组合**：同棒重叠 **`0` 笔**；合并去重后 `707` 笔，1 跳净 R 由 `+89.79R` 跃升至 **`+147.22R`**（2 跳 **`+138.61R`**），95% 缩尾由 `+0.85R` 跃升至 **`+20.72R`**，去前二品种由 `+41.86R` 翻倍至 **`+85.78R`**（`12/15` 品种正，中位 `+8.04R`），**`MAR_R` 由 `0.397` 提升 `+40%` 至 `0.556`**！
+   - **外盘 `XAUUSD / OILUSD` `60m+240m`（2021–2024，12h + C-01 独立事件去重）**：
+     - **`Preset C (SRS_F1)` 单跑**：`56` 笔，**半仓 2R + 半仓宽吊灯** 1 跳 **`+17.01R`（`+0.3038R/笔`）**、2 跳 **`+15.75R`**，最大回撤仅 **`4.27R`**（**`MAR_R = 1.071`**，最长回撤仅 `162` 天），**剔除前 5% 大单后仍赚 `+5.85R`**，金油 **`2/2` 全正**（中位 `+8.51R`）；纯宽吊灯更是达 **`+21.55R`（`MAR_R = 1.222`）**。
+     - **关键风险发现（严禁外盘挂 `Preset A`）**：`Preset A`（张口追突破）在外盘 `60/240m` 12h 去重下 `174` 笔亏 **`-37.02R`**（对齐 `KF-09` 外盘追突破易挨假破扫损），故**外盘波段应单独由 `Preset C` 潜伏席位挑大梁，国内波段则采用 `Preset A + Preset C` 双正交席位并跑**。
+
+---
+
+### 5.7 口径修正与两段式实证：「前置 `MA35` 圆弧筑底 → 后置 `10-20-35` S弯 / `20-35` 双轨回踩」2024 年前双轨对照
+- **纠正上轮快查口径偏差**：上轮 `seed_fast_query.py` 在测 `TRG-0088/0089` 时，默认把圆弧高亮窗末端当作直接开仓点（裸抄逆势圆弧），未反映 ZPJ 真实交易逻辑（`MA35` 圆弧只是第一阶段筑底前置背景，真正开仓须等第二阶段 `10-20-35` 走出 S 弯或 `20-35` 形成双轨回踩）。
+- **报告与脚本**（`<= 2024-12-31` 真实主力合约 + 外盘双轨，`0` 弹匣消耗）：
+  - 报告：[`post_arc35_report.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_post_arc35_scurve_orbit_audit/post_arc35_report.md)（JSON：[`post_arc35_result.json`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_post_arc35_scurve_orbit_audit/post_arc35_result.json)，脚本：[`run_post_arc35_audit.py`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/fast_queries/2026-12-08_post_arc35_scurve_orbit_audit/run_post_arc35_audit.py)）。
+- **九年双轨定量结论**：
+  1. **两段式确实显著好于“裸进圆弧”与“无圆弧 V 反双轨”**：
+     - 逆大均线时**裸进圆弧**（未等 S 弯或双轨）：国内 `60+120m` `908` 笔亏 **`-0.0253R/笔`（1跳 `-23.0R`，2跳 `-31.4R`，肥尾率仅 `5.8%`，`11/15` 品种亏）**；`15+30m` `1764` 笔亏 **`-0.0269R/笔`（1跳 `-47.4R`，2跳 `-76.7R`）**。
+     - 改为**前置 `MA35` 圆弧 → 后置 `10-20-35` S弯**（早段逆大河）：国内 `60+120m` `164` 笔翻正至 1跳 **`+0.0458R`（`+7.5R`）**、2跳 **`+0.0323R`（`+5.3R`）**，肥尾率翻倍至 `11.0%`；`15+30m` `395` 笔亦翻正至 1跳 **`+0.0392R`（`+15.5R`）**、2跳 `+0.0144R`（`+5.7R`），`9/15` 品种正。
+     - 改为**前置 `MA35` 圆弧 → 后置 `20-35` 双轨回踩** vs **无 `MA35` 圆弧 V 反双轨回踩**：早段有 `MA35` 圆弧铺垫时，国内 `60+120m` 1跳 `+0.0073R`（`+2.0R`）、外盘 `60+240m` **`+0.0610R`（`+6.0R`，`2/2` 全正）**、外盘 `30~240m` **`+0.0698R`（`+12.2R`，`2/2` 全正）**；反之**无 `MA35` 圆弧的 V 反双轨回踩**在国内 `60+120m` 暴亏 **`-0.2746R/笔`**（速死率 `54.2%`），外盘 `30~240m` 暴亏 **`-0.4381R/笔`**，证实 `MA35` 圆弧确为双轨回踩防 V 反假底的必要前置底座。
+  2. **厚利主仓归属拆解——`+82.0R` 中有 `+80.0R` 来自「顺大河段」，逆大河早段仅剩薄利鸡肋**：
+     - 全阶段 `MA35` 圆弧 → `20-35` 双轨回踩在国内 `60+120m` 共 `542` 笔赚 **`+82.0R`（1跳 `+0.1512R/笔`，2跳 `+75.4R`，去前二品种 `+18.5R`，`10/15` 品种正）**；
+     - 拆开看：**逆大河早段（`htf2 < 0.50`）** 占了一半笔数（`274` 笔），却只赚 **`+2.0R`**（2跳 `-1.4R`，95% 缩尾 `-39.5R`，去前二品种 `-32.5R`）；而**顺大河段（`htf2 >= 0.50`）** 另 `268` 笔独揽 **`+80.0R`（1跳 `+0.2985R/笔`，2跳 `+76.8R`，去前二品种 `+51.0R`）**！同理外盘早段做 `10-20-35` S 弯追涨仍亏 `-0.0527R ~ -0.1706R`。
+  3. **架构收口决定（2026-12-08 ZPJ `1 ok` 确认锁死）**：
+     - 样本规程层面：已将「前置慢线圆弧锚点纪律」正式固化入 [`docs/AGENT_SAMPLE_EVOLUTION_SOP.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/docs/AGENT_SAMPLE_EVOLUTION_SOP.md#L34-L35)——确认 `MA35` 圆弧是**阶段一前置背景（Setup）**而非直接开仓点，后续标注可交易圆弧样本时须将时间锚点落在阶段二右侧确认棒（`10-20-35` S弯或 `20-35` 双轨回踩触发棒），仅画弧度而无右侧触发锚点者统一标为 `morphology_shape_demo`（禁顶底混标）。
+     - 席位层面：**不额外新开“逆大河早段圆弧后 S 弯/双轨”实盘/主组合席位**（早段逆大均线单笔仅 `+0.01R ~ +0.05R`、去前二为负，拓扑保留在 [`CANONICAL_10_CATALOG.md`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/regimes/CANONICAL_10_CATALOG.md) 第 5 类 `ma2035_orbit_v2` 与第 6 类 `seq_arc_cascade_v2` `SAC2_F2` 备查）；波段交易火力聚焦顺大均线的 **`Preset A`（顺大河突破，仅国内）+ `Preset C`（顺大河收口圆弧浅蹲，国内与外盘双通）**，直接吃下那 `+80.0R`（`+0.30R/笔`）主肉段。
+
+
+

@@ -1,0 +1,494 @@
+{
+  "schema": "chang_dynamic_2probes_3gate_audit_v1",
+  "generated_at": "2026-12-08T19:53:43Z",
+  "elapsed_seconds": 42.56,
+  "hypothesis_card": {
+    "hypothesis": "在 <=2024-12-31 厂形盲区邻域(Top-15% C-01非重叠真实主力合约+MT4外盘)上，两项零可调参数纯OHLC连续特征 `ma_scurve_vs_rolloff_score`(邻线圆弧加速vs厂形空转扣抵度) 与 `sub_mid_ma_phase_coupling`(小线本线邻线动态相位与消化度) 满足F1对称无前视、F2不共线(|rho|<0.70, VIF<4.0)、F3样本外增益显著且国内外盘同向。",
+    "failure_criterion": "任一门未过则裁定 REJECT，不并入核心特征池，且如实写入 runs/evolution_ledger.jsonl 计入累计试次。",
+    "free_parameters_per_formula": 0,
+    "history_end_date": "2024-12-31",
+    "vault_cartridge_consumption": 0
+  },
+  "pool_alignment_audits": {
+    "dom_all15_c01": {
+      "n_requested": 15332,
+      "n_matched": 15332,
+      "match_rate": 1.0,
+      "n_checked_18d_alignment": 200,
+      "max_18d_float32_align_diff": 2.4e-07
+    },
+    "mt4_c01": {
+      "n_requested": 2845,
+      "n_matched": 2845,
+      "match_rate": 1.0,
+      "n_checked_18d_alignment": 100,
+      "max_18d_float32_align_diff": 2.3e-07
+    },
+    "dom_short_5m10m_lowcost6_c01": {
+      "n_requested": 21080,
+      "n_matched": 21080,
+      "match_rate": 1.0,
+      "n_checked_18d_alignment": 200,
+      "max_18d_float32_align_diff": 2.4e-07
+    }
+  },
+  "gate_evaluations": {
+    "ma_scurve_vs_rolloff_score": {
+      "primary_chang_top15pct_dual_track": {
+        "formula_name": "ma_scurve_vs_rolloff_score",
+        "cn_name": "邻线圆弧加速vs厂形空转扣抵度",
+        "n_dom_valid": 2300,
+        "n_mt4_valid": 427,
+        "gate_f1": {
+          "pure_ohlc": true,
+          "causal_max_abs_diff": 0.0,
+          "mirror_max_abs_diff": 2.9254376698872875e-14,
+          "scale_max_abs_diff": 5.495603971894525e-15,
+          "pass": true
+        },
+        "gate_f2": {
+          "max_abs_spearman": 0.3089,
+          "most_correlated_18d_feature": "pullback_speed_asym",
+          "vif": 1.4903,
+          "r2_on_18d": 0.329,
+          "pass": true
+        },
+        "gate_f3": {
+          "auc_18d_oof": 0.5004,
+          "auc_19d_oof": 0.4997,
+          "delta_auc_oof": -0.0007,
+          "paired_2t_lift_hi_minus_lo": -0.0201,
+          "paired_2t_p_value": 0.791141,
+          "dom_effect_dir": -0.0172,
+          "mt4_effect_dir": 0.003,
+          "cross_market_direction_consistent": false,
+          "cross_market_note": "mt4_direction_opposite",
+          "pass": false
+        },
+        "admitted_to_v61": false,
+        "decision": "REJECT"
+      },
+      "sensitivity_chang_top10pct_dual_track": {
+        "formula_name": "ma_scurve_vs_rolloff_score",
+        "cn_name": "邻线圆弧加速vs厂形空转扣抵度",
+        "n_dom_valid": 1534,
+        "n_mt4_valid": 285,
+        "gate_f1": {
+          "pure_ohlc": true,
+          "causal_max_abs_diff": 0.0,
+          "mirror_max_abs_diff": 2.9254376698872875e-14,
+          "scale_max_abs_diff": 5.495603971894525e-15,
+          "pass": true
+        },
+        "gate_f2": {
+          "max_abs_spearman": 0.2931,
+          "most_correlated_18d_feature": "pullback_speed_asym",
+          "vif": 1.4735,
+          "r2_on_18d": 0.3213,
+          "pass": true
+        },
+        "gate_f3": {
+          "auc_18d_oof": 0.4875,
+          "auc_19d_oof": 0.4958,
+          "delta_auc_oof": 0.0083,
+          "paired_2t_lift_hi_minus_lo": -0.1136,
+          "paired_2t_p_value": 0.241023,
+          "dom_effect_dir": -0.0324,
+          "mt4_effect_dir": 0.0842,
+          "cross_market_direction_consistent": false,
+          "cross_market_note": "mt4_direction_opposite",
+          "pass": false
+        },
+        "admitted_to_v61": false,
+        "decision": "REJECT"
+      },
+      "short_5m10m_lowcost6_chang_top15pct": {
+        "formula_name": "ma_scurve_vs_rolloff_score",
+        "cn_name": "邻线圆弧加速vs厂形空转扣抵度",
+        "n_dom_valid": 3162,
+        "n_mt4_valid": 427,
+        "gate_f1": {
+          "pure_ohlc": true,
+          "causal_max_abs_diff": 0.0,
+          "mirror_max_abs_diff": 2.9254376698872875e-14,
+          "scale_max_abs_diff": 5.495603971894525e-15,
+          "pass": true
+        },
+        "gate_f2": {
+          "max_abs_spearman": 0.2255,
+          "most_correlated_18d_feature": "pullback_speed_asym",
+          "vif": 1.3196,
+          "r2_on_18d": 0.2422,
+          "pass": true
+        },
+        "gate_f3": {
+          "auc_18d_oof": 0.5042,
+          "auc_19d_oof": 0.5059,
+          "delta_auc_oof": 0.0017,
+          "paired_2t_lift_hi_minus_lo": 0.0827,
+          "paired_2t_p_value": 0.13589,
+          "dom_effect_dir": 0.008,
+          "mt4_effect_dir": 0.003,
+          "cross_market_direction_consistent": true,
+          "cross_market_note": "mt4_direction_matched",
+          "pass": false
+        },
+        "admitted_to_v61": false,
+        "decision": "REJECT"
+      },
+      "global_all15_c01_dual_track": {
+        "formula_name": "ma_scurve_vs_rolloff_score",
+        "cn_name": "邻线圆弧加速vs厂形空转扣抵度",
+        "n_dom_valid": 15332,
+        "n_mt4_valid": 2845,
+        "gate_f1": {
+          "pure_ohlc": true,
+          "causal_max_abs_diff": 0.0,
+          "mirror_max_abs_diff": 2.9254376698872875e-14,
+          "scale_max_abs_diff": 5.495603971894525e-15,
+          "pass": true
+        },
+        "gate_f2": {
+          "max_abs_spearman": 0.4468,
+          "most_correlated_18d_feature": "f_curv_norm",
+          "vif": 2.4301,
+          "r2_on_18d": 0.5885,
+          "pass": true
+        },
+        "gate_f3": {
+          "auc_18d_oof": 0.5717,
+          "auc_19d_oof": 0.5724,
+          "delta_auc_oof": 0.0007,
+          "paired_2t_lift_hi_minus_lo": -0.0614,
+          "paired_2t_p_value": 0.025307,
+          "dom_effect_dir": -0.0629,
+          "mt4_effect_dir": -0.0618,
+          "cross_market_direction_consistent": true,
+          "cross_market_note": "mt4_direction_matched",
+          "pass": true
+        },
+        "admitted_to_v61": true,
+        "decision": "ADMIT_TO_V61"
+      }
+    },
+    "sub_mid_ma_phase_coupling": {
+      "primary_chang_top15pct_dual_track": {
+        "formula_name": "sub_mid_ma_phase_coupling",
+        "cn_name": "小线本线邻线动态相位与消化度",
+        "n_dom_valid": 2300,
+        "n_mt4_valid": 427,
+        "gate_f1": {
+          "pure_ohlc": true,
+          "causal_max_abs_diff": 0.0,
+          "mirror_max_abs_diff": 9.059419880941277e-14,
+          "scale_max_abs_diff": 1.0824674490095276e-14,
+          "pass": true
+        },
+        "gate_f2": {
+          "max_abs_spearman": 0.5064,
+          "most_correlated_18d_feature": "f_slope_norm",
+          "vif": 2.0171,
+          "r2_on_18d": 0.5042,
+          "pass": true
+        },
+        "gate_f3": {
+          "auc_18d_oof": 0.5004,
+          "auc_19d_oof": 0.5004,
+          "delta_auc_oof": -0.0,
+          "paired_2t_lift_hi_minus_lo": 0.0162,
+          "paired_2t_p_value": 0.830986,
+          "dom_effect_dir": -0.0151,
+          "mt4_effect_dir": 0.113,
+          "cross_market_direction_consistent": false,
+          "cross_market_note": "mt4_direction_opposite",
+          "pass": false
+        },
+        "admitted_to_v61": false,
+        "decision": "REJECT"
+      },
+      "sensitivity_chang_top10pct_dual_track": {
+        "formula_name": "sub_mid_ma_phase_coupling",
+        "cn_name": "小线本线邻线动态相位与消化度",
+        "n_dom_valid": 1534,
+        "n_mt4_valid": 285,
+        "gate_f1": {
+          "pure_ohlc": true,
+          "causal_max_abs_diff": 0.0,
+          "mirror_max_abs_diff": 9.059419880941277e-14,
+          "scale_max_abs_diff": 1.0824674490095276e-14,
+          "pass": true
+        },
+        "gate_f2": {
+          "max_abs_spearman": 0.5092,
+          "most_correlated_18d_feature": "f_slope_norm",
+          "vif": 2.0453,
+          "r2_on_18d": 0.5111,
+          "pass": true
+        },
+        "gate_f3": {
+          "auc_18d_oof": 0.4875,
+          "auc_19d_oof": 0.4899,
+          "delta_auc_oof": 0.0024,
+          "paired_2t_lift_hi_minus_lo": -0.0225,
+          "paired_2t_p_value": 0.815981,
+          "dom_effect_dir": -0.0335,
+          "mt4_effect_dir": 0.2478,
+          "cross_market_direction_consistent": false,
+          "cross_market_note": "mt4_direction_opposite",
+          "pass": false
+        },
+        "admitted_to_v61": false,
+        "decision": "REJECT"
+      },
+      "short_5m10m_lowcost6_chang_top15pct": {
+        "formula_name": "sub_mid_ma_phase_coupling",
+        "cn_name": "小线本线邻线动态相位与消化度",
+        "n_dom_valid": 3162,
+        "n_mt4_valid": 427,
+        "gate_f1": {
+          "pure_ohlc": true,
+          "causal_max_abs_diff": 0.0,
+          "mirror_max_abs_diff": 9.059419880941277e-14,
+          "scale_max_abs_diff": 1.0824674490095276e-14,
+          "pass": true
+        },
+        "gate_f2": {
+          "max_abs_spearman": 0.4452,
+          "most_correlated_18d_feature": "f_slope_norm",
+          "vif": 1.7547,
+          "r2_on_18d": 0.4301,
+          "pass": true
+        },
+        "gate_f3": {
+          "auc_18d_oof": 0.5042,
+          "auc_19d_oof": 0.4982,
+          "delta_auc_oof": -0.0059,
+          "paired_2t_lift_hi_minus_lo": 0.0433,
+          "paired_2t_p_value": 0.434782,
+          "dom_effect_dir": 0.0021,
+          "mt4_effect_dir": 0.113,
+          "cross_market_direction_consistent": true,
+          "cross_market_note": "mt4_direction_matched",
+          "pass": false
+        },
+        "admitted_to_v61": false,
+        "decision": "REJECT"
+      },
+      "global_all15_c01_dual_track": {
+        "formula_name": "sub_mid_ma_phase_coupling",
+        "cn_name": "小线本线邻线动态相位与消化度",
+        "n_dom_valid": 15332,
+        "n_mt4_valid": 2845,
+        "gate_f1": {
+          "pure_ohlc": true,
+          "causal_max_abs_diff": 0.0,
+          "mirror_max_abs_diff": 9.059419880941277e-14,
+          "scale_max_abs_diff": 1.0824674490095276e-14,
+          "pass": true
+        },
+        "gate_f2": {
+          "max_abs_spearman": 0.5553,
+          "most_correlated_18d_feature": "f_slope_norm",
+          "vif": 1.8278,
+          "r2_on_18d": 0.4529,
+          "pass": true
+        },
+        "gate_f3": {
+          "auc_18d_oof": 0.5717,
+          "auc_19d_oof": 0.5736,
+          "delta_auc_oof": 0.0019,
+          "paired_2t_lift_hi_minus_lo": -0.0163,
+          "paired_2t_p_value": 0.553101,
+          "dom_effect_dir": -0.0923,
+          "mt4_effect_dir": -0.0605,
+          "cross_market_direction_consistent": true,
+          "cross_market_note": "mt4_direction_matched",
+          "pass": false
+        },
+        "admitted_to_v61": false,
+        "decision": "REJECT"
+      }
+    }
+  },
+  "ledger_entries_recorded": [
+    {
+      "timestamp": "2026-12-08T19:53:42Z",
+      "source_run": "2026-12-08_chang_dynamic_2probes_3gate",
+      "seed_ids": [
+        "triage_family:bad_ma_chang_shape_catchup_zone(42_aligned)"
+      ],
+      "formula_name": "ma_scurve_vs_rolloff_score",
+      "cn_name": "邻线圆弧加速vs厂形空转扣抵度",
+      "f1_pass": true,
+      "f2_pass": true,
+      "f2_max_rho": 0.3089,
+      "f2_vif": 1.4903,
+      "f3_pass": false,
+      "f3_dom_contract_delta_auc": -0.0007,
+      "f3_dom_effect_dir": -0.0172,
+      "f3_mt4_effect_dir": 0.003,
+      "f3_cross_market_consistent": false,
+      "verdict": "REJECT",
+      "cumulative_trials": 5,
+      "core_feature_dim": 18
+    },
+    {
+      "timestamp": "2026-12-08T19:53:43Z",
+      "source_run": "2026-12-08_chang_dynamic_2probes_3gate",
+      "seed_ids": [
+        "triage_family:bad_ma_chang_shape_catchup_zone(42_aligned)"
+      ],
+      "formula_name": "sub_mid_ma_phase_coupling",
+      "cn_name": "小线本线邻线动态相位与消化度",
+      "f1_pass": true,
+      "f2_pass": true,
+      "f2_max_rho": 0.5064,
+      "f2_vif": 2.0171,
+      "f3_pass": false,
+      "f3_dom_contract_delta_auc": -0.0,
+      "f3_dom_effect_dir": -0.0151,
+      "f3_mt4_effect_dir": 0.113,
+      "f3_cross_market_consistent": false,
+      "verdict": "REJECT",
+      "cumulative_trials": 6,
+      "core_feature_dim": 18
+    }
+  ],
+  "ledger_summary_after": {
+    "ledger_path": "/Users/zpjing/Downloads/ProjectAI/S_Research/runs/evolution_ledger.jsonl",
+    "cumulative_trials": 6,
+    "n_passed": 0,
+    "n_rejected": 6,
+    "core_feature_dim": 18
+  },
+  "sp2701_3tf_isomorphic_timeline_readonly": [
+    {
+      "stage": "第1阶 (150分钟等效窗 · 过早小厂形)",
+      "timeframe": "s30m",
+      "annotated_ma": "MA5",
+      "fms_ladder": "5-10-20",
+      "requested_end_dt": "2026-12-03 22:30",
+      "matched_last_bar_open_dt": "2026-12-03 22:30",
+      "n_causal_bars": 709,
+      "f1_scurve_vs_rolloff": -0.0352,
+      "f2_sub_mid_phase_coupling": 0.8272,
+      "z_fm_gap": 0.351,
+      "z_fan_order": 1.889,
+      "z_k_trigger": -0.351,
+      "z_htf2_river": -0.139,
+      "z_cum_excursion": 1.156
+    },
+    {
+      "stage": "第1阶 (150分钟等效窗 · 过早小厂形)",
+      "timeframe": "15m",
+      "annotated_ma": "MA10",
+      "fms_ladder": "10-20-35",
+      "requested_end_dt": "2026-12-04 09:15",
+      "matched_last_bar_open_dt": "2026-12-04 09:15",
+      "n_causal_bars": 718,
+      "f1_scurve_vs_rolloff": -0.6703,
+      "f2_sub_mid_phase_coupling": -0.1548,
+      "z_fm_gap": 0.844,
+      "z_fan_order": 3.029,
+      "z_k_trigger": -3.343,
+      "z_htf2_river": -0.668,
+      "z_cum_excursion": 1.211
+    },
+    {
+      "stage": "第2阶 (300分钟等效窗 · 中途连环厂形)",
+      "timeframe": "s60m",
+      "annotated_ma": "MA5",
+      "fms_ladder": "5-10-20",
+      "requested_end_dt": "2026-12-04 14:15",
+      "matched_last_bar_open_dt": "2026-12-04 13:45",
+      "n_causal_bars": 418,
+      "f1_scurve_vs_rolloff": 0.2504,
+      "f2_sub_mid_phase_coupling": 1.3635,
+      "z_fm_gap": 0.332,
+      "z_fan_order": 1.737,
+      "z_k_trigger": -1.255,
+      "z_htf2_river": -0.102,
+      "z_cum_excursion": -0.168
+    },
+    {
+      "stage": "第2阶 (300分钟等效窗 · 中途连环厂形)",
+      "timeframe": "s30m",
+      "annotated_ma": "MA10",
+      "fms_ladder": "10-20-35",
+      "requested_end_dt": "2026-12-04 14:15",
+      "matched_last_bar_open_dt": "2026-12-04 14:15",
+      "n_causal_bars": 716,
+      "f1_scurve_vs_rolloff": 0.1915,
+      "f2_sub_mid_phase_coupling": 0.7219,
+      "z_fm_gap": 2.95,
+      "z_fan_order": 2.069,
+      "z_k_trigger": -1.426,
+      "z_htf2_river": -0.222,
+      "z_cum_excursion": 0.234
+    },
+    {
+      "stage": "第2阶 (300分钟等效窗 · 中途连环厂形)",
+      "timeframe": "15m",
+      "annotated_ma": "MA20",
+      "fms_ladder": "20-35-50",
+      "requested_end_dt": "2026-12-04 21:00",
+      "matched_last_bar_open_dt": "2026-12-04 21:00",
+      "n_causal_bars": 732,
+      "f1_scurve_vs_rolloff": 0.004,
+      "f2_sub_mid_phase_coupling": 0.9083,
+      "z_fm_gap": 1.417,
+      "z_fan_order": 2.128,
+      "z_k_trigger": -2.127,
+      "z_htf2_river": -0.392,
+      "z_cum_excursion": 0.303
+    },
+    {
+      "stage": "第3阶 (525~600分钟等效窗 · 追平消化后流畅下跌起点)",
+      "timeframe": "s30m",
+      "annotated_ma": "MA20",
+      "fms_ladder": "20-35-50",
+      "requested_end_dt": "2026-12-07 10:45",
+      "matched_last_bar_open_dt": "2026-12-07 10:45",
+      "n_causal_bars": 725,
+      "f1_scurve_vs_rolloff": -0.3582,
+      "f2_sub_mid_phase_coupling": -0.0452,
+      "z_fm_gap": 4.293,
+      "z_fan_order": 1.002,
+      "z_k_trigger": -0.621,
+      "z_htf2_river": -0.268,
+      "z_cum_excursion": 0.085
+    },
+    {
+      "stage": "第3阶 (525~600分钟等效窗 · 追平消化后流畅下跌起点)",
+      "timeframe": "15m",
+      "annotated_ma": "MA35",
+      "fms_ladder": "35-50-60",
+      "requested_end_dt": "2026-12-07 13:45",
+      "matched_last_bar_open_dt": "2026-12-07 13:45",
+      "n_causal_bars": 750,
+      "f1_scurve_vs_rolloff": -0.095,
+      "f2_sub_mid_phase_coupling": 0.1183,
+      "z_fm_gap": 0.405,
+      "z_fan_order": 1.089,
+      "z_k_trigger": -0.438,
+      "z_htf2_river": -0.166,
+      "z_cum_excursion": 0.445
+    },
+    {
+      "stage": "第3阶 (525~600分钟等效窗 · 追平消化后流畅下跌起点)",
+      "timeframe": "s60m",
+      "annotated_ma": "MA10",
+      "fms_ladder": "10-20-35",
+      "requested_end_dt": "2026-12-07 14:15",
+      "matched_last_bar_open_dt": "2026-12-07 13:45",
+      "n_causal_bars": 425,
+      "f1_scurve_vs_rolloff": 0.1241,
+      "f2_sub_mid_phase_coupling": 0.1524,
+      "z_fm_gap": 2.261,
+      "z_fan_order": 1.302,
+      "z_k_trigger": 0.326,
+      "z_htf2_river": -0.114,
+      "z_cum_excursion": 0.024
+    }
+  ]
+}

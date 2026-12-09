@@ -6671,6 +6671,72 @@ class TestSelfLearnerV56Final(unittest.TestCase):
             [(a.wave_cluster_id, a.is_cluster_primary, a.dedup_reason) for a in assign_causal_wave_clusters(mirrored)],
         )
 
+    def test_64_independent_sleeve_daily_mtm_synthesis(self) -> None:
+        """Exact daily MTM synthesis of independent sleeves: single-sleeve identity + anti-correlated DD cancellation."""
+        from quant_lib.self_learner.exit_learner import Phase2TradeSimulation
+        from quant_lib.self_learner.portfolio_sim import (
+            CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            run_portfolio_simulation,
+            synthesize_independent_sleeves,
+        )
+
+        def _mk_s(sym: str, sec: str, day_in: int, day_out: int, r1: float, r2: float | None = None) -> Phase2TradeSimulation:
+            t_in = _wts(2024, 6, day_in, 10, 0)
+            t_out = _wts(2024, 6, day_out, 14, 0)
+            r2v = (r1 - 0.05) if r2 is None else r2
+            return Phase2TradeSimulation(
+                symbol=sym, sector=sec, fold_val_year=2024, entry_idx=0, exit_idx=2,
+                decision_close_ts=t_in - 3600, entry_ts=t_in, actual_exit_ts=t_out, direction=1,
+                entry_price=100.0, exit_price=101.0, sigma_log_entry=0.02, initial_risk_sigma=0.75,
+                bars_held=2, exit_code=1 if r1 > 0 else -1, exit_reason="tp_hit" if r1 > 0 else "sl_initial",
+                ratchet_tightened=False, final_active_sl_r=-1.0, stop_path_r=(-1.0,),
+                bar_close_mtm_r=((t_out, r1),), gross_sigma=r1 * 0.75, net_1t_sigma=r1 * 0.75,
+                net_2t_sigma=r2v * 0.75, gross_r=r1, net_1t_r=r1, net_2t_r=r2v,
+                mfe_r=max(0.0, r1), mae_r=max(0.0, -r1), stop_overshoot_r=0.0,
+                entry_edge_score=0.9, timeframe="60m", ma_fms=(10, 20, 35), initial_stop_ticks=15.0,
+            )
+
+        # Sleeve A: +2R on day 3, -1R on day 5, +2R on day 10
+        sl_a = [_mk_s("SHFE.rb", "Ferrous", 3, 3, 2.0), _mk_s("SHFE.rb", "Ferrous", 5, 5, -1.0), _mk_s("DCE.m", "Oils_Agri", 10, 10, 2.0)]
+        # Sleeve B: exact mirror on days 3 and 5 (-2R / +1R) + +2R on day 12 (tests exact daily cancellation!)
+        sl_b = [_mk_s("DCE.p", "Oils_Agri", 3, 3, -2.0), _mk_s("DCE.p", "Oils_Agri", 5, 5, 1.0), _mk_s("SHFE.cu", "Nonferrous", 12, 12, 2.0)]
+
+        rep_a = run_portfolio_simulation(
+            sl_a, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20",
+            universe_symbols=("SHFE.rb", "DCE.m", "DCE.p", "SHFE.cu"),
+            include_accepted_ledger=True, include_daily_series=True,
+        )
+        rep_b = run_portfolio_simulation(
+            sl_b, config=CONSTRAINED_PORTFOLIO_RISK_CONFIG,
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20",
+            universe_symbols=("SHFE.rb", "DCE.m", "DCE.p", "SHFE.cu"),
+            include_accepted_ledger=True, include_daily_series=True,
+        )
+
+        # 1) Single-sleeve weight 1.0 MUST reproduce run_portfolio_simulation to machine precision!
+        syn_a = synthesize_independent_sleeves(
+            [("A", rep_a, 1.0)],
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20",
+            universe_symbols=("SHFE.rb", "DCE.m", "DCE.p", "SHFE.cu"),
+        )
+        self.assertAlmostEqual(syn_a["account_metrics_7"]["final_equity_mult"], rep_a["account_metrics_7"]["final_equity_mult"], places=10)
+        self.assertAlmostEqual(syn_a["account_metrics_7"]["max_dd_hwm_pct"], rep_a["account_metrics_7"]["max_dd_hwm_pct"], places=10)
+        self.assertAlmostEqual(syn_a["constitution_metrics_7"]["total_weighted_net_1t_r"], rep_a["constitution_metrics_7"]["total_weighted_net_1t_r"], places=10)
+        self.assertAlmostEqual(syn_a["constitution_metrics_7"]["winsorized_top5pct_trades_net_1t_r"], rep_a["constitution_metrics_7"]["winsorized_top5pct_trades_net_1t_r"], places=10)
+        self.assertEqual(syn_a["account_metrics_7"]["longest_dd_days"], rep_a["account_metrics_7"]["longest_dd_days"])
+
+        # 2) 50/50 synthesis of A + B cancels days 3 & 5 completely -> 0.0% MaxDD!
+        syn_ab = synthesize_independent_sleeves(
+            [("A", rep_a, 0.5), ("B", rep_b, 0.5)],
+            eval_start_date="2024-06-01", eval_end_date="2024-06-20",
+            universe_symbols=("SHFE.rb", "DCE.m", "DCE.p", "SHFE.cu"),
+        )
+        self.assertLess(syn_ab["account_metrics_7"]["max_dd_hwm_pct"], 1e-6)
+        self.assertLessEqual(syn_ab["risk_bounds"]["max_theoretical_same_symbol_units"], 1.0 + 1e-9)
+        self.assertAlmostEqual(syn_ab["constitution_metrics_7"]["total_weighted_net_1t_r"], 2.0, places=9)
+        self.assertLess(syn_ab["pairwise_orthogonality"]["A__vs__B"]["daily_return_pearson_corr"], -0.5)
+
 
 if __name__ == "__main__":
     unittest.main()

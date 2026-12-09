@@ -247,9 +247,9 @@ def evaluate_11_fsms_on_window(
         fsm_10_steady = bool(d10.get("strict_silky_orbit") or int(d10.get("state_code", 0)) in (1, 2))
         fsm_10_climax_warn = bool(d10.get("climax_onset") or d10.get("shock_flag"))
 
-        # 11. Turtle soup / spoon reversal guard
-        ts_lbl = str(classify_ts_v4_same_tf(ts4_ctx, "spoon", j, s_i))
-        fsm_11_veto = bool(ts_lbl not in ("Neutral_Allow", "Allow", ""))
+        # 11. Turtle soup / spoon reversal guard (canonical mode `F1_SingleSpoon_Corridor`, strict `_Ban` labels only)
+        ts_lbl = str(classify_ts_v4_same_tf(ts4_ctx, "F1_SingleSpoon_Corridor", j, s_i))
+        fsm_11_veto = bool(ts_lbl.endswith("_Ban"))
 
         any_struct_entry = bool(
             fsm_01_pos or fsm_02_pos or fsm_03_pos or fsm_04_pos or fsm_06_pos or fsm_07_pos or fsm_09_breakout

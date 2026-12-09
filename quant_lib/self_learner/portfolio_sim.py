@@ -295,6 +295,7 @@ def run_portfolio_simulation(
     universe_symbols: Sequence[str] = ARCHIVE_CORE_28,
     allow_probe_symbols: bool = False,
     include_accepted_ledger: bool = False,
+    include_daily_series: bool = False,
 ) -> dict[str, Any]:
     """Simulate deterministic calendar-timeline portfolio execution & compute 7+7 account/Constitution metrics."""
     def _u_sym(t_obj: Phase2TradeSimulation) -> str:
@@ -735,36 +736,56 @@ def run_portfolio_simulation(
         trade_day_r_deltas.append(deltas)
 
     trade_dollar_1r = np.zeros(len(accepted), dtype=np.float64)
+    trade_dollar_1r_2t = np.zeros(len(accepted), dtype=np.float64)
     day_active_deltas: dict[int, list[tuple[int, float]]] = defaultdict(list)
     for t_i, dmap in enumerate(trade_day_r_deltas):
         for di, dr in dmap.items():
             day_active_deltas[di].append((t_i, dr))
 
     equity_curve = np.ones(n_days, dtype=np.float64)
+    equity_curve_2t = np.ones(n_days, dtype=np.float64)
     closed_equity_curve = np.ones(n_days, dtype=np.float64)
     daily_rets = np.zeros(n_days, dtype=np.float64)
+    daily_rets_2t = np.zeros(n_days, dtype=np.float64)
+    closed_daily_rets = np.zeros(n_days, dtype=np.float64)
     daily_r_additive = np.zeros(n_days, dtype=np.float64)
+    daily_r_additive_2t = np.zeros(n_days, dtype=np.float64)
     eq_prev = 1.0
+    eq_2t_prev = 1.0
     eq_closed_prev = 1.0
     for di in range(n_days):
         for t_i in entries_on_day.get(di, []):
             trade_dollar_1r[t_i] = accepted[t_i].risk_units * float(config.risk_per_unit_pct) * max(eq_prev, 1e-6)
+            trade_dollar_1r_2t[t_i] = accepted[t_i].risk_units * float(config.risk_per_unit_pct) * max(eq_2t_prev, 1e-6)
         pnl_day = 0.0
+        pnl_day_2t = 0.0
         r_add_day = 0.0
+        r_add_day_2t = 0.0
         for t_i, dr in day_active_deltas.get(di, []):
             pnl_day += trade_dollar_1r[t_i] * dr
+            pnl_day_2t += trade_dollar_1r_2t[t_i] * dr
             r_add_day += accepted[t_i].risk_units * dr
+            r_add_day_2t += accepted[t_i].risk_units * dr
         pnl_closed_day = 0.0
         for t_i, settled_r in exits_on_day.get(di, []):
             pnl_closed_day += trade_dollar_1r[t_i] * settled_r
+            extra_2t_r = float(accepted[t_i].sim.net_2t_r) - float(accepted[t_i].sim.net_1t_r)
+            pnl_day_2t += trade_dollar_1r_2t[t_i] * extra_2t_r
+            r_add_day_2t += accepted[t_i].risk_units * extra_2t_r
 
         eq_now = max(1e-8, eq_prev + pnl_day)
+        eq_2t_now = max(1e-8, eq_2t_prev + pnl_day_2t)
         eq_closed_now = max(1e-8, eq_closed_prev + pnl_closed_day)
         equity_curve[di] = eq_now
+        equity_curve_2t[di] = eq_2t_now
         closed_equity_curve[di] = eq_closed_now
         daily_rets[di] = (eq_now - eq_prev) / max(eq_prev, 1e-8)
+        daily_rets_2t[di] = (eq_2t_now - eq_2t_prev) / max(eq_2t_prev, 1e-8)
+        closed_daily_rets[di] = (eq_closed_now - eq_closed_prev) / max(eq_closed_prev, 1e-8)
         daily_r_additive[di] = r_add_day
+        daily_r_additive_2t[di] = r_add_day_2t
         eq_prev = eq_now
+        eq_2t_prev = eq_2t_now
         eq_closed_prev = eq_closed_now
 
     # 8) Compute v5.9.2 Account Metrics (Dual Drawdown HWM vs Closed, Ulcer Index, & Orthogonal Active-Day Sortino C-09)
@@ -1152,8 +1173,18 @@ def run_portfolio_simulation(
         out_rep["_accepted_ledger"] = [
             {
                 "key": f"{_u_sym(a.sim)}|{int(a.sim.decision_close_ts)}|{int(a.sim.direction)}",
+                "symbol": _u_sym(a.sim),
+                "sector": str(a.sim.sector),
                 "wave_cluster_id": int(a.wave_cluster_id),
                 "timeframe": str(getattr(a.sim, "timeframe", "")),
+                "entry_trading_day": str(a.entry_trading_day),
+                "exit_trading_day": str(a.exit_trading_day),
+                "decision_close_ts": int(a.sim.decision_close_ts),
+                "entry_ts": int(a.sim.entry_ts),
+                "actual_exit_ts": int(a.sim.actual_exit_ts),
+                "exit_code": int(a.sim.exit_code),
+                "exit_reason": str(a.sim.exit_reason),
+                "stop_overshoot_r": float(a.sim.stop_overshoot_r),
                 "risk_units": float(a.risk_units),
                 "net_1t_r": float(a.sim.net_1t_r),
                 "net_2t_r": float(a.sim.net_2t_r),
@@ -1162,6 +1193,19 @@ def run_portfolio_simulation(
             }
             for a in accepted
         ]
+    if include_daily_series:
+        out_rep["_daily_series"] = {
+            "cal_days": list(cal_days),
+            "daily_rets": [float(x) for x in daily_rets.tolist()],
+            "daily_rets_2t": [float(x) for x in daily_rets_2t.tolist()],
+            "closed_daily_rets": [float(x) for x in closed_daily_rets.tolist()],
+            "daily_r_additive": [float(x) for x in daily_r_additive.tolist()],
+            "daily_r_additive_2t": [float(x) for x in daily_r_additive_2t.tolist()],
+            "day_has_exposure": [bool(x) for x in day_has_exposure.tolist()],
+            "equity_curve": [float(x) for x in equity_curve.tolist()],
+            "equity_curve_2t": [float(x) for x in equity_curve_2t.tolist()],
+            "closed_equity_curve": [float(x) for x in closed_equity_curve.tolist()],
+        }
     return out_rep
 
 
@@ -1755,4 +1799,372 @@ def evaluate_multi_level_occam_ladder(
         "occam_selected_winner_arm": winner_arm,
         "verdict_reason": verdict_reason,
         "ladder_steps": ladder_steps,
+    }
+
+
+def synthesize_independent_sleeves(
+    sleeves: Sequence[tuple[str, Mapping[str, Any], float]],
+    *,
+    eval_start_date: str,
+    eval_end_date: str,
+    universe_symbols: Sequence[str],
+    trading_days_per_year: float = 244.0,
+    allow_unnormalized_weights: bool = False,
+) -> dict[str, Any]:
+    """Exact daily mark-to-market synthesis of independent capital sleeves (zero slot-stealing, `KF-20`).
+
+    Each sleeve report MUST be generated by `run_portfolio_simulation(..., include_accepted_ledger=True,
+    include_daily_series=True)`. When `sum(weights) == 1.0`, every individual sleeve's `<= 1.0u` same-symbol
+    cap and `<= 5.0u` unprotected cap mathematically guarantee whole-account caps `<= 1.0u` / `<= 5.0u`.
+    """
+    if not sleeves:
+        raise ValueError("synthesize_independent_sleeves requires at least one sleeve")
+    w_sum = float(sum(float(w) for _, _, w in sleeves))
+    if any(float(w) <= 0.0 for _, _, w in sleeves):
+        raise ValueError("All sleeve weights must be strictly positive")
+    if not allow_unnormalized_weights and abs(w_sum - 1.0) > 1e-9:
+        raise ValueError(f"Sleeve weights must sum to 1.0 (got {w_sum:.9f})")
+
+    cal_set: set[str] = set()
+    for s_name, s_rep, _ in sleeves:
+        if "_daily_series" not in s_rep or "_accepted_ledger" not in s_rep:
+            raise ValueError(
+                f"Sleeve '{s_name}' missing '_daily_series' or '_accepted_ledger'; "
+                "run_portfolio_simulation must be called with include_accepted_ledger=True, include_daily_series=True."
+            )
+        for ds in s_rep["_daily_series"]["cal_days"]:
+            if eval_start_date <= ds <= eval_end_date:
+                cal_set.add(ds)
+    cal_days = sorted(cal_set)
+    day_to_idx = {d: i for i, d in enumerate(cal_days)}
+    n_days = len(cal_days)
+
+    port_daily_rets = np.zeros(n_days, dtype=np.float64)
+    port_daily_rets_2t = np.zeros(n_days, dtype=np.float64)
+    port_closed_rets = np.zeros(n_days, dtype=np.float64)
+    port_daily_r_add = np.zeros(n_days, dtype=np.float64)
+    port_daily_r_add_2t = np.zeros(n_days, dtype=np.float64)
+    port_has_exp = np.zeros(n_days, dtype=bool)
+    subacct_eq = np.zeros(n_days, dtype=np.float64)
+
+    aligned_rets_by_sleeve: dict[str, np.ndarray] = {}
+    trade_keys_by_sleeve: dict[str, set[str]] = {}
+    combined_trades: list[dict[str, Any]] = []
+    max_theoretical_same_symbol_u = 0.0
+    max_theoretical_unprot_u = 0.0
+
+    for s_name, s_rep, w_raw in sleeves:
+        w = float(w_raw)
+        ds_obj = s_rep["_daily_series"]
+        s_days = ds_obj["cal_days"]
+        s_r1 = np.zeros(n_days, dtype=np.float64)
+        s_r2 = np.zeros(n_days, dtype=np.float64)
+        s_rc = np.zeros(n_days, dtype=np.float64)
+        s_ra1 = np.zeros(n_days, dtype=np.float64)
+        s_ra2 = np.zeros(n_days, dtype=np.float64)
+        s_exp = np.zeros(n_days, dtype=bool)
+        s_eq_aligned = np.ones(n_days, dtype=np.float64)
+
+        day_map_eq: dict[int, float] = {}
+        for j_s, d_str in enumerate(s_days):
+            di = day_to_idx.get(d_str)
+            if di is None:
+                continue
+            s_r1[di] = float(ds_obj["daily_rets"][j_s])
+            s_r2[di] = float(ds_obj["daily_rets_2t"][j_s])
+            s_rc[di] = float(ds_obj["closed_daily_rets"][j_s])
+            s_ra1[di] = float(ds_obj["daily_r_additive"][j_s])
+            s_ra2[di] = float(ds_obj["daily_r_additive_2t"][j_s])
+            s_exp[di] = bool(ds_obj["day_has_exposure"][j_s])
+            day_map_eq[di] = float(ds_obj["equity_curve"][j_s])
+
+        last_eq = 1.0
+        for di in range(n_days):
+            if di in day_map_eq:
+                last_eq = day_map_eq[di]
+            s_eq_aligned[di] = last_eq
+
+        port_daily_rets += w * s_r1
+        port_daily_rets_2t += w * s_r2
+        port_closed_rets += w * s_rc
+        port_daily_r_add += w * s_ra1
+        port_daily_r_add_2t += w * s_ra2
+        port_has_exp |= s_exp
+        subacct_eq += w * s_eq_aligned
+        aligned_rets_by_sleeve[s_name] = s_r1
+
+        ec = s_rep.get("execution_counts", {})
+        max_theoretical_same_symbol_u += w * float(ec.get("peak_same_symbol_concurrent_units", 0.0))
+        max_theoretical_unprot_u += w * float(ec.get("peak_concurrent_unprotected_units", 0.0))
+
+        tkeys: set[str] = set()
+        for row in s_rep["_accepted_ledger"]:
+            tkeys.add(str(row["key"]))
+            eff_u = w * float(row["risk_units"])
+            combined_trades.append(
+                {
+                    "sleeve": s_name,
+                    "weight": w,
+                    "key": str(row["key"]),
+                    "symbol": normalize_underlying_symbol(str(row.get("symbol") or row["key"].split("|")[0])),
+                    "timeframe": str(row.get("timeframe", "")),
+                    "entry_trading_day": str(row.get("entry_trading_day", "")),
+                    "exit_trading_day": str(row.get("exit_trading_day", "")),
+                    "exit_code": int(row.get("exit_code", 0)),
+                    "exit_reason": str(row.get("exit_reason", "")),
+                    "stop_overshoot_r": float(row.get("stop_overshoot_r", 0.0)),
+                    "eff_risk_units": eff_u,
+                    "net_1t_r": float(row["net_1t_r"]),
+                    "net_2t_r": float(row["net_2t_r"]),
+                    "eff_weighted_net_1t_r": eff_u * float(row["net_1t_r"]),
+                    "eff_weighted_net_2t_r": eff_u * float(row["net_2t_r"]),
+                }
+            )
+        trade_keys_by_sleeve[s_name] = tkeys
+
+    equity_curve = np.cumprod(np.maximum(1e-8, 1.0 + port_daily_rets)) if n_days > 0 else np.ones(0, dtype=np.float64)
+    equity_curve_2t = np.cumprod(np.maximum(1e-8, 1.0 + port_daily_rets_2t)) if n_days > 0 else np.ones(0, dtype=np.float64)
+    closed_equity_curve = np.cumprod(np.maximum(1e-8, 1.0 + port_closed_rets)) if n_days > 0 else np.ones(0, dtype=np.float64)
+
+    d_start_dt = dt.date.fromisoformat(eval_start_date[:10])
+    d_end_dt = dt.date.fromisoformat(eval_end_date[:10])
+    span_years = max((d_end_dt - d_start_dt).days + 1, 1) / 365.25
+
+    def _curve_dd_metrics(eq_arr: np.ndarray) -> tuple[float, float, float, float | None, int]:
+        if eq_arr.size == 0:
+            return 1.0, 0.0, 0.0, None, 0
+        fin = float(eq_arr[-1])
+        cagr_v = float(fin ** (1.0 / span_years) - 1.0)
+        pks = np.maximum.accumulate(np.concatenate([[1.0], eq_arr]))[1:]
+        dds = np.maximum(0.0, (pks - eq_arr) / np.maximum(pks, 1e-12))
+        mdd = float(np.max(dds))
+        cal_v = float(cagr_v / mdd) if mdd > 1e-12 else None
+        ldd = 0
+        hwm_v = 1.0
+        hwm_d = d_start_dt
+        for di_c, ds_c in enumerate(cal_days):
+            cd_c = dt.date.fromisoformat(ds_c)
+            if eq_arr[di_c] >= hwm_v - 1e-12:
+                hwm_v = float(eq_arr[di_c])
+                hwm_d = cd_c
+            else:
+                ldd = max(ldd, (cd_c - hwm_d).days)
+        return fin, cagr_v, mdd, cal_v, ldd
+
+    final_eq, cagr, max_dd_pct, calmar_mar, longest_dd_days = _curve_dd_metrics(equity_curve)
+    final_eq_2t, cagr_2t, max_dd_pct_2t, calmar_mar_2t, longest_dd_days_2t = _curve_dd_metrics(equity_curve_2t)
+    _, _, max_dd_closed_pct, _, _ = _curve_dd_metrics(closed_equity_curve)
+    calmar_closed = float(cagr / max_dd_closed_pct) if max_dd_closed_pct > 1e-12 else None
+    sub_fin, sub_cagr, sub_mdd, sub_calmar, _ = _curve_dd_metrics(subacct_eq)
+
+    peaks_eq = np.maximum.accumulate(np.concatenate([[1.0], equity_curve]))[1:] if n_days > 0 else np.ones(0)
+    dd_pct_series = np.maximum(0.0, (peaks_eq - equity_curve) / np.maximum(peaks_eq, 1e-12)) if n_days > 0 else np.zeros(0)
+    ulcer_index = float(np.sqrt(np.mean(dd_pct_series ** 2))) if n_days > 0 else 0.0
+
+    if n_days >= 2 and float(np.std(port_daily_rets, ddof=1)) > 1e-12:
+        sharpe_ann = float(np.mean(port_daily_rets) / np.std(port_daily_rets, ddof=1) * np.sqrt(trading_days_per_year))
+    else:
+        sharpe_ann = 0.0
+    sortino_diag = compute_active_and_diluted_sortino(
+        port_daily_rets, port_has_exp, trading_days_per_year=float(trading_days_per_year)
+    )
+
+    month_eq_end: dict[str, float] = {}
+    for di_m, ds_m in enumerate(cal_days):
+        month_eq_end[ds_m[:7]] = float(equity_curve[di_m])
+    all_months: list[str] = []
+    ym_cur = dt.date(d_start_dt.year, d_start_dt.month, 1)
+    ym_end = dt.date(d_end_dt.year, d_end_dt.month, 1)
+    while ym_cur <= ym_end:
+        all_months.append(f"{ym_cur.year:04d}-{ym_cur.month:02d}")
+        ym_cur = dt.date(ym_cur.year + 1, 1, 1) if ym_cur.month == 12 else dt.date(ym_cur.year, ym_cur.month + 1, 1)
+    prev_m_eq = 1.0
+    m_vals: list[float] = []
+    for ym in all_months:
+        cur_m_eq = month_eq_end.get(ym, prev_m_eq)
+        m_vals.append((cur_m_eq - prev_m_eq) / max(prev_m_eq, 1e-12))
+        prev_m_eq = cur_m_eq
+    active_m_vals = [v for v in m_vals if abs(v) > 1e-12]
+    monthly_wr_all = float(sum(1 for v in m_vals if v > 0.0) / max(1, len(m_vals)))
+    monthly_wr_active = float(sum(1 for v in active_m_vals if v > 0.0) / max(1, len(active_m_vals))) if active_m_vals else 0.0
+
+    # Combined weighted trade ledger metrics
+    n_tr = len(combined_trades)
+    if n_tr > 0:
+        r1_unw = np.array([t["net_1t_r"] for t in combined_trades], dtype=np.float64)
+        r2_unw = np.array([t["net_2t_r"] for t in combined_trades], dtype=np.float64)
+        eff_u_arr = np.array([t["eff_risk_units"] for t in combined_trades], dtype=np.float64)
+        r1_w = eff_u_arr * r1_unw
+        r2_w = eff_u_arr * r2_unw
+        tot_w_r1 = float(np.sum(r1_w))
+        tot_w_r2 = float(np.sum(r2_w))
+        winz_1t_r = compute_winsorized_top_pct_net_r(r1_unw, weights=eff_u_arr, top_pct=WINSOR_TOP_PCT, cap_r=WINSOR_PHASE1_TP_CAP_R)
+        winz_2t_r = compute_winsorized_top_pct_net_r(r2_unw, weights=eff_u_arr, top_pct=WINSOR_TOP_PCT, cap_r=WINSOR_PHASE1_TP_CAP_R)
+        k_drop = max(1, int(np.ceil(0.05 * n_tr))) if n_tr >= 5 else 0
+        ex_top5_1t_r = float(np.sum(np.sort(r1_w)[:-k_drop])) if k_drop > 0 else tot_w_r1
+        ex_top5_2t_r = float(np.sum(np.sort(r2_w)[:-k_drop])) if k_drop > 0 else tot_w_r2
+        trade_wr_1t = float(np.sum(eff_u_arr[r1_unw > 0.0]) / max(1e-12, float(np.sum(eff_u_arr))))
+        full_stops = [t for t in combined_trades if t["exit_reason"] in ("sl_initial", "sl_gap")]
+        all_stops = [t for t in combined_trades if t["exit_code"] == -1]
+        true_full_stop_rate = float(len(full_stops) / n_tr)
+        mean_overshoot_r = float(np.mean([t["stop_overshoot_r"] for t in all_stops])) if all_stops else 0.0
+    else:
+        tot_w_r1 = tot_w_r2 = winz_1t_r = winz_2t_r = ex_top5_1t_r = ex_top5_2t_r = 0.0
+        trade_wr_1t = true_full_stop_rate = mean_overshoot_r = 0.0
+
+    cum_r_daily = np.cumsum(port_daily_r_add) if n_days > 0 else np.zeros(0)
+    peaks_r = np.maximum.accumulate(np.concatenate([[0.0], cum_r_daily]))[1:] if n_days > 0 else np.zeros(0)
+    max_dd_r = float(np.max(np.maximum(0.0, peaks_r - cum_r_daily))) if n_days > 0 else 0.0
+    mar_r = float((tot_w_r1 / span_years) / max_dd_r) if max_dd_r > 1e-12 else None
+
+    cum_r_daily_2t = np.cumsum(port_daily_r_add_2t) if n_days > 0 else np.zeros(0)
+    peaks_r_2t = np.maximum.accumulate(np.concatenate([[0.0], cum_r_daily_2t]))[1:] if n_days > 0 else np.zeros(0)
+    max_dd_r_2t = float(np.max(np.maximum(0.0, peaks_r_2t - cum_r_daily_2t))) if n_days > 0 else 0.0
+    mar_r_2t = float((tot_w_r2 / span_years) / max_dd_r_2t) if max_dd_r_2t > 1e-12 else None
+
+    all_univ = sorted({normalize_underlying_symbol(s) for s in universe_symbols} | {t["symbol"] for t in combined_trades})
+    by_symbol: dict[str, dict[str, Any]] = {}
+    sym_r1_list: list[float] = []
+    for sym in all_univ:
+        slst = [t for t in combined_trades if t["symbol"] == sym]
+        sr1 = float(sum(t["eff_weighted_net_1t_r"] for t in slst))
+        sr2 = float(sum(t["eff_weighted_net_2t_r"] for t in slst))
+        sym_r1_list.append(sr1)
+        by_symbol[sym] = {
+            "n_sleeve_trades": len(slst),
+            "eff_risk_units_sum": float(sum(t["eff_risk_units"] for t in slst)),
+            "total_weighted_net_1t_r": round(sr1, 4),
+            "total_weighted_net_2t_r": round(sr2, 4),
+        }
+    sym_arr = np.sort(np.asarray(sym_r1_list, dtype=np.float64))
+    median_sym_r1 = float(np.median(sym_arr)) if sym_arr.size > 0 else 0.0
+    ex_top2_sym_r1 = float(np.sum(sym_arr[:-2])) if sym_arr.size > 2 else 0.0
+    n_pos_syms = int(np.sum(sym_arr > 0.0))
+
+    by_tf: dict[str, dict[str, Any]] = {}
+    for tf_k in sorted({t["timeframe"] for t in combined_trades}):
+        tlst = [t for t in combined_trades if t["timeframe"] == tf_k]
+        by_tf[tf_k] = {
+            "n_sleeve_trades": len(tlst),
+            "eff_risk_units_sum": round(float(sum(t["eff_risk_units"] for t in tlst)), 4),
+            "total_weighted_net_1t_r": round(float(sum(t["eff_weighted_net_1t_r"] for t in tlst)), 4),
+            "total_weighted_net_2t_r": round(float(sum(t["eff_weighted_net_2t_r"] for t in tlst)), 4),
+        }
+
+    years_all = sorted({ds[:4] for ds in cal_days})
+    by_year: dict[str, dict[str, Any]] = {}
+    prev_yr_eq = 1.0
+    prev_yr_eq_2t = 1.0
+    for yy in years_all:
+        yr_idx = [i for i, ds in enumerate(cal_days) if ds.startswith(yy)]
+        yr_eq = equity_curve[yr_idx]
+        yr_eq_2t = equity_curve_2t[yr_idx]
+        yr_end = float(yr_eq[-1]) if yr_eq.size > 0 else prev_yr_eq
+        yr_end_2t = float(yr_eq_2t[-1]) if yr_eq_2t.size > 0 else prev_yr_eq_2t
+        yr_ret = (yr_end - prev_yr_eq) / max(prev_yr_eq, 1e-12)
+        yr_ret_2t = (yr_end_2t - prev_yr_eq_2t) / max(prev_yr_eq_2t, 1e-12)
+        yr_pks = np.maximum.accumulate(np.concatenate([[prev_yr_eq], yr_eq]))[1:] if yr_eq.size > 0 else np.ones(0)
+        yr_mdd = float(np.max(np.maximum(0.0, (yr_pks - yr_eq) / np.maximum(yr_pks, 1e-12)))) if yr_eq.size > 0 else 0.0
+        prev_yr_eq = yr_end
+        prev_yr_eq_2t = yr_end_2t
+        ytr = [t for t in combined_trades if t["entry_trading_day"].startswith(yy)]
+        by_year[yy] = {
+            "n_sleeve_trades": len(ytr),
+            "total_weighted_net_1t_r": round(float(sum(t["eff_weighted_net_1t_r"] for t in ytr)), 4),
+            "total_weighted_net_2t_r": round(float(sum(t["eff_weighted_net_2t_r"] for t in ytr)), 4),
+            "return_pct": round(float(yr_ret), 6),
+            "return_pct_2t": round(float(yr_ret_2t), 6),
+            "max_dd_pct": round(float(yr_mdd), 6),
+        }
+
+    # Cross-sleeve daily return correlation & exact entry-key overlap
+    s_names = [s_name for s_name, _, _ in sleeves]
+    pairwise_orthogonality: dict[str, dict[str, Any]] = {}
+    for i_a in range(len(s_names)):
+        for i_b in range(i_a + 1, len(s_names)):
+            na, nb = s_names[i_a], s_names[i_b]
+            ra, rb = aligned_rets_by_sleeve[na], aligned_rets_by_sleeve[nb]
+            if ra.size >= 2 and float(np.std(ra)) > 1e-12 and float(np.std(rb)) > 1e-12:
+                corr_ab = float(np.corrcoef(ra, rb)[0, 1])
+            else:
+                corr_ab = 0.0
+            ka, kb = trade_keys_by_sleeve[na], trade_keys_by_sleeve[nb]
+            inter = len(ka & kb)
+            union = len(ka | kb)
+            pairwise_orthogonality[f"{na}__vs__{nb}"] = {
+                "daily_return_pearson_corr": round(corr_ab, 4),
+                "shared_exact_entry_keys": int(inter),
+                "union_entry_keys": int(union),
+                "entry_key_jaccard": round(float(inter / max(1, union)), 4),
+            }
+
+    unique_entry_keys = set().union(*trade_keys_by_sleeve.values()) if trade_keys_by_sleeve else set()
+
+    return {
+        "weights": {s_name: float(w) for s_name, _, w in sleeves},
+        "eval_span": {
+            "start_date": eval_start_date,
+            "end_date": eval_end_date,
+            "years": round(span_years, 4),
+            "n_trading_days": n_days,
+            "n_active_position_days": int(sortino_diag["n_active_days"]),
+            "active_position_day_fraction": float(sortino_diag["active_position_day_fraction"]),
+        },
+        "risk_bounds": {
+            "weight_sum": round(w_sum, 6),
+            "max_theoretical_same_symbol_units": round(max_theoretical_same_symbol_u, 6),
+            "max_theoretical_unprotected_units": round(max_theoretical_unprot_u, 6),
+            "n_total_sleeve_trades": n_tr,
+            "n_unique_entry_keys": len(unique_entry_keys),
+        },
+        "account_metrics_7": {
+            "final_equity_mult": final_eq,
+            "total_return_pct": final_eq - 1.0,
+            "cagr": cagr,
+            "max_dd_hwm_pct": max_dd_pct,
+            "max_dd_closed_pct": max_dd_closed_pct,
+            "ulcer_index": ulcer_index,
+            "calmar_mar": calmar_mar,
+            "calmar_closed": calmar_closed,
+            "longest_dd_days": int(longest_dd_days),
+            "sharpe_daily_ann": sharpe_ann,
+            "sortino_active_ann": float(sortino_diag["sortino_active_ann"]),
+            "sortino_all_days_diluted": float(sortino_diag["sortino_all_days_diluted"]),
+            "monthly_win_rate_all": monthly_wr_all,
+            "monthly_win_rate_active": monthly_wr_active,
+            "cagr_2t": cagr_2t,
+            "max_dd_hwm_pct_2t": max_dd_pct_2t,
+            "calmar_mar_2t": calmar_mar_2t,
+            "longest_dd_days_2t": int(longest_dd_days_2t),
+            "subaccount_unrebalanced_final_equity": sub_fin,
+            "subaccount_unrebalanced_cagr": sub_cagr,
+            "subaccount_unrebalanced_max_dd_hwm_pct": sub_mdd,
+            "subaccount_unrebalanced_calmar_mar": sub_calmar,
+        },
+        "constitution_metrics_7": {
+            "total_weighted_net_1t_r": tot_w_r1,
+            "total_weighted_net_2t_r": tot_w_r2,
+            "trade_weighted_win_rate_1t": trade_wr_1t,
+            "max_dd_r": max_dd_r,
+            "mar_r": mar_r,
+            "max_dd_r_2t": max_dd_r_2t,
+            "mar_r_2t": mar_r_2t,
+            "longest_dd_days": int(longest_dd_days),
+            "winsorized_top5pct_trades_net_1t_r": winz_1t_r,
+            "winsorized_top5pct_trades_net_2t_r": winz_2t_r,
+            "ex_top5pct_trades_net_1t_r": ex_top5_1t_r,
+            "ex_top5pct_trades_net_2t_r": ex_top5_2t_r,
+            "true_full_stop_rate": true_full_stop_rate,
+            "mean_stop_overshoot_r": mean_overshoot_r,
+            "n_universe_symbols": len(all_univ),
+            "n_positive_symbols": n_pos_syms,
+            "median_symbol_net_1t_r": median_sym_r1,
+            "ex_top2_symbols_net_1t_r": ex_top2_sym_r1,
+            "n_positive_years": sum(1 for v in by_year.values() if v["return_pct"] > 0.0),
+            "n_total_years": len(by_year),
+        },
+        "pairwise_orthogonality": pairwise_orthogonality,
+        "by_timeframe": by_tf,
+        "by_year": by_year,
+        "by_symbol": by_symbol,
     }

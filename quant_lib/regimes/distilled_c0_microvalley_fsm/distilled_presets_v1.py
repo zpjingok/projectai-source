@@ -143,6 +143,28 @@ ALL_SMV_FORMULATIONS: Tuple[str, ...] = (
     SMV_F2_NONOVERHEATED_YOUTH_VALLEY,
 )
 
+# ---------------- Preset C States (Swing 60m/120m Pro-River Shallow-Squat Arc) ----------------
+SRS_0_NO_RIVER = 0
+SRS_1_WIDE_CRUISE = 1
+SRS_2_SQUAT_DIPPING = 2
+SRS_3_SQUAT_ARC_ACTIVE = 3
+SRS_4_DEEP_BREAK_OR_VETOED = 4
+
+SRS_STATE_NAMES: Dict[int, str] = {
+    SRS_0_NO_RIVER: "SRS_0_NO_RIVER",
+    SRS_1_WIDE_CRUISE: "SRS_1_WIDE_CRUISE",
+    SRS_2_SQUAT_DIPPING: "SRS_2_SQUAT_DIPPING",
+    SRS_3_SQUAT_ARC_ACTIVE: "SRS_3_SQUAT_ARC_ACTIVE",
+    SRS_4_DEEP_BREAK_OR_VETOED: "SRS_4_DEEP_BREAK_OR_VETOED",
+}
+
+SRS_F1_CROSSMARKET_RIVERSQUAT = "SRS_F1_CrossMarket_RiverSquat"
+SRS_F2_STRICT_YOUTH_MACRO_SQUAT = "SRS_F2_StrictYouthMacro_RiverSquat"
+ALL_SRS_FORMULATIONS: Tuple[str, ...] = (
+    SRS_F1_CROSSMARKET_RIVERSQUAT,
+    SRS_F2_STRICT_YOUTH_MACRO_SQUAT,
+)
+
 
 # ---------------- Explicit Free-Parameter Accounting (Iron Rule 4: <= 5 per module) ----------------
 @dataclass(frozen=True)
@@ -185,6 +207,22 @@ class ShortMicroValleyParams:
     max_f_curv_norm: float = 0.0624
     max_htf2_align_strict: float = -1.7821
     min_fm_gap_norm: float = -0.20
+
+
+@dataclass(frozen=True)
+class SwingRiverSquatParams:
+    """Explicit dimensionless parameters for Preset C (`5` core free parameters <= 5).
+
+    Anchored 100% on pure `<= 2024-12-31` pro-river shallow-squat `P3` subspace (`0` post-2024 bits).
+    Upper fast-mid gap bound is fixed at physical zero `fm_gap_norm <= 0.0` (`MA_f <= MA_m`),
+    guaranteeing exact 0% same-ladder overlap with Preset A (`fm_gap_norm >= 0.05`).
+    """
+
+    min_htf2_align: float = 0.50
+    min_fan_order_score: float = 0.10
+    min_fm_gap_norm: float = -1.00
+    max_f_slope_norm: float = 0.15
+    max_k_trigger_quality: float = 0.80
 
 
 def normalize_canonical_symbol_code(symbol: str) -> str:
@@ -285,6 +323,7 @@ def _compute_triad_observables_for_side(
                 "f_curv_norm",
                 "fm_gap_norm",
                 "fan_order_score",
+                "k_trigger_quality",
                 "pre_break_comp_ratio",
                 "htf1_trend_align",
                 "htf2_trend_align",
@@ -293,6 +332,9 @@ def _compute_triad_observables_for_side(
             )
         }
 
+    o_rel: np.ndarray = kin_cache["o_rel"]
+    h_rel: np.ndarray = kin_cache["h_rel"]
+    l_rel: np.ndarray = kin_cache["l_rel"]
     atr14_raw: np.ndarray = kin_cache["atr14_sma"]
     atr60_raw: np.ndarray = kin_cache["atr60_sma"]
     smas: Dict[int, np.ndarray] = kin_cache["smas_exact"]
@@ -342,6 +384,22 @@ def _compute_triad_observables_for_side(
     htf2 = np.clip((m120 - m250) / a_safe + 0.5 * (m168 - m168[idx_m20]) / a_safe, -6.0, 6.0)
     atr60_safe = np.maximum(atr60_raw, a_eps)
     htf_ext = np.clip((c_s - m120) / atr60_safe, -6.0, 6.0)
+
+    # Bit-exact vectorized `k_trigger_quality` matching `wide_context_features._directed_candle_score`
+    o_s = d * o_rel
+    if int(sgn) > 0:
+        h_s = h_rel
+        l_s = l_rel
+    else:
+        h_s = -l_rel
+        l_s = -h_rel
+    body_clip = np.clip((c_s - o_s) / a_safe, -2.0, 2.0)
+    rng_s = h_s - l_s
+    flat_rng = rng_s <= (1e-12 * a_safe)
+    safe_rng = np.where(flat_rng, 1.0, rng_s)
+    p_dir = np.where(flat_rng, 0.5, np.clip((c_s - l_s) / safe_rng, 0.0, 1.0))
+    w_rej = np.where(flat_rng, 0.0, np.clip((np.minimum(o_s, c_s) - l_s) / safe_rng, 0.0, 1.0))
+    k_trig = np.clip(0.5 * body_clip + 1.0 * (p_dir - 0.5) + 0.5 * w_rej, -6.0, 6.0)
 
     # Vectorized dist_to_macro_ma_wall_atr in [0.0, 8.0]
     macro_stack = np.vstack([m60, m120, m168, m250])  # (4, n)
@@ -399,6 +457,7 @@ def _compute_triad_observables_for_side(
         "f_curv_norm": f_curv,
         "fm_gap_norm": fm_gap,
         "fan_order_score": fan_order,
+        "k_trigger_quality": k_trig,
         "pre_break_comp_ratio": pre_comp,
         "htf1_trend_align": htf1,
         "htf2_trend_align": htf2,
@@ -448,17 +507,35 @@ def precompute_distilled_presets_v1_context(
     c_rel = pctx["c_rel"]
     h_rel = pctx["h_rel"]
     l_rel = pctx["l_rel"]
+    c0_origin = float(c_arr[0]) if c_arr.size > 0 else 0.0
+    o_rel = o_arr - c0_origin
     tr = _compute_tr_1d(h_rel, l_rel, c_rel)
     atr14_sma = _exact_rolling_mean_1d(tr, 14)
     atr60_sma = _exact_rolling_mean_1d(tr, 60)
+    # Dimensionless scale-invariant & affine-mirror-invariant singular limit-lock / zero-ATR shield (0 free params):
+    # blocks 2022-03-10 SHFE.ni-style multi-bar limit-locked zero-range stalls from being misread as narrow compression.
+    bar_rng = np.maximum(h_rel - l_rel, 0.0)
+    flat_bar = bar_rng <= (1e-9 * np.maximum(atr60_sma, 0.0))
+    flat_cs = np.concatenate([[0], np.cumsum(flat_bar.astype(np.int32))])
+    n_b = int(c_arr.size)
+    flat_win14 = np.zeros(n_b, dtype=np.int32)
+    if n_b > 0:
+        lo_idx = np.maximum(0, np.arange(n_b) - 13)
+        flat_win14 = flat_cs[1:] - flat_cs[lo_idx]
+    atr_collapsed = (atr14_sma <= 0.0) | ((atr60_sma > 0.0) & (atr14_sma <= 0.15 * atr60_sma))
+    is_singular_flat_veto = flat_bar | (flat_win14 >= 4) | atr_collapsed
     smas_exact: Dict[int, np.ndarray] = {
         p: _exact_rolling_mean_1d(c_rel, p) for p in (5, 10, 20, 35, 50, 60, 120, 168, 250)
     }
 
     kin_cache = {
+        "o_rel": o_rel,
+        "h_rel": h_rel,
+        "l_rel": l_rel,
         "c_rel": c_rel,
         "atr14_sma": atr14_sma,
         "atr60_sma": atr60_sma,
+        "is_singular_flat_veto": is_singular_flat_veto,
         "smas_exact": smas_exact,
         "obs_memo": {},
     }
@@ -480,6 +557,7 @@ def precompute_distilled_presets_v1_context(
         "guard_memo": {},
         "sc0_memo": {},
         "smv_memo": {},
+        "srs_memo": {},
     }
 
 
@@ -547,12 +625,13 @@ def scan_box_pinch_guard_for_side(
     )
     soft_caution = blackhole_warn | climax_warn
 
-    hard_veto = coil_veto | pinch_veto
+    singular_flat_veto = np.asarray(ctx["kin_cache"]["is_singular_flat_veto"], dtype=bool)
+    hard_veto = coil_veto | pinch_veto | singular_flat_veto
     allow = ~hard_veto
 
     state = np.full(n, BPG0_CLEAR, dtype=np.int32)
     state[soft_caution & allow] = BPG1_SOFT_CAUTION
-    state[pinch_veto & (~coil_veto)] = BPG2_PINCH_VETO
+    state[(pinch_veto | singular_flat_veto) & (~coil_veto)] = BPG2_PINCH_VETO
     state[coil_veto] = BPG3_COIL_BOX_VETO
 
     risk_mult = np.where(~allow, 0.0, np.where(soft_caution, 0.5, 1.0))
@@ -564,6 +643,7 @@ def scan_box_pinch_guard_for_side(
         "is_coil_box_veto": coil_veto,
         "is_box_breakout": box_brk,
         "is_wqp_pinch_veto": pinch_veto,
+        "is_singular_flat_veto": singular_flat_veto,
         "virgin_exempted": np.asarray(wqp_d["virgin_exempted"], dtype=bool),
         "is_blackhole_soft_warn": blackhole_warn,
         "is_climax_soft_warn": climax_warn,
@@ -594,6 +674,7 @@ def evaluate_bar_box_pinch_guard(
         "is_coil_box_veto": bool(d["is_coil_box_veto"][j]),
         "is_box_breakout": bool(d["is_box_breakout"][j]),
         "is_wqp_pinch_veto": bool(d["is_wqp_pinch_veto"][j]),
+        "is_singular_flat_veto": bool(d["is_singular_flat_veto"][j]),
         "virgin_exempted": bool(d["virgin_exempted"][j]),
         "is_blackhole_soft_warn": bool(d["is_blackhole_soft_warn"][j]),
         "is_climax_soft_warn": bool(d["is_climax_soft_warn"][j]),
@@ -890,6 +971,183 @@ def evaluate_bar_short_microvalley(
     }
 
 
+# ==============================================================================
+# 4. Preset C: SwingRiverSquatArcFSM (`60m/120m` & MT4 `60m/240m` Pro-River Squat Arc)
+# ==============================================================================
+def scan_swing_river_squat_for_side(
+    ctx: Dict[str, Any],
+    sgn: int,
+    *,
+    fms: Tuple[int, int, int] = (20, 35, 50),
+    formulation: str = SRS_F1_CROSSMARKET_RIVERSQUAT,
+    params: SwingRiverSquatParams = SwingRiverSquatParams(),
+    guard_params: BoxPinchGuardParams = BoxPinchGuardParams(),
+) -> Dict[str, np.ndarray]:
+    """Scan causal 5-state `SwingRiverSquatArcFSM` across all bars for polarity `sgn in {+1, -1}`.
+
+    Orthogonal Complement to Preset A (`SwingC0CompressedFanFSM`):
+      - Preset A fires ONLY when fast-MA has already expanded above mid-MA (`fm_gap_norm >= 0.05`).
+      - Preset C fires ONLY when macro river (`htf2 >= min_htf2_align`) and mid-slow carrier rail
+        (`fan_order >= min_fan_order_score`) hold intact while fast-MA has squatted to/below mid-MA
+        (`min_fm_gap_norm <= fm_gap_norm <= 0.0`) and begins curving back at low speed (`0 < f_slope <= max_f_slope`)
+        without chasing a giant breakout bar (`k_trigger_quality <= max_k_trigger_quality`).
+      - Exact 0% same-ladder active-bar overlap with Preset A.
+    """
+    if sgn not in (1, -1):
+        raise ValueError(f"sgn must be 1 or -1, got {sgn!r}")
+    if formulation not in ALL_SRS_FORMULATIONS:
+        raise ValueError(f"Unknown formulation {formulation!r}; expected one of {ALL_SRS_FORMULATIONS}")
+
+    fms_t = (int(fms[0]), int(fms[1]), int(fms[2]))
+    m_key = (int(sgn), fms_t, formulation, params, guard_params)
+    cached = ctx["srs_memo"].get(m_key)
+    if cached is not None:
+        return cached
+
+    n = int(ctx["n"])
+    obs = _get_observables(ctx, fms_t, sgn)
+    guard = scan_box_pinch_guard_for_side(
+        ctx, sgn, carrier_pair=(fms_t[0], fms_t[1]), params=guard_params
+    )
+
+    # Canonical base state machine flags (`FSM_01` spine integrity, `FSM_04` macro tier, `FSM_07` S-turn)
+    tyv_d = scan_trend_youth_vigor_for_side(
+        ctx["tyv_ctx"], sgn, scale=POOL_20_35_50, formulation=TYV_F2_YOUTHDIP1_VIGOR
+    )
+    fsm01_broken_spine = np.asarray(tyv_d["deep_broke_spine"], dtype=bool)
+    fsm01_fishtail = (np.asarray(tyv_d["dip_ord"], dtype=np.int32) >= 3) | fsm01_broken_spine
+
+    mbg_d = scan_macro_trend_bg_v1_for_side(ctx["mbg_ctx"], sgn)
+    fsm04_macro = np.asarray(mbg_d["tier"], dtype=np.int32) >= 1
+
+    p_fast = fms_t[0] if fms_t[0] in (5, 10, 20, 35) else 20
+    sf_d = scan_single_ma_s_fsm(ctx["sfsm_ctx"], p_fast)[int(sgn)]
+    fsm07_pocket = np.asarray(sf_d["state"], dtype=np.int32) >= 1
+
+    htf1 = obs["htf1_trend_align"]
+    htf2 = obs["htf2_trend_align"]
+    fan = obs["fan_order_score"]
+    fm_gap = obs["fm_gap_norm"]
+    f_slope = obs["f_slope_norm"]
+    f_curv = obs["f_curv_norm"]
+    k_trig = obs["k_trigger_quality"]
+
+    river_carrier_ok = (htf2 >= float(params.min_htf2_align)) & (fan >= float(params.min_fan_order_score))
+    in_squat_pocket = (fm_gap <= 0.0) & (fm_gap >= float(params.min_fm_gap_norm))
+    deep_break = fm_gap < float(params.min_fm_gap_norm)
+
+    # Rounded turn onset: fast-MA has stopped falling and started turning forward at gentle speed,
+    # without chasing an overextended spike bar or climax shock.
+    # CRITICAL MECHANISM NOTE (Class-I Self-Lock Prevention, verified 2026-12-08):
+    # Unlike Preset A (which trades wide-open breakouts `fm_gap >= +0.05` and therefore vetoes
+    # unbroken `BC1_ACTIVE_COIL` narrow bands), Preset C explicitly enters INSIDE converged
+    # shallow squats (`-1.0 <= fm_gap <= 0.0`, `k_trigger <= 0.80`) BEFORE a breakout bar expands
+    # the band, and often on `(20, 35, 50)` where `MA20 <= MA35` triggers `TYV(20,35,50).deep_broke_spine`.
+    # Applying `BC1_ACTIVE_COIL` or `TYV(20,35,50)` hard vetoes onto `SRS_F1` self-locks and kills
+    # the highest-expectancy converged squats (MT4 `+0.66R/trade`, Domestic `+0.25R/trade`).
+    # Therefore `SRS_F1` remains the pure 5-parameter geometric state machine (zero coil/spine self-lock),
+    # while `SRS_F2` retains `BoxPinchGuard + FSM_01` hard vetoes strictly as an ablation control.
+    turn_kin_ok = (
+        (f_slope > 0.0)
+        & (f_slope <= float(params.max_f_slope_norm))
+        & (k_trig <= float(params.max_k_trigger_quality))
+        & (~guard["is_climax_soft_warn"])
+    )
+
+    if formulation == SRS_F2_STRICT_YOUTH_MACRO_SQUAT:
+        core_ready = (
+            river_carrier_ok
+            & (htf1 >= 0.0)
+            & in_squat_pocket
+            & turn_kin_ok
+            & (f_curv >= 0.0)
+            & (~fsm01_fishtail)
+            & guard["allow"]
+        )
+        active = core_ready
+    else:
+        core_ready = river_carrier_ok & in_squat_pocket & turn_kin_ok
+        active = core_ready
+
+    state = np.full(n, SRS_0_NO_RIVER, dtype=np.int32)
+    # 1. River & carrier intact, fast-MA already cruising above mid-MA (Preset A domain)
+    state[river_carrier_ok & (fm_gap > 0.0)] = SRS_1_WIDE_CRUISE
+    # 2. River & carrier intact, fast-MA dipped into shallow squat pocket, awaiting rounded turn
+    state[river_carrier_ok & in_squat_pocket & (~active)] = SRS_2_SQUAT_DIPPING
+    # 4. River & carrier present, but squat broke too deep or chased overextended trigger bar
+    vetoed_or_broken = river_carrier_ok & (
+        deep_break
+        | (in_squat_pocket & ((k_trig > float(params.max_k_trigger_quality)) | guard["is_climax_soft_warn"]))
+    )
+    if formulation == SRS_F2_STRICT_YOUTH_MACRO_SQUAT:
+        vetoed_or_broken = vetoed_or_broken | (river_carrier_ok & in_squat_pocket & (guard["is_hard_veto"] | fsm01_fishtail))
+    state[vetoed_or_broken] = SRS_4_DEEP_BREAK_OR_VETOED
+    # 3. Active river-squat rounded-arc latency setup
+    state[active] = SRS_3_SQUAT_ARC_ACTIVE
+
+    soft_risk = np.where(guard["is_blackhole_soft_warn"] | guard["is_climax_soft_warn"], 0.5, 1.0)
+    res = {
+        "state": state,
+        "is_active": active,
+        "is_squat_pocket": river_carrier_ok & in_squat_pocket,
+        "guard_allow": guard["allow"],
+        "guard_state": guard["state"],
+        "recommended_risk_mult": np.where(active, soft_risk, 0.0),
+        "fsm01_fishtail": fsm01_fishtail,
+        "fsm04_macro": fsm04_macro,
+        "fsm07_pocket": fsm07_pocket,
+        "htf1_trend_align": htf1,
+        "htf2_trend_align": htf2,
+        "fan_order_score": fan,
+        "fm_gap_norm": fm_gap,
+        "f_slope_norm": f_slope,
+        "f_curv_norm": f_curv,
+        "k_trigger_quality": k_trig,
+    }
+    ctx["srs_memo"][m_key] = res
+    return res
+
+
+def evaluate_bar_swing_river_squat(
+    ctx: Dict[str, Any],
+    j: int,
+    sgn: int,
+    *,
+    fms: Tuple[int, int, int] = (20, 35, 50),
+    formulation: str = SRS_F1_CROSSMARKET_RIVERSQUAT,
+    params: SwingRiverSquatParams = SwingRiverSquatParams(),
+    guard_params: BoxPinchGuardParams = BoxPinchGuardParams(),
+) -> Dict[str, Any]:
+    n = int(ctx["n"])
+    if j < 0 or j >= n:
+        raise IndexError(f"Bar index j={j} out of bounds [0, {n})")
+    d = scan_swing_river_squat_for_side(
+        ctx, sgn, fms=fms, formulation=formulation, params=params, guard_params=guard_params
+    )
+    st = int(d["state"][j])
+    gst = int(d["guard_state"][j])
+    return {
+        "state": st,
+        "state_name": SRS_STATE_NAMES[st],
+        "is_active": bool(d["is_active"][j]),
+        "is_squat_pocket": bool(d["is_squat_pocket"][j]),
+        "guard_allow": bool(d["guard_allow"][j]),
+        "guard_state": gst,
+        "guard_state_name": BPG_STATE_NAMES[gst],
+        "recommended_risk_mult": float(d["recommended_risk_mult"][j]),
+        "fsm01_fishtail": bool(d["fsm01_fishtail"][j]),
+        "fsm04_macro": bool(d["fsm04_macro"][j]),
+        "fsm07_pocket": bool(d["fsm07_pocket"][j]),
+        "htf1_trend_align": float(d["htf1_trend_align"][j]),
+        "htf2_trend_align": float(d["htf2_trend_align"][j]),
+        "fan_order_score": float(d["fan_order_score"][j]),
+        "fm_gap_norm": float(d["fm_gap_norm"][j]),
+        "f_slope_norm": float(d["f_slope_norm"][j]),
+        "f_curv_norm": float(d["f_curv_norm"][j]),
+        "k_trigger_quality": float(d["k_trigger_quality"][j]),
+    }
+
+
 # ---------------- Standard `make_*_gate` Helpers for `entries/` & `strategies/` ----------------
 def _memoized_bar_dict_ctx(
     memo: Dict[Tuple[int, int, float], Dict[str, Any]],
@@ -965,6 +1223,45 @@ def make_short_microvalley_gate(
         return bool(d["is_active"][bar_index])
 
     return _gate
+
+
+def make_swing_river_squat_gate(
+    *,
+    fms: Tuple[int, int, int] = (20, 35, 50),
+    formulation: str = SRS_F1_CROSSMARKET_RIVERSQUAT,
+    params: SwingRiverSquatParams = SwingRiverSquatParams(),
+    guard_params: BoxPinchGuardParams = BoxPinchGuardParams(),
+) -> Callable[[Sequence[Dict[str, Any]], int, int], bool]:
+    memo: Dict[Tuple[int, int, float], Dict[str, Any]] = {}
+
+    def _gate(bars: Sequence[Dict[str, Any]], bar_index: int, side: int) -> bool:
+        if bar_index < 0 or bar_index >= len(bars):
+            return False
+        ctx = _memoized_bar_dict_ctx(memo, bars)
+        d = scan_swing_river_squat_for_side(
+            ctx, side, fms=fms, formulation=formulation, params=params, guard_params=guard_params
+        )
+        return bool(d["is_active"][bar_index])
+
+    return _gate
+
+
+def check_swing_c0_execution_gate(
+    atr14: float,
+    tick_size: float,
+    *,
+    min_atr_ticks: float = 10.0,
+) -> Dict[str, Any]:
+    """Decoupled execution-layer volatility floor for SwingC0 (KF-02): blocks singular sub-10-tick ATR denominators."""
+    t_sz = float(tick_size)
+    a14 = float(atr14)
+    atr_ticks = (a14 / t_sz) if (t_sz > 0.0 and np.isfinite(a14) and np.isfinite(t_sz)) else 0.0
+    passed = bool(t_sz > 0.0 and np.isfinite(atr_ticks) and atr_ticks >= float(min_atr_ticks) - 1e-12)
+    return {
+        "passed": passed,
+        "atr_ticks": float(atr_ticks),
+        "min_atr_ticks": float(min_atr_ticks),
+    }
 
 
 REGIME_FN = precompute_distilled_presets_v1_context
