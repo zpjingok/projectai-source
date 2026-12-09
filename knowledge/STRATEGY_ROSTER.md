@@ -1,7 +1,10 @@
-# 现役策略名册一页表（`knowledge/STRATEGY_ROSTER.md` · 更新 `2026-12-03`）
+# 现役策略名册一页表（`knowledge/STRATEGY_ROSTER.md` · 更新 `2026-12-09`）
 
-> **统一口径**：`1,000,000 RMB`、`1R = 0.5% = 5,000 RMB`、同品种未保本 `K=1`、天勤 `15` 标准品种（不含沪金沪银）。
-> 实时前向绩效见 [`独立策略年化与回撤总榜.md`](../live_monitor/state/独立策略年化与回撤总榜.md)；完整历史详情、旧候选与退役记录已归档至 [`knowledge/archive/STRATEGY_ROSTER_archive_20261203.md`](archive/STRATEGY_ROSTER_archive_20261203.md)。
+> **当前运行状态（2026-12-09 ZPJ 书面签字执行停跑封存 · 零挂席位待切源）**：
+> - 旧本地连续指数监控守护进程 `monitor_daemon.py` 已优雅停止（最后周期 `cycle=2259`）；全量 56 份账本与配置已不可变封存至 [`live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/`](../live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/FROZEN_SNAPSHOT_MANIFEST.md)（含 `SHA256SUMS.json`）。
+> - 原 26 席正式影子与 19 轨预备役（23 个 `.py` 插件 + 25 份状态 `.json`）已全部无损停跑归档至 `_archive/2026-12-09_pre_protianqin_cutover/`，**当前零席位挂载**，待切入 `protianqin`（天勤专业源）后再按需重挂极简白盒席位。
+> - 47 轨全量 `2024` 前精检与白盒对决已清底无漏矿（[`47轨全量排行榜`](../shotcut/conversations/2026-12-09_all45_tracks_pre2025_leaderboard.md)｜[`0号与5号白盒对决`](../shotcut/conversations/2026-12-09_p0_p5_whitebox_showdown.md)）。
+> - 完整历史详情与退役记录见 [`knowledge/archive/STRATEGY_ROSTER_archive_20261203.md`](archive/STRATEGY_ROSTER_archive_20261203.md)。
 
 ---
 

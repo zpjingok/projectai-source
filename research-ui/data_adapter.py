@@ -20,12 +20,16 @@ PERIODS = ["1d", "2d", "4d", "5d", "8d", "20d", "1w", "2w", "1mo", "3m", "5m", "
 PERIOD_LABELS = dict(zip(PERIODS, ["日线", "2日", "4日", "5日", "8日", "20日", "周线", "2周", "月线", "3分", "5分", "10分", "15分", "30分", "60分", "120分", "240分"]))
 PERIODS.insert(9, "1m")
 PERIOD_LABELS["1m"] = "1分"
-# Session-glued periods built from 15m like ZPJ's charting app (see SESSION_GROUP_PERIODS below).
+# Session-glued periods kept in PERIODS for legacy sample/test compatibility;
+# under unified tq-pro-archive, 30m / 60m / 120m / 240m ARE the single canonical session_bars.
 PERIODS += ["s30m", "s60m", "s120m", "s240m"]
-# ZPJ 2026-11-11: on screen the plain 30分 / 60分 / 120分 are the session-glued bars (same as his app); the native
-# clock-cut bars keep their ids (30m / 60m / 120m, used by backtests and the live monitor) and are labelled 钟点.
-PERIOD_LABELS.update({"s30m": "30分", "s60m": "60分", "s120m": "120分", "s240m": "240分", "240m": "240分钟点", "30m": "30分钟点", "60m": "60分钟点", "120m": "120分钟点"})
+PERIOD_LABELS.update({"s30m": "30分", "s60m": "60分", "s120m": "120分", "s240m": "240分", "30m": "30分", "60m": "60分", "120m": "120分", "240m": "240分"})
 ALIASES = {"M1":"1m", "M3":"3m", "M5":"5m", "M15":"15m", "M30":"30m", "H1":"60m", "1H":"60m", "H4":"240m", "D1":"1d", "W1":"1w", "MN1":"1mo"}
+
+try:
+    import tq_pro_archive_adapter as _pro_archive
+except ImportError:
+    _pro_archive = None
 
 def frequency_id(value):
     return ALIASES.get(str(value).upper(), str(value))
@@ -129,6 +133,8 @@ def _inventory_dependency_paths(project: Path) -> set[Path]:
         tianqin_catalog,
         scope_path,
         manifest_path,
+        project / "market-data" / "tq-pro-archive" / "manifests" / "pro_daily_sync_manifest.json",
+        project / "market-data" / "tq-pro-archive" / "manifests" / "p0_earliest_manifest.json",
         project / "mt4-history" / "latest_snapshot.txt",
         project / "market-data" / "curated" / "mt4" / "live-bars" / "closed_bars.sqlite3",
         project / "data-collection-route" / "mt4-live-bars" / "data" / "closed_bars.sqlite3",
@@ -287,10 +293,26 @@ def inventory_rows(project: Path) -> list[dict[str, Any]]:
 
 def contracts(project: Path) -> list[dict[str, Any]]:
     grouped: dict[str, dict[str, Any]] = {}
+    use_pro_archive = _pro_archive is not None and _pro_archive.has_pro_archive(project)
+    excluded = excluded_symbols(project)
+
+    if use_pro_archive:
+        for pro_item in _pro_archive.pro_archive_contracts(project):
+            sym = str(pro_item.get("symbol") or "")
+            if not sym or sym.upper() in excluded:
+                continue
+            grouped[f"tianqin|{sym}"] = pro_item
+
     for row in inventory_rows(project):
         if row.get("source") == "Tianqin":
             symbol = str(row.get("symbol") or "")
             key = f"tianqin|{symbol}"
+            # When tq-pro-archive is active, keep only non-futures registered entries (e.g. stocks) from legacy catalog
+            if use_pro_archive:
+                if key in grouped:
+                    continue
+                if symbol.startswith(("KQ.", "CZCE.", "DCE.", "SHFE.", "INE.", "CFFEX.", "GFEX.")):
+                    continue
             candidate_name = str(row.get("name") or "").strip()
             item = grouped.setdefault(key, {"id": f"tianqin:{symbol}", "symbol": row.get("symbol"), "name": candidate_name or symbol, "source": "Tianqin", "time_basis": "Asia/Shanghai", "timeframes": [], "first": None, "last": None, "status": row.get("status"), "versions": [], "series_kind": row.get("series_kind", "weighted_index"), "open_interest_semantics": row.get("open_interest_semantics"), "aggregation_policy": row.get("aggregation_policy", "supplier_native_clock"), "review_flags": list(row.get("review_flags") or [])})
             if row.get("open_interest_semantics"):
@@ -378,11 +400,19 @@ def contracts(project: Path) -> list[dict[str, Any]]:
             for tf in DAILY_GROUP_PERIODS:
                 item["period_status"][tf] = "available"
                 if tf not in item["timeframes"]: item["timeframes"].append(tf)
-        # Session-glued 30m / 60m / 120m are built from 15m on request (_session_group_bars).
-        if item.get("source") == "Tianqin" and SESSION_GROUP_PARENT in item["timeframes"]:
-            for tf in SESSION_GROUP_PERIODS:
-                item["period_status"][tf] = "available"
-                if tf not in item["timeframes"]: item["timeframes"].append(tf)
+        # Session-glued 30m / 60m / 120m / 240m: under tq-pro-archive they map to canonical 30m..240m;
+        # in isolated legacy test workspaces they are built from 15m via _session_group_bars.
+        if item.get("source") == "Tianqin":
+            if use_pro_archive:
+                for stf, canon in (("s30m", "30m"), ("s60m", "60m"), ("s120m", "120m"), ("s240m", "240m")):
+                    if canon in item["timeframes"]:
+                        item["period_status"][stf] = "available"
+                        if stf not in item["timeframes"]:
+                            item["timeframes"].append(stf)
+            elif SESSION_GROUP_PARENT in item["timeframes"]:
+                for tf in SESSION_GROUP_PERIODS:
+                    item["period_status"][tf] = "available"
+                    if tf not in item["timeframes"]: item["timeframes"].append(tf)
         for tf in PERIODS: item["period_status"].setdefault(tf, "not_found")
     return sorted(grouped.values(), key=lambda x: (x["symbol"] or "", x["source"] or ""))
 
@@ -819,6 +849,148 @@ def historical_window(rows, anchor):
     return rows[max(0, index - HISTORY_BEFORE):index + HISTORY_AFTER]
 
 
+def _bars_from_tq_pro_archive(
+    project: Path,
+    symbol: str,
+    requested_frequency: str,
+    resolved: dict[str, Any],
+    *,
+    copy_result: bool = True,
+    tail: int | None = None,
+    around: int | None = None,
+) -> dict[str, Any]:
+    """Unified fast loader reading single source of truth `market-data/tq-pro-archive/` + aligned live merge."""
+    canon_tf = resolved["canonical_tf"]
+    src_path: Path = resolved["path"]
+    dep_paths: set[Path] = {src_path} | _pro_archive.live_dependency_paths_unified(project, symbol, canon_tf)
+    cache_key = (
+        str(project.resolve()),
+        symbol.upper(),
+        requested_frequency,
+        f"tianqin:{symbol.lower()}",
+        "tq_pro_archive",
+        _dependency_signature(dep_paths),
+        (tail, around),
+    )
+    cached = _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
+    if cached is not None:
+        if _is_retired_wind_row(cached):
+            raise ValueError("来源已退役：Wind 缓存行情不可读取")
+        return cached
+
+    loaded = _pro_archive.load_pro_archive_rows(
+        project, symbol, canon_tf, tail=tail, around=around, warmup_bars=max(STORED_MA_PERIODS) + 50
+    )
+    rows, _ = loaded if loaded is not None else ([], resolved)
+    sources = {"TianqinPro"} if rows else set()
+    used_paths = [str(src_path)]
+
+    live_bars, live_paths = _pro_archive.load_live_bars_unified(project, symbol, canon_tf)
+    if live_bars:
+        used_paths.extend(str(p) for p in live_paths)
+        if not rows:
+            merged_rows = []
+            for mb in live_bars:
+                st = mb.get("source_time")
+                if not st and mb.get("time"):
+                    st = datetime.fromtimestamp(int(mb["time"]) - 8 * 3600, timezone.utc).astimezone(SHANGHAI).isoformat(timespec="seconds")
+                merged_rows.append({**mb, "source_time": st, "row_source": "tianqin_live", "origin": "tianqin_live"})
+            rows = merged_rows
+            sources = {"tianqin_live"}
+        else:
+            from live_market_merge import merge_chart_rows
+            hist_for_merge = [
+                {
+                    "time": int(b["time"]),
+                    "open": float(b["open"]),
+                    "high": float(b["high"]),
+                    "low": float(b["low"]),
+                    "close": float(b["close"]),
+                    "volume": float(b.get("volume") or 0.0),
+                    "open_interest": float(b.get("open_interest") or 0.0),
+                    "is_complete": bool(b.get("is_complete", True)),
+                    "source_time": b.get("source_time"),
+                }
+                for b in rows
+            ]
+            # Only merge live bars from the tail window (last historical day onwards) to avoid rewriting old history
+            min_hist_merge_time = int(rows[-1]["time"]) - 30 * 86400
+            recent_live = [b for b in live_bars if int(b.get("time", 0)) >= min_hist_merge_time]
+            if recent_live:
+                try:
+                    merge_result = merge_chart_rows(hist_for_merge, recent_live)
+                    hist_map = {b["time"]: b for b in rows}
+                    merged_rows = []
+                    for mb in merge_result["bars"]:
+                        orig = hist_map.get(mb["time"])
+                        if orig and mb.get("row_source_kind") == "published_history":
+                            merged_rows.append({**orig, **mb})
+                        else:
+                            st = mb.get("source_time")
+                            if not st and mb.get("time"):
+                                st = datetime.fromtimestamp(int(mb["time"]) - 8 * 3600, timezone.utc).astimezone(SHANGHAI).isoformat(timespec="seconds")
+                            merged_rows.append({**mb, "source_time": st, "row_source": "tianqin_live", "origin": "tianqin_live"})
+                    rows = merged_rows
+                    sources.add("tianqin_live")
+                except Exception:
+                    pass
+
+    out, excluded = _apply_mas(rows, 0)
+    if around is not None:
+        out = historical_window(out, around)
+    elif tail is not None:
+        out = out[-tail:]
+
+    is_sb = canon_tf in _pro_archive.SESSION_TFS
+    agg_policy = "tq_pro_session_bars_from_1m" if is_sb else "tq_pro_native_parquet"
+    version = hashlib.sha256(json.dumps(cache_key[-2], sort_keys=True).encode()).hexdigest()[:20]
+    series_kind = resolved.get("series_kind", "weighted_index")
+    aggregation: dict[str, Any] = {
+        "native": not is_sb,
+        "policy": agg_policy,
+        "series_kind": series_kind,
+        "canonical_timeframe": canon_tf,
+    }
+    warnings = []
+    if series_kind == "market_index":
+        aggregation["open_interest_semantics"] = "not_applicable"
+        warnings.append("中证1000为现货指数；持仓量不适用，表中的供应商零值不代表期货持仓")
+    result = {
+        "dataset_id": f"tianqin:{symbol}:{requested_frequency}:{version}",
+        "contract_id": f"tianqin:{symbol}",
+        "symbol": symbol,
+        "timeframe": requested_frequency,
+        "source": " + ".join(sorted(sources)) if sources else "TianqinPro",
+        "time_basis": "Asia/Shanghai",
+        "source_manifest": "market-data/tq-pro-archive/manifests/pro_daily_sync_manifest.json",
+        "source_paths": used_paths,
+        "aggregation_policy": aggregation,
+        "native": not is_sb,
+        "rule_version": "tq-pro-archive-unified/v1",
+        "parent_versions": {"1m": "tq-pro-archive"} if is_sb else None,
+        "stale_parent_versions": [],
+        "components_count": None,
+        "review_flags": [],
+        "status": "available" if out else "not_found",
+        "warning": "；".join(warnings) if warnings else None,
+        "conflicts": [],
+        "excluded_count": excluded,
+        "load_quality_errors": [],
+        "bars": out,
+        "source_metadata": {
+            "version": "tq-pro-archive",
+            "count": len(out),
+            "first": out[0].get("source_time") if out else None,
+            "last": out[-1].get("source_time") if out else None,
+            "series_kind": series_kind,
+            "native": not is_sb,
+            "aggregation_policy": agg_policy,
+        },
+    }
+    _cache_put(_BARS_CACHE, cache_key, result, copy_value=False)
+    return _cache_get(_BARS_CACHE, cache_key, copy_value=copy_result)
+
+
 def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000, contract_id: str | None = None, *, copy_result: bool = True, tail: int | None = None, around: int | None = None) -> dict[str, Any]:
     symbol = symbol.strip()
     frequency = frequency_id(frequency)
@@ -831,8 +1003,16 @@ def _bars_uncached(project: Path, symbol: str, frequency: str, limit: int = 2000
     if frequency not in PERIODS: raise ValueError("unsupported period")
     if prefix == "tianqin" and frequency in DAILY_GROUP_PERIODS:
         return _trading_day_group_bars(project, symbol, frequency, limit, contract_id, copy_result=copy_result)
+    if frequency in SESSION_GROUP_PERIODS and prefix != "tianqin":
+        raise ValueError("unsupported period")
+    if prefix == "tianqin" and _pro_archive is not None and _pro_archive.has_pro_archive(project):
+        pro_resolved = _pro_archive.resolve_pro_archive_source(project, symbol, frequency)
+        if pro_resolved is not None:
+            return _bars_from_tq_pro_archive(
+                project, symbol, frequency, pro_resolved,
+                copy_result=copy_result, tail=tail, around=around,
+            )
     if frequency in SESSION_GROUP_PERIODS:
-        if prefix != "tianqin": raise ValueError("unsupported period")
         return _session_group_bars(project, symbol, frequency, limit, contract_id, copy_result=copy_result)
     inventory = _mt4_chart_inventory(project, symbol, frequency) if prefix == "mt4" else inventory_rows(project)
     rows: list[dict[str, Any]] = []; sources = set()
@@ -1059,11 +1239,16 @@ def bar_dependency_paths(project: Path, symbol: str, frequency: str) -> set[Path
     """
     project = Path(project)
     normalized_frequency = frequency_id(frequency)
-    if normalized_frequency in SESSION_GROUP_PERIODS:
-        return bar_dependency_paths(project, symbol, SESSION_GROUP_PARENT)
     if normalized_frequency in DAILY_GROUP_PERIODS:
         anchors = Path(__file__).resolve().parent / "multi_day_anchors.json"
         return bar_dependency_paths(project, symbol, "1d") | set(_trading_calendar(project)[1]) | ({anchors} if anchors.is_file() else set())
+    if _pro_archive is not None and _pro_archive.has_pro_archive(project):
+        pro_resolved = _pro_archive.resolve_pro_archive_source(project, symbol, normalized_frequency)
+        if pro_resolved is not None:
+            canon_tf = pro_resolved["canonical_tf"]
+            return {pro_resolved["path"]} | _pro_archive.live_dependency_paths_unified(project, symbol, canon_tf)
+    if normalized_frequency in SESSION_GROUP_PERIODS:
+        return bar_dependency_paths(project, symbol, SESSION_GROUP_PARENT)
     rows = inventory_rows(project)
     sources = _source_paths(project, symbol, normalized_frequency, rows=rows)
     return _bar_dependency_paths(project, symbol, normalized_frequency, rows, sources)

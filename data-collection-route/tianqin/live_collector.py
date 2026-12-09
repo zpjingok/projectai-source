@@ -27,6 +27,8 @@ RESEARCH_UI_DIR = PROJECT_ROOT / "research-ui"
 DEFAULT_STATE_DIR = PROJECT_ROOT / "runtime" / "state" / "tianqin-live-market"
 DEFAULT_SCOPE_PATH = TIANQIN_DIR / "index_scope.json"
 CREDENTIAL_CANDIDATES = [
+    PROJECT_ROOT / "data-collection-route" / "tianqin.txt",
+    TIANQIN_DIR / "tianqin.txt",
     PROJECT_ROOT / "data-collection-route" / "新建文本文档.txt",
     TIANQIN_DIR / "新建文本文档.txt",
 ]
@@ -75,6 +77,10 @@ except ImportError:
     merge_chart_rows = None
 
 from index_pipeline import _calendar, _safe_quote, _tail_completion_decision
+from session_bars_core import (
+    SESSION_BAR_TF_TO_MIN,
+    aggregate_live_1m_bars_to_session_bars,
+)
 
 
 def _normalize_with_completion(records, duration_seconds, captured_at, quote_meta, calendar_payload):
@@ -255,6 +261,15 @@ def run_live_collector(
     if not valid_tfs:
         raise ValueError(f"指定周期无效: {timeframes}")
 
+    # When 1m is subscribed, synthesize equal-trading-minute session_bars (10m/30m/60m/120m/240m)
+    # directly from 1m via session_bars_core so intraday live bars match tq-pro-archive/session_bars bit-for-bit.
+    if "1m" in valid_tfs:
+        synth_session_tfs = [tf for tf in valid_tfs if tf in SESSION_BAR_TF_TO_MIN]
+        subscribe_tfs = [tf for tf in valid_tfs if tf not in SESSION_BAR_TF_TO_MIN]
+    else:
+        synth_session_tfs = []
+        subscribe_tfs = list(valid_tfs)
+
     state_dir.mkdir(parents=True, exist_ok=True)
     bars_dir = state_dir / "bars"
     bars_dir.mkdir(parents=True, exist_ok=True)
@@ -280,8 +295,8 @@ def run_live_collector(
     print(
         f"[LiveCollector] 正在启动独立实时采集器 (PID: {os.getpid()})\n"
         f"  - 监控合约数: {len(products)}\n"
-        f"  - 采集周期: {valid_tfs}\n"
-        f"  - 订阅总序列数: {len(products) * len(valid_tfs)}\n"
+        f"  - 输出周期: {valid_tfs} (直订={subscribe_tfs}, 1m合成session_bars={synth_session_tfs})\n"
+        f"  - 订阅总序列数: {len(products) * len(subscribe_tfs)}\n"
         f"  - 存储目录: {state_dir}",
         flush=True,
     )
@@ -296,7 +311,7 @@ def run_live_collector(
             "cycles": 0,
             "symbols_count": len(products),
             "serials_ready": 0,
-            "serials_total": len(products) * len(valid_tfs),
+            "serials_total": len(products) * len(subscribe_tfs),
             "last_bar_times": {},
         },
     )
@@ -308,7 +323,7 @@ def run_live_collector(
         quotes: Dict[str, Any] = {}
 
         t_sub_start = time.time()
-        total_serials = len(products) * len(valid_tfs)
+        total_serials = len(products) * len(subscribe_tfs)
         done_serials = 0
         last_hb_time = 0.0
 
@@ -318,7 +333,7 @@ def run_live_collector(
                 quotes[sym] = api.get_quote(sym)
             except Exception as exc:
                 print(f"[LiveCollector] 合约交易时段不可用 ({sym}): {exc}", flush=True)
-            for tf in valid_tfs:
+            for tf in subscribe_tfs:
                 sec = TF_SECONDS[tf]
                 serials[(sym, tf)] = api.get_kline_serial(sym, sec, data_length=kline_length)
                 done_serials += 1
@@ -413,7 +428,7 @@ def run_live_collector(
                         quote_meta = {}
                 if sym in quote_meta_cache:
                     quote_meta = quote_meta_cache[sym]
-                for tf in valid_tfs:
+                for tf in subscribe_tfs:
                     sr = serials.get((sym, tf))
                     if sr is None or not api.is_serial_ready(sr):
                         continue
@@ -548,6 +563,37 @@ def run_live_collector(
                         last_known_bar_times[key_str] = str(latest_src_time)
                         last_serial_signature[(sym, tf)] = sig
                         updated_any = True
+
+                        # Synthesize canonical equal-minute session_bars directly from 1m
+                        if tf == "1m" and synth_session_tfs:
+                            for stf in synth_session_tfs:
+                                try:
+                                    n_min = SESSION_BAR_TF_TO_MIN[stf]
+                                    sb_bars = aggregate_live_1m_bars_to_session_bars(
+                                        final_bars,
+                                        n_min,
+                                        drop_leading_partial_day=True,
+                                        tail_day_closed_hint=is_closed,
+                                    )
+                                    if not sb_bars:
+                                        continue
+                                    sb_latest = sb_bars[-1]
+                                    sb_payload = {
+                                        "symbol": sym,
+                                        "timeframe": stf,
+                                        "contract_id": f"tianqin:{sym}",
+                                        "name": p.get("name", sym),
+                                        "updated_at": now_shanghai_iso,
+                                        "aggregation_policy": "tq_pro_session_bars_from_1m",
+                                        "bars_count": len(sb_bars),
+                                        "latest_source_time": sb_latest.get("source_time"),
+                                        "is_tail_complete": bool(sb_latest.get("is_complete", False)),
+                                        "bars": sb_bars,
+                                    }
+                                    _atomic_write_json(bars_dir / sym / f"{stf}.json", sb_payload)
+                                    last_known_bar_times[f"{sym}_{stf}"] = str(sb_latest.get("source_time"))
+                                except Exception as sb_exc:
+                                    print(f"[LiveCollector] 合成 ({sym}, {stf}) session_bars 异常: {sb_exc}", flush=True)
 
                     except Exception as e:
                         print(f"[LiveCollector] 提取 ({sym}, {tf}) 发生异常: {e}", flush=True)
