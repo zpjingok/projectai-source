@@ -887,13 +887,6 @@ TRAJECTORY_12_NEAR_FRACS: tuple[float, ...] = (
 TRAJECTORY_DIM: int = 84
 TRAJECTORY_SHAPE: tuple[int, int] = (7, 12)
 
-_TRAJ_WINDOW_MAP: dict[tuple[int, int, int], int] = {
-    (5, 10, 20): 48,
-    (10, 20, 35): 84,
-    (20, 35, 50): 120,
-    (35, 50, 60): 144,
-}
-
 # Strictly equal-weight 7 orthogonal K-MA channels (sum = 1.0)
 _TRAJ_CURVE_WEIGHTS: np.ndarray = np.full(7, 1.0 / 7.0, dtype=np.float64)
 # Dual-scale 12-point temporal weights: 4 far points = 0.24, 8 near points = 0.76 (sum = 1.0)
@@ -1007,8 +1000,8 @@ def compute_process_trajectory_84d(
 
     h_f = max(2, int(round(0.3 * float(f_p))))
     h_s = max(3, int(round(0.3 * float(s_p))))
-    fast_vel_mult = float(f_p) / (float(h_f) * a_t)
-    slow_vel_mult = float(s_p) / (float(h_s) * a_t)
+    fast_vel_mult = float(np.sqrt(float(f_p))) / (float(h_f) * a_t)
+    slow_vel_mult = float(np.sqrt(float(s_p))) / (float(h_s) * a_t)
 
     mat = np.empty((7, 12), dtype=np.float64)
     for j in range(12):
@@ -1142,14 +1135,14 @@ def compute_process_trajectory_84d_batch(
 
         # Ch3: fast_vel_scaled_atr
         mf_prev = mf[k_mat - h_f]
-        out[fast_pos, 3, :] = np.clip(df * (mf_k - mf_prev) * (float(f_p) / float(h_f)) * inv_af, -6.0, 6.0)
+        out[fast_pos, 3, :] = np.clip(df * (mf_k - mf_prev) * (float(np.sqrt(float(f_p))) / float(h_f)) * inv_af, -6.0, 6.0)
         # Ch4: fm_gap_atr
         out[fast_pos, 4, :] = np.clip(df * (mf_k - mm_k) * inv_af, -8.0, 8.0)
         # Ch5: ms_corridor_atr
         out[fast_pos, 5, :] = np.clip(df * (mm_k - ms_k) * inv_af, -8.0, 8.0)
         # Ch6: slow_spine_vel_scaled_atr
         ms_prev = ms[k_mat - h_s]
-        out[fast_pos, 6, :] = np.clip(df * (ms_k - ms_prev) * (float(s_p) / float(h_s)) * inv_af, -6.0, 6.0)
+        out[fast_pos, 6, :] = np.clip(df * (ms_k - ms_prev) * (float(np.sqrt(float(s_p))) / float(h_s)) * inv_af, -6.0, 6.0)
 
     # Exact fallback for boundary/degenerate rows (t < min_fast_bar or ATR <= 0)
     slow_pos = np.flatnonzero(~fast_mask)
@@ -1227,14 +1220,33 @@ def process_trajectory_distance(
 
     d_shape = float(d_s / (d_s + 0.90)) if d_s > 0.0 else 0.0
 
-    dA = np.diff(A, axis=1)  # shape (7, 11)
-    dB = np.diff(B, axis=1)  # shape (7, 11)
-    diff_abs = np.abs(dA - dB)
-    w_mean_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_DT_WEIGHTS[None, :] * diff_abs))
-    w_near_max_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.max(diff_abs[:, 3:], axis=1)))
-    w_all_max_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.max(diff_abs, axis=1)))
-    w_max_dt = 0.70 * w_near_max_dt + 0.30 * w_all_max_dt
-    r_raw = 0.60 * w_mean_dt + 0.40 * w_max_dt
+    if allow_elastic_band1:
+        # Symmetric band=1 alignment applied to the rhythm term as well (same locks j=0,4,11)
+        B_al = B.copy()
+        A_al = A.copy()
+        for j in range(12):
+            if j in (0, 4, 11):
+                continue
+            best_ab = min(
+                (float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(A[:, j] - B[:, j + dj]))) + 0.05 * abs(dj), dj)
+                for dj in (-1, 0, 1)
+            )[1]
+            best_ba = min(
+                (float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(B[:, j] - A[:, j + dj]))) + 0.05 * abs(dj), dj)
+                for dj in (-1, 0, 1)
+            )[1]
+            B_al[:, j] = B[:, j + best_ab]
+            A_al[:, j] = A[:, j + best_ba]
+        r_pairs = ((A, B_al), (A_al, B))
+    else:
+        r_pairs = ((A, B),)
+    r_vals = []
+    for (X_, Y_) in r_pairs:
+        diff_abs = np.abs(np.diff(X_, axis=1) - np.diff(Y_, axis=1))
+        w_mean_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_DT_WEIGHTS[None, :] * diff_abs))
+        w_near_max_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.max(diff_abs[:, 3:], axis=1)))
+        r_vals.append(0.60 * w_mean_dt + 0.40 * w_near_max_dt)
+    r_raw = float(np.mean(r_vals))
     d_rhythm = float(r_raw / (r_raw + 0.65)) if r_raw > 0.0 else 0.0
 
     d_traj = float(0.50 * d_shape + 0.50 * d_rhythm)
@@ -1287,8 +1299,7 @@ def process_trajectory_distance_batch(
         dt_diff = np.abs(dC[:, None, :, :] - dA[None, :, :, :])  # (B, K, 7, 11)
         w_mean_dt = np.sum(dt_diff * wt_dt, axis=(2, 3))
         w_near_max_dt = np.sum(wc * np.max(dt_diff[:, :, :, 3:], axis=3), axis=2)
-        w_all_max_dt = np.sum(wc * np.max(dt_diff, axis=3), axis=2)
-        w_max_dt = 0.70 * w_near_max_dt + 0.30 * w_all_max_dt
+        w_max_dt = w_near_max_dt
         r_raw = 0.60 * w_mean_dt + 0.40 * w_max_dt
         d_rh = np.where(r_raw > 0.0, r_raw / (r_raw + 0.65), 0.0)
 
@@ -1510,8 +1521,21 @@ def build_seed_phase_envelope(
             "bounds": {},
         }
 
-    def _std_tol(vals: list[float]) -> float:
-        return max(0.35 * (max(vals) - min(vals)), 0.20)
+    def _lower_tol(vals: list[float]) -> float:
+        # driven by the lower half of the seed spread (median - min), not the far safe tail
+        return max(0.35 * (float(np.median(vals)) - min(vals)), 0.20)
+
+    def _upper_tol(vals: list[float]) -> float:
+        return max(0.35 * (max(vals) - float(np.median(vals))), 0.20)
+
+    def _lower_bound(vals: list[float], tol: float) -> float:
+        b = min(vals) - tol
+        # all seeds strictly on the positive side of the topological zero line -> never cross it
+        return max(0.0, b) if min(vals) > 0.0 else b
+
+    def _upper_bound(vals: list[float], tol: float) -> float:
+        b = max(vals) + tol
+        return min(0.0, b) if max(vals) < 0.0 else b
 
     def _tr_tol(vals: list[float]) -> float:
         return max(0.50 * (max(vals) - min(vals)), 0.75)
@@ -1522,10 +1546,10 @@ def build_seed_phase_envelope(
     wick_vals = [float(x["min_wick_s"]) for x in seed_invariants]
     tr_vals = [float(x["max_bar_tr"]) for x in seed_invariants]
 
-    tol_kf = _std_tol(kf_vals)
-    tol_km = _std_tol(km_vals)
-    tol_pull = _std_tol(pull_vals)
-    tol_wick = _std_tol(wick_vals)
+    tol_kf = _lower_tol(kf_vals)
+    tol_km = _lower_tol(km_vals)
+    tol_pull = _upper_tol(pull_vals)
+    tol_wick = _lower_tol(wick_vals)
     tol_tr = _tr_tol(tr_vals)
 
     env: dict[str, Any] = {
@@ -1538,28 +1562,28 @@ def build_seed_phase_envelope(
                 "seed_min": round(min(kf_vals), 6),
                 "seed_max": round(max(kf_vals), 6),
                 "tolerance": round(tol_kf, 6),
-                "bound": round(min(kf_vals) - tol_kf, 6),
+                "bound": round(_lower_bound(kf_vals, tol_kf), 6),
             },
             "km_t": {
                 "operator": ">=",
                 "seed_min": round(min(km_vals), 6),
                 "seed_max": round(max(km_vals), 6),
                 "tolerance": round(tol_km, 6),
-                "bound": round(min(km_vals) - tol_km, 6),
+                "bound": round(_lower_bound(km_vals, tol_km), 6),
             },
             "pull_min_kf": {
                 "operator": "<=",
                 "seed_min": round(min(pull_vals), 6),
                 "seed_max": round(max(pull_vals), 6),
                 "tolerance": round(tol_pull, 6),
-                "bound": round(max(pull_vals) + tol_pull, 6),
+                "bound": round(_upper_bound(pull_vals, tol_pull), 6),
             },
             "min_wick_s": {
                 "operator": ">=",
                 "seed_min": round(min(wick_vals), 6),
                 "seed_max": round(max(wick_vals), 6),
                 "tolerance": round(tol_wick, 6),
-                "bound": round(min(wick_vals) - tol_wick, 6),
+                "bound": round(_lower_bound(wick_vals, tol_wick), 6),
             },
             "max_bar_tr": {
                 "operator": "<=",
@@ -1585,6 +1609,8 @@ def compute_positive_fsm_and_combined_distances(
     d_wide_mat: np.ndarray,
     F_X: np.ndarray | None,
     F_A: np.ndarray | None,
+    *,
+    consensus_lock: bool = True,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Compute positive-only masked FSM distance & trajectory-dominant combined `D_final`.
 
@@ -1619,18 +1645,30 @@ def compute_positive_fsm_and_combined_distances(
     fx_arr = np.asarray(F_X, dtype=np.float64).reshape(n_c, -1) if has_fsm_arrays else None
     fa_arr = np.asarray(F_A, dtype=np.float64).reshape(k_anc, -1) if has_fsm_arrays else None
 
-    for k in range(k_anc):
-        if fx_arr is not None and fa_arr is not None:
-            pos_mask = fa_arr[k] > 1e-9
-        else:
-            pos_mask = np.zeros(0, dtype=bool)
+    # Seed-set consensus positive lock: a dimension is a structural lock if ANY anchor is positive on it.
+    # Every anchor is then penalized uniformly on those dims (no per-anchor free 65:20 back door).
+    if fx_arr is not None and fa_arr is not None:
+        glob_mask = np.max(np.maximum(fa_arr, 0.0), axis=0) > 1e-9
+    else:
+        glob_mask = np.zeros(0, dtype=bool)
+    global_has_pos = bool(glob_mask.size > 0 and np.any(glob_mask))
 
-        if pos_mask.size > 0 and bool(np.any(pos_mask)):
-            anchor_has_pos[k] = True
-            a_pos = fa_arr[k, pos_mask]  # type: ignore[index]  # (P,)
-            x_pos = np.maximum(fx_arr[:, pos_mask], 0.0)  # type: ignore[index]  # (N, P)
-            denom = np.maximum(a_pos[None, :], x_pos)
-            dim_cost = np.clip(np.abs(a_pos[None, :] - x_pos) / np.maximum(denom, 1e-12), 0.0, 1.0)
+    for k in range(k_anc):
+        if consensus_lock:
+            mask_k = glob_mask
+            use_pos = global_has_pos
+        else:
+            mask_k = (fa_arr[k] > 1e-9) if fa_arr is not None else np.zeros(0, dtype=bool)
+            use_pos = bool(mask_k.size > 0 and np.any(mask_k))
+        if use_pos:
+            x_pos = np.maximum(fx_arr[:, mask_k], 0.0)  # type: ignore[index]  # (N, P)
+            a_k = fa_arr[k, mask_k]  # type: ignore[index]
+            anchor_has_pos[k] = bool(np.any(a_k > 1e-9))
+            own = a_k > 1e-9
+            denom = np.maximum(np.where(own, a_k, 1.0)[None, :], x_pos)
+            cost_own = np.clip(np.abs(a_k[None, :] - x_pos) / np.maximum(denom, 1e-12), 0.0, 1.0)
+            cost_miss = (x_pos <= 1e-9).astype(np.float64)  # consensus lock: candidate must be positive
+            dim_cost = np.where(own[None, :], cost_own, cost_miss)
             d_fs_k = np.mean(dim_cost, axis=1)
             d_fsm_mat[:, k] = d_fs_k
             d_final_mat[:, k] = (

@@ -1443,12 +1443,14 @@ def write_preflight_diagnosis_json(
         p_out = od / "seed_preflight_diagnosis.json"
         p_out.write_text(payload, encoding="utf-8")
         written = p_out
-    qdir = Path(queues_dir) if queues_dir is not None else DEFAULT_RESEARCH_QUEUES_DIR
-    qdir.mkdir(parents=True, exist_ok=True)
-    p_q = qdir / f"{str(task_id).strip()}_seed_preflight_diagnosis.json"
-    p_q.write_text(payload, encoding="utf-8")
+    # Diagnosis cards are NEVER written into research_queues/ (the Workbench enumerates *.json there as queues).
     if written is None:
-        written = p_q
+        od = Path(out_dir) if out_dir is not None else (
+            Path(_REPO_ROOT) / "runs" / "v60_phase3_sample_atlas" / str(task_id).strip()
+        )
+        od.mkdir(parents=True, exist_ok=True)
+        written = od / "seed_preflight_diagnosis.json"
+        written.write_text(payload, encoding="utf-8")
     return written
 
 
@@ -1756,7 +1758,9 @@ def run_preflight_gates(
                         anchor_trajs_84[idx_s], anchor_trajs_84[idx_m], allow_elastic_band1=True
                     )
                 )
-        d_fin_self, _, _ = compute_positive_fsm_and_combined_distances(d_traj_self, d_wide_self, F_A, F_A)
+        d_fin_self, _, _ = compute_positive_fsm_and_combined_distances(
+            d_traj_self, d_wide_self, F_A, F_A, consensus_lock=False
+        )
         for idx_s in range(k_seeds):
             min_d = float(np.min(d_fin_self[idx_s]))
             seed_rows[idx_s]["self_recall_d_final"] = round(min_d, 9)

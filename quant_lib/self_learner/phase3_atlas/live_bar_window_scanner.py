@@ -79,6 +79,9 @@ from .wide_context_features import (
 )
 
 SCARCITY_D_FINAL_THRESHOLD: float = 0.38
+# Declared implementation switch (not a strategy parameter): pools above this size dedup on 84D only,
+# then compute exact 18D on survivors (avoids a Python loop over millions of bars).
+DEDUP_EXACT_18D_POOL_LIMIT: int = 40_000
 MIN_TRUE_TWINS_REQUIRED: int = 15
 INSUFFICIENT_TRUE_TWINS_CODE: str = "INSUFFICIENT_TRUE_TWINS"
 
@@ -1124,7 +1127,7 @@ def _scan_single_fms(
     # dedup so local wave selection uses 84D+18D. For massive un-enveloped multi-year pools (> 40,000 bars),
     # perform 12-bar non-overlap dedup directly by 84D trajectory distance first so ZERO waves are truncated,
     # then compute exact 18D + causal quantile distances on 100% of surviving waves.
-    if n_total_pass <= 40_000:
+    if n_total_pass <= DEDUP_EXACT_18D_POOL_LIMIT:
         pass_entry_idx = pass_entry_arr.tolist()
         pass_bar_idx = pass_bar_arr.tolist()
         pass_sgn = pass_sgn_arr.tolist()
@@ -1291,6 +1294,46 @@ def _scan_single_fms(
     return scored_twins, n_scanned, n_pass_h1, n_pass_h2, n_pass_env, n_after_non_overlap, n_eval, envelope
 
 
+def _seed_cluster_scarcity_threshold(
+    seed_anchors: Sequence[Mapping[str, Any]] | None,
+    mounted_fsm_ids: Sequence[str],
+) -> float | None:
+    """Data-adaptive scarcity bar = median over seeds of the nearest-OTHER-seed `D_final` (leave-one-out).
+
+    A candidate is a "true twin" if it sits no farther from its anchor than the seeds sit from each other.
+    Returns `None` when `M < 2` or required fields are missing. Pure OHLC, zero PnL.
+    """
+    if not seed_anchors or len(seed_anchors) < 2:
+        return None
+    from .strategy_native_distiller import FSM_FEATURE_REGISTRY, _compute_causal_quantile_wide_distances
+
+    anchors = list(seed_anchors)
+    try:
+        A18 = np.vstack([np.asarray(a["features_18"], dtype=np.float64).reshape(18) for a in anchors])
+        A84 = np.vstack([_extract_anchor_traj84(a) for a in anchors])
+        cts = np.array([int(a["close_ts"]) for a in anchors], dtype=np.int64)
+    except (KeyError, TypeError, ValueError):
+        return None
+    fsm_ids = tuple(str(f) for f in mounted_fsm_ids if str(f) in FSM_FEATURE_REGISTRY)
+    if fsm_ids:
+        F_A = np.vstack(
+            [np.asarray(a.get("fsm_vec", np.zeros(len(fsm_ids))), dtype=np.float64).reshape(len(fsm_ids)) for a in anchors]
+        )
+    else:
+        F_A = np.zeros((len(anchors), 0))
+    k = len(anchors)
+    d_tr = np.zeros((k, k))
+    for i in range(k):
+        for j in range(k):
+            if i != j:
+                d_tr[i, j] = float(process_trajectory_distance(A84[j], A84[i], allow_elastic_band1=True))
+    d_w = _compute_causal_quantile_wide_distances(A18, A18, cts)
+    d_fin, _, _ = compute_positive_fsm_and_combined_distances(d_tr, d_w, F_A, F_A)
+    np.fill_diagonal(d_fin, np.inf)
+    # d_fin[i, j] = distance of "candidate" i to anchor j
+    return float(np.median(np.min(d_fin, axis=1)))
+
+
 def scan_stage1_twins(
     base_table: CompactBarBaseTable,
     *,
@@ -1334,6 +1377,10 @@ def scan_stage1_twins(
 
     locked_fms = (int(seed_fms[0]), int(seed_fms[1]), int(seed_fms[2]))
     w_bars = resolve_trajectory_window_bars(locked_fms)
+    legacy_scarcity_floor = float(scarcity_threshold)
+    adaptive_thr = _seed_cluster_scarcity_threshold(seed_anchors, mounted_fsm_ids)
+    if adaptive_thr is not None and np.isfinite(adaptive_thr):
+        scarcity_threshold = max(legacy_scarcity_floor, float(adaptive_thr))
     seed_x18 = np.asarray(seed_features_18, dtype=np.float64).reshape(18)
     raw_traj = seed_trajectory_84 if seed_trajectory_84 is not None else seed_trajectory_32
     if raw_traj is None:

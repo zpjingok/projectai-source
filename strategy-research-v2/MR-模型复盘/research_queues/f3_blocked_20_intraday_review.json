@@ -1,0 +1,1030 @@
+{
+  "queue_id": "f3_blocked_20_intraday_review",
+  "title": "F3 首浪状态机拦截的 20 笔日内信号复盘（5m~120m · 2026-11-25）",
+  "generated_at": "2026-11-25T21:33:45+08:00",
+  "note": "cand_scurve_v2_t1_5_10_20_e3 近期滚窗 147 笔中，被 F3_FreshArc_StrictFirst (MA20/35/60) 拦掉的 20 笔（合计 net_2t=+2.2148R；其中非新鲜圆弧 19 笔 +2.6146R，同轮第2+次 1 笔 -0.3998R）。",
+  "signals": [
+    {
+      "signal_id": "F3Block_KQ_i_DCE_lh_15m_1790172000_short",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "生猪加权指数",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1790172000,
+      "direction": "short",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 生猪加权指数 15m 空 | +7.66R (sl_normal)",
+      "entry_price": 11558.0,
+      "sl_price": 11606.0,
+      "risk_points": 48.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-09-23 14:00",
+        "net_2t_r": 7.6622,
+        "ret_r": 7.8705,
+        "bars_held": 34,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 88,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_30m_1787137200_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶加权指数",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1787137200,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 天然橡胶加权指数 30m 多 | +4.79R (sl_normal)",
+      "entry_price": 17964.0,
+      "sl_price": 17871.0,
+      "risk_points": 93.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-08-19 11:00",
+        "net_2t_r": 4.7865,
+        "ret_r": 4.894,
+        "bars_held": 47,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 77,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_15m_1793918700_short",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶加权指数",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1793918700,
+      "direction": "short",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 天然橡胶加权指数 15m 空 | +2.54R (sl_normal)",
+      "entry_price": 18801.0,
+      "sl_price": 18888.0,
+      "risk_points": 87.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-11-05 22:45",
+        "net_2t_r": 2.5369,
+        "ret_r": 2.6519,
+        "bars_held": 4,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 98,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_INE_sc_60m_1792717200_long",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "原油加权指数",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1792717200,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 原油加权指数 60m 多 | +0.14R (sl_normal)",
+      "entry_price": 710.7,
+      "sl_price": 695.6,
+      "risk_points": 15.1,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-10-23 01:00",
+        "net_2t_r": 0.1368,
+        "ret_r": 0.15,
+        "bars_held": 30,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 96,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ni_30m_1789594200_long",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "沪镍加权指数",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1789594200,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 沪镍加权指数 30m 多 | +0.13R (sl_normal)",
+      "entry_price": 123227.0,
+      "sl_price": 121903.0,
+      "risk_points": 1324.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-09-16 21:30",
+        "net_2t_r": 0.1349,
+        "ret_r": 0.15,
+        "bars_held": 100,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 110,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_INE_sc_30m_1795431600_long",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "原油加权指数",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1795431600,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 原油加权指数 30m 多 | -0.38R (sl_normal)",
+      "entry_price": 580.2,
+      "sl_price": 574.0,
+      "risk_points": 6.2,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-11-23 11:00",
+        "net_2t_r": -0.3823,
+        "ret_r": -0.35,
+        "bars_held": 3,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 107,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_DCE_lh_120m_1785225600_short",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "生猪加权指数",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1785225600,
+      "direction": "short",
+      "pair_role": "[F3拦·同轮第2+次(MA:35+60)] 生猪加权指数 120m 空 | -0.40R (sl_normal)",
+      "entry_price": 11998.0,
+      "sl_price": 12199.0,
+      "risk_points": 201.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-07-28 08:00",
+        "net_2t_r": -0.3998,
+        "ret_r": -0.35,
+        "bars_held": 26,
+        "exit_reason": "sl_normal",
+        "block_reason": "repeat_in_same_arc_cycle",
+        "arc_cycle_id": 97,
+        "fresh_20": false,
+        "fresh_35": true,
+        "fresh_60": true,
+        "active_slow_mas": "35+60"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_60m_1779188400_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶加权指数",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1779188400,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 天然橡胶加权指数 60m 多 | -0.42R (sl_normal)",
+      "entry_price": 17786.0,
+      "sl_price": 17632.0,
+      "risk_points": 154.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-05-19 11:00",
+        "net_2t_r": -0.4156,
+        "ret_r": -0.3506,
+        "bars_held": 4,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 78,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_120m_1784800800_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶加权指数",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1784800800,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 天然橡胶加权指数 120m 多 | -0.48R (sl_normal)",
+      "entry_price": 17254.0,
+      "sl_price": 17116.0,
+      "risk_points": 138.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-07-23 10:00",
+        "net_2t_r": -0.4783,
+        "ret_r": -0.4058,
+        "bars_held": 4,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 96,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ao_120m_1783598400_long",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝加权指数",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1783598400,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 氧化铝加权指数 120m 多 | -0.53R (sl_normal)",
+      "entry_price": 2728.0,
+      "sl_price": 2711.0,
+      "risk_points": 17.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-07-09 12:00",
+        "net_2t_r": -0.5294,
+        "ret_r": -0.4118,
+        "bars_held": 2,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 77,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_INE_sc_10m_1795135800_short",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "原油加权指数",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1795135800,
+      "direction": "short",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 原油加权指数 10m 空 | -0.67R (sl_normal)",
+      "entry_price": 581.2,
+      "sl_price": 585.1,
+      "risk_points": 3.9,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-11-20 00:50",
+        "net_2t_r": -0.6667,
+        "ret_r": -0.6154,
+        "bars_held": 3,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 103,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_CZCE_OI_60m_1784584800_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "菜籽油加权指数",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1784584800,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 菜籽油加权指数 60m 多 | -1.05R (sl_normal)",
+      "entry_price": 10047.0,
+      "sl_price": 10003.0,
+      "risk_points": 44.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-07-20 22:00",
+        "net_2t_r": -1.0455,
+        "ret_r": -1.0,
+        "bars_held": 1,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 97,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_GFEX_lc_30m_1788877800_long",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "碳酸锂加权指数",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1788877800,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 碳酸锂加权指数 30m 多 | -1.07R (sl_normal)",
+      "entry_price": 142958.0,
+      "sl_price": 141529.0,
+      "risk_points": 1429.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-09-08 14:30",
+        "net_2t_r": -1.07,
+        "ret_r": -1.0,
+        "bars_held": 1,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 89,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_CZCE_SH_60m_1782856800_short",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱加权指数",
+      "timeframe": "60m",
+      "micro_tf": "60m",
+      "macro_tf": "60m",
+      "signal_time": 1782856800,
+      "direction": "short",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 烧碱加权指数 60m 空 | -1.10R (sl_gap)",
+      "entry_price": 1903.0,
+      "sl_price": 1924.0,
+      "risk_points": 21.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-06-30 22:00",
+        "net_2t_r": -1.0952,
+        "ret_r": -1.0,
+        "bars_held": 13,
+        "exit_reason": "sl_gap",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 74,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_DCE_jm_120m_1795212000_long",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "焦煤加权指数",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1795212000,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 焦煤加权指数 120m 多 | -1.10R (sl_gap)",
+      "entry_price": 1355.8,
+      "sl_price": 1344.1,
+      "risk_points": 11.7,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-11-20 22:00",
+        "net_2t_r": -1.1026,
+        "ret_r": -1.0171,
+        "bars_held": 1,
+        "exit_reason": "sl_gap",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 106,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_CZCE_SH_15m_1793876400_long",
+      "symbol": "KQ.i@CZCE.SH",
+      "contract_id": "tianqin:KQ.i@CZCE.SH",
+      "name": "烧碱加权指数",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1793876400,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 烧碱加权指数 15m 多 | -1.12R (sl_normal)",
+      "entry_price": 1560.0,
+      "sl_price": 1544.0,
+      "risk_points": 16.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-11-05 11:00",
+        "net_2t_r": -1.125,
+        "ret_r": -1.0,
+        "bars_held": 5,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 114,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_10m_1793370000_short",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "天然橡胶加权指数",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1793370000,
+      "direction": "short",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 天然橡胶加权指数 10m 空 | -1.15R (sl_normal)",
+      "entry_price": 19149.0,
+      "sl_price": 19217.0,
+      "risk_points": 68.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-10-30 14:20",
+        "net_2t_r": -1.1471,
+        "ret_r": -1.0,
+        "bars_held": 4,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 96,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_sp_120m_1779804000_long",
+      "symbol": "KQ.i@SHFE.sp",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "name": "纸浆加权指数",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1779804000,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 纸浆加权指数 120m 多 | -1.16R (sl_normal)",
+      "entry_price": 4987.0,
+      "sl_price": 4962.0,
+      "risk_points": 25.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-05-26 14:00",
+        "net_2t_r": -1.16,
+        "ret_r": -1.0,
+        "bars_held": 3,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 79,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ao_5m_1794908700_short",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "氧化铝加权指数",
+      "timeframe": "5m",
+      "micro_tf": "5m",
+      "macro_tf": "5m",
+      "signal_time": 1794908700,
+      "direction": "short",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 氧化铝加权指数 5m 空 | -1.20R (sl_normal)",
+      "entry_price": 2585.0,
+      "sl_price": 2595.0,
+      "risk_points": 10.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-11-17 09:45",
+        "net_2t_r": -1.2,
+        "ret_r": -1.0,
+        "bars_held": 6,
+        "exit_reason": "sl_normal",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 88,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    },
+    {
+      "signal_id": "F3Block_KQ_i_DCE_p_120m_1781215200_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "棕榈油加权指数",
+      "timeframe": "120m",
+      "micro_tf": "120m",
+      "macro_tf": "120m",
+      "signal_time": 1781215200,
+      "direction": "long",
+      "pair_role": "[F3拦·非新鲜圆弧(MA:无)] 棕榈油加权指数 120m 多 | -1.23R (sl_gap)",
+      "entry_price": 9433.0,
+      "sl_price": 9393.0,
+      "risk_points": 40.0,
+      "highlight_mas": {
+        "micro": [
+          5,
+          10,
+          20,
+          35,
+          60
+        ]
+      },
+      "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+      "metrics": {
+        "strategy_id": "cand_scurve_v2_t1_5_10_20_e3",
+        "trigger_dt": "2026-06-11 22:00",
+        "net_2t_r": -1.225,
+        "ret_r": -1.125,
+        "bars_held": 1,
+        "exit_reason": "sl_gap",
+        "block_reason": "not_fresh_arc",
+        "arc_cycle_id": 76,
+        "fresh_20": false,
+        "fresh_35": false,
+        "fresh_60": false,
+        "active_slow_mas": "无"
+      }
+    }
+  ],
+  "positions": [
+    {
+      "signal_id": "F3Block_KQ_i_DCE_lh_15m_1790172000_short",
+      "_status": "closed",
+      "entry_price": 11558.0,
+      "sl_price": 11606.0,
+      "risk_points": 48.0,
+      "exit_time": 1790672400,
+      "exit_reason": "sl_normal",
+      "bars_held": 34,
+      "ret_r": 7.8705,
+      "ret_2t_r": 7.6622
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_30m_1787137200_long",
+      "_status": "closed",
+      "entry_price": 17964.0,
+      "sl_price": 17871.0,
+      "risk_points": 93.0,
+      "exit_time": 1787653800,
+      "exit_reason": "sl_normal",
+      "bars_held": 47,
+      "ret_r": 4.894,
+      "ret_2t_r": 4.7865
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_15m_1793918700_short",
+      "_status": "closed",
+      "entry_price": 18801.0,
+      "sl_price": 18888.0,
+      "risk_points": 87.0,
+      "exit_time": 1793958300,
+      "exit_reason": "sl_normal",
+      "bars_held": 4,
+      "ret_r": 2.6519,
+      "ret_2t_r": 2.5369
+    },
+    {
+      "signal_id": "F3Block_KQ_i_INE_sc_60m_1792717200_long",
+      "_status": "closed",
+      "entry_price": 710.7,
+      "sl_price": 695.6,
+      "risk_points": 15.1,
+      "exit_time": 1793138400,
+      "exit_reason": "sl_normal",
+      "bars_held": 30,
+      "ret_r": 0.15,
+      "ret_2t_r": 0.1368
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ni_30m_1789594200_long",
+      "_status": "closed",
+      "entry_price": 123227.0,
+      "sl_price": 121903.0,
+      "risk_points": 1324.0,
+      "exit_time": 1790602200,
+      "exit_reason": "sl_normal",
+      "bars_held": 100,
+      "ret_r": 0.15,
+      "ret_2t_r": 0.1349
+    },
+    {
+      "signal_id": "F3Block_KQ_i_INE_sc_30m_1795431600_long",
+      "_status": "closed",
+      "entry_price": 580.2,
+      "sl_price": 574.0,
+      "risk_points": 6.2,
+      "exit_time": 1795444200,
+      "exit_reason": "sl_normal",
+      "bars_held": 3,
+      "ret_r": -0.35,
+      "ret_2t_r": -0.3823
+    },
+    {
+      "signal_id": "F3Block_KQ_i_DCE_lh_120m_1785225600_short",
+      "_status": "closed",
+      "entry_price": 11998.0,
+      "sl_price": 12199.0,
+      "risk_points": 201.0,
+      "exit_time": 1785931200,
+      "exit_reason": "sl_normal",
+      "bars_held": 26,
+      "ret_r": -0.35,
+      "ret_2t_r": -0.3998
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_60m_1779188400_long",
+      "_status": "closed",
+      "entry_price": 17786.0,
+      "sl_price": 17632.0,
+      "risk_points": 154.0,
+      "exit_time": 1779228000,
+      "exit_reason": "sl_normal",
+      "bars_held": 4,
+      "ret_r": -0.3506,
+      "ret_2t_r": -0.4156
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_120m_1784800800_long",
+      "_status": "closed",
+      "entry_price": 17254.0,
+      "sl_price": 17116.0,
+      "risk_points": 138.0,
+      "exit_time": 1784844000,
+      "exit_reason": "sl_normal",
+      "bars_held": 4,
+      "ret_r": -0.4058,
+      "ret_2t_r": -0.4783
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ao_120m_1783598400_long",
+      "_status": "closed",
+      "entry_price": 2728.0,
+      "sl_price": 2711.0,
+      "risk_points": 17.0,
+      "exit_time": 1783627200,
+      "exit_reason": "sl_normal",
+      "bars_held": 2,
+      "ret_r": -0.4118,
+      "ret_2t_r": -0.5294
+    },
+    {
+      "signal_id": "F3Block_KQ_i_INE_sc_10m_1795135800_short",
+      "_status": "closed",
+      "entry_price": 581.2,
+      "sl_price": 585.1,
+      "risk_points": 3.9,
+      "exit_time": 1795137600,
+      "exit_reason": "sl_normal",
+      "bars_held": 3,
+      "ret_r": -0.6154,
+      "ret_2t_r": -0.6667
+    },
+    {
+      "signal_id": "F3Block_KQ_i_CZCE_OI_60m_1784584800_long",
+      "_status": "closed",
+      "entry_price": 10047.0,
+      "sl_price": 10003.0,
+      "risk_points": 44.0,
+      "exit_time": 1784624400,
+      "exit_reason": "sl_normal",
+      "bars_held": 1,
+      "ret_r": -1.0,
+      "ret_2t_r": -1.0455
+    },
+    {
+      "signal_id": "F3Block_KQ_i_GFEX_lc_30m_1788877800_long",
+      "_status": "closed",
+      "entry_price": 142958.0,
+      "sl_price": 141529.0,
+      "risk_points": 1429.0,
+      "exit_time": 1788944400,
+      "exit_reason": "sl_normal",
+      "bars_held": 1,
+      "ret_r": -1.0,
+      "ret_2t_r": -1.07
+    },
+    {
+      "signal_id": "F3Block_KQ_i_CZCE_SH_60m_1782856800_short",
+      "_status": "closed",
+      "entry_price": 1903.0,
+      "sl_price": 1924.0,
+      "risk_points": 21.0,
+      "exit_time": 1783026000,
+      "exit_reason": "sl_gap",
+      "bars_held": 13,
+      "ret_r": -1.0,
+      "ret_2t_r": -1.0952
+    },
+    {
+      "signal_id": "F3Block_KQ_i_DCE_jm_120m_1795212000_long",
+      "_status": "closed",
+      "entry_price": 1355.8,
+      "sl_price": 1344.1,
+      "risk_points": 11.7,
+      "exit_time": 1795420800,
+      "exit_reason": "sl_gap",
+      "bars_held": 1,
+      "ret_r": -1.0171,
+      "ret_2t_r": -1.1026
+    },
+    {
+      "signal_id": "F3Block_KQ_i_CZCE_SH_15m_1793876400_long",
+      "_status": "closed",
+      "entry_price": 1560.0,
+      "sl_price": 1544.0,
+      "risk_points": 16.0,
+      "exit_time": 1793888100,
+      "exit_reason": "sl_normal",
+      "bars_held": 5,
+      "ret_r": -1.0,
+      "ret_2t_r": -1.125
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ru_10m_1793370000_short",
+      "_status": "closed",
+      "entry_price": 19149.0,
+      "sl_price": 19217.0,
+      "risk_points": 68.0,
+      "exit_time": 1793394000,
+      "exit_reason": "sl_normal",
+      "bars_held": 4,
+      "ret_r": -1.0,
+      "ret_2t_r": -1.1471
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_sp_120m_1779804000_long",
+      "_status": "closed",
+      "entry_price": 4987.0,
+      "sl_price": 4962.0,
+      "risk_points": 25.0,
+      "exit_time": 1779868800,
+      "exit_reason": "sl_normal",
+      "bars_held": 3,
+      "ret_r": -1.0,
+      "ret_2t_r": -1.16
+    },
+    {
+      "signal_id": "F3Block_KQ_i_SHFE_ao_5m_1794908700_short",
+      "_status": "closed",
+      "entry_price": 2585.0,
+      "sl_price": 2595.0,
+      "risk_points": 10.0,
+      "exit_time": 1794911400,
+      "exit_reason": "sl_normal",
+      "bars_held": 6,
+      "ret_r": -1.0,
+      "ret_2t_r": -1.2
+    },
+    {
+      "signal_id": "F3Block_KQ_i_DCE_p_120m_1781215200_long",
+      "_status": "closed",
+      "entry_price": 9433.0,
+      "sl_price": 9393.0,
+      "risk_points": 40.0,
+      "exit_time": 1781251200,
+      "exit_reason": "sl_gap",
+      "bars_held": 1,
+      "ret_r": -1.125,
+      "ret_2t_r": -1.225
+    }
+  ]
+}

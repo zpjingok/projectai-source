@@ -722,6 +722,15 @@ def resolve_mounted_fsm_ids(
             f"Unsupported fsm_preset={fsm_preset!r}; expected 'auto_positive', 'core4_plus_native', 'core4', or 'none'."
         )
 
+    if fsm_preset == "auto_positive":
+        import warnings
+
+        warnings.warn(
+            "resolve_mounted_fsm_ids(fsm_preset='auto_positive') called without anchors: "
+            "falling back to CORE4_FSM_IDS (anchor-based auto selection was NOT performed).",
+            RuntimeWarning,
+            stacklevel=2,
+        )
     chosen = list(CORE4_FSM_IDS)
     seen_lineages = {FSM_FEATURE_REGISTRY[cid].lineage_key: cid for cid in chosen}
     if resolved_strategy_path and Path(resolved_strategy_path).is_file():

@@ -3903,9 +3903,9 @@ class TestSopV31Evolution(unittest.TestCase):
         d_final, d_fsm, has_pos = compute_positive_fsm_and_combined_distances(d_tr, d_wd, F_X, F_A)
         self.assertFalse(bool(has_pos[0]))
         self.assertTrue(bool(has_pos[1]))
-        w_t, w_w = 65.0 / 85.0, 20.0 / 85.0
+        # mixed pool: consensus positive lock applies to EVERY anchor (no per-anchor free 65:20 back door)
         for i in range(2):
-            self.assertAlmostEqual(float(d_final[i, 0]), w_t * 0.8 + w_w * 0.4, places=12)
+            self.assertAlmostEqual(float(d_final[i, 0]), 0.65 * 0.8 + 0.20 * 0.4 + 0.15 * 1.0, places=12)
         self.assertGreater(float(d_final[0, 0]), 0.65 * 0.8 + 0.20 * 0.4 + 1e-6)  # no free d_fsm=0 reward
         self.assertEqual(float(d_fsm[1, 1]), 1.0)  # positive lock vs candidate <= 0 -> standard 1.0 penalty
         self.assertEqual(float(d_fsm[0, 1]), 1.0)
@@ -3946,6 +3946,66 @@ class TestSopV31Evolution(unittest.TestCase):
                     queues_dir=root / "q", out_dir=root / "o",
                 )
             self.assertEqual(ctx.exception.exit_code, 2)
+
+
+class TestAuditFixes(unittest.TestCase):
+    def test_consensus_positive_lock_blocks_negative_anchor_arbitrage(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import (
+            compute_positive_fsm_and_combined_distances,
+        )
+
+        n = 5
+        d_tr = np.full((n, 2), 0.40)
+        d_wd = np.full((n, 2), 0.20)
+        F_A = np.array([[1.0, 1.0], [-1.0, -1.0]])
+        F_X = np.zeros((n, 2))  # degenerate candidates: no positive structure
+        d_fin, _, _ = compute_positive_fsm_and_combined_distances(d_tr, d_wd, F_X, F_A)
+        # negative-only anchor must NOT be cheaper than the positive anchor on structureless candidates
+        self.assertTrue(np.all(d_fin[:, 1] >= d_fin[:, 0] - 1e-12))
+
+    def test_envelope_never_crosses_zero_when_all_seeds_same_sign(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import build_seed_phase_envelope
+
+        invs = [
+            {"kf_t": 0.9, "km_t": 1.0, "pull_min_kf": -0.8, "min_wick_s": w, "max_bar_tr": 2.0}
+            for w in (0.11, 0.24, 2.07)
+        ]
+        env = build_seed_phase_envelope(invs)
+        self.assertGreaterEqual(env["bounds"]["min_wick_s"]["bound"], 0.0)
+        self.assertGreaterEqual(env["bounds"]["kf_t"]["bound"], 0.0)
+        self.assertLessEqual(env["bounds"]["pull_min_kf"]["bound"], 0.0)
+        # anti-monotonic paradox: adding a far-safer seed must not loosen the lower bound
+        invs2 = invs + [dict(invs[0], min_wick_s=3.5)]
+        env2 = build_seed_phase_envelope(invs2)
+        self.assertGreaterEqual(env2["bounds"]["min_wick_s"]["bound"], 0.0)
+
+    def test_velocity_channels_do_not_saturate_on_normal_slope(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import (
+            SeriesFeatureCache,
+            compute_process_trajectory_84d,
+        )
+
+        n = 200
+        ts = np.arange(n, dtype=np.int64) * 1800 + 1_700_000_000
+        rng = np.random.default_rng(5)
+        c = 100.0 + 0.18 * np.arange(n) + rng.normal(0, 0.5, n)  # ~0.18 ATR/bar drift
+        o = c + rng.normal(0, 0.2, n)
+        sc = SeriesFeatureCache.from_arrays(
+            open_ts=ts, close_ts=ts + 1800, open_p=o, high_p=np.maximum(o, c) + 0.5,
+            low_p=np.minimum(o, c) - 0.5, close_p=c, symbol="X", timeframe="30m", tf_seconds=1800,
+        )
+        mat = compute_process_trajectory_84d(sc, 190, 1, (10, 20, 35)).reshape(7, 12)
+        self.assertLess(float(np.max(np.abs(mat[6]))), 6.0)
+
+    def test_preflight_card_not_written_into_research_queues(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import write_preflight_diagnosis_json
+
+        with tempfile.TemporaryDirectory() as td:
+            qd = Path(td) / "queues"
+            od = Path(td) / "out"
+            p = write_preflight_diagnosis_json({"schema": "x"}, task_id="t1", queues_dir=qd, out_dir=od)
+            self.assertTrue(p.is_file())
+            self.assertFalse(qd.exists() and any(qd.glob("*.json")))
 
 
 if __name__ == "__main__":
