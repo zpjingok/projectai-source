@@ -122,6 +122,491 @@ NATIVE_DISTILL_FEATURE_CN: dict[str, str] = {
 
 MIN_WOULD_TAKE_RETENTION_FLOOR: float = 0.80
 MIN_FAT_TAIL_RETENTION_FLOOR: float = 0.85
+MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS: int = 30
+
+# ===========================================================================
+# 1. Lazy 11-FSM Feature Registry (`SL-CO-DISTILL-FSM-20261209` Section 2.4)
+#    - All 11 canonical pure-OHLC causal FSMs registered lazily;
+#    - Default `core4_plus_native` mounts ONLY the 4 orthogonal Core-4 blocks
+#      (`box_ma_comp`, `seq_arc_cascade_v2`, `trend_youth_vigor`, `window_queue_pinch_v2`)
+#      plus any FSM explicitly imported in the target strategy source (`<= 6` total);
+#    - Same-lineage `v1` and `v2` (e.g. `sac1/sac2`, `wqp1/wqp2`) NEVER coexist.
+# ===========================================================================
+
+
+@dataclass(frozen=True)
+class FsmFeatureEntry:
+    canonical_id: str
+    fsm_code: str
+    lineage_key: str
+    cn_name: str
+    role: str  # "positive" | "veto"
+    source_tokens: tuple[str, ...]
+    aliases: tuple[str, ...]
+    extract_fn: Callable[[SeriesFeatureCache, Sequence[tuple[int, int]], tuple[int, int, int]], np.ndarray]
+
+
+def _extract_ohlc_from_cache(cache: SeriesFeatureCache) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    c0 = float(cache.c0)
+    return (
+        (c0 + cache.o_rel).astype(np.float64),
+        (c0 + cache.h_rel).astype(np.float64),
+        (c0 + cache.l_rel).astype(np.float64),
+        (c0 + cache.c_rel).astype(np.float64),
+    )
+
+
+def _eval_fsm_box_ma_comp(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    _ = fms
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.box_ma_compression_fsm.box_ma_comp_v1 import (
+        precompute_box_ma_comp_context,
+        scan_box_ma_comp,
+    )
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    sc = scan_box_ma_comp(precompute_box_ma_comp_context(o, h, l, c))
+    coil = np.asarray(sc["is_active_coil"], dtype=bool)
+    bo_u = np.asarray(sc["is_box_breakout_bull"], dtype=bool)
+    bo_d = np.asarray(sc["is_box_breakout_bear"], dtype=bool)
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 0 <= idx < cache.n:
+            bo = bool(bo_u[idx]) if int(sgn) > 0 else bool(bo_d[idx])
+            out[k] = 1.0 if bo else (-1.0 if bool(coil[idx]) else 0.0)
+    return out
+
+
+def _eval_fsm_seq_arc_v2(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    _ = fms
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.seq_arc_cascade_fsm.seq_arc_cascade_v2 import (
+        precompute_seq_arc_cascade_v2_context,
+        scan_seq_arc_cascade_v2_for_side,
+    )
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    ctx = precompute_seq_arc_cascade_v2_context(o, h, l, c)
+    by_s = {s: scan_seq_arc_cascade_v2_for_side(ctx, s) for s in (1, -1)}
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 0 <= idx < cache.n:
+            d = by_s[1 if int(sgn) > 0 else -1]
+            act = bool(d["is_wave12_cascade"][idx]) or bool(d["is_mature_post_arc"][idx])
+            out[k] = 1.0 if act else (-1.0 if bool(d["is_dome35_branch"][idx]) else 0.0)
+    return out
+
+
+def _eval_fsm_trend_youth(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.trend_youth_vigor_fsm.trend_youth_vigor_v1 import (
+        precompute_trend_youth_vigor_context,
+        scan_trend_youth_vigor_for_side,
+    )
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    sc_name = "POOL_20_35_50" if int(fms[0]) <= 10 else "POOL_35_50_60"
+    ctx = precompute_trend_youth_vigor_context(o, h, l, c, scales=(sc_name,))
+    by_s = {s: scan_trend_youth_vigor_for_side(ctx, s, scale=sc_name) for s in (1, -1)}
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 0 <= idx < cache.n:
+            d = by_s[1 if int(sgn) > 0 else -1]
+            if bool(d["is_youth_vigor"][idx]):
+                out[k] = 1.0
+            elif bool(d["is_spine_damaged"][idx]) or bool(d["is_mature_hold"][idx]):
+                out[k] = -1.0 if bool(d["is_spine_damaged"][idx]) else 0.5
+    return out
+
+
+def _eval_fsm_wqp_v2(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    _ = fms
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.window_queue_pinch_fsm.window_queue_pinch_v2 import (
+        precompute_window_queue_pinch_v2_context,
+        scan_wqp_veto_v2_for_side,
+    )
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    ctx = precompute_window_queue_pinch_v2_context(o, h, l, c)
+    by_s = {s: scan_wqp_veto_v2_for_side(ctx, s) for s in (1, -1)}
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 0 <= idx < cache.n:
+            d = by_s[1 if int(sgn) > 0 else -1]
+            out[k] = -1.0 if bool(d["is_vetoed"][idx]) else (1.0 if bool(d["virgin_fan"][idx]) else 0.0)
+    return out
+
+
+def _eval_fsm_orbit2035(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    _ = fms
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.ma2035_orbit_fsm.ma2035_orbit_v2 import (
+        precompute_ma2035_orbit_v2_context,
+        scan_ma2035_orbit_v2_for_side,
+    )
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    ctx = precompute_ma2035_orbit_v2_context(o, h, l, c, pair=(20, 35))
+    by_s = {s: scan_ma2035_orbit_v2_for_side(ctx, s) for s in (1, -1)}
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 0 <= idx < cache.n:
+            d = by_s[1 if int(sgn) > 0 else -1]
+            act = bool(d["is_cruise"][idx]) or bool(d["is_pocket"][idx])
+            out[k] = 1.0 if act else (-1.0 if bool(d["is_decay_warn"][idx]) else 0.0)
+    return out
+
+
+def _eval_fsm_macro_bg(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    _ = fms
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.macro_trend_bg_fsm.macro_trend_bg_v1 import (
+        precompute_macro_trend_bg_v1_context,
+        scan_macro_trend_bg_v1_for_side,
+    )
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    ctx = precompute_macro_trend_bg_v1_context(o, h, l, c)
+    by_s = {s: scan_macro_trend_bg_v1_for_side(ctx, s) for s in (1, -1)}
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 0 <= idx < cache.n:
+            s_i = 1 if int(sgn) > 0 else -1
+            d = by_s[s_i]
+            opp = by_s[-s_i]
+            pos = bool(d["is_any_macro"][idx]) or bool(d["flag_floor_5060"][idx])
+            neg = bool(opp["is_any_macro"][idx])
+            out[k] = 1.0 if (pos and not neg) else (-1.0 if neg else 0.0)
+    return out
+
+
+def _eval_fsm_puff_shrink(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.ma_puff_shrink_fsm.v1 import (
+        evaluate_bar_ma_puff_shrink,
+        precompute_ma_puff_shrink_context,
+    )
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    ctx = precompute_ma_puff_shrink_context(o, h, l, c, periods=(3, 5, 10, 20, 35, 50, 60))
+    pair = (int(fms[0]), int(fms[1])) if int(fms[0]) < int(fms[1]) else (10, 20)
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 65 <= idx < cache.n:
+            ev = evaluate_bar_ma_puff_shrink(ctx, idx, 1 if int(sgn) > 0 else -1, pair=pair)
+            st = int(ev.get("state_b_code", 0))
+            out[k] = 1.0 if st in (1, 2) else (-1.0 if st >= 3 else 0.0)
+    return out
+
+
+def _eval_fsm_single_s(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.single_ma_s_fsm.v1 import evaluate_bar_s_fsm, precompute_s_fsm_context
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    p_fast = int(fms[0]) if int(fms[0]) in (5, 10, 20, 35) else 10
+    ctx = precompute_s_fsm_context(o, h, l, c, periods=(p_fast,))
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 65 <= idx < cache.n:
+            ev = evaluate_bar_s_fsm(ctx, p_fast, idx, 1 if int(sgn) > 0 else -1)
+            out[k] = 1.0 if bool(ev.get("is_confirm") or int(ev.get("state_code", 0)) >= 2) else 0.0
+    return out
+
+
+def _eval_fsm_good_k(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    _ = fms
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.kline_primitives.primitives import bar_geometry
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 0 <= idx < cache.n:
+            kg = bar_geometry(float(o[idx]), float(h[idx]), float(l[idx]), float(c[idx]), 1 if int(sgn) > 0 else -1)
+            p_dir = float(kg.get("p_dir", 0.5))
+            out[k] = 1.0 if p_dir >= 0.62 else (-1.0 if p_dir <= 0.30 else 0.0)
+    return out
+
+
+def _eval_fsm_climax_v2(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    _ = fms
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.climax_orbit_fsm.v2 import (
+        evaluate_bar_climax_orbit_v2,
+        precompute_climax_orbit_v2_context,
+    )
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    ctx = precompute_climax_orbit_v2_context(o, h, l, c, triad=(10, 20, 35))
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 65 <= idx < cache.n:
+            ev = evaluate_bar_climax_orbit_v2(ctx, idx, 1 if int(sgn) > 0 else -1)
+            if bool(ev.get("climax_onset") or ev.get("shock_flag")):
+                out[k] = -1.0
+            elif bool(ev.get("strict_silky_orbit")):
+                out[k] = 1.0
+    return out
+
+
+def _eval_fsm_turtle_soup_v4(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    _ = fms
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.turtle_soup_state.v4 import classify_ts_v4_same_tf, precompute_turtle_soup_v4
+
+    o, h, l, c = _extract_ohlc_from_cache(cache)
+    if cache.n < 65:
+        return np.zeros(len(queries), dtype=np.float64)
+    ctx = precompute_turtle_soup_v4(o, h, l, c)
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 65 <= idx < cache.n:
+            lbl = str(classify_ts_v4_same_tf(ctx, "F1_SingleSpoon_Corridor", idx, 1 if int(sgn) > 0 else -1))
+            out[k] = -1.0 if lbl.endswith("_Ban") else (1.0 if "Healthy" in lbl or "Steady" in lbl else 0.0)
+    return out
+
+
+FSM_FEATURE_REGISTRY: dict[str, FsmFeatureEntry] = {
+    "box_ma_comp": FsmFeatureEntry(
+        canonical_id="box_ma_comp",
+        fsm_code="FSM_09",
+        lineage_key="box_ma_comp",
+        cn_name="箱体均线压缩与破箱状态",
+        role="positive",
+        source_tokens=("box_ma_compression_fsm", "box_ma_comp"),
+        aliases=("box_ma_comp", "box_comp", "fsm_09"),
+        extract_fn=_eval_fsm_box_ma_comp,
+    ),
+    "seq_arc_cascade_v2": FsmFeatureEntry(
+        canonical_id="seq_arc_cascade_v2",
+        fsm_code="FSM_02",
+        lineage_key="seq_arc_cascade",
+        cn_name="多级圆弧拱顶接力状态(v2)",
+        role="positive",
+        source_tokens=("seq_arc_cascade_fsm", "seq_arc_cascade"),
+        aliases=("seq_arc_cascade_v2", "sac2", "seq_arc_cascade", "sac", "fsm_02"),
+        extract_fn=_eval_fsm_seq_arc_v2,
+    ),
+    "trend_youth_vigor": FsmFeatureEntry(
+        canonical_id="trend_youth_vigor",
+        fsm_code="FSM_01",
+        lineage_key="trend_youth_vigor",
+        cn_name="趋势青春活力与鱼尾状态",
+        role="positive",
+        source_tokens=("trend_youth_vigor_fsm", "trend_youth_vigor"),
+        aliases=("trend_youth_vigor", "tyv", "fsm_01"),
+        extract_fn=_eval_fsm_trend_youth,
+    ),
+    "window_queue_pinch_v2": FsmFeatureEntry(
+        canonical_id="window_queue_pinch_v2",
+        fsm_code="FSM_05",
+        lineage_key="window_queue_pinch",
+        cn_name="外层队列退窗枯竭护栏(v2)",
+        role="veto",
+        source_tokens=("window_queue_pinch_fsm", "window_queue_pinch"),
+        aliases=("window_queue_pinch_v2", "wqp2", "window_queue_pinch", "wqp", "fsm_05"),
+        extract_fn=_eval_fsm_wqp_v2,
+    ),
+    "ma2035_orbit_v2": FsmFeatureEntry(
+        canonical_id="ma2035_orbit_v2",
+        fsm_code="FSM_03",
+        lineage_key="ma2035_orbit",
+        cn_name="20-35双轨平行巡航状态(v2)",
+        role="positive",
+        source_tokens=("ma2035_orbit_fsm", "ma2035_orbit"),
+        aliases=("ma2035_orbit_v2", "orbit2035", "fsm_03"),
+        extract_fn=_eval_fsm_orbit2035,
+    ),
+    "macro_trend_bg": FsmFeatureEntry(
+        canonical_id="macro_trend_bg",
+        fsm_code="FSM_04",
+        lineage_key="macro_trend_bg",
+        cn_name="50-60细轨大背景托底状态",
+        role="positive",
+        source_tokens=("macro_trend_bg_fsm", "macro_trend_bg"),
+        aliases=("macro_trend_bg", "mbg", "fsm_04"),
+        extract_fn=_eval_fsm_macro_bg,
+    ),
+    "ma_puff_shrink": FsmFeatureEntry(
+        canonical_id="ma_puff_shrink",
+        fsm_code="FSM_06",
+        lineage_key="ma_puff_shrink",
+        cn_name="呼吸囊张口与干净缩口状态",
+        role="positive",
+        source_tokens=("ma_puff_shrink_fsm", "ma_puff_shrink"),
+        aliases=("ma_puff_shrink", "puff", "fsm_06"),
+        extract_fn=_eval_fsm_puff_shrink,
+    ),
+    "single_ma_s": FsmFeatureEntry(
+        canonical_id="single_ma_s",
+        fsm_code="FSM_07",
+        lineage_key="single_ma_s",
+        cn_name="单均线S弯减速再拐状态",
+        role="positive",
+        source_tokens=("single_ma_s_fsm", "single_ma_s"),
+        aliases=("single_ma_s", "s_fsm", "fsm_07"),
+        extract_fn=_eval_fsm_single_s,
+    ),
+    "kline_good_k": FsmFeatureEntry(
+        canonical_id="kline_good_k",
+        fsm_code="FSM_08",
+        lineage_key="kline_good_k",
+        cn_name="顺势实体好K原语状态",
+        role="positive",
+        source_tokens=("kline_primitives",),
+        aliases=("kline_good_k", "good_k", "fsm_08"),
+        extract_fn=_eval_fsm_good_k,
+    ),
+    "climax_orbit_v2": FsmFeatureEntry(
+        canonical_id="climax_orbit_v2",
+        fsm_code="FSM_10",
+        lineage_key="climax_orbit",
+        cn_name="贴轨稳态与离轨高潮状态(v2)",
+        role="veto",
+        source_tokens=("climax_orbit_fsm", "climax_orbit"),
+        aliases=("climax_orbit_v2", "climax", "fsm_10"),
+        extract_fn=_eval_fsm_climax_v2,
+    ),
+    "turtle_soup_v4": FsmFeatureEntry(
+        canonical_id="turtle_soup_v4",
+        fsm_code="FSM_11",
+        lineage_key="turtle_soup",
+        cn_name="海龟汤勺子锚点扫损护栏(v4)",
+        role="veto",
+        source_tokens=("turtle_soup_state",),
+        aliases=("turtle_soup_v4", "ts4", "spoon", "fsm_11"),
+        extract_fn=_eval_fsm_turtle_soup_v4,
+    ),
+}
+
+CORE4_FSM_IDS: tuple[str, ...] = (
+    "box_ma_comp",
+    "seq_arc_cascade_v2",
+    "trend_youth_vigor",
+    "window_queue_pinch_v2",
+)
+_FSM_ALIAS_MAP: dict[str, str] = {
+    al.lower(): cid for cid, ent in FSM_FEATURE_REGISTRY.items() for al in ent.aliases
+}
+# Reject explicit co-mounting of legacy v1 alongside v2 of the same lineage
+_LEGACY_V1_TOKENS: dict[str, str] = {
+    "sac1": "seq_arc_cascade",
+    "seq_arc_cascade_v1": "seq_arc_cascade",
+    "wqp1": "window_queue_pinch",
+    "window_queue_pinch_v1": "window_queue_pinch",
+    "ma2035_orbit_v1": "ma2035_orbit",
+    "climax_orbit_v1": "climax_orbit",
+}
+
+
+def resolve_mounted_fsm_ids(
+    *,
+    fsm_preset: str = "core4_plus_native",
+    mount_regimes: Sequence[str] | str | None = None,
+    resolved_strategy_path: str | None = None,
+    max_mounted: int = 6,
+) -> tuple[str, ...]:
+    """Resolve active FSM feature list obeying Core-4 + native dependency cap (`<= 6`) & v1/v2 exclusion."""
+    if mount_regimes is not None:
+        toks = (
+            [x.strip() for x in mount_regimes.split(",") if x.strip()]
+            if isinstance(mount_regimes, str)
+            else [str(x).strip() for x in mount_regimes if str(x).strip()]
+        )
+        chosen: list[str] = []
+        seen_lineages: dict[str, str] = {}
+        for t in toks:
+            tl = t.lower()
+            if tl in _LEGACY_V1_TOKENS:
+                lin = _LEGACY_V1_TOKENS[tl]
+                if lin in seen_lineages:
+                    raise ValueError(f"Same-lineage v1/v2 co-mounting forbidden: {t!r} conflicts with {seen_lineages[lin]!r}")
+                raise ValueError(f"Legacy v1 FSM {t!r} forbidden; use latest v2 alias in FSM_FEATURE_REGISTRY.")
+            cid = _FSM_ALIAS_MAP.get(tl)
+            if cid is None:
+                raise ValueError(f"Unknown FSM regime alias {t!r}; registered={sorted(FSM_FEATURE_REGISTRY)}")
+            lin = FSM_FEATURE_REGISTRY[cid].lineage_key
+            if lin in seen_lineages and seen_lineages[lin] != cid:
+                raise ValueError(f"Same-lineage FSM duplicate forbidden: {cid} vs {seen_lineages[lin]}")
+            if cid not in chosen:
+                chosen.append(cid)
+                seen_lineages[lin] = cid
+        if len(chosen) > max_mounted:
+            raise ValueError(f"Mounted FSMs ({len(chosen)}) exceed hard cap {max_mounted}; use --diagnose-all-fsms instead.")
+        return tuple(chosen)
+
+    if fsm_preset == "none":
+        return ()
+    if fsm_preset != "core4_plus_native":
+        raise ValueError(f"Unsupported fsm_preset={fsm_preset!r}; expected 'core4_plus_native' or 'none'.")
+
+    chosen = list(CORE4_FSM_IDS)
+    if resolved_strategy_path and Path(resolved_strategy_path).is_file():
+        try:
+            src_txt = Path(resolved_strategy_path).read_text(encoding="utf-8", errors="ignore")
+            for cid, ent in FSM_FEATURE_REGISTRY.items():
+                if cid in chosen:
+                    continue
+                if any(tok in src_txt for tok in ent.source_tokens):
+                    chosen.append(cid)
+                    if len(chosen) >= max_mounted:
+                        break
+        except Exception:
+            pass
+    return tuple(chosen[:max_mounted])
 
 SignalCallback = Callable[[SeriesFeatureCache], Sequence[tuple[int, ...]]]
 
@@ -283,9 +768,48 @@ def resolve_strategy_adapter(
 
     fpath, skind = _resolve_strategy_file_path(raw_s, repo_root=repo_root)
     if fpath is None:
+        # Support declarative shadow ledger plugins (e.g. `S-B1_StepBE_W25`, `S-B1_Intra`) directly!
+        raw_upper = raw_s.upper().replace("-", "_")
+        if raw_upper in ("S_B1_STEPBE_W25", "S_B1_W25", "SB1_W25", "S_B1_INTRA"):
+            from live_monitor import shadow_strategy_ledger as ssl
+
+            is_w25 = "W25" in raw_upper
+            canon_id = "S-B1_StepBE_W25" if is_w25 else "S-B1_Intra"
+            allowed_tfs_sb1 = ("30m", "15m", "10m")
+
+            def _emit_sb1(symbol: str, tf: str, cache: SeriesFeatureCache) -> list[tuple[int, int, float | None]]:
+                if tf not in allowed_tfs_sb1 or cache.n < 130:
+                    return []
+                bars = _cache_to_bar_dicts(cache)
+                tick = float(cache.tick) if float(cache.tick) > 1e-6 else 1.0
+                if is_w25:
+                    ctx = ssl._prepare_micro_lego_ctx(bars, tick)
+                    sb1_raw = ssl._scan_sb1_raw_items_live(ctx, tf, min_sig_idx=0)
+                    sigs = ssl._scan_sb1_stepbe_w25_live(ctx, sb1_raw, tf, symbol, symbol, "")
+                else:
+                    sigs = ssl._scan_sb1_intra_live(bars, tf, symbol, symbol, "", tick, min_sig_idx=0)
+                return [
+                    (
+                        int(s["entry_idx"]),
+                        1 if int(s["side"]) > 0 else -1,
+                        float(s["sl_p"]) if s.get("sl_p") is not None else None,
+                    )
+                    for s in sigs
+                    if 0 <= int(s.get("entry_idx", -1)) < cache.n
+                ]
+
+            return NativeStrategyAdapter(
+                strategy_id=canon_id,
+                source_kind="shadow_ledger_plugin",
+                resolved_path=str(repo_root / "live_monitor" / "shadow_strategy_ledger.py"),
+                allowed_timeframes=allowed_tfs_sb1,
+                exit_scheme="step_lock" if is_w25 else "wide_trail_3p",
+                emit_signals=_emit_sb1,
+            )
+
         raise FileNotFoundError(
             f"Strategy '{strategy_id_or_path}' not found in live_monitor/incubator/strategies, "
-            f"_archive/2026-12-09_pre_protianqin_cutover, or canonical 11 FSMs."
+            f"_archive/2026-12-09_pre_protianqin_cutover, shadow_strategy_ledger, or canonical 11 FSMs."
         )
 
     strat_dir = str(fpath.parent)
@@ -372,6 +896,109 @@ def _make_native_signal_id(strategy_id: str, symbol: str, timeframe: str, open_t
     return f"{strategy_id}_{clean_sym}_{timeframe}_{int(open_ts)}_{dtag}"
 
 
+def _resolve_golden_anchor_representations(
+    anchor_seeds: Sequence[str | Path | Mapping[str, Any]],
+    *,
+    fms: tuple[int, int, int],
+    mounted_fsm_ids: Sequence[str],
+    domestic_archive: Path | str = "market-data/tq-pro-archive",
+    mt4_sqlite: Path | str | None = "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
+    samples_root: Path | str = "strategy-research-v2",
+) -> list[dict[str, Any]]:
+    """Load & causally featurize Golden Anchor seeds (`18D + 32D + mounted FSMs`), stripping all outcomes.
+
+    ANTI-OVERFITTING LOCK: Never learns per-feature inverse-variance weights when `len(anchors) < 30`;
+    uses uniform frozen feature weights across all 18 wide dims + 32D trajectory + mounted Core-4 FSMs.
+    """
+    from .sample_loader import _parse_direction, audit_sample_anchor, strip_forbidden_outcome_fields
+    from .seed_fast_query import _load_sample_and_cache_from_json, _normalize_external_sample_doc
+    from .wide_context_features import compute_process_trajectory_32d, summarize_trajectory_derivatives
+
+    resolved: list[dict[str, Any]] = []
+    for item in anchor_seeds:
+        if isinstance(item, Mapping):
+            clean_doc = _normalize_external_sample_doc(strip_forbidden_outcome_fields(item))
+            if "cache" in item and isinstance(item["cache"], SeriesFeatureCache):
+                seed_cache = item["cache"]
+            else:
+                if not clean_doc.get("bars"):
+                    raise ValueError("Mapping anchor_seed must include 'bars' or preloaded 'cache'.")
+                bs = clean_doc["bars"]
+                ots = np.array([int(b["time"]) for b in bs], dtype=np.int64)
+                step = int(np.median(np.diff(ots))) if len(ots) > 1 else 1800
+                seed_cache = SeriesFeatureCache.from_arrays(
+                    open_ts=ots,
+                    close_ts=ots + step,
+                    open_p=np.array([float(b["open"]) for b in bs], dtype=np.float64),
+                    high_p=np.array([float(b["high"]) for b in bs], dtype=np.float64),
+                    low_p=np.array([float(b["low"]) for b in bs], dtype=np.float64),
+                    close_p=np.array([float(b["close"]) for b in bs], dtype=np.float64),
+                    symbol=str(clean_doc.get("symbol") or ""),
+                    timeframe=str(clean_doc.get("timeframe") or ""),
+                )
+            ov = item.get("anchor_override")
+        else:
+            raw_tok = str(item).strip()
+            ov = None
+            if "@" in raw_tok and not Path(raw_tok).exists():
+                raw_tok, ov = raw_tok.rsplit("@", 1)
+                if ov.isdigit():
+                    ov = int(ov)
+            clean_doc, seed_cache = _load_sample_and_cache_from_json(
+                raw_tok,
+                domestic_archive=domestic_archive,
+                mt4_sqlite=mt4_sqlite,
+                samples_root=samples_root,
+            )
+
+        sgn = _parse_direction(clean_doc.get("direction"))
+        if sgn not in (-1, 1):
+            raise ValueError(f"Golden anchor '{clean_doc.get('id')}' missing valid direction (+1/-1).")
+        is_mt4 = str(clean_doc.get("contract_id") or "").lower().startswith("mt4:")
+        aud = audit_sample_anchor(clean_doc, seed_cache, sgn, fms=fms, anchor_override=ov, is_mt4=is_mt4)
+        idx = int(aud.confirmed_idx)  # type: ignore[arg-type]
+
+        f18 = compute_wide_context_18d(seed_cache, idx, sgn, fms)
+        t32 = compute_process_trajectory_32d(seed_cache, idx, sgn, fms)
+        derivs = summarize_trajectory_derivatives(t32)
+        cusum_val = float(compute_cusum_breakout_surge(seed_cache, idx, sgn, fms))
+        fsm_vals = np.array(
+            [float(FSM_FEATURE_REGISTRY[fid].extract_fn(seed_cache, [(idx, sgn)], fms)[0]) for fid in mounted_fsm_ids],
+            dtype=np.float64,
+        )
+        feat_base22 = np.concatenate(
+            [
+                np.asarray(f18, dtype=np.float64),
+                np.array(
+                    [
+                        derivs["traj_cohesion_duration"],
+                        derivs["traj_slope_smoothness"],
+                        derivs["traj_slow_adherence"],
+                        cusum_val,
+                    ],
+                    dtype=np.float64,
+                ),
+            ]
+        )
+        feat_full = np.concatenate([feat_base22, fsm_vals]) if fsm_vals.size > 0 else feat_base22
+        resolved.append(
+            {
+                "anchor_id": str(clean_doc.get("id") or aud.sample_id),
+                "symbol": str(clean_doc.get("symbol") or seed_cache.symbol),
+                "timeframe": str(clean_doc.get("timeframe") or seed_cache.timeframe),
+                "sgn": int(sgn),
+                "anchor_idx": idx,
+                "t_star": int(seed_cache.open_ts[idx]),
+                "fms": list(fms),
+                "features_18": np.asarray(f18, dtype=np.float64),
+                "trajectory_32": np.asarray(t32, dtype=np.float64),
+                "fsm_vec": fsm_vals,
+                "features_full": feat_full,
+            }
+        )
+    return resolved
+
+
 def generate_native_stage1_alignment_queue(
     *,
     task_id: str,
@@ -380,43 +1007,133 @@ def generate_native_stage1_alignment_queue(
     signal_fn: SignalCallback | None = None,
     queues_dir: Path | str | None = None,
     sample_size: int = 20,
+    noise_sample_size: int = 10,
     fms: tuple[int, int, int] = (10, 20, 35),
     sampling_mode: str = "chronological",
+    anchor_seeds: Sequence[str | Path | Mapping[str, Any]] | None = None,
+    fsm_preset: str = "core4_plus_native",
+    mount_regimes: Sequence[str] | str | None = None,
+    domestic_archive: Path | str = "market-data/tq-pro-archive",
+    mt4_sqlite: Path | str | None = "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
+    samples_root: Path | str = "strategy-research-v2",
 ) -> dict[str, Any]:
-    """Channel A Stage 1: Deterministic outcome-independent native signal queue (physically ZERO PnL)."""
-    from .wide_context_features import resolve_trajectory_window_bars
+    """Channel A Stage 1: Deterministic outcome-independent native signal queue (physically ZERO PnL).
+
+    - Without `anchor_seeds`: deterministic chronological sampling across `<= 2024-12-31` native signals.
+    - With `anchor_seeds` (`S_gold`): ranks native signals against `S_gold` using ONLY frozen `18D` quantile
+      distance + `32D` process trajectory distance + mounted `Core-4` FSM agreement (uniform weights when
+      `len(S_gold) < 30`, zero ad-hoc feature invention, zero `if-else` magic thresholds), and emits two
+      physically separated Workbench files (`<task_id>_alignment_queue.json` & `<task_id>_noise_top10.json`).
+    """
+    from .wide_context_features import (
+        compute_process_trajectory_32d,
+        process_trajectory_distance,
+        resolve_trajectory_window_bars,
+    )
 
     adapter = resolve_strategy_adapter(strategy_id_or_path, signal_fn=signal_fn, fms=fms)
-    valid_entries, excluded_syms, _ = _iter_validated_domestic_entries(base_table, allow_index_for_stage1=False)
+    has_anchors = bool(anchor_seeds and len(anchor_seeds) > 0)
+    mounted_fsms = resolve_mounted_fsm_ids(
+        fsm_preset=fsm_preset,
+        mount_regimes=mount_regimes,
+        resolved_strategy_path=adapter.resolved_path,
+    )
+    golden_anchors = (
+        _resolve_golden_anchor_representations(
+            anchor_seeds,  # type: ignore[arg-type]
+            fms=fms,
+            mounted_fsm_ids=mounted_fsms,
+            domestic_archive=domestic_archive,
+            mt4_sqlite=mt4_sqlite,
+            samples_root=samples_root,
+        )
+        if has_anchors
+        else []
+    )
+
+    # Allow index/MT4 in Stage 1 when golden anchors are used so 100% of Workbench cards open cleanly (Iron Rule 11)
+    valid_entries, excluded_syms, _ = _iter_validated_domestic_entries(
+        base_table, allow_index_for_stage1=has_anchors
+    )
+    if has_anchors:
+        for ent in base_table.entries:
+            if str(ent.market).lower() == "mt4" or str(ent.source_kind).lower() == "mt4":
+                valid_entries.append(ent)
+
     win_bars = int(resolve_trajectory_window_bars(fms))
+    hl_mas = sorted({3, 5, 10, 20, 35, 50, 60, int(fms[0]), int(fms[1]), int(fms[2])}) if has_anchors else [int(x) for x in fms]
 
     # Collect native signals strictly without reading any post-signal bars or PnL!
     raw_signals: list[dict[str, Any]] = []
+    raw_reps: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+
     for ent in valid_entries:
         cache = ent.cache
-        norm_sym = _normalize_domestic_sym(ent.symbol)
+        is_mt4 = str(ent.market).lower() == "mt4" or str(ent.source_kind).lower() == "mt4"
+        norm_sym = str(ent.symbol).upper() if is_mt4 else _normalize_domestic_sym(ent.symbol)
+        wb_sym = (
+            norm_sym
+            if is_mt4
+            else (str(ent.symbol) if str(ent.symbol).startswith("KQ.i@") else norm_sym)
+        )
+        wb_cid = (
+            f"mt4:{norm_sym}"
+            if is_mt4
+            else (
+                str(ent.contract_id)
+                if str(ent.contract_id).startswith("tianqin:")
+                else (f"tianqin:{wb_sym}" if wb_sym.startswith("KQ.i@") else str(ent.contract_id))
+            )
+        )
         emitted = adapter.emit_signals(norm_sym, str(ent.timeframe), cache)
+        kept_bar_sigs: list[tuple[int, int]] = []
         for bar_idx, sgn, _sl_p in emitted:
             if bar_idx < 0 or bar_idx >= cache.n:
                 continue
             close_ts_i = int(cache.close_ts[bar_idx])
-            if close_ts_i >= int(DESIGN_2025_START_TS):
+            cutoff = int(MT4_2025_START_UTC) if is_mt4 else int(DESIGN_2025_START_TS)
+            if close_ts_i >= cutoff:
                 raise LeakageGuardError(
                     f"Post-2024 native signal blocked: {norm_sym} {ent.timeframe} close_ts={close_ts_i}"
                 )
+            if has_anchors and bar_idx < max(65, win_bars + 5):
+                continue
+            kept_bar_sigs.append((int(bar_idx), int(sgn)))
+
+        if not kept_bar_sigs:
+            continue
+
+        fsm_mat = (
+            np.column_stack(
+                [FSM_FEATURE_REGISTRY[fid].extract_fn(cache, kept_bar_sigs, fms) for fid in mounted_fsms]
+            )
+            if (has_anchors and mounted_fsms)
+            else np.zeros((len(kept_bar_sigs), 0), dtype=np.float64)
+        )
+
+        for loc_i, (bar_idx, sgn) in enumerate(kept_bar_sigs):
+            if has_anchors:
+                f18 = compute_wide_context_18d(cache, bar_idx, sgn, fms)
+                t32 = compute_process_trajectory_32d(cache, bar_idx, sgn, fms)
+                if not (np.all(np.isfinite(f18)) and np.all(np.isfinite(t32))):
+                    continue
+                raw_reps.append((f18, t32, fsm_mat[loc_i]))
             open_ts_i = int(cache.open_ts[bar_idx])
+            close_ts_i = int(cache.close_ts[bar_idx])
             hl_start_idx = max(0, bar_idx - win_bars + 1)
+            entry_px = round(float(cache.c0 + cache.c_rel[bar_idx]), 6)
             sig_id = _make_native_signal_id(adapter.strategy_id, norm_sym, str(ent.timeframe), open_ts_i, sgn)
             raw_signals.append(
                 {
                     "signal_id": sig_id,
-                    "symbol": norm_sym,
-                    "contract_id": str(ent.contract_id),
-                    "name": norm_sym,
+                    "symbol": wb_sym,
+                    "contract_id": wb_cid,
+                    "name": wb_sym,
                     "timeframe": str(ent.timeframe),
                     "micro_tf": str(ent.timeframe),
                     "macro_tf": str(ent.timeframe),
                     "signal_time": open_ts_i,
+                    "entry_price": entry_px,
                     "anchor_t_star": open_ts_i,
                     "anchor_t_star_close": close_ts_i,
                     "bar_idx": int(bar_idx),
@@ -425,66 +1142,204 @@ def generate_native_stage1_alignment_queue(
                     "highlight_window_bars": win_bars,
                     "direction": "long" if int(sgn) > 0 else "short",
                     "pair_role": f"原生信号 | {adapter.strategy_id} | 时间序抽样",
-                    "highlight_mas": {"micro": [int(x) for x in fms]},
+                    "highlight_mas": {"micro": hl_mas},
                     "strategy_id": adapter.strategy_id,
                     "geometry_metrics": {
                         "bar_idx": int(bar_idx),
-                        "sampling_mode": str(sampling_mode),
+                        "sampling_mode": "golden_anchor_frozen_space" if has_anchors else str(sampling_mode),
                     },
                 }
             )
 
-    # STRICTLY deterministic chronological ordering (zero PnL sorting!)
-    raw_signals.sort(key=lambda s: (int(s["anchor_t_star_close"]), str(s["symbol"]), str(s["timeframe"]), int(s["bar_idx"])))
-    k_take = max(1, int(sample_size))
-    if len(raw_signals) <= k_take:
-        sampled = list(raw_signals)
-    else:
-        # Evenly strided deterministic chronological sampling across the timeline
-        pick_idx = np.linspace(0, len(raw_signals) - 1, k_take, dtype=int)
-        sampled = [raw_signals[int(i)] for i in dict.fromkeys(pick_idx.tolist())]
+    noise_queue_path: Path | None = None
+    noise_sampled: list[dict[str, Any]] = []
 
-    for rk, sig in enumerate(sampled, start=1):
-        sig["geometry_metrics"]["chronological_rank"] = rk
+    if has_anchors and raw_signals:
+        # Rank strictly in FROZEN 18D empirical quantile space + 32D trajectory + Core-4 FSM (UNIFORM weights!)
+        X18 = np.vstack([r[0] for r in raw_reps])
+        N_sig = X18.shape[0]
+        U_X = np.zeros_like(X18)
+        A18 = np.vstack([a["features_18"] for a in golden_anchors])
+        U_A = np.zeros_like(A18)
+        for j in range(18):
+            col = X18[:, j]
+            order = np.argsort(col, kind="mergesort")
+            ranks = np.empty(N_sig, dtype=np.float64)
+            ranks[order] = np.linspace(0.0, 1.0, N_sig)
+            U_X[:, j] = ranks
+            for k_a in range(A18.shape[0]):
+                U_A[k_a, j] = float(np.mean(col <= A18[k_a, j]))
+
+        u_seed = np.mean(U_A, axis=0)
+        t32_seed = np.mean(np.vstack([a["trajectory_32"] for a in golden_anchors]), axis=0)
+        d_wide_all = np.mean(np.abs(U_X - u_seed[None, :]), axis=1)
+
+        if mounted_fsms:
+            F_X = np.vstack([r[2] for r in raw_reps])
+            f_seed = np.mean(np.vstack([a["fsm_vec"] for a in golden_anchors]), axis=0)
+            d_fsm_all = 0.5 * np.mean(np.abs(F_X - f_seed[None, :]), axis=1)
+        else:
+            d_fsm_all = np.zeros(N_sig, dtype=np.float64)
+
+        # 2 directional sign hard gates from SOP v3.1 Step 1.2 (`H-Sign1` slope, `H-Sign2` curvature)
+        slope_seed = float(np.mean(A18[:, 0]))
+        curv_seed = float(np.mean(A18[:, 1]))
+        pass_sign1 = (X18[:, 0] * slope_seed) >= -1e-6
+        pass_sign2 = ((X18[:, 1] * curv_seed) >= -0.05) if abs(curv_seed) >= 0.12 else np.ones(N_sig, dtype=bool)
+        gate_ok = pass_sign1 & pass_sign2
+        cand_indices = np.flatnonzero(gate_ok).tolist()
+        if not cand_indices:
+            cand_indices = list(range(N_sig))
+
+        # Causal non-overlap dedup (12 bars) by pre-score
+        pre_scores = 0.70 * d_wide_all + 0.30 * d_fsm_all
+        cand_indices.sort(key=lambda i: (float(pre_scores[i]), int(raw_signals[i]["anchor_t_star_close"])))
+        dedup_idx: list[int] = []
+        seen_bars: dict[tuple[str, str, str], list[int]] = {}
+        for i in cand_indices:
+            s = raw_signals[i]
+            key_s = (str(s["symbol"]), str(s["timeframe"]), str(s["direction"]))
+            used_b = seen_bars.setdefault(key_s, [])
+            if any(abs(int(s["bar_idx"]) - b0) < 12 for b0 in used_b):
+                continue
+            used_b.append(int(s["bar_idx"]))
+            dedup_idx.append(i)
+
+        top500_idx = dedup_idx[:500]
+        scored_top: list[tuple[float, float, float, float, int]] = []
+        for i in top500_idx:
+            d_tr = float(process_trajectory_distance(raw_reps[i][1], t32_seed, allow_elastic_band1=True))
+            d_wd = float(d_wide_all[i])
+            d_fs = float(d_fsm_all[i])
+            d_fin = 0.50 * d_tr + 0.35 * d_wd + 0.15 * d_fs
+            scored_top.append((d_fin, d_tr, d_wd, d_fs, i))
+        scored_top.sort(key=lambda t: (t[0], int(raw_signals[t[4]]["anchor_t_star_close"])))
+
+        k_take = max(1, int(sample_size))
+        sampled = []
+        for rk, (d_fin, d_tr, d_wd, d_fs, idx_i) in enumerate(scored_top[:k_take], start=1):
+            sig = dict(raw_signals[idx_i])
+            sig["pair_role"] = f"#{rk} 黄金近邻 | 综合距={d_fin:.3f} (轨迹={d_tr:.3f}, 广角={d_wd:.3f}, FSM={d_fs:.3f})"
+            sig["geometry_metrics"] = {
+                **dict(sig["geometry_metrics"]),
+                "rank": rk,
+                "d_final": round(d_fin, 5),
+                "d_traj": round(d_tr, 5),
+                "d_wide_quantile": round(d_wd, 5),
+                "d_fsm": round(d_fs, 5),
+            }
+            sampled.append(sig)
+
+        # Physically separate noise/far-mismatch queue (`<task_id>_noise_top10.json`) per SOP v3.1 Step 1.3 #1
+        k_noise = max(0, int(noise_sample_size))
+        if k_noise > 0 and len(dedup_idx) > k_take:
+            far_indices = sorted(dedup_idx, key=lambda i: float(pre_scores[i]), reverse=True)[:k_noise]
+            for rk_n, idx_n in enumerate(far_indices, start=1):
+                sig_n = dict(raw_signals[idx_n])
+                sig_n["pair_role"] = f"[老策略远端杂单 #{rk_n}] 初筛距={float(pre_scores[idx_n]):.3f}"
+                sig_n["geometry_metrics"] = {
+                    **dict(sig_n["geometry_metrics"]),
+                    "noise_rank": rk_n,
+                    "pre_distance": round(float(pre_scores[idx_n]), 5),
+                }
+                noise_sampled.append(sig_n)
+
+        n_p1 = int(np.sum(pass_sign1))
+        n_p2 = int(np.sum(gate_ok))
+        scan_status = "GOLDEN_ANCHOR_FROZEN_SPACE"
+        funnel_meta = {
+            "n_same_fms_scanned": N_sig,
+            "n_pass_h_sign1_slope": n_p1,
+            "n_pass_h_sign2_curv": n_p2,
+            "n_after_causal_non_overlap": len(dedup_idx),
+            "n_top500_for_traj": len(top500_idx),
+            "n_top20_emitted": len(sampled),
+            "n_noise_emitted_separate_file": len(noise_sampled),
+            "cross_scale_mixed_in_main_pool": 0,
+            "excluded_domestic_symbols": excluded_syms,
+            "mounted_fsms": list(mounted_fsms),
+            "feature_weight_mode": "uniform_frozen_anti_overfit",
+        }
+    else:
+        # STRICTLY deterministic chronological ordering (zero PnL sorting!)
+        raw_signals.sort(key=lambda s: (int(s["anchor_t_star_close"]), str(s["symbol"]), str(s["timeframe"]), int(s["bar_idx"])))
+        k_take = max(1, int(sample_size))
+        if len(raw_signals) <= k_take:
+            sampled = list(raw_signals)
+        else:
+            pick_idx = np.linspace(0, len(raw_signals) - 1, k_take, dtype=int)
+            sampled = [raw_signals[int(i)] for i in dict.fromkeys(pick_idx.tolist())]
+
+        for rk, sig in enumerate(sampled, start=1):
+            sig["geometry_metrics"]["chronological_rank"] = rk
+
+        scan_status = "NATIVE_DETERMINISTIC"
+        funnel_meta = {
+            "n_same_fms_scanned": len(raw_signals),
+            "n_pass_h_sign1_slope": len(raw_signals),
+            "n_pass_h_sign2_curv": len(raw_signals),
+            "n_after_causal_non_overlap": len(raw_signals),
+            "n_top500_for_traj": len(raw_signals),
+            "n_top20_emitted": len(sampled),
+            "cross_scale_mixed_in_main_pool": 0,
+            "excluded_domestic_symbols": excluded_syms,
+            "mounted_fsms": list(mounted_fsms),
+        }
 
     seed_anchor_meta = {
         "strategy_id": adapter.strategy_id,
         "strategy_source": adapter.source_kind,
-        "symbol": "CONSTITUTIONAL_ALL_15",
+        "symbol": ",".join(a["anchor_id"] for a in golden_anchors) if has_anchors else "CONSTITUTIONAL_ALL_15",
         "timeframe": ",".join(sorted({str(e.timeframe) for e in valid_entries})),
-        "t_star": int(sampled[0]["anchor_t_star"]) if sampled else 0,
-        "anchor_mode": "native_strategy_signal",
+        "t_star": int(golden_anchors[0]["t_star"]) if has_anchors else (int(sampled[0]["anchor_t_star"]) if sampled else 0),
+        "anchor_mode": "golden_anchor_frozen_space" if has_anchors else "native_strategy_signal",
         "fms": [int(x) for x in fms],
         "trajectory_window_bars": win_bars,
-        "scan_source": f"native_strategy:{adapter.strategy_id} (<= 2024-12-31, All_15 real contracts)",
-    }
-    funnel_meta = {
-        "n_same_fms_scanned": len(raw_signals),
-        "n_pass_h_sign1_slope": len(raw_signals),
-        "n_pass_h_sign2_curv": len(raw_signals),
-        "n_after_causal_non_overlap": len(raw_signals),
-        "n_top500_for_traj": len(raw_signals),
-        "n_top20_emitted": len(sampled),
-        "cross_scale_mixed_in_main_pool": 0,
-        "excluded_domestic_symbols": excluded_syms,
+        "golden_anchor_ids": [a["anchor_id"] for a in golden_anchors],
+        "mounted_fsms": list(mounted_fsms),
+        "scan_source": f"native_strategy:{adapter.strategy_id} (<= 2024-12-31)",
     }
 
     queue_doc = build_stage1_alignment_queue_doc(
         task_id=task_id,
         channel="strategy_distill",
-        title=f"策略原生信号阶段1核图队列 · {adapter.strategy_id} ({len(sampled)}例)",
+        title=(
+            f"黄金样本锚定阶段1纯近邻队列 · {adapter.strategy_id} ({len(sampled)}例)"
+            if has_anchors
+            else f"策略原生信号阶段1核图队列 · {adapter.strategy_id} ({len(sampled)}例)"
+        ),
         note=(
-            f"通道A原生策略 {adapter.strategy_id} 按确定性时间顺序抽样 {len(sampled)}/{len(raw_signals)} 例"
+            f"通道A原生策略 {adapter.strategy_id} 围绕黄金样本 {[a['anchor_id'] for a in golden_anchors]} "
+            f"在冻结特征空间（18维广角+32维轨迹+Core4状态机，等权零过拟合，<=2024-12-31，零盈亏）召回 Top-{len(sampled)} 纯近邻；"
+            f"远端杂单已物理隔离至独立文件。"
+            if has_anchors
+            else f"通道A原生策略 {adapter.strategy_id} 按确定性时间顺序抽样 {len(sampled)}/{len(raw_signals)} 例"
             f"（宪法15标准品种真实主力单合约，<= 2024-12-31，零盈亏字段）。"
             f"请标注每例为「会做(would_take) / 会跳过(would_skip) / 拿不准(unsure)」。"
         ),
         seed_anchor=seed_anchor_meta,
         funnel=funnel_meta,
-        scan_status="NATIVE_DETERMINISTIC",
+        scan_status=scan_status,
         signals=sampled,
         cross_scale_appendix=[],
     )
     queue_path = write_stage1_alignment_queue(queue_doc, queues_dir=queues_dir)
+
+    if noise_sampled:
+        noise_doc = build_stage1_alignment_queue_doc(
+            task_id=f"{task_id}_noise",
+            channel="strategy_distill",
+            title=f"老策略远端杂单对照队列（物理隔离）· {adapter.strategy_id} ({len(noise_sampled)}例)",
+            note=f"物理分文件存放的老策略 {adapter.strategy_id} 远端杂单对照（防 Workbench 时间倒序混入近邻首页，零盈亏）。",
+            seed_anchor=seed_anchor_meta,
+            funnel=funnel_meta,
+            scan_status="NATIVE_NOISE_CONTRAST",
+            signals=noise_sampled,
+            cross_scale_appendix=[],
+        )
+        noise_queue_path = write_stage1_alignment_queue(
+            noise_doc, queues_dir=queues_dir, filename_suffix="_top10.json"
+        )
 
     result: dict[str, Any] = {
         "schema": "sop_v31_native_stage1_queue_v1",
@@ -496,14 +1351,22 @@ def generate_native_stage1_alignment_queue(
         "resolved_strategy_path": adapter.resolved_path,
         "alignment_session_hash": queue_doc["alignment_session_hash"],
         "queue_path": str(queue_path),
-        "sampling_mode": str(sampling_mode),
+        "noise_queue_path": str(noise_queue_path) if noise_queue_path is not None else None,
+        "sampling_mode": "golden_anchor_frozen_space" if has_anchors else str(sampling_mode),
+        "golden_anchor_ids": [a["anchor_id"] for a in golden_anchors],
+        "mounted_fsms": list(mounted_fsms),
         "n_native_signals_total": len(raw_signals),
         "n_sampled_for_review": len(sampled),
+        "n_noise_sampled": len(noise_sampled),
         "excluded_domestic_symbols": excluded_syms,
         "seed_anchor": seed_anchor_meta,
         "funnel": funnel_meta,
-        "scan_status": "NATIVE_DETERMINISTIC",
-        "seed_vs_top10_geometry": {"sampling_mode": str(sampling_mode), "n_sampled": len(sampled)},
+        "scan_status": scan_status,
+        "seed_vs_top10_geometry": {
+            "sampling_mode": "golden_anchor_frozen_space" if has_anchors else str(sampling_mode),
+            "n_sampled": len(sampled),
+            "golden_anchors": [a["anchor_id"] for a in golden_anchors],
+        },
         "signals": sampled,
         "zero_pnl_verified": True,
     }
@@ -629,6 +1492,42 @@ def _purged_cv_eval_rule(
     return oof_keep, float(np.sum(oof_r))
 
 
+def _evaluate_fsm_single_soldier_audit(
+    fsm_col: np.ndarray,
+    good_mask: np.ndarray,
+    waste_mask: np.ndarray,
+    r2_arr: np.ndarray,
+    fsm_entry: FsmFeatureEntry,
+) -> dict[str, Any]:
+    """Quantify each FSM's good-trade retention vs waste-trade cut rate on native trades (`L1`)."""
+    n = int(fsm_col.shape[0])
+    if n == 0:
+        return {"fsm_id": fsm_entry.canonical_id, "cn_name": fsm_entry.cn_name, "n_trades": 0}
+    if fsm_entry.role == "veto":
+        keep_mask = fsm_col >= -0.5  # -1.0 indicates veto triggered
+    else:
+        keep_mask = fsm_col > 0.0
+    n_good = int(np.sum(good_mask))
+    n_waste = int(np.sum(waste_mask))
+    good_ret = float(np.sum(keep_mask & good_mask) / n_good) if n_good > 0 else 1.0
+    waste_cut = float(np.sum((~keep_mask) & waste_mask) / n_waste) if n_waste > 0 else 0.0
+    kept_mean_r = float(np.mean(r2_arr[keep_mask])) if np.any(keep_mask) else 0.0
+    cut_mean_r = float(np.mean(r2_arr[~keep_mask])) if np.any(~keep_mask) else 0.0
+    return {
+        "fsm_id": fsm_entry.canonical_id,
+        "fsm_code": fsm_entry.fsm_code,
+        "cn_name": fsm_entry.cn_name,
+        "role": fsm_entry.role,
+        "keep_rate": round(float(np.mean(keep_mask)), 4),
+        "good_trade_retention_rate": round(good_ret, 4),
+        "waste_trade_cut_rate": round(waste_cut, 4),
+        "net_purity_lift": round(good_ret + waste_cut - 1.0, 4),
+        "kept_mean_2t_r": round(kept_mean_r, 4),
+        "blocked_mean_2t_r": round(cut_mean_r, 4),
+        "self_lock_warning": bool(good_ret < 0.70 and cut_mean_r > 0.0),
+    }
+
+
 def _fit_l2_whitebox_filter(
     *,
     X_dev: np.ndarray,
@@ -639,6 +1538,10 @@ def _fit_l2_whitebox_filter(
     X_all: np.ndarray,
     r2_all: np.ndarray,
     signal_ids_all: Sequence[str],
+    feature_names: Sequence[str] = NATIVE_DISTILL_FEATURE_NAMES,
+    feature_cn_map: Mapping[str, str] = NATIVE_DISTILL_FEATURE_CN,
+    X_golden_anchors: np.ndarray | None = None,
+    golden_anchor_ids: Sequence[str] = (),
     min_would_take_retention: float = MIN_WOULD_TAKE_RETENTION_FLOOR,
     min_fat_tail_retention: float = MIN_FAT_TAIL_RETENTION_FLOOR,
     ledger_path: Path | str = DEFAULT_EVOLUTION_LEDGER,
@@ -647,21 +1550,30 @@ def _fit_l2_whitebox_filter(
     record_to_ledger: bool = True,
     n_boot_wrc: int = 400,
 ) -> tuple[WhiteBoxFilterRule, dict[str, Any]]:
-    """Learn `max_depth <= 2` white-box entry cutter on dev split with hard ZPJ + fat-tail + WRC/SPA guards."""
+    """Learn `max_depth <= 2` white-box entry cutter on dev split with Anchor Must-Pass + ZPJ + fat-tail + WRC/SPA."""
     noop_rule = WhiteBoxFilterRule(
         rule_id="L2_NO_OP_KEEP_ALL",
         rule_type="noop",
-        description_cn="保留全部入场（无候选规则同时通过好单留存>=80%、肥尾留存>=85%与OOF净增益门槛）",
+        description_cn="保留全部入场（无候选规则同时通过黄金锚点100%必过、好单留存>=80%、肥尾留存>=85%与OOF净增益门槛）",
         max_depth=0,
         feature_indices=(),
         feature_names=(),
     )
+    n_anchors = int(X_golden_anchors.shape[0]) if (X_golden_anchors is not None and X_golden_anchors.size > 0) else 0
+    anchor_proof_noop = {
+        "n_golden_anchors": n_anchors,
+        "golden_anchor_ids": list(golden_anchor_ids),
+        "kept_count": n_anchors,
+        "retention_rate": 1.0,
+        "all_100pct_passed": True,
+    }
     n_dev = int(r2_dev.shape[0])
     if n_dev < 8:
         lbl_audit = _evaluate_zpj_label_audit(signal_ids_all, np.ones(len(signal_ids_all), dtype=bool), signal_labels)
         return noop_rule, {
             "selected_rule": noop_rule.to_dict(),
             "zpj_label_audit": lbl_audit,
+            "golden_anchor_must_pass_proof": anchor_proof_noop,
             "top5pct_fat_tail_r_retention": 1.0,
             "candidates_tested": 0,
             "wrc_spa_gate": {"valid": False, "gate_passed": False, "rejection_reason": "INSUFFICIENT_DEV_TRADES"},
@@ -672,7 +1584,7 @@ def _fit_l2_whitebox_filter(
     candidate_rules: list[tuple[WhiteBoxFilterRule, np.ndarray, float]] = []
     trial_outcomes_map: dict[str, np.ndarray] = {}
 
-    # 1. Single-feature quantile threshold candidates (`max_depth=1`) on top features (including 32D derivs & CUSUM)
+    # 1. Single-feature quantile/state threshold candidates (`max_depth=1`) across 18D + 32D derivs + CUSUM + mounted FSMs
     corrs = []
     for j in range(X_dev.shape[1]):
         col = X_dev[:, j]
@@ -683,23 +1595,42 @@ def _fit_l2_whitebox_filter(
         if np.isfinite(c):
             corrs.append((abs(c), c, j))
     corrs.sort(reverse=True)
-    top_feat_indices = [j for _, _, j in corrs[:5]]
-    # Always include CUSUM breakout surge in candidate search!
-    cusum_idx = NATIVE_DISTILL_FEATURE_NAMES.index(CUSUM_PROBE_NAME)
-    if cusum_idx not in top_feat_indices and cusum_idx < X_dev.shape[1]:
-        top_feat_indices.append(cusum_idx)
+    top_feat_indices = [j for _, _, j in corrs[:6]]
+    if CUSUM_PROBE_NAME in feature_names:
+        cusum_idx = list(feature_names).index(CUSUM_PROBE_NAME)
+        if cusum_idx not in top_feat_indices and cusum_idx < X_dev.shape[1]:
+            top_feat_indices.append(cusum_idx)
+    # Also include mounted FSM columns (`fsm:*`) with non-zero variance
+    for j, fn in enumerate(feature_names):
+        if str(fn).startswith("fsm:") and j not in top_feat_indices and j < X_dev.shape[1]:
+            if float(np.std(X_dev[:, j])) > 1e-9:
+                top_feat_indices.append(j)
 
     for j in top_feat_indices:
-        fname = NATIVE_DISTILL_FEATURE_NAMES[j]
-        cn = NATIVE_DISTILL_FEATURE_CN.get(fname, fname)
-        for q_cut, keep_ge in ((0.20, True), (0.80, False)):
-            def _mk_builder(feat_j: int = j, q_c: float = q_cut, k_ge: bool = keep_ge, fn: str = fname, c_n: str = cn) -> Callable[[np.ndarray, np.ndarray], WhiteBoxFilterRule]:
+        fname = str(feature_names[j])
+        cn = str(feature_cn_map.get(fname, fname))
+        if fname.startswith("fsm:"):
+            cut_specs = ((0.0, True, "state_ge0"), (0.5, True, "state_pos"))
+        else:
+            cut_specs = ((0.20, True, "q20"), (0.80, False, "q80"))
+        for q_or_thr, keep_ge, tag_s in cut_specs:
+            is_fsm_col = fname.startswith("fsm:")
+
+            def _mk_builder(
+                feat_j: int = j,
+                val_c: float = q_or_thr,
+                k_ge: bool = keep_ge,
+                fn: str = fname,
+                c_n: str = cn,
+                tg: str = tag_s,
+                fixed_thr: bool = is_fsm_col,
+            ) -> Callable[[np.ndarray, np.ndarray], WhiteBoxFilterRule]:
                 def _build(x_tr: np.ndarray, y_tr: np.ndarray) -> WhiteBoxFilterRule:
                     _ = y_tr
-                    thr = float(np.quantile(x_tr[:, feat_j], q_c))
+                    thr = float(val_c) if fixed_thr else float(np.quantile(x_tr[:, feat_j], val_c))
                     op_cn = ">=" if k_ge else "<="
                     return WhiteBoxFilterRule(
-                        rule_id=f"L2_1D_{fn}_{'ge' if k_ge else 'le'}_q{int(q_c*100)}",
+                        rule_id=f"L2_1D_{fn}_{'ge' if k_ge else 'le'}_{tg}",
                         rule_type="threshold_1d",
                         description_cn=f"{c_n} {op_cn} {thr:.3f}",
                         max_depth=1,
@@ -713,8 +1644,9 @@ def _fit_l2_whitebox_filter(
             builder = _mk_builder()
             oof_keep, oof_sum = _purged_cv_eval_rule(X_dev, r2_dev, builder)
             full_rule = builder(X_dev, r2_dev)
-            candidate_rules.append((full_rule, oof_keep, oof_sum))
-            trial_outcomes_map[full_rule.rule_id] = np.where(oof_keep, r2_dev, 0.0)
+            if full_rule.rule_id not in trial_outcomes_map:
+                candidate_rules.append((full_rule, oof_keep, oof_sum))
+                trial_outcomes_map[full_rule.rule_id] = np.where(oof_keep, r2_dev, 0.0)
 
     # 2. Shallow `DecisionTreeClassifier(max_depth=2)` white-box waste cutter
     def _build_tree_d2(x_tr: np.ndarray, y_tr: np.ndarray) -> WhiteBoxFilterRule:
@@ -733,8 +1665,8 @@ def _fit_l2_whitebox_filter(
         if not bad_leaves or len(bad_leaves) == len(np.unique(leaves)):
             return noop_rule
         used_idx = sorted({int(f) for f in clf.tree_.feature.tolist() if int(f) >= 0})
-        used_names = tuple(NATIVE_DISTILL_FEATURE_NAMES[i] for i in used_idx if i < len(NATIVE_DISTILL_FEATURE_NAMES))
-        used_cn = "、".join(NATIVE_DISTILL_FEATURE_CN.get(nm, nm) for nm in used_names)
+        used_names = tuple(str(feature_names[i]) for i in used_idx if i < len(feature_names))
+        used_cn = "、".join(str(feature_cn_map.get(nm, nm)) for nm in used_names)
         return WhiteBoxFilterRule(
             rule_id="L2_TREE_DEPTH2_WASTE_CUTTER",
             rule_type="tree_depth2",
@@ -763,16 +1695,26 @@ def _fit_l2_whitebox_filter(
     )
 
     # Filter candidates through HARD GUARDS:
-    #   (a) ZPJ `would_take` retention >= 0.80 (evaluated on labeled dev + all labeled signals)
+    #   (0) GOLDEN ANCHOR MUST-PASS LOCK (`100%` of `S_gold` must pass!)
+    #   (a) ZPJ `would_take` retention >= 0.80
     #   (b) Top-5% fat-tail contribution retention >= 0.85
     #   (c) Positive Purged OOF net R gain > 0
     best_rule = noop_rule
     best_oof_gain = 0.0
     best_ft_ret = 1.0
     best_lbl_audit = _evaluate_zpj_label_audit(signal_ids_all, np.ones(len(signal_ids_all), dtype=bool), signal_labels)
+    best_anchor_proof = anchor_proof_noop
     rejected_for_guard: list[dict[str, Any]] = []
 
     for rule, oof_keep, oof_sum in candidate_rules:
+        if n_anchors > 0 and X_golden_anchors is not None:
+            anc_keep = rule.predict_keep_mask(X_golden_anchors)
+            anc_kept_cnt = int(np.sum(anc_keep))
+            passes_anchor = bool(anc_kept_cnt == n_anchors)
+        else:
+            anc_kept_cnt = 0
+            passes_anchor = True
+
         keep_all = rule.predict_keep_mask(X_all)
         lbl_all = _evaluate_zpj_label_audit(signal_ids_all, keep_all, signal_labels)
         wt_rate = lbl_all["would_take_retention_rate"]
@@ -786,15 +1728,24 @@ def _fit_l2_whitebox_filter(
         passes_wt = (wt_rate is None) or (wt_rate >= float(min_would_take_retention) - 1e-12)
         passes_ft = ft_ret_min >= float(min_fat_tail_retention) - 1e-12
 
-        if passes_wt and passes_ft and oof_gain > best_oof_gain:
+        if passes_anchor and passes_wt and passes_ft and oof_gain > best_oof_gain:
             best_rule = rule
             best_oof_gain = oof_gain
             best_ft_ret = ft_ret_all
             best_lbl_audit = lbl_all
-        elif not passes_wt or not passes_ft:
+            best_anchor_proof = {
+                "n_golden_anchors": n_anchors,
+                "golden_anchor_ids": list(golden_anchor_ids),
+                "kept_count": anc_kept_cnt,
+                "retention_rate": 1.0,
+                "all_100pct_passed": True,
+            }
+        elif (not passes_anchor) or (not passes_wt) or (not passes_ft):
             rejected_for_guard.append(
                 {
                     "rule_id": rule.rule_id,
+                    "golden_anchor_kept": f"{anc_kept_cnt}/{n_anchors}" if n_anchors > 0 else "N/A",
+                    "golden_anchor_passed": passes_anchor,
                     "would_take_retention_rate": wt_rate,
                     "fat_tail_retention": round(ft_ret_min, 4),
                     "oof_gain_2t_r": round(oof_gain, 4),
@@ -807,7 +1758,7 @@ def _fit_l2_whitebox_filter(
         ledger_entry = record_rule_or_probe_trial_to_ledger(
             formula_name=f"l2_distill_{strategy_id}_{best_rule.rule_id}",
             cn_name=f"双刀蒸馏第一刀({strategy_id}): {best_rule.description_cn}",
-            seed_ids=[str(task_id)],
+            seed_ids=[str(task_id)] + list(golden_anchor_ids),
             f1_pass=True,
             f2_pass=True,
             f2_max_rho=0.0,
@@ -826,11 +1777,13 @@ def _fit_l2_whitebox_filter(
         "selected_rule": best_rule.to_dict(),
         "oof_gain_2t_r": round(best_oof_gain, 4),
         "zpj_label_audit": best_lbl_audit,
+        "golden_anchor_must_pass_proof": best_anchor_proof,
         "min_would_take_retention_floor": float(min_would_take_retention),
         "min_fat_tail_retention_floor": float(min_fat_tail_retention),
         "top5pct_fat_tail_r_retention": round(float(best_ft_ret), 4),
         "candidates_tested": len(candidate_rules),
         "rejected_by_hard_guards_count": len(rejected_for_guard),
+        "rejected_by_hard_guards_detail": rejected_for_guard[:10],
         "wrc_spa_gate": wrc_verdict.to_dict(),
         "ledger_entry": ledger_entry,
     }
@@ -964,11 +1917,17 @@ def render_distillation_waterfall_md(res: Mapping[str, Any]) -> str:
     l4 = res["L4"]
     zpj = l2["zpj_label_audit"]
     wrc = l2["wrc_spa_gate"]
+    anc = l2.get("golden_anchor_must_pass_proof") or {"n_golden_anchors": 0, "kept_count": 0, "all_100pct_passed": True}
+    fsm_aud = l1.get("fsm_single_soldier_audit") or []
+    fsm_brief = "、".join(
+        f"{x['fsm_id']}(好单留{x['good_trade_retention_rate']*100:.0f}%/砍废{x['waste_trade_cut_rate']*100:.0f}%)"
+        for x in fsm_aud[:4]
+    ) or "未挂载"
     lines = [
         f"[通道与阶段] 策略原生双刀蒸馏 · 阶段 2（task_id={res['task_id']}, strategy={res['strategy_id']}）",
         f"[L0 原始基准] 笔数={l0['n_trades']} | 0t/1t/2t净R={l0['net_0t_r']:+.2f} / {l0['net_1t_r']:+.2f} / {l0['net_2t_r']:+.2f}R | 胜率={l0['win_rate_2t']*100:.1f}% | 最大回撤={l0['max_dd_2t_r']:.2f}R | 95%缩尾={l0['winsorized_95_2t_r']:+.2f}R",
-        f"[L1 第零刀·摩擦分层] Tier-A(>=16t)={l1['Tier-A']['2t']['net_r']:+.2f}R ({l1['Tier-A']['n_trades']}笔) | Tier-B(10~16t)={l1['Tier-B']['2t']['net_r']:+.2f}R ({l1['Tier-B']['n_trades']}笔) | Tier-C(<10t)={l1['Tier-C']['2t']['net_r']:+.2f}R ({l1['Tier-C']['n_trades']}笔)",
-        f"[L2 第一刀·白盒砍废单] 规则={l2['selected_rule']['description_cn']} | 会做留存={zpj['would_take_kept']}/{zpj['would_take_total']} ({zpj['would_take_retention_rate']}) | 会跳过拦截={zpj['would_skip_blocked']}/{zpj['would_skip_total']} | 拿不准={zpj['unsure_total']} | 未标注={zpj['unlabeled_total']} | 前5%肥尾留存={l2['top5pct_fat_tail_r_retention']*100:.1f}% | WRC/SPA={wrc.get('gate_passed')}",
+        f"[L1 第零刀·摩擦分层与FSM体检] Tier-A(>=16t)={l1['Tier-A']['2t']['net_r']:+.2f}R ({l1['Tier-A']['n_trades']}笔) | Tier-B(10~16t)={l1['Tier-B']['2t']['net_r']:+.2f}R | Tier-C(<10t)={l1['Tier-C']['2t']['net_r']:+.2f}R | FSM体检={fsm_brief}",
+        f"[L2 第一刀·白盒砍废单] 规则={l2['selected_rule']['description_cn']} | 黄金样本必过={anc['kept_count']}/{anc['n_golden_anchors']} (100%={anc['all_100pct_passed']}) | 会做留存={zpj['would_take_kept']}/{zpj['would_take_total']} ({zpj['would_take_retention_rate']}) | 会跳过拦截={zpj['would_skip_blocked']}/{zpj['would_skip_total']} | 前5%肥尾留存={l2['top5pct_fat_tail_r_retention']*100:.1f}% | WRC/SPA={wrc.get('gate_passed')}",
         f"[L3 第二刀·Scratch+50%拆仓+CUSUM] 选定={l3['frozen_config']['selected_mode']} (k*={l3['frozen_config']['best_k_star']}) | 子线先触-1R拦截反作弊数={l3['intrabar_sl_blocked_scratch_count']} | 原离场2t={l3['arms'].get('original_exit', {}).get('2t', {}).get('net_r', 0.0):+.2f}R vs 组合2t={l3['arms'].get('combined_scratch_split50_cusum', {}).get('2t', {}).get('net_r', 0.0):+.2f}R",
         f"[L4 跨牛熊独立段盲测] 2023-2024拟合={l4['dev_2023_2024']['l3_net_2t_r']:+.2f}R | 2016-2022独立段盲测={l4['blind_2016_2022']['l3_net_2t_r']:+.2f}R ({l4['blind_2016_2022']['n_trades']}笔) | 2016-2024全9年={l4['full_2016_2024']['l3_net_2t_r']:+.2f}R ({l4['full_2016_2024']['n_trades']}笔)",
         "防窥探声明：严格截断 <= 2024-12-31 | 国内仅限宪法15标准品种真实主力单合约（0 au/ag） | 2025/2026 弹匣消耗 = 0",
@@ -987,6 +1946,13 @@ def run_native_double_knife_distillation(
     sub_series_map: Mapping[tuple[str, str], Any] | None = None,
     ledger_path: Path | str | None = None,
     fms: tuple[int, int, int] = (10, 20, 35),
+    anchor_seeds: Sequence[str | Path | Mapping[str, Any]] | None = None,
+    fsm_preset: str = "core4_plus_native",
+    mount_regimes: Sequence[str] | str | None = None,
+    diagnose_all_fsms: bool = False,
+    domestic_archive: Path | str = "market-data/tq-pro-archive",
+    mt4_sqlite: Path | str | None = "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
+    samples_root: Path | str = "strategy-research-v2",
     record_to_ledger: bool = True,
     min_would_take_retention: float = MIN_WOULD_TAKE_RETENTION_FLOOR,
     min_fat_tail_retention: float = MIN_FAT_TAIL_RETENTION_FLOOR,
@@ -1003,8 +1969,31 @@ def run_native_double_knife_distillation(
     )
     signal_labels: dict[str, str] = verified_receipt["signal_labels"]
 
-    # 2. RESOLVE STRATEGY & VALIDATE <= 2024-12-31 + ALL_15 REAL MAIN CONTRACTS (0 au/ag)
+    # 2. RESOLVE STRATEGY, MOUNTED FSMs & GOLDEN ANCHORS (`Anchor Must-Pass`)
     adapter = resolve_strategy_adapter(strategy_id_or_path, signal_fn=signal_fn, fms=fms)
+    mounted_fsms = list(
+        resolve_mounted_fsm_ids(
+            fsm_preset=fsm_preset,
+            mount_regimes=mount_regimes,
+            resolved_strategy_path=adapter.resolved_path,
+        )
+    )
+    standby_fsms = [fid for fid in FSM_FEATURE_REGISTRY if fid not in mounted_fsms] if diagnose_all_fsms else []
+    eval_fsm_ids = mounted_fsms + standby_fsms
+
+    golden_anchors = (
+        _resolve_golden_anchor_representations(
+            anchor_seeds,
+            fms=fms,
+            mounted_fsm_ids=eval_fsm_ids,
+            domestic_archive=domestic_archive,
+            mt4_sqlite=mt4_sqlite,
+            samples_root=samples_root,
+        )
+        if anchor_seeds
+        else []
+    )
+
     valid_entries, excluded_syms, excluded_idx_cnt = _iter_validated_domestic_entries(
         base_table, allow_index_for_stage1=False
     )
@@ -1027,6 +2016,7 @@ def run_native_double_knife_distillation(
             )
 
         emitted = adapter.emit_signals(norm_sym, str(ent.timeframe), cache)
+        valid_emitted: list[tuple[int, int, float | None]] = []
         for bar_idx, sgn, sl_p in emitted:
             if bar_idx < 0 or bar_idx + 1 >= cache.n:
                 continue
@@ -1035,6 +2025,20 @@ def run_native_double_knife_distillation(
                 raise LeakageGuardError(
                     f"Post-2024 native trade blocked: {norm_sym} {ent.timeframe} close_ts={close_ts_i}"
                 )
+            valid_emitted.append((int(bar_idx), int(sgn), sl_p))
+
+        if not valid_emitted:
+            continue
+
+        q_pairs = [(b_i, s_i) for b_i, s_i, _ in valid_emitted]
+        fsm_cols_entry = (
+            {fid: FSM_FEATURE_REGISTRY[fid].extract_fn(cache, q_pairs, fms) for fid in eval_fsm_ids}
+            if eval_fsm_ids
+            else {}
+        )
+
+        for loc_k, (bar_idx, sgn, sl_p) in enumerate(valid_emitted):
+            close_ts_i = int(cache.close_ts[bar_idx])
             max_close_ts = max(max_close_ts, close_ts_i)
 
             sim = _simulate_single_event_all_exits(
@@ -1067,6 +2071,7 @@ def run_native_double_knife_distillation(
                     ),
                 ]
             )
+            fsm_dict_row = {fid: float(fsm_cols_entry[fid][loc_k]) for fid in eval_fsm_ids}
             open_ts_i = int(cache.open_ts[bar_idx])
             sig_id = _make_native_signal_id(adapter.strategy_id, norm_sym, str(ent.timeframe), open_ts_i, sgn)
             yr = int(dt.datetime.fromtimestamp(close_ts_i, tz=dt.timezone.utc).year)
@@ -1083,6 +2088,7 @@ def run_native_double_knife_distillation(
                     "year": yr,
                     "sgn": int(sgn),
                     "features_22": feat_22,
+                    "fsm_features": fsm_dict_row,
                     "cusum_breakout_surge": cusum_val,
                     **sim,
                 }
@@ -1114,7 +2120,7 @@ def run_native_double_knife_distillation(
         "excluded_domestic_index_count": int(excluded_idx_cnt),
     }
 
-    # ---------------- L1: Knife 0 — Stop-Ticks Friction Passport Tiering ----------------
+    # ---------------- L1: Knife 0 — Friction Tiering + Mounted FSM Single-Soldier Audit ----------------
     def _tier_summary(pred: Callable[[Mapping[str, Any]], bool]) -> dict[str, Any]:
         sub = [t for t in native_trades if pred(t)]
         if not sub:
@@ -1124,12 +2130,100 @@ def run_native_double_knife_distillation(
         a2 = np.array([t["exits"]["wide_trail_3p"]["net_2t_r"] for t in sub], dtype=np.float64)
         return _summarize_r_array(a0, a1, a2)
 
+    # Good trade: 16-bar MFE >= +1.8R & 4-bar MAE < 0.8R; Waste trade: 16-bar MFE < +0.6R (strictly on <=2024 dev/all)
+    good_mask_all = np.array(
+        [
+            float(t["horizons"][16]["mfe_r"]) >= 1.80 and float(t["horizons"][4]["mae_r"]) < 0.80
+            for t in native_trades
+        ],
+        dtype=bool,
+    )
+    waste_mask_all = np.array([float(t["horizons"][16]["mfe_r"]) < 0.60 for t in native_trades], dtype=bool)
+    fsm_soldier_audit: list[dict[str, Any]] = []
+    for fid in mounted_fsms:
+        col_f = np.array([t["fsm_features"][fid] for t in native_trades], dtype=np.float64) if native_trades else np.empty(0)
+        fsm_soldier_audit.append(
+            _evaluate_fsm_single_soldier_audit(col_f, good_mask_all, waste_mask_all, r2_all, FSM_FEATURE_REGISTRY[fid])
+        )
+
+    # Optional `--diagnose-all-fsms` standby diagnostic table (at most Top-1 promoted if |rho|<0.70 & 100% golden pass)
+    standby_diagnostic: list[dict[str, Any]] = []
+    promoted_standby_fsm: str | None = None
+    effective_ledger = ledger_path if ledger_path is not None else DEFAULT_EVOLUTION_LEDGER
+    if diagnose_all_fsms and standby_fsms and native_trades:
+        core_mat = (
+            np.column_stack([[t["fsm_features"][fid] for t in native_trades] for fid in mounted_fsms])
+            if mounted_fsms
+            else np.zeros((len(native_trades), 0))
+        )
+        best_lift = 0.05
+        for sfid in standby_fsms:
+            scol = np.array([t["fsm_features"][sfid] for t in native_trades], dtype=np.float64)
+            aud_s = _evaluate_fsm_single_soldier_audit(scol, good_mask_all, waste_mask_all, r2_all, FSM_FEATURE_REGISTRY[sfid])
+            max_rho = 0.0
+            if core_mat.shape[1] > 0 and float(np.std(scol)) > 1e-9:
+                for c_j in range(core_mat.shape[1]):
+                    if float(np.std(core_mat[:, c_j])) > 1e-9:
+                        max_rho = max(max_rho, abs(float(np.corrcoef(scol, core_mat[:, c_j])[0, 1])))
+            anc_ok = True
+            if golden_anchors:
+                idx_sf = eval_fsm_ids.index(sfid)
+                for ga in golden_anchors:
+                    gv = float(ga["fsm_vec"][idx_sf])
+                    if (FSM_FEATURE_REGISTRY[sfid].role == "veto" and gv < -0.5) or (
+                        FSM_FEATURE_REGISTRY[sfid].role != "veto" and gv <= 0.0
+                    ):
+                        anc_ok = False
+                        break
+            aud_s["max_abs_rho_vs_core"] = round(max_rho, 4)
+            aud_s["golden_anchor_100pct_pass"] = anc_ok
+            standby_diagnostic.append(aud_s)
+            if anc_ok and max_rho < 0.70 and float(aud_s["net_purity_lift"]) > best_lift:
+                best_lift = float(aud_s["net_purity_lift"])
+                promoted_standby_fsm = sfid
+
+        if promoted_standby_fsm is not None:
+            mounted_fsms.append(promoted_standby_fsm)
+
+    active_feature_names: tuple[str, ...] = tuple(NATIVE_DISTILL_FEATURE_NAMES) + tuple(
+        f"fsm:{fid}" for fid in mounted_fsms
+    )
+    active_feature_cn: dict[str, str] = {
+        **NATIVE_DISTILL_FEATURE_CN,
+        **{f"fsm:{fid}": FSM_FEATURE_REGISTRY[fid].cn_name for fid in mounted_fsms},
+    }
+
+    def _build_full_x(rows: Sequence[Mapping[str, Any]]) -> np.ndarray:
+        if not rows:
+            return np.empty((0, len(active_feature_names)), dtype=np.float64)
+        b22 = np.vstack([r["features_22"] for r in rows])
+        if not mounted_fsms:
+            return b22
+        fmat = np.column_stack([[float(r["fsm_features"][fid]) for r in rows] for fid in mounted_fsms])
+        return np.hstack([b22, fmat])
+
+    X_anchors_active: np.ndarray | None = None
+    if golden_anchors:
+        anc_rows = []
+        for ga in golden_anchors:
+            base22 = ga["features_full"][: len(NATIVE_DISTILL_FEATURE_NAMES)]
+            if mounted_fsms:
+                f_part = np.array([float(ga["fsm_vec"][eval_fsm_ids.index(fid)]) for fid in mounted_fsms], dtype=np.float64)
+                anc_rows.append(np.concatenate([base22, f_part]))
+            else:
+                anc_rows.append(base22)
+        X_anchors_active = np.vstack(anc_rows)
+
     l1_dict = {
         "Tier-A": _tier_summary(lambda t: t["friction_tier"] == "Tier-A"),
         "Tier-B": _tier_summary(lambda t: t["friction_tier"] == "Tier-B"),
         "Tier-C": _tier_summary(lambda t: t["friction_tier"] == "Tier-C"),
         "ex_tier_c_ge10": _tier_summary(lambda t: float(t["stop_ticks"]) >= 10.0),
         "tier_a_only_ge16": _tier_summary(lambda t: float(t["stop_ticks"]) >= 16.0),
+        "mounted_fsms": list(mounted_fsms),
+        "promoted_standby_fsm": promoted_standby_fsm,
+        "fsm_single_soldier_audit": fsm_soldier_audit,
+        "standby_fsm_diagnostic": standby_diagnostic,
     }
 
     # L1 active trades = exclude Tier-C (<10 ticks) when >= 10 ticks trades exist, else keep all
@@ -1137,8 +2231,8 @@ def run_native_double_knife_distillation(
     if not l1_trades:
         l1_trades = list(native_trades)
 
-    # ---------------- L2: Knife 1 — Purged CV max_depth<=2 White-Box Filter + ZPJ + WRC/SPA ----------------
-    X_l1 = np.vstack([t["features_22"] for t in l1_trades]) if l1_trades else np.empty((0, len(NATIVE_DISTILL_FEATURE_NAMES)), dtype=np.float64)
+    # ---------------- L2: Knife 1 — Purged CV max_depth<=2 White-Box Filter + Anchor Must-Pass + ZPJ + WRC/SPA ----------------
+    X_l1 = _build_full_x(l1_trades)
     r0_l1 = np.array([t["exits"]["wide_trail_3p"]["net_0t_r"] for t in l1_trades], dtype=np.float64)
     r1_l1 = np.array([t["exits"]["wide_trail_3p"]["net_1t_r"] for t in l1_trades], dtype=np.float64)
     r2_l1 = np.array([t["exits"]["wide_trail_3p"]["net_2t_r"] for t in l1_trades], dtype=np.float64)
@@ -1152,7 +2246,6 @@ def run_native_double_knife_distillation(
         dev_mask_l1 = np.ones(len(l1_trades), dtype=bool)
         fit_period = "all_pre2025_available"
 
-    effective_ledger = ledger_path if ledger_path is not None else DEFAULT_EVOLUTION_LEDGER
     l2_rule, l2_meta = _fit_l2_whitebox_filter(
         X_dev=X_l1[dev_mask_l1],
         r2_dev=r2_l1[dev_mask_l1],
@@ -1162,6 +2255,10 @@ def run_native_double_knife_distillation(
         X_all=X_l1,
         r2_all=r2_l1,
         signal_ids_all=sids_l1,
+        feature_names=active_feature_names,
+        feature_cn_map=active_feature_cn,
+        X_golden_anchors=X_anchors_active,
+        golden_anchor_ids=[a["anchor_id"] for a in golden_anchors],
         min_would_take_retention=min_would_take_retention,
         min_fat_tail_retention=min_fat_tail_retention,
         ledger_path=effective_ledger,
@@ -1183,6 +2280,7 @@ def run_native_double_knife_distillation(
         "n_in": len(l1_trades),
         "n_kept": len(l2_trades),
         "n_blocked": len(l1_trades) - len(l2_trades),
+        "mounted_fsms": list(mounted_fsms),
         "performance": l2_perf,
         **l2_meta,
     }
@@ -1214,7 +2312,7 @@ def run_native_double_knife_distillation(
                 "top5pct_fat_tail_retention": 1.0,
             }
         l0_r2_seg = np.array([t["exits"]["wide_trail_3p"]["net_2t_r"] for t in seg_trades_all], dtype=np.float64)
-        X_seg = np.vstack([t["features_22"] for t in seg_trades_all])
+        X_seg = _build_full_x(seg_trades_all)
         # Apply FROZEN L1 + L2 rule (zero refit!)
         l1_ok = np.array([float(t["stop_ticks"]) >= 10.0 for t in seg_trades_all], dtype=bool)
         if not np.any(l1_ok):
@@ -1329,6 +2427,11 @@ __all__ = [
     "NATIVE_DISTILL_FEATURE_CN",
     "MIN_WOULD_TAKE_RETENTION_FLOOR",
     "MIN_FAT_TAIL_RETENTION_FLOOR",
+    "MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS",
+    "FSM_FEATURE_REGISTRY",
+    "CORE4_FSM_IDS",
+    "FsmFeatureEntry",
+    "resolve_mounted_fsm_ids",
     "NativeStrategyAdapter",
     "WhiteBoxFilterRule",
     "resolve_strategy_adapter",

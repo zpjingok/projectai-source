@@ -94,9 +94,9 @@ def signal_engine(project: Path, signal: dict) -> dict[str, Any]:
     return eng
 
 
-def complete_bars(project: Path, symbol: str, timeframe: str, contract_id: str) -> dict[str, Any]:
+def complete_bars(project: Path, symbol: str, timeframe: str, contract_id: str, *, around: int | None = None) -> dict[str, Any]:
     """The adapter dataset with only completed bars (what the run engine sees)."""
-    ds = data_adapter.bars(Path(project), symbol, timeframe, 0, contract_id, copy_result=False)
+    ds = data_adapter.bars(Path(project), symbol, timeframe, 0, contract_id, copy_result=False, around=around)
     rows = [b for b in ds.get("bars") or [] if b.get("is_complete", True)]
     return {**ds, "bars": rows}
 

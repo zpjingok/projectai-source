@@ -1,0 +1,71 @@
+{
+  "task_id": "run48_golden_30m_203550_stage1",
+  "alignment_session_hash": "d7e463721610",
+  "queue_path": "/Users/zpjing/Downloads/ProjectAI/S_Research/strategy-research-v2/MR-模型复盘/research_queues/run48_golden_30m_203550_stage1_alignment_queue.json",
+  "golden_anchors": [
+    {
+      "id": "S-0837",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "30m",
+      "direction": "short",
+      "anchor_ts": 1796653800,
+      "anchor_bjt": "2026-12-07 22:30",
+      "run48_hit_within_3bars": true,
+      "run48_near_hits": [
+        {
+          "offset_bars": -3,
+          "bar_ts": 1796648400,
+          "bar_bjt": "2026-12-07 21:00",
+          "role": "L0_Base"
+        }
+      ]
+    },
+    {
+      "id": "S-0839",
+      "symbol": "KQ.i@SHFE.sp",
+      "timeframe": "30m",
+      "direction": "short",
+      "anchor_ts": 1796652000,
+      "anchor_bjt": "2026-12-07 22:00",
+      "run48_hit_within_3bars": false,
+      "run48_near_hits": []
+    },
+    {
+      "id": "live_KQ_i_SHFE_sp_30m_1796642100_short",
+      "symbol": "KQ.i@SHFE.sp",
+      "timeframe": "30m",
+      "direction": "short",
+      "anchor_ts": 1796625900,
+      "anchor_bjt": "2026-12-07 14:45",
+      "run48_hit_within_3bars": false,
+      "run48_near_hits": []
+    }
+  ],
+  "funnel": {
+    "total_run48_native_signals": 2437,
+    "valid_18d_signals": 2437,
+    "passed_direction_sign_gates": 2342,
+    "after_causal_non_overlap_dedup": 1729,
+    "top500_32d_reranked": 500,
+    "d_final_rank15": 0.3578,
+    "insufficient_true_twins": false
+  },
+  "geo_summary": {
+    "f_slope_norm": {
+      "cn": "快线一阶速度",
+      "seed_mean": 0.1311,
+      "top10_mean": 0.104
+    },
+    "f_curv_norm": {
+      "cn": "快线圆弧拐头加速度",
+      "seed_mean": 0.0345,
+      "top10_mean": 0.0448
+    },
+    "fm_gap_norm": {
+      "cn": "快中线当前开口度",
+      "seed_mean": 1.5596,
+      "top10_mean": 1.2971
+    },
+    "d_traj_top10_mean": 0.4724
+  }
+}

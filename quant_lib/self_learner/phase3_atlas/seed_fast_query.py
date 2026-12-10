@@ -1,23 +1,16 @@
-"""Fast Offline-Cache Seed Query, Triage Pool Adapter & Conditional Regime Audit (`seed_fast_query.py`, v6.0.3+).
+"""SOP v3.1 Sample Alignment, 4D Dissection & Strategy Co-Distillation Engine (`seed_fast_query.py`).
 
-Purpose (aligned with `docs/AGENT_SAMPLE_EVOLUTION_SOP.md` SL-SOP-EVOLUTION-20261208-v2):
-1. Build ONCE a read-only `<= 2024-12-31` real-execution historical cache (`pre2025_fast_cache.npz` + meta)
-   covering:
-   - Domestic `All_15` (constitutional 15 symbols, zero `au`/`ag`) real main contracts (`15m/30m/60m/120m`, `next_open`)
-   - Domestic `All_15` `2021-2024` short-TF real main contracts (`5m/10m`, `1m`-subbar locked, `next_open`)
-   - MT4 `XAUUSD / OILUSD` (`30m/60m/240m`, `next_open`)
-   Strictly enforcing `close_ts < 2025-01-01` (zero `OOT_2025` / `Vault_2026` cartridge consumption) and
-   NEVER overwriting frozen `scaler_2016_2024.json` or `centroids_2016_2024_pure.json`.
-2. Directly adapt daily `quant_lib/diagnostics/triage_samples_pool.json` + `triage_bars/TRG-*.json` slices
-   (as well as `--seed-samples-dir`) into pure-OHLC, outcome-stripped 18D vectors using exact
-   `compute_wide_context_18d` without touching any bar beyond `window_end_idx` (strict causality).
-3. Run `< 10s` read-only regime recognition & role-aware historical audit (`positive_entry`,
-   `negative_avoid`, `regime_recognition`) including:
-   - Internal geometric compactness & Top-5 plain-Chinese feature shifts
-   - Membership vs pure `<= 2024` prototype bank (`P0..P6`)
-   - `Top-80` nine-year twin recall (`Top-20` exported timestamps) across `All_15`, `5m/10m LowCost6`, and `MT4`
-   - Conditional ablation (`Hard Veto 0x` vs `Soft Downweight 0.5x` vs `Baseline 1.0x`) measuring Net R,
-     `Winsorized_95%` Net R, and Top-5% fat-tail contribution retention (guarding `KF-11 / KF-26`).
+Surgery Audit (`SL-CO-DISTILL-FSM-20261209` Section 3):
+- RETAINED:
+  * `_strip_triage_outcomes`, `load_frozen_scaler`, `assert_no_post_2024_timestamps`, `bars[:e_idx + 1]` causal truncation
+  * `top5pct_fat_tail_r_retention` fat-tail guard (`_compute_fat_tail_retention`)
+  * `read_evolution_ledger_stats` / `append_evolution_ledger` welded to `wrc_ledger_gate` (`WRC / SPA`)
+  * `_dedup_seed_cluster_indices` & `load_triage_pool_samples` (upgraded with `AnchorAuditCheck` hard block)
+- ABOLISHED (for new sample search & strategy evaluation):
+  * `build_pre2025_fast_cache`, scale-blind `_recall_top_k_twins`, `_synthesize_role_verdict`, `run_fast_seed_query`,
+    and legacy CLI subcommands `build-cache` / `query-triage` / `query-seeds` (`DeprecatedFastCacheError`).
+  * Replaced by `live_bar_window_scanner.py` (`stage1-align` / `stage2-dissect` / `fast-triage`) and
+    `strategy_native_distiller.py` (`distill-strategy` with `--anchor-seeds` & `FSM_FEATURE_REGISTRY`).
 """
 from __future__ import annotations
 
@@ -344,156 +337,17 @@ class Pre2025FastCache:
     mt4: CachedPoolView | None
 
 
-def build_pre2025_fast_cache(
-    *,
-    domestic_archive: Path | str,
-    mt4_sqlite: Path | str | None,
-    scaler_path: Path | str,
-    pure_bank_path: Path | str,
-    cache_npz_path: Path | str,
-    history_end_date: str = "2024-12-31",
-    domestic_symbols: Sequence[str] = CONSTITUTIONAL_ALL_15,
-    timeframes_domestic: Sequence[str] = ("15m", "30m", "60m", "120m"),
-    timeframes_mt4: Sequence[str] = ("30m", "60m", "240m"),
-    include_short_5m10m: bool = True,
-) -> dict[str, Any]:
-    """One-time builder for read-only `<= 2024-12-31` fast-query cache (0 cartridge consumption)."""
-    t0 = time.time()
-    if str(history_end_date)[:10] > "2024-12-31":
-        raise LeakageGuardError(
-            f"Hard lock rejected history_end_date={history_end_date} (> 2024-12-31)."
-        )
+class DeprecatedFastCacheError(RuntimeError):
+    """Raised when abolished legacy `pre2025_fast_cache.npz` build/query entrypoints are invoked."""
 
-    scaler = load_frozen_scaler(scaler_path)
-    pure_bank = load_pure_prototype_bank(pure_bank_path)
 
-    # Fail-fast validation of MT4 sqlite schema BEFORE spending minutes scanning domestic contracts
-    if mt4_sqlite is not None:
-        mp = Path(mt4_sqlite)
-        if not mp.is_file():
-            raise FileNotFoundError(f"MT4 sqlite not found: {mp}")
-        with sqlite3.connect(str(mp)) as con:
-            tbls = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
-        if "canonical_bars" not in tbls:
-            raise ValueError(f"MT4 sqlite {mp} missing required table 'canonical_bars' (found: {sorted(tbls)})")
-
-    print(
-        f"[fast-cache 1/3] Scanning domestic All_15 real main contracts (2016–{history_end_date}, {len(domestic_symbols)} syms x {list(timeframes_domestic)})...",
-        flush=True,
+def build_pre2025_fast_cache(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    """ABOLISHED (`SL-CO-DISTILL-FSM-20261209` Section 3.3): use `build_or_load_compact_bar_base_table`."""
+    _ = (args, kwargs)
+    raise DeprecatedFastCacheError(
+        "build_pre2025_fast_cache is abolished (SL-CO-DISTILL-FSM-20261209 Section 3.3). "
+        "Use `live_bar_window_scanner.build_or_load_compact_bar_base_table` (`<= 2024-12-31` compact pure-OHLC base table)."
     )
-    dom_all15 = scan_domestic_real_contract_history(
-        domestic_archive,
-        symbols=domestic_symbols,
-        timeframes=timeframes_domestic,
-        history_end_date=history_end_date,
-        track_name="domestic_contract_all15",
-    )
-    print(
-        f"  -> dom_all15 events={dom_all15.n}, segs={dom_all15.audit_counts['segments_synthesized']}/{dom_all15.audit_counts['segments_total']}, "
-        f"subbar_inc={dom_all15.audit_counts['subbar_incomplete_count']}",
-        flush=True,
-    )
-
-    arr_bundle: dict[str, np.ndarray] = {}
-    pools_meta: dict[str, Any] = {}
-    a1, m1 = _pack_pool_arrays("dom_all15", dom_all15, scaler)
-    arr_bundle.update(a1)
-    pools_meta["dom_all15"] = m1
-    del dom_all15
-    gc.collect()
-
-    # Global variance in standardized 18D space (strictly from <=2024 domestic All_15 pool)
-    z_all15 = a1["dom_all15__z_18"].astype(np.float64)
-    global_var = np.maximum(np.var(z_all15, axis=0), 0.10) if z_all15.shape[0] > 1 else np.ones(18, dtype=np.float64)
-    arr_bundle["global_var"] = global_var.astype(np.float64)
-
-    if include_short_5m10m:
-        print(
-            f"[fast-cache 2/3] Scanning 2021–{history_end_date} All_15 5m/10m real main contracts (1m subbar lock, stop>=8t)...",
-            flush=True,
-        )
-        dom_short = scan_domestic_real_contract_history(
-            domestic_archive,
-            symbols=domestic_symbols,
-            timeframes=("5m", "10m"),
-            history_end_date=history_end_date,
-            start_date="2021-01-01",
-            min_stop_ticks=8.0,
-            track_name="domestic_contract_short_5m10m",
-        )
-        print(
-            f"  -> dom_short_5m10m events={dom_short.n}, segs={dom_short.audit_counts['segments_synthesized']}/{dom_short.audit_counts['segments_total']}, "
-            f"subbar_1m_inc={dom_short.audit_counts['subbar_incomplete_count']}",
-            flush=True,
-        )
-        a2, m2 = _pack_pool_arrays("dom_short_5m10m", dom_short, scaler)
-        arr_bundle.update(a2)
-        pools_meta["dom_short_5m10m"] = m2
-        del dom_short
-        gc.collect()
-
-    if mt4_sqlite is not None and Path(mt4_sqlite).is_file():
-        print(
-            f"[fast-cache 3/3] Scanning MT4 XAUUSD/OILUSD (2021–{history_end_date}, {list(timeframes_mt4)}, next_open)...",
-            flush=True,
-        )
-        mt4_pool = scan_mt4_history(
-            mt4_sqlite,
-            symbols=("XAUUSD", "OILUSD"),
-            timeframes=timeframes_mt4,
-            history_end_date=history_end_date,
-        )
-        print(
-            f"  -> mt4 events={mt4_pool.n}, subbar_inc={mt4_pool.audit_counts['subbar_incomplete_count']}",
-            flush=True,
-        )
-        a3, m3 = _pack_pool_arrays("mt4", mt4_pool, scaler)
-        arr_bundle.update(a3)
-        pools_meta["mt4"] = m3
-
-    npz_p = Path(cache_npz_path)
-    npz_p.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(npz_p, **arr_bundle)
-
-    h = hashlib.sha256()
-    with npz_p.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    npz_sha = h.hexdigest()
-
-    max_dom_ts = max(
-        int(pools_meta["dom_all15"]["max_close_ts"]),
-        int(pools_meta.get("dom_short_5m10m", {}).get("max_close_ts", 0)),
-    )
-    max_mt4_ts = int(pools_meta.get("mt4", {}).get("max_close_ts", 0))
-    meta_doc = {
-        "schema": FAST_CACHE_SCHEMA,
-        "version": __version__,
-        "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "elapsed_seconds": round(time.time() - t0, 2),
-        "history_end_date": history_end_date,
-        "execution_fill_mode": "next_open_with_c05_deferral_and_close_clamped_trail",
-        "cache_npz_path": str(npz_p),
-        "cache_npz_sha256": npz_sha,
-        "scaler_path": str(Path(scaler_path)),
-        "scaler_sha256": scaler.sha256(),
-        "pure_bank_path": str(Path(pure_bank_path)),
-        "pure_bank_sha256": pure_bank.sha256(),
-        "zero_leakage_proof": {
-            "max_domestic_close_ts": max_dom_ts,
-            "design_2025_start_ts": int(DESIGN_2025_START_TS),
-            "domestic_strictly_pre_2025": bool(max_dom_ts < DESIGN_2025_START_TS),
-            "max_mt4_close_ts": max_mt4_ts,
-            "mt4_2025_start_utc": int(MT4_2025_START_UTC),
-            "mt4_strictly_pre_2025": bool(max_mt4_ts < MT4_2025_START_UTC),
-            "vault_cartridge_consumption": 0,
-        },
-        "pools": pools_meta,
-    }
-    meta_p = npz_p.with_suffix(".meta.json")
-    meta_p.write_text(json.dumps(meta_doc, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[fast-cache DONE] elapsed={meta_doc['elapsed_seconds']}s, sha256={npz_sha[:16]}, out={npz_p}", flush=True)
-    return meta_doc
 
 
 def _unpack_pool_view(npz: Any, prefix: str, meta_entry: Mapping[str, Any]) -> CachedPoolView:
@@ -733,6 +587,7 @@ def load_triage_pool_samples(
     families: Sequence[str] | None = None,
     sample_ids: Sequence[str] | None = None,
     min_bars_before_anchor: int = 260,
+    strict_anchor_audit: bool = False,
 ) -> dict[str, Any]:
     """Load & featurize matching items from `triage_samples_pool.json` + `triage_bars/TRG-*.json`.
 
@@ -740,8 +595,9 @@ def load_triage_pool_samples(
     - Physical stripping of all outcome/PnL/exit fields (`Lock B`).
     - Strict causality: truncates bar slice to `bars[:window_end_idx + 1]` BEFORE building
       `SeriesFeatureCache`, guaranteeing 0-bit dependency on any bar after `window_end_idx`.
-    - Explicit accounting of skipped samples (never guesses empty direction).
+    - Optional `strict_anchor_audit=True` enforces SOP v3.1 `AnchorAuditCheck` (`AnchorConfirmationRequiredError`).
     """
+    from .sample_loader import audit_sample_anchor
     p_json = Path(pool_json_path)
     root = Path(repo_root) if repo_root else p_json.resolve().parents[2]
     raw_doc = json.loads(p_json.read_text(encoding="utf-8"))
@@ -837,7 +693,14 @@ def load_triage_pool_samples(
             timeframe=tf,
         )
         fms, fms_src = _infer_triage_fms(clean, bars_doc, cache, e_idx, sgn)
-        t_star, anchor_mode, shift = _causal_anchor_for_triage_window(cache, s_idx, e_idx, sgn, fms)
+        if strict_anchor_audit:
+            merged_doc = {**bars_doc, **clean, "id": sid}
+            audit_res = audit_sample_anchor(merged_doc, cache, sgn, fms=fms)
+            t_star = int(audit_res.confirmed_idx)  # type: ignore[arg-type]
+            anchor_mode = str(audit_res.anchor_mode)
+            shift = int(audit_res.anchor_shift_bars)
+        else:
+            t_star, anchor_mode, shift = _causal_anchor_for_triage_window(cache, s_idx, e_idx, sgn, fms)
         if t_star < int(min_bars_before_anchor) - 1:
             skipped.append(
                 {
@@ -903,118 +766,8 @@ def _dedup_seed_cluster_indices(records: Sequence[FastSeedSample], gap_sec: int 
 
 
 # ---------------------------------------------------------------------------
-# Fast Query & Role-Aware Conditional Audit
+# Retained Conditional Fat-Tail Guard & Evolution Ledger (`SL-CO-DISTILL-FSM-20261209` Section 3.3)
 # ---------------------------------------------------------------------------
-
-
-def _summarize_slice(
-    pool: CachedPoolView,
-    mask: np.ndarray,
-    *,
-    arm: str = "trail3p",
-) -> dict[str, Any]:
-    idx = np.flatnonzero(mask)
-    n = int(idx.size)
-    if n == 0:
-        return {"n_events": 0, "arm": arm}
-    if arm == "fixed2r":
-        r1_full = pool.fixed2r_net_1t
-        r2_full = pool.fixed2r_net_2t
-    elif arm == "steplock":
-        r1_full = pool.steplock_net_1t
-        r2_full = pool.steplock_net_2t
-    else:
-        r1_full = pool.trail3p_net_1t
-        r2_full = pool.trail3p_net_2t
-
-    valid_mask = np.asarray(mask, dtype=bool) & np.isfinite(r1_full) & np.isfinite(r2_full)
-    idx = np.flatnonzero(valid_mask)
-    n = int(idx.size)
-    if n == 0:
-        return {"n_events": 0, "arm": arm}
-    r1 = r1_full[idx].astype(np.float64)
-    r2 = r2_full[idx].astype(np.float64)
-
-    sym_conc = _compute_symbol_concentration_metrics(pool, valid_mask, r1_full, r2_full)
-    return {
-        "arm": arm,
-        "n_events": n,
-        "mean_1t_r": round(float(np.mean(r1)), 4),
-        "mean_2t_r": round(float(np.mean(r2)), 4),
-        "sum_1t_r": round(float(np.sum(r1)), 2),
-        "sum_2t_r": round(float(np.sum(r2)), 2),
-        "win_rate_2t": round(float(np.mean(r2 > 0.0)), 4),
-        "winsorized_95_net_2t_r": round(float(compute_winsorized_top_pct_net_r(r2, top_pct=0.05, cap_r=1.90)), 2),
-        "p_mfe_ge_3r": round(float(np.mean(pool.hit_3r_before_sl[idx])), 4),
-        "p_instant_stop": round(float(np.mean(pool.instant_stop[idx])), 4),
-        "ex_top2_symbols_net_2t_r": sym_conc["ex_top2_symbols_net_2t_r"],
-        "n_symbols_positive": sym_conc["n_positive_symbols_2t"],
-        "n_symbols_active": sym_conc["n_active_symbols"],
-        "across_symbol_median_net_2t_r": sym_conc["median_symbol_mean_2t_r"],
-    }
-
-
-def _recall_top_k_twins(
-    pool: CachedPoolView | None,
-    centroid_z: np.ndarray,
-    inv_var: np.ndarray,
-    *,
-    base_mask: np.ndarray | None = None,
-    k_nn: int = 80,
-    top_examples: int = 20,
-    primary_arm: str = "trail3p",
-) -> dict[str, Any]:
-    if pool is None or pool.n == 0:
-        return {"n_pool": 0, "n_twins": 0, "top20_twins": []}
-    m = np.ones(pool.n, dtype=bool) if base_mask is None else np.asarray(base_mask, dtype=bool)
-    pool_idx = np.flatnonzero(m)
-    if pool_idx.size == 0:
-        return {"n_pool": 0, "n_twins": 0, "top20_twins": []}
-
-    dists = _hybrid_distance_to_point(pool.z_18[pool_idx], centroid_z, inv_var)
-    k_eff = min(int(k_nn), pool_idx.size)
-    loc = np.argpartition(dists, k_eff - 1)[:k_eff] if k_eff < pool_idx.size else np.arange(pool_idx.size)
-    loc = loc[np.argsort(dists[loc])]
-    abs_idx = pool_idx[loc]
-
-    sel_mask = np.zeros(pool.n, dtype=bool)
-    sel_mask[abs_idx] = True
-
-    top_list = [
-        {
-            "rank": r + 1,
-            "symbol": pool.symbols[int(pool.sym_idx[i])],
-            "contract": pool.contracts[int(pool.contract_idx[i])],
-            "timeframe": pool.timeframes[int(pool.tf_idx[i])],
-            "ts_utc_or_wall": _fmt_ts(int(pool.open_ts[i])),
-            "open_ts": int(pool.open_ts[i]),
-            "sgn": int(pool.sgn[i]),
-            "hybrid_dist": round(float(dists[loc[r]]), 4),
-            "mfe_48h_r": round(float(pool.mfe_48h_r[i]), 3),
-            "hit_3r_before_sl": bool(pool.hit_3r_before_sl[i]),
-            "instant_stop": bool(pool.instant_stop[i]),
-            "fixed2r_net_2t_r": round(float(pool.fixed2r_net_2t[i]), 3),
-            "trail3p_net_2t_r": round(float(pool.trail3p_net_2t[i]), 3),
-            "steplock_net_2t_r": (
-                round(float(pool.steplock_net_2t[i]), 3) if np.isfinite(pool.steplock_net_2t[i]) else None
-            ),
-        }
-        for r, i in enumerate(abs_idx[:top_examples].tolist())
-    ]
-
-    return {
-        "n_pool": int(pool_idx.size),
-        "n_twins": int(k_eff),
-        "median_hybrid_dist": round(float(np.median(dists[loc])), 4),
-        "trail3p": _summarize_slice(pool, sel_mask, arm="trail3p"),
-        "fixed2r": _summarize_slice(pool, sel_mask, arm="fixed2r"),
-        "steplock": (
-            _summarize_slice(pool, sel_mask, arm="steplock")
-            if primary_arm == "steplock" or np.any(np.isfinite(pool.steplock_net_2t[abs_idx]))
-            else {"n_events": 0, "arm": "steplock"}
-        ),
-        "top20_twins": top_list,
-    }
 
 
 def _evaluate_conditional_ablation(
@@ -1204,410 +957,23 @@ def append_evolution_ledger(
     return entry
 
 
-def run_fast_seed_query(
-    cache: Pre2025FastCache,
-    records: Sequence[FastSeedSample],
-    *,
-    query_label: str,
-    role: str = "regime_recognition",  # positive_entry | negative_avoid | regime_recognition
-    skipped_samples: Sequence[Mapping[str, Any]] = (),
-    ledger_path: Path | str | None = None,
-    k_nn: int = 80,
-) -> dict[str, Any]:
-    """Execute `< 10s` read-only regime recognition & <=2024 dual-track conditional audit."""
-    t0 = time.time()
-    if role not in ("positive_entry", "negative_avoid", "regime_recognition"):
-        raise ValueError(f"Unsupported role: {role}")
-    if not records:
-        return {
-            "query_label": query_label,
-            "role": role,
-            "n_aligned": 0,
-            "n_skipped": len(skipped_samples),
-            "skipped_samples": list(skipped_samples),
-            "verdict": "NO_ALIGNED_SAMPLES",
-        }
-
-    X_seed = np.vstack([r.features_18 for r in records]).astype(np.float64)
-    Z_seed = cache.scaler.transform(X_seed)
-
-    # Deduplicate overlapping same-symbol same-direction annotations within 24h for unbiased centroid
-    dedup_groups = _dedup_seed_cluster_indices(records, gap_sec=86400)
-    Z_dedup = np.vstack([np.mean(Z_seed[g], axis=0) for g in dedup_groups])
-    centroid_raw = np.mean(Z_seed, axis=0)
-    centroid_dedup = np.mean(Z_dedup, axis=0)
-    centroid = centroid_dedup  # Use deduped centroid as primary unbiased representation
-
-    inv_var = 1.0 / np.maximum(cache.global_var, 0.10)
-
-    # 1. Internal geometric cohesion (can the 18D machine recognize this family as ONE consistent pattern?)
-    diff_c = Z_seed - centroid[None, :]
-    d2_to_centroid = np.sum((diff_c * diff_c) * inv_var[None, :], axis=1)
-    c_norm = max(float(np.linalg.norm(centroid)), 1e-12)
-    z_norms = np.maximum(np.linalg.norm(Z_seed, axis=1), 1e-12)
-    cos_to_centroid = (Z_seed @ centroid) / (z_norms * c_norm)
-    med_d2 = float(np.median(d2_to_centroid))
-    p75_d2 = float(np.percentile(d2_to_centroid, 75))
-    frac_chi90 = float(np.mean(d2_to_centroid <= CHI2_18_900))
-    med_cos = float(np.median(cos_to_centroid))
-
-    if len(records) == 1:
-        cohesion_label = "SINGLE_SEED"
-    elif med_d2 <= 18.0 and med_cos >= 0.45:
-        cohesion_label = "COHESIVE_SINGLE_REGIME"
-    elif med_d2 <= CHI2_18_900 and med_cos >= 0.25:
-        cohesion_label = "MODERATE_SPREAD_REGIME"
-    else:
-        cohesion_label = "HETEROGENEOUS_MIX_NEEDS_SUBSPLIT"
-
-    # Top-5 feature shifts in plain Chinese
-    portrait_cn, top_shifts = _describe_cluster_portrait(centroid)
-    top5_shifts = []
-    for idx_f in np.argsort(np.abs(centroid))[::-1][:5].tolist():
-        val = float(centroid[idx_f])
-        top5_shifts.append(
-            {
-                "feature": CORE_18_FEATURE_NAMES[idx_f],
-                "cn_name": CORE_18_CN_LABELS[CORE_18_FEATURE_NAMES[idx_f]],
-                "z_shift": round(val, 3),
-                "direction_cn": "偏高" if val >= 0 else "偏低",
-            }
-        )
-
-    # Pure <=2024 prototype assignment (zero post-2024 leakage!)
-    p_ids_each, p_d2_each, _ = predict_pure_prototype(cache.pure_bank, Z_seed)
-    c_pid, c_min_d2, _ = predict_pure_prototype(cache.pure_bank, centroid[None, :])
-    nearest_p = int(c_pid[0])
-    min_d2_p = float(c_min_d2[0])
-    membership_status = "EXISTING_PROTOTYPE_VARIANT" if min_d2_p <= CHI2_18_900 else "NOVEL_REGIME_GROUP"
-    proto_dist = {f"P{k}": int(np.sum(p_ids_each == k)) for k in range(cache.pure_bank.k_prototypes) if int(np.sum(p_ids_each == k)) > 0}
-    pure_p_portrait, _ = _describe_cluster_portrait(cache.pure_bank.centroids_z[nearest_p])
-
-    # Timeframe composition of input seeds
-    tf_counts: dict[str, int] = {}
-    fms_counts: dict[str, int] = {}
-    for r in records:
-        tf_counts[r.timeframe] = tf_counts.get(r.timeframe, 0) + 1
-        fk = f"{r.fms[0]}-{r.fms[1]}-{r.fms[2]}"
-        fms_counts[fk] = fms_counts.get(fk, 0) + 1
-
-    # 2. Dual-track <=2024 Top-80 historical twin recall
-    dom = cache.dom_all15
-    m_dom_all = np.ones(dom.n, dtype=bool)
-    m_dom_swing = dom.tf_mask(("60m", "120m"))
-    rec_dom_all = _recall_top_k_twins(dom, centroid, inv_var, base_mask=m_dom_all, k_nn=k_nn, top_examples=20, primary_arm="trail3p")
-    rec_dom_swing = _recall_top_k_twins(dom, centroid, inv_var, base_mask=m_dom_swing, k_nn=k_nn, top_examples=20, primary_arm="trail3p")
-
-    rec_short_low6: dict[str, Any] = {"n_pool": 0, "n_twins": 0, "top20_twins": []}
-    if cache.dom_short_5m10m is not None and cache.dom_short_5m10m.n > 0:
-        sh = cache.dom_short_5m10m
-        m_low6 = (
-            sh.sym_mask(LOWCOST6_SYMBOLS)
-            & (sh.stop_ticks >= 14.0)
-            & np.isfinite(sh.cost_1t_r)
-            & (sh.cost_1t_r <= 0.18)
-        )
-        rec_short_low6 = _recall_top_k_twins(sh, centroid, inv_var, base_mask=m_low6, k_nn=k_nn, top_examples=20, primary_arm="steplock")
-
-    rec_mt4: dict[str, Any] = {"n_pool": 0, "n_twins": 0, "top20_twins": []}
-    if cache.mt4 is not None and cache.mt4.n > 0:
-        rec_mt4 = _recall_top_k_twins(cache.mt4, centroid, inv_var, k_nn=min(k_nn, 80), top_examples=10, primary_arm="trail3p")
-
-    # 3. Role-aware conditional ablation (C-01 non-overlapping pools!)
-    ablation_all15 = _evaluate_conditional_ablation(
-        dom,
-        centroid,
-        inv_var,
-        slice_name="All_15_15m_120m_trail3p",
-        base_mask=dom.c01_trail3p,
-        arm="trail3p",
-    )
-    ablation_swing = _evaluate_conditional_ablation(
-        dom,
-        centroid,
-        inv_var,
-        slice_name="All_15_60m_120m_trail3p",
-        base_mask=dom.c01_trail3p & m_dom_swing,
-        arm="trail3p",
-    )
-    ablation_c0_swing = _evaluate_conditional_ablation(
-        dom,
-        centroid,
-        inv_var,
-        slice_name="All_15_60m_120m_PureC0Profile_trail3p",
-        base_mask=dom.c01_trail3p & m_dom_swing & dom.pure_c0_mask,
-        arm="trail3p",
-    )
-    ablation_short_low6: dict[str, Any] = {"slice_name": "LowCost6_5m10m_steplock", "n_baseline": 0}
-    if cache.dom_short_5m10m is not None and cache.dom_short_5m10m.n > 0:
-        sh = cache.dom_short_5m10m
-        m_low6_c01 = (
-            sh.c01_steplock
-            & sh.sym_mask(LOWCOST6_SYMBOLS)
-            & (sh.stop_ticks >= 14.0)
-            & np.isfinite(sh.cost_1t_r)
-            & (sh.cost_1t_r <= 0.18)
-        )
-        ablation_short_low6 = _evaluate_conditional_ablation(
-            sh,
-            centroid,
-            inv_var,
-            slice_name="LowCost6_5m10m_steplock",
-            base_mask=m_low6_c01,
-            arm="steplock",
-        )
-    ablation_mt4: dict[str, Any] = {"slice_name": "MT4_30m_240m_trail3p", "n_baseline": 0}
-    if cache.mt4 is not None and cache.mt4.n > 0:
-        ablation_mt4 = _evaluate_conditional_ablation(
-            cache.mt4,
-            centroid,
-            inv_var,
-            slice_name="MT4_30m_240m_trail3p",
-            base_mask=cache.mt4.c01_trail3p,
-            arm="trail3p",
-        )
-
-    # Objective role-aware synthesis verdict
-    verdict, verdict_reason = _synthesize_role_verdict(
-        role=role,
-        cohesion_label=cohesion_label,
-        rec_dom_all=rec_dom_all,
-        rec_dom_swing=rec_dom_swing,
-        rec_mt4=rec_mt4,
-        ablation_all15=ablation_all15,
-        ablation_swing=ablation_swing,
-        ablation_c0_swing=ablation_c0_swing,
-        ablation_mt4=ablation_mt4,
-    )
-
-    ledger_stats = read_evolution_ledger_stats(ledger_path) if ledger_path else read_evolution_ledger_stats("runs/evolution_ledger.jsonl")
-
-    return {
-        "schema": "self_learner_v603_fast_seed_query_result",
-        "query_label": query_label,
-        "role": role,
-        "elapsed_seconds": round(time.time() - t0, 3),
-        "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "zero_leakage_declaration": {
-            "history_end_date": cache.meta["history_end_date"],
-            "domestic_strictly_pre_2025": cache.meta["zero_leakage_proof"]["domestic_strictly_pre_2025"],
-            "mt4_strictly_pre_2025": cache.meta["zero_leakage_proof"]["mt4_strictly_pre_2025"],
-            "outcomes_physically_stripped": True,
-            "scaler_refitted": False,
-            "vault_cartridge_consumption": 0,
-        },
-        "sample_summary": {
-            "n_aligned": len(records),
-            "n_unique_symbol_day_events": len(dedup_groups),
-            "n_skipped": len(skipped_samples),
-            "timeframe_counts": tf_counts,
-            "fms_counts": fms_counts,
-            "centroid_raw_vs_dedup_l2": round(float(np.linalg.norm(centroid_raw - centroid_dedup)), 4),
-            "skipped_samples": list(skipped_samples),
-            "aligned_sample_ids": [r.sample_id for r in records],
-        },
-        "regime_recognition": {
-            "cohesion_label": cohesion_label,
-            "median_mahal_sq_to_family_centroid": round(med_d2, 3),
-            "p75_mahal_sq_to_family_centroid": round(p75_d2, 3),
-            "frac_within_chi2_90": round(frac_chi90, 4),
-            "median_cosine_to_family_centroid": round(med_cos, 4),
-            "portrait_cn": portrait_cn,
-            "top5_feature_shifts": top5_shifts,
-            "nearest_pure_pre2025_prototype": f"P{nearest_p}",
-            "nearest_pure_prototype_portrait_cn": pure_p_portrait,
-            "min_mahal_sq_to_pure_bank": round(min_d2_p, 3),
-            "chi2_18_900_threshold": round(CHI2_18_900, 3),
-            "membership_status": membership_status,
-            "member_pure_prototype_distribution": proto_dist,
-            "centroid_z_18": [round(float(v), 5) for v in centroid.tolist()],
-        },
-        "twin_recall_pre2025": {
-            "domestic_all15_15m_120m": rec_dom_all,
-            "domestic_all15_60m_120m": rec_dom_swing,
-            "domestic_lowcost6_5m_10m": rec_short_low6,
-            "mt4_xau_oil": rec_mt4,
-        },
-        "conditional_ablation_pre2025": {
-            "all15_15m_120m": ablation_all15,
-            "all15_60m_120m": ablation_swing,
-            "all15_60m_120m_pure_c0": ablation_c0_swing,
-            "lowcost6_5m_10m": ablation_short_low6,
-            "mt4_30m_240m": ablation_mt4,
-        },
-        "verdict": verdict,
-        "verdict_reason": verdict_reason,
-        "feature_evolution_ledger": ledger_stats,
-    }
-
-
-def _synthesize_role_verdict(
-    *,
-    role: str,
-    cohesion_label: str,
-    rec_dom_all: Mapping[str, Any],
-    rec_dom_swing: Mapping[str, Any],
-    rec_mt4: Mapping[str, Any],
-    ablation_all15: Mapping[str, Any],
-    ablation_swing: Mapping[str, Any],
-    ablation_c0_swing: Mapping[str, Any],
-    ablation_mt4: Mapping[str, Any],
-) -> tuple[str, str]:
-    if role == "positive_entry":
-        sw_2t = float(rec_dom_swing.get("trail3p", {}).get("mean_2t_r", -9.0))
-        sw_ex2 = float(rec_dom_swing.get("trail3p", {}).get("ex_top2_symbols_net_2t_r", -9.0))
-        mt4_2t = float(rec_mt4.get("trail3p", {}).get("mean_2t_r", -9.0))
-        if sw_2t > 0.05 and sw_ex2 > 0.0 and mt4_2t > 0.0:
-            return (
-                "GOLDMINE_CANDIDATE_FOR_WHITEBOX",
-                f"60m+120m十五品种2t={sw_2t:+.4f}R(去前二={sw_ex2:+.1f}R)且外盘2t={mt4_2t:+.4f}R双正，可推进白盒验证。",
-            )
-        if sw_2t <= 0.0 and mt4_2t <= 0.0:
-            return (
-                "ILLUSION_OR_NOISE_REJECT",
-                f"国内与外盘次棒开盘2t双负（国内60/120m={sw_2t:+.4f}R，外盘={mt4_2t:+.4f}R），建议直接证伪封存。",
-            )
-        return (
-            "MIXED_SINGLE_MARKET_OR_WEAK",
-            f"单市场偏弱或跨市场分裂（国内60/120m={sw_2t:+.4f}R，外盘={mt4_2t:+.4f}R），暂不立项写策略。",
-        )
-
-    # negative_avoid or regime_recognition
-    t_all = (ablation_all15.get("tiers") or [{}])[0]
-    t_sw = (ablation_swing.get("tiers") or [{}])[0]
-    t_c0 = (ablation_c0_swing.get("tiers") or [{}])[0]
-    t_mt4 = (ablation_mt4.get("tiers") or [{}])[0]
-
-    in_all_2t = float(t_all.get("matched_mean_2t_r", 0.0))
-    in_sw_2t = float(t_sw.get("matched_mean_2t_r", 0.0))
-    in_c0_2t = float(t_c0.get("matched_mean_2t_r", 0.0))
-    in_mt4_2t = float(t_mt4.get("matched_mean_2t_r", 0.0))
-    c0_veto_ret = float(t_c0.get("hard_veto_0x", {}).get("top5pct_fat_tail_r_retention", 1.0))
-    sw_veto_ret = float(t_sw.get("hard_veto_0x", {}).get("top5pct_fat_tail_r_retention", 1.0))
-
-    if in_sw_2t > 0.05 or in_c0_2t > 0.05:
-        return (
-            "WARN_POSITIVE_EXPECTANCY_IN_SWING_DO_NOT_BAN",
-            f"在60m+120m真实合约近邻区仍为正期望（全池紧核心2t={in_sw_2t:+.4f}R、C0内={in_c0_2t:+.4f}R），硬拦将误杀盈利与肥尾（肥尾留存仅{min(sw_veto_ret, c0_veto_ret)*100:.1f}%）。",
-        )
-    if in_all_2t < -0.02 and in_sw_2t <= 0.0 and in_mt4_2t <= 0.0:
-        if sw_veto_ret >= 0.95 and c0_veto_ret >= 0.95:
-            return (
-                "CONFIRMED_TOXIC_CANDIDATE_SOFT_GUARD",
-                f"国内全周期({in_all_2t:+.4f}R)、中大周期({in_sw_2t:+.4f}R)与外盘({in_mt4_2t:+.4f}R)紧核心一致偏负，且拦截几乎不伤前5%肥尾（留存{min(sw_veto_ret, c0_veto_ret)*100:.1f}%），可作候选软降权护栏验证。",
-            )
-        return (
-            "TOXIC_MEAN_BUT_CONTAINS_FAT_TAILS_SOFT_ONLY",
-            f"均值偏负但仍含部分肥尾（硬禁肥尾留存{min(sw_veto_ret, c0_veto_ret)*100:.1f}%），严禁硬拦截，仅可观察或试0.5x软降权。",
-        )
-    return (
-        "REGIME_LOGGED_NO_UNIFORM_BAN_EDGE",
-        f"形态已落入18维识别空间（凝聚度={cohesion_label}），但2024前跨市场失血不够一致（全周期={in_all_2t:+.4f}R，60/120m={in_sw_2t:+.4f}R，外盘={in_mt4_2t:+.4f}R），先保留识别标签待整合研究。",
+def run_fast_seed_query(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    """ABOLISHED (`SL-CO-DISTILL-FSM-20261209` Section 3.3): use `stage1-align` / `stage2-dissect` / `fast-triage`."""
+    _ = (args, kwargs)
+    raise DeprecatedFastCacheError(
+        "run_fast_seed_query against legacy `pre2025_fast_cache.npz` is abolished "
+        "(SL-CO-DISTILL-FSM-20261209 Section 3.3: scale-blind recall & 10s verdict without Stage 1 alignment). "
+        "Use `run_stage1_align` -> `run_stage2_dissect` (or `run_fast_triage` / `run_distill_strategy`)."
     )
 
 
-def render_fast_query_report_md(res: Mapping[str, Any]) -> str:
-    """Render standardized 5-item Chinese audit report purely from result JSON (Iron Rule 7)."""
-    lines: list[str] = []
-    ss = res["sample_summary"]
-    rr = res["regime_recognition"]
-    tw = res["twin_recall_pre2025"]
-    ab = res["conditional_ablation_pre2025"]
-    led = res["feature_evolution_ledger"]
-    zld = res["zero_leakage_declaration"]
-
-    lines.append(f"# 快速离线形态识别与 2024 前双轨体检报告：{res['query_label']}")
-    lines.append("")
-    lines.append(
-        f"> **生成时间**：`{res['generated_at']}`｜**角色口径**：`{res['role']}`｜**耗时**：`{res['elapsed_seconds']}s`｜"
-        f"**历史截断**：`<= {zld['history_end_date']}`｜**弹匣消耗**：`0`"
+def render_fast_query_report_md(*args: Any, **kwargs: Any) -> str:
+    """ABOLISHED (`SL-CO-DISTILL-FSM-20261209` Section 3.3): use `render_stage1_alignment_report_md` / `render_stage2_dissect_report_md`."""
+    _ = (args, kwargs)
+    raise DeprecatedFastCacheError(
+        "render_fast_query_report_md is abolished with `run_fast_seed_query`. "
+        "Use `render_stage1_alignment_report_md`, `render_stage2_dissect_report_md`, or `render_distillation_waterfall_md`."
     )
-    lines.append(f"> **综合裁定**：`{res['verdict']}` — {res['verdict_reason']}")
-    lines.append("")
-
-    lines.append("## [1] 形态识别与归属")
-    lines.append(
-        f"- **样本对齐**：有效 `{ss['n_aligned']}` 条（去同品种24h重叠后 `{ss['n_unique_symbol_day_events']}` 个独立事件），跳过 `{ss['n_skipped']}` 条；"
-        f"去重前后质心漂移 `{ss['centroid_raw_vs_dedup_l2']}`。"
-    )
-    lines.append(
-        f"- **簇内几何一致性**：`{rr['cohesion_label']}`（到本族质心中位马氏距离平方 `{rr['median_mahal_sq_to_family_centroid']}`，"
-        f"75分位 `{rr['p75_mahal_sq_to_family_centroid']}`，`<=25.99` 占比 `{rr['frac_within_chi2_90']*100:.1f}%`，中位余弦相似度 `{rr['median_cosine_to_family_centroid']}`）。"
-    )
-    lines.append(
-        f"- **纯 2024 前原型归属**：`{rr['membership_status']}` → 最近原型 **`{rr['nearest_pure_pre2025_prototype']}`**（马氏距离平方 `{rr['min_mahal_sq_to_pure_bank']}` vs 阈值 `{rr['chi2_18_900_threshold']}`；成员分布 `{rr['member_pure_prototype_distribution']}`）。"
-    )
-    lines.append("- **机器眼中该形态 Top-5 几何特征偏移**：")
-    for s in rr["top5_feature_shifts"]:
-        lines.append(f"  - {s['cn_name']}（`{s['feature']}`）：`{s['z_shift']:+.3f}`（{s['direction_cn']}）")
-    lines.append("")
-
-    lines.append("## [2] 2024 前双轨历史孪生体检（Top-80 邻域 · 次棒开盘）")
-    lines.append("| 历史池 | 离场口径 | 孪生笔数 | 1跳/2跳净期望 | 95%缩尾2跳 | 肥尾率(>=3R) | 速死率 | 去前二品种2跳净R |")
-    lines.append("| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
-    for lbl, node, arm in (
-        ("国内十五品种 (15m~120m)", tw["domestic_all15_15m_120m"], "trail3p"),
-        ("国内十五品种 (60m+120m)", tw["domestic_all15_60m_120m"], "trail3p"),
-        ("国内低摩擦六品种 (5m/10m)", tw["domestic_lowcost6_5m_10m"], "steplock"),
-        ("外盘 MT4 金油 (30m~240m)", tw["mt4_xau_oil"], "trail3p"),
-    ):
-        st = node.get(arm, {})
-        if st.get("n_events", 0) > 0:
-            lines.append(
-                f"| {lbl} | `{arm}` | {st['n_events']} | `{st['mean_1t_r']:+.4f}` / `{st['mean_2t_r']:+.4f}` | "
-                f"`{st['winsorized_95_net_2t_r']:+.2f}R` | `{st['p_mfe_ge_3r']*100:.1f}%` | "
-                f"`{st['p_instant_stop']*100:.1f}%` | `{st['ex_top2_symbols_net_2t_r']:+.2f}R` ({st['n_symbols_positive']}/{st['n_symbols_active']}正) |"
-            )
-    lines.append("")
-
-    lines.append("### Top-10 最近国内十五品种历史孪生（供按需抽查肉眼一致性）")
-    lines.append("| 排名 | 品种/合约 | 周期 | 时间 | 方向 | 混合距离 | 48h最大有利 | 宽吊灯2跳 | 2R框2跳 |")
-    lines.append("| :---: | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |")
-    for r in tw["domestic_all15_15m_120m"].get("top20_twins", [])[:10]:
-        lines.append(
-            f"| {r['rank']} | `{r['symbol']}` / `{r['contract']}` | {r['timeframe']} | `{r['ts_utc_or_wall']}` | "
-            f"{'多' if r['sgn']>0 else '空'} | {r['hybrid_dist']:.3f} | `{r['mfe_48h_r']:+.2f}R` | "
-            f"`{r['trail3p_net_2t_r']:+.2f}R` | `{r['fixed2r_net_2t_r']:+.2f}R` |"
-        )
-    lines.append("")
-
-    lines.append("## [3] 条件增量与前 5% 肥尾防误杀对照（C-01 非重叠真实合约）")
-    lines.append("| 检验切片 | 匹配半径(占比) | 命中笔数 | 命中区2跳均值(相对其余差) | 命中前5%肥尾笔数(贡献R) | 硬禁入(0x)净R变/缩尾变/肥尾留存 | 软降权(0.5x)净R变/缩尾变/肥尾留存 |")
-    lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
-    for key, cn_lbl in (
-        ("all15_15m_120m", "十五品种全周期(宽吊灯)"),
-        ("all15_60m_120m", "十五品种60+120m(宽吊灯)"),
-        ("all15_60m_120m_pure_c0", "主力纯C0剖面60+120m"),
-        ("lowcost6_5m_10m", "低摩擦六品种5/10m(阶梯锁利)"),
-        ("mt4_30m_240m", "外盘金油(宽吊灯)"),
-    ):
-        node = ab.get(key, {})
-        for tr in node.get("tiers", []):
-            hv = tr["hard_veto_0x"]
-            sv = tr["soft_downweight_0p5x"]
-            lines.append(
-                f"| {cn_lbl} | Top {int(tr['radius_quantile']*100)}% ({tr['match_rate']*100:.1f}%) | {tr['n_matched']}/{node['n_baseline']} | "
-                f"`{tr['matched_mean_2t_r']:+.4f}R` (`{tr['matched_minus_rest_2t_r']:+.4f}R`) | "
-                f"{tr['top5pct_fat_tails_hit_count']}/{tr['top5pct_fat_tails_total_count']} (`{tr['top5pct_fat_tails_hit_r']:+.1f}R`) | "
-                f"`{hv['delta_net_2t_r']:+.1f}R` / `{hv['delta_winsorized_95_2t_r']:+.1f}R` / `{hv['top5pct_fat_tail_r_retention']*100:.1f}%` | "
-                f"`{sv['delta_net_2t_r']:+.1f}R` / `{sv['delta_winsorized_95_2t_r']:+.1f}R` / `{sv['top5pct_fat_tail_r_retention']*100:.1f}%` |"
-            )
-    lines.append("")
-
-    lines.append("## [4] 特征维度与试次账本状态")
-    lines.append(
-        f"- 当前核心广角特征池：**`{led['core_feature_dim']} / 24` 维（默认冻结，本次未新增公式）**｜"
-        f"账本 [`evolution_ledger.jsonl`](file:///Users/zpjing/Downloads/ProjectAI/S_Research/runs/evolution_ledger.jsonl) "
-        f"累计试次 `N_trials = {led['cumulative_trials']}`（通过 `{led['n_passed']}`，驳回 `{led['n_rejected']}`）。"
-    )
-    lines.append("")
-
-    lines.append("## [5] 防窥探与弹匣声明")
-    lines.append(
-        f"- 历史严格截断 `<= {zld['history_end_date']}` 验证通过（国内 `{zld['domestic_strictly_pre_2025']}`、外盘 `{zld['mt4_strictly_pre_2025']}`）；"
-        f"事后结局物理剥离；未重拟合缩放器；样本外弹匣消耗 `0`（国内 `2025=1/3, 2026=0/1`；外盘 `2025=0/2, 2026=0/1`）。"
-    )
-    return "\n".join(lines) + "\n"
 
 
 # ===========================================================================
@@ -1982,6 +1348,7 @@ def build_stage1_alignment_queue_doc(
         "funnel": dict(funnel),
         "scan_status": str(scan_status),
         "signals": sig_list,
+        "positions": [],
         "cross_scale_appendix": app_list,
     }
     assert_stage1_zero_pnl_and_veto(doc)
@@ -1992,13 +1359,14 @@ def write_stage1_alignment_queue(
     queue_doc: Mapping[str, Any],
     *,
     queues_dir: Path | str | None = None,
+    filename_suffix: str = "_alignment_queue.json",
 ) -> Path:
-    """Validate zero-PnL/zero-veto guard and write `<queues_dir>/<task_id>_alignment_queue.json`."""
+    """Validate zero-PnL/zero-veto guard and write `<queues_dir>/<task_id><filename_suffix>`."""
     assert_stage1_zero_pnl_and_veto(queue_doc)
     qdir = Path(queues_dir) if queues_dir is not None else DEFAULT_RESEARCH_QUEUES_DIR
     qdir.mkdir(parents=True, exist_ok=True)
     task_id = str(queue_doc["task_id"]).strip()
-    out_path = qdir / f"{task_id}_alignment_queue.json"
+    out_path = qdir / f"{task_id}{filename_suffix}"
     out_path.write_text(json.dumps(dict(queue_doc), ensure_ascii=False, indent=2), encoding="utf-8")
     return out_path
 
@@ -3628,16 +2996,25 @@ def run_distill_strategy(
     ledger_path: Path | str | None = None,
     sub_series_map: Mapping[tuple[str, str], Any] | None = None,
     sample_size: int = 20,
+    noise_sample_size: int = 10,
     fms: tuple[int, int, int] = (10, 20, 35),
+    anchor_seeds: Sequence[str | Path | Mapping[str, Any]] | None = None,
+    fsm_preset: str = "core4_plus_native",
+    mount_regimes: Sequence[str] | str | None = None,
+    diagnose_all_fsms: bool = False,
+    domestic_archive: Path | str = "market-data/tq-pro-archive",
+    mt4_sqlite: Path | str | None = "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
+    samples_root: Path | str = "strategy-research-v2",
     record_to_ledger: bool = True,
 ) -> dict[str, Any]:
-    """SOP v3.1 Entry 3: Channel A Native Strategy Double-Knife Distillation Bridge."""
+    """SOP v3.1 Entry 3: Channel A Native Strategy + FSM + Golden-Anchor Co-Distillation Bridge."""
     from .strategy_native_distiller import (
         generate_native_stage1_alignment_queue,
         run_native_double_knife_distillation,
     )
 
-    if stage == "stage1":
+    st_norm = "stage1" if stage in ("stage1", "align_only") else ("stage2" if stage in ("stage2", "distill") else stage)
+    if st_norm == "stage1":
         return generate_native_stage1_alignment_queue(
             task_id=task_id,
             strategy_id_or_path=strategy_id_or_path,
@@ -3645,9 +3022,16 @@ def run_distill_strategy(
             base_table=base_table,
             queues_dir=queues_dir,
             sample_size=sample_size,
+            noise_sample_size=noise_sample_size,
             fms=fms,
+            anchor_seeds=anchor_seeds,
+            fsm_preset=fsm_preset,
+            mount_regimes=mount_regimes,
+            domestic_archive=domestic_archive,
+            mt4_sqlite=mt4_sqlite,
+            samples_root=samples_root,
         )
-    if stage == "stage2":
+    if st_norm == "stage2":
         return run_native_double_knife_distillation(
             task_id=task_id,
             strategy_id_or_path=strategy_id_or_path,
@@ -3658,46 +3042,23 @@ def run_distill_strategy(
             sub_series_map=sub_series_map,
             ledger_path=ledger_path,
             fms=fms,
+            anchor_seeds=anchor_seeds,
+            fsm_preset=fsm_preset,
+            mount_regimes=mount_regimes,
+            diagnose_all_fsms=diagnose_all_fsms,
+            domestic_archive=domestic_archive,
+            mt4_sqlite=mt4_sqlite,
+            samples_root=samples_root,
             record_to_ledger=record_to_ledger,
         )
-    raise ValueError(f"stage must be 'stage1' or 'stage2', got {stage!r}")
+    raise ValueError(f"stage must be 'stage1'/'align_only' or 'stage2'/'distill', got {stage!r}")
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="SOP v3.1 Sample Alignment, 4D Dissection, Strategy Distillation & Legacy Fast Cache CLI")
+    p = argparse.ArgumentParser(
+        description="SOP v3.1 Frozen Engine CLI: stage1-align | stage2-dissect | distill-strategy | fast-triage"
+    )
     sub = p.add_subparsers(dest="cmd", required=True)
-
-    pb = sub.add_parser("build-cache", help="One-time build of read-only <=2024 real-contract & MT4 .npz cache")
-    pb.add_argument("--domestic-archive", type=str, required=True)
-    pb.add_argument("--mt4-sqlite", type=str, default=None)
-    pb.add_argument("--scaler-path", type=str, default="runs/v60_phase3_sample_atlas/scaler_2016_2024.json")
-    pb.add_argument("--pure-bank-path", type=str, default="runs/v60_phase3_sample_atlas/centroids_2016_2024_pure.json")
-    pb.add_argument("--cache-out", type=str, default="runs/v60_phase3_sample_atlas/pre2025_fast_cache.npz")
-    pb.add_argument("--history-end-date", type=str, default="2024-12-31")
-    pb.add_argument("--no-short-5m10m", action="store_true")
-
-    pq = sub.add_parser("query-triage", help="Legacy fast query of triage_samples_pool.json families against <=2024 cache")
-    pq.add_argument("--cache-npz", type=str, default="runs/v60_phase3_sample_atlas/pre2025_fast_cache.npz")
-    pq.add_argument("--triage-pool", type=str, default="quant_lib/diagnostics/triage_samples_pool.json")
-    pq.add_argument("--families", type=str, default=None, help="Comma-separated triage family names")
-    pq.add_argument("--ids", type=str, default=None, help="Comma-separated TRG-* IDs")
-    pq.add_argument("--label", type=str, required=True, help="Human-readable query label")
-    pq.add_argument("--role", type=str, default="regime_recognition", choices=("positive_entry", "negative_avoid", "regime_recognition"))
-    pq.add_argument("--ledger-path", type=str, default="runs/evolution_ledger.jsonl")
-    pq.add_argument("--out-dir", type=str, required=True)
-    pq.add_argument("--k-nn", type=int, default=80)
-
-    ps = sub.add_parser("query-seeds", help="Legacy fast query of --seed-samples-dir JSONs against <=2024 cache")
-    ps.add_argument("--cache-npz", type=str, default="runs/v60_phase3_sample_atlas/pre2025_fast_cache.npz")
-    ps.add_argument("--seed-samples-dir", type=str, required=True)
-    ps.add_argument("--samples-root", type=str, default="strategy-research-v2")
-    ps.add_argument("--domestic-archive", type=str, default="market-data/tq-pro-archive")
-    ps.add_argument("--mt4-sqlite", type=str, default="market-data/curated/mt4/live-bars/closed_bars.sqlite3")
-    ps.add_argument("--label", type=str, required=True)
-    ps.add_argument("--role", type=str, default="positive_entry", choices=("positive_entry", "negative_avoid", "regime_recognition"))
-    ps.add_argument("--ledger-path", type=str, default="runs/evolution_ledger.jsonl")
-    ps.add_argument("--out-dir", type=str, required=True)
-    ps.add_argument("--k-nn", type=int, default=80)
 
     # SOP v3.1 Entry 1: stage1-align
     p1 = sub.add_parser("stage1-align", help="SOP v3.1 Stage 1 Zero-PnL visual alignment & Workbench queue writer")
@@ -3707,6 +3068,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p1.add_argument("--window-mode", type=str, default="dev_2y", choices=("dev_2y", "full_9y"))
     p1.add_argument("--domestic-archive", type=str, default="market-data/tq-pro-archive")
     p1.add_argument("--mt4-sqlite", type=str, default="market-data/curated/mt4/live-bars/closed_bars.sqlite3")
+    p1.add_argument("--samples-root", type=str, default="strategy-research-v2")
     p1.add_argument("--cache-dir", type=str, default="runs/v60_phase3_sample_atlas/compact_bars")
     p1.add_argument("--queues-dir", type=str, default=str(DEFAULT_RESEARCH_QUEUES_DIR))
     p1.add_argument("--include-cross-scale-appendix", action="store_true")
@@ -3726,19 +3088,28 @@ def _build_parser() -> argparse.ArgumentParser:
     p2.add_argument("--out-dir", type=str, required=True)
 
     # SOP v3.1 Entry 3: distill-strategy
-    p3 = sub.add_parser("distill-strategy", help="SOP v3.1 Channel A native strategy L0->L4 double-knife distillation")
+    p3 = sub.add_parser("distill-strategy", help="SOP v3.1 Channel A native strategy + FSM + golden-anchor L0->L4 distillation")
     p3.add_argument("--task-id", type=str, required=True)
     p3.add_argument("--strategy", type=str, required=True)
-    p3.add_argument("--stage", type=str, required=True, choices=("stage1", "stage2"))
+    p3.add_argument("--stage", type=str, required=True, choices=("stage1", "align_only", "stage2", "distill"))
+    p3.add_argument("--anchor-seeds", "--golden-anchors", dest="anchor_seeds", type=str, default=None, help="Comma-separated golden sample IDs or JSON paths (e.g. S-0837,S-0839)")
+    p3.add_argument("--fms", type=str, default="10-20-35", help="Locked MA triad scale (5-10-20 / 10-20-35 / 20-35-50 / 35-50-60)")
+    p3.add_argument("--fsm-preset", type=str, default="core4_plus_native", choices=("core4_plus_native", "none"))
+    p3.add_argument("--mount-regimes", type=str, default=None, help="Explicit comma-separated FSM regime IDs (e.g. box_comp,sac2,tyv,wqp2)")
+    p3.add_argument("--diagnose-all-fsms", action="store_true", help="Run univariate diagnostic table across standby FSMs (at most Top-1 promoted)")
+    p3.add_argument("--enable-scratch-v61", action="store_true", default=True, help="Enable v6.1 sub-bar locked Scratch + 50% split + CUSUM L3 arm")
+    p3.add_argument("--verify-9y", action="store_true", help="Force full_9y (2016-2024) base table for 2016-2022 independent blind verification")
     p3.add_argument("--approval-receipt", type=str, default=None)
     p3.add_argument("--expected-session-hash", type=str, default=None)
-    p3.add_argument("--window-mode", type=str, default="full_9y", choices=("dev_2y", "full_9y"))
+    p3.add_argument("--window", "--window-mode", dest="window_mode", type=str, default="dev_2y", choices=("dev_2y", "full_9y"))
     p3.add_argument("--domestic-archive", type=str, default="market-data/tq-pro-archive")
     p3.add_argument("--mt4-sqlite", type=str, default="market-data/curated/mt4/live-bars/closed_bars.sqlite3")
+    p3.add_argument("--samples-root", type=str, default="strategy-research-v2")
     p3.add_argument("--cache-dir", type=str, default="runs/v60_phase3_sample_atlas/compact_bars")
     p3.add_argument("--queues-dir", type=str, default=str(DEFAULT_RESEARCH_QUEUES_DIR))
     p3.add_argument("--ledger-path", type=str, default="runs/evolution_ledger.jsonl")
     p3.add_argument("--sample-size", type=int, default=20)
+    p3.add_argument("--noise-sample-size", type=int, default=10)
     p3.add_argument("--out-dir", type=str, default=None)
 
     # SOP v3.1 Entry 4: fast-triage
@@ -3750,6 +3121,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p4.add_argument("--window-mode", type=str, default="dev_2y", choices=("dev_2y", "full_9y"))
     p4.add_argument("--domestic-archive", type=str, default="market-data/tq-pro-archive")
     p4.add_argument("--mt4-sqlite", type=str, default="market-data/curated/mt4/live-bars/closed_bars.sqlite3")
+    p4.add_argument("--samples-root", type=str, default="strategy-research-v2")
     p4.add_argument("--cache-dir", type=str, default="runs/v60_phase3_sample_atlas/compact_bars")
     p4.add_argument("--ledger-path", type=str, default="runs/evolution_ledger.jsonl")
     p4.add_argument("--out-dir", type=str, required=True)
@@ -3757,122 +3129,150 @@ def _build_parser() -> argparse.ArgumentParser:
     return p
 
 
-def _load_sample_and_cache_from_json(sample_json_path: str | Path) -> tuple[dict[str, Any], SeriesFeatureCache]:
-    p = Path(sample_json_path)
-    doc = json.loads(p.read_text(encoding="utf-8"))
+def _normalize_external_sample_doc(raw_doc: Mapping[str, Any], path_hint: Path | None = None) -> dict[str, Any]:
+    """Normalize `S-*.json`, `TRG-*.json`, or Workbench `live_*.json` card into standard sample schema."""
+    doc = _strip_triage_outcomes(dict(raw_doc))
+    # Adapt Workbench `live_*.json` card schema (`event` + `micro`)
+    if isinstance(doc.get("event"), Mapping) and not doc.get("contract_id"):
+        ev = dict(doc["event"])
+        mic = dict(doc.get("micro") or {})
+        cid = str(ev.get("contract_id") or ev.get("symbol") or "")
+        tf = str(ev.get("micro_tf") or mic.get("tf") or "")
+        sig_t = ev.get("signal_time") or mic.get("trigger_time")
+        doc.update(
+            {
+                "id": str(doc.get("card_id") or ev.get("id") or (path_hint.stem if path_hint else "live_card")),
+                "contract_id": cid,
+                "symbol": str(ev.get("symbol") or cid.replace("tianqin:", "")),
+                "timeframe": tf,
+                "direction": ev.get("direction"),
+                "entry_time": sig_t,
+                "dataset_id": mic.get("dataset_id") or doc.get("dataset_id"),
+            }
+        )
+    if not doc.get("id") and path_hint is not None:
+        doc["id"] = path_hint.stem
+    return doc
+
+
+def _resolve_sample_json_path(token: str | Path, samples_root: Path | str = "strategy-research-v2") -> Path:
+    """Resolve bare sample/card ID (`S-0837`, `TRG-0001`, `live_...`) or explicit path to JSON file."""
+    raw = str(token).strip()
+    p = Path(raw)
+    if p.is_file():
+        return p
+    p_repo = Path(_REPO_ROOT) / raw
+    if p_repo.is_file():
+        return p_repo
+    s_root = Path(samples_root)
+    if not s_root.is_absolute():
+        s_root = Path(_REPO_ROOT) / s_root
+    stem = Path(raw).stem
+    if s_root.is_dir():
+        hits = sorted(s_root.glob(f"**/{stem}.json"))
+        if hits:
+            return hits[0]
+    triage_cand = Path(_REPO_ROOT) / "quant_lib" / "diagnostics" / "triage_bars" / f"{stem}.json"
+    if triage_cand.is_file():
+        return triage_cand
+    raise FileNotFoundError(f"Sample JSON '{token}' not found directly or under {s_root}")
+
+
+def _load_sample_and_cache_from_json(
+    sample_json_path: str | Path,
+    *,
+    domestic_archive: Path | str = "market-data/tq-pro-archive",
+    mt4_sqlite: Path | str | None = "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
+    samples_root: Path | str = "strategy-research-v2",
+) -> tuple[dict[str, Any], SeriesFeatureCache]:
+    from .sample_loader import _parse_epoch_ts
+
+    p = _resolve_sample_json_path(sample_json_path, samples_root=samples_root)
+    doc = _normalize_external_sample_doc(json.loads(p.read_text(encoding="utf-8")), path_hint=p)
     bars = doc.get("bars") or doc.get("kline_bars") or []
-    if not bars:
-        raise ValueError(f"Sample JSON {p} does not contain embedded 'bars' array.")
-    open_ts = np.array([int(b["time"]) for b in bars], dtype=np.int64)
-    diffs = np.diff(open_ts)
-    pos = diffs[diffs > 0]
-    step = int(np.median(pos)) if pos.size > 0 else 900
-    close_ts = open_ts + step
-    cache = SeriesFeatureCache.from_arrays(
-        open_ts=open_ts,
-        close_ts=close_ts,
-        open_p=np.array([float(b["open"]) for b in bars], dtype=np.float64),
-        high_p=np.array([float(b["high"]) for b in bars], dtype=np.float64),
-        low_p=np.array([float(b["low"]) for b in bars], dtype=np.float64),
-        close_p=np.array([float(b["close"]) for b in bars], dtype=np.float64),
-        symbol=str(doc.get("symbol") or ""),
-        timeframe=str(doc.get("timeframe") or ""),
+    if bars:
+        e_idx = doc.get("window_end_idx")
+        causal_bars = bars[: int(e_idx) + 1] if e_idx is not None else bars
+        open_ts = np.array([int(b["time"]) for b in causal_bars], dtype=np.int64)
+        diffs = np.diff(open_ts)
+        pos = diffs[diffs > 0]
+        step = int(np.median(pos)) if pos.size > 0 else 900
+        close_ts = open_ts + step
+        cache = SeriesFeatureCache.from_arrays(
+            open_ts=open_ts,
+            close_ts=close_ts,
+            open_p=np.array([float(b["open"]) for b in causal_bars], dtype=np.float64),
+            high_p=np.array([float(b["high"]) for b in causal_bars], dtype=np.float64),
+            low_p=np.array([float(b["low"]) for b in causal_bars], dtype=np.float64),
+            close_p=np.array([float(b["close"]) for b in causal_bars], dtype=np.float64),
+            symbol=str(doc.get("symbol") or doc.get("contract_id") or ""),
+            timeframe=str(doc.get("timeframe") or ""),
+        )
+        return doc, cache
+
+    # Resolve market history via MarketSeriesResolver (`tq-pro-archive` / `mt4` / frozen `_objects`)
+    s_root = Path(samples_root) if Path(samples_root).is_absolute() else (Path(_REPO_ROOT) / samples_root)
+    d_arch = Path(domestic_archive) if Path(domestic_archive).is_absolute() else (Path(_REPO_ROOT) / domestic_archive)
+    m_sql = (
+        (Path(mt4_sqlite) if Path(mt4_sqlite).is_absolute() else (Path(_REPO_ROOT) / mt4_sqlite))
+        if mt4_sqlite
+        else None
     )
-    return doc, cache
+    resolver = MarketSeriesResolver(
+        samples_root=(s_root if s_root.is_dir() else None),
+        domestic_archive=(d_arch if d_arch.is_dir() else None),
+        mt4_sqlite=(m_sql if m_sql is not None and m_sql.is_file() else None),
+    )
+    is_mt4 = str(doc.get("contract_id") or "").lower().startswith("mt4:")
+    t_hint = None
+    for k_t in ("entry_time", "confirmation_time", "main_judgment_time", "decision_time"):
+        t_hint = _parse_epoch_ts(doc.get(k_t), is_mt4=is_mt4)
+        if t_hint is not None:
+            break
+    sc, _ = resolver.resolve_for_sample(doc, t_hint=t_hint)
+    if sc is None:
+        raise ValueError(f"Unable to resolve OHLC series for sample JSON {p} (contract_id={doc.get('contract_id')!r}).")
+    return doc, sc
+
+
+def _parse_fms_arg(fms_str: str) -> tuple[int, int, int]:
+    parts = [int(x.strip()) for x in str(fms_str).replace("/", "-").replace(",", "-").split("-") if x.strip()]
+    if len(parts) != 3:
+        raise ValueError(f"--fms must be a 3-MA triad like '10-20-35' or '20-35-50', got {fms_str!r}")
+    lad = (parts[0], parts[1], parts[2])
+    if lad not in STANDARD_FMS_LADDERS:
+        raise ValueError(f"--fms {lad} not in standard ladders {STANDARD_FMS_LADDERS}")
+    return lad
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     from .sample_loader import AnchorConfirmationRequiredError
 
+    if argv is not None and len(argv) > 0 and str(argv[0]) in ("build-cache", "query-triage", "query-seeds"):
+        raise DeprecatedFastCacheError(
+            f"Legacy command '{argv[0]}' against `pre2025_fast_cache.npz` is abolished "
+            "(SL-CO-DISTILL-FSM-20261209 Section 3.3). Use `stage1-align`, `stage2-dissect`, `distill-strategy`, or `fast-triage`."
+        )
+    if argv is None and len(sys.argv) > 1 and str(sys.argv[1]) in ("build-cache", "query-triage", "query-seeds"):
+        print(
+            f"[DEPRECATED_FAST_CACHE] Legacy command '{sys.argv[1]}' is abolished (SL-CO-DISTILL-FSM-20261209 Section 3.3). "
+            "Use stage1-align / stage2-dissect / distill-strategy / fast-triage.",
+            file=sys.stderr,
+            flush=True,
+        )
+        return 4
+
     args = _build_parser().parse_args(argv)
     try:
-        if args.cmd == "build-cache":
-            build_pre2025_fast_cache(
-                domestic_archive=args.domestic_archive,
-                mt4_sqlite=args.mt4_sqlite,
-                scaler_path=args.scaler_path,
-                pure_bank_path=args.pure_bank_path,
-                cache_npz_path=args.cache_out,
-                history_end_date=args.history_end_date,
-                include_short_5m10m=(not args.no_short_5m10m),
-            )
-            return 0
-
-        if args.cmd == "query-triage":
-            cache = load_pre2025_fast_cache(args.cache_npz)
-            fams = [x.strip() for x in args.families.split(",") if x.strip()] if args.families else None
-            ids = [x.strip() for x in args.ids.split(",") if x.strip()] if args.ids else None
-            loaded = load_triage_pool_samples(args.triage_pool, families=fams, sample_ids=ids)
-            res = run_fast_seed_query(
-                cache,
-                loaded["records"],
-                query_label=args.label,
-                role=args.role,
-                skipped_samples=loaded["skipped"],
-                ledger_path=args.ledger_path,
-                k_nn=args.k_nn,
-            )
-            out_dir = Path(args.out_dir)
-            out_dir.mkdir(parents=True, exist_ok=True)
-            (out_dir / "fast_query_result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-            (out_dir / "fast_query_report.md").write_text(render_fast_query_report_md(res), encoding="utf-8")
-            print(
-                f"[fast-query DONE] label={args.label} aligned={loaded['n_aligned']} skipped={loaded['n_skipped']} "
-                f"elapsed={res['elapsed_seconds']}s verdict={res['verdict']} out={out_dir}",
-                flush=True,
-            )
-            return 0
-
-        if args.cmd == "query-seeds":
-            cache = load_pre2025_fast_cache(args.cache_npz)
-            resolver = MarketSeriesResolver(
-                samples_root=Path(args.samples_root),
-                domestic_archive=Path(args.domestic_archive),
-                mt4_sqlite=(Path(args.mt4_sqlite) if args.mt4_sqlite and Path(args.mt4_sqlite).is_file() else None),
-            )
-            rep = load_manual_samples(args.seed_samples_dir, resolver=resolver, source_type="seed_sample", compute_probes=False)
-            recs = [
-                FastSeedSample(
-                    sample_id=r.record_id,
-                    family=(r.manual_groups[0] if r.manual_groups else "seed"),
-                    symbol=r.symbol,
-                    timeframe=r.timeframe,
-                    sgn=r.sgn,
-                    fms=r.fms,
-                    fms_source="sample_loader",
-                    anchor_idx=r.anchor_idx,
-                    anchor_mode=r.anchor_mode,
-                    anchor_shift_bars=r.anchor_shift_bars,
-                    anchor_ts=r.anchor_ts,
-                    bars_before_anchor=r.bars_before_anchor,
-                    features_18=r.features_18,
-                )
-                for r in rep.records
-            ]
-            res = run_fast_seed_query(
-                cache,
-                recs,
-                query_label=args.label,
-                role=args.role,
-                skipped_samples=rep.unaligned_samples,
-                ledger_path=args.ledger_path,
-                k_nn=args.k_nn,
-            )
-            out_dir = Path(args.out_dir)
-            out_dir.mkdir(parents=True, exist_ok=True)
-            (out_dir / "fast_query_result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
-            (out_dir / "fast_query_report.md").write_text(render_fast_query_report_md(res), encoding="utf-8")
-            print(
-                f"[fast-query DONE] label={args.label} aligned={len(recs)} skipped={len(rep.unaligned_samples)} "
-                f"elapsed={res['elapsed_seconds']}s verdict={res['verdict']} out={out_dir}",
-                flush=True,
-            )
-            return 0
-
         if args.cmd == "stage1-align":
             from .live_bar_window_scanner import build_or_load_compact_bar_base_table
 
-            sample_doc, seed_cache = _load_sample_and_cache_from_json(args.sample_json)
+            sample_doc, seed_cache = _load_sample_and_cache_from_json(
+                args.sample_json,
+                domestic_archive=args.domestic_archive,
+                mt4_sqlite=args.mt4_sqlite,
+                samples_root=args.samples_root,
+            )
             base_table = build_or_load_compact_bar_base_table(
                 domestic_archive=args.domestic_archive,
                 mt4_sqlite=args.mt4_sqlite,
@@ -3940,24 +3340,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.cmd == "distill-strategy":
             from .live_bar_window_scanner import build_or_load_compact_bar_base_table
 
-            if args.stage == "stage2":
+            st_norm = "stage1" if args.stage in ("stage1", "align_only") else "stage2"
+            win_mode = "full_9y" if (bool(args.verify_9y) or st_norm == "stage2") else args.window_mode
+            if st_norm == "stage2":
                 verify_stage2_approval_receipt(
                     args.approval_receipt,
                     expected_session_hash=args.expected_session_hash,
                     expected_task_id=args.task_id,
                 )
+            fms_t = _parse_fms_arg(args.fms)
+            seeds_list = [x.strip() for x in str(args.anchor_seeds).split(",") if x.strip()] if args.anchor_seeds else None
+            regimes_list = [x.strip() for x in str(args.mount_regimes).split(",") if x.strip()] if args.mount_regimes else None
+            use_index_s1 = bool(st_norm == "stage1" and seeds_list)
             base_table = build_or_load_compact_bar_base_table(
                 domestic_archive=args.domestic_archive,
                 mt4_sqlite=args.mt4_sqlite,
                 cache_dir=args.cache_dir,
-                window_mode=args.window_mode,
-                include_index=False,
-                include_contracts=True,
-                include_mt4=False,
+                window_mode=win_mode,
+                include_index=use_index_s1,
+                include_contracts=(not use_index_s1),
+                include_mt4=use_index_s1,
             )
             res = run_distill_strategy(
                 task_id=args.task_id,
-                stage=args.stage,
+                stage=st_norm,
                 strategy_id_or_path=args.strategy,
                 base_table=base_table,
                 approval_receipt=args.approval_receipt,
@@ -3965,17 +3371,35 @@ def main(argv: Sequence[str] | None = None) -> int:
                 queues_dir=args.queues_dir,
                 ledger_path=args.ledger_path,
                 sample_size=args.sample_size,
+                noise_sample_size=args.noise_sample_size,
+                fms=fms_t,
+                anchor_seeds=seeds_list,
+                fsm_preset=args.fsm_preset,
+                mount_regimes=regimes_list,
+                diagnose_all_fsms=bool(args.diagnose_all_fsms),
+                domestic_archive=args.domestic_archive,
+                mt4_sqlite=args.mt4_sqlite,
+                samples_root=args.samples_root,
             )
             if args.out_dir:
                 od = Path(args.out_dir)
                 od.mkdir(parents=True, exist_ok=True)
-                (od / f"distill_{args.stage}_result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+                (od / f"distill_{st_norm}_result.json").write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+                md_key = "stage1_report_md" if st_norm == "stage1" else "waterfall_report_md"
+                if md_key in res:
+                    (od / f"distill_{st_norm}_report.md").write_text(res[md_key], encoding="utf-8")
+            print(res.get("stage1_report_md") or res.get("waterfall_report_md") or "", flush=True)
             return 0
 
         if args.cmd == "fast-triage":
             from .live_bar_window_scanner import build_or_load_compact_bar_base_table
 
-            sample_doc, seed_cache = _load_sample_and_cache_from_json(args.sample_json)
+            sample_doc, seed_cache = _load_sample_and_cache_from_json(
+                args.sample_json,
+                domestic_archive=args.domestic_archive,
+                mt4_sqlite=args.mt4_sqlite,
+                samples_root=args.samples_root,
+            )
             base_table = build_or_load_compact_bar_base_table(
                 domestic_archive=args.domestic_archive,
                 mt4_sqlite=args.mt4_sqlite,

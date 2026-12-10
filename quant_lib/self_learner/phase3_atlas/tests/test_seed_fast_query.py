@@ -21,12 +21,16 @@ from quant_lib.self_learner.phase3_atlas.sample_atlas import (
 )
 from quant_lib.self_learner.phase3_atlas.seed_fast_query import (
     CachedPoolView,
+    DeprecatedFastCacheError,
     FastSeedSample,
     Pre2025FastCache,
+    _evaluate_conditional_ablation,
     _pack_pool_arrays,
     _strip_triage_outcomes,
     append_evolution_ledger,
+    build_pre2025_fast_cache,
     load_triage_pool_samples,
+    main as sfq_main,
     read_evolution_ledger_stats,
     render_fast_query_report_md,
     run_fast_seed_query,
@@ -412,14 +416,29 @@ class TestSeedFastQuery(unittest.TestCase):
             self.assertEqual(e1["verdict"], "REJECT")
             self.assertEqual(read_evolution_ledger_stats(ledger_p)["cumulative_trials"], 1)
 
-            res = run_fast_seed_query(cache, seeds, query_label="toxic_test", role="negative_avoid", ledger_path=ledger_p)
-            self.assertEqual(res["verdict"], "CONFIRMED_TOXIC_CANDIDATE_SOFT_GUARD")
-            t5 = res["conditional_ablation_pre2025"]["all15_60m_120m"]["tiers"][0]
+            # Retained conditional ablation & Top-5% fat-tail retention guard work cleanly
+            ab = _evaluate_conditional_ablation(
+                view,
+                np.mean(z[:10], axis=0),
+                np.ones(18),
+                slice_name="All_15_60m_120m_trail3p",
+                base_mask=view.c01_trail3p,
+                arm="trail3p",
+            )
+            t5 = ab["tiers"][0]
             self.assertLess(t5["matched_mean_2t_r"], -0.5)
             self.assertEqual(t5["hard_veto_0x"]["top5pct_fat_tail_r_retention"], 1.0)
-            md = render_fast_query_report_md(res)
-            self.assertIn("[1] 形态识别与归属", md)
-            self.assertIn("[5] 防窥探与弹匣声明", md)
+
+            # Abolished legacy fast-cache build/query/verdict entrypoints MUST fail loudly (`DeprecatedFastCacheError`)
+            with self.assertRaises(DeprecatedFastCacheError):
+                run_fast_seed_query(cache, seeds, query_label="toxic_test", role="negative_avoid", ledger_path=ledger_p)
+            with self.assertRaises(DeprecatedFastCacheError):
+                build_pre2025_fast_cache(domestic_archive="dummy")
+            with self.assertRaises(DeprecatedFastCacheError):
+                render_fast_query_report_md({})
+            for legacy_cmd in ("build-cache", "query-triage", "query-seeds"):
+                with self.assertRaises(DeprecatedFastCacheError):
+                    sfq_main([legacy_cmd])
 
 
 if __name__ == "__main__":

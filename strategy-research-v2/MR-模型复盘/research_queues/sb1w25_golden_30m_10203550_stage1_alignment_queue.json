@@ -1,0 +1,1013 @@
+{
+  "queue_id": "sb1w25_golden_30m_10203550_stage1",
+  "title": "S-B1_W25 黄金锚点 30m (10/20/35/50/60) 阶段 1 眼机对齐队列（零盈亏 · Top20近邻+Top10杂单）",
+  "generated_at": "2026-12-10T01:18:31+08:00",
+  "note": "SOP v3.1 阶段 1 物理零盈亏核图队列（<=2024-12-31，全指数+MT4，100%可点开）：前 20 条为同形态近邻，后 10 条为 S-B1_W25 典型杂单。",
+  "alignment_session_hash": "4b4659012991",
+  "channel": "A_strategy_native_golden_anchor",
+  "strategy": "S-B1_W25 (A1_SingleChart_River x B2_SB1 B1_FixOppK_MA35 x C1_W25)",
+  "window_mode": "dev_2y",
+  "scan_cutoff": "2024-12-31",
+  "fms_scales": [
+    [
+      10,
+      20,
+      35
+    ],
+    [
+      20,
+      35,
+      50
+    ]
+  ],
+  "traj_window_bars": 48,
+  "fsm_preset_for_stage2": "core4_plus_native",
+  "golden_anchors": [
+    {
+      "id": "S-0837",
+      "symbol": "KQ.i@CZCE.OI",
+      "timeframe": "30m",
+      "direction": "short",
+      "anchor_ts": 1796653800,
+      "anchor_bjt": "2026-12-07 22:30",
+      "sb1w25_hit_within_5bars": false,
+      "sb1w25_near_hits": []
+    },
+    {
+      "id": "S-0839",
+      "symbol": "KQ.i@SHFE.sp",
+      "timeframe": "30m",
+      "direction": "short",
+      "anchor_ts": 1796624100,
+      "anchor_bjt": "2026-12-07 14:15",
+      "sb1w25_hit_within_5bars": true,
+      "sb1w25_near_hits": [
+        {
+          "offset_bars": -2,
+          "bar_ts": 1796613300,
+          "bar_bjt": "2026-12-07 11:15",
+          "branch": "B1_W25(10/20)"
+        }
+      ]
+    },
+    {
+      "id": "live_KQ_i_SHFE_sp_30m_1796642100_short",
+      "symbol": "KQ.i@SHFE.sp",
+      "timeframe": "30m",
+      "direction": "short",
+      "anchor_ts": 1796613300,
+      "anchor_bjt": "2026-12-07 11:15",
+      "sb1w25_hit_within_5bars": true,
+      "sb1w25_near_hits": [
+        {
+          "offset_bars": 0,
+          "bar_ts": 1796613300,
+          "bar_bjt": "2026-12-07 11:15",
+          "branch": "B1_W25(10/20)"
+        }
+      ]
+    }
+  ],
+  "funnel": {
+    "total_sb1w25_native_signals": 5113,
+    "valid_signals": 5113,
+    "passed_direction_sign_gates": 4902,
+    "after_causal_non_overlap_dedup": 2555,
+    "top500_32d_reranked": 500,
+    "d_final_rank15": 0.3352,
+    "insufficient_true_twins": false
+  },
+  "signals": [
+    {
+      "signal_id": "SB1W25_S1_GOLD_01_OILUSD_30m_1721034000_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "OILUSD",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1721034000,
+      "direction": "short",
+      "entry_price": 81.983,
+      "pair_role": "#1 同形态近邻 | 距=0.283 | 均线10/20/35/50/60 | B1_W25(20/35)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 1,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.2827,
+        "d_traj": 0.3995,
+        "d_wide_quantile": 0.14,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_02_KQ_i_SHFE_sn_30m_1721077200_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "KQ.i@SHFE.sn",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1721077200,
+      "direction": "short",
+      "entry_price": 274551.0,
+      "pair_role": "#2 同形态近邻 | 距=0.284 | 均线10/20/35/50/60 | B1_W25(20/35)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 2,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.2836,
+        "d_traj": 0.3699,
+        "d_wide_quantile": 0.178,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_03_KQ_i_DCE_p_30m_1692269100_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "KQ.i@DCE.p",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1692269100,
+      "direction": "long",
+      "entry_price": 7573.0,
+      "pair_role": "#3 同形态近邻 | 距=0.297 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 3,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.2966,
+        "d_traj": 0.4357,
+        "d_wide_quantile": 0.1266,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_04_XAUUSD_30m_1674714600_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "XAUUSD",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1674714600,
+      "direction": "long",
+      "entry_price": 1947.117,
+      "pair_role": "#4 同形态近邻 | 距=0.314 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 4,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3141,
+        "d_traj": 0.4188,
+        "d_wide_quantile": 0.186,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_05_KQ_i_CZCE_OI_30m_1724856300_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "KQ.i@CZCE.OI",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1724856300,
+      "direction": "long",
+      "entry_price": 8383.0,
+      "pair_role": "#5 同形态近邻 | 距=0.314 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 5,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3144,
+        "d_traj": 0.4145,
+        "d_wide_quantile": 0.1921,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_06_XAUUSD_30m_1676874600_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "XAUUSD",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1676874600,
+      "direction": "long",
+      "entry_price": 1844.247,
+      "pair_role": "#6 同形态近邻 | 距=0.317 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 6,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.317,
+        "d_traj": 0.4189,
+        "d_wide_quantile": 0.1924,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_07_KQ_i_INE_sc_30m_1685583000_short",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "KQ.i@INE.sc",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1685583000,
+      "direction": "short",
+      "entry_price": 502.9,
+      "pair_role": "#7 同形态近邻 | 距=0.317 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 7,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3173,
+        "d_traj": 0.4209,
+        "d_wide_quantile": 0.1907,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_08_KQ_i_INE_sc_30m_1735176600_long",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "KQ.i@INE.sc",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1735176600,
+      "direction": "long",
+      "entry_price": 547.5,
+      "pair_role": "#8 同形态近邻 | 距=0.322 | 均线10/20/35/50/60 | B1_W25(20/35)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 8,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3219,
+        "d_traj": 0.442,
+        "d_wide_quantile": 0.1751,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_09_KQ_i_SHFE_ao_30m_1699484400_short",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "KQ.i@SHFE.ao",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1699484400,
+      "direction": "short",
+      "entry_price": 3014.0,
+      "pair_role": "#9 同形态近邻 | 距=0.329 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 9,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3286,
+        "d_traj": 0.471,
+        "d_wide_quantile": 0.1547,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_10_KQ_i_SHFE_ni_30m_1693387800_short",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "KQ.i@SHFE.ni",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1693387800,
+      "direction": "short",
+      "entry_price": 165332.0,
+      "pair_role": "#10 同形态近邻 | 距=0.329 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 10,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3289,
+        "d_traj": 0.4411,
+        "d_wide_quantile": 0.1917,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_11_KQ_i_CFFEX_IM_30m_1734532200_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "KQ.i@CFFEX.IM",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1734532200,
+      "direction": "short",
+      "entry_price": 6100.6,
+      "pair_role": "#11 同形态近邻 | 距=0.331 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 11,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3307,
+        "d_traj": 0.4806,
+        "d_wide_quantile": 0.1475,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_12_KQ_i_DCE_p_30m_1683930600_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "KQ.i@DCE.p",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1683930600,
+      "direction": "short",
+      "entry_price": 6905.0,
+      "pair_role": "#12 同形态近邻 | 距=0.332 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 12,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3322,
+        "d_traj": 0.4717,
+        "d_wide_quantile": 0.1617,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_13_KQ_i_CZCE_SA_30m_1720562400_short",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "KQ.i@CZCE.SA",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1720562400,
+      "direction": "short",
+      "entry_price": 2018.0,
+      "pair_role": "#13 同形态近邻 | 距=0.334 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 13,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3337,
+        "d_traj": 0.4819,
+        "d_wide_quantile": 0.1525,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_14_KQ_i_INE_sc_30m_1713492000_short",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "KQ.i@INE.sc",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1713492000,
+      "direction": "short",
+      "entry_price": 640.7,
+      "pair_role": "#14 同形态近邻 | 距=0.334 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 14,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3338,
+        "d_traj": 0.467,
+        "d_wide_quantile": 0.1709,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_15_KQ_i_INE_sc_30m_1695912300_long",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "KQ.i@INE.sc",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1695912300,
+      "direction": "long",
+      "entry_price": 708.3,
+      "pair_role": "#15 同形态近邻 | 距=0.335 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 15,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3352,
+        "d_traj": 0.453,
+        "d_wide_quantile": 0.1911,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_16_KQ_i_DCE_p_30m_1697550300_long",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "KQ.i@DCE.p",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1697550300,
+      "direction": "long",
+      "entry_price": 7342.0,
+      "pair_role": "#16 同形态近邻 | 距=0.336 | 均线10/20/35/50/60 | B1_W25(20/35)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 16,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3361,
+        "d_traj": 0.4862,
+        "d_wide_quantile": 0.1525,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_17_KQ_i_SHFE_ao_30m_1725372900_short",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "KQ.i@SHFE.ao",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1725372900,
+      "direction": "short",
+      "entry_price": 3832.0,
+      "pair_role": "#17 同形态近邻 | 距=0.336 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 17,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3361,
+        "d_traj": 0.4807,
+        "d_wide_quantile": 0.1594,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_18_KQ_i_DCE_jm_30m_1697104800_short",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "KQ.i@DCE.jm",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1697104800,
+      "direction": "short",
+      "entry_price": 1703.5,
+      "pair_role": "#18 同形态近邻 | 距=0.338 | 均线10/20/35/50/60 | B1_W25(20/35)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 18,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3382,
+        "d_traj": 0.4634,
+        "d_wide_quantile": 0.1852,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_19_KQ_i_DCE_lh_30m_1673619300_short",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "KQ.i@DCE.lh",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1673619300,
+      "direction": "short",
+      "entry_price": 15718.0,
+      "pair_role": "#19 同形态近邻 | 距=0.342 | 均线10/20/35/50/60 | B1_W25(10/20)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 19,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3415,
+        "d_traj": 0.4468,
+        "d_wide_quantile": 0.2128,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_GOLD_20_KQ_i_CZCE_SA_30m_1716302700_long",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "KQ.i@CZCE.SA",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1716302700,
+      "direction": "long",
+      "entry_price": 2336.0,
+      "pair_role": "#20 同形态近邻 | 距=0.342 | 均线10/20/35/50/60 | B1_W25(20/35)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 20,
+        "bucket": "golden_twin_top20",
+        "d_final": 0.3417,
+        "d_traj": 0.4626,
+        "d_wide_quantile": 0.1939,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_01_KQ_i_DCE_lh_30m_1710840600_long",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "KQ.i@DCE.lh",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1710840600,
+      "direction": "long",
+      "entry_price": 16537.0,
+      "pair_role": "#1 S-B1_W25典型杂单 | 距=0.608 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 1,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.6084,
+        "d_traj": 0.6834,
+        "d_wide_quantile": 0.5167,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_02_KQ_i_SHFE_sp_30m_1695762000_long",
+      "symbol": "KQ.i@SHFE.sp",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "name": "KQ.i@SHFE.sp",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1695762000,
+      "direction": "long",
+      "entry_price": 6145.0,
+      "pair_role": "#2 S-B1_W25典型杂单 | 距=0.613 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 2,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.6126,
+        "d_traj": 0.7115,
+        "d_wide_quantile": 0.4918,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_03_KQ_i_SHFE_ni_30m_1701388800_short",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "KQ.i@SHFE.ni",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1701388800,
+      "direction": "short",
+      "entry_price": 128699.0,
+      "pair_role": "#3 S-B1_W25典型杂单 | 距=0.640 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 3,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.6403,
+        "d_traj": 0.7688,
+        "d_wide_quantile": 0.4832,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_04_XAUUSD_30m_1675191600_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "XAUUSD",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1675191600,
+      "direction": "long",
+      "entry_price": 1929.497,
+      "pair_role": "#4 S-B1_W25典型杂单 | 距=0.608 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 4,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.6075,
+        "d_traj": 0.7121,
+        "d_wide_quantile": 0.4797,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_05_XAUUSD_30m_1709650800_long",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "XAUUSD",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1709650800,
+      "direction": "long",
+      "entry_price": 2131.907,
+      "pair_role": "#5 S-B1_W25典型杂单 | 距=0.593 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 5,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.593,
+        "d_traj": 0.6882,
+        "d_wide_quantile": 0.4766,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_06_KQ_i_SHFE_ru_30m_1684158300_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "KQ.i@SHFE.ru",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1684158300,
+      "direction": "long",
+      "entry_price": 12501.0,
+      "pair_role": "#6 S-B1_W25典型杂单 | 距=0.603 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 6,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.6031,
+        "d_traj": 0.7086,
+        "d_wide_quantile": 0.4742,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_07_KQ_i_SHFE_ni_30m_1701077400_short",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "KQ.i@SHFE.ni",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1701077400,
+      "direction": "short",
+      "entry_price": 123915.0,
+      "pair_role": "#7 S-B1_W25典型杂单 | 距=0.604 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 7,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.6037,
+        "d_traj": 0.7111,
+        "d_wide_quantile": 0.4723,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_08_KQ_i_DCE_jm_30m_1681989300_short",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "KQ.i@DCE.jm",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1681989300,
+      "direction": "short",
+      "entry_price": 1539.2,
+      "pair_role": "#8 S-B1_W25典型杂单 | 距=0.592 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 8,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.592,
+        "d_traj": 0.6928,
+        "d_wide_quantile": 0.4688,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_09_XAUUSD_30m_1696017600_short",
+      "symbol": "XAUUSD",
+      "contract_id": "mt4:XAUUSD",
+      "name": "XAUUSD",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1696017600,
+      "direction": "short",
+      "entry_price": 1847.067,
+      "pair_role": "#9 S-B1_W25典型杂单 | 距=0.596 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 9,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.5963,
+        "d_traj": 0.7019,
+        "d_wide_quantile": 0.4672,
+        "highlight_window_bars": 48
+      }
+    },
+    {
+      "signal_id": "SB1W25_S1_SB1W_10_KQ_i_SHFE_sn_30m_1678977900_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "KQ.i@SHFE.sn",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1678977900,
+      "direction": "short",
+      "entry_price": 178093.0,
+      "pair_role": "#10 S-B1_W25典型杂单 | 距=0.576 | 均线10/20/35/50/60 | B1_W25(5/10)",
+      "highlight_mas": {
+        "micro": [
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_golden_30m_10203550_stage1",
+      "metrics": {
+        "rank": 10,
+        "bucket": "sb1w25_typical_noise_top10",
+        "d_final": 0.5763,
+        "d_traj": 0.6657,
+        "d_wide_quantile": 0.4671,
+        "highlight_window_bars": 48
+      }
+    }
+  ],
+  "positions": []
+}

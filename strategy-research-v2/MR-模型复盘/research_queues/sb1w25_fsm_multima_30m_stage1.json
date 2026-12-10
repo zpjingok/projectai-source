@@ -1,0 +1,720 @@
+{
+  "queue_id": "sb1w25_fsm_multima_30m_stage1",
+  "title": "FSM状态机+三层轨迹(3/5-S弯+20/35/50展开+50/60细轨) Top-20 纯近邻队列（零盈亏）",
+  "generated_at": "2026-12-10T01:32:04+08:00",
+  "note": "已剔除杂单混排，挂载 11 大状态机 + (3,5,20)/(20,35,50)/(35,50,60) 三层 32 维因果轨迹，高亮 3/5/10/20/35/50/60 均线。",
+  "alignment_session_hash": "534ad62260d3",
+  "scan_cutoff": "2024-12-31",
+  "funnel": {
+    "total_sb1w25_signals": 5113,
+    "valid_multi_ma_signals": 5113,
+    "passed_ma35_sign_gate": 3627,
+    "after_dedup": 1644,
+    "top500_reranked": 500,
+    "d_final_rank1": 0.2155,
+    "d_final_rank15": 0.2631
+  },
+  "signals": [
+    {
+      "signal_id": "FSM_S1_TWIN_01_KQ_i_INE_sc_30m_1685584800_short",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "KQ.i@INE.sc",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1685584800,
+      "direction": "short",
+      "entry_price": 501.2,
+      "pair_role": "#1 距=0.216 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.81 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 1,
+        "d_final": 0.2155,
+        "d_traj_3layer": 0.4391,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.809,
+        "exp_3550_atr": 1.258,
+        "s35_dip_atr": -0.26
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_02_KQ_i_DCE_p_30m_1683930600_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "KQ.i@DCE.p",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1683930600,
+      "direction": "short",
+      "entry_price": 6905.0,
+      "pair_role": "#2 距=0.230 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.57 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 2,
+        "d_final": 0.2299,
+        "d_traj_3layer": 0.4789,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.569,
+        "exp_3550_atr": 1.44,
+        "s35_dip_atr": -0.492
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_03_KQ_i_INE_sc_30m_1722907800_short",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "KQ.i@INE.sc",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1722907800,
+      "direction": "short",
+      "entry_price": 546.1,
+      "pair_role": "#3 距=0.235 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.95 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 3,
+        "d_final": 0.2348,
+        "d_traj_3layer": 0.4712,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.953,
+        "exp_3550_atr": 1.386,
+        "s35_dip_atr": -0.391
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_04_KQ_i_SHFE_ao_30m_1714089600_long",
+      "symbol": "KQ.i@SHFE.ao",
+      "contract_id": "tianqin:KQ.i@SHFE.ao",
+      "name": "KQ.i@SHFE.ao",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1714089600,
+      "direction": "long",
+      "entry_price": 3674.0,
+      "pair_role": "#4 距=0.240 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.44 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 4,
+        "d_final": 0.2396,
+        "d_traj_3layer": 0.4845,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.444,
+        "exp_3550_atr": 1.079,
+        "s35_dip_atr": -0.321
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_05_KQ_i_CZCE_SA_30m_1720562400_short",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "KQ.i@CZCE.SA",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1720562400,
+      "direction": "short",
+      "entry_price": 2018.0,
+      "pair_role": "#5 距=0.243 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.72 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 5,
+        "d_final": 0.2426,
+        "d_traj_3layer": 0.503,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.719,
+        "exp_3550_atr": 1.862,
+        "s35_dip_atr": -0.289
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_06_KQ_i_CFFEX_IM_30m_1704895200_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "KQ.i@CFFEX.IM",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1704895200,
+      "direction": "short",
+      "entry_price": 5416.8,
+      "pair_role": "#6 距=0.246 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.82 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 6,
+        "d_final": 0.2455,
+        "d_traj_3layer": 0.4931,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.821,
+        "exp_3550_atr": 0.749,
+        "s35_dip_atr": -0.421
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_07_KQ_i_DCE_p_30m_1678369500_short",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "name": "KQ.i@DCE.p",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1678369500,
+      "direction": "short",
+      "entry_price": 7982.0,
+      "pair_role": "#7 距=0.247 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.88 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 7,
+        "d_final": 0.2471,
+        "d_traj_3layer": 0.513,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.876,
+        "exp_3550_atr": 1.327,
+        "s35_dip_atr": -0.444
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_08_KQ_i_CZCE_OI_30m_1682415000_short",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "KQ.i@CZCE.OI",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1682415000,
+      "direction": "short",
+      "entry_price": 8271.0,
+      "pair_role": "#8 距=0.251 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.77 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 8,
+        "d_final": 0.2515,
+        "d_traj_3layer": 0.5146,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.772,
+        "exp_3550_atr": 1.409,
+        "s35_dip_atr": -0.44
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_09_KQ_i_INE_sc_30m_1717578000_short",
+      "symbol": "KQ.i@INE.sc",
+      "contract_id": "tianqin:KQ.i@INE.sc",
+      "name": "KQ.i@INE.sc",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1717578000,
+      "direction": "short",
+      "entry_price": 569.3,
+      "pair_role": "#9 距=0.256 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.96 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 9,
+        "d_final": 0.2559,
+        "d_traj_3layer": 0.5139,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.962,
+        "exp_3550_atr": 1.047,
+        "s35_dip_atr": -0.284
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_10_KQ_i_SHFE_ni_30m_1677492000_short",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "KQ.i@SHFE.ni",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1677492000,
+      "direction": "short",
+      "entry_price": 194906.0,
+      "pair_role": "#10 距=0.257 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.90 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 10,
+        "d_final": 0.2569,
+        "d_traj_3layer": 0.5084,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.902,
+        "exp_3550_atr": 0.43,
+        "s35_dip_atr": -0.603
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_11_KQ_i_GFEX_lc_30m_1692195300_short",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "name": "KQ.i@GFEX.lc",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1692195300,
+      "direction": "short",
+      "entry_price": 191618.0,
+      "pair_role": "#11 距=0.258 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=1.00 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 11,
+        "d_final": 0.2581,
+        "d_traj_3layer": 0.5247,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.997,
+        "exp_3550_atr": 0.483,
+        "s35_dip_atr": -0.562
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_12_KQ_i_CZCE_SA_30m_1677842100_long",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "KQ.i@CZCE.SA",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1677842100,
+      "direction": "long",
+      "entry_price": 2787.0,
+      "pair_role": "#12 距=0.260 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.31 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 12,
+        "d_final": 0.2598,
+        "d_traj_3layer": 0.5333,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.305,
+        "exp_3550_atr": 0.966,
+        "s35_dip_atr": -0.397
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_13_KQ_i_CZCE_SA_30m_1690195500_long",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "KQ.i@CZCE.SA",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1690195500,
+      "direction": "long",
+      "entry_price": 1728.0,
+      "pair_role": "#13 距=0.263 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.93 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 13,
+        "d_final": 0.2627,
+        "d_traj_3layer": 0.5305,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.934,
+        "exp_3550_atr": 0.9,
+        "s35_dip_atr": -0.446
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_14_OILUSD_30m_1701417600_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "OILUSD",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1701417600,
+      "direction": "short",
+      "entry_price": 75.552,
+      "pair_role": "#14 距=0.263 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.30 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 14,
+        "d_final": 0.2628,
+        "d_traj_3layer": 0.4932,
+        "fsm_penalty": 0.08,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.301,
+        "exp_3550_atr": 1.326,
+        "s35_dip_atr": -0.176
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_15_KQ_i_DCE_lh_30m_1681983000_long",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "name": "KQ.i@DCE.lh",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1681983000,
+      "direction": "long",
+      "entry_price": 17038.0,
+      "pair_role": "#15 距=0.263 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.19 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 15,
+        "d_final": 0.2631,
+        "d_traj_3layer": 0.5425,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.193,
+        "exp_3550_atr": 1.342,
+        "s35_dip_atr": -0.682
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_16_KQ_i_SHFE_sn_30m_1698921900_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "KQ.i@SHFE.sn",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1698921900,
+      "direction": "short",
+      "entry_price": 205423.0,
+      "pair_role": "#16 距=0.268 | 35-50-60展开+50/60细轨+20/35双轨推进+快线S回踩走廊 | 35直=1.00 50/60轨=1.07 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 16,
+        "d_final": 0.2682,
+        "d_traj_3layer": 0.479,
+        "fsm_penalty": 0.1,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 1.07,
+        "exp_3550_atr": 2.426,
+        "s35_dip_atr": -0.726
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_17_KQ_i_SHFE_ru_30m_1691703000_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "KQ.i@SHFE.ru",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1691703000,
+      "direction": "long",
+      "entry_price": 12548.0,
+      "pair_role": "#17 距=0.269 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.12 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 17,
+        "d_final": 0.2692,
+        "d_traj_3layer": 0.5451,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.123,
+        "exp_3550_atr": 0.719,
+        "s35_dip_atr": -0.161
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_18_KQ_i_SHFE_sn_30m_1721080800_short",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "KQ.i@SHFE.sn",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1721080800,
+      "direction": "short",
+      "entry_price": 273876.0,
+      "pair_role": "#18 距=0.270 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.13 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 18,
+        "d_final": 0.2699,
+        "d_traj_3layer": 0.4156,
+        "fsm_penalty": 0.08,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.126,
+        "exp_3550_atr": 1.811,
+        "s35_dip_atr": -0.284
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_19_OILUSD_30m_1687483800_short",
+      "symbol": "OILUSD",
+      "contract_id": "mt4:OILUSD",
+      "name": "OILUSD",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1687483800,
+      "direction": "short",
+      "entry_price": 69.152,
+      "pair_role": "#19 距=0.270 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=0.98 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 19,
+        "d_final": 0.2704,
+        "d_traj_3layer": 0.5507,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 0.978,
+        "exp_3550_atr": 1.973,
+        "s35_dip_atr": -0.174
+      }
+    },
+    {
+      "signal_id": "FSM_S1_TWIN_20_KQ_i_CZCE_OI_30m_1678744800_short",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "KQ.i@CZCE.OI",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1678744800,
+      "direction": "short",
+      "entry_price": 9145.0,
+      "pair_role": "#20 距=0.271 | 35-50-60展开+50/60细轨+20/35双轨推进+MA35稳态延续 | 35直=1.00 50/60轨=1.03 3/5-S弯",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "sb1w25_fsm_multima_30m_stage1",
+      "metrics": {
+        "rank": 20,
+        "d_final": 0.2713,
+        "d_traj_3layer": 0.5359,
+        "fsm_penalty": 0.0,
+        "ma35_straightness": 1.0,
+        "rail_5060_atr": 1.033,
+        "exp_3550_atr": 0.711,
+        "s35_dip_atr": -0.172
+      }
+    }
+  ],
+  "positions": []
+}

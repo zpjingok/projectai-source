@@ -1855,7 +1855,7 @@ class ModelReview:
         direction = str(sig.get("direction") or "long")
         strat = str(sig.get("strategy_id") or (sig.get("metrics") or {}).get("strategy_id") or "Research")
         cid = sig.get("contract_id") or ("tianqin:" + str(sig.get("symbol")))
-        rows_ds = mre.complete_bars(self.project, sig["symbol"], tf, cid)
+        rows_ds = mre.complete_bars(self.project, sig["symbol"], tf, cid, around=sig_t)
         bars = rows_ds["bars"]
         times = [int(b["time"]) for b in bars]
         idx = times.index(sig_t) if sig_t in times else max(0, len(times) - 1)

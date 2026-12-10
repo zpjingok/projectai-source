@@ -27,7 +27,7 @@
     sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
     trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中',
   };
-  const state = { nice: {}, on: false, inPlacePreview: false, queueTab: 'view', listCache: {}, curIncId: null, tabStrategies: { view: 'all', shadow: 'all', incubator: 'all' }, queueSource: 'live', researchQueues: [], list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', symbol: 'all', pos: 'all', q: '' },
+  const state = { nice: {}, on: false, inPlacePreview: false, queueTab: 'view', listCache: {}, curIncId: null, tabStrategies: { view: 'all', shadow: 'all', incubator: 'all' }, queueSource: 'live', researchQueues: [], list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', pnl: 'all', symbol: 'all', pos: 'all', q: '' },
     curId: null, card: null, loadingId: null, saving: false, timer: null, custom: loadCustom(),
     // Two charts: the main one (drawn on) and the small one. mainIsMicro=false after T swaps the macro TF into the main chart.
     macroIdx: 0, mainIsMicro: true, macroOpen: false, drafts: {},
@@ -163,6 +163,7 @@
       && inTimeWindow(c, f.win, maxTs)
       && matchTrack(c, f.track)
       && (f.dir === 'all' || c.direction === f.dir)
+      && matchesQueuePnl(c, f.pnl, false)
       && (f.status === 'all' || c.status === f.status || c.id === state.curId)
       && (f.symbol === 'all' || c.symbol === f.symbol)
       && (f.track !== 'all' || f.pos === 'all' || (f.pos === 'none' ? !position(c) : position(c)?.status === f.pos)));
@@ -289,15 +290,31 @@
     badge.className = 'live-monitor-badge' + (todo ? ' has-unreviewed' : '');
   }
 
-  function incubatorPnl(sig) {
-    if (sig.signal_kind && sig.signal_kind !== 'entry') return '';
+  function incubatorPosition(sig) {
+    if (sig.signal_kind && sig.signal_kind !== 'entry') return null;
     const status = sig.result?.status ?? sig.model?.status;
-    if (status === 'open') return '<span class="mr-pos open">持仓</span>';
-    if (status !== 'closed') return '';
+    if (status !== 'open' && status !== 'closed') return null;
     const net = sig.result?.net_2t_r ?? sig.model?.net_2t_r;
     const value = net ?? sig.result?.R ?? sig.model?.R;
-    if (value == null || value === '' || !Number.isFinite(Number(value))) return '';
-    return `<span class="mr-pos closed ${Number(value) >= 0 ? 'up' : 'down'}" title="${net == null ? '账本毛R' : '账本净R（扣2跳）'}">${fmtR(Number(value))}${net == null ? ' 毛' : ''}</span>`;
+    const R = value != null && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
+    return { status, R, net, pending: sig.model?.reason === 'pending_open' };
+  }
+
+  function matchesQueuePnl(signal, filter, isIncubator) {
+    if (!filter || filter === 'all') return true;
+    const pos = isIncubator ? incubatorPosition(signal) : position(signal);
+    if (!pos || pos.stale || pos.pending || !['open', 'closed'].includes(pos.status)) return false;
+    const value = !isIncubator && pos.status === 'open' ? pos.pct ?? pos.R : pos.R;
+    if (value == null || value === '' || !Number.isFinite(Number(value))) return false;
+    return filter === 'profit' ? Number(value) > 0 : Number(value) < 0;
+  }
+
+  function incubatorPnl(sig) {
+    const pos = incubatorPosition(sig);
+    if (!pos) return '';
+    if (pos.pending || pos.R == null) return pos.status === 'open' ? '<span class="mr-pos open">持仓</span>' : '';
+    const label = pos.status === 'open' ? '持 ' : '';
+    return `<span class="mr-pos ${pos.status} ${pos.R >= 0 ? 'up' : 'down'}" title="${pos.net == null ? '账本毛R' : '账本净R（扣2跳）'}">${label}${fmtR(pos.R)}${pos.net == null ? ' 毛' : ''}</span>`;
   }
 
   const QUEUE_PAGE_SIZE = 120;
@@ -370,7 +387,7 @@
         <div class="mr-inc-options">${incUI?.strategyFilterOptions?.(trackCounts) || ''}</div>
       </details>` : ''}
       <div class="mr-seg">${seg('win', '3d', '3d', countWin('3d'))}${seg('win', '7d', '7d', countWin('7d'))}${seg('win', '14d', '14d', countWin('14d'))}${seg('win', '30d', '30d', countWin('30d'))}${seg('win', 'all', '全部', countWin('all'))}</div>
-      ${isInc ? '' : `<div class="mr-seg">${seg('status', 'todo', '未标', count(c => c.status === 'todo'))}${seg('status', 'noted', '已评/注', count(c => c.status === 'noted'))}${seg('status', 'judged', '📌疑问', count(c => c.status === 'judged'))}${seg('status', 'all', '全部', null)}</div>`}
+      <div class="mr-seg">${seg('pnl', 'profit', '盈利', count(c => matchesQueuePnl(c, 'profit', isInc)))}${seg('pnl', 'loss', '亏损', count(c => matchesQueuePnl(c, 'loss', isInc)))}${seg('pnl', 'all', '全部', null)}</div>
       <div class="mr-filter-row">
         <div class="mr-seg mr-seg-compact">${seg('dir', 'all', 'All', null)}${seg('dir', 'long', '多', count(c => c.direction === 'long'))}${seg('dir', 'short', '空', count(c => c.direction === 'short'))}</div>
         <select data-mr-select="symbol" aria-label="筛选品种"><option value="all">全部品种</option>${symbols.map(s => `<option value="${esc(s)}" ${f.symbol === s ? 'selected' : ''}>${esc(s.replace('KQ.i@', ''))} ${esc(shortName(all.find(c => c.symbol === s)?.name))}</option>`).join('')}</select>
@@ -393,7 +410,7 @@
     if (isInc) {
       const qLower = (f.q || '').trim().toLowerCase();
       const incRows = winPool.filter(sig => {
-        if (!sig) return false;
+        if (!sig || !matchesQueuePnl(sig, f.pnl, true)) return false;
         if (f.dir !== 'all' && sig.direction !== f.dir) return false;
         if (f.symbol !== 'all' && sig.symbol !== f.symbol) return false;
         if (qLower) {

@@ -1590,6 +1590,117 @@ class TestSopV31Evolution(unittest.TestCase):
             self.assertIn("panel_3_watershed_top5", ft_ok)
             self.assertIn("wrc_spa_gate", ft_ok["panel_4_refinement_and_9y_blind_check"])
 
+    # ------------------------------------------------------------------
+    # UT-V21-09: Golden-Anchor Co-Distillation (`--anchor-seeds`, `FSM_FEATURE_REGISTRY` Core-4,
+    #            physical noise file split, 100% Anchor Must-Pass Lock & v1/v2 lineage block)
+    # ------------------------------------------------------------------
+    def test_ut_v21_09_golden_anchor_fsm_codistillation_and_anti_overfit_locks(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import (
+            CORE4_FSM_IDS,
+            FSM_FEATURE_REGISTRY,
+            generate_native_stage1_alignment_queue,
+            resolve_mounted_fsm_ids,
+        )
+
+        # 1. Registry has all 11 canonical FSMs; default preset mounts Core-4 (`<= 6`); v1/v2 co-mount rejected
+        self.assertEqual(len(FSM_FEATURE_REGISTRY), 11)
+        self.assertEqual(resolve_mounted_fsm_ids(fsm_preset="core4_plus_native"), CORE4_FSM_IDS)
+        self.assertEqual(
+            resolve_mounted_fsm_ids(mount_regimes="box_comp,sac2,tyv,wqp2"),
+            CORE4_FSM_IDS,
+        )
+        with self.assertRaises(ValueError):
+            resolve_mounted_fsm_ids(mount_regimes="sac1,sac2")
+
+        # 2. Build synthetic <=2024 table + 2 Golden Anchors; verify Stage 1 splits twins & noise files cleanly
+        entries = [
+            CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol=sym,
+                contract_id=f"{sym}2405",
+                timeframe="30m",
+                cache=_make_cache(
+                    n=360,
+                    symbol=sym,
+                    timeframe="30m",
+                    start_ts=_utc_epoch(2023, 2 + i, 1),
+                    drift=1.5 if i % 2 == 0 else -1.2,
+                    amp=25.0,
+                    noise_std=5.0,
+                    seed=910 + i,
+                ),
+            )
+            for i, sym in enumerate(("SHFE.sp", "CZCE.OI", "DCE.p"))
+        ]
+        table = CompactBarBaseTable.from_entries(entries)
+        anchor_1 = {
+            "id": "S-GOLD-01",
+            "symbol": "SHFE.sp",
+            "contract_id": "SHFE.sp2405",
+            "timeframe": "30m",
+            "direction": "long",
+            "entry_time": int(entries[0].cache.open_ts[180]),
+            "cache": entries[0].cache,
+        }
+        anchor_2 = {
+            "id": "S-GOLD-02",
+            "symbol": "CZCE.OI",
+            "contract_id": "CZCE.OI2405",
+            "timeframe": "30m",
+            "direction": "short",
+            "entry_time": int(entries[1].cache.open_ts[200]),
+            "cache": entries[1].cache,
+        }
+
+        with tempfile.TemporaryDirectory() as td:
+            q_dir = Path(td) / "queues"
+            led_p = Path(td) / "ledger.jsonl"
+            s1 = generate_native_stage1_alignment_queue(
+                task_id="ut_v21_09_gold",
+                base_table=table,
+                signal_fn=lambda c: [(idx, 1 if idx % 2 == 0 else -1) for idx in range(90, c.n - 70, 14)],
+                queues_dir=q_dir,
+                sample_size=6,
+                noise_sample_size=4,
+                fms=(10, 20, 35),
+                anchor_seeds=[anchor_1, anchor_2],
+            )
+            self.assertEqual(s1["scan_status"], "GOLDEN_ANCHOR_FROZEN_SPACE")
+            self.assertEqual(s1["funnel"]["feature_weight_mode"], "uniform_frozen_anti_overfit")
+            self.assertTrue(Path(s1["queue_path"]).is_file())
+            self.assertIsNotNone(s1["noise_queue_path"])
+            self.assertTrue(Path(s1["noise_queue_path"]).is_file())
+            self.assertNotEqual(s1["queue_path"], s1["noise_queue_path"])
+
+            q_doc = json.loads(Path(s1["queue_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(q_doc["positions"], [])
+
+            # 3. Stage 2 Co-Distillation enforces 100% Anchor Must-Pass Lock & outputs FSM Single-Soldier Audit
+            s2 = run_native_double_knife_distillation(
+                task_id="ut_v21_09_gold",
+                base_table=table,
+                approval_receipt={
+                    "task_id": "ut_v21_09_gold",
+                    "alignment_session_hash": s1["alignment_session_hash"],
+                    "approved_for_stage2": True,
+                },
+                signal_fn=lambda c: [(idx, 1 if idx % 2 == 0 else -1) for idx in range(90, c.n - 70, 14)],
+                fms=(10, 20, 35),
+                anchor_seeds=[anchor_1, anchor_2],
+                mount_regimes="box_comp,sac2,tyv,wqp2",
+                diagnose_all_fsms=True,
+                ledger_path=led_p,
+                record_to_ledger=True,
+                n_boot_wrc=60,
+            )
+            proof = s2["L2"]["golden_anchor_must_pass_proof"]
+            self.assertEqual(proof["n_golden_anchors"], 2)
+            self.assertEqual(proof["kept_count"], 2)
+            self.assertTrue(proof["all_100pct_passed"])
+            self.assertGreaterEqual(len(s2["L1"]["fsm_single_soldier_audit"]), 4)
+            self.assertGreaterEqual(len(s2["L1"]["standby_fsm_diagnostic"]), 7)
+
 
 if __name__ == "__main__":
     unittest.main()
