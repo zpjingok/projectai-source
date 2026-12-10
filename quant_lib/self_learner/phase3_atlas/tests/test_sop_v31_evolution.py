@@ -4007,6 +4007,54 @@ class TestAuditFixes(unittest.TestCase):
             self.assertTrue(p.is_file())
             self.assertFalse(qd.exists() and any(qd.glob("*.json")))
 
+    def test_g1_consensus_lock_no_negative_anchor_discount_on_half_positive(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import (
+            compute_positive_fsm_and_combined_distances,
+        )
+
+        d_tr = np.full((3, 2), 0.35)
+        d_wd = np.full((3, 2), 0.20)
+        F_A = np.array([[1.0, 1.0], [-1.0, -1.0]])
+        F_X = np.array([[0.5, 1.0], [0.25, 0.25], [-1.0, -1.0]])
+        _, d_fsm, _ = compute_positive_fsm_and_combined_distances(d_tr, d_wd, F_X, F_A, consensus_lock=True)
+        self.assertTrue(np.allclose(d_fsm[:, 0], d_fsm[:, 1]))
+
+    def test_elastic_rhythm_cannot_fold_time_reversal(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import process_trajectory_distance
+
+        wave = np.array([0.2, 0.6, 1.0, 1.1, 0.8, 0.3, -0.2, -0.4, -0.2, 0.2, 0.7, 1.3])
+        w2 = wave.copy()
+        w2[5], w2[6] = wave[6], wave[5]
+        w2[8], w2[9] = wave[9], wave[8]
+        A, B = np.tile(wave, (7, 1)), np.tile(w2, (7, 1))
+        r = process_trajectory_distance(A, B, allow_elastic_band1=False, return_components=True)
+        e = process_trajectory_distance(A, B, allow_elastic_band1=True, return_components=True)
+        self.assertGreater(e["d_rhythm"], 0.9 * r["d_rhythm"])
+        self.assertAlmostEqual(
+            process_trajectory_distance(A, A, allow_elastic_band1=True, return_components=True)["d_rhythm"], 0.0
+        )
+
+    def test_envelope_not_loosened_by_adding_safer_seed(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import build_seed_phase_envelope
+
+        mk = lambda w, p=-0.9, tr=1.9: {"kf_t": 1.0, "km_t": 1.2, "pull_min_kf": p, "min_wick_s": w, "max_bar_tr": tr}
+        g = lambda L, k: build_seed_phase_envelope(L)["bounds"][k]["bound"]
+        self.assertGreaterEqual(g([mk(1.0), mk(1.1), mk(4.0), mk(5.0)], "min_wick_s"), g([mk(1.0), mk(1.1), mk(4.0)], "min_wick_s"))
+        t3 = [mk(1, tr=1.8), mk(1, tr=1.9), mk(1, tr=2.0)]
+        self.assertLessEqual(g(t3 + [mk(1, tr=0.3)], "max_bar_tr"), g(t3, "max_bar_tr"))
+        p3 = [mk(1, p=-2.5), mk(1, p=-2.4), mk(1, p=-0.8)]
+        self.assertLessEqual(g(p3 + [mk(1, p=-3.0)], "pull_min_kf"), g(p3, "pull_min_kf"))
+
+    def test_gate_quantile_constants_and_old_threshold_removed(self) -> None:
+        import quant_lib.self_learner.phase3_atlas.live_bar_window_scanner as lbws
+
+        self.assertFalse(hasattr(lbws, "_seed_cluster_scarcity_threshold"))
+        self.assertLess(lbws.TWIN_GATE_Q_FINAL, 0.1)
+
+    def test_research_queue_listing_skips_non_queue_json(self) -> None:
+        src = (Path(__file__).resolve().parents[4] / "research-ui" / "model_review.py").read_text(encoding="utf-8")
+        self.assertIn('"signals" not in data', src)
+
 
 if __name__ == "__main__":
     unittest.main()

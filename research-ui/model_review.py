@@ -1777,6 +1777,8 @@ class ModelReview:
         if d.is_dir():
             for p in sorted(d.glob("*.json"), key=lambda x: x.stat().st_mtime, reverse=True):
                 data = _read_json(p, {})
+                if not isinstance(data, dict) or "signals" not in data:
+                    continue  # skip non-queue JSON (e.g. legacy preflight diagnosis cards)
                 sigs = data.get("signals") or []
                 queues.append({
                     "id": p.stem,

@@ -1535,11 +1535,14 @@ def build_seed_phase_envelope(
         }
 
     def _lower_tol(vals: list[float]) -> float:
-        # driven by the lower half of the seed spread (median - min), not the far safe tail
-        return max(0.35 * (float(np.median(vals)) - min(vals)), 0.20)
+        # order-statistic tolerance from the two most extreme seeds on the unsafe side: adding a safer seed
+        # never changes it (anti-monotonicity fix)
+        v = sorted(vals)
+        return max(0.35 * (v[1] - v[0]), 0.20)
 
     def _upper_tol(vals: list[float]) -> float:
-        return max(0.35 * (max(vals) - float(np.median(vals))), 0.20)
+        v = sorted(vals, reverse=True)
+        return max(0.35 * (v[0] - v[1]), 0.20)
 
     def _lower_bound(vals: list[float], tol: float) -> float:
         b = min(vals) - tol
@@ -1551,7 +1554,8 @@ def build_seed_phase_envelope(
         return min(0.0, b) if max(vals) < 0.0 else b
 
     def _tr_tol(vals: list[float]) -> float:
-        return max(0.50 * (max(vals) - min(vals)), 0.75)
+        v = sorted(vals, reverse=True)
+        return max(0.50 * (v[0] - v[1]), 0.75)
 
     kf_vals = [float(x["kf_t"]) for x in seed_invariants]
     km_vals = [float(x["km_t"]) for x in seed_invariants]
