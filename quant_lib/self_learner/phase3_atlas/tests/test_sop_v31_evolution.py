@@ -1,6 +1,6 @@
 """Adversarial Acceptance Unit & Integration Tests for SOP v3.1 (`SL-SOP-EVOLUTION-V3.1-20261209`).
 
-Covers 15 mandatory & adversarial test suites (`UT-V21-01` .. `UT-V21-15`):
+Covers 16 mandatory & adversarial test suites (`UT-V21-01` .. `UT-V21-16`):
 - UT-V21-01: Anchor misalignment hard-blocking (`AnchorConfirmationRequiredError`, exit_code=2),
              fast/mid primary recommendation vs slow-MA tail warning, `--anchor-override` bypass,
              5-role triage classification & post-2024 outcome field stripping.
@@ -33,6 +33,7 @@ Covers 15 mandatory & adversarial test suites (`UT-V21-01` .. `UT-V21-15`):
 - UT-V21-13: Wave 2 adversarial — uniform weights & nearest-anchor (`P-08`), singular ATR=0 / causal quantile / post-2024 locks (`P-09`).
 - UT-V21-14: Wave 2 adversarial — SL-truncated MFE (`P-10`), MT4 Beijing boundary & night-session bucketing (`P-11`), FSM AST/scale/exit (`P-12`).
 - UT-V21-15: Wave 2 adversarial — independent-event dedup + Constitutional 7 metrics (`P-13`) + dimensionless friction tiering (`C.9`).
+- UT-V21-16: Wave 3 adversarial — JSON string PnL/R-multiple leak guard & `fast-triage` anti-misclick lock (`P-14`), 15-feature ledger backfill & doc caps (`D.12`).
 """
 from __future__ import annotations
 
@@ -84,6 +85,7 @@ from quant_lib.self_learner.phase3_atlas.seed_fast_query import (
     STAGE1_FORBIDDEN_PNL_KEYS,
     STAGE1_FORBIDDEN_VETO_PHRASES,
     STAGE1_QUEUE_SCHEMA,
+    FastTriageConfirmationRequiredError,
     Stage1ZeroPnlViolationError,
     Stage2ApprovalRequiredError,
     _simulate_single_event_all_exits,
@@ -91,6 +93,7 @@ from quant_lib.self_learner.phase3_atlas.seed_fast_query import (
     classify_friction_tier,
     classify_stop_ticks_tier,
     main as seed_fast_query_main,
+    read_evolution_ledger_stats,
     run_distill_strategy,
     run_fast_triage,
     run_mode_c_blind_spot_audit,
@@ -1605,6 +1608,7 @@ class TestSopV31Evolution(unittest.TestCase):
                     base_table=table,
                     fms=(10, 20, 35),
                     ledger_path=tmp_ledger,
+                    confirm_mode_b_explicit=True,
                 )
             self.assertEqual(ctx_ft.exception.exit_code, 2)
 
@@ -1616,6 +1620,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 fms=(10, 20, 35),
                 anchor_override=150,
                 ledger_path=tmp_ledger,
+                confirm_mode_b_explicit=True,
             )
             self.assertEqual(ft_ok["mode"], "FAST_TRIAGE")
             self.assertIn("panel_3_watershed_top5", ft_ok)
@@ -2595,6 +2600,7 @@ class TestSopV31Evolution(unittest.TestCase):
                     seed_cache=c_2026,
                     base_table=tbl_het,
                     anchor_override=140,
+                    confirm_mode_b_explicit=True,
                 )
 
     # ------------------------------------------------------------------
@@ -2964,6 +2970,98 @@ class TestSopV31Evolution(unittest.TestCase):
         md_txt = res_p13["waterfall_report_md"]
         for tok in ("MAR=", "剔Top5%", "真止损率", "剔Top2品种", "自由参数账本", "15品种中位"):
             self.assertIn(tok, md_txt, f"P-13 violation: Markdown report missing '{tok}'")
+
+    # ------------------------------------------------------------------
+    # UT-V21-16: Wave 3 Adversarial — Stage 1 String PnL/R-Multiple Guard & Mode B CLI Lock (P-14) + Ledger & Docs (D.12)
+    # ------------------------------------------------------------------
+    def test_ut_v21_16_adversarial_stage1_string_pnl_fast_triage_guard_and_ledger_backfill(self) -> None:
+        # Part A (P-14): JSON string values & text_report containing PnL tokens or R-multiples MUST raise!
+        leak_payloads = [
+            {"note": "历史净R=+2.50R, 胜率=65%"},
+            {"signals": [{"desc": "历史表现优异 +1.85R"}]},
+            {"meta": {"hint": "单笔止损 -1R 后反转"}},
+            {"meta": {"hint": "expectancy=0.42, win_rate=0.58"}},
+            {"meta": {"hint": "样本回测 0.65 R 均值"}},
+        ]
+        for bad_doc in leak_payloads:
+            with self.assertRaises(Stage1ZeroPnlViolationError, msg=f"P-14 violation: failed to block {bad_doc}"):
+                assert_stage1_zero_pnl_and_veto(bad_doc)
+
+        # Legitimate Stage 1 strings MUST NOT false-positive
+        clean_doc = {
+            "task_id": "ut_v21_16_clean",
+            "note": "阶段 1（眼机对齐关 · 零盈亏禁区），无盈亏字段，锚点 S-0837 / TRG-0001 / CZCE.SR405",
+            "geometry": {"fms": "20-35-50", "window": "W = 40", "gap_atr": "1.5 ATR"},
+        }
+        clean_md = "[通道与阶段] 策略蒸馏 · 阶段 1（眼机对齐关 · 零盈亏禁区）\n锁定三线尺标 (20-35-50)，零盈亏输出。\n"
+        assert_stage1_zero_pnl_and_veto(clean_doc, text_report=clean_md)
+
+        # Part B (P-14): Mode B `fast-triage` MUST refuse both Python & CLI calls without explicit confirmation
+        c_ok = _make_cache(n=220, symbol="SHFE.rb", timeframe="60m", start_ts=_utc_epoch(2023, 3, 1), seed=1601)
+        tbl_ok = CompactBarBaseTable.from_entries(
+            [CompactBarEntry(market="domestic", source_kind="futures_contracts", symbol="SHFE.rb", contract_id="SHFE.rb2305", timeframe="60m", cache=c_ok)]
+        )
+        with self.assertRaises(FastTriageConfirmationRequiredError) as ctx_py:
+            run_fast_triage(
+                task_id="ut_v21_16_no_confirm",
+                sample={"id": "S-1", "symbol": "SHFE.rb", "timeframe": "60m", "direction": "long", "entry_time": int(c_ok.open_ts[140])},
+                seed_cache=c_ok,
+                base_table=tbl_ok,
+                anchor_override=140,
+            )
+        self.assertEqual(ctx_py.exception.exit_code, 6)
+
+        with tempfile.TemporaryDirectory() as td:
+            rc_blocked = seed_fast_query_main(
+                [
+                    "fast-triage",
+                    "--task-id",
+                    "ut_v21_16_cli_blk",
+                    "--sample-json",
+                    str(Path(td) / "missing_sample.json"),
+                    "--out-dir",
+                    td,
+                ]
+            )
+            self.assertEqual(rc_blocked, 6, "P-14 violation: CLI fast-triage without --confirm-mode-b-explicit must exit 6")
+
+            # Passing `--confirm-mode-b-explicit` clears the Mode B gate and proceeds to sample lookup (FileNotFoundError)
+            with self.assertRaises(FileNotFoundError):
+                seed_fast_query_main(
+                    [
+                        "fast-triage",
+                        "--task-id",
+                        "ut_v21_16_cli_ok",
+                        "--sample-json",
+                        str(Path(td) / "missing_sample.json"),
+                        "--out-dir",
+                        td,
+                        "--confirm-mode-b-explicit",
+                    ]
+                )
+
+        # Part C (D.12 + Backfill): Verify 15 ad-hoc features are backfilled in runs/evolution_ledger.jsonl & doc caps hold
+        repo_root = Path(__file__).resolve().parents[4]
+        ledger_p = repo_root / "runs" / "evolution_ledger.jsonl"
+        stats = read_evolution_ledger_stats(ledger_p)
+        self.assertGreaterEqual(int(stats["cumulative_trials"]), 25)
+        self.assertGreaterEqual(int(stats["n_rejected"]), 25)
+        self.assertEqual(int(stats["core_feature_dim"]), 18)
+        rows = [json.loads(ln) for ln in ledger_p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        backfilled = [r for r in rows if r.get("status") == "abandoned_unlogged_backfill"]
+        self.assertEqual(len(backfilled), 15)
+        self.assertTrue(all(str(r.get("verdict")) == "REJECT" for r in backfilled))
+        bf_names = {str(r.get("formula_name")) for r in backfilled}
+        self.assertIn("bars_since_20x35_log", bf_names)
+        self.assertIn("dome_left_opp_fan_ratio", bf_names)
+        self.assertIn("pb_single_bar_jump_ratio", bf_names)
+
+        agents_txt = (repo_root / "AGENTS.md").read_text(encoding="utf-8")
+        now_txt = (repo_root / "NOW.md").read_text(encoding="utf-8")
+        self.assertLessEqual(len(agents_txt.splitlines()), 55)
+        self.assertNotIn("curated/tianqin", agents_txt)
+        self.assertLessEqual(len(now_txt.splitlines()), 60)
+        self.assertLessEqual(len(now_txt.encode("utf-8")), 6144)
 
 
 if __name__ == "__main__":

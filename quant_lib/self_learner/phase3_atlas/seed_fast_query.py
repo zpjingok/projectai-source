@@ -1028,6 +1028,31 @@ STAGE1_FORBIDDEN_VETO_PHRASES: tuple[str, ...] = (
     "透支",
     "偏追势透支",
 )
+STAGE1_FORBIDDEN_PNL_TEXT_TOKENS: tuple[str, ...] = (
+    "净R",
+    "净 R",
+    "胜率",
+    "缩尾",
+    "最大有利波动",
+    "最大不利波动",
+    "盈亏比",
+    "净收益",
+    "最大回撤",
+    "期望收益",
+)
+STAGE1_FORBIDDEN_PNL_ASCII_TOKENS: tuple[str, ...] = (
+    "trail3p_net",
+    "fixed2r_net",
+    "win_rate",
+    "expectancy",
+    "net_1t_r",
+    "net_2t_r",
+    "net_0t_r",
+    "max_dd",
+)
+STAGE1_FORBIDDEN_R_MULTIPLE_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?:[+-]?\d+\.\d+|[+-]\d+)\s*R(?![A-Za-z0-9_])"
+)
 FORBIDDEN_DOMESTIC_SYMBOLS: frozenset[str] = frozenset({"SHFE.au", "SHFE.ag", "au", "ag"})
 CONSTITUTIONAL_ALL_15_SET: frozenset[str] = frozenset(CONSTITUTIONAL_ALL_15)
 EXIT_AGNOSTIC_HORIZONS: tuple[int, ...] = (4, 8, 16, 32, 64)
@@ -1080,6 +1105,17 @@ class Stage2ApprovalRequiredError(PermissionError):
         self.expected_session_hash = expected_session_hash
 
 
+class FastTriageConfirmationRequiredError(PermissionError):
+    """Raised when Mode B `fast-triage` is invoked without explicit ZPJ confirmation (P-14)."""
+
+    exit_code: int = 6
+
+    def __init__(self, message: str, *, task_id: str | None = None) -> None:
+        super().__init__(message)
+        self.exit_code = 6
+        self.task_id = task_id
+
+
 def normalize_stage1_signal_label(raw_label: Any) -> str:
     """Normalize ZPJ Stage 1 judgment labels (`会做`/`would_take`, `会跳过`/`would_skip`, `拿不准`/`unsure`)."""
     if raw_label is None:
@@ -1091,9 +1127,24 @@ def normalize_stage1_signal_label(raw_label: Any) -> str:
 
 
 def assert_stage1_zero_pnl_and_veto(payload: Any, *, text_report: str | None = None) -> None:
-    """Recursively verify Stage 1 JSON payloads & text contain 0 PnL keys and 0 qualitative veto phrases."""
+    """Recursively verify Stage 1 JSON payloads & text contain 0 PnL keys/values/R-multiples and 0 veto phrases (P-14)."""
     bad_keys: list[str] = []
     bad_phrases: list[str] = []
+
+    def _scan_text(text: str, path: str) -> None:
+        for ph in STAGE1_FORBIDDEN_VETO_PHRASES:
+            if ph in text:
+                bad_phrases.append(f"{path}:'{ph}'")
+        for pnl_tok in STAGE1_FORBIDDEN_PNL_TEXT_TOKENS:
+            if pnl_tok in text:
+                bad_phrases.append(f"{path}_pnl:'{pnl_tok}'")
+        low = text.lower()
+        for asc_tok in STAGE1_FORBIDDEN_PNL_ASCII_TOKENS:
+            if asc_tok in low:
+                bad_phrases.append(f"{path}_pnl:'{asc_tok}'")
+        m_r = STAGE1_FORBIDDEN_R_MULTIPLE_RE.search(text)
+        if m_r is not None:
+            bad_phrases.append(f"{path}_r_mult:'{m_r.group(0)}'")
 
     def _walk(node: Any, path: str) -> None:
         if isinstance(node, Mapping):
@@ -1106,19 +1157,11 @@ def assert_stage1_zero_pnl_and_veto(payload: Any, *, text_report: str | None = N
             for i, item in enumerate(node):
                 _walk(item, f"{path}[{i}]")
         elif isinstance(node, str):
-            for ph in STAGE1_FORBIDDEN_VETO_PHRASES:
-                if ph in node:
-                    bad_phrases.append(f"{path}:'{ph}'")
+            _scan_text(node, path)
 
     _walk(payload, "$")
     if text_report is not None:
-        for ph in STAGE1_FORBIDDEN_VETO_PHRASES:
-            if ph in text_report:
-                bad_phrases.append(f"$text_report:'{ph}'")
-        # Also forbid obvious PnL summary tokens in Stage 1 markdown
-        for pnl_tok in ("净R", "胜率", "缩尾", "最大有利波动", "最大不利波动", "trail3p_net", "fixed2r_net"):
-            if pnl_tok in text_report:
-                bad_phrases.append(f"$text_report_pnl:'{pnl_tok}'")
+        _scan_text(text_report, "$text_report")
 
     if bad_keys or bad_phrases:
         raise Stage1ZeroPnlViolationError(
@@ -3137,8 +3180,15 @@ def run_fast_triage(
     sub_series_map: Mapping[tuple[str, str], Any] | None = None,
     ledger_path: Path | str | None = None,
     is_mt4: bool = False,
+    confirm_mode_b_explicit: bool = False,
 ) -> dict[str, Any]:
-    """SOP v3.1 Entry 4: Explicit Mode B (`fast-triage`), still enforcing anchor audit, same-fms & 32D rerank."""
+    """SOP v3.1 Entry 4: Explicit Mode B (`fast-triage`), requiring explicit confirmation plus anchor audit & 32D rerank."""
+    if not bool(confirm_mode_b_explicit):
+        raise FastTriageConfirmationRequiredError(
+            "Mode B `fast-triage` bypasses Stage 1 human visual alignment and requires explicit ZPJ confirmation "
+            "(`confirm_mode_b_explicit=True` / CLI `--confirm-mode-b-explicit`). Default route is Mode A (`stage1-align`).",
+            task_id=task_id,
+        )
     from .live_bar_window_scanner import scan_stage1_twins
     from .sample_loader import audit_sample_anchor
     from .wide_context_features import compute_process_trajectory_32d
@@ -3355,6 +3405,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p4.add_argument("--cache-dir", type=str, default="runs/v60_phase3_sample_atlas/compact_bars")
     p4.add_argument("--ledger-path", type=str, default="runs/evolution_ledger.jsonl")
     p4.add_argument("--out-dir", type=str, required=True)
+    p4.add_argument(
+        "--confirm-mode-b-explicit",
+        action="store_true",
+        default=False,
+        help="Required anti-misclick guard confirming ZPJ explicitly requested Mode B fast-triage (P-14).",
+    )
 
     return p
 
@@ -3623,6 +3679,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.cmd == "fast-triage":
+            if not bool(args.confirm_mode_b_explicit):
+                raise FastTriageConfirmationRequiredError(
+                    "CLI `fast-triage` (Mode B) blocked (P-14): requires `--confirm-mode-b-explicit` after explicit ZPJ "
+                    "'快查排雷' instruction. Use `stage1-align` -> `stage2-dissect` for default Mode A.",
+                    task_id=args.task_id,
+                )
             from .live_bar_window_scanner import build_or_load_compact_bar_base_table
 
             sample_doc, seed_cache = _load_sample_and_cache_from_json(
@@ -3649,6 +3711,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 role=args.role,
                 window_mode=args.window_mode,
                 ledger_path=args.ledger_path,
+                confirm_mode_b_explicit=True,
             )
             od = Path(args.out_dir)
             od.mkdir(parents=True, exist_ok=True)
@@ -3662,6 +3725,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except Stage2ApprovalRequiredError as exc:
         print(f"[STAGE2_APPROVAL_REQUIRED exit_code=3] {exc}", file=sys.stderr, flush=True)
         return int(getattr(exc, "exit_code", 3))
+    except FastTriageConfirmationRequiredError as exc:
+        print(f"[FAST_TRIAGE_CONFIRMATION_REQUIRED exit_code=6] {exc}", file=sys.stderr, flush=True)
+        return int(getattr(exc, "exit_code", 6))
     except ValueError as exc:
         if exc.__class__.__name__ == "Stage2LabelBridgeError":
             print(f"[STAGE2_LABEL_BRIDGE_BLOCKED exit_code=5] {exc}", file=sys.stderr, flush=True)

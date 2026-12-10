@@ -21,13 +21,13 @@
 ## 每次交易回测必报（7 项）
 独立事件去重后的净 R 与笔数｜账户最大回撤 R（及 `MAR_R`）与最长回撤持续期｜剔除 Top 5% 大单后的净 R｜真止损率与平均穿损｜品种×周期拆分（含剔除 Top 2 品种后净 R 与 15 品种中位数）｜分年份｜相对简单对照的增量。
 
-## 研究循环（默认流程；偏离时写一句理由）
+## 研究循环（默认流程；偏离须先获 ZPJ 确认，且严禁绕过上方铁律）
 1. 跑前写清：一句话假说 + 失败标准 + 显式自由参数表。
 2. 入场信息测试：扣真实摩擦后，用非重叠抽样或唯一性降权的固定 N 根最大有利/不利波动（ATR 单位）对比随机与基准率；不过即停。
 3. 过关才配固定、简单离场跑回测；复杂版本必须胜过简单对照。
 4. 冻结 → 独立复验 → 闭卷一次 → 前向。
 5. 每个假说最多改 3 次，超限换假说；结果异常先查代码再下结论。已停用：按五桶亏单找硬拦截滤网、每轮强制维护 `samples_manifest/pool`、每 5 轮强制 `explore`。
-6. **样本投喂与策略蒸馏强制规程**：凡涉及新样本、`triage_samples_pool.json` 形态族或影子/预备役策略精炼，严禁看图手写硬阈值或未对齐直接报盈亏判死刑；须先读 `docs/AGENT_SAMPLE_EVOLUTION_SOP.md`（单页执行卡），先过阶段 1 零盈亏眼机对齐关，确认后再进 `<=2024` 阶段 2。**物理禁令**：① 阶段 1/2 只许调用 `seed_fast_query.py` 冻结 CLI（`stage1-align / stage2-dissect / distill-strategy / fast-triage`），严禁在 `runs/`、`/tmp` 新建临时检索/打分脚本；CLI 缺参数先改 CLI；② 黄金样本 `<30` 条严禁按样本方差自动学特征权重（只许等权冻结特征池：18 维广角 + 32 维轨迹 + Core-4 状态机）；③ 严禁临场新造特征或加魔数过滤，看图“不像”只走模式 C，候选公式须过 F1/F2/F3 并记入 `runs/evolution_ledger.jsonl`。
+6. **样本投喂与策略蒸馏强制规程**：凡涉及新样本、`triage_samples_pool.json` 形态族或影子/预备役策略精炼，严禁看图手写硬阈值或未对齐直接报盈亏判死刑；须先读 `docs/AGENT_SAMPLE_EVOLUTION_SOP.md`（单页执行卡），先过阶段 1 零盈亏眼机对齐关，确认后再进 `<=2024` 阶段 2。**物理禁令**：① 阶段 1/2 只许调用 `seed_fast_query.py` 冻结 CLI（`stage1-align / stage2-dissect / distill-strategy / fast-triage`），严禁在 `runs/`、`/tmp` 新建临时检索/打分脚本；CLI 缺能力须先获 ZPJ 确认后改 CLI 并补对抗单测，禁绕路；② 黄金样本 `<30` 条严禁按样本方差自动学特征权重（只许等权冻结特征池：18 维广角 + 32 维轨迹 + Core-4 状态机），且 `>=2025` 实盘卡仅限阶段 1 视觉对齐，严禁进入阶段 2 与快查；③ 严禁临场新造特征或加魔数过滤，看图“不像”只走模式 C，候选公式须过 F1/F2/F3 并记入 `runs/evolution_ledger.jsonl`。
 
 ## 协作与上下文
 - 第一句给结论，零客套夸赞；发现漏洞直接列反例；大白话；分清事实 / 计算 / 推测；描述 ≠ 预测 ≠ 因果。
@@ -36,6 +36,6 @@
 - 正式闭卷、进影子 / 实盘前，开全新上下文 subagent 独立复验。研究细则与工程约定见 `knowledge/RESEARCH_GUIDE.md`（建议，不强制）。
 
 ## 地图
-- 行情 `market-data/curated/tianqin/<品种>/<周期>/`（15 标准品种，不含沪金沪银）与 `mt4/live-bars/`；样本 `strategy-research-v2/`
+- 行情 `market-data/tq-pro-archive/`（15 标准品种，不含沪金沪银）与 `market-data/curated/mt4/live-bars/`；样本 `strategy-research-v2/`
 - 模块 `quant_lib/`（`regimes / entries / exits / strategies / diagnostics / backtests`）；前向账本 `live_monitor/`
 - 现役名册 `knowledge/STRATEGY_ROSTER.md`；有效决定 `knowledge/DECISIONS_ACTIVE.md`；历史归档 `knowledge/archive/`

@@ -162,6 +162,35 @@
 3. **主底座回归测试（`test_self_learner.py`，64 项全过）**：
    - 命令：`.venv/bin/python -m unittest quant_lib/self_learner/tests/test_self_learner.py -v`
    - 结果：`Ran 64 tests in 392.305s — OK`（`data_guard.py` 改动 0 回归）。
-4. **待进入波次 3（未启动，等 ZPJ 确认）**：
-   - `P-14`（加固 `assert_stage1_zero_pnl_and_veto` 扫描 JSON 字符串盈亏词/正则 + `fast-triage` 防误触标志 + 替换假阳性测试）；
-   - `D.12`（三份规约文档 `AGENTS.md`、`NOW.md`、`docs/AGENT_SAMPLE_EVOLUTION_SOP.md` 瘦身纠偏）+ 违规 15 临场特征补记入 `runs/evolution_ledger.jsonl`。
+4. **待进入波次 3**：已完成（见下方第八节）。
+
+---
+
+## 八、Wave 3（P2 安全门加固、三份规约瘦身纠偏与 15 特征账本补记：P-14 + D.12）落地与验证记录（2026-12-10）
+
+### 1. 修改文件清单（仅 6 个文件，未触碰实盘配置与 git 提交）
+- `quant_lib/self_learner/phase3_atlas/seed_fast_query.py`（`P-14`：新增 `STAGE1_FORBIDDEN_PNL_TEXT_TOKENS`、`STAGE1_FORBIDDEN_PNL_ASCII_TOKENS` 与 `STAGE1_FORBIDDEN_R_MULTIPLE_RE`，将 `assert_stage1_zero_pnl_and_veto` 升级为统一递归扫描全部 JSON 键值、所有嵌套字符串值与 `text_report` 正文；新增 `FastTriageConfirmationRequiredError(exit_code=6)`，在 Python `run_fast_triage(..., confirm_mode_b_explicit=False)` 与 CLI `fast-triage --confirm-mode-b-explicit` 双层强制显式防误触确认）
+- `quant_lib/self_learner/phase3_atlas/tests/test_sop_v31_evolution.py`（为 `UT-V21-08`/`UT-V21-13` 的 3 处合法模式 B 调测显式补传 `confirm_mode_b_explicit=True`；新增 Wave 3 硬核对抗单测 **`UT-V21-16`** 覆盖 JSON 字符串盈亏词与 `+x.xxR / -xR` 正则拦截、合法阶段 1“零盈亏禁区”零误报、Python + CLI `fast-triage` 缺确认标志退出码 `6` 阻断、`runs/evolution_ledger.jsonl` 15 条补记完整性与 `AGENTS.md / NOW.md` 行数字节红线校验）
+- `AGENTS.md`（维持 41 行 `<= 55` 行红线：第 39 行旧 `curated/tianqin` 路径更新为 `market-data/tq-pro-archive/` 与 `market-data/curated/mt4/live-bars/`；第 24 行收紧“偏离须先获 ZPJ 确认且严禁绕过铁律”；第 30 行收紧“CLI 缺能力须先获 ZPJ 确认后改 CLI 并补对抗单测”并显式写死“`>=2025` 实盘卡仅限阶段 1 视觉对齐，严禁进入阶段 2 与快查”）
+- `NOW.md`（精简至 22 行 / `5,870` 字节，严格守住 `<= 60` 行 / `<= 6 KB` 红线：移除已失效 Step 2 `Run 281` 旧 26 席与 DEPRECATED `Run 283` 正面陈述；按 `live_monitor/config.json` 实况纠正“仅挂 4 席白盒”失真，注明 `wb_*.py` 已下线迁入 `_archive/2026-12-09_wb_decommissioned/`，当前状态为 `ACTIVE_ALL_SHADOWS_AND_INCUBATORS_PROTIANQIN`；更新 Wave 1~3 全收口状态与下一步清晰路线）
+- `docs/AGENT_SAMPLE_EVOLUTION_SOP.md`（保持单页 38 行执行卡：同步单测范围至 `UT-V21-01~16`；收紧 CLI 缺能力改法条款；用 1 行补齐 `F1 / F2 / F3` 硬阈值（F1 纯 OHLC/因果/误差 `<1e-10`，F2 `max|ρ|<0.70` 且 `VIF<4.0`，F3 清洗 5 折 OOF `ΔAUC>=+0.02` 或 2t `p<0.05` 且国内主力与 MT4 同向）；明确 `>=2025` 实盘卡阶段 2 硬拦截、`fast-triage --confirm-mode-b-explicit`（`exit_code=6`）、无量纲摩擦三档（`cost_1t_r` `<=8%R / 8%~15%R / >15%R`）、L2 `max_depth<=1` 与 L0 原生离场+去重+7 项必报）
+- `runs/evolution_ledger.jsonl`（严格只追加不改历史 1~10 行：按 `_abandoned_20261210/run_stage1_self_learned_invariants.py` 的 `EXTRA_KINEMATIC_SPECS` 逐条补记 15 个违规测试临场特征，`cumulative_trials` 由 `10` 诚实累加至 `25`，全部标记 `"status": "abandoned_unlogged_backfill"`、`"verdict": "REJECT"`、`"core_feature_dim": 18`）
+
+### 2. 逐项修复核对表
+
+| 编号 | 修复内容与落盘位置 | 对抗验证覆盖 |
+| :--- | :--- | :--- |
+| **P-14（守门+CLI+对抗单测）** | `seed_fast_query.py::assert_stage1_zero_pnl_and_veto` 改为全 JSON 字符串与 `text_report` 统一扫描盈亏词（`净R / 胜率 / 缩尾 / 盈亏比 / 最大回撤 / win_rate / expectancy` 等）与 R 倍数正则 `(?<![A-Za-z0-9_])(?:[+-]?\d+\.\d+\|[+-]\d+)\s*R(?![A-Za-z0-9_])`；`run_fast_triage` 与 CLI `fast-triage` 双层硬检 `--confirm-mode-b-explicit`（缺则抛 `FastTriageConfirmationRequiredError` 退出码 `6`）。此前原审计建议的 3 组硬对抗单测已于 Wave 1 落为 `UT-V21-10~12`，Wave 3 补齐 `UT-V21-16`。 | `UT-V21-16` Part A/B（5 组嵌套 JSON 字符串盈亏/R 倍数注入全部阻断；合法阶段 1“零盈亏禁区”零误报；Python 与 CLI 缺确认标志均返回 `exit_code=6`，加标志后放行过门） |
+| **D.12（3 份规约纠偏）** | 同步修订 `AGENTS.md`（41 行）、`NOW.md`（22 行 / `5,870 B`）、`docs/AGENT_SAMPLE_EVOLUTION_SOP.md`（38 行），清零陈旧路径、过时/已废弃正面结论、监控现役误述与规约开口条款，补齐 `F1/F2/F3` 数值硬阈值与 `>=2025` 实盘卡边界。 | `UT-V21-16` Part C + `wc -l / wc -c`（验证 `AGENTS.md <= 55` 行且无 `curated/tianqin`、`NOW.md <= 60` 行且 `<= 6144` 字节） |
+| **15 特征账本补记** | 向 `runs/evolution_ledger.jsonl` 追加 `cumulative_trials = 11..25` 共 15 条 `abandoned_unlogged_backfill` 拒绝记录（完整保留 15 个 `formula_name` 与中文名），确保后续 `WRC/SPA` 多重检验按真实 `25` 次累计试次计罚。 | `UT-V21-16` Part C（`read_evolution_ledger_stats` 返回 `cumulative_trials=25, n_rejected=25, core_feature_dim=18`，15 条补记全量落盘且均为 `REJECT`） |
+
+### 3. 单测执行与全审计收口汇总
+1. **核心回归 + Wave 1~3 对抗单测（20 项全过）**：
+   - 命令：`.venv/bin/python -m unittest quant_lib/self_learner/phase3_atlas/tests/test_sop_v31_evolution.py quant_lib/self_learner/phase3_atlas/tests/test_seed_fast_query.py -v`
+   - 结果：`Ran 20 tests in 15.122s — OK`（覆盖 `UT-V21-01 ~ UT-V21-16` + `test_seed_fast_query` 4 项）。
+2. **整包 `phase3_atlas/tests` 扫测（66 项）**：
+   - 命令：`.venv/bin/python -m unittest discover -s quant_lib/self_learner/phase3_atlas/tests -t . -p "test_*.py" -v`
+   - 结果：`62/66` 通过（0 新增回归）；失败的 4 项为审计前既有历史遗留（DEPRECATED `test_fsm_runner_stop_dissector.py` 的 `test_16/17/19` 与旧版 `test_v60_atlas.py` 的 `test_ut04`）。
+3. **三波次全量收口裁决**：
+   - 原独立审计报告 `P-01 ~ P-14` 共 14 项缺陷、本地工作区 `source_contract_id` 断链、MT4 真实服务器时区错位、3 份规约文档失真及 15 个违规漏记特征**已 100% 闭环修复并通过自动化对抗单测**（Wave 1~2 已合入 `c4b4f435`，Wave 3 改动留在本地工作区待 ZPJ 确认后提交 git）。
+   - 阶段 2 蒸馏底座现已恢复可信，可按 SOP v3.2 开展干净的 `S-B1_StepBE_W25` 阶段 1 看图对齐与后续 `<=2024` 阶段 2 蒸馏验证。
