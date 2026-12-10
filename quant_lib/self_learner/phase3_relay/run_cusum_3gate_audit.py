@@ -1,4 +1,5 @@
-"""Pre-2025 Dual-Track Blind 3-Gate + WRC/SPA Audit for Pure-OHLC CUSUM Changepoint (`run_cusum_3gate_audit.py`).
+"""[DEPRECATED 2026-12-10 · ZPJ 授权 B] 本模块依赖已删除的 pre2025_fast_cache.npz（旧回踩死缓存），其历史结论一律标"待复核/不可复现"，严禁再用于新样本或老策略评估。
+Pre-2025 Dual-Track Blind 3-Gate + WRC/SPA Audit for Pure-OHLC CUSUM Changepoint (`run_cusum_3gate_audit.py`).
 
 Executes the locked 2-step constitutional validation strictly on `<= 2024-12-31` (`0` OOT_2025 / Vault_2026 use):
 1. **Use 1 — Pre-Entry Breakout CUSUM Probe (`cusum_breakout_surge`)**:

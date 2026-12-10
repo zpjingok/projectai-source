@@ -1,4 +1,5 @@
-"""11-Canonical-FSM Runner-vs-Stop Dissector & Pre-2025 Sub-State Cache (`fsm_runner_stop_dissector.py`, v2).
+"""[DEPRECATED 2026-12-10 · ZPJ 授权 B] 本模块依赖已删除的 pre2025_fast_cache.npz（旧回踩死缓存），其历史结论一律标"待复核/不可复现"，严禁再用于新样本或老策略评估。
+11-Canonical-FSM Runner-vs-Stop Dissector & Pre-2025 Sub-State Cache (`fsm_runner_stop_dissector.py`, v2).
 
 Remediation Record (v2 — addressing ALL Zero-Trust Independent Audit items F-1..F-3, M-1..M-4, B-1..B-3):
   - [F-1] `load_adhoc_market_anchor_sample`:

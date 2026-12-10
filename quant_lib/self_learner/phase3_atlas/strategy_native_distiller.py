@@ -1071,20 +1071,21 @@ def generate_native_stage1_alignment_queue(
         cache = ent.cache
         is_mt4 = str(ent.market).lower() == "mt4" or str(ent.source_kind).lower() == "mt4"
         norm_sym = str(ent.symbol).upper() if is_mt4 else _normalize_domestic_sym(ent.symbol)
-        wb_sym = (
-            norm_sym
-            if is_mt4
-            else (str(ent.symbol) if str(ent.symbol).startswith("KQ.i@") else norm_sym)
-        )
-        wb_cid = (
-            f"mt4:{norm_sym}"
-            if is_mt4
-            else (
-                str(ent.contract_id)
-                if str(ent.contract_id).startswith("tianqin:")
-                else (f"tianqin:{wb_sym}" if wb_sym.startswith("KQ.i@") else str(ent.contract_id))
-            )
-        )
+        # Workbench opens domestic index cards only when symbol == "KQ.i@<EXCH>.<SYM>" and contract_id == "tianqin:" + symbol.
+        _raw_cid = str(ent.contract_id)
+        _idx_sym = _raw_cid.split(":", 1)[1] if _raw_cid.startswith("tianqin:") else _raw_cid
+        if is_mt4:
+            wb_sym = norm_sym
+            wb_cid = f"mt4:{norm_sym}"
+        elif _idx_sym.startswith("KQ.i@"):
+            wb_sym = _idx_sym
+            wb_cid = f"tianqin:{_idx_sym}"
+        elif str(ent.symbol).startswith("KQ.i@"):
+            wb_sym = str(ent.symbol)
+            wb_cid = f"tianqin:{wb_sym}"
+        else:
+            wb_sym = norm_sym
+            wb_cid = _raw_cid
         emitted = adapter.emit_signals(norm_sym, str(ent.timeframe), cache)
         kept_bar_sigs: list[tuple[int, int]] = []
         for bar_idx, sgn, _sl_p in emitted:

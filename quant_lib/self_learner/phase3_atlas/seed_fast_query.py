@@ -411,51 +411,12 @@ def _resolve_cache_artifact_path(path_like: Path | str, *, sibling_dir: Path | N
     return p
 
 
-def load_pre2025_fast_cache(
-    cache_npz_path: Path | str,
-    *,
-    scaler_path: Path | str | None = None,
-    pure_bank_path: Path | str | None = None,
-) -> Pre2025FastCache:
-    """Load read-only `<= 2024-12-31` cache in < 1 second with hard leakage guards."""
-    npz_p = _resolve_cache_artifact_path(cache_npz_path)
-    meta_p = npz_p.with_suffix(".meta.json")
-    meta = json.loads(meta_p.read_text(encoding="utf-8"))
-    if str(meta.get("history_end_date", ""))[:10] > "2024-12-31":
-        raise LeakageGuardError(f"Cache history_end_date={meta.get('history_end_date')} > 2024-12-31")
-    sp = _resolve_cache_artifact_path(
-        scaler_path if scaler_path else meta["scaler_path"], sibling_dir=npz_p.parent
-    )
-    bp = _resolve_cache_artifact_path(
-        pure_bank_path if pure_bank_path else meta["pure_bank_path"], sibling_dir=npz_p.parent
-    )
-    scaler = load_frozen_scaler(sp)
-    pure_bank = load_pure_prototype_bank(bp)
-    if meta.get("scaler_sha256") and scaler.sha256() != meta["scaler_sha256"]:
-        raise ValueError(f"Scaler SHA256 mismatch: cache={meta['scaler_sha256']} vs file={scaler.sha256()}")
-
-    with np.load(npz_p, allow_pickle=False) as npz:
-        dom_all15 = _unpack_pool_view(npz, "dom_all15", meta["pools"]["dom_all15"])
-        dom_short = (
-            _unpack_pool_view(npz, "dom_short_5m10m", meta["pools"]["dom_short_5m10m"])
-            if "dom_short_5m10m" in meta["pools"]
-            else None
-        )
-        mt4 = (
-            _unpack_pool_view(npz, "mt4", meta["pools"]["mt4"])
-            if "mt4" in meta["pools"]
-            else None
-        )
-        global_var = np.asarray(npz["global_var"], dtype=np.float64)
-
-    return Pre2025FastCache(
-        meta=meta,
-        scaler=scaler,
-        pure_bank=pure_bank,
-        global_var=global_var,
-        dom_all15=dom_all15,
-        dom_short_5m10m=dom_short,
-        mt4=mt4,
+def load_pre2025_fast_cache(*args: Any, **kwargs: Any) -> Pre2025FastCache:
+    """ABOLISHED (ZPJ authorized deletion 2026-12-10): `pre2025_fast_cache.npz` deleted; legacy consumers deprecated."""
+    _ = (args, kwargs)
+    raise DeprecatedFastCacheError(
+        "load_pre2025_fast_cache is abolished: pre2025_fast_cache.npz was deleted (source pool built from legacy pullback "
+        "trigger only, 0 rows for 35-50-60). Use live_bar_window_scanner.build_or_load_compact_bar_base_table."
     )
 
 

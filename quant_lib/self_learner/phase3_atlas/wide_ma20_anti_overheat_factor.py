@@ -1,4 +1,5 @@
-"""Wide-Angle Diagnostic Factors: MA20 Monotonic Stability + MA20-vs-MA60 Anti-Overheat Velocity.
+"""[DEPRECATED 2026-12-10 · ZPJ 授权 B] 本模块依赖已删除的 pre2025_fast_cache.npz（旧回踩死缓存），其历史结论一律标"待复核/不可复现"，严禁再用于新样本或老策略评估。
+Wide-Angle Diagnostic Factors: MA20 Monotonic Stability + MA20-vs-MA60 Anti-Overheat Velocity.
 
 Implements two continuous pure-OHLC, dimensionless, strictly causal wide-angle diagnostic factors
 distilled from the `2026-12-09` dual CZCE.OI 60m anatomy & 6-TF pre-2025 sweep:
