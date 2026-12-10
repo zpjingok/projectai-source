@@ -1,0 +1,490 @@
+{
+  "schema": "sop_v31_stage1_alignment_queue_v1",
+  "queue_id": "wide_angle_6seeds_kma84_s1_alignment_queue",
+  "task_id": "wide_angle_6seeds_kma84_s1",
+  "channel": "sample_atlas",
+  "stage": "stage1_align",
+  "alignment_session_hash": "2045c1d92d9029352c661e0bda171be1ee64d16f53d3a7d9a1dce52cf720e377",
+  "title": "阶段1眼机对齐队列 · wide_angle_6seeds_kma84_s1 (10-20-35)",
+  "generated_at": "2026-12-10T16:23:47Z",
+  "note": "零盈亏眼机对齐队列：锁定三线尺标 10-20-35，84D(7x12) K-MA 双尺度序时张量(W=84/W_near=24)，锚点数=6，正向挂载状态机(auto_positive)=['ma2035_orbit_v2', 'slow_ma_spine', 'seq_arc_cascade_v2', 'kline_good_k']，扫描窗 dev_2y（<= 2024-12-31）。状态=INSUFFICIENT_TRUE_TWINS。",
+  "seed_anchor": {
+    "sample_id": "S-0837,S-0839,S-0843,S-0833,live_KQ_i_SHFE_sp_30m_1796642100_short,live_KQ_i_CFFEX_IM_30m_1791451800_short",
+    "golden_anchor_ids": [
+      "S-0837",
+      "S-0839",
+      "S-0843",
+      "S-0833",
+      "live_KQ_i_SHFE_sp_30m_1796642100_short",
+      "live_KQ_i_CFFEX_IM_30m_1791451800_short"
+    ],
+    "symbol": "KQ.i@CZCE.OI,KQ.i@SHFE.sp,CZCE.OI701,KQ.i@SHFE.ni,KQ.i@CFFEX.IM",
+    "timeframe": "30m,15m",
+    "sgn": -1,
+    "t_star": 1796682600,
+    "t_star_close": 1796684400,
+    "anchor_idx": 32238,
+    "anchor_mode": "tier1_main_judgment_time_inflection",
+    "fms": [
+      10,
+      20,
+      35
+    ],
+    "trajectory_dim": 84,
+    "trajectory_window_bars": 84,
+    "trajectory_near_window_bars": 24,
+    "mounted_fsms": [
+      "ma2035_orbit_v2",
+      "slow_ma_spine",
+      "seq_arc_cascade_v2",
+      "kline_good_k"
+    ],
+    "fsm_mount_mode": "auto_positive",
+    "allowed_timeframes": [
+      "10m",
+      "15m",
+      "30m",
+      "60m"
+    ],
+    "triage_role": "positive_entry",
+    "scan_source": "dev_2y (<= 2024-12-31 compact OHLC base table)"
+  },
+  "funnel": {
+    "window_mode": "dev_2y",
+    "locked_fms": [
+      10,
+      20,
+      35
+    ],
+    "n_same_fms_scanned": 1343738,
+    "n_pass_h_sign1_slope": 1343738,
+    "n_pass_h_sign2_curv": 1343738,
+    "n_pass_phase_envelope": 31721,
+    "n_after_causal_non_overlap": 6895,
+    "n_evaluated_for_traj": 6895,
+    "n_top500_for_traj": 6895,
+    "n_top20_emitted": 8,
+    "cross_scale_mixed_in_main_pool": 0,
+    "seed_phase_envelope": {
+      "active": true,
+      "n_seeds": 6,
+      "min_seeds_required": 3,
+      "bounds": {
+        "kf_t": {
+          "operator": ">=",
+          "seed_min": 0.855172,
+          "seed_max": 1.49703,
+          "tolerance": 0.22465,
+          "bound": 0.630522
+        },
+        "km_t": {
+          "operator": ">=",
+          "seed_min": 0.903448,
+          "seed_max": 1.420792,
+          "tolerance": 0.2,
+          "bound": 0.703448
+        },
+        "pull_min_kf": {
+          "operator": "<=",
+          "seed_min": -2.200847,
+          "seed_max": -1.079084,
+          "tolerance": 0.392617,
+          "bound": -0.686467
+        },
+        "min_wick_s": {
+          "operator": ">=",
+          "seed_min": 0.113119,
+          "seed_max": 2.071287,
+          "tolerance": 0.685359,
+          "bound": -0.57224
+        },
+        "max_bar_tr": {
+          "operator": "<=",
+          "seed_min": 2.525024,
+          "seed_max": 4.574257,
+          "tolerance": 1.024617,
+          "bound": 5.598874
+        }
+      },
+      "all_seeds_100pct_passed": true
+    },
+    "mounted_fsms": [
+      "ma2035_orbit_v2",
+      "slow_ma_spine",
+      "seq_arc_cascade_v2",
+      "kline_good_k"
+    ],
+    "fsm_mount_mode": "auto_positive",
+    "allowed_timeframes": [
+      "10m",
+      "15m",
+      "30m",
+      "60m"
+    ],
+    "nearest_anchor_distribution": {
+      "S-0837": 3,
+      "S-0839": 0,
+      "S-0843": 0,
+      "S-0833": 3,
+      "live_KQ_i_SHFE_sp_30m_1796642100_short": 1,
+      "live_KQ_i_CFFEX_IM_30m_1791451800_short": 1
+    }
+  },
+  "scan_status": "INSUFFICIENT_TRUE_TWINS",
+  "signals": [
+    {
+      "signal_id": "domestic_KQ.i_SHFE.ni_30m_1735051500_long_10-20-35",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "source_contract_id": "KQ.i@SHFE.ni",
+      "name": "KQ.i@SHFE.ni",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1735051500,
+      "anchor_t_star": 1735051500,
+      "anchor_t_star_close": 1735052400,
+      "bar_idx": 7879,
+      "highlight_window_start_ts": 1734432300,
+      "highlight_window_end_ts": 1735052400,
+      "highlight_window_bars": 84,
+      "direction": "long",
+      "market": "domestic",
+      "source_kind": "futures_index",
+      "nearest_anchor_id": "S-0837",
+      "pair_role": "#1 近邻(S-0837) | 综合距=0.343 | 轨迹=0.487 | 广角=0.130 | FSM=0.000",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "stage1_align_wide_angle_6seeds_kma84_s1",
+      "geometry_metrics": {
+        "rank": 1,
+        "nearest_anchor_id": "S-0837",
+        "d_final": 0.34266,
+        "d_traj": 0.4872,
+        "d_shape": 0.38004,
+        "d_rhythm": 0.59435,
+        "d_wide_quantile": 0.12989,
+        "d_fsm": 0.0
+      }
+    },
+    {
+      "signal_id": "domestic_KQ.i_DCE.jm_10m_1730800200_long_10-20-35",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "source_contract_id": "KQ.i@DCE.jm",
+      "name": "KQ.i@DCE.jm",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1730800200,
+      "anchor_t_star": 1730800200,
+      "anchor_t_star_close": 1730800800,
+      "bar_idx": 15686,
+      "highlight_window_start_ts": 1730410200,
+      "highlight_window_end_ts": 1730800800,
+      "highlight_window_bars": 84,
+      "direction": "long",
+      "market": "domestic",
+      "source_kind": "futures_index",
+      "nearest_anchor_id": "S-0837",
+      "pair_role": "#2 近邻(S-0837) | 综合距=0.361 | 轨迹=0.509 | 广角=0.153 | FSM=0.000",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "stage1_align_wide_angle_6seeds_kma84_s1",
+      "geometry_metrics": {
+        "rank": 2,
+        "nearest_anchor_id": "S-0837",
+        "d_final": 0.36135,
+        "d_traj": 0.50885,
+        "d_shape": 0.38806,
+        "d_rhythm": 0.62965,
+        "d_wide_quantile": 0.15296,
+        "d_fsm": 0.0
+      }
+    },
+    {
+      "signal_id": "domestic_KQ.i_CZCE.SA_10m_1689852300_long_10-20-35",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "source_contract_id": "KQ.i@CZCE.SA",
+      "name": "KQ.i@CZCE.SA",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1689852300,
+      "anchor_t_star": 1689852300,
+      "anchor_t_star_close": 1689860100,
+      "bar_idx": 4870,
+      "highlight_window_start_ts": 1689634200,
+      "highlight_window_end_ts": 1689860100,
+      "highlight_window_bars": 84,
+      "direction": "long",
+      "market": "domestic",
+      "source_kind": "futures_index",
+      "nearest_anchor_id": "S-0833",
+      "pair_role": "#3 近邻(S-0833) | 综合距=0.367 | 轨迹=0.515 | 广角=0.158 | FSM=0.000",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "stage1_align_wide_angle_6seeds_kma84_s1",
+      "geometry_metrics": {
+        "rank": 3,
+        "nearest_anchor_id": "S-0833",
+        "d_final": 0.3666,
+        "d_traj": 0.51534,
+        "d_shape": 0.41585,
+        "d_rhythm": 0.61484,
+        "d_wide_quantile": 0.15816,
+        "d_fsm": 0.0
+      }
+    },
+    {
+      "signal_id": "domestic_KQ.i_DCE.lh_15m_1682591400_short_10-20-35",
+      "symbol": "KQ.i@DCE.lh",
+      "contract_id": "tianqin:KQ.i@DCE.lh",
+      "source_contract_id": "KQ.i@DCE.lh",
+      "name": "KQ.i@DCE.lh",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1682591400,
+      "anchor_t_star": 1682591400,
+      "anchor_t_star_close": 1682592300,
+      "bar_idx": 1465,
+      "highlight_window_start_ts": 1681912800,
+      "highlight_window_end_ts": 1682592300,
+      "highlight_window_bars": 84,
+      "direction": "short",
+      "market": "domestic",
+      "source_kind": "futures_index",
+      "nearest_anchor_id": "S-0837",
+      "pair_role": "#4 近邻(S-0837) | 综合距=0.375 | 轨迹=0.520 | 广角=0.185 | FSM=0.000",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "stage1_align_wide_angle_6seeds_kma84_s1",
+      "geometry_metrics": {
+        "rank": 4,
+        "nearest_anchor_id": "S-0837",
+        "d_final": 0.37497,
+        "d_traj": 0.52006,
+        "d_shape": 0.41592,
+        "d_rhythm": 0.62421,
+        "d_wide_quantile": 0.18466,
+        "d_fsm": 0.0
+      }
+    },
+    {
+      "signal_id": "domestic_KQ.i_DCE.p_15m_1698228000_short_10-20-35",
+      "symbol": "KQ.i@DCE.p",
+      "contract_id": "tianqin:KQ.i@DCE.p",
+      "source_contract_id": "KQ.i@DCE.p",
+      "name": "KQ.i@DCE.p",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1698228000,
+      "anchor_t_star": 1698228000,
+      "anchor_t_star_close": 1698228900,
+      "bar_idx": 4746,
+      "highlight_window_start_ts": 1697724900,
+      "highlight_window_end_ts": 1698228900,
+      "highlight_window_bars": 84,
+      "direction": "short",
+      "market": "domestic",
+      "source_kind": "futures_index",
+      "nearest_anchor_id": "S-0833",
+      "pair_role": "#5 近邻(S-0833) | 综合距=0.376 | 轨迹=0.552 | 广角=0.087 | FSM=0.000",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "stage1_align_wide_angle_6seeds_kma84_s1",
+      "geometry_metrics": {
+        "rank": 5,
+        "nearest_anchor_id": "S-0833",
+        "d_final": 0.37627,
+        "d_traj": 0.55202,
+        "d_shape": 0.41327,
+        "d_rhythm": 0.69076,
+        "d_wide_quantile": 0.08729,
+        "d_fsm": 0.0
+      }
+    },
+    {
+      "signal_id": "domestic_KQ.i_GFEX.lc_30m_1691666100_short_10-20-35",
+      "symbol": "KQ.i@GFEX.lc",
+      "contract_id": "tianqin:KQ.i@GFEX.lc",
+      "source_contract_id": "KQ.i@GFEX.lc",
+      "name": "KQ.i@GFEX.lc",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1691666100,
+      "anchor_t_star": 1691666100,
+      "anchor_t_star_close": 1691675100,
+      "bar_idx": 108,
+      "highlight_window_start_ts": 1690448400,
+      "highlight_window_end_ts": 1691675100,
+      "highlight_window_bars": 84,
+      "direction": "short",
+      "market": "domestic",
+      "source_kind": "futures_index",
+      "nearest_anchor_id": "live_KQ_i_SHFE_sp_30m_1796642100_short",
+      "pair_role": "#6 近邻(live_KQ_i_SHFE_sp_30m_1796642100_short) | 综合距=0.376 | 轨迹=0.534 | 广角=0.147 | FSM=0.000",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "stage1_align_wide_angle_6seeds_kma84_s1",
+      "geometry_metrics": {
+        "rank": 6,
+        "nearest_anchor_id": "live_KQ_i_SHFE_sp_30m_1796642100_short",
+        "d_final": 0.37629,
+        "d_traj": 0.53353,
+        "d_shape": 0.42101,
+        "d_rhythm": 0.64606,
+        "d_wide_quantile": 0.14748,
+        "d_fsm": 0.0
+      }
+    },
+    {
+      "signal_id": "domestic_KQ.i_SHFE.ru_10m_1731488400_short_10-20-35",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "source_contract_id": "KQ.i@SHFE.ru",
+      "name": "KQ.i@SHFE.ru",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1731488400,
+      "anchor_t_star": 1731488400,
+      "anchor_t_star_close": 1731489000,
+      "bar_idx": 15891,
+      "highlight_window_start_ts": 1731077100,
+      "highlight_window_end_ts": 1731489000,
+      "highlight_window_bars": 84,
+      "direction": "short",
+      "market": "domestic",
+      "source_kind": "futures_index",
+      "nearest_anchor_id": "S-0833",
+      "pair_role": "#7 近邻(S-0833) | 综合距=0.377 | 轨迹=0.536 | 广角=0.143 | FSM=0.000",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "stage1_align_wide_angle_6seeds_kma84_s1",
+      "geometry_metrics": {
+        "rank": 7,
+        "nearest_anchor_id": "S-0833",
+        "d_final": 0.37701,
+        "d_traj": 0.53613,
+        "d_shape": 0.42854,
+        "d_rhythm": 0.64372,
+        "d_wide_quantile": 0.14263,
+        "d_fsm": 0.0
+      }
+    },
+    {
+      "signal_id": "domestic_KQ.i_SHFE.sp_10m_1721386500_long_10-20-35",
+      "symbol": "KQ.i@SHFE.sp",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "source_contract_id": "KQ.i@SHFE.sp",
+      "name": "KQ.i@SHFE.sp",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1721386500,
+      "anchor_t_star": 1721386500,
+      "anchor_t_star_close": 1721387100,
+      "bar_idx": 13265,
+      "highlight_window_start_ts": 1721168400,
+      "highlight_window_end_ts": 1721387100,
+      "highlight_window_bars": 84,
+      "direction": "long",
+      "market": "domestic",
+      "source_kind": "futures_index",
+      "nearest_anchor_id": "live_KQ_i_CFFEX_IM_30m_1791451800_short",
+      "pair_role": "#8 近邻(live_KQ_i_CFFEX_IM_30m_1791451800_short) | 综合距=0.379 | 轨迹=0.526 | 广角=0.186 | FSM=0.000",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "stage1_align_wide_angle_6seeds_kma84_s1",
+      "geometry_metrics": {
+        "rank": 8,
+        "nearest_anchor_id": "live_KQ_i_CFFEX_IM_30m_1791451800_short",
+        "d_final": 0.37887,
+        "d_traj": 0.52561,
+        "d_shape": 0.37944,
+        "d_rhythm": 0.67178,
+        "d_wide_quantile": 0.18612,
+        "d_fsm": 0.0
+      }
+    }
+  ],
+  "positions": [],
+  "cross_scale_appendix": []
+}

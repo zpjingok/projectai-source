@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from typing import Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
@@ -186,10 +186,16 @@ class SeriesFeatureCache:
     timeframe: str = ""
     tf_seconds: int = 0
     tick: float = 1e-4
+    tr: np.ndarray | None = None
 
     @property
     def n(self) -> int:
         return int(self.c_rel.shape[0])
+
+    def get_true_range(self) -> np.ndarray:
+        if self.tr is None or self.tr.shape[0] != self.n:
+            self.tr = _compute_true_range(self.h_rel, self.l_rel, self.c_rel)
+        return self.tr
 
     @classmethod
     def from_arrays(
@@ -238,6 +244,7 @@ class SeriesFeatureCache:
             timeframe=timeframe,
             tf_seconds=int(tf_seconds),
             tick=float(tick),
+            tr=tr,
         )
 
     @classmethod
@@ -833,9 +840,10 @@ def compute_wide_and_probes_22d(
 
 
 # ==============================================================================
-# SOP v3.1: Real-Time 32-Dimensional Causal Process Trajectory Engine (Contract B)
+# SOP v3.4: Real-Time 84D (7x12) K-MA Coupled Dual-Scale Causal Trajectory Engine
 # ==============================================================================
 
+# Legacy constants retained for import backward compatibility
 TRAJECTORY_8_REL_OFFSETS: tuple[float, ...] = (
     -1.00,
     -0.75,
@@ -854,6 +862,31 @@ TRAJECTORY_4_CURVE_NAMES: tuple[str, ...] = (
     "slow_spine_vel_scaled_atr",
 )
 
+TRAJECTORY_7_CHANNEL_NAMES: tuple[str, ...] = (
+    "k_to_fast_atr",
+    "k_to_mid_atr",
+    "wick_to_slow_min_atr",
+    "fast_vel_scaled_atr",
+    "fm_gap_atr",
+    "ms_corridor_atr",
+    "slow_spine_vel_scaled_atr",
+)
+
+TRAJECTORY_4_FAR_BLEND_FRACS: tuple[float, ...] = (1.00, 0.72, 0.45, 0.20)
+TRAJECTORY_12_NEAR_FRACS: tuple[float, ...] = (
+    -1.00,
+    -0.80,
+    -0.62,
+    -0.46,
+    -0.32,
+    -0.20,
+    -0.09,
+    0.00,
+)
+
+TRAJECTORY_DIM: int = 84
+TRAJECTORY_SHAPE: tuple[int, int] = (7, 12)
+
 _TRAJ_WINDOW_MAP: dict[tuple[int, int, int], int] = {
     (5, 10, 20): 48,
     (10, 20, 35): 84,
@@ -861,21 +894,156 @@ _TRAJ_WINDOW_MAP: dict[tuple[int, int, int], int] = {
     (35, 50, 60): 144,
 }
 
-_TRAJ_CURVE_WEIGHTS: np.ndarray = np.array([0.25, 0.25, 0.25, 0.25], dtype=np.float64)
+# Strictly equal-weight 7 orthogonal K-MA channels (sum = 1.0)
+_TRAJ_CURVE_WEIGHTS: np.ndarray = np.full(7, 1.0 / 7.0, dtype=np.float64)
+# Dual-scale 12-point temporal weights: 4 far points = 0.24, 8 near points = 0.76 (sum = 1.0)
 _TRAJ_TIME_WEIGHTS: np.ndarray = np.array(
-    [0.06, 0.08, 0.10, 0.12, 0.14, 0.15, 0.17, 0.18],
+    [0.05, 0.06, 0.06, 0.07, 0.08, 0.08, 0.09, 0.09, 0.10, 0.10, 0.11, 0.11],
     dtype=np.float64,
 )
+# 11 first-difference rhythm weights: 3 far steps = 0.18, 8 near K-MA interaction steps = 0.82 (sum = 1.0)
 _TRAJ_DT_WEIGHTS: np.ndarray = np.array(
-    [0.08, 0.10, 0.12, 0.14, 0.16, 0.18, 0.22],
+    [0.06, 0.06, 0.06, 0.09, 0.09, 0.10, 0.10, 0.10, 0.11, 0.11, 0.12],
     dtype=np.float64,
 )
+
+# Combined Stage-1 distance weights (trajectory-dominant; 65:20:15 when anchor has positive FSM, 65:20 otherwise)
+TRAJ_DOMINANT_W_TRAJ: float = 0.65
+TRAJ_DOMINANT_W_WIDE: float = 0.20
+TRAJ_DOMINANT_W_FSM: float = 0.15
+TRAJ_NO_FSM_W_TRAJ: float = TRAJ_DOMINANT_W_TRAJ / (TRAJ_DOMINANT_W_TRAJ + TRAJ_DOMINANT_W_WIDE)
+TRAJ_NO_FSM_W_WIDE: float = TRAJ_DOMINANT_W_WIDE / (TRAJ_DOMINANT_W_TRAJ + TRAJ_DOMINANT_W_WIDE)
 
 
 def resolve_trajectory_window_bars(fms: tuple[int, int, int]) -> int:
     """Resolve wide-angle pre-anchor trajectory window `W` (bars) for any 3-line scale `(f, m, s)`."""
     s_p = float(int(fms[2]))
     return int(np.clip(round(2.4 * s_p), 48, 144))
+
+
+def resolve_near_trajectory_window_bars(fms: tuple[int, int, int]) -> int:
+    """Resolve near-end high-resolution K-MA interaction window `W_near` (bars) for any `(f, m, s)`."""
+    w_bars = resolve_trajectory_window_bars(fms)
+    m_p = float(int(fms[1]))
+    return int(np.clip(round(1.2 * m_p), 12, w_bars // 2))
+
+
+def resolve_dual_scale_trajectory_offsets(fms: tuple[int, int, int]) -> np.ndarray:
+    """Return the 12 monotonic non-decreasing causal bar offsets (`<= 0`, ending at `0`) for `(f, m, s)`."""
+    w_bars = resolve_trajectory_window_bars(fms)
+    w_near = resolve_near_trajectory_window_bars(fms)
+    far_span = float(w_bars - w_near)
+    far_offsets = [
+        -w_bars,
+        -int(round(float(w_near) + 0.72 * far_span)),
+        -int(round(float(w_near) + 0.45 * far_span)),
+        -int(round(float(w_near) + 0.20 * far_span)),
+    ]
+    near_offsets = [int(round(r * float(w_near))) for r in TRAJECTORY_12_NEAR_FRACS]
+    offs = np.array(far_offsets + near_offsets, dtype=np.int64)
+    offs = np.minimum(offs, 0)
+    offs = np.maximum.accumulate(offs)
+    offs[0] = -w_bars
+    offs[-1] = 0
+    return offs
+
+
+def resolve_dual_scale_trajectory_indices(t_star: int, fms: tuple[int, int, int]) -> np.ndarray:
+    """Return 12 monotonic non-decreasing strictly causal bar indices `0 <= k_0 <= ... <= k_11 = t_star`."""
+    t = int(t_star)
+    if t < 0:
+        raise IndexError(f"t_star={t} must be >= 0")
+    offs = resolve_dual_scale_trajectory_offsets(fms)
+    return np.clip(t + offs, 0, t).astype(np.int64)
+
+
+def _resolve_causal_atr_at(atr14_arr: np.ndarray, t: int) -> float:
+    a_t = float(atr14_arr[t])
+    if not np.isfinite(a_t) or a_t <= 0.0:
+        a_t = max(float(np.nanmedian(atr14_arr[: t + 1])), 1e-12)
+    return a_t
+
+
+def compute_process_trajectory_84d(
+    cache: SeriesFeatureCache,
+    t_star: int,
+    sgn: int,
+    fms: tuple[int, int, int] = (10, 20, 35),
+    *,
+    volume_oi_hook: bool = False,
+) -> np.ndarray:
+    """Compute strictly-causal 84D (`7 channels x 12 dual-scale phases`) K-MA coupled trajectory at `t_star`.
+
+    Invariants:
+    - 100% Pure OHLC (`volume_oi_hook=True` raises `ValueError`).
+    - Universal across any valid `(f, m, s)` triad (zero scale hardcoding).
+    - Strictly causal: reads ZERO bars with index `> t_star` (`t_star + 1` mutation delta == `0.0`).
+    - Exact affine mirror symmetry (`P' = K - P, H' = K - L, L' = K - H, sgn' = -sgn`) and positive
+      scale invariance (`P'' = alpha * P, alpha > 0`) to `< 1e-12`.
+    """
+    if volume_oi_hook:
+        raise ValueError("volume_oi_hook=True is forbidden in pure-OHLC K-MA trajectory engine.")
+    s_i = int(sgn)
+    if s_i not in (-1, 1):
+        raise ValueError(f"sgn must be +1 or -1, got {sgn}")
+    t = int(t_star)
+    if t < 0 or t >= cache.n:
+        raise IndexError(f"t_star={t} out of bounds for series length {cache.n}")
+
+    f_p, m_p, s_p = int(fms[0]), int(fms[1]), int(fms[2])
+    d = float(s_i)
+    k_idx = resolve_dual_scale_trajectory_indices(t, (f_p, m_p, s_p))
+
+    a_t = _resolve_causal_atr_at(cache.atr14, t)
+    inv_a = 1.0 / a_t
+
+    c_rel = cache.c_rel
+    mf = cache.get_sma(f_p)
+    mm = cache.get_sma(m_p)
+    ms = cache.get_sma(s_p)
+
+    # Directed adverse-wick clearance against slow MA (exact mirror invariant: (-ms) - (-l_rel) == l_rel - ms)
+    wick_clear = (cache.l_rel - ms) if s_i == 1 else (ms - cache.h_rel)
+
+    h_f = max(2, int(round(0.3 * float(f_p))))
+    h_s = max(3, int(round(0.3 * float(s_p))))
+    fast_vel_mult = float(f_p) / (float(h_f) * a_t)
+    slow_vel_mult = float(s_p) / (float(h_s) * a_t)
+
+    mat = np.empty((7, 12), dtype=np.float64)
+    for j in range(12):
+        kj = int(k_idx[j])
+        c_k = float(c_rel[kj])
+        mf_k = float(mf[kj])
+        mm_k = float(mm[kj])
+        ms_k = float(ms[kj])
+
+        # Ch0: k_to_fast_atr
+        mat[0, j] = _clip_f(d * (c_k - mf_k) * inv_a, -8.0, 8.0)
+        # Ch1: k_to_mid_atr
+        mat[1, j] = _clip_f(d * (c_k - mm_k) * inv_a, -8.0, 8.0)
+        # Ch2: wick_to_slow_min_atr over [k_0, k_0] for j=0, else (k_{j-1}, k_j] (or [k_j, k_j] if equal)
+        if j == 0:
+            w_min = float(wick_clear[kj])
+        else:
+            k_prev = int(k_idx[j - 1])
+            if kj > k_prev:
+                w_min = float(np.min(wick_clear[k_prev + 1 : kj + 1]))
+            else:
+                w_min = float(wick_clear[kj])
+        mat[2, j] = _clip_f(w_min * inv_a, -8.0, 8.0)
+        # Ch3: fast_vel_scaled_atr
+        kf_prev = max(0, kj - h_f)
+        mat[3, j] = _clip_f(d * (mf_k - float(mf[kf_prev])) * fast_vel_mult, -6.0, 6.0)
+        # Ch4: fm_gap_atr
+        mat[4, j] = _clip_f(d * (mf_k - mm_k) * inv_a, -8.0, 8.0)
+        # Ch5: ms_corridor_atr
+        mat[5, j] = _clip_f(d * (mm_k - ms_k) * inv_a, -8.0, 8.0)
+        # Ch6: slow_spine_vel_scaled_atr
+        ks_prev = max(0, kj - h_s)
+        mat[6, j] = _clip_f(d * (ms_k - float(ms[ks_prev])) * slow_vel_mult, -6.0, 6.0)
+
+    return mat.reshape(84)
 
 
 def compute_process_trajectory_32d(
@@ -886,66 +1054,122 @@ def compute_process_trajectory_32d(
     *,
     volume_oi_hook: bool = False,
 ) -> np.ndarray:
-    """Compute strictly-causal 32D pure-OHLC wide-angle process trajectory `(4 curves x 8 offsets)` at `t_star`.
+    """Backward-compatible wrapper returning the upgraded 84D (`7 x 12`) K-MA dual-scale trajectory."""
+    return compute_process_trajectory_84d(cache, t_star, sgn, fms=fms, volume_oi_hook=volume_oi_hook)
 
-    Invariants:
-    - Pure OHLC (`volume_oi_hook=True` raises `ValueError`).
-    - Strictly causal: reads ZERO bars with index `> t_star` (`t_star + 1` mutation delta == `0.0`).
-    - Exact affine mirror symmetry (`P' = K - P, sgn' = -sgn`) and positive scale invariance
-      (`P'' = alpha * P, alpha > 0`) to `< 1e-12`.
+
+def compute_process_trajectory_84d_batch(
+    cache: SeriesFeatureCache,
+    bar_indices: Sequence[int] | np.ndarray,
+    sgns: Sequence[int] | np.ndarray,
+    fms: tuple[int, int, int] = (10, 20, 35),
+    *,
+    volume_oi_hook: bool = False,
+) -> np.ndarray:
+    """Vectorized batch extractor of 84D (`7 x 12`) K-MA dual-scale trajectories for one `SeriesFeatureCache`.
+
+    Produces bit-exact parity (`< 1e-13`) with `compute_process_trajectory_84d`.
     """
     if volume_oi_hook:
-        raise ValueError("volume_oi_hook=True is forbidden in SOP v3.1 pure-OHLC trajectory engine.")
-    s_i = int(sgn)
-    if s_i not in (-1, 1):
-        raise ValueError(f"sgn must be +1 or -1, got {sgn}")
-    t = int(t_star)
-    if t < 0 or t >= cache.n:
-        raise IndexError(f"t_star={t} out of bounds for series length {cache.n}")
+        raise ValueError("volume_oi_hook=True is forbidden in pure-OHLC K-MA trajectory engine.")
+    b_arr = np.asarray(bar_indices, dtype=np.int64)
+    s_arr = np.asarray(sgns, dtype=np.int64)
+    n_q = int(b_arr.size)
+    if n_q == 0:
+        return np.zeros((0, 84), dtype=np.float64)
+    if s_arr.size != n_q:
+        raise ValueError(f"bar_indices length ({n_q}) != sgns length ({s_arr.size})")
 
     f_p, m_p, s_p = int(fms[0]), int(fms[1]), int(fms[2])
-    d = float(s_i)
-    w_bars = resolve_trajectory_window_bars((f_p, m_p, s_p))
+    offs = resolve_dual_scale_trajectory_offsets((f_p, m_p, s_p))  # (12,)
+    w_bars = int(-offs[0])
+    h_f = max(2, int(round(0.3 * float(f_p))))
+    h_s = max(3, int(round(0.3 * float(s_p))))
+    min_fast_bar = w_bars + max(h_f, h_s)
 
-    atr14_arr = cache.atr14
-    a_t = float(atr14_arr[t])
-    if not np.isfinite(a_t) or a_t <= 0.0:
-        a_t = max(float(np.nanmedian(atr14_arr[: t + 1])), 1e-12)
+    atr_q = cache.atr14[b_arr].astype(np.float64)
+    fast_mask = (b_arr >= min_fast_bar) & np.isfinite(atr_q) & (atr_q > 0.0) & ((s_arr == 1) | (s_arr == -1))
 
-    mf = cache.get_sma(f_p)
-    mm = cache.get_sma(m_p)
-    ms = cache.get_sma(s_p)
-    sqrt_f = math.sqrt(float(max(f_p, 1)))
-    sqrt_s = math.sqrt(float(max(s_p, 1)))
+    out = np.empty((n_q, 7, 12), dtype=np.float64)
+    fast_pos = np.flatnonzero(fast_mask)
+    if fast_pos.size > 0:
+        bf = b_arr[fast_pos]  # (Nf,)
+        sf = s_arr[fast_pos]
+        df = sf.astype(np.float64)[:, None]  # (Nf, 1)
+        af = atr_q[fast_pos]  # (Nf,)
+        inv_af = (1.0 / af)[:, None]  # (Nf, 1)
 
-    mat = np.empty((4, 8), dtype=np.float64)
-    for j, r in enumerate(TRAJECTORY_8_REL_OFFSETS):
-        k = max(0, min(t, t + int(round(r * float(w_bars)))))
-        k_prev1 = max(0, k - 1)
-        k_prev3 = max(0, k - 3)
-        mf_k = float(mf[k])
-        mf_k1 = float(mf[k_prev1])
-        mm_k = float(mm[k])
-        ms_k = float(ms[k])
-        ms_k3 = float(ms[k_prev3])
+        k_mat = bf[:, None] + offs[None, :]  # (Nf, 12), all >= max(h_f, h_s)
+        c_rel = cache.c_rel
+        mf = cache.get_sma(f_p)
+        mm = cache.get_sma(m_p)
+        ms = cache.get_sma(s_p)
 
-        mat[0, j] = _clip_f(d * sqrt_f * (mf_k - mf_k1) / a_t, -6.0, 6.0)
-        mat[1, j] = _clip_f(d * (mf_k - mm_k) / a_t, -8.0, 8.0)
-        mat[2, j] = _clip_f(d * (mm_k - ms_k) / a_t, -8.0, 8.0)
-        mat[3, j] = _clip_f(d * sqrt_s * (ms_k - ms_k3) / (3.0 * a_t), -6.0, 6.0)
+        c_k = c_rel[k_mat]
+        mf_k = mf[k_mat]
+        mm_k = mm[k_mat]
+        ms_k = ms[k_mat]
 
-    return mat.reshape(32)
+        out[fast_pos, 0, :] = np.clip(df * (c_k - mf_k) * inv_af, -8.0, 8.0)
+        out[fast_pos, 1, :] = np.clip(df * (c_k - mm_k) * inv_af, -8.0, 8.0)
+
+        # Ch2: exact interval minimum of adverse-wick clearance against slow MA
+        wick_long = cache.l_rel - ms
+        wick_short = ms - cache.h_rel
+        is_long = sf == 1
+        ch2 = np.empty((fast_pos.size, 12), dtype=np.float64)
+        k0 = k_mat[:, 0]
+        ch2[:, 0] = np.where(is_long, wick_long[k0], wick_short[k0])
+        for j in range(1, 12):
+            o_prev = int(offs[j - 1])
+            o_cur = int(offs[j])
+            if o_cur > o_prev:
+                seg_offs = np.arange(o_prev + 1, o_cur + 1, dtype=np.int64)
+                u_mat = bf[:, None] + seg_offs[None, :]  # (Nf, L_j)
+                if bool(np.all(is_long)):
+                    ch2[:, j] = np.min(wick_long[u_mat], axis=1)
+                elif not bool(np.any(is_long)):
+                    ch2[:, j] = np.min(wick_short[u_mat], axis=1)
+                else:
+                    l_idx = np.flatnonzero(is_long)
+                    s_idx = np.flatnonzero(~is_long)
+                    ch2[l_idx, j] = np.min(wick_long[u_mat[l_idx]], axis=1)
+                    ch2[s_idx, j] = np.min(wick_short[u_mat[s_idx]], axis=1)
+            else:
+                kj = k_mat[:, j]
+                ch2[:, j] = np.where(is_long, wick_long[kj], wick_short[kj])
+        out[fast_pos, 2, :] = np.clip(ch2 * inv_af, -8.0, 8.0)
+
+        # Ch3: fast_vel_scaled_atr
+        mf_prev = mf[k_mat - h_f]
+        out[fast_pos, 3, :] = np.clip(df * (mf_k - mf_prev) * (float(f_p) / float(h_f)) * inv_af, -6.0, 6.0)
+        # Ch4: fm_gap_atr
+        out[fast_pos, 4, :] = np.clip(df * (mf_k - mm_k) * inv_af, -8.0, 8.0)
+        # Ch5: ms_corridor_atr
+        out[fast_pos, 5, :] = np.clip(df * (mm_k - ms_k) * inv_af, -8.0, 8.0)
+        # Ch6: slow_spine_vel_scaled_atr
+        ms_prev = ms[k_mat - h_s]
+        out[fast_pos, 6, :] = np.clip(df * (ms_k - ms_prev) * (float(s_p) / float(h_s)) * inv_af, -6.0, 6.0)
+
+    # Exact fallback for boundary/degenerate rows (t < min_fast_bar or ATR <= 0)
+    slow_pos = np.flatnonzero(~fast_mask)
+    for pos_i in slow_pos.tolist():
+        out[pos_i] = compute_process_trajectory_84d(
+            cache, int(b_arr[pos_i]), int(s_arr[pos_i]), fms=(f_p, m_p, s_p)
+        ).reshape(7, 12)
+
+    return out.reshape(n_q, 84)
 
 
-def summarize_trajectory_derivatives(traj_32: np.ndarray) -> dict[str, float]:
-    """Derive 3 continuous dimensionless summary metrics from a 32D wide-angle process trajectory
+def summarize_trajectory_derivatives(traj_84: np.ndarray) -> dict[str, float]:
+    """Derive 3 continuous dimensionless summary metrics from an 84D (`7 x 12`) K-MA process trajectory
     for Stage-2 Watershed Analysis (Panel 3) and L2 First-Knife distillation."""
-    mat = np.asarray(traj_32, dtype=np.float64).reshape(4, 8)
-    fm_gap = mat[1]
-    ms_corridor = mat[2]
-    slow_spine_vel = mat[3]
+    mat = np.asarray(traj_84, dtype=np.float64).reshape(7, 12)
+    fm_gap = mat[4]
+    ms_corridor = mat[5]
+    slow_spine_vel = mat[6]
 
-    # 1. Fast-mid cohesion / hugging persistence over the 8-point trajectory (in (0, 1])
+    # 1. Fast-mid cohesion / hugging persistence over the 12-point dual-scale trajectory (in (0, 1])
     cohesion = float(np.sum(_TRAJ_TIME_WEIGHTS * np.exp(-np.abs(fm_gap))))
     # 2. Slow-MA spine velocity smoothness (penalizes erratic jerks/stalls, in (0, 1])
     slope_jerk = float(np.mean(np.abs(np.diff(slow_spine_vel))))
@@ -968,21 +1192,26 @@ def process_trajectory_distance(
     allow_elastic_band1: bool = False,
     return_components: bool = False,
 ) -> float | dict[str, float]:
-    """Composite shape + first-difference rhythm distance between two 32D process trajectories.
+    """Composite shape + first-difference rhythm distance between two 84D (`7 x 12`) K-MA trajectories.
 
-    `D_traj = 0.55 * D_shape + 0.45 * D_rhythm`, bounded in `[0, 1)`.
-    Penalizes vertical spike/crash false endpoint matches via first-difference rhythm mismatch.
+    - Equal channel weight `1/7` across all 7 K-MA orthogonal channels.
+    - `D_traj = 0.50 * D_shape + 0.50 * D_rhythm`, bounded in `[0, 1)`.
+    - When `allow_elastic_band1=True`, locks key phase anchors `j=0`, `j=4` (`-W_near`), and `j=11` (`t*`),
+      allowing symmetric band=1 micro-elastic alignment only on interior phases.
+    - `D_rhythm` combines weighted 11-step first-difference mean with near-end peak transient `max_dt`
+      to heavily penalize single-bar giant news spikes or crash-then-flat chop mismatches.
     """
-    A = np.asarray(traj_a, dtype=np.float64).reshape(4, 8)
-    B = np.asarray(traj_b, dtype=np.float64).reshape(4, 8)
+    A = np.asarray(traj_a, dtype=np.float64).reshape(7, 12)
+    B = np.asarray(traj_b, dtype=np.float64).reshape(7, 12)
 
     if not allow_elastic_band1:
         d_s = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_TIME_WEIGHTS[None, :] * np.abs(A - B)))
     else:
-        # Lock endpoints j=0 and j=7 (t*), allow symmetric band=1 micro-elastic alignment on j=1..6
+        # Lock j=0 (far start), j=4 (near boundary -W_near), and j=11 (t* trigger)
+        locked_j = (0, 4, 11)
         d_s = 0.0
-        for j in range(8):
-            if j == 0 or j == 7:
+        for j in range(12):
+            if j in locked_j:
                 step_cost = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(A[:, j] - B[:, j])))
             else:
                 c_ab = min(
@@ -998,15 +1227,17 @@ def process_trajectory_distance(
 
     d_shape = float(d_s / (d_s + 0.90)) if d_s > 0.0 else 0.0
 
-    dA = np.diff(A, axis=1)  # shape (4, 7)
-    dB = np.diff(B, axis=1)  # shape (4, 7)
+    dA = np.diff(A, axis=1)  # shape (7, 11)
+    dB = np.diff(B, axis=1)  # shape (7, 11)
     diff_abs = np.abs(dA - dB)
     w_mean_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_DT_WEIGHTS[None, :] * diff_abs))
-    w_max_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.max(diff_abs, axis=1)))
-    r_raw = 0.65 * w_mean_dt + 0.35 * w_max_dt
+    w_near_max_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.max(diff_abs[:, 3:], axis=1)))
+    w_all_max_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.max(diff_abs, axis=1)))
+    w_max_dt = 0.70 * w_near_max_dt + 0.30 * w_all_max_dt
+    r_raw = 0.60 * w_mean_dt + 0.40 * w_max_dt
     d_rhythm = float(r_raw / (r_raw + 0.65)) if r_raw > 0.0 else 0.0
 
-    d_traj = float(0.55 * d_shape + 0.45 * d_rhythm)
+    d_traj = float(0.50 * d_shape + 0.50 * d_rhythm)
     if return_components:
         return {
             "d_traj": d_traj,
@@ -1014,3 +1245,402 @@ def process_trajectory_distance(
             "d_rhythm": d_rhythm,
         }
     return d_traj
+
+
+def process_trajectory_distance_batch(
+    cand_trajs: np.ndarray,
+    anchor_trajs: np.ndarray,
+    *,
+    chunk_size: int = 4096,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Vectorized non-elastic `84D (7 x 12)` trajectory distance matrix against `K` golden anchors.
+
+    Returns `(d_traj_mat, d_shape_mat, d_rhythm_mat)` each of shape `(N, K)`, matching
+    `process_trajectory_distance(..., allow_elastic_band1=False)` to `< 1e-14`.
+    """
+    C = np.asarray(cand_trajs, dtype=np.float64).reshape(-1, 7, 12)
+    A = np.asarray(anchor_trajs, dtype=np.float64).reshape(-1, 7, 12)
+    n_c = int(C.shape[0])
+    n_a = int(A.shape[0])
+    if n_c == 0 or n_a == 0:
+        z = np.zeros((n_c, n_a), dtype=np.float64)
+        return z, z.copy(), z.copy()
+
+    d_traj_out = np.empty((n_c, n_a), dtype=np.float64)
+    d_shape_out = np.empty((n_c, n_a), dtype=np.float64)
+    d_rhythm_out = np.empty((n_c, n_a), dtype=np.float64)
+
+    wt_shape = (_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_TIME_WEIGHTS[None, :])[None, None, :, :]  # (1, 1, 7, 12)
+    wt_dt = (_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_DT_WEIGHTS[None, :])[None, None, :, :]  # (1, 1, 7, 11)
+    wc = _TRAJ_CURVE_WEIGHTS[None, None, :]  # (1, 1, 7)
+
+    dA = np.diff(A, axis=2)  # (K, 7, 11)
+    step = max(1, int(chunk_size))
+    for lo in range(0, n_c, step):
+        hi = min(n_c, lo + step)
+        Cc = C[lo:hi]  # (B, 7, 12)
+        abs_diff = np.abs(Cc[:, None, :, :] - A[None, :, :, :])  # (B, K, 7, 12)
+        d_s = np.sum(abs_diff * wt_shape, axis=(2, 3))  # (B, K)
+        d_sh = np.where(d_s > 0.0, d_s / (d_s + 0.90), 0.0)
+
+        dC = np.diff(Cc, axis=2)  # (B, 7, 11)
+        dt_diff = np.abs(dC[:, None, :, :] - dA[None, :, :, :])  # (B, K, 7, 11)
+        w_mean_dt = np.sum(dt_diff * wt_dt, axis=(2, 3))
+        w_near_max_dt = np.sum(wc * np.max(dt_diff[:, :, :, 3:], axis=3), axis=2)
+        w_all_max_dt = np.sum(wc * np.max(dt_diff, axis=3), axis=2)
+        w_max_dt = 0.70 * w_near_max_dt + 0.30 * w_all_max_dt
+        r_raw = 0.60 * w_mean_dt + 0.40 * w_max_dt
+        d_rh = np.where(r_raw > 0.0, r_raw / (r_raw + 0.65), 0.0)
+
+        d_shape_out[lo:hi] = d_sh
+        d_rhythm_out[lo:hi] = d_rh
+        d_traj_out[lo:hi] = 0.50 * d_sh + 0.50 * d_rh
+
+    return d_traj_out, d_shape_out, d_rhythm_out
+
+
+# ==============================================================================
+# Zero-Magic-Number Seed Cluster Phase Envelope & Positive-Masked FSM Distance
+# ==============================================================================
+
+
+def compute_phase_invariants(
+    cache: SeriesFeatureCache,
+    t_star: int,
+    sgn: int,
+    fms: tuple[int, int, int] = (10, 20, 35),
+) -> dict[str, float]:
+    """Compute strictly-causal, scale- & mirror-invariant K-MA phase invariants at `t_star`.
+
+    1. `kf_t`: directed `(Close[t*] - MA_f[t*]) / ATR14[t*]`
+    2. `km_t`: directed `(Close[t*] - MA_m[t*]) / ATR14[t*]`
+    3. `pull_min_kf`: min over `u in [t* - pull_w .. t* - 1]` of directed `(Close[u] - MA_f[u]) / ATR14[t*]`
+       (plus diagnostic `pull_min_km` against `MA_m`)
+    4. `min_wick_s`: min over `u in [t* - pull_w .. t*]` of adverse wick clearance to `MA_s / ATR14[t*]`
+    5. `max_bar_tr`: max over `u in [t* - W_near - f .. t*]` of `TR[u] / ATR14[t*]`
+    """
+    s_i = int(sgn)
+    if s_i not in (-1, 1):
+        raise ValueError(f"sgn must be +1 or -1, got {sgn}")
+    t = int(t_star)
+    if t < 0 or t >= cache.n:
+        raise IndexError(f"t_star={t} out of bounds for series length {cache.n}")
+
+    f_p, m_p, s_p = int(fms[0]), int(fms[1]), int(fms[2])
+    d = float(s_i)
+    w_near = resolve_near_trajectory_window_bars((f_p, m_p, s_p))
+    pull_w = max(4, int(round(0.9 * float(m_p))))
+    a_t = _resolve_causal_atr_at(cache.atr14, t)
+    inv_a = 1.0 / a_t
+
+    c_rel = cache.c_rel
+    mf = cache.get_sma(f_p)
+    mm = cache.get_sma(m_p)
+    ms = cache.get_sma(s_p)
+    tr_arr = cache.get_true_range()
+
+    kf_t = float(d * (float(c_rel[t]) - float(mf[t])) * inv_a)
+    km_t = float(d * (float(c_rel[t]) - float(mm[t])) * inv_a)
+
+    p_lo = max(0, t - pull_w)
+    if t > p_lo:
+        pull_min_kf = float(np.min(d * (c_rel[p_lo:t] - mf[p_lo:t])) * inv_a)
+        pull_min_km = float(np.min(d * (c_rel[p_lo:t] - mm[p_lo:t])) * inv_a)
+    else:
+        pull_min_kf = kf_t
+        pull_min_km = km_t
+
+    wick_seg = (cache.l_rel[p_lo : t + 1] - ms[p_lo : t + 1]) if s_i == 1 else (ms[p_lo : t + 1] - cache.h_rel[p_lo : t + 1])
+    min_wick_s = float(np.min(wick_seg) * inv_a)
+
+    tr_lo = max(0, t - w_near - f_p)
+    max_bar_tr = float(np.max(tr_arr[tr_lo : t + 1]) * inv_a)
+
+    return {
+        "kf_t": kf_t,
+        "km_t": km_t,
+        "pull_min_kf": pull_min_kf,
+        "pull_min_km": pull_min_km,
+        "min_wick_s": min_wick_s,
+        "max_bar_tr": max_bar_tr,
+    }
+
+
+def compute_phase_invariants_batch(
+    cache: SeriesFeatureCache,
+    bar_indices: Sequence[int] | np.ndarray,
+    sgns: Sequence[int] | np.ndarray,
+    fms: tuple[int, int, int] = (10, 20, 35),
+) -> dict[str, np.ndarray]:
+    """Vectorized batch computation of K-MA phase invariants on one `SeriesFeatureCache`."""
+    b_arr = np.asarray(bar_indices, dtype=np.int64)
+    s_arr = np.asarray(sgns, dtype=np.int64)
+    n_q = int(b_arr.size)
+    keys = ("kf_t", "km_t", "pull_min_kf", "pull_min_km", "min_wick_s", "max_bar_tr")
+    if n_q == 0:
+        return {k: np.zeros(0, dtype=np.float64) for k in keys}
+
+    f_p, m_p, s_p = int(fms[0]), int(fms[1]), int(fms[2])
+    w_near = resolve_near_trajectory_window_bars((f_p, m_p, s_p))
+    pull_w = max(4, int(round(0.9 * float(m_p))))
+    tr_win = w_near + f_p + 1
+    min_fast = max(pull_w, w_near + f_p)
+
+    atr_q = cache.atr14[b_arr].astype(np.float64)
+    fast_mask = (b_arr >= min_fast) & np.isfinite(atr_q) & (atr_q > 0.0) & ((s_arr == 1) | (s_arr == -1))
+
+    res: dict[str, np.ndarray] = {k: np.empty(n_q, dtype=np.float64) for k in keys}
+    fast_pos = np.flatnonzero(fast_mask)
+    if fast_pos.size > 0:
+        bf = b_arr[fast_pos]
+        sf = s_arr[fast_pos]
+        df = sf.astype(np.float64)
+        inv_af = 1.0 / atr_q[fast_pos]
+
+        c_rel = cache.c_rel
+        mf = cache.get_sma(f_p)
+        mm = cache.get_sma(m_p)
+        ms = cache.get_sma(s_p)
+        tr_arr = cache.get_true_range()
+
+        diff_cf = c_rel - mf
+        diff_cm = c_rel - mm
+        res["kf_t"][fast_pos] = df * diff_cf[bf] * inv_af
+        res["km_t"][fast_pos] = df * diff_cm[bf] * inv_af
+
+        # Rolling min over [t - pull_w .. t - 1] (window length pull_w, ending at t - 1)
+        win_cf = sliding_window_view(diff_cf, pull_w)  # win_cf[i] covers [i .. i + pull_w - 1]
+        win_cm = sliding_window_view(diff_cm, pull_w)
+        # For bar b, window [b - pull_w .. b - 1] is at index b - pull_w
+        idx_p = bf - pull_w
+        is_long = sf == 1
+        if bool(np.all(is_long)):
+            res["pull_min_kf"][fast_pos] = np.min(win_cf[idx_p], axis=1) * inv_af
+            res["pull_min_km"][fast_pos] = np.min(win_cm[idx_p], axis=1) * inv_af
+        elif not bool(np.any(is_long)):
+            res["pull_min_kf"][fast_pos] = (-np.max(win_cf[idx_p], axis=1)) * inv_af
+            res["pull_min_km"][fast_pos] = (-np.max(win_cm[idx_p], axis=1)) * inv_af
+        else:
+            p_cf = win_cf[idx_p]
+            p_cm = win_cm[idx_p]
+            res["pull_min_kf"][fast_pos] = np.where(is_long, np.min(p_cf, axis=1), -np.max(p_cf, axis=1)) * inv_af
+            res["pull_min_km"][fast_pos] = np.where(is_long, np.min(p_cm, axis=1), -np.max(p_cm, axis=1)) * inv_af
+
+        # Rolling min adverse wick clearance over [t - pull_w .. t] (window length pull_w + 1)
+        wick_long = cache.l_rel - ms
+        wick_short = ms - cache.h_rel
+        win_wl = sliding_window_view(wick_long, pull_w + 1)
+        win_ws = sliding_window_view(wick_short, pull_w + 1)
+        if bool(np.all(is_long)):
+            res["min_wick_s"][fast_pos] = np.min(win_wl[idx_p], axis=1) * inv_af
+        elif not bool(np.any(is_long)):
+            res["min_wick_s"][fast_pos] = np.min(win_ws[idx_p], axis=1) * inv_af
+        else:
+            l_loc = np.flatnonzero(is_long)
+            s_loc = np.flatnonzero(~is_long)
+            out_w = np.empty(fast_pos.size, dtype=np.float64)
+            out_w[l_loc] = np.min(win_wl[idx_p[l_loc]], axis=1)
+            out_w[s_loc] = np.min(win_ws[idx_p[s_loc]], axis=1)
+            res["min_wick_s"][fast_pos] = out_w * inv_af
+
+        # Rolling max TR over [t - W_near - f .. t] (window length W_near + f + 1)
+        win_tr = sliding_window_view(tr_arr, tr_win)
+        idx_tr = bf - (w_near + f_p)
+        res["max_bar_tr"][fast_pos] = np.max(win_tr[idx_tr], axis=1) * inv_af
+
+    slow_pos = np.flatnonzero(~fast_mask)
+    for pos_i in slow_pos.tolist():
+        inv_s = compute_phase_invariants(cache, int(b_arr[pos_i]), int(s_arr[pos_i]), fms=(f_p, m_p, s_p))
+        for k in keys:
+            res[k][pos_i] = float(inv_s[k])
+
+    return res
+
+
+def check_phase_envelope_pass(inv: Mapping[str, float], envelope: Mapping[str, Any]) -> bool:
+    """Evaluate whether a single candidate's phase invariants satisfy the adaptive seed phase envelope."""
+    if not bool(envelope.get("active", False)):
+        return True
+    eps = 1e-12
+    b = envelope.get("bounds") or {}
+    return bool(
+        float(inv["kf_t"]) >= float(b["kf_t"]["bound"]) - eps
+        and float(inv["km_t"]) >= float(b["km_t"]["bound"]) - eps
+        and float(inv["pull_min_kf"]) <= float(b["pull_min_kf"]["bound"]) + eps
+        and float(inv["min_wick_s"]) >= float(b["min_wick_s"]["bound"]) - eps
+        and float(inv["max_bar_tr"]) <= float(b["max_bar_tr"]["bound"]) + eps
+    )
+
+
+def evaluate_phase_envelope_mask(
+    invariants_batch: Mapping[str, np.ndarray],
+    envelope: Mapping[str, Any],
+) -> np.ndarray:
+    """Vectorized boolean mask for candidates passing the adaptive seed phase envelope."""
+    kf = np.asarray(invariants_batch["kf_t"], dtype=np.float64)
+    if not bool(envelope.get("active", False)):
+        return np.ones(kf.shape[0], dtype=bool)
+    eps = 1e-12
+    b = envelope["bounds"]
+    return (
+        np.isfinite(kf)
+        & (kf >= float(b["kf_t"]["bound"]) - eps)
+        & (np.asarray(invariants_batch["km_t"], dtype=np.float64) >= float(b["km_t"]["bound"]) - eps)
+        & (np.asarray(invariants_batch["pull_min_kf"], dtype=np.float64) <= float(b["pull_min_kf"]["bound"]) + eps)
+        & (np.asarray(invariants_batch["min_wick_s"], dtype=np.float64) >= float(b["min_wick_s"]["bound"]) - eps)
+        & (np.asarray(invariants_batch["max_bar_tr"], dtype=np.float64) <= float(b["max_bar_tr"]["bound"]) + eps)
+    )
+
+
+def build_seed_phase_envelope(
+    seed_invariants: Sequence[Mapping[str, float]],
+) -> dict[str, Any]:
+    """Build zero-magic-number Seed Cluster Phase Envelope strictly from the M golden seeds' own spread.
+
+    - Active iff `M >= 3` (1-2 seeds skip hard envelope and rely purely on distance ranking).
+    - Asserts 100% of the golden seeds pass the derived envelope immediately upon construction.
+    """
+    m = len(seed_invariants)
+    if m < 3:
+        return {
+            "active": False,
+            "n_seeds": m,
+            "min_seeds_required": 3,
+            "all_seeds_100pct_passed": True,
+            "bounds": {},
+        }
+
+    def _std_tol(vals: list[float]) -> float:
+        return max(0.35 * (max(vals) - min(vals)), 0.20)
+
+    def _tr_tol(vals: list[float]) -> float:
+        return max(0.50 * (max(vals) - min(vals)), 0.75)
+
+    kf_vals = [float(x["kf_t"]) for x in seed_invariants]
+    km_vals = [float(x["km_t"]) for x in seed_invariants]
+    pull_vals = [float(x["pull_min_kf"]) for x in seed_invariants]
+    wick_vals = [float(x["min_wick_s"]) for x in seed_invariants]
+    tr_vals = [float(x["max_bar_tr"]) for x in seed_invariants]
+
+    tol_kf = _std_tol(kf_vals)
+    tol_km = _std_tol(km_vals)
+    tol_pull = _std_tol(pull_vals)
+    tol_wick = _std_tol(wick_vals)
+    tol_tr = _tr_tol(tr_vals)
+
+    env: dict[str, Any] = {
+        "active": True,
+        "n_seeds": m,
+        "min_seeds_required": 3,
+        "bounds": {
+            "kf_t": {
+                "operator": ">=",
+                "seed_min": round(min(kf_vals), 6),
+                "seed_max": round(max(kf_vals), 6),
+                "tolerance": round(tol_kf, 6),
+                "bound": round(min(kf_vals) - tol_kf, 6),
+            },
+            "km_t": {
+                "operator": ">=",
+                "seed_min": round(min(km_vals), 6),
+                "seed_max": round(max(km_vals), 6),
+                "tolerance": round(tol_km, 6),
+                "bound": round(min(km_vals) - tol_km, 6),
+            },
+            "pull_min_kf": {
+                "operator": "<=",
+                "seed_min": round(min(pull_vals), 6),
+                "seed_max": round(max(pull_vals), 6),
+                "tolerance": round(tol_pull, 6),
+                "bound": round(max(pull_vals) + tol_pull, 6),
+            },
+            "min_wick_s": {
+                "operator": ">=",
+                "seed_min": round(min(wick_vals), 6),
+                "seed_max": round(max(wick_vals), 6),
+                "tolerance": round(tol_wick, 6),
+                "bound": round(min(wick_vals) - tol_wick, 6),
+            },
+            "max_bar_tr": {
+                "operator": "<=",
+                "seed_min": round(min(tr_vals), 6),
+                "seed_max": round(max(tr_vals), 6),
+                "tolerance": round(tol_tr, 6),
+                "bound": round(max(tr_vals) + tol_tr, 6),
+            },
+        },
+        "all_seeds_100pct_passed": True,
+    }
+
+    # Unconditional hard assertion: 100% of golden seeds MUST pass their own adaptive envelope
+    for idx_s, inv in enumerate(seed_invariants):
+        assert check_phase_envelope_pass(inv, env), (
+            f"Golden seed #{idx_s} failed its own adaptive phase envelope! inv={inv} env={env}"
+        )
+    return env
+
+
+def compute_positive_fsm_and_combined_distances(
+    d_traj_mat: np.ndarray,
+    d_wide_mat: np.ndarray,
+    F_X: np.ndarray | None,
+    F_A: np.ndarray | None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Compute positive-only masked FSM distance & trajectory-dominant combined `D_final`.
+
+    Rules (eliminating `-1 == -1` negative-state freeloading & weak-anchor quota hijacking):
+    - For each anchor `k`, only dimensions with `F_A[k, j] > 0` are active positive structural locks.
+      Negative (`-1.0 / -0.5`) and zero (`0.0`) anchor dimensions are masked out and NEVER reward
+      negative-vs-negative co-morbidity matching.
+    - On an active positive lock (`a > 0`), candidate `x <= 0` gets standard `1.0` penalty;
+      `x == a` gets `0.0` (exact G2 self-recall).
+    - If anchor `k` has `>= 1` positive FSM dimension:
+        `D_final(i, k) = 0.65 * D_traj(i, k) + 0.20 * D_wide(i, k) + 0.15 * D_fsm(i, k)`
+    - If anchor `k` has ZERO positive FSM dimensions (e.g. `[0, 0, -1, -1]` or no mounted FSM):
+        `D_fsm` dilution is automatically disabled ->
+        `D_final(i, k) = (65/85) * D_traj(i, k) + (20/85) * D_wide(i, k)` (`~0.765 / ~0.235`).
+    """
+    dt = np.asarray(d_traj_mat, dtype=np.float64)
+    dw = np.asarray(d_wide_mat, dtype=np.float64)
+    if dt.ndim != 2 or dw.shape != dt.shape:
+        raise ValueError(f"Shape mismatch: d_traj_mat={dt.shape} vs d_wide_mat={dw.shape}")
+    n_c, k_anc = dt.shape
+    d_fsm_mat = np.zeros((n_c, k_anc), dtype=np.float64)
+    d_final_mat = np.empty((n_c, k_anc), dtype=np.float64)
+    anchor_has_pos = np.zeros(k_anc, dtype=bool)
+
+    has_fsm_arrays = (
+        F_X is not None
+        and F_A is not None
+        and np.asarray(F_X).size > 0
+        and np.asarray(F_A).size > 0
+        and np.asarray(F_A).shape[1] > 0
+    )
+    fx_arr = np.asarray(F_X, dtype=np.float64).reshape(n_c, -1) if has_fsm_arrays else None
+    fa_arr = np.asarray(F_A, dtype=np.float64).reshape(k_anc, -1) if has_fsm_arrays else None
+
+    for k in range(k_anc):
+        if fx_arr is not None and fa_arr is not None:
+            pos_mask = fa_arr[k] > 1e-9
+        else:
+            pos_mask = np.zeros(0, dtype=bool)
+
+        if pos_mask.size > 0 and bool(np.any(pos_mask)):
+            anchor_has_pos[k] = True
+            a_pos = fa_arr[k, pos_mask]  # type: ignore[index]  # (P,)
+            x_pos = np.maximum(fx_arr[:, pos_mask], 0.0)  # type: ignore[index]  # (N, P)
+            denom = np.maximum(a_pos[None, :], x_pos)
+            dim_cost = np.clip(np.abs(a_pos[None, :] - x_pos) / np.maximum(denom, 1e-12), 0.0, 1.0)
+            d_fs_k = np.mean(dim_cost, axis=1)
+            d_fsm_mat[:, k] = d_fs_k
+            d_final_mat[:, k] = (
+                TRAJ_DOMINANT_W_TRAJ * dt[:, k]
+                + TRAJ_DOMINANT_W_WIDE * dw[:, k]
+                + TRAJ_DOMINANT_W_FSM * d_fs_k
+            )
+        else:
+            anchor_has_pos[k] = False
+            d_fsm_mat[:, k] = 0.0
+            d_final_mat[:, k] = TRAJ_NO_FSM_W_TRAJ * dt[:, k] + TRAJ_NO_FSM_W_WIDE * dw[:, k]
+
+    return d_final_mat, d_fsm_mat, anchor_has_pos

@@ -42,6 +42,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -743,7 +744,7 @@ class TestSopV31Evolution(unittest.TestCase):
 
         # Scarcity Gate Case B: >= 15 candidates exist, but extreme OOD seed pushes rank-15 D_final > 0.38
         ood_x18 = np.array([5.5, 5.0, 5.5, 1.5, 5.8, 5.5] + [5.5] * 6 + [5.5, 5.5, 0.0, 0.0, 5.8, 1.0], dtype=np.float64)
-        ood_t32 = np.tile(np.array([-7.5, 7.5, -7.5, 7.5, -7.5, 7.5, -7.5, 7.5], dtype=np.float64), 4)
+        ood_t32 = np.tile(np.array([-7.5, 7.5, -7.5, 7.5, -7.5, 7.5, -7.5, 7.5, -7.5, 7.5, -7.5, 7.5], dtype=np.float64), 7)
         res_ood = scan_stage1_twins(
             base_table,
             seed_features_18=ood_x18,
@@ -772,7 +773,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 contract_id="mt4:XAUUSD",
                 timeframe="30m",
                 cache=_make_cache(
-                    n=700,
+                    n=1300,
                     symbol="XAUUSD",
                     timeframe="30m",
                     start_ts=_utc_epoch(2023, 3, 1),
@@ -922,7 +923,7 @@ class TestSopV31Evolution(unittest.TestCase):
             t_mir = compute_process_trajectory_32d(cache_mir, t_star, -1, ladder)
             t_scl = compute_process_trajectory_32d(cache_scl, t_star, 1, ladder)
 
-            self.assertEqual(t_base.shape, (32,))
+            self.assertEqual(t_base.shape, (84,))
             self.assertEqual(float(np.max(np.abs(t_base - t_mut))), 0.0, f"Causality leak for ladder {ladder}")
             self.assertLess(float(np.max(np.abs(t_base - t_mir))), 1e-10, f"Mirror asymmetry for ladder {ladder}")
             self.assertLess(float(np.max(np.abs(t_base - t_scl))), 1e-10, f"Scale drift for ladder {ladder}")
@@ -1707,7 +1708,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 allow_low_seed_coverage=True,
             )
             self.assertEqual(s1["scan_status"], "GOLDEN_ANCHOR_FROZEN_SPACE")
-            self.assertEqual(s1["funnel"]["feature_weight_mode"], "uniform_frozen_anti_overfit")
+            self.assertEqual(s1["funnel"]["feature_weight_mode"], "trajectory_dominant_kma84_pos_fsm")
             self.assertTrue(Path(s1["queue_path"]).is_file())
             self.assertIsNotNone(s1["noise_queue_path"])
             self.assertTrue(Path(s1["noise_queue_path"]).is_file())
@@ -2441,12 +2442,12 @@ class TestSopV31Evolution(unittest.TestCase):
             market="domestic", source_kind="futures_contracts",
             symbol="SHFE.ni", contract_id="SHFE.ni2305", timeframe="60m", cache=cache_b,
         )
-        tw_a, _, _, _, _, _ = _scan_single_fms(
+        tw_a, *_ = _scan_single_fms(
             [ent_a], seed_x18=seed_x18_probe, seed_t32=seed_t32_probe, target_fms=(10, 20, 35),
             seed_sgn=1, window_mode="full_9y", top_pre_k=500, top_out_k=240, elastic_top_k=240,
             non_overlap_bars=1, scan_both_directions=False, min_warmup_bars=40,
         )
-        tw_b, _, _, _, _, _ = _scan_single_fms(
+        tw_b, *_ = _scan_single_fms(
             [ent_b], seed_x18=seed_x18_probe, seed_t32=seed_t32_probe, target_fms=(10, 20, 35),
             seed_sgn=1, window_mode="full_9y", top_pre_k=500, top_out_k=240, elastic_top_k=240,
             non_overlap_bars=1, scan_both_directions=False, min_warmup_bars=40,
@@ -2546,8 +2547,8 @@ class TestSopV31Evolution(unittest.TestCase):
                 anchor_seeds=[anc_ramp, anc_hook],
             )
             fn_meta = s1_het["funnel"]
-            self.assertEqual(fn_meta["feature_weight_mode"], "uniform_frozen_anti_overfit")
-            self.assertEqual(fn_meta["multi_anchor_aggregation"], "min_nearest_anchor_uniform_blocks_quota_rr")
+            self.assertEqual(fn_meta["feature_weight_mode"], "trajectory_dominant_kma84_pos_fsm")
+            self.assertEqual(fn_meta["multi_anchor_aggregation"], "min_nearest_anchor_traj_dominant_pos_fsm_quota_rr")
             self.assertEqual(fn_meta["quantile_ranking_mode"], "strictly_causal_expanding_prefix")
             self.assertEqual(int(fn_meta["min_samples_for_learned_weights"]), 30)
             # Both ramp AND hookback signals must survive (no centroid H-Sign1/2 wipeout) and pick nearest anchor!
@@ -3715,6 +3716,236 @@ class TestSopV31Evolution(unittest.TestCase):
             symbol="SHFE.rb", timeframe="30m", tf_seconds=1800, tick=1.0,
         )
         self.assertEqual(float(_eval_fsm_slow_ma_spine(c_flat, [(t_star, 1)], (10, 20, 35))[0]), 0.0)
+
+    # ------------------------------------------------------------------
+    # K-MA 84D (7x12) adversarial tests
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _kma_cache_from_abs(o, h, l, c, *, symbol="SHFE.rb", tf="30m"):
+        n = len(c)
+        ots = _utc_epoch(2023, 2, 1) + np.arange(n, dtype=np.int64) * 1800
+        return SeriesFeatureCache.from_arrays(
+            open_ts=ots, close_ts=ots + 1800, open_p=o, high_p=h, low_p=l, close_p=c,
+            symbol=symbol, timeframe=tf, tf_seconds=1800, tick=0.01,
+        )
+
+    @staticmethod
+    def _kma_ohlc_from_close(c, pad=0.4):
+        o = np.concatenate([[c[0]], c[:-1]])
+        return o, np.maximum(o, c) + pad, np.minimum(o, c) - pad, c
+
+    def test_k_ma_84d_causality_mirror_and_scale_invariance(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import (
+            compute_process_trajectory_84d,
+            compute_process_trajectory_84d_batch,
+            resolve_dual_scale_trajectory_indices,
+        )
+
+        base = _make_cache(n=360, symbol="SHFE.rb", timeframe="30m", start_ts=_utc_epoch(2023, 1, 1),
+                           drift=2.0, amp=16.0, noise_std=3.5, seed=8484)
+        t_star = 250
+        o0, h0, l0, c0 = base.c0 + base.o_rel, base.c0 + base.h_rel, base.c0 + base.l_rel, base.c0 + base.c_rel
+
+        def _mk(o, h, l, c):
+            return SeriesFeatureCache.from_arrays(
+                open_ts=base.open_ts, close_ts=base.close_ts, open_p=o, high_p=h, low_p=l, close_p=c,
+                symbol=base.symbol, timeframe=base.timeframe, tf_seconds=base.tf_seconds, tick=base.tick,
+            )
+
+        om, hm, lm, cm = o0.copy(), h0.copy(), l0.copy(), c0.copy()
+        om[t_star + 1:] += 5000.0
+        hm[t_star + 1:] += 9000.0
+        lm[t_star + 1:] -= 3000.0
+        cm[t_star + 1:] += 4000.0
+        cache_mut = _mk(om, hm, lm, cm)
+        K = 60000.0
+        cache_mir = _mk(K - o0, K - l0, K - h0, K - c0)
+        alpha = 3.3
+        cache_scl = _mk(alpha * o0, alpha * h0, alpha * l0, alpha * c0)
+
+        for ladder in STANDARD_FMS_LADDERS:
+            idx = resolve_dual_scale_trajectory_indices(t_star, ladder)
+            self.assertEqual(len(idx), 12)
+            self.assertTrue(bool(np.all(np.diff(idx) >= 0)))
+            self.assertEqual(int(idx[-1]), t_star)
+            for sgn in (1, -1):
+                t_o = compute_process_trajectory_84d(base, t_star, sgn, ladder)
+                self.assertEqual(t_o.shape, (84,))
+                t_m = compute_process_trajectory_84d(cache_mut, t_star, sgn, ladder)
+                t_r = compute_process_trajectory_84d(cache_mir, t_star, -sgn, ladder)
+                t_s = compute_process_trajectory_84d(cache_scl, t_star, sgn, ladder)
+                self.assertEqual(float(np.max(np.abs(t_o - t_m))), 0.0, f"causality {ladder} {sgn}")
+                self.assertLess(float(np.max(np.abs(t_o - t_r))), 1e-12, f"mirror {ladder} {sgn}")
+                self.assertLess(float(np.max(np.abs(t_o - t_s))), 1e-12, f"scale {ladder} {sgn}")
+                # Ch2 (interval-min wick channel) checked explicitly
+                self.assertLess(float(np.max(np.abs(t_o.reshape(7, 12)[2] - t_r.reshape(7, 12)[2]))), 1e-12)
+                bt = compute_process_trajectory_84d_batch(base, [t_star, t_star - 7], [sgn, sgn], ladder)
+                self.assertLess(float(np.max(np.abs(bt[0] - t_o))), 1e-13)
+                self.assertLess(
+                    float(np.max(np.abs(bt[1] - compute_process_trajectory_84d(base, t_star - 7, sgn, ladder)))), 1e-13
+                )
+
+    def test_interval_wick_pierce_never_slips_between_sample_points(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import (
+            compute_phase_invariants,
+            compute_process_trajectory_84d,
+            resolve_dual_scale_trajectory_indices,
+        )
+
+        fms = (10, 20, 35)
+        n, t_star = 200, 180
+        x = np.arange(n, dtype=np.float64)
+        c = 1000.0 + 2.0 * x + 3.0 * np.sin(x / 5.0)
+        o, h, l, c = self._kma_ohlc_from_close(c)
+        cache_a = self._kma_cache_from_abs(o, h, l, c)
+
+        idx = set(resolve_dual_scale_trajectory_indices(t_star, fms).tolist())
+        u = next(k for k in range(t_star - 10, t_star - 8) if k not in idx)  # a non-sampled bar inside (k_{j-1}, k_j]
+        self.assertNotIn(u, idx)
+
+        l2 = l.copy()
+        for _ in range(60):  # fixed point: pierce depth is measured in final ATR14[t*] units
+            cache_tmp = self._kma_cache_from_abs(o, h, l2, c)
+            ms = cache_tmp.get_sma(fms[2])
+            atr = float(cache_tmp.atr14[t_star])
+            l2[u] = cache_tmp.c0 + ms[u] - 0.8 * atr
+        cache_b = self._kma_cache_from_abs(o, h, l2, c)
+
+        ta = compute_process_trajectory_84d(cache_a, t_star, 1, fms).reshape(7, 12)
+        tb = compute_process_trajectory_84d(cache_b, t_star, 1, fms).reshape(7, 12)
+        self.assertGreater(float(np.min(ta[2, 4:])), 1.0)
+        self.assertLess(float(np.min(tb[2, 4:])), -0.5, "wick pierce between sample points must be captured by Ch2")
+        # point-sampled low at every sample bar is unchanged -> only interval-min could see it
+        for k in sorted(idx):
+            self.assertEqual(float(l2[k]), float(l[k]))
+        inv_a = compute_phase_invariants(cache_a, t_star, 1, fms)
+        inv_b = compute_phase_invariants(cache_b, t_star, 1, fms)
+        self.assertGreater(inv_a["min_wick_s"], 0.0)
+        self.assertLess(inv_b["min_wick_s"], inv_a["min_wick_s"] - 0.5)
+        self.assertGreater(
+            process_trajectory_distance(ta.reshape(84), tb.reshape(84)),
+            process_trajectory_distance(ta.reshape(84), ta.reshape(84) + 1e-6),
+        )
+
+    def test_single_monster_spike_plus_flat_chop_penalized_vs_staircase_pullback(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import (
+            build_seed_phase_envelope,
+            check_phase_envelope_pass,
+            compute_phase_invariants,
+            compute_process_trajectory_84d,
+        )
+
+        fms = (10, 20, 35)
+        n, t_star = 200, 190
+
+        def _staircase(seed: int, scale: float) -> SeriesFeatureCache:
+            rng = np.random.default_rng(seed)
+            c = np.full(n, 1000.0)
+            px = 1000.0
+            for i in range(1, n):
+                if i < 120:
+                    px += rng.normal(0.0, 0.15)
+                elif i < 160:
+                    px += 1.2 if (i // 4) % 2 == 0 else 0.1  # staircase push
+                elif i < 182:
+                    px -= 1.4 * np.cos(np.pi * (i - 160) / 44.0)  # rounded pullback into the pocket
+                else:
+                    px += 2.2  # reclaim above fast/mid at t*
+                c[i] = px + rng.normal(0.0, 0.1)
+            c = scale * c
+            o, h, l, c = self._kma_ohlc_from_close(c, pad=0.5 * scale)
+            return self._kma_cache_from_abs(o, h, l, c)
+
+        def _spike_flat(seed: int) -> SeriesFeatureCache:
+            rng = np.random.default_rng(seed)
+            c = 1000.0 + rng.normal(0.0, 0.15, size=n).cumsum() * 0.2
+            c[: t_star - 22] -= 0.0
+            c[t_star - 22:] = c[t_star - 23] + 8.0 + rng.normal(0.0, 0.1, size=n - (t_star - 22))
+            o, h, l, c = self._kma_ohlc_from_close(c, pad=0.5)
+            h[t_star - 22] = c[t_star - 22] + 0.5
+            return self._kma_cache_from_abs(o, h, l, c)
+
+        seeds = [_staircase(11, 1.0), _staircase(12, 1.0), _staircase(13, 2.5)]
+        twin = _staircase(14, 1.7)
+        monster = _spike_flat(99)
+
+        t_seeds = [compute_process_trajectory_84d(s, t_star, 1, fms) for s in seeds]
+        t_twin = compute_process_trajectory_84d(twin, t_star, 1, fms)
+        t_mon = compute_process_trajectory_84d(monster, t_star, 1, fms)
+        d_twin = min(process_trajectory_distance(t_twin, ts) for ts in t_seeds)
+        d_mon = min(process_trajectory_distance(t_mon, ts) for ts in t_seeds)
+        self.assertLess(d_twin, d_mon, f"twin={d_twin:.3f} monster={d_mon:.3f}")
+        self.assertGreater(d_mon - d_twin, 0.10)
+
+        env = build_seed_phase_envelope([compute_phase_invariants(s, t_star, 1, fms) for s in seeds])
+        self.assertTrue(env["active"])
+        self.assertTrue(env["all_seeds_100pct_passed"])
+        self.assertTrue(check_phase_envelope_pass(compute_phase_invariants(twin, t_star, 1, fms), env))
+        self.assertFalse(
+            check_phase_envelope_pass(compute_phase_invariants(monster, t_star, 1, fms), env),
+            "monster spike + flat chop must be eliminated by the adaptive phase envelope",
+        )
+
+    def test_negative_fsm_values_do_not_pass_g3_or_hijack_anchor_quota(self) -> None:
+        from dataclasses import replace
+
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import FsmZeroActivationError
+        from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import FSM_FEATURE_REGISTRY
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import (
+            compute_positive_fsm_and_combined_distances,
+        )
+
+        # (a) pure distance logic: anchor [0,0,-1,-1] has zero positive support -> D_fsm dilution disabled
+        F_A = np.array([[0.0, 0.0, -1.0, -1.0], [1.0, 0.0, -1.0, -1.0]])
+        F_X = np.array([[0.0, 0.0, -1.0, -1.0], [-1.0, -1.0, -1.0, -1.0]])
+        d_tr = np.full((2, 2), 0.8)
+        d_wd = np.full((2, 2), 0.4)
+        d_final, d_fsm, has_pos = compute_positive_fsm_and_combined_distances(d_tr, d_wd, F_X, F_A)
+        self.assertFalse(bool(has_pos[0]))
+        self.assertTrue(bool(has_pos[1]))
+        w_t, w_w = 65.0 / 85.0, 20.0 / 85.0
+        for i in range(2):
+            self.assertAlmostEqual(float(d_final[i, 0]), w_t * 0.8 + w_w * 0.4, places=12)
+        self.assertGreater(float(d_final[0, 0]), 0.65 * 0.8 + 0.20 * 0.4 + 1e-6)  # no free d_fsm=0 reward
+        self.assertEqual(float(d_fsm[1, 1]), 1.0)  # positive lock vs candidate <= 0 -> standard 1.0 penalty
+        self.assertEqual(float(d_fsm[0, 1]), 1.0)
+
+        # (b) G3: every mounted FSM returns only -1.0 / 0.0 -> blocked (no positive activation)
+        fms = (10, 20, 35)
+        n_tr = 240
+        closes = 3000.0 + np.arange(n_tr, dtype=np.float64) * 3.0
+        opens = closes - 1.5
+        ots = _utc_epoch(2023, 5, 1) + np.arange(n_tr, dtype=np.int64) * 1800
+        c_tr = SeriesFeatureCache.from_arrays(
+            open_ts=ots, close_ts=ots + 1800, open_p=opens, high_p=closes + 2.0, low_p=opens - 2.0,
+            close_p=closes, symbol="SHFE.rb", timeframe="30m", tf_seconds=1800, tick=1.0,
+        )
+        t_tr = 190
+        ids = ["box_ma_comp", "window_queue_pinch_v2"]
+        full = {}
+        for fid, ent in FSM_FEATURE_REGISTRY.items():
+            if ent.aliases and any(a in ids for a in ent.aliases) or fid in ids:
+                full[fid] = ent
+        self.assertGreaterEqual(len(full), 2)
+        patched = {}
+        for k, (fid, ent) in enumerate(full.items()):
+            val = -1.0 if k % 2 == 0 else 0.0
+            patched[fid] = replace(ent, extract_fn=lambda cache, sigs, f, _v=val: np.full(len(sigs), _v))
+        tbl = CompactBarBaseTable.from_entries(
+            [CompactBarEntry(market="domestic", source_kind="futures_contracts", symbol="SHFE.rb",
+                             contract_id="SHFE.rb2310", timeframe="30m", cache=c_tr)]
+        )
+        sample = {"id": "S-G3-NEG", "symbol": "SHFE.rb", "contract_id": "SHFE.rb2310", "timeframe": "30m",
+                  "direction": "long", "entry_time": int(c_tr.open_ts[t_tr])}
+        with tempfile.TemporaryDirectory() as td, mock.patch.dict(FSM_FEATURE_REGISTRY, patched):
+            root = Path(td)
+            with self.assertRaises(FsmZeroActivationError) as ctx:
+                run_stage1_align(
+                    task_id="g3_neg_blk", sample=sample, seed_cache=c_tr, base_table=tbl, fms=fms,
+                    fms_explicit=True, mount_regimes=",".join(sorted(full)),
+                    queues_dir=root / "q", out_dir=root / "o",
+                )
+            self.assertEqual(ctx.exception.exit_code, 2)
 
 
 if __name__ == "__main__":

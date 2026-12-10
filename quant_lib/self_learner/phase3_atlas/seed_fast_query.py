@@ -1157,7 +1157,7 @@ class SeedSelfRecallError(RuntimeError):
 
 
 class FsmZeroActivationError(RuntimeError):
-    """Pre-flight Gate G3 (exit_code=2): mounted FSM matrix non-zero activation rate < 25%."""
+    """Pre-flight Gate G3 (exit_code=2): mounted FSM positive activation below threshold (`mean(val>0) < 25%` or max single `< 50%`)."""
 
     exit_code: int = 2
 
@@ -1167,6 +1167,8 @@ class FsmZeroActivationError(RuntimeError):
         *,
         mounted_fsms: Sequence[str] = (),
         mounted_nonzero_rate: float = 0.0,
+        mounted_positive_rate: float = 0.0,
+        max_single_positive_rate: float = 0.0,
         recommended_fsms: Sequence[str] = (),
         diagnosis_card: Mapping[str, Any] | None = None,
     ) -> None:
@@ -1174,6 +1176,8 @@ class FsmZeroActivationError(RuntimeError):
         self.exit_code = 2
         self.mounted_fsms = list(mounted_fsms)
         self.mounted_nonzero_rate = float(mounted_nonzero_rate)
+        self.mounted_positive_rate = float(mounted_positive_rate)
+        self.max_single_positive_rate = float(max_single_positive_rate)
         self.recommended_fsms = list(recommended_fsms)
         self.diagnosis_card = dict(diagnosis_card) if diagnosis_card is not None else None
 
@@ -1224,6 +1228,7 @@ def _slice_cache_prefix(cache: SeriesFeatureCache, end_n: int) -> SeriesFeatureC
         timeframe=str(cache.timeframe),
         tf_seconds=int(cache.tf_seconds),
         tick=float(cache.tick),
+        tr=(cache.tr[:n_cut] if cache.tr is not None else None),
     )
 
 
@@ -1319,9 +1324,15 @@ def _render_preflight_diagnosis_md(diag: Mapping[str, Any]) -> str:
     fms_list = diag.get("locked_fms") or []
     fms_str = "-".join(str(x) for x in fms_list)
     win_bars = int(diag.get("trajectory_window_bars") or 0)
+    near_bars = int(diag.get("trajectory_near_window_bars") or 0)
     tfs = diag.get("allowed_timeframes")
     tfs_str = ",".join(tfs) if isinstance(tfs, list) else str(tfs)
     mounted = diag.get("mounted_fsms") or []
+    mounted_set = set(str(x) for x in mounted)
+    fsm_mode = str(diag.get("fsm_mount_mode") or "explicit")
+    pos_rate = float(diag.get("mounted_fsm_positive_rate", 0.0)) * 100.0
+    max_single_pos = float(diag.get("mounted_fsm_max_single_positive_rate", 0.0)) * 100.0
+    neg_rate = float(diag.get("mounted_fsm_negative_rate", 0.0)) * 100.0
     gates = diag.get("gates") or {}
     g1 = gates.get("G1_scale_align") or {}
     g2 = gates.get("G2_seed_self_recall") or {}
@@ -1330,19 +1341,23 @@ def _render_preflight_diagnosis_md(diag: Mapping[str, Any]) -> str:
 
     lines = [
         f"=== 《种子广角三层与状态机体检卡》 ({diag.get('channel')} | task={diag.get('task_id')}) ===",
-        f"- 尺标锁定：--fms {fms_str} (explicit={diag.get('fms_explicit')}) | 广角窗口 W={win_bars} 棒 | 扫描周期档：{tfs_str}",
-        f"- 挂载状态机：{mounted if mounted else 'NONE'} | 种子非零激活率：{float(diag.get('mounted_fsm_nonzero_rate', 0.0)) * 100.0:.1f}%",
+        f"- 尺标锁定：--fms {fms_str} (explicit={diag.get('fms_explicit')}) | 双尺度张量 84D(7x12) 远端 W={win_bars} 棒 / 近端 W_near={near_bars} 棒 | 扫描周期档：{tfs_str}",
+        f"- 挂载状态机（mode={fsm_mode}）：{mounted if mounted else 'NONE'} | 正向激活率(>0)：{pos_rate:.1f}% (单机最高 {max_single_pos:.1f}% | 负向触发率 {neg_rate:.1f}%)",
         f"- 四锁状态：G1={g1.get('status')} | G2={g2.get('status')} | G3={g3.get('status')} | G4={g4.get('status', 'N/A')}",
         "",
-        "[1] 黄金种子广角三层特征与手绘跨度核对（100% 因果 <= t*，零盈亏）：",
-        "| 种子ID | 品种周期 | 方向 | 手绘核心MA | 手绘跨度/W | 快线速(起/谷/现) | 快中距(起/谷/现) | 中慢廊(起/峰/现) | 慢线脊梁速(起/中/现/均) | 自召回距 |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "[1] 黄金种子 7 通道 K-MA 双尺度特征与手绘跨度核对（100% 因果 <= t*，零盈亏）：",
+        "| 种子ID | 品种周期 | 方向 | 手绘核心MA | 手绘跨度/W | t* K距快/中 | 回调K探快/中深 | 影线距慢垫 | 近端最大TR | 快线速(起/谷/现) | 快中距(起/谷/现) | 中慢廊(起/峰/现) | 慢线脊梁速(起/中/现/均) | 自召回距 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for s in diag.get("seeds") or []:
         g = s.get("wide_3layer_summary") or {}
         ma_str = ",".join(str(x) for x in (s.get("hand_ma_periods_core") or [])) or "无手绘MA"
         span_v = s.get("hand_span_bars")
         span_str = f"{span_v}/{win_bars}" if span_v is not None else f"-/{win_bars}"
+        kfm_now = f"{g.get('k_to_fast_now', 0.0):+.2f}/{g.get('k_to_mid_now', 0.0):+.2f}"
+        pull_km = f"{g.get('pull_min_k_to_fast', 0.0):+.2f}/{g.get('pull_min_k_to_mid', 0.0):+.2f}"
+        wick_pad = f"{g.get('pull_min_wick_to_slow', 0.0):+.2f}"
+        tr_max = f"{g.get('max_bar_tr_atr', 0.0):.2f}" if g.get("max_bar_tr_atr") is not None else "-"
         fv = f"{g.get('fast_vel_start', 0.0):+.2f}/{g.get('fast_vel_min', 0.0):+.2f}/{g.get('fast_vel_now', 0.0):+.2f}"
         fg = f"{g.get('fm_gap_start', 0.0):+.2f}/{g.get('fm_gap_min', 0.0):+.2f}/{g.get('fm_gap_now', 0.0):+.2f}"
         ms = f"{g.get('ms_corridor_start', 0.0):+.2f}/{g.get('ms_corridor_max', 0.0):+.2f}/{g.get('ms_corridor_now', 0.0):+.2f}"
@@ -1352,28 +1367,55 @@ def _render_preflight_diagnosis_md(diag: Mapping[str, Any]) -> str:
         )
         lines.append(
             f"| {s.get('anchor_id')} | {s.get('symbol')} {s.get('timeframe')} | {s.get('direction')} | "
-            f"{ma_str} | {span_str} | {fv} | {fg} | {ms} | {sp} | {float(s.get('self_recall_d_final', 0.0)):.6f} |"
+            f"{ma_str} | {span_str} | {kfm_now} | {pull_km} | {wick_pad} | {tr_max} | "
+            f"{fv} | {fg} | {ms} | {sp} | {float(s.get('self_recall_d_final', 0.0)):.6f} |"
+        )
+
+    env = diag.get("seed_phase_envelope") or {}
+    lines.append("")
+    if bool(env.get("active", False)):
+        b = env.get("bounds") or {}
+        lines.extend(
+            [
+                f"[1.5] 零魔数黄金样本簇相位包络锁（M={env.get('n_seeds')} 种子自动导出，种子100%通过={env.get('all_seeds_100pct_passed')}）：",
+                f"  - (1a) t* K距快线下界 kf_t >= {b.get('kf_t', {}).get('bound', 0.0):+.3f} (种子区间 [{b.get('kf_t', {}).get('seed_min', 0.0):+.3f}, {b.get('kf_t', {}).get('seed_max', 0.0):+.3f}], 容差 {b.get('kf_t', {}).get('tolerance', 0.0):.3f})",
+                f"  - (1b) t* K距中线下界 km_t >= {b.get('km_t', {}).get('bound', 0.0):+.3f} (种子区间 [{b.get('km_t', {}).get('seed_min', 0.0):+.3f}, {b.get('km_t', {}).get('seed_max', 0.0):+.3f}], 容差 {b.get('km_t', {}).get('tolerance', 0.0):.3f})",
+                f"  - (2)  近端回踩进袋上界 pull_min_kf <= {b.get('pull_min_kf', {}).get('bound', 0.0):+.3f} (种子区间 [{b.get('pull_min_kf', {}).get('seed_min', 0.0):+.3f}, {b.get('pull_min_kf', {}).get('seed_max', 0.0):+.3f}], 容差 {b.get('pull_min_kf', {}).get('tolerance', 0.0):.3f})",
+                f"  - (3)  近端慢线影线净空下界 min_wick_s >= {b.get('min_wick_s', {}).get('bound', 0.0):+.3f} (种子区间 [{b.get('min_wick_s', {}).get('seed_min', 0.0):+.3f}, {b.get('min_wick_s', {}).get('seed_max', 0.0):+.3f}], 容差 {b.get('min_wick_s', {}).get('tolerance', 0.0):.3f})",
+                f"  - (4)  近端反异常巨针上界 max_bar_tr <= {b.get('max_bar_tr', {}).get('bound', 0.0):.3f} (种子区间 [{b.get('max_bar_tr', {}).get('seed_min', 0.0):+.3f}, {b.get('max_bar_tr', {}).get('seed_max', 0.0):+.3f}], 容差 {b.get('max_bar_tr', {}).get('tolerance', 0.0):.3f})",
+            ]
+        )
+    else:
+        lines.append(
+            f"[1.5] 黄金样本簇相位包络锁：未启用（当前锚点数 M={env.get('n_seeds', len(diag.get('seeds') or []))} < 3，仅按距离排序）。"
         )
 
     lines.extend(
         [
             "",
-            "[2] 全量冻结状态机（FSM_01~FSM_12）在黄金种子 t* 处纯形态激活体检：",
-            "| 状态机ID | 编号 | 中文名 | 激活占比 | 推荐(>=50%) | 逐种子取值 |",
-            "|---|---|---|---|---|---|",
+            "[2] 全量冻结状态机（FSM_01~FSM_12）在黄金种子 t* 处正向/负向激活体检：",
+            "| 状态机ID | 编号 | 中文名 | 正向激活(>0) | 负向触发(<0) | 均值 | 推荐(>=50%) | 已挂载 | 逐种子取值 |",
+            "|---|---|---|---|---|---|---|---|---|",
         ]
     )
     for row in diag.get("all_fsms_probe") or []:
         vals_str = ", ".join(f"{k}:{v:+.1f}" for k, v in (row.get("values_by_seed") or {}).items())
         rec_s = "YES" if row.get("recommended_ge_50pct") else "-"
+        mnt_s = "MOUNT" if str(row.get("fsm_id")) in mounted_set else "-"
+        pos_c = int(row.get("positive_count", 0))
+        neg_c = int(row.get("negative_count", 0))
+        tot_s = int(row.get("total_seeds", 0))
+        pos_r = float(row.get("positive_rate", 0.0)) * 100.0
+        neg_r = float(row.get("negative_rate", 0.0)) * 100.0
+        mean_v = float(row.get("mean_value", 0.0))
         lines.append(
             f"| {row.get('fsm_id')} | {row.get('fsm_code')} | {row.get('cn_name')} | "
-            f"{row.get('nonzero_count')}/{row.get('total_seeds')} ({float(row.get('nonzero_rate', 0.0)) * 100.0:.0f}%) | "
-            f"{rec_s} | {vals_str} |"
+            f"{pos_c}/{tot_s} ({pos_r:.0f}%) | {neg_c}/{tot_s} ({neg_r:.0f}%) | {mean_v:+.2f} | "
+            f"{rec_s} | {mnt_s} | {vals_str} |"
         )
 
     rec_list = diag.get("recommended_fsms") or []
-    lines.append(f"- 高激活冻结状态机建议清单（>=50%）：{rec_list if rec_list else '无'}")
+    lines.append(f"- 正向高激活冻结状态机建议清单（pos_rate>=50%）：{rec_list if rec_list else '无'}")
     if g4 and g4.get("status") not in (None, "N/A"):
         lines.append(
             f"- G4 老策略种子覆盖率：{g4.get('strategy_id')} 命中 {g4.get('seed_hit_count')}/{g4.get('total_seeds')} "
@@ -1424,8 +1466,11 @@ def run_preflight_gates(
     all_timeframes: bool = False,
     strategy_adapter: Any | None = None,
     allow_low_seed_coverage: bool = False,
+    fsm_mount_mode: str = "explicit",
+    seed_phase_envelope: Mapping[str, Any] | None = None,
+    all_fsms_probe_precomputed: tuple[list[dict[str, Any]], dict[str, list[float]]] | None = None,
 ) -> dict[str, Any]:
-    """Execute SOP v3.2 Code-Level Pre-flight Hard Locks G1~G4 and emit 《种子广角三层与状态机体检卡》.
+    """Execute SOP v3.3+ Code-Level Pre-flight Hard Locks G1~G4 and emit 《种子广角三层与状态机体检卡》.
 
     100% strictly causal (`<= t*`) and physically ZERO PnL.
     Raises `ScaleMismatchError` (G1), `SeedSelfRecallError` (G2), `FsmZeroActivationError` (G3),
@@ -1434,22 +1479,33 @@ def run_preflight_gates(
     from .strategy_native_distiller import (
         FSM_FEATURE_REGISTRY,
         _compute_causal_quantile_wide_distances,
+        probe_all_fsms_on_anchors,
     )
     from .wide_context_features import (
+        build_seed_phase_envelope,
+        check_phase_envelope_pass,
+        compute_phase_invariants,
+        compute_positive_fsm_and_combined_distances,
         process_trajectory_distance,
+        resolve_near_trajectory_window_bars,
         resolve_trajectory_window_bars,
     )
 
     fms_t = (int(locked_fms[0]), int(locked_fms[1]), int(locked_fms[2]))
     win_bars = int(resolve_trajectory_window_bars(fms_t))
+    near_bars = int(resolve_near_trajectory_window_bars(fms_t))
     mounted_list = [str(fid) for fid in mounted_fsms if str(fid) in FSM_FEATURE_REGISTRY]
     k_seeds = len(anchors)
     if k_seeds == 0:
         raise ValueError("run_preflight_gates requires at least 1 golden anchor.")
 
-    # Extract hand MA annotations & wide-angle 3-layer summaries per seed
+    # Extract hand MA annotations, 7-channel K-MA dual-scale summaries & phase invariants per seed
     seed_rows: list[dict[str, Any]] = []
     hand_ma_summary: list[dict[str, Any]] = []
+    anchor_trajs_84: list[np.ndarray] = []
+    seed_invs_for_env: list[dict[str, float]] = []
+    all_have_full_invs = True
+
     for ga in anchors:
         aid = str(ga.get("anchor_id") or "seed")
         doc = ga.get("doc") or {}
@@ -1459,24 +1515,55 @@ def run_preflight_gates(
         is_mt4 = bool(ga.get("is_mt4", False))
         hand_info = extract_sample_hand_ma_periods(doc, sc_hand, is_mt4=is_mt4)
         x18 = np.asarray(ga["features_18"], dtype=np.float64).reshape(18)
-        t32 = np.asarray(ga["trajectory_32"], dtype=np.float64).reshape(32)
-        mat = t32.reshape(4, 8)
+        raw_t = ga.get("trajectory_84") if ga.get("trajectory_84") is not None else ga.get("trajectory_32")
+        t84 = np.asarray(raw_t, dtype=np.float64).reshape(84)
+        anchor_trajs_84.append(t84)
+        mat = t84.reshape(7, 12)
+
+        pinv_raw = ga.get("phase_invariants")
+        if isinstance(pinv_raw, Mapping) and all(
+            k in pinv_raw for k in ("kf_t", "km_t", "pull_min_kf", "min_wick_s", "max_bar_tr")
+        ):
+            pinv = {str(k): float(v) for k, v in pinv_raw.items()}
+            if "pull_min_km" not in pinv:
+                pinv["pull_min_km"] = float(np.min(mat[1, 4:11]))
+            seed_invs_for_env.append(pinv)
+        elif sc_hand is not None and 0 <= a_idx_hand < sc_hand.n:
+            pinv = compute_phase_invariants(sc_hand, a_idx_hand, int(ga.get("sgn", 1)), fms_t)
+            seed_invs_for_env.append(pinv)
+        else:
+            all_have_full_invs = False
+            pinv = {
+                "kf_t": float(mat[0, 11]),
+                "km_t": float(mat[1, 11]),
+                "pull_min_kf": float(np.min(mat[0, 4:11])),
+                "pull_min_km": float(np.min(mat[1, 4:11])),
+                "min_wick_s": float(np.min(mat[2, 4:12])),
+                "max_bar_tr": None,  # type: ignore[dict-item]
+            }
+
         wide_3layer = {
-            "fast_vel_start": round(float(mat[0, 0]), 4),
-            "fast_vel_min": round(float(np.min(mat[0])), 4),
-            "fast_vel_prev": round(float(mat[0, 6]), 4),
-            "fast_vel_now": round(float(mat[0, 7]), 4),
-            "fm_gap_start": round(float(mat[1, 0]), 4),
-            "fm_gap_min": round(float(np.min(mat[1])), 4),
-            "fm_gap_now": round(float(mat[1, 7]), 4),
-            "ms_corridor_start": round(float(mat[2, 0]), 4),
-            "ms_corridor_max": round(float(np.max(mat[2])), 4),
-            "ms_corridor_now": round(float(mat[2, 7]), 4),
-            "slow_spine_start": round(float(mat[3, 0]), 4),
-            "slow_spine_mid": round(float(mat[3, 3]), 4),
-            "slow_spine_now": round(float(mat[3, 7]), 4),
-            "slow_spine_min": round(float(np.min(mat[3])), 4),
-            "slow_spine_mean": round(float(np.mean(mat[3])), 4),
+            "k_to_fast_now": round(float(pinv["kf_t"]), 4),
+            "k_to_mid_now": round(float(pinv["km_t"]), 4),
+            "pull_min_k_to_fast": round(float(pinv["pull_min_kf"]), 4),
+            "pull_min_k_to_mid": round(float(pinv["pull_min_km"]), 4),
+            "pull_min_wick_to_slow": round(float(pinv["min_wick_s"]), 4),
+            "max_bar_tr_atr": (round(float(pinv["max_bar_tr"]), 4) if pinv.get("max_bar_tr") is not None else None),
+            "fast_vel_start": round(float(mat[3, 0]), 4),
+            "fast_vel_min": round(float(np.min(mat[3])), 4),
+            "fast_vel_prev": round(float(mat[3, 10]), 4),
+            "fast_vel_now": round(float(mat[3, 11]), 4),
+            "fm_gap_start": round(float(mat[4, 0]), 4),
+            "fm_gap_min": round(float(np.min(mat[4])), 4),
+            "fm_gap_now": round(float(mat[4, 11]), 4),
+            "ms_corridor_start": round(float(mat[5, 0]), 4),
+            "ms_corridor_max": round(float(np.max(mat[5])), 4),
+            "ms_corridor_now": round(float(mat[5, 11]), 4),
+            "slow_spine_start": round(float(mat[6, 0]), 4),
+            "slow_spine_mid": round(float(mat[6, 4]), 4),
+            "slow_spine_now": round(float(mat[6, 11]), 4),
+            "slow_spine_min": round(float(np.min(mat[6])), 4),
+            "slow_spine_mean": round(float(np.mean(mat[6])), 4),
             "f1_slope_now": round(float(x18[0]), 4),
             "f2_curv_now": round(float(x18[1]), 4),
             "f3_fm_gap_now": round(float(x18[2]), 4),
@@ -1515,53 +1602,37 @@ def run_preflight_gates(
             }
         )
 
+    # Resolve / build adaptive Seed Cluster Phase Envelope (asserts 100% golden seeds pass!)
+    if seed_phase_envelope is not None and len(seed_phase_envelope) > 0:
+        resolved_envelope = dict(seed_phase_envelope)
+        if bool(resolved_envelope.get("active", False)) and all_have_full_invs and len(seed_invs_for_env) == k_seeds:
+            for idx_s, inv_s in enumerate(seed_invs_for_env):
+                assert check_phase_envelope_pass(inv_s, resolved_envelope), (
+                    f"Golden seed #{idx_s} failed supplied adaptive phase envelope!"
+                )
+    elif all_have_full_invs and len(seed_invs_for_env) == k_seeds:
+        resolved_envelope = build_seed_phase_envelope(seed_invs_for_env)
+    else:
+        resolved_envelope = build_seed_phase_envelope([])
+
     # Probe ALL registered frozen FSMs on every anchor strictly causally (<= anchor_idx)
-    all_fsms_probe: list[dict[str, Any]] = []
-    probe_matrix_by_fsm: dict[str, list[float]] = {}
-    for fid, f_ent in sorted(FSM_FEATURE_REGISTRY.items(), key=lambda kv: kv[1].fsm_code):
-        vals_by_seed: dict[str, float] = {}
-        val_list: list[float] = []
-        for ga in anchors:
-            aid = str(ga.get("anchor_id") or "seed")
-            sc = ga.get("cache")
-            a_idx = int(ga.get("anchor_idx", 0))
-            a_sgn = int(ga.get("sgn", 1))
-            if sc is not None and 0 <= a_idx < sc.n:
-                sc_causal = _slice_cache_prefix(sc, a_idx + 1)
-                v = float(f_ent.extract_fn(sc_causal, [(a_idx, a_sgn)], fms_t)[0])
-            else:
-                v = 0.0
-            vals_by_seed[aid] = round(v, 4)
-            val_list.append(v)
-        probe_matrix_by_fsm[fid] = val_list
-        nz_cnt = int(sum(1 for x in val_list if abs(x) > 1e-9))
-        nz_rate = float(nz_cnt) / float(max(1, k_seeds))
-        all_fsms_probe.append(
-            {
-                "fsm_id": fid,
-                "fsm_code": str(f_ent.fsm_code),
-                "cn_name": str(f_ent.cn_name),
-                "role": str(f_ent.role),
-                "nonzero_count": nz_cnt,
-                "total_seeds": k_seeds,
-                "nonzero_rate": round(nz_rate, 4),
-                "recommended_ge_50pct": bool(nz_rate >= 0.50 - 1e-12),
-                "values_by_seed": vals_by_seed,
-            }
-        )
+    if all_fsms_probe_precomputed is not None:
+        all_fsms_probe = [dict(r) for r in all_fsms_probe_precomputed[0]]
+        probe_matrix_by_fsm = {k: list(v) for k, v in all_fsms_probe_precomputed[1].items()}
+    else:
+        all_fsms_probe, probe_matrix_by_fsm = probe_all_fsms_on_anchors(anchors, fms_t)
+
+    mounted_set = set(mounted_list)
+    for row in all_fsms_probe:
+        row["auto_selected"] = bool(str(row.get("fsm_id")) in mounted_set)
 
     recommended_fsms = [
         str(r["fsm_id"])
         for r in sorted(
-            (r for r in all_fsms_probe if r["recommended_ge_50pct"]),
-            key=lambda r: (-float(r["nonzero_rate"]), str(r["fsm_code"])),
+            (r for r in all_fsms_probe if r.get("recommended_ge_50pct")),
+            key=lambda r: (-float(r["positive_rate"]), -float(r.get("mean_value", 0.0)), str(r["fsm_code"])),
         )
     ]
-
-    for s_i, row in enumerate(seed_rows):
-        row["mounted_fsm_values"] = {
-            fid: round(float(probe_matrix_by_fsm[fid][s_i]), 4) for fid in mounted_list
-        }
 
     # Pre-assemble base diagnosis card so even gate failures attach full diagnostic telemetry
     if mounted_list:
@@ -1573,23 +1644,43 @@ def run_preflight_gates(
                 for ga in anchors
             ]
         )
+        mounted_pos_rate = float(np.mean(F_A > 1e-9))
+        mounted_neg_rate = float(np.mean(F_A < -1e-9))
         mounted_nz_rate = float(np.mean(np.abs(F_A) > 1e-9))
+        per_fsm_pos_rates = [float(np.mean(F_A[:, j] > 1e-9)) for j in range(F_A.shape[1])]
+        max_single_pos_rate = float(max(per_fsm_pos_rates)) if per_fsm_pos_rates else 0.0
     else:
         F_A = np.zeros((k_seeds, 0), dtype=np.float64)
+        mounted_pos_rate = 0.0
+        mounted_neg_rate = 0.0
         mounted_nz_rate = 0.0
+        max_single_pos_rate = 0.0
+
+    for s_i, row in enumerate(seed_rows):
+        row["mounted_fsm_values"] = {
+            fid: round(float(F_A[s_i, f_j]), 4) for f_j, fid in enumerate(mounted_list)
+        }
 
     diag: dict[str, Any] = {
-        "schema": "sop_v32_seed_preflight_diagnosis_v1",
+        "schema": "sop_v33_seed_preflight_diagnosis_v2",
         "task_id": str(task_id),
         "channel": str(channel),
         "locked_fms": list(fms_t),
         "fms_explicit": bool(fms_explicit),
+        "trajectory_dim": 84,
+        "trajectory_shape": [7, 12],
         "trajectory_window_bars": win_bars,
+        "trajectory_near_window_bars": near_bars,
         "allowed_timeframes": (list(allowed_timeframes) if allowed_timeframes is not None else "ALL"),
         "all_timeframes_flag": bool(all_timeframes),
+        "fsm_mount_mode": str(fsm_mount_mode),
         "mounted_fsms": list(mounted_list),
+        "mounted_fsm_positive_rate": round(mounted_pos_rate, 4),
+        "mounted_fsm_max_single_positive_rate": round(max_single_pos_rate, 4),
+        "mounted_fsm_negative_rate": round(mounted_neg_rate, 4),
         "mounted_fsm_nonzero_rate": round(mounted_nz_rate, 4),
         "recommended_fsms": recommended_fsms,
+        "seed_phase_envelope": resolved_envelope,
         "gates": {},
         "seeds": seed_rows,
         "all_fsms_probe": all_fsms_probe,
@@ -1639,7 +1730,6 @@ def run_preflight_gates(
 
     # ---------------- Gate G2: 100% Seed Self-Recall Hard Assertion ----------------
     A18 = np.vstack([np.asarray(ga["features_18"], dtype=np.float64).reshape(18) for ga in anchors])
-    A32 = [np.asarray(ga["trajectory_32"], dtype=np.float64).reshape(32) for ga in anchors]
     close_ts_A = np.array([int(ga.get("anchor_close_ts") or ga.get("t_star") or (i + 1)) for i, ga in enumerate(anchors)], dtype=np.int64)
     failed_seeds: list[dict[str, Any]] = []
 
@@ -1647,10 +1737,10 @@ def run_preflight_gates(
         for idx_s in range(k_seeds):
             if not np.all(np.isfinite(A18[idx_s])):
                 failed_seeds.append({"anchor_id": seed_rows[idx_s]["anchor_id"], "reason": "non_finite_features_18"})
-    if not all(np.all(np.isfinite(t)) for t in A32):
+    if not all(np.all(np.isfinite(t)) for t in anchor_trajs_84):
         for idx_s in range(k_seeds):
-            if not np.all(np.isfinite(A32[idx_s])):
-                failed_seeds.append({"anchor_id": seed_rows[idx_s]["anchor_id"], "reason": "non_finite_trajectory_32"})
+            if not np.all(np.isfinite(anchor_trajs_84[idx_s])):
+                failed_seeds.append({"anchor_id": seed_rows[idx_s]["anchor_id"], "reason": "non_finite_trajectory_84"})
     if mounted_list and not np.all(np.isfinite(F_A)):
         for idx_s in range(k_seeds):
             if not np.all(np.isfinite(F_A[idx_s])):
@@ -1658,26 +1748,24 @@ def run_preflight_gates(
 
     if not failed_seeds:
         d_wide_self = _compute_causal_quantile_wide_distances(A18, A18, close_ts_A)
-        d_fsm_self = (
-            0.5 * np.mean(np.abs(F_A[:, None, :] - F_A[None, :, :]), axis=2)
-            if mounted_list
-            else np.zeros((k_seeds, k_seeds), dtype=np.float64)
-        )
-        n_blocks = 3.0 if mounted_list else 2.0
+        d_traj_self = np.empty((k_seeds, k_seeds), dtype=np.float64)
         for idx_s in range(k_seeds):
-            min_d = 1e18
             for idx_m in range(k_seeds):
-                d_tr_sm = float(process_trajectory_distance(A32[idx_s], A32[idx_m], allow_elastic_band1=True))
-                d_fin_sm = (d_tr_sm + float(d_wide_self[idx_s, idx_m]) + float(d_fsm_self[idx_s, idx_m])) / n_blocks
-                if d_fin_sm < min_d:
-                    min_d = d_fin_sm
-            seed_rows[idx_s]["self_recall_d_final"] = round(float(min_d), 9)
+                d_traj_self[idx_s, idx_m] = float(
+                    process_trajectory_distance(
+                        anchor_trajs_84[idx_s], anchor_trajs_84[idx_m], allow_elastic_band1=True
+                    )
+                )
+        d_fin_self, _, _ = compute_positive_fsm_and_combined_distances(d_traj_self, d_wide_self, F_A, F_A)
+        for idx_s in range(k_seeds):
+            min_d = float(np.min(d_fin_self[idx_s]))
+            seed_rows[idx_s]["self_recall_d_final"] = round(min_d, 9)
             if not np.isfinite(min_d) or min_d >= 1e-9:
                 failed_seeds.append(
                     {
                         "anchor_id": seed_rows[idx_s]["anchor_id"],
                         "reason": "self_distance_nonzero",
-                        "d_final": float(min_d),
+                        "d_final": min_d,
                     }
                 )
 
@@ -1696,34 +1784,63 @@ def run_preflight_gates(
             diagnosis_card=diag,
         )
 
-    # ---------------- Gate G3: FSM Zero-Activation (0==0) Fuse & Auto-Probe ----------------
+    # ---------------- Gate G3: Positive-Only FSM Activation Fuse (val > 0, rejects -1.0 freeloading) ----------------
     g3_detail: dict[str, Any] = {
         "status": "PASS",
+        "fsm_mount_mode": str(fsm_mount_mode),
         "mounted_fsms": list(mounted_list),
+        "mounted_positive_rate": round(mounted_pos_rate, 4),
+        "mounted_max_single_positive_rate": round(max_single_pos_rate, 4),
+        "mounted_negative_rate": round(mounted_neg_rate, 4),
         "mounted_nonzero_rate": round(mounted_nz_rate, 4),
-        "min_required_rate": 0.25,
+        "min_required_positive_rate": 0.25,
+        "min_required_single_positive_rate": 0.50,
         "allow_zero_fsm": bool(allow_zero_fsm),
         "recommended_fsms": recommended_fsms,
     }
     if len(mounted_list) == 0:
-        g3_detail["status"] = "NO_FSM_MOUNTED"
-    elif (not allow_zero_fsm) and mounted_nz_rate < 0.25 - 1e-12:
-        g3_detail["status"] = "BLOCKED"
-        diag["gates"]["G3_fsm_activation"] = g3_detail
-        diag["terminal_summary_md"] = _render_preflight_diagnosis_md(diag)
-        raise FsmZeroActivationError(
-            f"[G3 FsmZeroActivationError exit_code=2] 当前挂载状态机 {mounted_list} 在 {k_seeds} 个黄金样本上的"
-            f"非零激活率仅 {mounted_nz_rate * 100.0:.1f}% (< 25%)，存在 0==0 空转假匹配风险！"
-            f"在当前种子上高激活 (>=50%) 的冻结状态机建议清单：{recommended_fsms}。"
-            f"请通过 --mount-regimes 指定高激活冻结状态机，或用 --fsm-preset none 仅用 18D+32D（豁免请加 --allow-zero-fsm）。\n"
-            f"{diag['terminal_summary_md']}",
-            mounted_fsms=mounted_list,
-            mounted_nonzero_rate=mounted_nz_rate,
-            recommended_fsms=recommended_fsms,
-            diagnosis_card=diag,
-        )
-    elif allow_zero_fsm and mounted_nz_rate < 0.25 - 1e-12:
-        g3_detail["status"] = "EXEMPTED_ALLOW_ZERO_FSM"
+        if str(fsm_mount_mode) == "auto_positive":
+            if not allow_zero_fsm:
+                g3_detail["status"] = "BLOCKED"
+                diag["gates"]["G3_fsm_activation"] = g3_detail
+                diag["terminal_summary_md"] = _render_preflight_diagnosis_md(diag)
+                raise FsmZeroActivationError(
+                    f"[G3 FsmZeroActivationError exit_code=2] 自动正向挂载模式下，12 个冻结状态机在当前 {k_seeds} 个黄金样本上"
+                    f"均未达到 >= 50% 正向激活率（val > 0），无可用正向结构锁（严禁将 -1.0 负向退化态充当正向特征）。"
+                    f"如确认仅按 84D K-MA 轨迹 + 18D 广角检索，请显式传 --allow-zero-fsm 或 --fsm-preset none。\n"
+                    f"{diag['terminal_summary_md']}",
+                    mounted_fsms=mounted_list,
+                    mounted_nonzero_rate=mounted_nz_rate,
+                    mounted_positive_rate=mounted_pos_rate,
+                    max_single_positive_rate=max_single_pos_rate,
+                    recommended_fsms=recommended_fsms,
+                    diagnosis_card=diag,
+                )
+            g3_detail["status"] = "EXEMPTED_ALLOW_ZERO_FSM"
+        else:
+            g3_detail["status"] = "NO_FSM_MOUNTED"
+    else:
+        g3_failed = (mounted_pos_rate < 0.25 - 1e-12) or (max_single_pos_rate < 0.50 - 1e-12)
+        if (not allow_zero_fsm) and g3_failed:
+            g3_detail["status"] = "BLOCKED"
+            diag["gates"]["G3_fsm_activation"] = g3_detail
+            diag["terminal_summary_md"] = _render_preflight_diagnosis_md(diag)
+            raise FsmZeroActivationError(
+                f"[G3 FsmZeroActivationError exit_code=2] 当前挂载状态机 {mounted_list} 在 {k_seeds} 个黄金样本上的"
+                f"正向激活率(>0)仅 {mounted_pos_rate * 100.0:.1f}% (需 >= 25%)、单机最高正向率仅 {max_single_pos_rate * 100.0:.1f}% (需 >= 50%)，"
+                f"负向触发率(<0)={mounted_neg_rate * 100.0:.1f}%（严禁把 -1.0 护栏/退化态当正向激活！）。"
+                f"当前种子正向高激活 (>=50%) 状态机建议清单：{recommended_fsms}。"
+                f"请改用默认自动正向挂载、通过 --mount-regimes 指定正向状态机，或用 --fsm-preset none（豁免请加 --allow-zero-fsm）。\n"
+                f"{diag['terminal_summary_md']}",
+                mounted_fsms=mounted_list,
+                mounted_nonzero_rate=mounted_nz_rate,
+                mounted_positive_rate=mounted_pos_rate,
+                max_single_positive_rate=max_single_pos_rate,
+                recommended_fsms=recommended_fsms,
+                diagnosis_card=diag,
+            )
+        elif allow_zero_fsm and g3_failed:
+            g3_detail["status"] = "EXEMPTED_ALLOW_ZERO_FSM"
     diag["gates"]["G3_fsm_activation"] = g3_detail
 
     # ---------------- Gate G4: Legacy Strategy Seed Coverage Pre-check (distill-strategy only) ----------------
@@ -2077,7 +2194,7 @@ def render_stage1_alignment_report_md(res: Mapping[str, Any]) -> str:
         f"    - 扫描源：{anchor.get('scan_source', '2023-2024 预聚合纯 K 线底表')} | 会话校验哈希：{str(res.get('alignment_session_hash', ''))[:16]}",
         "",
         "[2] 召回漏斗与几何吻合度（<= 2024-12-31）：",
-        f"    - 状态：{res.get('scan_status')} | 同尺标扫描 {funnel.get('n_same_fms_scanned', 0)} -> 过斜率门 {funnel.get('n_pass_h_sign1_slope', 0)} -> 过曲率门 {funnel.get('n_pass_h_sign2_curv', 0)} -> 去重 {funnel.get('n_after_causal_non_overlap', 0)} -> Top-500 精排 {funnel.get('n_top500_for_traj', 0)} -> 输出 {funnel.get('n_top20_emitted', len(res.get('signals') or []))}",
+        f"    - 状态：{res.get('scan_status')} | 同尺标扫描 {funnel.get('n_same_fms_scanned', 0)} -> 过相位包络 {funnel.get('n_pass_phase_envelope', funnel.get('n_same_fms_scanned', 0))} -> 因果去重 {funnel.get('n_after_causal_non_overlap', 0)} -> 全量84D轨迹评估 {funnel.get('n_evaluated_for_traj', funnel.get('n_after_causal_non_overlap', 0))} -> 输出 {funnel.get('n_top20_emitted', len(res.get('signals') or []))}",
         f"    - 种子 vs Top-10 几何均值核对：{json.dumps(geom, ensure_ascii=False)}",
     ]
     near_dist = res.get("nearest_anchor_distribution") or funnel.get("nearest_anchor_distribution")
@@ -2874,7 +2991,8 @@ def run_mode_c_blind_spot_audit(
     *,
     task_id: str,
     seed_features_18: np.ndarray,
-    seed_trajectory_32: np.ndarray,
+    seed_trajectory_84: np.ndarray | None = None,
+    seed_trajectory_32: np.ndarray | None = None,
     rejected_twins: Sequence[Mapping[str, Any]],
     zpj_feedback: str = "",
     ledger_path: Path | str | None = None,
@@ -2887,21 +3005,24 @@ def run_mode_c_blind_spot_audit(
     )
 
     f_seed = np.asarray(seed_features_18, dtype=np.float64).reshape(-1)
-    t_seed = np.asarray(seed_trajectory_32, dtype=np.float64).reshape(-1)
+    raw_seed_t = seed_trajectory_84 if seed_trajectory_84 is not None else seed_trajectory_32
+    if raw_seed_t is None:
+        raise ValueError("run_mode_c_blind_spot_audit requires seed_trajectory_84 (or legacy seed_trajectory_32).")
+    t_seed = np.asarray(raw_seed_t, dtype=np.float64).reshape(-1)
     seed_deriv = summarize_trajectory_derivatives(t_seed)
 
     rej_f18: list[np.ndarray] = []
-    rej_t32: list[np.ndarray] = []
+    rej_t84: list[np.ndarray] = []
     traj_shape_diffs: list[float] = []
     traj_rhythm_diffs: list[float] = []
     for item in rejected_twins:
         f18 = item.get("features_18")
-        t32 = item.get("trajectory_32")
+        t84 = item.get("trajectory_84") if item.get("trajectory_84") is not None else item.get("trajectory_32")
         if f18 is not None:
             rej_f18.append(np.asarray(f18, dtype=np.float64).reshape(-1))
-        if t32 is not None:
-            arr_t = np.asarray(t32, dtype=np.float64).reshape(-1)
-            rej_t32.append(arr_t)
+        if t84 is not None:
+            arr_t = np.asarray(t84, dtype=np.float64).reshape(-1)
+            rej_t84.append(arr_t)
             comp = process_trajectory_distance(t_seed, arr_t, return_components=True)
             if isinstance(comp, Mapping):
                 traj_shape_diffs.append(float(comp.get("d_shape", 0.0)))
@@ -3009,7 +3130,7 @@ def run_stage1_align(
     anchor_seeds: Sequence[Mapping[str, Any] | str | Path] | None = None,
     fms_explicit: bool | None = None,
     force_fms: bool = False,
-    fsm_preset: str = "core4_plus_native",
+    fsm_preset: str = "auto_positive",
     mount_regimes: Sequence[str] | str | None = None,
     allow_zero_fsm: bool = False,
     all_timeframes: bool = False,
@@ -3019,23 +3140,28 @@ def run_stage1_align(
     out_dir: Path | str | None = None,
     preflight_only: bool = False,
 ) -> dict[str, Any]:
-    """SOP v3.2 Entry 1: Physically Zero-PnL Stage 1 Visual Alignment & Workbench Queue Writer.
+    """SOP v3.3+ Entry 1: Physically Zero-PnL Stage 1 Visual Alignment & Workbench Queue Writer.
 
     Supports single or multi-anchor golden samples (`sample` / `samples` / `anchor_seeds`),
     executes Pre-flight Hard Locks G1~G3 (`ScaleMismatchError`, `SeedSelfRecallError`,
-    `FsmZeroActivationError`), emits 《种子广角三层与状态机体检卡》 (`seed_preflight_diagnosis.json`),
-    and runs unified equal-weight `18D (causal quantile) + 32D (wide-angle trajectory) + mounted FSM`
-    multi-prototype retrieval with Per-Anchor Quota Round-Robin and default same-tier TF isolation.
+    `FsmZeroActivationError`), builds zero-magic-number Seed Cluster Phase Envelope (`M >= 3`),
+    auto-mounts Top-4 positive frozen FSMs (`pos_rate >= 50%`), emits 《种子广角三层与状态机体检卡》,
+    and evaluates 100% of causal non-overlapping candidates on the 84D (`7x12`) K-MA dual-scale
+    trajectory with trajectory-dominant weights (`65/20/15`, or `65:20` when anchor has 0 positive FSMs).
     """
     from .live_bar_window_scanner import scan_stage1_twins
     from .sample_loader import audit_sample_anchor, classify_triage_role
     from .strategy_native_distiller import (
-        FSM_FEATURE_REGISTRY,
+        auto_select_positive_fsm_ids,
+        probe_all_fsms_on_anchors,
         resolve_mounted_fsm_ids,
         resolve_same_tier_timeframes,
     )
     from .wide_context_features import (
-        compute_process_trajectory_32d,
+        build_seed_phase_envelope,
+        compute_phase_invariants,
+        compute_process_trajectory_84d,
+        resolve_near_trajectory_window_bars,
         resolve_trajectory_window_bars,
     )
 
@@ -3115,13 +3241,8 @@ def run_stage1_align(
     candidate_fms: tuple[int, int, int] = (
         (int(fms[0]), int(fms[1]), int(fms[2])) if fms is not None else (20, 35, 50)
     )
-    mounted_fsms = resolve_mounted_fsm_ids(
-        fsm_preset=fsm_preset,
-        mount_regimes=mount_regimes,
-        resolved_strategy_path=None,
-    )
 
-    # 3. Step 1.1: Audit every anchor and causally featurize (18D + 32D + mounted FSMs)
+    # 3. Step 1.1: Audit every anchor and causally featurize (18D + 84D K-MA + phase invariants)
     #    Note: >= 2025 samples/live cards ARE permitted in Stage 1 (strictly zero-PnL visual search only!).
     anchor_records: list[dict[str, Any]] = []
     audit_results: list[Any] = []
@@ -3141,16 +3262,10 @@ def run_stage1_align(
         )
         audit_results.append(aud_a)
         t_idx_a = int(aud_a.confirmed_idx)  # type: ignore[arg-type]
-        f18_a = compute_wide_context_18d(sc_a, t_idx_a, sgn_a, candidate_fms)
-        t32_a = compute_process_trajectory_32d(sc_a, t_idx_a, sgn_a, candidate_fms)
-        if mounted_fsms:
-            sc_causal_a = _slice_cache_prefix(sc_a, t_idx_a + 1)
-            fsm_vec_a = np.array(
-                [float(FSM_FEATURE_REGISTRY[fid].extract_fn(sc_causal_a, [(t_idx_a, sgn_a)], candidate_fms)[0]) for fid in mounted_fsms],
-                dtype=np.float64,
-            )
-        else:
-            fsm_vec_a = np.zeros(0, dtype=np.float64)
+        sc_causal_a = _slice_cache_prefix(sc_a, t_idx_a + 1)
+        f18_a = compute_wide_context_18d(sc_causal_a, t_idx_a, sgn_a, candidate_fms)
+        t84_a = compute_process_trajectory_84d(sc_causal_a, t_idx_a, sgn_a, candidate_fms)
+        pinv_a = compute_phase_invariants(sc_causal_a, t_idx_a, sgn_a, candidate_fms)
         anchor_records.append(
             {
                 "anchor_id": str(doc_a.get("id") or aud_a.sample_id or f"seed_{idx_a}"),
@@ -3164,8 +3279,9 @@ def run_stage1_align(
                 "is_mt4": bool(mt4_a),
                 "fms": list(candidate_fms),
                 "features_18": np.asarray(f18_a, dtype=np.float64),
-                "trajectory_32": np.asarray(t32_a, dtype=np.float64),
-                "fsm_vec": fsm_vec_a,
+                "trajectory_84": np.asarray(t84_a, dtype=np.float64),
+                "phase_invariants": pinv_a,
+                "fsm_vec": np.zeros(0, dtype=np.float64),
                 "doc": doc_a,
                 "cache": sc_a,
             }
@@ -3173,6 +3289,28 @@ def run_stage1_align(
 
     locked_fms = candidate_fms
     win_bars = int(resolve_trajectory_window_bars(locked_fms))
+    near_bars = int(resolve_near_trajectory_window_bars(locked_fms))
+
+    # 3b. Resolve FSMs (default: auto-mount Top-4 positive frozen FSMs with pos_rate >= 50% strictly causally!)
+    if mount_regimes is None and str(fsm_preset) == "auto_positive":
+        mounted_fsms, probe_rows, probe_mat = auto_select_positive_fsm_ids(
+            anchor_records, locked_fms, max_mounted=4, min_pos_rate=0.50
+        )
+        fsm_mount_mode = "auto_positive"
+    else:
+        mounted_fsms = resolve_mounted_fsm_ids(
+            fsm_preset=fsm_preset,
+            mount_regimes=mount_regimes,
+            resolved_strategy_path=None,
+        )
+        probe_rows, probe_mat = probe_all_fsms_on_anchors(anchor_records, locked_fms)
+        fsm_mount_mode = "explicit" if mount_regimes is not None else str(fsm_preset)
+
+    for idx_a, rec_a in enumerate(anchor_records):
+        rec_a["fsm_vec"] = np.array([float(probe_mat[fid][idx_a]) for fid in mounted_fsms], dtype=np.float64)
+
+    # 3c. Build zero-magic-number Seed Cluster Phase Envelope (active iff M >= 3, asserts 100% golden seeds pass)
+    seed_phase_envelope = build_seed_phase_envelope([a["phase_invariants"] for a in anchor_records])
 
     # 4. Same-tier timeframe isolation (unless explicitly overridden or --all-timeframes)
     if allowed_timeframes is not None:
@@ -3196,6 +3334,9 @@ def run_stage1_align(
         allowed_timeframes=eff_allowed_tfs,
         all_timeframes=all_timeframes,
         strategy_adapter=None,
+        fsm_mount_mode=fsm_mount_mode,
+        seed_phase_envelope=seed_phase_envelope,
+        all_fsms_probe_precomputed=(probe_rows, probe_mat),
     )
     if preflight_only:
         return {
@@ -3203,6 +3344,8 @@ def run_stage1_align(
             "locked_fms": locked_fms,
             "allowed_timeframes": eff_allowed_tfs,
             "mounted_fsms": list(mounted_fsms),
+            "fsm_mount_mode": fsm_mount_mode,
+            "seed_phase_envelope": seed_phase_envelope,
             "anchor_records": anchor_records,
         }
 
@@ -3216,12 +3359,12 @@ def run_stage1_align(
         out_dir=out_dir,
     )
 
-    # 6. Step 1.2: Unified live compact-bar same-fms scan (NO H-Sign1/2 hard kill gates, multi-anchor + FSM + quota)
+    # 6. Step 1.2: Full 84D K-MA dual-scale scan (NO Top-500 static truncation; adaptive phase envelope + positive FSM)
     primary_anchor = anchor_records[0]
     scan_res = scan_stage1_twins(
         base_table,
         seed_features_18=primary_anchor["features_18"],
-        seed_trajectory_32=primary_anchor["trajectory_32"],
+        seed_trajectory_84=primary_anchor["trajectory_84"],
         seed_fms=locked_fms,
         seed_sgn=int(primary_anchor["sgn"]),
         window_mode=window_mode,
@@ -3239,6 +3382,7 @@ def run_stage1_align(
         min_warmup_bars=min_warmup_bars,
         seed_anchors=anchor_records,
         mounted_fsm_ids=mounted_fsms,
+        seed_phase_envelope=seed_phase_envelope,
     )
 
     def _twin_to_wb_signal(tw: Any, is_appendix: bool = False) -> dict[str, Any]:
@@ -3314,8 +3458,11 @@ def run_stage1_align(
         "anchor_idx": int(primary_anchor["anchor_idx"]),
         "anchor_mode": str(primary_anchor["anchor_mode"]),
         "fms": list(locked_fms),
+        "trajectory_dim": 84,
         "trajectory_window_bars": int(win_bars),
+        "trajectory_near_window_bars": int(near_bars),
         "mounted_fsms": list(mounted_fsms),
+        "fsm_mount_mode": fsm_mount_mode,
         "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
         "triage_role": str(first_role),
         "scan_source": f"{window_mode} (<= 2024-12-31 compact OHLC base table)",
@@ -3324,6 +3471,7 @@ def run_stage1_align(
     funnel_dict = {
         **scan_res.funnel.to_dict(),
         "mounted_fsms": list(mounted_fsms),
+        "fsm_mount_mode": fsm_mount_mode,
         "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
         "nearest_anchor_distribution": nearest_dist,
     }
@@ -3334,8 +3482,8 @@ def run_stage1_align(
         title=f"阶段1眼机对齐队列 · {task_id} ({locked_fms[0]}-{locked_fms[1]}-{locked_fms[2]})",
         note=(
             f"零盈亏眼机对齐队列：锁定三线尺标 {locked_fms[0]}-{locked_fms[1]}-{locked_fms[2]}，"
-            f"广角轨迹窗 W={win_bars} 棒，锚点数={len(anchor_records)}，挂载状态机={list(mounted_fsms)}，"
-            f"扫描窗 {window_mode}（<= 2024-12-31）。状态={scan_res.status}。"
+            f"84D(7x12) K-MA 双尺度序时张量(W={win_bars}/W_near={near_bars})，锚点数={len(anchor_records)}，"
+            f"正向挂载状态机({fsm_mount_mode})={list(mounted_fsms)}，扫描窗 {window_mode}（<= 2024-12-31）。状态={scan_res.status}。"
         ),
         seed_anchor=seed_anchor_meta,
         funnel=funnel_dict,
@@ -3358,6 +3506,8 @@ def run_stage1_align(
         "seed_anchor": seed_anchor_meta,
         "golden_anchor_ids": [str(a["anchor_id"]) for a in anchor_records],
         "mounted_fsms": list(mounted_fsms),
+        "fsm_mount_mode": fsm_mount_mode,
+        "seed_phase_envelope": dict(seed_phase_envelope),
         "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
         "nearest_anchor_distribution": nearest_dist,
         "preflight_diagnosis": preflight_diag,
@@ -3393,7 +3543,7 @@ def _evaluate_dissection_panels(
     """Core 4-dimensional Stage 2 dissection evaluator shared by `stage2-dissect` and `fast-triage`."""
     from ..phase3_relay.cusum_changepoint import CUSUM_PROBE_CN_NAME, CUSUM_PROBE_NAME, compute_cusum_breakout_surge
     from ..phase3_relay.wrc_ledger_gate import evaluate_multiple_testing_gate, record_rule_or_probe_trial_to_ledger
-    from .wide_context_features import compute_process_trajectory_32d, summarize_trajectory_derivatives
+    from .wide_context_features import compute_process_trajectory_84d, summarize_trajectory_derivatives
 
     # Build fast lookup from (market, source_kind, symbol, contract_id, timeframe) -> entry
     # plus contract-id and domestic real-contract bridging lookup (fixes P-07 + Workbench contract_id rewrite).
@@ -3544,12 +3694,16 @@ def _evaluate_dissection_panels(
             if hasattr(tw, "features_18") and tw.features_18 is not None
             else compute_wide_context_18d(ent.cache, bar_idx, sgn, locked_fms)
         )
-        t32 = (
-            np.asarray(tw.trajectory_32, dtype=np.float64)
-            if hasattr(tw, "trajectory_32") and tw.trajectory_32 is not None
-            else compute_process_trajectory_32d(ent.cache, bar_idx, sgn, locked_fms)
+        t84 = (
+            np.asarray(tw.trajectory_84, dtype=np.float64)
+            if hasattr(tw, "trajectory_84") and tw.trajectory_84 is not None
+            else (
+                np.asarray(tw.trajectory_32, dtype=np.float64)
+                if hasattr(tw, "trajectory_32") and tw.trajectory_32 is not None
+                else compute_process_trajectory_84d(ent.cache, bar_idx, sgn, locked_fms)
+            )
         )
-        derivs = summarize_trajectory_derivatives(t32)
+        derivs = summarize_trajectory_derivatives(t84)
         cusum_val = float(compute_cusum_breakout_surge(ent.cache, bar_idx, sgn, locked_fms))
         close_ts_i = int(ent.cache.close_ts[bar_idx])
         yr = int(dt.datetime.fromtimestamp(close_ts_i, tz=dt.timezone.utc).year)
@@ -4089,7 +4243,7 @@ def run_fast_triage(
         )
     from .live_bar_window_scanner import scan_stage1_twins
     from .sample_loader import audit_sample_anchor
-    from .wide_context_features import compute_process_trajectory_32d
+    from .wide_context_features import compute_process_trajectory_84d
 
     clean_sample = _strip_triage_outcomes(sample)
     resolved_sgn = int(sgn) if sgn is not None else _parse_direction(clean_sample.get("direction"))
@@ -4117,12 +4271,12 @@ def run_fast_triage(
             )
     locked_fms = tuple(int(v) for v in audit_res.fms)
     seed_f18 = compute_wide_context_18d(seed_cache, t_star_idx, resolved_sgn, locked_fms)  # type: ignore[arg-type]
-    seed_traj32 = compute_process_trajectory_32d(seed_cache, t_star_idx, resolved_sgn, locked_fms)  # type: ignore[arg-type]
+    seed_traj84 = compute_process_trajectory_84d(seed_cache, t_star_idx, resolved_sgn, locked_fms)  # type: ignore[arg-type]
 
     scan_res = scan_stage1_twins(
         base_table,
         seed_features_18=seed_f18,
-        seed_trajectory_32=seed_traj32,
+        seed_trajectory_84=seed_traj84,
         seed_fms=locked_fms,  # type: ignore[arg-type]
         seed_sgn=resolved_sgn,
         window_mode=window_mode,
@@ -4175,7 +4329,7 @@ def run_distill_strategy(
     noise_sample_size: int = 10,
     fms: tuple[int, int, int] | None = (10, 20, 35),
     anchor_seeds: Sequence[str | Path | Mapping[str, Any]] | None = None,
-    fsm_preset: str = "core4_plus_native",
+    fsm_preset: str = "auto_positive",
     mount_regimes: Sequence[str] | str | None = None,
     diagnose_all_fsms: bool = False,
     domestic_archive: Path | str = "market-data/tq-pro-archive",
@@ -4268,7 +4422,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p1.add_argument("--fms", type=str, default=None, help="Locked MA triad scale (5-10-20 / 10-20-35 / 20-35-50 / 35-50-60); explicit required for annotated seeds unless --force-fms")
     p1.add_argument("--force-fms", action="store_true", default=False, help="Exempt G1 ScaleMismatchError gate.")
-    p1.add_argument("--fsm-preset", type=str, default="core4_plus_native", choices=("core4_plus_native", "none"))
+    p1.add_argument("--fsm-preset", type=str, default="auto_positive", choices=("auto_positive", "core4", "core4_plus_native", "none"))
     p1.add_argument("--mount-regimes", type=str, default=None, help="Explicit comma-separated frozen FSM IDs (e.g. slow_ma_spine,sac2,tyv)")
     p1.add_argument("--allow-zero-fsm", action="store_true", default=False, help="Exempt G3 FsmZeroActivationError gate.")
     p1.add_argument("--all-timeframes", action="store_true", default=False, help="Scan across all timeframes instead of default same-tier (+/-1) isolation.")
@@ -4304,7 +4458,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p3.add_argument("--anchor-seeds", "--golden-anchors", dest="anchor_seeds", action="append", default=None, help="Golden sample IDs or JSON paths (comma-separated or repeated)")
     p3.add_argument("--fms", type=str, default=None, help="Locked MA triad scale (5-10-20 / 10-20-35 / 20-35-50 / 35-50-60)")
     p3.add_argument("--force-fms", action="store_true", default=False, help="Exempt G1 ScaleMismatchError gate.")
-    p3.add_argument("--fsm-preset", type=str, default="core4_plus_native", choices=("core4_plus_native", "none"))
+    p3.add_argument("--fsm-preset", type=str, default="auto_positive", choices=("auto_positive", "core4", "core4_plus_native", "none"))
     p3.add_argument("--mount-regimes", type=str, default=None, help="Explicit comma-separated FSM regime IDs (e.g. slow_ma_spine,sac2,tyv)")
     p3.add_argument("--allow-zero-fsm", action="store_true", default=False, help="Exempt G3 FsmZeroActivationError gate.")
     p3.add_argument("--allow-low-seed-coverage", action="store_true", default=False, help="Exempt G4 StrategyPoolCoverageError gate with explicit warning.")
@@ -4618,21 +4772,38 @@ def main(argv: Sequence[str] | None = None) -> int:
             eff_tfs_distill: tuple[str, ...] | None = None
             if st_norm == "stage1" and seeds_list:
                 # Fast-fail G1~G4 pre-flight BEFORE loading heavy compact-bar archives!
-                adapter_pf = resolve_strategy_adapter(args.strategy, fms=fms_t)
-                mounted_pf = resolve_mounted_fsm_ids(
-                    fsm_preset=args.fsm_preset,
-                    mount_regimes=regimes_list,
-                    resolved_strategy_path=adapter_pf.resolved_path,
+                from .strategy_native_distiller import (
+                    auto_select_positive_fsm_ids,
+                    probe_all_fsms_on_anchors,
                 )
+                from .wide_context_features import build_seed_phase_envelope
+
+                adapter_pf = resolve_strategy_adapter(args.strategy, fms=fms_t)
                 anchors_pf = _resolve_golden_anchor_representations(
                     seeds_list,
                     fms=fms_t,
-                    mounted_fsm_ids=mounted_pf,
+                    mounted_fsm_ids=(),
                     domestic_archive=args.domestic_archive,
                     mt4_sqlite=args.mt4_sqlite,
                     samples_root=args.samples_root,
                     allow_post_2024_anchors=True,
                 )
+                if regimes_list is None and str(args.fsm_preset) == "auto_positive":
+                    mounted_pf, probe_rows_pf, probe_mat_pf = auto_select_positive_fsm_ids(
+                        anchors_pf, fms_t, max_mounted=4, min_pos_rate=0.50
+                    )
+                    fsm_mode_pf = "auto_positive"
+                else:
+                    mounted_pf = resolve_mounted_fsm_ids(
+                        fsm_preset=args.fsm_preset,
+                        mount_regimes=regimes_list,
+                        resolved_strategy_path=adapter_pf.resolved_path,
+                    )
+                    probe_rows_pf, probe_mat_pf = probe_all_fsms_on_anchors(anchors_pf, fms_t)
+                    fsm_mode_pf = "explicit" if regimes_list is not None else str(args.fsm_preset)
+                for idx_p, apf in enumerate(anchors_pf):
+                    apf["fsm_vec"] = np.array([float(probe_mat_pf[fid][idx_p]) for fid in mounted_pf], dtype=np.float64)
+                env_pf = build_seed_phase_envelope([apf["phase_invariants"] for apf in anchors_pf])
                 eff_tfs_distill = resolve_same_tier_timeframes(
                     [str(a.get("timeframe") or "") for a in anchors_pf],
                     all_timeframes=bool(args.all_timeframes),
@@ -4650,6 +4821,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     all_timeframes=bool(args.all_timeframes),
                     strategy_adapter=adapter_pf,
                     allow_low_seed_coverage=bool(args.allow_low_seed_coverage),
+                    fsm_mount_mode=fsm_mode_pf,
+                    seed_phase_envelope=env_pf,
+                    all_fsms_probe_precomputed=(probe_rows_pf, probe_mat_pf),
                 )
 
             base_table = build_or_load_compact_bar_base_table(

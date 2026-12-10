@@ -85,15 +85,15 @@
   "in_core3_cap7": false,
   "machine_pens": []
  },
- "frozen_at": "2026-12-10T20:19:44+08:00",
+ "frozen_at": "2026-12-10T23:28:19+08:00",
  "micro": {
   "tf": "30m",
-  "dataset_id": "tianqin_live_chart:539ef8041cce4a9d7ed2a39dce34c94313b72805e9442c7aa8b9aa0ef07f8652",
+  "dataset_id": "tianqin_live_chart:8c765536ebaf74767a1c9b9dc40192baa3359f42cc9cd70665d93079acae0f92",
   "trigger_time": 1796642100,
-  "bars_after": 39,
-  "last_complete_time": 1796913900,
-  "last_bar_time": 1796913900,
-  "last_bar_close": 4588.0,
+  "bars_after": 43,
+  "last_complete_time": 1796941800,
+  "last_bar_time": 1796941800,
+  "last_bar_close": 4608.0,
   "gate_start_time": 1793627100,
   "gates": {
    "env": [
@@ -435,7 +435,11 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    0,
+    0,
+    0
    ],
    "f0": [
     0,
@@ -728,6 +732,10 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1117,6 +1125,10 @@
     0,
     1,
     0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    "f1": [
@@ -1458,7 +1470,11 @@
     1,
     1,
     1,
-    1
+    1,
+    1,
+    1,
+    0,
+    0
    ],
    "f2": [
     1,
@@ -1777,6 +1793,10 @@
     0,
     0,
     0,
+    1,
+    1,
+    1,
+    1,
     1,
     1,
     1,
@@ -2140,6 +2160,10 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    "s3": [
@@ -2478,6 +2502,10 @@
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -2822,6 +2850,10 @@
     1,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    "sync": [
@@ -3157,6 +3189,10 @@
     1,
     0,
     1,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -3504,9 +3540,17 @@
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
     0
    ],
    "min3_5ma": [
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -4114,7 +4158,7 @@
   {
    "tf": "30m",
    "role": "trigger",
-   "dataset_id": "tianqin_live_chart:57e32e4e9274042f84375ed067f57db0c0d3ed8285d9d1d9acd681cee0169d07",
+   "dataset_id": "tianqin_live_chart:cdeb787c757197216858a05ce256587a466038c5550cb88cbbc88ab23975a063",
    "last_closed_time": 1796642100
   }
  ],
@@ -5512,12 +5556,52 @@
    ],
    [
     1796912100,
-    1796913900,
-    4588.0,
-    0.0773,
-    "time",
+    1796936400,
+    4602.0,
+    -1.0055,
+    "sl_gap",
     4601.928571,
     12.928571,
+    false
+   ],
+   [
+    1796913900,
+    1796936400,
+    4602.0,
+    -1.0,
+    "sl_gap",
+    4602.0,
+    14.0,
+    false
+   ],
+   [
+    1796936400,
+    1796941800,
+    4608.0,
+    0.2857,
+    "time",
+    4635.0,
+    21.0,
+    true
+   ],
+   [
+    1796938200,
+    1796941800,
+    4608.0,
+    0.1739,
+    "time",
+    4635.0,
+    23.0,
+    true
+   ],
+   [
+    1796940000,
+    1796941800,
+    4608.0,
+    0.3003,
+    "time",
+    4625.321429,
+    13.321429,
     true
    ]
   ]
@@ -5548,6 +5632,8 @@
  "version_id": "run48_D3_Minimal_Combo_F2_anti_chop_X2_stag48_unlim_runner_Safe_Pyramiding",
  "prior_datasets": {
   "tianqin_live_chart:049e1fc02d82722f65cafaa628455916d19fbbc22322ca2e4d1782766f192727": "30m",
-  "tianqin_live_chart:94740ffe0b4b3dff292fb0360e79b14aa7247d682bb78cab6ab70dcb49718e47": "30m"
+  "tianqin_live_chart:94740ffe0b4b3dff292fb0360e79b14aa7247d682bb78cab6ab70dcb49718e47": "30m",
+  "tianqin_live_chart:539ef8041cce4a9d7ed2a39dce34c94313b72805e9442c7aa8b9aa0ef07f8652": "30m",
+  "tianqin_live_chart:57e32e4e9274042f84375ed067f57db0c0d3ed8285d9d1d9acd681cee0169d07": "30m"
  }
 }
