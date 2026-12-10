@@ -1311,14 +1311,17 @@ def _seed_cluster_scarcity_threshold(
     try:
         A18 = np.vstack([np.asarray(a["features_18"], dtype=np.float64).reshape(18) for a in anchors])
         A84 = np.vstack([_extract_anchor_traj84(a) for a in anchors])
-        cts = np.array([int(a["close_ts"]) for a in anchors], dtype=np.int64)
+        cts = np.array([int(a["close_ts"] if "close_ts" in a else a["anchor_close_ts"]) for a in anchors], dtype=np.int64)
     except (KeyError, TypeError, ValueError):
         return None
     fsm_ids = tuple(str(f) for f in mounted_fsm_ids if str(f) in FSM_FEATURE_REGISTRY)
     if fsm_ids:
-        F_A = np.vstack(
-            [np.asarray(a.get("fsm_vec", np.zeros(len(fsm_ids))), dtype=np.float64).reshape(len(fsm_ids)) for a in anchors]
-        )
+        try:
+            F_A = np.vstack(
+                [np.asarray(a.get("fsm_vec", np.zeros(len(fsm_ids))), dtype=np.float64).reshape(len(fsm_ids)) for a in anchors]
+            )
+        except (TypeError, ValueError):
+            return None
     else:
         F_A = np.zeros((len(anchors), 0))
     k = len(anchors)
@@ -1481,7 +1484,8 @@ def scan_stage1_twins(
         )
     else:
         status = "OK"
-        emitted = _rerank_with_quota(reranked, max(0, int(top_out_k)))
+        _thr = float(scarcity_threshold)
+        emitted = _rerank_with_quota([c for c in reranked if c.d_final <= _thr], max(0, int(top_out_k)))
         scarcity_msg = ""
 
     # Optional cross-scale appendix (physically isolated from main pool)

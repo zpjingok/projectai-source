@@ -1178,6 +1178,41 @@ def summarize_trajectory_derivatives(traj_84: np.ndarray) -> dict[str, float]:
     }
 
 
+_ALIGN_ALLOWED_OFFSETS = {
+    0: (0,), 4: (0,), 11: (0,),
+    3: (-1, 0), 5: (0, 1), 10: (-1, 0),
+}
+
+
+def _monotone_align_offsets(X: np.ndarray, Y: np.ndarray) -> list[int]:
+    """Offsets o_j (|o_j|<=1) aligning X[:, j] to Y[:, j+o_j]; index path j+o_j is non-decreasing
+    (no time reversal), locked at j=0,4,11, and points adjacent to locks may only move away from them
+    (no duplicate-sampling of lock points). Small DP, deterministic."""
+    cost = {}
+    for j in range(12):
+        for o in _ALIGN_ALLOWED_OFFSETS.get(j, (-1, 0, 1)):
+            cost[(j, o)] = float(_TRAJ_TIME_WEIGHTS[j]) * float(
+                np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(X[:, j] - Y[:, j + o]))
+            ) + 0.05 * abs(o)
+    best = {(0, 0): (cost[(0, 0)], None)}
+    for j in range(1, 12):
+        for o in _ALIGN_ALLOWED_OFFSETS.get(j, (-1, 0, 1)):
+            cands = [
+                (best[(j - 1, po)][0] + cost[(j, o)], po)
+                for po in _ALIGN_ALLOWED_OFFSETS.get(j - 1, (-1, 0, 1))
+                if (j - 1, po) in best and o >= po - 1
+            ]
+            if cands:
+                best[(j, o)] = min(cands)
+    offs = [0] * 12
+    o = 0
+    for j in range(11, -1, -1):
+        offs[j] = o
+        o = best[(j, o)][1] if best[(j, o)][1] is not None else 0
+    return offs
+
+
+
 def process_trajectory_distance(
     traj_a: np.ndarray,
     traj_b: np.ndarray,
@@ -1200,43 +1235,21 @@ def process_trajectory_distance(
     if not allow_elastic_band1:
         d_s = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_TIME_WEIGHTS[None, :] * np.abs(A - B)))
     else:
-        # Lock j=0 (far start), j=4 (near boundary -W_near), and j=11 (t* trigger)
-        locked_j = (0, 4, 11)
+        # Lock j=0, j=4, j=11; free points follow a MONOTONE (non-decreasing) index path, |offset|<=1.
         d_s = 0.0
+        off_ab = _monotone_align_offsets(A, B)
+        off_ba = _monotone_align_offsets(B, A)
         for j in range(12):
-            if j in locked_j:
-                step_cost = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(A[:, j] - B[:, j])))
-            else:
-                c_ab = min(
-                    float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(A[:, j] - B[:, j + dj]))) + 0.05 * abs(dj)
-                    for dj in (-1, 0, 1)
-                )
-                c_ba = min(
-                    float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(B[:, j] - A[:, j + dj]))) + 0.05 * abs(dj)
-                    for dj in (-1, 0, 1)
-                )
-                step_cost = 0.5 * (c_ab + c_ba)
-            d_s += float(_TRAJ_TIME_WEIGHTS[j]) * step_cost
+            c_ab = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(A[:, j] - B[:, j + off_ab[j]]))) + 0.05 * abs(off_ab[j])
+            c_ba = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(B[:, j] - A[:, j + off_ba[j]]))) + 0.05 * abs(off_ba[j])
+            d_s += float(_TRAJ_TIME_WEIGHTS[j]) * 0.5 * (c_ab + c_ba)
 
     d_shape = float(d_s / (d_s + 0.90)) if d_s > 0.0 else 0.0
 
     if allow_elastic_band1:
         # Symmetric band=1 alignment applied to the rhythm term as well (same locks j=0,4,11)
-        B_al = B.copy()
-        A_al = A.copy()
-        for j in range(12):
-            if j in (0, 4, 11):
-                continue
-            best_ab = min(
-                (float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(A[:, j] - B[:, j + dj]))) + 0.05 * abs(dj), dj)
-                for dj in (-1, 0, 1)
-            )[1]
-            best_ba = min(
-                (float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(B[:, j] - A[:, j + dj]))) + 0.05 * abs(dj), dj)
-                for dj in (-1, 0, 1)
-            )[1]
-            B_al[:, j] = B[:, j + best_ab]
-            A_al[:, j] = A[:, j + best_ba]
+        B_al = np.stack([B[:, j + off_ab[j]] for j in range(12)], axis=1)
+        A_al = np.stack([A[:, j + off_ba[j]] for j in range(12)], axis=1)
         r_pairs = ((A, B_al), (A_al, B))
     else:
         r_pairs = ((A, B),)
@@ -1667,7 +1680,15 @@ def compute_positive_fsm_and_combined_distances(
             own = a_k > 1e-9
             denom = np.maximum(np.where(own, a_k, 1.0)[None, :], x_pos)
             cost_own = np.clip(np.abs(a_k[None, :] - x_pos) / np.maximum(denom, 1e-12), 0.0, 1.0)
-            cost_miss = (x_pos <= 1e-9).astype(np.float64)  # consensus lock: candidate must be positive
+            if consensus_lock:
+                # Non-positive anchors share the seed-set consensus positive target (max over positive anchors),
+                # so no anchor gets a cheaper magnitude penalty than the positive ones.
+                g_pos = np.max(np.maximum(fa_arr, 0.0)[:, mask_k], axis=0)  # type: ignore[index]
+                cost_miss = np.clip(
+                    np.abs(g_pos[None, :] - x_pos) / np.maximum(np.maximum(g_pos[None, :], x_pos), 1e-12), 0.0, 1.0
+                )
+            else:
+                cost_miss = (x_pos <= 1e-9).astype(np.float64)
             dim_cost = np.where(own[None, :], cost_own, cost_miss)
             d_fs_k = np.mean(dim_cost, axis=1)
             d_fsm_mat[:, k] = d_fs_k
