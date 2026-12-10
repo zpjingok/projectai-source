@@ -635,6 +635,8 @@ def build_or_load_compact_bar_base_table(
             {
                 "schema": COMPACT_BAR_CACHE_SCHEMA,
                 "window_mode": w_mode,
+                "dom_cutoff_ts": int(DESIGN_2025_START_TS),
+                "mt4_cutoff_ts": int(MT4_2025_START_BEIJING_SERVER_TS),
                 "dom_syms": list(dom_syms),
                 "mt4_syms": list(mt4_syms),
                 "dom_tfs": list(dom_tfs),
@@ -732,6 +734,8 @@ class TwinCandidateStage1:
     d_wide_quantile: float
     features_18: np.ndarray
     trajectory_32: np.ndarray
+    d_fsm: float = 0.0
+    nearest_anchor_id: str = ""
 
     def to_stage1_dict(self) -> dict[str, Any]:
         """Serialize Stage-1 twin safely (physically ZERO PnL / outcome / exit fields)."""
@@ -756,6 +760,8 @@ class TwinCandidateStage1:
             "d_shape": round(float(self.d_shape), 6),
             "d_rhythm": round(float(self.d_rhythm), 6),
             "d_wide_quantile": round(float(self.d_wide_quantile), 6),
+            "d_fsm": round(float(self.d_fsm), 6),
+            "nearest_anchor_id": str(self.nearest_anchor_id),
             "features_18": [round(float(v), 6) for v in self.features_18.tolist()],
             "trajectory_32": [round(float(v), 6) for v in self.trajectory_32.tolist()],
             "trajectory_derivatives": {
@@ -878,24 +884,57 @@ def _scan_single_fms(
     non_overlap_bars: int,
     scan_both_directions: bool,
     min_warmup_bars: int,
+    seed_anchors: Sequence[Mapping[str, Any]] | None = None,
+    mounted_fsm_ids: Sequence[str] = (),
 ) -> tuple[list[TwinCandidateStage1], int, int, int, int, int]:
-    """Run same-scale 2-hard-gate + quantile soft penalty + non-overlap + Top-K 32D rerank."""
+    """Run same-scale unified multi-anchor scan (NO H-Sign1/2 hard kill gates):
+    frozen equal-weight `18D (strictly causal expanding quantile) + 32D (wide-angle trajectory) + mounted FSM`
+    multi-prototype nearest neighbor `min_k D(x, a_k)` matching `strategy_native_distiller.py`.
+    """
+    from .strategy_native_distiller import (
+        FSM_FEATURE_REGISTRY,
+        _compute_causal_quantile_wide_distances,
+    )
+
     f_p, m_p, s_p = int(target_fms[0]), int(target_fms[1]), int(target_fms[2])
     w_bars = resolve_trajectory_window_bars(target_fms)
-    slope_seed = float(seed_x18[0])
-    curv_seed = float(seed_x18[1])
-    check_h2 = abs(curv_seed) >= 0.12
     dirs = (1, -1) if scan_both_directions else (int(seed_sgn),)
     w_mode_l = str(window_mode or "dev_2y").strip().lower()
+    fsm_ids = tuple(str(fid) for fid in mounted_fsm_ids if str(fid) in FSM_FEATURE_REGISTRY)
+
+    if seed_anchors and len(seed_anchors) > 0:
+        anchor_list = list(seed_anchors)
+    else:
+        anchor_list = [
+            {
+                "anchor_id": "seed_0",
+                "features_18": np.asarray(seed_x18, dtype=np.float64).reshape(18),
+                "trajectory_32": np.asarray(seed_t32, dtype=np.float64).reshape(32),
+                "fsm_vec": np.zeros(len(fsm_ids), dtype=np.float64),
+                "sgn": int(seed_sgn),
+            }
+        ]
+    k_anc = len(anchor_list)
+    anchor_ids = [str(a.get("anchor_id") or f"seed_{idx_a}") for idx_a, a in enumerate(anchor_list)]
+    A18 = np.vstack([np.asarray(a["features_18"], dtype=np.float64).reshape(18) for a in anchor_list])
+    A32 = [np.asarray(a["trajectory_32"], dtype=np.float64).reshape(32) for a in anchor_list]
+    if fsm_ids:
+        F_A = np.vstack(
+            [
+                np.asarray(a.get("fsm_vec", np.zeros(len(fsm_ids), dtype=np.float64)), dtype=np.float64).reshape(len(fsm_ids))
+                for a in anchor_list
+            ]
+        )
+    else:
+        F_A = np.zeros((k_anc, 0), dtype=np.float64)
 
     n_scanned = 0
-    n_pass_h1 = 0
-    n_pass_h2 = 0
-
-    # Raw passing slots: (entry_idx, bar_idx, sgn)
-    pass_entry_idx: list[int] = []
-    pass_bar_idx: list[int] = []
-    pass_sgn: list[int] = []
+    # Vectorized per-entry candidate collection (NO H-Sign1/2 hard kill gates, NO pure-Python loop over 200k bars)
+    e_chunks: list[np.ndarray] = []
+    b_chunks: list[np.ndarray] = []
+    sgn_chunks: list[np.ndarray] = []
+    cts_chunks: list[np.ndarray] = []
+    q_chunks: list[np.ndarray] = []
 
     for e_i, entry in enumerate(entries):
         sc = entry.cache
@@ -923,8 +962,11 @@ def _scan_single_fms(
             continue
 
         mf = sc.get_sma(f_p)
+        mm = sc.get_sma(m_p)
+        ms = sc.get_sma(s_p)
         atr = sc.atr14
         idx_arr = np.arange(start_bar, n_bars, dtype=np.int64)
+        n_loc = int(idx_arr.size)
         a_vec = atr[idx_arr].astype(np.float64)
         bad_a = (~np.isfinite(a_vec)) | (a_vec <= 0.0)
         if bool(np.any(bad_a)):
@@ -941,76 +983,81 @@ def _scan_single_fms(
 
         base_slope = (mf[idx_arr] - mf[idx_arr - 1]) / a_vec
         base_curv = ((mf[idx_arr] - mf[idx_arr - 1]) - (mf[idx_arr - 2] - mf[idx_arr - 3])) / a_vec
+        base_gap = (mf[idx_arr] - mm[idx_arr]) / a_vec
+        base_fan = (mm[idx_arr] - ms[idx_arr]) / a_vec
+        cts_loc = sc.close_ts[idx_arr].astype(np.int64)
 
         for cand_sgn in dirs:
             d = float(cand_sgn)
-            slope_cand = np.clip(d * base_slope, -6.0, 6.0)
-            curv_cand = np.clip(d * base_curv, -6.0, 6.0)
+            s_v = np.clip(d * base_slope, -6.0, 6.0)
+            c_v = np.clip(d * base_curv, -6.0, 6.0)
+            g_v = np.clip(d * base_gap, -6.0, 6.0)
+            fn_v = np.clip(d * base_fan, -6.0, 6.0)
 
-            n_scanned += int(idx_arr.size)
-            m_h1 = (slope_cand * slope_seed) >= -1e-6
-            c_h1 = int(np.sum(m_h1))
-            n_pass_h1 += c_h1
-            if c_h1 == 0:
-                continue
+            n_scanned += n_loc
+            q_loc = (
+                np.abs(s_v[:, None] - A18[None, :, 0])
+                + np.abs(c_v[:, None] - A18[None, :, 1])
+                + np.abs(g_v[:, None] - A18[None, :, 2])
+                + 0.7 * np.abs(fn_v[:, None] - A18[None, :, 4])
+            )
+            e_chunks.append(np.full(n_loc, e_i, dtype=np.int32))
+            b_chunks.append(idx_arr)
+            sgn_chunks.append(np.full(n_loc, int(cand_sgn), dtype=np.int8))
+            cts_chunks.append(cts_loc)
+            q_chunks.append(q_loc)
 
-            if check_h2:
-                m_h2 = m_h1 & ((curv_cand * curv_seed) >= -0.05)
-            else:
-                m_h2 = m_h1
-            c_h2 = int(np.sum(m_h2))
-            n_pass_h2 += c_h2
-            if c_h2 == 0:
-                continue
-
-            kept_bars = idx_arr[m_h2]
-            for b_i in kept_bars.tolist():
-                pass_entry_idx.append(e_i)
-                pass_bar_idx.append(int(b_i))
-                pass_sgn.append(int(cand_sgn))
-
-    n_total_pass = len(pass_bar_idx)
-    if n_total_pass == 0:
+    n_pass_h1 = n_scanned
+    n_pass_h2 = n_scanned
+    if n_scanned == 0 or not b_chunks:
         return [], n_scanned, n_pass_h1, n_pass_h2, 0, 0
 
-    # If a massive multi-year low-TF scan produces > 30,000 passing bars, pre-thin evenly by local Block-I match
+    pass_entry_arr = np.concatenate(e_chunks)
+    pass_bar_arr = np.concatenate(b_chunks)
+    pass_sgn_arr = np.concatenate(sgn_chunks)
+    pass_cts_arr = np.concatenate(cts_chunks)
+    q_mat = np.vstack(q_chunks)  # (n_total_pass, k_anc)
+    n_total_pass = int(pass_bar_arr.size)
+
+    # If a massive multi-year scan produces > 30,000 slots, pre-thin with per-anchor protection
     max_exact_18d = 30_000
     if n_total_pass > max_exact_18d:
-        quick_scores = np.empty(n_total_pass, dtype=np.float64)
-        for k in range(n_total_pass):
-            sc = entries[pass_entry_idx[k]].cache
-            b = pass_bar_idx[k]
-            d = float(pass_sgn[k])
-            a_t = max(float(sc.atr14[b]), 1e-12)
-            mf_v = sc.get_sma(f_p)
-            mm_v = sc.get_sma(m_p)
-            ms_v = sc.get_sma(s_p)
-            s_v = np.clip(d * (mf_v[b] - mf_v[b - 1]) / a_t, -6.0, 6.0)
-            c_v = np.clip(d * ((mf_v[b] - mf_v[b - 1]) - (mf_v[b - 2] - mf_v[b - 3])) / a_t, -6.0, 6.0)
-            g_v = np.clip(d * (mf_v[b] - mm_v[b]) / a_t, -6.0, 6.0)
-            fn_v = np.clip(d * (mm_v[b] - ms_v[b]) / a_t, -6.0, 6.0)
-            quick_scores[k] = (
-                abs(s_v - seed_x18[0])
-                + abs(c_v - seed_x18[1])
-                + abs(g_v - seed_x18[2])
-                + 0.7 * abs(fn_v - seed_x18[4])
-            )
-        pick_k = np.argpartition(quick_scores, max_exact_18d)[:max_exact_18d]
-        pass_entry_idx = [pass_entry_idx[i] for i in pick_k]
-        pass_bar_idx = [pass_bar_idx[i] for i in pick_k]
-        pass_sgn = [pass_sgn[i] for i in pick_k]
-        n_total_pass = len(pass_bar_idx)
+        per_anc_cap = max(1, max_exact_18d // k_anc)
+        keep_mask = np.zeros(n_total_pass, dtype=bool)
+        for k_a in range(k_anc):
+            col_q = q_mat[:, k_a]
+            if per_anc_cap < n_total_pass:
+                p_k = np.argpartition(col_q, per_anc_cap)[:per_anc_cap]
+            else:
+                p_k = np.arange(n_total_pass, dtype=np.int64)
+            keep_mask[p_k] = True
+        pick_k = np.flatnonzero(keep_mask)
+        if pick_k.size > max_exact_18d:
+            min_q = np.min(q_mat[pick_k], axis=1)
+            sub = np.argpartition(min_q, max_exact_18d)[:max_exact_18d]
+            pick_k = pick_k[sub]
+        pass_entry_arr = pass_entry_arr[pick_k]
+        pass_bar_arr = pass_bar_arr[pick_k]
+        pass_sgn_arr = pass_sgn_arr[pick_k]
+        pass_cts_arr = pass_cts_arr[pick_k]
+        n_total_pass = int(pass_bar_arr.size)
 
-    # Compute exact 18D wide-context features for all passing slots (strictly <= bar_idx)
+    pass_entry_idx = pass_entry_arr.tolist()
+    pass_bar_idx = pass_bar_arr.tolist()
+    pass_sgn = pass_sgn_arr.tolist()
+
+    # Compute exact 18D wide-context features for all slots (strictly <= bar_idx)
     X_pool = np.empty((n_total_pass, 18), dtype=np.float64)
     for k in range(n_total_pass):
         sc = entries[pass_entry_idx[k]].cache
         X_pool[k] = compute_wide_context_18d(sc, pass_bar_idx[k], pass_sgn[k], fms=target_fms)
 
-    d_wide = _compute_wide_quantile_distances(X_pool, seed_x18)
+    # Strictly causal expanding empirical-quantile 18D distance matrix (n_total_pass, k_anc)
+    d_wide_mat = _compute_causal_quantile_wide_distances(X_pool, A18, pass_cts_arr)
+    d_wide_min = np.min(d_wide_mat, axis=1)
 
-    # Same-symbol causal non-overlap dedup (greedy by best D_wide_quantile so exact peak bars are preserved)
-    order_wide = np.argsort(d_wide, kind="mergesort")
+    # Same-symbol causal non-overlap dedup (greedy by best min_k D_wide_quantile)
+    order_wide = np.lexsort((pass_cts_arr, d_wide_min))
     chosen_by_entry: dict[int, list[int]] = {}
     chosen_by_sym_tf: dict[tuple[str, str, str], list[int]] = {}
     non_overlap_indices: list[int] = []
@@ -1043,10 +1090,61 @@ def _scan_single_fms(
         non_overlap_indices.append(idx_ord)
 
     n_after_non_overlap = len(non_overlap_indices)
-    top_pre_indices = non_overlap_indices[: max(1, int(top_pre_k))]
+    pre_cap = max(1, int(top_pre_k))
+    if k_anc <= 1 or n_after_non_overlap <= pre_cap:
+        top_pre_indices = non_overlap_indices[:pre_cap]
+    else:
+        # Guarantee each anchor's closest non-overlapping neighborhood enters exact 32D + FSM rerank
+        per_anc_pre = max(20, pre_cap // (2 * k_anc))
+        pre_chosen: list[int] = []
+        pre_seen: set[int] = set()
+        for k_a in range(k_anc):
+            anc_sorted = sorted(
+                non_overlap_indices,
+                key=lambda idx_i: (float(d_wide_mat[idx_i, k_a]), int(pass_cts_arr[idx_i])),
+            )
+            taken_k = 0
+            for idx_i in anc_sorted:
+                if idx_i not in pre_seen:
+                    pre_chosen.append(idx_i)
+                    pre_seen.add(idx_i)
+                    taken_k += 1
+                    if taken_k >= per_anc_pre or len(pre_chosen) >= pre_cap:
+                        break
+            if len(pre_chosen) >= pre_cap:
+                break
+        for idx_i in non_overlap_indices:
+            if len(pre_chosen) >= pre_cap:
+                break
+            if idx_i not in pre_seen:
+                pre_chosen.append(idx_i)
+                pre_seen.add(idx_i)
+        top_pre_indices = pre_chosen
+
     n_top_pre = len(top_pre_indices)
 
-    # Stage 3: Real-time 32D process trajectory rerank on Top-500 (elastic band=1 on Top-150)
+    # Evaluate mounted FSMs on `top_pre_indices` grouped by entry (each series context computed at most once!)
+    if fsm_ids and n_top_pre > 0:
+        F_X = np.zeros((n_top_pre, len(fsm_ids)), dtype=np.float64)
+        by_entry_pre: dict[int, list[tuple[int, int, int]]] = {}
+        for pre_rank, k_idx in enumerate(top_pre_indices):
+            by_entry_pre.setdefault(pass_entry_idx[k_idx], []).append(
+                (pre_rank, pass_bar_idx[k_idx], pass_sgn[k_idx])
+            )
+        for e_i, rows_e in by_entry_pre.items():
+            sc = entries[e_i].cache
+            queries_e = [(b_i, c_sgn) for _, b_i, c_sgn in rows_e]
+            pre_ranks_e = [pr for pr, _, _ in rows_e]
+            for f_j, fid in enumerate(fsm_ids):
+                vals = FSM_FEATURE_REGISTRY[fid].extract_fn(sc, queries_e, target_fms)
+                for loc_m, pr in enumerate(pre_ranks_e):
+                    F_X[pr, f_j] = float(vals[loc_m])
+        d_fsm_mat = 0.5 * np.mean(np.abs(F_X[:, None, :] - F_A[None, :, :]), axis=2)  # (n_top_pre, k_anc)
+    else:
+        d_fsm_mat = np.zeros((n_top_pre, k_anc), dtype=np.float64)
+
+    # Stage 3: Wide-angle 32D process trajectory + mounted FSM exact equal-weight multi-prototype rerank
+    n_active_blocks = 3.0 if fsm_ids else 2.0
     scored_twins: list[TwinCandidateStage1] = []
     for pre_rank, k_idx in enumerate(top_pre_indices):
         e_i = pass_entry_idx[k_idx]
@@ -1057,18 +1155,34 @@ def _scan_single_fms(
 
         traj_32 = compute_process_trajectory_32d(sc, b_i, c_sgn, fms=target_fms)
         allow_el = pre_rank < int(elastic_top_k)
-        comp = process_trajectory_distance(
-            seed_t32,
-            traj_32,
-            allow_elastic_band1=allow_el,
-            return_components=True,
-        )
-        assert isinstance(comp, dict)
-        d_traj = float(comp["d_traj"])
-        d_shape = float(comp["d_shape"])
-        d_rhythm = float(comp["d_rhythm"])
-        d_wq = float(d_wide[k_idx])
-        d_fin = float(0.55 * d_traj + 0.45 * d_wq)
+
+        best_d_fin = 1e18
+        best_d_traj = 1.0
+        best_d_shape = 1.0
+        best_d_rhythm = 1.0
+        best_d_wq = 1.0
+        best_d_fsm = 0.0
+        best_aid = anchor_ids[0]
+        for k_a in range(k_anc):
+            comp = process_trajectory_distance(
+                A32[k_a],
+                traj_32,
+                allow_elastic_band1=allow_el,
+                return_components=True,
+            )
+            assert isinstance(comp, dict)
+            d_tr_k = float(comp["d_traj"])
+            d_wq_k = float(d_wide_mat[k_idx, k_a])
+            d_fs_k = float(d_fsm_mat[pre_rank, k_a]) if fsm_ids else 0.0
+            d_fin_k = float((d_tr_k + d_wq_k + d_fs_k) / n_active_blocks)
+            if d_fin_k < best_d_fin:
+                best_d_fin = d_fin_k
+                best_d_traj = d_tr_k
+                best_d_shape = float(comp["d_shape"])
+                best_d_rhythm = float(comp["d_rhythm"])
+                best_d_wq = d_wq_k
+                best_d_fsm = d_fs_k
+                best_aid = anchor_ids[k_a]
 
         t_star_open = int(sc.open_ts[b_i])
         t_star_close = int(sc.close_ts[b_i])
@@ -1095,11 +1209,13 @@ def _scan_single_fms(
                 window_bars=int(w_bars),
                 highlight_start_ts=hl_start_ts,
                 highlight_end_ts=hl_end_ts,
-                d_final=d_fin,
-                d_traj=d_traj,
-                d_shape=d_shape,
-                d_rhythm=d_rhythm,
-                d_wide_quantile=d_wq,
+                d_final=best_d_fin,
+                d_traj=best_d_traj,
+                d_shape=best_d_shape,
+                d_rhythm=best_d_rhythm,
+                d_wide_quantile=best_d_wq,
+                d_fsm=best_d_fsm,
+                nearest_anchor_id=best_aid,
                 features_18=X_pool[k_idx].copy(),
                 trajectory_32=traj_32,
             )
@@ -1129,13 +1245,20 @@ def scan_stage1_twins(
     scarcity_threshold: float = SCARCITY_D_FINAL_THRESHOLD,
     min_true_twins: int = MIN_TRUE_TWINS_REQUIRED,
     min_warmup_bars: int = 65,
+    seed_anchors: Sequence[Mapping[str, Any]] | None = None,
+    mounted_fsm_ids: Sequence[str] = (),
 ) -> Stage1ScanResult:
-    """SOP v3.1 Stage-1 Zero-PnL Same-Scale Live Window Scan & 32D Trajectory Rerank.
+    """SOP v3.1/v3.2 Stage-1 Zero-PnL Same-Scale Live Window Scan & 32D Wide-Angle + FSM Rerank.
 
     - Main pool hard-locks `fms == seed_fms` (`cross_scale_mixed_in_main_pool == 0`).
+    - Supports single or multi-anchor golden prototypes with uniform equal-weight blocks
+      `18D (strictly causal quantile) + 32D (wide-angle trajectory) + mounted FSM`, `min_k D(x, a_k)`,
+      and Per-Anchor Quota Round-Robin Top-K selection.
     - Triggers `status == "INSUFFICIENT_TRUE_TWINS"` when `< min_true_twins` or rank-`min_true_twins`
       `d_final > scarcity_threshold`, emitting ONLY true neighbors with `d_final <= scarcity_threshold`.
     """
+    from .strategy_native_distiller import select_per_anchor_quota_round_robin
+
     # Re-verify strict pre-2025 lock on every entry
     for entry in base_table.entries:
         _validate_entry_pre2025(entry)
@@ -1160,6 +1283,12 @@ def scan_stage1_twins(
         and (src_filter is None or str(e.source_kind).strip().lower() in src_filter)
     ]
 
+    anchor_ids_order = (
+        [str(a.get("anchor_id") or f"seed_{i}") for i, a in enumerate(seed_anchors)]
+        if (seed_anchors and len(seed_anchors) > 0)
+        else ["seed_0"]
+    )
+
     reranked, n_scanned, n_h1, n_h2, n_non_ov, n_top_pre = _scan_single_fms(
         filtered_entries,
         seed_x18=seed_x18,
@@ -1173,7 +1302,47 @@ def scan_stage1_twins(
         non_overlap_bars=non_overlap_bars,
         scan_both_directions=scan_both_directions,
         min_warmup_bars=min_warmup_bars,
+        seed_anchors=seed_anchors,
+        mounted_fsm_ids=mounted_fsm_ids,
     )
+
+    def _rerank_with_quota(pool: Sequence[TwinCandidateStage1], k_lim: int) -> list[TwinCandidateStage1]:
+        picked = select_per_anchor_quota_round_robin(
+            pool,
+            anchor_ids_order,
+            k_lim,
+            anchor_key_fn=lambda c: str(c.nearest_anchor_id),
+            sort_key_fn=lambda c: (float(c.d_final), float(c.d_traj), int(c.t_star), str(c.candidate_id)),
+        )
+        return [
+            TwinCandidateStage1(
+                rank=r_i + 1,
+                candidate_id=c.candidate_id,
+                market=c.market,
+                source_kind=c.source_kind,
+                symbol=c.symbol,
+                contract_id=c.contract_id,
+                timeframe=c.timeframe,
+                fms=c.fms,
+                sgn=c.sgn,
+                bar_idx=c.bar_idx,
+                t_star=c.t_star,
+                t_star_close=c.t_star_close,
+                window_bars=c.window_bars,
+                highlight_start_ts=c.highlight_start_ts,
+                highlight_end_ts=c.highlight_end_ts,
+                d_final=c.d_final,
+                d_traj=c.d_traj,
+                d_shape=c.d_shape,
+                d_rhythm=c.d_rhythm,
+                d_wide_quantile=c.d_wide_quantile,
+                d_fsm=c.d_fsm,
+                nearest_anchor_id=c.nearest_anchor_id,
+                features_18=c.features_18,
+                trajectory_32=c.trajectory_32,
+            )
+            for r_i, c in enumerate(picked)
+        ]
 
     min_req = max(1, int(min_true_twins))
     rank15_d = float(reranked[min_req - 1].d_final) if len(reranked) >= min_req else None
@@ -1181,70 +1350,18 @@ def scan_stage1_twins(
 
     if is_scarce:
         status = INSUFFICIENT_TRUE_TWINS_CODE
-        true_only = [c for c in reranked if c.d_final <= float(scarcity_threshold)][: max(0, int(top_out_k))]
-        emitted = [
-            TwinCandidateStage1(
-                rank=r_i + 1,
-                candidate_id=c.candidate_id,
-                market=c.market,
-                source_kind=c.source_kind,
-                symbol=c.symbol,
-                contract_id=c.contract_id,
-                timeframe=c.timeframe,
-                fms=c.fms,
-                sgn=c.sgn,
-                bar_idx=c.bar_idx,
-                t_star=c.t_star,
-                t_star_close=c.t_star_close,
-                window_bars=c.window_bars,
-                highlight_start_ts=c.highlight_start_ts,
-                highlight_end_ts=c.highlight_end_ts,
-                d_final=c.d_final,
-                d_traj=c.d_traj,
-                d_shape=c.d_shape,
-                d_rhythm=c.d_rhythm,
-                d_wide_quantile=c.d_wide_quantile,
-                features_18=c.features_18,
-                trajectory_32=c.trajectory_32,
-            )
-            for r_i, c in enumerate(true_only)
-        ]
+        true_only = [c for c in reranked if c.d_final <= float(scarcity_threshold)]
+        emitted = _rerank_with_quota(true_only, max(0, int(top_out_k)))
         r15_str = "N/A" if rank15_d is None else f"{rank15_d:.4f}"
         scarcity_msg = (
             f"同尺标 {locked_fms} 在 {window_mode} 窗口内真同类不足"
-            f"（仅 {len(true_only)} 条满足 D_final <= {scarcity_threshold:.2f}，"
+            f"（仅 {len(emitted)} 条满足 D_final <= {scarcity_threshold:.2f}，"
             f"第 {min_req} 名 D_final={r15_str}），已拒绝远距拼凑，"
             f"建议扩扫 full_9y (2016-2024) 窗口。"
         )
     else:
         status = "OK"
-        emitted = [
-            TwinCandidateStage1(
-                rank=r_i + 1,
-                candidate_id=c.candidate_id,
-                market=c.market,
-                source_kind=c.source_kind,
-                symbol=c.symbol,
-                contract_id=c.contract_id,
-                timeframe=c.timeframe,
-                fms=c.fms,
-                sgn=c.sgn,
-                bar_idx=c.bar_idx,
-                t_star=c.t_star,
-                t_star_close=c.t_star_close,
-                window_bars=c.window_bars,
-                highlight_start_ts=c.highlight_start_ts,
-                highlight_end_ts=c.highlight_end_ts,
-                d_final=c.d_final,
-                d_traj=c.d_traj,
-                d_shape=c.d_shape,
-                d_rhythm=c.d_rhythm,
-                d_wide_quantile=c.d_wide_quantile,
-                features_18=c.features_18,
-                trajectory_32=c.trajectory_32,
-            )
-            for r_i, c in enumerate(reranked[: max(0, int(top_out_k))])
-        ]
+        emitted = _rerank_with_quota(reranked, max(0, int(top_out_k)))
         scarcity_msg = ""
 
     # Optional cross-scale appendix (physically isolated from main pool)
@@ -1267,6 +1384,8 @@ def scan_stage1_twins(
                 non_overlap_bars=non_overlap_bars,
                 scan_both_directions=scan_both_directions,
                 min_warmup_bars=min_warmup_bars,
+                seed_anchors=seed_anchors,
+                mounted_fsm_ids=mounted_fsm_ids,
             )
             app_raw.extend(oth_res[: min(5, top_out_k)])
         app_raw.sort(key=lambda c: (c.d_final, c.d_traj, c.t_star, c.candidate_id))
@@ -1292,11 +1411,18 @@ def scan_stage1_twins(
                 d_shape=c.d_shape,
                 d_rhythm=c.d_rhythm,
                 d_wide_quantile=c.d_wide_quantile,
+                d_fsm=c.d_fsm,
+                nearest_anchor_id=c.nearest_anchor_id,
                 features_18=c.features_18,
                 trajectory_32=c.trajectory_32,
             )
             for r_i, c in enumerate(app_raw[: min(10, max(1, int(top_out_k)))])
         ]
+
+    nearest_anchor_dist: dict[str, int] = {aid: 0 for aid in dict.fromkeys(anchor_ids_order)}
+    for tw in emitted:
+        aid_t = str(tw.nearest_anchor_id or anchor_ids_order[0])
+        nearest_anchor_dist[aid_t] = nearest_anchor_dist.get(aid_t, 0) + 1
 
     # Seed vs Top-10 pure geometric parity summary (ZERO PnL fields)
     top10 = emitted[:10]
@@ -1316,7 +1442,9 @@ def scan_stage1_twins(
             "top10_mean_d_shape": round(float(np.mean([c.d_shape for c in top10])), 6),
             "top10_mean_d_rhythm": round(float(np.mean([c.d_rhythm for c in top10])), 6),
             "top10_mean_d_wide_quantile": round(float(np.mean([c.d_wide_quantile for c in top10])), 6),
+            "top10_mean_d_fsm": round(float(np.mean([c.d_fsm for c in top10])), 6),
             "top10_mean_d_final": round(float(np.mean([c.d_final for c in top10])), 6),
+            "nearest_anchor_distribution": nearest_anchor_dist,
         }
     else:
         seed_vs_top10 = {
@@ -1333,7 +1461,9 @@ def scan_stage1_twins(
             "top10_mean_d_shape": None,
             "top10_mean_d_rhythm": None,
             "top10_mean_d_wide_quantile": None,
+            "top10_mean_d_fsm": None,
             "top10_mean_d_final": None,
+            "nearest_anchor_distribution": nearest_anchor_dist,
         }
 
     funnel = ScanFunnelCounts(

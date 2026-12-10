@@ -152,7 +152,7 @@
   function onPane(pane) { if (!state.active || pane === 'saved') return; state.active = false; if ($('favoritesPanel')) $('favoritesPanel').hidden = true; if ($('favoritesTab')) { $('favoritesTab').classList.remove('active'); $('favoritesTab').setAttribute('aria-selected', 'false'); } }
   function show() {
     if (!root.ResearchUI?.setRightPane?.('saved')) return;
-    root.ResearchUI?.dismissChartSignalSelection?.();
+    root.ResearchUI?.leaveSignalHighlight?.();
     root.ResearchUI?.prepareFavoriteBrowse?.();
     state.active = true; if ($('strategyResearchPanel')) $('strategyResearchPanel').hidden = true;
     if ($('favoritesPanel')) $('favoritesPanel').hidden = false;

@@ -557,6 +557,7 @@
     const queue = () => { if (!light || !markQueueRows()) renderQueue({ followActive: true }); };
     const now = () => root.performance?.now?.() ?? Date.now(), t0 = now();
     let tCard = null;
+    const signalHighlightEpoch = root.ResearchUI?.signalHighlightEpoch?.();
     state.loadingId = id; queue();
     try {
       const card = await fetchCard(id);
@@ -564,7 +565,7 @@
       if (state.loadingId !== id) return false;
       state.inPlacePreview = false;
       const savedDrafts = restoreDraftMap(card);
-      const ok = await root.ResearchUI?.loadModelReviewCard?.(card, card.datasets.micro, { strategyId: DRAW_STRATEGY, draft: savedDrafts.micro || null, keepRightPane });
+      const ok = await root.ResearchUI?.loadModelReviewCard?.(card, card.datasets.micro, { strategyId: DRAW_STRATEGY, draft: savedDrafts.micro || null, keepRightPane, signalHighlightEpoch });
       if (ok === false) throw new Error('图表载入失败');
       state.curId = id; state.card = card;
       Object.assign(state, { macroIdx: 0, mainIsMicro: true, drafts: savedDrafts, escBackup: null, remarkArmed: false });
@@ -1475,6 +1476,7 @@
         const sig = (root.IncubatorSignalsUI?.state?.data?.signals || []).find(s => s && s.id === sigId);
         if (!sig || state.loadingIncId === sigId) return;
         const request = Symbol(sigId);
+        const signalHighlightEpoch = root.ResearchUI?.signalHighlightEpoch?.();
         state.incChartRequest = request;
         state.loadingIncId = sigId;
         renderQueue();
@@ -1497,6 +1499,7 @@
               if (!positioned && state.incChartRequest === request) ui?.jumpChartToTime?.(sig.signal_time);
             }
             if (state.incChartRequest !== request || state.queueTab !== 'incubator' || !state.on) return;
+            if (signalHighlightEpoch !== ui?.signalHighlightEpoch?.()) return;
             state.curIncId = sigId;
             root.IncubatorSignalsUI?.previewOnChart?.(sigId);
           } catch (err) {

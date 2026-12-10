@@ -370,13 +370,67 @@ def _eval_fsm_single_s(
     o, h, l, c = _extract_ohlc_from_cache(cache)
     if cache.n < 65:
         return np.zeros(len(queries), dtype=np.float64)
-    p_fast = int(fms[0]) if int(fms[0]) in (5, 10, 20, 35) else 10
+    p_fast = max(3, int(fms[0]))
     ctx = precompute_s_fsm_context(o, h, l, c, periods=(p_fast,))
     out = np.zeros(len(queries), dtype=np.float64)
     for k, (idx, sgn) in enumerate(queries):
         if 65 <= idx < cache.n:
             ev = evaluate_bar_s_fsm(ctx, p_fast, idx, 1 if int(sgn) > 0 else -1)
-            out[k] = 1.0 if bool(ev.get("is_confirm") or int(ev.get("state_code", 0)) >= 2) else 0.0
+            st = int(ev.get("state_code", 0))
+            if st in (3, 4):
+                # S3_PRE_TURN_ARC2 (unfinished turn) + S4_TURN_CONFIRM (just confirmed)
+                out[k] = 1.0
+            elif st == 2:
+                # S2_DECEL_ARC1 (still counter-pushing / decelerating before turn)
+                out[k] = -0.5
+            else:
+                # S0_NONE(0), S1_PRE_LINE(1), S5_POST_S_LINE(5 post-S straight cruise) -> strictly 0.0
+                out[k] = 0.0
+    return out
+
+
+def _eval_fsm_slow_ma_spine(
+    cache: SeriesFeatureCache, queries: Sequence[tuple[int, int]], fms: tuple[int, int, int]
+) -> np.ndarray:
+    """Universal slow-MA spine primitive FSM reusing frozen `ma_primitives` (`line.py` & `arc.py`).
+
+    Operates directly on origin-shifted `(o_rel, h_rel, l_rel, c_rel)` for bit-exact affine mirror
+    symmetry (`P' = K - P, sgn' = -sgn`), scale invariance (`P'' = alpha * P`), and strict causality.
+    """
+    if not queries:
+        return np.zeros(0, dtype=np.float64)
+    from quant_lib.regimes.ma_primitives import precompute_ma_primitives_context
+    from quant_lib.regimes.ma_primitives.arc import scan_ma_arc
+    from quant_lib.regimes.ma_primitives.line import scan_ma_line
+
+    p_slow = max(3, int(fms[2]))
+    if cache.n <= p_slow + 3:
+        return np.zeros(len(queries), dtype=np.float64)
+    ctx = precompute_ma_primitives_context(
+        cache.o_rel,
+        cache.h_rel,
+        cache.l_rel,
+        cache.c_rel,
+        periods=(p_slow,),
+    )
+    l_res = scan_ma_line(ctx, p_slow)
+    a_res = scan_ma_arc(ctx, p_slow)
+
+    out = np.zeros(len(queries), dtype=np.float64)
+    for k, (idx, sgn) in enumerate(queries):
+        if 0 <= idx < cache.n:
+            s_i = 1 if int(sgn) > 0 else -1
+            line_same = bool(l_res["line_up"][idx]) if s_i == 1 else bool(l_res["line_dn"][idx])
+            line_opp = bool(l_res["line_dn"][idx]) if s_i == 1 else bool(l_res["line_up"][idx])
+            arc_same = bool(a_res["arc_up"][idx]) if s_i == 1 else bool(a_res["arc_dn"][idx])
+            arc_opp = bool(a_res["arc_dn"][idx]) if s_i == 1 else bool(a_res["arc_up"][idx])
+            rev_opp = bool(a_res["rev_arc_dn"][idx]) if s_i == 1 else bool(a_res["rev_arc_up"][idx])
+            if line_same or (arc_same and not arc_opp and not rev_opp):
+                out[k] = 1.0
+            elif line_opp or rev_opp:
+                out[k] = -1.0
+            else:
+                out[k] = 0.0
     return out
 
 
@@ -554,6 +608,16 @@ FSM_FEATURE_REGISTRY: dict[str, FsmFeatureEntry] = {
         source_tokens=("turtle_soup_state",),
         aliases=("turtle_soup_v4", "ts4", "spoon", "fsm_11"),
         extract_fn=_eval_fsm_turtle_soup_v4,
+    ),
+    "slow_ma_spine": FsmFeatureEntry(
+        canonical_id="slow_ma_spine",
+        fsm_code="FSM_12",
+        lineage_key="slow_ma_spine",
+        cn_name="慢线脊梁顺势直线或推进圆弧原语",
+        role="positive",
+        source_tokens=("ma_primitives", "slow_ma_spine"),
+        aliases=("slow_ma_spine", "spine", "fsm_12"),
+        extract_fn=_eval_fsm_slow_ma_spine,
     ),
 }
 
@@ -1362,6 +1426,114 @@ def _compute_constitutional_7_metrics(
     }
 
 
+INTRADAY_TF_LADDER: tuple[str, ...] = ("3m", "5m", "10m", "15m", "30m", "60m", "120m", "240m")
+
+
+def _norm_tf_tier(tf: str) -> str:
+    s = str(tf or "").strip()
+    if s.startswith("s") and s[1:] in ("30m", "60m", "120m", "240m"):
+        return s[1:]
+    rev = {"M1": "1m", "M5": "5m", "M15": "15m", "M30": "30m", "H1": "60m", "H4": "240m", "D1": "1d", "1D": "1d"}
+    return rev.get(s, s.lower())
+
+
+def resolve_same_tier_timeframes(
+    seed_timeframes: Sequence[str | None],
+    *,
+    all_timeframes: bool = False,
+) -> tuple[str, ...] | None:
+    """Resolve default Stage 1 same-tier timeframe filter (seed TFs +/- 1 adjacent intraday tier; `1d` isolated).
+
+    Returns `None` (no TF restriction) when `all_timeframes=True` or when no explicit seed timeframes exist.
+    """
+    if all_timeframes:
+        return None
+    normed = [_norm_tf_tier(tf) for tf in seed_timeframes if str(tf or "").strip()]
+    if not normed:
+        return None
+    allowed: set[str] = set()
+    for tf in normed:
+        if tf == "1d":
+            allowed.add("1d")
+        elif tf in INTRADAY_TF_LADDER:
+            idx = INTRADAY_TF_LADDER.index(tf)
+            for j in range(max(0, idx - 1), min(len(INTRADAY_TF_LADDER), idx + 2)):
+                allowed.add(INTRADAY_TF_LADDER[j])
+        else:
+            allowed.add(tf)
+    ordered = [t for t in INTRADAY_TF_LADDER if t in allowed]
+    if "1d" in allowed:
+        ordered.append("1d")
+    for t in sorted(allowed):
+        if t not in ordered:
+            ordered.append(t)
+    return tuple(ordered)
+
+
+def select_per_anchor_quota_round_robin(
+    scored_items: Sequence[Any],
+    anchor_ids: Sequence[str],
+    sample_size: int,
+    *,
+    anchor_key_fn: Callable[[Any], str],
+    sort_key_fn: Callable[[Any], Any],
+) -> list[Any]:
+    """Per-Anchor Quota Round-Robin Top-K selector preventing a common sub-state anchor from crowding out rare ones.
+
+    Guarantees `min_quota = max(1, sample_size // (2 * len(unique_anchors)))` closest non-overlapping cards
+    per anchor (when available), then fills remaining seats by global ascending `sort_key_fn`.
+    """
+    k_take = max(0, int(sample_size))
+    if k_take == 0 or not scored_items:
+        return []
+    ordered_all = sorted(scored_items, key=sort_key_fn)
+    unique_anchors = list(dict.fromkeys(str(a) for a in anchor_ids if str(a)))
+    if len(unique_anchors) <= 1:
+        return ordered_all[:k_take]
+
+    min_quota = max(1, k_take // (2 * len(unique_anchors)))
+    buckets: dict[str, list[int]] = {aid: [] for aid in unique_anchors}
+    for idx_i, item in enumerate(ordered_all):
+        aid = str(anchor_key_fn(item))
+        if aid in buckets:
+            buckets[aid].append(idx_i)
+
+    chosen_idx: list[int] = []
+    chosen_set: set[int] = set()
+    ptr: dict[str, int] = {aid: 0 for aid in unique_anchors}
+
+    # Phase 1: Round-robin quota allocation across all input golden anchors
+    for _round in range(min_quota):
+        for aid in unique_anchors:
+            if len(chosen_idx) >= k_take:
+                break
+            b_list = buckets[aid]
+            p = ptr[aid]
+            while p < len(b_list) and b_list[p] in chosen_set:
+                p += 1
+            if p < len(b_list):
+                pick = b_list[p]
+                chosen_idx.append(pick)
+                chosen_set.add(pick)
+                ptr[aid] = p + 1
+            else:
+                ptr[aid] = p
+        if len(chosen_idx) >= k_take:
+            break
+
+    # Phase 2: Fill remaining seats by global ascending d_final
+    for idx_i in range(len(ordered_all)):
+        if len(chosen_idx) >= k_take:
+            break
+        if idx_i not in chosen_set:
+            chosen_idx.append(idx_i)
+            chosen_set.add(idx_i)
+
+    selected = [ordered_all[i] for i in chosen_idx]
+    selected.sort(key=sort_key_fn)
+    return selected
+
+
 def _resolve_golden_anchor_representations(
     anchor_seeds: Sequence[str | Path | Mapping[str, Any]],
     *,
@@ -1467,12 +1639,16 @@ def _resolve_golden_anchor_representations(
                 "anchor_idx": idx,
                 "t_star": int(seed_cache.open_ts[idx]),
                 "anchor_close_ts": anchor_close_ts,
+                "anchor_mode": str(aud.anchor_mode),
+                "is_mt4": bool(is_mt4),
                 "is_post_2024": is_post_2024,
                 "fms": list(fms),
                 "features_18": np.asarray(f18, dtype=np.float64),
                 "trajectory_32": np.asarray(t32, dtype=np.float64),
                 "fsm_vec": fsm_vals,
                 "features_full": feat_full,
+                "doc": clean_doc,
+                "cache": seed_cache,
             }
         )
     return resolved
@@ -1495,15 +1671,22 @@ def generate_native_stage1_alignment_queue(
     domestic_archive: Path | str = "market-data/tq-pro-archive",
     mt4_sqlite: Path | str | None = "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
     samples_root: Path | str = "strategy-research-v2",
+    fms_explicit: bool = True,
+    force_fms: bool = False,
+    allow_zero_fsm: bool = False,
+    allow_low_seed_coverage: bool = False,
+    all_timeframes: bool = False,
+    allowed_timeframes: Sequence[str] | None = None,
+    out_dir: Path | str | None = None,
 ) -> dict[str, Any]:
     """Channel A Stage 1: Deterministic outcome-independent native signal queue (physically ZERO PnL).
 
     - Without `anchor_seeds`: deterministic chronological sampling across `<= 2024-12-31` native signals.
-    - With `anchor_seeds` (`S_gold`): ranks native signals against `S_gold` using ONLY frozen `18D` quantile
-      distance + `32D` process trajectory distance + mounted `Core-4` FSM agreement (uniform weights when
-      `len(S_gold) < 30`, zero ad-hoc feature invention, zero `if-else` magic thresholds), and emits two
-      physically separated Workbench files (`<task_id>_alignment_queue.json` & `<task_id>_noise_top10.json`).
+    - With `anchor_seeds` (`S_gold`): executes G1~G4 Pre-flight Hard Locks, then ranks native signals against
+      `S_gold` using ONLY frozen `18D` causal quantile distance + `32D` wide-angle process trajectory distance
+      + mounted FSM agreement with Per-Anchor Quota Round-Robin and default same-tier TF isolation.
     """
+    from .seed_fast_query import run_preflight_gates, write_preflight_diagnosis_json
     from .wide_context_features import (
         compute_process_trajectory_32d,
         process_trajectory_distance,
@@ -1531,6 +1714,44 @@ def generate_native_stage1_alignment_queue(
         else []
     )
 
+    eff_allowed_tfs: tuple[str, ...] | None = None
+    if allowed_timeframes is not None:
+        eff_allowed_tfs = tuple(_norm_tf_tier(t) for t in allowed_timeframes if str(t).strip())
+    elif has_anchors:
+        eff_allowed_tfs = resolve_same_tier_timeframes(
+            [str(a.get("timeframe") or "") for a in golden_anchors],
+            all_timeframes=all_timeframes,
+        )
+
+    preflight_diagnosis: dict[str, Any] | None = None
+    preflight_path: Path | None = None
+    g4_warning_flag = False
+    g4_warning_msg = ""
+    if has_anchors:
+        preflight_diagnosis = run_preflight_gates(
+            task_id=task_id,
+            channel="distill_strategy",
+            anchors=golden_anchors,
+            locked_fms=fms,
+            fms_explicit=fms_explicit,
+            force_fms=force_fms,
+            mounted_fsms=mounted_fsms,
+            allow_zero_fsm=allow_zero_fsm,
+            allowed_timeframes=eff_allowed_tfs,
+            all_timeframes=all_timeframes,
+            strategy_adapter=adapter,
+            allow_low_seed_coverage=allow_low_seed_coverage,
+        )
+        g4_info = (preflight_diagnosis.get("gates") or {}).get("G4_strategy_pool_coverage") or {}
+        g4_warning_flag = bool(g4_info.get("warning_exempted", False))
+        g4_warning_msg = str(g4_info.get("warning_message") or "")
+        preflight_path = write_preflight_diagnosis_json(
+            preflight_diagnosis,
+            task_id=task_id,
+            queues_dir=queues_dir,
+            out_dir=out_dir,
+        )
+
     # Allow index/MT4 in Stage 1 when golden anchors are used so 100% of Workbench cards open cleanly (Iron Rule 11)
     valid_entries, excluded_syms, _ = _iter_validated_domestic_entries(
         base_table, allow_index_for_stage1=has_anchors
@@ -1539,6 +1760,9 @@ def generate_native_stage1_alignment_queue(
         for ent in base_table.entries:
             if str(ent.market).lower() == "mt4" or str(ent.source_kind).lower() == "mt4":
                 valid_entries.append(ent)
+    if eff_allowed_tfs is not None:
+        tf_set = set(eff_allowed_tfs)
+        valid_entries = [e for e in valid_entries if _norm_tf_tier(str(e.timeframe)) in tf_set]
 
     win_bars = int(resolve_trajectory_window_bars(fms))
     hl_mas = sorted({3, 5, 10, 20, 35, 50, 60, int(fms[0]), int(fms[1]), int(fms[2])}) if has_anchors else [int(x) for x in fms]
@@ -1692,7 +1916,37 @@ def generate_native_stage1_alignment_queue(
             used_ts.append(sig_ts)
             dedup_idx.append(i)
 
-        top500_idx = dedup_idx[:500]
+        # Ensure per-anchor pre-screen seats before exact 32D scoring so rare sub-state anchors are never starved
+        pre_cap = 500
+        if len(dedup_idx) <= pre_cap or K_anc <= 1:
+            top500_idx = dedup_idx[:pre_cap]
+        else:
+            per_anc_pre = max(20, pre_cap // (2 * K_anc))
+            pre_chosen: list[int] = []
+            pre_seen: set[int] = set()
+            for k_a in range(K_anc):
+                anc_sorted = sorted(
+                    dedup_idx,
+                    key=lambda idx_i: (float(pre_score_mat[idx_i, k_a]), int(raw_signals[idx_i]["anchor_t_star_close"])),
+                )
+                taken_k = 0
+                for idx_i in anc_sorted:
+                    if idx_i not in pre_seen:
+                        pre_chosen.append(idx_i)
+                        pre_seen.add(idx_i)
+                        taken_k += 1
+                        if taken_k >= per_anc_pre or len(pre_chosen) >= pre_cap:
+                            break
+                if len(pre_chosen) >= pre_cap:
+                    break
+            for idx_i in dedup_idx:
+                if len(pre_chosen) >= pre_cap:
+                    break
+                if idx_i not in pre_seen:
+                    pre_chosen.append(idx_i)
+                    pre_seen.add(idx_i)
+            top500_idx = pre_chosen
+
         n_active_blocks = 3.0 if mounted_fsms else 2.0
         scored_top: list[tuple[float, float, float, float, int, str]] = []
         for i in top500_idx:
@@ -1713,12 +1967,21 @@ def generate_native_stage1_alignment_queue(
                     best_d_fs = d_fs_k
                     best_aid = str(ga["anchor_id"])
             scored_top.append((best_d_fin, best_d_tr, best_d_wd, best_d_fs, i, best_aid))
-        scored_top.sort(key=lambda t: (t[0], int(raw_signals[t[4]]["anchor_t_star_close"])))
 
         k_take = max(1, int(sample_size))
+        selected_top = select_per_anchor_quota_round_robin(
+            scored_top,
+            [str(ga["anchor_id"]) for ga in golden_anchors],
+            k_take,
+            anchor_key_fn=lambda t: str(t[5]),
+            sort_key_fn=lambda t: (float(t[0]), int(raw_signals[t[4]]["anchor_t_star_close"])),
+        )
         sampled = []
-        for rk, (d_fin, d_tr, d_wd, d_fs, idx_i, near_aid) in enumerate(scored_top[:k_take], start=1):
+        nearest_anchor_dist: dict[str, int] = {str(ga["anchor_id"]): 0 for ga in golden_anchors}
+        for rk, (d_fin, d_tr, d_wd, d_fs, idx_i, near_aid) in enumerate(selected_top, start=1):
+            nearest_anchor_dist[near_aid] = nearest_anchor_dist.get(near_aid, 0) + 1
             sig = dict(raw_signals[idx_i])
+            sig["nearest_anchor_id"] = near_aid
             sig["pair_role"] = f"#{rk} 黄金近邻({near_aid}) | 综合距={d_fin:.3f} (轨迹={d_tr:.3f}, 广角={d_wd:.3f}, FSM={d_fs:.3f})"
             sig["geometry_metrics"] = {
                 **dict(sig["geometry_metrics"]),
@@ -1759,11 +2022,14 @@ def generate_native_stage1_alignment_queue(
             "mounted_fsms": list(mounted_fsms),
             "feature_weight_mode": weight_mode,
             "min_samples_for_learned_weights": int(MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS),
-            "multi_anchor_aggregation": "min_nearest_anchor_uniform_blocks",
+            "multi_anchor_aggregation": "min_nearest_anchor_uniform_blocks_quota_rr",
             "quantile_ranking_mode": "strictly_causal_expanding_prefix",
             "post_2024_anchors_visual_only_count": sum(1 for a in golden_anchors if bool(a.get("is_post_2024"))),
+            "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
+            "nearest_anchor_distribution": nearest_anchor_dist,
         }
     else:
+        nearest_anchor_dist = {str(ga["anchor_id"]): 0 for ga in golden_anchors} if has_anchors else {}
         # STRICTLY deterministic chronological ordering (zero PnL sorting!)
         raw_signals.sort(key=lambda s: (int(s["anchor_t_star_close"]), str(s["symbol"]), str(s["timeframe"]), int(s["bar_idx"])))
         k_take = max(1, int(sample_size))
@@ -1871,6 +2137,12 @@ def generate_native_stage1_alignment_queue(
             "golden_anchors": [a["anchor_id"] for a in golden_anchors],
         },
         "signals": sampled,
+        "nearest_anchor_distribution": nearest_anchor_dist,
+        "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
+        "preflight_diagnosis": preflight_diagnosis,
+        "preflight_diagnosis_path": str(preflight_path) if preflight_path is not None else None,
+        "g4_low_seed_coverage_warning": bool(g4_warning_flag),
+        "g4_low_seed_coverage_message": g4_warning_msg,
         "zero_pnl_verified": True,
     }
     result["stage1_report_md"] = render_stage1_alignment_report_md(result)

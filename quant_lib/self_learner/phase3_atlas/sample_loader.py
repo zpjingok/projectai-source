@@ -2175,12 +2175,16 @@ def audit_sample_anchor(
     else:
         fms_resolved = (int(fms[0]), int(fms[1]), int(fms[2]))
 
-    if len(seg_infos) >= 2:
-        min_end_idx = int(min(s["end_idx"] for s in seg_infos))
-        max_end_idx = int(max(s["end_idx"] for s in seg_infos))
+    # Exclude macro background lines (>=120) from right-end span audit when >= 2 core segments exist
+    core_seg_infos = [s for s in seg_infos if s["period"] is None or int(s["period"]) < 120]
+    span_segs = core_seg_infos if len(core_seg_infos) >= 2 else seg_infos
+
+    if len(span_segs) >= 2:
+        min_end_idx = int(min(s["end_idx"] for s in span_segs))
+        max_end_idx = int(max(s["end_idx"] for s in span_segs))
         ma_end_span_bars = int(max_end_idx - min_end_idx)
-    elif len(seg_infos) == 1:
-        min_end_idx = int(seg_infos[0]["end_idx"])
+    elif len(span_segs) == 1:
+        min_end_idx = int(span_segs[0]["end_idx"])
         max_end_idx = min_end_idx
         ma_end_span_bars = 0
     else:
@@ -2281,22 +2285,27 @@ def audit_sample_anchor(
             _, _, anchor_mode, anchor_shift = aligned
     else:
         t0 = _ts_to_idx(explicit_ts)
-        best_i: int | None = None
-        best_dist = 999
-        for cand in range(max(6, t0 - 3), min(n - 1, t0 + 2) + 1):
-            if _is_pullback_inflection(cache, cand, s_i, fms_resolved[0]):
-                dist = abs(cand - t0)
-                if dist < best_dist:
-                    best_dist = dist
-                    best_i = cand
-        if best_i is not None:
-            idx_star = best_i
-            anchor_shift = int(best_i - t0)
-            anchor_mode = f"tier1_{explicit_key}_inflection"
-        else:
+        if bool(clean.get("exact_signal_anchor")):
             idx_star = t0
             anchor_shift = 0
             anchor_mode = f"tier1_{explicit_key}_exact"
+        else:
+            best_i: int | None = None
+            best_dist = 999
+            for cand in range(max(6, t0 - 3), min(n - 1, t0 + 2) + 1):
+                if _is_pullback_inflection(cache, cand, s_i, fms_resolved[0]):
+                    dist = abs(cand - t0)
+                    if dist < best_dist:
+                        best_dist = dist
+                        best_i = cand
+            if best_i is not None:
+                idx_star = best_i
+                anchor_shift = int(best_i - t0)
+                anchor_mode = f"tier1_{explicit_key}_inflection"
+            else:
+                idx_star = t0
+                anchor_shift = 0
+                anchor_mode = f"tier1_{explicit_key}_exact"
 
     raw_shift_meta = clean.get("anchor_shift_bars")
     if raw_shift_meta is not None:

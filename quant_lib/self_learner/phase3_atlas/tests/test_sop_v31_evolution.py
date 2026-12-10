@@ -434,6 +434,9 @@ class TestSopV31Evolution(unittest.TestCase):
                     "ut_v21_01_cli_ok",
                     "--sample-json",
                     str(s_path),
+                    "--fms",
+                    "20-35-50",
+                    "--allow-zero-fsm",
                     "--anchor-override",
                     str(fast_end_idx),
                     "--domestic-archive",
@@ -648,11 +651,11 @@ class TestSopV31Evolution(unittest.TestCase):
     # UT-V21-03: All 4 ladders (incl. 35-50-60) & 3m~120m isolation + scarcity gate
     # ------------------------------------------------------------------
     def test_ut_v21_03_all_4_scales_3m_120m_isolation_and_scarcity_gate(self) -> None:
-        # Verify adaptive trajectory windows for all 4 standard scales
-        self.assertEqual(resolve_trajectory_window_bars((5, 10, 20)), 32)
-        self.assertEqual(resolve_trajectory_window_bars((10, 20, 35)), 40)
-        self.assertEqual(resolve_trajectory_window_bars((20, 35, 50)), 48)
-        self.assertEqual(resolve_trajectory_window_bars((35, 50, 60)), 56)
+        # Verify adaptive wide-angle trajectory windows (`clamp(round(2.4*s), 48, 144)`) for all 4 standard scales
+        self.assertEqual(resolve_trajectory_window_bars((5, 10, 20)), 48)
+        self.assertEqual(resolve_trajectory_window_bars((10, 20, 35)), 84)
+        self.assertEqual(resolve_trajectory_window_bars((20, 35, 50)), 120)
+        self.assertEqual(resolve_trajectory_window_bars((35, 50, 60)), 144)
         self.assertIn((35, 50, 60), STANDARD_FMS_LADDERS)
 
         tf_specs = [
@@ -1638,8 +1641,8 @@ class TestSopV31Evolution(unittest.TestCase):
             resolve_mounted_fsm_ids,
         )
 
-        # 1. Registry has all 11 canonical FSMs; default preset mounts Core-4 (`<= 6`); v1/v2 co-mount rejected
-        self.assertEqual(len(FSM_FEATURE_REGISTRY), 11)
+        # 1. Registry has all 12 canonical FSMs (incl. universal `slow_ma_spine`); default preset mounts Core-4 (`<= 6`); v1/v2 co-mount rejected
+        self.assertEqual(len(FSM_FEATURE_REGISTRY), 12)
         self.assertEqual(resolve_mounted_fsm_ids(fsm_preset="core4_plus_native"), CORE4_FSM_IDS)
         self.assertEqual(
             resolve_mounted_fsm_ids(mount_regimes="box_comp,sac2,tyv,wqp2"),
@@ -1701,6 +1704,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 noise_sample_size=4,
                 fms=(10, 20, 35),
                 anchor_seeds=[anchor_1, anchor_2],
+                allow_low_seed_coverage=True,
             )
             self.assertEqual(s1["scan_status"], "GOLDEN_ANCHOR_FROZEN_SPACE")
             self.assertEqual(s1["funnel"]["feature_weight_mode"], "uniform_frozen_anti_overfit")
@@ -2450,7 +2454,19 @@ class TestSopV31Evolution(unittest.TestCase):
         in_a = any(t.bar_idx == t_star for t in tw_a)
         in_b = any(t.bar_idx == t_star for t in tw_b)
         self.assertEqual(in_a, in_b, "P-09 ① violation: singular ATR=0 bar pass/fail flipped when future ATR mutated!")
-        self.assertFalse(in_a, "Bar t_star has opposite curvature under causal ATR and must be rejected by H2!")
+        self.assertTrue(in_a, "H-Sign1/2 hard gate removed: bar t_star with opposite curvature must NOT be hard-killed!")
+        cand_a = next(t for t in tw_a if t.bar_idx == t_star)
+        cand_b = next(t for t in tw_b if t.bar_idx == t_star)
+        self.assertEqual(
+            abs(float(cand_a.d_final) - float(cand_b.d_final)),
+            0.0,
+            "P-09 ① violation: d_final at t_star changed when future ATR[t_star+1:] mutated!",
+        )
+        self.assertEqual(
+            abs(float(cand_a.d_wide_quantile) - float(cand_b.d_wide_quantile)),
+            0.0,
+            "P-09 ① violation: d_wide_quantile at t_star changed when future ATR[t_star+1:] mutated!",
+        )
 
         # Part C (P-09 ②): `_compute_causal_quantile_wide_distances` MUST be strictly invariant to future rows!
         rng = np.random.default_rng(1302)
@@ -2531,7 +2547,7 @@ class TestSopV31Evolution(unittest.TestCase):
             )
             fn_meta = s1_het["funnel"]
             self.assertEqual(fn_meta["feature_weight_mode"], "uniform_frozen_anti_overfit")
-            self.assertEqual(fn_meta["multi_anchor_aggregation"], "min_nearest_anchor_uniform_blocks")
+            self.assertEqual(fn_meta["multi_anchor_aggregation"], "min_nearest_anchor_uniform_blocks_quota_rr")
             self.assertEqual(fn_meta["quantile_ranking_mode"], "strictly_causal_expanding_prefix")
             self.assertEqual(int(fn_meta["min_samples_for_learned_weights"]), 30)
             # Both ramp AND hookback signals must survive (no centroid H-Sign1/2 wipeout) and pick nearest anchor!
@@ -3062,6 +3078,643 @@ class TestSopV31Evolution(unittest.TestCase):
         self.assertNotIn("curated/tianqin", agents_txt)
         self.assertLessEqual(len(now_txt.splitlines()), 60)
         self.assertLessEqual(len(now_txt.encode("utf-8")), 6144)
+
+    # ------------------------------------------------------------------
+    # Adversarial Test 1: G1 ScaleMismatchError hard lock (exit_code == 2)
+    # ------------------------------------------------------------------
+    def test_preflight_g1_scale_mismatch_blocks(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import ScaleMismatchError
+
+        cache = _make_cache(n=300, symbol="SHFE.sp", timeframe="30m", start_ts=_utc_epoch(2023, 3, 1), drift=1.8, amp=12.0, seed=1701)
+        t_idx = 180
+        sample_10_20_35 = {
+            "id": "S-G1-10-20-35",
+            "symbol": "SHFE.sp",
+            "contract_id": "SHFE.sp2309",
+            "timeframe": "30m",
+            "direction": "long",
+            "entry_time": int(cache.open_ts[t_idx]),
+            "ma_segments": [
+                {"period": 10, "start_time": int(cache.open_ts[130]), "end_time": int(cache.open_ts[t_idx])},
+                {"period": 20, "start_time": int(cache.open_ts[125]), "end_time": int(cache.open_ts[t_idx])},
+                {"period": 35, "start_time": int(cache.open_ts[120]), "end_time": int(cache.open_ts[t_idx])},
+            ],
+        }
+        table = CompactBarBaseTable.from_entries(
+            [
+                CompactBarEntry(
+                    market="domestic",
+                    source_kind="futures_contracts",
+                    symbol="SHFE.sp",
+                    contract_id="SHFE.sp2309",
+                    timeframe="30m",
+                    cache=cache,
+                )
+            ]
+        )
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            # 1a. Python API omitting fms (defaults to 20-35-50) MUST raise ScaleMismatchError (exit_code=2)
+            with self.assertRaises(ScaleMismatchError) as ctx_omitted:
+                run_stage1_align(
+                    task_id="g1_omit_fms",
+                    sample=sample_10_20_35,
+                    seed_cache=cache,
+                    base_table=table,
+                    fms=None,
+                    queues_dir=root / "q1",
+                    out_dir=root / "o1",
+                    mount_regimes="slow_ma_spine",
+                )
+            self.assertEqual(ctx_omitted.exception.exit_code, 2)
+
+            # 1b. Explicitly passing mismatched fms=(20, 35, 50) (misses fastest core MA10 on 100% >= 50%) MUST also block
+            with self.assertRaises(ScaleMismatchError) as ctx_mismatch:
+                run_stage1_align(
+                    task_id="g1_mismatch_fms",
+                    sample=sample_10_20_35,
+                    seed_cache=cache,
+                    base_table=table,
+                    fms=(20, 35, 50),
+                    fms_explicit=True,
+                    queues_dir=root / "q2",
+                    out_dir=root / "o2",
+                    mount_regimes="slow_ma_spine",
+                )
+            self.assertEqual(ctx_mismatch.exception.exit_code, 2)
+
+            # 1c. Explicitly passing matching fms=(10, 20, 35) passes G1 cleanly
+            res_ok = run_stage1_align(
+                task_id="g1_match_fms",
+                sample=sample_10_20_35,
+                seed_cache=cache,
+                base_table=table,
+                fms=(10, 20, 35),
+                fms_explicit=True,
+                queues_dir=root / "q3",
+                out_dir=root / "o3",
+                mount_regimes="slow_ma_spine",
+            )
+            self.assertEqual(res_ok["preflight_diagnosis"]["gates"]["G1_scale_align"]["status"], "PASS")
+            self.assertTrue(Path(res_ok["preflight_diagnosis_path"]).is_file())
+
+            # 1d. CLI omitting --fms MUST exit 2; explicit --fms 10-20-35 MUST exit 0
+            bars_json = [
+                {
+                    "time": int(cache.open_ts[i]),
+                    "open": float(cache.c0 + cache.o_rel[i]),
+                    "high": float(cache.c0 + cache.h_rel[i]),
+                    "low": float(cache.c0 + cache.l_rel[i]),
+                    "close": float(cache.c0 + cache.c_rel[i]),
+                }
+                for i in range(cache.n)
+            ]
+            s_path = root / "s_g1.json"
+            s_path.write_text(json.dumps({**sample_10_20_35, "bars": bars_json}), encoding="utf-8")
+            empty_arch = root / "empty_arch"
+            empty_arch.mkdir()
+
+            rc_blk = seed_fast_query_main(
+                [
+                    "stage1-align",
+                    "--task-id",
+                    "g1_cli_blk",
+                    "--sample-json",
+                    str(s_path),
+                    "--domestic-archive",
+                    str(empty_arch),
+                    "--mt4-sqlite",
+                    str(root / "no_mt4.sqlite3"),
+                    "--cache-dir",
+                    str(root / "cache"),
+                    "--queues-dir",
+                    str(root / "q_cli"),
+                    "--out-dir",
+                    str(root / "o_cli"),
+                ]
+            )
+            self.assertEqual(rc_blk, 2)
+
+            rc_ok = seed_fast_query_main(
+                [
+                    "stage1-align",
+                    "--task-id",
+                    "g1_cli_ok",
+                    "--sample-json",
+                    str(s_path),
+                    "--fms",
+                    "10-20-35",
+                    "--mount-regimes",
+                    "slow_ma_spine",
+                    "--domestic-archive",
+                    str(empty_arch),
+                    "--mt4-sqlite",
+                    str(root / "no_mt4.sqlite3"),
+                    "--cache-dir",
+                    str(root / "cache"),
+                    "--queues-dir",
+                    str(root / "q_cli"),
+                    "--out-dir",
+                    str(root / "o_cli"),
+                ]
+            )
+            self.assertEqual(rc_ok, 0)
+
+    # ------------------------------------------------------------------
+    # Adversarial Test 2: G2 SeedSelfRecall + unfinished-S never killed + Per-Anchor Quota
+    # ------------------------------------------------------------------
+    def test_preflight_g2_unfinished_s_seed_never_self_killed(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import SeedSelfRecallError, run_preflight_gates
+        from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import (
+            generate_native_stage1_alignment_queue,
+        )
+
+        fms = (10, 20, 35)
+
+        def _make_trend_pullback_series(
+            *,
+            n: int = 260,
+            turn_idx: int = 180,
+            mode: str = "completed_a",
+            base_px: float = 3000.0,
+            scale: float = 1.0,
+            symbol: str = "SHFE.rb",
+            start_ts: int = _utc_epoch(2023, 2, 1),
+        ) -> SeriesFeatureCache:
+            # Build clean bullish slow spine + fast pullback where mode=='unfinished' has tiny negative MA10 slope & positive 2nd-order turn
+            closes = np.empty(n, dtype=np.float64)
+            px = base_px
+            for i in range(n):
+                if i < turn_idx - 12:
+                    px += 2.2 * scale
+                elif i < turn_idx - 3:
+                    # Pullback leg pushing MA10 slope negative
+                    px -= (3.6 if mode == "unfinished" else 2.8) * scale
+                elif i < turn_idx:
+                    # Turning leg: gentle bounce
+                    px += (1.2 if mode == "unfinished" else 4.2) * scale
+                elif i == turn_idx:
+                    if mode == "unfinished":
+                        # Force MA10[t] - MA10[t-1] = (close[t] - close[t-10]) / 10 to be tiny negative (~ -0.01*ATR)
+                        # while MA10[t-1] - MA10[t-2] was strongly negative -> positive 2nd-order curvature!
+                        px = closes[i - 10] - 0.12 * scale
+                    elif mode == "completed_a":
+                        px = closes[i - 10] + 10.5 * scale
+                    else:
+                        px = closes[i - 10] + 16.0 * scale
+                else:
+                    px += 2.0 * scale
+                closes[i] = px
+            opens = np.concatenate([[closes[0] - 0.5 * scale], closes[:-1]])
+            highs = np.maximum(opens, closes) + 1.8 * scale
+            lows = np.minimum(opens, closes) - 1.8 * scale
+            ots = start_ts + np.arange(n, dtype=np.int64) * 1800
+            cts = ots + 1800
+            return SeriesFeatureCache.from_arrays(
+                open_ts=ots,
+                close_ts=cts,
+                open_p=opens,
+                high_p=highs,
+                low_p=lows,
+                close_p=closes,
+                symbol=symbol,
+                timeframe="30m",
+                tf_seconds=1800,
+                tick=1.0,
+            )
+
+        t_idx = 180
+        c_a1 = _make_trend_pullback_series(turn_idx=t_idx, mode="completed_a", base_px=3000.0, scale=1.0, symbol="SHFE.rb", start_ts=_utc_epoch(2023, 2, 1))
+        c_a2 = _make_trend_pullback_series(turn_idx=t_idx, mode="completed_b", base_px=4200.0, scale=1.4, symbol="CZCE.OI", start_ts=_utc_epoch(2023, 3, 1))
+        c_a3 = _make_trend_pullback_series(turn_idx=t_idx, mode="unfinished", base_px=5100.0, scale=1.2, symbol="SHFE.sp", start_ts=_utc_epoch(2023, 4, 1))
+
+        # Verify anchor geometry matches the adversarial spec BEFORE calling Stage 1
+        x18_1 = compute_wide_context_18d(c_a1, t_idx, 1, fms)
+        x18_2 = compute_wide_context_18d(c_a2, t_idx, 1, fms)
+        x18_3 = compute_wide_context_18d(c_a3, t_idx, 1, fms)
+        self.assertGreater(float(x18_1[0]), 0.05, "Anchor 1 must have positive fast-MA slope")
+        self.assertGreater(float(x18_2[0]), 0.10, "Anchor 2 must have stronger positive fast-MA slope")
+        self.assertLess(float(x18_3[0]), 0.0, "Anchor 3 ('unfinished S') must have slightly negative fast-MA slope")
+        self.assertGreater(float(x18_3[0]), -0.15, "Anchor 3 slope must be mildly negative, not deep crash")
+        self.assertGreater(float(x18_3[1]), 0.05, "Anchor 3 must have positive 2nd-order upward curvature")
+
+        anchors = [
+            {"id": "S-A1-DONE", "symbol": "SHFE.rb", "contract_id": "SHFE.rb2305", "timeframe": "30m", "direction": "long", "entry_time": int(c_a1.open_ts[t_idx]), "cache": c_a1},
+            {"id": "S-A2-DONE", "symbol": "CZCE.OI", "contract_id": "CZCE.OI2305", "timeframe": "30m", "direction": "long", "entry_time": int(c_a2.open_ts[t_idx]), "cache": c_a2},
+            {"id": "S-A3-UNFINISHED", "symbol": "SHFE.sp", "contract_id": "SHFE.sp2305", "timeframe": "30m", "direction": "long", "entry_time": int(c_a3.open_ts[t_idx]), "cache": c_a3},
+        ]
+
+        # Build base_table with 12 clones of A1 (dominant crowd-out trap), 4 clones of A2, and 4 clones of A3 (unfinished S)
+        # All symbols drawn from CONSTITUTIONAL_ALL_15 so distill-strategy retains every entry
+        entries: list[CompactBarEntry] = []
+        syms = ("CZCE.OI", "DCE.p", "SHFE.sp", "SHFE.ni", "CZCE.SA", "SHFE.ru", "DCE.jm", "INE.sc", "CFFEX.IM", "SHFE.sn")
+        for k in range(12):
+            c_cl = _make_trend_pullback_series(
+                turn_idx=t_idx, mode="completed_a", base_px=2500.0 + 170.0 * k, scale=0.8 + 0.07 * k,
+                symbol=syms[k % len(syms)], start_ts=_utc_epoch(2023, 1, 1) + k * 40 * 86400,
+            )
+            entries.append(CompactBarEntry(market="domestic", source_kind="futures_contracts", symbol=c_cl.symbol, contract_id=f"{c_cl.symbol}23{k+1:02d}", timeframe="30m", cache=c_cl))
+        for k in range(4):
+            c_cl = _make_trend_pullback_series(
+                turn_idx=t_idx, mode="completed_b", base_px=3800.0 + 210.0 * k, scale=1.1 + 0.1 * k,
+                symbol=syms[(k + 2) % len(syms)], start_ts=_utc_epoch(2023, 2, 10) + k * 45 * 86400,
+            )
+            entries.append(CompactBarEntry(market="domestic", source_kind="futures_contracts", symbol=c_cl.symbol, contract_id=f"{c_cl.symbol}24{k+1:02d}", timeframe="30m", cache=c_cl))
+        for k in range(4):
+            c_cl = _make_trend_pullback_series(
+                turn_idx=t_idx, mode="unfinished", base_px=4900.0 + 190.0 * k, scale=1.05 + 0.08 * k,
+                symbol=syms[(k + 4) % len(syms)], start_ts=_utc_epoch(2023, 3, 15) + k * 45 * 86400,
+            )
+            entries.append(CompactBarEntry(market="domestic", source_kind="futures_contracts", symbol=c_cl.symbol, contract_id=f"{c_cl.symbol}24{k+6:02d}", timeframe="30m", cache=c_cl))
+        table = CompactBarBaseTable.from_entries(entries)
+
+        min_quota_expected = max(1, 20 // (2 * 3))  # 3
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            # Path A: `stage1-align` multi-sample raw scan
+            res_s1 = run_stage1_align(
+                task_id="g2_s1_unfinished",
+                samples=anchors,
+                base_table=table,
+                fms=fms,
+                fms_explicit=True,
+                queues_dir=root / "q_s1",
+                out_dir=root / "o_s1",
+                top_out_k=20,
+                mount_regimes="macro_trend_bg,kline_good_k",
+            )
+            self.assertEqual(res_s1["preflight_diagnosis"]["gates"]["G2_seed_self_recall"]["status"], "PASS")
+            for row in res_s1["preflight_diagnosis"]["seeds"]:
+                self.assertLess(float(row["self_recall_d_final"]), 1e-9)
+            q_s1 = json.loads(Path(res_s1["queue_path"]).read_text(encoding="utf-8"))
+            counts_s1: dict[str, int] = {}
+            for sig in q_s1["signals"]:
+                aid = str(sig.get("nearest_anchor_id") or "")
+                counts_s1[aid] = counts_s1.get(aid, 0) + 1
+            for aid in ("S-A1-DONE", "S-A2-DONE", "S-A3-UNFINISHED"):
+                self.assertGreaterEqual(
+                    counts_s1.get(aid, 0),
+                    min_quota_expected,
+                    f"stage1-align quota failed for {aid}: counts={counts_s1}",
+                )
+
+            # Path B: `distill-strategy` Stage 1 with a strategy firing at t_idx on every clone
+            res_ds = generate_native_stage1_alignment_queue(
+                task_id="g2_ds_unfinished",
+                base_table=table,
+                signal_fn=lambda c: [(t_idx, 1), (t_idx - 40, 1)],
+                queues_dir=root / "q_ds",
+                out_dir=root / "o_ds",
+                sample_size=20,
+                noise_sample_size=4,
+                fms=fms,
+                fms_explicit=True,
+                anchor_seeds=anchors,
+                mount_regimes="macro_trend_bg,kline_good_k",
+            )
+            self.assertEqual(res_ds["preflight_diagnosis"]["gates"]["G2_seed_self_recall"]["status"], "PASS")
+            q_ds = json.loads(Path(res_ds["queue_path"]).read_text(encoding="utf-8"))
+            counts_ds: dict[str, int] = {}
+            for sig in q_ds["signals"]:
+                aid = str(sig.get("nearest_anchor_id") or "")
+                counts_ds[aid] = counts_ds.get(aid, 0) + 1
+            for aid in ("S-A1-DONE", "S-A2-DONE", "S-A3-UNFINISHED"):
+                self.assertGreaterEqual(
+                    counts_ds.get(aid, 0),
+                    min_quota_expected,
+                    f"distill-strategy quota failed for {aid}: counts={counts_ds}",
+                )
+
+            # Negative check: corrupting a seed vector to NaN MUST trigger G2 SeedSelfRecallError (exit_code=2)
+            bad_anchor = {
+                "anchor_id": "S-BAD-NAN",
+                "symbol": "SHFE.rb",
+                "timeframe": "30m",
+                "sgn": 1,
+                "anchor_idx": t_idx,
+                "t_star": int(c_a1.open_ts[t_idx]),
+                "features_18": np.full(18, np.nan, dtype=np.float64),
+                "trajectory_32": compute_process_trajectory_32d(c_a1, t_idx, 1, fms),
+                "fsm_vec": np.array([1.0], dtype=np.float64),
+                "cache": c_a1,
+                "doc": {},
+            }
+            with self.assertRaises(SeedSelfRecallError) as ctx_g2:
+                run_preflight_gates(
+                    task_id="g2_neg_nan",
+                    channel="stage1_align",
+                    anchors=[bad_anchor],
+                    locked_fms=fms,
+                    fms_explicit=True,
+                    mounted_fsms=("slow_ma_spine",),
+                )
+            self.assertEqual(ctx_g2.exception.exit_code, 2)
+
+    # ------------------------------------------------------------------
+    # Adversarial Test 3: G3 zero-FSM activation fuse + S5_POST_S_LINE strictly 0.0
+    # ------------------------------------------------------------------
+    def test_preflight_g3_zero_fsm_activation_blocks_and_s5_excluded(self) -> None:
+        from quant_lib.regimes.single_ma_s_fsm.v1 import evaluate_bar_s_fsm, precompute_s_fsm_context
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import FsmZeroActivationError
+        from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import (
+            FSM_FEATURE_REGISTRY,
+            _eval_fsm_single_s,
+            _extract_ohlc_from_cache,
+        )
+
+        fms = (10, 20, 35)
+
+        # Part A: Build clean bullish straight trend where `slow_ma_spine` is +1.0, while some registered FSMs output 0.0
+        n_tr = 240
+        closes_tr = 3000.0 + np.arange(n_tr, dtype=np.float64) * 3.0
+        opens_tr = closes_tr - 1.5
+        highs_tr = closes_tr + 2.0
+        lows_tr = opens_tr - 2.0
+        ots_tr = _utc_epoch(2023, 5, 1) + np.arange(n_tr, dtype=np.int64) * 1800
+        c_tr = SeriesFeatureCache.from_arrays(
+            open_ts=ots_tr,
+            close_ts=ots_tr + 1800,
+            open_p=opens_tr,
+            high_p=highs_tr,
+            low_p=lows_tr,
+            close_p=closes_tr,
+            symbol="SHFE.rb",
+            timeframe="30m",
+            tf_seconds=1800,
+            tick=1.0,
+        )
+        t_tr = 190
+        zero_fsms = [
+            fid
+            for fid, ent in FSM_FEATURE_REGISTRY.items()
+            if abs(float(ent.extract_fn(c_tr, [(t_tr, 1)], fms)[0])) < 1e-9
+        ]
+        self.assertGreaterEqual(len(zero_fsms), 2, "Need at least 2 zero-output FSMs on steady linear trend")
+        mount_zero = ",".join(zero_fsms[:2])
+
+        sample_tr = {
+            "id": "S-G3-TREND",
+            "symbol": "SHFE.rb",
+            "contract_id": "SHFE.rb2310",
+            "timeframe": "30m",
+            "direction": "long",
+            "entry_time": int(c_tr.open_ts[t_tr]),
+        }
+        tbl_tr = CompactBarBaseTable.from_entries(
+            [CompactBarEntry(market="domestic", source_kind="futures_contracts", symbol="SHFE.rb", contract_id="SHFE.rb2310", timeframe="30m", cache=c_tr)]
+        )
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            with self.assertRaises(FsmZeroActivationError) as ctx_g3:
+                run_stage1_align(
+                    task_id="g3_zero_blk",
+                    sample=sample_tr,
+                    seed_cache=c_tr,
+                    base_table=tbl_tr,
+                    fms=fms,
+                    fms_explicit=True,
+                    mount_regimes=mount_zero,
+                    queues_dir=root / "q1",
+                    out_dir=root / "o1",
+                )
+            self.assertEqual(ctx_g3.exception.exit_code, 2)
+            self.assertIn("slow_ma_spine", ctx_g3.exception.recommended_fsms)
+            self.assertIn("slow_ma_spine", str(ctx_g3.exception))
+
+            # Explicit exemption `--allow-zero-fsm` passes cleanly
+            res_ex = run_stage1_align(
+                task_id="g3_zero_exempt",
+                sample=sample_tr,
+                seed_cache=c_tr,
+                base_table=tbl_tr,
+                fms=fms,
+                fms_explicit=True,
+                mount_regimes=mount_zero,
+                allow_zero_fsm=True,
+                queues_dir=root / "q2",
+                out_dir=root / "o2",
+            )
+            self.assertEqual(res_ex["preflight_diagnosis"]["gates"]["G3_fsm_activation"]["status"], "EXEMPTED_ALLOW_ZERO_FSM")
+
+        # Part B: Verify `_eval_fsm_single_s` phase encoding on REAL `single_ma_s_fsm.v1` states:
+        # S3/S4 -> +1.0, S2 -> -0.5, S5_POST_S_LINE (and S0/S1) -> strictly 0.0!
+        # Textbook S-curve: flat base (S0) -> fresh impulse (S1) -> pullback arc (S2) -> pre-turn/confirm (S3/S4) -> post-S straight cruise (S5)
+        n_s = 300
+        closes_s = np.empty(n_s, dtype=np.float64)
+        px = 3000.0
+        for i in range(n_s):
+            if i < 105:
+                px += 0.0
+            elif i < 120:
+                px += 4.0  # fresh upward straight impulse (S1_LINE_IMPULSE)
+            elif i < 128:
+                px -= 1.0  # pullback deceleration arc (S2_DECEL_ARC1)
+            elif i < 136:
+                px += 2.0 + 0.3 * float(i - 128)  # upward turn arc (S3_PRE_TURN_ARC2 -> S4_TURN_CONFIRM)
+            else:
+                px += 3.5  # prolonged post-S straight upward cruise (S5_POST_S_LINE)
+            closes_s[i] = px
+        opens_s = np.concatenate([[closes_s[0]], closes_s[:-1]])
+        highs_s = np.maximum(opens_s, closes_s) + 2.5
+        lows_s = np.minimum(opens_s, closes_s) - 2.5
+        ots_s = _utc_epoch(2023, 6, 1) + np.arange(n_s, dtype=np.int64) * 1800
+        c_s = SeriesFeatureCache.from_arrays(
+            open_ts=ots_s,
+            close_ts=ots_s + 1800,
+            open_p=opens_s,
+            high_p=highs_s,
+            low_p=lows_s,
+            close_p=closes_s,
+            symbol="SHFE.rb",
+            timeframe="30m",
+            tf_seconds=1800,
+            tick=1.0,
+        )
+        o_s, h_s, l_s, cl_s = _extract_ohlc_from_cache(c_s)
+        ctx_s = precompute_s_fsm_context(o_s, h_s, l_s, cl_s, periods=(10,))
+        by_code: dict[int, list[int]] = {0: [], 1: [], 2: [], 3: [], 4: [], 5: []}
+        for i in range(70, n_s):
+            st = int(evaluate_bar_s_fsm(ctx_s, 10, i, 1).get("state_code", 0))
+            if st in by_code:
+                by_code[st].append(i)
+
+        s34_bars = by_code[3] + by_code[4]
+        s5_bars = by_code[5]
+        cnt_summary = {k: len(v) for k, v in by_code.items()}
+        self.assertGreater(len(by_code[3]), 0, f"Must include real S3_PRE_TURN_ARC2 bars: {cnt_summary}")
+        self.assertGreater(len(by_code[4]), 0, f"Must include real S4_TURN_CONFIRM bars: {cnt_summary}")
+        self.assertGreater(len(by_code[2]), 0, f"Must include real S2_DECEL_ARC1 bars: {cnt_summary}")
+        self.assertGreater(len(s5_bars), 0, f"Must include real S5_POST_S_LINE bars: {cnt_summary}")
+
+        vals_s34 = _eval_fsm_single_s(c_s, [(i, 1) for i in s34_bars], fms)
+        vals_s5 = _eval_fsm_single_s(c_s, [(i, 1) for i in s5_bars], fms)
+        vals_s2 = _eval_fsm_single_s(c_s, [(i, 1) for i in by_code[2]], fms)
+        vals_s01 = _eval_fsm_single_s(c_s, [(i, 1) for i in (by_code[0] + by_code[1])], fms)
+        self.assertTrue(np.all(vals_s34 == 1.0), f"S3/S4 must output +1.0, got {vals_s34}")
+        self.assertTrue(np.all(vals_s2 == -0.5), f"S2_DECEL_ARC1 must output -0.5, got {vals_s2}")
+        self.assertTrue(np.all(vals_s5 == 0.0), f"S5_POST_S_LINE must strictly output 0.0, got {vals_s5}")
+        self.assertTrue(np.all(vals_s01 == 0.0), f"S0/S1 must strictly output 0.0, got {vals_s01}")
+
+    # ------------------------------------------------------------------
+    # Adversarial Test 4: G4 StrategyPoolCoverageError hard lock (exit_code == 2)
+    # ------------------------------------------------------------------
+    def test_preflight_g4_low_strategy_seed_coverage_blocks(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import (
+            StrategyPoolCoverageError,
+            run_distill_strategy,
+        )
+
+        fms = (10, 20, 35)
+        entries = [
+            CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol=sym,
+                contract_id=f"{sym}2405",
+                timeframe="30m",
+                cache=_make_cache(n=280, symbol=sym, timeframe="30m", start_ts=_utc_epoch(2023, 2 + i, 1), drift=2.0, amp=10.0, seed=1900 + i),
+            )
+            for i, sym in enumerate(("SHFE.rb", "CZCE.OI", "SHFE.sp"))
+        ]
+        table = CompactBarBaseTable.from_entries(entries)
+        # Place all 3 golden anchors at bar 190, while dummy strategy ONLY fires at bars 95 and 120 (0/3 within +-3)
+        anchors = [
+            {
+                "id": f"S-G4-0{i+1}",
+                "symbol": ent.symbol,
+                "contract_id": ent.contract_id,
+                "timeframe": "30m",
+                "direction": "long",
+                "entry_time": int(ent.cache.open_ts[190]),
+                "cache": ent.cache,
+            }
+            for i, ent in enumerate(entries)
+        ]
+
+        def _missing_seed_strategy(c: SeriesFeatureCache) -> list[tuple[int, int]]:
+            return [(95, 1), (120, 1)]
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            # 1. Default run MUST raise StrategyPoolCoverageError (exit_code == 2)
+            with self.assertRaises(StrategyPoolCoverageError) as ctx_g4:
+                run_distill_strategy(
+                    task_id="g4_low_cov_blk",
+                    stage="stage1",
+                    base_table=table,
+                    signal_fn=_missing_seed_strategy,
+                    queues_dir=root / "q1",
+                    out_dir=root / "o1",
+                    fms=fms,
+                    fms_explicit=True,
+                    anchor_seeds=anchors,
+                    mount_regimes="slow_ma_spine",
+                )
+            self.assertEqual(ctx_g4.exception.exit_code, 2)
+            self.assertEqual(ctx_g4.exception.seed_hit_count, 0)
+            self.assertEqual(ctx_g4.exception.total_seeds, 3)
+            self.assertIn("其候选池天然缺失该图形！请先跑 stage1-align 全市场裸扫完成眼机对齐", str(ctx_g4.exception))
+            self.assertIn("--allow-low-seed-coverage", str(ctx_g4.exception))
+
+            # 2. Explicit `allow_low_seed_coverage=True` passes with explicit warning flag
+            res_ok = run_distill_strategy(
+                task_id="g4_low_cov_allow",
+                stage="stage1",
+                base_table=table,
+                signal_fn=_missing_seed_strategy,
+                queues_dir=root / "q2",
+                out_dir=root / "o2",
+                fms=fms,
+                fms_explicit=True,
+                anchor_seeds=anchors,
+                mount_regimes="slow_ma_spine",
+                allow_low_seed_coverage=True,
+            )
+            self.assertTrue(res_ok["g4_low_seed_coverage_warning"])
+            self.assertTrue(res_ok["preflight_diagnosis"]["gates"]["G4_strategy_pool_coverage"]["warning_exempted"])
+            self.assertEqual(res_ok["preflight_diagnosis"]["gates"]["G4_strategy_pool_coverage"]["seed_hit_count"], 0)
+
+    # ------------------------------------------------------------------
+    # Adversarial Test 5: Wide-angle 32D trajectory & slow_ma_spine causality, mirror & scale invariance
+    # ------------------------------------------------------------------
+    def test_wide_angle_trajectory_causality_and_mirror_invariance(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import _eval_fsm_slow_ma_spine
+
+        # 1. Exact wide-angle window formula: W = clamp(round(2.4 * s), 48, 144)
+        self.assertEqual(resolve_trajectory_window_bars((5, 10, 20)), 48)
+        self.assertEqual(resolve_trajectory_window_bars((10, 20, 35)), 84)
+        self.assertEqual(resolve_trajectory_window_bars((20, 35, 50)), 120)
+        self.assertEqual(resolve_trajectory_window_bars((35, 50, 60)), 144)
+
+        n = 320
+        t_star = 220
+        base = _make_cache(n=n, symbol="SHFE.rb", timeframe="30m", start_ts=_utc_epoch(2023, 1, 1), drift=2.4, amp=14.0, noise_std=3.0, seed=2026)
+        o0 = base.c0 + base.o_rel
+        h0 = base.c0 + base.h_rel
+        l0 = base.c0 + base.l_rel
+        c0 = base.c0 + base.c_rel
+
+        # Future-mutated copy: violently corrupt everything after t_star
+        o_mut, h_mut, l_mut, c_mut = o0.copy(), h0.copy(), l0.copy(), c0.copy()
+        o_mut[t_star + 1 :] += 4500.0
+        h_mut[t_star + 1 :] += 6000.0
+        l_mut[t_star + 1 :] -= 2500.0
+        c_mut[t_star + 1 :] += 3200.0
+        cache_mut = SeriesFeatureCache.from_arrays(
+            open_ts=base.open_ts, close_ts=base.close_ts,
+            open_p=o_mut, high_p=h_mut, low_p=l_mut, close_p=c_mut,
+            symbol=base.symbol, timeframe=base.timeframe, tf_seconds=base.tf_seconds, tick=base.tick,
+        )
+
+        # Affine mirror copy: P' = 50000 - P, sgn' = -sgn
+        K = 50000.0
+        cache_mir = SeriesFeatureCache.from_arrays(
+            open_ts=base.open_ts, close_ts=base.close_ts,
+            open_p=K - o0, high_p=K - l0, low_p=K - h0, close_p=K - c0,
+            symbol=base.symbol, timeframe=base.timeframe, tf_seconds=base.tf_seconds, tick=base.tick,
+        )
+
+        # Positive scale copy: P'' = 3.7 * P, sgn'' = sgn
+        alpha = 3.7
+        cache_scl = SeriesFeatureCache.from_arrays(
+            open_ts=base.open_ts, close_ts=base.close_ts,
+            open_p=alpha * o0, high_p=alpha * h0, low_p=alpha * l0, close_p=alpha * c0,
+            symbol=base.symbol, timeframe=base.timeframe, tf_seconds=base.tf_seconds, tick=alpha * base.tick,
+        )
+
+        for fms in ((5, 10, 20), (10, 20, 35), (20, 35, 50), (35, 50, 60)):
+            for sgn in (1, -1):
+                t_orig = compute_process_trajectory_32d(base, t_star, sgn, fms)
+                t_mut = compute_process_trajectory_32d(cache_mut, t_star, sgn, fms)
+                t_mir = compute_process_trajectory_32d(cache_mir, t_star, -sgn, fms)
+                t_scl = compute_process_trajectory_32d(cache_scl, t_star, sgn, fms)
+
+                self.assertEqual(float(np.max(np.abs(t_orig - t_mut))), 0.0, f"32D causality failed for fms={fms}, sgn={sgn}")
+                self.assertLess(float(np.max(np.abs(t_orig - t_mir))), 1e-12, f"32D mirror invariance failed for fms={fms}, sgn={sgn}")
+                self.assertLess(float(np.max(np.abs(t_orig - t_scl))), 1e-12, f"32D scale invariance failed for fms={fms}, sgn={sgn}")
+
+                sp_orig = float(_eval_fsm_slow_ma_spine(base, [(t_star, sgn)], fms)[0])
+                sp_mut = float(_eval_fsm_slow_ma_spine(cache_mut, [(t_star, sgn)], fms)[0])
+                sp_mir = float(_eval_fsm_slow_ma_spine(cache_mir, [(t_star, -sgn)], fms)[0])
+                sp_scl = float(_eval_fsm_slow_ma_spine(cache_scl, [(t_star, sgn)], fms)[0])
+
+                self.assertEqual(abs(sp_orig - sp_mut), 0.0, f"slow_ma_spine causality failed for fms={fms}, sgn={sgn}")
+                self.assertLess(abs(sp_orig - sp_mir), 1e-12, f"slow_ma_spine mirror invariance failed for fms={fms}, sgn={sgn}")
+                self.assertLess(abs(sp_orig - sp_scl), 1e-12, f"slow_ma_spine scale invariance failed for fms={fms}, sgn={sgn}")
+
+        # Verify slow_ma_spine is non-trivial: +1.0 aligned with bull trend, -1.0 opposed, 0.0 on flat chop
+        sp_bull_long = float(_eval_fsm_slow_ma_spine(base, [(t_star, 1)], (10, 20, 35))[0])
+        sp_bull_short = float(_eval_fsm_slow_ma_spine(base, [(t_star, -1)], (10, 20, 35))[0])
+        self.assertEqual(sp_bull_long, 1.0)
+        self.assertEqual(sp_bull_short, -1.0)
+
+        flat_c = np.full(n, 3000.0, dtype=np.float64) + 0.2 * np.sin(np.arange(n, dtype=np.float64) * 1.3)
+        c_flat = SeriesFeatureCache.from_arrays(
+            open_ts=base.open_ts, close_ts=base.close_ts,
+            open_p=flat_c, high_p=flat_c + 5.0, low_p=flat_c - 5.0, close_p=flat_c,
+            symbol="SHFE.rb", timeframe="30m", tf_seconds=1800, tick=1.0,
+        )
+        self.assertEqual(float(_eval_fsm_slow_ma_spine(c_flat, [(t_star, 1)], (10, 20, 35))[0]), 0.0)
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@ Constitutional mathematical invariants (verified by UT-1, UT-2, UT-3, UT-11):
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Mapping, Sequence
 
 import numpy as np
@@ -847,20 +848,20 @@ TRAJECTORY_8_REL_OFFSETS: tuple[float, ...] = (
 )
 
 TRAJECTORY_4_CURVE_NAMES: tuple[str, ...] = (
-    "price_to_slow_atr",
+    "fast_vel_scaled_atr",
     "fm_gap_atr",
-    "ms_fan_thickness_atr",
-    "mid_slope_atr",
+    "ms_corridor_atr",
+    "slow_spine_vel_scaled_atr",
 )
 
 _TRAJ_WINDOW_MAP: dict[tuple[int, int, int], int] = {
-    (5, 10, 20): 32,
-    (10, 20, 35): 40,
-    (20, 35, 50): 48,
-    (35, 50, 60): 56,
+    (5, 10, 20): 48,
+    (10, 20, 35): 84,
+    (20, 35, 50): 120,
+    (35, 50, 60): 144,
 }
 
-_TRAJ_CURVE_WEIGHTS: np.ndarray = np.array([0.28, 0.28, 0.22, 0.22], dtype=np.float64)
+_TRAJ_CURVE_WEIGHTS: np.ndarray = np.array([0.25, 0.25, 0.25, 0.25], dtype=np.float64)
 _TRAJ_TIME_WEIGHTS: np.ndarray = np.array(
     [0.06, 0.08, 0.10, 0.12, 0.14, 0.15, 0.17, 0.18],
     dtype=np.float64,
@@ -872,11 +873,9 @@ _TRAJ_DT_WEIGHTS: np.ndarray = np.array(
 
 
 def resolve_trajectory_window_bars(fms: tuple[int, int, int]) -> int:
-    """Resolve adaptive pre-anchor trajectory window `W` (bars) for any 3-line scale `(f, m, s)`."""
-    key = (int(fms[0]), int(fms[1]), int(fms[2]))
-    if key in _TRAJ_WINDOW_MAP:
-        return int(_TRAJ_WINDOW_MAP[key])
-    return int(np.clip(round(24.0 + 0.8 * float(key[1])), 24, 96))
+    """Resolve wide-angle pre-anchor trajectory window `W` (bars) for any 3-line scale `(f, m, s)`."""
+    s_p = float(int(fms[2]))
+    return int(np.clip(round(2.4 * s_p), 48, 144))
 
 
 def compute_process_trajectory_32d(
@@ -887,7 +886,7 @@ def compute_process_trajectory_32d(
     *,
     volume_oi_hook: bool = False,
 ) -> np.ndarray:
-    """Compute strictly-causal 32D pure-OHLC process trajectory `(4 curves x 8 offsets)` at `t_star`.
+    """Compute strictly-causal 32D pure-OHLC wide-angle process trajectory `(4 curves x 8 offsets)` at `t_star`.
 
     Invariants:
     - Pure OHLC (`volume_oi_hook=True` raises `ValueError`).
@@ -913,45 +912,47 @@ def compute_process_trajectory_32d(
     if not np.isfinite(a_t) or a_t <= 0.0:
         a_t = max(float(np.nanmedian(atr14_arr[: t + 1])), 1e-12)
 
-    c_rel = cache.c_rel
     mf = cache.get_sma(f_p)
     mm = cache.get_sma(m_p)
     ms = cache.get_sma(s_p)
+    sqrt_f = math.sqrt(float(max(f_p, 1)))
+    sqrt_s = math.sqrt(float(max(s_p, 1)))
 
     mat = np.empty((4, 8), dtype=np.float64)
     for j, r in enumerate(TRAJECTORY_8_REL_OFFSETS):
         k = max(0, min(t, t + int(round(r * float(w_bars)))))
+        k_prev1 = max(0, k - 1)
         k_prev3 = max(0, k - 3)
-        c_k = float(c_rel[k])
         mf_k = float(mf[k])
+        mf_k1 = float(mf[k_prev1])
         mm_k = float(mm[k])
         ms_k = float(ms[k])
-        mm_k3 = float(mm[k_prev3])
+        ms_k3 = float(ms[k_prev3])
 
-        mat[0, j] = _clip_f(d * (c_k - ms_k) / a_t, -8.0, 8.0)
+        mat[0, j] = _clip_f(d * sqrt_f * (mf_k - mf_k1) / a_t, -6.0, 6.0)
         mat[1, j] = _clip_f(d * (mf_k - mm_k) / a_t, -8.0, 8.0)
         mat[2, j] = _clip_f(d * (mm_k - ms_k) / a_t, -8.0, 8.0)
-        mat[3, j] = _clip_f(d * (mm_k - mm_k3) / (3.0 * a_t), -6.0, 6.0)
+        mat[3, j] = _clip_f(d * sqrt_s * (ms_k - ms_k3) / (3.0 * a_t), -6.0, 6.0)
 
     return mat.reshape(32)
 
 
 def summarize_trajectory_derivatives(traj_32: np.ndarray) -> dict[str, float]:
-    """Derive 3 continuous dimensionless summary metrics from a 32D process trajectory
+    """Derive 3 continuous dimensionless summary metrics from a 32D wide-angle process trajectory
     for Stage-2 Watershed Analysis (Panel 3) and L2 First-Knife distillation."""
     mat = np.asarray(traj_32, dtype=np.float64).reshape(4, 8)
-    price_to_slow = mat[0]
     fm_gap = mat[1]
-    mid_slope = mat[3]
+    ms_corridor = mat[2]
+    slow_spine_vel = mat[3]
 
     # 1. Fast-mid cohesion / hugging persistence over the 8-point trajectory (in (0, 1])
     cohesion = float(np.sum(_TRAJ_TIME_WEIGHTS * np.exp(-np.abs(fm_gap))))
-    # 2. Mid-MA arc slope smoothness (penalizes erratic slope jerks, in (0, 1])
-    slope_jerk = float(np.mean(np.abs(np.diff(mid_slope))))
-    slope_disp = float(np.std(mid_slope))
+    # 2. Slow-MA spine velocity smoothness (penalizes erratic jerks/stalls, in (0, 1])
+    slope_jerk = float(np.mean(np.abs(np.diff(slow_spine_vel))))
+    slope_disp = float(np.std(slow_spine_vel))
     smoothness = float(1.0 / (1.0 + slope_jerk + 0.5 * slope_disp))
-    # 3. Price adherence to slow MA over the trajectory window (in (0, 1])
-    slow_adherence = float(1.0 / (1.0 + float(np.sum(_TRAJ_TIME_WEIGHTS * np.abs(price_to_slow)))))
+    # 3. Mid-slow corridor adherence / stability over the wide-angle window (in (0, 1])
+    slow_adherence = float(1.0 / (1.0 + float(np.sum(_TRAJ_TIME_WEIGHTS * np.abs(ms_corridor)))))
 
     return {
         "traj_cohesion_duration": float(cohesion),

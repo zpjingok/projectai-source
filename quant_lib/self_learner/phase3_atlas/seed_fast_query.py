@@ -1116,6 +1116,692 @@ class FastTriageConfirmationRequiredError(PermissionError):
         self.task_id = task_id
 
 
+class ScaleMismatchError(ValueError):
+    """Pre-flight Gate G1 (exit_code=2): hand-drawn MA scale mismatch or missing explicit `--fms`."""
+
+    exit_code: int = 2
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        locked_fms: tuple[int, int, int] = (20, 35, 50),
+        fms_explicit: bool = False,
+        hand_ma_summary: Sequence[Mapping[str, Any]] = (),
+        diagnosis_card: Mapping[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.exit_code = 2
+        self.locked_fms = tuple(int(x) for x in locked_fms)
+        self.fms_explicit = bool(fms_explicit)
+        self.hand_ma_summary = [dict(x) for x in hand_ma_summary]
+        self.diagnosis_card = dict(diagnosis_card) if diagnosis_card is not None else None
+
+
+class SeedSelfRecallError(RuntimeError):
+    """Pre-flight Gate G2 (exit_code=2): golden seed self-recall assertion failed."""
+
+    exit_code: int = 2
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        failed_seeds: Sequence[Mapping[str, Any]] = (),
+        diagnosis_card: Mapping[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.exit_code = 2
+        self.failed_seeds = [dict(x) for x in failed_seeds]
+        self.diagnosis_card = dict(diagnosis_card) if diagnosis_card is not None else None
+
+
+class FsmZeroActivationError(RuntimeError):
+    """Pre-flight Gate G3 (exit_code=2): mounted FSM matrix non-zero activation rate < 25%."""
+
+    exit_code: int = 2
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        mounted_fsms: Sequence[str] = (),
+        mounted_nonzero_rate: float = 0.0,
+        recommended_fsms: Sequence[str] = (),
+        diagnosis_card: Mapping[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.exit_code = 2
+        self.mounted_fsms = list(mounted_fsms)
+        self.mounted_nonzero_rate = float(mounted_nonzero_rate)
+        self.recommended_fsms = list(recommended_fsms)
+        self.diagnosis_card = dict(diagnosis_card) if diagnosis_card is not None else None
+
+
+class StrategyPoolCoverageError(RuntimeError):
+    """Pre-flight Gate G4 (exit_code=2): legacy strategy triggers on < 50% of golden seeds (+/-3 bars)."""
+
+    exit_code: int = 2
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        strategy_id: str = "",
+        seed_hit_count: int = 0,
+        total_seeds: int = 0,
+        hit_rate: float = 0.0,
+        per_seed_hits: Sequence[Mapping[str, Any]] = (),
+        diagnosis_card: Mapping[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.exit_code = 2
+        self.strategy_id = str(strategy_id)
+        self.seed_hit_count = int(seed_hit_count)
+        self.total_seeds = int(total_seeds)
+        self.hit_rate = float(hit_rate)
+        self.per_seed_hits = [dict(x) for x in per_seed_hits]
+        self.diagnosis_card = dict(diagnosis_card) if diagnosis_card is not None else None
+
+
+def _slice_cache_prefix(cache: SeriesFeatureCache, end_n: int) -> SeriesFeatureCache:
+    """Zero-copy causal prefix view `[0 : end_n)` preserving exact bar-0 ATR/SMA warmup."""
+    n_cut = min(max(1, int(end_n)), int(cache.n))
+    if n_cut >= int(cache.n):
+        return cache
+    return SeriesFeatureCache(
+        open_ts=cache.open_ts[:n_cut],
+        close_ts=cache.close_ts[:n_cut],
+        o_rel=cache.o_rel[:n_cut],
+        h_rel=cache.h_rel[:n_cut],
+        l_rel=cache.l_rel[:n_cut],
+        c_rel=cache.c_rel[:n_cut],
+        c0=float(cache.c0),
+        atr14=cache.atr14[:n_cut],
+        atr60=cache.atr60[:n_cut],
+        smas={p: arr[:n_cut] for p, arr in cache.smas.items()},
+        symbol=str(cache.symbol),
+        timeframe=str(cache.timeframe),
+        tf_seconds=int(cache.tf_seconds),
+        tick=float(cache.tick),
+    )
+
+
+def extract_sample_hand_ma_periods(
+    doc: Mapping[str, Any],
+    cache: SeriesFeatureCache | None = None,
+    *,
+    is_mt4: bool = False,
+) -> dict[str, Any]:
+    """Extract hand-drawn MA periods (`ma_segments[*].period` + `focus_ma_periods`, core `< 120`) and span bars."""
+    from .sample_loader import _parse_epoch_ts
+
+    all_periods_set: set[int] = set()
+    segs = doc.get("ma_segments") or []
+    seg_records: list[tuple[int | None, int | None, int | None, int]] = []
+    if isinstance(segs, Sequence) and not isinstance(segs, (str, bytes)):
+        for seg in segs:
+            if not isinstance(seg, Mapping):
+                continue
+            per_raw = seg.get("period")
+            per_i: int | None = None
+            if per_raw not in (None, ""):
+                try:
+                    per_i = int(per_raw)
+                    if per_i > 0:
+                        all_periods_set.add(per_i)
+                except (TypeError, ValueError):
+                    per_i = None
+            ts_s = _parse_epoch_ts(seg.get("start_time"), is_mt4=is_mt4)
+            ts_e = _parse_epoch_ts(
+                seg.get("pre_judgment_end_time") if seg.get("pre_judgment_end_time") not in (None, "") else seg.get("end_time"),
+                is_mt4=is_mt4,
+            )
+            pts = seg.get("research_points") or seg.get("display_points") or []
+            n_pts = len(pts) if isinstance(pts, Sequence) and not isinstance(pts, (str, bytes)) else 0
+            if (ts_s is None or ts_e is None) and n_pts > 0:
+                pt_ts = [
+                    t
+                    for t in (_parse_epoch_ts(pt.get("time"), is_mt4=is_mt4) for pt in pts if isinstance(pt, Mapping))
+                    if t is not None
+                ]
+                if pt_ts:
+                    if ts_s is None:
+                        ts_s = min(pt_ts)
+                    if ts_e is None:
+                        ts_e = max(pt_ts)
+            seg_records.append((per_i, ts_s, ts_e, n_pts))
+
+    focus_raw = doc.get("focus_ma_periods") or []
+    if isinstance(focus_raw, Sequence) and not isinstance(focus_raw, (str, bytes)):
+        for p in focus_raw:
+            try:
+                pi = int(p)
+                if pi > 0:
+                    all_periods_set.add(pi)
+            except (TypeError, ValueError):
+                continue
+
+    all_periods = sorted(all_periods_set)
+    core_periods = [p for p in all_periods if p < 120]
+
+    # Compute hand_span_bars over core (<120) segments (or all segments if none <120)
+    core_segs = [r for r in seg_records if r[0] is None or r[0] < 120]
+    use_segs = core_segs if core_segs else seg_records
+    hand_span_bars: int | None = None
+    if use_segs:
+        if cache is not None and cache.n > 0:
+            open_ts = cache.open_ts
+            start_indices: list[int] = []
+            end_indices: list[int] = []
+            for _p, ts_s, ts_e, _np in use_segs:
+                if ts_s is not None:
+                    start_indices.append(min(max(0, int(np.searchsorted(open_ts, int(ts_s), side="right")) - 1), cache.n - 1))
+                if ts_e is not None:
+                    end_indices.append(min(max(0, int(np.searchsorted(open_ts, int(ts_e), side="right")) - 1), cache.n - 1))
+            if start_indices and end_indices:
+                hand_span_bars = max(0, int(max(end_indices) - min(start_indices)))
+        if hand_span_bars is None:
+            pt_counts = [r[3] for r in use_segs if r[3] > 0]
+            if pt_counts:
+                hand_span_bars = int(max(pt_counts))
+
+    return {
+        "core_periods": core_periods,
+        "all_periods": all_periods,
+        "fastest_core_period": (int(core_periods[0]) if core_periods else None),
+        "hand_span_bars": hand_span_bars,
+    }
+
+
+def _render_preflight_diagnosis_md(diag: Mapping[str, Any]) -> str:
+    """Render terminal Markdown summary for 《种子广角三层与状态机体检卡》 (physically zero PnL)."""
+    fms_list = diag.get("locked_fms") or []
+    fms_str = "-".join(str(x) for x in fms_list)
+    win_bars = int(diag.get("trajectory_window_bars") or 0)
+    tfs = diag.get("allowed_timeframes")
+    tfs_str = ",".join(tfs) if isinstance(tfs, list) else str(tfs)
+    mounted = diag.get("mounted_fsms") or []
+    gates = diag.get("gates") or {}
+    g1 = gates.get("G1_scale_align") or {}
+    g2 = gates.get("G2_seed_self_recall") or {}
+    g3 = gates.get("G3_fsm_activation") or {}
+    g4 = gates.get("G4_strategy_pool_coverage") or {}
+
+    lines = [
+        f"=== 《种子广角三层与状态机体检卡》 ({diag.get('channel')} | task={diag.get('task_id')}) ===",
+        f"- 尺标锁定：--fms {fms_str} (explicit={diag.get('fms_explicit')}) | 广角窗口 W={win_bars} 棒 | 扫描周期档：{tfs_str}",
+        f"- 挂载状态机：{mounted if mounted else 'NONE'} | 种子非零激活率：{float(diag.get('mounted_fsm_nonzero_rate', 0.0)) * 100.0:.1f}%",
+        f"- 四锁状态：G1={g1.get('status')} | G2={g2.get('status')} | G3={g3.get('status')} | G4={g4.get('status', 'N/A')}",
+        "",
+        "[1] 黄金种子广角三层特征与手绘跨度核对（100% 因果 <= t*，零盈亏）：",
+        "| 种子ID | 品种周期 | 方向 | 手绘核心MA | 手绘跨度/W | 快线速(起/谷/现) | 快中距(起/谷/现) | 中慢廊(起/峰/现) | 慢线脊梁速(起/中/现/均) | 自召回距 |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for s in diag.get("seeds") or []:
+        g = s.get("wide_3layer_summary") or {}
+        ma_str = ",".join(str(x) for x in (s.get("hand_ma_periods_core") or [])) or "无手绘MA"
+        span_v = s.get("hand_span_bars")
+        span_str = f"{span_v}/{win_bars}" if span_v is not None else f"-/{win_bars}"
+        fv = f"{g.get('fast_vel_start', 0.0):+.2f}/{g.get('fast_vel_min', 0.0):+.2f}/{g.get('fast_vel_now', 0.0):+.2f}"
+        fg = f"{g.get('fm_gap_start', 0.0):+.2f}/{g.get('fm_gap_min', 0.0):+.2f}/{g.get('fm_gap_now', 0.0):+.2f}"
+        ms = f"{g.get('ms_corridor_start', 0.0):+.2f}/{g.get('ms_corridor_max', 0.0):+.2f}/{g.get('ms_corridor_now', 0.0):+.2f}"
+        sp = (
+            f"{g.get('slow_spine_start', 0.0):+.2f}/{g.get('slow_spine_mid', 0.0):+.2f}/"
+            f"{g.get('slow_spine_now', 0.0):+.2f}/{g.get('slow_spine_mean', 0.0):+.2f}"
+        )
+        lines.append(
+            f"| {s.get('anchor_id')} | {s.get('symbol')} {s.get('timeframe')} | {s.get('direction')} | "
+            f"{ma_str} | {span_str} | {fv} | {fg} | {ms} | {sp} | {float(s.get('self_recall_d_final', 0.0)):.6f} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "[2] 全量冻结状态机（FSM_01~FSM_12）在黄金种子 t* 处纯形态激活体检：",
+            "| 状态机ID | 编号 | 中文名 | 激活占比 | 推荐(>=50%) | 逐种子取值 |",
+            "|---|---|---|---|---|---|",
+        ]
+    )
+    for row in diag.get("all_fsms_probe") or []:
+        vals_str = ", ".join(f"{k}:{v:+.1f}" for k, v in (row.get("values_by_seed") or {}).items())
+        rec_s = "YES" if row.get("recommended_ge_50pct") else "-"
+        lines.append(
+            f"| {row.get('fsm_id')} | {row.get('fsm_code')} | {row.get('cn_name')} | "
+            f"{row.get('nonzero_count')}/{row.get('total_seeds')} ({float(row.get('nonzero_rate', 0.0)) * 100.0:.0f}%) | "
+            f"{rec_s} | {vals_str} |"
+        )
+
+    rec_list = diag.get("recommended_fsms") or []
+    lines.append(f"- 高激活冻结状态机建议清单（>=50%）：{rec_list if rec_list else '无'}")
+    if g4 and g4.get("status") not in (None, "N/A"):
+        lines.append(
+            f"- G4 老策略种子覆盖率：{g4.get('strategy_id')} 命中 {g4.get('seed_hit_count')}/{g4.get('total_seeds')} "
+            f"({float(g4.get('hit_rate', 0.0)) * 100.0:.1f}%) | 状态={g4.get('status')}"
+        )
+        if g4.get("warning_message"):
+            lines.append(f"  [G4 豁免告警] {g4.get('warning_message')}")
+    return "\n".join(lines) + "\n"
+
+
+def write_preflight_diagnosis_json(
+    diagnosis: Mapping[str, Any],
+    *,
+    task_id: str,
+    queues_dir: Path | str | None = None,
+    out_dir: Path | str | None = None,
+) -> Path | None:
+    """Persist `seed_preflight_diagnosis.json` (physically zero PnL)."""
+    assert_stage1_zero_pnl_and_veto(diagnosis)
+    written: Path | None = None
+    payload = json.dumps(dict(diagnosis), ensure_ascii=False, indent=2)
+    if out_dir is not None:
+        od = Path(out_dir)
+        od.mkdir(parents=True, exist_ok=True)
+        p_out = od / "seed_preflight_diagnosis.json"
+        p_out.write_text(payload, encoding="utf-8")
+        written = p_out
+    qdir = Path(queues_dir) if queues_dir is not None else DEFAULT_RESEARCH_QUEUES_DIR
+    qdir.mkdir(parents=True, exist_ok=True)
+    p_q = qdir / f"{str(task_id).strip()}_seed_preflight_diagnosis.json"
+    p_q.write_text(payload, encoding="utf-8")
+    if written is None:
+        written = p_q
+    return written
+
+
+def run_preflight_gates(
+    *,
+    task_id: str,
+    channel: str,
+    anchors: Sequence[Mapping[str, Any]],
+    locked_fms: tuple[int, int, int],
+    fms_explicit: bool = True,
+    force_fms: bool = False,
+    mounted_fsms: Sequence[str] = (),
+    allow_zero_fsm: bool = False,
+    allowed_timeframes: Sequence[str] | None = None,
+    all_timeframes: bool = False,
+    strategy_adapter: Any | None = None,
+    allow_low_seed_coverage: bool = False,
+) -> dict[str, Any]:
+    """Execute SOP v3.2 Code-Level Pre-flight Hard Locks G1~G4 and emit 《种子广角三层与状态机体检卡》.
+
+    100% strictly causal (`<= t*`) and physically ZERO PnL.
+    Raises `ScaleMismatchError` (G1), `SeedSelfRecallError` (G2), `FsmZeroActivationError` (G3),
+    or `StrategyPoolCoverageError` (G4) — all carrying `exit_code = 2`.
+    """
+    from .strategy_native_distiller import (
+        FSM_FEATURE_REGISTRY,
+        _compute_causal_quantile_wide_distances,
+    )
+    from .wide_context_features import (
+        process_trajectory_distance,
+        resolve_trajectory_window_bars,
+    )
+
+    fms_t = (int(locked_fms[0]), int(locked_fms[1]), int(locked_fms[2]))
+    win_bars = int(resolve_trajectory_window_bars(fms_t))
+    mounted_list = [str(fid) for fid in mounted_fsms if str(fid) in FSM_FEATURE_REGISTRY]
+    k_seeds = len(anchors)
+    if k_seeds == 0:
+        raise ValueError("run_preflight_gates requires at least 1 golden anchor.")
+
+    # Extract hand MA annotations & wide-angle 3-layer summaries per seed
+    seed_rows: list[dict[str, Any]] = []
+    hand_ma_summary: list[dict[str, Any]] = []
+    for ga in anchors:
+        aid = str(ga.get("anchor_id") or "seed")
+        doc = ga.get("doc") or {}
+        sc = ga.get("cache")
+        a_idx_hand = int(ga.get("anchor_idx", 0))
+        sc_hand = _slice_cache_prefix(sc, a_idx_hand + 1) if (sc is not None and 0 <= a_idx_hand < sc.n) else sc
+        is_mt4 = bool(ga.get("is_mt4", False))
+        hand_info = extract_sample_hand_ma_periods(doc, sc_hand, is_mt4=is_mt4)
+        x18 = np.asarray(ga["features_18"], dtype=np.float64).reshape(18)
+        t32 = np.asarray(ga["trajectory_32"], dtype=np.float64).reshape(32)
+        mat = t32.reshape(4, 8)
+        wide_3layer = {
+            "fast_vel_start": round(float(mat[0, 0]), 4),
+            "fast_vel_min": round(float(np.min(mat[0])), 4),
+            "fast_vel_prev": round(float(mat[0, 6]), 4),
+            "fast_vel_now": round(float(mat[0, 7]), 4),
+            "fm_gap_start": round(float(mat[1, 0]), 4),
+            "fm_gap_min": round(float(np.min(mat[1])), 4),
+            "fm_gap_now": round(float(mat[1, 7]), 4),
+            "ms_corridor_start": round(float(mat[2, 0]), 4),
+            "ms_corridor_max": round(float(np.max(mat[2])), 4),
+            "ms_corridor_now": round(float(mat[2, 7]), 4),
+            "slow_spine_start": round(float(mat[3, 0]), 4),
+            "slow_spine_mid": round(float(mat[3, 3]), 4),
+            "slow_spine_now": round(float(mat[3, 7]), 4),
+            "slow_spine_min": round(float(np.min(mat[3])), 4),
+            "slow_spine_mean": round(float(np.mean(mat[3])), 4),
+            "f1_slope_now": round(float(x18[0]), 4),
+            "f2_curv_now": round(float(x18[1]), 4),
+            "f3_fm_gap_now": round(float(x18[2]), 4),
+            "f5_fan_order": round(float(x18[4]), 4),
+            "f13_htf1_align": round(float(x18[12]), 4),
+            "f14_htf2_align": round(float(x18[13]), 4),
+            "f15_ma_wall_atr": round(float(x18[14]), 4),
+            "f16_swing_wall_atr": round(float(x18[15]), 4),
+        }
+        hand_ma_summary.append(
+            {
+                "anchor_id": aid,
+                "core_periods": list(hand_info["core_periods"]),
+                "all_periods": list(hand_info["all_periods"]),
+                "fastest_core_period": hand_info["fastest_core_period"],
+                "hand_span_bars": hand_info["hand_span_bars"],
+                "window_bars": win_bars,
+            }
+        )
+        seed_rows.append(
+            {
+                "anchor_id": aid,
+                "symbol": str(ga.get("symbol") or ""),
+                "timeframe": str(ga.get("timeframe") or ""),
+                "direction": "long" if int(ga.get("sgn", 1)) > 0 else "short",
+                "anchor_idx": int(ga.get("anchor_idx", 0)),
+                "t_star": int(ga.get("t_star", 0)),
+                "anchor_mode": str(ga.get("anchor_mode") or "confirmed"),
+                "hand_ma_periods_core": list(hand_info["core_periods"]),
+                "hand_ma_periods_all": list(hand_info["all_periods"]),
+                "hand_span_bars": hand_info["hand_span_bars"],
+                "window_bars": win_bars,
+                "wide_3layer_summary": wide_3layer,
+                "self_recall_d_final": 0.0,
+                "mounted_fsm_values": {},
+            }
+        )
+
+    # Probe ALL registered frozen FSMs on every anchor strictly causally (<= anchor_idx)
+    all_fsms_probe: list[dict[str, Any]] = []
+    probe_matrix_by_fsm: dict[str, list[float]] = {}
+    for fid, f_ent in sorted(FSM_FEATURE_REGISTRY.items(), key=lambda kv: kv[1].fsm_code):
+        vals_by_seed: dict[str, float] = {}
+        val_list: list[float] = []
+        for ga in anchors:
+            aid = str(ga.get("anchor_id") or "seed")
+            sc = ga.get("cache")
+            a_idx = int(ga.get("anchor_idx", 0))
+            a_sgn = int(ga.get("sgn", 1))
+            if sc is not None and 0 <= a_idx < sc.n:
+                sc_causal = _slice_cache_prefix(sc, a_idx + 1)
+                v = float(f_ent.extract_fn(sc_causal, [(a_idx, a_sgn)], fms_t)[0])
+            else:
+                v = 0.0
+            vals_by_seed[aid] = round(v, 4)
+            val_list.append(v)
+        probe_matrix_by_fsm[fid] = val_list
+        nz_cnt = int(sum(1 for x in val_list if abs(x) > 1e-9))
+        nz_rate = float(nz_cnt) / float(max(1, k_seeds))
+        all_fsms_probe.append(
+            {
+                "fsm_id": fid,
+                "fsm_code": str(f_ent.fsm_code),
+                "cn_name": str(f_ent.cn_name),
+                "role": str(f_ent.role),
+                "nonzero_count": nz_cnt,
+                "total_seeds": k_seeds,
+                "nonzero_rate": round(nz_rate, 4),
+                "recommended_ge_50pct": bool(nz_rate >= 0.50 - 1e-12),
+                "values_by_seed": vals_by_seed,
+            }
+        )
+
+    recommended_fsms = [
+        str(r["fsm_id"])
+        for r in sorted(
+            (r for r in all_fsms_probe if r["recommended_ge_50pct"]),
+            key=lambda r: (-float(r["nonzero_rate"]), str(r["fsm_code"])),
+        )
+    ]
+
+    for s_i, row in enumerate(seed_rows):
+        row["mounted_fsm_values"] = {
+            fid: round(float(probe_matrix_by_fsm[fid][s_i]), 4) for fid in mounted_list
+        }
+
+    # Pre-assemble base diagnosis card so even gate failures attach full diagnostic telemetry
+    if mounted_list:
+        F_A = np.vstack(
+            [
+                np.asarray(ga.get("fsm_vec", np.zeros(len(mounted_list), dtype=np.float64)), dtype=np.float64).reshape(
+                    len(mounted_list)
+                )
+                for ga in anchors
+            ]
+        )
+        mounted_nz_rate = float(np.mean(np.abs(F_A) > 1e-9))
+    else:
+        F_A = np.zeros((k_seeds, 0), dtype=np.float64)
+        mounted_nz_rate = 0.0
+
+    diag: dict[str, Any] = {
+        "schema": "sop_v32_seed_preflight_diagnosis_v1",
+        "task_id": str(task_id),
+        "channel": str(channel),
+        "locked_fms": list(fms_t),
+        "fms_explicit": bool(fms_explicit),
+        "trajectory_window_bars": win_bars,
+        "allowed_timeframes": (list(allowed_timeframes) if allowed_timeframes is not None else "ALL"),
+        "all_timeframes_flag": bool(all_timeframes),
+        "mounted_fsms": list(mounted_list),
+        "mounted_fsm_nonzero_rate": round(mounted_nz_rate, 4),
+        "recommended_fsms": recommended_fsms,
+        "gates": {},
+        "seeds": seed_rows,
+        "all_fsms_probe": all_fsms_probe,
+        "zero_pnl_verified": True,
+    }
+
+    # ---------------- Gate G1: Hand-drawn MA Scale Alignment Lock ----------------
+    annotated = [h for h in hand_ma_summary if len(h["core_periods"]) > 0]
+    missed_fastest = [
+        h for h in annotated if h["fastest_core_period"] is not None and int(h["fastest_core_period"]) not in set(fms_t)
+    ]
+    miss_ratio = float(len(missed_fastest)) / float(len(annotated)) if annotated else 0.0
+    g1_detail = {
+        "status": "PASS",
+        "fms_explicit": bool(fms_explicit),
+        "force_fms": bool(force_fms),
+        "n_annotated_seeds": len(annotated),
+        "n_missed_fastest": len(missed_fastest),
+        "missed_fastest_ratio": round(miss_ratio, 4),
+        "hand_ma_summary": hand_ma_summary,
+    }
+    if (not force_fms) and len(annotated) > 0 and ((not fms_explicit) or (miss_ratio >= 0.50 - 1e-12)):
+        g1_detail["status"] = "BLOCKED"
+        diag["gates"]["G1_scale_align"] = g1_detail
+        diag["terminal_summary_md"] = _render_preflight_diagnosis_md(diag)
+        detail_lines = "; ".join(
+            f"{h['anchor_id']}(core_MA={h['core_periods']}, hand_span={h['hand_span_bars']} vs W={h['window_bars']})"
+            for h in hand_ma_summary
+        )
+        reason_s = (
+            "未显式指定 --fms（走了默认尺标）"
+            if not fms_explicit
+            else f"所传 --fms {'-'.join(str(x) for x in fms_t)} 漏掉了 {len(missed_fastest)}/{len(annotated)} "
+            f"({miss_ratio * 100.0:.0f}% >= 50%) 手绘样本的最快核心关注均线"
+        )
+        raise ScaleMismatchError(
+            f"[G1 ScaleMismatchError exit_code=2] {reason_s}。各样本手绘均线与跨度：{detail_lines}。"
+            f"请显式传入匹配的 --fms（如 --fms 10-20-35）；若确认刻意跨尺标检索请加 --force-fms。",
+            locked_fms=fms_t,
+            fms_explicit=fms_explicit,
+            hand_ma_summary=hand_ma_summary,
+            diagnosis_card=diag,
+        )
+    if force_fms and len(annotated) > 0 and ((not fms_explicit) or (miss_ratio >= 0.50 - 1e-12)):
+        g1_detail["status"] = "EXEMPTED_FORCE_FMS"
+    diag["gates"]["G1_scale_align"] = g1_detail
+
+    # ---------------- Gate G2: 100% Seed Self-Recall Hard Assertion ----------------
+    A18 = np.vstack([np.asarray(ga["features_18"], dtype=np.float64).reshape(18) for ga in anchors])
+    A32 = [np.asarray(ga["trajectory_32"], dtype=np.float64).reshape(32) for ga in anchors]
+    close_ts_A = np.array([int(ga.get("anchor_close_ts") or ga.get("t_star") or (i + 1)) for i, ga in enumerate(anchors)], dtype=np.int64)
+    failed_seeds: list[dict[str, Any]] = []
+
+    if not np.all(np.isfinite(A18)):
+        for idx_s in range(k_seeds):
+            if not np.all(np.isfinite(A18[idx_s])):
+                failed_seeds.append({"anchor_id": seed_rows[idx_s]["anchor_id"], "reason": "non_finite_features_18"})
+    if not all(np.all(np.isfinite(t)) for t in A32):
+        for idx_s in range(k_seeds):
+            if not np.all(np.isfinite(A32[idx_s])):
+                failed_seeds.append({"anchor_id": seed_rows[idx_s]["anchor_id"], "reason": "non_finite_trajectory_32"})
+    if mounted_list and not np.all(np.isfinite(F_A)):
+        for idx_s in range(k_seeds):
+            if not np.all(np.isfinite(F_A[idx_s])):
+                failed_seeds.append({"anchor_id": seed_rows[idx_s]["anchor_id"], "reason": "non_finite_fsm_vec"})
+
+    if not failed_seeds:
+        d_wide_self = _compute_causal_quantile_wide_distances(A18, A18, close_ts_A)
+        d_fsm_self = (
+            0.5 * np.mean(np.abs(F_A[:, None, :] - F_A[None, :, :]), axis=2)
+            if mounted_list
+            else np.zeros((k_seeds, k_seeds), dtype=np.float64)
+        )
+        n_blocks = 3.0 if mounted_list else 2.0
+        for idx_s in range(k_seeds):
+            min_d = 1e18
+            for idx_m in range(k_seeds):
+                d_tr_sm = float(process_trajectory_distance(A32[idx_s], A32[idx_m], allow_elastic_band1=True))
+                d_fin_sm = (d_tr_sm + float(d_wide_self[idx_s, idx_m]) + float(d_fsm_self[idx_s, idx_m])) / n_blocks
+                if d_fin_sm < min_d:
+                    min_d = d_fin_sm
+            seed_rows[idx_s]["self_recall_d_final"] = round(float(min_d), 9)
+            if not np.isfinite(min_d) or min_d >= 1e-9:
+                failed_seeds.append(
+                    {
+                        "anchor_id": seed_rows[idx_s]["anchor_id"],
+                        "reason": "self_distance_nonzero",
+                        "d_final": float(min_d),
+                    }
+                )
+
+    g2_detail = {
+        "status": "PASS" if not failed_seeds else "BLOCKED",
+        "n_seeds_checked": k_seeds,
+        "n_passed": k_seeds - len(failed_seeds),
+        "failed_seeds": failed_seeds,
+    }
+    diag["gates"]["G2_seed_self_recall"] = g2_detail
+    if failed_seeds:
+        diag["terminal_summary_md"] = _render_preflight_diagnosis_md(diag)
+        raise SeedSelfRecallError(
+            f"[G2 SeedSelfRecallError exit_code=2] 黄金样本自召回硬断言失败：{failed_seeds}",
+            failed_seeds=failed_seeds,
+            diagnosis_card=diag,
+        )
+
+    # ---------------- Gate G3: FSM Zero-Activation (0==0) Fuse & Auto-Probe ----------------
+    g3_detail: dict[str, Any] = {
+        "status": "PASS",
+        "mounted_fsms": list(mounted_list),
+        "mounted_nonzero_rate": round(mounted_nz_rate, 4),
+        "min_required_rate": 0.25,
+        "allow_zero_fsm": bool(allow_zero_fsm),
+        "recommended_fsms": recommended_fsms,
+    }
+    if len(mounted_list) == 0:
+        g3_detail["status"] = "NO_FSM_MOUNTED"
+    elif (not allow_zero_fsm) and mounted_nz_rate < 0.25 - 1e-12:
+        g3_detail["status"] = "BLOCKED"
+        diag["gates"]["G3_fsm_activation"] = g3_detail
+        diag["terminal_summary_md"] = _render_preflight_diagnosis_md(diag)
+        raise FsmZeroActivationError(
+            f"[G3 FsmZeroActivationError exit_code=2] 当前挂载状态机 {mounted_list} 在 {k_seeds} 个黄金样本上的"
+            f"非零激活率仅 {mounted_nz_rate * 100.0:.1f}% (< 25%)，存在 0==0 空转假匹配风险！"
+            f"在当前种子上高激活 (>=50%) 的冻结状态机建议清单：{recommended_fsms}。"
+            f"请通过 --mount-regimes 指定高激活冻结状态机，或用 --fsm-preset none 仅用 18D+32D（豁免请加 --allow-zero-fsm）。\n"
+            f"{diag['terminal_summary_md']}",
+            mounted_fsms=mounted_list,
+            mounted_nonzero_rate=mounted_nz_rate,
+            recommended_fsms=recommended_fsms,
+            diagnosis_card=diag,
+        )
+    elif allow_zero_fsm and mounted_nz_rate < 0.25 - 1e-12:
+        g3_detail["status"] = "EXEMPTED_ALLOW_ZERO_FSM"
+    diag["gates"]["G3_fsm_activation"] = g3_detail
+
+    # ---------------- Gate G4: Legacy Strategy Seed Coverage Pre-check (distill-strategy only) ----------------
+    if strategy_adapter is not None:
+        per_seed_hits: list[dict[str, Any]] = []
+        hit_cnt = 0
+        for ga in anchors:
+            aid = str(ga.get("anchor_id") or "seed")
+            sc = ga.get("cache")
+            a_idx = int(ga.get("anchor_idx", 0))
+            a_sgn = int(ga.get("sgn", 1))
+            is_mt4 = bool(ga.get("is_mt4", False))
+            raw_sym = str(ga.get("symbol") or (sc.symbol if sc is not None else ""))
+            norm_sym = raw_sym.upper() if is_mt4 else _normalize_domestic_sym(raw_sym)
+            tf_s = str(ga.get("timeframe") or (sc.timeframe if sc is not None else ""))
+            matched_offsets: list[int] = []
+            if sc is not None and 0 <= a_idx < sc.n:
+                sc_cov = _slice_cache_prefix(sc, min(sc.n, a_idx + 4))
+                emitted = strategy_adapter.emit_signals(norm_sym, tf_s, sc_cov)
+                for b_i, s_i, _sl in emitted:
+                    if int(s_i) == a_sgn and abs(int(b_i) - a_idx) <= 3:
+                        matched_offsets.append(int(b_i) - a_idx)
+            is_hit = len(matched_offsets) > 0
+            if is_hit:
+                hit_cnt += 1
+            per_seed_hits.append(
+                {
+                    "anchor_id": aid,
+                    "symbol": norm_sym,
+                    "timeframe": tf_s,
+                    "anchor_idx": a_idx,
+                    "hit_within_pm3": is_hit,
+                    "matched_offsets": sorted(set(matched_offsets)),
+                }
+            )
+        hit_rate = float(hit_cnt) / float(max(1, k_seeds))
+        g4_msg = (
+            f"老策略 {strategy_adapter.strategy_id} 仅在 {hit_cnt}/{k_seeds} 个黄金样本(±3棒)处触发，"
+            f"其候选池天然缺失该图形！请先跑 stage1-align 全市场裸扫完成眼机对齐；"
+            f"若确需在残缺老策略池内强找近似单，请显式加 --allow-low-seed-coverage"
+        )
+        g4_detail: dict[str, Any] = {
+            "status": "PASS",
+            "strategy_id": str(strategy_adapter.strategy_id),
+            "seed_hit_count": hit_cnt,
+            "total_seeds": k_seeds,
+            "hit_rate": round(hit_rate, 4),
+            "min_required_rate": 0.50,
+            "per_seed_hits": per_seed_hits,
+            "warning_exempted": False,
+            "warning_message": "",
+        }
+        if hit_rate < 0.50 - 1e-12:
+            if not allow_low_seed_coverage:
+                g4_detail["status"] = "BLOCKED"
+                diag["gates"]["G4_strategy_pool_coverage"] = g4_detail
+                diag["terminal_summary_md"] = _render_preflight_diagnosis_md(diag)
+                raise StrategyPoolCoverageError(
+                    f"[G4 StrategyPoolCoverageError exit_code=2] {g4_msg}",
+                    strategy_id=str(strategy_adapter.strategy_id),
+                    seed_hit_count=hit_cnt,
+                    total_seeds=k_seeds,
+                    hit_rate=hit_rate,
+                    per_seed_hits=per_seed_hits,
+                    diagnosis_card=diag,
+                )
+            g4_detail["status"] = "EXEMPTED_LOW_COVERAGE_WARNING"
+            g4_detail["warning_exempted"] = True
+            g4_detail["warning_message"] = g4_msg
+        diag["gates"]["G4_strategy_pool_coverage"] = g4_detail
+    else:
+        diag["gates"]["G4_strategy_pool_coverage"] = {"status": "N/A"}
+
+    diag["terminal_summary_md"] = _render_preflight_diagnosis_md(diag)
+    assert_stage1_zero_pnl_and_veto(diag, text_report=diag["terminal_summary_md"])
+    return diag
+
+
 def normalize_stage1_signal_label(raw_label: Any) -> str:
     """Normalize ZPJ Stage 1 judgment labels (`会做`/`would_take`, `会跳过`/`would_skip`, `拿不准`/`unsure`)."""
     if raw_label is None:
@@ -1387,20 +2073,32 @@ def render_stage1_alignment_report_md(res: Mapping[str, Any]) -> str:
         f"[通道与阶段] {channel_cn} · 阶段 1（眼机对齐关 · 零盈亏禁区）",
         "[1] 锚点与尺标锁定：",
         f"    - 对象 ID：{res.get('task_id')} | 品种周期：{anchor.get('symbol', '')} {anchor.get('timeframe', '')} | 确认锚点 t*：{anchor.get('t_star')} ({anchor.get('anchor_mode', 'confirmed')})",
-        f"    - 锁定三线尺标：({fms_str})（主池 0 跨尺标混入）| 过程轨迹窗口：锚点前 W = {anchor.get('trajectory_window_bars', 40)} 根 K 线",
+        f"    - 锁定三线尺标：({fms_str})（主池 0 跨尺标混入）| 过程轨迹窗口：锚点前 W = {anchor.get('trajectory_window_bars', 84)} 根 K 线",
         f"    - 扫描源：{anchor.get('scan_source', '2023-2024 预聚合纯 K 线底表')} | 会话校验哈希：{str(res.get('alignment_session_hash', ''))[:16]}",
         "",
         "[2] 召回漏斗与几何吻合度（<= 2024-12-31）：",
         f"    - 状态：{res.get('scan_status')} | 同尺标扫描 {funnel.get('n_same_fms_scanned', 0)} -> 过斜率门 {funnel.get('n_pass_h_sign1_slope', 0)} -> 过曲率门 {funnel.get('n_pass_h_sign2_curv', 0)} -> 去重 {funnel.get('n_after_causal_non_overlap', 0)} -> Top-500 精排 {funnel.get('n_top500_for_traj', 0)} -> 输出 {funnel.get('n_top20_emitted', len(res.get('signals') or []))}",
         f"    - 种子 vs Top-10 几何均值核对：{json.dumps(geom, ensure_ascii=False)}",
-        "",
-        "[3] Workbench 已就绪看图队列：",
-        f"    - 队列路径：{res.get('queue_path', '')}",
-        "",
-        "[暂停待审] 请在 Workbench 核对图形是否与你眼中的形态/信号一致：",
-        "    - 回复「确认对齐」并签发 approved_for_stage2=true 回执 -> 解锁阶段 2 输出四维策略解剖 / L0-L4 双刀蒸馏面板；",
-        "    - 回复「不像 + 哪里不像」-> 转入模式 C 纯几何特征证盲。",
     ]
+    near_dist = res.get("nearest_anchor_distribution") or funnel.get("nearest_anchor_distribution")
+    if near_dist:
+        lines.append(f"    - Top-K 最近锚点分布（nearest_anchor_id）：{json.dumps(near_dist, ensure_ascii=False)}")
+    pf_diag = res.get("preflight_diagnosis")
+    if isinstance(pf_diag, Mapping) and pf_diag.get("terminal_summary_md"):
+        lines.extend(["", str(pf_diag["terminal_summary_md"]).rstrip()])
+    if res.get("preflight_diagnosis_path"):
+        lines.append(f"    - 体检卡落盘：{res.get('preflight_diagnosis_path')}")
+    lines.extend(
+        [
+            "",
+            "[3] Workbench 已就绪看图队列：",
+            f"    - 队列路径：{res.get('queue_path', '')}",
+            "",
+            "[暂停待审] 请在 Workbench 核对图形是否与你眼中的形态/信号一致：",
+            "    - 回复「确认对齐」并签发 approved_for_stage2=true 回执 -> 解锁阶段 2 输出四维策略解剖 / L0-L4 双刀蒸馏面板；",
+            "    - 回复「不像 + 哪里不像」-> 转入模式 C 纯几何特征证盲。",
+        ]
+    )
     md = "\n".join(lines) + "\n"
     assert_stage1_zero_pnl_and_veto(res, text_report=md)
     return md
@@ -2268,12 +2966,26 @@ def run_mode_c_blind_spot_audit(
     return out
 
 
+def _parse_multi_sample_tokens(raw_items: Sequence[str] | str | None) -> list[str]:
+    """Parse repeated or comma-separated `--sample-json` / `--anchor-seeds` tokens."""
+    if raw_items is None:
+        return []
+    seq = [raw_items] if isinstance(raw_items, str) else list(raw_items)
+    out: list[str] = []
+    for item in seq:
+        for tok in str(item).split(","):
+            t = tok.strip()
+            if t:
+                out.append(t)
+    return out
+
+
 def run_stage1_align(
     *,
     task_id: str,
-    sample: Mapping[str, Any],
-    seed_cache: SeriesFeatureCache,
-    base_table: Any,
+    sample: Mapping[str, Any] | None = None,
+    seed_cache: SeriesFeatureCache | None = None,
+    base_table: Any = None,
     sgn: int | None = None,
     fms: tuple[int, int, int] | None = None,
     anchor_override: int | str | None = None,
@@ -2292,22 +3004,99 @@ def run_stage1_align(
     min_true_twins: int = 15,
     min_warmup_bars: int = 65,
     is_mt4: bool = False,
+    samples: Sequence[Mapping[str, Any] | str | Path] | None = None,
+    seed_caches: Sequence[SeriesFeatureCache] | None = None,
+    anchor_seeds: Sequence[Mapping[str, Any] | str | Path] | None = None,
+    fms_explicit: bool | None = None,
+    force_fms: bool = False,
+    fsm_preset: str = "core4_plus_native",
+    mount_regimes: Sequence[str] | str | None = None,
+    allow_zero_fsm: bool = False,
+    all_timeframes: bool = False,
+    domestic_archive: Path | str = "market-data/tq-pro-archive",
+    mt4_sqlite: Path | str | None = "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
+    samples_root: Path | str = "strategy-research-v2",
+    out_dir: Path | str | None = None,
+    preflight_only: bool = False,
 ) -> dict[str, Any]:
-    """SOP v3.1 Entry 1: Physically Zero-PnL Stage 1 Visual Alignment & Workbench Queue Writer."""
+    """SOP v3.2 Entry 1: Physically Zero-PnL Stage 1 Visual Alignment & Workbench Queue Writer.
+
+    Supports single or multi-anchor golden samples (`sample` / `samples` / `anchor_seeds`),
+    executes Pre-flight Hard Locks G1~G3 (`ScaleMismatchError`, `SeedSelfRecallError`,
+    `FsmZeroActivationError`), emits 《种子广角三层与状态机体检卡》 (`seed_preflight_diagnosis.json`),
+    and runs unified equal-weight `18D (causal quantile) + 32D (wide-angle trajectory) + mounted FSM`
+    multi-prototype retrieval with Per-Anchor Quota Round-Robin and default same-tier TF isolation.
+    """
     from .live_bar_window_scanner import scan_stage1_twins
     from .sample_loader import audit_sample_anchor, classify_triage_role
+    from .strategy_native_distiller import (
+        FSM_FEATURE_REGISTRY,
+        resolve_mounted_fsm_ids,
+        resolve_same_tier_timeframes,
+    )
     from .wide_context_features import (
         compute_process_trajectory_32d,
         resolve_trajectory_window_bars,
     )
 
-    clean_sample = _strip_triage_outcomes(sample)
-    resolved_sgn = int(sgn) if sgn is not None else _parse_direction(clean_sample.get("direction"))
-    if resolved_sgn not in (-1, 1):
-        raise ValueError(f"Valid direction (+1/-1 or long/short) is required for stage1-align, got {resolved_sgn!r}")
+    # 1. Normalize input sample(s) into a unified list of (doc, cache, override, is_mt4_flag)
+    raw_inputs: list[tuple[dict[str, Any], SeriesFeatureCache, int | str | None, bool]] = []
+    multi_items = list(samples) if samples is not None else (list(anchor_seeds) if anchor_seeds is not None else [])
+    if multi_items:
+        for idx_m, item in enumerate(multi_items):
+            ov_i: int | str | None = anchor_override if len(multi_items) == 1 else None
+            if isinstance(item, Mapping):
+                clean_doc = _normalize_external_sample_doc(item)
+                if "anchor_override" in item and item.get("anchor_override") is not None:
+                    ov_i = item.get("anchor_override")
+                if "cache" in item and isinstance(item["cache"], SeriesFeatureCache):
+                    sc_i = item["cache"]
+                elif seed_caches is not None and idx_m < len(seed_caches):
+                    sc_i = seed_caches[idx_m]
+                else:
+                    bars = clean_doc.get("bars") or clean_doc.get("kline_bars") or []
+                    if not bars:
+                        raise ValueError(f"Sample mapping #{idx_m} missing 'cache' or 'bars'.")
+                    e_idx = clean_doc.get("window_end_idx")
+                    c_bars = bars[: int(e_idx) + 1] if e_idx is not None else bars
+                    ots = np.array([int(b["time"]) for b in c_bars], dtype=np.int64)
+                    diffs = np.diff(ots)
+                    pos = diffs[diffs > 0]
+                    step = int(np.median(pos)) if pos.size > 0 else 900
+                    sc_i = SeriesFeatureCache.from_arrays(
+                        open_ts=ots,
+                        close_ts=ots + step,
+                        open_p=np.array([float(b["open"]) for b in c_bars], dtype=np.float64),
+                        high_p=np.array([float(b["high"]) for b in c_bars], dtype=np.float64),
+                        low_p=np.array([float(b["low"]) for b in c_bars], dtype=np.float64),
+                        close_p=np.array([float(b["close"]) for b in c_bars], dtype=np.float64),
+                        symbol=str(clean_doc.get("symbol") or ""),
+                        timeframe=str(clean_doc.get("timeframe") or ""),
+                    )
+                mt4_i = bool(is_mt4 or str(clean_doc.get("contract_id") or "").lower().startswith("mt4:"))
+            else:
+                raw_tok = str(item).strip()
+                if "@" in raw_tok and not Path(raw_tok).exists():
+                    raw_tok, ov_raw = raw_tok.rsplit("@", 1)
+                    ov_i = int(ov_raw) if ov_raw.isdigit() else ov_raw
+                clean_doc, sc_i = _load_sample_and_cache_from_json(
+                    raw_tok,
+                    domestic_archive=domestic_archive,
+                    mt4_sqlite=mt4_sqlite,
+                    samples_root=samples_root,
+                )
+                mt4_i = bool(is_mt4 or str(clean_doc.get("contract_id") or "").lower().startswith("mt4:"))
+            raw_inputs.append((clean_doc, sc_i, ov_i, mt4_i))
+    elif sample is not None and seed_cache is not None:
+        clean_doc = _normalize_external_sample_doc(sample)
+        mt4_i = bool(is_mt4 or str(clean_doc.get("contract_id") or "").lower().startswith("mt4:"))
+        raw_inputs.append((clean_doc, seed_cache, anchor_override, mt4_i))
+    else:
+        raise ValueError("stage1-align requires either (sample, seed_cache) or non-empty samples / anchor_seeds.")
 
-    triage_role = classify_triage_role(clean_sample)
-    if triage_role == "suspected_bug":
+    # Single-sample suspected_bug short-circuit (preserved from SOP v3.1)
+    first_role = classify_triage_role(raw_inputs[0][0])
+    if len(raw_inputs) == 1 and first_role == "suspected_bug":
         out_bug = {
             "schema": "sop_v31_stage1_align_result_v1",
             "stage": "stage1_align",
@@ -2321,39 +3110,120 @@ def run_stage1_align(
         assert_stage1_zero_pnl_and_veto(out_bug)
         return out_bug
 
-    # Step 1.1: Mandatory Anchor Audit Hard Gate (raises AnchorConfirmationRequiredError, exit_code=2)
-    audit_res = audit_sample_anchor(
-        clean_sample,
-        seed_cache,
-        resolved_sgn,
-        fms=fms,
-        anchor_override=anchor_override,
-        is_mt4=is_mt4,
+    # 2. Resolve explicit vs default --fms (default fallback (20, 35, 50) for G1 audit)
+    is_fms_explicit = (fms is not None) if fms_explicit is None else bool(fms_explicit)
+    candidate_fms: tuple[int, int, int] = (
+        (int(fms[0]), int(fms[1]), int(fms[2])) if fms is not None else (20, 35, 50)
     )
-    t_star_idx = int(audit_res.confirmed_idx)  # type: ignore[arg-type]
-    # P-09 HARD LOCK: fast-triage executes Stage 2 PnL panels immediately -> block >= 2025 seeds!
-    seed_close_ts_i = int(seed_cache.close_ts[t_star_idx])
-    if seed_close_ts_i >= 1_000_000_000:
-        cutoff_ft = int(MT4_2025_START_BEIJING_SERVER_TS if is_mt4 else DESIGN_2025_START_TS)
-        if seed_close_ts_i >= cutoff_ft:
-            raise LeakageGuardError(
-                f"fast-triage blocked (P-09): post-2024 seed (close_ts={seed_close_ts_i} >= {cutoff_ft}) "
-                "cannot enter Stage 2 PnL triage; use stage1-align for visual pattern search only."
+    mounted_fsms = resolve_mounted_fsm_ids(
+        fsm_preset=fsm_preset,
+        mount_regimes=mount_regimes,
+        resolved_strategy_path=None,
+    )
+
+    # 3. Step 1.1: Audit every anchor and causally featurize (18D + 32D + mounted FSMs)
+    #    Note: >= 2025 samples/live cards ARE permitted in Stage 1 (strictly zero-PnL visual search only!).
+    anchor_records: list[dict[str, Any]] = []
+    audit_results: list[Any] = []
+    for idx_a, (doc_a, sc_a, ov_a, mt4_a) in enumerate(raw_inputs):
+        sgn_a = int(sgn) if (sgn is not None and len(raw_inputs) == 1) else _parse_direction(doc_a.get("direction"))
+        if sgn_a not in (-1, 1):
+            raise ValueError(
+                f"Valid direction (+1/-1 or long/short) is required for stage1-align anchor #{idx_a}, got {sgn_a!r}"
             )
-    locked_fms = tuple(int(v) for v in audit_res.fms)
-    win_bars = int(resolve_trajectory_window_bars(locked_fms))  # type: ignore[arg-type]
+        aud_a = audit_sample_anchor(
+            doc_a,
+            sc_a,
+            sgn_a,
+            fms=candidate_fms,
+            anchor_override=ov_a,
+            is_mt4=mt4_a,
+        )
+        audit_results.append(aud_a)
+        t_idx_a = int(aud_a.confirmed_idx)  # type: ignore[arg-type]
+        f18_a = compute_wide_context_18d(sc_a, t_idx_a, sgn_a, candidate_fms)
+        t32_a = compute_process_trajectory_32d(sc_a, t_idx_a, sgn_a, candidate_fms)
+        if mounted_fsms:
+            sc_causal_a = _slice_cache_prefix(sc_a, t_idx_a + 1)
+            fsm_vec_a = np.array(
+                [float(FSM_FEATURE_REGISTRY[fid].extract_fn(sc_causal_a, [(t_idx_a, sgn_a)], candidate_fms)[0]) for fid in mounted_fsms],
+                dtype=np.float64,
+            )
+        else:
+            fsm_vec_a = np.zeros(0, dtype=np.float64)
+        anchor_records.append(
+            {
+                "anchor_id": str(doc_a.get("id") or aud_a.sample_id or f"seed_{idx_a}"),
+                "symbol": str(doc_a.get("symbol") or sc_a.symbol),
+                "timeframe": str(doc_a.get("timeframe") or sc_a.timeframe),
+                "sgn": int(sgn_a),
+                "anchor_idx": t_idx_a,
+                "t_star": int(aud_a.confirmed_open_ts) if aud_a.confirmed_open_ts is not None else int(sc_a.open_ts[t_idx_a]),
+                "anchor_close_ts": int(aud_a.confirmed_close_ts) if aud_a.confirmed_close_ts is not None else int(sc_a.close_ts[t_idx_a]),
+                "anchor_mode": str(aud_a.anchor_mode),
+                "is_mt4": bool(mt4_a),
+                "fms": list(candidate_fms),
+                "features_18": np.asarray(f18_a, dtype=np.float64),
+                "trajectory_32": np.asarray(t32_a, dtype=np.float64),
+                "fsm_vec": fsm_vec_a,
+                "doc": doc_a,
+                "cache": sc_a,
+            }
+        )
 
-    # Compute strictly causal pure-OHLC seed 18D + 32D trajectory
-    seed_f18 = compute_wide_context_18d(seed_cache, t_star_idx, resolved_sgn, locked_fms)  # type: ignore[arg-type]
-    seed_traj32 = compute_process_trajectory_32d(seed_cache, t_star_idx, resolved_sgn, locked_fms)  # type: ignore[arg-type]
+    locked_fms = candidate_fms
+    win_bars = int(resolve_trajectory_window_bars(locked_fms))
 
-    # Step 1.2: Live compact-bar same-fms scan -> 2 sign gates + quantile soft penalty -> Top-500 32D rerank
+    # 4. Same-tier timeframe isolation (unless explicitly overridden or --all-timeframes)
+    if allowed_timeframes is not None:
+        eff_allowed_tfs: tuple[str, ...] | None = tuple(str(t).strip() for t in allowed_timeframes if str(t).strip())
+    else:
+        eff_allowed_tfs = resolve_same_tier_timeframes(
+            [str(a["timeframe"]) for a in anchor_records],
+            all_timeframes=all_timeframes,
+        )
+
+    # 5. Pre-flight Hard Locks G1 -> G2 -> G3 + 《种子广角三层与状态机体检卡》
+    preflight_diag = run_preflight_gates(
+        task_id=task_id,
+        channel="stage1_align",
+        anchors=anchor_records,
+        locked_fms=locked_fms,
+        fms_explicit=is_fms_explicit,
+        force_fms=force_fms,
+        mounted_fsms=mounted_fsms,
+        allow_zero_fsm=allow_zero_fsm,
+        allowed_timeframes=eff_allowed_tfs,
+        all_timeframes=all_timeframes,
+        strategy_adapter=None,
+    )
+    if preflight_only:
+        return {
+            "preflight_diagnosis": preflight_diag,
+            "locked_fms": locked_fms,
+            "allowed_timeframes": eff_allowed_tfs,
+            "mounted_fsms": list(mounted_fsms),
+            "anchor_records": anchor_records,
+        }
+
+    if base_table is None:
+        raise ValueError("base_table is required when preflight_only=False.")
+
+    preflight_path = write_preflight_diagnosis_json(
+        preflight_diag,
+        task_id=task_id,
+        queues_dir=queues_dir,
+        out_dir=out_dir,
+    )
+
+    # 6. Step 1.2: Unified live compact-bar same-fms scan (NO H-Sign1/2 hard kill gates, multi-anchor + FSM + quota)
+    primary_anchor = anchor_records[0]
     scan_res = scan_stage1_twins(
         base_table,
-        seed_features_18=seed_f18,
-        seed_trajectory_32=seed_traj32,
-        seed_fms=locked_fms,  # type: ignore[arg-type]
-        seed_sgn=resolved_sgn,
+        seed_features_18=primary_anchor["features_18"],
+        seed_trajectory_32=primary_anchor["trajectory_32"],
+        seed_fms=locked_fms,
+        seed_sgn=int(primary_anchor["sgn"]),
         window_mode=window_mode,
         top_pre_k=top_pre_k,
         top_out_k=top_out_k,
@@ -2361,12 +3231,14 @@ def run_stage1_align(
         non_overlap_bars=non_overlap_bars,
         include_cross_scale_appendix=include_cross_scale_appendix,
         scan_both_directions=scan_both_directions,
-        allowed_timeframes=allowed_timeframes,
+        allowed_timeframes=eff_allowed_tfs,
         allowed_markets=allowed_markets,
         allowed_source_kinds=allowed_source_kinds,
         scarcity_threshold=scarcity_threshold,
         min_true_twins=min_true_twins,
         min_warmup_bars=min_warmup_bars,
+        seed_anchors=anchor_records,
+        mounted_fsm_ids=mounted_fsms,
     )
 
     def _twin_to_wb_signal(tw: Any, is_appendix: bool = False) -> dict[str, Any]:
@@ -2384,6 +3256,8 @@ def run_stage1_align(
             _m = re.search(r"([A-Z]{2,5})\.([A-Za-z]+)", str(tw.symbol)) or re.search(r"([A-Z]{2,5})\.([A-Za-z]+)", _src_cid)
             _wb_symbol = f"KQ.i@{_m.group(1)}.{_m.group(2)}" if _m else str(tw.symbol)
             _wb_cid = f"tianqin:{_wb_symbol}"
+        near_aid = str(getattr(tw, "nearest_anchor_id", "") or primary_anchor["anchor_id"])
+        d_fsm_val = float(getattr(tw, "d_fsm", 0.0))
         return {
             "signal_id": re.sub(r"[^A-Za-z0-9_.-]", "_", str(tw.candidate_id)),  # URL-safe: Workbench card API 404s on ':' '@'
             "symbol": _wb_symbol,
@@ -2403,38 +3277,55 @@ def run_stage1_align(
             "direction": dir_str,
             "market": str(tw.market),
             "source_kind": str(tw.source_kind),
+            "nearest_anchor_id": near_aid,
             "pair_role": (
-                f"{tag_prefix}#{int(tw.rank)} 综合距={float(tw.d_final):.3f} | "
-                f"轨迹={float(tw.d_traj):.3f} | 均线{'/'.join(str(x) for x in fms_list)}"
+                f"{tag_prefix}#{int(tw.rank)} 近邻({near_aid}) | 综合距={float(tw.d_final):.3f} | "
+                f"轨迹={float(tw.d_traj):.3f} | 广角={float(tw.d_wide_quantile):.3f} | FSM={d_fsm_val:.3f}"
             ),
-            "highlight_mas": {"micro": fms_list},
+            "highlight_mas": {"micro": sorted({3, 5, 10, 20, 35, 50, 60, *fms_list})},
             "strategy_id": f"stage1_align_{task_id}",
             "geometry_metrics": {
                 "rank": int(tw.rank),
+                "nearest_anchor_id": near_aid,
                 "d_final": round(float(tw.d_final), 5),
                 "d_traj": round(float(tw.d_traj), 5),
                 "d_shape": round(float(tw.d_shape), 5),
                 "d_rhythm": round(float(tw.d_rhythm), 5),
                 "d_wide_quantile": round(float(tw.d_wide_quantile), 5),
+                "d_fsm": round(d_fsm_val, 5),
             },
         }
 
     wb_signals = [_twin_to_wb_signal(tw, is_appendix=False) for tw in scan_res.top_twins]
     wb_appendix = [_twin_to_wb_signal(tw, is_appendix=True) for tw in scan_res.cross_scale_appendix]
+    nearest_dist: dict[str, int] = {str(a["anchor_id"]): 0 for a in anchor_records}
+    for s_wb in wb_signals:
+        aid_s = str(s_wb["nearest_anchor_id"])
+        nearest_dist[aid_s] = nearest_dist.get(aid_s, 0) + 1
 
     seed_anchor_meta = {
-        "sample_id": str(audit_res.sample_id),
-        "symbol": str(clean_sample.get("symbol") or seed_cache.symbol),
-        "timeframe": str(clean_sample.get("timeframe") or seed_cache.timeframe),
-        "sgn": int(resolved_sgn),
-        "t_star": int(audit_res.confirmed_open_ts) if audit_res.confirmed_open_ts is not None else int(seed_cache.open_ts[t_star_idx]),
-        "t_star_close": int(audit_res.confirmed_close_ts) if audit_res.confirmed_close_ts is not None else int(seed_cache.close_ts[t_star_idx]),
-        "anchor_idx": int(t_star_idx),
-        "anchor_mode": str(audit_res.anchor_mode),
+        "sample_id": ",".join(str(a["anchor_id"]) for a in anchor_records),
+        "golden_anchor_ids": [str(a["anchor_id"]) for a in anchor_records],
+        "symbol": ",".join(dict.fromkeys(str(a["symbol"]) for a in anchor_records)),
+        "timeframe": ",".join(dict.fromkeys(str(a["timeframe"]) for a in anchor_records)),
+        "sgn": int(primary_anchor["sgn"]),
+        "t_star": int(primary_anchor["t_star"]),
+        "t_star_close": int(primary_anchor["anchor_close_ts"]),
+        "anchor_idx": int(primary_anchor["anchor_idx"]),
+        "anchor_mode": str(primary_anchor["anchor_mode"]),
         "fms": list(locked_fms),
         "trajectory_window_bars": int(win_bars),
-        "triage_role": str(triage_role),
+        "mounted_fsms": list(mounted_fsms),
+        "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
+        "triage_role": str(first_role),
         "scan_source": f"{window_mode} (<= 2024-12-31 compact OHLC base table)",
+    }
+
+    funnel_dict = {
+        **scan_res.funnel.to_dict(),
+        "mounted_fsms": list(mounted_fsms),
+        "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
+        "nearest_anchor_distribution": nearest_dist,
     }
 
     queue_doc = build_stage1_alignment_queue_doc(
@@ -2443,11 +3334,11 @@ def run_stage1_align(
         title=f"阶段1眼机对齐队列 · {task_id} ({locked_fms[0]}-{locked_fms[1]}-{locked_fms[2]})",
         note=(
             f"零盈亏眼机对齐队列：锁定三线尺标 {locked_fms[0]}-{locked_fms[1]}-{locked_fms[2]}，"
-            f"过程轨迹窗 W={win_bars} 棒，扫描窗 {window_mode}（<= 2024-12-31）。"
-            f"状态={scan_res.status}。"
+            f"广角轨迹窗 W={win_bars} 棒，锚点数={len(anchor_records)}，挂载状态机={list(mounted_fsms)}，"
+            f"扫描窗 {window_mode}（<= 2024-12-31）。状态={scan_res.status}。"
         ),
         seed_anchor=seed_anchor_meta,
-        funnel=scan_res.funnel.to_dict(),
+        funnel=funnel_dict,
         scan_status=str(scan_res.status),
         signals=wb_signals,
         cross_scale_appendix=wb_appendix,
@@ -2459,16 +3350,23 @@ def run_stage1_align(
         "stage": "stage1_align",
         "channel": "sample_atlas",
         "task_id": str(task_id),
-        "triage_role": str(triage_role),
+        "triage_role": str(first_role),
         "alignment_session_hash": queue_doc["alignment_session_hash"],
         "queue_path": str(queue_path),
-        "anchor_audit": audit_res.to_dict(),
+        "anchor_audit": audit_results[0].to_dict(),
+        "anchor_audits": [ar.to_dict() for ar in audit_results],
         "seed_anchor": seed_anchor_meta,
+        "golden_anchor_ids": [str(a["anchor_id"]) for a in anchor_records],
+        "mounted_fsms": list(mounted_fsms),
+        "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
+        "nearest_anchor_distribution": nearest_dist,
+        "preflight_diagnosis": preflight_diag,
+        "preflight_diagnosis_path": str(preflight_path) if preflight_path is not None else None,
         "scan_status": str(scan_res.status),
         "rank15_d_final": scan_res.rank15_d_final,
         "scarcity_threshold": float(scan_res.scarcity_threshold),
         "scarcity_message": str(scan_res.scarcity_message),
-        "funnel": scan_res.funnel.to_dict(),
+        "funnel": funnel_dict,
         "seed_vs_top10_geometry": dict(scan_res.seed_vs_top10_geometry),
         "signals": wb_signals,
         "cross_scale_appendix": wb_appendix,
@@ -3275,7 +4173,7 @@ def run_distill_strategy(
     sub_series_map: Mapping[tuple[str, str], Any] | None = None,
     sample_size: int = 20,
     noise_sample_size: int = 10,
-    fms: tuple[int, int, int] = (10, 20, 35),
+    fms: tuple[int, int, int] | None = (10, 20, 35),
     anchor_seeds: Sequence[str | Path | Mapping[str, Any]] | None = None,
     fsm_preset: str = "core4_plus_native",
     mount_regimes: Sequence[str] | str | None = None,
@@ -3285,13 +4183,22 @@ def run_distill_strategy(
     samples_root: Path | str = "strategy-research-v2",
     record_to_ledger: bool = True,
     strict_label_bridge: bool = True,
+    fms_explicit: bool | None = None,
+    force_fms: bool = False,
+    allow_zero_fsm: bool = False,
+    allow_low_seed_coverage: bool = False,
+    all_timeframes: bool = False,
+    allowed_timeframes: Sequence[str] | None = None,
+    out_dir: Path | str | None = None,
 ) -> dict[str, Any]:
-    """SOP v3.1 Entry 3: Channel A Native Strategy + FSM + Golden-Anchor Co-Distillation Bridge."""
+    """SOP v3.2 Entry 3: Channel A Native Strategy + FSM + Golden-Anchor Co-Distillation Bridge."""
     from .strategy_native_distiller import (
         generate_native_stage1_alignment_queue,
         run_native_double_knife_distillation,
     )
 
+    is_fms_explicit = (fms is not None) if fms_explicit is None else bool(fms_explicit)
+    eff_fms = (int(fms[0]), int(fms[1]), int(fms[2])) if fms is not None else (20, 35, 50)
     st_norm = "stage1" if stage in ("stage1", "align_only") else ("stage2" if stage in ("stage2", "distill") else stage)
     if st_norm == "stage1":
         return generate_native_stage1_alignment_queue(
@@ -3302,13 +4209,20 @@ def run_distill_strategy(
             queues_dir=queues_dir,
             sample_size=sample_size,
             noise_sample_size=noise_sample_size,
-            fms=fms,
+            fms=eff_fms,
             anchor_seeds=anchor_seeds,
             fsm_preset=fsm_preset,
             mount_regimes=mount_regimes,
             domestic_archive=domestic_archive,
             mt4_sqlite=mt4_sqlite,
             samples_root=samples_root,
+            fms_explicit=is_fms_explicit,
+            force_fms=force_fms,
+            allow_zero_fsm=allow_zero_fsm,
+            allow_low_seed_coverage=allow_low_seed_coverage,
+            all_timeframes=all_timeframes,
+            allowed_timeframes=allowed_timeframes,
+            out_dir=out_dir,
         )
     if st_norm == "stage2":
         return run_native_double_knife_distillation(
@@ -3320,7 +4234,7 @@ def run_distill_strategy(
             expected_session_hash=expected_session_hash,
             sub_series_map=sub_series_map,
             ledger_path=ledger_path,
-            fms=fms,
+            fms=eff_fms,
             anchor_seeds=anchor_seeds,
             fsm_preset=fsm_preset,
             mount_regimes=mount_regimes,
@@ -3336,14 +4250,29 @@ def run_distill_strategy(
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="SOP v3.1 Frozen Engine CLI: stage1-align | stage2-dissect | distill-strategy | fast-triage"
+        description="SOP v3.2 Frozen Engine CLI: stage1-align | stage2-dissect | distill-strategy | fast-triage"
     )
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    # SOP v3.1 Entry 1: stage1-align
-    p1 = sub.add_parser("stage1-align", help="SOP v3.1 Stage 1 Zero-PnL visual alignment & Workbench queue writer")
+    # SOP v3.2 Entry 1: stage1-align (supports multi-sample, FSM mounting, G1~G3 pre-flight, same-tier TF)
+    p1 = sub.add_parser("stage1-align", help="SOP v3.2 Stage 1 Zero-PnL visual alignment & Workbench queue writer")
     p1.add_argument("--task-id", type=str, required=True)
-    p1.add_argument("--sample-json", type=str, required=True)
+    p1.add_argument(
+        "--sample-json",
+        "--anchor-seeds",
+        "--golden-anchors",
+        dest="sample_json",
+        action="append",
+        required=True,
+        help="One or more golden sample IDs or JSON paths (comma-separated or repeated flag).",
+    )
+    p1.add_argument("--fms", type=str, default=None, help="Locked MA triad scale (5-10-20 / 10-20-35 / 20-35-50 / 35-50-60); explicit required for annotated seeds unless --force-fms")
+    p1.add_argument("--force-fms", action="store_true", default=False, help="Exempt G1 ScaleMismatchError gate.")
+    p1.add_argument("--fsm-preset", type=str, default="core4_plus_native", choices=("core4_plus_native", "none"))
+    p1.add_argument("--mount-regimes", type=str, default=None, help="Explicit comma-separated frozen FSM IDs (e.g. slow_ma_spine,sac2,tyv)")
+    p1.add_argument("--allow-zero-fsm", action="store_true", default=False, help="Exempt G3 FsmZeroActivationError gate.")
+    p1.add_argument("--all-timeframes", action="store_true", default=False, help="Scan across all timeframes instead of default same-tier (+/-1) isolation.")
+    p1.add_argument("--sample-size", type=int, default=20)
     p1.add_argument("--anchor-override", type=str, default=None)
     p1.add_argument("--window-mode", type=str, default="dev_2y", choices=("dev_2y", "full_9y"))
     p1.add_argument("--domestic-archive", type=str, default="market-data/tq-pro-archive")
@@ -3354,8 +4283,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p1.add_argument("--include-cross-scale-appendix", action="store_true")
     p1.add_argument("--out-dir", type=str, default=None)
 
-    # SOP v3.1 Entry 2: stage2-dissect
-    p2 = sub.add_parser("stage2-dissect", help="SOP v3.1 Stage 2 approval-gated 4D strategy dissection")
+    # SOP v3.2 Entry 2: stage2-dissect
+    p2 = sub.add_parser("stage2-dissect", help="SOP v3.2 Stage 2 approval-gated 4D strategy dissection")
     p2.add_argument("--task-id", type=str, required=True)
     p2.add_argument("--queue-json", type=str, required=True)
     p2.add_argument("--approval-receipt", type=str, required=True)
@@ -3367,15 +4296,19 @@ def _build_parser() -> argparse.ArgumentParser:
     p2.add_argument("--ledger-path", type=str, default="runs/evolution_ledger.jsonl")
     p2.add_argument("--out-dir", type=str, required=True)
 
-    # SOP v3.1 Entry 3: distill-strategy
-    p3 = sub.add_parser("distill-strategy", help="SOP v3.1 Channel A native strategy + FSM + golden-anchor L0->L4 distillation")
+    # SOP v3.2 Entry 3: distill-strategy
+    p3 = sub.add_parser("distill-strategy", help="SOP v3.2 Channel A native strategy + FSM + golden-anchor L0->L4 distillation")
     p3.add_argument("--task-id", type=str, required=True)
     p3.add_argument("--strategy", type=str, required=True)
     p3.add_argument("--stage", type=str, required=True, choices=("stage1", "align_only", "stage2", "distill"))
-    p3.add_argument("--anchor-seeds", "--golden-anchors", dest="anchor_seeds", type=str, default=None, help="Comma-separated golden sample IDs or JSON paths (e.g. S-0837,S-0839)")
-    p3.add_argument("--fms", type=str, default="10-20-35", help="Locked MA triad scale (5-10-20 / 10-20-35 / 20-35-50 / 35-50-60)")
+    p3.add_argument("--anchor-seeds", "--golden-anchors", dest="anchor_seeds", action="append", default=None, help="Golden sample IDs or JSON paths (comma-separated or repeated)")
+    p3.add_argument("--fms", type=str, default=None, help="Locked MA triad scale (5-10-20 / 10-20-35 / 20-35-50 / 35-50-60)")
+    p3.add_argument("--force-fms", action="store_true", default=False, help="Exempt G1 ScaleMismatchError gate.")
     p3.add_argument("--fsm-preset", type=str, default="core4_plus_native", choices=("core4_plus_native", "none"))
-    p3.add_argument("--mount-regimes", type=str, default=None, help="Explicit comma-separated FSM regime IDs (e.g. box_comp,sac2,tyv,wqp2)")
+    p3.add_argument("--mount-regimes", type=str, default=None, help="Explicit comma-separated FSM regime IDs (e.g. slow_ma_spine,sac2,tyv)")
+    p3.add_argument("--allow-zero-fsm", action="store_true", default=False, help="Exempt G3 FsmZeroActivationError gate.")
+    p3.add_argument("--allow-low-seed-coverage", action="store_true", default=False, help="Exempt G4 StrategyPoolCoverageError gate with explicit warning.")
+    p3.add_argument("--all-timeframes", action="store_true", default=False, help="Scan across all timeframes instead of default same-tier (+/-1) isolation.")
     p3.add_argument("--diagnose-all-fsms", action="store_true", help="Run univariate diagnostic table across standby FSMs (at most Top-1 promoted)")
     p3.add_argument("--enable-scratch-v61", action="store_true", default=True, help="Enable v6.1 sub-bar locked Scratch + 50% split + CUSUM L3 arm")
     p3.add_argument("--verify-9y", action="store_true", help="Force full_9y (2016-2024) base table for 2016-2022 independent blind verification")
@@ -3433,6 +4366,7 @@ def _normalize_external_sample_doc(raw_doc: Mapping[str, Any], path_hint: Path |
                 "timeframe": tf,
                 "direction": ev.get("direction"),
                 "entry_time": sig_t,
+                "exact_signal_anchor": True,
                 "dataset_id": mic.get("dataset_id") or doc.get("dataset_id"),
             }
         )
@@ -3553,30 +4487,64 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.cmd == "stage1-align":
             from .live_bar_window_scanner import build_or_load_compact_bar_base_table
 
-            sample_doc, seed_cache = _load_sample_and_cache_from_json(
-                args.sample_json,
+            sample_tokens = _parse_multi_sample_tokens(args.sample_json)
+            if not sample_tokens:
+                raise ValueError("--sample-json requires at least one golden sample ID or path.")
+            fms_explicit_cli = args.fms is not None
+            fms_t = _parse_fms_arg(args.fms) if fms_explicit_cli else (20, 35, 50)
+            regimes_list = [x.strip() for x in str(args.mount_regimes).split(",") if x.strip()] if args.mount_regimes else None
+            override_val: int | str | None = args.anchor_override
+            if override_val is not None and str(override_val).isdigit():
+                override_val = int(override_val)
+
+            # Fast-fail Pre-flight (AnchorAudit + G1~G3) BEFORE loading heavy compact-bar archives!
+            pf_check = run_stage1_align(
+                task_id=args.task_id,
+                samples=sample_tokens,
+                fms=fms_t,
+                fms_explicit=fms_explicit_cli,
+                force_fms=bool(args.force_fms),
+                fsm_preset=args.fsm_preset,
+                mount_regimes=regimes_list,
+                allow_zero_fsm=bool(args.allow_zero_fsm),
+                all_timeframes=bool(args.all_timeframes),
+                anchor_override=override_val,
                 domestic_archive=args.domestic_archive,
                 mt4_sqlite=args.mt4_sqlite,
                 samples_root=args.samples_root,
+                preflight_only=True,
             )
+            eff_tfs_cli = pf_check.get("allowed_timeframes")
             base_table = build_or_load_compact_bar_base_table(
                 domestic_archive=args.domestic_archive,
                 mt4_sqlite=args.mt4_sqlite,
                 cache_dir=args.cache_dir,
                 window_mode=args.window_mode,
+                timeframes=eff_tfs_cli,
+                include_index=True,
+                include_contracts=False,
+                include_mt4=True,
             )
-            override_val: int | str | None = args.anchor_override
-            if override_val is not None and str(override_val).isdigit():
-                override_val = int(override_val)
             res = run_stage1_align(
                 task_id=args.task_id,
-                sample=sample_doc,
-                seed_cache=seed_cache,
+                samples=sample_tokens,
                 base_table=base_table,
+                fms=fms_t,
+                fms_explicit=fms_explicit_cli,
+                force_fms=bool(args.force_fms),
+                fsm_preset=args.fsm_preset,
+                mount_regimes=regimes_list,
+                allow_zero_fsm=bool(args.allow_zero_fsm),
+                all_timeframes=bool(args.all_timeframes),
+                top_out_k=int(args.sample_size),
                 anchor_override=override_val,
                 window_mode=args.window_mode,
                 queues_dir=args.queues_dir,
                 include_cross_scale_appendix=bool(args.include_cross_scale_appendix),
+                domestic_archive=args.domestic_archive,
+                mt4_sqlite=args.mt4_sqlite,
+                samples_root=args.samples_root,
+                out_dir=args.out_dir,
             )
             if args.out_dir:
                 od = Path(args.out_dir)
@@ -3626,6 +4594,12 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         if args.cmd == "distill-strategy":
             from .live_bar_window_scanner import build_or_load_compact_bar_base_table
+            from .strategy_native_distiller import (
+                _resolve_golden_anchor_representations,
+                resolve_mounted_fsm_ids,
+                resolve_same_tier_timeframes,
+                resolve_strategy_adapter,
+            )
 
             st_norm = "stage1" if args.stage in ("stage1", "align_only") else "stage2"
             win_mode = "full_9y" if (bool(args.verify_9y) or st_norm == "stage2") else args.window_mode
@@ -3635,15 +4609,55 @@ def main(argv: Sequence[str] | None = None) -> int:
                     expected_session_hash=args.expected_session_hash,
                     expected_task_id=args.task_id,
                 )
-            fms_t = _parse_fms_arg(args.fms)
-            seeds_list = [x.strip() for x in str(args.anchor_seeds).split(",") if x.strip()] if args.anchor_seeds else None
+            seeds_list = _parse_multi_sample_tokens(args.anchor_seeds) or None
+            fms_explicit_cli = args.fms is not None
+            fms_t = _parse_fms_arg(args.fms) if fms_explicit_cli else ((20, 35, 50) if seeds_list else (10, 20, 35))
             regimes_list = [x.strip() for x in str(args.mount_regimes).split(",") if x.strip()] if args.mount_regimes else None
             use_index_s1 = bool(st_norm == "stage1" and seeds_list)
+
+            eff_tfs_distill: tuple[str, ...] | None = None
+            if st_norm == "stage1" and seeds_list:
+                # Fast-fail G1~G4 pre-flight BEFORE loading heavy compact-bar archives!
+                adapter_pf = resolve_strategy_adapter(args.strategy, fms=fms_t)
+                mounted_pf = resolve_mounted_fsm_ids(
+                    fsm_preset=args.fsm_preset,
+                    mount_regimes=regimes_list,
+                    resolved_strategy_path=adapter_pf.resolved_path,
+                )
+                anchors_pf = _resolve_golden_anchor_representations(
+                    seeds_list,
+                    fms=fms_t,
+                    mounted_fsm_ids=mounted_pf,
+                    domestic_archive=args.domestic_archive,
+                    mt4_sqlite=args.mt4_sqlite,
+                    samples_root=args.samples_root,
+                    allow_post_2024_anchors=True,
+                )
+                eff_tfs_distill = resolve_same_tier_timeframes(
+                    [str(a.get("timeframe") or "") for a in anchors_pf],
+                    all_timeframes=bool(args.all_timeframes),
+                )
+                run_preflight_gates(
+                    task_id=args.task_id,
+                    channel="distill_strategy",
+                    anchors=anchors_pf,
+                    locked_fms=fms_t,
+                    fms_explicit=fms_explicit_cli,
+                    force_fms=bool(args.force_fms),
+                    mounted_fsms=mounted_pf,
+                    allow_zero_fsm=bool(args.allow_zero_fsm),
+                    allowed_timeframes=eff_tfs_distill,
+                    all_timeframes=bool(args.all_timeframes),
+                    strategy_adapter=adapter_pf,
+                    allow_low_seed_coverage=bool(args.allow_low_seed_coverage),
+                )
+
             base_table = build_or_load_compact_bar_base_table(
                 domestic_archive=args.domestic_archive,
                 mt4_sqlite=args.mt4_sqlite,
                 cache_dir=args.cache_dir,
                 window_mode=win_mode,
+                timeframes=eff_tfs_distill,
                 include_index=use_index_s1,
                 include_contracts=(not use_index_s1),
                 include_mt4=use_index_s1,
@@ -3667,6 +4681,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 domestic_archive=args.domestic_archive,
                 mt4_sqlite=args.mt4_sqlite,
                 samples_root=args.samples_root,
+                fms_explicit=fms_explicit_cli,
+                force_fms=bool(args.force_fms),
+                allow_zero_fsm=bool(args.allow_zero_fsm),
+                allow_low_seed_coverage=bool(args.allow_low_seed_coverage),
+                all_timeframes=bool(args.all_timeframes),
+                allowed_timeframes=eff_tfs_distill,
+                out_dir=args.out_dir,
             )
             if args.out_dir:
                 od = Path(args.out_dir)
@@ -3721,6 +4742,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
     except AnchorConfirmationRequiredError as exc:
         print(f"[ANCHOR_CONFIRMATION_REQUIRED exit_code=2] {exc}", file=sys.stderr, flush=True)
+        return int(getattr(exc, "exit_code", 2))
+    except (ScaleMismatchError, SeedSelfRecallError, FsmZeroActivationError, StrategyPoolCoverageError) as exc:
+        print(f"[{exc.__class__.__name__.upper()} exit_code=2] {exc}", file=sys.stderr, flush=True)
         return int(getattr(exc, "exit_code", 2))
     except Stage2ApprovalRequiredError as exc:
         print(f"[STAGE2_APPROVAL_REQUIRED exit_code=3] {exc}", file=sys.stderr, flush=True)
