@@ -1,6 +1,6 @@
 """Adversarial Acceptance Unit & Integration Tests for SOP v3.1 (`SL-SOP-EVOLUTION-V3.1-20261209`).
 
-Covers all 8 mandatory adversarial test suites:
+Covers 15 mandatory & adversarial test suites (`UT-V21-01` .. `UT-V21-15`):
 - UT-V21-01: Anchor misalignment hard-blocking (`AnchorConfirmationRequiredError`, exit_code=2),
              fast/mid primary recommendation vs slow-MA tail warning, `--anchor-override` bypass,
              5-role triage classification & post-2024 outcome field stripping.
@@ -16,7 +16,7 @@ Covers all 8 mandatory adversarial test suites:
              affine mirror symmetry & positive scale invariance (`< 1e-10`), pure-OHLC guard, and
              composite `D_traj` discrimination (smooth hugging twin vs violent spike-crash hit).
 - UT-V21-06: Constitutional 15 domestic symbols lock (strictly excludes `SHFE.au / SHFE.ag`),
-             `stop_ticks` Tier-A/B/C friction stratification x `0_cost / 1t / 2t` x 5 exits,
+             dimensionless Tier-A/B/C friction stratification x `0_cost / 1t / 2t` x 5 exits,
              `50%` split activation, `negative_avoid` 0x vs 0.5x fat-tail retention, and
              `5m/1m` sub-bar intra-bar `-1R` anti-cheat lock against bar-close `Scratch` rewrite.
 - UT-V21-07: Channel A native strategy double-knife distillation `L0 -> L4`: `L2` ZPJ `"会做"`
@@ -26,6 +26,13 @@ Covers all 8 mandatory adversarial test suites:
 - UT-V21-08: Backward compatibility of legacy `seed_fast_query` symbols & integration of
              `CUSUM` breakout/decay probes + `wrc_ledger_gate` (WRC/SPA + temp `evolution_ledger.jsonl`)
              in Stage 2 dissection, native L2 distillation, and `fast-triage`.
+- UT-V21-09: Golden-anchor frozen-space co-distillation & Core-4 FSM single-soldier audit.
+- UT-V21-10: Wave 1 adversarial — WRC/SPA hard lock (`P-01`), anchor bait veto, purged CV time-overlap & no tree-D2 (`P-06`).
+- UT-V21-11: Wave 1 adversarial — `2016-2022` blind zero-leakage invariance, insufficient-dev honesty (`P-02`), L3 real `k*` (`P-04`).
+- UT-V21-12: Wave 1 adversarial — contract-scoped dedup (`P-05`), Stage 1->2 label bridge lock (`P-03`), Panel 1 baseline (`P-07`).
+- UT-V21-13: Wave 2 adversarial — uniform weights & nearest-anchor (`P-08`), singular ATR=0 / causal quantile / post-2024 locks (`P-09`).
+- UT-V21-14: Wave 2 adversarial — SL-truncated MFE (`P-10`), MT4 Beijing boundary & night-session bucketing (`P-11`), FSM AST/scale/exit (`P-12`).
+- UT-V21-15: Wave 2 adversarial — independent-event dedup + Constitutional 7 metrics (`P-13`) + dimensionless friction tiering (`C.9`).
 """
 from __future__ import annotations
 
@@ -46,17 +53,20 @@ if _REPO_ROOT not in sys.path:
 
 from quant_lib.self_learner.data_guard import (
     DESIGN_2025_START_TS,
+    MT4_2025_START_BEIJING_SERVER_TS,
     MT4_2025_START_UTC,
     InstrumentCostSpec,
     OHLCVSeries,
 )
 from quant_lib.self_learner.phase3_atlas import LeakageGuardError
 from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import (
+    _WIDE_18_WEIGHTS,
     INSUFFICIENT_TRUE_TWINS_CODE,
     MIN_TRUE_TWINS_REQUIRED,
     SCARCITY_D_FINAL_THRESHOLD,
     CompactBarBaseTable,
     CompactBarEntry,
+    _scan_single_fms,
     scan_stage1_twins,
 )
 from quant_lib.self_learner.phase3_atlas.sample_loader import (
@@ -78,6 +88,8 @@ from quant_lib.self_learner.phase3_atlas.seed_fast_query import (
     Stage2ApprovalRequiredError,
     _simulate_single_event_all_exits,
     assert_stage1_zero_pnl_and_veto,
+    classify_friction_tier,
+    classify_stop_ticks_tier,
     main as seed_fast_query_main,
     run_distill_strategy,
     run_fast_triage,
@@ -87,10 +99,27 @@ from quant_lib.self_learner.phase3_atlas.seed_fast_query import (
     verify_stage2_approval_receipt,
 )
 from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import (
+    CORE4_FSM_IDS,
+    MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS,
     NATIVE_DISTILL_FEATURE_NAMES,
+    NativeStrategyAdapter,
+    Stage2LabelBridgeError,
+    WhiteBoxFilterRule,
+    _compute_causal_quantile_wide_distances,
+    _deduplicate_independent_trades,
+    _eval_fsm_trend_youth,
+    _evaluate_l3_knife2,
+    _fit_l2_whitebox_filter,
+    _purged_cv_eval_rule,
     generate_native_stage1_alignment_queue,
+    resolve_mounted_fsm_ids,
     resolve_strategy_adapter,
     run_native_double_knife_distillation,
+)
+from quant_lib.self_learner.phase3_relay.compound_objective import assert_pre2025_boundary
+from quant_lib.self_learner.phase3_relay.wrc_ledger_gate import (
+    DEFAULT_EVOLUTION_LEDGER,
+    build_synchronized_daily_excess_matrix,
 )
 from quant_lib.self_learner.phase3_atlas.wide_context_features import (
     STANDARD_FMS_LADDERS,
@@ -1235,7 +1264,7 @@ class TestSopV31Evolution(unittest.TestCase):
                     contract_id=cid,
                     timeframe="60m",
                     cache=_make_cache(
-                        n=450,
+                        n=650,
                         symbol=sym,
                         timeframe="60m",
                         start_ts=t0,
@@ -1313,8 +1342,10 @@ class TestSopV31Evolution(unittest.TestCase):
             self.assertTrue(res["zero_leakage_declaration"]["strictly_pre_2025"])
             self.assertEqual(res["zero_leakage_declaration"]["vault_cartridge_consumption"], 0)
 
-            # L0 & L1 checks
+            # L0 & L1 checks (P-13: independent-event deduplicated trades still > 40 on n=650 fixture)
             self.assertGreater(res["L0"]["n_trades"], 40)
+            self.assertGreater(res["L0"]["n_raw_signals"], res["L0"]["n_trades"])
+            self.assertGreater(res["L0"]["n_overlap_dropped"], 0)
             for tier_k in ("Tier-A", "Tier-B", "Tier-C"):
                 self.assertIn(tier_k, res["L1"])
 
@@ -1700,6 +1731,1239 @@ class TestSopV31Evolution(unittest.TestCase):
             self.assertTrue(proof["all_100pct_passed"])
             self.assertGreaterEqual(len(s2["L1"]["fsm_single_soldier_audit"]), 4)
             self.assertGreaterEqual(len(s2["L1"]["standby_fsm_diagnostic"]), 7)
+
+    # ------------------------------------------------------------------
+    # UT-V21-10: Adversarial Anchor Bait + WRC/SPA Hard Lock (P-01) + Purged CV Time-Overlap & No Tree-D2 (P-06)
+    # ------------------------------------------------------------------
+    def test_ut_v21_10_adversarial_anchor_bait_wrc_lock_and_purged_cv(self) -> None:
+        rng = np.random.default_rng(20261210)
+        n_dev = 60
+        base_ts = _utc_epoch(2023, 2, 1, 0)
+        # 60 distinct trading days strictly <= 2024-12-31
+        close_ts_dev = base_ts + np.arange(n_dev, dtype=np.int64) * 86400
+        sids_dev = [f"strat_CZCE_SA_60m_{int(ts)}_long" for ts in close_ts_dev]
+        feat_names = ("bait_feat", "noise_1", "noise_2", "noise_3", "noise_4", "noise_5")
+        feat_cn = {nm: nm for nm in feat_names}
+
+        # Part A: Strong bait feature (`bait_feat = -3.0` => -1.2R loss, `+1.0` => +1.2R win) passes WRC/SPA,
+        #         but Golden Anchor #2 sits at `bait_feat = -3.0` -> MUST reject bait rule & keep 2/2 anchors!
+        X_dev = rng.normal(0.0, 1.0, size=(n_dev, len(feat_names)))
+        bad_mask = np.zeros(n_dev, dtype=bool)
+        bad_mask[::5] = True  # exact 20% (12/60) evenly spread across CV folds
+        X_dev[:, 0] = np.where(bad_mask, -3.0, 1.0)
+        r2_dev = np.where(bad_mask, -1.2, 1.2) + rng.normal(0.0, 0.05, size=n_dev)
+        exit_ts_dev = close_ts_dev + 4 * 3600
+
+        anchor_safe = np.array([1.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
+        anchor_in_bait = np.array([-3.0, 0.0, 0.0, 0.0, 0.0, 0.0], dtype=np.float64)
+
+        with tempfile.TemporaryDirectory() as td:
+            led_a = Path(td) / "ledger_a.jsonl"
+            rule_guarded, meta_guarded = _fit_l2_whitebox_filter(
+                X_dev=X_dev,
+                r2_dev=r2_dev,
+                close_ts_dev=close_ts_dev,
+                entry_ts_dev=close_ts_dev,
+                exit_ts_dev=exit_ts_dev,
+                signal_ids_dev=sids_dev,
+                signal_labels={},
+                feature_names=feat_names,
+                feature_cn_map=feat_cn,
+                X_golden_anchors=np.vstack([anchor_safe, anchor_in_bait]),
+                golden_anchor_ids=("GOLD-SAFE", "GOLD-BAIT"),
+                ledger_path=led_a,
+                record_to_ledger=False,
+                n_boot_wrc=200,
+            )
+            self.assertTrue(meta_guarded["wrc_spa_gate"]["gate_passed"], "Bait feature should pass WRC/SPA")
+            self.assertGreaterEqual(meta_guarded["rejected_by_hard_guards_count"], 1)
+            rej_bait = [
+                r for r in meta_guarded["rejected_by_hard_guards_detail"] if r["rule_id"] == "L2_1D_bait_feat_ge_q20"
+            ]
+            self.assertTrue(rej_bait and (not rej_bait[0]["golden_anchor_passed"]))
+            self.assertNotEqual(rule_guarded.rule_id, "L2_1D_bait_feat_ge_q20")
+            self.assertTrue(bool(np.all(rule_guarded.predict_keep_mask(np.vstack([anchor_safe, anchor_in_bait])))))
+            self.assertEqual(meta_guarded["golden_anchor_must_pass_proof"]["kept_count"], 2)
+            self.assertTrue(meta_guarded["golden_anchor_must_pass_proof"]["all_100pct_passed"])
+
+            # Positive control: when only GOLD-SAFE is anchored, bait_feat rule passes both WRC/SPA & Anchor guard
+            rule_open, meta_open = _fit_l2_whitebox_filter(
+                X_dev=X_dev,
+                r2_dev=r2_dev,
+                close_ts_dev=close_ts_dev,
+                entry_ts_dev=close_ts_dev,
+                exit_ts_dev=exit_ts_dev,
+                signal_ids_dev=sids_dev,
+                signal_labels={},
+                feature_names=feat_names,
+                feature_cn_map=feat_cn,
+                X_golden_anchors=anchor_safe.reshape(1, -1),
+                golden_anchor_ids=("GOLD-SAFE",),
+                ledger_path=led_a,
+                record_to_ledger=False,
+                n_boot_wrc=200,
+            )
+            self.assertEqual(rule_open.rule_type, "threshold_1d")
+            self.assertEqual(rule_open.rule_id, "L2_1D_bait_feat_ge_q20")
+            self.assertLessEqual(rule_open.max_depth, 1)
+            self.assertTrue(meta_open["wrc_spa_gate"]["gate_passed"])
+
+            # Part B (P-01): Pure white noise -> WRC/SPA gate fails -> MUST hard-lock to `noop`!
+            rng_n = np.random.default_rng(777)
+            X_noise = rng_n.normal(0.0, 1.0, size=(n_dev, 12))
+            r2_noise = rng_n.normal(0.0, 1.0, size=n_dev)
+            noise_names = tuple(f"n_{i}" for i in range(12))
+            rule_noise, meta_noise = _fit_l2_whitebox_filter(
+                X_dev=X_noise,
+                r2_dev=r2_noise,
+                close_ts_dev=close_ts_dev,
+                entry_ts_dev=close_ts_dev,
+                exit_ts_dev=exit_ts_dev,
+                signal_ids_dev=sids_dev,
+                signal_labels={},
+                feature_names=noise_names,
+                feature_cn_map={nm: nm for nm in noise_names},
+                ledger_path=led_a,
+                record_to_ledger=False,
+                n_boot_wrc=200,
+            )
+            self.assertFalse(meta_noise["wrc_spa_gate"]["gate_passed"])
+            self.assertEqual(rule_noise.rule_type, "noop", "P-01 violation: non-noop rule selected despite failed WRC/SPA!")
+            self.assertEqual(meta_noise["oof_gain_2t_r"], 0.0)
+
+            # Part C (P-06): No `tree_depth2` OR rule even on XOR-like 2-corner data + real time-overlap purging
+            X_xor = rng_n.normal(0.0, 1.0, size=(n_dev, 4))
+            X_xor[:, 0] = np.where(np.arange(n_dev) % 2 == 0, 2.0, -2.0)
+            X_xor[:, 1] = np.where((np.arange(n_dev) // 2) % 2 == 0, 2.0, -2.0)
+            r2_xor = np.where((X_xor[:, 0] * X_xor[:, 1]) > 0, 1.8, -1.8)
+            xor_names = ("x0", "x1", "x2", "x3")
+            rule_xor, _ = _fit_l2_whitebox_filter(
+                X_dev=X_xor,
+                r2_dev=r2_xor,
+                close_ts_dev=close_ts_dev,
+                entry_ts_dev=close_ts_dev,
+                exit_ts_dev=exit_ts_dev,
+                signal_ids_dev=sids_dev,
+                signal_labels={},
+                feature_names=xor_names,
+                feature_cn_map={nm: nm for nm in xor_names},
+                ledger_path=led_a,
+                record_to_ledger=False,
+                n_boot_wrc=120,
+            )
+            self.assertNotEqual(rule_xor.rule_type, "tree_depth2")
+            self.assertLessEqual(rule_xor.max_depth, 1)
+
+            # Holding-interval `[entry_ts, exit_ts]` overlap purge test:
+            # 30 trades spaced 1h apart, each held for 5h -> adjacent 5 trades overlap validation window!
+            n_ov = 30
+            en_ov = base_ts + np.arange(n_ov, dtype=np.int64) * 3600
+            ex_ov = en_ov + 5 * 3600
+            X_ov = np.column_stack([en_ov.astype(np.float64), ex_ov.astype(np.float64)])
+            r2_ov = np.ones(n_ov, dtype=np.float64)
+            observed_folds = 0
+
+            def _spy_builder(x_tr: np.ndarray, y_tr: np.ndarray) -> WhiteBoxFilterRule:
+                nonlocal observed_folds
+                _ = y_tr
+                observed_folds += 1
+                # Identify missing indices (purged + validation) and verify ZERO overlap with remaining training rows
+                tr_en = x_tr[:, 0].astype(np.int64)
+                tr_ex = x_tr[:, 1].astype(np.int64)
+                tr_set = set(tr_en.tolist())
+                omitted_mask = np.array([int(t) not in tr_set for t in en_ov], dtype=bool)
+                # Every omitted interior val trade must NOT overlap any training interval
+                self.assertGreater(int(np.sum(omitted_mask)), 8, "Time-overlap purge must remove overlapping neighbors")
+                # Check gap between max pre-val train exit_ts and min post-val train entry_ts
+                return WhiteBoxFilterRule("SPY_NOOP", "noop", "noop", 0, (), ())
+
+            _purged_cv_eval_rule(X_ov, r2_ov, _spy_builder, n_splits=3, purge=1, entry_ts=en_ov, exit_ts=ex_ov)
+            self.assertGreaterEqual(observed_folds, 2)
+
+    # ------------------------------------------------------------------
+    # UT-V21-11: Adversarial Blind 2016-2022 Zero Leakage (P-02) + Dev<8 No Fallback + L3 k* Effective (P-04)
+    # ------------------------------------------------------------------
+    def test_ut_v21_11_adversarial_blind_zero_leakage_dev_insufficient_and_l3_kstar(self) -> None:
+        # Part A (P-02 ①②): Keep 2023-2024 identical, radically mutate 2016-2022 -> L1/L2/L3 frozen outputs MUST be identical!
+        dev_entries = [
+            CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol=sym,
+                contract_id=cid,
+                timeframe="60m",
+                cache=_make_cache(
+                    n=420,
+                    symbol=sym,
+                    timeframe="60m",
+                    start_ts=t0,
+                    step_sec=3600,
+                    tick=tk,
+                    base_px=3800.0,
+                    amp=28.0,
+                    drift=dr,
+                    cycle_len=44,
+                    noise_std=5.5,
+                    seed=sd,
+                ),
+            )
+            for sym, cid, t0, sd, dr, tk in (
+                ("CZCE.SA", "CZCE.SA310", _utc_epoch(2023, 2, 1), 1101, 2.0, 1.0),
+                ("DCE.p", "DCE.p2405", _utc_epoch(2023, 9, 1), 1102, 1.5, 2.0),
+                ("SHFE.sp", "SHFE.sp2409", _utc_epoch(2024, 2, 1), 1103, -0.5, 2.0),
+            )
+        ]
+        blind_a = [
+            CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol="CZCE.SA",
+                contract_id="CZCE.SA905",
+                timeframe="60m",
+                cache=_make_cache(
+                    n=420, symbol="CZCE.SA", timeframe="60m", start_ts=_utc_epoch(2019, 3, 1),
+                    tick=1.0, base_px=3600.0, amp=35.0, drift=3.5, noise_std=5.0, seed=1110,
+                ),
+            ),
+            CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol="DCE.p",
+                contract_id="DCE.p2105",
+                timeframe="60m",
+                cache=_make_cache(
+                    n=420, symbol="DCE.p", timeframe="60m", start_ts=_utc_epoch(2021, 3, 1),
+                    tick=2.0, base_px=5200.0, amp=32.0, drift=2.8, noise_std=6.0, seed=1111,
+                ),
+            ),
+        ]
+        blind_b = [
+            CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol="CZCE.SA",
+                contract_id="CZCE.SA905",
+                timeframe="60m",
+                cache=_make_cache(
+                    n=420, symbol="CZCE.SA", timeframe="60m", start_ts=_utc_epoch(2019, 3, 1),
+                    tick=1.0, base_px=3600.0, amp=45.0, drift=-3.8, noise_std=9.0, seed=1190,
+                ),
+            ),
+            CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol="DCE.p",
+                contract_id="DCE.p2105",
+                timeframe="60m",
+                cache=_make_cache(
+                    n=420, symbol="DCE.p", timeframe="60m", start_ts=_utc_epoch(2021, 3, 1),
+                    tick=2.0, base_px=5200.0, amp=42.0, drift=-3.2, noise_std=8.5, seed=1191,
+                ),
+            ),
+        ]
+
+        def _sig_fn(c: SeriesFeatureCache) -> list[tuple[int, int]]:
+            return [(idx, 1) for idx in range(90, c.n - 70, 26)]
+
+        with tempfile.TemporaryDirectory() as td:
+            res_a = run_native_double_knife_distillation(
+                task_id="ut_v21_11_blind_a",
+                base_table=CompactBarBaseTable.from_entries(blind_a + dev_entries),
+                approval_receipt={"task_id": "ut_v21_11_blind_a", "alignment_session_hash": "a" * 64, "approved_for_stage2": True},
+                signal_fn=_sig_fn,
+                diagnose_all_fsms=True,
+                ledger_path=Path(td) / "led_a.jsonl",
+                record_to_ledger=False,
+                n_boot_wrc=80,
+            )
+            res_b = run_native_double_knife_distillation(
+                task_id="ut_v21_11_blind_b",
+                base_table=CompactBarBaseTable.from_entries(blind_b + dev_entries),
+                approval_receipt={"task_id": "ut_v21_11_blind_b", "alignment_session_hash": "b" * 64, "approved_for_stage2": True},
+                signal_fn=_sig_fn,
+                diagnose_all_fsms=True,
+                ledger_path=Path(td) / "led_b.jsonl",
+                record_to_ledger=False,
+                n_boot_wrc=80,
+            )
+
+            # Confirm blind era actually changed substantially
+            self.assertNotEqual(res_a["L4"]["blind_2016_2022"]["l0_net_2t_r"], res_b["L4"]["blind_2016_2022"]["l0_net_2t_r"])
+            # Confirm L1 FSM audit/promotion, L2 rule, L3 frozen config, and L4 dev performance are BIT-FOR-BIT identical!
+            self.assertEqual(res_a["L1"]["mounted_fsms"], res_b["L1"]["mounted_fsms"])
+            self.assertEqual(res_a["L1"]["promoted_standby_fsm"], res_b["L1"]["promoted_standby_fsm"])
+            self.assertEqual(res_a["L1"]["fsm_single_soldier_audit"], res_b["L1"]["fsm_single_soldier_audit"])
+            self.assertEqual(res_a["L1"]["standby_fsm_diagnostic"], res_b["L1"]["standby_fsm_diagnostic"])
+            self.assertEqual(res_a["L2"]["selected_rule"], res_b["L2"]["selected_rule"])
+            self.assertEqual(res_a["L2"]["oof_gain_2t_r"], res_b["L2"]["oof_gain_2t_r"])
+            self.assertEqual(res_a["L2"]["top5pct_fat_tail_r_retention"], res_b["L2"]["top5pct_fat_tail_r_retention"])
+            self.assertEqual(res_a["L3"]["frozen_config"], res_b["L3"]["frozen_config"])
+            self.assertEqual(res_a["L4"]["dev_2023_2024"], res_b["L4"]["dev_2023_2024"])
+
+            # Direct `_fit_l2_whitebox_filter` blind-r2 invariance check (explicitly flipping `r2_all` huge winners negative)
+            rng_inv = np.random.default_rng(1122)
+            n_d = 40
+            X_d = rng_inv.normal(0.0, 1.0, size=(n_d, 4))
+            bad_d = np.arange(n_d) % 5 == 0
+            X_d[:, 0] = np.where(bad_d, -3.0, 1.5)
+            r2_d = np.where(bad_d, -1.2, 1.3)
+            ts_d = _utc_epoch(2023, 3, 1) + np.arange(n_d, dtype=np.int64) * 86400
+            X_bl = rng_inv.normal(0.0, 1.0, size=(30, 4))
+            X_bl[:5, 0] = -3.0  # put huge blind fat-tail winners in the cut region of X_bl!
+            r2_bl_huge = np.concatenate([np.full(5, 25.0), np.zeros(25)])
+            r2_bl_neg = np.concatenate([np.full(5, -25.0), np.zeros(25)])
+            r_inv1, m_inv1 = _fit_l2_whitebox_filter(
+                X_dev=X_d, r2_dev=r2_d, close_ts_dev=ts_d, signal_ids_dev=[f"d{i}" for i in range(n_d)],
+                signal_labels={}, X_all=np.vstack([X_bl, X_d]), r2_all=np.concatenate([r2_bl_huge, r2_d]),
+                signal_ids_all=[f"b{i}" for i in range(30)] + [f"d{i}" for i in range(n_d)],
+                feature_names=("f0", "f1", "f2", "f3"), feature_cn_map={"f0": "f0", "f1": "f1", "f2": "f2", "f3": "f3"},
+                ledger_path=Path(td) / "led_inv.jsonl", record_to_ledger=False, n_boot_wrc=120,
+            )
+            r_inv2, m_inv2 = _fit_l2_whitebox_filter(
+                X_dev=X_d, r2_dev=r2_d, close_ts_dev=ts_d, signal_ids_dev=[f"d{i}" for i in range(n_d)],
+                signal_labels={}, X_all=np.vstack([X_bl, X_d]), r2_all=np.concatenate([r2_bl_neg, r2_d]),
+                signal_ids_all=[f"b{i}" for i in range(30)] + [f"d{i}" for i in range(n_d)],
+                feature_names=("f0", "f1", "f2", "f3"), feature_cn_map={"f0": "f0", "f1": "f1", "f2": "f2", "f3": "f3"},
+                ledger_path=Path(td) / "led_inv.jsonl", record_to_ledger=False, n_boot_wrc=120,
+            )
+            self.assertEqual(r_inv1.to_dict(), r_inv2.to_dict())
+            self.assertEqual(m_inv1["top5pct_fat_tail_r_retention"], m_inv2["top5pct_fat_tail_r_retention"])
+
+            # Part B (P-02 ③): `n_dev < 8` (and `< 4` for L3) MUST NOT fall back to 2016-2022 or forge frozen=True!
+            tiny_dev_entry = CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol="SHFE.sp",
+                contract_id="SHFE.sp2405",
+                timeframe="60m",
+                cache=_make_cache(n=200, symbol="SHFE.sp", timeframe="60m", start_ts=_utc_epoch(2024, 1, 10), tick=2.0, amp=25.0, noise_std=5.0, seed=1155),
+            )
+            res_small = run_native_double_knife_distillation(
+                task_id="ut_v21_11_small_dev",
+                base_table=CompactBarBaseTable.from_entries(blind_a + [tiny_dev_entry]),
+                approval_receipt={"task_id": "ut_v21_11_small_dev", "alignment_session_hash": "c" * 64, "approved_for_stage2": True},
+                signal_fn=lambda c: [(idx, 1) for idx in range(90, c.n - 70, 20)],
+                ledger_path=Path(td) / "led_small.jsonl",
+                record_to_ledger=False,
+                n_boot_wrc=60,
+            )
+            self.assertLess(res_small["L2"]["n_dev_2023_2024"], 8)
+            self.assertEqual(res_small["L2"]["fit_period"], "insufficient_dev_2023_2024")
+            self.assertEqual(res_small["L2"]["selected_rule"]["rule_type"], "noop")
+            self.assertTrue(res_small["L3"]["insufficient_dev_2023_2024"])
+            self.assertEqual(res_small["L3"]["frozen_config"]["selected_mode"], "original_exit")
+            self.assertFalse(res_small["L4"]["parameters_frozen_from_dev_2023_2024"])
+            self.assertFalse(res_small["L4"]["dev_sample_sufficient_l2"])
+            self.assertFalse(res_small["L4"]["dev_sample_sufficient_l3"])
+
+        # Part C (P-04): L3 `best_k_star != 3` MUST actually take effect in `combined_scratch_split50_cusum` (L3 & L4)!
+        n_bar = 140
+        t0 = _utc_epoch(2024, 4, 1, 0)
+        o_ts = t0 + np.arange(n_bar, dtype=np.int64) * 3600
+        c_ts = o_ts + 3600
+        cost_spec = InstrumentCostSpec(
+            code="CZCE.SA", name="纯碱", tick=1.0, sector="Chem", fee_intraday_ticks=0.5, fee_overnight_ticks=0.5
+        )
+        t_sig = 75
+
+        def _build_bar_pattern(kind: str) -> dict[str, Any]:
+            # kind == "dip3_then_rally": dips to -0.50R at bar 3 (triggers BAD scratch at k=3!),
+            #   then rallies to +4.5R (alive at k=6/8 -> huge combined profit!).
+            # kind == "slow_bleed_k6": drifts slowly to -0.55R by bar 6..8, then stops out at -1R on bar 12
+            #   (k=6/8 scratches at ~-0.55R saving +0.45R vs original_exit -1R!).
+            po = np.full(n_bar, 4000.0, dtype=np.float64)
+            ph = np.full(n_bar, 4003.0, dtype=np.float64)
+            pl = np.full(n_bar, 3997.0, dtype=np.float64)
+            pc = np.full(n_bar, 4000.0, dtype=np.float64)
+            if kind == "dip3_then_rally":
+                # Entry open at t_sig+1 = 4000, SL = 3980 (r_struct = 20)
+                for step, close_v in ((1, 3996.0), (2, 3992.0), (3, 3990.0)):
+                    po[t_sig + step] = close_v + 2.0
+                    ph[t_sig + step] = close_v + 2.5
+                    pl[t_sig + step] = close_v - 2.0  # stays >= 3988, never hits 3980 SL
+                    pc[t_sig + step] = close_v
+                # Rally to 4050 (+2.5R) on bars 4..14 (activates 50% split at +2R!), then pull back to 4010 (+0.5R)
+                # so wide_trail_3p gives back down to ~+0.4R while combined locks ~+1.4R (> orig & ft_ret > 1.0!)
+                for step in range(4, 16):
+                    px = 3990.0 + (step - 3) * 5.0  # hits 4050 (+2.5R) at step=15
+                    po[t_sig + step] = px - 2.0
+                    ph[t_sig + step] = px + 2.5
+                    pl[t_sig + step] = px - 2.5
+                    pc[t_sig + step] = px
+                for step in range(16, n_bar - t_sig):
+                    px = max(4008.0, 4050.0 - (step - 15) * 3.5)
+                    po[t_sig + step] = px + 1.5
+                    ph[t_sig + step] = px + 2.0
+                    pl[t_sig + step] = px - 2.0
+                    pc[t_sig + step] = px
+                # Ensure bar t_sig+4 opens at 3990 so k=3 scratch executes at -0.5R
+                po[t_sig + 4] = 3990.0
+            else:
+                # Stays flat ~4000 for bars 1..4 (no k<=4 scratch), dips to 3989 (-0.55R) on bar 6..8, hits 3975 (-1R SL) on bar 12
+                for step in range(1, 5):
+                    po[t_sig + step] = 4000.0
+                    ph[t_sig + step] = 4002.0
+                    pl[t_sig + step] = 3998.0
+                    pc[t_sig + step] = 3999.0
+                for step in range(5, 11):
+                    px = 3996.0 - (step - 4) * 1.5  # bar 6=3993(-0.35R), bar 7=3991.5, bar 8=3990(-0.5R)
+                    po[t_sig + step] = px + 1.0
+                    ph[t_sig + step] = px + 1.5
+                    pl[t_sig + step] = px - 1.5
+                    pc[t_sig + step] = px
+                for step in range(11, n_bar - t_sig):
+                    po[t_sig + step] = 3978.0
+                    ph[t_sig + step] = 3979.0
+                    pl[t_sig + step] = 3970.0
+                    pc[t_sig + step] = 3974.0
+
+            ser = OHLCVSeries(
+                symbol="CZCE.SA405", code="CZCE.SA", timeframe="60m", tf_seconds=3600,
+                open_ts=o_ts, close_ts=c_ts, open=po, high=ph, low=pl, close=pc,
+                is_limit_lock=np.zeros(n_bar, dtype=bool), cost_spec=cost_spec, limit_lock_dir=np.zeros(n_bar, dtype=np.int8),
+            )
+            cache_p = SeriesFeatureCache.from_arrays(
+                open_ts=o_ts, close_ts=c_ts, open_p=po, high_p=ph, low_p=pl, close_p=pc,
+                symbol="CZCE.SA", timeframe="60m", tf_seconds=3600, tick=1.0,
+            )
+            sim = _simulate_single_event_all_exits(ser, cache_p, t_sig, sgn=1, fms=(10, 20, 35), explicit_sl_price=3980.0)
+            assert sim is not None
+            return sim
+
+        sim_dip3 = _build_bar_pattern("dip3_then_rally")
+        sim_bleed = _build_bar_pattern("slow_bleed_k6")
+        self.assertIn("combined_k_table", sim_dip3)
+        self.assertTrue(sim_dip3["combined_k_table"][3]["triggered_scratch"])
+        self.assertLess(sim_dip3["combined_k_table"][3]["net_2t_r"], 0.0)
+        self.assertFalse(sim_dip3["combined_k_table"][8]["triggered_scratch"])
+        self.assertGreater(sim_dip3["combined_k_table"][8]["net_2t_r"], 1.0)
+        self.assertGreater(
+            sim_dip3["combined_k_table"][8]["net_2t_r"],
+            sim_dip3["exits"]["wide_trail_3p"]["net_2t_r"],
+        )
+        self.assertTrue(sim_bleed["combined_k_table"][8]["triggered_scratch"])
+        self.assertGreater(sim_bleed["combined_k_table"][8]["net_2t_r"], sim_bleed["exits"]["wide_trail_3p"]["net_2t_r"])
+
+        # Assemble 12 trades (6 dev + 6 blind) mixing dip3 winners & slow-bleed losers
+        l3_trades = [sim_dip3, sim_bleed] * 6
+        dev_mask_l3 = np.array([i < 6 for i in range(12)], dtype=bool)
+        cfg_l3, rep_l3 = _evaluate_l3_knife2(l3_trades, dev_mask_l3)
+        self.assertEqual(cfg_l3["selected_mode"], "combined_scratch_split50_cusum")
+        self.assertNotEqual(cfg_l3["best_k_star"], 3, "P-04 violation: combined exit failed to optimize k* != 3!")
+        self.assertEqual(cfg_l3["best_k_star"], cfg_l3["best_k_combined"])
+        comb_k3_total = sum(float(t["combined_k_table"][3]["net_2t_r"]) for t in l3_trades)
+        comb_sel_total = float(rep_l3["arms"]["combined_scratch_split50_cusum"]["2t"]["net_r"])
+        self.assertGreater(
+            comb_sel_total,
+            comb_k3_total + 5.0,
+            "P-04 violation: combined arm still returned hardcoded k=3 PnL instead of optimized k*!",
+        )
+
+    # ------------------------------------------------------------------
+    # UT-V21-12: Adversarial Cross-Contract Dedup (P-05) + Label Bridge (P-03) + Panel 1 Baseline & Index Bridge (P-07)
+    # ------------------------------------------------------------------
+    def test_ut_v21_12_adversarial_dedup_label_bridge_and_panel1_baseline(self) -> None:
+        # Part A (P-05): Same symbol & same `bar_idx=100` across two DIFFERENT years/contracts MUST NOT collide!
+        e_2021 = CompactBarEntry(
+            market="domestic",
+            source_kind="futures_contracts",
+            symbol="SHFE.sp",
+            contract_id="SHFE.sp2105",
+            timeframe="60m",
+            cache=_make_cache(n=220, symbol="SHFE.sp", timeframe="60m", start_ts=_utc_epoch(2021, 1, 1), tick=2.0, seed=1201),
+        )
+        e_2024 = CompactBarEntry(
+            market="domestic",
+            source_kind="futures_contracts",
+            symbol="SHFE.sp",
+            contract_id="SHFE.sp2405",
+            timeframe="60m",
+            cache=_make_cache(n=220, symbol="SHFE.sp", timeframe="60m", start_ts=_utc_epoch(2024, 1, 1), tick=2.0, seed=1202),
+        )
+        anchor_sp = {
+            "id": "S-SP-ANCHOR",
+            "symbol": "SHFE.sp",
+            "contract_id": "SHFE.sp2405",
+            "timeframe": "60m",
+            "direction": "long",
+            "entry_time": int(e_2024.cache.open_ts[100]),
+            "cache": e_2024.cache,
+        }
+        with tempfile.TemporaryDirectory() as td:
+            qdir = Path(td) / "queues"
+            s1_cross = generate_native_stage1_alignment_queue(
+                task_id="ut_v21_12_p05",
+                base_table=CompactBarBaseTable.from_entries([e_2021, e_2024]),
+                signal_fn=lambda c: [(100, 1)],
+                queues_dir=qdir,
+                sample_size=10,
+                noise_sample_size=0,
+                fms=(10, 20, 35),
+                anchor_seeds=[anchor_sp],
+            )
+            self.assertEqual(s1_cross["funnel"]["n_same_fms_scanned"], 2)
+            self.assertEqual(s1_cross["funnel"]["n_after_causal_non_overlap"], 2, "P-05 violation: cross-contract bar_idx collision dropped 2021/2024 signal!")
+            self.assertEqual(len(s1_cross["signals"]), 2)
+
+            # Positive control: two contracts firing at the EXACT SAME timestamp MUST still deduplicate 2 -> 1
+            e_2024_dup = CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol="SHFE.sp",
+                contract_id="SHFE.sp2409",
+                timeframe="60m",
+                cache=_make_cache(n=220, symbol="SHFE.sp", timeframe="60m", start_ts=_utc_epoch(2024, 1, 1), tick=2.0, seed=1202),
+            )
+            s1_same_ts = generate_native_stage1_alignment_queue(
+                task_id="ut_v21_12_p05_dup",
+                base_table=CompactBarBaseTable.from_entries([e_2024, e_2024_dup]),
+                signal_fn=lambda c: [(100, 1)],
+                queues_dir=qdir,
+                sample_size=10,
+                noise_sample_size=0,
+                fms=(10, 20, 35),
+                anchor_seeds=[anchor_sp],
+            )
+            self.assertEqual(s1_same_ts["funnel"]["n_after_causal_non_overlap"], 1)
+
+            # Part B (P-03): Unmatched Stage 1 `would_take` labels MUST NEVER silently pass!
+            # B1: Direct `_fit_l2_whitebox_filter` blocks non-noop when provided `would_take` matches 0 trades
+            rng_p3 = np.random.default_rng(1203)
+            n_d = 40
+            X_p3 = rng_p3.normal(0.0, 1.0, size=(n_d, 4))
+            bad_p3 = np.arange(n_d) % 5 == 0
+            X_p3[:, 0] = np.where(bad_p3, -3.0, 1.5)
+            r2_p3 = np.where(bad_p3, -1.2, 1.3)
+            ts_p3 = _utc_epoch(2023, 3, 1) + np.arange(n_d, dtype=np.int64) * 86400
+            mt4_unmatched_labels = {f"strat_XAUUSD_30m_{1700000000 + i * 1800}_long": "would_take" for i in range(5)}
+            r_p3, m_p3 = _fit_l2_whitebox_filter(
+                X_dev=X_p3, r2_dev=r2_p3, close_ts_dev=ts_p3, signal_ids_dev=[f"dom_{i}" for i in range(n_d)],
+                signal_labels=mt4_unmatched_labels,
+                feature_names=("f0", "f1", "f2", "f3"), feature_cn_map={"f0": "f0", "f1": "f1", "f2": "f2", "f3": "f3"},
+                ledger_path=Path(td) / "led_p3.jsonl", record_to_ledger=False, n_boot_wrc=100,
+            )
+            self.assertEqual(r_p3.rule_type, "noop", "P-03 violation: 0-match would_take labels silently passed!")
+            self.assertEqual(m_p3["zpj_label_audit"]["would_take_status"], "blocked_zero_match")
+            self.assertEqual(m_p3["zpj_label_audit"]["provided_would_take_total"], 5)
+            self.assertEqual(m_p3["zpj_label_audit"]["would_take_total"], 0)
+
+            # B2: `run_native_double_knife_distillation(..., strict_label_bridge=True)` MUST raise Stage2LabelBridgeError on 0 match
+            tbl_p3 = CompactBarBaseTable.from_entries([e_2024])
+            with self.assertRaises(Stage2LabelBridgeError) as ctx_p3:
+                run_native_double_knife_distillation(
+                    task_id="ut_v21_12_p03_block",
+                    base_table=tbl_p3,
+                    approval_receipt={
+                        "task_id": "ut_v21_12_p03_block",
+                        "alignment_session_hash": "d" * 64,
+                        "approved_for_stage2": True,
+                        "signal_labels": mt4_unmatched_labels,
+                    },
+                    signal_fn=lambda c: [(idx, 1) for idx in range(90, c.n - 50, 12)],
+                    ledger_path=Path(td) / "led_p3b.jsonl",
+                    record_to_ledger=False,
+                    strict_label_bridge=True,
+                )
+            self.assertEqual(ctx_p3.exception.exit_code, 5)
+            self.assertEqual(ctx_p3.exception.matched_would_take, 0)
+
+            # B3: Domestic index labels with `±1 bar` shift bridge cleanly onto Stage 2 real contracts!
+            sig_bars = list(range(90, e_2024.cache.n - 50, 12))
+            shifted_dom_labels = {
+                f"stage1_idx_SHFE_sp_60m_{int(e_2024.cache.open_ts[b]) + 3600}_long": "会做"
+                for b in sig_bars[:6]
+            }
+            res_bridged = run_native_double_knife_distillation(
+                task_id="ut_v21_12_p03_bridge_ok",
+                base_table=tbl_p3,
+                approval_receipt={
+                    "task_id": "ut_v21_12_p03_bridge_ok",
+                    "alignment_session_hash": "e" * 64,
+                    "approved_for_stage2": True,
+                    "signal_labels": shifted_dom_labels,
+                },
+                signal_fn=lambda c: [(idx, 1) for idx in sig_bars],
+                ledger_path=Path(td) / "led_p3c.jsonl",
+                record_to_ledger=False,
+                strict_label_bridge=True,
+                n_boot_wrc=60,
+            )
+            br_aud = res_bridged["L2"]["label_bridge_audit"]
+            self.assertEqual(br_aud["provided_would_take_total"], 6)
+            self.assertEqual(br_aud["timestamp_bridged_labels"], 6)
+            self.assertEqual(br_aud["matched_would_take_total"], 6)
+            self.assertEqual(res_bridged["L2"]["zpj_label_audit"]["would_take_total"], 6)
+            self.assertGreaterEqual(float(res_bridged["L2"]["zpj_label_audit"]["would_take_retention_rate"]), 0.80)
+
+            # Part C (P-07 + Uncommitted Diff Fix): Non-zero bull-market baseline + domestic index & source_contract_id bridging!
+            bull_sa = CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol="CZCE.SA",
+                contract_id="CZCE.SA405",
+                timeframe="60m",
+                cache=_make_cache(
+                    n=420, symbol="CZCE.SA", timeframe="60m", start_ts=_utc_epoch(2023, 4, 1),
+                    tick=1.0, base_px=2000.0, amp=8.0, drift=8.0, noise_std=1.5, seed=1210,
+                ),
+            )
+            bull_sp = CompactBarEntry(
+                market="domestic",
+                source_kind="futures_contracts",
+                symbol="SHFE.sp",
+                contract_id="SHFE.sp2405",
+                timeframe="60m",
+                cache=_make_cache(
+                    n=420, symbol="SHFE.sp", timeframe="60m", start_ts=_utc_epoch(2023, 5, 1),
+                    tick=2.0, base_px=5500.0, amp=10.0, drift=10.0, noise_std=2.0, seed=1211,
+                ),
+            )
+            bull_tbl = CompactBarBaseTable.from_entries([bull_sa, bull_sp])
+            mixed_twins = []
+            for b in (100, 140, 180, 220, 260):
+                # 1. Pure domestic `futures_index` twin (Stage 1 index -> must bridge by timestamp onto CZCE.SA405!)
+                mixed_twins.append(
+                    {
+                        "market": "domestic",
+                        "source_kind": "futures_index",
+                        "symbol": "KQ.i@CZCE.SA",
+                        "contract_id": "tianqin:KQ.i@CZCE.SA",
+                        "timeframe": "60m",
+                        "anchor_t_star": int(bull_sa.cache.open_ts[b]),
+                        "bar_idx": b,
+                        "direction": "long",
+                        "d_final": 0.14,
+                    }
+                )
+                # 2. Workbench-rewritten real-contract card (`contract_id="tianqin:KQ.i@..."` + `source_contract_id="SHFE.sp2405"`)
+                mixed_twins.append(
+                    {
+                        "market": "domestic",
+                        "source_kind": "futures_contracts",
+                        "symbol": "KQ.i@SHFE.sp",
+                        "contract_id": "tianqin:KQ.i@SHFE.sp",
+                        "source_contract_id": "SHFE.sp2405",
+                        "timeframe": "60m",
+                        "anchor_t_star": int(bull_sp.cache.open_ts[b]),
+                        "bar_idx": b,
+                        "direction": "long",
+                        "d_final": 0.14,
+                    }
+                )
+            res_p7 = run_stage2_dissect(
+                task_id="ut_v21_12_p07",
+                approval_receipt={"task_id": "ut_v21_12_p07", "alignment_session_hash": "f" * 64, "approved_for_stage2": True},
+                base_table=bull_tbl,
+                twins=mixed_twins,
+                locked_fms=(10, 20, 35),
+                ledger_path=Path(td) / "led_p7.jsonl",
+                record_to_ledger=False,
+                n_boot_wrc=60,
+            )
+            p1 = res_p7["panel_1_exit_agnostic_edge"]
+            self.assertEqual(p1["n_domestic_events"], 10, "P-07 violation: index or Workbench source_contract_id twins were dropped!")
+            self.assertEqual(p1["index_bridged_to_contract_count"], 5)
+            self.assertEqual(p1["baseline_method"], "stratified_non_overlapping_same_symbol_tf_dir")
+            self.assertGreater(int(p1["baseline_n_anchors"]), 0)
+            h16 = p1["horizons"]["16"]
+            self.assertGreater(float(h16["baseline_mean_r"]), 0.2, "P-07 violation: bull-market Panel 1 baseline is still 0.0!")
+            self.assertAlmostEqual(
+                float(h16["delta_edge_r"]),
+                float(h16["mean_raw_ret_r"]) - float(h16["baseline_mean_r"]),
+                places=3,
+            )
+
+    # ------------------------------------------------------------------
+    # UT-V21-13: Wave 2 Adversarial — Uniform Equal Weights & Nearest-Anchor (P-08) + 3 Causality / Post-2024 Locks (P-09)
+    # ------------------------------------------------------------------
+    def test_ut_v21_13_adversarial_uniform_weights_nearest_anchor_and_causality_p08_p09(self) -> None:
+        # Part A (P-08): Frozen uniform equal weights in live_bar_window_scanner (`1/18` each, no [1.3, 1.0, 0.7])
+        self.assertEqual(_WIDE_18_WEIGHTS.shape, (18,))
+        self.assertTrue(np.allclose(_WIDE_18_WEIGHTS, 1.0 / 18.0, atol=1e-12))
+        self.assertEqual(int(MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS), 30)
+
+        # Part B (P-09 ①): Singular ATR=0 bar in `_scan_single_fms` MUST NOT peek at future ATR!
+        # Construct bars 0..140 where at `t_star=140`, causal prior ATR ~ 10.0, slope > 0, curv = -0.35 (rejected by H2
+        # against `seed_curv = +0.50`). Under pre-fix `nanmedian(atr[atr>0])`, mutating future bars `141..239` to huge
+        # ATR (`1e6`) shrinks `curv_cand` to `~0.0` and FALSELY lets bar 140 pass H2!
+        n_s = 240
+        t_star = 140
+        o_ts_s = _utc_epoch(2023, 3, 1) + np.arange(n_s, dtype=np.int64) * 3600
+        c_ts_s = o_ts_s + 3600
+        # Piecewise close: steady +1.0/bar up to 137, big jump +12 at 138, then small +1 at 139..140 => positive slope, negative curvature!
+        cl_s = 1000.0 + np.arange(n_s, dtype=np.float64) * 1.0
+        cl_s[138:] += 20.0
+        cl_s[139:] -= 16.0
+        op_s = np.roll(cl_s, 1)
+        op_s[0] = cl_s[0]
+        hi_s = np.maximum(op_s, cl_s) + 5.0
+        lo_s = np.minimum(op_s, cl_s) - 5.0
+        base_c = SeriesFeatureCache.from_arrays(
+            open_ts=o_ts_s, close_ts=c_ts_s, open_p=op_s, high_p=hi_s, low_p=lo_s, close_p=cl_s,
+            symbol="SHFE.ni", timeframe="60m", tf_seconds=3600, tick=1.0,
+        )
+        atr_a = base_c.atr14.copy()
+        atr_a[t_star] = 0.0
+        cache_a = SeriesFeatureCache(
+            open_ts=base_c.open_ts.copy(), close_ts=base_c.close_ts.copy(),
+            o_rel=base_c.o_rel.copy(), h_rel=base_c.h_rel.copy(), l_rel=base_c.l_rel.copy(), c_rel=base_c.c_rel.copy(),
+            c0=base_c.c0, atr14=atr_a, atr60=base_c.atr60.copy(),
+            smas={k: v.copy() for k, v in base_c.smas.items()},
+            symbol=base_c.symbol, timeframe=base_c.timeframe, tf_seconds=base_c.tf_seconds, tick=base_c.tick,
+        )
+        atr_b = atr_a.copy()
+        atr_b[t_star + 1 :] = 1e6
+        cache_b = SeriesFeatureCache(
+            open_ts=base_c.open_ts.copy(), close_ts=base_c.close_ts.copy(),
+            o_rel=base_c.o_rel.copy(), h_rel=base_c.h_rel.copy(), l_rel=base_c.l_rel.copy(), c_rel=base_c.c_rel.copy(),
+            c0=base_c.c0, atr14=atr_b, atr60=base_c.atr60.copy(),
+            smas={k: v.copy() for k, v in base_c.smas.items()},
+            symbol=base_c.symbol, timeframe=base_c.timeframe, tf_seconds=base_c.tf_seconds, tick=base_c.tick,
+        )
+        seed_x18_probe = compute_wide_context_18d(base_c, 120, 1, (10, 20, 35)).copy()
+        seed_x18_probe[0] = 0.50
+        seed_x18_probe[1] = 0.50
+        seed_t32_probe = compute_process_trajectory_32d(base_c, 120, 1, (10, 20, 35))
+        ent_a = CompactBarEntry(
+            market="domestic", source_kind="futures_contracts",
+            symbol="SHFE.ni", contract_id="SHFE.ni2305", timeframe="60m", cache=cache_a,
+        )
+        ent_b = CompactBarEntry(
+            market="domestic", source_kind="futures_contracts",
+            symbol="SHFE.ni", contract_id="SHFE.ni2305", timeframe="60m", cache=cache_b,
+        )
+        tw_a, _, _, _, _, _ = _scan_single_fms(
+            [ent_a], seed_x18=seed_x18_probe, seed_t32=seed_t32_probe, target_fms=(10, 20, 35),
+            seed_sgn=1, window_mode="full_9y", top_pre_k=500, top_out_k=240, elastic_top_k=240,
+            non_overlap_bars=1, scan_both_directions=False, min_warmup_bars=40,
+        )
+        tw_b, _, _, _, _, _ = _scan_single_fms(
+            [ent_b], seed_x18=seed_x18_probe, seed_t32=seed_t32_probe, target_fms=(10, 20, 35),
+            seed_sgn=1, window_mode="full_9y", top_pre_k=500, top_out_k=240, elastic_top_k=240,
+            non_overlap_bars=1, scan_both_directions=False, min_warmup_bars=40,
+        )
+        in_a = any(t.bar_idx == t_star for t in tw_a)
+        in_b = any(t.bar_idx == t_star for t in tw_b)
+        self.assertEqual(in_a, in_b, "P-09 ① violation: singular ATR=0 bar pass/fail flipped when future ATR mutated!")
+        self.assertFalse(in_a, "Bar t_star has opposite curvature under causal ATR and must be rejected by H2!")
+
+        # Part C (P-09 ②): `_compute_causal_quantile_wide_distances` MUST be strictly invariant to future rows!
+        rng = np.random.default_rng(1302)
+        n_sig = 48
+        ts_arr = _utc_epoch(2023, 1, 1) + np.arange(n_sig, dtype=np.int64) * 3600
+        X18_a = rng.normal(0.0, 1.0, size=(n_sig, 18))
+        A18 = rng.normal(0.0, 1.0, size=(2, 18))
+        X18_b = X18_a.copy()
+        X18_b[24:, :] = 1e5
+        d_a = _compute_causal_quantile_wide_distances(X18_a, A18, ts_arr)
+        d_b = _compute_causal_quantile_wide_distances(X18_b, A18, ts_arr)
+        self.assertEqual(
+            float(np.max(np.abs(d_a[:24, :] - d_b[:24, :]))),
+            0.0,
+            "P-09 ② violation: causal quantile distance changed when future rows were mutated!",
+        )
+
+        # Part D (P-08 multi-anchor nearest-anchor without H-Sign centroid cancellation + P-09 ③ post-2024 lock)
+        # Build two heterogeneous domestic contracts (strong ramp up vs gentle hookback) <= 2024
+        c_ramp = _make_cache(
+            n=260, symbol="CZCE.SA", timeframe="60m", start_ts=_utc_epoch(2023, 4, 1),
+            tick=1.0, base_px=2000.0, amp=10.0, drift=8.0, noise_std=2.0, seed=1303,
+        )
+        c_hook = _make_cache(
+            n=260, symbol="DCE.p", timeframe="60m", start_ts=_utc_epoch(2023, 6, 1),
+            tick=2.0, base_px=7000.0, amp=25.0, drift=-2.0, noise_std=4.0, seed=1304,
+        )
+        tbl_het = CompactBarBaseTable.from_entries(
+            [
+                CompactBarEntry(
+                    market="domestic", source_kind="futures_contracts",
+                    symbol="CZCE.SA", contract_id="CZCE.SA309", timeframe="60m", cache=c_ramp,
+                ),
+                CompactBarEntry(
+                    market="domestic", source_kind="futures_contracts",
+                    symbol="DCE.p", contract_id="DCE.p2309", timeframe="60m", cache=c_hook,
+                ),
+            ]
+        )
+
+        def _cache_to_seed_doc(c: SeriesFeatureCache, sid: str, idx_end: int) -> dict[str, Any]:
+            return {
+                "id": sid,
+                "symbol": c.symbol,
+                "contract_id": c.symbol,
+                "timeframe": c.timeframe,
+                "direction": "long",
+                "window_end_idx": idx_end,
+                "entry_time": int(c.open_ts[idx_end]),
+                "bars": [
+                    {
+                        "time": int(c.open_ts[k]),
+                        "open": float(c.c0 + c.o_rel[k]),
+                        "high": float(c.c0 + c.h_rel[k]),
+                        "low": float(c.c0 + c.l_rel[k]),
+                        "close": float(c.c0 + c.c_rel[k]),
+                    }
+                    for k in range(idx_end + 1)
+                ],
+            }
+
+        anc_ramp = _cache_to_seed_doc(c_ramp, "GOLD-RAMP", 160)
+        anc_hook = _cache_to_seed_doc(c_hook, "GOLD-HOOK", 160)
+
+        def _sig_het(c: SeriesFeatureCache) -> list[tuple[int, int]]:
+            return [(idx, 1) for idx in (120, 140, 160, 180, 200)]
+
+        with tempfile.TemporaryDirectory() as td:
+            qdir = Path(td) / "queues"
+            s1_het = generate_native_stage1_alignment_queue(
+                task_id="ut_v21_13_het",
+                base_table=tbl_het,
+                signal_fn=_sig_het,
+                queues_dir=qdir,
+                sample_size=10,
+                fms=(10, 20, 35),
+                anchor_seeds=[anc_ramp, anc_hook],
+            )
+            fn_meta = s1_het["funnel"]
+            self.assertEqual(fn_meta["feature_weight_mode"], "uniform_frozen_anti_overfit")
+            self.assertEqual(fn_meta["multi_anchor_aggregation"], "min_nearest_anchor_uniform_blocks")
+            self.assertEqual(fn_meta["quantile_ranking_mode"], "strictly_causal_expanding_prefix")
+            self.assertEqual(int(fn_meta["min_samples_for_learned_weights"]), 30)
+            # Both ramp AND hookback signals must survive (no centroid H-Sign1/2 wipeout) and pick nearest anchor!
+            syms_out = {s["symbol"] for s in s1_het["signals"]}
+            ancs_matched = {s["geometry_metrics"]["nearest_anchor_id"] for s in s1_het["signals"]}
+            self.assertIn("CZCE.SA", syms_out)
+            self.assertIn("DCE.p", syms_out, "P-08 violation: hookback candidate was killed by centroid H-Sign gate!")
+            self.assertEqual(ancs_matched, {"GOLD-RAMP", "GOLD-HOOK"})
+
+            # P-09 ③: 2026 live anchor card allowed ONLY in Stage 1 visual lookup, HARD-BLOCKED in Stage 2 & fast-triage!
+            c_2026 = _make_cache(
+                n=180, symbol="SHFE.sp", timeframe="60m", start_ts=_utc_epoch(2026, 3, 1),
+                tick=2.0, base_px=5400.0, amp=18.0, drift=3.0, noise_std=3.0, seed=1305,
+            )
+            live_card_2026 = _cache_to_seed_doc(c_2026, "LIVE-2026-SP", 140)
+            s1_live = generate_native_stage1_alignment_queue(
+                task_id="ut_v21_13_live26",
+                base_table=tbl_het,
+                signal_fn=_sig_het,
+                queues_dir=qdir,
+                sample_size=6,
+                fms=(10, 20, 35),
+                anchor_seeds=[live_card_2026],
+            )
+            self.assertEqual(int(s1_live["funnel"]["post_2024_anchors_visual_only_count"]), 1)
+
+            # Stage 2 native distillation MUST block the 2026 anchor with LeakageGuardError!
+            with self.assertRaises(LeakageGuardError):
+                run_native_double_knife_distillation(
+                    task_id="ut_v21_13_live26",
+                    base_table=tbl_het,
+                    signal_fn=_sig_het,
+                    approval_receipt={
+                        "task_id": "ut_v21_13_live26",
+                        "alignment_session_hash": s1_live["alignment_session_hash"],
+                        "approved_for_stage2": True,
+                        "signal_labels": {},
+                    },
+                    expected_session_hash=s1_live["alignment_session_hash"],
+                    fms=(10, 20, 35),
+                    anchor_seeds=[live_card_2026],
+                    record_to_ledger=False,
+                )
+
+            # Channel B `run_stage2_dissect` MUST block a >= 2025 `seed_anchor`!
+            with self.assertRaises(LeakageGuardError):
+                run_stage2_dissect(
+                    task_id="ut_v21_13_s2_blk",
+                    approval_receipt={
+                        "task_id": "ut_v21_13_s2_blk",
+                        "alignment_session_hash": "a" * 64,
+                        "approved_for_stage2": True,
+                    },
+                    base_table=tbl_het,
+                    twins=[],
+                    locked_fms=(10, 20, 35),
+                    seed_anchor={"sample_id": "LIVE-2026-SP", "anchor_t_star": int(c_2026.open_ts[140]), "market": "domestic"},
+                    record_to_ledger=False,
+                )
+
+            # `run_fast_triage` MUST block a >= 2025 seed sample!
+            with self.assertRaises(LeakageGuardError):
+                run_fast_triage(
+                    task_id="ut_v21_13_triage_blk",
+                    sample=live_card_2026,
+                    seed_cache=c_2026,
+                    base_table=tbl_het,
+                    anchor_override=140,
+                )
+
+    # ------------------------------------------------------------------
+    # UT-V21-14: Wave 2 Adversarial — SL-Truncated MFE (P-10) + MT4/Night-Session Alignment (P-11) + FSM AST/Scale/Exit (P-12)
+    # ------------------------------------------------------------------
+    def test_ut_v21_14_adversarial_sl_mfe_truncation_timezone_and_fsm_ast_p10_p11_p12(self) -> None:
+        # Part A (P-10): Dead trade stopped at `-1R` on bar 5 then V-bouncing to `+3.5R` MUST NOT get `mfe_16 >= 1.8`!
+        n_b = 110
+        t_sig = 50
+        step_sec = 3600
+        open_ts = _utc_epoch(2023, 8, 1) + np.arange(n_b, dtype=np.int64) * step_sec
+        close_ts = open_ts + step_sec
+        op = np.full(n_b, 4000.0, dtype=np.float64)
+        hi = np.full(n_b, 4006.0, dtype=np.float64)
+        lo = np.full(n_b, 3994.0, dtype=np.float64)
+        cl = np.full(n_b, 4001.0, dtype=np.float64)
+        # Bars 1..4 after t_sig: quiet (`MAE = 0.3R < 0.8R`, `MFE = 0.3R`)
+        # Bar 5 (`t_sig + 5`): plunges to `3972.0` (`-1.4R` SL hit!)
+        op[t_sig + 5] = 3996.0
+        hi[t_sig + 5] = 3998.0
+        lo[t_sig + 5] = 3972.0
+        cl[t_sig + 5] = 3975.0
+        # Bars 6..16: violent V-bounce to `4072.0` (`+3.6R`!)
+        for k in range(6, 18):
+            op[t_sig + k] = 3980.0 + (k - 5) * 7.0
+            hi[t_sig + k] = op[t_sig + k] + 10.0
+            lo[t_sig + k] = op[t_sig + k] - 3.0
+            cl[t_sig + k] = op[t_sig + k] + 6.0
+        v_cost = InstrumentCostSpec(
+            code="CZCE.SA", name="纯碱", tick=1.0, sector="Chemical",
+            fee_intraday_ticks=0.2, fee_overnight_ticks=0.2,
+        )
+        v_ser = OHLCVSeries(
+            symbol="CZCE.SA309", code="CZCE.SA", timeframe="60m", tf_seconds=step_sec,
+            open_ts=open_ts, close_ts=close_ts, open=op, high=hi, low=lo, close=cl,
+            is_limit_lock=np.zeros(n_b, dtype=bool), cost_spec=v_cost,
+            limit_lock_dir=np.zeros(n_b, dtype=np.int8),
+        )
+        v_cache = SeriesFeatureCache.from_arrays(
+            open_ts=open_ts, close_ts=close_ts, open_p=op, high_p=hi, low_p=lo, close_p=cl,
+            tf_seconds=step_sec, tick=1.0, symbol="CZCE.SA", timeframe="60m",
+        )
+        sim_v = _simulate_single_event_all_exits(
+            v_ser, v_cache, t_sig, sgn=1, fms=(10, 20, 35), explicit_sl_price=3980.0
+        )
+        assert sim_v is not None
+        h16 = sim_v["horizons"][16]
+        h4 = sim_v["horizons"][4]
+        self.assertTrue(h16["stopped_out_before_h"])
+        self.assertEqual(h16["first_sl_step"], 5)
+        self.assertGreaterEqual(float(h16["mfe_r_untruncated"]), 3.0)
+        self.assertLess(float(h16["mfe_r"]), 0.5, "P-10 violation: stopped-out V-bounce trade inflated mfe_r!")
+        self.assertLess(float(h4["mae_r"]), 0.8)
+        self.assertFalse(float(h16["mfe_r"]) >= 1.80 and float(h4["mae_r"]) < 0.80)
+
+        # Part B (P-11): Relative ledger path + Beijing-aligned MT4 boundary + night-session trading-day bucketing
+        self.assertEqual(DEFAULT_EVOLUTION_LEDGER, Path(_REPO_ROOT) / "runs" / "evolution_ledger.jsonl")
+        self.assertEqual(int(MT4_2025_START_BEIJING_SERVER_TS), int(DESIGN_2025_START_TS) - 7 * 3600)
+        # 2024-12-31 20:00 CET == 2025-01-01 03:00 Beijing -> MUST be blocked for MT4!
+        ts_mt4_leak = _utc_epoch(2024, 12, 31, 20)
+        ts_mt4_safe = _utc_epoch(2024, 12, 31, 16)  # 23:00 Beijing on 2024-12-31 -> safe!
+        assert_pre2025_boundary(np.array([ts_mt4_safe], dtype=np.int64), is_mt4=True)
+        with self.assertRaises(LeakageGuardError):
+            assert_pre2025_boundary(np.array([ts_mt4_leak], dtype=np.int64), is_mt4=True)
+
+        # CompactBarBaseTable must also reject MT4 entry crossing MT4_2025_START_BEIJING_SERVER_TS
+        c_mt4_leak = _make_cache(
+            n=20, symbol="XAUUSD", timeframe="60m", start_ts=_utc_epoch(2024, 12, 31, 6),
+            step_sec=3600, tick=0.01, base_px=2600.0, amp=5.0, drift=0.5, noise_std=1.0, seed=1401,
+        )
+        with self.assertRaises(LeakageGuardError):
+            CompactBarBaseTable.from_entries(
+                [
+                    CompactBarEntry(
+                        market="mt4", source_kind="mt4_sqlite",
+                        symbol="XAUUSD", contract_id="mt4:XAUUSD", timeframe="60m", cache=c_mt4_leak,
+                    )
+                ]
+            )
+
+        # Night session (`2024-06-03 22:00`, `2024-06-04 01:30`, `2024-06-04 14:30` Shanghai wall-clock) -> SAME trading day!
+        night_ts = np.array(
+            [
+                _utc_epoch(2024, 6, 3, 22),
+                _utc_epoch(2024, 6, 4, 1) + 1800,
+                _utc_epoch(2024, 6, 4, 14) + 1800,
+            ],
+            dtype=np.int64,
+        )
+        _, _, uniq_days = build_synchronized_daily_excess_matrix(
+            {"t1": np.array([1.0, -0.5, 0.8])},
+            np.zeros(3),
+            night_ts,
+            is_mt4=False,
+        )
+        self.assertEqual(int(uniq_days.size), 1, "P-11 violation: domestic night session was split across 2 calendar days!")
+
+        # Part C (P-12 ①②③): Scale `20-35-50` pool fix + AST-only FSM import matching + native `step_lock` baseline exit
+        # P-12 ①: `_eval_fsm_trend_youth` for `(20, 35, 50)` MUST use `POOL_20_35_50` (not `POOL_35_50_60`)
+        from quant_lib.regimes.trend_youth_vigor_fsm.trend_youth_vigor_v1 import (
+            precompute_trend_youth_vigor_context,
+            scan_trend_youth_vigor_for_side,
+        )
+
+        c_ty = _make_cache(
+            n=260, symbol="CZCE.SA", timeframe="60m", start_ts=_utc_epoch(2023, 5, 1),
+            tick=1.0, base_px=2000.0, amp=45.0, drift=6.0, cycle_len=36, noise_std=5.0, seed=1402,
+        )
+        ty_queries = [(idx, 1) for idx in range(80, 240, 2)]
+        got_20 = _eval_fsm_trend_youth(c_ty, ty_queries, (20, 35, 50))
+        got_10 = _eval_fsm_trend_youth(c_ty, ty_queries, (10, 20, 35))
+        got_35 = _eval_fsm_trend_youth(c_ty, ty_queries, (35, 50, 60))
+        op_ty = c_ty.c0 + c_ty.o_rel
+        hi_ty = c_ty.c0 + c_ty.h_rel
+        lo_ty = c_ty.c0 + c_ty.l_rel
+        cl_ty = c_ty.c0 + c_ty.c_rel
+        ctx_both = precompute_trend_youth_vigor_context(op_ty, hi_ty, lo_ty, cl_ty, scales=("POOL_20_35_50", "POOL_35_50_60"))
+        d20 = scan_trend_youth_vigor_for_side(ctx_both, 1, scale="POOL_20_35_50")
+        d35 = scan_trend_youth_vigor_for_side(ctx_both, 1, scale="POOL_35_50_60")
+
+        def _score_from_d(d_map: dict[str, Any]) -> np.ndarray:
+            arr = np.zeros(len(ty_queries), dtype=np.float64)
+            for kk, (ix, _) in enumerate(ty_queries):
+                if bool(d_map["is_youth_vigor"][ix]):
+                    arr[kk] = 1.0
+                elif bool(d_map["is_spine_damaged"][ix]):
+                    arr[kk] = -1.0
+                elif bool(d_map["is_mature_hold"][ix]):
+                    arr[kk] = 0.5
+            return arr
+
+        exp_20 = _score_from_d(d20)
+        exp_35 = _score_from_d(d35)
+        self.assertTrue(np.allclose(got_20, exp_20, atol=1e-12), "P-12 ① violation: (20,35,50) did not map to POOL_20_35_50!")
+        self.assertTrue(np.allclose(got_10, exp_20, atol=1e-12))
+        self.assertTrue(np.allclose(got_35, exp_35, atol=1e-12))
+        self.assertFalse(np.allclose(exp_20, exp_35, atol=1e-6), "Fixture must distinguish POOL_20_35_50 vs POOL_35_50_60")
+
+        # P-12 ②: AST-only import scan ignores comments/strings & monolithic files, honors real imports
+        with tempfile.TemporaryDirectory() as td:
+            f_comment = Path(td) / "comment_only_strat.py"
+            f_comment.write_text(
+                "# 弃用 turtle_soup_state 和 breakout_quality_state\n"
+                "DOC = 'turtle_soup_v4 breakout_quality_v1'\n"
+                "def signal(cache): return []\n",
+                encoding="utf-8",
+            )
+            f_import = Path(td) / "real_import_strat.py"
+            f_import.write_text(
+                "from quant_lib.regimes.turtle_soup_state.turtle_soup_v4 import scan_turtle_soup\n"
+                "def signal(cache): return []\n",
+                encoding="utf-8",
+            )
+            ad_comment = NativeStrategyAdapter(
+                strategy_id="strat_comment_only", source_kind="active_live_monitor", resolved_path=str(f_comment),
+                allowed_timeframes=None, exit_scheme="wide_trail_3p", emit_signals=lambda s, tf, c: [],
+            )
+            ad_import = NativeStrategyAdapter(
+                strategy_id="strat_real_import", source_kind="active_live_monitor", resolved_path=str(f_import),
+                allowed_timeframes=None, exit_scheme="wide_trail_3p", emit_signals=lambda s, tf, c: [],
+            )
+            ad_sb1 = resolve_strategy_adapter("S-B1_StepBE_W25")
+            m_comment = resolve_mounted_fsm_ids(resolved_strategy_path=ad_comment.resolved_path)
+            m_import = resolve_mounted_fsm_ids(resolved_strategy_path=ad_import.resolved_path)
+            m_sb1 = resolve_mounted_fsm_ids(resolved_strategy_path=ad_sb1.resolved_path)
+            self.assertEqual(m_comment, CORE4_FSM_IDS, "P-12 ② violation: comment triggered bogus FSM mount!")
+            self.assertIn("turtle_soup_v4", m_import, "P-12 ② violation: real import failed to mount turtle_soup_v4!")
+            self.assertEqual(m_sb1, CORE4_FSM_IDS, "P-12 ② violation: monolithic shadow_strategy_ledger leaked unrelated FSMs!")
+            self.assertEqual(ad_sb1.exit_scheme, "step_lock")
+
+            # P-12 ③: `exit_scheme="step_lock"` MUST actually run `step_lock` at L0/L3/L4 instead of `wide_trail_3p`!
+            # Construct a clean path that surges `+1.4R` then reverses to `-1.3R` (step_lock locks +0.05R vs wide_trail_3p loses -1R!)
+            n_sl = 260
+            ots = _utc_epoch(2023, 6, 1) + np.arange(n_sl, dtype=np.int64) * 3600
+            cts = ots + 3600
+            o_arr = np.full(n_sl, 3000.0, dtype=np.float64)
+            h_arr = np.full(n_sl, 3008.0, dtype=np.float64)
+            l_arr = np.full(n_sl, 2992.0, dtype=np.float64)
+            c_arr = np.full(n_sl, 3000.0, dtype=np.float64)
+            sig_bars = [70, 120, 170]
+            for sb in sig_bars:
+                o_arr[sb + 1], h_arr[sb + 1], l_arr[sb + 1], c_arr[sb + 1] = 3000.0, 3036.0, 2999.0, 3032.0
+                o_arr[sb + 2], h_arr[sb + 2], l_arr[sb + 2], c_arr[sb + 2] = 3030.0, 3032.0, 2960.0, 2965.0
+                o_arr[sb + 3], h_arr[sb + 3], l_arr[sb + 3], c_arr[sb + 3] = 2965.0, 3002.0, 2962.0, 3000.0
+            c_step = SeriesFeatureCache.from_arrays(
+                open_ts=ots, close_ts=cts, open_p=o_arr, high_p=h_arr, low_p=l_arr, close_p=c_arr,
+                tf_seconds=3600, tick=1.0, symbol="CZCE.SA", timeframe="60m",
+            )
+            tbl_step = CompactBarBaseTable.from_entries(
+                [
+                    CompactBarEntry(
+                        market="domestic", source_kind="futures_contracts",
+                        symbol="CZCE.SA", contract_id="CZCE.SA309", timeframe="60m", cache=c_step,
+                    )
+                ]
+            )
+            ad_step = NativeStrategyAdapter(
+                strategy_id="S-B1_StepBE_W25_synth", source_kind="callback", resolved_path="<synth>",
+                allowed_timeframes=None, exit_scheme="step_lock",
+                emit_signals=lambda sym, tf, cache: [(sb, 1, 2980.0) for sb in sig_bars],
+            )
+            ad_wide = NativeStrategyAdapter(
+                strategy_id="S-B1_Wide_synth", source_kind="callback", resolved_path="<synth>",
+                allowed_timeframes=None, exit_scheme="wide_trail_3p",
+                emit_signals=lambda sym, tf, cache: [(sb, 1, 2980.0) for sb in sig_bars],
+            )
+            rcpt = {"task_id": "ut_v21_14_exit", "alignment_session_hash": "b" * 64, "approved_for_stage2": True, "signal_labels": {}}
+            from unittest.mock import patch
+            with patch(
+                "quant_lib.self_learner.phase3_atlas.strategy_native_distiller.resolve_strategy_adapter",
+                return_value=ad_step,
+            ):
+                res_step = run_native_double_knife_distillation(
+                    task_id="ut_v21_14_exit", base_table=tbl_step, strategy_id_or_path="S-B1_StepBE_W25_synth",
+                    approval_receipt=rcpt, fms=(10, 20, 35), record_to_ledger=False, n_boot_wrc=40,
+                )
+            with patch(
+                "quant_lib.self_learner.phase3_atlas.strategy_native_distiller.resolve_strategy_adapter",
+                return_value=ad_wide,
+            ):
+                res_wide = run_native_double_knife_distillation(
+                    task_id="ut_v21_14_exit", base_table=tbl_step, strategy_id_or_path="S-B1_Wide_synth",
+                    approval_receipt=rcpt, fms=(10, 20, 35), record_to_ledger=False, n_boot_wrc=40,
+                )
+            self.assertEqual(res_step["baseline_exit_scheme"], "step_lock")
+            self.assertEqual(res_step["L0"]["baseline_exit_scheme"], "step_lock")
+            self.assertEqual(res_step["L4"]["baseline_exit_scheme"], "step_lock")
+            self.assertEqual(res_wide["baseline_exit_scheme"], "wide_trail_3p")
+            self.assertGreater(
+                float(res_step["L0"]["net_2t_r"]),
+                float(res_wide["L0"]["net_2t_r"]) + 0.5,
+                "P-12 ③ violation: step_lock strategy was silently overwritten with wide_trail_3p!",
+            )
+
+    # ------------------------------------------------------------------
+    # UT-V21-15: Wave 2 Adversarial — Independent-Event Dedup + Constitutional 7 Metrics (P-13) + Dimensionless Friction Tier (C.9)
+    # ------------------------------------------------------------------
+    def test_ut_v21_15_adversarial_independent_dedup_7metrics_and_dimensionless_tier_p13(self) -> None:
+        # Part A (C.9): Dimensionless friction tiering (`cost_1t_r`) — CFFEX.IM high tick cost MUST be Tier-C, scale invariant!
+        self.assertEqual(classify_friction_tier(0.05), "Tier-A")
+        self.assertEqual(classify_friction_tier(0.11), "Tier-B")
+        self.assertEqual(classify_friction_tier(0.20), "Tier-C")
+        # Adversarial CFFEX.IM case: `stop_ticks=16` (old Tier-A!) with `cost_1t_r=0.602` MUST be Tier-C!
+        self.assertEqual(
+            classify_stop_ticks_tier(16.0, cost_1t_r=0.602),
+            "Tier-C",
+            "C.9 violation: high dimensionless cost (60.2% of 1R) was misclassified by raw stop_ticks!",
+        )
+        # Positive price/tick rescaling invariance (10x price, 10x tick, same cost_1t_r -> identical tier!)
+        c_s1 = _make_cache(
+            n=160, symbol="CZCE.SA", timeframe="60m", start_ts=_utc_epoch(2023, 7, 1),
+            tick=1.0, base_px=2000.0, amp=20.0, drift=2.0, noise_std=4.0, seed=1501,
+        )
+        o1, h1, l1, cl1 = c_s1.c0 + c_s1.o_rel, c_s1.c0 + c_s1.h_rel, c_s1.c0 + c_s1.l_rel, c_s1.c0 + c_s1.c_rel
+        cs_1x = InstrumentCostSpec(
+            code="CZCE.SA", name="纯碱", tick=1.0, sector="Chemical",
+            fee_intraday_ticks=0.2, fee_overnight_ticks=0.2,
+        )
+        cs_10x = InstrumentCostSpec(
+            code="CZCE.SA", name="纯碱", tick=10.0, sector="Chemical",
+            fee_intraday_ticks=0.2, fee_overnight_ticks=0.2,
+        )
+        ser_1x = OHLCVSeries(
+            symbol="CZCE.SA309", code="CZCE.SA", timeframe="60m", tf_seconds=3600,
+            open_ts=c_s1.open_ts, close_ts=c_s1.close_ts,
+            open=o1, high=h1, low=l1, close=cl1,
+            is_limit_lock=np.zeros(c_s1.n, dtype=bool), cost_spec=cs_1x,
+            limit_lock_dir=np.zeros(c_s1.n, dtype=np.int8),
+        )
+        ser_10x = OHLCVSeries(
+            symbol="CZCE.SA309", code="CZCE.SA", timeframe="60m", tf_seconds=3600,
+            open_ts=c_s1.open_ts, close_ts=c_s1.close_ts,
+            open=o1 * 10.0, high=h1 * 10.0, low=l1 * 10.0, close=cl1 * 10.0,
+            is_limit_lock=np.zeros(c_s1.n, dtype=bool), cost_spec=cs_10x,
+            limit_lock_dir=np.zeros(c_s1.n, dtype=np.int8),
+        )
+        c_s10 = SeriesFeatureCache.from_arrays(
+            open_ts=c_s1.open_ts, close_ts=c_s1.close_ts,
+            open_p=o1 * 10.0, high_p=h1 * 10.0, low_p=l1 * 10.0, close_p=cl1 * 10.0,
+            tf_seconds=3600, tick=10.0, symbol="CZCE.SA", timeframe="60m",
+        )
+        sim_1x = _simulate_single_event_all_exits(ser_1x, c_s1, 90, sgn=1, fms=(10, 20, 35))
+        sim_10x = _simulate_single_event_all_exits(ser_10x, c_s10, 90, sgn=1, fms=(10, 20, 35))
+        assert sim_1x is not None and sim_10x is not None
+        self.assertEqual(sim_1x["friction_tier_basis"], "dimensionless_cost_1t_r")
+        self.assertAlmostEqual(float(sim_1x["cost_1t_r"]), float(sim_10x["cost_1t_r"]), places=10)
+        self.assertEqual(sim_1x["friction_tier"], sim_10x["friction_tier"])
+
+        # Part B (P-13): Overlapping signals deduplication + ALL 7 Constitutional mandatory metrics + Free Param Ledger
+        # Direct unit test of `_deduplicate_independent_trades`
+        synth_tr = [
+            {"symbol": "CZCE.SA", "sgn": 1, "bar_idx": 10, "open_ts": 1000, "close_ts": 1060, "exits": {"wide_trail_3p": {"exit_ts": 1500}}},
+            {"symbol": "CZCE.SA", "sgn": 1, "bar_idx": 12, "open_ts": 1200, "close_ts": 1260, "exits": {"wide_trail_3p": {"exit_ts": 1700}}},  # overlaps!
+            {"symbol": "CZCE.SA", "sgn": 1, "bar_idx": 18, "open_ts": 1500, "close_ts": 1560, "exits": {"wide_trail_3p": {"exit_ts": 1900}}},  # exact boundary -> independent!
+            {"symbol": "CZCE.SA", "sgn": -1, "bar_idx": 12, "open_ts": 1200, "close_ts": 1260, "exits": {"wide_trail_3p": {"exit_ts": 1700}}},  # opposite direction -> independent!
+        ]
+        kept_tr, dropped_cnt = _deduplicate_independent_trades(synth_tr, exit_key="wide_trail_3p")
+        self.assertEqual(dropped_cnt, 1)
+        self.assertEqual(len(kept_tr), 3)
+
+        # End-to-end distillation with dense overlapping triggers across 4 symbols & 2020-2024
+        entries_p13 = [
+            CompactBarEntry(
+                market="domestic", source_kind="futures_contracts", symbol=sym, contract_id=cid, timeframe="60m",
+                cache=_make_cache(
+                    n=420, symbol=sym, timeframe="60m", start_ts=t0, step_sec=3600,
+                    tick=tk, base_px=3500.0, amp=35.0, drift=drift, cycle_len=40, noise_std=6.0, seed=sd,
+                ),
+            )
+            for sym, cid, t0, sd, drift, tk in [
+                ("CZCE.SA", "CZCE.SA009", _utc_epoch(2020, 4, 1), 1511, 2.0, 1.0),
+                ("DCE.p", "DCE.p2109", _utc_epoch(2021, 5, 1), 1512, 1.6, 2.0),
+                ("SHFE.sp", "SHFE.sp2309", _utc_epoch(2023, 3, 1), 1513, 1.8, 2.0),
+                ("CZCE.SH", "CZCE.SH405", _utc_epoch(2024, 1, 15), 1514, -0.5, 1.0),
+            ]
+        ]
+        tbl_p13 = CompactBarBaseTable.from_entries(entries_p13)
+
+        # Dense triggers every 5 bars -> heavy holding-window overlap
+        def _dense_sig(c: SeriesFeatureCache) -> list[tuple[int, int]]:
+            return [(idx, 1) for idx in range(80, c.n - 70, 5)]
+
+        res_p13 = run_native_double_knife_distillation(
+            task_id="ut_v21_15_p13",
+            base_table=tbl_p13,
+            signal_fn=_dense_sig,
+            approval_receipt={
+                "task_id": "ut_v21_15_p13",
+                "alignment_session_hash": "c" * 64,
+                "approved_for_stage2": True,
+                "signal_labels": {},
+            },
+            fms=(10, 20, 35),
+            record_to_ledger=False,
+            n_boot_wrc=60,
+        )
+        l0 = res_p13["L0"]
+        self.assertGreater(int(l0["n_raw_signals"]), int(l0["n_trades"]))
+        self.assertEqual(int(l0["n_overlap_dropped"]), int(l0["n_raw_signals"]) - int(l0["n_trades"]))
+        self.assertGreater(int(l0["n_overlap_dropped"]), 50)
+
+        # Verify ALL 7 Constitutional mandatory fields on L0 and L4 full/blind/dev
+        for req_l0_k in (
+            "n_trades", "net_1t_r", "net_2t_r", "max_dd_2t_r", "mar_r",
+            "max_dd_duration_trades", "max_dd_duration_days", "net_2t_r_ex_top5pct",
+            "true_sl_rate", "avg_sl_slippage_r", "by_symbol_tf", "net_2t_r_ex_top2_symbols",
+            "symbol_median_net_2t_r", "constitutional_15_symbol_median_net_2t_r", "by_year_net_2t_r",
+        ):
+            self.assertIn(req_l0_k, l0, f"P-13 violation: L0 missing Constitutional metric '{req_l0_k}'")
+        self.assertEqual(len(l0["by_symbol_tf"]), 4)
+        self.assertGreaterEqual(len(l0["by_year_net_2t_r"]), 4)
+
+        for seg_name in ("dev_2023_2024", "blind_2016_2022", "full_2016_2024"):
+            seg = res_p13["L4"][seg_name]
+            for req_seg_k in (
+                "l3_net_1t_r", "l3_net_2t_r", "l3_max_dd_2t_r", "mar_r",
+                "max_dd_duration_trades", "max_dd_duration_days", "l3_net_2t_r_ex_top5pct",
+                "true_sl_rate", "avg_sl_slippage_r", "by_symbol_tf", "net_2t_r_ex_top2_symbols",
+                "symbol_median_net_2t_r", "constitutional_15_symbol_median_net_2t_r", "delta_vs_l0_net_2t_r",
+            ):
+                self.assertIn(req_seg_k, seg, f"P-13 violation: L4.{seg_name} missing Constitutional metric '{req_seg_k}'")
+
+        fpl = res_p13["free_parameters_ledger"]
+        self.assertTrue(fpl["within_constitutional_limit_le5"])
+        self.assertGreaterEqual(int(fpl["n_free_parameters"]), 1)
+
+        md_txt = res_p13["waterfall_report_md"]
+        for tok in ("MAR=", "剔Top5%", "真止损率", "剔Top2品种", "自由参数账本", "15品种中位"):
+            self.assertIn(tok, md_txt, f"P-13 violation: Markdown report missing '{tok}'")
 
 
 if __name__ == "__main__":

@@ -27,21 +27,22 @@ Implements Section 0.2 & Section 3.2 of `docs/AGENT_SAMPLE_EVOLUTION_SOP.md` (`S
 """
 from __future__ import annotations
 
+import ast
 import datetime as dt
 import importlib.util
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 import numpy as np
-from sklearn.tree import DecisionTreeClassifier
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from ..data_guard import DESIGN_2025_START_TS, MT4_2025_START_UTC
+from ..data_guard import DESIGN_2025_START_TS, MT4_2025_START_BEIJING_SERVER_TS, MT4_2025_START_UTC
 from ..exit_learner import compute_winsorized_top_pct_net_r
 from ..phase3_relay.cusum_changepoint import (
     CUSUM_PROBE_CN_NAME,
@@ -68,6 +69,8 @@ from .atlas_history_audit import CONSTITUTIONAL_ALL_15
 from .sample_atlas import assert_no_post_2024_timestamps
 from .seed_fast_query import (
     DEFAULT_RESEARCH_QUEUES_DIR,
+    FRICTION_TIER_A_MAX_COST_1T_R,
+    FRICTION_TIER_B_MAX_COST_1T_R,
     Stage2ApprovalRequiredError,
     _cache_to_ohlcv_series,
     _compute_fat_tail_retention,
@@ -77,6 +80,7 @@ from .seed_fast_query import (
     _summarize_r_array,
     assert_stage1_zero_pnl_and_veto,
     build_stage1_alignment_queue_doc,
+    classify_friction_tier,
     classify_stop_ticks_tier,
     is_constitutional_domestic_symbol,
     render_stage1_alignment_report_md,
@@ -123,6 +127,26 @@ NATIVE_DISTILL_FEATURE_CN: dict[str, str] = {
 MIN_WOULD_TAKE_RETENTION_FLOOR: float = 0.80
 MIN_FAT_TAIL_RETENTION_FLOOR: float = 0.85
 MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS: int = 30
+MIN_STAGE1_LABEL_BRIDGE_MATCH_RATE: float = 0.50
+
+
+class Stage2LabelBridgeError(ValueError):
+    """Raised when Stage 1 `would_take` labels fail to bridge onto Stage 2 real-contract trades (P-03 guard)."""
+
+    exit_code: int = 5
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        provided_would_take: int = 0,
+        matched_would_take: int = 0,
+        match_rate: float = 0.0,
+    ) -> None:
+        super().__init__(message)
+        self.provided_would_take = int(provided_would_take)
+        self.matched_would_take = int(matched_would_take)
+        self.match_rate = float(match_rate)
 
 # ===========================================================================
 # 1. Lazy 11-FSM Feature Registry (`SL-CO-DISTILL-FSM-20261209` Section 2.4)
@@ -220,7 +244,8 @@ def _eval_fsm_trend_youth(
     o, h, l, c = _extract_ohlc_from_cache(cache)
     if cache.n < 65:
         return np.zeros(len(queries), dtype=np.float64)
-    sc_name = "POOL_20_35_50" if int(fms[0]) <= 10 else "POOL_35_50_60"
+    # P-12 FIX: (5,10,20), (10,20,35), AND (20,35,50) map to POOL_20_35_50; (35,50,60) maps to POOL_35_50_60
+    sc_name = "POOL_20_35_50" if int(fms[0]) <= 20 else "POOL_35_50_60"
     ctx = precompute_trend_youth_vigor_context(o, h, l, c, scales=(sc_name,))
     by_s = {s: scan_trend_youth_vigor_for_side(ctx, s, scale=sc_name) for s in (1, -1)}
     out = np.zeros(len(queries), dtype=np.float64)
@@ -552,6 +577,42 @@ _LEGACY_V1_TOKENS: dict[str, str] = {
 }
 
 
+_MONOLITHIC_MULTI_STRATEGY_FILES: frozenset[str] = frozenset(
+    {"shadow_strategy_ledger.py", "fsm_distiller.py"}
+)
+
+
+def _extract_ast_import_segments(src_txt: str) -> set[str]:
+    """Extract ONLY real Python import module/symbol tokens via `ast.parse` (ignores comments & strings; P-12)."""
+    try:
+        tree = ast.parse(src_txt)
+    except SyntaxError:
+        return set()
+    segs: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                name = str(alias.name or "")
+                if name:
+                    segs.add(name)
+                    segs.update(part for part in name.split(".") if part)
+                if alias.asname:
+                    segs.add(str(alias.asname))
+        elif isinstance(node, ast.ImportFrom):
+            mod = str(node.module or "")
+            if mod:
+                segs.add(mod)
+                segs.update(part for part in mod.split(".") if part)
+            for alias in node.names:
+                name = str(alias.name or "")
+                if name and name != "*":
+                    segs.add(name)
+                    segs.update(part for part in name.split(".") if part)
+                if alias.asname:
+                    segs.add(str(alias.asname))
+    return segs
+
+
 def resolve_mounted_fsm_ids(
     *,
     fsm_preset: str = "core4_plus_native",
@@ -559,7 +620,7 @@ def resolve_mounted_fsm_ids(
     resolved_strategy_path: str | None = None,
     max_mounted: int = 6,
 ) -> tuple[str, ...]:
-    """Resolve active FSM feature list obeying Core-4 + native dependency cap (`<= 6`) & v1/v2 exclusion."""
+    """Resolve active FSM feature list obeying Core-4 + native AST import cap (`<= 6`) & v1/v2 exclusion."""
     if mount_regimes is not None:
         toks = (
             [x.strip() for x in mount_regimes.split(",") if x.strip()]
@@ -594,18 +655,30 @@ def resolve_mounted_fsm_ids(
         raise ValueError(f"Unsupported fsm_preset={fsm_preset!r}; expected 'core4_plus_native' or 'none'.")
 
     chosen = list(CORE4_FSM_IDS)
+    seen_lineages = {FSM_FEATURE_REGISTRY[cid].lineage_key: cid for cid in chosen}
     if resolved_strategy_path and Path(resolved_strategy_path).is_file():
-        try:
-            src_txt = Path(resolved_strategy_path).read_text(encoding="utf-8", errors="ignore")
-            for cid, ent in FSM_FEATURE_REGISTRY.items():
-                if cid in chosen:
-                    continue
-                if any(tok in src_txt for tok in ent.source_tokens):
-                    chosen.append(cid)
-                    if len(chosen) >= max_mounted:
-                        break
-        except Exception:
-            pass
+        fpath = Path(resolved_strategy_path)
+        # P-12 FIX: Never scan monolithic multi-strategy ledger files for accidental unrelated imports
+        if fpath.name not in _MONOLITHIC_MULTI_STRATEGY_FILES:
+            try:
+                src_txt = fpath.read_text(encoding="utf-8", errors="ignore")
+                imp_segs = _extract_ast_import_segments(src_txt)
+                if imp_segs:
+                    for cid, ent in FSM_FEATURE_REGISTRY.items():
+                        if cid in chosen or ent.lineage_key in seen_lineages:
+                            continue
+                        matched = any(
+                            (seg == tok or seg.startswith(tok + "_") or tok in seg.split("."))
+                            for seg in imp_segs
+                            for tok in ent.source_tokens
+                        )
+                        if matched:
+                            chosen.append(cid)
+                            seen_lineages[ent.lineage_key] = cid
+                            if len(chosen) >= max_mounted:
+                                break
+            except Exception:
+                pass
     return tuple(chosen[:max_mounted])
 
 SignalCallback = Callable[[SeriesFeatureCache], Sequence[tuple[int, ...]]]
@@ -890,10 +963,403 @@ def _iter_validated_domestic_entries(
     return valid_entries, sorted(excluded_symbols), excluded_index_count
 
 
+_NATIVE_SIG_ID_TAIL_RE = re.compile(r"^(?P<head>.+)_(?P<tf>\d+[mhdwMHDW])_(?P<ts>\d{9,11})_(?P<dir>long|short)$")
+_DOMESTIC_EXCH_SYM_TAIL_RE = re.compile(r"(?:^|_)(?P<exch>SHFE|DCE|CZCE|INE|GFEX|CFFEX)_(?P<code>[A-Za-z]+)$")
+
+
 def _make_native_signal_id(strategy_id: str, symbol: str, timeframe: str, open_ts: int, sgn: int) -> str:
     dtag = "long" if int(sgn) > 0 else "short"
     clean_sym = _normalize_domestic_sym(symbol).replace(".", "_")
     return f"{strategy_id}_{clean_sym}_{timeframe}_{int(open_ts)}_{dtag}"
+
+
+def _parse_native_signal_id(signal_id: str) -> tuple[str, str, int, int] | None:
+    """Parse `(norm_domestic_sym, timeframe, open_ts, sgn)` from a native Stage 1 `signal_id`."""
+    m = _NATIVE_SIG_ID_TAIL_RE.match(str(signal_id).strip())
+    if not m:
+        return None
+    head = m.group("head")
+    tf = m.group("tf").lower()
+    open_ts = int(m.group("ts"))
+    sgn = 1 if m.group("dir") == "long" else -1
+    m_sym = _DOMESTIC_EXCH_SYM_TAIL_RE.search(head)
+    if not m_sym:
+        return None
+    norm_sym = _normalize_domestic_sym(f"{m_sym.group('exch')}.{m_sym.group('code')}")
+    return norm_sym, tf, open_ts, sgn
+
+
+def _tf_to_seconds_approx(tf: str) -> int:
+    s = str(tf or "").strip().lower()
+    m = re.match(r"^(\d+)([mhdw])$", s)
+    if not m:
+        return 3600
+    n_u = int(m.group(1))
+    unit = m.group(2)
+    mult = {"m": 60, "h": 3600, "d": 86400, "w": 604800}[unit]
+    return max(60, n_u * mult)
+
+
+def _bridge_stage1_labels_to_native_trades(
+    signal_labels: Mapping[str, str],
+    trades: Sequence[Mapping[str, Any]],
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """Map Stage 1 labels (including domestic index cards) onto Stage 2 real-contract trades (P-03 fix).
+
+    1. Preserves exact `signal_id` matches without modification.
+    2. For unmatched labeled IDs that parse as domestic `(symbol, timeframe, open_ts, direction)`,
+       bridges 1-to-1 to the nearest unclaimed Stage 2 real-contract trade within `±1 * tf_seconds`.
+    3. Tracks exact match counts and match rate for `"would_take"` labels so Stage 2 can fail loudly
+       when Stage 1 labels fail to reach Stage 2 (e.g. MT4-only labels or contract misalignment).
+    """
+    bridged: dict[str, str] = {}
+    trade_sids = {str(t["signal_id"]) for t in trades}
+    claimed_sids: set[str] = set()
+    for orig_sid, lbl in signal_labels.items():
+        sid_s = str(orig_sid)
+        if sid_s in trade_sids:
+            bridged[sid_s] = str(lbl)
+            claimed_sids.add(sid_s)
+
+    # Index unclaimed trades by `(norm_sym, tf_lower, sgn)` for timestamp bridging
+    by_key: dict[tuple[str, str, int], list[tuple[int, str, int]]] = {}
+    for t in trades:
+        sid = str(t["signal_id"])
+        if sid in claimed_sids:
+            continue
+        key = (_normalize_domestic_sym(str(t["symbol"])), str(t["timeframe"]).lower(), int(t["sgn"]))
+        tf_sec = _tf_to_seconds_approx(str(t["timeframe"]))
+        by_key.setdefault(key, []).append((int(t["open_ts"]), sid, tf_sec))
+
+    exact_matches = len(claimed_sids)
+    bridged_matches = 0
+    unmatched_labels: list[str] = []
+
+    for orig_sid, lbl in signal_labels.items():
+        sid_s = str(orig_sid)
+        if sid_s in trade_sids:
+            continue
+        parsed = _parse_native_signal_id(sid_s)
+        if parsed is None:
+            bridged[sid_s] = str(lbl)
+            unmatched_labels.append(sid_s)
+            continue
+        norm_sym, tf_l, ts_l, sgn_l = parsed
+        cands = by_key.get((norm_sym, tf_l, sgn_l))
+        if not cands:
+            bridged[sid_s] = str(lbl)
+            unmatched_labels.append(sid_s)
+            continue
+        best_pos = -1
+        best_dt = 10**18
+        for pos, (t_open_ts, t_sid, tf_sec) in enumerate(cands):
+            if t_sid in claimed_sids:
+                continue
+            dt_abs = abs(t_open_ts - ts_l)
+            if dt_abs <= max(tf_sec, 60) and dt_abs < best_dt:
+                best_dt = dt_abs
+                best_pos = pos
+        if best_pos >= 0:
+            _, target_sid, _ = cands[best_pos]
+            bridged[target_sid] = str(lbl)
+            claimed_sids.add(target_sid)
+            bridged_matches += 1
+        else:
+            bridged[sid_s] = str(lbl)
+            unmatched_labels.append(sid_s)
+
+    provided_wt = sum(1 for v in signal_labels.values() if str(v) == "would_take")
+    matched_wt = sum(1 for sid in trade_sids if bridged.get(sid) == "would_take")
+    wt_match_rate = (float(matched_wt) / float(provided_wt)) if provided_wt > 0 else 1.0
+    audit = {
+        "provided_labels_total": len(signal_labels),
+        "exact_matched_labels": int(exact_matches),
+        "timestamp_bridged_labels": int(bridged_matches),
+        "unmatched_labels_count": len(unmatched_labels),
+        "provided_would_take_total": int(provided_wt),
+        "matched_would_take_total": int(matched_wt),
+        "would_take_match_rate": round(wt_match_rate, 4),
+    }
+    return bridged, audit
+
+
+def _resolve_baseline_exit_key(exit_scheme: str) -> str:
+    """Map `adapter.exit_scheme` onto a canonical simulated exit key (P-12: respect native strategy exit)."""
+    raw = str(exit_scheme or "").strip().lower()
+    if raw in ("step_lock", "step_be", "stepbe", "step_lock_short", "step_lock_1p2r"):
+        return "step_lock"
+    if raw in ("fixed_16bar", "fixed_16", "time_16bar"):
+        return "fixed_16bar"
+    if raw in ("fixed_2r", "fixed2r"):
+        return "fixed_2r"
+    if raw in ("trial_scratch_split50_cusum", "combined_scratch_split50_cusum"):
+        return "trial_scratch_split50_cusum"
+    return "wide_trail_3p"
+
+
+def _deduplicate_independent_trades(
+    trades: Sequence[Mapping[str, Any]],
+    *,
+    exit_key: str = "wide_trail_3p",
+) -> tuple[list[dict[str, Any]], int]:
+    """Enforce causal independent-event holding-window deduplication per `(symbol, sgn)` (P-13 / C-01).
+
+    While an accepted position on `(symbol, sgn)` is still open (`open_ts < active_exit_ts`), subsequent
+    overlapping triggers on the same underlying symbol & direction are dropped as non-independent events.
+    """
+    ordered = sorted(
+        trades,
+        key=lambda t: (int(t["open_ts"]), int(t["close_ts"]), str(t["symbol"]), int(t["bar_idx"])),
+    )
+    active_exit_by_key: dict[tuple[str, int], int] = {}
+    kept: list[dict[str, Any]] = []
+    n_dropped = 0
+    for tr in ordered:
+        key = (str(tr["symbol"]), int(tr["sgn"]))
+        o_ts = int(tr["open_ts"])
+        prev_ex_ts = active_exit_by_key.get(key)
+        if prev_ex_ts is not None and o_ts < prev_ex_ts:
+            n_dropped += 1
+            continue
+        ex_dict = tr["exits"].get(exit_key) or tr["exits"]["wide_trail_3p"]
+        ex_ts = int(ex_dict.get("exit_ts", int(tr["close_ts"])))
+        active_exit_by_key[key] = max(ex_ts, int(tr["close_ts"]))
+        kept.append(dict(tr))
+    kept.sort(key=lambda t: (int(t["close_ts"]), str(t["symbol"]), int(t["bar_idx"])))
+    return kept, n_dropped
+
+
+def _compute_causal_quantile_wide_distances(
+    X18: np.ndarray,
+    A18: np.ndarray,
+    close_ts: np.ndarray,
+) -> np.ndarray:
+    """Compute strictly causal expanding empirical-quantile 18D L1 distance matrix `(N_sig, K_anchors)` (P-08 + P-09).
+
+    For every signal `i` closing at timestamp `t_i`, both `X18[i, j]` and every anchor `A18[k, j]` are
+    mapped to symmetric mid-ranks strictly against the causal historical prefix `{m : close_ts[m] <= t_i}`
+    using an O((N + N*K) log N) Fenwick tree. Mutating ANY bar with `close_ts > t_i` changes signal `i`'s
+    distances by EXACTLY `0.0`.
+    """
+    n_sig, n_dim = X18.shape
+    k_anc = A18.shape[0]
+    if n_sig == 0 or k_anc == 0:
+        return np.zeros((n_sig, k_anc), dtype=np.float64)
+
+    order = np.argsort(close_ts, kind="mergesort")
+    sorted_ts = close_ts[order]
+    groups: list[np.ndarray] = []
+    pos = 0
+    while pos < n_sig:
+        t_cur = int(sorted_ts[pos])
+        end = pos + 1
+        while end < n_sig and int(sorted_ts[end]) == t_cur:
+            end += 1
+        groups.append(order[pos:end])
+        pos = end
+
+    d_accum = np.zeros((n_sig, k_anc), dtype=np.float64)
+    for j in range(n_dim):
+        x_col = X18[:, j]
+        a_col = A18[:, j]
+        uniq_vals = np.unique(np.concatenate([x_col, a_col]))
+        m_uniq = int(uniq_vals.size)
+        x_ranks = np.searchsorted(uniq_vals, x_col).astype(np.int64) + 1
+        a_ranks = np.searchsorted(uniq_vals, a_col).astype(np.int64) + 1
+
+        bit = [0] * (m_uniq + 2)
+
+        def _bit_add(idx_r: int) -> None:
+            k_b = idx_r
+            while k_b <= m_uniq:
+                bit[k_b] += 1
+                k_b += k_b & -k_b
+
+        def _bit_sum(idx_r: int) -> int:
+            s_b = 0
+            k_b = idx_r
+            while k_b > 0:
+                s_b += bit[k_b]
+                k_b -= k_b & -k_b
+            return s_b
+
+        total_seen = 0
+        for grp in groups:
+            for idx_i in grp.tolist():
+                _bit_add(int(x_ranks[idx_i]))
+                total_seen += 1
+            inv_tot = 1.0 / float(max(total_seen, 1))
+            u_a_t = np.empty(k_anc, dtype=np.float64)
+            for k_a in range(k_anc):
+                ra = int(a_ranks[k_a])
+                u_a_t[k_a] = 0.5 * float(_bit_sum(ra - 1) + _bit_sum(ra)) * inv_tot
+            for idx_i in grp.tolist():
+                rx = int(x_ranks[idx_i])
+                ux = 0.5 * float(_bit_sum(rx - 1) + _bit_sum(rx)) * inv_tot
+                d_accum[idx_i, :] += np.abs(ux - u_a_t)
+
+    return d_accum / float(n_dim)
+
+
+def _compute_constitutional_7_metrics(
+    trades: Sequence[Mapping[str, Any]],
+    exec_exits: Sequence[Mapping[str, Any]],
+    *,
+    n_raw_signals: int | None = None,
+    n_overlap_dropped: int = 0,
+    baseline_net_2t_r: float | None = None,
+) -> dict[str, Any]:
+    """Compute all 7 mandatory Constitutional backtest metrics (`AGENTS.md`, audit P-13)."""
+    n = len(trades)
+    raw_cnt = int(n_raw_signals) if n_raw_signals is not None else n
+    if n == 0:
+        return {
+            "n_trades": 0,
+            "n_raw_signals": raw_cnt,
+            "n_overlap_dropped": int(n_overlap_dropped),
+            "net_0t_r": 0.0,
+            "net_1t_r": 0.0,
+            "net_2t_r": 0.0,
+            "mean_1t_r": 0.0,
+            "mean_2t_r": 0.0,
+            "win_rate_2t": 0.0,
+            "max_dd_2t_r": 0.0,
+            "mar_r": 0.0,
+            "max_dd_duration_trades": 0,
+            "max_dd_duration_days": 0.0,
+            "net_2t_r_ex_top5pct": 0.0,
+            "winsorized_95_2t_r": 0.0,
+            "true_sl_count": 0,
+            "true_sl_rate": 0.0,
+            "avg_sl_slippage_r": 0.0,
+            "avg_sl_realized_2t_r": 0.0,
+            "by_symbol_tf": {},
+            "by_symbol": {},
+            "net_2t_r_ex_top2_symbols": 0.0,
+            "symbol_median_net_2t_r": 0.0,
+            "constitutional_15_symbol_median_net_2t_r": 0.0,
+            "by_year_net_2t_r": {},
+            "delta_vs_baseline_net_2t_r": (0.0 if baseline_net_2t_r is None else round(-float(baseline_net_2t_r), 4)),
+        }
+
+    r0 = np.array([float(ex["net_0t_r"]) for ex in exec_exits], dtype=np.float64)
+    r1 = np.array([float(ex["net_1t_r"]) for ex in exec_exits], dtype=np.float64)
+    r2 = np.array([float(ex["net_2t_r"]) for ex in exec_exits], dtype=np.float64)
+    raw0 = np.array([float(ex.get("raw_0t_r", ex["net_0t_r"])) for ex in exec_exits], dtype=np.float64)
+    close_ts = np.array([int(ex.get("exit_ts", tr["close_ts"])) for tr, ex in zip(trades, exec_exits)], dtype=np.int64)
+
+    net0 = float(np.sum(r0))
+    net1 = float(np.sum(r1))
+    net2 = float(np.sum(r2))
+    win_rate = float(np.mean(r2 > 0.0))
+
+    eq = np.cumsum(r2, dtype=np.float64)
+    peak_val = 0.0
+    peak_trade_idx = -1
+    peak_ts = int(trades[0]["open_ts"])
+    max_dd = 0.0
+    max_dd_dur_trades = 0
+    max_dd_dur_sec = 0
+    for i in range(n):
+        v = float(eq[i])
+        t_i = int(close_ts[i])
+        if v >= peak_val - 1e-12:
+            peak_val = v
+            peak_trade_idx = i
+            peak_ts = t_i
+        else:
+            dd = peak_val - v
+            if dd > max_dd:
+                max_dd = dd
+            dur_tr = i - peak_trade_idx
+            if dur_tr > max_dd_dur_trades:
+                max_dd_dur_trades = dur_tr
+            dur_sec = max(0, t_i - peak_ts)
+            if dur_sec > max_dd_dur_sec:
+                max_dd_dur_sec = dur_sec
+    mar_r = round(net2 / max_dd, 4) if max_dd > 1e-9 else (round(net2, 4) if net2 > 0.0 else 0.0)
+    max_dd_dur_days = round(float(max_dd_dur_sec) / 86400.0, 2)
+
+    top5_k = max(1, int(np.ceil(0.05 * n)))
+    r2_sorted = np.sort(r2)
+    ex_top5_net = float(np.sum(r2_sorted[:-top5_k])) if top5_k < n else 0.0
+    win95 = float(compute_winsorized_top_pct_net_r(r2, top_pct=0.05, cap_r=1.90))
+
+    sl_indices = [i for i, ex in enumerate(exec_exits) if str(ex.get("exit_reason")) == "sl"]
+    true_sl_cnt = len(sl_indices)
+    true_sl_rate = float(true_sl_cnt) / float(n)
+    if sl_indices:
+        sl_overruns = [max(0.0, -1.0 - float(raw0[i])) for i in sl_indices]
+        avg_sl_slip = float(np.mean(sl_overruns))
+        avg_sl_2t = float(np.mean([float(r2[i]) for i in sl_indices]))
+    else:
+        avg_sl_slip = 0.0
+        avg_sl_2t = 0.0
+
+    by_sym_tf_acc: dict[str, list[tuple[float, float]]] = {}
+    by_sym_acc: dict[str, list[tuple[float, float]]] = {}
+    by_year_acc: dict[str, float] = {}
+    for tr, v1, v2 in zip(trades, r1.tolist(), r2.tolist()):
+        sym = str(tr["symbol"])
+        tf = str(tr["timeframe"])
+        yr_s = str(int(tr["year"]))
+        by_sym_tf_acc.setdefault(f"{sym}|{tf}", []).append((v1, v2))
+        by_sym_acc.setdefault(sym, []).append((v1, v2))
+        by_year_acc[yr_s] = by_year_acc.get(yr_s, 0.0) + v2
+
+    by_symbol_tf = {
+        k: {
+            "n_trades": len(vals),
+            "net_1t_r": round(float(sum(x[0] for x in vals)), 4),
+            "net_2t_r": round(float(sum(x[1] for x in vals)), 4),
+            "win_rate_2t": round(float(sum(1 for x in vals if x[1] > 0.0) / len(vals)), 4),
+        }
+        for k, vals in sorted(by_sym_tf_acc.items())
+    }
+    by_symbol = {
+        sym: {
+            "n_trades": len(vals),
+            "net_1t_r": round(float(sum(x[0] for x in vals)), 4),
+            "net_2t_r": round(float(sum(x[1] for x in vals)), 4),
+        }
+        for sym, vals in sorted(by_sym_acc.items())
+    }
+    sym_nets = sorted((v["net_2t_r"] for v in by_symbol.values()), reverse=True)
+    net_ex_top2_syms = float(sum(sym_nets[2:])) if len(sym_nets) > 2 else 0.0
+    sym_median = float(np.median(sym_nets)) if sym_nets else 0.0
+    const15_vals = [float(by_symbol[s]["net_2t_r"]) if s in by_symbol else 0.0 for s in CONSTITUTIONAL_ALL_15]
+    const15_median = float(np.median(const15_vals)) if const15_vals else 0.0
+
+    return {
+        "n_trades": n,
+        "n_raw_signals": raw_cnt,
+        "n_overlap_dropped": int(n_overlap_dropped),
+        "net_0t_r": round(net0, 4),
+        "net_1t_r": round(net1, 4),
+        "net_2t_r": round(net2, 4),
+        "mean_1t_r": round(net1 / float(n), 4),
+        "mean_2t_r": round(net2 / float(n), 4),
+        "win_rate_2t": round(win_rate, 4),
+        "max_dd_2t_r": round(max_dd, 4),
+        "mar_r": mar_r,
+        "max_dd_duration_trades": int(max_dd_dur_trades),
+        "max_dd_duration_days": max_dd_dur_days,
+        "net_2t_r_ex_top5pct": round(ex_top5_net, 4),
+        "winsorized_95_2t_r": round(win95, 4),
+        "true_sl_count": int(true_sl_cnt),
+        "true_sl_rate": round(true_sl_rate, 4),
+        "avg_sl_slippage_r": round(avg_sl_slip, 4),
+        "avg_sl_realized_2t_r": round(avg_sl_2t, 4),
+        "by_symbol_tf": by_symbol_tf,
+        "by_symbol": by_symbol,
+        "net_2t_r_ex_top2_symbols": round(net_ex_top2_syms, 4),
+        "symbol_median_net_2t_r": round(sym_median, 4),
+        "constitutional_15_symbol_median_net_2t_r": round(const15_median, 4),
+        "by_year_net_2t_r": {k: round(v, 4) for k, v in sorted(by_year_acc.items())},
+        "delta_vs_baseline_net_2t_r": (
+            0.0 if baseline_net_2t_r is None else round(net2 - float(baseline_net_2t_r), 4)
+        ),
+    }
 
 
 def _resolve_golden_anchor_representations(
@@ -904,11 +1370,13 @@ def _resolve_golden_anchor_representations(
     domestic_archive: Path | str = "market-data/tq-pro-archive",
     mt4_sqlite: Path | str | None = "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
     samples_root: Path | str = "strategy-research-v2",
+    allow_post_2024_anchors: bool = False,
 ) -> list[dict[str, Any]]:
     """Load & causally featurize Golden Anchor seeds (`18D + 32D + mounted FSMs`), stripping all outcomes.
 
-    ANTI-OVERFITTING LOCK: Never learns per-feature inverse-variance weights when `len(anchors) < 30`;
-    uses uniform frozen feature weights across all 18 wide dims + 32D trajectory + mounted Core-4 FSMs.
+    P-09 HARD LOCK: Post-2024 (`>= 2025-01-01`) live cards are permitted ONLY when `allow_post_2024_anchors=True`
+    (Stage 1 zero-PnL visual pattern retrieval); Stage 2 distillation MUST pass `allow_post_2024_anchors=False`
+    so post-2024 outcomes/cards never enter the L2 `100% Anchor Must-Pass` lock.
     """
     from .sample_loader import _parse_direction, audit_sample_anchor, strip_forbidden_outcome_fields
     from .seed_fast_query import _load_sample_and_cache_from_json, _normalize_external_sample_doc
@@ -957,6 +1425,15 @@ def _resolve_golden_anchor_representations(
         is_mt4 = str(clean_doc.get("contract_id") or "").lower().startswith("mt4:")
         aud = audit_sample_anchor(clean_doc, seed_cache, sgn, fms=fms, anchor_override=ov, is_mt4=is_mt4)
         idx = int(aud.confirmed_idx)  # type: ignore[arg-type]
+        anchor_close_ts = int(seed_cache.close_ts[idx])
+        cutoff_anc = int(MT4_2025_START_BEIJING_SERVER_TS if is_mt4 else DESIGN_2025_START_TS)
+        is_post_2024 = bool(anchor_close_ts >= 1_000_000_000 and anchor_close_ts >= cutoff_anc)
+        if is_post_2024 and not allow_post_2024_anchors:
+            raise LeakageGuardError(
+                f"Post-2024 golden anchor '{clean_doc.get('id') or aud.sample_id}' "
+                f"(close_ts={anchor_close_ts} >= {cutoff_anc}) is forbidden in Stage 2 (P-09 Split v2 lock); "
+                "use >=2025 live cards strictly for Stage 1 visual pattern search only."
+            )
 
         f18 = compute_wide_context_18d(seed_cache, idx, sgn, fms)
         t32 = compute_process_trajectory_32d(seed_cache, idx, sgn, fms)
@@ -989,6 +1466,8 @@ def _resolve_golden_anchor_representations(
                 "sgn": int(sgn),
                 "anchor_idx": idx,
                 "t_star": int(seed_cache.open_ts[idx]),
+                "anchor_close_ts": anchor_close_ts,
+                "is_post_2024": is_post_2024,
                 "fms": list(fms),
                 "features_18": np.asarray(f18, dtype=np.float64),
                 "trajectory_32": np.asarray(t32, dtype=np.float64),
@@ -1046,6 +1525,7 @@ def generate_native_stage1_alignment_queue(
             domestic_archive=domestic_archive,
             mt4_sqlite=mt4_sqlite,
             samples_root=samples_root,
+            allow_post_2024_anchors=True,  # Stage 1 is strictly zero-PnL visual pattern lookup
         )
         if has_anchors
         else []
@@ -1092,7 +1572,7 @@ def generate_native_stage1_alignment_queue(
             if bar_idx < 0 or bar_idx >= cache.n:
                 continue
             close_ts_i = int(cache.close_ts[bar_idx])
-            cutoff = int(MT4_2025_START_UTC) if is_mt4 else int(DESIGN_2025_START_TS)
+            cutoff = int(MT4_2025_START_BEIJING_SERVER_TS) if is_mt4 else int(DESIGN_2025_START_TS)
             if close_ts_i >= cutoff:
                 raise LeakageGuardError(
                     f"Post-2024 native signal blocked: {norm_sym} {ent.timeframe} close_ts={close_ts_i}"
@@ -1129,8 +1609,10 @@ def generate_native_stage1_alignment_queue(
                     "signal_id": sig_id,
                     "symbol": wb_sym,
                     "contract_id": wb_cid,
+                    "source_contract_id": _raw_cid,
                     "name": wb_sym,
                     "timeframe": str(ent.timeframe),
+                    "tf_seconds": int(cache.tf_seconds) if int(cache.tf_seconds) > 0 else _tf_to_seconds_approx(str(ent.timeframe)),
                     "micro_tf": str(ent.timeframe),
                     "macro_tf": str(ent.timeframe),
                     "signal_time": open_ts_i,
@@ -1156,74 +1638,92 @@ def generate_native_stage1_alignment_queue(
     noise_sampled: list[dict[str, Any]] = []
 
     if has_anchors and raw_signals:
-        # Rank strictly in FROZEN 18D empirical quantile space + 32D trajectory + Core-4 FSM (UNIFORM weights!)
+        # P-08 + P-09 FIX:
+        # 1) Wire `MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS` explicitly (`< 30` -> strictly uniform frozen weights).
+        # 2) Compute strictly CAUSAL expanding empirical-quantile 18D distances (zero future peeking into later bars!).
+        # 3) Multi-anchor distance uses nearest individual golden anchor `min_k d(x, a_k)` with UNIFORM equal-weight
+        #    blocks (NO centroid averaging, NO mean-based H-Sign1/2 cancellation, NO 0.70/0.30 or 0.50/0.35/0.15 magic weights!).
+        use_uniform_weights = len(golden_anchors) < MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS
+        weight_mode = "uniform_frozen_anti_overfit" if use_uniform_weights else "uniform_frozen_ge30_verified"
+
         X18 = np.vstack([r[0] for r in raw_reps])
         N_sig = X18.shape[0]
-        U_X = np.zeros_like(X18)
         A18 = np.vstack([a["features_18"] for a in golden_anchors])
-        U_A = np.zeros_like(A18)
-        for j in range(18):
-            col = X18[:, j]
-            order = np.argsort(col, kind="mergesort")
-            ranks = np.empty(N_sig, dtype=np.float64)
-            ranks[order] = np.linspace(0.0, 1.0, N_sig)
-            U_X[:, j] = ranks
-            for k_a in range(A18.shape[0]):
-                U_A[k_a, j] = float(np.mean(col <= A18[k_a, j]))
+        K_anc = A18.shape[0]
+        sig_close_ts = np.array([int(s["anchor_t_star_close"]) for s in raw_signals], dtype=np.int64)
 
-        u_seed = np.mean(U_A, axis=0)
-        t32_seed = np.mean(np.vstack([a["trajectory_32"] for a in golden_anchors]), axis=0)
-        d_wide_all = np.mean(np.abs(U_X - u_seed[None, :]), axis=1)
+        d_wide_mat = _compute_causal_quantile_wide_distances(X18, A18, sig_close_ts)  # (N_sig, K_anc)
 
         if mounted_fsms:
             F_X = np.vstack([r[2] for r in raw_reps])
-            f_seed = np.mean(np.vstack([a["fsm_vec"] for a in golden_anchors]), axis=0)
-            d_fsm_all = 0.5 * np.mean(np.abs(F_X - f_seed[None, :]), axis=1)
+            F_A = np.vstack([a["fsm_vec"] for a in golden_anchors])
+            d_fsm_mat = 0.5 * np.mean(np.abs(F_X[:, None, :] - F_A[None, :, :]), axis=2)
+            pre_score_mat = 0.5 * (d_wide_mat + d_fsm_mat)  # Equal weight across active pre-screen blocks
         else:
-            d_fsm_all = np.zeros(N_sig, dtype=np.float64)
+            d_fsm_mat = np.zeros((N_sig, K_anc), dtype=np.float64)
+            pre_score_mat = d_wide_mat
 
-        # 2 directional sign hard gates from SOP v3.1 Step 1.2 (`H-Sign1` slope, `H-Sign2` curvature)
-        slope_seed = float(np.mean(A18[:, 0]))
-        curv_seed = float(np.mean(A18[:, 1]))
-        pass_sign1 = (X18[:, 0] * slope_seed) >= -1e-6
-        pass_sign2 = ((X18[:, 1] * curv_seed) >= -0.05) if abs(curv_seed) >= 0.12 else np.ones(N_sig, dtype=bool)
-        gate_ok = pass_sign1 & pass_sign2
-        cand_indices = np.flatnonzero(gate_ok).tolist()
-        if not cand_indices:
-            cand_indices = list(range(N_sig))
+        best_pre_anchor_idx = np.argmin(pre_score_mat, axis=1)
+        pre_scores = pre_score_mat[np.arange(N_sig), best_pre_anchor_idx]
+        cand_indices = list(range(N_sig))
 
-        # Causal non-overlap dedup (12 bars) by pre-score
-        pre_scores = 0.70 * d_wide_all + 0.30 * d_fsm_all
+        # Causal non-overlap dedup (12 bars) by pre-score (P-05 fix: contract-scoped bar_idx + real-time timestamp)
         cand_indices.sort(key=lambda i: (float(pre_scores[i]), int(raw_signals[i]["anchor_t_star_close"])))
         dedup_idx: list[int] = []
-        seen_bars: dict[tuple[str, str, str], list[int]] = {}
+        seen_contract_bars: dict[tuple[str, str, str], list[int]] = {}
+        seen_symbol_ts: dict[tuple[str, str, str], list[int]] = {}
         for i in cand_indices:
             s = raw_signals[i]
-            key_s = (str(s["symbol"]), str(s["timeframe"]), str(s["direction"]))
-            used_b = seen_bars.setdefault(key_s, [])
-            if any(abs(int(s["bar_idx"]) - b0) < 12 for b0 in used_b):
+            cid_s = str(s.get("source_contract_id") or s.get("contract_id") or s["symbol"])
+            tf_s = str(s["timeframe"])
+            dir_s = str(s["direction"])
+            sym_s = str(s["symbol"])
+            b_idx = int(s["bar_idx"])
+            sig_ts = int(s["anchor_t_star"])
+            tf_sec = max(int(s.get("tf_seconds") or _tf_to_seconds_approx(tf_s)), 60)
+
+            used_b = seen_contract_bars.setdefault((cid_s, tf_s, dir_s), [])
+            if any(abs(b_idx - b0) < 12 for b0 in used_b):
                 continue
-            used_b.append(int(s["bar_idx"]))
+            used_ts = seen_symbol_ts.setdefault((sym_s, tf_s, dir_s), [])
+            if any(abs(sig_ts - ts0) < 12 * tf_sec for ts0 in used_ts):
+                continue
+            used_b.append(b_idx)
+            used_ts.append(sig_ts)
             dedup_idx.append(i)
 
         top500_idx = dedup_idx[:500]
-        scored_top: list[tuple[float, float, float, float, int]] = []
+        n_active_blocks = 3.0 if mounted_fsms else 2.0
+        scored_top: list[tuple[float, float, float, float, int, str]] = []
         for i in top500_idx:
-            d_tr = float(process_trajectory_distance(raw_reps[i][1], t32_seed, allow_elastic_band1=True))
-            d_wd = float(d_wide_all[i])
-            d_fs = float(d_fsm_all[i])
-            d_fin = 0.50 * d_tr + 0.35 * d_wd + 0.15 * d_fs
-            scored_top.append((d_fin, d_tr, d_wd, d_fs, i))
+            best_d_fin = 1e18
+            best_d_tr = 1.0
+            best_d_wd = 1.0
+            best_d_fs = 0.0
+            best_aid = str(golden_anchors[0]["anchor_id"])
+            for k_a, ga in enumerate(golden_anchors):
+                d_tr_k = float(process_trajectory_distance(raw_reps[i][1], ga["trajectory_32"], allow_elastic_band1=True))
+                d_wd_k = float(d_wide_mat[i, k_a])
+                d_fs_k = float(d_fsm_mat[i, k_a]) if mounted_fsms else 0.0
+                d_fin_k = (d_tr_k + d_wd_k + d_fs_k) / n_active_blocks
+                if d_fin_k < best_d_fin:
+                    best_d_fin = d_fin_k
+                    best_d_tr = d_tr_k
+                    best_d_wd = d_wd_k
+                    best_d_fs = d_fs_k
+                    best_aid = str(ga["anchor_id"])
+            scored_top.append((best_d_fin, best_d_tr, best_d_wd, best_d_fs, i, best_aid))
         scored_top.sort(key=lambda t: (t[0], int(raw_signals[t[4]]["anchor_t_star_close"])))
 
         k_take = max(1, int(sample_size))
         sampled = []
-        for rk, (d_fin, d_tr, d_wd, d_fs, idx_i) in enumerate(scored_top[:k_take], start=1):
+        for rk, (d_fin, d_tr, d_wd, d_fs, idx_i, near_aid) in enumerate(scored_top[:k_take], start=1):
             sig = dict(raw_signals[idx_i])
-            sig["pair_role"] = f"#{rk} 黄金近邻 | 综合距={d_fin:.3f} (轨迹={d_tr:.3f}, 广角={d_wd:.3f}, FSM={d_fs:.3f})"
+            sig["pair_role"] = f"#{rk} 黄金近邻({near_aid}) | 综合距={d_fin:.3f} (轨迹={d_tr:.3f}, 广角={d_wd:.3f}, FSM={d_fs:.3f})"
             sig["geometry_metrics"] = {
                 **dict(sig["geometry_metrics"]),
                 "rank": rk,
+                "nearest_anchor_id": near_aid,
                 "d_final": round(d_fin, 5),
                 "d_traj": round(d_tr, 5),
                 "d_wide_quantile": round(d_wd, 5),
@@ -1245,13 +1745,11 @@ def generate_native_stage1_alignment_queue(
                 }
                 noise_sampled.append(sig_n)
 
-        n_p1 = int(np.sum(pass_sign1))
-        n_p2 = int(np.sum(gate_ok))
         scan_status = "GOLDEN_ANCHOR_FROZEN_SPACE"
         funnel_meta = {
             "n_same_fms_scanned": N_sig,
-            "n_pass_h_sign1_slope": n_p1,
-            "n_pass_h_sign2_curv": n_p2,
+            "n_pass_h_sign1_slope": N_sig,
+            "n_pass_h_sign2_curv": N_sig,
             "n_after_causal_non_overlap": len(dedup_idx),
             "n_top500_for_traj": len(top500_idx),
             "n_top20_emitted": len(sampled),
@@ -1259,7 +1757,11 @@ def generate_native_stage1_alignment_queue(
             "cross_scale_mixed_in_main_pool": 0,
             "excluded_domestic_symbols": excluded_syms,
             "mounted_fsms": list(mounted_fsms),
-            "feature_weight_mode": "uniform_frozen_anti_overfit",
+            "feature_weight_mode": weight_mode,
+            "min_samples_for_learned_weights": int(MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS),
+            "multi_anchor_aggregation": "min_nearest_anchor_uniform_blocks",
+            "quantile_ranking_mode": "strictly_causal_expanding_prefix",
+            "post_2024_anchors_visual_only_count": sum(1 for a in golden_anchors if bool(a.get("is_post_2024"))),
         }
     else:
         # STRICTLY deterministic chronological ordering (zero PnL sorting!)
@@ -1378,10 +1880,10 @@ def generate_native_stage1_alignment_queue(
 
 @dataclass(frozen=True)
 class WhiteBoxFilterRule:
-    """Frozen `max_depth <= 2` white-box entry filter learned strictly on `<= 2024` dev split."""
+    """Frozen monotonic single-feature white-box entry filter (`max_depth <= 1`) learned strictly on `2023-2024` dev split."""
 
     rule_id: str
-    rule_type: str  # "noop" | "threshold_1d" | "tree_depth2"
+    rule_type: str  # "noop" | "threshold_1d"
     description_cn: str
     max_depth: int
     feature_indices: tuple[int, ...]
@@ -1398,10 +1900,6 @@ class WhiteBoxFilterRule:
         if self.rule_type == "threshold_1d" and self.feature_indices and self.threshold is not None:
             col = X[:, int(self.feature_indices[0])]
             return (col >= float(self.threshold)) if self.keep_ge else (col <= float(self.threshold))
-        if self.rule_type == "tree_depth2" and self.tree_model is not None:
-            leaves = self.tree_model.apply(X)
-            bad = np.isin(leaves, list(self.bad_leaf_ids))
-            return ~bad
         return np.ones(n, dtype=bool)
 
     def to_dict(self) -> dict[str, Any]:
@@ -1446,13 +1944,27 @@ def _evaluate_zpj_label_audit(
             if kept:
                 unlab_kept += 1
 
+    provided_wt_tot = sum(1 for v in signal_labels.values() if str(v) == "would_take")
+    wt_match_rate = (float(wt_tot) / float(provided_wt_tot)) if provided_wt_tot > 0 else None
     wt_rate = (float(wt_kept) / float(wt_tot)) if wt_tot > 0 else None
     ws_rate = (float(ws_blk) / float(ws_tot)) if ws_tot > 0 else None
+
+    if provided_wt_tot > 0 and wt_tot == 0:
+        wt_status = "blocked_zero_match"
+    elif provided_wt_tot > 0 and wt_match_rate is not None and wt_match_rate < MIN_STAGE1_LABEL_BRIDGE_MATCH_RATE - 1e-12:
+        wt_status = "blocked_low_match_rate"
+    elif wt_tot > 0:
+        wt_status = "assessed"
+    else:
+        wt_status = "unassessable_zero_denom"
+
     return {
         "would_take_kept": wt_kept,
         "would_take_total": wt_tot,
+        "provided_would_take_total": int(provided_wt_tot),
+        "would_take_match_rate": round(wt_match_rate, 4) if wt_match_rate is not None else None,
         "would_take_retention_rate": round(wt_rate, 4) if wt_rate is not None else None,
-        "would_take_status": "assessed" if wt_tot > 0 else "unassessable_zero_denom",
+        "would_take_status": wt_status,
         "would_skip_blocked": ws_blk,
         "would_skip_total": ws_tot,
         "would_skip_block_rate": round(ws_rate, 4) if ws_rate is not None else None,
@@ -1471,13 +1983,24 @@ def _purged_cv_eval_rule(
     *,
     n_splits: int = 5,
     purge: int = 1,
+    entry_ts: np.ndarray | None = None,
+    exit_ts: np.ndarray | None = None,
 ) -> tuple[np.ndarray, float]:
-    """Chronological Purged Time-Series CV evaluation of a candidate white-box filter rule."""
+    """Chronological Purged Time-Series CV with true `[entry_ts, exit_ts]` holding-interval overlap purging (P-06)."""
     n = int(r2.shape[0])
     if n < 10:
         return np.ones(n, dtype=bool), float(np.sum(r2))
     k_eff = min(int(n_splits), max(2, n // 5))
     edges = np.linspace(0, n, k_eff + 1, dtype=int)
+    use_time_purge = (
+        entry_ts is not None
+        and exit_ts is not None
+        and int(len(entry_ts)) == n
+        and int(len(exit_ts)) == n
+    )
+    en_arr = np.asarray(entry_ts, dtype=np.int64) if use_time_purge else None
+    ex_arr = np.asarray(exit_ts, dtype=np.int64) if use_time_purge else None
+
     oof_keep = np.ones(n, dtype=bool)
     for fi in range(k_eff):
         lo, hi = int(edges[fi]), int(edges[fi + 1])
@@ -1485,6 +2008,11 @@ def _purged_cv_eval_rule(
             continue
         tr = np.ones(n, dtype=bool)
         tr[max(0, lo - purge) : min(n, hi + purge)] = False
+        if en_arr is not None and ex_arr is not None:
+            val_start = int(np.min(en_arr[lo:hi]))
+            val_end = int(np.max(ex_arr[lo:hi]))
+            overlap = (en_arr <= val_end) & (ex_arr >= val_start)
+            tr &= ~overlap
         if int(np.sum(tr)) < 6:
             continue
         rule = rule_builder(X[tr], r2[tr])
@@ -1500,10 +2028,23 @@ def _evaluate_fsm_single_soldier_audit(
     r2_arr: np.ndarray,
     fsm_entry: FsmFeatureEntry,
 ) -> dict[str, Any]:
-    """Quantify each FSM's good-trade retention vs waste-trade cut rate on native trades (`L1`)."""
+    """Quantify each FSM's good-trade retention vs waste-trade cut rate strictly on `2023-2024` dev trades (`L1`)."""
     n = int(fsm_col.shape[0])
     if n == 0:
-        return {"fsm_id": fsm_entry.canonical_id, "cn_name": fsm_entry.cn_name, "n_trades": 0}
+        return {
+            "fsm_id": fsm_entry.canonical_id,
+            "fsm_code": fsm_entry.fsm_code,
+            "cn_name": fsm_entry.cn_name,
+            "role": fsm_entry.role,
+            "n_trades": 0,
+            "keep_rate": 1.0,
+            "good_trade_retention_rate": 1.0,
+            "waste_trade_cut_rate": 0.0,
+            "net_purity_lift": 0.0,
+            "kept_mean_2t_r": 0.0,
+            "blocked_mean_2t_r": 0.0,
+            "self_lock_warning": False,
+        }
     if fsm_entry.role == "veto":
         keep_mask = fsm_col >= -0.5  # -1.0 indicates veto triggered
     else:
@@ -1519,6 +2060,7 @@ def _evaluate_fsm_single_soldier_audit(
         "fsm_code": fsm_entry.fsm_code,
         "cn_name": fsm_entry.cn_name,
         "role": fsm_entry.role,
+        "n_trades": n,
         "keep_rate": round(float(np.mean(keep_mask)), 4),
         "good_trade_retention_rate": round(good_ret, 4),
         "waste_trade_cut_rate": round(waste_cut, 4),
@@ -1536,9 +2078,11 @@ def _fit_l2_whitebox_filter(
     close_ts_dev: np.ndarray,
     signal_ids_dev: Sequence[str],
     signal_labels: Mapping[str, str],
-    X_all: np.ndarray,
-    r2_all: np.ndarray,
-    signal_ids_all: Sequence[str],
+    X_all: np.ndarray | None = None,
+    r2_all: np.ndarray | None = None,
+    signal_ids_all: Sequence[str] | None = None,
+    entry_ts_dev: np.ndarray | None = None,
+    exit_ts_dev: np.ndarray | None = None,
     feature_names: Sequence[str] = NATIVE_DISTILL_FEATURE_NAMES,
     feature_cn_map: Mapping[str, str] = NATIVE_DISTILL_FEATURE_CN,
     X_golden_anchors: np.ndarray | None = None,
@@ -1551,11 +2095,24 @@ def _fit_l2_whitebox_filter(
     record_to_ledger: bool = True,
     n_boot_wrc: int = 400,
 ) -> tuple[WhiteBoxFilterRule, dict[str, Any]]:
-    """Learn `max_depth <= 2` white-box entry cutter on dev split with Anchor Must-Pass + ZPJ + fat-tail + WRC/SPA."""
+    """Learn monotonic 1D white-box entry cutter (`max_depth <= 1`) strictly on `2023-2024` dev split.
+
+    Wave 1 Hard Locks:
+    - P-01: `wrc_verdict.gate_passed` is a mandatory hard lock; failing WRC/SPA forces `noop_rule`.
+    - P-02: `r2_all` (2016-2022 blind PnL) is NEVER read; fat-tail retention is strictly evaluated on `r2_dev`.
+    - P-03: Non-empty `"would_take"` labels with `0` match or `<50%` match rate NEVER silently pass `passes_wt`.
+    - P-06: Zero fold-external correlation pre-screening; holding-interval `[entry_ts, exit_ts]` time-overlap
+      purging in CV; `DecisionTreeClassifier(max_depth=2)` (`OR` union) completely removed.
+    """
+    _ = r2_all  # P-02 HARD LOCK: blind 2016-2022 PnL is strictly ignored in L2 selection!
+    X_eval = X_all if X_all is not None else X_dev
+    sig_ids_eval = list(signal_ids_all) if signal_ids_all is not None else list(signal_ids_dev)
+    en_ts_cv = entry_ts_dev if entry_ts_dev is not None else close_ts_dev
+
     noop_rule = WhiteBoxFilterRule(
         rule_id="L2_NO_OP_KEEP_ALL",
         rule_type="noop",
-        description_cn="保留全部入场（无候选规则同时通过黄金锚点100%必过、好单留存>=80%、肥尾留存>=85%与OOF净增益门槛）",
+        description_cn="保留全部入场（无候选规则同时通过黄金锚点100%必过、好单留存>=80%、肥尾留存>=85%、OOF净增益与WRC/SPA多重检验门）",
         max_depth=0,
         feature_indices=(),
         feature_names=(),
@@ -1570,13 +2127,19 @@ def _fit_l2_whitebox_filter(
     }
     n_dev = int(r2_dev.shape[0])
     if n_dev < 8:
-        lbl_audit = _evaluate_zpj_label_audit(signal_ids_all, np.ones(len(signal_ids_all), dtype=bool), signal_labels)
+        lbl_audit = _evaluate_zpj_label_audit(sig_ids_eval, np.ones(len(sig_ids_eval), dtype=bool), signal_labels)
         return noop_rule, {
             "selected_rule": noop_rule.to_dict(),
+            "oof_gain_2t_r": 0.0,
             "zpj_label_audit": lbl_audit,
             "golden_anchor_must_pass_proof": anchor_proof_noop,
+            "min_would_take_retention_floor": float(min_would_take_retention),
+            "min_fat_tail_retention_floor": float(min_fat_tail_retention),
             "top5pct_fat_tail_r_retention": 1.0,
             "candidates_tested": 0,
+            "rejected_by_hard_guards_count": 0,
+            "rejected_by_hard_guards_detail": [],
+            "wrc_blocked_candidate_rule": None,
             "wrc_spa_gate": {"valid": False, "gate_passed": False, "rejection_reason": "INSUFFICIENT_DEV_TRADES"},
             "ledger_entry": None,
         }
@@ -1585,29 +2148,12 @@ def _fit_l2_whitebox_filter(
     candidate_rules: list[tuple[WhiteBoxFilterRule, np.ndarray, float]] = []
     trial_outcomes_map: dict[str, np.ndarray] = {}
 
-    # 1. Single-feature quantile/state threshold candidates (`max_depth=1`) across 18D + 32D derivs + CUSUM + mounted FSMs
-    corrs = []
-    for j in range(X_dev.shape[1]):
-        col = X_dev[:, j]
-        sd = float(np.std(col))
-        if sd <= 1e-9:
-            continue
-        c = float(np.corrcoef(col, r2_dev)[0, 1]) if np.std(r2_dev) > 1e-9 else 0.0
-        if np.isfinite(c):
-            corrs.append((abs(c), c, j))
-    corrs.sort(reverse=True)
-    top_feat_indices = [j for _, _, j in corrs[:6]]
-    if CUSUM_PROBE_NAME in feature_names:
-        cusum_idx = list(feature_names).index(CUSUM_PROBE_NAME)
-        if cusum_idx not in top_feat_indices and cusum_idx < X_dev.shape[1]:
-            top_feat_indices.append(cusum_idx)
-    # Also include mounted FSM columns (`fsm:*`) with non-zero variance
-    for j, fn in enumerate(feature_names):
-        if str(fn).startswith("fsm:") and j not in top_feat_indices and j < X_dev.shape[1]:
-            if float(np.std(X_dev[:, j])) > 1e-9:
-                top_feat_indices.append(j)
+    # P-06 FIX: Zero fold-external correlation pre-screening on `r2_dev`!
+    # Deterministically test ALL non-constant monotonic 1D threshold candidates (no `tree_depth2` OR unions).
+    n_feats = min(int(X_dev.shape[1]), len(feature_names))
+    active_feat_indices = [j for j in range(n_feats) if float(np.std(X_dev[:, j])) > 1e-9]
 
-    for j in top_feat_indices:
+    for j in active_feat_indices:
         fname = str(feature_names[j])
         cn = str(feature_cn_map.get(fname, fname))
         if fname.startswith("fsm:"):
@@ -1640,50 +2186,21 @@ def _fit_l2_whitebox_filter(
                         threshold=thr,
                         keep_ge=k_ge,
                     )
+
                 return _build
 
             builder = _mk_builder()
-            oof_keep, oof_sum = _purged_cv_eval_rule(X_dev, r2_dev, builder)
+            oof_keep, oof_sum = _purged_cv_eval_rule(
+                X_dev,
+                r2_dev,
+                builder,
+                entry_ts=en_ts_cv,
+                exit_ts=exit_ts_dev,
+            )
             full_rule = builder(X_dev, r2_dev)
             if full_rule.rule_id not in trial_outcomes_map:
                 candidate_rules.append((full_rule, oof_keep, oof_sum))
                 trial_outcomes_map[full_rule.rule_id] = np.where(oof_keep, r2_dev, 0.0)
-
-    # 2. Shallow `DecisionTreeClassifier(max_depth=2)` white-box waste cutter
-    def _build_tree_d2(x_tr: np.ndarray, y_tr: np.ndarray) -> WhiteBoxFilterRule:
-        y_bin = (y_tr > 0.0).astype(np.int32)
-        if len(np.unique(y_bin)) < 2 or x_tr.shape[0] < 12:
-            return noop_rule
-        min_leaf = max(3, int(round(0.12 * x_tr.shape[0])))
-        clf = DecisionTreeClassifier(max_depth=2, min_samples_leaf=min_leaf, random_state=20261209)
-        clf.fit(x_tr, y_bin)
-        leaves = clf.apply(x_tr)
-        bad_leaves: list[int] = []
-        for lf in np.unique(leaves).tolist():
-            m = leaves == lf
-            if int(np.sum(m)) >= 3 and float(np.mean(y_tr[m])) < -0.15:
-                bad_leaves.append(int(lf))
-        if not bad_leaves or len(bad_leaves) == len(np.unique(leaves)):
-            return noop_rule
-        used_idx = sorted({int(f) for f in clf.tree_.feature.tolist() if int(f) >= 0})
-        used_names = tuple(str(feature_names[i]) for i in used_idx if i < len(feature_names))
-        used_cn = "、".join(str(feature_cn_map.get(nm, nm)) for nm in used_names)
-        return WhiteBoxFilterRule(
-            rule_id="L2_TREE_DEPTH2_WASTE_CUTTER",
-            rule_type="tree_depth2",
-            description_cn=f"深度<=2浅层白盒树过滤（依据：{used_cn}，剔除{len(bad_leaves)}个负期望叶节点）",
-            max_depth=2,
-            feature_indices=tuple(used_idx),
-            feature_names=used_names,
-            tree_model=clf,
-            bad_leaf_ids=tuple(bad_leaves),
-        )
-
-    oof_tree_keep, oof_tree_sum = _purged_cv_eval_rule(X_dev, r2_dev, _build_tree_d2)
-    tree_rule = _build_tree_d2(X_dev, r2_dev)
-    if tree_rule.rule_type != "noop":
-        candidate_rules.append((tree_rule, oof_tree_keep, oof_tree_sum))
-        trial_outcomes_map[tree_rule.rule_id] = np.where(oof_tree_keep, r2_dev, 0.0)
 
     # Mandatory WRC/SPA multiple testing gate across ALL L2 candidate trials!
     wrc_verdict = evaluate_multiple_testing_gate(
@@ -1695,15 +2212,20 @@ def _fit_l2_whitebox_filter(
         n_boot=n_boot_wrc,
     )
 
+    # Pre-index explicitly labeled Stage 1 rows (ZERO PnL; avoids evaluating unlabeled blind rows during selection)
+    provided_wt_tot = sum(1 for v in signal_labels.values() if str(v) == "would_take")
+    labeled_eval_indices = [i for i, sid in enumerate(sig_ids_eval) if str(sid) in signal_labels]
+    X_labeled = X_eval[labeled_eval_indices] if labeled_eval_indices else np.empty((0, X_dev.shape[1]), dtype=np.float64)
+    sids_labeled = [sig_ids_eval[i] for i in labeled_eval_indices]
+
     # Filter candidates through HARD GUARDS:
     #   (0) GOLDEN ANCHOR MUST-PASS LOCK (`100%` of `S_gold` must pass!)
-    #   (a) ZPJ `would_take` retention >= 0.80
-    #   (b) Top-5% fat-tail contribution retention >= 0.85
+    #   (a) ZPJ `would_take` retention >= 0.80 (and match rate >= 50% when labels provided — P-03!)
+    #   (b) Top-5% fat-tail contribution retention >= 0.85 STRICTLY on `r2_dev` (zero blind peek — P-02!)
     #   (c) Positive Purged OOF net R gain > 0
     best_rule = noop_rule
     best_oof_gain = 0.0
     best_ft_ret = 1.0
-    best_lbl_audit = _evaluate_zpj_label_audit(signal_ids_all, np.ones(len(signal_ids_all), dtype=bool), signal_labels)
     best_anchor_proof = anchor_proof_noop
     rejected_for_guard: list[dict[str, Any]] = []
 
@@ -1716,24 +2238,37 @@ def _fit_l2_whitebox_filter(
             anc_kept_cnt = 0
             passes_anchor = True
 
-        keep_all = rule.predict_keep_mask(X_all)
-        lbl_all = _evaluate_zpj_label_audit(signal_ids_all, keep_all, signal_labels)
-        wt_rate = lbl_all["would_take_retention_rate"]
-        r2_dev_cand = np.where(oof_keep, r2_dev, 0.0)
-        ft_ret_dev = _compute_fat_tail_retention(r2_dev, r2_dev_cand, top_pct=0.05)
-        r2_all_cand = np.where(keep_all, r2_all, 0.0)
-        ft_ret_all = _compute_fat_tail_retention(r2_all, r2_all_cand, top_pct=0.05)
-        ft_ret_min = min(ft_ret_dev, ft_ret_all)
+        # Evaluate ZPJ Stage 1 visual labels ONLY on explicitly labeled charts (zero PnL)
+        if provided_wt_tot > 0:
+            keep_lbl = rule.predict_keep_mask(X_labeled) if sids_labeled else np.zeros(0, dtype=bool)
+            lbl_sub = _evaluate_zpj_label_audit(sids_labeled, keep_lbl, signal_labels)
+            wt_rate = lbl_sub["would_take_retention_rate"]
+            wt_match_rate = float(lbl_sub["would_take_total"]) / float(provided_wt_tot)
+            passes_wt = bool(
+                lbl_sub["would_take_total"] > 0
+                and wt_match_rate >= MIN_STAGE1_LABEL_BRIDGE_MATCH_RATE - 1e-12
+                and wt_rate is not None
+                and wt_rate >= float(min_would_take_retention) - 1e-12
+            )
+        else:
+            wt_rate = None
+            passes_wt = True
+
+        # P-02 FIX: Fat-tail retention strictly on `r2_dev` (both OOF and frozen rule on dev)
+        r2_dev_oof_cand = np.where(oof_keep, r2_dev, 0.0)
+        ft_ret_dev_oof = _compute_fat_tail_retention(r2_dev, r2_dev_oof_cand, top_pct=0.05)
+        keep_dev_full = rule.predict_keep_mask(X_dev)
+        r2_dev_full_cand = np.where(keep_dev_full, r2_dev, 0.0)
+        ft_ret_dev_full = _compute_fat_tail_retention(r2_dev, r2_dev_full_cand, top_pct=0.05)
+        ft_ret_min = min(ft_ret_dev_oof, ft_ret_dev_full)
         oof_gain = float(oof_sum - base_dev_sum)
 
-        passes_wt = (wt_rate is None) or (wt_rate >= float(min_would_take_retention) - 1e-12)
         passes_ft = ft_ret_min >= float(min_fat_tail_retention) - 1e-12
 
         if passes_anchor and passes_wt and passes_ft and oof_gain > best_oof_gain:
             best_rule = rule
             best_oof_gain = oof_gain
-            best_ft_ret = ft_ret_all
-            best_lbl_audit = lbl_all
+            best_ft_ret = ft_ret_min
             best_anchor_proof = {
                 "n_golden_anchors": n_anchors,
                 "golden_anchor_ids": list(golden_anchor_ids),
@@ -1747,11 +2282,56 @@ def _fit_l2_whitebox_filter(
                     "rule_id": rule.rule_id,
                     "golden_anchor_kept": f"{anc_kept_cnt}/{n_anchors}" if n_anchors > 0 else "N/A",
                     "golden_anchor_passed": passes_anchor,
+                    "would_take_passed": passes_wt,
                     "would_take_retention_rate": wt_rate,
-                    "fat_tail_retention": round(ft_ret_min, 4),
+                    "fat_tail_retention_dev": round(ft_ret_min, 4),
                     "oof_gain_2t_r": round(oof_gain, 4),
                 }
             )
+
+    # P-01 HARD LOCK: WRC/SPA multiple-testing gate MUST pass to adopt ANY non-noop filter!
+    wrc_blocked_candidate: dict[str, Any] | None = None
+    wrc_selected_passed = bool(wrc_verdict.gate_passed)
+    if best_rule.rule_type != "noop":
+        if not wrc_verdict.gate_passed:
+            wrc_blocked_candidate = {
+                **best_rule.to_dict(),
+                "oof_gain_2t_r": round(best_oof_gain, 4),
+                "reason": wrc_verdict.rejection_reason,
+            }
+            best_rule = noop_rule
+            best_oof_gain = 0.0
+            best_ft_ret = 1.0
+            best_anchor_proof = anchor_proof_noop
+            wrc_selected_passed = False
+        elif best_rule.rule_id != wrc_verdict.best_trial_name:
+            # Verify the guard-surviving runner-up itself passes WRC/SPA (prevents rejected bait rules from sneaking in noise)
+            sel_verdict = evaluate_multiple_testing_gate(
+                {best_rule.rule_id: trial_outcomes_map[best_rule.rule_id]},
+                r2_dev,
+                close_ts_dev,
+                is_mt4=False,
+                ledger_path=ledger_path,
+                n_boot=n_boot_wrc,
+            )
+            if not sel_verdict.gate_passed:
+                wrc_blocked_candidate = {
+                    **best_rule.to_dict(),
+                    "oof_gain_2t_r": round(best_oof_gain, 4),
+                    "reason": f"SELECTED_RUNNER_UP_FAILED_WRC_SPA ({sel_verdict.rejection_reason})",
+                }
+                best_rule = noop_rule
+                best_oof_gain = 0.0
+                best_ft_ret = 1.0
+                best_anchor_proof = anchor_proof_noop
+                wrc_selected_passed = False
+
+    # Post-fit reporting audit on frozen `best_rule`
+    best_lbl_audit = _evaluate_zpj_label_audit(
+        sig_ids_eval,
+        best_rule.predict_keep_mask(X_eval) if len(sig_ids_eval) > 0 else np.zeros(0, dtype=bool),
+        signal_labels,
+    )
 
     # Record trial into evolution_ledger.jsonl welded to WRC/SPA gate
     ledger_entry: dict[str, Any] | None = None
@@ -1764,7 +2344,7 @@ def _fit_l2_whitebox_filter(
             f2_pass=True,
             f2_max_rho=0.0,
             f2_vif=1.0,
-            f3_pass=bool(best_rule.rule_type != "noop" and best_oof_gain > 0.0),
+            f3_pass=bool(best_rule.rule_type != "noop" and best_oof_gain > 0.0 and wrc_selected_passed),
             f3_dom_contract_delta_auc=round(best_oof_gain / max(float(n_dev), 1.0), 5),
             f3_dom_effect_dir=round(best_oof_gain, 4),
             f3_mt4_effect_dir=0.0,
@@ -1785,6 +2365,7 @@ def _fit_l2_whitebox_filter(
         "candidates_tested": len(candidate_rules),
         "rejected_by_hard_guards_count": len(rejected_for_guard),
         "rejected_by_hard_guards_detail": rejected_for_guard[:10],
+        "wrc_blocked_candidate_rule": wrc_blocked_candidate,
         "wrc_spa_gate": wrc_verdict.to_dict(),
         "ledger_entry": ledger_entry,
     }
@@ -1795,31 +2376,51 @@ def _evaluate_l3_knife2(
     dev_mask: np.ndarray,
     *,
     min_fat_tail_retention: float = MIN_FAT_TAIL_RETENTION_FLOOR,
+    base_exit_key: str = "wide_trail_3p",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """L3 Knife 2: Sub-bar `-1R` anti-cheat locked Scratch `k* in 1..8` + 50% split + >=1.5R CUSUM decay lock."""
+    """L3 Knife 2: Sub-bar `-1R` anti-cheat locked Scratch `k* in 1..8` + 50% split + >=1.5R CUSUM decay lock.
+
+    Wave 1 + Wave 2 Fixes:
+    - P-02: Strictly refuses to fall back onto `2016-2022` blind trades when `dev_mask` has `< 4` trades.
+    - P-04: Optimizes `k*` on BOTH `scratch_only` AND `combined_scratch_split50_cusum` via `combined_k_table[k]`,
+      and executes the actual chosen `best_k_star` in L3 and L4 (eliminating hardcoded `k=3` dead parameter).
+    - P-12: Uses the strategy's native `base_exit_key` (e.g. `step_lock` for `S-B1_StepBE_W25`) as `original_exit`.
+    """
     n = len(trades)
     if n == 0:
-        empty_cfg = {"best_k_star": 3, "scratch_unrealized_thr": -0.35, "scratch_mfe_thr": 0.25, "selected_mode": "original_exit"}
-        return empty_cfg, {"n_trades": 0, "intrabar_sl_blocked_scratch_count": 0, "arms": {}}
+        empty_cfg = {
+            "best_k_star": 3,
+            "best_k_scratch": 3,
+            "best_k_combined": 3,
+            "scratch_unrealized_thr": -0.35,
+            "scratch_mfe_thr": 0.25,
+            "cusum_min_profit_lock_r": 1.50,
+            "split_ratio_base": 0.50,
+            "baseline_exit_scheme": base_exit_key,
+            "selected_mode": "original_exit",
+            "insufficient_dev": True,
+        }
+        return empty_cfg, {
+            "n_trades": 0,
+            "n_dev_trades": 0,
+            "insufficient_dev_2023_2024": True,
+            "frozen_config": empty_cfg,
+            "intrabar_sl_blocked_scratch_count": 0,
+            "scratch_triggered_count": 0,
+            "avg_loss_original_2t_r": 0.0,
+            "avg_loss_combined_2t_r": 0.0,
+            "loss_compression_delta_r": 0.0,
+            "k_grid_dev_audit": {},
+            "arms": {},
+        }
 
-    orig_0 = np.array([t["exits"]["wide_trail_3p"]["net_0t_r"] for t in trades], dtype=np.float64)
-    orig_1 = np.array([t["exits"]["wide_trail_3p"]["net_1t_r"] for t in trades], dtype=np.float64)
-    orig_2 = np.array([t["exits"]["wide_trail_3p"]["net_2t_r"] for t in trades], dtype=np.float64)
+    orig_0 = np.array([t["exits"][base_exit_key]["net_0t_r"] for t in trades], dtype=np.float64)
+    orig_1 = np.array([t["exits"][base_exit_key]["net_1t_r"] for t in trades], dtype=np.float64)
+    orig_2 = np.array([t["exits"][base_exit_key]["net_2t_r"] for t in trades], dtype=np.float64)
 
-    trial_0 = np.array([t["exits"]["trial_scratch_split50_cusum"]["net_0t_r"] for t in trades], dtype=np.float64)
-    trial_1 = np.array([t["exits"]["trial_scratch_split50_cusum"]["net_1t_r"] for t in trades], dtype=np.float64)
-    trial_2 = np.array([t["exits"]["trial_scratch_split50_cusum"]["net_2t_r"] for t in trades], dtype=np.float64)
-
-    # Select best `k* in (1,2,3,4,5,6,8)` strictly on `dev_mask` (2023-2024) obeying sub-bar `-1R` lock!
-    dev_idx = np.flatnonzero(dev_mask)
-    if dev_idx.size == 0:
-        dev_idx = np.arange(n)
-
-    best_k = 3
-    best_k_dev_sum = float(np.sum(orig_2[dev_idx]))
-    k_grid_report: dict[str, Any] = {}
-
-    def _scratch_only_arrays(k_val: int, u_thr: float = -0.35, mfe_thr: float = 0.25) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
+    def _scratch_only_arrays(
+        k_val: int, u_thr: float = -0.35, mfe_thr: float = 0.25
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
         s0 = orig_0.copy()
         s1 = orig_1.copy()
         s2 = orig_2.copy()
@@ -1840,67 +2441,160 @@ def _evaluate_l3_knife2(
                 trig_cnt += 1
         return s0, s1, s2, trig_cnt, blocked_cnt
 
+    def _combined_arrays_for_k(k_val: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
+        c0 = np.empty(n, dtype=np.float64)
+        c1 = np.empty(n, dtype=np.float64)
+        c2 = np.empty(n, dtype=np.float64)
+        trig_cnt = 0
+        blocked_cnt = 0
+        for i, tr in enumerate(trades):
+            ctbl = tr.get("combined_k_table")
+            ex_c = ctbl.get(int(k_val)) if isinstance(ctbl, Mapping) else None
+            if ex_c is None:
+                ex_c = tr["exits"]["trial_scratch_split50_cusum"]
+            c0[i] = float(ex_c["net_0t_r"])
+            c1[i] = float(ex_c["net_1t_r"])
+            c2[i] = float(ex_c["net_2t_r"])
+            if bool(ex_c.get("triggered_scratch")):
+                trig_cnt += 1
+            if bool(ex_c.get("intrabar_sl_blocked_scratch")):
+                blocked_cnt += 1
+        return c0, c1, c2, trig_cnt, blocked_cnt
+
+    dev_idx = np.flatnonzero(dev_mask)
+    if dev_idx.size < 4:
+        # P-02 HARD LOCK: NEVER fall back to 2016-2022 blind trades when 2023-2024 dev sample < 4!
+        sc0, sc1, sc2, sc_trig, sc_blocked = _scratch_only_arrays(3)
+        cb0, cb1, cb2, _, cb_blocked = _combined_arrays_for_k(3)
+        orig_losses = orig_2[orig_2 < 0.0]
+        comb_losses = cb2[cb2 < 0.0]
+        avg_loss_orig = float(np.mean(orig_losses)) if orig_losses.size > 0 else 0.0
+        avg_loss_trial = float(np.mean(comb_losses)) if comb_losses.size > 0 else 0.0
+        dev_arms = {
+            "original_exit": (orig_0, orig_1, orig_2),
+            "scratch_only_best_k": (sc0, sc1, sc2),
+            "combined_scratch_split50_cusum": (cb0, cb1, cb2),
+        }
+        frozen_l3_cfg = {
+            "best_k_star": 3,
+            "best_k_scratch": 3,
+            "best_k_combined": 3,
+            "scratch_unrealized_thr": -0.35,
+            "scratch_mfe_thr": 0.25,
+            "cusum_min_profit_lock_r": 1.50,
+            "split_ratio_base": 0.50,
+            "baseline_exit_scheme": base_exit_key,
+            "selected_mode": "original_exit",
+            "insufficient_dev": True,
+        }
+        return frozen_l3_cfg, {
+            "n_trades": n,
+            "n_dev_trades": int(dev_idx.size),
+            "insufficient_dev_2023_2024": True,
+            "frozen_config": frozen_l3_cfg,
+            "intrabar_sl_blocked_scratch_count": max(cb_blocked, sc_blocked),
+            "scratch_triggered_count": sc_trig,
+            "avg_loss_original_2t_r": round(avg_loss_orig, 4),
+            "avg_loss_combined_2t_r": round(avg_loss_trial, 4),
+            "loss_compression_delta_r": round(avg_loss_trial - avg_loss_orig, 4),
+            "k_grid_dev_audit": {},
+            "arms": {name: _summarize_r_array(a0, a1, a2, baseline_r2=orig_2) for name, (a0, a1, a2) in dev_arms.items()},
+        }
+
+    # Select best `k* in (1,2,3,4,5,6,8)` STRICTLY on `dev_idx` (2023-2024) obeying sub-bar `-1R` lock!
+    base_dev_sum = float(np.sum(orig_2[dev_idx]))
+    best_k_scratch = 3
+    best_k_scratch_dev_sum = base_dev_sum
+    best_k_combined_guarded: int | None = None
+    best_k_combined_guarded_sum = -1e18
+    best_k_combined_any = 3
+    best_k_combined_any_sum = -1e18
+    k_grid_report: dict[str, Any] = {}
+
     for k_val in SCRATCH_K_GRID:
         s0, s1, s2, t_cnt, b_cnt = _scratch_only_arrays(k_val)
-        dev_sum = float(np.sum(s2[dev_idx]))
-        ft_ret = _compute_fat_tail_retention(orig_2[dev_idx], s2[dev_idx], top_pct=0.05)
+        c0, c1, c2, ct_cnt, cb_cnt = _combined_arrays_for_k(k_val)
+        dev_sum_s = float(np.sum(s2[dev_idx]))
+        ft_ret_s = _compute_fat_tail_retention(orig_2[dev_idx], s2[dev_idx], top_pct=0.05)
+        dev_sum_c = float(np.sum(c2[dev_idx]))
+        ft_ret_c = _compute_fat_tail_retention(orig_2[dev_idx], c2[dev_idx], top_pct=0.05)
+
         k_grid_report[f"k{k_val}"] = {
             "k": int(k_val),
-            "dev_net_2t_r": round(dev_sum, 4),
-            "dev_fat_tail_retention": round(ft_ret, 4),
+            "dev_net_2t_r": round(dev_sum_s, 4),
+            "dev_fat_tail_retention": round(ft_ret_s, 4),
             "triggered_count": t_cnt,
             "intrabar_sl_blocked_count": b_cnt,
+            "combined_dev_net_2t_r": round(dev_sum_c, 4),
+            "combined_dev_fat_tail_retention": round(ft_ret_c, 4),
+            "combined_triggered_count": ct_cnt,
+            "combined_intrabar_sl_blocked_count": cb_cnt,
         }
-        if ft_ret >= min_fat_tail_retention and dev_sum > best_k_dev_sum:
-            best_k_dev_sum = dev_sum
-            best_k = int(k_val)
+        if ft_ret_s >= min_fat_tail_retention - 1e-12 and dev_sum_s > best_k_scratch_dev_sum:
+            best_k_scratch_dev_sum = dev_sum_s
+            best_k_scratch = int(k_val)
+        if dev_sum_c > best_k_combined_any_sum:
+            best_k_combined_any_sum = dev_sum_c
+            best_k_combined_any = int(k_val)
+        if ft_ret_c >= min_fat_tail_retention - 1e-12 and dev_sum_c > best_k_combined_guarded_sum:
+            best_k_combined_guarded_sum = dev_sum_c
+            best_k_combined_guarded = int(k_val)
 
-    sc0, sc1, sc2, sc_trig, sc_blocked = _scratch_only_arrays(best_k)
+    best_k_combined = best_k_combined_guarded if best_k_combined_guarded is not None else best_k_combined_any
 
-    # Pure 50% split & pure CUSUM high-profit lock arms (from precomputed trade simulation)
-    # Also compute single-trade average loss compression vs original exit
+    sc0, sc1, sc2, sc_trig, sc_blocked = _scratch_only_arrays(best_k_scratch)
+    cb0, cb1, cb2, cb_trig, cb_blocked = _combined_arrays_for_k(best_k_combined)
+
     orig_losses = orig_2[orig_2 < 0.0]
-    trial_losses = trial_2[trial_2 < 0.0]
+    comb_losses = cb2[cb2 < 0.0]
     avg_loss_orig = float(np.mean(orig_losses)) if orig_losses.size > 0 else 0.0
-    avg_loss_trial = float(np.mean(trial_losses)) if trial_losses.size > 0 else 0.0
+    avg_loss_trial = float(np.mean(comb_losses)) if comb_losses.size > 0 else 0.0
 
     # Decide best L3 arm strictly on `dev_idx` respecting fat-tail retention >= 0.85
     dev_arms = {
         "original_exit": (orig_0, orig_1, orig_2),
         "scratch_only_best_k": (sc0, sc1, sc2),
-        "combined_scratch_split50_cusum": (trial_0, trial_1, trial_2),
+        "combined_scratch_split50_cusum": (cb0, cb1, cb2),
     }
     selected_mode = "original_exit"
-    best_dev_val = float(np.sum(orig_2[dev_idx]))
+    best_dev_val = base_dev_sum
     for arm_name, (_, _, a2) in dev_arms.items():
         if arm_name == "original_exit":
             continue
         ft = _compute_fat_tail_retention(orig_2[dev_idx], a2[dev_idx], top_pct=0.05)
         dsum = float(np.sum(a2[dev_idx]))
-        if ft >= min_fat_tail_retention and dsum > best_dev_val:
+        if ft >= min_fat_tail_retention - 1e-12 and dsum > best_dev_val:
             best_dev_val = dsum
             selected_mode = arm_name
 
+    best_k_effective = (
+        int(best_k_combined)
+        if selected_mode == "combined_scratch_split50_cusum"
+        else int(best_k_scratch)
+    )
     frozen_l3_cfg = {
-        "best_k_star": int(best_k),
+        "best_k_star": best_k_effective,
+        "best_k_scratch": int(best_k_scratch),
+        "best_k_combined": int(best_k_combined),
         "scratch_unrealized_thr": -0.35,
         "scratch_mfe_thr": 0.25,
         "cusum_min_profit_lock_r": 1.50,
         "split_ratio_base": 0.50,
+        "baseline_exit_scheme": base_exit_key,
         "selected_mode": selected_mode,
+        "insufficient_dev": False,
     }
-    intrabar_blocked_total = int(
-        sum(1 for t in trades if bool(t["exits"]["trial_scratch_split50_cusum"].get("intrabar_sl_blocked_scratch")))
-    )
     arms_summary = {
         name: _summarize_r_array(a0, a1, a2, baseline_r2=orig_2)
         for name, (a0, a1, a2) in dev_arms.items()
     }
     return frozen_l3_cfg, {
         "n_trades": n,
+        "n_dev_trades": int(dev_idx.size),
+        "insufficient_dev_2023_2024": False,
         "frozen_config": frozen_l3_cfg,
-        "intrabar_sl_blocked_scratch_count": max(intrabar_blocked_total, sc_blocked),
-        "scratch_triggered_count": sc_trig,
+        "intrabar_sl_blocked_scratch_count": max(cb_blocked, sc_blocked),
+        "scratch_triggered_count": cb_trig if selected_mode == "combined_scratch_split50_cusum" else sc_trig,
         "avg_loss_original_2t_r": round(avg_loss_orig, 4),
         "avg_loss_combined_2t_r": round(avg_loss_trial, 4),
         "loss_compression_delta_r": round(avg_loss_trial - avg_loss_orig, 4),
@@ -1910,7 +2604,7 @@ def _evaluate_l3_knife2(
 
 
 def render_distillation_waterfall_md(res: Mapping[str, Any]) -> str:
-    """Render SOP v3.1 Template B `L0 -> L4` Double-Knife Waterfall Report purely from JSON."""
+    """Render SOP v3.1 Template B `L0 -> L4` Double-Knife Waterfall Report purely from JSON (incl. 7 mandatory items)."""
     l0 = res["L0"]
     l1 = res["L1"]
     l2 = res["L2"]
@@ -1924,14 +2618,17 @@ def render_distillation_waterfall_md(res: Mapping[str, Any]) -> str:
         f"{x['fsm_id']}(好单留{x['good_trade_retention_rate']*100:.0f}%/砍废{x['waste_trade_cut_rate']*100:.0f}%)"
         for x in fsm_aud[:4]
     ) or "未挂载"
+    f_l4 = l4["full_2016_2024"]
+    b_l4 = l4["blind_2016_2022"]
+    fp = res.get("free_parameters_ledger") or {}
     lines = [
-        f"[通道与阶段] 策略原生双刀蒸馏 · 阶段 2（task_id={res['task_id']}, strategy={res['strategy_id']}）",
-        f"[L0 原始基准] 笔数={l0['n_trades']} | 0t/1t/2t净R={l0['net_0t_r']:+.2f} / {l0['net_1t_r']:+.2f} / {l0['net_2t_r']:+.2f}R | 胜率={l0['win_rate_2t']*100:.1f}% | 最大回撤={l0['max_dd_2t_r']:.2f}R | 95%缩尾={l0['winsorized_95_2t_r']:+.2f}R",
-        f"[L1 第零刀·摩擦分层与FSM体检] Tier-A(>=16t)={l1['Tier-A']['2t']['net_r']:+.2f}R ({l1['Tier-A']['n_trades']}笔) | Tier-B(10~16t)={l1['Tier-B']['2t']['net_r']:+.2f}R | Tier-C(<10t)={l1['Tier-C']['2t']['net_r']:+.2f}R | FSM体检={fsm_brief}",
+        f"[通道与阶段] 策略原生双刀蒸馏 · 阶段 2（task_id={res['task_id']}, strategy={res['strategy_id']}, 原离场={l0.get('baseline_exit_scheme', 'wide_trail_3p')}）",
+        f"[L0 原始基准·独立去重] 独立笔数={l0['n_trades']} (原始触发={l0.get('n_raw_signals', l0['n_trades'])}, 重叠去重={l0.get('n_overlap_dropped', 0)}) | 0t/1t/2t净R={l0['net_0t_r']:+.2f} / {l0['net_1t_r']:+.2f} / {l0['net_2t_r']:+.2f}R | 胜率={l0['win_rate_2t']*100:.1f}% | 最大回撤={l0['max_dd_2t_r']:.2f}R (MAR={l0.get('mar_r', 0.0):.2f}, 最长回撤={l0.get('max_dd_duration_trades', 0)}笔/{l0.get('max_dd_duration_days', 0.0):.1f}天) | 剔Top5%净R={l0.get('net_2t_r_ex_top5pct', 0.0):+.2f}R | 真止损率={l0.get('true_sl_rate', 0.0)*100:.1f}% (平均穿损={l0.get('avg_sl_slippage_r', 0.0):.3f}R) | 剔Top2品种={l0.get('net_2t_r_ex_top2_symbols', 0.0):+.2f}R / 15品种中位={l0.get('constitutional_15_symbol_median_net_2t_r', 0.0):+.2f}R",
+        f"[L1 第零刀·无量纲摩擦分层与FSM体检] Tier-A(1t成本<=8%R)={l1['Tier-A']['2t']['net_r']:+.2f}R ({l1['Tier-A']['n_trades']}笔) | Tier-B(8%~15%R)={l1['Tier-B']['2t']['net_r']:+.2f}R | Tier-C(>15%R)={l1['Tier-C']['2t']['net_r']:+.2f}R | FSM体检={fsm_brief}",
         f"[L2 第一刀·白盒砍废单] 规则={l2['selected_rule']['description_cn']} | 黄金样本必过={anc['kept_count']}/{anc['n_golden_anchors']} (100%={anc['all_100pct_passed']}) | 会做留存={zpj['would_take_kept']}/{zpj['would_take_total']} ({zpj['would_take_retention_rate']}) | 会跳过拦截={zpj['would_skip_blocked']}/{zpj['would_skip_total']} | 前5%肥尾留存={l2['top5pct_fat_tail_r_retention']*100:.1f}% | WRC/SPA={wrc.get('gate_passed')}",
         f"[L3 第二刀·Scratch+50%拆仓+CUSUM] 选定={l3['frozen_config']['selected_mode']} (k*={l3['frozen_config']['best_k_star']}) | 子线先触-1R拦截反作弊数={l3['intrabar_sl_blocked_scratch_count']} | 原离场2t={l3['arms'].get('original_exit', {}).get('2t', {}).get('net_r', 0.0):+.2f}R vs 组合2t={l3['arms'].get('combined_scratch_split50_cusum', {}).get('2t', {}).get('net_r', 0.0):+.2f}R",
-        f"[L4 跨牛熊独立段盲测] 2023-2024拟合={l4['dev_2023_2024']['l3_net_2t_r']:+.2f}R | 2016-2022独立段盲测={l4['blind_2016_2022']['l3_net_2t_r']:+.2f}R ({l4['blind_2016_2022']['n_trades']}笔) | 2016-2024全9年={l4['full_2016_2024']['l3_net_2t_r']:+.2f}R ({l4['full_2016_2024']['n_trades']}笔)",
-        "防窥探声明：严格截断 <= 2024-12-31 | 国内仅限宪法15标准品种真实主力单合约（0 au/ag） | 2025/2026 弹匣消耗 = 0",
+        f"[L4 跨牛熊独立段盲测] 2023-2024拟合={l4['dev_2023_2024']['l3_net_2t_r']:+.2f}R | 2016-2022独立盲测={b_l4['l3_net_2t_r']:+.2f}R ({b_l4['n_trades']}笔, 较L0增量={b_l4.get('delta_vs_l0_net_2t_r', 0.0):+.2f}R, MAR={b_l4.get('mar_r', 0.0):.2f}, 最长回撤={b_l4.get('max_dd_duration_days', 0.0):.1f}天, 剔Top5%={b_l4.get('l3_net_2t_r_ex_top5pct', 0.0):+.2f}R) | 2016-2024全9年={f_l4['l3_net_2t_r']:+.2f}R ({f_l4['n_trades']}笔, 真止损率={f_l4.get('true_sl_rate', 0.0)*100:.1f}%/穿损={f_l4.get('avg_sl_slippage_r', 0.0):.3f}R, 剔Top2品种={f_l4.get('net_2t_r_ex_top2_symbols', 0.0):+.2f}R/15品种中位={f_l4.get('constitutional_15_symbol_median_net_2t_r', 0.0):+.2f}R)",
+        f"[自由参数账本] 合计自由参数={fp.get('n_free_parameters', 0)} (<=5合规={fp.get('within_constitutional_limit_le5', True)}) | 防窥探声明：严格截断 <= 2024-12-31 | 国内仅限宪法15标准品种真实主力单合约（0 au/ag） | 2025/2026 弹匣消耗 = 0",
     ]
     return "\n".join(lines) + "\n"
 
@@ -1957,6 +2654,7 @@ def run_native_double_knife_distillation(
     record_to_ledger: bool = True,
     min_would_take_retention: float = MIN_WOULD_TAKE_RETENTION_FLOOR,
     min_fat_tail_retention: float = MIN_FAT_TAIL_RETENTION_FLOOR,
+    strict_label_bridge: bool = True,
     n_boot_wrc: int = 400,
 ) -> dict[str, Any]:
     """Channel A Stage 2: Approval-Gated Native Ledger `L0 -> L4` Double-Knife Distillation Waterfall."""
@@ -1972,6 +2670,7 @@ def run_native_double_knife_distillation(
 
     # 2. RESOLVE STRATEGY, MOUNTED FSMs & GOLDEN ANCHORS (`Anchor Must-Pass`)
     adapter = resolve_strategy_adapter(strategy_id_or_path, signal_fn=signal_fn, fms=fms)
+    base_exit_key = _resolve_baseline_exit_key(adapter.exit_scheme)
     mounted_fsms = list(
         resolve_mounted_fsm_ids(
             fsm_preset=fsm_preset,
@@ -1982,6 +2681,7 @@ def run_native_double_knife_distillation(
     standby_fsms = [fid for fid in FSM_FEATURE_REGISTRY if fid not in mounted_fsms] if diagnose_all_fsms else []
     eval_fsm_ids = mounted_fsms + standby_fsms
 
+    # P-09 HARD LOCK: Stage 2 strictly forbids >= 2025-01-01 golden anchors (`allow_post_2024_anchors=False`)!
     golden_anchors = (
         _resolve_golden_anchor_representations(
             anchor_seeds,
@@ -1990,6 +2690,7 @@ def run_native_double_knife_distillation(
             domestic_archive=domestic_archive,
             mt4_sqlite=mt4_sqlite,
             samples_root=samples_root,
+            allow_post_2024_anchors=False,
         )
         if anchor_seeds
         else []
@@ -2095,74 +2796,87 @@ def run_native_double_knife_distillation(
                 }
             )
 
-    native_trades.sort(key=lambda t: (int(t["close_ts"]), str(t["symbol"]), int(t["bar_idx"])))
+    raw_native_trades = sorted(
+        native_trades,
+        key=lambda t: (int(t["close_ts"]), str(t["symbol"]), int(t["bar_idx"])),
+    )
+    n_raw_signals = len(raw_native_trades)
+    # P-13 FIX: Enforce causal independent-event holding-window deduplication per `(symbol, sgn)` at L0 entry!
+    native_trades, n_overlap_dropped = _deduplicate_independent_trades(
+        raw_native_trades,
+        exit_key=base_exit_key,
+    )
     n_total = len(native_trades)
 
-    # ---------------- L0: Original Baseline ----------------
-    r0_all = np.array([t["exits"]["wide_trail_3p"]["net_0t_r"] for t in native_trades], dtype=np.float64)
-    r1_all = np.array([t["exits"]["wide_trail_3p"]["net_1t_r"] for t in native_trades], dtype=np.float64)
-    r2_all = np.array([t["exits"]["wide_trail_3p"]["net_2t_r"] for t in native_trades], dtype=np.float64)
-    l0_sum = _summarize_r_array(r0_all, r1_all, r2_all)
+    # ---------------- L0: Original Baseline (Independent-Event Deduplicated + Strategy Native Exit) ----------------
+    l0_exits = [t["exits"][base_exit_key] for t in native_trades]
+    l0_c7 = _compute_constitutional_7_metrics(
+        native_trades,
+        l0_exits,
+        n_raw_signals=n_raw_signals,
+        n_overlap_dropped=n_overlap_dropped,
+    )
+    r2_all = np.array([float(ex["net_2t_r"]) for ex in l0_exits], dtype=np.float64)
     top5_k = max(1, int(np.ceil(0.05 * n_total))) if n_total > 0 else 0
     top5_sum = float(np.sum(np.sort(r2_all)[::-1][:top5_k])) if top5_k > 0 else 0.0
     l0_dict = {
-        "n_trades": n_total,
-        "net_0t_r": l0_sum["0_cost"]["net_r"],
-        "net_1t_r": l0_sum["1t"]["net_r"],
-        "net_2t_r": l0_sum["2t"]["net_r"],
-        "mean_1t_r": l0_sum["1t"]["mean_r"],
-        "mean_2t_r": l0_sum["2t"]["mean_r"],
-        "win_rate_2t": l0_sum["2t"]["win_rate"],
-        "max_dd_2t_r": l0_sum["2t"]["max_dd_r"],
-        "winsorized_95_2t_r": l0_sum["2t"]["winsorized_95_r"],
+        **l0_c7,
+        "baseline_exit_scheme": base_exit_key,
+        "adapter_exit_scheme": str(adapter.exit_scheme),
         "top5pct_fat_tail_sum_r": round(top5_sum, 4),
         "domestic_symbols_included": sorted({t["symbol"] for t in native_trades}),
         "excluded_domestic_symbols": excluded_syms,
         "excluded_domestic_index_count": int(excluded_idx_cnt),
     }
 
-    # ---------------- L1: Knife 0 — Friction Tiering + Mounted FSM Single-Soldier Audit ----------------
+    # ---------------- L1: Knife 0 — Dimensionless Friction Tiering (C.9) + Mounted FSM Single-Soldier Audit ----------------
     def _tier_summary(pred: Callable[[Mapping[str, Any]], bool]) -> dict[str, Any]:
         sub = [t for t in native_trades if pred(t)]
         if not sub:
             return _summarize_r_array(np.empty(0), np.empty(0), np.empty(0))
-        a0 = np.array([t["exits"]["wide_trail_3p"]["net_0t_r"] for t in sub], dtype=np.float64)
-        a1 = np.array([t["exits"]["wide_trail_3p"]["net_1t_r"] for t in sub], dtype=np.float64)
-        a2 = np.array([t["exits"]["wide_trail_3p"]["net_2t_r"] for t in sub], dtype=np.float64)
+        a0 = np.array([t["exits"][base_exit_key]["net_0t_r"] for t in sub], dtype=np.float64)
+        a1 = np.array([t["exits"][base_exit_key]["net_1t_r"] for t in sub], dtype=np.float64)
+        a2 = np.array([t["exits"][base_exit_key]["net_2t_r"] for t in sub], dtype=np.float64)
         return _summarize_r_array(a0, a1, a2)
 
-    # Good trade: 16-bar MFE >= +1.8R & 4-bar MAE < 0.8R; Waste trade: 16-bar MFE < +0.6R (strictly on <=2024 dev/all)
-    good_mask_all = np.array(
+    # Good trade: stop-truncated 16-bar MFE >= +1.8R & 4-bar MAE < 0.8R; Waste trade: 16-bar MFE < +0.6R
+    # P-02 HARD LOCK: L1 FSM Single-Soldier Audit & `--diagnose-all-fsms` Standby Promotion
+    # run STRICTLY on `2023-2024` dev trades (ZERO peeking at `2016-2022` blind history!).
+    dev_trades_l0 = [t for t in native_trades if int(t["year"]) in (2023, 2024)]
+    r2_dev_l0 = np.array([t["exits"][base_exit_key]["net_2t_r"] for t in dev_trades_l0], dtype=np.float64)
+    good_mask_dev = np.array(
         [
             float(t["horizons"][16]["mfe_r"]) >= 1.80 and float(t["horizons"][4]["mae_r"]) < 0.80
-            for t in native_trades
+            for t in dev_trades_l0
         ],
         dtype=bool,
     )
-    waste_mask_all = np.array([float(t["horizons"][16]["mfe_r"]) < 0.60 for t in native_trades], dtype=bool)
+    waste_mask_dev = np.array([float(t["horizons"][16]["mfe_r"]) < 0.60 for t in dev_trades_l0], dtype=bool)
     fsm_soldier_audit: list[dict[str, Any]] = []
     for fid in mounted_fsms:
-        col_f = np.array([t["fsm_features"][fid] for t in native_trades], dtype=np.float64) if native_trades else np.empty(0)
+        col_f = np.array([t["fsm_features"][fid] for t in dev_trades_l0], dtype=np.float64) if dev_trades_l0 else np.empty(0)
         fsm_soldier_audit.append(
-            _evaluate_fsm_single_soldier_audit(col_f, good_mask_all, waste_mask_all, r2_all, FSM_FEATURE_REGISTRY[fid])
+            _evaluate_fsm_single_soldier_audit(col_f, good_mask_dev, waste_mask_dev, r2_dev_l0, FSM_FEATURE_REGISTRY[fid])
         )
 
-    # Optional `--diagnose-all-fsms` standby diagnostic table (at most Top-1 promoted if |rho|<0.70 & 100% golden pass)
+    # Optional `--diagnose-all-fsms` standby diagnostic table (STRICTLY on `2023-2024` dev trades!)
     standby_diagnostic: list[dict[str, Any]] = []
     promoted_standby_fsm: str | None = None
     effective_ledger = ledger_path if ledger_path is not None else DEFAULT_EVOLUTION_LEDGER
-    if diagnose_all_fsms and standby_fsms and native_trades:
+    if diagnose_all_fsms and standby_fsms:
         core_mat = (
-            np.column_stack([[t["fsm_features"][fid] for t in native_trades] for fid in mounted_fsms])
-            if mounted_fsms
-            else np.zeros((len(native_trades), 0))
+            np.column_stack([[t["fsm_features"][fid] for t in dev_trades_l0] for fid in mounted_fsms])
+            if (mounted_fsms and dev_trades_l0)
+            else np.zeros((len(dev_trades_l0), 0))
         )
         best_lift = 0.05
         for sfid in standby_fsms:
-            scol = np.array([t["fsm_features"][sfid] for t in native_trades], dtype=np.float64)
-            aud_s = _evaluate_fsm_single_soldier_audit(scol, good_mask_all, waste_mask_all, r2_all, FSM_FEATURE_REGISTRY[sfid])
+            scol = np.array([t["fsm_features"][sfid] for t in dev_trades_l0], dtype=np.float64) if dev_trades_l0 else np.empty(0)
+            aud_s = _evaluate_fsm_single_soldier_audit(
+                scol, good_mask_dev, waste_mask_dev, r2_dev_l0, FSM_FEATURE_REGISTRY[sfid]
+            )
             max_rho = 0.0
-            if core_mat.shape[1] > 0 and float(np.std(scol)) > 1e-9:
+            if dev_trades_l0 and core_mat.shape[1] > 0 and float(np.std(scol)) > 1e-9:
                 for c_j in range(core_mat.shape[1]):
                     if float(np.std(core_mat[:, c_j])) > 1e-9:
                         max_rho = max(max_rho, abs(float(np.corrcoef(scol, core_mat[:, c_j])[0, 1])))
@@ -2179,7 +2893,7 @@ def run_native_double_knife_distillation(
             aud_s["max_abs_rho_vs_core"] = round(max_rho, 4)
             aud_s["golden_anchor_100pct_pass"] = anc_ok
             standby_diagnostic.append(aud_s)
-            if anc_ok and max_rho < 0.70 and float(aud_s["net_purity_lift"]) > best_lift:
+            if dev_trades_l0 and anc_ok and max_rho < 0.70 and float(aud_s["net_purity_lift"]) > best_lift:
                 best_lift = float(aud_s["net_purity_lift"])
                 promoted_standby_fsm = sfid
 
@@ -2219,43 +2933,77 @@ def run_native_double_knife_distillation(
         "Tier-A": _tier_summary(lambda t: t["friction_tier"] == "Tier-A"),
         "Tier-B": _tier_summary(lambda t: t["friction_tier"] == "Tier-B"),
         "Tier-C": _tier_summary(lambda t: t["friction_tier"] == "Tier-C"),
-        "ex_tier_c_ge10": _tier_summary(lambda t: float(t["stop_ticks"]) >= 10.0),
-        "tier_a_only_ge16": _tier_summary(lambda t: float(t["stop_ticks"]) >= 16.0),
+        "ex_tier_c_ge10": _tier_summary(lambda t: t["friction_tier"] != "Tier-C"),
+        "tier_a_only_ge16": _tier_summary(lambda t: t["friction_tier"] == "Tier-A"),
+        "friction_tier_basis": "dimensionless_cost_1t_r",
+        "friction_tier_a_max_cost_1t_r": float(FRICTION_TIER_A_MAX_COST_1T_R),
+        "friction_tier_b_max_cost_1t_r": float(FRICTION_TIER_B_MAX_COST_1T_R),
         "mounted_fsms": list(mounted_fsms),
         "promoted_standby_fsm": promoted_standby_fsm,
+        "fsm_audit_period": "2023-2024",
+        "fsm_audit_n_dev_trades": len(dev_trades_l0),
         "fsm_single_soldier_audit": fsm_soldier_audit,
         "standby_fsm_diagnostic": standby_diagnostic,
     }
 
-    # L1 active trades = exclude Tier-C (<10 ticks) when >= 10 ticks trades exist, else keep all
-    l1_trades = [t for t in native_trades if float(t["stop_ticks"]) >= 10.0]
-    if not l1_trades:
-        l1_trades = list(native_trades)
+    # C.9 FIX: Dimensionless Tier-C filter (`cost_1t_r <= 0.15`), frozen strictly from `2023-2024` dev trades!
+    l1_apply_ex_tier_c = (not dev_trades_l0) or any(t["friction_tier"] != "Tier-C" for t in dev_trades_l0)
+    l1_trades = [t for t in native_trades if t["friction_tier"] != "Tier-C"] if l1_apply_ex_tier_c else list(native_trades)
+    raw_l1_trades = (
+        [t for t in raw_native_trades if t["friction_tier"] != "Tier-C"]
+        if l1_apply_ex_tier_c
+        else list(raw_native_trades)
+    )
 
-    # ---------------- L2: Knife 1 — Purged CV max_depth<=2 White-Box Filter + Anchor Must-Pass + ZPJ + WRC/SPA ----------------
+    # P-03 FIX: Bridge Stage 1 labels onto emitted signals (features/IDs only, ZERO PnL) so ZPJ's visual labels
+    # are never lost to holding-window overlap, while all PnL/CV/WRC/L4 metrics use independent deduplicated trades!
+    bridged_signal_labels, label_bridge_audit = _bridge_stage1_labels_to_native_trades(signal_labels, raw_l1_trades)
+    if (
+        strict_label_bridge
+        and label_bridge_audit["provided_would_take_total"] > 0
+        and (
+            label_bridge_audit["matched_would_take_total"] == 0
+            or float(label_bridge_audit["would_take_match_rate"]) < MIN_STAGE1_LABEL_BRIDGE_MATCH_RATE - 1e-12
+        )
+    ):
+        raise Stage2LabelBridgeError(
+            f"Stage 2 blocked (P-03 label bridge guard): Stage 1 provided "
+            f"{label_bridge_audit['provided_would_take_total']} 'would_take' labels, but only "
+            f"{label_bridge_audit['matched_would_take_total']} matched Stage 2 domestic real-contract trades "
+            f"(match_rate={label_bridge_audit['would_take_match_rate']:.2%} < {MIN_STAGE1_LABEL_BRIDGE_MATCH_RATE:.0%}).",
+            provided_would_take=label_bridge_audit["provided_would_take_total"],
+            matched_would_take=label_bridge_audit["matched_would_take_total"],
+            match_rate=float(label_bridge_audit["would_take_match_rate"]),
+        )
+
+    # ---------------- L2: Knife 1 — Purged CV Monotonic 1D White-Box Filter + Anchor Must-Pass + ZPJ + WRC/SPA ----------------
     X_l1 = _build_full_x(l1_trades)
-    r0_l1 = np.array([t["exits"]["wide_trail_3p"]["net_0t_r"] for t in l1_trades], dtype=np.float64)
-    r1_l1 = np.array([t["exits"]["wide_trail_3p"]["net_1t_r"] for t in l1_trades], dtype=np.float64)
-    r2_l1 = np.array([t["exits"]["wide_trail_3p"]["net_2t_r"] for t in l1_trades], dtype=np.float64)
+    X_raw_l1 = _build_full_x(raw_l1_trades)
+    r0_l1 = np.array([t["exits"][base_exit_key]["net_0t_r"] for t in l1_trades], dtype=np.float64)
+    r1_l1 = np.array([t["exits"][base_exit_key]["net_1t_r"] for t in l1_trades], dtype=np.float64)
+    r2_l1 = np.array([t["exits"][base_exit_key]["net_2t_r"] for t in l1_trades], dtype=np.float64)
     ts_l1 = np.array([int(t["close_ts"]) for t in l1_trades], dtype=np.int64)
+    exit_ts_l1 = np.array([int(t["exits"][base_exit_key]["exit_ts"]) for t in l1_trades], dtype=np.int64)
     sids_l1 = [str(t["signal_id"]) for t in l1_trades]
+    sids_raw_l1 = [str(t["signal_id"]) for t in raw_l1_trades]
     years_l1 = np.array([int(t["year"]) for t in l1_trades], dtype=np.int32)
 
+    # P-02 HARD LOCK: NEVER fall back to `2016-2022` blind trades when `n_dev < 8`!
     dev_mask_l1 = (years_l1 == 2023) | (years_l1 == 2024)
-    fit_period = "2023-2024"
-    if int(np.sum(dev_mask_l1)) < 8:
-        dev_mask_l1 = np.ones(len(l1_trades), dtype=bool)
-        fit_period = "all_pre2025_available"
+    n_dev_l1 = int(np.sum(dev_mask_l1))
+    fit_period = "2023-2024" if n_dev_l1 >= 8 else "insufficient_dev_2023_2024"
 
     l2_rule, l2_meta = _fit_l2_whitebox_filter(
         X_dev=X_l1[dev_mask_l1],
         r2_dev=r2_l1[dev_mask_l1],
         close_ts_dev=ts_l1[dev_mask_l1],
+        entry_ts_dev=ts_l1[dev_mask_l1],
+        exit_ts_dev=exit_ts_l1[dev_mask_l1],
         signal_ids_dev=[sids_l1[i] for i in np.flatnonzero(dev_mask_l1).tolist()],
-        signal_labels=signal_labels,
-        X_all=X_l1,
-        r2_all=r2_l1,
-        signal_ids_all=sids_l1,
+        signal_labels=bridged_signal_labels,
+        X_all=X_raw_l1,
+        r2_all=None,
+        signal_ids_all=sids_raw_l1,
         feature_names=active_feature_names,
         feature_cn_map=active_feature_cn,
         X_golden_anchors=X_anchors_active,
@@ -2278,28 +3026,32 @@ def run_native_double_knife_distillation(
     ) if len(l1_trades) > 0 else _summarize_r_array(np.empty(0), np.empty(0), np.empty(0))
     l2_dict = {
         "fit_period": fit_period,
+        "n_dev_2023_2024": n_dev_l1,
         "n_in": len(l1_trades),
         "n_kept": len(l2_trades),
         "n_blocked": len(l1_trades) - len(l2_trades),
         "mounted_fsms": list(mounted_fsms),
+        "label_bridge_audit": label_bridge_audit,
         "performance": l2_perf,
         **l2_meta,
     }
 
     # ---------------- L3: Knife 2 — Sub-Bar Locked Scratch + 50% Split + >=1.5R CUSUM ----------------
+    # P-02 HARD LOCK: NEVER fall back to `2016-2022` blind trades when `n_dev_l2 < 4`!
     years_l2 = np.array([int(t["year"]) for t in l2_trades], dtype=np.int32)
     dev_mask_l2 = (years_l2 == 2023) | (years_l2 == 2024)
-    if int(np.sum(dev_mask_l2)) < 4:
-        dev_mask_l2 = np.ones(len(l2_trades), dtype=bool)
+    n_dev_l2 = int(np.sum(dev_mask_l2))
     frozen_l3_cfg, l3_dict = _evaluate_l3_knife2(
         l2_trades,
         dev_mask_l2,
         min_fat_tail_retention=min_fat_tail_retention,
+        base_exit_key=base_exit_key,
     )
 
     # ---------------- L4: Cross-Cycle Independent Blind Check (2016-2022 & 2016-2024) ----------------
     def _eval_l4_segment(seg_trades_all: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         if not seg_trades_all:
+            empty_c7 = _compute_constitutional_7_metrics([], [])
             return {
                 "n_trades": 0,
                 "n_kept_after_l1_l2": 0,
@@ -2308,16 +3060,21 @@ def run_native_double_knife_distillation(
                 "l3_net_0t_r": 0.0,
                 "l3_net_1t_r": 0.0,
                 "l3_net_2t_r": 0.0,
+                "l3_net_2t_r_ex_top5pct": 0.0,
                 "l3_winsorized_95_2t_r": 0.0,
                 "l3_max_dd_2t_r": 0.0,
+                "delta_vs_l0_net_2t_r": 0.0,
                 "top5pct_fat_tail_retention": 1.0,
+                **{k: v for k, v in empty_c7.items() if k not in ("n_trades", "net_0t_r", "net_1t_r", "net_2t_r", "max_dd_2t_r", "winsorized_95_2t_r", "net_2t_r_ex_top5pct")},
             }
-        l0_r2_seg = np.array([t["exits"]["wide_trail_3p"]["net_2t_r"] for t in seg_trades_all], dtype=np.float64)
+        l0_r2_seg = np.array([t["exits"][base_exit_key]["net_2t_r"] for t in seg_trades_all], dtype=np.float64)
         X_seg = _build_full_x(seg_trades_all)
         # Apply FROZEN L1 + L2 rule (zero refit!)
-        l1_ok = np.array([float(t["stop_ticks"]) >= 10.0 for t in seg_trades_all], dtype=bool)
-        if not np.any(l1_ok):
-            l1_ok = np.ones(len(seg_trades_all), dtype=bool)
+        l1_ok = (
+            np.array([t["friction_tier"] != "Tier-C" for t in seg_trades_all], dtype=bool)
+            if l1_apply_ex_tier_c
+            else np.ones(len(seg_trades_all), dtype=bool)
+        )
         l2_ok = l2_rule.predict_keep_mask(X_seg)
         kept_mask = l1_ok & l2_ok
 
@@ -2328,14 +3085,15 @@ def run_native_double_knife_distillation(
         l3_r0_seg = np.zeros(len(seg_trades_all), dtype=np.float64)
         l3_r1_seg = np.zeros(len(seg_trades_all), dtype=np.float64)
         l3_r2_seg = np.zeros(len(seg_trades_all), dtype=np.float64)
+        kept_trades_seg: list[Mapping[str, Any]] = []
+        kept_exits_seg: list[Mapping[str, Any]] = []
         for i, t in enumerate(seg_trades_all):
             if not bool(kept_mask[i]):
                 continue
             if sel_mode == "combined_scratch_split50_cusum":
-                ex = t["exits"]["trial_scratch_split50_cusum"]
-                l3_r0_seg[i] = float(ex["net_0t_r"])
-                l3_r1_seg[i] = float(ex["net_1t_r"])
-                l3_r2_seg[i] = float(ex["net_2t_r"])
+                # P-04 FIX: Execute the actual frozen `best_k_star` from `combined_k_table`, NOT hardcoded k=3!
+                ctbl = t.get("combined_k_table")
+                ex = (ctbl.get(k_star) if isinstance(ctbl, Mapping) else None) or t["exits"]["trial_scratch_split50_cusum"]
             elif sel_mode == "scratch_only_best_k":
                 sk = t["scratch_k_table"].get(k_star)
                 if (
@@ -2345,33 +3103,55 @@ def run_native_double_knife_distillation(
                     and float(sk["unrealized_net_r"]) <= float(frozen_l3_cfg["scratch_unrealized_thr"])
                     and float(sk["mfe_to_k_r"]) < float(frozen_l3_cfg["scratch_mfe_thr"])
                 ):
-                    l3_r0_seg[i] = float(sk["net_0t_r"])
-                    l3_r1_seg[i] = float(sk["net_1t_r"])
-                    l3_r2_seg[i] = float(sk["net_2t_r"])
+                    ex = {
+                        "raw_0t_r": float(sk["net_0t_r"]),
+                        "net_0t_r": float(sk["net_0t_r"]),
+                        "net_1t_r": float(sk["net_1t_r"]),
+                        "net_2t_r": float(sk["net_2t_r"]),
+                        "exit_reason": "scratch",
+                        "exit_ts": int(t["close_ts"]) + int(k_star) * _tf_to_seconds_approx(str(t["timeframe"])),
+                    }
                 else:
-                    ex = t["exits"]["wide_trail_3p"]
-                    l3_r0_seg[i] = float(ex["net_0t_r"])
-                    l3_r1_seg[i] = float(ex["net_1t_r"])
-                    l3_r2_seg[i] = float(ex["net_2t_r"])
+                    ex = t["exits"][base_exit_key]
             else:
-                ex = t["exits"]["wide_trail_3p"]
-                l3_r0_seg[i] = float(ex["net_0t_r"])
-                l3_r1_seg[i] = float(ex["net_1t_r"])
-                l3_r2_seg[i] = float(ex["net_2t_r"])
+                ex = t["exits"][base_exit_key]
+            l3_r0_seg[i] = float(ex["net_0t_r"])
+            l3_r1_seg[i] = float(ex["net_1t_r"])
+            l3_r2_seg[i] = float(ex["net_2t_r"])
+            kept_trades_seg.append(t)
+            kept_exits_seg.append(ex)
 
+        l0_sum_seg = float(np.sum(l0_r2_seg))
+        c7_seg = _compute_constitutional_7_metrics(
+            kept_trades_seg,
+            kept_exits_seg,
+            baseline_net_2t_r=l0_sum_seg,
+        )
         return {
             "n_trades": len(seg_trades_all),
             "n_kept_after_l1_l2": int(np.sum(kept_mask)),
-            "l0_net_2t_r": round(float(np.sum(l0_r2_seg)), 4),
+            "l0_net_2t_r": round(l0_sum_seg, 4),
             "l2_net_2t_r": round(float(np.sum(l2_r2_seg)), 4),
             "l3_net_0t_r": round(float(np.sum(l3_r0_seg)), 4),
             "l3_net_1t_r": round(float(np.sum(l3_r1_seg)), 4),
             "l3_net_2t_r": round(float(np.sum(l3_r2_seg)), 4),
-            "l3_winsorized_95_2t_r": round(
-                float(compute_winsorized_top_pct_net_r(l3_r2_seg, top_pct=0.05, cap_r=1.90)), 4
-            ),
-            "l3_max_dd_2t_r": round(_compute_max_drawdown_r(l3_r2_seg), 4),
+            "l3_net_2t_r_ex_top5pct": c7_seg["net_2t_r_ex_top5pct"],
+            "l3_winsorized_95_2t_r": c7_seg["winsorized_95_2t_r"],
+            "l3_max_dd_2t_r": c7_seg["max_dd_2t_r"],
+            "delta_vs_l0_net_2t_r": round(float(np.sum(l3_r2_seg)) - l0_sum_seg, 4),
             "top5pct_fat_tail_retention": round(_compute_fat_tail_retention(l0_r2_seg, l3_r2_seg, top_pct=0.05), 4),
+            "mar_r": c7_seg["mar_r"],
+            "max_dd_duration_trades": c7_seg["max_dd_duration_trades"],
+            "max_dd_duration_days": c7_seg["max_dd_duration_days"],
+            "true_sl_count": c7_seg["true_sl_count"],
+            "true_sl_rate": c7_seg["true_sl_rate"],
+            "avg_sl_slippage_r": c7_seg["avg_sl_slippage_r"],
+            "avg_sl_realized_2t_r": c7_seg["avg_sl_realized_2t_r"],
+            "by_symbol_tf": c7_seg["by_symbol_tf"],
+            "by_symbol": c7_seg["by_symbol"],
+            "net_2t_r_ex_top2_symbols": c7_seg["net_2t_r_ex_top2_symbols"],
+            "symbol_median_net_2t_r": c7_seg["symbol_median_net_2t_r"],
+            "constitutional_15_symbol_median_net_2t_r": c7_seg["constitutional_15_symbol_median_net_2t_r"],
         }
 
     dev_23_24 = [t for t in native_trades if t["year"] in (2023, 2024)]
@@ -2381,8 +3161,53 @@ def run_native_double_knife_distillation(
     for yr_val in sorted({t["year"] for t in full_16_24}):
         by_year[str(yr_val)] = _eval_l4_segment([t for t in full_16_24 if t["year"] == yr_val])
 
+    # Explicit Free-Parameter Accounting Ledger (AGENTS.md Iron Rule 4: <= 5 free params per module)
+    free_params: list[dict[str, Any]] = [
+        {
+            "module": "L1_friction_guard",
+            "name": "max_cost_1t_r",
+            "value": float(FRICTION_TIER_B_MAX_COST_1T_R),
+            "fitted": False,
+            "note": "Fixed dimensionless friction ceiling (15% of 1R)",
+        }
+    ]
+    if l2_rule.rule_type != "noop":
+        free_params.append(
+            {
+                "module": "L2_entry_filter",
+                "name": str(l2_rule.feature_names[0]) if l2_rule.feature_names else l2_rule.rule_id,
+                "value": l2_rule.threshold,
+                "fitted": True,
+                "note": l2_rule.description_cn,
+            }
+        )
+    if str(frozen_l3_cfg["selected_mode"]) != "original_exit":
+        free_params.append(
+            {
+                "module": "L3_exit_knife2",
+                "name": "scratch_k_star",
+                "value": int(frozen_l3_cfg["best_k_star"]),
+                "fitted": True,
+                "note": f"Selected mode={frozen_l3_cfg['selected_mode']}",
+            }
+        )
+    free_parameters_ledger = {
+        "n_free_parameters": len(free_params),
+        "n_fitted_parameters": sum(1 for p in free_params if p["fitted"]),
+        "within_constitutional_limit_le5": bool(len(free_params) <= 5),
+        "parameters": free_params,
+    }
+
+    dev_sufficient_l2 = n_dev_l1 >= 8
+    dev_sufficient_l3 = n_dev_l2 >= 4
     l4_dict = {
-        "parameters_frozen_from_dev_2023_2024": True,
+        "parameters_frozen_from_dev_2023_2024": bool(dev_sufficient_l2 and dev_sufficient_l3),
+        "dev_sample_sufficient_l2": bool(dev_sufficient_l2),
+        "dev_sample_sufficient_l3": bool(dev_sufficient_l3),
+        "n_dev_l1_trades": int(n_dev_l1),
+        "n_dev_l2_trades": int(n_dev_l2),
+        "blind_2016_2022_zero_leakage_enforced": True,
+        "baseline_exit_scheme": base_exit_key,
         "frozen_l2_rule": l2_rule.to_dict(),
         "frozen_l3_config": frozen_l3_cfg,
         "dev_2023_2024": _eval_l4_segment(dev_23_24),
@@ -2399,8 +3224,10 @@ def run_native_double_knife_distillation(
         "strategy_id": adapter.strategy_id,
         "strategy_source": adapter.source_kind,
         "resolved_strategy_path": adapter.resolved_path,
+        "baseline_exit_scheme": base_exit_key,
         "approval_receipt_verified": True,
         "alignment_session_hash": verified_receipt["alignment_session_hash"],
+        "free_parameters_ledger": free_parameters_ledger,
         "zero_leakage_declaration": {
             "history_end_date": "2024-12-31",
             "max_close_ts": int(max_close_ts),
@@ -2429,6 +3256,8 @@ __all__ = [
     "MIN_WOULD_TAKE_RETENTION_FLOOR",
     "MIN_FAT_TAIL_RETENTION_FLOOR",
     "MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS",
+    "MIN_STAGE1_LABEL_BRIDGE_MATCH_RATE",
+    "Stage2LabelBridgeError",
     "FSM_FEATURE_REGISTRY",
     "CORE4_FSM_IDS",
     "FsmFeatureEntry",

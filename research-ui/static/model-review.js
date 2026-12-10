@@ -209,7 +209,7 @@
   let listInFlight = null, listAt = 0;
   const prefetched = new Map(), PREFETCH_TTL = 20000, PREFETCH_MAX = 6;  // next-card + hover prefetch (see fetchCard)
   async function refreshList({ silent = false, force = false } = {}) {
-    if (state.favoriteOpening) return;
+    if (state.favoriteOpening || clearingResearchQueues) return;
     if (force) prefetched.clear();  // a judgment / filing changed data: never reuse a copy fetched before it
     if (listInFlight) { await listInFlight; if (!force) return; }
     if (!force && state.list && loadedSource === state.queueSource && Date.now() - listAt < 15000) return;
@@ -319,10 +319,39 @@
 
   const QUEUE_PAGE_SIZE = 120;
   let queueViewKey = '', queuePage = 0;
+  let clearingResearchQueues = false;
+
+  async function clearResearchQueueHistory() {
+    if (clearingResearchQueues || state.favoriteOpening || state.loadingId || state.saving) return;
+    if (!root.confirm('删除磁盘上所有研究清单？此操作无法撤销。')) return;
+    clearingResearchQueues = true;
+    viewQueueRequest++;
+    renderQueue();
+    try {
+      if (listInFlight) await listInFlight;
+      const result = await api('/api/research-queues', { method: 'DELETE' });
+      state.researchQueues = result.queues;
+      for (const source of Object.keys(state.listCache)) {
+        if (source !== 'live') delete state.listCache[source];
+      }
+      clearingResearchQueues = false;
+      if (isResearchQueue()) selectQueueSource('live');
+      toast('已删除 ' + result.deleted + ' 份历史清单');
+    } catch (err) {
+      clearingResearchQueues = false;
+      void refreshList({ force: true, silent: true });
+      toast('清空历史列表失败：' + err.message);
+    } finally {
+      clearingResearchQueues = false;
+      if (state.on) renderQueue();
+    }
+  }
+
   function renderQueue({ followActive = false } = {}) {
     const el = $('modelReviewQueue');
     if (!el) return;
     const f = state.filters, isInc = state.queueTab === 'incubator';
+    const researchQueues = state.queueTab === 'view' ? state.researchQueues : [];
     const incAll = isInc ? (root.IncubatorSignalsUI?.state?.data?.signals || []) : [];
     const all = isInc ? incAll : (state.list?.cards || []);
     const incUI = root.IncubatorSignalsUI;
@@ -380,7 +409,10 @@
         <button type="button" class="${state.queueTab === 'shadow' ? 'active' : ''}" data-mr-queue-tab="shadow">影子</button>
         <button type="button" class="${state.queueTab === 'incubator' ? 'active' : ''}" data-mr-queue-tab="incubator">预备</button>
       </div>
-      ${state.queueTab === 'view' && state.researchQueues?.length ? `<select id="mrQueueSelect" class="mr-queue-select" aria-label="队列来源" data-mr-queue><option value="live" ${!isResearchQueue() ? 'selected' : ''}>视图</option>${state.researchQueues.map(q => `<option value="${esc(q.id)}" ${state.queueSource === q.id ? 'selected' : ''}>🔬 ${esc(q.title || q.id)} (${q.count})</option>`).join('')}</select>` : ''}
+      ${state.queueTab === 'view' ? `<div class="mr-seg">
+        <button type="button" data-mr-act="clear-queue-history"${clearingResearchQueues || !researchQueues.length ? ' disabled' : ''}>${clearingResearchQueues ? '正在清空…' : '清空历史列表'}</button>
+      </div>` : ''}
+      ${state.queueTab === 'view' ? `<select id="mrQueueSelect" class="mr-queue-select" aria-label="队列来源" data-mr-queue><option value="live" ${!isResearchQueue() ? 'selected' : ''}>视图</option>${researchQueues.map(q => `<option value="${esc(q.id)}" ${state.queueSource === q.id ? 'selected' : ''}>🔬 ${esc(q.title || q.id)} (${q.count})</option>`).join('')}</select>` : ''}
       ${state.queueTab === 'shadow' ? `<select id="mrStrategyFilter" class="mr-queue-select" aria-label="选择策略" data-mr-select="track"><option value="all" ${f.track === 'all' ? 'selected' : ''}>全部策略 (${countTrk('all')})</option>${names.map(name => `<option value="${esc(name)}" ${f.track === name ? 'selected' : ''}>${esc(name)} (${countTrk(name)})</option>`).join('')}</select>` : ''}
       ${isInc ? `<details class="mr-inc-picker" data-mr-inc-picker${pickerOpen ? ' open' : ''}>
         <summary aria-label="选择预备役策略">预备役：${esc(incUI?.strategyFilterLabel?.() || '全部')}</summary>
@@ -1387,6 +1419,7 @@
   }
 
   async function selectLatestViewQueue() {
+    if (clearingResearchQueues) return;
     const request = ++viewQueueRequest;
     let queues = state.researchQueues;
     try {
@@ -1396,7 +1429,7 @@
     if (request !== viewQueueRequest || !state.on || state.queueTab !== 'view' ||
         state.favoriteOpening || state.loadingId || state.saving) return;
     state.researchQueues = queues;
-    const newest = queues[0]?.id || 'live';
+    const newest = state.researchQueues[0]?.id || 'live';
     if (newest !== state.queueSource) selectQueueSource(newest);
     else renderQueue();
   }
@@ -1482,7 +1515,9 @@
       const card = e.target.closest('[data-mr-card]');
       if (card) { void openCard(card.dataset.mrCard, { light: true }); return; }
       const act = e.target.closest('[data-mr-act]')?.dataset.mrAct;
-      if (act === 'prev-page' || act === 'next-page') {
+      if (act === 'clear-queue-history') {
+        void clearResearchQueueHistory();
+      } else if (act === 'prev-page' || act === 'next-page') {
         queuePage += act === 'next-page' ? 1 : -1;
         renderQueue();
       } else if (act === 'refresh') void refreshList({ force: true });

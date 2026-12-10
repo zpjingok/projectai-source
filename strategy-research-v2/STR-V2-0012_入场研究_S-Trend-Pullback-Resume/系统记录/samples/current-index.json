@@ -2,8 +2,8 @@
   "schema": "continuous-sample-index/v1",
   "strategy_id": "STR-V2-0012",
   "storage_epoch": "e76e583e775e4b0299921d925a245066",
-  "refreshed_at": "2026-12-09T17:05:12.667700Z",
-  "sample_count": 529,
+  "refreshed_at": "2026-12-10T12:06:41.226993Z",
+  "sample_count": 530,
   "samples": [
     {
       "id": "S-0005",
@@ -25088,9 +25088,9 @@
     },
     {
       "id": "S-0821",
-      "revision": 1,
+      "revision": 2,
       "purpose": "entry",
-      "main_judgment_time": null,
+      "main_judgment_time": 1794528000,
       "contract_id": "tianqin:SSE.000852",
       "timeframe": "1d",
       "dataset_id": "tianqin:SSE.000852:1d:2b433a899412223904ed",
@@ -25483,9 +25483,9 @@
     },
     {
       "id": "S-0833",
-      "revision": 1,
+      "revision": 2,
       "purpose": "entry",
-      "main_judgment_time": null,
+      "main_judgment_time": 1796635800,
       "contract_id": "tianqin:KQ.i@SHFE.ni",
       "timeframe": "15m",
       "dataset_id": "tianqin:KQ.i@SHFE.ni:15m:ae37b4f8c49721ade676",
@@ -25810,7 +25810,7 @@
     },
     {
       "id": "S-0842",
-      "revision": 1,
+      "revision": 2,
       "purpose": "entry",
       "main_judgment_time": 1709562600,
       "contract_id": "mt4:XAUUSD",
@@ -25865,6 +25865,46 @@
           "period": 10,
           "start_time": 1709533800,
           "end_time": 1709573400,
+          "semantic_role": "pullback_end_evidence"
+        }
+      ]
+    },
+    {
+      "id": "S-0843",
+      "revision": 1,
+      "purpose": "entry",
+      "main_judgment_time": 1796724000,
+      "contract_id": "tianqin:CZCE.OI701",
+      "timeframe": "30m",
+      "dataset_id": "tianqin:CZCE.OI701:30m:1442cf8b98194fe7acbd",
+      "sample_path": "系统记录/samples/S-0843.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-052fb13e-0c77-4d21-bef8-c61633dd5883",
+          "period": 50,
+          "start_time": 1796292000,
+          "end_time": 1796806800,
+          "semantic_role": "trend_context"
+        },
+        {
+          "id": "ma-segment-dc39332a-5a4b-4199-8e20-291f1ca086c4",
+          "period": 60,
+          "start_time": 1796250600,
+          "end_time": 1796806800,
+          "semantic_role": "trend_context"
+        },
+        {
+          "id": "ma-segment-3b566afe-221e-47fb-b522-fd6468c32306",
+          "period": 35,
+          "start_time": 1796290200,
+          "end_time": 1796808600,
+          "semantic_role": "trend_context"
+        },
+        {
+          "id": "ma-segment-995fc37d-3326-4dde-b8fe-e1997bd4d229",
+          "period": 20,
+          "start_time": 1796335200,
+          "end_time": 1796767200,
           "semantic_role": "pullback_end_evidence"
         }
       ]

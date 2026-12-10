@@ -1,0 +1,430 @@
+{
+  "schema": "sop_v31_stage1_alignment_queue_v1",
+  "queue_id": "sb1w25_cli_stage1_v3_noise_alignment_queue",
+  "task_id": "sb1w25_cli_stage1_v3_noise",
+  "channel": "strategy_distill",
+  "stage": "stage1_align",
+  "alignment_session_hash": "950900233111280633d9af1709d0eb5e1831f65bbc829edc1da58941526a22d6",
+  "title": "【对照不用标】老策略S-B1_StepBE_W25 阶段1 典型杂单Top10（v3）",
+  "generated_at": "2026-12-10T11:29:15Z",
+  "note": "物理分文件存放的老策略 S-B1_StepBE_W25 远端杂单对照（防 Workbench 时间倒序混入近邻首页，零盈亏）。",
+  "seed_anchor": {
+    "strategy_id": "S-B1_StepBE_W25",
+    "strategy_source": "shadow_ledger_plugin",
+    "symbol": "S-0837,S-0839,live_KQ_i_SHFE_sp_30m_1796642100_short",
+    "timeframe": "10m,120m,15m,240m,30m,3m,5m,60m",
+    "t_star": 1796682600,
+    "anchor_mode": "golden_anchor_frozen_space",
+    "fms": [
+      10,
+      20,
+      35
+    ],
+    "trajectory_window_bars": 40,
+    "golden_anchor_ids": [
+      "S-0837",
+      "S-0839",
+      "live_KQ_i_SHFE_sp_30m_1796642100_short"
+    ],
+    "mounted_fsms": [
+      "box_ma_comp",
+      "seq_arc_cascade_v2",
+      "trend_youth_vigor",
+      "window_queue_pinch_v2"
+    ],
+    "scan_source": "native_strategy:S-B1_StepBE_W25 (<= 2024-12-31)"
+  },
+  "funnel": {
+    "n_same_fms_scanned": 20522,
+    "n_pass_h_sign1_slope": 17705,
+    "n_pass_h_sign2_curv": 17705,
+    "n_after_causal_non_overlap": 9579,
+    "n_top500_for_traj": 500,
+    "n_top20_emitted": 20,
+    "n_noise_emitted_separate_file": 10,
+    "cross_scale_mixed_in_main_pool": 0,
+    "excluded_domestic_symbols": [],
+    "mounted_fsms": [
+      "box_ma_comp",
+      "seq_arc_cascade_v2",
+      "trend_youth_vigor",
+      "window_queue_pinch_v2"
+    ],
+    "feature_weight_mode": "uniform_frozen_anti_overfit"
+  },
+  "scan_status": "NATIVE_NOISE_CONTRAST",
+  "signals": [
+    {
+      "signal_id": "S-B1_StepBE_W25_SHFE_ni_10m_1718403000_short",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "KQ.i@SHFE.ni",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1718403000,
+      "entry_price": 135799.0,
+      "anchor_t_star": 1718403000,
+      "anchor_t_star_close": 1718403600,
+      "bar_idx": 16466,
+      "highlight_window_start_ts": 1718321400,
+      "highlight_window_end_ts": 1718403000,
+      "highlight_window_bars": 40,
+      "direction": "short",
+      "pair_role": "[老策略远端杂单 #1] 初筛距=0.553",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 16466,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 1,
+        "pre_distance": 0.55282
+      }
+    },
+    {
+      "signal_id": "S-B1_StepBE_W25_CFFEX_IM_15m_1717672500_short",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "KQ.i@CFFEX.IM",
+      "timeframe": "15m",
+      "micro_tf": "15m",
+      "macro_tf": "15m",
+      "signal_time": 1717672500,
+      "entry_price": 5047.4,
+      "anchor_t_star": 1717672500,
+      "anchor_t_star_close": 1717673400,
+      "bar_idx": 5815,
+      "highlight_window_start_ts": 1717493400,
+      "highlight_window_end_ts": 1717672500,
+      "highlight_window_bars": 40,
+      "direction": "short",
+      "pair_role": "[老策略远端杂单 #2] 初筛距=0.551",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 5815,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 2,
+        "pre_distance": 0.55091
+      }
+    },
+    {
+      "signal_id": "S-B1_StepBE_W25_SHFE_ru_10m_1716195600_long",
+      "symbol": "KQ.i@SHFE.ru",
+      "contract_id": "tianqin:KQ.i@SHFE.ru",
+      "name": "KQ.i@SHFE.ru",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1716195600,
+      "entry_price": 14927.0,
+      "anchor_t_star": 1716195600,
+      "anchor_t_star_close": 1716196200,
+      "bar_idx": 11762,
+      "highlight_window_start_ts": 1715898000,
+      "highlight_window_end_ts": 1716195600,
+      "highlight_window_bars": 40,
+      "direction": "long",
+      "pair_role": "[老策略远端杂单 #3] 初筛距=0.548",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 11762,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 3,
+        "pre_distance": 0.54788
+      }
+    },
+    {
+      "signal_id": "S-B1_StepBE_W25_SHFE_ni_10m_1732188300_long",
+      "symbol": "KQ.i@SHFE.ni",
+      "contract_id": "tianqin:KQ.i@SHFE.ni",
+      "name": "KQ.i@SHFE.ni",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1732188300,
+      "entry_price": 128233.0,
+      "anchor_t_star": 1732188300,
+      "anchor_t_star_close": 1732196100,
+      "bar_idx": 21430,
+      "highlight_window_start_ts": 1732113900,
+      "highlight_window_end_ts": 1732188300,
+      "highlight_window_bars": 40,
+      "direction": "long",
+      "pair_role": "[老策略远端杂单 #4] 初筛距=0.547",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 21430,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 4,
+        "pre_distance": 0.54693
+      }
+    },
+    {
+      "signal_id": "S-B1_StepBE_W25_SHFE_sn_10m_1712700600_long",
+      "symbol": "KQ.i@SHFE.sn",
+      "contract_id": "tianqin:KQ.i@SHFE.sn",
+      "name": "KQ.i@SHFE.sn",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1712700600,
+      "entry_price": 248619.0,
+      "anchor_t_star": 1712700600,
+      "anchor_t_star_close": 1712701200,
+      "bar_idx": 14446,
+      "highlight_window_start_ts": 1712619000,
+      "highlight_window_end_ts": 1712700600,
+      "highlight_window_bars": 40,
+      "direction": "long",
+      "pair_role": "[老策略远端杂单 #5] 初筛距=0.547",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 14446,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 5,
+        "pre_distance": 0.54678
+      }
+    },
+    {
+      "signal_id": "S-B1_StepBE_W25_CZCE_OI_30m_1711015200_long",
+      "symbol": "KQ.i@CZCE.OI",
+      "contract_id": "tianqin:KQ.i@CZCE.OI",
+      "name": "KQ.i@CZCE.OI",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1711015200,
+      "entry_price": 8447.0,
+      "anchor_t_star": 1711015200,
+      "anchor_t_star_close": 1711017900,
+      "bar_idx": 3810,
+      "highlight_window_start_ts": 1710541800,
+      "highlight_window_end_ts": 1711015200,
+      "highlight_window_bars": 40,
+      "direction": "long",
+      "pair_role": "[老策略远端杂单 #6] 初筛距=0.541",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 3810,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 6,
+        "pre_distance": 0.54093
+      }
+    },
+    {
+      "signal_id": "S-B1_StepBE_W25_CZCE_SA_10m_1716330600_long",
+      "symbol": "KQ.i@CZCE.SA",
+      "contract_id": "tianqin:KQ.i@CZCE.SA",
+      "name": "KQ.i@CZCE.SA",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1716330600,
+      "entry_price": 2401.0,
+      "anchor_t_star": 1716330600,
+      "anchor_t_star_close": 1716331200,
+      "bar_idx": 11829,
+      "highlight_window_start_ts": 1716241800,
+      "highlight_window_end_ts": 1716330600,
+      "highlight_window_bars": 40,
+      "direction": "long",
+      "pair_role": "[老策略远端杂单 #7] 初筛距=0.537",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 11829,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 7,
+        "pre_distance": 0.53749
+      }
+    },
+    {
+      "signal_id": "S-B1_StepBE_W25_SHFE_sp_30m_1695762000_long",
+      "symbol": "KQ.i@SHFE.sp",
+      "contract_id": "tianqin:KQ.i@SHFE.sp",
+      "name": "KQ.i@SHFE.sp",
+      "timeframe": "30m",
+      "micro_tf": "30m",
+      "macro_tf": "30m",
+      "signal_time": 1695762000,
+      "entry_price": 6145.0,
+      "anchor_t_star": 1695762000,
+      "anchor_t_star_close": 1695763800,
+      "bar_idx": 2460,
+      "highlight_window_start_ts": 1695303900,
+      "highlight_window_end_ts": 1695762000,
+      "highlight_window_bars": 40,
+      "direction": "long",
+      "pair_role": "[老策略远端杂单 #8] 初筛距=0.535",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 2460,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 8,
+        "pre_distance": 0.53471
+      }
+    },
+    {
+      "signal_id": "S-B1_StepBE_W25_CFFEX_IM_10m_1732888800_long",
+      "symbol": "KQ.i@CFFEX.IM",
+      "contract_id": "tianqin:KQ.i@CFFEX.IM",
+      "name": "KQ.i@CFFEX.IM",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1732888800,
+      "entry_price": 6151.6,
+      "anchor_t_star": 1732888800,
+      "anchor_t_star_close": 1732889400,
+      "bar_idx": 11402,
+      "highlight_window_start_ts": 1732788000,
+      "highlight_window_end_ts": 1732888800,
+      "highlight_window_bars": 40,
+      "direction": "long",
+      "pair_role": "[老策略远端杂单 #9] 初筛距=0.535",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 11402,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 9,
+        "pre_distance": 0.53466
+      }
+    },
+    {
+      "signal_id": "S-B1_StepBE_W25_DCE_jm_10m_1704839400_short",
+      "symbol": "KQ.i@DCE.jm",
+      "contract_id": "tianqin:KQ.i@DCE.jm",
+      "name": "KQ.i@DCE.jm",
+      "timeframe": "10m",
+      "micro_tf": "10m",
+      "macro_tf": "10m",
+      "signal_time": 1704839400,
+      "entry_price": 1765.9,
+      "anchor_t_star": 1704839400,
+      "anchor_t_star_close": 1704840000,
+      "bar_idx": 8925,
+      "highlight_window_start_ts": 1704750600,
+      "highlight_window_end_ts": 1704839400,
+      "highlight_window_bars": 40,
+      "direction": "short",
+      "pair_role": "[老策略远端杂单 #10] 初筛距=0.534",
+      "highlight_mas": {
+        "micro": [
+          3,
+          5,
+          10,
+          20,
+          35,
+          50,
+          60
+        ]
+      },
+      "strategy_id": "S-B1_StepBE_W25",
+      "geometry_metrics": {
+        "bar_idx": 8925,
+        "sampling_mode": "golden_anchor_frozen_space",
+        "noise_rank": 10,
+        "pre_distance": 0.53353
+      }
+    }
+  ],
+  "positions": [],
+  "cross_scale_appendix": []
+}

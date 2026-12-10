@@ -56,6 +56,13 @@ MT4_2023_START_UTC = int(dt.datetime(2023, 1, 1, 0, 0, 0, tzinfo=dt.timezone.utc
 MT4_2025_START_UTC = int(dt.datetime(2025, 1, 1, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
 MT4_2025H2_START_UTC = int(dt.datetime(2025, 7, 1, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
 MT4_2026_START_UTC = int(dt.datetime(2026, 1, 1, 0, 0, 0, tzinfo=dt.timezone.utc).timestamp())
+# Empirical local MT4 server clock is Europe/Berlin (CET UTC+1 in winter on Dec 31, CEST UTC+2 in summer; NY + 6h).
+# Beijing 2025-01-01 00:00:00 (UTC+8) == 2024-12-31 16:00:00 UTC == 2024-12-31 17:00:00 CET (MT4 server epoch).
+# Enforcing this boundary prevents 2025-01-01 00:00-05:30 Beijing MT4 bars (server 17:00-22:30 CET) from leaking (P-11).
+MT4_SERVER_WINTER_UTC_OFFSET_SEC: int = 1 * 3600
+MT4_2025_START_BEIJING_SERVER_TS: int = (
+    DESIGN_2025_START_TS - SHANGHAI_UTC_OFFSET_SEC + MT4_SERVER_WINTER_UTC_OFFSET_SEC
+)
 MT4_FORBIDDEN_TRAIN_SYMBOLS: frozenset[str] = frozenset({"USDCNH"})
 
 # Full MA pool restored across all timeframes under ZPJ-authorized Read-Only Warmup Prefix (v5.5 + v5.7.1 240m + v5.8.5 120m/1d)

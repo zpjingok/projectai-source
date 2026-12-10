@@ -3799,7 +3799,7 @@
   "exit_price_mode": "close",
   "direction": "long",
   "category": "pending",
-  "outcome": "pending",
+  "outcome": "success",
   "note": "",
   "ma_config": [
     {
@@ -3905,12 +3905,27 @@
   "conflicts": [],
   "id": "S-0842",
   "strategy_id": "STR-V2-0012",
-  "revision": 1,
+  "revision": 2,
   "deleted": false,
   "created_at": "2026-12-09T17:05:10.956974Z",
-  "updated_at": "2026-12-09T17:05:10.956974Z",
+  "updated_at": "2026-12-10T11:37:40.634499Z",
   "snapshot_path": "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/datasets/tianqin_live_chart_e0eb9f8b97ea2812ed3f1c7aa7cdb62d0f12b827edf74e8054483fabda439-faf188b83752caec2600cf4d.json",
   "snapshot_status": "created",
   "chart_snapshot_status": "not_requested",
-  "snapshot_image_status": "not_requested"
+  "snapshot_image_status": "not_requested",
+  "correction_history": [
+    {
+      "revision": 2,
+      "confirmed_at": "2026-12-10T11:37:40.634461Z",
+      "reason": "未提供（兼容旧客户端）",
+      "source": "legacy_client",
+      "changes": [
+        {
+          "field": "outcome",
+          "old": "pending",
+          "new": "success"
+        }
+      ]
+    }
+  ]
 }

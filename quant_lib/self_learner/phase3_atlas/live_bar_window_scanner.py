@@ -43,6 +43,7 @@ from ..archive_audit import (
 from ..data_guard import (
     DESIGN_2025_START_TS,
     MT4_2023_START_UTC,
+    MT4_2025_START_BEIJING_SERVER_TS,
     MT4_2025_START_UTC,
     PROJECT_ROOT,
     SESSION_BAR_TFS,
@@ -109,12 +110,8 @@ _TF_SEC_MAP: dict[str, int] = {
     "1d": 86400,
 }
 
-# Normalized 18D weights emphasizing local dynamic geometry (Block I) + memory (II) + macro context (III)
-_WIDE_18_WEIGHTS: np.ndarray = np.array(
-    [1.3] * 6 + [1.0] * 6 + [0.7] * 6,
-    dtype=np.float64,
-)
-_WIDE_18_WEIGHTS = _WIDE_18_WEIGHTS / float(np.sum(_WIDE_18_WEIGHTS))
+# P-08 FIX: Strictly uniform frozen 18D weights (eliminates hardcoded [1.3, 1.0, 0.7] magic weights)
+_WIDE_18_WEIGHTS: np.ndarray = np.full(18, 1.0 / 18.0, dtype=np.float64)
 
 
 def _norm_tf(tf: str) -> str:
@@ -136,9 +133,9 @@ def _is_forbidden_gold_silver(symbol: str, contract_id: str = "") -> bool:
 
 
 def _validate_entry_pre2025(entry: "CompactBarEntry") -> None:
-    """Hard pre-2025 boundary check: any >= 2025-01-01 bar raises `LeakageGuardError`."""
+    """Hard pre-2025 boundary check: any >= 2025-01-01 Beijing bar raises `LeakageGuardError` (P-11 aligned)."""
     mkt = str(entry.market).strip().lower()
-    cutoff = int(MT4_2025_START_UTC) if mkt == "mt4" else int(DESIGN_2025_START_TS)
+    cutoff = int(MT4_2025_START_BEIJING_SERVER_TS) if mkt == "mt4" else int(DESIGN_2025_START_TS)
     sc = entry.cache
     if sc.n > 0:
         max_close = int(np.max(sc.close_ts))
@@ -462,7 +459,7 @@ def _load_mt4_entry(
             "SELECT bar_time_server_epoch, open, high, low, close FROM canonical_bars "
             "WHERE symbol = ? AND timeframe = ? AND is_closed = 1 AND bar_time_server_epoch < ? "
             "ORDER BY bar_time_server_epoch ASC",
-            (sym, sqlite_tf, int(MT4_2025_START_UTC)),
+            (sym, sqlite_tf, int(MT4_2025_START_BEIJING_SERVER_TS)),
         ).fetchall()
     finally:
         con.close()
@@ -478,7 +475,7 @@ def _load_mt4_entry(
 
     sliced = _dedup_sort_filter_pre2025(
         o_ts, c_ts, o, h, l, c,
-        cutoff_ts=MT4_2025_START_UTC,
+        cutoff_ts=MT4_2025_START_BEIJING_SERVER_TS,
         window_start_ts=window_start_ts,
     )
     if sliced is None:
@@ -931,8 +928,16 @@ def _scan_single_fms(
         a_vec = atr[idx_arr].astype(np.float64)
         bad_a = (~np.isfinite(a_vec)) | (a_vec <= 0.0)
         if bool(np.any(bad_a)):
-            med_a = max(float(np.nanmedian(atr[np.isfinite(atr) & (atr > 0.0)])) if np.any(atr > 0.0) else 1e-12, 1e-12)
-            a_vec = np.where(bad_a, med_a, a_vec)
+            # P-09 FIX: Strictly causal forward-fill of prior positive ATR (ZERO future peeking beyond bar_idx!)
+            valid_pos = np.isfinite(atr) & (atr > 0.0)
+            idx_valid = np.where(valid_pos, np.arange(n_bars, dtype=np.int64), -1)
+            last_valid_idx = np.maximum.accumulate(idx_valid)
+            causal_atr = np.where(
+                last_valid_idx >= 0,
+                atr[np.maximum(last_valid_idx, 0)],
+                1e-12,
+            )
+            a_vec = np.where(bad_a, np.maximum(causal_atr[idx_arr], 1e-12), a_vec)
 
         base_slope = (mf[idx_arr] - mf[idx_arr - 1]) / a_vec
         base_curv = ((mf[idx_arr] - mf[idx_arr - 1]) - (mf[idx_arr - 2] - mf[idx_arr - 3])) / a_vec

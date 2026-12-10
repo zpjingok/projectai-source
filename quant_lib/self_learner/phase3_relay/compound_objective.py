@@ -20,10 +20,8 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from ..data_guard import DESIGN_2025_START_TS
+from ..data_guard import DESIGN_2025_START_TS, MT4_2025_START_BEIJING_SERVER_TS, MT4_2025_START_UTC
 from ..phase3_atlas import LeakageGuardError
-
-MT4_2025_START_UTC = int(datetime(2025, 1, 1, 0, 0, 0, tzinfo=timezone.utc).timestamp())
 
 
 def assert_pre2025_boundary(
@@ -32,11 +30,11 @@ def assert_pre2025_boundary(
     is_mt4: bool = False,
     context: str = "",
 ) -> None:
-    """Hard physical leakage fuse: reject any timestamp >= 2025-01-01."""
+    """Hard physical leakage fuse: reject any timestamp >= 2025-01-01 Beijing (P-11 aligned for MT4 CET)."""
     arr = np.asarray(timestamps, dtype=np.int64)
     if arr.size == 0:
         return
-    limit = MT4_2025_START_UTC if is_mt4 else DESIGN_2025_START_TS
+    limit = MT4_2025_START_BEIJING_SERVER_TS if is_mt4 else DESIGN_2025_START_TS
     mx = int(np.max(arr))
     if mx >= limit:
         raise LeakageGuardError(

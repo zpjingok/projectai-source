@@ -941,9 +941,9 @@ def _bars_from_tq_pro_archive(
     elif tail is not None:
         out = out[-tail:]
     else:
-        # Default workbench view: 2026-01-01 to present (if contract starts later, keep all earliest bars).
-        cutoff_2026 = 1767225600  # 2026-01-01 00:00:00 (UTC+8 display timestamp)
-        filtered = [b for b in out if int(b.get("time") or 0) >= cutoff_2026]
+        # Chart timestamps encode displayed wall-clock fields as UTC.
+        default_start = int(datetime(2025, 7, 1, tzinfo=timezone.utc).timestamp())
+        filtered = [b for b in out if int(b.get("time") or 0) >= default_start]
         if filtered:
             out = filtered
 

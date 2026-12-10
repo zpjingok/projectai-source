@@ -1531,6 +1531,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("expected_folder_path must be a string")
             else:
                 b={}
+            if parts == ["api", "research-queues"]:
+                self.send(self.model_review().clear_research_queues()); return
             if len(parts)==3 and parts[:2]==["api","triage-pool"]:
                 removed = triage_pool.delete_item(PROJECT, parts[2])
                 self.send({"deleted": removed, "pool": triage_pool.list_pool(PROJECT)}); return

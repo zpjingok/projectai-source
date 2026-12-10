@@ -1763,6 +1763,14 @@ class ModelReview:
             raise FileNotFoundError(f"research queue not found: {queue_id}")
         return p
 
+    def clear_research_queues(self) -> dict:
+        deleted = 0
+        for path in self._rq_dir().glob("*.json"):
+            if path.is_file():
+                path.unlink(missing_ok=True)
+                deleted += 1
+        return {"deleted": deleted, **self.list_research_queues()}
+
     def list_research_queues(self) -> dict:
         d = self._rq_dir()
         queues = []

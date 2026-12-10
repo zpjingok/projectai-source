@@ -34,7 +34,7 @@ _REPO_ROOT = str(Path(__file__).resolve().parents[3])
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
-from ..data_guard import DESIGN_2025_START_TS, MT4_2025_START_UTC
+from ..data_guard import DESIGN_2025_START_TS, MT4_2025_START_BEIJING_SERVER_TS, MT4_2025_START_UTC
 from ..exit_learner import compute_winsorized_top_pct_net_r
 from . import LeakageGuardError, __version__
 from .atlas_history_audit import (
@@ -1486,8 +1486,26 @@ def _compute_causal_r_struct(
     return float(r_struct), float(atr_t), float(stop_ticks)
 
 
-def classify_stop_ticks_tier(stop_ticks: float) -> str:
-    """Classify initial stop distance into SOP v3.1 friction passport tiers."""
+FRICTION_TIER_A_MAX_COST_1T_R: float = 0.08  # 1t roundtrip friction <= 8% of 1R (C.9 dimensionless)
+FRICTION_TIER_B_MAX_COST_1T_R: float = 0.15  # 1t roundtrip friction <= 15% of 1R (C.9 dimensionless)
+
+
+def classify_friction_tier(cost_1t_r: float) -> str:
+    """Classify trade friction into Tier-A/B/C strictly by dimensionless `cost_1t_r = cost_1t / R_struct` (C.9)."""
+    c = float(cost_1t_r)
+    if not np.isfinite(c) or c < 0.0:
+        return "Tier-C"
+    if c <= FRICTION_TIER_A_MAX_COST_1T_R + 1e-12:
+        return "Tier-A"
+    if c <= FRICTION_TIER_B_MAX_COST_1T_R + 1e-12:
+        return "Tier-B"
+    return "Tier-C"
+
+
+def classify_stop_ticks_tier(stop_ticks: float, *, cost_1t_r: float | None = None) -> str:
+    """Classify friction passport tier (dimensionless `cost_1t_r` primary per C.9; legacy `stop_ticks` fallback)."""
+    if cost_1t_r is not None:
+        return classify_friction_tier(cost_1t_r)
     st = float(stop_ticks)
     if st >= 16.0:
         return "Tier-A"
@@ -1558,17 +1576,23 @@ def _simulate_single_event_all_exits(
         return sub_series is not None and bo >= sub_start_ts and bc <= sub_end_ts
 
     # 1. Exit-agnostic MFE/MAE & P(hit +2R before -1R) across H in (4, 8, 16, 32, 64)
+    # P-10 FIX: Freeze `cum_mfe` once initial `-1R` hard stop is touched so dead stopped-out trades
+    # that later V-bounce NEVER inflate `mfe_r` into false "good trades"!
     max_h = max(EXIT_AGNOSTIC_HORIZONS)
     h_metrics: dict[int, dict[str, Any]] = {}
     cum_mfe = 0.0
+    cum_mfe_untruncated = 0.0
     cum_mae = 0.0
     first_2r_or_sl: str | None = None
+    sl_hit_for_mfe: bool = False
+    first_sl_step: int | None = None
     for step in range(1, max_h + 1):
         j = t_idx + step
         if j >= n:
             break
         bo, bc = int(series.open_ts[j]), int(series.close_ts[j])
         op, hi, lo, cl = float(series.open[j]), float(series.high[j]), float(series.low[j]), float(series.close[j])
+        out_c_this_bar: str | None = None
         if first_2r_or_sl is None:
             out_c, _, _ = _arbitrate_bar_touch_order(
                 bar_open_ts=bo,
@@ -1587,14 +1611,51 @@ def _simulate_single_event_all_exits(
             )
             if out_c in ("tp", "sl"):
                 first_2r_or_sl = out_c
+                out_c_this_bar = out_c
         bar_mfe = (hi - entry_px) / r_struct if sgn == 1 else (entry_px - lo) / r_struct
         bar_mae = (entry_px - lo) / r_struct if sgn == 1 else (hi - entry_px) / r_struct
-        cum_mfe = max(cum_mfe, max(0.0, bar_mfe))
+        cum_mfe_untruncated = max(cum_mfe_untruncated, max(0.0, bar_mfe))
         cum_mae = max(cum_mae, max(0.0, bar_mae))
+
+        if not sl_hit_for_mfe:
+            if out_c_this_bar == "sl":
+                out_sl = "sl"
+            else:
+                out_sl, _, _ = _arbitrate_bar_touch_order(
+                    bar_open_ts=bo,
+                    bar_close_ts=bc,
+                    bar_open=op,
+                    bar_high=hi,
+                    bar_low=lo,
+                    entry_px=entry_px,
+                    r_struct=r_struct,
+                    sgn=sgn,
+                    sl_r=-1.0,
+                    tp_r=1e9,
+                    sub_series=sub_series,
+                    sub_covers_bar=_sub_cov(bo, bc),
+                    sub_profile=sub_profile,
+                )
+            if out_sl == "sl":
+                sl_hit_for_mfe = True
+                first_sl_step = int(step)
+                if out_c_this_bar == "tp":
+                    # Sub-bar confirmed +2R happened strictly BEFORE -1R on the same bar
+                    cum_mfe = max(cum_mfe, max(0.0, bar_mfe))
+                else:
+                    # Only pre-stop open price excursion can be credited on a stop-out bar
+                    op_mfe = float(d * (op - entry_px) / r_struct)
+                    cum_mfe = max(cum_mfe, max(0.0, op_mfe))
+            else:
+                cum_mfe = max(cum_mfe, max(0.0, bar_mfe))
+
         if step in EXIT_AGNOSTIC_HORIZONS:
             raw_ret = float(d * (cl - entry_px) / r_struct)
             h_metrics[step] = {
                 "mfe_r": float(cum_mfe),
+                "mfe_r_untruncated": float(cum_mfe_untruncated),
+                "stopped_out_before_h": bool(sl_hit_for_mfe),
+                "first_sl_step": first_sl_step,
                 "mae_r": float(cum_mae),
                 "hit_2r_before_minus_1r": bool(first_2r_or_sl == "tp"),
                 "raw_ret_r": raw_ret,
@@ -1605,6 +1666,9 @@ def _simulate_single_event_all_exits(
             raw_ret = float(d * (float(series.close[last_j]) - entry_px) / r_struct)
             h_metrics[h_req] = {
                 "mfe_r": float(cum_mfe),
+                "mfe_r_untruncated": float(cum_mfe_untruncated),
+                "stopped_out_before_h": bool(sl_hit_for_mfe),
+                "first_sl_step": first_sl_step,
                 "mae_r": float(cum_mae),
                 "hit_2r_before_minus_1r": bool(first_2r_or_sl == "tp"),
                 "raw_ret_r": raw_ret,
@@ -1785,21 +1849,8 @@ def _simulate_single_event_all_exits(
         sl_r=-1.0,
         tp_guard_r=None,
     )
-    k_use = int(scratch_k_star) if int(scratch_k_star) in SCRATCH_K_GRID else 3
-    intrabar_sl_blocked_scratch = bool(
-        traj.first_stop_k is not None and int(traj.first_stop_k) <= k_use
-    )
-    scratch_k_decision: int | None = None
-    if not intrabar_sl_blocked_scratch and traj.alive_at_close.get(k_use, False):
-        psi_k = traj.psi_dict(k_use)
-        if psi_k is not None:
-            if (
-                float(psi_k["unrealized_net_r"]) <= float(scratch_unrealized_thr)
-                and float(psi_k["mfe_to_k_r"]) < float(scratch_mfe_thr)
-            ):
-                scratch_k_decision = k_use
-
-    #    Step B: Run `apex_split` (50% at +2.0R + 50% runner with +0.15R BE cushion & wide trail)
+    #    Step B + C: Evaluate combined `scratch + 50% split + >=1.5R CUSUM` across EVERY `k` in `SCRATCH_K_GRID`
+    #    (eliminates P-04 dead-parameter bug where L3 chose `best_k_star != 3` but executed hardcoded `k=3`).
     apex_spec = RegimeSpec(
         regime_id="SOP_V31_TRIAL_SPLIT50",
         cn_name="试验态50%拆半仓接力",
@@ -1824,80 +1875,105 @@ def _simulate_single_event_all_exits(
         scratch_slot="SOP_V31_TRIAL_SPLIT50",
         is_default=True,
     )
-    sim_apex = simulate_regime_exit_trade(
-        series,
-        t_idx,
-        sgn,
-        r_struct,
-        int(fms[0]),
-        atr_t,
-        min_wall_atr=5.0,
-        regime_spec=apex_spec,
-        scratch_decision_k=scratch_k_decision,
-        sub_series=sub_series,
-        sub_profile=sub_profile,
-    )
-    #    Step C: Apply high-profit (>= +1.50R hard floor) CUSUM decay harvest lock if not stopped/scratched
-    trial_1t = float(sim_apex.net_1t_2lot)
-    trial_2t = float(sim_apex.net_2t_2lot)
-    trial_0t = float(trial_1t + c1_r)
-    trial_reason = str(sim_apex.exit_reason)
-    trial_exit_idx = int(sim_apex.exit_bar_idx)
-    trial_trig_scratch = bool(sim_apex.triggered_scratch)
     cusum_cfg = CusumExitConfig(
         min_profit_lock_r=max(1.50, float(cusum_min_profit_r)),
         kappa_decay=0.25,
         h_decay=float(cusum_h_decay),
     )
-    if (
-        not intrabar_sl_blocked_scratch
-        and not trial_trig_scratch
-        and trial_reason != "sl"
-        and trial_exit_idx > t_idx + 1
-    ):
-        decay_arr = compute_post_entry_decay_cusum_series(
-            series, t_idx, trial_exit_idx, sgn, atr14_arr=cache.atr14, kappa_decay=0.25
-        )
-        for step_i in range(decay_arr.shape[0]):
-            j = t_idx + 1 + step_i
-            if j >= trial_exit_idx:
-                break
-            cl_r = float(d * (float(series.close[j]) - entry_px) / r_struct)
-            if check_cusum_high_profit_decay_exit(
-                unrealized_close_r=cl_r,
-                decay_cusum_val=float(decay_arr[step_i]),
-                cfg=cusum_cfg,
-            ):
-                nx = min(j + 1, n - 1)
-                raw_px = float(series.open[nx]) if j + 1 < n else float(series.close[j])
-                ex_i, ex_px, _ = _defer_adverse_limit_lock_exit(series, nx, raw_px, sgn)
-                c_raw = float(d * (ex_px - entry_px) / r_struct)
-                # Blend 50% TP1 if already reached >= 2.0R earlier, else 100% high-profit harvest lock
-                if sim_apex.runner_first_half_exited and sim_apex.breakeven_bar_idx is not None and j >= sim_apex.breakeven_bar_idx:
-                    blend_raw = 0.5 * 2.0 + 0.5 * c_raw
-                else:
-                    blend_raw = c_raw
-                trial_0t = float(blend_raw)
-                trial_1t = float(blend_raw - c1_r)
-                trial_2t = float(blend_raw - c2_r)
-                trial_reason = "cusum_high_profit_lock"
-                trial_exit_idx = ex_i
-                break
 
-    exit_trial = {
-        "raw_0t_r": float(trial_0t),
-        "net_0t_r": float(trial_0t),
-        "net_1t_r": float(trial_1t),
-        "net_2t_r": float(trial_2t),
-        "exit_reason": trial_reason,
-        "exit_idx": int(trial_exit_idx),
-        "exit_ts": int(series.close_ts[min(trial_exit_idx, n - 1)]),
-        "hold_bars": max(1, int(trial_exit_idx - t_idx)),
-        "triggered_scratch": trial_trig_scratch,
-        "intrabar_sl_blocked_scratch": intrabar_sl_blocked_scratch,
-        "first_stop_k": traj.first_stop_k,
-        "split_50_activated": bool(sim_apex.runner_first_half_exited),
-    }
+    _combined_memo: dict[tuple[int | None, bool], dict[str, Any]] = {}
+
+    def _eval_combined_for_k(k_cand: int) -> dict[str, Any]:
+        blocked_k = bool(traj.first_stop_k is not None and int(traj.first_stop_k) <= int(k_cand))
+        scratch_dec_k: int | None = None
+        if not blocked_k and traj.alive_at_close.get(int(k_cand), False):
+            psi_k = traj.psi_dict(int(k_cand))
+            if psi_k is not None:
+                if (
+                    float(psi_k["unrealized_net_r"]) <= float(scratch_unrealized_thr)
+                    and float(psi_k["mfe_to_k_r"]) < float(scratch_mfe_thr)
+                ):
+                    scratch_dec_k = int(k_cand)
+        memo_key = (scratch_dec_k, blocked_k)
+        cached = _combined_memo.get(memo_key)
+        if cached is not None:
+            return {**cached, "scratch_k_used": int(k_cand)}
+
+        sim_apex = simulate_regime_exit_trade(
+            series,
+            t_idx,
+            sgn,
+            r_struct,
+            int(fms[0]),
+            atr_t,
+            min_wall_atr=5.0,
+            regime_spec=apex_spec,
+            scratch_decision_k=scratch_dec_k,
+            sub_series=sub_series,
+            sub_profile=sub_profile,
+        )
+        t_1t = float(sim_apex.net_1t_2lot)
+        t_2t = float(sim_apex.net_2t_2lot)
+        t_0t = float(t_1t + c1_r)
+        t_reason = str(sim_apex.exit_reason)
+        t_exit_idx = int(sim_apex.exit_bar_idx)
+        t_trig_scratch = bool(sim_apex.triggered_scratch)
+        if (
+            not blocked_k
+            and not t_trig_scratch
+            and t_reason != "sl"
+            and t_exit_idx > t_idx + 1
+        ):
+            decay_arr = compute_post_entry_decay_cusum_series(
+                series, t_idx, t_exit_idx, sgn, atr14_arr=cache.atr14, kappa_decay=0.25
+            )
+            for step_i in range(decay_arr.shape[0]):
+                j = t_idx + 1 + step_i
+                if j >= t_exit_idx:
+                    break
+                cl_r = float(d * (float(series.close[j]) - entry_px) / r_struct)
+                if check_cusum_high_profit_decay_exit(
+                    unrealized_close_r=cl_r,
+                    decay_cusum_val=float(decay_arr[step_i]),
+                    cfg=cusum_cfg,
+                ):
+                    nx = min(j + 1, n - 1)
+                    raw_px = float(series.open[nx]) if j + 1 < n else float(series.close[j])
+                    ex_i, ex_px, _ = _defer_adverse_limit_lock_exit(series, nx, raw_px, sgn)
+                    c_raw = float(d * (ex_px - entry_px) / r_struct)
+                    if sim_apex.runner_first_half_exited and sim_apex.breakeven_bar_idx is not None and j >= sim_apex.breakeven_bar_idx:
+                        blend_raw = 0.5 * 2.0 + 0.5 * c_raw
+                    else:
+                        blend_raw = c_raw
+                    t_0t = float(blend_raw)
+                    t_1t = float(blend_raw - c1_r)
+                    t_2t = float(blend_raw - c2_r)
+                    t_reason = "cusum_high_profit_lock"
+                    t_exit_idx = ex_i
+                    break
+
+        out_k = {
+            "raw_0t_r": float(t_0t),
+            "net_0t_r": float(t_0t),
+            "net_1t_r": float(t_1t),
+            "net_2t_r": float(t_2t),
+            "exit_reason": t_reason,
+            "exit_idx": int(t_exit_idx),
+            "exit_ts": int(series.close_ts[min(t_exit_idx, n - 1)]),
+            "hold_bars": max(1, int(t_exit_idx - t_idx)),
+            "triggered_scratch": t_trig_scratch,
+            "intrabar_sl_blocked_scratch": blocked_k,
+            "first_stop_k": traj.first_stop_k,
+            "split_50_activated": bool(sim_apex.runner_first_half_exited),
+            "scratch_k_used": int(k_cand),
+        }
+        _combined_memo[memo_key] = out_k
+        return dict(out_k)
+
+    combined_k_table: dict[int, dict[str, Any]] = {int(kv): _eval_combined_for_k(int(kv)) for kv in SCRATCH_K_GRID}
+    k_use = int(scratch_k_star) if int(scratch_k_star) in SCRATCH_K_GRID else 3
+    exit_trial = dict(combined_k_table[k_use])
+    intrabar_sl_blocked_scratch = bool(exit_trial["intrabar_sl_blocked_scratch"])
 
     # Scratch grid outcomes (strictly respecting D-75 sub-bar `-1R` lock)
     scratch_k_table: dict[int, dict[str, Any]] = {}
@@ -1935,7 +2011,8 @@ def _simulate_single_event_all_exits(
         "r_struct": r_struct,
         "atr14_t": atr_t,
         "stop_ticks": stop_ticks,
-        "friction_tier": classify_stop_ticks_tier(stop_ticks),
+        "friction_tier": classify_stop_ticks_tier(stop_ticks, cost_1t_r=c1_r),
+        "friction_tier_basis": "dimensionless_cost_1t_r",
         "cost_1t_r": c1_r,
         "cost_2t_r": c2_r,
         "horizons": h_metrics,
@@ -1947,6 +2024,7 @@ def _simulate_single_event_all_exits(
             "trial_scratch_split50_cusum": exit_trial,
         },
         "scratch_k_table": scratch_k_table,
+        "combined_k_table": combined_k_table,
         "intrabar_sl_blocked_scratch": intrabar_sl_blocked_scratch,
         "first_stop_k": traj.first_stop_k,
         "fast_stop": bool(h_metrics[16]["mfe_r"] < 0.8 and exit_fixed_2r["exit_reason"] == "sl"),
@@ -2210,6 +2288,15 @@ def run_stage1_align(
         is_mt4=is_mt4,
     )
     t_star_idx = int(audit_res.confirmed_idx)  # type: ignore[arg-type]
+    # P-09 HARD LOCK: fast-triage executes Stage 2 PnL panels immediately -> block >= 2025 seeds!
+    seed_close_ts_i = int(seed_cache.close_ts[t_star_idx])
+    if seed_close_ts_i >= 1_000_000_000:
+        cutoff_ft = int(MT4_2025_START_BEIJING_SERVER_TS if is_mt4 else DESIGN_2025_START_TS)
+        if seed_close_ts_i >= cutoff_ft:
+            raise LeakageGuardError(
+                f"fast-triage blocked (P-09): post-2024 seed (close_ts={seed_close_ts_i} >= {cutoff_ft}) "
+                "cannot enter Stage 2 PnL triage; use stage1-align for visual pattern search only."
+            )
     locked_fms = tuple(int(v) for v in audit_res.fms)
     win_bars = int(resolve_trajectory_window_bars(locked_fms))  # type: ignore[arg-type]
 
@@ -2243,11 +2330,23 @@ def run_stage1_align(
         dir_str = "long" if int(tw.sgn) > 0 else "short"
         fms_list = [int(x) for x in tw.fms]
         tag_prefix = "[跨尺标附录] " if is_appendix else ""
+        # Workbench opens domestic cards only via index symbol `KQ.i@<EXCH>.<SYM>` + `tianqin:<same>`;
+        # real contract ids (e.g. DCE.lh2309) are kept in `source_contract_id` for traceability.
+        _is_mt4_tw = str(tw.market).lower() == "mt4" or str(tw.contract_id).lower().startswith("mt4:")
+        _src_cid = str(tw.contract_id)
+        if _is_mt4_tw:
+            _wb_symbol = str(tw.symbol)
+            _wb_cid = _src_cid if _src_cid.lower().startswith("mt4:") else f"mt4:{str(tw.symbol).upper()}"
+        else:
+            _m = re.search(r"([A-Z]{2,5})\.([A-Za-z]+)", str(tw.symbol)) or re.search(r"([A-Z]{2,5})\.([A-Za-z]+)", _src_cid)
+            _wb_symbol = f"KQ.i@{_m.group(1)}.{_m.group(2)}" if _m else str(tw.symbol)
+            _wb_cid = f"tianqin:{_wb_symbol}"
         return {
-            "signal_id": str(tw.candidate_id),
-            "symbol": str(tw.symbol),
-            "contract_id": str(tw.contract_id),
-            "name": str(tw.symbol),
+            "signal_id": re.sub(r"[^A-Za-z0-9_.-]", "_", str(tw.candidate_id)),  # URL-safe: Workbench card API 404s on ':' '@'
+            "symbol": _wb_symbol,
+            "contract_id": _wb_cid,
+            "source_contract_id": _src_cid,
+            "name": _wb_symbol,
             "timeframe": str(tw.timeframe),
             "micro_tf": str(tw.timeframe),
             "macro_tf": str(tw.timeframe),
@@ -2356,8 +2455,13 @@ def _evaluate_dissection_panels(
     from .wide_context_features import compute_process_trajectory_32d, summarize_trajectory_derivatives
 
     # Build fast lookup from (market, source_kind, symbol, contract_id, timeframe) -> entry
+    # plus contract-id and domestic real-contract bridging lookup (fixes P-07 + Workbench contract_id rewrite).
     entry_lookup: dict[tuple[str, str, str, str, str], Any] = {}
+    entry_by_cid_tf: dict[tuple[str, str], Any] = {}
     entry_fallback: dict[tuple[str, str], Any] = {}
+    domestic_contracts_by_sym_tf: dict[tuple[str, str], list[Any]] = {}
+    eligible_entries_by_mkt_sym_tf: dict[tuple[str, str, str], list[Any]] = {}
+
     for ent in base_table.entries:
         is_mt4 = str(ent.market).lower() == "mt4" or str(ent.source_kind).lower() == "mt4"
         assert_no_post_2024_timestamps(
@@ -2367,42 +2471,117 @@ def _evaluate_dissection_panels(
         )
         key = (str(ent.market), str(ent.source_kind), str(ent.symbol), str(ent.contract_id), str(ent.timeframe))
         entry_lookup[key] = ent
+        entry_by_cid_tf[(str(ent.contract_id), str(ent.timeframe))] = ent
         entry_fallback[(str(ent.symbol), str(ent.timeframe))] = ent
+        norm_s = str(ent.symbol).upper() if is_mt4 else _normalize_domestic_sym(ent.symbol)
+        if is_mt4:
+            eligible_entries_by_mkt_sym_tf.setdefault(("mt4", norm_s, str(ent.timeframe)), []).append(ent)
+        elif is_constitutional_domestic_symbol(norm_s) and str(ent.source_kind) != "futures_index":
+            domestic_contracts_by_sym_tf.setdefault((norm_s, str(ent.timeframe)), []).append(ent)
+            eligible_entries_by_mkt_sym_tf.setdefault(("domestic", norm_s, str(ent.timeframe)), []).append(ent)
+
+    for c_list in domestic_contracts_by_sym_tf.values():
+        c_list.sort(key=lambda e: int(e.cache.open_ts[0]) if e.cache.n > 0 else 0)
+
+    def _bridge_domestic_index_to_real_contract(
+        norm_sym: str,
+        tf_str: str,
+        sig_ts: int,
+    ) -> tuple[Any, int] | None:
+        """Bridge a Stage 1 `futures_index` twin timestamp onto the active real `futures_contracts` entry."""
+        if sig_ts <= 0:
+            return None
+        cands = domestic_contracts_by_sym_tf.get((norm_sym, tf_str)) or []
+        best_match: tuple[int, Any, int] | None = None
+        for cand_ent in cands:
+            ots = cand_ent.cache.open_ts
+            if cand_ent.cache.n < 2:
+                continue
+            tf_tol = max(int(cand_ent.cache.tf_seconds or 60), 60)
+            if sig_ts < int(ots[0]) - tf_tol or sig_ts > int(ots[-1]) + tf_tol:
+                continue
+            pos = int(np.searchsorted(ots, sig_ts, side="left"))
+            for p_i in (pos - 1, pos):
+                if 0 <= p_i < cand_ent.cache.n - 1:
+                    diff_s = abs(int(ots[p_i]) - sig_ts)
+                    if diff_s <= tf_tol:
+                        if best_match is None or diff_s < best_match[0]:
+                            best_match = (diff_s, cand_ent, int(p_i))
+        if best_match is None:
+            return None
+        return best_match[1], best_match[2]
 
     series_cache_map: dict[tuple[str, str, str, str, str], Any] = {}
     evaluated_dom: list[dict[str, Any]] = []
     evaluated_mt4: list[dict[str, Any]] = []
     excluded_domestic_symbols: set[str] = set()
     excluded_index_count = 0
+    index_bridged_to_contract_count = 0
 
     for tw in twins:
         market = str(tw.market if hasattr(tw, "market") else tw.get("market", "domestic"))
         src_kind = str(tw.source_kind if hasattr(tw, "source_kind") else tw.get("source_kind", "futures_contracts"))
         sym = str(tw.symbol if hasattr(tw, "symbol") else tw.get("symbol", ""))
-        cid = str(tw.contract_id if hasattr(tw, "contract_id") else tw.get("contract_id", sym))
+        # Prefer `source_contract_id` when present so Workbench-rewritten `tianqin:KQ.i@...` cards still hit real contracts.
+        cid = str(
+            tw.contract_id
+            if hasattr(tw, "contract_id")
+            else (tw.get("source_contract_id") or tw.get("contract_id") or sym)
+        )
         tf = str(tw.timeframe if hasattr(tw, "timeframe") else tw.get("timeframe", ""))
         bar_idx = int(tw.bar_idx if hasattr(tw, "bar_idx") else tw.get("bar_idx", -1))
+        sig_ts = int(
+            tw.t_star
+            if hasattr(tw, "t_star")
+            else (tw.get("anchor_t_star") or tw.get("signal_time") or 0)
+        )
         sgn = int(tw.sgn if hasattr(tw, "sgn") else (1 if str(tw.get("direction", "long")) == "long" else -1))
-        is_mt4 = (market.lower() == "mt4") or (src_kind.lower() == "mt4")
+        is_mt4 = (market.lower() == "mt4") or (src_kind.lower() == "mt4") or cid.lower().startswith("mt4:")
 
-        # Constitutional Iron Rule 11 + All_15 lock: domestic Stage 2 PnL MUST use real main contracts in All_15 (0 au/ag)
+        # Constitutional Iron Rule 11 + All_15 lock: domestic Stage 2 PnL MUST use real main contracts in All_15 (0 au/ag).
+        # If Stage 1 emitted a `futures_index` twin, bridge it by timestamp onto the real main contract in `base_table`.
+        ent = None
         if not is_mt4:
-            if not is_constitutional_domestic_symbol(sym):
-                excluded_domestic_symbols.add(_normalize_domestic_sym(sym))
+            norm_sym_tw = _normalize_domestic_sym(sym)
+            if not is_constitutional_domestic_symbol(norm_sym_tw):
+                excluded_domestic_symbols.add(norm_sym_tw)
                 continue
-            if src_kind == "futures_index":
-                excluded_index_count += 1
-                continue
+            is_idx_twin = (
+                src_kind == "futures_index"
+                or cid.startswith("KQ.i@")
+                or cid.startswith("tianqin:KQ.i@")
+            )
+            if is_idx_twin:
+                bridged = _bridge_domestic_index_to_real_contract(norm_sym_tw, tf, sig_ts)
+                if bridged is None:
+                    excluded_index_count += 1
+                    continue
+                ent, bar_idx = bridged
+                src_kind = str(ent.source_kind)
+                cid = str(ent.contract_id)
+                sym = str(ent.symbol)
+                index_bridged_to_contract_count += 1
+            else:
+                k5 = (market, src_kind, norm_sym_tw, cid, tf)
+                ent = (
+                    entry_lookup.get((market, src_kind, sym, cid, tf))
+                    or entry_lookup.get(k5)
+                    or entry_by_cid_tf.get((cid, tf))
+                    or entry_fallback.get((norm_sym_tw, tf))
+                    or entry_fallback.get((sym, tf))
+                )
+        else:
+            k5 = (market, src_kind, sym, cid, tf)
+            ent = entry_lookup.get(k5) or entry_by_cid_tf.get((cid, tf)) or entry_fallback.get((sym, tf))
 
-        k5 = (market, src_kind, sym, cid, tf)
-        ent = entry_lookup.get(k5) or entry_fallback.get((sym, tf))
         if ent is None or bar_idx < 0 or bar_idx + 1 >= ent.cache.n:
             continue
-        if k5 not in series_cache_map:
-            series_cache_map[k5] = _cache_to_ohlcv_series(
-                ent.cache, symbol=sym, contract_id=cid, timeframe=tf, is_mt4=is_mt4
+        k5_eff = (str(ent.market), str(ent.source_kind), str(ent.symbol), str(ent.contract_id), str(ent.timeframe))
+        if k5_eff not in series_cache_map:
+            series_cache_map[k5_eff] = _cache_to_ohlcv_series(
+                ent.cache, symbol=str(ent.symbol), contract_id=str(ent.contract_id), timeframe=str(ent.timeframe), is_mt4=is_mt4
             )
-        ser = series_cache_map[k5]
+        ser = series_cache_map[k5_eff]
         sub_ser = None
         if sub_series_map is not None:
             sub_ser = sub_series_map.get((cid, tf)) or sub_series_map.get((sym, tf)) or sub_series_map.get((_normalize_domestic_sym(sym), tf))
@@ -2435,8 +2614,8 @@ def _evaluate_dissection_panels(
         yr = int(dt.datetime.fromtimestamp(close_ts_i, tz=dt.timezone.utc).year)
 
         rec = {
-            "symbol": _normalize_domestic_sym(sym) if not is_mt4 else sym.upper(),
-            "contract_id": cid,
+            "symbol": _normalize_domestic_sym(ent.symbol) if not is_mt4 else str(ent.symbol).upper(),
+            "contract_id": str(ent.contract_id),
             "timeframe": tf,
             "market": "mt4" if is_mt4 else "domestic",
             "bar_idx": bar_idx,
@@ -2457,8 +2636,62 @@ def _evaluate_dissection_panels(
     all_eval = evaluated_dom + evaluated_mt4
 
     # ---------------- Panel 1: Exit-Agnostic MFE/MAE Edge (H in 4, 8, 16, 32, 64) ----------------
-    # Compute market baseline mean raw return for H=16 (same-fms non-overlapping sample across base_table)
+    # Compute true stratified non-overlapping market baseline matched by `(market, symbol, timeframe, sgn)`
+    # (fixes P-07 where `base_h_means` was hardcoded to 0.0).
     base_h_means: dict[int, float] = {h: 0.0 for h in EXIT_AGNOSTIC_HORIZONS}
+    baseline_n_anchors = 0
+    baseline_method = "no_events"
+    if all_eval:
+        strata_counts: dict[tuple[str, str, str, int], int] = {}
+        for r in all_eval:
+            sk = (str(r["market"]), str(r["symbol"]), str(r["timeframe"]), int(r["sgn"]))
+            strata_counts[sk] = strata_counts.get(sk, 0) + 1
+        max_h_val = max(EXIT_AGNOSTIC_HORIZONS)
+        weighted_sum_h: dict[int, float] = {h: 0.0 for h in EXIT_AGNOSTIC_HORIZONS}
+        weight_tot_h: dict[int, float] = {h: 0.0 for h in EXIT_AGNOSTIC_HORIZONS}
+
+        for (mkt_s, sym_s, tf_s, sgn_s), cnt_s in strata_counts.items():
+            ents_s = eligible_entries_by_mkt_sym_tf.get((mkt_s, sym_s, tf_s)) or []
+            if not ents_s:
+                continue
+            stratum_rets: dict[int, list[float]] = {h: [] for h in EXIT_AGNOSTIC_HORIZONS}
+            is_mt4_s = mkt_s == "mt4"
+            for b_ent in ents_s:
+                sc = b_ent.cache
+                if sc.n < 25:
+                    continue
+                k5_b = (str(b_ent.market), str(b_ent.source_kind), str(b_ent.symbol), str(b_ent.contract_id), str(b_ent.timeframe))
+                if k5_b not in series_cache_map:
+                    series_cache_map[k5_b] = _cache_to_ohlcv_series(
+                        sc, symbol=str(b_ent.symbol), contract_id=str(b_ent.contract_id), timeframe=str(b_ent.timeframe), is_mt4=is_mt4_s
+                    )
+                b_ser = series_cache_map[k5_b]
+                min_b = 65 if sc.n > 90 else max(15, sc.n // 4)
+                stride_b = max(16, min(max_h_val, max(16, (sc.n - min_b) // 8)))
+                for t_b in range(min_b, sc.n - 2, stride_b):
+                    r_st_b, _, _ = _compute_causal_r_struct(b_ser, sc, t_b, sgn_s)
+                    if r_st_b <= 1e-9:
+                        continue
+                    ent_px_b = float(b_ser.open[t_b + 1])
+                    d_b = float(sgn_s)
+                    baseline_n_anchors += 1
+                    for h in EXIT_AGNOSTIC_HORIZONS:
+                        j_h = min(sc.n - 1, t_b + h)
+                        stratum_rets[h].append(float(d_b * (float(b_ser.close[j_h]) - ent_px_b) / r_st_b))
+            for h in EXIT_AGNOSTIC_HORIZONS:
+                if stratum_rets[h]:
+                    weighted_sum_h[h] += float(cnt_s) * float(np.mean(stratum_rets[h]))
+                    weight_tot_h[h] += float(cnt_s)
+
+        for h in EXIT_AGNOSTIC_HORIZONS:
+            if weight_tot_h[h] > 0.0:
+                base_h_means[h] = float(weighted_sum_h[h] / weight_tot_h[h])
+        baseline_method = (
+            "stratified_non_overlapping_same_symbol_tf_dir"
+            if baseline_n_anchors > 0
+            else "unavailable_zero_baseline_anchors"
+        )
+
     panel_1_horizons: dict[str, Any] = {}
     for h in EXIT_AGNOSTIC_HORIZONS:
         if all_eval:
@@ -2501,6 +2734,10 @@ def _evaluate_dissection_panels(
         "horizons": panel_1_horizons,
         "n_domestic_events": len(evaluated_dom),
         "n_mt4_events": len(evaluated_mt4),
+        "index_bridged_to_contract_count": int(index_bridged_to_contract_count),
+        "excluded_unbridged_index_count": int(excluded_index_count),
+        "baseline_n_anchors": int(baseline_n_anchors),
+        "baseline_method": baseline_method,
     }
 
     # ---------------- Panel 2: Stop-Ticks Friction Tiers x 0-cost/1t/2t x 5 Exits + 3D Slices ----------------
@@ -2821,6 +3058,7 @@ def run_stage2_dissect(
     record_to_ledger: bool = False,
     scratch_k_star: int = 3,
     n_boot_wrc: int = 400,
+    seed_anchor: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """SOP v3.1 Entry 2: Approval-Gated Stage 2 4-Dimensional Strategy Dissection."""
     # PHYSICAL HARD GATE: verify ZPJ Stage 1 approval receipt FIRST before any PnL calculation!
@@ -2829,6 +3067,26 @@ def run_stage2_dissect(
         expected_session_hash=expected_session_hash,
         expected_task_id=task_id,
     )
+    # P-09 HARD LOCK: Block >= 2025-01-01 seed anchors from entering Stage 2 PnL dissection!
+    if isinstance(seed_anchor, Mapping):
+        t_seed_raw = (
+            seed_anchor.get("anchor_close_ts")
+            or seed_anchor.get("anchor_t_star_close")
+            or seed_anchor.get("t_star")
+            or seed_anchor.get("anchor_t_star")
+        )
+        if t_seed_raw is not None:
+            t_seed_i = int(t_seed_raw)
+            if t_seed_i >= 1_000_000_000:
+                sym_s = str(seed_anchor.get("symbol") or "").upper()
+                mkt_s = str(seed_anchor.get("market") or "").strip().lower()
+                is_mt4_seed = (mkt_s == "mt4") or sym_s.startswith("MT4:") or sym_s in ("XAUUSD", "OILUSD", "EURUSD", "USDJPY")
+                cutoff_seed = int(MT4_2025_START_BEIJING_SERVER_TS if is_mt4_seed else DESIGN_2025_START_TS)
+                if t_seed_i >= cutoff_seed:
+                    raise LeakageGuardError(
+                        f"Stage 2 dissection blocked (P-09): post-2024 seed_anchor (t_star={t_seed_i} >= {cutoff_seed}) "
+                        "is strictly restricted to Stage 1 visual pattern search and forbidden in Stage 2 PnL evaluation."
+                    )
     panels = _evaluate_dissection_panels(
         task_id=task_id,
         role=role,
@@ -2900,6 +3158,15 @@ def run_fast_triage(
         is_mt4=is_mt4,
     )
     t_star_idx = int(audit_res.confirmed_idx)  # type: ignore[arg-type]
+    # P-09 HARD LOCK: fast-triage executes Stage 2 PnL panels immediately -> block >= 2025 seeds!
+    seed_close_ts_i = int(seed_cache.close_ts[t_star_idx])
+    if seed_close_ts_i >= 1_000_000_000:
+        cutoff_ft = int(MT4_2025_START_BEIJING_SERVER_TS if is_mt4 else DESIGN_2025_START_TS)
+        if seed_close_ts_i >= cutoff_ft:
+            raise LeakageGuardError(
+                f"fast-triage blocked (P-09): post-2024 seed (close_ts={seed_close_ts_i} >= {cutoff_ft}) "
+                "cannot enter Stage 2 PnL triage; use stage1-align for visual pattern search only."
+            )
     locked_fms = tuple(int(v) for v in audit_res.fms)
     seed_f18 = compute_wide_context_18d(seed_cache, t_star_idx, resolved_sgn, locked_fms)  # type: ignore[arg-type]
     seed_traj32 = compute_process_trajectory_32d(seed_cache, t_star_idx, resolved_sgn, locked_fms)  # type: ignore[arg-type]
@@ -2967,6 +3234,7 @@ def run_distill_strategy(
     mt4_sqlite: Path | str | None = "market-data/curated/mt4/live-bars/closed_bars.sqlite3",
     samples_root: Path | str = "strategy-research-v2",
     record_to_ledger: bool = True,
+    strict_label_bridge: bool = True,
 ) -> dict[str, Any]:
     """SOP v3.1 Entry 3: Channel A Native Strategy + FSM + Golden-Anchor Co-Distillation Bridge."""
     from .strategy_native_distiller import (
@@ -3011,6 +3279,7 @@ def run_distill_strategy(
             mt4_sqlite=mt4_sqlite,
             samples_root=samples_root,
             record_to_ledger=record_to_ledger,
+            strict_label_bridge=strict_label_bridge,
         )
     raise ValueError(f"stage must be 'stage1'/'align_only' or 'stage2'/'distill', got {stage!r}")
 
@@ -3290,6 +3559,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 expected_session_hash=qdoc.get("alignment_session_hash"),
                 role=args.role,
                 ledger_path=args.ledger_path,
+                seed_anchor=qdoc.get("seed_anchor"),
             )
             od = Path(args.out_dir)
             od.mkdir(parents=True, exist_ok=True)
@@ -3392,6 +3662,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     except Stage2ApprovalRequiredError as exc:
         print(f"[STAGE2_APPROVAL_REQUIRED exit_code=3] {exc}", file=sys.stderr, flush=True)
         return int(getattr(exc, "exit_code", 3))
+    except ValueError as exc:
+        if exc.__class__.__name__ == "Stage2LabelBridgeError":
+            print(f"[STAGE2_LABEL_BRIDGE_BLOCKED exit_code=5] {exc}", file=sys.stderr, flush=True)
+            return int(getattr(exc, "exit_code", 5))
+        raise
 
 
 if __name__ == "__main__":

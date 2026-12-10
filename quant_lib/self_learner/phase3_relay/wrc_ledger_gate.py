@@ -19,6 +19,7 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
+from ..data_guard import PROJECT_ROOT
 from ..phase3_atlas.seed_fast_query import (
     append_evolution_ledger,
     read_evolution_ledger_stats,
@@ -26,7 +27,7 @@ from ..phase3_atlas.seed_fast_query import (
 from ..stats_gate import white_reality_check_stationary_bootstrap
 from .compound_objective import assert_pre2025_boundary, winsorize_upper
 
-DEFAULT_EVOLUTION_LEDGER = Path("/Users/zpjing/Downloads/ProjectAI/S_Research/runs/evolution_ledger.jsonl")
+DEFAULT_EVOLUTION_LEDGER = PROJECT_ROOT / "runs" / "evolution_ledger.jsonl"
 
 
 @dataclass(frozen=True)
@@ -81,7 +82,11 @@ def build_synchronized_daily_excess_matrix(
     if base.size == 0 or not names:
         return names, np.empty((len(names), 0), dtype=np.float64), np.empty(0, dtype=np.int64)
 
-    day_ids = ts // 86400
+    # P-11 FIX: Align trading-day bucketing so domestic night session (21:00-02:30 CST) is NOT split across
+    # two calendar days (+3h maps 21:00..23:59 CST into next trading day D+1 alongside 00:00..15:00 CST).
+    # For MT4 CET/CEST server clock (NY + 6h, daily rollover at 23:00 server == 17:00 NY), shift +1h.
+    day_shift_sec = 3600 if is_mt4 else 3 * 3600
+    day_ids = (ts + day_shift_sec) // 86400
     uniq_days, inv = np.unique(day_ids, return_inverse=True)
     n_days = int(uniq_days.size)
 

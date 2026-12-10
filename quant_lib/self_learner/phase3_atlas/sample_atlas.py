@@ -25,7 +25,7 @@ from sklearn.cluster import AgglomerativeClustering
 from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.mixture import GaussianMixture
 
-from ..data_guard import DESIGN_2025_START_TS, MT4_2025_START_UTC
+from ..data_guard import DESIGN_2025_START_TS, MT4_2025_START_BEIJING_SERVER_TS, MT4_2025_START_UTC
 from . import LeakageGuardError
 from .sample_loader import AtlasRecord
 from .wide_context_features import CORE_18_CN_LABELS, CORE_18_FEATURE_NAMES
@@ -97,7 +97,7 @@ def assert_no_post_2024_timestamps(
     *,
     markets: Sequence[str] | np.ndarray | None = None,
     cutoff_domestic_ts: int = DESIGN_2025_START_TS,
-    cutoff_mt4_ts: int = MT4_2025_START_UTC,
+    cutoff_mt4_ts: int = MT4_2025_START_BEIJING_SERVER_TS,
     context: str = "historical_pool",
 ) -> None:
     """Physical hard lock (Lock A / Lock B / UT-5): raises `LeakageGuardError` on any >= 2025 bar."""
