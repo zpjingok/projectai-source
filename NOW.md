@@ -17,6 +17,7 @@
 - **SOP 执行卡（v3.3 广角硬锁封口版）**：四入口接通 G1~G4 硬锁、自动体检卡、K-MA 84D(7x12) 轨迹+相位包络+自动正向状态机、12 状态机（含 `slow_ma_spine`）、WRC/SPA、2016–2022 盲测与无量纲摩擦分层；新会话投喂样本零权限私改 `quant_lib/` 源码。见[执行卡](docs/AGENT_SAMPLE_EVOLUTION_SOP.md)。
 
 ## 3. 暂缓待办与记录索引
+- [八张空头样本的均线时序与原图](shotcut/conversations/2026-12-10_eight_sample_ma_sequence.md)：MA10 首次回升时 MA20 可继续下行，后段可走平或微抬，MA35 局部维持下行。ZPJ 选择保留 S-0603、S-0829 区间。公式待验。
 - **工作台现状与待办**：天勤 Pro 默认起点 `2025-07-01`（含）；视图支持清空清单并默认最近修改；收藏夹/样本批量导出内嵌冻结行情；待办：预备役右键复制/收藏重开、样本入池自动清高亮、1–15m/MT4 首屏读最近 2,000 根。
 - **`BACKLOG-20261202-01`（暂缓）**：修 `EVO3` 谷底止损并清 `ROUTED_v2` 4 项漏孔 → 固定入场对照成轨后提档 `MA20 下穿 MA35` 离场。
 - **关键记录**：[`SOP 执行卡`](docs/AGENT_SAMPLE_EVOLUTION_SOP.md)｜[`审计修复报告`](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[`广角硬锁验收纪要`](shotcut/conversations/2026-12-10_wide_angle_preflight_gates_and_6seeds_stage1.md)｜[`triage_samples_pool.json`](quant_lib/diagnostics/triage_samples_pool.json)（129 条）｜[`runs/evolution_ledger.jsonl`](runs/evolution_ledger.jsonl)（25 次试验）。

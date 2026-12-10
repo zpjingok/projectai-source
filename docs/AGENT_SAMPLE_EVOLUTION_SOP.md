@@ -25,6 +25,8 @@
 
 策略支持：`live_monitor/incubator/strategies/`、`_archive/2026-12-09_pre_protianqin_cutover/`、`FSM_xx`、`Preset A/B/C`、`S-B1_StepBE_W25 / S-B1_Intra`（影子账本插件）。
 
+- **离群样本豁免**：多样本同投时，个别样本与主体规律明显不符，标“离群”剔出拟合与好图率分母（须在报告列出样本号与理由），不强求公式覆盖全部样本。
+
 ## 2. 关键参数
 - `--sample-json` / `--anchor-seeds`（别名 `--golden-anchors`）：支持逗号分隔或多次传入多黄金样本 ID/路径；`@时间戳` 可指定锚点。
 - `--fms f-m-s`：涉及手绘标注样本时 G1 强制显式传入（如 `10-20-35`、`20-35-50`）；`--force-fms` 显式豁免跨尺标。
