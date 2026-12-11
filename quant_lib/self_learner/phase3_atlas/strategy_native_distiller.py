@@ -1775,6 +1775,13 @@ def _resolve_golden_anchor_representations(
     return resolved
 
 
+def _anchor_coordinates(anchors):
+    """Stable identity of each reviewed signal bar, independent of cache offsets."""
+    return [dict(anchor_id=a["anchor_id"], symbol=a["symbol"], timeframe=a["timeframe"],
+                 contract_id=a["doc"].get("contract_id"), is_mt4=a["is_mt4"], direction=a["sgn"],
+                 open_ts=a["t_star"], close_ts=a["anchor_close_ts"]) for a in anchors]
+
+
 def generate_native_stage1_alignment_queue(
     *,
     task_id: str,
@@ -2183,6 +2190,7 @@ def generate_native_stage1_alignment_queue(
     visual_only_count = sum(bool(a.get("is_post_2024")) for a in golden_anchors)
     funnel_meta["post_2024_anchors_visual_only_count"] = visual_only_count
     seed_anchor_meta = {
+        "golden_anchor_coordinates": _anchor_coordinates(golden_anchors),
         "post_2024_anchors_visual_only_count": visual_only_count,
         "strategy_id": adapter.strategy_id,
         "strategy_source": adapter.source_kind,
@@ -3038,6 +3046,7 @@ def run_native_double_knife_distillation(
     *,
     task_id: str,
     base_table: Any,
+    base_table_loader: Callable[[], Any] | None = None,
     approval_receipt: Mapping[str, Any] | Path | str | None,
     strategy_id_or_path: str | Path | None = None,
     signal_fn: SignalCallback | None = None,
@@ -3075,20 +3084,25 @@ def run_native_double_knife_distillation(
     reviewed_queue = verified_receipt.pop("review_queue")
     reviewed_anchor = reviewed_queue["seed_anchor"]
     visual_count = reviewed_anchor.get("post_2024_anchors_visual_only_count")
-    if type(visual_count) is not int or reviewed_queue.get("funnel", {}).get("post_2024_anchors_visual_only_count") != visual_count:
+    funnel = reviewed_queue.get("funnel")
+    if not isinstance(funnel, Mapping) or type(visual_count) is not int or funnel.get("post_2024_anchors_visual_only_count") != visual_count:
         raise Stage2ApprovalRequiredError("Rescan the native queue to bind the visual anchor count.", reason="queue_mismatch")
     if visual_count != 0:
         raise LeakageGuardError("Post-2024 visual anchors cannot authorize Stage 2 distillation.")
     if reviewed_anchor.get("fms") != list(fms) or reviewed_anchor.get("strategy_id") != adapter.strategy_id:
         raise Stage2ApprovalRequiredError("Reviewed strategy or FMS differs from requested strategy.", reason="queue_mismatch")
     base_exit_key = _resolve_baseline_exit_key(adapter.exit_scheme)
-    mounted_fsms = list(
-        resolve_mounted_fsm_ids(
-            fsm_preset=fsm_preset,
-            mount_regimes=mount_regimes,
-            resolved_strategy_path=adapter.resolved_path,
-        )
-    )
+    if anchor_seeds and fsm_preset == "auto_positive" and mount_regimes is None:
+        if reviewed_anchor.get("fsm_mount_mode") != "auto_positive":
+            raise Stage2ApprovalRequiredError("FSM mount mode differs from review.", reason="queue_mismatch")
+        # Freeze the specific FSMs selected during the reviewed Stage 1 probe.
+        mounted_fsms = reviewed_anchor.get("mounted_fsms")
+    else:
+        mounted_fsms = list(resolve_mounted_fsm_ids(
+            fsm_preset=fsm_preset, mount_regimes=mount_regimes, resolved_strategy_path=adapter.resolved_path))
+    if (not isinstance(mounted_fsms, list) or mounted_fsms != reviewed_anchor.get("mounted_fsms")
+            or any(fid not in FSM_FEATURE_REGISTRY for fid in mounted_fsms)):
+        raise Stage2ApprovalRequiredError("Mounted FSMs differ from review.", reason="queue_mismatch")
     standby_fsms = [fid for fid in FSM_FEATURE_REGISTRY if fid not in mounted_fsms] if diagnose_all_fsms else []
     eval_fsm_ids = mounted_fsms + standby_fsms
 
@@ -3107,9 +3121,12 @@ def run_native_double_knife_distillation(
         else []
     )
 
-    if reviewed_anchor.get("golden_anchor_ids") != [a["anchor_id"] for a in golden_anchors]:
+    if (reviewed_anchor.get("golden_anchor_ids") != [a["anchor_id"] for a in golden_anchors]
+            or reviewed_anchor.get("golden_anchor_coordinates") != _anchor_coordinates(golden_anchors)):
         raise Stage2ApprovalRequiredError("Golden anchors differ from reviewed queue.", reason="queue_mismatch")
 
+    if base_table is None and base_table_loader is not None:
+        base_table = base_table_loader()
     valid_entries, excluded_syms, excluded_idx_cnt = _iter_validated_domestic_entries(
         base_table, allow_index_for_stage1=False
     )

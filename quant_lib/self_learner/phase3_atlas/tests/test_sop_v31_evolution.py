@@ -190,7 +190,10 @@ def _with_reviewed_fixture(run, **kwargs):
         from quant_lib.self_learner.phase3_atlas import strategy_native_distiller as native
         fms = kwargs.get("fms", (10, 20, 35))
         adapter = native.resolve_strategy_adapter(kwargs.get("strategy_id_or_path"), signal_fn=kwargs.get("signal_fn"), fms=fms)
+        mounts = native.resolve_mounted_fsm_ids(fsm_preset=kwargs.get("fsm_preset", "core4_plus_native"),
+            mount_regimes=kwargs.get("mount_regimes"), resolved_strategy_path=adapter.resolved_path)
         seed_anchor = dict(strategy_id=adapter.strategy_id, fms=list(fms), golden_anchor_ids=[],
+                           mounted_fsms=list(mounts), golden_anchor_coordinates=[],
                            post_2024_anchors_visual_only_count=0)
     queue = build_stage1_alignment_queue_doc(
         task_id=kwargs["task_id"], channel="sample_atlas" if run is run_stage2_dissect else "strategy_distill",
@@ -1729,6 +1732,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 sample_size=6,
                 noise_sample_size=4,
                 fms=(10, 20, 35),
+                mount_regimes="box_comp,sac2,tyv,wqp2",
                 anchor_seeds=[anchor_1, anchor_2],
                 allow_low_seed_coverage=True,
             )
@@ -1761,6 +1765,18 @@ class TestSopV31Evolution(unittest.TestCase):
                 record_to_ledger=True,
                 n_boot_wrc=60,
             )
+            for anchors, mounts in [
+                ([dict(anchor_1, direction="short"), anchor_2], "box_comp,sac2,tyv,wqp2"),
+                ([anchor_1, anchor_2], "tyv"),
+            ]:
+                load = mock.Mock()
+                with self.subTest(mounts=mounts), self.assertRaises(Stage2ApprovalRequiredError):
+                    run_native_double_knife_distillation(task_id="ut_v21_09_gold", base_table=None,
+                        base_table_loader=load, signal_fn=lambda c: [], fms=(10, 20, 35), anchor_seeds=anchors,
+                        mount_regimes=mounts, review_queue=q_doc, record_to_ledger=False,
+                        approval_receipt=dict(task_id="ut_v21_09_gold", approved_for_stage2=True,
+                                              alignment_session_hash=q_doc["alignment_session_hash"]))
+                load.assert_not_called()
             proof = s2["L2"]["golden_anchor_must_pass_proof"]
             self.assertEqual(proof["n_golden_anchors"], 2)
             self.assertEqual(proof["kept_count"], 2)
@@ -4196,6 +4212,77 @@ class TestAuditFixes(unittest.TestCase):
                 t1 = _run([_mk(i, tamper) for i in range(6)], el_k)
                 m1 = {c.candidate_id: (c.d_final, c.d_traj) for c in t1 if c.representative_confirmed_at <= safe_s}
                 self.assertEqual(m0, m1, f"future tamper={tamper} el={el_k} changed past candidates")
+
+    def test_round8_pre_rollover_warmup_is_not_tradable(self):
+        from dataclasses import replace
+        from quant_lib.self_learner.phase3_atlas import seed_fast_query as sfq
+        start = _utc_epoch(2023, 1, 1)
+        def contract(cid, offset, n):
+            cache = _make_cache(n=n, start_ts=start + offset * 3600)
+            return CompactBarEntry("domestic", "futures_contracts", "CFFEX.IM", cid, "60m", cache)
+        monthly = contract("CFFEX.IM2405", 80, 164)
+        quarterly = contract("CFFEX.IM2406", 0, 321)
+        twin = dict(market="domestic", source_kind="futures_index", symbol="CFFEX.IM",
+                    contract_id="KQ.i@CFFEX.IM", timeframe="60m", direction="long",
+                    signal_time=start + 210 * 3600, representative_confirmed_at=start + 222 * 3600)
+        def check(entries, expected_id):
+            with mock.patch.object(sfq, "_cache_to_ohlcv_series", wraps=sfq._cache_to_ohlcv_series) as convert:
+                result = _with_reviewed_fixture(run_stage2_dissect, task_id="warmup", twins=[twin],
+                    approval_receipt=dict(task_id="warmup", approved_for_stage2=True), locked_fms=(10, 20, 35),
+                    base_table=CompactBarBaseTable.from_entries(entries), record_to_ledger=False, n_boot_wrc=20)
+            self.assertEqual(result["panel_1_exit_agnostic_edge"]["n_domestic_events"], int(expected_id is not None))
+            if expected_id:
+                self.assertEqual(convert.call_args_list[0].kwargs["contract_id"], expected_id)
+        check([quarterly, monthly], monthly.contract_id)
+        check([replace(quarterly, dominant_start_ts=start + 245 * 3600)], None)
+
+    def test_round8_mt4_clock_prefix(self):
+        from types import SimpleNamespace
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+        entries = [SimpleNamespace(market="mt4", symbol=s, timeframe="15m", contract_id=s,
+                                   cache=SimpleNamespace(close_ts=np.arange(12))) for s in ("MT4:XAUUSD", "xauusd")]
+        self.assertEqual(_confirmed_representatives(entries, [(0, 0, 0, 1, .2, .1), (1, 1, 0, 1, .1, .1)], 12), {1: 11})
+
+    def test_round8_native_cli_rejection_before_table_io(self):
+        from quant_lib.self_learner.phase3_atlas import seed_fast_query as sfq
+        with tempfile.TemporaryDirectory() as folder, mock.patch(
+            "quant_lib.self_learner.phase3_atlas.live_bar_window_scanner.build_or_load_compact_bar_base_table"
+        ) as load:
+            queue_file, receipt_file = Path(folder) / "queue.json", Path(folder) / "receipt.json"
+            for count in (0, 1):
+                fields = dict(strategy_id="different", fms=[10, 20, 35], golden_anchor_ids=[],
+                              golden_anchor_coordinates=[], mounted_fsms=[], post_2024_anchors_visual_only_count=count)
+                queue = sfq.build_stage1_alignment_queue_doc(task_id="cli", channel="strategy_distill", title="",
+                    note="", seed_anchor=fields, funnel={"post_2024_anchors_visual_only_count": count},
+                    scan_status="OK", signals=[])
+                queue_file.write_text(json.dumps(queue))
+                receipt_file.write_text(json.dumps(dict(task_id="cli", approved_for_stage2=True,
+                    alignment_session_hash=queue["alignment_session_hash"])))
+                rc = sfq.main(["distill-strategy", "--stage", "stage2", "--task-id", "cli", "--strategy",
+                               "Preset A", "--queue-json", str(queue_file), "--approval-receipt", str(receipt_file)])
+                self.assertEqual(rc, 3)
+                load.assert_not_called()
+
+    def test_round8_native_preflight_before_loading(self):
+        from quant_lib.self_learner.phase3_atlas import seed_fast_query as sfq
+        def signals(cache):
+            return []
+        fms = (10, 20, 35)
+        fields = dict(strategy_id="signals", fms=list(fms), golden_anchor_ids=[], golden_anchor_coordinates=[],
+                      mounted_fsms=[], post_2024_anchors_visual_only_count=0)
+        for changes, funnel in [({}, None), ({"golden_anchor_coordinates": [{"symbol": "other"}]}, {}),
+                                ({"mounted_fsms": ["ma_puff_shrink"]}, {})]:
+            q = sfq.build_stage1_alignment_queue_doc(task_id="gate", channel="strategy_distill", title="", note="",
+                seed_anchor=dict(fields, **changes), funnel={"post_2024_anchors_visual_only_count": 0},
+                scan_status="OK", signals=[])
+            if funnel is None:
+                q["funnel"] = None
+            loader = mock.Mock()
+            rec = dict(task_id="gate", approved_for_stage2=True, alignment_session_hash=q["alignment_session_hash"])
+            with self.subTest(changes=changes), self.assertRaises(Stage2ApprovalRequiredError):
+                sfq.run_distill_strategy(task_id="gate", stage="stage2", signal_fn=signals, fsm_preset="none",
+                    base_table_loader=loader, approval_receipt=rec, review_queue=q, record_to_ledger=False)
+            loader.assert_not_called()
 
     def test_round7_sample_cli_checks_channel_before_loading(self):
         from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc

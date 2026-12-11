@@ -177,6 +177,8 @@ class CompactBarEntry:
     contract_id: str
     timeframe: str
     cache: SeriesFeatureCache
+    dominant_start_ts: int | None = None
+    dominant_end_excl: int | None = None
 
 
 @dataclass(frozen=True)
@@ -449,6 +451,8 @@ def _load_domestic_contract_entries(
                 source_kind="futures_contracts",
                 symbol=code,
                 contract_id=contract_code,
+                dominant_start_ts=dom_start_ts,
+                dominant_end_excl=dom_end_excl,
                 timeframe=tf_n,
                 cache=sc,
             )
@@ -539,6 +543,8 @@ def _save_compact_table_cache(cache_npz: Path, cache_meta: Path, table: CompactB
         entries_meta.append(
             {
                 "idx": i,
+                "dominant_start_ts": e.dominant_start_ts,
+                "dominant_end_excl": e.dominant_end_excl,
                 "market": e.market,
                 "source_kind": e.source_kind,
                 "symbol": e.symbol,
@@ -588,6 +594,8 @@ def _load_compact_table_cache(cache_npz: Path, cache_meta: Path) -> CompactBarBa
                     source_kind=str(em["source_kind"]),
                     symbol=str(em["symbol"]),
                     contract_id=str(em["contract_id"]),
+                    dominant_start_ts=em.get("dominant_start_ts"),
+                    dominant_end_excl=em.get("dominant_end_excl"),
                     timeframe=str(em["timeframe"]),
                     cache=sc,
                 )
@@ -662,6 +670,7 @@ def build_or_load_compact_bar_base_table(
                 "mt4_tfs": list(mt4_tfs),
                 "include_index": bool(include_index),
                 "include_contracts": bool(include_contracts),
+                **({"contract_dominance_version": 1} if include_contracts else {}),
                 "include_mt4": bool(include_mt4),
             },
             sort_keys=True,
@@ -1081,7 +1090,7 @@ def _confirmed_representatives(entries, eligible_rows, width):
     streams = {}
     keys = [
         (e.market.strip().lower(),
-         (e.symbol if e.market.strip().lower() == "mt4" else normalize_code(e.symbol)).strip().upper(),
+         (e.symbol.strip().upper().removeprefix("MT4:") if e.market.strip().lower() == "mt4" else normalize_code(e.symbol)).strip().upper(),
          e.timeframe)
         for e in entries
     ]

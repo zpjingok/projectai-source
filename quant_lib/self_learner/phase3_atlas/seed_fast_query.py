@@ -25,7 +25,8 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
+from functools import partial
 
 import numpy as np
 from scipy.stats import chi2
@@ -3598,7 +3599,9 @@ def _evaluate_dissection_panels(
             eligible_entries_by_mkt_sym_tf.setdefault(("domestic", norm_s, str(ent.timeframe)), []).append(ent)
 
     for c_list in domestic_contracts_by_sym_tf.values():
-        c_list.sort(key=lambda e: int(e.cache.open_ts[0]) if e.cache.n > 0 else 0)
+        # Cached legacy entries lack dominance dates but end at each roll.
+        c_list.sort(key=lambda e: (int(e.cache.close_ts[-1]), int(e.cache.open_ts[0]), e.contract_id)
+                    if e.cache.n else (0, 0, e.contract_id))
 
     def _bridge_domestic_index_to_real_contract(
         norm_sym: str,
@@ -3611,13 +3614,20 @@ def _evaluate_dissection_panels(
             return None
         cands = domestic_contracts_by_sym_tf.get((norm_sym, tf_str)) or []
         best_match: tuple[int, Any, int] | None = None
+        decision_ts = confirmation or sig_ts
         for cand_ent in cands:
+            if cand_ent.dominant_start_ts is not None and decision_ts < cand_ent.dominant_start_ts:
+                continue
+            if cand_ent.dominant_end_excl is not None and decision_ts >= cand_ent.dominant_end_excl:
+                continue
             if confirmation:
                 closes = cand_ent.cache.close_ts
                 idx = int(np.searchsorted(closes, confirmation))
-                if idx + 1 < len(closes) and closes[idx] == confirmation:
-                    return cand_ent, idx
-                continue
+                if not len(closes) or confirmation < closes[0] or confirmation > closes[-1]:
+                    continue
+                if idx + 1 >= len(closes) or closes[idx] != confirmation:
+                    return None
+                return cand_ent, idx
             ots = cand_ent.cache.open_ts
             if cand_ent.cache.n < 2:
                 continue
@@ -4365,6 +4375,7 @@ def run_distill_strategy(
     strategy_id_or_path: str | Path | None = None,
     signal_fn: Any = None,
     base_table: Any = None,
+    base_table_loader: Callable[[], Any] | None = None,
     approval_receipt: Mapping[str, Any] | Path | str | None = None,
     expected_session_hash: str | None = None,
     review_queue: Mapping[str, Any] | Path | str | None = None,
@@ -4426,6 +4437,7 @@ def run_distill_strategy(
         )
     if st_norm == "stage2":
         return run_native_double_knife_distillation(
+            base_table_loader=base_table_loader,
             task_id=task_id,
             strategy_id_or_path=strategy_id_or_path,
             signal_fn=signal_fn,
@@ -4878,7 +4890,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     all_fsms_probe_precomputed=(probe_rows_pf, probe_mat_pf),
                 )
 
-            base_table = build_or_load_compact_bar_base_table(
+            load_base_table = partial(build_or_load_compact_bar_base_table,
                 domestic_archive=args.domestic_archive,
                 mt4_sqlite=args.mt4_sqlite,
                 cache_dir=args.cache_dir,
@@ -4892,7 +4904,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 task_id=args.task_id,
                 stage=st_norm,
                 strategy_id_or_path=args.strategy,
-                base_table=base_table,
+                base_table=load_base_table() if st_norm == "stage1" else None,
+                base_table_loader=load_base_table if st_norm == "stage2" else None,
                 approval_receipt=args.approval_receipt,
                 review_queue=args.queue_json,
                 expected_session_hash=args.expected_session_hash,
@@ -4973,6 +4986,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ScaleMismatchError, SeedSelfRecallError, FsmZeroActivationError, StrategyPoolCoverageError) as exc:
         print(f"[{exc.__class__.__name__.upper()} exit_code=2] {exc}", file=sys.stderr, flush=True)
         return int(getattr(exc, "exit_code", 2))
+    except LeakageGuardError as exc:
+        print(f"[LEAKAGE_GUARD exit_code=3] {exc}", file=sys.stderr, flush=True)
+        return 3
     except Stage2ApprovalRequiredError as exc:
         print(f"[STAGE2_APPROVAL_REQUIRED exit_code=3] {exc}", file=sys.stderr, flush=True)
         return int(getattr(exc, "exit_code", 3))
