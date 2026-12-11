@@ -1,10 +1,10 @@
 # NOW — 项目作战面板（2026-12-10 广角硬锁封口版 · 上限 60 行 / 6 KB）
 
-> 开工必读三件套：`AGENTS.md` + `NOW.md` + `knowledge/KNOWN_FACTS.md`（合计 `<= 15 KB`）。旧流水账归档于 `shotcut/archive/NOW_archive_20261202.md`。
+> 开工读 `AGENTS.md`、`NOW.md`、`knowledge/KNOWN_FACTS.md`。旧记录见 `shotcut/archive/NOW_archive_20261202.md`。
 
 ## 1. 当前阶段与下一步（Phase 0 · 全程严守 `Val_Look=0, MT4_Look=0` · 停开新策略）
 - **基线迁移（2026-12-03）**：备份 tag `pre-constitution-v2-20261203`，宪法 v2 三层瘦身完成；[Run 282](quant_lib/backtests/2026-12-03_282_self_study_feature_lift_30m_ag_explore/report.md)（30m，30 特征单测）**FAIL**（2025 无信息，2026 动量类 `<=1.12` 倍）。
-- **审计止血 + 广角硬锁封口（2026-12-10）**：Wave 1~3 修复（`P-01~P-14`）叠加**广角过程视野（`W=clamp(round(2.4*s),48,144)` + 4 条正交等权曲线）+ `single_ma_s` 相位修复 + 通用慢线脊梁 `slow_ma_spine`（`FSM_12`）+ `stage1-align` 多锚点保底轮询/周期同档隔离 + G1~G4 代码级启动硬锁 + SOP v3.3 零权限私改源码封口**全部落地并通过全量对抗单测（`runs/evolution_ledger.jsonl` 累计试次 `25` 条）。
+- **审计止血 + 广角硬锁封口（2026-12-10）**：Wave 1~3（`P-01~P-14`）、广角窗口、`single_ma_s` 相位、`slow_ma_spine`（`FSM_12`）、多锚点轮询/同档隔离与 G1~G4 硬锁已落地。详见本页验收纪要，账本试次 `25` 条。
 - **已作废历史产出**：`pre2025_fast_cache.npz/.meta.json` 已删，旧 `build-cache / query-triage / query-seeds` 抛 `DeprecatedFastCacheError`；旧 26 席 `Run 281` 与旧非独立脚本（`fsm_runner_stop_dissector.py` 等已标 `DEPRECATED`）全部停用，相关旧结论已作废不引用。
 - **真实主力合约基线（[Run 284](quant_lib/backtests/2026-12-08_284_orthogonal_core_portfolio_eval_ag_explore/report.md) → [Run 285](quant_lib/backtests/2026-12-08_285_dual_champion_sleeve_and_mt4_zeroshot_ag_explore/report.md)）**：国内 9 年 `60m/120m` 真实主力合约独立分仓（破箱+青春活力）最大回撤 `4.7%`、`Calmar 1.62`（2 跳 `1.41`），外盘 MT4 金油零改参数双强 **FAIL**；顺大河浅蹲（`Preset C`）国内（`+103.9R`，连续 8 年正）与外盘（`60+240m +15.9R`、`60+120m +51.4R`）双向为正（[`Run285纪要`](shotcut/conversations/2026-12-08_run285_dual_champion_sleeve_and_mt4_zeroshot.md)）。
 - **数据边界红线**：`>=2025` 实盘样本卡（如纸浆/中证1000 实盘卡）**仅允许用于 Stage 1 零盈亏视觉形态检索**，严禁进入 `<=2024` Stage 2 的 L2 必过锁与 `fast-triage`。
@@ -23,3 +23,4 @@
 - **`BACKLOG-20261202-01`（暂缓）**：修 `EVO3` 谷底止损并清 `ROUTED_v2` 4 项漏孔 → 固定入场对照成轨后提档 `MA20 下穿 MA35` 离场。
 - **关键记录**：[`SOP 执行卡`](docs/AGENT_SAMPLE_EVOLUTION_SOP.md)｜[`审计修复报告`](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[`广角硬锁验收纪要`](shotcut/conversations/2026-12-10_wide_angle_preflight_gates_and_6seeds_stage1.md)｜[`triage_samples_pool.json`](quant_lib/diagnostics/triage_samples_pool.json)（129 条）｜[`runs/evolution_ledger.jsonl`](runs/evolution_ledger.jsonl)（25 次试验）。
 - 2026-12-10 审计修复完成，s2 重扫出 20 条（d_final<=0.38）；待 ZPJ 核图 s2 队列；详见 shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md（s1 作废）
+- **Self Learning Round 5**：裸扫与原生队列因果门禁已修，待 Gemini 独立复验及公共核心旧失败处理。旧 s3 待重扫核图。[纪要与复验提示词](shotcut/conversations/2026-12-10_self_learner_round5_audit.md)。

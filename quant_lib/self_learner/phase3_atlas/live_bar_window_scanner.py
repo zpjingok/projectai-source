@@ -10,13 +10,11 @@ Implements Contract C (`SL-SOP-EVOLUTION-V3.1-20261209`):
 2. Stage-1 Zero-PnL Same-Scale Scan (`scan_stage1_twins`):
    - Hard-locks same 3-line scale `fms == seed_fms` across all 4 standard scales (including `35-50-60`);
      `cross_scale_mixed_in_main_pool == 0` always; optional `cross_scale_appendix` strictly separated.
-   - Only 2 directional sign hard gates (`H-Sign1` fast-MA slope same sign, `H-Sign2` no sharp opposite
-     curvature when `|curv_seed| >= 0.12`) + same-scale empirical quantile soft penalty `D_wide_quantile`
-     + causal same-symbol non-overlap dedup -> Top-500.
-   - Real-time 32D process trajectory reranking on Top-500 (`allow_elastic_band1=True` on Top-150)
-     with `D_final = 0.55 * D_traj + 0.45 * D_wide_quantile`.
-   - Scarcity hard rejection gate (`INSUFFICIENT_TRUE_TWINS`) when `< 15` candidates or rank-15
-     `D_final > 0.38`; never pads `top_twins` with distant false neighbors.
+   - Applies the seed phase envelope when active, then deduplicates in close-time order.
+   - Scores the retained 84D trajectories, causal 18D wide distances and consensus positive FSM locks.
+     The rigid trajectory cap and causal tail gate run before micro-elastic refinement.
+   - Emits only candidates inside the applicable combined distance cap. Reports `INSUFFICIENT_TRUE_TWINS`
+     when fewer than the requested minimum meet the cap.
    - Physically ZERO post-hoc PnL / outcome / exit fields anywhere in Stage-1 outputs.
 """
 from __future__ import annotations
@@ -60,6 +58,8 @@ from . import LeakageGuardError
 from .atlas_history_audit import CONSTITUTIONAL_ALL_15
 from .wide_context_features import (
     STANDARD_FMS_LADDERS,
+    TRAJ_DOMINANT_W_TRAJ,
+    TRAJ_DOMINANT_W_WIDE,
     TRAJ_NO_FSM_W_TRAJ,
     TRAJ_NO_FSM_W_WIDE,
     SeriesFeatureCache,
@@ -85,10 +85,9 @@ TRAJ_HALF_SATURATION_CAP: float = 0.50
 SCARCITY_D_FINAL_THRESHOLD: float = 0.38  # legacy: only used when a caller passes it explicitly
 # Zero-magic default D_final cap: trajectory at half-saturation midpoint (0.50) + wide term at the uniform-null
 # expected |U1-U2| = 1/3, weighted by production weights 0.65/0.20 (FSM term 0). = 0.391667.
-DERIVED_TRUE_TWIN_D_FINAL_CAP: float = 0.65 * TRAJ_HALF_SATURATION_CAP + 0.20 / 3.0
-# Declared implementation switch (not a strategy parameter): pools above this size dedup on 84D only,
-# then compute exact 18D on survivors (avoids a Python loop over millions of bars).
-DEDUP_EXACT_18D_POOL_LIMIT: int = 40_000
+DERIVED_TRUE_TWIN_D_FINAL_CAP: float = (
+    TRAJ_DOMINANT_W_TRAJ * TRAJ_HALF_SATURATION_CAP + TRAJ_DOMINANT_W_WIDE / 3.0
+)
 MIN_TRUE_TWINS_REQUIRED: int = 15
 INSUFFICIENT_TRUE_TWINS_CODE: str = "INSUFFICIENT_TRUE_TWINS"
 
@@ -949,11 +948,11 @@ def _causal_tail_gate(
     val_traj: np.ndarray,
     q_final: float | np.ndarray,
     q_traj: float | np.ndarray,
-    min_prefix: int,
+    target_count: int,
 ) -> np.ndarray:
     """Expanding-prefix quantile gate (strictly causal): row i is judged against the ceil(q*j)-th smallest bg_* among
-    the j rows with cts <= cts[i] (ties inserted together). q may be per-row. Prefixes with j < min_prefix pass
-    this gate (callers must still apply unconditional physical caps). Fenwick tree: O(n log n * k)."""
+    the j rows with cts <= cts[i] (ties inserted together). In early prefixes the tail widens to
+    accommodate up to target_count rows, capped at the median. Fenwick tree: O(n log n * k)."""
     n, k = bg_final.shape
     out = np.ones((n, k), dtype=bool)
     if n == 0:
@@ -997,13 +996,79 @@ def _causal_tail_gate(
                 _add(tf_tree, int(rf[order[j]]))
                 _add(tt_tree, int(rt[order[j]]))
                 j += 1
-            if j >= min_prefix:
-                for r in order[i:j]:
-                    thr_f = vf[_kth(tf_tree, max(int(np.ceil(qf[r] * j)), 1))]
-                    thr_t = vt[_kth(tt_tree, max(int(np.ceil(qt[r] * j)), 1))]
-                    out[r, a] = bool(val_final[r, a] <= thr_f and val_traj[r, a] <= thr_t)
+            prefix_floor = min(target_count, (j + 1) // 2)
+            for r in order[i:j]:
+                thr_f = vf[_kth(tf_tree, max(int(np.ceil(qf[r] * j)), prefix_floor, 1))]
+                thr_t = vt[_kth(tt_tree, max(int(np.ceil(qt[r] * j)), prefix_floor, 1))]
+                out[r, a] = bool(val_final[r, a] <= thr_f and val_traj[r, a] <= thr_t)
             i = j
     return out
+
+
+def _default_true_twin_cap(anchor_fsm: np.ndarray) -> float:
+    if np.any(anchor_fsm > 1e-9):
+        return DERIVED_TRUE_TWIN_D_FINAL_CAP
+    return TRAJ_NO_FSM_W_TRAJ * TRAJ_HALF_SATURATION_CAP + TRAJ_NO_FSM_W_WIDE / 3.0
+
+
+def _score_true_twin_pairs(
+    cts: np.ndarray,
+    scan_cts: np.ndarray,
+    envelope_pass_cts: np.ndarray,
+    trajectories: np.ndarray,
+    anchors: np.ndarray,
+    components: tuple[np.ndarray, np.ndarray, np.ndarray],
+    d_wide: np.ndarray,
+    candidate_fsm: np.ndarray,
+    anchor_fsm: np.ndarray,
+    target_count: int,
+    *,
+    envelope_active: bool,
+    elastic: bool,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Score candidate-anchor pairs in place and return final distance, FSM distance, and rigid eligibility."""
+    d_traj, d_shape, d_rhythm = components
+    d_final, d_fsm, _ = compute_positive_fsm_and_combined_distances(
+        d_traj, d_wide, candidate_fsm, anchor_fsm,
+    )
+    env_rate = np.ones(len(cts), dtype=np.float64)
+    if envelope_active:
+        n_pass = np.searchsorted(np.sort(envelope_pass_cts), cts, side="right")
+        n_scan = np.searchsorted(np.sort(scan_cts), cts, side="right")
+        env_rate = np.clip(n_pass / np.maximum(n_scan, 1), 1e-6, 1.0)
+    eligible = _causal_tail_gate(
+        cts, d_final, d_traj, d_final, d_traj,
+        np.minimum(0.50, TWIN_GATE_Q_FINAL / env_rate),
+        np.minimum(0.50, TWIN_GATE_Q_TRAJ / env_rate),
+        target_count,
+    )
+    eligible &= d_traj <= TRAJ_HALF_SATURATION_CAP
+    if elastic:
+        # Pairs compete only against their historical prefixes. Refine only eligible pairs.
+        for row, anchor in np.argwhere(eligible):
+            comp = process_trajectory_distance(
+                anchors[anchor], trajectories[row], allow_elastic_band1=True, return_components=True,
+            )
+            assert isinstance(comp, dict)
+            if comp["d_traj"] <= d_traj[row, anchor]:
+                d_traj[row, anchor] = comp["d_traj"]
+                d_shape[row, anchor] = comp["d_shape"]
+                d_rhythm[row, anchor] = comp["d_rhythm"]
+        d_final, d_fsm, _ = compute_positive_fsm_and_combined_distances(
+            d_traj, d_wide, candidate_fsm, anchor_fsm,
+        )
+    return d_final, d_fsm, eligible
+
+
+def _mounted_anchor_fsm(
+    anchors: Sequence[Mapping[str, Any]], n_fsms: int,
+) -> np.ndarray:
+    if not n_fsms or not anchors:
+        return np.zeros((len(anchors), 0), dtype=np.float64)
+    return np.vstack([
+        np.asarray(a.get("fsm_vec", np.zeros(n_fsms)), dtype=np.float64).reshape(n_fsms)
+        for a in anchors
+    ])
 
 
 def _scan_single_fms(
@@ -1028,9 +1093,8 @@ def _scan_single_fms(
     """Run same-scale unified multi-anchor scan (NO Top-500 static truncation; NO H-Sign1/2 hard kill gates):
     - Applies zero-magic-number Seed Cluster Phase Envelope when `M >= 3`.
     - Evaluates 100% of causal non-overlapping candidates on the full `84D (7x12)` K-MA coupled trajectory
-      with trajectory-dominant weights (`0.65 * D_traj + 0.20 * D_wide + 0.15 * D_fsm`, or `65:20` when
-      an anchor has zero positive FSM activation), plus band=1 elastic refinement (locking `j=0, 4, 11`)
-      on Top-150.
+      with trajectory-dominant weights and optional band=1 refinement on eligible candidate-anchor pairs.
+      `elastic_top_k` is a legacy switch. Positive values enable refinement.
     """
     from .strategy_native_distiller import (
         FSM_FEATURE_REGISTRY,
@@ -1064,18 +1128,7 @@ def _scan_single_fms(
     anchor_ids = [str(a.get("anchor_id") or f"seed_{idx_a}") for idx_a, a in enumerate(anchor_list)]
     A18 = np.vstack([np.asarray(a["features_18"], dtype=np.float64).reshape(18) for a in anchor_list])
     A84 = np.vstack([_extract_anchor_traj84(a) for a in anchor_list])  # (K, 84)
-    if fsm_ids:
-        F_A = np.vstack(
-            [
-                np.asarray(
-                    a.get("fsm_vec", np.zeros(len(fsm_ids), dtype=np.float64)),
-                    dtype=np.float64,
-                ).reshape(len(fsm_ids))
-                for a in anchor_list
-            ]
-        )
-    else:
-        F_A = np.zeros((k_anc, 0), dtype=np.float64)
+    F_A = _mounted_anchor_fsm(anchor_list, len(fsm_ids))
 
     envelope = _resolve_envelope_from_anchors(anchor_list, target_fms, explicit_envelope=seed_phase_envelope)
     env_active = bool(envelope.get("active", False))
@@ -1119,7 +1172,8 @@ def _scan_single_fms(
 
         for cand_sgn in dirs:
             n_scanned += n_loc
-            scan_cts_chunks.append(sc.close_ts[idx_arr].astype(np.int64))
+            if env_active:
+                scan_cts_chunks.append(sc.close_ts[idx_arr])
             sgn_arr_loc = np.full(n_loc, int(cand_sgn), dtype=np.int64)
             if env_active:
                 inv_loc = compute_phase_invariants_batch(sc, idx_arr, sgn_arr_loc, fms=target_fms)
@@ -1150,7 +1204,6 @@ def _scan_single_fms(
     pass_sgn_arr = np.concatenate(sgn_chunks)
     pass_cts_arr = np.concatenate(cts_chunks)
     T84_pool = np.vstack(t84_chunks)  # (n_total_pass, 84)
-    n_total_pass = int(pass_bar_arr.size)
 
     # Vectorized 84D K-MA trajectory distance across ALL envelope-passing bars first (trajectory-dominant!)
     d_traj_all, d_shape_all, d_rhythm_all = process_trajectory_distance_batch(T84_pool, A84)
@@ -1197,49 +1250,21 @@ def _scan_single_fms(
             out_idx.append(int(idx_ord))
         return out_idx
 
-    # If pool is <= 40,000 bars (typical under envelope or small tables), compute exact 18D before non-overlap
-    # dedup so local wave selection uses 84D+18D. For massive un-enveloped multi-year pools (> 40,000 bars),
-    # perform 12-bar non-overlap dedup directly by 84D trajectory distance first so ZERO waves are truncated,
-    # then compute exact 18D + causal quantile distances on 100% of surviving waves.
-    if n_total_pass <= DEDUP_EXACT_18D_POOL_LIMIT:
-        pass_entry_idx = pass_entry_arr.tolist()
-        pass_bar_idx = pass_bar_arr.tolist()
-        pass_sgn = pass_sgn_arr.tolist()
-
-        X_pool = np.empty((n_total_pass, 18), dtype=np.float64)
-        for k in range(n_total_pass):
-            sc = entries[pass_entry_idx[k]].cache
-            X_pool[k] = compute_wide_context_18d(sc, pass_bar_idx[k], pass_sgn[k], fms=target_fms)
-
-        d_wide_mat = _compute_causal_quantile_wide_distances(X_pool, A18, pass_cts_arr)
-        dedup_score_mat = TRAJ_NO_FSM_W_TRAJ * d_traj_all + TRAJ_NO_FSM_W_WIDE * d_wide_mat
-        dedup_score_min = np.min(dedup_score_mat, axis=1)
-        order_dedup = np.lexsort((pass_cts_arr, dedup_score_min))
-        non_overlap_indices = _run_causal_non_overlap(order_dedup)
-        n_after_non_overlap = len(non_overlap_indices)
-        n_eval = n_after_non_overlap
-        if n_eval == 0:
-            return [], n_scanned, n_pass_h1, n_pass_h2, n_pass_env, 0, 0, envelope
-        eval_idx_arr = np.array(non_overlap_indices, dtype=np.int64)
-        X_eval = X_pool[eval_idx_arr]
-        d_wide_eval = d_wide_mat[eval_idx_arr]
-    else:
-        traj_min_all = np.min(d_traj_all, axis=1)
-        order_dedup = np.lexsort((pass_cts_arr, traj_min_all))
-        non_overlap_indices = _run_causal_non_overlap(order_dedup)
-        n_after_non_overlap = len(non_overlap_indices)
-        n_eval = n_after_non_overlap
-        if n_eval == 0:
-            return [], n_scanned, n_pass_h1, n_pass_h2, n_pass_env, 0, 0, envelope
-        eval_idx_arr = np.array(non_overlap_indices, dtype=np.int64)
-        pass_entry_idx = pass_entry_arr.tolist()
-        pass_bar_idx = pass_bar_arr.tolist()
-        pass_sgn = pass_sgn_arr.tolist()
-        X_eval = np.empty((n_eval, 18), dtype=np.float64)
-        for ev_p, k_idx in enumerate(non_overlap_indices):
-            sc = entries[pass_entry_idx[k_idx]].cache
-            X_eval[ev_p] = compute_wide_context_18d(sc, pass_bar_idx[k_idx], pass_sgn[k_idx], fms=target_fms)
-        d_wide_eval = _compute_causal_quantile_wide_distances(X_eval, A18, pass_cts_arr[eval_idx_arr])
+    # Process closes in time order. Trajectory score only breaks ties within the same close.
+    # Wide distances always use the same causal background: the retained non-overlapping prefix.
+    order_dedup = np.lexsort((np.min(d_traj_all, axis=1), pass_cts_arr))
+    non_overlap_indices = _run_causal_non_overlap(order_dedup)
+    n_eval = n_after_non_overlap = len(non_overlap_indices)
+    eval_idx_arr = np.asarray(non_overlap_indices, dtype=np.int64)
+    pass_entry_idx = pass_entry_arr.tolist()
+    pass_bar_idx = pass_bar_arr.tolist()
+    pass_sgn = pass_sgn_arr.tolist()
+    X_eval = np.empty((n_eval, 18), dtype=np.float64)
+    for ev_pos, idx in enumerate(non_overlap_indices):
+        sc = entries[pass_entry_idx[idx]].cache
+        X_eval[ev_pos] = compute_wide_context_18d(sc, pass_bar_idx[idx], pass_sgn[idx], fms=target_fms)
+    cts_eval = pass_cts_arr[eval_idx_arr]
+    d_wide_eval = _compute_causal_quantile_wide_distances(X_eval, A18, cts_eval)
 
     # ABOLISHED Top-500 static pre-screen: 100% of causal non-overlapping candidates are evaluated on 84D + FSM!
     d_traj_eval = d_traj_all[eval_idx_arr].copy()
@@ -1266,52 +1291,12 @@ def _scan_single_fms(
     else:
         F_X = np.zeros((n_eval, 0), dtype=np.float64)
 
-    # Positive-only masked FSM distance + trajectory-dominant combined D_final (65/20/15 or 65:20 when anchor has 0 pos FSM)
-    d_final_eval, d_fsm_eval, _ = compute_positive_fsm_and_combined_distances(
-        d_traj_eval, d_wide_eval, F_X, F_A
+    d_final_eval, d_fsm_eval, gate_ok = _score_true_twin_pairs(
+        cts_eval, np.concatenate(scan_cts_chunks) if env_active else cts_eval,
+        pass_cts_arr, T84_eval, A84, (d_traj_eval, d_shape_eval, d_rhythm_eval),
+        d_wide_eval, F_X, F_A, max(1, int(top_out_k)),
+        envelope_active=env_active, elastic=elastic_top_k > 0,
     )
-    d_final_rigid = d_final_eval.copy()
-    d_traj_rigid = d_traj_eval.copy()
-
-    # ---- Strictly causal RIGID gate FIRST (R4-HIGH-1) ----
-    # (a) unconditional physical half-saturation cap on rigid D_traj (never tied to pool size);
-    # (b) per-row causal envelope pass rate env_rate(t) = cum_env(<=t) / cum_scanned(<=t);
-    # (c) causal expanding-prefix tail quantile on rigid distances (prefix-count warm-up).
-    cts_eval = pass_cts_arr[eval_idx_arr]
-    if env_active:
-        env_sorted = np.sort(pass_cts_arr)
-        scan_sorted = np.sort(np.concatenate(scan_cts_chunks))
-        cum_env = np.searchsorted(env_sorted, cts_eval, side="right").astype(np.float64)
-        cum_scan = np.searchsorted(scan_sorted, cts_eval, side="right").astype(np.float64)
-        env_rate_row = np.clip(cum_env / np.maximum(cum_scan, 1.0), 1e-6, 1.0)
-    else:
-        env_rate_row = np.ones(n_eval, dtype=np.float64)
-    q_f_row = np.minimum(0.50, TWIN_GATE_Q_FINAL / env_rate_row)
-    q_t_row = np.minimum(0.50, TWIN_GATE_Q_TRAJ / env_rate_row)
-    # Warm-up = ceil(top_out_k / q): a prefix smaller than this cannot statistically hold top_out_k rows at the 2%
-    # tail. Exemption depends ONLY on the causal prefix count (never on future rows); the 0.50 cap below always applies.
-    gate_warmup = int(np.ceil(max(1, int(top_out_k)) / TWIN_GATE_Q_FINAL))
-    gate_ok = _causal_tail_gate(
-        cts_eval, d_final_rigid, d_traj_rigid, d_final_rigid, d_traj_rigid, q_f_row, q_t_row, gate_warmup,
-    )
-    gate_ok &= d_traj_rigid <= TRAJ_HALF_SATURATION_CAP
-
-    # ---- Elastic refinement ONLY on gated rows, ALL of them (no cross-time Top-K competition) ----
-    # Each row's refinement depends only on itself and the anchors. `elastic_top_k <= 0` disables refinement.
-    if int(elastic_top_k) > 0:
-        for ev_pos in np.flatnonzero(np.any(gate_ok, axis=1)).tolist():
-            cand_t84 = T84_eval[ev_pos]
-            for k_a in range(k_anc):
-                comp = process_trajectory_distance(
-                    A84[k_a], cand_t84, allow_elastic_band1=True, return_components=True,
-                )
-                assert isinstance(comp, dict)
-                d_traj_eval[ev_pos, k_a] = float(comp["d_traj"])
-                d_shape_eval[ev_pos, k_a] = float(comp["d_shape"])
-                d_rhythm_eval[ev_pos, k_a] = float(comp["d_rhythm"])
-        d_final_eval, d_fsm_eval, _ = compute_positive_fsm_and_combined_distances(
-            d_traj_eval, d_wide_eval, F_X, F_A
-        )
     d_gated = np.where(gate_ok, d_final_eval, np.inf)
     best_k_arr = np.argmin(d_gated, axis=1)
     keep_arr = np.isfinite(d_gated[np.arange(n_eval), best_k_arr])
@@ -1405,12 +1390,13 @@ def scan_stage1_twins(
     - Main pool hard-locks `fms == seed_fms` (`cross_scale_mixed_in_main_pool == 0`).
     - Abolishes Top-500 static pre-screening: 100% of causal non-overlapping candidates are scored on the
       84D (`7 x 12`) K-MA coupled trajectory tensor with trajectory-dominant weights (`65/20/15`, or
-      `65:20` when an anchor has zero positive FSM activation).
-    - Applies zero-magic-number Seed Cluster Phase Envelope when `M >= 3` anchors are supplied.
+      `65:20` when the entire anchor set has zero positive FSM activation).
+    - Applies the Seed Cluster Phase Envelope when `M >= 3` anchors are supplied.
+    - Positive `elastic_top_k` enables refinement of eligible pairs. Zero disables it.
     - Triggers `status == "INSUFFICIENT_TRUE_TWINS"` when `< min_true_twins` or rank-`min_true_twins`
       `d_final > scarcity_threshold`, emitting ONLY true neighbors with `d_final <= scarcity_threshold`.
     """
-    from .strategy_native_distiller import select_per_anchor_quota_round_robin
+    from .strategy_native_distiller import FSM_FEATURE_REGISTRY, select_per_anchor_quota_round_robin
 
     # Re-verify strict pre-2025 lock on every entry
     for entry in base_table.entries:
@@ -1419,8 +1405,8 @@ def scan_stage1_twins(
     locked_fms = (int(seed_fms[0]), int(seed_fms[1]), int(seed_fms[2]))
     w_bars = resolve_trajectory_window_bars(locked_fms)
     if scarcity_threshold is None:
-        scarcity_threshold = DERIVED_TRUE_TWIN_D_FINAL_CAP
-    legacy_scarcity_floor = float(scarcity_threshold)
+        n_fsms = sum(str(fid) in FSM_FEATURE_REGISTRY for fid in mounted_fsm_ids)
+        scarcity_threshold = _default_true_twin_cap(_mounted_anchor_fsm(seed_anchors or (), n_fsms))
     seed_x18 = np.asarray(seed_features_18, dtype=np.float64).reshape(18)
     raw_traj = seed_trajectory_84 if seed_trajectory_84 is not None else seed_trajectory_32
     if raw_traj is None:
@@ -1541,7 +1527,7 @@ def scan_stage1_twins(
                 window_mode=window_mode,
                 top_pre_k=min(120, top_pre_k),
                 top_out_k=min(5, top_out_k),
-                elastic_top_k=min(50, elastic_top_k),
+                elastic_top_k=elastic_top_k,
                 non_overlap_bars=non_overlap_bars,
                 scan_both_directions=scan_both_directions,
                 min_warmup_bars=min_warmup_bars,

@@ -9,8 +9,8 @@ Implements Section 0.2 & Section 3.2 of `docs/AGENT_SAMPLE_EVOLUTION_SOP.md` (`S
 - Hard Constitutional Locks:
   1. Strict `<= 2024-12-31` boundary (`LeakageGuardError` on any `>= 2025-01-01` bar or signal; 0 cartridge consumption).
   2. Domestic PnL strictly locked to `CONSTITUTIONAL_ALL_15` real main contracts (physically excludes `SHFE.au / SHFE.ag`).
-  3. Stage 1 (`generate_native_stage1_alignment_queue`): deterministic outcome-independent chronological sampling,
-     physically ZERO PnL fields and ZERO qualitative veto phrases, writes directly to `research_queues/`.
+  3. Stage 1 (`generate_native_stage1_alignment_queue`): chronological sampling without golden anchors,
+     causal true-twin scoring with golden anchors. Both write zero-PnL queues to `research_queues/`.
   4. Stage 2 (`run_native_double_knife_distillation`): mandatory `verify_stage2_approval_receipt` hard gate,
      executes the `L0 -> L4` Four-Level Double-Knife Waterfall:
      - `L0`: Original strategy baseline (`0-cost / 1t / 2t`, `max_dd_2t_r`, `winsorized_95_2t_r`).
@@ -32,6 +32,7 @@ import datetime as dt
 import importlib.util
 import re
 import sys
+from bisect import bisect_left, insort
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -1806,16 +1807,16 @@ def generate_native_stage1_alignment_queue(
     - With `anchor_seeds` (`S_gold`): executes G1~G4 Pre-flight Hard Locks, builds zero-magic-number
       Seed Cluster Phase Envelope (`M >= 3`), auto-mounts Top-4 positive frozen FSMs (`>= 50%` positive),
       and evaluates 100% of causal non-overlapping native signals on the 84D (`7x12`) K-MA dual-scale
-      trajectory with trajectory-dominant scoring (`65/20/15`, or `65:20` when anchor has 0 positive FSMs).
+      trajectory with trajectory-dominant scoring (`65/20/15`, or `65:20` when the anchor set has no
+      positive FSM locks). Only pairs passing the shared true-twin gates enter the queue quota.
     """
+    from .live_bar_window_scanner import _default_true_twin_cap, _score_true_twin_pairs
     from .seed_fast_query import run_preflight_gates, write_preflight_diagnosis_json
     from .wide_context_features import (
         build_seed_phase_envelope,
         check_phase_envelope_pass,
         compute_phase_invariants,
-        compute_positive_fsm_and_combined_distances,
         compute_process_trajectory_84d,
-        process_trajectory_distance,
         process_trajectory_distance_batch,
         resolve_trajectory_window_bars,
     )
@@ -1925,6 +1926,7 @@ def generate_native_stage1_alignment_queue(
     raw_signals: list[dict[str, Any]] = []
     raw_reps: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
     n_native_total_pre_env = 0
+    scan_close_ts: list[int] = []
 
     for ent in valid_entries:
         cache = ent.cache
@@ -1975,6 +1977,7 @@ def generate_native_stage1_alignment_queue(
             n_native_total_pre_env += 1
             if has_anchors:
                 if env_active:
+                    scan_close_ts.append(int(cache.close_ts[bar_idx]))
                     pinv = compute_phase_invariants(cache, bar_idx, sgn, fms)
                     if not check_phase_envelope_pass(pinv, seed_phase_envelope):
                         continue
@@ -2033,7 +2036,6 @@ def generate_native_stage1_alignment_queue(
         K_anc = A18.shape[0]
         sig_close_ts = np.array([int(s["anchor_t_star_close"]) for s in raw_signals], dtype=np.int64)
 
-        d_wide_mat = _compute_causal_quantile_wide_distances(X18, A18, sig_close_ts)  # (N_sig, K_anc)
         d_traj_mat, d_shape_mat, d_rhythm_mat = process_trajectory_distance_batch(T84, A84)
 
         if mounted_fsms:
@@ -2043,19 +2045,12 @@ def generate_native_stage1_alignment_queue(
             F_X = np.zeros((N_sig, 0), dtype=np.float64)
             F_A = np.zeros((K_anc, 0), dtype=np.float64)
 
-        d_final_mat, d_fsm_mat, _ = compute_positive_fsm_and_combined_distances(
-            d_traj_mat, d_wide_mat, F_X, F_A
-        )
-
-        best_pre_anchor_idx = np.argmin(d_final_mat, axis=1)
-        pre_scores = d_final_mat[np.arange(N_sig), best_pre_anchor_idx]
-        cand_indices = list(range(N_sig))
-
-        # Causal non-overlap dedup (12 bars) ordered by trajectory-dominant combined score
-        cand_indices.sort(key=lambda i: (float(pre_scores[i]), int(raw_signals[i]["anchor_t_star_close"])))
+        # First accepted close wins the 12-bar window. Rigid trajectory breaks same-close ties.
+        trajectory_min = np.min(d_traj_mat, axis=1)
+        cand_indices = np.lexsort((trajectory_min, sig_close_ts))
         dedup_idx: list[int] = []
         seen_contract_bars: dict[tuple[str, str, str], list[int]] = {}
-        seen_symbol_ts: dict[tuple[str, str, str], list[int]] = {}
+        last_symbol_ts: dict[tuple[str, str, str], int] = {}
         for i in cand_indices:
             s = raw_signals[i]
             cid_s = str(s.get("source_contract_id") or s.get("contract_id") or s["symbol"])
@@ -2066,63 +2061,42 @@ def generate_native_stage1_alignment_queue(
             sig_ts = int(s["anchor_t_star"])
             tf_sec = max(int(s.get("tf_seconds") or _tf_to_seconds_approx(tf_s)), 60)
 
-            used_b = seen_contract_bars.setdefault((cid_s, tf_s, dir_s), [])
-            if any(abs(b_idx - b0) < 12 for b0 in used_b):
+            contract_key = (cid_s, tf_s, dir_s)
+            symbol_key = (sym_s, tf_s, dir_s)
+            used_bars = seen_contract_bars.setdefault(contract_key, [])
+            pos = bisect_left(used_bars, b_idx)
+            if (pos > 0 and b_idx - used_bars[pos - 1] < 12) or (
+                pos < len(used_bars) and used_bars[pos] - b_idx < 12
+            ):
                 continue
-            used_ts = seen_symbol_ts.setdefault((sym_s, tf_s, dir_s), [])
-            if any(abs(sig_ts - ts0) < 12 * tf_sec for ts0 in used_ts):
+            prev_ts = last_symbol_ts.get(symbol_key)
+            if prev_ts is not None and sig_ts - prev_ts < 12 * tf_sec:
                 continue
-            used_b.append(b_idx)
-            used_ts.append(sig_ts)
+            insort(used_bars, b_idx)
+            last_symbol_ts[symbol_key] = sig_ts
             dedup_idx.append(i)
 
-        # ABOLISHED Top-500 static truncation: 100% of dedup_idx evaluated on 84D + positive FSM!
-        n_eval = len(dedup_idx)
-        eval_arr = np.array(dedup_idx, dtype=np.int64)
-        d_traj_ev = d_traj_mat[eval_arr].copy()
-        d_shape_ev = d_shape_mat[eval_arr].copy()
-        d_rhythm_ev = d_rhythm_mat[eval_arr].copy()
-        d_wide_ev = d_wide_mat[eval_arr]
-        F_X_ev = F_X[eval_arr]
-        d_final_ev = d_final_mat[eval_arr].copy()
-        d_fsm_ev = d_fsm_mat[eval_arr].copy()
-
-        # Top-150 (+ per-anchor top neighborhood) micro-elastic band=1 refinement (locking j=0, 4, 11)
-        el_cap = 150
-        if n_eval > 0:
-            min_ev = np.min(d_final_ev, axis=1)
-            el_pick: set[int] = set()
-            if n_eval <= el_cap:
-                el_pick.update(range(n_eval))
-            else:
-                top_g = np.argpartition(min_ev, el_cap)[:el_cap]
-                el_pick.update(int(x) for x in top_g.tolist())
-                per_a = max(25, el_cap // max(1, K_anc))
-                for k_a in range(K_anc):
-                    col_k = d_final_ev[:, k_a]
-                    if per_a < n_eval:
-                        el_pick.update(int(x) for x in np.argpartition(col_k, per_a)[:per_a].tolist())
-                    else:
-                        el_pick.update(range(n_eval))
-            for ev_pos in sorted(el_pick):
-                orig_i = dedup_idx[ev_pos]
-                cand_t84 = T84[orig_i]
-                for k_a in range(K_anc):
-                    comp = process_trajectory_distance(
-                        A84[k_a], cand_t84, allow_elastic_band1=True, return_components=True
-                    )
-                    assert isinstance(comp, dict)
-                    d_traj_ev[ev_pos, k_a] = float(comp["d_traj"])
-                    d_shape_ev[ev_pos, k_a] = float(comp["d_shape"])
-                    d_rhythm_ev[ev_pos, k_a] = float(comp["d_rhythm"])
-            d_final_ev, d_fsm_ev, _ = compute_positive_fsm_and_combined_distances(
-                d_traj_ev, d_wide_ev, F_X_ev, F_A
-            )
-
-        best_k_ev = np.argmin(d_final_ev, axis=1)
+        eval_arr = np.asarray(dedup_idx, dtype=np.int64)
+        eval_cts = sig_close_ts[eval_arr]
+        d_traj_ev = d_traj_mat[eval_arr]
+        d_shape_ev = d_shape_mat[eval_arr]
+        d_rhythm_ev = d_rhythm_mat[eval_arr]
+        d_wide_ev = _compute_causal_quantile_wide_distances(X18[eval_arr], A18, eval_cts)
+        k_take = max(1, int(sample_size))
+        d_final_ev, d_fsm_ev, eligible = _score_true_twin_pairs(
+            eval_cts, np.asarray(scan_close_ts, dtype=np.int64), sig_close_ts,
+            T84[eval_arr], A84, (d_traj_ev, d_shape_ev, d_rhythm_ev), d_wide_ev,
+            F_X[eval_arr], F_A, k_take, envelope_active=env_active, elastic=True,
+        )
+        distance_cap = _default_true_twin_cap(F_A)
+        eligible &= d_final_ev <= distance_cap
+        near_distances = np.where(eligible, d_final_ev, np.inf)
+        best_k_ev = np.argmin(near_distances, axis=1)
         scored_top: list[tuple[float, float, float, float, float, float, int, str]] = []
         for ev_pos, orig_i in enumerate(dedup_idx):
             kb = int(best_k_ev[ev_pos])
+            if not eligible[ev_pos, kb]:
+                continue
             scored_top.append(
                 (
                     float(d_final_ev[ev_pos, kb]),
@@ -2136,7 +2110,6 @@ def generate_native_stage1_alignment_queue(
                 )
             )
 
-        k_take = max(1, int(sample_size))
         selected_top = select_per_anchor_quota_round_robin(
             scored_top,
             [str(ga["anchor_id"]) for ga in golden_anchors],
@@ -2167,15 +2140,17 @@ def generate_native_stage1_alignment_queue(
         # Physically separate noise/far-mismatch queue (`<task_id>_noise_top10.json`) per SOP v3.1 Step 1.3 #1
         k_noise = max(0, int(noise_sample_size))
         if k_noise > 0 and len(dedup_idx) > k_take:
-            far_scored = sorted(scored_top, key=lambda t: float(t[0]), reverse=True)[:k_noise]
-            for rk_n, tup_n in enumerate(far_scored, start=1):
-                idx_n = tup_n[6]
-                sig_n = dict(raw_signals[idx_n])
-                sig_n["pair_role"] = f"[老策略远端杂单 #{rk_n}] 综合距={float(tup_n[0]):.3f}"
+            selected_indices = {row[6] for row in selected_top}
+            far_distances = np.min(d_final_ev, axis=1)
+            far_order = np.argsort(-far_distances, kind="stable")
+            far_rows = [row for row in far_order if dedup_idx[row] not in selected_indices][:k_noise]
+            for rk_n, row in enumerate(far_rows, start=1):
+                sig_n = dict(raw_signals[dedup_idx[row]])
+                sig_n["pair_role"] = f"[老策略远端杂单 #{rk_n}] 综合距={far_distances[row]:.3f}"
                 sig_n["geometry_metrics"] = {
                     **dict(sig_n["geometry_metrics"]),
                     "noise_rank": rk_n,
-                    "pre_distance": round(float(tup_n[0]), 5),
+                    "pre_distance": round(float(far_distances[row]), 5),
                 }
                 noise_sampled.append(sig_n)
 
@@ -2189,6 +2164,8 @@ def generate_native_stage1_alignment_queue(
             "n_evaluated_for_traj": len(dedup_idx),
             "n_top500_for_traj": len(dedup_idx),
             "n_top20_emitted": len(sampled),
+            "n_true_twins": len(scored_top),
+            "true_twin_d_final_cap": distance_cap,
             "n_noise_emitted_separate_file": len(noise_sampled),
             "cross_scale_mixed_in_main_pool": 0,
             "excluded_domestic_symbols": excluded_syms,
