@@ -1191,9 +1191,9 @@ def _monotone_align_offsets(X: np.ndarray, Y: np.ndarray) -> list[int]:
     cost = {}
     for j in range(12):
         for o in _ALIGN_ALLOWED_OFFSETS.get(j, (-1, 0, 1)):
-            cost[(j, o)] = float(_TRAJ_TIME_WEIGHTS[j]) * float(
-                np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(X[:, j] - Y[:, j + o]))
-            ) + 0.05 * abs(o)
+            cost[(j, o)] = float(_TRAJ_TIME_WEIGHTS[j]) * (
+                float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(X[:, j] - Y[:, j + o]))) + 0.05 * abs(o)
+            )
     best = {(0, 0): (cost[(0, 0)], None)}
     for j in range(1, 12):
         for o in _ALIGN_ALLOWED_OFFSETS.get(j, (-1, 0, 1)):
@@ -1246,20 +1246,24 @@ def process_trajectory_distance(
 
     d_shape = float(d_s / (d_s + 0.90)) if d_s > 0.0 else 0.0
 
-    if allow_elastic_band1:
-        # Symmetric band=1 alignment applied to the rhythm term as well (same locks j=0,4,11)
-        B_al = np.stack([B[:, j + off_ab[j]] for j in range(12)], axis=1)
-        A_al = np.stack([A[:, j + off_ba[j]] for j in range(12)], axis=1)
-        r_pairs = ((A, B_al), (A_al, B))
-    else:
-        r_pairs = ((A, B),)
-    r_vals = []
-    for (X_, Y_) in r_pairs:
-        diff_abs = np.abs(np.diff(X_, axis=1) - np.diff(Y_, axis=1))
+    def _rhythm_raw(diff_abs: np.ndarray) -> float:
         w_mean_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_DT_WEIGHTS[None, :] * diff_abs))
         w_near_max_dt = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.max(diff_abs[:, 3:], axis=1)))
-        r_vals.append(0.60 * w_mean_dt + 0.40 * w_near_max_dt)
-    r_raw = float(np.mean(r_vals))
+        return 0.60 * w_mean_dt + 0.40 * w_near_max_dt
+
+    dA = np.diff(A, axis=1)
+    dB = np.diff(B, axis=1)
+    r_rigid = _rhythm_raw(np.abs(dA - dB))
+    if allow_elastic_band1:
+        # Compare REAL unit-step differences (never differences of resampled series): segment j of A is matched to
+        # real segment clip(j+off) of B through the monotone offsets; symmetric; never worse than rigid.
+        m_ab = [int(np.clip(j + off_ab[j], 0, 10)) for j in range(11)]
+        m_ba = [int(np.clip(j + off_ba[j], 0, 10)) for j in range(11)]
+        d_ab = np.abs(dA - dB[:, m_ab])
+        d_ba = np.abs(dB - dA[:, m_ba])
+        r_raw = min(r_rigid, _rhythm_raw(0.5 * (d_ab + d_ba)))
+    else:
+        r_raw = r_rigid
     d_rhythm = float(r_raw / (r_raw + 0.65)) if r_raw > 0.0 else 0.0
 
     d_traj = float(0.50 * d_shape + 0.50 * d_rhythm)
@@ -1685,12 +1689,15 @@ def compute_positive_fsm_and_combined_distances(
             denom = np.maximum(np.where(own, a_k, 1.0)[None, :], x_pos)
             cost_own = np.clip(np.abs(a_k[None, :] - x_pos) / np.maximum(denom, 1e-12), 0.0, 1.0)
             if consensus_lock:
-                # Non-positive anchors share the seed-set consensus positive target (max over positive anchors),
-                # so no anchor gets a cheaper magnitude penalty than the positive ones.
-                g_pos = np.max(np.maximum(fa_arr, 0.0)[:, mask_k], axis=0)  # type: ignore[index]
-                cost_miss = np.clip(
-                    np.abs(g_pos[None, :] - x_pos) / np.maximum(np.maximum(g_pos[None, :], x_pos), 1e-12), 0.0, 1.0
-                )
+                # Non-own anchors pay, per dimension, the WORST cost among all positive anchors of that dimension
+                # => cost_miss >= cost_own for every positive anchor and every candidate value.
+                pos_all = np.maximum(fa_arr[:, mask_k], 0.0)  # type: ignore[index]  # (K, P)
+                worst = np.zeros_like(x_pos)
+                for m in range(pos_all.shape[0]):
+                    am = pos_all[m][None, :]
+                    cm = np.clip(np.abs(am - x_pos) / np.maximum(np.maximum(am, x_pos), 1e-12), 0.0, 1.0)
+                    worst = np.where(am > 1e-9, np.maximum(worst, cm), worst)
+                cost_miss = worst
             else:
                 cost_miss = (x_pos <= 1e-9).astype(np.float64)
             dim_cost = np.where(own[None, :], cost_own, cost_miss)

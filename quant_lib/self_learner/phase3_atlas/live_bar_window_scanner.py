@@ -80,6 +80,8 @@ from .wide_context_features import (
 
 TWIN_GATE_Q_FINAL: float = 0.02
 TWIN_GATE_Q_TRAJ: float = 0.03
+# d=r/(r+c) half-saturation midpoint (raw error == saturation scale <=> d == 0.5): OOD guard on trajectory
+TRAJ_HALF_SATURATION_CAP: float = 0.50
 SCARCITY_D_FINAL_THRESHOLD: float = 0.38
 # Declared implementation switch (not a strategy parameter): pools above this size dedup on 84D only,
 # then compute exact 18D on survivors (avoids a Python loop over millions of bars).
@@ -936,6 +938,45 @@ def _resolve_envelope_from_anchors(
     return build_seed_phase_envelope([])
 
 
+def _causal_tail_gate(
+    cts: np.ndarray,
+    bg_final: np.ndarray,
+    bg_traj: np.ndarray,
+    val_final: np.ndarray,
+    val_traj: np.ndarray,
+    q_final: float,
+    q_traj: float,
+    min_prefix: int,
+) -> np.ndarray:
+    """Expanding-prefix quantile gate: row i is judged against quantiles of bg_* over rows with cts <= cts[i]
+    (strictly causal). Prefixes smaller than `min_prefix` rows pass ungated."""
+    from bisect import insort
+
+    n, k = bg_final.shape
+    out = np.ones((n, k), dtype=bool)
+    if n < min_prefix:
+        return out
+    order = np.argsort(cts, kind="stable")
+    sf = [[] for _ in range(k)]
+    st = [[] for _ in range(k)]
+    i = 0
+    while i < n:
+        j = i
+        while j < n and cts[order[j]] == cts[order[i]]:
+            for a in range(k):
+                insort(sf[a], float(bg_final[order[j], a]))
+                insort(st[a], float(bg_traj[order[j], a]))
+            j += 1
+        if j >= min_prefix:
+            for a in range(k):
+                tf = sf[a][int(np.floor(q_final * (j - 1)))]
+                tt = st[a][int(np.floor(q_traj * (j - 1)))]
+                for r in order[i:j]:
+                    out[r, a] = bool(val_final[r, a] <= tf and val_traj[r, a] <= tt)
+        i = j
+    return out
+
+
 def _scan_single_fms(
     entries: Sequence[CompactBarEntry],
     *,
@@ -1198,6 +1239,8 @@ def _scan_single_fms(
     d_final_eval, d_fsm_eval, _ = compute_positive_fsm_and_combined_distances(
         d_traj_eval, d_wide_eval, F_X, F_A
     )
+    d_final_rigid = d_final_eval.copy()
+    d_traj_rigid = d_traj_eval.copy()
 
     # Top-150 (plus per-anchor top neighborhood) micro-elastic band=1 refinement (locking j=0, j=4, j=11)
     el_cap = max(0, int(elastic_top_k))
@@ -1237,17 +1280,20 @@ def _scan_single_fms(
             d_traj_eval, d_wide_eval, F_X, F_A
         )
 
-    # Per-anchor empirical-null gate (no hand constants beyond the two quantile levels): a candidate is a true
-    # twin of anchor k only if BOTH d_final and d_traj lie in the low tail of that anchor's own background
-    # distribution (all H1/H2-passing, causal non-overlapping candidates on the same scale).
-    q_fin = np.quantile(d_final_eval, TWIN_GATE_Q_FINAL, axis=0)
-    q_trj = np.quantile(d_traj_eval, TWIN_GATE_Q_TRAJ, axis=0)
-    # The quantile is only meaningful if the 2% tail can hold the requested output size.
+    # Per-anchor CAUSAL empirical-null gate. Thresholds come from RIGID (pre-elastic) distances of candidates whose
+    # close time is <= the candidate's own close time (expanding prefix; ties inserted together), so future bars can
+    # never change a past candidate's gate. The tail level is divided by the envelope pass rate so the gate targets
+    # the 2%/3% tail of the same-scale H1/H2 background rather than of the envelope survivors.
     gate_min_pool = int(np.ceil(max(1, int(top_out_k)) / TWIN_GATE_Q_FINAL))
+    env_rate = float(np.clip(n_pass_env / max(1, n_pass_h2), 1e-6, 1.0)) if (isinstance(envelope, dict) and envelope.get("active") and n_pass_env > 0) else 1.0
+    q_f_eff = min(0.50, TWIN_GATE_Q_FINAL / env_rate)
+    q_t_eff = min(0.50, TWIN_GATE_Q_TRAJ / env_rate)
+    gate_ok = _causal_tail_gate(
+        pass_cts_arr[eval_idx_arr], d_final_rigid, d_traj_rigid, d_final_eval, d_traj_eval,
+        q_f_eff, q_t_eff, gate_min_pool,
+    )
     if n_eval >= gate_min_pool:
-        gate_ok = (d_final_eval <= q_fin[None, :]) & (d_traj_eval <= q_trj[None, :])
-    else:
-        gate_ok = np.ones_like(d_final_eval, dtype=bool)
+        gate_ok &= d_traj_eval <= TRAJ_HALF_SATURATION_CAP
     d_gated = np.where(gate_ok, d_final_eval, np.inf)
     best_k_arr = np.argmin(d_gated, axis=1)
     keep_arr = np.isfinite(d_gated[np.arange(n_eval), best_k_arr])

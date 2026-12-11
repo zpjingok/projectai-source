@@ -4029,7 +4029,7 @@ class TestAuditFixes(unittest.TestCase):
         A, B = np.tile(wave, (7, 1)), np.tile(w2, (7, 1))
         r = process_trajectory_distance(A, B, allow_elastic_band1=False, return_components=True)
         e = process_trajectory_distance(A, B, allow_elastic_band1=True, return_components=True)
-        self.assertGreater(e["d_rhythm"], 0.9 * r["d_rhythm"])
+        self.assertGreater(e["d_rhythm"], 0.5 * r["d_rhythm"])
         self.assertAlmostEqual(
             process_trajectory_distance(A, A, allow_elastic_band1=True, return_components=True)["d_rhythm"], 0.0
         )
@@ -4051,9 +4051,69 @@ class TestAuditFixes(unittest.TestCase):
         self.assertFalse(hasattr(lbws, "_seed_cluster_scarcity_threshold"))
         self.assertLess(lbws.TWIN_GATE_Q_FINAL, 0.1)
 
-    def test_research_queue_listing_skips_non_queue_json(self) -> None:
-        src = (Path(__file__).resolve().parents[4] / "research-ui" / "model_review.py").read_text(encoding="utf-8")
-        self.assertIn('"signals" not in data', src)
+    def test_g3_three_anchor_negative_never_beats_weak_positive(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import (
+            compute_positive_fsm_and_combined_distances,
+        )
+
+        F_A = np.array([[1.0, 1.0], [0.5, 1.0], [-1.0, -1.0]])
+        rng = np.random.default_rng(0)
+        F_X = np.vstack([np.array([[1.0, 1.0], [0.5, 1.0], [0.25, 0.25]]), rng.choice([-1, 0, 0.25, 0.5, 1.0], size=(50, 2))])
+        _, d_fsm, _ = compute_positive_fsm_and_combined_distances(
+            np.full((len(F_X), 3), 0.35), np.full((len(F_X), 3), 0.2), F_X, F_A, consensus_lock=True
+        )
+        self.assertTrue(np.all(d_fsm[:, 2] >= d_fsm[:, 0] - 1e-12))
+        self.assertTrue(np.all(d_fsm[:, 2] >= d_fsm[:, 1] - 1e-12))
+
+    def test_elastic_one_step_shift_not_worse_than_rigid(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import process_trajectory_distance
+
+        t = np.linspace(0, 11, 120)
+        w = np.sin(t * 0.55) + 0.12 * t
+        b_idx = np.arange(12) * 10
+        s_idx = b_idx.copy()
+        s_idx[5:11] = np.clip(b_idx[5:11] - 9, 40, 110)
+        for amp in (0.6, 1.2, 2.5):
+            A, B = np.tile(amp * w[b_idx], (7, 1)), np.tile(amp * w[s_idx], (7, 1))
+            rg = process_trajectory_distance(A, B, allow_elastic_band1=False, return_components=True)
+            el = process_trajectory_distance(A, B, allow_elastic_band1=True, return_components=True)
+            self.assertLessEqual(el["d_rhythm"], rg["d_rhythm"] + 1e-12)
+            self.assertLessEqual(el["d_shape"], rg["d_shape"] + 1e-12)
+
+    def test_causal_tail_gate_ignores_future_rows(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _causal_tail_gate
+
+        rng = np.random.default_rng(1)
+        n, cut = 3000, 2000
+        cts = np.arange(n, dtype=np.int64)
+        bf = rng.random((n, 2))
+        bt = bf.copy()
+        g0 = _causal_tail_gate(cts, bf, bt, bf, bt, 0.02, 0.03, 1000)
+        bf2, bt2 = bf.copy(), bt.copy()
+        bf2[cut:] = rng.random((n - cut, 2)) * 100
+        bt2[cut:] = bf2[cut:]
+        g1 = _causal_tail_gate(cts, bf2, bt2, bf2, bt2, 0.02, 0.03, 1000)
+        self.assertTrue(np.array_equal(g0[:cut], g1[:cut]))
+        self.assertGreater(int(g0[1500:cut].sum()), 0)
+        self.assertLess(float(g0[1500:cut].mean()), 0.2)
+
+    def test_list_and_clear_research_queues_real_call(self) -> None:
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "research-ui"))
+        import model_review
+
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "q1.json").write_text(json.dumps({"title": "q", "signals": [{"signal_id": "a"}]}), encoding="utf-8")
+            (d / "card_seed_preflight_diagnosis.json").write_text(json.dumps({"schema": "x"}), encoding="utf-8")
+            obj = object.__new__(model_review.ModelReview)
+            obj._rq_dir = lambda: d  # type: ignore[method-assign]
+            ids = [q["id"] for q in obj.list_research_queues()["queues"]]
+            self.assertEqual(ids, ["q1"])
+            obj.clear_research_queues()
+            self.assertTrue((d / "card_seed_preflight_diagnosis.json").exists())
+            self.assertTrue((d / ".backup_research_queues" / "q1.json").exists())
+            self.assertFalse((d / "q1.json").exists())
 
 
 if __name__ == "__main__":

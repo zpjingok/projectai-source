@@ -1765,10 +1765,18 @@ class ModelReview:
 
     def clear_research_queues(self) -> dict:
         deleted = 0
+        import shutil
+
+        bak = self._rq_dir() / ".backup_research_queues"
         for path in self._rq_dir().glob("*.json"):
-            if path.is_file():
-                path.unlink(missing_ok=True)
-                deleted += 1
+            if not path.is_file():
+                continue
+            data = _read_json(path, {})
+            if not isinstance(data, dict) or "signals" not in data:
+                continue  # never touch non-queue JSON
+            bak.mkdir(exist_ok=True)
+            shutil.move(str(path), str(bak / path.name))
+            deleted += 1
         return {"deleted": deleted, **self.list_research_queues()}
 
     def list_research_queues(self) -> dict:
