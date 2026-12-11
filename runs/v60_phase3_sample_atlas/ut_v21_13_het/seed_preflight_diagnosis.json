@@ -80,7 +80,9 @@
       "status": "PASS",
       "n_seeds_checked": 2,
       "n_passed": 2,
-      "failed_seeds": []
+      "failed_seeds": [],
+      "max_consensus_self_d_final": 0.1125,
+      "consensus_heterogeneity_warning": "共识锁下种子自距最大 0.1125 > 0.05：种子簇状态机正向维存在分歧"
     },
     "G3_fsm_activation": {
       "status": "PASS",
@@ -192,7 +194,8 @@
         "trend_youth_vigor": 1.0,
         "ma2035_orbit_v2": 1.0,
         "window_queue_pinch_v2": 1.0
-      }
+      },
+      "self_recall_d_final_consensus": 0.0
     },
     {
       "anchor_id": "GOLD-HOOK",
@@ -243,7 +246,8 @@
         "trend_youth_vigor": 0.0,
         "ma2035_orbit_v2": 0.0,
         "window_queue_pinch_v2": 0.0
-      }
+      },
+      "self_recall_d_final_consensus": 0.1125
     }
   ],
   "all_fsms_probe": [

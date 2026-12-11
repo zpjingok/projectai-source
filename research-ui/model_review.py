@@ -1775,7 +1775,11 @@ class ModelReview:
             if not isinstance(data, dict) or "signals" not in data:
                 continue  # never touch non-queue JSON
             bak.mkdir(exist_ok=True)
-            shutil.move(str(path), str(bak / path.name))
+            dst = bak / path.name
+            if dst.exists():
+                import time as _time
+                dst = bak / f"{path.stem}.{int(_time.time() * 1000)}.json"
+            shutil.move(str(path), str(dst))
             deleted += 1
         return {"deleted": deleted, **self.list_research_queues()}
 

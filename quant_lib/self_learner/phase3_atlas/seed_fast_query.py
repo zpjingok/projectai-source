@@ -1761,6 +1761,16 @@ def run_preflight_gates(
         d_fin_self, _, _ = compute_positive_fsm_and_combined_distances(
             d_traj_self, d_wide_self, F_A, F_A, consensus_lock=False
         )
+        # Diagnostic only: self distance under the production consensus-locked metric (structural residual of seeds
+        # that miss a consensus-positive FSM dim). Hard block still uses the independent metric above.
+        d_fin_self_cons, _, _ = compute_positive_fsm_and_combined_distances(
+            d_traj_self, d_wide_self, F_A, F_A, consensus_lock=True
+        )
+        max_cons_self = 0.0
+        for idx_s in range(k_seeds):
+            cons_self = float(d_fin_self_cons[idx_s, idx_s])
+            seed_rows[idx_s]["self_recall_d_final_consensus"] = round(cons_self, 9)
+            max_cons_self = max(max_cons_self, cons_self)
         for idx_s in range(k_seeds):
             min_d = float(np.min(d_fin_self[idx_s]))
             seed_rows[idx_s]["self_recall_d_final"] = round(min_d, 9)
@@ -1779,6 +1789,12 @@ def run_preflight_gates(
         "n_passed": k_seeds - len(failed_seeds),
         "failed_seeds": failed_seeds,
     }
+    if k_seeds > 0 and "max_cons_self" in locals():
+        g2_detail["max_consensus_self_d_final"] = round(float(max_cons_self), 9)
+        if max_cons_self > 0.05:
+            g2_detail["consensus_heterogeneity_warning"] = (
+                f"共识锁下种子自距最大 {max_cons_self:.4f} > 0.05：种子簇状态机正向维存在分歧"
+            )
     diag["gates"]["G2_seed_self_recall"] = g2_detail
     if failed_seeds:
         diag["terminal_summary_md"] = _render_preflight_diagnosis_md(diag)
@@ -3125,7 +3141,7 @@ def run_stage1_align(
     allowed_timeframes: Sequence[str] | None = None,
     allowed_markets: Sequence[str] | None = None,
     allowed_source_kinds: Sequence[str] | None = None,
-    scarcity_threshold: float = 0.38,
+    scarcity_threshold: float | None = None,
     min_true_twins: int = 15,
     min_warmup_bars: int = 65,
     is_mt4: bool = False,
@@ -4231,7 +4247,7 @@ def run_fast_triage(
     window_mode: str = "dev_2y",
     top_pre_k: int = 500,
     top_out_k: int = 20,
-    scarcity_threshold: float = 0.38,
+    scarcity_threshold: float | None = None,
     min_true_twins: int = 15,
     sub_series_map: Mapping[tuple[str, str], Any] | None = None,
     ledger_path: Path | str | None = None,

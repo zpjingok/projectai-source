@@ -755,8 +755,9 @@ class TestSopV31Evolution(unittest.TestCase):
             min_true_twins=MIN_TRUE_TWINS_REQUIRED,
         )
         self.assertEqual(res_ood.status, INSUFFICIENT_TRUE_TWINS_CODE)
-        self.assertIsNotNone(res_ood.rank15_d_final)
-        self.assertGreater(float(res_ood.rank15_d_final), SCARCITY_D_FINAL_THRESHOLD)
+        # Unconditional rigid D_traj <= 0.50 cap may reject every OOD candidate (rank15 None) -- stricter is OK.
+        if res_ood.rank15_d_final is not None:
+            self.assertGreater(float(res_ood.rank15_d_final), SCARCITY_D_FINAL_THRESHOLD)
         # Must NEVER pad top_twins with distant false neighbors exceeding 0.38!
         for tw in res_ood.top_twins:
             self.assertLessEqual(tw.d_final, SCARCITY_D_FINAL_THRESHOLD)
@@ -4077,7 +4078,7 @@ class TestAuditFixes(unittest.TestCase):
             A, B = np.tile(amp * w[b_idx], (7, 1)), np.tile(amp * w[s_idx], (7, 1))
             rg = process_trajectory_distance(A, B, allow_elastic_band1=False, return_components=True)
             el = process_trajectory_distance(A, B, allow_elastic_band1=True, return_components=True)
-            self.assertLessEqual(el["d_rhythm"], rg["d_rhythm"] + 1e-12)
+            self.assertLess(el["d_rhythm"], rg["d_rhythm"] - 1e-4)
             self.assertLessEqual(el["d_shape"], rg["d_shape"] + 1e-12)
 
     def test_causal_tail_gate_ignores_future_rows(self) -> None:
@@ -4114,6 +4115,69 @@ class TestAuditFixes(unittest.TestCase):
             self.assertTrue((d / "card_seed_preflight_diagnosis.json").exists())
             self.assertTrue((d / ".backup_research_queues" / "q1.json").exists())
             self.assertFalse((d / "q1.json").exists())
+
+    def test_scan_single_fms_end_to_end_future_tamper_is_causal(self) -> None:
+        import quant_lib.self_learner.phase3_atlas.live_bar_window_scanner as lbws
+        import quant_lib.self_learner.phase3_atlas.wide_context_features as wcf
+
+        rng = np.random.default_rng(2026)
+        n_bars, cut_i = 3000, 2200
+        ts = np.arange(n_bars, dtype=np.int64) * 900 + 1_680_000_000
+        cut_s = int(ts[cut_i])
+        safe_s = cut_s - 50 * 900
+
+        def _mk(sym_i: int, tamper: str) -> "lbws.CompactBarEntry":
+            tg = np.arange(n_bars, dtype=np.float64)
+            r = np.random.default_rng(100 + sym_i)
+            c = 1000.0 + 0.35 * tg + 4.5 * np.sin(tg / 7.5 + sym_i * 0.4) + r.normal(0, 0.4, n_bars)
+            o = np.r_[c[0], c[:-1]]
+            h, l = np.maximum(o, c) + 0.8, np.minimum(o, c) - 0.8
+            m = ts > cut_s
+            if tamper == "wick":
+                h[m] = np.maximum(o[m], c[m]) + 25.0
+            elif tamper == "flat":
+                c[m] = c[cut_i]
+                o[m] = c[cut_i]
+                h[m], l[m] = c[m] + 0.1, c[m] - 0.1
+            sc = wcf.SeriesFeatureCache.from_arrays(open_ts=ts, close_ts=ts + 900, open_p=o, high_p=h, low_p=l,
+                                                    close_p=c, symbol=f"S{sym_i}", timeframe="15m", tf_seconds=900)
+            return lbws.CompactBarEntry("domestic", "futures_index", f"S{sym_i}", f"KQ.i@SHFE.s{sym_i}", "15m", sc)
+
+        base = [_mk(i, "") for i in range(6)]
+        anchors, invs = [], []
+        for k, b_idx in enumerate([400, 800, 1200]):
+            sck = base[k].cache
+            anchors.append({"anchor_id": f"A{k}", "features_18": wcf.compute_wide_context_18d(sck, b_idx, 1, (10, 20, 35)),
+                            "trajectory_84": wcf.compute_process_trajectory_84d(sck, b_idx, 1, (10, 20, 35)),
+                            "sgn": 1, "anchor_close_ts": int(sck.close_ts[b_idx]), "fsm_vec": np.zeros(0)})
+            invs.append(wcf.compute_phase_invariants(sck, b_idx, 1, (10, 20, 35)))
+        env = wcf.build_seed_phase_envelope(invs)
+
+        def _run(entries, el_k):
+            tw, *_ = lbws._scan_single_fms(
+                entries, seed_x18=anchors[0]["features_18"], seed_t84=anchors[0]["trajectory_84"],
+                target_fms=(10, 20, 35), seed_sgn=1, window_mode="dev_2y", top_pre_k=500, top_out_k=20,
+                elastic_top_k=el_k, non_overlap_bars=12, scan_both_directions=False, min_warmup_bars=120,
+                seed_anchors=anchors, mounted_fsm_ids=(), seed_phase_envelope=env)
+            return tw
+
+        for el_k in (0, 150):
+            t0 = _run(base, el_k)
+            self.assertTrue(all(c.d_traj <= 0.50 + 1e-12 for c in t0) or el_k > 0)
+            m0 = {c.candidate_id: (c.d_final, c.d_traj) for c in t0 if c.t_star_close <= safe_s}
+            for tamper in ("wick", "flat"):
+                t1 = _run([_mk(i, tamper) for i in range(6)], el_k)
+                m1 = {c.candidate_id: (c.d_final, c.d_traj) for c in t1 if c.t_star_close <= safe_s}
+                self.assertEqual(m0, m1, f"future tamper={tamper} el={el_k} changed past candidates")
+
+    def test_traj_half_saturation_cap_unconditional_on_small_pool(self) -> None:
+        import inspect
+        import quant_lib.self_learner.phase3_atlas.live_bar_window_scanner as lbws
+
+        src = inspect.getsource(lbws._scan_single_fms)
+        self.assertIn("gate_ok &= d_traj_rigid <= TRAJ_HALF_SATURATION_CAP", src)
+        self.assertNotIn("if n_eval >= gate_min_pool", src)
+        self.assertAlmostEqual(lbws.DERIVED_TRUE_TWIN_D_FINAL_CAP, 0.65 * 0.5 + 0.2 / 3.0, places=12)
 
 
 if __name__ == "__main__":

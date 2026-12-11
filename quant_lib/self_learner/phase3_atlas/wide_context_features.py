@@ -1213,6 +1213,35 @@ def _monotone_align_offsets(X: np.ndarray, Y: np.ndarray) -> list[int]:
 
 
 
+def _monotone_segment_offsets(dX: np.ndarray, dY: np.ndarray) -> list[int]:
+    """Offsets s_j in {-1,0,1} matching segment j of dX (7x11) to segment j+s_j of dY; path non-decreasing,
+    segments 0 and 10 locked. Cost = DT_W[j] * (L1 + 0.05|s|), identical to the rhythm mean term."""
+    n = dX.shape[1]
+    allowed = {0: (0,), n - 1: (0,)}
+    cost = {}
+    for j in range(n):
+        for o in allowed.get(j, (-1, 0, 1)):
+            if 0 <= j + o < n:
+                cost[(j, o)] = float(_TRAJ_DT_WEIGHTS[j]) * (
+                    float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(dX[:, j] - dY[:, j + o]))) + 0.05 * abs(o)
+                )
+    best = {(0, 0): (cost[(0, 0)], None)}
+    for j in range(1, n):
+        for o in allowed.get(j, (-1, 0, 1)):
+            if (j, o) not in cost:
+                continue
+            cands = [(best[(j - 1, po)][0] + cost[(j, o)], po) for po in (-1, 0, 1)
+                     if (j - 1, po) in best and o >= po - 1]
+            if cands:
+                best[(j, o)] = min(cands)
+    offs = [0] * n
+    o = 0
+    for j in range(n - 1, -1, -1):
+        offs[j] = o
+        o = best[(j, o)][1] if best[(j, o)][1] is not None else 0
+    return offs
+
+
 def process_trajectory_distance(
     traj_a: np.ndarray,
     traj_b: np.ndarray,
@@ -1257,11 +1286,14 @@ def process_trajectory_distance(
     if allow_elastic_band1:
         # Compare REAL unit-step differences (never differences of resampled series): segment j of A is matched to
         # real segment clip(j+off) of B through the monotone offsets; symmetric; never worse than rigid.
-        m_ab = [int(np.clip(j + off_ab[j], 0, 10)) for j in range(11)]
-        m_ba = [int(np.clip(j + off_ba[j], 0, 10)) for j in range(11)]
-        d_ab = np.abs(dA - dB[:, m_ab])
-        d_ba = np.abs(dB - dA[:, m_ba])
-        r_raw = min(r_rigid, _rhythm_raw(0.5 * (d_ab + d_ba)))
+        # Segment-level monotone DP directly on REAL unit-step differences (11 segments, lock seg 0 and 10).
+        s_ab = _monotone_segment_offsets(dA, dB)
+        s_ba = _monotone_segment_offsets(dB, dA)
+        d_ab = np.abs(dA - dB[:, [j + s_ab[j] for j in range(11)]])
+        d_ba = np.abs(dB - dA[:, [j + s_ba[j] for j in range(11)]])
+        # Scalar symmetrization (no cross-axis averaging that would smear near-end peaks); identity path is
+        # feasible so the mean term never exceeds rigid; min() only guards the max-peak term.
+        r_raw = min(r_rigid, 0.5 * (_rhythm_raw(d_ab) + _rhythm_raw(d_ba)))
     else:
         r_raw = r_rigid
     d_rhythm = float(r_raw / (r_raw + 0.65)) if r_raw > 0.0 else 0.0

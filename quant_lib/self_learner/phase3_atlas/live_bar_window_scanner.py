@@ -82,7 +82,10 @@ TWIN_GATE_Q_FINAL: float = 0.02
 TWIN_GATE_Q_TRAJ: float = 0.03
 # d=r/(r+c) half-saturation midpoint (raw error == saturation scale <=> d == 0.5): OOD guard on trajectory
 TRAJ_HALF_SATURATION_CAP: float = 0.50
-SCARCITY_D_FINAL_THRESHOLD: float = 0.38
+SCARCITY_D_FINAL_THRESHOLD: float = 0.38  # legacy: only used when a caller passes it explicitly
+# Zero-magic default D_final cap: trajectory at half-saturation midpoint (0.50) + wide term at the uniform-null
+# expected |U1-U2| = 1/3, weighted by production weights 0.65/0.20 (FSM term 0). = 0.391667.
+DERIVED_TRUE_TWIN_D_FINAL_CAP: float = 0.65 * TRAJ_HALF_SATURATION_CAP + 0.20 / 3.0
 # Declared implementation switch (not a strategy parameter): pools above this size dedup on 84D only,
 # then compute exact 18D on survivors (avoids a Python loop over millions of bars).
 DEDUP_EXACT_18D_POOL_LIMIT: int = 40_000
@@ -944,36 +947,62 @@ def _causal_tail_gate(
     bg_traj: np.ndarray,
     val_final: np.ndarray,
     val_traj: np.ndarray,
-    q_final: float,
-    q_traj: float,
+    q_final: float | np.ndarray,
+    q_traj: float | np.ndarray,
     min_prefix: int,
 ) -> np.ndarray:
-    """Expanding-prefix quantile gate: row i is judged against quantiles of bg_* over rows with cts <= cts[i]
-    (strictly causal). Prefixes smaller than `min_prefix` rows pass ungated."""
-    from bisect import insort
-
+    """Expanding-prefix quantile gate (strictly causal): row i is judged against the ceil(q*j)-th smallest bg_* among
+    the j rows with cts <= cts[i] (ties inserted together). q may be per-row. Prefixes with j < min_prefix pass
+    this gate (callers must still apply unconditional physical caps). Fenwick tree: O(n log n * k)."""
     n, k = bg_final.shape
     out = np.ones((n, k), dtype=bool)
-    if n < min_prefix:
+    if n == 0:
         return out
+    qf = np.broadcast_to(np.asarray(q_final, dtype=np.float64), (n,))
+    qt = np.broadcast_to(np.asarray(q_traj, dtype=np.float64), (n,))
     order = np.argsort(cts, kind="stable")
-    sf = [[] for _ in range(k)]
-    st = [[] for _ in range(k)]
-    i = 0
-    while i < n:
-        j = i
-        while j < n and cts[order[j]] == cts[order[i]]:
-            for a in range(k):
-                insort(sf[a], float(bg_final[order[j], a]))
-                insort(st[a], float(bg_traj[order[j], a]))
-            j += 1
-        if j >= min_prefix:
-            for a in range(k):
-                tf = sf[a][int(np.floor(q_final * (j - 1)))]
-                tt = st[a][int(np.floor(q_traj * (j - 1)))]
+    LOG = 1 << int(n).bit_length()
+
+    def _ranks(col: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        srt = np.argsort(col, kind="stable")
+        rk = np.empty(n, dtype=np.int64)
+        rk[srt] = np.arange(1, n + 1)
+        return rk, col[srt]
+
+    for a in range(k):
+        rf, vf = _ranks(np.asarray(bg_final[:, a], dtype=np.float64))
+        rt, vt = _ranks(np.asarray(bg_traj[:, a], dtype=np.float64))
+        tf_tree = [0] * (n + 1)
+        tt_tree = [0] * (n + 1)
+
+        def _add(tree: list[int], i: int) -> None:
+            while i <= n:
+                tree[i] += 1
+                i += i & -i
+
+        def _kth(tree: list[int], kk: int) -> int:
+            pos, step = 0, LOG
+            while step:
+                nx = pos + step
+                if nx <= n and tree[nx] < kk:
+                    pos = nx
+                    kk -= tree[nx]
+                step >>= 1
+            return pos  # 0-based index into sorted values
+
+        i = 0
+        while i < n:
+            j = i
+            while j < n and cts[order[j]] == cts[order[i]]:
+                _add(tf_tree, int(rf[order[j]]))
+                _add(tt_tree, int(rt[order[j]]))
+                j += 1
+            if j >= min_prefix:
                 for r in order[i:j]:
-                    out[r, a] = bool(val_final[r, a] <= tf and val_traj[r, a] <= tt)
-        i = j
+                    thr_f = vf[_kth(tf_tree, max(int(np.ceil(qf[r] * j)), 1))]
+                    thr_t = vt[_kth(tt_tree, max(int(np.ceil(qt[r] * j)), 1))]
+                    out[r, a] = bool(val_final[r, a] <= thr_f and val_traj[r, a] <= thr_t)
+            i = j
     return out
 
 
@@ -1058,6 +1087,7 @@ def _scan_single_fms(
     sgn_chunks: list[np.ndarray] = []
     cts_chunks: list[np.ndarray] = []
     t84_chunks: list[np.ndarray] = []
+    scan_cts_chunks: list[np.ndarray] = []
 
     for e_i, entry in enumerate(entries):
         sc = entry.cache
@@ -1089,6 +1119,7 @@ def _scan_single_fms(
 
         for cand_sgn in dirs:
             n_scanned += n_loc
+            scan_cts_chunks.append(sc.close_ts[idx_arr].astype(np.int64))
             sgn_arr_loc = np.full(n_loc, int(cand_sgn), dtype=np.int64)
             if env_active:
                 inv_loc = compute_phase_invariants_batch(sc, idx_arr, sgn_arr_loc, fms=target_fms)
@@ -1242,58 +1273,45 @@ def _scan_single_fms(
     d_final_rigid = d_final_eval.copy()
     d_traj_rigid = d_traj_eval.copy()
 
-    # Top-150 (plus per-anchor top neighborhood) micro-elastic band=1 refinement (locking j=0, j=4, j=11)
-    el_cap = max(0, int(elastic_top_k))
-    if el_cap > 0 and n_eval > 0:
-        min_d_base = np.min(d_final_eval, axis=1)
-        el_pick_set: set[int] = set()
-        if n_eval <= el_cap:
-            el_pick_set.update(range(n_eval))
-        else:
-            top_glob = np.argpartition(min_d_base, el_cap)[:el_cap]
-            el_pick_set.update(int(i) for i in top_glob.tolist())
-            per_anc_el = max(25, el_cap // max(1, k_anc))
-            for k_a in range(k_anc):
-                col_a = d_final_eval[:, k_a]
-                if per_anc_el < n_eval:
-                    top_ka = np.argpartition(col_a, per_anc_el)[:per_anc_el]
-                else:
-                    top_ka = np.arange(n_eval, dtype=np.int64)
-                el_pick_set.update(int(i) for i in top_ka.tolist())
+    # ---- Strictly causal RIGID gate FIRST (R4-HIGH-1) ----
+    # (a) unconditional physical half-saturation cap on rigid D_traj (never tied to pool size);
+    # (b) per-row causal envelope pass rate env_rate(t) = cum_env(<=t) / cum_scanned(<=t);
+    # (c) causal expanding-prefix tail quantile on rigid distances (prefix-count warm-up).
+    cts_eval = pass_cts_arr[eval_idx_arr]
+    if env_active:
+        env_sorted = np.sort(pass_cts_arr)
+        scan_sorted = np.sort(np.concatenate(scan_cts_chunks))
+        cum_env = np.searchsorted(env_sorted, cts_eval, side="right").astype(np.float64)
+        cum_scan = np.searchsorted(scan_sorted, cts_eval, side="right").astype(np.float64)
+        env_rate_row = np.clip(cum_env / np.maximum(cum_scan, 1.0), 1e-6, 1.0)
+    else:
+        env_rate_row = np.ones(n_eval, dtype=np.float64)
+    q_f_row = np.minimum(0.50, TWIN_GATE_Q_FINAL / env_rate_row)
+    q_t_row = np.minimum(0.50, TWIN_GATE_Q_TRAJ / env_rate_row)
+    # Warm-up = ceil(top_out_k / q): a prefix smaller than this cannot statistically hold top_out_k rows at the 2%
+    # tail. Exemption depends ONLY on the causal prefix count (never on future rows); the 0.50 cap below always applies.
+    gate_warmup = int(np.ceil(max(1, int(top_out_k)) / TWIN_GATE_Q_FINAL))
+    gate_ok = _causal_tail_gate(
+        cts_eval, d_final_rigid, d_traj_rigid, d_final_rigid, d_traj_rigid, q_f_row, q_t_row, gate_warmup,
+    )
+    gate_ok &= d_traj_rigid <= TRAJ_HALF_SATURATION_CAP
 
-        el_list = sorted(el_pick_set)
-        for ev_pos in el_list:
+    # ---- Elastic refinement ONLY on gated rows, ALL of them (no cross-time Top-K competition) ----
+    # Each row's refinement depends only on itself and the anchors. `elastic_top_k <= 0` disables refinement.
+    if int(elastic_top_k) > 0:
+        for ev_pos in np.flatnonzero(np.any(gate_ok, axis=1)).tolist():
             cand_t84 = T84_eval[ev_pos]
             for k_a in range(k_anc):
                 comp = process_trajectory_distance(
-                    A84[k_a],
-                    cand_t84,
-                    allow_elastic_band1=True,
-                    return_components=True,
+                    A84[k_a], cand_t84, allow_elastic_band1=True, return_components=True,
                 )
                 assert isinstance(comp, dict)
                 d_traj_eval[ev_pos, k_a] = float(comp["d_traj"])
                 d_shape_eval[ev_pos, k_a] = float(comp["d_shape"])
                 d_rhythm_eval[ev_pos, k_a] = float(comp["d_rhythm"])
-
         d_final_eval, d_fsm_eval, _ = compute_positive_fsm_and_combined_distances(
             d_traj_eval, d_wide_eval, F_X, F_A
         )
-
-    # Per-anchor CAUSAL empirical-null gate. Thresholds come from RIGID (pre-elastic) distances of candidates whose
-    # close time is <= the candidate's own close time (expanding prefix; ties inserted together), so future bars can
-    # never change a past candidate's gate. The tail level is divided by the envelope pass rate so the gate targets
-    # the 2%/3% tail of the same-scale H1/H2 background rather than of the envelope survivors.
-    gate_min_pool = int(np.ceil(max(1, int(top_out_k)) / TWIN_GATE_Q_FINAL))
-    env_rate = float(np.clip(n_pass_env / max(1, n_pass_h2), 1e-6, 1.0)) if (isinstance(envelope, dict) and envelope.get("active") and n_pass_env > 0) else 1.0
-    q_f_eff = min(0.50, TWIN_GATE_Q_FINAL / env_rate)
-    q_t_eff = min(0.50, TWIN_GATE_Q_TRAJ / env_rate)
-    gate_ok = _causal_tail_gate(
-        pass_cts_arr[eval_idx_arr], d_final_rigid, d_traj_rigid, d_final_eval, d_traj_eval,
-        q_f_eff, q_t_eff, gate_min_pool,
-    )
-    if n_eval >= gate_min_pool:
-        gate_ok &= d_traj_eval <= TRAJ_HALF_SATURATION_CAP
     d_gated = np.where(gate_ok, d_final_eval, np.inf)
     best_k_arr = np.argmin(d_gated, axis=1)
     keep_arr = np.isfinite(d_gated[np.arange(n_eval), best_k_arr])
@@ -1375,7 +1393,7 @@ def scan_stage1_twins(
     allowed_timeframes: Sequence[str] | None = None,
     allowed_markets: Sequence[str] | None = None,
     allowed_source_kinds: Sequence[str] | None = None,
-    scarcity_threshold: float = SCARCITY_D_FINAL_THRESHOLD,
+    scarcity_threshold: float | None = None,
     min_true_twins: int = MIN_TRUE_TWINS_REQUIRED,
     min_warmup_bars: int = 65,
     seed_anchors: Sequence[Mapping[str, Any]] | None = None,
@@ -1400,6 +1418,8 @@ def scan_stage1_twins(
 
     locked_fms = (int(seed_fms[0]), int(seed_fms[1]), int(seed_fms[2]))
     w_bars = resolve_trajectory_window_bars(locked_fms)
+    if scarcity_threshold is None:
+        scarcity_threshold = DERIVED_TRUE_TWIN_D_FINAL_CAP
     legacy_scarcity_floor = float(scarcity_threshold)
     seed_x18 = np.asarray(seed_features_18, dtype=np.float64).reshape(18)
     raw_traj = seed_trajectory_84 if seed_trajectory_84 is not None else seed_trajectory_32
