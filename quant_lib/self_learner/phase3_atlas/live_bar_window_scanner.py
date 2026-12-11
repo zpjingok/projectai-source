@@ -754,6 +754,7 @@ class TwinCandidateStage1:
     features_18: np.ndarray
     trajectory_84: np.ndarray
     d_fsm: float = 0.0
+    representative_confirmed_at: int = 0
     nearest_anchor_id: str = ""
 
     @property
@@ -776,6 +777,7 @@ class TwinCandidateStage1:
             "bar_idx": int(self.bar_idx),
             "t_star": int(self.t_star),
             "t_star_close": int(self.t_star_close),
+            "representative_confirmed_at": self.representative_confirmed_at,
             "window_bars": int(self.window_bars),
             "highlight_start_ts": int(self.highlight_start_ts),
             "highlight_end_ts": int(self.highlight_end_ts),
@@ -1071,9 +1073,45 @@ def _mounted_anchor_fsm(
     ])
 
 
+def _confirmed_representatives(entries, eligible_rows, width):
+    """Each eligible row supplies (index, entry index, close, direction, final, trajectory).
+    A segment starts at its first eligible close and ends on its width-th observed close.
+    Return the winner and its confirmation time only for completed segments.
+    """
+    streams = {}
+    keys = [(e.market, e.symbol, e.timeframe) for e in entries]
+    for key, entry in zip(keys, entries):
+        streams.setdefault(key, []).append(entry.cache.close_ts)
+    clocks = {key: np.unique(np.concatenate(parts)) for key, parts in streams.items()}
+    groups = {}
+    for idx, entry_idx, close, direction, distance, traj in eligible_rows:
+        key = keys[entry_idx]
+        groups.setdefault((key, direction), []).append(
+            (int(close), distance, traj, entries[entry_idx].contract_id, idx)
+        )
+    confirmed = {}
+    for (key, _), rows in groups.items():
+        rows.sort()
+        clock = clocks[key]
+        start = 0
+        while start < len(rows):
+            end_bar = clock.searchsorted(rows[start][0]) + max(1, width) - 1
+            if end_bar >= len(clock):
+                break
+            confirmation = int(clock[end_bar])
+            end = start + 1
+            while end < len(rows) and rows[end][0] <= confirmation:
+                end += 1
+            winner = min(rows[start:end], key=lambda row: (row[1], row[2], row[0], row[3], row[4]))
+            confirmed[winner[4]] = confirmation
+            start = end
+    return confirmed
+
+
 def _scan_single_fms(
     entries: Sequence[CompactBarEntry],
     *,
+    scarcity_threshold: float | None = None,
     seed_x18: np.ndarray,
     seed_t84: np.ndarray | None = None,
     seed_t32: np.ndarray | None = None,
@@ -1106,7 +1144,7 @@ def _scan_single_fms(
     w_bars = resolve_trajectory_window_bars(target_fms)
     dirs = (1, -1) if scan_both_directions else (int(seed_sgn),)
     w_mode_l = str(window_mode or "dev_2y").strip().lower()
-    fsm_ids = tuple(str(fid) for fid in mounted_fsm_ids if str(fid) in FSM_FEATURE_REGISTRY)
+    fsm_ids = tuple(dict.fromkeys(str(fid) for fid in mounted_fsm_ids if str(fid) in FSM_FEATURE_REGISTRY))
 
     seed_traj_vec = seed_t84 if seed_t84 is not None else seed_t32
     if seed_traj_vec is None:
@@ -1206,79 +1244,26 @@ def _scan_single_fms(
     T84_pool = np.vstack(t84_chunks)  # (n_total_pass, 84)
 
     # Vectorized 84D K-MA trajectory distance across ALL envelope-passing bars first (trajectory-dominant!)
-    d_traj_all, d_shape_all, d_rhythm_all = process_trajectory_distance_batch(T84_pool, A84)
+    d_traj_eval, d_shape_eval, d_rhythm_eval = process_trajectory_distance_batch(T84_pool, A84)
 
-    # Fast O(log W) / O(1) causal non-overlap deduplication helper
-    from bisect import bisect_left, insort
-
-    min_gap_bars = max(1, int(non_overlap_bars))
-
-    def _run_causal_non_overlap(order_idx: np.ndarray) -> list[int]:
-        chosen_bars_by_entry: dict[int, list[int]] = {}
-        chosen_ts_by_sym_tf: dict[tuple[str, str, str], list[int]] = {}
-        out_idx: list[int] = []
-        for idx_ord in order_idx.tolist():
-            e_i = int(pass_entry_arr[idx_ord])
-            b_i = int(pass_bar_arr[idx_ord])
-            entry = entries[e_i]
-            sc = entry.cache
-
-            prev_b = chosen_bars_by_entry.get(e_i)
-            if prev_b:
-                pos_b = bisect_left(prev_b, b_i)
-                if (pos_b > 0 and (b_i - prev_b[pos_b - 1]) < min_gap_bars) or (
-                    pos_b < len(prev_b) and (prev_b[pos_b] - b_i) < min_gap_bars
-                ):
-                    continue
-
-            sym_tf_key = (str(entry.market), str(entry.symbol), str(entry.timeframe))
-            t_cur = int(sc.open_ts[b_i])
-            eff_tf_sec = int(sc.tf_seconds) if int(sc.tf_seconds) > 0 else (
-                int(sc.open_ts[b_i] - sc.open_ts[b_i - 1]) if b_i > 0 else 1
-            )
-            min_dt_sec = max(1, min_gap_bars * max(1, eff_tf_sec))
-            prev_t = chosen_ts_by_sym_tf.get(sym_tf_key)
-            if prev_t:
-                pos_t = bisect_left(prev_t, t_cur)
-                if (pos_t > 0 and (t_cur - prev_t[pos_t - 1]) < min_dt_sec) or (
-                    pos_t < len(prev_t) and (prev_t[pos_t] - t_cur) < min_dt_sec
-                ):
-                    continue
-
-            insort(chosen_bars_by_entry.setdefault(e_i, []), b_i)
-            insort(chosen_ts_by_sym_tf.setdefault(sym_tf_key, []), t_cur)
-            out_idx.append(int(idx_ord))
-        return out_idx
-
-    # Process closes in time order. Trajectory score only breaks ties within the same close.
-    # Wide distances always use the same causal background: the retained non-overlapping prefix.
-    order_dedup = np.lexsort((np.min(d_traj_all, axis=1), pass_cts_arr))
-    non_overlap_indices = _run_causal_non_overlap(order_dedup)
-    n_eval = n_after_non_overlap = len(non_overlap_indices)
-    eval_idx_arr = np.asarray(non_overlap_indices, dtype=np.int64)
+    n_eval = len(pass_bar_arr)
     pass_entry_idx = pass_entry_arr.tolist()
     pass_bar_idx = pass_bar_arr.tolist()
     pass_sgn = pass_sgn_arr.tolist()
     X_eval = np.empty((n_eval, 18), dtype=np.float64)
-    for ev_pos, idx in enumerate(non_overlap_indices):
+    for idx in range(n_eval):
         sc = entries[pass_entry_idx[idx]].cache
-        X_eval[ev_pos] = compute_wide_context_18d(sc, pass_bar_idx[idx], pass_sgn[idx], fms=target_fms)
-    cts_eval = pass_cts_arr[eval_idx_arr]
+        X_eval[idx] = compute_wide_context_18d(sc, pass_bar_idx[idx], pass_sgn[idx], fms=target_fms)
+    cts_eval = pass_cts_arr
     d_wide_eval = _compute_causal_quantile_wide_distances(X_eval, A18, cts_eval)
-
-    # ABOLISHED Top-500 static pre-screen: 100% of causal non-overlapping candidates are evaluated on 84D + FSM!
-    d_traj_eval = d_traj_all[eval_idx_arr].copy()
-    d_shape_eval = d_shape_all[eval_idx_arr].copy()
-    d_rhythm_eval = d_rhythm_all[eval_idx_arr].copy()
-    T84_eval = T84_pool[eval_idx_arr]
 
     # Evaluate mounted FSMs on ALL `n_eval` candidates grouped by entry (each series context computed once)
     if fsm_ids:
         F_X = np.zeros((n_eval, len(fsm_ids)), dtype=np.float64)
         by_entry_eval: dict[int, list[tuple[int, int, int]]] = {}
-        for ev_pos, k_idx in enumerate(non_overlap_indices):
+        for k_idx in range(n_eval):
             by_entry_eval.setdefault(pass_entry_idx[k_idx], []).append(
-                (ev_pos, pass_bar_idx[k_idx], pass_sgn[k_idx])
+                (k_idx, pass_bar_idx[k_idx], pass_sgn[k_idx])
             )
         for e_i, rows_e in by_entry_eval.items():
             sc = entries[e_i].cache
@@ -1293,7 +1278,7 @@ def _scan_single_fms(
 
     d_final_eval, d_fsm_eval, gate_ok = _score_true_twin_pairs(
         cts_eval, np.concatenate(scan_cts_chunks) if env_active else cts_eval,
-        pass_cts_arr, T84_eval, A84, (d_traj_eval, d_shape_eval, d_rhythm_eval),
+        pass_cts_arr, T84_pool, A84, (d_traj_eval, d_shape_eval, d_rhythm_eval),
         d_wide_eval, F_X, F_A, max(1, int(top_out_k)),
         envelope_active=env_active, elastic=elastic_top_k > 0,
     )
@@ -1308,10 +1293,15 @@ def _scan_single_fms(
     best_d_wq_arr = d_wide_eval[row_idx, best_k_arr]
     best_d_fs_arr = d_fsm_eval[row_idx, best_k_arr]
 
+    cap = _default_true_twin_cap(F_A) if scarcity_threshold is None else scarcity_threshold
+    confirmed = _confirmed_representatives(entries, (
+        (i, pass_entry_idx[i], cts_eval[i], pass_sgn[i], best_d_fin_arr[i], best_d_tr_arr[i])
+        for i in np.flatnonzero(keep_arr & (best_d_fin_arr <= cap))
+    ), non_overlap_bars)
+    n_after_non_overlap = len(confirmed)
     scored_twins: list[TwinCandidateStage1] = []
-    for ev_pos, k_idx in enumerate(non_overlap_indices):
-        if not bool(keep_arr[ev_pos]):
-            continue
+    for ev_pos, confirmation in confirmed.items():
+        k_idx = ev_pos
         e_i = pass_entry_idx[k_idx]
         b_i = pass_bar_idx[k_idx]
         c_sgn = pass_sgn[k_idx]
@@ -1341,6 +1331,7 @@ def _scan_single_fms(
                 bar_idx=int(b_i),
                 t_star=t_star_open,
                 t_star_close=t_star_close,
+                representative_confirmed_at=confirmation,
                 window_bars=int(w_bars),
                 highlight_start_ts=hl_start_ts,
                 highlight_end_ts=hl_end_ts,
@@ -1352,7 +1343,7 @@ def _scan_single_fms(
                 d_fsm=float(best_d_fs_arr[ev_pos]),
                 nearest_anchor_id=anchor_ids[k_best],
                 features_18=X_eval[ev_pos].copy(),
-                trajectory_84=T84_eval[ev_pos].copy(),
+                trajectory_84=T84_pool[ev_pos].copy(),
             )
         )
 
@@ -1405,7 +1396,7 @@ def scan_stage1_twins(
     locked_fms = (int(seed_fms[0]), int(seed_fms[1]), int(seed_fms[2]))
     w_bars = resolve_trajectory_window_bars(locked_fms)
     if scarcity_threshold is None:
-        n_fsms = sum(str(fid) in FSM_FEATURE_REGISTRY for fid in mounted_fsm_ids)
+        n_fsms = len({str(fid) for fid in mounted_fsm_ids if str(fid) in FSM_FEATURE_REGISTRY})
         scarcity_threshold = _default_true_twin_cap(_mounted_anchor_fsm(seed_anchors or (), n_fsms))
     seed_x18 = np.asarray(seed_features_18, dtype=np.float64).reshape(18)
     raw_traj = seed_trajectory_84 if seed_trajectory_84 is not None else seed_trajectory_32
@@ -1436,6 +1427,7 @@ def scan_stage1_twins(
 
     reranked, n_scanned, n_h1, n_h2, n_pass_env, n_non_ov, n_eval_traj, resolved_env = _scan_single_fms(
         filtered_entries,
+        scarcity_threshold=scarcity_threshold,
         seed_x18=seed_x18,
         seed_t84=seed_t84,
         target_fms=locked_fms,
@@ -1474,6 +1466,7 @@ def scan_stage1_twins(
                 bar_idx=c.bar_idx,
                 t_star=c.t_star,
                 t_star_close=c.t_star_close,
+                representative_confirmed_at=c.representative_confirmed_at,
                 window_bars=c.window_bars,
                 highlight_start_ts=c.highlight_start_ts,
                 highlight_end_ts=c.highlight_end_ts,
@@ -1520,6 +1513,7 @@ def scan_stage1_twins(
                 continue
             oth_res, *_ = _scan_single_fms(
                 filtered_entries,
+                scarcity_threshold=scarcity_threshold,
                 seed_x18=seed_x18,
                 seed_t84=seed_t84,
                 target_fms=other_fms,
@@ -1551,6 +1545,7 @@ def scan_stage1_twins(
                 bar_idx=c.bar_idx,
                 t_star=c.t_star,
                 t_star_close=c.t_star_close,
+                representative_confirmed_at=c.representative_confirmed_at,
                 window_bars=c.window_bars,
                 highlight_start_ts=c.highlight_start_ts,
                 highlight_end_ts=c.highlight_end_ts,

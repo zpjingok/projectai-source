@@ -179,6 +179,21 @@ def _make_smooth_pullback_arrays(
     return open_ts, close_ts, open_p, high_p, low_p, close_p
 
 
+def _with_reviewed_fixture(run, **kwargs):
+    """Provide a current reviewed queue to tests of downstream Stage 2 behavior."""
+    from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc
+
+    receipt = kwargs["approval_receipt"]
+    signals = kwargs.get("twins", [{"signal_id": sid} for sid in receipt.get("signal_labels", {})])
+    queue = build_stage1_alignment_queue_doc(
+        task_id=kwargs["task_id"], channel="sample_atlas" if run is run_stage2_dissect else "strategy_distill",
+        title="Synthetic review", note="", seed_anchor=kwargs.get("seed_anchor", {}),
+        funnel={}, scan_status="OK", signals=signals,
+    )
+    kwargs["approval_receipt"] = dict(receipt, alignment_session_hash=queue["alignment_session_hash"])
+    return run(review_queue=queue, **kwargs)
+
+
 def _make_cache(
     n: int = 420,
     *,
@@ -630,6 +645,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 "signal_labels": {q_doc["signals"][0]["signal_id"]: "会做"},
             }
             res2 = run_stage2_dissect(
+                review_queue=q_doc,
                 task_id="ut_v21_02_task",
                 approval_receipt=ok_receipt,
                 base_table=base_table,
@@ -838,7 +854,7 @@ class TestSopV31Evolution(unittest.TestCase):
         self.assertGreaterEqual(fn.n_same_fms_scanned, fn.n_pass_h_sign1_slope)
         self.assertGreaterEqual(fn.n_pass_h_sign1_slope, fn.n_pass_h_sign2_curv)
         self.assertGreaterEqual(fn.n_pass_h_sign2_curv, fn.n_after_causal_non_overlap)
-        self.assertGreaterEqual(fn.n_after_causal_non_overlap, fn.n_top500_for_traj)
+        self.assertGreaterEqual(fn.n_top500_for_traj, fn.n_after_causal_non_overlap)
         self.assertGreaterEqual(fn.n_top500_for_traj, fn.n_top20_emitted)
         self.assertEqual(fn.n_top20_emitted, len(res.top_twins))
         self.assertEqual(fn.cross_scale_mixed_in_main_pool, 0)
@@ -1051,7 +1067,7 @@ class TestSopV31Evolution(unittest.TestCase):
             "approved_for_stage2": True,
         }
         with tempfile.TemporaryDirectory() as td:
-            res2 = run_stage2_dissect(
+            res2 = _with_reviewed_fixture(run_stage2_dissect,
                 task_id="ut_v21_06_dissect",
                 approval_receipt=receipt,
                 base_table=bypass_table,
@@ -1335,6 +1351,7 @@ class TestSopV31Evolution(unittest.TestCase):
 
             # Stage 2: run full L0 -> L4 waterfall via bridge & direct entry
             res = run_distill_strategy(
+                review_queue=s1["queue_path"],
                 task_id="ut_v21_07_distill",
                 stage="stage2",
                 signal_fn=_deterministic_signal_fn,
@@ -1434,7 +1451,7 @@ class TestSopV31Evolution(unittest.TestCase):
             # Bypass CompactBarBaseTable to ensure distiller & stage2-dissect independently throw LeakageGuardError!
             leaked_container = SimpleNamespace(entries=(leaked_dom_entry,))
             with self.assertRaises(LeakageGuardError):
-                run_native_double_knife_distillation(
+                _with_reviewed_fixture(run_native_double_knife_distillation,
                     task_id="ut_v21_07_leak",
                     base_table=leaked_container,
                     approval_receipt={
@@ -1446,7 +1463,7 @@ class TestSopV31Evolution(unittest.TestCase):
                     ledger_path=tmp_ledger,
                 )
             with self.assertRaises(LeakageGuardError):
-                run_stage2_dissect(
+                _with_reviewed_fixture(run_stage2_dissect,
                     task_id="ut_v21_07_leak2",
                     approval_receipt={
                         "task_id": "ut_v21_07_leak2",
@@ -1533,7 +1550,7 @@ class TestSopV31Evolution(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             tmp_ledger = Path(td) / "evolution_ledger.jsonl"
-            res2 = run_stage2_dissect(
+            res2 = _with_reviewed_fixture(run_stage2_dissect,
                 task_id="ut_v21_08_dissect",
                 approval_receipt={
                     "task_id": "ut_v21_08_dissect",
@@ -1569,7 +1586,7 @@ class TestSopV31Evolution(unittest.TestCase):
             self.assertEqual(rows_after_s2[0]["source_run"], "sop_v31_stage2_dissect")
 
             # 4. Verify Native Double-Knife Distillation L2 enforces `wrc_ledger_gate` & appends to ledger
-            res_dist = run_native_double_knife_distillation(
+            res_dist = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_08_distill",
                 base_table=table,
                 approval_receipt={
@@ -1720,6 +1737,7 @@ class TestSopV31Evolution(unittest.TestCase):
 
             # 3. Stage 2 Co-Distillation enforces 100% Anchor Must-Pass Lock & outputs FSM Single-Soldier Audit
             s2 = run_native_double_knife_distillation(
+                review_queue=q_doc,
                 task_id="ut_v21_09_gold",
                 base_table=table,
                 approval_receipt={
@@ -1977,7 +1995,7 @@ class TestSopV31Evolution(unittest.TestCase):
             return [(idx, 1) for idx in range(90, c.n - 70, 26)]
 
         with tempfile.TemporaryDirectory() as td:
-            res_a = run_native_double_knife_distillation(
+            res_a = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_11_blind_a",
                 base_table=CompactBarBaseTable.from_entries(blind_a + dev_entries),
                 approval_receipt={"task_id": "ut_v21_11_blind_a", "alignment_session_hash": "a" * 64, "approved_for_stage2": True},
@@ -1987,7 +2005,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 record_to_ledger=False,
                 n_boot_wrc=80,
             )
-            res_b = run_native_double_knife_distillation(
+            res_b = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_11_blind_b",
                 base_table=CompactBarBaseTable.from_entries(blind_b + dev_entries),
                 approval_receipt={"task_id": "ut_v21_11_blind_b", "alignment_session_hash": "b" * 64, "approved_for_stage2": True},
@@ -2049,7 +2067,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 timeframe="60m",
                 cache=_make_cache(n=200, symbol="SHFE.sp", timeframe="60m", start_ts=_utc_epoch(2024, 1, 10), tick=2.0, amp=25.0, noise_std=5.0, seed=1155),
             )
-            res_small = run_native_double_knife_distillation(
+            res_small = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_11_small_dev",
                 base_table=CompactBarBaseTable.from_entries(blind_a + [tiny_dev_entry]),
                 approval_receipt={"task_id": "ut_v21_11_small_dev", "alignment_session_hash": "c" * 64, "approved_for_stage2": True},
@@ -2261,7 +2279,7 @@ class TestSopV31Evolution(unittest.TestCase):
             # B2: `run_native_double_knife_distillation(..., strict_label_bridge=True)` MUST raise Stage2LabelBridgeError on 0 match
             tbl_p3 = CompactBarBaseTable.from_entries([e_2024])
             with self.assertRaises(Stage2LabelBridgeError) as ctx_p3:
-                run_native_double_knife_distillation(
+                _with_reviewed_fixture(run_native_double_knife_distillation,
                     task_id="ut_v21_12_p03_block",
                     base_table=tbl_p3,
                     approval_receipt={
@@ -2284,7 +2302,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 f"stage1_idx_SHFE_sp_60m_{int(e_2024.cache.open_ts[b]) + 3600}_long": "会做"
                 for b in sig_bars[:6]
             }
-            res_bridged = run_native_double_knife_distillation(
+            res_bridged = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_12_p03_bridge_ok",
                 base_table=tbl_p3,
                 approval_receipt={
@@ -2361,7 +2379,7 @@ class TestSopV31Evolution(unittest.TestCase):
                         "d_final": 0.14,
                     }
                 )
-            res_p7 = run_stage2_dissect(
+            res_p7 = _with_reviewed_fixture(run_stage2_dissect,
                 task_id="ut_v21_12_p07",
                 approval_receipt={"task_id": "ut_v21_12_p07", "alignment_session_hash": "f" * 64, "approved_for_stage2": True},
                 base_table=bull_tbl,
@@ -2580,6 +2598,7 @@ class TestSopV31Evolution(unittest.TestCase):
             # Stage 2 native distillation MUST block the 2026 anchor with LeakageGuardError!
             with self.assertRaises(LeakageGuardError):
                 run_native_double_knife_distillation(
+                    review_queue=s1_live["queue_path"],
                     task_id="ut_v21_13_live26",
                     base_table=tbl_het,
                     signal_fn=_sig_het,
@@ -2597,7 +2616,7 @@ class TestSopV31Evolution(unittest.TestCase):
 
             # Channel B `run_stage2_dissect` MUST block a >= 2025 `seed_anchor`!
             with self.assertRaises(LeakageGuardError):
-                run_stage2_dissect(
+                _with_reviewed_fixture(run_stage2_dissect,
                     task_id="ut_v21_13_s2_blk",
                     approval_receipt={
                         "task_id": "ut_v21_13_s2_blk",
@@ -2832,7 +2851,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 "quant_lib.self_learner.phase3_atlas.strategy_native_distiller.resolve_strategy_adapter",
                 return_value=ad_step,
             ):
-                res_step = run_native_double_knife_distillation(
+                res_step = _with_reviewed_fixture(run_native_double_knife_distillation,
                     task_id="ut_v21_14_exit", base_table=tbl_step, strategy_id_or_path="S-B1_StepBE_W25_synth",
                     approval_receipt=rcpt, fms=(10, 20, 35), record_to_ledger=False, n_boot_wrc=40,
                 )
@@ -2840,7 +2859,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 "quant_lib.self_learner.phase3_atlas.strategy_native_distiller.resolve_strategy_adapter",
                 return_value=ad_wide,
             ):
-                res_wide = run_native_double_knife_distillation(
+                res_wide = _with_reviewed_fixture(run_native_double_knife_distillation,
                     task_id="ut_v21_14_exit", base_table=tbl_step, strategy_id_or_path="S-B1_Wide_synth",
                     approval_receipt=rcpt, fms=(10, 20, 35), record_to_ledger=False, n_boot_wrc=40,
                 )
@@ -2942,7 +2961,7 @@ class TestSopV31Evolution(unittest.TestCase):
         def _dense_sig(c: SeriesFeatureCache) -> list[tuple[int, int]]:
             return [(idx, 1) for idx in range(80, c.n - 70, 5)]
 
-        res_p13 = run_native_double_knife_distillation(
+        res_p13 = _with_reviewed_fixture(run_native_double_knife_distillation,
             task_id="ut_v21_15_p13",
             base_table=tbl_p13,
             signal_fn=_dense_sig,
@@ -4164,12 +4183,48 @@ class TestAuditFixes(unittest.TestCase):
         for el_k in (0, 150):
             t0 = _run(base, el_k)
             self.assertTrue(all(c.d_traj <= 0.50 + 1e-12 for c in t0))
-            m0 = {c.candidate_id: (c.d_final, c.d_traj) for c in t0 if c.t_star_close <= safe_s}
+            m0 = {c.candidate_id: (c.d_final, c.d_traj) for c in t0 if c.representative_confirmed_at <= safe_s}
             self.assertTrue(m0)
             for tamper in ("wick", "flat"):
                 t1 = _run([_mk(i, tamper) for i in range(6)], el_k)
-                m1 = {c.candidate_id: (c.d_final, c.d_traj) for c in t1 if c.t_star_close <= safe_s}
+                m1 = {c.candidate_id: (c.d_final, c.d_traj) for c in t1 if c.representative_confirmed_at <= safe_s}
                 self.assertEqual(m0, m1, f"future tamper={tamper} el={el_k} changed past candidates")
+
+    def test_round6_mt4_market_without_contract_prefix(self):
+        from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import _resolve_golden_anchor_representations
+        from quant_lib.self_learner.data_guard import MT4_2025_START_BEIJING_SERVER_TS
+
+        cache = _make_cache(n=200, symbol="XAUUSD", timeframe="30m", step_sec=1800,
+                            start_ts=MT4_2025_START_BEIJING_SERVER_TS - 151 * 1800)
+        sample = {"id": "BOUNDARY", "market": "mt4", "symbol": "XAUUSD", "contract_id": "XAUUSD",
+                  "entry_time": int(cache.open_ts[150]), "anchor_override": 150, "direction": "long",
+                  "timeframe": "30m", "cache": cache}
+        with self.assertRaises(LeakageGuardError):
+            _resolve_golden_anchor_representations([sample], fms=(10, 20, 35), mounted_fsm_ids=(),
+                domestic_archive="", mt4_sqlite=None, samples_root="", allow_post_2024_anchors=False)
+
+    def test_round6_segment_confirmation(self):
+        from types import SimpleNamespace
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+
+        clock = np.array([10, 20, 100, 110, 120, 300])
+        rows = [(0, 0, 10, 1, 0.3, 0.2), (1, 0, 20, 1, 0.1, 0.2),
+                (2, 0, 110, 1, 0.2, 0.2), (3, 0, 300, 1, 0.0, 0.0)]
+        for size, expected in ((2, {}), (3, {1: 100}), (5, {1: 100}), (6, {1: 100, 3: 300})):
+            entry = SimpleNamespace(market="domestic", symbol="X", timeframe="15m", contract_id="X",
+                                    cache=SimpleNamespace(close_ts=clock[:size]))
+            visible = [r for r in rows if r[2] <= clock[size - 1]]
+            self.assertEqual(_confirmed_representatives([entry], visible, 3), expected)
+
+    def test_round6_receipt_requires_current_reviewed_contents(self):
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc
+        queue = build_stage1_alignment_queue_doc(task_id="r6", channel="strategy_distill", title="", note="",
+            seed_anchor={}, funnel={}, scan_status="OK", signals=[{"signal_id": "a", "representative_confirmed_at": 300}])
+        receipt = dict(task_id="r6", approved_for_stage2=True, alignment_session_hash=queue["alignment_session_hash"])
+        verify_stage2_approval_receipt(receipt, review_queue=queue)
+        for invalid in (None, dict(queue, schema="old"), dict(queue, signals=[{"signal_id": "a"}])):
+            with self.assertRaises(Stage2ApprovalRequiredError):
+                verify_stage2_approval_receipt(receipt, review_queue=invalid, expected_session_hash=queue["alignment_session_hash"])
 
     def test_traj_half_saturation_cap_unconditional_on_small_pool(self) -> None:
         from unittest import mock
@@ -4195,7 +4250,7 @@ class TestAuditFixes(unittest.TestCase):
                 twins, _, _, _, _, _, n_eval, _ = scanner._scan_single_fms(
                     [entry], seed_x18=np.zeros(18), seed_t84=np.zeros(84), seed_sgn=1,
                     target_fms=(10, 20, 35), window_mode="dev_2y", top_pre_k=500, top_out_k=20,
-                    elastic_top_k=0, non_overlap_bars=12, scan_both_directions=False, min_warmup_bars=100,
+                    elastic_top_k=0, non_overlap_bars=12, scan_both_directions=False, min_warmup_bars=101, scarcity_threshold=1.0,
                 )
                 self.assertGreater(n_eval, 0)
                 self.assertLess(n_eval, 100)
@@ -4234,7 +4289,7 @@ class TestAuditFixes(unittest.TestCase):
             )
             return pool_size, {
                 c.candidate_id: (c.d_final, c.d_traj, c.d_wide_quantile)
-                for c in twins if c.t_star_close <= cut
+                for c in twins if c.representative_confirmed_at <= cut
             }
 
         short_pool, short = run(sizes[0])
@@ -4269,6 +4324,7 @@ class TestAuditFixes(unittest.TestCase):
             ((), np.zeros((1, 0))),
             ((fid,), np.array([[-1.]])),
             ((fid,), np.array([[0.]])),
+            ((fid, fid), np.array([[1.]])),
             ((fid,), np.array([[1.], [-1.]])),
         ):
             anchors = [
