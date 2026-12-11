@@ -1079,7 +1079,12 @@ def _confirmed_representatives(entries, eligible_rows, width):
     Return the winner and its confirmation time only for completed segments.
     """
     streams = {}
-    keys = [(e.market, e.symbol, e.timeframe) for e in entries]
+    keys = [
+        (e.market.strip().lower(),
+         (e.symbol if e.market.strip().lower() == "mt4" else normalize_code(e.symbol)).strip().upper(),
+         e.timeframe)
+        for e in entries
+    ]
     for key, entry in zip(keys, entries):
         streams.setdefault(key, []).append(entry.cache.close_ts)
     clocks = {key: np.unique(np.concatenate(parts)) for key, parts in streams.items()}

@@ -3604,6 +3604,7 @@ def _evaluate_dissection_panels(
         norm_sym: str,
         tf_str: str,
         sig_ts: int,
+        confirmation: int | None,
     ) -> tuple[Any, int] | None:
         """Bridge a Stage 1 `futures_index` twin timestamp onto the active real `futures_contracts` entry."""
         if sig_ts <= 0:
@@ -3611,6 +3612,12 @@ def _evaluate_dissection_panels(
         cands = domestic_contracts_by_sym_tf.get((norm_sym, tf_str)) or []
         best_match: tuple[int, Any, int] | None = None
         for cand_ent in cands:
+            if confirmation:
+                closes = cand_ent.cache.close_ts
+                idx = int(np.searchsorted(closes, confirmation))
+                if idx + 1 < len(closes) and closes[idx] == confirmation:
+                    return cand_ent, idx
+                continue
             ots = cand_ent.cache.open_ts
             if cand_ent.cache.n < 2:
                 continue
@@ -3655,6 +3662,8 @@ def _evaluate_dissection_panels(
         sgn = int(tw.sgn if hasattr(tw, "sgn") else (1 if str(tw.get("direction", "long")) == "long" else -1))
         is_mt4 = (market.lower() == "mt4") or (src_kind.lower() == "mt4") or cid.lower().startswith("mt4:")
 
+        confirmation = (tw.get("representative_confirmed_at") if isinstance(tw, Mapping)
+                        else getattr(tw, "representative_confirmed_at", None))
         # Constitutional Iron Rule 11 + All_15 lock: domestic Stage 2 PnL MUST use real main contracts in All_15 (0 au/ag).
         # If Stage 1 emitted a `futures_index` twin, bridge it by timestamp onto the real main contract in `base_table`.
         ent = None
@@ -3669,7 +3678,7 @@ def _evaluate_dissection_panels(
                 or cid.startswith("tianqin:KQ.i@")
             )
             if is_idx_twin:
-                bridged = _bridge_domestic_index_to_real_contract(norm_sym_tw, tf, sig_ts)
+                bridged = _bridge_domestic_index_to_real_contract(norm_sym_tw, tf, sig_ts, confirmation)
                 if bridged is None:
                     excluded_index_count += 1
                     continue
@@ -3691,8 +3700,6 @@ def _evaluate_dissection_panels(
             k5 = (market, src_kind, sym, cid, tf)
             ent = entry_lookup.get(k5) or entry_by_cid_tf.get((cid, tf)) or entry_fallback.get((sym, tf))
 
-        confirmation = (tw.get("representative_confirmed_at") if isinstance(tw, Mapping)
-                        else getattr(tw, "representative_confirmed_at", None))
         if ent is not None and confirmation:
             # A reviewed segment winner is observable only at the confirming close.
             bar_idx = int(np.searchsorted(ent.cache.close_ts, confirmation))
@@ -4757,6 +4764,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             verify_stage2_approval_receipt(
                 args.approval_receipt,
                 review_queue=qdoc,
+                expected_channel="sample_atlas",
                 expected_session_hash=qdoc.get("alignment_session_hash"),
                 expected_task_id=args.task_id,
             )

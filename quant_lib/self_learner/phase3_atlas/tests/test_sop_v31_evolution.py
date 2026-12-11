@@ -185,10 +185,17 @@ def _with_reviewed_fixture(run, **kwargs):
 
     receipt = kwargs["approval_receipt"]
     signals = kwargs.get("twins", [{"signal_id": sid} for sid in receipt.get("signal_labels", {})])
+    seed_anchor = kwargs.get("seed_anchor", {})
+    if run is run_native_double_knife_distillation:
+        from quant_lib.self_learner.phase3_atlas import strategy_native_distiller as native
+        fms = kwargs.get("fms", (10, 20, 35))
+        adapter = native.resolve_strategy_adapter(kwargs.get("strategy_id_or_path"), signal_fn=kwargs.get("signal_fn"), fms=fms)
+        seed_anchor = dict(strategy_id=adapter.strategy_id, fms=list(fms), golden_anchor_ids=[],
+                           post_2024_anchors_visual_only_count=0)
     queue = build_stage1_alignment_queue_doc(
         task_id=kwargs["task_id"], channel="sample_atlas" if run is run_stage2_dissect else "strategy_distill",
-        title="Synthetic review", note="", seed_anchor=kwargs.get("seed_anchor", {}),
-        funnel={}, scan_status="OK", signals=signals,
+        title="Synthetic review", note="", seed_anchor=seed_anchor,
+        funnel={"post_2024_anchors_visual_only_count": 0}, scan_status="OK", signals=signals,
     )
     kwargs["approval_receipt"] = dict(receipt, alignment_session_hash=queue["alignment_session_hash"])
     return run(review_queue=queue, **kwargs)
@@ -4189,6 +4196,70 @@ class TestAuditFixes(unittest.TestCase):
                 t1 = _run([_mk(i, tamper) for i in range(6)], el_k)
                 m1 = {c.candidate_id: (c.d_final, c.d_traj) for c in t1 if c.representative_confirmed_at <= safe_s}
                 self.assertEqual(m0, m1, f"future tamper={tamper} el={el_k} changed past candidates")
+
+    def test_round7_sample_cli_checks_channel_before_loading(self):
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc
+        queue = build_stage1_alignment_queue_doc(task_id="cli", channel="strategy_distill", title="", note="",
+            seed_anchor={}, funnel={}, scan_status="OK", signals=[])
+        receipt = dict(task_id="cli", approved_for_stage2=True, alignment_session_hash=queue["alignment_session_hash"])
+        with tempfile.TemporaryDirectory() as tmp, mock.patch(
+            "quant_lib.self_learner.phase3_atlas.live_bar_window_scanner.build_or_load_compact_bar_base_table"
+        ) as loader:
+            q, r = Path(tmp) / "queue.json", Path(tmp) / "receipt.json"
+            q.write_text(json.dumps(queue))
+            r.write_text(json.dumps(receipt))
+            result = seed_fast_query_main(["stage2-dissect", "--task-id", "cli", "--queue-json", str(q),
+                                           "--approval-receipt", str(r), "--out-dir", tmp])
+            self.assertEqual(result, 3)
+            loader.assert_not_called()
+
+    def test_round7_native_review_binding(self):
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc
+        fms = (10, 20, 35)
+        def signal_fn(cache):
+            return []
+        adapter = resolve_strategy_adapter(None, signal_fn=signal_fn, fms=fms)
+        anchor = dict(strategy_id=adapter.strategy_id, fms=list(fms), golden_anchor_ids=[],
+                      post_2024_anchors_visual_only_count=0)
+        for changes, error in [
+            ({"strategy_id": None}, Stage2ApprovalRequiredError), ({"fms": [20, 35, 50]}, Stage2ApprovalRequiredError),
+            ({"golden_anchor_ids": ["removed"]}, Stage2ApprovalRequiredError),
+            ({"post_2024_anchors_visual_only_count": 1}, LeakageGuardError),
+        ]:
+            reviewed = dict(anchor, **changes)
+            q = build_stage1_alignment_queue_doc(task_id="r7", channel="strategy_distill", title="", note="",
+                seed_anchor=reviewed, funnel={"post_2024_anchors_visual_only_count": reviewed["post_2024_anchors_visual_only_count"]},
+                scan_status="OK", signals=[])
+            rec = dict(task_id="r7", approved_for_stage2=True, alignment_session_hash=q["alignment_session_hash"])
+            with self.subTest(changes=changes), self.assertRaises(error):
+                run_native_double_knife_distillation(task_id="r7", signal_fn=signal_fn, fms=fms,
+                    base_table=None, approval_receipt=rec, review_queue=q, record_to_ledger=False)
+
+    def test_round7_index_rollover_at_confirmation(self):
+        start = _utc_epoch(2023, 1, 1)
+        def contract(month, offset, bars):
+            cache = _make_cache(n=bars, start_ts=start + offset * 3600)
+            return CompactBarEntry("domestic", "futures_contracts", "CFFEX.IM", "CFFEX.IM" + month, "60m", cache)
+        old, new = contract("2305", 0, 244), contract("2310", 100, 300)
+        twin = dict(market="domestic", source_kind="futures_index", symbol="CFFEX.IM",
+                    contract_id="KQ.i@CFFEX.IM", timeframe="60m", direction="long", bar_idx=240,
+                    signal_time=int(old.cache.open_ts[240]), representative_confirmed_at=int(new.cache.close_ts[151]))
+        for entries, expected in (([old, new], 1), ([old], 0)):
+            result = _with_reviewed_fixture(run_stage2_dissect, task_id="roll", twins=[twin],
+                approval_receipt=dict(task_id="roll", approved_for_stage2=True), locked_fms=(10, 20, 35),
+                base_table=CompactBarBaseTable.from_entries(entries), record_to_ledger=False, n_boot_wrc=20)
+            panel = result["panel_1_exit_agnostic_edge"]
+            self.assertEqual(panel["index_bridged_to_contract_count"], expected)
+            self.assertEqual(panel["n_domestic_events"], expected)
+
+    def test_round7_contract_aliases_share_clock(self):
+        from types import SimpleNamespace
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+        entries = [SimpleNamespace(market=m, symbol=s, timeframe="15m", contract_id=s,
+                                   cache=SimpleNamespace(close_ts=np.arange(12)))
+                   for m, s in [("domestic", "CFFEX.IM2405"), ("Domestic", "cffex.im2406")]]
+        rows = [(0, 0, 0, 1, 0.3, 0.2), (1, 1, 0, 1, 0.1, 0.2)]
+        self.assertEqual(_confirmed_representatives(entries, rows, 12), {1: 11})
 
     def test_round6_mt4_market_without_contract_prefix(self):
         from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import _resolve_golden_anchor_representations

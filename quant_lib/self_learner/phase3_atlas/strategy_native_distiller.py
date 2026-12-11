@@ -2146,7 +2146,6 @@ def generate_native_stage1_alignment_queue(
             "min_samples_for_learned_weights": int(MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS),
             "multi_anchor_aggregation": "min_nearest_anchor_traj_dominant_pos_fsm_quota_rr",
             "quantile_ranking_mode": "strictly_causal_expanding_prefix",
-            "post_2024_anchors_visual_only_count": sum(1 for a in golden_anchors if bool(a.get("is_post_2024"))),
             "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
             "nearest_anchor_distribution": nearest_anchor_dist,
         }
@@ -2181,7 +2180,10 @@ def generate_native_stage1_alignment_queue(
             "seed_phase_envelope": dict(seed_phase_envelope),
         }
 
+    visual_only_count = sum(bool(a.get("is_post_2024")) for a in golden_anchors)
+    funnel_meta["post_2024_anchors_visual_only_count"] = visual_only_count
     seed_anchor_meta = {
+        "post_2024_anchors_visual_only_count": visual_only_count,
         "strategy_id": adapter.strategy_id,
         "strategy_source": adapter.source_kind,
         "symbol": ",".join(a["anchor_id"] for a in golden_anchors) if has_anchors else "CONSTITUTIONAL_ALL_15",
@@ -3070,9 +3072,15 @@ def run_native_double_knife_distillation(
 
     # 2. RESOLVE STRATEGY, MOUNTED FSMs & GOLDEN ANCHORS (`Anchor Must-Pass`)
     adapter = resolve_strategy_adapter(strategy_id_or_path, signal_fn=signal_fn, fms=fms)
-    reviewed_anchor = verified_receipt.pop("review_queue")["seed_anchor"]
-    if reviewed_anchor.get("strategy_id", adapter.strategy_id) != adapter.strategy_id:
-        raise Stage2ApprovalRequiredError("Reviewed strategy differs from requested strategy.", reason="queue_mismatch")
+    reviewed_queue = verified_receipt.pop("review_queue")
+    reviewed_anchor = reviewed_queue["seed_anchor"]
+    visual_count = reviewed_anchor.get("post_2024_anchors_visual_only_count")
+    if type(visual_count) is not int or reviewed_queue.get("funnel", {}).get("post_2024_anchors_visual_only_count") != visual_count:
+        raise Stage2ApprovalRequiredError("Rescan the native queue to bind the visual anchor count.", reason="queue_mismatch")
+    if visual_count != 0:
+        raise LeakageGuardError("Post-2024 visual anchors cannot authorize Stage 2 distillation.")
+    if reviewed_anchor.get("fms") != list(fms) or reviewed_anchor.get("strategy_id") != adapter.strategy_id:
+        raise Stage2ApprovalRequiredError("Reviewed strategy or FMS differs from requested strategy.", reason="queue_mismatch")
     base_exit_key = _resolve_baseline_exit_key(adapter.exit_scheme)
     mounted_fsms = list(
         resolve_mounted_fsm_ids(
@@ -3098,6 +3106,9 @@ def run_native_double_knife_distillation(
         if anchor_seeds
         else []
     )
+
+    if reviewed_anchor.get("golden_anchor_ids") != [a["anchor_id"] for a in golden_anchors]:
+        raise Stage2ApprovalRequiredError("Golden anchors differ from reviewed queue.", reason="queue_mismatch")
 
     valid_entries, excluded_syms, excluded_idx_cnt = _iter_validated_domestic_entries(
         base_table, allow_index_for_stage1=False

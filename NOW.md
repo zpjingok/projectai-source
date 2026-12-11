@@ -23,4 +23,4 @@
 - **`BACKLOG-20261202-01`（暂缓）**：修 `EVO3` 谷底止损并清 `ROUTED_v2` 4 项漏孔 → 固定入场对照成轨后提档 `MA20 下穿 MA35` 离场。
 - **关键记录**：[`SOP 执行卡`](docs/AGENT_SAMPLE_EVOLUTION_SOP.md)｜[`审计修复报告`](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[`广角硬锁验收纪要`](shotcut/conversations/2026-12-10_wide_angle_preflight_gates_and_6seeds_stage1.md)｜[`triage_samples_pool.json`](quant_lib/diagnostics/triage_samples_pool.json)（129 条）｜[`runs/evolution_ledger.jsonl`](runs/evolution_ledger.jsonl)（25 次试验）。
 - 2026-12-10 审计修复完成，s2 重扫出 20 条（d_final<=0.38）；待 ZPJ 核图 s2 队列；详见 shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md（s1 作废）
-- **Self Learning Round 6**：阶段 1 改为已确认的段内最佳棒，阶段 2 绑定新版队列。待独立复验、s3 重扫核图。[Gemini 复验提示词](shotcut/conversations/2026-12-10_self_learner_round6.md)。
+- **Self Learning Round 7**：已修原生核图配置绑定、跨换月指数样本漏计、段内品种归一化与 CLI 错通道预检。待独立复验、s3 重扫核图。[复验记录](shotcut/conversations/2026-12-11_self_learner_round7.md)。
