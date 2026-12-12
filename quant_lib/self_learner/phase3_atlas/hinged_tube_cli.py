@@ -51,7 +51,7 @@ def summary(role):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--ab', action='store_true', help='Compare original and revised metric')
+    parser.add_argument('--review-id', help='Review ID printed on the PNG')
     parser.add_argument('--scan', action='store_true')
     parser.add_argument('--seed', choices=('S-0833', 'S-0839', 'S-0374'))
     parser.add_argument('--feedback', action='store_true')
@@ -70,7 +70,7 @@ def main():
         likes = numbers(args.like)
         dislikes = ([r['rank'] for r in manifest['candidates'] if r['rank'] not in set(likes)]
                     if args.dislike in ('all', '全不像') else numbers(args.dislike))
-        print(feedback(root, args.seed, manifest, likes, dislikes))
+        print(feedback(root, args.seed, manifest, likes, dislikes, review_id=args.review_id))
         return
     resolver = loader.MarketSeriesResolver(samples_root=samples, domestic_archive=root/'market-data/tq-pro-archive')
     if not args.scan:
@@ -93,15 +93,6 @@ def main():
 
     from .hinged_tube_review import export, memory, scan
     from .live_bar_window_scanner import build_or_load_compact_bar_base_table
-    legacy = None
-    if args.ab:
-        import subprocess
-        import types
-        legacy = types.ModuleType(__package__ + '.legacy_tube')
-        legacy.__package__ = __package__
-        source = subprocess.check_output(['git', 'show',
-            '88d86faf:quant_lib/self_learner/phase3_atlas/hinged_role_tube.py'], text=True)
-        exec(compile(source, '<legacy_tube>', 'exec'), legacy.__dict__)
     tables = {}
     for seed in ([args.seed] if args.seed else ('S-0833', 'S-0839', 'S-0374')):
         cache, t, side, segments, identity, _ = load_seed(samples, resolver, seed)
@@ -112,14 +103,14 @@ def main():
         tf = cache.timeframe.removeprefix('s')
         if tf not in tables:
             tables[tf] = build_or_load_compact_bar_base_table(
-                window_mode='dev_2y', include_mt4=False, timeframes=[tf],
+                window_mode='dev_2y', include_mt4=False, include_contracts=False, timeframes=[tf],
                 cache_dir=root/'runs'/'hinged_tube_cache')
         entries = tables[tf].entries
         if not entries:
             raise ValueError(f'No domestic bars for {tf}')
         print(seed, 'scanning', len(entries), 'series', flush=True)
         rows, weights = memory(root, role['slot'])
-        selected, funnel = scan(entries, side, profile, role, rows, weights, legacy=legacy)
+        selected, funnel = scan(entries, side, profile, role, rows, weights)
         paths = export(root, seed, profile, role, side, entries, selected, seed_chart=(cache, t), funnel=funnel)
         scores = [candidate[2] for candidate, _ in selected]
         print(seed, len(scores), (min(scores), max(scores)) if scores else None, *paths, flush=True)

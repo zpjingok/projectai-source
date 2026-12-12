@@ -1,6 +1,6 @@
-# NOW — 项目作战面板（2026-12-10 广角硬锁封口版 · 上限 60 行 / 6 KB）
+# NOW
 
-> 开工读 `AGENTS.md`、`NOW.md`、`knowledge/KNOWN_FACTS.md`。旧记录见 `shotcut/archive/NOW_archive_20261202.md`。
+> 开工读三件套。旧记录 `shotcut/archive/NOW_archive_20261202.md`。
 
 ## 1. 当前阶段与下一步（Phase 0 · 全程严守 `Val_Look=0, MT4_Look=0` · 停开新策略）
 - **基线迁移（2026-12-03）**：备份 tag `pre-constitution-v2-20261203`，宪法 v2 三层瘦身完成；[Run 282](quant_lib/backtests/2026-12-03_282_self_study_feature_lift_30m_ag_explore/report.md)（30m，30 特征单测）**FAIL**（2025 无信息，2026 动量类 `<=1.12` 倍）。
@@ -17,7 +17,7 @@
 - **SOP 执行卡 v3.3**：G1~G4 硬锁、体检卡、K-MA 84D 轨迹+相位包络、12 状态机、WRC/SPA、盲测与摩擦分层；投喂样本零权限私改源码。见[执行卡](docs/AGENT_SAMPLE_EVOLUTION_SOP.md)。
 
 ## 3. 暂缓待办与记录索引
-- [Ticket‑1 本地 A/B 复验](handoff/ticket1_20261212_v2/README.md)：基准与新增 8 项通过，现役 57 通过/1 跳过；旧度量零召回，新度量三组各导出 10 图，待核图。
+- [Ticket1](handoff/ticket1_20261212_v3/README.md)：v3 三组零候选。
 - [S-0374 多头时序核对](shotcut/conversations/2026-12-10_s0374_phase_order.md)：价格首次回升领先 MA10，大阳确认稍晚；建议对照事件时间与判断棒对齐，尚未改动机器。
 - [八张空头样本的均线时序与原图](shotcut/conversations/2026-12-10_eight_sample_ma_sequence.md)：MA10 首次回升时 MA20 可继续下行，后段可走平或微抬，MA35 局部维持下行。ZPJ 选择保留 S-0603、S-0829 区间。公式待验。
 - **工作台现状与待办**：天勤 Pro 默认起点 `2025-07-01`（含）；视图支持清空清单并默认最近修改；收藏夹/样本批量导出内嵌冻结行情。

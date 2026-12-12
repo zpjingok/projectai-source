@@ -4,416 +4,66 @@
   "task_id": "hinged_tube_S-0839",
   "channel": "sample_atlas",
   "stage": "stage1_align",
-  "alignment_session_hash": "d51baab7f7ac141a15c45b921bc0d2ce917d1b08b2223c2cf4436df7e5506c42",
+  "alignment_session_hash": "2bc6ae8dfe47d1de639160b7d6905a1d6e28f1c3077c3fdd3422da06ce4b68bc",
   "title": "Ticket 1 S-0839",
-  "generated_at": "2026-12-12T18:50:06Z",
+  "generated_at": "2026-12-12T20:09:43Z",
   "note": "Causal tube review",
   "seed_anchor": {
     "anchor_id": "S-0839",
-    "slot_id": "FAMILY_ARC_TURN"
+    "slot_id": "FAMILY_ARC_TURN",
+    "metric_version": "tube_v3",
+    "hinge": 20,
+    "weights": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "seed_profile_hash": "e13dcb8ff8d1da4214ad01913a89c549f99fe3779313459f49cc0b710b4a8d4c",
+    "scan_fingerprint": "b2c6aa90ec6f7a887b432a1cf749668b41bc5ac8d59ead53ec163305f121c27e"
   },
   "funnel": {
-    "series_count": 204,
-    "bars_evaluated": 218439,
-    "pair_evaluations": 919121,
-    "pass_gate1_043": 7785,
-    "min_score_overall": 0.16915462397303846,
-    "pass_gate3_repulsion": 669,
-    "pass_strict_038": 315,
-    "pass_grace_only": 354,
-    "confirmed_natural_waves": 122,
-    "gate2_reject_reasons": {
-      "UNCLASSIFIED": 5070,
-      "FAMILY_TREND_MULTI_RAIL": 1865,
-      "HARD_NEGATIVE_VETO": 67,
-      "fb3_below_050": 114
-    },
-    "pass_gate2": 669,
+    "series_count": 15,
+    "bars_evaluated": 83137,
+    "pair_evaluations": 247983,
+    "pass_gate1_043": 0,
+    "min_score_overall": 0.5891485313531364,
+    "pass_gate3_repulsion": 0,
+    "pass_strict_038": 0,
+    "pass_grace_only": 0,
+    "confirmed_natural_waves": 0,
+    "metric_version": "tube_v3",
+    "weights_used": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "include_contracts": false,
+    "scale_policy": "adjacent_hinge_ratio_0.5_to_2",
+    "gate2_reject_reasons": {},
+    "pass_gate2": 0,
     "date_min_max": [
       "2023-01-03T09:00:00+00:00",
       "2024-12-31T15:00:00+00:00"
     ],
     "segment_p90_medians": [
-      0.2577078969226623,
-      1.3836295184117269,
-      0.572784830498657,
-      3.651061707153399,
-      0.3058527983132197,
-      0.3462480881123196
+      1.3685978303990782,
+      6.756485987581808,
+      1.2973481601891417,
+      5.521339289016522,
+      1.6668851267096774,
+      3.1970139005884683
     ],
-    "legacy_A": {
-      "pass_gate1_043": 0,
-      "min_score_overall": 1.2270297029702961,
-      "pairs": "original first three pairs; original amplitude and metric"
-    },
-    "top_score_range": [
-      0.1743405007450306,
-      0.25492996519731026
-    ]
+    "top_score_range": []
   },
-  "scan_status": "READY",
-  "signals": [
-    {
-      "signal_id": "DCE.jm2405_30m_1708423200_-1",
-      "rank": 1,
-      "symbol": "KQ.i@DCE.jm",
-      "contract_id": "tianqin:KQ.i@DCE.jm",
-      "source_contract_id": "DCE.jm2405",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1708423200,
-      "anchor_t_star": 1708423200,
-      "anchor_t_star_close": 1708425900,
-      "representative_confirmed_at": 1708438500,
-      "wave_first_eligible_ts": 1708425900,
-      "wave_span_bars": 2,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_contracts",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1706911200,
-      "highlight_window_end_ts": 1708423200,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          5,
-          10,
-          20,
-          35
-        ]
-      },
-      "pair_role": "#1 | 0.1743 ATR",
-      "geometry_metrics": {
-        "rank": 1,
-        "d_final": 0.1743405007450306
-      }
-    },
-    {
-      "signal_id": "CZCE.OI309_30m_1684836000_-1",
-      "rank": 2,
-      "symbol": "KQ.i@CZCE.OI",
-      "contract_id": "tianqin:KQ.i@CZCE.OI",
-      "source_contract_id": "CZCE.OI309",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1684836000,
-      "anchor_t_star": 1684836000,
-      "anchor_t_star_close": 1684838700,
-      "representative_confirmed_at": 1684853100,
-      "wave_first_eligible_ts": 1684838700,
-      "wave_span_bars": 4,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_contracts",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1684231200,
-      "highlight_window_end_ts": 1684836000,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          5,
-          10,
-          20,
-          35
-        ]
-      },
-      "pair_role": "#2 | 0.1846 ATR",
-      "geometry_metrics": {
-        "rank": 2,
-        "d_final": 0.18460803271564577
-      }
-    },
-    {
-      "signal_id": "INE.sc2410_30m_1725499800_-1",
-      "rank": 3,
-      "symbol": "KQ.i@INE.sc",
-      "contract_id": "tianqin:KQ.i@INE.sc",
-      "source_contract_id": "INE.sc2410",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1725499800,
-      "anchor_t_star": 1725499800,
-      "anchor_t_star_close": 1725501600,
-      "representative_confirmed_at": 1725503400,
-      "wave_first_eligible_ts": 1725499800,
-      "wave_span_bars": 2,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_contracts",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1725062400,
-      "highlight_window_end_ts": 1725499800,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          10,
-          20,
-          35,
-          50
-        ]
-      },
-      "pair_role": "#3 | 0.1972 ATR",
-      "geometry_metrics": {
-        "rank": 3,
-        "d_final": 0.1972407407407407
-      }
-    },
-    {
-      "signal_id": "KQ.i_SHFE.sp_30m_1732706100_-1",
-      "rank": 4,
-      "symbol": "KQ.i@SHFE.sp",
-      "contract_id": "tianqin:KQ.i@SHFE.sp",
-      "source_contract_id": "KQ.i@SHFE.sp",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1732706100,
-      "anchor_t_star": 1732706100,
-      "anchor_t_star_close": 1732715100,
-      "representative_confirmed_at": 1732716900,
-      "wave_first_eligible_ts": 1732704300,
-      "wave_span_bars": 3,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_index",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1732101300,
-      "highlight_window_end_ts": 1732706100,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          10,
-          20,
-          35,
-          50
-        ]
-      },
-      "pair_role": "#4 | 0.2284 ATR",
-      "geometry_metrics": {
-        "rank": 4,
-        "d_final": 0.22836115179565256
-      }
-    },
-    {
-      "signal_id": "CZCE.SA405_30m_1708419600_-1",
-      "rank": 5,
-      "symbol": "KQ.i@CZCE.SA",
-      "contract_id": "tianqin:KQ.i@CZCE.SA",
-      "source_contract_id": "CZCE.SA405",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1708419600,
-      "anchor_t_star": 1708419600,
-      "anchor_t_star_close": 1708421400,
-      "representative_confirmed_at": 1708425900,
-      "wave_first_eligible_ts": 1708383600,
-      "wave_span_bars": 3,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_contracts",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1706907600,
-      "highlight_window_end_ts": 1708419600,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          5,
-          10,
-          20,
-          35
-        ]
-      },
-      "pair_role": "#5 | 0.2349 ATR",
-      "geometry_metrics": {
-        "rank": 5,
-        "d_final": 0.23488036547522576
-      }
-    },
-    {
-      "signal_id": "CZCE.SH409_30m_1720517400_-1",
-      "rank": 6,
-      "symbol": "KQ.i@CZCE.SH",
-      "contract_id": "tianqin:KQ.i@CZCE.SH",
-      "source_contract_id": "CZCE.SH409",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1720517400,
-      "anchor_t_star": 1720517400,
-      "anchor_t_star_close": 1720519200,
-      "representative_confirmed_at": 1720532700,
-      "wave_first_eligible_ts": 1720519200,
-      "wave_span_bars": 2,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_contracts",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1719912600,
-      "highlight_window_end_ts": 1720517400,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          5,
-          10,
-          20,
-          35
-        ]
-      },
-      "pair_role": "#6 | 0.2457 ATR",
-      "geometry_metrics": {
-        "rank": 6,
-        "d_final": 0.2457213522891659
-      }
-    },
-    {
-      "signal_id": "SHFE.sn2404_30m_1710933300_-1",
-      "rank": 7,
-      "symbol": "KQ.i@SHFE.sn",
-      "contract_id": "tianqin:KQ.i@SHFE.sn",
-      "source_contract_id": "SHFE.sn2404",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1710933300,
-      "anchor_t_star": 1710933300,
-      "anchor_t_star_close": 1710942300,
-      "representative_confirmed_at": 1710944100,
-      "wave_first_eligible_ts": 1710942300,
-      "wave_span_bars": 1,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_contracts",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1710450000,
-      "highlight_window_end_ts": 1710933300,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          5,
-          10,
-          20,
-          35
-        ]
-      },
-      "pair_role": "#7 | 0.2476 ATR",
-      "geometry_metrics": {
-        "rank": 7,
-        "d_final": 0.2476176286133075
-      }
-    },
-    {
-      "signal_id": "KQ.i_DCE.jm_30m_1681203600_-1",
-      "rank": 8,
-      "symbol": "KQ.i@DCE.jm",
-      "contract_id": "tianqin:KQ.i@DCE.jm",
-      "source_contract_id": "KQ.i@DCE.jm",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1681203600,
-      "anchor_t_star": 1681203600,
-      "anchor_t_star_close": 1681205400,
-      "representative_confirmed_at": 1681207200,
-      "wave_first_eligible_ts": 1681205400,
-      "wave_span_bars": 1,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_index",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1680296400,
-      "highlight_window_end_ts": 1681203600,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          5,
-          10,
-          20,
-          35
-        ]
-      },
-      "pair_role": "#8 | 0.2493 ATR",
-      "geometry_metrics": {
-        "rank": 8,
-        "d_final": 0.24927471831210887
-      }
-    },
-    {
-      "signal_id": "KQ.i_SHFE.sn_30m_1680822000_-1",
-      "rank": 9,
-      "symbol": "KQ.i@SHFE.sn",
-      "contract_id": "tianqin:KQ.i@SHFE.sn",
-      "source_contract_id": "KQ.i@SHFE.sn",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1680822000,
-      "anchor_t_star": 1680822000,
-      "anchor_t_star_close": 1680823800,
-      "representative_confirmed_at": 1680825600,
-      "wave_first_eligible_ts": 1680823800,
-      "wave_span_bars": 1,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_index",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1680210000,
-      "highlight_window_end_ts": 1680822000,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          5,
-          10,
-          20,
-          35
-        ]
-      },
-      "pair_role": "#9 | 0.2533 ATR",
-      "geometry_metrics": {
-        "rank": 9,
-        "d_final": 0.2533192424329918
-      }
-    },
-    {
-      "signal_id": "CZCE.SA309_30m_1681246800_-1",
-      "rank": 10,
-      "symbol": "KQ.i@CZCE.SA",
-      "contract_id": "tianqin:KQ.i@CZCE.SA",
-      "source_contract_id": "CZCE.SA309",
-      "timeframe": "30m",
-      "micro_tf": "30m",
-      "macro_tf": "30m",
-      "signal_time": 1681246800,
-      "anchor_t_star": 1681246800,
-      "anchor_t_star_close": 1681248600,
-      "representative_confirmed_at": 1681254000,
-      "wave_first_eligible_ts": 1681248600,
-      "wave_span_bars": 2,
-      "direction": "short",
-      "market": "domestic",
-      "source_kind": "futures_contracts",
-      "nearest_anchor_id": "S-0839",
-      "highlight_window_start_ts": 1680520500,
-      "highlight_window_end_ts": 1681246800,
-      "highlight_window_bars": 61,
-      "highlight_mas": {
-        "micro": [
-          5,
-          10,
-          20,
-          35
-        ]
-      },
-      "pair_role": "#10 | 0.2549 ATR",
-      "geometry_metrics": {
-        "rank": 10,
-        "d_final": 0.25492996519731026
-      }
-    }
-  ],
+  "scan_status": "NO_MATCHES",
+  "signals": [],
   "positions": [],
-  "cross_scale_appendix": []
+  "cross_scale_appendix": [],
+  "review_id": "2bc6ae8dfe47"
 }

@@ -7,6 +7,7 @@ from .context_extensions import compute_ext_block_e, project_single_ma
 
 LADDER = (5, 10, 20, 35, 50, 60)
 TUBE_LADDER = (*LADDER, 120, 168)
+METRIC_VERSION = "tube_v3"
 PAIRS = tuple(zip(LADDER, LADDER[1:]))
 
 
@@ -43,7 +44,7 @@ def role_stack(cache, t, side, segments=(), candidate_pair=None):
         outer = [value for (a, b), value in pairs.items() if a >= hinge]
         rails = sum(1 for _ in takewhile(lambda p: p['rail'], outer))
         veto = any(v['veto'] for (a, b), v in pairs.items()
-                   if b == hinge or a == hinge or (single and b == lead and probs[lead] < .35))
+                   if b <= hinge or a == hinge or (single and b == lead and probs[lead] < .35))
         slot = 'UNCLASSIFIED'
         if veto:
             slot = 'HARD_NEGATIVE_VETO'
@@ -80,7 +81,7 @@ def tube_periods(role):
     return tuple([role['lead'], hinge, *(p for p in TUBE_LADDER if p > hinge)][:4])
 
 
-def tube_profiles(cache, indices, side, role):
+def tube_profiles(cache, indices, side, role, *, ref_hinge=None):
     periods = tube_periods(role)
     if len(periods) != 4 or len(set(periods)) != 4:
         raise ValueError("Incomplete trajectory schema")
@@ -93,7 +94,7 @@ def tube_profiles(cache, indices, side, role):
     hi = np.minimum(lo + 1, indices[:, None])
 
     def trace(values):
-        return side * (values[lo] + (x-lo)*(values[hi]-values[lo])-origin) / (cache.atr14[indices, None] * np.sqrt(role["hinge"] / 20.0))
+        return side * (values[lo] + (x-lo)*(values[hi]-values[lo])-origin) / (cache.atr14[indices, None] * np.sqrt(role["hinge"] / (ref_hinge or role["hinge"])))
 
     lines = [trace(cache.get_sma(p)) for p in periods]
     high, low = trace(cache.h_rel), trace(cache.l_rel)
@@ -107,15 +108,21 @@ def tube_profile(cache, t, side, role):
 def tube_scores(seed, candidates, weights):
     delta = np.abs(candidates - seed)
     velocity = np.abs(np.diff(candidates, axis=-1) - np.diff(seed, axis=-1))
-    wick = np.abs(np.stack((candidates[:, 4, -7:].max(axis=1),
-                            candidates[:, 5, -7:].min(axis=1)), axis=1) -
-                  np.array([seed[4, -7:].max(), seed[5, -7:].min()]))
-    parts = (velocity[:, 0, -6:], delta[:, :2, -13:], velocity[:, 1, -24:-6],
-             .5 * delta[:, 2:4, -25:],
-             np.concatenate((velocity[:, 2:4, -24:].reshape(len(candidates), -1), .5 * wick), axis=1),
-             velocity[:, :4, :36])
+    def envelope(values):
+        windows = np.lib.stride_tricks.sliding_window_view(values[..., 4:6, :], 3, axis=-1)
+        return np.stack((windows[..., 0, :, :].max(axis=-1),
+                         windows[..., 1, :, :].min(axis=-1)), axis=-2)
+    env_delta = .5 * np.abs(envelope(candidates)[..., -25:] - envelope(seed)[..., -25:])
+    far_candidate, far_seed = candidates[:, :4, :36], seed[:4, :36]
+    spread = np.abs((far_candidate - far_candidate.mean(axis=1, keepdims=True)) -
+                    (far_seed - far_seed.mean(axis=0, keepdims=True)))
+    parts = (delta[:, :2, -13:], delta[:, :2, -25:-12], 3 * velocity[:, :2, -12:],
+             .75 * delta[:, 2:4, -25:], env_delta,
+             np.concatenate((spread, .35 * delta[:, :4, :36]), axis=1))
     diffs = np.column_stack([np.quantile(v.reshape(len(candidates), -1), .90, axis=1) for v in parts])
-    return diffs @ weights / np.sum(weights), diffs
+    # P90 alone discards an isolated spike even after three-step dilation.
+    diffs[:, 4] = np.maximum(diffs[:, 4], env_delta.max(axis=(1, 2)))
+    return np.maximum(diffs @ weights / np.sum(weights), .70 * diffs[:, [0, 1, 3, 4]].max(axis=1)), diffs
 
 
 def tube_distance(seed, candidate, weights):

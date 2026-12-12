@@ -11,8 +11,8 @@ from unittest.mock import patch
 import numpy as np
 
 from .. import hinged_tube_cli as cli
-from ..hinged_role_tube import role_stack, tube_distance, tube_periods, tube_profile, tube_profiles, tube_scores
-from ..hinged_tube_review import memory, repulsion_reject
+from ..hinged_role_tube import METRIC_VERSION, PAIRS, role_stack, tube_distance, tube_periods, tube_profile, tube_profiles, tube_scores
+from ..hinged_tube_review import family_matches, feedback, memory, repulsion_reject
 from ..sample_loader import MarketSeriesResolver
 
 
@@ -113,12 +113,12 @@ class HingedTubeTests(unittest.TestCase):
             root = Path(directory)
             (root/'runs').mkdir()
             (root/'strategy-research-v2').mkdir()
-            manifest = dict(slot_id='FAMILY_ARC_TURN', metric_version='segments_v2', candidates=[
+            manifest = dict(slot_id='FAMILY_ARC_TURN', metric_version=METRIC_VERSION, seed_id='S-0839', review_id='test-review', candidates=[
                 dict(rank=i, candidate_id=str(i), seg_diffs=[gap]*6,
                      profile=np.zeros((6,61)).tolist()) for i, gap in ((1,.05),(2,.25))])
             (root/'runs/hinged_tube_S-0839_review.json').write_text(json.dumps(manifest))
             with patch.object(cli, '__file__', str(root/'a/b/c/cli.py')), patch.object(sys, 'argv',
-                    ['tube', '--seed','S-0839','--feedback','--like',likes,'--dislike',dislikes]):
+                    ['tube', '--seed','S-0839','--feedback','--review-id','test-review','--like',likes,'--dislike',dislikes]):
                 with contextlib.redirect_stdout(io.StringIO()):
                     cli.main()
             return memory(root, manifest['slot_id'])
@@ -136,6 +136,112 @@ class HingedTubeTests(unittest.TestCase):
         candidate, liked, disliked = seed+.05, seed+1., seed+.2
         self.assertFalse(repulsion_reject(candidate, seed, [liked], [disliked], np.ones(6)))
         self.assertTrue(repulsion_reject(disliked, seed, [liked], [disliked], np.ones(6)))
+
+    def test_directed_negative_veto_all_pairs(self):
+        for seed in ('S-0849', 'S-0850'):
+            c, t, side, _, _, _ = self.seeds[seed]
+            for idx in ([t, t-2] if seed == 'S-0849' else [t]):
+                for pair in PAIRS:
+                    with self.subTest(seed=seed, idx=idx, pair=pair):
+                        role = role_stack(c, idx, side, candidate_pair=pair)
+                        self.assertNotIn(role['slot'], ('FAMILY_ARC_TURN', 'FAMILY_TREND_MULTI_RAIL'))
+
+    def test_one_scan_family_per_bar(self):
+        for seed in ('S-0833','S-0839','S-0843','S-0374'):
+            c, t, side, _, _, _ = self.seeds[seed]
+            for idx in range(t-3, t+1):
+                free = role_stack(c, idx, side)
+                accepted = set()
+                for pair in PAIRS:
+                    role = role_stack(c, idx, side, candidate_pair=pair)
+                    for family in ('FAMILY_ARC_TURN','FAMILY_TREND_MULTI_RAIL'):
+                        if family_matches(role, free, family):
+                            accepted.add(family)
+                self.assertLessEqual(len(accepted), 1)
+
+    def test_large_deformation_and_isolated_spike_rejected(self):
+        seed = np.zeros((6,61))
+        position = seed.copy()
+        position[:2, -25:-12] = 2.
+        spike = seed.copy()
+        spike[4, -5] = 5.
+        for candidate in (position, spike):
+            score, _ = tube_distance(seed, candidate, np.ones(6))
+            self.assertGreater(score, .38)
+
+    def test_native_scale_preserved(self):
+        c, t, side, segments, _, _ = self.seeds['S-0374']
+        role = role_stack(c, t, side, segments)
+        default = tube_profiles(c, [t], side, role)
+        explicit = tube_profiles(c, [t], side, role, ref_hinge=role['hinge'])
+        np.testing.assert_array_equal(default, explicit)
+        self.assertEqual(default[0,1,-1], 0.)
+
+    def test_old_memory_ignored_and_stale_feedback_rejected(self):
+        with tempfile.TemporaryDirectory(dir=self.root/'runs/hinged_tube_cache/tmp') as directory:
+            root = Path(directory)
+            (root/'runs').mkdir()
+            (root/'strategy-research-v2').mkdir()
+            slot = 'FAMILY_ARC_TURN'
+            ledger = root/'strategy-research-v2/visual_memory_ledger.jsonl'
+            ledger.write_text(json.dumps(dict(slot_id=slot, candidate_id='old', label='DISLIKE'))+'\n')
+            weight_path = root/'runs'/f'tube_weights_{slot}.json'
+            weight_path.write_text(json.dumps([4.]*6))
+            rows, weights = memory(root, slot)
+            self.assertEqual(rows, [])
+            np.testing.assert_array_equal(weights, np.ones(6))
+            manifest = dict(metric_version=METRIC_VERSION,seed_id='S-0839',review_id='current',
+                            slot_id=slot,candidates=[dict(rank=1,candidate_id='one',seg_diffs=[.3]*6)])
+            path = root/'runs/hinged_tube_S-0839_review.json'
+            path.write_text(json.dumps(manifest))
+            with self.assertRaises(ValueError):
+                feedback(root,'S-0839',manifest,[1],[],review_id='stale')
+            feedback(root,'S-0839',manifest,[],[1],review_id='current')
+            self.assertTrue(np.all(memory(root,slot)[1] > 1))
+            feedback(root,'S-0839',manifest,[1],[],review_id='current')
+            np.testing.assert_array_equal(memory(root,slot)[1], np.ones(6))
+            weight_path.write_text(json.dumps(dict(metric_version='old',weights=[4.]*6)))
+            np.testing.assert_array_equal(memory(root,slot)[1], np.ones(6))
+
+    def test_export_source_span_and_review_binding(self):
+        from types import SimpleNamespace
+        from ..hinged_tube_render import export
+        from ..live_bar_window_scanner import WaveConfirmation
+        from ..seed_fast_query import assert_stage1_zero_pnl_and_veto
+        c,t,side,segments,_,_ = self.seeds['S-0374']
+        role = role_stack(c,t,side,segments)
+        profile = tube_profile(c,t,side,role)
+        # Fixture identifier tests serialization independently of market identification.
+        entry = SimpleNamespace(cache=c, contract_id='SHFE.fixture', symbol='SHFE.fixture',
+                                timeframe=c.timeframe, market='domestic', source_kind='futures_contracts')
+        selected = [((0,t,0.,np.zeros(6),profile,tube_periods(role)),
+                      WaveConfirmation(int(c.close_ts[t]),int(c.close_ts[t]),1))]
+        with tempfile.TemporaryDirectory(dir=self.root/'runs/hinged_tube_cache/tmp') as directory:
+            root=Path(directory)
+            (root/'runs').mkdir()
+            (root/'strategy-research-v2').mkdir()
+            kwargs = dict(seed_chart=(c,t),funnel={'weights_used':[1.]*6})
+            # Keep all queue output isolated from production.
+            from .. import hinged_tube_render as rendering
+            from ..seed_fast_query import write_stage1_alignment_queue
+            writer = lambda doc: write_stage1_alignment_queue(doc,queues_dir=root/'queues')
+            with patch.object(rendering,'write_stage1_alignment_queue',writer):
+                queue,png = export(root,'S-0374',profile,role,side,[entry],selected,**kwargs)
+                doc=json.loads(queue.read_text())
+                manifest_path=root/'runs/hinged_tube_S-0374_review.json'
+                old=json.loads(manifest_path.read_text())
+                assert_stage1_zero_pnl_and_veto(doc)
+                signal=doc['signals'][0]
+                self.assertEqual(signal['contract_id'],'tianqin:SHFE.fixture')
+                self.assertEqual(signal['highlight_window_bars'],106)
+                self.assertEqual(signal['highlight_window_end_ts'],int(c.open_ts[t]))
+                self.assertEqual(old['review_id'],doc['review_id'])
+                self.assertTrue((root/'runs/hinged_tube_reviews'/old['review_id']/'overlay.png').exists())
+                kwargs['funnel']['changed_scan']=True
+                export(root,'S-0374',profile,role,side,[entry],selected,**kwargs)
+                self.assertNotEqual(old['review_id'],json.loads(manifest_path.read_text())['review_id'])
+                with self.assertRaises(ValueError):
+                    feedback(root,'S-0374',old,[1],[],review_id=old['review_id'])
 
 
 if __name__ == '__main__':

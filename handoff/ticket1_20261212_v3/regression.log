@@ -1,0 +1,112 @@
+.......s..............[STAGE2_APPROVAL_REQUIRED exit_code=3] Review queue task or channel mismatch.
+..[STAGE2_APPROVAL_REQUIRED exit_code=3] Reviewed strategy or FMS differs from requested strategy.
+[LEAKAGE_GUARD exit_code=3] Post-2024 visual anchors cannot authorize Stage 2 distillation.
+............[SCALEMISMATCHERROR exit_code=2] [G1 ScaleMismatchError exit_code=2] 未显式指定 --fms（走了默认尺标）。各样本手绘均线与跨度：S-G1-10-20-35(core_MA=[10, 20, 35], hand_span=60 vs W=120)。请显式传入匹配的 --fms（如 --fms 10-20-35）；若确认刻意跨尺标检索请加 --force-fms。
+[通道与阶段] 样本解剖 · 阶段 1（眼机对齐关 · 零盈亏禁区）
+[1] 锚点与尺标锁定：
+    - 对象 ID：g1_cli_ok | 品种周期：SHFE.sp 30m | 确认锚点 t*：1678269600 (tier1_entry_time_inflection)
+    - 锁定三线尺标：(10-20-35)（主池 0 跨尺标混入）| 过程轨迹窗口：锚点前 W = 84 根 K 线
+    - 扫描源：dev_2y (<= 2024-12-31 compact OHLC base table) | 会话校验哈希：c3e9031b3f2f6146
+
+[2] 召回漏斗与几何吻合度（<= 2024-12-31）：
+    - 状态：INSUFFICIENT_TRUE_TWINS | 同尺标扫描 0 -> 过相位包络 0 -> 全量84D轨迹评估 0 -> 已确认段代表 0 -> 输出 0
+    - 种子 vs Top-10 几何均值核对：{"n_compared": 0, "seed_f_slope_norm": 0.050224, "top10_mean_f_slope_norm": null, "seed_f_curv_norm": 0.002737, "top10_mean_f_curv_norm": null, "seed_fm_gap_norm": 0.140824, "top10_mean_fm_gap_norm": null, "seed_fan_order_score": 1.009038, "top10_mean_fan_order_score": null, "top10_mean_d_traj": null, "top10_mean_d_shape": null, "top10_mean_d_rhythm": null, "top10_mean_d_wide_quantile": null, "top10_mean_d_fsm": null, "top10_mean_d_final": null, "nearest_anchor_distribution": {"S-G1-10-20-35": 0}}
+    - Top-K 最近锚点分布（nearest_anchor_id）：{"S-G1-10-20-35": 0}
+
+=== 《种子广角三层与状态机体检卡》 (stage1_align | task=g1_cli_ok) ===
+- 尺标锁定：--fms 10-20-35 (explicit=True) | 双尺度张量 84D(7x12) 远端 W=84 棒 / 近端 W_near=24 棒 | 扫描周期档：15m,30m,60m
+- 挂载状态机（mode=explicit）：['slow_ma_spine'] | 正向激活率(>0)：100.0% (单机最高 100.0% | 负向触发率 0.0%)
+- 四锁状态：G1=PASS | G2=PASS | G3=PASS | G4=N/A
+
+[1] 黄金种子 7 通道 K-MA 双尺度特征与手绘跨度核对（100% 因果 <= t*，零盈亏）：
+| 种子ID | 品种周期 | 方向 | 手绘核心MA | 手绘跨度/W | t* K距快/中 | 回调K探快/中深 | 影线距慢垫 | 近端最大TR | 快线速(起/谷/现) | 快中距(起/谷/现) | 中慢廊(起/峰/现) | 慢线脊梁速(起/中/现/均) | 自召回距 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S-G1-10-20-35 | SHFE.sp 30m | long | 10,20,35 | 58/84 | +0.74/+0.88 | -0.20/+0.18 | +0.74 | 1.99 | +0.68/-0.04/+0.18 | +0.90/+0.14/+0.14 | +0.61/+1.88/+0.90 | +0.72/+0.94/+0.95/+1.02 | 0.000000 |
+
+[1.5] 黄金样本簇相位包络锁：未启用（当前锚点数 M=1 < 3，仅按距离排序）。
+
+[2] 全量冻结状态机（FSM_01~FSM_12）在黄金种子 t* 处正向/负向激活体检：
+| 状态机ID | 编号 | 中文名 | 正向激活(>0) | 负向触发(<0) | 均值 | 推荐(>=50%) | 已挂载 | 逐种子取值 |
+|---|---|---|---|---|---|---|---|---|
+| trend_youth_vigor | FSM_01 | 趋势青春活力与鱼尾状态 | 1/1 (100%) | 0/1 (0%) | +0.50 | YES | - | S-G1-10-20-35:+0.5 |
+| seq_arc_cascade_v2 | FSM_02 | 多级圆弧拱顶接力状态(v2) | 0/1 (0%) | 0/1 (0%) | +0.00 | - | - | S-G1-10-20-35:+0.0 |
+| ma2035_orbit_v2 | FSM_03 | 20-35双轨平行巡航状态(v2) | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-G1-10-20-35:+1.0 |
+| macro_trend_bg | FSM_04 | 50-60细轨大背景托底状态 | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-G1-10-20-35:+1.0 |
+| window_queue_pinch_v2 | FSM_05 | 外层队列退窗枯竭护栏(v2) | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-G1-10-20-35:+1.0 |
+| ma_puff_shrink | FSM_06 | 呼吸囊张口与干净缩口状态 | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-G1-10-20-35:+1.0 |
+| single_ma_s | FSM_07 | 单均线S弯减速再拐状态 | 0/1 (0%) | 0/1 (0%) | +0.00 | - | - | S-G1-10-20-35:+0.0 |
+| kline_good_k | FSM_08 | 顺势实体好K原语状态 | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-G1-10-20-35:+1.0 |
+| box_ma_comp | FSM_09 | 箱体均线压缩与破箱状态 | 0/1 (0%) | 0/1 (0%) | +0.00 | - | - | S-G1-10-20-35:+0.0 |
+| climax_orbit_v2 | FSM_10 | 贴轨稳态与离轨高潮状态(v2) | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-G1-10-20-35:+1.0 |
+| turtle_soup_v4 | FSM_11 | 海龟汤勺子锚点扫损护栏(v4) | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-G1-10-20-35:+1.0 |
+| slow_ma_spine | FSM_12 | 慢线脊梁顺势直线或推进圆弧原语 | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | MOUNT | S-G1-10-20-35:+1.0 |
+- 正向高激活冻结状态机建议清单（pos_rate>=50%）：['ma2035_orbit_v2', 'macro_trend_bg', 'window_queue_pinch_v2', 'ma_puff_shrink', 'kline_good_k', 'climax_orbit_v2', 'turtle_soup_v4', 'slow_ma_spine', 'trend_youth_vigor']
+    - 体检卡落盘：/Users/zpjing/Downloads/ProjectAI/S_Research/runs/hinged_tube_cache/tmp/tmppqhah0nm/o_cli/seed_preflight_diagnosis.json
+
+[3] Workbench 已就绪看图队列：
+    - 队列路径：/Users/zpjing/Downloads/ProjectAI/S_Research/runs/hinged_tube_cache/tmp/tmppqhah0nm/q_cli/g1_cli_ok_alignment_queue.json
+
+[暂停待审] 请在 Workbench 核对图形是否与你眼中的形态/信号一致：
+    - 回复「确认对齐」并签发 approved_for_stage2=true 回执 -> 解锁阶段 2 输出四维策略解剖 / L0-L4 双刀蒸馏面板；
+    - 回复「不像 + 哪里不像」-> 转入模式 C 纯几何特征证盲。
+
+.....[ANCHOR_CONFIRMATION_REQUIRED exit_code=2] Anchor confirmation required for sample 'S-0837-SYNTH' (reasons=['missing_explicit_entry_time', 'ma_segment_end_span_exceeded'], span=40 > max=5, shift=0). Candidates: #1 2023-02-04 08:00:00 (idx=160, 首选：快/中线末端[157..160]拐点/末端锚点（fms=(20, 35, 50)）); #2 2023-02-04 08:00:00 (idx=160, 次选：各非空均线段公共交叠右端 min(end_idx)); #3 2023-02-05 04:00:00 (idx=200, 末选：最右均线段尾端 max(end_idx) [慢线拖尾/可能已走透])
+[通道与阶段] 样本解剖 · 阶段 1（眼机对齐关 · 零盈亏禁区）
+[1] 锚点与尺标锁定：
+    - 对象 ID：ut_v21_01_cli_ok | 品种周期：XAUUSD 30m | 确认锚点 t*：1675497600 (anchor_override)
+    - 锁定三线尺标：(20-35-50)（主池 0 跨尺标混入）| 过程轨迹窗口：锚点前 W = 120 根 K 线
+    - 扫描源：dev_2y (<= 2024-12-31 compact OHLC base table) | 会话校验哈希：f54937db314162a9
+
+[2] 召回漏斗与几何吻合度（<= 2024-12-31）：
+    - 状态：INSUFFICIENT_TRUE_TWINS | 同尺标扫描 0 -> 过相位包络 0 -> 全量84D轨迹评估 0 -> 已确认段代表 0 -> 输出 0
+    - 种子 vs Top-10 几何均值核对：{"n_compared": 0, "seed_f_slope_norm": 0.238677, "top10_mean_f_slope_norm": null, "seed_f_curv_norm": -0.010548, "top10_mean_f_curv_norm": null, "seed_fm_gap_norm": 1.785543, "top10_mean_fm_gap_norm": null, "seed_fan_order_score": 0.988312, "top10_mean_fan_order_score": null, "top10_mean_d_traj": null, "top10_mean_d_shape": null, "top10_mean_d_rhythm": null, "top10_mean_d_wide_quantile": null, "top10_mean_d_fsm": null, "top10_mean_d_final": null, "nearest_anchor_distribution": {"S-0837-SYNTH": 0}}
+    - Top-K 最近锚点分布（nearest_anchor_id）：{"S-0837-SYNTH": 0}
+
+=== 《种子广角三层与状态机体检卡》 (stage1_align | task=ut_v21_01_cli_ok) ===
+- 尺标锁定：--fms 20-35-50 (explicit=True) | 双尺度张量 84D(7x12) 远端 W=120 棒 / 近端 W_near=42 棒 | 扫描周期档：15m,30m,60m
+- 挂载状态机（mode=auto_positive）：['ma2035_orbit_v2', 'macro_trend_bg', 'ma_puff_shrink', 'kline_good_k'] | 正向激活率(>0)：100.0% (单机最高 100.0% | 负向触发率 0.0%)
+- 四锁状态：G1=PASS | G2=PASS | G3=PASS | G4=N/A
+
+[1] 黄金种子 7 通道 K-MA 双尺度特征与手绘跨度核对（100% 因果 <= t*，零盈亏）：
+| 种子ID | 品种周期 | 方向 | 手绘核心MA | 手绘跨度/W | t* K距快/中 | 回调K探快/中深 | 影线距慢垫 | 近端最大TR | 快线速(起/谷/现) | 快中距(起/谷/现) | 中慢廊(起/峰/现) | 慢线脊梁速(起/中/现/均) | 自召回距 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| S-0837-SYNTH | XAUUSD 30m | long | 20,35,50 | -/120 | +1.74/+3.53 | -0.29/+0.23 | +0.90 | 1.79 | +0.05/-0.03/+1.10 | +0.10/+0.10/+1.79 | +0.33/+1.46/+0.83 | +0.12/+0.88/+0.91/+0.83 | 0.000000 |
+
+[1.5] 黄金样本簇相位包络锁：未启用（当前锚点数 M=1 < 3，仅按距离排序）。
+
+[2] 全量冻结状态机（FSM_01~FSM_12）在黄金种子 t* 处正向/负向激活体检：
+| 状态机ID | 编号 | 中文名 | 正向激活(>0) | 负向触发(<0) | 均值 | 推荐(>=50%) | 已挂载 | 逐种子取值 |
+|---|---|---|---|---|---|---|---|---|
+| trend_youth_vigor | FSM_01 | 趋势青春活力与鱼尾状态 | 1/1 (100%) | 0/1 (0%) | +0.50 | YES | - | S-0837-SYNTH:+0.5 |
+| seq_arc_cascade_v2 | FSM_02 | 多级圆弧拱顶接力状态(v2) | 0/1 (0%) | 0/1 (0%) | +0.00 | - | - | S-0837-SYNTH:+0.0 |
+| ma2035_orbit_v2 | FSM_03 | 20-35双轨平行巡航状态(v2) | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | MOUNT | S-0837-SYNTH:+1.0 |
+| macro_trend_bg | FSM_04 | 50-60细轨大背景托底状态 | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | MOUNT | S-0837-SYNTH:+1.0 |
+| window_queue_pinch_v2 | FSM_05 | 外层队列退窗枯竭护栏(v2) | 0/1 (0%) | 0/1 (0%) | +0.00 | - | - | S-0837-SYNTH:+0.0 |
+| ma_puff_shrink | FSM_06 | 呼吸囊张口与干净缩口状态 | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | MOUNT | S-0837-SYNTH:+1.0 |
+| single_ma_s | FSM_07 | 单均线S弯减速再拐状态 | 0/1 (0%) | 0/1 (0%) | +0.00 | - | - | S-0837-SYNTH:+0.0 |
+| kline_good_k | FSM_08 | 顺势实体好K原语状态 | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | MOUNT | S-0837-SYNTH:+1.0 |
+| box_ma_comp | FSM_09 | 箱体均线压缩与破箱状态 | 0/1 (0%) | 0/1 (0%) | +0.00 | - | - | S-0837-SYNTH:+0.0 |
+| climax_orbit_v2 | FSM_10 | 贴轨稳态与离轨高潮状态(v2) | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-0837-SYNTH:+1.0 |
+| turtle_soup_v4 | FSM_11 | 海龟汤勺子锚点扫损护栏(v4) | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-0837-SYNTH:+1.0 |
+| slow_ma_spine | FSM_12 | 慢线脊梁顺势直线或推进圆弧原语 | 1/1 (100%) | 0/1 (0%) | +1.00 | YES | - | S-0837-SYNTH:+1.0 |
+- 正向高激活冻结状态机建议清单（pos_rate>=50%）：['ma2035_orbit_v2', 'macro_trend_bg', 'ma_puff_shrink', 'kline_good_k', 'climax_orbit_v2', 'turtle_soup_v4', 'slow_ma_spine', 'trend_youth_vigor']
+    - 体检卡落盘：/Users/zpjing/Downloads/ProjectAI/S_Research/runs/v60_phase3_sample_atlas/ut_v21_01_cli_ok/seed_preflight_diagnosis.json
+
+[3] Workbench 已就绪看图队列：
+    - 队列路径：/Users/zpjing/Downloads/ProjectAI/S_Research/runs/hinged_tube_cache/tmp/tmpn1slvp1o/queues/ut_v21_01_cli_ok_alignment_queue.json
+
+[暂停待审] 请在 Workbench 核对图形是否与你眼中的形态/信号一致：
+    - 回复「确认对齐」并签发 approved_for_stage2=true 回执 -> 解锁阶段 2 输出四维策略解剖 / L0-L4 双刀蒸馏面板；
+    - 回复「不像 + 哪里不像」-> 转入模式 C 纯几何特征证盲。
+
+.[STAGE2_APPROVAL_REQUIRED exit_code=3] Stage 2 physically blocked: ZPJ rejected Stage 1 alignment (approved_for_stage2=False). Route to Mode C pure-geometry blind-spot audit; NEVER compute fake-twin PnL.
+...../Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/strategy_native_distiller.py:1867: RuntimeWarning: resolve_mounted_fsm_ids(fsm_preset='auto_positive') called without anchors: falling back to CORE4_FSM_IDS (anchor-based auto selection was NOT performed).
+  mounted_fsms = resolve_mounted_fsm_ids(
+/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/strategy_native_distiller.py:3110: RuntimeWarning: resolve_mounted_fsm_ids(fsm_preset='auto_positive') called without anchors: falling back to CORE4_FSM_IDS (anchor-based auto selection was NOT performed).
+  mounted_fsms = list(resolve_mounted_fsm_ids(
+.........[FAST_TRIAGE_CONFIRMATION_REQUIRED exit_code=6] CLI `fast-triage` (Mode B) blocked (P-14): requires `--confirm-mode-b-explicit` after explicit ZPJ '快查排雷' instruction. Use `stage1-align` -> `stage2-dissect` for default Mode A.
+..
+----------------------------------------------------------------------
+Ran 58 tests in 87.132s
+
+OK (skipped=1)
