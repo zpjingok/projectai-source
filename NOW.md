@@ -21,8 +21,8 @@
 - [八张空头样本的均线时序与原图](shotcut/conversations/2026-12-10_eight_sample_ma_sequence.md)：MA10 首次回升时 MA20 可继续下行，后段可走平或微抬，MA35 局部维持下行。ZPJ 选择保留 S-0603、S-0829 区间。公式待验。
 - **工作台现状与待办**：天勤 Pro 默认起点 `2025-07-01`（含）；视图支持清空清单并默认最近修改；收藏夹/样本批量导出内嵌冻结行情。
 - **`BACKLOG-20261202-01`（暂缓）**：修 `EVO3` 谷底止损并清 `ROUTED_v2` 4 项漏孔 → 固定入场对照成轨后提档 `MA20 下穿 MA35` 离场。
-- **关键记录**：[`SOP 执行卡`](docs/AGENT_SAMPLE_EVOLUTION_SOP.md)｜[`审计修复报告`](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[`广角硬锁验收纪要`](shotcut/conversations/2026-12-10_wide_angle_preflight_gates_and_6seeds_stage1.md)｜[`triage_samples_pool.json`](quant_lib/diagnostics/triage_samples_pool.json)（129 条）｜[`runs/evolution_ledger.jsonl`](runs/evolution_ledger.jsonl)（25 次试验）。
-- 2026-12-10 审计修复完成，s2 重扫出 20 条（d_final<=0.38）；待 ZPJ 核图 s2 队列；详见 shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md（s1 作废）
+- **索引**：[审计修复](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[广角硬锁验收](shotcut/conversations/2026-12-10_wide_angle_preflight_gates_and_6seeds_stage1.md)｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[试验账本](runs/evolution_ledger.jsonl)。
+- [s2 重扫](shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md)：20 条，d_final≤0.38，待核图；s1 作废。
 - **Round 8**：523b498a 独立复验 PASS。待 s2/s3 重扫、核图、full_9y 测时。[交接](shotcut/conversations/2026-12-11_self_learner_round8.md)。
-- [自然波段与四卡回放](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)：召回 4/4，综合距为零 3/4。
+- [自然波段与四卡回放](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)：独立复验有条件通过。原棒 4/4，综合距为零 3/4。
 - 2026-12-12 ZPJ 授权样本/信号单研究读相关 2025+ 行情，须记账。见 AGENTS 第 8 条、SOP §0.5。
