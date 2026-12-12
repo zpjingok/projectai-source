@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -177,6 +178,31 @@ def _make_smooth_pullback_arrays(
     high_p = np.maximum(open_p, close_p) + spread
     low_p = np.minimum(open_p, close_p) - spread
     return open_ts, close_ts, open_p, high_p, low_p, close_p
+
+
+def _with_reviewed_fixture(run, **kwargs):
+    """Provide a current reviewed queue to tests of downstream Stage 2 behavior."""
+    from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc
+
+    receipt = kwargs["approval_receipt"]
+    signals = kwargs.get("twins", [{"signal_id": sid} for sid in receipt.get("signal_labels", {})])
+    seed_anchor = kwargs.get("seed_anchor", {})
+    if run is run_native_double_knife_distillation:
+        from quant_lib.self_learner.phase3_atlas import strategy_native_distiller as native
+        fms = kwargs.get("fms", (10, 20, 35))
+        adapter = native.resolve_strategy_adapter(kwargs.get("strategy_id_or_path"), signal_fn=kwargs.get("signal_fn"), fms=fms)
+        mounts = native.resolve_mounted_fsm_ids(fsm_preset=kwargs.get("fsm_preset", "core4_plus_native"),
+            mount_regimes=kwargs.get("mount_regimes"), resolved_strategy_path=adapter.resolved_path)
+        seed_anchor = dict(strategy_id=adapter.strategy_id, fms=list(fms), golden_anchor_ids=[],
+                           mounted_fsms=list(mounts), golden_anchor_coordinates=[],
+                           post_2024_anchors_visual_only_count=0)
+    queue = build_stage1_alignment_queue_doc(
+        task_id=kwargs["task_id"], channel="sample_atlas" if run is run_stage2_dissect else "strategy_distill",
+        title="Synthetic review", note="", seed_anchor=seed_anchor,
+        funnel={"post_2024_anchors_visual_only_count": 0}, scan_status="OK", signals=signals,
+    )
+    kwargs["approval_receipt"] = dict(receipt, alignment_session_hash=queue["alignment_session_hash"])
+    return run(review_queue=queue, **kwargs)
 
 
 def _make_cache(
@@ -524,6 +550,10 @@ class TestSopV31Evolution(unittest.TestCase):
             self.assertTrue(len(q_doc["alignment_session_hash"]) == 64)
             self.assertEqual(q_doc["alignment_session_hash"], res1["alignment_session_hash"])
             self.assertGreater(len(q_doc["signals"]), 0)
+            for card in q_doc["signals"]:
+                self.assertLessEqual(card["wave_first_eligible_ts"], card["anchor_t_star_close"])
+                self.assertLessEqual(card["anchor_t_star_close"], card["representative_confirmed_at"])
+                self.assertGreaterEqual(card["wave_span_bars"], 1)
 
             # Recursive audit on BOTH disk JSON and return payload & Markdown report: 0 PnL keys, 0 veto words
             for artifact in (q_doc, res1):
@@ -630,6 +660,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 "signal_labels": {q_doc["signals"][0]["signal_id"]: "会做"},
             }
             res2 = run_stage2_dissect(
+                review_queue=q_doc,
                 task_id="ut_v21_02_task",
                 approval_receipt=ok_receipt,
                 base_table=base_table,
@@ -838,7 +869,7 @@ class TestSopV31Evolution(unittest.TestCase):
         self.assertGreaterEqual(fn.n_same_fms_scanned, fn.n_pass_h_sign1_slope)
         self.assertGreaterEqual(fn.n_pass_h_sign1_slope, fn.n_pass_h_sign2_curv)
         self.assertGreaterEqual(fn.n_pass_h_sign2_curv, fn.n_after_causal_non_overlap)
-        self.assertGreaterEqual(fn.n_after_causal_non_overlap, fn.n_top500_for_traj)
+        self.assertGreaterEqual(fn.n_top500_for_traj, fn.n_after_causal_non_overlap)
         self.assertGreaterEqual(fn.n_top500_for_traj, fn.n_top20_emitted)
         self.assertEqual(fn.n_top20_emitted, len(res.top_twins))
         self.assertEqual(fn.cross_scale_mixed_in_main_pool, 0)
@@ -1051,7 +1082,7 @@ class TestSopV31Evolution(unittest.TestCase):
             "approved_for_stage2": True,
         }
         with tempfile.TemporaryDirectory() as td:
-            res2 = run_stage2_dissect(
+            res2 = _with_reviewed_fixture(run_stage2_dissect,
                 task_id="ut_v21_06_dissect",
                 approval_receipt=receipt,
                 base_table=bypass_table,
@@ -1335,6 +1366,7 @@ class TestSopV31Evolution(unittest.TestCase):
 
             # Stage 2: run full L0 -> L4 waterfall via bridge & direct entry
             res = run_distill_strategy(
+                review_queue=s1["queue_path"],
                 task_id="ut_v21_07_distill",
                 stage="stage2",
                 signal_fn=_deterministic_signal_fn,
@@ -1434,7 +1466,7 @@ class TestSopV31Evolution(unittest.TestCase):
             # Bypass CompactBarBaseTable to ensure distiller & stage2-dissect independently throw LeakageGuardError!
             leaked_container = SimpleNamespace(entries=(leaked_dom_entry,))
             with self.assertRaises(LeakageGuardError):
-                run_native_double_knife_distillation(
+                _with_reviewed_fixture(run_native_double_knife_distillation,
                     task_id="ut_v21_07_leak",
                     base_table=leaked_container,
                     approval_receipt={
@@ -1446,7 +1478,7 @@ class TestSopV31Evolution(unittest.TestCase):
                     ledger_path=tmp_ledger,
                 )
             with self.assertRaises(LeakageGuardError):
-                run_stage2_dissect(
+                _with_reviewed_fixture(run_stage2_dissect,
                     task_id="ut_v21_07_leak2",
                     approval_receipt={
                         "task_id": "ut_v21_07_leak2",
@@ -1533,7 +1565,7 @@ class TestSopV31Evolution(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as td:
             tmp_ledger = Path(td) / "evolution_ledger.jsonl"
-            res2 = run_stage2_dissect(
+            res2 = _with_reviewed_fixture(run_stage2_dissect,
                 task_id="ut_v21_08_dissect",
                 approval_receipt={
                     "task_id": "ut_v21_08_dissect",
@@ -1569,7 +1601,7 @@ class TestSopV31Evolution(unittest.TestCase):
             self.assertEqual(rows_after_s2[0]["source_run"], "sop_v31_stage2_dissect")
 
             # 4. Verify Native Double-Knife Distillation L2 enforces `wrc_ledger_gate` & appends to ledger
-            res_dist = run_native_double_knife_distillation(
+            res_dist = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_08_distill",
                 base_table=table,
                 approval_receipt={
@@ -1702,9 +1734,11 @@ class TestSopV31Evolution(unittest.TestCase):
                 base_table=table,
                 signal_fn=lambda c: [(idx, 1 if idx % 2 == 0 else -1) for idx in range(90, c.n - 70, 14)],
                 queues_dir=q_dir,
+                out_dir=Path(td) / "diagnosis",
                 sample_size=6,
                 noise_sample_size=4,
                 fms=(10, 20, 35),
+                mount_regimes="box_comp,sac2,tyv,wqp2",
                 anchor_seeds=[anchor_1, anchor_2],
                 allow_low_seed_coverage=True,
             )
@@ -1720,6 +1754,7 @@ class TestSopV31Evolution(unittest.TestCase):
 
             # 3. Stage 2 Co-Distillation enforces 100% Anchor Must-Pass Lock & outputs FSM Single-Soldier Audit
             s2 = run_native_double_knife_distillation(
+                review_queue=q_doc,
                 task_id="ut_v21_09_gold",
                 base_table=table,
                 approval_receipt={
@@ -1736,6 +1771,18 @@ class TestSopV31Evolution(unittest.TestCase):
                 record_to_ledger=True,
                 n_boot_wrc=60,
             )
+            for anchors, mounts in [
+                ([dict(anchor_1, direction="short"), anchor_2], "box_comp,sac2,tyv,wqp2"),
+                ([anchor_1, anchor_2], "tyv"),
+            ]:
+                load = mock.Mock()
+                with self.subTest(mounts=mounts), self.assertRaises(Stage2ApprovalRequiredError):
+                    run_native_double_knife_distillation(task_id="ut_v21_09_gold", base_table=None,
+                        base_table_loader=load, signal_fn=lambda c: [], fms=(10, 20, 35), anchor_seeds=anchors,
+                        mount_regimes=mounts, review_queue=q_doc, record_to_ledger=False,
+                        approval_receipt=dict(task_id="ut_v21_09_gold", approved_for_stage2=True,
+                                              alignment_session_hash=q_doc["alignment_session_hash"]))
+                load.assert_not_called()
             proof = s2["L2"]["golden_anchor_must_pass_proof"]
             self.assertEqual(proof["n_golden_anchors"], 2)
             self.assertEqual(proof["kept_count"], 2)
@@ -1977,7 +2024,7 @@ class TestSopV31Evolution(unittest.TestCase):
             return [(idx, 1) for idx in range(90, c.n - 70, 26)]
 
         with tempfile.TemporaryDirectory() as td:
-            res_a = run_native_double_knife_distillation(
+            res_a = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_11_blind_a",
                 base_table=CompactBarBaseTable.from_entries(blind_a + dev_entries),
                 approval_receipt={"task_id": "ut_v21_11_blind_a", "alignment_session_hash": "a" * 64, "approved_for_stage2": True},
@@ -1987,7 +2034,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 record_to_ledger=False,
                 n_boot_wrc=80,
             )
-            res_b = run_native_double_knife_distillation(
+            res_b = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_11_blind_b",
                 base_table=CompactBarBaseTable.from_entries(blind_b + dev_entries),
                 approval_receipt={"task_id": "ut_v21_11_blind_b", "alignment_session_hash": "b" * 64, "approved_for_stage2": True},
@@ -2049,7 +2096,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 timeframe="60m",
                 cache=_make_cache(n=200, symbol="SHFE.sp", timeframe="60m", start_ts=_utc_epoch(2024, 1, 10), tick=2.0, amp=25.0, noise_std=5.0, seed=1155),
             )
-            res_small = run_native_double_knife_distillation(
+            res_small = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_11_small_dev",
                 base_table=CompactBarBaseTable.from_entries(blind_a + [tiny_dev_entry]),
                 approval_receipt={"task_id": "ut_v21_11_small_dev", "alignment_session_hash": "c" * 64, "approved_for_stage2": True},
@@ -2261,7 +2308,7 @@ class TestSopV31Evolution(unittest.TestCase):
             # B2: `run_native_double_knife_distillation(..., strict_label_bridge=True)` MUST raise Stage2LabelBridgeError on 0 match
             tbl_p3 = CompactBarBaseTable.from_entries([e_2024])
             with self.assertRaises(Stage2LabelBridgeError) as ctx_p3:
-                run_native_double_knife_distillation(
+                _with_reviewed_fixture(run_native_double_knife_distillation,
                     task_id="ut_v21_12_p03_block",
                     base_table=tbl_p3,
                     approval_receipt={
@@ -2284,7 +2331,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 f"stage1_idx_SHFE_sp_60m_{int(e_2024.cache.open_ts[b]) + 3600}_long": "会做"
                 for b in sig_bars[:6]
             }
-            res_bridged = run_native_double_knife_distillation(
+            res_bridged = _with_reviewed_fixture(run_native_double_knife_distillation,
                 task_id="ut_v21_12_p03_bridge_ok",
                 base_table=tbl_p3,
                 approval_receipt={
@@ -2361,7 +2408,7 @@ class TestSopV31Evolution(unittest.TestCase):
                         "d_final": 0.14,
                     }
                 )
-            res_p7 = run_stage2_dissect(
+            res_p7 = _with_reviewed_fixture(run_stage2_dissect,
                 task_id="ut_v21_12_p07",
                 approval_receipt={"task_id": "ut_v21_12_p07", "alignment_session_hash": "f" * 64, "approved_for_stage2": True},
                 base_table=bull_tbl,
@@ -2443,15 +2490,16 @@ class TestSopV31Evolution(unittest.TestCase):
             market="domestic", source_kind="futures_contracts",
             symbol="SHFE.ni", contract_id="SHFE.ni2305", timeframe="60m", cache=cache_b,
         )
+        # Begin at the adversarial bar so it must face the sign check independently of the tail rank.
         tw_a, *_ = _scan_single_fms(
             [ent_a], seed_x18=seed_x18_probe, seed_t32=seed_t32_probe, target_fms=(10, 20, 35),
             seed_sgn=1, window_mode="full_9y", top_pre_k=500, top_out_k=240, elastic_top_k=240,
-            non_overlap_bars=1, scan_both_directions=False, min_warmup_bars=40,
+            non_overlap_bars=1, scan_both_directions=False, min_warmup_bars=t_star,
         )
         tw_b, *_ = _scan_single_fms(
             [ent_b], seed_x18=seed_x18_probe, seed_t32=seed_t32_probe, target_fms=(10, 20, 35),
             seed_sgn=1, window_mode="full_9y", top_pre_k=500, top_out_k=240, elastic_top_k=240,
-            non_overlap_bars=1, scan_both_directions=False, min_warmup_bars=40,
+            non_overlap_bars=1, scan_both_directions=False, min_warmup_bars=t_star,
         )
         in_a = any(t.bar_idx == t_star for t in tw_a)
         in_b = any(t.bar_idx == t_star for t in tw_b)
@@ -2579,6 +2627,7 @@ class TestSopV31Evolution(unittest.TestCase):
             # Stage 2 native distillation MUST block the 2026 anchor with LeakageGuardError!
             with self.assertRaises(LeakageGuardError):
                 run_native_double_knife_distillation(
+                    review_queue=s1_live["queue_path"],
                     task_id="ut_v21_13_live26",
                     base_table=tbl_het,
                     signal_fn=_sig_het,
@@ -2596,7 +2645,7 @@ class TestSopV31Evolution(unittest.TestCase):
 
             # Channel B `run_stage2_dissect` MUST block a >= 2025 `seed_anchor`!
             with self.assertRaises(LeakageGuardError):
-                run_stage2_dissect(
+                _with_reviewed_fixture(run_stage2_dissect,
                     task_id="ut_v21_13_s2_blk",
                     approval_receipt={
                         "task_id": "ut_v21_13_s2_blk",
@@ -2831,7 +2880,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 "quant_lib.self_learner.phase3_atlas.strategy_native_distiller.resolve_strategy_adapter",
                 return_value=ad_step,
             ):
-                res_step = run_native_double_knife_distillation(
+                res_step = _with_reviewed_fixture(run_native_double_knife_distillation,
                     task_id="ut_v21_14_exit", base_table=tbl_step, strategy_id_or_path="S-B1_StepBE_W25_synth",
                     approval_receipt=rcpt, fms=(10, 20, 35), record_to_ledger=False, n_boot_wrc=40,
                 )
@@ -2839,7 +2888,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 "quant_lib.self_learner.phase3_atlas.strategy_native_distiller.resolve_strategy_adapter",
                 return_value=ad_wide,
             ):
-                res_wide = run_native_double_knife_distillation(
+                res_wide = _with_reviewed_fixture(run_native_double_knife_distillation,
                     task_id="ut_v21_14_exit", base_table=tbl_step, strategy_id_or_path="S-B1_Wide_synth",
                     approval_receipt=rcpt, fms=(10, 20, 35), record_to_ledger=False, n_boot_wrc=40,
                 )
@@ -2941,7 +2990,7 @@ class TestSopV31Evolution(unittest.TestCase):
         def _dense_sig(c: SeriesFeatureCache) -> list[tuple[int, int]]:
             return [(idx, 1) for idx in range(80, c.n - 70, 5)]
 
-        res_p13 = run_native_double_knife_distillation(
+        res_p13 = _with_reviewed_fixture(run_native_double_knife_distillation,
             task_id="ut_v21_15_p13",
             base_table=tbl_p13,
             signal_fn=_dense_sig,
@@ -4089,11 +4138,11 @@ class TestAuditFixes(unittest.TestCase):
         cts = np.arange(n, dtype=np.int64)
         bf = rng.random((n, 2))
         bt = bf.copy()
-        g0 = _causal_tail_gate(cts, bf, bt, bf, bt, 0.02, 0.03, 1000)
+        g0 = _causal_tail_gate(cts, bf, bt, bf, bt, 0.02, 0.03, 20)
         bf2, bt2 = bf.copy(), bt.copy()
         bf2[cut:] = rng.random((n - cut, 2)) * 100
         bt2[cut:] = bf2[cut:]
-        g1 = _causal_tail_gate(cts, bf2, bt2, bf2, bt2, 0.02, 0.03, 1000)
+        g1 = _causal_tail_gate(cts, bf2, bt2, bf2, bt2, 0.02, 0.03, 20)
         self.assertTrue(np.array_equal(g0[:cut], g1[:cut]))
         self.assertGreater(int(g0[1500:cut].sum()), 0)
         self.assertLess(float(g0[1500:cut].mean()), 0.2)
@@ -4120,11 +4169,10 @@ class TestAuditFixes(unittest.TestCase):
         import quant_lib.self_learner.phase3_atlas.live_bar_window_scanner as lbws
         import quant_lib.self_learner.phase3_atlas.wide_context_features as wcf
 
-        rng = np.random.default_rng(2026)
         n_bars, cut_i = 3000, 2200
         ts = np.arange(n_bars, dtype=np.int64) * 900 + 1_680_000_000
         cut_s = int(ts[cut_i])
-        safe_s = cut_s - 50 * 900
+        safe_s = cut_s + 900  # Include the last unchanged bar, with no exclusion buffer.
 
         def _mk(sym_i: int, tamper: str) -> "lbws.CompactBarEntry":
             tg = np.arange(n_bars, dtype=np.float64)
@@ -4163,21 +4211,473 @@ class TestAuditFixes(unittest.TestCase):
 
         for el_k in (0, 150):
             t0 = _run(base, el_k)
-            self.assertTrue(all(c.d_traj <= 0.50 + 1e-12 for c in t0) or el_k > 0)
-            m0 = {c.candidate_id: (c.d_final, c.d_traj) for c in t0 if c.t_star_close <= safe_s}
+            self.assertTrue(all(c.d_traj <= 0.50 + 1e-12 for c in t0))
+            m0 = {c.candidate_id: (c.d_final, c.d_traj) for c in t0 if c.representative_confirmed_at <= safe_s}
+            self.assertTrue(m0)
             for tamper in ("wick", "flat"):
                 t1 = _run([_mk(i, tamper) for i in range(6)], el_k)
-                m1 = {c.candidate_id: (c.d_final, c.d_traj) for c in t1 if c.t_star_close <= safe_s}
+                m1 = {c.candidate_id: (c.d_final, c.d_traj) for c in t1 if c.representative_confirmed_at <= safe_s}
                 self.assertEqual(m0, m1, f"future tamper={tamper} el={el_k} changed past candidates")
 
-    def test_traj_half_saturation_cap_unconditional_on_small_pool(self) -> None:
-        import inspect
-        import quant_lib.self_learner.phase3_atlas.live_bar_window_scanner as lbws
+    def test_round8_pre_rollover_warmup_is_not_tradable(self):
+        from dataclasses import replace
+        from quant_lib.self_learner.phase3_atlas import seed_fast_query as sfq
+        start = _utc_epoch(2023, 1, 1)
+        def contract(cid, offset, n):
+            cache = _make_cache(n=n, start_ts=start + offset * 3600)
+            return CompactBarEntry("domestic", "futures_contracts", "CFFEX.IM", cid, "60m", cache)
+        monthly = contract("CFFEX.IM2405", 80, 164)
+        quarterly = contract("CFFEX.IM2406", 0, 321)
+        twin = dict(market="domestic", source_kind="futures_index", symbol="CFFEX.IM",
+                    contract_id="KQ.i@CFFEX.IM", timeframe="60m", direction="long",
+                    signal_time=start + 210 * 3600, representative_confirmed_at=start + 222 * 3600)
+        def check(entries, expected_id):
+            with mock.patch.object(sfq, "_cache_to_ohlcv_series", wraps=sfq._cache_to_ohlcv_series) as convert:
+                result = _with_reviewed_fixture(run_stage2_dissect, task_id="warmup", twins=[twin],
+                    approval_receipt=dict(task_id="warmup", approved_for_stage2=True), locked_fms=(10, 20, 35),
+                    base_table=CompactBarBaseTable.from_entries(entries), record_to_ledger=False, n_boot_wrc=20)
+            self.assertEqual(result["panel_1_exit_agnostic_edge"]["n_domestic_events"], int(expected_id is not None))
+            if expected_id:
+                self.assertEqual(convert.call_args_list[0].kwargs["contract_id"], expected_id)
+        check([quarterly, monthly], monthly.contract_id)
+        check([replace(quarterly, dominant_start_ts=start + 245 * 3600)], None)
 
-        src = inspect.getsource(lbws._scan_single_fms)
-        self.assertIn("gate_ok &= d_traj_rigid <= TRAJ_HALF_SATURATION_CAP", src)
-        self.assertNotIn("if n_eval >= gate_min_pool", src)
-        self.assertAlmostEqual(lbws.DERIVED_TRUE_TWIN_D_FINAL_CAP, 0.65 * 0.5 + 0.2 / 3.0, places=12)
+    def test_round8_mt4_clock_prefix(self):
+        from types import SimpleNamespace
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+        entries = [SimpleNamespace(market="mt4", symbol=s, timeframe="15m", contract_id=s,
+                                   cache=SimpleNamespace(close_ts=np.arange(12))) for s in ("MT4:XAUUSD", "xauusd")]
+        self.assertEqual(_confirmed_representatives(entries, [(0, 0, 0, 1, .2, .1), (1, 1, 0, 1, .1, .1)], 12), {1: (1, 0, 1)})
+
+    def test_round8_native_cli_rejection_before_table_io(self):
+        from quant_lib.self_learner.phase3_atlas import seed_fast_query as sfq
+        with tempfile.TemporaryDirectory() as folder, mock.patch(
+            "quant_lib.self_learner.phase3_atlas.live_bar_window_scanner.build_or_load_compact_bar_base_table"
+        ) as load:
+            queue_file, receipt_file = Path(folder) / "queue.json", Path(folder) / "receipt.json"
+            for count in (0, 1):
+                fields = dict(strategy_id="different", fms=[10, 20, 35], golden_anchor_ids=[],
+                              golden_anchor_coordinates=[], mounted_fsms=[], post_2024_anchors_visual_only_count=count)
+                queue = sfq.build_stage1_alignment_queue_doc(task_id="cli", channel="strategy_distill", title="",
+                    note="", seed_anchor=fields, funnel={"post_2024_anchors_visual_only_count": count},
+                    scan_status="OK", signals=[])
+                queue_file.write_text(json.dumps(queue))
+                receipt_file.write_text(json.dumps(dict(task_id="cli", approved_for_stage2=True,
+                    alignment_session_hash=queue["alignment_session_hash"])))
+                rc = sfq.main(["distill-strategy", "--stage", "stage2", "--task-id", "cli", "--strategy",
+                               "Preset A", "--queue-json", str(queue_file), "--approval-receipt", str(receipt_file)])
+                self.assertEqual(rc, 3)
+                load.assert_not_called()
+
+    def test_round8_native_preflight_before_loading(self):
+        from quant_lib.self_learner.phase3_atlas import seed_fast_query as sfq
+        def signals(cache):
+            return []
+        fms = (10, 20, 35)
+        fields = dict(strategy_id="signals", fms=list(fms), golden_anchor_ids=[], golden_anchor_coordinates=[],
+                      mounted_fsms=[], post_2024_anchors_visual_only_count=0)
+        for changes, funnel in [({}, None), ({"golden_anchor_coordinates": [{"symbol": "other"}]}, {}),
+                                ({"mounted_fsms": ["ma_puff_shrink"]}, {})]:
+            q = sfq.build_stage1_alignment_queue_doc(task_id="gate", channel="strategy_distill", title="", note="",
+                seed_anchor=dict(fields, **changes), funnel={"post_2024_anchors_visual_only_count": 0},
+                scan_status="OK", signals=[])
+            if funnel is None:
+                q["funnel"] = None
+            loader = mock.Mock()
+            rec = dict(task_id="gate", approved_for_stage2=True, alignment_session_hash=q["alignment_session_hash"])
+            with self.subTest(changes=changes), self.assertRaises(Stage2ApprovalRequiredError):
+                sfq.run_distill_strategy(task_id="gate", stage="stage2", signal_fn=signals, fsm_preset="none",
+                    base_table_loader=loader, approval_receipt=rec, review_queue=q, record_to_ledger=False)
+            loader.assert_not_called()
+
+    def test_round7_sample_cli_checks_channel_before_loading(self):
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc
+        queue = build_stage1_alignment_queue_doc(task_id="cli", channel="strategy_distill", title="", note="",
+            seed_anchor={}, funnel={}, scan_status="OK", signals=[])
+        receipt = dict(task_id="cli", approved_for_stage2=True, alignment_session_hash=queue["alignment_session_hash"])
+        with tempfile.TemporaryDirectory() as tmp, mock.patch(
+            "quant_lib.self_learner.phase3_atlas.live_bar_window_scanner.build_or_load_compact_bar_base_table"
+        ) as loader:
+            q, r = Path(tmp) / "queue.json", Path(tmp) / "receipt.json"
+            q.write_text(json.dumps(queue))
+            r.write_text(json.dumps(receipt))
+            result = seed_fast_query_main(["stage2-dissect", "--task-id", "cli", "--queue-json", str(q),
+                                           "--approval-receipt", str(r), "--out-dir", tmp])
+            self.assertEqual(result, 3)
+            loader.assert_not_called()
+
+    def test_round7_native_review_binding(self):
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc
+        fms = (10, 20, 35)
+        def signal_fn(cache):
+            return []
+        adapter = resolve_strategy_adapter(None, signal_fn=signal_fn, fms=fms)
+        anchor = dict(strategy_id=adapter.strategy_id, fms=list(fms), golden_anchor_ids=[],
+                      post_2024_anchors_visual_only_count=0)
+        for changes, error in [
+            ({"strategy_id": None}, Stage2ApprovalRequiredError), ({"fms": [20, 35, 50]}, Stage2ApprovalRequiredError),
+            ({"golden_anchor_ids": ["removed"]}, Stage2ApprovalRequiredError),
+            ({"post_2024_anchors_visual_only_count": 1}, LeakageGuardError),
+        ]:
+            reviewed = dict(anchor, **changes)
+            q = build_stage1_alignment_queue_doc(task_id="r7", channel="strategy_distill", title="", note="",
+                seed_anchor=reviewed, funnel={"post_2024_anchors_visual_only_count": reviewed["post_2024_anchors_visual_only_count"]},
+                scan_status="OK", signals=[])
+            rec = dict(task_id="r7", approved_for_stage2=True, alignment_session_hash=q["alignment_session_hash"])
+            with self.subTest(changes=changes), self.assertRaises(error):
+                run_native_double_knife_distillation(task_id="r7", signal_fn=signal_fn, fms=fms,
+                    base_table=None, approval_receipt=rec, review_queue=q, record_to_ledger=False)
+
+    def test_round7_index_rollover_at_confirmation(self):
+        start = _utc_epoch(2023, 1, 1)
+        def contract(month, offset, bars):
+            cache = _make_cache(n=bars, start_ts=start + offset * 3600)
+            return CompactBarEntry("domestic", "futures_contracts", "CFFEX.IM", "CFFEX.IM" + month, "60m", cache)
+        old, new = contract("2305", 0, 244), contract("2310", 100, 300)
+        twin = dict(market="domestic", source_kind="futures_index", symbol="CFFEX.IM",
+                    contract_id="KQ.i@CFFEX.IM", timeframe="60m", direction="long", bar_idx=240,
+                    signal_time=int(old.cache.open_ts[240]), representative_confirmed_at=int(new.cache.close_ts[151]))
+        for entries, expected in (([old, new], 1), ([old], 0)):
+            result = _with_reviewed_fixture(run_stage2_dissect, task_id="roll", twins=[twin],
+                approval_receipt=dict(task_id="roll", approved_for_stage2=True), locked_fms=(10, 20, 35),
+                base_table=CompactBarBaseTable.from_entries(entries), record_to_ledger=False, n_boot_wrc=20)
+            panel = result["panel_1_exit_agnostic_edge"]
+            self.assertEqual(panel["index_bridged_to_contract_count"], expected)
+            self.assertEqual(panel["n_domestic_events"], expected)
+
+    def test_round7_contract_aliases_share_clock(self):
+        from types import SimpleNamespace
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+        entries = [SimpleNamespace(market=m, symbol=s, timeframe="15m", contract_id=s,
+                                   cache=SimpleNamespace(close_ts=np.arange(12)))
+                   for m, s in [("domestic", "CFFEX.IM2405"), ("Domestic", "cffex.im2406")]]
+        rows = [(0, 0, 0, 1, 0.3, 0.2), (1, 1, 0, 1, 0.1, 0.2)]
+        self.assertEqual(_confirmed_representatives(entries, rows, 12), {1: (1, 0, 1)})
+
+    def test_round6_mt4_market_without_contract_prefix(self):
+        from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import _resolve_golden_anchor_representations
+        from quant_lib.self_learner.data_guard import MT4_2025_START_BEIJING_SERVER_TS
+
+        cache = _make_cache(n=200, symbol="XAUUSD", timeframe="30m", step_sec=1800,
+                            start_ts=MT4_2025_START_BEIJING_SERVER_TS - 151 * 1800)
+        sample = {"id": "BOUNDARY", "market": "mt4", "symbol": "XAUUSD", "contract_id": "XAUUSD",
+                  "entry_time": int(cache.open_ts[150]), "anchor_override": 150, "direction": "long",
+                  "timeframe": "30m", "cache": cache}
+        with self.assertRaises(LeakageGuardError):
+            _resolve_golden_anchor_representations([sample], fms=(10, 20, 35), mounted_fsm_ids=(),
+                domestic_archive="", mt4_sqlite=None, samples_root="", allow_post_2024_anchors=False)
+
+    def test_round6_segment_confirmation(self):
+        from types import SimpleNamespace
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+
+        clock = np.array([10, 20, 100, 110, 120, 300])
+        rows = [(0, 0, 10, 1, 0.3, 0.2), (1, 0, 20, 1, 0.1, 0.2),
+                (2, 0, 110, 1, 0.2, 0.2), (3, 0, 300, 1, 0.0, 0.0)]
+        for size, expected in ((2, {}), (3, {1: 100}), (5, {1: 100}), (6, {1: 100, 3: 300})):
+            entry = SimpleNamespace(market="domestic", symbol="X", timeframe="15m", contract_id="X",
+                                    cache=SimpleNamespace(close_ts=clock[:size]))
+            visible = [r for r in rows if r[2] <= clock[size - 1]]
+            confirmed = _confirmed_representatives([entry], visible, 3, wave_mode="fixed_window")
+            self.assertEqual({i: wave.confirmed_at for i, wave in confirmed.items()}, expected)
+
+    def test_natural_wave_boundaries(self):
+        from types import SimpleNamespace
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+
+        def scan(scores, n, width=12, cap=36):
+            clock = np.arange(10, 10 + n)
+            entry = SimpleNamespace(market="domestic", symbol="X", timeframe="15m",
+                                    contract_id="X", cache=SimpleNamespace(close_ts=clock))
+            strict = [(p, 0, p, 1, score, score) for p, score in zip(clock, scores) if score <= .391667]
+            grace = [(0, p, 1) for p, score in zip(clock, scores) if .391667 < score <= .421667]
+            return _confirmed_representatives([entry], strict, width, grace_rows=grace, max_wave_bars=cap)
+
+        self.assertEqual(scan([.35, .05, .30, .55], 4), {11: (13, 10, 3)})
+        self.assertEqual(scan([.35, .405, .20, .55], 4), {12: (13, 10, 3)})
+        self.assertEqual(scan([.35, .405, .410], 3), {10: (12, 10, 1)})
+        self.assertEqual(scan([.35, .405], 2), {})
+        self.assertEqual(scan([.35, .405, 0], 3), {})
+        self.assertEqual(scan([.35, .405, 0], 3, width=1), {10: (10, 10, 1), 12: (12, 12, 1)})
+        self.assertEqual(scan([.3]*14 + [0.] + [.3]*3 + [.55], 19), {24: (28, 10, 18)})
+        self.assertEqual(scan([.3]*99, 99), {10: (45, 10, 36), 46: (81, 46, 36)})
+        self.assertEqual(scan([.3]*35 + [.405, 0, .55], 38), {10: (45, 10, 35), 46: (47, 46, 1)})
+
+    def test_natural_wave_future_perfect_match_after_open_tail(self):
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+
+        # A settled peak and an unfinished wave at the cutoff. The very next strict
+        # bar becomes the latter wave's perfect match, followed by a hard drop.
+        rows = [(0, 0, 1, 1, .2, .1), (1, 0, 4, 1, .3, .2), (2, 0, 5, 1, 0., 0.)]
+        for length in (5, 6, 7, 705):
+            clock = np.arange(length)
+            entry = SimpleNamespace(market="domestic", symbol="X", timeframe="15m", contract_id="X",
+                                    cache=SimpleNamespace(close_ts=clock))
+            visible = [row for row in rows if row[2] < length]
+            result = _confirmed_representatives([entry], visible, 12)
+            self.assertEqual({i: wave for i, wave in result.items() if wave.confirmed_at <= 4},
+                             {0: (2, 1, 1)})
+            if length >= 7:
+                self.assertEqual(result[2], (6, 4, 2))
+
+    def test_dev_2y_four_in_table_anchor_recall(self):
+        from quant_lib.self_learner.phase3_atlas import live_bar_window_scanner as scanner
+        from quant_lib.self_learner.phase3_atlas import wide_context_features as wcf
+
+        cache_dir = Path(__file__).resolve().parents[4] / "runs/v60_phase3_sample_atlas/compact_bars"
+        npz = cache_dir / "compact_bars_dev_2y_8884d7f4f56b.npz"
+        table = scanner._load_compact_table_cache(npz, npz.with_suffix(".meta.json"))
+        symbols = {"CZCE.OI", "SHFE.sp", "SHFE.ni", "CFFEX.IM"}
+        entries = [e for e in table.entries if e.symbol in symbols and e.timeframe == "30m"]
+        self.assertEqual(len(entries), 4)
+        fms = (10, 20, 35)
+        anchors = []
+        expected = set()
+        for e in entries:
+            bar = e.cache.n // 2
+            expected.add((e.symbol, int(e.cache.close_ts[bar])))
+            anchors.append(dict(anchor_id=e.symbol, cache=e.cache, anchor_idx=bar, sgn=-1,
+                                features_18=wcf.compute_wide_context_18d(e.cache, bar, -1, fms),
+                                trajectory_84=wcf.compute_process_trajectory_84d(e.cache, bar, -1, fms)))
+        twins, *_ = scanner._scan_single_fms(
+            entries, seed_x18=anchors[0]["features_18"], seed_t84=anchors[0]["trajectory_84"],
+            target_fms=fms, seed_sgn=-1, window_mode="dev_2y", top_pre_k=500, top_out_k=20,
+            elastic_top_k=150, non_overlap_bars=12, scan_both_directions=False, min_warmup_bars=100,
+            seed_anchors=anchors)
+        self.assertEqual({(c.symbol, c.t_star_close) for c in twins if c.d_final == 0.0}, expected)
+
+    @unittest.skipUnless(os.environ.get("RUN_NATURAL_WAVE_2026_CARDS") == "1",
+                         "Explicit replay of four 2026 visual cards")
+    def test_four_named_visual_cards_wave_recall(self):
+        from quant_lib.self_learner.phase3_atlas import live_bar_window_scanner as scanner
+
+        ids = ("S-0837", "S-0839", "S-0843", "S-0833")
+        samples = Path(_REPO_ROOT) / "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/samples"
+        fms = (10, 20, 35)
+        pre = run_stage1_align(task_id="four_visual_cards", samples=[samples / (s + ".json") for s in ids],
+                               fms=fms, preflight_only=True)
+        self.assertTrue(pre["seed_phase_envelope"]["active"])
+        anchors = pre["anchor_records"]
+        diagnostics = {row["anchor_id"]: row for row in pre["preflight_diagnosis"]["seeds"]}
+        for anchor in anchors:
+            entry = CompactBarEntry("domestic", "visual_card", anchor["symbol"], anchor["doc"]["contract_id"],
+                                    anchor["timeframe"], anchor["cache"])
+            for mode, use_consensus in (("natural", True), ("fixed_window", True), ("natural", False)):
+                with self.subTest(seed=anchor["anchor_id"], mode=mode, consensus=use_consensus):
+                    twins, *_ = scanner._scan_single_fms(
+                        [entry], seed_x18=anchor["features_18"], seed_t84=anchor["trajectory_84"],
+                        target_fms=fms, seed_sgn=anchor["sgn"], window_mode="dev_2y", top_pre_k=500, top_out_k=20,
+                        elastic_top_k=150, non_overlap_bars=12, wave_mode=mode, scan_both_directions=False,
+                        min_warmup_bars=max(65, anchor["anchor_idx"] - 120), seed_anchors=anchors,
+                        mounted_fsm_ids=pre["mounted_fsms"] if use_consensus else (),
+                        seed_phase_envelope=pre["seed_phase_envelope"])
+                    original = [c for c in twins if c.t_star_close == anchor["anchor_close_ts"]]
+                    self.assertEqual(len(original), 1)
+                    self.assertEqual((original[0].d_traj, original[0].d_wide_quantile), (0.0, 0.0))
+                    reference = diagnostics[anchor["anchor_id"]]["self_recall_d_final_consensus"]
+                    self.assertEqual(original[0].d_final, reference if use_consensus else 0.0)
+
+    def test_round6_receipt_requires_current_reviewed_contents(self):
+        from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc
+        queue = build_stage1_alignment_queue_doc(task_id="r6", channel="strategy_distill", title="", note="",
+            seed_anchor={}, funnel={}, scan_status="OK", signals=[{"signal_id": "a", "representative_confirmed_at": 300}])
+        receipt = dict(task_id="r6", approved_for_stage2=True, alignment_session_hash=queue["alignment_session_hash"])
+        verify_stage2_approval_receipt(receipt, review_queue=queue)
+        for invalid in (None, dict(queue, schema="old"), dict(queue, signals=[{"signal_id": "a"}])):
+            with self.assertRaises(Stage2ApprovalRequiredError):
+                verify_stage2_approval_receipt(receipt, review_queue=invalid, expected_session_hash=queue["alignment_session_hash"])
+
+    def test_traj_half_saturation_cap_unconditional_on_small_pool(self) -> None:
+        from unittest import mock
+        from quant_lib.self_learner.phase3_atlas import live_bar_window_scanner as scanner
+
+        ts = _utc_epoch(2023, 2, 1) + np.arange(200, dtype=np.int64) * 900
+        close = 300.0 + np.arange(200) * 0.2
+        cache = SeriesFeatureCache.from_arrays(
+            open_ts=ts, close_ts=ts + 900, open_p=close - 0.1,
+            high_p=close + 0.3, low_p=close - 0.3, close_p=close,
+            symbol="SHFE.rb", timeframe="15m", tf_seconds=900,
+        )
+        entry = CompactBarEntry("domestic", "futures_index", "SHFE.rb", "KQ.i@SHFE.rb", "15m", cache)
+
+        for distance, should_keep in ((0.50, True), (0.55, False)):
+            def rigid_batch(pool, anchors):
+                scores = np.full((len(pool), len(anchors)), distance)
+                return scores, scores.copy(), scores.copy()
+
+            with self.subTest(distance=distance), mock.patch.object(
+                scanner, "process_trajectory_distance_batch", side_effect=rigid_batch,
+            ):
+                twins, _, _, _, _, _, n_eval, _ = scanner._scan_single_fms(
+                    [entry], seed_x18=np.zeros(18), seed_t84=np.zeros(84), seed_sgn=1,
+                    target_fms=(10, 20, 35), window_mode="dev_2y", top_pre_k=500, top_out_k=20,
+                    elastic_top_k=0, non_overlap_bars=12, scan_both_directions=False, min_warmup_bars=101, scarcity_threshold=1.0,
+                )
+                self.assertGreater(n_eval, 0)
+                self.assertLess(n_eval, 100)
+                self.assertEqual(bool(twins), should_keep)
+
+    def test_scan_prefix_is_invariant_across_old_pool_limit(self) -> None:
+        from quant_lib.self_learner.phase3_atlas import live_bar_window_scanner as scanner
+        from quant_lib.self_learner.phase3_atlas import wide_context_features as wcf
+
+        sizes = (5099, 5100, 5799)
+        rng = np.random.default_rng(7)
+        t = np.arange(sizes[-1])
+        ts = _utc_epoch(2023, 2, 1) + t * 900
+        tables = {n: [] for n in sizes}
+        fms = (10, 20, 35)
+        for i in range(8):
+            close = 500.0 + 0.15 * t + 3.5 * np.sin(t / 6.5 + i * 0.3) + rng.normal(0, 0.25, len(t))
+            op = np.r_[close[0], close[:-1]]
+            hi, lo = np.maximum(op, close) + 0.5, np.minimum(op, close) - 0.5
+            for n in sizes:
+                cache = SeriesFeatureCache.from_arrays(
+                    open_ts=ts[:n], close_ts=ts[:n] + 900, open_p=op[:n],
+                    high_p=hi[:n] + 25.0 * (t[:n] >= sizes[0]), low_p=lo[:n], close_p=close[:n],
+                    symbol=f"U{i}", timeframe="15m", tf_seconds=900,
+                )
+                tables[n].append(CompactBarEntry("domestic", "futures_index", f"U{i}", f"U{i}", "15m", cache))
+        seed = tables[sizes[0]][0].cache
+        cut = int(seed.close_ts[-1])
+
+        anchors = []
+        for i in range(3):
+            sc = tables[sizes[0]][i].cache
+            anchors.append(dict(anchor_id=str(i), features_18=wcf.compute_wide_context_18d(sc, 300, 1, fms),
+                                trajectory_84=wcf.compute_process_trajectory_84d(sc, 300, 1, fms),
+                                cache=sc, anchor_idx=300, sgn=1))
+
+        def run(n, envelope, elastic):
+            twins, scanned, *_ = scanner._scan_single_fms(
+                tables[n], seed_x18=anchors[0]["features_18"], seed_t84=anchors[0]["trajectory_84"],
+                target_fms=fms, seed_sgn=1, window_mode="dev_2y", top_pre_k=500, top_out_k=20,
+                elastic_top_k=elastic, non_overlap_bars=12, scan_both_directions=False, min_warmup_bars=100,
+                seed_anchors=anchors, seed_phase_envelope=None if envelope else {"active": False},
+            )
+            return scanned, {
+                c.candidate_id: (np.array([c.d_final, c.d_traj, c.d_wide_quantile]).tobytes(),
+                                 c.wave_first_eligible_ts, c.wave_span_bars, c.representative_confirmed_at)
+                for c in twins if c.representative_confirmed_at <= cut
+            }
+
+        for envelope in (False, True):
+            for elastic in (0, 150):
+                with self.subTest(envelope=envelope, elastic=elastic):
+                    pool, prefix = run(sizes[0], envelope, elastic)
+                    self.assertLess(pool, 40_000)
+                    self.assertTrue(prefix)
+                    for n in sizes[1:]:
+                        pool, extended = run(n, envelope, elastic)
+                        self.assertGreaterEqual(pool, 40_000)
+                        self.assertEqual(prefix, extended)
+
+    def test_segment_alignment_keeps_scales_and_cannot_skip_two_segments(self) -> None:
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import _monotone_segment_offsets
+
+        # Values deliberately offer exact matches across the seam and a two-segment gap.
+        a = np.array([0., 1., 2., 30., 4., 5., 6., 7., 8., 90., 10.])
+        b = np.array([0., 1., 2., 4., 30., 6., 50., -50., 7., 8., 10.])
+        for x, y in ((a, b), (b, a)):
+            offsets = _monotone_segment_offsets(np.tile(x, (7, 1)), np.tile(y, (7, 1)))
+            matched = np.arange(11) + offsets
+            self.assertEqual((matched[0], matched[-1]), (0, 10))
+            self.assertTrue(np.all(matched[:4] < 4))
+            self.assertTrue(np.all(matched[4:] >= 4))
+            self.assertTrue(np.all((np.diff(matched) >= 0) & (np.diff(matched) <= 2)))
+
+    def test_scan_default_cap_matches_mounted_consensus_weights(self) -> None:
+        from quant_lib.self_learner.phase3_atlas import live_bar_window_scanner as scanner
+        from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import FSM_FEATURE_REGISTRY
+        from quant_lib.self_learner.phase3_atlas.wide_context_features import compute_positive_fsm_and_combined_distances
+
+        table = CompactBarBaseTable.from_entries([])
+        fid = next(iter(FSM_FEATURE_REGISTRY))
+        for mounted, anchor_fsm in (
+            ((), np.zeros((1, 0))),
+            ((fid,), np.array([[-1.]])),
+            ((fid,), np.array([[0.]])),
+            ((fid, fid), np.array([[1.]])),
+            ((fid,), np.array([[1.], [-1.]])),
+        ):
+            anchors = [
+                {"anchor_id": f"A{i}", "features_18": np.zeros(18), "trajectory_84": np.zeros(84), "fsm_vec": f}
+                for i, f in enumerate(anchor_fsm)
+            ]
+            distance, *_ = compute_positive_fsm_and_combined_distances(
+                np.full((1, len(anchors)), 0.5), np.full((1, len(anchors)), 1.0 / 3.0),
+                anchor_fsm[:1], anchor_fsm,
+            )
+            for cap in (None, 0.38):
+                scan = scanner.scan_stage1_twins(
+                    table, seed_features_18=np.zeros(18), seed_trajectory_84=np.zeros(84),
+                    seed_fms=(10, 20, 35), seed_sgn=1, seed_anchors=anchors,
+                    mounted_fsm_ids=mounted, scarcity_threshold=cap,
+                )
+                self.assertAlmostEqual(scan.scarcity_threshold, distance[0, 0] if cap is None else cap, places=12)
+
+    def test_native_queue_gates_pairs_before_quota_and_keeps_past_scores(self) -> None:
+        from unittest import mock
+        from quant_lib.self_learner.phase3_atlas import strategy_native_distiller as native
+        from quant_lib.self_learner.phase3_atlas import wide_context_features as wcf
+
+        cache = _make_cache(
+            n=250, symbol="SHFE.ni", timeframe="30m", start_ts=_utc_epoch(2023, 2, 1), step_sec=1800,
+            tick=1.0, base_px=3000.0, amp=2.0, drift=2.0, noise_std=0.1, seed=35,
+        )
+        table = CompactBarBaseTable.from_entries([
+            CompactBarEntry("domestic", "futures_contracts", "SHFE.ni", "SHFE.ni2305", "30m", cache),
+        ])
+        bars = (120, 140, 160, 180)
+        anchor = {
+            "id": "AUDIT-ANCHOR", "symbol": "SHFE.ni", "contract_id": "SHFE.ni2305", "timeframe": "30m",
+            "direction": "long", "entry_time": int(cache.open_ts[160]), "cache": cache,
+        }
+        rigid_dist = np.array([[0.49], [0.55], [0.10], [0.05]])
+        wide_dist = np.array([[1.0], [0.0], [0.0], [0.0]])
+
+        def rigid_batch(pool, anchors):
+            values = rigid_dist[:len(pool)]
+            return values.copy(), values.copy(), values.copy()
+
+        for count in (3, 4):
+            with tempfile.TemporaryDirectory() as td, mock.patch.object(
+                wcf, "process_trajectory_distance_batch", side_effect=rigid_batch,
+            ), mock.patch.object(
+                native, "_compute_causal_quantile_wide_distances",
+                side_effect=lambda pool, *_: wide_dist[:len(pool)],
+            ), mock.patch.object(
+                native, "probe_all_fsms_on_anchors",
+                return_value=([], {}),
+            ), mock.patch(
+                "quant_lib.self_learner.phase3_atlas.seed_fast_query.run_preflight_gates", return_value={},
+            ), mock.patch(
+                "quant_lib.self_learner.phase3_atlas.live_bar_window_scanner.process_trajectory_distance",
+                side_effect=[
+                    {"d_traj": float(d), "d_shape": float(d), "d_rhythm": float(d)}
+                    for d in ([0.49, 0.08] if count == 3 else [0.49, 0.08, 0.04])
+                ],
+            ) as refine:
+                result = native.generate_native_stage1_alignment_queue(
+                    task_id="audit_round5_native", base_table=table, anchor_seeds=[anchor],
+                    signal_fn=lambda _: [(i, 1) for i in bars[:count]], fsm_preset="none",
+                    queues_dir=Path(td) / "queues", out_dir=Path(td) / "out", sample_size=3,
+                )
+                by_bar = {row["bar_idx"]: row["geometry_metrics"] for row in result["signals"]}
+                self.assertEqual(set(by_bar), set(bars[2:count]))
+                self.assertEqual(refine.call_count, count - 1)
+                for row in result["signals"]:
+                    self.assertEqual(row["wave_span_bars"], 1)
+                    self.assertEqual(row["wave_first_eligible_ts"], row["anchor_t_star_close"])
+                    self.assertEqual(row["representative_confirmed_at"], cache.close_ts[row["bar_idx"] + 1])
+                if count == 3:
+                    history = by_bar[160]
+                else:
+                    self.assertEqual(
+                        {k: v for k, v in by_bar[160].items() if k != "rank"},
+                        {k: v for k, v in history.items() if k != "rank"},
+                    )
+
 
 
 if __name__ == "__main__":

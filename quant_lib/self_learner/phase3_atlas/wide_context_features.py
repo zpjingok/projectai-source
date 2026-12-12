@@ -1135,14 +1135,16 @@ def compute_process_trajectory_84d_batch(
 
         # Ch3: fast_vel_scaled_atr
         mf_prev = mf[k_mat - h_f]
-        out[fast_pos, 3, :] = np.clip(df * (mf_k - mf_prev) * (float(np.sqrt(float(f_p))) / float(h_f)) * inv_af, -6.0, 6.0)
+        f_velocity_multiplier = (np.sqrt(float(f_p)) / (float(h_f) * af))[:, None]
+        out[fast_pos, 3, :] = np.clip(df * (mf_k - mf_prev) * f_velocity_multiplier, -6.0, 6.0)
         # Ch4: fm_gap_atr
         out[fast_pos, 4, :] = np.clip(df * (mf_k - mm_k) * inv_af, -8.0, 8.0)
         # Ch5: ms_corridor_atr
         out[fast_pos, 5, :] = np.clip(df * (mm_k - ms_k) * inv_af, -8.0, 8.0)
         # Ch6: slow_spine_vel_scaled_atr
         ms_prev = ms[k_mat - h_s]
-        out[fast_pos, 6, :] = np.clip(df * (ms_k - ms_prev) * (float(np.sqrt(float(s_p))) / float(h_s)) * inv_af, -6.0, 6.0)
+        s_velocity_multiplier = (np.sqrt(float(s_p)) / (float(h_s) * af))[:, None]
+        out[fast_pos, 6, :] = np.clip(df * (ms_k - ms_prev) * s_velocity_multiplier, -6.0, 6.0)
 
     # Exact fallback for boundary/degenerate rows (t < min_fast_bar or ATR <= 0)
     slow_pos = np.flatnonzero(~fast_mask)
@@ -1215,9 +1217,10 @@ def _monotone_align_offsets(X: np.ndarray, Y: np.ndarray) -> list[int]:
 
 def _monotone_segment_offsets(dX: np.ndarray, dY: np.ndarray) -> list[int]:
     """Offsets s_j in {-1,0,1} matching segment j of dX (7x11) to segment j+s_j of dY; path non-decreasing,
-    segments 0 and 10 locked. Cost = DT_W[j] * (L1 + 0.05|s|), identical to the rhythm mean term."""
+    with fixed endpoints, no crossing the coarse/fine seam, and at most one skipped segment.
+    Cost = DT_W[j] * (L1 + 0.05|s|)."""
     n = dX.shape[1]
-    allowed = {0: (0,), n - 1: (0,)}
+    allowed = {0: (0,), 3: (-1, 0), 4: (0, 1), n - 1: (0,)}
     cost = {}
     for j in range(n):
         for o in allowed.get(j, (-1, 0, 1)):
@@ -1231,7 +1234,7 @@ def _monotone_segment_offsets(dX: np.ndarray, dY: np.ndarray) -> list[int]:
             if (j, o) not in cost:
                 continue
             cands = [(best[(j - 1, po)][0] + cost[(j, o)], po) for po in (-1, 0, 1)
-                     if (j - 1, po) in best and o >= po - 1]
+                     if (j - 1, po) in best and abs(o - po) <= 1]
             if cands:
                 best[(j, o)] = min(cands)
     offs = [0] * n
@@ -1261,9 +1264,9 @@ def process_trajectory_distance(
     A = np.asarray(traj_a, dtype=np.float64).reshape(7, 12)
     B = np.asarray(traj_b, dtype=np.float64).reshape(7, 12)
 
-    if not allow_elastic_band1:
-        d_s = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_TIME_WEIGHTS[None, :] * np.abs(A - B)))
-    else:
+    rigid_shape = float(np.sum(_TRAJ_CURVE_WEIGHTS[:, None] * _TRAJ_TIME_WEIGHTS[None, :] * np.abs(A - B)))
+    d_s = rigid_shape
+    if allow_elastic_band1:
         # Lock j=0, j=4, j=11; free points follow a MONOTONE (non-decreasing) index path, |offset|<=1.
         d_s = 0.0
         off_ab = _monotone_align_offsets(A, B)
@@ -1273,6 +1276,7 @@ def process_trajectory_distance(
             c_ba = float(np.sum(_TRAJ_CURVE_WEIGHTS * np.abs(B[:, j] - A[:, j + off_ba[j]]))) + 0.05 * abs(off_ba[j])
             d_s += float(_TRAJ_TIME_WEIGHTS[j]) * 0.5 * (c_ab + c_ba)
 
+    d_s = min(rigid_shape, d_s)
     d_shape = float(d_s / (d_s + 0.90)) if d_s > 0.0 else 0.0
 
     def _rhythm_raw(diff_abs: np.ndarray) -> float:
@@ -1286,7 +1290,7 @@ def process_trajectory_distance(
     if allow_elastic_band1:
         # Compare REAL unit-step differences (never differences of resampled series): segment j of A is matched to
         # real segment clip(j+off) of B through the monotone offsets; symmetric; never worse than rigid.
-        # Segment-level monotone DP directly on REAL unit-step differences (11 segments, lock seg 0 and 10).
+        # Segment-level monotone DP preserves the coarse/fine seam and the endpoint segments.
         s_ab = _monotone_segment_offsets(dA, dB)
         s_ba = _monotone_segment_offsets(dB, dA)
         d_ab = np.abs(dA - dB[:, [j + s_ab[j] for j in range(11)]])

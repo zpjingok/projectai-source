@@ -9,8 +9,8 @@ Implements Section 0.2 & Section 3.2 of `docs/AGENT_SAMPLE_EVOLUTION_SOP.md` (`S
 - Hard Constitutional Locks:
   1. Strict `<= 2024-12-31` boundary (`LeakageGuardError` on any `>= 2025-01-01` bar or signal; 0 cartridge consumption).
   2. Domestic PnL strictly locked to `CONSTITUTIONAL_ALL_15` real main contracts (physically excludes `SHFE.au / SHFE.ag`).
-  3. Stage 1 (`generate_native_stage1_alignment_queue`): deterministic outcome-independent chronological sampling,
-     physically ZERO PnL fields and ZERO qualitative veto phrases, writes directly to `research_queues/`.
+  3. Stage 1 (`generate_native_stage1_alignment_queue`): chronological sampling without golden anchors,
+     causal true-twin scoring with golden anchors. Both write zero-PnL queues to `research_queues/`.
   4. Stage 2 (`run_native_double_knife_distillation`): mandatory `verify_stage2_approval_receipt` hard gate,
      executes the `L0 -> L4` Four-Level Double-Knife Waterfall:
      - `L0`: Original strategy baseline (`0-cost / 1t / 2t`, `max_dd_2t_r`, `winsorized_95_2t_r`).
@@ -1711,7 +1711,7 @@ def _resolve_golden_anchor_representations(
         sgn = _parse_direction(clean_doc.get("direction"))
         if sgn not in (-1, 1):
             raise ValueError(f"Golden anchor '{clean_doc.get('id')}' missing valid direction (+1/-1).")
-        is_mt4 = str(clean_doc.get("contract_id") or "").lower().startswith("mt4:")
+        is_mt4 = str(clean_doc.get("market", "")).strip().lower() == "mt4" or str(clean_doc.get("contract_id") or "").lower().startswith("mt4:")
         aud = audit_sample_anchor(clean_doc, seed_cache, sgn, fms=fms, anchor_override=ov, is_mt4=is_mt4)
         idx = int(aud.confirmed_idx)  # type: ignore[arg-type]
         anchor_close_ts = int(seed_cache.close_ts[idx])
@@ -1775,6 +1775,13 @@ def _resolve_golden_anchor_representations(
     return resolved
 
 
+def _anchor_coordinates(anchors):
+    """Stable identity of each reviewed signal bar, independent of cache offsets."""
+    return [dict(anchor_id=a["anchor_id"], symbol=a["symbol"], timeframe=a["timeframe"],
+                 contract_id=a["doc"].get("contract_id"), is_mt4=a["is_mt4"], direction=a["sgn"],
+                 open_ts=a["t_star"], close_ts=a["anchor_close_ts"]) for a in anchors]
+
+
 def generate_native_stage1_alignment_queue(
     *,
     task_id: str,
@@ -1806,16 +1813,16 @@ def generate_native_stage1_alignment_queue(
     - With `anchor_seeds` (`S_gold`): executes G1~G4 Pre-flight Hard Locks, builds zero-magic-number
       Seed Cluster Phase Envelope (`M >= 3`), auto-mounts Top-4 positive frozen FSMs (`>= 50%` positive),
       and evaluates 100% of causal non-overlapping native signals on the 84D (`7x12`) K-MA dual-scale
-      trajectory with trajectory-dominant scoring (`65/20/15`, or `65:20` when anchor has 0 positive FSMs).
+      trajectory with trajectory-dominant scoring (`65/20/15`, or `65:20` when the anchor set has no
+      positive FSM locks). Only pairs passing the shared true-twin gates enter the queue quota.
     """
+    from .live_bar_window_scanner import WAVE_HYSTERESIS_MARGIN, _confirmed_representatives, _default_true_twin_cap, _score_true_twin_pairs
     from .seed_fast_query import run_preflight_gates, write_preflight_diagnosis_json
     from .wide_context_features import (
         build_seed_phase_envelope,
         check_phase_envelope_pass,
         compute_phase_invariants,
-        compute_positive_fsm_and_combined_distances,
         compute_process_trajectory_84d,
-        process_trajectory_distance,
         process_trajectory_distance_batch,
         resolve_trajectory_window_bars,
     )
@@ -1923,10 +1930,12 @@ def generate_native_stage1_alignment_queue(
 
     # Collect native signals strictly without reading any post-signal bars or PnL!
     raw_signals: list[dict[str, Any]] = []
+    raw_entry_indices = []
     raw_reps: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
     n_native_total_pre_env = 0
+    scan_close_ts: list[int] = []
 
-    for ent in valid_entries:
+    for entry_idx, ent in enumerate(valid_entries):
         cache = ent.cache
         is_mt4 = str(ent.market).lower() == "mt4" or str(ent.source_kind).lower() == "mt4"
         norm_sym = str(ent.symbol).upper() if is_mt4 else _normalize_domestic_sym(ent.symbol)
@@ -1975,6 +1984,7 @@ def generate_native_stage1_alignment_queue(
             n_native_total_pre_env += 1
             if has_anchors:
                 if env_active:
+                    scan_close_ts.append(int(cache.close_ts[bar_idx]))
                     pinv = compute_phase_invariants(cache, bar_idx, sgn, fms)
                     if not check_phase_envelope_pass(pinv, seed_phase_envelope):
                         continue
@@ -1982,6 +1992,7 @@ def generate_native_stage1_alignment_queue(
                 t84 = compute_process_trajectory_84d(cache, bar_idx, sgn, fms)
                 if not (np.all(np.isfinite(f18)) and np.all(np.isfinite(t84))):
                     continue
+                raw_entry_indices.append(entry_idx)
                 raw_reps.append((f18, t84, fsm_mat[loc_i]))
             open_ts_i = int(cache.open_ts[bar_idx])
             close_ts_i = int(cache.close_ts[bar_idx])
@@ -2033,7 +2044,6 @@ def generate_native_stage1_alignment_queue(
         K_anc = A18.shape[0]
         sig_close_ts = np.array([int(s["anchor_t_star_close"]) for s in raw_signals], dtype=np.int64)
 
-        d_wide_mat = _compute_causal_quantile_wide_distances(X18, A18, sig_close_ts)  # (N_sig, K_anc)
         d_traj_mat, d_shape_mat, d_rhythm_mat = process_trajectory_distance_batch(T84, A84)
 
         if mounted_fsms:
@@ -2043,92 +2053,39 @@ def generate_native_stage1_alignment_queue(
             F_X = np.zeros((N_sig, 0), dtype=np.float64)
             F_A = np.zeros((K_anc, 0), dtype=np.float64)
 
-        d_final_mat, d_fsm_mat, _ = compute_positive_fsm_and_combined_distances(
-            d_traj_mat, d_wide_mat, F_X, F_A
+        d_wide_ev = _compute_causal_quantile_wide_distances(X18, A18, sig_close_ts)
+        k_take = max(1, int(sample_size))
+        d_final_ev, d_fsm_ev, gate_ok = _score_true_twin_pairs(
+            sig_close_ts, np.asarray(scan_close_ts, dtype=np.int64), sig_close_ts,
+            T84, A84, (d_traj_mat, d_shape_mat, d_rhythm_mat), d_wide_ev,
+            F_X, F_A, k_take, envelope_active=env_active, elastic=True,
         )
-
-        best_pre_anchor_idx = np.argmin(d_final_mat, axis=1)
-        pre_scores = d_final_mat[np.arange(N_sig), best_pre_anchor_idx]
-        cand_indices = list(range(N_sig))
-
-        # Causal non-overlap dedup (12 bars) ordered by trajectory-dominant combined score
-        cand_indices.sort(key=lambda i: (float(pre_scores[i]), int(raw_signals[i]["anchor_t_star_close"])))
-        dedup_idx: list[int] = []
-        seen_contract_bars: dict[tuple[str, str, str], list[int]] = {}
-        seen_symbol_ts: dict[tuple[str, str, str], list[int]] = {}
-        for i in cand_indices:
-            s = raw_signals[i]
-            cid_s = str(s.get("source_contract_id") or s.get("contract_id") or s["symbol"])
-            tf_s = str(s["timeframe"])
-            dir_s = str(s["direction"])
-            sym_s = str(s["symbol"])
-            b_idx = int(s["bar_idx"])
-            sig_ts = int(s["anchor_t_star"])
-            tf_sec = max(int(s.get("tf_seconds") or _tf_to_seconds_approx(tf_s)), 60)
-
-            used_b = seen_contract_bars.setdefault((cid_s, tf_s, dir_s), [])
-            if any(abs(b_idx - b0) < 12 for b0 in used_b):
-                continue
-            used_ts = seen_symbol_ts.setdefault((sym_s, tf_s, dir_s), [])
-            if any(abs(sig_ts - ts0) < 12 * tf_sec for ts0 in used_ts):
-                continue
-            used_b.append(b_idx)
-            used_ts.append(sig_ts)
-            dedup_idx.append(i)
-
-        # ABOLISHED Top-500 static truncation: 100% of dedup_idx evaluated on 84D + positive FSM!
-        n_eval = len(dedup_idx)
-        eval_arr = np.array(dedup_idx, dtype=np.int64)
-        d_traj_ev = d_traj_mat[eval_arr].copy()
-        d_shape_ev = d_shape_mat[eval_arr].copy()
-        d_rhythm_ev = d_rhythm_mat[eval_arr].copy()
-        d_wide_ev = d_wide_mat[eval_arr]
-        F_X_ev = F_X[eval_arr]
-        d_final_ev = d_final_mat[eval_arr].copy()
-        d_fsm_ev = d_fsm_mat[eval_arr].copy()
-
-        # Top-150 (+ per-anchor top neighborhood) micro-elastic band=1 refinement (locking j=0, 4, 11)
-        el_cap = 150
-        if n_eval > 0:
-            min_ev = np.min(d_final_ev, axis=1)
-            el_pick: set[int] = set()
-            if n_eval <= el_cap:
-                el_pick.update(range(n_eval))
-            else:
-                top_g = np.argpartition(min_ev, el_cap)[:el_cap]
-                el_pick.update(int(x) for x in top_g.tolist())
-                per_a = max(25, el_cap // max(1, K_anc))
-                for k_a in range(K_anc):
-                    col_k = d_final_ev[:, k_a]
-                    if per_a < n_eval:
-                        el_pick.update(int(x) for x in np.argpartition(col_k, per_a)[:per_a].tolist())
-                    else:
-                        el_pick.update(range(n_eval))
-            for ev_pos in sorted(el_pick):
-                orig_i = dedup_idx[ev_pos]
-                cand_t84 = T84[orig_i]
-                for k_a in range(K_anc):
-                    comp = process_trajectory_distance(
-                        A84[k_a], cand_t84, allow_elastic_band1=True, return_components=True
-                    )
-                    assert isinstance(comp, dict)
-                    d_traj_ev[ev_pos, k_a] = float(comp["d_traj"])
-                    d_shape_ev[ev_pos, k_a] = float(comp["d_shape"])
-                    d_rhythm_ev[ev_pos, k_a] = float(comp["d_rhythm"])
-            d_final_ev, d_fsm_ev, _ = compute_positive_fsm_and_combined_distances(
-                d_traj_ev, d_wide_ev, F_X_ev, F_A
-            )
-
-        best_k_ev = np.argmin(d_final_ev, axis=1)
+        distance_cap = _default_true_twin_cap(F_A)
+        near_distances = np.where(gate_ok, d_final_ev, np.inf)
+        best_k_ev = np.argmin(near_distances, axis=1)
+        best_distance = near_distances[np.arange(N_sig), best_k_ev]
         scored_top: list[tuple[float, float, float, float, float, float, int, str]] = []
-        for ev_pos, orig_i in enumerate(dedup_idx):
+        confirmed = _confirmed_representatives(valid_entries, (
+            (i, raw_entry_indices[i], sig_close_ts[i], raw_signals[i]["direction"],
+             d_final_ev[i, kb], d_traj_mat[i, kb])
+            for i, kb in enumerate(best_k_ev) if best_distance[i] <= distance_cap
+        ), 12, max_wave_bars=max(36, 3 * int(fms[0])), grace_rows=(
+            (raw_entry_indices[i], sig_close_ts[i], raw_signals[i]["direction"])
+            for i in np.flatnonzero((best_distance > distance_cap)
+                                    & (best_distance <= distance_cap + WAVE_HYSTERESIS_MARGIN))
+        ))
+        for orig_i, confirmation in confirmed.items():
+            ev_pos = orig_i
             kb = int(best_k_ev[ev_pos])
+            raw_signals[orig_i]["representative_confirmed_at"] = confirmation.confirmed_at
+            raw_signals[orig_i]["wave_first_eligible_ts"] = confirmation.wave_first_eligible_ts
+            raw_signals[orig_i]["wave_span_bars"] = confirmation.wave_span_bars
             scored_top.append(
                 (
                     float(d_final_ev[ev_pos, kb]),
-                    float(d_traj_ev[ev_pos, kb]),
-                    float(d_shape_ev[ev_pos, kb]),
-                    float(d_rhythm_ev[ev_pos, kb]),
+                    float(d_traj_mat[ev_pos, kb]),
+                    float(d_shape_mat[ev_pos, kb]),
+                    float(d_rhythm_mat[ev_pos, kb]),
                     float(d_wide_ev[ev_pos, kb]),
                     float(d_fsm_ev[ev_pos, kb]),
                     orig_i,
@@ -2136,7 +2093,6 @@ def generate_native_stage1_alignment_queue(
                 )
             )
 
-        k_take = max(1, int(sample_size))
         selected_top = select_per_anchor_quota_round_robin(
             scored_top,
             [str(ga["anchor_id"]) for ga in golden_anchors],
@@ -2150,7 +2106,10 @@ def generate_native_stage1_alignment_queue(
             nearest_anchor_dist[near_aid] = nearest_anchor_dist.get(near_aid, 0) + 1
             sig = dict(raw_signals[idx_i])
             sig["nearest_anchor_id"] = near_aid
-            sig["pair_role"] = f"#{rk} 黄金近邻({near_aid}) | 综合距={d_fin:.3f} (轨迹={d_tr:.3f}, 广角={d_wd:.3f}, FSM={d_fs:.3f})"
+            sig["pair_role"] = (
+                f"#{rk} 黄金近邻({near_aid}) | 波段 {sig['wave_span_bars']} 棒 | "
+                f"综合距={d_fin:.3f} (轨迹={d_tr:.3f}, 广角={d_wd:.3f}, FSM={d_fs:.3f})"
+            )
             sig["geometry_metrics"] = {
                 **dict(sig["geometry_metrics"]),
                 "rank": rk,
@@ -2166,16 +2125,18 @@ def generate_native_stage1_alignment_queue(
 
         # Physically separate noise/far-mismatch queue (`<task_id>_noise_top10.json`) per SOP v3.1 Step 1.3 #1
         k_noise = max(0, int(noise_sample_size))
-        if k_noise > 0 and len(dedup_idx) > k_take:
-            far_scored = sorted(scored_top, key=lambda t: float(t[0]), reverse=True)[:k_noise]
-            for rk_n, tup_n in enumerate(far_scored, start=1):
-                idx_n = tup_n[6]
-                sig_n = dict(raw_signals[idx_n])
-                sig_n["pair_role"] = f"[老策略远端杂单 #{rk_n}] 综合距={float(tup_n[0]):.3f}"
+        if k_noise > 0 and N_sig > k_take:
+            selected_indices = {row[6] for row in selected_top}
+            far_distances = np.min(d_final_ev, axis=1)
+            far_order = np.argsort(-far_distances, kind="stable")
+            far_rows = [row for row in far_order if row not in selected_indices][:k_noise]
+            for rk_n, row in enumerate(far_rows, start=1):
+                sig_n = dict(raw_signals[row])
+                sig_n["pair_role"] = f"[老策略远端杂单 #{rk_n}] 综合距={far_distances[row]:.3f}"
                 sig_n["geometry_metrics"] = {
                     **dict(sig_n["geometry_metrics"]),
                     "noise_rank": rk_n,
-                    "pre_distance": round(float(tup_n[0]), 5),
+                    "pre_distance": round(float(far_distances[row]), 5),
                 }
                 noise_sampled.append(sig_n)
 
@@ -2185,10 +2146,12 @@ def generate_native_stage1_alignment_queue(
             "n_pass_h_sign1_slope": n_native_total_pre_env,
             "n_pass_h_sign2_curv": n_native_total_pre_env,
             "n_pass_phase_envelope": N_sig,
-            "n_after_causal_non_overlap": len(dedup_idx),
-            "n_evaluated_for_traj": len(dedup_idx),
-            "n_top500_for_traj": len(dedup_idx),
+            "n_after_causal_non_overlap": len(confirmed),
+            "n_evaluated_for_traj": N_sig,
+            "n_top500_for_traj": N_sig,
             "n_top20_emitted": len(sampled),
+            "n_true_twins": len(scored_top),
+            "true_twin_d_final_cap": distance_cap,
             "n_noise_emitted_separate_file": len(noise_sampled),
             "cross_scale_mixed_in_main_pool": 0,
             "excluded_domestic_symbols": excluded_syms,
@@ -2199,7 +2162,6 @@ def generate_native_stage1_alignment_queue(
             "min_samples_for_learned_weights": int(MIN_SAMPLES_FOR_LEARNED_FEATURE_WEIGHTS),
             "multi_anchor_aggregation": "min_nearest_anchor_traj_dominant_pos_fsm_quota_rr",
             "quantile_ranking_mode": "strictly_causal_expanding_prefix",
-            "post_2024_anchors_visual_only_count": sum(1 for a in golden_anchors if bool(a.get("is_post_2024"))),
             "allowed_timeframes": list(eff_allowed_tfs) if eff_allowed_tfs is not None else "ALL",
             "nearest_anchor_distribution": nearest_anchor_dist,
         }
@@ -2234,7 +2196,11 @@ def generate_native_stage1_alignment_queue(
             "seed_phase_envelope": dict(seed_phase_envelope),
         }
 
+    visual_only_count = sum(bool(a.get("is_post_2024")) for a in golden_anchors)
+    funnel_meta["post_2024_anchors_visual_only_count"] = visual_only_count
     seed_anchor_meta = {
+        "golden_anchor_coordinates": _anchor_coordinates(golden_anchors),
+        "post_2024_anchors_visual_only_count": visual_only_count,
         "strategy_id": adapter.strategy_id,
         "strategy_source": adapter.source_kind,
         "symbol": ",".join(a["anchor_id"] for a in golden_anchors) if has_anchors else "CONSTITUTIONAL_ALL_15",
@@ -3089,10 +3055,12 @@ def run_native_double_knife_distillation(
     *,
     task_id: str,
     base_table: Any,
+    base_table_loader: Callable[[], Any] | None = None,
     approval_receipt: Mapping[str, Any] | Path | str | None,
     strategy_id_or_path: str | Path | None = None,
     signal_fn: SignalCallback | None = None,
     expected_session_hash: str | None = None,
+    review_queue: Mapping[str, Any] | Path | str | None = None,
     sub_series_map: Mapping[tuple[str, str], Any] | None = None,
     ledger_path: Path | str | None = None,
     fms: tuple[int, int, int] = (10, 20, 35),
@@ -3114,7 +3082,7 @@ def run_native_double_knife_distillation(
 
     # 1. MANDATORY STAGE 1 APPROVAL RECEIPT GATE
     verified_receipt = verify_stage2_approval_receipt(
-        approval_receipt,
+        approval_receipt, review_queue=review_queue, expected_channel="strategy_distill",
         expected_session_hash=expected_session_hash,
         expected_task_id=task_id,
     )
@@ -3122,14 +3090,28 @@ def run_native_double_knife_distillation(
 
     # 2. RESOLVE STRATEGY, MOUNTED FSMs & GOLDEN ANCHORS (`Anchor Must-Pass`)
     adapter = resolve_strategy_adapter(strategy_id_or_path, signal_fn=signal_fn, fms=fms)
+    reviewed_queue = verified_receipt.pop("review_queue")
+    reviewed_anchor = reviewed_queue["seed_anchor"]
+    visual_count = reviewed_anchor.get("post_2024_anchors_visual_only_count")
+    funnel = reviewed_queue.get("funnel")
+    if not isinstance(funnel, Mapping) or type(visual_count) is not int or funnel.get("post_2024_anchors_visual_only_count") != visual_count:
+        raise Stage2ApprovalRequiredError("Rescan the native queue to bind the visual anchor count.", reason="queue_mismatch")
+    if visual_count != 0:
+        raise LeakageGuardError("Post-2024 visual anchors cannot authorize Stage 2 distillation.")
+    if reviewed_anchor.get("fms") != list(fms) or reviewed_anchor.get("strategy_id") != adapter.strategy_id:
+        raise Stage2ApprovalRequiredError("Reviewed strategy or FMS differs from requested strategy.", reason="queue_mismatch")
     base_exit_key = _resolve_baseline_exit_key(adapter.exit_scheme)
-    mounted_fsms = list(
-        resolve_mounted_fsm_ids(
-            fsm_preset=fsm_preset,
-            mount_regimes=mount_regimes,
-            resolved_strategy_path=adapter.resolved_path,
-        )
-    )
+    if anchor_seeds and fsm_preset == "auto_positive" and mount_regimes is None:
+        if reviewed_anchor.get("fsm_mount_mode") != "auto_positive":
+            raise Stage2ApprovalRequiredError("FSM mount mode differs from review.", reason="queue_mismatch")
+        # Freeze the specific FSMs selected during the reviewed Stage 1 probe.
+        mounted_fsms = reviewed_anchor.get("mounted_fsms")
+    else:
+        mounted_fsms = list(resolve_mounted_fsm_ids(
+            fsm_preset=fsm_preset, mount_regimes=mount_regimes, resolved_strategy_path=adapter.resolved_path))
+    if (not isinstance(mounted_fsms, list) or mounted_fsms != reviewed_anchor.get("mounted_fsms")
+            or any(fid not in FSM_FEATURE_REGISTRY for fid in mounted_fsms)):
+        raise Stage2ApprovalRequiredError("Mounted FSMs differ from review.", reason="queue_mismatch")
     standby_fsms = [fid for fid in FSM_FEATURE_REGISTRY if fid not in mounted_fsms] if diagnose_all_fsms else []
     eval_fsm_ids = mounted_fsms + standby_fsms
 
@@ -3148,6 +3130,12 @@ def run_native_double_knife_distillation(
         else []
     )
 
+    if (reviewed_anchor.get("golden_anchor_ids") != [a["anchor_id"] for a in golden_anchors]
+            or reviewed_anchor.get("golden_anchor_coordinates") != _anchor_coordinates(golden_anchors)):
+        raise Stage2ApprovalRequiredError("Golden anchors differ from reviewed queue.", reason="queue_mismatch")
+
+    if base_table is None and base_table_loader is not None:
+        base_table = base_table_loader()
     valid_entries, excluded_syms, excluded_idx_cnt = _iter_validated_domestic_entries(
         base_table, allow_index_for_stage1=False
     )

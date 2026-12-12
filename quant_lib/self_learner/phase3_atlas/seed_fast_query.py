@@ -25,7 +25,8 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
+from functools import partial
 
 import numpy as np
 from scipy.stats import chi2
@@ -949,7 +950,7 @@ def render_fast_query_report_md(*args: Any, **kwargs: Any) -> str:
 DEFAULT_RESEARCH_QUEUES_DIR: Path = (
     Path(_REPO_ROOT) / "strategy-research-v2" / "MR-模型复盘" / "research_queues"
 )
-STAGE1_QUEUE_SCHEMA = "sop_v31_stage1_alignment_queue_v1"
+STAGE1_QUEUE_SCHEMA = "sop_stage1_confirmed_segments_v2"
 STAGE1_FORBIDDEN_PNL_KEYS: frozenset[str] = frozenset(
     {
         "net_r",
@@ -2001,23 +2002,11 @@ def compute_alignment_session_hash(
 ) -> str:
     """Compute deterministic SHA256 session hash binding Stage 1 queue to Stage 2 approval receipt."""
     canonical = {
-        "task_id": str(task_id),
-        "channel": str(channel),
-        "seed_anchor": {
-            "t_star": seed_anchor.get("t_star"),
-            "fms": list(seed_anchor.get("fms") or []),
-            "trajectory_window_bars": seed_anchor.get("trajectory_window_bars"),
-        },
-        "signals": [
-            {
-                "signal_id": str(s.get("signal_id", "")),
-                "symbol": str(s.get("symbol", "")),
-                "timeframe": str(s.get("timeframe", "")),
-                "signal_time": int(s.get("signal_time", 0)),
-                "direction": str(s.get("direction", "")),
-            }
-            for s in signals
-        ],
+        "schema": STAGE1_QUEUE_SCHEMA,
+        "task_id": task_id,
+        "channel": channel,
+        "seed_anchor": dict(seed_anchor),
+        "signals": list(signals),
     }
     blob = json.dumps(canonical, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
@@ -2027,6 +2016,8 @@ def verify_stage2_approval_receipt(
     receipt: Mapping[str, Any] | Path | str | None,
     *,
     expected_session_hash: str | None = None,
+    review_queue: Mapping[str, Any] | Path | str | None = None,
+    expected_channel: str | None = None,
     expected_task_id: str | None = None,
 ) -> dict[str, Any]:
     """Hard gate verifying ZPJ Stage 1 visual alignment approval receipt before Stage 2 PnL runs."""
@@ -2105,6 +2096,20 @@ def verify_stage2_approval_receipt(
             task_id=task_id or expected_task_id,
             expected_session_hash=expected_session_hash,
         )
+    if isinstance(review_queue, (str, Path)) and Path(review_queue).is_file():
+        review_queue = json.loads(Path(review_queue).read_text(encoding="utf-8"))
+    if not isinstance(review_queue, Mapping) or review_queue.get("schema") != STAGE1_QUEUE_SCHEMA:
+        raise Stage2ApprovalRequiredError("Stage 2 requires a rescanned current-version review queue.",
+                                         reason="stale_or_missing_queue")
+    channel = review_queue.get("channel")
+    if (task_id != review_queue.get("task_id") or channel not in ("sample_atlas", "strategy_distill")
+            or (expected_channel and channel != expected_channel)
+            or review_queue.get("scan_status") == "NATIVE_NOISE_CONTRAST"):
+        raise Stage2ApprovalRequiredError("Review queue task or channel mismatch.", reason="queue_mismatch")
+    digest = compute_alignment_session_hash(task_id=task_id, channel=channel,
+                                            seed_anchor=review_queue["seed_anchor"], signals=review_queue["signals"])
+    if digest != rec_hash or digest != review_queue.get("alignment_session_hash"):
+        raise Stage2ApprovalRequiredError("Approval does not match reviewed queue contents.", reason="session_hash_mismatch")
     if expected_session_hash is not None and rec_hash != str(expected_session_hash).strip():
         raise Stage2ApprovalRequiredError(
             f"Stage 2 blocked: alignment_session_hash mismatch (got {rec_hash[:12]}, expected {str(expected_session_hash)[:12]}).",
@@ -2129,6 +2134,7 @@ def verify_stage2_approval_receipt(
             norm_labels[str(sid)] = normalize_stage1_signal_label(lbl)
 
     return {
+        "review_queue": review_queue,
         "task_id": task_id or str(expected_task_id or ""),
         "alignment_session_hash": rec_hash,
         "approved_for_stage2": True,
@@ -2214,7 +2220,7 @@ def render_stage1_alignment_report_md(res: Mapping[str, Any]) -> str:
         f"    - 扫描源：{anchor.get('scan_source', '2023-2024 预聚合纯 K 线底表')} | 会话校验哈希：{str(res.get('alignment_session_hash', ''))[:16]}",
         "",
         "[2] 召回漏斗与几何吻合度（<= 2024-12-31）：",
-        f"    - 状态：{res.get('scan_status')} | 同尺标扫描 {funnel.get('n_same_fms_scanned', 0)} -> 过相位包络 {funnel.get('n_pass_phase_envelope', funnel.get('n_same_fms_scanned', 0))} -> 因果去重 {funnel.get('n_after_causal_non_overlap', 0)} -> 全量84D轨迹评估 {funnel.get('n_evaluated_for_traj', funnel.get('n_after_causal_non_overlap', 0))} -> 输出 {funnel.get('n_top20_emitted', len(res.get('signals') or []))}",
+        f"    - 状态：{res.get('scan_status')} | 同尺标扫描 {funnel.get('n_same_fms_scanned', 0)} -> 过相位包络 {funnel.get('n_pass_phase_envelope', funnel.get('n_same_fms_scanned', 0))} -> 全量84D轨迹评估 {funnel.get('n_evaluated_for_traj', 0)} -> 已确认段代表 {funnel.get('n_after_causal_non_overlap', 0)} -> 输出 {funnel.get('n_top20_emitted', len(res.get('signals') or []))}",
         f"    - 种子 vs Top-10 几何均值核对：{json.dumps(geom, ensure_ascii=False)}",
     ]
     near_dist = res.get("nearest_anchor_distribution") or funnel.get("nearest_anchor_distribution")
@@ -3136,6 +3142,7 @@ def run_stage1_align(
     top_out_k: int = 20,
     elastic_top_k: int = 150,
     non_overlap_bars: int = 12,
+    wave_mode: str = "natural",
     include_cross_scale_appendix: bool = False,
     scan_both_directions: bool = True,
     allowed_timeframes: Sequence[str] | None = None,
@@ -3392,6 +3399,7 @@ def run_stage1_align(
         top_out_k=top_out_k,
         elastic_top_k=elastic_top_k,
         non_overlap_bars=non_overlap_bars,
+        wave_mode=wave_mode,
         include_cross_scale_appendix=include_cross_scale_appendix,
         scan_both_directions=scan_both_directions,
         allowed_timeframes=eff_allowed_tfs,
@@ -3434,6 +3442,9 @@ def run_stage1_align(
             "signal_time": int(tw.t_star),
             "anchor_t_star": int(tw.t_star),
             "anchor_t_star_close": int(tw.t_star_close),
+            "representative_confirmed_at": tw.representative_confirmed_at,
+            "wave_first_eligible_ts": tw.wave_first_eligible_ts,
+            "wave_span_bars": tw.wave_span_bars,
             "bar_idx": int(tw.bar_idx),
             "highlight_window_start_ts": int(tw.highlight_start_ts),
             "highlight_window_end_ts": int(tw.highlight_end_ts),
@@ -3443,7 +3454,7 @@ def run_stage1_align(
             "source_kind": str(tw.source_kind),
             "nearest_anchor_id": near_aid,
             "pair_role": (
-                f"{tag_prefix}#{int(tw.rank)} 近邻({near_aid}) | 综合距={float(tw.d_final):.3f} | "
+                f"{tag_prefix}#{int(tw.rank)} 近邻({near_aid}) | 波段 {tw.wave_span_bars} 棒 | 综合距={float(tw.d_final):.3f} | "
                 f"轨迹={float(tw.d_traj):.3f} | 广角={float(tw.d_wide_quantile):.3f} | FSM={d_fsm_val:.3f}"
             ),
             "highlight_mas": {"micro": sorted({3, 5, 10, 20, 35, 50, 60, *fms_list})},
@@ -3592,19 +3603,35 @@ def _evaluate_dissection_panels(
             eligible_entries_by_mkt_sym_tf.setdefault(("domestic", norm_s, str(ent.timeframe)), []).append(ent)
 
     for c_list in domestic_contracts_by_sym_tf.values():
-        c_list.sort(key=lambda e: int(e.cache.open_ts[0]) if e.cache.n > 0 else 0)
+        # Cached legacy entries lack dominance dates but end at each roll.
+        c_list.sort(key=lambda e: (int(e.cache.close_ts[-1]), int(e.cache.open_ts[0]), e.contract_id)
+                    if e.cache.n else (0, 0, e.contract_id))
 
     def _bridge_domestic_index_to_real_contract(
         norm_sym: str,
         tf_str: str,
         sig_ts: int,
+        confirmation: int | None,
     ) -> tuple[Any, int] | None:
         """Bridge a Stage 1 `futures_index` twin timestamp onto the active real `futures_contracts` entry."""
         if sig_ts <= 0:
             return None
         cands = domestic_contracts_by_sym_tf.get((norm_sym, tf_str)) or []
         best_match: tuple[int, Any, int] | None = None
+        decision_ts = confirmation or sig_ts
         for cand_ent in cands:
+            if cand_ent.dominant_start_ts is not None and decision_ts < cand_ent.dominant_start_ts:
+                continue
+            if cand_ent.dominant_end_excl is not None and decision_ts >= cand_ent.dominant_end_excl:
+                continue
+            if confirmation:
+                closes = cand_ent.cache.close_ts
+                idx = int(np.searchsorted(closes, confirmation))
+                if not len(closes) or confirmation < closes[0] or confirmation > closes[-1]:
+                    continue
+                if idx + 1 >= len(closes) or closes[idx] != confirmation:
+                    return None
+                return cand_ent, idx
             ots = cand_ent.cache.open_ts
             if cand_ent.cache.n < 2:
                 continue
@@ -3649,6 +3676,8 @@ def _evaluate_dissection_panels(
         sgn = int(tw.sgn if hasattr(tw, "sgn") else (1 if str(tw.get("direction", "long")) == "long" else -1))
         is_mt4 = (market.lower() == "mt4") or (src_kind.lower() == "mt4") or cid.lower().startswith("mt4:")
 
+        confirmation = (tw.get("representative_confirmed_at") if isinstance(tw, Mapping)
+                        else getattr(tw, "representative_confirmed_at", None))
         # Constitutional Iron Rule 11 + All_15 lock: domestic Stage 2 PnL MUST use real main contracts in All_15 (0 au/ag).
         # If Stage 1 emitted a `futures_index` twin, bridge it by timestamp onto the real main contract in `base_table`.
         ent = None
@@ -3663,7 +3692,7 @@ def _evaluate_dissection_panels(
                 or cid.startswith("tianqin:KQ.i@")
             )
             if is_idx_twin:
-                bridged = _bridge_domestic_index_to_real_contract(norm_sym_tw, tf, sig_ts)
+                bridged = _bridge_domestic_index_to_real_contract(norm_sym_tw, tf, sig_ts, confirmation)
                 if bridged is None:
                     excluded_index_count += 1
                     continue
@@ -3685,6 +3714,11 @@ def _evaluate_dissection_panels(
             k5 = (market, src_kind, sym, cid, tf)
             ent = entry_lookup.get(k5) or entry_by_cid_tf.get((cid, tf)) or entry_fallback.get((sym, tf))
 
+        if ent is not None and confirmation:
+            # A reviewed segment winner is observable only at the confirming close.
+            bar_idx = int(np.searchsorted(ent.cache.close_ts, confirmation))
+            if bar_idx >= ent.cache.n or ent.cache.close_ts[bar_idx] != confirmation:
+                continue
         if ent is None or bar_idx < 0 or bar_idx + 1 >= ent.cache.n:
             continue
         k5_eff = (str(ent.market), str(ent.source_kind), str(ent.symbol), str(ent.contract_id), str(ent.timeframe))
@@ -4167,6 +4201,7 @@ def run_stage2_dissect(
     twins: Sequence[Any],
     locked_fms: tuple[int, int, int] = (10, 20, 35),
     expected_session_hash: str | None = None,
+    review_queue: Mapping[str, Any] | Path | str | None = None,
     role: str = "positive_entry",
     sub_series_map: Mapping[tuple[str, str], Any] | None = None,
     ledger_path: Path | str | None = None,
@@ -4178,10 +4213,14 @@ def run_stage2_dissect(
     """SOP v3.1 Entry 2: Approval-Gated Stage 2 4-Dimensional Strategy Dissection."""
     # PHYSICAL HARD GATE: verify ZPJ Stage 1 approval receipt FIRST before any PnL calculation!
     verified_receipt = verify_stage2_approval_receipt(
-        approval_receipt,
+        approval_receipt, review_queue=review_queue, expected_channel="sample_atlas",
         expected_session_hash=expected_session_hash,
         expected_task_id=task_id,
     )
+    queue = verified_receipt.pop("review_queue")
+    if list(twins) != queue["signals"] or (seed_anchor is not None and seed_anchor != queue["seed_anchor"]):
+        raise Stage2ApprovalRequiredError("Stage 2 inputs differ from reviewed queue.", reason="queue_mismatch")
+    seed_anchor = queue["seed_anchor"]
     # P-09 HARD LOCK: Block >= 2025-01-01 seed anchors from entering Stage 2 PnL dissection!
     if isinstance(seed_anchor, Mapping):
         t_seed_raw = (
@@ -4340,8 +4379,10 @@ def run_distill_strategy(
     strategy_id_or_path: str | Path | None = None,
     signal_fn: Any = None,
     base_table: Any = None,
+    base_table_loader: Callable[[], Any] | None = None,
     approval_receipt: Mapping[str, Any] | Path | str | None = None,
     expected_session_hash: str | None = None,
+    review_queue: Mapping[str, Any] | Path | str | None = None,
     queues_dir: Path | str | None = None,
     ledger_path: Path | str | None = None,
     sub_series_map: Mapping[tuple[str, str], Any] | None = None,
@@ -4400,11 +4441,13 @@ def run_distill_strategy(
         )
     if st_norm == "stage2":
         return run_native_double_knife_distillation(
+            base_table_loader=base_table_loader,
             task_id=task_id,
             strategy_id_or_path=strategy_id_or_path,
             signal_fn=signal_fn,
             base_table=base_table,
             approval_receipt=approval_receipt,
+            review_queue=review_queue,
             expected_session_hash=expected_session_hash,
             sub_series_map=sub_series_map,
             ledger_path=ledger_path,
@@ -4430,6 +4473,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     # SOP v3.2 Entry 1: stage1-align (supports multi-sample, FSM mounting, G1~G3 pre-flight, same-tier TF)
     p1 = sub.add_parser("stage1-align", help="SOP v3.2 Stage 1 Zero-PnL visual alignment & Workbench queue writer")
+    p1.add_argument("--non-overlap-bars", type=int, default=12,
+                    help="1 confirms each strict close. In fixed_window mode this sets the window width.")
+    p1.add_argument("--wave-mode", choices=("natural", "fixed_window"), default="natural")
     p1.add_argument("--task-id", type=str, required=True)
     p1.add_argument(
         "--sample-json",
@@ -4487,6 +4533,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p3.add_argument("--enable-scratch-v61", action="store_true", default=True, help="Enable v6.1 sub-bar locked Scratch + 50% split + CUSUM L3 arm")
     p3.add_argument("--verify-9y", action="store_true", help="Force full_9y (2016-2024) base table for 2016-2022 independent blind verification")
     p3.add_argument("--approval-receipt", type=str, default=None)
+    p3.add_argument("--queue-json", help="Current reviewed Stage 1 alignment queue for Stage 2")
     p3.add_argument("--expected-session-hash", type=str, default=None)
     p3.add_argument("--window", "--window-mode", dest="window_mode", type=str, default="dev_2y", choices=("dev_2y", "full_9y"))
     p3.add_argument("--domestic-archive", type=str, default="market-data/tq-pro-archive")
@@ -4703,6 +4750,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 task_id=args.task_id,
                 samples=sample_tokens,
                 base_table=base_table,
+                non_overlap_bars=args.non_overlap_bars,
+                wave_mode=args.wave_mode,
                 fms=fms_t,
                 fms_explicit=fms_explicit_cli,
                 force_fms=bool(args.force_fms),
@@ -4735,6 +4784,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             # Verify receipt BEFORE loading heavy bar tables!
             verify_stage2_approval_receipt(
                 args.approval_receipt,
+                review_queue=qdoc,
+                expected_channel="sample_atlas",
                 expected_session_hash=qdoc.get("alignment_session_hash"),
                 expected_task_id=args.task_id,
             )
@@ -4754,6 +4805,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 base_table=base_table,
                 twins=qdoc.get("signals") or [],
                 locked_fms=(int(fms_list[0]), int(fms_list[1]), int(fms_list[2])),
+                review_queue=qdoc,
                 expected_session_hash=qdoc.get("alignment_session_hash"),
                 role=args.role,
                 ledger_path=args.ledger_path,
@@ -4780,6 +4832,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if st_norm == "stage2":
                 verify_stage2_approval_receipt(
                     args.approval_receipt,
+                    review_queue=args.queue_json, expected_channel="strategy_distill",
                     expected_session_hash=args.expected_session_hash,
                     expected_task_id=args.task_id,
                 )
@@ -4846,7 +4899,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     all_fsms_probe_precomputed=(probe_rows_pf, probe_mat_pf),
                 )
 
-            base_table = build_or_load_compact_bar_base_table(
+            load_base_table = partial(build_or_load_compact_bar_base_table,
                 domestic_archive=args.domestic_archive,
                 mt4_sqlite=args.mt4_sqlite,
                 cache_dir=args.cache_dir,
@@ -4860,8 +4913,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 task_id=args.task_id,
                 stage=st_norm,
                 strategy_id_or_path=args.strategy,
-                base_table=base_table,
+                base_table=load_base_table() if st_norm == "stage1" else None,
+                base_table_loader=load_base_table if st_norm == "stage2" else None,
                 approval_receipt=args.approval_receipt,
+                review_queue=args.queue_json,
                 expected_session_hash=args.expected_session_hash,
                 queues_dir=args.queues_dir,
                 ledger_path=args.ledger_path,
@@ -4940,6 +4995,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (ScaleMismatchError, SeedSelfRecallError, FsmZeroActivationError, StrategyPoolCoverageError) as exc:
         print(f"[{exc.__class__.__name__.upper()} exit_code=2] {exc}", file=sys.stderr, flush=True)
         return int(getattr(exc, "exit_code", 2))
+    except LeakageGuardError as exc:
+        print(f"[LEAKAGE_GUARD exit_code=3] {exc}", file=sys.stderr, flush=True)
+        return 3
     except Stage2ApprovalRequiredError as exc:
         print(f"[STAGE2_APPROVAL_REQUIRED exit_code=3] {exc}", file=sys.stderr, flush=True)
         return int(getattr(exc, "exit_code", 3))
