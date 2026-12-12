@@ -21,17 +21,17 @@
     "60m"
   ],
   "all_timeframes_flag": false,
-  "fsm_mount_mode": "auto_positive",
+  "fsm_mount_mode": "explicit",
   "mounted_fsms": [
-    "macro_trend_bg",
-    "ma_puff_shrink",
     "box_ma_comp",
-    "ma2035_orbit_v2"
+    "seq_arc_cascade_v2",
+    "trend_youth_vigor",
+    "window_queue_pinch_v2"
   ],
-  "mounted_fsm_positive_rate": 0.875,
+  "mounted_fsm_positive_rate": 0.25,
   "mounted_fsm_max_single_positive_rate": 1.0,
-  "mounted_fsm_negative_rate": 0.0,
-  "mounted_fsm_nonzero_rate": 0.875,
+  "mounted_fsm_negative_rate": 0.25,
+  "mounted_fsm_nonzero_rate": 0.5,
   "recommended_fsms": [
     "macro_trend_bg",
     "ma_puff_shrink",
@@ -79,21 +79,21 @@
       "n_seeds_checked": 2,
       "n_passed": 2,
       "failed_seeds": [],
-      "max_consensus_self_d_final": 0.0375
+      "max_consensus_self_d_final": 0.0
     },
     "G3_fsm_activation": {
       "status": "PASS",
-      "fsm_mount_mode": "auto_positive",
+      "fsm_mount_mode": "explicit",
       "mounted_fsms": [
-        "macro_trend_bg",
-        "ma_puff_shrink",
         "box_ma_comp",
-        "ma2035_orbit_v2"
+        "seq_arc_cascade_v2",
+        "trend_youth_vigor",
+        "window_queue_pinch_v2"
       ],
-      "mounted_positive_rate": 0.875,
+      "mounted_positive_rate": 0.25,
       "mounted_max_single_positive_rate": 1.0,
-      "mounted_negative_rate": 0.0,
-      "mounted_nonzero_rate": 0.875,
+      "mounted_negative_rate": 0.25,
+      "mounted_nonzero_rate": 0.5,
       "min_required_positive_rate": 0.25,
       "min_required_single_positive_rate": 0.5,
       "allow_zero_fsm": false,
@@ -181,10 +181,10 @@
       },
       "self_recall_d_final": 0.0,
       "mounted_fsm_values": {
-        "macro_trend_bg": 1.0,
-        "ma_puff_shrink": 1.0,
         "box_ma_comp": 1.0,
-        "ma2035_orbit_v2": 1.0
+        "seq_arc_cascade_v2": 0.0,
+        "trend_youth_vigor": -1.0,
+        "window_queue_pinch_v2": 0.0
       },
       "self_recall_d_final_consensus": 0.0
     },
@@ -233,12 +233,12 @@
       },
       "self_recall_d_final": 0.0,
       "mounted_fsm_values": {
-        "macro_trend_bg": 1.0,
-        "ma_puff_shrink": 1.0,
         "box_ma_comp": 1.0,
-        "ma2035_orbit_v2": 0.0
+        "seq_arc_cascade_v2": 0.0,
+        "trend_youth_vigor": -1.0,
+        "window_queue_pinch_v2": 0.0
       },
-      "self_recall_d_final_consensus": 0.0375
+      "self_recall_d_final_consensus": 0.0
     }
   ],
   "all_fsms_probe": [
@@ -261,7 +261,7 @@
         "S-GOLD-01": -1.0,
         "S-GOLD-02": -1.0
       },
-      "auto_selected": false
+      "auto_selected": true
     },
     {
       "fsm_id": "seq_arc_cascade_v2",
@@ -282,7 +282,7 @@
         "S-GOLD-01": 0.0,
         "S-GOLD-02": 0.0
       },
-      "auto_selected": false
+      "auto_selected": true
     },
     {
       "fsm_id": "ma2035_orbit_v2",
@@ -303,7 +303,7 @@
         "S-GOLD-01": 1.0,
         "S-GOLD-02": 0.0
       },
-      "auto_selected": true
+      "auto_selected": false
     },
     {
       "fsm_id": "macro_trend_bg",
@@ -324,7 +324,7 @@
         "S-GOLD-01": 1.0,
         "S-GOLD-02": 1.0
       },
-      "auto_selected": true
+      "auto_selected": false
     },
     {
       "fsm_id": "window_queue_pinch_v2",
@@ -345,7 +345,7 @@
         "S-GOLD-01": 0.0,
         "S-GOLD-02": 0.0
       },
-      "auto_selected": false
+      "auto_selected": true
     },
     {
       "fsm_id": "ma_puff_shrink",
@@ -366,7 +366,7 @@
         "S-GOLD-01": 1.0,
         "S-GOLD-02": 1.0
       },
-      "auto_selected": true
+      "auto_selected": false
     },
     {
       "fsm_id": "single_ma_s",
@@ -496,5 +496,5 @@
     }
   ],
   "zero_pnl_verified": true,
-  "terminal_summary_md": "=== 《种子广角三层与状态机体检卡》 (distill_strategy | task=ut_v21_09_gold) ===\n- 尺标锁定：--fms 10-20-35 (explicit=True) | 双尺度张量 84D(7x12) 远端 W=84 棒 / 近端 W_near=24 棒 | 扫描周期档：15m,30m,60m\n- 挂载状态机（mode=auto_positive）：['macro_trend_bg', 'ma_puff_shrink', 'box_ma_comp', 'ma2035_orbit_v2'] | 正向激活率(>0)：87.5% (单机最高 100.0% | 负向触发率 0.0%)\n- 四锁状态：G1=PASS | G2=PASS | G3=PASS | G4=EXEMPTED_LOW_COVERAGE_WARNING\n\n[1] 黄金种子 7 通道 K-MA 双尺度特征与手绘跨度核对（100% 因果 <= t*，零盈亏）：\n| 种子ID | 品种周期 | 方向 | 手绘核心MA | 手绘跨度/W | t* K距快/中 | 回调K探快/中深 | 影线距慢垫 | 近端最大TR | 快线速(起/谷/现) | 快中距(起/谷/现) | 中慢廊(起/峰/现) | 慢线脊梁速(起/中/现/均) | 自召回距 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| S-GOLD-01 | SHFE.sp 30m | long | 无手绘MA | -/84 | +0.35/-0.01 | -0.64/-0.72 | -0.87 | 1.76 | +0.47/-0.39/-0.12 | +0.50/-0.41/-0.35 | -0.06/+1.32/+0.09 | +0.16/+0.44/+0.37/+0.49 | 0.000000 |\n| S-GOLD-02 | CZCE.OI 30m | short | 无手绘MA | -/84 | -0.72/-1.18 | -0.83/-0.86 | -1.19 | 2.20 | +0.37/-0.38/-0.32 | +0.12/-0.45/-0.45 | -0.31/+1.23/+0.31 | +0.05/+0.26/+0.43/+0.46 | 0.000000 |\n\n[1.5] 黄金样本簇相位包络锁：未启用（当前锚点数 M=2 < 3，仅按距离排序）。\n\n[2] 全量冻结状态机（FSM_01~FSM_12）在黄金种子 t* 处正向/负向激活体检：\n| 状态机ID | 编号 | 中文名 | 正向激活(>0) | 负向触发(<0) | 均值 | 推荐(>=50%) | 已挂载 | 逐种子取值 |\n|---|---|---|---|---|---|---|---|---|\n| trend_youth_vigor | FSM_01 | 趋势青春活力与鱼尾状态 | 0/2 (0%) | 2/2 (100%) | -1.00 | - | - | S-GOLD-01:-1.0, S-GOLD-02:-1.0 |\n| seq_arc_cascade_v2 | FSM_02 | 多级圆弧拱顶接力状态(v2) | 0/2 (0%) | 0/2 (0%) | +0.00 | - | - | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| ma2035_orbit_v2 | FSM_03 | 20-35双轨平行巡航状态(v2) | 1/2 (50%) | 0/2 (0%) | +0.50 | YES | MOUNT | S-GOLD-01:+1.0, S-GOLD-02:+0.0 |\n| macro_trend_bg | FSM_04 | 50-60细轨大背景托底状态 | 2/2 (100%) | 0/2 (0%) | +1.00 | YES | MOUNT | S-GOLD-01:+1.0, S-GOLD-02:+1.0 |\n| window_queue_pinch_v2 | FSM_05 | 外层队列退窗枯竭护栏(v2) | 0/2 (0%) | 0/2 (0%) | +0.00 | - | - | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| ma_puff_shrink | FSM_06 | 呼吸囊张口与干净缩口状态 | 2/2 (100%) | 0/2 (0%) | +1.00 | YES | MOUNT | S-GOLD-01:+1.0, S-GOLD-02:+1.0 |\n| single_ma_s | FSM_07 | 单均线S弯减速再拐状态 | 0/2 (0%) | 0/2 (0%) | +0.00 | - | - | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| kline_good_k | FSM_08 | 顺势实体好K原语状态 | 1/2 (50%) | 1/2 (50%) | +0.00 | YES | - | S-GOLD-01:+1.0, S-GOLD-02:-1.0 |\n| box_ma_comp | FSM_09 | 箱体均线压缩与破箱状态 | 2/2 (100%) | 0/2 (0%) | +1.00 | YES | MOUNT | S-GOLD-01:+1.0, S-GOLD-02:+1.0 |\n| climax_orbit_v2 | FSM_10 | 贴轨稳态与离轨高潮状态(v2) | 0/2 (0%) | 0/2 (0%) | +0.00 | - | - | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| turtle_soup_v4 | FSM_11 | 海龟汤勺子锚点扫损护栏(v4) | 0/2 (0%) | 0/2 (0%) | +0.00 | - | - | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| slow_ma_spine | FSM_12 | 慢线脊梁顺势直线或推进圆弧原语 | 1/2 (50%) | 0/2 (0%) | +0.50 | YES | - | S-GOLD-01:+1.0, S-GOLD-02:+0.0 |\n- 正向高激活冻结状态机建议清单（pos_rate>=50%）：['macro_trend_bg', 'ma_puff_shrink', 'box_ma_comp', 'ma2035_orbit_v2', 'slow_ma_spine', 'kline_good_k']\n- G4 老策略种子覆盖率：<lambda> 命中 0/2 (0.0%) | 状态=EXEMPTED_LOW_COVERAGE_WARNING\n  [G4 豁免告警] 老策略 <lambda> 仅在 0/2 个黄金样本(±3棒)处触发，其候选池天然缺失该图形！请先跑 stage1-align 全市场裸扫完成眼机对齐；若确需在残缺老策略池内强找近似单，请显式加 --allow-low-seed-coverage\n"
+  "terminal_summary_md": "=== 《种子广角三层与状态机体检卡》 (distill_strategy | task=ut_v21_09_gold) ===\n- 尺标锁定：--fms 10-20-35 (explicit=True) | 双尺度张量 84D(7x12) 远端 W=84 棒 / 近端 W_near=24 棒 | 扫描周期档：15m,30m,60m\n- 挂载状态机（mode=explicit）：['box_ma_comp', 'seq_arc_cascade_v2', 'trend_youth_vigor', 'window_queue_pinch_v2'] | 正向激活率(>0)：25.0% (单机最高 100.0% | 负向触发率 25.0%)\n- 四锁状态：G1=PASS | G2=PASS | G3=PASS | G4=EXEMPTED_LOW_COVERAGE_WARNING\n\n[1] 黄金种子 7 通道 K-MA 双尺度特征与手绘跨度核对（100% 因果 <= t*，零盈亏）：\n| 种子ID | 品种周期 | 方向 | 手绘核心MA | 手绘跨度/W | t* K距快/中 | 回调K探快/中深 | 影线距慢垫 | 近端最大TR | 快线速(起/谷/现) | 快中距(起/谷/现) | 中慢廊(起/峰/现) | 慢线脊梁速(起/中/现/均) | 自召回距 |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n| S-GOLD-01 | SHFE.sp 30m | long | 无手绘MA | -/84 | +0.35/-0.01 | -0.64/-0.72 | -0.87 | 1.76 | +0.47/-0.39/-0.12 | +0.50/-0.41/-0.35 | -0.06/+1.32/+0.09 | +0.16/+0.44/+0.37/+0.49 | 0.000000 |\n| S-GOLD-02 | CZCE.OI 30m | short | 无手绘MA | -/84 | -0.72/-1.18 | -0.83/-0.86 | -1.19 | 2.20 | +0.37/-0.38/-0.32 | +0.12/-0.45/-0.45 | -0.31/+1.23/+0.31 | +0.05/+0.26/+0.43/+0.46 | 0.000000 |\n\n[1.5] 黄金样本簇相位包络锁：未启用（当前锚点数 M=2 < 3，仅按距离排序）。\n\n[2] 全量冻结状态机（FSM_01~FSM_12）在黄金种子 t* 处正向/负向激活体检：\n| 状态机ID | 编号 | 中文名 | 正向激活(>0) | 负向触发(<0) | 均值 | 推荐(>=50%) | 已挂载 | 逐种子取值 |\n|---|---|---|---|---|---|---|---|---|\n| trend_youth_vigor | FSM_01 | 趋势青春活力与鱼尾状态 | 0/2 (0%) | 2/2 (100%) | -1.00 | - | MOUNT | S-GOLD-01:-1.0, S-GOLD-02:-1.0 |\n| seq_arc_cascade_v2 | FSM_02 | 多级圆弧拱顶接力状态(v2) | 0/2 (0%) | 0/2 (0%) | +0.00 | - | MOUNT | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| ma2035_orbit_v2 | FSM_03 | 20-35双轨平行巡航状态(v2) | 1/2 (50%) | 0/2 (0%) | +0.50 | YES | - | S-GOLD-01:+1.0, S-GOLD-02:+0.0 |\n| macro_trend_bg | FSM_04 | 50-60细轨大背景托底状态 | 2/2 (100%) | 0/2 (0%) | +1.00 | YES | - | S-GOLD-01:+1.0, S-GOLD-02:+1.0 |\n| window_queue_pinch_v2 | FSM_05 | 外层队列退窗枯竭护栏(v2) | 0/2 (0%) | 0/2 (0%) | +0.00 | - | MOUNT | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| ma_puff_shrink | FSM_06 | 呼吸囊张口与干净缩口状态 | 2/2 (100%) | 0/2 (0%) | +1.00 | YES | - | S-GOLD-01:+1.0, S-GOLD-02:+1.0 |\n| single_ma_s | FSM_07 | 单均线S弯减速再拐状态 | 0/2 (0%) | 0/2 (0%) | +0.00 | - | - | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| kline_good_k | FSM_08 | 顺势实体好K原语状态 | 1/2 (50%) | 1/2 (50%) | +0.00 | YES | - | S-GOLD-01:+1.0, S-GOLD-02:-1.0 |\n| box_ma_comp | FSM_09 | 箱体均线压缩与破箱状态 | 2/2 (100%) | 0/2 (0%) | +1.00 | YES | MOUNT | S-GOLD-01:+1.0, S-GOLD-02:+1.0 |\n| climax_orbit_v2 | FSM_10 | 贴轨稳态与离轨高潮状态(v2) | 0/2 (0%) | 0/2 (0%) | +0.00 | - | - | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| turtle_soup_v4 | FSM_11 | 海龟汤勺子锚点扫损护栏(v4) | 0/2 (0%) | 0/2 (0%) | +0.00 | - | - | S-GOLD-01:+0.0, S-GOLD-02:+0.0 |\n| slow_ma_spine | FSM_12 | 慢线脊梁顺势直线或推进圆弧原语 | 1/2 (50%) | 0/2 (0%) | +0.50 | YES | - | S-GOLD-01:+1.0, S-GOLD-02:+0.0 |\n- 正向高激活冻结状态机建议清单（pos_rate>=50%）：['macro_trend_bg', 'ma_puff_shrink', 'box_ma_comp', 'ma2035_orbit_v2', 'slow_ma_spine', 'kline_good_k']\n- G4 老策略种子覆盖率：<lambda> 命中 0/2 (0.0%) | 状态=EXEMPTED_LOW_COVERAGE_WARNING\n  [G4 豁免告警] 老策略 <lambda> 仅在 0/2 个黄金样本(±3棒)处触发，其候选池天然缺失该图形！请先跑 stage1-align 全市场裸扫完成眼机对齐；若确需在残缺老策略池内强找近似单，请显式加 --allow-low-seed-coverage\n"
 }

@@ -2,8 +2,8 @@
   "schema": "continuous-sample-index/v1",
   "strategy_id": "STR-V2-0015",
   "storage_epoch": "4d1d3876dcd54f0d932836b63c7fbd12",
-  "refreshed_at": "2026-12-03T11:43:29.417415Z",
-  "sample_count": 58,
+  "refreshed_at": "2026-12-11T17:48:50.261626Z",
+  "sample_count": 59,
   "samples": [
     {
       "id": "S-0001",
@@ -3236,6 +3236,64 @@
       "linked_samples": [],
       "pullback_end_points": [],
       "entry_candle_boxes": 1,
+      "exit_candle_boxes": 0
+    },
+    {
+      "id": "S-0855",
+      "revision": 1,
+      "purpose": "evolution",
+      "contract_id": "mt4:OILUSD",
+      "timeframe": "15m",
+      "dataset_id": "mt4:OILUSD:15m:a0cf42560ad4d1ff6387",
+      "sample_path": "系统记录/samples/S-0855.json",
+      "ma_attention": [
+        {
+          "id": "ma-segment-2e849666-f8f6-45ab-9fe3-c53884942641",
+          "period": 35,
+          "start_time": 1796904900,
+          "end_time": 1796996700,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-22c1f645-a8c9-488f-a3f2-7623a7d9f050",
+          "period": 20,
+          "start_time": 1796908500,
+          "end_time": 1796994000,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-8d30abdc-19f1-4a72-a7aa-a7358678f1e9",
+          "period": 50,
+          "start_time": 1796920200,
+          "end_time": 1796996700,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-d31e3bd8-84e4-4364-a051-5d390fd665e1",
+          "period": 60,
+          "start_time": 1796933700,
+          "end_time": 1796997600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-2633eedd-760a-44c1-b198-18e4ec236b1f",
+          "period": 120,
+          "start_time": 1796909400,
+          "end_time": 1796997600,
+          "semantic_role": "evolution_trend_ma"
+        },
+        {
+          "id": "ma-segment-70965c57-b64e-457b-9440-f3eefefd06d0",
+          "period": 168,
+          "start_time": 1796902200,
+          "end_time": 1796997600,
+          "semantic_role": "evolution_trend_ma"
+        }
+      ],
+      "event_group": "STR-V2-0015/S-0855",
+      "linked_samples": [],
+      "pullback_end_points": [],
+      "entry_candle_boxes": 0,
       "exit_candle_boxes": 0
     }
   ]
