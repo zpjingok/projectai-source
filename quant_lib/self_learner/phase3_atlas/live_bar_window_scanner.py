@@ -25,7 +25,7 @@ import json
 import sqlite3
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, NamedTuple, Sequence
 
 import numpy as np
 import pandas as pd
@@ -765,6 +765,8 @@ class TwinCandidateStage1:
     d_fsm: float = 0.0
     representative_confirmed_at: int = 0
     nearest_anchor_id: str = ""
+    wave_first_eligible_ts: int = 0
+    wave_span_bars: int = 1
 
     @property
     def trajectory_32(self) -> np.ndarray:
@@ -787,6 +789,8 @@ class TwinCandidateStage1:
             "t_star": int(self.t_star),
             "t_star_close": int(self.t_star_close),
             "representative_confirmed_at": self.representative_confirmed_at,
+            "wave_first_eligible_ts": self.wave_first_eligible_ts,
+            "wave_span_bars": self.wave_span_bars,
             "window_bars": int(self.window_bars),
             "highlight_start_ts": int(self.highlight_start_ts),
             "highlight_end_ts": int(self.highlight_end_ts),
@@ -1082,43 +1086,72 @@ def _mounted_anchor_fsm(
     ])
 
 
-def _confirmed_representatives(entries, eligible_rows, width):
-    """Each eligible row supplies (index, entry index, close, direction, final, trajectory).
-    A segment starts at its first eligible close and ends on its width-th observed close.
-    Return the winner and its confirmation time only for completed segments.
-    """
+WAVE_HYSTERESIS_MARGIN = 0.03
+
+
+class WaveConfirmation(NamedTuple):
+    confirmed_at: int
+    wave_first_eligible_ts: int
+    wave_span_bars: int
+
+
+def _confirmed_representatives(entries, eligible_rows, width, *, grace_rows=(),
+                               max_wave_bars=36, wave_mode="natural"):
+    """Resolve strict candidates on each observed bar clock. Grace rows never compete."""
+    from ..exit_learner import normalize_underlying_symbol
+
+    if wave_mode not in ("natural", "fixed_window") or width < 1 or max_wave_bars < 1:
+        raise ValueError("Invalid wave mode or bar count")
+    fixed = width == 1 or wave_mode == "fixed_window"
     streams = {}
-    keys = [
-        (e.market.strip().lower(),
-         (e.symbol.strip().upper().removeprefix("MT4:") if e.market.strip().lower() == "mt4" else normalize_code(e.symbol)).strip().upper(),
-         e.timeframe)
-        for e in entries
-    ]
-    for key, entry in zip(keys, entries):
+    keys = []
+    for entry in entries:
+        market = entry.market.strip().lower()
+        symbol = entry.symbol.strip()
+        symbol = (normalize_underlying_symbol(symbol).upper() if market == "domestic"
+                  else symbol.upper().removeprefix("MT4:"))
+        key = (market, symbol, entry.timeframe)
+        keys.append(key)
         streams.setdefault(key, []).append(entry.cache.close_ts)
     clocks = {key: np.unique(np.concatenate(parts)) for key, parts in streams.items()}
+    grace = {}
+    for entry_idx, close, direction in grace_rows:
+        grace.setdefault((keys[entry_idx], direction), set()).add(int(close))
     groups = {}
     for idx, entry_idx, close, direction, distance, traj in eligible_rows:
-        key = keys[entry_idx]
-        groups.setdefault((key, direction), []).append(
-            (int(close), distance, traj, entries[entry_idx].contract_id, idx)
-        )
+        by_close = groups.setdefault((keys[entry_idx], direction), {})
+        rank = (distance, traj, int(close), entries[entry_idx].contract_id, idx)
+        if close not in by_close or rank < by_close[close]:
+            by_close[close] = rank
+
     confirmed = {}
-    for (key, _), rows in groups.items():
-        rows.sort()
-        clock = clocks[key]
-        start = 0
-        while start < len(rows):
-            end_bar = clock.searchsorted(rows[start][0]) + max(1, width) - 1
-            if end_bar >= len(clock):
+    for group, by_close in groups.items():
+        clock = clocks[group[0]]
+        closes = sorted(by_close)
+        positions = clock.searchsorted(closes)
+        grace_closes = grace.get(group, frozenset())
+        i = 0
+        while i < len(closes):
+            start = last = int(positions[i])
+            limit = start + (width if fixed else max_wave_bars) - 1
+            winner = by_close[closes[i]]
+            i += 1
+            while i < len(closes) and positions[i] <= limit:
+                pos = int(positions[i])
+                if not fixed and pos != last + 1:
+                    if pos != last + 2 or clock[last + 1] not in grace_closes:
+                        break
+                winner = min(winner, by_close[closes[i]])
+                last = pos
+                i += 1
+            end = limit
+            if not fixed and last < limit:
+                end = last + 1
+                if end < min(limit, len(clock)) and clock[end] in grace_closes:
+                    end += 1
+            if end >= len(clock):
                 break
-            confirmation = int(clock[end_bar])
-            end = start + 1
-            while end < len(rows) and rows[end][0] <= confirmation:
-                end += 1
-            winner = min(rows[start:end], key=lambda row: (row[1], row[2], row[0], row[3], row[4]))
-            confirmed[winner[4]] = confirmation
-            start = end
+            confirmed[winner[-1]] = WaveConfirmation(int(clock[end]), int(clock[start]), last - start + 1)
     return confirmed
 
 
@@ -1136,6 +1169,7 @@ def _scan_single_fms(
     top_out_k: int,
     elastic_top_k: int,
     non_overlap_bars: int,
+    wave_mode: str = "natural",
     scan_both_directions: bool,
     min_warmup_bars: int,
     seed_anchors: Sequence[Mapping[str, Any]] | None = None,
@@ -1311,7 +1345,11 @@ def _scan_single_fms(
     confirmed = _confirmed_representatives(entries, (
         (i, pass_entry_idx[i], cts_eval[i], pass_sgn[i], best_d_fin_arr[i], best_d_tr_arr[i])
         for i in np.flatnonzero(keep_arr & (best_d_fin_arr <= cap))
-    ), non_overlap_bars)
+    ), non_overlap_bars, max_wave_bars=max(36, 3 * f_p), wave_mode=wave_mode, grace_rows=(
+        (pass_entry_idx[i], cts_eval[i], pass_sgn[i])
+        for i in np.flatnonzero(keep_arr & (best_d_fin_arr > cap)
+                                & (best_d_fin_arr <= cap + WAVE_HYSTERESIS_MARGIN))
+    ))
     n_after_non_overlap = len(confirmed)
     scored_twins: list[TwinCandidateStage1] = []
     for ev_pos, confirmation in confirmed.items():
@@ -1345,7 +1383,9 @@ def _scan_single_fms(
                 bar_idx=int(b_i),
                 t_star=t_star_open,
                 t_star_close=t_star_close,
-                representative_confirmed_at=confirmation,
+                representative_confirmed_at=confirmation.confirmed_at,
+                wave_first_eligible_ts=confirmation.wave_first_eligible_ts,
+                wave_span_bars=confirmation.wave_span_bars,
                 window_bars=int(w_bars),
                 highlight_start_ts=hl_start_ts,
                 highlight_end_ts=hl_end_ts,
@@ -1378,6 +1418,7 @@ def scan_stage1_twins(
     top_out_k: int = 20,
     elastic_top_k: int = 150,
     non_overlap_bars: int = 12,
+    wave_mode: str = "natural",
     include_cross_scale_appendix: bool = False,
     scan_both_directions: bool = True,
     allowed_timeframes: Sequence[str] | None = None,
@@ -1451,6 +1492,7 @@ def scan_stage1_twins(
         top_out_k=top_out_k,
         elastic_top_k=elastic_top_k,
         non_overlap_bars=non_overlap_bars,
+        wave_mode=wave_mode,
         scan_both_directions=scan_both_directions,
         min_warmup_bars=min_warmup_bars,
         seed_anchors=seed_anchors,
@@ -1481,6 +1523,8 @@ def scan_stage1_twins(
                 t_star=c.t_star,
                 t_star_close=c.t_star_close,
                 representative_confirmed_at=c.representative_confirmed_at,
+                wave_first_eligible_ts=c.wave_first_eligible_ts,
+                wave_span_bars=c.wave_span_bars,
                 window_bars=c.window_bars,
                 highlight_start_ts=c.highlight_start_ts,
                 highlight_end_ts=c.highlight_end_ts,
@@ -1537,6 +1581,7 @@ def scan_stage1_twins(
                 top_out_k=min(5, top_out_k),
                 elastic_top_k=elastic_top_k,
                 non_overlap_bars=non_overlap_bars,
+                wave_mode=wave_mode,
                 scan_both_directions=scan_both_directions,
                 min_warmup_bars=min_warmup_bars,
                 seed_anchors=seed_anchors,
@@ -1560,6 +1605,8 @@ def scan_stage1_twins(
                 t_star=c.t_star,
                 t_star_close=c.t_star_close,
                 representative_confirmed_at=c.representative_confirmed_at,
+                wave_first_eligible_ts=c.wave_first_eligible_ts,
+                wave_span_bars=c.wave_span_bars,
                 window_bars=c.window_bars,
                 highlight_start_ts=c.highlight_start_ts,
                 highlight_end_ts=c.highlight_end_ts,

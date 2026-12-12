@@ -3142,6 +3142,7 @@ def run_stage1_align(
     top_out_k: int = 20,
     elastic_top_k: int = 150,
     non_overlap_bars: int = 12,
+    wave_mode: str = "natural",
     include_cross_scale_appendix: bool = False,
     scan_both_directions: bool = True,
     allowed_timeframes: Sequence[str] | None = None,
@@ -3398,6 +3399,7 @@ def run_stage1_align(
         top_out_k=top_out_k,
         elastic_top_k=elastic_top_k,
         non_overlap_bars=non_overlap_bars,
+        wave_mode=wave_mode,
         include_cross_scale_appendix=include_cross_scale_appendix,
         scan_both_directions=scan_both_directions,
         allowed_timeframes=eff_allowed_tfs,
@@ -3441,6 +3443,8 @@ def run_stage1_align(
             "anchor_t_star": int(tw.t_star),
             "anchor_t_star_close": int(tw.t_star_close),
             "representative_confirmed_at": tw.representative_confirmed_at,
+            "wave_first_eligible_ts": tw.wave_first_eligible_ts,
+            "wave_span_bars": tw.wave_span_bars,
             "bar_idx": int(tw.bar_idx),
             "highlight_window_start_ts": int(tw.highlight_start_ts),
             "highlight_window_end_ts": int(tw.highlight_end_ts),
@@ -3450,7 +3454,7 @@ def run_stage1_align(
             "source_kind": str(tw.source_kind),
             "nearest_anchor_id": near_aid,
             "pair_role": (
-                f"{tag_prefix}#{int(tw.rank)} 近邻({near_aid}) | 综合距={float(tw.d_final):.3f} | "
+                f"{tag_prefix}#{int(tw.rank)} 近邻({near_aid}) | 波段 {tw.wave_span_bars} 棒 | 综合距={float(tw.d_final):.3f} | "
                 f"轨迹={float(tw.d_traj):.3f} | 广角={float(tw.d_wide_quantile):.3f} | FSM={d_fsm_val:.3f}"
             ),
             "highlight_mas": {"micro": sorted({3, 5, 10, 20, 35, 50, 60, *fms_list})},
@@ -4469,6 +4473,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     # SOP v3.2 Entry 1: stage1-align (supports multi-sample, FSM mounting, G1~G3 pre-flight, same-tier TF)
     p1 = sub.add_parser("stage1-align", help="SOP v3.2 Stage 1 Zero-PnL visual alignment & Workbench queue writer")
+    p1.add_argument("--non-overlap-bars", type=int, default=12,
+                    help="1 confirms each strict close. In fixed_window mode this sets the window width.")
+    p1.add_argument("--wave-mode", choices=("natural", "fixed_window"), default="natural")
     p1.add_argument("--task-id", type=str, required=True)
     p1.add_argument(
         "--sample-json",
@@ -4743,6 +4750,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 task_id=args.task_id,
                 samples=sample_tokens,
                 base_table=base_table,
+                non_overlap_bars=args.non_overlap_bars,
+                wave_mode=args.wave_mode,
                 fms=fms_t,
                 fms_explicit=fms_explicit_cli,
                 force_fms=bool(args.force_fms),

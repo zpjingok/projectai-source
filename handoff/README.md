@@ -1,3 +1,5 @@
+2026-12-12：[自然波段分段与四卡验收](../shotcut/conversations/2026-12-12_natural_wave_segmentation.md)。
+
 2026-12-10：[Self Learning Round 5 审计修复与 Gemini 复验提示词](../shotcut/conversations/2026-12-10_self_learner_round5_audit.md)。
 
 2026-11-20：[策略地图](../e08_backtest/runs/STRATEGY_MAP.md)已按Run158、MT4-005及26个独立影子ID整理，含白话判断、子策略关系、未接候选与目录反查。

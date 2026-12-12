@@ -1816,7 +1816,7 @@ def generate_native_stage1_alignment_queue(
       trajectory with trajectory-dominant scoring (`65/20/15`, or `65:20` when the anchor set has no
       positive FSM locks). Only pairs passing the shared true-twin gates enter the queue quota.
     """
-    from .live_bar_window_scanner import _confirmed_representatives, _default_true_twin_cap, _score_true_twin_pairs
+    from .live_bar_window_scanner import WAVE_HYSTERESIS_MARGIN, _confirmed_representatives, _default_true_twin_cap, _score_true_twin_pairs
     from .seed_fast_query import run_preflight_gates, write_preflight_diagnosis_json
     from .wide_context_features import (
         build_seed_phase_envelope,
@@ -2055,25 +2055,31 @@ def generate_native_stage1_alignment_queue(
 
         d_wide_ev = _compute_causal_quantile_wide_distances(X18, A18, sig_close_ts)
         k_take = max(1, int(sample_size))
-        d_final_ev, d_fsm_ev, eligible = _score_true_twin_pairs(
+        d_final_ev, d_fsm_ev, gate_ok = _score_true_twin_pairs(
             sig_close_ts, np.asarray(scan_close_ts, dtype=np.int64), sig_close_ts,
             T84, A84, (d_traj_mat, d_shape_mat, d_rhythm_mat), d_wide_ev,
             F_X, F_A, k_take, envelope_active=env_active, elastic=True,
         )
         distance_cap = _default_true_twin_cap(F_A)
-        eligible &= d_final_ev <= distance_cap
-        near_distances = np.where(eligible, d_final_ev, np.inf)
+        near_distances = np.where(gate_ok, d_final_ev, np.inf)
         best_k_ev = np.argmin(near_distances, axis=1)
+        best_distance = near_distances[np.arange(N_sig), best_k_ev]
         scored_top: list[tuple[float, float, float, float, float, float, int, str]] = []
         confirmed = _confirmed_representatives(valid_entries, (
             (i, raw_entry_indices[i], sig_close_ts[i], raw_signals[i]["direction"],
              d_final_ev[i, kb], d_traj_mat[i, kb])
-            for i, kb in enumerate(best_k_ev) if eligible[i, kb]
-        ), 12)
+            for i, kb in enumerate(best_k_ev) if best_distance[i] <= distance_cap
+        ), 12, max_wave_bars=max(36, 3 * int(fms[0])), grace_rows=(
+            (raw_entry_indices[i], sig_close_ts[i], raw_signals[i]["direction"])
+            for i in np.flatnonzero((best_distance > distance_cap)
+                                    & (best_distance <= distance_cap + WAVE_HYSTERESIS_MARGIN))
+        ))
         for orig_i, confirmation in confirmed.items():
             ev_pos = orig_i
             kb = int(best_k_ev[ev_pos])
-            raw_signals[orig_i]["representative_confirmed_at"] = confirmation
+            raw_signals[orig_i]["representative_confirmed_at"] = confirmation.confirmed_at
+            raw_signals[orig_i]["wave_first_eligible_ts"] = confirmation.wave_first_eligible_ts
+            raw_signals[orig_i]["wave_span_bars"] = confirmation.wave_span_bars
             scored_top.append(
                 (
                     float(d_final_ev[ev_pos, kb]),
@@ -2100,7 +2106,10 @@ def generate_native_stage1_alignment_queue(
             nearest_anchor_dist[near_aid] = nearest_anchor_dist.get(near_aid, 0) + 1
             sig = dict(raw_signals[idx_i])
             sig["nearest_anchor_id"] = near_aid
-            sig["pair_role"] = f"#{rk} 黄金近邻({near_aid}) | 综合距={d_fin:.3f} (轨迹={d_tr:.3f}, 广角={d_wd:.3f}, FSM={d_fs:.3f})"
+            sig["pair_role"] = (
+                f"#{rk} 黄金近邻({near_aid}) | 波段 {sig['wave_span_bars']} 棒 | "
+                f"综合距={d_fin:.3f} (轨迹={d_tr:.3f}, 广角={d_wd:.3f}, FSM={d_fs:.3f})"
+            )
             sig["geometry_metrics"] = {
                 **dict(sig["geometry_metrics"]),
                 "rank": rk,

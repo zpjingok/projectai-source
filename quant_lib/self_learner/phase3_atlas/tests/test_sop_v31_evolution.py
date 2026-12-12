@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -549,6 +550,10 @@ class TestSopV31Evolution(unittest.TestCase):
             self.assertTrue(len(q_doc["alignment_session_hash"]) == 64)
             self.assertEqual(q_doc["alignment_session_hash"], res1["alignment_session_hash"])
             self.assertGreater(len(q_doc["signals"]), 0)
+            for card in q_doc["signals"]:
+                self.assertLessEqual(card["wave_first_eligible_ts"], card["anchor_t_star_close"])
+                self.assertLessEqual(card["anchor_t_star_close"], card["representative_confirmed_at"])
+                self.assertGreaterEqual(card["wave_span_bars"], 1)
 
             # Recursive audit on BOTH disk JSON and return payload & Markdown report: 0 PnL keys, 0 veto words
             for artifact in (q_doc, res1):
@@ -1729,6 +1734,7 @@ class TestSopV31Evolution(unittest.TestCase):
                 base_table=table,
                 signal_fn=lambda c: [(idx, 1 if idx % 2 == 0 else -1) for idx in range(90, c.n - 70, 14)],
                 queues_dir=q_dir,
+                out_dir=Path(td) / "diagnosis",
                 sample_size=6,
                 noise_sample_size=4,
                 fms=(10, 20, 35),
@@ -4241,7 +4247,7 @@ class TestAuditFixes(unittest.TestCase):
         from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
         entries = [SimpleNamespace(market="mt4", symbol=s, timeframe="15m", contract_id=s,
                                    cache=SimpleNamespace(close_ts=np.arange(12))) for s in ("MT4:XAUUSD", "xauusd")]
-        self.assertEqual(_confirmed_representatives(entries, [(0, 0, 0, 1, .2, .1), (1, 1, 0, 1, .1, .1)], 12), {1: 11})
+        self.assertEqual(_confirmed_representatives(entries, [(0, 0, 0, 1, .2, .1), (1, 1, 0, 1, .1, .1)], 12), {1: (1, 0, 1)})
 
     def test_round8_native_cli_rejection_before_table_io(self):
         from quant_lib.self_learner.phase3_atlas import seed_fast_query as sfq
@@ -4346,7 +4352,7 @@ class TestAuditFixes(unittest.TestCase):
                                    cache=SimpleNamespace(close_ts=np.arange(12)))
                    for m, s in [("domestic", "CFFEX.IM2405"), ("Domestic", "cffex.im2406")]]
         rows = [(0, 0, 0, 1, 0.3, 0.2), (1, 1, 0, 1, 0.1, 0.2)]
-        self.assertEqual(_confirmed_representatives(entries, rows, 12), {1: 11})
+        self.assertEqual(_confirmed_representatives(entries, rows, 12), {1: (1, 0, 1)})
 
     def test_round6_mt4_market_without_contract_prefix(self):
         from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import _resolve_golden_anchor_representations
@@ -4372,7 +4378,104 @@ class TestAuditFixes(unittest.TestCase):
             entry = SimpleNamespace(market="domestic", symbol="X", timeframe="15m", contract_id="X",
                                     cache=SimpleNamespace(close_ts=clock[:size]))
             visible = [r for r in rows if r[2] <= clock[size - 1]]
-            self.assertEqual(_confirmed_representatives([entry], visible, 3), expected)
+            confirmed = _confirmed_representatives([entry], visible, 3, wave_mode="fixed_window")
+            self.assertEqual({i: wave.confirmed_at for i, wave in confirmed.items()}, expected)
+
+    def test_natural_wave_boundaries(self):
+        from types import SimpleNamespace
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+
+        def scan(scores, n, width=12, cap=36):
+            clock = np.arange(10, 10 + n)
+            entry = SimpleNamespace(market="domestic", symbol="X", timeframe="15m",
+                                    contract_id="X", cache=SimpleNamespace(close_ts=clock))
+            strict = [(p, 0, p, 1, score, score) for p, score in zip(clock, scores) if score <= .391667]
+            grace = [(0, p, 1) for p, score in zip(clock, scores) if .391667 < score <= .421667]
+            return _confirmed_representatives([entry], strict, width, grace_rows=grace, max_wave_bars=cap)
+
+        self.assertEqual(scan([.35, .05, .30, .55], 4), {11: (13, 10, 3)})
+        self.assertEqual(scan([.35, .405, .20, .55], 4), {12: (13, 10, 3)})
+        self.assertEqual(scan([.35, .405, .410], 3), {10: (12, 10, 1)})
+        self.assertEqual(scan([.35, .405], 2), {})
+        self.assertEqual(scan([.35, .405, 0], 3), {})
+        self.assertEqual(scan([.35, .405, 0], 3, width=1), {10: (10, 10, 1), 12: (12, 12, 1)})
+        self.assertEqual(scan([.3]*14 + [0.] + [.3]*3 + [.55], 19), {24: (28, 10, 18)})
+        self.assertEqual(scan([.3]*99, 99), {10: (45, 10, 36), 46: (81, 46, 36)})
+        self.assertEqual(scan([.3]*35 + [.405, 0, .55], 38), {10: (45, 10, 35), 46: (47, 46, 1)})
+
+    def test_natural_wave_future_perfect_match_after_open_tail(self):
+        from quant_lib.self_learner.phase3_atlas.live_bar_window_scanner import _confirmed_representatives
+
+        # A settled peak and an unfinished wave at the cutoff. The very next strict
+        # bar becomes the latter wave's perfect match, followed by a hard drop.
+        rows = [(0, 0, 1, 1, .2, .1), (1, 0, 4, 1, .3, .2), (2, 0, 5, 1, 0., 0.)]
+        for length in (5, 6, 7, 705):
+            clock = np.arange(length)
+            entry = SimpleNamespace(market="domestic", symbol="X", timeframe="15m", contract_id="X",
+                                    cache=SimpleNamespace(close_ts=clock))
+            visible = [row for row in rows if row[2] < length]
+            result = _confirmed_representatives([entry], visible, 12)
+            self.assertEqual({i: wave for i, wave in result.items() if wave.confirmed_at <= 4},
+                             {0: (2, 1, 1)})
+            if length >= 7:
+                self.assertEqual(result[2], (6, 4, 2))
+
+    def test_dev_2y_four_in_table_anchor_recall(self):
+        from quant_lib.self_learner.phase3_atlas import live_bar_window_scanner as scanner
+        from quant_lib.self_learner.phase3_atlas import wide_context_features as wcf
+
+        cache_dir = Path(__file__).resolve().parents[4] / "runs/v60_phase3_sample_atlas/compact_bars"
+        npz = cache_dir / "compact_bars_dev_2y_8884d7f4f56b.npz"
+        table = scanner._load_compact_table_cache(npz, npz.with_suffix(".meta.json"))
+        symbols = {"CZCE.OI", "SHFE.sp", "SHFE.ni", "CFFEX.IM"}
+        entries = [e for e in table.entries if e.symbol in symbols and e.timeframe == "30m"]
+        self.assertEqual(len(entries), 4)
+        fms = (10, 20, 35)
+        anchors = []
+        expected = set()
+        for e in entries:
+            bar = e.cache.n // 2
+            expected.add((e.symbol, int(e.cache.close_ts[bar])))
+            anchors.append(dict(anchor_id=e.symbol, cache=e.cache, anchor_idx=bar, sgn=-1,
+                                features_18=wcf.compute_wide_context_18d(e.cache, bar, -1, fms),
+                                trajectory_84=wcf.compute_process_trajectory_84d(e.cache, bar, -1, fms)))
+        twins, *_ = scanner._scan_single_fms(
+            entries, seed_x18=anchors[0]["features_18"], seed_t84=anchors[0]["trajectory_84"],
+            target_fms=fms, seed_sgn=-1, window_mode="dev_2y", top_pre_k=500, top_out_k=20,
+            elastic_top_k=150, non_overlap_bars=12, scan_both_directions=False, min_warmup_bars=100,
+            seed_anchors=anchors)
+        self.assertEqual({(c.symbol, c.t_star_close) for c in twins if c.d_final == 0.0}, expected)
+
+    @unittest.skipUnless(os.environ.get("RUN_NATURAL_WAVE_2026_CARDS") == "1",
+                         "Explicit replay of four 2026 visual cards")
+    def test_four_named_visual_cards_wave_recall(self):
+        from quant_lib.self_learner.phase3_atlas import live_bar_window_scanner as scanner
+
+        ids = ("S-0837", "S-0839", "S-0843", "S-0833")
+        samples = Path(_REPO_ROOT) / "strategy-research-v2/STR-V2-0012_入场研究_S-Trend-Pullback-Resume/系统记录/samples"
+        fms = (10, 20, 35)
+        pre = run_stage1_align(task_id="four_visual_cards", samples=[samples / (s + ".json") for s in ids],
+                               fms=fms, preflight_only=True)
+        self.assertTrue(pre["seed_phase_envelope"]["active"])
+        anchors = pre["anchor_records"]
+        diagnostics = {row["anchor_id"]: row for row in pre["preflight_diagnosis"]["seeds"]}
+        for anchor in anchors:
+            entry = CompactBarEntry("domestic", "visual_card", anchor["symbol"], anchor["doc"]["contract_id"],
+                                    anchor["timeframe"], anchor["cache"])
+            for mode, use_consensus in (("natural", True), ("fixed_window", True), ("natural", False)):
+                with self.subTest(seed=anchor["anchor_id"], mode=mode, consensus=use_consensus):
+                    twins, *_ = scanner._scan_single_fms(
+                        [entry], seed_x18=anchor["features_18"], seed_t84=anchor["trajectory_84"],
+                        target_fms=fms, seed_sgn=anchor["sgn"], window_mode="dev_2y", top_pre_k=500, top_out_k=20,
+                        elastic_top_k=150, non_overlap_bars=12, wave_mode=mode, scan_both_directions=False,
+                        min_warmup_bars=max(65, anchor["anchor_idx"] - 120), seed_anchors=anchors,
+                        mounted_fsm_ids=pre["mounted_fsms"] if use_consensus else (),
+                        seed_phase_envelope=pre["seed_phase_envelope"])
+                    original = [c for c in twins if c.t_star_close == anchor["anchor_close_ts"]]
+                    self.assertEqual(len(original), 1)
+                    self.assertEqual((original[0].d_traj, original[0].d_wide_quantile), (0.0, 0.0))
+                    reference = diagnostics[anchor["anchor_id"]]["self_recall_d_final_consensus"]
+                    self.assertEqual(original[0].d_final, reference if use_consensus else 0.0)
 
     def test_round6_receipt_requires_current_reviewed_contents(self):
         from quant_lib.self_learner.phase3_atlas.seed_fast_query import build_stage1_alignment_queue_doc
@@ -4418,9 +4521,9 @@ class TestAuditFixes(unittest.TestCase):
         from quant_lib.self_learner.phase3_atlas import live_bar_window_scanner as scanner
         from quant_lib.self_learner.phase3_atlas import wide_context_features as wcf
 
-        sizes = (2000, 5200)
+        sizes = (5099, 5100, 5799)
         rng = np.random.default_rng(7)
-        t = np.arange(sizes[1])
+        t = np.arange(sizes[-1])
         ts = _utc_epoch(2023, 2, 1) + t * 900
         tables = {n: [] for n in sizes}
         fms = (10, 20, 35)
@@ -4431,31 +4534,43 @@ class TestAuditFixes(unittest.TestCase):
             for n in sizes:
                 cache = SeriesFeatureCache.from_arrays(
                     open_ts=ts[:n], close_ts=ts[:n] + 900, open_p=op[:n],
-                    high_p=hi[:n], low_p=lo[:n], close_p=close[:n],
+                    high_p=hi[:n] + 25.0 * (t[:n] >= sizes[0]), low_p=lo[:n], close_p=close[:n],
                     symbol=f"U{i}", timeframe="15m", tf_seconds=900,
                 )
                 tables[n].append(CompactBarEntry("domestic", "futures_index", f"U{i}", f"U{i}", "15m", cache))
         seed = tables[sizes[0]][0].cache
         cut = int(seed.close_ts[-1])
 
-        def run(n):
-            twins, _, _, pool_size, *_ = scanner._scan_single_fms(
-                tables[n], seed_x18=wcf.compute_wide_context_18d(seed, 300, 1, fms),
-                seed_t84=wcf.compute_process_trajectory_84d(seed, 300, 1, fms),
+        anchors = []
+        for i in range(3):
+            sc = tables[sizes[0]][i].cache
+            anchors.append(dict(anchor_id=str(i), features_18=wcf.compute_wide_context_18d(sc, 300, 1, fms),
+                                trajectory_84=wcf.compute_process_trajectory_84d(sc, 300, 1, fms),
+                                cache=sc, anchor_idx=300, sgn=1))
+
+        def run(n, envelope, elastic):
+            twins, scanned, *_ = scanner._scan_single_fms(
+                tables[n], seed_x18=anchors[0]["features_18"], seed_t84=anchors[0]["trajectory_84"],
                 target_fms=fms, seed_sgn=1, window_mode="dev_2y", top_pre_k=500, top_out_k=20,
-                elastic_top_k=1, non_overlap_bars=12, scan_both_directions=False, min_warmup_bars=100,
+                elastic_top_k=elastic, non_overlap_bars=12, scan_both_directions=False, min_warmup_bars=100,
+                seed_anchors=anchors, seed_phase_envelope=None if envelope else {"active": False},
             )
-            return pool_size, {
-                c.candidate_id: (c.d_final, c.d_traj, c.d_wide_quantile)
+            return scanned, {
+                c.candidate_id: (np.array([c.d_final, c.d_traj, c.d_wide_quantile]).tobytes(),
+                                 c.wave_first_eligible_ts, c.wave_span_bars, c.representative_confirmed_at)
                 for c in twins if c.representative_confirmed_at <= cut
             }
 
-        short_pool, short = run(sizes[0])
-        long_pool, long = run(sizes[1])
-        self.assertLess(short_pool, 40_000)
-        self.assertGreater(long_pool, 40_000)
-        self.assertGreater(len(short), 20)
-        self.assertEqual(short, long)
+        for envelope in (False, True):
+            for elastic in (0, 150):
+                with self.subTest(envelope=envelope, elastic=elastic):
+                    pool, prefix = run(sizes[0], envelope, elastic)
+                    self.assertLess(pool, 40_000)
+                    self.assertTrue(prefix)
+                    for n in sizes[1:]:
+                        pool, extended = run(n, envelope, elastic)
+                        self.assertGreaterEqual(pool, 40_000)
+                        self.assertEqual(prefix, extended)
 
     def test_segment_alignment_keeps_scales_and_cannot_skip_two_segments(self) -> None:
         from quant_lib.self_learner.phase3_atlas.wide_context_features import _monotone_segment_offsets
@@ -4551,6 +4666,10 @@ class TestAuditFixes(unittest.TestCase):
                 by_bar = {row["bar_idx"]: row["geometry_metrics"] for row in result["signals"]}
                 self.assertEqual(set(by_bar), set(bars[2:count]))
                 self.assertEqual(refine.call_count, count - 1)
+                for row in result["signals"]:
+                    self.assertEqual(row["wave_span_bars"], 1)
+                    self.assertEqual(row["wave_first_eligible_ts"], row["anchor_t_star_close"])
+                    self.assertEqual(row["representative_confirmed_at"], cache.close_ts[row["bar_idx"] + 1])
                 if count == 3:
                     history = by_bar[160]
                 else:

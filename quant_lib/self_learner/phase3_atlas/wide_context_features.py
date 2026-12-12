@@ -1135,14 +1135,16 @@ def compute_process_trajectory_84d_batch(
 
         # Ch3: fast_vel_scaled_atr
         mf_prev = mf[k_mat - h_f]
-        out[fast_pos, 3, :] = np.clip(df * (mf_k - mf_prev) * (float(np.sqrt(float(f_p))) / float(h_f)) * inv_af, -6.0, 6.0)
+        f_velocity_multiplier = (np.sqrt(float(f_p)) / (float(h_f) * af))[:, None]
+        out[fast_pos, 3, :] = np.clip(df * (mf_k - mf_prev) * f_velocity_multiplier, -6.0, 6.0)
         # Ch4: fm_gap_atr
         out[fast_pos, 4, :] = np.clip(df * (mf_k - mm_k) * inv_af, -8.0, 8.0)
         # Ch5: ms_corridor_atr
         out[fast_pos, 5, :] = np.clip(df * (mm_k - ms_k) * inv_af, -8.0, 8.0)
         # Ch6: slow_spine_vel_scaled_atr
         ms_prev = ms[k_mat - h_s]
-        out[fast_pos, 6, :] = np.clip(df * (ms_k - ms_prev) * (float(np.sqrt(float(s_p))) / float(h_s)) * inv_af, -6.0, 6.0)
+        s_velocity_multiplier = (np.sqrt(float(s_p)) / (float(h_s) * af))[:, None]
+        out[fast_pos, 6, :] = np.clip(df * (ms_k - ms_prev) * s_velocity_multiplier, -6.0, 6.0)
 
     # Exact fallback for boundary/degenerate rows (t < min_fast_bar or ATR <= 0)
     slow_pos = np.flatnonzero(~fast_mask)

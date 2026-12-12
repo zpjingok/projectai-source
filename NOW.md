@@ -24,3 +24,4 @@
 - **关键记录**：[`SOP 执行卡`](docs/AGENT_SAMPLE_EVOLUTION_SOP.md)｜[`审计修复报告`](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[`广角硬锁验收纪要`](shotcut/conversations/2026-12-10_wide_angle_preflight_gates_and_6seeds_stage1.md)｜[`triage_samples_pool.json`](quant_lib/diagnostics/triage_samples_pool.json)（129 条）｜[`runs/evolution_ledger.jsonl`](runs/evolution_ledger.jsonl)（25 次试验）。
 - 2026-12-10 审计修复完成，s2 重扫出 20 条（d_final<=0.38）；待 ZPJ 核图 s2 队列；详见 shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md（s1 作废）
 - **Self Learning Round 8**：指数代表按主力区间匹配，原生阶段 2 核验锚点坐标与 FSM 后加载底表。待独立复验、s2/s3 重扫和人工核图。[复验交接](shotcut/conversations/2026-12-11_self_learner_round8.md)。
+- [自然波段与四卡回放](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)：原棒召回 4/4；默认综合距为零 3/4，S-0833 共识差值 0.0375。
