@@ -17,7 +17,7 @@
 - **SOP 执行卡 v3.3**：G1~G4 硬锁、体检卡、K-MA 84D 轨迹+相位包络、12 状态机、WRC/SPA、盲测与摩擦分层；投喂样本零权限私改源码。见[执行卡](docs/AGENT_SAMPLE_EVOLUTION_SOP.md)。
 
 ## 3. 暂缓待办与记录索引
-- [Ticket‑1 本地 A/B 复验](handoff/ticket1_20261212_v2/README.md)：新增 8 项通过，现役 57 通过/1 跳过；旧度量零召回，新度量三组各导出 10 图，待核图。
+- [Ticket‑1 本地 A/B 复验](handoff/ticket1_20261212_v2/README.md)：基准与新增 8 项通过，现役 57 通过/1 跳过；旧度量零召回，新度量三组各导出 10 图，待核图。
 - [S-0374 多头时序核对](shotcut/conversations/2026-12-10_s0374_phase_order.md)：价格首次回升领先 MA10，大阳确认稍晚；建议对照事件时间与判断棒对齐，尚未改动机器。
 - [八张空头样本的均线时序与原图](shotcut/conversations/2026-12-10_eight_sample_ma_sequence.md)：MA10 首次回升时 MA20 可继续下行，后段可走平或微抬，MA35 局部维持下行。ZPJ 选择保留 S-0603、S-0829 区间。公式待验。
 - **工作台现状与待办**：天勤 Pro 默认起点 `2025-07-01`（含）；视图支持清空清单并默认最近修改；收藏夹/样本批量导出内嵌冻结行情。
@@ -25,5 +25,5 @@
 - **索引**：[审计修复](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[广角硬锁验收](shotcut/conversations/2026-12-10_wide_angle_preflight_gates_and_6seeds_stage1.md)｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[试验账本](runs/evolution_ledger.jsonl)。
 - [s2 重扫](shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md)：20 条，d_final≤0.38，待核图；s1 作废。
 - **Round 8**：523b498a 独立复验 PASS。待 s2/s3 重扫、核图、full_9y 测时。[交接](shotcut/conversations/2026-12-11_self_learner_round8.md)。
-- [自然波段与四卡回放](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)：独立复验有条件通过。原棒 4/4，综合距为零 3/4。
+- [自然波段与四卡回放](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)：主干独立复验 PASS。原棒 4/4，旧零距条款 3/4，修订待定。
 - 2026-12-12 ZPJ 授权样本/信号单研究读相关 2025+ 行情，须记账。见 AGENTS 第 8 条、SOP §0.5。
