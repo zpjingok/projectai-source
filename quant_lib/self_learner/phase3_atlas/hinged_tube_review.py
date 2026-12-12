@@ -1,5 +1,6 @@
 """Ticket 1 scan, chart review export, and feedback storage."""
 import datetime as dt
+from collections import Counter
 import fcntl
 import json
 import re
@@ -39,12 +40,13 @@ def feedback(root, seed, manifest, likes, dislikes):
     with ledger.open('a+', encoding='utf-8') as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
         rows, weights = memory(root, slot)
-        additions = [dict(by_rank[rank], seed_id=seed, slot_id=slot, label=label) for rank, label in marks]
+        additions = [dict(by_rank[rank], seed_id=seed, slot_id=slot, label=label, metric_version='segments_v2') for rank, label in marks]
         latest = {row['candidate_id']: row for row in rows + additions}
         groups = [[row['seg_diffs'] for row in latest.values() if row['label'] == label]
                   for label in ('LIKE', 'DISLIKE')]
-        if all(groups):
-            pos, neg = (np.mean(group, axis=0) for group in groups)
+        if groups[1]:
+            pos = np.mean(groups[0], axis=0) if groups[0] else np.zeros(6)
+            neg = np.mean(groups[1], axis=0)
             weights = np.clip((neg + .05) / (pos + .05), .5, 4.)
         handle.write(''.join(json.dumps(row, allow_nan=False) + '\n' for row in additions))
         handle.flush()
@@ -54,7 +56,22 @@ def feedback(root, seed, manifest, likes, dislikes):
     return weights
 
 
-def scan(entries, side, seed, seed_role, rows, weights):
+def repulsion_reject(profile, seed, liked, disliked, weights):
+    if not disliked:
+        return False
+    negative = min(tube_distance(ref, profile, weights)[0] for ref in disliked)
+    positive = min(tube_distance(ref, profile, weights)[0] for ref in [seed, *liked])
+    return negative < .85 * positive
+
+
+def scan(entries, side, seed, seed_role, rows, weights, *, legacy=None):
+    funnel = dict(series_count=len(entries), bars_evaluated=0, pair_evaluations=0,
+                  pass_gate1_043=0, min_score_overall=None, pass_gate3_repulsion=0,
+                  pass_strict_038=0, pass_grace_only=0, confirmed_natural_waves=0)
+    rejected = Counter()
+    minima, maxima, segment_batches = [], [], []
+    legacy_pass, legacy_min = 0, float('inf')
+    end = int(dt.datetime(2025, 1, 1, tzinfo=dt.timezone.utc).timestamp())
     latest = {row['candidate_id']: row for row in rows}
     liked = [np.asarray(r['profile']) for r in latest.values() if r['label'] == 'LIKE']
     disliked = [np.asarray(r['profile']) for r in latest.values() if r['label'] == 'DISLIKE']
@@ -62,6 +79,11 @@ def scan(entries, side, seed, seed_role, rows, weights):
     start = int(dt.datetime(2023, 1, 1, tzinfo=dt.timezone.utc).timestamp())
     for ei, entry in enumerate(entries):
         cache = entry.cache
+        valid = (cache.open_ts >= int(dt.datetime(2023,1,1,tzinfo=dt.timezone.utc).timestamp())) & (cache.close_ts < end)
+        funnel['bars_evaluated'] += int(valid.sum())
+        if valid.any():
+            minima.append(int(cache.open_ts[valid].min()))
+            maxima.append(int(cache.close_ts[valid].max()))
         # Screen all supported role pairs in vectorized batches before block E/F.
         start_idx = max(cache.open_ts.searchsorted(start), max(LADDER) + 24)
         for lead, hinge in PAIRS:
@@ -72,44 +94,77 @@ def scan(entries, side, seed, seed_role, rows, weights):
             first = max(start_idx, int(max(periods) - 1 + 3 * hinge))
             for offset in range(first, cache.n, 512):
                 indices = np.arange(offset, min(offset + 512, cache.n))
-                indices = indices[np.isfinite(cache.atr14[indices]) & (cache.atr14[indices] > 0)]
+                indices = indices[np.isfinite(cache.atr14[indices]) & (cache.atr14[indices] > 0) & valid[indices]]
                 if not len(indices):
                     continue
                 profiles = tube_profiles(cache, indices, side, pair)
                 scores, diffs = tube_scores(seed, profiles, weights)
+                funnel['pair_evaluations'] += len(indices)
+                batch_min = float(scores.min())
+                previous = funnel['min_score_overall']
+                funnel['min_score_overall'] = batch_min if previous is None else min(previous, batch_min)
+                segment_batches.append(diffs)
+                funnel['pass_gate1_043'] += int((scores <= CAP + GRACE).sum())
+                if legacy is not None and hinge <= 35:
+                    old_profiles = profiles * np.sqrt(hinge / 20)
+                    old_seed = seed * np.sqrt(seed_role['hinge'] / 20)
+                    old_scores, _ = legacy.tube_scores(old_seed, old_profiles, weights)
+                    legacy_pass += int((old_scores <= CAP + GRACE).sum())
+                    legacy_min = min(legacy_min, float(old_scores.min()))
                 for k in np.flatnonzero(scores <= CAP + GRACE):
                     t = int(indices[k])
-                    role = role_stack(cache, t, side)
-                    if (role['slot'] != seed_role['slot'] or role['lead'] != lead or
-                            role['hinge'] != hinge or role['fb3'] < .5):
+                    role = role_stack(cache, t, side, candidate_pair=(lead, hinge))
+                    if role['slot'] != seed_role['slot']:
+                        rejected[role['slot']] += 1
+                        continue
+                    if role['fb3'] < .5:
+                        rejected['fb3_below_050'] += 1
                         continue
                     profile = profiles[k]
-                    if disliked:
-                        near_negative = min(tube_distance(ref, profile, weights)[0] for ref in disliked)
-                        near_positive = min(tube_distance(ref, profile, weights)[0] for ref in (liked or [seed]))
-                        if near_negative < .85 * near_positive:
-                            continue
+                    if repulsion_reject(profile, seed, liked, disliked, weights):
+                        continue
+                    funnel['pass_gate3_repulsion'] += 1
                     close = int(cache.close_ts[t])
                     score = float(scores[k])
                     if score <= CAP:
+                        funnel["pass_strict_038"] += 1
                         strict.append((len(candidates), ei, close, side, score, score))
                         candidates.append((ei, t, score, diffs[k], profile, periods))
                     else:
+                        funnel["pass_grace_only"] += 1
                         grace.append((ei, close, side))
     confirmed = _confirmed_representatives(entries, strict, 2, grace_rows=grace,
                                            max_wave_bars=max(36, 3 * seed_role['lead']),
                                            wave_mode='natural')
     ordered = sorted(confirmed, key=lambda i: (candidates[i][2], i))
-    return [(candidates[i], confirmed[i]) for i in ordered[:10]]
+    funnel['confirmed_natural_waves'] = len(confirmed)
+    funnel['gate2_reject_reasons'] = dict(rejected)
+    funnel['pass_gate2'] = funnel['pass_gate1_043'] - sum(rejected.values())
+    funnel['date_min_max'] = [dt.datetime.fromtimestamp(ts, dt.timezone.utc).isoformat()
+                              for ts in (min(minima), max(maxima))] if minima else []
+    funnel['segment_p90_medians'] = np.median(np.concatenate(segment_batches), axis=0).tolist() if segment_batches else []
+    if legacy is not None:
+        funnel['legacy_A'] = dict(pass_gate1_043=legacy_pass, min_score_overall=legacy_min,
+                                 pairs='original first three pairs; original amplitude and metric')
+    selected = [(candidates[i], confirmed[i]) for i in ordered[:10]]
+    funnel['top_score_range'] = [selected[0][0][2], selected[-1][0][2]] if selected else []
+    print(json.dumps(funnel, allow_nan=False), flush=True)
+    return selected, funnel
 
 
-def export(root, seed_id, seed, seed_role, side, entries, selected, *, seed_chart):
-    from PIL import Image, ImageDraw
+def export(root, seed_id, seed, seed_role, side, entries, selected, *, seed_chart, funnel):
+    from PIL import Image, ImageDraw, ImageFont
+    from pathlib import Path
 
     slot = seed_role['slot']
     signals, feedback_rows = [], []
     image = Image.new('RGB', (1160, 60 + 220 * max(1, len(selected))), '#f7f9fc')
     draw = ImageDraw.Draw(image)
+    font_paths = (Path('/Library/Fonts/Microsoft YaHei.ttf'),
+                  Path('/System/Library/Fonts/Supplemental/Arial Unicode.ttf'),
+                  Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
+    font_path = next((p for p in font_paths if p.exists()), None)
+    draw.font = ImageFont.truetype(str(font_path), 15) if font_path else ImageFont.load_default()
     draw.text((20, 14), f'{seed_id} | {slot} | {len(selected)} confirmed waves | 2023-2024', fill='#172e4b')
 
     def trace(values, x, y, width, height, low, high, color):
@@ -164,10 +219,10 @@ def export(root, seed_id, seed, seed_role, side, entries, selected, *, seed_char
         candles(c, t, periods, y)
     doc = build_stage1_alignment_queue_doc(task_id=f'hinged_tube_{seed_id}', channel='sample_atlas',
         title=f'Ticket 1 {seed_id}', note='Causal tube review', seed_anchor={'anchor_id': seed_id, 'slot_id': slot},
-        funnel={'confirmed_emitted':len(signals)}, scan_status='READY' if signals else 'NO_MATCHES', signals=signals)
+        funnel=funnel, scan_status='READY' if signals else 'NO_MATCHES', signals=signals)
     queue = write_stage1_alignment_queue(doc)
     png = root / 'runs' / f'hinged_tube_{seed_id}_overlay.png'
     image.save(png)
     (root / 'runs' / f'hinged_tube_{seed_id}_review.json').write_text(
-        json.dumps(dict(slot_id=slot, candidates=feedback_rows), allow_nan=False))
+        json.dumps(dict(slot_id=slot, candidates=feedback_rows, funnel=funnel, metric_version="segments_v2"), allow_nan=False))
     return queue, png

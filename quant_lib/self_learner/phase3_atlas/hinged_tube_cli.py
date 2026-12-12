@@ -1,6 +1,7 @@
 """Run the eight Ticket-1 seed diagnostics against the local OHLC resolver."""
 import argparse
 import json
+import numpy as np
 from pathlib import Path
 
 from . import sample_loader as loader
@@ -16,9 +17,13 @@ def aggregate(cache, t):
     frame = pd.DataFrame(dict(datetime=cache.open_ts[end]-offset, open=cache.o_rel[end]+cache.c0,
         high=cache.h_rel[end]+cache.c0, low=cache.l_rel[end]+cache.c0, close=cache.c_rel[end]+cache.c0))
     bars = aggregate_intraday_df_to_session_bars(frame, 30, sub_minutes=15)
-    bars = bars[(bars.close_ts + offset <= cache.close_ts[t]) &
-                ((bars.bar_minutes == 30) | (bars.close_ts + offset < cache.close_ts[t]) |
-                 ((bars.close_ts + offset) % 86400 == 15 * 3600))]
+    # A short completed bucket is legal only at a generic observed session gap.
+    wall_close = bars.close_ts.to_numpy() + offset
+    next_idx = cache.open_ts.searchsorted(wall_close)
+    has_next = next_idx < cache.n
+    gap = np.zeros(len(bars), dtype=bool)
+    gap[has_next] = cache.open_ts[next_idx[has_next]] - wall_close[has_next] >= 3600
+    bars = bars[(wall_close <= cache.close_ts[t]) & ((bars.bar_minutes == 30) | gap)]
     return SeriesFeatureCache.from_arrays(open_ts=bars.open_ts+offset, close_ts=bars.close_ts+offset,
         open_p=bars.open, high_p=bars.high, low_p=bars.low, close_p=bars.close,
         timeframe='30m', tf_seconds=1800, symbol=cache.symbol, tick=cache.tick)
@@ -46,6 +51,7 @@ def summary(role):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--ab', action='store_true', help='Compare original and revised metric')
     parser.add_argument('--scan', action='store_true')
     parser.add_argument('--seed', choices=('S-0833', 'S-0839', 'S-0374'))
     parser.add_argument('--feedback', action='store_true')
@@ -61,9 +67,10 @@ def main():
         manifest = json.loads((root/'runs'/f'hinged_tube_{args.seed}_review.json').read_text())
         def numbers(value):
             return [int(n) for n in value.split(',')] if value else []
-        dislikes = ([r['rank'] for r in manifest['candidates']]
+        likes = numbers(args.like)
+        dislikes = ([r['rank'] for r in manifest['candidates'] if r['rank'] not in set(likes)]
                     if args.dislike in ('all', '全不像') else numbers(args.dislike))
-        print(feedback(root, args.seed, manifest, numbers(args.like), dislikes))
+        print(feedback(root, args.seed, manifest, likes, dislikes))
         return
     resolver = loader.MarketSeriesResolver(samples_root=samples, domestic_archive=root/'market-data/tq-pro-archive')
     if not args.scan:
@@ -86,6 +93,15 @@ def main():
 
     from .hinged_tube_review import export, memory, scan
     from .live_bar_window_scanner import build_or_load_compact_bar_base_table
+    legacy = None
+    if args.ab:
+        import subprocess
+        import types
+        legacy = types.ModuleType(__package__ + '.legacy_tube')
+        legacy.__package__ = __package__
+        source = subprocess.check_output(['git', 'show',
+            '88d86faf:quant_lib/self_learner/phase3_atlas/hinged_role_tube.py'], text=True)
+        exec(compile(source, '<legacy_tube>', 'exec'), legacy.__dict__)
     tables = {}
     for seed in ([args.seed] if args.seed else ('S-0833', 'S-0839', 'S-0374')):
         cache, t, side, segments, identity, _ = load_seed(samples, resolver, seed)
@@ -103,8 +119,8 @@ def main():
             raise ValueError(f'No domestic bars for {tf}')
         print(seed, 'scanning', len(entries), 'series', flush=True)
         rows, weights = memory(root, role['slot'])
-        selected = scan(entries, side, profile, role, rows, weights)
-        paths = export(root, seed, profile, role, side, entries, selected, seed_chart=(cache, t))
+        selected, funnel = scan(entries, side, profile, role, rows, weights, legacy=legacy)
+        paths = export(root, seed, profile, role, side, entries, selected, seed_chart=(cache, t), funnel=funnel)
         scores = [candidate[2] for candidate, _ in selected]
         print(seed, len(scores), (min(scores), max(scores)) if scores else None, *paths, flush=True)
 
