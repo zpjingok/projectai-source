@@ -147,6 +147,7 @@ class MainContractSegment:
     n_eval_bars: int
     n_post_main_bars: int
     synth_source: str
+    n_index_warmup_prepended: int = 0
 
 
 def _wall_ts_to_iso(ts_wall: int) -> str:
@@ -472,6 +473,7 @@ def load_pre2025_main_contract_segments(
                 n_eval_bars=n_eval,
                 n_post_main_bars=n_post_main,
                 synth_source=str(synth_src),
+                n_index_warmup_prepended=int(_n_prep),
             )
         )
     return out
