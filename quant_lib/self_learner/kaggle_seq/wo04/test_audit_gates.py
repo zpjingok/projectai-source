@@ -117,6 +117,33 @@ class TestAuditGates(unittest.TestCase):
         # Insufficient future -> None.
         self.assertIsNone(barrier_label(frame, len(frame) - 1, 1))
 
+    def test_training_metrics_contract_gate1(self):
+        # Real train_kernel metrics format must pass gate 1 with local manifest.
+        import hashlib, json
+        from quant_lib.self_learner.kaggle_seq.wo04.representation_audit import (
+            TENSOR_MANIFEST, verify_local_manifest, evaluate_gates)
+        manifest = json.loads(TENSOR_MANIFEST.read_text())
+        h = hashlib.sha256()
+        for entry in sorted(manifest['files'], key=lambda e: e['file']):
+            h.update(entry['file'].encode())
+            h.update(bytes.fromhex(entry['sha256']))
+        entry = {'arm': 'B2-M', 'seed': 17, 'channels': 33,
+                 'train_period': '2016-2021 (tensor package boundary)',
+                 'train_cutoff_epoch_exclusive': 1640995200,
+                 'input_npz_count': 279,
+                 'input_npz_fingerprint': h.hexdigest(), 'epochs': []}
+        ok, detail = verify_local_manifest(entry)
+        self.assertTrue(ok, detail)
+        checks = {'1_train_cutoff_epoch_exclusive': entry['train_cutoff_epoch_exclusive'],
+                  '6_all_masked_finite': True, '7_effective_rank_2022_shape': 60.0}
+        from quant_lib.self_learner.kaggle_seq.wo04.representation_audit import GATE_THRESHOLDS
+        checks.update({k: 0.0 for k in GATE_THRESHOLDS})
+        status, failures = evaluate_gates(checks, seeds_for_arm=3)
+        self.assertEqual(status, 'PASS', failures)
+        bad = dict(entry, input_npz_fingerprint='0' * 64)
+        ok, _ = verify_local_manifest(bad)
+        self.assertFalse(ok)
+
 
 if __name__ == '__main__':
     unittest.main()

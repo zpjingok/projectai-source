@@ -15,6 +15,7 @@ from .model_wo04 import EncoderWO04, mirror_transform, SHAPE_DIM
 
 ROOT = Path(__file__).resolve().parents[4]
 OLD_PACKAGE = ROOT / 'runs/kaggle_batch0_20261212/package'
+TENSOR_MANIFEST = ROOT / 'runs/kaggle_batch0_finish_v3/upload_candidate/manifest.json'
 B0_EVENTS = ROOT / 'runs/kaggle_batch0_finish_v2/b0_events.parquet'
 TRAIN_CUTOFF_EPOCH = 1704067200  # 2024-01-01 Shanghai wall-clock; train <=2021 checked below
 TRAIN_END_EPOCH = 1640995200     # 2022-01-01 Shanghai wall-clock (exclusive)
@@ -147,6 +148,33 @@ def evaluate_gates(checks, seeds_for_arm=None):
     return ('FAIL' if failures else 'PASS'), failures
 
 
+def verify_local_manifest(metrics_entry):
+    """Hard local check: manifest boundary + fingerprint/count match metrics.
+    Returns (ok, detail). Unknown/mismatched source -> not ok."""
+    if not TENSOR_MANIFEST.exists():
+        return False, 'local manifest missing'
+    manifest = json.loads(TENSOR_MANIFEST.read_text())
+    boundary = str(manifest.get('training_boundary', ''))
+    if '2021-12-31' not in boundary:
+        return False, f'manifest boundary not <=2021: {boundary!r}'
+    files = manifest.get('files', [])
+    if len(files) != 279:
+        return False, f'manifest file count {len(files)} != 279'
+    import hashlib as _h
+    h = _h.sha256()
+    for entry in sorted(files, key=lambda e: e['file']):
+        h.update(entry['file'].encode())
+        h.update(bytes.fromhex(entry['sha256']))
+    manifest_fp = h.hexdigest()
+    count = metrics_entry.get('input_npz_count')
+    fp = metrics_entry.get('input_npz_fingerprint')
+    if count != 279 or not fp:
+        return False, f'metrics input count/fingerprint missing or wrong: {count!r}'
+    if fp != manifest_fp:
+        return False, 'input fingerprint mismatch vs local manifest (unknown source)'
+    return True, f'manifest boundary ok; files=279; manifest_fp={manifest_fp[:16]}'
+
+
 def audit_weights(weights_path, arm, seed, weights_dir):
     channels_count = 5 if arm == 'B2-P' else 33
     model = load_model(weights_path, channels_count)
@@ -157,8 +185,10 @@ def audit_weights(weights_path, arm, seed, weights_dir):
         metrics = json.loads(metrics_path.read_text())
         match = [m for m in metrics if m['arm'] == arm and m['seed'] == seed]
         if match:
-            checks['1_train_cutoff_epoch_exclusive'] = match[0].get(
-                'train_cutoff_epoch_exclusive', 'missing')
+            cutoff = match[0].get('train_cutoff_epoch_exclusive', 'missing')
+            ok, detail = verify_local_manifest(match[0])
+            checks['1_local_manifest_check'] = detail
+            checks['1_train_cutoff_epoch_exclusive'] = cutoff if ok else f'manifest check failed: {detail}'
     checks['2_future_perturbation_max_diff'] = future_perturbation_diff(model, channels_count)
     checks['2b_suffix_perturbation_prefix_max_diff'] = suffix_perturbation_prefix_diff(
         model, channels_count)
