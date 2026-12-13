@@ -871,6 +871,86 @@ class NativeStrategyAdapter:
     allowed_timeframes: tuple[str, ...] | None
     exit_scheme: str
     emit_signals: Callable[[str, str, SeriesFeatureCache], list[tuple[int, int, float | None]]]
+    emit_signals_multitf: Callable[
+        [str, str, SeriesFeatureCache, Mapping[str, list[dict[str, Any]]] | None],
+        list[tuple[int, int, float | None]],
+    ] | None = None
+    has_regime_gate: bool = False
+    regime_fn: Callable[..., Any] | None = None
+    regime_gate_fn: Callable[..., Any] | None = None
+    exit_fn: Callable[..., Any] | None = None
+
+
+class WarmupSignalLeakError(RuntimeError):
+    """Raised when a signal is emitted inside a contract's read-only warmup prefix."""
+
+
+def _filter_warmup_emitted(
+    emitted: Sequence[tuple[int, int, float | None]],
+    cache: SeriesFeatureCache,
+    *,
+    dominant_start_ts: int | None = None,
+    dominant_end_excl: int | None = None,
+) -> list[tuple[int, int, float | None]]:
+    """Enforce Warmup Hard Lock: strip any signal outside `[dominant_start_ts, dominant_end_excl)`."""
+    out: list[tuple[int, int, float | None]] = []
+    for bar_idx, sgn, sl_p in emitted:
+        idx = int(bar_idx)
+        if idx < 0 or idx >= cache.n:
+            continue
+        o_ts = int(cache.open_ts[idx])
+        if dominant_start_ts is not None and o_ts < int(dominant_start_ts):
+            continue
+        if dominant_end_excl is not None and o_ts >= int(dominant_end_excl):
+            continue
+        out.append((idx, int(sgn), sl_p))
+    return out
+
+
+def _invoke_with_pre2025_disk_guard(fn: Callable[[], Any]) -> Any:
+    """Prevent `scurve_evo2_full_routed_5m_1d_v2._is_live_real_bars` from reading post-2024 disk parquet."""
+    evo2_mod = sys.modules.get("quant_lib.strategies.scurve_evo2_full_routed_5m_1d_v2")
+    if evo2_mod is None or not hasattr(evo2_mod, "_is_live_real_bars"):
+        return fn()
+    orig_is_live = getattr(evo2_mod, "_is_live_real_bars")
+    try:
+        setattr(evo2_mod, "_is_live_real_bars", lambda *_a, **_kw: False)
+        return fn()
+    finally:
+        setattr(evo2_mod, "_is_live_real_bars", orig_is_live)
+
+
+def _build_causal_multitf_bars_map(
+    valid_entries: Sequence[Any],
+    target_ent: Any,
+    norm_sym: str,
+    target_bars: list[dict[str, Any]],
+) -> dict[str, list[dict[str, Any]]]:
+    """Assemble pre-2025 sibling-TF bar dicts for `(source_kind, symbol)` capped at `target_ent.close_ts[-1]`."""
+    tf_map: dict[str, list[dict[str, Any]]] = {str(target_ent.timeframe): target_bars}
+    if target_ent.cache.n <= 0:
+        return tf_map
+    max_cts = int(target_ent.cache.close_ts[-1])
+    src_kind = str(target_ent.source_kind)
+    target_cid = str(target_ent.contract_id)
+    for sib in valid_entries:
+        sib_tf = str(sib.timeframe)
+        if sib_tf in tf_map or str(sib.source_kind) != src_kind:
+            continue
+        sib_sym = _normalize_domestic_sym(sib.symbol) if str(sib.market).lower() != "mt4" else str(sib.symbol).upper()
+        if sib_sym != norm_sym:
+            continue
+        if src_kind == "futures_contracts" and str(sib.contract_id) != target_cid:
+            continue
+        sc = sib.cache
+        if sc.n <= 0:
+            continue
+        end_k = int(np.searchsorted(sc.close_ts, max_cts, side="right"))
+        if end_k <= 0:
+            continue
+        all_b = _cache_to_bar_dicts(sc)
+        tf_map[sib_tf] = all_b[:end_k]
+    return tf_map
 
 
 def _resolve_strategy_file_path(strategy_id_or_path: str | Path, repo_root: Path = _REPO_ROOT) -> tuple[Path | None, str]:
@@ -1022,6 +1102,7 @@ def resolve_strategy_adapter(
         raw_upper = raw_s.upper().replace("-", "_")
         if raw_upper in ("S_B1_STEPBE_W25", "S_B1_W25", "SB1_W25", "S_B1_INTRA"):
             from live_monitor import shadow_strategy_ledger as ssl
+            from quant_lib.entries.sb1_trend_pullback import SB1Config, scan_sb1_raw_candidates
 
             is_w25 = "W25" in raw_upper
             canon_id = "S-B1_StepBE_W25" if is_w25 else "S-B1_Intra"
@@ -1033,9 +1114,14 @@ def resolve_strategy_adapter(
                 bars = _cache_to_bar_dicts(cache)
                 tick = float(cache.tick) if float(cache.tick) > 1e-6 else 1.0
                 if is_w25:
-                    ctx = ssl._prepare_micro_lego_ctx(bars, tick)
-                    sb1_raw = ssl._scan_sb1_raw_items_live(ctx, tf, min_sig_idx=0)
-                    sigs = ssl._scan_sb1_stepbe_w25_live(ctx, sb1_raw, tf, symbol, symbol, "")
+                    sigs = scan_sb1_raw_candidates(
+                        bars,
+                        tf,
+                        tick,
+                        symbol=symbol,
+                        config=SB1Config(timeframes=allowed_tfs_sb1, use_river_context=True, use_w25_risk_gate=True),
+                        include_filtered=False,
+                    )
                 else:
                     sigs = ssl._scan_sb1_intra_live(bars, tf, symbol, symbol, "", tick, min_sig_idx=0)
                 return [
@@ -1053,7 +1139,7 @@ def resolve_strategy_adapter(
                 source_kind="shadow_ledger_plugin",
                 resolved_path=str(repo_root / "live_monitor" / "shadow_strategy_ledger.py"),
                 allowed_timeframes=allowed_tfs_sb1,
-                exit_scheme="step_lock" if is_w25 else "wide_trail_3p",
+                exit_scheme="X-CH3_StepBE" if is_w25 else "wide_trail_3p",
                 emit_signals=_emit_sb1,
             )
 
@@ -1078,26 +1164,52 @@ def resolve_strategy_adapter(
     detect_fn = getattr(mod, "detect_signals", None) or getattr(mod, "ENTRY_FN", None)
     if detect_fn is None:
         raise AttributeError(f"Strategy module {fpath} missing detect_signals / ENTRY_FN")
+    regime_fn = getattr(mod, "REGIME_FN", None)
+    regime_gate_fn = getattr(mod, "REGIME_GATE_FN", None)
+    exit_fn = getattr(mod, "EXIT_FN", None)
     strat_id = str(getattr(mod, "STRATEGY_ID", fpath.stem))
     tfs_raw = getattr(mod, "TIMEFRAMES", None)
     allowed_tfs = tuple(str(t) for t in tfs_raw) if tfs_raw else None
     exit_scheme = str(getattr(mod, "EXIT_SCHEME", "wide_trail_3p"))
 
-    def _emit_mod(symbol: str, tf: str, cache: SeriesFeatureCache) -> list[tuple[int, int, float | None]]:
+    def _emit_mod_multitf(
+        symbol: str,
+        tf: str,
+        cache: SeriesFeatureCache,
+        bars_by_tf: Mapping[str, list[dict[str, Any]]] | None = None,
+    ) -> list[tuple[int, int, float | None]]:
         if allowed_tfs is not None and tf not in allowed_tfs:
             return []
         bars = _cache_to_bar_dicts(cache)
-        sigs = detect_fn(symbol, tf, bars, {tf: bars}) or []
+        sym_bars_by_tf: dict[str, list[dict[str, Any]]] = dict(bars_by_tf) if bars_by_tf else {}
+        sym_bars_by_tf[tf] = bars
+
+        def _run_pipeline() -> list[dict[str, Any]]:
+            # Exact incubator runner order (`live_monitor/incubator/runner.py#L283`):
+            # multi-TF causal align -> REGIME_FN -> ENTRY_FN -> REGIME_GATE_FN
+            regime_ctx = regime_fn(symbol, tf, bars, sym_bars_by_tf) if callable(regime_fn) else None
+            raw_sigs = detect_fn(symbol, tf, bars, sym_bars_by_tf) or []
+            if not isinstance(raw_sigs, list):
+                return []
+            if callable(regime_gate_fn):
+                return [
+                    s for s in raw_sigs
+                    if isinstance(s, Mapping) and bool(regime_gate_fn(s, regime_ctx))
+                ]
+            return [s for s in raw_sigs if isinstance(s, Mapping)]
+
+        sigs = _invoke_with_pre2025_disk_guard(_run_pipeline)
         out: list[tuple[int, int, float | None]] = []
         for s in sigs:
-            if not isinstance(s, Mapping):
-                continue
             idx = int(s.get("sig_idx", -1))
             side = 1 if int(s.get("side", 0)) > 0 else (-1 if int(s.get("side", 0)) < 0 else 0)
             sl_p = float(s["sl_price"]) if s.get("sl_price") is not None else None
             if 0 <= idx < cache.n and side in (-1, 1):
                 out.append((idx, side, sl_p))
         return out
+
+    def _emit_mod(symbol: str, tf: str, cache: SeriesFeatureCache) -> list[tuple[int, int, float | None]]:
+        return _emit_mod_multitf(symbol, tf, cache, None)
 
     return NativeStrategyAdapter(
         strategy_id=strat_id,
@@ -1106,6 +1218,11 @@ def resolve_strategy_adapter(
         allowed_timeframes=allowed_tfs,
         exit_scheme=exit_scheme,
         emit_signals=_emit_mod,
+        emit_signals_multitf=_emit_mod_multitf,
+        has_regime_gate=bool(callable(regime_gate_fn)),
+        regime_fn=regime_fn if callable(regime_fn) else None,
+        regime_gate_fn=regime_gate_fn if callable(regime_gate_fn) else None,
+        exit_fn=exit_fn if callable(exit_fn) else None,
     )
 
 
@@ -1261,8 +1378,10 @@ def _bridge_stage1_labels_to_native_trades(
 
 
 def _resolve_baseline_exit_key(exit_scheme: str) -> str:
-    """Map `adapter.exit_scheme` onto a canonical simulated exit key (P-12: respect native strategy exit)."""
+    """Map `adapter.exit_scheme` onto a canonical simulated exit key (WO-02: never mis-map `X-CH3_StepBE` to `step_lock`)."""
     raw = str(exit_scheme or "").strip().lower()
+    if raw in ("x-ch3_stepbe", "x_ch3_stepbe", "x_ch3_step_be", "stepbe_ch3"):
+        return "x_ch3_stepbe"
     if raw in ("step_lock", "step_be", "stepbe", "step_lock_short", "step_lock_1p2r"):
         return "step_lock"
     if raw in ("fixed_16bar", "fixed_16", "time_16bar"):
@@ -1951,7 +2070,19 @@ def generate_native_stage1_alignment_queue(
         else:
             wb_sym = _bare_cid if str(ent.symbol).startswith("KQ.i@") else norm_sym
             wb_cid = _raw_cid if _raw_cid.startswith("tianqin:") else f"tianqin:{_bare_cid}"
-        emitted = adapter.emit_signals(norm_sym, str(ent.timeframe), cache)
+        if adapter.emit_signals_multitf is not None and adapter.has_regime_gate:
+            bars_by_tf_s1 = _build_causal_multitf_bars_map(
+                valid_entries, ent, norm_sym, _cache_to_bar_dicts(cache)
+            )
+            emitted = adapter.emit_signals_multitf(norm_sym, str(ent.timeframe), cache, bars_by_tf_s1)
+        else:
+            emitted = adapter.emit_signals(norm_sym, str(ent.timeframe), cache)
+        emitted = _filter_warmup_emitted(
+            emitted,
+            cache,
+            dominant_start_ts=getattr(ent, "dominant_start_ts", None),
+            dominant_end_excl=getattr(ent, "dominant_end_excl", None),
+        )
         kept_bar_sigs: list[tuple[int, int]] = []
         for bar_idx, sgn, _sl_p in emitted:
             if bar_idx < 0 or bar_idx >= cache.n:
@@ -3168,7 +3299,19 @@ def run_native_double_knife_distillation(
                 or sub_series_map.get((norm_sym, str(ent.timeframe)))
             )
 
-        emitted = adapter.emit_signals(norm_sym, str(ent.timeframe), cache)
+        if adapter.emit_signals_multitf is not None and adapter.has_regime_gate:
+            bars_by_tf_s2 = _build_causal_multitf_bars_map(
+                valid_entries, ent, norm_sym, _cache_to_bar_dicts(cache)
+            )
+            emitted = adapter.emit_signals_multitf(norm_sym, str(ent.timeframe), cache, bars_by_tf_s2)
+        else:
+            emitted = adapter.emit_signals(norm_sym, str(ent.timeframe), cache)
+        emitted = _filter_warmup_emitted(
+            emitted,
+            cache,
+            dominant_start_ts=getattr(ent, "dominant_start_ts", None),
+            dominant_end_excl=getattr(ent, "dominant_end_excl", None),
+        )
         valid_emitted: list[tuple[int, int, float | None]] = []
         for bar_idx, sgn, sl_p in emitted:
             if bar_idx < 0 or bar_idx + 1 >= cache.n:

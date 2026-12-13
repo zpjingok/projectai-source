@@ -1250,10 +1250,19 @@ def _scan_single_fms(
         else:
             start_bar = min_idx
 
-        if start_bar >= n_bars:
+        # WO-02 Warmup Hard Lock: never emit candidates from contract warmup prefix or post-dominant tail
+        end_bar = n_bars
+        if entry.dominant_start_ts is not None:
+            dom_start_idx = int(np.searchsorted(open_ts, int(entry.dominant_start_ts), side="left"))
+            start_bar = max(start_bar, dom_start_idx)
+        if entry.dominant_end_excl is not None:
+            dom_end_idx = int(np.searchsorted(open_ts, int(entry.dominant_end_excl), side="left"))
+            end_bar = min(end_bar, dom_end_idx)
+
+        if start_bar >= end_bar:
             continue
 
-        idx_arr = np.arange(start_bar, n_bars, dtype=np.int64)
+        idx_arr = np.arange(start_bar, end_bar, dtype=np.int64)
         n_loc = int(idx_arr.size)
 
         for cand_sgn in dirs:

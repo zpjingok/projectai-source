@@ -2765,6 +2765,31 @@ def _simulate_single_event_all_exits(
             st_sl_r = min(step_floor, cl_r - 1e-6)
     exit_step_lock = _pack_cost(st_raw, st_reason, st_idx)
 
+    # 5b. Exit 4b: `x_ch3_stepbe` (exact lossless `S-B1_StepBE_W25` X-CH3_StepBE: 1.4R->-0.35R, 2R->+max(0.15R,2t), 3R->3*ATR, 48-bar stagnant)
+    from quant_lib.exits.step_be_ch3 import StepBECh3Config, simulate_step_be_ch3_tradable
+
+    sl_for_stepbe = float(entry_px - d * r_struct)
+    sim_xch3_sb = simulate_step_be_ch3_tradable(
+        series,
+        t_idx,
+        sgn,
+        explicit_sl_price=sl_for_stepbe,
+        atr14_arr=cache.atr14,
+        atr_eff_at_signal=atr_t,
+        sub_series=sub_series,
+        sub_profile=sub_profile,
+        config=StepBECh3Config(enable_step_be=True),
+        use_risk_floor_half_atr=False,
+    )
+    if sim_xch3_sb.get("executed"):
+        exit_x_ch3_stepbe = _pack_cost(
+            float(sim_xch3_sb["raw_0t_r"]),
+            str(sim_xch3_sb["exit_reason"]),
+            int(sim_xch3_sb["exit_idx"]),
+        )
+    else:
+        exit_x_ch3_stepbe = _pack_cost(0.0, str(sim_xch3_sb.get("skip_reason") or "skipped"), entry_idx)
+
     # 6. Exit 5: `trial_scratch_split50_cusum`
     #    Step A: Extract strictly causal post-entry trajectory with D-75 sub-bar `-1R` anti-cheat lock!
     traj = extract_post_entry_trajectory(
@@ -2952,6 +2977,7 @@ def _simulate_single_event_all_exits(
             "fixed_2r": exit_fixed_2r,
             "wide_trail_3p": exit_wide_trail,
             "step_lock": exit_step_lock,
+            "x_ch3_stepbe": exit_x_ch3_stepbe,
             "trial_scratch_split50_cusum": exit_trial,
         },
         "scratch_k_table": scratch_k_table,

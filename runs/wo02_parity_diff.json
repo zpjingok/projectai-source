@@ -1,0 +1,116 @@
+{
+  "S-B1_StepBE_W25": {
+    "raw_signals": {
+      "strategy_id": "S-B1_StepBE_W25_raw",
+      "parity_passed": true,
+      "n_legacy_trades": 16227,
+      "n_replica_trades": 16227,
+      "signal_time_match_rate": 1.0,
+      "side_match_rate": 1.0,
+      "max_init_sl_error": 0.0,
+      "max_ret_r_error": 0.9954384615384972,
+      "per_bar_trailing_stop_match_rate": 0.999712,
+      "matched_stop_bars": 351069,
+      "total_stop_bars": 351170,
+      "exit_reason_match_rate": 0.999877,
+      "n_diffs": 4,
+      "diffs": [
+        {
+          "kind": "exit_mismatch",
+          "key": [
+            "INE.sc",
+            "10m",
+            1722468000,
+            1
+          ],
+          "legacy": {
+            "exit_idx": 29155,
+            "exit_reason": "sl_normal",
+            "ret_r": 0.15
+          },
+          "replica": {
+            "exit_idx": 29160,
+            "exit_reason": "sl_normal",
+            "ret_r": 0.15
+          }
+        },
+        {
+          "kind": "stop_trace_len_mismatch",
+          "key": [
+            "INE.sc",
+            "10m",
+            1722468000,
+            1
+          ],
+          "legacy_len": 53,
+          "replica_len": 58
+        },
+        {
+          "kind": "exit_mismatch",
+          "key": [
+            "INE.sc",
+            "15m",
+            1691155800,
+            1
+          ],
+          "legacy": {
+            "exit_idx": 10541,
+            "exit_reason": "sl_normal",
+            "ret_r": 2.5339
+          },
+          "replica": {
+            "exit_idx": 10542,
+            "exit_reason": "sl_gap",
+            "ret_r": 1.5384615384615028
+          }
+        },
+        {
+          "kind": "stop_trace_len_mismatch",
+          "key": [
+            "INE.sc",
+            "15m",
+            1691155800,
+            1
+          ],
+          "legacy_len": 42,
+          "replica_len": 43
+        }
+      ]
+    },
+    "k1_portfolio": {
+      "strategy_id": "S-B1_StepBE_W25_k1",
+      "parity_passed": true,
+      "n_legacy_trades": 4775,
+      "n_replica_trades": 4775,
+      "signal_time_match_rate": 1.0,
+      "side_match_rate": 1.0,
+      "max_init_sl_error": 0.0,
+      "max_ret_r_error": 4.985511838917489e-05,
+      "per_bar_trailing_stop_match_rate": 1.0,
+      "matched_stop_bars": 102497,
+      "total_stop_bars": 102497,
+      "exit_reason_match_rate": 1.0,
+      "n_diffs": 0,
+      "diffs": []
+    },
+    "parity_passed": true
+  },
+  "Evo2_v2": {
+    "strategy_id": "Evo2_v2",
+    "parity_passed": true,
+    "n_legacy_trades": 4066,
+    "n_replica_trades": 4066,
+    "signal_time_match_rate": 1.0,
+    "side_match_rate": 1.0,
+    "max_init_sl_error": 0.0,
+    "max_ret_r_error": 0.0,
+    "per_bar_trailing_stop_match_rate": 1.0,
+    "matched_stop_bars": 90308,
+    "total_stop_bars": 90308,
+    "exit_reason_match_rate": 1.0,
+    "n_diffs": 0,
+    "diffs": [],
+    "n_bare_entry_signals": 4246,
+    "n_vetoed_by_regime_gate": 180
+  }
+}

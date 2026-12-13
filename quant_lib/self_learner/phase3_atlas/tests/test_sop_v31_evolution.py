@@ -2836,7 +2836,7 @@ class TestSopV31Evolution(unittest.TestCase):
             self.assertEqual(m_comment, CORE4_FSM_IDS, "P-12 ② violation: comment triggered bogus FSM mount!")
             self.assertIn("turtle_soup_v4", m_import, "P-12 ② violation: real import failed to mount turtle_soup_v4!")
             self.assertEqual(m_sb1, CORE4_FSM_IDS, "P-12 ② violation: monolithic shadow_strategy_ledger leaked unrelated FSMs!")
-            self.assertEqual(ad_sb1.exit_scheme, "step_lock")
+            self.assertEqual(ad_sb1.exit_scheme, "X-CH3_StepBE")
 
             # P-12 ③: `exit_scheme="step_lock"` MUST actually run `step_lock` at L0/L3/L4 instead of `wide_trail_3p`!
             # Construct a clean path that surges `+1.4R` then reverses to `-1.3R` (step_lock locks +0.05R vs wide_trail_3p loses -1R!)
