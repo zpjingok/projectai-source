@@ -1,0 +1,196 @@
+{
+  "P4_contract": {
+    "old": null,
+    "new": {
+      "18D_full_history_bars": 264,
+      "minimum_end": 263,
+      "cohort_end262_count_expected": 0,
+      "pairing": "event IDs,labels,order,folds must match exactly; duplicates,one-class,nonfinite or mismatches raise ValueError",
+      "seed_aggregation": "reject same event_id appearing in multiple folds",
+      "numerical_domain": {
+        "max_abs_price_over_ATR14": 100000.0,
+        "zero_ATR_after_warmup": "explicit error",
+        "warmup": "first13 bars not assessed; validity masks retained",
+        "caveat": "engineering supported domain, not universal numerical-invariance proof; cohort scale tests still required; real-data review observed<=2.4e-7"
+      },
+      "ATR_distinction": "event:TR0=max(H0-L0,abs(H0-C0),abs(L0-C0)),prevC0=C0; frozen18D/84D feature library:TR0=max(0,H0-L0), later TR max range/prev-close; preserve both definitions"
+    }
+  },
+  "amendment": {
+    "old": "only deterministic numeric M3 role tie handling; B0/statistics/thresholds/family/cohort unchanged",
+    "new": "r3 pinned saved OOF;20000 draws; diagnostic-only Romano-Wolf; explicit P4 contracts, no refit/retraining"
+  },
+  "b0_reference": {
+    "old": null,
+    "new": {
+      "primary": "18D+84D saved pooled OOF and corresponding fold files, unique and immutable",
+      "source_file": "runs/kaggle_foundation_v2/B0_OOF.parquet",
+      "source_sha256": "b743c7132b4db21a56d298e82663d245d2abc18bc486141746467943f9aab591",
+      "files": {
+        "18D": {
+          "pooled": {
+            "file": "references/18D_pooled.parquet",
+            "sha256": "e92d6c6dad65e0e6b2a5321255e6d92a9618eff60f99b64afac0ca0ea6bfdab0",
+            "rows": 5457
+          },
+          "2020": {
+            "file": "references/18D_2020.parquet",
+            "sha256": "1f790631624cf33ae2c2857a571456e6950e94384d4988ae2e4e064fee26f41e",
+            "rows": 983
+          },
+          "2021": {
+            "file": "references/18D_2021.parquet",
+            "sha256": "92ec39d0434b3f3238faed5cb052bcc31f132628ac8deab317ce0d446e55e9dd",
+            "rows": 1104
+          },
+          "2022": {
+            "file": "references/18D_2022.parquet",
+            "sha256": "2e8e8bc88c990288bbcc58867a2ae2c75c5be8738536f93d9aac75fc31257e3a",
+            "rows": 1093
+          },
+          "2023": {
+            "file": "references/18D_2023.parquet",
+            "sha256": "69a3c5dcaa1010b0a6dc1f5408b8b77393d598260499c3cc8e9c768f76b0f4f0",
+            "rows": 1156
+          },
+          "2024": {
+            "file": "references/18D_2024.parquet",
+            "sha256": "5c32cf3ae8f4b4ca4d26846379ed3d0ed541b540b1185683c7d10e4dbab1b686",
+            "rows": 1121
+          }
+        },
+        "84D": {
+          "pooled": {
+            "file": "references/84D_pooled.parquet",
+            "sha256": "a3fe21d24c1020af01cdba53f4eb05a05a2197974f0e45b2cf6a678b69dd2f9f",
+            "rows": 5457
+          },
+          "2020": {
+            "file": "references/84D_2020.parquet",
+            "sha256": "794adffcb50c463cae070a6cb7a1be78cef221374f8380557f9362d2963322ce",
+            "rows": 983
+          },
+          "2021": {
+            "file": "references/84D_2021.parquet",
+            "sha256": "2e4d0010e7c403121eec2b587a09b1bd63fb88f663136200f7bf44fa512bf3e4",
+            "rows": 1104
+          },
+          "2022": {
+            "file": "references/84D_2022.parquet",
+            "sha256": "d444c07c88e5d1dd7227c359dc7a67eaf7397d40d4521b3f0d0c7b7ac829b990",
+            "rows": 1093
+          },
+          "2023": {
+            "file": "references/84D_2023.parquet",
+            "sha256": "ab690ecb7718659bf818bf6b040d20447a6d5c2b57901dca449706e87dfc2834",
+            "rows": 1156
+          },
+          "2024": {
+            "file": "references/84D_2024.parquet",
+            "sha256": "138992726483f7f8a62d19bc8cc0edda210e4e05adcea7b089f82886e176c6b2",
+            "rows": 1121
+          }
+        },
+        "18D+84D": {
+          "pooled": {
+            "file": "references/18D_84D_pooled.parquet",
+            "sha256": "68881fef1dc503c3be279e436a420f118916d5af174e68b94a742abc4d9cec57",
+            "rows": 5457
+          },
+          "2020": {
+            "file": "references/18D_84D_2020.parquet",
+            "sha256": "51ef8ab482647360153c8bf39b9cd87eb5f29693d0b9ed03852d0a0251259ad2",
+            "rows": 983
+          },
+          "2021": {
+            "file": "references/18D_84D_2021.parquet",
+            "sha256": "4628eca5dff4c28d4463c9819b4f27d7646d18908b042a91f5847769741eadd7",
+            "rows": 1104
+          },
+          "2022": {
+            "file": "references/18D_84D_2022.parquet",
+            "sha256": "97cdf9e046c94d40999cb31c5bf6c1fb5fb0f44dc538b26ad73b92c4b3130ca9",
+            "rows": 1093
+          },
+          "2023": {
+            "file": "references/18D_84D_2023.parquet",
+            "sha256": "5c5b2d72ecfcb1539d6116f05b3444ebd991fe4ca834bb57345b3be62c7447e9",
+            "rows": 1156
+          },
+          "2024": {
+            "file": "references/18D_84D_2024.parquet",
+            "sha256": "322e778f469fb25165ba3112585e832bfedc032214f84e89399713ca37a1b98c",
+            "rows": 1121
+          }
+        }
+      },
+      "replacement": "never replace reference with any refit, regardless of refit score",
+      "secondary": [
+        "18D",
+        "84D"
+      ]
+    }
+  },
+  "b0_refit_audit_only": {
+    "old": null,
+    "new": {
+      "feature_order": "x0..x17 for18D, x18..x101 for84D, x0..x101 for102D; rows follow original event_index; float64",
+      "layout": "original C-order102 feature matrix; x=features[:,ordered_columns]; boolean training row slice x[train]; no implicit column reorder",
+      "scope": "purged outer train only, original row order, median imputer keep_empty_features=True then StandardScaler, both fit train only",
+      "C": 1.0,
+      "solver": "lbfgs",
+      "tol": 0.0001,
+      "max_iter": 1000,
+      "random_state": 42,
+      "known_auc_drift": "about0.001; observed maximum0.001027 under layout/tolerance changes",
+      "refit_auc_absolute_tolerance": 0.002,
+      "rule": "engineering check only; threshold frozen now, never loosen post hoc; never substitute refit OOF",
+      "runtime": {
+        "numpy": "2.5.4",
+        "sklearn": "1.9.1",
+        "scipy": "1.18.1"
+      }
+    }
+  },
+  "bootstrap.draws": {
+    "old": 2000,
+    "new": 20000
+  },
+  "diagnostic_maxT": {
+    "old": null,
+    "new": {
+      "decision_role": "record only; Holm alone controls promotion; future switch requires new amendment applicable only to future candidates",
+      "definition": "one-sided Romano-Wolf stepdown, fixed bootstrap-SD studentization per hypothesis; order descending observedT; centeredT*=(delta*-observed_delta)/SD; max over remaining hypotheses, cumulative max adjusted p",
+      "zero_variance": "observedT=+inf/-inf for positive/negative effect,0 forzero; centeredT*=0",
+      "draws": 20000,
+      "shared_matrix": "same stratified wave counts for all90 hypotheses, Holm raw p, CI and maxT",
+      "validation": {
+        "null_repetitions": 200,
+        "n_events": 200,
+        "folds": 5,
+        "wave_size": 4,
+        "unique_correlated_score_pairs": 3,
+        "hypotheses": 90,
+        "data_seed": 68031,
+        "resampling_seed": 20261213,
+        "interpretation": "MonteCarlo rejection fraction and binomial uncertainty reported, not a finite-sample theorem"
+      },
+      "benchmark": {
+        "n_events": 1000,
+        "folds": 5,
+        "wave_size": 5,
+        "unique_comparisons": 90,
+        "draws": 20000,
+        "seed": 20261213
+      }
+    }
+  },
+  "revision_from_v1": {
+    "old": 2,
+    "new": 3
+  },
+  "version": {
+    "old": "foundation_v2_protocol_r2",
+    "new": "foundation_protocol_r3"
+  }
+}

@@ -1,0 +1,113 @@
+diff --git a/quant_lib/self_learner/phase3_atlas/hinged_role_tube.py b/quant_lib/self_learner/phase3_atlas/hinged_role_tube.py
+index 6460bb77..6ad7e945 100644
+--- a/quant_lib/self_learner/phase3_atlas/hinged_role_tube.py
++++ b/quant_lib/self_learner/phase3_atlas/hinged_role_tube.py
+@@ -98,6 +98,19 @@ def tube_profiles(cache, indices, side, role, *, ref_hinge=None):
+ 
+     lines = [trace(cache.get_sma(p)) for p in periods]
+     high, low = trace(cache.h_rel), trace(cache.l_rel)
++    if role['hinge'] > 20:
++        ends = np.minimum(np.ceil(x).astype(int), indices[:, None])
++        starts = np.column_stack((lo[:, 0], lo[:, :-1] + 1))
++        starts = np.where(starts <= ends, starts, lo)
++        def extrema(values, maximum):
++            offsets = np.arange(int(np.ceil(role['hinge'] / 20)) + 1)
++            grid = starts[..., None] + offsets
++            valid = grid <= ends[..., None]
++            sampled = values[np.minimum(grid, indices[:, None, None])]
++            sampled = np.where(valid, sampled, -np.inf if maximum else np.inf)
++            raw = sampled.max(axis=-1) if maximum else sampled.min(axis=-1)
++            return side * (raw-origin) / (cache.atr14[indices, None] * np.sqrt(role['hinge'] / (ref_hinge or role['hinge'])))
++        high, low = extrema(cache.h_rel, True), extrema(cache.l_rel, False)
+     return np.stack((*lines, np.maximum(high, low), np.minimum(high, low)), axis=1)
+ 
+ 
+@@ -113,13 +126,13 @@ def tube_scores(seed, candidates, weights):
+         low = np.maximum(0, values[..., :4, :].min(axis=-2) - values[..., 5, :])
+         return np.stack((high, low), axis=-2)
+     def dilate(values):
+-        return np.lib.stride_tricks.sliding_window_view(values, 3, axis=-1).max(axis=-1)[..., -25:]
++        near = values[..., -27:]
++        padded = np.concatenate((near, np.zeros((*near.shape[:-1], 2))), axis=-1)
++        return np.lib.stride_tricks.sliding_window_view(padded, 3, axis=-1).max(axis=-1)
+     excess = .5 * np.maximum(0, dilate(excursions(candidates)) - dilate(excursions(seed)))
+     far_candidate, far_seed = candidates[:, :4, :36], seed[:4, :36]
+     spread = np.abs((far_candidate - far_candidate.mean(axis=1, keepdims=True)) -
+                     (far_seed - far_seed.mean(axis=0, keepdims=True)))
+-    # Extend the observed terminal excess to complete three-step support.
+-    excess = np.concatenate((excess, np.repeat(excess[..., -1:], 2, axis=-1)), axis=-1)
+     parts = (delta[:, :2, -13:], delta[:, :2, -25:-12], 3 * velocity[:, :2, -12:],
+              .75 * delta[:, 2:4, -25:], excess, spread)
+     diffs = np.column_stack([np.quantile(v.reshape(len(candidates), -1), .95 if i == 4 else .9, axis=1)
+diff --git a/quant_lib/self_learner/phase3_atlas/tests/test_hinged_role_tube.py b/quant_lib/self_learner/phase3_atlas/tests/test_hinged_role_tube.py
+index 7c7478ae..a5411ee9 100644
+--- a/quant_lib/self_learner/phase3_atlas/tests/test_hinged_role_tube.py
++++ b/quant_lib/self_learner/phase3_atlas/tests/test_hinged_role_tube.py
+@@ -308,6 +308,67 @@ class HingedTubeTests(unittest.TestCase):
+         self.assertGreater(np.all(pixels==[37,137,116],axis=2).sum(),0)
+         self.assertEqual(np.all(pixels==[69,108,188],axis=2).sum(),0)
+ 
++    def test_raw_ohlc_spikes_survive_large_hinge_sampling(self):
++        from ..wide_context_features import SeriesFeatureCache
++        ts=1672531200+np.arange(560)*1800
++        cache=SeriesFeatureCache.from_arrays(open_ts=ts,close_ts=ts+1800,
++            open_p=np.zeros(560),high_p=np.zeros(560),low_p=np.zeros(560),close_p=np.zeros(560),
++            timeframe='30m',tf_seconds=1800)
++        cache.atr14[:]=1.  # Freeze the unit to isolate sampling from ATR re-estimation.
++        for pair in ((20,35),(50,60)):
++            role=dict(lead=pair[0],hinge=pair[1])
++            for side in (-1,1):
++                seed=tube_profile(cache,500,side,role)
++                for lag in range(7):
++                    cache.h_rel[500-lag]=5.
++                    candidate=tube_profile(cache,500,side,role)
++                    score,_=tube_distance(seed,candidate,np.ones(6))
++                    self.assertGreater(score,.43,(pair,side,lag))
++                    cache.h_rel[500-lag]=0.
++
++    def test_spike_support_is_translation_uniform(self):
++        seed=np.zeros((6,61))
++        responses=[]
++        for index in (-10,-3,-2,-1):
++            candidate=seed.copy()
++            candidate[4,index]=2.
++            score,diffs=tube_distance(seed,candidate,np.ones(6))
++            responses.append((score,diffs[4]))
++        np.testing.assert_allclose(responses,np.tile(responses[0],(4,1)),rtol=0,atol=1e-12)
++
++    def test_real_scan_without_geometry_or_role_mocks(self):
++        from ..hinged_tube_review import scan
++        from ..wide_context_features import SeriesFeatureCache
++        from ..live_bar_window_scanner import CompactBarEntry
++        resolver=MarketSeriesResolver(samples_root=self.samples)
++        source=cli.load_seed(self.samples,resolver,'S-0842')[0]
++        take=np.flatnonzero((source.open_ts>=1672531200)&(source.close_ts<1735689600))[:1000]
++        cache=SeriesFeatureCache.from_arrays(open_ts=source.open_ts[take],close_ts=source.close_ts[take],
++            open_p=source.o_rel[take]+source.c0,high_p=source.h_rel[take]+source.c0,
++            low_p=source.l_rel[take]+source.c0,close_p=source.c_rel[take]+source.c0,
++            timeframe=source.timeframe,tf_seconds=source.tf_seconds,symbol=source.symbol)
++        nominated=None
++        for t in range(240,cache.n-40):
++            role=role_stack(cache,t,1)
++            if role['slot'] not in ('FAMILY_ARC_TURN','FAMILY_TREND_MULTI_RAIL') or role['fb3']<.5:
++                continue
++            directed=role_stack(cache,t,1,candidate_pair=(role['lead'],role['hinge']))
++            if directed['slot']==role['slot']:
++                nominated=(t,role)
++                break
++        self.assertIsNotNone(nominated,'Frozen 2024 fixture must include a real eligible role')
++        t,role=nominated
++        entry=CompactBarEntry('mt4','mt4',cache.symbol,'mt4:'+cache.symbol,cache.timeframe,cache)
++        seed=tube_profile(cache,t,1,role)
++        with contextlib.redirect_stdout(io.StringIO()):
++            selected,funnel=scan([entry],1,seed,role,[],np.ones(6))
++        self.assertGreater(funnel['pass_strict_038'],0)
++        self.assertGreater(len(selected),0)
++        self.assertTrue(any(abs(candidate[2])<1e-12 for candidate,wave in selected))
++        for candidate,wave in selected:
++            self.assertLessEqual(np.quantile(abs(candidate[4][:4,-25:]-seed[:4,-25:]),.9),.38)
++            self.assertLessEqual(wave.confirmed_at,cache.close_ts[-1])
++
+ 
+ if __name__ == '__main__':
+     unittest.main()

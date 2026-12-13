@@ -98,6 +98,19 @@ def tube_profiles(cache, indices, side, role, *, ref_hinge=None):
 
     lines = [trace(cache.get_sma(p)) for p in periods]
     high, low = trace(cache.h_rel), trace(cache.l_rel)
+    if role['hinge'] > 20:
+        ends = np.minimum(np.ceil(x).astype(int), indices[:, None])
+        starts = np.column_stack((lo[:, 0], lo[:, :-1] + 1))
+        starts = np.where(starts <= ends, starts, lo)
+        def extrema(values, maximum):
+            offsets = np.arange(int(np.ceil(role['hinge'] / 20)) + 1)
+            grid = starts[..., None] + offsets
+            valid = grid <= ends[..., None]
+            sampled = values[np.minimum(grid, indices[:, None, None])]
+            sampled = np.where(valid, sampled, -np.inf if maximum else np.inf)
+            raw = sampled.max(axis=-1) if maximum else sampled.min(axis=-1)
+            return side * (raw-origin) / (cache.atr14[indices, None] * np.sqrt(role['hinge'] / (ref_hinge or role['hinge'])))
+        high, low = extrema(cache.h_rel, True), extrema(cache.l_rel, False)
     return np.stack((*lines, np.maximum(high, low), np.minimum(high, low)), axis=1)
 
 
@@ -113,13 +126,13 @@ def tube_scores(seed, candidates, weights):
         low = np.maximum(0, values[..., :4, :].min(axis=-2) - values[..., 5, :])
         return np.stack((high, low), axis=-2)
     def dilate(values):
-        return np.lib.stride_tricks.sliding_window_view(values, 3, axis=-1).max(axis=-1)[..., -25:]
+        near = values[..., -27:]
+        padded = np.concatenate((near, np.zeros((*near.shape[:-1], 2))), axis=-1)
+        return np.lib.stride_tricks.sliding_window_view(padded, 3, axis=-1).max(axis=-1)
     excess = .5 * np.maximum(0, dilate(excursions(candidates)) - dilate(excursions(seed)))
     far_candidate, far_seed = candidates[:, :4, :36], seed[:4, :36]
     spread = np.abs((far_candidate - far_candidate.mean(axis=1, keepdims=True)) -
                     (far_seed - far_seed.mean(axis=0, keepdims=True)))
-    # Extend the observed terminal excess to complete three-step support.
-    excess = np.concatenate((excess, np.repeat(excess[..., -1:], 2, axis=-1)), axis=-1)
     parts = (delta[:, :2, -13:], delta[:, :2, -25:-12], 3 * velocity[:, :2, -12:],
              .75 * delta[:, 2:4, -25:], excess, spread)
     diffs = np.column_stack([np.quantile(v.reshape(len(candidates), -1), .95 if i == 4 else .9, axis=1)

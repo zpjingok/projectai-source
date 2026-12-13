@@ -8,7 +8,7 @@ window_ends). No labels, no identifiers, no timestamps. Arms:
 Loss: causal end-block reconstruction (dependency-closure masking v2)
       + 0.5 * VICReg between two masked views.
 """
-import argparse, json, time
+import argparse, hashlib, json, time
 from pathlib import Path
 import numpy as np
 import torch
@@ -99,14 +99,19 @@ class TensorStore:
                 if end >= 63:
                     self.endpoints.append((idx, int(end)))
         self.endpoints = np.array(self.endpoints)
+        self.input_npz_count=len(files)
+        h=hashlib.sha256()
+        for path in files:
+            h.update(path.name.encode()); h.update(hashlib.sha256(path.read_bytes()).digest())
+        self.input_npz_fingerprint=h.hexdigest()
         print(f'files={len(files)} endpoints={len(self.endpoints)}', flush=True)
 
     def batch(self, rng, batch_size, length):
-        picks = self.endpoints[rng.integers(0, len(self.endpoints), batch_size)]
+        eligible = self.endpoints[self.endpoints[:, 1] >= length - 1]
+        picks = eligible[rng.integers(0, len(eligible), batch_size)]
         x = np.empty((batch_size, length, self.channels), 'float32')
         m = np.empty((batch_size, length, self.channels), bool)
         for i, (idx, end) in enumerate(picks):
-            end = max(end, length - 1)
             x[i] = self.features[idx][end - length + 1:end + 1]
             m[i] = self.valid[idx][end - length + 1:end + 1]
         return x, m
@@ -158,6 +163,9 @@ def train_one(store, arm, seed, args, device):
     metrics = {'arm': arm, 'seed': seed, 'channels': channels,
                'parameters': sum(p.numel() for p in model.parameters()),
                'train_period': '2016-2021 (tensor package boundary)',
+               'train_cutoff_epoch_exclusive': 1640995200,
+               'input_npz_count': getattr(store, 'input_npz_count', None),
+               'input_npz_fingerprint': getattr(store, 'input_npz_fingerprint', None),
                'epochs': []}
     if arm == 'B1':
         metrics['note'] = 'random init only; no pretraining'

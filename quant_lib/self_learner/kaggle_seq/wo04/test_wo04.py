@@ -49,21 +49,17 @@ class TestWO04(unittest.TestCase):
         self.assertGreater(z[:, SHAPE_DIM:].abs().mean().item(), 1e-3)
 
     def test_future_perturbation_causal(self):
-        # Representation at window end must not depend on bars after the end:
-        # encoding a truncated window equals encoding within a longer window
-        # only if we take the same endpoint; here verify left-pad causality by
-        # checking that appending extreme future bars and re-encoding the
-        # original endpoint slice is unchanged (encoder sees only the slice).
+        # Fixed prefix + two different suffixes: reconstruction prefix must be
+        # identical. A bidirectional/right-padded encoder fails this.
         torch.manual_seed(1)
         model = EncoderWO04(33).eval()
-        x, mask = rand_window(length=128)
-        future = torch.full((4, 30, 33), 50.0)
-        x_long = torch.cat([x, future], dim=1)
-        mask_long = torch.ones(4, 158, 33, dtype=torch.bool)
+        x, mask = rand_window(length=160)
+        x2 = x.clone(); x2[:, 96:] = torch.randn_like(x2[:, 96:]) * 5
+        x2[:, 96:, 4] = x2[:, 96:, 4].abs()
         with torch.no_grad():
-            z1, _, _ = model(x, mask)
-            z2, _, _ = model(x_long[:, :128], mask_long[:, :128])
-        self.assertEqual((z1 - z2).abs().max().item(), 0.0)
+            _, _, r1 = model(x, mask)
+            _, _, r2 = model(x2, mask)
+        self.assertLess((r1[:, :96] - r2[:, :96]).abs().max().item(), 1e-6)
 
     def test_causal_receptive_field(self):
         # Perturbing the earliest bars beyond receptive field (511) must not
@@ -87,17 +83,23 @@ class TestWO04(unittest.TestCase):
             self.assertEqual(old, new)
 
     def test_scale_invariance_channels(self):
-        # Channels are dimensionless (ATR-normalized, asinh); scaling raw
-        # prices by 10 leaves channels unchanged. Verified at channel level
-        # in dataset tests; here assert encoder is deterministic/finite.
+        # Real OHLC x10 end-to-end + mirror channel equivalence.
+        import numpy as np, pandas as pd
+        from quant_lib.self_learner.kaggle_seq.dataset import channels, mirror
+        from quant_lib.self_learner.kaggle_seq.wo04.representation_audit import (
+            scale_diff, synthetic_frame)
+        frame = synthetic_frame()
+        scaled = frame.copy()
+        for col in ("open", "high", "low", "close"):
+            scaled[col] = scaled[col] * 10.0
+        x0, m0 = channels(frame); x1, m1 = channels(scaled)
+        self.assertLess(np.abs(x0 - x1).max(), 1e-5)
+        xm, mm = channels(mirror(frame))
+        xt, permutation, _ = mirror_transform(torch.tensor(x0))
+        self.assertLess(np.abs(xm - xt.numpy()).max(), 1e-5)
+        self.assertTrue((mm == m0[:, permutation.numpy()]).all())
         torch.manual_seed(1)
-        model = EncoderWO04(33).eval()
-        x, mask = rand_window()
-        with torch.no_grad():
-            z1, e1, r1 = model(x, mask)
-            z2, _, _ = model(x.clone(), mask.clone())
-        self.assertTrue(torch.isfinite(z1).all())
-        self.assertEqual((z1 - z2).abs().max().item(), 0.0)
+        self.assertLessEqual(scale_diff(EncoderWO04(33).eval(), 33), 1e-5)
 
 
 if __name__ == '__main__':

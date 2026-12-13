@@ -1,0 +1,64 @@
+test_causal_aggregate_and_independent_companion (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_causal_aggregate_and_independent_companion) ... ok
+test_directed_negative_veto_all_pairs (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_directed_negative_veto_all_pairs) ... ok
+test_dislike_all_and_mixed_feedback (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_dislike_all_and_mixed_feedback) ... FAIL
+test_empty_chart_uses_seed_color (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_empty_chart_uses_seed_color) ... ERROR
+test_export_source_span_and_review_binding (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_export_source_span_and_review_binding) ... ERROR
+test_large_deformation_and_isolated_spike_rejected (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_large_deformation_and_isolated_spike_rejected) ... ok
+test_named_positive_pairs_and_wavelengths (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_named_positive_pairs_and_wavelengths) ... ok
+test_native_scale_preserved (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_native_scale_preserved) ... ok
+test_negative_veto_with_and_without_annotations (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_negative_veto_with_and_without_annotations) ... ok
+test_old_memory_ignored_and_stale_feedback_rejected (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_old_memory_ignored_and_stale_feedback_rejected) ... {"unique_labeled_waves": 0, "positive_waves": 0, "negative_waves": 0, "conflicting_waves": 0, "can_update": false, "segment_mean_by_label": {"DISLIKE": [0.3, 0.3, 0.3, 0.3, 0.3, 0.3]}}
+FAIL
+test_one_scan_family_per_bar (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_one_scan_family_per_bar) ... ok
+test_one_sided_spike_penalty (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_one_sided_spike_penalty) ... ok
+test_raw_ohlc_spikes_survive_large_hinge_sampling (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_raw_ohlc_spikes_survive_large_hinge_sampling) ... ok
+test_real_scan_without_geometry_or_role_mocks (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_real_scan_without_geometry_or_role_mocks) ... ok
+test_repulsion_keeps_original_seed (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_repulsion_keeps_original_seed) ... ok
+test_sampling_all_five_pairs (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_sampling_all_five_pairs) ... ok
+test_scan_end_to_end_true_ma24_gate (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_scan_end_to_end_true_ma24_gate) ... ok
+test_self_recall_at_candidate_pair_gate (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_self_recall_at_candidate_pair_gate) ... ok
+test_spike_support_is_translation_uniform (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_spike_support_is_translation_uniform) ... ok
+test_vector_scalar_equivalence_and_causality (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_vector_scalar_equivalence_and_causality) ... ok
+
+======================================================================
+ERROR: test_empty_chart_uses_seed_color (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_empty_chart_uses_seed_color)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/tests/test_hinged_role_tube.py", line 306, in test_empty_chart_uses_seed_color
+    image=render('S-0374',tube_profile(c,t,side,role),[],[],'test',(c,t),role)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/hinged_tube_render.py", line 19, in render
+    raise ValueError('WO-01 rendering forbids post-2024 seed anchors')
+ValueError: WO-01 rendering forbids post-2024 seed anchors
+
+======================================================================
+ERROR: test_export_source_span_and_review_binding (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_export_source_span_and_review_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/tests/test_hinged_role_tube.py", line 235, in test_export_source_span_and_review_binding
+    queue,png = export(root,'S-0374',profile,role,side,[entry],selected,**kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/hinged_tube_render.py", line 87, in export
+    raise ValueError('WO-01 export forbids post-2024 candidates')
+ValueError: WO-01 export forbids post-2024 candidates
+
+======================================================================
+FAIL: test_dislike_all_and_mixed_feedback (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_dislike_all_and_mixed_feedback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/tests/test_hinged_role_tube.py", line 129, in test_dislike_all_and_mixed_feedback
+    self.assertTrue(np.all(weights > 1))
+AssertionError: np.False_ is not true
+
+======================================================================
+FAIL: test_old_memory_ignored_and_stale_feedback_rejected (quant_lib.self_learner.phase3_atlas.tests.test_hinged_role_tube.HingedTubeTests.test_old_memory_ignored_and_stale_feedback_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zpjing/Downloads/ProjectAI/S_Research/quant_lib/self_learner/phase3_atlas/tests/test_hinged_role_tube.py", line 200, in test_old_memory_ignored_and_stale_feedback_rejected
+    self.assertTrue(np.all(memory(root,slot)[1] > 1))
+AssertionError: np.False_ is not true
+
+----------------------------------------------------------------------
+Ran 20 tests in 21.198s
+
+FAILED (failures=2, errors=2)
