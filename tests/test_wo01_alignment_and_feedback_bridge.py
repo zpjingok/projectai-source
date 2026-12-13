@@ -64,6 +64,51 @@ def test_contract_and_window_fidelity():
         assert loader.call_args.args[1:4] == ('XAUUSD', '30m', 'mt4:XAUUSD')
         assert mt4_cid == 'mt4:XAUUSD' and mt4_idx == 155
 
+    # Domestic cross-lunch 30m session bar (11:15 -> 13:45 = 9000s) and morning-halt clamped bar (10:00 -> 10:15 = 900s).
+    # Wall-clock timestamps stored as UTC seconds: 2024-06-12 10:00 = 1718186400, 11:15 = 1718190900.
+    t_1000 = 1718186400
+    t_1115 = 1718190900
+    session_bars = [
+        {'time': t_1000 - 1800, 'bar_end': '2024-06-12T10:00:00+08:00'},
+        {'time': t_1000, 'bar_end': '2024-06-12T10:15:00+08:00'},
+        {'time': t_1000 + 1800, 'bar_end': '2024-06-12T11:00:00+08:00'},
+        {'time': t_1115, 'bar_end': '2024-06-12T13:45:00+08:00'},
+    ]
+    with patch.object(mr.mre, 'complete_bars', return_value={'bars': session_bars}):
+        lunch_sig = dict(symbol='SHFE.br2409', scoring_contract_id='SHFE.br2409',
+                         anchor_t_star=t_1115, signal_time=t_1115,
+                         scoring_decision_ts=t_1115 + 9000, anchor_t_star_close=t_1115 + 9000,
+                         scoring_window_start_ts=t_1000 - 1800, scoring_span_bars=4)
+        _, cid_l, idx_l = mr.scoring_chart_rows(ROOT, lunch_sig, '30m')
+        assert cid_l == 'tianqin:SHFE.br2409' and idx_l == 3
+        with pytest.raises(mr.AnchorTimestampNotFoundError):
+            mr.scoring_chart_rows(ROOT, dict(lunch_sig, scoring_decision_ts=t_1115 + 9001, anchor_t_star_close=t_1115 + 9001), '30m')
+
+        halt_sig = dict(symbol='SHFE.br2409', scoring_contract_id='SHFE.br2409',
+                        anchor_t_star=t_1000, signal_time=t_1000,
+                        scoring_decision_ts=t_1000 + 900, anchor_t_star_close=t_1000 + 900,
+                        scoring_window_start_ts=t_1000 - 1800, scoring_span_bars=2)
+        _, cid_h, idx_h = mr.scoring_chart_rows(ROOT, halt_sig, '30m')
+        assert cid_h == 'tianqin:SHFE.br2409' and idx_h == 1
+        with pytest.raises(mr.AnchorTimestampNotFoundError):
+            mr.scoring_chart_rows(ROOT, dict(halt_sig, scoring_decision_ts=t_1000 + 901, anchor_t_star_close=t_1000 + 901), '30m')
+
+    # Raw Tianqin bar without bar_end (carries source_time) verifies via clamp_session_close_ts (10:00 -> 10:15 = 900s).
+    raw_tq_bars = [
+        {'time': t_1000 - 1800, 'source_time': '2024-06-12T09:30:00+08:00'},
+        {'time': t_1000, 'source_time': '2024-06-12T10:00:00+08:00'},
+        {'time': t_1000 + 1800, 'source_time': '2024-06-12T10:30:00+08:00'},
+    ]
+    with patch.object(mr.mre, 'complete_bars', return_value={'bars': raw_tq_bars}):
+        raw_halt_sig = dict(symbol='SHFE.br2409', scoring_contract_id='SHFE.br2409',
+                            anchor_t_star=t_1000, signal_time=t_1000,
+                            scoring_decision_ts=t_1000 + 900,
+                            scoring_window_start_ts=t_1000 - 1800, scoring_span_bars=2)
+        _, _, idx_rh = mr.scoring_chart_rows(ROOT, raw_halt_sig, '30m')
+        assert idx_rh == 1
+        with pytest.raises(mr.AnchorTimestampNotFoundError):
+            mr.scoring_chart_rows(ROOT, dict(raw_halt_sig, scoring_decision_ts=t_1000 + 901), '30m')
+
 
 def test_general_queue_exporters_preserve_identity_and_window(tmp_path):
     from quant_lib.self_learner.phase3_atlas import seed_fast_query as sfq
@@ -173,6 +218,10 @@ def test_feedback_bridge_idempotent():
                     saved[record['card_id']] = record
             assert Counter(r['shape_label'] for r in saved.values()) == +Counter(counts)
     assert all(before)
+    h_lines = [json.loads(l) for l in paths[0].read_text(encoding='utf-8').splitlines() if l.strip()]
+    v_lines = [json.loads(l) for l in paths[1].read_text(encoding='utf-8').splitlines() if l.strip()]
+    assert len(h_lines) == len(v_lines)
+    assert not any(r.get('metric_version') == 'tube_v3_1' and r.get('wave_id') is None and r.get('bridge_source') is None for r in v_lines)
 
 
 def test_feedback_bridge_transitions_revoke_versions_and_concurrency(tmp_path):
@@ -373,9 +422,15 @@ def test_export_identity_diagnostic_isolation_and_synthetic_scan_gate(tmp_path):
     (tmp_path / 'strategy-research-v2').mkdir()
     writer = lambda doc: write_stage1_alignment_queue(doc, queues_dir=tmp_path / 'queues')
     with patch.object(render, 'write_stage1_alignment_queue', writer):
-        queue, png = render.export(tmp_path, 'seed', profile, role, 1, [entry], [candidate],
-                                   seed_chart=(cache, 150), funnel={'weights_used': [1.] * 6, '_diagnostic_selected': [candidate]})
-    doc = json.loads(queue.read_text(encoding='utf-8'))
+        formal_queue, formal_png = render.export(tmp_path, 'seed', profile, role, 1, [entry], [candidate],
+                                                 seed_chart=(cache, 150), funnel={'weights_used': [1.] * 6, '_diagnostic_selected': [candidate]})
+    # When formal hits exist (<10), export() returns formal paths while diagnostic files are emitted separately.
+    assert formal_queue.name == 'hinged_tube_seed_alignment_queue.json'
+    assert formal_png.name == 'hinged_tube_seed_overlay.png' and formal_png.is_file()
+    diag_queue = tmp_path / 'queues/hinged_tube_seed_diagnostic_alignment_queue.json'
+    diag_png = tmp_path / 'runs/hinged_tube_seed_diagnostic_overlay.png'
+    assert diag_queue.is_file() and diag_png.is_file()
+    doc = json.loads(diag_queue.read_text(encoding='utf-8'))
     sig = doc['signals'][0]
     assert doc['queue_tier'] == 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
     assert sig['queue_tier'] == 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
@@ -385,14 +440,21 @@ def test_export_identity_diagnostic_isolation_and_synthetic_scan_gate(tmp_path):
     assert sig['scoring_window_start_ts'] == int(cache.open_ts[45])
     assert sig['candidate_uid'] == f"{sig['run_id']}:SHFE.br2405:30m:{int(cache.close_ts[150])}"
     assert sig['rank_index'] == 1 and sig['active_ma_periods'] == [20, 35, 50, 60]
-    assert png.name == 'hinged_tube_seed_diagnostic_overlay.png' and png.is_file()
     # Formal PNG and review manifest were NOT overwritten by diagnostic export!
-    assert (tmp_path / 'runs/hinged_tube_seed_overlay.png').is_file()
     formal_manifest = json.loads((tmp_path / 'runs/hinged_tube_seed_review.json').read_text(encoding='utf-8'))
     diag_manifest = json.loads((tmp_path / 'runs/hinged_tube_seed_diagnostic_review.json').read_text(encoding='utf-8'))
     assert formal_manifest['review_id'] != diag_manifest['review_id']
-    formal = json.loads((tmp_path / 'queues/hinged_tube_seed_alignment_queue.json').read_text(encoding='utf-8'))
+    formal = json.loads(formal_queue.read_text(encoding='utf-8'))
     assert len(formal['signals']) == 1 and 'queue_tier' not in formal and formal['signals'][0]['wave_id'] is not None
+
+    # When selected == [], export() returns diagnostic paths while formal empty queue/overlay still persist separately.
+    with patch.object(render, 'write_stage1_alignment_queue', writer):
+        empty_ret_q, empty_ret_png = render.export(tmp_path, 'seed_empty', profile, role, 1, [entry], [],
+                                                   seed_chart=(cache, 150), funnel={'weights_used': [1.] * 6, '_diagnostic_selected': [candidate]})
+    assert empty_ret_q.name == 'hinged_tube_seed_empty_diagnostic_alignment_queue.json'
+    assert empty_ret_png.name == 'hinged_tube_seed_empty_diagnostic_overlay.png' and empty_ret_png.is_file()
+    assert (tmp_path / 'queues/hinged_tube_seed_empty_alignment_queue.json').is_file()
+    assert (tmp_path / 'runs/hinged_tube_seed_empty_overlay.png').is_file()
 
     # Synthetic true_ma24 gate + same-slot quantiles + diagnostic dedup (migrated safely to <=2024 synthetic fixture).
     seed_zero = np.zeros((6, 61))

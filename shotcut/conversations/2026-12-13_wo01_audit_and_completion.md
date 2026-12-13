@@ -152,3 +152,13 @@ git add \
   shotcut/conversations/2026-12-13_wo01_audit_and_completion.md
 git commit -m "WO-01: enforce scoring-chart fidelity, feedback ledger bridge, and 4-route decoupling"
 ```
+
+---
+
+## 七、云端 Gemini 复验补丁记录（2026-12-13 收口）
+
+1. **P0（国内跨休市/小节截断 K 线定位）**：`research-ui/model_review.py` 的 `scoring_chart_rows()` 改为优先用 `anchor_t_star` / `signal_time` 定位开盘棒，再按 `bar_end`（+28800 天勤墙钟）→ 天勤 `clamp_session_close_ts` → 等距 `anchor + tf_sec` 严格校验 `scoring_decision_ts`，防跨午休（9000s）与早休截断（900s）误崩，且不放松篡改检测；`decision_time` 同步优先取 `scoring_decision_ts`。
+2. **P1（账本脏行清理）**：删除 `strategy-research-v2/visual_memory_ledger.jsonl` 第 143 行残留 CLI 冒烟记录（`review_id=2a150019f2f9`，无 `wave_id` / `bridge_source`），双账本恢复严格 181 : 181 一一对应；`test_feedback_bridge_idempotent` 新增等行数与零孤立 `tube_v3_1` 断言。
+3. **P2（导出返回值）**：`quant_lib/self_learner/phase3_atlas/hinged_tube_render.py` 的 `export()` 在附带诊断导出时改为 `formal_out if selected else diag_out`，避免 `0 < len(selected) < 10` 时返回诊断路径。
+4. **补充单测与回归**：`tests/test_wo01_alignment_and_feedback_bridge.py` 补全跨午休/早休截断/原棒 `clamp_session_close_ts`、双账本 181:181 校验及 `selected` 非空/空双分支导出返回断言；本单 8/8 通过、前端 2 项测试通过；合并回归本机实测 64 passed / 1 skipped / 1 failed（唯一失败为并发代理再次追加 `NOW.md` 至 6,338 字节超 6,144 字节，分支 `HEAD:NOW.md` 仍为 6,047 字节未触碰）。
+5. **收官边界**：仅追加推送至 `codex/ticket-1-cloud-review`，未自行重启 8780 工作台、未合入 `main`、未启动 WO-04/WO-02，上轮旧测试缓存读取越界披露永久保留。

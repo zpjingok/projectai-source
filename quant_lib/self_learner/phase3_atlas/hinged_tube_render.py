@@ -72,9 +72,10 @@ def export(root, seed_id, seed, seed_role, side, entries, selected, *, seed_char
     funnel = dict(funnel)
     diagnostic_selected = funnel.pop('_diagnostic_selected', None)
     if diagnostic_selected is not None:
-        export(root, seed_id, seed, seed_role, side, entries, selected, seed_chart=seed_chart, funnel=funnel)
-        return export(root, seed_id, seed, seed_role, side, entries, diagnostic_selected,
-                      seed_chart=seed_chart, funnel=dict(funnel, queue_tier='DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'))
+        formal_out = export(root, seed_id, seed, seed_role, side, entries, selected, seed_chart=seed_chart, funnel=funnel)
+        diag_out = export(root, seed_id, seed, seed_role, side, entries, diagnostic_selected,
+                          seed_chart=seed_chart, funnel=dict(funnel, queue_tier='DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'))
+        return formal_out if selected else diag_out
     diagnostic = funnel.get('queue_tier') == 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
     signals, rows = [], []
     run_id = hashlib.sha256((seed_id + json.dumps(funnel, sort_keys=True)).encode()).hexdigest()[:16]

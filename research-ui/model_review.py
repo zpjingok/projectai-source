@@ -1142,17 +1142,50 @@ def scoring_chart_rows(project, sig, tf):
     cid = f'{prefix}:{symbol}'
     decision = sig.get('scoring_decision_ts')
     tf_sec = sig.get('tf_seconds') or TF_SECONDS.get(tf)
-    if decision is not None:
+    open_hint = sig.get('anchor_t_star') if sig.get('anchor_t_star') is not None else sig.get('signal_time')
+    if open_hint is not None:
+        anchor = int(open_hint)
+    elif decision is not None:
         if not tf_sec:
             raise AnchorTimestampNotFoundError(f'AnchorTimestampNotFoundError: unknown timeframe {tf}')
         anchor = int(decision) - int(tf_sec)
     else:
-        anchor = int(sig['signal_time'])
+        raise AnchorTimestampNotFoundError(f'AnchorTimestampNotFoundError: {symbol} {tf} missing anchor')
     ds = mre.complete_bars(project, symbol, tf, cid, around=anchor)
-    times = [int(b['time']) for b in ds['bars']]
+    bars = ds['bars']
+    times = [int(b['time']) for b in bars]
     if anchor not in times:
         raise AnchorTimestampNotFoundError(f'AnchorTimestampNotFoundError: {symbol} {tf} {decision or anchor}')
     idx = times.index(anchor)
+    if decision is not None:
+        dec_i = int(decision)
+        if sig.get('anchor_t_star_close') is not None and int(sig['anchor_t_star_close']) != dec_i:
+            raise AnchorTimestampNotFoundError(f'AnchorTimestampNotFoundError: decision mismatch {symbol} {tf} {dec_i}')
+        bar = bars[idx]
+        if bar.get('bar_end') is not None:
+            be = datetime.fromisoformat(str(bar['bar_end']).replace('Z', '+00:00'))
+            expected_close = (
+                int(be.timestamp()) + (28800 if prefix == 'tianqin' else 0)
+                if be.tzinfo is not None
+                else int(be.replace(tzinfo=timezone.utc).timestamp())
+            )
+        elif prefix == 'tianqin' and ('source_time' in bar or 'row_source' in bar):
+            if not tf_sec:
+                raise AnchorTimestampNotFoundError(f'AnchorTimestampNotFoundError: unknown timeframe {tf}')
+            import sys as _sys
+            import numpy as _np
+            proj_s = str(Path(project).resolve())
+            if proj_s not in _sys.path:
+                _sys.path.insert(0, proj_s)
+            from quant_lib.self_learner.data_guard import clamp_session_close_ts
+            seq = [anchor, times[idx + 1]] if idx + 1 < len(times) else [anchor]
+            expected_close = int(clamp_session_close_ts(_np.asarray(seq, dtype=_np.int64), int(tf_sec), symbol, is_24x7=False)[0])
+        else:
+            if not tf_sec:
+                raise AnchorTimestampNotFoundError(f'AnchorTimestampNotFoundError: unknown timeframe {tf}')
+            expected_close = anchor + int(tf_sec)
+        if expected_close != dec_i:
+            raise AnchorTimestampNotFoundError(f'AnchorTimestampNotFoundError: close mismatch {symbol} {tf} {dec_i} != {expected_close}')
     start = sig.get('scoring_window_start_ts')
     if start is not None:
         start_i = int(start)
@@ -1959,7 +1992,7 @@ class ModelReview:
             "micro_tf": tf,
             "direction": direction,
             "signal_time": sig_t,
-            "decision_time": sig_t + TF_SECONDS.get(tf, 900),
+            "decision_time": int(sig["scoring_decision_ts"]) if sig.get("scoring_decision_ts") is not None else sig_t + TF_SECONDS.get(tf, 900),
             "trigger_dt": _fmt_dt(sig_t),
             "pairs": [{"macro_tf": sig.get("macro_tf") or tf, "signal_id": card_id, "pair_role": sig.get("pair_role") or strat, "in_ledger": pos is not None}],
             "highlight_mas": {"micro": sig["active_ma_periods"]} if sig.get("active_ma_periods") else sig.get("highlight_mas") or {},
