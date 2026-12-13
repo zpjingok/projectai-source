@@ -4201,9 +4201,30 @@
         "top5pct_fat_tail_r_retention": 0.6578,
         "passes_hard_constraints": false,
         "wrc_gate_passed": false,
-        "hansen_spa_p": 0.17083,
-        "studentized_wrc_p": 0.17083,
+        "hansen_spa_p": 0.37862,
+        "studentized_wrc_p": 0.37862,
+        "batch_n_trials": 6,
         "passes_all": false
+      },
+      "batch_wrc_verdict": {
+        "valid": true,
+        "n_current_trials": 6,
+        "n_historical_ledger_trials": 213,
+        "n_cumulative_total_trials": 219,
+        "n_trading_days": 574,
+        "best_trial_name": "WO02_C5_dt_d2_ml18",
+        "best_trial_idx": 5,
+        "best_daily_excess_mean_r": 0.091939,
+        "best_studentized_t": 0.8944,
+        "studentized_wrc_p": 0.37862,
+        "hansen_spa_p": 0.37862,
+        "raw_wrc_p": 0.4026,
+        "alpha_raw": 0.05,
+        "alpha_cumulative_adjusted": 0.02135,
+        "passes_batch_spa": false,
+        "passes_cumulative_gate": false,
+        "gate_passed": false,
+        "rejection_reason": "FAILED_BATCH_WRC_SPA (spa_p=0.3786, stud_wrc_p=0.3786, alpha=0.0500)"
       },
       "n_pos_train": 1354,
       "n_l1_train": 742,
@@ -4221,7 +4242,8 @@
           "passes_hard_constraints": false,
           "wrc_gate_passed": false,
           "hansen_spa_p": 1.0,
-          "studentized_wrc_p": 0.65435,
+          "studentized_wrc_p": 0.37862,
+          "batch_n_trials": 6,
           "passes_all": false
         },
         {
@@ -4237,7 +4259,8 @@
           "passes_hard_constraints": false,
           "wrc_gate_passed": false,
           "hansen_spa_p": 1.0,
-          "studentized_wrc_p": 0.65435,
+          "studentized_wrc_p": 0.37862,
+          "batch_n_trials": 6,
           "passes_all": false
         },
         {
@@ -4253,7 +4276,8 @@
           "passes_hard_constraints": false,
           "wrc_gate_passed": false,
           "hansen_spa_p": 1.0,
-          "studentized_wrc_p": 0.65435,
+          "studentized_wrc_p": 0.37862,
+          "batch_n_trials": 6,
           "passes_all": false
         },
         {
@@ -4269,7 +4293,8 @@
           "passes_hard_constraints": false,
           "wrc_gate_passed": false,
           "hansen_spa_p": 1.0,
-          "studentized_wrc_p": 0.82018,
+          "studentized_wrc_p": 0.37862,
+          "batch_n_trials": 6,
           "passes_all": false
         },
         {
@@ -4284,8 +4309,9 @@
           "top5pct_fat_tail_r_retention": 0.5756,
           "passes_hard_constraints": false,
           "wrc_gate_passed": false,
-          "hansen_spa_p": 0.38861,
-          "studentized_wrc_p": 0.38861,
+          "hansen_spa_p": 0.37862,
+          "studentized_wrc_p": 0.37862,
+          "batch_n_trials": 6,
           "passes_all": false
         },
         {
@@ -4300,8 +4326,9 @@
           "top5pct_fat_tail_r_retention": 0.6578,
           "passes_hard_constraints": false,
           "wrc_gate_passed": false,
-          "hansen_spa_p": 0.17083,
-          "studentized_wrc_p": 0.17083,
+          "hansen_spa_p": 0.37862,
+          "studentized_wrc_p": 0.37862,
+          "batch_n_trials": 6,
           "passes_all": false
         }
       ]
@@ -4316,23 +4343,23 @@
       "dev_delta_net_1t_r": -18.0793,
       "wrc_verdict": {
         "valid": true,
-        "n_current_trials": 1,
-        "n_historical_ledger_trials": 33,
-        "n_cumulative_total_trials": 34,
-        "n_trading_days": 573,
+        "n_current_trials": 5,
+        "n_historical_ledger_trials": 213,
+        "n_cumulative_total_trials": 218,
+        "n_trading_days": 574,
         "best_trial_name": "WO02_C6_sc2",
-        "best_trial_idx": 0,
-        "best_daily_excess_mean_r": -0.031552,
-        "best_studentized_t": -0.368,
-        "studentized_wrc_p": 0.64436,
+        "best_trial_idx": 2,
+        "best_daily_excess_mean_r": -0.031497,
+        "best_studentized_t": -0.3741,
+        "studentized_wrc_p": 0.91808,
         "hansen_spa_p": 1.0,
-        "raw_wrc_p": 0.64436,
+        "raw_wrc_p": 0.91908,
         "alpha_raw": 0.05,
-        "alpha_cumulative_adjusted": 0.02657,
+        "alpha_cumulative_adjusted": 0.02135,
         "passes_batch_spa": false,
         "passes_cumulative_gate": false,
         "gate_passed": false,
-        "rejection_reason": "NON_POSITIVE_EXCESS_MEAN (-0.03155R/day <= 0)"
+        "rejection_reason": "NON_POSITIVE_EXCESS_MEAN (-0.03150R/day <= 0)"
       },
       "tested_grid": [
         {
@@ -4349,6 +4376,8 @@
           "dev_net_1t_r": 145.4112,
           "delta_dev_net_1t_r": -53.0856,
           "hansen_spa_p": 1.0,
+          "studentized_wrc_p": 0.91808,
+          "batch_n_trials": 5,
           "wrc_gate_passed": false
         },
         {
@@ -4365,6 +4394,8 @@
           "dev_net_1t_r": 166.1346,
           "delta_dev_net_1t_r": -32.3623,
           "hansen_spa_p": 1.0,
+          "studentized_wrc_p": 0.91808,
+          "batch_n_trials": 5,
           "wrc_gate_passed": false
         },
         {
@@ -4381,6 +4412,8 @@
           "dev_net_1t_r": 180.4175,
           "delta_dev_net_1t_r": -18.0793,
           "hansen_spa_p": 1.0,
+          "studentized_wrc_p": 0.91808,
+          "batch_n_trials": 5,
           "wrc_gate_passed": false
         },
         {
@@ -4397,6 +4430,8 @@
           "dev_net_1t_r": 130.7915,
           "delta_dev_net_1t_r": -67.7053,
           "hansen_spa_p": 1.0,
+          "studentized_wrc_p": 0.91808,
+          "batch_n_trials": 5,
           "wrc_gate_passed": false
         },
         {
@@ -4413,6 +4448,8 @@
           "dev_net_1t_r": 132.0556,
           "delta_dev_net_1t_r": -66.4412,
           "hansen_spa_p": 1.0,
+          "studentized_wrc_p": 0.91808,
+          "batch_n_trials": 5,
           "wrc_gate_passed": false
         }
       ]
@@ -15231,6 +15268,6 @@
         }
       }
     },
-    "ledger_trials_appended": 6
+    "ledger_trials_appended": 7
   }
 }

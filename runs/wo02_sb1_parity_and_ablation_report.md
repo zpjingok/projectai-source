@@ -3,7 +3,7 @@
 - **生成时间**：`2026-12-13T18:31:19+08:00`
 - **路由与数据锁**：`Route-B` 独立路由；严格锁死 `<= 2024-12-31`（国内 `< 1735689600`），`OOT_2025 / Vault_2026` 零读取、零消耗；品种限定 `Constitutional All_15`（不含 `SHFE.au / SHFE.ag`）。
 - **对拍差异文件**：`runs/wo02_parity_diff.json`
-- **试次台账追加**：已向 `runs/evolution_ledger.jsonl` 如实记账 `6` 条 WO-02 消融试次。
+- **试次台账追加**：已向 `runs/evolution_ledger.jsonl` 如实记账 `7` 条 WO-02 消融试次。
 
 ## 一、Tier-1 Legacy vs Tier-2 Replica vs Tier-3 Tradable 三层对照（2023–2024）
 
@@ -112,18 +112,18 @@
 ### 3.3 `C4`（移除 W25 止损宽度门控）、`C5`（仅 L1 浅层白盒护栏）与 `C6`（v6.1 Scratch）审计
 
 - **C4 移除 W25 门控影响**：Full 9 年机会数 `13650 -> 14144`（`+494` 笔）；Top 5% 肥尾大单合计 `+4194.92 R (683笔) -> +3731.19 R (708笔)`；Dev 净 1t `+198.50 -> +186.84 R`，OOF 净 1t `+47.52 -> +136.24 R`。
-- **C5 护栏结论**：状态 `NO_OP_GUARDRAIL_FAILED_WRC_OR_HARD_CONSTRAINTS`，规则：`NO_OP (keep all; no depth<=2 L1 rule cleared hard retention + WRC/SPA)`（Dev 训练集仅含正样本 `1354` 笔 vs `L1` 真废单 `742` 笔，`L2/L3/L4` 物理隔离）。
+- **C5 护栏结论**：状态 `NO_OP_GUARDRAIL_FAILED_WRC_OR_HARD_CONSTRAINTS`，规则：`NO_OP (keep all; no depth<=2 L1 rule cleared hard retention + WRC/SPA)`（Dev 训练集仅含正样本 `1354` 笔 vs `L1` 真废单 `742` 笔，`L2/L3/L4` 物理隔离；整批联合 WRC/SPA `M=6`, `SPA p=0.3786`, `N_hist=213`）。
 
-| C5 候选规则 | Dev 笔数 | Dev 增量(1t R) | ZPJ 标杆留存 | 好单召回 | Top5% 肥尾留存 | Hansen SPA p | 是否通过 |
+| C5 候选规则 | Dev 笔数 | Dev 增量(1t R) | ZPJ 标杆留存 | 好单召回 | Top5% 肥尾留存 | 联合 SPA p | 是否通过 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | `dt_d1_ml8` | 3199 | -27.68 | 0/1 (0%) | 46.3% | 41.8% | 1.0000 | REJECT |
 | `dt_d1_ml12` | 3199 | -27.68 | 0/1 (0%) | 46.3% | 41.8% | 1.0000 | REJECT |
 | `dt_d1_ml18` | 3199 | -27.68 | 0/1 (0%) | 46.3% | 41.8% | 1.0000 | REJECT |
 | `dt_d2_ml8` | 3845 | -39.89 | 1/1 (100%) | 84.9% | 79.3% | 1.0000 | REJECT |
-| `dt_d2_ml12` | 3469 | +20.69 | 0/1 (0%) | 61.3% | 57.6% | 0.3886 | REJECT |
-| `dt_d2_ml18` | 3637 | +52.77 | 0/1 (0%) | 72.5% | 65.8% | 0.1708 | REJECT |
+| `dt_d2_ml12` | 3469 | +20.69 | 0/1 (0%) | 61.3% | 57.6% | 0.3786 | REJECT |
+| `dt_d2_ml18` | 3637 | +52.77 | 0/1 (0%) | 72.5% | 65.8% | 0.3786 | REJECT |
 
-- **C6 Scratch 结论**：Dev 最优参数 `k*=3`, `unrealized<=-0.25`, `mfe<0.2`；Dev 相对 C0 增量 `-18.08 R`（Hansen SPA `p=1.0000`），OOF 相对 C0 增量 `+8.49 R`。
+- **C6 Scratch 结论**：Dev 最优参数 `k*=3`, `unrealized<=-0.25`, `mfe<0.2`；Dev 相对 C0 增量 `-18.08 R`（整批联合 `M=5` Hansen SPA `p=1.0000`, `N_hist=213`），OOF 相对 C0 增量 `+8.49 R`。
 
 ## 四、已达标迁入 `quant_lib/` 的干净可复用积木清单
 

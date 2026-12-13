@@ -897,30 +897,46 @@ def _build_synchronized_daily_r(
     return out
 
 
-def _evaluate_arm_wrc_vs_c0(
-    arm_name: str,
-    arm_trades: Sequence[Mapping[str, Any]],
+def _evaluate_batch_wrc_vs_c0(
+    arm_trades_by_name: Mapping[str, Sequence[Mapping[str, Any]]],
     c0_trades: Sequence[Mapping[str, Any]],
     *,
     ledger_path: Path | str = DEFAULT_EVOLUTION_LEDGER,
     n_boot: int = 1000,
 ) -> dict[str, Any]:
-    """Run synchronized trading-day Studentized WRC + Hansen SPA of `arm_trades` vs `c0_trades`."""
-    all_ts = [
-        int(t.get("entry_close_ts", t.get("signal_close_ts", 0)))
-        for t in list(c0_trades) + list(arm_trades)
-    ]
+    """Run joint family-wise Studentized WRC + Hansen SPA for a batch of candidate arms vs `c0_trades`."""
+    if not arm_trades_by_name:
+        return {
+            "valid": False,
+            "n_current_trials": 0,
+            "gate_passed": False,
+            "hansen_spa_p": 1.0,
+            "studentized_wrc_p": 1.0,
+        }
+    all_ts = [int(t.get("entry_close_ts", t.get("signal_close_ts", 0))) for t in c0_trades]
+    for trades in arm_trades_by_name.values():
+        all_ts.extend(int(t.get("entry_close_ts", t.get("signal_close_ts", 0))) for t in trades)
     if not all_ts:
-        return {"valid": False, "gate_passed": False, "hansen_spa_p": 1.0, "studentized_wrc_p": 1.0}
+        return {
+            "valid": False,
+            "n_current_trials": len(arm_trades_by_name),
+            "gate_passed": False,
+            "hansen_spa_p": 1.0,
+            "studentized_wrc_p": 1.0,
+        }
     ts_arr = np.array(all_ts, dtype=np.int64)
-    assert_no_post_2024_timestamps(ts_arr, context=f"wrc:{arm_name}")
+    batch_label = ",".join(list(arm_trades_by_name.keys())[:3])
+    assert_no_post_2024_timestamps(ts_arr, context=f"wrc:{batch_label}")
     uniq_days = np.unique((ts_arr + 3 * 3600) // 86400)
     # Build synthetic day close timestamps strictly < TS_2025_START for evaluate_multiple_testing_gate
     day_ts = np.minimum(uniq_days * 86400 - 3 * 3600 + 54000, TS_2025_START - 60)
     base_daily = _build_synchronized_daily_r(c0_trades, uniq_days, metric_key="net_1t_r")
-    cand_daily = _build_synchronized_daily_r(arm_trades, uniq_days, metric_key="net_1t_r")
+    cand_daily_map = {
+        str(name): _build_synchronized_daily_r(trades, uniq_days, metric_key="net_1t_r")
+        for name, trades in arm_trades_by_name.items()
+    }
     verdict = evaluate_multiple_testing_gate(
-        {arm_name: cand_daily},
+        cand_daily_map,
         base_daily,
         day_ts,
         is_mt4=False,
@@ -929,6 +945,23 @@ def _evaluate_arm_wrc_vs_c0(
         winsorize_pct=None,
     )
     return verdict.to_dict()
+
+
+def _evaluate_arm_wrc_vs_c0(
+    arm_name: str,
+    arm_trades: Sequence[Mapping[str, Any]],
+    c0_trades: Sequence[Mapping[str, Any]],
+    *,
+    ledger_path: Path | str = DEFAULT_EVOLUTION_LEDGER,
+    n_boot: int = 1000,
+) -> dict[str, Any]:
+    """Run synchronized trading-day Studentized WRC + Hansen SPA of a single `arm_trades` vs `c0_trades`."""
+    return _evaluate_batch_wrc_vs_c0(
+        {arm_name: arm_trades},
+        c0_trades,
+        ledger_path=ledger_path,
+        n_boot=n_boot,
+    )
 
 
 def _fit_c5_l1_whitebox_guardrail(
@@ -1023,9 +1056,8 @@ def _fit_c5_l1_whitebox_guardrail(
 
             candidate_specs.append((f"dt_d{depth}_ml{int(min_leaf_frac*100)}", _make_pred(clf, keep_leaves), desc))
 
-    tested_logs: list[dict[str, Any]] = []
-    best_passing: dict[str, Any] | None = None
-    best_any: dict[str, Any] | None = None
+    prelim_records: list[dict[str, Any]] = []
+    cand_trades_batch: dict[str, list[dict[str, Any]]] = {}
 
     for name, pred_fn, desc in candidate_specs:
         filtered_dev = [c for c in raw_dev_elig if pred_fn(c)]
@@ -1047,18 +1079,17 @@ def _fit_c5_l1_whitebox_guardrail(
 
         cand_net1 = sum(float(t["net_1t_r"]) for t in acc_trades)
         delta_net1 = cand_net1 - c0_dev_net1
-        wrc = _evaluate_arm_wrc_vs_c0(f"WO02_C5_{name}", acc_trades, c0_dev_trades, ledger_path=ledger_path, n_boot=n_boot_wrc)
-
         passes_hard = bool(
             bench_retention >= 1.0 - 1e-12
             and good_recall >= 0.80 - 1e-12
             and fat_tail_ret >= 0.85 - 1e-12
             and delta_net1 > 0.0
         )
-        passes_all = bool(passes_hard and wrc.get("gate_passed", False))
-
-        rec = {
+        trial_key = f"WO02_C5_{name}"
+        cand_trades_batch[trial_key] = acc_trades
+        prelim_records.append({
             "name": name,
+            "trial_key": trial_key,
             "rule_desc": desc,
             "n_dev_trades": len(acc_trades),
             "dev_net_1t_r": round(cand_net1, 4),
@@ -1068,14 +1099,34 @@ def _fit_c5_l1_whitebox_guardrail(
             "good_trade_recall": round(good_recall, 4),
             "top5pct_fat_tail_r_retention": round(fat_tail_ret, 4),
             "passes_hard_constraints": passes_hard,
-            "wrc_gate_passed": bool(wrc.get("gate_passed", False)),
-            "hansen_spa_p": wrc.get("hansen_spa_p", 1.0),
-            "studentized_wrc_p": wrc.get("studentized_wrc_p", 1.0),
-            "passes_all": passes_all,
             "_pred_fn": pred_fn,
-            "_wrc": wrc,
-        }
-        tested_logs.append({k: v for k, v in rec.items() if not k.startswith("_")})
+        })
+
+    # Joint family-wise WRC/SPA across ALL C5 tree candidates in one batch (prevents n_current_trials=1 splitting)
+    batch_wrc = _evaluate_batch_wrc_vs_c0(
+        cand_trades_batch, c0_dev_trades, ledger_path=ledger_path, n_boot=n_boot_wrc
+    )
+    batch_passed = bool(batch_wrc.get("gate_passed", False))
+    batch_spa_p = float(batch_wrc.get("hansen_spa_p", 1.0))
+    batch_stud_p = float(batch_wrc.get("studentized_wrc_p", 1.0))
+    batch_n_trials = int(batch_wrc.get("n_current_trials", len(cand_trades_batch)))
+
+    tested_logs: list[dict[str, Any]] = []
+    best_passing: dict[str, Any] | None = None
+    best_any: dict[str, Any] | None = None
+
+    for rec in prelim_records:
+        pos_delta = float(rec["delta_dev_net_1t_r"]) > 0.0
+        cand_wrc_pass = bool(batch_passed and pos_delta)
+        passes_all = bool(rec["passes_hard_constraints"] and cand_wrc_pass)
+        rec["wrc_gate_passed"] = cand_wrc_pass
+        rec["hansen_spa_p"] = batch_spa_p if pos_delta else 1.0
+        rec["studentized_wrc_p"] = batch_stud_p
+        rec["batch_n_trials"] = batch_n_trials
+        rec["passes_all"] = passes_all
+        rec["_wrc"] = batch_wrc
+
+        tested_logs.append({k: v for k, v in rec.items() if not k.startswith("_") and k != "trial_key"})
         if best_any is None or rec["delta_dev_net_1t_r"] > best_any["delta_dev_net_1t_r"]:
             best_any = rec
         if passes_all:
@@ -1089,8 +1140,9 @@ def _fit_c5_l1_whitebox_guardrail(
             "selected_name": best_passing["name"],
             "rule_desc": best_passing["rule_desc"],
             "predicate_fn": best_passing["_pred_fn"],
-            "dev_audit": {k: v for k, v in best_passing.items() if not k.startswith("_")},
-            "wrc_verdict": best_passing["_wrc"],
+            "dev_audit": {k: v for k, v in best_passing.items() if not k.startswith("_") and k != "trial_key"},
+            "wrc_verdict": batch_wrc,
+            "batch_wrc_verdict": batch_wrc,
             "n_pos_train": n_pos_train,
             "n_l1_train": n_l1_train,
             "candidates_tested": tested_logs,
@@ -1104,8 +1156,10 @@ def _fit_c5_l1_whitebox_guardrail(
         "rule_desc": "NO_OP (keep all; no depth<=2 L1 rule cleared hard retention + WRC/SPA)",
         "predicate_fn": lambda _cand: True,
         "best_rejected_candidate": (
-            {k: v for k, v in best_any.items() if not k.startswith("_")} if best_any is not None else None
+            {k: v for k, v in best_any.items() if not k.startswith("_") and k != "trial_key"}
+            if best_any is not None else None
         ),
+        "batch_wrc_verdict": batch_wrc,
         "n_pos_train": n_pos_train,
         "n_l1_train": n_l1_train,
         "candidates_tested": tested_logs,
@@ -1127,10 +1181,10 @@ def _select_c6_l2_scratch_config(
         cid for cid, meta in l1_l4_dev["labels_by_id"].items()
         if meta.get("loss_class") == "L2_STALL_DRIFT_1_4B"
     }
-    tested: list[dict[str, Any]] = []
+    prelim_grid: list[dict[str, Any]] = []
+    sc_trades_batch: dict[str, list[dict[str, Any]]] = {}
     best_cfg_idx = 1  # default k*=3 (-0.35R / <0.25R MFE)
     best_delta = -1e9
-    best_wrc: dict[str, Any] = {}
 
     for sc_i, sc_cfg in enumerate(SCRATCH_CANDIDATE_GRID):
         sc_key = f"sc_{sc_i}"
@@ -1145,8 +1199,8 @@ def _select_c6_l2_scratch_config(
         n_l2_caught = sum(1 for t in acc if bool(t.get("triggered_scratch")) and str(t["candidate_id"]) in l2_ids)
         net1 = sum(float(t["net_1t_r"]) for t in acc)
         delta1 = net1 - c0_dev_net1
-        wrc = _evaluate_arm_wrc_vs_c0(f"WO02_C6_sc{sc_i}", acc, c0_dev_trades, ledger_path=ledger_path, n_boot=n_boot_wrc)
-        tested.append({
+        sc_trades_batch[f"WO02_C6_sc{sc_i}"] = acc
+        prelim_grid.append({
             "scratch_key": sc_key,
             "config": sc_cfg.to_dict(),
             "n_dev_trades": len(acc),
@@ -1155,19 +1209,36 @@ def _select_c6_l2_scratch_config(
             "n_l2_total": len(l2_ids),
             "dev_net_1t_r": round(net1, 4),
             "delta_dev_net_1t_r": round(delta1, 4),
-            "hansen_spa_p": wrc.get("hansen_spa_p", 1.0),
-            "wrc_gate_passed": bool(wrc.get("gate_passed", False)),
         })
         if delta1 > best_delta:
             best_delta = delta1
             best_cfg_idx = sc_i
-            best_wrc = wrc
+
+    # Joint family-wise WRC/SPA across ALL 5 Scratch grid configs in one batch
+    batch_wrc = _evaluate_batch_wrc_vs_c0(
+        sc_trades_batch, c0_dev_trades, ledger_path=ledger_path, n_boot=n_boot_wrc
+    )
+    batch_passed = bool(batch_wrc.get("gate_passed", False))
+    batch_spa_p = float(batch_wrc.get("hansen_spa_p", 1.0))
+    batch_stud_p = float(batch_wrc.get("studentized_wrc_p", 1.0))
+    batch_n_trials = int(batch_wrc.get("n_current_trials", len(sc_trades_batch)))
+
+    tested: list[dict[str, Any]] = []
+    for row in prelim_grid:
+        pos_d = float(row["delta_dev_net_1t_r"]) > 0.0
+        tested.append({
+            **row,
+            "hansen_spa_p": batch_spa_p if pos_d else 1.0,
+            "studentized_wrc_p": batch_stud_p,
+            "batch_n_trials": batch_n_trials,
+            "wrc_gate_passed": bool(batch_passed and pos_d),
+        })
 
     return {
         "best_scratch_key": f"sc_{best_cfg_idx}",
         "best_config": SCRATCH_CANDIDATE_GRID[best_cfg_idx].to_dict(),
         "dev_delta_net_1t_r": round(best_delta, 4),
-        "wrc_verdict": best_wrc,
+        "wrc_verdict": batch_wrc,
         "tested_grid": tested,
     }
 
@@ -1338,6 +1409,7 @@ def run_c0_c6_ablation(
             seed_metrics.append(m_r)
         if seed_metrics:
             avg_n = float(np.mean([m["n_trades"] for m in seed_metrics]))
+            avg_net0 = float(np.mean([m["net_0t_r"] for m in seed_metrics]))
             avg_net1 = float(np.mean([m["net_1t_r"] for m in seed_metrics]))
             std_net1 = float(np.std([m["net_1t_r"] for m in seed_metrics]))
             avg_net2 = float(np.mean([m["net_2t_r"] for m in seed_metrics]))
@@ -1350,6 +1422,7 @@ def run_c0_c6_ablation(
             c3_res[sp] = {
                 "n_seeds": len(seed_metrics),
                 "n_trades": round(avg_n, 1),
+                "net_0t_r": round(avg_net0, 4),
                 "net_1t_r": round(avg_net1, 4),
                 "net_1t_r_std": round(std_net1, 4),
                 "net_2t_r": round(avg_net2, 4),
@@ -1369,7 +1442,7 @@ def run_c0_c6_ablation(
                 },
             }
         else:
-            c3_res[sp] = {"n_seeds": 0, "n_trades": 0, "net_1t_r": 0.0, "net_2t_r": 0.0}
+            c3_res[sp] = {"n_seeds": 0, "n_trades": 0, "net_0t_r": 0.0, "net_1t_r": 0.0, "net_2t_r": 0.0}
     arms_out["C3_Random_WithTrend_Entry"] = c3_res
 
     # Record WO-02 ablation trials honestly into runs/evolution_ledger.jsonl
@@ -1379,6 +1452,7 @@ def run_c0_c6_ablation(
             ("WO02_SB1_C1_NoRiver", "WO-02 S-B1移除RiverContext消融", "C1_No_RiverContext"),
             ("WO02_SB1_C2a_Fixed2R", "WO-02 S-B1替换固定2R离场消融", "C2a_Exit_Fixed2R"),
             ("WO02_SB1_C2b_Trail3p", "WO-02 S-B1替换3p宽吊灯离场消融", "C2b_Exit_WideTrail3p"),
+            ("WO02_SB1_C2c_XCH3NoStepBE", "WO-02 S-B1纯X-CH3无StepBE离场消融", "C2c_Exit_XCH3_NoStepBE"),
             ("WO02_SB1_C4_NoW25", "WO-02 S-B1移除W25止损宽度门控消融", "C4_No_W25RiskGate"),
             ("WO02_SB1_C5_L1Guard", "WO-02 S-B1仅L1真废单浅层白盒护栏", "C5_L1_Whitebox_Guardrail"),
             ("WO02_SB1_C6_ScratchV61", "WO-02 S-B1挂载v6.1起跑平推消融", "C6_C0_Plus_ScratchV61"),
@@ -1625,6 +1699,12 @@ def render_wo02_report_md(full_results: Mapping[str, Any]) -> str:
     c4f = arms["C4_No_W25RiskGate"]["full_2016_2024"]
     c0d = arms["C0_Full_Tradable"]["dev_2023_2024"]
     c0o = arms["C0_Full_Tradable"]["oof_2016_2022"]
+    c5_bw = c5_fit.get("batch_wrc_verdict") or {}
+    c5_bw_note = (
+        f"；整批联合 WRC/SPA `M={c5_bw.get('n_current_trials')}`, `SPA p={float(c5_bw.get('hansen_spa_p', 1.0)):.4f}`, `N_hist={c5_bw.get('n_historical_ledger_trials')}`"
+        if c5_bw
+        else ""
+    )
     lines.extend([
         "",
         "### 3.3 `C4`（移除 W25 止损宽度门控）、`C5`（仅 L1 浅层白盒护栏）与 `C6`（v6.1 Scratch）审计",
@@ -1632,13 +1712,13 @@ def render_wo02_report_md(full_results: Mapping[str, Any]) -> str:
         f"- **C4 移除 W25 门控影响**：Full 9 年机会数 `{c0f['n_trades']} -> {c4f['n_trades']}`（`{c4f['n_trades']-c0f['n_trades']:+d}` 笔）；"
         f"Top 5% 肥尾大单合计 `{c0f['top5pct_sum_1t_r']:+.2f} R ({c0f['top5pct_count']}笔) -> {c4f['top5pct_sum_1t_r']:+.2f} R ({c4f['top5pct_count']}笔)`；"
         f"Dev 净 1t `{c0d['net_1t_r']:+.2f} -> {c4d['net_1t_r']:+.2f} R`，OOF 净 1t `{c0o['net_1t_r']:+.2f} -> {c4o['net_1t_r']:+.2f} R`。",
-        f"- **C5 护栏结论**：状态 `{c5_fit['status']}`，规则：`{c5_fit['rule_desc']}`（Dev 训练集仅含正样本 `{c5_fit['n_pos_train']}` 笔 vs `L1` 真废单 `{c5_fit['n_l1_train']}` 笔，`L2/L3/L4` 物理隔离）。",
+        f"- **C5 护栏结论**：状态 `{c5_fit['status']}`，规则：`{c5_fit['rule_desc']}`（Dev 训练集仅含正样本 `{c5_fit['n_pos_train']}` 笔 vs `L1` 真废单 `{c5_fit['n_l1_train']}` 笔，`L2/L3/L4` 物理隔离{c5_bw_note}）。",
     ])
     c5_tested = c5_fit.get("candidates_tested") or []
     if c5_tested:
         lines.extend([
             "",
-            "| C5 候选规则 | Dev 笔数 | Dev 增量(1t R) | ZPJ 标杆留存 | 好单召回 | Top5% 肥尾留存 | Hansen SPA p | 是否通过 |",
+            "| C5 候选规则 | Dev 笔数 | Dev 增量(1t R) | ZPJ 标杆留存 | 好单召回 | Top5% 肥尾留存 | 联合 SPA p | 是否通过 |",
             "|---|---:|---:|---:|---:|---:|---:|---|",
         ])
         for row in c5_tested:
@@ -1648,10 +1728,11 @@ def render_wo02_report_md(full_results: Mapping[str, Any]) -> str:
                 f"{row['good_trade_recall']*100:.1f}% | {row['top5pct_fat_tail_r_retention']*100:.1f}% | "
                 f"{row['hansen_spa_p']:.4f} | {'PASS' if row['passes_all'] else 'REJECT'} |"
             )
+    c6_wrc = c6_fit.get("wrc_verdict") or {}
     lines.extend([
         "",
         f"- **C6 Scratch 结论**：Dev 最优参数 `k*={c6_fit['best_config']['k_star']}`, `unrealized<={c6_fit['best_config']['unrealized_net_r_thr']}`, `mfe<{c6_fit['best_config']['mfe_to_k_r_thr']}`；"
-        f"Dev 相对 C0 增量 `{c6_fit['dev_delta_net_1t_r']:+.2f} R`（Hansen SPA `p={c6_fit['wrc_verdict'].get('hansen_spa_p', 1.0):.4f}`），"
+        f"Dev 相对 C0 增量 `{c6_fit['dev_delta_net_1t_r']:+.2f} R`（整批联合 `M={c6_wrc.get('n_current_trials', len(c6_fit.get('tested_grid') or []))}` Hansen SPA `p={c6_wrc.get('hansen_spa_p', 1.0):.4f}`, `N_hist={c6_wrc.get('n_historical_ledger_trials', 0)}`），"
         f"OOF 相对 C0 增量 `{(arms['C6_C0_Plus_ScratchV61']['oof_2016_2022'].get('delta_vs_control') or {}).get('delta_net_1t_r', 0.0):+.2f} R`。",
         "",
         "## 四、已达标迁入 `quant_lib/` 的干净可复用积木清单",

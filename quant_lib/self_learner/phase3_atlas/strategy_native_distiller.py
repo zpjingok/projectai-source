@@ -908,16 +908,56 @@ def _filter_warmup_emitted(
 
 
 def _invoke_with_pre2025_disk_guard(fn: Callable[[], Any]) -> Any:
-    """Prevent `scurve_evo2_full_routed_5m_1d_v2._is_live_real_bars` from reading post-2024 disk parquet."""
+    """Prevent `scurve_evo2_full_routed_5m_1d_v2` from reading post-2024 disk parquet."""
     evo2_mod = sys.modules.get("quant_lib.strategies.scurve_evo2_full_routed_5m_1d_v2")
     if evo2_mod is None or not hasattr(evo2_mod, "_is_live_real_bars"):
         return fn()
     orig_is_live = getattr(evo2_mod, "_is_live_real_bars")
+    orig_get_disk = getattr(evo2_mod, "_get_disk_htf_cache", None)
+
+    def _forbid_disk(symbol: str) -> dict[str, Any]:
+        raise LeakageGuardError(
+            f"Forbidden disk HTF backfill invoked inside pre-2025 distiller guard for {symbol}"
+        )
+
     try:
         setattr(evo2_mod, "_is_live_real_bars", lambda *_a, **_kw: False)
+        if orig_get_disk is not None:
+            setattr(evo2_mod, "_get_disk_htf_cache", _forbid_disk)
         return fn()
     finally:
         setattr(evo2_mod, "_is_live_real_bars", orig_is_live)
+        if orig_get_disk is not None:
+            setattr(evo2_mod, "_get_disk_htf_cache", orig_get_disk)
+
+
+def _synthesize_causal_multiday_bars_from_1d(
+    bars_1d: Sequence[Mapping[str, Any]],
+    factor: int,
+) -> list[dict[str, Any]]:
+    """Synthesize strictly causal non-overlapping `2d/4d/8d` bars (with `trading_date`/`bar_end`) from `1d` bars."""
+    k = max(2, int(factor))
+    n = len(bars_1d)
+    if n < k:
+        return []
+    out: list[dict[str, Any]] = []
+    for i in range(0, n - k + 1, k):
+        grp = bars_1d[i : i + k]
+        c_ts = int(grp[-1].get("close_time", int(grp[-1]["time"]) + 86400))
+        dt_c = dt.datetime.fromtimestamp(c_ts, tz=dt.timezone.utc)
+        out.append({
+            "time": int(grp[0]["time"]),
+            "close_time": c_ts,
+            "trading_date": str(grp[-1].get("trading_date") or dt_c.strftime("%Y-%m-%d")),
+            "bar_end": str(grp[-1].get("bar_end") or dt_c.strftime("%Y-%m-%dT%H:%M:%S+08:00")),
+            "open": float(grp[0]["open"]),
+            "high": max(float(b["high"]) for b in grp),
+            "low": min(float(b["low"]) for b in grp),
+            "close": float(grp[-1]["close"]),
+            "is_complete": True,
+            "gap_before": False,
+        })
+    return out
 
 
 def _build_causal_multitf_bars_map(
@@ -925,14 +965,29 @@ def _build_causal_multitf_bars_map(
     target_ent: Any,
     norm_sym: str,
     target_bars: list[dict[str, Any]],
+    *,
+    allow_higher_tf_index_fallback: bool = True,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Assemble pre-2025 sibling-TF bar dicts for `(source_kind, symbol)` capped at `target_ent.close_ts[-1]`."""
-    tf_map: dict[str, list[dict[str, Any]]] = {str(target_ent.timeframe): target_bars}
+    """Assemble pre-2025 sibling-TF bar dicts for `(source_kind, symbol)` capped at `target_ent.close_ts[-1]`.
+
+    - Preserves exact same-`source_kind` / same-`contract_id` bars on `target_ent.timeframe` and sibling TFs.
+    - When `target_ent` is a domestic `futures_contracts` series and `allow_higher_tf_index_fallback=True`,
+      strictly higher timeframes (`tf_sec > target_tf_sec`) may fall back to same-symbol `<= 2024`
+      `futures_index` bars (causally truncated at `close_ts <= max_cts`) when absent or shorter than
+      needed for higher-TF warmup (`< 320` bars).
+    - Causally synthesizes non-overlapping `2d/4d/8d` bars (with `trading_date`/`bar_end`) from truncated `1d`.
+    """
+    target_tf = str(target_ent.timeframe)
+    tf_map: dict[str, list[dict[str, Any]]] = {target_tf: target_bars}
     if target_ent.cache.n <= 0:
         return tf_map
     max_cts = int(target_ent.cache.close_ts[-1])
     src_kind = str(target_ent.source_kind)
     target_cid = str(target_ent.contract_id)
+    target_tf_sec = _tf_to_seconds_approx(target_tf)
+    is_target_mt4 = str(target_ent.market).lower() == "mt4" or src_kind.lower() == "mt4"
+
+    # Pass 1: exact source_kind (and exact contract_id for futures_contracts)
     for sib in valid_entries:
         sib_tf = str(sib.timeframe)
         if sib_tf in tf_map or str(sib.source_kind) != src_kind:
@@ -948,8 +1003,40 @@ def _build_causal_multitf_bars_map(
         end_k = int(np.searchsorted(sc.close_ts, max_cts, side="right"))
         if end_k <= 0:
             continue
-        all_b = _cache_to_bar_dicts(sc)
+        all_b = _cache_to_bar_dicts(sc, include_trading_date=(sib_tf.strip().lower() == "1d"))
         tf_map[sib_tf] = all_b[:end_k]
+
+    # Pass 2: strictly higher-TF fallback to same-symbol <=2024 futures_index for domestic single contracts
+    if allow_higher_tf_index_fallback and (not is_target_mt4) and src_kind == "futures_contracts":
+        for sib in valid_entries:
+            if str(sib.source_kind) != "futures_index":
+                continue
+            sib_tf = str(sib.timeframe)
+            if _tf_to_seconds_approx(sib_tf) <= target_tf_sec:
+                continue
+            sib_sym = _normalize_domestic_sym(sib.symbol)
+            if sib_sym != norm_sym:
+                continue
+            sc = sib.cache
+            if sc.n <= 0:
+                continue
+            assert_no_post_2024_timestamps(sc.close_ts, context=f"multitf_index_fallback:{sib_sym}:{sib_tf}")
+            end_k = int(np.searchsorted(sc.close_ts, max_cts, side="right"))
+            if end_k <= 0:
+                continue
+            cur_n = len(tf_map.get(sib_tf, ()))
+            if sib_tf not in tf_map or (cur_n < 320 and end_k > cur_n):
+                all_b = _cache_to_bar_dicts(sc, include_trading_date=(sib_tf.strip().lower() == "1d"))
+                tf_map[sib_tf] = all_b[:end_k]
+
+    # Pass 3: causal non-overlapping 1d -> 2d/4d/8d synthesis (with trading_date & bar_end)
+    bars_1d = tf_map.get("1d")
+    if bars_1d:
+        for k_day, md_tf in ((2, "2d"), (4, "4d"), (8, "8d")):
+            if md_tf not in tf_map:
+                synth = _synthesize_causal_multiday_bars_from_1d(bars_1d, k_day)
+                if synth:
+                    tf_map[md_tf] = synth
     return tf_map
 
 
@@ -1004,23 +1091,35 @@ def _resolve_strategy_file_path(strategy_id_or_path: str | Path, repo_root: Path
     return None, ""
 
 
-def _cache_to_bar_dicts(cache: SeriesFeatureCache) -> list[dict[str, Any]]:
+def _cache_to_bar_dicts(
+    cache: SeriesFeatureCache,
+    *,
+    include_trading_date: bool = False,
+) -> list[dict[str, Any]]:
     o = cache.c0 + cache.o_rel
     h = cache.c0 + cache.h_rel
     l = cache.c0 + cache.l_rel
     c = cache.c0 + cache.c_rel
-    return [
-        {
-            "time": int(cache.open_ts[i]),
-            "close_time": int(cache.close_ts[i]),
+    add_td = bool(include_trading_date or str(getattr(cache, "timeframe", "")).strip().lower() == "1d")
+    out: list[dict[str, Any]] = []
+    for i in range(cache.n):
+        o_ts = int(cache.open_ts[i])
+        c_ts = int(cache.close_ts[i])
+        row: dict[str, Any] = {
+            "time": o_ts,
+            "close_time": c_ts,
             "open": float(o[i]),
             "high": float(h[i]),
             "low": float(l[i]),
             "close": float(c[i]),
             "is_complete": True,
         }
-        for i in range(cache.n)
-    ]
+        if add_td:
+            dt_c = dt.datetime.fromtimestamp(c_ts, tz=dt.timezone.utc)
+            row["trading_date"] = dt_c.strftime("%Y-%m-%d")
+            row["bar_end"] = dt_c.strftime("%Y-%m-%dT%H:%M:%S+08:00")
+        out.append(row)
+    return out
 
 
 def resolve_strategy_adapter(
@@ -2031,14 +2130,22 @@ def generate_native_stage1_alignment_queue(
             out_dir=out_dir,
         )
 
-    # Allow index/MT4 in Stage 1 when golden anchors are used so 100% of Workbench cards open cleanly (Iron Rule 11)
-    valid_entries, excluded_syms, _ = _iter_validated_domestic_entries(
-        base_table, allow_index_for_stage1=has_anchors
+    # Allow index/MT4 in Stage 1 when golden anchors are used so 100% of Workbench cards open cleanly (Iron Rule 11).
+    # Retain full pre-filter validated lookup pool (all timeframes + <=2024 futures_index) for multi-TF regime gates.
+    all_dom_entries, excluded_syms, _ = _iter_validated_domestic_entries(
+        base_table, allow_index_for_stage1=True
     )
+    valid_entries = (
+        list(all_dom_entries)
+        if has_anchors
+        else [e for e in all_dom_entries if str(e.source_kind) != "futures_index"]
+    )
+    multitf_lookup_entries = list(all_dom_entries)
     if has_anchors:
         for ent in base_table.entries:
             if str(ent.market).lower() == "mt4" or str(ent.source_kind).lower() == "mt4":
                 valid_entries.append(ent)
+                multitf_lookup_entries.append(ent)
     if eff_allowed_tfs is not None:
         tf_set = set(eff_allowed_tfs)
         valid_entries = [e for e in valid_entries if _norm_tf_tier(str(e.timeframe)) in tf_set]
@@ -2072,7 +2179,7 @@ def generate_native_stage1_alignment_queue(
             wb_cid = _raw_cid if _raw_cid.startswith("tianqin:") else f"tianqin:{_bare_cid}"
         if adapter.emit_signals_multitf is not None and adapter.has_regime_gate:
             bars_by_tf_s1 = _build_causal_multitf_bars_map(
-                valid_entries, ent, norm_sym, _cache_to_bar_dicts(cache)
+                multitf_lookup_entries, ent, norm_sym, _cache_to_bar_dicts(cache)
             )
             emitted = adapter.emit_signals_multitf(norm_sym, str(ent.timeframe), cache, bars_by_tf_s1)
         else:
@@ -3281,6 +3388,10 @@ def run_native_double_knife_distillation(
     valid_entries, excluded_syms, excluded_idx_cnt = _iter_validated_domestic_entries(
         base_table, allow_index_for_stage1=False
     )
+    # Retain validated <=2024 domestic futures_index entries strictly as read-only higher-TF context pool.
+    multitf_lookup_s2, _, _ = _iter_validated_domestic_entries(
+        base_table, allow_index_for_stage1=True
+    )
 
     native_trades: list[dict[str, Any]] = []
     max_close_ts = 0
@@ -3301,7 +3412,11 @@ def run_native_double_knife_distillation(
 
         if adapter.emit_signals_multitf is not None and adapter.has_regime_gate:
             bars_by_tf_s2 = _build_causal_multitf_bars_map(
-                valid_entries, ent, norm_sym, _cache_to_bar_dicts(cache)
+                multitf_lookup_s2,
+                ent,
+                norm_sym,
+                _cache_to_bar_dicts(cache),
+                allow_higher_tf_index_fallback=True,
             )
             emitted = adapter.emit_signals_multitf(norm_sym, str(ent.timeframe), cache, bars_by_tf_s2)
         else:

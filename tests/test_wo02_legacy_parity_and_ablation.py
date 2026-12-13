@@ -563,3 +563,230 @@ def test_true_sl_excludes_profitable_trail_and_proportional_margin_scales_after_
     assert res["n_accepted"] == 120
     assert res["n_blocked_by_margin_cap"] == 0
     assert res["peak_margin_pct"] <= 80.0
+
+
+def test_p1_1_distiller_multitf_lookup_higher_tf_index_fallback_and_1d_to_4d_8d_synthesis() -> None:
+    """Verify P1-1: Stage 1 retains full-TF pool before `allowed_timeframes` filter, Stage 2 falls back to <=2024
+    higher-TF futures_index causally, and `_build_causal_multitf_bars_map` synthesizes 2d/4d/8d with trading_date/bar_end.
+    """
+    from types import SimpleNamespace
+    from quant_lib.self_learner.phase3_atlas.strategy_native_distiller import (
+        _build_causal_multitf_bars_map,
+        _cache_to_bar_dicts,
+        generate_native_stage1_alignment_queue,
+    )
+    from quant_lib.strategies.scurve_evo2_full_routed_5m_1d_v2 import _strict_close_ts_bar_ext
+
+    # 15m single-contract series: 100 bars starting 2024-05-01 09:00
+    t_15m_0 = _wall_ts(2024, 5, 1, 9, 0)
+    ots_15m = t_15m_0 + np.arange(100, dtype=np.int64) * 900
+    cts_15m = ots_15m + 900
+    max_cts_15m = int(cts_15m[-1])
+    p15 = 3000.0 + np.linspace(0.0, 20.0, 100)
+    sc_15m = SeriesFeatureCache.from_arrays(
+        open_ts=ots_15m, close_ts=cts_15m, open_p=p15, high_p=p15 + 3.0, low_p=p15 - 3.0, close_p=p15 + 1.0,
+        tf_seconds=900, tick=1.0, symbol="CZCE.SA", timeframe="15m",
+    )
+    # Short single-contract 1d (only 10 bars, insufficient for 4d/8d warmup)
+    t_1d_short = _wall_ts(2024, 4, 20, 0, 0)
+    ots_1d_short = t_1d_short + np.arange(10, dtype=np.int64) * 86400
+    p1d_s = np.full(10, 3000.0, dtype=np.float64)
+    sc_1d_short = SeriesFeatureCache.from_arrays(
+        open_ts=ots_1d_short, close_ts=ots_1d_short + 86400, open_p=p1d_s, high_p=p1d_s + 10.0, low_p=p1d_s - 10.0, close_p=p1d_s,
+        tf_seconds=86400, tick=1.0, symbol="CZCE.SA", timeframe="1d",
+    )
+    # Long <=2024 futures_index 60m & 1d (extends PAST max_cts_15m so causal truncation is tested!)
+    t_60m_0 = _wall_ts(2024, 4, 25, 9, 0)
+    ots_60m = t_60m_0 + np.arange(200, dtype=np.int64) * 3600
+    cts_60m = ots_60m + 3600
+    p60 = 3000.0 + np.linspace(0.0, 30.0, 200)
+    sc_60m_idx = SeriesFeatureCache.from_arrays(
+        open_ts=ots_60m, close_ts=cts_60m, open_p=p60, high_p=p60 + 5.0, low_p=p60 - 5.0, close_p=p60 + 2.0,
+        tf_seconds=3600, tick=1.0, symbol="CZCE.SA", timeframe="60m",
+    )
+    # 120 daily index bars: 100 before max_cts_15m and 20 strictly AFTER max_cts_15m (all still <= 2024-12-31)
+    t_1d_0 = max_cts_15m - 100 * 86400
+    ots_1d_idx = t_1d_0 + np.arange(120, dtype=np.int64) * 86400
+    cts_1d_idx = ots_1d_idx + 86400
+    p1d = 2900.0 + np.linspace(0.0, 120.0, 120)
+    sc_1d_idx = SeriesFeatureCache.from_arrays(
+        open_ts=ots_1d_idx, close_ts=cts_1d_idx, open_p=p1d, high_p=p1d + 12.0, low_p=p1d - 12.0, close_p=p1d + 4.0,
+        tf_seconds=86400, tick=1.0, symbol="CZCE.SA", timeframe="1d",
+    )
+
+    ent_15m = CompactBarEntry(
+        market="domestic", source_kind="futures_contracts", symbol="CZCE.SA",
+        contract_id="CZCE.SA2405", timeframe="15m", cache=sc_15m,
+    )
+    ent_1d_short = CompactBarEntry(
+        market="domestic", source_kind="futures_contracts", symbol="CZCE.SA",
+        contract_id="CZCE.SA2405", timeframe="1d", cache=sc_1d_short,
+    )
+    ent_60m_idx = CompactBarEntry(
+        market="domestic", source_kind="futures_index", symbol="CZCE.SA",
+        contract_id="KQ.i@CZCE.SA", timeframe="60m", cache=sc_60m_idx,
+    )
+    ent_1d_idx = CompactBarEntry(
+        market="domestic", source_kind="futures_index", symbol="CZCE.SA",
+        contract_id="KQ.i@CZCE.SA", timeframe="1d", cache=sc_1d_idx,
+    )
+    pool = [ent_15m, ent_1d_short, ent_60m_idx, ent_1d_idx]
+
+    # Direct check of `_build_causal_multitf_bars_map`
+    tf_map = _build_causal_multitf_bars_map(pool, ent_15m, "CZCE.SA", _cache_to_bar_dicts(sc_15m))
+    assert set(("15m", "60m", "1d", "2d", "4d", "8d")).issubset(tf_map.keys())
+    # Causal truncation: every 60m/1d/2d/4d/8d bar strictly <= max_cts_15m (no future index bars!)
+    assert len(tf_map["1d"]) == 100
+    assert all(int(b["close_time"]) <= max_cts_15m for b in tf_map["60m"])
+    assert all(int(b["close_time"]) <= max_cts_15m for b in tf_map["1d"])
+    assert len(tf_map["2d"]) == 50 and len(tf_map["4d"]) == 25 and len(tf_map["8d"]) == 12
+    for md_tf in ("2d", "4d", "8d"):
+        last_b = tf_map[md_tf][-1]
+        assert isinstance(last_b.get("trading_date"), str) and len(last_b["trading_date"]) == 10
+        assert isinstance(last_b.get("bar_end"), str) and last_b["bar_end"].endswith("+08:00")
+        assert int(last_b["close_time"]) <= max_cts_15m
+        assert _strict_close_ts_bar_ext(last_b, md_tf) >= int(last_b["close_time"])
+
+    # End-to-end Stage 1 check with `allowed_timeframes=("15m",)` proving parent TFs (60m + 4d/8d) survive filter!
+    with tempfile.TemporaryDirectory() as td:
+        mod_p = Path(td) / "synth_multitf_stage1.py"
+        mod_p.write_text(
+            "STRATEGY_ID = 'synth_multitf_p11'\n"
+            "TIMEFRAMES = ('15m', '60m', '1d')\n"
+            "EXIT_SCHEME = 'wide_trail_3p'\n"
+            "def REGIME_FN(sym, tf, bars, bars_by_tf):\n"
+            "    keys = set((bars_by_tf or {}).keys())\n"
+            "    has_all = {'60m', '1d', '2d', '4d', '8d'}.issubset(keys)\n"
+            "    has_md_meta = bool(has_all and (bars_by_tf['4d'][-1].get('bar_end')) and (bars_by_tf['8d'][-1].get('trading_date')))\n"
+            "    return {'veto_gold': bool(has_all and has_md_meta)}\n"
+            "def ENTRY_FN(sym, tf, bars, bars_by_tf):\n"
+            "    return [\n"
+            "        {'sig_idx': 70, 'side': 1, 'sl_price': 2990.0, 'tier': 'gold'},\n"
+            "        {'sig_idx': 80, 'side': -1, 'sl_price': 3030.0, 'tier': 'tier_b'},\n"
+            "    ]\n"
+            "def REGIME_GATE_FN(sig, ctx):\n"
+            "    if sig.get('tier') == 'gold' and (ctx or {}).get('veto_gold'):\n"
+            "        return False\n"
+            "    return True\n",
+            encoding="utf-8",
+        )
+        base_table = SimpleNamespace(entries=pool)
+        out = generate_native_stage1_alignment_queue(
+            task_id="test_p11_multitf",
+            base_table=base_table,
+            strategy_id_or_path=mod_p,
+            queues_dir=Path(td) / "queues",
+            allowed_timeframes=("15m",),
+            sample_size=10,
+            noise_sample_size=0,
+        )
+        import json
+        q_doc = json.loads(Path(out["queue_path"]).read_text(encoding="utf-8"))
+        # Only bar 80 (short) should survive; bar 70 (long gold) MUST be vetoed by 60m + 4d/8d regime gate!
+        sigs = q_doc["signals"]
+        assert len(sigs) == 1
+        assert sigs[0]["direction"] == "short"
+        assert int(sigs[0]["signal_time"]) == int(ots_15m[80])
+
+
+def test_p1_2_joint_batch_wrc_for_c5_c6_and_c3_net0t_and_c2c_ledger() -> None:
+    """Verify P1-2: C5 (all trees) and C6 (all 5 Scratch configs) call WRC/SPA ONCE jointly per family,
+    C3 records `net_0t_r`, and `run_c0_c6_ablation` logs `WO02_SB1_C2c_XCH3NoStepBE` to the ledger.
+    """
+    import json
+    from quant_lib.self_learner.legacy_distill import ablation_distiller as ad
+
+    t0 = _wall_ts(2023, 3, 1, 9, 0)
+    rng = np.random.default_rng(2026)
+
+    def _mk_exit(r0: float, r1: float, r2: float, exit_ts: int, mfe_r: float = 0.2, bars_held: int = 4, scratch: bool = False):
+        return {
+            "executed": True, "raw_0t_r": r0, "net_1t_r": r1, "net_2t_r": r2,
+            "exit_ts": exit_ts, "breakeven_close_ts": None, "exit_reason": "scratch_v61" if scratch else ("tp" if r1 > 0 else "sl_normal"),
+            "is_true_sl": (r1 <= -0.95), "sl_overshoot_r": 0.0, "mfe_r": mfe_r, "mae_r": -0.5,
+            "bars_held": bars_held, "mfe_by_bar": {1: mfe_r, 4: mfe_r}, "triggered_scratch": scratch,
+        }
+
+    raw_cands: list[dict] = []
+    for i in range(80):
+        et = t0 + i * 86400
+        ex = et + 4 * 3600
+        is_win = (i % 2 == 0)
+        f21 = (2.0 + rng.normal(0.0, 0.2, 21)).tolist() if is_win else (-2.0 + rng.normal(0.0, 0.2, 21)).tolist()
+        r1 = 2.0 if is_win else -1.0
+        sc_grid = {f"sc_{k}": _mk_exit(r1, r1 - 0.05 * k, r1 - 0.1 * k, ex, mfe_r=0.1, scratch=(not is_win)) for k in range(5)}
+        raw_cands.append({
+            "candidate_id": f"SYN_{i}",
+            "symbol": "CZCE.SA",
+            "contract_id": "CZCE.SA2405",
+            "timeframe": "30m",
+            "side": 1,
+            "split": "dev_2023_2024" if i < 60 else "oof_2016_2022",
+            "entry_close_ts": et,
+            "stop_pct": 0.015,
+            "passes_river": True,
+            "passes_w25": True,
+            "is_sb1_w25_eligible": True,
+            "is_zpj_benchmark_pre2025": False,
+            "features_21": f21,
+            "exit_stepbe": _mk_exit(r1 + 0.02, r1, r1 - 0.02, ex, mfe_r=2.5 if is_win else 0.1),
+            "exit_fixed2r": _mk_exit(r1 + 0.02, r1, r1 - 0.02, ex),
+            "exit_trail3p": _mk_exit(r1 + 0.02, r1, r1 - 0.02, ex),
+            "exit_xch3_nostepbe": _mk_exit(r1 + 0.05, r1 + 0.03, r1 + 0.01, ex),
+            "exit_scratch_grid": sc_grid,
+        })
+
+    # Random stream matching synthetic candidates
+    rand_stream = [
+        {
+            "candidate_id": f"RND_{i}", "symbol": "CZCE.SA", "timeframe": "30m", "side": 1,
+            "split": c["split"], "entry_close_ts": c["entry_close_ts"], "exit_ts": c["exit_stepbe"]["exit_ts"],
+            "breakeven_close_ts": None, "stop_pct": 0.015,
+            "raw_0t_r": 0.6, "net_1t_r": 0.5, "net_2t_r": 0.4, "executed": True,
+        }
+        for i, c in enumerate(raw_cands)
+    ]
+
+    wrc_calls: list[list[str]] = []
+    orig_wrc = ad.evaluate_multiple_testing_gate
+
+    def _spy_wrc(trial_outcomes_r, *args, **kwargs):
+        wrc_calls.append(list(trial_outcomes_r.keys()))
+        return orig_wrc(trial_outcomes_r, *args, **kwargs)
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp_ledger = Path(td) / "evolution_ledger.jsonl"
+        tmp_ledger.write_text("", encoding="utf-8")
+        extracted = {
+            "raw_candidates": raw_cands,
+            "random_streams": [rand_stream],
+            "tag_counts": {},
+        }
+        with patch.object(ad, "evaluate_multiple_testing_gate", side_effect=_spy_wrc):
+            res = ad.run_c0_c6_ablation(
+                extracted,
+                symbols=("CZCE.SA",),
+                ledger_path=tmp_ledger,
+                record_to_ledger=True,
+                n_boot_wrc=50,
+            )
+
+        # Verify C5 invoked joint batch WRC once (all trees together, never split n=1)
+        c5_calls = [keys for keys in wrc_calls if keys and all(k.startswith("WO02_C5_dt_") for k in keys)]
+        assert len(c5_calls) == 1 and len(c5_calls[0]) == len(res["c5_guardrail_fit"]["candidates_tested"])
+        assert len(c5_calls[0]) >= 2
+        assert res["c5_guardrail_fit"]["batch_wrc_verdict"]["n_current_trials"] == len(c5_calls[0])
+
+        # Verify C6 invoked joint batch WRC once with all 5 Scratch configs
+        c6_calls = [keys for keys in wrc_calls if keys and all(k.startswith("WO02_C6_sc") for k in keys)]
+        assert len(c6_calls) == 1 and len(c6_calls[0]) == 5
+        assert res["c6_scratch_fit"]["wrc_verdict"]["n_current_trials"] == 5
+
+        # Verify C3 has net_0t_r across all splits
+        for sp in ("dev_2023_2024", "oof_2016_2022", "full_2016_2024"):
+            assert "net_0t_r" in res["arms"]["C3_Random_WithTrend_Entry"][sp]
+
+        # Verify ledger recorded all 7 WO-02 trials including C2c
+        rows = [json.loads(line) for line in tmp_ledger.read_text(encoding="utf-8").splitlines() if line.strip()]
+        assert len(rows) == 7
+        assert "WO02_SB1_C2c_XCH3NoStepBE" in {r["formula_name"] for r in rows}

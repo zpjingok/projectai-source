@@ -25,7 +25,7 @@
 | `runs/wo02_parity_diff.json` | 产物 | 逐笔对拍明细审计 JSON |
 | `runs/wo02_sb1_parity_and_ablation_results.json` | 产物 | WO-02 全量结构化指标 JSON（铁律 7 唯一数字源） |
 | `runs/wo02_sb1_parity_and_ablation_report.md` | 产物 | 完整审计与消融报告（含宪法 7 项必报、分年/分周期/分 15 品种拆表） |
-| `runs/evolution_ledger.jsonl` | 追加 | 如实追加 6 条 WO-02 消融试次（总计 39 行） |
+| `runs/evolution_ledger.jsonl` | 追加 | 变基保留 `origin/main` 原有 213 行一字不动，末尾追加 7 条 WO-02 消融试次（含 `C2c`，总计 220 行） |
 
 ## 三、核心实证结果与决策锁定
 
@@ -42,7 +42,13 @@
      - **保留推广**：`RiverContext`（移除 `C1` 后 Full 9 年掉 **`-157.27 R`**）与 `StepBECh3Exit` / `X-CH3`（换固定 `+2R` 掉 **`-486.94 R`**，换 3p 宽吊灯掉 **`-271.58 R`**）。
      - **证伪/否决**：`B1Trigger` 9 年跨牛熊入场 Alpha 为负（同频随机顺势入场 `C3` 均值 `+343.39 R` 反超 `C0 +246.02 R` 达 `+97.38 R`，仅 Dev 2023–2024 `C0` 领先）；`W25RiskGate` 移除后（`C4`）9 年净 `1t` 反升 `+75.62 R` 且 `MaxDD` 降至 `296.19 R`；`C5`（L1 浅层白盒护栏，全部候选未过硬留存+WRC，回退 `NO_OP`）与 `C6`（v6.1 Scratch，Full `-9.59 R`，Dev `-18.08 R`, `p=1.0`）均未通过检验。
 
-## 四、下一步明确行动
+## 四、云端 Gemini 复验收口补丁与主干合入记录
 
-- 推送 `codex/wo02-legacy-parity-ablation` 供云端 Gemini 复验签收（不自动合入 `main`，不启动 `WO-03`）。
-- 复验通过并合入 `main` 后，按 `WO-04`（Route-D 终审裁判底座）与后续工单把 `RiverContext` 与 `StepBECh3Exit` 作为冻结核心积木，仅围绕正期望结构（如 `30m+` 低摩擦载体）做后续研究，不再对 `10m/15m B1Trigger` 打浅层滤网补丁。
+- **复验裁决**：`CONDITIONAL PASS` -> 完成以下 2 项 `P1` 工程修补后合入 `main`：
+  1. **`[P1-1]` 蒸馏器多周期父级 K 线补全**：`strategy_native_distiller.py` Stage 1 在 `eff_allowed_tfs` 过滤前保留全周期校验查找池传给 `_build_causal_multitf_bars_map`；Stage 2 对严格大于当前周期的大级别背景允许因果回退同品种 `<= 2024` `futures_index`（截断 `close_ts <= max_cts`）；在 `_build_causal_multitf_bars_map` 内补齐 `1d -> 2d/4d/8d`（含 `trading_date/bar_end`）无重叠因果合成，并新增单测覆盖 `allowed_timeframes=("15m",)` 与 `1d -> 4d/8d` 合成。
+  2. **`[P1-2]` 联合 WRC/SPA 与台账变基**：`ablation_distiller.py` 中 `C5`（6 棵树）与 `C6`（5 组 Scratch）改为整批候选字典一次性联合过 `evaluate_multiple_testing_gate`（`C5` 联合 `M=6, SPA p=0.37862`；`C6` 联合 `M=5, SPA p=1.0`，`N_hist=213, alpha_adj=0.02135`，均 `REJECT`）；`C3` 聚合字典补齐 `net_0t_r`；`trial_meta` 补记 `WO02_SB1_C2c_XCH3NoStepBE`；变基至 `origin/main@311135bc` 后保留原 213 行台账逐字节不动、追加 7 条 WO-02 试次（总计 220 行），刷新 `results.json` 与 `report.md` 逐字节一致。
+- **分周期深挖锁定（破除“绑着老离场否定入场”死循环）**：
+  - 移除 `W25`（`C4`）后，`15m` 9 年由 `-62.29 R` 翻正为 `+141.66 R (1t) / +41.96 R (2t)`（Dev `+30.77 R`，OOF `+109.87 R`），`30m` 升至 `+186.29 R / +137.97 R`；
+  - 关掉 `StepBE` 早提损（`C2c` 纯 `X-CH3`）后，`10m` OOF 翻正 `+128.47 R`，全 9 年 `+295.07 R / +85.72 R (2t)`；
+  - `Evo2 v2` 真实主力单合约 `15m ~ 240m`（788 笔）双成本稳正 `+152.21 R (1t) / +127.17 R (2t)`，亏损集中在 `5m / 10m`。
+- **下一步**：合入 `main` 后停开重跑型大回测，先向 ZPJ 呈报“入场纯信息体检 + 围绕 `L3` 浮盈回吐的 4 组极简离场拆解”工单方案（含一句话假说、失败标准与自由参数表），获批后再执行。
