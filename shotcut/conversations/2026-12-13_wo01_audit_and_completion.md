@@ -162,3 +162,11 @@ git commit -m "WO-01: enforce scoring-chart fidelity, feedback ledger bridge, an
 3. **P2（导出返回值）**：`quant_lib/self_learner/phase3_atlas/hinged_tube_render.py` 的 `export()` 在附带诊断导出时改为 `formal_out if selected else diag_out`，避免 `0 < len(selected) < 10` 时返回诊断路径。
 4. **补充单测与回归**：`tests/test_wo01_alignment_and_feedback_bridge.py` 补全跨午休/早休截断/原棒 `clamp_session_close_ts`、双账本 181:181 校验及 `selected` 非空/空双分支导出返回断言；本单 8/8 通过、前端 2 项测试通过；合并回归本机实测 64 passed / 1 skipped / 1 failed（唯一失败为并发代理再次追加 `NOW.md` 至 6,338 字节超 6,144 字节，分支 `HEAD:NOW.md` 仍为 6,047 字节未触碰）。
 5. **收官边界**：仅追加推送至 `codex/ticket-1-cloud-review`，未自行重启 8780 工作台、未合入 `main`、未启动 WO-04/WO-02，上轮旧测试缓存读取越界披露永久保留。
+
+---
+
+## 八、终审签收与合入 `main` 记录（2026-12-13）
+
+1. **云端复验与签收**：分支 `codex/ticket-1-cloud-review` 收口提交 `e22f740cd633ab00b5e49f40a5686b0d0a0fe140`（相对 `22d3ee3a` 纯 16 文件）经云端 Gemini 代码与双账本复验 **100% PASS**。
+2. **8780 手工实点豁免**：经 ZPJ 授权豁免/后置 8780 浏览器手工实点并签收合入 `main`；前端交互验收以已通过的自动化脚本 `node tests/test_wo01_frontend_controls.cjs` 与 `node research-ui/tests/test_model_review_frontend.cjs` 为准。
+3. **永久披露保留**：上轮旧 `test_hinged_role_tube.py` 加载跨至 2026 年样本缓存的数据读取越界事实继续永久保留，不改写为全程 0 读取或 0 消耗。
