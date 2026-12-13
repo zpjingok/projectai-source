@@ -1,0 +1,309 @@
+{
+ "paired_delta_misaligned_candidate": "no error, value=nan",
+ "bootstrap_misaligned": "ValueError: paired event alignment required",
+ "bootstrap_draws_not_2000": "ValueError: frozen protocol requires2000 draws",
+ "bootstrap_single_class_rejection": "ValueError: fewer than95% valid two-class bootstrap draws",
+ "bootstrap_moderate": {
+  "delta_auc": 0.1931078965909273,
+  "ci_low": 0.16054080094637344,
+  "ci_high": 0.22575495897631406,
+  "p_one_sided": 0.0004997501249375312,
+  "valid_draws": 2000,
+  "draws": 2000,
+  "seed": 20261213
+ },
+ "holm_invalid_p": "ValueError",
+ "family_unregistered": "ValueError: unregistered comparisons; new protocol version required",
+ "seed_rejection_cases": {
+  "missing_seed": "ValueError: all three frozen seeds required",
+  "duplicate": "ValueError: duplicate seed/event",
+  "illegal_prob": "ValueError: finite probability in[0,1] required",
+  "nan_prob": "ValueError: finite probability in[0,1] required",
+  "cohort_differ": "ValueError: seed cohorts differ",
+  "wrong_seed_set": "ValueError: all three frozen seeds required"
+ },
+ "seed_event_two_folds": "accepted, rows=2",
+ "horizons_by_block": {
+  "M0": [
+   15,
+   15,
+   15,
+   15,
+   15
+  ],
+  "M1_max": 602,
+  "M2_max": 601,
+  "M3": [
+   602,
+   602,
+   602,
+   602,
+   603,
+   602,
+   602,
+   602,
+   602,
+   603,
+   602,
+   602,
+   602,
+   602,
+   603
+  ],
+  "M4": [
+   602,
+   602,
+   602,
+   602,
+   602,
+   602
+  ]
+ },
+ "smoke_stored": {
+  "case_count": 36,
+  "max_valid_fraction": 0.7852001404494382,
+  "future_perturbation_max_diff": 0.0,
+  "scale_feature_max_diff": 6.366462912410498e-08,
+  "optimizer_steps": 0
+ },
+ "real_prefix_scale_worst": {
+  "max_diff": 2.384185791015625e-07,
+  "where": [
+   "CZCE_OI_60m.parquet",
+   3.0
+  ]
+ },
+ "m3_repair_effect_synthetic": {
+  "max_diff": 0.0,
+  "rows_differing": 0
+ },
+ "checks": [
+  {
+   "name": "weighted_auc_vs_sklearn_200_ties_weights",
+   "pass": true,
+   "detail": "1.1102230246251565e-16"
+  },
+  {
+   "name": "known_delta",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "bootstrap_reproducible_same_seed",
+   "pass": true,
+   "detail": "{'delta_auc': 0.498, 'ci_low': 0.47435655879096217, 'ci_high': 0.5207649901585828, 'p_one_sided': 0.0004997501249375312, 'valid_draws': 2000, 'draws': 2000, 'seed': 20261213}"
+  },
+  {
+   "name": "bootstrap_strong_positive",
+   "pass": true,
+   "detail": "{'delta_auc': 0.498, 'ci_low': 0.47435655879096217, 'ci_high': 0.5207649901585828, 'p_one_sided': 0.0004997501249375312, 'valid_draws': 2000, 'draws': 2000, 'seed': 20261213}"
+  },
+  {
+   "name": "bootstrap_zero_increment",
+   "pass": true,
+   "detail": "{'delta_auc': 0.0, 'ci_low': 0.0, 'ci_high': 0.0, 'p_one_sided': 1.0, 'valid_draws': 2000, 'draws': 2000, 'seed': 20261213}"
+  },
+  {
+   "name": "bootstrap_negative_increment_p_near_1",
+   "pass": true,
+   "detail": "{'delta_auc': -0.498, 'ci_low': -0.5207649901585828, 'ci_high': -0.47435655879096217, 'p_one_sided': 1.0, 'valid_draws': 2000, 'draws': 2000, 'seed': 20261213}"
+  },
+  {
+   "name": "bootstrap_manual_sklearn_replicate",
+   "pass": true,
+   "detail": "(0.498, 0.47435655879096217, 0.5207649901585828, 0.0004997501249375312, 2000)"
+  },
+  {
+   "name": "bootstrap_single_class_rejected",
+   "pass": true,
+   "detail": "ValueError: fewer than95% valid two-class bootstrap draws"
+  },
+  {
+   "name": "bootstrap_moderate_positive",
+   "pass": true,
+   "detail": "{'delta_auc': 0.1931078965909273, 'ci_low': 0.16054080094637344, 'ci_high': 0.22575495897631406, 'p_one_sided': 0.0004997501249375312, 'valid_draws': 2000, 'draws': 2000, 'seed': 20261213}"
+  },
+  {
+   "name": "holm_known",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "holm_90_missing",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "holm_vs_manual_50x90",
+   "pass": true,
+   "detail": "0"
+  },
+  {
+   "name": "family_90_unique",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "family_positive_promotable",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "family_missing_p1_not_promotable",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "family_null_not_promotable",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "family_insufficient_evidence",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "gate_training_499_rejected",
+   "pass": true,
+   "detail": "['2020: training sample minimum', '2021: training sample minimum']"
+  },
+  {
+   "name": "gate_wave_groups_rejected",
+   "pass": true,
+   "detail": "['2020: evaluation sample minimum', '2021: evaluation sample minimum']"
+  },
+  {
+   "name": "gate_class_99_rejected",
+   "pass": true,
+   "detail": "['2020: evaluation sample minimum', '2021: evaluation sample minimum']"
+  },
+  {
+   "name": "gate_pass_case",
+   "pass": true,
+   "detail": "{'eligible': True, 'reasons': []}"
+  },
+  {
+   "name": "seed_mean",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "seed_all_bad_rejected",
+   "pass": true,
+   "detail": "{'missing_seed': 'ValueError: all three frozen seeds required', 'duplicate': 'ValueError: duplicate seed/event', 'illegal_prob': 'ValueError: finite probability in[0,1] required', 'nan_prob': 'ValueError: finite probability in[0,1] required', 'cohort_differ': 'ValueError: seed cohorts differ', 'wrong_seed_set': 'ValueError: all three frozen seeds required'}"
+  },
+  {
+   "name": "contract_matches_stored",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "contract_names_order",
+   "pass": true,
+   "detail": "['return_atr', 'body_atr', 'upper_wick_atr', 'lower_wick_atr', 'range_atr', 'ma3_distance_atr']"
+  },
+  {
+   "name": "contract_parity_semantic",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "contract_permutation_wick_swap",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "contract_horizons_derived",
+   "pass": true,
+   "detail": "([15, 15, 15, 15, 15, 15, 15, 15], [15, 15, 15, 15, 15, 15, 15, 15])"
+  },
+  {
+   "name": "features_shape_finite",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "feature_mirror_parity",
+   "pass": true,
+   "detail": "2.384185791015625e-07"
+  },
+  {
+   "name": "feature_scale_3.0",
+   "pass": true,
+   "detail": "2.384185791015625e-07"
+  },
+  {
+   "name": "feature_scale_0.37",
+   "pass": true,
+   "detail": "5.960464477539063e-08"
+  },
+  {
+   "name": "feature_scale_17.0",
+   "pass": true,
+   "detail": "7.450580596923828e-09"
+  },
+  {
+   "name": "flat_frame_finite_masked",
+   "pass": true,
+   "detail": "0.0"
+  },
+  {
+   "name": "tiny_atr_scale",
+   "pass": false,
+   "detail": "0.18081337213516235"
+  },
+  {
+   "name": "hidden_ohlc_no_leak",
+   "pass": true,
+   "detail": "0.0"
+  },
+  {
+   "name": "future_ohlc_no_effect_on_past_features",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "masked_view_boundaries",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "encoder_even_odd_exact",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "encoder_invalid_input_zeroed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "encoder_dims",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "gradient_finite",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mirror_involution",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "real_warmup_36_windows",
+   "pass": true,
+   "detail": "(36, 0, 0.7852001404494382)"
+  },
+  {
+   "name": "real_prefix_scale_all_six",
+   "pass": true,
+   "detail": "(2.384185791015625e-07, ('CZCE_OI_60m.parquet', 3.0))"
+  }
+ ],
+ "checks_pass": 44,
+ "checks_total": 45
+}

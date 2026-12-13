@@ -1,0 +1,362 @@
+{
+ "protected_before": {
+  "counts": {
+   "kaggle_batch0_20261212": 575,
+   "kaggle_batch0_finish_v2": 357,
+   "kaggle_batch0_finish_v2_independent_review": 6,
+   "kaggle_batch0_finish_v3": 352
+  },
+  "total": 1290
+ },
+ "protected_old3_vs_v3_preserved_before": {
+  "files": 938,
+  "preserved_before_files": 938,
+  "equal": true
+ },
+ "b0_files": {
+  "count": 8,
+  "names": [
+   "b0.json",
+   "b0.log",
+   "b0_events.parquet",
+   "b0_model_18D.npz",
+   "b0_model_18D_84D.npz",
+   "b0_model_84D.npz",
+   "b0_model_volatility.npz",
+   "b0_protocol.json"
+  ]
+ },
+ "calendar": {
+  "days": 2916,
+  "first": "2015-01-05",
+  "last": "2026-12-31",
+  "sorted_unique": true
+ },
+ "p1": {
+  "v2_files": 56,
+  "v3_files": 56,
+  "same_filenames": true,
+  "total_rows": 42732,
+  "field_differences": {
+   "open_ts": 0,
+   "close_ts": 0,
+   "available_at": 11053,
+   "open": 0,
+   "high": 0,
+   "low": 0,
+   "close": 0,
+   "eval_mask": 0,
+   "member_days": 0,
+   "member_day_ids": 0,
+   "phase_anchor": 0,
+   "phase_group_id": 0,
+   "symbol": 0,
+   "timeframe": 0
+  },
+  "columns_equal_files": 56,
+  "dtypes_equal_files": 56,
+  "available_exact_new_def": 42732,
+  "available_mismatch_new_def": 0,
+  "old_before_15": 11053,
+  "new_before_15": 0,
+  "changed_available": 11053,
+  "affected_files": 14,
+  "affected_symbols": [
+   "INE.sc",
+   "SHFE.ag",
+   "SHFE.al",
+   "SHFE.au",
+   "SHFE.cu",
+   "SHFE.ni",
+   "SHFE.sn"
+  ],
+  "available_monotonic_files": 56,
+  "available_dtype": [
+   "int64"
+  ],
+  "available_ge_close_ts": 42732,
+  "available_lt_close_ts": 0,
+  "anchors": {
+   "2015-01-05": 55,
+   "2026-11-04": 1
+  },
+  "spot": {
+   "CZCE_OI_2d.parquet": {
+    "rows": 1092,
+    "anchor": "2015-01-05",
+    "other_field_diffs": 0,
+    "available_changed": 0,
+    "old_before_15": 0,
+    "new_before_15": 0,
+    "first_members": [
+     "2016-01-06",
+     "2016-01-07"
+    ],
+    "last_members": [
+     "2024-12-27",
+     "2024-12-30"
+    ]
+   },
+   "CZCE_OI_4d.parquet": {
+    "rows": 545,
+    "anchor": "2015-01-05",
+    "other_field_diffs": 0,
+    "available_changed": 0,
+    "old_before_15": 0,
+    "new_before_15": 0,
+    "first_members": [
+     "2016-01-08",
+     "2016-01-11",
+     "2016-01-12",
+     "2016-01-13"
+    ],
+    "last_members": [
+     "2024-12-23",
+     "2024-12-24",
+     "2024-12-25",
+     "2024-12-26"
+    ]
+   },
+   "DCE_jm_2d.parquet": {
+    "rows": 1092,
+    "anchor": "2015-01-05",
+    "other_field_diffs": 0,
+    "available_changed": 0,
+    "old_before_15": 0,
+    "new_before_15": 0,
+    "first_members": [
+     "2016-01-06",
+     "2016-01-07"
+    ],
+    "last_members": [
+     "2024-12-27",
+     "2024-12-30"
+    ]
+   },
+   "DCE_jm_4d.parquet": {
+    "rows": 546,
+    "anchor": "2026-11-04",
+    "other_field_diffs": 0,
+    "available_changed": 0,
+    "old_before_15": 0,
+    "new_before_15": 0,
+    "first_members": [
+     "2016-01-06",
+     "2016-01-07",
+     "2016-01-08",
+     "2016-01-11"
+    ],
+    "last_members": [
+     "2024-12-25",
+     "2024-12-26",
+     "2024-12-27",
+     "2024-12-30"
+    ]
+   },
+   "SHFE_cu_2d.parquet": {
+    "rows": 1092,
+    "anchor": "2015-01-05",
+    "other_field_diffs": 0,
+    "available_changed": 1092,
+    "old_before_15": 1092,
+    "new_before_15": 0,
+    "first_members": [
+     "2016-01-06",
+     "2016-01-07"
+    ],
+    "last_members": [
+     "2024-12-27",
+     "2024-12-30"
+    ]
+   },
+   "SHFE_cu_4d.parquet": {
+    "rows": 545,
+    "anchor": "2015-01-05",
+    "other_field_diffs": 0,
+    "available_changed": 545,
+    "old_before_15": 545,
+    "new_before_15": 0,
+    "first_members": [
+     "2016-01-08",
+     "2016-01-11",
+     "2016-01-12",
+     "2016-01-13"
+    ],
+    "last_members": [
+     "2024-12-23",
+     "2024-12-24",
+     "2024-12-25",
+     "2024-12-26"
+    ]
+   }
+  },
+  "member_buckets_reconstructed_equal_files": 56,
+  "incomplete_edge_buckets": 87,
+  "internal_missing_buckets": 0
+ },
+ "jm_4d_anchor": {
+  "anchor": "2026-11-04",
+  "anchor_in_calendar": true,
+  "index_diff_mod4": 0
+ },
+ "p2": {
+  "candidate_files": 280,
+  "npz": 279,
+  "other_files": [
+   "manifest.json"
+  ],
+  "manifest_top_keys": [
+   "count_definition",
+   "endpoint_total",
+   "exclusions",
+   "files",
+   "format",
+   "mask_policy",
+   "model_input_policy",
+   "phase_definition",
+   "retained_risk",
+   "skipped_sequences",
+   "status",
+   "training_boundary",
+   "window_lengths",
+   "window_totals_by_length"
+  ],
+  "manifest_entries": 279,
+  "entry_key_sets": [
+   [
+    "file",
+    "sha256"
+   ]
+  ],
+  "filename_pattern_ok": 279,
+  "unique_filenames": 279,
+  "manifest_sha_mismatch": 0,
+  "manifest_file_set_equal": true,
+  "npz_bytes": 351968601,
+  "manifest_bytes": 45227,
+  "total_bytes": 352013828,
+  "v2_npz_bytes": 351968601,
+  "v2_manifest_bytes": 123621,
+  "v2_total_bytes": 352092222,
+  "manifest_global": {
+   "status": "PREPARED_NOT_APPROVED_NOT_UPLOADED",
+   "format": "npz, four numeric arrays: features/valid_bits/feature_count/window_ends",
+   "training_boundary": "2016-01-01 through 2021-12-31 Shanghai wall time, strict end boundary",
+   "window_lengths": [
+    64,
+    128,
+    200,
+    256,
+    300,
+    384
+   ],
+   "endpoint_total": 986803,
+   "window_totals_by_length": {
+    "64": 986803,
+    "128": 975762,
+    "200": 963571,
+    "256": 954256,
+    "300": 947036,
+    "384": 933744
+   },
+   "count_definition": "sequence-local endpoint sum, not independent event count; six correlated views do not multiply independent sample size",
+   "phase_definition": "2d/4d use frozen Workbench pure aggregation on same parent daily input; available_at=last member trading day next 00:00 Shanghai; actual UI parent path not verified",
+   "mask_policy": "ohlc_dependency_closure_v2",
+   "model_input_policy": "Only input and visible mask enter model; target and target_mask are loss-only. Floating perturbation tolerance applies, not bitwise equality.",
+   "retained_risk": "Direct identifiers removed and IDs randomized to reduce identifiability. Shape, endpoint arrays and feature distributions may still permit probabilistic identification. No formal privacy guarantee.",
+   "skipped_sequences": 1,
+   "exclusions": "No original OHLC, contract identifiers, source paths, timestamps, future labels or raw 1m/5m subbars."
+  },
+  "scan_v3": {
+   "schema_bad": 0,
+   "object_string_arrays": 0,
+   "endpoint_total": 986803,
+   "window_counts": {
+    "64": 986803,
+    "128": 975762,
+    "200": 963571,
+    "256": 954256,
+    "300": 947036,
+    "384": 933744
+   },
+   "ends_bad_files": 0,
+   "nonfinite_files": 0,
+   "features_max_abs": 13.546875,
+   "dtypes": {
+    "features:float16": 279,
+    "valid_bits:uint8": 279,
+    "feature_count:int16": 279,
+    "window_ends:int32": 279
+   },
+   "content_unique": 279,
+   "byte_unique": 279
+  },
+  "content_multiset_equal": true,
+  "byte_multiset_equal": true
+ },
+ "p2_mapping_aggregates": {
+  "entries": 279,
+  "mapping_outside_candidate": true,
+  "private_dir_mode": "0o700",
+  "mapping_file_mode": "0o600",
+  "multiday_v3_aligned_sources": 55,
+  "multiday_v2_aligned_sources": 0,
+  "filename_order_rank_corr_vs_source": -0.023033186354142494,
+  "manifest_order_rank_corr_vs_source": 0.015832311109637637,
+  "manifest_contains_symbol_count": 0,
+  "manifest_contains_source_count": 0,
+  "manifest_contains_v2_name_count": 0,
+  "manifest_contains_seed_salt_users": {
+   "seed": false,
+   "salt": false,
+   "/users/": false
+  },
+  "last_close_ge_2022_count": 0,
+  "source_sha_mismatch": 0
+ },
+ "p2_multiday_recompute": {
+  "checked": 55,
+  "features_exact": 55,
+  "valid_exact": 55,
+  "ends_exact": 55,
+  "available_ge_2022_rows_in_train_slice": 0,
+  "close_ge_2022_rows_in_train_slice": 0
+ },
+ "skipped_v2_manifest": [
+  {
+   "rows": 59,
+   "timeframe": "4d"
+  }
+ ],
+ "short_sources_pre2022": {
+  "sources_checked": 279,
+  "short": []
+ },
+ "loader": {
+  "ok": true,
+  "keys": [
+   "input",
+   "target",
+   "target_mask",
+   "visible"
+  ],
+  "input_shape": [
+   384,
+   33
+  ],
+  "visible_shape": [
+   384,
+   33
+  ],
+  "target_shape": [
+   384,
+   33
+  ],
+  "target_mask_shape": [
+   384,
+   33
+  ],
+  "input_zero_where_invisible": true,
+  "visible_fraction": 0.6141098484848485
+ }
+}

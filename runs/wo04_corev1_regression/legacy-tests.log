@@ -1,0 +1,40 @@
+test_01_no_lookahead_truncation_invariance (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_01_no_lookahead_truncation_invariance)
+Test 1 (防偷看): Across multiple symbols, all 5 fractal pairs, and multiple cutoffs `t`, ... ok
+test_02_macro_to_micro_causal_alignment_and_240m_inference (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_02_macro_to_micro_causal_alignment_and_240m_inference)
+Test 2 (大小周期对齐): Micro bar at `t` never sees an unclosed macro bar; 240m is inferred as 240m. ... ok
+test_03_mixed_timeframe_sorting_by_bar_close_timestamp (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_03_mixed_timeframe_sorting_by_bar_close_timestamp)
+Test 3 (时间排序): Mixed timeframe signals are sorted by `close_ts = open_ts + tf_sec`, not `open_ts`. ... ok
+test_04_touch_ma_bounded_and_long_short_mirror (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_04_touch_ma_bounded_and_long_short_mirror)
+Test 4 (`touch_ma` 有界): A waterfall bar crashing through MA35 is rejected; exact long/short mirror. ... ok
+test_05_signed_dist_ma_opposite_signs (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_05_signed_dist_ma_opposite_signs)
+Test 5 (带符号距离): Trend-side extension and counter-trend break have opposite signs. ... ok
+test_06_turn_sync_requires_all_four_elements (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_06_turn_sync_requires_all_four_elements)
+Test 6 (`turn_sync` 四要素): Missing any 1 of the 4 elements prevents `check_true_turn_sync` from firing. ... ok
+test_07_same_bar_breakeven_arm_and_intrabar_retrace (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_07_same_bar_breakeven_arm_and_intrabar_retrace)
+Test 7 (同柱先冲高再回撤): Hitting +2R intra-bar arms +0.3R stop and closing below it exits on the SAME bar (`sl_intrabar_retrace`). ... ok
+test_08_gap_stop_fills_at_open_price (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_08_gap_stop_fills_at_open_price)
+Test 8 (跳空穿止损): When open price jumps past `active_sl`, fills at `open` (`sl_gap`), not `sl_p`. ... ok
+test_09_per_symbol_real_tick_size_no_hardcoded_2 (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_09_per_symbol_real_tick_size_no_hardcoded_2)
+Test 9 (按品种 tick_size): Different instruments use their real tick_size; unknown symbol raises KeyError. ... ok
+test_10_branch_isolation_strict_min3_5ma_bounds (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_10_branch_isolation_strict_min3_5ma_bounds)
+Test 10 (分支隔离): `Min3_5MA` (`strict_deep_fan=True`) strictly falls in `1.2 < dist_m20 <= 1.75` with zero overlap with `L0_Base`. ... ok
+test_11_true_flip_same_bar_same_price_opposite_side (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_11_true_flip_same_bar_same_price_opposite_side)
+Test 11 (同点反手): True flip enters at the exact same bar and price with `side = -side`. ... ok
+test_12_unbiased_random_baseline_shuffle_before_cooldown (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_12_unbiased_random_baseline_shuffle_before_cooldown)
+Test 12 (随机基准): Same env_pool, exact target count per seed, all entries from env_pool, ... ok
+test_13_self_check_a_no_stop_long_plus_short_zero (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_13_self_check_a_no_stop_long_plus_short_zero)
+Test 13 (自检 A): Without stop-loss (`no_stop=True`), long + short at the same bar sum to 0.0R. ... ok
+test_14_self_check_b_shuffled_increments_zero_mean (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_14_self_check_b_shuffled_increments_zero_mean)
+Test 14 (自检 B): Shuffling bar price increments yields mean return near 0R. ... ok
+test_15_shared_account_cross_tf_dedup_and_max_total_r (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_15_shared_account_cross_tf_dedup_and_max_total_r)
+Test 15 (共享账户): Simultaneous 15m and 60m signals on the same symbol count once; total exposure <= max_total_r. ... ok
+test_16_live_monitor_trade_for_trade_parity (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_16_live_monitor_trade_for_trade_parity)
+Test 16 (与 live_monitor 一致): On the same bars, `core_v1` matches `live_monitor`'s `evaluate_pair_with_run_module` trade-for-trade. ... ok
+test_17_report_numbers_all_present_in_json_and_engine_parity (e08_backtest.core_v1.tests.test_core_v1.TestCoreV1Spec17.test_17_report_numbers_all_present_in_json_and_engine_parity)
+Test 17 (报告生成 & 零旧引擎依赖校验): Every number in rendered report exists in result JSON, ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 46.857s
+
+OK
+LEGACY_RESULT ran=17 failures=0 errors=0

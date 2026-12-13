@@ -11,6 +11,7 @@ KEYS=['event_id','label','fold']
 def validate_pair(candidate,reference):
     for f in (candidate,reference):
         if not isinstance(f,pd.DataFrame) or not set(KEYS+['probability'])<=set(f):raise ValueError('paired event/label/fold/probability DataFrames required')
+        if f.fold.isna().any():raise ValueError('fold must be non-null')
         if f.event_id.isna().any() or not f.event_id.is_unique:raise ValueError('event identity must be non-null and unique, no cross-fold duplication')
         if not set(f.label)<={0,1} or f.label.isna().any():raise ValueError('resolved binary labels required')
         if not np.isfinite(f.probability).all() or not f.probability.between(0,1).all():raise ValueError('finite probability required')

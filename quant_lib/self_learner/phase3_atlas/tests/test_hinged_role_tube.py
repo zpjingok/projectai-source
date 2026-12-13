@@ -308,6 +308,67 @@ class HingedTubeTests(unittest.TestCase):
         self.assertGreater(np.all(pixels==[37,137,116],axis=2).sum(),0)
         self.assertEqual(np.all(pixels==[69,108,188],axis=2).sum(),0)
 
+    def test_raw_ohlc_spikes_survive_large_hinge_sampling(self):
+        from ..wide_context_features import SeriesFeatureCache
+        ts=1672531200+np.arange(560)*1800
+        cache=SeriesFeatureCache.from_arrays(open_ts=ts,close_ts=ts+1800,
+            open_p=np.zeros(560),high_p=np.zeros(560),low_p=np.zeros(560),close_p=np.zeros(560),
+            timeframe='30m',tf_seconds=1800)
+        cache.atr14[:]=1.  # Freeze the unit to isolate sampling from ATR re-estimation.
+        for pair in ((20,35),(50,60)):
+            role=dict(lead=pair[0],hinge=pair[1])
+            for side in (-1,1):
+                seed=tube_profile(cache,500,side,role)
+                for lag in range(7):
+                    cache.h_rel[500-lag]=5.
+                    candidate=tube_profile(cache,500,side,role)
+                    score,_=tube_distance(seed,candidate,np.ones(6))
+                    self.assertGreater(score,.43,(pair,side,lag))
+                    cache.h_rel[500-lag]=0.
+
+    def test_spike_support_is_translation_uniform(self):
+        seed=np.zeros((6,61))
+        responses=[]
+        for index in (-10,-3,-2,-1):
+            candidate=seed.copy()
+            candidate[4,index]=2.
+            score,diffs=tube_distance(seed,candidate,np.ones(6))
+            responses.append((score,diffs[4]))
+        np.testing.assert_allclose(responses,np.tile(responses[0],(4,1)),rtol=0,atol=1e-12)
+
+    def test_real_scan_without_geometry_or_role_mocks(self):
+        from ..hinged_tube_review import scan
+        from ..wide_context_features import SeriesFeatureCache
+        from ..live_bar_window_scanner import CompactBarEntry
+        resolver=MarketSeriesResolver(samples_root=self.samples)
+        source=cli.load_seed(self.samples,resolver,'S-0842')[0]
+        take=np.flatnonzero((source.open_ts>=1672531200)&(source.close_ts<1735689600))[:1000]
+        cache=SeriesFeatureCache.from_arrays(open_ts=source.open_ts[take],close_ts=source.close_ts[take],
+            open_p=source.o_rel[take]+source.c0,high_p=source.h_rel[take]+source.c0,
+            low_p=source.l_rel[take]+source.c0,close_p=source.c_rel[take]+source.c0,
+            timeframe=source.timeframe,tf_seconds=source.tf_seconds,symbol=source.symbol)
+        nominated=None
+        for t in range(240,cache.n-40):
+            role=role_stack(cache,t,1)
+            if role['slot'] not in ('FAMILY_ARC_TURN','FAMILY_TREND_MULTI_RAIL') or role['fb3']<.5:
+                continue
+            directed=role_stack(cache,t,1,candidate_pair=(role['lead'],role['hinge']))
+            if directed['slot']==role['slot']:
+                nominated=(t,role)
+                break
+        self.assertIsNotNone(nominated,'Frozen 2024 fixture must include a real eligible role')
+        t,role=nominated
+        entry=CompactBarEntry('mt4','mt4',cache.symbol,'mt4:'+cache.symbol,cache.timeframe,cache)
+        seed=tube_profile(cache,t,1,role)
+        with contextlib.redirect_stdout(io.StringIO()):
+            selected,funnel=scan([entry],1,seed,role,[],np.ones(6))
+        self.assertGreater(funnel['pass_strict_038'],0)
+        self.assertGreater(len(selected),0)
+        self.assertTrue(any(abs(candidate[2])<1e-12 for candidate,wave in selected))
+        for candidate,wave in selected:
+            self.assertLessEqual(np.quantile(abs(candidate[4][:4,-25:]-seed[:4,-25:]),.9),.38)
+            self.assertLessEqual(wave.confirmed_at,cache.close_ts[-1])
+
 
 if __name__ == '__main__':
     unittest.main()

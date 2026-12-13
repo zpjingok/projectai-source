@@ -1,0 +1,283 @@
+diff --git a/quant_lib/self_learner/phase3_atlas/hinged_tube_memory.py b/quant_lib/self_learner/phase3_atlas/hinged_tube_memory.py
+index e764f75a..d76fc9b5 100644
+--- a/quant_lib/self_learner/phase3_atlas/hinged_tube_memory.py
++++ b/quant_lib/self_learner/phase3_atlas/hinged_tube_memory.py
+@@ -16,7 +16,9 @@ def memory(root, slot):
+     ledger, weight_path = memory_paths(root, slot)
+     rows = [row for line in ledger.read_text().splitlines()
+             if (row := json.loads(line)).get('slot_id') == slot
+-            and row.get('metric_version') == METRIC_VERSION] if ledger.exists() else []
++            and row.get('metric_version') == METRIC_VERSION
++            and row.get('dataset_tier') != 'legacy_aesthetic_v1_archived'
++            and 'seg_diffs' in row and 'profile' in row] if ledger.exists() else []
+     document = json.loads(weight_path.read_text()) if weight_path.exists() else {}
+     current = isinstance(document, dict) and document.get('metric_version') == METRIC_VERSION
+     weights = np.asarray(document['weights'] if current else np.ones(6), dtype=float)
+@@ -47,6 +49,8 @@ def feedback(root, seed, manifest, likes, dislikes, *, review_id):
+         additions = [dict(by_rank[rank], seed_id=seed, slot_id=slot, label=label,
+                           metric_version=METRIC_VERSION, review_id=review_id) for rank, label in marks]
+         latest = {row['candidate_id']: row for row in rows + additions}
++        guard = weight_update_diagnostics(list(latest.values()))
++        guard['segment_mean_by_label'] = {label: np.mean([r['seg_diffs'] for r in latest.values() if r.get('label') == label], axis=0).tolist() for label in ('LIKE', 'DISLIKE') if any(r.get('label') == label for r in latest.values())}
+         groups = [[row['seg_diffs'] for row in latest.values() if row['label'] == label]
+                   for label in ('LIKE', 'DISLIKE')]
+         weights = np.ones(6)
+@@ -55,6 +59,9 @@ def feedback(root, seed, manifest, likes, dislikes, *, review_id):
+             weights = np.clip((np.mean(groups[1], axis=0) + .05) / (positive + .05), .5, 4)
+         handle.write(''.join(json.dumps(row, allow_nan=False) + '\n' for row in additions))
+         handle.flush()
++        if not guard['can_update']:
++            print(json.dumps(guard), flush=True)
++            return memory(root, slot)[1]
+         pending = weight_path.with_suffix('.tmp')
+         pending.write_text(json.dumps(dict(metric_version=METRIC_VERSION, weights=weights.tolist())))
+         pending.replace(weight_path)
+@@ -67,3 +74,11 @@ def repulsion_reject(profile, seed, liked, disliked, weights):
+     negative = min(tube_distance(ref, profile, weights)[0] for ref in disliked)
+     positive = min(tube_distance(ref, profile, weights)[0] for ref in [seed, *liked])
+     return negative < .85 * positive
++
++
++def weight_update_diagnostics(rows):
++    groups = {label: {r['wave_id'] for r in rows if r.get('label') == label and r.get('wave_id')} for label in ('LIKE', 'DISLIKE')}
++    conflicts = groups['LIKE'] & groups['DISLIKE']
++    pos, neg = groups['LIKE'] - conflicts, groups['DISLIKE'] - conflicts
++    return dict(unique_labeled_waves=len(pos | neg), positive_waves=len(pos), negative_waves=len(neg),
++                conflicting_waves=len(conflicts), can_update=len(pos | neg) >= 30 and min(len(pos), len(neg)) >= 8)
+diff --git a/quant_lib/self_learner/phase3_atlas/hinged_tube_render.py b/quant_lib/self_learner/phase3_atlas/hinged_tube_render.py
+index 1d617e9d..ef16b3b3 100644
+--- a/quant_lib/self_learner/phase3_atlas/hinged_tube_render.py
++++ b/quant_lib/self_learner/phase3_atlas/hinged_tube_render.py
+@@ -4,6 +4,7 @@ import hashlib
+ import json
+ from pathlib import Path
+ import re
++import subprocess
+ 
+ import numpy as np
+ from PIL import Image, ImageDraw, ImageFont
+@@ -14,6 +15,8 @@ from .seed_fast_query import build_stage1_alignment_queue_doc, write_stage1_alig
+ 
+ 
+ def render(seed_id, seed, entries, selected, review_id, seed_chart, seed_role):
++    if int(seed_chart[0].close_ts[seed_chart[1]]) >= 1735689600:
++        raise ValueError('WO-01 rendering forbids post-2024 seed anchors')
+     image = Image.new('RGB', (1400, 75 + 235 * max(1, len(selected))), '#f7f9fc')
+     draw = ImageDraw.Draw(image)
+     fonts = ('/Library/Fonts/Microsoft YaHei.ttf',
+@@ -59,22 +62,38 @@ def render(seed_id, seed, entries, selected, review_id, seed_chart, seed_role):
+     for rank, ((ei, t, score, diffs, profile, periods), wave) in enumerate(selected, 1):
+         y = 55 + (rank-1)*235
+         ma24 = float(np.quantile(np.abs(profile[:4, -25:] - seed[:4, -25:]), .9))
+-        draw.text((20, y), f'#{rank} | {entries[ei].contract_id} | score={score:.4f} | ma24_p90={ma24:.4f} ATR', fill='#172e4b')
++        draw.text((20, y), f'#{rank:02d} | {entries[ei].contract_id} | score={score:.4f} | ma24_p90={ma24:.4f} ATR', fill='#172e4b')
+         overlay(profile, y)
+         candles(entries[ei].cache, t, periods, y)
+     return image
+ 
+ 
+ def export(root, seed_id, seed, seed_role, side, entries, selected, *, seed_chart, funnel):
++    funnel = dict(funnel)
++    diagnostic_selected = funnel.pop('_diagnostic_selected', None)
++    if diagnostic_selected is not None:
++        export(root, seed_id, seed, seed_role, side, entries, selected, seed_chart=seed_chart, funnel=funnel)
++        return export(root, seed_id, seed, seed_role, side, entries, diagnostic_selected,
++                      seed_chart=seed_chart, funnel=dict(funnel, queue_tier='DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'))
++    diagnostic = funnel.get('queue_tier') == 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
+     signals, rows = [], []
++    run_id = hashlib.sha256((seed_id + json.dumps(funnel, sort_keys=True)).encode()).hexdigest()[:16]
++    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
+     for rank, ((ei, t, score, diffs, profile, periods), wave) in enumerate(selected, 1):
+         entry = entries[ei]
+         cache = entry.cache
+         open_ts, close_ts = int(cache.open_ts[t]), int(cache.close_ts[t])
++        if close_ts >= 1735689600:
++            raise ValueError('WO-01 export forbids post-2024 candidates')
+         span = int(round(60 * periods[1] / 20))
+         key = re.sub(r'[^A-Za-z0-9_.-]', '_', f'{METRIC_VERSION}_{entry.contract_id}_{entry.timeframe}_{open_ts}_{side}')
+         ma24 = float(np.quantile(np.abs(profile[:4, -25:] - seed[:4, -25:]), .9))
+-        signals.append(dict(signal_id=key, rank=rank, symbol=entry.contract_id,
++        signals.append(dict(signal_id=key, rank=rank, rank_index=rank, symbol=entry.contract_id,
++            candidate_uid=f'{run_id}:{entry.contract_id}:{entry.timeframe}:{close_ts}',
++            run_id=run_id, git_commit=commit, metric_version=METRIC_VERSION,
++            scoring_contract_id=entry.contract_id, scoring_decision_ts=close_ts,
++            scoring_window_start_ts=int(cache.open_ts[t-span]), scoring_span_bars=span+1,
++            active_ma_periods=list(periods), role_assignment={'trigger':[periods[0]], 'context':list(periods[1:])},
+             contract_id=f'tianqin:{entry.contract_id}', source_contract_id=entry.contract_id,
+             timeframe=entry.timeframe, micro_tf=entry.timeframe, macro_tf=entry.timeframe,
+             signal_time=open_ts, anchor_t_star=open_ts, anchor_t_star_close=close_ts,
+@@ -83,20 +102,27 @@ def export(root, seed_id, seed, seed_role, side, entries, selected, *, seed_char
+             direction='long' if side > 0 else 'short', market=entry.market, source_kind=entry.source_kind,
+             nearest_anchor_id=seed_id, highlight_window_start_ts=int(cache.open_ts[t-span]),
+             highlight_window_end_ts=open_ts, highlight_window_bars=span+1,
+-            highlight_mas={'micro':list(periods)}, pair_role=f'#{rank} | score={score:.4f}',
++            highlight_mas={'micro':list(periods)}, pair_role=f'#{rank:02d} | score={score:.4f}',
+             geometry_metrics={'rank':rank, 'd_final':score, 'true_ma24_p90':ma24}))
+-        rows.append(dict(rank=rank, candidate_id=key, seg_diffs=diffs.tolist(), profile=profile.tolist(),
++        from ..feedback_bridge import make_wave_id
++        signals[-1]['wave_id'] = None if diagnostic else make_wave_id(signals[-1])
++        rows.append(dict(signals[-1], candidate_id=key, seg_diffs=diffs.tolist(), profile=profile.tolist(),
+                          score=score, true_ma24_p90=ma24))
+     weights = np.asarray(funnel['weights_used'])
+     anchor = dict(anchor_id=seed_id, slot_id=seed_role['slot'], metric_version=METRIC_VERSION,
+                   hinge=seed_role['hinge'], weights=weights.tolist())
++    if diagnostic:
++        anchor['queue_tier'] = 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
+     anchor['seed_profile_hash'] = hashlib.sha256(seed.tobytes()).hexdigest()
+     anchor['scan_fingerprint'] = hashlib.sha256(json.dumps(funnel, sort_keys=True).encode()).hexdigest()
+-    doc = build_stage1_alignment_queue_doc(task_id=f'hinged_tube_{seed_id}', channel='sample_atlas',
++    doc = build_stage1_alignment_queue_doc(task_id=f'hinged_tube_{seed_id}' + ('_diagnostic' if diagnostic else ''), channel='sample_atlas',
+         title=f'Ticket 1 {seed_id}', note='Causal tube review', seed_anchor=anchor, funnel=funnel,
+         scan_status='READY' if signals else 'NO_MATCHES', signals=signals)
+     review_id = doc['alignment_session_hash'][:12]
+     doc['review_id'] = review_id
++    if diagnostic:
++        doc['queue_tier'] = 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
++    doc.update(git_commit=commit, metric_version=METRIC_VERSION, run_id=run_id)
+     manifest = dict(seed_id=seed_id, slot_id=seed_role['slot'], review_id=review_id,
+                     metric_version=METRIC_VERSION, candidates=rows, funnel=funnel)
+     image = render(seed_id, seed, entries, selected, review_id, seed_chart, seed_role)
+diff --git a/quant_lib/self_learner/phase3_atlas/hinged_tube_review.py b/quant_lib/self_learner/phase3_atlas/hinged_tube_review.py
+index f586a542..12526af4 100644
+--- a/quant_lib/self_learner/phase3_atlas/hinged_tube_review.py
++++ b/quant_lib/self_learner/phase3_atlas/hinged_tube_review.py
+@@ -10,7 +10,8 @@ from .hinged_tube_memory import feedback, memory, repulsion_reject
+ from .hinged_tube_render import export
+ from .live_bar_window_scanner import _confirmed_representatives
+ 
+-CAP = .38
++# A formula revision has no implicit threshold: calibrate and register it explicitly.
++CAP = {'tube_v3_1': .38}[METRIC_VERSION]
+ GRACE = .05
+ 
+ 
+@@ -30,10 +31,11 @@ def scan(entries, side, seed, seed_role, rows, weights):
+     funnel['include_contracts'] = any(e.source_kind == 'futures_contracts' for e in entries)
+     funnel['scale_policy'] = 'adjacent_hinge_ratio_0.5_to_2'
+     end = int(dt.datetime(2025, 1, 1, tzinfo=dt.timezone.utc).timestamp())
+-    latest = {row['candidate_id']: row for row in rows if row.get('metric_version') == METRIC_VERSION}
++    latest = {row['candidate_id']: row for row in rows if row.get('metric_version') == METRIC_VERSION and 'profile' in row}
+     liked = [np.asarray(r['profile']) for r in latest.values() if r['label'] == 'LIKE']
+     disliked = [np.asarray(r['profile']) for r in latest.values() if r['label'] == 'DISLIKE']
+     strict, grace, candidates = [], [], []
++    diagnostic, slot_scores = [], []
+     start = int(dt.datetime(2023, 1, 1, tzinfo=dt.timezone.utc).timestamp())
+     for ei, entry in enumerate(entries):
+         cache = entry.cache
+@@ -63,16 +65,24 @@ def scan(entries, side, seed, seed_role, rows, weights):
+                 funnel['min_score_overall'] = batch_min if previous is None else min(previous, batch_min)
+                 segment_batches.append(diffs)
+                 funnel['pass_gate1_043'] += int((scores <= CAP + GRACE).sum())
+-                for k in np.flatnonzero(scores <= CAP + GRACE):
++                for k in range(len(scores)):
+                     t = int(indices[k])
+                     role = role_stack(cache, t, side, candidate_pair=(lead, hinge))
+                     if role['slot'] != seed_role['slot']:
+-                        rejected[role['slot']] += 1
++                        if scores[k] <= CAP + GRACE:
++                            rejected[role['slot']] += 1
+                         continue
+                     free = role_stack(cache, t, side)
+                     if not family_matches(role, free, seed_role['slot']):
+                         reason = 'free_family_conflict' if free['slot'] != seed_role['slot'] else 'fb3_below_050'
+-                        rejected[reason] += 1
++                        if scores[k] <= CAP + GRACE:
++                            rejected[reason] += 1
++                        continue
++                    slot_scores.append(float(scores[k]))
++                    diagnostic.append((ei, t, float(scores[k]), diffs[k], profiles[k], periods))
++                    diagnostic.sort(key=lambda c: (c[2], c[0], c[1]))
++                    del diagnostic[15:]
++                    if scores[k] > CAP + GRACE:
+                         continue
+                     profile = profiles[k]
+                     if repulsion_reject(profile, seed, liked, disliked, weights):
+@@ -103,5 +113,12 @@ def scan(entries, side, seed, seed_role, rows, weights):
+     funnel['segment_p90_medians'] = np.median(np.concatenate(segment_batches), axis=0).tolist() if segment_batches else []
+     selected = [(candidates[i], confirmed[i]) for i in ordered[:10]]
+     funnel['top_score_range'] = [selected[0][0][2], selected[-1][0][2]] if selected else []
+-    print(json.dumps(funnel, allow_nan=False), flush=True)
++    funnel['distance_quantiles_same_slot'] = dict(zip(['p10','p25','p50','p75','p90'], np.quantile(slot_scores, [.1,.25,.5,.75,.9]).tolist())) if slot_scores else {}
++    funnel['threshold_metric_version'] = METRIC_VERSION
++    if len(selected) < 10:
++        from .live_bar_window_scanner import WaveConfirmation
++        funnel['diagnostic_queue_tier'] = 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
++        funnel['formal_count'] = len(selected)
++        funnel['_diagnostic_selected'] = [(c, WaveConfirmation(int(entries[c[0]].cache.close_ts[c[1]]), int(entries[c[0]].cache.close_ts[c[1]]), 1)) for c in diagnostic]
++    print(json.dumps({k:v for k,v in funnel.items() if not k.startswith('_')}, allow_nan=False), flush=True)
+     return selected, funnel
+diff --git a/quant_lib/self_learner/phase3_atlas/seed_fast_query.py b/quant_lib/self_learner/phase3_atlas/seed_fast_query.py
+index b0ab6086..3195a03c 100644
+--- a/quant_lib/self_learner/phase3_atlas/seed_fast_query.py
++++ b/quant_lib/self_learner/phase3_atlas/seed_fast_query.py
+@@ -2021,6 +2021,10 @@ def verify_stage2_approval_receipt(
+     expected_task_id: str | None = None,
+ ) -> dict[str, Any]:
+     """Hard gate verifying ZPJ Stage 1 visual alignment approval receipt before Stage 2 PnL runs."""
++    if review_queue is not None:
++        q = json.loads(Path(review_queue).read_text()) if isinstance(review_queue, (Path, str)) else review_queue
++        if any(isinstance(part, Mapping) and part.get('queue_tier') == 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2' for part in (q, q.get('funnel', {}), q.get('seed_anchor', {}))):
++            raise Stage2ApprovalRequiredError('Diagnostic queue cannot unlock Stage 2', reason='diagnostic_unqualified', mode_c_recommended=False)
+     if receipt is None:
+         raise Stage2ApprovalRequiredError(
+             "Stage 2 blocked: missing Stage 1 visual alignment approval receipt (--approval-receipt).",
+@@ -2159,6 +2163,8 @@ def build_stage1_alignment_queue_doc(
+     """Build Workbench-compatible Stage 1 alignment queue JSON and enforce zero-PnL/zero-veto guard."""
+     if channel not in ("sample_atlas", "strategy_distill"):
+         raise ValueError(f"Unsupported channel: {channel!r}")
++    import subprocess
++    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=Path(__file__).resolve().parents[3], text=True).strip()
+     sig_list = [dict(s) for s in signals]
+     app_list = [dict(s) for s in cross_scale_appendix]
+     session_hash = compute_alignment_session_hash(
+@@ -2175,6 +2181,7 @@ def build_stage1_alignment_queue_doc(
+         "stage": "stage1_align",
+         "alignment_session_hash": session_hash,
+         "title": str(title),
++        "git_commit": commit,
+         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+         "note": str(note),
+         "seed_anchor": dict(seed_anchor),
+@@ -3417,17 +3424,9 @@ def run_stage1_align(
+         dir_str = "long" if int(tw.sgn) > 0 else "short"
+         fms_list = [int(x) for x in tw.fms]
+         tag_prefix = "[跨尺标附录] " if is_appendix else ""
+-        # Workbench opens domestic cards only via index symbol `KQ.i@<EXCH>.<SYM>` + `tianqin:<same>`;
+-        # real contract ids (e.g. DCE.lh2309) are kept in `source_contract_id` for traceability.
+-        _is_mt4_tw = str(tw.market).lower() == "mt4" or str(tw.contract_id).lower().startswith("mt4:")
+         _src_cid = str(tw.contract_id)
+-        if _is_mt4_tw:
+-            _wb_symbol = str(tw.symbol)
+-            _wb_cid = _src_cid if _src_cid.lower().startswith("mt4:") else f"mt4:{str(tw.symbol).upper()}"
+-        else:
+-            _m = re.search(r"([A-Z]{2,5})\.([A-Za-z]+)", str(tw.symbol)) or re.search(r"([A-Z]{2,5})\.([A-Za-z]+)", _src_cid)
+-            _wb_symbol = f"KQ.i@{_m.group(1)}.{_m.group(2)}" if _m else str(tw.symbol)
+-            _wb_cid = f"tianqin:{_wb_symbol}"
++        _wb_symbol = _src_cid.removeprefix('tianqin:')
++        _wb_cid = _src_cid if _src_cid.startswith(('mt4:', 'tianqin:')) else 'tianqin:' + _src_cid
+         near_aid = str(getattr(tw, "nearest_anchor_id", "") or primary_anchor["anchor_id"])
+         d_fsm_val = float(getattr(tw, "d_fsm", 0.0))
+         return {
+@@ -3435,6 +3434,13 @@ def run_stage1_align(
+             "symbol": _wb_symbol,
+             "contract_id": _wb_cid,
+             "source_contract_id": _src_cid,
++            "scoring_contract_id": _src_cid,
++            "candidate_uid": f'{task_id}:{_src_cid}:{tw.timeframe}:{tw.t_star_close}',
++            "run_id": task_id, "rank_index": int(tw.rank),
++            "scoring_window_start_ts": int(tw.highlight_start_ts),
++            "scoring_decision_ts": int(tw.t_star_close), "scoring_span_bars": int(tw.window_bars),
++            "active_ma_periods": fms_list,
++            "role_assignment": {"trigger": fms_list[:1], "context": fms_list[1:]},
+             "name": _wb_symbol,
+             "timeframe": str(tw.timeframe),
+             "micro_tf": str(tw.timeframe),
+@@ -3454,7 +3460,7 @@ def run_stage1_align(
+             "source_kind": str(tw.source_kind),
+             "nearest_anchor_id": near_aid,
+             "pair_role": (
+-                f"{tag_prefix}#{int(tw.rank)} 近邻({near_aid}) | 波段 {tw.wave_span_bars} 棒 | 综合距={float(tw.d_final):.3f} | "
++                f"{tag_prefix}#{int(tw.rank):02d} 近邻({near_aid}) | 波段 {tw.wave_span_bars} 棒 | 综合距={float(tw.d_final):.3f} | "
+                 f"轨迹={float(tw.d_traj):.3f} | 广角={float(tw.d_wide_quantile):.3f} | FSM={d_fsm_val:.3f}"
+             ),
+             "highlight_mas": {"micro": sorted({3, 5, 10, 20, 35, 50, 60, *fms_list})},

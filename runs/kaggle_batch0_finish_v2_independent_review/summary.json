@@ -1,0 +1,761 @@
+{
+  "phase_calendar": {
+    "n": 2916,
+    "min": "2015-01-05",
+    "max": "2026-12-31",
+    "dup": 0,
+    "sorted": true,
+    "sources": [
+      "market-data/raw/tianqin/index/20261130_213024_6ad68acd/calendar.json"
+    ],
+    "default_anchor": "2015-01-05",
+    "overrides": {
+      "KQ.i@DCE.jm": {
+        "4d": "2026-11-04"
+      }
+    }
+  },
+  "phase": {
+    "sequences": 56,
+    "symbols": 28,
+    "total_mismatch": 0,
+    "anchors_dist": {
+      "2015-01-05": 55,
+      "2026-11-04": 1
+    },
+    "anchor_col_ok": true,
+    "all_consec": true,
+    "all_members_in_calendar": true,
+    "dropped_missing_total": 87,
+    "dropped_partial_total": 0,
+    "spot": {
+      "菜油 2d": {
+        "bars": 1092,
+        "anchor": "2015-01-05",
+        "mismatch": 0,
+        "dropped_missing": 1,
+        "dropped_partial_inrange": 0,
+        "first_members": [
+          "2016-01-06",
+          "2016-01-07"
+        ],
+        "last_members": [
+          "2024-12-27",
+          "2024-12-30"
+        ],
+        "avail_eq_lastclose": true
+      },
+      "菜油 4d": {
+        "bars": 545,
+        "anchor": "2015-01-05",
+        "mismatch": 0,
+        "dropped_missing": 2,
+        "dropped_partial_inrange": 0,
+        "first_members": [
+          "2016-01-08",
+          "2016-01-11",
+          "2016-01-12",
+          "2016-01-13"
+        ],
+        "last_members": [
+          "2024-12-23",
+          "2024-12-24",
+          "2024-12-25",
+          "2024-12-26"
+        ],
+        "avail_eq_lastclose": true
+      },
+      "焦煤 2d": {
+        "bars": 1092,
+        "anchor": "2015-01-05",
+        "mismatch": 0,
+        "dropped_missing": 1,
+        "dropped_partial_inrange": 0,
+        "first_members": [
+          "2016-01-06",
+          "2016-01-07"
+        ],
+        "last_members": [
+          "2024-12-27",
+          "2024-12-30"
+        ],
+        "avail_eq_lastclose": true
+      },
+      "焦煤 4d": {
+        "bars": 546,
+        "anchor": "2026-11-04",
+        "mismatch": 0,
+        "dropped_missing": 1,
+        "dropped_partial_inrange": 0,
+        "first_members": [
+          "2016-01-06",
+          "2016-01-07",
+          "2016-01-08",
+          "2016-01-11"
+        ],
+        "last_members": [
+          "2024-12-25",
+          "2024-12-26",
+          "2024-12-27",
+          "2024-12-30"
+        ],
+        "avail_eq_lastclose": true
+      },
+      "沪铜 2d": {
+        "bars": 1092,
+        "anchor": "2015-01-05",
+        "mismatch": 0,
+        "dropped_missing": 2,
+        "dropped_partial_inrange": 0,
+        "first_members": [
+          "2016-01-06",
+          "2016-01-07"
+        ],
+        "last_members": [
+          "2024-12-27",
+          "2024-12-30"
+        ],
+        "avail_eq_lastclose": true
+      },
+      "沪铜 4d": {
+        "bars": 545,
+        "anchor": "2015-01-05",
+        "mismatch": 0,
+        "dropped_missing": 2,
+        "dropped_partial_inrange": 0,
+        "first_members": [
+          "2016-01-08",
+          "2016-01-11",
+          "2016-01-12",
+          "2016-01-13"
+        ],
+        "last_members": [
+          "2024-12-23",
+          "2024-12-24",
+          "2024-12-25",
+          "2024-12-26"
+        ],
+        "avail_eq_lastclose": true
+      }
+    },
+    "jm4d_anchor_first_cal_day_ge": "2026-11-04",
+    "jm4d_cal_idx_diff_anchor_minus_first_group_first": 2628,
+    "jm4d_diff_mod4": 0,
+    "jm2d_anchor": "2015-01-05"
+  },
+  "phase_parent_tod": {
+    "DCE_jm": {
+      "open_tod": [
+        0
+      ],
+      "close_tod": [
+        0
+      ],
+      "dur_h": [
+        24.0
+      ],
+      "rows": 2185,
+      "first_open_wall": "2016-01-05 00:00:00",
+      "last_close_wall": "2024-12-31 00:00:00"
+    },
+    "SHFE_cu": {
+      "open_tod": [
+        0
+      ],
+      "close_tod": [
+        3600
+      ],
+      "dur_h": [
+        1.0
+      ],
+      "rows": 2186,
+      "first_open_wall": "2016-01-05 00:00:00",
+      "last_close_wall": "2024-12-31 01:00:00"
+    },
+    "CZCE_OI": {
+      "open_tod": [
+        0
+      ],
+      "close_tod": [
+        0
+      ],
+      "dur_h": [
+        24.0
+      ],
+      "rows": 2185,
+      "first_open_wall": "2016-01-05 00:00:00",
+      "last_close_wall": "2024-12-31 00:00:00"
+    }
+  },
+  "phase_json": {
+    "status": "PASS",
+    "checks": 56,
+    "files": 56,
+    "reference": "Workbench _trading_day_group_rows on identical pre2025 parents; no live UI/2025+ OHLC read",
+    "hash_mismatch": 0
+  },
+  "masking": {
+    "horizons": [
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      16,
+      15,
+      15,
+      16,
+      20,
+      21,
+      22,
+      35,
+      36,
+      37,
+      50,
+      51,
+      60,
+      61,
+      62,
+      120,
+      121,
+      122,
+      168,
+      169,
+      300,
+      301,
+      600,
+      601
+    ],
+    "channels": 33,
+    "ma_pool": [
+      3,
+      5,
+      10,
+      20,
+      35,
+      50,
+      60,
+      120,
+      168,
+      300,
+      600
+    ],
+    "perturb": [
+      {
+        "name": "close+0.17 block650:680",
+        "raw_channel_diff_rows": 630,
+        "visible_exact": true,
+        "visible_maxdiff": 0.0,
+        "visible_mask_equal": true,
+        "target_mask_diff": 0,
+        "orig_valid_diff": 0
+      },
+      {
+        "name": "ohlc+0.13 block620:630",
+        "raw_channel_diff_rows": 610,
+        "visible_exact": false,
+        "visible_maxdiff": 2.9103830456733704e-11,
+        "visible_mask_equal": true,
+        "target_mask_diff": 0,
+        "orig_valid_diff": 0
+      },
+      {
+        "name": "high/low widen block700:710",
+        "raw_channel_diff_rows": 24,
+        "visible_exact": true,
+        "visible_maxdiff": 0.0,
+        "visible_mask_equal": true,
+        "target_mask_diff": 0,
+        "orig_valid_diff": 0
+      },
+      {
+        "name": "open only block700:710",
+        "raw_channel_diff_rows": 10,
+        "visible_exact": true,
+        "visible_maxdiff": 0.0,
+        "visible_mask_equal": true,
+        "target_mask_diff": 0,
+        "orig_valid_diff": 0
+      },
+      {
+        "name": "ohlc x3+50 block650:680",
+        "raw_channel_diff_rows": 630,
+        "visible_exact": true,
+        "visible_maxdiff": 0.0,
+        "visible_mask_equal": true,
+        "target_mask_diff": 0,
+        "orig_valid_diff": 0
+      },
+      {
+        "name": "flat100 block650:680",
+        "raw_channel_diff_rows": 630,
+        "visible_exact": true,
+        "visible_maxdiff": 0.0,
+        "visible_mask_equal": true,
+        "target_mask_diff": 528,
+        "orig_valid_diff": 534
+      },
+      {
+        "name": "alt path block650:680",
+        "raw_channel_diff_rows": 630,
+        "visible_exact": true,
+        "visible_maxdiff": 0.0,
+        "visible_mask_equal": true,
+        "target_mask_diff": 0,
+        "orig_valid_diff": 0
+      }
+    ],
+    "boundary_max_lag_minus_horizon_plus1": 0,
+    "boundary_cols_diff_at_horizon": 0,
+    "boundary_maxdiff_beyond": 0.0,
+    "boundary_longest": [
+      {
+        "col": 29,
+        "horizon": 300,
+        "max_diff_lag": 299,
+        "diff_at_horizon_minus1": true,
+        "diff_at_horizon": false,
+        "maxdiff_beyond_horizon": 0.0
+      },
+      {
+        "col": 30,
+        "horizon": 301,
+        "max_diff_lag": 300,
+        "diff_at_horizon_minus1": true,
+        "diff_at_horizon": false,
+        "maxdiff_beyond_horizon": 0.0
+      },
+      {
+        "col": 31,
+        "horizon": 600,
+        "max_diff_lag": 599,
+        "diff_at_horizon_minus1": true,
+        "diff_at_horizon": false,
+        "maxdiff_beyond_horizon": 0.0
+      },
+      {
+        "col": 32,
+        "horizon": 601,
+        "max_diff_lag": 600,
+        "diff_at_horizon_minus1": true,
+        "diff_at_horizon": false,
+        "maxdiff_beyond_horizon": 0.0
+      }
+    ],
+    "batch_single_equal": true,
+    "short100_visible_exact": true,
+    "short100_mask_equal": true,
+    "short100_valid_frac": 0.5409090909090909,
+    "nan_gap_visible_exact": false,
+    "nan_gap_mask_equal": true,
+    "nan_gap_valid_frac": 0.6149494949494949
+  },
+  "smoke_ab": {
+    "status": "PASS",
+    "samples": 192,
+    "mask_policy": "ohlc_dependency_closure_v2",
+    "epochs": 2,
+    "seed": 42,
+    "protocol": "paired row-only vs dependency closure; same contiguous blocks, initial model, target positions and six-length crops; CPU engineering only",
+    "comparison": {
+      "v1": [
+        {
+          "seconds": 2.371996375033632,
+          "loss": 22.664998372395832,
+          "reconstruction": 2.480238596598307,
+          "vicreg": 40.36951891581217,
+          "visible_fraction": 0.8484291153724747
+        },
+        {
+          "seconds": 3.5098102090414613,
+          "loss": 19.794442812601726,
+          "reconstruction": 2.314902941385905,
+          "vicreg": 34.959079106648765,
+          "visible_fraction": 0.8495518745396674
+        }
+      ],
+      "v2": [
+        {
+          "seconds": 3.3885252501349896,
+          "loss": 23.746202150980633,
+          "reconstruction": 2.3714387814203897,
+          "vicreg": 42.74952697753906,
+          "visible_fraction": 0.6148289124973695
+        },
+        {
+          "seconds": 5.079260833095759,
+          "loss": 21.31010341644287,
+          "reconstruction": 2.0238643685976663,
+          "vicreg": 38.57247797648112,
+          "visible_fraction": 0.6793949504813762
+        }
+      ]
+    },
+    "previous_smoke_not_direct_comparator": "original used independent row masks; this comparison uses identical contiguous block masks in both arms"
+  },
+  "b0": {
+    "events": 2901,
+    "splits": {
+      "2022": {
+        "n": 930,
+        "files": 6,
+        "pos_rate": 0.4806451612903226,
+        "decision_wall_min": "2022-01-04 13:45:00",
+        "decision_wall_max": "2022-12-30 09:15:00",
+        "outcome_wall_min": "2022-01-04 22:45:00",
+        "outcome_wall_max": "2022-12-30 14:30:00",
+        "dup_file_end": 0
+      },
+      "2023": {
+        "n": 930,
+        "files": 6,
+        "pos_rate": 0.46881720430107526,
+        "decision_wall_min": "2023-01-03 14:15:00",
+        "decision_wall_max": "2023-12-28 21:45:00",
+        "outcome_wall_min": "2023-01-04 09:15:00",
+        "outcome_wall_max": "2023-12-29 11:15:00",
+        "dup_file_end": 0
+      },
+      "train": {
+        "n": 1041,
+        "files": 6,
+        "pos_rate": 0.5100864553314121,
+        "decision_wall_min": "2016-02-01 13:45:00",
+        "decision_wall_max": "2021-12-29 15:00:00",
+        "outcome_wall_min": "2016-02-01 22:45:00",
+        "outcome_wall_max": "2021-12-31 14:15:00",
+        "dup_file_end": 0
+      }
+    },
+    "six_files_tf": {
+      "15m": 3,
+      "60m": 3
+    },
+    "prov_total": 1200,
+    "prov_per_file_counts": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "cohort_by_tf_suffix": {
+      "_15m.parquet": {
+        "prov_ends": 200,
+        "thinned_expected": 189,
+        "events_train": 189,
+        "train_set_equal": true
+      },
+      "_60m.parquet": {
+        "prov_ends": 200,
+        "thinned_expected": 159,
+        "events_train": 159,
+        "train_set_equal": true
+      }
+    },
+    "label_mismatch": 0,
+    "direction_mismatch": 0,
+    "decision_ts_mismatch": 0,
+    "outcome_ts_mismatch": 0,
+    "feature_sample_n": 81,
+    "feature_sample_maxdiff": 0.0,
+    "recomputed": {
+      "18D": {
+        "2022": {
+          "n": 930,
+          "positive_rate": 0.4806451612903226,
+          "auc": 0.4775614749352713,
+          "brier": 0.2543773181784523,
+          "log_loss": 0.7020004012906873,
+          "balanced_accuracy": 0.48820292634123974
+        },
+        "2023": {
+          "n": 930,
+          "positive_rate": 0.46881720430107526,
+          "auc": 0.5078743082123092,
+          "brier": 0.2524912925994891,
+          "log_loss": 0.6982241761353605,
+          "balanced_accuracy": 0.5128746796419419
+        }
+      },
+      "84D": {
+        "2022": {
+          "n": 930,
+          "positive_rate": 0.4806451612903226,
+          "auc": 0.5130777532294895,
+          "brier": 0.25910726775706094,
+          "log_loss": 0.7131290682639239,
+          "balanced_accuracy": 0.5158683841204996
+        },
+        "2023": {
+          "n": 930,
+          "positive_rate": 0.46881720430107526,
+          "auc": 0.508008951454147,
+          "brier": 0.2614285428443409,
+          "log_loss": 0.7182217456839985,
+          "balanced_accuracy": 0.5075493072837352
+        }
+      },
+      "18D+84D": {
+        "2022": {
+          "n": 930,
+          "positive_rate": 0.4806451612903226,
+          "auc": 0.5079457714415403,
+          "brier": 0.2623337449256325,
+          "log_loss": 0.7202455459792447,
+          "balanced_accuracy": 0.5079550349465727
+        },
+        "2023": {
+          "n": 930,
+          "positive_rate": 0.46881720430107526,
+          "auc": 0.4995542844408127,
+          "brier": 0.26485626093304343,
+          "log_loss": 0.725994059743975,
+          "balanced_accuracy": 0.494461055603016
+        }
+      },
+      "volatility": {
+        "2022": {
+          "n": 930,
+          "positive_rate": 0.4806451612903226,
+          "auc": 0.4719269479993145,
+          "brier": 0.25105758775744624,
+          "log_loss": 0.6952658596115502,
+          "balanced_accuracy": 0.4791640613058763
+        },
+        "2023": {
+          "n": 930,
+          "positive_rate": 0.46881720430107526,
+          "auc": 0.49855838873825353,
+          "brier": 0.2511110483004824,
+          "log_loss": 0.69537360384126,
+          "balanced_accuracy": 0.4880260372172492
+        }
+      },
+      "constant": {
+        "2022": {
+          "n": 930,
+          "positive_rate": 0.4806451612903226,
+          "auc": 0.5,
+          "brier": 0.2504921800133363,
+          "log_loss": 0.6941316879513991,
+          "balanced_accuracy": 0.5
+        },
+        "2023": {
+          "n": 930,
+          "positive_rate": 0.46881720430107526,
+          "auc": 0.5,
+          "brier": 0.2507307843330041,
+          "log_loss": 0.6946089613393123,
+          "balanced_accuracy": 0.5
+        }
+      }
+    },
+    "reported_metric_maxdiff": 0.0,
+    "refit_prob_maxdiff": {
+      "18D": {
+        "2022": 0.0,
+        "2023": 0.0
+      },
+      "84D": {
+        "2022": 0.0,
+        "2023": 0.0
+      },
+      "18D+84D": {
+        "2022": 0.0,
+        "2023": 0.0
+      },
+      "volatility": {
+        "2022": 0.0,
+        "2023": 0.0
+      }
+    },
+    "savedparam_prob_maxdiff": {
+      "18D": {
+        "2022": 0.0,
+        "2023": 0.0
+      },
+      "84D": {
+        "2022": 0.0,
+        "2023": 0.0
+      },
+      "18D+84D": {
+        "2022": 0.0,
+        "2023": 0.0
+      },
+      "volatility": {
+        "2022": 0.0,
+        "2023": 0.0
+      }
+    },
+    "train_prevalence": 0.5100864553314121,
+    "overlap_bad_pairs": 0,
+    "min_end_spacing_bars": 13,
+    "tzname": [
+      "PST",
+      "PDT"
+    ],
+    "pd_timestamp_2022": 1640995200,
+    "wall_2022": 1640995200,
+    "pd_timestamp_2023": 1672531200,
+    "wall_2023": 1672531200,
+    "decision_wall_year_ne_split": {
+      "2022": 0,
+      "2023": 0
+    },
+    "outcome_wall_year_ne_split": {
+      "2022": 0,
+      "2023": 0
+    },
+    "train_outcome_ge_2022wall": 0,
+    "any_2024_decision": 0,
+    "prob_cols": [
+      "prob_18D",
+      "prob_84D",
+      "prob_18D+84D",
+      "prob_volatility"
+    ],
+    "event_cols_n": 114,
+    "b0_status": "PASS",
+    "b0_train_events_reported": 1041,
+    "event_sha_match": true,
+    "smoke_old_keys": [
+      "clusters",
+      "device",
+      "epoch_seconds",
+      "epochs",
+      "gpu_peak_bytes",
+      "gpu_status",
+      "loss",
+      "loss_decreased",
+      "parameters",
+      "peak_process_rss_bytes",
+      "provenance",
+      "purpose",
+      "samples",
+      "torch",
+      "training_cutoff_wall_epoch_exclusive"
+    ],
+    "smoke_old_has_label_key": false
+  },
+  "candidate": {
+    "n_entries": 279,
+    "dir_files": 280,
+    "npz": 279,
+    "manifest_in_dir": true,
+    "manifest_bytes": 123621,
+    "tensor_bytes_sum_entries": 351968601,
+    "tensor_bytes_sum_dir": 351968601,
+    "total_bytes": 352092222,
+    "endpoint_sum": 986803,
+    "manifest_endpoint_count": 986803,
+    "manifest_bytes_field": 351968601,
+    "tf_counts": {
+      "10m": 28,
+      "120m": 28,
+      "15m": 28,
+      "1d": 28,
+      "240m": 28,
+      "2d": 28,
+      "30m": 28,
+      "4d": 27,
+      "5m": 28,
+      "60m": 28
+    },
+    "skipped": [
+      {
+        "sequence": "sequence_147",
+        "timeframe": "4d",
+        "rows": 59,
+        "reason": "fewer than 64 pre2022 bars; no valid minimum window"
+      }
+    ],
+    "window_totals": {
+      "64": 986803,
+      "128": 975762,
+      "200": 963571,
+      "256": 954256,
+      "300": 947036,
+      "384": 933744
+    },
+    "status": "PREPARED_NOT_APPROVED_NOT_UPLOADED",
+    "privacy": "direct identifiers removed, not a formal anonymization guarantee; price shape and timeframe remain",
+    "mask_policy": "ohlc_dependency_closure_v2",
+    "horizons_match": true,
+    "phase_ref_match": true,
+    "bad": {},
+    "max_abs_feature": 13.546875,
+    "nonfinite": 0,
+    "zip_members": [
+      "feature_count.npy",
+      "features.npy",
+      "valid_bits.npy",
+      "window_ends.npy"
+    ],
+    "dtypes": [
+      "feature_count:int16",
+      "features:float16",
+      "valid_bits:uint8",
+      "window_ends:int32"
+    ],
+    "local_map_n": 279,
+    "local_last_ge_train_end": 0,
+    "local_first_year_min": 2016,
+    "local_first_lt_2016": 0,
+    "local_source_sha_mismatch": 0,
+    "local_source_dir_counts": {
+      "old_package": 224,
+      "aligned": 55
+    },
+    "multiday_entries": 55,
+    "multiday_from_aligned": 55,
+    "nonmultiday_from_aligned": 0,
+    "index_order_equals_sorted_source_basename": true,
+    "fingerprint_unique_tf_rows_endpoints": 113,
+    "fingerprint_unique_tf_rows": 113,
+    "manifest_contains_symbol_string_count": 0,
+    "manifest_contains_source_path": false,
+    "paths_total": 280,
+    "skipped_reconstructed": [
+      {
+        "index": 147,
+        "sequence": "sequence_147",
+        "tf": "4d",
+        "rows_pre2022": 59,
+        "rows_total": 240
+      }
+    ],
+    "feature_recompute_checked": 63,
+    "feature_mismatch_files": 0,
+    "mask_mismatch_files": 0,
+    "ends_mismatch_files": 0,
+    "rows_mismatch_files": 0,
+    "loader": {
+      "keys": [
+        "input",
+        "target",
+        "target_mask",
+        "visible"
+      ],
+      "input_shape": [
+        384,
+        33
+      ],
+      "visible_frac": 0.5516098484848485,
+      "input_zero_where_invisible": true,
+      "target_mask_rows": 58
+    }
+  },
+  "env": {
+    "tzname": [
+      "PST",
+      "PDT"
+    ],
+    "cwd": "/Users/zpjing/Downloads/ProjectAI/S_Research"
+  }
+}

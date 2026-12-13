@@ -1,0 +1,47 @@
+B2-M 17 {
+  "1_schema_cutoff": "2016-2021 (tensor package boundary)",
+  "2_future_perturbation_max_diff": 0.0,
+  "3_mirror_shape_max_diff": 0.0,
+  "3_mirror_dir_max_diff": 0.0,
+  "4_finite": true,
+  "5_anchor_max_abs_diff": 0.0,
+  "6_all_masked_finite": true,
+  "downstream": {
+    "task1_direction": {
+      "2022": {
+        "n": 930,
+        "positive_rate": 0.4806451612903226,
+        "auc": 0.48406908722053166,
+        "pr_auc": 0.4759747819134578,
+        "brier": 0.2634475529193878
+      },
+      "2023": {
+        "n": 927,
+        "positive_rate": 0.4692556634304207,
+        "auc": 0.48726287262872625,
+        "pr_auc": 0.4608025360784766,
+        "brier": 0.2631400525569916
+      }
+    },
+    "task2_barrier": {
+      "2022": {
+        "n": 930,
+        "positive_rate": 0.35161290322580646,
+        "auc": 0.4648723761417175,
+        "pr_auc": 0.3385501762423768,
+        "brier": 0.24524998664855957
+      },
+      "2023": {
+        "n": 927,
+        "positive_rate": 0.3441208198489752,
+        "auc": 0.487548465599736,
+        "pr_auc": 0.33532686445366355,
+        "brier": 0.24095292389392853
+      }
+    },
+    "effective_rank_2022_shape": 9.607054129795992,
+    "task3_proxy_knn_label_agreement": 0.49789983844911145,
+    "task3_note": "proxy only; hand-sample same-family retrieval pending sample library export"
+  }
+}
+wrote runs/wo04_20261212/smoke_audit.json

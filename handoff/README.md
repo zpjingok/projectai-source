@@ -1,3 +1,9 @@
+2026-12-13：[Foundation v2 条件项修复与冻结协议](kaggle_foundation_v2/README.md)，v1复验CONDITIONAL PASS条件项已处理，等待v2独立复验。
+
+2026-12-12：[Foundation v1 本地底座与验收](kaggle_foundation_v1/README.md)，GPU训练暂停，待独立复验。
+
+2026-12-12：[Ticket1 图1 LIKE、采样卫生与卡点取证](ticket1_20261212_v3_1_hygiene/README.md)。
+
 2026-12-12：[Ticket1 tube_v3_1 六格消融与验收](ticket1_20261212_v3_1/README.md)。
 
 2026-12-12：[Kaggle Batch 0 P1/P2 修复 v3 当前交接](kaggle_batch0_finish_v3/README.md)；v3 独立复验 PASS、无阻塞；v2 available_at 已作废，候选仅 v3 待单独上传审批。
