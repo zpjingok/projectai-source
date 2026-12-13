@@ -2021,6 +2021,31 @@ def verify_stage2_approval_receipt(
     expected_task_id: str | None = None,
 ) -> dict[str, Any]:
     """Hard gate verifying ZPJ Stage 1 visual alignment approval receipt before Stage 2 PnL runs."""
+    def _is_diag_tier(obj: Any) -> bool:
+        if not isinstance(obj, Mapping):
+            return False
+        tier = obj.get("queue_tier")
+        if tier is not None and str(tier).strip() not in ("", "FORMAL"):
+            return True
+        return False
+
+    if review_queue is not None:
+        if isinstance(review_queue, (Path, str)):
+            qp = Path(review_queue)
+            if not qp.is_file():
+                raise Stage2ApprovalRequiredError(f"Stage 2 blocked: review queue file not found: {qp}", reason="stale_or_missing_queue", mode_c_recommended=False)
+            try:
+                q = json.loads(qp.read_text(encoding="utf-8"))
+            except Exception as exc:
+                raise Stage2ApprovalRequiredError(f"Stage 2 blocked: invalid review queue JSON: {exc}", reason="stale_or_missing_queue", mode_c_recommended=False) from exc
+        else:
+            q = review_queue
+        if isinstance(q, Mapping):
+            q_parts = [q, q.get("funnel"), q.get("seed_anchor"), *(s for s in (q.get("signals") or []) if isinstance(s, Mapping))]
+            if (any(_is_diag_tier(part) for part in q_parts)
+                    or str(q.get("task_id") or "").endswith("_diagnostic")
+                    or str(q.get("queue_id") or "").endswith("_diagnostic_alignment_queue")):
+                raise Stage2ApprovalRequiredError("Diagnostic queue cannot unlock Stage 2", reason="diagnostic_unqualified", mode_c_recommended=False)
     if receipt is None:
         raise Stage2ApprovalRequiredError(
             "Stage 2 blocked: missing Stage 1 visual alignment approval receipt (--approval-receipt).",
@@ -2070,6 +2095,8 @@ def verify_stage2_approval_receipt(
     approved = raw_doc.get("approved_for_stage2")
     task_id = str(raw_doc.get("task_id") or "")
     rec_hash = str(raw_doc.get("alignment_session_hash") or "").strip()
+    if _is_diag_tier(raw_doc) or task_id.endswith("_diagnostic"):
+        raise Stage2ApprovalRequiredError("Diagnostic receipt cannot unlock Stage 2", reason="diagnostic_unqualified", mode_c_recommended=False)
 
     if approved is False:
         raise Stage2ApprovalRequiredError(
@@ -2159,12 +2186,29 @@ def build_stage1_alignment_queue_doc(
     """Build Workbench-compatible Stage 1 alignment queue JSON and enforce zero-PnL/zero-veto guard."""
     if channel not in ("sample_atlas", "strategy_distill"):
         raise ValueError(f"Unsupported channel: {channel!r}")
+    import subprocess
+    try:
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=Path(__file__).resolve().parents[3], text=True, stderr=subprocess.DEVNULL).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        commit = "UNVERIFIED"
     sig_list = [dict(s) for s in signals]
     app_list = [dict(s) for s in cross_scale_appendix]
+    anchor_copy = dict(seed_anchor)
+    funnel_copy = dict(funnel)
+    is_diagnostic = (
+        str(task_id).endswith("_diagnostic")
+        or any(
+            isinstance(part, Mapping) and part.get("queue_tier") == "DIAGNOSTIC_UNQUALIFIED_NO_STAGE2"
+            for part in (anchor_copy, funnel_copy, *sig_list)
+        )
+    )
+    if is_diagnostic:
+        anchor_copy["queue_tier"] = "DIAGNOSTIC_UNQUALIFIED_NO_STAGE2"
+        funnel_copy["queue_tier"] = "DIAGNOSTIC_UNQUALIFIED_NO_STAGE2"
     session_hash = compute_alignment_session_hash(
         task_id=task_id,
         channel=channel,
-        seed_anchor=seed_anchor,
+        seed_anchor=anchor_copy,
         signals=sig_list,
     )
     doc: dict[str, Any] = {
@@ -2175,15 +2219,18 @@ def build_stage1_alignment_queue_doc(
         "stage": "stage1_align",
         "alignment_session_hash": session_hash,
         "title": str(title),
+        "git_commit": commit,
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "note": str(note),
-        "seed_anchor": dict(seed_anchor),
-        "funnel": dict(funnel),
+        "seed_anchor": anchor_copy,
+        "funnel": funnel_copy,
         "scan_status": str(scan_status),
         "signals": sig_list,
         "positions": [],
         "cross_scale_appendix": app_list,
     }
+    if is_diagnostic:
+        doc["queue_tier"] = "DIAGNOSTIC_UNQUALIFIED_NO_STAGE2"
     assert_stage1_zero_pnl_and_veto(doc)
     return doc
 
@@ -3417,17 +3464,11 @@ def run_stage1_align(
         dir_str = "long" if int(tw.sgn) > 0 else "short"
         fms_list = [int(x) for x in tw.fms]
         tag_prefix = "[跨尺标附录] " if is_appendix else ""
-        # Workbench opens domestic cards only via index symbol `KQ.i@<EXCH>.<SYM>` + `tianqin:<same>`;
-        # real contract ids (e.g. DCE.lh2309) are kept in `source_contract_id` for traceability.
-        _is_mt4_tw = str(tw.market).lower() == "mt4" or str(tw.contract_id).lower().startswith("mt4:")
         _src_cid = str(tw.contract_id)
-        if _is_mt4_tw:
-            _wb_symbol = str(tw.symbol)
-            _wb_cid = _src_cid if _src_cid.lower().startswith("mt4:") else f"mt4:{str(tw.symbol).upper()}"
-        else:
-            _m = re.search(r"([A-Z]{2,5})\.([A-Za-z]+)", str(tw.symbol)) or re.search(r"([A-Z]{2,5})\.([A-Za-z]+)", _src_cid)
-            _wb_symbol = f"KQ.i@{_m.group(1)}.{_m.group(2)}" if _m else str(tw.symbol)
-            _wb_cid = f"tianqin:{_wb_symbol}"
+        _is_mt4_tw = str(tw.market).lower() == "mt4" or _src_cid.lower().startswith("mt4:")
+        _wb_symbol = _src_cid.removeprefix("tianqin:").removeprefix("mt4:")
+        _wb_cid = _src_cid if _src_cid.startswith(("mt4:", "tianqin:")) else (("mt4:" if _is_mt4_tw else "tianqin:") + _wb_symbol)
+        _actual_span = int(tw.bar_idx) - max(0, int(tw.bar_idx) - int(tw.window_bars)) + 1
         near_aid = str(getattr(tw, "nearest_anchor_id", "") or primary_anchor["anchor_id"])
         d_fsm_val = float(getattr(tw, "d_fsm", 0.0))
         return {
@@ -3435,6 +3476,13 @@ def run_stage1_align(
             "symbol": _wb_symbol,
             "contract_id": _wb_cid,
             "source_contract_id": _src_cid,
+            "scoring_contract_id": _src_cid,
+            "candidate_uid": f"{task_id}:{_src_cid}:{tw.timeframe}:{tw.t_star_close}",
+            "run_id": task_id, "rank_index": int(tw.rank),
+            "scoring_window_start_ts": int(tw.highlight_start_ts),
+            "scoring_decision_ts": int(tw.t_star_close), "scoring_span_bars": _actual_span,
+            "active_ma_periods": fms_list,
+            "role_assignment": {"trigger": fms_list[:1], "context": fms_list[1:]},
             "name": _wb_symbol,
             "timeframe": str(tw.timeframe),
             "micro_tf": str(tw.timeframe),
@@ -3454,7 +3502,7 @@ def run_stage1_align(
             "source_kind": str(tw.source_kind),
             "nearest_anchor_id": near_aid,
             "pair_role": (
-                f"{tag_prefix}#{int(tw.rank)} 近邻({near_aid}) | 波段 {tw.wave_span_bars} 棒 | 综合距={float(tw.d_final):.3f} | "
+                f"{tag_prefix}#{int(tw.rank):02d} 近邻({near_aid}) | 波段 {tw.wave_span_bars} 棒 | 综合距={float(tw.d_final):.3f} | "
                 f"轨迹={float(tw.d_traj):.3f} | 广角={float(tw.d_wide_quantile):.3f} | FSM={d_fsm_val:.3f}"
             ),
             "highlight_mas": {"micro": sorted({3, 5, 10, 20, 35, 50, 60, *fms_list})},

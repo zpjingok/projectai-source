@@ -12,16 +12,21 @@
 6. 国内盈亏只算宪法 15 品种真实主力单合约（排除 au/ag）；阶段 1 看图可用指数合约与 MT4（保留 `source_contract_id` 供阶段 2 桥接）。
 7. 已废弃：`build-cache / query-triage / query-seeds / run_fast_seed_query`（调用即抛 `DeprecatedFastCacheError`）。
 
-## 1. 新样本投喂两步死顺序与路由（未声明默认模式 A）
-- **Step 1A（必经裸扫对齐）**：拿到任何新样本，必须先跑 `seed_fast_query.py stage1-align`（通过 G1~G3 硬锁），向 ZPJ 汇报自动生成的《种子广角三层与状态机体检卡》（核对 `--fms`、广角窗口棒数 `W`、慢线脊梁/中慢走廊/快线波形实测值、非零激活状态机）并交付同周期档裸扫 Top-20 队列。**未拿到裸扫核图好图率 `>= 70%` 前，严禁跑 `distill-strategy` 或 `stage2`！**
-- **Step 1B（老策略蒸馏）**：仅当裸扫好图率 `>= 70%` 证明特征+状态机已锁准该图形后，才允许跑 `distill-strategy`（并先过 G4 老策略种子覆盖率预检）。若裸扫 `>= 70%` 但老策略覆盖率 `< 50%`，直接向 ZPJ 报告“老策略入场门控本身漏单”，不得乱改特征池。
+## 1. 四路独立入口（Route 与旧模式 A/B/C 不同）
+四路共同底线：零前视、纯 OHLC、<=2024-12-31、真实主力合约 1t/2t 成本、`runs/evolution_ledger.jsonl` 全试次记账。本工单不适用 2025+ 个案例外。
 
-| 场景 | 命令 |
+| 路由 | 流程与独立门禁 |
 |---|---|
-| A 深度解剖（默认） | `stage1-align --sample-json s1,s2,... --fms f-m-s`（Step 1A）→ 停机待 ZPJ 核图 `>=70%` → `stage2-dissect` |
-| B 快速排雷（仅 ZPJ 明说“快查排雷”） | `fast-triage --confirm-mode-b-explicit`（缺确认标志阻断 `exit_code=6`；锚点与 `<=2024` 锁仍生效） |
-| C 证盲（ZPJ 判“不像”） | 锁真样本 vs 假孪生，起草 1~2 个无量纲公式，走 F1/F2/F3 并记入账本 |
-| 老策略 + 黄金样本蒸馏（Step 1B） | 仅在 Step 1A 好图率 `>=70%` 后：`distill-strategy --stage stage1 --anchor-seeds s1,s2,... --fms f-m-s`（过 G1~G4）→ ZPJ 核图 → `--stage stage2 --approval-receipt <json>`（阶段 2 仅传 `<=2024` 锚点） |
+| Route-A 手绘样本形态对齐 | 阶段 1 `stage1-align`，G1~G3 与核图 >=70% → 阶段 2 四维解剖；涉及旧策略样本匹配才用 G4 |
+| Route-B 老影子/预备役原版复现与积木提炼 | 直接 `Legacy == Replica` 逐笔等价复现 → 模块消融；免前置手绘裸扫 >=70% 与黄金样本 ±3 棒覆盖率 >=50% 阻断，不强迫输入手绘锚点 |
+| Route-C GPU 全量无约束发现 | 允许发现未知结构；免前置人工形态审核与既有状态机激活率 >=25% 阻断 |
+| Route-D 统一真实账户终审 | 所有候选最终经过真实主力单合约、5m 子线、1t/2t 成本、峰值保证金约束与 `stats_gate.py` WRC/SPA |
+
+G1~G4 是 Route-A 手绘对齐门禁，不能交叉阻断 Route-B/C；上文与后文中旧 Step 1A/1B、核图回执要求限手绘对齐流程。Route-B/C 不得借此豁免 Route-D 或数据锁。现有 CLI 的模式 A/B/C 是操作模式，不能当作新 Route 标识；没有对应执行入口时须明确说明，不伪称已经实现等价复现或 GPU 发现。
+
+距离版本变更必须重算同子槽分位数分布并记录 metric_version，禁止跨版本照搬 0.38。正式阈值下召回 <10 张时，同时导出 Top-15 最近邻队列（不足 15 如实记录），标 `queue_tier=DIAGNOSTIC_UNQUALIFIED_NO_STAGE2`。诊断队列仅用于核图找分歧，即使有批准回执也禁止解锁 Stage 2。不得把诊断排名计入正式过线率。
+
+反馈：形态 MATCH/PARTIAL/MISMATCH/UNSURE 与入场 TAKE/SKIP/UNSURE 分开；记录 timing_label、diff_tags、future_visible。旧 entry_rating 仅兼容映射，未评为 UNLABELED。独立已标注自然波段 <30 或正负任一类 <8 时，禁止自动写全局距离权重。AES labels.jsonl 为 `legacy_aesthetic_v1_archived`，默认排除当前偏好训练。
 
 策略支持：`live_monitor/incubator/strategies/`、`_archive/2026-12-09_pre_protianqin_cutover/`、`FSM_xx`、`Preset A/B/C`、`S-B1_StepBE_W25 / S-B1_Intra`（影子账本插件）。
 

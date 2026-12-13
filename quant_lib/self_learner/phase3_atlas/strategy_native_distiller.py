@@ -1939,21 +1939,18 @@ def generate_native_stage1_alignment_queue(
         cache = ent.cache
         is_mt4 = str(ent.market).lower() == "mt4" or str(ent.source_kind).lower() == "mt4"
         norm_sym = str(ent.symbol).upper() if is_mt4 else _normalize_domestic_sym(ent.symbol)
-        # Workbench opens domestic index cards only when symbol == "KQ.i@<EXCH>.<SYM>" and contract_id == "tianqin:" + symbol.
+        # Preserve exact scored contract identity without rewriting real single contracts to index.
         _raw_cid = str(ent.contract_id)
-        _idx_sym = _raw_cid.split(":", 1)[1] if _raw_cid.startswith("tianqin:") else _raw_cid
+        _bare_cid = _raw_cid.removeprefix("tianqin:").removeprefix("mt4:")
         if is_mt4:
             wb_sym = norm_sym
-            wb_cid = f"mt4:{norm_sym}"
-        elif _idx_sym.startswith("KQ.i@"):
-            wb_sym = _idx_sym
-            wb_cid = f"tianqin:{_idx_sym}"
-        elif str(ent.symbol).startswith("KQ.i@"):
-            wb_sym = str(ent.symbol)
-            wb_cid = f"tianqin:{wb_sym}"
+            wb_cid = _raw_cid if _raw_cid.startswith("mt4:") else f"mt4:{_bare_cid}"
+        elif _bare_cid.startswith("KQ.i@"):
+            wb_sym = _bare_cid
+            wb_cid = f"tianqin:{_bare_cid}"
         else:
-            wb_sym = norm_sym
-            wb_cid = _raw_cid
+            wb_sym = _bare_cid if str(ent.symbol).startswith("KQ.i@") else norm_sym
+            wb_cid = _raw_cid if _raw_cid.startswith("tianqin:") else f"tianqin:{_bare_cid}"
         emitted = adapter.emit_signals(norm_sym, str(ent.timeframe), cache)
         kept_bar_sigs: list[tuple[int, int]] = []
         for bar_idx, sgn, _sl_p in emitted:
@@ -1996,7 +1993,9 @@ def generate_native_stage1_alignment_queue(
                 raw_reps.append((f18, t84, fsm_mat[loc_i]))
             open_ts_i = int(cache.open_ts[bar_idx])
             close_ts_i = int(cache.close_ts[bar_idx])
-            hl_start_idx = max(0, bar_idx - win_bars + 1)
+            hl_start_idx = max(0, bar_idx - win_bars) if has_anchors else max(0, bar_idx - win_bars + 1)
+            scoring_span = int(bar_idx - hl_start_idx + 1)
+            fms_list = [int(x) for x in fms]
             entry_px = round(float(cache.c0 + cache.c_rel[bar_idx]), 6)
             sig_id = _make_native_signal_id(adapter.strategy_id, norm_sym, str(ent.timeframe), open_ts_i, sgn)
             raw_signals.append(
@@ -2005,6 +2004,14 @@ def generate_native_stage1_alignment_queue(
                     "symbol": wb_sym,
                     "contract_id": wb_cid,
                     "source_contract_id": _raw_cid,
+                    "scoring_contract_id": _raw_cid,
+                    "candidate_uid": f"{task_id}:{_raw_cid}:{ent.timeframe}:{close_ts_i}",
+                    "run_id": str(task_id),
+                    "scoring_window_start_ts": int(cache.open_ts[hl_start_idx]),
+                    "scoring_decision_ts": close_ts_i,
+                    "scoring_span_bars": scoring_span,
+                    "active_ma_periods": fms_list,
+                    "role_assignment": {"trigger": fms_list[:1], "context": fms_list[1:]},
                     "name": wb_sym,
                     "timeframe": str(ent.timeframe),
                     "tf_seconds": int(cache.tf_seconds) if int(cache.tf_seconds) > 0 else _tf_to_seconds_approx(str(ent.timeframe)),
@@ -2017,8 +2024,9 @@ def generate_native_stage1_alignment_queue(
                     "bar_idx": int(bar_idx),
                     "highlight_window_start_ts": int(cache.open_ts[hl_start_idx]),
                     "highlight_window_end_ts": open_ts_i,
-                    "highlight_window_bars": win_bars,
+                    "highlight_window_bars": scoring_span,
                     "direction": "long" if int(sgn) > 0 else "short",
+                    "market": "mt4" if is_mt4 else "domestic",
                     "pair_role": f"原生信号 | {adapter.strategy_id} | 时间序抽样",
                     "highlight_mas": {"micro": hl_mas},
                     "strategy_id": adapter.strategy_id,
@@ -2105,9 +2113,10 @@ def generate_native_stage1_alignment_queue(
         for rk, (d_fin, d_tr, d_sh, d_rh, d_wd, d_fs, idx_i, near_aid) in enumerate(selected_top, start=1):
             nearest_anchor_dist[near_aid] = nearest_anchor_dist.get(near_aid, 0) + 1
             sig = dict(raw_signals[idx_i])
+            sig["rank_index"] = rk
             sig["nearest_anchor_id"] = near_aid
             sig["pair_role"] = (
-                f"#{rk} 黄金近邻({near_aid}) | 波段 {sig['wave_span_bars']} 棒 | "
+                f"#{rk:02d} 黄金近邻({near_aid}) | 波段 {sig['wave_span_bars']} 棒 | "
                 f"综合距={d_fin:.3f} (轨迹={d_tr:.3f}, 广角={d_wd:.3f}, FSM={d_fs:.3f})"
             )
             sig["geometry_metrics"] = {
@@ -2132,7 +2141,8 @@ def generate_native_stage1_alignment_queue(
             far_rows = [row for row in far_order if row not in selected_indices][:k_noise]
             for rk_n, row in enumerate(far_rows, start=1):
                 sig_n = dict(raw_signals[row])
-                sig_n["pair_role"] = f"[老策略远端杂单 #{rk_n}] 综合距={far_distances[row]:.3f}"
+                sig_n["rank_index"] = rk_n
+                sig_n["pair_role"] = f"[老策略远端杂单 #{rk_n:02d}] 综合距={far_distances[row]:.3f}"
                 sig_n["geometry_metrics"] = {
                     **dict(sig_n["geometry_metrics"]),
                     "noise_rank": rk_n,
@@ -2177,6 +2187,7 @@ def generate_native_stage1_alignment_queue(
             sampled = [raw_signals[int(i)] for i in dict.fromkeys(pick_idx.tolist())]
 
         for rk, sig in enumerate(sampled, start=1):
+            sig["rank_index"] = rk
             sig["geometry_metrics"]["chronological_rank"] = rk
 
         scan_status = "NATIVE_DETERMINISTIC"

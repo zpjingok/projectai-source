@@ -1124,6 +1124,47 @@ def build_card(project: Path, event: dict) -> dict:
     }
 
 
+class AnchorTimestampNotFoundError(ValueError):
+    """The scoring anchor is absent in the exact scored series."""
+
+
+def scoring_chart_rows(project, sig, tf):
+    scoring = sig.get('scoring_contract_id') or sig.get('source_contract_id')
+    raw_id = str(scoring or sig.get('contract_id') or sig['symbol']).strip()
+    if raw_id.lower().startswith('mt4:'):
+        prefix, symbol = 'mt4', raw_id.split(':', 1)[1]
+    elif raw_id.lower().startswith('tianqin:'):
+        prefix, symbol = 'tianqin', raw_id.split(':', 1)[1]
+    else:
+        existing_cid = str(sig.get('contract_id') or '').lower()
+        is_mt4 = str(sig.get('market') or '').lower() == 'mt4' or existing_cid.startswith('mt4:')
+        prefix, symbol = ('mt4' if is_mt4 else 'tianqin'), raw_id
+    cid = f'{prefix}:{symbol}'
+    decision = sig.get('scoring_decision_ts')
+    tf_sec = sig.get('tf_seconds') or TF_SECONDS.get(tf)
+    if decision is not None:
+        if not tf_sec:
+            raise AnchorTimestampNotFoundError(f'AnchorTimestampNotFoundError: unknown timeframe {tf}')
+        anchor = int(decision) - int(tf_sec)
+    else:
+        anchor = int(sig['signal_time'])
+    ds = mre.complete_bars(project, symbol, tf, cid, around=anchor)
+    times = [int(b['time']) for b in ds['bars']]
+    if anchor not in times:
+        raise AnchorTimestampNotFoundError(f'AnchorTimestampNotFoundError: {symbol} {tf} {decision or anchor}')
+    idx = times.index(anchor)
+    start = sig.get('scoring_window_start_ts')
+    if start is not None:
+        start_i = int(start)
+        if start_i not in times:
+            raise AnchorTimestampNotFoundError('Scoring window is incomplete in the exact series')
+        start_idx = times.index(start_i)
+        expected_span = sig.get('scoring_span_bars')
+        if start_idx > idx or (expected_span is not None and idx - start_idx + 1 != int(expected_span)):
+            raise AnchorTimestampNotFoundError('Scoring window is incomplete in the exact series')
+    return ds, cid, idx
+
+
 class ModelReview:
     def __init__(self, project: Path, research_root: Path):
         self.project = Path(project)
@@ -1838,6 +1879,7 @@ class ModelReview:
                 }
             cards.append({
                 "id": sid,
+                "rank_index": s.get("rank_index", s.get("rank")),
                 "version_id": f"rq_{queue_id}",
                 "symbol": s.get("symbol"),
                 "contract_id": s.get("contract_id") or ("tianqin:" + str(s.get("symbol"))),
@@ -1849,14 +1891,15 @@ class ModelReview:
                 "pairs": [{"macro_tf": s.get("macro_tf") or tf, "signal_id": sid, "pair_role": s.get("pair_role") or strat, "in_ledger": pos is not None}],
                 "strategies": [strat],
                 "strategy_tag": strat,
-                "status": "judged" if (j and j.get("label") == "question") else ("noted" if (j and (j.get("note") or j.get("entry_rating") or j.get("exit_rating"))) else "todo"),
+                "status": "judged" if (j and j.get("label") == "question") else ("noted" if (j and (j.get("note") or j.get("entry_rating") or j.get("exit_rating") or j.get("shape_label") or j.get("entry_label"))) else "todo"),
                 "note": (j or {}).get("note"),
                 "reasons": (j or {}).get("reasons") or [],
                 "entry_rating": (j or {}).get("entry_rating"),
+                **{k: (j or {}).get(k) for k in ("shape_label", "entry_label", "timing_label", "diff_tags", "future_visible")},
                 "exit_rating": (j or {}).get("exit_rating"),
                 "result": result,
             })
-        cards.sort(key=lambda c: -int(c.get("signal_time") or 0))
+        cards.sort(key=lambda c: (c.get("rank_index") or 10**9, -int(c.get("signal_time") or 0)))
         return {
             "queue_id": queue_id,
             "title": str(data.get("title") or queue_id),
@@ -1876,14 +1919,13 @@ class ModelReview:
         sig_t = int(sig.get("signal_time") or 0)
         direction = str(sig.get("direction") or "long")
         strat = str(sig.get("strategy_id") or (sig.get("metrics") or {}).get("strategy_id") or "Research")
-        cid = sig.get("contract_id") or ("tianqin:" + str(sig.get("symbol")))
-        rows_ds = mre.complete_bars(self.project, sig["symbol"], tf, cid, around=sig_t)
+        rows_ds, cid, idx = scoring_chart_rows(self.project, sig, tf)
         bars = rows_ds["bars"]
         times = [int(b["time"]) for b in bars]
-        idx = times.index(sig_t) if sig_t in times else max(0, len(times) - 1)
+        sig_t = times[idx]
         exit_t = int(pos["exit_time"]) if (pos and pos.get("exit_time") is not None) else sig_t
         exit_idx = times.index(exit_t) if exit_t in times else idx
-        lo = max(0, idx - MICRO_BEFORE + 1)
+        lo = max(0, min(idx - MICRO_BEFORE + 1, times.index(int(sig["scoring_window_start_ts"])) - max(sig.get("active_ma_periods") or [1]) + 1)) if sig.get("scoring_window_start_ts") is not None else max(0, idx - MICRO_BEFORE + 1)
         hi = min(len(bars), max(idx + MICRO_AFTER + 1, exit_idx + 20))
         ds_id = _freeze(self.project, rows_ds, lo, hi)
         micro_ds = live_market_snapshots.get_snapshot(self.project, ds_id, cid, tf)
@@ -1908,18 +1950,20 @@ class ModelReview:
             "strategy_tag": strat,
             "strategies": [strat],
         }
+        event_sym = cid.split(':', 1)[1] if ':' in cid else sig["symbol"]
         event = {
             "id": card_id,
-            "symbol": sig["symbol"],
+            "symbol": event_sym,
             "contract_id": cid,
-            "name": sig.get("name") or sig["symbol"],
+            "name": sig.get("name") or event_sym,
             "micro_tf": tf,
             "direction": direction,
             "signal_time": sig_t,
             "decision_time": sig_t + TF_SECONDS.get(tf, 900),
             "trigger_dt": _fmt_dt(sig_t),
             "pairs": [{"macro_tf": sig.get("macro_tf") or tf, "signal_id": card_id, "pair_role": sig.get("pair_role") or strat, "in_ledger": pos is not None}],
-            "highlight_mas": sig.get("highlight_mas") or {},
+            "highlight_mas": {"micro": sig["active_ma_periods"]} if sig.get("active_ma_periods") else sig.get("highlight_mas") or {},
+            **{k: sig[k] for k in ("candidate_uid", "rank_index", "scoring_window_start_ts", "scoring_span_bars", "scoring_contract_id", "scoring_decision_ts", "active_ma_periods", "role_assignment") if k in sig},
             "entry_price": entry_p,
             "sl_price": sl_p,
             "risk_points": risk,
@@ -1970,6 +2014,24 @@ class ModelReview:
             "entry_rating": body.get("entry_rating"),
             "exit_rating": body.get("exit_rating"),
         }
+        for key, allowed in {"shape_label": {"MATCH", "PARTIAL", "MISMATCH", "UNSURE"}, "entry_label": {"TAKE", "SKIP", "UNSURE"}, "timing_label": {"EARLY", "ON_TIME", "LATE", "UNFORMED"}}.items():
+            if body.get(key) is not None and body[key] not in allowed:
+                raise ValueError(f'Invalid {key}')
+            rec[key] = body.get(key)
+        tags = body.get('diff_tags') or []
+        if not isinstance(tags, list) or set(tags) - {'bg_trend', 'ma_arc', 'deduction_fake', 'kline_choppy', 'space_wall', 'overextended'}:
+            raise ValueError('Invalid diff_tags')
+        rec.update(diff_tags=tags, future_visible=bool(body.get('future_visible', True)))
+        queue = _read_json(self._rq_file(queue_id), {})
+        rec.update(queue_version=queue.get('alignment_session_hash'), git_commit=queue.get('git_commit'), metric_version=queue.get('metric_version') or queue.get('seed_anchor', {}).get('metric_version'))
+        bridge_sync: dict[str, Any] = {"ok": True}
         with _LOCK:
             _append(self._rq_dir() / f"{queue_id}.judgments.jsonl", rec)
-        return self.research_queue_card(queue_id, card_id)
+            try:
+                from quant_lib.self_learner.feedback_bridge import sync_workbench_judgments
+                sync_workbench_judgments(self.project, queue_id=queue_id)
+            except Exception as exc:
+                bridge_sync = {"ok": False, "error": str(exc)}
+        card = self.research_queue_card(queue_id, card_id)
+        card["bridge_sync"] = bridge_sync
+        return card

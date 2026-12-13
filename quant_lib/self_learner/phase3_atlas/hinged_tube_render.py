@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -14,6 +15,8 @@ from .seed_fast_query import build_stage1_alignment_queue_doc, write_stage1_alig
 
 
 def render(seed_id, seed, entries, selected, review_id, seed_chart, seed_role):
+    if int(seed_chart[0].close_ts[seed_chart[1]]) >= 1735689600:
+        raise ValueError('WO-01 rendering forbids post-2024 seed anchors')
     image = Image.new('RGB', (1400, 75 + 235 * max(1, len(selected))), '#f7f9fc')
     draw = ImageDraw.Draw(image)
     fonts = ('/Library/Fonts/Microsoft YaHei.ttf',
@@ -59,23 +62,45 @@ def render(seed_id, seed, entries, selected, review_id, seed_chart, seed_role):
     for rank, ((ei, t, score, diffs, profile, periods), wave) in enumerate(selected, 1):
         y = 55 + (rank-1)*235
         ma24 = float(np.quantile(np.abs(profile[:4, -25:] - seed[:4, -25:]), .9))
-        draw.text((20, y), f'#{rank} | {entries[ei].contract_id} | score={score:.4f} | ma24_p90={ma24:.4f} ATR', fill='#172e4b')
+        draw.text((20, y), f'#{rank:02d} | {entries[ei].contract_id} | score={score:.4f} | ma24_p90={ma24:.4f} ATR', fill='#172e4b')
         overlay(profile, y)
         candles(entries[ei].cache, t, periods, y)
     return image
 
 
 def export(root, seed_id, seed, seed_role, side, entries, selected, *, seed_chart, funnel):
+    funnel = dict(funnel)
+    diagnostic_selected = funnel.pop('_diagnostic_selected', None)
+    if diagnostic_selected is not None:
+        export(root, seed_id, seed, seed_role, side, entries, selected, seed_chart=seed_chart, funnel=funnel)
+        return export(root, seed_id, seed, seed_role, side, entries, diagnostic_selected,
+                      seed_chart=seed_chart, funnel=dict(funnel, queue_tier='DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'))
+    diagnostic = funnel.get('queue_tier') == 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
     signals, rows = [], []
+    run_id = hashlib.sha256((seed_id + json.dumps(funnel, sort_keys=True)).encode()).hexdigest()[:16]
+    try:
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=Path(__file__).resolve().parents[3], text=True, stderr=subprocess.DEVNULL).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        commit = 'UNVERIFIED'
     for rank, ((ei, t, score, diffs, profile, periods), wave) in enumerate(selected, 1):
         entry = entries[ei]
         cache = entry.cache
         open_ts, close_ts = int(cache.open_ts[t]), int(cache.close_ts[t])
+        is_mt4 = str(entry.market).lower() == 'mt4' or str(entry.contract_id).lower().startswith('mt4:')
+        if close_ts >= (1735660800 if is_mt4 else 1735689600):
+            raise ValueError('WO-01 export forbids post-2024 candidates')
         span = int(round(60 * periods[1] / 20))
         key = re.sub(r'[^A-Za-z0-9_.-]', '_', f'{METRIC_VERSION}_{entry.contract_id}_{entry.timeframe}_{open_ts}_{side}')
         ma24 = float(np.quantile(np.abs(profile[:4, -25:] - seed[:4, -25:]), .9))
-        signals.append(dict(signal_id=key, rank=rank, symbol=entry.contract_id,
-            contract_id=f'tianqin:{entry.contract_id}', source_contract_id=entry.contract_id,
+        bare_sym = str(entry.contract_id).removeprefix('tianqin:').removeprefix('mt4:')
+        prefixed_cid = str(entry.contract_id) if str(entry.contract_id).startswith(('mt4:', 'tianqin:')) else (('mt4:' if is_mt4 else 'tianqin:') + bare_sym)
+        signals.append(dict(signal_id=key, rank=rank, rank_index=rank, symbol=bare_sym,
+            candidate_uid=f'{run_id}:{entry.contract_id}:{entry.timeframe}:{close_ts}',
+            run_id=run_id, git_commit=commit, metric_version=METRIC_VERSION,
+            scoring_contract_id=entry.contract_id, scoring_decision_ts=close_ts,
+            scoring_window_start_ts=int(cache.open_ts[t-span]), scoring_span_bars=span+1,
+            active_ma_periods=list(periods), role_assignment={'trigger':[periods[0]], 'context':list(periods[1:])},
+            contract_id=prefixed_cid, source_contract_id=entry.contract_id,
             timeframe=entry.timeframe, micro_tf=entry.timeframe, macro_tf=entry.timeframe,
             signal_time=open_ts, anchor_t_star=open_ts, anchor_t_star_close=close_ts,
             representative_confirmed_at=wave.confirmed_at,
@@ -83,20 +108,29 @@ def export(root, seed_id, seed, seed_role, side, entries, selected, *, seed_char
             direction='long' if side > 0 else 'short', market=entry.market, source_kind=entry.source_kind,
             nearest_anchor_id=seed_id, highlight_window_start_ts=int(cache.open_ts[t-span]),
             highlight_window_end_ts=open_ts, highlight_window_bars=span+1,
-            highlight_mas={'micro':list(periods)}, pair_role=f'#{rank} | score={score:.4f}',
+            highlight_mas={'micro':list(periods)}, pair_role=f'#{rank:02d} | score={score:.4f}',
             geometry_metrics={'rank':rank, 'd_final':score, 'true_ma24_p90':ma24}))
-        rows.append(dict(rank=rank, candidate_id=key, seg_diffs=diffs.tolist(), profile=profile.tolist(),
+        from ..feedback_bridge import make_wave_id
+        signals[-1]['wave_id'] = None if diagnostic else make_wave_id(signals[-1])
+        if diagnostic:
+            signals[-1]['queue_tier'] = 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
+        rows.append(dict(signals[-1], candidate_id=key, seg_diffs=diffs.tolist(), profile=profile.tolist(),
                          score=score, true_ma24_p90=ma24))
     weights = np.asarray(funnel['weights_used'])
     anchor = dict(anchor_id=seed_id, slot_id=seed_role['slot'], metric_version=METRIC_VERSION,
                   hinge=seed_role['hinge'], weights=weights.tolist())
+    if diagnostic:
+        anchor['queue_tier'] = 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
     anchor['seed_profile_hash'] = hashlib.sha256(seed.tobytes()).hexdigest()
     anchor['scan_fingerprint'] = hashlib.sha256(json.dumps(funnel, sort_keys=True).encode()).hexdigest()
-    doc = build_stage1_alignment_queue_doc(task_id=f'hinged_tube_{seed_id}', channel='sample_atlas',
+    doc = build_stage1_alignment_queue_doc(task_id=f'hinged_tube_{seed_id}' + ('_diagnostic' if diagnostic else ''), channel='sample_atlas',
         title=f'Ticket 1 {seed_id}', note='Causal tube review', seed_anchor=anchor, funnel=funnel,
         scan_status='READY' if signals else 'NO_MATCHES', signals=signals)
     review_id = doc['alignment_session_hash'][:12]
     doc['review_id'] = review_id
+    if diagnostic:
+        doc['queue_tier'] = 'DIAGNOSTIC_UNQUALIFIED_NO_STAGE2'
+    doc.update(git_commit=commit, metric_version=METRIC_VERSION, run_id=run_id)
     manifest = dict(seed_id=seed_id, slot_id=seed_role['slot'], review_id=review_id,
                     metric_version=METRIC_VERSION, candidates=rows, funnel=funnel)
     image = render(seed_id, seed, entries, selected, review_id, seed_chart, seed_role)
@@ -107,14 +141,17 @@ def export(root, seed_id, seed, seed_role, side, entries, selected, *, seed_char
     (archive/'review.json').write_text(text)
     (archive/'queue.json').write_text(json.dumps(doc, ensure_ascii=False, allow_nan=False))
     ledger, _ = memory_paths(root, seed_role['slot'])
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    (root / 'runs').mkdir(parents=True, exist_ok=True)
+    suffix = '_diagnostic' if diagnostic else ''
     with ledger.open('a+') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         queue = write_stage1_alignment_queue(doc)
-        png = root/'runs'/f'hinged_tube_{seed_id}_overlay.png'
+        png = root/'runs'/f'hinged_tube_{seed_id}{suffix}_overlay.png'
         pending_png = png.with_suffix('.pending.png')
         image.save(pending_png)
         pending_png.replace(png)
-        review_path = root/'runs'/f'hinged_tube_{seed_id}_review.json'
+        review_path = root/'runs'/f'hinged_tube_{seed_id}{suffix}_review.json'
         pending_review = review_path.with_suffix('.tmp')
         pending_review.write_text(text)
         pending_review.replace(review_path)

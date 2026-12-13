@@ -27,7 +27,7 @@
     sl_normal: '止损/锁利线', sl_gap: '跳空止损', sl_intrabar_retrace: '柱内回撤', mfe_decel_exit: 'MFE 减速止盈',
     trailing_profit_stop: '移动锁利', time: '持满根数', open: '持仓中',
   };
-  const state = { nice: {}, on: false, inPlacePreview: false, queueTab: 'view', listCache: {}, curIncId: null, tabStrategies: { view: 'all', shadow: 'all', incubator: 'all' }, queueSource: 'live', researchQueues: [], list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', pnl: 'all', symbol: 'all', pos: 'all', q: '' },
+  const state = { futureVisible: true, renderedFutureVisible: true, togglingFuture: false, nice: {}, on: false, inPlacePreview: false, queueTab: 'view', listCache: {}, curIncId: null, tabStrategies: { view: 'all', shadow: 'all', incubator: 'all' }, queueSource: 'live', researchQueues: [], list: null, error: null, filters: { win: '7d', track: 'all', dir: 'all', status: 'all', pnl: 'all', symbol: 'all', pos: 'all', q: '' },
     curId: null, card: null, loadingId: null, saving: false, timer: null, custom: loadCustom(),
     // Two charts: the main one (drawn on) and the small one. mainIsMicro=false after T swaps the macro TF into the main chart.
     macroIdx: 0, mainIsMicro: true, macroOpen: false, drafts: {},
@@ -159,7 +159,7 @@
   }
   function visible() {
     const f = state.filters, cards = state.list?.cards || [], q = String(f.q || '').trim().toLowerCase(), maxTs = maxCardTime(cards);
-    return cards.filter(c => (!q || searchText(c).includes(q))
+    const out = cards.filter(c => (!q || searchText(c).includes(q))
       && inTimeWindow(c, f.win, maxTs)
       && matchTrack(c, f.track)
       && (f.dir === 'all' || c.direction === f.dir)
@@ -167,6 +167,10 @@
       && (f.status === 'all' || c.status === f.status || c.id === state.curId)
       && (f.symbol === 'all' || c.symbol === f.symbol)
       && (f.track !== 'all' || f.pos === 'all' || (f.pos === 'none' ? !position(c) : position(c)?.status === f.pos)));
+    if (isResearchQueue()) {
+      out.sort((a, b) => (Number(a.rank_index || 1e9) - Number(b.rank_index || 1e9)) || (Number(b.signal_time || 0) - Number(a.signal_time || 0)));
+    }
+    return out;
   }
 
   const normSym = s => String(s || '').replace(/^tianqin:/i, '').trim();
@@ -450,7 +454,7 @@
           if (!hay.includes(qLower)) return false;
         }
         return true;
-      }).sort((a, b) => Number(b.signal_time || 0) - Number(a.signal_time || 0));
+      }).sort((a, b) => (Number(a.rank_index || 1e9) - Number(b.rank_index || 1e9)) || Number(b.signal_time || 0) - Number(a.signal_time || 0));
       for (const sig of pageRows(incRows, state.curIncId, row => row.id)) {
         const d = wallDt(sig.signal_time).slice(0, 10);
         if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
@@ -464,20 +468,23 @@
       }
       if (!incRows.length) list += `<div class="empty-copy">${root.IncubatorSignalsUI?.state?.data ? '当前筛选下没有预备役信号' : '正在读取预备役信号…'}</div>`;
     } else {
-      const rows = visible();
+      const rows = visible(), rankedRq = isResearchQueue() && rows.some(c => c.rank_index != null);
       for (const c of pageRows(rows, state.loadingId || state.curId, row => row.id)) {
-        const d = wallDt(c.signal_time).slice(0, 10);
-        if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
+        if (!rankedRq) {
+          const d = wallDt(c.signal_time).slice(0, 10);
+          if (d !== day) { day = d; list += `<div class="mr-date">${esc(day)}</div>`; }
+        }
         const p = position(c);
         const res = p ? (p.status === 'open' ? `<span class="mr-pos open">持 ${fmtPct(p.pct)}</span>` : p.R != null ? `<span class="mr-pos closed ${Number(p.R) >= 0 ? 'up' : 'down'}">${fmtR(p.R)}</span>` : '') : '';
         const qBadge = c.status === 'judged' ? `<span title="已标记有疑问">📌</span>` : '';
         const strats = cardStrategies(c);
         const stratTags = strats.map(s => `<span class="mr-strat-tag">${esc(s)}</span>`).join(' ');
         const cap7Badge = (c.in_core3_cap7 || c.result?.in_core3_cap7) ? `<span class="mr-strat-tag cap7">🛡️Cap7</span> ` : '';
+        const rankPrefix = c.rank_index != null ? `<span class="mr-rank">#${String(c.rank_index).padStart(2, '0')}</span> ` : '';
         const noteLine = c.note ? `<span class="mr-row-note" title="${esc(c.note)}">💬 ${esc(c.note)}</span>` : '';
         list += `<button type="button" class="mr-row ${c.id === state.curId ? 'active' : ''} ${c.id === state.loadingId ? 'loading' : ''}" data-mr-card="${esc(c.id)}">
-          <span class="mr-time">${esc(wallDt(c.signal_time).slice(11))}</span>
-          <span class="mr-name"><b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${stratTags} <span class="mr-pair-tf">${esc(pairText(c))}</span></span></span>
+          <span class="mr-time">${esc(rankedRq ? wallDt(c.signal_time).slice(5) : wallDt(c.signal_time).slice(11))}</span>
+          <span class="mr-name">${rankPrefix}<b>${esc(shortName(c.name))}</b> ${dirTag(c.direction)}<br><span class="mr-pair">${cap7Badge}${stratTags} <span class="mr-pair-tf">${esc(pairText(c))}</span></span></span>
           <span class="mr-state">${qBadge}${c.entry_rating || c.exit_rating ? `<span class="mr-q-rate" title="入场 / 离场评价">入${ratingShort(c.entry_rating) || '–'}出${ratingShort(c.exit_rating) || '–'}</span>` : ''}${res ? '<br>' + res : ''}</span>
           ${noteLine}</button>`;
       }
@@ -549,9 +556,61 @@
   // light: the queue is already on screen with the same filters (row click, next / previous); just move the highlight.
   // A click while another card is still loading is not dropped: the last one clicked opens right after (ZPJ 2026-11-15
   // 「点了要等一下才换」). Each switch's time is shown beside the main TF title (取卡 = waiting for the card, 画 = drawing).
+  let paintSeq = 0;
+  function sliceCardDataset(card, wantFuture) {
+    const ds = card.datasets.micro;
+    return card.queue_id && !wantFuture
+      ? { ...ds, bars: (ds.bars || []).filter(b => Number(b.time) <= Number(card.micro.trigger_time)) }
+      : ds;
+  }
+  async function paintScoringCard(card, { reload = true, wantFuture = state.futureVisible } = {}) {
+    if (!card?.queue_id) return false;
+    const seq = ++paintSeq;
+    const shown = sliceCardDataset(card, wantFuture);
+    if (!shown.bars?.length) return false;
+    if (reload) {
+      const ok = await root.ResearchUI?.loadModelReviewCard?.(card, shown, { strategyId: DRAW_STRATEGY, keepRightPane: true, keepDraft: true, refitScoringRange: true });
+      if (ok === false || seq !== paintSeq || state.curId !== card.card_id) return false;
+    }
+    state.renderedFutureVisible = Boolean(wantFuture);
+    const chart = root.ResearchUI?.mainChart?.();
+    const start = card.event?.scoring_window_start_ts;
+    const lastTime = shown.bars[shown.bars.length - 1]?.time;
+    const raf = root.requestAnimationFrame || (f => setTimeout(f, 0));
+    if (chart && start != null && lastTime != null) {
+      raf(() => {
+        if (seq !== paintSeq || state.curId !== card.card_id) return;
+        chart.timeScale?.()?.setVisibleRange?.({ from: Number(start), to: Number(lastTime) });
+      });
+    }
+    return true;
+  }
+  async function toggleFutureBars() {
+    if (!state.card?.queue_id || state.saving || state.togglingFuture || state.loadingId) return false;
+    const prev = state.renderedFutureVisible;
+    const want = !prev;
+    state.togglingFuture = true;
+    state.futureVisible = want;
+    renderBanner();
+    try {
+      const ok = await paintScoringCard(state.card, { reload: true, wantFuture: want });
+      if (!ok) {
+        state.futureVisible = state.renderedFutureVisible;
+        toast('切换后续K线失败，已恢复原显示状态');
+      }
+      return ok;
+    } catch (err) {
+      state.futureVisible = state.renderedFutureVisible;
+      toast('切换后续K线失败：' + err.message);
+      return false;
+    } finally {
+      state.togglingFuture = false;
+      renderBanner();
+    }
+  }
   let pendingOpen = null;
   async function openCard(id, { light = false, guarded = false, keepRightPane = false } = {}) {
-    if (!id || state.saving || (state.favoriteOpening && !guarded)) return false;
+    if (!id || state.saving || state.togglingFuture || (state.favoriteOpening && !guarded)) return false;
     if (state.loadingId) { if (id !== state.loadingId) { pendingOpen = { id, light }; markQueuePending(id); } return false; }
     if (!guarded && id !== state.curId && root.ResearchUI?.confirmLiveMonitorChange?.() === false) return false;
     const queue = () => { if (!light || !markQueueRows()) renderQueue({ followActive: true }); };
@@ -565,9 +624,13 @@
       if (state.loadingId !== id) return false;
       state.inPlacePreview = false;
       const savedDrafts = restoreDraftMap(card);
-      const ok = await root.ResearchUI?.loadModelReviewCard?.(card, card.datasets.micro, { strategyId: DRAW_STRATEGY, draft: savedDrafts.micro || null, keepRightPane, signalHighlightEpoch });
+      const wantFuture = card.queue_id ? Boolean(state.futureVisible) : true;
+      const shownDs = sliceCardDataset(card, wantFuture);
+      const ok = await root.ResearchUI?.loadModelReviewCard?.(card, shownDs, { strategyId: DRAW_STRATEGY, draft: savedDrafts.micro || null, keepRightPane, signalHighlightEpoch });
       if (ok === false) throw new Error('图表载入失败');
-      state.curId = id; state.card = card;
+      state.error = null; state.curId = id; state.card = card;
+      state.renderedFutureVisible = wantFuture;
+      if (card.queue_id) await paintScoringCard(card, { reload: false, wantFuture });
       Object.assign(state, { macroIdx: 0, mainIsMicro: true, drafts: savedDrafts, escBackup: null, remarkArmed: false });
       if (!Object.prototype.hasOwnProperty.call(state.remark, id) && card.judgment?.remark_entry_time != null) state.remark[id] = card.judgment.remark_entry_time;
       renderMacro(); applyMine();
@@ -580,7 +643,7 @@
         renderSwitchTime();
       }));
       return true;
-    } catch (err) { toast('打开卡片失败：' + err.message); return false; }
+    } catch (err) { state.error = err.message; toast('打开卡片失败：' + err.message); renderQueue({ followActive: true }); return false; }
     finally {
       if (state.loadingId === id) state.loadingId = null;
       queue(); renderSide(); renderBanner();
@@ -676,7 +739,7 @@
   }
 
   async function postJudgment(label, extra = {}) {
-    if (state.favoriteOpening) return false;
+    if (state.favoriteOpening || state.togglingFuture) return false;
     const card = state.card;
     if (!card || state.saving) return false;
     const prev = card.judgment || {};
@@ -685,16 +748,24 @@
     const remark = Object.prototype.hasOwnProperty.call(state.remark, card.card_id) ? state.remark[card.card_id] : (prev.remark_entry_time ?? null);
     const draftMarks = serializeDraftMarks() || prev.draft_marks || null;
     const body = label === 'clear'
-      ? { label: 'clear', reasons: [], note: '', hypothesis_id: null, remark_entry_time: remark, draft_marks: null }
+      ? { label: 'clear', reasons: [], note: '', hypothesis_id: null, remark_entry_time: remark, draft_marks: null,
+          shape_label: null, entry_label: null, timing_label: null, diff_tags: [] }
       : { label, reasons: extra.reasons ?? (prev.reasons || []), note: extra.note ?? liveNote, hypothesis_id: extra.hypothesis_id !== undefined ? extra.hypothesis_id : liveHyp, remark_entry_time: remark, draft_marks: draftMarks,
           entry_rating: extra.entry_rating !== undefined ? extra.entry_rating : (prev.entry_rating ?? null), exit_rating: extra.exit_rating !== undefined ? extra.exit_rating : (prev.exit_rating ?? null) };
-    state.saving = true; renderSide();
+    if (label !== 'clear') {
+      for (const key of ['shape_label','entry_label','timing_label','diff_tags']) body[key] = key in extra ? extra[key] : (prev[key] ?? null);
+    }
+    body.future_visible = Boolean(card.queue_id ? state.renderedFutureVisible : true);
+    state.saving = true; renderSide(); renderBanner();
     try {
       const next = await api(queueCardUrl(card.card_id) + '/judgment', { method: 'POST', body: JSON.stringify(body) });
       if (state.card?.card_id !== card.card_id) return false;
       state.card = next;
       applyMine();
       void refreshList({ silent: true, force: true });
+      if (next?.bridge_sync && next.bridge_sync.ok === false) {
+        toast('评价已保存，但双账本同步失败：' + (next.bridge_sync.error || '未知错误'));
+      }
       return true;
     } catch (err) { toast('保存判断失败：' + err.message); return false; }
     finally { state.saving = false; renderSide(); renderBanner(); }
@@ -1109,10 +1180,14 @@
   function renderBanner() {
     const el = $('modelReviewBanner'), tfTag = $('modelReviewMainTf'), wbBtn = $('modelReviewOpenWbBtn');
     if (!el) return;
-    el.hidden = !state.card;
+    el.hidden = !state.card && !state.error;
     if (tfTag) { tfTag.hidden = true; tfTag.textContent = ''; }
     if (wbBtn) wbBtn.hidden = true;
     if (el.hidden) { el.innerHTML = ''; return; }
+    if (!state.card) {
+      el.innerHTML = `<div style="color:#ef4444" role="alert">${esc(state.error)}</div>`;
+      return;
+    }
     const c = state.card, ev = c.event, j = c.judgment || {}, m = c.model, ep = c.entry || {};
     const strats = cardStrategies(c);
     const stratBadges = strats.map(s => ` <span class="mr-badge mr-strat-badge">${esc(s)}</span>`).join('');
@@ -1128,10 +1203,16 @@
     const tradeMeta = m
       ? `入 <b>${esc(entryVal ?? '—')}</b> · 止损 ${esc(stopVal ?? '—')} → ${m.status === 'open' ? '<span class="mr-pos open">持仓中</span>' : esc(EXIT_NAMES[m.reason] || m.reason || '已平')} <b class="${Number(m.R) >= 0 ? 'up' : 'down'}">${rPct(m.R, m.risk, entryVal)}</b>${m.xch3 ? ` · X-CH3 <b class="${Number(m.xch3.ret_r) >= 0 ? 'up' : 'down'}">${fmtR(m.xch3.ret_r)}</b>` : ''}`
       : (entryVal != null ? `入 <b>${esc(entryVal)}</b> · 止损 ${esc(stopVal ?? '—')} <span class="mr-zh">（未入账）</span>` : '<span class="mr-zh">无模型交易</span>');
+    const busy = state.saving || state.togglingFuture;
+    const choices = (key, vals) => vals.map(v => `<button type="button" data-mr-rate="${key}" data-mr-value="${v}" class="mr-banner-rate ${j[key] === v || (Array.isArray(j[key]) && j[key].includes(v)) ? 'sel' : ''}" ${busy ? 'disabled' : ''}>${v}</button>`).join('');
+    const rankTag = ev.rank_index != null ? `#${String(ev.rank_index).padStart(2, '0')} · ` : '';
     el.innerHTML = `
+      ${state.error ? `<div style="color:#ef4444" role="alert">${esc(state.error)}</div>` : ''}
+      ${c.queue_id ? `<div class="mr-banner-row">形态 ${choices('shape_label',['MATCH','PARTIAL','MISMATCH','UNSURE'])} 入场 ${choices('entry_label',['TAKE','SKIP','UNSURE'])}</div>
+      <div class="mr-banner-row">时机 ${choices('timing_label',['EARLY','ON_TIME','LATE','UNFORMED'])} 差异 ${choices('diff_tags',['bg_trend','ma_arc','deduction_fake','kline_choppy','space_wall','overextended'])}<button type="button" data-mr-act="toggle-future" ${busy ? 'disabled' : ''}>后续K线：${state.renderedFutureVisible ? '显示' : '隐藏'}${state.togglingFuture ? '…' : ''}</button></div>` : ''}
       <div class="mr-banner-row mr-banner-top">
         <div class="mr-banner-info" role="button" tabindex="0" data-mr-act="copy-id" title="点击复制信号卡片编号，供 AI 在项目中定位" aria-label="复制当前信号卡片编号">
-          <strong>🧭 ${esc(shortName(ev.name))} · ${esc(ev.micro_tf)}</strong>
+          <strong>🧭 ${rankTag}${esc(shortName(ev.name))} · ${esc(ev.micro_tf)}</strong>
           ${dirTag(ev.direction, '做多', '做空')}${stratBadges}${cap7Banner}
           <span class="mr-banner-meta">触发 ${esc(wallDt(ev.signal_time))} · ${esc(pairText(ev))}</span>
           <span class="mr-banner-trade">${tradeMeta}</span>
@@ -1575,11 +1656,17 @@
       const rt = e.target.closest('[data-mr-rate]');
       if (rt && state.card) {
         const key = rt.dataset.mrRate, v = rt.dataset.mrValue;
+        if (key === 'diff_tags') {
+          const old = state.card.judgment?.diff_tags || [];
+          void postJudgment(keepLabel(), { diff_tags: old.includes(v) ? old.filter(x => x !== v) : [...old, v] });
+          return;
+        }
         void postJudgment(keepLabel(), { [key]: state.card.judgment?.[key] === v ? null : v });
         return;
       }
       const act = e.target.closest('[data-mr-act]')?.dataset.mrAct;
-      if (act === 'exit') void exit();
+      if (act === 'toggle-future') void toggleFutureBars();
+      else if (act === 'exit') void exit();
       else if (act === 'close-card') void closeCard();
       else if (act === 'toggle-question' && state.card) {
         const nextLabel = state.card.judgment?.label === 'question' ? 'note' : 'question';
