@@ -1,3 +1,5 @@
+[Batch 1 续跑与阶段验收](kaggle_batch1_20261213/README.md)
+
 2026-12-13：[Foundation r3 amendment及Muse复验提示词](kaggle_foundation_r3/README.md)；Holm主修复完成，max-T经验6%条件未满足，待独立复验。
 
 2026-12-13：[Foundation v2 条件项修复与冻结协议](kaggle_foundation_v2/README.md)，v1复验CONDITIONAL PASS条件项已处理，等待v2独立复验。
