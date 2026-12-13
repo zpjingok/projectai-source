@@ -34,3 +34,7 @@
 - [WO-01 收口](shotcut/conversations/2026-12-13_wo01_audit_and_completion.md)：看图同源、双账本桥接与四路解绑代码及合成验证完成，待独立提交（保留上轮 2025/2026 样本缓存读取越界记录，未重启工作台）。
 
 - [Foundation v2 条件项修复](handoff/kaggle_foundation_v2/README.md)：2024已查看外折；事件库barrier同cohort B0五折/pooled、90家族统计门禁、20内层审计、89ch适配器与真实warmup冒烟落地；协议r1/r2哈希冻结，29/29通过。GPU继续暂停，未连接/上传/推送，待独立复验。
+
+- [Foundation r3 amendment](handoff/kaggle_foundation_r3/README.md)：保存OOF唯一参照、共享20000抽样/Holm与诊断max-T、P4拒绝路径已落地；原29+新20实现测试通过。max-T冻结全零试验12/200=6%，经验<=5%条件未满足，已披露；不改种子/门禁，待Muse独立复验，GPU继续暂停。
+
+- [WO-04 审计门禁修复](quant_lib/self_learner/kaggle_seq/wo04/representation_audit.py)：8项硬门禁+坏模型反例（未来偷看/坍缩/镜像错误必挂），下游口径对齐B0（end+12 cohort、StandardScaler、BSS、next_open/ATR14屏障unresolved排除、Task3仅历史库）；14/14测试通过，冒烟权重如期GATE FAIL（秩9.6/种子1/截止未验证）。GPU继续暂停，待复验。

@@ -1,0 +1,551 @@
+{
+  "status": "PASS",
+  "freeze": {
+    "version": "foundation_v2_protocol_r1",
+    "frozen_at_utc": "2026-12-13T08:01:06.293507+00:00",
+    "sha256_json": "396d9e8ee035d8ef80864e0549b981076cccf42861d6a677fa82df31981ca638",
+    "sha256_md": "f66028679a54efee25a1fa1c4306b6574255af0b1ec96d4ed603f68c488afba7",
+    "scope": "prospective v2; v1 historical preregistration unproven"
+  },
+  "folds": [
+    {
+      "year": 2020,
+      "2024_status": "historical_outer",
+      "train": {
+        "all_events": 5312,
+        "resolved": 5054,
+        "coverage": 0.9514307228915663,
+        "class_counts": [
+          3283,
+          1771
+        ],
+        "wave_groups": 4346
+      },
+      "test": {
+        "all_events": 1035,
+        "resolved": 983,
+        "coverage": 0.9497584541062802,
+        "class_counts": [
+          601,
+          382
+        ],
+        "wave_groups": 853
+      },
+      "models": {
+        "18D": {
+          "n_train": 5054,
+          "n_test": 983,
+          "auc": 0.5396590325025481,
+          "brier": 0.23841968665499794,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:09.368479+00:00",
+          "fit_finished": "2026-12-13T08:04:09.499635+00:00"
+        },
+        "84D": {
+          "n_train": 5054,
+          "n_test": 983,
+          "auc": 0.5103840893449835,
+          "brier": 0.24139505725034482,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:09.510335+00:00",
+          "fit_finished": "2026-12-13T08:04:09.588557+00:00"
+        },
+        "18D+84D": {
+          "n_train": 5054,
+          "n_test": 983,
+          "auc": 0.5169307698338721,
+          "brier": 0.24359345940567417,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:09.601924+00:00",
+          "fit_finished": "2026-12-13T08:04:09.693819+00:00"
+        }
+      },
+      "missing": {
+        "18D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "18D+84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        }
+      }
+    },
+    {
+      "year": 2021,
+      "2024_status": "historical_outer",
+      "train": {
+        "all_events": 6348,
+        "resolved": 6038,
+        "coverage": 0.9511657214870826,
+        "class_counts": [
+          3884,
+          2154
+        ],
+        "wave_groups": 5200
+      },
+      "test": {
+        "all_events": 1133,
+        "resolved": 1104,
+        "coverage": 0.9744042365401588,
+        "class_counts": [
+          700,
+          404
+        ],
+        "wave_groups": 948
+      },
+      "models": {
+        "18D": {
+          "n_train": 6038,
+          "n_test": 1104,
+          "auc": 0.5146251768033947,
+          "brier": 0.23252818061214628,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:09.726515+00:00",
+          "fit_finished": "2026-12-13T08:04:09.742247+00:00"
+        },
+        "84D": {
+          "n_train": 6038,
+          "n_test": 1104,
+          "auc": 0.5123302687411598,
+          "brier": 0.23363640071613345,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:09.752369+00:00",
+          "fit_finished": "2026-12-13T08:04:09.833508+00:00"
+        },
+        "18D+84D": {
+          "n_train": 6038,
+          "n_test": 1104,
+          "auc": 0.513610325318246,
+          "brier": 0.23434802485071254,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:09.845689+00:00",
+          "fit_finished": "2026-12-13T08:04:09.951523+00:00"
+        }
+      },
+      "missing": {
+        "18D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "18D+84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        }
+      }
+    },
+    {
+      "year": 2022,
+      "2024_status": "historical_outer",
+      "train": {
+        "all_events": 7484,
+        "resolved": 7144,
+        "coverage": 0.9545697487974345,
+        "class_counts": [
+          4585,
+          2559
+        ],
+        "wave_groups": 6149
+      },
+      "test": {
+        "all_events": 1131,
+        "resolved": 1093,
+        "coverage": 0.9664014146772767,
+        "class_counts": [
+          722,
+          371
+        ],
+        "wave_groups": 938
+      },
+      "models": {
+        "18D": {
+          "n_train": 7144,
+          "n_test": 1093,
+          "auc": 0.5251883432513758,
+          "brier": 0.22486311866372888,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:09.989149+00:00",
+          "fit_finished": "2026-12-13T08:04:10.006320+00:00"
+        },
+        "84D": {
+          "n_train": 7144,
+          "n_test": 1093,
+          "auc": 0.525890197191091,
+          "brier": 0.22469486506011863,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:10.016830+00:00",
+          "fit_finished": "2026-12-13T08:04:10.105724+00:00"
+        },
+        "18D+84D": {
+          "n_train": 7144,
+          "n_test": 1093,
+          "auc": 0.52478888382824,
+          "brier": 0.22566480270927078,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:10.117759+00:00",
+          "fit_finished": "2026-12-13T08:04:10.246388+00:00"
+        }
+      },
+      "missing": {
+        "18D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "18D+84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        }
+      }
+    },
+    {
+      "year": 2023,
+      "2024_status": "historical_outer",
+      "train": {
+        "all_events": 8617,
+        "resolved": 8239,
+        "coverage": 0.9561332250203087,
+        "class_counts": [
+          5308,
+          2931
+        ],
+        "wave_groups": 7089
+      },
+      "test": {
+        "all_events": 1192,
+        "resolved": 1156,
+        "coverage": 0.9697986577181208,
+        "class_counts": [
+          737,
+          419
+        ],
+        "wave_groups": 986
+      },
+      "models": {
+        "18D": {
+          "n_train": 8239,
+          "n_test": 1156,
+          "auc": 0.5180681534829649,
+          "brier": 0.23124421080124383,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:10.288070+00:00",
+          "fit_finished": "2026-12-13T08:04:10.307421+00:00"
+        },
+        "84D": {
+          "n_train": 8239,
+          "n_test": 1156,
+          "auc": 0.5099594239693267,
+          "brier": 0.23287834558250387,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:10.319141+00:00",
+          "fit_finished": "2026-12-13T08:04:10.428049+00:00"
+        },
+        "18D+84D": {
+          "n_train": 8239,
+          "n_test": 1156,
+          "auc": 0.5127897073538793,
+          "brier": 0.2336821139091106,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:10.441092+00:00",
+          "fit_finished": "2026-12-13T08:04:10.612917+00:00"
+        }
+      },
+      "missing": {
+        "18D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "18D+84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        }
+      }
+    },
+    {
+      "year": 2024,
+      "2024_status": "already_viewed",
+      "train": {
+        "all_events": 9809,
+        "resolved": 9395,
+        "coverage": 0.9577938627790804,
+        "class_counts": [
+          6045,
+          3350
+        ],
+        "wave_groups": 8075
+      },
+      "test": {
+        "all_events": 1157,
+        "resolved": 1121,
+        "coverage": 0.9688850475367329,
+        "class_counts": [
+          711,
+          410
+        ],
+        "wave_groups": 982
+      },
+      "models": {
+        "18D": {
+          "n_train": 9395,
+          "n_test": 1121,
+          "auc": 0.5224486295495866,
+          "brier": 0.23225033356154887,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:10.666881+00:00",
+          "fit_finished": "2026-12-13T08:04:10.690514+00:00"
+        },
+        "84D": {
+          "n_train": 9395,
+          "n_test": 1121,
+          "auc": 0.5087990120407533,
+          "brier": 0.23366041776981397,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:10.703169+00:00",
+          "fit_finished": "2026-12-13T08:04:10.875959+00:00"
+        },
+        "18D+84D": {
+          "n_train": 9395,
+          "n_test": 1121,
+          "auc": 0.5090562930945765,
+          "brier": 0.23393715949128352,
+          "all_empty_training_columns": 0,
+          "fit_started": "2026-12-13T08:04:10.890989+00:00",
+          "fit_finished": "2026-12-13T08:04:11.159919+00:00"
+        }
+      },
+      "missing": {
+        "18D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        },
+        "18D+84D": {
+          "train": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 67
+          },
+          "test": {
+            "nonfinite_cells": 0,
+            "cell_missing_rate": 0.0,
+            "rows_with_missing": 0,
+            "row_missing_rate": 0.0,
+            "source_ma250_warmup_rows": 0
+          }
+        }
+      }
+    }
+  ],
+  "pooled": {
+    "18D": {
+      "n": 5457,
+      "auc": 0.5216844909468557,
+      "brier": 0.23172512070475762
+    },
+    "18D+84D": {
+      "n": 5457,
+      "auc": 0.5139900362752462,
+      "brier": 0.2340487994980498
+    },
+    "84D": {
+      "n": 5457,
+      "auc": 0.5120180067734296,
+      "brier": 0.2330874310045347
+    }
+  },
+  "event_count": 10969,
+  "raw_feature_nonfinite_cells": 0,
+  "source_macro_ma250_warmup_rows": 71,
+  "source_event_sha256": "962303aa94c43491e079e42079b97d88e0bb3769d62923fde0d1ba2669999a0c",
+  "non_active_fields_unchanged": true,
+  "active_ma_set_change": "remove nominal35; only10/20, no cohort rebuilt",
+  "scope": "resolved-conditional barrier task, coverage denominator same fold/time/wave eligibility; no row drop for missing features; no tuning;2024 already viewed"
+}
