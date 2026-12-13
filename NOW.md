@@ -27,3 +27,5 @@
 - **Round 8**：523b498a 独立复验 PASS。待 s2/s3 重扫、核图、full_9y 测时。[交接](shotcut/conversations/2026-12-11_self_learner_round8.md)。
 - [自然波段与四卡回放](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)：主干独立复验 PASS。原棒 4/4，旧零距条款 3/4，修订待定。
 - 2026-12-12 ZPJ 授权样本/信号单研究读相关 2025+ 行情，须记账。见 AGENTS 第 8 条、SOP §0.5。
+
+- [Kaggle Batch 0 P1/P2 修复 v3](handoff/kaggle_batch0_finish_v3/README.md)：旧 available_at 作废，新界为末成员交易日次日 00:00；56 文件除该字段零差异。候选随机 ID/精简清单，张量集合不变；既有21+新增15通过。[独立复验 PASS](runs/kaggle_batch0_finish_v3_independent_review/REPORT.md)，无阻塞，待单独上传审批；仅候选子目录可上传，映射不得上传。未上传/推送/训练；core_v1 存量4失败保留。
