@@ -7,7 +7,7 @@ from .context_extensions import compute_ext_block_e, project_single_ma
 
 LADDER = (5, 10, 20, 35, 50, 60)
 TUBE_LADDER = (*LADDER, 120, 168)
-METRIC_VERSION = "tube_v3"
+METRIC_VERSION = "tube_v3_1"
 PAIRS = tuple(zip(LADDER, LADDER[1:]))
 
 
@@ -108,21 +108,23 @@ def tube_profile(cache, t, side, role):
 def tube_scores(seed, candidates, weights):
     delta = np.abs(candidates - seed)
     velocity = np.abs(np.diff(candidates, axis=-1) - np.diff(seed, axis=-1))
-    def envelope(values):
-        windows = np.lib.stride_tricks.sliding_window_view(values[..., 4:6, :], 3, axis=-1)
-        return np.stack((windows[..., 0, :, :].max(axis=-1),
-                         windows[..., 1, :, :].min(axis=-1)), axis=-2)
-    env_delta = .5 * np.abs(envelope(candidates)[..., -25:] - envelope(seed)[..., -25:])
+    def excursions(values):
+        high = np.maximum(0, values[..., 4, :] - values[..., :4, :].max(axis=-2))
+        low = np.maximum(0, values[..., :4, :].min(axis=-2) - values[..., 5, :])
+        return np.stack((high, low), axis=-2)
+    def dilate(values):
+        return np.lib.stride_tricks.sliding_window_view(values, 3, axis=-1).max(axis=-1)[..., -25:]
+    excess = .5 * np.maximum(0, dilate(excursions(candidates)) - dilate(excursions(seed)))
     far_candidate, far_seed = candidates[:, :4, :36], seed[:4, :36]
     spread = np.abs((far_candidate - far_candidate.mean(axis=1, keepdims=True)) -
                     (far_seed - far_seed.mean(axis=0, keepdims=True)))
+    # Extend the observed terminal excess to complete three-step support.
+    excess = np.concatenate((excess, np.repeat(excess[..., -1:], 2, axis=-1)), axis=-1)
     parts = (delta[:, :2, -13:], delta[:, :2, -25:-12], 3 * velocity[:, :2, -12:],
-             .75 * delta[:, 2:4, -25:], env_delta,
-             np.concatenate((spread, .35 * delta[:, :4, :36]), axis=1))
-    diffs = np.column_stack([np.quantile(v.reshape(len(candidates), -1), .90, axis=1) for v in parts])
-    # P90 alone discards an isolated spike even after three-step dilation.
-    diffs[:, 4] = np.maximum(diffs[:, 4], env_delta.max(axis=(1, 2)))
-    return np.maximum(diffs @ weights / np.sum(weights), .70 * diffs[:, [0, 1, 3, 4]].max(axis=1)), diffs
+             .75 * delta[:, 2:4, -25:], excess, spread)
+    diffs = np.column_stack([np.quantile(v.reshape(len(candidates), -1), .95 if i == 4 else .9, axis=1)
+                             for i,v in enumerate(parts)])
+    return np.maximum(diffs @ weights / weights.sum(), .7 * diffs[:, [0,1,3,4]].max(axis=1)), diffs
 
 
 def tube_distance(seed, candidate, weights):

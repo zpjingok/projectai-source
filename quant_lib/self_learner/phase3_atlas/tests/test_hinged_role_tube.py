@@ -198,7 +198,13 @@ class HingedTubeTests(unittest.TestCase):
                 feedback(root,'S-0839',manifest,[1],[],review_id='stale')
             feedback(root,'S-0839',manifest,[],[1],review_id='current')
             self.assertTrue(np.all(memory(root,slot)[1] > 1))
-            feedback(root,'S-0839',manifest,[1],[],review_id='current')
+            before = ledger.read_text()
+            with self.assertRaises(ValueError):
+                feedback(root,'S-0839',manifest,[],[1],review_id='current')
+            self.assertEqual(ledger.read_text(), before)
+            manifest['review_id'] = 'correction'
+            path.write_text(json.dumps(manifest))
+            feedback(root,'S-0839',manifest,[1],[],review_id='correction')
             np.testing.assert_array_equal(memory(root,slot)[1], np.ones(6))
             weight_path.write_text(json.dumps(dict(metric_version='old',weights=[4.]*6)))
             np.testing.assert_array_equal(memory(root,slot)[1], np.ones(6))
@@ -242,6 +248,65 @@ class HingedTubeTests(unittest.TestCase):
                 self.assertNotEqual(old['review_id'],json.loads(manifest_path.read_text())['review_id'])
                 with self.assertRaises(ValueError):
                     feedback(root,'S-0374',old,[1],[],review_id=old['review_id'])
+
+    def test_one_sided_spike_penalty(self):
+        seed = np.zeros((6,61))
+        for row, sign in ((4,1),(5,-1)):
+            for idx in range(-25,0):
+                spike = seed.copy()
+                spike[row,idx] = sign*5.
+                score,diffs = tube_distance(seed,spike,np.ones(6))
+                self.assertGreater(diffs[4], .43/.70, (row,idx))
+                self.assertGreater(score,.43,(row,idx))
+        seed[4,-5] = 1.8
+        score,diffs = tube_distance(seed,np.zeros((6,61)),np.ones(6))
+        self.assertEqual(diffs[4],0.)
+        self.assertEqual(score,0.)
+
+    def test_scan_end_to_end_true_ma24_gate(self):
+        from .. import hinged_tube_review as review
+        from ..live_bar_window_scanner import CompactBarEntry
+        from ..wide_context_features import SeriesFeatureCache
+        resolver = MarketSeriesResolver(samples_root=self.samples)
+        c = cli.load_seed(self.samples, resolver, 'S-0842')[0]
+        indices = np.flatnonzero((c.open_ts >= 1672531200) & (c.close_ts < 1735689600))[:250]
+        self.assertEqual(len(indices),250)
+        frozen = SeriesFeatureCache.from_arrays(open_ts=c.open_ts[indices],close_ts=c.close_ts[indices],
+            open_p=c.o_rel[indices]+c.c0,high_p=c.h_rel[indices]+c.c0,
+            low_p=c.l_rel[indices]+c.c0,close_p=c.c_rel[indices]+c.c0,
+            symbol=c.symbol,timeframe=c.timeframe,tf_seconds=c.tf_seconds)
+        entry = CompactBarEntry('domestic','futures_index',c.symbol,c.symbol,c.timeframe,frozen)
+        seed = np.zeros((6,61))
+        role = dict(slot='FAMILY_ARC_TURN',lead=10,hinge=20,fb3=1.)
+        # Isolate the geometric hard gate while retaining the real frozen clocks
+        # and production natural-wave settlement.
+        for offset in (.2,.4):
+            def profiles(cache, indices, side, role, **kwargs):
+                values=np.zeros((len(indices),6,61))
+                values[:,:4,:]=offset
+                return values
+            def scores(seed, candidates, weights):
+                return np.full(len(candidates),.1),np.zeros((len(candidates),6))
+            with patch.object(review,'tube_profiles',profiles), patch.object(review,'tube_scores',scores),                     patch.object(review,'role_stack',return_value=role),contextlib.redirect_stdout(io.StringIO()):
+                selected,funnel=review.scan([entry],1,seed,role,[],np.ones(6))
+            if offset > .38:
+                self.assertEqual(selected,[])
+                self.assertGreater(funnel['reject_true_ma24'],0)
+                self.assertEqual(funnel['pass_strict_038'],0)
+            else:
+                self.assertGreater(len(selected),0)
+                for candidate,wave in selected:
+                    self.assertLessEqual(np.quantile(abs(candidate[4][:4,-25:]-seed[:4,-25:]),.9),.38)
+                    self.assertLessEqual(wave.confirmed_at,frozen.close_ts[-1])
+
+    def test_empty_chart_uses_seed_color(self):
+        from ..hinged_tube_render import render
+        c,t,side,segments,_,_=self.seeds['S-0374']
+        role=role_stack(c,t,side,segments)
+        image=render('S-0374',tube_profile(c,t,side,role),[],[],'test',(c,t),role)
+        pixels=np.asarray(image)
+        self.assertGreater(np.all(pixels==[37,137,116],axis=2).sum(),0)
+        self.assertEqual(np.all(pixels==[69,108,188],axis=2).sum(),0)
 
 
 if __name__ == '__main__':

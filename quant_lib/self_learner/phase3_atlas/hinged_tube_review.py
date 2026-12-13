@@ -22,6 +22,7 @@ def scan(entries, side, seed, seed_role, rows, weights):
     funnel = dict(series_count=len(entries), bars_evaluated=0, pair_evaluations=0,
                   pass_gate1_043=0, min_score_overall=None, pass_gate3_repulsion=0,
                   pass_strict_038=0, pass_grace_only=0, confirmed_natural_waves=0)
+    funnel['reject_true_ma24'] = 0
     rejected = Counter()
     minima, maxima, segment_batches = [], [], []
     funnel['metric_version'] = METRIC_VERSION
@@ -77,6 +78,10 @@ def scan(entries, side, seed, seed_role, rows, weights):
                     if repulsion_reject(profile, seed, liked, disliked, weights):
                         continue
                     funnel['pass_gate3_repulsion'] += 1
+                    ma24 = float(np.quantile(np.abs(profile[:4, -25:] - seed[:4, -25:]), .9))
+                    if ma24 > CAP:
+                        funnel['reject_true_ma24'] += 1
+                        continue
                     close = int(cache.close_ts[t])
                     score = float(scores[k])
                     if score <= CAP:

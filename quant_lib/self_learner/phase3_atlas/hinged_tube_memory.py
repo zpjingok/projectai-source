@@ -42,6 +42,8 @@ def feedback(root, seed, manifest, likes, dislikes, *, review_id):
         if current.get('review_id') != review_id:
             raise ValueError('Review was replaced. Use the ID printed on the current PNG')
         rows, _ = memory(root, slot)
+        if any(r.get('review_id') == review_id and r.get('seed_id') == seed for r in rows):
+            raise ValueError('Feedback already recorded for this review')
         additions = [dict(by_rank[rank], seed_id=seed, slot_id=slot, label=label,
                           metric_version=METRIC_VERSION, review_id=review_id) for rank, label in marks]
         latest = {row['candidate_id']: row for row in rows + additions}

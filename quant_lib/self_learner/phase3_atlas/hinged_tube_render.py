@@ -46,14 +46,15 @@ def render(seed_id, seed, entries, selected, review_id, seed_chart, seed_role):
             trace(line, 710, y+40, 650, 160, low, high, color)
 
     def overlay(profile, y):
-        low, high = min(seed.min(), profile.min()), max(seed.max(), profile.max())
-        for series, color in ((seed, '#258974'), (profile, '#456cbc')):
+        low, high = (seed.min(), seed.max()) if profile is None else (min(seed.min(), profile.min()), max(seed.max(), profile.max()))
+        series_list = ((seed, '#258974'),) if profile is None else ((seed, '#258974'), (profile, '#456cbc'))
+        for series, color in series_list:
             for index, line in enumerate(series):
                 trace(line, 25, y+40, 640, 160, low, high,
                       color if index < 4 else '#b3c3d1', 2 if index < 4 else 1)
     if not selected:
         draw.text((20, 55), 'No confirmed candidate passed 0.38 | seed reference only', fill='#172e4b')
-        overlay(seed, 75)
+        overlay(None, 75)
         candles(*seed_chart, tube_periods(seed_role), 75)
     for rank, ((ei, t, score, diffs, profile, periods), wave) in enumerate(selected, 1):
         y = 55 + (rank-1)*235

@@ -1,3 +1,5 @@
+2026-12-12：[Ticket1 tube_v3_1 六格消融与验收](ticket1_20261212_v3_1/README.md)。
+
 2026-12-12：[自然波段分段与四卡验收](../shotcut/conversations/2026-12-12_natural_wave_segmentation.md)。
 
 2026-12-10：[Self Learning Round 5 审计修复与 Gemini 复验提示词](../shotcut/conversations/2026-12-10_self_learner_round5_audit.md)。
