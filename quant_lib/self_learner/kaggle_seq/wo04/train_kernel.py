@@ -102,11 +102,11 @@ class TensorStore:
         print(f'files={len(files)} endpoints={len(self.endpoints)}', flush=True)
 
     def batch(self, rng, batch_size, length):
-        picks = self.endpoints[rng.integers(0, len(self.endpoints), batch_size)]
+        eligible = self.endpoints[self.endpoints[:, 1] >= length - 1]
+        picks = eligible[rng.integers(0, len(eligible), batch_size)]
         x = np.empty((batch_size, length, self.channels), 'float32')
         m = np.empty((batch_size, length, self.channels), bool)
         for i, (idx, end) in enumerate(picks):
-            end = max(end, length - 1)
             x[i] = self.features[idx][end - length + 1:end + 1]
             m[i] = self.valid[idx][end - length + 1:end + 1]
         return x, m
