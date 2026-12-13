@@ -790,3 +790,92 @@ def test_p1_2_joint_batch_wrc_for_c5_c6_and_c3_net0t_and_c2c_ledger() -> None:
         rows = [json.loads(line) for line in tmp_ledger.read_text(encoding="utf-8").splitlines() if line.strip()]
         assert len(rows) == 7
         assert "WO02_SB1_C2c_XCH3NoStepBE" in {r["formula_name"] for r in rows}
+
+
+def test_post_dominant_bars_preserved_for_exit_settlement_and_zero_new_entries() -> None:
+    """Verify live_bar_window_scanner preserves post-dominant real contract bars (< 2025) strictly for
+    natural exit settlement of trades entered before rollover while blocking all new post-dominant entries.
+    """
+    from quant_lib.self_learner.phase3_atlas import live_bar_window_scanner as lbws
+
+    # Construct 150 synthetic 30m bars for CZCE.SA2405:
+    # - Warmup prefix: bars 0..119 (< 2024-03-01 00:00)
+    # - Dominant window [dom_start, dom_end_excl): bars 120..129 (2024-03-01)
+    # - Post-dominant survival tail (< 2025): bars 130..149 (2024-03-02 .. 2024-03-03), where bar 133 hits -1R SL!
+    t_dom_start_day = _wall_ts(2024, 3, 1, 0, 0)
+    t_dom_start = _wall_ts(2024, 3, 1, 9, 0)
+    ots_pre = t_dom_start_day - np.arange(120, 0, -1, dtype=np.int64) * 1800
+    ots_dom = t_dom_start + np.arange(10, dtype=np.int64) * 1800
+    t_dom_end = _wall_ts(2024, 3, 2, 0, 0)  # dominant_end_excl for dom_end="2024-03-01"
+    ots_post = t_dom_end + 9 * 3600 + np.arange(20, dtype=np.int64) * 1800
+    ots = np.concatenate([ots_pre, ots_dom, ots_post])
+    cts = ots + 1800
+    n = len(ots)
+
+    o = np.full(n, 3000.0, dtype=np.float64)
+    h = np.full(n, 3004.0, dtype=np.float64)
+    l = np.full(n, 2996.0, dtype=np.float64)
+    c = np.full(n, 3000.0, dtype=np.float64)
+    # Post-dominant bar 133 drops sharply to 2975 -> naturally triggers -1R SL (2980) for trade entered before rollover!
+    o[133], h[133], l[133], c[133] = 2995.0, 2996.0, 2975.0, 2978.0
+
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        c_sym_root = root / "raw_tq" / "futures_contracts" / "CZCE_SA"
+        cdir = c_sym_root / "CZCE_SA2405"
+        cdir.mkdir(parents=True, exist_ok=True)
+
+        with (
+            patch.object(lbws, "load_cont_quote_segments", return_value=[("CZCE.SA2405", "2024-03-01", "2024-03-01")]),
+            patch.object(lbws, "resolve_contract_dir", return_value=cdir),
+            patch.object(lbws, "_load_contract_bar_arrays", return_value=(ots, cts, o, h, l, c, 1.0)),
+        ):
+            entries = lbws._load_domestic_contract_entries(
+                root, "CZCE.SA", "30m", start_date="2024-01-01", cost_specs={}
+            )
+        assert len(entries) == 1
+        ent = entries[0]
+        # 1. Post-dominant real bars MUST be retained in cache (bar 130..149 strictly >= dominant_end_excl)
+        assert ent.cache.n == n
+        assert int(ent.cache.open_ts[-1]) >= int(ent.dominant_end_excl)
+        assert int(ent.cache.close_ts[-1]) < int(lbws.DESIGN_2025_START_TS)
+
+        # 2. Signal emitted 2 bars BEFORE rollover (bar 128) enters on bar 129 and MUST settle naturally on post-dominant bar 133!
+        ser = build_ohlc_series_from_arrays(
+            symbol="CZCE.SA2405", timeframe="30m", open_ts=ent.cache.open_ts, close_ts=ent.cache.close_ts,
+            open_p=ent.cache.c0 + ent.cache.o_rel, high_p=ent.cache.c0 + ent.cache.h_rel,
+            low_p=ent.cache.c0 + ent.cache.l_rel, close_p=ent.cache.c0 + ent.cache.c_rel,
+            cost_spec=_make_cost_spec(),
+        )
+        sim = simulate_step_be_ch3_tradable(ser, 128, 1, explicit_sl_price=2980.0, use_risk_floor_half_atr=False)
+        assert sim["executed"] is True
+        assert sim["exit_idx"] == 133
+        assert int(ent.cache.open_ts[sim["exit_idx"]]) >= int(ent.dominant_end_excl)
+        assert sim["exit_reason"] == "sl_normal"
+
+        # 3. ZERO new signals allowed on post-dominant bars (>= dominant_end_excl) in both distiller and scanner!
+        kept_sigs = _filter_warmup_emitted(
+            [(119, 1, 2980.0), (128, 1, 2980.0), (130, 1, 2980.0), (133, -1, 3020.0)],
+            ent.cache,
+            dominant_start_ts=ent.dominant_start_ts,
+            dominant_end_excl=ent.dominant_end_excl,
+        )
+        assert [x[0] for x in kept_sigs] == [128]
+
+        twins, n_sc, *_ = _scan_single_fms(
+            [ent],
+            seed_x18=np.zeros(18, dtype=np.float64),
+            seed_t84=np.zeros(84, dtype=np.float64),
+            target_fms=(10, 20, 35),
+            seed_sgn=1,
+            window_mode="all",
+            top_pre_k=50,
+            top_out_k=50,
+            elastic_top_k=0,
+            non_overlap_bars=1,
+            scan_both_directions=False,
+            min_warmup_bars=55,
+        )
+        # Exactly the 10 dominant bars [120..129] scanned; ZERO warmup (<120) and ZERO post-dominant (>=130)!
+        assert n_sc == 10
+        assert all(int(ent.dominant_start_ts) <= int(ent.cache.open_ts[t.bar_idx]) < int(ent.dominant_end_excl) for t in twins)

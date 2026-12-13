@@ -421,11 +421,14 @@ def _load_domestic_contract_entries(
 
         dom_start_ts = _parse_date_wall_start(dom_start)
         dom_end_excl = min(DESIGN_2025_START_TS, _parse_date_wall_end_excl(dom_end))
-        keep_end = c_ts < dom_end_excl
-        if not bool(np.any(keep_end)):
+        # Preserve post-dominant real contract bars (< DESIGN_2025_START_TS) strictly for natural exit
+        # settlement of positions opened during `[dom_start_ts, dom_end_excl)`; new signals remain
+        # hard-locked to `[dominant_start_ts, dominant_end_excl)` on CompactBarEntry.
+        if not bool(np.any((o_ts >= dom_start_ts) & (o_ts < dom_end_excl) & (c_ts < DESIGN_2025_START_TS))):
             continue
+        keep_pre2025 = c_ts < DESIGN_2025_START_TS
         sliced = _dedup_sort_filter_pre2025(
-            o_ts[keep_end], c_ts[keep_end], o[keep_end], h[keep_end], l[keep_end], c[keep_end],
+            o_ts[keep_pre2025], c_ts[keep_pre2025], o[keep_pre2025], h[keep_pre2025], l[keep_pre2025], c[keep_pre2025],
             cutoff_ts=DESIGN_2025_START_TS,
             window_start_ts=dom_start_ts,
             warmup_bars=320,
