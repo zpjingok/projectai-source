@@ -8,7 +8,12 @@
 - **WO-01 已签收合入（`46adf37a` PASS）**：看图算分同源、双账本桥接与四路解绑落地；ZPJ 豁免 8780 手工实点，永久保留上轮旧测试缓存读取披露（[纪要](shotcut/conversations/2026-12-13_wo01_audit_and_completion.md)）。
 - **WO-04 / Foundation r3 已合入（`311135bc` PASS）**：B0 对账、5 折嵌套协议、8 项审计门禁与坏模型反例已落地，GPU 暂停待独立排期（[r3](handoff/kaggle_foundation_r3/README.md)｜[v2](handoff/kaggle_foundation_v2/README.md)｜[Batch0 v3](handoff/kaggle_batch0_finish_v3/README.md)）。
 - **WO-02 已封板合入（`6c87941d` PASS）**：`S-B1` 与 `Evo2 v2` 100% 逐笔对拍、9 年 `raw_candidates` 重放、`L1~L4` 物理四分家与 `C0~C6` 消融完成；保留 `RiverContext` 与 `X-CH3/StepBECh3` 主干，淘汰 `W25` / `C5` / `C6` / 国内 5m（[纪要](shotcut/conversations/2026-12-13_wo02_legacy_parity_and_ablation.md)）。
-- **当前在途**：`WO-02B`（入场纯几何 MFE/MAE 体检 + 围绕 `L3` 浮盈回吐的 4 臂零拟合离场拆解）。
+- **WO-02B 已封板合入（`4c4fadad` PASS）**：9 年 15 品种纯入场几何体检 + `L3` 4 臂零拟合离场拆解完成；彻底冻结离场微调（固定 `E0/E1` 标尺），正式淘汰 `Evo2_Tier_B` 与 `Evo2_Tier_C_IT`（[纪要](shotcut/conversations/2026-12-13_wo02b_entry_purity_and_exit_4arm.md)）。
+- **WO-03 已封板合入（`10c1dbe1` PASS）**：4 池 24 原型全记 `REJECT` 保持原样，`8780` 120 张诊断卡人工 **0 点击**免看（[纪要](shotcut/conversations/2026-12-13_wo03_winner_loser_trajectory_distill.md)）：
+  - **主波段双核锁定**：`A2_SB1_MainTF (30m+60m+240m)` 0 参基线（`E1 +512.8/+446.2 R, MAR 8.58`）+ `B2_Evo2A_MainTF (30m+60m+120m+240m)` 0 参基线（`MAR 3.88`）与 1 参摩擦锁 `P3 (cost_1t_r <= 0.0581, MAR 5.30)`（禁事后剔 `120m`）。
+  - **短波段候选袖套锁定**：`A1_SB1_ShortTF (10m+15m)` `P6`（`cost_1t_r <= 0.0329`、`km_t <= 1.9065`、`traj_k_fast_surge <= 0.9148`，参数冻结；Full `E1 +356.8/+278.5 R, MaxDD 56.6 R, MAR 6.30`），保留台账 `REJECT`，留待后续 `Route-D` 等风险预算终审。
+  - **永久淘汰**：`B1_Evo2A_15m` 归档淘汰。
+- **当前路由调度**：已暂停 `Route-D` / `WO-05` / `WO-06`；当前主线优先由 Codex 推进本地 `Kaggle Batch 0–4` 至闭环解除 `PROTECTED_BEFORE.json` 并发锁，随后再恢复 `Route-D`（`{A2_0param, B2_0param/P3, A1_P6_Sleeve}` 等风险预算终审）与纯 `ATR14` 净推进标签的新一轮 `WO-05/06` 蒸馏。
 
 ## 2. 现役监控、专业源与蒸馏底座
 - **专业源统一切换（2026-12-09）**：唯一源 `market-data/tq-pro-archive/`（[切源纪要](shotcut/conversations/2026-12-09_tq_pro_archive_unified_cutover.md)）；旧 26 席封存（[快照清单](live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/FROZEN_SNAPSHOT_MANIFEST.md)）。
@@ -20,4 +25,4 @@
 - **样本形态与均线时序**：[S-0374 时序](shotcut/conversations/2026-12-10_s0374_phase_order.md)｜[8 空头均线时序](shotcut/conversations/2026-12-10_eight_sample_ma_sequence.md)｜[自然波段四卡](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)（主干 PASS）。
 - **Stage 1 待核图队列**：[s2 重扫](shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md)（20 条 `d_final<=0.38`）｜[Round 8 交接](shotcut/conversations/2026-12-11_self_learner_round8.md)（PASS）。
 - **`BACKLOG-20261202-01`**：固定入场验证 `MA20/MA35` 趋势结构离场（已并入 `WO-02B` `E3` 臂检验）；`EVO3` 谷底止损暂缓。
-- **工作台与索引**：天勤 Pro 默认起点 `2025-07-01`；[审计修复](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[试验账本](runs/evolution_ledger.jsonl)（220 条）。
+- **工作台与索引**：天勤 Pro 默认起点 `2025-07-01`；[审计修复](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[试验账本](runs/evolution_ledger.jsonl)（254 条）。
