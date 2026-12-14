@@ -28,3 +28,7 @@ ZPJ 授权后从段 1 恢复。段 0 沿用已核证结果。
 私有数据集已 ready 并核验（trial 355），API 文件计数 280、逐文件字节数和清单一致。首次命令报告 499/SSL EOF，服务端已完成，未重传。GPU 已使用 246.57 秒，预留 0。
 
 首臂 [M3-B2 seed17](https://www.kaggle.com/code/pjingz/batch1-r4-m3-b2-seed17) version 1 提交（trial 356）。平台 10,800 秒硬限。首臂完成后下载并运行审计 1–7，随后停靠。
+
+首臂停靠（trial 357），平台状态 COMPLETE，判定 PASS_STOPPED，官方配额增量 6193.962 秒。详见本地 FIRST_ARM_RESULT.json 与各审计工件。预训练其余各臂与微调均待复验。 [Muse 复验提示词](MUSE_REVIEW_PROMPT.md)
+
+[首臂验收与预算报告](FIRST_ARM_REPORT.md)已生成并核对原始证据。
