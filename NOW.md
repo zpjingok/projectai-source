@@ -25,6 +25,9 @@
 - **样本形态与均线时序**：[S-0374 时序](shotcut/conversations/2026-12-10_s0374_phase_order.md)｜[8 空头均线时序](shotcut/conversations/2026-12-10_eight_sample_ma_sequence.md)｜[自然波段四卡](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)（主干 PASS）。
 - **Stage 1 待核图队列**：[s2 重扫](shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md)（20 条 `d_final<=0.38`）｜[Round 8 交接](shotcut/conversations/2026-12-11_self_learner_round8.md)（PASS）。
 - **`BACKLOG-20261202-01`**：固定入场验证 `MA20/MA35` 趋势结构离场（已并入 `WO-02B` `E3` 臂检验）；`EVO3` 谷底止损暂缓。
-- **工作台与索引**：天勤 Pro 默认起点 `2025-07-01`；[审计修复](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[试验账本](runs/evolution_ledger.jsonl)（254 条）。
+- **工作台与索引**：天勤 Pro 默认起点 `2025-07-01`；[审计修复](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[试验账本](runs/evolution_ledger.jsonl)（WO-03 时 254 条）。
 
-- [Batch 1](handoff/kaggle_batch1_20261213/README.md) 已授权，段0通过，段1因 ATR14 为零硬停，trial 349，待复验。
+## Kaggle 历史与续跑
+- [Foundation r3闭环](handoff/kaggle_foundation_r3/README.md)：[独立复验CONDITIONAL PASS](runs/kaggle_foundation_r3_independent_review/REPORT.md)；保存OOF/20000/Holm主修复PASS，max-T实现PASS，经验FWER条件未满足但不阻塞Holm。49/49测试；唯一工程待办=候选训练前补测5457行门禁耗时。GPU继续暂停，未授权训练/上传。
+- [Kaggle smoke 20261213](handoff/kaggle_smoke_20261213/README.md)：已获单次试点授权并完成；双T4、279NPZ指纹通过，5/33ch稳态0.102/0.584s每步，配额增91.394s。两臂原审计均FAIL（秩/种子），未改门禁；5457行90比较×20000门禁CPU耗时97.218s，r3工程待办补齐。正式M1–M4/89ch数据契约未验证，候选继续暂停，等Muse复验与ZPJ定预算；账本入口语义不兼容按工单例外披露，未伪造条目，未Git提交推送。
+- [Batch 1](handoff/kaggle_batch1_20261213/README.md) 已授权，段 0 通过，零 ATR 合同 v2 的段 1 验收通过，r4 正式冻结（trial 354）。私有上传已核验，首臂已停靠（trial 357），等待 Muse 复验。

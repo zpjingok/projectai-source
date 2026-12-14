@@ -1,6 +1,8 @@
 [Batch 1 续跑与阶段验收](kaggle_batch1_20261213/README.md)
 
-2026-12-13：[Foundation r3 amendment及Muse复验提示词](kaggle_foundation_r3/README.md)；Holm主修复完成，max-T经验6%条件未满足，待独立复验。
+2026-12-13：[Kaggle管线smoke测速](kaggle_smoke_20261213/README.md)完成；审计真实FAIL保留，5457行工程耗时补齐，正式候选暂停等复验与预算。
+
+2026-12-13：[Foundation r3正式闭环](kaggle_foundation_r3/README.md)；独立复验确认Holm主修复PASS，max-T实现PASS，经验条件未满足但不阻塞主门禁；训练前待补5457行耗时，GPU继续暂停。
 
 2026-12-13：[Foundation v2 条件项修复与冻结协议](kaggle_foundation_v2/README.md)，v1复验CONDITIONAL PASS条件项已处理，等待v2独立复验。
 

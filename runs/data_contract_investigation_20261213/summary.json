@@ -1,0 +1,248 @@
+{
+  "tensor_schema": {
+    "files": 279,
+    "keys": [
+      [
+        "feature_count",
+        "features",
+        "valid_bits",
+        "window_ends"
+      ]
+    ],
+    "dtypes": {
+      "features": "float16",
+      "valid_bits": "uint8",
+      "feature_count": "int16",
+      "window_ends": "int32"
+    },
+    "channels": 33,
+    "total_rows": 5942912,
+    "rows_min": 118,
+    "rows_median": 5474.0,
+    "rows_max": 155442,
+    "window_ends_total": 986803,
+    "npz_bytes_total": 351968601,
+    "raw_fp16_bytes_rows_x_33x2": 392232192,
+    "compression_ratio_npz_over_raw": 0.8973475614158667
+  },
+  "roundtrip": {
+    "sequences": [
+      {
+        "timeframe": "5m",
+        "rows": 130962,
+        "valid_rows": 130229
+      },
+      {
+        "timeframe": "60m",
+        "rows": 13998,
+        "valid_rows": 13397
+      },
+      {
+        "timeframe": "240m",
+        "rows": 4179,
+        "valid_rows": 3578
+      },
+      {
+        "timeframe": "1d",
+        "rows": 1460,
+        "valid_rows": 859
+      },
+      {
+        "timeframe": "2d",
+        "rows": 729,
+        "valid_rows": 128
+      },
+      {
+        "timeframe": "4d",
+        "rows": 364,
+        "valid_rows": 0
+      }
+    ],
+    "deviation_asinh_space": {
+      "fp16": {
+        "M0": {
+          "max": 0.0009763240814208984,
+          "p99": 0.0004388093948364258,
+          "p50": 4.513561725616455e-05,
+          "frac_gt_1e-3": 0.0,
+          "frac_gt_1e-2": 0.0
+        },
+        "M1_distance": {
+          "max": 0.003875732421875,
+          "p99": 0.0009462833404541016,
+          "p50": 0.00015556812286376953,
+          "frac_gt_1e-3": 0.001422611236972433,
+          "frac_gt_1e-2": 0.0
+        },
+        "M1_slope": {
+          "max": 0.0038747787475585938,
+          "p99": 0.0011811256408691406,
+          "p50": 0.00023132562637329102,
+          "frac_gt_1e-3": 0.012287582180490657,
+          "frac_gt_1e-2": 0.0
+        },
+        "M1_curvature": {
+          "max": 33.19393539428711,
+          "p99": 0.8603643774986267,
+          "p50": 0.003749847412109375,
+          "frac_gt_1e-3": 0.7192916267151545,
+          "frac_gt_1e-2": 0.3334014272735248
+        },
+        "M2_gap": {
+          "max": 0.6999229192733765,
+          "p99": 0.007370160426944494,
+          "p50": 0.00032216310501098633,
+          "frac_gt_1e-3": 0.2353125358490057,
+          "frac_gt_1e-2": 0.0036142545768636423
+        },
+        "M2_velocity": {
+          "max": 27.931156158447266,
+          "p99": 3.539597511291504,
+          "p50": 0.018264949321746826,
+          "frac_gt_1e-3": 0.8597688118711663,
+          "frac_gt_1e-2": 0.5869911128206167
+        },
+        "M2_opening": {
+          "max": 0.6999229192733765,
+          "p99": 0.007370160426944494,
+          "p50": 0.00032216310501098633,
+          "frac_gt_1e-3": 0.2353125358490057,
+          "frac_gt_1e-2": 0.0036142545768636423
+        },
+        "M3_state": {
+          "max": 30.944381713867188,
+          "p99": 0.8057136535644531,
+          "p50": 0.00048470497131347656,
+          "frac_gt_1e-3": 0.2934561178179212,
+          "frac_gt_1e-2": 0.17886451343948762
+        },
+        "M3_period_transition": {
+          "max": 1.0,
+          "p99": 0.0,
+          "p50": 0.0,
+          "frac_gt_1e-3": 0.0006466879455117607,
+          "frac_gt_1e-2": 0.0006455632708239142
+        },
+        "M4": {
+          "max": 30.0660343170166,
+          "p99": 0.704568088054657,
+          "p50": 0.0013535022735595703,
+          "frac_gt_1e-3": 0.5456629170012574,
+          "frac_gt_1e-2": 0.22175660690145377
+        }
+      },
+      "fp32": {
+        "M0": {
+          "max": 0.0,
+          "p99": 0.0,
+          "p50": 0.0,
+          "frac_gt_1e-3": 0.0,
+          "frac_gt_1e-2": 0.0
+        },
+        "M1_distance": {
+          "max": 0.0,
+          "p99": 0.0,
+          "p50": 0.0,
+          "frac_gt_1e-3": 0.0,
+          "frac_gt_1e-2": 0.0
+        },
+        "M1_slope": {
+          "max": 0.0,
+          "p99": 0.0,
+          "p50": 0.0,
+          "frac_gt_1e-3": 0.0,
+          "frac_gt_1e-2": 0.0
+        },
+        "M1_curvature": {
+          "max": 33.1956901550293,
+          "p99": 0.0004298686981201172,
+          "p50": 4.76837158203125e-07,
+          "frac_gt_1e-3": 0.00895711370031673,
+          "frac_gt_1e-2": 0.00764185777445692
+        },
+        "M2_gap": {
+          "max": 2.849102020263672e-05,
+          "p99": 8.940696716308594e-07,
+          "p50": 2.9802322387695312e-08,
+          "frac_gt_1e-3": 0.0,
+          "frac_gt_1e-2": 0.0
+        },
+        "M2_velocity": {
+          "max": 27.918651580810547,
+          "p99": 0.0016458362806588411,
+          "p50": 2.2649765014648438e-06,
+          "frac_gt_1e-3": 0.011463584158282216,
+          "frac_gt_1e-2": 0.008044348172291165
+        },
+        "M2_opening": {
+          "max": 2.849102020263672e-05,
+          "p99": 8.940696716308594e-07,
+          "p50": 2.9802322387695312e-08,
+          "frac_gt_1e-3": 0.0,
+          "frac_gt_1e-2": 0.0
+        },
+        "M3_state": {
+          "max": 30.956130981445312,
+          "p99": 0.0001149728341260925,
+          "p50": 0.0,
+          "frac_gt_1e-3": 0.0034662473879430375,
+          "frac_gt_1e-2": 0.0026444850826898318
+        },
+        "M3_period_transition": {
+          "max": 0.800000011920929,
+          "p99": 0.0,
+          "p50": 0.0,
+          "frac_gt_1e-3": 1.1246746878465404e-05,
+          "frac_gt_1e-2": 1.1246746878465404e-05
+        },
+        "M4": {
+          "max": 30.07344627380371,
+          "p99": 0.00013518333435058594,
+          "p50": 2.384185791015625e-07,
+          "frac_gt_1e-3": 0.006970733715272857,
+          "frac_gt_1e-2": 0.0054119345979175525
+        }
+      }
+    },
+    "role_selection_mismatch_rows": {
+      "fp16": 189,
+      "fp32": 0,
+      "rows": 148191
+    },
+    "mirror_parity_deviation_derived_fp16": {
+      "max": 33.19393444061279,
+      "p99": 0.6929026651382424,
+      "p50": 0.00035834312438964844,
+      "frac_gt_1e-3": 0.30658338817070196,
+      "frac_gt_1e-2": 0.14105399507574456
+    },
+    "timing_local_M1_cpu": {
+      "bank89_direct_total_s": 0.698903207667172,
+      "derive89_total_s": 0.6334897074848413,
+      "total_rows": 151692
+    }
+  },
+  "volume_estimates": {
+    "assumption": "full-sequence per-bar channels like current package (not window-expanded); same compression ratio as current 33ch fp16 package",
+    "full89_fp16": {
+      "raw_bytes": 1057838336,
+      "est_compressed_bytes_at_current_ratio": 949248651
+    },
+    "full89_fp32": {
+      "raw_bytes": 2115676672,
+      "est_compressed_bytes_at_current_ratio": 1898497302
+    },
+    "delta21_curvature11_plus_velocity10_fp16": {
+      "raw_bytes": 249602304,
+      "est_compressed_bytes_at_current_ratio": 223980018
+    },
+    "delta56_new_channels_beyond33_fp16": {
+      "raw_bytes": 665606144,
+      "est_compressed_bytes_at_current_ratio": 597280050
+    },
+    "window_expanded_W128_fp16_for_reference": {
+      "raw_bytes": 22483319552
+    },
+    "files_if_same_organization": 279
+  }
+}
