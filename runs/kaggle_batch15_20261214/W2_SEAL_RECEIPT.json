@@ -1,0 +1,242 @@
+{
+  "module": "W2_PHASE_A_BLIND_SEAL",
+  "status": "SEALED_READY_FOR_W2B",
+  "sealed_at_utc": "2026-12-15T04:47:24.854143+00:00",
+  "seconds": 3278.11,
+  "torch_num_threads": 2,
+  "physical_isolation": {
+    "outcome_modules_imported": 0,
+    "forbidden_outcome_columns_present": 0,
+    "future_fillability_filtering": 0,
+    "p3_p6_filtering_applied": 0
+  },
+  "data_boundary": {
+    "allowed_symbols_10": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "transfer_symbols_excluded_5": [
+      "CFFEX.IM",
+      "CZCE.SH",
+      "GFEX.lc",
+      "SHFE.ao",
+      "SHFE.br"
+    ],
+    "gold_silver_excluded": [
+      "SHFE.au",
+      "SHFE.ag"
+    ],
+    "cutoff_shanghai_exclusive": 1735689600,
+    "max_signal_close_ts": 1735657200,
+    "min_signal_close_ts": 1452174300
+  },
+  "pools_included": [
+    "A2_SB1_MainTF",
+    "B2_Evo2A_MainTF",
+    "A1_SB1_ShortTF"
+  ],
+  "pools_excluded": [
+    "B1_Evo2A_15m"
+  ],
+  "total_sealed_signals": 122252,
+  "dup_keys_skipped": 0,
+  "signal_key_digest_sha256": "8192ac30ae8040a3215eb82ae65aabab85b8bbcc02680366182014e2c7c4b253",
+  "ohlc_window_digest_sha256": "08f4ed412a5b288b9d2e1c71d574c70e46d77495d025e2eda7a52ef68962eb15",
+  "code_sha256": {
+    "w2_phase_a_seal.py": "3d49f06dac2e1cc51c3f7e78722a0526d426990e5114157d12c5f11d3ef1ee59",
+    "w1_grammar.py": "761525ec16675fddd6df15a1689bc5b82f32f4b117d6037d40f7e3adb06d8c23",
+    "isolated_data.py": "dff62e4c5c634546405450bda9a2ca8836caf7da2292ef4d996e71aef77549e3"
+  },
+  "m3_pretrained_weight_sha256": {
+    "17": "a4888d5d92b9d2904b6c75d6e7dc98cf3835a8c9b86fe3a702935efa6833c303",
+    "43": "21412f5af2fe7837e6a44a32b4e1201fc80fab0860f18b89641e97dbf34cf3af",
+    "89": "7cf476c85b4756ed9362cd3fc56c65a6a6e523ef8591e81f42b6f552439610bc"
+  },
+  "sealed_files": {
+    "triggers_and_w1_parquet": {
+      "file": "runs/kaggle_batch15_20261214/local_only/w2_sealed_private/w2a_sealed_triggers_and_w1.parquet",
+      "rows": 122252,
+      "columns": 226,
+      "sha256": "f171cbf0527d7e1e545d83a0993714551eef3d54d26b3bcca7e81c6fbc9922bc"
+    },
+    "m3_seed17": {
+      "file": "runs/kaggle_batch15_20261214/local_only/w2_sealed_private/w2a_m3_128d_seed17.npy",
+      "shape": [
+        122252,
+        128
+      ],
+      "dtype": "float32",
+      "finite_rows": 117580,
+      "sha256": "ad3b223f6c00854fbfae018756ed02d0c4d4dfaa781a501ace8e4cfe3a617e56"
+    },
+    "m3_seed43": {
+      "file": "runs/kaggle_batch15_20261214/local_only/w2_sealed_private/w2a_m3_128d_seed43.npy",
+      "shape": [
+        122252,
+        128
+      ],
+      "dtype": "float32",
+      "finite_rows": 117580,
+      "sha256": "7e5285f3cff76d4ed79e6197f0fd53edc199c5653df13a9f905a7a3ac7c40ecc"
+    },
+    "m3_seed89": {
+      "file": "runs/kaggle_batch15_20261214/local_only/w2_sealed_private/w2a_m3_128d_seed89.npy",
+      "shape": [
+        122252,
+        128
+      ],
+      "dtype": "float32",
+      "finite_rows": 117580,
+      "sha256": "efc9b6b857f325c96df5759c5d88e73f7b10377a1deb77dfa085aa60f3797e63"
+    }
+  },
+  "pool_summary": {
+    "A2_SB1_MainTF": {
+      "core": "SB1_NoW25",
+      "timeframes": [
+        "30m",
+        "60m",
+        "240m"
+      ],
+      "total_signals": 33478,
+      "le2023_signals": 28963,
+      "y2024_already_viewed_signals": 4515,
+      "has_w128_history": 33475,
+      "r4_valid_w128": 20867,
+      "w1_valid": 33478,
+      "by_timeframe": {
+        "240m": 2925,
+        "30m": 20080,
+        "60m": 10473
+      },
+      "by_symbol": {
+        "CZCE.OI": 3723,
+        "CZCE.SA": 2025,
+        "DCE.jm": 3339,
+        "DCE.lh": 1307,
+        "DCE.p": 3800,
+        "INE.sc": 4991,
+        "SHFE.ni": 4837,
+        "SHFE.ru": 3347,
+        "SHFE.sn": 3975,
+        "SHFE.sp": 2134
+      },
+      "by_year": {
+        "2016": 2337,
+        "2017": 2534,
+        "2018": 2743,
+        "2019": 3282,
+        "2020": 3470,
+        "2021": 4926,
+        "2022": 4919,
+        "2023": 4752,
+        "2024": 4515
+      },
+      "by_side": {
+        "-1": 15078,
+        "1": 18400
+      }
+    },
+    "B2_Evo2A_MainTF": {
+      "core": "Evo2_Tier_A",
+      "timeframes": [
+        "30m",
+        "60m",
+        "120m",
+        "240m"
+      ],
+      "total_signals": 931,
+      "le2023_signals": 817,
+      "y2024_already_viewed_signals": 114,
+      "has_w128_history": 930,
+      "r4_valid_w128": 514,
+      "w1_valid": 931,
+      "by_timeframe": {
+        "120m": 112,
+        "240m": 70,
+        "30m": 507,
+        "60m": 242
+      },
+      "by_symbol": {
+        "CZCE.OI": 112,
+        "CZCE.SA": 50,
+        "DCE.jm": 123,
+        "DCE.lh": 31,
+        "DCE.p": 113,
+        "INE.sc": 98,
+        "SHFE.ni": 124,
+        "SHFE.ru": 93,
+        "SHFE.sn": 119,
+        "SHFE.sp": 68
+      },
+      "by_year": {
+        "2016": 90,
+        "2017": 68,
+        "2018": 94,
+        "2019": 96,
+        "2020": 94,
+        "2021": 118,
+        "2022": 118,
+        "2023": 139,
+        "2024": 114
+      },
+      "by_side": {
+        "-1": 442,
+        "1": 489
+      }
+    },
+    "A1_SB1_ShortTF": {
+      "core": "SB1_NoW25",
+      "timeframes": [
+        "10m",
+        "15m"
+      ],
+      "total_signals": 87843,
+      "le2023_signals": 75910,
+      "y2024_already_viewed_signals": 11933,
+      "has_w128_history": 87840,
+      "r4_valid_w128": 82188,
+      "w1_valid": 87843,
+      "by_timeframe": {
+        "10m": 51508,
+        "15m": 36335
+      },
+      "by_symbol": {
+        "CZCE.OI": 9751,
+        "CZCE.SA": 4331,
+        "DCE.jm": 8725,
+        "DCE.lh": 3335,
+        "DCE.p": 8830,
+        "INE.sc": 13601,
+        "SHFE.ni": 14078,
+        "SHFE.ru": 7333,
+        "SHFE.sn": 13282,
+        "SHFE.sp": 4577
+      },
+      "by_year": {
+        "2016": 6477,
+        "2017": 6829,
+        "2018": 7137,
+        "2019": 7838,
+        "2020": 8508,
+        "2021": 13341,
+        "2022": 13253,
+        "2023": 12527,
+        "2024": 11933
+      },
+      "by_side": {
+        "-1": 40767,
+        "1": 47076
+      }
+    }
+  },
+  "trial_id": 379
+}

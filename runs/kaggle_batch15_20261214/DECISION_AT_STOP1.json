@@ -1,0 +1,57 @@
+{
+  "module": "DECISION_AT_STOP1",
+  "decided_at_utc": "2026-12-15T05:48:33.757297+00:00",
+  "recommended_branch": "BRANCH_0_TEST_REPAIR_NEEDED",
+  "rationale": "Positive control S1=0.5835 < 0.60; investigate test construction before judging encoders.",
+  "auto_execution_authority": 0,
+  "batch1_holm90_immutable": "INSUFFICIENT_EVIDENCE_STOP",
+  "hard_gate_checks": {
+    "D1_status_PASS": 1,
+    "D2_TRIPLET_PASS": 1,
+    "D2_ORDER_PROBE_PASS": 1,
+    "D2_GEOMETRY_PASS": 1,
+    "D3_PASS": 1,
+    "W1_PASS": 1,
+    "W2_PASS": 1,
+    "FREEZE_INTEGRITY_PASS": 1,
+    "DATA_BOUNDARY_PASS": 1,
+    "LEDGER_INTEGRITY_PASS": 1,
+    "AUTOMATED_TESTS_PASS": 1
+  },
+  "failed_hard_gates": [],
+  "grey_flags": [],
+  "key_metrics": {
+    "S0_macro_win_rate": 0.5420833333333333,
+    "S1_macro_win_rate": 0.5835416666666666,
+    "S2_M3_3seed_macro_win_rate": 0.5249305555555556,
+    "S2_M3_delta_vs_S0": -0.01715277777777775,
+    "S3_M3_3seed_macro_win_rate": 0.5351388888888889,
+    "S3_M3_delta_vs_S0": -0.006944444444444429,
+    "S3_minus_S2_M3_3seed_delta": 0.01020833333333332,
+    "W1_full_W128_macro_win_rate": 0.5935416666666666,
+    "W1_full_W128_delta_vs_S0": 0.051458333333333356,
+    "W1_no_order_W128_macro_win_rate": 0.5606249999999999,
+    "W1_no_order_W128_delta_vs_S0": 0.01854166666666668,
+    "W1_pair_masked_W128_macro_win_rate": 0.5627083333333334,
+    "M3_128D_svd99_jaccard20": 0.17647058823529413,
+    "M3_128D_svd99_cross_kmeans32_ari": 0.17480238800321843,
+    "M3_128D_svd99_cross_ward32_ari": 0.05263448940793881,
+    "M3_128D_svd99_intrinsic20_ari": 0.35298679874531547,
+    "M3_128D_svd99_linear_cka": 0.7083805601892852,
+    "M3_128D_svd99_nmi_sym_tf": 0.18548193044923583,
+    "D1_M3_supports_H1_finetune_damage": 0
+  },
+  "condition_flags": {
+    "S1_ge_068": 0,
+    "S3_process_pass": 0,
+    "both_112_128_weak": 1,
+    "W1_full_pass_70_10pp": 0,
+    "W1_no_order_pass_70_10pp": 0,
+    "W1_self_proof_caveat_active": 0
+  },
+  "hypotheses_summary": {
+    "H1_finetune_damage": "NOT_SUPPORTED_ON_2020_2023_CRITERIA",
+    "H2_missing_direction_alignment_delta_S3_minus_S2": 0.01020833333333332,
+    "H3_representation_insufficiency_both_weak": 1
+  }
+}

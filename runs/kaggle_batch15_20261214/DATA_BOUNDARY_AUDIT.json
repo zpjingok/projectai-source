@@ -1,0 +1,160 @@
+{
+  "module": "DATA_BOUNDARY_AUDIT",
+  "status": "PASS",
+  "checked_at_utc": "2026-12-15T05:48:33.754224+00:00",
+  "gpu_hours_used": 0.0,
+  "cutoff_2020_shanghai": 1577836800,
+  "cutoff_2025_shanghai": 1735689600,
+  "max_ts_observed_all_reads": 1735657200,
+  "max_ts_observed_pre2020_modules": 1577805300,
+  "transfer_symbols_blocked": [
+    "CFFEX.IM",
+    "CZCE.SH",
+    "GFEX.lc",
+    "SHFE.ao",
+    "SHFE.br"
+  ],
+  "transfer_symbols_hit": [],
+  "all_symbols_accessed_count": 28,
+  "checks": {
+    "zero_2025_2026_rows_read": 1,
+    "pre2020_diagnostics_strictly_lt_2020": 1,
+    "zero_transfer_symbols_read": 1,
+    "d3_locked_files_opened_zero": 1,
+    "d3_transfer_files_opened_zero": 1,
+    "d3_missing_time_files_opened_zero": 1,
+    "w2_max_trigger_lt_2025": 1,
+    "gpu_hours_used_zero": 1
+  },
+  "by_module": {
+    "D1": {
+      "access_events": 7,
+      "rows_read": 205936,
+      "max_ts": 1735657200,
+      "n_symbols": 3,
+      "symbols": [
+        "CZCE.FG",
+        "CZCE.MA",
+        "CZCE.OI"
+      ]
+    },
+    "D2_W1_pre2020_corpus": {
+      "access_events": 1,
+      "rows_read": 3886801,
+      "max_ts": 1577805300,
+      "n_symbols": 27,
+      "symbols": [
+        "CFFEX.IC",
+        "CFFEX.IF",
+        "CFFEX.T",
+        "CZCE.CF",
+        "CZCE.FG",
+        "CZCE.MA",
+        "CZCE.OI",
+        "CZCE.SA",
+        "CZCE.SR",
+        "CZCE.TA",
+        "DCE.c",
+        "DCE.eg",
+        "DCE.i",
+        "DCE.jm",
+        "DCE.m",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ag",
+        "SHFE.al",
+        "SHFE.au",
+        "SHFE.cu",
+        "SHFE.hc",
+        "SHFE.ni",
+        "SHFE.rb",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ]
+    },
+    "W2_A_seal": {
+      "access_events": 60,
+      "rows_read": 4299792,
+      "max_ts": 1735657200,
+      "n_symbols": 10,
+      "symbols": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ]
+    },
+    "W2_B_unseal": {
+      "access_events": 120,
+      "rows_read": 8599584,
+      "max_ts": 1735657200,
+      "n_symbols": 10,
+      "symbols": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ]
+    },
+    "test_d1": {
+      "access_events": 5,
+      "rows_read": 54845,
+      "max_ts": 1735638300,
+      "n_symbols": 3,
+      "symbols": [
+        "CZCE.FG",
+        "CZCE.MA",
+        "CZCE.OI"
+      ]
+    }
+  },
+  "d3_lock_audit": {
+    "locked_2025_2026_files_opened": 0,
+    "transfer_files_opened": 0,
+    "missing_index_time_files_opened": 0,
+    "approved_le2024_files_opened": 15,
+    "market_data_files_opened": 0,
+    "screenshots_opened": 0
+  },
+  "w2_boundary": {
+    "allowed_symbols_10": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "transfer_symbols_excluded_5": [
+      "CFFEX.IM",
+      "CZCE.SH",
+      "GFEX.lc",
+      "SHFE.ao",
+      "SHFE.br"
+    ],
+    "gold_silver_excluded": [
+      "SHFE.au",
+      "SHFE.ag"
+    ],
+    "cutoff_shanghai_exclusive": 1735689600,
+    "max_signal_close_ts": 1735657200,
+    "min_signal_close_ts": 1452174300
+  }
+}
