@@ -1,0 +1,149 @@
+{
+  "module": "DATA_BOUNDARY_AUDIT_R2",
+  "status": "PASS",
+  "checked_at_utc": "2026-12-15T11:43:15.502393+00:00",
+  "gpu_hours_used": 0.0,
+  "cutoff_2020_shanghai": 1577836800,
+  "cutoff_2024_shanghai": 1704067200,
+  "cutoff_2025_shanghai": 1735689600,
+  "max_ts_observed_all_reads": 1735657200,
+  "max_ts_observed_pre2020_modules": 1577805300,
+  "transfer_symbols_blocked": [
+    "CFFEX.IM",
+    "CZCE.SH",
+    "GFEX.lc",
+    "SHFE.ao",
+    "SHFE.br"
+  ],
+  "transfer_symbols_hit": [],
+  "b15_local_log_audit": {
+    "zero_r2_writes": true,
+    "prefix_intact_lines": 196,
+    "before_sha256": "dc27ed89e792a197e30c7f7b713dd4444036e83c8075bf6478152108e6b664e0",
+    "extra_lines_count": 1,
+    "extra_lines_modules": [
+      "test_d1"
+    ],
+    "note": "Legacy batch15/test_batch15.py regression test_10 appended 1 local gitignored test_d1 line; zero bytes written by batch15_r2."
+  },
+  "checks": {
+    "zero_2025_2026_rows_read": true,
+    "pre2020_modules_strictly_lt_2020": true,
+    "zero_transfer_symbols_read": true,
+    "w2b_v2_le2023_strict_cross_2024_leaks_zero": true,
+    "w2b_v2_sha16_100pct_verified": true,
+    "b15_local_log_zero_writes": true,
+    "gpu_hours_used_zero": true
+  },
+  "by_module": {
+    "D1": {
+      "access_events": 7,
+      "rows_read": 205936,
+      "max_ts": 1735657200,
+      "n_symbols": 3,
+      "symbols": [
+        "CZCE.FG",
+        "CZCE.MA",
+        "CZCE.OI"
+      ]
+    },
+    "D2_R2_BRANCH0_pre2020_corpus": {
+      "access_events": 1,
+      "rows_read": 3886801,
+      "max_ts": 1577805300,
+      "n_symbols": 27,
+      "symbols": [
+        "CFFEX.IC",
+        "CFFEX.IF",
+        "CFFEX.T",
+        "CZCE.CF",
+        "CZCE.FG",
+        "CZCE.MA",
+        "CZCE.OI",
+        "CZCE.SA",
+        "CZCE.SR",
+        "CZCE.TA",
+        "DCE.c",
+        "DCE.eg",
+        "DCE.i",
+        "DCE.jm",
+        "DCE.m",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ag",
+        "SHFE.al",
+        "SHFE.au",
+        "SHFE.cu",
+        "SHFE.hc",
+        "SHFE.ni",
+        "SHFE.rb",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ]
+    },
+    "H123_R2_D1_PURGE_PROOF": {
+      "access_events": 1,
+      "rows_read": 10969,
+      "max_ts": 1735638300,
+      "n_symbols": 3,
+      "symbols": [
+        "CZCE.FG",
+        "CZCE.MA",
+        "CZCE.OI"
+      ]
+    },
+    "P2A_BPRIME_pre2020_series": {
+      "access_events": 1,
+      "rows_read": 893930,
+      "max_ts": 1577805300,
+      "n_symbols": 26,
+      "symbols": [
+        "CFFEX.IC",
+        "CFFEX.IF",
+        "CFFEX.T",
+        "CZCE.CF",
+        "CZCE.FG",
+        "CZCE.MA",
+        "CZCE.OI",
+        "CZCE.SR",
+        "CZCE.TA",
+        "DCE.c",
+        "DCE.eg",
+        "DCE.i",
+        "DCE.jm",
+        "DCE.m",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ag",
+        "SHFE.al",
+        "SHFE.au",
+        "SHFE.cu",
+        "SHFE.hc",
+        "SHFE.ni",
+        "SHFE.rb",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ]
+    },
+    "W2_B_v2_unseal": {
+      "access_events": 60,
+      "rows_read": 4299792,
+      "max_ts": 1735657200,
+      "n_symbols": 10,
+      "symbols": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ]
+    }
+  }
+}

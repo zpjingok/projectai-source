@@ -1,0 +1,5244 @@
+{
+  "module": "D2_BRANCH0_ABLATION_V0_V5",
+  "status": "PASS",
+  "seconds": 775.5,
+  "gpu_hours_used": 0.0,
+  "prose_vs_baseline_json_reconciliation": {
+    "work_order_prose_S1_cited": 0.565,
+    "actual_committed_D2_TRIPLET_S1": 0.5835416666666666,
+    "reproduced_V0_S1": 0.5835416666666666,
+    "v0_repro_abs_err_vs_committed_json": 0.0,
+    "note": "Exact <1e-12 parity verified against committed d114684a runs/kaggle_batch15_20261214/D2_TRIPLET.json (0.5835416666666666)."
+  },
+  "v0_exact_reproduction_checks": {
+    "S0_macro_err": 0.0,
+    "S1_V0_macro_err": 0.0,
+    "S1_V0_per_pair_max_err": 0.0,
+    "S2_M3_3seed_err": 0.0,
+    "S3_M3_3seed_err": 1.1102230246251565e-16,
+    "W1_full_W128_err": 0.0,
+    "W1_no_order_W128_err": 0.0
+  },
+  "v0_max_repro_err": 1.1102230246251565e-16,
+  "rank_w256_reference_stats": {
+    "n_valid_rank_w256_windows": 3942,
+    "s1_mu_1a_unsigned_l2_norm": 0.08839777052700538,
+    "s1_mu_1b_aligned_l2_norm": 1.1773746818587076,
+    "s1_sd_1b_min": 0.10582843792914517,
+    "s1_sd_1b_max": 0.3985331242313862,
+    "s1_sd_1b_max_to_min_ratio": 3.7658415075370786
+  },
+  "s3_odd16_centering_check": {
+    "seed17": {
+      "odd16_mu_aligned_4096_l2": 0.3394948295306758,
+      "odd16_mu_aligned_r256_l2": 0.34171337585503286,
+      "odd16_mu_unsigned_4096_l2": 0.12923085983232788,
+      "max_abs_diff_aligned4096_vs_r256_mu": 0.010947136881863884,
+      "max_abs_diff_aligned4096_vs_unsigned_mu": 0.2363479932755581
+    },
+    "seed43": {
+      "odd16_mu_aligned_4096_l2": 0.4818241470322578,
+      "odd16_mu_aligned_r256_l2": 0.4786656407457211,
+      "odd16_mu_unsigned_4096_l2": 0.1380439958824894,
+      "max_abs_diff_aligned4096_vs_r256_mu": 0.01810786990029989,
+      "max_abs_diff_aligned4096_vs_unsigned_mu": 0.2589749262697296
+    },
+    "seed89": {
+      "odd16_mu_aligned_4096_l2": 0.5165613850975169,
+      "odd16_mu_aligned_r256_l2": 0.5148814546971798,
+      "odd16_mu_unsigned_4096_l2": 0.14919939349668332,
+      "max_abs_diff_aligned4096_vs_r256_mu": 0.011569506622907344,
+      "max_abs_diff_aligned4096_vs_unsigned_mu": 0.2063291451195255
+    }
+  },
+  "w1_pair_scoped_dimensions": {
+    "5_10": {
+      "W1_pair_scoped_W128": 47,
+      "W1_no_order_pair_scoped_W128": 35
+    },
+    "10_20": {
+      "W1_pair_scoped_W128": 58,
+      "W1_no_order_pair_scoped_W128": 46
+    },
+    "20_60": {
+      "W1_pair_scoped_W128": 45,
+      "W1_no_order_pair_scoped_W128": 33
+    },
+    "60_120": {
+      "W1_pair_scoped_W128": 45,
+      "W1_no_order_pair_scoped_W128": 33
+    }
+  },
+  "triplet_construction": {
+    "V0_original": {
+      "5_10": {
+        "n_pool_total": 87562,
+        "n_pool_p_first": 35570,
+        "n_pool_q_first": 51992,
+        "n_triplets_matched": 1200,
+        "n_unique_windows_used": 3600,
+        "strict_disjoint_3x_check": true,
+        "target_met_ge_1000": true,
+        "mean_l2_qp": 0.08330397424365243,
+        "mean_l2_qn": 0.10035646325204581,
+        "max_l2_qp": 0.14984410181133404,
+        "max_l2_qn": 0.14995246897270392,
+        "mean_abs_gap_diff_qp": 0.47833333333333333,
+        "mean_abs_gap_diff_qn": 1.3741666666666668,
+        "unmatched_query_reasons": {
+          "no_P_within_L2_015": 142,
+          "no_N_within_L2_015": 68
+        }
+      },
+      "10_20": {
+        "n_pool_total": 77386,
+        "n_pool_p_first": 39539,
+        "n_pool_q_first": 37847,
+        "n_triplets_matched": 1200,
+        "n_unique_windows_used": 3600,
+        "strict_disjoint_3x_check": true,
+        "target_met_ge_1000": true,
+        "mean_l2_qp": 0.09074563379073125,
+        "mean_l2_qn": 0.10315214923847348,
+        "max_l2_qp": 0.14994887443443092,
+        "max_l2_qn": 0.14992386870265886,
+        "mean_abs_gap_diff_qp": 0.6941666666666667,
+        "mean_abs_gap_diff_qn": 2.1025,
+        "unmatched_query_reasons": {
+          "no_P_within_L2_015": 150,
+          "no_N_within_L2_015": 193
+        }
+      },
+      "20_60": {
+        "n_pool_total": 51759,
+        "n_pool_p_first": 32011,
+        "n_pool_q_first": 19748,
+        "n_triplets_matched": 1200,
+        "n_unique_windows_used": 3600,
+        "strict_disjoint_3x_check": true,
+        "target_met_ge_1000": true,
+        "mean_l2_qp": 0.10561759360119888,
+        "mean_l2_qn": 0.11462677801592988,
+        "max_l2_qp": 0.14995525356751488,
+        "max_l2_qn": 0.14998888256252296,
+        "mean_abs_gap_diff_qp": 1.7683333333333333,
+        "mean_abs_gap_diff_qn": 3.8666666666666667,
+        "unmatched_query_reasons": {
+          "no_P_within_L2_015": 379,
+          "no_N_within_L2_015": 932
+        }
+      },
+      "60_120": {
+        "n_pool_total": 30183,
+        "n_pool_p_first": 17651,
+        "n_pool_q_first": 12532,
+        "n_triplets_matched": 1200,
+        "n_unique_windows_used": 3600,
+        "strict_disjoint_3x_check": true,
+        "target_met_ge_1000": true,
+        "mean_l2_qp": 0.11278603414625174,
+        "mean_l2_qn": 0.11654062798901706,
+        "max_l2_qp": 0.14999810813040007,
+        "max_l2_qn": 0.14999788622715435,
+        "mean_abs_gap_diff_qp": 2.3158333333333334,
+        "mean_abs_gap_diff_qn": 4.1875,
+        "unmatched_query_reasons": {
+          "no_P_within_L2_015": 594,
+          "no_N_within_L2_015": 1508
+        }
+      }
+    },
+    "V4_symmetric_one_shot": {
+      "seed_base": 20261215,
+      "calipers_frozen_one_shot": {
+        "l2_limit": 0.15,
+        "l2_diff_limit": 0.02,
+        "gap_diff_limit": 1,
+        "post_hoc_s0_tuning_performed": false
+      },
+      "min_pair_triplets": 1200,
+      "per_pair": {
+        "5_10": {
+          "n_pool_total": 87562,
+          "n_pool_p_first": 35570,
+          "n_pool_q_first": 51992,
+          "n_triplets_matched": 1200,
+          "n_q_p_first": 600,
+          "n_q_q_first": 600,
+          "exact_50_50_balance_overall": true,
+          "exact_50_50_balance_per_tf": true,
+          "per_tf_counts": {
+            "10m": {
+              "q_p_first": 110,
+              "q_q_first": 110
+            },
+            "120m": {
+              "q_p_first": 42,
+              "q_q_first": 42
+            },
+            "15m": {
+              "q_p_first": 109,
+              "q_q_first": 109
+            },
+            "1d": {
+              "q_p_first": 0,
+              "q_q_first": 0
+            },
+            "240m": {
+              "q_p_first": 12,
+              "q_q_first": 12
+            },
+            "30m": {
+              "q_p_first": 109,
+              "q_q_first": 109
+            },
+            "5m": {
+              "q_p_first": 109,
+              "q_q_first": 109
+            },
+            "60m": {
+              "q_p_first": 109,
+              "q_q_first": 109
+            }
+          },
+          "n_unique_windows_used": 3600,
+          "strict_disjoint_3x_check": true,
+          "target_met_ge_1000": true,
+          "above_hard_stop_600": true,
+          "mean_l2_qp": 0.12165030555733802,
+          "mean_l2_qn": 0.12159308640587554,
+          "max_l2_qp": 0.14995459857865617,
+          "max_l2_qn": 0.14997916138105963,
+          "mean_abs_l2_diff_qp_qn": 0.0027245282193884934,
+          "max_abs_l2_diff_qp_qn": 0.019933033362920544,
+          "mean_abs_gap_diff_qp": 0.6016666666666667,
+          "mean_abs_gap_diff_qn": 0.6583333333333333,
+          "max_abs_gap_diff_qp": 1,
+          "max_abs_gap_diff_qn": 1,
+          "unmatched_query_reasons": {
+            "no_N_within_L2_015": 2306,
+            "no_P_within_L2_015": 1200,
+            "no_PN_within_L2_diff_002": 91,
+            "no_N_within_gap_and_cross_sym": 19,
+            "no_P_within_gap_and_cross_sym": 2,
+            "rolled_back_unpaired_side_balance": 3
+          }
+        },
+        "10_20": {
+          "n_pool_total": 77386,
+          "n_pool_p_first": 39539,
+          "n_pool_q_first": 37847,
+          "n_triplets_matched": 1200,
+          "n_q_p_first": 600,
+          "n_q_q_first": 600,
+          "exact_50_50_balance_overall": true,
+          "exact_50_50_balance_per_tf": true,
+          "per_tf_counts": {
+            "10m": {
+              "q_p_first": 111,
+              "q_q_first": 111
+            },
+            "120m": {
+              "q_p_first": 40,
+              "q_q_first": 40
+            },
+            "15m": {
+              "q_p_first": 110,
+              "q_q_first": 110
+            },
+            "1d": {
+              "q_p_first": 0,
+              "q_q_first": 0
+            },
+            "240m": {
+              "q_p_first": 9,
+              "q_q_first": 9
+            },
+            "30m": {
+              "q_p_first": 110,
+              "q_q_first": 110
+            },
+            "5m": {
+              "q_p_first": 110,
+              "q_q_first": 110
+            },
+            "60m": {
+              "q_p_first": 110,
+              "q_q_first": 110
+            }
+          },
+          "n_unique_windows_used": 3600,
+          "strict_disjoint_3x_check": true,
+          "target_met_ge_1000": true,
+          "above_hard_stop_600": true,
+          "mean_l2_qp": 0.12231331390086456,
+          "mean_l2_qn": 0.1223968912618772,
+          "max_l2_qp": 0.14993166085399226,
+          "max_l2_qn": 0.14999636685692536,
+          "mean_abs_l2_diff_qp_qn": 0.003672833857945066,
+          "max_abs_l2_diff_qp_qn": 0.019975281893482064,
+          "mean_abs_gap_diff_qp": 0.6141666666666666,
+          "mean_abs_gap_diff_qn": 0.6391666666666667,
+          "max_abs_gap_diff_qp": 1,
+          "max_abs_gap_diff_qn": 1,
+          "unmatched_query_reasons": {
+            "no_N_within_L2_015": 1537,
+            "no_P_within_L2_015": 1361,
+            "no_PN_within_L2_diff_002": 130,
+            "rolled_back_unpaired_side_balance": 2
+          }
+        },
+        "20_60": {
+          "n_pool_total": 51759,
+          "n_pool_p_first": 32011,
+          "n_pool_q_first": 19748,
+          "n_triplets_matched": 1200,
+          "n_q_p_first": 600,
+          "n_q_q_first": 600,
+          "exact_50_50_balance_overall": true,
+          "exact_50_50_balance_per_tf": true,
+          "per_tf_counts": {
+            "10m": {
+              "q_p_first": 140,
+              "q_q_first": 140
+            },
+            "120m": {
+              "q_p_first": 7,
+              "q_q_first": 7
+            },
+            "15m": {
+              "q_p_first": 139,
+              "q_q_first": 139
+            },
+            "1d": {
+              "q_p_first": 0,
+              "q_q_first": 0
+            },
+            "240m": {
+              "q_p_first": 0,
+              "q_q_first": 0
+            },
+            "30m": {
+              "q_p_first": 139,
+              "q_q_first": 139
+            },
+            "5m": {
+              "q_p_first": 139,
+              "q_q_first": 139
+            },
+            "60m": {
+              "q_p_first": 36,
+              "q_q_first": 36
+            }
+          },
+          "n_unique_windows_used": 3600,
+          "strict_disjoint_3x_check": true,
+          "target_met_ge_1000": true,
+          "above_hard_stop_600": true,
+          "mean_l2_qp": 0.12540209118289344,
+          "mean_l2_qn": 0.12514259449552,
+          "max_l2_qp": 0.14998553273944035,
+          "max_l2_qn": 0.1499823801420574,
+          "mean_abs_l2_diff_qp_qn": 0.005306432200437192,
+          "max_abs_l2_diff_qp_qn": 0.01993456715511309,
+          "mean_abs_gap_diff_qp": 0.6275,
+          "mean_abs_gap_diff_qn": 0.6275,
+          "max_abs_gap_diff_qp": 1,
+          "max_abs_gap_diff_qn": 1,
+          "unmatched_query_reasons": {
+            "no_N_within_L2_015": 2065,
+            "no_P_within_L2_015": 3091,
+            "no_PN_within_L2_diff_002": 247,
+            "rolled_back_unpaired_side_balance": 3
+          }
+        },
+        "60_120": {
+          "n_pool_total": 30183,
+          "n_pool_p_first": 17651,
+          "n_pool_q_first": 12532,
+          "n_triplets_matched": 1200,
+          "n_q_p_first": 600,
+          "n_q_q_first": 600,
+          "exact_50_50_balance_overall": true,
+          "exact_50_50_balance_per_tf": true,
+          "per_tf_counts": {
+            "10m": {
+              "q_p_first": 197,
+              "q_q_first": 197
+            },
+            "120m": {
+              "q_p_first": 0,
+              "q_q_first": 0
+            },
+            "15m": {
+              "q_p_first": 157,
+              "q_q_first": 157
+            },
+            "1d": {
+              "q_p_first": 0,
+              "q_q_first": 0
+            },
+            "240m": {
+              "q_p_first": 0,
+              "q_q_first": 0
+            },
+            "30m": {
+              "q_p_first": 42,
+              "q_q_first": 42
+            },
+            "5m": {
+              "q_p_first": 197,
+              "q_q_first": 197
+            },
+            "60m": {
+              "q_p_first": 7,
+              "q_q_first": 7
+            }
+          },
+          "n_unique_windows_used": 3600,
+          "strict_disjoint_3x_check": true,
+          "target_met_ge_1000": true,
+          "above_hard_stop_600": true,
+          "mean_l2_qp": 0.12349189521494017,
+          "mean_l2_qn": 0.12337395656770116,
+          "max_l2_qp": 0.1499657238340206,
+          "max_l2_qn": 0.1499596212371978,
+          "mean_abs_l2_diff_qp_qn": 0.006670391623957952,
+          "max_abs_l2_diff_qp_qn": 0.01994516969834975,
+          "mean_abs_gap_diff_qp": 0.6241666666666666,
+          "mean_abs_gap_diff_qn": 0.6375,
+          "max_abs_gap_diff_qp": 1,
+          "max_abs_gap_diff_qn": 1,
+          "unmatched_query_reasons": {
+            "no_P_within_L2_015": 4796,
+            "no_N_within_L2_015": 3381,
+            "no_P_within_gap_and_cross_sym": 1,
+            "rolled_back_unpaired_side_balance": 4,
+            "no_PN_within_L2_diff_002": 377
+          }
+        }
+      }
+    }
+  },
+  "single_factor_ladder_V0_to_V5": {
+    "V0_224d_uncentered_orig_triplets": {
+      "win_rate": {
+        "macro_value": 0.5835416666666666,
+        "per_pair": {
+          "10_20": 0.5825,
+          "20_60": 0.6483333333333333,
+          "5_10": 0.5183333333333333,
+          "60_120": 0.585
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.5693115073165541,
+          "ci_high": 0.5973636199392285
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.5608174652777778,
+          "ci_high": 0.6068577170138888,
+          "analytic_se": 0.01213930346896645
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.5721128424353837,
+          "ci_high": 0.5962620135100147
+        },
+        "conservative_ci_low": 0.5608174652777778,
+        "conservative_ci_high": 0.6068577170138888
+      },
+      "delta_vs_S0": {
+        "macro_value": 0.04145833333333333,
+        "per_pair": {
+          "10_20": 0.030833333333333334,
+          "20_60": 0.09166666666666666,
+          "5_10": -0.0033333333333333335,
+          "60_120": 0.04666666666666667
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.02473729448347116,
+          "ci_high": 0.058532505352610356
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.011538559027777773,
+          "ci_high": 0.06994880208333332,
+          "analytic_se": 0.014826025586924424
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.029410893570275976,
+          "ci_high": 0.05526127426462749
+        },
+        "conservative_ci_low": 0.011538559027777773,
+        "conservative_ci_high": 0.06994880208333332
+      }
+    },
+    "V1a_224d_unsigned_centered_orig_triplets": {
+      "win_rate": {
+        "macro_value": 0.586875,
+        "per_pair": {
+          "10_20": 0.5858333333333333,
+          "20_60": 0.65,
+          "5_10": 0.5208333333333334,
+          "60_120": 0.5908333333333333
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.572352687684175,
+          "ci_high": 0.6009608108516643
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.5626612847222222,
+          "ci_high": 0.6096327256944445,
+          "analytic_se": 0.01205897341858169
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.5747618315498695,
+          "ci_high": 0.6005784970734338
+        },
+        "conservative_ci_low": 0.5626612847222222,
+        "conservative_ci_high": 0.6096327256944445
+      },
+      "delta_vs_S0": {
+        "macro_value": 0.04479166666666667,
+        "per_pair": {
+          "10_20": 0.034166666666666665,
+          "20_60": 0.09333333333333334,
+          "5_10": -0.0008333333333333334,
+          "60_120": 0.0525
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.02822056955828698,
+          "ci_high": 0.06116671801161975
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.016988880208333338,
+          "ci_high": 0.07467748263888889,
+          "analytic_se": 0.014634300857648053
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.03171268416364663,
+          "ci_high": 0.059709983542905395
+        },
+        "conservative_ci_low": 0.016988880208333338,
+        "conservative_ci_high": 0.07467748263888889
+      }
+    },
+    "V1b_224d_aligned_centered_orig_triplets": {
+      "win_rate": {
+        "macro_value": 0.5875,
+        "per_pair": {
+          "10_20": 0.5775,
+          "20_60": 0.68,
+          "5_10": 0.5233333333333333,
+          "60_120": 0.5691666666666667
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.5733379195666028,
+          "ci_high": 0.6025417354518979
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.5628529340277778,
+          "ci_high": 0.6112574652777778,
+          "analytic_se": 0.012439770258507288
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.5738257027459188,
+          "ci_high": 0.6038216529781943
+        },
+        "conservative_ci_low": 0.5628529340277778,
+        "conservative_ci_high": 0.6112574652777778
+      },
+      "delta_vs_S0": {
+        "macro_value": 0.04541666666666667,
+        "per_pair": {
+          "10_20": 0.025833333333333333,
+          "20_60": 0.12333333333333334,
+          "5_10": 0.0016666666666666668,
+          "60_120": 0.030833333333333334
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.02836974828713657,
+          "ci_high": 0.06277350406387787
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.015282413194444438,
+          "ci_high": 0.07252624131944442,
+          "analytic_se": 0.014441377102160965
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.03303158395415159,
+          "ci_high": 0.05871989125032182
+        },
+        "conservative_ci_low": 0.015282413194444438,
+        "conservative_ci_high": 0.07252624131944442
+      }
+    },
+    "V2_224d_aligned_std_orig_triplets": {
+      "win_rate": {
+        "macro_value": 0.585,
+        "per_pair": {
+          "10_20": 0.5716666666666667,
+          "20_60": 0.6816666666666666,
+          "5_10": 0.5158333333333334,
+          "60_120": 0.5708333333333333
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.5702730485204127,
+          "ci_high": 0.599729932450886
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.5600563975694444,
+          "ci_high": 0.6095947309027777,
+          "analytic_se": 0.012520632826782433
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.570626939213474,
+          "ci_high": 0.601610917131954
+        },
+        "conservative_ci_low": 0.5600563975694444,
+        "conservative_ci_high": 0.6095947309027777
+      },
+      "delta_vs_S0": {
+        "macro_value": 0.042916666666666665,
+        "per_pair": {
+          "10_20": 0.02,
+          "20_60": 0.125,
+          "5_10": -0.005833333333333334,
+          "60_120": 0.0325
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.026372834778917224,
+          "ci_high": 0.059604020708234895
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.015685468750000008,
+          "ci_high": 0.07140534722222222,
+          "analytic_se": 0.014377255249486026
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.030775348137853525,
+          "ci_high": 0.055947859837554036
+        },
+        "conservative_ci_low": 0.015685468750000008,
+        "conservative_ci_high": 0.07140534722222222
+      }
+    },
+    "V3_64d_pair_aligned_std_orig_triplets": {
+      "win_rate": {
+        "macro_value": 0.6329166666666666,
+        "per_pair": {
+          "10_20": 0.6141666666666666,
+          "20_60": 0.7,
+          "5_10": 0.5616666666666666,
+          "60_120": 0.6558333333333334
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.6193973921256566,
+          "ci_high": 0.6467311367180826
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.6094878559027777,
+          "ci_high": 0.6554082552083332,
+          "analytic_se": 0.011649219891999574
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.6181033390930336,
+          "ci_high": 0.6501423632442642
+        },
+        "conservative_ci_low": 0.6094878559027777,
+        "conservative_ci_high": 0.6554082552083332
+      },
+      "delta_vs_S0": {
+        "macro_value": 0.09083333333333334,
+        "per_pair": {
+          "10_20": 0.0625,
+          "20_60": 0.14333333333333334,
+          "5_10": 0.04,
+          "60_120": 0.1175
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.07291266650592396,
+          "ci_high": 0.10901750970586702
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.06145865451388888,
+          "ci_high": 0.121693671875,
+          "analytic_se": 0.015554561730986974
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.07568013083831773,
+          "ci_high": 0.10936055070926579
+        },
+        "conservative_ci_low": 0.06145865451388888,
+        "conservative_ci_high": 0.121693671875
+      }
+    },
+    "V4_224d_aligned_std_sym_triplets": {
+      "win_rate": {
+        "macro_value": 0.54375,
+        "per_pair": {
+          "10_20": 0.56,
+          "20_60": 0.5775,
+          "5_10": 0.525,
+          "60_120": 0.5125
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1113,
+          "ci_low": 0.5302674730005015,
+          "ci_high": 0.5574031214695973
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1169,
+          "ci_low": 0.5191549739583333,
+          "ci_high": 0.5673742447916666,
+          "analytic_se": 0.012502337107905954
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 44,
+          "ci_low": 0.5273056837329959,
+          "ci_high": 0.5604036040075637
+        },
+        "conservative_ci_low": 0.5191549739583333,
+        "conservative_ci_high": 0.5673742447916666
+      },
+      "delta_vs_S0": {
+        "macro_value": 0.026875,
+        "per_pair": {
+          "10_20": 0.05416666666666667,
+          "20_60": 0.034166666666666665,
+          "5_10": 0.014166666666666666,
+          "60_120": 0.005
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1113,
+          "ci_low": 0.010193793533597643,
+          "ci_high": 0.0428198052027314
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1169,
+          "ci_low": 0.0002874392361111129,
+          "ci_high": 0.05554495659722221,
+          "analytic_se": 0.01494372238790944
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 44,
+          "ci_low": 0.013691487828819845,
+          "ci_high": 0.042258750443732236
+        },
+        "conservative_ci_low": 0.0002874392361111129,
+        "conservative_ci_high": 0.05554495659722221
+      }
+    },
+    "V5_64d_pair_aligned_std_sym_triplets": {
+      "win_rate": {
+        "macro_value": 0.58375,
+        "per_pair": {
+          "10_20": 0.5825,
+          "20_60": 0.6066666666666667,
+          "5_10": 0.55,
+          "60_120": 0.5958333333333333
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1113,
+          "ci_low": 0.570784065655188,
+          "ci_high": 0.5974138595472234
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1169,
+          "ci_low": 0.5604182986111111,
+          "ci_high": 0.6061346267361111,
+          "analytic_se": 0.011848579791470608
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 44,
+          "ci_low": 0.5688955191393984,
+          "ci_high": 0.5985394128643421
+        },
+        "conservative_ci_low": 0.5604182986111111,
+        "conservative_ci_high": 0.6061346267361111
+      },
+      "delta_vs_S0": {
+        "macro_value": 0.066875,
+        "per_pair": {
+          "10_20": 0.07666666666666666,
+          "20_60": 0.06333333333333334,
+          "5_10": 0.03916666666666667,
+          "60_120": 0.08833333333333333
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1113,
+          "ci_low": 0.04811893545829821,
+          "ci_high": 0.085723252038509
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1169,
+          "ci_low": 0.03618391493055556,
+          "ci_high": 0.09848644965277778,
+          "analytic_se": 0.016111141743714894
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 44,
+          "ci_low": 0.05036886600736357,
+          "ci_high": 0.08357084910171582
+        },
+        "conservative_ci_low": 0.03618391493055556,
+        "conservative_ci_high": 0.09848644965277778
+      }
+    }
+  },
+  "cross_cohort_deltas": {
+    "V4_224d_minus_V2_224d": -0.04125000000000001,
+    "V5_64d_minus_V3_64d": -0.04916666666666658,
+    "S0_V4_minus_S0_V0": -0.025208333333333277
+  },
+  "V0_cohort_all_spaces": {
+    "spaces": {
+      "S0_terminal_83d_dir": {
+        "win_rate": {
+          "macro_value": 0.5420833333333333,
+          "per_pair": {
+            "10_20": 0.5516666666666666,
+            "20_60": 0.5566666666666666,
+            "5_10": 0.5216666666666666,
+            "60_120": 0.5383333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5276658811405561,
+            "ci_high": 0.5568213753690875
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5166298958333332,
+            "ci_high": 0.5673323090277776,
+            "analytic_se": 0.012576820747501183
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5283689645116141,
+            "ci_high": 0.5548453738457156
+          },
+          "conservative_ci_low": 0.5166298958333332,
+          "conservative_ci_high": 0.5673323090277776
+        }
+      },
+      "S1_V0_224d_uncentered": {
+        "win_rate": {
+          "macro_value": 0.5835416666666666,
+          "per_pair": {
+            "10_20": 0.5825,
+            "20_60": 0.6483333333333333,
+            "5_10": 0.5183333333333333,
+            "60_120": 0.585
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5693115073165541,
+            "ci_high": 0.5973636199392285
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5608174652777778,
+            "ci_high": 0.6068577170138888,
+            "analytic_se": 0.01213930346896645
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5721128424353837,
+            "ci_high": 0.5962620135100147
+          },
+          "conservative_ci_low": 0.5608174652777778,
+          "conservative_ci_high": 0.6068577170138888
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.04145833333333333,
+          "per_pair": {
+            "10_20": 0.030833333333333334,
+            "20_60": 0.09166666666666666,
+            "5_10": -0.0033333333333333335,
+            "60_120": 0.04666666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.02473729448347116,
+            "ci_high": 0.058532505352610356
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.011538559027777773,
+            "ci_high": 0.06994880208333332,
+            "analytic_se": 0.014826025586924424
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.029410893570275976,
+            "ci_high": 0.05526127426462749
+          },
+          "conservative_ci_low": 0.011538559027777773,
+          "conservative_ci_high": 0.06994880208333332
+        }
+      },
+      "S1_V1a_224d_unsigned_centered": {
+        "win_rate": {
+          "macro_value": 0.586875,
+          "per_pair": {
+            "10_20": 0.5858333333333333,
+            "20_60": 0.65,
+            "5_10": 0.5208333333333334,
+            "60_120": 0.5908333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.572352687684175,
+            "ci_high": 0.6009608108516643
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5626612847222222,
+            "ci_high": 0.6096327256944445,
+            "analytic_se": 0.01205897341858169
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5747618315498695,
+            "ci_high": 0.6005784970734338
+          },
+          "conservative_ci_low": 0.5626612847222222,
+          "conservative_ci_high": 0.6096327256944445
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.04479166666666667,
+          "per_pair": {
+            "10_20": 0.034166666666666665,
+            "20_60": 0.09333333333333334,
+            "5_10": -0.0008333333333333334,
+            "60_120": 0.0525
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.02822056955828698,
+            "ci_high": 0.06116671801161975
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.016988880208333338,
+            "ci_high": 0.07467748263888889,
+            "analytic_se": 0.014634300857648053
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.03171268416364663,
+            "ci_high": 0.059709983542905395
+          },
+          "conservative_ci_low": 0.016988880208333338,
+          "conservative_ci_high": 0.07467748263888889
+        }
+      },
+      "S1_V1b_224d_aligned_centered": {
+        "win_rate": {
+          "macro_value": 0.5875,
+          "per_pair": {
+            "10_20": 0.5775,
+            "20_60": 0.68,
+            "5_10": 0.5233333333333333,
+            "60_120": 0.5691666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5733379195666028,
+            "ci_high": 0.6025417354518979
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5628529340277778,
+            "ci_high": 0.6112574652777778,
+            "analytic_se": 0.012439770258507288
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5738257027459188,
+            "ci_high": 0.6038216529781943
+          },
+          "conservative_ci_low": 0.5628529340277778,
+          "conservative_ci_high": 0.6112574652777778
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.04541666666666667,
+          "per_pair": {
+            "10_20": 0.025833333333333333,
+            "20_60": 0.12333333333333334,
+            "5_10": 0.0016666666666666668,
+            "60_120": 0.030833333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.02836974828713657,
+            "ci_high": 0.06277350406387787
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.015282413194444438,
+            "ci_high": 0.07252624131944442,
+            "analytic_se": 0.014441377102160965
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.03303158395415159,
+            "ci_high": 0.05871989125032182
+          },
+          "conservative_ci_low": 0.015282413194444438,
+          "conservative_ci_high": 0.07252624131944442
+        }
+      },
+      "S1_V2_224d_aligned_std": {
+        "win_rate": {
+          "macro_value": 0.585,
+          "per_pair": {
+            "10_20": 0.5716666666666667,
+            "20_60": 0.6816666666666666,
+            "5_10": 0.5158333333333334,
+            "60_120": 0.5708333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5702730485204127,
+            "ci_high": 0.599729932450886
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5600563975694444,
+            "ci_high": 0.6095947309027777,
+            "analytic_se": 0.012520632826782433
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.570626939213474,
+            "ci_high": 0.601610917131954
+          },
+          "conservative_ci_low": 0.5600563975694444,
+          "conservative_ci_high": 0.6095947309027777
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.042916666666666665,
+          "per_pair": {
+            "10_20": 0.02,
+            "20_60": 0.125,
+            "5_10": -0.005833333333333334,
+            "60_120": 0.0325
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.026372834778917224,
+            "ci_high": 0.059604020708234895
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.015685468750000008,
+            "ci_high": 0.07140534722222222,
+            "analytic_se": 0.014377255249486026
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.030775348137853525,
+            "ci_high": 0.055947859837554036
+          },
+          "conservative_ci_low": 0.015685468750000008,
+          "conservative_ci_high": 0.07140534722222222
+        }
+      },
+      "S1_V3_64d_pair_aligned_std": {
+        "win_rate": {
+          "macro_value": 0.6329166666666666,
+          "per_pair": {
+            "10_20": 0.6141666666666666,
+            "20_60": 0.7,
+            "5_10": 0.5616666666666666,
+            "60_120": 0.6558333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.6193973921256566,
+            "ci_high": 0.6467311367180826
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.6094878559027777,
+            "ci_high": 0.6554082552083332,
+            "analytic_se": 0.011649219891999574
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.6181033390930336,
+            "ci_high": 0.6501423632442642
+          },
+          "conservative_ci_low": 0.6094878559027777,
+          "conservative_ci_high": 0.6554082552083332
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.09083333333333334,
+          "per_pair": {
+            "10_20": 0.0625,
+            "20_60": 0.14333333333333334,
+            "5_10": 0.04,
+            "60_120": 0.1175
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.07291266650592396,
+            "ci_high": 0.10901750970586702
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.06145865451388888,
+            "ci_high": 0.121693671875,
+            "analytic_se": 0.015554561730986974
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.07568013083831773,
+            "ci_high": 0.10936055070926579
+          },
+          "conservative_ci_low": 0.06145865451388888,
+          "conservative_ci_high": 0.121693671875
+        }
+      },
+      "S2_pretrained_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5329166666666666,
+          "per_pair": {
+            "10_20": 0.53,
+            "20_60": 0.5233333333333333,
+            "5_10": 0.5333333333333333,
+            "60_120": 0.545
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5185820650617508,
+            "ci_high": 0.547057849708613
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5093213020833333,
+            "ci_high": 0.5561528124999999,
+            "analytic_se": 0.012254169647747948
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.51792422693935,
+            "ci_high": 0.5470374001103829
+          },
+          "conservative_ci_low": 0.5093213020833333,
+          "conservative_ci_high": 0.5561528124999999
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.009166666666666667,
+          "per_pair": {
+            "10_20": -0.021666666666666667,
+            "20_60": -0.03333333333333333,
+            "5_10": 0.011666666666666667,
+            "60_120": 0.006666666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.02955861849358653,
+            "ci_high": 0.01213212802894332
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.044979010416666666,
+            "ci_high": 0.02448055555555551,
+            "analytic_se": 0.0179093931557971
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.029989748414424817,
+            "ci_high": 0.01135425851805328
+          },
+          "conservative_ci_low": -0.044979010416666666,
+          "conservative_ci_high": 0.02448055555555551
+        }
+      },
+      "S3_pretrained_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.541875,
+          "per_pair": {
+            "10_20": 0.5375,
+            "20_60": 0.5358333333333334,
+            "5_10": 0.5366666666666666,
+            "60_120": 0.5575
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5284697426581243,
+            "ci_high": 0.5561642704641337
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5166924913194445,
+            "ci_high": 0.5656410069444444,
+            "analytic_se": 0.01223916980191878
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5264293599482663,
+            "ci_high": 0.5576224843699462
+          },
+          "conservative_ci_low": 0.5166924913194445,
+          "conservative_ci_high": 0.5656410069444444
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.00020833333333333294,
+          "per_pair": {
+            "10_20": -0.014166666666666666,
+            "20_60": -0.020833333333333332,
+            "5_10": 0.015,
+            "60_120": 0.019166666666666665
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.01997695417342953,
+            "ci_high": 0.01973141414478653
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.033082265625,
+            "ci_high": 0.033436822916666616,
+            "analytic_se": 0.017379304616400873
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.022230621874039975,
+            "ci_high": 0.020729019054911514
+          },
+          "conservative_ci_low": -0.033082265625,
+          "conservative_ci_high": 0.033436822916666616
+        }
+      },
+      "S3_v1b_r256_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5416666666666667,
+          "per_pair": {
+            "10_20": 0.5358333333333334,
+            "20_60": 0.5358333333333334,
+            "5_10": 0.5366666666666666,
+            "60_120": 0.5583333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5272356226599019,
+            "ci_high": 0.5554445476901905
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5175339496527779,
+            "ci_high": 0.5651709201388889,
+            "analytic_se": 0.01222324165177239
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.525339492479514,
+            "ci_high": 0.5573746753741996
+          },
+          "conservative_ci_low": 0.5175339496527779,
+          "conservative_ci_high": 0.5651709201388889
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.00041666666666666675,
+          "per_pair": {
+            "10_20": -0.015833333333333335,
+            "20_60": -0.020833333333333332,
+            "5_10": 0.015,
+            "60_120": 0.02
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.01963344576146334,
+            "ci_high": 0.0203344512479684
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.03504092881944445,
+            "ci_high": 0.03174139756944445,
+            "analytic_se": 0.01735892142441184
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.022019552295222768,
+            "ci_high": 0.021441244894502134
+          },
+          "conservative_ci_low": -0.03504092881944445,
+          "conservative_ci_high": 0.03174139756944445
+        }
+      },
+      "S3_unsigned_mu_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5408333333333333,
+          "per_pair": {
+            "10_20": 0.5366666666666666,
+            "20_60": 0.535,
+            "5_10": 0.5333333333333333,
+            "60_120": 0.5583333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5268723772965369,
+            "ci_high": 0.5547661555434331
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5183216493055555,
+            "ci_high": 0.5643148263888889,
+            "analytic_se": 0.012255606636347475
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5250152516593907,
+            "ci_high": 0.5567795915818792
+          },
+          "conservative_ci_low": 0.5183216493055555,
+          "conservative_ci_high": 0.5643148263888889
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.0012500000000000002,
+          "per_pair": {
+            "10_20": -0.015,
+            "20_60": -0.021666666666666667,
+            "5_10": 0.011666666666666667,
+            "60_120": 0.02
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.0207168197661367,
+            "ci_high": 0.018002728923587577
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.03499647569444445,
+            "ci_high": 0.0318945833333333,
+            "analytic_se": 0.01736937740704852
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.021914759195528117,
+            "ci_high": 0.020009816183405544
+          },
+          "conservative_ci_low": -0.03499647569444445,
+          "conservative_ci_high": 0.0318945833333333
+        }
+      },
+      "S2_pretrained_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.52125,
+          "per_pair": {
+            "10_20": 0.5058333333333334,
+            "20_60": 0.5233333333333333,
+            "5_10": 0.5225,
+            "60_120": 0.5333333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5076967456433203,
+            "ci_high": 0.5344347297099237
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.4970083680555556,
+            "ci_high": 0.5457966753472222,
+            "analytic_se": 0.012209861345081561
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5071696684844872,
+            "ci_high": 0.5354392891038608
+          },
+          "conservative_ci_low": 0.4970083680555556,
+          "conservative_ci_high": 0.5457966753472222
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.020833333333333332,
+          "per_pair": {
+            "10_20": -0.04583333333333333,
+            "20_60": -0.03333333333333333,
+            "5_10": 0.0008333333333333334,
+            "60_120": -0.005
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.04012606749669482,
+            "ci_high": -0.0012589923964332736
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.05759513888888888,
+            "ci_high": 0.015069279513888877,
+            "analytic_se": 0.01746005707311633
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.03916358952699933,
+            "ci_high": -3.153358257092411e-05
+          },
+          "conservative_ci_low": -0.05759513888888888,
+          "conservative_ci_high": 0.015069279513888877
+        }
+      },
+      "S3_pretrained_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.5314583333333334,
+          "per_pair": {
+            "10_20": 0.5216666666666666,
+            "20_60": 0.5241666666666667,
+            "5_10": 0.5316666666666666,
+            "60_120": 0.5483333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5178103331825917,
+            "ci_high": 0.5453401408843342
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5072932204861111,
+            "ci_high": 0.5545577604166667,
+            "analytic_se": 0.012095091248408995
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5141611247920482,
+            "ci_high": 0.5495831470678114
+          },
+          "conservative_ci_low": 0.5072932204861111,
+          "conservative_ci_high": 0.5545577604166667
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.010624999999999999,
+          "per_pair": {
+            "10_20": -0.03,
+            "20_60": -0.0325,
+            "5_10": 0.01,
+            "60_120": 0.01
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.030737022799104438,
+            "ci_high": 0.009030814218194462
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.042935234374999985,
+            "ci_high": 0.02243507812499999,
+            "analytic_se": 0.017255626511999342
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.0281417888693779,
+            "ci_high": 0.007232342412218605
+          },
+          "conservative_ci_low": -0.042935234374999985,
+          "conservative_ci_high": 0.02243507812499999
+        }
+      },
+      "S3_v1b_r256_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.5327083333333333,
+          "per_pair": {
+            "10_20": 0.5233333333333333,
+            "20_60": 0.5241666666666667,
+            "5_10": 0.5333333333333333,
+            "60_120": 0.55
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.518766834282133,
+            "ci_high": 0.5460213700727566
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5086672222222222,
+            "ci_high": 0.5568310850694445,
+            "analytic_se": 0.012069612536638345
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5162871896160042,
+            "ci_high": 0.5499124253581474
+          },
+          "conservative_ci_low": 0.5086672222222222,
+          "conservative_ci_high": 0.5568310850694445
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.009375000000000001,
+          "per_pair": {
+            "10_20": -0.028333333333333332,
+            "20_60": -0.0325,
+            "5_10": 0.011666666666666667,
+            "60_120": 0.011666666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.02911336286831076,
+            "ci_high": 0.011423691521301512
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.043691718750000004,
+            "ci_high": 0.024053802083333322,
+            "analytic_se": 0.01727142591593434
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.027255375008291567,
+            "ci_high": 0.009356945014480169
+          },
+          "conservative_ci_low": -0.043691718750000004,
+          "conservative_ci_high": 0.024053802083333322
+        }
+      },
+      "S3_unsigned_mu_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.5314583333333334,
+          "per_pair": {
+            "10_20": 0.5216666666666666,
+            "20_60": 0.5266666666666666,
+            "5_10": 0.5308333333333334,
+            "60_120": 0.5466666666666666
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5182854784899017,
+            "ci_high": 0.5455313124965644
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5075424652777778,
+            "ci_high": 0.5553490190972222,
+            "analytic_se": 0.012085803871201777
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5145022472637437,
+            "ci_high": 0.5485288688826881
+          },
+          "conservative_ci_low": 0.5075424652777778,
+          "conservative_ci_high": 0.5553490190972222
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.010624999999999999,
+          "per_pair": {
+            "10_20": -0.03,
+            "20_60": -0.03,
+            "5_10": 0.009166666666666667,
+            "60_120": 0.008333333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.02930718852436712,
+            "ci_high": 0.009648144251860061
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.042701770833333354,
+            "ci_high": 0.02258053819444444,
+            "analytic_se": 0.01720538110969982
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.028792262701883186,
+            "ci_high": 0.007163553428179069
+          },
+          "conservative_ci_low": -0.042701770833333354,
+          "conservative_ci_high": 0.02258053819444444
+        }
+      },
+      "S2_pretrained_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5206250000000001,
+          "per_pair": {
+            "10_20": 0.51,
+            "20_60": 0.5333333333333333,
+            "5_10": 0.5066666666666667,
+            "60_120": 0.5325
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5055339102052012,
+            "ci_high": 0.5352618626188584
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.496879279513889,
+            "ci_high": 0.5447888541666668,
+            "analytic_se": 0.01251587603158722
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5012323268717777,
+            "ci_high": 0.540077281208459
+          },
+          "conservative_ci_low": 0.496879279513889,
+          "conservative_ci_high": 0.5447888541666668
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.021458333333333333,
+          "per_pair": {
+            "10_20": -0.041666666666666664,
+            "20_60": -0.023333333333333334,
+            "5_10": -0.015,
+            "60_120": -0.005833333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.04165210710779196,
+            "ci_high": -0.001012056627963869
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.055566467013888884,
+            "ci_high": 0.014299496527777787,
+            "analytic_se": 0.017346787182976272
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.04601064272041582,
+            "ci_high": 0.003205203238837555
+          },
+          "conservative_ci_low": -0.055566467013888884,
+          "conservative_ci_high": 0.014299496527777787
+        }
+      },
+      "S3_pretrained_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5320833333333334,
+          "per_pair": {
+            "10_20": 0.5183333333333333,
+            "20_60": 0.5483333333333333,
+            "5_10": 0.5158333333333334,
+            "60_120": 0.5458333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5166592881297736,
+            "ci_high": 0.5457459195682833
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5087657552083333,
+            "ci_high": 0.5573274479166668,
+            "analytic_se": 0.012471945925198383
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5171873395139863,
+            "ci_high": 0.5485350468809727
+          },
+          "conservative_ci_low": 0.5087657552083333,
+          "conservative_ci_high": 0.5573274479166668
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.01,
+          "per_pair": {
+            "10_20": -0.03333333333333333,
+            "20_60": -0.008333333333333333,
+            "5_10": -0.005833333333333334,
+            "60_120": 0.0075
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.029314367369632423,
+            "ci_high": 0.009421607151255423
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.04213338541666666,
+            "ci_high": 0.024571128472222203,
+            "analytic_se": 0.016971595452517026
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.0311787819953802,
+            "ci_high": 0.013507072438412393
+          },
+          "conservative_ci_low": -0.04213338541666666,
+          "conservative_ci_high": 0.024571128472222203
+        }
+      },
+      "S3_v1b_r256_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5318750000000001,
+          "per_pair": {
+            "10_20": 0.5183333333333333,
+            "20_60": 0.5483333333333333,
+            "5_10": 0.5166666666666667,
+            "60_120": 0.5441666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5171283667918006,
+            "ci_high": 0.5466723071358162
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5069329774305557,
+            "ci_high": 0.5561671788194446,
+            "analytic_se": 0.012479867909774857
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5168331402472539,
+            "ci_high": 0.5476214511976446
+          },
+          "conservative_ci_low": 0.5069329774305557,
+          "conservative_ci_high": 0.5561671788194446
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.010208333333333331,
+          "per_pair": {
+            "10_20": -0.03333333333333333,
+            "20_60": -0.008333333333333333,
+            "5_10": -0.005,
+            "60_120": 0.005833333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.02970991129242566,
+            "ci_high": 0.00862375143937387
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.04396095486111111,
+            "ci_high": 0.0228332204861111,
+            "analytic_se": 0.016978553391205194
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.030836272591283298,
+            "ci_high": 0.013224306321977
+          },
+          "conservative_ci_low": -0.04396095486111111,
+          "conservative_ci_high": 0.0228332204861111
+        }
+      },
+      "S3_unsigned_mu_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5339583333333333,
+          "per_pair": {
+            "10_20": 0.5216666666666666,
+            "20_60": 0.5475,
+            "5_10": 0.5208333333333334,
+            "60_120": 0.5458333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5202546534236199,
+            "ci_high": 0.5479721546529528
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5093765972222223,
+            "ci_high": 0.5573343489583333,
+            "analytic_se": 0.012498557146906397
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5191099636786316,
+            "ci_high": 0.5497173090153534
+          },
+          "conservative_ci_low": 0.5093765972222223,
+          "conservative_ci_high": 0.5573343489583333
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.008125,
+          "per_pair": {
+            "10_20": -0.03,
+            "20_60": -0.009166666666666667,
+            "5_10": -0.0008333333333333334,
+            "60_120": 0.0075
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.027713652787698544,
+            "ci_high": 0.010166696262101765
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.042507361111111114,
+            "ci_high": 0.02619493923611111,
+            "analytic_se": 0.01700561438617502
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.029692896201527316,
+            "ci_high": 0.013910645722609437
+          },
+          "conservative_ci_low": -0.042507361111111114,
+          "conservative_ci_high": 0.02619493923611111
+        }
+      },
+      "S2_init_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5083333333333333,
+          "per_pair": {
+            "10_20": 0.5041666666666667,
+            "20_60": 0.5108333333333334,
+            "5_10": 0.5141666666666667,
+            "60_120": 0.5041666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.4949810920719101,
+            "ci_high": 0.5219959430493216
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.4840974652777778,
+            "ci_high": 0.5330722916666667,
+            "analytic_se": 0.012625861821309717
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.4918645652906718,
+            "ci_high": 0.5256981206043876
+          },
+          "conservative_ci_low": 0.4840974652777778,
+          "conservative_ci_high": 0.5330722916666667
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.03375,
+          "per_pair": {
+            "10_20": -0.0475,
+            "20_60": -0.04583333333333333,
+            "5_10": -0.0075,
+            "60_120": -0.034166666666666665
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.05330504499489801,
+            "ci_high": -0.015221253746140456
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.06825215277777778,
+            "ci_high": 0.0007227604166666463,
+            "analytic_se": 0.017358602323940757
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.056089571082181364,
+            "ci_high": -0.01227277481160099
+          },
+          "conservative_ci_low": -0.06825215277777778,
+          "conservative_ci_high": 0.0007227604166666463
+        }
+      },
+      "S3_init_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5214583333333334,
+          "per_pair": {
+            "10_20": 0.5116666666666667,
+            "20_60": 0.5291666666666667,
+            "5_10": 0.5241666666666667,
+            "60_120": 0.5208333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5070325732265863,
+            "ci_high": 0.535733125943002
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.4975150173611111,
+            "ci_high": 0.5465432986111112,
+            "analytic_se": 0.012484867447342413
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5062608755342776,
+            "ci_high": 0.5381390192160977
+          },
+          "conservative_ci_low": 0.4975150173611111,
+          "conservative_ci_high": 0.5465432986111112
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.020625,
+          "per_pair": {
+            "10_20": -0.04,
+            "20_60": -0.0275,
+            "5_10": 0.0025,
+            "60_120": -0.0175
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.035836216916844896,
+            "ci_high": -0.005069881724652824
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.050156171875,
+            "ci_high": 0.008582421874999928,
+            "analytic_se": 0.01454980849889787
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.040384759518362914,
+            "ci_high": -0.001930825735609725
+          },
+          "conservative_ci_low": -0.050156171875,
+          "conservative_ci_high": 0.008582421874999928
+        }
+      },
+      "S2_init_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.505,
+          "per_pair": {
+            "10_20": 0.5208333333333334,
+            "20_60": 0.5191666666666667,
+            "5_10": 0.5,
+            "60_120": 0.48
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.4906760875610697,
+            "ci_high": 0.5200900937303031
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.4799941579861111,
+            "ci_high": 0.5298323871527778,
+            "analytic_se": 0.012521567225595527
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.4913471511392454,
+            "ci_high": 0.5180505351172436
+          },
+          "conservative_ci_low": 0.4799941579861111,
+          "conservative_ci_high": 0.5298323871527778
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.03708333333333333,
+          "per_pair": {
+            "10_20": -0.030833333333333334,
+            "20_60": -0.0375,
+            "5_10": -0.021666666666666667,
+            "60_120": -0.058333333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.056456646137703854,
+            "ci_high": -0.018038597379740184
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.06930995659722222,
+            "ci_high": -0.004568446180555559,
+            "analytic_se": 0.01663563879029098
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.05062987723444642,
+            "ci_high": -0.024465923535333806
+          },
+          "conservative_ci_low": -0.06930995659722222,
+          "conservative_ci_high": -0.004568446180555559
+        }
+      },
+      "S3_init_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.528125,
+          "per_pair": {
+            "10_20": 0.5208333333333334,
+            "20_60": 0.5158333333333334,
+            "5_10": 0.5558333333333333,
+            "60_120": 0.52
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5137714991321202,
+            "ci_high": 0.5414316170569488
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5044067274305555,
+            "ci_high": 0.5516833940972222,
+            "analytic_se": 0.012020678320980444
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5141466930218633,
+            "ci_high": 0.5418827319617394
+          },
+          "conservative_ci_low": 0.5044067274305555,
+          "conservative_ci_high": 0.5516833940972222
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.013958333333333335,
+          "per_pair": {
+            "10_20": -0.030833333333333334,
+            "20_60": -0.04083333333333333,
+            "5_10": 0.034166666666666665,
+            "60_120": -0.018333333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.030254547638378138,
+            "ci_high": 0.0026177152625540805
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.04226154513888889,
+            "ci_high": 0.014821753472222208,
+            "analytic_se": 0.014598441062571332
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.030995327233593196,
+            "ci_high": 0.0027607969928429054
+          },
+          "conservative_ci_low": -0.04226154513888889,
+          "conservative_ci_high": 0.014821753472222208
+        }
+      },
+      "S2_init_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.4989583333333334,
+          "per_pair": {
+            "10_20": 0.5066666666666667,
+            "20_60": 0.505,
+            "5_10": 0.5008333333333334,
+            "60_120": 0.48333333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.4847314540699991,
+            "ci_high": 0.5126426808675973
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.4733692708333334,
+            "ci_high": 0.5219833940972222,
+            "analytic_se": 0.012219884428606326
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.48322309203762326,
+            "ci_high": 0.5146207821419277
+          },
+          "conservative_ci_low": 0.4733692708333334,
+          "conservative_ci_high": 0.5219833940972222
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.043125,
+          "per_pair": {
+            "10_20": -0.045,
+            "20_60": -0.051666666666666666,
+            "5_10": -0.020833333333333332,
+            "60_120": -0.055
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.060787200021960655,
+            "ci_high": -0.02511489965590787
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.07460814236111112,
+            "ci_high": -0.01141747395833337,
+            "analytic_se": 0.016287388951873125
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.06462578654243586,
+            "ci_high": -0.021844781015617133
+          },
+          "conservative_ci_low": -0.07460814236111112,
+          "conservative_ci_high": -0.01141747395833337
+        }
+      },
+      "S3_init_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5177083333333333,
+          "per_pair": {
+            "10_20": 0.5191666666666667,
+            "20_60": 0.5083333333333333,
+            "5_10": 0.55,
+            "60_120": 0.49333333333333335
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5031550811060771,
+            "ci_high": 0.5317747939276722
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.49304013888888887,
+            "ci_high": 0.5410429253472222,
+            "analytic_se": 0.012327254137521294
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5040459771886041,
+            "ci_high": 0.5306256791376435
+          },
+          "conservative_ci_low": 0.49304013888888887,
+          "conservative_ci_high": 0.5410429253472222
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.024375,
+          "per_pair": {
+            "10_20": -0.0325,
+            "20_60": -0.04833333333333333,
+            "5_10": 0.028333333333333332,
+            "60_120": -0.045
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.040223940273058055,
+            "ci_high": -0.008443211459733386
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.052768168402777774,
+            "ci_high": 0.004243333333333323,
+            "analytic_se": 0.014684709329255783
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.04245538112412251,
+            "ci_high": -0.0058302394552507165
+          },
+          "conservative_ci_low": -0.052768168402777774,
+          "conservative_ci_high": 0.004243333333333323
+        }
+      },
+      "W1_full_W128": {
+        "win_rate": {
+          "macro_value": 0.5935416666666666,
+          "per_pair": {
+            "10_20": 0.5975,
+            "20_60": 0.6458333333333334,
+            "5_10": 0.5841666666666666,
+            "60_120": 0.5466666666666666
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5804747958318193,
+            "ci_high": 0.6068576058460928
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5693235503472222,
+            "ci_high": 0.6179213888888888,
+            "analytic_se": 0.012486351851784048
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.578482455102061,
+            "ci_high": 0.6118171703671469
+          },
+          "conservative_ci_low": 0.5693235503472222,
+          "conservative_ci_high": 0.6179213888888888
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.051458333333333335,
+          "per_pair": {
+            "10_20": 0.04583333333333333,
+            "20_60": 0.08916666666666667,
+            "5_10": 0.0625,
+            "60_120": 0.008333333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.03536326834849338,
+            "ci_high": 0.0687442898627584
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.02240440972222223,
+            "ci_high": 0.07997041666666665,
+            "analytic_se": 0.01458617242122872
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.03330297272431956,
+            "ci_high": 0.0694391598901812
+          },
+          "conservative_ci_low": 0.02240440972222223,
+          "conservative_ci_high": 0.07997041666666665
+        }
+      },
+      "W1_no_order_W128": {
+        "win_rate": {
+          "macro_value": 0.5606249999999999,
+          "per_pair": {
+            "10_20": 0.5433333333333333,
+            "20_60": 0.6241666666666666,
+            "5_10": 0.5225,
+            "60_120": 0.5525
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5465202128695498,
+            "ci_high": 0.5740131314936854
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5356383072916666,
+            "ci_high": 0.5866805729166665,
+            "analytic_se": 0.01261939741234059
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5465617260107133,
+            "ci_high": 0.5741431027726814
+          },
+          "conservative_ci_low": 0.5356383072916666,
+          "conservative_ci_high": 0.5866805729166665
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.018541666666666668,
+          "per_pair": {
+            "10_20": -0.008333333333333333,
+            "20_60": 0.0675,
+            "5_10": 0.0008333333333333334,
+            "60_120": 0.014166666666666666
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.0027822132856047026,
+            "ci_high": 0.034133804656566596
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.009503819444444441,
+            "ci_high": 0.04744525173611106,
+            "analytic_se": 0.01418821322057863
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.0005216006785240094,
+            "ci_high": 0.034570828182135215
+          },
+          "conservative_ci_low": -0.009503819444444441,
+          "conservative_ci_high": 0.04744525173611106
+        }
+      },
+      "W1_ablate_B_W128": {
+        "win_rate": {
+          "macro_value": 0.5716666666666667,
+          "per_pair": {
+            "10_20": 0.5608333333333333,
+            "20_60": 0.6225,
+            "5_10": 0.5425,
+            "60_120": 0.5608333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5578603609652096,
+            "ci_high": 0.5844806500480156
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5480553819444445,
+            "ci_high": 0.5958355034722222,
+            "analytic_se": 0.01242218653765326
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5567725709029097,
+            "ci_high": 0.5868997411967835
+          },
+          "conservative_ci_low": 0.5480553819444445,
+          "conservative_ci_high": 0.5958355034722222
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.02958333333333333,
+          "per_pair": {
+            "10_20": 0.009166666666666667,
+            "20_60": 0.06583333333333333,
+            "5_10": 0.020833333333333332,
+            "60_120": 0.0225
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.013340669444266302,
+            "ci_high": 0.04514613287585471
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.0026146874999999838,
+            "ci_high": 0.058491684027777775,
+            "analytic_se": 0.014276146726021064
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.011506694423793654,
+            "ci_high": 0.04734885687550046
+          },
+          "conservative_ci_low": 0.0026146874999999838,
+          "conservative_ci_high": 0.058491684027777775
+        }
+      },
+      "W1_block_B_only_W128": {
+        "win_rate": {
+          "macro_value": 0.666875,
+          "per_pair": {
+            "10_20": 0.705,
+            "20_60": 0.6725,
+            "5_10": 0.7416666666666667,
+            "60_120": 0.5483333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.6539535746603677,
+            "ci_high": 0.6798064981982407
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.6441739930555556,
+            "ci_high": 0.6906294184027778,
+            "analytic_se": 0.011591692633678097
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.6516011528687558,
+            "ci_high": 0.6827118696770393
+          },
+          "conservative_ci_low": 0.6441739930555556,
+          "conservative_ci_high": 0.6906294184027778
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.12479166666666666,
+          "per_pair": {
+            "10_20": 0.15333333333333332,
+            "20_60": 0.11583333333333333,
+            "5_10": 0.22,
+            "60_120": 0.01
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.10520329929160581,
+            "ci_high": 0.14322807351688738
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.09372088541666665,
+            "ci_high": 0.15757151041666662,
+            "analytic_se": 0.016910268575940073
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.10805397662504672,
+            "ci_high": 0.14391440369295605
+          },
+          "conservative_ci_low": 0.09372088541666665,
+          "conservative_ci_high": 0.15757151041666662
+        }
+      },
+      "W1_full_W64": {
+        "win_rate": {
+          "macro_value": 0.60125,
+          "per_pair": {
+            "10_20": 0.5908333333333333,
+            "20_60": 0.6783333333333333,
+            "5_10": 0.5808333333333333,
+            "60_120": 0.555
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5880097891057611,
+            "ci_high": 0.6140868966718962
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.577751189236111,
+            "ci_high": 0.6266384635416666,
+            "analytic_se": 0.012266263527012239
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.588291292805433,
+            "ci_high": 0.6161476087534854
+          },
+          "conservative_ci_low": 0.577751189236111,
+          "conservative_ci_high": 0.6266384635416666
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.059166666666666666,
+          "per_pair": {
+            "10_20": 0.03916666666666667,
+            "20_60": 0.12166666666666667,
+            "5_10": 0.059166666666666666,
+            "60_120": 0.016666666666666666
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.042159070719800074,
+            "ci_high": 0.0744097903142046
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.03115776909722222,
+            "ci_high": 0.08846473090277777,
+            "analytic_se": 0.014351492965079503
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.040987620267135136,
+            "ci_high": 0.07659928447971341
+          },
+          "conservative_ci_low": 0.03115776909722222,
+          "conservative_ci_high": 0.08846473090277777
+        }
+      },
+      "W1_full_W256": {
+        "win_rate": {
+          "macro_value": 0.5916666666666667,
+          "per_pair": {
+            "10_20": 0.5975,
+            "20_60": 0.6441666666666667,
+            "5_10": 0.5808333333333333,
+            "60_120": 0.5441666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5781268991260023,
+            "ci_high": 0.6047777841037586
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5677878559027778,
+            "ci_high": 0.6155416840277778,
+            "analytic_se": 0.012512402163907692
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5760265214447322,
+            "ci_high": 0.6079990454618743
+          },
+          "conservative_ci_low": 0.5677878559027778,
+          "conservative_ci_high": 0.6155416840277778
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.04958333333333333,
+          "per_pair": {
+            "10_20": 0.04583333333333333,
+            "20_60": 0.0875,
+            "5_10": 0.059166666666666666,
+            "60_120": 0.005833333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.03386014968492967,
+            "ci_high": 0.06578945706171341
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.02067725694444443,
+            "ci_high": 0.07869302083333331,
+            "analytic_se": 0.01450672062442028
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.031019899113897544,
+            "ci_high": 0.06780091146232681
+          },
+          "conservative_ci_low": 0.02067725694444443,
+          "conservative_ci_high": 0.07869302083333331
+        }
+      },
+      "W1_pair_scoped_W128": {
+        "win_rate": {
+          "macro_value": 0.6712500000000001,
+          "per_pair": {
+            "10_20": 0.6975,
+            "20_60": 0.6216666666666667,
+            "5_10": 0.7733333333333333,
+            "60_120": 0.5925
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.6573297773263327,
+            "ci_high": 0.684152760701988
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.6485669704861112,
+            "ci_high": 0.6956754340277779,
+            "analytic_se": 0.011829948852679456
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.6604444331035595,
+            "ci_high": 0.6813791104899536
+          },
+          "conservative_ci_low": 0.6485669704861112,
+          "conservative_ci_high": 0.6956754340277779
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.12916666666666668,
+          "per_pair": {
+            "10_20": 0.14583333333333334,
+            "20_60": 0.065,
+            "5_10": 0.25166666666666665,
+            "60_120": 0.05416666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.10972588103701868,
+            "ci_high": 0.14648056558051745
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.09543683159722224,
+            "ci_high": 0.1613109375,
+            "analytic_se": 0.01631917248868405
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.1127197765873995,
+            "ci_high": 0.14616661229229652
+          },
+          "conservative_ci_low": 0.09543683159722224,
+          "conservative_ci_high": 0.1613109375
+        }
+      },
+      "W1_no_order_pair_scoped_W128": {
+        "win_rate": {
+          "macro_value": 0.5810416666666667,
+          "per_pair": {
+            "10_20": 0.6125,
+            "20_60": 0.5625,
+            "5_10": 0.585,
+            "60_120": 0.5641666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.566988683292571,
+            "ci_high": 0.5955562005375185
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5566358767361111,
+            "ci_high": 0.6058405208333333,
+            "analytic_se": 0.011991250879547555
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5683838057197375,
+            "ci_high": 0.5926896950244026
+          },
+          "conservative_ci_low": 0.5566358767361111,
+          "conservative_ci_high": 0.6058405208333333
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.03895833333333333,
+          "per_pair": {
+            "10_20": 0.060833333333333336,
+            "20_60": 0.005833333333333334,
+            "5_10": 0.06333333333333334,
+            "60_120": 0.025833333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.019638264582480244,
+            "ci_high": 0.05816868182274336
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.0066888628472222275,
+            "ci_high": 0.06938784722222222,
+            "analytic_se": 0.015857661936916078
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.020338081226829566,
+            "ci_high": 0.05620364396837687
+          },
+          "conservative_ci_low": 0.0066888628472222275,
+          "conservative_ci_high": 0.06938784722222222
+        }
+      },
+      "S2_pretrained_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5249305555555556,
+          "per_pair": {
+            "10_20": 0.5152777777777777,
+            "20_60": 0.5266666666666666,
+            "5_10": 0.5208333333333334,
+            "60_120": 0.5369444444444444
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.513627874173531,
+            "ci_high": 0.5361525426244939
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5065859230324075,
+            "ci_high": 0.5447096556712964,
+            "analytic_se": 0.010052103550794984
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5136505510103585,
+            "ci_high": 0.5376805766858334
+          },
+          "conservative_ci_low": 0.5065859230324075,
+          "conservative_ci_high": 0.5447096556712964
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.0171527777777778,
+          "per_pair": {
+            "10_20": -0.036388888888888915,
+            "20_60": -0.030000000000000023,
+            "5_10": -0.0008333333333333555,
+            "60_120": -0.001388888888888909
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.034542536094711904,
+            "ci_high": 0.0014380866115493022
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.05014821180555557,
+            "ci_high": 0.013621889467592458,
+            "analytic_se": 0.016059813183892827
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.03432954279000816,
+            "ci_high": 0.002607463905324939
+          },
+          "conservative_ci_low": -0.05014821180555557,
+          "conservative_ci_high": 0.013621889467592458
+        }
+      },
+      "S3_pretrained_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5351388888888888,
+          "per_pair": {
+            "10_20": 0.5258333333333334,
+            "20_60": 0.5361111111111111,
+            "5_10": 0.5280555555555555,
+            "60_120": 0.5505555555555556
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5236237498202557,
+            "ci_high": 0.5470902126034229
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5152940277777778,
+            "ci_high": 0.5539308188657406,
+            "analytic_se": 0.010001486374894085
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5231969280185815,
+            "ci_high": 0.5482431941756558
+          },
+          "conservative_ci_low": 0.5152940277777778,
+          "conservative_ci_high": 0.5539308188657406
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.006944444444444467,
+          "per_pair": {
+            "10_20": -0.025833333333333357,
+            "20_60": -0.020555555555555573,
+            "5_10": 0.006388888888888863,
+            "60_120": 0.012222222222222204
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.026078179570267555,
+            "ci_high": 0.011124082505300524
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.03787739293981484,
+            "ci_high": 0.02320726273148146,
+            "analytic_se": 0.015666133023054616
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.02359718942004622,
+            "ci_high": 0.011407229247615894
+          },
+          "conservative_ci_low": -0.03787739293981484,
+          "conservative_ci_high": 0.02320726273148146
+        }
+      },
+      "S3_v1b_r256_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5354166666666667,
+          "per_pair": {
+            "10_20": 0.5258333333333334,
+            "20_60": 0.5361111111111111,
+            "5_10": 0.5288888888888889,
+            "60_120": 0.5508333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5238540718029027,
+            "ci_high": 0.5466374646537535
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5165725983796297,
+            "ci_high": 0.5552702690972222,
+            "analytic_se": 0.009987270746919859
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5238015904472851,
+            "ci_high": 0.548196495795611
+          },
+          "conservative_ci_low": 0.5165725983796297,
+          "conservative_ci_high": 0.5552702690972222
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.006666666666666686,
+          "per_pair": {
+            "10_20": -0.025833333333333354,
+            "20_60": -0.020555555555555573,
+            "5_10": 0.007222222222222197,
+            "60_120": 0.01249999999999998
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.02440870303750153,
+            "ci_high": 0.011173386616842081
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.03577866319444446,
+            "ci_high": 0.024026221064814796,
+            "analytic_se": 0.015666439991860865
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.023020474819928874,
+            "ci_high": 0.012711929084007732
+          },
+          "conservative_ci_low": -0.03577866319444446,
+          "conservative_ci_high": 0.024026221064814796
+        }
+      },
+      "S3_unsigned_mu_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5354166666666667,
+          "per_pair": {
+            "10_20": 0.5266666666666666,
+            "20_60": 0.5363888888888888,
+            "5_10": 0.5283333333333333,
+            "60_120": 0.5502777777777778
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5241086687617005,
+            "ci_high": 0.5467099077980729
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.516807505787037,
+            "ci_high": 0.5544911371527778,
+            "analytic_se": 0.010008145295861755
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.523987725546856,
+            "ci_high": 0.5489243437424911
+          },
+          "conservative_ci_low": 0.516807505787037,
+          "conservative_ci_high": 0.5544911371527778
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.006666666666666689,
+          "per_pair": {
+            "10_20": -0.025000000000000022,
+            "20_60": -0.0202777777777778,
+            "5_10": 0.006666666666666643,
+            "60_120": 0.011944444444444426
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.025347083800418745,
+            "ci_high": 0.011121367992235103
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.03718262442129631,
+            "ci_high": 0.02334530960648146,
+            "analytic_se": 0.015651621514361808
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.023224856189299755,
+            "ci_high": 0.012629686754894835
+          },
+          "conservative_ci_low": -0.03718262442129631,
+          "conservative_ci_high": 0.02334530960648146
+        }
+      },
+      "S2_init_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5040972222222222,
+          "per_pair": {
+            "10_20": 0.5105555555555555,
+            "20_60": 0.5116666666666667,
+            "5_10": 0.505,
+            "60_120": 0.4891666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.4947588604087005,
+            "ci_high": 0.5129212591607673
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.48823434027777773,
+            "ci_high": 0.5201323061342592,
+            "analytic_se": 0.008043375495509632
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.4950885329805813,
+            "ci_high": 0.5131653526354686
+          },
+          "conservative_ci_low": 0.48823434027777773,
+          "conservative_ci_high": 0.5201323061342592
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.03798611111111114,
+          "per_pair": {
+            "10_20": -0.04111111111111114,
+            "20_60": -0.04500000000000003,
+            "5_10": -0.016666666666666698,
+            "60_120": -0.04916666666666669
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.0528342009944735,
+            "ci_high": -0.02283133978225701
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.06509666956018521,
+            "ci_high": -0.010441171875000044,
+            "analytic_se": 0.01380705920404775
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.05299811009079798,
+            "ci_high": -0.023896402973167863
+          },
+          "conservative_ci_low": -0.06509666956018521,
+          "conservative_ci_high": -0.010441171875000044
+        }
+      },
+      "S3_init_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5224305555555555,
+          "per_pair": {
+            "10_20": 0.5172222222222221,
+            "20_60": 0.5177777777777777,
+            "5_10": 0.5433333333333333,
+            "60_120": 0.511388888888889
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": 0.5118856480164236,
+            "ci_high": 0.5327280364355022
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": 0.5039589033564814,
+            "ci_high": 0.5406576446759258,
+            "analytic_se": 0.009178662880789428
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": 0.5124590926284406,
+            "ci_high": 0.5328964324520875
+          },
+          "conservative_ci_low": 0.5039589033564814,
+          "conservative_ci_high": 0.5406576446759258
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.0196527777777778,
+          "per_pair": {
+            "10_20": -0.034444444444444465,
+            "20_60": -0.03888888888888891,
+            "5_10": 0.021666666666666643,
+            "60_120": -0.02694444444444447
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1101,
+            "ci_low": -0.03284628354102316,
+            "ci_high": -0.006814087470303272
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1159,
+            "ci_low": -0.04199921296296298,
+            "ci_high": 0.003423385416666647,
+            "analytic_se": 0.012122511245461357
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 43,
+            "ci_low": -0.0351415878258116,
+            "ci_high": -0.00489426440835518
+          },
+          "conservative_ci_low": -0.04199921296296298,
+          "conservative_ci_high": 0.003423385416666647
+        }
+      },
+      "S3_minus_S2_pretrained_M3_3seed_avg": {
+        "macro_value": 0.010208333333333335,
+        "per_pair": {
+          "10_20": 0.010555555555555558,
+          "20_60": 0.009444444444444445,
+          "5_10": 0.007222222222222224,
+          "60_120": 0.01361111111111111
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.004661201855347366,
+          "ci_high": 0.015938413954656956
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.00027252893518519146,
+          "ci_high": 0.02008865740740739,
+          "analytic_se": 0.004920493033689181
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.0033821030396039746,
+          "ci_high": 0.01762575909707925
+        },
+        "conservative_ci_low": 0.00027252893518519146,
+        "conservative_ci_high": 0.02008865740740739
+      }
+    },
+    "step_deltas": {
+      "V1a_minus_V0": {
+        "macro_value": 0.003333333333333333,
+        "per_pair": {
+          "10_20": 0.0033333333333333335,
+          "20_60": 0.0016666666666666668,
+          "5_10": 0.0025,
+          "60_120": 0.005833333333333334
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.0002332632210565646,
+          "ci_high": 0.006372276576992719
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": -0.001918246527777777,
+          "ci_high": 0.008858585069444437,
+          "analytic_se": 0.002723304264296159
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.0007403161929282205,
+          "ci_high": 0.005843864024180468
+        },
+        "conservative_ci_low": -0.001918246527777777,
+        "conservative_ci_high": 0.008858585069444437
+      },
+      "V1b_minus_V0": {
+        "macro_value": 0.003958333333333334,
+        "per_pair": {
+          "10_20": -0.005,
+          "20_60": 0.03166666666666667,
+          "5_10": 0.005,
+          "60_120": -0.015833333333333335
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": -0.00748697502719807,
+          "ci_high": 0.016038517586903292
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": -0.01677051215277777,
+          "ci_high": 0.023907352430555525,
+          "analytic_se": 0.010577411004839372
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": -0.006743013349967371,
+          "ci_high": 0.01370238033560129
+        },
+        "conservative_ci_low": -0.01677051215277777,
+        "conservative_ci_high": 0.023907352430555525
+      },
+      "V2_minus_V1b": {
+        "macro_value": -0.0024999999999999996,
+        "per_pair": {
+          "10_20": -0.005833333333333334,
+          "20_60": 0.0016666666666666668,
+          "5_10": -0.0075,
+          "60_120": 0.0016666666666666668
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": -0.0064825658583257395,
+          "ci_high": 0.0014884185976699054
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": -0.009067526041666668,
+          "ci_high": 0.0042796006944444435,
+          "analytic_se": 0.0035007717222330197
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": -0.00527761043598086,
+          "ci_high": 0.00017632027028197003
+        },
+        "conservative_ci_low": -0.009067526041666668,
+        "conservative_ci_high": 0.0042796006944444435
+      },
+      "V3_minus_V2": {
+        "macro_value": 0.04791666666666666,
+        "per_pair": {
+          "10_20": 0.0425,
+          "20_60": 0.018333333333333333,
+          "5_10": 0.04583333333333333,
+          "60_120": 0.085
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.0336686421468719,
+          "ci_high": 0.062093370549931276
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.023825251736111105,
+          "ci_high": 0.07236821180555553,
+          "analytic_se": 0.012478786546015775
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.032063065275559896,
+          "ci_high": 0.06399454242401292
+        },
+        "conservative_ci_low": 0.023825251736111105,
+        "conservative_ci_high": 0.07236821180555553
+      },
+      "V3_minus_V0": {
+        "macro_value": 0.049375,
+        "per_pair": {
+          "10_20": 0.03166666666666667,
+          "20_60": 0.051666666666666666,
+          "5_10": 0.043333333333333335,
+          "60_120": 0.07083333333333333
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1101,
+          "ci_low": 0.03399302048617961,
+          "ci_high": 0.0644052180207045
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1159,
+          "ci_low": 0.022941163194444437,
+          "ci_high": 0.07634721354166663,
+          "analytic_se": 0.013107537828436754
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 43,
+          "ci_low": 0.03379951836676556,
+          "ci_high": 0.06752983588542061
+        },
+        "conservative_ci_low": 0.022941163194444437,
+        "conservative_ci_high": 0.07634721354166663
+      }
+    }
+  },
+  "V4_cohort_all_spaces": {
+    "spaces": {
+      "S0_terminal_83d_dir": {
+        "win_rate": {
+          "macro_value": 0.516875,
+          "per_pair": {
+            "10_20": 0.5058333333333334,
+            "20_60": 0.5433333333333333,
+            "5_10": 0.5108333333333334,
+            "60_120": 0.5075
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5027011805914677,
+            "ci_high": 0.5306976586352928
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.49232496527777775,
+            "ci_high": 0.5411027777777777,
+            "analytic_se": 0.01264931206775765
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5045255813371735,
+            "ci_high": 0.5286490730535829
+          },
+          "conservative_ci_low": 0.49232496527777775,
+          "conservative_ci_high": 0.5411027777777777
+        }
+      },
+      "S1_V4_224d_uncentered_ref": {
+        "win_rate": {
+          "macro_value": 0.5460416666666668,
+          "per_pair": {
+            "10_20": 0.5483333333333333,
+            "20_60": 0.6066666666666667,
+            "5_10": 0.5166666666666667,
+            "60_120": 0.5125
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5323007701720925,
+            "ci_high": 0.5596166784172606
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.52223609375,
+            "ci_high": 0.5694353211805557,
+            "analytic_se": 0.012405934770111223
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5308847339577166,
+            "ci_high": 0.5606180330352238
+          },
+          "conservative_ci_low": 0.52223609375,
+          "conservative_ci_high": 0.5694353211805557
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.029166666666666667,
+          "per_pair": {
+            "10_20": 0.0425,
+            "20_60": 0.06333333333333334,
+            "5_10": 0.005833333333333334,
+            "60_120": 0.005
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.01273098198062321,
+            "ci_high": 0.04672289253123003
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.0007124826388888981,
+            "ci_high": 0.0580543489583333,
+            "analytic_se": 0.014971018940564155
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.012568843788174218,
+            "ci_high": 0.04657971055597468
+          },
+          "conservative_ci_low": -0.0007124826388888981,
+          "conservative_ci_high": 0.0580543489583333
+        }
+      },
+      "S1_V4_224d_aligned_centered_ref": {
+        "win_rate": {
+          "macro_value": 0.54125,
+          "per_pair": {
+            "10_20": 0.5566666666666666,
+            "20_60": 0.5716666666666667,
+            "5_10": 0.5308333333333334,
+            "60_120": 0.5058333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5279278390378437,
+            "ci_high": 0.554010029524281
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5180701302083334,
+            "ci_high": 0.5647411197916666,
+            "analytic_se": 0.012377328227973203
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.526143485364808,
+            "ci_high": 0.5574447976634559
+          },
+          "conservative_ci_low": 0.5180701302083334,
+          "conservative_ci_high": 0.5647411197916666
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.024375,
+          "per_pair": {
+            "10_20": 0.050833333333333335,
+            "20_60": 0.028333333333333332,
+            "5_10": 0.02,
+            "60_120": -0.0016666666666666668
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.0068543138689018766,
+            "ci_high": 0.04052796686666851
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.00498403645833334,
+            "ci_high": 0.05371358506944434,
+            "analytic_se": 0.0146636737788198
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.012438109639470831,
+            "ci_high": 0.03808811556656276
+          },
+          "conservative_ci_low": -0.00498403645833334,
+          "conservative_ci_high": 0.05371358506944434
+        }
+      },
+      "S1_V4_224d_aligned_std": {
+        "win_rate": {
+          "macro_value": 0.54375,
+          "per_pair": {
+            "10_20": 0.56,
+            "20_60": 0.5775,
+            "5_10": 0.525,
+            "60_120": 0.5125
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5302674730005015,
+            "ci_high": 0.5574031214695973
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5191549739583333,
+            "ci_high": 0.5673742447916666,
+            "analytic_se": 0.012502337107905954
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5273056837329959,
+            "ci_high": 0.5604036040075637
+          },
+          "conservative_ci_low": 0.5191549739583333,
+          "conservative_ci_high": 0.5673742447916666
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.026875,
+          "per_pair": {
+            "10_20": 0.05416666666666667,
+            "20_60": 0.034166666666666665,
+            "5_10": 0.014166666666666666,
+            "60_120": 0.005
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.010193793533597643,
+            "ci_high": 0.0428198052027314
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.0002874392361111129,
+            "ci_high": 0.05554495659722221,
+            "analytic_se": 0.01494372238790944
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.013691487828819845,
+            "ci_high": 0.042258750443732236
+          },
+          "conservative_ci_low": 0.0002874392361111129,
+          "conservative_ci_high": 0.05554495659722221
+        }
+      },
+      "S1_V5_64d_pair_aligned_std": {
+        "win_rate": {
+          "macro_value": 0.58375,
+          "per_pair": {
+            "10_20": 0.5825,
+            "20_60": 0.6066666666666667,
+            "5_10": 0.55,
+            "60_120": 0.5958333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.570784065655188,
+            "ci_high": 0.5974138595472234
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5604182986111111,
+            "ci_high": 0.6061346267361111,
+            "analytic_se": 0.011848579791470608
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5688955191393984,
+            "ci_high": 0.5985394128643421
+          },
+          "conservative_ci_low": 0.5604182986111111,
+          "conservative_ci_high": 0.6061346267361111
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.066875,
+          "per_pair": {
+            "10_20": 0.07666666666666666,
+            "20_60": 0.06333333333333334,
+            "5_10": 0.03916666666666667,
+            "60_120": 0.08833333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.04811893545829821,
+            "ci_high": 0.085723252038509
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.03618391493055556,
+            "ci_high": 0.09848644965277778,
+            "analytic_se": 0.016111141743714894
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.05036886600736357,
+            "ci_high": 0.08357084910171582
+          },
+          "conservative_ci_low": 0.03618391493055556,
+          "conservative_ci_high": 0.09848644965277778
+        }
+      },
+      "S2_pretrained_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5164583333333334,
+          "per_pair": {
+            "10_20": 0.5166666666666667,
+            "20_60": 0.5225,
+            "5_10": 0.51,
+            "60_120": 0.5166666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5019430990256128,
+            "ci_high": 0.5310755356650383
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.4940670486111111,
+            "ci_high": 0.5388126128472223,
+            "analytic_se": 0.012189639890584688
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5033516471102548,
+            "ci_high": 0.5293795480086361
+          },
+          "conservative_ci_low": 0.4940670486111111,
+          "conservative_ci_high": 0.5388126128472223
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.0004166666666666663,
+          "per_pair": {
+            "10_20": 0.010833333333333334,
+            "20_60": -0.020833333333333332,
+            "5_10": -0.0008333333333333334,
+            "60_120": 0.009166666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.0216380132588625,
+            "ci_high": 0.01954314946941562
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.03391223958333333,
+            "ci_high": 0.034150503472222205,
+            "analytic_se": 0.017333931719675285
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.019512562179051746,
+            "ci_high": 0.017618613092334673
+          },
+          "conservative_ci_low": -0.03391223958333333,
+          "conservative_ci_high": 0.034150503472222205
+        }
+      },
+      "S3_pretrained_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5220833333333333,
+          "per_pair": {
+            "10_20": 0.5258333333333334,
+            "20_60": 0.5125,
+            "5_10": 0.5158333333333334,
+            "60_120": 0.5341666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5071871531865177,
+            "ci_high": 0.5364665558796896
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.4986172743055556,
+            "ci_high": 0.5444128211805556,
+            "analytic_se": 0.012090783241296687
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5101405464569562,
+            "ci_high": 0.5342909836378213
+          },
+          "conservative_ci_low": 0.4986172743055556,
+          "conservative_ci_high": 0.5444128211805556
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.005208333333333334,
+          "per_pair": {
+            "10_20": 0.02,
+            "20_60": -0.030833333333333334,
+            "5_10": 0.005,
+            "60_120": 0.02666666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.015292948607460593,
+            "ci_high": 0.024239844966570997
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.027919782986111107,
+            "ci_high": 0.03784044270833331,
+            "analytic_se": 0.01716751830741857
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.012308267612088036,
+            "ci_high": 0.02204454687251625
+          },
+          "conservative_ci_low": -0.027919782986111107,
+          "conservative_ci_high": 0.03784044270833331
+        }
+      },
+      "S3_v1b_r256_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5225,
+          "per_pair": {
+            "10_20": 0.5241666666666667,
+            "20_60": 0.5116666666666667,
+            "5_10": 0.5158333333333334,
+            "60_120": 0.5383333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5080334048731617,
+            "ci_high": 0.5375708860779129
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.497580546875,
+            "ci_high": 0.5465163888888888,
+            "analytic_se": 0.01207382048663231
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5104217734860276,
+            "ci_high": 0.5344766739384608
+          },
+          "conservative_ci_low": 0.497580546875,
+          "conservative_ci_high": 0.5465163888888888
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.005625,
+          "per_pair": {
+            "10_20": 0.018333333333333333,
+            "20_60": -0.03166666666666667,
+            "5_10": 0.005,
+            "60_120": 0.030833333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.015070953142313704,
+            "ci_high": 0.02619177504927596
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.026536718749999997,
+            "ci_high": 0.03974006944444437,
+            "analytic_se": 0.01714173603993394
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.012357486217261321,
+            "ci_high": 0.024826886800223574
+          },
+          "conservative_ci_low": -0.026536718749999997,
+          "conservative_ci_high": 0.03974006944444437
+        }
+      },
+      "S3_unsigned_mu_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5208333333333334,
+          "per_pair": {
+            "10_20": 0.5258333333333334,
+            "20_60": 0.51,
+            "5_10": 0.5141666666666667,
+            "60_120": 0.5333333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5073043821031573,
+            "ci_high": 0.535478734337684
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.49514132812500006,
+            "ci_high": 0.5449558854166667,
+            "analytic_se": 0.012123796771050598
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.507863163340472,
+            "ci_high": 0.5327125221103621
+          },
+          "conservative_ci_low": 0.49514132812500006,
+          "conservative_ci_high": 0.5449558854166667
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.003958333333333334,
+          "per_pair": {
+            "10_20": 0.02,
+            "20_60": -0.03333333333333333,
+            "5_10": 0.0033333333333333335,
+            "60_120": 0.025833333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.0161397525674289,
+            "ci_high": 0.02498824366285285
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.031131328125000003,
+            "ci_high": 0.036421032986111115,
+            "analytic_se": 0.01713472648615674
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.014847545910262314,
+            "ci_high": 0.021434613431159873
+          },
+          "conservative_ci_low": -0.031131328125000003,
+          "conservative_ci_high": 0.036421032986111115
+        }
+      },
+      "S2_pretrained_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.50875,
+          "per_pair": {
+            "10_20": 0.5125,
+            "20_60": 0.5016666666666667,
+            "5_10": 0.5008333333333334,
+            "60_120": 0.52
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.4953412646859471,
+            "ci_high": 0.522414915258693
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.48318753472222226,
+            "ci_high": 0.5329839322916666,
+            "analytic_se": 0.012539501317991713
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.4974154636146493,
+            "ci_high": 0.5196764385444501
+          },
+          "conservative_ci_low": 0.48318753472222226,
+          "conservative_ci_high": 0.5329839322916666
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.008125,
+          "per_pair": {
+            "10_20": 0.006666666666666667,
+            "20_60": -0.041666666666666664,
+            "5_10": -0.01,
+            "60_120": 0.0125
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.029063250517193294,
+            "ci_high": 0.01208808359164812
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.04260437499999999,
+            "ci_high": 0.024790789930555467,
+            "analytic_se": 0.01779343572811641
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.028060292360628063,
+            "ci_high": 0.0099953737116935
+          },
+          "conservative_ci_low": -0.04260437499999999,
+          "conservative_ci_high": 0.024790789930555467
+        }
+      },
+      "S3_pretrained_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.515,
+          "per_pair": {
+            "10_20": 0.5258333333333334,
+            "20_60": 0.5016666666666667,
+            "5_10": 0.5041666666666667,
+            "60_120": 0.5283333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5007786712291262,
+            "ci_high": 0.5289004420472334
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.49102588541666664,
+            "ci_high": 0.5394590711805556,
+            "analytic_se": 0.012515668437622097
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.503870408992407,
+            "ci_high": 0.5260234952827764
+          },
+          "conservative_ci_low": 0.49102588541666664,
+          "conservative_ci_high": 0.5394590711805556
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.001875,
+          "per_pair": {
+            "10_20": 0.02,
+            "20_60": -0.041666666666666664,
+            "5_10": -0.006666666666666667,
+            "60_120": 0.020833333333333332
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.021031230279801832,
+            "ci_high": 0.01837065547668186
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.035900182291666666,
+            "ci_high": 0.032981423611111095,
+            "analytic_se": 0.017575498829888323
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.019730088296070373,
+            "ci_high": 0.015716178216892994
+          },
+          "conservative_ci_low": -0.035900182291666666,
+          "conservative_ci_high": 0.032981423611111095
+        }
+      },
+      "S3_v1b_r256_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.515625,
+          "per_pair": {
+            "10_20": 0.5275,
+            "20_60": 0.5025,
+            "5_10": 0.5041666666666667,
+            "60_120": 0.5283333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5011058948313512,
+            "ci_high": 0.5299882351746444
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.4908423524305556,
+            "ci_high": 0.539080486111111,
+            "analytic_se": 0.012496878916873665
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5043193956571828,
+            "ci_high": 0.5266913190509798
+          },
+          "conservative_ci_low": 0.4908423524305556,
+          "conservative_ci_high": 0.539080486111111
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.0012500000000000002,
+          "per_pair": {
+            "10_20": 0.021666666666666667,
+            "20_60": -0.04083333333333333,
+            "5_10": -0.006666666666666667,
+            "60_120": 0.020833333333333332
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.02077531786653044,
+            "ci_high": 0.018380077369294725
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.037023958333333336,
+            "ci_high": 0.033639774305555536,
+            "analytic_se": 0.017579490485372683
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.0206141083634457,
+            "ci_high": 0.017905554666714073
+          },
+          "conservative_ci_low": -0.037023958333333336,
+          "conservative_ci_high": 0.033639774305555536
+        }
+      },
+      "S3_unsigned_mu_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.5147916666666668,
+          "per_pair": {
+            "10_20": 0.5275,
+            "20_60": 0.5041666666666667,
+            "5_10": 0.5033333333333333,
+            "60_120": 0.5241666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5008500675634534,
+            "ci_high": 0.5292106866862539
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.49076191840277783,
+            "ci_high": 0.5403012500000001,
+            "analytic_se": 0.01250591357273337
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5041106386967079,
+            "ci_high": 0.5256130707902827
+          },
+          "conservative_ci_low": 0.49076191840277783,
+          "conservative_ci_high": 0.5403012500000001
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.0020833333333333337,
+          "per_pair": {
+            "10_20": 0.021666666666666667,
+            "20_60": -0.03916666666666667,
+            "5_10": -0.0075,
+            "60_120": 0.016666666666666666
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.022095539513154305,
+            "ci_high": 0.01720804676473531
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.03733877604166666,
+            "ci_high": 0.031344852430555535,
+            "analytic_se": 0.017494871923503515
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.021550855979777822,
+            "ci_high": 0.01659811142569184
+          },
+          "conservative_ci_low": -0.03733877604166666,
+          "conservative_ci_high": 0.031344852430555535
+        }
+      },
+      "S2_pretrained_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.526875,
+          "per_pair": {
+            "10_20": 0.5141666666666667,
+            "20_60": 0.5258333333333334,
+            "5_10": 0.54,
+            "60_120": 0.5275
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5120254042256763,
+            "ci_high": 0.541488687383323
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5025098437500001,
+            "ci_high": 0.5521509722222221,
+            "analytic_se": 0.012617038578173609
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5151338221089001,
+            "ci_high": 0.5376688962601296
+          },
+          "conservative_ci_low": 0.5025098437500001,
+          "conservative_ci_high": 0.5521509722222221
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.009999999999999998,
+          "per_pair": {
+            "10_20": 0.008333333333333333,
+            "20_60": -0.0175,
+            "5_10": 0.029166666666666667,
+            "60_120": 0.02
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.009848421004620096,
+            "ci_high": 0.03043052989289625
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.02488960069444444,
+            "ci_high": 0.04381756944444445,
+            "analytic_se": 0.017512845511479587
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.007779379427747471,
+            "ci_high": 0.026670280962951525
+          },
+          "conservative_ci_low": -0.02488960069444444,
+          "conservative_ci_high": 0.04381756944444445
+        }
+      },
+      "S3_pretrained_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5377083333333333,
+          "per_pair": {
+            "10_20": 0.5258333333333334,
+            "20_60": 0.5416666666666666,
+            "5_10": 0.5358333333333334,
+            "60_120": 0.5475
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5234992539577092,
+            "ci_high": 0.5520237076616898
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5128335069444444,
+            "ci_high": 0.5620316059027778,
+            "analytic_se": 0.012407225509836932
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5253140840576902,
+            "ci_high": 0.5491307394698423
+          },
+          "conservative_ci_low": 0.5128335069444444,
+          "conservative_ci_high": 0.5620316059027778
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.020833333333333336,
+          "per_pair": {
+            "10_20": 0.02,
+            "20_60": -0.0016666666666666668,
+            "5_10": 0.025,
+            "60_120": 0.04
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.0010382134761135547,
+            "ci_high": 0.03973433908355455
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.013378628472222216,
+            "ci_high": 0.0555632465277777,
+            "analytic_se": 0.017301831335824035
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.0029432172836350353,
+            "ci_high": 0.03823397729613469
+          },
+          "conservative_ci_low": -0.013378628472222216,
+          "conservative_ci_high": 0.0555632465277777
+        }
+      },
+      "S3_v1b_r256_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5375,
+          "per_pair": {
+            "10_20": 0.5241666666666667,
+            "20_60": 0.5408333333333334,
+            "5_10": 0.5375,
+            "60_120": 0.5475
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5227529978615405,
+            "ci_high": 0.551671352585865
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5140076128472222,
+            "ci_high": 0.5632341840277778,
+            "analytic_se": 0.012386389300909151
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.525209483473814,
+            "ci_high": 0.5495168778410059
+          },
+          "conservative_ci_low": 0.5140076128472222,
+          "conservative_ci_high": 0.5632341840277778
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.020625,
+          "per_pair": {
+            "10_20": 0.018333333333333333,
+            "20_60": -0.0025,
+            "5_10": 0.02666666666666667,
+            "60_120": 0.04
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.00013494329550508465,
+            "ci_high": 0.03975286190396713
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.011493090277777797,
+            "ci_high": 0.05449075520833333,
+            "analytic_se": 0.01726395657858311
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.002495829472044409,
+            "ci_high": 0.038459838785489565
+          },
+          "conservative_ci_low": -0.011493090277777797,
+          "conservative_ci_high": 0.05449075520833333
+        }
+      },
+      "S3_unsigned_mu_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5383333333333333,
+          "per_pair": {
+            "10_20": 0.5216666666666666,
+            "20_60": 0.5433333333333333,
+            "5_10": 0.5383333333333333,
+            "60_120": 0.55
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.52524710605218,
+            "ci_high": 0.5516483735501839
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.513966545138889,
+            "ci_high": 0.5621559027777778,
+            "analytic_se": 0.012378936809498819
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5256261974580057,
+            "ci_high": 0.5502345507242802
+          },
+          "conservative_ci_low": 0.513966545138889,
+          "conservative_ci_high": 0.5621559027777778
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.021458333333333336,
+          "per_pair": {
+            "10_20": 0.015833333333333335,
+            "20_60": 0.0,
+            "5_10": 0.0275,
+            "60_120": 0.0425
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.0021676606192867834,
+            "ci_high": 0.04063896113825466
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.011631276041666675,
+            "ci_high": 0.0556839236111111,
+            "analytic_se": 0.017242452718365824
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.003310563139239394,
+            "ci_high": 0.039876223101038125
+          },
+          "conservative_ci_low": -0.011631276041666675,
+          "conservative_ci_high": 0.0556839236111111
+        }
+      },
+      "S2_init_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.5122916666666667,
+          "per_pair": {
+            "10_20": 0.51,
+            "20_60": 0.5075,
+            "5_10": 0.49666666666666665,
+            "60_120": 0.535
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.4980720643972134,
+            "ci_high": 0.52635457427813
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.48688440972222224,
+            "ci_high": 0.5376766753472222,
+            "analytic_se": 0.012820963026158113
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.4962844998075316,
+            "ci_high": 0.5274561989474816
+          },
+          "conservative_ci_low": 0.48688440972222224,
+          "conservative_ci_high": 0.5376766753472222
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.004583333333333334,
+          "per_pair": {
+            "10_20": 0.004166666666666667,
+            "20_60": -0.035833333333333335,
+            "5_10": -0.014166666666666666,
+            "60_120": 0.0275
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.02341324807117774,
+            "ci_high": 0.015273666599731946
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.03761725694444444,
+            "ci_high": 0.02968061631944443,
+            "analytic_se": 0.017071202609608115
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.021501907335986246,
+            "ci_high": 0.01043971471149734
+          },
+          "conservative_ci_low": -0.03761725694444444,
+          "conservative_ci_high": 0.02968061631944443
+        }
+      },
+      "S3_init_M3_s17": {
+        "win_rate": {
+          "macro_value": 0.51625,
+          "per_pair": {
+            "10_20": 0.5208333333333334,
+            "20_60": 0.5233333333333333,
+            "5_10": 0.5041666666666667,
+            "60_120": 0.5166666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5019910908113263,
+            "ci_high": 0.5307618482225415
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.49160135416666667,
+            "ci_high": 0.5395618663194444,
+            "analytic_se": 0.012417997689095654
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.49935515202274966,
+            "ci_high": 0.5322468813064765
+          },
+          "conservative_ci_low": 0.49160135416666667,
+          "conservative_ci_high": 0.5395618663194444
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.0006250000000000006,
+          "per_pair": {
+            "10_20": 0.015,
+            "20_60": -0.02,
+            "5_10": -0.006666666666666667,
+            "60_120": 0.009166666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.016422133971977507,
+            "ci_high": 0.015412780167426596
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.027099409722222224,
+            "ci_high": 0.026147534722222192,
+            "analytic_se": 0.013810039735886046
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.015940305866902652,
+            "ci_high": 0.013673383727365792
+          },
+          "conservative_ci_low": -0.027099409722222224,
+          "conservative_ci_high": 0.026147534722222192
+        }
+      },
+      "S2_init_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.5054166666666667,
+          "per_pair": {
+            "10_20": 0.515,
+            "20_60": 0.5208333333333334,
+            "5_10": 0.485,
+            "60_120": 0.5008333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.4907776001542152,
+            "ci_high": 0.5208186542428062
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.48161766493055563,
+            "ci_high": 0.5305185329861112,
+            "analytic_se": 0.012801616458314737
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.48974909109035614,
+            "ci_high": 0.519964567520708
+          },
+          "conservative_ci_low": 0.48161766493055563,
+          "conservative_ci_high": 0.5305185329861112
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.011458333333333334,
+          "per_pair": {
+            "10_20": 0.009166666666666667,
+            "20_60": -0.0225,
+            "5_10": -0.025833333333333333,
+            "60_120": -0.006666666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.03005134193122108,
+            "ci_high": 0.007424859453068794
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.045809869791666666,
+            "ci_high": 0.022472847222222193,
+            "analytic_se": 0.0172232293717328
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.034438692592916494,
+            "ci_high": 0.011104958333585213
+          },
+          "conservative_ci_low": -0.045809869791666666,
+          "conservative_ci_high": 0.022472847222222193
+        }
+      },
+      "S3_init_M3_s43": {
+        "win_rate": {
+          "macro_value": 0.5060416666666667,
+          "per_pair": {
+            "10_20": 0.5175,
+            "20_60": 0.5,
+            "5_10": 0.49333333333333335,
+            "60_120": 0.5133333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.4914729840199561,
+            "ci_high": 0.520053319157836
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.4819223524305556,
+            "ci_high": 0.5321096875,
+            "analytic_se": 0.012352263080089788
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.49533147304990455,
+            "ci_high": 0.5180384466756487
+          },
+          "conservative_ci_low": 0.4819223524305556,
+          "conservative_ci_high": 0.5321096875
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.010833333333333334,
+          "per_pair": {
+            "10_20": 0.011666666666666667,
+            "20_60": -0.043333333333333335,
+            "5_10": -0.0175,
+            "60_120": 0.005833333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.027629699702291604,
+            "ci_high": 0.006142868761453162
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.039828680555555565,
+            "ci_high": 0.01719690972222222,
+            "analytic_se": 0.014679288043229991
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.024072231260730947,
+            "ci_high": 0.002374272051176445
+          },
+          "conservative_ci_low": -0.039828680555555565,
+          "conservative_ci_high": 0.01719690972222222
+        }
+      },
+      "S2_init_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5187499999999999,
+          "per_pair": {
+            "10_20": 0.52,
+            "20_60": 0.5191666666666667,
+            "5_10": 0.5141666666666667,
+            "60_120": 0.5216666666666666
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.504396767138025,
+            "ci_high": 0.5326882888050266
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.49254,
+            "ci_high": 0.5453431770833332,
+            "analytic_se": 0.012997704114914813
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5040091615168402,
+            "ci_high": 0.5324295971347682
+          },
+          "conservative_ci_low": 0.49254,
+          "conservative_ci_high": 0.5453431770833332
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.001875,
+          "per_pair": {
+            "10_20": 0.014166666666666666,
+            "20_60": -0.024166666666666666,
+            "5_10": 0.0033333333333333335,
+            "60_120": 0.014166666666666666
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.0164716364900021,
+            "ci_high": 0.02071933962762662
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.03161537326388889,
+            "ci_high": 0.035240503472222205,
+            "analytic_se": 0.01687795344703503
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.01647787796705838,
+            "ci_high": 0.017662192319684727
+          },
+          "conservative_ci_low": -0.03161537326388889,
+          "conservative_ci_high": 0.035240503472222205
+        }
+      },
+      "S3_init_M3_s89": {
+        "win_rate": {
+          "macro_value": 0.5143749999999999,
+          "per_pair": {
+            "10_20": 0.5183333333333333,
+            "20_60": 0.5091666666666667,
+            "5_10": 0.49916666666666665,
+            "60_120": 0.5308333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5003161858463633,
+            "ci_high": 0.5289200678880731
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.48875796006944433,
+            "ci_high": 0.5388031857638887,
+            "analytic_se": 0.012671840444229877
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.49870082335252214,
+            "ci_high": 0.5282787307835582
+          },
+          "conservative_ci_low": 0.48875796006944433,
+          "conservative_ci_high": 0.5388031857638887
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.0024999999999999996,
+          "per_pair": {
+            "10_20": 0.0125,
+            "20_60": -0.034166666666666665,
+            "5_10": -0.011666666666666667,
+            "60_120": 0.023333333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.019844432246508992,
+            "ci_high": 0.014051972274078192
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.03197650173611111,
+            "ci_high": 0.026737621527777772,
+            "analytic_se": 0.014572166593174547
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.01864392815003426,
+            "ci_high": 0.012401192492962652
+          },
+          "conservative_ci_low": -0.03197650173611111,
+          "conservative_ci_high": 0.026737621527777772
+        }
+      },
+      "W1_full_W128": {
+        "win_rate": {
+          "macro_value": 0.5739583333333333,
+          "per_pair": {
+            "10_20": 0.5725,
+            "20_60": 0.6241666666666666,
+            "5_10": 0.5741666666666667,
+            "60_120": 0.525
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5599212458094898,
+            "ci_high": 0.5891530168533502
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5480554340277778,
+            "ci_high": 0.5972807118055556,
+            "analytic_se": 0.012316820728923572
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5637326705425645,
+            "ci_high": 0.5870660796186566
+          },
+          "conservative_ci_low": 0.5480554340277778,
+          "conservative_ci_high": 0.5972807118055556
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.05708333333333333,
+          "per_pair": {
+            "10_20": 0.06666666666666667,
+            "20_60": 0.08083333333333333,
+            "5_10": 0.06333333333333334,
+            "60_120": 0.0175
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.039372413290812605,
+            "ci_high": 0.07385344525156877
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.02925194444444445,
+            "ci_high": 0.0847825694444444,
+            "analytic_se": 0.014213384124366105
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.042998099743008465,
+            "ci_high": 0.07396602242861286
+          },
+          "conservative_ci_low": 0.02925194444444445,
+          "conservative_ci_high": 0.0847825694444444
+        }
+      },
+      "W1_no_order_W128": {
+        "win_rate": {
+          "macro_value": 0.5402083333333333,
+          "per_pair": {
+            "10_20": 0.5416666666666666,
+            "20_60": 0.5941666666666666,
+            "5_10": 0.525,
+            "60_120": 0.5
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5261364146854766,
+            "ci_high": 0.5546904963706234
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5152516666666667,
+            "ci_high": 0.5651363888888888,
+            "analytic_se": 0.012517065947070893
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5294976226777259,
+            "ci_high": 0.5514098679251234
+          },
+          "conservative_ci_low": 0.5152516666666667,
+          "conservative_ci_high": 0.5651363888888888
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.02333333333333333,
+          "per_pair": {
+            "10_20": 0.035833333333333335,
+            "20_60": 0.050833333333333335,
+            "5_10": 0.014166666666666666,
+            "60_120": -0.0075
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.006316620355227864,
+            "ci_high": 0.03906959019466351
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.005319522569444457,
+            "ci_high": 0.05185843749999999,
+            "analytic_se": 0.014282011857245114
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.008029172127636224,
+            "ci_high": 0.040078584485916224
+          },
+          "conservative_ci_low": -0.005319522569444457,
+          "conservative_ci_high": 0.05185843749999999
+        }
+      },
+      "W1_ablate_B_W128": {
+        "win_rate": {
+          "macro_value": 0.55,
+          "per_pair": {
+            "10_20": 0.5525,
+            "20_60": 0.5966666666666667,
+            "5_10": 0.55,
+            "60_120": 0.5008333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5359145614301708,
+            "ci_high": 0.5652626229039502
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5257843315972223,
+            "ci_high": 0.5737196788194445,
+            "analytic_se": 0.012539806039500561
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5392033120111368,
+            "ci_high": 0.5623318808660839
+          },
+          "conservative_ci_low": 0.5257843315972223,
+          "conservative_ci_high": 0.5737196788194445
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.033125,
+          "per_pair": {
+            "10_20": 0.04666666666666667,
+            "20_60": 0.05333333333333334,
+            "5_10": 0.03916666666666667,
+            "60_120": -0.006666666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.01594245872768334,
+            "ci_high": 0.04945691907754245
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.005925677083333337,
+            "ci_high": 0.06157315104166666,
+            "analytic_se": 0.014202523572572422
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.01899313812956789,
+            "ci_high": 0.05052645664560043
+          },
+          "conservative_ci_low": 0.005925677083333337,
+          "conservative_ci_high": 0.06157315104166666
+        }
+      },
+      "W1_block_B_only_W128": {
+        "win_rate": {
+          "macro_value": 0.6233333333333333,
+          "per_pair": {
+            "10_20": 0.6375,
+            "20_60": 0.6183333333333333,
+            "5_10": 0.6716666666666666,
+            "60_120": 0.5658333333333333
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.6097806455449583,
+            "ci_high": 0.6364068663543051
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.600912361111111,
+            "ci_high": 0.6480278298611111,
+            "analytic_se": 0.012305693052435998
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.6072808508380608,
+            "ci_high": 0.6400114312962429
+          },
+          "conservative_ci_low": 0.600912361111111,
+          "conservative_ci_high": 0.6480278298611111
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.10645833333333334,
+          "per_pair": {
+            "10_20": 0.13166666666666665,
+            "20_60": 0.075,
+            "5_10": 0.16083333333333333,
+            "60_120": 0.058333333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.08670443077058904,
+            "ci_high": 0.12591355494315906
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.07152354166666665,
+            "ci_high": 0.14208416666666665,
+            "analytic_se": 0.01764481198397551
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.08857484048004047,
+            "ci_high": 0.12773202882088547
+          },
+          "conservative_ci_low": 0.07152354166666665,
+          "conservative_ci_high": 0.14208416666666665
+        }
+      },
+      "W1_full_W64": {
+        "win_rate": {
+          "macro_value": 0.5754166666666667,
+          "per_pair": {
+            "10_20": 0.58,
+            "20_60": 0.6325,
+            "5_10": 0.5741666666666667,
+            "60_120": 0.515
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5614282394844907,
+            "ci_high": 0.5898062094663264
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5525444010416667,
+            "ci_high": 0.5996383246527779,
+            "analytic_se": 0.012201578851759081
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5651369734162,
+            "ci_high": 0.5896810421181384
+          },
+          "conservative_ci_low": 0.5525444010416667,
+          "conservative_ci_high": 0.5996383246527779
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.05854166666666667,
+          "per_pair": {
+            "10_20": 0.07416666666666667,
+            "20_60": 0.08916666666666667,
+            "5_10": 0.06333333333333334,
+            "60_120": 0.0075
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.042875972874224365,
+            "ci_high": 0.07471654380019861
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.03105641493055554,
+            "ci_high": 0.08524330729166661,
+            "analytic_se": 0.014185347264972904
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.04344586830064639,
+            "ci_high": 0.07632441651401561
+          },
+          "conservative_ci_low": 0.03105641493055554,
+          "conservative_ci_high": 0.08524330729166661
+        }
+      },
+      "W1_full_W256": {
+        "win_rate": {
+          "macro_value": 0.5779166666666666,
+          "per_pair": {
+            "10_20": 0.5808333333333333,
+            "20_60": 0.6266666666666667,
+            "5_10": 0.5791666666666667,
+            "60_120": 0.525
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5637941253936837,
+            "ci_high": 0.5925961839443324
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5530581423611111,
+            "ci_high": 0.6012344270833333,
+            "analytic_se": 0.012374560301590386
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.568323042918912,
+            "ci_high": 0.590056045415099
+          },
+          "conservative_ci_low": 0.5530581423611111,
+          "conservative_ci_high": 0.6012344270833333
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.06104166666666666,
+          "per_pair": {
+            "10_20": 0.075,
+            "20_60": 0.08333333333333333,
+            "5_10": 0.06833333333333333,
+            "60_120": 0.0175
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.04514965227690502,
+            "ci_high": 0.07775038420134715
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.034156501736111115,
+            "ci_high": 0.08804924479166666,
+            "analytic_se": 0.014299340250755183
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.046280718192996784,
+            "ci_high": 0.0786305631424064
+          },
+          "conservative_ci_low": 0.034156501736111115,
+          "conservative_ci_high": 0.08804924479166666
+        }
+      },
+      "W1_pair_scoped_W128": {
+        "win_rate": {
+          "macro_value": 0.6620833333333334,
+          "per_pair": {
+            "10_20": 0.6825,
+            "20_60": 0.6258333333333334,
+            "5_10": 0.7483333333333333,
+            "60_120": 0.5916666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.6475825710930481,
+            "ci_high": 0.675598679094342
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.6389955295138889,
+            "ci_high": 0.6851106857638889,
+            "analytic_se": 0.0116991037297387
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.6478456028711673,
+            "ci_high": 0.6764462018257811
+          },
+          "conservative_ci_low": 0.6389955295138889,
+          "conservative_ci_high": 0.6851106857638889
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.14520833333333333,
+          "per_pair": {
+            "10_20": 0.17666666666666667,
+            "20_60": 0.0825,
+            "5_10": 0.2375,
+            "60_120": 0.08416666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.12716074110942685,
+            "ci_high": 0.16210629306611687
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.112831015625,
+            "ci_high": 0.17650263020833332,
+            "analytic_se": 0.01593549292539362
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.12932424396680145,
+            "ci_high": 0.1632659508056822
+          },
+          "conservative_ci_low": 0.112831015625,
+          "conservative_ci_high": 0.17650263020833332
+        }
+      },
+      "W1_no_order_pair_scoped_W128": {
+        "win_rate": {
+          "macro_value": 0.5606249999999999,
+          "per_pair": {
+            "10_20": 0.56,
+            "20_60": 0.56,
+            "5_10": 0.57,
+            "60_120": 0.5525
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5468698501098519,
+            "ci_high": 0.5749080857843328
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5360769531249999,
+            "ci_high": 0.584476484375,
+            "analytic_se": 0.012141436096529568
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5475692742732653,
+            "ci_high": 0.5745176800701889
+          },
+          "conservative_ci_low": 0.5360769531249999,
+          "conservative_ci_high": 0.584476484375
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.04375,
+          "per_pair": {
+            "10_20": 0.05416666666666667,
+            "20_60": 0.016666666666666666,
+            "5_10": 0.059166666666666666,
+            "60_120": 0.045
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.025437876789643328,
+            "ci_high": 0.06318020662352414
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.011172100694444447,
+            "ci_high": 0.07569096354166666,
+            "analytic_se": 0.016713139698099535
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.02725621193749932,
+            "ci_high": 0.061138750703230736
+          },
+          "conservative_ci_low": 0.011172100694444447,
+          "conservative_ci_high": 0.07569096354166666
+        }
+      },
+      "S2_pretrained_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5173611111111112,
+          "per_pair": {
+            "10_20": 0.5144444444444445,
+            "20_60": 0.5166666666666667,
+            "5_10": 0.5169444444444444,
+            "60_120": 0.5213888888888889
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5054759385908187,
+            "ci_high": 0.5293517180380237
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.4968361313657408,
+            "ci_high": 0.5373004774305555,
+            "analytic_se": 0.010131639865806646
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5079074893445298,
+            "ci_high": 0.5259538200096531
+          },
+          "conservative_ci_low": 0.4968361313657408,
+          "conservative_ci_high": 0.5373004774305555
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.0004861111111110882,
+          "per_pair": {
+            "10_20": 0.008611111111111085,
+            "20_60": -0.026666666666666686,
+            "5_10": 0.006111111111111092,
+            "60_120": 0.013888888888888864
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.018466133756263773,
+            "ci_high": 0.01839709943004497
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.030626629050925933,
+            "ci_high": 0.03214993055555551,
+            "analytic_se": 0.015986511026945625
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.015200601355359942,
+            "ci_high": 0.017467795744660126
+          },
+          "conservative_ci_low": -0.030626629050925933,
+          "conservative_ci_high": 0.03214993055555551
+        }
+      },
+      "S3_pretrained_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5249305555555556,
+          "per_pair": {
+            "10_20": 0.5258333333333334,
+            "20_60": 0.5186111111111111,
+            "5_10": 0.518611111111111,
+            "60_120": 0.5366666666666666
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5136685371013933,
+            "ci_high": 0.5369298682815798
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5069481799768518,
+            "ci_high": 0.5443487094907408,
+            "analytic_se": 0.00999641832331619
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5153546382944839,
+            "ci_high": 0.5333778893602851
+          },
+          "conservative_ci_low": 0.5069481799768518,
+          "conservative_ci_high": 0.5443487094907408
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.008055555555555531,
+          "per_pair": {
+            "10_20": 0.01999999999999997,
+            "20_60": -0.024722222222222243,
+            "5_10": 0.007777777777777756,
+            "60_120": 0.029166666666666643
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.009572862632311847,
+            "ci_high": 0.02582188352310903
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.02261681423611114,
+            "ci_high": 0.03961882812499998,
+            "analytic_se": 0.01576908482582292
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.009243581514287667,
+            "ci_high": 0.025248108307557613
+          },
+          "conservative_ci_low": -0.02261681423611114,
+          "conservative_ci_high": 0.03961882812499998
+        }
+      },
+      "S3_v1b_r256_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5252083333333333,
+          "per_pair": {
+            "10_20": 0.5252777777777777,
+            "20_60": 0.5183333333333333,
+            "5_10": 0.5191666666666667,
+            "60_120": 0.5380555555555555
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5137212126624481,
+            "ci_high": 0.5369448718132691
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5067942418981481,
+            "ci_high": 0.5458705700231481,
+            "analytic_se": 0.009980629268667544
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5159688294387258,
+            "ci_high": 0.5337478975938992
+          },
+          "conservative_ci_low": 0.5067942418981481,
+          "conservative_ci_high": 0.5458705700231481
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.008333333333333314,
+          "per_pair": {
+            "10_20": 0.019444444444444424,
+            "20_60": -0.02500000000000002,
+            "5_10": 0.008333333333333312,
+            "60_120": 0.030555555555555537
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.010606897709094964,
+            "ci_high": 0.027246239305811455
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.023236776620370388,
+            "ci_high": 0.0396333622685185,
+            "analytic_se": 0.01575213123158187
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.008493719991066875,
+            "ci_high": 0.02407347743371241
+          },
+          "conservative_ci_low": -0.023236776620370388,
+          "conservative_ci_high": 0.0396333622685185
+        }
+      },
+      "S3_unsigned_mu_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5246527777777779,
+          "per_pair": {
+            "10_20": 0.525,
+            "20_60": 0.5191666666666667,
+            "5_10": 0.5186111111111111,
+            "60_120": 0.5358333333333334
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.51242971992358,
+            "ci_high": 0.5370521899678924
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.5047840133101852,
+            "ci_high": 0.5447734259259259,
+            "analytic_se": 0.009976032832321992
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5153767197207517,
+            "ci_high": 0.5334283128699409
+          },
+          "conservative_ci_low": 0.5047840133101852,
+          "conservative_ci_high": 0.5447734259259259
+        },
+        "delta_vs_S0": {
+          "macro_value": 0.007777777777777758,
+          "per_pair": {
+            "10_20": 0.019166666666666644,
+            "20_60": -0.02416666666666668,
+            "5_10": 0.007777777777777755,
+            "60_120": 0.02833333333333331
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.011934308340207768,
+            "ci_high": 0.02638116233503354
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.021004701967592614,
+            "ci_high": 0.037377916666666657,
+            "analytic_se": 0.015694084505177893
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.008226729848658902,
+            "ci_high": 0.024656994565345983
+          },
+          "conservative_ci_low": -0.021004701967592614,
+          "conservative_ci_high": 0.037377916666666657
+        }
+      },
+      "S2_init_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5121527777777778,
+          "per_pair": {
+            "10_20": 0.515,
+            "20_60": 0.5158333333333334,
+            "5_10": 0.49861111111111106,
+            "60_120": 0.5191666666666667
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.502377158194878,
+            "ci_high": 0.5216045867951891
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.49559173900462966,
+            "ci_high": 0.5288944965277778,
+            "analytic_se": 0.008673306623755057
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5016984792067527,
+            "ci_high": 0.5220400389886706
+          },
+          "conservative_ci_low": 0.49559173900462966,
+          "conservative_ci_high": 0.5288944965277778
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.0047222222222222535,
+          "per_pair": {
+            "10_20": 0.009166666666666634,
+            "20_60": -0.027500000000000028,
+            "5_10": -0.012222222222222252,
+            "60_120": 0.011666666666666634
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.020453753740898188,
+            "ci_high": 0.011192553978444134
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.03320350694444448,
+            "ci_high": 0.02289671585648143,
+            "analytic_se": 0.014158752950455895
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.019728367235180105,
+            "ci_high": 0.01060595819812806
+          },
+          "conservative_ci_low": -0.03320350694444448,
+          "conservative_ci_high": 0.02289671585648143
+        }
+      },
+      "S3_init_M3_3seed_avg": {
+        "win_rate": {
+          "macro_value": 0.5122222222222222,
+          "per_pair": {
+            "10_20": 0.5188888888888888,
+            "20_60": 0.5108333333333334,
+            "5_10": 0.4988888888888889,
+            "60_120": 0.5202777777777777
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": 0.5016788634414526,
+            "ci_high": 0.5232853326397918
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": 0.4932172077546296,
+            "ci_high": 0.5312278674768518,
+            "analytic_se": 0.009397065793015462
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": 0.5012239665127313,
+            "ci_high": 0.5237085318060015
+          },
+          "conservative_ci_low": 0.4932172077546296,
+          "conservative_ci_high": 0.5312278674768518
+        },
+        "delta_vs_S0": {
+          "macro_value": -0.004652777777777797,
+          "per_pair": {
+            "10_20": 0.013055555555555532,
+            "20_60": -0.032500000000000015,
+            "5_10": -0.011944444444444464,
+            "60_120": 0.012777777777777756
+          },
+          "BS_Q_SYM30D": {
+            "n_clusters": 1113,
+            "ci_low": -0.018705189975111395,
+            "ci_high": 0.008117917845610063
+          },
+          "BS_3WAY_SYM30D": {
+            "n_clusters": 1169,
+            "ci_low": -0.028163307291666696,
+            "ci_high": 0.01731557581018513,
+            "analytic_se": 0.011777105766227518
+          },
+          "BS_GLOBAL_CAL30D": {
+            "n_clusters": 44,
+            "ci_low": -0.016481794123433743,
+            "ci_high": 0.0059786429994425835
+          },
+          "conservative_ci_low": -0.028163307291666696,
+          "conservative_ci_high": 0.01731557581018513
+        }
+      },
+      "S3_minus_S2_pretrained_M3_3seed_avg": {
+        "macro_value": 0.007569444444444445,
+        "per_pair": {
+          "10_20": 0.01138888888888889,
+          "20_60": 0.0019444444444444446,
+          "5_10": 0.0016666666666666674,
+          "60_120": 0.015277777777777777
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1113,
+          "ci_low": 0.0023207247031789015,
+          "ci_high": 0.01303460485965715
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1169,
+          "ci_low": -0.002047578125000004,
+          "ci_high": 0.016793098958333332,
+          "analytic_se": 0.004800839404896689
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 44,
+          "ci_low": 0.001863814456733748,
+          "ci_high": 0.013041275156639862
+        },
+        "conservative_ci_low": -0.002047578125000004,
+        "conservative_ci_high": 0.016793098958333332
+      }
+    },
+    "step_deltas": {
+      "V5_minus_V4": {
+        "macro_value": 0.039999999999999994,
+        "per_pair": {
+          "10_20": 0.0225,
+          "20_60": 0.029166666666666667,
+          "5_10": 0.025,
+          "60_120": 0.08333333333333333
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1113,
+          "ci_low": 0.02615284061921395,
+          "ci_high": 0.05392189120394003
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1169,
+          "ci_low": 0.016093532986111107,
+          "ci_high": 0.06532278645833334,
+          "analytic_se": 0.012814853454152652
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 44,
+          "ci_low": 0.021932234932667362,
+          "ci_high": 0.056029380776661294
+        },
+        "conservative_ci_low": 0.016093532986111107,
+        "conservative_ci_high": 0.06532278645833334
+      },
+      "V4_aligned_std_minus_V4_uncentered": {
+        "macro_value": -0.002291666666666667,
+        "per_pair": {
+          "10_20": 0.011666666666666667,
+          "20_60": -0.029166666666666667,
+          "5_10": 0.008333333333333333,
+          "60_120": 0.0
+        },
+        "BS_Q_SYM30D": {
+          "n_clusters": 1113,
+          "ci_low": -0.013461300589369332,
+          "ci_high": 0.009014371946284813
+        },
+        "BS_3WAY_SYM30D": {
+          "n_clusters": 1169,
+          "ci_low": -0.022553133680555552,
+          "ci_high": 0.017693046874999976,
+          "analytic_se": 0.010240877749299595
+        },
+        "BS_GLOBAL_CAL30D": {
+          "n_clusters": 44,
+          "ci_low": -0.01572375486193816,
+          "ci_high": 0.009930163622158308
+        },
+        "conservative_ci_low": -0.022553133680555552,
+        "conservative_ci_high": 0.017693046874999976
+      }
+    }
+  },
+  "recompute_evidence_files": {
+    "d2_triplets_v0_v5_proof": {
+      "file": "runs/kaggle_batch15_r2_20261215/recompute_evidence_r2/d2_triplets_v0_v5_proof.parquet",
+      "rows": 9600,
+      "columns": 105,
+      "bytes": 7148996,
+      "sha256": "c9fece5cddd31d304e882f2e66721ecf3d565f979da500af9e1cddfcf7f59334"
+    },
+    "d2_rank4096_m3_embeddings": {
+      "file": "runs/kaggle_batch15_r2_20261215/recompute_evidence_r2/d2_rank4096_m3_embeddings.npz",
+      "bytes": 5835015,
+      "sha256": "35877484defef148c1b66418684aa0dd6b28f3c17ad7bbee68f5ff01e37aafac",
+      "n_windows": 4096,
+      "seeds": [
+        17,
+        43,
+        89
+      ]
+    }
+  },
+  "trial_id": 388
+}
