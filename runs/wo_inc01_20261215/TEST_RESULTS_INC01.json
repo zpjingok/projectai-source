@@ -1,0 +1,58 @@
+{
+  "module": "TEST_RESULTS_INC01",
+  "checked_at_utc": "2026-12-15T16:32:27.399340+00:00",
+  "status": "PASS",
+  "gpu_hours_used": 0.0,
+  "clean_export_environment": {
+    "method": "mktemp -d + git archive HEAD | tar -x (zero .gitignored local assets)",
+    "absent_checks_verified": [
+      "runs/kaggle_foundation_r3/PROTOCOL.json",
+      "runs/wo_inc01_20261215/local_cache",
+      "runs/wo_inc01_20261215/local_only"
+    ]
+  },
+  "clean_export_cloud_verify_fail_count": 0,
+  "clean_export_cloud_verify_tiers": {
+    "RECOMPUTED_PASS": 6,
+    "ARTIFACT_ONLY": 3,
+    "LOCAL_REQUIRED": 3,
+    "FAIL": 0
+  },
+  "clean_export_recompute_errors": {
+    "max_3seed_avg_err": 0.0,
+    "max_nested_and_bs_err": 0.0,
+    "max_holm_err": 0.0,
+    "max_control_n1_err": 0.0,
+    "max_robustness_err": 0.0,
+    "max_swap_diff_and_physics_err": 0.0
+  },
+  "clean_export_test_inc01_summary": "13/13 OK (failures=0, errors=0, skipped=0, 643.68s)",
+  "clean_export_test_inc01_counts": {
+    "ran": 13,
+    "passed": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 643.68,
+    "positive_tests_passed": 8,
+    "anti_tamper_must_fail_tests_passed": 5
+  },
+  "control_p1_inmemory_sandbox_summary": {
+    "persisted_to_disk": false,
+    "auc_T": 0.5807897865531839,
+    "auc_T_plus_zleak": 0.6324736941521573,
+    "delta_auc": 0.051683907598973344,
+    "conservative_ci_low": 0.0335811946903527,
+    "conservative_ci_high": 0.06985758699879384,
+    "threshold_delta_min": 0.025,
+    "threshold_ci_low_gt": 0.015,
+    "status": "PASS"
+  },
+  "dual_ledger_trials_verified": "397..403 (baseline prefix 305 lines SHA256 d645173ffbd192d76deaadee95c097a42dc7bfc4778d0cf584ac10c0ba16e3b6 PASS)",
+  "recompute_evidence_verified": {
+    "oof_rows": 75440,
+    "triple_purge_proof_rows": 402939,
+    "total_mb": 21.104,
+    "limit_mb": 25.0
+  }
+}

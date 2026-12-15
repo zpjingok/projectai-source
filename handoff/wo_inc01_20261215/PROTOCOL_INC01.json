@@ -1,0 +1,233 @@
+{
+  "schema": "wo_inc01_incremental_acceptance_protocol_v1",
+  "protocol_id": "wo_inc01_20261215",
+  "parent_protocol_id": "kaggle_batch15_r2_20261215",
+  "parent_commit_sha": "d624b6643d30f7b6a22ec5c567630c4bca60b003",
+  "work_order_a_code_commit_sha": "c174336be40c3b4fe2001ba34bcc22d51aa6c0a3",
+  "frozen_at_utc": "2026-12-15T13:32:05.824678+00:00",
+  "execution_branch": "codex/wo-inc01-zero-gpu",
+  "immutable_upstream_verdicts": {
+    "batch1_holm90": "INSUFFICIENT_EVIDENCE_STOP",
+    "batch15_r2_stop1r": "STOP_TEST_INVALID"
+  },
+  "gpu_budget_hours": 0.0,
+  "cpu_threads_locked": 2,
+  "reconciliations_prose_vs_committed_assets": {
+    "Cohort_D1_MA10_20_symbols": {
+      "work_order_prose": "28 symbols",
+      "actual_committed_event_library_parquet": [
+        "CZCE.FG",
+        "CZCE.MA",
+        "CZCE.OI"
+      ],
+      "actual_files": 6,
+      "actual_events_total": 10969,
+      "actual_2023_cross2024_excluded_count": 3,
+      "note": "Runs faithfully on actual committed 3-symbol 6-file MA10/20 event library (4,336 2020-2023 OOF; 1,121 2024 already_viewed); R+B0 uses frozen 102D x0..x101 from event_library_features.parquet."
+    },
+    "W2_B_v2_row_cache": {
+      "work_order_a_state": "Saved summary W2_B_V2_BOUNDARY_AND_DESCRIPTIVE.json only; no row-level parquet cached.",
+      "wo_inc01_action": "Build runs/wo_inc01_20261215/local_cache/w2b_v2_strict_outcomes.parquet (122,252 rows) read-only from batch15_r2 W2-B v2 logic and assert 100.00% parity against W2_B_V2_BOUNDARY_AND_DESCRIPTIVE.json.",
+      "b15_r2_w2bv2_json_sha256": "e5bb62bc9d37aa807a964f937fde5ef9249a64a9034c995f7305e8d646d048a4",
+      "w2_pools_total_signals": {
+        "A2_SB1_MainTF": 33478,
+        "B2_Evo2A_MainTF": 931,
+        "A1_SB1_ShortTF": 87843
+      }
+    },
+    "B2_Evo2A_MainTF_fold_schedule": {
+      "rule": "If <=2019 independent natural waves < 300, use <=2020 initial train and evaluate uniformly on 2021-2023 3-fold OOF; else 2020-2023 4-fold OOF.",
+      "expected_behavior": "B2_Evo2A_MainTF has 207 <=2019 eligible signals (<300 waves) -> triggers 2021-2023 3-fold OOF automatically; D1, A2, and A1 appendix use 2020-2023 4-fold OOF."
+    },
+    "shanghai_wall_clock_cutoffs": {
+      "raw_parquet_utc_pushdown": 1735660800,
+      "shanghai_wall_2020": 1577836800,
+      "shanghai_wall_2024": 1704067200,
+      "shanghai_wall_2025": 1735689600
+    }
+  },
+  "data_locks": {
+    "pretrain_seen_cutoff_shanghai": 1577836800,
+    "primary_eval_cutoff_shanghai": 1704067200,
+    "hard_oot_lock_shanghai": 1735689600,
+    "transfer_symbols_blocked": [
+      "CFFEX.IM",
+      "CZCE.SH",
+      "GFEX.lc",
+      "SHFE.ao",
+      "SHFE.br"
+    ],
+    "w2_domestic_allowed_10": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "w2_excluded_pools": [
+      "B1_Evo2A_15m"
+    ],
+    "y2024_policy": "already_viewed descriptive appendix ONLY; NEVER used in C selection, PCA, threshold calibration, or gating."
+  },
+  "cohorts": {
+    "primary_3_cohorts_holm_family": [
+      "Cohort_D1_MA10_20",
+      "Cohort_W2_A2_SB1_MainTF",
+      "Cohort_W2_B2_Evo2A_MainTF"
+    ],
+    "appendix_cohorts_non_voting": [
+      "Cohort_W2_A1_SB1_ShortTF"
+    ],
+    "w2_pre_outcome_admission": "has_w128_history & r4_valid_w128 & sha16_verified & (signal_close_ts < 1704067200) [or < 1735689600 for 2024 appendix]",
+    "w2_clean_outcome_mask": "fill_status == 'FILLED' & (~truncated_H32) & (h32_end_ts < fold_end_ts); L1+L2 stall rate additionally requires e1_exit_ts < fold_end_ts",
+    "w2_primary_target": "y_high_adv = 1(NetAdvance_H32 >= 1.5 ATR14)",
+    "d1_primary_target": "y = resolved_label (1 = hit +1.8 ATR before -1.0 ATR within 16 bars)",
+    "natural_wave_rule": "Same symbol (across ALL timeframes): connected component if interval overlap ratio inter/min(dur_i, dur_j) >= 0.25 OR |signal_close_ts_i - signal_close_ts_j| <= 16 * max(tf_sec_i, tf_sec_j). On D1 also unions original event_library wave_id.",
+    "primary_weighting": "natural_wave_equal: w_i = 1 / |wave(i)| (event_equal co-reported)"
+  },
+  "feature_blocks_strictly_causal_w128": {
+    "R": "timeframe one-hot, side, log(atr14/close), Shanghai session one-hot (night/morning/afternoon/other), native geometry scalar (W2: side*(close-sl_price_native)/atr14 & use_half_atr_floor; D1: |MA10-MA20|/atr14 & use_half_atr_floor=0)",
+    "S": "R + direction-aligned r4 x83[bar_idx] (83D; D1 also runs R+B0 with frozen 102D x0..x101)",
+    "W": "S + full W1 W128 direction-aligned white-box grammar (194D)",
+    "T": "W + 7 MAs (5,10,20,35,50,60,120) side-aligned last-32-bar v*_p slope trajectory (224D) + 16-node every-8-bar W128 side*(close-MA_p)/ATR14 trajectory (112D)",
+    "I": "T + frozen Batch 1 M3 init.pt (seeds 17,43,89) CPU-encoded direction-aligned 128D (3-seed OOF prob mean)",
+    "M": "T + frozen Batch 1 M3 pretrained.pt (seeds 17,43,89) direction-aligned 128D (W2 reads sealed .npy + 200-sample CPU recompute parity <1e-5; 3-seed OOF prob mean)",
+    "standalone_arms": [
+      "R_only",
+      "S_only",
+      "W_only",
+      "T_only",
+      "I_only",
+      "M_only",
+      "P_only"
+    ],
+    "non_ma_candlestick_physics_10d_audit_only": [
+      "wick_asym_cur",
+      "wick_asym_mean5",
+      "body_ratio_cur",
+      "body_dir_cur",
+      "range_compression_5_20",
+      "atr_ratio_14_60",
+      "close_pos_in_range_20",
+      "gap_abs_mean5",
+      "bar_return_skew20",
+      "consec_dir_bars"
+    ]
+  },
+  "triple_purge": {
+    "rule_1_outcome_end": "train outcome_end_ts < fold_val_start_ts (W2: both h32_end_ts and valid e1_exit_ts < fold_val_start_ts)",
+    "rule_2_shared_wave": "train natural_wave_id disjoint from val natural_wave_id (D1 also disjoint on legacy wave_id)",
+    "rule_3_embargo_128b": "same (symbol, timeframe) train samples within 128 bars before first val window start (bar_idx >= first_val_bar_idx - 255 on same segment OR signal_close_ts >= first_val_win_start_ts - 128*tf_sec) purged"
+  },
+  "readouts": {
+    "primary_BlockRidgeLR": {
+      "per_block_transform": "MedianImputer -> Clip[-8,8] -> StandardScaler -> PCA(0.99, full) [R skipped for PCA]; fit strictly on outer train fold",
+      "c_grid": [
+        0.003,
+        0.01,
+        0.03,
+        0.1,
+        0.3,
+        1.0
+      ],
+      "inner_cv": "Chronological 3-fold expanding purged CV inside outer train fold maximizing pooled natural-wave-weighted AUC; ties -> smaller C",
+      "solver": "LogisticRegression(penalty='l2', solver='lbfgs', max_iter=1000, random_state=42)",
+      "multi_seed_aggregation": "Arithmetic mean of 3-seed {17,43,89} OOF probabilities (NEVER cherry-pick best seed)"
+    },
+    "secondary_RegHistGBDT": {
+      "transform": "MedianImputer -> Clip[-8,8] -> StandardScaler on outer train fold",
+      "params": {
+        "max_depth": 3,
+        "max_iter": 100,
+        "learning_rate": 0.05,
+        "min_samples_leaf": 50,
+        "l2_regularization": 10.0,
+        "random_state": 17
+      }
+    }
+  },
+  "calibration_controls_4_mandatory": {
+    "Control_N1_paraphrase": {
+      "formula": "P_paraphrase = tanh(tanh(T_std @ W1) @ W2), 128D, fixed orthonormal W1, W2 (seed=20261215), T_std fit on train fold",
+      "gate": "P_only wave-AUC > 0.515 (when T_only has signal) AND both BlockRidgeLR and RegHistGBDT |(T+P)-T| wave-dAUC < 0.010 AND conservative 95% CI includes 0"
+    },
+    "Control_N2_random_init": "T + M3_init_128D (3-seed mean) separating architecture inductive bias from self-supervised pretraining",
+    "Control_N3_cal30d_label_perm": {
+      "permutations": 200,
+      "boot_draws_per_perm": 500,
+      "gate": "median(|dAUC|) <= 0.003 AND conservative 95% CI false positive rate <= 0.075"
+    },
+    "Control_P1_sandbox_only": {
+      "location": "In-memory sandbox inside test_wo_inc01.py ONLY (NEVER persisted to disk)",
+      "formula": "z_leak = y + Normal(0, 2.5^2)",
+      "gate": "(T + z_leak) - T dAUC >= +0.025 AND conservative 95% CI lb > +0.015"
+    }
+  },
+  "precommitted_decision_gates_delta": {
+    "bootstrap": "Conservative max-width of symbol_30d_BS and global_calendar_30d_BS (2000 draws, deterministic seed)",
+    "multiplicity": "Holm-Bonferroni across 3 primary cohorts (D1, A2, B2); A1 ShortTF is non-voting appendix",
+    "top_quota": "K = floor(0.30 * N) ranked by (-score, sha256(event_uid))",
+    "gate_1_main_incremental_TM_minus_T": {
+      "dAUC_min": 0.01,
+      "holm_cons_ci_lb_gt": 0.0,
+      "d1_top30_hit_min": 0.02,
+      "w2_top30_high_adv_min": 0.025,
+      "w2_top30_stall_max": 0.0,
+      "top30_cons_ci_lb_gt": 0.0
+    },
+    "gate_2_pretrain_attribution_TM_minus_TI": {
+      "dAUC_pre_min": 0.0075,
+      "or_top30_pre_min": 0.015,
+      "cons_ci_lb_gt": 0.0
+    },
+    "gate_3_anti_shortcut_and_cross_year_robustness": {
+      "within_sym_year_top30_delta_gt": 0.0,
+      "n_eff_sym_ratio_min": 0.8,
+      "positive_years_min": "3/4 (4-fold) or 3/3 (3-fold)",
+      "leave_top1_sym_out_retention_min": 0.6
+    },
+    "legal_outcomes": [
+      "PIPELINE_INVALID (any hard gate or calibration control failure)",
+      "PASS_INCREMENTAL_EVIDENCE_FROZEN_ENCODER (>=1 primary cohort passes Gates 1+2+3; stop at Stop-INC01 for review)",
+      "STOP_PRETRAIN_KEEP_ZERO_GPU_ARCH_FEATURES (>=1 primary cohort passes Gates 1+3 but fails Gate 2)",
+      "STOP_CURRENT_ENCODER_PARAPHRASE_OR_NOISE (otherwise; explicitly does NOT reject Route-3 full-K-line open discovery)"
+    ]
+  },
+  "ledger_baseline_lock": {
+    "baseline_prefix_lines": 305,
+    "baseline_max_trial_id": 396,
+    "baseline_prefix_sha256": "d645173ffbd192d76deaadee95c097a42dc7bfc4778d0cf584ac10c0ba16e3b6"
+  },
+  "code_sha256": {
+    "__init__.py": "1e4aa98b41fb8eef29b2246f51d33e0765ed28e5c0e85e366563f25b422451e9",
+    "cloud_recompute_verify_inc01.py": "e5af88a0e95a7db62ffa2a346060baa61cd58516eb7bb396b96c886ef6a12a43",
+    "extract_features_cpu.py": "027d6e2fd7d6c92e25aaf48c6148534556bd8b2d882f283a410c0ac9cde990eb",
+    "protocol_inc01.py": "fe6eb5bf477569faf4854e54b169f45d00021907c3bc4fff4fd64240caa7e62f",
+    "readout_and_controls.py": "9e70cbab6d8a769b53240441bdab24a5f6fb6925e7dd6d6ed8c2c4ed7c9f8182",
+    "run_inc01_evaluation.py": "001b34b9ad6930a8c4e0a85dec37790e40db1cbc22b77b588c59b23846ff9fea",
+    "test_wo_inc01.py": "cfdbedeb0e5f51e7fc2fcefb1d851b50ad53c9de1468746143c06574ee198bee",
+    "wave_and_leak_guard.py": "6b7a2cf697f4cdfcb3f9cb249a89a68f1c36f2b21bdd4f917a94376178903963"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "torch": "2.15.0",
+    "torch_num_threads": 2,
+    "cuda_available": false,
+    "gpu_hours_used": 0.0,
+    "numpy": "2.5.4",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "git_branch": "codex/wo-inc01-zero-gpu",
+    "git_head": "d624b6643d30f7b6a22ec5c567630c4bca60b003",
+    "protocol_id": "wo_inc01_20261215",
+    "parent_protocol_id": "kaggle_batch15_r2_20261215",
+    "parent_commit_sha": "d624b6643d30f7b6a22ec5c567630c4bca60b003"
+  }
+}

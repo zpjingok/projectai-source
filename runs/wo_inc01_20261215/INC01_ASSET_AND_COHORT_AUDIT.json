@@ -1,0 +1,258 @@
+{
+  "module": "INC01_ASSET_AND_COHORT_AUDIT",
+  "status": "PASS",
+  "seconds": 1809.97,
+  "gpu_hours_used": 0.0,
+  "torch_num_threads": 2,
+  "work_order_a_w2b_v2_cache_origin": "Generated read-only in runs/wo_inc01_20261215/local_cache/w2b_v2_strict_outcomes.parquet (122,252 rows) with 100.00% verified parity vs runs/kaggle_batch15_r2_20261215/W2_B_V2_BOUNDARY_AND_DESCRIPTIVE.json",
+  "w2b_v2_strict_outcomes_parquet": "runs/wo_inc01_20261215/local_cache/w2b_v2_strict_outcomes.parquet",
+  "w2b_v2_strict_outcomes_rows": 122252,
+  "w2b_v2_strict_outcomes_sha256": "688a879e3eefcaa674373829a857acb359c2066fafb6fb4b5f2b8d184c70b763",
+  "w2b_v2_exact_parity_vs_work_order_a": {
+    "A2_SB1_MainTF": {
+      "n_filled_exact": 28909,
+      "n_h32_valid_strict_exact": 28595,
+      "n_h32_excluded_cross2024_exact": 34,
+      "n_high_adv_exact": 19785,
+      "n_l1_l2_stall_exact": 7894,
+      "h32_mean_abs_err": 0.0,
+      "exact_parity_pass": true
+    },
+    "B2_Evo2A_MainTF": {
+      "n_filled_exact": 815,
+      "n_h32_valid_strict_exact": 807,
+      "n_h32_excluded_cross2024_exact": 2,
+      "n_high_adv_exact": 550,
+      "n_l1_l2_stall_exact": 201,
+      "h32_mean_abs_err": 0.0,
+      "exact_parity_pass": true
+    },
+    "A1_SB1_ShortTF": {
+      "n_filled_exact": 75794,
+      "n_h32_valid_strict_exact": 75726,
+      "n_h32_excluded_cross2024_exact": 68,
+      "n_high_adv_exact": 49898,
+      "n_l1_l2_stall_exact": 22722,
+      "h32_mean_abs_err": 0.0,
+      "exact_parity_pass": true
+    }
+  },
+  "w2_m3_pretrained_200sample_cpu_parity": {
+    "n_checked": 200,
+    "max_abs_err_by_seed": {
+      "17": 5.7220458984375e-06,
+      "43": 5.245208740234375e-06,
+      "89": 5.245208740234375e-06
+    },
+    "all_lt_1e5": true
+  },
+  "cohorts": {
+    "Cohort_D1_MA10_20": {
+      "cohort": "Cohort_D1_MA10_20",
+      "seconds": 291.82,
+      "symbols": [
+        "CZCE.FG",
+        "CZCE.MA",
+        "CZCE.OI"
+      ],
+      "n_symbols": 3,
+      "timeframes": [
+        "15m",
+        "60m"
+      ],
+      "n_total_raw_events": 10969,
+      "n_resolved_w128_events": 10490,
+      "n_2023_cross_2024_excluded": 3,
+      "pre2020_natural_waves": 2551,
+      "eval_years": [
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "feature_dims": {
+        "R": 10,
+        "S_only": 83,
+        "B0_only": 102,
+        "W_only": 194,
+        "T_only": 336,
+        "I": 128,
+        "M": 128,
+        "K_phys": 10
+      },
+      "meta_cache_sha256": "58039d54cbacc7e91700b397b8e7415035a10c06e9dbaecdf78e052f59c1af32",
+      "feat_cache_sha256": "1f98da03e98ff3f35008ad753174bc8c901379cc640459ea049516363610adbf"
+    },
+    "Cohort_W2_A2_SB1_MainTF": {
+      "pool": "A2_SB1_MainTF",
+      "symbols": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ],
+      "n_symbols": 10,
+      "timeframes": [
+        "30m",
+        "60m",
+        "240m"
+      ],
+      "n_sealed_total": 33478,
+      "n_pre_outcome_admitted_all": 20867,
+      "n_pre_outcome_admitted_le23": 18107,
+      "n_clean_h32_le23": 18056,
+      "n_clean_h32_2024_already_viewed": 2735,
+      "n_clean_h32_excluded_cross2024": 21,
+      "pre2020_natural_waves": 876,
+      "fold_schedule_rule_triggered": "4fold_2020_2023",
+      "eval_years": [
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "by_year_clean_events": {
+        "2016": 1363,
+        "2017": 1849,
+        "2018": 1887,
+        "2019": 2198,
+        "2020": 1836,
+        "2021": 2894,
+        "2022": 3102,
+        "2023": 2927,
+        "2024": 2735
+      },
+      "feature_dims": {
+        "R": 11,
+        "S_only": 83,
+        "W_only": 194,
+        "T_only": 336,
+        "I": 128,
+        "M": 128,
+        "K_phys": 10
+      },
+      "meta_cache_sha256": "01be11fbabee91c5501040d9735256f69410057bc6bc55d4622d8338c329519a",
+      "feat_cache_sha256": "eca07614a6afb165779867cddd68066d67399c1dbe82c84cdac500c601b51e7f"
+    },
+    "Cohort_W2_B2_Evo2A_MainTF": {
+      "pool": "B2_Evo2A_MainTF",
+      "symbols": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ],
+      "n_symbols": 10,
+      "timeframes": [
+        "30m",
+        "60m",
+        "120m",
+        "240m"
+      ],
+      "n_sealed_total": 931,
+      "n_pre_outcome_admitted_all": 514,
+      "n_pre_outcome_admitted_le23": 458,
+      "n_clean_h32_le23": 455,
+      "n_clean_h32_2024_already_viewed": 54,
+      "n_clean_h32_excluded_cross2024": 2,
+      "pre2020_natural_waves": 179,
+      "fold_schedule_rule_triggered": "3fold_2021_2023_due_to_pre2020_waves_lt_300",
+      "eval_years": [
+        2021,
+        2022,
+        2023
+      ],
+      "by_year_clean_events": {
+        "2016": 42,
+        "2017": 46,
+        "2018": 56,
+        "2019": 63,
+        "2020": 46,
+        "2021": 61,
+        "2022": 65,
+        "2023": 76,
+        "2024": 54
+      },
+      "feature_dims": {
+        "R": 12,
+        "S_only": 83,
+        "W_only": 194,
+        "T_only": 336,
+        "I": 128,
+        "M": 128,
+        "K_phys": 10
+      },
+      "meta_cache_sha256": "41e72e20f07f2f3314a235b991073fd10d2ebd517fb7dfaedb236c424b260ea5",
+      "feat_cache_sha256": "6f8b79a306c5dda65a33d65db328ba5f6d6aaee59eb49a5a1da9754889effd55"
+    },
+    "Cohort_W2_A1_SB1_ShortTF": {
+      "pool": "A1_SB1_ShortTF",
+      "symbols": [
+        "CZCE.OI",
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p",
+        "INE.sc",
+        "SHFE.ni",
+        "SHFE.ru",
+        "SHFE.sn",
+        "SHFE.sp"
+      ],
+      "n_symbols": 10,
+      "timeframes": [
+        "10m",
+        "15m"
+      ],
+      "n_sealed_total": 87843,
+      "n_pre_outcome_admitted_all": 82188,
+      "n_pre_outcome_admitted_le23": 70270,
+      "n_clean_h32_le23": 70114,
+      "n_clean_h32_2024_already_viewed": 11878,
+      "n_clean_h32_excluded_cross2024": 68,
+      "pre2020_natural_waves": 2284,
+      "fold_schedule_rule_triggered": "4fold_2020_2023",
+      "eval_years": [
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "by_year_clean_events": {
+        "2016": 5154,
+        "2017": 6746,
+        "2018": 6450,
+        "2019": 7178,
+        "2020": 7322,
+        "2021": 12193,
+        "2022": 12619,
+        "2023": 12452,
+        "2024": 11878
+      },
+      "feature_dims": {
+        "R": 10,
+        "S_only": 83,
+        "W_only": 194,
+        "T_only": 336,
+        "I": 128,
+        "M": 128,
+        "K_phys": 10
+      },
+      "meta_cache_sha256": "6d6aa53c23965fac56fe492f67364cd7b14998218083055680308d766b8daa05",
+      "feat_cache_sha256": "bfb55de9f48efb2198233099bad58aab18cbb5b70759b9d09ab9091365382c90"
+    }
+  },
+  "trial_id": 398
+}
