@@ -32,3 +32,11 @@ ZPJ 授权后从段 1 恢复。段 0 沿用已核证结果。
 首臂停靠（trial 357），平台状态 COMPLETE，判定 PASS_STOPPED，官方配额增量 6193.962 秒。详见本地 FIRST_ARM_RESULT.json 与各审计工件。预训练其余各臂与微调均待复验。 [Muse 复验提示词](MUSE_REVIEW_PROMPT.md)
 
 [首臂验收与预算报告](FIRST_ARM_REPORT.md)已生成并核对原始证据。
+
+## 全量扩量收官（trial 358–371）
+
+三方汇总裁定直接扩量并获 ZPJ 批准。新增双卡编排与多臂审计模块（[CLARIFICATIONS.md](CLARIFICATIONS.md)，trial 358），首臂冻结脚本与 r3 保护文件 `0` 改动。
+- 剩余 8 臂按重轻异构 4 会话在 Kaggle 双 T4 独立双进程完成（trial 359, 361–368），9 臂全部通过审计 1–8，累计官方 GPU 配额 `22,048.559s`（`6.1246h`），无层裁剪、无重试。
+- 本地 18 条微调管线（规范 `threads=2`）全硬门通过（trial 369，全部 90 个外层折端到端概率镜像差 `0.0`；另保留 `threads=3` 插曲现场与双账本记录 `trial 360`）。
+- `Holm90` 一次性结算（trial 370）法定裁决为 **`证据不足停扩`（`INSUFFICIENT_EVIDENCE_STOP`）**：三层 `B2 - B1` 为 `M0 +0.003873`、`M1 -0.005194`、`M3 +0.005442`（均值 `+0.001374`），相对冻结 B0 均未通过 Holm90（`p_holm=1.0`）。
+- 任务三全量时序诊断与三层跨种子几何预检完工（trial 371）。详见 [全量收官总报告](BATCH1_CLOSE_REPORT.md) 与 [独立复验与 Batch 2 准入提示词](BATCH1_FINAL_REVIEW_PROMPT.md)，停靠待独立复验。

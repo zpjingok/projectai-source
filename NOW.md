@@ -30,4 +30,4 @@
 ## Kaggle 历史与续跑
 - [Foundation r3闭环](handoff/kaggle_foundation_r3/README.md)：[独立复验CONDITIONAL PASS](runs/kaggle_foundation_r3_independent_review/REPORT.md)；保存OOF/20000/Holm主修复PASS，max-T实现PASS，经验FWER条件未满足但不阻塞Holm。49/49测试；唯一工程待办=候选训练前补测5457行门禁耗时。GPU继续暂停，未授权训练/上传。
 - [Kaggle smoke 20261213](handoff/kaggle_smoke_20261213/README.md)：已获单次试点授权并完成；双T4、279NPZ指纹通过，5/33ch稳态0.102/0.584s每步，配额增91.394s。两臂原审计均FAIL（秩/种子），未改门禁；5457行90比较×20000门禁CPU耗时97.218s，r3工程待办补齐。正式M1–M4/89ch数据契约未验证，候选继续暂停，等Muse复验与ZPJ定预算；账本入口语义不兼容按工单例外披露，未伪造条目，未Git提交推送。
-- [Batch 1](handoff/kaggle_batch1_20261213/README.md) 已授权，段 0 通过，零 ATR 合同 v2 的段 1 验收通过，r4 正式冻结（trial 354）。私有上传已核验，首臂已停靠（trial 357），等待 Muse 复验。
+- [Batch 1](handoff/kaggle_batch1_20261213/README.md) 全量收官停靠（trial 358–371，[总报告](handoff/kaggle_batch1_20261213/BATCH1_CLOSE_REPORT.md)）：9 臂预训练全通（`6.1246h`）、18 微调全通、`Holm90` 裁定 **`证据不足停扩`**，待复验与 Batch 2 裁决。

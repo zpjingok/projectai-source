@@ -185,6 +185,12 @@ def main():
     lines.append('### 2.2 候选 3 种子平均分折描述性 AUC（`2024` 已查看）')
     lines.append('| 候选（3 种子均分） | Pooled AUC | Brier | 2020 | 2021 | 2022 | 2023 | 2024 (already_viewed) |')
     lines.append('|---|---:|---:|---:|---:|---:|---:|---:|')
+    b0_folds = holm['per_fold_descriptive_3seed_avg']['B2_M3_W128']['folds']
+    lines.append(
+        f"| **B0 18D+84D (冻结基线)** | **{b0['pooled_auc']:.6f}** | **{b0['pooled_brier']:.6f}** | "
+        f"**{b0_folds['2020']['b0_auc']:.4f}** | **{b0_folds['2021']['b0_auc']:.4f}** | **{b0_folds['2022']['b0_auc']:.4f}** | "
+        f"**{b0_folds['2023']['b0_auc']:.4f}** | **{b0_folds['2024']['b0_auc']:.4f}** |"
+    )
     for lvl in ('M0', 'M1', 'M3'):
         for at in ('B1', 'B2'):
             cn = f'{at}_{lvl}_W128'
@@ -237,31 +243,32 @@ def main():
     lines.append('### 3.2 B\' 真实次序线性探针（按品种留出 5 折 Balanced Accuracy，含随机重排机械滞后基线）')
     bp = diag['diag_B_prime']
     shuf = bp['shuffled_mechanical_lag_baseline']['triplets']
-    lines.append('| 三元组 | 样本数(pos/neg) | 末棒83ch | 全窗332D | init M3-s17 | pre M3-s17(Δ vs 末棒 / 95%CI) | ft M3-B2-s17 | 随机重排末棒 | 随机重排 pre M3-s17 |')
-    lines.append('|---|---:|---:|---:|---:|---|---:|---:|---:|')
+    lines.append('| 三元组 | 样本数(pos/neg) | 末棒83ch | 全窗332D | init M3-s17 | pre M3 三种子均值(s17 Δ vs 末棒 / 95%CI) | pre M3 仅偶112D(s17) | ft M3-B2-s17 | 随机重排末棒 | 随机重排 pre M3-s17 |')
+    lines.append('|---|---:|---:|---:|---:|---|---:|---:|---:|---:|')
     for tkey, tv in bp['triplets'].items():
         if tv['status'] != 'EVALUATED':
-            lines.append(f"| {tkey} | {tv.get('n_pos_available',0)}/{tv.get('n_neg_available',0)} | {tv['status']} | — | — | — | — | — | — |")
+            lines.append(f"| {tkey} | {tv.get('n_pos_available',0)}/{tv.get('n_neg_available',0)} | {tv['status']} | — | — | — | — | — | — | — |")
             continue
         fs = tv['features']
         lb = fs['1_last_bar_83ch']['balanced_accuracy'] * 100
         ws = fs['2_window_stats_332d']['balanced_accuracy'] * 100
         ini = fs['init_M3_s17']['balanced_accuracy'] * 100
-        pre = fs['pre_M3_s17']['balanced_accuracy'] * 100
+        pre_m3_mean = float(np.mean([fs[f'pre_M3_s{sd}']['balanced_accuracy'] for sd in (17, 43, 89)])) * 100
+        pre_even = fs['pre_M3_s17']['even_only_balanced_accuracy'] * 100
         dl = fs['pre_M3_s17']['delta_vs_last_bar']
         ft_s = f"{fs['ft_M3_B2_s17']['balanced_accuracy']*100:.2f}%" if 'ft_M3_B2_s17' in fs else 'N/A'
         sh_lb = f"{shuf[tkey]['last_bar_83ch']['balanced_accuracy']*100:.2f}%" if tkey in shuf and shuf[tkey]['status'] == 'EVALUATED' else 'N/A'
         sh_pr = f"{shuf[tkey]['pre_M3_s17']['balanced_accuracy']*100:.2f}%" if tkey in shuf and 'pre_M3_s17' in shuf[tkey] else 'N/A'
         lines.append(
             f"| {tkey} | {tv['n_pos']}/{tv['n_neg']} | {lb:.2f}% | {ws:.2f}% | {ini:.2f}% | "
-            f"{pre:.2f}% ({dl['observed_delta']*100:+.2f}pp, [{dl['ci_low']*100:+.2f}, {dl['ci_high']*100:+.2f}]) | "
-            f"{ft_s} | {sh_lb} | {sh_pr} |"
+            f"{pre_m3_mean:.2f}% ({dl['observed_delta']*100:+.2f}pp, [{dl['ci_low']*100:+.2f}, {dl['ci_high']*100:+.2f}]) | "
+            f"{pre_even:.2f}% | {ft_s} | {sh_lb} | {sh_pr} |"
         )
     lines.append('')
 
     lines.append('### 3.3 跨种子几何一致性预检（固定 4096 窗，SVD `<=64D` 解释方差 `>=99.9%`）')
     geo = diag['cross_seed_geometry']['levels']
-    lines.append('| 层 | SVD 维度(各基因) | 解释方差(训练/20%留出) | Linear CKA 中位数(最小) | Top-20 kNN Jaccard 中位数 | 互近邻边 Jaccard 中位数 | K=32 KMeans ARI 中位数 | 簇 vs 品种×周期 NMI 中位数 |')
+    lines.append('| 层 | SVD 维度(各种子) | 解释方差(训练/20%留出) | Linear CKA 中位数(最小) | Top-20 kNN Jaccard 中位数 | 互近邻边 Jaccard 中位数 | K=32 KMeans ARI 中位数 | 簇 vs 品种×周期 NMI 中位数 |')
     lines.append('|---|---|---|---|---:|---:|---:|---:|')
     for lvl in ('M0', 'M1', 'M3'):
         g = geo[lvl]
@@ -291,7 +298,7 @@ def main():
     prompt_lines = [
         '# Batch 1 全量收官独立复验与 Batch 2 准入裁决提示词',
         '',
-        '请以独立复验审查员身份（严禁客套、零捧哏、直接列事实与反例），对仓库 `zpjingok/projectai-source` 分支 `' + branch + '`（commit SHA: `' + head_sha + '`）的 Batch 1 r4 全量收官产物执行独立闭环复验，并对 **Batch 1 终审等级** 与 **Batch 2 开放发现四道准入门** 给出正式裁决。',
+        '请以独立复验审查员身份（严禁客套、零捧哏、直接列事实与反例），对仓库 `zpjingok/projectai-source` 分支 `' + branch + '`（以分支最新收官提交 SHA 为准）的 Batch 1 r4 全量收官产物执行独立闭环复验，并对 **Batch 1 终审等级** 与 **Batch 2 开放发现四道准入门** 给出正式裁决。',
         '',
         '## 一、核心产物路径清单',
         '- 总报告：`handoff/kaggle_batch1_20261213/BATCH1_CLOSE_REPORT.md`',

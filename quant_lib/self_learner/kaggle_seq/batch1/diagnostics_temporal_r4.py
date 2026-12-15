@@ -529,7 +529,9 @@ def run_shuffled_lag_baseline(meta, models_dict, target_triplets):
             'window_stats_332d': {k: v for k, v in group_probe_cv(X_stat, y, syms).items() if k in ('balanced_accuracy', 'auc')},
         }
         # Also evaluate representative models on shuffled random walk
-        for mkey, (model, lvl) in models_dict.items():
+        rep_keys = [k for k in ('init_M3_s17', 'pre_M3_s17', 'ft_M3_B2_s17', 'pre_M1_s17', 'pre_M0_s17') if k in models_dict]
+        for mkey in rep_keys:
+            model, lvl = models_dict[mkey]
             n = w.SLICES[lvl]
             zs = []
             with torch.no_grad():
@@ -856,16 +858,18 @@ def main():
         gen = json.loads((OUT / 'first_arm_generation_v2.json').read_text())
         store = w.Store(OUT / 'upload_candidate_r4', 'M3', gen['config']['expected_dataset_fingerprint'])
         models = {}
-        # Include all discovered pretrained + matched init arms
+        # Include all 9 pretrained arms + matched inits + representative fine-tuned contrasts
         for lvl in ('M3', 'M1', 'M0'):
             for sd in sorted(arm_dirs[lvl]):
                 ad = arm_dirs[lvl][sd]
-                models[f'init_{lvl}_s{sd}'] = (load_verified_model(ad, 'init', lvl, sd), lvl)
+                if lvl == 'M3' or sd == 17:
+                    models[f'init_{lvl}_s{sd}'] = (load_verified_model(ad, 'init', lvl, sd), lvl)
                 models[f'pre_{lvl}_s{sd}'] = (load_verified_model(ad, 'pretrained', lvl, sd), lvl)
         if args.include_finetuned:
             ft_models = discover_finetuned_models()
-            for k, v in ft_models.items():
-                models[k] = v
+            for k in ('ft_M3_B2_s17', 'ft_M3_B2_s43', 'ft_M3_B2_s89', 'ft_M3_B1_s17', 'ft_M1_B2_s17', 'ft_M0_B2_s17'):
+                if k in ft_models:
+                    models[k] = ft_models[k]
         print(json.dumps({'phase': 'start_A_prime', 'n_models': len(models)}), flush=True)
         out['diag_A_prime'] = run_diag_a_prime(store, meta, models, pool_size=25000)
         print(json.dumps({'phase': 'done_A_prime', 'seconds': out['diag_A_prime']['seconds']}), flush=True)
