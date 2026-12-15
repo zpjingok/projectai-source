@@ -5,7 +5,7 @@
 ## 一、仓库与核验入口
 - **仓库**：`zpjingok/projectai-source`
 - **远端分支**：`codex/batch1-5-zero-gpu`
-- **代码与结果提交 SHA**：`7a5eaaf1911e78b08419e77d558a53c193cd28c3`（最新分支 HEAD 为 `origin/codex/batch1-5-zero-gpu`；基准 Batch 1 提交：`7a5eaaf1911e78b08419e77d558a53c193cd28c3`）
+- **代码与结果提交 SHA**：`5efde00f1c57cfcbb74e8ffb3ad12dfcd59b5225`（最新分支 HEAD 为 `origin/codex/batch1-5-zero-gpu`；基准 Batch 1 提交：`7a5eaaf1911e78b08419e77d558a53c193cd28c3`）
 - **交接总索引**：`handoff/kaggle_batch15_20261214/README.md`、`PROTOCOL.json`、`FREEZE.json`、`BATCH15_CLOSE_REPORT.md`、`DECISION_TREE.md`
 - **核心结果 JSON**：`runs/kaggle_batch15_20261214/{D1_FROZEN_GRID,D2_TRIPLET,D2_ORDER_PROBE,D2_GEOMETRY,D3_SAMPLE_INVENTORY,W1_GRAMMAR,W1_WINDOW_SENSITIVITY,W2_SEAL_RECEIPT,W2_DESCRIPTIVE,DATA_BOUNDARY_AUDIT,FREEZE_INTEGRITY,TEST_RESULTS,DECISION_AT_STOP1}.json`
 - **双账本**：`runs/evolution_ledger.jsonl` 与 `runs/kaggle_batch15_20261214/ATTEMPT_LEDGER.jsonl`
