@@ -2,12 +2,12 @@
 
 > 开工读三件套（硬上限 `<= 60` 行 / `<= 6,144` 字节）。旧归档 `shotcut/archive/NOW_archive_20261202.md` 与 [2026-12-13 瘦身归档](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)。
 
-**2026-12-16 · [RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [E00封板](shotcut/conversations/2026-12-16_e00_engineering_closure_archive.md) · [锚前置](handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE.md)**　E00 签收(`ACCEPTED`,`fa375034`)，`OBS-01/02`转 E01；[E01施工](handoff/lifecycle_to_batch5_20261216/E01_ANTIGRAVITY.md)/[验收](handoff/lifecycle_to_batch5_20261216/E01_GEMINI.md)待审；形态单跑 `Y` 前必过 `<=t` 锚对质(看`Y`调≤2次)。GPU 停。
+**2026-12-16 · [RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [E01封板](shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md) · [锚Rev1.1](handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md)**　E00(`fa375034`)与E01(`ACCEPT_E01_DATA_BRIDGE`,`127101bd`,记`INC-E01-S2-01`)已签收；`FILL_BRIDGE_G0`未签(禁`A31–35/V41`)；[E02施工](handoff/lifecycle_to_batch5_20261216/E02_ANTIGRAVITY.md)/[验收](handoff/lifecycle_to_batch5_20261216/E02_GEMINI.md)(路径1A)待审。GPU停。
 
 ## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
 - **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
-- **数据边界红线**：`>= 2025` 样本卡仅允许用于 Stage 1 零盈亏形态核对与个案复盘（须记账，见 AGENTS 第 8 条 / SOP §0.5），严禁进入 `<= 2024` Stage 2 与批量盈亏评价。
-- **WO-01 已签收合入（`46adf37a` PASS）**：看图算分同源、双账本桥接与四路解绑落地；ZPJ 豁免 8780 手工实点，永久保留上轮旧测试缓存读取披露（[纪要](shotcut/conversations/2026-12-13_wo01_audit_and_completion.md)）。
+- **数据边界**：`2024`(`A24`)纯盲零触碰；`>=2025` 样本仅许 `<=t` 零盈亏几何锚与挖除记账(AGENTS#8/锚Rev1.1)，禁入 `<=2023` 评价。
+- **WO-01 已签收合入（`46adf37a` PASS）**：看图算分同源、双账本桥接与四路解绑落地；豁免 8780 手工实点，保留旧测试缓存披露（[纪要](shotcut/conversations/2026-12-13_wo01_audit_and_completion.md)）。
 - **WO-04 / Foundation r3 已合入（`311135bc` PASS）**：B0 对账、5 折嵌套协议、8 项审计门禁与坏模型反例已落地，GPU 暂停待独立排期（[r3](handoff/kaggle_foundation_r3/README.md)｜[v2](handoff/kaggle_foundation_v2/README.md)｜[Batch0 v3](handoff/kaggle_batch0_finish_v3/README.md)）。
 - **WO-02 已封板合入（`6c87941d` PASS）**：`S-B1` 与 `Evo2 v2` 100% 逐笔对拍、9 年 `raw_candidates` 重放、`L1~L4` 物理四分家与 `C0~C6` 消融完成；保留 `RiverContext` 与 `X-CH3/StepBECh3` 主干，淘汰 `W25` / `C5` / `C6` / 国内 5m（[纪要](shotcut/conversations/2026-12-13_wo02_legacy_parity_and_ablation.md)）。
 - **WO-02B 已封板合入（`4c4fadad` PASS）**：9 年 15 品种纯入场几何体检 + `L3` 4 臂零拟合离场拆解完成；彻底冻结离场微调（固定 `E0/E1` 标尺），正式淘汰 `Evo2_Tier_B` 与 `Evo2_Tier_C_IT`（[纪要](shotcut/conversations/2026-12-13_wo02b_entry_purity_and_exit_4arm.md)）。
@@ -15,7 +15,7 @@
   - **主波段双核锁定**：`A2_SB1_MainTF (30m+60m+240m)` 0 参基线（`E1 +512.8/+446.2 R, MAR 8.58`）+ `B2_Evo2A_MainTF (30m+60m+120m+240m)` 0 参基线（`MAR 3.88`）与 1 参摩擦锁 `P3 (cost_1t_r <= 0.0581, MAR 5.30)`（禁事后剔 `120m`）。
   - **短波段候选袖套锁定**：`A1_SB1_ShortTF (10m+15m)` `P6`（`cost_1t_r <= 0.0329`、`km_t <= 1.9065`、`traj_k_fast_surge <= 0.9148`，参数冻结；Full `E1 +356.8/+278.5 R, MaxDD 56.6 R, MAR 6.30`），保留台账 `REJECT`，留待后续 `Route-D` 等风险预算终审。
   - **永久淘汰**：`B1_Evo2A_15m` 归档淘汰。
-- **路由调度**　Route-D/WO-05/06 停，Batch 0–4 锁禁自动释放。E00 已封板，E01 待审未发(0 D 域读取)；ZPJ 签发，AG 施工，Gemini 复验；无开工令。
+- **路由调度**　Route-D/WO-05/06 停，Batch 0–4 锁禁自动释放。E00/E01 封板，E02 草案(1A,18`HOLD`禁插值)待审；ZPJ 签发/AG 施工/Gemini 复验；无开工令。
 
 ## 2. 现役监控、专业源与蒸馏底座
 - **专业源统一切换（2026-12-09）**：唯一源 `market-data/tq-pro-archive/`（[切源纪要](shotcut/conversations/2026-12-09_tq_pro_archive_unified_cutover.md)）；旧 26 席封存（[快照清单](live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/FROZEN_SNAPSHOT_MANIFEST.md)）。
