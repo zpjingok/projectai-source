@@ -1,0 +1,792 @@
+{
+  "fixtures": [
+    {
+      "actual": {
+        "neg_codes": [
+          "UNCLOSED_OR_FUTURE_HTF_BAR",
+          "FUTURE_BAR_ACCESS_DENIED"
+        ],
+        "prefix_hash_mut": "1a55025b6628f6e60e3186440053674c5d5c70a0aaf0dbb6445aad9ab200f887",
+        "prefix_hash_orig": "1a55025b6628f6e60e3186440053674c5d5c70a0aaf0dbb6445aad9ab200f887",
+        "rejected_htf_count_mut": 12,
+        "score_mut": 5.489697610062427,
+        "score_orig": 5.489697610062427
+      },
+      "expected": {
+        "feature_and_score_diff": 0.0,
+        "neg_codes": [
+          "UNCLOSED_OR_FUTURE_HTF_BAR",
+          "FUTURE_BAR_ACCESS_DENIED"
+        ],
+        "prefix_hash_equal": true
+      },
+      "failure_codes_triggered": [
+        "UNCLOSED_OR_FUTURE_HTF_BAR",
+        "FUTURE_BAR_ACCESS_DENIED"
+      ],
+      "fixture_id": "01",
+      "max_abs_error": 0.0,
+      "name": "future_bar_and_unclosed_htf_invariance",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_01 -v"
+    },
+    {
+      "actual": {
+        "manifest_hash_orig": "4e5cc7823fe7573951ca5fe95583815474afbe94e0fac64db1866fafbafcde54",
+        "manifest_hash_tampered": "4e5cc7823fe7573951ca5fe95583815474afbe94e0fac64db1866fafbafcde54",
+        "neg_codes": [
+          "VALIDATION_ROW_IN_FIT"
+        ],
+        "ref_pool_hash_orig": "981dea64248437de11a647eac8926cb17040713db3af7a468c5755ce1fc74594",
+        "ref_pool_hash_tampered": "981dea64248437de11a647eac8926cb17040713db3af7a468c5755ce1fc74594"
+      },
+      "expected": {
+        "manifest_hash_equal": true,
+        "neg_codes": [
+          "VALIDATION_ROW_IN_FIT"
+        ],
+        "ref_pool_hash_equal": true
+      },
+      "failure_codes_triggered": [
+        "VALIDATION_ROW_IN_FIT"
+      ],
+      "fixture_id": "02",
+      "max_abs_error": 0.0,
+      "name": "future_val_and_neighbor_tamper_invariance",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_02 -v"
+    },
+    {
+      "actual": {
+        "donor_hash_a": "8809b8b563eec2d8b234a394f184ea7de6b2c0cd5e7ba93e0921641d1c66b5c5",
+        "donor_hash_b": "8809b8b563eec2d8b234a394f184ea7de6b2c0cd5e7ba93e0921641d1c66b5c5",
+        "neg_codes": [
+          "admit:SEGMENT_EXCEEDS_CUTOFF",
+          "domain:FORBIDDEN_DOMAIN_ACCESS",
+          "split:POST_CUTOFF_EVENT_IN_SPLIT",
+          "v3A:V3A_POST_CUTOFF_DONOR",
+          "v3B:V3B_POST_CUTOFF_ROW"
+        ]
+      },
+      "expected": {
+        "all_5_illegal_injections_rejected": true,
+        "isolated_hash_equal": true
+      },
+      "failure_codes_triggered": [
+        "admit:SEGMENT_EXCEEDS_CUTOFF",
+        "domain:FORBIDDEN_DOMAIN_ACCESS",
+        "split:POST_CUTOFF_EVENT_IN_SPLIT",
+        "v3A:V3A_POST_CUTOFF_DONOR",
+        "v3B:V3B_POST_CUTOFF_ROW"
+      ],
+      "fixture_id": "03",
+      "max_abs_error": 0.0,
+      "name": "simulated_2024_isolation_and_cutoff_rejection",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_03 -v"
+    },
+    {
+      "actual": {
+        "fp_state_long": "EARLY_BREAKDOWN",
+        "fp_state_short": "EARLY_BREAKDOWN",
+        "max_abs_error": 6.810524366684945e-15,
+        "multiscale_zero_dd_ok": true,
+        "nonpositive_min_low": -50.0,
+        "nonpositive_reason": "MIRROR_NONPOSITIVE_PRICE_DOMAIN",
+        "role_long": "FAST_RECLAIM",
+        "role_short": "FAST_RECLAIM"
+      },
+      "expected": {
+        "fp_states_match": true,
+        "max_abs_error_le": 1e-12,
+        "nonpositive_min_low": -50.0,
+        "nonpositive_reason": "MIRROR_NONPOSITIVE_PRICE_DOMAIN",
+        "roles_match": true
+      },
+      "failure_codes_triggered": [
+        "MIRROR_NONPOSITIVE_PRICE_DOMAIN"
+      ],
+      "fixture_id": "04",
+      "max_abs_error": 6.810524366684945e-15,
+      "name": "local_ohlc_mirror_symmetry_and_positive_domain",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_04 -v"
+    },
+    {
+      "actual": {
+        "max_abs_error": 6.217248937900877e-15,
+        "states_match": true,
+        "unscaled_cost_ratio_diff": 0.18544852161667036
+      },
+      "expected": {
+        "all_states_match": true,
+        "max_abs_error_le": 1e-12,
+        "unscaled_cost_breaks_invariance": true
+      },
+      "failure_codes_triggered": [
+        "UNSCALED_COST_RATIO_DRIFT"
+      ],
+      "fixture_id": "05",
+      "max_abs_error": 6.217248937900877e-15,
+      "name": "proportional_scale_invariance",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_05 -v"
+    },
+    {
+      "actual": {
+        "doji": {
+          "continuity_id": "K1",
+          "contract": "C1",
+          "missing_reason": "ZERO_ATR",
+          "n_valid_tr": 60,
+          "period": 60,
+          "valid": false,
+          "value": null
+        },
+        "exact_60tr": {
+          "continuity_id": "CONT_01",
+          "contract": "VSYM_00_C1",
+          "missing_reason": "NONE",
+          "n_valid_tr": 60,
+          "period": 60,
+          "valid": true,
+          "value": 8.553851211593093
+        },
+        "nan": {
+          "continuity_id": "CONT_01",
+          "contract": "VSYM_00_C1",
+          "missing_reason": "NON_FINITE_OHLC",
+          "n_valid_tr": 0,
+          "period": 60,
+          "valid": false,
+          "value": null
+        },
+        "roll": {
+          "continuity_id": "CONT_01",
+          "contract": "VSYM_00_C2",
+          "missing_reason": "CONTRACT_BREAK",
+          "n_valid_tr": 29,
+          "period": 60,
+          "valid": false,
+          "value": null
+        },
+        "short_59tr": {
+          "continuity_id": "CONT_01",
+          "contract": "VSYM_00_C1",
+          "missing_reason": "PREWARM_INSUFFICIENT",
+          "n_valid_tr": 59,
+          "period": 60,
+          "valid": false,
+          "value": null
+        }
+      },
+      "expected": {
+        "doji_reason": "ZERO_ATR",
+        "exact_60tr_valid": true,
+        "nan_reason": "NON_FINITE_OHLC",
+        "roll_reason": "CONTRACT_BREAK",
+        "short_59tr_reason": "PREWARM_INSUFFICIENT"
+      },
+      "failure_codes_triggered": [
+        "ZERO_ATR",
+        "PREWARM_INSUFFICIENT",
+        "CONTRACT_BREAK",
+        "NON_FINITE_OHLC"
+      ],
+      "fixture_id": "06",
+      "max_abs_error": 0.0,
+      "name": "degenerate_bars_prewarm_and_contract_roll_guards",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_06 -v"
+    },
+    {
+      "actual": {
+        "atr_double": {
+          "a_curr": 8.0,
+          "a_prev": 4.0,
+          "cause_class": "DENOM_ONLY_ATR_EXPANSION",
+          "delta_norm": -1.25,
+          "denom_only_false_contraction": true,
+          "denom_term": -1.25,
+          "fast_delta": 0.5,
+          "g_curr": 10.0,
+          "g_prev": 10.0,
+          "geom_term": 0.0,
+          "identity_error": 0.0,
+          "is_geometric_contraction": false,
+          "is_rail_break": false,
+          "mid_delta": 0.5
+        },
+        "fast_drop": {
+          "a_curr": 4.0,
+          "a_prev": 4.0,
+          "cause_class": "FAST_PULLBACK_MID_FLAT",
+          "delta_norm": -0.5,
+          "denom_only_false_contraction": false,
+          "denom_term": 0.0,
+          "fast_delta": -2.0,
+          "g_curr": 8.0,
+          "g_prev": 10.0,
+          "geom_term": -0.5,
+          "identity_error": 0.0,
+          "is_geometric_contraction": true,
+          "is_rail_break": false,
+          "mid_delta": 0.0
+        },
+        "fast_stall": {
+          "a_curr": 4.0,
+          "a_prev": 4.0,
+          "cause_class": "FAST_STALL_MID_CATCHUP",
+          "delta_norm": -0.5,
+          "denom_only_false_contraction": false,
+          "denom_term": 0.0,
+          "fast_delta": 0.0,
+          "g_curr": 8.0,
+          "g_prev": 10.0,
+          "geom_term": -0.5,
+          "identity_error": 0.0,
+          "is_geometric_contraction": true,
+          "is_rail_break": false,
+          "mid_delta": 2.0
+        },
+        "mid_catchup": {
+          "a_curr": 4.0,
+          "a_prev": 4.0,
+          "cause_class": "BOTH_POS_MID_CATCHUP",
+          "delta_norm": -0.5,
+          "denom_only_false_contraction": false,
+          "denom_term": 0.0,
+          "fast_delta": 1.0,
+          "g_curr": 8.0,
+          "g_prev": 10.0,
+          "geom_term": -0.5,
+          "identity_error": 0.0,
+          "is_geometric_contraction": true,
+          "is_rail_break": false,
+          "mid_delta": 3.0
+        },
+        "rail_break": {
+          "a_curr": 4.0,
+          "a_prev": 4.0,
+          "cause_class": "RAIL_BREAK",
+          "delta_norm": -0.75,
+          "denom_only_false_contraction": false,
+          "denom_term": 0.0,
+          "fast_delta": -3.0,
+          "g_curr": -1.0,
+          "g_prev": 2.0,
+          "geom_term": -0.75,
+          "identity_error": 0.0,
+          "is_geometric_contraction": false,
+          "is_rail_break": true,
+          "mid_delta": 0.0
+        }
+      },
+      "expected": {
+        "atr_double_denom_term": -1.25,
+        "atr_double_geom_term": 0.0,
+        "atr_double_is_geom_contraction": false,
+        "distinct_causes": [
+          "FAST_STALL_MID_CATCHUP",
+          "BOTH_POS_MID_CATCHUP",
+          "FAST_PULLBACK_MID_FLAT"
+        ],
+        "rail_break": true
+      },
+      "failure_codes_triggered": [
+        "DENOM_ONLY_ATR_EXPANSION",
+        "RAIL_BREAK"
+      ],
+      "fixture_id": "07",
+      "max_abs_error": 0.0,
+      "name": "contraction_geom_vs_atr_denom_and_cause_separation",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_07 -v"
+    },
+    {
+      "actual": {
+        "cost_ratio_sweep": {
+          "0.2": {
+            "cost_at_or_above_wall_at_entry": false,
+            "cost_price": 0.8,
+            "cost_stress_ge_0_5a": false,
+            "max_d_net_diag": 0.2,
+            "max_d_price": 0.0,
+            "max_u_net": 2.3,
+            "state": "CLEAN_ADVANCE",
+            "y_primary": 1
+          },
+          "0.6": {
+            "cost_at_or_above_wall_at_entry": false,
+            "cost_price": 2.4,
+            "cost_stress_ge_0_5a": true,
+            "max_d_net_diag": 0.6,
+            "max_d_price": 0.0,
+            "max_u_net": 1.9,
+            "state": "CLEAN_ADVANCE",
+            "y_primary": 1
+          },
+          "1.0": {
+            "cost_at_or_above_wall_at_entry": true,
+            "cost_price": 4.0,
+            "cost_stress_ge_0_5a": true,
+            "max_d_net_diag": 1.0,
+            "max_d_price": 0.0,
+            "max_u_net": 1.5,
+            "state": "CLEAN_ADVANCE",
+            "y_primary": 1
+          },
+          "1.1": {
+            "cost_at_or_above_wall_at_entry": true,
+            "cost_price": 4.4,
+            "cost_stress_ge_0_5a": true,
+            "max_d_net_diag": 1.1,
+            "max_d_price": 0.0,
+            "max_u_net": 1.4,
+            "state": "UNRESOLVED_DRIFT",
+            "y_primary": 0
+          },
+          "1.2": {
+            "cost_at_or_above_wall_at_entry": true,
+            "cost_price": 4.8,
+            "cost_stress_ge_0_5a": true,
+            "max_d_net_diag": 1.2,
+            "max_d_price": 0.0,
+            "max_u_net": 1.3,
+            "state": "UNRESOLVED_DRIFT",
+            "y_primary": 0
+          }
+        },
+        "gap_dn": "OPEN_GAP_DOWN",
+        "gap_up": "OPEN_GAP_UP",
+        "h111_c4p4": "CLEAN_ADVANCE",
+        "h31": {
+          "reason": "TRUNCATED_HORIZON",
+          "state": "RIGHT_CENSORED",
+          "y_primary": null
+        },
+        "l96": "EARLY_BREAKDOWN",
+        "neg_codes": [
+          "WORLD_CLOSE_NONZERO_COST"
+        ],
+        "sb_dn": "SUBBAR_RESOLVED_DOWN",
+        "sb_up": "SUBBAR_RESOLVED_UP",
+        "short_1p0": "CLEAN_ADVANCE",
+        "short_1p1": "UNRESOLVED_DRIFT",
+        "trade_fill_parity": {
+          "double_charged_roundtrip_c": false,
+          "gross_px": 8.0,
+          "net_atr60": 1.65,
+          "net_px": 6.6,
+          "origin_contract": "TRADE_FILL",
+          "side": 1,
+          "total_cost_px": 1.4,
+          "total_fee_px": 0.4,
+          "total_slip_px": 1.0
+        }
+      },
+      "expected": {
+        "gap_dn": "OPEN_GAP_DOWN",
+        "gap_up": "OPEN_GAP_UP",
+        "h111_c4p4": "CLEAN_ADVANCE",
+        "h31": "RIGHT_CENSORED",
+        "l96": "EARLY_BREAKDOWN",
+        "sb_dn": "SUBBAR_RESOLVED_DOWN",
+        "sb_up": "SUBBAR_RESOLVED_UP",
+        "short_1p0": "CLEAN_ADVANCE",
+        "short_1p1": "UNRESOLVED_DRIFT",
+        "sweep_states": {
+          "0.2": "CLEAN_ADVANCE",
+          "0.6": "CLEAN_ADVANCE",
+          "1.0": "CLEAN_ADVANCE",
+          "1.1": "UNRESOLVED_DRIFT",
+          "1.2": "UNRESOLVED_DRIFT"
+        }
+      },
+      "failure_codes_triggered": [
+        "WORLD_CLOSE_NONZERO_COST",
+        "COST_AT_OR_ABOVE_WALL_AT_ENTRY"
+      ],
+      "fixture_id": "08",
+      "max_abs_error": 0.0,
+      "name": "first_passage_physical_wall_and_cost_boundary_p1_02",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_08 -v"
+    },
+    {
+      "actual": {
+        "neg_codes": [
+          "SUBBAR_OUTSIDE_PARENT_SPAN"
+        ],
+        "sensitivity": {
+          "ambiguous_all_down_lower_bound": 0.25,
+          "ambiguous_all_up_upper_bound": 0.5,
+          "drop_ambiguous_rate": 0.3333333333333333,
+          "n_complete_uncensored": 4,
+          "n_total": 4,
+          "primary_rate": 0.25,
+          "resolved_only_rate": 0.5,
+          "state_counts": {
+            "AMBIGUOUS_SAME_BAR": 1,
+            "CLEAN_ADVANCE": 1,
+            "EARLY_BREAKDOWN": 1,
+            "RIGHT_CENSORED": 0,
+            "UNFILLED_ENTRY": 0,
+            "UNRESOLVED_DRIFT": 1
+          }
+        },
+        "states": [
+          "CLEAN_ADVANCE",
+          "EARLY_BREAKDOWN",
+          "AMBIGUOUS_SAME_BAR",
+          "UNRESOLVED_DRIFT"
+        ]
+      },
+      "expected": {
+        "lower_bound": 0.25,
+        "primary_rate": 0.25,
+        "states": [
+          "CLEAN_ADVANCE",
+          "EARLY_BREAKDOWN",
+          "AMBIGUOUS_SAME_BAR",
+          "UNRESOLVED_DRIFT"
+        ],
+        "upper_bound": 0.5
+      },
+      "failure_codes_triggered": [
+        "SUBBAR_OUTSIDE_PARENT_SPAN"
+      ],
+      "fixture_id": "09",
+      "max_abs_error": 0.0,
+      "name": "same_bar_dual_touch_and_unresolved_sensitivity",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_09 -v"
+    },
+    {
+      "actual": {
+        "cross_contract": {
+          "reason": "CONTRACT_ROLL_CENSORED",
+          "state": "RIGHT_CENSORED",
+          "y_primary": null
+        },
+        "cross_fold": {
+          "reason": "CROSS_FOLD_CUTOFF_CENSORED",
+          "state": "RIGHT_CENSORED",
+          "y_primary": null
+        },
+        "h31": {
+          "reason": "TRUNCATED_HORIZON",
+          "state": "RIGHT_CENSORED",
+          "y_primary": null
+        },
+        "post_exit": {
+          "post_exit_anchor_price": 100.0,
+          "post_exit_mfe_a": 2.0,
+          "post_exit_observed_bars": 28,
+          "reached_up_after_exit": true,
+          "simulated_exit_bar_j": 4,
+          "world_full_outcome": {
+            "atr60": 4.0,
+            "censor_reason": "NONE",
+            "clip_r_h": 0.125,
+            "cost_at_or_above_wall_at_entry": false,
+            "cost_price": 0.0,
+            "cost_ratio": 0.0,
+            "cost_stress_ge_0_5a": false,
+            "down_thr": 1.0,
+            "first_down_bar": null,
+            "first_event_bar": 12,
+            "first_up_bar": 12,
+            "horizon": 32,
+            "mae_net_a_diag": 0.125,
+            "mae_price_a": 0.125,
+            "maturity_at": 218800,
+            "max_d_net_diag": 0.125,
+            "max_d_price": 0.125,
+            "max_u_net": 2.0,
+            "mfe_net_a": 2.0,
+            "mfe_price_a": 2.0,
+            "observed_bars": 32,
+            "observed_first_event": "CLEAN_ADVANCE",
+            "origin_contract": "WORLD_CLOSE",
+            "origin_price": 100.0,
+            "r_h": 0.125,
+            "resolution_source": "SINGLE_TOUCH_UP",
+            "right_censored": false,
+            "side": 1,
+            "state": "CLEAN_ADVANCE",
+            "up_thr": 1.5,
+            "y_primary": 1
+          },
+          "world_truncated_at_exit": false
+        },
+        "tail_recall_early": {
+          "missed_ids": [],
+          "n_late_alarm_not_counted": 0,
+          "n_missed": 0,
+          "n_recalled": 1,
+          "n_tail_waves": 1,
+          "recall_rate": 1.0,
+          "recalled_ids": [
+            "W1"
+          ]
+        },
+        "tail_recall_late": {
+          "missed_ids": [
+            "W1"
+          ],
+          "n_late_alarm_not_counted": 1,
+          "n_missed": 1,
+          "n_recalled": 0,
+          "n_tail_waves": 1,
+          "recall_rate": 0.0,
+          "recalled_ids": []
+        }
+      },
+      "expected": {
+        "late_alarm_not_counted": 1,
+        "three_censored_y_primary_none": true,
+        "world_first_event_bar": 12,
+        "world_not_truncated_at_e1": true
+      },
+      "failure_codes_triggered": [
+        "TRUNCATED_HORIZON",
+        "CROSS_FOLD_CUTOFF_CENSORED",
+        "CONTRACT_ROLL_CENSORED"
+      ],
+      "fixture_id": "10",
+      "max_abs_error": 0.0,
+      "name": "right_censoring_and_post_exit_world_continuation",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_10 -v"
+    },
+    {
+      "actual": {
+        "all_folds_zero_cross": true,
+        "fold_proof_hash": "394977481e7920c4efa604ef55612506bd1b8adb577b5ada78b19139ec395e2f",
+        "naive_transitive_mega_group_count": 1,
+        "neg_codes": [
+          "DUPLICATE_PRIMARY_KEY"
+        ],
+        "outer_2020_purged_counts": {
+          "PURGED_EMBARGO_4BAR": 1,
+          "PURGED_UNMATURED_LABEL": 1
+        },
+        "u_fixed_block_count": 10,
+        "w_2020_00_total_weight": 1.0
+      },
+      "expected": {
+        "duplicate_id_rejected": true,
+        "naive_transitive_mega_group_count": 1,
+        "purged_unmatured_and_embargo": true,
+        "u_fixed_block_count": 10,
+        "w_2020_00_total_weight": 1.0,
+        "zero_group_crossing_all_folds": true
+      },
+      "failure_codes_triggered": [
+        "DUPLICATE_PRIMARY_KEY",
+        "PURGED_UNMATURED_LABEL",
+        "PURGED_EMBARGO_4BAR"
+      ],
+      "fixture_id": "11",
+      "max_abs_error": 0.0,
+      "name": "wave_grouping_weight_conservation_and_dense_u_blocks",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_11 -v"
+    },
+    {
+      "actual": {
+        "cap_after_3000_loss": 2000.0,
+        "cap_after_5000_loss": 0.0,
+        "delta_r": 0.5,
+        "kept_features": [
+          "price_ret1",
+          "price_body"
+        ],
+        "neg_codes": [
+          "world_dict:FORBIDDEN_ACCOUNT_FIELD_IN_WORLD_LAYER",
+          "u_enum:FORBIDDEN_ACCOUNT_FIELD_IN_WORLD_LAYER",
+          "world_snap:ACTION_SNAPSHOT_PASSED_TO_WORLD_SCORER",
+          "bridge:MISSING_FILL_BRIDGE_G0_SHA",
+          "shallow:FORK_CONTAMINATED_ROOT",
+          "profit_scale:RISK_BUDGET_EXCEEDED_NO_PROFIT_SCALING",
+          "r_ref_drift:R_REF_DENOMINATOR_DRIFT"
+        ],
+        "profit_scaling_rejected": true,
+        "removal_trace": {
+          "F": [
+            "EXPLICIT_REMOVED_ROOT"
+          ],
+          "H": [
+            "EXPLICIT_REMOVED_ROOT"
+          ],
+          "W1": [
+            "EXPLICIT_REMOVED_ROOT"
+          ],
+          "f_missing_mask": [
+            "DESCENDANT_OF:f_proj_j1"
+          ],
+          "f_proj_j1": [
+            "DESCENDANT_OF:F"
+          ],
+          "f_proj_rank": [
+            "DESCENDANT_OF:f_proj_j1"
+          ],
+          "f_role_at_t": [
+            "DESCENDANT_OF:f_proj_rank"
+          ],
+          "f_sample_filter": [
+            "DESCENDANT_OF:f_role_at_t"
+          ],
+          "h_anchor_dist": [
+            "DESCENDANT_OF:H"
+          ],
+          "w1_fan_score": [
+            "DESCENDANT_OF:W1"
+          ]
+        },
+        "removed_count": 10,
+        "root_unchanged": true,
+        "sibling_unchanged": true,
+        "u_roster_invariant": true
+      },
+      "expected": {
+        "cap_after_3000_loss": 2000.0,
+        "cap_after_5000_loss": 0.0,
+        "delta_r": 0.5,
+        "fork_isolated": true,
+        "kept_features_only": [
+          "price_ret1",
+          "price_body"
+        ],
+        "profit_scaling_rejected": true,
+        "u_roster_invariant": true
+      },
+      "failure_codes_triggered": [
+        "world_dict:FORBIDDEN_ACCOUNT_FIELD_IN_WORLD_LAYER",
+        "u_enum:FORBIDDEN_ACCOUNT_FIELD_IN_WORLD_LAYER",
+        "world_snap:ACTION_SNAPSHOT_PASSED_TO_WORLD_SCORER",
+        "bridge:MISSING_FILL_BRIDGE_G0_SHA",
+        "shallow:FORK_CONTAMINATED_ROOT",
+        "profit_scale:RISK_BUDGET_EXCEEDED_NO_PROFIT_SCALING",
+        "r_ref_drift:R_REF_DENOMINATOR_DRIFT"
+      ],
+      "fixture_id": "12",
+      "max_abs_error": 0.0,
+      "name": "world_isolation_transitive_ablation_fork_and_p1_06_risk",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_12 -v"
+    },
+    {
+      "actual": {
+        "cheat_asym_codes": [
+          "ASYMMETRIC_C_BUDGET",
+          "INSUFFICIENT_C_GRID",
+          "ASYMMETRIC_C_BUDGET",
+          "INSUFFICIENT_C_GRID",
+          "ASYMMETRIC_C_BUDGET",
+          "INSUFFICIENT_C_GRID",
+          "ASYMMETRIC_C_BUDGET",
+          "INSUFFICIENT_C_GRID"
+        ],
+        "cheat_frozen_codes": [
+          "FROZEN_TOPK_CHEAT",
+          "FROZEN_TOPK_CHEAT",
+          "FROZEN_TOPK_CHEAT",
+          "FROZEN_TOPK_CHEAT"
+        ],
+        "cheat_reslice_codes": [
+          "RIBBON_RESLICE_DETECTED"
+        ],
+        "cheat_wrong_yr_codes": [
+          "FUTURE_OR_POST_CUTOFF_DONOR",
+          "WRONG_STRATUM_OR_YEAR_DONOR"
+        ],
+        "fpr_verdicts": {
+          "126": "PASS",
+          "127": "HOLD",
+          "173": "HOLD",
+          "174": "FAIL"
+        },
+        "n2_step_clean_delta_auc": 0.06068825149294417,
+        "n2_step_proxy_delta_auc": -0.004957687168526556,
+        "swap_rejected_code": "OUTER_FOLD_BASELINE_SWAP_FORBIDDEN",
+        "tree_asym_code": "TREE_BUDGET_ASYMMETRY",
+        "v3a_exchangeable_share": 1.0,
+        "v3a_positive_status": "OK",
+        "v3a_singleton_status": "HOLD_LOW_EXCHANGEABILITY"
+      },
+      "expected": {
+        "all_4_cheats_caught": true,
+        "all_5_illegal_formal_pass_blocked": true,
+        "fpr_cutoffs": {
+          "126": "PASS",
+          "127": "HOLD",
+          "173": "HOLD",
+          "174": "FAIL"
+        },
+        "v3a_positive_status": "OK",
+        "v3a_singleton_status": "HOLD_LOW_EXCHANGEABILITY"
+      },
+      "failure_codes_triggered": [
+        "ASYMMETRIC_C_BUDGET",
+        "FROZEN_TOPK_CHEAT",
+        "FUTURE_OR_POST_CUTOFF_DONOR",
+        "INSUFFICIENT_C_GRID",
+        "OUTER_FOLD_BASELINE_SWAP_FORBIDDEN",
+        "RIBBON_RESLICE_DETECTED",
+        "TREE_BUDGET_ASYMMETRY",
+        "WRONG_STRATUM_OR_YEAR_DONOR"
+      ],
+      "fixture_id": "13",
+      "max_abs_error": 0.0,
+      "name": "null_wiring_cheat_interception_and_wilson_fpr_cutoffs",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_13 -v"
+    },
+    {
+      "actual": {
+        "empirical_power_status": "CALIBRATION_NOT_RUN",
+        "neg_codes": [
+          "FORMAL_SEED_NAMESPACE_LOCKED",
+          "DUPLICATE_REP_IDS_DETECTED"
+        ],
+        "p1_real_mean_delta_auc": 0.15859023616080692,
+        "p1_v3b_null_mean_delta_auc": 0.01179948810513845,
+        "power_verdicts": {
+          "1564": "FAIL",
+          "1565": "HOLD",
+          "1635": "HOLD",
+          "1636": "PASS"
+        },
+        "replay_hash_a": "4a154622142ae3202869f725dc0fd2b85f386aa1f4d987957676a50684068ed9",
+        "replay_hash_b": "4a154622142ae3202869f725dc0fd2b85f386aa1f4d987957676a50684068ed9"
+      },
+      "expected": {
+        "empirical_power_status": "CALIBRATION_NOT_RUN",
+        "formal_seed_locked_and_dup_rejected": true,
+        "p1_real_gt_null": true,
+        "power_cutoffs": {
+          "1564": "FAIL",
+          "1565": "HOLD",
+          "1635": "HOLD",
+          "1636": "PASS"
+        },
+        "replay_hash_identical": true
+      },
+      "failure_codes_triggered": [
+        "DUPLICATE_REP_IDS_DETECTED",
+        "FORMAL_SEED_NAMESPACE_LOCKED"
+      ],
+      "fixture_id": "14",
+      "max_abs_error": 0.0,
+      "name": "p1_signal_wiring_replay_determinism_and_wilson_power_cutoffs",
+      "passed": true,
+      "rerun_command": "PYTHONPATH=src python3 -B -m unittest tests.test_05_fixtures14_and_verify.TestFixtures14.test_fixture_14 -v"
+    }
+  ],
+  "fixtures_hash": "a173fad9eb991cafe64f40fcc9d4b62a6d73d3dd242d0b9c991627d5b6118a50",
+  "n_passed": 14,
+  "n_total": 14,
+  "schema_version": "E00_FIXTURES_14_V1"
+}

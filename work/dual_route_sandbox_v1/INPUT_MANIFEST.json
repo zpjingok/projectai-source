@@ -1,0 +1,75 @@
+{
+  "manifest_version": "E00_INPUT_MANIFEST_v1",
+  "design_documents_sha256": {
+    "handoff/lifecycle_to_batch5_20261216/BLUEPRINT.md": "6688855c03e121bd7bddaca7909b1e5147f07fbdb3940caa332de375702c4346",
+    "handoff/lifecycle_to_batch5_20261216/GEMINI_REVIEW.md": "4c2c36c87a25e56532be3d8ca2407423b566528b0754dc9d835286cd3606cd02",
+    "handoff/lifecycle_to_batch5_20261216/GEMINI_RC1_REPORT.md": "26770a0a12db57b01ef911f01891d1200e8588ff3b8638bf90a1604f6976d7cc",
+    "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2.md": "d550ceddf4dfe9e66d6812708dd8f359fbe2f1856a2d50b295f58e55c3a8c9bf",
+    "handoff/lifecycle_to_batch5_20261216/RC2_DECISIONS.md": "de6828e58263223767f8d4dd548de235ac587066bcdec66b2e6d4022c3fc6093",
+    "handoff/lifecycle_to_batch5_20261216/E00_ANTIGRAVITY.md": "5a35ef42abb8ada82aee64e14e81f41d4bd36129a1b161cbc60446f519f72496",
+    "handoff/lifecycle_to_batch5_20261216/E00_GEMINI.md": "e63217d61edb7585aa306fdfcde9dfbc3b10b89dddf4ddbf1525c4257352947b"
+  },
+  "data_inputs": {
+    "domain": "S",
+    "source": "DETERMINISTIC_IN_MEMORY_SYNTHETIC_GENERATORS",
+    "real_market_data_files_read": [],
+    "historical_cache_files_read": [],
+    "model_weights_files_read": [],
+    "real_chart_cards_read": []
+  },
+  "forbidden_sources_never_read": [
+    "market-data/",
+    "runs/wo_inc01_20261215/",
+    "strategy-research-v2/",
+    "live_monitor/",
+    "quant_lib/",
+    "e08_backtest/"
+  ],
+  "synthetic_smoke_spec": {
+    "seed_root": 20261216,
+    "namespace": "E00_SMOKE",
+    "formal_reserved_namespace": "FORMAL_N2000_RESERVED_DO_NOT_RUN",
+    "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ],
+    "outer_val_years": [
+      2020,
+      2021,
+      2022,
+      2023
+    ],
+    "waves_per_year": 32,
+    "virtual_symbols": 10,
+    "wave_length_choices": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "scenarios": [
+      "N0",
+      "N1",
+      "N2",
+      "N2_STEP",
+      "N3",
+      "N4",
+      "P1",
+      "P2"
+    ],
+    "reps_per_scenario": 5,
+    "c_grid": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "top_k_candidate_cols": 3,
+    "p1_predetermined_signal_beta": 0.85
+  }
+}

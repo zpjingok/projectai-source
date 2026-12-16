@@ -1,0 +1,14 @@
+# E00 (WO-00 Rev.2) Exact Copy-Pasteable Replay Commands
+# Execute inside an extracted copy of E00_REVIEW.zip (or work/dual_route_sandbox_v1/) with -B and 1 thread.
+
+# Command 1: Run all unit tests & 14 positive/negative fixtures (pure Python stdlib, -B)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src python3 -B -m unittest discover -s tests -v
+
+# Command 2: Run independent verifier on original bundle (checks manifest SHA256, sanitization, fold_proof, 14 fixtures, 40 drills, donor traces, Wilson math)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src python3 -B src/verify.py --bundle-dir .
+
+# Command 3: Clean full rebuild into a fresh replay directory (never overwrites original) & bit-exact diff check
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src python3 -B src/cli.py run-all --source-dir . --out-dir ../e00_clean_replay && PYTHONPATH=src python3 -B src/cli.py compare-replay --orig-dir . --replay-dir ../e00_clean_replay
+
+# Command 4: Run 7 tamper negative attacks on isolated temp copies (all 7 must trigger non-zero exit code)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src python3 -B src/cli.py tamper-test --bundle-dir . --tmp-dir ../e00_tamper_tmp

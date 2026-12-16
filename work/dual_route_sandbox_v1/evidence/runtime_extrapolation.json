@@ -1,0 +1,25 @@
+{
+  "exceeds_tier_s_2core_h_cap": true,
+  "extrapolated_8env_n2000_core_hours_with_25pct_margin": 699.9890494626015,
+  "extrapolated_single_env_n2000_core_hours_with_25pct_margin": 87.49863118282519,
+  "formal_n_per_cell": 2000,
+  "formal_waves_per_year": 500,
+  "mean_smoke_rep_seconds": 3.262039196828846,
+  "measured_mean_smoke_rep_seconds": 3.262039196828846,
+  "measured_smoke_waves_per_year": 32,
+  "per_scenario_mean_seconds": {
+    "N0": 3.0002183666452766,
+    "N1": 3.1135095834732054,
+    "N2": 2.243723774794489,
+    "N2_STEP": 8.06387384980917,
+    "N3": 3.0516901917755606,
+    "N4": 2.058600574918091,
+    "P1": 2.2044036334380506,
+    "P2": 2.3602935997769237
+  },
+  "safety_margin_multiplier": 1.25,
+  "slowest_smoke_rep_seconds": 8.06387384980917,
+  "slowest_smoke_scenario": "N2_STEP",
+  "unmeasured_caveat": "Pure-Python 1-core smoke linear wave-count extrapolation ONLY. Does NOT include full 6-value C-grid or 20,000-rep bootstrap or real-data IO; actual formal N=2000 calibration requires separate budget/authorization and vectorized implementation benchmarked on 1% formal pilot per BLUEPRINT_RC2 §11.",
+  "wave_scale_factor": 15.625
+}

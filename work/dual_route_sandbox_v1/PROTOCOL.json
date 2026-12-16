@@ -1,0 +1,156 @@
+{
+  "protocol_version": "E00_LC5_RC2_v1.0",
+  "work_order_id": "E00",
+  "work_order_alias": "WO-00 Rev.2",
+  "design_version": "LC5-RC2",
+  "design_active_doc": "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2.md",
+  "design_fingerprints_sha256": {
+    "BLUEPRINT_RC2.md": "d550ceddf4dfe9e66d6812708dd8f359fbe2f1856a2d50b295f58e55c3a8c9bf",
+    "RC2_DECISIONS.md": "de6828e58263223767f8d4dd548de235ac587066bcdec66b2e6d4022c3fc6093",
+    "E00_ANTIGRAVITY.md": "5a35ef42abb8ada82aee64e14e81f41d4bd36129a1b161cbc60446f519f72496",
+    "E00_GEMINI.md": "e63217d61edb7585aa306fdfcde9dfbc3b10b89dddf4ddbf1525c4257352947b",
+    "GEMINI_RC1_REPORT.md": "26770a0a12db57b01ef911f01891d1200e8588ff3b8638bf90a1604f6976d7cc"
+  },
+  "baseline_code": {
+    "git_branch": "codex/stop-r2p1-closure-archive",
+    "git_commit": "3d64a8eccf6dbdfad169c245aec92fabe2cb5b93",
+    "git_parent": "8983e66804bfe083ad38f98d60de79ad008f97c5",
+    "ledger_readonly_prefix_lines": 317,
+    "ledger_readonly_max_trial": 408,
+    "ledger_readonly_prefix_sha256": "ce12cc2e1a53a0119f61d2c5b5e6afa1f60b939db8579c73586cff5e81659563"
+  },
+  "authorization": {
+    "issuer": "ZPJ",
+    "issued_date": "2026-12-16",
+    "executor": "Antigravity",
+    "independent_reviewer": "Gemini",
+    "single_order_only": true,
+    "writable_root": "work/dual_route_sandbox_v1",
+    "stop_after_delivery": true
+  },
+  "domains": {
+    "allowed": [
+      "S"
+    ],
+    "forbidden": [
+      "D",
+      "P",
+      "A24",
+      "T5",
+      "OOT_2025",
+      "VAULT_2026",
+      "MT4",
+      "REAL_CARDS",
+      "MODEL_WEIGHTS",
+      "PRODUCTION_MODULES"
+    ]
+  },
+  "clock_contract": {
+    "clock_name": "PROJECT_SHANGHAI_WALL_SEC",
+    "d_domain_right_open_cutoff_ts": 1704067200,
+    "p_domain_right_open_cutoff_ts": 1577836800,
+    "bar_order_is_sole_entry_clock": true
+  },
+  "environment_constraints": {
+    "runtime": "LOCAL_CPU_ONLY",
+    "python_min_version": "3.9",
+    "third_party_deps_required": [],
+    "bytecode_disabled_flag": "-B",
+    "local_tmpdir": "tmp",
+    "thread_limit": 1,
+    "network_allowed": false,
+    "gpu_allowed": false,
+    "production_imports_allowed": false
+  },
+  "budget_tier_s": {
+    "total_wall_clock_min_cap": 60,
+    "total_cpu_cores_cap": 2,
+    "total_cpu_core_hours_cap": 2.0,
+    "builder_wall_clock_min_cap": 48,
+    "builder_cpu_core_hours_cap": 1.6,
+    "reviewer_reserved_wall_clock_min": 12,
+    "reviewer_reserved_cpu_core_hours": 0.4,
+    "peak_ram_gib_cap": 4.0,
+    "temp_disk_gib_cap": 2.0,
+    "retained_bundle_gib_cap": 0.25,
+    "check_threshold_pct": 80,
+    "pack_only_threshold_pct": 90
+  },
+  "tolerances": {
+    "synthetic_float64_mirror_scale_prob": 1e-12,
+    "wilson_math_parity": 1e-12
+  },
+  "statistical_contract_e00": {
+    "wilson_z_95": 1.95996398454,
+    "nominal_alpha": 0.05,
+    "fpr_upper_bound_tolerance": 0.075,
+    "power_lower_bound_floor": 0.8,
+    "formal_n_per_cell": 2000,
+    "formal_n2000_cutoffs": {
+      "fpr_pass_max_k": 126,
+      "fpr_hold_range": [
+        127,
+        173
+      ],
+      "fpr_fail_min_k": 174,
+      "power_fail_max_k": 1564,
+      "power_hold_range": [
+        1565,
+        1635
+      ],
+      "power_pass_min_k": 1636
+    },
+    "smoke_seed_root": 20261216,
+    "smoke_namespace": "E00_SMOKE",
+    "formal_reserved_namespace": "FORMAL_N2000_RESERVED_DO_NOT_RUN",
+    "smoke_scenarios": [
+      "N0",
+      "N1",
+      "N2",
+      "N2_STEP",
+      "N3",
+      "N4",
+      "P1",
+      "P2"
+    ],
+    "smoke_reps_per_scenario": 5,
+    "smoke_total_drills": 40,
+    "formal_calibration_run_in_e00": false,
+    "diagnostic_n200_run_in_e00": false,
+    "bootstrap_20000_run_in_e00": false
+  },
+  "deliverables": {
+    "components": [
+      "src/contracts.py",
+      "src/scale_atr60.py",
+      "src/world_targets_fp.py",
+      "src/vol_baselines_b0_b1.py",
+      "src/split.py",
+      "src/calibration_n3_v3.py",
+      "src/action_fork_stub.py",
+      "src/verify.py"
+    ],
+    "fixtures_count": 14,
+    "smoke_drills_count": 40,
+    "portable_review_zip": "E00_REVIEW.zip"
+  },
+  "highest_allowed_verdict": {
+    "engineering": "INTERFACE_PASS",
+    "calibration": "CALIBRATION_NOT_RUN",
+    "review": "PENDING_INDEPENDENT_REVIEW"
+  },
+  "replay_nondeterministic_exclude_fields": [
+    "captured_at_utc",
+    "started_at_utc",
+    "ended_at_utc",
+    "wall_seconds",
+    "cpu_user_seconds",
+    "cpu_sys_seconds",
+    "cpu_total_seconds",
+    "peak_rss_bytes",
+    "elapsed_ms",
+    "host_platform",
+    "python_version",
+    "generated_at_utc"
+  ]
+}
