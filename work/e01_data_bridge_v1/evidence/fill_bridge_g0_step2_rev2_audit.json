@@ -1,0 +1,283 @@
+{
+  "active_core_v1_defects_logged_from_v1_forensics": [
+    {
+      "symptom": "AssertionError: '585m' != '240m' (session bar spacing vs naive infer_tf_label)",
+      "test": "test_02_macro_to_micro_causal_alignment_and_240m_inference"
+    },
+    {
+      "symptom": "AssertionError: 0 not greater than 0 (empty Min3_5MA count under default 2025-07-01..2026-11-09 window)",
+      "test": "test_10_branch_isolation_strict_min3_5ma_bounds"
+    },
+    {
+      "symptom": "AssertionError: Shuffled return mean 0.1002 exceeded tolerance",
+      "test": "test_14_self_check_b_shuffled_increments_zero_mean"
+    }
+  ],
+  "audit_hash": "3743d642d1911dae53b2640402d046ec41ebe1d1ff09d35a51f7f4bca31f5a8c",
+  "fill_bridge_g0_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "full_suite_17_claimed_passed": false,
+  "pure_stdlib_zero_io_bridge_contract_checks": {
+    "all_pure_stdlib_bridge_checks_passed": true,
+    "bilateral_leg_costs_0t_1t_2t_and_trap": {
+      "cost_0t_roundtrip_price": 0.41200000000000003,
+      "cost_1t_roundtrip_price": 1.412,
+      "cost_2t_roundtrip_price": 2.412,
+      "entry_leg_fee_price": 0.20600000000000002,
+      "exit_leg_fee_price": 0.20600000000000002,
+      "leg_sum_matches_0t": true,
+      "legacy_1t_preset_trap_detected": true,
+      "legacy_trap_excess_price": 0.9999999999999999,
+      "strict_monotonic_0t_lt_1t_lt_2t": true,
+      "tick": 1.0
+    },
+    "gap_stop_at_open_passed": true,
+    "long_short_mirror_max_err": 0.0,
+    "long_short_mirror_passed": true,
+    "mixed_tf_close_ts_sort_order": [
+      "15m",
+      "60m",
+      "240m"
+    ],
+    "mixed_tf_close_ts_sort_passed": true,
+    "same_bar_breakeven_retrace_passed": true
+  },
+  "pytest_invoked_on_core_v1_in_rev2": false,
+  "recursive_ast_audit_core_v1": {
+    "all_tests_blocked_by_class_fixture": true,
+    "audited_file": "e08_backtest/core_v1/tests/test_core_v1.py",
+    "class_fixtures_summary": [
+      {
+        "class_fixture_tainted": true,
+        "class_name": "TestCoreV1Spec17",
+        "class_taint_reasons": [
+          "setUpClass(L54-L64):loaders=['load_pair_data'],dates=['2026-11-09']"
+        ],
+        "fixtures": [
+          {
+            "assigned_attrs": [
+              "T_closed_of_micro",
+              "ds_macro",
+              "ds_micro",
+              "map_macro_to_micro",
+              "prep_macro",
+              "prep_micro",
+              "sym",
+              "tick"
+            ],
+            "end_lineno": 64,
+            "forbidden_symbols": [],
+            "lineno": 54,
+            "loader_calls": [
+              "load_pair_data"
+            ],
+            "name": "setUpClass",
+            "post2023_dates": [
+              "2026-11-09"
+            ],
+            "tainted": true,
+            "touches_live_monitor": false
+          }
+        ],
+        "tainted_class_attrs": [
+          "T_closed_of_micro",
+          "ds_macro",
+          "ds_micro",
+          "map_macro_to_micro",
+          "prep_macro",
+          "prep_micro",
+          "sym",
+          "tick"
+        ]
+      }
+    ],
+    "imports_e08_or_data_adapter": true,
+    "per_test_classification": [
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": true,
+        "reads_tainted_class_attrs": [
+          "ds_micro",
+          "prep_micro"
+        ],
+        "test_name": "test_01_no_lookahead_truncation_invariance"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [
+          "T_closed_of_micro",
+          "ds_macro",
+          "ds_micro",
+          "map_macro_to_micro"
+        ],
+        "test_name": "test_02_macro_to_micro_causal_alignment_and_240m_inference"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [],
+        "test_name": "test_03_mixed_timeframe_sorting_by_bar_close_timestamp"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [],
+        "test_name": "test_04_touch_ma_bounded_and_long_short_mirror"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [],
+        "test_name": "test_05_signed_dist_ma_opposite_signs"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [],
+        "test_name": "test_06_turn_sync_requires_all_four_elements"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [],
+        "test_name": "test_07_same_bar_breakeven_arm_and_intrabar_retrace"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [],
+        "test_name": "test_08_gap_stop_fills_at_open_price"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": true,
+        "reads_tainted_class_attrs": [],
+        "test_name": "test_09_per_symbol_real_tick_size_no_hardcoded_2"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [
+          "ds_macro",
+          "ds_micro",
+          "map_macro_to_micro",
+          "prep_macro",
+          "prep_micro",
+          "sym",
+          "tick"
+        ],
+        "test_name": "test_10_branch_isolation_strict_min3_5ma_bounds"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [
+          "ds_macro",
+          "ds_micro",
+          "map_macro_to_micro",
+          "prep_macro",
+          "prep_micro",
+          "sym",
+          "tick"
+        ],
+        "test_name": "test_11_true_flip_same_bar_same_price_opposite_side"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [
+          "ds_macro",
+          "ds_micro",
+          "map_macro_to_micro",
+          "prep_macro",
+          "prep_micro",
+          "sym",
+          "tick"
+        ],
+        "test_name": "test_12_unbiased_random_baseline_shuffle_before_cooldown"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [
+          "ds_micro",
+          "prep_micro",
+          "tick"
+        ],
+        "test_name": "test_13_self_check_a_no_stop_long_plus_short_zero"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": false,
+        "reads_tainted_class_attrs": [
+          "ds_macro",
+          "ds_micro",
+          "map_macro_to_micro",
+          "tick"
+        ],
+        "test_name": "test_14_self_check_b_shuffled_increments_zero_mean"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": true,
+        "reads_tainted_class_attrs": [],
+        "test_name": "test_15_shared_account_cross_tf_dedup_and_max_total_r"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": true,
+        "reads_tainted_class_attrs": [
+          "sym",
+          "tick"
+        ],
+        "test_name": "test_16_live_monitor_trade_for_trade_parity"
+      },
+      {
+        "classification": "BLOCKED_ALL_BY_CLASS_SETUP_FIXTURE",
+        "direct_taint": true,
+        "reads_tainted_class_attrs": [
+          "ds_micro",
+          "prep_micro"
+        ],
+        "test_name": "test_17_report_numbers_all_present_in_json_and_engine_parity"
+      }
+    ],
+    "tests_blocked": 17,
+    "tests_pure_synthetic_safe": 0,
+    "tests_reading_tainted_self_attrs": [
+      "test_01_no_lookahead_truncation_invariance",
+      "test_02_macro_to_micro_causal_alignment_and_240m_inference",
+      "test_10_branch_isolation_strict_min3_5ma_bounds",
+      "test_11_true_flip_same_bar_same_price_opposite_side",
+      "test_12_unbiased_random_baseline_shuffle_before_cooldown",
+      "test_13_self_check_a_no_stop_long_plus_short_zero",
+      "test_14_self_check_b_shuffled_increments_zero_mean",
+      "test_16_live_monitor_trade_for_trade_parity",
+      "test_17_report_numbers_all_present_in_json_and_engine_parity"
+    ],
+    "tests_reading_tainted_self_attrs_count": 9,
+    "tests_total": 17
+  },
+  "schema_version": "E01_STEP2_REV2_FILL_BRIDGE_G0_AUDIT_V1",
+  "sys_modules_isolation_audit": {
+    "checked_explicit_modules": [
+      "data_adapter",
+      "e08_backtest",
+      "e08_backtest.core_v1",
+      "e08_backtest.core_v1.data",
+      "test_core_v1"
+    ],
+    "checked_prefixes": [
+      "e08_backtest",
+      "quant_lib",
+      "data_adapter",
+      "test_core_v1"
+    ],
+    "context": "step2_rev2_pilot_final",
+    "data_adapter_in_sys_modules": false,
+    "e08_core_v1_data_in_sys_modules": false,
+    "loaded_forbidden_modules": [],
+    "passed": true,
+    "test_core_v1_in_sys_modules": false
+  }
+}

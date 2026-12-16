@@ -1,0 +1,94 @@
+{
+  "protocol_version": "E01_STEP2_REV2_LC5_RC2_v1.0",
+  "work_order_id": "E01",
+  "authorized_steps": [
+    "STEP_1",
+    "STEP_2_REV2"
+  ],
+  "active_step": "STEP_2_REV2",
+  "unapproved_steps": [
+    "STEP_3"
+  ],
+  "design_version": "LC5-RC2",
+  "design_doc": "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2.md",
+  "work_order_doc": "handoff/lifecycle_to_batch5_20261216/E01_ANTIGRAVITY.md",
+  "work_order_doc_sha256": "6456f73c79dd93e77ebccb4a02fe523f40e961ea8604473b9a3a8a0f6a2812dd",
+  "review_doc": "handoff/lifecycle_to_batch5_20261216/E01_GEMINI.md",
+  "review_doc_sha256": "a169b65f16974c8578283b3c88a2aefbf3ecb88b88cd1e8262177b380296861f",
+  "prior_rulings": {
+    "e00_verdict": "INTERFACE_PASS / CALIBRATION_NOT_RUN / ACCEPTED(E00_S_ENGINEERING_ONLY)",
+    "e00_zip_sha256": "e71ebb627637593a1d53890cc6412efba098e8030f497fe70553c1b839c6fa77",
+    "step1_verdict": "ACCEPT_E01_STEP1_PLAN",
+    "step1_commit": "f7c0b5457bf23f87caa6c888359bd053461b6db2",
+    "step1_zip_sha256": "5c1b7bb956d8f21799b4ab9ba682550207fc0b80b618a23df62239f27f2bc090",
+    "step2_v1_verdict": "INVALID_STEP2_CORE_V1_SETUPCLASS_2026_LEAK",
+    "step2_v1_commit": "8b52c06aa57fc766f93ed4f6b888c4eb4f3c9db7",
+    "step2_v1_zip_sha256": "53e04bf3e5dca769dab2440979d87c0858e0d08489c40c7d0a9dd4fce7bb8e08",
+    "joint_audit_ruling": "CONFIRM_STEP2_V1_INVALID_AND_APPROVE_STEP2_REV2_MINIMAL_REMEDIATION",
+    "historical_incident_id": "INC-E01-S2-01",
+    "historical_incident_classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION"
+  },
+  "baseline_code": {
+    "git_branch": "codex/stop-r2p1-closure-archive",
+    "git_commit": "3d64a8eccf6dbdfad169c245aec92fabe2cb5b93",
+    "ledger_readonly_prefix_lines": 317,
+    "ledger_readonly_max_trial": 408,
+    "ledger_readonly_prefix_sha256": "ce12cc2e1a53a0119f61d2c5b5e6afa1f60b939db8579c73586cff5e81659563"
+  },
+  "authorization": {
+    "issuer": "ZPJ",
+    "issued_date": "2026-12-16",
+    "executor": "Antigravity",
+    "independent_reviewer": "Gemini",
+    "writable_root": "work/e01_data_bridge_v1",
+    "prior_sealed_files_untouched": true,
+    "reused_d_only_cache_verified_sha256": {
+      "Cohort_W2_A2_SB1_MainTF_features_D_only.npz": "ff83d2e7edd304f1e0bbedefadab27e7d50f7bcd61a877af000debedb51db118",
+      "Cohort_W2_A2_SB1_MainTF_meta_D_only.parquet": "2f2c207b4f54ac3f660ee5e52cf9bb778b9e06c007df61af6eea4c4e2613ae22",
+      "w2b_v2_strict_outcomes_A2_D_only.parquet": "602843b51409a3e419d2f0c61db946fce998673c4865e390cace13dbdb8973f7"
+    },
+    "local_cache_reopen_budget": 0,
+    "pilot_symbol_only": "CZCE.OI",
+    "pilot_timeframe_only": "60m",
+    "pilot_segment_only": "CZCE.OI105|2020-12-16|2021-04-15",
+    "stop_after_step2_rev2": true
+  },
+  "rev2_mandatory_remediations": {
+    "rem1_recursive_ast_and_zero_e08_data_adapter_import": {
+      "recursive_ast_checks_setupclass_and_attr_taint": true,
+      "core_v1_tests_blocked_count": 17,
+      "forbidden_sys_modules": [
+        "data_adapter",
+        "e08_backtest",
+        "e08_backtest.core_v1",
+        "e08_backtest.core_v1.data",
+        "test_core_v1"
+      ],
+      "forbidden_sys_module_prefixes": [
+        "e08_backtest",
+        "quant_lib",
+        "data_adapter",
+        "test_core_v1"
+      ]
+    },
+    "rem2_pure_stdlib_zero_io_synthetic_bridge_tests": true,
+    "rem3_tightened_pass1_4col_contract": [
+      "event_uid",
+      "symbol",
+      "signal_close_ts",
+      "outcome_end_ts"
+    ],
+    "rem3_pre_registered_step3_and_e02_notes": {
+      "d1_non_d10_symbols_and_b0_key_note": "d1_meta contains non-D10 symbols (CZCE.FG, CZCE.MA) and d1_features_cache.npz contains unlisted B0.npy key; Step 3 must enforce DOMESTIC_ALLOWED_10 whitelist and 5-key NPZ whitelist.",
+      "obs03_e00_determinism_carryover": "Sealed E00 work/dual_route_sandbox_v1/src/calibration_n3_v3.py:424 uses next(iter(don_gids)); preserve E00 immutable and replace with sorted(don_gids)[0] upon E02 inheritance."
+    },
+    "rem4_inherit_inc_e01_s2_01_exposure_permanently": true
+  },
+  "highest_allowed_verdict_step2_rev2": {
+    "engineering": "E01_PILOT_PASS",
+    "calibration": "CALIBRATION_NOT_RUN",
+    "fill_bridge_g0": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "historical_incident_recorded": "INC-E01-S2-01",
+    "review": "PENDING_INDEPENDENT_REVIEW"
+  }
+}

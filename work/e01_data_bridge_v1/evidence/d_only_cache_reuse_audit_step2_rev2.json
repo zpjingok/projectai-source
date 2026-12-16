@@ -1,0 +1,148 @@
+{
+  "a2_tf_coverage_discrepancy_disclosure": {
+    "explanation": "Cohort_W2_A2_SB1_MainTF_meta_D_only contains only pre-outcome r4_valid_w128 & H32-mature rows (240m has 0 rows in the legacy w128 cache despite 2,520 pre-2024 240m rows in w2b_v2_strict_outcomes). Deferred to Step 3 full coverage & <60% HOLD gate accounting.",
+    "meta_D_only_r4_valid_w128_by_tf": {
+      "240m": 0,
+      "30m": 15827,
+      "60m": 2229
+    },
+    "meta_D_only_r4_valid_w128_total_rows": 18056,
+    "w2b_v2_strict_outcomes_A2_D_only_by_tf": {
+      "240m": 2520,
+      "30m": 17378,
+      "60m": 9065
+    },
+    "w2b_v2_strict_outcomes_A2_D_only_total_rows": 28963
+  },
+  "audit_hash": "5eb29763ad69e96029113c16e8ce22b746cc2c7e806536927de11e259e045716",
+  "features_d_only_npz_non_finite_inventory": {
+    "K_phys": {
+      "col_indices_with_nan": [],
+      "dtype": "float32",
+      "n_cols_with_any_nan": 0,
+      "n_rows_with_any_nan": 0,
+      "pct_rows_with_any_nan": 0.0,
+      "shape": [
+        18056,
+        10
+      ],
+      "total_inf_values": 0,
+      "total_nan_values": 0
+    },
+    "R": {
+      "col_indices_with_nan": [],
+      "dtype": "float32",
+      "n_cols_with_any_nan": 0,
+      "n_rows_with_any_nan": 0,
+      "pct_rows_with_any_nan": 0.0,
+      "shape": [
+        18056,
+        11
+      ],
+      "total_inf_values": 0,
+      "total_nan_values": 0
+    },
+    "S": {
+      "col_indices_with_nan": [],
+      "dtype": "float32",
+      "n_cols_with_any_nan": 0,
+      "n_rows_with_any_nan": 0,
+      "pct_rows_with_any_nan": 0.0,
+      "shape": [
+        18056,
+        83
+      ],
+      "total_inf_values": 0,
+      "total_nan_values": 0
+    },
+    "T": {
+      "col_indices_with_nan": [],
+      "dtype": "float32",
+      "n_cols_with_any_nan": 0,
+      "n_rows_with_any_nan": 0,
+      "pct_rows_with_any_nan": 0.0,
+      "shape": [
+        18056,
+        336
+      ],
+      "total_inf_values": 0,
+      "total_nan_values": 0
+    },
+    "W": {
+      "col_indices_with_nan": [
+        30,
+        43,
+        56,
+        70,
+        71,
+        72,
+        79,
+        80,
+        81,
+        154,
+        155,
+        156,
+        157,
+        159,
+        160,
+        161,
+        162,
+        164,
+        165,
+        166,
+        167,
+        169,
+        170,
+        171,
+        172,
+        174,
+        175,
+        176,
+        177,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189
+      ],
+      "dtype": "float32",
+      "n_cols_with_any_nan": 39,
+      "n_rows_with_any_nan": 14867,
+      "pct_rows_with_any_nan": 82.3383,
+      "shape": [
+        18056,
+        194
+      ],
+      "total_inf_values": 0,
+      "total_nan_values": 66658
+    }
+  },
+  "local_cache_reopened_count": 0,
+  "reused_files_sha256": {
+    "Cohort_W2_A2_SB1_MainTF_features_D_only.npz": {
+      "matches_v1_clean_seal": true,
+      "sha256": "ff83d2e7edd304f1e0bbedefadab27e7d50f7bcd61a877af000debedb51db118",
+      "size_bytes": 45791218
+    },
+    "Cohort_W2_A2_SB1_MainTF_meta_D_only.parquet": {
+      "matches_v1_clean_seal": true,
+      "sha256": "2f2c207b4f54ac3f660ee5e52cf9bb778b9e06c007df61af6eea4c4e2613ae22",
+      "size_bytes": 1132164
+    },
+    "w2b_v2_strict_outcomes_A2_D_only.parquet": {
+      "matches_v1_clean_seal": true,
+      "sha256": "602843b51409a3e419d2f0c61db946fce998673c4865e390cace13dbdb8973f7",
+      "size_bytes": 2258022
+    }
+  },
+  "schema_version": "E01_STEP2_REV2_D_ONLY_CACHE_REUSE_AUDIT_V1",
+  "step3_and_e02_carryover_notes": {
+    "d1_cohort_non_d10_and_b0_warning": "d1_meta.parquet contains non-D10 symbols (CZCE.FG, CZCE.MA) and d1_features_cache.npz contains unlisted key B0.npy; Step 3 pre-crop MUST enforce DOMESTIC_ALLOWED_10 and 5-key NPZ whitelist.",
+    "obs03_e00_set_iteration_carryover": "Sealed E00 work/dual_route_sandbox_v1/src/calibration_n3_v3.py:424 uses next(iter(don_gids)). E00 remains strictly read-only/untouched; replace with sorted(don_gids)[0] upon E02 inheritance."
+  }
+}

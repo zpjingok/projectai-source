@@ -1,0 +1,75 @@
+{
+  "all_passed": true,
+  "check_hash": "c62b98eb5dc00f7ca2871aed72c5eeb03338547919a2fe1048738bb67f364398",
+  "discrete_flip_rejected": {
+    "atol": 1e-10,
+    "discrete_error_count": 1,
+    "discrete_errors": [
+      {
+        "code": "DISCRETE_INT_MISMATCH",
+        "orig": 64,
+        "path": "legacy_event_reconciliation.n_ohlc_w128_sha16_exact_match",
+        "replay": 63
+      }
+    ],
+    "float_error_count": 0,
+    "float_errors": [],
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "n_discrete_checked": 214,
+    "n_floats_checked": 48,
+    "passed": false,
+    "rtol": 1e-10
+  },
+  "drift_5e_10_rejected": {
+    "atol": 1e-10,
+    "discrete_error_count": 0,
+    "discrete_errors": [],
+    "float_error_count": 1,
+    "float_errors": [
+      {
+        "abs_diff": 5.000000000000111e-10,
+        "atol": 1e-10,
+        "code": "CONTINUOUS_FLOAT_TOL_EXCEEDED",
+        "orig": 2.2647537623043945e-07,
+        "path": "legacy_event_reconciliation.max_d_only_npz_R4_log_vol_err_f32",
+        "rel_diff": 0.002202882128907147,
+        "replay": 2.2697537623043946e-07,
+        "rtol": 1e-10
+      }
+    ],
+    "max_abs_diff": 5.000000000000111e-10,
+    "max_rel_diff": 0.002202882128907147,
+    "n_discrete_checked": 214,
+    "n_floats_checked": 48,
+    "passed": false,
+    "rtol": 1e-10
+  },
+  "schema_version": "E01_STEP2_REV2_OBS02_CHECK_V1",
+  "standalone_rev2_vs_v1_reconciliation_exact": {
+    "atol": 1e-10,
+    "discrete_error_count": 0,
+    "discrete_errors": [],
+    "float_error_count": 0,
+    "float_errors": [],
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "n_discrete_checked": 13,
+    "n_floats_checked": 9,
+    "passed": true,
+    "rtol": 1e-10
+  },
+  "ulp_1e_12_tolerated": {
+    "atol": 1e-10,
+    "discrete_error_count": 0,
+    "discrete_errors": [],
+    "float_error_count": 0,
+    "float_errors": [],
+    "max_abs_diff": 1.000000000001134e-12,
+    "max_rel_diff": 4.4154715676995605e-06,
+    "n_discrete_checked": 214,
+    "n_floats_checked": 48,
+    "passed": true,
+    "rtol": 1e-10
+  }
+}
