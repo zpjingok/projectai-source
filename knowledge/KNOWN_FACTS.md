@@ -43,3 +43,4 @@
 - **KF-30**：禁跨分母/结局归类(修后亏单59.7%)/裸价代离场；144模块盲拼生5漏孔(D-81)｜证据：`shotcut/conversations/2026-12-02_research_methodology_reset_and_backlog.md`｜2026-12-02｜实测归档
 - **KF-31**：Batch 1冻结M3编码器相对规则轨迹基线T无交易增量(WO-INC-01 3主队列0/9通过,D1 +0.0032/A2 -0.0008/B2 -0.0102,M_orth与K线物理量|ρ|<0.05)且A''32棒逐时刻余弦考题缺相位不变性(V5=58.38%<65%)，均已永久退役｜证据：`shotcut/conversations/2026-12-15_stop_inc01_final_adjudication_archive.md`｜2026-12-15｜独立复验PASS
 - **KF-32**：W2-B v2跨2024净化达122252/122252哈希100%对齐且零泄漏，但A2上高维特征S/W/T稀释极简规则R(波权AUC 0.5395->0.5180)，路线2蒸馏须先守简约性｜证据：`handoff/wo_inc01_20261215/WO_INC01_CLOSE_REPORT.md`｜2026-12-15｜独立复验PASS
+- **KF-33**：纯ATR14分母净推进目标存在快波动率均值回归陷阱：A2上Top5纯因果(0.5719)与R_vol_only(层内0.5845)皆靠低ATR14/ATR60与低log(ATR14/close)获利，切慢ATR60分母即塌陷(Top5 0.5284/净提升-0.025,R_pure -0.0014)且NoStall退化(0.5139<0.5301)；不等长块一维丝带重切片会致95.87%跨月接缝正偏｜证据：`shotcut/conversations/2026-12-16_stop_r2p1_final_adjudication_archive.md`｜2026-12-16｜独立复验PASS

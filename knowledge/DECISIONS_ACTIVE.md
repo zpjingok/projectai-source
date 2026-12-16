@@ -1,6 +1,6 @@
 # 现行有效决定（`knowledge/DECISIONS_ACTIVE.md` · 上限 40 条 / 8 KB）
 
-> 按需查阅，非每次必读；历史与已被取代决定见归档 [`knowledge/archive/DECISIONS_archive_20261203.md`](archive/DECISIONS_archive_20261203.md)。更新日期：`2026-12-15`。
+> 按需查阅，非每次必读；历史与已被取代决定见归档 [`knowledge/archive/DECISIONS_archive_20261203.md`](archive/DECISIONS_archive_20261203.md)。更新日期：`2026-12-16`。
 
 ## 一、目标、范围与底线
 1. **D-01/D-03（目标与样本定位）**：以扣真实成本后的账户长期稳盈利为目标；ZPJ 的样本（`STR-V2-*`）是假说先验而非标准答案，允许数学检验与推翻。
@@ -38,3 +38,4 @@
 27. **D-80（脚本命名规范）**：`quant_lib/` 与 `live_monitor/` 新建模块/单测严禁裸用 `v1.py / v2.py`，必须带简明英文标识 `<slug>_vN.py`。
 28. **D-83（宪法 v2 三层瘦身与 Phase 0 红队口径 · 2026-12-03 新增）**：开工只读三件套 `AGENTS.md + NOW.md + KNOWN_FACTS.md <= 15 KB`，历史归档只 `grep` 不加载；Phase 0 全程严守 `Val_Look=0, MT4_Look=0`、执行扣摩擦去重叠自标注、低维马氏距离孪生 + 10 图视觉快检及 `Lift_min` 状态组合体检。
 29. **D-84（Stop-INC01 退役 Batch 1 `M3` 与 3 路独立边界 · 2026-12-15 新增）**：`codex/wo-inc01-zero-gpu`（`558d1b44`）冻结只读不重跑，永久退役当前 Batch 1 `M3` 编码器（0 GPU 扩训、0 进路线 2/蒸馏）；路线 1（`W1` 白盒）独立演进，路线 2 在 `W2-B v2`（`LE_2023_STRICT`）上仅用 0 GPU 简约因果特征并治理 `A2` 高维稀释；路线 3 全 K 线开放发现受法定保护且与 `W1` 解耦，0 GPU 挂起待具备相位平移不变性+去末端/线性自相关捷径的新目标预注册审批；`OOT_2025`、`Vault_2026` 与 5 迁移品种继续物理封存。
+30. **D-85（Stop-R2P1 封板、`ATR60+NoStall` 强制升级与路线 3 修订门 · 2026-12-16 新增）**：`codex/wo-r2-parsimony-zero-gpu`（`d8fce05b`）只读封板，全局账本前 317 行（`trial 1..408`，SHA256 `ce12cc2e…`）升格为新只读基线；路线 2 暂挂 `HOLD_PENDING_ATR60_AND_N3V3_FIX`，蒸馏前必先切慢 `ATR60`（或结构止损）非对称推进 + `NoStall` 联合目标、以双尺度 `R_pure_2scale` 作新基线并升级 `Control-N3_v3`（禁丝带重切片、对称折内选参/筛选）；路线 3 Stage 0 须先补 4 项修订（`ATR60` 预热与慢尺度奇通道、对数价格右锚点因果重采样、相干 `OHLC-IAAFT`、Stage 2 全棒无条件基准 `U`），全部待总体架构会审对齐后逐单签发，维持 0 GPU 与 2025/2026 及 5 迁移品种锁定。
