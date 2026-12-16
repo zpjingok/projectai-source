@@ -2,7 +2,7 @@
 
 > 开工读三件套（硬上限 `<= 60` 行 / `<= 6,144` 字节）。旧归档 `shotcut/archive/NOW_archive_20261202.md` 与 [2026-12-13 瘦身归档](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)。
 
-**2026-12-16 · [LC5-RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [E00 封板](shotcut/conversations/2026-12-16_e00_engineering_closure_archive.md)**　E00 验收签收（`INTERFACE_PASS / CALIBRATION_NOT_RUN / ACCEPTED(E00_S_ENGINEERING_ONLY)`，`fa375034`）；`OBS-01/02` 转 E01。[E01 施工](handoff/lifecycle_to_batch5_20261216/E01_ANTIGRAVITY.md)/[验收](handoff/lifecycle_to_batch5_20261216/E01_GEMINI.md)草案待审未签发，GPU 暂停。
+**2026-12-16 · [RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [E00封板](shotcut/conversations/2026-12-16_e00_engineering_closure_archive.md) · [锚前置](handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE.md)**　E00 签收(`ACCEPTED`,`fa375034`)，`OBS-01/02`转 E01；[E01施工](handoff/lifecycle_to_batch5_20261216/E01_ANTIGRAVITY.md)/[验收](handoff/lifecycle_to_batch5_20261216/E01_GEMINI.md)待审；形态单跑 `Y` 前必过 `<=t` 锚对质(看`Y`调≤2次)。GPU 停。
 
 ## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
 - **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
@@ -15,7 +15,7 @@
   - **主波段双核锁定**：`A2_SB1_MainTF (30m+60m+240m)` 0 参基线（`E1 +512.8/+446.2 R, MAR 8.58`）+ `B2_Evo2A_MainTF (30m+60m+120m+240m)` 0 参基线（`MAR 3.88`）与 1 参摩擦锁 `P3 (cost_1t_r <= 0.0581, MAR 5.30)`（禁事后剔 `120m`）。
   - **短波段候选袖套锁定**：`A1_SB1_ShortTF (10m+15m)` `P6`（`cost_1t_r <= 0.0329`、`km_t <= 1.9065`、`traj_k_fast_surge <= 0.9148`，参数冻结；Full `E1 +356.8/+278.5 R, MaxDD 56.6 R, MAR 6.30`），保留台账 `REJECT`，留待后续 `Route-D` 等风险预算终审。
   - **永久淘汰**：`B1_Evo2A_15m` 归档淘汰。
-- **当前路由调度**　Route-D/WO-05/WO-06 暂停，Batch 0–4 锁不得自动释放。E00 已封板，E01 待审未签发（零 D 域读取）；ZPJ 逐单签发验收，Antigravity 施工，Gemini 复验。当前无开工令。
+- **路由调度**　Route-D/WO-05/06 停，Batch 0–4 锁禁自动释放。E00 已封板，E01 待审未发(0 D 域读取)；ZPJ 签发，AG 施工，Gemini 复验；无开工令。
 
 ## 2. 现役监控、专业源与蒸馏底座
 - **专业源统一切换（2026-12-09）**：唯一源 `market-data/tq-pro-archive/`（[切源纪要](shotcut/conversations/2026-12-09_tq_pro_archive_unified_cutover.md)）；旧 26 席封存（[快照清单](live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/FROZEN_SNAPSHOT_MANIFEST.md)）。

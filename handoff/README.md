@@ -1,3 +1,5 @@
+**2026-12-16 · 形态类工单通用前置补充约定**　[样本锚自动对质规范](lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE.md) · [纪要](../shotcut/conversations/2026-12-16_pattern_anchor_pregate_addendum.md)。`H20–H21`、`W21–W26` 跑未来结局 `Y` 与 `G1–G5` 前必过 `<= t` 机器自动锚对质（零人工翻图找 Bug）；看 `Y` 后几何收紧全额记账且上限 ≤2 次；仅用 `< 2024-01-01` 折内冻结锚。不影响 E00 与 E01。
+
 **2026-12-16 · E00（WO-00 Rev.2）工程签收封板与 E01 草案**　[封板归档](../shotcut/conversations/2026-12-16_e00_engineering_closure_archive.md) · [只读沙盒报告](../work/dual_route_sandbox_v1/REPORT.md) · [E01 施工令草案](lifecycle_to_batch5_20261216/E01_ANTIGRAVITY.md) · [E01 独立验收单草案](lifecycle_to_batch5_20261216/E01_GEMINI.md)。Gemini 跨平台 `FULL_REPLAY` 通过（`ACCEPT_E00_ENGINEERING`），ZPJ 签收 `INTERFACE_PASS / CALIBRATION_NOT_RUN / ACCEPTED(E00_S_ENGINEERING_ONLY)`（`ag/e00-dual-route-sandbox-review @ fa375034`，`E00_REVIEW.zip` SHA-256 `e71ebb62...`）；`OBS-01/OBS-02` 转入 E01 固化；E01 草案待审未签发，零 D 域读取。
 
 **2026-12-16 · LC5-RC2.1 当前整合设计**　[施工蓝图](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [W22 目标与验收](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md#w22) · [局部变更](../shotcut/conversations/2026-12-16_w22_shape_requirements.md)。T 原题、M 路径反解、S 形态寿命分别签收。E01 条款与 RC2 一致。
