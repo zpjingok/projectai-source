@@ -41,3 +41,5 @@
 - **KF-28**：宽追踪按总R寻优生彩票效应，设计段百轮调参仍过拟合(F3/S2/V2.1闭卷败)｜证据：`quant_lib/backtests/2026-11-25_210_fresh_slow_arc_val_pre2025_ag/report.md`｜2026-12-02｜已复验
 - **KF-29**：滚动选品种按盈亏挑败(-7.1/-72.6R)，按成本÷ATR最低复现(+394.5/+156.3R,Run146)｜证据：`e08_backtest/runs/RUN_REGISTRY.md`｜2026-11-18｜多轮一致
 - **KF-30**：禁跨分母/结局归类(修后亏单59.7%)/裸价代离场；144模块盲拼生5漏孔(D-81)｜证据：`shotcut/conversations/2026-12-02_research_methodology_reset_and_backlog.md`｜2026-12-02｜实测归档
+- **KF-31**：Batch 1冻结M3编码器相对规则轨迹基线T无交易增量(WO-INC-01 3主队列0/9通过,D1 +0.0032/A2 -0.0008/B2 -0.0102,M_orth与K线物理量|ρ|<0.05)且A''32棒逐时刻余弦考题缺相位不变性(V5=58.38%<65%)，均已永久退役｜证据：`shotcut/conversations/2026-12-15_stop_inc01_final_adjudication_archive.md`｜2026-12-15｜独立复验PASS
+- **KF-32**：W2-B v2跨2024净化达122252/122252哈希100%对齐且零泄漏，但A2上高维特征S/W/T稀释极简规则R(波权AUC 0.5395->0.5180)，路线2蒸馏须先守简约性｜证据：`handoff/wo_inc01_20261215/WO_INC01_CLOSE_REPORT.md`｜2026-12-15｜独立复验PASS
