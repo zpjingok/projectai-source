@@ -1,0 +1,111 @@
+{
+  "module": "R2P_CALIBRATION_AND_ROBUSTNESS",
+  "overall_status": "FAIL",
+  "Control_N3_v2_A2": {
+    "Compact46_minus_Rpure": {
+      "comparison": "Compact46_minus_Rpure",
+      "permutation_unit": "global_shuffle_of_(symbol, cal_30d)_blocks (decouples both temporal & cross-symbol base-rate order)",
+      "mean_symbol_base_rate_corr_in_null": -0.14075929689055014,
+      "n_perms_requested": 200,
+      "n_perms_valid": 200,
+      "median_signed_delta_auc": 0.003649380908215649,
+      "mean_signed_delta_auc": 0.004032953513041544,
+      "sd_delta_auc": 0.014487946067146346,
+      "folded_median_abs_delta_auc_info": 0.010068290812701386,
+      "theoretical_half_normal_0p6745_sd_info": 0.00977211962229021,
+      "fpr_conservative_95ci_two_sided": 0.05,
+      "fpr_conservative_95ci_positive_only": 0.04,
+      "pass_location_unbiased_le_0p003": false,
+      "pass_fpr_le_0p075": true,
+      "status": "FAIL"
+    },
+    "Top10_minus_Rpure": {
+      "comparison": "Top10_minus_Rpure",
+      "permutation_unit": "global_shuffle_of_(symbol, cal_30d)_blocks (decouples both temporal & cross-symbol base-rate order)",
+      "mean_symbol_base_rate_corr_in_null": 0.20383027742288795,
+      "n_perms_requested": 200,
+      "n_perms_valid": 200,
+      "median_signed_delta_auc": 0.0015820164425637273,
+      "mean_signed_delta_auc": 0.0016627253626988066,
+      "sd_delta_auc": 0.01206940368260655,
+      "folded_median_abs_delta_auc_info": 0.007641976380965615,
+      "theoretical_half_normal_0p6745_sd_info": 0.008140812783918119,
+      "fpr_conservative_95ci_two_sided": 0.045,
+      "fpr_conservative_95ci_positive_only": 0.025,
+      "pass_location_unbiased_le_0p003": true,
+      "pass_fpr_le_0p075": true,
+      "status": "PASS"
+    }
+  },
+  "prior_bug_disclosed_trial407": {
+    "reason": "Trial 407 cal_30d permutation on symbol-sorted meta preserved cross-symbol order (r=0.6949), inducing +0.0053..+0.0068 null bias. Fixed in trial 408 via global (symbol, cal_30d) block shuffle.",
+    "prior_Compact46_mean": 0.006823,
+    "prior_Top10_mean": 0.005267
+  },
+  "atr60_denominator_litmus_audit_A2": {
+    "identity": "NetAdvance_ATR60 = NetAdvance_ATR14 * (ATR14 / ATR60) == (MFE_H32 - cost_2t) / ATR60_signal",
+    "base_rate_atr14_ge_1p5": 0.5893489011343848,
+    "base_rate_atr60_ge_1p5": 0.5898311836661189,
+    "base_rate_no_l1l2_stall": 0.37588803329001647,
+    "models": {
+      "R_full": {
+        "auc_atr14": 0.5461565487179879,
+        "auc_atr60": 0.5261924884916334,
+        "auc_no_stall": 0.5361350173825356,
+        "top30_lift_atr14": 0.26631558082590523,
+        "top30_lift_atr60": 0.06459715022412471
+      },
+      "R_pure_plus_tf": {
+        "auc_atr14": 0.5442376057693075,
+        "auc_atr60": 0.5258600945224358,
+        "auc_no_stall": 0.5301335488901444,
+        "top30_lift_atr14": 0.20015347210362844,
+        "top30_lift_atr60": -0.0014292824185715425
+      },
+      "SingleC_T624": {
+        "auc_atr14": 0.5133219753952588,
+        "auc_atr60": 0.5026551178250834,
+        "auc_no_stall": 0.5023290217669085,
+        "top30_lift_atr14": 0.10166768396268289,
+        "top30_lift_atr60": -0.06843772319913022
+      },
+      "TwoStage_BlockStack_Pure11": {
+        "auc_atr14": 0.538531042845895,
+        "auc_atr60": 0.5028789266803032,
+        "auc_no_stall": 0.5225588202745495,
+        "top30_lift_atr14": 0.23757881399982983,
+        "top30_lift_atr60": -0.08784072636872464
+      },
+      "ElasticNet_Sparse_PureAll": {
+        "auc_atr14": 0.5548650237963745,
+        "auc_atr60": 0.5136680628681316,
+        "auc_no_stall": 0.5198769612680768,
+        "top30_lift_atr14": 0.4035694584922611,
+        "top30_lift_atr60": 0.0021403234795296378
+      },
+      "TrainOnly_Top5_Pure": {
+        "auc_atr14": 0.5719464782863416,
+        "auc_atr60": 0.5284169262442163,
+        "auc_no_stall": 0.5139166884366306,
+        "top30_lift_atr14": 0.3732859540143667,
+        "top30_lift_atr60": -0.02495530489876252
+      },
+      "TrainOnly_Top10_Pure": {
+        "auc_atr14": 0.5598306502632318,
+        "auc_atr60": 0.5221892062632809,
+        "auc_no_stall": 0.5150618078815316,
+        "top30_lift_atr14": 0.3025304642929574,
+        "top30_lift_atr60": -0.06117877141399486
+      },
+      "GBDT_Compact_Pure46": {
+        "auc_atr14": 0.5529616625570597,
+        "auc_atr60": 0.5230733278963186,
+        "auc_no_stall": 0.5069754605719813,
+        "top30_lift_atr14": 0.2623327209511914,
+        "top30_lift_atr60": 0.017380801540430646
+      }
+    },
+    "auditor_finding": "CRITICAL: TrainOnly_Top5_Pure collapses from 0.5719 (ATR14) to 0.5284 (ATR60, Top30 lift -0.025 ATR60) and trails R_pure_plus_tf on NoStall survival (0.5139 vs 0.5301). Its ATR14 gain is predominantly volatility-denominator mean reversion (-ATR14/ATR60)."
+  },
+  "Control_P1_inmemory_sandbox_policy": "Executed strictly in-memory inside test_wo_r2_parsimony.py (zero disk persistence)."
+}

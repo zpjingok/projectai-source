@@ -1,0 +1,167 @@
+{
+  "schema": "wo_r2_parsimony_dilution_governance_protocol_v1",
+  "protocol_id": "wo_r2_parsimony_20261215",
+  "parent_protocol_id": "wo_inc01_20261215",
+  "wo_inc01_readonly_endpoint_sha": "558d1b445abc94ebd60358c22526818a8f0d9732",
+  "closure_archive_base_sha": "ffd39f9b78e140a879545435e1165a8270309ca9",
+  "frozen_at_utc": "2026-12-16T02:41:15.947732+00:00",
+  "execution_branch": "codex/wo-r2-parsimony-zero-gpu",
+  "immutable_upstream_verdicts": {
+    "batch1_holm90": "INSUFFICIENT_EVIDENCE_STOP",
+    "batch15_r2_stop1r": "STOP_TEST_INVALID",
+    "wo_inc01_stop_inc01": "STOP_CURRENT_ENCODER_PARAPHRASE_OR_NOISE"
+  },
+  "gpu_budget_hours": 0.0,
+  "batch1_m3_weights_policy": "PERMANENTLY_RETIRED_FORBIDDEN (zero torch imports, zero .pt reads, zero I/M matrices)",
+  "route3_open_discovery_policy": "LEGALLY_PROTECTED_DECOUPLED_FROM_W1 (0 GPU redesign draft only)",
+  "one_sentence_hypothesis": "On the purified W2-B v2 LE_2023_STRICT Route-2 pools, decomposing R exposes how much of its A2 edge (0.5395) originates from Constitution-pure (D-75 + mirror-symmetric) volatility/trigger-geometry vs non-D75/non-mirror/cross-TF shortcuts, and replacing single-C 624D pooling with two-stage offset regularization or train-only parsimonious causal selection governs the -2.15pp high-dimensional dilution (0.5395 -> 0.5180) while testing whether any pure causal morphological block adds genuine within-(Symbol x Year x TF) OOF edge over R_pure.",
+  "failure_criteria": [
+    "Any freeze, ledger prefix (312 lines / trial 1..403), triple-purge, pure-arm mirror (>1e-5), zero-M3, or calibration control failure -> PIPELINE_INVALID.",
+    "No Constitution-pure parsimonious model improves over unscreened T (624D) by >= +0.015 AUC (cons 95% CI LB > 0) AND beats R_pure_plus_tf by >= +0.010 AUC (cons 95% CI LB > 0) with positive within-(Symbol x Year x TF) Top-30% lift -> do NOT promote complex filter."
+  ],
+  "cohorts": {
+    "primary_voting": [
+      "Cohort_W2_A2_SB1_MainTF",
+      "Cohort_W2_B2_Evo2A_MainTF"
+    ],
+    "appendix_non_voting": [
+      "Cohort_W2_A1_SB1_ShortTF"
+    ],
+    "data_source_readonly": "runs/wo_inc01_20261215/local_cache/{Cohort_W2_*_meta.parquet, Cohort_W2_*_features_cache.npz, w2b_v2_strict_outcomes.parquet} (strictly excluding I_* and M_* arrays; 100.00% parity with W2_B_V2_BOUNDARY_AND_DESCRIPTIVE.json)",
+    "eval_years": {
+      "Cohort_W2_A2_SB1_MainTF": [
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "Cohort_W2_B2_Evo2A_MainTF": [
+        2021,
+        2022,
+        2023
+      ],
+      "Cohort_W2_A1_SB1_ShortTF": [
+        2020,
+        2021,
+        2022,
+        2023
+      ]
+    },
+    "y2024_policy": "already_viewed descriptive appendix ONLY (zero influence on screening, scaling, C selection, or gating)",
+    "locked_forbidden_data": [
+      "OOT_2025 (>=1735689600)",
+      "Vault_2026",
+      "CFFEX.IM",
+      "CZCE.SH",
+      "GFEX.lc",
+      "SHFE.ao",
+      "SHFE.br"
+    ]
+  },
+  "explicit_free_parameter_table": {
+    "triple_purge": {
+      "gate1": "train.outcome_end_ts < fold_val_start_ts",
+      "gate2": "train cap val natural_wave_id == empty",
+      "gate3": "128-bar + 4-bar embargo per (symbol, timeframe)"
+    },
+    "weighting": "natural_wave equal weight w_i = 1 / |wave(i)| (primary); event equal weight disclosed alongside",
+    "lr_c_grid": [
+      0.003,
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+    ],
+    "elasticnet_c_grid": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      1.0
+    ],
+    "elasticnet_l1_ratio": 0.5,
+    "meta_c_grid": [
+      0.01,
+      0.1,
+      1.0
+    ],
+    "train_only_topk_grid": [
+      5,
+      10,
+      15
+    ],
+    "gbdt_fixed": {
+      "max_depth": 3,
+      "max_iter": 100,
+      "learning_rate": 0.05,
+      "min_samples_leaf": 50,
+      "l2_regularization": 10.0,
+      "random_state": 17
+    },
+    "top_quota_frac": 0.3,
+    "bootstrap": {
+      "draws": 2000,
+      "seed": 20261215,
+      "conservative_rule": "max_width(symbol_30d_BS, global_calendar_30d_BS)"
+    },
+    "multi_horizon_audit": [
+      "H8",
+      "H16",
+      "H32",
+      "H48"
+    ],
+    "calibration_controls": {
+      "Control_N3_v2": {
+        "perms": 200,
+        "boot_draws": 400,
+        "abs_median_delta_max": 0.003,
+        "conservative_95ci_fpr_max": 0.075,
+        "note": "Corrected location unbiasedness |median(delta)| <= 0.003 per Stop-INC01 mathematical waiver."
+      },
+      "Control_P1": "In-memory sandbox ONLY inside test_wo_r2_parsimony.py (z_leak = y + N(0, 2.5^2), dAUC >= +0.025, cons CI LB > +0.015, persisted_to_disk=false)."
+    }
+  },
+  "decision_tree_stop_r2p1": {
+    "legal_outcomes": [
+      "PIPELINE_INVALID",
+      "PASS_PARSIMONIOUS_CAUSAL_FILTER",
+      "DILUTION_GOVERNED_NO_PURE_EDGE_OVER_R",
+      "SHORTCUT_ONLY_NO_INTRASYMBOL_EDGE",
+      "NO_DILUTION_RECOVERY"
+    ],
+    "gates_on_primary_A2": {
+      "dilution_recovery_over_T624_dAUC_min": 0.015,
+      "dilution_recovery_cons_ci_lb_gt": 0.0,
+      "pure_edge_over_R_pure_plus_tf_dAUC_min": 0.01,
+      "pure_edge_cons_ci_lb_gt": 0.0,
+      "within_sym_year_tf_top30_lift_gt": 0.0,
+      "positive_years_min": 3,
+      "leave_top1_sym_out_retention_min": 0.6
+    }
+  },
+  "ledger_baseline_lock": {
+    "baseline_prefix_lines": 312,
+    "baseline_max_trial_id": 403,
+    "baseline_prefix_sha256": "751a769ad7e0f93e7285927cde72ca7695bcb5a5488a5f554c5843d8b85c439e"
+  },
+  "code_sha256": {
+    "__init__.py": "3569813b078d45103dd7dc641155e17926c53d02ad5294662033e4e7227d8891",
+    "cloud_recompute_verify_r2p.py": "d214713d784fb6f032c1ea3907cad91cfeedaee1880fb1e0e9d728d538368531",
+    "feature_blocks_r2p.py": "ce3bd73bb7f925eeda7d5aea3c885df5b3c5a08cd0c51370528aa4ba49852deb",
+    "parsimony_models_r2p.py": "5bd8475637e2b9cf47504eee2b5b9e5a0b87820fef757be59584698277a75cd3",
+    "protocol_r2p.py": "fc4c392dbf7f0e89bbb76c40d931a10467491a679f3ad0c254060eaac63df564",
+    "run_r2_parsimony.py": "055815b8b541fe502eeb25fd5d4b3691526b91dee602a5b3e5a45a45ab1d0b1d",
+    "test_wo_r2_parsimony.py": "dd89244abc0810c6a2b860c761dbd5baaa6e85cb18b7f58d1daec265e8dcafd3"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "numpy": "2.5.4",
+    "pandas": "2.3.3",
+    "sklearn": "1.9.1",
+    "torch_imported": false,
+    "gpu_hours_used": 0.0,
+    "git_head": "ffd39f9b78e140a879545435e1165a8270309ca9"
+  }
+}

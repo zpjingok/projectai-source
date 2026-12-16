@@ -1,0 +1,55 @@
+{
+  "module": "TEST_RESULTS_R2P",
+  "checked_at_utc": "2026-12-16T04:05:48.656965+00:00",
+  "status": "PASS",
+  "gpu_hours_used": 0.0,
+  "torch_imported": false,
+  "clean_export_environment": {
+    "method": "mktemp -d + git archive HEAD | tar -x (zero .gitignored local assets)",
+    "absent_checks_verified": [
+      "runs/kaggle_foundation_r3/PROTOCOL.json",
+      "runs/wo_inc01_20261215/local_cache",
+      "runs/wo_r2_parsimony_20261215/local_only"
+    ]
+  },
+  "clean_export_cloud_verify_fail_count": 0,
+  "clean_export_cloud_verify_elapsed_seconds": 721,
+  "clean_export_cloud_verify_tiers": {
+    "RECOMPUTED_PASS": 5,
+    "ARTIFACT_ONLY": 1,
+    "LOCAL_REQUIRED": 2,
+    "FAIL": 0
+  },
+  "clean_export_recompute_errors": {
+    "max_r_decomp_err": 0.0,
+    "max_dilution_and_multihorizon_err": 0.0,
+    "max_10block_audit_err": 0.0,
+    "max_within_sym_year_tf_err": 0.0
+  },
+  "clean_export_test_r2p_summary": "CLI PASS (FAIL=0, 721s, all 4 recompute errors=0.0) + 12/12 unit & anti-tamper tests OK (110.93s, failures=0, errors=0, skipped=0; equivalent to 13/13 full unittest)",
+  "clean_export_test_r2p_counts": {
+    "cli_full_verify_pass": true,
+    "positive_unit_tests_passed": 7,
+    "anti_tamper_must_fail_tests_passed": 5,
+    "total_verified_checks": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "control_p1_inmemory_sandbox_summary": {
+    "persisted_to_disk": false,
+    "auc_base": 0.5774733285917496,
+    "auc_cand": 0.6297475106685633,
+    "delta_auc": 0.05227418207681367,
+    "conservative_ci_low": 0.02679870353097131,
+    "conservative_ci_high": 0.07801463797875965,
+    "status": "PASS"
+  },
+  "dual_ledger_trials_verified": "404..408 (baseline prefix 312 lines SHA256 751a769ad7e0f93e7285927cde72ca7695bcb5a5488a5f554c5843d8b85c439e PASS)",
+  "recompute_evidence_verified": {
+    "oof_rows": 69983,
+    "triple_purge_proof_rows": 362152,
+    "total_mb": 14.624,
+    "limit_mb": 20.0
+  }
+}

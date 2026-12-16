@@ -1,0 +1,121 @@
+{
+  "recommended_verdict": "PIPELINE_INVALID",
+  "auto_execution_authority": false,
+  "route3_open_discovery_not_rejected_disclaimer": true,
+  "hard_gates": {
+    "freeze_integrity_pass": true,
+    "ledger_integrity_pass": true,
+    "triple_purge_zero_violations": true,
+    "recompute_evidence_le_20mb": true,
+    "zero_torch_zero_m3_runtime": true
+  },
+  "failed_hard_gates": [
+    "calibration_control_n3_v2:FAIL"
+  ],
+  "a2_R_pure_plus_tf_within_sym_year_tf_lift": 0.06891742821248231,
+  "a2_R_full_within_sym_year_tf_lift": 0.08074398057587291,
+  "candidate_gate_evaluations_on_A2": {
+    "TwoStage_Offset_Rpure_T624": {
+      "dAUC_vs_T624": 0.0031807466031185117,
+      "cons_ci_lb_vs_T624": -0.02718916951952958,
+      "gate_dilution_recovery_pass": false,
+      "dAUC_vs_Rpure_tf": -0.02773488377093014,
+      "cons_ci_lb_vs_Rpure_tf": -0.044530340845967506,
+      "gate_pure_edge_over_Rpure_pass": false,
+      "within_sym_year_tf_top30_lift": 0.05992464261609472,
+      "gate_within_sym_year_tf_pass": true,
+      "n_pos_years_vs_Rpure": 1,
+      "l1o_retention_vs_Rpure": null,
+      "gate_robustness_pass": false,
+      "all_promotion_gates_pass": false
+    },
+    "TwoStage_BlockStack_Pure11": {
+      "dAUC_vs_T624": 0.025209067450636224,
+      "cons_ci_lb_vs_T624": -0.005881996111856591,
+      "gate_dilution_recovery_pass": false,
+      "dAUC_vs_Rpure_tf": -0.005706562923412428,
+      "cons_ci_lb_vs_Rpure_tf": -0.027552376135371662,
+      "gate_pure_edge_over_Rpure_pass": false,
+      "within_sym_year_tf_top30_lift": 0.06121856004255944,
+      "gate_within_sym_year_tf_pass": true,
+      "n_pos_years_vs_Rpure": 3,
+      "l1o_retention_vs_Rpure": null,
+      "gate_robustness_pass": false,
+      "all_promotion_gates_pass": false
+    },
+    "ElasticNet_Sparse_PureAll": {
+      "dAUC_vs_T624": 0.04154304840111567,
+      "cons_ci_lb_vs_T624": 0.016738396912264537,
+      "gate_dilution_recovery_pass": true,
+      "dAUC_vs_Rpure_tf": 0.010627418027067015,
+      "cons_ci_lb_vs_Rpure_tf": -0.01047879331317054,
+      "gate_pure_edge_over_Rpure_pass": false,
+      "within_sym_year_tf_top30_lift": 0.06352136954908516,
+      "gate_within_sym_year_tf_pass": true,
+      "n_pos_years_vs_Rpure": 2,
+      "l1o_retention_vs_Rpure": 0.4887766747735841,
+      "gate_robustness_pass": false,
+      "all_promotion_gates_pass": false
+    },
+    "TrainOnly_Top5_Pure": {
+      "dAUC_vs_T624": 0.058624502891082786,
+      "cons_ci_lb_vs_T624": 0.032072257510238886,
+      "gate_dilution_recovery_pass": true,
+      "dAUC_vs_Rpure_tf": 0.027708872517034133,
+      "cons_ci_lb_vs_Rpure_tf": 0.007510797944512118,
+      "gate_pure_edge_over_Rpure_pass": true,
+      "within_sym_year_tf_top30_lift": 0.0887489343415682,
+      "gate_within_sym_year_tf_pass": true,
+      "n_pos_years_vs_Rpure": 3,
+      "l1o_retention_vs_Rpure": 0.7106422078323954,
+      "gate_robustness_pass": true,
+      "all_promotion_gates_pass": true
+    },
+    "TrainOnly_Top10_Pure": {
+      "dAUC_vs_T624": 0.04650867486797294,
+      "cons_ci_lb_vs_T624": 0.02215460280829524,
+      "gate_dilution_recovery_pass": true,
+      "dAUC_vs_Rpure_tf": 0.01559304449392429,
+      "cons_ci_lb_vs_Rpure_tf": -0.004880150706653802,
+      "gate_pure_edge_over_Rpure_pass": false,
+      "within_sym_year_tf_top30_lift": 0.07883020277245475,
+      "gate_within_sym_year_tf_pass": true,
+      "n_pos_years_vs_Rpure": 3,
+      "l1o_retention_vs_Rpure": 0.42223373485283755,
+      "gate_robustness_pass": false,
+      "all_promotion_gates_pass": false
+    },
+    "TrainOnly_Top15_Pure": {
+      "dAUC_vs_T624": 0.045411229674982234,
+      "cons_ci_lb_vs_T624": 0.020507139528144286,
+      "gate_dilution_recovery_pass": true,
+      "dAUC_vs_Rpure_tf": 0.014495599300933582,
+      "cons_ci_lb_vs_Rpure_tf": -0.009612112588547156,
+      "gate_pure_edge_over_Rpure_pass": false,
+      "within_sym_year_tf_top30_lift": 0.06866318795655417,
+      "gate_within_sym_year_tf_pass": true,
+      "n_pos_years_vs_Rpure": 3,
+      "l1o_retention_vs_Rpure": 0.3462798582964199,
+      "gate_robustness_pass": false,
+      "all_promotion_gates_pass": false
+    },
+    "GBDT_Compact_Pure46": {
+      "dAUC_vs_T624": 0.039639687161800885,
+      "cons_ci_lb_vs_T624": 0.01253916042874156,
+      "gate_dilution_recovery_pass": true,
+      "dAUC_vs_Rpure_tf": 0.008724056787752232,
+      "cons_ci_lb_vs_Rpure_tf": -0.01916310991116523,
+      "gate_pure_edge_over_Rpure_pass": false,
+      "within_sym_year_tf_top30_lift": 0.06408768948134856,
+      "gate_within_sym_year_tf_pass": true,
+      "n_pos_years_vs_Rpure": 2,
+      "l1o_retention_vs_Rpure": 0.05781095510618883,
+      "gate_robustness_pass": false,
+      "all_promotion_gates_pass": false
+    }
+  },
+  "module": "DECISION_WO_R2_PARSIMONY",
+  "decided_at_utc": "2026-12-16T03:49:38.098427+00:00",
+  "auditor_red_flag_warning": "HOLD_PENDING_ATR60_TARGET_FIX: Literal gate winner TrainOnly_Top5_Pure (0.5719 on ATR14 target) collapses to 0.5284 on ATR60-normalized target (Top30 lift +0.373 ATR14 -> -0.025 ATR60) and underperforms R_pure_plus_tf on NoStall survival (0.5139 vs 0.5301). Do NOT promote to Route-2 distillation without switching target denominator to slow ATR60 / joint NoStall.",
+  "trial_id": 408
+}
