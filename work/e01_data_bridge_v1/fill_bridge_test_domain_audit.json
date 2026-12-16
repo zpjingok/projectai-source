@@ -1,0 +1,366 @@
+{
+  "core_v1_blocked_locked_or_real_count": 5,
+  "core_v1_pure_synthetic_safe_count": 12,
+  "core_v1_test_functions": [
+    {
+      "classification": "BLOCKED_TOUCHES_LOCKED_OR_REAL_DOMAIN",
+      "dates_2024_plus": [],
+      "end_lineno": 239,
+      "forbidden_symbols": [
+        "CFFEX.IM",
+        "GFEX.lc"
+      ],
+      "lineno": 66,
+      "test_name": "test_01_no_lookahead_truncation_invariance",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": true
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 259,
+      "forbidden_symbols": [],
+      "lineno": 241,
+      "test_name": "test_02_macro_to_micro_causal_alignment_and_240m_inference",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 301,
+      "forbidden_symbols": [],
+      "lineno": 261,
+      "test_name": "test_03_mixed_timeframe_sorting_by_bar_close_timestamp",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 350,
+      "forbidden_symbols": [],
+      "lineno": 303,
+      "test_name": "test_04_touch_ma_bounded_and_long_short_mirror",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 366,
+      "forbidden_symbols": [],
+      "lineno": 352,
+      "test_name": "test_05_signed_dist_ma_opposite_signs",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 418,
+      "forbidden_symbols": [],
+      "lineno": 368,
+      "test_name": "test_06_turn_sync_requires_all_four_elements",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 448,
+      "forbidden_symbols": [],
+      "lineno": 420,
+      "test_name": "test_07_same_bar_breakeven_arm_and_intrabar_retrace",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 470,
+      "forbidden_symbols": [],
+      "lineno": 450,
+      "test_name": "test_08_gap_stop_fills_at_open_price",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "BLOCKED_TOUCHES_LOCKED_OR_REAL_DOMAIN",
+      "dates_2024_plus": [],
+      "end_lineno": 484,
+      "forbidden_symbols": [
+        "CFFEX.IM",
+        "GFEX.lc"
+      ],
+      "lineno": 472,
+      "test_name": "test_09_per_symbol_real_tick_size_no_hardcoded_2",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 509,
+      "forbidden_symbols": [],
+      "lineno": 486,
+      "test_name": "test_10_branch_isolation_strict_min3_5ma_bounds",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 536,
+      "forbidden_symbols": [],
+      "lineno": 511,
+      "test_name": "test_11_true_flip_same_bar_same_price_opposite_side",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 626,
+      "forbidden_symbols": [],
+      "lineno": 538,
+      "test_name": "test_12_unbiased_random_baseline_shuffle_before_cooldown",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 632,
+      "forbidden_symbols": [],
+      "lineno": 628,
+      "test_name": "test_13_self_check_a_no_stop_long_plus_short_zero",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "PURE_SYNTHETIC_SAFE",
+      "dates_2024_plus": [],
+      "end_lineno": 645,
+      "forbidden_symbols": [],
+      "lineno": 634,
+      "test_name": "test_14_self_check_b_shuffled_increments_zero_mean",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "BLOCKED_TOUCHES_LOCKED_OR_REAL_DOMAIN",
+      "dates_2024_plus": [],
+      "end_lineno": 709,
+      "forbidden_symbols": [
+        "CFFEX.IM"
+      ],
+      "lineno": 647,
+      "test_name": "test_15_shared_account_cross_tf_dedup_and_max_total_r",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": false
+    },
+    {
+      "classification": "BLOCKED_TOUCHES_LOCKED_OR_REAL_DOMAIN",
+      "dates_2024_plus": [],
+      "end_lineno": 770,
+      "forbidden_symbols": [],
+      "lineno": 711,
+      "test_name": "test_16_live_monitor_trade_for_trade_parity",
+      "touches_live_monitor": true,
+      "touches_real_data_loader": true
+    },
+    {
+      "classification": "BLOCKED_TOUCHES_LOCKED_OR_REAL_DOMAIN",
+      "dates_2024_plus": [],
+      "end_lineno": 839,
+      "forbidden_symbols": [],
+      "lineno": 772,
+      "test_name": "test_17_report_numbers_all_present_in_json_and_engine_parity",
+      "touches_live_monitor": false,
+      "touches_real_data_loader": true
+    }
+  ],
+  "core_v1_test_functions_total": 17,
+  "core_v1_tests_executed": false,
+  "file_audits": [
+    {
+      "dates_2024_plus_literals": [],
+      "exists": true,
+      "forbidden_symbol_literals": [
+        "CFFEX.IM",
+        "GFEX.lc"
+      ],
+      "key_imports": [
+        "e08_backtest",
+        "e08_backtest.core_v1",
+        "e08_backtest.core_v1.data"
+      ],
+      "n_lines": 843,
+      "references_data_adapter": false,
+      "references_live_monitor": true,
+      "references_market_data_or_archive": false,
+      "references_slippage_zero": false,
+      "rel_path": "e08_backtest/core_v1/tests/test_core_v1.py"
+    },
+    {
+      "dates_2024_plus_literals": [],
+      "exists": true,
+      "forbidden_symbol_literals": [
+        "CFFEX.IM",
+        "CZCE.SH",
+        "GFEX.lc",
+        "SHFE.ao",
+        "SHFE.br"
+      ],
+      "key_imports": [],
+      "n_lines": 328,
+      "references_data_adapter": true,
+      "references_live_monitor": false,
+      "references_market_data_or_archive": true,
+      "references_slippage_zero": false,
+      "rel_path": "e08_backtest/core_v1/data.py"
+    },
+    {
+      "dates_2024_plus_literals": [
+        "2024-12-31",
+        "2025-01-01",
+        "2026-01-01",
+        "2026-01-04"
+      ],
+      "exists": true,
+      "forbidden_symbol_literals": [
+        "CFFEX.IM",
+        "CZCE.SH",
+        "GFEX.lc",
+        "SHFE.ag",
+        "SHFE.ao",
+        "SHFE.au",
+        "SHFE.br"
+      ],
+      "key_imports": [
+        "e08_backtest.core_v1.data",
+        "e08_backtest.core_v1.timeline",
+        "pandas"
+      ],
+      "n_lines": 1879,
+      "references_data_adapter": false,
+      "references_live_monitor": false,
+      "references_market_data_or_archive": true,
+      "references_slippage_zero": false,
+      "rel_path": "quant_lib/self_learner/data_guard.py"
+    },
+    {
+      "dates_2024_plus_literals": [
+        "2024-12-31",
+        "2025-01-01"
+      ],
+      "exists": true,
+      "forbidden_symbol_literals": [
+        "SHFE.ag",
+        "SHFE.au"
+      ],
+      "key_imports": [
+        "e08_backtest",
+        "live_monitor",
+        "quant_lib.entries.s_curve",
+        "quant_lib.entries.sb1_trend_pullback",
+        "quant_lib.exits.scurve_tier_routed_exit",
+        "quant_lib.exits.step_be_ch3",
+        "quant_lib.self_learner.archive_audit",
+        "quant_lib.self_learner.data_guard",
+        "quant_lib.self_learner.exit_learner",
+        "quant_lib.self_learner.phase3_atlas",
+        "quant_lib.self_learner.phase3_atlas.atlas_history_audit",
+        "quant_lib.self_learner.phase3_atlas.sample_atlas",
+        "quant_lib.self_learner.phase3_atlas.strategy_native_distiller",
+        "quant_lib.self_learner.phase3_atlas.wide_context_features",
+        "quant_lib.strategies"
+      ],
+      "n_lines": 2028,
+      "references_data_adapter": false,
+      "references_live_monitor": true,
+      "references_market_data_or_archive": true,
+      "references_slippage_zero": false,
+      "rel_path": "quant_lib/self_learner/legacy_distill/parity_replicator.py"
+    },
+    {
+      "dates_2024_plus_literals": [
+        "2024-01-01",
+        "2024-12-31",
+        "2025-01-01"
+      ],
+      "exists": true,
+      "forbidden_symbol_literals": [
+        "CFFEX.IM",
+        "CZCE.SH",
+        "GFEX.lc",
+        "SHFE.ag",
+        "SHFE.ao",
+        "SHFE.au",
+        "SHFE.br"
+      ],
+      "key_imports": [
+        "e08_backtest.core_v1.timeline",
+        "pandas",
+        "pyarrow.parquet",
+        "quant_lib.self_learner.archive_audit",
+        "quant_lib.self_learner.data_guard",
+        "quant_lib.self_learner.legacy_distill.parity_replicator",
+        "quant_lib.self_learner.phase3_atlas.atlas_history_audit"
+      ],
+      "n_lines": 639,
+      "references_data_adapter": false,
+      "references_live_monitor": false,
+      "references_market_data_or_archive": true,
+      "references_slippage_zero": false,
+      "rel_path": "quant_lib/self_learner/kaggle_seq/batch15/isolated_data.py"
+    },
+    {
+      "dates_2024_plus_literals": [],
+      "exists": true,
+      "forbidden_symbol_literals": [],
+      "key_imports": [],
+      "n_lines": 976,
+      "references_data_adapter": false,
+      "references_live_monitor": false,
+      "references_market_data_or_archive": false,
+      "references_slippage_zero": true,
+      "rel_path": "quant_lib/self_learner/labels.py"
+    }
+  ],
+  "fill_bridge_g0_status": "NOT_RUN_STATIC_AUDIT_ONLY",
+  "known_source_hazards_confirmed": [
+    {
+      "finding": "Default end_date='2024-12-31', loads warmup index up to TS_2025_START-1 (2024 included), and _load_contract_bar_arrays loads full contract/subbar parquet into RAM before slicing c_ts < cutoff_ts.",
+      "id": "HAZ_01_PARITY_REPLICATOR_PRELOAD",
+      "mitigation": "Forbidden to call in E01. Replaced by new D-domain PyArrow pushdown adapter enforcing close_ts < 1704067200 / datetime < 1704038400_000_000_000.",
+      "source": "quant_lib/self_learner/legacy_distill/parity_replicator.py:298-440"
+    },
+    {
+      "finding": "Ceiling defaults to CUTOFF_2025_SHANGHAI (allows 2024), and _read_raw_tq_parquet_pushdown calls pf.read_row_group(0, columns=['datetime']) which reads all timestamps in row group 0 before predicate pushdown.",
+      "id": "HAZ_02_ISOLATED_DATA_CEILING_AND_RG0_READ",
+      "mitigation": "E01 adapter tightens hard ceiling to D_CUTOFF_SHANGHAI_SEC=1704067200 and infers timestamp unit purely from Parquet footer statistics.min without read_row_group(0).",
+      "source": "quant_lib/self_learner/kaggle_seq/batch15/isolated_data.py:263,376,478"
+    },
+    {
+      "finding": "When primary_roundtrip_price is set, roundtrip_cost_price(slippage_ticks=0.0) hits max(0.0, 0.0 - 1.0) and silently returns 1t primary_roundtrip_price instead of true 0t bilateral fee.",
+      "id": "HAZ_03_DATA_GUARD_ZERO_SLIPPAGE_TRAP",
+      "mitigation": "E01/FILL_BRIDGE_G0 computes 0t strictly from bilateral leg fees via compute_leg_0t_cost_safe; never passes slippage_ticks=0 into legacy preset helper.",
+      "source": "quant_lib/self_learner/data_guard.py:257-264"
+    },
+    {
+      "finding": "NPZ files bundle retired M3 I_*/M_* arrays alongside R/S/W/T/K_phys; meta parquets contain 2016-2024 rows without an explicit positional row_idx column.",
+      "id": "HAZ_04_NPZ_MIXED_2024_AND_IM_KEYS",
+      "mitigation": "Step 1 halts before any payload deserialization and delivers controlled D-only pre-crop / byte-offset isolation plan (PRELOAD_ISOLATION_PLAN.md).",
+      "source": "runs/wo_inc01_20261215/local_cache/*_features_cache.npz & *_meta.parquet"
+    },
+    {
+      "finding": "2023-12-29 21:00-23:00 (and 2023-12-30 01:00/02:30) wall-clock close_ts < 1704067200, but 1d/240m session bars anchored on trading_day 2024-01-02 close on 2024-01-02 15:00 >= 1704067200.",
+      "id": "HAZ_05_YEAR_END_NIGHT_SESSION_20231229",
+      "mitigation": "Pushdown filters on close_ts < 1704038400 (UTC sec) for session_bars, and on open datetime < 1704038400_000_000_000 minus bar_period for raw_tq, then assert final clamped close_ts < 1704067200.",
+      "source": "market-data/tq-pro-archive (2023-12-29 Friday night -> trading_day 2024-01-02)"
+    }
+  ],
+  "schema_version": "FILL_BRIDGE_TEST_DOMAIN_AUDIT_V1"
+}
