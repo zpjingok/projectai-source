@@ -1,0 +1,25 @@
+{
+  "all_17_methods_blocked_by_setupclass": true,
+  "audited_file": "e08_backtest/core_v1/tests/test_core_v1.py",
+  "remediation_required_before_step2_rev2": [
+    "Upgrade AST domain scanner to traverse setUpClass/setUp/module fixtures recursively.",
+    "Reclassify all 17/17 methods of TestCoreV1Spec17 as BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA.",
+    "Remove subprocess pytest invocation of test_core_v1.py from Step 2 pilot and use isolated pure-synthetic core_v1 function tests under work/e01_data_bridge_v1/tests/."
+  ],
+  "schema_version": "E01_STEP2_SETUPCLASS_INCIDENT_AUDIT_V1",
+  "setupclass_finding": {
+    "calls_load_pair_data": true,
+    "class_name": "TestCoreV1Spec17",
+    "data_cutoff_literal": "2026-11-09T15:00:00+08:00",
+    "end_lineno": 64,
+    "lineno": 54,
+    "method_name": "setUpClass",
+    "symbol_literal": "KQ.i@DCE.p",
+    "timeframes": [
+      "240m",
+      "60m"
+    ]
+  },
+  "step1_ast_blind_spot": "Step 1 scanned only ast.FunctionDef nodes with name.startswith('test_') and missed class-level @classmethod setUpClass(cls) on lines 53-64.",
+  "total_test_methods_in_class": 17
+}

@@ -1,0 +1,44 @@
+{
+  "accidental_subprocess_locked_domain_exposure": true,
+  "exposure_status": "INVALID_ACCIDENTAL_SUBPROCESS_SETUPCLASS_2026_EXPOSURE_DISCLOSED",
+  "global_ledger_writes": 0,
+  "gold_silver_accessed": 0,
+  "gpu_device_hours": 0.0,
+  "incident_details": {
+    "contaminated_czce_oi_pilot": false,
+    "contaminated_d_only_cache": false,
+    "invocation_1": "step2_pilot_czce_oi.py pytest -k 12-test whitelist (9 passed, 3 failed)",
+    "invocation_2": "Diagnostic pytest -vv on the 3 failing tests before inspecting setUpClass",
+    "raw_prices_or_metrics_printed_or_saved": false,
+    "setupclass_call": "load_pair_data('KQ.i@DCE.p', '240m', '60m', data_cutoff='2026-11-09T15:00:00+08:00')",
+    "source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (lines 53-64)",
+    "subprocess_invocations": 2,
+    "touched_gold_silver": false,
+    "touched_im_npz_keys": false,
+    "touched_tq_pro_archive_other_9_symbols": false,
+    "touched_transfer_5_symbols": false,
+    "underlying_data_source": "market-data/curated/tianqin/ via research-ui/data_adapter.py (KQ.i@DCE.p 240m & 60m)"
+  },
+  "model_weights_read": 0,
+  "network_requests": 0,
+  "plan_a_clean_metrics": {
+    "cohort_precrop_only": "Cohort_W2_A2_SB1_MainTF",
+    "d_rows_kept": 18056,
+    "excluded_2024_feature_bytes_read": 0,
+    "im_bytes_read": 0,
+    "im_member_opens": 0,
+    "post_2023_outcome_rows_materialized": 0
+  },
+  "plan_b_clean_metrics": {
+    "max_pilot_close_ts_shanghai": 1619737200,
+    "max_prewarm_index_close_ts_shanghai": 1703862000,
+    "pilot_segment_only": "CZCE.OI105|2020-12-16|2021-04-15",
+    "pilot_symbol_only": "CZCE.OI",
+    "pilot_timeframe_only": "60m",
+    "tq_archive_post_2023_rows_materialized": 0
+  },
+  "real_chart_cards_read": 0,
+  "stage": "STEP_2",
+  "transfer_5_symbols_accessed": 0,
+  "work_order": "E01"
+}

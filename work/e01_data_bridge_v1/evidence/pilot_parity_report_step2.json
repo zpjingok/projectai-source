@@ -1,0 +1,405 @@
+{
+  "cost_0t_1t_2t_leg_parity": {
+    "fee_intraday_ticks": 0.4,
+    "fee_overnight_ticks": 0.4,
+    "legacy_0t_trap_excess_price": 0.9999999999999999,
+    "legacy_data_guard_0t_trap_detected": true,
+    "primary_1t_roundtrip_price": 1.412,
+    "stress_2t_roundtrip_price": 2.412,
+    "symbol": "CZCE.OI",
+    "tick_size": 1.0,
+    "true_0t_roundtrip_price": 0.41200000000000003
+  },
+  "dual_prewarm_eval_mask_audits": {
+    "LEGACY_RATIO_ANCHORED_PREWARM": {
+      "n_eval_true_bars": 474,
+      "n_warmup_bars": 14,
+      "passed": true,
+      "prewarm_mode": "LEGACY_RATIO_ANCHORED_PREWARM",
+      "violating_indices": []
+    },
+    "STRICT_SINGLE_CONTRACT_OWN_BARS": {
+      "n_eval_true_bars": 474,
+      "n_warmup_bars": 0,
+      "passed": true,
+      "prewarm_mode": "STRICT_SINGLE_CONTRACT_OWN_BARS",
+      "violating_indices": []
+    },
+    "own_bars_bit_exact_between_strict_and_legacy": true
+  },
+  "dual_prewarm_indicator_coverage_tables": {
+    "a2_candidate_endpoints": {
+      "LEGACY_RATIO_ANCHORED_PREWARM": {
+        "indicators": {
+          "ATR240": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "ATR60": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "MA300": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "MA600": {
+            "coverage_pct": 56.25,
+            "hold_flag_lt_60pct": true,
+            "missing_reasons": {
+              "PREWARM_INSUFFICIENT": 28
+            },
+            "n_denominator": 64,
+            "n_missing": 28,
+            "n_valid": 36
+          },
+          "dATR240": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "dATR60": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "dMA300": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "dMA600": {
+            "coverage_pct": 56.25,
+            "hold_flag_lt_60pct": true,
+            "missing_reasons": {
+              "PREWARM_INSUFFICIENT": 28
+            },
+            "n_denominator": 64,
+            "n_missing": 28,
+            "n_valid": 36
+          }
+        },
+        "n_series_bars": 894,
+        "prewarm_mode": "LEGACY_RATIO_ANCHORED_PREWARM"
+      },
+      "STRICT_SINGLE_CONTRACT_OWN_BARS": {
+        "indicators": {
+          "ATR240": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "ATR60": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "MA300": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "MA600": {
+            "coverage_pct": 51.5625,
+            "hold_flag_lt_60pct": true,
+            "missing_reasons": {
+              "PREWARM_INSUFFICIENT": 31
+            },
+            "n_denominator": 64,
+            "n_missing": 31,
+            "n_valid": 33
+          },
+          "dATR240": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "dATR60": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "dMA300": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 64,
+            "n_missing": 0,
+            "n_valid": 64
+          },
+          "dMA600": {
+            "coverage_pct": 50.0,
+            "hold_flag_lt_60pct": true,
+            "missing_reasons": {
+              "PREWARM_INSUFFICIENT": 32
+            },
+            "n_denominator": 64,
+            "n_missing": 32,
+            "n_valid": 32
+          }
+        },
+        "n_series_bars": 880,
+        "prewarm_mode": "STRICT_SINGLE_CONTRACT_OWN_BARS"
+      }
+    },
+    "eval_window_all_bars": {
+      "LEGACY_RATIO_ANCHORED_PREWARM": {
+        "indicators": {
+          "ATR240": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "ATR60": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "MA300": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "MA600": {
+            "coverage_pct": 49.5781,
+            "hold_flag_lt_60pct": true,
+            "missing_reasons": {
+              "PREWARM_INSUFFICIENT": 239
+            },
+            "n_denominator": 474,
+            "n_missing": 239,
+            "n_valid": 235
+          },
+          "dATR240": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "dATR60": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "dMA300": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "dMA600": {
+            "coverage_pct": 49.3671,
+            "hold_flag_lt_60pct": true,
+            "missing_reasons": {
+              "PREWARM_INSUFFICIENT": 240
+            },
+            "n_denominator": 474,
+            "n_missing": 240,
+            "n_valid": 234
+          }
+        },
+        "n_series_bars": 894,
+        "prewarm_mode": "LEGACY_RATIO_ANCHORED_PREWARM"
+      },
+      "STRICT_SINGLE_CONTRACT_OWN_BARS": {
+        "indicators": {
+          "ATR240": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "ATR60": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "MA300": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "MA600": {
+            "coverage_pct": 46.6245,
+            "hold_flag_lt_60pct": true,
+            "missing_reasons": {
+              "PREWARM_INSUFFICIENT": 253
+            },
+            "n_denominator": 474,
+            "n_missing": 253,
+            "n_valid": 221
+          },
+          "dATR240": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "dATR60": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "dMA300": {
+            "coverage_pct": 100.0,
+            "hold_flag_lt_60pct": false,
+            "missing_reasons": {},
+            "n_denominator": 474,
+            "n_missing": 0,
+            "n_valid": 474
+          },
+          "dMA600": {
+            "coverage_pct": 46.4135,
+            "hold_flag_lt_60pct": true,
+            "missing_reasons": {
+              "PREWARM_INSUFFICIENT": 254
+            },
+            "n_denominator": 474,
+            "n_missing": 254,
+            "n_valid": 220
+          }
+        },
+        "n_series_bars": 880,
+        "prewarm_mode": "STRICT_SINGLE_CONTRACT_OWN_BARS"
+      }
+    }
+  },
+  "legacy_event_reconciliation": {
+    "all_f32_within_1e_6": true,
+    "all_f64_within_1e_10": true,
+    "max_atr14_abs_err_f64": 0.0,
+    "max_cost_2t_price_abs_err_f64": 0.0,
+    "max_d_only_npz_K5_atr_ratio_err_f32": 5.852406737005822e-08,
+    "max_d_only_npz_R4_log_vol_err_f32": 2.2647537623043945e-07,
+    "max_h_end_ts_diff_by_h": {
+      "H16": 0,
+      "H32": 0,
+      "H48": 0,
+      "H8": 0
+    },
+    "max_net_advance_abs_err_f64_by_h": {
+      "H16": 0.0,
+      "H32": 0.0,
+      "H48": 0.0,
+      "H8": 0.0
+    },
+    "n_d_only_cache_a2_events_in_segment": 20,
+    "n_event_uid_exact_match": 64,
+    "n_filled_outcomes_reconciled": 64,
+    "n_ohlc_w128_sha16_exact_match": 64,
+    "n_signal_ts_exact_match": 64,
+    "n_strict_bar_idx_aligned": 64,
+    "n_w2a_sealed_events_in_segment": 64,
+    "ohlc_w128_sha16_match_rate": 1.0
+  },
+  "new_atr60_first_passage_summary_separated": {
+    "LEGACY_PREWARM__R2_NEXT_NET": {
+      "CLEAN_ADVANCE": 37,
+      "EARLY_BREAKDOWN": 27
+    },
+    "LEGACY_PREWARM__WORLD_CLOSE": {
+      "CLEAN_ADVANCE": 40,
+      "EARLY_BREAKDOWN": 24
+    },
+    "STRICT_OWN_BARS__R2_NEXT_NET": {
+      "CLEAN_ADVANCE": 37,
+      "EARLY_BREAKDOWN": 27
+    },
+    "STRICT_OWN_BARS__WORLD_CLOSE": {
+      "CLEAN_ADVANCE": 40,
+      "EARLY_BREAKDOWN": 24
+    }
+  },
+  "pilot_passed": true,
+  "pilot_scope": {
+    "contract_dir_name": "CZCE_OI105",
+    "max_legacy_close_ts_shanghai": 1619737200,
+    "max_strict_close_ts_shanghai": 1619737200,
+    "max_subbar_close_ts_shanghai": 1619737200,
+    "n_eval_bars": 474,
+    "n_index_warmup_prepended": 14,
+    "n_legacy_total_bars": 894,
+    "n_own_pre_main_bars": 346,
+    "n_post_main_bars": 60,
+    "n_strict_own_bars": 880,
+    "n_subbars_5m": 10116,
+    "n_year_end_cross24_bars_dropped": 0,
+    "segment_key": "CZCE.OI105|2020-12-16|2021-04-15",
+    "selection_rule": "BLIND_METADATA_ONLY_FIRST_2020_2023_CZCE_OI_60M_SEG_WITH_GE_20_A2_EVENTS_ZERO_OUTCOMES_VIEWED",
+    "symbol": "CZCE.OI",
+    "synth_source": "1m",
+    "timeframe": "60m"
+  },
+  "post_exit_world_path_audit": {
+    "n_events_with_e1_exit_in_pilot": 64,
+    "n_world_reached_up_after_e1_exit": 0,
+    "n_world_truncated_at_exit": 0
+  },
+  "report_hash": "f217be34863fc8b99314d762dd25fc31f002385bf51b56b4ba2ecf0be36d4d4e",
+  "schema_version": "E01_STEP2_PILOT_PARITY_REPORT_V1"
+}
