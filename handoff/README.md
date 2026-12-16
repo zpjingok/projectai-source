@@ -1,3 +1,11 @@
+**2026-12-16 · E00（WO-00 Rev.2）工程签收封板与 E01 草案**　[封板归档](../shotcut/conversations/2026-12-16_e00_engineering_closure_archive.md) · [只读沙盒报告](../work/dual_route_sandbox_v1/REPORT.md) · [E01 施工令草案](lifecycle_to_batch5_20261216/E01_ANTIGRAVITY.md) · [E01 独立验收单草案](lifecycle_to_batch5_20261216/E01_GEMINI.md)。Gemini 跨平台 `FULL_REPLAY` 通过（`ACCEPT_E00_ENGINEERING`），ZPJ 签收 `INTERFACE_PASS / CALIBRATION_NOT_RUN / ACCEPTED(E00_S_ENGINEERING_ONLY)`（`ag/e00-dual-route-sandbox-review @ fa375034`，`E00_REVIEW.zip` SHA-256 `e71ebb62...`）；`OBS-01/OBS-02` 转入 E01 固化；E01 草案待审未签发，零 D 域读取。
+
+**2026-12-16 · LC5-RC2.1 当前整合设计**　[施工蓝图](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [W22 目标与验收](lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md#w22) · [局部变更](../shotcut/conversations/2026-12-16_w22_shape_requirements.md)。T 原题、M 路径反解、S 形态寿命分别签收。E01 条款与 RC2 一致。
+
+**2026-12-16 · LC5-RC2 冻结基线与 E00 签发依据**　[冻结蓝图](lifecycle_to_batch5_20261216/BLUEPRINT_RC2.md) · [收口决定与复算](lifecycle_to_batch5_20261216/RC2_DECISIONS.md) · [Gemini 原始复函](lifecycle_to_batch5_20261216/GEMINI_RC1_REPORT.md) · [Antigravity E00 施工令](lifecycle_to_batch5_20261216/E00_ANTIGRAVITY.md) · [Gemini E00 验收单](lifecycle_to_batch5_20261216/E00_GEMINI.md) · [交接纪要](../shotcut/conversations/2026-12-16_lc5_rc2_decisions.md)。E00 已工程签收封板，E01 草案待审未签发。
+
+**2026-12-16 · 当前到 Batch 5 全案设计 LC5-RC1**　[施工蓝图与 37 单依赖表](lifecycle_to_batch5_20261216/BLUEPRINT.md) · [Gemini 独立交叉会审指令](lifecycle_to_batch5_20261216/GEMINI_REVIEW.md) · [交接纪要](../shotcut/conversations/2026-12-16_lifecycle_blueprint.md) · [变更前 NOW 快照](archive/20261216-0147_lifecycle_review/NOW.md)。历史稿已由 Gemini 会审，后续按 RC2 执行。
+
 [Batch 1 续跑与阶段验收](kaggle_batch1_20261213/README.md)
 
 2026-12-13：[Kaggle管线smoke测速](kaggle_smoke_20261213/README.md)完成；审计真实FAIL保留，5457行工程耗时补齐，正式候选暂停等复验与预算。
