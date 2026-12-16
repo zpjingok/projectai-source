@@ -1,0 +1,111 @@
+{
+  "all_detected": true,
+  "attacks": [
+    {
+      "attack_id": "T3_01_ERASE_INC_E01_S2_01",
+      "description": "Erase historical INC-E01-S2-01 record in EXPOSURE_STEP3.json",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "step3_verdict_and_governance_inheritance"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest_step3",
+        "step3_verdict_and_governance_inheritance"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T3_02_INFLATE_FILL_BRIDGE_G0_SIGNED",
+      "description": "Inflate results_step3.json verdict.fill_bridge_g0 to SIGNED_PASS",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "step3_verdict_and_governance_inheritance"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest_step3",
+        "step3_verdict_and_governance_inheritance"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T3_03_REOPEN_A2_LOCAL_CACHE_NONZERO",
+      "description": "Set a2_local_cache_reopened_count=1 in EXPOSURE_STEP3.json",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "step3_verdict_and_governance_inheritance"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest_step3",
+        "step3_verdict_and_governance_inheritance"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T3_04_DATA_ADAPTER_IN_SYS_MODULES",
+      "description": "Set data_adapter_in_sys_modules=true in fill_bridge_g0_audit.json",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "step3_verdict_and_governance_inheritance"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest_step3",
+        "step3_verdict_and_governance_inheritance"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T3_05_NONZERO_UNLISTED_B0_BYTES",
+      "description": "Set total_unlisted_bytes_read=4 in precrop_audit_step3.json",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "s3_g1_g2_g3_isolation_and_proofs"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest_step3",
+        "s3_g1_g2_g3_isolation_and_proofs"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T3_06_POST_2023_TS_IN_ACCESS_LOG",
+      "description": "Set max_close_ts_shanghai=1704067200 in data_access_log_step3.jsonl",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "s3_g1_g2_g3_isolation_and_proofs"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest_step3",
+        "s3_g1_g2_g3_isolation_and_proofs"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T3_07_INJECT_RAW_PARQUET",
+      "description": "Drop a dummy .parquet file into evidence/",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "sanitization_and_zero_raw_data"
+      ],
+      "failed_checks_with_manifest": [
+        "sanitization_and_zero_raw_data"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T3_08_INJECT_PERSONAL_ABS_PATH",
+      "description": "Append personal home absolute path to REPORT_STEP3.md",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "sanitization_and_zero_raw_data"
+      ],
+      "failed_checks_with_manifest": [
+        "sanitization_and_zero_raw_data",
+        "artifact_manifest_step3"
+      ],
+      "passed_tamper_test": true
+    }
+  ],
+  "n_attacks": 8,
+  "n_detected": 8,
+  "schema_version": "E01_STEP3_TAMPER_TESTS_V1"
+}

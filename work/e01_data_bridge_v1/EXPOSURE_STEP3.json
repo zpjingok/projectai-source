@@ -1,0 +1,51 @@
+{
+  "a2_local_cache_reopened_count": 0,
+  "exposure_status": "STEP3_CLEAN_WITH_PERMANENT_HISTORICAL_INC_E01_S2_01_RECORD",
+  "global_ledger_writes": 0,
+  "gold_silver_accessed": 0,
+  "gpu_device_hours": 0.0,
+  "historical_incident_inherited": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "contaminated_d_only_cache": false,
+    "dce_p_d_domain_eligibility_retained": true,
+    "incident_id": "INC-E01-S2-01",
+    "must_retain_in_e01_closure": true,
+    "setupclass_call": "load_pair_data('KQ.i@DCE.p', '240m', '60m', data_cutoff='2026-11-09T15:00:00+08:00')",
+    "source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (lines 53-64)",
+    "v1_branch": "ag/e01-step2-pilot-review",
+    "v1_commit": "8b52c06aa57fc766f93ed4f6b888c4eb4f3c9db7",
+    "v1_ruling": "INVALID_STEP2_CORE_V1_SETUPCLASS_2026_LEAK",
+    "v1_zip_sha256": "53e04bf3e5dca769dab2440979d87c0858e0d08489c40c7d0a9dd4fce7bb8e08",
+    "verified_default_window": ">= 2025-07-01 .. 2026-11-09",
+    "verified_underlying_route": "research-ui/data_adapter.py:945,1014 -> market-data/tq-pro-archive/session_bars/futures_index/DCE_p/ (240m & 60m)"
+  },
+  "model_weights_read": 0,
+  "network_requests": 0,
+  "obs03_carryover_for_e02": "Sealed E00 work/dual_route_sandbox_v1/src/calibration_n3_v3.py:424 uses next(iter(don_gids)); preserve E00 strictly read-only/untouched and replace with sorted(don_gids)[0] upon E02 inheritance.",
+  "pytest_invoked_on_core_v1_in_step3": false,
+  "real_chart_cards_read": 0,
+  "schema_version": "E01_STEP3_EXPOSURE_V1",
+  "stage": "STEP_3",
+  "step3_d10_reconcile_clean_metrics": {
+    "all_folds_strictly_pre2024": true,
+    "d10_symbols_count": 10,
+    "segments_processed": 331,
+    "tq_archive_post_2023_rows_materialized": 0
+  },
+  "step3_new_locked_domain_exposure": false,
+  "step3_precrop_clean_metrics": {
+    "a2_local_cache_reopened_count": 0,
+    "all_zero_forbidden_overlap": true,
+    "d1_excluded_non_d10_by_symbol": {
+      "CZCE.FG": 3569,
+      "CZCE.MA": 3367
+    },
+    "excluded_feature_bytes_read": 0,
+    "im_bytes_read": 0,
+    "im_member_opens": 0,
+    "unlisted_b0_bytes_read": 0
+  },
+  "sys_modules_clean_in_step3": true,
+  "transfer_5_symbols_accessed": 0,
+  "work_order": "E01"
+}
