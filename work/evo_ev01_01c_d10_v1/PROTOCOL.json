@@ -1,0 +1,277 @@
+{
+  "active_timeline_mutually_exclusive_priority_order": [
+    "REJ_04_NONFINITE_OR_NONPOS_OHLC",
+    "REJ_05_INSUFFICIENT_OWN_WARMUP_ATR60",
+    "REJ_06_NONPOSITIVE_ATR60",
+    "ELIGIBLE_U60_BASE"
+  ],
+  "adv_01b_redteam_incorporations": {
+    "ADV_01B_RT_01": "Report BOTH per-symbol anchor-assigned 32-bar blocks (0 cross-fold shared block IDs) AND strictly fold-interior non-straddling 32-bar blocks (plus H32+4 purged interior blocks), alongside blind symbol x 30d and cross-symbol synchronous 30d calendar block counts (< 1704067200).",
+    "ADV_01B_RT_02": "Support explicit parent_available_ts in resolve_asof_parent_240m (intercepting closed-but-late-published parents where parent_close_ts <= child_close_ts < parent_available_ts) and enforce BOTH explicit ALLOWED_CLOCK_EDGES_COLUMNS whitelist AND FORBIDDEN_Y_AND_OUTCOME_FIELDS blacklist."
+  },
+  "allowed_clock_edges_columns_whitelist": [
+    "symbol",
+    "segment_idx",
+    "d10_segment_seq",
+    "contract_id",
+    "segment_key",
+    "bar_idx_strict",
+    "open_ts",
+    "close_ts",
+    "year",
+    "fold",
+    "is_active_main",
+    "first_reject_or_status",
+    "eligible_u60",
+    "parent_block_32",
+    "d10_block_32_uid",
+    "block_32_straddles_fold",
+    "sync_30d_block_id",
+    "symbol_30d_block_key",
+    "has_atr60_strict",
+    "has_datr60_strict",
+    "has_atr240_strict",
+    "has_datr240_strict",
+    "has_ma300_strict",
+    "has_dma300_strict",
+    "has_ma600_strict",
+    "has_dma600_strict",
+    "v1_fallback_mode",
+    "log_atr14_over_atr60",
+    "log_atr60_over_atr240",
+    "has_closed_parent_240m",
+    "parent_240m_close_ts",
+    "parent_240m_available_ts",
+    "parent_240m_clock_delay_sec",
+    "unclosed_240m_intercepted",
+    "intercepted_unclosed_240m_close_ts",
+    "late_published_240m_intercepted",
+    "rem_bars_same_contract_lt2024",
+    "rem_bars_within_dom_window",
+    "h8_same_contract_lt2024_ub",
+    "h32_same_contract_lt2024_ub",
+    "h8_within_dom_window_ub",
+    "h32_within_dom_window_ub",
+    "h32_fold_purged_plus4_ub",
+    "prefix_w61_sha16"
+  ],
+  "authorized_symbols": [
+    "CZCE.OI",
+    "CZCE.SA",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "baseline_contract_anchor_head": "ac93aefb6fe14dd1941b3144b2221b010fc1f209",
+  "baseline_git_branch": "codex/stop-r2p1-closure-archive",
+  "budget_contract": {
+    "builder_01c_cap_core_h": 1.5,
+    "builder_01c_cap_wall_min": 30.0,
+    "cloud_gemini_cp1_min_reserve_core_h": 3.165,
+    "cloud_gemini_cp1_min_reserve_wall_min": 27.48,
+    "combined_01b_plus_01c_and_redteams_cap_core_h": 12.0,
+    "combined_01b_plus_01c_and_redteams_cap_wall_min": 180.0,
+    "max_cores": 4,
+    "max_ram_gib": 8.0,
+    "max_zip_mb": 5.0,
+    "package_id": "01",
+    "package_tier": "M",
+    "package_total_core_h": 16.0,
+    "package_total_wall_min": 240.0,
+    "reviewer_01c_min_reserve_core_h": 0.5,
+    "reviewer_01c_min_reserve_wall_min": 15.0,
+    "sunk_01a_total_core_h_conservative": 0.835,
+    "sunk_01a_total_wall_min": 32.52,
+    "sunk_01b_builder_core_h_2core_ceiling": 0.6678,
+    "sunk_01b_builder_wall_min": 20.0349
+  },
+  "card": "EV01",
+  "ceiling_self_report": {
+    "engineering": "BLIND_D10_EXPANSION_PASS_PENDING_REVIEW",
+    "next_authority": "NEXT_NONE",
+    "scientific": "CALIBRATION_NOT_RUN / LABELS_UNTOUCHED / SUBBRANCH_HOLDS_FLAGGED"
+  },
+  "clock_spec": {
+    "annual_forward_val_folds": [
+      2020,
+      2021,
+      2022,
+      2023
+    ],
+    "d_cutoff_shanghai_exclusive": 1704067200,
+    "d_cutoff_utc_exclusive": 1704038400,
+    "d_cutoff_utc_ns_exclusive": 1704038400000000000,
+    "encoding": "PROJECT_SHANGHAI_WALL_SEC",
+    "night_close_minutes_d10": {
+      "CZCE.OI": 1380,
+      "CZCE.SA": 1380,
+      "DCE.jm": 1380,
+      "DCE.lh": null,
+      "DCE.p": 1380,
+      "INE.sc": 150,
+      "SHFE.ni": 60,
+      "SHFE.ru": 1380,
+      "SHFE.sn": 60,
+      "SHFE.sp": 1380
+    },
+    "p_train_end_shanghai_exclusive": 1577836800,
+    "shanghai_utc_offset_sec": 28800,
+    "sync_30d_calendar_origin_shanghai_sec": 1451606400,
+    "sync_30d_window_sec": 2592000,
+    "train_fold_years": [
+      2016,
+      2017,
+      2018,
+      2019
+    ]
+  },
+  "domain": "D_BLIND_PREFIX_D10_10_SYMBOLS",
+  "exclusive_sandbox_dir": "work/evo_ev01_01c_d10_v1",
+  "gate": "G0",
+  "historical_incident_footnote_policy": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "dce_p_incident_id": "INC-E01-S2-01",
+    "must_preserve_in_clock_edges_audit_and_exposure": true,
+    "new_post_2023_exposure_allowed": 0
+  },
+  "mde_assumed_s_domain_grid": {
+    "alpha_family": 0.05,
+    "binary_event_rate_pi_grid": [
+      0.05,
+      0.1,
+      0.25,
+      0.4
+    ],
+    "block_schemes": [
+      "D10_PER_SYMBOL_32BAR_BLOCKS",
+      "D10_SYMBOL_X_30D_CALENDAR_BLOCKS",
+      "D10_CROSS_SYMBOL_SYNC_30D_CALENDAR_BLOCKS"
+    ],
+    "continuous_sigma_atr60_grid": [
+      0.8,
+      1.0,
+      1.25
+    ],
+    "formal_power_claimed": false,
+    "intra_block_icc_grid": [
+      0.0,
+      0.1,
+      0.2,
+      0.4
+    ],
+    "m_family_slots_grid": [
+      1,
+      4,
+      6,
+      12,
+      24
+    ],
+    "mode": "ASSUMED_SCENARIO_ONLY_NO_REAL_Y_READ",
+    "power_target": 0.8,
+    "real_y_used": false,
+    "step_up_effect_delta_multipliers": [
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0,
+      2.5,
+      3.0
+    ],
+    "substantive_gates_d12_sec3_4": {
+      "G1_G2_min_events_per_fold": 500,
+      "G1_G2_min_independent_groups_per_fold": 100,
+      "G1_G2_min_rare_class_per_fold": 100,
+      "G1_delta_auc": 0.01,
+      "G2_rel_brier_skill": 0.02,
+      "G3_net_atr60_per_event": 0.05,
+      "U_min_total_independent_blocks": 1000,
+      "hold_subdomain_coverage_threshold_pct": 60.0
+    }
+  },
+  "mutually_exclusive_first_reject_priority_order": [
+    "REJ_01_POST_CUTOFF_OR_BAD_CLOCK",
+    "REJ_02_PRE_MAIN_OWN_WARMUP_WINDOW",
+    "REJ_03_POST_MAIN_ROLLED_OUT_WINDOW",
+    "REJ_04_NONFINITE_OR_NONPOS_OHLC",
+    "REJ_05_INSUFFICIENT_OWN_WARMUP_ATR60",
+    "REJ_06_NONPOSITIVE_ATR60",
+    "ELIGIBLE_U60_BASE"
+  ],
+  "newly_expanded_9_d10_symbols": [
+    "CZCE.SA",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "parent_01b_sealed_git_head": "5fd654fc80e99e40b8a78670613e6efed08e4142",
+  "parent_asof_check_timeframe": "240m",
+  "primary_timeframe": "60m",
+  "protocol_id": "LC5-EVO-D1.2-01C-EV01-D10-V1",
+  "registered_at_utc": "2026-12-17T18:17:53Z",
+  "registered_before_first_data_read": true,
+  "reused_01b_verified_symbol": "CZCE.OI",
+  "schema_version": "LC5_EVO_D1_2_PROTOCOL_V1",
+  "stage": "P0_D10_FULL_10_SYMBOLS_BLIND_PREFIX_EXPANSION",
+  "structural_parameters_locked_pre_run": {
+    "atr_long_period": 240,
+    "atr_primary_period": 60,
+    "atr_short_period": 14,
+    "bidirectional_sides": [
+      1,
+      -1
+    ],
+    "calendar_block_days": 30,
+    "fold_purge_buffer_bars": 4,
+    "free_strategy_parameters_count": 0,
+    "hold_coverage_threshold_pct": 60.0,
+    "ma_periods": [
+      300,
+      600
+    ],
+    "non_overlapping_block_bars": 32,
+    "roll_window_half_width_bars": 8,
+    "static_cost_fee_buffer_mult": 1.03
+  },
+  "subdomain_masks_preserving_u_mother_pool": [
+    "has_atr60_strict",
+    "has_datr60_strict",
+    "has_atr240_strict",
+    "has_datr240_strict",
+    "has_ma300_strict",
+    "has_dma300_strict",
+    "has_ma600_strict",
+    "has_dma600_strict",
+    "has_closed_parent_240m",
+    "h8_same_contract_lt2024_ub",
+    "h32_same_contract_lt2024_ub",
+    "h8_within_dom_window_ub",
+    "h32_within_dom_window_ub",
+    "h32_fold_purged_plus4_ub"
+  ],
+  "work_order": "01c",
+  "zero_y_and_outcome_redline": {
+    "four_state_class_rates_forbidden": true,
+    "future_ohlc_after_t_forbidden": true,
+    "legacy_strategy_scores_forbidden": true,
+    "maturity_upper_bound_source": "ISOLATED_SEGMENT_BAR_COUNT_AND_CLOSE_TS_INDEX_ONLY",
+    "outer_fold_real_labels_forbidden": true,
+    "position_pnl_and_lot_split_counts_forbidden": true,
+    "positive_negative_base_rates_forbidden": true,
+    "real_d8_or_h32_reversal_rate_forbidden": true,
+    "terminal_r_h32_forbidden": true
+  }
+}

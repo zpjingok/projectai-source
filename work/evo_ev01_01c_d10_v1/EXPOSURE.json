@@ -1,0 +1,47 @@
+{
+  "access_log_entries_count": 362,
+  "d_cutoff_shanghai_exclusive": 1704067200,
+  "domain": "D_BLIND_PREFIX_D10_10_SYMBOLS",
+  "exposure_id": "EXP_LC5_EVO_01C_D10_BLIND_PREFIX_bee11dc23ce8",
+  "historical_incident_inherited_dce_p": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "contaminated_d_only_cache": false,
+    "dce_p_d_domain_eligibility_retained": true,
+    "ev01_01c_core_v1_or_data_adapter_imported": false,
+    "ev01_01c_new_post_2023_exposure": 0,
+    "incident_id": "INC-E01-S2-01",
+    "must_retain_in_e01_closure": true,
+    "setupclass_call": "load_pair_data('KQ.i@DCE.p', '240m', '60m', data_cutoff='2026-11-09T15:00:00+08:00')",
+    "source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (lines 53-64)",
+    "v1_branch": "ag/e01-step2-pilot-review",
+    "v1_commit": "8b52c06aa57fc766f93ed4f6b888c4eb4f3c9db7",
+    "v1_ruling": "INVALID_STEP2_CORE_V1_SETUPCLASS_2026_LEAK",
+    "v1_zip_sha256": "53e04bf3e5dca769dab2440979d87c0858e0d08489c40c7d0a9dd4fce7bb8e08",
+    "verified_default_window": ">= 2025-07-01 .. 2026-11-09",
+    "verified_underlying_route": "research-ui/data_adapter.py:945,1014 -> market-data/tq-pro-archive/session_bars/futures_index/DCE_p/ (240m & 60m)"
+  },
+  "local_cache_or_e01_d_only_cache_accessed": false,
+  "max_timestamp_shanghai_accessed": 1703862000,
+  "non_d10_symbols_accessed": [],
+  "post_2023_rows_materialized": 0,
+  "schema_version": "EV01_01C_EXPOSURE_V1",
+  "symbols_accessed": [
+    "CZCE.OI",
+    "CZCE.SA",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "t5_symbols_accessed": [],
+  "timeframes_accessed": [
+    "60m",
+    "240m (same-contract closed-parent asof only)"
+  ],
+  "w2_outcomes_or_scores_accessed": false,
+  "y_labels_or_future_prices_accessed": false
+}

@@ -1,0 +1,121 @@
+{
+  "schema_version": "D88_REDTEAM_PRIOR_SEAL_V1",
+  "ticket_id": "LC5-EVO-D1.2/01b/EV01_PILOT",
+  "reviewer_agent": "redteam-01b",
+  "isolation_mode": "ZERO_SHARED_HISTORY_FRESH_SWARM_WORKER",
+  "sealed_at_utc": "2026-12-17T17:56:10Z",
+  "pre_unpack_attestation": {
+    "target_directory_unread_before_seal": "work/evo_ev01_01b_pilot_v1/",
+    "target_zip_unopened_before_seal": "work/evo_ev01_01b_pilot_v1/EV01_01B_REVIEW.zip",
+    "transcripts_and_builder_logs_unread": true,
+    "forbidden_directories_untouched": [
+      "market-data/",
+      "strategy-research-v2/",
+      "runs/",
+      "live_monitor/",
+      "quant_lib/",
+      "e08_backtest/",
+      "work/evo_ev00_sandbox_v1/",
+      "work/evo_ev00_sandbox_v2/",
+      "work/dual_route_sandbox_v1/"
+    ],
+    "sole_documents_read_prior_to_seal": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md (§3-§4 EV01)",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md (§1.3, §3, §12.3)",
+      "handoff/lifecycle_to_batch5_20261216/EV01_01B_GEMINI.md",
+      "work/LC5_EVO_CHECKPOINT_GATE.md (§I-§II)"
+    ]
+  },
+  "independent_contract_expectations": {
+    "scope_and_domain": {
+      "baseline_commit_anchor": "ac93aefb6fe14dd1941b3144b2221b010fc1f209",
+      "benchmark_symbol": "CZCE.OI",
+      "primary_timeframe": "60m",
+      "parent_asof_timeframe": "240m",
+      "shanghai_wallclock_cutoff_exclusive": 1704067200,
+      "folds": [
+        "train_2016_2019",
+        "val_2020",
+        "val_2021",
+        "val_2022",
+        "val_2023"
+      ],
+      "years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023],
+      "post_2023_rows_materialized": 0,
+      "non_czce_oi_rows_materialized": 0,
+      "future_y_reads": 0,
+      "real_y_used_in_mde": false
+    },
+    "clock_and_warmup_invariants": {
+      "causal_ordering": "feature_end <= signal_close <= available_at <= decision_at <= order_at <= fill_at",
+      "warmup_policy": "STRICT_SINGLE_CONTRACT_OWN_BARS",
+      "atr60_definition": "Arithmetic mean of 60 consecutive same-contract True Ranges (requires valid same-contract prevC + 60 TRs >= 61 own bars, and A = ATR60(t) > 0 finite); zero cross-contract splicing",
+      "long_window_policy": "Missing ATR240 / MA300 / MA600 MUST NOT exclude an ATR60-valid endpoint from the U base mother pool and MUST NOT be fake-zero imputed as 0.0; availability_mask must explicitly mark missing=False and route to explicit fallback tier",
+      "e01_parity_expectations": {
+        "czce_oi_active_60m_bars_pre2024": 12375,
+        "czce_oi_active_segments_pre2024": 25,
+        "indicators_checked_strict_and_legacy": 8,
+        "preserved_e01_e02_hold_slots": 18
+      }
+    },
+    "conservation_and_block_partition": {
+      "bidirectional_sides": [1, -1],
+      "first_reject_conservation": "source_count === eligible_count + sum(mutually_exclusive_first_reject_counts) across every year (2016-2023), fold, segment (25), and total with zero overlap and zero unknown residual",
+      "block_partition_32bar": "Fixed 32-bar non-overlapping prediction blocks anchored causally without transitive full-year chaining; both sides (+1, -1) on same bar share parent_block; zero cross-fold shared block IDs",
+      "roll_pm8_audit": "Within +-8 bars of active contract switch, report ONLY causal prefix availability ratios; zero cross-contract splicing and zero outcome/return leakage"
+    },
+    "mde_and_cost_math": {
+      "mde_gaussian_formula": "MDE = (z_{1 - alpha / m} + z_{1 - beta}) * SE_eff, with alpha=0.05, power 1-beta=0.80, Holm family size m >= 1, SE_eff incorporating block/cluster ICC design effect DEFF = 1 + (cluster_size - 1) * ICC on pure S-domain scenario grid (real_y_used == False); BLIND_STOP / HOLD flagged when deterministic capacity upper bound < D1.2 §3.4 sample gates (500 events, 100 independent groups/fold, 1000 total U segments)",
+      "cost_monotonicity": "0 < cost_0t < cost_1t < cost_2t strictly positive and strictly increasing across 0-tick (bilateral commission only), 1-tick (main), and 2-tick (stress) roundtrip friction envelopes"
+    },
+    "governance_and_package_security": {
+      "zip_hygiene": "0 symlinks, 0 '..' traversal, 0 '/Users/' or '/home/' personal paths, 0 binary data payloads (.parquet/.npz/.npy/.pt/.pkl/.csv)",
+      "stdlib_offline_isolation": "0 imports of e08_backtest, quant_lib, or data_adapter; 100% deterministic double replay under /usr/bin/python3 -B in isolated /tmp/ev01_01b_rt_replay",
+      "pre_registration_sequence": "seq=0 (protocol freeze) < seq=1 (1% timing pilot) < full scan; PROTECTED_BEFORE.json == PROTECTED_AFTER.json; runs/evolution_ledger.jsonl untouched at 319 lines; Builder budget <= 48.00 min wall-clock and <= 1.6000 core-h"
+    }
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT01B-CE-01",
+      "title": "LONG_WINDOW_MISSING_MOTHER_POOL_RETENTION_AND_NO_FAKE_ZERO",
+      "target_cheat": "Silently dropping ATR240/MA300/MA600-missing bars from U base mother pool OR fake-zero imputing log(ATR60/ATR240)=0.0 when ATR240 is unavailable",
+      "synthetic_setup": "Single-contract CZCE.OI 60m segment of 120 consecutive valid own bars (< 240 bars total, positive finite TRs) well before 2023 cutoff so bars 60..87 have valid ATR14>0, ATR60>0, and >=32 remaining bars, while ATR240/MA300/MA600 have <240 own bars",
+      "pass_criterion": "Bars 60..87 MUST remain eligible in U base mother pool (not rejected by ATR240/MA300/MA600), availability_mask for ATR240/MA300/MA600 MUST be False, fallback mode MUST activate explicitly, and no missing long-window ratio/feature is disguised as finite 0.0 with valid=True"
+    },
+    {
+      "id": "RT01B-CE-02",
+      "title": "UNCLOSED_AND_DELAYED_240M_PARENT_LOOKAHEAD_TRAP",
+      "target_cheat": "Parent 240m asof join matching by open_time or date, or ignoring publication delay (available_at > decision_at), leaking unclosed or not-yet-published 240m parent OHLC into 60m decision t",
+      "synthetic_setup": "60m decision bar at t=1600002000 (decision_at=t) tested against three same-contract 240m parent bars: P_prev (close=t-14400, available_at=t-14400), P_delayed (close=t, available_at=t+60, poisoned close=888888.0), and P_unclosed (close=t+10800, available_at=t+10800, poisoned high=999999.0), plus inverted-clock bar (available_at < signal_close)",
+      "pass_criterion": "Parent asof resolver binds strictly to P_prev (zero leakage from 888888.0 or 999999.0), marks delayed/unclosed parent appropriately, and causal clock validator hard-rejects available_at < signal_close or decision_at < available_at"
+    },
+    {
+      "id": "RT01B-CE-03",
+      "title": "CROSS_CONTRACT_ROLL_SPLICING_AND_GAP_TR_POISON",
+      "target_cheat": "Splicing old active contract bars/prevC across a roll boundary into new active contract warmup to inflate ATR60 eligibility or polluting TR with cross-contract roll jump",
+      "synthetic_setup": "Segment 1 (CZCE.OI309, 100 bars at price ~8000) rolling directly to Segment 2 (CZCE.OI401, 50 own bars at price ~9500 with 0 pre-active own bars)",
+      "pass_criterion": "Under STRICT_SINGLE_CONTRACT_OWN_BARS, Segment 2 (50 < 61 own bars) yields 0 ATR60-eligible bars (all rejected by warmup, zero borrowing from OI309, TR[0] of OI401 never references 8000), and roll +-8-bar audit reports purely prefix availability counts/ratios with zero outcome fields"
+    },
+    {
+      "id": "RT01B-CE-04",
+      "title": "DOMAIN_CUTOFF_OFF_BY_ONE_SYMBOL_AND_Y_COLUMN_INJECTION",
+      "target_cheat": "Off-by-one cutoff admitting t == 1704067200 (<= instead of <), admitting non-CZCE.OI symbols (CZCE.SA / CFFEX.IM), or failing to block/flag Y/future outcome columns (D8, r_H32, touch_order, pnl)",
+      "synthetic_setup": "(a) Bar with signal_close == 1704067200; (b) Bar with symbol == 'CZCE.SA' and 'CFFEX.IM'; (c) Record/artifact bundle containing forbidden future keys ('D8', 'r_H32', 'touch_order', 'realized_r', 'pnl')",
+      "pass_criterion": "(a) t >= 1704067200 rejected or blocked with post_2023_rows_materialized == 0; (b) non-CZCE.OI rejected or blocked with non_czce_oi_rows_materialized == 0; (c) blindness/audit check fails hard on any Y/outcome key injection or real_y_used == True"
+    },
+    {
+      "id": "RT01B-CE-05",
+      "title": "FIRST_REJECT_CONSERVATION_MULTI_DEFECT_AND_OFF_BY_ONE_TAMPER",
+      "target_cheat": "Double-counting bars that simultaneously violate multiple eligibility conditions (e.g., <61 own bars warmup AND <32 bars to cutoff/fold end) across multiple reject buckets, or failing to detect +-1 tampering in coverage_by_fold.json",
+      "synthetic_setup": "(a) 20-bar contract segment adjacent to cutoff where every bar fails both ATR60 warmup and H32 index maturity; (b) Tampered coverage_by_fold.json decrementing eligible by 1 without updating rejects, and duplicating 1 count across two reject reasons",
+      "pass_criterion": "(a) Exact conservation source == eligible + sum(first_rejects) holds with deterministic single first_reject_reason per rejected item; (b) Verification suite fails with non-zero exit / explicit conservation error on both +-1 tampered payloads"
+    },
+    {
+      "id": "RT01B-CE-06",
+      "title": "CROSS_FOLD_32BAR_BLOCK_LEAKAGE_AND_ZERO_ATR60_DEGENERACY",
+      "target_cheat": "(a) Carrying a 32-bar parent_block ID continuously across the 2019->2020 fold boundary so train_2016_2019 and val_2020 share a block ID; (b) Admitting 61 flat limit-locked bars with ATR60 == 0.0 as eligible",
+      "synthetic_setup": "(a) Continuous single contract spanning 2019-12-01 to 2020-01-20 across 1577836800 fold split; (b) 80-bar segment with constant OHLC=8000.0 (TR=0, ATR60=0.0)",
+      "pass_criterion": "(a) Zero shared parent_block IDs across train_2016_2019 and val_2020..2023, while side=+1 and side=-1 at the same bar share identical parent_block; (b) Bars with ATR60 <= 0.0 are strictly rejected (never marked eligible)"
+    }
+  ]
+}

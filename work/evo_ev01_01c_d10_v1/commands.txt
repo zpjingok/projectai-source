@@ -1,0 +1,5 @@
+# LC5-EVO-D1.2 / 01c / EV01 D10 Cloud & RedTeam Offline Replay Commands (Pure Python >= 3.9 stdlib, zero real data or 3rd-party packages required)
+PYTHONPATH=src python3 -B -m unittest discover -s tests -v
+PYTHONPATH=src python3 -B src/verify_01c.py verify --bundle-dir .
+PYTHONPATH=src python3 -B src/verify_01c.py tamper-test --bundle-dir . --tmp-dir tmp/tamper_replay
+mkdir -p tmp && PYTHONPATH=src python3 -B src/render_report.py --bundle-dir . --stdout > tmp/REPORT_REPLAY.md && diff -u evidence/REPORT.md tmp/REPORT_REPLAY.md && rm -rf tmp
