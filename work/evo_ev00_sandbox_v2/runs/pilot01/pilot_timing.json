@@ -1,0 +1,62 @@
+{
+  "category_timings": [
+    {
+      "category": "source_heavy_273bars",
+      "pilot_cpu_s": 0.006259,
+      "pilot_item": "T01",
+      "pilot_wall_s": 0.006262,
+      "remaining_items": 43,
+      "total_items_in_category": 44
+    },
+    {
+      "category": "boundary_cases",
+      "pilot_cpu_s": 0.000121,
+      "pilot_item": "B05",
+      "pilot_wall_s": 0.00012,
+      "remaining_items": 6,
+      "total_items_in_category": 7
+    },
+    {
+      "category": "three_views_7tables",
+      "pilot_cpu_s": 0.003261,
+      "pilot_item": "three_views",
+      "pilot_wall_s": 0.003409,
+      "remaining_items": 0,
+      "total_items_in_category": 1
+    },
+    {
+      "category": "smoke_wiring_v3A",
+      "pilot_cpu_s": 0.00143,
+      "pilot_item": "N0-01",
+      "pilot_wall_s": 0.00143,
+      "remaining_items": 14,
+      "total_items_in_category": 15
+    },
+    {
+      "category": "smoke_wiring_v3B",
+      "pilot_cpu_s": 0.001139,
+      "pilot_item": "N2STEP-01",
+      "pilot_wall_s": 0.001147,
+      "remaining_items": 24,
+      "total_items_in_category": 25
+    },
+    {
+      "category": "wilson_manual_decimal50",
+      "pilot_cpu_s": 0.000911,
+      "pilot_item": "wilson_126",
+      "pilot_wall_s": 0.00091,
+      "remaining_items": 0,
+      "total_items_in_category": 1
+    }
+  ],
+  "peak_rss_mib": 23.219,
+  "pilot_elapsed_cpu_s": 0.013442,
+  "pilot_elapsed_wall_s": 0.013947,
+  "pilot_rule": "ceil(1%) per distinct workload category (>=1 item per category), 1.25x safety factor + 2x replay + packaging allowance",
+  "projected_remaining_and_replay_core_h": 0.001719,
+  "projected_remaining_and_replay_wall_min": 0.2698,
+  "utc": "2026-12-17T16:54:16Z",
+  "v2_net_cap_core_h": 1.3569,
+  "v2_net_cap_wall_min": 33.41,
+  "within_budget": true
+}

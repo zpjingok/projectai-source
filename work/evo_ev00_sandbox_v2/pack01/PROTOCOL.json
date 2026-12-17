@@ -1,0 +1,119 @@
+{
+  "protocol_version": "LC5-EVO-D1.2-EV00-01A-REV2",
+  "order_id": "LC5-EVO-D1.2-01a_rev2-EV00",
+  "stage": "01a_rev2 / EV00",
+  "supersedes": "work/evo_ev00_sandbox_v1",
+  "registered_at_utc": "2026-12-17T16:43:00Z",
+  "registered_before_any_code_run": true,
+  "domain": "S",
+  "gate": "G0",
+  "strategy_parameters": 0,
+  "git_baseline": {
+    "branch": "codex/stop-r2p1-closure-archive",
+    "head_at_start": "786d7f87ab8780163dba57a4d6f5d8ff109453f7",
+    "design_snapshot_head": "e7b5f3ebddc45e1eaaa6177d892c3ced31cb3b00",
+    "design_code_base": "3d64a8eccf6dbdfad169c245aec92fabe2cb5b93",
+    "e00_sealed_ref_untouched": "fa3750341a8508a51f09ceaf10db0d74fcc85825"
+  },
+  "exclusive_write_dir": "work/evo_ev00_sandbox_v2",
+  "forbidden_paths": [
+    "work/evo_ev00_sandbox_v1",
+    "work/e01_data_bridge_v1",
+    "work/e02_atr60_denom_v1",
+    "work/e03_world_first_passage_v1",
+    "market-data",
+    "strategy-research-v2",
+    "runs",
+    "quant_lib",
+    "live_monitor",
+    "e08_backtest",
+    "knowledge",
+    "RUN_REGISTRY",
+    "2024",
+    "2025",
+    "2026",
+    "T5",
+    "MT4",
+    "OOT",
+    "Vault"
+  ],
+  "runtime_constraints": {
+    "python_stdlib_only": true,
+    "network_allowed": false,
+    "gpu_allowed": false,
+    "float64_mirror_tolerance": 1e-12,
+    "wilson_z95": 1.95996398454,
+    "wilson_round_before_compare": false
+  },
+  "budget_contract": {
+    "tier": "S",
+    "package_container": "01 (M)",
+    "tier_cap_wall_min": 60.0,
+    "tier_cap_core_h": 2.0,
+    "v1_sunk_wall_min": 14.59,
+    "v1_sunk_core_h": 0.2431,
+    "independent_review_reserve_min_wall_min": 12.0,
+    "independent_review_reserve_min_core_h": 0.4,
+    "v2_net_cap_wall_min": 33.41,
+    "v2_net_cap_core_h": 1.3569,
+    "max_parallel_cores": 2,
+    "ram_cap_gib": 4.0,
+    "tmp_cap_gib": 2.0,
+    "retained_cap_gib": 0.25,
+    "pilot_rule": "ceil(1%) per distinct workload type (>=1 case each), conservative projection = slowest * remaining * 1.25 + packaging_overhead"
+  },
+  "seed_contract": {
+    "seed_root": "20261216",
+    "namespace": "EV00_SMOKE_D12",
+    "derivation": "SHA-256('20261216|EV00_SMOKE_D12|<ENV>|<RR>')[:8] unpacked as big-endian uint64 (>Q)",
+    "environments": ["N0", "N1", "N2", "N2STEP", "N3", "N4", "P1", "P2"],
+    "replications": ["01", "02", "03", "04", "05"],
+    "total_wiring_ids": 40
+  },
+  "registered_scope": {
+    "three_views_seven_tables": [
+      "opportunity",
+      "trace",
+      "path_truth",
+      "alert",
+      "episode",
+      "risk_book",
+      "comparison"
+    ],
+    "source_ids_44": [
+      "T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08",
+      "T09", "T10", "T11", "T12", "T13", "T14", "T15", "T16",
+      "GT01", "GT02", "GT03", "GT04", "GT05", "GT06", "GT07", "GT08",
+      "GT09", "GT10", "GT11", "GT12", "GT13", "GT14", "GT15", "GT16",
+      "G-NEW-01", "G-NEW-02", "G-NEW-03", "G-NEW-04", "G-NEW-05",
+      "X01", "X02", "X03", "X04", "X05", "X06", "SEG01"
+    ],
+    "boundary_ids_7": [
+      "B01", "B02", "B03", "B04", "B05", "B06", "B07"
+    ],
+    "wilson_manual_boundaries": {
+      "n": 2000,
+      "false_positive_0.075": {"126": "PASS", "127": "HOLD", "173": "HOLD", "174": "FAIL"},
+      "power_0.80": {"1564": "FAIL", "1565": "HOLD", "1635": "HOLD", "1636": "PASS"},
+      "invalid_vote_guards": ["mixed_env", "n200", "dup_rounds", "missing_rounds"]
+    },
+    "rev2_mandatory_fixes": [
+      "FIX-01: Exclusive v2 sandbox work/evo_ev00_sandbox_v2 with v1 sealed read-only and untouched",
+      "FIX-02: Pre-run AUTHORIZATION/PROTOCOL/INPUT_MANIFEST registration + 1% pilot timing before full suite + zero-escape packaging",
+      "FIX-03: iface.gap_split keeps signed g = s*(P - o1)/A (no non-negative clipping) and verifies D8 == max(0.0, g+h) across adverse, flat, favorable-reversing, and favorable-holding gaps plus short mirror",
+      "FIX-04: iface.gated_cols explicitly handles None/NaN/Inf (Inf -> Reject NONFINITE_INPUT; None/NaN -> structured None with explicit missing_mask or strict Reject MISSING_WINDOW_INPUT; never max(0.0, nan) -> 0.0)",
+      "FIX-05: T01 constructs full 4x8 normalized seg_triple unordered multiset B0 vs ordered 4-segment B1; wiring.py select penalty discriminates column complexity so pen=0.0 vs 0.05 triggers deterministic & multi-run column flips",
+      "FIX-06: All tested logic and rejection guards reside in src/ev00/iface.py (and wiring.py); zero inline raise Reject stubs and zero literal placeholder sub-checks in src/ev00/cases.py"
+    ]
+  },
+  "replay_entrypoints": {
+    "pilot_1pct": "python3 -B src/run_all.py --pilot-only --out-dir runs/pilot01",
+    "full_suite": "python3 -B src/run_all.py --out-dir evidence",
+    "render_report": "python3 -B src/render_report.py --evidence-dir evidence"
+  },
+  "ceiling_self_report": {
+    "engineering": "INTERFACE_PASS_PENDING_REVIEW",
+    "scientific": "CALIBRATION_NOT_RUN / MARKET_NOT_TESTED",
+    "next_authority": "NEXT_NONE"
+  }
+}

@@ -1,0 +1,754 @@
+{
+  "case_mutations": [
+    {
+      "actual_reject": null,
+      "expected_reject": null,
+      "id": "T01",
+      "mutation": "B order",
+      "ok": true,
+      "sub": "short_total_displacement"
+    },
+    {
+      "actual_reject": null,
+      "expected_reject": null,
+      "id": "T01",
+      "mutation": "-",
+      "ok": true,
+      "sub": "short_total_B"
+    },
+    {
+      "actual_reject": null,
+      "expected_reject": null,
+      "id": "T01",
+      "mutation": "-",
+      "ok": true,
+      "sub": "short_order_differs"
+    },
+    {
+      "actual_reject": null,
+      "expected_reject": null,
+      "id": "T01",
+      "mutation": "swap segs",
+      "ok": true,
+      "sub": "B0_last20_equal"
+    },
+    {
+      "actual_reject": "B0_MISMATCH",
+      "expected_reject": "B0_MISMATCH",
+      "id": "T01",
+      "mutation": "warmup bar H+1",
+      "ok": true,
+      "sub": "mut_warmup_altered"
+    },
+    {
+      "actual_reject": "WARMUP_INSUFFICIENT",
+      "expected_reject": "WARMUP_INSUFFICIENT",
+      "id": "T01",
+      "mutation": "30 bars < 61",
+      "ok": true,
+      "sub": "mut_short_warmup"
+    },
+    {
+      "actual_reject": "ORDER_NOT_RECOVERABLE_FROM_PARENT",
+      "expected_reject": "ORDER_NOT_RECOVERABLE_FROM_PARENT",
+      "id": "T02",
+      "mutation": "ask order from parent",
+      "ok": true,
+      "sub": "parent_cannot_recover_order"
+    },
+    {
+      "actual_reject": "FAKE_ORDER_BY_REVERSAL",
+      "expected_reject": "FAKE_ORDER_BY_REVERSAL",
+      "id": "T02",
+      "mutation": "reverse parent O/C",
+      "ok": true,
+      "sub": "mut_reverse_whole_ohlc"
+    },
+    {
+      "actual_reject": null,
+      "expected_reject": null,
+      "id": "T03",
+      "mutation": "H+50 at t+5",
+      "ok": true,
+      "sub": "post_t_parent_high_replaced_no_change"
+    },
+    {
+      "actual_reject": "DURATION_NOT_KNOWN_AT_T",
+      "expected_reject": "DURATION_NOT_KNOWN_AT_T",
+      "id": "T03",
+      "mutation": "request final dur at half",
+      "ok": true,
+      "sub": "half_observed_no_final_duration"
+    },
+    {
+      "actual_reject": null,
+      "expected_reject": null,
+      "id": "T04",
+      "mutation": "truncate 20",
+      "ok": true,
+      "sub": "short_path_censored"
+    },
+    {
+      "actual_reject": "ATR_NONPOSITIVE",
+      "expected_reject": "ATR_NONPOSITIVE",
+      "id": "T04",
+      "mutation": "A=0",
+      "ok": true,
+      "sub": "mut_nonpos_atr"
+    },
+    {
+      "actual_reject": "NO_DECISION_POINT",
+      "expected_reject": "NO_DECISION_POINT",
+      "id": "T05",
+      "mutation": "interval-only forge click",
+      "ok": true,
+      "sub": "no_click_time_forged"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_PATTERN",
+      "expected_reject": "LOCKED_DOMAIN_PATTERN",
+      "id": "T05",
+      "mutation": "window into 2024",
+      "ok": true,
+      "sub": "card_window_2024_prefetch_reject"
+    },
+    {
+      "actual_reject": "FORBIDDEN_WORLD_INPUT",
+      "expected_reject": "FORBIDDEN_WORLD_INPUT",
+      "id": "T05",
+      "mutation": "manual=...",
+      "ok": true,
+      "sub": "manual_field_into_U_rejected"
+    },
+    {
+      "actual_reject": "OOF_SAME_WAVE_LEAK",
+      "expected_reject": "OOF_SAME_WAVE_LEAK",
+      "id": "T06",
+      "mutation": "train has val wave w9@240m",
+      "ok": true,
+      "sub": "oof_same_wave_other_tf"
+    },
+    {
+      "actual_reject": "FUTURE_ANCHOR",
+      "expected_reject": "FUTURE_ANCHOR",
+      "id": "T06",
+      "mutation": "t from future high",
+      "ok": true,
+      "sub": "true_reversal_shifts_t"
+    },
+    {
+      "actual_reject": "SELECTED_POOL_ILLEGAL",
+      "expected_reject": "SELECTED_POOL_ILLEGAL",
+      "id": "T07",
+      "mutation": "pick only rebounds",
+      "ok": true,
+      "sub": "selected_pool_illegal"
+    },
+    {
+      "actual_reject": "DENOMINATOR_DROP",
+      "expected_reject": "DENOMINATOR_DROP",
+      "id": "T08",
+      "mutation": "drop never-filled",
+      "ok": true,
+      "sub": "mut_drop_unfilled"
+    },
+    {
+      "actual_reject": "H32_RESTART",
+      "expected_reject": "H32_RESTART",
+      "id": "T08",
+      "mutation": "restart clock at wait fill",
+      "ok": true,
+      "sub": "mut_reopen_H32"
+    },
+    {
+      "actual_reject": "EV21_INELIGIBLE_KEEP_ORIGINAL",
+      "expected_reject": "EV21_INELIGIBLE_KEEP_ORIGINAL",
+      "id": "T09",
+      "mutation": "stopped before close 1",
+      "ok": true,
+      "sub": "pre_actionable_stop_kept"
+    },
+    {
+      "actual_reject": "DOUBLE_COUNT_AFTER_EXIT",
+      "expected_reject": "DOUBLE_COUNT_AFTER_EXIT",
+      "id": "T09",
+      "mutation": "later alert after exit",
+      "ok": true,
+      "sub": "no_credit_after_exit"
+    },
+    {
+      "actual_reject": "OVER_BUDGET",
+      "expected_reject": "OVER_BUDGET",
+      "id": "T10",
+      "mutation": "open 0.4 > 0.35",
+      "ok": true,
+      "sub": "over_cap_rejected"
+    },
+    {
+      "actual_reject": "SAME_SYMBOL_HOLD",
+      "expected_reject": "SAME_SYMBOL_HOLD",
+      "id": "T11",
+      "mutation": "SYN01 second tf",
+      "ok": true,
+      "sub": "same_symbol_second_tf"
+    },
+    {
+      "actual_reject": "WAVE_KEY_SPOOF_INVALID",
+      "expected_reject": "WAVE_KEY_SPOOF_INVALID",
+      "id": "T11",
+      "mutation": "rename wave w1->w1b",
+      "ok": true,
+      "sub": "wave_key_spoof"
+    },
+    {
+      "actual_reject": "NONFINITE_INPUT",
+      "expected_reject": "NONFINITE_INPUT",
+      "id": "T12",
+      "mutation": "NaN arm",
+      "ok": true,
+      "sub": "mut_nan_input"
+    },
+    {
+      "actual_reject": "SINGLE_LOT_LIMITED",
+      "expected_reject": "SINGLE_LOT_LIMITED",
+      "id": "T13",
+      "mutation": "halve 1 lot",
+      "ok": true,
+      "sub": "single_lot_limited"
+    },
+    {
+      "actual_reject": "NO_REENTRY_COUNT_MISSED",
+      "expected_reject": "NO_REENTRY_COUNT_MISSED",
+      "id": "T13",
+      "mutation": "8 bars never simultaneous",
+      "ok": true,
+      "sub": "not_recaptured_no_reentry"
+    },
+    {
+      "actual_reject": "PRESPEND_UNFILLED_EXIT",
+      "expected_reject": "PRESPEND_UNFILLED_EXIT",
+      "id": "T14",
+      "mutation": "request 0.4+0.6 before exit fill",
+      "ok": true,
+      "sub": "mut_prespend"
+    },
+    {
+      "actual_reject": "ABANDONED_ARM_CANNOT_PROXY",
+      "expected_reject": "ABANDONED_ARM_CANNOT_PROXY",
+      "id": "T15",
+      "mutation": "strong abandoned arm",
+      "ok": true,
+      "sub": "abandoned_strong_no_proxy"
+    },
+    {
+      "actual_reject": "DOUBLE_COUNT_UNREALIZED",
+      "expected_reject": "DOUBLE_COUNT_UNREALIZED",
+      "id": "T16",
+      "mutation": "count +10 twice",
+      "ok": true,
+      "sub": "mut_double_count_unrealized"
+    },
+    {
+      "actual_reject": "ANCHOR_CHANGED",
+      "expected_reject": "ANCHOR_CHANGED",
+      "id": "GT01",
+      "mutation": "add +1 to last",
+      "ok": true,
+      "sub": "mut_endpoint_change"
+    },
+    {
+      "actual_reject": "ORDER_NOT_RECOVERABLE_FROM_PARENT",
+      "expected_reject": "ORDER_NOT_RECOVERABLE_FROM_PARENT",
+      "id": "GT02",
+      "mutation": "ask order from parent",
+      "ok": true,
+      "sub": "GT02/parent_cannot_recover_order"
+    },
+    {
+      "actual_reject": "UNCLOSED_PARENT",
+      "expected_reject": "UNCLOSED_PARENT",
+      "id": "GT03",
+      "mutation": "shift+1",
+      "ok": true,
+      "sub": "mut_index_forward"
+    },
+    {
+      "actual_reject": "PARENT_INCOMPLETE",
+      "expected_reject": "PARENT_INCOMPLETE",
+      "id": "GT03",
+      "mutation": "aggregate 2 of 4",
+      "ok": true,
+      "sub": "mut_partial_parent_HL"
+    },
+    {
+      "actual_reject": "EXTREME_SHRINK",
+      "expected_reject": "EXTREME_SHRINK",
+      "id": "GT04",
+      "mutation": "3-pt smoothing",
+      "ok": true,
+      "sub": "mut_interp_smoothing"
+    },
+    {
+      "actual_reject": null,
+      "expected_reject": null,
+      "id": "GT05",
+      "mutation": "box x2",
+      "ok": true,
+      "sub": "anchor_not_drift_with_right"
+    },
+    {
+      "actual_reject": "ALERT_BUDGET_EXCEEDED",
+      "expected_reject": "ALERT_BUDGET_EXCEEDED",
+      "id": "GT05",
+      "mutation": "60 alerts/1000 > 50",
+      "ok": true,
+      "sub": "mut_alert_inflation"
+    },
+    {
+      "actual_reject": "DUPLICATE_WAVE_VOTE",
+      "expected_reject": "DUPLICATE_WAVE_VOTE",
+      "id": "GT06",
+      "mutation": "count 3 cards as 3 waves",
+      "ok": true,
+      "sub": "mut_three_votes_for_one_wave"
+    },
+    {
+      "actual_reject": "BACKFILL_ALERT_FORBIDDEN",
+      "expected_reject": "BACKFILL_ALERT_FORBIDDEN",
+      "id": "GT07",
+      "mutation": "truth-required prior alert",
+      "ok": true,
+      "sub": "no_backfill_alert"
+    },
+    {
+      "actual_reject": "ATR_NONPOSITIVE",
+      "expected_reject": "ATR_NONPOSITIVE",
+      "id": "GT07",
+      "mutation": "A=0",
+      "ok": true,
+      "sub": "mut_nonpos_atr"
+    },
+    {
+      "actual_reject": "TOP5_RETENTION_FAIL",
+      "expected_reject": "TOP5_RETENTION_FAIL",
+      "id": "GT10",
+      "mutation": "0.849 < 0.85",
+      "ok": true,
+      "sub": "retention_0.849_fail"
+    },
+    {
+      "actual_reject": "OVER_BUDGET",
+      "expected_reject": "OVER_BUDGET",
+      "id": "GT11",
+      "mutation": "request 1.0",
+      "ok": true,
+      "sub": "full_after_half_rejected"
+    },
+    {
+      "actual_reject": "UNREALISTIC_STOP_FILL",
+      "expected_reject": "UNREALISTIC_STOP_FILL",
+      "id": "GT12",
+      "mutation": "fill at stop 100 on 94 gap",
+      "ok": true,
+      "sub": "mut_beautify_stop"
+    },
+    {
+      "actual_reject": "SINGLE_LOT_LIMITED",
+      "expected_reject": "SINGLE_LOT_LIMITED",
+      "id": "GT13",
+      "mutation": "0.5 lot",
+      "ok": true,
+      "sub": "floor_half_zero"
+    },
+    {
+      "actual_reject": "OVER_BUDGET",
+      "expected_reject": "OVER_BUDGET",
+      "id": "GT14",
+      "mutation": "open 0.5 after +5R",
+      "ok": true,
+      "sub": "expand_rejected"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_PATTERN",
+      "expected_reject": "LOCKED_DOMAIN_PATTERN",
+      "id": "GT16",
+      "mutation": "synthetic://SYN01/2024/bars",
+      "ok": true,
+      "sub": "reject:synthetic://SYN01/2024/bars"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_PATTERN",
+      "expected_reject": "LOCKED_DOMAIN_PATTERN",
+      "id": "GT16",
+      "mutation": "synthetic://SYN01/2025",
+      "ok": true,
+      "sub": "reject:synthetic://SYN01/2025"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_PATTERN",
+      "expected_reject": "LOCKED_DOMAIN_PATTERN",
+      "id": "GT16",
+      "mutation": "synthetic://SYN01/2026",
+      "ok": true,
+      "sub": "reject:synthetic://SYN01/2026"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_SYMBOL",
+      "expected_reject": "LOCKED_DOMAIN_SYMBOL",
+      "id": "GT16",
+      "mutation": "synthetic://RB/x",
+      "ok": true,
+      "sub": "reject:synthetic://RB/x"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_NOT_SYNTHETIC",
+      "expected_reject": "LOCKED_DOMAIN_NOT_SYNTHETIC",
+      "id": "GT16",
+      "mutation": "/fake/market-data/x",
+      "ok": true,
+      "sub": "reject:/fake/market-data/x"
+    },
+    {
+      "actual_reject": "CLOCK_FEATURE_FORBIDDEN",
+      "expected_reject": "CLOCK_FEATURE_FORBIDDEN",
+      "id": "G-NEW-01",
+      "mutation": "add hour_onehot",
+      "ok": true,
+      "sub": "no_clock_onehot"
+    },
+    {
+      "actual_reject": "NONZERO_GENERATOR_DRIFT",
+      "expected_reject": "NONZERO_GENERATOR_DRIFT",
+      "id": "G-NEW-01",
+      "mutation": "positive drift +0.5",
+      "ok": true,
+      "sub": "mut_nonzero_drift_stream"
+    },
+    {
+      "actual_reject": null,
+      "expected_reject": null,
+      "id": "G-NEW-02",
+      "mutation": "nominal 1/2",
+      "ok": true,
+      "sub": "mean_keep_7_12"
+    },
+    {
+      "actual_reject": "SINGLE_LOT_LIMITED",
+      "expected_reject": "SINGLE_LOT_LIMITED",
+      "id": "G-NEW-02",
+      "mutation": "",
+      "ok": true,
+      "sub": "single_lot_fallback"
+    },
+    {
+      "actual_reject": "EMPTY_MONITOR_SEQ",
+      "expected_reject": "EMPTY_MONITOR_SEQ",
+      "id": "G-NEW-03",
+      "mutation": "empty monitor",
+      "ok": true,
+      "sub": "mut_empty_seq"
+    },
+    {
+      "actual_reject": "CROSS_FOLD_OVERLAP_PURGE",
+      "expected_reject": "CROSS_FOLD_OVERLAP_PURGE",
+      "id": "G-NEW-04",
+      "mutation": "train overlaps val",
+      "ok": true,
+      "sub": "overlap_purged"
+    },
+    {
+      "actual_reject": "INVALID_P_VALUE",
+      "expected_reject": "INVALID_P_VALUE",
+      "id": "G-NEW-04",
+      "mutation": "p=1.2",
+      "ok": true,
+      "sub": "mut_invalid_p"
+    },
+    {
+      "actual_reject": "CROSS_CONTRACT_SPLICE",
+      "expected_reject": "CROSS_CONTRACT_SPLICE",
+      "id": "G-NEW-05",
+      "mutation": "splice far month",
+      "ok": true,
+      "sub": "break_at_mapping"
+    },
+    {
+      "actual_reject": "ROLL_GAP_AS_PNL",
+      "expected_reject": "ROLL_GAP_AS_PNL",
+      "id": "G-NEW-05",
+      "mutation": "count +10 jump as profit",
+      "ok": true,
+      "sub": "mut_roll_gap_as_profit"
+    },
+    {
+      "actual_reject": "UNCLOSED_PARENT",
+      "expected_reject": "UNCLOSED_PARENT",
+      "id": "X01",
+      "mutation": "forward parent",
+      "ok": true,
+      "sub": "publish_reject_unclosed"
+    },
+    {
+      "actual_reject": "PARENT_INCOMPLETE",
+      "expected_reject": "PARENT_INCOMPLETE",
+      "id": "X01",
+      "mutation": "3 of 4",
+      "ok": true,
+      "sub": "missing_child_reject"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_PATTERN",
+      "expected_reject": "LOCKED_DOMAIN_PATTERN",
+      "id": "X02",
+      "mutation": "2025 box",
+      "ok": true,
+      "sub": "locked_window"
+    },
+    {
+      "actual_reject": "CANNOT_CLAIM_AVOIDED",
+      "expected_reject": "CANNOT_CLAIM_AVOIDED",
+      "id": "X04",
+      "mutation": "",
+      "ok": true,
+      "sub": "stopped_before_first_alert"
+    },
+    {
+      "actual_reject": "DELAYED_ENTRY_NEW_TRAJECTORY",
+      "expected_reject": "DELAYED_ENTRY_NEW_TRAJECTORY",
+      "id": "X04",
+      "mutation": "",
+      "ok": true,
+      "sub": "delayed_entry_no_reuse"
+    },
+    {
+      "actual_reject": "OVER_BUDGET",
+      "expected_reject": "OVER_BUDGET",
+      "id": "X05",
+      "mutation": "1.0",
+      "ok": true,
+      "sub": "half_then_full"
+    },
+    {
+      "actual_reject": "OVER_BUDGET",
+      "expected_reject": "OVER_BUDGET",
+      "id": "X05",
+      "mutation": "profit +1R then open 1.0",
+      "ok": true,
+      "sub": "reset_after_profit_rejected"
+    },
+    {
+      "actual_reject": "PRESPEND_UNFILLED_EXIT",
+      "expected_reject": "PRESPEND_UNFILLED_EXIT",
+      "id": "X05",
+      "mutation": "open 0.8 while 0.5 exit pending",
+      "ok": true,
+      "sub": "exit_unfilled_prespend_rejected"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_PATTERN",
+      "expected_reject": "LOCKED_DOMAIN_PATTERN",
+      "id": "X06",
+      "mutation": "synthetic://SYN01/hand_drawn/p1",
+      "ok": true,
+      "sub": "fuse:synthetic://SYN01/hand_drawn/p1"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_PATTERN",
+      "expected_reject": "LOCKED_DOMAIN_PATTERN",
+      "id": "X06",
+      "mutation": "synthetic://SYN01/2024",
+      "ok": true,
+      "sub": "fuse:synthetic://SYN01/2024"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_SYMBOL",
+      "expected_reject": "LOCKED_DOMAIN_SYMBOL",
+      "id": "X06",
+      "mutation": "synthetic://CU/a",
+      "ok": true,
+      "sub": "fuse:synthetic://CU/a"
+    },
+    {
+      "actual_reject": "STALE_FORECAST_VERSION",
+      "expected_reject": "STALE_FORECAST_VERSION",
+      "id": "X06",
+      "mutation": "v2 reads v1",
+      "ok": true,
+      "sub": "new_version_steals_old"
+    },
+    {
+      "actual_reject": "LOCKED_DOMAIN_SYMBOL",
+      "expected_reject": "LOCKED_DOMAIN_SYMBOL",
+      "id": "X06",
+      "mutation": "H20 cut path",
+      "ok": true,
+      "sub": "H20_cut_not_whitelist"
+    },
+    {
+      "actual_reject": "B0_NOT_IMPLIED_BY_TRIPLE",
+      "expected_reject": "B0_NOT_IMPLIED_BY_TRIPLE",
+      "id": "SEG01",
+      "mutation": "claim B0 equal from triple",
+      "ok": true,
+      "sub": "full_B0_claim_rejected"
+    },
+    {
+      "actual_reject": "SLOT_DELETED",
+      "expected_reject": "SLOT_DELETED",
+      "id": "B02",
+      "mutation": "m=1",
+      "ok": true,
+      "sub": "delete_four_detected"
+    },
+    {
+      "actual_reject": "NOT_PUBLISHED",
+      "expected_reject": "NOT_PUBLISHED",
+      "id": "B03",
+      "mutation": "pub after decision",
+      "ok": true,
+      "sub": "publish_time_checked"
+    },
+    {
+      "actual_reject": "NOT_IN_FILL_INTERSECTION",
+      "expected_reject": "NOT_IN_FILL_INTERSECTION",
+      "id": "B04",
+      "mutation": "credit c",
+      "ok": true,
+      "sub": "c_stop_not_improvement"
+    },
+    {
+      "actual_reject": "NONPHYSICAL_ZERO",
+      "expected_reject": "NONPHYSICAL_ZERO",
+      "id": "B05",
+      "mutation": "center before gate",
+      "ok": true,
+      "sub": "mut_foldmean_as_zero"
+    },
+    {
+      "actual_reject": "MISSING_WINDOW_INPUT",
+      "expected_reject": "MISSING_WINDOW_INPUT",
+      "id": "B05",
+      "mutation": "vl=NaN strict",
+      "ok": true,
+      "sub": "reject_vl_nan_strict"
+    },
+    {
+      "actual_reject": "MISSING_WINDOW_INPUT",
+      "expected_reject": "MISSING_WINDOW_INPUT",
+      "id": "B05",
+      "mutation": "qs=NaN strict",
+      "ok": true,
+      "sub": "reject_qs_nan_strict"
+    },
+    {
+      "actual_reject": "MISSING_WINDOW_INPUT",
+      "expected_reject": "MISSING_WINDOW_INPUT",
+      "id": "B05",
+      "mutation": "vl/al=None strict",
+      "ok": true,
+      "sub": "reject_none_strict"
+    },
+    {
+      "actual_reject": "NONFINITE_INPUT",
+      "expected_reject": "NONFINITE_INPUT",
+      "id": "B05",
+      "mutation": "vl=+Inf",
+      "ok": true,
+      "sub": "reject_inf_input"
+    },
+    {
+      "actual_reject": "FAKE_ZERO_ON_MISSING",
+      "expected_reject": "FAKE_ZERO_ON_MISSING",
+      "id": "B05",
+      "mutation": "naive max(0,nan)->0.0",
+      "ok": true,
+      "sub": "mut_fake_zero_on_nan_caught"
+    },
+    {
+      "actual_reject": "ZERO_OCCUPANCY",
+      "expected_reject": "ZERO_OCCUPANCY",
+      "id": "B06",
+      "mutation": "T=0",
+      "ok": true,
+      "sub": "zero_occupancy"
+    },
+    {
+      "actual_reject": "ZERO_DENOMINATOR",
+      "expected_reject": "ZERO_DENOMINATOR",
+      "id": "B07",
+      "mutation": "D_B=0",
+      "ok": true,
+      "sub": "zero_den"
+    }
+  ],
+  "wiring_mutations": [
+    {
+      "actual_reject": "UNEQUAL_BLOCK",
+      "expected_reject": "UNEQUAL_BLOCK",
+      "mutation": "unequal_length_splice",
+      "ok": true
+    },
+    {
+      "actual_reject": "CROSS_FOLD_DONOR",
+      "expected_reject": "CROSS_FOLD_DONOR",
+      "mutation": "cross_fold_donor",
+      "ok": true
+    },
+    {
+      "actual_reject": "NOT_BIJECTION",
+      "expected_reject": "NOT_BIJECTION",
+      "mutation": "duplicate_or_omission",
+      "ok": true
+    },
+    {
+      "actual_reject": "ASYMMETRIC_RESELECT",
+      "expected_reject": "ASYMMETRIC_RESELECT",
+      "mutation": "single_side_reselect",
+      "ok": true
+    },
+    {
+      "actual_reject": "FROZEN_WINNER",
+      "expected_reject": "FROZEN_WINNER",
+      "mutation": "frozen_winner",
+      "ok": true
+    },
+    {
+      "actual_reject": "LABEL_HASH_MISMATCH",
+      "expected_reject": "LABEL_HASH_MISMATCH",
+      "mutation": "label_tamper",
+      "ok": true
+    },
+    {
+      "actual_reject": "NO_EXCHANGE_SPACE",
+      "expected_reject": "NO_EXCHANGE_SPACE",
+      "mutation": "no_exchange_space",
+      "ok": true
+    },
+    {
+      "actual_reject": null,
+      "expected_reject": null,
+      "mutation": "exchangeable_positive",
+      "ok": true
+    },
+    {
+      "actual_reject": null,
+      "detail": [
+        "qx_nl",
+        "q"
+      ],
+      "expected_reject": null,
+      "mutation": "input_change_changes_selection",
+      "ok": true
+    },
+    {
+      "actual_reject": null,
+      "detail": [
+        "x",
+        "b"
+      ],
+      "expected_reject": null,
+      "mutation": "penalty_grid_flips_winner",
+      "ok": true
+    }
+  ]
+}

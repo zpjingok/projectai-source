@@ -1,0 +1,318 @@
+{
+  "alert": [
+    {
+      "abstain": true,
+      "baseline_hash": null,
+      "calibrated_at": null,
+      "cutoff": 345600,
+      "decision_id": "e1",
+      "domain": "S",
+      "exposure_id": "X0",
+      "first_alert": null,
+      "fold": "F0",
+      "lead_clock": null,
+      "model_version": "v0",
+      "p_danger": null,
+      "p_path": null,
+      "policy": "none",
+      "protocol_hash": "P_REV2",
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "source_hash": "S_SYN"
+    },
+    {
+      "abstain": true,
+      "baseline_hash": null,
+      "calibrated_at": null,
+      "cutoff": 345600,
+      "decision_id": "e-1",
+      "domain": "S",
+      "exposure_id": "X0",
+      "first_alert": null,
+      "fold": "F0",
+      "lead_clock": null,
+      "model_version": "v0",
+      "p_danger": null,
+      "p_path": null,
+      "policy": "none",
+      "protocol_hash": "P_REV2",
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "source_hash": "S_SYN"
+    }
+  ],
+  "comparison": [
+    {
+      "arm": "imm",
+      "challenger": "imm",
+      "common_den": 1,
+      "control": "cash",
+      "cost": 0.0,
+      "cutoff": 345600,
+      "domain": "S",
+      "exposure_id": "X0",
+      "family": "EV00",
+      "fold": "F0",
+      "missing": 0,
+      "model_version": "v0",
+      "paired_diff": 0.0,
+      "protocol_hash": "P_REV2",
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "source_hash": "S_SYN",
+      "tail_identity": null,
+      "trial_no": 1,
+      "unit_id": "ep0",
+      "weight": 1.0
+    }
+  ],
+  "episode": [
+    {
+      "action": "ENTER",
+      "balance_after": 0.5,
+      "causal_wave_key": "w0",
+      "common_end": 460800,
+      "cutoff": 345600,
+      "domain": "S",
+      "eligible": true,
+      "episode_id": "ep0",
+      "exposure_id": "X0",
+      "fold": "F0",
+      "model_version": "v0",
+      "pending": false,
+      "policy": "imm",
+      "protocol_hash": "P_REV2",
+      "risk_reserved": 0.5,
+      "risk_used": 0.5,
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "seq": 0,
+      "skipped_reason": null,
+      "snapshot_id": 0,
+      "source_hash": "S_SYN",
+      "t0": 345600
+    }
+  ],
+  "opportunity": [
+    {
+      "availability_mask": 1,
+      "bar": 95,
+      "clock_id": 345600,
+      "contract": "SYN01",
+      "cutoff": 345600,
+      "dependency_interval": [
+        126000,
+        345600
+      ],
+      "domain": "S",
+      "event_id": "e1",
+      "exposure_id": "X0",
+      "fold": "F0",
+      "market_event_id": "m0",
+      "model_version": "v0",
+      "origin": "WORLD_CLOSE",
+      "parent_block": 2,
+      "protocol_hash": "P_REV2",
+      "reject_reason": null,
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "side": 1,
+      "source_hash": "S_SYN",
+      "tf": 3600
+    },
+    {
+      "availability_mask": 1,
+      "bar": 95,
+      "clock_id": 345600,
+      "contract": "SYN01",
+      "cutoff": 345600,
+      "dependency_interval": [
+        126000,
+        345600
+      ],
+      "domain": "S",
+      "event_id": "e-1",
+      "exposure_id": "X0",
+      "fold": "F0",
+      "market_event_id": "m0",
+      "model_version": "v0",
+      "origin": "WORLD_CLOSE",
+      "parent_block": 2,
+      "protocol_hash": "P_REV2",
+      "reject_reason": null,
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "side": -1,
+      "source_hash": "S_SYN",
+      "tf": 3600
+    }
+  ],
+  "path_truth": [
+    {
+      "A": 1.3833333333333333,
+      "D32": 0.3614457831325301,
+      "D8": 0.3614457831325301,
+      "H": 32,
+      "ambiguity": false,
+      "censored": false,
+      "cutoff": 345600,
+      "decision_id": "e1",
+      "domain": "S",
+      "exposure_id": "X0",
+      "extreme_d": 0.3614457831325301,
+      "first_d": null,
+      "first_s": 4,
+      "fold": "F0",
+      "maturity": 460800,
+      "model_version": "v0",
+      "origin": "WORLD_CLOSE",
+      "peak_giveback": 3.9759036144578315,
+      "protocol_hash": "P_REV2",
+      "r": 3.6144578313253013,
+      "recovery": null,
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "source_hash": "S_SYN",
+      "state": "CLEAN_ADVANCE",
+      "target": "H32",
+      "terminal": "CONT",
+      "touch_order": "CLEAN_ADVANCE"
+    },
+    {
+      "A": 1.3833333333333333,
+      "D32": 5.0602409638554215,
+      "D8": 3.253012048192771,
+      "H": 32,
+      "ambiguity": false,
+      "censored": false,
+      "cutoff": 345600,
+      "decision_id": "e-1",
+      "domain": "S",
+      "exposure_id": "X0",
+      "extreme_d": 5.0602409638554215,
+      "first_d": 1,
+      "first_s": null,
+      "fold": "F0",
+      "maturity": 460800,
+      "model_version": "v0",
+      "origin": "WORLD_CLOSE",
+      "peak_giveback": 0.0,
+      "protocol_hash": "P_REV2",
+      "r": -3.6144578313253013,
+      "recovery": 1,
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "source_hash": "S_SYN",
+      "state": "EARLY_BREAKDOWN",
+      "target": "H32",
+      "terminal": "REV",
+      "touch_order": "EARLY_BREAKDOWN"
+    }
+  ],
+  "risk_book": [
+    {
+      "account": "acct",
+      "cutoff": 345600,
+      "deployed": 0.5,
+      "displaced_id": null,
+      "domain": "S",
+      "equity": -0.2,
+      "event_seq": 0,
+      "exposure_id": "X0",
+      "fold": "F0",
+      "in_flight": 0.0,
+      "loss_spent": 0.2,
+      "lots": 2,
+      "margin": 0.0,
+      "model_version": "v0",
+      "planned": 1.0,
+      "protocol_hash": "P_REV2",
+      "rejected": null,
+      "residual": 0.0,
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "scenario": "1t",
+      "source_hash": "S_SYN",
+      "stress": 0.0
+    }
+  ],
+  "trace": [
+    {
+      "cutoff": 345600,
+      "decision_id": "e1",
+      "distance": null,
+      "domain": "S",
+      "duration": 32,
+      "event_confirmed_at": 345600,
+      "exposure_id": "X0",
+      "family_id": null,
+      "fold": "F0",
+      "last_parent_close": 345600,
+      "model_version": "v0",
+      "ordered_steps": [
+        [
+          0.0,
+          1.4457831325301205,
+          2.891566265060241
+        ],
+        [
+          -0.7228915662650602,
+          1.4457831325301205,
+          2.1686746987951806
+        ],
+        [
+          0.7228915662650602,
+          1.4457831325301205,
+          1.4457831325301205
+        ],
+        [
+          -0.3614457831325301,
+          1.4457831325301205,
+          1.0843373493975903
+        ]
+      ],
+      "parents_hash": "9c366d4c3470",
+      "protocol_hash": "P_REV2",
+      "release_seq": 1,
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "scale": 32,
+      "source_hash": "S_SYN",
+      "unknown": false,
+      "view": "ordered"
+    },
+    {
+      "cutoff": 345600,
+      "decision_id": "e-1",
+      "distance": null,
+      "domain": "S",
+      "duration": 32,
+      "event_confirmed_at": 345600,
+      "exposure_id": "X0",
+      "family_id": null,
+      "fold": "F0",
+      "last_parent_close": 345600,
+      "model_version": "v0",
+      "ordered_steps": [
+        [
+          -0.0,
+          1.4457831325301205,
+          2.891566265060241
+        ],
+        [
+          0.7228915662650602,
+          1.4457831325301205,
+          2.1686746987951806
+        ],
+        [
+          -0.7228915662650602,
+          1.4457831325301205,
+          1.4457831325301205
+        ],
+        [
+          0.3614457831325301,
+          1.4457831325301205,
+          1.0843373493975903
+        ]
+      ],
+      "parents_hash": "18c595c1b002",
+      "protocol_hash": "P_REV2",
+      "release_seq": 1,
+      "run_id": "EV00_D12_REV2_SMOKE",
+      "scale": 32,
+      "source_hash": "S_SYN",
+      "unknown": false,
+      "view": "ordered"
+    }
+  ]
+}
