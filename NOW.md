@@ -2,7 +2,7 @@
 
 > 开工读三件套（硬上限 `<= 60` 行 / `<= 6,144` 字节）。旧归档 `shotcut/archive/NOW_archive_20261202.md` 与 [2026-12-13 瘦身归档](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)。
 
-**2026-12-16 · [RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [锚Rev1.1](handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [演变24单草案](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1.md)([会审包](handoff/archive/20261216-2313_lc5_evo_d1/GEMINI_PACKET_D1.md)未签发)**　E00、[E01](shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md)、[E02](shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md)(`HOLD`/`04f6061d`,禁送X20)已签收；留`INC-E01-S2-01`，成交桥未签禁A31–35/V41；[E03施工](handoff/lifecycle_to_batch5_20261216/E03_ANTIGRAVITY.md)/[验收草案](handoff/lifecycle_to_batch5_20261216/E03_GEMINI.md)待审。
+**2026-12-17 · [RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [锚Rev1.1](handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [演变D1.1待签](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_1.md)([会审包](handoff/archive/20261217-0024_lc5_evo_d1_1/GEMINI_PACKET_D1_1.md)未签发)**　E00、[E01](shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md)、[E02](shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md)(`HOLD`/`04f6061d`,禁送X20)已签收；留`INC-E01-S2-01`，成交桥未签禁A31–35/V41；[E03施工](handoff/lifecycle_to_batch5_20261216/E03_ANTIGRAVITY.md)/[验收草案](handoff/lifecycle_to_batch5_20261216/E03_GEMINI.md)待审。
 
 ## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
 - **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
@@ -15,7 +15,7 @@
   - **主波段双核**：`A2_SB1_MainTF (30m+60m+240m)` 0 参（`E1 +512.8/+446.2 R, MAR 8.58`）+ `B2_Evo2A_MainTF (30m+60m+120m+240m)` 0 参（`MAR 3.88`）与 `P3 (cost_1t_r <= 0.0581, MAR 5.30)`（禁剔 `120m`）。
   - **短波段袖套**：`A1_SB1_ShortTF (10m+15m)` `P6`（`cost_1t_r <= 0.0329`、`km_t <= 1.9065`、`traj_k_fast_surge <= 0.9148` 冻结；`E1 +356.8/+278.5 R, MaxDD 56.6 R, MAR 6.30`），留 `REJECT` 待 `Route-D` 终审。
   - **永久淘汰**：`B1_Evo2A_15m`。
-- **路由调度**　Route-D/WO-05/06、GPU 停，Batch 0–4 禁自动释放。E02 1A 终验 `ACCEPT_E02_COMPLETE`(`ΔAUC=-0.00472`,右尾损,18槽禁插值)；E03 草案待会审未签发。ZPJ 逐单签，AG 施工，Gemini 复验。
+- **路由调度**　Route-D/WO-05/06、GPU 停，Batch 0–4 禁自动释放。E02 1A 终验 `ACCEPT_E02_COMPLETE`(`ΔAUC=-0.00472`,右尾损,18槽禁插值)；E03 草案待会审。按 `D-86` 由 Gemini 代决签发 D 域分步/工单，AG 施工。
 
 ## 2. 现役监控、专业源与蒸馏底座
 - **专业源统一切换（2026-12-09）**：唯一源 `market-data/tq-pro-archive/`（[切源纪要](shotcut/conversations/2026-12-09_tq_pro_archive_unified_cutover.md)）；旧 26 席封存（[快照清单](live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/FROZEN_SNAPSHOT_MANIFEST.md)）。

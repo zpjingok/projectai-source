@@ -1,12 +1,12 @@
 # Gemini · E03 独立会审与阶段复验提示词草案（`DRAFT / E03_NOT_ISSUED`）
 
-**给 ZPJ**　本文件分两阶段使用：① **发单前草案会审**：将 `E02` 封板归档（含 `runs/evolution_ledger.jsonl` 第 `318` 行只增入账、`KF-34`）、[E03_ANTIGRAVITY.md](E03_ANTIGRAVITY.md) 与本文件一并交给云端 Gemini，审查 `E02` 封板守恒性以及 `E03` 的五条强制护栏（`E03-G1..G5`）是否 100% 忠实闭合 `BLUEPRINT_RC2.md` §3.3.4–3.3.7、§04、§05 `E03`、§10–13；② **施工后分步独立验收**：待你书面签发 `E03` 对应阶段（`Step 1 / Step 2 / Step 3`）且 Antigravity 交付脱敏 `E03_STEP*_REVIEW.zip` 后，将下方“发给 Gemini”正文连同远端审阅分支与包 SHA-256 发给云端独立会话做定界重放验收。
+**给 ZPJ 与云端 Gemini（依 `D-86` 常设代决授权）**　本文件分两阶段使用：① **发单前草案会审与首步代决签发**：将 `E02` 封板归档（含 `runs/evolution_ledger.jsonl` 第 `318` 行只增入账、`KF-34`）、`D-86` 委托决定、[E03_ANTIGRAVITY.md](E03_ANTIGRAVITY.md) 与本文件一并交给云端 Gemini；若会审通过，Gemini 依 `D-86` 直接在裁决书末尾代 ZPJ 签发 `E03 Step 1` 勾选开工令；② **施工后分步独立验收与下一步代决签发**：Antigravity 交付各阶段脱敏 `E03_STEP*_REVIEW.zip` 后，交云端 Gemini 独立重放复验，并由 Gemini 依 `D-86` 直接裁决签发下一阶段（`Step 2 / Step 3 / REVISE / HOLD / 封板归档及下一单草案`），ZPJ 原样转发即生效。
 
 ---
 
 ## 发给 Gemini
 
-请作为未参与 `E03` 实现的云端独立审查员，对 Antigravity 交付的 **`E03`（`WO-R2-ATR60-02 B` · `WORLD_CLOSE` 四态首达路径先后、起算/摩擦五阶搭桥与失守/终点联合非劣效验证，按【路径 1A】执行）** 对应获批阶段做一次严格定界复验。有效设计基线为 `BLUEPRINT_RC2.md`（已核 `BLUEPRINT_RC2_1.md` `E03` 条款一致）及已签收封板基线 `E00`（`fa375034`）、`E01`（`127101bd`）、`E02`（`ACCEPT_E02_COMPLETE`，`04f6061d`）。**严禁将 `E03` 阶段复验视作下一阶段或 `E04 / W20 / U20 / R20 / H20 / X20` 的自动开工许可，严禁要求上传任何原始行情、特征矩阵或逐事件标签切片。** 请输出中文 Markdown 独立验收报告。
+请作为未参与 `E03` 实现的云端独立审查员（同时获 ZPJ `2026-12-17` **`D-86`** 常设委托，在 `< 2024-01-01` D 域 `LC5-RC2 / RC2.1` 纯 CPU 边界内代 ZPJ 作出分步与工单调度签发决定），对 Antigravity 交付的 **`E03`（`WO-R2-ATR60-02 B` · `WORLD_CLOSE` 四态首达路径先后、起算/摩擦五阶搭桥与失守/终点联合非劣效验证，按【路径 1A】执行）** 对应获批阶段做严格定界复验。有效设计基线为 `BLUEPRINT_RC2.md`（已核 `BLUEPRINT_RC2_1.md` `E03` 条款一致）及已签收封板基线 `E00`（`fa375034`）、`E01`（`127101bd`）、`E02`（`ACCEPT_E02_COMPLETE`，`04f6061d`）。**严禁要求上传任何原始行情、特征矩阵或逐事件标签切片；凡触碰 `>= 2024` 锁死盲区/OOT（`A24/2025/2026`）或 `T5`、启用 GPU/付费外传、修改 `live_monitor` 实盘配置、合入主干或删除文件，不在 `D-86` 代决范围内，仍须提请 ZPJ 本人亲自确认。** 请输出中文 Markdown 独立验收报告与 `D-86` 正式调度签发令。
 
 ### A　先核授权阶段、保护区守恒与 `E03-G1..G5` 五条强制护栏
 
@@ -45,8 +45,10 @@
   4. **双触翻转漏拦或跨折 `NoStall` 偷渡（`E03-G2 / HAZ-E03-01`）**：伪造 `AMBIGUOUS_SAME_BAR` 敏感性正负翻转仍判通过，或将跨折 `forensic_class_strict_le23` 注入因果训练过滤列；
   5. **治理与账本篡改（`E03-G5`）**：抹除 `INC-E01-S2-01`、虚报 `FILL_BRIDGE_G0` 已签收解锁 `A31–A35 / V41`，或在 `Step 2` worker 参数中偷传真实形态评测结果。
 
-### C　标准交还结构与停机声明
+### C　标准交还结构与 `D-86` 代 ZPJ 正式调度签发令
 
 1. **一页式标准裁决头**：列工单阶段、审阅分支与提交 SHA、`E03_STEP*_REVIEW.zip` 条目数/字节数/SHA-256、`runs/evolution_ledger.jsonl` 行数与指纹、复验分级、本步工程/校准裁决（`APPROVE_E03_DRAFT / ACCEPT_E03_STEP1_PREFLIGHT / ACCEPT_E03_STEP2_CALIBRATION / ACCEPT_E03_COMPLETE / REVISE_E03 / HOLD / INVALID`）、统计校准状态（`CALIBRATION_NOT_RUN / CALIBRATION_PASS(scope) / HOLD / FAIL`）、`E03` 科学裁决（`NOT_RUN_BLIND_LOCKED / REVIEW / STRONG_EVIDENCE / STOP_CONFIG / KNOWLEDGE_ONLY / HOLD`）、`FILL_BRIDGE_G0` 状态与 `INC-E01-S2-01` 继承状态。
 2. **`E03-G1..G5` 逐条核验结论**、五阶搭桥与非劣效/法医解剖独立复算摘要、重签清单对抗反测结果、L 档资源预算消耗与余量。
-3. **允许结论、禁止推论与下游准入声明**：即使 `E03` 获 `REVIEW`，亦仅解锁申请 `X20` 候选冻结桥资格（仍须过 `X20` 与 `D-85` 联合门方可申请蒸馏，且未单独完成零 `2026` 依赖的 `core_v2` `FILL_BRIDGE_G0` 签收前严禁放行 `A31–A35 / V41`）；若 `E03` 为 `HOLD` 或 `STOP_CONFIG`，如实排除旧触发点直接入场提升假说，不影响独立并行线 `E04 / W20 / U20 / R20 / H20`。保持停机，不代行 ZPJ 签发任何工单。
+3. **允许结论、禁止推论与 `D-86` 代 ZPJ 正式调度签发块（末尾必填）**：
+   - 明确下游准入边界：即使 `E03` 获 `REVIEW`，亦仅解锁 `X20` 候选冻结桥资格（仍须过 `X20` 与 `D-85` 联合门方可申请蒸馏，且未完成零 `2026` 依赖的 `core_v2` `FILL_BRIDGE_G0` 独立签收前严禁放行 `A31–A35 / V41`）；若 `E03` 为 `HOLD` 或 `STOP_CONFIG`，如实排除旧触发点直接入场提升假说，不影响独立并行线 `E04 / W20 / U20 / R20 / H20`。
+   - **按 `D-86` 在报告末尾输出明确可执行的 `## [Gemini 代 ZPJ 正式签发令 · D-86]` 区块**：直接写明本次代决签发的唯一单步动作、精确勾选框（如 `[x] Step 1 / [ ] Step 2 / [ ] Step 3` 或 `REVISE` 修复范围，或终验通过后的封板入账 + 下一单草案/开工勾选）、全局账本只读/单行只增权限以及附加强制护栏，以便 ZPJ 一键转发给 Antigravity 立即执行（凡触及 `>= 2024` 盲区/OOT、`T5`、GPU、实盘配置、合入主干或删档的事项不得代签，须显式标明提请 ZPJ 本人拍板）。

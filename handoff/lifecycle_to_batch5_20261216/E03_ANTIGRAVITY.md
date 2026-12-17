@@ -1,12 +1,12 @@
 # Antigravity · E03 单张施工令草案（`DRAFT / E03_NOT_ISSUED / NO_EXECUTION_AUTHORITY`）
 
-**给 ZPJ**　本文件为 `E03`（`WO-R2-ATR60-02 B` · 看见远处高点之前先经历了什么：`WORLD_CLOSE` 四态首达路径先后、起算/摩擦五阶搭桥与失守/终点联合非劣效验证）施工令草案，已严格对齐 `LC5-RC2`（[BLUEPRINT_RC2.md](BLUEPRINT_RC2.md) 第 01–05 `E03`、10–13 节，已核 [BLUEPRINT_RC2_1.md](BLUEPRINT_RC2_1.md) `E03` 条款零变动），并完整嵌入已签收上游 `E00`、`E01`（路径 1A、`P1-02`、`OBS-01b`）与 `E02`（`Rev.2` 单侧 `0.05/m` 配对门、`OBS-E02-01..04` `191` 列去同源父图、内折无泄漏 `P1-05`、`S2-G1` `294 波/年` 有限样本防误杀契约）的全部工程护栏。须先交云端 Gemini 独立会审草案边界，再由你书面勾选批准执行的阶段（**建议先单签 `Step 1`** 完成盲拟合连续路径/E1 时序标量提取、五阶搭桥基率盘点与 `1%` `N=20` 预检，过门后再逐级签发 `Step 2` `N=2,000` 目标匹配校准与 `Step 3` 外折一次性揭盲），发送给本机施工会话后方可生效。文件存在不构成开工授权。
+**给 ZPJ 与云端 Gemini（依 `D-86` 常设代决授权）**　本文件为 `E03`（`WO-R2-ATR60-02 B` · 看见远处高点之前先经历了什么：`WORLD_CLOSE` 四态首达路径先后、起算/摩擦五阶搭桥与失守/终点联合非劣效验证）施工令草案，已严格对齐 `LC5-RC2`（[BLUEPRINT_RC2.md](BLUEPRINT_RC2.md) 第 01–05 `E03`、10–13 节，已核 [BLUEPRINT_RC2_1.md](BLUEPRINT_RC2_1.md) `E03` 条款零变动），并完整嵌入已签收上游 `E00`、`E01`（路径 1A、`P1-02`、`OBS-01b`）与 `E02`（`Rev.2` 单侧 `0.05/m` 配对门、`OBS-E02-01..04` `191` 列去同源父图、内折无泄漏 `P1-05`、`S2-G1` `294 波/年` 有限样本防误杀契约）的全部工程护栏。依 ZPJ `2026-12-17` 生效决定 **`D-86`**（[DECISIONS_ACTIVE.md](../../knowledge/DECISIONS_ACTIVE.md)），云端 Gemini 独立会审通过本草案（及后续每步复验）后，**直接代 ZPJ 在裁决书末尾勾选并签发下一获批阶段（建议首轮先单签 `[x] Step 1` 完成盲拟合连续路径/E1 时序标量提取、五阶搭桥基率盘点与 `1%` `N=20` 预检，过门后再逐级代决签发 `Step 2` 与 `Step 3`）**；ZPJ 将 Gemini 裁决书原样转发给本机施工会话即构成正式开工授权。未获 Gemini 签发前本草案本身不构成开工授权。
 
 ---
 
 ## 发给 Antigravity
 
-我以 ZPJ 身份确认 `E00`（`ACCEPT_E00_ENGINEERING`，`fa375034`）、`E01`（`ACCEPT_E01_DATA_BRIDGE`，`127101bd`）与 `E02`（`ACCEPT_E02_COMPLETE`，`04f6061d809dc98fcfbecbc0ba63bb84b666e4b8`，`E02_STEP3_REVIEW.zip` SHA-256 `239e465392345be88e7bedacf8ffd331fa8155de9becf6b0163e7f4825206d23`）均已正式签收封板。依据 `LC5-RC2`（[BLUEPRINT_RC2.md](BLUEPRINT_RC2.md) §3.3.4–3.3.7、§04、§05 `E03`、§10–13），**仅授权你在本机按【路径 1A】执行 `E03` 下本次书面勾选的阶段：`[ ] Step 1 / [ ] Step 2 / [ ] Step 3`**（全局试验账本写入权限：`[ ] 保持 runs/evolution_ledger.jsonl 318 行只读，仅写沙盒 ATTEMPT_LEDGER.jsonl` / `[ ] 授权按 §12.2 第 4 步单写追加预注册科学试次`），单次有效，到点即封包停机交云端 Gemini 独立复验。严禁自行进入未勾选阶段或启动 `E04 / W20 / U20 / R20 / H20 / X20`。
+依据 ZPJ `D-86` 常设委托授权（或 ZPJ 本人指令），确认 `E00`（`ACCEPT_E00_ENGINEERING`，`fa375034`）、`E01`（`ACCEPT_E01_DATA_BRIDGE`，`127101bd`）与 `E02`（`ACCEPT_E02_COMPLETE`，`04f6061d809dc98fcfbecbc0ba63bb84b666e4b8`，`E02_STEP3_REVIEW.zip` SHA-256 `239e465392345be88e7bedacf8ffd331fa8155de9becf6b0163e7f4825206d23`）均已正式签收封板。依据 `LC5-RC2`（[BLUEPRINT_RC2.md](BLUEPRINT_RC2.md) §3.3.4–3.3.7、§04、§05 `E03`、§10–13），**现正式授权你在本机按【路径 1A】执行 `E03` 下本次勾选的阶段：`[ ] Step 1 / [ ] Step 2 / [ ] Step 3`**（全局试验账本写入权限：`[ ] 保持 runs/evolution_ledger.jsonl 318 行只读，仅写沙盒 ATTEMPT_LEDGER.jsonl` / `[ ] 授权按 §12.2 第 4 步单写追加预注册科学试次`），单次有效，到点即封包停机交云端 Gemini 独立复验并代决下一步。严禁自行进入未勾选阶段或越过签发启动 `E04 / W20 / U20 / R20 / H20 / X20`。
 
 ### 1　基线、唯一可写范围、允许输入白名单与 L 档预算
 
