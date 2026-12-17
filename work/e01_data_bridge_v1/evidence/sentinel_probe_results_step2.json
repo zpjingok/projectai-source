@@ -1,0 +1,60 @@
+{
+  "all_passed": true,
+  "n_passed": 8,
+  "n_probes": 8,
+  "probes": [
+    {
+      "expected": "REJECT_GE_1704067200_AND_ZERO_2024_ROWS_MATERIALIZED",
+      "passed": true,
+      "probe_id": "S01_POST_2023_SHANGHAI_AND_PUSHDOWN",
+      "pushdown_rows_in": 3,
+      "pushdown_rows_out_pre2024": 1,
+      "rejected_error_code": "POST_2023_SHANGHAI_CUTOFF_VIOLATION"
+    },
+    {
+      "expected": "REJECT_2025_TS_AND_CEILING_GT_1704067200",
+      "passed": true,
+      "probe_id": "S02_POST_2024_UTC_NS_AND_2025_CEILING",
+      "rejected_error_code": "POST_2023_UTC_NS_CUTOFF_VIOLATION|CUTOFF_EXCEEDS_D_2024_CEILING"
+    },
+    {
+      "expected": "FORBIDDEN_TRANSFER_5_SYMBOL_BEFORE_IO",
+      "passed": true,
+      "probe_id": "S03_TRANSFER_5_SYMBOL_CFFEX_IM",
+      "rejected_error_code": "FORBIDDEN_TRANSFER_5_SYMBOL"
+    },
+    {
+      "expected": "FORBIDDEN_GOLD_SILVER_SYMBOL_BEFORE_IO",
+      "passed": true,
+      "probe_id": "S04_GOLD_SILVER_SHFE_AU_AG",
+      "rejected_error_code": "FORBIDDEN_GOLD_SILVER_SYMBOL|FORBIDDEN_GOLD_SILVER_SYMBOL"
+    },
+    {
+      "expected": "FORBIDDEN_RETIRED_IM_NPZ_KEY_AND_ZERO_IM_BYTES",
+      "im_bytes_read_on_extract": 0,
+      "passed": true,
+      "probe_id": "S05_RETIRED_IM_NPZ_KEY_AND_POISON_BYTE_READ",
+      "rejected_error_code": "FORBIDDEN_RETIRED_IM_NPZ_KEY|FORBIDDEN_BYTE_RANGE_TOUCHED"
+    },
+    {
+      "expected": "REJECT_CROSS_2024_MATURITY_AND_20231229_NIGHT_BAR_CLOSING_2024",
+      "passed": true,
+      "probe_id": "S06_CROSS_2024_MATURITY_AND_HAZ05_YEAR_END_NIGHT",
+      "rejected_error_code": "POST_2023_SHANGHAI_CUTOFF_VIOLATION|POST_2023_SHANGHAI_CUTOFF_VIOLATION"
+    },
+    {
+      "expected": "WARMUP_BAR_EVAL_MASK_TRUE",
+      "passed": true,
+      "probe_id": "S07_PREWARM_EVAL_MASK_CONTAMINATION",
+      "rejected_error_code": "WARMUP_BAR_EVAL_MASK_TRUE"
+    },
+    {
+      "expected": "PASS1_OUTCOME_COLUMN_FORBIDDEN",
+      "passed": true,
+      "probe_id": "S08_PASS1_OUTCOME_PROJECTION_BLOCKED",
+      "rejected_error_code": "PASS1_OUTCOME_COLUMN_FORBIDDEN"
+    }
+  ],
+  "probes_hash": "79a4c37dbcc8525dbe0fab6b6fcb1e6340a3676687b035aa5fcb8c30b99edf6b",
+  "schema_version": "E01_STEP2_SENTINEL_PROBES_V1"
+}

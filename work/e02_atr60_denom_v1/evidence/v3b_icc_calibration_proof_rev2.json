@@ -1,0 +1,94 @@
+{
+  "proof_hash": "665d9efb8d0c554f03a13dbacb9fcee6f5c3865b35fb16c3abe36e408505ca6e",
+  "real_a2_30m_blind_y0_audit": {
+    "blind_synthetic_y0_true_latent_shares": {
+      "v_block": 0.08,
+      "v_indiv": 0.62,
+      "v_wave": 0.3
+    },
+    "crossfit_purge_audit": {
+      "n_splits_executed": 9,
+      "total_boundary_rows_purged": 1032,
+      "zero_maturity_or_embargo_breach": true,
+      "zero_shared_natural_wave_id": true
+    },
+    "icc_calibration": {
+      "calibrated_latent_v_block": 0.083126,
+      "calibrated_latent_v_indiv": 0.573637,
+      "calibrated_latent_v_wave": 0.343237,
+      "calibrated_total_intra_wave_latent_corr": 0.426363,
+      "mehler_predicted_binary_corr_block": 0.049375,
+      "mehler_predicted_binary_corr_wave": 0.264189,
+      "n_intra_block_cross_wave_pairs": 37135,
+      "n_intra_wave_pairs": 39998,
+      "n_train_rows": 5974,
+      "observed_binary_residual_corr_block": 0.049375,
+      "observed_binary_residual_corr_wave": 0.264189,
+      "shares_sum_to_1": true,
+      "train_years_used_le": 2019
+    },
+    "real_y_touched": false,
+    "verification": {
+      "base_rate_abs_err": 0.00452,
+      "block_corr_abs_err": 0.00558,
+      "dependency_reproduced_ok": true,
+      "effective_unique_train_waves": 867,
+      "mean_max_consecutive_pos_run_len": 34.84,
+      "n_check_draws": 25,
+      "reproduced_mean_base_rate": 0.427218,
+      "reproduced_mean_block_binary_corr": 0.054955,
+      "reproduced_mean_wave_binary_corr": 0.274022,
+      "status": "OK",
+      "target_nonneg_block_binary_corr": 0.049375,
+      "target_nonneg_wave_binary_corr": 0.264189,
+      "target_train_base_rate": 0.422698,
+      "wave_corr_abs_err": 0.009833
+    }
+  },
+  "schema_version": "E02_STEP1_REV2_V3B_ICC_CALIBRATION_PROOF_V1",
+  "solver_method": "MEHLER_HERMITE_ORDER12_BIVARIATE_NORMAL_ORTHANT_INVERSION_TRAIN_LE_2019_ONLY",
+  "synth_n3_ground_truth_recovery": {
+    "crossfit_purge_audit": {
+      "n_splits_executed": 9,
+      "total_boundary_rows_purged": 311,
+      "zero_maturity_or_embargo_breach": true,
+      "zero_shared_natural_wave_id": true
+    },
+    "icc_calibration": {
+      "calibrated_latent_v_block": 0.266426,
+      "calibrated_latent_v_indiv": 0.302146,
+      "calibrated_latent_v_wave": 0.431428,
+      "calibrated_total_intra_wave_latent_corr": 0.697854,
+      "mehler_predicted_binary_corr_block": 0.169703,
+      "mehler_predicted_binary_corr_wave": 0.488634,
+      "n_intra_block_cross_wave_pairs": 35200,
+      "n_intra_wave_pairs": 17235,
+      "n_train_rows": 7457,
+      "observed_binary_residual_corr_block": 0.169703,
+      "observed_binary_residual_corr_wave": 0.488634,
+      "shares_sum_to_1": true,
+      "train_years_used_le": 2019
+    },
+    "known_true_latent_shares": {
+      "v_block": 0.2,
+      "v_indiv": 0.4,
+      "v_wave": 0.4
+    },
+    "verification": {
+      "base_rate_abs_err": 0.001635,
+      "block_corr_abs_err": 0.006836,
+      "dependency_reproduced_ok": true,
+      "effective_unique_train_waves": 2000,
+      "mean_max_consecutive_pos_run_len": 61.72,
+      "n_check_draws": 25,
+      "reproduced_mean_base_rate": 0.506461,
+      "reproduced_mean_block_binary_corr": 0.176539,
+      "reproduced_mean_wave_binary_corr": 0.491718,
+      "status": "OK",
+      "target_nonneg_block_binary_corr": 0.169703,
+      "target_nonneg_wave_binary_corr": 0.488634,
+      "target_train_base_rate": 0.508096,
+      "wave_corr_abs_err": 0.003084
+    }
+  }
+}

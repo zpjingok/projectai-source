@@ -1,0 +1,33 @@
+{
+  "ast_s2_g2_worker_coordinator_isolation": {
+    "files_checked": [
+      "e02_step2_calibration.py",
+      "e02_step2_worker.py"
+    ],
+    "passed": true,
+    "violations": []
+  },
+  "legacy_oof_probs_accessed_in_step2": false,
+  "null_params_npz_keys_passed_to_workers": [
+    "p_hat_v1",
+    "v_block",
+    "v_wave"
+  ],
+  "obs01b_tick_and_narrow_band_audit": {
+    "all_filled": true,
+    "f64_boundary_flips_corrected": 0,
+    "max_tick_grid_price_err": 3.637978807091713e-12,
+    "min_abs_margin_from_1p5": 0.00010059880239543517,
+    "narrow_band_1e11_hits": 0,
+    "narrow_band_tol": 1e-11,
+    "rows_checked": 15827,
+    "zero_cross_2024": true
+  },
+  "outer_morphology_fitted_on_real_y60_count": 0,
+  "proof_hash": "f1b40ae3ee6a4e5a558f36806cf22abb07fcf8c015e54a0a12d82b1a3b093bcd",
+  "real_outer_delta_auc_or_top5_computed_or_saved": false,
+  "schema_version": "E02_STEP2_S2_G2_REAL_Y60_ISOLATION_PROOF_V1",
+  "x_cand_cols_visible_during_real_y60_stage": 0,
+  "y14_accessed_or_computed_in_step2": false,
+  "y60_deleted_before_worker_spawn": true
+}

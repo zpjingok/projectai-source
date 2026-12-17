@@ -1,0 +1,93 @@
+{
+  "components": [
+    {
+      "module": "src/contracts.py",
+      "status": "PASS",
+      "summary": "Domain/clock pre-load admit, BarPrefix truncation, canonical keys, world-layer rejection, transitive DAG ablation."
+    },
+    {
+      "module": "src/scale_atr60.py",
+      "status": "PASS",
+      "summary": "STRICT_SINGLE_CONTRACT_OWN_BARS ATR60, local C_t mirroring (<=1e-12), scaling invariance, contraction vs ATR denom decomp."
+    },
+    {
+      "module": "src/world_targets_fp.py",
+      "status": "PASS",
+      "summary": "WORLD_CLOSE/R2_NEXT_NET/TRADE_FILL separation, P1-02 physical adverse wall, dual-touch open/subbar arbitration, censoring, post-exit world path."
+    },
+    {
+      "module": "src/vol_baselines_b0_b1.py",
+      "status": "PASS",
+      "summary": "V0/V1/V1_spline/proxy controls fitted strictly on train fold, deterministic L2 logistic/Ridge, shallow tree budget parity adapter."
+    },
+    {
+      "module": "src/split.py",
+      "status": "PASS",
+      "summary": "Expanding annual folds, maturity & span purging, 4-bar embargo, fixed-pool wave weights, W2 overlap groups, dense-U 32-bar fixed blocks."
+    },
+    {
+      "module": "src/calibration_n3_v3.py",
+      "status": "PASS",
+      "summary": "Strict equal-length whole-group v3A, conditional-null v3B, symmetric refit/re-selection, Wilson 95% z=1.95996398454 gate & exact binomial math."
+    },
+    {
+      "module": "src/action_fork_stub.py",
+      "status": "PASS",
+      "summary": "Deep-copy fork isolation, fill_bridge_g0_sha gate, fixed R_ref=5,000 RMB, P1-06 risk budget (no profit scaling), world-layer guard."
+    },
+    {
+      "module": "src/verify.py",
+      "status": "PASS",
+      "summary": "Independent reconstruction from raw inputs/row evidence, manifest SHA-256 audit, duplicate-key & tamper non-zero exit detector."
+    }
+  ],
+  "pre_manifest_verify": {
+    "bundle_passed": true,
+    "checks": {
+      "action_fork_and_results_reconcile": {
+        "errors": [],
+        "passed": true
+      },
+      "fixtures_14_integrity": {
+        "errors": [],
+        "n_fixtures_verified": 14,
+        "passed": true
+      },
+      "fold_proof_integrity": {
+        "errors": [],
+        "n_rows_verified": 672,
+        "passed": true
+      },
+      "protocol_and_verdict": {
+        "errors": [],
+        "passed": true
+      },
+      "sanitization_and_symlinks": {
+        "files_scanned": 42,
+        "passed": true,
+        "violations": []
+      },
+      "smoke_40_and_donors": {
+        "errors": [],
+        "n_drills_verified": 40,
+        "n_v3a_traces_audited": 3,
+        "passed": true
+      },
+      "wilson_and_fp_math": {
+        "errors": [],
+        "passed": true
+      }
+    },
+    "failed_checks": [],
+    "verdict_if_passed": {
+      "calibration": "CALIBRATION_NOT_RUN",
+      "engineering": "INTERFACE_PASS",
+      "review": "PENDING_INDEPENDENT_REVIEW"
+    },
+    "verifier": "src/verify.py"
+  },
+  "schema_version": "E00_CHECKS_V1",
+  "tamper_tests_all_detected": true,
+  "verify_clean_exit_code": 0,
+  "verify_clean_passed": true
+}

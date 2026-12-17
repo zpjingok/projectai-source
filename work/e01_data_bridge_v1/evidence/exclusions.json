@@ -1,0 +1,87 @@
+{
+  "exclusions_hash": "454736824f047822a94614f24be96db3b989193cd2c18d6d788b17ef5a83ca8a",
+  "layer2_legacy_w128_cache_hold_slots_count": 18,
+  "precrop_exclusions_by_cohort": {
+    "Cohort_W2_A1_SB1_ShortTF": {
+      "excluded_non_d10_by_symbol": {},
+      "n_excluded_2024_signal": 11878,
+      "n_excluded_cross_2024_outcome_end": 0,
+      "n_excluded_non_d10_symbol": 0,
+      "n_kept_d_h32_mature": 70114,
+      "n_kept_e1_censored_at_2024_cutoff": 12,
+      "source_rows_total": 81992
+    },
+    "Cohort_W2_A2_SB1_MainTF": {
+      "n_excluded_2024_signal": 2735,
+      "n_excluded_non_d10_symbol": 0,
+      "n_kept_d_h32_mature": 18056,
+      "note": "Reused from clean v1 sealed d_only_cache (0 local_cache re-opens)",
+      "source_rows_total": 20791
+    },
+    "Cohort_W2_B2_Evo2A_MainTF": {
+      "excluded_non_d10_by_symbol": {},
+      "n_excluded_2024_signal": 54,
+      "n_excluded_cross_2024_outcome_end": 0,
+      "n_excluded_non_d10_symbol": 0,
+      "n_kept_d_h32_mature": 455,
+      "n_kept_e1_censored_at_2024_cutoff": 1,
+      "source_rows_total": 509
+    },
+    "d1": {
+      "excluded_non_d10_by_symbol": {
+        "CZCE.FG": 3569,
+        "CZCE.MA": 3367
+      },
+      "n_excluded_2024_signal": 367,
+      "n_excluded_cross_2024_outcome_end": 1,
+      "n_excluded_non_d10_symbol": 6936,
+      "n_kept_d_h32_mature": 3186,
+      "n_kept_e1_censored_at_2024_cutoff": 0,
+      "source_rows_total": 10490
+    }
+  },
+  "schema_version": "E01_STEP3_EXCLUSIONS_V1",
+  "w2_outcome_and_first_passage_exclusions_by_pool": {
+    "A1_SB1_ShortTF": {
+      "horizons_cross24_or_truncated_skipped": {
+        "H16": 41,
+        "H32": 61,
+        "H48": 75,
+        "H8": 23
+      },
+      "strict_r2_1t_unfilled_entry": 107,
+      "strict_world_close_ambiguous_same_bar": 242,
+      "strict_world_close_missing_atr60": 0,
+      "strict_world_close_right_censored": 68,
+      "unfilled_outcomes": 116
+    },
+    "A2_SB1_MainTF": {
+      "horizons_cross24_or_truncated_skipped": {
+        "H16": 18,
+        "H32": 32,
+        "H48": 48,
+        "H8": 8
+      },
+      "strict_r2_1t_unfilled_entry": 45,
+      "strict_world_close_ambiguous_same_bar": 13,
+      "strict_world_close_missing_atr60": 1,
+      "strict_world_close_right_censored": 316,
+      "unfilled_outcomes": 54
+    },
+    "B2_Evo2A_MainTF": {
+      "horizons_cross24_or_truncated_skipped": {
+        "H16": 1,
+        "H32": 2,
+        "H48": 2,
+        "H8": 1
+      },
+      "strict_r2_1t_unfilled_entry": 1,
+      "strict_world_close_ambiguous_same_bar": 0,
+      "strict_world_close_missing_atr60": 0,
+      "strict_world_close_right_censored": 8,
+      "unfilled_outcomes": 2
+    }
+  },
+  "year_end_2023_12_29_cross_2024_bars_dropped_total": 0,
+  "year_end_cross24_bars_dropped_by_sym_tf": {}
+}

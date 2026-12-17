@@ -1,0 +1,5 @@
+# E01 Step 2 Rev.2 Cloud Replay Commands (Pure Python >= 3.9 stdlib, zero real data required)
+PYTHONPATH=src python3 -B -m unittest discover -s tests -v
+PYTHONPATH=src python3 -B src/e01_step2_rev2_verify.py verify --bundle-dir .
+PYTHONPATH=src python3 -B src/e01_step2_rev2_verify.py tamper-test --bundle-dir . --tmp-dir tmp
+mkdir -p tmp && PYTHONPATH=src python3 -B src/render_step2_rev2_report.py --bundle-dir . > tmp/REPORT_STEP2_REV2_REPLAY.md && diff -u REPORT_STEP2_REV2.md tmp/REPORT_STEP2_REV2_REPLAY.md

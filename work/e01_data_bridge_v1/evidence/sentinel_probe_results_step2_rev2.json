@@ -1,0 +1,55 @@
+{
+  "all_passed": true,
+  "n_passed": 9,
+  "n_probes": 9,
+  "probes": [
+    {
+      "passed": true,
+      "probe_id": "S01_POST_2023_SHANGHAI_AND_PUSHDOWN",
+      "pushdown_rows_out_pre2024": 1,
+      "rejected_error_code": "POST_2023_SHANGHAI_CUTOFF_VIOLATION"
+    },
+    {
+      "passed": true,
+      "probe_id": "S02_POST_2024_UTC_NS_AND_2025_CEILING",
+      "rejected_error_code": "POST_2023_UTC_NS_CUTOFF_VIOLATION|CUTOFF_EXCEEDS_D_2024_CEILING"
+    },
+    {
+      "passed": true,
+      "probe_id": "S03_TRANSFER_5_SYMBOL_CFFEX_IM",
+      "rejected_error_code": "FORBIDDEN_TRANSFER_5_SYMBOL"
+    },
+    {
+      "passed": true,
+      "probe_id": "S04_GOLD_SILVER_SHFE_AU_AG",
+      "rejected_error_code": "FORBIDDEN_GOLD_SILVER_SYMBOL|FORBIDDEN_GOLD_SILVER_SYMBOL"
+    },
+    {
+      "passed": true,
+      "probe_id": "S05_RETIRED_IM_NPZ_KEY_AND_POISON_BYTE_READ",
+      "rejected_error_code": "FORBIDDEN_RETIRED_IM_NPZ_KEY|FORBIDDEN_BYTE_RANGE_TOUCHED"
+    },
+    {
+      "passed": true,
+      "probe_id": "S06_CROSS_2024_MATURITY_AND_HAZ05_YEAR_END_NIGHT",
+      "rejected_error_code": "POST_2023_SHANGHAI_CUTOFF_VIOLATION|POST_2023_SHANGHAI_CUTOFF_VIOLATION"
+    },
+    {
+      "passed": true,
+      "probe_id": "S07_PREWARM_EVAL_MASK_CONTAMINATION",
+      "rejected_error_code": "WARMUP_BAR_EVAL_MASK_TRUE"
+    },
+    {
+      "passed": true,
+      "probe_id": "S08_PASS1_V2_STRICT_4COL_BLOCKS_E1_EXIT_AND_OUTCOMES",
+      "rejected_error_code": "PASS1_V2_EXTRA_OR_EXIT_COL_FORBIDDEN|PASS1_OUTCOME_COLUMN_FORBIDDEN"
+    },
+    {
+      "passed": true,
+      "probe_id": "S09_SYS_MODULES_DATA_ADAPTER_TRAP",
+      "rejected_error_code": "FORBIDDEN_MODULE_IN_SYS_MODULES"
+    }
+  ],
+  "probes_hash": "6e846a2eaed1fe1ec9166cfe10c774914df7842fb469c83ad48c6934086c28dd",
+  "schema_version": "E01_STEP2_REV2_SENTINEL_PROBES_V1"
+}

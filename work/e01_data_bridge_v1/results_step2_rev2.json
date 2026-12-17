@@ -1,0 +1,40 @@
+{
+  "active_step": "STEP_2_REV2",
+  "allowed_conclusions": [
+    "E01_PILOT_PASS",
+    "CALIBRATION_NOT_RUN",
+    "FILL_BRIDGE_G0_BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "HISTORICAL_INCIDENT_RECORDED_INC_E01_S2_01",
+    "STANDALONE_ZERO_DATA_ADAPTER_IMPORT_VERIFIED",
+    "PENDING_INDEPENDENT_REVIEW"
+  ],
+  "forbidden_conclusions": [
+    "DO_NOT_CLAIM_FILL_BRIDGE_G0_SIGNED",
+    "DO_NOT_CLAIM_STEP3_AUTHORIZED",
+    "DO_NOT_CLAIM_CALIBRATION_PASS",
+    "DO_NOT_ERASE_INC_E01_S2_01"
+  ],
+  "schema_version": "E01_STEP2_REV2_RESULTS_V1",
+  "step1_executed": true,
+  "step2_rev2_executed": true,
+  "step2_v1_sealed_invalid": true,
+  "step3_executed": false,
+  "summary_pointers": {
+    "boundary_rational_audit": "evidence/boundary_rational_audit_step2_rev2.json",
+    "cross_arch_self_check": "evidence/cross_arch_self_check_step2_rev2.json",
+    "d_only_cache_reuse_audit": "evidence/d_only_cache_reuse_audit_step2_rev2.json",
+    "fill_bridge_g0_audit": "evidence/fill_bridge_g0_step2_rev2_audit.json",
+    "pilot_parity_report": "evidence/pilot_parity_report_step2_rev2.json",
+    "runtime_extrapolation": "evidence/runtime_extrapolation_step2_rev2.json",
+    "sentinel_probe_results": "evidence/sentinel_probe_results_step2_rev2.json",
+    "tamper_tests": "evidence/tamper_test_evidence_step2_rev2.json"
+  },
+  "verdict": {
+    "calibration": "CALIBRATION_NOT_RUN",
+    "engineering": "E01_PILOT_PASS",
+    "fill_bridge_g0": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "historical_incident_recorded": "INC-E01-S2-01",
+    "review": "PENDING_INDEPENDENT_REVIEW"
+  },
+  "work_order_id": "E01"
+}

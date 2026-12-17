@@ -1,0 +1,48 @@
+{
+  "active_step": "STEP_3",
+  "allowed_conclusions": [
+    "E01_DATA_BRIDGE_PASS",
+    "CALIBRATION_NOT_RUN",
+    "FILL_BRIDGE_G0_BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "HISTORICAL_INCIDENT_RECORDED_INC_E01_S2_01",
+    "PENDING_INDEPENDENT_REVIEW"
+  ],
+  "e02_executed": false,
+  "forbidden_conclusions": [
+    "DO_NOT_CLAIM_FILL_BRIDGE_G0_SIGNED",
+    "DO_NOT_CLAIM_E02_AUTHORIZED",
+    "DO_NOT_CLAIM_CALIBRATION_PASS",
+    "DO_NOT_ERASE_INC_E01_S2_01",
+    "DO_NOT_OPEN_A31_A35_OR_V41"
+  ],
+  "schema_version": "E01_STEP3_RESULTS_V1",
+  "step1_executed": true,
+  "step2_rev2_executed_and_accepted": true,
+  "step2_v1_sealed_invalid": true,
+  "step3_executed": true,
+  "summary_pointers": {
+    "boundary_rational_audit": "evidence/boundary_rational_audit_step3.json",
+    "cache_coverage_and_nan_inventory": "evidence/cache_coverage_and_nan_inventory_step3.json",
+    "capacity": "evidence/capacity.json",
+    "checks": "evidence/checks.json",
+    "coverage": "evidence/coverage.json",
+    "cross_arch_self_check": "evidence/cross_arch_self_check_step3.json",
+    "endpoint_index_summary": "evidence/endpoint_index_summary.json",
+    "exclusions": "evidence/exclusions.json",
+    "fill_bridge_g0_audit": "evidence/fill_bridge_g0_audit.json",
+    "fold_proof": "evidence/fold_proof.json",
+    "path_proof": "evidence/path_proof.json",
+    "precrop_audit": "evidence/precrop_audit_step3.json",
+    "sentinel_probe_results": "evidence/sentinel_probe_results_step3.json",
+    "source_manifest": "source_manifest.json",
+    "tamper_tests": "evidence/tamper_test_evidence_step3.json"
+  },
+  "verdict": {
+    "calibration": "CALIBRATION_NOT_RUN",
+    "engineering": "E01_DATA_BRIDGE_PASS",
+    "fill_bridge_g0": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "historical_incident_recorded": "INC-E01-S2-01",
+    "review": "PENDING_INDEPENDENT_REVIEW"
+  },
+  "work_order_id": "E01"
+}

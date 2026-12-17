@@ -1,0 +1,15 @@
+{
+ "verified_at_utc": "2026-12-17T15:07:06Z",
+ "head": "e7b5f3ebddc45e1eaaa6177d892c3ced31cb3b00",
+ "branch": "codex/stop-r2p1-closure-archive (matches design HEAD; no drift)",
+ "read_only_texts": [
+  {"path": "AGENTS.md", "sha256": "e503801f407dbdce365ef2af61ad904080b3c111f2f56de709fb4d2f73352be2", "expected_match": true, "used": "project limits"},
+  {"path": "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md", "sha256": "0c0c795b5e48cf7b0d3c292121a1377b53c28cf8bb2e5ecd9c920c9414199815", "expected_match": true, "used": "sections 3, 4 EV00/EV01 step table, 7.1-7.2, 8, 10, 11"},
+  {"path": "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md", "sha256": "8496663e3e46f5491ae38f09ca81cda5b52b89029e774b7fcc2329f25a24a5fd", "expected_match": true, "used": "sections 3, 4.3 (+4.1-4.2 context lines read), 12.3"},
+  {"path": "handoff/lifecycle_to_batch5_20261216/GEMINI_EVO_D1_REPORT.md", "sha256": "f233d3363cf6a1bcdcb9f21f029153a317d289b8bb2b0551185fa749a8951ad1", "expected_match": true, "used": "section 8.1 table T01-T16 -> GT01-GT16 (8.2 G-NEW text also visible in the same read range)"},
+  {"path": "handoff/lifecycle_to_batch5_20261216/EV00_ANTIGRAVITY.md", "sha256": "08a867b39c48e9cfbc980d66677bfd7ad432660b8b2f6182110321f9604d8e2e", "role": "work order"},
+  {"path": "handoff/lifecycle_to_batch5_20261216/EV00_GEMINI.md", "sha256": "860854c4030284f0a18a0d9b2f1b1491751658808d7173e77f348e97f1f4e939", "role": "reviewer instruction, read to align evidence format; not a source of authority"}
+ ],
+ "other_reads": "only `ls` of the handoff directory and `git status --short` (filenames only) at start; no content of other files",
+ "data_inputs": "none; all data generated in memory by src/ev00 (synthetic)"
+}

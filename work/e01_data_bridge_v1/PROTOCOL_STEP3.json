@@ -1,0 +1,92 @@
+{
+  "protocol_version": "E01_STEP3_LC5_RC2_v1.0",
+  "work_order_id": "E01",
+  "authorized_steps": [
+    "STEP_1",
+    "STEP_2_REV2",
+    "STEP_3"
+  ],
+  "active_step": "STEP_3",
+  "unapproved_next_work_orders": [
+    "E02",
+    "E03",
+    "E04",
+    "A31-A35",
+    "V41"
+  ],
+  "design_version": "LC5-RC2",
+  "design_doc": "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2.md",
+  "work_order_doc": "handoff/lifecycle_to_batch5_20261216/E01_ANTIGRAVITY.md",
+  "work_order_doc_sha256": "6456f73c79dd93e77ebccb4a02fe523f40e961ea8604473b9a3a8a0f6a2812dd",
+  "review_doc": "handoff/lifecycle_to_batch5_20261216/E01_GEMINI.md",
+  "review_doc_sha256": "a169b65f16974c8578283b3c88a2aefbf3ecb88b88cd1e8262177b380296861f",
+  "prior_rulings": {
+    "e00_verdict": "INTERFACE_PASS / CALIBRATION_NOT_RUN / ACCEPTED(E00_S_ENGINEERING_ONLY)",
+    "e00_zip_sha256": "e71ebb627637593a1d53890cc6412efba098e8030f497fe70553c1b839c6fa77",
+    "step1_verdict": "ACCEPT_E01_STEP1_PLAN",
+    "step1_commit": "f7c0b5457bf23f87caa6c888359bd053461b6db2",
+    "step1_zip_sha256": "5c1b7bb956d8f21799b4ab9ba682550207fc0b80b618a23df62239f27f2bc090",
+    "step2_v1_verdict": "INVALID_STEP2_CORE_V1_SETUPCLASS_2026_LEAK",
+    "step2_v1_commit": "8b52c06aa57fc766f93ed4f6b888c4eb4f3c9db7",
+    "step2_v1_zip_sha256": "53e04bf3e5dca769dab2440979d87c0858e0d08489c40c7d0a9dd4fce7bb8e08",
+    "step2_rev2_verdict": "ACCEPT_E01_STEP2_REV2_PILOT",
+    "step2_rev2_commit": "aa9db209d31d211e6081fb4789910e7ce9fd3ffb",
+    "step2_rev2_zip_sha256": "6228dbbcf63c31db8988dd923d9d3468096acdaff107c19dcd631cca45e47b17",
+    "historical_incident_id": "INC-E01-S2-01",
+    "historical_incident_classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION"
+  },
+  "baseline_code": {
+    "git_branch": "codex/stop-r2p1-closure-archive",
+    "git_commit": "3d64a8eccf6dbdfad169c245aec92fabe2cb5b93",
+    "ledger_readonly_prefix_lines": 317,
+    "ledger_readonly_max_trial": 408,
+    "ledger_readonly_prefix_sha256": "ce12cc2e1a53a0119f61d2c5b5e6afa1f60b939db8579c73586cff5e81659563"
+  },
+  "authorization": {
+    "issuer": "ZPJ",
+    "issued_date": "2026-12-16",
+    "executor": "Antigravity",
+    "independent_reviewer": "Gemini",
+    "writable_root": "work/e01_data_bridge_v1",
+    "prior_sealed_files_untouched": true,
+    "allowed_symbols_d10": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "d_cutoff_shanghai_exclusive": 1704067200,
+    "d_cutoff_utc_exclusive": 1704038400,
+    "a2_d_only_cache_reused_zero_reopen": true,
+    "remaining_cohorts_to_precrop": [
+      "Cohort_W2_A1_SB1_ShortTF",
+      "Cohort_W2_B2_Evo2A_MainTF",
+      "d1"
+    ],
+    "authorized_pool_timeframes": {
+      "A1_SB1_ShortTF": ["10m", "15m"],
+      "A2_SB1_MainTF": ["30m", "60m", "240m"],
+      "B2_Evo2A_MainTF": ["30m", "60m", "120m", "240m"],
+      "U_FULLBAR": ["60m"]
+    },
+    "stop_after_step3": true
+  },
+  "step3_mandatory_guardrails": {
+    "S3_G1_precrop_4col_d1_non_d10_and_b0_strip_a2_reuse": true,
+    "S3_G2_layered_coverage_nan_inventory_lt60_hold_no_imputation": true,
+    "S3_G3_zero_legacy_import_sys_modules_assert_fill_bridge_unsigned_inc_inherited": true
+  },
+  "highest_allowed_verdict_step3": {
+    "engineering": "E01_DATA_BRIDGE_PASS",
+    "calibration": "CALIBRATION_NOT_RUN",
+    "fill_bridge_g0": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "historical_incident_recorded": "INC-E01-S2-01",
+    "review": "PENDING_INDEPENDENT_REVIEW"
+  }
+}

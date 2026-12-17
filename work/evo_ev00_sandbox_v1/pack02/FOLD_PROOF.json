@@ -1,0 +1,9 @@
+{
+ "applicability": "synthetic wiring only; no research model trained",
+ "wiring_folds": {"train": [2016], "valid": [2017], "unit": "synthetic year tag"},
+ "v3A_donor_rule": "donor within same (fold, block length); bijection; whole wave (N0/N1) or whole sync block (N3)",
+ "v3A_audit_rejects": ["NOT_BIJECTION", "UNEQUAL_BLOCK", "CROSS_FOLD_DONOR"],
+ "N3_result": "sync blocks rarely equal length -> exchangeable weight < 0.8 in all 5 reps -> v3A rejected, v3B used (see smoke_trace.jsonl)",
+ "purge_check": "G-NEW-04 sub overlap_purged (train span overlapping validation span rejected CROSS_FOLD_OVERLAP_PURGE)",
+ "per_fold_donor_trace": "smoke_trace.jsonl fields donor_sample, exchange_unit, v3a_exchangeable_weight, folds, reselect_trace"
+}

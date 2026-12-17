@@ -1,0 +1,41 @@
+{
+  "active_step": "STEP_2",
+  "allowed_conclusions": [
+    "INVALID_STEP2_CORE_V1_SETUPCLASS_2026_LEAK",
+    "PLAN_A_A2_PRECROP_ZERO_IM_ZERO_2024_BYTES_VERIFIED",
+    "PLAN_B_CZCE_OI_60M_SINGLE_SEGMENT_PARITY_VERIFIED",
+    "CALIBRATION_NOT_RUN",
+    "FILL_BRIDGE_G0_BLOCKED_ALL_17_BY_SETUPCLASS"
+  ],
+  "forbidden_conclusions": [
+    "DO_NOT_CLAIM_E01_PILOT_PASS",
+    "DO_NOT_CLAIM_FILL_BRIDGE_G0_SIGNED",
+    "DO_NOT_CLAIM_STEP3_AUTHORIZED",
+    "DO_NOT_CLAIM_CALIBRATION_PASS"
+  ],
+  "schema_version": "E01_STEP2_RESULTS_V1",
+  "step1_executed": true,
+  "step2_executed": true,
+  "step3_executed": false,
+  "summary_pointers": {
+    "boundary_rational_audit": "evidence/boundary_rational_audit_step2.json",
+    "cross_arch_self_check": "evidence/cross_arch_self_check_step2.json",
+    "fill_bridge_g0_diag": "evidence/fill_bridge_g0_step2_diag.json",
+    "pilot_parity_report": "evidence/pilot_parity_report_step2.json",
+    "precrop_audit": "evidence/precrop_audit_step2.json",
+    "runtime_extrapolation": "evidence/runtime_extrapolation_step2.json",
+    "sentinel_probe_results": "evidence/sentinel_probe_results_step2.json",
+    "setupclass_incident_audit": "evidence/core_v1_setupclass_incident_audit_step2.json",
+    "tamper_tests": "evidence/tamper_test_evidence_step2.json"
+  },
+  "verdict": {
+    "calibration": "CALIBRATION_NOT_RUN",
+    "engineering": "INVALID_STEP2_CORE_V1_SETUPCLASS_2026_LEAK",
+    "fill_bridge_g0": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "plan_a_precrop_a2": "CLEAN_PASS_ZERO_IM_ZERO_2024_BYTES",
+    "plan_b_czce_oi_pilot": "CLEAN_PASS_100PCT_SHA16_AND_PARITY",
+    "plan_c_core_v1_subprocess": "INVALID_SETUPCLASS_LOADED_LOCKED_2026_DCE_P",
+    "review": "HALTED_PENDING_INDEPENDENT_INCIDENT_REVIEW"
+  },
+  "work_order_id": "E01"
+}

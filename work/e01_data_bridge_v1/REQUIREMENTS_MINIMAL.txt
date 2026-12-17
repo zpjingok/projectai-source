@@ -1,0 +1,6 @@
+# Minimal Dependencies for E01 Step 1
+# Synthetic unit tests, OBS-01 rational audit, OBS-02 cross-arch comparator, and e01_verify.py:
+#   pure Python >= 3.9 standard library only (zero third-party deps required for cloud replay!).
+# Local Step 1 Parquet/NPZ footer-only scanner (runs on local repo only; not needed for cloud synthetic replay):
+#   pyarrow (for ParquetFile footer/schema/row-group metadata), numpy (for numpy.lib.format header reader)
+python>=3.9

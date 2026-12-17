@@ -1,0 +1,79 @@
+{
+  "manifest_version": "E01_STEP3_INPUT_MANIFEST_v1",
+  "authorized_stage": "STEP_3_FULL_D10_PRE2024_PRECROP_AND_PATH_RECONCILIATION",
+  "reused_d_only_cache_read_only_zero_reopen_local_cache": [
+    {
+      "path": "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A2_SB1_MainTF_meta_D_only.parquet",
+      "expected_sha256": "2f2c207b4f54ac3f660ee5e52cf9bb778b9e06c007df61af6eea4c4e2613ae22",
+      "mode": "SHA256_VERIFIED_READ_ONLY_REUSE_A2_LOCAL_CACHE_NEVER_REOPENED"
+    },
+    {
+      "path": "work/e01_data_bridge_v1/d_only_cache/Cohort_W2_A2_SB1_MainTF_features_D_only.npz",
+      "expected_sha256": "ff83d2e7edd304f1e0bbedefadab27e7d50f7bcd61a877af000debedb51db118",
+      "mode": "SHA256_VERIFIED_READ_ONLY_REUSE_A2_LOCAL_CACHE_NEVER_REOPENED"
+    },
+    {
+      "path": "work/e01_data_bridge_v1/d_only_cache/w2b_v2_strict_outcomes_A2_D_only.parquet",
+      "expected_sha256": "602843b51409a3e419d2f0c61db946fce998673c4865e390cace13dbdb8973f7",
+      "mode": "SHA256_VERIFIED_READ_ONLY_REUSE"
+    }
+  ],
+  "remaining_local_cache_controlled_precrop_inputs": [
+    {
+      "path": "runs/wo_inc01_20261215/local_cache/Cohort_W2_A1_SB1_ShortTF_{meta.parquet,features_cache.npz}",
+      "mode": "PASS1_STRICT_4_COLS_PLUS_ZIP_LFH_CONTIGUOUS_BYTE_SEEK_5_KEYS_D_ONLY"
+    },
+    {
+      "path": "runs/wo_inc01_20261215/local_cache/Cohort_W2_B2_Evo2A_MainTF_{meta.parquet,features_cache.npz}",
+      "mode": "PASS1_STRICT_4_COLS_PLUS_ZIP_LFH_CONTIGUOUS_BYTE_SEEK_5_KEYS_D_ONLY"
+    },
+    {
+      "path": "runs/wo_inc01_20261215/local_cache/d1_{meta.parquet,features_cache.npz}",
+      "mode": "PASS1_STRICT_4_COLS_D10_WHITELIST_STRIP_FG_MA_PLUS_ZIP_LFH_5_KEYS_SKIP_B0_AND_IM"
+    },
+    {
+      "path": "runs/wo_inc01_20261215/local_cache/w2b_v2_strict_outcomes.parquet",
+      "mode": "PYARROW_PUSHDOWN_SIGNAL_CLOSE_LT_1704067200_AND_IS_2024_FALSE_POOLS_A1_B2"
+    }
+  ],
+  "tq_pro_archive_d10_inputs": [
+    {
+      "path": "market-data/tq-pro-archive/manifests/cont_quotes/<D10_SYM>.json",
+      "mode": "JSON_CALENDAR_MANIFEST_LE_2023_12_31_ONLY"
+    },
+    {
+      "path": "market-data/tq-pro-archive/raw_tq/futures_contracts/<D10_SYM>/<CONTRACT>/{1m,5m,15m}.parquet",
+      "mode": "STANDALONE_FOOTER_UNIT_PLUS_PYARROW_PUSHDOWN_DATETIME_LT_1704038400000000000"
+    },
+    {
+      "path": "market-data/tq-pro-archive/session_bars/futures_index/<D10_SYM>/{10m,30m,60m,120m,240m}.parquet",
+      "mode": "STANDALONE_PYARROW_PUSHDOWN_CLOSE_TS_LT_1704038400_LEGACY_PREWARM_ONLY"
+    },
+    {
+      "path": "market-data/tq-pro-archive/raw_tq/futures_index/<D10_SYM>/15m.parquet",
+      "mode": "STANDALONE_PYARROW_PUSHDOWN_DATETIME_LT_1704038400000000000_LEGACY_PREWARM_ONLY"
+    },
+    {
+      "path": "runs/kaggle_batch15_20261214/local_only/w2_sealed_private/w2a_sealed_triggers_and_w1.parquet",
+      "mode": "STANDALONE_PYARROW_PUSHDOWN_SIGNAL_CLOSE_LT_1704067200_IDENTITY_AND_SHA16_ONLY"
+    },
+    {
+      "path": "e08_backtest/runs/2026-11-11_77_cost_table_claude/cost_table.json",
+      "mode": "PURE_JSON_READ_ONLY_NO_PYTHON_IMPORT"
+    },
+    {
+      "path": "e08_backtest/core_v1/tests/test_core_v1.py",
+      "mode": "STATIC_AST_TEXT_READ_ONLY_NEVER_IMPORTED_OR_EXECUTED"
+    }
+  ],
+  "strictly_untouched_sources_in_step3": [
+    "runs/wo_inc01_20261215/local_cache/Cohort_W2_A2_SB1_MainTF_{meta.parquet,features_cache.npz} (ZERO re-opens!)",
+    "market-data/tq-pro-archive/*/{CFFEX_IM,CZCE_SH,GFEX_lc,SHFE_ao,SHFE_br,SHFE_au,SHFE_ag,CZCE_FG,CZCE_MA}*",
+    "market-data/curated/mt4",
+    "strategy-research-v2",
+    "work/dual_route_sandbox_v1",
+    "runs/evolution_ledger.jsonl",
+    "e08_backtest/core_v1 (ZERO imports, ZERO pytest execution!)",
+    "research-ui/data_adapter.py (ZERO imports!)"
+  ]
+}

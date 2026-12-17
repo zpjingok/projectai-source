@@ -1,0 +1,85 @@
+{
+  "all_detected": true,
+  "attacks": [
+    {
+      "attack_id": "T01_NONZERO_OHLC_READ",
+      "description": "Set ohlc_rows_read=1 in data_access_log.jsonl",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "data_access_log_zero_payload"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest",
+        "data_access_log_zero_payload"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T02_NONZERO_IM_OPEN",
+      "description": "Set total_im_member_opens=1 in source_manifest.json",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "source_manifest_integrity"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest",
+        "source_manifest_integrity"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T03_INFLATE_STEP1_TO_STEP3_PASS",
+      "description": "Inflate results.json verdict to E01_DATA_BRIDGE_PASS",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "protocol_exposure_and_verdict"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest",
+        "protocol_exposure_and_verdict"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T04_INJECT_RAW_PARQUET_IN_BUNDLE",
+      "description": "Drop a dummy .parquet file inside bundle",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "sanitization_and_zero_raw_data"
+      ],
+      "failed_checks_with_manifest": [
+        "sanitization_and_zero_raw_data"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T05_INJECT_PERSONAL_ABS_PATH",
+      "description": "Inject synthetic personal home absolute path into PRELOAD_ISOLATION_PLAN.md",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "sanitization_and_zero_raw_data"
+      ],
+      "failed_checks_with_manifest": [
+        "sanitization_and_zero_raw_data",
+        "artifact_manifest"
+      ],
+      "passed_tamper_test": true
+    },
+    {
+      "attack_id": "T06_TAMPER_PROTOCOL_SCOPE",
+      "description": "Expand PROTOCOL.json authorized_steps to include STEP_2",
+      "exit_code": 2,
+      "failed_checks_semantic_only": [
+        "protocol_exposure_and_verdict"
+      ],
+      "failed_checks_with_manifest": [
+        "artifact_manifest",
+        "protocol_exposure_and_verdict"
+      ],
+      "passed_tamper_test": true
+    }
+  ],
+  "n_attacks": 6,
+  "n_detected": 6,
+  "schema_version": "E01_STEP1_TAMPER_TESTS_V1"
+}

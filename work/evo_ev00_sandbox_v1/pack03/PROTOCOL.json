@@ -1,0 +1,16 @@
+{
+ "object": "LC5-EVO-D1.2 / 01a / EV00",
+ "kind": "pure synthetic interface check (G0 engineering), zero strategy parameters",
+ "work_order": {"file": "handoff/lifecycle_to_batch5_20261216/EV00_ANTIGRAVITY.md", "sha256": "08a867b39c48e9cfbc980d66677bfd7ad432660b8b2f6182110321f9604d8e2e"},
+ "design": {"file": "EVOLUTION_ADDENDUM_D1_2.md", "sha256": "0c0c795b5e48cf7b0d3c292121a1377b53c28cf8bb2e5ecd9c920c9414199815"},
+ "head_at_start": "e7b5f3ebddc45e1eaaa6177d892c3ced31cb3b00",
+ "branch_at_start": "codex/stop-r2p1-closure-archive",
+ "ids": {"source": "T01-T16, GT01-GT16, G-NEW-01..05, X01-X06, SEG01 (44)", "boundary": "B01-B07 (7)", "wiring": "N0,N1,N2,N2STEP,N3,N4,P1,P2 x rep 01-05 (40)"},
+ "seed": {"root": 20261216, "namespace": "EV00_SMOKE_D12", "encoding": "sha256('20261216|EV00_SMOKE_D12|<ENV>|<RR>') first 8 bytes big-endian uint64 -> random.Random", "replay_adds_no_independent_count": true, "not_used": ["E00 seeds", "formal seeds", "reserved acceptance seeds"]},
+ "fixture_seeds_fixed_in_code": "cases.py literal seeds (7,11,3,5,15,101,202,303,1515,21); deterministic, engineering-only",
+ "routes": {"N0": "v3A whole equal-length wave block", "N1": "v3A if exchangeable weight>=0.8 else reject+v3B", "N3": "v3A on sync block if exchangeable else reject+v3B", "N2/N2STEP/N4/P2": "v3B conditional zero", "P1": "nonzero injection + known-signal readout only", "P2": "never positive control"},
+ "tolerances": {"keys_counts_classes": "exact", "float64_mirror_normalised": "<=1e-12", "wilson_z": 1.95996398454},
+ "not_run": ["formal N=2000 calibration", "N=200", "20,000 resamples", "real market data", "model training", "strategy backtest"],
+ "max_self_status": "INTERFACE_PASS_PENDING_REVIEW / CALIBRATION_NOT_RUN / NEXT_NONE",
+ "replay": "python3 src/run_all.py out && python3 src/render_report.py out"
+}

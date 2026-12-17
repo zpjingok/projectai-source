@@ -1,0 +1,50 @@
+{
+  "all_12_safe_passed": false,
+  "all_17_tests_class_blocked": true,
+  "blocked_tests_executed_count": 0,
+  "blocked_tests_never_executed": [
+    "test_01_no_lookahead_truncation_invariance",
+    "test_09_per_symbol_real_tick_size_no_hardcoded_2",
+    "test_15_shared_account_cross_tf_dedup_and_max_total_r",
+    "test_16_live_monitor_trade_for_trade_parity",
+    "test_17_report_numbers_all_present_in_json_and_engine_parity"
+  ],
+  "failed_tests_3": [
+    {
+      "error": "AssertionError: '585m' != '240m'",
+      "test": "test_02_macro_to_micro_causal_alignment_and_240m_inference"
+    },
+    {
+      "error": "AssertionError: 0 not greater than 0",
+      "test": "test_10_branch_isolation_strict_min3_5ma_bounds"
+    },
+    {
+      "error": "AssertionError: False is not true : Shuffled return mean 0.1002 exceeded tolerance",
+      "test": "test_14_self_check_b_shuffled_increments_zero_mean"
+    }
+  ],
+  "fill_bridge_g0_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "full_suite_17_claimed_passed": false,
+  "halted_immediately_upon_detection": true,
+  "n_blocked_deselected": 5,
+  "n_safe_failed": 3,
+  "n_safe_passed": 9,
+  "n_safe_whitelist_requested": 12,
+  "pytest_exit_code": 1,
+  "safe_tests_passed": [
+    "TestCoreV1Spec17::test_03_mixed_timeframe_sorting_by_bar_close_timestamp",
+    "TestCoreV1Spec17::test_04_touch_ma_bounded_and_long_short_mirror",
+    "TestCoreV1Spec17::test_05_signed_dist_ma_opposite_signs",
+    "TestCoreV1Spec17::test_06_turn_sync_requires_all_four_elements",
+    "TestCoreV1Spec17::test_07_same_bar_breakeven_arm_and_intrabar_retrace",
+    "TestCoreV1Spec17::test_08_gap_stop_fills_at_open_price",
+    "TestCoreV1Spec17::test_11_true_flip_same_bar_same_price_opposite_side",
+    "TestCoreV1Spec17::test_12_unbiased_random_baseline_shuffle_before_cooldown",
+    "TestCoreV1Spec17::test_13_self_check_a_no_stop_long_plus_short_zero"
+  ],
+  "schema_version": "E01_STEP2_FILL_BRIDGE_G0_DIAG_V1",
+  "setupclass_2026_data_leak_detected": true,
+  "setupclass_call": "load_pair_data('KQ.i@DCE.p', '240m', '60m', data_cutoff='2026-11-09T15:00:00+08:00')",
+  "setupclass_line_range": "53-64",
+  "wall_seconds": 1.7279
+}

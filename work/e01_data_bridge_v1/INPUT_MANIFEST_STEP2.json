@@ -1,0 +1,56 @@
+{
+  "manifest_version": "E01_STEP2_INPUT_MANIFEST_v1",
+  "authorized_stage": "STEP_2_MINIMAL_PILOT_A2_PRECROP_AND_CZCE_OI_60M_SINGLE_SEGMENT",
+  "plan_a_authorized_inputs": [
+    {
+      "path": "runs/wo_inc01_20261215/local_cache/Cohort_W2_A2_SB1_MainTF_meta.parquet",
+      "mode": "PASS1_IDENTITY_AND_TIME_COLS_ONLY_THEN_PASS2_PYARROW_PUSHDOWN_LT_1704067200"
+    },
+    {
+      "path": "runs/wo_inc01_20261215/local_cache/Cohort_W2_A2_SB1_MainTF_features_cache.npz",
+      "mode": "RAW_ZIP_LFH_CONTIGUOUS_BYTE_RANGE_SEEK_ALLOWED_5_KEYS_ONLY_ZERO_IM_ZERO_2024_BYTES"
+    },
+    {
+      "path": "runs/wo_inc01_20261215/local_cache/w2b_v2_strict_outcomes.parquet",
+      "mode": "PYARROW_PUSHDOWN_POOL_A2_AND_SIGNAL_CLOSE_LT_1704067200_AND_NOT_2024_VIEWED"
+    }
+  ],
+  "plan_b_c_authorized_inputs": [
+    {
+      "path": "market-data/tq-pro-archive/manifests/cont_quotes/CZCE_OI.json",
+      "mode": "PRE_2024_SEGMENT_CALENDAR_METADATA_ONLY"
+    },
+    {
+      "path": "market-data/tq-pro-archive/session_bars/futures_index/CZCE_OI/60m.parquet",
+      "mode": "PYARROW_PUSHDOWN_CLOSE_TS_LT_1704038400_FOR_LEGACY_PREWARM_TABLE_ONLY"
+    },
+    {
+      "path": "market-data/tq-pro-archive/raw_tq/futures_contracts/CZCE_OI/<SINGLE_PILOT_CONTRACT>/{1m,5m,60m}.parquet",
+      "mode": "FOOTER_UNIT_DETECT_PLUS_PYARROW_PUSHDOWN_DATETIME_LT_1704038400000000000_SINGLE_SEGMENT_ONLY"
+    },
+    {
+      "path": "runs/kaggle_batch15_20261214/local_only/w2_sealed_private/w2a_sealed_triggers_and_w1.parquet",
+      "mode": "PYARROW_PUSHDOWN_POOL_A2_SYM_CZCE_OI_TF_60M_LT_1704067200_TRIGGER_IDENTITY_AND_SHA16_COLS_ONLY"
+    },
+    {
+      "path": "e08_backtest/runs/2026-11-11_77_cost_table_claude/cost_table.json",
+      "mode": "READ_ONLY_STATIC_COST_SPEC"
+    },
+    {
+      "path": "e08_backtest/core_v1/tests/test_core_v1.py",
+      "mode": "PYTEST_WHITELIST_12_PURE_SYNTHETIC_TESTS_ONLY_BLOCKED_5_NEVER_EXECUTED"
+    }
+  ],
+  "strictly_untouched_sources": [
+    "runs/wo_inc01_20261215/local_cache/Cohort_W2_A1_SB1_ShortTF_*",
+    "runs/wo_inc01_20261215/local_cache/Cohort_W2_B2_Evo2A_MainTF_*",
+    "runs/wo_inc01_20261215/local_cache/d1_*",
+    "runs/wo_inc01_20261215/local_cache/*.npz::I_17,I_43,I_89,M_17,M_43,M_89,B0",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/{CZCE_SA,DCE_jm,DCE_lh,DCE_p,INE_sc,SHFE_ni,SHFE_ru,SHFE_sn,SHFE_sp}",
+    "market-data/tq-pro-archive/raw_tq/futures_contracts/{CFFEX_IM,CZCE_SH,GFEX_lc,SHFE_ao,SHFE_br,SHFE_au,SHFE_ag}",
+    "market-data/curated/mt4",
+    "strategy-research-v2",
+    "work/dual_route_sandbox_v1",
+    "runs/evolution_ledger.jsonl"
+  ]
+}

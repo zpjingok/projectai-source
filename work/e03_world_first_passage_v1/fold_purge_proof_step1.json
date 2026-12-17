@@ -1,0 +1,207 @@
+{
+  "embargo_constants": {
+    "derived_ma120_prewarm_bars": 120,
+    "embargo_before_win_start_bars": 128,
+    "embargo_buffer_bars": 4,
+    "input_window_bars": 128
+  },
+  "fold_proof_hash": "81073d1a968f76210dd8adf78127154e92125808a504e557189532bc8fd38ec9",
+  "schema_version": "E03_STEP1_TRIPLE_FOLD_PURGE_PROOF_V1",
+  "views": {
+    "A1_10M_15M_ATTACHMENT": {
+      "folds": [
+        {
+          "max_train_effective_end_ts": 1577788500,
+          "n_purged_maturity_g1": 55,
+          "n_purged_prefix_embargo_g3": 99,
+          "n_purged_wave_overlap_g2": 32,
+          "n_train_clean": 25342,
+          "n_train_raw": 25528,
+          "n_val_clean": 7287,
+          "n_val_cross_year_excluded": 35,
+          "n_val_unique_waves": 612,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1577836800,
+          "val_year": 2020
+        },
+        {
+          "max_train_effective_end_ts": 1609425000,
+          "n_purged_maturity_g1": 53,
+          "n_purged_prefix_embargo_g3": 225,
+          "n_purged_wave_overlap_g2": 12,
+          "n_train_clean": 32560,
+          "n_train_raw": 32850,
+          "n_val_clean": 12151,
+          "n_val_cross_year_excluded": 42,
+          "n_val_unique_waves": 742,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1609459200,
+          "val_year": 2021
+        },
+        {
+          "max_train_effective_end_ts": 1640873100,
+          "n_purged_maturity_g1": 61,
+          "n_purged_prefix_embargo_g3": 259,
+          "n_purged_wave_overlap_g2": 25,
+          "n_train_clean": 44698,
+          "n_train_raw": 45043,
+          "n_val_clean": 12568,
+          "n_val_cross_year_excluded": 51,
+          "n_val_unique_waves": 772,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1640995200,
+          "val_year": 2022
+        },
+        {
+          "max_train_effective_end_ts": 1672264200,
+          "n_purged_maturity_g1": 62,
+          "n_purged_prefix_embargo_g3": 243,
+          "n_purged_wave_overlap_g2": 60,
+          "n_train_clean": 57297,
+          "n_train_raw": 57662,
+          "n_val_clean": 12452,
+          "n_val_cross_year_excluded": 0,
+          "n_val_unique_waves": 776,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1672531200,
+          "val_year": 2023
+        }
+      ],
+      "n_rows_total": 70114,
+      "outer_eval_total_rows": 44458,
+      "outer_eval_total_unique_waves": 2902,
+      "zero_maturity_breach_all_folds": true,
+      "zero_shared_waves_all_folds": true
+    },
+    "A2_30M_PRIMARY": {
+      "folds": [
+        {
+          "max_train_effective_end_ts": 1577804400,
+          "n_purged_maturity_g1": 27,
+          "n_purged_prefix_embargo_g3": 68,
+          "n_purged_wave_overlap_g2": 3,
+          "n_train_clean": 5876,
+          "n_train_raw": 5974,
+          "n_val_clean": 1667,
+          "n_val_cross_year_excluded": 19,
+          "n_val_unique_waves": 214,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1577836800,
+          "val_year": 2020
+        },
+        {
+          "max_train_effective_end_ts": 1608849000,
+          "n_purged_maturity_g1": 26,
+          "n_purged_prefix_embargo_g3": 93,
+          "n_purged_wave_overlap_g2": 9,
+          "n_train_clean": 7532,
+          "n_train_raw": 7660,
+          "n_val_clean": 2637,
+          "n_val_cross_year_excluded": 39,
+          "n_val_unique_waves": 320,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1609459200,
+          "val_year": 2021
+        },
+        {
+          "max_train_effective_end_ts": 1640080800,
+          "n_purged_maturity_g1": 49,
+          "n_purged_prefix_embargo_g3": 119,
+          "n_purged_wave_overlap_g2": 6,
+          "n_train_clean": 10162,
+          "n_train_raw": 10336,
+          "n_val_clean": 2806,
+          "n_val_cross_year_excluded": 45,
+          "n_val_unique_waves": 331,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1640995200,
+          "val_year": 2022
+        },
+        {
+          "max_train_effective_end_ts": 1671701400,
+          "n_purged_maturity_g1": 61,
+          "n_purged_prefix_embargo_g3": 74,
+          "n_purged_wave_overlap_g2": 14,
+          "n_train_clean": 13038,
+          "n_train_raw": 13187,
+          "n_val_clean": 2640,
+          "n_val_cross_year_excluded": 0,
+          "n_val_unique_waves": 311,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1672531200,
+          "val_year": 2023
+        }
+      ],
+      "n_rows_total": 15827,
+      "outer_eval_total_rows": 9750,
+      "outer_eval_total_unique_waves": 1176,
+      "zero_maturity_breach_all_folds": true,
+      "zero_shared_waves_all_folds": true
+    },
+    "A2_60M_HOLD_DIAGNOSTIC": {
+      "folds": [
+        {
+          "max_train_effective_end_ts": 1577371500,
+          "n_purged_maturity_g1": 0,
+          "n_purged_prefix_embargo_g3": 0,
+          "n_purged_wave_overlap_g2": 0,
+          "n_train_clean": 1323,
+          "n_train_raw": 1323,
+          "n_val_clean": 150,
+          "n_val_cross_year_excluded": 0,
+          "n_val_unique_waves": 23,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1577836800,
+          "val_year": 2020
+        },
+        {
+          "max_train_effective_end_ts": 1609369200,
+          "n_purged_maturity_g1": 0,
+          "n_purged_prefix_embargo_g3": 0,
+          "n_purged_wave_overlap_g2": 0,
+          "n_train_clean": 1473,
+          "n_train_raw": 1473,
+          "n_val_clean": 218,
+          "n_val_cross_year_excluded": 0,
+          "n_val_unique_waves": 31,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1609459200,
+          "val_year": 2021
+        },
+        {
+          "max_train_effective_end_ts": 1640386800,
+          "n_purged_maturity_g1": 0,
+          "n_purged_prefix_embargo_g3": 0,
+          "n_purged_wave_overlap_g2": 0,
+          "n_train_clean": 1691,
+          "n_train_raw": 1691,
+          "n_val_clean": 251,
+          "n_val_cross_year_excluded": 0,
+          "n_val_unique_waves": 40,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1640995200,
+          "val_year": 2022
+        },
+        {
+          "max_train_effective_end_ts": 1672182000,
+          "n_purged_maturity_g1": 0,
+          "n_purged_prefix_embargo_g3": 0,
+          "n_purged_wave_overlap_g2": 0,
+          "n_train_clean": 1942,
+          "n_train_raw": 1942,
+          "n_val_clean": 287,
+          "n_val_cross_year_excluded": 0,
+          "n_val_unique_waves": 36,
+          "shared_natural_wave_count": 0,
+          "val_start_ts": 1672531200,
+          "val_year": 2023
+        }
+      ],
+      "n_rows_total": 2229,
+      "outer_eval_total_rows": 906,
+      "outer_eval_total_unique_waves": 130,
+      "zero_maturity_breach_all_folds": true,
+      "zero_shared_waves_all_folds": true
+    }
+  }
+}

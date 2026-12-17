@@ -1,0 +1,62 @@
+{
+  "all_passed": true,
+  "check_hash": "7221bbc22cd74f229b284c2bad5bbc6510ec82004a63b4e72a6a75a1aa9a4c05",
+  "discrete_flip_rejected": {
+    "atol": 1e-10,
+    "discrete_error_count": 1,
+    "discrete_errors": [
+      {
+        "code": "DISCRETE_INT_MISMATCH",
+        "orig": 105690,
+        "path": "total_ohlc_w128_sha16_exact",
+        "replay": 105689
+      }
+    ],
+    "float_error_count": 0,
+    "float_errors": [],
+    "max_abs_diff": 0.0,
+    "max_rel_diff": 0.0,
+    "n_discrete_checked": 8,
+    "n_floats_checked": 5,
+    "passed": false,
+    "rtol": 1e-10
+  },
+  "drift_5e_10_rejected": {
+    "atol": 1e-10,
+    "discrete_error_count": 0,
+    "discrete_errors": [],
+    "float_error_count": 1,
+    "float_errors": [
+      {
+        "abs_diff": 5.000000000000111e-10,
+        "atol": 1e-10,
+        "code": "CONTINUOUS_FLOAT_TOL_EXCEEDED",
+        "orig": 1.1897600327159807e-07,
+        "path": "global_max_k5_atr_ratio_err_f32",
+        "rel_diff": 0.004184940794038692,
+        "replay": 1.1947600327159809e-07,
+        "rtol": 1e-10
+      }
+    ],
+    "max_abs_diff": 5.000000000000111e-10,
+    "max_rel_diff": 0.004184940794038692,
+    "n_discrete_checked": 8,
+    "n_floats_checked": 5,
+    "passed": false,
+    "rtol": 1e-10
+  },
+  "schema_version": "E01_STEP3_OBS02_CHECK_V1",
+  "ulp_1e_12_tolerated": {
+    "atol": 1e-10,
+    "discrete_error_count": 0,
+    "discrete_errors": [],
+    "float_error_count": 0,
+    "float_errors": [],
+    "max_abs_diff": 1.000000000001134e-12,
+    "max_rel_diff": 8.404985606490322e-06,
+    "n_discrete_checked": 8,
+    "n_floats_checked": 5,
+    "passed": true,
+    "rtol": 1e-10
+  }
+}

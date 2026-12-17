@@ -1,0 +1,75 @@
+{
+  "all_passed": true,
+  "audit_hash": "576ae1f24c824bbf98bd205784f1903fb0d1b4a7bb24ff5eacbb964eb951492f",
+  "float64_tol": 1e-10,
+  "guardrail_1_obs01b_enforced": true,
+  "legacy_float32_tol": 1e-06,
+  "narrow_boundary_band": 1e-11,
+  "pilot_real_segment_summary": {
+    "closest_real_event_boundary_ratio_only": {
+      "all_tr_exact_integer_ticks": true,
+      "atr60_exact_fraction": "4021/60",
+      "bar_j": 7,
+      "c_over_a_exact_fraction": "0/1",
+      "d_price_exact_fraction": "4020/4021",
+      "d_price_f64": 0.9997513056453619,
+      "event_uid": "A2_SB1_MainTF|CZCE.OI|CZCE.OI105|60m|1609974000|1",
+      "f64_boundary_flip_caught": false,
+      "min_margin_to_wall": 0.00024869435463814593,
+      "near_boundary_triggered": false,
+      "obs01b_exact_atr60_used": true,
+      "origin_contract": "WORLD_CLOSE",
+      "resolved_authoritative_state": "NEITHER",
+      "scale_factor": "1",
+      "state_exact_rational": "NEITHER",
+      "state_f64": "NEITHER",
+      "sum_tr_60_ticks": 4021,
+      "u_exact_fraction": "-1860/4021",
+      "u_f64": -0.4625714996269585
+    },
+    "n_events_audited": 64,
+    "n_real_bars_inside_narrow_band": 0,
+    "n_strict_atr60_exact_integer_ticks": 64,
+    "real_narrow_band_events": [],
+    "segment_key": "CZCE.OI105|2020-12-16|2021-04-15",
+    "symbol": "CZCE.OI",
+    "timeframe": "60m"
+  },
+  "schema_version": "E01_STEP2_BOUNDARY_RATIONAL_AUDIT_V1",
+  "synthetic_obs01b_reproductions": {
+    "G_E01_ADV_3_non_dyadic_scale_3p7": {
+      "atr60_exact_fraction": "4/1",
+      "c_over_a_exact_fraction": "1/1",
+      "d_price_exact_fraction": "0/1",
+      "d_price_f64": 0.0,
+      "f64_boundary_flip_caught": true,
+      "near_boundary_triggered": true,
+      "obs01b_exact_atr60_used": true,
+      "resolved_authoritative_state": "CLEAN_ADVANCE",
+      "scale_factor": "3.7",
+      "state_exact_rational": "CLEAN_ADVANCE",
+      "state_f64": "NEITHER",
+      "u_exact_fraction": "3/2",
+      "u_f64": 1.4999999999999998
+    },
+    "G_E01_ADV_4_div60_repeating_decimal": {
+      "legacy_v1_float_pre_rounded_state": "NEITHER",
+      "sum_tr_60_ticks": 140,
+      "v2_obs01b_exact_fraction_result": {
+        "atr60_exact_fraction": "7/3",
+        "c_over_a_exact_fraction": "0/1",
+        "d_price_exact_fraction": "0/1",
+        "d_price_f64": 0.0,
+        "f64_boundary_flip_caught": false,
+        "near_boundary_triggered": true,
+        "obs01b_exact_atr60_used": true,
+        "resolved_authoritative_state": "CLEAN_ADVANCE",
+        "scale_factor": "1",
+        "state_exact_rational": "CLEAN_ADVANCE",
+        "state_f64": "CLEAN_ADVANCE",
+        "u_exact_fraction": "3/2",
+        "u_f64": 1.5
+      }
+    }
+  }
+}

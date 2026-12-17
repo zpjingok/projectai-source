@@ -1,0 +1,82 @@
+{
+  "local_only_excluded_from_review_zip": true,
+  "schema_version": "E01_STEP3_ENDPOINT_INDEX_SUMMARY_V1",
+  "summary_hash": "6dd2b1e8979035335518be50cb652b15d7520334f5b9f3e012a0d23a09e1e91d",
+  "u_fullbar_60m_endpoint_index": {
+    "bidirectional_endpoint_capacity": 215370,
+    "columns": [
+      "symbol",
+      "contract_id",
+      "segment_key",
+      "bar_idx_strict",
+      "open_ts",
+      "close_ts",
+      "fold_year",
+      "limit_lock_dir",
+      "has_atr60_strict",
+      "has_atr240_strict",
+      "has_ma300_strict",
+      "has_ma600_strict"
+    ],
+    "counts_by_symbol": {
+      "CZCE.OI": 12375,
+      "CZCE.SA": 5754,
+      "DCE.jm": 12208,
+      "DCE.lh": 2892,
+      "DCE.p": 12208,
+      "INE.sc": 13382,
+      "SHFE.ni": 15096,
+      "SHFE.ru": 11441,
+      "SHFE.sn": 15092,
+      "SHFE.sp": 7237
+    },
+    "local_rel_path": "work/e01_data_bridge_v1/d_only_cache/u_fullbar_60m_endpoint_index_D_only.parquet",
+    "max_close_ts": 1703862000,
+    "min_close_ts": 1451901600,
+    "row_count_eval_bars": 107685,
+    "sha256": "9eba972596d874a0e383600f4c2ed45c776648a1c98ecca3dd5cf43f74fa9061",
+    "size_bytes": 741498
+  },
+  "w2_endpoint_and_path_index": {
+    "columns": [
+      "event_uid",
+      "pool",
+      "symbol",
+      "contract_id",
+      "segment_key",
+      "timeframe",
+      "side",
+      "fold_year",
+      "bar_idx_strict",
+      "bar_idx_legacy",
+      "signal_open_ts",
+      "signal_close_ts",
+      "fill_status",
+      "e1_exit_ts",
+      "in_w128_d_only_cache",
+      "natural_wave_id",
+      "has_atr60_strict",
+      "has_atr60_legacy",
+      "fp_strict_world_close",
+      "fp_strict_world_close_bar",
+      "fp_strict_r2_1t",
+      "fp_strict_r2_1t_bar",
+      "fp_strict_r2_2t",
+      "fp_legacy_world_close",
+      "fp_legacy_r2_1t",
+      "post_exit_world_class",
+      "obs01b_narrow_band_hit"
+    ],
+    "counts_by_pool": {
+      "A1_SB1_ShortTF": 75910,
+      "A2_SB1_MainTF": 28963,
+      "B2_Evo2A_MainTF": 817
+    },
+    "local_rel_path": "work/e01_data_bridge_v1/d_only_cache/w2_endpoint_and_path_index_D_only.parquet",
+    "max_signal_close_ts": 1703862000,
+    "min_signal_close_ts": 1452174300,
+    "row_count": 105690,
+    "sha256": "d0dd6723f28593730c1a97cbbd0773ca41ecdb3b28281e9f623626cdabcbc429",
+    "size_bytes": 3118078
+  }
+}
