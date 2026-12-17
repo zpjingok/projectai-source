@@ -1,0 +1,69 @@
+{
+  "a2_30m_rows_checked": 15827,
+  "ast_s2_g2_worker_coordinator_isolation": {
+    "files_checked": [
+      "e03_step2_calibration.py",
+      "e03_step2_worker.py"
+    ],
+    "passed": true,
+    "violations": []
+  },
+  "four_state_counts_15827_d_pool": {
+    "AMBIGUOUS_SAME_BAR": 12,
+    "CLEAN_ADVANCE": 6288,
+    "EARLY_BREAKDOWN": 9523,
+    "UNRESOLVED_DRIFT": 4
+  },
+  "isolation_audit_hash": "0111a12dda1f75acc1666baf5942b51ae7420b6012d8e82087edde45e4ea4002",
+  "null_params_npz_keys_passed_to_workers": [
+    "p_hat_v1",
+    "v_block",
+    "v_wave"
+  ],
+  "outer_morphology_fitted_on_real_y_wc_count": 0,
+  "real_a2_30m_wc_v3b_dependency_audit": {
+    "crossfit_purge_audit": {
+      "n_splits_executed": 9,
+      "total_boundary_rows_purged": 1032,
+      "zero_maturity_or_embargo_breach": true,
+      "zero_shared_natural_wave_id": true
+    },
+    "dependency_verification_50_draws": {
+      "base_rate_abs_err": 0.000669,
+      "block_corr_abs_err": 0.002881,
+      "dependency_reproduced_ok": true,
+      "n_check_draws": 50,
+      "reproduced_mean_block_binary_corr": 0.028775,
+      "reproduced_mean_clean_advance_rate": 0.307546,
+      "reproduced_mean_early_breakdown_rate": 0.691473,
+      "reproduced_mean_wave_binary_corr": 0.124866,
+      "status": "OK",
+      "target_nonneg_block_binary_corr": 0.025894,
+      "target_nonneg_wave_binary_corr": 0.12125,
+      "target_train_clean_advance_rate": 0.306877,
+      "wave_corr_abs_err": 0.003616
+    },
+    "icc_calibration": {
+      "calibrated_latent_v_block": 0.044668,
+      "calibrated_latent_v_indiv": 0.795203,
+      "calibrated_latent_v_wave": 0.160128,
+      "mehler_predicted_binary_corr_block": 0.025894,
+      "mehler_predicted_binary_corr_wave": 0.12125,
+      "n_intra_block_cross_wave_pairs": 37135,
+      "n_intra_wave_pairs": 39998,
+      "n_train_rows": 5974,
+      "observed_binary_residual_corr_block": 0.025894,
+      "observed_binary_residual_corr_wave": 0.12125,
+      "shares_sum_to_1": true,
+      "train_years_used_le": 2019
+    }
+  },
+  "real_outer_delta_auc_or_top5_or_ni_computed_or_saved": false,
+  "real_y_passed_to_workers": false,
+  "right_censored_rows_in_15827_a2_30m": 0,
+  "schema_version": "E03_STEP2_S2_G2_REAL_WC_ISOLATION_AUDIT_V1",
+  "step1_local_scalars_parquet_sha256_verified": "77b212f388e0913fe156523f718d2ece4b2ab1cf27555e03c73f655c911779e6",
+  "tq_pro_archive_reopened_in_step2": 0,
+  "x_cand_cols_visible_during_real_y_wc_stage": 0,
+  "y_wc_clean_deleted_before_worker_spawn": true
+}
