@@ -41,6 +41,7 @@
 - **KF-28**：宽追踪按总R寻优生彩票效应，设计段百轮调参仍过拟合(F3/S2/V2.1闭卷败)｜证据：`quant_lib/backtests/2026-11-25_210_fresh_slow_arc_val_pre2025_ag/report.md`｜2026-12-02｜已复验
 - **KF-29**：滚动选品种按盈亏挑败(-7.1/-72.6R)，按成本÷ATR最低复现(+394.5/+156.3R,Run146)｜证据：`e08_backtest/runs/RUN_REGISTRY.md`｜2026-11-18｜多轮一致
 - **KF-30**：禁跨分母/结局归类(修后亏单59.7%)/裸价代离场；144模块盲拼生5漏孔(D-81)｜证据：`shotcut/conversations/2026-12-02_research_methodology_reset_and_backlog.md`｜2026-12-02｜实测归档
-- **KF-31**：Batch 1冻结M3编码器相对规则轨迹基线T无交易增量(WO-INC-01 3主队列0/9通过,D1 +0.0032/A2 -0.0008/B2 -0.0102,M_orth与K线物理量|ρ|<0.05)且A''32棒逐时刻余弦考题缺相位不变性(V5=58.38%<65%)，均已永久退役｜证据：`shotcut/conversations/2026-12-15_stop_inc01_final_adjudication_archive.md`｜2026-12-15｜独立复验PASS
-- **KF-32**：W2-B v2跨2024净化达122252/122252哈希100%对齐且零泄漏，但A2上高维特征S/W/T稀释极简规则R(波权AUC 0.5395->0.5180)，路线2蒸馏须先守简约性｜证据：`handoff/wo_inc01_20261215/WO_INC01_CLOSE_REPORT.md`｜2026-12-15｜独立复验PASS
-- **KF-33**：纯ATR14分母净推进目标存在快波动率均值回归陷阱：A2上Top5纯因果(0.5719)与R_vol_only(层内0.5845)皆靠低ATR14/ATR60与低log(ATR14/close)获利，切慢ATR60分母即塌陷(Top5 0.5284/净提升-0.025,R_pure -0.0014)且NoStall退化(0.5139<0.5301)；不等长块一维丝带重切片会致95.87%跨月接缝正偏｜证据：`shotcut/conversations/2026-12-16_stop_r2p1_final_adjudication_archive.md`｜2026-12-16｜独立复验PASS
+- **KF-31**：Batch1冻结M3相对规则基线T无增量(WO-INC-01 0/9过,D1+0.0032/A2-0.0008/B2-0.0102,|ρ|<0.05)且A''32棒余弦缺相位不变(V5=58.38%<65%)，均退役｜证据：`shotcut/conversations/2026-12-15_stop_inc01_final_adjudication_archive.md`｜2026-12-15｜独立复验PASS
+- **KF-32**：W2-B v2跨2024净化122252/122252零差零漏，但A2高维S/W/T稀释极简R(AUC 0.5395->0.5180)，路线2须守简约性｜证据：`handoff/wo_inc01_20261215/WO_INC01_CLOSE_REPORT.md`｜2026-12-15｜独立复验PASS
+- **KF-33**：ATR14分母净推进存快波动均值回归陷阱：A2 Top5(0.5719)与R_vol(0.5845)靠低ATR14/ATR60获利，切ATR60即塌(Top5 0.5284/-0.025,NoStall 0.5139<0.5301)；不等长块丝带重切致95.87%跨月正偏｜证据：`shotcut/conversations/2026-12-16_stop_r2p1_final_adjudication_archive.md`｜2026-12-16｜独立复验PASS
+- **KF-34**：E02路径1A(N=2000校准PASS,零插值去同源191形态列)：A2 30m(9750外折/1176波)切严格ATR60(Y60)后8旧分全塌-0.0083~-0.0441(Top5 0.5748->0.5306<纯波动0.5330)，重训V1+Sparse_Top5 ΔAUC=-0.00472(p=0.6866,[-0.0284,+0.0178],294波/年1δ记HOLD)，0/10块过Holm，A1+0.00571(p=0.101)，前10%大波右尾损-9.76/-12.72pp，禁送X20｜证据：`shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md`｜2026-12-16｜独立复验PASS
