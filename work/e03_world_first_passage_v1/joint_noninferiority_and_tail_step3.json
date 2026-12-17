@@ -1,0 +1,185 @@
+{
+  "blueprint_s10_downstream_matrix": [
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a705 E03 L358 & \u00a710: X20 requires REVIEW/STRONG_EVIDENCE on E03 5-gate joint non-inferiority; even if REVIEW, still forbidden from distillation until X20 & D-85 pass.",
+      "eligible_to_apply_after_e03_acceptance": false,
+      "line": "R2_CANDIDATE_FREEZE_BRIDGE",
+      "status": "BLOCKED_E03_NOT_REVIEW_NO_DIRECT_ENTRY_MORPHOLOGY_PROMOTION",
+      "work_order": "X20"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a702 & \u00a710: E04 post-exit drift depends only on E01 verified exit keys & paths; independent of E02/E03 entry-filter increment.",
+      "eligible_to_apply_after_e03_acceptance": true,
+      "line": "R2_POST_EXIT_DRIFT",
+      "status": "ELIGIBLE_TO_APPLY_PENDING_D86_OR_ZPJ_ORDER",
+      "work_order": "E04"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a702 & \u00a710: Independent all-bar contraction census using E01 Layer-1 adapter; unaffected by E03 verdict.",
+      "eligible_to_apply_after_e03_acceptance": true,
+      "line": "W_FIRST_CONTRACTION_CENSUS",
+      "status": "ELIGIBLE_TO_APPLY_PENDING_D86_OR_ZPJ_ORDER",
+      "work_order": "W20"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a702 & \u00a710: Independent unconditional 60m all-bar census; unaffected by E03 verdict.",
+      "eligible_to_apply_after_e03_acceptance": true,
+      "line": "U_UNCONDITIONAL_60M_BIG_MOVE_CENSUS",
+      "status": "ELIGIBLE_TO_APPLY_PENDING_D86_OR_ZPJ_ORDER",
+      "work_order": "U20"
+    },
+    {
+      "blueprint_s10_basis": "BLUEPRINT_RC2 \u00a702 & \u00a710: Independent regime census; unaffected by E03 verdict.",
+      "eligible_to_apply_after_e03_acceptance": true,
+      "line": "R_REGIME_STRUCTURE_CENSUS",
+      "status": "ELIGIBLE_TO_APPLY_PENDING_D86_OR_ZPJ_ORDER",
+      "work_order": "R20"
+    },
+    {
+      "blueprint_s10_basis": "ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1: requires ZPJ authorization for 2025-2026 <=t geometric template extraction (A24 skipped).",
+      "eligible_to_apply_after_e03_acceptance": true,
+      "line": "H_HAND_DRAWN_ANCHOR_CENSUS",
+      "status": "ELIGIBLE_TO_APPLY_REQUIRES_ZPJ_ORDER_AND_ADDENDUM_REV1_1",
+      "work_order": "H20"
+    },
+    {
+      "blueprint_s10_basis": "E01/E02/E03 Governance Lock: FILL_BRIDGE_G0 remains BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED until independent zero-2026 core_v2 remediation is signed off.",
+      "eligible_to_apply_after_e03_acceptance": false,
+      "line": "ACCOUNT_BACKTEST_AND_REAL_EXECUTION",
+      "status": "HARD_BLOCKED_BY_UNSIGNED_FILL_BRIDGE_G0",
+      "work_order": "A31_A35_AND_V41"
+    }
+  ],
+  "gate1_summary": {
+    "conservative_one_sided_95_high": 0.00988,
+    "conservative_p_one_sided": 0.869807,
+    "decision_one_sided_95_bonf_low": -0.038621,
+    "display_two_sided_95_high": 0.014915,
+    "full_g1_promoted": false,
+    "mean_4yr_delta_auc": -0.014227
+  },
+  "gate2_p1_05_summary": {
+    "p1_05_passed": false,
+    "p1_05_verdict": "HOLD_STRONG_CONTROL_PROXY_GE_0P005"
+  },
+  "gate3_right_tail_top10": {
+    "by_mode": {
+      "causal_train_q70": {
+        "mean_4yr_recall_base": 0.246992,
+        "mean_4yr_recall_cand": 0.334057,
+        "mean_4yr_recall_diff": 0.087066,
+        "one_sided_95_conservative_lb": 0.014989,
+        "passed": true,
+        "recall_retention_ratio": 1.352503
+      },
+      "fold_equal_top30": {
+        "mean_4yr_recall_base": 0.259818,
+        "mean_4yr_recall_cand": 0.289815,
+        "mean_4yr_recall_diff": 0.029997,
+        "one_sided_95_conservative_lb": -0.046507,
+        "passed": true,
+        "recall_retention_ratio": 1.115453
+      }
+    },
+    "passed": true
+  },
+  "gate4_early_breakdown_ni": {
+    "by_mode": {
+      "causal_train_q70": {
+        "mean_4yr_eb_rate_base": 0.646692,
+        "mean_4yr_eb_rate_cand": 0.707071,
+        "mean_4yr_eb_rate_diff": 0.060379,
+        "noninferiority_passed": false,
+        "one_sided_95_conservative_lb": 0.000182,
+        "one_sided_95_conservative_ub": 0.118276,
+        "worsened_stop_flag": true
+      },
+      "fold_equal_top30": {
+        "mean_4yr_eb_rate_base": 0.675611,
+        "mean_4yr_eb_rate_cand": 0.681427,
+        "mean_4yr_eb_rate_diff": 0.005816,
+        "noninferiority_passed": false,
+        "one_sided_95_conservative_lb": -0.018633,
+        "one_sided_95_conservative_ub": 0.0321,
+        "worsened_stop_flag": false
+      }
+    },
+    "passed": false,
+    "worsened_stop": true
+  },
+  "gate5_r_clip_endpoint_ni": {
+    "by_mode": {
+      "causal_train_q70": {
+        "mean_4yr_r_clip_base": -0.055007,
+        "mean_4yr_r_clip_cand": -0.2758,
+        "mean_4yr_r_clip_diff": -0.220793,
+        "noninferiority_passed": false,
+        "one_sided_95_conservative_lb": -0.517508,
+        "one_sided_95_conservative_ub": 0.069313,
+        "worsened_stop_flag": true
+      },
+      "fold_equal_top30": {
+        "mean_4yr_r_clip_base": -0.074494,
+        "mean_4yr_r_clip_cand": -0.183586,
+        "mean_4yr_r_clip_diff": -0.109092,
+        "noninferiority_passed": false,
+        "one_sided_95_conservative_lb": -0.300518,
+        "one_sided_95_conservative_ub": 0.07988,
+        "worsened_stop_flag": true
+      }
+    },
+    "endpoint_sensitivity_by_mode": {
+      "causal_train_q70": {
+        "unclipped_r_h32_base_mean": -0.535789,
+        "unclipped_r_h32_cand_mean": -0.798466,
+        "unclipped_r_h32_mean_diff": -0.262676,
+        "winsor_1_99_bounds_atr60": [
+          -9.6283,
+          11.3012
+        ],
+        "winsor_1_99_r_h32_base_mean": -0.560009,
+        "winsor_1_99_r_h32_cand_mean": -0.84622,
+        "winsor_1_99_r_h32_mean_diff": -0.286211
+      },
+      "fold_equal_top30": {
+        "unclipped_r_h32_base_mean": -0.546266,
+        "unclipped_r_h32_cand_mean": -0.655841,
+        "unclipped_r_h32_mean_diff": -0.109574,
+        "winsor_1_99_bounds_atr60": [
+          -9.6283,
+          11.3012
+        ],
+        "winsor_1_99_r_h32_base_mean": -0.577223,
+        "winsor_1_99_r_h32_cand_mean": -0.702434,
+        "winsor_1_99_r_h32_mean_diff": -0.125211
+      }
+    },
+    "passed": false,
+    "worsened_stop": true
+  },
+  "joint_verdict_hash": "66e018929f6bf264ed82c5a891827204f49b781a464ea10636fb2fc9d419d9c1",
+  "schema_version": "E03_STEP3_JOINT_NONINFERIORITY_AND_VERDICT_V1",
+  "science_verdict_decision": {
+    "ambiguous_sensitivity_no_flip": true,
+    "conservative_one_sided_95_high": 0.00988,
+    "conservative_two_sided_95_high": 0.014915,
+    "delta_target_locked": 0.01,
+    "eb_ni_passed_both_modes": false,
+    "eb_worsened_stop_any_mode": true,
+    "full_g1_passed": false,
+    "intrawave_first_signal_neg_late_warning": false,
+    "null_rejected_alpha_0p05": false,
+    "one_sided_95_upper_lt_0p010": true,
+    "p1_05_passed": false,
+    "p1_05_strong_proxy_hold": true,
+    "p1_05_v1_underfit_flag": false,
+    "rclip_ni_passed_both_modes": false,
+    "rclip_worsened_stop_any_mode": true,
+    "right_tail_passed": true,
+    "science_verdict": "STOP_CONFIG",
+    "science_verdict_reason_code": "STOP_CONFIG_EARLY_BREAK_OR_ENDPOINT_WORSENED",
+    "step2_locked_core_rule_output": "STOP_CONFIG_EARLY_BREAK_OR_ENDPOINT_WORSENED",
+    "two_sided_95_upper_lt_0p010": false,
+    "within_sym_yr_tf_positive": false
+  }
+}
