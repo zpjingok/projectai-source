@@ -7,15 +7,14 @@
 ## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
 - **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
 - **数据边界**：`2024`(`A24`)纯盲零触碰；`>=2025` 样本仅许 `<=t` 零盈亏几何锚与挖除记账(AGENTS#8/锚Rev1.1)，禁入 `<=2023` 评价。
-- **WO-01 合入（`46adf37a` PASS）**：看图算分同源、双账本桥接与四路解绑；豁免 8780 实点，留旧缓存披露（[纪要](shotcut/conversations/2026-12-13_wo01_audit_and_completion.md)）。
-- **WO-04 / Foundation r3 合入（`311135bc` PASS）**：B0 对账、5 折嵌套、8 门禁与坏模型反例落地，GPU 暂停（[r3](handoff/kaggle_foundation_r3/README.md)｜[v2](handoff/kaggle_foundation_v2/README.md)｜[Batch0 v3](handoff/kaggle_batch0_finish_v3/README.md)）。
-- **WO-02 封板（`6c87941d` PASS）**：`S-B1`/`Evo2 v2` 100% 逐笔对拍、9 年 `raw_candidates` 重放、`L1~L4` 四分家与 `C0~C6` 消融；留 `RiverContext` 与 `X-CH3/StepBECh3`，汰 `W25/C5/C6`/国内 5m（[纪要](shotcut/conversations/2026-12-13_wo02_legacy_parity_and_ablation.md)）。
-- **WO-02B 封板（`4c4fadad` PASS）**：9 年 15 品种纯入场体检 + `L3` 4 臂零拟合拆解；冻结离场（固定 `E0/E1`），汰 `Evo2_Tier_B` 与 `Evo2_Tier_C_IT`（[纪要](shotcut/conversations/2026-12-13_wo02b_entry_purity_and_exit_4arm.md)）。
-- **WO-03 封板（`10c1dbe1` PASS）**：4 池 24 原型全记 `REJECT`，`8780` 120 卡 **0 点击**免看（[纪要](shotcut/conversations/2026-12-13_wo03_winner_loser_trajectory_distill.md)）：
-  - **主波段双核**：`A2_SB1_MainTF (30m+60m+240m)` 0 参（`E1 +512.8/+446.2 R, MAR 8.58`）+ `B2_Evo2A_MainTF (30m+60m+120m+240m)` 0 参（`MAR 3.88`）与 `P3 (cost_1t_r <= 0.0581, MAR 5.30)`（禁剔 `120m`）。
-  - **短波段袖套**：`A1_SB1_ShortTF (10m+15m)` `P6`（`cost_1t_r <= 0.0329`、`km_t <= 1.9065`、`traj_k_fast_surge <= 0.9148` 冻结；`E1 +356.8/+278.5 R, MaxDD 56.6 R, MAR 6.30`），留 `REJECT` 待 `Route-D` 终审。
-  - **永久淘汰**：`B1_Evo2A_15m`。
-- **路由调度**　Route-D/WO-05/06、GPU 停，Batch 0–4 禁自动释放。E03 终验 `STOP_CONFIG`(`271e8a54`,禁X20)；`E04` 搁置；`EV00/01a_rev2` 终验 `ACCEPT_INTERFACE_ONLY`(`161900c5`)，`ADV-EV30-01` 转入 `EV30+`；ZPJ 扩围 `D-86` 授权云端 Gemini 代决 `D1.2`（`<2024` S/D CPU），下一步待 Gemini 会审代决签发 `01b/EV01` 小样（`CZCE.OI 60m`）。
+- **WO-01（`46adf37a` PASS）**：看图算分同源、双账本桥接与四路解绑，免 8780 实点（[纪要](shotcut/conversations/2026-12-13_wo01_audit_and_completion.md)）。
+- **WO-04 / Foundation r3（`311135bc` PASS）**：B0 对账、5 折嵌套、8 门禁与坏模型反例，GPU 停（[r3](handoff/kaggle_foundation_r3/README.md)｜[v2](handoff/kaggle_foundation_v2/README.md)｜[Batch0 v3](handoff/kaggle_batch0_finish_v3/README.md)）。
+- **WO-02（`6c87941d` PASS）**：`S-B1`/`Evo2 v2` 100% 逐笔对拍、9 年重放、`L1~L4` 与 `C0~C6` 消融；留 `RiverContext` 与 `X-CH3/StepBECh3`，汰 `W25/C5/C6`/5m（[纪要](shotcut/conversations/2026-12-13_wo02_legacy_parity_and_ablation.md)）。
+- **WO-02B（`4c4fadad` PASS）**：9 年 15 品种纯入场体检 + `L3` 4 臂零拟合拆解；锁 `E0/E1`，汰 `Evo2_Tier_B/C_IT`（[纪要](shotcut/conversations/2026-12-13_wo02b_entry_purity_and_exit_4arm.md)）。
+- **WO-03（`10c1dbe1` PASS）**：4 池 24 原型全记 `REJECT`，`8780` 120 卡 **0 点击**（[纪要](shotcut/conversations/2026-12-13_wo03_winner_loser_trajectory_distill.md)）：
+  - **主波段双核**：`A2_SB1_MainTF (30m+60m+240m)` 0 参（`E1 +512.8/+446.2 R, MAR 8.58`）+ `B2_Evo2A_MainTF (30m+60m+120m+240m)` 0 参（`MAR 3.88`）与 `P3 (cost_1t_r<=0.0581, MAR 5.30)`（禁剔 `120m`）。
+  - **短波段袖套**：`A1_SB1_ShortTF (10m+15m)` `P6`（`cost_1t_r<=0.0329, km_t<=1.9065, traj_k_fast_surge<=0.9148`；`E1 +356.8/+278.5 R, MaxDD 56.6 R, MAR 6.30`），待 `Route-D`；永汰 `B1_Evo2A_15m`。
+- **路由调度**　Route-D/WO-05/06、GPU 停，Batch 0–4 禁自动释放。E03 `STOP_CONFIG`(`271e8a54`,禁X20)；`E04` 搁置；`EV00/01a_rev2` `ACCEPT_INTERFACE_ONLY`(`161900c5`)，`ADV-EV30-01` 转 `EV30+`；`D-86` 扩围委托 Gemini 代决 `D1.2`(`<2024` S/D CPU)，待签 `01b/EV01`(`CZCE.OI 60m`)。
 
 ## 2. 现役监控、专业源与蒸馏底座
 - **专业源统一切换（2026-12-09）**：唯一源 `market-data/tq-pro-archive/`（[切源纪要](shotcut/conversations/2026-12-09_tq_pro_archive_unified_cutover.md)）；旧 26 席封存（[快照清单](live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/FROZEN_SNAPSHOT_MANIFEST.md)）。
