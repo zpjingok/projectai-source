@@ -1,0 +1,108 @@
+{
+  "donor_audit_hash": "9f71f4eed6b573f52ee0036c813906f640065741a1fe5a5f340a920c48495b21",
+  "obs03_deterministic_sorted_tiebreak_enforced": true,
+  "real_a2_30m_v3b_s2_g2_dependency_audit": {
+    "crossfit_purge_audit": {
+      "n_splits_executed": 9,
+      "total_boundary_rows_purged": 1032,
+      "zero_maturity_or_embargo_breach": true,
+      "zero_shared_natural_wave_id": true
+    },
+    "dependency_verification_50_draws": {
+      "base_rate_abs_err": 0.00035,
+      "block_corr_abs_err": 0.001358,
+      "dependency_reproduced_ok": true,
+      "effective_unique_train_waves": 867,
+      "mean_max_consecutive_pos_run_len": 31.96,
+      "n_check_draws": 50,
+      "reproduced_mean_base_rate": 0.603786,
+      "reproduced_mean_block_binary_corr": 0.013656,
+      "reproduced_mean_wave_binary_corr": 0.172648,
+      "status": "OK",
+      "target_nonneg_block_binary_corr": 0.012298,
+      "target_nonneg_wave_binary_corr": 0.168146,
+      "target_train_base_rate": 0.604137,
+      "wave_corr_abs_err": 0.004502
+    },
+    "icc_calibration": {
+      "calibrated_latent_v_block": 0.020051,
+      "calibrated_latent_v_indiv": 0.732741,
+      "calibrated_latent_v_wave": 0.247208,
+      "calibrated_total_intra_wave_latent_corr": 0.267259,
+      "mehler_predicted_binary_corr_block": 0.012298,
+      "mehler_predicted_binary_corr_wave": 0.168146,
+      "n_intra_block_cross_wave_pairs": 37135,
+      "n_intra_wave_pairs": 39998,
+      "n_train_rows": 5974,
+      "observed_binary_residual_corr_block": 0.012298,
+      "observed_binary_residual_corr_wave": 0.168146,
+      "shares_sum_to_1": true,
+      "train_years_used_le": 2019
+    }
+  },
+  "schema_version": "E02_STEP2_DONOR_AND_V3B_DEPENDENCY_AUDIT_V1",
+  "v3a_exchangeable_environments": {
+    "SYNTH_N0_V3A": {
+      "abs_mean_le_0p003": true,
+      "abs_median_le_0p003": true,
+      "mean_delta_auc": 6.2e-05,
+      "mean_effective_swap_rate": 0.992021,
+      "mean_exchangeable_weight_share": 1.0,
+      "mean_singleton_bucket_count": 0.0,
+      "median_delta_auc": -0.000124,
+      "min_exchangeable_weight_share": 1.0,
+      "n_draws": 2000,
+      "obs03_all_2000_passed": true,
+      "passed": true,
+      "sample_donor_trace_hashes": [
+        "aa4a16ce92266855cd022c0893ca2b1407f1fb5bd7ea15ea977120e642f927d1",
+        "6f2021942e3497bceb19d88599279c6e624fec03dec91e7505240a7cf21eb2c1"
+      ],
+      "stratum_definition": "YEAR_X_WAVELEN"
+    },
+    "SYNTH_N1_V3A": {
+      "abs_mean_le_0p003": true,
+      "abs_median_le_0p003": true,
+      "mean_delta_auc": -0.000119,
+      "mean_effective_swap_rate": 0.992004,
+      "mean_exchangeable_weight_share": 1.0,
+      "mean_singleton_bucket_count": 0.0,
+      "median_delta_auc": -0.000361,
+      "min_exchangeable_weight_share": 1.0,
+      "n_draws": 2000,
+      "obs03_all_2000_passed": true,
+      "passed": true,
+      "sample_donor_trace_hashes": [
+        "e70fb1808efa64d75f39254a3cdc67f8cf94f06bf82edd9c3a22ac3afe067b48",
+        "1371ff3e10b3a9e371c2a26e26af357d0080e446948dd0f1de0f2dc823352cb7"
+      ],
+      "stratum_definition": "YEAR_X_WAVELEN"
+    },
+    "SYNTH_N3_V3A": {
+      "abs_mean_le_0p003": true,
+      "abs_median_le_0p003": true,
+      "mean_delta_auc": 1.3e-05,
+      "mean_effective_swap_rate": 0.912269,
+      "mean_exchangeable_weight_share": 0.999997,
+      "mean_singleton_bucket_count": 0.013,
+      "median_delta_auc": -0.000424,
+      "min_exchangeable_weight_share": 0.99975,
+      "n_draws": 2000,
+      "obs03_all_2000_passed": true,
+      "passed": true,
+      "sample_donor_trace_hashes": [
+        "c603528c18ae43cbf3bf629c993fb93c4797d82f74aee284bd7568bed7358eca",
+        "9ed97c8ddcca9d24eb3d248c72bb7d123ce2864a9d483ac8dda150e85b3a522f"
+      ],
+      "stratum_definition": "YEAR_X_SYNC_30D_BLOCK_X_WAVELEN"
+    }
+  },
+  "v3a_non_exchangeable_exclusions": {
+    "REAL_A2_30M": "NOT_APPLICABLE_ACTIVE_REAL_VOLATILITY_AND_REGIME_DRIFT_USE_V3B",
+    "SYNTH_N2": "NOT_APPLICABLE_NON_EXCHANGEABLE_ACTIVE_NONLINEAR_BASELINE",
+    "SYNTH_N2_STEP": "NOT_APPLICABLE_NON_EXCHANGEABLE_ACTIVE_STEP_BASELINE",
+    "SYNTH_N4": "NOT_APPLICABLE_NON_EXCHANGEABLE_ANNUAL_INTERCEPT_DRIFT",
+    "SYNTH_P1": "NOT_APPLICABLE_POSITIVE_SIGNAL_CONTROL",
+    "SYNTH_P2": "NOT_APPLICABLE_SHIFTED_BASERATE_COUNTEREXAMPLE"
+  }
+}
