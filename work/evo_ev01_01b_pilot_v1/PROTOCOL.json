@@ -1,0 +1,168 @@
+{
+  "active_timeline_mutually_exclusive_priority_order": [
+    "REJ_04_NONFINITE_OR_NONPOS_OHLC",
+    "REJ_05_INSUFFICIENT_OWN_WARMUP_ATR60",
+    "REJ_06_NONPOSITIVE_ATR60",
+    "ELIGIBLE_U60_BASE"
+  ],
+  "authorized_symbols": [
+    "CZCE.OI"
+  ],
+  "baseline_git_branch": "codex/stop-r2p1-closure-archive",
+  "baseline_git_head": "ac93aefb6fe14dd1941b3144b2221b010fc1f209",
+  "budget_contract": {
+    "builder_01b_cap_core_h": 1.6,
+    "builder_01b_cap_wall_min": 48.0,
+    "max_cores": 2,
+    "max_ram_gib": 4.0,
+    "max_retained_gib": 0.25,
+    "package_id": "01",
+    "package_remaining_before_01b_core_h": 15.165,
+    "package_remaining_before_01b_wall_min": 207.48,
+    "package_tier": "M",
+    "package_total_core_h": 16.0,
+    "package_total_wall_min": 240.0,
+    "reviewer_01b_min_reserve_core_h": 0.4,
+    "reviewer_01b_min_reserve_wall_min": 12.0,
+    "slice_01b_tier": "S",
+    "slice_01b_total_core_h": 2.0,
+    "slice_01b_total_wall_min": 60.0,
+    "sunk_01a_total_core_h_conservative": 0.835,
+    "sunk_01a_total_wall_min": 32.52,
+    "sunk_01a_v1_core_h": 0.2431,
+    "sunk_01a_v1_wall_min": 14.59,
+    "sunk_01a_v2_and_review_core_h_conservative": 0.5919,
+    "sunk_01a_v2_and_review_wall_min": 17.93
+  },
+  "card": "EV01",
+  "ceiling_self_report": {
+    "engineering": "BLIND_PILOT_PASS_PENDING_REVIEW",
+    "next_authority": "NEXT_NONE",
+    "scientific": "CALIBRATION_NOT_RUN / LABELS_UNTOUCHED"
+  },
+  "clock_spec": {
+    "annual_forward_val_folds": [
+      2020,
+      2021,
+      2022,
+      2023
+    ],
+    "d_cutoff_shanghai_exclusive": 1704067200,
+    "d_cutoff_utc_exclusive": 1704038400,
+    "d_cutoff_utc_ns_exclusive": 1704038400000000000,
+    "encoding": "PROJECT_SHANGHAI_WALL_SEC",
+    "night_close_minutes_czce_oi": 1380,
+    "shanghai_utc_offset_sec": 28800,
+    "train_fold_years": [
+      2016,
+      2017,
+      2018,
+      2019
+    ]
+  },
+  "domain": "D_BLIND_PREFIX_SINGLE_SYMBOL",
+  "exclusive_sandbox_dir": "work/evo_ev01_01b_pilot_v1",
+  "gate": "G0",
+  "mde_assumed_s_domain_grid": {
+    "alpha_family": 0.05,
+    "binary_event_rate_pi_grid": [
+      0.1,
+      0.25,
+      0.4
+    ],
+    "continuous_sigma_atr60_grid": [
+      0.8,
+      1.0,
+      1.25
+    ],
+    "intra_block_icc_grid": [
+      0.0,
+      0.2,
+      0.4
+    ],
+    "m_family_slots_grid": [
+      1,
+      6,
+      12
+    ],
+    "mode": "ASSUMED_SCENARIO_ONLY_NO_REAL_Y_READ",
+    "power_target": 0.8,
+    "real_y_used": false,
+    "substantive_gates_d12_sec3_4": {
+      "G1_G2_min_events_per_fold": 500,
+      "G1_G2_min_independent_groups_per_fold": 100,
+      "G1_G2_min_rare_class_per_fold": 100,
+      "G1_delta_auc": 0.01,
+      "G2_rel_brier_skill": 0.02,
+      "G3_net_atr60_per_event": 0.05,
+      "U_min_total_independent_blocks": 1000
+    }
+  },
+  "mutually_exclusive_first_reject_priority_order": [
+    "REJ_01_POST_CUTOFF_OR_BAD_CLOCK",
+    "REJ_02_PRE_MAIN_OWN_WARMUP_WINDOW",
+    "REJ_03_POST_MAIN_ROLLED_OUT_WINDOW",
+    "REJ_04_NONFINITE_OR_NONPOS_OHLC",
+    "REJ_05_INSUFFICIENT_OWN_WARMUP_ATR60",
+    "REJ_06_NONPOSITIVE_ATR60",
+    "ELIGIBLE_U60_BASE"
+  ],
+  "parent_asof_check_timeframe": "240m",
+  "primary_timeframe": "60m",
+  "protocol_id": "LC5-EVO-D1.2-01B-EV01-PILOT-V1",
+  "registered_at_utc": "2026-12-17T17:37:19Z",
+  "registered_before_first_data_read": true,
+  "schema_version": "LC5_EVO_D1_2_PROTOCOL_V1",
+  "stage": "P0_SINGLE_SYMBOL_BLIND_PREFIX_PILOT",
+  "structural_parameters_locked_pre_run": {
+    "atr_long_period": 240,
+    "atr_primary_period": 60,
+    "atr_short_period": 14,
+    "bidirectional_sides": [
+      1,
+      -1
+    ],
+    "fold_purge_buffer_bars": 4,
+    "free_strategy_parameters_count": 0,
+    "hold_coverage_threshold_pct": 60.0,
+    "ma_periods": [
+      300,
+      600
+    ],
+    "non_overlapping_block_bars": 32,
+    "roll_window_half_width_bars": 8
+  },
+  "subdomain_masks_preserving_u_mother_pool": [
+    "has_atr60_strict",
+    "has_datr60_strict",
+    "has_atr240_strict",
+    "has_datr240_strict",
+    "has_ma300_strict",
+    "has_dma300_strict",
+    "has_ma600_strict",
+    "has_dma600_strict",
+    "has_closed_same_contract_240m",
+    "h8_same_contract_lt2024_upper_bound",
+    "h32_same_contract_lt2024_upper_bound",
+    "h8_within_dom_window_upper_bound",
+    "h32_within_dom_window_upper_bound",
+    "h32_fold_purged_plus4_upper_bound"
+  ],
+  "symbol_amendment_authority": {
+    "amended_to_d10_first_symbol": "CZCE.OI",
+    "confirmed_at_utc": "2026-12-17T17:31:34Z",
+    "confirmed_by": "ZPJ direct confirmation (Option 1)",
+    "incoming_clerical_symbol": "RB",
+    "pre_run_hold_zero_touch": true
+  },
+  "work_order": "01b",
+  "zero_y_and_outcome_redline": {
+    "four_state_class_rates_forbidden": true,
+    "future_ohlc_after_t_forbidden": true,
+    "legacy_strategy_scores_forbidden": true,
+    "maturity_upper_bound_source": "ISOLATED_SEGMENT_BAR_COUNT_AND_CLOSE_TS_INDEX_ONLY",
+    "position_pnl_and_lot_split_counts_forbidden": true,
+    "real_d8_reversal_rate_forbidden": true,
+    "terminal_r_h32_forbidden": true
+  }
+}
