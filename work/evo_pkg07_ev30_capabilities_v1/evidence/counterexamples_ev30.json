@@ -1,0 +1,248 @@
+{
+  "all_passed": true,
+  "by_id_passed": {
+    "CE_ADV_EV30_01_AND_RT_EV03_01_04_AND_LEGACY_BLOCKED": true,
+    "CE_L704_ARITH": true,
+    "CE_PARTIAL_FILL_CANCEL_AND_DOUBLE_STOP": true,
+    "G-NEW-02": true,
+    "T10": true,
+    "T11": true,
+    "T12": true,
+    "T13": true,
+    "T14": true,
+    "X05": true
+  },
+  "cases": [
+    {
+      "d1_2_ref": "§8.2 L585",
+      "expected": {
+        "case_a_rem": "0.35",
+        "case_b_rem": "0",
+        "case_c_profit_rem": "0.50"
+      },
+      "fingerprint_sha256": "e719145064463f27eb9d6f1b6738da9085be0244b9d827e3f4ab3310265ca092",
+      "id": "T10",
+      "observed": {
+        "case_a_rem": "0.35",
+        "case_b_rem": "0",
+        "case_c_cum_deployed": "0.50",
+        "case_c_profit_rem": "0.50"
+      },
+      "passed": true
+    },
+    {
+      "d1_2_ref": "§8.2 L586",
+      "fingerprint_sha256": "6e2e0c8f8a2da2263e67c97c3513ff340cf90d7e139fb92df31f5cadfcbc14ee",
+      "id": "T11",
+      "observed": {
+        "breakeven_net_pnl_cny": "20.8",
+        "conservation_exact_zero": true,
+        "initial_lots": 4,
+        "reopen_after_1r_status": "REJ_WAVE_BUDGET_EXHAUSTED",
+        "same_symbol_second_tf_status": "REJ_SAME_SYMBOL_CONCURRENT_OPEN",
+        "wave_spoof_status": "REJ_WAVE_KEY_SPOOFING_INVALID"
+      },
+      "passed": true
+    },
+    {
+      "d1_2_ref": "§8.2 L587",
+      "fingerprint_sha256": "c7c94c06be9a85a94053fbb2597036f1e60d66108230ef8c9552c1963772c150",
+      "id": "T12",
+      "observed": {
+        "case1_stop_then_reenter": {
+          "H_minus_F": "0.5",
+          "R_minus_F": "1.2",
+          "R_minus_H": "0.7",
+          "identity_exact": true
+        },
+        "case2_no_second_chance_rally": {
+          "H_minus_F": "-1.0",
+          "R_minus_F": "-1.0",
+          "R_minus_H": "0.0",
+          "identity_exact": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "d1_2_ref": "§8.2 L588",
+      "fingerprint_sha256": "237b22eb48a70d2b384bc4a780a511553ecea67100e82ecacc26ec718dd2b9e1",
+      "id": "T13",
+      "observed": {
+        "b1_missed_rally_pts": 4,
+        "b1_no_simultaneous_reenter": true,
+        "b2_chase_cost_pts": "1",
+        "b2_reenter_accepted": true,
+        "conservation_exact_zero": true,
+        "deployed_after_tactical_exit": "0.75",
+        "final_cum_deployed": "1.00",
+        "one_lot_trim_status": "RESTRICTED_1LOT",
+        "remaining_reserve_after_tactical_exit": "0.25",
+        "second_reenter_after_1r_status": "REJ_WAVE_BUDGET_EXHAUSTED",
+        "split_core_lots": 23,
+        "split_tactical_lots": 11
+      },
+      "passed": true
+    },
+    {
+      "d1_2_ref": "§8.2 L589",
+      "fingerprint_sha256": "da40a49f76a271dbdfc5df03dfca8e511fecd9582ccd89d422f3d11550c9bc63",
+      "id": "T14",
+      "observed": {
+        "counted_strictly_once": true,
+        "reverse_order": {
+          "accepted_uids": [
+            "T14_CAND_B"
+          ],
+          "account_delta_cny": "315.00",
+          "displaced_uids": [
+            "T14_CAND_A"
+          ],
+          "future_unseen": 1,
+          "unprot_before_batch": "4.00",
+          "winner_net_pnl_cny": "315.0"
+        },
+        "score_desc": {
+          "accepted_uids": [
+            "T14_CAND_A"
+          ],
+          "account_delta_cny": "1665.00",
+          "displaced_uids": [
+            "T14_CAND_B"
+          ],
+          "future_unseen": 1,
+          "unprot_before_batch": "4.00",
+          "winner_net_pnl_cny": "1665.0"
+        },
+        "substitution_equity_diff_cny": "1350.00"
+      },
+      "passed": true
+    },
+    {
+      "d1_2_ref": "§8.2 L598 & §9.3 L700",
+      "fingerprint_sha256": "c510f2da1f91e086af73bf564a0b59d24c889356c4be8329a6b6b280aeab1513",
+      "id": "G-NEW-02",
+      "observed": {
+        "conservation_exact_zero": true,
+        "endpoint_exit_mean": "1/2",
+        "endpoint_hold_mean": "1/2",
+        "expected_open_fee_cny": "15",
+        "fixed_half_linear_midpoint": "1/2",
+        "mixed_mean_exact": "7/12",
+        "split_total_open_fee_cny": "15",
+        "three_lot_remaining_weight": "2/3",
+        "three_lot_trim_lots": 1,
+        "two_lot_remaining_weight": "1/2",
+        "zero_double_fee": true
+      },
+      "passed": true
+    },
+    {
+      "d1_2_ref": "§8.2 L606",
+      "fingerprint_sha256": "da5c422bca69561f43c7cc210ac2a2833ed472508b4c9c2f02b917e65ce09066",
+      "id": "X05",
+      "observed": {
+        "active_stop_add_allocated_u": "0.50",
+        "active_stop_add_cum_deployed": "1.00",
+        "conservation_exact_zero": true,
+        "dual_leg_actual_gap_net_pnl_cny": "-4918.4",
+        "four_same_sector_accepted_count": 2,
+        "four_same_sector_rejected_count": 2,
+        "joint_gap_stress_cny": "5200",
+        "pending_stop_add_status": "REJ_STOP_MODIFY_NOT_YET_IN_FORCE",
+        "profit_reset_reopen_status": "REJ_WAVE_BUDGET_EXHAUSTED",
+        "unfilled_exit_sector_retry_status": "REJ_SECTOR_CONCURRENCY_CAP"
+      },
+      "passed": true
+    },
+    {
+      "d1_2_ref": "§9.3 L704",
+      "fingerprint_sha256": "eee8e0efef9ee142b9fd6d8cc40b068597f486732562b36f696edb2474f2ea61",
+      "id": "CE_L704_ARITH",
+      "observed": {
+        "full_cum_deployed": "1.0",
+        "full_lots": 9,
+        "full_reopen_status": "REJ_WAVE_BUDGET_EXHAUSTED",
+        "full_trim_half_lots": 4,
+        "scenario_a_stop_90": {
+          "conservation_passed": true,
+          "episode_net_cny": "2235.0",
+          "half_lots": 4,
+          "leg1_loss_cny": "420.0",
+          "leg2_net_cny": "2655.0",
+          "reentry_lots": 9,
+          "remaining_budget_cny": "500.00"
+        },
+        "scenario_b_gap_89": {
+          "conservation_passed": true,
+          "episode_net_cny": "2195.0",
+          "half_lots": 4,
+          "leg1_loss_cny": "460.0",
+          "leg2_net_cny": "2655.0",
+          "reentry_lots": 9,
+          "remaining_budget_cny": "500.00"
+        }
+      },
+      "passed": true
+    },
+    {
+      "d1_2_ref": "EV30 L429 & L436",
+      "fingerprint_sha256": "1f2eef5502b31abc6af6b07dc401682f9bd5fcd8d2c7b0647b8e0470aeda506d",
+      "id": "CE_PARTIAL_FILL_CANCEL_AND_DOUBLE_STOP",
+      "observed": {
+        "cancelled_unfilled_q": "0.25",
+        "committed_filled_u": "0.25",
+        "double_stop_third_entry_status": "REJ_WAVE_BUDGET_EXHAUSTED",
+        "duplicate_signal_status": "REJ_DUPLICATE_SIGNAL",
+        "partial_fill_lots": 2,
+        "rounding_slack_discarded_u": "0.01",
+        "wave_remaining_after_cancel": "0.75"
+      },
+      "passed": true
+    },
+    {
+      "d1_2_ref": "§3.3.5, EV30 L427-443, ADV-EV30-01, ADV-RT-EV03-01..04",
+      "fingerprint_sha256": "4cbbeaf01e7b9bab16ec91049dc8c39ca3fd6604a8d62ea4b55e2b5e557953ad",
+      "id": "CE_ADV_EV30_01_AND_RT_EV03_01_04_AND_LEGACY_BLOCKED",
+      "observed": {
+        "adv_ev30_01_jm_still_locked": true,
+        "adv_ev30_01_oi_freed": true,
+        "adv_rt_ev03_01_ev30_label": "sl_open_exact",
+        "adv_rt_ev03_01_legacy_label": "sl_gap_overshoot",
+        "adv_rt_ev03_02_defer_exit_px": "950.0",
+        "adv_rt_ev03_02_defer_exit_reason": "sl_gap_after_limit_lock_defer",
+        "adv_rt_ev03_02_deferred_bars": 2,
+        "adv_rt_ev03_03_night_sday_ids": [
+          0,
+          1,
+          2
+        ],
+        "adv_rt_ev03_04_5m_legacy_count": 3,
+        "adv_rt_ev03_04_5m_strict_count": 2,
+        "adv_rt_ev03_04_mtm_cash_min_status": "REJ_INSUFFICIENT_CASH_MARGIN",
+        "legacy_blocked_statuses": {
+          "ADD_PROTECTED": "BLOCKED_LEGACY_RESTRICTION_ADD_PROTECTED",
+          "INITIAL_SIZE": "BLOCKED_LEGACY_RESTRICTION_INITIAL_SIZE",
+          "PARTIAL": "BLOCKED_LEGACY_RESTRICTION_PARTIAL_TRIM",
+          "PRIORITY": "BLOCKED_LEGACY_RESTRICTION_PRIORITY",
+          "REOPEN_SAME_WAVE": "BLOCKED_LEGACY_RESTRICTION_REOPEN_SAME_WAVE",
+          "SPLIT_SLEEVE": "BLOCKED_LEGACY_RESTRICTION_SPLIT_SLEEVE"
+        }
+      },
+      "passed": true
+    }
+  ],
+  "mandatory_d1_2_ids": [
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "G-NEW-02",
+    "X05"
+  ],
+  "passed_cases": 10,
+  "schema_version": "EV30_COUNTEREXAMPLES_V1",
+  "suite_fingerprint_sha256": "19c3f566572858b2030f348d73eedb47c486050061090dd4b5e69ee8320f150d",
+  "total_cases": 10
+}

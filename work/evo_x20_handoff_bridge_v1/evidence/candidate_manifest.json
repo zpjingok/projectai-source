@@ -1,0 +1,190 @@
+{
+  "blocked_domains_and_promotions": [
+    {
+      "item_id": "ROUTE_D_PRODUCTION_PROMOTION",
+      "status": "BLOCKED_DIAGNOSTIC_CONTROL_ONLY_NO_PROMOTION"
+    },
+    {
+      "item_id": "PURE_U_DISCOVERY_PROMOTION_TO_ACTION_LAYER",
+      "status": "BLOCKED_ZERO_QUALIFIED_PURE_U_SOURCES_NONE_QUALIFIED_KNOWLEDGE_ONLY"
+    },
+    {
+      "item_id": "OOT_2025_VAULT_2026_A24_T5_MT4_H20",
+      "status": "BLOCKED_HARD_CUTOFF_LT_1704067200_AND_D10_WHITELIST"
+    },
+    {
+      "item_id": "EV20_EV32_EV22_RISK_GATED_ACTIONS",
+      "status": "BLOCKED_STOPPED_BY_UPSTREAM_EV16_G2_FAIL"
+    },
+    {
+      "item_id": "V41_V43_V44_P50_LIVE_MONITOR_CUTOVER",
+      "status": "BLOCKED_X20_READONLY_BRIDGE_ONLY_NEXT_NONE"
+    }
+  ],
+  "bridge_version": "x20_readonly_handoff_bridge_v1.0.0",
+  "d85_compat_table_sha": "54f7b95f50286a3249349f1b3f0c1b86d8fc5e2aec26773675dcff18e39357f3",
+  "discovery_union_D_sha": "38eb78d32fdb4756b9871851a0568818c9aa7ab8c25f97559ff1504c419eb598",
+  "downstream_4d_ev21_handoff_contract": {
+    "automatic_unlock_granted": false,
+    "downstream_4d_ev21_ceiling": "DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN",
+    "downstream_target_container": "CP-4 / Container 4D / Package 06 (EV21 Fixed-Entry Exit G4)",
+    "legal_basis": "LC5-EVO-D1.2 §6 L368 (unqualified G3 frozen baseline may legally enter one-way action diagnostics only; zero trading promotion)",
+    "next_authority": "NEXT_NONE (awaiting RedTeam & coordinator dispatch)",
+    "one_way_readonly_handoff_permitted": true,
+    "upstream_writeback_forbidden": true
+  },
+  "enabled_domains": [
+    "D10_60M_LT_1704067200_READONLY_ACTION_DIAGNOSTICS"
+  ],
+  "episodes_manifest_sha": "f1ff6104a80f6e19eb1273634b03a8ee5e165704a156ca4311856456556e61df",
+  "ev30_capability_path": "work/evo_pkg07_ev30_capabilities_v1/evidence/capability_matrix.json",
+  "ev30_capability_sha": "31c7788cf6bf6899d8f76cf9eb70253e077b29109c27bd475530a05e61a57bd7",
+  "fill_bridge_g0_path": "work/evo_ev03_fill_bridge_v1/evidence/FILL_BRIDGE_G0.json",
+  "fill_bridge_g0_sha": "46b51ca49d0d79b9209d38f0827232f1e327f962c9274602d952433f1ce145c2",
+  "g3_track_b_scores_sha": "4b444d56e9c83b84d77b6ef5670b7f00fab57b02cfe18c39e4a10b7f6ebaf6ae",
+  "generated_at_utc": "2026-12-18T15:35:10Z",
+  "historical_incident_footnote": {
+    "incident_id": "INC-E01-S2-01",
+    "symbol": "DCE.p",
+    "x20_new_post_2023_exposure": 0
+  },
+  "p0_blind_precheck_sha": "e1de07ce6b8f20f4727a50e65455c1edd280d81756cdcf6942ec766e5f9ae2b1",
+  "p1_calibration_x20_sha": "aa77b5e2ab4c5bb7cd9976c6dd85a6ea097c13538e3f2fdc5f7f051266f777ee",
+  "per_item_gate_checks": [
+    {
+      "detail": "0/8 Holm rejected (FWER<=0.05)",
+      "gate_id": "GATE_01_CROSS_ROUTE_UNION_D_0_OF_8",
+      "passed": true
+    },
+    {
+      "detail": "0 forced G3 on failed U models",
+      "gate_id": "GATE_02_TRACK_A_NONE_QUALIFIED_KNOWLEDGE_ONLY",
+      "passed": true
+    },
+    {
+      "detail": "SHA=46b51ca49d0d",
+      "gate_id": "GATE_03_EV03_FILL_BRIDGE_G0_BOUND",
+      "passed": true
+    },
+    {
+      "detail": "SHA=31c7788cf6bf",
+      "gate_id": "GATE_04_EV30_CAPABILITY_MATRIX_BOUND",
+      "passed": true
+    },
+    {
+      "detail": "582 purged outer (min yr 130 >= 100 >= 30)",
+      "gate_id": "GATE_05_OUTER_CAPACITY_G4_AND_G3_MET",
+      "passed": true
+    },
+    {
+      "detail": "P1=CALIBRATION_FAIL -> 0 outer G3 unblinding",
+      "gate_id": "GATE_06_P1_NO_UNBLIND_LOCK_ENFORCED",
+      "passed": true
+    },
+    {
+      "detail": "DIAGNOSTIC_CONTROL_ONLY_NO_PROMOTION",
+      "gate_id": "GATE_07_PROMOTION_ELIGIBILITY_LOCKED",
+      "passed": true
+    },
+    {
+      "detail": "1088 rows, gitignored, not in zip",
+      "gate_id": "GATE_08_HANDOFF_PARQUET_SHA_SEALED_LOCAL_ONLY",
+      "passed": true
+    }
+  ],
+  "protocol_id": "LC5-EVO-D1.2-CP4-4C-X20-HANDOFF-BRIDGE-V1",
+  "schema_version": "X20_CANDIDATE_MANIFEST_V1",
+  "track_a_pure_u_discovery": {
+    "PURE_U_DISCOVERY_TO_X20": "NONE_QUALIFIED_KNOWLEDGE_ONLY",
+    "cross_route_union_D_rejected": 0,
+    "cross_route_union_D_size": 8,
+    "forced_g3_on_failed_u_models": false,
+    "m_U_slots_passed": 0,
+    "promotion_eligibility": "BLOCKED_ZERO_QUALIFIED_PURE_U_SOURCES"
+  },
+  "track_b_frozen_baseline_control": {
+    "all_filled_episodes_retained": true,
+    "candidate_id": "X20_TRACK_B_A2_SB1_MAINTF_60M_FROZEN_V1",
+    "entry_rule": "EV03 verified next-legal-open fill (60m A2_SB1_MainTF, D10 < 1704067200, 32-bar causal cooldown)",
+    "episode_counts": {
+      "outer_min_year_purged": 130,
+      "outer_purged_2020_2023": 582,
+      "total_cooled_2016_2023": 1088,
+      "train_purged_2016_2019": 491
+    },
+    "g3_disposition": "P1_CALIBRATION_FAIL_NO_UNBLIND",
+    "g3_p1_verdict": "CALIBRATION_FAIL",
+    "g3_p2_unblinded": false,
+    "initial_exit_contract": "EV03_E1_TP2R_BE1R_NEXTBAR_TIME48_ROLLOVER",
+    "outer_capacity_check_passed": true,
+    "promotion_eligibility": "DIAGNOSTIC_CONTROL_ONLY_NO_PROMOTION",
+    "risk_and_stop_rule": "EV03 initial_stop_px = entry_open_px - side * quantize(1.5 * ATR14(t0), tick, min_ticks=2)",
+    "route_d_production_promotion_claimed": false,
+    "source_strategy": "A2_SB1_MainTF",
+    "timeframe": "60m",
+    "tuned_free_parameters": 0
+  },
+  "work_order": "LC5-EVO-D1.2 / D-88 CP-4 / Container 4C / X20 (Dual-Track Read-Only Handoff Bridge · G3)",
+  "x20_frozen_episodes_parquet": {
+    "columns": [
+      "episode_id",
+      "opportunity_id",
+      "symbol",
+      "contract_id",
+      "t0_close_ts",
+      "side",
+      "A0",
+      "entry_open_px",
+      "initial_stop_px",
+      "E1_exit_contract",
+      "year",
+      "fold",
+      "block_32_uid",
+      "sync_30d_block_id",
+      "symbol_30d_block_key",
+      "trade_id",
+      "bar_idx_strict",
+      "segment_key",
+      "close_px",
+      "atr14_t0",
+      "stop_dist_px",
+      "tp_px",
+      "be_trigger_px",
+      "be_sl_px",
+      "lots",
+      "entry_ts",
+      "exit_ts",
+      "exit_px_raw",
+      "exit_reason",
+      "fee_mode",
+      "dual_touch_ambig",
+      "gap_overshoot_ticks",
+      "acct_gross_pnl_cny",
+      "acct_fee_cny",
+      "acct_slip_cny",
+      "acct_net_pnl_cny",
+      "hold_sec",
+      "is_immediate_stop_t09",
+      "is_losing_trade",
+      "is_long_hold",
+      "h32_complete_window",
+      "h32_fold_purged_plus4",
+      "cost_2t_ev03_px",
+      "cost_2t_over_atr60",
+      "r_h32_world_close",
+      "r_h32_next_open_gross",
+      "r_h32_next_open_net_2t",
+      "d85_net_advance_atr14_2t",
+      "d85_forensic_class_strict",
+      "d85_is_l1_l2_strict",
+      "d85_l1_l2_eval_valid",
+      "d85_natural_wave_id"
+    ],
+    "excluded_from_review_zip": true,
+    "gitignored": true,
+    "num_rows": 1088,
+    "rel_path": "work/evo_x20_handoff_bridge_v1/d_only_local/x20_frozen_episodes.parquet",
+    "sha256": "0c8cc0ca4b0e0f5f11117d623f4a6edb9d977ab0c2bddf97ec8f7e9306d5ddb4",
+    "size_bytes": 234715
+  }
+}

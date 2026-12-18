@@ -1,0 +1,493 @@
+{
+  "audit_summary": {
+    "counts": {
+      "denied_attempts_blocked": 0,
+      "e01_readonly_metadata": 44,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "repo_other_allowed": 0,
+      "sandbox_exclusive": 0,
+      "sentinel_blocked_count": 0,
+      "static_audit_readonly": 0,
+      "subprocess_allowed": 0,
+      "system_runtime": 0,
+      "tmpdir_runtime": 0,
+      "unauthorized_production_opens": 0,
+      "venv_runtime": 0,
+      "whitelisted_d10_parquet": 0
+    },
+    "is_subprocess": false,
+    "locked_domain_open_count": 0,
+    "network_allowed_count": 0,
+    "proc_tag": "build_discovery_union",
+    "repo_other_allowed": 0,
+    "total_logged_events": 44,
+    "unauthorized_production_opens": 0
+  },
+  "cross_route_rejected_count": 0,
+  "generated_at_utc": "2026-12-18T15:31:20Z",
+  "historical_partial_snapshots": {
+    "note": "ADV-RT-EV16-02: superseded CP-3 / 4A upstream family manifest snapshots preserved read-only for audit; NOT authoritative for cross-route union D.",
+    "upstream_pkg05_family_manifest_sha256": "61f890bdfb91c039a1f3dd18de2fb29fb4b1d1dbc7e143ff31bf33cd14df3ca6",
+    "upstream_pkg05_historical_partial_snapshots": {
+      "note": "ADV-RT-EV16-02: superseded CP-3 snapshots kept read-only for audit; NOT authoritative for CP-4.",
+      "snapshots": {
+        "holm_master_table_cp3": {
+          "alpha": 0.05,
+          "m": 6,
+          "slots": {
+            "EV10": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.0125,
+              "p": 1.0,
+              "rank": 3
+            },
+            "EV11": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.01,
+              "p": 0.6890155492225388,
+              "rank": 2
+            },
+            "EV13": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.016666666666666666,
+              "p": 1.0,
+              "rank": 4
+            },
+            "EV14": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.025,
+              "p": 1.0,
+              "rank": 5
+            },
+            "EV16": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.008333333333333333,
+              "p": 0.44587770611469424,
+              "rank": 1
+            },
+            "SEC10_3": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.05,
+              "p": 1.0,
+              "rank": 6
+            }
+          }
+        },
+        "holm_partial_table": {
+          "EV10": "PENDING",
+          "EV11": "PENDING",
+          "EV13": 1.0,
+          "EV14": 1.0,
+          "EV16": "PENDING_3C(p=1 placeholder)",
+          "SEC10_3": "PENDING_OR_DEFERRED_BUDGET(p=1)"
+        },
+        "holm_partial_table_final": {
+          "alpha": 0.05,
+          "m": 6,
+          "slots": {
+            "EV10": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.01,
+              "p": 1.0,
+              "rank": 2
+            },
+            "EV11": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.008333333333333333,
+              "p": 0.6890155492225388,
+              "rank": 1
+            },
+            "EV13": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.0125,
+              "p": 1.0,
+              "rank": 3
+            },
+            "EV14": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.016666666666666666,
+              "p": 1.0,
+              "rank": 4
+            },
+            "EV16": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.025,
+              "p": 1.0,
+              "rank": 5
+            },
+            "SEC10_3": {
+              "bonf_threshold": 0.008333333333333333,
+              "holm_reject": false,
+              "holm_threshold": 0.05,
+              "p": 1.0,
+              "rank": 6
+            }
+          }
+        }
+      }
+    },
+    "upstream_pkg05_holm_cp4_m6": {
+      "alpha": 0.05,
+      "m": 6,
+      "slots": {
+        "EV10": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.016666666666666666,
+          "p": 1.0,
+          "rank": 4
+        },
+        "EV11": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.0125,
+          "p": 0.6890155492225388,
+          "rank": 3
+        },
+        "EV13": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.025,
+          "p": 1.0,
+          "rank": 5
+        },
+        "EV14": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.008333333333333333,
+          "p": 0.06809659517024148,
+          "rank": 1
+        },
+        "EV16": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.01,
+          "p": 0.44587770611469424,
+          "rank": 2
+        },
+        "SEC10_3": {
+          "bonf_threshold": 0.008333333333333333,
+          "holm_reject": false,
+          "holm_threshold": 0.05,
+          "p": 1.0,
+          "rank": 6
+        }
+      }
+    }
+  },
+  "holm_pure_u_m6_final": {
+    "alpha": 0.05,
+    "bonf_first_slot_threshold": 0.008333333333333333,
+    "m": 6,
+    "n_rejected": 0,
+    "slots": {
+      "EV10": {
+        "bonf_threshold": 0.008333333333333333,
+        "holm_reject": false,
+        "holm_threshold": 0.016666666666666666,
+        "p": 1.0,
+        "rank": 4
+      },
+      "EV11": {
+        "bonf_threshold": 0.008333333333333333,
+        "holm_reject": false,
+        "holm_threshold": 0.0125,
+        "p": 0.6890155492225388,
+        "rank": 3
+      },
+      "EV13": {
+        "bonf_threshold": 0.008333333333333333,
+        "holm_reject": false,
+        "holm_threshold": 0.025,
+        "p": 1.0,
+        "rank": 5
+      },
+      "EV14": {
+        "bonf_threshold": 0.008333333333333333,
+        "holm_reject": false,
+        "holm_threshold": 0.008333333333333333,
+        "p": 0.06809659517024148,
+        "rank": 1
+      },
+      "EV16": {
+        "bonf_threshold": 0.008333333333333333,
+        "holm_reject": false,
+        "holm_threshold": 0.01,
+        "p": 0.44587770611469424,
+        "rank": 2
+      },
+      "SEC10_3": {
+        "bonf_threshold": 0.008333333333333333,
+        "holm_reject": false,
+        "holm_threshold": 0.05,
+        "p": 1.0,
+        "rank": 6
+      }
+    }
+  },
+  "holm_union_D_final": {
+    "alpha": 0.05,
+    "bonf_first_slot_threshold": 0.00625,
+    "m": 8,
+    "n_rejected": 0,
+    "slots": {
+      "E02": {
+        "bonf_threshold": 0.00625,
+        "holm_reject": false,
+        "holm_threshold": 0.0125,
+        "p": 1.0,
+        "rank": 5
+      },
+      "E03": {
+        "bonf_threshold": 0.00625,
+        "holm_reject": false,
+        "holm_threshold": 0.01,
+        "p": 0.869807,
+        "rank": 4
+      },
+      "EV10": {
+        "bonf_threshold": 0.00625,
+        "holm_reject": false,
+        "holm_threshold": 0.016666666666666666,
+        "p": 1.0,
+        "rank": 6
+      },
+      "EV11": {
+        "bonf_threshold": 0.00625,
+        "holm_reject": false,
+        "holm_threshold": 0.008333333333333333,
+        "p": 0.6890155492225388,
+        "rank": 3
+      },
+      "EV13": {
+        "bonf_threshold": 0.00625,
+        "holm_reject": false,
+        "holm_threshold": 0.025,
+        "p": 1.0,
+        "rank": 7
+      },
+      "EV14": {
+        "bonf_threshold": 0.00625,
+        "holm_reject": false,
+        "holm_threshold": 0.00625,
+        "p": 0.06809659517024148,
+        "rank": 1
+      },
+      "EV16": {
+        "bonf_threshold": 0.00625,
+        "holm_reject": false,
+        "holm_threshold": 0.0071428571428571435,
+        "p": 0.44587770611469424,
+        "rank": 2
+      },
+      "SEC10_3": {
+        "bonf_threshold": 0.00625,
+        "holm_reject": false,
+        "holm_threshold": 0.05,
+        "p": 1.0,
+        "rank": 8
+      }
+    }
+  },
+  "non_voting_sources_count": 2,
+  "protocol_id": "LC5-EVO-D1.2-CP4-4C-X20-HANDOFF-BRIDGE-V1",
+  "pure_u_qualified_sources_count": 0,
+  "rule_reference": "LC5-EVO-D1.2 §8.1 L537-540 & §2.3 L133",
+  "schema_version": "X20_DISCOVERY_UNION_D_V1",
+  "sources": [
+    {
+      "checkpoint": "Pre-CP1 (Accepted @ 04f6061d)",
+      "gate": "G1",
+      "p_value_for_union_D": 1.0,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "HOLD_UNDERPOWERED_AT_1DELTA_294W (raw p_one_sided=0.686616; D1.2 §8.1 L539 assigns p=1.0 for HOLD/underpowered slots)",
+      "route": "Legacy_R2_Denominator",
+      "source_artifact_path": "work/e02_atr60_denom_v1/results_step3.json",
+      "source_artifact_sha256": "7a77d7187d6af50e9fcc46d28dfe3584ed9d13c9fd9f05acb0424a1b246261f7",
+      "source_artifact_size_bytes": 5814,
+      "source_id": "E02",
+      "status": "HOLD_UNDERPOWERED",
+      "voting": true,
+      "voting_slots": 1
+    },
+    {
+      "checkpoint": "Pre-CP1 (Accepted @ 271e8a54)",
+      "gate": "G1",
+      "p_value_for_union_D": 0.869807,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "STOP_CONFIG_EARLY_BREAK_OR_ENDPOINT_WORSENED (p_one_sided=0.869807 retained per D1.2 §8.1 L539)",
+      "route": "Legacy_R2_World_FirstPassage",
+      "source_artifact_path": "work/e03_world_first_passage_v1/primary_world_close_and_ambiguity_step3.json",
+      "source_artifact_sha256": "8714b56f276b0b36b5f74dbd38b6817ad64d3b4ece5e23f1b3f308857ddb356b",
+      "source_artifact_size_bytes": 102984,
+      "source_id": "E03",
+      "status": "STOP_CONFIG",
+      "voting": true,
+      "voting_slots": 1
+    },
+    {
+      "checkpoint": "CP-3 / 3A",
+      "gate": "ANCHOR_ONLY",
+      "p_value_for_union_D": null,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "Non-voting D10 60m mother baseline anchor (0 voting slots; delta_auc U1-V1 = -0.000260)",
+      "route": "Pure_U_Mother_Anchor",
+      "source_artifact_path": "work/evo_u20_mother_baseline_v1/evidence/p2_u20_scores.json",
+      "source_artifact_sha256": "5a3d51892765a9a924855b8d2a27002d5a0205e26e3c621da0f4f0091444698e",
+      "source_artifact_size_bytes": 54463,
+      "source_id": "U20",
+      "status": "MOTHER_ANCHOR",
+      "voting": false,
+      "voting_slots": 0
+    },
+    {
+      "checkpoint": "CP-3 / 3B (Pkg 03)",
+      "gate": "G1",
+      "p_value_for_union_D": 1.0,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "P1 CALIBRATION_FAIL (1,552/2,000 < 1,636); 0 outer unblinding; p=1.0 placeholder preserved",
+      "route": "Pure_U_Evolution",
+      "source_artifact_path": "work/evo_pkg03_ev10_11_12_v1/evidence/p1_calibration_ev10.json",
+      "source_artifact_sha256": "9a62bf6e8a1ba848ed789529bb65c6171df9f41ab653f7668d681c2f13ea1765",
+      "source_artifact_size_bytes": 15954,
+      "source_id": "EV10",
+      "status": "P1_CALIBRATION_FAIL_NO_UNBLIND",
+      "voting": true,
+      "voting_slots": 1
+    },
+    {
+      "checkpoint": "CP-3 / 3B (Pkg 03)",
+      "gate": "G2",
+      "p_value_for_union_D": 0.6890155492225388,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "4-state G2 slot fail; exact observed p retained",
+      "route": "Pure_U_Evolution",
+      "source_artifact_path": "work/evo_pkg03_ev10_11_12_v1/evidence/p2_ev11_scores.json",
+      "source_artifact_sha256": "f8929cfce5e4597cde1b1dc7c834a1b6875236d4b99ad5ed384f7481d7ab8ddc",
+      "source_artifact_size_bytes": 48226,
+      "source_id": "EV11",
+      "status": "G2_SLOT_FAIL",
+      "voting": true,
+      "voting_slots": 1
+    },
+    {
+      "checkpoint": "CP-3 / 3B (Pkg 03)",
+      "gate": "KNOWLEDGE_ONLY",
+      "p_value_for_union_D": null,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "Unsupervised k-medoids nameless family discovery; strictly non-voting (0 slots)",
+      "route": "Pure_U_Evolution",
+      "source_artifact_path": "work/evo_pkg03_ev10_11_12_v1/evidence/ev12_knowledge.json",
+      "source_artifact_sha256": "6e1131d10d00151d0e36cdacdffa7f48ddaa417b23fe4497b5f2b8bf5da3877b",
+      "source_artifact_size_bytes": 148614,
+      "source_id": "EV12",
+      "status": "KNOWLEDGE_ONLY",
+      "voting": false,
+      "voting_slots": 0
+    },
+    {
+      "checkpoint": "CP-3 / 3C (Pkg 04)",
+      "gate": "G2",
+      "p_value_for_union_D": 0.44587770611469424,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "D8 >= 1.5 shock risk G2 slot fail; stops EV20/EV32/EV22 via D1.2 §2.3",
+      "route": "Pure_U_Evolution",
+      "source_artifact_path": "work/evo_pkg04_ev16_shock_v1/evidence/p2_ev16_scores.json",
+      "source_artifact_sha256": "96a6d812c04cc753fb96d8c63e8dd0b8f979f39f5eb09b643a61df186586b525",
+      "source_artifact_size_bytes": 40268,
+      "source_id": "EV16",
+      "status": "G2_SLOT_FAIL",
+      "voting": true,
+      "voting_slots": 1
+    },
+    {
+      "checkpoint": "CP-3 / 3B (Pkg 03)",
+      "gate": "G1",
+      "p_value_for_union_D": 1.0,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "Deferred due to Pkg 03 budget guard; p=1.0 placeholder retained (never shrinks m_U)",
+      "route": "Pure_U_Evolution",
+      "source_artifact_path": "work/evo_pkg03_ev10_11_12_v1/evidence/sec10_3_decision.json",
+      "source_artifact_sha256": "8e909efe7ff37ac96d10c9d03cbe243af46ae9eda3d789f07c3d843e2b4ca4e3",
+      "source_artifact_size_bytes": 786,
+      "source_id": "SEC10_3",
+      "status": "DEFERRED_BUDGET",
+      "voting": true,
+      "voting_slots": 1
+    },
+    {
+      "checkpoint": "CP-4 / 4A (Pkg 05)",
+      "gate": "G2",
+      "p_value_for_union_D": 0.06809659517024148,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "240m/60m H8 G2 slot fail; smallest p in union D (0.068097 > 0.05/8 = 0.00625)",
+      "route": "Pure_U_Evolution",
+      "source_artifact_path": "work/evo_pkg05_ev14_ev13_v1/evidence/p2_ev14_scores.json",
+      "source_artifact_sha256": "448740332e3784c709e4b002f8b8f171814556387124b4980f601f8525d830dd",
+      "source_artifact_size_bytes": 76387,
+      "source_id": "EV14",
+      "status": "G2_SLOT_FAIL",
+      "voting": true,
+      "voting_slots": 1
+    },
+    {
+      "checkpoint": "CP-4 / 4A (Pkg 05)",
+      "gate": "G2",
+      "p_value_for_union_D": 1.0,
+      "promoted_to_x20": false,
+      "raw_observed_p_note": "Conditionally deferred (0 upstream U positives); p=1.0 placeholder retained",
+      "route": "Pure_U_Evolution",
+      "source_artifact_path": "work/evo_pkg05_ev14_ev13_v1/evidence/ev13_conditional_decision.json",
+      "source_artifact_sha256": "28cd0d1a80b088073bb6a99372f68f6f82096d0c76ecd4f44fb768ede74a89ae",
+      "source_artifact_size_bytes": 998,
+      "source_id": "EV13",
+      "status": "DEFERRED_NO_UPSTREAM_U_POSITIVE",
+      "voting": true,
+      "voting_slots": 1
+    }
+  ],
+  "total_enumerated_sources": 10,
+  "track_a_disposition": {
+    "PURE_U_DISCOVERY_TO_X20": "NONE_QUALIFIED_KNOWLEDGE_ONLY",
+    "blocked_failed_u_models_from_x20_g3": [
+      {
+        "item_id": "U_SLOT_01_EV10",
+        "status": "BLOCKED_P1_CALIBRATION_FAIL_NO_UNBLIND"
+      },
+      {
+        "item_id": "U_SLOT_02_EV11",
+        "status": "BLOCKED_G2_SLOT_FAIL_NO_X20_PROMOTION"
+      },
+      {
+        "item_id": "U_SLOT_03_EV14",
+        "status": "BLOCKED_G2_SLOT_FAIL_NO_X20_PROMOTION"
+      },
+      {
+        "item_id": "U_SLOT_04_EV16",
+        "status": "BLOCKED_G2_SLOT_FAIL_STOPS_EV20_EV32_EV22"
+      },
+      {
+        "item_id": "U_SLOT_05_EV13",
+        "status": "BLOCKED_DEFERRED_NO_UPSTREAM_U_POSITIVE"
+      },
+      {
+        "item_id": "U_SLOT_06_SEC10_3",
+        "status": "BLOCKED_DEFERRED_BUDGET"
+      }
+    ],
+    "forced_g3_evaluation_on_failed_u_models": false
+  },
+  "voting_union_D_size": 8
+}

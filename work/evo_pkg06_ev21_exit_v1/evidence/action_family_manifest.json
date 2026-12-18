@@ -1,0 +1,289 @@
+{
+  "alpha_family": 0.05,
+  "blocked_action_slots_summary": [
+    {
+      "card": "EV20",
+      "item_id": "ACT_01_EV20",
+      "reason": "Upstream EV16 failed G2 risk gate (p=0.445878)",
+      "status": "BLOCKED_STOPPED_BY_EV16_RISK_GATE"
+    },
+    {
+      "card": "EV32",
+      "item_id": "ACT_03_EV32",
+      "reason": "Upstream EV16 failed G2 risk gate",
+      "status": "BLOCKED_STOPPED_BY_EV16_RISK_GATE"
+    },
+    {
+      "card": "EV22",
+      "item_id": "ACT_04_EV22",
+      "reason": "Upstream EV16 failed G2 risk gate & A33 parent unsigned",
+      "status": "BLOCKED_STOPPED_BY_EV16_RISK_GATE"
+    },
+    {
+      "card": "EV31",
+      "item_id": "ACT_05_EV31",
+      "reason": "Phase-2 package 09 (A33 reopen sizing)",
+      "status": "BLOCKED_RESERVED_PHASE2"
+    },
+    {
+      "card": "EV33",
+      "item_id": "ACT_06_EV33",
+      "reason": "Phase-2 package 10 (protected add-on)",
+      "status": "BLOCKED_RESERVED_PHASE2"
+    },
+    {
+      "card": "EV35",
+      "item_id": "ACT_07_EV35",
+      "reason": "Phase-2 package 11 (split sleeve core+tactical)",
+      "status": "BLOCKED_RESERVED_PHASE2"
+    },
+    {
+      "card": "EV36",
+      "item_id": "ACT_08_EV36",
+      "reason": "Phase-2 package 12 (cross-strategy collision priority)",
+      "status": "BLOCKED_RESERVED_PHASE2"
+    },
+    {
+      "card": "SEC10_6_1",
+      "item_id": "ACT_09_SEC10_6_1",
+      "reason": "D1.2 §8.3 L630: requires 15m cross-tf mapping & execution permit",
+      "status": "BLOCKED_OR_DEFERRED_PREREQ"
+    },
+    {
+      "card": "SEC10_6_2",
+      "item_id": "ACT_10_SEC10_6_2",
+      "reason": "D1.2 §8.3 L630: requires §10.5 conflict I prereq",
+      "status": "BLOCKED_OR_DEFERRED_PREREQ"
+    },
+    {
+      "card": "SEC10_6_3",
+      "item_id": "ACT_11_SEC10_6_3",
+      "reason": "D1.2 §8.3 L632 & §10.6 ③: deferred behind primary EV21 & unsigned W22/W23 local MA prereq",
+      "status": "BLOCKED_OR_DEFERRED_PREREQ"
+    },
+    {
+      "card": "SEC10_6_4",
+      "item_id": "ACT_12_SEC10_6_4",
+      "reason": "D1.2 §8.3 L632 & §10.6 ④: deferred behind §10.6 ③ & unsigned §10.5 background conflict I prereq",
+      "status": "BLOCKED_OR_DEFERRED_PREREQ"
+    }
+  ],
+  "bonf_first_slot_threshold": 0.004166666666666667,
+  "ceiling_lock": "DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN",
+  "finalized_at_utc": "2026-12-18T16:02:58Z",
+  "frozen_at_utc": "2026-12-18T15:53:48Z",
+  "frozen_before_p2_unblinding": true,
+  "historical_partial_snapshots": {
+    "note": "ADV-RT-EV16-02: Pre-registration state segregated under historical_partial_snapshots.",
+    "pre_registration_ev21_status": "PRIMARY_ACTIVE_SLOT",
+    "pre_registration_m_action": 12,
+    "pre_registration_snapshot_utc": "2026-12-18T15:53:48Z"
+  },
+  "holm_action_family": {
+    "alpha": 0.05,
+    "bonf_first_slot_threshold": 0.004166666666666667,
+    "m": 12,
+    "n_rejected": 0,
+    "slots": {
+      "EV20": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.004166666666666667,
+        "p": 1.0,
+        "rank": 1
+      },
+      "EV21": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.004545454545454546,
+        "p": 1.0,
+        "rank": 2
+      },
+      "EV22": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.005,
+        "p": 1.0,
+        "rank": 3
+      },
+      "EV31": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.005555555555555556,
+        "p": 1.0,
+        "rank": 4
+      },
+      "EV32": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.00625,
+        "p": 1.0,
+        "rank": 5
+      },
+      "EV33": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.0071428571428571435,
+        "p": 1.0,
+        "rank": 6
+      },
+      "EV35": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.008333333333333333,
+        "p": 1.0,
+        "rank": 7
+      },
+      "EV36": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.01,
+        "p": 1.0,
+        "rank": 8
+      },
+      "SEC10_6_1": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.0125,
+        "p": 1.0,
+        "rank": 9
+      },
+      "SEC10_6_2": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.016666666666666666,
+        "p": 1.0,
+        "rank": 10
+      },
+      "SEC10_6_3": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.025,
+        "p": 1.0,
+        "rank": 11
+      },
+      "SEC10_6_4": {
+        "bonf_threshold": 0.004166666666666667,
+        "holm_reject": false,
+        "holm_threshold": 0.05,
+        "p": 1.0,
+        "rank": 12
+      }
+    }
+  },
+  "m_action": 12,
+  "protocol_id": "LC5-EVO-D1.2-CP4-4D-PKG06-EV21-EXIT-V1",
+  "route_d_production_promotion_claimed": false,
+  "schema_version": "EV21_ACTION_FAMILY_MANIFEST_V1",
+  "slots": [
+    {
+      "active_in_container_4d": false,
+      "card": "EV20",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "Upstream EV16 failed G2 risk gate (p=0.445878)",
+      "slot_id": "ACT_01_EV20",
+      "status": "STOPPED_BY_EV16_RISK_GATE"
+    },
+    {
+      "active_in_container_4d": true,
+      "card": "EV21",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "Primary Container 4D fixed-entry adaptive exit vs hold slot",
+      "slot_id": "ACT_02_EV21",
+      "status": "STOPPED_AT_P1_CALIBRATION_FAIL_NO_UNBLIND"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "EV32",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "Upstream EV16 failed G2 risk gate",
+      "slot_id": "ACT_03_EV32",
+      "status": "STOPPED_BY_EV16_RISK_GATE"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "EV22",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "Upstream EV16 failed G2 risk gate & A33 parent unsigned",
+      "slot_id": "ACT_04_EV22",
+      "status": "STOPPED_BY_EV16_RISK_GATE"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "EV31",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "Phase-2 package 09 (A33 reopen sizing)",
+      "slot_id": "ACT_05_EV31",
+      "status": "RESERVED_PHASE2"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "EV33",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "Phase-2 package 10 (protected add-on)",
+      "slot_id": "ACT_06_EV33",
+      "status": "RESERVED_PHASE2"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "EV35",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "Phase-2 package 11 (split sleeve core+tactical)",
+      "slot_id": "ACT_07_EV35",
+      "status": "RESERVED_PHASE2"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "EV36",
+      "gate": "G4_G6",
+      "p_value": 1.0,
+      "reason": "Phase-2 package 12 (cross-strategy collision priority)",
+      "slot_id": "ACT_08_EV36",
+      "status": "RESERVED_PHASE2"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "SEC10_6_1",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "D1.2 §8.3 L630: requires 15m cross-tf mapping & execution permit",
+      "slot_id": "ACT_09_SEC10_6_1",
+      "status": "BLOCKED_OR_DEFERRED_PREREQ"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "SEC10_6_2",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "D1.2 §8.3 L630: requires §10.5 conflict I prereq",
+      "slot_id": "ACT_10_SEC10_6_2",
+      "status": "BLOCKED_OR_DEFERRED_PREREQ"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "SEC10_6_3",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "D1.2 §8.3 L632 & §10.6 ③: deferred behind primary EV21 & unsigned W22/W23 local MA prereq",
+      "slot_id": "ACT_11_SEC10_6_3",
+      "status": "BLOCKED_OR_DEFERRED_PREREQ"
+    },
+    {
+      "active_in_container_4d": false,
+      "card": "SEC10_6_4",
+      "gate": "G4",
+      "p_value": 1.0,
+      "reason": "D1.2 §8.3 L632 & §10.6 ④: deferred behind §10.6 ③ & unsigned §10.5 background conflict I prereq",
+      "slot_id": "ACT_12_SEC10_6_4",
+      "status": "BLOCKED_OR_DEFERRED_PREREQ"
+    }
+  ],
+  "stage": "FINAL_ACTION_FAMILY_SEALED"
+}

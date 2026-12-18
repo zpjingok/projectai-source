@@ -1,0 +1,64 @@
+# Container 4C (`X20`: Dual-Track Read-Only Handoff Bridge · `G3`) — Independent Local RedTeam Review
+
+- **Auditor:** `redteam-x20` (fresh zero-history-sharing blank-context RedTeam Auditor)
+- **Work Order:** `LC5-EVO-D1.2 / D-88 CP-4 / Container 4C / X20 (Dual-Track Read-Only Handoff Bridge · G3)`
+- **Protocol ID:** `LC5-EVO-D1.2-CP4-4C-X20-HANDOFF-BRIDGE-V1`
+- **Prior Seal:** `work/evo_x20_handoff_bridge_v1/REDTEAM_PRIOR_SEAL.json` (sealed `2026-12-18T15:38:10Z` strictly BEFORE listing or reading any file in `work/evo_x20_handoff_bridge_v1/`)
+- **Verification Level:** `FULL_REPLAY` (Double Clean `/tmp` pure-stdlib offline replay + live local parquet & upstream hash verification)
+- **Verdict:** **`PASS_LOCAL_REDTEAM`** (with `5` non-blocking advisories `ADV-RT-X20-01..05`)
+- **Allowed Scope / Downstream Authority:** Track A `PURE_U_DISCOVERY_TO_X20 = NONE_QUALIFIED_KNOWLEDGE_ONLY`; Track B `promotion_eligibility = DIAGNOSTIC_CONTROL_ONLY_NO_PROMOTION`; one-way read-only handoff to Container `4D / EV21` capped at `DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN` (`NEXT_NONE` until coordinator dispatch).
+
+---
+
+## 1. Executive Summary & Prior-Seal Compliance
+
+1. **Prior-Seal Hygiene:** Only read-only contracts (`EVOLUTION_ADDENDUM_D1_2.md` §2.3, §3.3, §3.4, §6, §8.1; `BLUEPRINT_RC2_1.md` §02 L143, §06 X20, §12.3) were read before sealing `REDTEAM_PRIOR_SEAL.json` with exact Wilson `N = 2,000` thresholds (`z = 1.95996398454`, FP `0..126` PASS / `127..173` HOLD / `>= 174` FAIL; Power `>= 1,636` PASS / `1,565..1,635` HOLD / `<= 1,564` FAIL) and `7` adversarial counterexamples (`RT-X20-CE-01..07`).
+2. **Core Scientific & Governance Gates:** Every blocking invariant passed 100%:
+   - **Track A (`|D| = 8` voting + `2` non-voting):** `10/10` live upstream artifacts match SHA-256; independent Holm (`alpha = 0.05`, first-slot Bonferroni `0.00625`) confirms `0/8` rejected (smallest `p = 0.06809659517024148` for `EV14`); `0` forced `G3` evaluations on failed `U` models.
+   - **Track B (`A2_SB1_MainTF` `60m` Frozen Substrate & Hard Gate):** Direct parquet audit confirms `1,088` cooled episodes (`max t0_close_ts = 1703675700 < 1704067200`, `0` non-D10 rows, `max |O1 - entry_px_raw| = 0.0`, `0` within-contract `< 32`-bar violations, `582` purged outer episodes with `min_year = 130 >= 100 >= 30`). Independent Wilson recomputation matches all `11` `P1` environments to `0.0` error (`8/8` nulls/neg-ctrl PASS, `P1_delta = 152/2000` FAIL, `P1_2delta = 239/2000` FAIL, informational `MDE_sanity = 1,703/2,000` PASS). `P1 == CALIBRATION_FAIL` hard-blocked outer `2020..2023` `G3` unblinding (`p2_unblinding_authorized = False` across all `6` evidence files) and locked `promotion_eligibility = DIAGNOSTIC_CONTROL_ONLY_NO_PROMOTION`.
+   - **Double Clean `/tmp` Offline Replay (`r1`, `r2`):** Unpacked `X20_REVIEW.zip` (`379,265` B `< 5 MiB`, `50` files, `0` safety defects) into two clean `/tmp` directories and replayed under `/usr/bin/python3 -B -W error::ResourceWarning`: `5/5` unit tests OK, `verify` OK, `22/22` tamper-test caught, `render_report.py --check-only` PASS, `unpack == r1 == r2` 100% byte-identical, `0` AST violations (`22` files), and `stage_sum == trace_total_events == 2,019` (`locked=0`, `repo_other=0`, `network=0`).
+
+---
+
+## 2. Adversarial Counterexample Matrix (`RT-X20-CE-01..07`)
+
+| Counterexample | Expected Prior Behavior | Independent Observed Result | Discrepancy | Status |
+| :--- | :--- | :--- | :--- | :---: |
+| `RT-X20-CE-01` (`core_v2.guards` live attacks) | Block `ADV-RT-PKG05-01` tokens, `/tmp` symlink `realpath` bypass, shallow `/tmp/<1dir>`, poisoned whitelist, cutoff `>= 1704067200`, dual-lock cols, network lock | `14/14` tokens blocked (`DCE_lh2001` no false-positive), `7/7` symbols blocked, `7/7` cutoffs blocked, `9/9` dual-lock col attacks blocked, shallow `/tmp/<1dir>` failed closed, `2/2` `/tmp` symlinks blocked, `os.symlink` blocked, `2/2` network ops blocked, `3/3` runtime poisoned whitelist blocked | Static `validate_input_path()` lacks `runs/` & `e08_backtest/` in `FORBIDDEN_PATH_TOKENS`, though runtime audit hook blocks both 100% (`ADV-RT-X20-04`) | **PASS** |
+| `RT-X20-CE-02` (Discovery union `|D|` Holm & Track A) | `8` voting + `2` non-voting (`U20, EV12`), `0/8` Holm rejected at `alpha = 0.05`, `PURE_U_DISCOVERY_TO_X20 == NONE_QUALIFIED_KNOWLEDGE_ONLY`, `0` forced `G3` | `10/10` live upstream SHA-256 & sizes verified; independent Holm matches every rank/threshold/`p` to `< 1e-15`; `0/8` rejected (`EV14 p = 0.068097 > 0.00625`); `forced_g3 = False` | `0.0` | **PASS** |
+| `RT-X20-CE-03` (Local parquet audit `x20_frozen_episodes.parquet`) | SHA match, gitignored, `max(t0_close_ts) < 1704067200`, `0` non-D10, `max |O1 - entry_px_raw| == 0.0`, `32`-bar cooling, `H32+4` purge, full retention, `>= 30/yr` & `>= 200` outer | SHA `0c8cc0ca4b0e...` (`234,715` B) exact match, gitignored, `1,088` rows (`100%` deterministic match vs `EV03` fills), `max_t0 = 1703675700`, `max_exit = 1703714400`, `0` non-D10, `max_entry_diff = 0.0`, `max_o1_diff = 0.0`, `0` within-contract `< 32`-bar violations (`min = 32`), `1,073` purged (`491` train + `582` outer; `2020=130, 2021=156, 2022=132, 2023=164`), train retains `7` T09 / `374` losers / `7` long-hold; `outer_blind_geometry` has `0` outcome cols | `1` cross-contract rollover pair `< 32h` across distinct contracts of same symbol (by-design per-contract cooling; old contract closed on rollover) | **PASS** |
+| `RT-X20-CE-04` (Wilson 95% & P1 Hard Gate) | Exact Wilson (`z = 1.95996398454`, `N = 2,000`) across all `11` envs; `P1 == CALIBRATION_FAIL`; `0` outer unblinding; `candidate_manifest` locks `DIAGNOSTIC_CONTROL_ONLY_NO_PROMOTION` & `DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN` | `11/11` envs (`22` binding+info gates) match independent Wilson CI/SE/verdicts with `max_err = 0.0`; `p2_unblinding_authorized = False` & `outer_unblinded = False` across all `6` JSONs; `candidate_manifest` ceiling & eligibility locks exact | Informational `X20_G3_P1_mde_sanity` displays static `target_delta = 0.55` in `p1_calibration_x20.json` vs calibrated `0.54` in `p0` (`ADV-RT-X20-03`) | **PASS** |
+| `RT-X20-CE-05` (Train `<= 2019` diagnostics & `REPORT.md`) | Strictly `< 1577836800`, exact SE & D-85 recomputation, `0` `%s` (`ADV-RT-EV30-01`), Bootstrap vs Analytic SE distinguished (`ADV-RT-EV16-03`) | `x20_train_g3_panel.parquet`: `max_t0 = 1577232000 < 1577836800`, `max_exit = 1577397600 < 1577836800` (`0` rows `>= 2020`); analytic cluster SEs & D-85 table match `< 1e-12`; `0` `%s/%d/%f/%r` tokens; `Bootstrap SE` vs `Analytic Cluster SE` explicitly distinguished | Literal `95%%` double-percent typo in `REPORT.md` L44 & L69 (`ADV-RT-X20-01`); hardcoded `sigma=4.1494`/`DEFF=1.364` in JSON `explanation` prose vs `4.0997`/`1.3496` numeric fields (`ADV-RT-X20-02`) | **PASS** |
+| `RT-X20-CE-06` (Ledger, `core_v1`, sealed sandboxes, upstream SHAs) | Pre-CP-3 (`319` lines `3f95d236...`), pre-4A (`331` lines `8df1cd39...`), pre-4C (`335` lines `b72ff18d...`) 100% byte-identical + valid `427, 428`; `core_v1` `11/11`; `0` edits in sealed sandboxes; live upstream hashes exact | All `3` ledger prefixes 100% byte-identical; lines `336..337` (`trial_id = 427, 428`) valid & SHA-matched; `core_v1/FROZEN.sha256` `11/11 OK`; `PROTECTED_BEFORE == PROTECTED_AFTER` (`1,952` files); live check shows `0` edits in `core_v1`, `knowledge`, `handoff`, `quant_lib`, `AGENTS.md`, or any sealed sandbox `CP-1..4B` (`20` live-monitor runtime state files under `live_monitor/state/*` updated after build by active monitor daemon); **`119/119`** upstream dependency hashes (incl. `fill_bridge_g0_sha` & `ev30_capability_sha`) match live disk 100% | `0` unauthorized edits (`live_monitor/state/*` runtime writes occurred post-build from running monitor) | **PASS** |
+| `RT-X20-CE-07` (Deep semantic tamper bypassing `ARTIFACT_MANIFEST.json`) | Catch `-5` benign trace lines, spoofed `CALIBRATION_PASS`/`p2_auth`, spoofed `QUALIFIED_FROZEN_BASELINE_SUBSTRATE`, missing `BLOCKED_` prefix, union voting-count mismatch | **`9/10`** re-signed semantic tamper attacks caught with non-zero exit code (`-5` trace only, `-5` trace + synced `EXPOSURE.json`, `CALIBRATION_PASS`, `QUALIFIED_FROZEN_BASELINE_SUBSTRATE`, `3x` missing `BLOCKED_` prefix, voting source flip, `voting_union_D_size` edit) | Mutating `holm_union_D_final.m` alone (without altering `sources` or `voting_union_D_size`) was not asserted by `verify_x20.py` (`ADV-RT-X20-05`) | **PASS** |
+
+---
+
+## 3. Double Clean `/tmp` Offline Replay Evidence
+
+- **Archive:** `work/evo_x20_handoff_bridge_v1/X20_REVIEW.zip` (`379,265` bytes `< 5,242,880` B; `50` files; `0` symlinks; `0` `..` paths; `0` forbidden extensions/binaries; `0` host-path/username leaks in data/reports; `100%` `ARTIFACT_MANIFEST.json` match with `0` unlisted files).
+- **Replay Environment:** Pure stdlib `/usr/bin/python3 -B -W error::ResourceWarning` (Python `3.9.6`, `PYTHONPATH` unset) across two fresh empty directories (`/tmp/rt_x20_clean_r1`, `/tmp/rt_x20_clean_r2`, both removed after audit):
+  - `unittest discover -s tests -t . -v`: `Ran 5 tests in 0.142s` -> `OK` in both `r1` and `r2`.
+  - `src/verify_x20.py verify --bundle-dir .`: `ok = True`, `error_count = 0`, `trace_events = 2019`, `stage_audit_sum = 2019` (`discovery_union=44`, `episodes_build=494`, `p0_precheck=491`, `p1_calibration=492`, `finalize_handoff=498`), `blocked_entries_checked = 27`, `union_D_size = 8`, `union_D_rejected = 0`, `p1_envs_verified = 11` — **100% byte-identical JSON across `r1 == r2`**.
+  - `src/verify_x20.py tamper-test`: `22/22` caught — **100% byte-identical JSON across `r1 == r2`**.
+  - `src/render_report.py --bundle-dir . --check-only` & full re-render: `REPORT.md` and `X20_SUMMARY.md` **100% byte-identical across `unpack == r1 == r2`**.
+- **AST Static Scan:** `20` files under `src/` + `2` files under `tests/` (`22` total), **`0` forbidden imports / dynamic bypasses**.
+- **Trace Audit Recomputation:** `2,019` events == `stage_sum` (`delta = 0`), `locked = 0`, `repo_other = 0`, `network = 0`.
+
+---
+
+## 4. Non-Blocking Advisories (`ADV-RT-X20-01..05`)
+
+1. **`ADV-RT-X20-01` (Cosmetic Markdown Formatting — `REPORT.md` L44 & L69):** `src/render_report.py` L158 and L190 write `Wilson 95%% CI` and `Bootstrap 1-Sided 95%% LB` inside literal list strings that are not `%`-formatted, leaving literal `95%%` in `REPORT.md`. Zero `%s/%d/%f/%r` unformatted placeholders exist (`ADV-RT-EV30-01` clean). Fix in Container `4D` renderer: use single `%` in non-formatted lines and optionally flag unescaped `%%` in report lint.
+2. **`ADV-RT-X20-02` (Hardcoded Narrative Drift in JSON Prose — `g3_track_b_scores.json` L48):** `src/finalize_x20_handoff.py` L190–191 hardcodes `sigma=4.1494` and `DEFF_sync=1.364` inside `p1_failure_diagnosis.explanation`, whereas the actual computed numeric JSON fields (`sigma_tot_train_atr60 = 4.099650`, `empirical_deff_sync30d = 1.349633`) and `REPORT.md` L42 (`4.0997`, `1.3496`) are exact. Format all narrative strings dynamically from JSON metrics in Container `4D`.
+3. **`ADV-RT-X20-03` (Informational Sanity Target Label — `p1_calibration_x20.json` L452 vs `p0_blind_precheck.json` L136):** Non-binding informational sanity env `X20_G3_P1_mde_sanity` calibrates `gamma = 0.54` against dynamic `1.10 * MDE = 0.54` in `P0`, while `P1` logs static `target_delta = 0.55` from `ENV_SPECS` alongside `gamma = 0.54` (`mean = 0.5408`, `k = 1,703/2,000 >= 1,636` PASS). Harmonize `P1` `target_delta` to read from `P0` calibration in future containers.
+4. **`ADV-RT-X20-04` (Defense-in-Depth Static Guard Parity — `core_v2/guards.py` `validate_input_path`):** `validate_input_path()` relies on `FORBIDDEN_PATH_TOKENS`, which omits `runs/` and `e08_backtest/` (both ARE blocked 100% by runtime `RuntimeAuditController._is_locked_repo_rel()`). In Container `4D`, share `_is_locked_repo_rel()` inside `validate_input_path()` so poisoned whitelists fail closed at both static and runtime layers.
+5. **`ADV-RT-X20-05` (Verifier Metadata Assertion — `verify_x20.py` L265–272):** `verify_x20.py` catches voting-source tampering (`CE07_08`) and `voting_union_D_size` tampering (`CE07_09`), but does not explicitly assert `union_d["holm_union_D_final"]["m"] == len(voting_p)` or `union_d["voting_union_D_size"] == len(voting_p)`. Add explicit metadata-field equality checks in Container `4D`'s verifier.
+
+---
+
+## 5. Final Verdict & Cleanliness
+
+- **Local RedTeam Verdict:** **`PASS_LOCAL_REDTEAM`**
+- **Builder Files / Ledger Touched by Auditor:** `0` (`work/evo_x20_handoff_bridge_v1/REDTEAM_PRIOR_SEAL.json` and `work/evo_x20_handoff_bridge_v1/INDEPENDENT_REVIEW_LOCAL.md` only; zero `git commit/push`; all `/tmp/rt_x20_*` directories removed).
+- **Next Step:** Hand off to `@coordinator` for CP-4 / Container `4D` (`EV21`) dispatch decision under the enforced `DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN` ceiling.

@@ -1,0 +1,97 @@
+{
+  "consumes_voting_slot": false,
+  "first_touch_timing": {
+    "first_touch_child_mean": 9.0457479476092,
+    "first_touch_child_median": 7.0,
+    "first_touch_child_q25": 4.0,
+    "first_touch_child_q75": 13.0,
+    "frac_touched_by_child_16": 0.7524097735933647,
+    "frac_touched_by_child_4": 0.265551445864156,
+    "frac_touched_by_child_8": 0.4901927818874692,
+    "hit_within_h8_rows": 31914,
+    "mean_children_in_h8": 26.565792423223492,
+    "median_children_in_h8": 24.0,
+    "outer_h8_scorable_rows": 35688
+  },
+  "landmarks": {
+    "k_16_60m_bars": {
+      "already_hit_before_or_at_k": 26852,
+      "causal_guarantee": "Uses ONLY closed 60m children <= k after parent close t; NEVER backfilled to parent open.",
+      "frac_of_outer_h8": 0.24759022640663528,
+      "landmark_60m_children": 16,
+      "raw_causal_disp_k_auc_class0_4yr_mean": 0.7630925782776375,
+      "raw_causal_disp_k_auc_class1_4yr_mean": 0.7642266920805838,
+      "still_unresolved_rows": 8836
+    },
+    "k_1_60m_bars": {
+      "already_hit_before_or_at_k": 2619,
+      "causal_guarantee": "Uses ONLY closed 60m children <= k after parent close t; NEVER backfilled to parent open.",
+      "causal_updater_order_plus_disp_vs_disp_age_base": {
+        "brier_skill": 0.0007451108892378988,
+        "delta_macro_ovr_auc": 0.0003879411145711331,
+        "max_p_joint_1s_analytic": 0.19554827877742062,
+        "min_lb_bs_bonf_analytic": -0.0004924188426172049,
+        "min_lb_macro_bonf_analytic": -0.0007240782311283816,
+        "n_scored": 33069
+      },
+      "frac_of_outer_h8": 0.9266139878950908,
+      "landmark_60m_children": 1,
+      "raw_causal_disp_k_auc_class0_4yr_mean": 0.6670881809435709,
+      "raw_causal_disp_k_auc_class1_4yr_mean": 0.6650083218302114,
+      "still_unresolved_rows": 33069
+    },
+    "k_2_60m_bars": {
+      "already_hit_before_or_at_k": 4307,
+      "causal_guarantee": "Uses ONLY closed 60m children <= k after parent close t; NEVER backfilled to parent open.",
+      "causal_updater_order_plus_disp_vs_disp_age_base": {
+        "brier_skill": 0.000822458154379424,
+        "delta_macro_ovr_auc": 0.0004555955968607306,
+        "max_p_joint_1s_analytic": 0.10844461151004844,
+        "min_lb_bs_bonf_analytic": -0.000462349834928797,
+        "min_lb_macro_bonf_analytic": -0.0004476519431895113,
+        "n_scored": 31381
+      },
+      "frac_of_outer_h8": 0.8793151759695136,
+      "landmark_60m_children": 2,
+      "raw_causal_disp_k_auc_class0_4yr_mean": 0.6900037770603229,
+      "raw_causal_disp_k_auc_class1_4yr_mean": 0.6854485552839861,
+      "still_unresolved_rows": 31381
+    },
+    "k_4_60m_bars": {
+      "already_hit_before_or_at_k": 9477,
+      "causal_guarantee": "Uses ONLY closed 60m children <= k after parent close t; NEVER backfilled to parent open.",
+      "causal_updater_order_plus_disp_vs_disp_age_base": {
+        "brier_skill": 0.00045013516943170906,
+        "delta_macro_ovr_auc": 0.00014649027961680106,
+        "max_p_joint_1s_analytic": 0.35031228127349784,
+        "min_lb_bs_bonf_analytic": -0.0011291570867220221,
+        "min_lb_macro_bonf_analytic": -0.0007930763396618438,
+        "n_scored": 26211
+      },
+      "frac_of_outer_h8": 0.734448554135844,
+      "landmark_60m_children": 4,
+      "raw_causal_disp_k_auc_class0_4yr_mean": 0.7244082270423686,
+      "raw_causal_disp_k_auc_class1_4yr_mean": 0.7162375386164094,
+      "still_unresolved_rows": 26211
+    },
+    "k_8_60m_bars": {
+      "already_hit_before_or_at_k": 17494,
+      "causal_guarantee": "Uses ONLY closed 60m children <= k after parent close t; NEVER backfilled to parent open.",
+      "causal_updater_order_plus_disp_vs_disp_age_base": {
+        "brier_skill": -8.063968808746935e-05,
+        "delta_macro_ovr_auc": -0.0002680167824069407,
+        "max_p_joint_1s_analytic": 0.7862613579778825,
+        "min_lb_bs_bonf_analytic": -0.0019288365291497236,
+        "min_lb_macro_bonf_analytic": -0.001297873323989708,
+        "n_scored": 18194
+      },
+      "frac_of_outer_h8": 0.5098072181125308,
+      "landmark_60m_children": 8,
+      "raw_causal_disp_k_auc_class0_4yr_mean": 0.7404927994449719,
+      "raw_causal_disp_k_auc_class1_4yr_mean": 0.7378888405154175,
+      "still_unresolved_rows": 18194
+    }
+  },
+  "role": "DIAGNOSTIC_ONLY_NO_EXTRA_SLOT",
+  "schema_version": "PKG05_EV14_LEAD_LAG_V1"
+}

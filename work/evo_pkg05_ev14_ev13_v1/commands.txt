@@ -1,0 +1,17 @@
+# Exact Reproduction & Offline Replay Commands (CP-4 / Container 4A / Package 05)
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg05_ev14_ev13_v1/src/preregister_pkg05.py
+OMP_NUM_THREADS=1 /usr/bin/python3 -B work/evo_pkg05_ev14_ev13_v1/src/build_panel_pkg05.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg05_ev14_ev13_v1/src/run_p0_ev14.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg05_ev14_ev13_v1/src/run_p1_ev14.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg05_ev14_ev13_v1/src/append_ledger_pkg05.py --card EV14 --mode pre-register --detail-json evidence/ledger_detail_ev14_prereg.json
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg05_ev14_ev13_v1/src/run_p2_ev14.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ./.venv/bin/python3 -B work/evo_pkg05_ev14_ev13_v1/src/score_p2_ev14.py
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg05_ev14_ev13_v1/src/append_ledger_pkg05.py --card EV14 --mode final-result --detail-json evidence/ledger_detail_ev14_final.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg05_ev14_ev13_v1/src/append_ledger_pkg05.py --card EV13 --mode conditional-gate --detail-json evidence/ledger_detail_ev13_gate.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg05_ev14_ev13_v1/src/append_ledger_pkg05.py --card EV13 --mode final-result --detail-json evidence/ledger_detail_ev13_final.json
+/usr/bin/python3 -B -W error::ResourceWarning work/evo_pkg05_ev14_ev13_v1/src/package_pkg05.py
+# Clean empty /tmp offline replay (pure Python 3.9.6 stdlib):
+/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_pkg05.py verify --bundle-dir .
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_pkg05.py tamper-test --bundle-dir . --tmp-dir /tmp/pkg05_tamper_replay
+/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only

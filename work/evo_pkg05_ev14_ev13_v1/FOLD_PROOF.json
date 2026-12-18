@@ -1,0 +1,77 @@
+{
+  "clock_cutoff_shanghai_exclusive": 1704067200,
+  "ev14_outer_walk_forward_splits": {
+    "outer_val_2020": {
+      "shared_block_8_between_train_and_val": 0,
+      "train_max_close_ts": 1577281500,
+      "train_max_purge_end_ts": 1577804400,
+      "train_rows": 16954,
+      "train_unique_block_8": 1596,
+      "val_min_close_ts": 1578013200,
+      "val_rows_complete_4_children": 5328,
+      "val_rows_fallback_to_parent": 2406,
+      "val_rows_total": 7734,
+      "val_unique_block_8": 484
+    },
+    "outer_val_2021": {
+      "shared_block_8_between_train_and_val": 0,
+      "train_max_close_ts": 1608903900,
+      "train_max_purge_end_ts": 1609426800,
+      "train_rows": 22172,
+      "train_unique_block_8": 2076,
+      "val_min_close_ts": 1609845300,
+      "val_rows_complete_4_children": 6048,
+      "val_rows_fallback_to_parent": 3264,
+      "val_rows_total": 9312,
+      "val_unique_block_8": 582
+    },
+    "outer_val_2022": {
+      "shared_block_8_between_train_and_val": 0,
+      "train_max_close_ts": 1640612700,
+      "train_max_purge_end_ts": 1640962800,
+      "train_rows": 28148,
+      "train_unique_block_8": 2656,
+      "val_min_close_ts": 1641308400,
+      "val_rows_complete_4_children": 6090,
+      "val_rows_fallback_to_parent": 3232,
+      "val_rows_total": 9322,
+      "val_unique_block_8": 583
+    },
+    "outer_val_2023": {
+      "shared_block_8_between_train_and_val": 0,
+      "train_max_close_ts": 1672062300,
+      "train_max_purge_end_ts": 1672412400,
+      "train_rows": 34238,
+      "train_unique_block_8": 3244,
+      "val_min_close_ts": 1672758000,
+      "val_rows_complete_4_children": 6078,
+      "val_rows_fallback_to_parent": 3242,
+      "val_rows_total": 9320,
+      "val_unique_block_8": 587
+    }
+  },
+  "ev14_zero_overlap_confirmed_across_all_arms": true,
+  "inner_train_2018_2019_checks": {
+    "inner_val_2018": {
+      "shared_block_8": 0,
+      "train_complete_4_rows": 7152,
+      "train_rows": 10652,
+      "train_unique_block_8": 669,
+      "val_complete_4_rows": 4506,
+      "val_rows": 6718,
+      "val_unique_block_8": 422
+    },
+    "inner_val_2019": {
+      "shared_block_8": 0,
+      "train_complete_4_rows": 11658,
+      "train_rows": 17366,
+      "train_unique_block_8": 1090,
+      "val_complete_4_rows": 5224,
+      "val_rows": 8016,
+      "val_unique_block_8": 501
+    }
+  },
+  "purge_rule": "H8 + 4 = 12 same-contract 240m parent bars + whole-cluster block_8_240m non-splitting",
+  "schema_version": "PKG05_FOLD_PROOF_V1",
+  "sealed_at_utc": "2026-12-18T14:48:12Z"
+}

@@ -1,0 +1,210 @@
+{
+  "adapter_version": "ev30_adapter_g0_v1.0.0",
+  "all_6_stamps_certified": true,
+  "blocked_downstream_until_separate_authorization": [
+    {
+      "item_id": "EV31_EV32_EV33_EV34_EV35_EV36_SCIENTIFIC_EVAL",
+      "status": "BLOCKED_REQUIRES_SEPARATE_WORK_ORDER_AND_X20_QUALIFICATION"
+    },
+    {
+      "item_id": "V41_V43_V44_P50_LIVE_MONITOR_CUTOVER",
+      "status": "BLOCKED_PURE_G0_ENGINEERING_ONLY_NEXT_NONE"
+    },
+    {
+      "item_id": "OOT_2025_VAULT_2026_A24_T5_MT4",
+      "status": "BLOCKED_HARD_CUTOFF_LT_1704067200_AND_D10_WHITELIST"
+    }
+  ],
+  "certified_stamps_count": 6,
+  "gate": "G0",
+  "independent_certification_policy": "EACH_STAMP_CERTIFIED_INDEPENDENTLY_ZERO_CROSS_UNLOCK",
+  "legacy_restriction_reporting_policy": "ZERO_FILLS_UNDER_LEGACY_RESTRICTIONS_RECORDED_AS_BLOCKED_NEVER_ZERO_EFFECT",
+  "schema_version": "EV30_CAPABILITY_MATRIX_V1",
+  "stamps": [
+    {
+      "adapter_version": "ev30_adapter_g0_v1.0.0",
+      "allowed_actions": [
+        "EV03_EXACT_COMPAT_SINGLE_SLOT_ENTRY_AND_EXIT"
+      ],
+      "capability_id": "LEGACY_COMPAT",
+      "cutoff_shanghai_exclusive": 1704067200,
+      "does_not_unlock": [
+        "INITIAL_SIZE",
+        "REOPEN_SAME_WAVE",
+        "ADD_PROTECTED",
+        "PARTIAL",
+        "SPLIT_SLEEVE",
+        "PRIORITY"
+      ],
+      "independent_gate_passed": true,
+      "legacy_restricted_actions_disposition": "EXPLICIT_BLOCKED_NEVER_ZERO_EFFECT",
+      "mother_pool": "A2_SB1_MainTF (D10 < 1704067200)",
+      "status": "CERTIFIED_G0_PENDING_REVIEW",
+      "verification_summary": {
+        "conservation_residual_cny": "0.0000",
+        "days_matched": "1906/1906",
+        "end_equity_cny": "1112908.8120",
+        "signals_matched": "28963/28963",
+        "trades_matched": "6425/6425"
+      }
+    },
+    {
+      "adapter_version": "ev30_adapter_g0_v1.0.0",
+      "allowed_actions": [
+        "INITIAL_TIER_0_0P25_0P50_0P75_1P0_WITH_0P25_GATE_BEFORE_INT_FLOOR"
+      ],
+      "capability_id": "INITIAL_SIZE",
+      "cutoff_shanghai_exclusive": 1704067200,
+      "does_not_unlock": [
+        "REOPEN_SAME_WAVE",
+        "ADD_PROTECTED",
+        "PARTIAL",
+        "SPLIT_SLEEVE",
+        "PRIORITY"
+      ],
+      "independent_gate_passed": true,
+      "legacy_mode_status": "BLOCKED_LEGACY_RESTRICTION_INITIAL_SIZE",
+      "mother_pool": "D10 (< 1704067200) + Synthetic D1.2 §9.3 L704 & §8.2 T10",
+      "status": "CERTIFIED_G0_PENDING_REVIEW",
+      "verification_summary": {
+        "l704_episode_gap89_cny": "2195.0",
+        "l704_episode_stop90_cny": "2235.0",
+        "l704_full_lots": 9,
+        "l704_full_then_trim_reopen_status": "REJ_WAVE_BUDGET_EXHAUSTED",
+        "l704_half_lots": 4,
+        "min_request_gate_before_floor": "0.25",
+        "request_tiers": [
+          "0",
+          "0.25",
+          "0.50",
+          "0.75",
+          "1.0"
+        ],
+        "rounding_slack_refunded": false
+      }
+    },
+    {
+      "adapter_version": "ev30_adapter_g0_v1.0.0",
+      "allowed_actions": [
+        "AUTHORIZED_PRIMARY_SUCCESSOR_REOPEN_ON_CAUSAL_WAVE_LE_1R"
+      ],
+      "capability_id": "REOPEN_SAME_WAVE",
+      "cutoff_shanghai_exclusive": 1704067200,
+      "does_not_unlock": [
+        "ADD_PROTECTED",
+        "PARTIAL",
+        "SPLIT_SLEEVE",
+        "PRIORITY"
+      ],
+      "independent_gate_passed": true,
+      "legacy_mode_status": "BLOCKED_LEGACY_RESTRICTION_REOPEN_SAME_WAVE",
+      "mother_pool": "D10 (< 1704067200) causal wave stream + Synthetic T10/T11/T12/L704",
+      "status": "CERTIFIED_G0_PENDING_REVIEW",
+      "verification_summary": {
+        "causal_wave_prefix_invariant": true,
+        "double_stop_third_entry_rejected": "REJ_WAVE_BUDGET_EXHAUSTED",
+        "duplicate_signal_rejected": "REJ_DUPLICATE_SIGNAL",
+        "reopen_after_1r_breakeven_rejected": "REJ_WAVE_BUDGET_EXHAUSTED",
+        "wave_spoofing_rejected": "REJ_WAVE_KEY_SPOOFING_INVALID"
+      }
+    },
+    {
+      "adapter_version": "ev30_adapter_g0_v1.0.0",
+      "allowed_actions": [
+        "SAME_DIRECTION_SECOND_LEG_AFTER_ACTIVE_IN_FORCE_COST_PROTECTED_STOP"
+      ],
+      "capability_id": "ADD_PROTECTED",
+      "cutoff_shanghai_exclusive": 1704067200,
+      "does_not_unlock": [
+        "REOPEN_SAME_WAVE",
+        "PARTIAL",
+        "SPLIT_SLEEVE",
+        "PRIORITY"
+      ],
+      "independent_gate_passed": true,
+      "legacy_mode_status": "BLOCKED_LEGACY_RESTRICTION_ADD_PROTECTED",
+      "mother_pool": "Synthetic X05 dual-leg protected add & next-open gap overshoot stress",
+      "status": "CERTIFIED_G0_PENDING_REVIEW",
+      "verification_summary": {
+        "active_stop_add_capped_at_remaining_u": "0.50",
+        "dual_leg_actual_gap_net_pnl_cny": "-4918.4",
+        "joint_gap_stress_cny": "5200",
+        "pending_stop_modify_rejected": "REJ_STOP_MODIFY_NOT_YET_IN_FORCE",
+        "three_tier_active_weights": {
+          "ge_0p08R": "0.50",
+          "ge_1p00R": "0.35",
+          "lt_0p08R": "1.0"
+        }
+      }
+    },
+    {
+      "adapter_version": "ev30_adapter_g0_v1.0.0",
+      "allowed_actions": [
+        "PARTIAL_TRIM_FLOOR_HALF_WITH_RESTRICTED_1LOT_FALLBACK",
+        "SPLIT_SLEEVE_0P50_CORE_0P25_TACTICAL_0P25_RESERVE_NO_BUDGET_RECYCLE"
+      ],
+      "capability_id": "PARTIAL_AND_SPLIT_SLEEVE",
+      "cutoff_shanghai_exclusive": 1704067200,
+      "does_not_unlock": [
+        "REOPEN_SAME_WAVE",
+        "ADD_PROTECTED",
+        "PRIORITY"
+      ],
+      "independent_gate_passed": true,
+      "legacy_mode_status": {
+        "PARTIAL": "BLOCKED_LEGACY_RESTRICTION_PARTIAL_TRIM",
+        "SPLIT_SLEEVE": "BLOCKED_LEGACY_RESTRICTION_SPLIT_SLEEVE"
+      },
+      "mother_pool": "Synthetic T13 & G-NEW-02 (separately gated PARTIAL_TRIM and SPLIT_SLEEVE)",
+      "status": "CERTIFIED_G0_PENDING_REVIEW",
+      "sub_stamps": {
+        "PARTIAL_TRIM": {
+          "g_new_02_endpoint_mean_exact": "1/2",
+          "g_new_02_mixed_mean_exact": "7/12",
+          "one_lot_fallback_tag": "RESTRICTED_1LOT",
+          "passed": true,
+          "zero_double_fee": true
+        },
+        "SPLIT_SLEEVE": {
+          "core_lots": 23,
+          "deployed_after_tactical_exit": "0.75",
+          "passed": true,
+          "remaining_reserve_after_tactical_exit": "0.25",
+          "second_reenter_after_1r_status": "REJ_WAVE_BUDGET_EXHAUSTED",
+          "tactical_lots": 11
+        }
+      }
+    },
+    {
+      "adapter_version": "ev30_adapter_g0_v1.0.0",
+      "allowed_actions": [
+        "DETERMINISTIC_SAME_TS_CONTENTION_QUEUE_NO_EARLY_EXIT_RELEASE_NO_FUTURE_PEEK"
+      ],
+      "capability_id": "PRIORITY",
+      "cutoff_shanghai_exclusive": 1704067200,
+      "does_not_unlock": [
+        "REOPEN_SAME_WAVE",
+        "ADD_PROTECTED",
+        "PARTIAL",
+        "SPLIT_SLEEVE"
+      ],
+      "independent_gate_passed": true,
+      "legacy_mode_status": "BLOCKED_LEGACY_RESTRICTION_PRIORITY",
+      "mother_pool": "Synthetic T14 & X05 multi-symbol contention queue",
+      "status": "CERTIFIED_G0_PENDING_REVIEW",
+      "verification_summary": {
+        "displacement_counted_strictly_once": true,
+        "future_orders_unseen": 1,
+        "reverse_order_winner": [
+          "T14_CAND_B"
+        ],
+        "score_desc_winner": [
+          "T14_CAND_A"
+        ],
+        "unfilled_exit_no_early_release": true
+      }
+    }
+  ],
+  "total_stamps": 6,
+  "work_order": "LC5-EVO-D1.2 / D-88 CP-4 / Container 4B / Package 07 (EV30 Pure G0)"
+}

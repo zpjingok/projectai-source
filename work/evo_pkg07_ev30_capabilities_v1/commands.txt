@@ -1,0 +1,10 @@
+# Exact Build & Offline Replay Commands (Container 4B / Package 07 / EV30)
+/usr/bin/python3 -B work/evo_pkg07_ev30_capabilities_v1/src/preregister_ev30.py
+/usr/bin/python3 -B work/evo_pkg07_ev30_capabilities_v1/src/run_ev30.py --run-tag seq_final_1
+/usr/bin/python3 -B work/evo_pkg07_ev30_capabilities_v1/src/run_ev30.py --run-tag seq_final_2
+/usr/bin/python3 -B work/evo_pkg07_ev30_capabilities_v1/src/package_ev30.py
+# Offline Clean /tmp Replay (Pure Python 3.9.6 stdlib):
+/usr/bin/python3 -B -W error::ResourceWarning -m unittest discover -s tests -t . -v
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev30.py verify --bundle-dir .
+/usr/bin/python3 -B -W error::ResourceWarning src/verify_ev30.py tamper-test --bundle-dir . --tmp-dir /tmp/ev30_tamper_replay
+/usr/bin/python3 -B -W error::ResourceWarning src/render_report.py --bundle-dir . --check-only

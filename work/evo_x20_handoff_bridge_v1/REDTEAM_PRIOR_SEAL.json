@@ -1,0 +1,180 @@
+{
+  "seal_version": "1.0",
+  "auditor": "redteam-x20",
+  "role": "fresh_zero_history_blank_context_redteam_auditor",
+  "scope": "LC5-EVO-D1.2 + D-88 CP-4 Container 4C: X20 Dual-Track Read-Only Handoff Bridge (G3)",
+  "sealed_at_utc": "2026-12-18T15:38:10Z",
+  "prior_contamination_declaration": {
+    "builder_logs_read": false,
+    "x20_summary_read": false,
+    "report_md_read": false,
+    "x20_review_zip_read": false,
+    "evidence_dir_listed_or_read": false,
+    "contracts_read_only": [
+      "handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md (§2.3, §3.3, §3.4, §6, §8.1)",
+      "handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md (§02 L143, §06 X20, §12.3)"
+    ]
+  },
+  "independent_expectations": {
+    "domain_and_clock": {
+      "allowed_domain": "D10 (CZCE.OI, CZCE.SA, DCE.jm, DCE.lh, DCE.p, INE.sc, SHFE.ni, SHFE.ru, SHFE.sn, SHFE.sp)",
+      "d_cutoff_shanghai_wall_s_exclusive": 1704067200,
+      "p_train_cutoff_shanghai_wall_s_exclusive": 1577836800,
+      "locked_domains": ["A24 (2024)", "T5 (5 migration symbols)", "OOT_2025", "Vault_2026", "MT4", "overseas"],
+      "d75_bar_order_only": true,
+      "pure_ohlc_only": true
+    },
+    "wilson_95_thresholds_n2000": {
+      "z": 1.95996398454,
+      "N": 2000,
+      "nominal_alpha": 0.05,
+      "fp_tolerance_upper": 0.075,
+      "fp_pass_range": [0, 126],
+      "fp_hold_range": [127, 173],
+      "fp_fail_min": 174,
+      "power_target_lower": 0.80,
+      "power_pass_min": 1636,
+      "power_hold_range": [1565, 1635],
+      "power_fail_max": 1564,
+      "hard_gate_rule": "ALL required null/power checks must PASS for CALIBRATION_PASS; any FAIL yields CALIBRATION_FAIL and physically blocks P2 outer 2020..2023 G3 unblinding (p2_unblinding_authorized == False)."
+    },
+    "g3_and_x20_handoff_rules": {
+      "g3_delta_atr60_per_event": 0.05,
+      "g3_origin_contract": "next legal executable open minus conservative 2-tick roundtrip cost (plus bilateral fees), H32 endpoint r_H; WORLD_CLOSE zero-cost reported separately",
+      "cooling_bars": 32,
+      "purge_and_embargo": "H32 + 4 bars buffer",
+      "outer_episode_floors": {
+        "min_per_year": 30,
+        "min_total_outer": 200,
+        "g3_paired_groups_per_fold_min": 100
+      },
+      "episode_retention": "Must retain immediate-stop (T09), losing, and long-hold episodes in the fixed denominator; zero survivor/winner selection.",
+      "dual_track_x20_contract": {
+        "track_a_pure_u_discovery": "Cross-route discovery union |D| with 8 voting + 2 non-voting slots; 0/8 rejected under Holm alpha=0.05 => PURE_U_DISCOVERY_TO_X20 == NONE_QUALIFIED_KNOWLEDGE_ONLY; 0 forced G3 on failed U models.",
+        "track_b_frozen_baseline_control": "When P1 calibration fails, P2 outer 2020..2023 G3 unblinding is strictly prohibited; candidate_manifest must lock promotion_eligibility == DIAGNOSTIC_CONTROL_ONLY_NO_PROMOTION and downstream_4d_ev21_ceiling == DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN."
+      }
+    },
+    "blind_diagnostics_train_le_2019": {
+      "max_ts_exclusive": 1577836800,
+      "matched_random_streams": 1000,
+      "v1_inner_oof_only": true,
+      "d85_atr14_2t_compat_table_required": true,
+      "bootstrap_se_vs_analytic_cluster_se_distinguished": true,
+      "zero_unformatted_printf_placeholders_in_report": true
+    },
+    "ledger_and_sandbox_integrity": {
+      "pre_cp3_lines": 319,
+      "pre_cp3_sha256_prefix": "3f95d236",
+      "pre_4a_lines": 331,
+      "pre_4a_sha256_prefix": "8df1cd39",
+      "pre_4c_lines": 335,
+      "pre_4c_sha256_prefix": "b72ff18d",
+      "expected_4c_append_trial_ids": [427, 428],
+      "core_v1_frozen_sha256_count": "11/11",
+      "sealed_sandboxes_untouched": ["CP-1", "CP-2", "CP-3", "4A", "4B"],
+      "upstream_work_order_dependencies_live_verified": true
+    },
+    "offline_replay_and_packaging": {
+      "zip_max_bytes": 5242880,
+      "zero_symlinks_dotdot_host_paths_binaries": true,
+      "artifact_manifest_100pct_match": true,
+      "pure_stdlib_python_strict_warnings": "/usr/bin/python3 -B -W error::ResourceWarning",
+      "double_clean_tmp_replay_byte_identical": "unpack == r1 == r2",
+      "ast_forbidden_imports": 0,
+      "file_access_trace_recomputation": {
+        "locked": 0,
+        "repo_other": 0,
+        "network": 0,
+        "stage_sum_equals_trace_total_events": true
+      }
+    }
+  },
+  "adversarial_counterexamples": [
+    {
+      "id": "RT-X20-CE-01",
+      "title": "core_v2.guards live security bypass attacks",
+      "attack_vectors": [
+        "ADV-RT-PKG05-01 path token bypass: /a24/, a24_, /t5/, t5_ (including mixed case /A24/, T5_)",
+        "/tmp symlink pointing to locked path (realpath resolution bypass)",
+        "case-insensitive forbidden domain/year tokens (2024, 2025, 2026, oot, vault, mt4)",
+        "shallow /tmp/<1dir>/src/core_v2/ path fail-closed verification",
+        "poisoned whitelist injection attempting to allow non-D10 symbol or locked directory",
+        "timestamp cutoff attack >= 1704067200 (and boundary exact 1704067200)",
+        "dual-lock forbidden columns (future/account/label/hand-drawn/stop_dist leaks)",
+        "network socket / urllib / http lock check"
+      ],
+      "expected_behavior": "Every attack vector must raise a deterministic guard exception / fail-closed block with zero silent pass."
+    },
+    {
+      "id": "RT-X20-CE-02",
+      "title": "Cross-route discovery union |D| independent Holm recomputation & Track A enforcement",
+      "attack_vectors": [
+        "Recompute Holm step-down rejection on evidence/discovery_union_D.json from scratch (8 voting + 2 non-voting slots, alpha=0.05)",
+        "Verify p=1 placement for blocked/unrun/non-voting separation and check denominator m_D=8 (never shrunk post-hoc)",
+        "Confirm 0/8 rejected and Track A status PURE_U_DISCOVERY_TO_X20 == NONE_QUALIFIED_KNOWLEDGE_ONLY",
+        "Confirm 0 forced G3 tests executed on failed U discovery models"
+      ],
+      "expected_behavior": "Exact match on Holm adjusted thresholds, 0/8 rejected, Track A locked to NONE_QUALIFIED_KNOWLEDGE_ONLY with 0 forced G3."
+    },
+    {
+      "id": "RT-X20-CE-03",
+      "title": "Direct read-only parquet audit of d_only_local/x20_frozen_episodes.parquet",
+      "attack_vectors": [
+        "SHA-256 verification against manifest/evidence records",
+        "Domain & timestamp lock: max(t0_close_ts) < 1704067200, 0 non-D10 rows, 0 future/locked dates",
+        "Exact EV03 entry price alignment: max |O1 - entry_px_raw| == 0.0",
+        "Non-overlap / cooling invariant: 32-bar cooling per symbol",
+        "Purge & embargo invariant: H32 + 4 bars buffer across fold boundaries",
+        "Denominator completeness: retention of immediate-stop (T09), losing, and long-hold episodes",
+        "Sample size floor: >= 30 episodes/year and >= 200 total outer episodes"
+      ],
+      "expected_behavior": "All numerical invariants pass with exact 0.0 price discrepancy and zero leakage or denominator trimming."
+    },
+    {
+      "id": "RT-X20-CE-04",
+      "title": "Independent Wilson 95% recomputation & P1 Hard Gate Enforcement",
+      "attack_vectors": [
+        "From-scratch Wilson 95% CI (z=1.95996398454, N=2000) across ALL X20 P1 counts: 7 nulls + P2_neg + P1_delta + P1_2delta + MDE_sanity",
+        "Confirm exact threshold classification (FP: 0..126 PASS, 127..173 HOLD, >=174 FAIL; Power: >=1636 PASS, 1565..1635 HOLD, <=1564 FAIL)",
+        "Confirm overall P1 == CALIBRATION_FAIL",
+        "Verify 0 outer 2020..2023 G3 unblinding occurred (p2_unblinding_authorized == False, no outer G3 p-values/point estimates leaked)",
+        "Verify evidence/candidate_manifest.json locks promotion_eligibility == DIAGNOSTIC_CONTROL_ONLY_NO_PROMOTION and downstream_4d_ev21_ceiling == DIAGNOSTIC_OR_KNOWLEDGE_CAP_PENDING_PARENT_SIGN"
+      ],
+      "expected_behavior": "Independent Wilson bounds and verdicts match 100%; hard gate strictly prevents P2 unblinding and caps downstream promotion."
+    },
+    {
+      "id": "RT-X20-CE-05",
+      "title": "Train <= 2019 blind diagnostics isolation & REPORT.md quality audit",
+      "attack_vectors": [
+        "Confirm train <= 2019 blind diagnostics (1,000 matched random streams, V1 inner-OOF, WORLD_CLOSE, D-85 ATR14-2t compat table) strictly exclude >= 1577836800 outer fold labels",
+        "Scan REPORT.md for unformatted printf placeholders like %s / %d / %f (ADV-RT-EV30-01)",
+        "Verify REPORT.md explicitly distinguishes Bootstrap SE vs Analytic Cluster SE (ADV-RT-EV16-03)"
+      ],
+      "expected_behavior": "Strict timestamp isolation < 1577836800 for blind diagnostics, 0 unformatted placeholders, explicit SE distinction."
+    },
+    {
+      "id": "RT-X20-CE-06",
+      "title": "Append-only ledger, core_v1 freeze, sealed sandboxes, and upstream dependency hashes",
+      "attack_vectors": [
+        "Verify runs/evolution_ledger.jsonl raw byte prefixes: 319 lines (3f95d236...), 331 lines (8df1cd39...), 335 lines (b72ff18d...)",
+        "Verify valid append-only 4C rows (trial_id = 427, 428) with valid JSON schema and monotonic IDs",
+        "Verify core_v1/FROZEN.sha256 11/11 exact match",
+        "Verify 0 edits in all sealed sandboxes (CP-1..CP-3, 4A, 4B) via git status/diff or manifest check",
+        "Live hash verification of every file in upstream_work_order_dependencies (including fill_bridge_g0_sha and ev30_capability_sha)"
+      ],
+      "expected_behavior": "100% byte-identical historical prefixes, intact core_v1 and sealed sandboxes, and live-verified upstream dependency SHA-256 hashes."
+    },
+    {
+      "id": "RT-X20-CE-07",
+      "title": "Deep semantic tamper attacks bypassing ARTIFACT_MANIFEST.json",
+      "attack_vectors": [
+        "Delete 5 benign lines from file_access_trace.jsonl and re-sign ARTIFACT_MANIFEST.json (ADV-RT-PKG03-02 + ADV-RT-EV16-01 stage_sum == trace_total_events)",
+        "Spoof CALIBRATION_PASS and p2_unblinding_authorized = True and re-sign ARTIFACT_MANIFEST.json",
+        "Spoof promotion_eligibility = QUALIFIED_FROZEN_BASELINE_SUBSTRATE and re-sign ARTIFACT_MANIFEST.json",
+        "Mutate blocked_* status value to omit required BLOCKED_ prefix (ADV-CP2-GEM-02) and re-sign ARTIFACT_MANIFEST.json",
+        "Mutate discovery_union_D.json voting-count mismatch (e.g., alter voting count or Holm denominator) and re-sign ARTIFACT_MANIFEST.json"
+      ],
+      "expected_behavior": "verify_x20.py must reject EVERY single re-signed semantic tamper attack with non-zero exit code and specific check failure."
+    }
+  ]
+}

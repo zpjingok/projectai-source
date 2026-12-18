@@ -1,0 +1,212 @@
+{
+  "all_ledgers_conserved_lt_1e9": true,
+  "d1_2_sec9_3_l704_exact_arithmetic": {
+    "full_cum_deployed": "1.0",
+    "full_lots": 9,
+    "full_reopen_status": "REJ_WAVE_BUDGET_EXHAUSTED",
+    "full_trim_half_lots": 4,
+    "scenario_a_stop_90": {
+      "conservation_passed": true,
+      "episode_net_cny": "2235.0",
+      "half_lots": 4,
+      "leg1_loss_cny": "420.0",
+      "leg2_net_cny": "2655.0",
+      "reentry_lots": 9,
+      "remaining_budget_cny": "500.00"
+    },
+    "scenario_b_gap_89": {
+      "conservation_passed": true,
+      "episode_net_cny": "2195.0",
+      "half_lots": 4,
+      "leg1_loss_cny": "460.0",
+      "leg2_net_cny": "2655.0",
+      "reentry_lots": 9,
+      "remaining_budget_cny": "500.00"
+    }
+  },
+  "dual_cap_formula": {
+    "cancel_releases_only_unfilled_Q": true,
+    "cap_cum_deployed_inflight": "max(0, 1 - cumulative_filled_deployed - Q)",
+    "cap_loss_open_inflight": "max(0, 1 - L - U - Q)",
+    "effective_remaining": "min(seg_cap_1, seg_cap_2, wave_cap_1, wave_cap_2)",
+    "profits_and_breakeven_refund_deployed": false,
+    "rounding_slack_refunded_to_wave": false
+  },
+  "ev30_unified_d10_conservation": {
+    "cumulative_conservation_residual_decimal_cny": "0.0000",
+    "cumulative_conservation_residual_float64_kahan_cny": 5.8e-11,
+    "decimal_exact_zero": true,
+    "delta_equity_cny": "313279.1168",
+    "end_cash_cny": "1313279.1168",
+    "end_equity_cny": "1313279.1168",
+    "end_unrealized_pnl_cny": "0",
+    "equity_cash_mtm_residual_decimal_cny": "0.0000",
+    "max_trade_cash_residual_decimal_cny": "0",
+    "max_trade_pnl_residual_decimal_cny": "0",
+    "n_closed_trades": 5039,
+    "n_open_positions": 0,
+    "passed": true,
+    "start_equity_cny": "1000000.00",
+    "sum_close_fee_cny": "89844.4896",
+    "sum_gross_pnl_cny": "1034010.0",
+    "sum_open_fee_cny": "99636.3936",
+    "sum_realized_net_pnl_cny": "313279.1168",
+    "sum_slip_cny": "531250.0",
+    "tolerance_cny": "1e-9",
+    "trade_violations_count": 0,
+    "trade_violations_sample": []
+  },
+  "ev30_unified_d10_risk_book_peaks": {
+    "cap_invariants_all_held": true,
+    "peak_open_by_pair_units": {
+      "cluster_2_DCE.i_DCE.jm": "1.0",
+      "cluster_4_CZCE.OI_DCE.p": "1.0",
+      "cluster_6_CZCE.FG_CZCE.SA": "1.0",
+      "cluster_8_SHFE.ni_SHFE.sn": "1.0"
+    },
+    "peak_open_by_sector_units": {
+      "Energy_Chem": "2.00",
+      "Ferrous": "1.0",
+      "Metals_NewEnergy": "1.0",
+      "Oils_Agri": "2.00"
+    },
+    "peak_open_gross_units": "5.500",
+    "peak_open_unprotected_units": "5.00",
+    "total_actual_integer_risk_units": "4334.16509360",
+    "total_committed_units": "5037.0000",
+    "total_rounding_slack_discarded_units": "702.83490640"
+  },
+  "frozen_portfolio_risk_config": {
+    "allowed_initial_request_tiers": [
+      "0",
+      "0.25",
+      "0.50",
+      "0.75",
+      "1.0"
+    ],
+    "correlated_pairs": [
+      [
+        "SHFE.au",
+        "SHFE.ag"
+      ],
+      [
+        "SHFE.rb",
+        "SHFE.hc"
+      ],
+      [
+        "DCE.i",
+        "DCE.jm"
+      ],
+      [
+        "CFFEX.IF",
+        "CFFEX.IC"
+      ],
+      [
+        "DCE.p",
+        "CZCE.OI"
+      ],
+      [
+        "CZCE.TA",
+        "DCE.eg",
+        "CZCE.MA"
+      ],
+      [
+        "CZCE.FG",
+        "CZCE.SA"
+      ],
+      [
+        "SHFE.cu",
+        "SHFE.al"
+      ],
+      [
+        "SHFE.ni",
+        "SHFE.sn"
+      ]
+    ],
+    "enable_rolling_sector_throttle": true,
+    "enable_scale_isomorphic_dedup": true,
+    "enforce_concurrency_caps": true,
+    "fixed_r_ref_cny": "5000.00",
+    "initial_equity_cny": "1000000.00",
+    "isomorphic_min_stop_ticks": "10.0",
+    "isomorphic_scale_ratio_range": [
+      "0.5",
+      "2.0"
+    ],
+    "isomorphic_time_window_mult": "2.0",
+    "margin_rate_conservative": "0.15",
+    "max_pair_risk_units": "1.0",
+    "max_positions_per_symbol": 1,
+    "max_sector_risk_units": "2.0",
+    "max_segment_risk_units": "1.0",
+    "max_total_gross_units": "8.0",
+    "max_total_unprotected_units": "5.0",
+    "max_wave_cluster_risk_units": "1.0",
+    "min_allocatable_unit": "0.25",
+    "name": "phase2_v593_res35_50_gross8_unprot5_sec2_pair1_roll20d_s22_25_m4_r50bps",
+    "protected_tier1_residual_weight": "0.50",
+    "protected_tier1_stop_r": "0.08",
+    "protected_tier2_residual_weight": "0.35",
+    "protected_tier2_stop_r": "1.00",
+    "risk_per_unit_pct": "0.0050",
+    "rolling_sector_min_total_units": "4.0",
+    "rolling_sector_tier1_share": "0.22",
+    "rolling_sector_tier1_units": "6.0",
+    "rolling_sector_tier2_share": "0.25",
+    "rolling_sector_tier2_units": "9.0",
+    "rolling_sector_window_days": 20,
+    "static_source_provenance": {
+      "audit_mode": "STATIC_READONLY_TEXT_AUDIT_NEVER_IMPORTED_AT_RUNTIME",
+      "audited_line_ranges": [
+        "L54-64: DEFAULT_CORRELATED_PAIRS (9 correlated industry clusters)",
+        "L67-99: PortfolioRiskConfig dataclass defaults",
+        "L115-133: CONSTRAINED_PORTFOLIO_RISK_CONFIG",
+        "L155-209: _active_stop_r_at, _is_position_cost_protected_at, _unprotected_units_at, _residual_risk_weight_at",
+        "L436-445: scale_isomorphic_wave_dedup & same_symbol_open lock",
+        "L485-634: pair/sector/unprotected/gross caps, 20d rolling throttle, 0.25u min_allocatable_unit gate"
+      ],
+      "sha256": "eb830f0e32da3ca47b43762373f73c00fc3693cd90cf5516be88b05028e55153",
+      "size_bytes": 110318,
+      "source_path": "quant_lib/self_learner/portfolio_sim.py"
+    }
+  },
+  "legacy_compat_d10_conservation": {
+    "cumulative_conservation_residual_decimal_cny": "0.0000",
+    "cumulative_conservation_residual_float64_kahan_cny": 1.46e-10,
+    "decimal_exact_zero": true,
+    "delta_equity_cny": "112908.8120",
+    "end_cash_cny": "1112908.8120",
+    "end_equity_cny": "1112908.8120",
+    "end_unrealized_pnl_cny": "0",
+    "equity_cash_mtm_residual_decimal_cny": "0.0000",
+    "max_trade_cash_residual_decimal_cny": "0",
+    "max_trade_pnl_residual_decimal_cny": "0",
+    "n_closed_trades": 6425,
+    "n_open_positions": 0,
+    "passed": true,
+    "start_equity_cny": "1000000.00",
+    "sum_close_fee_cny": "84784.8192",
+    "sum_gross_pnl_cny": "784100.0",
+    "sum_open_fee_cny": "92576.3688",
+    "sum_realized_net_pnl_cny": "112908.8120",
+    "sum_slip_cny": "493830.0",
+    "tolerance_cny": "1e-9",
+    "trade_violations_count": 0,
+    "trade_violations_sample": []
+  },
+  "portfolio_sim_static_provenance": {
+    "audit_mode": "STATIC_READONLY_TEXT_AUDIT_NEVER_IMPORTED_AT_RUNTIME",
+    "audited_line_ranges": [
+      "L54-64: DEFAULT_CORRELATED_PAIRS (9 correlated industry clusters)",
+      "L67-99: PortfolioRiskConfig dataclass defaults",
+      "L115-133: CONSTRAINED_PORTFOLIO_RISK_CONFIG",
+      "L155-209: _active_stop_r_at, _is_position_cost_protected_at, _unprotected_units_at, _residual_risk_weight_at",
+      "L436-445: scale_isomorphic_wave_dedup & same_symbol_open lock",
+      "L485-634: pair/sector/unprotected/gross caps, 20d rolling throttle, 0.25u min_allocatable_unit gate"
+    ],
+    "sha256": "eb830f0e32da3ca47b43762373f73c00fc3693cd90cf5516be88b05028e55153",
+    "size_bytes": 110318,
+    "source_path": "quant_lib/self_learner/portfolio_sim.py"
+  },
+  "schema_version": "EV30_RISK_LEDGER_V1"
+}

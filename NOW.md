@@ -2,7 +2,7 @@
 
 > 开工读三件套（硬上限 `<= 60` 行 / `<= 6,144` 字节）。旧归档 `shotcut/archive/NOW_archive_20261202.md` 与 [2026-12-13 瘦身归档](shotcut/conversations/2026-12-13_now_md_hygiene_archive.md)。
 
-**2026-12-18 · [RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [锚Rev1.1](handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [演变D1.2](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md) · [D-88关口](work/LC5_EVO_CHECKPOINT_GATE.md)（`CP-1/2`签收；`CP-3`完待Gemini终审）**　E00、[E01](shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md)、[E02](shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md)(`HOLD`)、[E03](shotcut/conversations/2026-12-17_e03_world_first_passage_closure_archive.md)(`STOP_CONFIG`,禁X20)、[EV00](handoff/lifecycle_to_batch5_20261216/EV00_CLOSE.md)、包01(`df29943b`)+包02(`787ee7f8`)签收；[D-86](knowledge/DECISIONS_ACTIVE.md)+`D-88`；禁自启CP-4。
+**2026-12-18 · [RC2.1](handoff/lifecycle_to_batch5_20261216/BLUEPRINT_RC2_1.md) · [锚Rev1.1](handoff/lifecycle_to_batch5_20261216/ADDENDUM_PATTERN_ANCHOR_PREGATE_REV1_1.md) · [演变D1.2](handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md) · [D-88关口](work/LC5_EVO_CHECKPOINT_GATE.md)（`CP-1/2/3`签收；`CP-4`完待Gemini终审）**　E00、[E01](shotcut/conversations/2026-12-16_e01_data_bridge_closure_archive.md)、[E02](shotcut/conversations/2026-12-16_e02_atr60_denom_closure_archive.md)(`HOLD`)、[E03](shotcut/conversations/2026-12-17_e03_world_first_passage_closure_archive.md)(`STOP_CONFIG`,禁X20)、[EV00](handoff/lifecycle_to_batch5_20261216/EV00_CLOSE.md)、包01(`df29943b`)+02(`787ee7f8`)+`CP-3`(`a136a195`)签收；[D-86](knowledge/DECISIONS_ACTIVE.md)+`D-88`；禁自启CP-5。
 
 ## 1. 当前阶段与主线状态（严守 `<= 2024-12-31` 开发锁 · `OOT_2025 / Vault_2026` 零消耗）
 - **历史基线与已作废项**：Run 282（FAIL）、Wave 1~3（`P-01~P-14`）、Run 284/285 真实主力基线见 [NOW 快照](handoff/ticket1_20261212_v3_1/now_historical_baseline.md)；`pre2025_fast_cache.npz`、旧 26 席与 `DEPRECATED` 脚本已停用。
@@ -14,7 +14,7 @@
 - **WO-03（`10c1dbe1` PASS）**：4 池 24 原型全记 `REJECT`，`8780` 120 卡 **0 点击**（[纪要](shotcut/conversations/2026-12-13_wo03_winner_loser_trajectory_distill.md)）：
   - **主波段双核**：`A2_SB1_MainTF (30m+60m+240m)` 0 参（`E1 +512.8/+446.2 R, MAR 8.58`）+ `B2_Evo2A_MainTF (30m+60m+120m+240m)` 0 参（`MAR 3.88`）与 `P3 (cost_1t_r<=0.0581, MAR 5.30)`（禁剔 `120m`）。
   - **短波段袖套**：`A1_SB1_ShortTF (10m+15m)` `P6`（`cost_1t_r<=0.0329, km_t<=1.9065, traj_k_fast_surge<=0.9148`；`E1 +356.8/+278.5 R, MaxDD 56.6 R, MAR 6.30`），待 `Route-D`；永汰 `B1_Evo2A_15m`。
-- **路由调度**　Route-D/WO-05/06、GPU停，Batch0–4禁自放。`CP-1`(`df29943b`)/`CP-2`(`787ee7f8`)签收；[D-88](work/LC5_EVO_CHECKPOINT_GATE.md) `CP-3`([U20](work/evo_u20_mother_baseline_v1/U20_SUMMARY.md)+[包03](work/evo_pkg03_ev10_11_12_v1/PKG03_SUMMARY.md)+[EV16](work/evo_pkg04_ev16_shock_v1/EV16_SUMMARY.md)三红队PASS，`m_U=6` `0/6`拒绝，`NEXT_NONE`待Gemini签`CP-4`)。
+- **路由调度**　Route-D/WO-05/06、GPU停，Batch0–4禁自放。`CP-1..3`签收；`EV20/32/22`停；[D-88](work/LC5_EVO_CHECKPOINT_GATE.md) `CP-4`([Pkg05](work/evo_pkg05_ev14_ev13_v1/PKG05_SUMMARY.md)+[EV30](work/evo_pkg07_ev30_capabilities_v1/EV30_SUMMARY.md)+[X20](work/evo_x20_handoff_bridge_v1/X20_SUMMARY.md)+[EV21](work/evo_pkg06_ev21_exit_v1/EV21_SUMMARY.md)四红队PASS，`NEXT_NONE`待Gemini签`CP-5`)。
 
 ## 2. 现役监控、专业源与蒸馏底座
 - **专业源统一切换（2026-12-09）**：唯一源 `market-data/tq-pro-archive/`（[切源纪要](shotcut/conversations/2026-12-09_tq_pro_archive_unified_cutover.md)）；旧 26 席封存（[快照清单](live_monitor/state/_frozen_snapshots/2026-12-09_pre_protianqin_cutover/FROZEN_SNAPSHOT_MANIFEST.md)）。
@@ -26,7 +26,7 @@
 - **样本形态与均线时序**：[S-0374 时序](shotcut/conversations/2026-12-10_s0374_phase_order.md)｜[8 空头均线时序](shotcut/conversations/2026-12-10_eight_sample_ma_sequence.md)｜[自然波段四卡](shotcut/conversations/2026-12-12_natural_wave_segmentation.md)（主干 PASS）。
 - **Stage 1 待核图队列**：[s2 重扫](shotcut/conversations/2026-12-10_audit_fix_kma84_s2.md)（20 条 `d_final<=0.38`）｜[Round 8 交接](shotcut/conversations/2026-12-11_self_learner_round8.md)（PASS）。
 - **`BACKLOG-20261202-01`**：固定入场验证 `MA20/MA35` 趋势结构离场（已并入 `WO-02B` `E3` 臂检验）；`EVO3` 谷底止损暂缓。
-- **工作台与索引**：天勤 Pro 默认起点 `2025-07-01`；[审计修复](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[试验账本](runs/evolution_ledger.jsonl)（331 行：前 319 行 `3f95d236` 守恒 + `trial_id 411..422` CP-3）。
+- **工作台与索引**：天勤 Pro 默认起点 `2025-07-01`；[审计修复](shotcut/conversations/2026-12-10_independent_audit_verification_and_fix_plan.md)｜[样本池](quant_lib/diagnostics/triage_samples_pool.json)｜[试验账本](runs/evolution_ledger.jsonl)（341 行：前 331 行 `8df1cd39` 守恒 + `trial_id 423..432` CP-4）。
 
 ## Kaggle 封板与续接
 - [本轮前完整快照](handoff/archive/20261216-0147_lifecycle_review/NOW.md) 保留 Foundation、smoke、Batch 1 至 1.5r2 和各次终审入口。旧 A″ 作废，W2-B v2 净化通过。[Stop-INC01](shotcut/conversations/2026-12-15_stop_inc01_final_adjudication_archive.md) 永久退役当前 M3。

@@ -1,0 +1,145 @@
+{
+  "adapter_version": "ev30_adapter_g0_v1.0.0",
+  "all_checks_passed": true,
+  "ast_static_and_dynamic_audit": {
+    "checked_files": [
+      "src/core_v2/__init__.py",
+      "src/core_v2/baselines.py",
+      "src/core_v2/data.py",
+      "src/core_v2/features.py",
+      "src/core_v2/guards.py",
+      "src/core_v2/portfolio.py",
+      "src/core_v2/report.py",
+      "src/core_v2/sim.py",
+      "src/core_v2/timeline.py",
+      "src/ev30_adapter/__init__.py",
+      "src/ev30_adapter/accounting.py",
+      "src/ev30_adapter/bar_engine.py",
+      "src/ev30_adapter/capabilities.py",
+      "src/ev30_adapter/config.py",
+      "src/ev30_adapter/counterexamples.py",
+      "src/ev30_adapter/wave_clock.py",
+      "src/ev30_worker.py",
+      "src/package_ev30.py",
+      "src/preregister_ev30.py",
+      "src/protected_snapshot.py",
+      "src/render_report.py",
+      "src/run_ev30.py",
+      "src/verify_ev30.py",
+      "tests/__init__.py",
+      "tests/test_ev30_offline.py"
+    ],
+    "files_checked": 25,
+    "passed": true,
+    "violation_count": 0,
+    "violations": []
+  },
+  "cost_table_verify": {
+    "fee_buffer_mult": "1.2",
+    "mismatches": [],
+    "provisional_3rd_symbols": [
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p"
+    ],
+    "source": "cost_table.json",
+    "symbols_verified": 10,
+    "verified_against_cost_table_json": true
+  },
+  "deterministic_evidence_sha256": {
+    "evidence/capability_matrix.json": "31c7788cf6bf6899d8f76cf9eb70253e077b29109c27bd475530a05e61a57bd7",
+    "evidence/causal_wave_map.json": "aa2c7008b0dc8d9de9c9878aed5f42eddc3c4c6b09ee798a83a19908dd538b87",
+    "evidence/counterexamples_ev30.json": "6771fd55b784e1f5a48a7df07c646efb1f2ac6cc81919e897cd93ef2739f2751",
+    "evidence/old_new_diff.json": "128847e4399dde2565a2959780d6fb0c83b35b6f6829a1c7323c4522452f02b1",
+    "evidence/risk_ledger.json": "d45fa23ddfafbc9a71ef81b3ff4f722f420c97aec2c6df6b320ff3c3652f470c"
+  },
+  "dual_run_determinism": {
+    "seq_final_1_eq_seq_final_2_byte_identical": true,
+    "seq_final_1_recorded": true,
+    "seq_final_2_verified": true
+  },
+  "market_read_audit": {
+    "empty_parquet_reads": 0,
+    "max_close_ts_shanghai": 1703862000,
+    "max_open_ts_shanghai": 1703861940,
+    "non_d10_rows_materialized": 0,
+    "parquet_reads_count": 662,
+    "post_2023_rows_materialized": 0,
+    "projected_market_columns": [
+      "close",
+      "datetime",
+      "high",
+      "low",
+      "open"
+    ],
+    "segments_processed": 331,
+    "total_rows_materialized": 18221023
+  },
+  "parent_sentinel_probes": {
+    "blocked_adv_rt_pkg05_01_a24_dir": true,
+    "blocked_adv_rt_pkg05_01_t5_dir": true,
+    "blocked_core_v1_runtime_open": true,
+    "blocked_oot_2025": true,
+    "blocked_quant_lib_runtime_open": true,
+    "blocked_runs_evolution_ledger": true,
+    "blocked_sealed_pkg05_unregistered": true,
+    "blocked_vault_2026": true
+  },
+  "schema_version": "EV30_CHECKS_V1",
+  "stage_audit_summaries": {
+    "adv_rt_ev16_01_zero_self_open_delta": true,
+    "parent": {
+      "counts": {
+        "denied_attempts_blocked": 5,
+        "e01_readonly_metadata": 0,
+        "locked_domain_open_count": 0,
+        "network_allowed_count": 0,
+        "repo_other_allowed": 0,
+        "sandbox_exclusive": 74,
+        "sentinel_blocked_count": 4,
+        "static_audit_readonly": 0,
+        "subprocess_allowed": 1,
+        "system_runtime": 1,
+        "tmpdir_runtime": 0,
+        "unauthorized_production_opens": 0,
+        "venv_runtime": 0,
+        "whitelisted_d10_parquet": 0
+      },
+      "is_subprocess": false,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "proc_tag": "parent_seq_final_2",
+      "repo_other_allowed": 0,
+      "total_logged_events": 83,
+      "unauthorized_production_opens": 0
+    },
+    "stage_audit_events_sum": 1229,
+    "trace_total_events": 1229,
+    "worker": {
+      "counts": {
+        "denied_attempts_blocked": 0,
+        "e01_readonly_metadata": 1,
+        "locked_domain_open_count": 0,
+        "network_allowed_count": 0,
+        "repo_other_allowed": 0,
+        "sandbox_exclusive": 0,
+        "sentinel_blocked_count": 0,
+        "static_audit_readonly": 1,
+        "subprocess_allowed": 0,
+        "system_runtime": 2,
+        "tmpdir_runtime": 0,
+        "unauthorized_production_opens": 0,
+        "venv_runtime": 478,
+        "whitelisted_d10_parquet": 664
+      },
+      "is_subprocess": true,
+      "locked_domain_open_count": 0,
+      "network_allowed_count": 0,
+      "proc_tag": "worker_seq_final_2",
+      "repo_other_allowed": 0,
+      "total_logged_events": 1146,
+      "unauthorized_production_opens": 0
+    }
+  }
+}
