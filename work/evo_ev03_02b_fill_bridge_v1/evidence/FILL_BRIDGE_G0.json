@@ -1,0 +1,425 @@
+{
+  "blocked_uncertified_actions": [
+    {
+      "action_id": "ACT_BLOCKED_01_MULTI_LEG_PYRAMIDING_AND_MIXED_FIFO_LIVE",
+      "reason": "单槽A2基线未在真实多批并持上验证动态加仓与保证金联动，混合今昨FIFO仅由合成夹具FIX_05验真，正式多批加仓仍锁阻塞"
+    },
+    {
+      "action_id": "ACT_BLOCKED_02_DYNAMIC_BROKER_MARGIN_AND_FORCED_LIQUIDATION",
+      "reason": "未接入交易所/期货公司历史逐日动态保证金率、追保与强平规则(属P50账户终审范围)，不可宣称资金占用安全"
+    },
+    {
+      "action_id": "ACT_BLOCKED_03_A31_A35_AND_V41_STRATEGY_PROMOTION",
+      "reason": "本单仅做G0纯工程成交桥签收，未运行任何策略择优或统计校准(NO_STRATEGY_EVALUATION / CALIBRATION_NOT_RUN)"
+    },
+    {
+      "action_id": "ACT_BLOCKED_04_PROVISIONAL_3RD_FEE_FINAL_LIVE_SIGNOFF",
+      "reason": "CZCE.SA / DCE.jm / DCE.lh / DCE.p 4品种费率标记为3RD第三方暂估，须核对实盘结算单后方可进实盘终审(RC2.1 L600/L602)"
+    },
+    {
+      "action_id": "ACT_BLOCKED_05_POST_2023_T5_MT4_7X24_AND_LIVE_MONITOR_CUTOVER",
+      "reason": "严禁越权外推至>=2024、T5五品种、非D10、外盘7x24、盘口限价部分成交或live_monitor实盘切换"
+    }
+  ],
+  "calibration_run": false,
+  "ceiling_verdict": "FILL_BRIDGE_G0_PASS_PENDING_REVIEW / NO_STRATEGY_EVALUATION / CALIBRATION_NOT_RUN / NEXT_NONE",
+  "certified_actions": [
+    {
+      "action_id": "ACT_CERT_01_NEXT_OPEN_SINGLE_CONTRACT_ENTRY",
+      "evidence": "A2_SB1_MainTF 28,963键100%对齐 + FIX_10",
+      "scope": "决策棒t收盘后于同真实主力单合约t+1开盘入场(next_open)与同向一字涨跌停拒单(REJECT_ENTRY_LIMIT_LOCK)"
+    },
+    {
+      "action_id": "ACT_CERT_02_GAP_STOP_ACTUAL_OPEN_AND_DEFER",
+      "evidence": "真实D10跳空穿损 + top_3_worst_penetration_fills + FIX_07/FIX_10",
+      "scope": "隔夜/休市跳空穿损按实际开盘价成交(绝不按理想止损价美化)与逆向一字板延迟至首个打开棒开盘"
+    },
+    {
+      "action_id": "ACT_CERT_03_5M_SUBBAR_DUAL_TOUCH_WITH_CONSERVATIVE_PRIMARY",
+      "evidence": "330/331段真实5m下钻 + 1/331缺口保守回退 + FIX_08",
+      "scope": "母棒同棒双触下钻同合约5m子线完整性校验与时序仲裁；仍双触或命中CZCE.OI701缺口主取保守先损并单列乐观上界"
+    },
+    {
+      "action_id": "ACT_CERT_04_CAUSAL_NEXT_BAR_PROTECTIVE_STOP_UPDATE",
+      "evidence": "真实D10保本离场轨迹 + FIX_09",
+      "scope": "决策棒收盘武装保本/保护止损严格于下一棒(k+1)生效，禁止当棒追溯收紧"
+    },
+    {
+      "action_id": "ACT_CERT_05_ROLLOVER_FORCED_ROLL_OLD_CONTRACT",
+      "evidence": "331段真实换月强制结算 + FIX_11",
+      "scope": "主力换月边界于旧合约真实<1704067200价格强制平仓(forced_roll)，0跨约拼价"
+    },
+    {
+      "action_id": "ACT_CERT_06_PER_LEG_SETTLE_DAY_COST_0T_1T_2T_AND_CASH_CONSERVATION",
+      "evidence": "账户层全量脱敏流水离线重算 + FIX_01..06/12/13/14",
+      "scope": "国内期货结算日平今/平昨逐腿费率、0<0t<1t<2t严格单调、整数手下取整(含不足1手拒单与单手不可拆)及ADV-EV30-01按品种独立释放人民币现金守恒(<=1e-6元)"
+    }
+  ],
+  "fill_bridge_g0_hash": "ca7d1e37cd8bc3e7417d90cba8740854160c214d914fd81397db81bdd6904c6f",
+  "historical_incident_footnote": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "ev03_02b_new_post_2023_exposure": 0,
+    "incident_id": "INC-E01-S2-01",
+    "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+    "symbol": "DCE.p"
+  },
+  "legacy_core_v1_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "schema_version": "EV03_02B_FILL_BRIDGE_G0_V1",
+  "strategy_evaluation_performed": false,
+  "versions": {
+    "contract_specs_validation": {
+      "all_10_match_cost_table_json": true,
+      "distinct_close_today_symbols": [
+        "DCE.lh",
+        "INE.sc",
+        "SHFE.ru",
+        "SHFE.sp"
+      ],
+      "n_symbols_verified": 10,
+      "provisional_3rd_fee_symbols": [
+        "CZCE.SA",
+        "DCE.jm",
+        "DCE.lh",
+        "DCE.p"
+      ],
+      "specs": {
+        "CZCE.OI": {
+          "fee_close_today": "2 (lot)",
+          "fee_close_yday": "2 (lot)",
+          "fee_open": "2 (lot)",
+          "fee_src": "OFF",
+          "has_distinct_intraday_rate": false,
+          "is_provisional_fee": false,
+          "multiplier": 10,
+          "ref_intraday_yuan": 4.0,
+          "ref_overnight_yuan": 4.0,
+          "spec_src": "GEN",
+          "tick": 1.0,
+          "tick_yuan": 10.0
+        },
+        "CZCE.SA": {
+          "fee_close_today": "1 (bp)",
+          "fee_close_yday": "1 (bp)",
+          "fee_open": "1 (bp)",
+          "fee_src": "3RD",
+          "has_distinct_intraday_rate": false,
+          "is_provisional_fee": true,
+          "multiplier": 20,
+          "ref_intraday_yuan": 3.872,
+          "ref_overnight_yuan": 3.872,
+          "spec_src": "OFF",
+          "tick": 1.0,
+          "tick_yuan": 20.0
+        },
+        "DCE.jm": {
+          "fee_close_today": "1 (bp)",
+          "fee_close_yday": "1 (bp)",
+          "fee_open": "1 (bp)",
+          "fee_src": "3RD",
+          "has_distinct_intraday_rate": false,
+          "is_provisional_fee": true,
+          "multiplier": 60,
+          "ref_intraday_yuan": 16.718,
+          "ref_overnight_yuan": 16.718,
+          "spec_src": "GEN",
+          "tick": 0.5,
+          "tick_yuan": 30.0
+        },
+        "DCE.lh": {
+          "fee_close_today": "2 (bp)",
+          "fee_close_yday": "1 (bp)",
+          "fee_open": "1 (bp)",
+          "fee_src": "3RD",
+          "has_distinct_intraday_rate": true,
+          "is_provisional_fee": true,
+          "multiplier": 16,
+          "ref_intraday_yuan": 49.536,
+          "ref_overnight_yuan": 33.024,
+          "spec_src": "GEN",
+          "tick": 5.0,
+          "tick_yuan": 80.0
+        },
+        "DCE.p": {
+          "fee_close_today": "2.5 (lot)",
+          "fee_close_yday": "2.5 (lot)",
+          "fee_open": "2.5 (lot)",
+          "fee_src": "3RD",
+          "has_distinct_intraday_rate": false,
+          "is_provisional_fee": true,
+          "multiplier": 10,
+          "ref_intraday_yuan": 5.0,
+          "ref_overnight_yuan": 5.0,
+          "spec_src": "GEN",
+          "tick": 2.0,
+          "tick_yuan": 20.0
+        },
+        "INE.sc": {
+          "fee_close_today": "0 (lot)",
+          "fee_close_yday": "20 (lot)",
+          "fee_open": "20 (lot)",
+          "fee_src": "OFF",
+          "has_distinct_intraday_rate": true,
+          "is_provisional_fee": false,
+          "multiplier": 1000,
+          "ref_intraday_yuan": 20.0,
+          "ref_overnight_yuan": 40.0,
+          "spec_src": "OFF",
+          "tick": 0.1,
+          "tick_yuan": 100.0
+        },
+        "SHFE.ni": {
+          "fee_close_today": "3 (lot)",
+          "fee_close_yday": "3 (lot)",
+          "fee_open": "3 (lot)",
+          "fee_src": "OFF",
+          "has_distinct_intraday_rate": false,
+          "is_provisional_fee": false,
+          "multiplier": 1,
+          "ref_intraday_yuan": 6.0,
+          "ref_overnight_yuan": 6.0,
+          "spec_src": "OFF",
+          "tick": 10.0,
+          "tick_yuan": 10.0
+        },
+        "SHFE.ru": {
+          "fee_close_today": "0 (lot)",
+          "fee_close_yday": "3 (lot)",
+          "fee_open": "3 (lot)",
+          "fee_src": "OFF",
+          "has_distinct_intraday_rate": true,
+          "is_provisional_fee": false,
+          "multiplier": 10,
+          "ref_intraday_yuan": 3.0,
+          "ref_overnight_yuan": 6.0,
+          "spec_src": "OFF",
+          "tick": 5.0,
+          "tick_yuan": 50.0
+        },
+        "SHFE.sn": {
+          "fee_close_today": "3 (lot)",
+          "fee_close_yday": "3 (lot)",
+          "fee_open": "3 (lot)",
+          "fee_src": "OFF",
+          "has_distinct_intraday_rate": false,
+          "is_provisional_fee": false,
+          "multiplier": 1,
+          "ref_intraday_yuan": 6.0,
+          "ref_overnight_yuan": 6.0,
+          "spec_src": "OFF",
+          "tick": 10.0,
+          "tick_yuan": 10.0
+        },
+        "SHFE.sp": {
+          "fee_close_today": "0 (bp)",
+          "fee_close_yday": "0.2 (bp)",
+          "fee_open": "0.2 (bp)",
+          "fee_src": "OFF",
+          "has_distinct_intraday_rate": true,
+          "is_provisional_fee": false,
+          "multiplier": 10,
+          "ref_intraday_yuan": 0.938,
+          "ref_overnight_yuan": 1.877,
+          "spec_src": "OFF",
+          "tick": 2.0,
+          "tick_yuan": 20.0
+        }
+      }
+    },
+    "core_v2_source_fingerprints_02a": {
+      "src/core_v2/__init__.py": {
+        "sha256": "7d9a9cf8abf1dfaef0961cd6514dc63dc047ee235a6ac3f94a83925782d4bcb0",
+        "size_bytes": 5462
+      },
+      "src/core_v2/baselines.py": {
+        "sha256": "a157123080416895ce7de5b795414ff3fdfe573908a8a93825c356d584c0030f",
+        "size_bytes": 19916
+      },
+      "src/core_v2/data.py": {
+        "sha256": "7ba36d1fc5ade4c56c815f1a6972e6407aefddacd38edb1778d1006f9807146d",
+        "size_bytes": 24806
+      },
+      "src/core_v2/features.py": {
+        "sha256": "b7932288305de989ce13501913dec5665b2e3785a2ccd14d62bfc82d844d5b26",
+        "size_bytes": 20589
+      },
+      "src/core_v2/guard.py": {
+        "sha256": "878f105fe39b77cb84c7ad8f919b9805687ec8ca5d5155c5814b24149920f727",
+        "size_bytes": 40347
+      },
+      "src/core_v2/portfolio.py": {
+        "sha256": "b1642136cd1d7c4a5f8cec6aecda5d1dfd61ab29b15f31f39d2ba346814daf03",
+        "size_bytes": 17609
+      },
+      "src/core_v2/report.py": {
+        "sha256": "4c66b009ff730013d6a48ad2c8ae5dac2cd8bbba19c15a06150c9de39899f7d6",
+        "size_bytes": 9683
+      },
+      "src/core_v2/sim.py": {
+        "sha256": "d696609e4ad4b54096dbb3bfd8c2fe6d465320042daacef2a7ff6ca4729c524a",
+        "size_bytes": 11053
+      },
+      "src/core_v2/timeline.py": {
+        "sha256": "81a92dbd0f987dbc1d5404a08fb8bd5c7c5d3661fafbf3d0f6713756da7fb1cd",
+        "size_bytes": 16081
+      }
+    },
+    "core_v2_version": "core_v2.0.0",
+    "cost_table_json_sha256": "5007268568fb6648898d83aa9009142a9c3d8f8fd99810141f93e474ced14af9",
+    "e01_readonly_benchmark_parquets": [
+      {
+        "pushdown_predicate": "[('pool', '==', 'A2_SB1_MainTF'), ('signal_close_ts', '<', 1704067200)]",
+        "role": "E01_SEALED_D_ONLY_A2_ENDPOINT_AND_FP_BENCHMARK",
+        "source_path": "work/e01_data_bridge_v1/d_only_cache/w2_endpoint_and_path_index_D_only.parquet",
+        "working_tree_sha256": "d0dd6723f28593730c1a97cbbd0773ca41ecdb3b28281e9f623626cdabcbc429",
+        "working_tree_size_bytes": 3118078
+      },
+      {
+        "pushdown_predicate": "[('pool', '==', 'A2_SB1_MainTF'), ('signal_close_ts', '<', 1704067200)]",
+        "role": "E01_SEALED_D_ONLY_A2_STRICT_OUTCOMES_BENCHMARK",
+        "source_path": "work/e01_data_bridge_v1/d_only_cache/w2b_v2_strict_outcomes_A2_D_only.parquet",
+        "working_tree_sha256": "602843b51409a3e419d2f0c61db946fce998673c4865e390cace13dbdb8973f7",
+        "working_tree_size_bytes": 2258022
+      }
+    ],
+    "ev03_engine_version": "ev03.0.0-fill-bridge-g0",
+    "ev03_source_files_sha256": {
+      "__init__.py": "0ffdc5fc4f9833bc02ad9a54957c839ebb74889f64a2d80f8141006f0dba8cb6",
+      "costs.py": "af6c6b13435593cc8b378324bc7fc2b07eb9bcfe7d8b3dc3c6e7964959bea34e",
+      "engine.py": "863dc934c04536091999734a89a394a8b83cc6470307052f573af7b93b6716d1",
+      "guard.py": "ecc14377939d856b3fefa37742c3e5e506c89f4b99053576a6b43d38f8fc1423",
+      "synthetic_fixtures.py": "79d9f3f2b2a9317823ba88d26264af8e303d117a5c879e6d7ebf8bf7a7c82403"
+    },
+    "fills_diff_parquet_local_only": {
+      "column_count": 57,
+      "columns": [
+        "event_uid",
+        "symbol",
+        "contract_id",
+        "segment_key",
+        "timeframe",
+        "side",
+        "fold_year",
+        "bar_idx_strict",
+        "signal_open_ts",
+        "signal_close_ts",
+        "bar_ts_exact",
+        "e01_outcome_key_matched",
+        "e01_fp_r2_1t_match",
+        "e01_fp_r2_2t_match",
+        "w2b_fill_status",
+        "entry_diff_vs_w2b_legacy_prewarm",
+        "ev03_filled",
+        "ev03_reject_reason",
+        "entry_open_ts",
+        "exit_close_ts",
+        "bars_held",
+        "entry_px",
+        "init_sl_px",
+        "active_sl_at_exit_px",
+        "tp_px",
+        "risk_px",
+        "exit_px",
+        "opt_exit_px",
+        "exit_reason",
+        "be_armed",
+        "roll_forced",
+        "deferred_limit_lock",
+        "dual_touch_resolution",
+        "dual_touch_ambiguous",
+        "entry_settle_day",
+        "exit_settle_day",
+        "is_intraday_close_today",
+        "close_fee_tier",
+        "fee_src",
+        "open_fee_1lot_yuan",
+        "close_fee_1lot_yuan",
+        "cost_0t_1lot_yuan",
+        "cost_1t_1lot_yuan",
+        "cost_2t_1lot_yuan",
+        "e01_preset_1t_1lot_yuan",
+        "delta_ev03_minus_e01_1t_1lot_yuan",
+        "core_v1_omitted_comm_1lot_yuan",
+        "gross_pnl_1lot_yuan",
+        "net_0t_1lot_yuan",
+        "net_1t_1lot_yuan",
+        "net_2t_1lot_yuan",
+        "raw_r",
+        "net_1t_r",
+        "opt_net_1t_r",
+        "penetration_px",
+        "penetration_r",
+        "penetration_1lot_yuan"
+      ],
+      "dtypes": {
+        "active_sl_at_exit_px": "float64",
+        "bar_idx_strict": "int64",
+        "bar_ts_exact": "bool",
+        "bars_held": "int64",
+        "be_armed": "bool",
+        "close_fee_1lot_yuan": "float64",
+        "close_fee_tier": "object",
+        "contract_id": "object",
+        "core_v1_omitted_comm_1lot_yuan": "float64",
+        "cost_0t_1lot_yuan": "float64",
+        "cost_1t_1lot_yuan": "float64",
+        "cost_2t_1lot_yuan": "float64",
+        "deferred_limit_lock": "bool",
+        "delta_ev03_minus_e01_1t_1lot_yuan": "float64",
+        "dual_touch_ambiguous": "bool",
+        "dual_touch_resolution": "object",
+        "e01_fp_r2_1t_match": "bool",
+        "e01_fp_r2_2t_match": "bool",
+        "e01_outcome_key_matched": "bool",
+        "e01_preset_1t_1lot_yuan": "float64",
+        "entry_diff_vs_w2b_legacy_prewarm": "bool",
+        "entry_open_ts": "int64",
+        "entry_px": "float64",
+        "entry_settle_day": "object",
+        "ev03_filled": "bool",
+        "ev03_reject_reason": "object",
+        "event_uid": "object",
+        "exit_close_ts": "int64",
+        "exit_px": "float64",
+        "exit_reason": "object",
+        "exit_settle_day": "object",
+        "fee_src": "object",
+        "fold_year": "int64",
+        "gross_pnl_1lot_yuan": "float64",
+        "init_sl_px": "float64",
+        "is_intraday_close_today": "bool",
+        "net_0t_1lot_yuan": "float64",
+        "net_1t_1lot_yuan": "float64",
+        "net_1t_r": "float64",
+        "net_2t_1lot_yuan": "float64",
+        "open_fee_1lot_yuan": "float64",
+        "opt_exit_px": "float64",
+        "opt_net_1t_r": "float64",
+        "penetration_1lot_yuan": "float64",
+        "penetration_px": "float64",
+        "penetration_r": "float64",
+        "raw_r": "float64",
+        "risk_px": "float64",
+        "roll_forced": "bool",
+        "segment_key": "object",
+        "side": "int64",
+        "signal_close_ts": "int64",
+        "signal_open_ts": "int64",
+        "symbol": "object",
+        "timeframe": "object",
+        "tp_px": "float64",
+        "w2b_fill_status": "object"
+      },
+      "excluded_from_git_and_zip": true,
+      "local_rel_path": "work/evo_ev03_02b_fill_bridge_v1/d_only_local/fills_diff.parquet",
+      "row_count": 28963,
+      "sha256": "1a8e80476a0f80dbaa2c551359f8530e7e52db381747973772703c7968ecabaf",
+      "size_bytes": 2848198
+    },
+    "input_manifest_sha256": "3ebcc7fb63b2abaa1373a9cba5c8e35906f491ca9dc36f049002e17cd12116e1",
+    "protocol_sha256": "0b73c2cf25ec99c886186cbad77e4bb194ec0dcda17980c2fbf8cb8ba7e9b6c7",
+    "test_suite_path": "tests/test_ev03_02b.py",
+    "test_suite_sha256": "0e3de9ec847c739d2344bacd19c5396b3c4c0ee2ea08f6ca289217e768b4382a"
+  },
+  "work_order": "LC5-EVO-D1.2 / CP-2 / 02b / EV03 / FILL_BRIDGE_G0"
+}

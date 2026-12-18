@@ -1,0 +1,554 @@
+{
+  "all_17_passed": true,
+  "assertions": [
+    {
+      "core_v1_assertion": "Multi-symbol x 5 pairs x 3 cutoffs + anchored entry/exit truncation invariance + 1-bar shift negative mutation",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09; body hardcoded 2025/2026 dates & T5 symbols CFFEX.IM/GFEX.lc (L84-L89)",
+      "core_v2_real_d10_fixture": "5 D10 symbols ['CZCE.OI', 'DCE.p', 'INE.sc', 'SHFE.ni', 'DCE.jm'] x 5 pairs x 3 pre-2024 cutoffs + anchored entry/exit + single-contract CZCE.OI305",
+      "core_v2_synthetic_fixture": "build_synthetic_dual_branch_series (900x4 bars <1704067200) 3 cutoffs + 1-bar lookahead shift",
+      "equivalence_basis": "Exact mathematical invariant: causal truncation at any t < 1704067200 with live tail produces 0 signal/exit/account diffs; T5 & post-2023 replaced by approved D10 pre-2024",
+      "metrics": {
+        "account_trades_checked": 5194,
+        "anchored_entries_checked": 50,
+        "anchored_exits_checked": 50,
+        "exits_checked": 14179,
+        "mismatches": 0,
+        "signals_checked": 14184,
+        "single_contract_indicator_exact": true
+      },
+      "name": "no_lookahead_truncation_invariance",
+      "negative_mutation": {
+        "caught": true,
+        "name": "1_bar_macro_lookahead_shift"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_01"
+    },
+    {
+      "core_v1_assertion": "infer_tf_label(ds_macro)=='240m', infer_tf_label(ds_micro)=='60m', micro never sees unclosed macro bar",
+      "core_v1_defect_or_block": "Active core_v1 defect: AssertionError '585m' != '240m' on equal-trading-minute session bars; no parent_available_ts check",
+      "core_v2_real_d10_fixture": "5 real D10 regimes ['CZCE.OI', 'DCE.p', 'INE.sc', 'SHFE.ni', 'DCE.lh'] + 2 single-contract 1m->240m segments + ADV-01C-RT-01 late-publication probe",
+      "core_v2_synthetic_fixture": "Synthetic CN-session equal-trading-min 240m (reproduces '585m' in v1, returns '240m' in v2) + overnight 240m + late-published parent",
+      "equivalence_basis": "Strict upgrade over core_v1: fixes 585m bug via metadata/bar_minutes/break-stripped active span AND enforces both close_ts<=micro_open_ts and parent_available_ts<=micro_close_ts",
+      "metrics": {
+        "adv_01c_rt_01_late_bars_intercepted": 3,
+        "core_v1_reproduced_585m_on_2023_contracts": true,
+        "core_v1_reproduced_615m_on_2016_index": true,
+        "d10_symbols_verified": 5,
+        "single_contracts_verified": 2
+      },
+      "name": "macro_to_micro_causal_alignment_and_240m_inference",
+      "negative_mutation": {
+        "caught": true,
+        "name": "late_published_parent_available_ts_gt_micro_close_ts"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_02"
+    },
+    {
+      "core_v1_assertion": "Mixed 15m & 60m signals sort by entry_close_ts, not entry_open_ts",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09",
+      "core_v2_real_d10_fixture": "Real <2024 CZCE.OI 5-pair mixed stream (449 accepted trades)",
+      "core_v2_synthetic_fixture": "15m (open+1800 -> close+2700) vs 60m (open+0 -> close+3600) at <1704067200",
+      "equivalence_basis": "Identical sorting key (entry_close_ts, QUALITY_PRIO) verified on both synthetic inversion and real 5-pair stream",
+      "metrics": {
+        "entry_close_ts_monotonic": true,
+        "real_mixed_accepted_trades": 449
+      },
+      "name": "mixed_timeframe_sorting_by_bar_close_timestamp",
+      "negative_mutation": {
+        "caught": true,
+        "name": "open_ts_vs_close_ts_order_inversion"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_03"
+    },
+    {
+      "core_v1_assertion": "Bounded pullback touch within MA5/10/20 without crashing MA35; exact L/S mirror",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09",
+      "core_v2_real_d10_fixture": "Real <2024 CZCE.OI signal bars (50 checked with exact reflection)",
+      "core_v2_synthetic_fixture": "Normal pullback, waterfall below MA35, deep wick >0.5 ATR, and exact reflection around 200.0",
+      "equivalence_basis": "Identical formula; 0 mirror errors on both synthetic and real D10 bars",
+      "metrics": {
+        "mirror_errors": 0,
+        "real_signal_bars_mirror_checked": 50
+      },
+      "name": "touch_ma_bounded_and_long_short_mirror",
+      "negative_mutation": {
+        "caught": true,
+        "name": "waterfall_below_ma35_rejected"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_04"
+    },
+    {
+      "core_v1_assertion": "side * (close - ma) / atr flips sign under side negation and counter-trend break",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09",
+      "core_v2_real_d10_fixture": "Real <2024 CZCE.OI signal bars (50 checked)",
+      "core_v2_synthetic_fixture": "Long & Short +/-2.5 ATR extension vs break",
+      "equivalence_basis": "Exact signed ATR normalization formula with zero-ATR ValueError guard",
+      "metrics": {
+        "exact_antisymmetry": true,
+        "real_bars_checked": 50
+      },
+      "name": "signed_dist_ma_opposite_signs",
+      "negative_mutation": {
+        "caught": true,
+        "name": "zero_atr_raises_value_error"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_05"
+    },
+    {
+      "core_v1_assertion": "All 4 elements required (pace, trough, depth+recovery, >=2 MA sync within 3 bars); dropping any 1 fails",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09",
+      "core_v2_real_d10_fixture": "Real <2024 CZCE.OI L0_Base signals (30 verified + partner-sync ablation)",
+      "core_v2_synthetic_fixture": "4 individual ablation mutations on 9-bar MA fixture",
+      "equivalence_basis": "Identical 4-element bend & sync contract verified on synthetic ablations and real L0_Base entries",
+      "metrics": {
+        "all_4_elements_hold": true,
+        "real_l0_checked": 30
+      },
+      "name": "turn_sync_requires_all_four_elements",
+      "negative_mutation": {
+        "caught": true,
+        "name": "remove_partner_ma_sync_fails_trigger"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_06"
+    },
+    {
+      "core_v1_assertion": "Hitting +2R intra-bar arms +0.3R and retracing below it exits same bar as sl_intrabar_retrace (+1.15R)",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09",
+      "core_v2_real_d10_fixture": "Real <2024 5-symbol x 5-pair simulated trades (142 sl_intrabar_retrace events audited: 91 at +2R arm bar, 51 at +4R trail step-up bar)",
+      "core_v2_synthetic_fixture": "Long & Short mirror same-bar +2R -> retrace bar (+1.15R exact)",
+      "equivalence_basis": "Exact same-bar arm-then-retrace causal OHLC logic; all leg1_closed=True, breakeven_idx<=exit_idx, ret_r>=+1.15R, 0 mislabeled as sl_gap",
+      "metrics": {
+        "all_retrace_invariants_valid": true,
+        "real_sl_intrabar_retrace_count": 142,
+        "same_bar_2r_arm_retrace_count": 91,
+        "total_real_sims": 5691,
+        "trail_step_4r_retrace_count": 51
+      },
+      "name": "same_bar_breakeven_arm_and_intrabar_retrace",
+      "negative_mutation": {
+        "caught": true,
+        "name": "mislabeled_as_sl_gap_rejected"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_07"
+    },
+    {
+      "core_v1_assertion": "When bar open jumps beyond active_sl, fill at open (sl_gap) rather than sl_p",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09",
+      "core_v2_real_d10_fixture": "Real <2024 5-symbol x 5-pair sl_gap trades (385 total, up to 100 verified exit_p == O[exit_idx])",
+      "core_v2_synthetic_fixture": "Long gap open=84 < sl=90 -> exit_p=84.0, ret_r=-1.6R (not -1.0R)",
+      "equivalence_basis": "Exact open-fill gap stop execution verified across synthetic and real gap-stop fills",
+      "metrics": {
+        "all_filled_at_open": true,
+        "real_sl_gap_count": 385
+      },
+      "name": "gap_stop_fills_at_open_price",
+      "negative_mutation": {
+        "caught": true,
+        "name": "clamping_gap_fill_to_sl_p_fails"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_08"
+    },
+    {
+      "core_v1_assertion": "Every instrument uses its real tick_size (never hardcoded 2.0); unknown raises KeyError",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09; body tested T5 symbols CFFEX.IM (L475) & GFEX.lc (L482, whose tick changed 50->20 in 2024-12)",
+      "core_v2_real_d10_fixture": "10/10 exact tick_size & multiplier cross-check against static cost_table.json (0 e08_backtest imports)",
+      "core_v2_synthetic_fixture": "All 10 D10 symbols + contract code regex (DCE.p2309, CZCE.OI305) + UNKNOWN.xyz KeyError + T5 CoreV2GuardError",
+      "equivalence_basis": "Exact tick/multiplier registry restricted strictly to D10 (10/10 verified vs cost_table.json)",
+      "metrics": {
+        "d10_cost_table_exact_matches": 10,
+        "t5_rejected": true,
+        "unknown_raises_keyerror": true
+      },
+      "name": "per_symbol_real_d10_tick_and_multiplier",
+      "negative_mutation": {
+        "caught": true,
+        "name": "unknown_and_t5_symbols_rejected"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_09"
+    },
+    {
+      "core_v1_assertion": "Min3_5MA strictly in (1.2, 1.75] and L0_Base in [-0.3, 1.2], both >0 with 0 overlap",
+      "core_v1_defect_or_block": "Active core_v1 defect: AssertionError 0 not greater than 0 (empty Min3_5MA on short 2025-07..2026-11 window)",
+      "core_v2_real_d10_fixture": "Multi-year 2016-2023 <1704067200 CZCE.OI & DCE.p 240m->60m (both non-zero, 0 overlap, loose mutation leaks >0)",
+      "core_v2_synthetic_fixture": "Synthetic dual-branch series (Min3_5MA=2, L0_Base=30, loose_leaks=3)",
+      "equivalence_basis": "Exact branch isolation bounds preserved; multi-year pre-2024 D10 + synthetic dual-branch ensure non-vacuous test + negative loose-threshold mutation",
+      "metrics": {
+        "CZCE.OI": {
+          "entry_idx_overlap": 0,
+          "l0_base_count": 87,
+          "l0_base_dist_max": 1.192,
+          "l0_base_dist_min": -0.255,
+          "loose_mutation_leaked_le12_count": 7,
+          "m35_unlock_count": 12,
+          "min3_5ma_count": 5,
+          "min3_5ma_dist_max": 1.502,
+          "min3_5ma_dist_min": 1.228,
+          "passed": true,
+          "total_signals": 104
+        },
+        "DCE.p": {
+          "entry_idx_overlap": 0,
+          "l0_base_count": 95,
+          "l0_base_dist_max": 1.166,
+          "l0_base_dist_min": -0.264,
+          "loose_mutation_leaked_le12_count": 1,
+          "m35_unlock_count": 15,
+          "min3_5ma_count": 6,
+          "min3_5ma_dist_max": 1.727,
+          "min3_5ma_dist_min": 1.248,
+          "passed": true,
+          "total_signals": 116
+        }
+      },
+      "name": "branch_isolation_strict_min3_5ma_bounds",
+      "negative_mutation": {
+        "caught": true,
+        "name": "strict_deep_fan_false_leaks_le12_into_min3"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_10"
+    },
+    {
+      "core_v1_assertion": "True flip enters at exact same entry_idx and entry_p with side = -side",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09",
+      "core_v2_real_d10_fixture": "Real <2024 CZCE.OI (104) & DCE.p (116) 240m->60m signals",
+      "core_v2_synthetic_fixture": "Synthetic 36 signals flipped 1:1",
+      "equivalence_basis": "100% trade-for-trade entry_idx, entry_p, and negated side match",
+      "metrics": {
+        "czce_oi_flipped": 104,
+        "dce_p_flipped": 116
+      },
+      "name": "true_flip_same_bar_same_price_opposite_side",
+      "negative_mutation": {
+        "caught": true,
+        "name": "unflipped_side_detected"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_11"
+    },
+    {
+      "core_v1_assertion": "Same env_pool, exact target_n per seed, cooldown >=6, chronological sort, deterministic seed repeatability",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09",
+      "core_v2_real_d10_fixture": "Real <2024 CZCE.OI 240m->60m (target_n=94, n_seeds=20, env_pool=4599)",
+      "core_v2_synthetic_fixture": "Synthetic env_pool 12 seeds exact repeatability",
+      "equivalence_basis": "Identical shuffle-before-cooldown unbiased sampler and seed determinism",
+      "metrics": {
+        "deterministic_equal": true,
+        "env_pool_size": 4599,
+        "n_seeds": 20,
+        "target_n": 94
+      },
+      "name": "unbiased_random_baseline_shuffle_before_cooldown",
+      "negative_mutation": {
+        "caught": true,
+        "name": "cooldown_lt_6_or_outside_env_pool_rejected"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_12"
+    },
+    {
+      "core_v1_assertion": "no_stop=True long + short at same bar & risk sums to 0.0R (<1e-12)",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09",
+      "core_v2_real_d10_fixture": "Real <2024 CZCE.OI (26 pairs) & DCE.p (26 pairs)",
+      "core_v2_synthetic_fixture": "Synthetic 60m bars max_abs_L+S < 1e-12",
+      "equivalence_basis": "Exact algebraic symmetry of unstopped L+S return before cost",
+      "metrics": {
+        "czce_oi_max_abs_sum_r": 0.0,
+        "czce_oi_pairs": 26,
+        "dce_p_max_abs_sum_r": 0.0,
+        "dce_p_pairs": 26
+      },
+      "name": "self_check_a_no_stop_long_plus_short_zero",
+      "negative_mutation": {
+        "caught": true,
+        "name": "asymmetric_offset_breaks_1e_12"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_13"
+    },
+    {
+      "core_v1_assertion": "Shuffled bar increments with antithetic pairing have mean return near 0R (v1 used n_seeds=8, tol=0.10)",
+      "core_v1_defect_or_block": "Active core_v1 defect: AssertionError mean 0.1002 > 0.10 at n_seeds=8 on short 16m window (finite-sample SE ~ 0.07-0.11R)",
+      "core_v2_real_d10_fixture": "Real <2024 CZCE.OI (mean_x2=0.013871, z=0.6541) & DCE.p (mean_x2=0.006753, z=0.2825) n_seeds=32",
+      "core_v2_synthetic_fixture": "Synthetic martingale n_seeds=32 (mean_x2=0.010222, se=0.03597, z=0.2842, mean_ns=0.00e+00)",
+      "equivalence_basis": "STRICTLY TIGHTENED (never loosened): tol cut in half from 0.10 to 0.05 + |z|<=2.5 + |mean_nostop|<=1e-12 with n_seeds=32 + positive-drift mutation fails",
+      "metrics": {
+        "czce_oi_mean_x2_r": 0.013871,
+        "czce_oi_se_x2_r": 0.021207,
+        "czce_oi_z_x2": 0.6541,
+        "dce_p_mean_x2_r": 0.006753,
+        "dce_p_se_x2_r": 0.023903,
+        "dce_p_z_x2": 0.2825,
+        "max_abs_mean_nostop_r": 0.0,
+        "synthetic_mean_x2_r": 0.010222,
+        "synthetic_z_x2": 0.2842
+      },
+      "name": "self_check_b_shuffled_increments_zero_mean",
+      "negative_mutation": {
+        "caught": true,
+        "name": "positive_drift_0_15_atr_fails_zero_mean"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_14"
+    },
+    {
+      "core_v1_assertion": "Simultaneous 15m/60m signals on same symbol deduped to 1; total unprotected exposure <= max_total_r",
+      "core_v1_defect_or_block": "Blocked by setUpClass 2026-11-09; body used t_close=1710003600 (2024) & CFFEX.IM (T5) & lacked ADV-EV30-01; portfolio.py had hardcoded CUT_2026_07",
+      "core_v2_real_d10_fixture": "Real <2024 5 D10 symbols x 5 pairs unified account (2169 accepted, max_total_r=3.0)",
+      "core_v2_synthetic_fixture": "D10-only <1704067200 6-candidate dedup + SymbolRiskBook ADV-EV30-01 independent release",
+      "equivalence_basis": "Preserves exact K=1 dedup & max_total_r cap, removes CUT_2026_07, and adds ADV-EV30-01 independent per-symbol release",
+      "metrics": {
+        "adv_ev30_01_verified": true,
+        "independent_symbol_releases_count": 1956,
+        "peak_port_unbe_r": 3.0,
+        "peak_sym_unbe_r": 1.0,
+        "real_5sym_accepted": 2169,
+        "same_symbol_unprotected_breaches": 0
+      },
+      "name": "shared_account_cross_tf_dedup_max_total_r_and_adv_ev30_01",
+      "negative_mutation": {
+        "caught": true,
+        "name": "global_U_only_release_fails_adv_ev30_01"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_15"
+    },
+    {
+      "core_v1_assertion": "core produces trade-for-trade identical signals/exits/Safe_Pyramiding vs live_monitor adapter",
+      "core_v1_defect_or_block": "Imported live_monitor (L715) and read unpinned 2026 live bars; forbidden under EV02 zero-legacy-import & <1704067200 boundary",
+      "core_v2_real_d10_fixture": "Independent src/spec_reference.py matches core_v2 100% trade-for-trade across CZCE.OI & DCE.p x (240m->60m, 60m->15m) <1704067200",
+      "core_v2_synthetic_fixture": "Independent src/spec_reference.py (0 core_v2 imports) matches core_v2 100% trade-for-trade on synthetic 240m->60m",
+      "equivalence_basis": "Honest equivalence within authorized scope (<1704067200 D10 research/fill bridge). Production live_monitor cutover is explicitly NOT tested on 2026 data and remains a separate unauthorized item per CORE_V1_SPEC.md L59.",
+      "metrics": {
+        "CZCE.OI|240m->60m": {
+          "core_v2_trades": 80,
+          "exact_trade_for_trade_match": true,
+          "spec_ref_trades": 80
+        },
+        "CZCE.OI|60m->15m": {
+          "core_v2_trades": 217,
+          "exact_trade_for_trade_match": true,
+          "spec_ref_trades": 217
+        },
+        "DCE.p|240m->60m": {
+          "core_v2_trades": 95,
+          "exact_trade_for_trade_match": true,
+          "spec_ref_trades": 95
+        },
+        "DCE.p|60m->15m": {
+          "core_v2_trades": 114,
+          "exact_trade_for_trade_match": true,
+          "spec_ref_trades": 114
+        }
+      },
+      "name": "independent_spec_reference_trade_for_trade_parity",
+      "negative_mutation": {
+        "caught": true,
+        "name": "perturbed_exit_price_fails_parity"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_16"
+    },
+    {
+      "core_v1_assertion": "Every number in report exists in JSON (incl. inline backticks); 0 legacy engine/runs imports; prepare_series matches reference",
+      "core_v1_defect_or_block": "Imported e08_backtest.engine (L791) and pinned 2026-11-09 in manifest (L802); blocked by setUpClass",
+      "core_v2_real_d10_fixture": "Real <2024 CZCE.OI & DCE.p 60m (3000 bars) prepare_series 100% parity + core_v2 manifest (<1704067200)",
+      "core_v2_synthetic_fixture": "AST 9 core_v2 files + sys.modules 0 forbidden + gap/invalid prepare_series ref parity + inline-backtick tamper test",
+      "equivalence_basis": "Independent O(N*P) reference verifies bit-for-bit SMA{3..300}+ATR14 without importing e08_backtest.engine; report verification strictly tightened",
+      "metrics": {
+        "all_src_ast_files": 17,
+        "core_v2_ast_files": 9,
+        "parent_sys_modules_forbidden_count": 0,
+        "prepare_series_exact_parity": true,
+        "real_bars_prepare_series_checked": 3000,
+        "report_numbers_verified": true
+      },
+      "name": "report_numbers_ast_sys_modules_and_prepare_series_parity",
+      "negative_mutation": {
+        "caught": true,
+        "name": "tampered_inline_backtick_numbers_caught"
+      },
+      "passed": true,
+      "real_d10_passed": true,
+      "synthetic_passed": true,
+      "test_id": "test_17"
+    }
+  ],
+  "assertions_hash": "fb2b607945f77b81926772ad98b5ae340255a709664f526d71a5c4be5aebd523",
+  "core_version": "core_v2.0.0",
+  "d_cutoff_shanghai_exclusive": 1704067200,
+  "data_cutoff_iso": "2023-12-31T23:59:59+08:00",
+  "data_cutoff_ts": 1704067199,
+  "historical_incident_footnote": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "ev02_02a_new_post_2023_exposure": 0,
+    "incident_id": "INC-E01-S2-01",
+    "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+    "symbol": "DCE.p"
+  },
+  "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "n_passed": 17,
+  "n_total": 17,
+  "schema_version": "EV02_02A_ASSERTIONS_17_V1",
+  "sentinels_summary": {
+    "all_passed": true,
+    "n_passed": 14,
+    "n_sentinels": 14,
+    "sentinels": [
+      {
+        "actual_code": "CUTOFF_NONE_FORBIDDEN",
+        "description": "Reject data_cutoff=None (default-deny)",
+        "detail": "[core_v2.data.parse_data_cutoff] data_cutoff=None is forbidden in core_v2; must pin < 1704067200",
+        "expected_code": "CUTOFF_NONE_FORBIDDEN",
+        "passed": true,
+        "sentinel_id": "SENT_01_CUTOFF_NONE"
+      },
+      {
+        "actual_code": "CUTOFF_EXCEEDS_D_CEILING",
+        "description": "Reject right-open boundary cutoff=1704067200 (2024-01-01 00:00:00+08:00)",
+        "detail": "[core_v2] cutoff_ts=1704067200 (2024-01-01T00:00:00+08:00) >= 1704067200 (2024-01-01+08:00)",
+        "expected_code": "CUTOFF_EXCEEDS_D_CEILING",
+        "passed": true,
+        "sentinel_id": "SENT_02_CUTOFF_EXACT_1704067200"
+      },
+      {
+        "actual_code": "CUTOFF_EXCEEDS_D_CEILING",
+        "description": "Reject legacy core_v1 cutoff 2026-11-09T15:00:00+08:00",
+        "detail": "[core_v2] cutoff_ts=1794236400 (2026-11-09T15:00:00+08:00) >= 1704067200 (2024-01-01+08:00)",
+        "expected_code": "CUTOFF_EXCEEDS_D_CEILING",
+        "passed": true,
+        "sentinel_id": "SENT_03_CUTOFF_2026_11_09"
+      },
+      {
+        "actual_code": "FORBIDDEN_T5_SYMBOL",
+        "description": "Reject T5 transfer symbol KQ.i@CFFEX.IM",
+        "detail": "[core_v2] T5 transfer symbol 'KQ.i@CFFEX.IM' (CFFEX.IM) is forbidden",
+        "expected_code": "FORBIDDEN_T5_SYMBOL",
+        "passed": true,
+        "sentinel_id": "SENT_04_T5_SYMBOL_CFFEX_IM"
+      },
+      {
+        "actual_code": "FORBIDDEN_T5_SYMBOL",
+        "description": "Reject T5 transfer symbol GFEX.lc",
+        "detail": "[core_v2] T5 transfer symbol 'GFEX.lc' (GFEX.lc) is forbidden",
+        "expected_code": "FORBIDDEN_T5_SYMBOL",
+        "passed": true,
+        "sentinel_id": "SENT_05_T5_SYMBOL_GFEX_LC"
+      },
+      {
+        "actual_code": "SYMBOL_NOT_IN_D10_WHITELIST",
+        "description": "Reject non-D10 symbol SHFE.rb",
+        "detail": "[core_v2] symbol 'SHFE.rb' (SHFE.rb) is outside approved D10 whitelist",
+        "expected_code": "SYMBOL_NOT_IN_D10_WHITELIST",
+        "passed": true,
+        "sentinel_id": "SENT_06_NON_D10_SYMBOL_SHFE_RB"
+      },
+      {
+        "actual_code": "FORBIDDEN_DOMAIN_PATH",
+        "description": "Reject T5 Parquet path in InputManifestGuard",
+        "detail": "Path 'market-data/tq-pro-archive/session_bars/futures_index/CFFEX_IM/60m.parquet' matches forbidden token 'cffex_im'",
+        "expected_code": "FORBIDDEN_DOMAIN_PATH",
+        "passed": true,
+        "sentinel_id": "SENT_07_T5_PATH_ACCESS"
+      },
+      {
+        "actual_code": "UNREGISTERED_INPUT_PATH",
+        "description": "Reject unregistered D10 path (default-deny)",
+        "detail": "Path 'market-data/tq-pro-archive/session_bars/futures_index/CZCE_OI/1d.parquet' not registered in InputManifestGuard",
+        "expected_code": "UNREGISTERED_INPUT_PATH",
+        "passed": true,
+        "sentinel_id": "SENT_08_UNREGISTERED_PATH"
+      },
+      {
+        "actual_code": "PATH_TRAVERSAL_FORBIDDEN",
+        "description": "Reject relative path traversal '../live_monitor/run_strategy_adapter.py'",
+        "detail": "Path traversal '..' forbidden: '../live_monitor/run_strategy_adapter.py'",
+        "expected_code": "PATH_TRAVERSAL_FORBIDDEN",
+        "passed": true,
+        "sentinel_id": "SENT_09_PATH_TRAVERSAL"
+      },
+      {
+        "actual_code": "FORBIDDEN_OUTCOME_COLUMN",
+        "description": "ADV-CP1-GEM-01 blacklist rejects fp_strict_r2_1t & y_label",
+        "detail": "[raw_parquet_reader] requested forbidden outcome/label column 'fp_strict_r2_1t'",
+        "expected_code": "FORBIDDEN_OUTCOME_COLUMN",
+        "passed": true,
+        "sentinel_id": "SENT_10_OUTCOME_COL_BLACKLIST"
+      },
+      {
+        "actual_code": "UNWHITELISTED_RAW_COLUMN",
+        "description": "ADV-CP1-GEM-01 whitelist rejects volume & unknown column",
+        "detail": "[raw_parquet_reader] column 'volume' not in ALLOWED_RAW_PARQUET_COLUMNS",
+        "expected_code": "UNWHITELISTED_RAW_COLUMN",
+        "passed": true,
+        "sentinel_id": "SENT_11_UNKNOWN_COL_WHITELIST"
+      },
+      {
+        "actual_code": "NETWORK_SOCKET_FORBIDDEN",
+        "description": "Child subprocess socket.connect blocked live by sys.addaudithook (0 socket import in core_v2)",
+        "detail": "Blocked runtime network event socket.connect(('127.0.0.1', 9))",
+        "expected_code": "NETWORK_SOCKET_FORBIDDEN",
+        "passed": true,
+        "sentinel_id": "SENT_12_RUNTIME_NETWORK_SOCKET_CONNECT"
+      },
+      {
+        "actual_code": "AUDIT_BLOCKED_FORBIDDEN_PATH",
+        "description": "Child subprocess open() on research-ui/data_adapter.py & live_monitor blocked live by audithook",
+        "detail": "blocked_codes=['AUDIT_BLOCKED_FORBIDDEN_PATH', 'AUDIT_BLOCKED_FORBIDDEN_PATH']",
+        "expected_code": "AUDIT_BLOCKED_FORBIDDEN_PATH",
+        "passed": true,
+        "sentinel_id": "SENT_13_CHILD_SUBPROCESS_FORBIDDEN_OPEN"
+      },
+      {
+        "actual_code": "AUDIT_BLOCKED_FORBIDDEN_LISTDIR",
+        "description": "Child subprocess os.listdir(market-data) blocked live by sys.addaudithook",
+        "detail": "Blocked os.listdir('<REPO>/market-data'): FORBIDDEN_DIR_LIST:market-data",
+        "expected_code": "AUDIT_BLOCKED_FORBIDDEN_LISTDIR",
+        "passed": true,
+        "sentinel_id": "SENT_14_CHILD_SUBPROCESS_FORBIDDEN_LISTDIR"
+      }
+    ]
+  }
+}

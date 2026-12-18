@@ -1,0 +1,58 @@
+{
+  "schema_version": "EV02_02A_BUDGET_V1",
+  "work_order": "LC5-EVO-D1.2 / CP-2 / 02a / EV02_CORE_V2",
+  "package_02_total_budget_class": "M",
+  "package_02_total_cap_wall_minutes": 240.0,
+  "package_02_total_cap_core_hours": 16.0,
+  "builder_02a_sub_budget": {
+    "cap_wall_minutes": 50.0,
+    "cap_core_hours": 3.0,
+    "cap_cores": 4,
+    "cap_ram_gib": 8.0,
+    "cap_review_zip_mib": 5.0
+  },
+  "lifecycle_timestamps_utc": {
+    "assignment_received_utc": "2026-12-18T01:04:58Z",
+    "seq0_preregistration_lock_utc": "2026-12-18T01:12:23Z",
+    "seq1_pilot_1pct_utc": "2026-12-18T01:26:20Z",
+    "seq5_final_primary_pass_utc": "2026-12-18T01:44:45Z",
+    "seq6_final_replay_pass_utc": "2026-12-18T01:46:46Z",
+    "sealed_utc": "2026-12-18T01:50:00Z"
+  },
+  "pilot_1pct_extrapolation": {
+    "seq": 1,
+    "pilot_wall_seconds": 2.213454,
+    "pilot_cpu_seconds": 0.957074,
+    "pilot_peak_rss_bytes": 101236736,
+    "extrapolated_wall_minutes": 1.1067,
+    "extrapolated_core_hours": 0.015951,
+    "within_cap_before_full_run": true
+  },
+  "authoritative_final_cycle_seq5_seq6": {
+    "primary_seq5_wall_seconds": 140.421502,
+    "primary_seq5_cpu_seconds": 128.189866,
+    "primary_seq5_peak_rss_bytes": 1163558912,
+    "replay_seq6_wall_seconds": 119.993363,
+    "replay_seq6_cpu_seconds": 115.599,
+    "replay_seq6_peak_rss_bytes": 1180024832,
+    "offline_verify_tamper15_unittest18_wall_seconds": 15.0,
+    "cycle_total_wall_minutes": 4.5902,
+    "cycle_total_measured_cpu_core_hours": 0.071886
+  },
+  "cumulative_all_ledger_attempts_seq1_to_seq6": {
+    "total_compute_wall_seconds": 675.00954,
+    "total_compute_wall_minutes": 11.2502,
+    "total_lifecycle_wall_minutes_from_assignment": 45.0333,
+    "total_lifecycle_wall_minutes_from_seq0": 37.6167,
+    "conservative_cumulative_cpu_seconds": 677.127161,
+    "conservative_cumulative_core_hours": 0.188091,
+    "conservative_2core_ceiling_core_hours": 0.3861,
+    "peak_rss_bytes": 1184743424,
+    "peak_rss_gib": 1.1034,
+    "max_concurrent_cores": 2,
+    "cpu_timing_note": "seq=2 logged -19879.699557s and seq=3..4 clamped to 0.0s due to local variable shadowing `c0 = 20000.0` inside test_04 overwriting CPU timer `c0`; fixed in seq=5..6 (`cpu_t0` vs `mirror_pivot`), yielding accurate measured CPU 128.19s and 115.60s. Conservative cumulative CPU counts seq=2..4 at 1.0x wall time plus 20s offline checks."
+  },
+  "within_all_builder_02a_caps": true,
+  "remaining_package_02_headroom_wall_minutes_estimate": 194.9667,
+  "remaining_package_02_headroom_core_hours_estimate": 15.6139
+}

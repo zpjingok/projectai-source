@@ -1,0 +1,74 @@
+{
+  "schema_version": "EV03_02B_BUDGET_V1",
+  "work_order": "LC5-EVO-D1.2 / CP-2 / 02b / EV03 / FILL_BRIDGE_G0",
+  "package_02_total_budget_class": "M",
+  "package_02_total_cap_wall_minutes": 240.0,
+  "package_02_total_cap_core_hours": 16.0,
+  "builder_02b_sub_budget": {
+    "cap_wall_minutes": 65.0,
+    "cap_core_hours": 4.0,
+    "cap_cores": 4,
+    "cap_ram_gib": 8.0,
+    "cap_review_zip_mib": 5.0
+  },
+  "lifecycle_timestamps_utc": {
+    "assignment_received_utc": "2026-12-18T02:00:18Z",
+    "seq0_preregistration_lock_utc": "2026-12-18T02:11:39Z",
+    "seq1_pilot_1pct_utc": "2026-12-18T02:17:34Z",
+    "seq2_fail_self_check_utc": "2026-12-18T02:18:28Z",
+    "seq3_fail_report_provenance_utc": "2026-12-18T02:22:12Z",
+    "seq4_final_primary_pass_utc": "2026-12-18T02:23:16Z",
+    "seq5_final_replay_pass_utc": "2026-12-18T02:23:52Z",
+    "sealed_utc": "2026-12-18T02:27:30Z"
+  },
+  "pilot_1pct_extrapolation": {
+    "seq": 1,
+    "pilot_segments": 4,
+    "total_segments": 331,
+    "pilot_fraction_pct": 1.2085,
+    "pilot_signals_processed": 442,
+    "pilot_account_trades": 193,
+    "pilot_wall_seconds": 1.5879,
+    "pilot_cpu_seconds": 0.5523,
+    "pilot_peak_rss_bytes": 287195136,
+    "extrapolated_full_wall_minutes_with_25pct_margin": 2.7375,
+    "extrapolated_full_core_hours_with_25pct_margin": 0.015869,
+    "within_cap_before_full_run": true
+  },
+  "authoritative_final_cycle_seq4_seq5": {
+    "primary_seq4_wall_seconds": 38.4333,
+    "primary_seq4_cpu_seconds": 34.875,
+    "primary_seq4_peak_rss_bytes": 385105920,
+    "replay_seq5_wall_seconds": 35.2886,
+    "replay_seq5_cpu_seconds": 33.012,
+    "replay_seq5_peak_rss_bytes": 380338176,
+    "offline_verify_tamper16_unittest17_pack_dual_replay_wall_seconds": 12.0,
+    "offline_verify_tamper16_unittest17_pack_dual_replay_cpu_seconds": 10.0,
+    "cycle_total_wall_minutes": 1.4287,
+    "cycle_total_measured_cpu_core_hours": 0.021635
+  },
+  "cumulative_all_ledger_attempts_seq1_to_seq5": {
+    "ledger_compute_wall_seconds": 157.3098,
+    "ledger_compute_wall_minutes": 2.6218,
+    "total_compute_including_offline_wall_seconds": 169.3098,
+    "total_compute_including_offline_wall_minutes": 2.8218,
+    "total_lifecycle_wall_minutes_from_assignment": 27.2,
+    "total_lifecycle_wall_minutes_from_seq0": 15.85,
+    "ledger_cumulative_cpu_seconds": 145.4393,
+    "ledger_cumulative_core_hours": 0.0404,
+    "total_cumulative_including_offline_cpu_seconds": 155.4393,
+    "total_cumulative_including_offline_core_hours": 0.043178,
+    "conservative_2core_ceiling_core_hours": 0.094061,
+    "peak_rss_bytes": 385105920,
+    "peak_rss_gib": 0.3587,
+    "max_concurrent_cores": 2,
+    "cpu_timing_note": "seq=1,4,5 CPU measured directly as parent + child process CPU time; seq=2 and seq=3 failed self-checks counted conservatively at 38.0s and 39.0s CPU plus 10.0s offline verification/tamper/pack/replay."
+  },
+  "within_all_builder_02b_caps": true,
+  "package_02_headroom_after_02a_and_02b_estimate": {
+    "prior_02a_lifecycle_wall_minutes": 45.0333,
+    "prior_02a_conservative_2core_core_hours": 0.3861,
+    "remaining_wall_minutes_estimate": 167.7667,
+    "remaining_core_hours_estimate": 15.5198
+  }
+}

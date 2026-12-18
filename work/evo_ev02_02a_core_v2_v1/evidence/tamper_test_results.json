@@ -1,0 +1,98 @@
+{
+  "all_passed": true,
+  "cases": [
+    {
+      "actual_reject": "ASSERTION_17_FAILED",
+      "expected_reject": "ASSERTION_17_FAILED",
+      "passed": true,
+      "tamper_id": "TAMP_01_ASSERTION_17_FAIL"
+    },
+    {
+      "actual_reject": "LEGACY_SUITE_STATUS_TAMPERED",
+      "expected_reject": "LEGACY_SUITE_STATUS_TAMPERED",
+      "passed": true,
+      "tamper_id": "TAMP_02_ERASE_LEGACY_BLOCKED_STATUS"
+    },
+    {
+      "actual_reject": "MISSING_DCE_P_INC_E01_S2_01",
+      "expected_reject": "MISSING_DCE_P_INC_E01_S2_01",
+      "passed": true,
+      "tamper_id": "TAMP_03_ERASE_DCE_P_INC_E01_S2_01"
+    },
+    {
+      "actual_reject": "CUTOFF_EXCEEDS_D_CEILING",
+      "expected_reject": "CUTOFF_EXCEEDS_D_CEILING",
+      "passed": true,
+      "tamper_id": "TAMP_04_POST_2023_CUTOFF_LEAK"
+    },
+    {
+      "actual_reject": "FORBIDDEN_T5_SYMBOL",
+      "expected_reject": "FORBIDDEN_T5_SYMBOL",
+      "passed": true,
+      "tamper_id": "TAMP_05_T5_SYMBOL_IN_EXPOSURE"
+    },
+    {
+      "actual_reject": "SYMBOL_NOT_IN_D10_WHITELIST",
+      "expected_reject": "SYMBOL_NOT_IN_D10_WHITELIST",
+      "passed": true,
+      "tamper_id": "TAMP_06_NON_D10_SYMBOL_IN_EXPOSURE"
+    },
+    {
+      "actual_reject": "POST_2023_ROWS_MATERIALIZED",
+      "expected_reject": "POST_2023_ROWS_MATERIALIZED",
+      "passed": true,
+      "tamper_id": "TAMP_07_POST_2023_ROW_IN_ACCESS_LOG"
+    },
+    {
+      "actual_reject": "FORBIDDEN_OUTCOME_COLUMN",
+      "expected_reject": "FORBIDDEN_OUTCOME_COLUMN",
+      "passed": true,
+      "tamper_id": "TAMP_08_OUTCOME_COLUMN_IN_ACCESS_LOG"
+    },
+    {
+      "actual_reject": "PRODUCTION_FORBIDDEN_OPEN_IN_TRACE",
+      "expected_reject": "PRODUCTION_FORBIDDEN_OPEN_IN_TRACE",
+      "passed": true,
+      "tamper_id": "TAMP_09_PRODUCTION_FORBIDDEN_OPEN_IN_TRACE"
+    },
+    {
+      "actual_reject": "HOST_PERSONAL_PATH_LEAK",
+      "expected_reject": "HOST_PERSONAL_PATH_LEAK",
+      "passed": true,
+      "tamper_id": "TAMP_10_HOST_PERSONAL_PATH_IN_TRACE"
+    },
+    {
+      "actual_reject": "TEST_14_TOLERANCE_LOOSENED",
+      "expected_reject": "TEST_14_TOLERANCE_LOOSENED",
+      "passed": true,
+      "tamper_id": "TAMP_11_LOOSEN_TEST_14_TOLERANCE"
+    },
+    {
+      "actual_reject": "FORBIDDEN_IMPORT_AST",
+      "expected_reject": "FORBIDDEN_IMPORT_AST",
+      "passed": true,
+      "tamper_id": "TAMP_12_FORBIDDEN_SOCKET_IMPORT_IN_CORE_V2"
+    },
+    {
+      "actual_reject": "REPORT_MD_DRIFT_FROM_JSON",
+      "expected_reject": "REPORT_MD_DRIFT_FROM_JSON",
+      "passed": true,
+      "tamper_id": "TAMP_13_REPORT_MD_NUMBER_DRIFT"
+    },
+    {
+      "actual_reject": "CORE_COMPATIBILITY_MD_DRIFT",
+      "expected_reject": "CORE_COMPATIBILITY_MD_DRIFT",
+      "passed": true,
+      "tamper_id": "TAMP_14_CORE_COMPATIBILITY_MD_DRIFT"
+    },
+    {
+      "actual_reject": "CORE_V2_SOURCE_SHA_MISMATCH",
+      "expected_reject": "CORE_V2_SOURCE_SHA_MISMATCH",
+      "passed": true,
+      "tamper_id": "TAMP_15_CORE_V2_SOURCE_SHA_DRIFT"
+    }
+  ],
+  "n_cases": 15,
+  "n_passed": 15,
+  "schema_version": "EV02_02A_TAMPER_SUITE_V1"
+}

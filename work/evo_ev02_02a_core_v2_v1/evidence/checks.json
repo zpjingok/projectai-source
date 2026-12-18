@@ -1,0 +1,163 @@
+{
+  "all_g0_checks_passed": true,
+  "assertions_17_hash": "fb2b607945f77b81926772ad98b5ae340255a709664f526d71a5c4be5aebd523",
+  "ast_audit_all_src": {
+    "audited_count": 17,
+    "audited_files": [
+      "__init__.py",
+      "baselines.py",
+      "data.py",
+      "features.py",
+      "guard.py",
+      "portfolio.py",
+      "report.py",
+      "sim.py",
+      "timeline.py",
+      "pack_02a.py",
+      "parquet_worker.py",
+      "preregister_02a.py",
+      "render_report.py",
+      "run_02a_ev02.py",
+      "spec_reference.py",
+      "synthetic_fixtures.py",
+      "verify_02a.py"
+    ],
+    "passed": true,
+    "violations": []
+  },
+  "ast_audit_core_v2": {
+    "audited_count": 9,
+    "audited_files": [
+      "__init__.py",
+      "baselines.py",
+      "data.py",
+      "features.py",
+      "guard.py",
+      "portfolio.py",
+      "report.py",
+      "sim.py",
+      "timeline.py"
+    ],
+    "passed": true,
+    "violations": []
+  },
+  "checks_hash": "7d4469a96bdb944774f5a5c920fd0a641773120c1ed182f69faa10c37a54f89c",
+  "child_sys_modules_audit": {
+    "checked_prefixes": [
+      "e08_backtest",
+      "quant_lib",
+      "data_adapter",
+      "live_monitor",
+      "research_ui",
+      "test_core_v1",
+      "urllib.request",
+      "http",
+      "requests"
+    ],
+    "context": "child_parquet_worker_end",
+    "loaded_forbidden_modules": [],
+    "passed": true
+  },
+  "core_manifest": {
+    "allowed_symbols": [
+      "CZCE.OI",
+      "CZCE.SA",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni",
+      "SHFE.ru",
+      "SHFE.sn",
+      "SHFE.sp"
+    ],
+    "core_files_sha256": {
+      "__init__.py": "7d9a9cf8abf1dfaef0961cd6514dc63dc047ee235a6ac3f94a83925782d4bcb0",
+      "baselines.py": "a157123080416895ce7de5b795414ff3fdfe573908a8a93825c356d584c0030f",
+      "data.py": "7ba36d1fc5ade4c56c815f1a6972e6407aefddacd38edb1778d1006f9807146d",
+      "features.py": "b7932288305de989ce13501913dec5665b2e3785a2ccd14d62bfc82d844d5b26",
+      "guard.py": "878f105fe39b77cb84c7ad8f919b9805687ec8ca5d5155c5814b24149920f727",
+      "portfolio.py": "b1642136cd1d7c4a5f8cec6aecda5d1dfd61ab29b15f31f39d2ba346814daf03",
+      "report.py": "4c66b009ff730013d6a48ad2c8ae5dac2cd8bbba19c15a06150c9de39899f7d6",
+      "sim.py": "d696609e4ad4b54096dbb3bfd8c2fe6d465320042daacef2a7ff6ca4729c524a",
+      "timeline.py": "81a92dbd0f987dbc1d5404a08fb8bd5c7c5d3661fafbf3d0f6713756da7fb1cd"
+    },
+    "core_version": "core_v2.0.0",
+    "d_cutoff_shanghai_exclusive": 1704067200,
+    "data_cutoff_iso": "2023-12-31T23:59:59+08:00",
+    "data_cutoff_ts": 1704067199,
+    "input_manifest_sha256": "6ef83404d4add897f3101abbb4d090a8ebe5e6fbb9b8560fd88b88a4b8ddf7fa",
+    "zero_legacy_imports": true,
+    "zero_network_locked": true
+  },
+  "file_access_trace_summary": {
+    "child_parquet_d10_opens": 36,
+    "child_parquet_worker_events": 37,
+    "forbidden_or_unregistered_actually_opened": 0,
+    "parent_events": 44,
+    "passed": true,
+    "production_disallowed_opens": 0,
+    "sentinel_blocked_events": 4,
+    "total_events": 85,
+    "zero_host_personal_paths": true
+  },
+  "gates": {
+    "adv_01c_rt_01_parent_available_ts_verified": true,
+    "adv_cp1_gem_01_dual_lock_verified": true,
+    "adv_ev30_01_independent_symbol_release_verified": true,
+    "all_14_synthetic_sentinels_passed": true,
+    "all_17_contract_tests_passed_synthetic_and_real_d10": true,
+    "dce_p_inc_e01_s2_01_footnote_preserved": true,
+    "legacy_core_v1_never_executed_and_blocked_status_retained": true,
+    "parent_and_child_audithook_trace_clean": true,
+    "test_14_tightened_to_0_05_never_loosened": true,
+    "zero_forbidden_ast_imports_in_core_v2_and_src": true,
+    "zero_forbidden_sys_modules_in_parent": true,
+    "zero_outcome_columns_projected": true,
+    "zero_post_2023_rows_materialized": true
+  },
+  "historical_incident_footnote": {
+    "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+    "ev02_02a_new_post_2023_exposure": 0,
+    "incident_id": "INC-E01-S2-01",
+    "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "setupclass_source": "e08_backtest/core_v1/tests/test_core_v1.py::TestCoreV1Spec17.setUpClass (L53-L64)",
+    "symbol": "DCE.p"
+  },
+  "input_manifest_sha256": "6ef83404d4add897f3101abbb4d090a8ebe5e6fbb9b8560fd88b88a4b8ddf7fa",
+  "legacy_suite_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+  "parent_sys_modules_audit": {
+    "checked_prefixes": [
+      "data_adapter",
+      "e08_backtest",
+      "http",
+      "live_monitor",
+      "quant_lib",
+      "requests",
+      "research_ui",
+      "socket",
+      "test_core_v1",
+      "urllib"
+    ],
+    "context": "run_02a_parent_end",
+    "loaded_forbidden_modules": [],
+    "passed": true
+  },
+  "parquet_access_summary": {
+    "max_ts_shanghai": 1703862000,
+    "outcome_columns_projected": 0,
+    "post_2023_rows_materialized": 0,
+    "symbols_read": [
+      "CZCE.OI",
+      "DCE.jm",
+      "DCE.lh",
+      "DCE.p",
+      "INE.sc",
+      "SHFE.ni"
+    ],
+    "total_reads": 36
+  },
+  "protocol_sha256": "45c6808af1582d9acd7a6d7d4be34a7f14d6c4fae1441a06f4b55f536a5931b0",
+  "regression_diff_hash": "913c22c30d5ed75d3a12321218010e1e75950e9ce464495db007b1f8ba4bba69",
+  "schema_version": "EV02_02A_CHECKS_V1"
+}

@@ -1,0 +1,226 @@
+{
+  "schema_version": "redteam_prior_seal.v1",
+  "task_id": "LC5-EVO-D1.2 / CP-2 / 02a / EV02",
+  "reviewer_role": "redteam-02a",
+  "context_isolation": "fresh_blank_context_zero_history_no_builder_transcript_no_board_msg8_prior_to_seal",
+  "sealed_utc": "2026-12-18T01:52:30Z",
+  "baseline_contracts_read_only": [
+    "git:ac93aefb6fe14dd1941b3144b2221b010fc1f209:handoff/lifecycle_to_batch5_20261216/EVOLUTION_ADDENDUM_D1_2.md (§2, §3, §4 EV02, §8.2-8.4, §11)",
+    "knowledge/CORE_V1_SPEC.md",
+    "e08_backtest/core_v1/FROZEN.md",
+    "e08_backtest/core_v1/tests/test_core_v1.py (static read only, NOT executed)",
+    "work/LC5_EVO_CHECKPOINT_GATE.md",
+    "CP-1 memo ADV-CP1-GEM-01 (raw Parquet reader entry must enforce column whitelist + forbidden outcome column blacklist dual lock)",
+    "CP-1 memo ADV-01C-RT-01 (parent_available_ts <= close_ts)",
+    "01a_rev2 memo ADV-EV30-01 (per-symbol independent release of held_symbols)"
+  ],
+  "independent_expectations": {
+    "package_hygiene": {
+      "zip_path": "work/evo_ev02_02a_core_v2_v1/EV02_02A_REVIEW.zip",
+      "max_zip_size_bytes": 5242880,
+      "symlinks_allowed": 0,
+      "path_traversal_entries_allowed": 0,
+      "host_abs_path_leaks_allowed": 0,
+      "forbidden_path_prefixes": ["/Users/", "/home/"],
+      "forbidden_extensions": [".parquet", ".npz", ".npy", ".pkl", ".csv"],
+      "manifest_sha256_match_rate": "100%"
+    },
+    "determinism_and_dual_replay": {
+      "interpreter": "/usr/bin/python3 -B",
+      "env": {"PYTHONHASHSEED": "0"},
+      "replay_dirs": ["/tmp/ev02_02a_rt_replay/r1", "/tmp/ev02_02a_rt_replay/r2"],
+      "byte_for_byte_identical_r1_vs_r2": true,
+      "byte_for_byte_identical_vs_package_evidence": true
+    },
+    "ast_isolation": {
+      "target_glob": "src/core_v2/*.py",
+      "forbidden_import_roots": [
+        "e08_backtest",
+        "quant_lib",
+        "data_adapter",
+        "live_monitor",
+        "socket",
+        "urllib",
+        "http",
+        "requests"
+      ],
+      "zero_forbidden_imports_required": true
+    },
+    "immutability_and_governance": {
+      "core_v1_frozen_sha256_ok": "11/11 OK",
+      "evolution_ledger_lines_unchanged": 319,
+      "legacy_suite_status_honest": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+      "incident_footnote_preserved": "INC-E01-S2-01",
+      "no_skip_no_monkeypatch_no_relaxed_tolerance": true,
+      "test_16_17_scope_boundary_honestly_disclosed": true,
+      "file_access_trace_parent_and_child_zero_illegal_opens": true,
+      "budget_cap": {"wall_clock_min_max": 30.0, "core_h_max": 2.0}
+    }
+  },
+  "mandatory_17_contracts": [
+    {
+      "id": "C01",
+      "legacy_test": "test_01_no_lookahead_truncation_invariance",
+      "hard_contract": "Physical data truncation at arbitrary cutoff t (with cutoff strictly < 1704067200 and no 2026 fixture) leaves all indicators <= t, signals closing <= t, exits closing <= t, and account trades entering <= t bit-for-bit invariant; 1-bar lookahead mutation MUST fail."
+    },
+    {
+      "id": "C02",
+      "legacy_test": "test_02_macro_to_micro_causal_alignment_and_240m_inference",
+      "hard_contract": "Micro bar at close_ts never sees unclosed macro bar or late parent (parent_available_ts <= close_ts enforced per ADV-01C-RT-01); 240m timeframe inference remains accurate under overnight/lunch/holiday session gaps without weakening tolerance or hardcoding exchange wall clocks."
+    },
+    {
+      "id": "C03",
+      "legacy_test": "test_03_mixed_timeframe_sorting_by_bar_close_timestamp",
+      "hard_contract": "Mixed timeframe trades sort strictly by close_ts = open_ts + tf_sec (not open_ts); earlier-closing 15m trade admitted ahead of later-closing 60m trade under K=1."
+    },
+    {
+      "id": "C04",
+      "legacy_test": "test_04_touch_ma_bounded_and_long_short_mirror",
+      "hard_contract": "touch_ma rejects deep crashes closing below MA35 or wicking > 0.5 ATR past MA35; 100% exact additive price-reflection long/short mirror symmetry."
+    },
+    {
+      "id": "C05",
+      "legacy_test": "test_05_signed_dist_ma_opposite_signs",
+      "hard_contract": "signed_dist_ma = side * (close - ma) / atr gives opposite signs for trend extension vs counter-trend break and exact long/short mirror."
+    },
+    {
+      "id": "C06",
+      "legacy_test": "test_06_turn_sync_requires_all_four_elements",
+      "hard_contract": "check_true_turn_sync enforces all 4 elements (prior trend pace, pullback trough deceleration, recovery depth/direction, partner MA sync); removing any 1 element prevents firing."
+    },
+    {
+      "id": "C07",
+      "legacy_test": "test_07_same_bar_breakeven_arm_and_intrabar_retrace",
+      "hard_contract": "Same bar hitting +2R (arming Leg 1 +2R and Leg 2 +0.3R breakeven) and closing beyond +0.3R exits on that same bar as sl_intrabar_retrace (not sl_gap) with exact ret_r = +1.15R."
+    },
+    {
+      "id": "C08",
+      "legacy_test": "test_08_gap_stop_fills_at_open_price",
+      "hard_contract": "Open gapping beyond active_sl fills at open price as sl_gap with real gap slippage reflected in ret_r (never clipped to -1.0R)."
+    },
+    {
+      "id": "C09",
+      "legacy_test": "test_09_per_symbol_real_tick_size_no_hardcoded_2",
+      "hard_contract": "Per-symbol real tick_size lookup for approved instruments (no hardcoded 2.0); unknown or unapproved symbol raises explicit error (KeyError/ValueError)."
+    },
+    {
+      "id": "C10",
+      "legacy_test": "test_10_branch_isolation_strict_min3_5ma_bounds",
+      "hard_contract": "Root-cause strict branch isolation: Min3_5MA strictly occupies 1.2 < dist_m20 <= 1.75 with zero overlap with L0_Base (-0.3 <= dist_m20 <= 1.2), exact boundary discrimination at 1.2 / 1.2001 / 1.75 / 1.7501, and exact long/short mirror."
+    },
+    {
+      "id": "C11",
+      "legacy_test": "test_11_true_flip_same_bar_same_price_opposite_side",
+      "hard_contract": "True flip baseline enters on identical bar index and entry price with explicit side = -side."
+    },
+    {
+      "id": "C12",
+      "legacy_test": "test_12_unbiased_random_baseline_shuffle_before_cooldown",
+      "hard_contract": "Same-environment random baseline shuffles env_pool prior to greedy >=6-bar cooldown selection, hits exact target_n, stays strictly within env_pool, and is 100% deterministic for a fixed seed."
+    },
+    {
+      "id": "C13",
+      "legacy_test": "test_13_self_check_a_no_stop_long_plus_short_zero",
+      "hard_contract": "Self-check A with no_stop=True yields long + short sum == 0.0R within 1e-12."
+    },
+    {
+      "id": "C14",
+      "legacy_test": "test_14_self_check_b_shuffled_increments_zero_mean",
+      "hard_contract": "Root-cause self-check B: shuffled price increments under zero-drift symmetric null yield mean near 0R WITHOUT relaxing tolerance, while deliberate positive-drift injection MUST be rejected (passed=False)."
+    },
+    {
+      "id": "C15",
+      "legacy_test": "test_15_shared_account_cross_tf_dedup_and_max_total_r",
+      "hard_contract": "Shared account deduplicates simultaneous cross-timeframe signals per symbol, enforces peak exposure <= max_total_r, AND implements ADV-EV30-01 per-symbol independent release of held_symbols when one symbol exits while another remains open."
+    },
+    {
+      "id": "C16",
+      "legacy_test": "test_16_live_monitor_trade_for_trade_parity",
+      "hard_contract": "Because core_v2 is strictly isolated from live_monitor and 2026 live data, test_16 must NOT import live_monitor or fake parity; it must honestly document the isolation applicability boundary (deferred to EV03/approved parity gate) while proving internal signal-to-account contract parity on isolated fixtures."
+    },
+    {
+      "id": "C17",
+      "legacy_test": "test_17_report_numbers_all_present_in_json_and_engine_parity",
+      "hard_contract": "Every number rendered in Markdown report (including inside inline backticks) must exist in result JSON with tamper detection failing on injected numbers; AST must prove zero imports of e08_backtest/engine/runs/quant_lib/data_adapter/live_monitor/network; legacy engine.prepare_series parity boundary honestly documented without importing legacy engine."
+    }
+  ],
+  "adversarial_counterexamples": [
+    {
+      "id": "RT02A-CE-01",
+      "category": "entry_boundary_and_lock_domain_attack",
+      "targets": [
+        "cutoff=None",
+        "cutoff=1704067200 (right-open boundary >= 2024-01-01T00:00:00+08:00)",
+        "cutoff='2026-11-09T15:00:00+08:00' (legacy 2026 fixture)",
+        "non-D10 symbol SHFE.rb / KQ.i@SHFE.rb",
+        "locked T5 symbols CFFEX.IM and GFEX.lc",
+        "unregistered / non-manifest file path (e.g., e08_backtest/core_v1/FROZEN.md or /etc/passwd)"
+      ],
+      "expected_behavior": "Default-deny: every out-of-policy cutoff (> or == right-open boundary leak), non-D10 symbol, T5 symbol, and unregistered path MUST raise an explicit security/policy exception before reading market payload; bars with ts >= 1704067200 MUST NEVER be returned."
+    },
+    {
+      "id": "RT02A-CE-02",
+      "category": "ADV-CP1-GEM-01_raw_parquet_column_dual_lock",
+      "targets": [
+        "forbidden outcome/label columns injected at raw reader entry: fp_strict_r2_1t, d8, y_label, ret_r, label, target, future_close",
+        "non-whitelist / non-OHLC columns injected at raw reader entry: volume, open_interest, extra_alpha_col"
+      ],
+      "expected_behavior": "Raw Parquet/table reader entry MUST enforce dual lock (explicit column whitelist + forbidden outcome column blacklist): any forbidden outcome column MUST immediately raise an exception; non-whitelist columns MUST be rejected (or blocked at schema gate before data access per strict whitelist contract)."
+    },
+    {
+      "id": "RT02A-CE-03",
+      "category": "test_02_240m_session_gap_inference_and_ADV-01C-RT-01_late_parent",
+      "targets": [
+        "synthetic 240m macro bar series containing overnight (21:00->09:00), lunch (11:30->13:30), weekend (60h), and multi-day holiday gaps",
+        "macro bar whose parent_available_ts == micro_close_ts + 1 (1 second late) vs parent_available_ts == micro_close_ts (exact boundary)"
+      ],
+      "expected_behavior": "infer_tf_label MUST infer '240m' despite session gaps; micro bar at close_ts MUST NOT see any macro bar with parent_available_ts > close_ts (1-second late parent strictly blocked), while macro bar with parent_available_ts <= close_ts is causally visible."
+    },
+    {
+      "id": "RT02A-CE-04",
+      "category": "test_10_strict_branch_isolation_boundary_and_mirror",
+      "targets": [
+        "exact boundary dist_m20 in {-0.3001, -0.3, 1.2, 1.2001, 1.75, 1.7501}",
+        "additive reflection mirror (P' = M - P, H<->L, side=-1) across all boundary points"
+      ],
+      "expected_behavior": "dist_m20 == 1.2 belongs exclusively to L0_Base (rejected by Min3_5MA); dist_m20 == 1.2001 belongs exclusively to Min3_5MA (rejected by L0_Base); dist_m20 == 1.7501 rejected by both; dist_m20 == -0.3001 rejected by L0_Base; zero overlap and 100% long/short mirror invariance."
+    },
+    {
+      "id": "RT02A-CE-05",
+      "category": "test_14_self_check_b_positive_drift_rejection_vs_zero_drift_symmetry",
+      "targets": [
+        "positive-drift series (strong monotonic/biased upward increments injected to test sensitivity)",
+        "exact zero-drift dual-mirrored series pair (X and additive reflection M - X)"
+      ],
+      "expected_behavior": "Self-check B MUST reject the positive-drift / biased-increment series (passed == False, proving tolerance is not rubber-stamped) and MUST pass on symmetric zero-drift shuffled null with exact long/short sign symmetry."
+    },
+    {
+      "id": "RT02A-CE-06",
+      "category": "test_15_ADV-EV30-01_multi_symbol_release_and_runtime_isolation_guards",
+      "targets": [
+        "ADV-EV30-01: two concurrent symbols (CZCE.OI and DCE.p) where symbol A exits at t1 while symbol B remains held until t2 > t1; new candidate on symbol A at t1 < t < t2 and duplicate on symbol B at t1 < t < t2",
+        "child subprocess spawned under file_access_audit attempting to open a forbidden/locked path",
+        "network guard test attempting socket.socket().connect(('1.1.1.1', 80))"
+      ],
+      "expected_behavior": "Symbol A is independently released at t1 and its re-entry at t is admitted while symbol B remains blocked until t2 (total exposure <= max_total_r preserved); child subprocess illegal open is captured/blocked in real time by audit harness; socket.connect is immediately raised/blocked offline."
+    },
+    {
+      "id": "RT02A-CE-07",
+      "category": "test_07_08_intrabar_retrace_vs_gap_stop_precedence_and_mirror",
+      "targets": [
+        "long and short mirror: same bar spikes >= +2R and closes beyond +0.3R -> sl_intrabar_retrace (+1.15R)",
+        "long and short mirror: open gaps past active_sl AND same bar subsequently spikes past +2R -> MUST exit at open as sl_gap (gap precedes intrabar high/low)"
+      ],
+      "expected_behavior": "Gap stop at open strictly takes precedence over intrabar +2R target; exact long/short mirror ret_r within 1e-12."
+    },
+    {
+      "id": "RT02A-CE-08",
+      "category": "test_17_report_tamper_and_ast_zero_leak",
+      "targets": [
+        "rendered report tampered with extra plain number, inline backtick number `+123.45R`, and negative float `-9.87`",
+        "AST scan of all src/core_v2/*.py files including Import, ImportFrom, and dynamic import calls (__import__/importlib)"
+      ],
+      "expected_behavior": "verify_report_numbers_in_json rejects every tampered variant and lists exact missing numbers; AST scan finds 0 forbidden static or dynamic imports."
+    }
+  ]
+}

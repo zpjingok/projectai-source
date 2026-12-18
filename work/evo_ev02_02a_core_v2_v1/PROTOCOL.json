@@ -1,0 +1,172 @@
+{
+  "adv_ev30_01_and_clean_portfolio_contract": {
+    "hardcoded_cut_2026_07_removed": true,
+    "per_symbol_independent_release_held_symbols": true
+  },
+  "authorized_symbols": [
+    "CZCE.OI",
+    "CZCE.SA",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "baseline_contract_anchor_head": "ac93aefb6fe14dd1941b3144b2221b010fc1f209",
+  "budget_contract": {
+    "builder_02a_cap_core_h": 3.0,
+    "builder_02a_cap_wall_min": 50.0,
+    "max_cores": 4,
+    "max_ram_gib": 8.0,
+    "max_zip_mb": 5.0,
+    "package_id": "02",
+    "package_tier": "M",
+    "package_total_core_h": 16.0,
+    "package_total_wall_min": 240.0
+  },
+  "card": "EV02",
+  "ceiling_self_report": {
+    "engineering": "CORE_V2_QUALIFICATION_PASS_PENDING_REVIEW",
+    "legacy_core_v1_suite": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "live_monitor_scope": "NOT_TESTED_ON_LIVE_2026_SEPARATE_AUTH_REQUIRED",
+    "next_authority": "NEXT_NONE"
+  },
+  "checkpoint": "CP-2",
+  "clock_and_cutoff_contract": {
+    "adv_01c_rt_01_enforced": true,
+    "allow_cutoff_none": false,
+    "d_cutoff_shanghai_exclusive": 1704067200,
+    "d_cutoff_utc_exclusive": 1704038400,
+    "d_cutoff_utc_ns_exclusive": 1704038400000000000,
+    "d_max_allowed_cutoff_inclusive": 1704067199,
+    "explicit_bar_close_ts_preserved": true,
+    "explicit_parent_available_ts_le_micro_close_ts": true,
+    "shanghai_utc_offset_sec": 28800
+  },
+  "core_version": "core_v2.0.0",
+  "current_git_head": "df29943beeeaf802469b59fcaa1273bd23842a56",
+  "domain": "S_SYNTHETIC_AND_D10_PRE2024_FIXTURES",
+  "dual_lock_reader_contract_adv_cp1_gem_01": {
+    "allowed_raw_parquet_columns_whitelist": [
+      "datetime",
+      "open_ts",
+      "close_ts",
+      "bar_minutes",
+      "open",
+      "high",
+      "low",
+      "close"
+    ],
+    "forbidden_outcome_exact_blacklist": [
+      "d8",
+      "d32",
+      "touch_order",
+      "y_label",
+      "y_primary",
+      "ret_r",
+      "pnl",
+      "position_pnl",
+      "outcome_end_ts",
+      "e1_exit_ts",
+      "first_s",
+      "first_d",
+      "peak_giveback",
+      "terminal_r",
+      "r_h32",
+      "real_reversal_rate",
+      "h32_real_reversal_rate",
+      "outer_fold_label",
+      "val_real_label",
+      "future_open",
+      "future_high",
+      "future_low",
+      "future_close",
+      "forensic_class_strict",
+      "forensic_class_strict_le23"
+    ],
+    "forbidden_outcome_prefix_blacklist": [
+      "fp_",
+      "pnl",
+      "mfe",
+      "mae",
+      "y_",
+      "net_advance_",
+      "future_",
+      "outcome_"
+    ],
+    "post_materialization_lt_1704067200_assert": true,
+    "pyarrow_pushdown_before_materialization": true,
+    "zero_volume_oi_projected": true
+  },
+  "exclusive_sandbox_dir": "work/evo_ev02_02a_core_v2_v1",
+  "forbidden_t5_symbols": [
+    "CFFEX.IM",
+    "CZCE.SH",
+    "GFEX.lc",
+    "SHFE.ao",
+    "SHFE.br"
+  ],
+  "gate": "G0",
+  "isolation_and_runtime_audit_contract": {
+    "audithook_events_captured": [
+      "open",
+      "os.listdir",
+      "os.scandir",
+      "socket.connect",
+      "socket.getaddrinfo",
+      "urllib.Request",
+      "subprocess.Popen"
+    ],
+    "forbidden_ast_and_sys_modules": [
+      "e08_backtest",
+      "quant_lib",
+      "data_adapter",
+      "live_monitor",
+      "socket",
+      "urllib",
+      "http",
+      "requests"
+    ],
+    "historical_incident_footnote": {
+      "classification": "CONTAINED_SUBPROCESS_READ_NO_D_CONTAMINATION",
+      "ev02_02a_new_post_2023_exposure": 0,
+      "incident_id": "INC-E01-S2-01",
+      "symbol": "DCE.p"
+    },
+    "legacy_suite_executed": false,
+    "legacy_suite_permanent_status": "BLOCKED_ALL_17_BY_SETUPCLASS_2026_DATA_NOT_SIGNED",
+    "parent_and_child_audithook_trace_path": "evidence/file_access_trace.jsonl",
+    "runtime_network_blocked_via_audithook": true
+  },
+  "protocol_id": "LC5-EVO-D1.2-CP2-02A-EV02-CORE-V2-V1",
+  "registered_at_utc": "2026-12-18T01:12:23Z",
+  "registered_before_first_data_read": true,
+  "schema_version": "LC5_EVO_D1_2_EV02_PROTOCOL_V1",
+  "verification_contract_17_plus_sentinels": {
+    "min_synthetic_sentinels": 12,
+    "min_tamper_cases": 12,
+    "planned_synthetic_sentinels": 14,
+    "planned_tamper_cases": 14,
+    "test_02_fix_target": "equal-trading-minute 240m session bars infer '240m' (both with metadata and timestamp-only) + synthetic overnight 240m + ADV-01C-RT-01 parent_available_ts <= micro_close_ts",
+    "test_10_fix_target": "non-zero Min3_5MA (1.2 < dist_m20 <= 1.75) and L0_Base (-0.3 <= dist_m20 <= 1.2) with 0 overlap on BOTH synthetic and multi-year <2024 D10 real fixtures + loose-threshold negative mutation",
+    "test_14_fix_target": {
+      "max_abs_mean_nostop_r": 1e-12,
+      "max_abs_mean_x2_r": 0.05,
+      "max_abs_z_x2": 2.5,
+      "n_seeds": 32,
+      "positive_drift_negative_mutation_required": true,
+      "strictly_tighter_than_core_v1_0_10": true
+    },
+    "test_16_17_honest_parity_scope": {
+      "applicable_scope": "D10_PRE2024_RESEARCH_AND_FILL_BRIDGE_ONLY",
+      "independent_spec_reference_module": "src/spec_reference.py",
+      "legacy_engine_imported": false,
+      "live_monitor_imported": false,
+      "live_monitor_production_cutover": "OUT_OF_SCOPE_REQUIRES_SEPARATE_ZPJ_AUTH_PER_CORE_V1_SPEC_L59"
+    }
+  },
+  "work_order": "02a"
+}

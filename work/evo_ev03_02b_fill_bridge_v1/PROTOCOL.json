@@ -1,0 +1,124 @@
+{
+  "account_layer_cash_ledger_contract": {
+    "adv_ev30_01_independent_release": true,
+    "cash_conservation_tolerance_yuan": 1e-06,
+    "cash_start_yuan": 1000000.0,
+    "cost_tiers": [
+      "0t_commission_only",
+      "1t_primary",
+      "2t_stress"
+    ],
+    "lot_sizing": "floor(5000.0 / (risk_px * multiplier + pretrade_1t_cost_per_lot_yuan))",
+    "max_positions_per_symbol": 1,
+    "queue_order": "(signal_close_ts, -tf_seconds, symbol, side, event_uid)",
+    "reject_if_lots_lt_1": "REJECT_INSUFFICIENT_RISK_BUDGET_FOR_1_LOT",
+    "risk_budget_frac": 0.005,
+    "risk_budget_yuan": 5000.0,
+    "sanitized_ledger_max_mb": 1.5,
+    "sanitized_ledger_path": "evidence/account_ledger_sanitized.jsonl"
+  },
+  "advisories_absorbed": {
+    "ADV-02A-RT-01": "Runtime sys.addaudithook upgraded to strict explicit repo allowlist (ZERO repo_other_allowed)",
+    "ADV-02A-RT-02": "Bare no-underscore label/target/outcome added to FORBIDDEN_OUTCOME_EXACT at schema & request level",
+    "ADV-02A-RT-03": "Every market bar explicitly carries bar_minutes and close_ts metadata validated before execution",
+    "ADV-02A-RT-05": "AST audit intercepts BOTH static imports AND dynamic __import__ / importlib.import_module / eval / exec",
+    "ADV-CP1-GEM-01": "Raw market Parquet dual-lock (OHLC+clock whitelist + outcome blacklist + PyArrow <1704067200 pushdown)",
+    "ADV-EV30-01": "Account-layer concurrent position ledger releases held_symbols per symbol independently"
+  },
+  "authorized_symbols": [
+    "CZCE.OI",
+    "CZCE.SA",
+    "DCE.jm",
+    "DCE.lh",
+    "DCE.p",
+    "INE.sc",
+    "SHFE.ni",
+    "SHFE.ru",
+    "SHFE.sn",
+    "SHFE.sp"
+  ],
+  "baseline_contract_anchor_head": "ac93aefb6fe14dd1941b3144b2221b010fc1f209",
+  "budget_contract": {
+    "builder_02b_cap_core_h": 4.0,
+    "builder_02b_cap_wall_min": 65.0,
+    "max_cores": 4,
+    "max_ram_gib": 8.0,
+    "max_zip_mb": 5.0,
+    "package_id": "02",
+    "package_tier": "M"
+  },
+  "card": "EV03",
+  "ceiling_self_report": {
+    "calibration": "CALIBRATION_NOT_RUN",
+    "engineering": "FILL_BRIDGE_G0_PASS_PENDING_REVIEW",
+    "next_authority": "NEXT_NONE",
+    "strategy_evaluation": "NO_STRATEGY_EVALUATION"
+  },
+  "checkpoint": "CP-2",
+  "clock_and_cutoff_contract": {
+    "d_cutoff_shanghai_exclusive": 1704067200,
+    "d_cutoff_utc_exclusive": 1704038400,
+    "d_cutoff_utc_ns_exclusive": 1704038400000000000,
+    "d_max_allowed_cutoff_inclusive": 1704067199,
+    "explicit_bar_minutes_and_close_ts_required_adv_02a_rt_03": true,
+    "shanghai_utc_offset_sec": 28800
+  },
+  "core_v2_parent_version": "core_v2.0.0",
+  "current_git_head": "df29943beeeaf802469b59fcaa1273bd23842a56",
+  "domain": "D_PRE2024_D10_REAL_MAIN_CONTRACTS_AND_SYNTHETIC_FIXTURES",
+  "engine_version": "ev03.0.0-fill-bridge-g0",
+  "exclusive_sandbox_dir": "work/evo_ev03_02b_fill_bridge_v1",
+  "forbidden_t5_symbols": [
+    "CFFEX.IM",
+    "CZCE.SH",
+    "GFEX.lc",
+    "SHFE.ao",
+    "SHFE.br"
+  ],
+  "gate": "G0",
+  "protocol_id": "LC5-EVO-D1.2-CP2-02B-EV03-FILL-BRIDGE-G0-V1",
+  "registered_at_utc": "2026-12-18T02:11:39Z",
+  "registered_before_first_data_read": true,
+  "schema_version": "LC5_EVO_D1_2_EV03_PROTOCOL_V1",
+  "signal_layer_reconciliation_contract": {
+    "approved_baseline_pool": "A2_SB1_MainTF",
+    "e01_key_parity_targets": [
+      "event_uid 100% key match vs w2_endpoint_and_path_index_D_only.parquet & w2b_v2_strict_outcomes_A2_D_only.parquet",
+      "signal_open_ts / signal_close_ts / bar_idx_strict alignment",
+      "next_open fill vs REJECT_ENTRY_LIMIT_LOCK parity & diff attribution",
+      "ATR60 (+1.5A / -1.0A) R2_NEXT_NET 1t/2t first-passage & 5m dual-touch parity",
+      "legacy cost_2t_price vs true settlement-day per-leg 0t/1t/2t RMB delta attribution"
+    ],
+    "expected_a2_signal_keys": 28963,
+    "expected_d10_main_segments": 331,
+    "expected_segments_with_5m_subbar": 330,
+    "known_no_5m_gap_segment": "CZCE.OI701",
+    "timeframes": [
+      "30m",
+      "60m",
+      "240m"
+    ],
+    "tradable_fill_bridge_policy": {
+      "adverse_limit_lock_exit": "defer to first unlocked bar open (sl_limit_deferred / close_limit_deferred / roll_limit_deferred)",
+      "causal_be_arm": "best_fav >= 1.0 * risk_px at bar k close -> active_sl = entry_px effective strictly bar k+1 onward",
+      "dual_touch_arbitration": "5m sub-bar chronological walk with integrity check; ambiguous/missing-5m primary=SL-first conservative + explicit optimistic TP-first bound",
+      "entry_mode": "next_open_same_contract_with_limit_lock_reject",
+      "gap_stop_rule": "fill strictly at actual open price (NEVER idealized stop); export top_3_worst_penetration_fills",
+      "max_hold_bars": 48,
+      "policy_id": "EV03_G0_FIXED_BRACKET_BE_ROLL_V1",
+      "rollover_settlement": "hard forced_roll on OLD contract at open_ts >= dom_end_excl (0 cross-contract stitching)",
+      "stop_scale": "quantize_to_tick(1.0 * ATR60_strict(t))",
+      "tp_target": "quantize_to_tick(1.5 * risk_px)",
+      "zero_strategy_tuning": true
+    }
+  },
+  "synthetic_and_tamper_contract": {
+    "min_runtime_sentinels": 12,
+    "min_synthetic_fixtures": 11,
+    "min_tamper_cases": 14,
+    "planned_runtime_sentinels": 14,
+    "planned_synthetic_fixtures": 14,
+    "planned_tamper_cases": 16
+  },
+  "work_order": "02b"
+}
